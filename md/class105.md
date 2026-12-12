@@ -12,7 +12,7 @@
 | 题目 | 平台 / 题号 | C++ 文件 | 输入输出 |
 |---|---|---|---|
 | 题目 1：统计有多少个不同的字符串 | 洛谷 [P3370](https://www.luogu.com.cn/problem/P3370) | [Code01_DifferentStrings.cpp](../cpp/class105/Code01_DifferentStrings.cpp) | ACM：第一行 `n`，之后 `n` 行每行一个串，输出不同串个数 |
-| 题目 2：独特子串的数量 | 力扣 [2981（会员）](https://leetcode.cn/problems/unique-substrings-with-equal-digit-frequency/) | [Code02_NumberOfUniqueString.cpp](../cpp/class105/Code02_NumberOfUniqueString.cpp) | `equalDigitFrequency(s)` 返回计数；补了手测 main（读一个数字串） |
+| 题目 2：独特子串的数量 | 力扣 [2168](https://leetcode.cn/problems/unique-substrings-with-equal-digit-frequency/) | [Code02_NumberOfUniqueString.cpp](../cpp/class105/Code02_NumberOfUniqueString.cpp) | `equalDigitFrequency(s)` 返回计数；补了手测 main（读一个数字串） |
 | 题目 3：子串哈希替代 KMP（`strStr`） | 力扣 [28. 找出字符串中第一个匹配项的下标](https://leetcode.cn/problems/find-the-index-of-the-first-occurrence-in-a-string/) | [Code03_SubstringHash.cpp](../cpp/class105/Code03_SubstringHash.cpp) | `strStr(haystack, needle)` 返回下标或 -1；补了手测 main |
 | 题目 4：重复叠加字符串匹配 | 力扣 [686](https://leetcode.cn/problems/repeated-string-match/) | [Code04_RepeatedStringMatch.cpp](../cpp/class105/Code04_RepeatedStringMatch.cpp) | `repeatedStringMatch(a, b)` 返回最小次数或 -1；补了手测 main |
 | 题目 5：串联所有单词的子串 | 力扣 [30](https://leetcode.cn/problems/substring-with-concatenation-of-all-words/) | [Code05_ConcatenationAllWords.cpp](../cpp/class105/Code05_ConcatenationAllWords.cpp) | `findSubstring(s, words)` 返回所有起始下标；补了手测 main |
@@ -135,7 +135,7 @@ ans = ans * base + v(s[i])   (i = 1..len-1)
 
 ---
 
-## 2. 题目 2：独特子串的数量（力扣 2981，会员题）
+## 2. 题目 2：独特子串的数量（力扣 2168）
 
 **题意**：给一个只由数字组成的串 `s`，统计有多少个**不同**的子串，满足「子串里每个出现过的数字，出现次数都相同」。
 
