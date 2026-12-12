@@ -5,9 +5,9 @@
 // 题目链接：https://leetcode.cn/problems/n-queens-ii/
 // 原文件  ：src/class040/NQueens.java
 // 编译    ：g++ -std=c++17 -O2 -Wall NQueens.cpp -o NQueens
-// 说明    ：LeetCode 模式，提交时把类名 NQueens 改成 Solution。
-//           两个版本：totalNQueens1 是「路径数组 + 逐行 check」，
-//                     totalNQueens2 是「位信息表示路径」，后者是重点。
+// 说明    ：LeetCode 模式。文件里只有两个实现 `totalNQueens1` / `totalNQueens2`（都不是
+//            `Solution` 的成员），提交时把选定的那个包成 `Solution::totalNQueens(int n)`、
+//            删掉本地 `main` 即可；本地 `main` 保留用于计时调试。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
