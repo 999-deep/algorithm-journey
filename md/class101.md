@@ -15,7 +15,7 @@
 | 题目 1：最短循环节的长度 | 洛谷 [P4391](https://www.luogu.com.cn/problem/P4391) | [Code01_RepeatMinimumLength.cpp](../cpp/class101/Code01_RepeatMinimumLength.cpp) | ACM：第一行 `n`，第二行字符串 `s`，输出一个整数 |
 | 题目 2：不停删除之后剩下的字符串 | 洛谷 [P4824](https://www.luogu.com.cn/problem/P4824) | [Code02_DeleteAgainAndAgain.cpp](../cpp/class101/Code02_DeleteAgainAndAgain.cpp) | ACM：两行，`s1`、`s2`，输出删完剩下的串 |
 | 题目 3：二叉树中的链表 | 力扣 [1367](https://leetcode.cn/problems/linked-list-in-binary-tree/) | [Code03_LinkedListInBinaryTree.cpp](../cpp/class101/Code03_LinkedListInBinaryTree.cpp) | 函数 `isSubPath(head, root)`；文件里带手测 main |
-| 题目 4：找到所有好字符串 | 力扣 [1392](https://leetcode.cn/problems/find-all-good-strings/) | [Code04_FindAllGoodStrings.cpp](../cpp/class101/Code04_FindAllGoodStrings.cpp) | 函数 `findGoodStrings(n, s1, s2, evil)`；文件里带手测 main |
+| 题目 4：找到所有好字符串 | 力扣 [1397](https://leetcode.cn/problems/find-all-good-strings/) | [Code04_FindAllGoodStrings.cpp](../cpp/class101/Code04_FindAllGoodStrings.cpp) | 函数 `findGoodStrings(n, s1, s2, evil)`；文件里带手测 main |
 
 对拍与边界测试单独放在 [tests.cpp](../cpp/class101/tests.cpp)，用 `#define NO_MAIN` 把各文件的 `main` 屏蔽掉再逐个 include。
 
@@ -154,7 +154,7 @@ return find(left, i + 1) || find(right, i + 1);
 
 ---
 
-## 4. 题目 4：找到所有好字符串（力扣 1392）
+## 4. 题目 4：找到所有好字符串（力扣 1397）
 
 **题意**：长度 `n`、字典序 `>= s1` 且 `<= s2`、且不含子串 `evil` 的字符串有多少个，答案模 `1e9+7`。
 
