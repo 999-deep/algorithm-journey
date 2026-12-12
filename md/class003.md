@@ -13,7 +13,7 @@
 | 二进制与位运算演示 | 课程 PPT（无题号、无评测） | [BinarySystem.cpp](../cpp/class003/BinarySystem.cpp) | 无输入，标准输出打印 32 位状态与各运算结果 |
 | 对拍与边界测试 | 本仓库自测 | [tests.cpp](../cpp/class003/tests.cpp) | 无输入，通过则输出 `all pass` |
 
-原始 Java 副本：[BinarySystem.java](../java/class003/BinarySystem.java)
+原始 Java 副本：[GitHub 原作者仓库](https://github.com/algorithmzuo/algorithm-journey/blob/main/src/class003/BinarySystem.java)
 
 ---
 
