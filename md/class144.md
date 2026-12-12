@@ -19,7 +19,7 @@
 | 计算系数 | [洛谷 P1313](https://www.luogu.com.cn/problem/P1313) | [Code02_CalculateCoefficients.cpp](../cpp/class144/Code02_CalculateCoefficients.cpp) | ACM：`a b k n m`；输出 `x^n * y^m` 项系数对 10007 取模 |
 | 组合数问题 | [洛谷 P2822](https://www.luogu.com.cn/problem/P2822) | [Code03_CombinationNumber.cpp](../cpp/class144/Code03_CombinationNumber.cpp) | ACM：`t k`，接着 `t` 行 `n m`；每行输出合法对个数 |
 | 分割的方法数（课上题意，对数器版） | 大厂笔试题，无链接 | [Code04_SplitWays1.cpp](../cpp/class144/Code04_SplitWays1.cpp) | 无输入（原 java 的 main 是暴力对拍 + 性能测试） |
-| 分割的方法数（测试链接版） | [LeetCode 3027](https://leetcode.cn/problems/find-the-count-of-monotonic-pairs-ii/) | [Code04_SplitWays2.cpp](../cpp/class144/Code04_SplitWays2.cpp) | LeetCode：`countOfPairs(int[] nums)` |
+| 分割的方法数（测试链接版） | [LeetCode 3251](https://leetcode.cn/problems/find-the-count-of-monotonic-pairs-ii/) | [Code04_SplitWays2.cpp](../cpp/class144/Code04_SplitWays2.cpp) | LeetCode：`countOfPairs(int[] nums)` |
 | 全题对拍 / 边界 | — | [tests.cpp](../cpp/class144/tests.cpp) | 暴力对拍 + 最大数据检查，输出 `all pass` |
 
 ---
@@ -349,7 +349,7 @@ for i = 1 .. n-1:  若 A[i-1] > A[i] 则 k -= A[i-1] - A[i]     // 中途 k<=0 �
 
 ### 题目
 
-[LeetCode 3027](https://leetcode.cn/problems/find-the-count-of-monotonic-pairs-ii/)。
+[LeetCode 3251](https://leetcode.cn/problems/find-the-count-of-monotonic-pairs-ii/)。
 题意和上一题几乎一样，唯一的区别是：单独的 `3` 可以拆成 `(0,3)、(1,2)、(2,1)、(3,0)` 四种，
 也就是**允许 `B[i]`、`C[i]` 取 0**。原注释写得很清楚：
 「对单独的 v 来说，课上讲的题意分裂方式为 v-1 种，测试链接题意分裂方式为 v+1 种」。
