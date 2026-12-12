@@ -14,7 +14,7 @@
 | 排序数组 Sort an Array | LeetCode 912 | [LanguageConversion.cpp](../cpp/class001/LanguageConversion.cpp) | 函数式：`vector<int>& sortArray(vector<int>&)`；文件内另附 ACM `main`：读 `n` 和 `n` 个整数，输出升序序列 |
 | 本集对拍 / 边界测试 | — | [tests.cpp](../cpp/class001/tests.cpp) | 无输入，输出 `all pass` |
 
-原始 Java 副本：[java/class001/LanguageConversion.java](../java/class001/LanguageConversion.java)
+原始 Java 副本：[GitHub 原作者仓库](https://github.com/algorithmzuo/algorithm-journey/blob/main/src/class001/LanguageConversion.java)
 
 ---
 
