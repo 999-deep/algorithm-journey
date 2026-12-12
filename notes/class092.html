@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>092【必备】贪心经典题目专题4</title><style>:root{--bg:#fff;--fg:#1f2329;--mut:#8a939f;--line:#e4e7ec;--acc:#2f5bea}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f9;color:var(--fg);font:15px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.w{max-width:880px;margin:0 auto;background:var(--bg);padding:30px 34px 70px;min-height:100vh}
+nav{display:flex;gap:16px;font-size:13px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:22px;flex-wrap:wrap}
+nav a{color:var(--acc);text-decoration:none}
+nav a:hover{text-decoration:underline}
+h1{font-size:25px;margin:0 0 8px;line-height:1.4}
+h2{font-size:19px;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:20px 0 8px}
+h4{font-size:15px;margin:16px 0 6px}
+p{margin:8px 0}
+blockquote{margin:12px 0;padding:8px 16px;border-left:3px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:0 8px 8px 0}
+blockquote p{margin:4px 0}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:3px 0}
+code{background:#f1f3f6;border-radius:4px;padding:1px 5px;font-size:13px;font-family:Consolas,"Cascadia Code",monospace}
+pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0;font-size:13px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+th{background:#f8fafc}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--acc)}
+</style></head><body><div class="w"><nav><a href="../路线.html">← 学习路线</a> <a href="class091.html">← 上一集</a> <a href="class093.html">下一集 →</a></nav><div class="content"><h2>092【必备】贪心经典题目专题4</h2>
+<blockquote><strong>适用范围</strong>：B · 蓝桥 A 组省赛·国赛 / 研究生组 — 贪心六讲和博弈论，蓝桥爱出，机试偶有</blockquote>
+<p>本集是贪心专题的第四讲，六道题都归结为「先做一个排序/有序化，再按某个单调量贪心推进」。核心不是背结论，而是想清楚<strong>为什么每一步都敢下这个决定</strong>：排序消除了「谁和谁配对」的组合爆炸，有序容器/堆则把「当前该动哪个元素」变成 O(log n) 的一件事。</p>
+<h3>文件索引</h3>
+<table><thead><tr><th>题目</th><th>平台/题号</th><th>C++ 文件</th><th>输入输出</th></tr></thead><tbody>
+<tr><td>数组的最小偏移量</td><td>LeetCode 1675</td><td><a href="../cpp/class092/Code01_MinimizeDeviation.cpp" target="_blank" rel="noopener">Code01_MinimizeDeviation.cpp</a></td><td>函数 <code>minimumDeviation</code>，LeetCode 模式</td></tr>
+<tr><td>森林中的兔子</td><td>LeetCode 781</td><td><a href="../cpp/class092/Code02_RabbitsInForest.cpp" target="_blank" rel="noopener">Code02_RabbitsInForest.cpp</a></td><td>函数 <code>numRabbits</code>，LeetCode 模式</td></tr>
+<tr><td>使数组相似的最少操作次数</td><td>LeetCode 2541</td><td><a href="../cpp/class092/Code03_MinimumOperationsMakeSimilar.cpp" target="_blank" rel="noopener">Code03_MinimumOperationsMakeSimilar.cpp</a></td><td>函数 <code>makeSimilar</code>，返回 long long</td></tr>
+<tr><td>知识竞赛</td><td>牛客 2a9089ea</td><td><a href="../cpp/class092/Code04_Quiz.cpp" target="_blank" rel="noopener">Code04_Quiz.cpp</a></td><td>ACM 模式，多组数据读到 EOF</td></tr>
+<tr><td>将数组分成几个递增序列</td><td>LeetCode 1121（会员）</td><td><a href="../cpp/class092/Code05_DivideArrayIncreasingSequences.cpp" target="_blank" rel="noopener">Code05_DivideArrayIncreasingSequences.cpp</a></td><td>函数 <code>canDivideIntoSubsequences</code></td></tr>
+<tr><td>最低加油次数</td><td>LeetCode 871</td><td><a href="../cpp/class092/Code06_MinimumNumberRefuelingStops.cpp" target="_blank" rel="noopener">Code06_MinimumNumberRefuelingStops.cpp</a></td><td>函数 <code>minRefuelStops</code></td></tr>
+</tbody></table>
+<p>对拍与边界测试：<a href="../cpp/class092/tests.cpp" target="_blank" rel="noopener">tests.cpp</a></p>
+<hr>
+<h3>Code01 数组的最小偏移量</h3>
+<p><strong>题目</strong>：给 n 个正整数。任意次操作：元素是偶数就除以 2，元素是奇数就乘以 2。操作完后数组的「偏移量」= 最大值 − 最小值，求最小偏移量。</p>
+<p><strong>思路推导</strong></p>
+<p>原注释先把思路钉在「有序表可以查询最大值、最小值」上，这个提示决定了整道题的走向：</p>
+<ol>
+<li>先做一次归一化。奇数的唯一一次「变大」机会就是乘 2（乘 2 之后变偶数，只能再往下除，除回来还是自己），所以奇数的取值下界就是它自己；偶数则只能不断除 2。于是把每个奇数先乘 2 塞进有序表，此时表里全是偶数，且<strong>最小值已经是能达到的最小值</strong>。</li>
+<li>让答案先等于 <code>last() - first()</code>。</li>
+<li>只要当前最大值还是偶数、并且答案还没归零，就把最大值除以 2 再放回去，用新的 <code>max - min</code> 更新答案。最大值变奇数时停止——奇数已经不能再变小，继续操作只会把它乘 2 抬回去，偏移量只会变大。</li>
+</ol>
+<p>为什么这个贪心是对的：每一步能<strong>降低最大值</strong>的操作只有「对最大值除以 2」这一种（对非最大值除 2 不改变 max，不会改善答案）。而最小值在这一过程中只会不增（插入的值都 ≤ 被删掉的最大值），所以每次「除最大值」都是当前唯一有机会缩小差距的动作，一直做到不能做为止，得到的必然是这些可达状态里的最小差值。</p>
+<p><strong>状态定义</strong>：有序集合 <code>set</code> 保存每个元素当前取值；<code>ans</code> 保存历史最优的 <code>max - min</code>。</p>
+<p><strong>转移</strong>：<code>mx = max(set)</code>，若 <code>mx</code> 为偶数则 <code>set.erase(mx); set.insert(mx / 2)</code>，<code>ans = min(ans, max − min)</code>。</p>
+<p><strong>复杂度</strong>：每次插入 O(log n)，每个元素最多被除约 31 次（值 ≤ 10^9），共 O(n log n · log V)。</p>
+<p><strong>易错点</strong></p>
+<ul>
+<li>奇数忘记先乘 2 就把答案算成 <code>max − min</code>，会漏掉「把奇数抬上去和别的数靠拢」这一支。</li>
+<li>循环条件里的 <code>ans &gt; 0</code> 不能省：当所有数已经相等时，<code>max</code> 或许仍是偶数，继续除会让差距重新变大（虽然 <code>min</code> 取历史值不会出错，但会白跑）。</li>
+<li>用 <code>set</code> 而不是 <code>multiset</code>：重复值对 <code>max − min</code> 没有影响，合并同值是安全的。这一点和原 Java 的 <code>TreeSet</code> 行为一致。</li>
+</ul>
+<hr>
+<h3>Code02 森林中的兔子</h3>
+<p><strong>题目</strong>：每只兔子回答「还有多少只兔子与它同色」（不含自己）。收集到部分回答，求森林中兔子的最少数量。</p>
+<p><strong>思路推导</strong></p>
+<p>原注释直接给了向上取整公式 <code>a / b 向上取整 -&gt; (a + b - 1) / b</code>，说明作者是<strong>按答案分组</strong>想的：</p>
+<ol>
+<li>回答 <code>x</code> 的兔子，所在颜色组一共有 <code>x + 1</code> 只（自己 + 另外 x 只同色）。同一种颜色的所有兔子回答必须相同，所以「回答 x」这批兔子只能被塞进若干个大小恰为 <code>x + 1</code> 的组。</li>
+<li>设回答 <code>x</code> 的有 <code>c</code> 只，最少需要 <code>ceil(c / (x + 1))</code> 个组；每组都要按 <code>x + 1</code> 只计入总数（组里没被问到的兔子也要算进森林）。</li>
+<li>排序后一次扫描相同答案的区间 <code>i...j-1</code>，<code>j - i</code> 就是 <code>c</code>，直接 <code>ans += (j - i + x) / (x + 1) * (x + 1)</code>。</li>
+</ol>
+<p>为什么必须向上取整而不是直接按 <code>c</code> 算：多出来的几只兔子凑不满一组，也必须单独占一个完整颜色组，剩下的位置即使没被问到也真实存在。为什么不合并不同答案的组：回答不同就意味着组大小不同，物理上不可能是同一群兔子。</p>
+<p><strong>状态定义</strong>：排序后的游标 <code>i</code>（当前组起点）、<code>j</code>（下一组起点）、<code>x = arr[i]</code>。</p>
+<p><strong>转移</strong>：扩展 <code>j</code> 吃掉所有等于 <code>x</code> 的回答；累加 <code>ceil((j-i)/(x+1)) * (x+1)</code>；<code>i = j</code>。</p>
+<p><strong>复杂度</strong>：排序 O(n log n)，扫描 O(n)；n ≤ 1000。</p>
+<p><strong>易错点</strong></p>
+<ul>
+<li>公式写成 <code>(j - i) / (x + 1) * (x + 1)</code>（向下取整）会少算。</li>
+<li><code>x = 0</code> 时组大小是 1，每只都自成一组，答案就是 <code>c</code>，公式同样成立。</li>
+<li><code>j</code> 在内层 while 里推进、外层 for 的第三段又 <code>j++</code>，注意别把 <code>j</code> 多加一次。</li>
+</ul>
+<hr>
+<h3>Code03 使数组相似的最少操作次数</h3>
+<p><strong>题目</strong>：一次操作选两个不同下标，一个 +2、一个 −2。求把 <code>nums</code> 变得与 <code>target</code> 频率相同的最少操作次数（保证可行）。</p>
+<p><strong>思路推导</strong></p>
+<p>原注释写的是「把数组分割成左部分全是奇数，右部分全是偶数」，这是关键观察：<strong>±2 不改变奇偶性</strong>，所以奇数只能和奇数对齐，偶数只能和偶数对齐。</p>
+<ol>
+<li>用 <code>split</code> 把两个数组都整理成「前段奇数、后段偶数」，返回奇数的个数 <code>oddSize</code>。</li>
+<li>前段、后段分别升序排序。</li>
+<li>排序后同位置相减取绝对值求和，最后除以 4。</li>
+</ol>
+<p>为什么排序后就最优：同奇偶的数是可互相搬运的，把两个有序序列按位对齐，等于最小化「搬运距离」总和——任何一个交叉配对（大的配小的）都能通过交换两项让总距离不增，这是排序不等式的一维版本。</p>
+<p>为什么除以 4：一次操作让一个元素 +2、另一个 −2，<code>sum |nums[i] - target[i]|</code> 会减少 4（一边靠近 2，另一边也靠近 2）。所以操作次数 = 总距离 / 4。原 Java 先 <code>(long)</code> 强转再取绝对值，正是因为 n·值域可到 10^14 量级，int 装不下。</p>
+<p><strong>状态定义</strong>：<code>oddSize</code> 为奇数段长度；<code>ans</code> 为 <code>long long</code> 的总距离。</p>
+<p><strong>转移</strong>：无 DP，纯排序后逐位累加。</p>
+<p><strong>复杂度</strong>：两次分割 O(n)，四次排序 O(n log n)，比较 O(n)。</p>
+<p><strong>易错点</strong></p>
+<ul>
+<li><code>Math.abs(nums[i] - target[i])</code> 必须先转 long，否则 <code>int</code> 减法溢出后取绝对值仍是错的。</li>
+<li>奇偶段要<strong>分别</strong>排序，不能整体排序后逐位比：整体排序会把奇偶混在一起配对。</li>
+<li>最后整除 4 而不是除以 2：一次操作同时改两个元素。</li>
+</ul>
+<hr>
+<h3>Code04 知识竞赛</h3>
+<p><strong>题目</strong>：n 个员工，第 i 人有推理 <code>ai</code>、阅读 <code>bi</code>。选两人参赛，两项能力取平均 <code>X=(ai+aj)/2</code>、<code>Y=(bi+bj)/2</code>，最大化 <code>min(X, Y)</code>，输出该最大值。</p>
+<p><strong>思路推导</strong></p>
+<p>原注释里排完序后写着「左边最大的推理能力 / 左边最大的阅读能力」，这是把二维配对问题压成一维前缀最值：</p>
+<ol>
+<li>按 <code>|a - b|</code> 升序排序。<code>|a-b|</code> 小的员工「两项更均衡」，被选中时更不容易拖后腿；把它放前面，后面的人只需要在前缀里挑搭档。</li>
+<li>对第 i 个人（i ≥ 1），若 <code>a_i ≤ b_i</code>（阅读更强，短板在推理），就用前缀里最大的 <code>a</code> 去配，答案候选是 <code>maxA + a_i</code>；否则（推理更强，短板在阅读）用前缀最大的 <code>b</code>，候选 <code>maxB + b_i</code>。</li>
+<li>每处理完一个人，用他更新 <code>maxA</code>、<code>maxB</code>。</li>
+</ol>
+<p>为什么只需要前缀最大值：当前这个人的短板项是固定的（<code>a_i</code> 或 <code>b_i</code>），要让 <code>min</code> 变大只能抬高另一项；而另一项在两数之和里由搭档贡献，搭档取前缀最大值即可。又因为已按 <code>|a-b|</code> 升序排列，前缀里的人都比当前更均衡，用他们做「抬另一项」的角色不会产生更差的短板。</p>
+<p>返回值是 <code>ans / 2</code>，因为存的是两人能力之和：<code>min((ai+aj)/2, (bi+bj)/2) = min(ai+aj, bi+bj) / 2</code>（除以 2 是单调的，可以提到 min 外面）。</p>
+<p><strong>状态定义</strong>：前缀最大推理 <code>maxA</code>、前缀最大阅读 <code>maxB</code>、当前最优 <code>best</code>（存的是「和」，不是平均值）。</p>
+<p><strong>转移</strong>：见上面的两分支，然后 <code>maxA/maxB</code> 各自取 max 后移。</p>
+<p><strong>复杂度</strong>：排序 O(n log n)，扫描 O(n)；n ≤ 2·10^5。</p>
+<p><strong>易错点</strong></p>
+<ul>
+<li>排序比较器写成 <code>Math.abs(a[0]-a[1]) - Math.abs(b[0]-b[1])</code>，减法在极端值下有溢出风险；C++ 版改成 <code>&lt;</code> 比较，语义相同且安全。</li>
+<li>漏掉 <code>maxA/maxB</code> 的更新，或者先更新再算（会用上自己）。</li>
+<li>输出是 <code>ans / 2</code>，且必须按一位小数打印（<code>12.0</code> 而不是 <code>12</code>），否则和 Java 的 <code>println((double) ans / 2)</code> 不一致。</li>
+</ul>
+<hr>
+<h3>Code05 将数组分成几个递增序列</h3>
+<p><strong>题目</strong>：给定<strong>已排序</strong>的正整数数组 <code>nums</code> 和整数 K，判断能否把它分成若干个互不相交、长度都至少为 K 的严格递增子序列，且所有元素都要用到。</p>
+<p><strong>思路推导</strong></p>
+<p>原注释点明「maxCnt：最大词频」，然后用 <code>nums.length / maxCnt &gt;= k</code> 直接判定：</p>
+<ol>
+<li>先求出现次数最多的那个数的词频 <code>maxCnt</code>。</li>
+<li>相同的数字不能进同一个严格递增子序列（严格递增要求后一个更大），所以<strong>至少需要 maxCnt 个子序列</strong>。</li>
+<li>子序列个数 ≥ maxCnt，那么总有一个子序列长度 ≤ ⌊n / maxCnt⌋。因此 <code>⌊n / maxCnt⌋ ≥ k</code> 是必要条件。</li>
+<li>它同时也是充分的：把排序后的数组按「轮流发牌」的方式分给 maxCnt 个序列（第 1 个给序列 1、第 2 个给序列 2……第 maxCnt+1 个又给序列 1）。相同的值最多 maxCnt 个，正好落进不同序列，所以每个序列内部严格递增；每个序列长度是 ⌊n/maxCnt⌋ 或 ⌈n/maxCnt⌉，最短的那个就是 ⌊n/maxCnt⌋，只要它 ≥ k 就全部满足。</li>
+</ol>
+<p>所以「向下取整满足 ≥ k」这一句话就是充要条件，代码只扫一遍求最大词频。</p>
+<p><strong>状态定义</strong>：<code>cnt</code> 当前连续相同值的个数，<code>maxCnt</code> 历史最大词频。</p>
+<p><strong>转移</strong>：遇到不同值就 <code>maxCnt = max(maxCnt, cnt)</code> 并把 <code>cnt</code> 重置为 1，否则 <code>cnt++</code>；收尾再取一次 max。</p>
+<p><strong>复杂度</strong>：O(n) 时间，O(1) 额外空间。</p>
+<p><strong>易错点</strong></p>
+<ul>
+<li>忘记收尾那次 <code>maxCnt = max(maxCnt, cnt)</code>（整个数组都相同时只有这一处能取到真值）。</li>
+<li>用 <code>&lt;</code> 而非 <code>!=</code> 判断相邻不同：数组已排序，两者等价，但 <code>!=</code> 更贴合原意。</li>
+<li>判定是 <code>n / maxCnt &gt;= k</code>（整除向下取整），不是 <code>ceil</code>。</li>
+</ul>
+<hr>
+<h3>Code06 最低加油次数</h3>
+<p><strong>题目</strong>：车从 0 出发去 <code>target</code>，初始油 <code>startFuel</code>，每英里耗 1 升，油箱无限大。<code>stations[i] = [position, fuel]</code> 为沿途加油站，问最少加油几次能到，不能到返回 −1。</p>
+<p><strong>思路推导</strong></p>
+<p>原注释写「大根堆」「包括初始油量 + 沿途加的油，能让你达到什么位置，to」，这就是<strong>反悔式贪心</strong>（也叫「延迟决策」）：</p>
+<ol>
+<li><code>to</code> 表示「在已经决定加的油全部生效后，最远能到哪」。初始 <code>to = startFuel</code>，一次都没加时 <code>cnt = 0</code>。</li>
+<li>顺序扫过加油站。如果 <code>to</code> 已经够不到当前站的位置，就说明前面必须加油了：从「路过但没加」的站里挑<strong>油量最大</strong>的那个加上（堆顶），<code>to += fuel</code>、<code>cnt++</code>；加完还不够就继续挑，堆空还够不到就返回 −1。</li>
+<li>能到当前站，就把它的油先「记在账上」压进堆，不真的加——因为也许后面根本用不到它。这就是延迟决策：先把选择权留着，等真需要时再回头拿最大的。</li>
+<li>扫完所有站还没到 <code>target</code>，继续从堆里取油往前冲，取到能到为止；取完还不行就 −1。</li>
+</ol>
+<p>为什么每次拿最大的是最优：加油次数固定为 k 时，能到的最远距离只取决于「选中的 k 个油量之和」，所以要次数最少就必须每次都拿当时能拿到的最大油量。反悔机制保证了这个「当时能拿到的集合」正好是所有已经路过、且还没被用掉的站。</p>
+<p><strong>状态定义</strong>：<code>to</code> 当前可达最远位置（含拟加油量），<code>cnt</code> 已加油次数，大根堆存「路过但未加」的油量。</p>
+<p><strong>转移</strong>：见上面 2、3、4 三个分支。</p>
+<p><strong>复杂度</strong>：每个站入堆一次、出堆至多一次，O(m log m)；m ≤ 500。</p>
+<p><strong>易错点</strong></p>
+<ul>
+<li><code>to &lt; position</code> 的判断要用「严格小于」：正好相等说明能到，不必加油（题目也说到了目的地剩 0 油仍算到达）。</li>
+<li>在堆里弹出油后要立刻检查 <code>to &gt;= target</code> 提前返回，否则会多算次数。</li>
+<li>循环里 <code>heap.add(fuel)</code> 的位置在 if 之外：能到时也要把油记账，不能只在「够不到」时才入堆。</li>
+<li>油量累加可能超过 int，C++ 版用 <code>long long</code> 承接 <code>to</code>。</li>
+</ul>
+<hr>
+<h3>C++ 移植要点</h3>
+<table><thead><tr><th>位置</th><th>Java 写法</th><th>C++ 写法与原因</th></tr></thead><tbody>
+<tr><td>Code01 有序表</td><td><code>TreeSet&lt;Integer&gt;</code></td><td><code>std::set&lt;int&gt;</code>；<code>last()/first()</code> → <code>*s.rbegin()/*s.begin()</code>，两者都不允许重复，语义一致</td></tr>
+<tr><td>Code02 排序</td><td><code>Arrays.sort(int[])</code></td><td><code>std::sort(vec.begin(), vec.end())</code></td></tr>
+<tr><td>Code03 局部排序</td><td><code>Arrays.sort(arr, from, to)</code></td><td><code>std::sort(v.begin()+from, v.begin()+to)</code>；注意右端仍是开区间</td></tr>
+<tr><td>Code03 绝对值</td><td><code>Math.abs((long) a - b)</code></td><td><code>llabs((long long) a - b)</code>，必须显式转 64 位</td></tr>
+<tr><td>Code04 二维数组排序</td><td><code>Arrays.sort(nums, 0, n, cmp)</code></td><td>原 <code>int[MAXN][2]</code> 的数组元素不可赋值、不能直接 <code>std::sort</code>，改用 <code>std::array&lt;int,2&gt;</code>，比较器改成 <code>&lt;</code> 避免减法溢出</td></tr>
+<tr><td>Code04 输出</td><td><code>println((double) ans / 2)</code></td><td><code>printf(&quot;%.1f\n&quot;, ans / 2.0)</code>；ans 必为整数，小数位只可能是 .0 或 .5，结果与 Java 完全一致</td></tr>
+<tr><td>Code05 长度</td><td><code>nums.length</code></td><td><code>(int)nums.size()</code>，注意 <code>size()</code> 是无符号，参与除法/比较前先转 int</td></tr>
+<tr><td>Code06 大根堆</td><td><code>PriorityQueue&lt;&gt;((a,b) -&gt; b - a)</code></td><td><code>std::priority_queue&lt;int&gt;</code> 默认就是大根堆，不需要比较器</td></tr>
+<tr><td>Code06 油量</td><td><code>int to</code></td><td><code>long long to</code>，防止多站油量累加越界</td></tr>
+<tr><td>全局数组</td><td><code>static int[][] nums = new int[MAXN][2]</code></td><td><code>inline static std::array&lt;int,2&gt; nums[MAXN];</code>（C++17 类内 inline static，免类外定义）</td></tr>
+<tr><td>多组输入</td><td><code>StreamTokenizer</code> 读到 <code>TT_EOF</code></td><td><code>while (cin &gt;&gt; n)</code>，<code>cin</code> 默认跳过空白，等价</td></tr>
+</tbody></table>
+<p>所有实现文件的 <code>main</code> 都用 <code>#ifndef NO_MAIN</code> 包住，测试时 <code>#define NO_MAIN</code> 后直接 include 每个 cpp，不需要拆头文件。</p>
+<h3>正确性验证</h3>
+<p><a href="../cpp/class092/tests.cpp" target="_blank" rel="noopener">tests.cpp</a> 用固定种子（20261211）的随机数据做对拍，全部通过并打印 <code>all pass</code>：</p>
+<ul>
+<li><strong>Code01</strong>：暴力枚举每个元素的可达取值集合（偶数取全部折半链，奇数取 <code>{x, 2x}</code>）做笛卡尔积，3000 组 n ≤ 4、值 ≤ 30 的对拍；另加题面样例 <code>[1,2,3,4]→1</code>、<code>[4,1,5,20,3]→3</code>、<code>[2,10,8]→3</code>，以及 n = 5·10^4、值 10^9 的大边界和「全是 2 的幂时答案为 0」的检查。</li>
+<li><strong>Code02</strong>：用 <code>map</code> 计数 + 向上取整的独立实现，3000 组 n ≤ 12、答案 ≤ 5 的对拍；边界覆盖 1000 只全答 999（1000）、全答 0（1000）、全答 2（1002）。</li>
+<li><strong>Code03</strong>：奇偶分开收集再排序的独立实现，2000 组「同奇偶内部搬 2 的倍数」构造的合法用例对拍；边界 n = 10^5、值 10^9 检查 long long 不溢出。</li>
+<li><strong>Code04</strong>：O(n²) 枚举全部员工对取 <code>max min(ai+aj, bi+bj)</code>，3000 组 n ≤ 8、值 ≤ 20 的对拍；边界 n = 2·10^5 随机值，以及 <code>ai=bi=10^9</code> 时答案为 2000000000（贴近 int 上限）。</li>
+<li><strong>Code05</strong>：DFS 暴力分组（每个元素接到某个尾部更小的组或新开一组，最后检查每组长度 ≥ k），4000 组 n ≤ 7、值 ≤ 5、k ≤ 4 的对拍；边界覆盖 10^5 个相同元素（k=1 真、k=2 假）和 10^5 个严格递增元素。</li>
+<li><strong>Code06</strong>：枚举加油站子集（m ≤ 7）模拟行驶，3000 组对拍；边界覆盖 target = 10^9、500 个站，分别构造「加 1 次能到」和「完全到不了」两种极端。</li>
+</ul>
+<p>编译验证：六个 cpp 逐个 <code>g++ -std=c++17 -O2 -Wall</code> 编译，0 error 0 warning；<code>tests.cpp</code> 同样编译通过并运行输出 <code>all pass</code>。</p>
+<blockquote>注：调试过程中发现测试代码本身有两处错误（Code01 暴力递归共用了同一份 buffer 导致取值表被覆盖，Code06 我一开始把样例期望值算成了 −1），已修正；实现文件本身的逻辑与算法描述未因此改动。</blockquote>
+<h3>本集小结</h3>
+<p>这六道题可以分成三组看：</p>
+<ol>
+<li><strong>有序化 + 单调推进</strong>：Code01 用有序集合反复压缩最大值；Code02 排序后按答案分组；Code03 按奇偶分组排序后逐位对齐。共同点是「排序把配对问题变成相邻问题」。</li>
+<li><strong>前缀最优代替枚举</strong>：Code04 把 n² 对枚举压成一次扫描，关键是想清楚当前元素的短板项是哪一项、搭档只需要前缀最大值。</li>
+<li><strong>计数/堆的贪心</strong>：Code05 的充要条件是最大词频，Code06 用大根堆做延迟决策——「先记着，真需要时再回头拿最大的」。</li>
+</ol>
+<p>如果只记一句话：<strong>贪心的正确性永远来自「这一步的替代方案都不会更优」</strong>，而不是来自「看起来应该这样」。Code01 的「只有除最大值才可能降 max」、Code06 的「k 次加油的收益只取决于油量之和」，都是这句话的具体形态。</p></div><nav style="margin-top:34px;padding-top:14px;border-top:1px solid var(--line)"><a href="../路线.html">← 学习路线</a> <a href="class091.html">← 上一集</a> <a href="class093.html">下一集 →</a></nav></div></body></html>

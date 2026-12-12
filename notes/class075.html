@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>075【必备】背包dp-多重背包、混合背包</title><style>:root{--bg:#fff;--fg:#1f2329;--mut:#8a939f;--line:#e4e7ec;--acc:#2f5bea}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f9;color:var(--fg);font:15px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.w{max-width:880px;margin:0 auto;background:var(--bg);padding:30px 34px 70px;min-height:100vh}
+nav{display:flex;gap:16px;font-size:13px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:22px;flex-wrap:wrap}
+nav a{color:var(--acc);text-decoration:none}
+nav a:hover{text-decoration:underline}
+h1{font-size:25px;margin:0 0 8px;line-height:1.4}
+h2{font-size:19px;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:20px 0 8px}
+h4{font-size:15px;margin:16px 0 6px}
+p{margin:8px 0}
+blockquote{margin:12px 0;padding:8px 16px;border-left:3px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:0 8px 8px 0}
+blockquote p{margin:4px 0}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:3px 0}
+code{background:#f1f3f6;border-radius:4px;padding:1px 5px;font-size:13px;font-family:Consolas,"Cascadia Code",monospace}
+pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0;font-size:13px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+th{background:#f8fafc}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--acc)}
+</style></head><body><div class="w"><nav><a href="../路线.html">← 学习路线</a> <a href="class074.html">← 上一集</a> <a href="class076.html">下一集 →</a></nav><div class="content"><h2>075【必备】背包dp-多重背包、混合背包</h2>
+<blockquote><strong>适用范围</strong>：A · 考研机试 / 蓝桥 B 组省赛 — 一维到三维 DP、子数组累加和、LIS、背包，机试核心</blockquote>
+<p>本集是背包 DP 的第三站：<strong>多重背包</strong>（每种物品给数量上限）和<strong>混合背包</strong>（几种背包模型混在一起）。PPT 把前置知识列得很清楚：讲解 054 的单调队列、讲解 067/068 的二维 DP 与空间压缩、讲解 073 的 01 背包、讲解 074 的完全背包——这四样缺一样，本集的代码就读不顺。</p>
+<p>整集的主线只有一句：<strong>多重背包 = 01 背包多一个「数量上限 c」的维度</strong>。不优化就是 <code>k = 0..c</code> 直接展开；优化有两条路：</p>
+<ul>
+<li><strong>二进制分组</strong>：把「最多 c 个」拆成 <code>1, 2, 4, ..., 余数</code> 若干组，每组当成一个 01 物品，<code>0..c</code> 的所有张数都能表示，枚举量从 <code>c</code> 降到 <code>log c</code>。最好写，比赛首选。</li>
+<li><strong>单调队列</strong>：按 <code>j mod w</code> 同余分组，把内层 <code>k</code> 的枚举写成滑动窗口最大值，复杂度压到严格的 <code>O(n·t)</code>。复杂度最好，但理解成本高。</li>
+</ul>
+<p>混合背包则是把「01 / 完全 / 多重」三种转移按物品分类套用，本集最后一题还多给了一个<strong>普通窗口（计数窗口）优化</strong>——布尔 DP 下不需要单调队列，只要数「窗口里有没有一个可达位置」。</p>
+<p>配套 PPT：<code>算法讲解075【必备】背包dp-多重背包、混合背包.pptx</code>。</p>
+<h3>文件索引</h3>
+<table><thead><tr><th>题目</th><th>平台 / 题号</th><th>C++ 文件</th><th>输入输出</th></tr></thead><tbody>
+<tr><td>宝物筛选 · 多重背包不优化枚举</td><td>洛谷 P1776</td><td><a href="../cpp/class075/Code01_BoundedKnapsack.cpp" target="_blank" rel="noopener">Code01_BoundedKnapsack.cpp</a></td><td>ACM：<code>n t</code> + n 行 <code>v w c</code>，读到 EOF，每组输出一个整数</td></tr>
+<tr><td>宝物筛选 · 二进制分组</td><td>洛谷 P1776</td><td><a href="../cpp/class075/Code02_BoundedKnapsackWithBinarySplitting.cpp" target="_blank" rel="noopener">Code02_BoundedKnapsackWithBinarySplitting.cpp</a></td><td>同上</td></tr>
+<tr><td>观赏樱花（完全→多重→01）</td><td>洛谷 P1833</td><td><a href="../cpp/class075/Code03_CherryBlossomViewing.cpp" target="_blank" rel="noopener">Code03_CherryBlossomViewing.cpp</a></td><td>ACM：<code>hh:mm hh:mm</code> + <code>n</code> + n 行 <code>cost val cnt</code>（cnt=0 为无限），每组输出一个整数</td></tr>
+<tr><td>宝物筛选 · 单调队列优化</td><td>洛谷 P1776</td><td><a href="../cpp/class075/Code04_BoundedKnapsackWithMonotonicQueue.cpp" target="_blank" rel="noopener">Code04_BoundedKnapsackWithMonotonicQueue.cpp</a></td><td>同 Code01</td></tr>
+<tr><td>能成功找零的钱数种类（混合背包）</td><td>POJ 1742 / 洛谷 P10973</td><td><a href="../cpp/class075/Code05_MixedKnapsack.cpp" target="_blank" rel="noopener">Code05_MixedKnapsack.cpp</a></td><td>ACM：多组 <code>n m</code>，先 n 个面值、再 n 个数量，<code>0 0</code> 结束</td></tr>
+<tr><td>对拍 / 边界测试</td><td>—</td><td><a href="../cpp/class075/tests.cpp" target="_blank" rel="noopener">tests.cpp</a></td><td><code>#define NO_MAIN</code> 后 include 本集全部 cpp，跑暴力对拍 + 最大规模</td></tr>
+</tbody></table>
+<p>约定：原 Java 类名一律保留成同名 <code>struct</code>（<code>Code01_BoundedKnapsack</code> …）；五题都是 ACM 模式，注释里写明「提交时把 struct 名改成 <code>Main</code>」；每个 cpp 的 <code>main</code> 都包在 <code>#ifndef NO_MAIN</code> 里。原 <code>main</code> 的读入循环被抽成 <code>static void run(istream&amp;, ostream&amp;)</code>，<code>main</code> 里只调一行 <code>run(cin, cout)</code>——<strong>循环体逐行照搬</strong>，只是为了 <code>tests.cpp</code> 能直接喂字符串输入，把「解析 + 分组 + 求解」整条链路一起测到。</p>
+<hr>
+<h3>题目1 宝物筛选 · 多重背包不优化枚举（P1776）</h3>
+<p><strong>题目</strong>：n 种货物，背包容量 t，第 i 种的价值 <code>v[i]</code>、重量 <code>w[i]</code>、数量 <code>c[i]</code> 都给出（每种最多拿 <code>c[i]</code> 个，不是无限也不是只能拿一个）。求不超容量时的最大价值。</p>
+<p><strong>思路推导（按原作者代码顺序）</strong>：</p>
+<ol>
+<li>先写<strong>严格位置依赖</strong>的二维版本 <code>compute1</code>。<code>dp[i][j]</code> 表示「只考虑前 i 种货物、容量为 j」时的最大价值。第 i 种货物可以拿 0 个、1 个……最多 <code>c[i]</code> 个，所以：</li>
+</ol>
+<ul>
+<li>不拿：<code>dp[i][j] = dp[i-1][j]</code>；</li>
+<li>拿 k 个：<code>dp[i-1][j - k*w[i]] + k*v[i]</code>，k 从 1 枚举到 <code>min(c[i], j/w[i])</code>（原代码把上界写成 <code>k &lt;= c[i] &amp;&amp; w[i]*k &lt;= j</code>，等价）。</li>
+</ul>
+<ol>
+<li>二维版的意义是<strong>对照</strong>：它把「第 i 行只依赖第 i-1 行」这件事写得很明白，后面空间压缩才有依据。</li>
+<li><code>compute2</code> 做空间压缩，把第一维拍掉，只留 <code>dp[j]</code>。关键在<strong>内层 j 必须从 t 倒着走到 0</strong>：算 <code>dp[j]</code> 时要用 <code>dp[j - k*w[i]]</code>，这些下标<strong>严格小于 j</strong>；j 倒序走，它们还停留在「上一行（i-1）」的状态，正是要的旧值。如果 j 正序，<code>j - k*w[i]</code> 可能已经被第 i 行更新过，就变成「同一种货物拿了又拿」的完全背包了。</li>
+<li>注意 j 倒序 + k 正序这个组合是安全的：k 循环里取的永远是 <code>j - k*w[i]</code>，与 k 的大小无关，不会自己踩自己；不像一维 01 背包那样需要靠「j 倒序、k 只有 1」来保证。</li>
+<li>返回 <code>dp[t]</code>。原注释直说「部分测试用例超时，因为没有优化枚举」——这一版就是给后面两版当性能基线和正确性基线的。</li>
+</ol>
+<p><strong>状态定义</strong>：<code>dp[i][j]</code> = 前 i 种货物、容量 j 的最大价值；压缩后 <code>dp[j]</code> = 当前处理到第 i 种、容量 j 的最大价值。</p>
+<p><strong>转移</strong>：</p>
+<pre><code>dp[i][j] = max( dp[i-1][j],
+                max_{1 &lt;= k &lt;= c[i], k*w[i] &lt;= j} ( dp[i-1][j-k*w[i]] + k*v[i] ) )</code></pre>
+<p><strong>复杂度</strong>：时间 <code>O(n · t · 平均个数)</code>，空间二维 <code>O(n·t)</code>、压缩后 <code>O(t)</code>。</p>
+<p><strong>易错点</strong>：</p>
+<ul>
+<li>空间压缩时 <strong>j 必须倒序</strong>，这是唯一一处写反就静默出错的地方（答案会变大，像完全背包）。</li>
+<li>上界要同时受 <code>c[i]</code> 和 <code>j/w[i]</code> 约束，少写一个就会读到负下标。</li>
+<li>原 Java 的 <code>dp</code> 是全局数组，<code>compute2</code> <strong>没有清空</strong>：P1776 只有一组数据所以没事，但多组数据复用同一个 <code>dp</code> 会串答案。C++ 版原样保留这个前提（tests 里调用前手动清零），并在注释里写明。</li>
+<li><code>dp</code> 用 <code>int</code>：原 Java 也是 <code>int</code>，说明题目数据下答案在 32 位内；如果调大 <code>v</code>、<code>c</code> 的量级，这里要换 <code>long long</code>。</li>
+</ul>
+<hr>
+<h3>题目2 宝物筛选 · 二进制分组（P1776）</h3>
+<p><strong>题目</strong>：同题目1。要求用<strong>二进制分组把多重背包转化成 01 背包</strong>，这是多重背包最常用的模板。</p>
+<p><strong>思路推导（按原作者代码顺序）</strong>：</p>
+<ol>
+<li>朴素做法里最贵的是「第 i 种货物枚举 0..c[i] 个」。二进制分组的想法是：<strong>不用一个个数，而是用若干个「打包好的块」来凑出 0..c[i] 的任意张数</strong>。</li>
+<li>取 <code>k = 1, 2, 4, 8, ...</code>，每次生成一个「k 个第 i 种货物」的新物品：价值 <code>k*value</code>、重量 <code>k*weight</code>，然后 <code>cnt -= k</code>。循环条件 <code>k &lt;= cnt</code>，最后如果 <code>cnt &gt; 0</code>，把剩下的这一小撮再单独打一包。</li>
+<li>为什么能覆盖 <code>0..c</code>？假设 c = 13：分出 1、2、4（剩 6），再补 6，得到 <code>{1,2,4,6}</code>。它们的子集和能拼出 0..13 的所有整数：0..7 用 1/2/4，8..13 用 6 加上 0..7 的某个子集和。一般地，前面 <code>1,2,...,2^(k-1)</code> 能覆盖 <code>0..2^k-1</code>，余数 <code>r = c-(2^k-1) &lt;= 2^k</code>，于是 <code>r + [0, 2^k-1]</code> 覆盖 <code>2^k .. c</code>，两段拼起来正好 <code>0..c</code>。</li>
+<li>PPT 对正确性的说法很精确：<strong>「可能有一些张数情况有重复计算，但是不会漏掉任何一种张数情况，也不会多算任何一种张数情况」</strong>。重复计算指的是不同子集可能凑出同一个张数（比如 1+2 = 3 和单独的 3，但这里没有单独的 3，所以本例不重复；换成别的拆法就可能重复），重复只是多算几次 <code>max</code>，不影响答案；不会多算指的是所有块的张数之和恰好等于 c，任何子集和都 ≤ c，凑不出 <code>c+1</code>。</li>
+<li>分组完，问题变成 m 个「只能拿或不拿」的物品，直接套 <strong>01 背包的空间压缩模板</strong>：外层物品、内层 j 倒序。这就是 <code>compute()</code>。</li>
+<li>复杂度：原来内层是 <code>O(c)</code>，现在每种货物只产生 <code>O(log c)</code> 个物品，总复杂度 <code>O(t · Σ log c_i)</code>，比 <code>O(n·t)</code> 大不了多少，但比不优化快了几个数量级。</li>
+</ol>
+<p><strong>状态定义</strong>：分组后 <code>dp[j]</code> = 前若干个衍生物品、容量 j 的最大价值（就是 01 背包的一维状态）。</p>
+<p><strong>转移</strong>：<code>dp[j] = max(dp[j], dp[j - w[i]] + v[i])</code>，j 从 t 倒着走到 <code>w[i]</code>。</p>
+<p><strong>复杂度</strong>：时间 <code>O(t · Σ log(c_i+1))</code>，空间 <code>O(t)</code>，衍生物品数 <code>m = Σ ⌈log2(c_i+1)⌉</code>。</p>
+<p><strong>易错点</strong>：</p>
+<ul>
+<li><strong><code>cnt</code> 在循环里被就地减掉</strong>，循环结束后剩下的 <code>cnt</code> 才是最后那一包；忘了 <code>if (cnt &gt; 0)</code> 就会漏掉一段张数（比如 c=13 只分出 1、2、4、6 才对，漏了就只剩 0..7）。</li>
+<li>每组的价值/重量都要<strong>乘上 k</strong>，只乘一个就错（价值乘了重量没乘，等于白送重量）。</li>
+<li><code>MAXN</code> 要按「分组总数」开，不是按 n 开。原 Java 写的是 1001，如果 n=100、每种个数到 1e5（每组约 17 个块），总块数会到 1700 左右，1001 会越界——<strong>C++ 版把 <code>MAXN</code> 放大到 2001</strong>，这是本集唯一一处改了常量，原因就写在这。</li>
+<li>每次多组数据 <code>compute()</code> 里要 <code>fill(dp, dp+t+1, 0)</code>，这一点原 Java 用 <code>Arrays.fill(dp, 0, t+1, 0)</code> 已经做了，别漏。</li>
+</ul>
+<hr>
+<h3>题目3 观赏樱花（P1833）</h3>
+<p><strong>题目</strong>：给一个时间区间（例如 <code>07:30 08:00</code>），背包容量就是这段区间的分钟数；n 种货物，每种有花费 <code>cost</code>、价值 <code>val</code>、数量 <code>cnt</code>；<code>cnt == 0</code> 表示这种货物<strong>可以无限选</strong>，<code>cnt &gt; 0</code> 表示最多选 <code>cnt</code> 个。求不超容量时的最大价值。题目保证背包容量 ≤ 1000，每种货物花费 &gt; 0。</p>
+<p><strong>思路推导（按原作者代码顺序）</strong>：</p>
+<ol>
+<li><strong>先把时间换成容量</strong>。读入两个时刻，如果 <code>minute1 &gt; minute2</code> 就向小时借一位：<code>hour2--; minute2 += 60;</code>，然后 <code>t = (hour2-hour1)*60 + minute2 - minute1</code>。（<code>08:50 09:20</code> 和 <code>07:30 08:00</code> 都是 30 分钟，借位这一手必须写对。）</li>
+<li>原注释把两步转化写死了：<strong>「完全背包转化为多重背包，再把多重背包通过二进制分组转化为01背包」</strong>。</li>
+<li>第一步转化：<code>cnt == 0</code>（无限）的货物，用一个足够大的数 <code>ENOUGH = 1001</code> 代替。为什么 1001 就够？因为容量上限是 1000，花费又都 &gt; 0，所以任何一种货物最多也就能拿 1000 个，<code>1001</code> 已经比任何可行张数都大，等价于无限。</li>
+<li>第二步转化：和题目2 完全一样的二进制分组，把每种货物拆成 <code>1,2,4,...,余数</code> 若干块，塞进 <code>v[] / w[]</code>，<code>m</code> 是衍生物品总数。</li>
+<li>最后套 01 背包空间压缩模板，返回 <code>dp[t]</code>。所以这道题本质上是<strong>两个模板的串联</strong>：完全→多重（改一个数），多重→01（二进制分组），01 背包（倒序 j）。</li>
+</ol>
+<p><strong>状态定义</strong>：分组后 <code>dp[j]</code> = 前若干衍生物品、容量 j 的最大价值。</p>
+<p><strong>转移</strong>：<code>dp[j] = max(dp[j], dp[j-w[i]] + v[i])</code>，j 倒序。</p>
+<p><strong>复杂度</strong>：<code>t &lt;= 1000</code>，时间 <code>O(t · Σ log(c_i+1))</code>，空间 <code>O(t)</code>。</p>
+<p><strong>易错点</strong>：</p>
+<ul>
+<li><code>ENOUGH</code> 必须<strong>严格大于最大容量</strong>（1000）。取 1000 的话，某种花费为 1 的货物就只能拿 1000 个——恰好在边界上还行，但再小一点（比如 999）就会少算；这里取 1001 是安全的。</li>
+<li>二进制的最后一段：<code>cnt</code> 被 <code>-= k</code> 之后剩下的余数要单独成包，别漏。</li>
+<li>时间解析里冒号要跳过；C++ 用 <code>char colon; in &gt;&gt; colon &gt;&gt; minute1;</code> 比 Java 的「连读两次 token」更直白，效果一样。</li>
+<li><code>m</code> 的上界是「货物种类数 × 每种的块数」，原 Java 开 <code>MAXN = 100001</code>，别按 n 去开。</li>
+<li>花费为 0 的货物在原题里不存在（注释明确写「每一种货物的花费都&gt;0」），所以不用担心 <code>w[i] == 0</code> 让 01 背包的 <code>j &gt;= w[i]</code> 变成死循环——真出现了要先特判。</li>
+</ul>
+<hr>
+<h3>题目4 宝物筛选 · 单调队列优化（P1776）</h3>
+<p><strong>题目</strong>：同题目1。要求把内层「枚举拿几个」的循环用<strong>单调队列</strong>压掉，做到严格的 <code>O(n·t)</code>。</p>
+<p><strong>思路推导（按原作者代码顺序）</strong>：</p>
+<ol>
+<li>把转移写开。设 <code>dp[i][j]</code> 表示前 i 种、容量 j 的最大价值，则</li>
+</ol>
+<p>   ```</p>
+<p>   dp[i][j] = max_{0 &lt;= k &lt;= c[i], j-k*w &gt;= 0} ( dp[i-1][j-k*w] + k*v[i] )</p>
+<p>   ```</p>
+<ol>
+<li><strong>同余分组</strong>是关键一步。所有 <code>j</code> 按 <code>j mod w[i]</code> 分成 <code>w[i]</code> 组，组内任意两个下标相差 <code>w[i]</code> 的整数倍，<code>k</code> 的枚举就只在组内滑动。原代码 <code>for (int mod = 0; mod &lt;= min(t, w[i]-1); mod++)</code> 枚举组号（<code>mod &gt; t</code> 的组里根本没有合法的 j，所以上界取 <code>min(t, w[i]-1)</code>）。</li>
+<li>在组内令 <code>j = mod + q*w</code>，把 <code>k</code> 换成 <code>p = q - k</code>（也就是「上一个物品用掉 p 个时的容量」）：</li>
+</ol>
+<p>   ```</p>
+<p>   dp[i][j] = q*v + max_{q-c &lt;= p &lt;= q} ( dp[i-1][mod+p*w] - p*v )</p>
+<p>   ```</p>
+<p>   于是「对 k 的枚举」变成了「对一个长度 <code>c+1</code> 的窗口取最大值」——<code>q*v</code> 是只和 j 有关的常数，窗口里的东西只和「上一行的 dp 减去 p*v」有关。原代码把括号里那一坨叫<strong>指标</strong>：</p>
+<p>   ```cpp</p>
+<p>   static int value1(vector&lt;vector&lt;int&gt;&gt;&amp; dp, int i, int j) {</p>
+<p>       return dp[i - 1][j] - j / w[i] * v[i];</p>
+<p>   }</p>
+<p>   ```</p>
+<p>   （组内 <code>j</code> 一定同余，<code>j / w[i]</code> 就是上面的 <code>p</code>，整除即可。）</p>
+<ol>
+<li>单调队列维护窗口内指标的<strong>最大值</strong>：新来一个 j，先把队尾所有「指标 ≤ 当前指标」的弹掉（它们又旧又小，永远不可能再当最大值），再入队；然后检查队首是不是已经滑出窗口（<code>queue[l] == j - w[i] * (c[i] + 1)</code> 就该弹），最后 <code>dp[i][j] = value(队首) + j/w[i]*v[i]</code>。</li>
+<li><code>compute2</code> 是空间压缩版，但这里有个坑：<code>dp[j]</code> 需要上一行<strong>左侧</strong>的若干格子，所以<strong>每一行必须从右往左求</strong>——这样左侧的格子还没被本行覆盖，还是「上一行」的值。方向一反，读到的是本行的新值，窗口就错了。</li>
+<li>空间压缩后窗口的方向也跟着反了：现在是「j 从大到小走，窗口是 <code>[j-c*w, j]</code>」。所以代码先<strong>预填 c 个</strong>队内元素（<code>j = t-mod</code> 往下 c 个），再在主循环里每步补一个 <code>enter = j - w[i]*c[i]</code>（窗口最左端），算完 <code>dp[j]</code> 之后再把 <code>j</code> 自己弹出去。</li>
+<li><strong>「先算再弹」这个顺序不能改</strong>：<code>dp[j]</code> 自己的旧值也在这个窗口里（对应 k = 0），一旦先弹掉，k = 0 这一支就丢了，答案会偏小。</li>
+</ol>
+<p><strong>状态定义</strong>：<code>dp[j]</code> = 处理到第 i 种货物、容量 j 的最大价值；<code>queue[]</code> 存的是同余组内的<strong>下标 j</strong>，不是指标值（指标由 <code>value1/value2</code> 现算，省一份数组）。</p>
+<p><strong>转移</strong>：组内 <code>dp[i][j] = max_{q-c&lt;=p&lt;=q}(dp[i-1][mod+p*w] - p*v) + q*v</code>，用单调队列维护括号里的最大值。</p>
+<p><strong>复杂度</strong>：时间 <code>O(n·t)</code>（每个 <code>(i, j)</code> 恰好进出队一次），空间 <code>O(t)</code>（dp + queue）。</p>
+<p><strong>易错点</strong>：</p>
+<ul>
+<li>队列里比较的是<strong>指标</strong> <code>dp[j] - j/w*v</code>，不是 <code>dp[j]</code>；直接比 <code>dp[j]</code> 是另一个（错的）贪心。</li>
+<li>弹出队首的条件是 <code>queue[l] == j - w[i]*(c[i]+1)</code>，这个「<code>c+1</code>」来自窗口长度是 <code>c+1</code>（k 取 0..c），写成 <code>c</code> 会少一个。</li>
+<li>空间压缩必须<strong>从右往左</strong>，而且「算完再弹 j」；这两点任一写反都不报错，只是答案错。</li>
+<li>2D 版里局部变量 <code>dp</code> 遮蔽了同名静态成员 <code>dp</code>——Java 和 C++ 里都是合法的，<code>value1</code> 收的是那个局部二维数组；C++ 版原样保留这个遮蔽关系。</li>
+<li>原 Java 的 <code>queue</code> 和 <code>std::queue</code> 同名，但类作用域查找优先，<code>queue[l]</code> 仍然解析成成员数组，编译通过（已实测），所以<strong>没有改名</strong>，保持和 Java 一致。</li>
+</ul>
+<hr>
+<h3>题目5 能成功找零的钱数种类（POJ 1742 / P10973）</h3>
+<p><strong>题目</strong>：n 种货币，第 i 种面值 <code>val[i]</code>、数量 <code>cnt[i]</code>。问 1..m 这些钱数里，有多少个能被手上的货币<strong>恰好凑出</strong>（找零成功）。例：只有面值 3 元、5 张，m = 10，能凑出的只有 3、6、9，答案是 3。</p>
+<p><strong>思路推导（按原作者代码顺序）</strong>：</p>
+<ol>
+<li>这题的 dp 是<strong>布尔</strong>的：<code>dp[j]</code> = 「j 能不能被凑出来」，答案就是 <code>dp[1..m]</code> 里 <code>true</code> 的个数。它同时混了三种模型，所以叫混合背包：</li>
+</ol>
+<ul>
+<li><code>cnt[i] == 1</code>：只能拿 0 或 1 张 → <strong>01 背包</strong>，j <strong>倒序</strong>；</li>
+<li><code>val[i] * cnt[i] &gt; m</code>：就算全拿也凑不满 m，等价于<strong>完全背包</strong>，j <strong>正序</strong>；</li>
+<li>其余：真正的<strong>多重背包</strong>，但这里不用二进制分组，而用「<strong>普通窗口（计数窗口）优化</strong>」。</li>
+</ul>
+<ol>
+<li>第三种分支的窗口思路：同一个物品在 <code>j mod val</code> 的同余组内滑动，<code>dp[j]</code> 能变 <code>true</code>，当且仅当窗口 <code>[j-c*val, j-val]</code> 里<strong>至少有一个</strong>位置已经可达（k ≥ 1），或者 <code>dp[j]</code> 本来就是 <code>true</code>（k = 0）。</li>
+<li>因为是布尔 DP，「窗口里有没有可达位置」只要维护一个<strong>计数</strong> <code>trueCnt</code> 就够了，不需要单调队列：进一个位置 <code>+1</code>，出一个位置 <code>-1</code>，判断 <code>trueCnt != 0</code>。这就是「普通窗口优化」和「单调队列优化」的区别——后者要的是最大值，前者只要非空。</li>
+<li>具体顺序（原代码）：先数一遍窗口 <code>[m-mod-c*val, m-mod]</code> 的 <code>trueCnt</code>；然后 j 从 <code>m-mod</code> 一路往下：</li>
+</ol>
+<ul>
+<li><code>if (dp[j]) trueCnt--;</code> —— 把 j 自己移出窗口（k = 0 这一支由「本来就是 true」保证）；</li>
+<li>否则若 <code>trueCnt != 0</code>，说明 <code>[j-c*val, j-val]</code> 里有可达位置，<code>dp[j] = true</code>；</li>
+<li><code>if (l &gt;= 0) trueCnt += dp[l] ? 1 : 0;</code> —— <code>l = j - val*(c+1)</code> 是下一步窗口最左端的新进入者。</li>
+</ul>
+<ol>
+<li>为什么 j 要<strong>从右往左</strong>？和题目4 同一个道理：窗口在 j 的<strong>左边</strong>，从右往左扫，左边的格子还是旧值，读到的才是「上一轮（还没放这种货币）」的状态。</li>
+<li>循环从 <code>j &gt;= 1</code> 结束：<code>dp[0] = true</code> 是「什么都不凑」的基准，永远不该被重算。</li>
+<li>最后统计 <code>dp[1..m]</code> 里 <code>true</code> 的个数返回。原注释写的是「直接提供空间压缩版」，因为二维版在这个布尔模型下反而更绕。</li>
+</ol>
+<p><strong>状态定义</strong>：<code>dp[j]</code> = 钱数 j 能否被恰好凑出；<code>trueCnt</code> = 当前同余组窗口内可达位置的数量。</p>
+<p><strong>转移</strong>（第 i 种货币、面值 v、数量 c）：</p>
+<pre><code>dp[j] = dp[j]  OR  (存在 k ∈ [1, c]，dp_old[j - k*v] 为 true)</code></pre>
+<p><strong>复杂度</strong>：时间 <code>O(n·m)</code>（每个 j 在每种货币下最多被访问常数次），空间 <code>O(m)</code>。</p>
+<p><strong>易错点</strong>：</p>
+<ul>
+<li><code>cnt[i] == 0</code> 的货币要当成「一张都没有」：它走不到前两个分支，进第三个分支时窗口计数恒为 0，什么也不会改。写 <code>val*cnt &gt; m</code> 时若 <code>cnt = 0</code> 也要注意别把它误判成完全背包（<code>0 &gt; m</code> 为假，不会误判，安全）。</li>
+<li>三个分支的顺序不能换：<code>cnt == 1</code> 必须先判，因为 <code>cnt == 1</code> 时也可能满足 <code>val*1 &gt; m</code>（面值比 m 还大），那种情况本来就什么都凑不出，但要按 01 处理才不越界。</li>
+<li><code>l = j - val*(c+1)</code> 里的 <code>c+1</code> 和题目4 一样，来自窗口长度 <code>c+1</code>。</li>
+<li><code>val[i] * cnt[i]</code> 是 <code>int</code> 乘法，和原 Java 一致；如果数据把这两个数放大到乘积溢出，这一处要改 <code>long long</code>（原题数据量级下不会）。</li>
+<li>多组数据的结束符是 <code>0 0</code>，判 <code>if (n != 0 || m != 0)</code> 才计算。</li>
+</ul>
+<hr>
+<h3>C++ 移植要点</h3>
+<table><thead><tr><th>Java</th><th>C++17</th><th>说明</th></tr></thead><tbody>
+<tr><td><code>public static int MAXN = 101;</code></td><td><code>static const int MAXN = 101;</code></td><td>编译期常量，可直接当数组维度</td></tr>
+<tr><td><code>public static int[] v = new int[MAXN];</code></td><td><code>inline static int v[MAXN];</code></td><td>C++17 类内 inline 静态成员，不需要类外定义</td></tr>
+<tr><td><code>public static boolean[] dp</code></td><td><code>inline static bool dp[MAXM];</code></td><td><code>bool</code> 一个字节，和 Java <code>boolean</code> 语义一致</td></tr>
+<tr><td><code>Arrays.fill(dp, 0, t + 1, 0)</code></td><td><code>fill(dp, dp + t + 1, 0)</code></td><td>注意右端点是开区间，别写成 <code>dp + t</code></td></tr>
+<tr><td><code>Arrays.fill(dp, 1, m + 1, false)</code></td><td><code>fill(dp + 1, dp + m + 1, false)</code></td><td>Code05 保留 <code>dp[0] = true</code></td></tr>
+<tr><td><code>new int[n+1][t+1]</code></td><td><code>vector&lt;vector&lt;int&gt;&gt; dp(n+1, vector&lt;int&gt;(t+1, 0))</code></td><td>二维版只在 <code>compute1</code> 里用，方便当对照</td></tr>
+<tr><td><code>Math.max / Math.min</code></td><td><code>max / min</code></td><td>—</td></tr>
+<tr><td><code>StreamTokenizer</code> + <code>while (nextToken() != TT_EOF)</code></td><td><code>while (in &gt;&gt; n)</code></td><td>等价；Code05 的 <code>0 0</code> 结束符在循环体里判</td></tr>
+<tr><td><code>in.nval</code> 强转 int</td><td><code>&gt;&gt;</code> 直接读到 int</td><td>C++ 的 <code>&gt;&gt;</code> 遇到非数字就停，<code>07:30</code> 正好读成 <code>7</code>、<code>:</code>、<code>30</code></td></tr>
+<tr><td><code>PrintWriter.println</code></td><td><code>out &lt;&lt; x &lt;&lt; '\n'</code></td><td>关同步的 <code>cin/cout</code> 已经够快</td></tr>
+<tr><td>成员 <code>queue</code></td><td>同名 <code>queue</code></td><td>与 <code>std::queue</code> 同名但类作用域优先，实测编译通过，故不改名</td></tr>
+<tr><td><code>main</code> 里的读入循环</td><td><code>static void run(istream&amp;, ostream&amp;)</code></td><td>循环体逐行照搬，只为让 <code>tests.cpp</code> 能喂字符串输入</td></tr>
+</tbody></table>
+<p>另外三点：</p>
+<ul>
+<li><strong>类名与方法名一字未改</strong>：<code>compute1 / compute2 / compute / value1 / value2 / run</code> 全部照搬；<code>struct</code> 名和 Java 类名相同，<code>main</code> 被 <code>#ifndef NO_MAIN</code> 包住。</li>
+<li><strong>改动的常量只有一处</strong>：<code>Code02</code> 的 <code>MAXN</code> 从 1001 放大到 2001（原因见题目2 的易错点）。<code>Code01/03/04/05</code> 的常量原样保留。</li>
+<li><strong>原版是否有 bug</strong>：五份算法逻辑都没有改动。唯一的「坑」是 <code>Code01</code> / <code>Code04</code> 的空间压缩版复用全局 <code>dp</code> 且不清空——原 Java 也是这个前提（P1776 单组数据），C++ 注释和 tests 里都显式写清「调用前清零」。<code>Code05</code> 的 <code>val*cnt</code> 溢出风险也在注释里点了一句。</li>
+</ul>
+<hr>
+<h3>正确性验证</h3>
+<p><code>tests.cpp</code> 用 <code>#define NO_MAIN</code> 后 include 本集全部 5 个 cpp，实际跑通了 <strong>3899 项检查</strong>：</p>
+<ul>
+<li><strong>Code01 / Code04 小数据对拍</strong>：400 组随机（n ≤ 6、t ≤ 30、c ≤ 4），用<strong>指数级 DFS 全枚举</strong>（每种货物枚举 0..c 个）当暴力，同时比 <code>Code01.compute1</code>、<code>Code01.compute2</code>、<code>Code04.compute1</code>、<code>Code04.compute2</code>、<code>Code02.run</code>、<code>Code04.run</code> 六份结果——六份必须全部等于暴力。</li>
+<li><strong>Code01 / Code04 中等数据互拍</strong>：120 组（n ≤ 20、t ≤ 400、c ≤ 12），以 <code>Code01.compute1</code> 的二维 DP 为基准，其余四份（含两条 <code>run</code> 输入链路）全部对齐。</li>
+<li><strong>最大数据边界</strong>（P1776 的 <code>t = 40000</code>、<code>n = 100</code>）：</li>
+<li>个数 <code>c = 1e5</code>（最极端，只有 <code>Code02</code> 和 <code>Code04</code> 跑得动）：二进制分组 vs 单调队列<strong>两份完全不同的实现互拍</strong>；</li>
+<li>个数 <code>c &lt;= 10</code>：再把 <code>Code01.compute2</code> 拉进来三方对齐，容量真正打满 40000；</li>
+<li><code>w &gt; t</code> 的货物：三种实现都必须返回 0（谁能保证内层循环不进、不越界）。</li>
+<li><strong>Code03 观赏樱花</strong>：400 组随机，随机生成合法的 <code>hh:mm hh:mm</code>（容量 1..60 分钟，会自然覆盖「分钟借位」的情形），<code>cnt</code> 有 1/3 概率取 0（无限），用 DFS 暴力（无限时上界取 <code>rest/cost</code>）对拍；另外单测三个样例：<code>07:30 08:00</code>（30 分钟）、<code>08:50 09:20</code>（借位后也是 30 分钟，答案 36）、<code>00:00 16:40</code>（容量正好 1000，打满 <code>MAXW-1</code>，答案 3000）。</li>
+<li><strong>Code05 找零</strong>：300 组随机（n ≤ 5、m ≤ 40）对<strong>按张展开的 01 背包暴力</strong> + 独立参考解，三方一致；<code>m = 100000, n = 100</code> 的最大数据与「剩余张数」独立解法 <code>O(n·m)</code> 对拍三组（该解法是 <code>f[j] &gt;= 0</code> 表示可达、值表示当前面值还剩几张，和原题的「同余分组 + 窗口计数」思路完全不同），并检查答案落在 <code>[0, m]</code>；多组数据 + <code>0 0</code> 结束符的解析单测；单种面值、10 万张打满 m 的解析解检查。</li>
+</ul>
+<p>编译命令与结果：五个 cpp 逐个 <code>g++ -std=c++17 -O2 -Wall</code>（含 <code>-c</code> 与直接出 exe 两种），<strong>0 error、0 warning</strong>；每个 exe 用样例输入单独跑过。<code>tests.exe</code> 实际输出：</p>
+<pre><code>testBoundedSmall done
+testBoundedMedium done
+testBoundedMax done
+testCherry done
+testCoins done
+all pass  (checks = 3899)</code></pre>
+<h3>本集小结</h3>
+<ol>
+<li><strong>多重背包就是「01 背包 + 数量上限」</strong>：<code>dp[i][j] = max(dp[i-1][j], max_k(dp[i-1][j-k*w] + k*v))</code>。不优化是 <code>O(n·t·c)</code>，只配当对数器。</li>
+<li><strong>二进制分组是最划算的优化</strong>：把 <code>0..c</code> 的张数选择压成 <code>1,2,4,...,余数</code> 几个块，枚举量从 <code>c</code> 降到 <code>log c</code>，代码只有七八行。要点是「不会漏任何一种张数、也不会多算任何一种」以及「余数要单独成包」。</li>
+<li><strong>单调队列优化是复杂度最好的</strong>：按 <code>j mod w</code> 同余分组后，内层 k 的枚举变成定长窗口最大值，<code>O(n·t)</code>。状态里存的是<strong>下标</strong>，比较的是<strong>指标</strong> <code>dp[j] - (j/w)*v</code>；空间压缩时必须从右往左、并且「先算再弹」。</li>
+<li><strong>空间压缩的方向由「依赖哪一侧」决定</strong>：靠左的旧值 → j 倒序（01 背包、多重背包、单调队列版）；靠右的旧值 → j 正序（完全背包）。写之前先想清楚「我需要的是上一行的哪一边」。</li>
+<li><strong>混合背包 = 分类套模板</strong>：<code>cnt == 1</code> 用 01，<code>val*cnt &gt; m</code> 用完全，其余用多重；三者的区别只在 j 的方向和窗口形式。</li>
+<li><strong>布尔 DP 的窗口优化比单调队列轻</strong>：只要数「窗口里有几个可达」，不需要维护最大值，Code05 的 <code>trueCnt</code> 就是这个思路。</li>
+<li><strong>课程位置</strong>：本集是背包专题的收尾（073 01背包 → 074 分组/完全 → 075 多重/混合），再往后背包就散进各个大专题里了；PPT 也提示「优化枚举」这个话题在讲解 082 还会继续。</li>
+</ol></div><nav style="margin-top:34px;padding-top:14px;border-top:1px solid var(--line)"><a href="../路线.html">← 学习路线</a> <a href="class074.html">← 上一集</a> <a href="class076.html">下一集 →</a></nav></div></body></html>

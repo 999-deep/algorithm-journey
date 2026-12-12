@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>029【必备】重要排序算法的总结</title><style>:root{--bg:#fff;--fg:#1f2329;--mut:#8a939f;--line:#e4e7ec;--acc:#2f5bea}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f9;color:var(--fg);font:15px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.w{max-width:880px;margin:0 auto;background:var(--bg);padding:30px 34px 70px;min-height:100vh}
+nav{display:flex;gap:16px;font-size:13px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:22px;flex-wrap:wrap}
+nav a{color:var(--acc);text-decoration:none}
+nav a:hover{text-decoration:underline}
+h1{font-size:25px;margin:0 0 8px;line-height:1.4}
+h2{font-size:19px;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:20px 0 8px}
+h4{font-size:15px;margin:16px 0 6px}
+p{margin:8px 0}
+blockquote{margin:12px 0;padding:8px 16px;border-left:3px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:0 8px 8px 0}
+blockquote p{margin:4px 0}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:3px 0}
+code{background:#f1f3f6;border-radius:4px;padding:1px 5px;font-size:13px;font-family:Consolas,"Cascadia Code",monospace}
+pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0;font-size:13px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+th{background:#f8fafc}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--acc)}
+</style></head><body><div class="w"><nav><a href="../路线.html">← 学习路线</a> <a href="class028.html">← 上一集</a> <a href="class030.html">下一集 →</a></nav><div class="content"><h2>029【必备】重要排序算法的总结</h2>
+<blockquote><strong>适用范围</strong>：A · 考研机试 / 蓝桥 B 组省赛 — 排序算法总结，纯入门</blockquote>
+<blockquote>本集是纯总结课（PPT 只有 2 页），<code>src/class029</code> 目录在仓库里不存在，全仓库也没有任何 <code>029</code> 相关源码，因此<strong>本集没有 C++ 转写、没有 tests.cpp</strong>。这一篇把 PPT 的两页内容展开，把前面各集讲过的排序算法在「时间 / 空间 / 稳定性」三个维度上对齐，并解释每一条指标是从哪来的——后面再遇到「该用哪个排序」的判断，都靠这张表。</blockquote>
+<hr>
+<h3>一、文件索引</h3>
+<table><thead><tr><th>题目</th><th>平台/题号</th><th>C++ 文件</th><th>输入输出</th></tr></thead><tbody>
+<tr><td>（本集无代码，纯理论总结）</td><td>—</td><td>—</td><td>—</td></tr>
+</tbody></table>
+<p>前置知识（PPT 原话）：<strong>本节课涉及的所有排序，之前的视频都讲了</strong>。也就是说这里不引入新算法，只是把 SelectionSort / BubbleSort / InsertionSort / MergeSort / QuickSort / HeapSort / CountSort / RadixSort 放在一起做横向对比。</p>
+<hr>
+<h3>二、稳定性到底是什么</h3>
+<p>PPT 定义：</p>
+<blockquote>排序算法的稳定性是指：同样大小的样本在排序之后不会改变原始的相对次序。</blockquote>
+<p>拆开说：序列里有两个「相等」的元素，比如 <code>2a</code> 和 <code>2b</code>（值都是 2，<code>a</code>/<code>b</code> 只是标记谁先来），排序前 <code>2a</code> 在 <code>2b</code> 前面。如果排序后 <code>2a</code> 仍然在 <code>2b</code> 前面，算法就是稳定的；如果可能被翻过来，就是不稳定的。</p>
+<p><strong>为什么这件事有意义（PPT 原话）：</strong></p>
+<ul>
+<li>稳定性对<strong>基础类型</strong>对象来说毫无意义。两个 <code>int</code> 值都是 2，谁在前谁在后，程序无法观测，也无人关心。</li>
+<li>稳定性对<strong>非基础类型</strong>对象有意义，可以保留之前的相对次序。</li>
+</ul>
+<p>举个能落地的例子：一张订单表先按「下单时间」排好，现在要按「金额」再排一次。如果按金额的排序是稳定的，那么金额相同的订单之间仍然保持时间先后；如果不稳定，同一金额组内部的时间顺序就被打乱了，还得再排一次。所以「先按次要关键字排、再按主要关键字稳定排序」这套多关键字排序手法，成立的前提就是第二次排序必须稳定。</p>
+<p>这就是为什么「稳定」不是学术趣味，而是<strong>能不能复用上一次排序结果</strong>的工程问题。</p>
+<hr>
+<h3>三、主要算法时间、空间、稳定性总表</h3>
+<p>PPT 给出的表（原样保留，<code>N</code> 为元素个数，<code>M</code> 为数据值域 / 桶的个数）：</p>
+<table><thead><tr><th>算法</th><th>时间</th><th>空间</th><th>稳定性</th></tr></thead><tbody>
+<tr><td>SelectionSort 选择排序</td><td>O(N²)</td><td>O(1)</td><td>无</td></tr>
+<tr><td>BubbleSort 冒泡排序</td><td>O(N²)</td><td>O(1)</td><td>有</td></tr>
+<tr><td>InsertionSort 插入排序</td><td>O(N²)</td><td>O(1)</td><td>有</td></tr>
+<tr><td>MergeSort 归并排序</td><td>O(N·logN)</td><td>O(N)</td><td>有</td></tr>
+<tr><td>QuickSort 快速排序</td><td>O(N·logN)</td><td>O(logN)</td><td>无</td></tr>
+<tr><td>HeapSort 堆排序</td><td>O(N·logN)</td><td>O(1)</td><td>无</td></tr>
+<tr><td>CountSort 计数排序</td><td>O(N)</td><td>O(M)</td><td>有</td></tr>
+<tr><td>RadixSort 基数排序</td><td>O(N)</td><td>O(M)</td><td>有</td></tr>
+</tbody></table>
+<p>关于快排那一行的空间，PPT 特意加了注：</p>
+<blockquote>注意：随机快速排序的复杂度一定要按照概率上的期望指标来估计，用最差的复杂度估计无意义，随机快排讲解视频里已经有详细的说明。</blockquote>
+<p>所以 <code>O(N·logN)</code> 时间和 <code>O(logN)</code> 空间都是<strong>随机快排的期望值</strong>，不是最坏值。最坏情况（每次划分都极不均衡）是 O(N²) 时间和 O(N) 递归栈，但随机选划分值使得这种输入无法被构造出来，期望才是它真正的成本指标——这一点是本集最容易被面试官抓的点，别把期望当最坏、也别把最坏挂嘴边。</p>
+<hr>
+<h3>四、三条指标分别从哪来</h3>
+<p>表格背下来没用，得知道每个格子是怎么算出来的。下面逐项拆（PPT 只给结论，推导是补的）。</p>
+<h4>4.1 时间：O(N²) 与 O(N·logN) 的分界</h4>
+<ul>
+<li><strong>选择排序</strong>：每一轮在剩余 N-i 个元素里找最小值，比较次数是 <code>(N-1)+(N-2)+…+1 = N(N-1)/2</code>，与输入无关，恒为 O(N²)。交换只有 N-1 次，这是它唯一的优点。</li>
+<li><strong>冒泡排序</strong>：相邻两两比较，共 N-1 轮、每轮最多 N-1 次比较，O(N²)。若加「本轮无交换则提前退出」的优化，最好情况（已有序）是 O(N)。</li>
+<li><strong>插入排序</strong>：第 i 个元素往前插，最坏（逆序）移动 <code>i</code> 次，累加 O(N²)；最好（已有序）每次只比较 1 次就停，O(N)。</li>
+<li><strong>归并排序</strong>：递归深度 <code>logN</code>，每层合并总代价 O(N)，合计 O(N·logN)。<strong>任何输入都是这个量级</strong>，没有最好最坏之分。</li>
+<li><strong>快速排序</strong>：每层划分扫一遍 O(N)，理想情况划分均衡、深度 <code>logN</code>，合计 O(N·logN)（期望）。划分不均衡时深度退化到 N，变 O(N²)。</li>
+<li><strong>堆排序</strong>：建堆 O(N)（自底向上），之后 N 次「取堆顶 + 下沉」，每次 O(logN)，合计 O(N·logN)，且与输入无关。</li>
+<li><strong>计数排序</strong>：扫一遍统计词频 O(N)，再扫一遍值域按序输出 O(M)，合计 O(N+M)，值域 M 与 N 同阶时才是 O(N)。</li>
+<li><strong>基数排序</strong>：按位（或按字节）分桶，每一位一趟「分配 + 收集」是 O(N+M)，共 d 趟，合计 O(d·(N+M))。d 是最大数的位数，通常视为常数，所以 PPT 记 O(N)。</li>
+</ul>
+<h4>4.2 空间：O(1) 与 O(N) 的实际含义</h4>
+<ul>
+<li>选择 / 冒泡 / 插入 / 堆排序：只在原数组内部交换，额外空间 O(1)（几个下标变量）。</li>
+<li>归并排序：合并两个有序段必须借助辅助数组，峰值 O(N)——<strong>这就是它绕不过去的代价</strong>。</li>
+<li>快速排序：原地划分不需要辅助数组，但递归调用栈深 <code>logN</code>，所以记 O(logN)（期望）；写成显式栈也是同样的量级。</li>
+<li>计数 / 基数排序：需要 <code>M</code> 个桶（计数排序还要前缀和数组、基数排序每趟要一个 N 长的输出缓冲），所以记 O(M)。</li>
+</ul>
+<h4>4.3 稳定性：看「相等时动不动」</h4>
+<p>判断稳定性有一个统一套路：<strong>找到算法里唯一可能让两个相等元素交换相对位置的那一步，看它是否用「严格大于/小于」做条件。</strong></p>
+<table><thead><tr><th>算法</th><th>关键那一步</th><th>稳定吗</th><th>原因</th></tr></thead><tbody>
+<tr><td>选择排序</td><td>每轮把最小值与第 i 位<strong>交换</strong></td><td>无</td><td>交换是远距离的，会把一个元素直接甩到后面去。例：<code>[2a, 2b, 1]</code> 第一轮 1 与 2a 交换 → <code>[1, 2b, 2a]</code>，2a/2b 次序反了</td></tr>
+<tr><td>冒泡排序</td><td>相邻比较，<code>a[j] &gt; a[j+1]</code> 才换</td><td>有</td><td>相等时不交换，两个相等元素永远不越过对方</td></tr>
+<tr><td>插入排序</td><td>前一个元素 <code>&gt; key</code> 才后移</td><td>有</td><td>相等即停，key 插在相等元素<strong>之后</strong>，不越位</td></tr>
+<tr><td>归并排序</td><td>merge 时两边相等取哪边</td><td>有</td><td>相等时<strong>先取左段</strong>，左段本来就在前，相对次序保住</td></tr>
+<tr><td>快速排序</td><td>partition 时左右指针<strong>远距离交换</strong></td><td>无</td><td>和选择排序同因：跨越式交换会打乱相等元素次序</td></tr>
+<tr><td>堆排序</td><td>堆顶与堆尾<strong>交换</strong>后下沉</td><td>无</td><td>同样是远距离交换，且下沉过程只保证父子大小关系，不保证同值次序</td></tr>
+<tr><td>计数排序</td><td>按值域顺序输出</td><td>有</td><td>同一值的元素按原下标依次落入同一桶，输出时自然保持原序（需从后往前回填才能做到，见下）</td></tr>
+<tr><td>基数排序</td><td>每趟按位分桶收集</td><td>有</td><td><strong>前提是每一趟的子过程（计数排序/桶收集）本身稳定</strong>，低位排好的次序才能被高位继承</td></tr>
+</tbody></table>
+<p>计数排序这一行有个容易踩的细节：想稳定，前缀和定位后必须<strong>从后往前</strong>回填原数组。因为桶尾是最后写入的位置，从后往前写，同一值的元素就按原下标递减落位，正好保持原序；从前往前写会把次序翻过来。</p>
+<p>基数排序的稳定性是「链式」的：它把「按低位排」的结果当作「按高位排」时的原始次序，所以任何一趟不稳定，前面所有趟白干。</p>
+<hr>
+<h3>五、那个「至今没有找到」的组合</h3>
+<p>PPT 第二页的核心论断：</p>
+<blockquote>基于比较的排序，时间复杂度 O(n·log n)，空间复杂度低于 O(n)，还具有稳定性的排序算法，目前没有找到。</blockquote>
+<p>这句要拆成两半理解，别理解成「已证明不可能」：</p>
+<ol>
+<li><strong>O(n·log n) 是已证明的比较排序下界。</strong> 比较排序的判定树下界是 <code>log2(N!) = Θ(N·logN)</code>，这条是定理，不是猜测。</li>
+<li><strong>「O(n·log n) 时间 + 低于 O(n) 的额外空间 + 稳定」三者同时成立，至今没有找到这样的算法</strong>——这是一个<strong>开放问题</strong>，不是已证明的否定结论。归并排序满足前两条却要 O(N) 空间；堆排序空间 O(1) 又不稳定；随机快排时间好、空间 O(logN)，也不稳定。三者没法同时凑齐。</li>
+</ol>
+<p>（非比较排序——计数/基数——能突破 O(N·logN) 下界，是因为它们利用了「值是有限值域内的整数」这个额外信息，不靠比较，所以不受判定树下界约束。这也解释了为什么它们的复杂度表达里会冒出 M。）</p>
+<p><strong>TimSort 也不行</strong>，PPT 原话：</p>
+<blockquote>虽然在实际应用中 TimSort 通常不需要这么多的额外空间，但空间复杂度指标就是 O(n)。</blockquote>
+<p>TimSort 是归并 + 插入的混合体（Python、Java 对象数组排序用的就是它），靠识别输入中已有的有序段（run）来减少合并工作量，实际跑得很快、额外空间往往远小于 N；但<strong>按最坏情况的复杂度指标算，它仍然是 O(N) 空间</strong>。指标看的是最坏上界，不是典型表现——这是复杂度分析的规矩。PPT 也说明：感兴趣可以研究，但<strong>算法面试、笔试、比赛中很少用到 TimSort</strong>。</p>
+<p><strong>希尔排序（ShellSort）</strong> 同理：就是「加入步长调整的插入排序」，不常用，感兴趣自己研究。它不稳定（远距离的增量插入会跨越相等元素），复杂度取决于增量序列的选取，没有像归并/快排那样干净的结论——所以它连总结表都没进。</p>
+<hr>
+<h3>六、怎么选：PPT 的四句话</h3>
+<blockquote>所以，一切看你在排序过程中在乎什么。</blockquote>
+<p>这是本集的方法论：排序算法没有「最好的」，只有「在当前约束下最合适的」。</p>
+<table><thead><tr><th>你在乎什么</th><th>选谁</th><th>PPT 原话</th></tr></thead><tbody>
+<tr><td>数据量非常小</td><td>插入排序</td><td>「数据量非常小的情况下可以做到非常迅速：插入排序」</td></tr>
+<tr><td>性能 + 实现简单 + 便于改进，不在乎稳定性</td><td>随机快排</td><td>「性能优异、实现简单且利于改进（面对不同业务可以选择不同划分策略）、不在乎稳定性：随机快排」</td></tr>
+<tr><td>性能 + 稳定性，不在乎额外空间</td><td>归并排序</td><td>「性能优异、不在乎额外空间占用、具有稳定性：归并排序」</td></tr>
+<tr><td>性能 + 额外空间必须 O(1)，不在乎稳定性</td><td>堆排序</td><td>「性能优异、额外空间占用要求 O(1)、不在乎稳定性：堆排序」</td></tr>
+</tbody></table>
+<p>几条补充理解：</p>
+<ul>
+<li><strong>「数据量非常小」用插入排序</strong>，不只是因为它常数小，还因为它对<strong>近乎有序</strong>的输入几乎是线性的（每轮比较一两次就停）。这也是快排、归并在小区间上切回插入排序的原因（工业实现的常规优化）。</li>
+<li><strong>快排「利于改进」</strong> 指的是划分策略可换：随机选、三数取中、双路划分（处理大量重复值）、三路划分。工程上按数据分布挑策略，这是快排比归并/堆排灵活的地方。</li>
+<li><strong>归并的稳定性</strong>来自 merge 时「相等取左边」这一个判断，改一个字就不稳定了，所以别随手改。</li>
+<li><strong>堆排的 O(1) 空间</strong>在嵌入式、内存受限、或者要求「不许申请额外数组」的题面里是硬需求。</li>
+</ul>
+<hr>
+<h3>七、C++ 移植要点（本集无代码，只列标准库对照）</h3>
+<p>本集没有 Java 源码可转，但既然后面所有题目都要用排序，这里把 PPT 的结论映射到 C++ 标准库，写代码时按这个选：</p>
+<table><thead><tr><th>需求</th><th>C++ 工具</th><th>说明</th></tr></thead><tbody>
+<tr><td>通用、快、不要求稳定</td><td><code>std::sort</code></td><td>内省排序（快排 + 堆排兜底 + 小区间插入排序），平均 O(N·logN)，空间 O(logN)。<strong>不稳定</strong></td></tr>
+<tr><td>要求稳定</td><td><code>std::stable_sort</code></td><td>归并思路，额外空间 O(N)；内存不足时退化为 O(N·log²N) 比较</td></tr>
+<tr><td>只要前 k 个有序</td><td><code>std::partial_sort</code></td><td>堆实现，O(N·logk)</td></tr>
+<tr><td>只要第 k 小、不要整体有序</td><td><code>std::nth_element</code></td><td>快速选择，期望 O(N)</td></tr>
+<tr><td>自己维护堆</td><td><code>std::make_heap</code> / <code>push_heap</code> / <code>pop_heap</code> / <code>sort_heap</code></td><td>对应堆排序那一行，原地 O(1) 额外空间</td></tr>
+<tr><td>值域小的整数</td><td>手写计数排序（前缀和 + 从后往前回填）</td><td>想稳定就必须从后往前回填</td></tr>
+</tbody></table>
+<p>和 Java 的差异要点：</p>
+<ul>
+<li>Java 的 <code>Arrays.sort(int[])</code> 是<strong>双轴快排</strong>（不稳定），<code>Arrays.sort(Object[])</code> 是 <strong>TimSort</strong>（稳定）；C++ 的 <code>std::sort</code> 一律不稳定，想要稳定必须显式写 <code>std::stable_sort</code>。<strong>别把 Java 里「对象数组默认稳定」的习惯带到 C++。</strong></li>
+<li>比较器语义一致（严格弱序），但 C++ 的比较器如果写成 <code>&lt;=</code> 会触发未定义行为（<code>std</code> 要求严格弱序），Java 的 <code>Comparator</code> 返回 0 表示相等——两边都别把「相等」写成「小于」。</li>
+<li>递归深度：手写快排时 C++ 栈比 JVM 栈更小（通常 1~8 MB），最坏深度 O(N) 有爆栈风险；随机化或小区间切插入排序能规避。</li>
+<li>大整数比较与溢出：<code>std::sort</code> 本身不涉及溢出，但比较器里做减法（<code>return a - b &lt; 0</code>）时，<code>int</code> 相减可能溢出，改成 <code>a &lt; b</code>。</li>
+</ul>
+<hr>
+<h3>八、正确性验证</h3>
+<p>本集<strong>没有代码</strong>，因此没有可编译的文件，也没有 tests.cpp、没有对拍：</p>
+<ul>
+<li>已核对：<code>src/class029</code> 目录不存在；全仓库递归搜索 <code>*029*</code> 目录与文件，除 PPT 外无任何命中。故按规范判定「本集无代码」，未生成 <code>cpp/class029/</code>。</li>
+<li>表格数值逐项抄自 PPT 原文（时间 / 空间 / 稳定性三列，8 个算法），未做增删；PPT 中关于随机快排按期望估计、TimSort 空间指标为 O(N) 的两条注解原文保留在第三节、第五节。</li>
+<li>第四节的推导（比较次数、递归栈、稳定性反例）是标准结论的补写，用于解释 PPT 结论的来源，未改动 PPT 的任何指标。</li>
+<li>本集唯一可「验证」的东西是稳定性反例，可以手推：<code>[2a, 2b, 1]</code> 走选择排序第一轮后为 <code>[1, 2b, 2a]</code>，说明不稳定；同样的输入走插入排序，<code>1</code> 插到最前、<code>2a</code>/<code>2b</code> 次序不动，说明稳定。这两条与表格一致。</li>
+</ul>
+<hr>
+<h3>九、本集小结</h3>
+<ol>
+<li><strong>稳定性</strong> = 相等元素排序后相对次序不变。对基础类型无意义，对非基础类型（尤其多关键字排序）是刚需。</li>
+<li>八个算法的三列指标必须背到条件反射，尤其是：<strong>归并稳定但要 O(N) 空间；堆排 O(1) 空间但不稳定；随机快排的 O(N·logN)/O(logN) 是期望值。</strong></li>
+<li>判断稳定性只需盯住「相等时那一步动没动」：远距离交换（选择、快排、堆排）必不稳定；相邻/顺序推进（冒泡、插入、归并、计数、基数）只要条件写严格就能稳定。</li>
+<li>「O(N·logN) + 低于 O(N) 空间 + 稳定」三者凑不齐，这是<strong>开放问题</strong>；TimSort 实际省空间但指标仍是 O(N)，希尔排序与 TimSort 都不常用。</li>
+<li>选型看约束：小数据 → 插入；通用快 → 随机快排；要稳定 → 归并；要 O(1) 空间 → 堆排。C++ 里对应 <code>std::sort</code> / <code>std::stable_sort</code> / <code>std::partial_sort</code> / <code>std::nth_element</code>，<strong>默认都不稳定</strong>。</li>
+</ol></div><nav style="margin-top:34px;padding-top:14px;border-top:1px solid var(--line)"><a href="../路线.html">← 学习路线</a> <a href="class028.html">← 上一集</a> <a href="class030.html">下一集 →</a></nav></div></body></html>

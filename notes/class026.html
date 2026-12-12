@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>026【必备】哈希表、有序表和比较器的用法</title><style>:root{--bg:#fff;--fg:#1f2329;--mut:#8a939f;--line:#e4e7ec;--acc:#2f5bea}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f9;color:var(--fg);font:15px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.w{max-width:880px;margin:0 auto;background:var(--bg);padding:30px 34px 70px;min-height:100vh}
+nav{display:flex;gap:16px;font-size:13px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:22px;flex-wrap:wrap}
+nav a{color:var(--acc);text-decoration:none}
+nav a:hover{text-decoration:underline}
+h1{font-size:25px;margin:0 0 8px;line-height:1.4}
+h2{font-size:19px;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:20px 0 8px}
+h4{font-size:15px;margin:16px 0 6px}
+p{margin:8px 0}
+blockquote{margin:12px 0;padding:8px 16px;border-left:3px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:0 8px 8px 0}
+blockquote p{margin:4px 0}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:3px 0}
+code{background:#f1f3f6;border-radius:4px;padding:1px 5px;font-size:13px;font-family:Consolas,"Cascadia Code",monospace}
+pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0;font-size:13px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+th{background:#f8fafc}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--acc)}
+</style></head><body><div class="w"><nav><a href="../路线.html">← 学习路线</a> <a href="class025.html">← 上一集</a> <a href="class027.html">下一集 →</a></nav><div class="content"><h2>026【必备】哈希表、有序表和比较器的用法</h2>
+<blockquote><strong>适用范围</strong>：A · 考研机试 / 蓝桥 B 组省赛 — 语言、链表、栈队列、二叉树、排序、位运算、递归、前缀和一类的基础课，机试和蓝桥 B 组都直接考</blockquote>
+<p>本集不是算法题，是「语言容器速查课」：哈希表（<code>HashSet/HashMap</code>）、有序表（<code>TreeSet/TreeMap</code>，底层红黑树）和比较器（<code>Comparator</code>）在 C++17 里分别对应谁、语义差在哪、哪些坑必须自己补。</p>
+<p>三个文件都是<strong>演示程序</strong>（有 <code>main</code>、只往控制台打印、不读输入），所以转写目标不是「算法正确」，而是<strong>输出逐行与 Java 版一致</strong>，并用随机对拍把容器的语义固定下来。</p>
+<h3>文件索引</h3>
+<table><thead><tr><th>题目</th><th>平台/题号</th><th>C++ 文件</th><th>输入输出</th></tr></thead><tbody>
+<tr><td>哈希表 HashSet / HashMap 用法演示</td><td>无（PPT 配套演示）</td><td><a href="../cpp/class026/Code01_HashSetAndHashMap.cpp" target="_blank" rel="noopener">Code01_HashSetAndHashMap.cpp</a></td><td>无输入，打印 20 行固定结果</td></tr>
+<tr><td>有序表 TreeMap / TreeSet 与堆的用法演示</td><td>无（PPT 配套演示）</td><td><a href="../cpp/class026/Code02_TreeSetAndTreeMap.cpp" target="_blank" rel="noopener">Code02_TreeSetAndTreeMap.cpp</a></td><td>无输入，打印 23 行固定结果</td></tr>
+<tr><td>比较器 Comparator 的用法演示</td><td>无（PPT 配套演示）</td><td><a href="../cpp/class026/Code03_Comparator.cpp" target="_blank" rel="noopener">Code03_Comparator.cpp</a></td><td>无输入，打印 33 行固定结果</td></tr>
+<tr><td>本集测试（三个演示的期望输出 + 随机对拍）</td><td>—</td><td><a href="../cpp/class026/tests.cpp" target="_blank" rel="noopener">tests.cpp</a></td><td>打印 <code>all pass (N checks)</code></td></tr>
+</tbody></table>
+<blockquote>全集都是「演示模式」：<code>main</code> 只调用 <code>demo(cout)</code>。为了能测试，我把每段演示拆成了带 <code>ostream&amp;</code> 参数的静态函数（打印内容和顺序完全照原 <code>main</code>），<code>demo</code> 负责按原顺序拼起来。</blockquote>
+<hr>
+<h3>一、Code01：哈希表（HashSet / HashMap）</h3>
+<h4>题目描述</h4>
+<p>不做题，演示四件事：<code>==</code> 和 <code>equals</code> 的区别、<code>HashSet</code> 的增删改查、<code>HashMap</code> 的增删改查、以及「自定义对象当 key」时的行为。原 Java 的 <code>main</code> 就是一条条打印语句。</p>
+<h4>思路推导（按原作者的演示顺序）</h4>
+<ol>
+<li><strong>先分清 <code>==</code> 和 <code>equals</code></strong>。原注释写得很直白：</li>
+</ol>
+<p>   ```java</p>
+<p>   String str1 = new String(&quot;Hello&quot;);</p>
+<p>   String str2 = new String(&quot;Hello&quot;);</p>
+<p>   // false，因为不同的内存地址</p>
+<p>   System.out.println(str1 == str2);</p>
+<p>   // true，因为它们的值是相同的</p>
+<p>   System.out.println(str1.equals(str2));</p>
+<p>   ```</p>
+<p>   两个 <code>new</code> 出来的对象不是同一个，<code>==</code> 比引用所以是 <code>false</code>；<code>equals</code> 被 <code>String</code> 重写成了按内容比，所以是 <code>true</code>。作者接着点题：<code>Integer/Long/Double/Float/Byte/Short/Character/Boolean/String</code> 这些包装类型和字符串都有这个特征——<strong>值相同就相等，哈希也按值算</strong>。这是它们能直接当哈希表 key 的前提。</p>
+<ol>
+<li><strong><code>HashSet</code> 的五个动作</strong>：<code>add / contains / size / remove / clear</code>（外加 <code>isEmpty</code>）。因为 <code>str1</code> 和 <code>str2</code> 的哈希与 <code>equals</code> 都按值算，所以 <code>set.add(str1)</code> 之后 <code>contains(&quot;Hello&quot;)</code>、<code>contains(str2)</code> 都是 <code>true</code>；再 <code>add(str2)</code> 不会加进去，<code>size()</code> 仍是 1。这就是「哈希表天然去重」。</li>
+</ol>
+<ol>
+<li><strong><code>HashMap</code> 的对应动作</strong>：<code>put / containsKey / get / remove / clear</code>。关键细节是原注释里这一行：</li>
+</ol>
+<p>   ```java</p>
+<p>   System.out.println(map1.get(&quot;你好&quot;) == null);</p>
+<p>   ```</p>
+<p>   <strong>取不到时 Java 返回 <code>null</code>，而不是抛异常、也不会顺手把 key 塞进去</strong>。这个语义后面移植时是个坑（C++ 的 <code>operator[]</code> 会插入）。</p>
+<ol>
+<li><strong>「笔试里哈希表常被数组替代」</strong>。作者给 <code>HashMap&lt;Integer,Integer&gt;</code> 放了 4 个键值对，然后立刻用 <code>int[] arr = new int[100]</code> 做同样的事：</li>
+</ol>
+<p>   ```java</p>
+<p>   arr[56] = 7285;  // 对应 map2.put(56, 7285)</p>
+<p>   ```</p>
+<p>   结论（原注释）：*哈希表的增、删、改、查，都可以被数组替代，前提是 key 的范围是固定的、可控的*。key 落在 <code>[0, 100)</code> 这种小范围时，数组寻址是 O(1) 且常数极小，比哈希表快得多——这是笔试里的常规操作。</p>
+<ol>
+<li><strong>自定义对象当 key</strong>。<code>Student</code> 只有 <code>age</code> 和 <code>name</code>，<strong>没有重写 <code>equals</code> / <code>hashCode</code></strong>，于是 <code>HashMap&lt;Student,String&gt;</code> 退化成按「对象身份」判等：</li>
+</ol>
+<p>   ```java</p>
+<p>   map3.put(s1, &quot;这是张三&quot;);</p>
+<p>   map3.containsKey(s1);  // true</p>
+<p>   map3.containsKey(s2);  // false —— 字段一模一样，但不是同一个对象</p>
+<p>   map3.put(s2, &quot;这是另一个张三&quot;);</p>
+<p>   map3.size();           // 2</p>
+<p>   ```</p>
+<p>   最后 <code>get(s1)</code> 拿到「这是张三」，<code>get(s2)</code> 拿到「这是另一个张三」，两个 key 互不干扰。这就是「不重写 <code>equals/hashCode</code> 就不能按内容查」的经典演示。</p>
+<h4>「状态」与「转移」</h4>
+<p>本集无 DP。这里的「状态」是容器内部状态，「转移」是四个基本操作对状态的影响：</p>
+<table><thead><tr><th>操作</th><th><code>HashSet</code></th><th><code>HashMap</code></th><th>状态变化</th></tr></thead><tbody>
+<tr><td>插入</td><td><code>add(x)</code></td><td><code>put(k, v)</code></td><td>key 不存在则 size+1；存在则 Set 不变、Map 覆盖 value</td></tr>
+<tr><td>查询</td><td><code>contains(x)</code></td><td><code>containsKey(k)</code> / <code>get(k)</code></td><td>不改状态（<code>get</code> 未命中返回 <code>null</code>）</td></tr>
+<tr><td>删除</td><td><code>remove(x)</code></td><td><code>remove(k)</code></td><td>存在则 size-1，不存在则无操作</td></tr>
+<tr><td>清空</td><td><code>clear()</code></td><td><code>clear()</code></td><td>size 归 0</td></tr>
+</tbody></table>
+<p>「转移」的核心不变式：<strong>两个 key 相等（<code>hashCode</code> 相同且 <code>equals</code> 为真）就落在同一个桶、只保留一份</strong>。所以 <code>size</code> 永远等于「不同 key 的个数」，而不是「插入次数」。</p>
+<h4>复杂度</h4>
+<ul>
+<li>哈希表增删改查：平均 O(1)，最坏 O(n)（全部冲突）。</li>
+<li>数组替代：O(1) 寻址，但空间必须是 key 值域大小。</li>
+<li>本演示的数据量是常数级，整体 O(1)。</li>
+</ul>
+<h4>易错点</h4>
+<ul>
+<li><code>==</code> 比引用、<code>equals</code> 比值——包装类型混用会出「明明一样却不相等」的 bug。</li>
+<li>自定义类当 key 必须同时重写 <code>equals</code> 和 <code>hashCode</code>（只重写一个等于没写）。</li>
+<li><code>get</code> 未命中的 <code>null</code> 语义，在 C++ 里必须用 <code>find</code> 模拟。</li>
+</ul>
+<hr>
+<h3>二、Code02：有序表（TreeMap / TreeSet）与堆</h3>
+<h4>题目描述</h4>
+<p>演示 <code>TreeMap</code> 的 <code>containsKey / get / put / remove / firstKey / lastKey / floorKey / ceilingKey</code>，<code>TreeSet</code> 的排序去重与 <code>pollFirst</code>，以及默认小根堆和用比较器定制的大根堆。</p>
+<h4>思路推导（按原作者的演示顺序）</h4>
+<ol>
+<li><strong>底层是红黑树</strong>（原注释第一行就写了）。所以它和哈希表的区别不是「能不能查」，而是<strong>key 天然有序</strong>：遍历是升序、能求前驱后继、单次操作 O(log n)。</li>
+</ol>
+<ol>
+<li><strong>普通增删改查</strong>：塞 <code>5,7,1,2,3,4,8</code> 七个 key，<code>containsKey(1)=true</code>、<code>containsKey(10)=false</code>、<code>get(4)=&quot;这是4&quot;</code>；<code>put(4,&quot;张三是4&quot;)</code> 覆盖旧值；<code>remove(4)</code> 之后 <code>get(4)==null</code>。这一段和 <code>HashMap</code> 用法一致，区别只在有序性。</li>
+</ol>
+<ol>
+<li><strong>有序表独有的四个查询</strong>，作者用注释把定义咬得很死：</li>
+</ol>
+<p>   ```java</p>
+<p>   System.out.println(treeMap.firstKey());    // 最小的 key</p>
+<p>   System.out.println(treeMap.lastKey());     // 最大的 key</p>
+<p>   // TreeMap中，所有的key，&lt;= 4且最近的key是什么</p>
+<p>   System.out.println(treeMap.floorKey(4));</p>
+<p>   // TreeMap中，所有的key，&gt;= 4且最近的key是什么</p>
+<p>   System.out.println(treeMap.ceilingKey(4));</p>
+<p>   ```</p>
+<p>   注意此时 4 已经被 <code>remove</code> 了，剩下的 key 是 <code>{1,2,3,5,7,8}</code>，于是 <code>floorKey(4)=3</code>（≤4 中最大）、<code>ceilingKey(4)=5</code>（≥4 中最小）。这两个函数是「二分找前驱/后继」的封装，做区间贪心、离散化时极常用。</p>
+<ol>
+<li><strong><code>TreeSet</code> 的排序 + 去重</strong>：连续 <code>add(3), add(3), add(4), add(4)</code>，<code>size()</code> 是 2；然后 <code>while (!set.isEmpty()) pollFirst()</code> 依次吐出 3、4。<strong><code>TreeSet</code> 用比较器判等</strong>，比较结果为 0 就视为同一个元素——这一点和 <code>HashSet</code> 用哈希判等不同，也是后面 Code03 去重演示的伏笔。</li>
+</ol>
+<ol>
+<li><strong>堆</strong>：<code>PriorityQueue&lt;Integer&gt;</code> 默认是<strong>小根堆</strong>，<code>add</code> 四个数后依次 <code>poll</code> 得到 <code>3 3 4 4</code>（升序）。要<strong>大根堆就定制比较器</strong>：</li>
+</ol>
+<p>   ```java</p>
+<p>   PriorityQueue&lt;Integer&gt; heap2 = new PriorityQueue&lt;&gt;((a, b) -&gt; b - a);</p>
+<p>   ```</p>
+<p>   <code>poll</code> 得到 <code>4 4 3 3</code>（降序）。作者一句话点透：堆只保证堆顶是「比较器意义下优先级最高」的那个，<strong>不保证整体有序</strong>；<code>PriorityQueue</code> 也不去重。</p>
+<h4>「状态」与「转移」</h4>
+<ul>
+<li>有序表的状态 = 一棵平衡 BST，不变式：<strong>中序遍历严格升序</strong>（<code>TreeMap</code> 的 key 唯一）。</li>
+<li>插入/删除的「转移」= 红黑树的旋转与变色，对外表现为 O(log n) 且顺序不变。</li>
+<li>堆的状态 = 完全二叉树，不变式：<strong>父节点在比较器意义下不劣于子节点</strong>。<code>push</code> 上浮、<code>pop</code> 把堆顶换到末尾再下沉，都是 O(log n)。</li>
+<li><code>floorKey(q)</code> 的求法：<code>upper_bound(q)</code> 的前一个；<code>ceilingKey(q)</code>：<code>lower_bound(q)</code>。</li>
+</ul>
+<h4>复杂度</h4>
+<table><thead><tr><th>结构</th><th>单次操作</th><th>说明</th></tr></thead><tbody>
+<tr><td><code>TreeMap</code> / <code>TreeSet</code></td><td>O(log n)</td><td>红黑树，遍历 O(n) 且有序</td></tr>
+<tr><td><code>HashMap</code> / <code>HashSet</code></td><td>平均 O(1)</td><td>无序</td></tr>
+<tr><td><code>PriorityQueue</code> push/poll</td><td>O(log n)</td><td>只保证堆顶最优</td></tr>
+<tr><td>本演示</td><td>O(1) 级</td><td>数据量固定为个位数</td></tr>
+</tbody></table>
+<h4>易错点</h4>
+<ul>
+<li><code>floorKey</code> / <code>ceilingKey</code> 在 key 不存在时也合法（这是它们存在的意义），别和 <code>get</code> 搞混。</li>
+<li><code>TreeSet</code> 的「相等」由比较器决定，比较器只写一半字段就会误去重。</li>
+<li>堆遍历（<code>for (int x : heap)</code>）<strong>不是有序的</strong>，要得到有序必须反复 <code>poll</code>。</li>
+</ul>
+<hr>
+<h3>三、Code03：比较器（Comparator）</h3>
+<h4>题目描述</h4>
+<p>用 <code>Employee{company, age}</code> 演示：比较器的返回值语义、<code>Arrays.sort</code> 的三种写法（具名比较器 / lambda 降序 / 多关键字）、<code>TreeSet</code> 用比较器去重与「加比较避免去重」，以及 <code>String.compareTo</code> 的字典序。</p>
+<h4>思路推导（按原作者的演示顺序）</h4>
+<ol>
+<li><strong>先把比较器的语义讲透</strong>（原注释几乎就是定义）：</li>
+</ol>
+<p>   ```java</p>
+<p>   // 任何比较器都默认</p>
+<p>   // 如果返回负数认为o1的优先级更高</p>
+<p>   // 如果返回正数认为o2的优先级更高</p>
+<p>   // 不再有大小的概念，就是优先级的概念</p>
+<p>   return o1.age - o2.age;</p>
+<p>   ```</p>
+<p>   这句话是本集的核心：比较器不是「返回大小」，而是<strong>返回谁排前面</strong>。返回负 → <code>o1</code> 在前；返回正 → <code>o2</code> 在前；返回 0 → 视为相等。所以 <code>o1.age - o2.age</code> 是年龄升序，<code>o2.age - o1.age</code> 是年龄降序。</p>
+<ol>
+<li><strong><code>Arrays.sort</code> 三种写法</strong>，结果都打印出来：</li>
+</ol>
+<ul>
+<li>具名比较器 <code>new EmployeeComparator()</code>：年龄升序 → <code>19,23,27,35,55,60</code>；</li>
+<li>lambda <code>(a, b) -&gt; b.age - a.age</code>：年龄降序 → <code>60,55,35,27,23,19</code>；</li>
+<li>多关键字 <code>a.company != b.company ? (a.company - b.company) : (a.age - b.age)</code>：<strong>公司小的在前，公司相同年龄小的在前</strong>。这正是「先按第一关键字，相等再看第二关键字」的标准写法。</li>
+</ul>
+<ol>
+<li><strong><code>TreeSet</code> 会按比较器去重</strong>：<code>treeSet1</code> 用只比年龄的 <code>EmployeeComparator</code>，6 个人年龄各不相同，所以 <code>size=6</code>；再 <code>add(new Employee(2, 27))</code>，年龄 27 已存在 → 比较结果为 0 → <strong>不去重都难，size 仍是 6</strong>。</li>
+</ol>
+<ol>
+<li><strong>不想去重就加比较维度</strong>。原注释：</li>
+</ol>
+<p>   ```java</p>
+<p>   // 如果不想去重，就需要增加更多的比较</p>
+<p>   // 比如对象的内存地址、或者如果对象有数组下标之类的独特信息</p>
+<p>   TreeSet&lt;Employee&gt; treeSet2 = new TreeSet&lt;&gt;((a, b) -&gt; a.company != b.company ? (a.company - b.company)</p>
+<p>           : a.age != b.age ? (a.age - b.age) : a.toString().compareTo(b.toString()));</p>
+<p>   ```</p>
+<p>   公司、年龄都比完还相等时，再用 <code>toString()</code> 比——而 Java 默认的 <code>toString()</code> 带 <code>identityHashCode</code>，等于<strong>拿对象身份兜底</strong>。于是同字段的新对象不再被判等，<code>size</code> 从 6 变 7。这就是「靠比较器制造唯一性」的技巧。</p>
+<ol>
+<li><strong>字典序</strong>：<code>&quot;abcde&quot;.compareTo(&quot;ks&quot;)</code> 是 <code>-10</code>（<code>'a'-'k' = 97-107</code>），反过来是 <code>10</code>。Java 的 <code>compareTo</code> 返回的是<strong>第一个不同字符的差值</strong>（前缀相同则返回长度差），不只是「负数/正数」——移植时要还原这个数值。</li>
+</ol>
+<h4>「状态」与「转移」</h4>
+<ul>
+<li>比较器本身无状态，它定义的是一个<strong>全序关系</strong>；<code>sort</code> / <code>TreeSet</code> / <code>PriorityQueue</code> 都只依赖这个全序。</li>
+<li>合法比较器必须满足：自反（<code>cmp(a,a)=0</code>）、反对称（<code>cmp(a,b)</code> 与 <code>cmp(b,a)</code> 异号）、传递。写成 <code>a.age - b.age</code> 时要注意<strong>别溢出</strong>（本节年龄最大 60，安全；真实数据要用 <code>&lt;</code> 比较）。</li>
+<li>「去重与否」= 比较器把两个对象判成 0 与否，这是本节唯一的「状态转移」开关。</li>
+</ul>
+<h4>复杂度</h4>
+<ul>
+<li><code>Arrays.sort</code>（对象数组，TimSort）：O(n log n)，稳定。</li>
+<li><code>TreeSet</code> 插入：O(log n)，判等 O(1) 次比较。</li>
+<li><code>compareTo</code>：O(min(len1, len2))。</li>
+<li>本演示 n=6，可视为 O(1)。</li>
+</ul>
+<h4>易错点</h4>
+<ul>
+<li>比较器写成 <code>return o1.age - o2.age;</code> 在数值范围大时会整型溢出，导致排序结果错乱（Java 的 <code>Integer.compare</code> 和 C++ 的 <code>&lt;</code> 没这个问题）。</li>
+<li><code>TreeSet</code> 判等只看比较器，和 <code>equals</code> 无关；<code>HashSet</code> 判等只看 <code>hashCode/equals</code>，和比较器无关。</li>
+<li>降序不要写反：<code>(a,b) -&gt; b.age - a.age</code> 是降序，不是升序。</li>
+</ul>
+<hr>
+<h3>C++ 移植要点</h3>
+<ol>
+<li><strong><code>==</code> 的语义反了</strong>。Java 的 <code>String ==</code> 比引用，C++ 的 <code>std::string ==</code> 比值。为了保住原演示「先打印 <code>false</code> 再打印 <code>true</code>」的教学效果，C++ 版取两个对象的地址来比引用：</li>
+</ol>
+<p>   ```cpp</p>
+<p>   const string* ref1 = &amp;str1;</p>
+<p>   const string* ref2 = &amp;str2;</p>
+<p>   os &lt;&lt; (ref1 == ref2) &lt;&lt; '\n';   // false，不同的内存地址</p>
+<p>   os &lt;&lt; (str1 == str2) &lt;&lt; '\n';   // true，值相同</p>
+<p>   ```</p>
+<ol>
+<li><strong><code>get</code> 未命中的 <code>null</code></strong>。C++ 的 <code>map::operator[]</code> / <code>unordered_map::operator[]</code> <strong>会顺手插入一个默认值</strong>，直接写 <code>map1[&quot;你好&quot;] == null</code> 既编译不过、又会污染容器。必须用 <code>find(...) == end()</code> 判断，取值用 <code>at()</code>。</li>
+</ol>
+<ol>
+<li><strong>自定义对象当 key</strong>。Java 不重写 <code>equals/hashCode</code> 就按对象身份判等；C++ 没有「默认按地址判等」的 map key 语义，所以直接把 key 声明成指针：</li>
+</ol>
+<p>   ```cpp</p>
+<p>   unordered_map&lt;const Student*, string&gt; map3;</p>
+<p>   ```</p>
+<p>   <code>unordered_map</code> 对指针默认就是按地址哈希、按地址判等，和 Java 的行为一一对应。</p>
+<ol>
+<li><strong><code>TreeMap</code> → <code>std::map</code>，<code>TreeSet</code> → <code>std::set</code></strong>，都是红黑树，<code>begin()</code> 最小、<code>rbegin()</code> 最大。<code>floorKey/ceilingKey</code> 没有现成 API，要自己写：</li>
+</ol>
+<p>   ```cpp</p>
+<p>   auto it = treeMap.upper_bound(key);</p>
+<p>   if (it == treeMap.begin()) return false;</p>
+<p>   ans = prev(it)-&gt;first;          // floorKey</p>
+<p>   ```</p>
+<p>   <code>ceilingKey</code> 就是 <code>lower_bound(key)</code>。返回 <code>bool</code> 是为了覆盖「不存在」的情况（Java 返回 <code>null</code>，这里用出参 + 返回值表达）。</p>
+<ol>
+<li>**<code>TreeSet.pollFirst()</code> → <code>*s.begin()</code> 再 <code>erase(s.begin())</code>**。<code>TreeSet.isEmpty()</code> → <code>empty()</code>，<code>size()</code> 同名。</li>
+</ol>
+<ol>
+<li><strong>堆的比较器方向要翻符号</strong>。这是最容易错的地方：</li>
+</ol>
+<ul>
+<li>Java：<code>comp(a,b) &lt; 0</code> 表示 <code>a</code> 优先级更高、先出。</li>
+<li>C++：<code>comp(a,b) == true</code> 表示 <code>a</code> 排在 <code>b</code> <strong>后面</strong>（<code>priority_queue</code> 的堆顶是「不小于任何元素」的那个）。</li>
+<li>所以 Java 的 <code>(a,b) -&gt; b - a</code>（大根堆）对应 C++ 的 <code>return a &lt; b;</code>（即 <code>std::less</code>），而不是 <code>a &gt; b</code>。C++ 默认 <code>priority_queue&lt;int&gt;</code> 本身就是大根堆，<code>priority_queue&lt;int, vector&lt;int&gt;, greater&lt;int&gt;&gt;</code> 才是小根堆（对应 Java 默认）。</li>
+</ul>
+<ol>
+<li><strong><code>toString()</code> 兜底 → 对象地址</strong>。Java 默认 <code>toString()</code> 含 <code>identityHashCode</code>，等价于对象身份；C++ 里用 <code>std::less&lt;const Employee*&gt;()</code> 比较地址来模拟。用 <code>set&lt;const Employee*&gt;</code> 而不是 <code>set&lt;Employee&gt;</code>，否则 set 内部存的是副本，地址会变。</li>
+</ol>
+<ol>
+<li><strong><code>compareTo</code> 的返回值</strong>。<code>std::string::compare</code> 标准只保证「负/零/正」，不保证等于字符差值（libstdc++ 恰好返回差值，但不可依赖）。所以写了一个 <code>javaCompareTo</code>：逐字符比，返回第一个不同字符的 unsigned char 差值，前缀相同返回长度差，数值与 Java 一致（<code>-10 / 10</code>）。</li>
+</ol>
+<ol>
+<li><strong><code>-Wall</code> 警告</strong>。<code>int arr[100]</code> 只赋值不读取会触发 <code>-Wunused-but-set-variable</code>；加一句 <code>(void)arr;</code> 消掉，并在注释里说明这是 C++ 特有、Java 不需要。</li>
+</ol>
+<ol>
+<li><strong><code>bool</code> 的输出</strong>。Java 打印 <code>true/false</code>，C++ 的 <code>ostream &lt;&lt; bool</code> 默认打印 <code>1/0</code>，所以每个演示函数开头都 <code>os &lt;&lt; boolalpha;</code>。</li>
+</ol>
+<hr>
+<h3>正确性验证</h3>
+<p><code>tests.cpp</code> 用 <code>#define NO_MAIN</code> 把三个 cpp 全部 include 进来，共跑了 <strong>226339 次断言</strong>，全部通过，输出 <code>all pass</code>。具体检查项：</p>
+<ol>
+<li><strong>整段输出对齐 Java</strong>：把每个 <code>demo(os)</code> 的输出重定向到 <code>ostringstream</code>，与手写的「Java 应打印内容」逐字节比较（Code01 20 行、Code02 23 行、Code03 33 行），任何一行不一致都打印 diff 并失败。</li>
+<li><strong>哈希表 vs 数组</strong>（随机 500 组）：随机 1~100 个 <code>(key∈[0,100), value)</code> 写进 <code>unordered_map</code> 和 <code>int[100]</code>，逐个 key 核对「是否存在」与「取值」完全一致——验证「key 范围可控时数组可替代哈希表」。</li>
+<li><strong>自定义对象当 key</strong>：两个字段相同的 <code>Student</code>，一个能查到、一个查不到，各自 <code>put</code> 后 <code>size==2</code>，覆盖 value 不改 <code>size</code>。</li>
+<li><strong><code>floorKey/ceilingKey</code> 暴力对拍</strong>（随机 500 张表 × 61 个查询）：表大小 0~19（含空表）、key 取 <code>[-25,24]</code> 含负数，用 O(n) 扫全部 key 求「≤q 的最大」「≥q 的最小」，与 <code>upper_bound/lower_bound</code> 实现比较存在性和取值；同时校验中序遍历升序。</li>
+<li><strong>堆序对拍</strong>（随机 300 组、每组 0~199 个数）：小根堆弹出序列必须等于 <code>sort</code> 升序；定制比较器的大根堆弹出序列必须等于降序——覆盖空堆和重复元素。</li>
+<li><strong>三种比较器排序</strong>（随机 500 组、每组 1~50 人）：年龄升序、年龄降序、公司升序+年龄升序，分别校验相邻元素满足对应不等式；再核对排序前后元素多重集合不变（不丢不重）。</li>
+<li><strong><code>TreeSet</code> 去重</strong>（随机 300 组、0~59 人）：只比年龄时 <code>size == 不同年龄个数</code>；塞入同年龄新对象 size 不变；全比较器（公司、年龄、地址）时 <code>size == n</code>，塞入同字段新对象 size 变 <code>n+1</code>。</li>
+<li><strong>字典序</strong>：固定 5 个用例（含前缀、相同串），再随机 5000 对长度 0~5 的小写串，核对 <code>javaCompareTo</code> 与 <code>std::string::compare</code> 符号一致、不同串不为 0。</li>
+</ol>
+<p>边界覆盖：空表/空堆/空集合（n=0）、单元素、全相同元素、负数 key、重复 key 覆盖、超长重复插入。</p>
+<hr>
+<h3>本集小结</h3>
+<ul>
+<li>哈希表 O(1) 但无序、按 <code>hashCode+equals</code> 判等；有序表 O(log n) 但能求前驱后继（<code>floorKey/ceilingKey</code>）、按比较器判等；堆只保证堆顶最优，不去重。</li>
+<li><strong>判等的规则决定了去重行为</strong>：<code>HashSet</code> 看 <code>equals</code>，<code>TreeSet</code> 看比较器返回 0。想不去重，就得让比较器在所有业务字段相同时仍能区分（Java 用 <code>toString</code> 的身份哈希，C++ 用对象地址）。</li>
+<li><strong>比较器的本质是优先级，不是大小</strong>：返回负数 <code>o1</code> 在前。C++ 的 <code>compare</code> 谓词方向与 Java 相反（<code>true</code> 表示排在后面），移植堆和 <code>set</code> 时务必翻符号。</li>
+<li>笔试里 key 值域固定且小的时候，数组替代哈希表是最常见的手速优化；<code>floorKey/ceilingKey</code> 是 C++ 里需要自己用 <code>upper_bound/lower_bound</code> 拼出来的两个必备工具。</li>
+<li>C++ 移植最需要小心的是<strong>语义差</strong>而不是语法：<code>==</code> 比引用还是比值、<code>operator[]</code> 会不会插入、<code>bool</code> 打印成 <code>1/0</code>、<code>compareTo</code> 的返回值不是随便一个负数。</li>
+</ul></div><nav style="margin-top:34px;padding-top:14px;border-top:1px solid var(--line)"><a href="../路线.html">← 学习路线</a> <a href="class025.html">← 上一集</a> <a href="class027.html">下一集 →</a></nav></div></body></html>

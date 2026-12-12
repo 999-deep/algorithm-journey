@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>156【挺难】带权并查集的原理和扩展题目</title><style>:root{--bg:#fff;--fg:#1f2329;--mut:#8a939f;--line:#e4e7ec;--acc:#2f5bea}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f9;color:var(--fg);font:15px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.w{max-width:880px;margin:0 auto;background:var(--bg);padding:30px 34px 70px;min-height:100vh}
+nav{display:flex;gap:16px;font-size:13px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:22px;flex-wrap:wrap}
+nav a{color:var(--acc);text-decoration:none}
+nav a:hover{text-decoration:underline}
+h1{font-size:25px;margin:0 0 8px;line-height:1.4}
+h2{font-size:19px;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:20px 0 8px}
+h4{font-size:15px;margin:16px 0 6px}
+p{margin:8px 0}
+blockquote{margin:12px 0;padding:8px 16px;border-left:3px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:0 8px 8px 0}
+blockquote p{margin:4px 0}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:3px 0}
+code{background:#f1f3f6;border-radius:4px;padding:1px 5px;font-size:13px;font-family:Consolas,"Cascadia Code",monospace}
+pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0;font-size:13px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+th{background:#f8fafc}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--acc)}
+</style></head><body><div class="w"><nav><a href="../路线.html">← 学习路线</a> <a href="class155.html">← 上一集</a> <a href="class157.html">下一集 →</a></nav><div class="content"><h2>156【挺难】带权并查集的原理和扩展题目</h2>
+<blockquote><strong>适用范围</strong>：C · ACM 省选 / 金牌 — 有序表全家（AVL、跳表、替罪羊、Treap、Splay），省选级，蓝桥和机试都用不到</blockquote>
+<p>本集专讲「带权并查集」：在普通并查集的 <code>father</code> 之外，每个点再挂一个与代表节点相关的权值。</p>
+<p><code>find</code> 顺带把权值沿路径累加/相乘/取模，<code>union</code> 只需要一个式子就能把两棵树的权值对齐；</p>
+<p><code>check</code> 则利用「同根则可推算、异根则尚无信息」来判矛盾或回答查询。</p>
+<p>九个文件是三层递进的：</p>
+<ol>
+<li><strong>模版层</strong>（Code01 ~ Code03）——把「区间和」转成「前缀和之差」，权值用加法，公式</li>
+</ol>
+<p>   <code>dist[lf] = v + dist[r] - dist[l]</code> 一条打天下，分别练单组查询、单组判真假、多组数错误条数。</p>
+<ol>
+<li><strong>变形层</strong>（Code04 ~ Code06）——权值改成「到队首的距离 + 队伍长度」、「乘法比值」、「模 3 的捕食关系」，</li>
+</ol>
+<p>   同时演示了递归 find 会爆栈时怎么写迭代版、字符串下标的哈希并查集、以及模运算下的偏移量。</p>
+<ol>
+<li><strong>扩展层</strong>（Code07 ~ Code09）——用「敌人的敌人是朋友」的补集思想、二分答案 + 二分图判定</li>
+</ol>
+<p>   （对拍里作为参考解）、以及把「n 号虚拟地」并进来处理单点赋值与多元素异或查询。</p>
+<h3>文件索引</h3>
+<table><thead><tr><th>题目</th><th>平台</th><th>C++ 文件</th><th>输入输出</th></tr></thead><tbody>
+<tr><td>推导部分和</td><td>洛谷 P8779</td><td><a href="../cpp/class156/Code01_DerivePartialSums.cpp" target="_blank" rel="noopener">Code01_DerivePartialSums.cpp</a></td><td>单组：<code>n m q</code>；m 行 <code>l r v</code>，q 行 <code>l r</code>；输出值或 <code>UNKNOWN</code></td></tr>
+<tr><td>狡猾的商人</td><td>洛谷 P2294</td><td><a href="../cpp/class156/Code02_CunningMerchant.cpp" target="_blank" rel="noopener">Code02_CunningMerchant.cpp</a></td><td>第一行 <code>t</code>；每组 <code>n m</code> + m 行 <code>l r v</code>；每组输出 <code>true</code>/<code>false</code></td></tr>
+<tr><td>错误答案数量</td><td>HDU 3038</td><td><a href="../cpp/class156/Code03_WrongAnswers.cpp" target="_blank" rel="noopener">Code03_WrongAnswers.cpp</a></td><td>多组读到 EOF：<code>n m</code> + m 行 <code>l r v</code>；每组输出错误条数</td></tr>
+<tr><td>银河英雄传说</td><td>洛谷 P1196</td><td><a href="../cpp/class156/Code04_LegendOfHeroes.cpp" target="_blank" rel="noopener">Code04_LegendOfHeroes.cpp</a></td><td><code>n</code> 后 n 行 <code>M l r</code> / <code>C l r</code>；<code>C</code> 输出间隔数或 <code>-1</code></td></tr>
+<tr><td>除法求值</td><td>LeetCode 399</td><td><a href="../cpp/class156/Code05_EvaluateDivision.cpp" target="_blank" rel="noopener">Code05_EvaluateDivision.cpp</a></td><td>接口 <code>calcEquation</code>；本地 main 里跑示例，返回 <code>vector&lt;double&gt;</code></td></tr>
+<tr><td>甄别食物链</td><td>洛谷 P2024</td><td><a href="../cpp/class156/Code06_JudgeFoodChain.cpp" target="_blank" rel="noopener">Code06_JudgeFoodChain.cpp</a></td><td>单组：<code>n k</code>；k 行 <code>op l r</code>；输出假话条数</td></tr>
+<tr><td>关押罪犯</td><td>洛谷 P1525</td><td><a href="../cpp/class156/Code07_DetainCriminals.cpp" target="_blank" rel="noopener">Code07_DetainCriminals.cpp</a></td><td>单组：<code>n m</code>；m 行 <code>l r v</code>；输出最小冲突值</td></tr>
+<tr><td>团伙</td><td>洛谷 P1892</td><td><a href="../cpp/class156/Code08_Gangster.cpp" target="_blank" rel="noopener">Code08_Gangster.cpp</a></td><td>单组：<code>n m</code>；m 行 <code>F/E l r</code>；输出帮派数</td></tr>
+<tr><td>异或关系</td><td>UVA 12232 / HDU 3234</td><td><a href="../cpp/class156/Code09_ExclusiveOR.cpp" target="_blank" rel="noopener">Code09_ExclusiveOR.cpp</a></td><td>多组以 <code>0 0</code> 结束：<code>n m</code> + m 行 <code>I ...</code>/<code>Q k a1..ak</code>；输出 <code>Case s:</code>、答案、矛盾提示</td></tr>
+</tbody></table>
+<h3>题目1 推导部分和</h3>
+<p><strong>老师的思路</strong>：区间和不能直接挂在点上，改成前缀和之差：<code>sum(l..r) = pre(r) - pre(l-1)</code>。</p>
+<p>于是把「l~r 的和是 v」翻译成「节点 <code>r</code> 与节点 <code>l-1</code> 的权值差为 v」，并查集只管这两个前缀节点连没连上。</p>
+<p><strong>数据结构</strong>：<code>father[i]</code>、<code>dist[i]</code> = 节点 i 到代表节点的权值差（用 <code>long long</code>，原题明说累加和超 int 不超 long）。</p>
+<p>节点编号 <code>1 ~ n+1</code>，其中 i 对应前缀 <code>pre(i-1)</code>。</p>
+<p><strong>关键操作</strong>：</p>
+<ul>
+<li><code>find(i)</code>：<code>dist[i] += dist[tmp]</code> 沿父链累加，路径压缩后 <code>dist[i]</code> 就是到根的差。</li>
+<li><code>unite(l, r+1, v)</code>：不同根时挂 <code>father[lf] = rf</code>，由「两点权值差 = v」反解</li>
+</ul>
+<p>  <code>dist[lf] = v + dist[r] - dist[l]</code>。</p>
+<ul>
+<li><code>query(l, r+1)</code>：同根返回 <code>dist[l] - dist[r]</code>，正好是 <code>pre(r) - pre(l-1)</code>，</li>
+</ul>
+<p>  不同根打印 <code>UNKNOWN</code>。</p>
+<blockquote>注意 <code>dist</code> 的语义是<strong>负的前缀和</strong>：节点 i 存的是 <code>-pre(i-1)</code>，这样「l~r 的区间和」才等于</blockquote>
+<blockquote><code>dist[l] - dist[r]</code>（而不是反过来）。写成 <code>pre</code> 直接存也能过，但 <code>unite</code> 的符号就会整体反号，两处要一起改。</blockquote>
+<p><strong>复杂度</strong>：路径压缩后单次近似 <code>O(α(n))</code>，总 <code>O((n+m+q)α)</code>，空间 <code>O(n)</code>。</p>
+<p><strong>易错点</strong>：下标是 <code>l-1</code> 与 <code>r</code>，统一成 <code>l</code> 与 <code>r+1</code> 时别忘了数组开到 <code>n+2</code>；</p>
+<p><code>UNKNOWN</code> 是推不出来，不是 0；<code>dist</code> 用 int 会在大数据上错。</p>
+<h3>题目2 狡猾的商人</h3>
+<p><strong>思路</strong>：与题目1同构，只是问「整份数据自不自洽」而不是逐条查询。逐条 <code>check</code>，一旦矛盾就整体 <code>false</code>。</p>
+<p><strong>状态</strong>：同上，<code>dist</code> 为前缀差。</p>
+<p><strong>关键操作</strong>：<code>check(l, r+1, v)</code>：同根则比较 <code>dist[l] - dist[r] == v</code>，不同根直接 <code>unite</code> 掉；一旦 <code>false</code> 就锁死答案，</p>
+<p>后面的操作照读不误（输入流不能停）。</p>
+<p><strong>复杂度</strong>：<code>O((n+m)α)</code>，<code>n &lt;= 100, m &lt;= 1000</code>，随便过。</p>
+<p><strong>易错点</strong>：Java 的 <code>println(boolean)</code> 打的是 <code>true</code>/<code>false</code>，C++ 的 <code>cout &lt;&lt; bool</code> 默认打 <code>1/0</code>，</p>
+<p>这里必须显式输出字符串；多组数据的 <code>t</code> 放在最外层。</p>
+<h3>题目3 错误答案数量</h3>
+<p><strong>思路</strong>：与题目2一体两面——矛盾的那条操作「不执行」，并计数，继续处理后面的操作（而不是整体否决）。</p>
+<p><strong>关键操作</strong>：<code>check</code> 通过才 <code>unite</code>，不通过就 <code>ans++</code>；最后每组打一行 <code>ans</code>。</p>
+<p><strong>复杂度</strong>：<code>O((n+m)α)</code>。</p>
+<p><strong>易错点</strong>：HDU 是多组<strong>读到 EOF</strong>，没有 <code>t</code>；错的那条不能 union，否则后面的判断会连带出错；</p>
+<p><code>n</code> 要 <code>+1</code> 当前缀节点数。</p>
+<h3>题目4 银河英雄传说</h3>
+<p><strong>思路</strong>：两棵树合并时，被搬走那队的每个点到新队首的距离都要变，不能逐个改——只改<strong>队首</strong>，</p>
+<p>其余点在 <code>find</code> 时沿路累加。</p>
+<p><strong>状态</strong>：<code>dist[i]</code> = i 到队首隔了几艘（队首自己 0）；<code>size[i]</code> 只在队首有意义 = 队伍长度。</p>
+<p><strong>关键操作</strong>：</p>
+<ul>
+<li>合并 <code>M l r</code>：<code>lf</code> 整队接到 <code>rf</code> 后面，<code>dist[lf] += size[rf]</code>（lf 前面多了 rf 整队），<code>size[rf] += size[lf]</code>，<code>father[lf] = rf</code>。</li>
+<li>查询 <code>C l r</code>：不同队 <code>-1</code>；同队中间隔的船数 = <code>abs(dist[l] - dist[r]) - 1</code>。</li>
+</ul>
+<p><strong>复杂度</strong>：<code>O(t·α)</code>，<code>t &lt;= 5*10^5</code>。</p>
+<p><strong>易错点</strong>：30000 的链在极端合并顺序下递归 <code>find</code> 会爆栈，原注释「递归会爆栈，所以用迭代来找代表节点」</p>
+<p>就是这条，移植时保留了手写 <code>stack[]</code> 的迭代版本（成员名 <code>stack</code> 与 <code>std::stack</code> 不冲突，</p>
+<p>本文件也没有 <code>using namespace std</code>）；<code>size</code> 只在根上维护，合并时先加 <code>size</code> 再改 <code>father</code>。</p>
+<h3>题目5 除法求值</h3>
+<p><strong>思路</strong>：<code>a / b = v</code> 是「比值约束」，带权并查集的权值用<strong>乘法</strong>：<code>dist[x]</code> = x / 根。</p>
+<p><strong>状态</strong>：<code>father</code> 用 <code>unordered_map&lt;string,string&gt;</code>，<code>dist</code> 用 <code>unordered_map&lt;string,double&gt;</code>（对应 Java 的 HashMap）。</p>
+<p><strong>关键操作</strong>：</p>
+<ul>
+<li><code>find(x)</code>：<code>dist[x] = dist[x] * dist[tmp]</code> 后压缩。</li>
+<li><code>unite(l, r, v)</code>：<code>dist[lf] = dist[r] / dist[l] * v</code>（由 <code>dist[l]·w = v·dist[r]</code> 解出根之间的比值）。</li>
+<li><code>query(l, r)</code>：任一端不存在（原版 null）或不同根 → <code>-1.0</code>；否则 <code>dist[l] / dist[r]</code>。</li>
+</ul>
+<p><strong>复杂度</strong>：<code>O((E+Q)·α)</code>，哈希开销按字符串长度算。</p>
+<p><strong>易错点</strong>：C++ 的 <code>std::string</code> 没有 null，用空串 <code>&quot;&quot;</code> 表示「从没出现过」，所以 <code>query</code> 里要先判 <code>empty()</code>；</p>
+<p>double 直接比较相等是安全的（本题是除法链，误差在 1e-5 内可接受，且不需要判等）；返回前别忘了把没出现过的变量跳过。</p>
+<h3>题目6 甄别食物链</h3>
+<p><strong>思路</strong>：A 吃 B、B 吃 C、C 吃 A 是模 3 的循环，用 <code>dist[i] ∈ {0,1,2}</code> 表示 i 与根的关系</p>
+<p>（0 同类、1 吃根、2 被根吃），所有判断都化成模 3 的加减。</p>
+<p><strong>关键操作</strong>：</p>
+<ul>
+<li><code>find</code>：<code>dist[i] = (dist[i] + dist[tmp]) % 3</code>。</li>
+<li><code>unite(op, l, r)</code>：<code>v = (op == 1 ? 0 : 1)</code>，挂 <code>father[lf] = rf</code> 时</li>
+</ul>
+<p>  <code>dist[lf] = (dist[r] - dist[l] + v + 3) % 3</code>。</p>
+<ul>
+<li>判假话：编号越界、<code>op == 2 &amp;&amp; l == r</code>、以及同根时</li>
+</ul>
+<p>  同类要求 <code>dist[l] == dist[r]</code>，吃要求 <code>(dist[l] - dist[r] + 3) % 3 == 1</code>。</p>
+<p><strong>复杂度</strong>：<code>O(k·α)</code>，<code>n &lt;= 5*10^4, k &lt;= 10^5</code>。</p>
+<p><strong>易错点</strong>：C++ 里负数取模仍为负，<code>+3</code> 不能省；「吃自己」必须单独判，否则会被并查集判成「同类」而漏掉；</p>
+<p>假话不入并查集。</p>
+<h3>题目7 关押罪犯</h3>
+<p><strong>思路</strong>：答案具有单调性——冲突值不超过 x 等价于「只保留仇恨值 &gt; x 的边，图能二分」。原课做法是</p>
+<p>按仇恨值从大到小加边，用「敌人的敌人是朋友」的补集并查集，第一次出现「两个人已经在同一集合」</p>
+<p>时那条边的 v 就是答案（此时它必须和之前所有更大的边同侧，矛盾）。</p>
+<p><strong>数据结构</strong>：<code>father[i]</code>、<code>enemy[i]</code> 记录 i 的一个敌人（同一个人的所有敌人自动互为朋友，记一个代表就够）。</p>
+<p><strong>关键操作</strong>：按 <code>v</code> 降序排；<code>same(l, r)</code> 为真则 <code>ans = v</code> 并 <code>break</code>；否则</p>
+<p><code>enemy[l]</code> 为空就记 <code>r</code>，否则 <code>unite(enemy[l], r)</code>，<code>r</code> 一侧对称处理。没有矛盾则 <code>ans = 0</code>。</p>
+<p><strong>复杂度</strong>：排序 <code>O(m log m)</code> + 并查集 <code>O(m α)</code>，<code>n &lt;= 2*10^4, m &lt;= 10^5</code>。</p>
+<p><strong>易错点</strong>：排序比较器要用 <code>a[2] &gt; b[2]</code> 而不是 <code>b[2] - a[2]</code>（Java 里相减在 v &lt;= 1e9 时不溢出，</p>
+<p>但 C++ 换成差值风格容易在更大值域翻车，直接比大小最稳）；<code>ans</code> 用 int 足够（v &lt;= 1e9），</p>
+<p>沿用原版类型，别为了「保险」改成 long long 破坏与原代码的一致性。</p>
+<h3>题目8 团伙</h3>
+<p><strong>思路</strong>：朋友直接合并；敌人不同帮，但「敌人的敌人是朋友」，所以给每个人记一个敌人代表，</p>
+<p>每次出现新敌人就把它和自己的敌人合并。</p>
+<p><strong>关键操作</strong>：<code>F l r</code> → <code>unite(l, r)</code>；<code>E l r</code> → <code>enemy[l]</code> 为空记 <code>r</code> 否则 <code>unite(enemy[l], r)</code>，<code>r</code> 侧对称。</p>
+<p>最后数 <code>father[i] == i</code> 的个数。</p>
+<p><strong>复杂度</strong>：<code>O((n+m)α)</code>，<code>n &lt;= 1000, m &lt;= 5000</code>。</p>
+<p><strong>易错点</strong>：只记<strong>一个</strong>敌人不会丢信息（同一个人的敌人彼此是朋友，早被合并了），这是原版的设计，</p>
+<p>不要改成敌人列表；最后统计必须 <code>find</code> 之后的根，别数未压缩的 <code>father</code>（本实现 <code>find</code> 内已压缩，</p>
+<p>直接数 <code>father[i] == i</code> 也对，但统计前遍历一遍 <code>find(i)</code> 更保险）。</p>
+<h3>题目9 异或关系</h3>
+<p><strong>思路</strong>：异或也是阿贝尔群，权值用 <code>^</code>：<code>exclu[i]</code> = <code>value[i] ^ value[根]</code>。单点赋值 <code>I x v</code> 用一个</p>
+<p><strong>虚拟地节点 n</strong>（<code>value[n] = 0</code>）统一成「x 与 n 异或为 v」，这样单点赋值和两点关系共用一套 <code>opi</code>。</p>
+<p>多元素查询能不能算，取决于每个根下出现的次数：同根下偶数个点异或起来根自己消掉，</p>
+<p>奇数个则剩下根——若那个根不是虚拟地 n，就推不出来。</p>
+<p><strong>关键操作</strong>：</p>
+<ul>
+<li><code>find</code>：<code>exclu[i] ^= exclu[tmp]</code>。</li>
+<li><code>opi(l, r, v)</code>：同根比 <code>exclu[l] ^ exclu[r] != v</code> 判矛盾；不同根时若 <code>lf == n</code> 就交换让 n 当根</li>
+</ul>
+<p>  （虚拟地必须是根，否则 <code>value[n]</code> 的语义被破坏），<code>exclu[lf] = exclu[r] ^ exclu[l] ^ v</code>。</p>
+<ul>
+<li><code>opq(k)</code>：先 <code>find</code> 每个数并累加 <code>ans ^= exclu[nums[i]]</code>，把根排序后按段统计个数，</li>
+</ul>
+<p>  出现「奇数个且根 != n」立即返回 -1 → 打印 <code>I don't know.</code>。</p>
+<ul>
+<li>输出格式：<code>Case s:</code>，每条查询/矛盾各占一行，每组 case 末尾多打一个空行。</li>
+</ul>
+<p><strong>复杂度</strong>：<code>O((n+m+k log k)·α)</code>，<code>n &lt;= 2*10^4, m &lt;= 4*10^4, k &lt;= 15</code>。</p>
+<p><strong>易错点</strong>：矛盾后<strong>所有操作都不再处理</strong>但仍要读完输入；<code>cnti</code> 只对 <code>I</code> 自增，<code>Q</code> 不占声明序号；</p>
+<p><code>Q k</code> 后面是同一行的 k 个数（原版用 <code>numbers()</code> 整行解析，据此再用 <code>size == 2 / 3</code> 区分 <code>I x v</code> 与 <code>I x y v</code>），</p>
+<p>C++ 版照抄了按行切分的做法，不能简单用 <code>cin &gt;&gt;</code> 因为不知道 <code>I</code> 后面跟几个数；</p>
+<p>虚拟地节点要开在 <code>father[n]</code>（数组 0..n）。</p>
+<h3>C++ 移植要点</h3>
+<ul>
+<li>类一律 <code>struct</code>，类名与 Java 完全一致（<code>Code01_DerivePartialSums</code> 等），字段 public；</li>
+</ul>
+<p>  方法名、变量名、题面中文注释、题目链接原样保留。为了排版统一，在每个文件顶部补了一段</p>
+<p>  「第 156 集 · 文件名」的注释块和 <code>g++</code> 编译命令，正文里的原始注释一字未动。</p>
+<ul>
+<li><strong><code>union</code> 是 C++ 关键字</strong>，原 Java 的 <code>union(...)</code> 方法全部改名为 <code>unite(...)</code>，并在每个文件里写了</li>
+</ul>
+<p>  「原方法名 union 与 C++ 关键字冲突，改名 unite」的说明。同样，Code04 的成员 <code>stack</code> 保留原名</p>
+<p>  （struct 作用域 + 没有 <code>using namespace std</code>，安全），Code09 的成员 <code>exclu</code>（Java 原拼写）也保留。</p>
+<ul>
+<li><strong>静态数组 → <code>std::vector</code></strong>：原来 <code>new int[MAXN]</code> 的写法统一改成按需 <code>assign</code>，<code>prepare()</code> 保留</li>
+</ul>
+<p>  作为「按当前规模清零」的函数，另加 <code>init(n)</code> 作为统一入口（定规模 + 调 <code>prepare()</code>）；</p>
+<p>  <code>solve()</code> / 测试里显式调 <code>init()</code>，算法函数内部不做任何 <code>memset</code>。</p>
+<ul>
+<li><strong>不用万能头</strong>，每个文件按需显式 <code>#include &lt;iostream&gt; &lt;vector&gt; &lt;algorithm&gt; &lt;array&gt; &lt;string&gt; &lt;unordered_map&gt; &lt;climits&gt; &lt;iomanip&gt; &lt;cstdlib&gt;</code>。</li>
+<li><strong>long → long long</strong>：Code01 的 <code>dist</code>/返回值、<code>INF = LLONG_MAX</code> 都换成了 64 位；其余题的值域都在 int 内，</li>
+</ul>
+<p>  但 Code07 的 v 到 1e9、Code03 的累加和在 int 边界内，均按原题保证保留 int。</p>
+<ul>
+<li><strong>main 用 <code>#ifndef NO_MAIN … #endif</code> 包住</strong>：ACM 模式的 <code>main</code> 完整复刻原 Java 的读入格式</li>
+</ul>
+<p>  （Code02 是 <code>t</code> 组、Code03 是读到 EOF、Code09 是 <code>0 0</code> 结尾，全部按原版），</p>
+<p>  这样 <code>tests.cpp</code> 只要 <code>#define NO_MAIN</code> 再 include 就能复用 <code>solve()</code>。</p>
+<ul>
+<li><strong>LeetCode 风格的 Code05</strong> 保留本地自测 main，文件头注释写明「提交 LeetCode 时把结构体名改成 <code>Solution</code>，</li>
+</ul>
+<p>  只保留 <code>calcEquation</code>，删掉本地 main」，并区分 Java 的 null 与 <code>std::string</code> 空串两种「不存在」表示。</p>
+<ul>
+<li><strong>输入工具</strong>：Code04 的 Kattio、Code09 的 FastReader 是 Java 的 IO 封装，语义上等价于</li>
+</ul>
+<p>  「读一个空白分隔的 token」和「读一整行再切分」，C++ 版分别用 <code>cin &gt;&gt; string/int</code> 与 <code>std::cin.read</code> 缓冲区 + <code>istringstream</code> 按行解析，</p>
+<p>  不做多余加速（<code>ios::sync_with_stdio(false)</code> 已够快）。</p>
+<h3>正确性验证</h3>
+<p><code>tests.cpp</code> 用 <code>#define NO_MAIN</code> include 九个实现，共 <strong>256030 次断言全部通过</strong>（2 s 左右跑完，</p>
+<p>用 <code>-Wl,--stack,268435456</code> 避免 Code04/Code06 深链递归爆栈），分为四类：</p>
+<ol>
+<li><strong>样例手算</strong>：每题都把原题面样例（或等价小例）按格式完整喂一遍，逐字符比对输出，</li>
+</ol>
+<p>   包括 <code>UNKNOWN</code>、<code>true/false</code>、<code>-1</code>、<code>I don't know.</code>、<code>Case s:</code> 与每组末尾空行。</p>
+<ol>
+<li><strong>随机对拍（几百组，规模压到 5~10）</strong>：</li>
+</ol>
+<ul>
+<li>Code01/02/03 用一份带权约束图暴力 BFS 求任意两点差值当参考；</li>
+<li>Code04 直接维护每艘船所在的队列、真实下标差当参考；</li>
+<li>Code05 用比值图 BFS 求连通分量内的比值；</li>
+<li>Code06 用 <code>n×n</code> 关系矩阵做传递闭包，逐句判定真伪；</li>
+<li>Code07 用 <code>2^n</code> 枚举分监狱 + 计算冲突值（n &lt;= 8），并另写「二分答案 + 二分图判定」参考解在中等规模上比对；</li>
+<li>Code08 用朴素并查集把「敌人的敌人」全量合并后数集合；</li>
+<li>Code09 用逐位 GF(2) 线性基，判断每条声明是否与前面矛盾、每个查询是否唯一可定。</li>
+</ul>
+<ol>
+<li><strong>边界</strong>：<code>n = 1</code>、空操作、全等数据、极值（Code01 用到 ±2^62 量级）、Code09 的「矛盾之后还继续读输入」、</li>
+</ol>
+<p>   编号越界的假话、<code>op == 2 &amp;&amp; l == r</code>、单元素查询、k 个数全同根等。</p>
+<ol>
+<li><strong>最大规模</strong>：Code01 <code>n = m = q = 1e5</code>；Code03 <code>n = 2e5, m = 4e4</code> 多组；Code04 <code>t = 5e5</code>；</li>
+</ol>
+<p>   Code06 <code>n = 5e4, k = 1e5</code> 且精确构造出固定条数的假话；Code07 <code>n = 2e4, m = 1e5</code> 随机 + 链状；Code09 <code>n = 2e4, m = 4e4</code>。</p>
+<p>   全部只验不崩、答案与参考解一致。</p>
+<p>对拍过程中暴露并修掉的是<strong>测试代码自己</strong>的问题，与移植代码无关，记录在此以免误伤：</p>
+<ul>
+<li>Code01 的那组手算期望值本身推不出（只有 <code>a1+a3</code> 与 <code>a2+a4</code> 两条信息时 <code>a1+a2+a3</code> 不确定）；</li>
+<li>约束图参考解的 <code>consistent()</code> 每个起点都重开 BFS，导致 <code>p[]</code> 只剩最后一块，误报不一致；</li>
+<li>Code06 最大规模生成器会“写出其实为真”的话，改用先造真话链再写必假话，使假话条数精确可控；</li>
+<li>Code09 的手算案例把 <code>value0^value1^value2</code> 当成了可推（其实 <code>value1</code> 消不掉）；</li>
+<li>Code09 参考解的线性基在“插入新基”后忘了把余数 <code>w</code> 清零，把合法行误判成矛盾。</li>
+</ul>
+<p>九个实现文件本身用 <code>g++ -std=c++17 -O2 -Wall</code> 逐个编译，<strong>0 warning</strong>；测试程序同样 0 warning。</p>
+<p>跑完已删除本目录下所有 <code>.exe</code> / <code>.o</code>。</p>
+<h3>本集小结</h3>
+<ul>
+<li>带权并查集的全部内容就三条式子：<code>find</code> 里的权值合并、<code>union</code> 里的「反解根之间差」、</li>
+</ul>
+<p>  <code>check</code> 里的「同根才可推算」。剩下九道题只是把 <code>+</code> 换成 <code>×</code>、<code>%3</code>、<code>^</code>，或者把「差」换成「距离 + 队长」。</p>
+<ul>
+<li>判矛盾与答查询是同一个动作的两面：同根 → 有信息可比；不同根 → 无信息，只能合并或说不知道。</li>
+<li>区间和一律转前缀差（<code>l-1</code> 与 <code>r</code>）；单点赋值靠一个虚拟地节点统一进约束系统；</li>
+</ul>
+<p>  多元素查询要数「每个根出现次数的奇偶」，这是异或版本最容易被忽略的一步。</p>
+<ul>
+<li>工程细节同样吃分：<code>union</code> 要改名、30000 的链要用迭代 <code>find</code>、负数取模要 <code>+3</code>、</li>
+</ul>
+<p>  bool 输出要显式转字符串、多组数据要分清「t 组 / EOF / 0 0」三种结尾。</p></div><nav style="margin-top:34px;padding-top:14px;border-top:1px solid var(--line)"><a href="../路线.html">← 学习路线</a> <a href="class155.html">← 上一集</a> <a href="class157.html">下一集 →</a></nav></div></body></html>

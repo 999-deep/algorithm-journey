@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>191【必备】Tarjan：割边与边双连通分量</title><style>:root{--bg:#fff;--fg:#1f2329;--mut:#8a939f;--line:#e4e7ec;--acc:#2f5bea}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f9;color:var(--fg);font:15px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.w{max-width:880px;margin:0 auto;background:var(--bg);padding:30px 34px 70px;min-height:100vh}
+nav{display:flex;gap:16px;font-size:13px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:22px;flex-wrap:wrap}
+nav a{color:var(--acc);text-decoration:none}
+nav a:hover{text-decoration:underline}
+h1{font-size:25px;margin:0 0 8px;line-height:1.4}
+h2{font-size:19px;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:20px 0 8px}
+h4{font-size:15px;margin:16px 0 6px}
+p{margin:8px 0}
+blockquote{margin:12px 0;padding:8px 16px;border-left:3px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:0 8px 8px 0}
+blockquote p{margin:4px 0}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:3px 0}
+code{background:#f1f3f6;border-radius:4px;padding:1px 5px;font-size:13px;font-family:Consolas,"Cascadia Code",monospace}
+pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0;font-size:13px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+th{background:#f8fafc}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--acc)}
+</style></head><body><div class="w"><nav><a href="../路线.html">← 学习路线</a> <a href="class190.html">← 上一集</a> <a href="class192.html">下一集 →</a></nav><div class="content"><h2>191【必备】Tarjan：割边与边双连通分量</h2>
+<blockquote><strong>适用范围</strong>：C · ACM 省选 / 金牌 — 算法竞赛高级专题，ACM 金牌/省选，对机试和蓝桥没有加成</blockquote>
+<p>这一集只有一件事：无向图上跑 Tarjan，用 <code>dfn</code> / <code>low</code> 找<strong>割边</strong>，再用「弹栈」把图切成一堆<strong>边双连通分量</strong>（EBCC）。割边是「删掉就断」的边，边双是「删掉任意一条边都不散」的极大点子集，缩点之后原图就成了一棵树，后面几题全在这棵树上做文章。</p>
+<h3>文件索引</h3>
+<table><thead><tr><th>题目</th><th>平台 / 题号</th><th>C++ 文件</th><th>输入输出</th></tr></thead><tbody>
+<tr><td>割边模版题1</td><td>洛谷 U582665</td><td><a href="../cpp/class191/Code01_CutEdge1.cpp" target="_blank" rel="noopener">Code01_CutEdge1.cpp</a>（递归+迭代）&lt;br&gt;<a href="../cpp/class191/Code01_CutEdge2.cpp" target="_blank" rel="noopener">Code01_CutEdge2.cpp</a></td><td>ACM：<code>n m</code> + <code>m</code> 条边；输出割边数 + 按编号升序的割边编号</td></tr>
+<tr><td>关键连接</td><td>LeetCode 1192</td><td><a href="../cpp/class191/Code02_CutEdge1.cpp" target="_blank" rel="noopener">Code02_CutEdge1.cpp</a>&lt;br&gt;<a href="../cpp/class191/Code02_CutEdge2.cpp" target="_blank" rel="noopener">Code02_CutEdge2.cpp</a></td><td>方法题：<code>criticalConnections</code>，点 0 基</td></tr>
+<tr><td>Critical Network Lines</td><td>洛谷 P7687 [CEOI2005]</td><td><a href="../cpp/class191/Code03_CriticalNetworkLines1.cpp" target="_blank" rel="noopener">Code03_CriticalNetworkLines1.cpp</a>&lt;br&gt;<a href="../cpp/class191/Code03_CriticalNetworkLines2.cpp" target="_blank" rel="noopener">Code03_CriticalNetworkLines2.cpp</a></td><td>ACM：<code>n m k l</code> + A 点 + B 点 + <code>m</code> 条边</td></tr>
+<tr><td>Bertown roads</td><td>洛谷 CF118E</td><td><a href="../cpp/class191/Code04_BertownRoads1.cpp" target="_blank" rel="noopener">Code04_BertownRoads1.cpp</a>&lt;br&gt;<a href="../cpp/class191/Code04_BertownRoads2.cpp" target="_blank" rel="noopener">Code04_BertownRoads2.cpp</a></td><td>ACM：<code>n m</code> + <code>m</code> 条边；无解输出 <code>0</code></td></tr>
+<tr><td>边双连通分量模版</td><td>洛谷 P8436</td><td><a href="../cpp/class191/Code05_EBCC1.cpp" target="_blank" rel="noopener">Code05_EBCC1.cpp</a>&lt;br&gt;<a href="../cpp/class191/Code05_EBCC2.cpp" target="_blank" rel="noopener">Code05_EBCC2.cpp</a></td><td>ACM：<code>n m</code> + <code>m</code> 条边；输出分量数 + 每个分量</td></tr>
+<tr><td>Network</td><td>HDU 2460 / POJ 3694</td><td><a href="../cpp/class191/Code06_Network1.cpp" target="_blank" rel="noopener">Code06_Network1.cpp</a>&lt;br&gt;<a href="../cpp/class191/Code06_Network2.cpp" target="_blank" rel="noopener">Code06_Network2.cpp</a></td><td>ACM：多组，<code>0 0</code> 结束；<code>q</code> 次加边，每次输出当前割边数</td></tr>
+<tr><td>Redundant Paths G</td><td>洛谷 P2860 [USACO06JAN]</td><td><a href="../cpp/class191/Code07_RedundantPaths1.cpp" target="_blank" rel="noopener">Code07_RedundantPaths1.cpp</a>&lt;br&gt;<a href="../cpp/class191/Code07_RedundantPaths2.cpp" target="_blank" rel="noopener">Code07_RedundantPaths2.cpp</a></td><td>ACM：<code>n m</code> + <code>m</code> 条边，输出最少加边数</td></tr>
+</tbody></table>
+<blockquote>每个题都有两份：<code>*1</code> 是原 java 的逐行转写（含递归版 + 迭代版两个 tarjan），<code>*2</code> 是原作者在 java 注释里贴的 C++ 版，这里按 C++17 恢复出来。两版答案一致，<code>*2</code> 更短。</blockquote>
+<hr>
+<h3>一、割边模版（Code01_CutEdge1 / Code01_CutEdge2）</h3>
+<p><strong>题意</strong>：洛谷 U582665。无向图，可能有重边、自环、多个连通区。输出割边总数，再按<strong>边编号从小到大</strong>输出每条割边。</p>
+<p><strong>核心思想</strong>：Tarjan 的 <code>dfn</code> 是访问时间戳，<code>low[u]</code> 是「从 u 出发，只走一条回边（不走来时的那条边），最多能回到多早的祖先」。对树边 <code>u → v</code>，如果 <code>low[v] &gt; dfn[u]</code>，说明 v 那一侧根本没有边能回到 u 及以上，<code>u-v</code> 就是割边。</p>
+<p><strong>关键代码</strong>（递归版，<code>Code01_CutEdge1.cpp:68</code>）：</p>
+<pre><code>static void tarjan1(int u, int preEdge) {
+    dfn[u] = low[u] = ++cntd;
+    for (int e = head[u]; e &gt; 0; e = nxt[e]) {
+        if ((e ^ 1) == preEdge) { // 从哪条边来的要忽略
+            continue;
+        }
+        int v = to[e];
+        if (dfn[v] == 0) { // 树边
+            tarjan1(v, e);
+            low[u] = min(low[u], low[v]);
+            if (low[v] &gt; dfn[u]) {
+                cutEdge[e &gt;&gt; 1] = true;
+            }
+        } else { // 回边或弃边
+            low[u] = min(low[u], dfn[v]);
+        }
+    }
+}</code></pre>
+<p><strong>为什么重边不会误判</strong>：<code>(e ^ 1) == preEdge</code> 只跳过<strong>来路那一条</strong>，平行的另一条边仍然是「回边」，<code>low[v]</code> 会被拉到 <code>dfn[u]</code>，不等号不成立。自环同理（<code>v == u</code>，<code>low</code> 不降）。</p>
+<p><strong>为什么 main 跑迭代版</strong>：<code>n</code> 最大 <code>5 × 10^5</code>，一条链能把递归深度顶到 50 万，本地 Windows 1MB 栈直接爆。<code>tarjan2</code> 用手写栈存 <code>{u, preEdge, status, e}</code> 四元组，<code>status</code> 三态：</p>
+<ul>
+<li><code>-1</code>：刚进函数，对应递归版第一行（打时间戳）；</li>
+<li><code>0</code>：儿子 <code>v</code> 的 <code>tarjan(v, e)</code> 已经返回，对应 for 循环里 <code>dfn[v] == 0</code> 那个分支（回填 <code>low</code>、判割边）；</li>
+<li><code>1</code>：遇到非树边，对应 <code>else</code> 分支。</li>
+</ul>
+<p><strong>复杂度</strong>：<code>O(n + m)</code>，每条边进出栈各一次。</p>
+<p><strong>易错点</strong>：</p>
+<ul>
+<li>建边从 <code>cntg = 1</code> 开始、成对建，才有 <code>e ^ 1</code> 是反向边、<code>e &gt;&gt; 1</code> 是边号；从 0 开始就全乱。</li>
+<li>判断割边用 <code>low[v] &gt; dfn[u]</code>，不是 <code>&gt;=</code>（<code>&gt;=</code> 是割点，也是边双弹栈的条件，别混）。</li>
+<li>自环会建出两条同向边，<code>e ^ 1</code> 指向自环的另一半，不影响正确性；但答案里不会出现自环，输出按边号过滤即可。</li>
+<li>输出格式是「数量换行 + 编号空格结尾」，原题对行尾空格不敏感，照抄即可。</li>
+</ul>
+<hr>
+<h3>二、关键连接（Code02_CutEdge1 / Code02_CutEdge2）</h3>
+<p><strong>题意</strong>：LeetCode 1192。<code>n</code> 个服务器、<code>connections</code> 条无向边（0 基），返回所有<strong>关键连接</strong>——删掉它网络就断开的边，也就是割边。</p>
+<p><strong>核心思想</strong>：和上一题一模一样，只是函数签名是 LeetCode 的：<code>vector&lt;vector&lt;int&gt;&gt; criticalConnections(int nodeCnt, vector&lt;vector&lt;int&gt;&gt;&amp; connections)</code>。类里用 <code>a[]</code> / <code>b[]</code> 存<strong>1 基</strong>端点（建图方便），最后 <code>a[i] - 1</code>、<code>b[i] - 1</code> 还原成 0 基塞进答案。</p>
+<p><strong>关键代码</strong>（<code>Code02_CutEdge1.cpp</code>）：</p>
+<pre><code>static void tarjan(int u, int preEdge) {
+    dfn[u] = low[u] = ++cntd;
+    for (int e = head[u]; e &gt; 0; e = nxt[e]) {
+        if ((e ^ 1) == preEdge) {
+            continue;
+        }
+        int v = to[e];
+        if (dfn[v] == 0) {
+            tarjan(v, e);
+            low[u] = min(low[u], low[v]);
+            // low[v] &gt; dfn[u]：v 这一侧回不到 u 及以上，这条边是割边
+            if (low[v] &gt; dfn[u]) {
+                cutEdge[e &gt;&gt; 1] = true;
+            }
+        } else {
+            low[u] = min(low[u], dfn[v]);
+        }
+    }
+}</code></pre>
+<p><strong>multi 调用</strong>：LeetCode 会在同一个实例上跑多个用例，所以 <code>prepare()</code> 必须把 <code>head[1..n]</code>、<code>dfn</code>、<code>low</code>、<code>cutEdge[1..m]</code> 全清掉，<code>cntg = 1</code>、<code>cntd = 0</code>。</p>
+<p><strong>复杂度</strong>：<code>O(n + m)</code>，空间 <code>O(n + m)</code>。</p>
+<p><strong>易错点</strong>：</p>
+<ul>
+<li><code>MAXN = 100001</code>、<code>MAXM = 100001</code> 是题给上限，建图数组要 <code>MAXM &lt;&lt; 1</code>。</li>
+<li>不在 <code>prepare()</code> 里清 <code>cutEdge</code> 的话，上一组用例的割边会漏进下一组。</li>
+<li>返回的是<strong>边</strong>不是点，<code>e &gt;&gt; 1</code> 取的才是题目里的边号。</li>
+<li>输入是 0 基，建图前统一 <code>+1</code>。</li>
+</ul>
+<hr>
+<h3>三、Critical Network Lines（Code03_CriticalNetworkLines1 / 2）</h3>
+<p><strong>题意</strong>：洛谷 P7687。图里有 <code>k</code> 个 A 服务点、<code>l</code> 个 B 服务点。一条边「关键」是指：删掉它之后，某个连通块里<strong>没有 A</strong> 或者<strong>没有 B</strong>（也就是有节点再也用不到全部服务）。求所有关键边。</p>
+<p><strong>核心思想</strong>：只有割边才可能是关键边。对割边 <code>u → v</code>（<code>v</code> 是子树侧），用 <code>acnt[v]</code> / <code>bcnt[v]</code> 记录<strong>子树里</strong>的 A / B 数量：</p>
+<ul>
+<li><code>acnt[v] == 0</code>：v 侧一个 A 都没有 → 关键；</li>
+<li><code>acnt[v] == k</code>：v 侧包圆了所有 A，u 侧一个没有 → 关键；</li>
+<li><code>bcnt</code> 同理。</li>
+</ul>
+<p><strong>关键代码</strong>（<code>Code03_CriticalNetworkLines1.cpp:87</code>）：</p>
+<pre><code>if (low[v] &gt; dfn[u]) {
+    if (acnt[v] == 0 || acnt[v] == k || bcnt[v] == 0 || bcnt[v] == l) {
+        cnta++;
+        ans1[cnta] = v;   // 子在前
+        ans2[cnta] = u;   // 父在后
+    }
+}
+// 子树信息合并回父亲，注意一定在判完割边之后加
+acnt[u] += acnt[v];
+bcnt[u] += bcnt[v];</code></pre>
+<p><strong>顺序为什么不能反</strong>：<code>acnt[v]</code> 必须是「v 子树单独的数字」，先把 <code>acnt[v]</code> 加进 <code>acnt[u]</code> 再判，读到的是合并后的值，条件全错。</p>
+<p><strong>迭代版</strong>：逻辑完全一样，只是把 <code>stack[MAXN][4]</code> 换成四个平行数组 <code>stau/stap/stas/stae</code>（<code>Code03_CriticalNetworkLines1.cpp</code> 里两个版本都留着，main 跑迭代版）。</p>
+<p><strong>复杂度</strong>：<code>O(n + m)</code>。</p>
+<p><strong>易错点</strong>：</p>
+<ul>
+<li><code>ans1/ans2</code> 存的是<strong>无向边两端</strong>，题目允许任意顺序、任意方向输出。</li>
+<li><code>acnt</code> 的初值在 <code>main</code> 里按服务点下标置 1，别忘了 <code>n</code> 个点都要先清零。</li>
+<li><code>k</code> 或 <code>l</code> 可能等于 1，这时 <code>acnt[v] == 0</code> 和 <code>acnt[v] == k</code> 会同时成立，不影响判断。</li>
+<li>本题 <code>m</code> 到 <code>10^6</code>，<code>nxt/to</code> 要开 <code>MAXM &lt;&lt; 1</code>。</li>
+</ul>
+<hr>
+<h3>四、Bertown roads（Code04_BertownRoads1 / Code04_BertownRoads2）</h3>
+<p><strong>题意</strong>：Codeforces 118E。给连通无向图，给每条边定一个方向，使整张图<strong>强连通</strong>；做不到输出 <code>0</code>。</p>
+<p><strong>核心思想</strong>：结论——<strong>有割边就一定做不到，没有割边一定做得到</strong>。做法：树上往下走（树边）定成父→子，回边定成深→浅。这样每个点都能顺着树边往下、再顺着回边回到祖先，整个图强连通。</p>
+<p><strong>关键代码</strong>（<code>Code04_BertownRoads1.cpp:57</code>）：</p>
+<pre><code>// 树边：dfn[v] == 0，定成 u -&gt; v
+// 回边：dfn[v] &lt; dfn[u]，定成 u -&gt; v（由深指向浅）
+// 弃边（dfn[v] &gt; dfn[u]）不处理，它的方向由对面的回边决定
+if (dfn[v] == 0 || dfn[v] &lt; dfn[u]) {
+    cnta++;
+    ans1[cnta] = u;
+    ans2[cnta] = v;
+}
+if (dfn[v] == 0) {
+    tarjan(v, e);
+    low[u] = min(low[u], low[v]);
+    if (low[v] &gt; dfn[u]) {
+        check = false; // 割边，定向后不可能强连通
+    }
+} else {
+    low[u] = min(low[u], dfn[v]);
+}</code></pre>
+<p><strong>为什么「弃边」不用管</strong>：无向边只能定一个方向。同一条边从 u 看是回边（深→浅），从 v 看就是弃边（浅→深），必须跳过，否则同一条边被定两次、方向矛盾。</p>
+<p><strong>复杂度</strong>：<code>O(n + m)</code>。</p>
+<p><strong>易错点</strong>：</p>
+<ul>
+<li><code>check</code> 只要被置一次 <code>false</code> 就输出 <code>0</code>，<code>main</code> 里要判在打印之前。</li>
+<li>输出行数必须恰好 <code>m</code>，每条边一次；漏掉或重复都会被判错。</li>
+<li>判断顺序：先记方向再递归？不行——树边必须 <code>dfn[v] == 0</code> 时印，回边必须 <code>dfn[v] &lt; dfn[u]</code> 时印，两个条件合在一个 <code>if</code> 里，但 <code>tarjan(v, e)</code> 只能对树边调。</li>
+<li>多组/单组都行，本题单组，但 <code>prepare</code> 式的清零习惯要保留。</li>
+</ul>
+<hr>
+<h3>五、边双连通分量模版（Code05_EBCC1 / Code05_EBCC2）</h3>
+<p><strong>题意</strong>：洛谷 P8436。把无向图切成若干个极大边双连通分量，输出分量数 + 每个分量的点。</p>
+<p><strong>核心思想</strong>：Tarjan 时用一个栈 <code>sta</code> 存点。<code>dfn[u] == low[u]</code> 时，u 是它所在边双的「最高点」，<strong>弹栈直到弹出 u</strong>，弹出的这些点就是同一个边双。</p>
+<p><strong>关键代码</strong>（<code>Code05_EBCC1.cpp:88</code>）：</p>
+<pre><code>// u 的所有边都处理完了，此时 dfn[u] == low[u] 就弹出一个边双连通分量
+if (dfn[u] == low[u]) {
+    ebccCnt++;
+    ebccSiz[ebccCnt] = 0;
+    ebccl[ebccCnt] = idx + 1;
+    int pop;
+    do {
+        pop = sta[top--];
+        ebccSiz[ebccCnt]++;
+        ebccArr[++idx] = pop;
+    } while (pop != u);
+    ebccr[ebccCnt] = idx;
+}</code></pre>
+<p><strong>存储方式</strong>：所有分量的点按弹出顺序挤在一个 <code>ebccArr[]</code> 里，第 <code>i</code> 个分量占 <code>ebccArr[ebccl[i] .. ebccr[i]]</code>，<code>ebccSiz[i]</code> 是大小。这样输出时不用来回搬数组。</p>
+<p><strong>迭代版的关键差异</strong>：递归版弹栈在函数末尾；迭代版没有「函数末尾」，要放在 <code>e == 0</code>（边全处理完）那个分支里——顺序反了就变成「边还没走完就弹栈」。</p>
+<p><strong>复杂度</strong>：<code>O(n + m)</code>。</p>
+<p><strong>易错点</strong>：</p>
+<ul>
+<li><code>dfn[u] == low[u]</code> 的 <code>==</code> 不是 <code>&gt;=</code>；写错会把边双切碎。</li>
+<li>弹栈必须 <code>do-while</code>，先弹再判，否则 <code>u</code> 自己弹不出来。</li>
+<li>迭代版 <code>ebccl/ebccr</code> 的 <code>idx</code> 是全局累加的，别在每个分量里重置。</li>
+<li>本题 <code>n</code> 到 <code>5 × 10^5</code>，<code>sta</code>、<code>dfn</code>、<code>low</code> 都要全局/静态，不能放栈上。</li>
+</ul>
+<hr>
+<h3>六、Network（Code06_Network1 / Code06_Network2）</h3>
+<p><strong>题意</strong>：HDU 2460 / POJ 3694。连通图，<code>q</code> 次加边，每次加完输出<strong>当前</strong>割边数量。多组数据，<code>0 0</code> 结束。</p>
+<p><strong>核心思想</strong>：三步走。</p>
+<ol>
+<li>Tarjan 求边双，<code>belong[i]</code> 是点 i 的分量号；</li>
+<li>按分量重建图 → 得到一棵树（原图的割边就是树边）；</li>
+<li>每次加边 <code>x-y</code>，树上 x 到 y 的路径会变成一个边双，路径上每条树边都不再是割边。用<strong>并查集 + 往上爬</strong>：深的那个点并到父亲，<code>ebccCnt--</code>，每个点只会被消灭一次。</li>
+</ol>
+<p><strong>关键代码</strong>（<code>Code06_Network1.cpp:127</code>）：</p>
+<pre><code>static void Union(int x, int y) {   // java 里叫 union，C++ 是关键字
+    x = find(x);
+    y = find(y);
+    if (x != y) {
+        if (dep[x] &lt; dep[y]) {
+            fa[y] = x;
+        } else {
+            fa[x] = y;
+        }
+    }
+}
+
+static void link(int x, int y) {
+    x = find(belong[x]);
+    y = find(belong[y]);
+    while (x != y) {
+        if (dep[x] &gt;= dep[y]) {
+            Union(x, up[x]);
+            x = find(x);
+        } else {
+            Union(y, up[y]);
+            y = find(y);
+        }
+        ebccCnt--;
+    }
+}</code></pre>
+<p><strong>输出</strong>：缩点树有 <code>ebccCnt</code> 个点，树边 = <code>ebccCnt - 1</code>，也就是当前割边数。每组数据先打 <code>Case k:</code>，答案之间换行，<strong>最后空一行</strong>。</p>
+<p><strong>复杂度</strong>：建图 + Tarjan <code>O(n + m)</code>；每次加边均摊 <code>O(α(n))</code>，总 <code>O((n + m) α(n))</code>。</p>
+<p><strong>易错点</strong>：</p>
+<ul>
+<li><code>union</code> 是 C++ 关键字，必须改名（原作者 C++ 版就叫 <code>Union</code>）。</li>
+<li><code>dep[x] &gt;= dep[y]</code> 用 <code>&gt;=</code>，让深度大的先爬；两版都写过 <code>&gt;</code>，等深时会多绕一圈但不会错。</li>
+<li><code>dfs(1, 0)</code> 之前 <code>dep[0] = 0</code>，根深度是 1，<code>link</code> 里比较深度才不会越界。</li>
+<li><code>condense()</code> 必须把 <code>cntg</code> 从 0 重开、清 <code>head[1..ebccCnt]</code>，否则旧边串进新图。</li>
+<li>多组数据每组都要 <code>prepare()</code>，<code>t</code> 是 case 计数器。</li>
+</ul>
+<hr>
+<h3>七、Redundant Paths G（Code07_RedundantPaths1 / Code07_RedundantPaths2）</h3>
+<p><strong>题意</strong>：洛谷 P2860。至少加几条边，能让图上任意两点之间都有两条<strong>边不相交</strong>的路径（即整张图变成一个边双）。</p>
+<p><strong>核心思想</strong>：Tarjan 缩点成树 → 统计树上的<strong>叶子</strong>（度为 1 的分量）个数 <code>leaf</code> → 答案是 <code>(leaf + 1) / 2</code>。这是经典结论：每次加边最多消灭两个叶子，<code>leaf</code> 个叶子至少要 <code>ceil(leaf / 2)</code> 条。</p>
+<p><strong>关键代码</strong>（<code>Code07_RedundantPaths1.cpp:75</code>）：</p>
+<pre><code>static int getLeaf() {
+    for (int i = 1; i &lt;= m; i++) {
+        int ebcc1 = belong[a[i]];
+        int ebcc2 = belong[b[i]];
+        if (ebcc1 != ebcc2) {
+            degree[ebcc1]++;
+            degree[ebcc2]++;
+        }
+    }
+    int ans = 0;
+    for (int i = 1; i &lt;= ebccCnt; i++) {
+        if (degree[i] == 1) {
+            ans++;
+        }
+    }
+    return ans;
+}
+// main 里：cout &lt;&lt; (C::getLeaf() + 1) / 2 &lt;&lt; '\n';</code></pre>
+<p><strong>为什么 <code>+1)/2</code> 不是 <code>leaf/2</code></strong>：<code>leaf</code> 是奇数时最后一个叶子没有搭档，得单独加一条。</p>
+<p><strong>复杂度</strong>：<code>O(n + m)</code>；<code>n ≤ 5000</code>，递归安全，两版都用递归 tarjan。</p>
+<p><strong>易错点</strong>：</p>
+<ul>
+<li>原图本身就是一个边双时 <code>leaf == 0</code>，<code>(0 + 1) / 2 = 0</code>，正确。</li>
+<li>度按<strong>分量</strong>统计，不是按点；重边会让同一条树边被数两次度，但本题数据保证没重边，换题要小心。</li>
+<li>只有一条边（<code>n = 2</code>）时 <code>leaf = 2</code>，答案是 1，合理。</li>
+</ul>
+<hr>
+<h3>C++ 移植要点</h3>
+<ol>
+<li><strong>大数组一律 <code>inline static</code></strong>：<code>public static int[] head = new int[MAXN]</code> → <code>inline static int head[MAXN];</code>（C++17 的 inline 变量，类内定义、不用类外再写一遍）。<code>MAXN = 5e5</code> 的数组放栈上必炸，全放静态区。</li>
+<li><strong>成对建边</strong>：<code>cntg</code> 从 1 开始，<code>2i-1</code> 与 <code>2i</code> 互为反向边 → <code>e ^ 1</code> 是反向边、<code>e &gt;&gt; 1</code> 是边号。这三处一改，所有代码都得跟着改。</li>
+<li><strong><code>e ^ 1</code> 忽略来路的写法</strong>：只跳 <code>(e ^ 1) == preEdge</code> 这一条，<strong>不要</strong>写成「跳过所有连回父亲的边」，否则重边被当成割边。</li>
+<li><strong>递归 vs 迭代</strong>：<code>n = 5e5</code> 的三题（Code01、Code03、Code05）保留递归版 <code>tarjan1</code> 只作对照，<code>main</code> 跑迭代版 <code>tarjan2</code>；<code>n = 1e5</code> 的 Code02/04/06 和 <code>n = 5000</code> 的 Code07 用递归。改迭代时别硬套模板，先照 <code>status</code> 三态一对一翻译。</li>
+<li><strong><code>union</code> 是关键字</strong>：Code06 的 <code>union</code> 方法改 <code>Union</code>，其余命名一律保留原作者写法。</li>
+<li><strong>LeetCode 签名</strong>：Code02 的返回类型是 <code>vector&lt;vector&lt;int&gt;&gt;</code>，<code>connections</code> 是 <code>vector&lt;vector&lt;int&gt;&gt;&amp;</code>，类里静态数组照旧，只在入口处转 1 基。</li>
+<li><strong>输入输出</strong>：原 java 的 <code>StreamTokenizer</code> / 手写 <code>FastReader</code> → <code>ios::sync_with_stdio(false); cin.tie(nullptr);</code>。P7687 边数 <code>10^6</code>，这个开关不能漏。</li>
+<li><strong>多组数据清空</strong>：<code>prepare()</code> 只清 <code>1..n</code> 段（<code>head/dfn/low</code> 等），别整个 <code>memset</code> 大数组，<code>5e5</code> 全清也够慢的。</li>
+<li><strong><code>&gt;&gt;&gt;</code> 本节没用上</strong>：边号 <code>e &gt;&gt; 1</code> 的下标恒非负，<code>&gt;&gt;</code> 与 <code>&gt;&gt;&gt;</code> 等价，不用无符号化。</li>
+</ol>
+<h3>正确性验证</h3>
+<p>对拍脚本 <code>toolchain/tmp/check191.py</code>（Python，<code>seed = 20261211</code>），标准答案全部<strong>独立暴力实现</strong>：割边 = 逐条删边判连通性；边双 = 删掉所有割边后取连通块；Code04 校验输出的边多重集与原图一致 + Floyd 验证强连通；Code03 按「删边后是否有连通块缺 A 或 B」判关键边；Code06 每次加边后重新暴力数割边；Code07 按割边树的叶子数。</p>
+<table><thead><tr><th>题目</th><th>轮数</th><th>结论</th></tr></thead><tbody>
+<tr><td>Code01（两版）</td><td>60 组随机小图</td><td>割边集合完全一致</td></tr>
+<tr><td>Code02（两版）</td><td>60 组 0 基随机图</td><td>端点对完全一致</td></tr>
+<tr><td>Code03（两版）</td><td>40 组</td><td>关键边集合一致</td></tr>
+<tr><td>Code04（两版）</td><td>40 组</td><td>无解判对；有解时边集恰好覆盖 + 强连通</td></tr>
+<tr><td>Code05（两版）</td><td>40 组</td><td>分量划分一致，且每点恰好出现一次</td></tr>
+<tr><td>Code06（两版）</td><td>25 组多查询</td><td>每次加边后的割边数一致</td></tr>
+<tr><td>Code07（两版）</td><td>40 组</td><td>叶子数换算答案一致</td></tr>
+</tbody></table>
+<p><code>FAILS: 0</code>。另外手跑了题面样例：</p>
+<ul>
+<li><strong>Code01</strong>：两三角形（1-2-3、4-5-6）用第 7 条边连起来 → <code>1</code> / <code>7 </code>；4 点链 1-2-3-4 → <code>3</code> / <code>1 2 3 </code>。</li>
+<li><strong>Code02</strong>：<code>[[0,1],[1,2],[2,0],[1,3]]</code> → 只输出 <code>1 3</code>，与官方样例一致。</li>
+<li><strong>Code03</strong>：链 1-2-3-4、A={1}、B={4} → <code>3</code> / <code>4 3</code>、<code>3 2</code>、<code>2 1</code>。</li>
+<li><strong>Code04</strong>：CF118E 样例（4 点 5 边）→ 5 条有向边，强连通；树（1-2-3）→ <code>0</code>。</li>
+<li><strong>Code05</strong>：两三角形 + 桥 → <code>2</code>，分量 <code>{4,5,6}</code>、<code>{1,2,3}</code>。</li>
+<li><strong>Code06</strong>：POJ 3694 样例 → <code>Case 1:</code> / <code>1</code> / <code>0</code> / 空行。</li>
+<li><strong>Code07</strong>：两三角形 + 桥 → <code>1</code>。</li>
+</ul>
+<h3>本集小结</h3>
+<ul>
+<li><strong>割边</strong>：<code>dfn</code> / <code>low</code> 一套搞定，判据 <code>low[v] &gt; dfn[u]</code>；<code>(e ^ 1) == preEdge</code> 只跳来路，重边自环都不怕。</li>
+<li><strong>边双</strong>：<code>dfn[u] == low[u]</code> 时弹栈到 u，栈里就是同一个分量；缩点后图变成一棵树。</li>
+<li><strong>树上问题</strong>：Code04 定向、Code06 加边缩路径、Code07 数叶子加边，全是在这棵树上做文章，一次 Tarjan 换三种结论。</li>
+<li><strong>工程细节</strong>：<code>5e5</code> 级的递归必须改迭代，迭代版就用 <code>status</code> 三态一一对应；<code>union</code> 这类关键字改名；静态数组 <code>inline static</code> 放静态区。14 个文件全部 <code>-Wall -O2</code> 编译 0 warning。</li>
+</ul></div><nav style="margin-top:34px;padding-top:14px;border-top:1px solid var(--line)"><a href="../路线.html">← 学习路线</a> <a href="class190.html">← 上一集</a> <a href="class192.html">下一集 →</a></nav></div></body></html>

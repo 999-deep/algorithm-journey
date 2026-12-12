@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>003【入门】二进制和位运算</title><style>:root{--bg:#fff;--fg:#1f2329;--mut:#8a939f;--line:#e4e7ec;--acc:#2f5bea}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f9;color:var(--fg);font:15px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.w{max-width:880px;margin:0 auto;background:var(--bg);padding:30px 34px 70px;min-height:100vh}
+nav{display:flex;gap:16px;font-size:13px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:22px;flex-wrap:wrap}
+nav a{color:var(--acc);text-decoration:none}
+nav a:hover{text-decoration:underline}
+h1{font-size:25px;margin:0 0 8px;line-height:1.4}
+h2{font-size:19px;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:20px 0 8px}
+h4{font-size:15px;margin:16px 0 6px}
+p{margin:8px 0}
+blockquote{margin:12px 0;padding:8px 16px;border-left:3px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:0 8px 8px 0}
+blockquote p{margin:4px 0}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:3px 0}
+code{background:#f1f3f6;border-radius:4px;padding:1px 5px;font-size:13px;font-family:Consolas,"Cascadia Code",monospace}
+pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0;font-size:13px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+th{background:#f8fafc}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--acc)}
+</style></head><body><div class="w"><nav><a href="../路线.html">← 学习路线</a> <a href="class002.html">← 上一集</a> <a href="class004.html">下一集 →</a></nav><div class="content"><h2>003【入门】二进制和位运算</h2>
+<blockquote><strong>适用范围</strong>：A · 考研机试 / 蓝桥 B 组省赛 — 语言、链表、栈队列、二叉树、排序、位运算、递归、前缀和一类的基础课，机试和蓝桥 B 组都直接考</blockquote>
+<p>本集是「语言基础」而不是算法题：整个 class003 只有一个演示程序 <code>BinarySystem.java</code>，</p>
+<p>用 <code>int</code> 把二进制表示、补码、按位运算、三种移位、以及 <code>|</code>/<code>||</code> 的求值差异全部打印出来看。</p>
+<p>所以本文按知识点拆节，逐条对照原作者的推导顺序；没有评测链接，也没有输入。</p>
+<h3>文件索引</h3>
+<table><thead><tr><th>题目</th><th>平台/题号</th><th>C++ 文件</th><th>输入输出</th></tr></thead><tbody>
+<tr><td>二进制与位运算演示</td><td>课程 PPT（无题号、无评测）</td><td><a href="../cpp/class003/BinarySystem.cpp" target="_blank" rel="noopener">BinarySystem.cpp</a></td><td>无输入，标准输出打印 32 位状态与各运算结果</td></tr>
+<tr><td>对拍与边界测试</td><td>本仓库自测</td><td><a href="../cpp/class003/tests.cpp" target="_blank" rel="noopener">tests.cpp</a></td><td>无输入，通过则输出 <code>all pass</code></td></tr>
+</tbody></table>
+<p>原始 Java 副本：<a href="../java/class003/BinarySystem.java" target="_blank" rel="noopener">BinarySystem.java</a></p>
+<hr>
+<h3>1. 打印一个 int 的 32 位状态</h3>
+<h4>题目 / 目标</h4>
+<p>给定一个 <code>int</code>，从高位到低位打印 32 个字符，<code>1</code> 表示该位是 1，<code>0</code> 表示该位是 0。</p>
+<p>例：<code>78</code> → <code>00000000000000000000000001001110</code>，<code>-6</code> → <code>11111111111111111111111111111010</code>。</p>
+<h4>思路推导（保留原作者推导）</h4>
+<p>原作者的做法是枚举位下标 <code>i</code> 从 31 降到 0，每次取第 <code>i</code> 位判断是否为 0：</p>
+<pre><code>cout &lt;&lt; ((((uint32_t)num &amp; (1u &lt;&lt; i)) == 0) ? &quot;0&quot; : &quot;1&quot;);</code></pre>
+<p>原注释里特意强调了一个初学者最常踩的坑，这段推理必须完整保留：</p>
+<ul>
+<li>可以写成 <code>(a &amp; (1 &lt;&lt; i)) != 0 ? &quot;1&quot; : &quot;0&quot;</code>；</li>
+<li><strong>不可以</strong>写成 <code>(a &amp; (1 &lt;&lt; i)) == 1 ? &quot;1&quot; : &quot;0&quot;</code>；</li>
+<li>因为 a 如果第 i 位是 1，<code>(a &amp; (1 &lt;&lt; i))</code> 的值是 <strong>2 的 i 次方</strong>，不一定是 1。</li>
+</ul>
+<p>  比如 <code>a = 0010011</code>，第 0、1、4 位是 1，<code>(a &amp; (1&lt;&lt;4)) == 16</code> 而不是 1，</p>
+<p>  用 <code>== 1</code> 判断就会把第 4 位误判成 0。</p>
+<h4>状态定义</h4>
+<p>这里的「状态」就是当前的位掩码 <code>mask = 1u &lt;&lt; i</code>，以及待检查的数 <code>num</code>。</p>
+<p>判定式 <code>(num &amp; mask) == 0</code> 只回答一个问题：第 i 位是不是 0。</p>
+<h4>转移</h4>
+<p>没有递推，只有 <code>i</code> 从 31 递减到 0 的循环，每一步输出一个字符，最后换行。</p>
+<h4>复杂度</h4>
+<p>时间 <code>O(32)</code>，空间 <code>O(1)</code>。常数级，与数值大小无关。</p>
+<h4>易错点</h4>
+<ul>
+<li><strong><code>1 &lt;&lt; 31</code> 在 C++ 里是未定义行为</strong>（有符号左移溢出到符号位）。Java 会安静地得到</li>
+</ul>
+<p>  <code>-2147483648</code>，C++ 不能照抄，必须用无符号掩码 <code>1u &lt;&lt; i</code>。这是本文件唯一改动语义的地方，</p>
+<p>  但「第 i 位是否为 0」的判定结果与 Java 完全一致。</p>
+<ul>
+<li>打印顺序是「左侧高位、右侧低位」，循环必须从 31 开始往下走，写反了会得到镜像串。</li>
+</ul>
+<hr>
+<h3>2. 补码：负数为什么长这样</h3>
+<h4>思路推导</h4>
+<p><code>int b = -6</code>，打印出来是 <code>11111111111111111111111111111010</code>。</p>
+<p>把 <code>6</code> 的二进制 <code>...0110</code> 按位取反得到 <code>...1001</code>，再加 1 得到 <code>...1010</code>，就是 <code>-6</code>。</p>
+<p>高位全是 1，是因为符号位扩展：负数在补码里等价于「无限个 1 再接上有效位」。</p>
+<p><code>78</code> 和 <code>0b1001110</code>、<code>0x4e</code> 三种写法打印结果完全相同，说明字面量只是书写形式，</p>
+<p>落到内存里都是同一段 32 位补码。原注释还标了十六进制拆位：<code>0x4e</code> → <code>0100</code> 是 4、<code>1110</code> 是 e。</p>
+<h4>状态定义 / 转移</h4>
+<p>这一节没有算法状态，只有一条恒等式：</p>
+<pre><code>-x == ~x + 1        （对任意 int x 成立，含 INT_MIN）</code></pre>
+<h4>复杂度</h4>
+<p><code>O(1)</code>。</p>
+<h4>易错点</h4>
+<ul>
+<li>认为「负数的二进制就是最高位加个 1」——错，剩下 31 位也要按补码取反加一。</li>
+<li>以为 <code>0x4e</code> 和 <code>78</code> 是两种不同的数——它们只是同一个数的两种写法。</li>
+</ul>
+<hr>
+<h3>3. <code>~</code> 与相反数，以及 int 的最小值</h3>
+<h4>思路推导（保留原作者推导）</h4>
+<p>原程序对 <code>a = 78</code> 依次打印 <code>a</code>、<code>~a</code>、<code>~a + 1</code>：</p>
+<ul>
+<li><code>~a</code> = <code>11111111111111111111111110110001</code> = <code>-79</code>；</li>
+<li><code>~a + 1</code> = <code>-78</code>，正好是 <code>a</code> 的相反数。</li>
+</ul>
+<p>接着是最关键的边界：<code>int f = Integer.MIN_VALUE</code>。原作者指出</p>
+<p>「int、long 的最小值，取相反数、绝对值，都是自己」：</p>
+<ul>
+<li><code>f = -2147483648</code>，二进制 <code>1000...0000</code>；</li>
+<li><code>-f</code> 仍然是 <code>-2147483648</code>；</li>
+<li><code>~f + 1</code> 仍然是 <code>-2147483648</code>。</li>
+</ul>
+<p>原因是 <code>2147483648</code> 超出了 <code>int</code> 的正数范围（最大 <code>2147483647</code>），</p>
+<p>取相反数的结果溢出回绕，又落回自己。这不是 bug，是补码的对称性缺口。</p>
+<h4>状态定义 / 转移</h4>
+<pre><code>neg(x)  = (int)(0u - (uint32_t)x)          // 位模式意义上的相反数
+comp(x) = (int)((uint32_t)(~x) + 1u)       // 取反加一</code></pre>
+<h4>复杂度</h4>
+<p><code>O(1)</code>。</p>
+<h4>易错点</h4>
+<ul>
+<li><strong>C++ 里 <code>-INT_MIN</code> 是有符号溢出，属于 UB</strong>，优化器可能做出任意假设；Java 则明确规定回绕。</li>
+</ul>
+<p>  所以移植时不能写 <code>-f</code>，要先转 <code>uint32_t</code> 做减法再转回 <code>int</code>。</p>
+<ul>
+<li>同理 <code>~INT_MIN + 1</code> 也溢出（<code>INT_MAX + 1</code>），必须走无符号。</li>
+<li><code>abs(INT_MIN)</code> 同样是 UB，实际工程里要用 <code>llabs((long long)x)</code> 或先判边界。</li>
+</ul>
+<hr>
+<h3>4. <code>| &amp; ^</code> 与 <code>|| &amp;&amp;</code> 的区别</h3>
+<h4>思路推导（保留原作者推导）</h4>
+<p>原注释给了一组「能写 / 不能写」的对照：</p>
+<pre><code>int num = 3231 | 6434;    // 可以
+int num = 3231 &amp; 6434;    // 可以
+int num = 3231 || 6434;   // 不行
+int num = 3231 &amp;&amp; 6434;   // 不行</code></pre>
+<p>因为 <code>||</code>、<code>&amp;&amp;</code> 是<strong>逻辑</strong>或、逻辑与，只能连接 <code>boolean</code>；</p>
+<p><code>|</code>、<code>&amp;</code>、<code>^</code> 是<strong>按位</strong>运算，连接整型（也能连接 boolean，但语义不同）。</p>
+<p>第二层区别是求值方式：</p>
+<ul>
+<li><code>|</code>、<code>&amp;</code> 两侧<strong>一定都会计算</strong>（没有短路）；</li>
+<li><code>||</code>、<code>&amp;&amp;</code> 有「穿透性」（短路）：左边能定结果，右边就不执行了。</li>
+</ul>
+<p>原程序用两个带打印的函数 <code>returnTrue()</code> / <code>returnFalse()</code> 把这件事变得可见：</p>
+<table><thead><tr><th>表达式</th><th>进入的函数</th><th>结果</th></tr></thead><tbody>
+<tr><td>`returnTrue() \</td><td>returnFalse()`</td><td>两个都进</td><td><code>true</code></td></tr>
+<tr><td>`returnTrue() \</td><td>\</td><td>returnFalse()`</td><td>只进 <code>returnTrue</code></td><td><code>true</code></td></tr>
+<tr><td><code>returnFalse() &amp; returnTrue()</code></td><td>两个都进</td><td><code>false</code></td></tr>
+<tr><td><code>returnFalse() &amp;&amp; returnTrue()</code></td><td>只进 <code>returnFalse</code></td><td><code>false</code></td></tr>
+</tbody></table>
+<p>所以 <code>test1</code> / <code>test3</code> 会打印两行「进入了…函数」，<code>test2</code> / <code>test4</code> 只打印一行。</p>
+<h4>状态定义 / 转移</h4>
+<p>布尔真值表 + 短路规则，没有递推。<code>^</code> 对 boolean 是异或（不同为 true）。</p>
+<h4>复杂度</h4>
+<p><code>O(1)</code>。</p>
+<h4>易错点</h4>
+<ul>
+<li>把 <code>&amp;&amp;</code> 当 <code>&amp;</code> 用：短路被去掉后，右侧的副作用（自增、函数调用、空指针解引用）会多执行一次。</li>
+<li><code>cout</code> 默认把 <code>bool</code> 打成 <code>1</code>/<code>0</code>，Java 打 <code>true</code>/<code>false</code>。要输出一致必须开 <code>boolalpha</code>。</li>
+<li>Java 的 <code>|</code>/<code>&amp;</code> 对 boolean 是非短路的，C++ 的 <code>bool | bool</code> 也是非短路，这一点两者一致。</li>
+</ul>
+<hr>
+<h3>5. 三种移位：<code>&lt;&lt;</code>、<code>&gt;&gt;</code>、<code>&gt;&gt;&gt;</code></h3>
+<h4>思路推导（保留原作者推导）</h4>
+<p><strong>左移</strong>：<code>i = 0b0011010</code>（26），<code>i &lt;&lt; 1/2/3</code> 依次是 52/104/208，低位补 0。</p>
+<p><strong>非负数的右移</strong>：原作者明确写「非负数 <code>&gt;&gt;</code> 和 <code>&gt;&gt;&gt;</code>，效果一样」，</p>
+<p><code>26 &gt;&gt; 2</code> 与 <code>26 &gt;&gt;&gt; 2</code> 都是 6，因为高位本来就是 0，补 0 还是补符号位没区别。</p>
+<p><strong>负数的右移</strong>：两者就不一样了。原程序取</p>
+<p><code>j = 0b11110000000000000000000000000000</code>（即 <code>0xF0000000</code>）：</p>
+<ul>
+<li><code>j</code> = <code>11110000...0000</code>；</li>
+<li><code>j &gt;&gt; 2</code> = <code>11111100...0000</code>，<strong>高位补 1</strong>（算术右移，保留符号）；</li>
+<li><code>j &gt;&gt;&gt; 2</code> = <code>00111100...0000</code>，<strong>高位补 0</strong>（逻辑右移，当成无符号看）。</li>
+</ul>
+<p><strong>移位与乘除</strong>：原注释强调只有非负数才满足</p>
+<pre><code>x &lt;&lt; k  ==  x * 2^k
+x &gt;&gt; k  ==  x / 2^k</code></pre>
+<p>负数不要套这个规律：<code>-6 &gt;&gt; 1</code> 是 <code>-3</code>（向下取整），不是截断除法；</p>
+<p>而 <code>-3 / 2</code> 在 C++/Java 里都向零取整得到 <code>-1</code>，两者不等。</p>
+<h4>状态定义 / 转移</h4>
+<pre><code>算术右移： (int)x &gt;&gt; k                  // 实现定义，但主流平台为补符号位
+逻辑右移： (int)((uint32_t)x &gt;&gt; k)      // C++ 没有 &gt;&gt;&gt;，靠无符号转换模拟</code></pre>
+<h4>复杂度</h4>
+<p><code>O(1)</code>。</p>
+<h4>易错点</h4>
+<ul>
+<li><strong>C++ 没有 <code>&gt;&gt;&gt;</code> 运算符</strong>，必须转 <code>uint32_t</code> 再右移；转回来时是无符号的位模式，</li>
+</ul>
+<p>  强转 <code>int</code> 在 C++17 是实现定义（GCC/Clang/MSVC 都是补码截断），本文件依赖这一事实。</p>
+<ul>
+<li><code>x &gt;&gt; k</code> 当 <code>k &gt;= 32</code> 或 <code>k &lt; 0</code> 时是 UB，Java 则会先把 k 对 32 取模。移植时别依赖 Java 的取模行为。</li>
+<li>左移溢出（结果超出 int 范围）在 C++ 也是 UB，Java 是回绕。做 <code>1 &lt;&lt; 31</code>、<code>x &lt;&lt; 31</code> 这类运算要格外小心。</li>
+</ul>
+<hr>
+<h3>6. 二进制字面量的类型陷阱</h3>
+<p>原程序里 <code>int j = 0b11110000000000000000000000000000;</code> 这一行，两种语言的规则不同：</p>
+<ul>
+<li><strong>Java</strong>：32 位二进制字面量按 <code>int</code> 解释，最高位是符号位，所以它直接就是负数 <code>-268435456</code>；</li>
+<li><strong>C++</strong>：这个值 <code>4026531840</code> 超出 <code>int</code> 范围，字面量类型变成 <code>unsigned int</code>，</li>
+</ul>
+<p>  赋给 <code>int</code> 是实现定义的窄化，必须显式写 <code>(int)0b...u</code> 才能明确意图。</p>
+<p>对比 <code>0b1001110</code>（78）这种小字面量，两边都是 <code>int</code>，没有差异。</p>
+<p>所以移植规则是：<strong>只要二进制字面量用到第 31 位，就加 <code>u</code> 再转 <code>int</code></strong>。</p>
+<hr>
+<h3>C++ 移植要点</h3>
+<ol>
+<li><strong><code>1 &lt;&lt; 31</code> 是 UB</strong>：<code>printBinary</code> 里所有掩码改用 <code>1u &lt;&lt; i</code>，判定语义不变。</li>
+<li><strong>有符号溢出是 UB</strong>：<code>-INT_MIN</code>、<code>~INT_MIN + 1</code>、<code>INT_MAX + 1</code> 全部改写为</li>
+</ol>
+<p>   <code>(int)(0u - (uint32_t)x)</code> / <code>(int)((uint32_t)(~x) + 1u)</code> 形式，拿到与 Java 相同的位模式。</p>
+<ol>
+<li><strong>没有 <code>&gt;&gt;&gt;</code></strong>：统一用 <code>(int)((uint32_t)x &gt;&gt; k)</code> 模拟逻辑右移，代码里逐处加了注释。</li>
+<li><strong>布尔输出</strong>：<code>cout &lt;&lt; boolalpha</code>，否则 <code>true/false</code> 会变成 <code>1/0</code>。</li>
+<li><strong><code>long</code> 不是 64 位</strong>：Windows 是 LLP64，<code>long</code> 仍是 32 位。原注释里说的「long 有 64 位」</li>
+</ol>
+<p>   在 C++ 要落到 <code>int64_t</code> / <code>long long</code>，掩码写 <code>1LL &lt;&lt; k</code>，不能写 <code>1L &lt;&lt; k</code>。</p>
+<ol>
+<li><strong>常量名</strong>：<code>Integer.MIN_VALUE</code> → <code>INT_MIN</code>（<code>&lt;climits&gt;</code>，<code>bits/stdc++.h</code> 已包含）。</li>
+<li><strong>结构</strong>：原类名 <code>BinarySystem</code> 原样保留为 <code>struct BinarySystem</code>，方法名、变量名、注释全部不改；</li>
+</ol>
+<p>   <code>main</code> 用 <code>#ifndef NO_MAIN</code> 包住，供 <code>tests.cpp</code> 以 <code>#define NO_MAIN</code> + include 的方式复用。</p>
+<ol>
+<li>原版 Java 没有逻辑 bug，本集只做语言层面的等价改写，改动点均在注释里标了「C++ 移植：」。</li>
+</ol>
+<hr>
+<h3>正确性验证</h3>
+<p><code>tests.cpp</code> 用 <code>#define NO_MAIN</code> 包含 <code>BinarySystem.cpp</code>，实际跑了这些检查：</p>
+<ol>
+<li><strong><code>printBinary</code> 全量对拍</strong>：另写一份独立参考实现 <code>refBinary</code>（用 <code>uint32_t</code> 逐位取），</li>
+</ol>
+<p>   对 21 个边界值（<code>0</code>、<code>±1</code>、<code>78</code>、<code>-6</code>、<code>INT_MAX</code>、<code>INT_MIN</code>、<code>INT_MIN+1</code>、</p>
+<p>   <code>0x0F0F0F0F</code>、<code>0xF0F0F0F0</code>、<code>0x55555555</code>、<code>0xAAAAAAAA</code> 等）</p>
+<p>   和 20000 个随机 <code>int</code> 比较 32 位字符串，同时校验长度恒为 32。</p>
+<ol>
+<li><strong>单位置位</strong>：对 <code>i = 0..31</code> 检查 <code>1u &lt;&lt; i</code> 的打印结果恰好第 <code>31-i</code> 位为 <code>1</code>、其余为 <code>0</code>，</li>
+</ol>
+<p>   覆盖到最高位（也就是 <code>1 &lt;&lt; 31</code> 那个 UB 点）。</p>
+<ol>
+<li><strong>移位</strong>：非负数 <code>x &gt;&gt; k == x / 2^k</code>、<code>x &lt;&lt; k == x * 2^k</code>（k 到 15/30）；</li>
+</ol>
+<p>   负数的逻辑右移在 <code>k &gt;= 1</code> 时结果非负、且位模式等于无符号右移；</p>
+<p>   负数算术右移 <code>x &gt;&gt; 31 == -1</code>。</p>
+<ol>
+<li><strong><code>j</code> 的演示值</strong>：<code>(int)0b1111...u == -268435456</code>，<code>j &gt;&gt; 2 == -67108864</code>，</li>
+</ol>
+<p>   逻辑右移得 <code>0x3C000000</code>，三者互不相等，正好验证「负数 <code>&gt;&gt;</code> 与 <code>&gt;&gt;&gt;</code> 不同」。</p>
+<ol>
+<li><strong><code>~</code> 与相反数</strong>：对 10 个边界值（含 <code>INT_MIN</code>）验证 <code>0u - x</code> 与 <code>~x + 1</code> 位模式一致，</li>
+</ol>
+<p>   且与 <code>-(long long)x</code> 在非 <code>INT_MIN</code> 时相等；<code>INT_MIN</code> 的相反数仍是自己。</p>
+<ol>
+<li><strong>位运算恒等式</strong>：5000 组随机 <code>(a, b)</code> 验证 <code>a|b</code>、<code>a&amp;b</code>、<code>a^b</code> 与无符号参考一致，</li>
+</ol>
+<p>   并用 <code>a ^ b == (a | b) - (a &amp; b)</code> 交叉检查。</p>
+<ol>
+<li><strong>布尔求值与输出</strong>：捕获 <code>returnTrue</code> / <code>returnFalse</code> 的输出，确认函数确实被调用并打印；</li>
+</ol>
+<p>   验证 <code>| &amp; || &amp;&amp; ^</code> 的真值表。</p>
+<ol>
+<li><strong>字面量</strong>：<code>0b1001110 == 78</code>、<code>0x4e == 78</code>、<code>0b0011010 == 26</code>，</li>
+</ol>
+<p>   以及 <code>i &lt;&lt; 1/2/3</code>、<code>k &lt;&lt; 1/2/3</code>、<code>k &gt;&gt; 1/2/3</code> 的具体数值。</p>
+<p>编译命令与结果（w64devkit，<code>-std=c++17 -O2 -Wall</code>）：</p>
+<pre><code>g++ -std=c++17 -O2 -Wall BinarySystem.cpp -o BinarySystem.exe   # 0 error 0 warning
+g++ -std=c++17 -O2 -Wall tests.cpp -o tests.exe                 # 0 error 0 warning
+.\tests.exe                                                     # all pass</code></pre>
+<hr>
+<h3>本集小结</h3>
+<p>这一集没有任何算法，但它是后面所有位运算技巧（异或交换、位图、状压 dp、<code>lowbit</code>）的地基。</p>
+<p>真正要带走的是三件事：</p>
+<ol>
+<li><strong>看位要用 <code>(x &amp; (1u &lt;&lt; i)) == 0</code></strong>，不要用 <code>== 1</code>；</li>
+<li><strong>负数右移看符号</strong>：<code>&gt;&gt;</code> 补符号位、<code>&gt;&gt;&gt;</code> 补 0，而 C++ 只有前者，后者要借 <code>uint32_t</code>；</li>
+<li><strong>溢出是 C++ 和 Java 最大的分歧</strong>：<code>1 &lt;&lt; 31</code>、<code>-INT_MIN</code>、<code>~INT_MIN + 1</code>、超范围左移，</li>
+</ol>
+<p>   Java 一律回绕，C++ 一律 UB。移植时凡是碰到符号位和极值，先转无符号，算完再转回来。</p>
+<p>下一集开始进入排序，位运算会以「异或」「掩码」的形式反复出现。</p></div><nav style="margin-top:34px;padding-top:14px;border-top:1px solid var(--line)"><a href="../路线.html">← 学习路线</a> <a href="class002.html">← 上一集</a> <a href="class004.html">下一集 →</a></nav></div></body></html>

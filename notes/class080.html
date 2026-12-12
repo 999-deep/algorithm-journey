@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>080【必备】状压dp-上</title><style>:root{--bg:#fff;--fg:#1f2329;--mut:#8a939f;--line:#e4e7ec;--acc:#2f5bea}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f9;color:var(--fg);font:15px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.w{max-width:880px;margin:0 auto;background:var(--bg);padding:30px 34px 70px;min-height:100vh}
+nav{display:flex;gap:16px;font-size:13px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:22px;flex-wrap:wrap}
+nav a{color:var(--acc);text-decoration:none}
+nav a:hover{text-decoration:underline}
+h1{font-size:25px;margin:0 0 8px;line-height:1.4}
+h2{font-size:19px;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:20px 0 8px}
+h4{font-size:15px;margin:16px 0 6px}
+p{margin:8px 0}
+blockquote{margin:12px 0;padding:8px 16px;border-left:3px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:0 8px 8px 0}
+blockquote p{margin:4px 0}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:3px 0}
+code{background:#f1f3f6;border-radius:4px;padding:1px 5px;font-size:13px;font-family:Consolas,"Cascadia Code",monospace}
+pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0;font-size:13px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+th{background:#f8fafc}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--acc)}
+</style></head><body><div class="w"><nav><a href="../路线.html">← 学习路线</a> <a href="class079.html">← 上一集</a> <a href="class081.html">下一集 →</a></nav><div class="content"><h2>080【必备】状压dp-上</h2>
+<blockquote><strong>适用范围</strong>：B · 蓝桥 A 组省赛·国赛 / 研究生组 — 区间 DP、树形 DP、状压 DP、数位 DP、DP 优化枚举，是蓝桥 A 组国赛的门槛，机试很少考这么深</blockquote>
+<p>本集讲<strong>状态压缩动态规划</strong>（状压 dp）：当问题里的「选择情况」是一个集合、而集合大小 n 又很小（通常 n ≤ 20）时，用一个二进制整数的第 i 位表示「元素 i 选没选」，把这个整数直接当作 dp 的下标。2^n 个状态，每个状态再枚举 n 种转移，就是 O(n · 2^n) 或 O(n² · 2^n)。</p>
+<p>整集四道题（五个文件），套路是同一个：</p>
+<ol>
+<li>先写一个「带集合参数」的暴力递归（<code>f(集合, 其它可变参数)</code>）；</li>
+<li>观察其它可变参数能不能由集合唯一确定 —— 能，就只留集合一个维度做记忆化（题目 2、3 的 <code>cur</code>/<code>rest</code>，题目 1 的 <code>rest</code>）；</li>
+<li>用 <code>dp[status]</code> 记录答案，<code>0</code> 表示没算过，<code>1</code>/<code>-1</code> 表示算过且是 true/false。</li>
+</ol>
+<p>一句话记法：<strong>状压 dp = 把「集合」编码成整数当 dp 下标；难点不在位运算，而在论证「除了集合没有别的可变参数」。</strong></p>
+<p>配套 PPT：<code>算法讲解080【必备】状压dp-上.pptx</code>。</p>
+<h3>文件索引</h3>
+<table><thead><tr><th>题目</th><th>平台 / 题号</th><th>C++ 文件</th><th>输入输出</th></tr></thead><tbody>
+<tr><td>我能赢吗（博弈 + 状压）</td><td>LeetCode 464</td><td><a href="../cpp/class080/Code01_CanIWin.cpp" target="_blank" rel="noopener">Code01_CanIWin.cpp</a></td><td>LeetCode 函数 <code>canIWin(n, m)</code>；demo main 读 <code>n m</code>，输出 <code>true/false</code></td></tr>
+<tr><td>火柴拼正方形</td><td>LeetCode 473</td><td><a href="../cpp/class080/Code02_MatchsticksToSquare.cpp" target="_blank" rel="noopener">Code02_MatchsticksToSquare.cpp</a></td><td>LeetCode 函数 <code>makesquare(nums)</code>；demo main 读 <code>n</code> + n 个数</td></tr>
+<tr><td>划分为 k 个相等的子集（两版：状压 dp、剪枝暴搜）</td><td>LeetCode 698</td><td><a href="../cpp/class080/Code03_PartitionToKEqualSumSubsets.cpp" target="_blank" rel="noopener">Code03_PartitionToKEqualSumSubsets.cpp</a></td><td>LeetCode 函数 <code>canPartitionKSubsets1/2(nums, k)</code>；demo main 读 <code>n k</code> + n 个数，输出两版结果</td></tr>
+<tr><td>售货员的难题 TSP（直接状压版）</td><td>洛谷 P1171</td><td><a href="../cpp/class080/Code04_TSP1.cpp" target="_blank" rel="noopener">Code04_TSP1.cpp</a></td><td>ACM：多组 <code>n</code> + n×n 矩阵，读到 EOF，每组输出一个整数</td></tr>
+<tr><td>售货员的难题 TSP（省空间版）</td><td>洛谷 P1171</td><td><a href="../cpp/class080/Code04_TSP2.cpp" target="_blank" rel="noopener">Code04_TSP2.cpp</a></td><td>同上，读入格式不同（见题目 4 的解码说明）</td></tr>
+<tr><td>对拍 / 边界测试</td><td>—</td><td><a href="../cpp/class080/tests.cpp" target="_blank" rel="noopener">tests.cpp</a></td><td><code>#define NO_MAIN</code> 后 include 本集全部 cpp，跑暴力对拍 + 最大规模</td></tr>
+</tbody></table>
+<p>约定：原 Java 类名一律保留成同名 <code>struct</code>；LeetCode 题的注释里写明「提交时把 struct 名改成 <code>Solution</code>」，TSP 两题写明「改成 <code>Main</code>」；每个 cpp 的 <code>main</code> 都包在 <code>#ifndef NO_MAIN</code> 里，既能单独编译成 exe 自测，又能在 <code>tests.cpp</code> 里被屏蔽。</p>
+<hr>
+<h3>题目1 我能赢吗（LeetCode 464）</h3>
+<p><strong>题目</strong>：给定 n 和 m，两人轮流从 1~n 的整数池里取数（不放回，取了就没了），所有取出的数累加（两个玩家的都算），谁在自己的回合让累加和 ≥ m 谁获胜。双方都绝顶聪明，问先手能否稳赢。n ≤ 20，m ≤ 300。</p>
+<p><strong>思路推导（按原作者代码顺序）</strong>：</p>
+<ol>
+<li>两个特判放在最前面。<code>m == 0</code> 直接返回 <code>true</code> —— 原作者注释写「来自题目规定」，因为游戏一开始累加和就是 0，已经满足 <code>&gt;= m</code>，先手不战而胜。</li>
+<li>第二个特判是本题最容易被忽略的一行：</li>
+</ol>
+<p>   ```cpp</p>
+<p>   if (n * (n + 1) / 2 &lt; m) {</p>
+<p>       return false;</p>
+<p>   }</p>
+<p>   ```</p>
+<p>   原作者的理由是「如果 1~n 数字全加起来，累加和是 n*(n+1)/2，都小于 m，那么不会有赢家，也就意味着先手不会获胜」。这句话背后是一个<strong>和棋</strong>的概念：数字全部取完也到不了 m，游戏无人获胜，先手当然不算赢。<strong>递归函数本身表达不了「和棋」</strong> —— 它只有「我赢 / 我输」两种返回值，一旦对手走不出必胜路线，它就认定我赢，于是会把和棋误判成先手胜。所以这个特判不是优化，是正确性补丁（我在写对拍时就踩了这个坑，详见「正确性验证」一节）。</p>
+<ol>
+<li>状态压成整数 <code>status</code>，原作者画了两张图说明位含义：</li>
+</ol>
+<p>   ```</p>
+<p>   如果1~7范围的数字都能选，那么status的状态为：</p>
+<p>   1 1 1 1 1 1 1 1</p>
+<p>   7 6 5 4 3 2 1 0</p>
+<p>   0位弃而不用</p>
+<p>   ```</p>
+<p>   <strong>第 i 位表示数字 i 还能不能选，1 = 还能选；第 0 位弃而不用</strong>（因为没有数字 0）。所以数组要开 <code>1 &lt;&lt; (n + 1)</code>，初始 <code>status = (1 &lt;&lt; (n + 1)) - 1</code>。</p>
+<ol>
+<li><code>f(n, status, rest, dp)</code> 的语义：数字范围 1~n，当前先手面对 <code>status</code>，累加和还差 <code>rest</code> 到 m，返回当前先手能否赢。</li>
+<li>转移就是「我走一步，只要存在一步让对手变成必输，我就必赢」：</li>
+</ol>
+<p>   ```cpp</p>
+<p>   if ((status &amp; (1 &lt;&lt; i)) != 0 &amp;&amp; !f(n, (status ^ (1 &lt;&lt; i)), rest - i, dp)) {</p>
+<p>       ans = true;</p>
+<p>       break;</p>
+<p>   }</p>
+<p>   ```</p>
+<p>   <code>status ^ (1 &lt;&lt; i)</code> 把第 i 位从 1 翻成 0（标记为已选），<code>rest - i</code> 是消耗掉数字 i。</p>
+<p><strong>状态定义</strong>：<code>dp[status]</code> = 面对这个可选集合时的先手胜负，<code>0</code> 没算过、<code>1</code> 是 true、<code>-1</code> 是 false。（<code>rest</code> 不进 dp 下标 —— 这一点在题目 2 会详细论证，本题是因为 <code>rest = m - 已选数字之和</code>，而已选数字之和由 <code>status</code> 唯一确定。）</p>
+<p><strong>转移</strong>：<code>dp[status] = OR_{i∈可选} ( !dp[status ^ (1&lt;&lt;i)] )</code>，基态 <code>rest &lt;= 0</code> 时返回 <code>false</code>（说明对手上一手已经赢了）。</p>
+<p><strong>复杂度</strong>：状态 2^(n+1)，每个状态枚举 n 个数 → 时间 O(n · 2^n)，空间 O(2^n)。n = 20 时 dp 是 2^21 个 int，约 8 MB。</p>
+<p><strong>易错点</strong>：</p>
+<ul>
+<li><strong>位 0 弃而不用</strong>，所以 <code>full = (1 &lt;&lt; (n + 1)) - 1</code> 而不是 <code>(1 &lt;&lt; n) - 1</code>；写成后者会漏掉最高位那个数字，答案直接错。</li>
+<li><code>rest &lt;= 0</code> 返回 <code>false</code> 的含义是「轮到我时对手已经赢了」，不是「和棋」。配合第 2 步的特判才完整。</li>
+<li><code>m == 0</code> 必须最先判，否则 <code>n*(n+1)/2 &lt; 0</code> 不成立，会进递归。</li>
+<li>n = 20、m = 210（等于 1~20 的总和）时，只有第 20 手才可能达标，而第 20 手是后手 → 先手输。这是最好的边界用例。</li>
+</ul>
+<hr>
+<h3>题目2 火柴拼正方形（LeetCode 473）</h3>
+<p><strong>题目</strong>：给一堆火柴长度，全部用上（不能折断、每根恰用一次），能否拼成一个正方形。n ≤ 15。</p>
+<p><strong>思路推导（按原作者代码顺序）</strong>：</p>
+<ol>
+<li>正方形四条边等长，所以总和必须被 4 整除，<code>limit = sum / 4</code> 就是每条边的目标长度；不整除直接 <code>false</code>。</li>
+<li>状态 <code>status</code>：<strong>哪些火柴还没被用</strong>（1 = 还可用），初始全 1。</li>
+<li>递归 <code>f(nums, limit, status, cur, rest, dp)</code>，四个参数的含义原作者写在注释里：<code>limit</code> 是每条边规定长度，<code>cur</code> 是<strong>当前正在拼的这条边已经形成的长度</strong>，<code>rest</code> 是<strong>还剩几条边没解决</strong>。返回「能否用光所有火柴解决剩下的所有边」。</li>
+<li>本集最关键的一句论证，原文照录：</li>
+</ol>
+<blockquote>因为调用子过程之前，一定保证每条边累加起来都不超过 limit，所以 status 是决定 cur 和 rest 的，关键可变参数只有 status。</blockquote>
+<p>   展开说：设已用火柴总长为 <code>used</code>，则 <code>used = sum - (status 里所有 1 的总和)</code>，<strong>由 status 唯一确定</strong>；而已完成的边每条恰好长 <code>limit</code>（进下一条边时一定是 <code>cur + nums[i] == limit</code>），所以 <code>已完成边数 = used / limit</code>，<code>cur = used % limit</code>，<code>rest = 4 - 已完成边数</code>。于是 <code>cur</code> 和 <code>rest</code> 都是 <code>status</code> 的函数，dp 只需要 status 一维。</p>
+<ol>
+<li>转移：枚举每根可用火柴 i，能放进当前边（<code>cur + nums[i] &lt;= limit</code>）就放：</li>
+</ol>
+<p>   ```cpp</p>
+<p>   if ((status &amp; (1 &lt;&lt; i)) != 0 &amp;&amp; cur + nums[i] &lt;= limit) {</p>
+<p>       if (cur + nums[i] == limit) {</p>
+<p>           ans = f(nums, limit, status ^ (1 &lt;&lt; i), 0, rest - 1, dp);   // 这条边满了，开下一条</p>
+<p>       } else {</p>
+<p>           ans = f(nums, limit, status ^ (1 &lt;&lt; i), cur + nums[i], rest, dp);  // 继续拼这条边</p>
+<p>       }</p>
+<p>       if (ans) break;</p>
+<p>   }</p>
+<p>   ```</p>
+<ol>
+<li>终止条件：<code>rest == 0</code> 时返回 <code>status == 0</code>（边都拼完了，火柴也必须一根不剩）。</li>
+</ol>
+<p><strong>状态定义</strong>：<code>dp[status]</code> = 在「剩余火柴集合 = status」这个局面下，能否把剩下所有边拼完。<code>1</code> 能、<code>-1</code> 不能、<code>0</code> 没算过。</p>
+<p><strong>转移</strong>：见上面代码块；<code>cur</code>、<code>rest</code> 由 <code>status</code> 推导，不作为 dp 维度。</p>
+<p><strong>复杂度</strong>：时间 O(n · 2^n)，空间 O(2^n)。n = 15 时 2^15 = 32768，秒过。</p>
+<p><strong>易错点</strong>：</p>
+<ul>
+<li><code>rest == 0</code> 不能只返回 <code>true</code>，原作者写的是 <code>return status == 0</code>。虽然 <code>sum</code> 被 4 整除时理论上不会剩火柴，但保住这个检查才是完整语义。</li>
+<li><code>cur + nums[i] == limit</code> 与 <code>&lt; limit</code> 走的是不同分支（一个 <code>rest-1</code> 且 <code>cur</code> 归零，一个 <code>rest</code> 不变），这两个分支写混就永远拼不完。</li>
+<li>长度大于 <code>limit</code> 的火柴不用特判，它会因为 <code>cur + nums[i] &lt;= limit</code> 永远不成立而自然失败。</li>
+<li>别想着把 <code>cur</code> 也塞进 dp 下标 —— 那就是 2^n × limit 的状态，白扔一个维度。</li>
+</ul>
+<hr>
+<h3>题目3 划分为 k 个相等的子集（LeetCode 698）</h3>
+<p><strong>题目</strong>：给定数组 nums 和正整数 k，判断能否把数组分成 k 个非空子集，每个子集和相等。n ≤ 16。</p>
+<p><strong>思路推导（按原作者代码顺序）</strong>：</p>
+<ol>
+<li><strong>状压 dp 版（<code>canPartitionKSubsets1</code>）</strong>：原作者说「就是题目2的递归函数」。把「4 条边」换成「k 个集合」、<code>limit = sum / k</code>，其余一字不改：状态还是「哪些数还没被选」，<code>cur</code> 是当前这个集合已凑的和，<code>rest</code> 是还剩几个集合。同样有 <code>cur = used % limit</code>、<code>rest = k - used / limit</code>，所以 dp 只需 status 一维。这是<strong>最正式的解</strong>，复杂度 O(n · 2^n)。</li>
+<li><strong>剪枝暴搜版（<code>canPartitionKSubsets2</code>）</strong> 换了个视角：不再记录「哪些数还没用」，而是准备一个长度 k 的 <code>group</code> 数组，<code>group[i]</code> 是第 i 个集合当前的累加和，然后把数字<strong>一个一个往里填</strong>。</li>
+<li>原作者明确解释了为什么这一版<strong>不能</strong>改成 dp：</li>
+</ol>
+<blockquote>group里面是各个集合已经有的累加和，随着递归的展开，group里的累加和会变化，所以这是一个带路径的递归，而且路径信息比较复杂(group数组)，无法改成动态规划。</blockquote>
+<p>   也就是说这里的「状态」不是一个集合，而是 k 个集合各自的累加和，规模是 <code>limit^k</code>，压不进一个整数。</p>
+<ol>
+<li>于是靠剪枝换效率，三处关键：</li>
+</ol>
+<ul>
+<li><strong>先排序</strong>（<code>sort</code> 升序），然后 <code>index</code> 从 <code>n-1</code> 递减 —— <strong>先放大火柴</strong>。大的放不进去能立刻否决，搜索树被剪得最狠；</li>
+<li>放不下就跳过：<code>if (group[i] + num &lt;= target)</code>；</li>
+<li>回溯时还原路径，然后<strong>跳过等价的集合</strong>：</li>
+</ul>
+<p>     ```cpp</p>
+<p>     group[i] -= num;</p>
+<p>     while (i + 1 &lt; group.length &amp;&amp; group[i] == group[i + 1]) {</p>
+<p>         i++;</p>
+<p>     }</p>
+<p>     ```</p>
+<p>     两个集合当前和相等时，把 num 放进 i 号和放进 i+1 号是完全对称的分支，只试一次就够。</p>
+<ol>
+<li>原作者对这个版本的评价很克制：「可以做到非常好的效率，但这并不是正式的解，如果数据设计的很苛刻，是通过不了的」。它是对数器，不是标准答案。</li>
+</ol>
+<p><strong>状态定义</strong>：版本 1 的 <code>dp[status]</code> = 能否用 status 里剩余的数为剩下的集合凑满；版本 2 没有 dp，状态就是 <code>(group 数组, index)</code> 这条路径。</p>
+<p><strong>转移</strong>：版本 1 同题目 2；版本 2 是「把 <code>nums[index]</code> 放进某个还没满的 <code>group[i]</code>，递归 <code>index-1</code>，失败则回溯」。</p>
+<p><strong>复杂度</strong>：版本 1 时间 O(n · 2^n)、空间 O(2^n)；版本 2 最坏 O(k^n)，靠剪枝在实际数据上很快。</p>
+<p><strong>易错点</strong>：</p>
+<ul>
+<li><code>sum % k != 0</code> 先返回 false。</li>
+<li>版本 2 里 <code>for</code> 的 <code>i++</code> 和内部 <code>while</code> 的 <code>i++</code> 是叠加的，这是原作者故意的写法，别「顺手优化」掉。</li>
+<li>版本 2 会<strong>原地排序</strong>传进去的数组，调用方如果还要用原顺序得自己留副本（<code>tests.cpp</code> 里就专门复制了一份）。</li>
+<li>k = 1 时任何数组都成立（自己就是全集）；k 大于 n 时不可能分成 k 个非空子集，dp 会自然返回 false。</li>
+</ul>
+<hr>
+<h3>题目4 售货员的难题 TSP（洛谷 P1171）</h3>
+<p><strong>题目</strong>：n 个村庄（1 ≤ n ≤ 20），有向带权完全图，边权 1~1000，A→B 与 B→A 通常不同。从 1 号村（代码里的 0 号）出发，每个村恰好走一次，最后回到起点，求最短总路程。</p>
+<p><strong>思路推导（按原作者代码顺序）</strong>：</p>
+<ol>
+<li><strong>版本 1（<code>Code04_TSP1</code>）</strong>：状态 <code>f(s, i)</code>，原作者注释写得很清楚 —— <code>s</code> 是「村里走没走过的状态，1 走过了不要再走了，0 可以走」，<code>i</code> 是「目前在哪个村」。</li>
+<li>基态：<code>s == (1 &lt;&lt; n) - 1</code> 表示全走完了，从 i 直接回起点，返回 <code>graph[i][0]</code>。答案入口 <code>f(1, 0)</code> —— 起点 0 号村一开始就标记为已访问（bit 0 = 1）。</li>
+<li>转移：在没访问过的村里挑下一站，取最小：</li>
+</ol>
+<p>   ```cpp</p>
+<p>   if ((s &amp; (1 &lt;&lt; j)) == 0) {</p>
+<p>       ans = min(ans, graph[i][j] + f(s | (1 &lt;&lt; j), j));</p>
+<p>   }</p>
+<p>   ```</p>
+<p>   复杂度 O(n² · 2^n)，n = 20 时状态项 20 × 2^20 ≈ 2100 万，<code>int</code> 数组约 84 MB。</p>
+<ol>
+<li><strong>版本 2（<code>Code04_TSP2</code>）</strong>，原作者一句话点题：「卡空间是吧？绕一下！」。观察是：<strong>起点 0 一定在 s 里，而且一定是第一个被放进去的</strong>，它占着一位纯属浪费。于是把起点从状态里摘出去，只对剩下 <code>n-1</code> 个村编码：状态数从 <code>2^n · n</code> 降到 <code>2^(n-1) · (n-1)</code>，<strong>整整省一半空间</strong>（2^19 × 19 约 40 MB）。</li>
+<li>摘掉起点后需要三张表补回来：</li>
+</ol>
+<ul>
+<li><code>start[i]</code> = 起点 → i 号村的距离，<code>compute</code> 里枚举第一站：<code>ans = min(ans, start[i] + f(1 &lt;&lt; i, i))</code>；</li>
+<li><code>back[i]</code> = i 号村 → 起点的距离，作为新的基态 <code>s == (1 &lt;&lt; n) - 1 → return back[i]</code>；</li>
+<li><code>graph[i][j]</code> = i 号村 → j 号村的距离（都去掉起点后重新编号）。</li>
+</ul>
+<ol>
+<li>读入也要跟着改。原 Java 的解析是：读 n，<code>n = n - 1</code>；然后 <code>in.nextToken()</code> <strong>空读一个</strong>（那是矩阵左上角 <code>graph[0][0] = 0</code>，起点到自己的距离），接着读 <code>n-1</code> 个数进 <code>start[]</code>；再对每个 i 先读 <code>back[i]</code>（即 <code>graph[i+1][0]</code>），再读 <code>n-1</code> 个数进 <code>graph[i][*]</code>。C++ 版把这套顺序原样保留（见下面「C++ 移植要点」）。</li>
+<li><strong>关于 <code>MAXN</code></strong>：原 Java 两个版本都写 <code>MAXN = 19</code>，作者注释解释了原因 ——</li>
+</ol>
+<blockquote>正常来说把MAXN改成20能通过，实现是正确的 / 问题是卡空间，而且c++的实现不卡空间，就卡java的实现 / 但如果把MAXN改成19，会有一个测试用例通过不了</blockquote>
+<p>   也就是 Java 被内存限制逼得只能开 19，代价是 n = 20 那个点过不了。<strong>C++ 没有这个问题</strong>，所以 <code>Code04_TSP1</code> 里取 <code>MAXN = 20</code>（作者自己都说 c++ 不卡空间），<code>Code04_TSP2</code> 保持 19（它本来就只需要 <code>n-1 ≤ 19</code>）。这是本集唯一与原 Java 不同的数值，逻辑一字未改，cpp 里已用注释标明。</p>
+<p><strong>状态定义</strong>：<code>f(s, i)</code> = 已访问集合为 s、当前在 i 村，把剩余村庄全部走完并回到起点的最小代价。（版本 2 的 s 不含起点。）</p>
+<p><strong>转移</strong>：<code>f(s,i) = min_{j ∉ s} { graph[i][j] + f(s | 1&lt;&lt;j, j) }</code>，基态 <code>s == full</code> 时返回回起点的边权。</p>
+<p><strong>复杂度</strong>：时间 O(n² · 2^n)，空间 O(n · 2^n)。版本 2 把两个 n 都换成 n-1，空间减半。</p>
+<p><strong>易错点</strong>：</p>
+<ul>
+<li>答案入口是 <code>f(1, 0)</code> 而不是 <code>f(0, 0)</code> —— 起点必须一开始就标记为已访问，否则会「回到起点再出发」。</li>
+<li><code>ans</code> 初始化为 <code>INT_MAX</code>，但 <code>f</code> 永远不会真的返回 <code>INT_MAX</code>：只要 <code>s != full</code> 就至少有一个未访问的 j，循环体必然执行一次。所以 <code>graph[i][j] + f(...)</code> 不会溢出。</li>
+<li>大数组（<code>dp[1&lt;&lt;20][20]</code>）<strong>必须放静态区</strong>（<code>inline static</code>），放函数局部会直接爆栈。</li>
+<li>版本 2 不支持 n = 1（<code>n-1 = 0</code> 时 <code>compute</code> 的循环进不去，返回 <code>INT_MAX</code>，这是原版就有的行为，实际题目 n ≥ 2 不影响）。</li>
+</ul>
+<hr>
+<h3>C++ 移植要点</h3>
+<table><thead><tr><th>Java</th><th>C++17</th><th>说明</th></tr></thead><tbody>
+<tr><td><code>int[] dp = new int[1 &lt;&lt; n]</code></td><td><code>vector&lt;int&gt; dp(1 &lt;&lt; n, 0)</code></td><td>题目 1/2/3 的 dp 都在函数内 new，规模最大 2^21，用 vector 即可</td></tr>
+<tr><td><code>public static int[][] dp = new int[1&lt;&lt;MAXN][MAXN]</code></td><td><code>inline static int dp[1 &lt;&lt; MAXN][MAXN]</code></td><td>TSP 的 dp 有 84 MB，必须是静态存储期；<code>inline static</code> 免去类外定义</td></tr>
+<tr><td><code>public static int MAXN = 19</code></td><td><code>static const int MAXN = 20</code></td><td>必须是编译期常量，才能当数组维度；TSP1 的 19→20 见题目 4 第 7 点</td></tr>
+<tr><td><code>Integer.MAX_VALUE</code></td><td><code>INT_MAX</code></td><td>TSP 的 <code>ans</code> 初值</td></tr>
+<tr><td><code>1 &lt;&lt; MAXN</code></td><td>原样保留</td><td><code>MAXN</code> 是 <code>static const int</code>，属于常量表达式，可以直接做数组维度</td></tr>
+<tr><td><code>StreamTokenizer</code> + <code>PrintWriter</code></td><td><code>fread</code> 手写快读</td><td>保留原作者「高效 IO」的教学意图；读整数用 <code>readInt(int&amp;)</code>，返回 false 表示文件结束</td></tr>
+<tr><td><code>while (in.nextToken() != TT_EOF)</code></td><td><code>while (readInt(x))</code></td><td>多组数据读到 EOF，直到读不到第一个整数为止</td></tr>
+<tr><td><code>main</code> 里 <code>out.println(...)</code></td><td><code>printf(&quot;%d\n&quot;, ...)</code></td><td>一行一个答案</td></tr>
+</tbody></table>
+<p>另外三点：</p>
+<ol>
+<li><strong>LeetCode 题保留原名 <code>struct</code></strong>，提交时手动改名 <code>Solution</code>；TSP 两题改名 <code>Main</code>。C++ 里没有「一个文件只能有一个 public class」的限制，但也不能同时写 <code>Solution</code> 和原名类（会和 <code>tests.cpp</code> 里其它题的 <code>Solution</code> 冲突），所以只保留原名。</li>
+<li><strong>ACM 的读入循环写成 <code>struct</code> 内的 <code>static void main()</code></strong>，外层再写一个 <code>int main()</code> 调用它，两层都由 <code>#ifndef NO_MAIN</code> 包住。这样 <code>tests.cpp</code> 里 <code>#define NO_MAIN</code> 之后 include，既没有第二份 <code>main</code>，也不影响 tests 直接调 <code>build()</code> / <code>compute()</code> 做对拍。</li>
+<li><strong>快读的状态变量（<code>buf</code> / <code>blen</code> / <code>bpos</code>）也放在 struct 里</strong>，因为它必须跟着 struct 走；放在文件作用域会导致两个 TSP 文件被同一个 <code>tests.cpp</code> include 时符号重定义。</li>
+</ol>
+<p><strong>原版是否有 bug</strong>：五份代码的逻辑均未改动。两处有意的差异已在上文标注：</p>
+<ul>
+<li><code>Code04_TSP1</code> 的 <code>MAXN</code> 从 19 改成 20 —— 原作者注释明确说「c++ 的实现不卡空间」，19 只是 JVM 内存限制下的妥协，照抄会让 n = 20 越界。</li>
+<li><code>main</code> 的输入方式从 <code>StreamTokenizer</code> 换成 <code>fread</code> 快读，解析<strong>顺序</strong>（含 <code>Code04_TSP2</code> 里那个「空读一个矩阵左上角 0」）完全保留。</li>
+</ul>
+<hr>
+<h3>正确性验证</h3>
+<p><code>tests.cpp</code> 用 <code>#define NO_MAIN</code> 后 include 本集全部 5 个 cpp，实际跑通的检查（合计 2669 项断言）：</p>
+<ul>
+<li><strong>Code01（CanIWin）</strong>：n = 1..8、m = 1..(总和+2) 全枚举，对照一个<strong>显式区分「和棋」的博弈递归</strong>（返回 0 输 / 1 赢 / 2 和棋，只有 1 才算先手胜）。这里踩到并修正了一个真实的坑：最初的对照实现用了「对手赢不了我就赢」的零和写法，结果在 <code>m &gt; n(n+1)/2</code> 的 8 个点上全部对不上（n=1 m=2/3、n=3 m=7/8、n=5 m=16/17、n=7 m=29/30）—— 正好证明了原版那行 <code>sum &lt; m → false</code> 是<strong>正确性补丁而不是优化</strong>。另外验证 <code>m == 0</code> 为 true、官方示例 <code>(10,11) = false</code>、<code>(10,0) = true</code>、<code>(10,1) = true</code>；边界 n = 20：<code>m = 300</code> 为 false（总和只有 210）、<code>m = 210</code> 为 false（只有第 20 手能达标，而第 20 手是后手）、<code>m = 1</code> 为 true。</li>
+<li><strong>Code02（Matchsticks）</strong>：400 组随机 n ≤ 8 对 <strong>4^n 完全枚举</strong>（每根火柴试 4 条边）；200 组 n = 9..15 对 <code>Code03</code> 的剪枝暴搜（完全不同的实现）交叉验证；100 组「边长随机切成 4 段再打乱」的构造用例必须为 true；官方三例 <code>[1,1,2,2,2] = true</code>、<code>[3,3,3,3,4] = false</code>、15 根那组 = false。</li>
+<li><strong>Code03（PartitionK）</strong>：500 组随机 n ≤ 8、k ≤ 4，三份实现（状压 dp / 剪枝暴搜 / k^n 暴力）三方对齐；200 组 n = 9..16（LeetCode 上限）用状压 dp 与剪枝暴搜互拍；100 组构造可解用例；边界 <code>[7] k=1 = true</code>、<code>[7] k=2 = false</code>。</li>
+<li><strong>Code04（TSP）</strong>：n = 2..9 对<strong>全排列暴力</strong>（n ≤ 7 各 40 组、n = 8/9 各 6 组），TSP1 与 TSP2 同时对齐；n = 1 时 TSP1 单独验证为 0；n = 20 随机图两版结果必须一致；n = 20 全 7 等权图有解析解 <strong>140</strong>（20 条边 × 7），两版都必须给 140；n = 2 的极端值（1 和 1000）答案 1001。</li>
+<li><strong>端到端</strong>：用真实的 P1171 文本格式喂进程，<code>n=4</code> 样例（<code>0 2 6 5 / 2 0 4 4 / 6 4 0 2 / 5 4 2 0</code>）两个版本都输出 <code>13</code>；紧接着第二组 <code>n=2</code>（<code>0 7 / 3 0</code>）输出 <code>10</code>，验证了多组数据读到 EOF 的循环；再生成一个 20×20 的随机大文件，两版都输出 <code>1855</code>，用时约 1.9 s（含两次进程启动）。</li>
+</ul>
+<p>编译命令与结果：五个 cpp 逐个 <code>g++ -std=c++17 -O2 -Wall</code> 编译，<strong>0 error、0 warning</strong>；<code>tests.exe</code> 实际运行输出</p>
+<pre><code>CanIWin ................ done, checks = 150
+MatchsticksToSquare .... done, checks = 853
+PartitionKEqualSum ..... done, checks = 2157
+TSP1 / TSP2 ............ done, checks = 2669
+all pass</code></pre>
+<h3>本集小结</h3>
+<ol>
+<li><strong>状压的三步走</strong>：定「第 i 位代表什么」→ 写带集合参数的暴力递归 → 用 <code>dp[status]</code> 记忆化（<code>0</code> 没算、<code>1</code>/<code>-1</code> 两种答案）。位含义只有两种约定：1 = 还能选（本集四题都是），或 1 = 已经选（等价，翻转一下就行）。</li>
+<li><strong>能不能压成一维，取决于有没有第二个可变参数</strong>。题目 2、3 的 <code>cur</code>/<code>rest</code> 之所以能省，是因为「每条已完成的边恰长 limit」，于是 <code>cur = used % limit</code>、<code>rest = k - used / limit</code> 都由 status 决定。这句话是状压 dp 的真正门槛，位运算反而是最简单的部分。</li>
+<li><strong>压不了就别硬压</strong>：题目 3 的第二版状态是 k 个集合各自的累加和，规模 <code>limit^k</code>，压不进整数，只能靠「大的先放 + 跳过等价集合」的剪枝暴搜。它是对数器而不是答案。</li>
+<li><strong>博弈题要分清「输」和「和棋」</strong>：<code>f</code> 只返回能否必胜时，会把「双方都到不了目标」误判成先手赢；本集用 <code>n(n+1)/2 &lt; m → false</code> 一行补掉。对拍时如果不把和棋单独建模，就会得到 8 个假阳性。</li>
+<li><strong>TSP 的省空间技巧</strong>：起点一定在状态里且一定是第一个被加进去的，把它摘出去，状态数直接砍半（<code>2^n·n → 2^(n-1)·(n-1)</code>），代价是多两张 <code>start</code>/<code>back</code> 表和一点点枚举。</li>
+<li><strong>C++ 的两个硬约束</strong>：大 dp 数组必须静态存储期（<code>inline static</code>），否则爆栈；<code>MAXN</code> 必须是 <code>static const int</code> 才能当数组维度。Java 那边被内存卡住的 <code>MAXN = 19</code>，到 C++ 可以老实写成 20。</li>
+</ol></div><nav style="margin-top:34px;padding-top:14px;border-top:1px solid var(--line)"><a href="../路线.html">← 学习路线</a> <a href="class079.html">← 上一集</a> <a href="class081.html">下一集 →</a></nav></div></body></html>

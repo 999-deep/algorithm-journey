@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>047【必备】一维差分与等差数列差分</title><style>:root{--bg:#fff;--fg:#1f2329;--mut:#8a939f;--line:#e4e7ec;--acc:#2f5bea}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f9;color:var(--fg);font:15px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.w{max-width:880px;margin:0 auto;background:var(--bg);padding:30px 34px 70px;min-height:100vh}
+nav{display:flex;gap:16px;font-size:13px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:22px;flex-wrap:wrap}
+nav a{color:var(--acc);text-decoration:none}
+nav a:hover{text-decoration:underline}
+h1{font-size:25px;margin:0 0 8px;line-height:1.4}
+h2{font-size:19px;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:20px 0 8px}
+h4{font-size:15px;margin:16px 0 6px}
+p{margin:8px 0}
+blockquote{margin:12px 0;padding:8px 16px;border-left:3px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:0 8px 8px 0}
+blockquote p{margin:4px 0}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:3px 0}
+code{background:#f1f3f6;border-radius:4px;padding:1px 5px;font-size:13px;font-family:Consolas,"Cascadia Code",monospace}
+pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0;font-size:13px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+th{background:#f8fafc}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--acc)}
+</style></head><body><div class="w"><nav><a href="../路线.html">← 学习路线</a> <a href="class046.html">← 上一集</a> <a href="class048.html">下一集 →</a></nav><div class="content"><h2>047【必备】一维差分与等差数列差分</h2>
+<blockquote><strong>适用范围</strong>：A · 考研机试 / 蓝桥 B 组省赛 — 语言、链表、栈队列、二叉树、排序、位运算、递归、前缀和一类的基础课，机试和蓝桥 B 组都直接考</blockquote>
+<p>本集只有三题，但主题非常统一：<strong>把&quot;区间批量加值&quot;压平成&quot;端点打标记 + 前缀和还原&quot;</strong>。</p>
+<p>一维差分处理&quot;区间加同一个常数&quot;，等差数列差分处理&quot;区间加一个等差数列&quot;，后者是前者的二阶版本，</p>
+<p>本质是把&quot;每个位置都要改&quot;变成&quot;只改四个端点&quot;。</p>
+<h3>文件索引</h3>
+<table><thead><tr><th>题目</th><th>平台/题号</th><th>C++ 文件</th><th>输入输出</th></tr></thead><tbody>
+<tr><td>航班预订统计</td><td>LeetCode 1109</td><td><a href="../cpp/class047/Code01_CorporateFlightBookings.cpp" target="_blank" rel="noopener">Code01_CorporateFlightBookings.cpp</a></td><td>函数调用，返回 <code>vector&lt;int&gt;</code></td></tr>
+<tr><td>三步必杀（等差数列差分）</td><td>洛谷 P4231</td><td><a href="../cpp/class047/Code02_ArithmeticSequenceDifference.cpp" target="_blank" rel="noopener">Code02_ArithmeticSequenceDifference.cpp</a></td><td>ACM：<code>n m</code> + m 行 <code>l r s e</code>，输出 <code>异或和 最大值</code></td></tr>
+<tr><td>湖泊（水位）</td><td>洛谷 P5026</td><td><a href="../cpp/class047/Code03_WaterHeight.cpp" target="_blank" rel="noopener">Code03_WaterHeight.cpp</a></td><td>ACM：<code>n m</code> + n 行 <code>v x</code>，输出 m 个水位</td></tr>
+</tbody></table>
+<h3>0. 一维差分与二阶差分</h3>
+<h4>一维差分</h4>
+<p>设原数组 <code>a[1..n]</code>，定义差分数组 <code>d[i] = a[i] - a[i-1]</code>（<code>a[0] = 0</code>）。则：</p>
+<ul>
+<li>对 <code>[l, r]</code> 每个数加 <code>c</code>，只需 <code>d[l] += c; d[r+1] -= c;</code></li>
+<li>对 <code>d</code> 做一次前缀和就还原出 <code>a</code>。</li>
+</ul>
+<p>原因很直白：区间内部相邻元素的差没变，只有 <code>l</code> 处&quot;跳上来&quot;、<code>r+1</code> 处&quot;掉回去&quot;两个位置变了。</p>
+<p>一次操作的代价从 <code>O(len)</code> 降到 <code>O(1)</code>，全部操作做完统一还原，总复杂度 <code>O(n + m)</code>。</p>
+<h4>等差数列差分（二阶差分）</h4>
+<p>现在要往 <code>[l, r]</code> 上依次加首项 <code>s</code>、末项 <code>e</code>、公差 <code>d = (e-s)/(r-l)</code> 的等差数列，</p>
+<p>即位置 <code>i</code> 上加 <code>s + (i-l)*d</code>。它的一阶差分在区间内部是常数 <code>d</code>，再差一次（二阶差分）</p>
+<p>就只剩端点非零。设 <code>arr</code> 存二阶差分，四个端点标记为：</p>
+<pre><code>arr[l]     += s          // 值从 0 跳到 s
+arr[l + 1] += d - s      // 一阶差分从 s 变成 d
+arr[r + 1] -= d + e      // 一阶差分从 d 掉回 -e
+arr[r + 2] += e          // 值从 e 掉回 0</code></pre>
+<p>做完所有操作后，对 <code>arr</code> <strong>做两次前缀和</strong> 就得到每个位置的最终值。</p>
+<p>为什么是两次：第一次前缀和把二阶差分还原成一阶差分，第二次才还原成原数组。</p>
+<p>下面 Code02、Code03 用的是同一套 <code>set / build</code> 骨架，区别只在&quot;一次落水要拆成四段等差数列&quot;。</p>
+<h3>1. Code01 航班预订统计</h3>
+<h4>题目</h4>
+<p><code>n</code> 个航班编号 <code>1~n</code>，<code>bookings[i] = [first, last, seats]</code> 表示 <code>first~last</code> 每个航班各订了</p>
+<p><code>seats</code> 个座位，返回长度为 <code>n</code> 的数组，第 <code>i</code> 位是航班 <code>i+1</code> 的座位总数。</p>
+<h4>思路推导（保留原作者顺序）</h4>
+<p>原注释写得很直接：</p>
+<pre><code>// bookings
+// [1,5,6]
+// [2,9,3]
+// ...</code></pre>
+<p>每条预订都是&quot;区间加同一个常数&quot;，正是裸的一维差分。于是：</p>
+<ol>
+<li>开 <code>cnt[n+2]</code> 作为差分数组（多开 2 位是为了 <code>last+1</code> 不越界）；</li>
+<li>每条预订做两次端点修改：<code>cnt[first] += seats</code>、<code>cnt[last+1] -= seats</code>；</li>
+<li>从 <code>1</code> 到 <code>n+1</code> 做一遍前缀和，<code>cnt[i]</code> 变成航班 <code>i</code> 的座位数；</li>
+<li>因为航班编号从 1 开始而答案下标从 0 开始，<code>ans[i] = cnt[i+1]</code>。</li>
+</ol>
+<h4>状态定义</h4>
+<p><code>cnt[i]</code>：差分数组，<code>cnt[i] = 航班 i 的座位数 - 航班 i-1 的座位数</code>（加工前）。</p>
+<p>加工后 <code>cnt[i]</code> 就是航班 <code>i</code> 的座位数。</p>
+<h4>转移</h4>
+<pre><code>cnt[first] += seats
+cnt[last + 1] -= seats
+cnt[i] += cnt[i-1]        // i = 1..n+1
+ans[i-1] = cnt[i]         // i = 1..n</code></pre>
+<h4>复杂度</h4>
+<p>时间 <code>O(n + k)</code>（<code>k = bookings.size()</code>），空间 <code>O(n)</code>。比每条预订暴力循环 <code>last-first+1</code> 个位置</p>
+<p>的 <code>O(Σlen)</code> 稳得多。</p>
+<h4>易错点</h4>
+<ul>
+<li>下标是 1-based，答案数组是 0-based，最后要错一位；</li>
+<li><code>cnt</code> 必须开 <code>n+2</code>，否则 <code>last+1</code> 在 <code>last == n</code> 时越界；</li>
+<li>LeetCode 数据范围 <code>n, k ≤ 2*10^4</code>、<code>seats ≤ 10^4</code>，累加最大约 <code>2*10^8</code>，<code>int</code> 够用。</li>
+</ul>
+<h3>2. Code02 三步必杀（洛谷 P4231）</h3>
+<h4>题目</h4>
+<p>一开始 <code>1~n</code> 全是 0，<code>m</code> 次操作，每次 <code>(l, r, s, e)</code>：在 <code>l~r</code> 上依次加上首项 <code>s</code>、末项 <code>e</code></p>
+<p>的等差数列（公差 <code>d = (e-s)/(r-l)</code>）。所有操作做完后，输出 <code>1~n</code> 的<strong>异或和</strong>与<strong>最大值</strong>。</p>
+<h4>思路推导（保留原作者的推导顺序）</h4>
+<p>原代码把&quot;等差数列&quot;直接翻译成二阶差分的四个端点：</p>
+<pre><code>public static void set(int l, int r, int s, int e, int d) {
+    arr[l] += s;
+    arr[l + 1] += d - s;
+    arr[r + 1] -= d + e;
+    arr[r + 2] += e;
+}</code></pre>
+<p>推导过程就是第 0 节那四条：<code>l</code> 处值从 0 跳到 <code>s</code>；<code>l+1</code> 处一阶差分由 <code>s</code> 变 <code>d</code>（所以补 <code>d-s</code>）；</p>
+<p><code>r+1</code> 处一阶差分由 <code>d</code> 掉到 <code>-e</code>（所以减 <code>d+e</code>）；<code>r+2</code> 处值从 <code>e</code> 掉回 0（所以加 <code>e</code>）。</p>
+<p><code>build()</code> 连做两次前缀和：</p>
+<pre><code>for (int i = 1; i &lt;= n; i++) arr[i] += arr[i - 1];
+for (int i = 1; i &lt;= n; i++) arr[i] += arr[i - 1];</code></pre>
+<p>第一次把二阶差分变一阶差分，第二次变回值。之后一遍扫描同时求 <code>max</code> 与 <code>xor</code>。</p>
+<h4>状态定义</h4>
+<p><code>arr[i]</code>：二阶差分数组。加工前是&quot;端点标记&quot;，两次前缀和后是&quot;位置 <code>i</code> 上的最终值&quot;。</p>
+<p><code>n, m</code>：位置数、操作数。<code>MAXN = 10000005</code> 覆盖 <code>n</code> 的上限，并给 <code>r+2</code> 留出余量。</p>
+<h4>转移</h4>
+<pre><code>set(l, r, s, e, d):
+    arr[l]     += s
+    arr[l + 1] += d - s
+    arr[r + 1] -= d + e
+    arr[r + 2] += e
+
+build():
+    prefix(arr, 1..n)
+    prefix(arr, 1..n)
+
+answer: max(arr[1..n]), xor(arr[1..n])</code></pre>
+<h4>复杂度</h4>
+<p>每次操作 <code>O(1)</code>，还原 <code>O(n)</code>，总计 <code>O(n + m)</code>；空间 <code>O(n)</code>（<code>10^7</code> 个 <code>long long</code> 约 80 MB）。</p>
+<h4>易错点</h4>
+<ul>
+<li><strong>必须 <code>long long</code></strong>：<code>m</code> 次操作叠加后单点可达 <code>10^14</code> 量级，<code>int</code> 直接溢出（Java 原版用 <code>long[]</code>）；</li>
+<li>公差靠整除：<code>(e - s) / (r - l)</code>，题目保证能整除；但 <code>l == r</code> 时原版会 <strong>除零</strong>，</li>
+</ul>
+<p>  本转写在 <code>main</code> 里加了保护 <code>d = (r == l) ? 0 : (e - s) / (r - l)</code>（单点区间公差无意义，记 0）；</p>
+<p>  这是对原版隐患的修正，正常数据下结果完全一致；</p>
+<ul>
+<li><code>r + 2</code> 当 <code>r == n</code> 时下标为 <code>n+2</code>，所以 <code>MAXN</code> 要比 <code>n</code> 上限多留几位；</li>
+<li>异或和也是 <code>long long</code> 的异或，输出用 <code>%lld</code>。</li>
+</ul>
+<h3>3. Code03 湖泊（洛谷 P5026）</h3>
+<h4>题目</h4>
+<p><code>n</code> 个人落水，第 <code>i</code> 个人体积 <code>v</code>、落点 <code>x</code>。落水后水面以 <code>x</code> 为中心向两侧扩散成&quot;梯形的坡&quot;：</p>
+<p>离落点越远水位线性下降，<code>3v</code> 距离外影响消失。求 <code>1~m</code> 每个位置最终的水位高度。</p>
+<h4>思路推导（保留原作者的推导顺序）</h4>
+<p>关键在于把&quot;一个人落水&quot;拆成<strong>四段等差数列</strong>。以落点 <code>x</code> 为中心：</p>
+<ul>
+<li>左侧上升段 <code>[x-3v+1, x-2v]</code>：从 1 递增到 <code>v</code>（首项 1，公差 1）；</li>
+<li>左侧下降段 <code>[x-2v+1, x]</code>：从 <code>v-1</code> 递减到 0（首项 <code>v-1</code>，公差 -1）；</li>
+<li>右侧上升段 <code>[x+1, x+2v]</code>：从 <code>-v+1</code> 递增到 0（首项 <code>-v+1</code>，公差 1）——注意这里是&quot;从负到 0&quot;，</li>
+</ul>
+<p>  因为右侧坡和左侧坡在 <code>x</code> 处连续，整体是&quot;先起后落&quot;的形状；</p>
+<ul>
+<li>右侧下降段 <code>[x+2v+1, x+3v-1]</code>：从 <code>v-1</code> 递减到 1（首项 <code>v-1</code>，公差 -1）。</li>
+</ul>
+<p>原注释说得很清楚：<code>v</code> 最大 10000，所以一个人最远影响 <code>x ± (3v-1)</code>，比正式位置 <code>1~m</code></p>
+<p>最多各超出 30000 左右。</p>
+<p><strong>OFFSET 技巧</strong>：<code>x-3v+1</code> 可能为负（<code>x=1, v=10000</code> 时是 <code>-29999</code>），为避免大量边界讨论，</p>
+<p>所有下标统一加 <code>OFFSET = 30001</code>：</p>
+<pre><code>public static void set(int l, int r, int s, int e, int d) {
+    arr[l + OFFSET] += s;
+    arr[l + 1 + OFFSET] += d - s;
+    arr[r + 1 + OFFSET] -= d + e;
+    arr[r + 2 + OFFSET] += e;
+}</code></pre>
+<p>数组开 <code>OFFSET + MAXN + OFFSET</code>（<code>MAXN = 1000001</code>），于是左侧最远 <code>-29999+30001 = 2</code>、</p>
+<p>右侧最远 <code>m+29999+2+30001</code> 都能落在数组内，一次越界讨论都不用做。</p>
+<p><code>build()</code> 只把前缀和做到 <code>m + OFFSET</code>（正式位置的最右端），因为更右边只影响更右边，不会回流。</p>
+<p>最后从 <code>OFFSET+1</code> 开始连续打印 <code>m</code> 个数，正好对应正式位置 <code>1~m</code>。</p>
+<h4>状态定义</h4>
+<p><code>arr[i + OFFSET]</code>：平移后的二阶差分数组，两次前缀和后是位置 <code>i</code> 的水位。</p>
+<p><code>n, m</code>：落水人数、湖泊宽度（正式位置 <code>1~m</code>）。</p>
+<h4>转移</h4>
+<pre><code>fall(v, x):
+    set(x-3v+1, x-2v,     1,   v,  1)
+    set(x-2v+1, x,        v-1, -v, -1)
+    set(x+1,    x+2v,     -v+1, v,  1)
+    set(x+2v+1, x+3v-1,   v-1, 1, -1)
+
+set(l, r, s, e, d): 与 Code02 完全相同，只是下标各加 OFFSET
+build(): 对 [1, m+OFFSET] 做两次前缀和</code></pre>
+<h4>复杂度</h4>
+<p>每人 <code>O(1)</code>（四次 <code>set</code>），还原 <code>O(m)</code>，总计 <code>O(n + m)</code>；空间约 <code>4.2 MB</code>（<code>int</code> 数组）。</p>
+<h4>易错点</h4>
+<ul>
+<li><code>v = 1</code> 时第四段是 <code>[x+3, x+2]</code>，<code>l &gt; r</code> 的<strong>空区间</strong>。但 <code>set</code> 的四个端点贡献恰好抵消</li>
+</ul>
+<p>  （<code>arr[l+1] += d-s = -1</code> 与 <code>arr[r+2] += e = 1</code> 落在同一个下标），所以<strong>不需要特判空区间</strong>，</p>
+<p>  这也是这套写法能写这么短的原因；</p>
+<ul>
+<li><code>OFFSET</code> 要覆盖到 <code>3 * maxV</code>，取 30001 刚好比 30000 多 1；</li>
+<li>输出 <code>m</code> 个数用 <code>printf</code> 拼空格比 <code>cout</code> 快，原版用 <code>PrintWriter</code> 也是这个考虑；</li>
+<li>数组下标计算全程是 <code>l + OFFSET</code> 这种形式，别漏加 <code>OFFSET</code>。</li>
+</ul>
+<h3>C++ 移植要点</h3>
+<ol>
+<li><strong><code>long long</code> 替代 <code>long</code></strong>：Code02 的答案到 <code>10^14</code>，C++ 的 <code>long</code> 在 Windows/LLP64 下仍是 32 位，</li>
+</ol>
+<p>   必须显式写 <code>long long</code>，和 Java 的 <code>long</code>（恒 64 位）对齐。</p>
+<ol>
+<li><strong>静态数组</strong>：原 Java 的 <code>public static long[] arr</code> 改成 <code>inline static long long arr[MAXN]</code></li>
+</ol>
+<p>   （C++17 起类内静态成员可以内联定义，不用类外再写一遍）。<code>MAXN</code>、<code>OFFSET</code> 用 <code>static const int</code>。</p>
+<ol>
+<li><strong>输入输出</strong>：<code>StreamTokenizer</code> 换成手写 <code>fread</code> 快读，<code>PrintWriter</code> 换成 <code>printf</code>。</li>
+</ol>
+<p>   Code02 的 <code>n</code> 到 <code>10^7</code>，<code>cin</code> 不解绑同步会明显慢。注意 <code>printf(&quot;%lld&quot;)</code> 对 <code>long long</code>。</p>
+<ol>
+<li><strong><code>int[]</code> 返回值</strong>：Code01 的 <code>int[]</code> 换成 <code>vector&lt;int&gt;</code>，LeetCode 题没有 <code>main</code>，</li>
+</ol>
+<p>   文件里只保留 <code>struct Code01_CorporateFlightBookings</code>，提交时改名 <code>Solution</code>。</p>
+<ol>
+<li><strong>数组下标</strong>：Java 数组越界会抛异常，C++ 是 UB。Code02 的 <code>arr[r+2]</code>、Code03 的 <code>arr[r+2+OFFSET]</code></li>
+</ol>
+<p>   都卡在数组边缘，<code>MAXN</code> 和 <code>OFFSET</code> 的余量必须算清楚（见上文边界计算）。</p>
+<ol>
+<li><strong>除零</strong>：Java 整数除零抛 <code>ArithmeticException</code>，C++ 是 UB。Code02 对 <code>l == r</code> 加了保护。</li>
+</ol>
+<h3>正确性验证</h3>
+<p><code>tests.cpp</code> 用 <code>#define NO_MAIN</code> 包含本集三个实现，实际执行结果：<strong>all pass，共 145354 次检查，0 失败</strong>。</p>
+<ul>
+<li><strong>Code01</strong>：3000 组随机小数据（<code>n ≤ 60</code>、预订 ≤ 20 条）与暴力逐位对拍；</li>
+</ul>
+<p>  <code>n = 1</code> 边界；<code>n = 20000</code>、20000 条预订的大规模用&quot;总和恒等式&quot;验证</p>
+<p>  （<code>Σans == Σ seats*(last-first+1)</code>）并检查最大值上界。</p>
+<ul>
+<li><strong>Code02</strong>：3000 组随机小数据（<code>n ≤ 30</code>、<code>m ≤ 10</code>、公差可正可负）与暴力逐位对拍，</li>
+</ul>
+<p>  同时比较异或和与最大值；<code>n = 10^6, m = 10^5</code> 每次整段 <code>+10^9</code>，验证单点 <code>10^14</code> 不溢出、</p>
+<p>  偶数个相同值异或为 0；<code>n = 10^7</code> 单次操作生成 <code>1..n</code>，用公式 <code>xor(1..n)</code> 校验最大值与异或和。</p>
+<ul>
+<li><strong>Code03</strong>：300 组随机（<code>m ≤ 60</code>、<code>v ≤ 6</code>）与&quot;逐位置暴力加四段等差数列&quot;对拍；</li>
+</ul>
+<p>  <code>v = 1</code> 的空区间边界；<code>m = 10^6, v = 10000</code> 分别落在 <code>x = 1 / 500000 / 1000000</code>，</p>
+<p>  验证 OFFSET 两侧的极限下标；以及四个 <code>v = 10000</code> 同时落在边界的混合用例。</p>
+<ul>
+<li>三份实现均以 <code>g++ -std=c++17 -O2 -Wall</code> 编译，<strong>0 error、0 warning</strong>（Code01 为 LeetCode 模式，</li>
+</ul>
+<p>  无 <code>main</code>，用 <code>-c</code> 编译验证）。</p>
+<h3>本集小结</h3>
+<ul>
+<li>一维差分：区间加常数 → 两个端点；等差数列差分：区间加等差数列 → 四个端点 + 两次前缀和。</li>
+<li>差分题的核心不是背公式，而是想清楚&quot;什么量在区间内部不变、只在端点跳变&quot;。</li>
+<li>二阶差分是&quot;差分的差分&quot;，所以还原要两次前缀和；写代码时 <code>set</code> 的四行和 <code>build</code> 的两行是固定套路。</li>
+<li>边界靠&quot;多开空间 + 平移下标&quot;解决，比到处写 <code>if</code> 判越界可靠得多，Code03 的 <code>OFFSET</code> 是典型例子。</li>
+<li>数值范围先算再写：<code>m * maxValue</code> 决定用 <code>int</code> 还是 <code>long long</code>，这一步错了后面全白搭。</li>
+</ul></div><nav style="margin-top:34px;padding-top:14px;border-top:1px solid var(--line)"><a href="../路线.html">← 学习路线</a> <a href="class046.html">← 上一集</a> <a href="class048.html">下一集 →</a></nav></div></body></html>

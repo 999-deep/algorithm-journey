@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>001【入门】学习算法的语言问题以及如何开通gpt4</title><style>:root{--bg:#fff;--fg:#1f2329;--mut:#8a939f;--line:#e4e7ec;--acc:#2f5bea}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f9;color:var(--fg);font:15px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.w{max-width:880px;margin:0 auto;background:var(--bg);padding:30px 34px 70px;min-height:100vh}
+nav{display:flex;gap:16px;font-size:13px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:22px;flex-wrap:wrap}
+nav a{color:var(--acc);text-decoration:none}
+nav a:hover{text-decoration:underline}
+h1{font-size:25px;margin:0 0 8px;line-height:1.4}
+h2{font-size:19px;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:20px 0 8px}
+h4{font-size:15px;margin:16px 0 6px}
+p{margin:8px 0}
+blockquote{margin:12px 0;padding:8px 16px;border-left:3px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:0 8px 8px 0}
+blockquote p{margin:4px 0}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:3px 0}
+code{background:#f1f3f6;border-radius:4px;padding:1px 5px;font-size:13px;font-family:Consolas,"Cascadia Code",monospace}
+pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0;font-size:13px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+th{background:#f8fafc}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--acc)}
+</style></head><body><div class="w"><nav><a href="../路线.html">← 学习路线</a> <a href="class002.html">下一集 →</a></nav><div class="content"><h2>001【入门】学习算法的语言问题以及如何开通gpt4</h2>
+<blockquote><strong>适用范围</strong>：A · 考研机试 / 蓝桥 B 组省赛 — 语言、链表、栈队列、二叉树、排序、位运算、递归、前缀和一类的基础课，机试和蓝桥 B 组都直接考</blockquote>
+<blockquote>本集是整季的「开场白」：PPT 想说明的只有一件事——<strong>学算法不是学语言</strong>。</blockquote>
+<blockquote>作者用一道 LeetCode 912（排序数组）当场演示「同一个思路换成另一门语言要改多少东西」，</blockquote>
+<blockquote>结论是：真正要学的是下标含义、边界、循环不变式，语法只是外壳。</blockquote>
+<blockquote>所以本集代码里的归并、随机快排、堆排序<strong>不要求掌握</strong>，后面的 021 / 023 / 025 会分别细讲。</blockquote>
+<h3>文件索引</h3>
+<table><thead><tr><th>题目</th><th>平台 / 题号</th><th>C++ 文件</th><th>输入输出</th></tr></thead><tbody>
+<tr><td>排序数组 Sort an Array</td><td>LeetCode 912</td><td><a href="../cpp/class001/LanguageConversion.cpp" target="_blank" rel="noopener">LanguageConversion.cpp</a></td><td>函数式：<code>vector&lt;int&gt;&amp; sortArray(vector&lt;int&gt;&amp;)</code>；文件内另附 ACM <code>main</code>：读 <code>n</code> 和 <code>n</code> 个整数，输出升序序列</td></tr>
+<tr><td>本集对拍 / 边界测试</td><td>—</td><td><a href="../cpp/class001/tests.cpp" target="_blank" rel="noopener">tests.cpp</a></td><td>无输入，输出 <code>all pass</code></td></tr>
+</tbody></table>
+<p>原始 Java 副本：<a href="../java/class001/LanguageConversion.java" target="_blank" rel="noopener">java/class001/LanguageConversion.java</a></p>
+<hr>
+<h3>一、题目：排序数组</h3>
+<ul>
+<li>数据范围（按 LeetCode 912 题面）：<code>1 &lt;= nums.length &lt;= 5 * 10^4</code>，<code>-5 * 10^4 &lt;= nums[i] &lt;= 5 * 10^4</code>。</li>
+<li>要求：升序返回，且必须在 <code>O(n log n)</code> 内完成（题面明确卡掉了 <code>O(n^2)</code> 的冒泡/插入）。</li>
+<li>原 Java 的入口做了长度保护：<code>if (nums.length &gt; 1) mergeSort(nums);</code>——长度 0 或 1 天然有序，直接返回。</li>
+<li>文件里保留了三份完整实现（归并 / 随机快排 / 堆排序），任选一份都能过题；保留三份是为了对照「同一节课里三种思路的代码长什么样」。</li>
+</ul>
+<h3>二、思路推导（按原作者注释顺序）</h3>
+<h4>2.1 归并排序：自底向上，两两合并</h4>
+<p>原作者写的是<strong>非递归版</strong>，外层 <code>for (int l, m, r, step = 1; step &lt; n; step &lt;&lt;= 1)</code>，<code>step</code> 的含义是「当前每个有序段的长度」，每轮把相邻两个长度为 <code>step</code> 的段合并成 <code>2 * step</code>。</p>
+<pre><code>m = l + step - 1;
+if (m + 1 &gt;= n) { break; }              // 右边没有段了，剩下这段已经有序
+r = min(l + (step &lt;&lt; 1) - 1, n - 1);    // 右段可能被数组末尾截断
+merge(arr, l, m, r);  l = r + 1;</code></pre>
+<p>为什么用自底向上而不是递归？合并的层次和每层的区间边界全部由 <code>step</code> 算出来，没有递归栈，也就不用担心栈深；对「语言转换」这个主题来说，它还能顺便说明：递归只是组织方式，不是算法的必需品。</p>
+<p><strong>状态定义</strong>：第 <code>k</code> 轮（<code>step = 2^k</code>）结束时，任意起点为 <code>2^k</code> 倍数的块，块内长度 <code>min(2^k, 剩余)</code> 的区间已经有序。</p>
+<p><strong>转移</strong>：<code>merge</code> 的前提是 <code>[l, m]</code> 与 <code>[m+1, r]</code> 各自有序；用 <code>p1</code>、<code>p2</code> 双指针取较小者写入 <code>help</code>，再把 <code>help[l..r]</code> 整段拷回 <code>nums</code>。比较写成 <code>nums[p1] &lt;= nums[p2]</code>（带等号）时，相等元素先取左边，归并因此<strong>稳定</strong>。</p>
+<p><strong>复杂度</strong>：共 <code>log n</code> 轮，每轮所有 <code>merge</code> 合计扫描 <code>n</code> 个元素 → <code>O(n log n)</code>；<code>help</code> 数组是类内静态的 <code>MAXN = 50001</code>，额外空间 <code>O(n)</code>。</p>
+<h4>2.2 随机快速排序：三路 partition</h4>
+<pre><code>int x = arr[l + 随机下标];     // 随机选一个值作基准
+partition(arr, l, r, x);       // 分成 &lt; x | == x | &gt; x 三段
+int left = first, right = last;
+sort(arr, l, left - 1);  sort(arr, right + 1, r);</code></pre>
+<p><code>partition</code> 的三路写法是这段代码的核心，<code>first</code> / <code>last</code> 是等值区的左右端点（类内静态变量）：</p>
+<ul>
+<li><code>nums[i] == x</code>：<code>i++</code>，等值区自然向右扩张；</li>
+<li><code>nums[i] &lt; x</code>：<code>swap(nums, first++, i++)</code>——<code>first</code> 左边恒为 <code>&lt; x</code>，换过来的元素已看过，<code>i</code> 可以前进；</li>
+<li><code>nums[i] &gt; x</code>：<code>swap(nums, i, last--)</code>——<code>last</code> 右边恒为 <code>&gt; x</code>，但换到 <code>i</code> 的元素<strong>还没看过</strong>，所以 <code>i</code> 原地不动。</li>
+</ul>
+<p><strong>为什么必须随机</strong>：如果固定取 <code>l</code> 或 <code>r</code> 作基准，已排序 / 逆序数组每次只切掉一个元素，退化成 <code>O(n^2)</code>（5×10^4 直接超时）。随机一次后，期望比较次数是 <code>2n ln n</code>，期望 <code>O(n log n)</code>；原作者注释里也点明了「随机这一下常数时间比较大，但只有这一下随机，才能在概率上把时间复杂度收敛到 <code>O(n log n)</code>」。</p>
+<p><strong>为什么用三路而不是二路</strong>：二路 partition 遇到「全部元素相同」时，只能切出 <code>0</code> 和 <code>n-1</code> 两段，同样退化 <code>O(n^2)</code>；三路把等值区一次性全部归位，全相同数组是 <code>O(n)</code>。tests.cpp 里专门用 50000 个 <code>42</code> 压了这条路径。</p>
+<p><strong>复杂度</strong>：期望 <code>O(n log n)</code>，最坏 <code>O(n^2)</code>（概率可忽略）；递归栈期望 <code>O(log n)</code>。</p>
+<h4>2.3 堆排序：先 O(n) 建堆，再反复弹出堆顶</h4>
+<pre><code>for (int i = n - 1; i &gt;= 0; i--) heapify(nums, i, n);   // 自底向上建堆，O(n)
+while (n &gt; 1) { swap(nums, 0, --n); heapify(nums, 0, n); }</code></pre>
+<ul>
+<li>建堆从最后一个结点往前 <code>heapify</code>：调用 <code>heapify(i)</code> 时，<code>i</code> 的左右子树已经是堆（因为下标更大的结点先处理过），满足前提。这样建堆是 <code>O(n)</code>，不是逐个 <code>heapInsert</code> 的 <code>O(n log n)</code>。</li>
+<li>排序阶段：堆顶是当前范围最大值，把它换到 <code>--n</code> 位置（已排好的尾部），再对新的堆顶 <code>heapify(0, n)</code>。</li>
+<li><code>heapify(nums, i, s)</code>：<code>l = 2i + 1</code>，先在 <code>l</code> 与 <code>l+1</code> 中挑较大的 <code>best</code>，再和 <code>i</code> 比；<code>i</code> 更大就停，否则交换并继续下沉。</li>
+<li><code>heapInsert</code> 原注释写明「堆排序用不上，但堆结构里是重要方法，所以这里保留」——它是新元素上浮的过程，025 讲堆结构时会用到，因此照原样保留，不删。</li>
+</ul>
+<p><strong>状态定义</strong>：<code>heapify(i, s)</code> 的前提是以 <code>i</code> 的左右孩子为根的子树都已是<strong>大根堆</strong>；调用结束后，以 <code>i</code> 为根、范围 <code>[0, s)</code> 内的这棵子树成为大根堆。</p>
+<p><strong>复杂度</strong>：建堆 <code>O(n)</code> + <code>n</code> 次弹出各 <code>O(log n)</code> → <code>O(n log n)</code>；原地排序，额外空间 <code>O(1)</code>。</p>
+<h4>2.4 三种实现的取舍</h4>
+<table><thead><tr><th>实现</th><th>时间（期望/最坏）</th><th>额外空间</th><th>稳定性</th><th>本题适用性</th></tr></thead><tbody>
+<tr><td>归并（自底向上）</td><td><code>O(n log n)</code> / <code>O(n log n)</code></td><td><code>O(n)</code></td><td>稳定</td><td>稳定过题，常数略大</td></tr>
+<tr><td>随机快排（三路）</td><td><code>O(n log n)</code> / <code>O(n^2)</code></td><td><code>O(log n)</code> 栈</td><td>不稳定</td><td>实测最快，重复元素友好</td></tr>
+<tr><td>堆排序</td><td><code>O(n log n)</code> / <code>O(n log n)</code></td><td><code>O(1)</code></td><td>不稳定</td><td>空间最省，缓存不友好</td></tr>
+</tbody></table>
+<h3>三、易错点</h3>
+<ol>
+<li>归并内层 <code>m + 1 &gt;= n</code> 时必须 <code>break</code> 而不是继续算 <code>r</code>：右边没有段，<code>merge</code> 会越界或做无效合并。</li>
+<li><code>r</code> 要用 <code>min(..., n - 1)</code> 截断，最后一组往往凑不满 <code>2 * step</code>。</li>
+<li>三路 partition 里 <code>&gt; x</code> 分支<strong>不能</strong> <code>i++</code>，否则会跳过刚换上来的未检查元素——这是最常见的写错点。</li>
+<li><code>first</code> / <code>last</code> 是 partition 的输出，递归时必须先存进局部变量再递归（原代码正是 <code>int left = first; int right = last;</code>），否则内层递归会把静态变量覆盖掉。</li>
+<li>堆排序的循环是 <code>swap(nums, 0, --n)</code>，先自减再交换；写成 <code>swap(0, n); n--</code> 会把最大值换到还没归位的位置。</li>
+<li>建堆必须从 <code>n - 1</code> 往前，且 <code>heapify</code> 的边界传 <code>n</code>（左闭右开），不是 <code>n - 1</code>。</li>
+</ol>
+<h3>四、C++ 移植要点</h3>
+<ul>
+<li><strong>类名与方法名全保留</strong>。原 Java 是 <code>class LanguageConversion</code> 里再嵌一个 <code>class Solution</code>；C++ 里把方法拍平进 <code>struct LanguageConversion</code>，避免同一文件里出现 <code>Solution</code> 和原名类（会和 tests.cpp 里别的题冲突）。提交 LeetCode 时把 <code>LanguageConversion</code> 整体改名 <code>Solution</code> 即可。</li>
+<li><code>int[]</code> → <code>vector&lt;int&gt;&amp;</code>；<code>nums.length</code> → <code>nums.size()</code>；<code>Math.min</code> → <code>min</code>；<code>Math.random()</code> → <code>rand()</code>。注意 <strong>Windows 上 <code>RAND_MAX</code> 只有 32767</strong>，直接 <code>rand() % (r - l + 1)</code> 在区间长度大于 32768 时根本取不到后半段，pivot 会集中在左半边。这里改成两次 <code>rand()</code> 拼成 30 位再取模，保持「均匀随机选 pivot」的语义，代码中已注明。</li>
+<li>类内静态数组：Java 的 <code>public static int[] help = new int[MAXN]</code> → C++17 的 <code>inline static int help[MAXN];</code>，不需要类外定义；<code>static const int MAXN = 50001</code> 在类内即可当数组长度用。</li>
+<li><strong><code>sort</code> / <code>swap</code> 与 <code>std</code> 同名</strong>：<code>using namespace std;</code> 之后，成员函数体里的非限定调用优先命中类成员（类作用域先于命名空间），所以 <code>sort(arr, l, r)</code>、<code>swap(nums, i, j)</code> 都解析到自己的版本，不会误调 <code>std::sort</code>。外部调用要写全 <code>LanguageConversion::swap</code>。</li>
+<li><code>(i - 1) / 2</code> 在 <code>i = 0</code> 时：Java 得 <code>0</code>，C++ 整数除法向零截断也是 <code>0</code>，语义一致，不需要特判。</li>
+<li><code>step &lt;&lt;= 1</code>、<code>step &lt;&lt; 1</code> 用 <code>int</code> 足够（<code>n &lt;= 5 * 10^4</code>），不会溢出；但 <code>l + (step &lt;&lt; 1) - 1</code> 也控制在 <code>int</code> 内。</li>
+<li>原文件没有 <code>main</code>（LeetCode 模式），这里补了一个 ACM <code>main</code> 方便本地跑；用 <code>#ifndef NO_MAIN</code> 包住，tests.cpp 里 <code>#define NO_MAIN</code> 后 include 就不会重复定义。</li>
+</ul>
+<h3>五、正确性验证</h3>
+<p><a href="../cpp/class001/tests.cpp" target="_blank" rel="noopener">tests.cpp</a> 用 <code>#define NO_MAIN</code> 后 include 本集所有 cpp，做了这些检查（全部真实运行，输出 <code>all pass</code>）：</p>
+<ol>
+<li><strong>固定边界</strong>：空数组、单元素、两个元素（正序/逆序）、100 个全相同、100 个已升序、100 个逆序、含 <code>INT_MIN</code> / <code>INT_MAX</code> 的负数数组。</li>
+<li><strong>小数据暴力对拍</strong>：3000 组长度 <code>[0, 60]</code>、值域 <code>[-10, 10]</code> 的随机数组（窄值域制造大量重复，专压三路 partition 的 <code>==</code> 分支），三种排序 + <code>sortArray</code> 各跑一遍，与 <code>std::sort</code> 结果逐元素比对。</li>
+<li><strong>宽值域对拍</strong>：1000 组长度 <code>[0, 200]</code>、值域 <code>[-10^6, 10^6]</code> 的随机数组，覆盖普通分支。</li>
+<li><strong>中等规模</strong>：50 组长度 <code>[1, 5000]</code> 的随机数组，验证 <code>step</code> 倍增的轮数与快排递归深度。</li>
+<li><strong>最大数据边界 <code>n = 50000</code></strong>：随机值、全相同（快排最坏形态）、已升序且大量重复、完全逆序、<code>INT_MIN</code>/<code>INT_MAX</code> 交替共 5 组，每组都过三种排序 + 入口函数。</li>
+<li><code>rand()</code> 使用固定种子 <code>20261211</code>，对拍可复现。</li>
+</ol>
+<p>编译命令（w64devkit，<code>-Wall</code> 下 0 error、0 warning）：</p>
+<pre><code>g++ -std=c++17 -O2 -Wall LanguageConversion.cpp -o LanguageConversion.exe
+g++ -std=c++17 -O2 -Wall tests.cpp -o tests.exe
+.\tests.exe     # all pass</code></pre>
+<h3>六、本集小结</h3>
+<ol>
+<li>本集的「知识点」不是排序，而是<strong>语言不是障碍</strong>：同一份思路在 Java 和 C++ 里的差别，集中在容器（<code>int[]</code> vs <code>vector</code>）、静态成员写法、随机数 API 这几处，逻辑一行没变。</li>
+<li>三份实现恰好覆盖三种典型结构：归并 = 分治 + 辅助数组；快排 = 分治 + 原地划分 + 随机化；堆排 = 完全二叉树数组化 + 上浮/下沉。后面 021、023、025 会分别展开。</li>
+<li>值得带走的两个细节：三路 partition 的 <code>&gt; x</code> 分支不前进；<code>first</code>/<code>last</code> 必须先存局部变量再递归。</li>
+<li>移植时最容易踩的坑是 <code>RAND_MAX</code> 只有 32767——在 Windows 上写随机化算法要留意，别让「随机」名存实亡。</li>
+</ol></div><nav style="margin-top:34px;padding-top:14px;border-top:1px solid var(--line)"><a href="../路线.html">← 学习路线</a> <a href="class002.html">下一集 →</a></nav></div></body></html>

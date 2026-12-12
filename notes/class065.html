@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>065【必备】A星、Floyd、Bellman-Ford与SPFA</title><style>:root{--bg:#fff;--fg:#1f2329;--mut:#8a939f;--line:#e4e7ec;--acc:#2f5bea}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f9;color:var(--fg);font:15px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.w{max-width:880px;margin:0 auto;background:var(--bg);padding:30px 34px 70px;min-height:100vh}
+nav{display:flex;gap:16px;font-size:13px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:22px;flex-wrap:wrap}
+nav a{color:var(--acc);text-decoration:none}
+nav a:hover{text-decoration:underline}
+h1{font-size:25px;margin:0 0 8px;line-height:1.4}
+h2{font-size:19px;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:20px 0 8px}
+h4{font-size:15px;margin:16px 0 6px}
+p{margin:8px 0}
+blockquote{margin:12px 0;padding:8px 16px;border-left:3px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:0 8px 8px 0}
+blockquote p{margin:4px 0}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:3px 0}
+code{background:#f1f3f6;border-radius:4px;padding:1px 5px;font-size:13px;font-family:Consolas,"Cascadia Code",monospace}
+pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0;font-size:13px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+th{background:#f8fafc}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--acc)}
+</style></head><body><div class="w"><nav><a href="../路线.html">← 学习路线</a> <a href="class064.html">← 上一集</a> <a href="class066.html">下一集 →</a></nav><div class="content"><h2>065【必备】A星、Floyd、Bellman-Ford与SPFA</h2>
+<blockquote><strong>适用范围</strong>：A · 考研机试 / 蓝桥 B 组省赛 — 建图、拓扑、最小生成树、BFS/最短路，机试和蓝桥都考</blockquote>
+<p>这一集是「最短路四件套」：A* 是 Dijkstra 的启发式加速版，Floyd 是全源最短路，Bellman-Ford 处理「中转次数受限」这类带阶段的最短路，SPFA 是 Bellman-Ford 的队列优化、专门用来判负环。</p>
+<h3>文件索引</h3>
+<table><thead><tr><th>题目</th><th>平台 / 题号</th><th>C++ 文件</th><th>输入输出</th></tr></thead><tbody>
+<tr><td>A* 算法模版（对数器验证）</td><td>课堂模版，无外链</td><td><a href="../cpp/class065/Code01_AStarAlgorithm.cpp" target="_blank" rel="noopener">Code01_AStarAlgorithm.cpp</a></td><td>无输入；<code>main</code> 是原 java 的随机对数器 + 性能测试</td></tr>
+<tr><td>Floyd 算法模版</td><td>洛谷 P2910</td><td><a href="../cpp/class065/Code02_Floyd.cpp" target="_blank" rel="noopener">Code02_Floyd.cpp</a></td><td>ACM：<code>n m</code> / <code>m</code> 个必经点 / <code>n×n</code> 邻接矩阵（多组）</td></tr>
+<tr><td>K 站中转内最便宜的航班</td><td>LeetCode 787</td><td><a href="../cpp/class065/Code03_BellmanFord.cpp" target="_blank" rel="noopener">Code03_BellmanFord.cpp</a></td><td>方法题：<code>findCheapestPrice</code>；本地自测入口另加</td></tr>
+<tr><td>负环</td><td>洛谷 P3385</td><td><a href="../cpp/class065/Code04_SPFA.cpp" target="_blank" rel="noopener">Code04_SPFA.cpp</a></td><td>ACM：<code>T</code> 组，每组 <code>n m</code> + <code>m</code> 条 <code>u v w</code></td></tr>
+</tbody></table>
+<hr>
+<h3>一、A* 算法（Code01_AStarAlgorithm）</h3>
+<p><strong>题意</strong>：<code>grid</code> 里 0 是障碍、1 是道路，只能上下左右走（不含斜线），返回起点到终点的最短距离，起点本身记 1 步。同一个 <code>minDistance1</code> / <code>minDistance2</code> 分别是 Dijkstra 版和 A* 版，靠对数器互拍验证。</p>
+<p><strong>思路推导（保留原作者思路）</strong>：先写一份朴素的堆优化 Dijkstra 当作标准答案——<code>distance[x][y]</code> 记录起点到格子的最短距离，堆里放 <code>{行, 列, 代价}</code>，每次弹出代价最小的点、标记 <code>visited</code>、向四个方向松弛。A* 版只改一处：堆的排序键从「源点到当前点的距离 <code>g</code>」换成「<code>g</code> + 当前点到终点的预估距离 <code>h</code>」，即</p>
+<pre><code>heap.push({ nx, ny, distance[x][y] + 1 + f1(nx, ny, targetX, targetY) });</code></pre>
+<p>而 <code>distance[nx][ny]</code> 存的仍然是真实的 <code>g</code>，<code>h</code> 只参与排序、不写进答案表。这样堆顶永远是「看起来最有希望通往终点」的格子，搜索会朝终点方向聚拢，而不是像 Dijkstra 那样向四周摊成一个圆。</p>
+<p><strong>状态定义</strong>：<code>distance[x][y]</code> = 起点到 <code>(x, y)</code> 的最短距离（起点为 1）；<code>visited[x][y]</code> = 该点是否已经出堆定型；堆元素 <code>{x, y, key}</code>，Dijkstra 里 <code>key = g</code>，A* 里 <code>key = g + h</code>。</p>
+<p><strong>转移</strong>：对弹出的 <code>(x, y)</code> 枚举四个方向，若邻居是道路、未定型、且 <code>distance[x][y] + 1 &lt; distance[nx][ny]</code>，则更新并入堆。</p>
+<p><strong>为什么出堆就能定型</strong>：要求 <code>h</code> 是<strong>可采纳</strong>的（admissible），即对任何点都<strong>不高估</strong>真实剩余距离。此时堆顶的 <code>g + h ≤ 该路径实际总长</code>，任何还没被弹出的点都不可能提供更短的解，所以第一次弹出终点时的 <code>g</code> 就是最优值——和 Dijkstra 的归纳完全一样，只是排序键多了一个不超过真值的常数项。</p>
+<p><strong>三个启发函数</strong>：<code>f1</code> 曼哈顿距离，四邻域单权网格上它恰好等于真实剩余步数，最紧；<code>f2</code> 对角线距离 <code>max(|dx|, |dy|)</code>，只在允许走斜线时才是紧的；<code>f3</code> 欧式距离，返回 <code>double</code>。</p>
+<p><strong>易错点</strong>：</p>
+<ul>
+<li>四邻域下 <code>f1</code>/<code>f2</code>/<code>f3</code> 都不高估，可以随便用；但八邻域（能走斜线）时 <code>f1</code> 会<strong>高估</strong>（一条斜边只花 1 步，曼哈顿却记 2），A* 就不再保证最优，这时必须换 <code>f2</code>/<code>f3</code>。</li>
+<li><code>h</code> 只能进堆的排序键，绝不能拿去更新 <code>distance</code>，否则答案被污染。</li>
+<li>起点或终点本身是障碍时直接返回 -1，要在建表之前判。</li>
+<li>起点距离记 1 而不是 0，这是本题的定义，别顺手改成 0。</li>
+</ul>
+<p><strong>复杂度</strong>：Dijkstra 版 <code>O(nm·log(nm))</code>；A* 最坏一样（障碍把终点围死时退化成 Dijkstra），平均能少扩展一大片。实测 4000×4000、30% 障碍的网格上，Dijkstra 975 ms、A* 97 ms，答案都是 7813。</p>
+<hr>
+<h3>二、Floyd 算法（Code02_Floyd）</h3>
+<p><strong>题意</strong>：洛谷 P2910。图以 <code>n×n</code> 邻接矩阵给出（任意两点边权都给），再给一条长度 <code>m</code> 的必经点序列，求按顺序走完的总路程最小。先 Floyd 求出全源最短路，再把相邻必经点之间的距离累加。</p>
+<p><strong>思路推导（保留原作者推导）</strong>：<code>distance[i][j]</code> 表示 <code>i</code> 到 <code>j</code> 的最短距离。Floyd 的想法是「枚举跳板」——对每一对 <code>(i, j)</code>，问一句：<code>i → ... → bridge → ... → j</code> 这条借道 <code>bridge</code> 的路，会不会比我现在的 <code>distance[i][j]</code> 更短？会就更。</p>
+<p>原作者在代码里连写三遍的关键点：</p>
+<pre><code>// 注意，跳板要最先枚举！跳板要最先枚举！跳板要最先枚举！
+for (int bridge = 0; bridge &lt; n; bridge++) { // 跳板
+    for (int i = 0; i &lt; n; i++) {
+        for (int j = 0; j &lt; n; j++) {</code></pre>
+<p><strong>状态定义</strong>：把「允许使用的中转点集合」当作 DP 的阶段。<code>d[k][i][j]</code> = 只允许用编号 <code>0..k-1</code> 这些点当中转时，<code>i</code> 到 <code>j</code> 的最短距离。</p>
+<p><strong>转移</strong>：</p>
+<pre><code>d[k+1][i][j] = min( d[k][i][j],  d[k][i][k] + d[k][k][j] )</code></pre>
+<p>即「不用第 k 个点」和「用第 k 个点当跳板」取小。第一维只依赖上一层，于是滚动掉，直接写进二维数组——但滚动的前提是<strong>按 k 递增的顺序处理</strong>，这就是「跳板必须最外层」的真正原因。如果 <code>bridge</code> 放在内层，<code>distance[i][bridge]</code> 和 <code>distance[bridge][j]</code> 可能在同一阶段里刚被本阶段的结果覆盖过，阶段的含义就没了，正确性无从谈起。</p>
+<p><strong>复杂度</strong>：三重循环 <code>O(n^3)</code>，空间 <code>O(n^2)</code>；累加答案 <code>O(m)</code>。本题 <code>n ≤ 100</code>、<code>m ≤ 10000</code>（对应原 java 的 <code>MAXN = 101</code>、<code>MAXM = 10001</code>），<code>10^6</code> 的三重循环很轻松。</p>
+<p><strong>易错点</strong>：</p>
+<ul>
+<li><code>distance[i][bridge] + distance[bridge][j]</code> 必须在两项都 <code>!= INT_MAX</code> 时才计算，否则 <code>INT_MAX + x</code> 直接溢出（C++ 里还是有符号溢出 UB，不只是数值错）。</li>
+<li>本题图是<strong>完全图</strong>、矩阵每个位置都有值，所以 <code>build()</code> 里设的 <code>INT_MAX</code> 马上被读入覆盖，看起来没用；但换一道稀疏图就必须保留这个初始化。</li>
+<li>累加用的是 <code>distance[path[i-1]][path[i]]</code>，下标在读入时已经 <code>-1</code> 转成 0 基，别再减一次。</li>
+<li>多组数据：<code>while (cin &gt;&gt; n)</code>，每组都要重新 <code>build()</code> 和重读矩阵。</li>
+</ul>
+<hr>
+<h3>三、Bellman-Ford 的应用：K 站中转内最便宜的航班（Code03_BellmanFord）</h3>
+<p><strong>题意</strong>：LeetCode 787。<code>flights[i] = [from, to, price]</code>，求从 <code>src</code> 到 <code>dst</code>、<strong>最多经过 k 站中转</strong>（即最多 <code>k+1</code> 条边）的最便宜价格，无解返回 -1。</p>
+<p><strong>思路推导（保留原作者思路）</strong>：普通 Bellman-Ford 是「每轮把所有边松弛一遍，做 n-1 轮」，它天然带<strong>轮数 = 边数</strong>的语义，正好对上「最多几条边」的限制。原 java 把松弛逻辑改写成滚动数组：</p>
+<pre><code>for (int i = 0; i &lt;= k; i++) {
+    int[] next = Arrays.copyOf(cur, n);   // 关键：先复制，再在副本上松弛
+    for (int[] edge : flights) {
+        if (cur[edge[0]] != Integer.MAX_VALUE) {
+            next[edge[1]] = Math.min(next[edge[1]], cur[edge[0]] + edge[2]);
+        }
+    }
+    cur = next;
+}</code></pre>
+<p><strong>状态定义</strong>：<code>cur[v]</code> = 用<strong>至多 i 条边</strong>从 <code>src</code> 到 <code>v</code> 的最小花费；<code>next[v]</code> 是 i+1 条边的那一层。</p>
+<p><strong>转移</strong>：枚举每条边 <code>a → b, w</code>，若 <code>cur[a]</code> 可达，则 <code>next[b] = min(next[b], cur[a] + w)</code>。因为读的是 <code>cur</code>、写的是 <code>next</code>，一条边在一轮里至多用一次。</p>
+<p><strong>为什么必须复制 <code>cur</code> 而不是原地松弛</strong>：原地松弛时，同一轮里刚被更新的 <code>cur[b]</code> 会立刻被后面遍历到的边继续用，等于一轮走了好几条边，<code>k</code> 的限制直接失效（退化成不限中转次数的最短路）。这是本题最容易翻车的点，原作者在注释里也点了「针对此题改写了松弛逻辑」。</p>
+<p><strong>为什么 <code>next</code> 要 <code>copyOf(cur)</code> 而不是全填 <code>INF</code></strong>：<code>cur</code> 里那些「用不到 i+1 条边、只用 i 条边就到」的答案必须保留下来，否则终点可能因为没有恰好用满 <code>k+1</code> 条边而被判成不可达。<code>copyOf</code> 同时完成了「继承上一层」和「不覆盖」两件事。</p>
+<p><strong>轮数</strong>：<code>i</code> 从 0 到 k 一共 <code>k+1</code> 轮，每轮最多加一条边，所以最多 <code>k+1</code> 条边 = 最多 <code>k</code> 站中转，与题意一致。</p>
+<p><strong>复杂度</strong>：<code>O(k · E)</code>，空间 <code>O(n)</code>。</p>
+<p><strong>易错点</strong>：</p>
+<ul>
+<li>忘了复制 <code>cur</code>（最常见）。</li>
+<li>循环写成 <code>i &lt; k</code>，少一轮，<code>k=0</code> 时连直达航班都算不出来。</li>
+<li><code>src == dst</code> 时答案应为 0：<code>cur[start] = 0</code>、每轮 <code>copyOf</code> 保留它，最后返回 0，逻辑自洽，不用特判。</li>
+<li><code>cur[edge[0]] != INT_MAX</code> 必须先判，否则加法溢出。</li>
+<li>价格非负，所以「最优路径一定是简单路径」——这条性质在 tests.cpp 的暴力枚举里被用来做对拍。</li>
+</ul>
+<hr>
+<h3>四、SPFA / Bellman-Ford 判负环（Code04_SPFA）</h3>
+<p><strong>题意</strong>：洛谷 P3385。给定有向图，判断是否存在<strong>从顶点 1 出发能到达</strong>的负环，存在输出 <code>YES</code>，否则 <code>NO</code>。</p>
+<p><strong>思路推导（保留原作者思路）</strong>：朴素 Bellman-Ford 每轮把<strong>所有边</strong>都扫一遍，可实际上只有「上一轮距离变小了的点」发出的边才有必要再扫。于是把「距离刚被改小的点」丢进队列，只从队列里的点继续松弛——这就是 SPFA。作者用数组手写队列（<code>l</code>、<code>r</code> 两个指针）而不是 <code>std::queue</code>，是为了避免 STL 的开销，洛谷这种 <code>n=2000</code>、多组数据的题差距很明显。</p>
+<p><strong>建图</strong>：链式前向星，<code>head[u]</code> 是 <code>u</code> 的第一条出边，<code>next[ei]</code> 串起同一个 <code>u</code> 的下一条边，<code>cnt</code> 从 1 开始（0 当作「没有边」的哨兵）。原 java 的建边规则是 <code>w &gt;= 0</code> 加<strong>双向</strong>边、<code>w &lt; 0</code> 只加 <code>u → v</code> 单向边——这是本题数据给的约定，照抄即可，换题时这条规则必须按新题面重写。</p>
+<p><strong>状态定义</strong>：</p>
+<ul>
+<li><code>distance[v]</code>：源点 1 到 <code>v</code> 的当前最短距离（会被反复改小）。</li>
+<li><code>enter[v]</code>：<code>v</code> 此刻是否已经在队列里，防止同一个点被重复入队。</li>
+<li><code>updateCnt[v]</code>：<code>v</code> 被<strong>真正松弛并入队</strong>的次数——判负环的核心计数器。</li>
+<li>手写队列 <code>queue[MAXQ]</code>，<code>l</code> 是队头、<code>r</code> 是队尾（<code>l &lt; r</code> 表示非空）。动图式的「队列长度」在这里直接是 <code>r - l</code>。</li>
+</ul>
+<p><strong>转移</strong>：弹出 <code>u</code>，枚举它的每条出边 <code>u → v, w</code>，若 <code>distance[u] + w &lt; distance[v]</code> 就更新；若此时 <code>v</code> 不在队列里，则 <code>++updateCnt[v]</code> 并入队。</p>
+<p><strong>判定</strong>：<code>updateCnt[v] &gt; n - 1</code> 即存在负环。理由：没有负环时最短路最多 <code>n-1</code> 条边，任何点的距离最多被「有效改进」<code>n-1</code> 次；一旦某个点被改进到第 <code>n</code> 次，说明最短路已经被迫用了 <code>n</code> 条边，必然绕回了一个负环。注意源点自己是 <code>updateCnt[1]++</code> 之后再入队的，作者把它也算作一次，和判定阈值配套。</p>
+<p><strong>复杂度</strong>：平均 <code>O(E)</code>，最坏 <code>O(VE)</code>；判负环时会在检测到的那一刻立刻 <code>return true</code>，不会真的跑满。</p>
+<p><strong>易错点</strong>：</p>
+<ul>
+<li><code>++updateCnt[v]</code> 必须放在 <code>if (!enter[v])</code> <strong>里面</strong>：点在队列中时被重复松弛不计数，否则稠密图上会把正常图误判成负环。</li>
+<li>只判「从 1 可达」的部分：队列是从 1 出发扩散的，1 到不了的负环不会被发现，这正好是题意。</li>
+<li><code>MAXQ = 4000001</code> 是给判题数据留的余量；负环上每一轮都会把可达点重新压一遍，<code>n</code> 很大且负环能到达全部点时队列会被顶满——所以 tests.cpp 里判负环的大边界用 <code>n = 300</code> 而不是 2000。</li>
+<li>多组数据必须 <code>build(n)</code> 清空 <code>head / enter / distance / updateCnt</code> 的 <code>1..n</code> 段，<code>l = r = 0</code> 重排队列。</li>
+<li><code>distance[u] + w</code> 只在 <code>u</code> 已出队时计算，此时 <code>distance[u]</code> 一定有限，不会溢出。</li>
+</ul>
+<hr>
+<h3>C++ 移植要点</h3>
+<ol>
+<li><strong>类内静态数组</strong>：原 java 的 <code>public static int[] head = new int[MAXN]</code> 一律写成 <code>inline static int head[MAXN];</code>（C++17 的 inline 变量），不再需要类外定义，也不会多重定义。</li>
+<li><strong><code>Integer.MAX_VALUE</code> → <code>INT_MAX</code></strong>：语义一样，但 <code>INT_MAX + w</code> 在 C++ 是有符号溢出（UB，不只是数值错），所有加法前必须保留原 java 的 <code>!= Integer.MAX_VALUE</code> 判断；测试代码里另用 <code>INT_MAX / 4</code> 当「安全无穷大」。</li>
+<li><strong><code>PriorityQueue</code> 的比较器</strong>：java 的 <code>(a, b) -&gt; a[2] - b[2]</code> 不能直接换成 <code>greater&lt;&gt;</code>——<code>std::array</code> 的 <code>greater</code> 是字典序，会先比行号。这里保留三元组语义、写一个只比较第三项的 <code>struct Cmp</code>（见 Code01）。</li>
+<li><strong><code>Arrays.fill(arr, 1, n + 1, v)</code></strong>：C++ 的 <code>std::fill</code> 要传迭代器，可读性反而差，直接写 <code>for (int i = 1; i &lt;= n; i++)</code> 循环，语义等价。</li>
+<li><strong>输入输出</strong>：<code>StreamTokenizer + PrintWriter</code> → <code>ios::sync_with_stdio(false); cin.tie(nullptr);</code>；<code>while (in.nextToken() != TT_EOF)</code> → <code>while (cin &gt;&gt; n)</code>。P2910、P3385 都是大数据量，这个开关不能漏。</li>
+<li><strong>随机</strong>：<code>Math.random()</code> → <code>mt19937</code>；原 main 里的 <code>(int)(Math.random() * len)</code> 对应 <code>rng() % len</code>。</li>
+<li><strong>类名</strong>：保留 <code>Code01_AStarAlgorithm</code> 等原类名（写成 <code>struct</code> 同名），ACM 题提交时改 <code>Main</code>、LeetCode 题改 <code>Solution</code>，文件头注释都已注明。</li>
+<li><strong>同名成员</strong>：<code>Code04_SPFA</code> 里有 <code>next</code>、<code>queue</code>、<code>distance</code> 这些和 <code>std</code> 重名的成员，结构体内作用域优先、不冲突；但在 tests.cpp 里必须写全 <code>C::next</code>。</li>
+<li><strong>LeetCode 题也要能单独编译</strong>：<code>Code03_BellmanFord</code> 原 java 没有 <code>main</code>，这里补了一个 <code>#ifndef NO_MAIN</code> 包住的本地自测入口（读 <code>n e</code> + 边表 + <code>src dst k</code>），既满足「每个 cpp 必须能单独编译」，也不影响 tests.cpp 用 <code>#define NO_MAIN</code> 引入。</li>
+</ol>
+<h3>正确性验证</h3>
+<p><a href="../cpp/class065/tests.cpp" target="_blank" rel="noopener">tests.cpp</a>（<code>g++ -std=c++17 -O2 -Wall</code> 编译，0 error 0 warning，运行输出 <code>all pass</code>）里跑了这些检查：</p>
+<p><strong>Code01_AStarAlgorithm</strong></p>
+<ul>
+<li><code>f1</code>/<code>f2</code>/<code>f3</code> 三个启发函数的数值（曼哈顿 7、对角 4、欧式 5）。</li>
+<li>1×1 网格：起点即终点，两版都必须返回 1；起点是障碍时两版都必须返回 -1。</li>
+<li>800 组随机小网格（≤7×7、30% 障碍、随机起终点），用<strong>独立写的 BFS</strong>（单权网格上 BFS 就是最短路）当标准答案，Dijkstra 版和 A* 版都必须一致。</li>
+<li>边界 1：1200×1200 全道路，答案必须是 <code>2×1199+1 = 2399</code>。</li>
+<li>边界 2：600×600、25% 障碍，A* 与 BFS 对拍（保证大图上启发式不会把答案带偏）。</li>
+<li>另外单独跑了 <code>Code01</code> 自带的 <code>main</code>：10000 组随机功能测试无「出错了!」，4000×4000 性能测试两版答案都是 7813（Dijkstra 975 ms / A* 97 ms）。</li>
+</ul>
+<p><strong>Code02_Floyd</strong></p>
+<ul>
+<li><code>n = 1</code> 的退化情况（<code>m = 3</code> 全在同一个点，答案 0）。</li>
+<li>200 组随机小图（<code>n ≤ 6</code>、<code>m ≤ 12</code>、邻接矩阵对角线 0 / 其余 1..20），和<strong>独立写的「每个源点跑一遍朴素 Dijkstra」</strong>逐元素比对全源最短路矩阵，再比对累加答案。</li>
+<li>边界：<code>n = 100</code>（MAXN-1）、<code>m = 10000</code>（MAXM-1），矩阵随机 1..20，全矩阵逐元素对拍 + 累加答案对拍。</li>
+</ul>
+<p><strong>Code03_BellmanFord</strong></p>
+<ul>
+<li>LeetCode 787 两组官方样例（<code>k=1</code> 得 700、<code>k=0</code> 得 -1；<code>k=1</code> 得 200、<code>k=0</code> 得 500），外加无解、无边、<code>src == dst</code> 三种退化情况。</li>
+<li>600 组随机小图（<code>n ≤ 6</code>、边 ≤ 10、权 0..10、<code>k ≤ 3</code>），用<strong>暴力枚举所有简单路径</strong>（价格非负 ⇒ 最优解必是简单路）对拍。</li>
+<li>边界：<code>n = 100</code>、约 500 条边，<code>k = 0 / 1 / 50 / 99</code> 四档都和独立的「状态 (城市, 已用边数) Dijkstra」对拍；再验证答案随 <code>k</code> 单调不增，以及 <code>k = n-1</code> 时等于不加限制的最短路。</li>
+</ul>
+<p><strong>Code04_SPFA</strong></p>
+<ul>
+<li><code>n = 1</code> 无边、<code>1 → 1</code> 权 -5 的自环（必须 YES）两种退化情况。</li>
+<li>400 组随机小图（<code>n ≤ 8</code>、边 ≤ 12、权 -5..10），用<strong>独立的朴素 Bellman-Ford</strong>（跑满 n 轮仍有松弛 ⇒ 有负环）对拍，建边规则与原 java 完全一致（非负双向、负权单向）。</li>
+<li>边界 1：<code>n = 2000</code>、<code>m = 3000</code> 全非负权，两边都必须是 NO。</li>
+<li>边界 2：<code>n = 300</code>、<code>m = 3000</code>，只造 <code>1→2→3→1</code> 权 -3 的负环，两边都必须是 YES。</li>
+<li>边界 3：<code>n = 2000</code> 的纯负权链（有权 -1000、但无回路），不能被误判成负环。</li>
+</ul>
+<h3>本集小结</h3>
+<ul>
+<li><strong>A</strong>*：Dijkstra 换排序键，<code>g + h</code> 里 <code>h</code> 必须不高估；<code>h</code> 只排序、不入表。四邻域用曼哈顿最紧，八邻域必须换对角/欧式。</li>
+<li><strong>Floyd</strong>：阶段是「允许的中转点集合」，所以跳板必须最外层；<code>O(n^3)</code> 换全源最短路，代码短到几乎不会写错，但 <code>INT_MAX</code> 相加的坑每道题都在。</li>
+<li><strong>Bellman-Ford</strong>：轮数就是边数，天然适合「最多 k 条边 / k 站中转」这种带限制的最短路；滚动数组时<strong>必须复制上一层</strong>，否则一轮走多条边、限制失效。</li>
+<li><strong>SPFA</strong>：只从「刚被改小的点」继续松弛；判负环的计数器只在<strong>真正入队</strong>时加，阈值是 <code>n-1</code>。队列要留足空间，负环上可达点每轮都会被重新压一遍。</li>
+<li>四份代码对应四类输入形态（随机对数器、多组 ACM、LeetCode 方法题、多组 ACM），C++ 侧统一用 <code>inline static</code> 静态数组 + 关同步 <code>cin/cout</code>，编译全部 0 warning。</li>
+</ul></div><nav style="margin-top:34px;padding-top:14px;border-top:1px solid var(--line)"><a href="../路线.html">← 学习路线</a> <a href="class064.html">← 上一集</a> <a href="class066.html">下一集 →</a></nav></div></body></html>

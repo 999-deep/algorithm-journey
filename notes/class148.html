@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>148【扩展】有序表专题1-AVL树</title><style>:root{--bg:#fff;--fg:#1f2329;--mut:#8a939f;--line:#e4e7ec;--acc:#2f5bea}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f9;color:var(--fg);font:15px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.w{max-width:880px;margin:0 auto;background:var(--bg);padding:30px 34px 70px;min-height:100vh}
+nav{display:flex;gap:16px;font-size:13px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:22px;flex-wrap:wrap}
+nav a{color:var(--acc);text-decoration:none}
+nav a:hover{text-decoration:underline}
+h1{font-size:25px;margin:0 0 8px;line-height:1.4}
+h2{font-size:19px;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:20px 0 8px}
+h4{font-size:15px;margin:16px 0 6px}
+p{margin:8px 0}
+blockquote{margin:12px 0;padding:8px 16px;border-left:3px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:0 8px 8px 0}
+blockquote p{margin:4px 0}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:3px 0}
+code{background:#f1f3f6;border-radius:4px;padding:1px 5px;font-size:13px;font-family:Consolas,"Cascadia Code",monospace}
+pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0;font-size:13px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+th{background:#f8fafc}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--acc)}
+</style></head><body><div class="w"><nav><a href="../路线.html">← 学习路线</a> <a href="class147.html">← 上一集</a> <a href="class149.html">下一集 →</a></nav><div class="content"><h2>148【扩展】有序表专题1-AVL树</h2>
+<blockquote><strong>适用范围</strong>：C · ACM 省选 / 金牌 — 有序表全家（AVL、跳表、替罪羊、Treap、Splay），省选级，蓝桥和机试都用不到</blockquote>
+<p>本集是「有序表专题」的第一讲：用 <strong>AVL 树</strong>（平衡二叉搜索树）实现一张支持 6 种操作、单次 O(log n) 的有序表，然后把这套结构当成黑盒，去把 LeetCode 406「重建队列」从 O(n²) 优化到 O(n log n)。四个文件是两份实现 × 两个语言版本（原作者的 C++ 参考版在原 java 里是整段注释，本仓库取消注释整理成可编译文件，逻辑未改）。</p>
+<h3>文件索引</h3>
+<table><thead><tr><th>题目</th><th>平台/题号</th><th>C++ 文件</th><th>输入输出</th></tr></thead><tbody>
+<tr><td>AVL 树实现普通有序表</td><td>洛谷 P3369 普通平衡树</td><td><a href="../cpp/class148/Code01_AVL1.cpp" target="_blank" rel="noopener">Code01_AVL1.cpp</a></td><td>ACM：先读 <code>n</code>，再 <code>n</code> 行 <code>op x</code>，查询类操作每行输出一个答案</td></tr>
+<tr><td>AVL 树（C++ 参考版）</td><td>洛谷 P3369</td><td><a href="../cpp/class148/Code01_AVL2.cpp" target="_blank" rel="noopener">Code01_AVL2.cpp</a></td><td>同上</td></tr>
+<tr><td>重建队列</td><td>LeetCode 406</td><td><a href="../cpp/class148/Code02_ReconstructionQueue.cpp" target="_blank" rel="noopener">Code02_ReconstructionQueue.cpp</a></td><td>函数式：<code>reconstructQueue(people)</code>，无 IO</td></tr>
+<tr><td>AVL 强化 + 强制在线</td><td>洛谷 P6136 普通平衡树（数据加强）</td><td><a href="../cpp/class148/FollowUp1.cpp" target="_blank" rel="noopener">FollowUp1.cpp</a></td><td>ACM：<code>n m</code>、<code>n</code> 个初始数、<code>m</code> 行 <code>op x</code>（<code>x</code> 要异或 <code>lastAns</code>），最后只输出一个异或和</td></tr>
+<tr><td>AVL 强化（C++ 参考版）</td><td>洛谷 P6136</td><td><a href="../cpp/class148/FollowUp2.cpp" target="_blank" rel="noopener">FollowUp2.cpp</a></td><td>同上</td></tr>
+<tr><td>本集测试</td><td>—</td><td><a href="../cpp/class148/tests.cpp" target="_blank" rel="noopener">tests.cpp</a></td><td><code>#define NO_MAIN</code> 后 include 全部 5 个 cpp，对拍 + 边界</td></tr>
+</tbody></table>
+<h3>一、AVL 有序表（Code01_AVL1 / Code01_AVL2）</h3>
+<h4>题目描述</h4>
+<p>维护一个可重集合，支持：加 <code>x</code>（重复加入算多个词频）、删 <code>x</code>（有多个只删一个）、查 <code>x</code> 的排名（比 <code>x</code> 小的个数 + 1）、查排名为 <code>k</code> 的数、查 <code>x</code> 的前驱（小于 <code>x</code> 的最大数，不存在返回整数最小值）、查 <code>x</code> 的后继（大于 <code>x</code> 的最小数，不存在返回整数最大值）。操作次数 ≤ 10^5，<code>-10^7 ≤ x ≤ 10^7</code>，要求单次 O(log n)。</p>
+<h4>思路推导</h4>
+<ol>
+<li><strong>为什么不能直接用 BST。</strong> 普通二叉搜索树在有序数据下会退化成一条链，单次操作 O(n)，10^5 次插入直接 TLE。要保证 O(log n)，必须让树高恒为 O(log n)。</li>
+<li><strong>AVL 的约束。</strong> 原作者的定义很直接：任一节点左右子树高度差不超过 1。只要每个节点都满足这条，树高就是 O(log n)（n 个节点的 AVL 树高 ≤ 1.44·log₂(n+2)），于是所有靠「沿一条根到叶的路径走」的操作都自动 O(log n)。</li>
+<li><strong>节点池而不是指针。</strong> 原实现用静态数组模拟节点：<code>key[i]</code> 值、<code>height[i]</code> 子树高度、<code>left[i]/right[i]</code> 左右孩子编号、<code>count[i]</code> 该 key 的词频、<code>size[i]</code> 子树内数字总个数。<code>cnt</code> 是空间分配计数，<code>head</code> 是根编号，<strong>编号 0 表示空节点</strong>，因此下标 0 的所有域必须保持 0（尤其 <code>height[0] = 0</code>，空树高 0，叶子高 1）。</li>
+<li><strong>up（pull）修正。</strong> 每次结构变化后回溯修正：</li>
+</ol>
+<p>   <code>size[i] = size[left[i]] + size[right[i]] + count[i]</code>，</p>
+<p>   <code>height[i] = max(height[left[i]], height[right[i]]) + 1</code>。</p>
+<p>   两行都必须先算子后算父，所以旋转里要 <code>up(i); up(r);</code> 的顺序（先把沉下去的旧根修好，再修新根）。</p>
+<ol>
+<li><strong>旋转。</strong> 左旋：右孩子 <code>r</code> 上位，<code>right[i] = left[r]</code>，<code>left[r] = i</code>，返回 <code>r</code>；右旋对称。旋转只改三条指针，是 O(1) 的，AVL 的所有平衡代价都摊在这里。</li>
+<li><strong>maintain：四种失衡。</strong> 设 <code>lh = height[left[i]]</code>、<code>rh = height[right[i]]</code>：</li>
+</ol>
+<ul>
+<li><code>lh - rh &gt; 1</code>（左边高）：若 <code>height[left[left[i]]] &gt;= height[right[left[i]]]</code>，是 LL 型，对 <code>i</code> 右旋一次；否则是 LR 型，先 <code>left[i] = leftRotate(left[i])</code> 把左孩子转成 LL，再对 <code>i</code> 右旋。</li>
+<li><code>rh - lh &gt; 1</code>（右边高）：RR 型对 <code>i</code> 左旋；RL 型先 <code>right[i] = rightRotate(right[i])</code> 再左旋。</li>
+</ul>
+<p>   注意比较用的是「孙子辈的高度」，等号归到单旋那一支（<code>&gt;=</code>），这样双旋只会在真正需要时发生。</p>
+<ol>
+<li><strong>插入。</strong> <code>add(i, num)</code> 递归：空位就 <code>key[++cnt] = num; count = size = height = 1</code> 并返回新编号；命中相同 key 就 <code>count[i]++</code>（词频，不新建节点）；否则按大小往左/右递归。回溯时 <code>up(i)</code> 再 <code>return maintain(i)</code> —— 因为旋转会换头，父节点必须用返回值重新接孩子。</li>
+<li><strong>删除的存在性判断（原作者的小技巧）。</strong> <code>rank(num)</code> 是「&lt; num 的个数 + 1」，<code>rank(num + 1)</code> 是「≤ num 的个数 + 1」，两者相等<strong>当且仅当 num 不在表里</strong>。所以 <code>remove(num)</code> 先比这两个排名，不存在就什么都不做，避免递归里到处判空、也避免删到 0 号节点。</li>
+<li><strong>删除的四种情况。</strong> 找到 key 后：<code>count &gt; 1</code> 直接减词频；否则看孩子：叶子返回 0（摘掉）；只有左孩子就让左孩子顶上来；只有右孩子同理；两个孩子都有，就找<strong>右子树的最左节点</strong>（中序后继）<code>mostLeft</code>，先 <code>right[i] = removeMostLeft(right[i], mostLeft)</code> 把它从原位置摘掉（这个递归回溯时同样 <code>up</code> + <code>maintain</code>），再让 <code>mostLeft</code> 接管 <code>i</code> 的左右孩子，<code>i = mostLeft</code>。最后统一 <code>up(i)</code> + <code>maintain(i)</code>。</li>
+<li><strong>排名查询。</strong> <code>small(i, num)</code> 沿树下行：<code>key[i] &gt;= num</code> 时整棵右子树和本节点都不算，往左走；否则 <code>size[left[i]] + count[i]</code> 全部计入，再往右走累加。空节点返回 0。排名 = 这个值 + 1。</li>
+<li><strong>第 k 小。</strong> 设左子树有 <code>size[left[i]]</code> 个数：<code>size[left[i]] &gt;= k</code> 往左；<code>size[left[i]] + count[i] &lt; k</code> 就往右，同时 <code>k -= size[left[i]] + count[i]</code>；否则本节点就是答案（落在词频区间里）。</li>
+<li><strong>前驱 / 后继。</strong> 前驱：<code>key[i] &gt;= num</code> 往左（本节点太大），否则答案是 <code>max(key[i], pre(right[i], num))</code>；空节点返回 <code>INT_MIN</code>。后继完全对称：<code>key[i] &lt;= num</code> 往右，否则 <code>min(key[i], post(left[i], num))</code>，空节点返回 <code>INT_MAX</code>。这两个哨兵值正好就是题目要求的「不存在时返回整数最小/最大值」，不需要额外特判。</li>
+</ol>
+<h4>状态定义</h4>
+<p><code>key[i]</code>：节点值；<code>count[i]</code>：该值的词频；<code>size[i]</code>：子树内元素总个数（含词频）；<code>height[i]</code>：子树高度（空为 0）；<code>left[i]/right[i]</code>：左右孩子编号；<code>head</code>：根；<code>cnt</code>：已分配节点数。</p>
+<h4>转移</h4>
+<p>插入/删除都是「沿一条路径下降到目标位置 → 在原地改结构 → 回溯路上 <code>up</code> 修正 → <code>maintain</code> 旋转」。排名、第 k 小、前驱、后继是纯查询：每步只往一个孩子走，不改结构。</p>
+<h4>复杂度</h4>
+<p>树高 O(log n) ⇒ 6 种操作全部 O(log n)；空间 O(n)（节点池 MAXN = 100001，因为操作次数 ≤ 10^5，最多新建 10^5 个节点）。</p>
+<h4>易错点</h4>
+<ul>
+<li><code>height[0]</code> 必须是 0。若把 0 号节点当叶子给高度 1，所有叶子高度会算成 2，失衡判定整体偏移。</li>
+<li>旋转后一定要用返回值接孩子（<code>left[i] = add(...)</code> 这种写法），否则旋转出来的新根会丢。</li>
+<li>双孩子删除时顺序不能反：必须<strong>先</strong>把后继从右子树摘掉（<code>removeMostLeft</code>），<strong>再</strong>把 <code>i</code> 的左右孩子挂到后继上；否则会把后继自己挂成自己的祖先，形成环。</li>
+<li><code>remove(num)</code> 里用 <code>rank(num + 1)</code> 判存在，<code>num = INT_MAX</code> 会溢出；本题 <code>x ≤ 10^7</code> 所以安全，换成任意 int 值域就要改成 <code>count</code> 命中判断。</li>
+<li>查询类操作在空表上的返回值要符合题意（前驱 <code>INT_MIN</code>、后继 <code>INT_MAX</code>、排名恒为 1），不要返回 0 冒充。</li>
+</ul>
+<h3>二、AVL 强化 + 强制在线（FollowUp1 / FollowUp2）</h3>
+<h4>题目描述</h4>
+<p>与 P3369 同样的 6 种操作，但数据加强、并且<strong>强制在线</strong>：先给 <code>n</code> 个初始数，随后 <code>m</code> 次操作，每次给出的 <code>x</code> 要先异或上一次查询的答案 <code>lastAns</code> 才是真实参数；所有查询答案做异或和，最后只输出这一个数。</p>
+<h4>思路推导</h4>
+<ol>
+<li>结构本身与第一节完全一样（同 6 个数组、同 <code>up</code>/旋转/<code>maintain</code>/删除/查询），差别只在 <strong>MAXN 放到 2000001</strong> 和 <strong>main 的读入协议</strong>。</li>
+<li>强制在线意味着不能离线排序、不能把所有操作先存下来做离散化或建 Treap 的静态版本，必须每读一条就立刻在树上执行 —— 这正是 AVL 这种「真在线」结构的用武之地。</li>
+<li>解码顺序很关键：先 <code>x ^= lastAns</code>，再用解码后的 <code>x</code> 去操作；<code>lastAns</code> 只在 op = 3/4/5/6（查询类）时更新，op = 1/2（增删）不更新。</li>
+<li>输出被压成一个异或和，是为了减少输出量、把评测重心放在数据结构本身（10^5~10^6 级别的 println 在 Java 里也是瓶颈）。注意 <code>ans ^= lastAns</code> 对所有查询答案都做，包括 <code>INT_MIN</code>/<code>INT_MAX</code> 这种哨兵返回值 —— 位运算下它们照常参与异或，这是题目约定的行为。</li>
+<li>空间账：6 个 <code>int[2000001]</code> ≈ 48 MB，正好压在常见 256 MB 限制内；这也是为什么用静态数组而不是 <code>new</code> 节点。</li>
+</ol>
+<h4>状态定义 / 转移 / 复杂度</h4>
+<p>同第一节。时间 O((n + m) log n)，空间 O(MAXN)。</p>
+<h4>易错点</h4>
+<ul>
+<li><code>x ^ lastAns</code> 必须对<strong>所有</strong> op 生效（包括 op = 4 的 <code>k</code>），漏掉任何一支都会连锁错位。</li>
+<li><code>lastAns</code> 在增删操作后保持不变；如果误更新，后续全部解码错误。</li>
+<li>读入量到 10^6 级，必须关同步 <code>ios::sync_with_stdio(false)</code>（原 Java 用 <code>StreamTokenizer</code>，C++ 侧用 <code>cin</code> 关同步即可）。</li>
+<li>用 <code>int</code> 存 <code>x ^ lastAns</code> 是安全的：题面保证解码后的真实参数在 int 范围内；但不要再拿它做 <code>num + 1</code> 之外的算术。</li>
+</ul>
+<h3>三、重建队列（Code02_ReconstructionQueue）</h3>
+<h4>题目描述</h4>
+<p><code>n</code> 个人，每人 <code>(a, b)</code>：<code>a</code> 是身高，<code>b</code> 是要求 —— 排好后自己左边身高 <strong>≥</strong> 自己的人正好 <code>b</code> 个。返回任意一种满足所有人要求的排列，数据保证有解。要求 O(n log n)（常见做法是 O(n²)）。</p>
+<h4>思路推导</h4>
+<ol>
+<li><strong>排序规则。</strong> 先按身高<strong>降序</strong>，身高相同按 <code>b</code> <strong>升序</strong>。原作者的排序就是 <code>a[0] != b[0] ? (b[0] - a[0]) : (a[1] - b[1])</code>，翻成 C++ 是「高的在前，同高则 b 小的在前」。</li>
+<li><strong>为什么这样排。</strong> 处理到当前这个人时，已经放进序列的人身高都 ≥ 他。于是「左边 ≥ 自己身高的人数」只取决于<strong>当前插入的位置</strong>：插到第 <code>b</code> 个位置（0 开始），左边正好 <code>b</code> 个人，而且这 <code>b</code> 个人身高都 ≥ 他，要求立刻满足。后面再插入的人身高 ≤ 他，插在他左边也不会让「≥ 他身高」的计数变大（同身高的情况，因为同高按 b 升序处理，插入位置一定不会越过已经放好的同高者，见下一条）。</li>
+<li><strong>同身高为什么按 b 升序。</strong> 同高的人互相之间也会计入「≥ 自己」。先处理 <code>b</code> 小的（要求更靠左），后处理的 <code>b</code> 大的必然插在更靠右的位置，不会把先处理者的计数顶大。若同高按 b 降序，后插入的人会挤到前面，把前面那位的计数改掉。</li>
+<li><strong>需要什么结构。</strong> 需要一个支持「按名次插入」的有序表：<code>insert(pos, value)</code> 之后，原来位置 ≥ pos 的元素整体后移。数组插入是 O(n)，总 O(n²)；用<strong>带子树 size 的 AVL</strong> 可以 O(log n) 找到插入位置并旋转维护，总 O(n log n)。注意这里的 AVL 每个节点就是一个人，<strong>没有词频 <code>count</code></strong>，所以 <code>up</code> 里写的是 <code>size = size[l] + size[r] + 1</code>。</li>
+<li><strong>按名次下降。</strong> <code>add(i, rank, num, index)</code>：<code>size[left[i]] &gt;= rank</code> 说明第 <code>rank</code> 个位置在左子树里，<code>rank</code> 不变往左；否则往右，并且 <code>rank -= size[left[i]] + 1</code>（左边这些人 + 当前节点都排在目标位置之前）。空位处新建节点，存 <code>key = 身高</code>、<code>value = b</code>。</li>
+<li><strong>还原答案。</strong> 名次树的中序遍历就是最终序列。原作者用 <code>value[cnt] = index</code>（这里的 <code>index</code> 形参就是 <code>b</code>）记录第二维，所以中序把 <code>(key, value)</code> 依次写回 <code>people</code> 就还原了每个人的二元组 —— 因为人是用 <code>(身高, b)</code> 唯一标识的，同二元组的人彼此可交换，不影响正确性。</li>
+<li><strong>为什么不需要删除。</strong> 整个过程只有插入和一次中序，<code>clear()</code> 只在最后回收节点池。这也是它比 P3369 简单的地方。</li>
+</ol>
+<h4>状态定义</h4>
+<p><code>key[i]</code>：身高；<code>value[i]</code>：该人的 <code>b</code>；<code>size[i]</code>：子树人数；<code>height/left/right</code>：同 AVL；<code>head/cnt</code>：根与节点计数；<code>fi</code>：中序写回下标。</p>
+<h4>转移</h4>
+<p><code>rank</code> 沿着树下降：左子树够就进左（<code>rank</code> 不变），否则进右并减掉 <code>size[left] + 1</code>；到达空位新建节点；回溯 <code>up</code> + <code>maintain</code>。最后中序一次线性扫描填答案。</p>
+<h4>复杂度</h4>
+<p>排序 O(n log n)，<code>n</code> 次名次插入各 O(log n)，中序 O(n) ⇒ 总 O(n log n)，空间 O(n)。<code>MAXN = 2001</code>（LeetCode 的 <code>n ≤ 2000</code>）。</p>
+<h4>易错点</h4>
+<ul>
+<li><code>rank</code> 是 <strong>0 开始</strong>的插入位置，右转时减的是 <code>size[left] + 1</code> 而不是 <code>size[left]</code>，差一就整体错位。</li>
+<li>同身高必须按 <code>b</code> 升序，否则同高者互相破坏计数。</li>
+<li>树的 <code>size</code> 不含词频（每人一个节点），别照抄 P3369 的 <code>+ count[i]</code>。</li>
+<li>返回的是原地改写后的 <code>people</code>；C++ 里用 <code>vector&lt;vector&lt;int&gt;&gt;&amp;</code> 传引用，LeetCode 提交时把 <code>struct Code02_ReconstructionQueue</code> 改名 <code>Solution</code>。</li>
+<li><code>MAXN</code> 是按 LeetCode 上限定的；如果拿去做 <code>n = 10^5</code> 的题要同步放大并注意 4 个数组的内存。</li>
+</ul>
+<h3>C++ 移植要点</h3>
+<ul>
+<li><strong>类名保留。</strong> 原 Java 类 <code>Code01_AVL1</code> / <code>Code01_AVL2</code> / <code>Code02_ReconstructionQueue</code> / <code>FollowUp1</code> / <code>FollowUp2</code> 一律转成同名 <code>struct</code>，静态成员用 <code>inline static</code>（C++17）避免类外定义；文件名 = java 文件名换后缀。</li>
+<li><strong>两个 C++ 参考版的处理。</strong> <code>Code01_AVL2.java</code>、<code>FollowUp2.java</code> 的内容整段是注释掉的 C++ 代码。这里取消注释、包进同名 struct 使其能单独编译，函数名（<code>getRank</code>、<code>key_count</code>、<code>siz</code>、<code>ls/rs</code>）按原 C++ 版保留，与 AVL1 的 <code>rank/count/size/left/right</code> 是同一算法的两套命名。</li>
+<li><strong>输入输出。</strong> 原 Java 用 <code>BufferedReader + StreamTokenizer + PrintWriter</code>，C++ 用 <code>cin</code> / <code>cout</code> 并 <code>ios::sync_with_stdio(false); cin.tie(nullptr);</code>。查询逐行输出，P6136 只输出一个异或和。</li>
+<li><strong><code>Arrays.fill(a, 1, cnt + 1, 0)</code> → <code>fill(a + 1, a + cnt + 1, 0)</code>。</strong> 注意 Java 的区间是 <code>[1, cnt]</code> 左闭右开，C++ 的 <code>fill</code> 也是左闭右开，两边对齐后写 <code>a + 1</code> 到 <code>a + cnt + 1</code>。</li>
+<li><strong>哨兵值。</strong> <code>Integer.MIN_VALUE/MAX_VALUE</code> → <code>INT_MIN/INT_MAX</code>（<code>bits/stdc++.h</code> 已带入 <code>&lt;climits&gt;</code>）。</li>
+<li><strong>溢出。</strong> <code>size</code> 最大 10^5（P3369）/ 2×10^5（P6136），<code>rank</code>、<code>index</code> 的中间量都在 int 内；<code>x ^ lastAns</code> 用 <code>int</code> 即可，但不要对 <code>INT_MAX</code> 做 <code>+1</code>。</li>
+<li><strong>递归深度。</strong> AVL 树高 O(log n)，正常不会爆栈；但 tests.cpp 里对拍会反复深递归，编译时加了 <code>-Wl,--stack,268435456</code> 保证 256 MB 栈。</li>
+<li><strong><code>#ifndef NO_MAIN</code>。</strong> 每个 ACM 模式文件都把 <code>main</code> 包住，<code>tests.cpp</code> 里 <code>#define NO_MAIN</code> 后 include 全部实现，避免多个 <code>main</code> 冲突（LeetCode 模式的 Code02 本来就没有 <code>main</code>）。</li>
+</ul>
+<h3>正确性验证</h3>
+<p><code>tests.cpp</code> 实际跑了以下检查（编译命令：<code>g++ -std=c++17 -O2 -Wall -Wl,--stack,268435456 tests.cpp -o tests.exe</code>，输出 <code>all pass</code>）：</p>
+<ol>
+<li><strong>手算小样例（4 个结构各跑一遍）</strong>：<code>-2..2</code> 每个数插两次（10 个词频），逐一核对 6 种操作的返回值，包括 <code>pre(-2) = INT_MIN</code>、<code>post(2) = INT_MAX</code>、删除不存在的 <code>100</code> 不改变规模、逐个删空后规模归零且前驱/后继回到哨兵。</li>
+<li><strong>随机对拍</strong>：4 个结构各 30000 次随机操作，参考实现是值域 <code>[0,4095]</code> 的<strong>树状数组</strong>（<code>rank</code> = 前缀和 + 1，<code>kth</code> 用二进制 lifting，<code>pre/post</code> 用前缀和定位），每次操作比对返回值与表内元素总数；跑完再做一次<strong>全量第 k 小扫描</strong>（k = 1..n 全比），并检查树高不超过「n 个节点的 AVL 最大高度」（由 <code>N(h) = N(h-1) + N(h-2) + 1</code> 反推），最后逐个删空确认能回到空树。</li>
+<li><strong>最大规模边界</strong>：AVL1 顺序插入 1..100000（操作次数上限 10^5，节点池刚好用满），检查 <code>size</code>、树高上界、<code>rank(1)=1</code>、<code>rank(10^5)=10^5</code>、<code>index(1)/index(10^5)</code>、<code>pre(1)=INT_MIN</code>、<code>post(10^5)=INT_MAX</code>，再全部删除验证根回到 0；另外单独测值域边界 <code>-10^7 / 0 / +10^7</code> 的前驱后继与排名。</li>
+<li><strong>FollowUp 边界</strong>：逆序插入 200000 个数（逼近最坏插入顺序），检查规模、树高上界、首尾查询，再全删；随后 FollowUp1 与 FollowUp2 两个独立转写版本交叉对拍（10 万次插入 + 2 万次 rank/pre/post + 5 千次第 k 小，值域 ±10^7）。</li>
+<li><strong>重建队列</strong>：LeetCode 两个官方样例（含精确期望序列）、单人、4 个同身高 <code>b = 0..3</code>；300 组随机用例（先随机造一个答案排列、再反推每人的 <code>b</code>，保证有解），校验「输出是输入的排列」且「每个人左边身高 ≥ 自己的人正好 <code>b</code> 个」；<code>n = 2000</code> 的最大规模（身高大量重复）；500 个严格递减且 <code>b</code> 全 0 的极端输入。</li>
+<li><strong>两个 ACM main 的端到端冒烟</strong>：手写 P3369 风格输入跑 <code>Code01_AVL1</code> / <code>Code01_AVL2</code>，两边输出一致且与手算相符（<code>2 / 1 / 20 / INT_MIN / 20</code>）；P6136 用「先模拟求 lastAns 再编码」的生成器造 6 组强制在线数据，<code>FollowUp1</code>、<code>FollowUp2</code> 与独立的 <code>multiset</code> 暴力程序答案全部一致（含 <code>INT_MIN</code> 参与异或的组）。</li>
+</ol>
+<h3>本集小结</h3>
+<ul>
+<li>AVL 的全部复杂度来自一条不变量：<strong>每个节点左右子树高度差 ≤ 1</strong>。<code>up</code> 维护 <code>size/height</code>，<code>maintain</code> 用四种旋转把破坏的不变量修回去，其余操作都只是普通 BST 下降。</li>
+<li>有序表的「排名」和「第 k 小」是一对互逆操作，都靠 <code>size[left]</code> 做二分；前驱后继靠 <code>max/min</code> 在递归返回值上收口，空节点返回 <code>INT_MIN/INT_MAX</code> 正好充当题目要求的哨兵。</li>
+<li>用 <code>rank(num) != rank(num+1)</code> 判存在，是这套实现里最省事的一笔：删除逻辑不用在每层判空。</li>
+<li>同一套 AVL 换个 <code>value</code> 字段、去掉词频，就变成「按名次插入」的名次树，于是 LeetCode 406 从 O(n²) 变成 O(n log n)：<strong>先按身高降序定顺序，再把每个人插到第 b 个位置</strong>。</li>
+<li>强制在线的题（P6136）没法离线离散化，静态数组 + 在线 AVL 是稳的选择；代价是 48 MB 的节点池和必须逐条解码的输入协议。</li>
+</ul></div><nav style="margin-top:34px;padding-top:14px;border-top:1px solid var(--line)"><a href="../路线.html">← 学习路线</a> <a href="class147.html">← 上一集</a> <a href="class149.html">下一集 →</a></nav></div></body></html>

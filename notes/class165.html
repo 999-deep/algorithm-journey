@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>165【挺难】可持久化并查集、可撤销并查集</title><style>:root{--bg:#fff;--fg:#1f2329;--mut:#8a939f;--line:#e4e7ec;--acc:#2f5bea}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f9;color:var(--fg);font:15px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.w{max-width:880px;margin:0 auto;background:var(--bg);padding:30px 34px 70px;min-height:100vh}
+nav{display:flex;gap:16px;font-size:13px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:22px;flex-wrap:wrap}
+nav a{color:var(--acc);text-decoration:none}
+nav a:hover{text-decoration:underline}
+h1{font-size:25px;margin:0 0 8px;line-height:1.4}
+h2{font-size:19px;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:20px 0 8px}
+h4{font-size:15px;margin:16px 0 6px}
+p{margin:8px 0}
+blockquote{margin:12px 0;padding:8px 16px;border-left:3px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:0 8px 8px 0}
+blockquote p{margin:4px 0}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:3px 0}
+code{background:#f1f3f6;border-radius:4px;padding:1px 5px;font-size:13px;font-family:Consolas,"Cascadia Code",monospace}
+pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0;font-size:13px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+th{background:#f8fafc}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--acc)}
+</style></head><body><div class="w"><nav><a href="../路线.html">← 学习路线</a> <a href="class164.html">← 上一集</a> <a href="class166.html">下一集 →</a></nav><div class="content"><h2>165【挺难】可持久化并查集、可撤销并查集</h2>
+<blockquote><strong>适用范围</strong>：C · ACM 省选 / 金牌 — 可持久化、树套树、树链剖分、整体二分、CDQ、分块、莫队、点分治，纯 ACM 省选内容</blockquote>
+<p>本集的主题只有一个：<strong>把并查集的「扁平化」拿掉之后，还能干两件平时干不了的事</strong>。</p>
+<p>平时写并查集第一句就是路径压缩，压完之后结构被摊平，谁也看不出历史、也退不回上一步。</p>
+<p>这一集偏偏要这两样：<strong>能回到任意历史版本</strong>（可持久化）、<strong>能撤销最后几次合并</strong>（可撤销）。</p>
+<p>所以两套结构的手法是相反的：</p>
+<p>可持久化并查集是「<strong>不修改，只新建</strong>」——版本 v 从版本 v-1 拷一份根，改谁就新建一条链，老节点一律不动；</p>
+<p>可撤销并查集是「<strong>改了要留账</strong>」——合并时把 <code>(赢家根, 输家根)</code> 压进一个栈，撤销就是弹栈、把 <code>father</code> 和 <code>siz</code> 减回去。</p>
+<p>两者共同的牺牲是同一个：<strong>不能路径压缩</strong>，只能靠「按 size（或按秩）合并」把树高压在 <code>log n</code>。</p>
+<p>前驱关系：可持久化并查集 = 讲解 157 的<strong>可持久化数组（可持久化线段树题目1）</strong> + 并查集，PPT 原话是「掌握 157 题目1 就没难度」，</p>
+<p>真正的难点不在线段树，而在「发现不能路径压缩」。上一集 164 讲的 <strong>Kruskal 重构树</strong> 里的边权单调性和本集题目3 的思路是一路的。</p>
+<p>可撤销并查集本身只是工具，它真正的用处是下一集 <strong>166 线段树分治</strong>：分治到叶子时把这一路的合并都做完，</p>
+<p>回溯时全撤销——PPT 里明确说了可撤销并查集还会和「线段树分治、分块」结合。</p>
+<p>本集四道题：题目1 是模板（洛谷 P3402），题目2 是「带撤销的 dfs 栈」原型（ABC302H），</p>
+<p>题目3、4 是两道把可撤销并查集当「临时试探工具」的题——<strong>同权边组内试探、成环就撤</strong>，这是本集最值钱的套路。</p>
+<h3>文件索引</h3>
+<table><thead><tr><th>题目</th><th>平台</th><th>C++ 文件</th><th>输入输出</th></tr></thead><tbody>
+<tr><td>可持久化并查集（模板）</td><td>洛谷 P3402</td><td><a href="../cpp/class165/Code01_PersistentUnionFind1.cpp" target="_blank" rel="noopener">Code01_PersistentUnionFind1.cpp</a>、<a href="../cpp/class165/Code01_PersistentUnionFind2.cpp" target="_blank" rel="noopener">Code01_PersistentUnionFind2.cpp</a></td><td>第一行 <code>n m</code>；下面 <code>m</code> 行，<code>1 a b</code> / <code>2 k</code> / <code>3 a b</code>；每个操作 3 输出一行 <code>1</code> 或 <code>0</code></td></tr>
+<tr><td>小球收集（路径上最多不同球号）</td><td>AtCoder ABC302 H</td><td><a href="../cpp/class165/Code02_UndoUnionFind1.cpp" target="_blank" rel="noopener">Code02_UndoUnionFind1.cpp</a>、<a href="../cpp/class165/Code02_UndoUnionFind2.cpp" target="_blank" rel="noopener">Code02_UndoUnionFind2.cpp</a></td><td>第一行 <code>n</code>；<code>n</code> 行 <code>a_i b_i</code>；<code>n-1</code> 行边 <code>u v</code>；输出 <code>n-1</code> 个数 <code>ans[2..n]</code>，空格分隔（<code>ans[i]</code> = 1 到 i 路径的答案）</td></tr>
+<tr><td>同在最小生成树里</td><td>CF 891C / 洛谷 CF891C</td><td><a href="../cpp/class165/Code03_Envy1.cpp" target="_blank" rel="noopener">Code03_Envy1.cpp</a>、<a href="../cpp/class165/Code03_Envy2.cpp" target="_blank" rel="noopener">Code03_Envy2.cpp</a></td><td>第一行 <code>n m</code>；<code>m</code> 行 <code>u v w</code>；然后 <code>q</code>；每个查询先给 <code>k</code> 再给 <code>k</code> 个边号；每个查询输出 <code>YES</code> / <code>NO</code> 一行</td></tr>
+<tr><td>团建（合法组对计数）</td><td>CF 1444C / 洛谷 CF1444C</td><td><a href="../cpp/class165/Code04_TeamBuilding1.cpp" target="_blank" rel="noopener">Code04_TeamBuilding1.cpp</a>、<a href="../cpp/class165/Code04_TeamBuilding2.cpp" target="_blank" rel="noopener">Code04_TeamBuilding2.cpp</a></td><td>第一行 <code>n m k</code>；第二行 <code>n</code> 个组号；<code>m</code> 行矛盾边 <code>a b</code>；输出一个整数（合法组对数）</td></tr>
+</tbody></table>
+<p>8 个文件都是 ACM 模式，都带 <code>main</code>（用 <code>#ifndef NO_MAIN</code> 包住），方便 <code>tests.cpp</code> 关掉 main 后直接调函数。</p>
+<h3>题目1 可持久化并查集（洛谷 P3402）</h3>
+<p><strong>问题</strong>：<code>n</code> 个数，<code>m</code> 次操作，每次操作都会生成一个新版本 <code>v</code>（<code>v</code> = 操作序号）。</p>
+<p>操作 <code>1 a b</code> 合并两个集合；操作 <code>2 k</code> 回到<strong>第 k 次操作之后</strong>的状态（<code>k = 0</code> 回初始）；操作 <code>3 a b</code> 问是否同集合。</p>
+<p><strong>老师的思路</strong>：并查集说到底就是一个 <code>father</code> 数组——<strong>可持久化并查集 = 可持久化数组 + 并查集</strong>。</p>
+<p>于是 <code>father</code> 用一个可持久化线段树存，<code>siz</code> 再用一个。两个数组各开一棵树，但<strong>共用同一套 <code>ls / rs / val</code></strong>：</p>
+<p>因为每次修改都分配新节点编号，两棵树天然不会撞车，没必要数组元素翻倍。</p>
+<p><strong>数据结构</strong>：可持久化线段树（讲解 157 题目1 的 <code>update</code> / <code>query</code> 原样搬来），下标就是数字 <code>1..n</code>。</p>
+<p><code>rootfa[v]</code> / <code>rootsiz[v]</code> 是 <code>v</code> 版本两棵树的根。<code>rootfa[0] = buildfa(1, n)</code>（叶子 <code>val = i</code>），<code>rootsiz[0] = buildsiz(1, n)</code>（叶子 <code>val = 1</code>）。</p>
+<p><strong>转移 / 关键操作</strong>：</p>
+<ul>
+<li><code>update(jobi, jobv, l, r, i)</code>：<code>rt = ++cnt</code>，先照抄 <code>ls[i] / rs[i]</code>，再往下递归改一侧——老版本一个节点都不动。</li>
+<li><code>find(x, v)</code>：<code>fa = query(x, 1, n, rootfa[v])</code>，然后 <code>while (x != fa) { x = fa; fa = query(x, ...); }</code>。</li>
+</ul>
+<p>  <strong>这就是「不做扁平化」的 find</strong>：每次都老老实实走一层，只是每层是 <code>O(log n)</code> 的线段树查询。</p>
+<ul>
+<li><code>unite(x, y, v)</code>：<code>fx = find(x, v)</code>、<code>fy = find(y, v)</code>，不同集合时比较 <code>siz</code>，</li>
+</ul>
+<p>  <code>rootfa[v] = update(fy, fx, ...)</code>、<code>rootsiz[v] = update(fx, xsiz + ysiz, ...)</code>——<strong>每次合并固定 2 次 update</strong>。</p>
+<ul>
+<li><code>main</code> 里每个版本<strong>先拷父版本</strong>：<code>rootfa[v] = rootfa[v-1]; rootsiz[v] = rootsiz[v-1];</code>，再按操作类型改。</li>
+</ul>
+<p>  操作 2 就是一句 <code>rootfa[v] = rootfa[x]; rootsiz[v] = rootsiz[x];</code>——<strong>拷根指针，<code>O(1)</code> 回历史</strong>。</p>
+<p>  操作 3 不改数组，只是 <code>find</code> 两次比较。</p>
+<p><strong>复杂度</strong>：<code>O((n + m) log n)</code>。节点池 <code>MAXT = 8000001</code>（每次 update 约 <code>log n = 18</code> 个节点，每次合并 2 次）。</p>
+<p><strong>易错点</strong>：</p>
+<ul>
+<li><strong>绝不能路径压缩</strong>。压一次就要改一整条链，一次合并从 2 次 update 变成几十次，<code>MAXT</code> 直接爆；而且压缩后的 <code>father</code> 语义依赖「当时那一刻」，版本一多就乱。</li>
+<li>每个版本<strong>必须先拷 <code>v-1</code></strong>，否则「操作 2 回退」之后又「操作 1 合并」时，会把 <code>v-1</code> 的根当成 <code>v</code> 的根直接用，历史当场被改。</li>
+<li><code>fx == fy</code> 时不要 update，但版本号照样推进（<code>rootfa[v]</code> 已经是拷来的，什么都不做就是「这一步没改状态」）。</li>
+<li><code>k = 0</code> 是合法输入（回到初始），不能当成「没这回事」跳过。</li>
+</ul>
+<p><strong>两版本</strong>：<code>...1.cpp</code> 是老师 Java 的直译（<code>union</code> 改名 <code>unite</code>，因为 <code>union</code> 是 C++ 关键字；<code>find</code> 保留原名，</p>
+<p>本文件不用 <code>using namespace std</code>，<code>std::find</code> 要 3 个参数不会撞）；<code>...2.cpp</code> 是原 Java 里被注释掉的 C++ 段放开 + 显式 <code>std::</code>，逻辑一字不差。</p>
+<h3>题目2 可撤销并查集（AtCoder ABC302 H）</h3>
+<p><strong>问题</strong>：一棵 <code>n</code> 个点的树，每个点有两个球号，从 1 到 <code>i</code> 的路径上每点选一个球，问最多能拿到多少个<strong>不同</strong>球号。对每个 <code>i = 2..n</code> 回答。</p>
+<p><strong>老师的思路</strong>：把「每点二选一、尽量不重号」看成一个图：球号是点、每个树点是一条边 <code>(a_i, b_i)</code>。</p>
+<p>在一个连通块里，能凑出的最大不重号数 = <code>min(点数, 边数)</code>：</p>
+<p>只要不是「边比点还多」，就能把每条边分配到一个不同的端点上（树/基环树都能做到）。</p>
+<p>所以答案 = 路径上所有这些连通块的 <code>min(siz, edgeCnt)</code> 求和。</p>
+<p>关键就在「路径」上：dfs 走到一个点就加它的边，离开就撤销——<strong>一条 dfs 链天然就是「1 到当前点」的路径</strong>，</p>
+<p>回溯即撤销，于是每个点都能拿到属于自己路径的答案。</p>
+<p><strong>数据结构</strong>：可撤销并查集（<code>father</code> / <code>siz</code> / <code>edgeCnt</code> + <code>rollback</code> 栈），链式前向星存树。</p>
+<p><strong>转移 / 关键操作</strong>：</p>
+<ul>
+<li><code>dfs(u, fa)</code> 进门：<code>fx = find(arr[u][0])</code>、<code>fy = find(arr[u][1])</code>。</li>
+<li><code>fx == fy</code>（同块）：<code>edgeCnt[fx] &lt; siz[fx]</code> 时 <code>ball++</code>（这一块还能再塞一个不重号），然后 <code>edgeCnt[fx]++</code>。</li>
+<li><code>fx != fy</code>（异块）：<code>edgeCnt[fx] &lt; siz[fx] || edgeCnt[fy] &lt; siz[fy]</code> 时 <code>ball++</code>，然后 <code>unite(fx, fy)</code>。</li>
+<li><code>ans[u] = ball;</code> 再递归儿子。</li>
+<li>出门：<code>added</code> 就 <code>ball--</code>；<code>unioned</code> 就 <code>undo()</code>，否则 <code>edgeCnt[fx]--</code>。</li>
+</ul>
+<p>  <strong>进门/出门成对写，才是真正意义上的「栈」</strong>。</p>
+<ul>
+<li><code>unite</code> 里 <code>edgeCnt[fx] += edgeCnt[fy] + 1</code>（新边自己算一条），<code>undo</code> 里原样减回去。</li>
+</ul>
+<p><strong>复杂度</strong>：<code>O(n α(n))</code>（不路径压缩但按 size 合并，均摊仍然极快）。</p>
+<p><strong>易错点</strong>：</p>
+<ul>
+<li><strong>不能路径压缩</strong>：撤销要求 <code>father</code> 的结构能精确还原，压缩过的链撤不回去。</li>
+<li><code>undo()</code> 只记「谁挂到谁」，<code>siz</code> 和 <code>edgeCnt</code> 都要按同一对 <code>(fx, fy)</code> 减回去，别只减一个。</li>
+<li>链式前向星的 <code>head[]</code> 要清（原 Java 单次运行靠静态零初始化就够，但 <code>tests.cpp</code> 反复建树就必须显式清，所以放进了 <code>init()</code>）。</li>
+<li>输出是 <code>ans[2..n]</code>：老师写法是 <code>for (i = 2; i &lt; n; i++) cout &lt;&lt; ans[i] &lt;&lt; &quot; &quot;;</code> 最后单独打 <code>ans[n]</code>，<code>n = 1</code> 时会多印一个（题面 <code>n ≥ 2</code>，无所谓）。</li>
+<li>递归 dfs 在 <code>n = 2e5</code> 的链上会爆栈，要 <code>-Wl,--stack,268435456</code>。</li>
+</ul>
+<p><strong>两版本</strong>：<code>...1.cpp</code> 直译（<code>next</code> 改名 <code>nxt</code>，避开 <code>std::next</code>；<code>union</code> 改名 <code>unite</code>；</p>
+<p><code>n</code> 从 <code>main</code> 局部提成全局，否则 <code>init()</code> 没法按 <code>n</code> 初始化）；<code>...2.cpp</code> 是注释里的 C++ 段放开版，同一个 <code>dfs</code>，同样的手动撤销。</p>
+<h3>题目3 同在最小生成树里（CF 891C Envy）</h3>
+<p><strong>问题</strong>：给定连通带权无向图，<code>q</code> 个查询，每个查询给 <code>k</code> 条边，问这 <code>k</code> 条边能不能<strong>同时</strong>出现在某一棵最小生成树里。</p>
+<p>（<code>n、m、q</code> 和所有查询涉及的边数总和都 ≤ <code>5 × 10^5</code>。）</p>
+<p><strong>老师的思路</strong>：Kruskal 是按边权从小到大加边的，<strong>同权边之间才会互相替代</strong>。</p>
+<p>于是把每条查询边拆成一条记录 <code>(u, v, w, 查询号)</code>，按 <code>(w, 查询号)</code> 排序；</p>
+<p>用一个指针 <code>ei</code> 把「边权 &lt; 当前 <code>w</code>」的图边<strong>永久</strong>并进并查集（Kruskal 的单调性，<code>ei</code> 只往前不回头），</p>
+<p>然后在同一个 <code>(w, 查询号)</code> 的连续段里，把这 <code>k</code> 条同权边逐条试着并：</p>
+<p><strong>并出一条环 = 这组必有一条得换成更大的边 = 不在一棵 MST 里 = NO</strong>，并完立刻回滚，绝不污染下一次查询。</p>
+<p><strong>数据结构</strong>：可撤销并查集（<code>father</code> / <code>siz</code> / <code>rollback</code>）+ <code>qsort</code>。</p>
+<p><strong>转移 / 关键操作</strong>：</p>
+<ul>
+<li><code>prepare()</code>：初始化并查集；<code>qsort(edge + 1, m, ...)</code> 按边权排；<code>qsort(queries + 1, k, ...)</code> 按 <code>(w, 查询号)</code> 排；<code>ans[1..q] = true</code>。</li>
+<li><code>compute()</code>：</li>
+<li>外层按「同 <code>(w, 查询号)</code> 段」扫：<code>while (r + 1 &lt;= k &amp;&amp; queries[l][2] == queries[r+1][2] &amp;&amp; queries[l][3] == queries[r+1][3]) r++;</code></li>
+<li>段内先把 <code>&lt; w</code> 的边永久并掉：<code>for (; ei &lt;= m &amp;&amp; edge[ei][2] &lt; queries[l][2]; ei++) if (find(u) != find(v)) unite(u, v);</code></li>
+<li>段内逐条试探：<code>find(u) == find(v)</code> 就 <code>ans[queryId] = false; break;</code>，否则 <code>unite</code> 且 <code>unionCnt++</code>。</li>
+<li>段末 <code>for (i = 1; i &lt;= unionCnt; i++) undo();</code> —— <strong>只撤这一段的</strong>。</li>
+<li>已经判 <code>NO</code> 的查询，后面同权段的记录直接 <code>continue</code>（同一个查询在别的权值上还有记录）。</li>
+</ul>
+<p><strong>复杂度</strong>：<code>O((m + Σk) · α · log)</code>（排序 + 每条边最多并一次、回滚一次）。</p>
+<p><strong>易错点</strong>：</p>
+<ul>
+<li>排序键必须是 <code>(边权, 查询号)</code> 二元：只按边权排会把不同查询的同权边混在一段里，互相干扰。</li>
+<li><code>ei</code> 指针<strong>不回退</strong>是正确性的关键（Kruskal 的加边顺序），回滚只能撤「试探用的那几条」，永久并的绝不能撤。</li>
+<li><code>break</code> 之后也要把已并的撤掉——所以回滚循环在 <code>break</code> 外面、用 <code>unionCnt</code> 记数。</li>
+<li>一条边一个查询<strong>不恒为 YES</strong>：只有当 <code>u</code>、<code>v</code> 还没被「更小的边」连通时才是 YES；若更小的边已经把两端连起来，这条边必然不在任何 MST 里。本集的 <code>n = 2, m = 1</code> 边界用例恰好落到 YES 那一侧。</li>
+</ul>
+<p><strong>两版本</strong>：<code>...1.cpp</code> 保留 Java 的 <code>int edge[MAXN][3]</code> / <code>int queries[MAXN][4]</code> 二维数组结构。</p>
+<p><code>std::sort</code> 排不了数组类型（g++ 报 <code>array must be initialized with a brace-enclosed initializer</code>），</p>
+<p>所以排序用 <code>std::qsort</code> + 手写比较器；<code>...2.cpp</code> 是注释里 C++ 段放开版，用 <code>struct Edge</code> / <code>struct Query</code> + <code>std::sort</code>，函数名 <code>Union</code> 保留。</p>
+<h3>题目4 团建（CF 1444C）</h3>
+<p><strong>问题</strong>：<code>n</code> 个人分 <code>k</code> 组（可能空组），<code>m</code> 对矛盾关系。选两个组，把这两组所有人分成两个集团，每个集团内部不许有矛盾</p>
+<p>（等价于：这两组人构成的子图是<strong>二分图</strong>）。问有多少对组可以。<code>n、m、k ≤ 5 × 10^5</code>。</p>
+<p><strong>老师的思路</strong>：二分图判定 = 拆点并查集：<code>u</code> 和 <code>u + n</code> 表示「同一人必须在对面」，</p>
+<p>一条边 <code>(u, v)</code> 就是 <code>unite(u, v + n)</code> 和 <code>unite(v, u + n)</code>。</p>
+<p>先只拿<strong>同组内的边</strong>去并：某个组自己就出现了奇环（<code>find(u) == find(v)</code>）⇒ 这个组和谁组队都不行，<strong>直接从候选里删掉</strong>（<code>k--</code>）。</p>
+<p>剩下的跨组边按 <code>(组a, 组b)</code> 排序分组，每一对照着枚举：加边时若成环，这一对不合法，答案 <code>-1</code>，然后回滚。</p>
+<p>答案基数一开始是 <code>C(剩下组数, 2)</code>，只减不增。</p>
+<p><strong>数据结构</strong>：可撤销并查集（规模 <code>2n</code>，因为拆点）+ <code>qsort</code>。</p>
+<p><strong>转移 / 关键操作</strong>：</p>
+<ul>
+<li><code>filter()</code>：初始化 <code>father[1..2n]</code>；遍历所有边：</li>
+</ul>
+<p>  <code>team[u] &lt; team[v]</code> 进 <code>crossEdge</code>（小的组号放前面，保证 <code>(组a, 组b)</code> 唯一），否则两边同组就并（已冲突的组直接 <code>continue</code> 跳过）。</p>
+<ul>
+<li><code>compute()</code>：先 <code>qsort(crossEdge, 按 (uteam, vteam))</code>；<code>ans = (long long) k * (k - 1) / 2</code>（<strong>此时 k 已经是被删过的</strong>）；</li>
+</ul>
+<p>  逐组对加边，<code>find(u) == find(v)</code> 则 <code>ans--; break;</code>，<code>unionCnt</code> 记加了几次，段末全部 <code>undo()</code>。</p>
+<ul>
+<li>一个组对被跳过的条件是 <code>conflict[uteam] || conflict[vteam]</code>。</li>
+</ul>
+<p><strong>复杂度</strong>：<code>O((n + m) log m)</code>。</p>
+<p><strong>易错点</strong>：</p>
+<ul>
+<li>答案基数的 <code>k</code> 必须是<strong>删过冲突组之后</strong>的 <code>k</code>，<code>conflict</code> 数组标记的组不能出现在任何组对里。</li>
+<li><code>(long long) k * (k - 1) / 2</code>：<code>k = 5e5</code> 时约 <code>1.25e11</code>，<code>int</code> 会溢出。</li>
+<li>每条跨组边要并<strong>两次</strong>（<code>u</code>-<code>v+n</code>、<code>v</code>-<code>u+n</code>），撤销也要撤两次（<code>unionCnt</code> 每次 <code>+2</code> 是对的）。</li>
+<li>组对去重靠「排序 + 连续段」：<code>crossEdge</code> 里小根号放前面，同一对组的边必然连在一起。</li>
+<li>空组是合法的（官方样例2：第三个组没人，仍可和别的组组队，答案 3）。</li>
+</ul>
+<p><strong>两版本</strong>：<code>...1.cpp</code> 用 <code>int crossEdge[MAXN][4]</code> + <code>qsort</code>；<code>...2.cpp</code> 用注释里的 <code>struct</code> + <code>std::sort</code>，</p>
+<p>并补了 <code>init()</code>（清 <code>cnt / opsize / conflict[1..k]</code>，否则反复调用时上一组数据的「组内冲突」会残留）。</p>
+<h3>C++ 移植要点</h3>
+<ol>
+<li><strong><code>union</code> 是 C++ 关键字</strong>：Java 里的 <code>union(x, y)</code> 一律改名 <code>unite(x, y)</code>（4 个 <code>.1</code> 文件都改了，并在头部注释里写明）；</li>
+</ol>
+<p>   <code>...2.cpp</code> 是注释里的 C++ 段，函数名叫 <code>Union</code>，保留原样。</p>
+<ol>
+<li><strong><code>next</code> 撞 <code>std::next</code></strong>：链式前向星里的 <code>next</code> 改名 <code>nxt</code>（题目2）。<code>find</code> 保留原名——本集文件都<strong>不用</strong> <code>using namespace std</code>，</li>
+</ol>
+<p>   <code>std::find</code> 需要 3 个参数，重载不会撞。</p>
+<ol>
+<li><strong><code>std::sort</code> 排不了 <code>int[3]</code> / <code>int[4]</code></strong>：<code>.1</code> 版本保留 Java 的二维数组结构（题目3、4），排序改用 <code>std::qsort</code> + 手写比较器；</li>
+</ol>
+<p>   <code>.2</code> 版本用 <code>struct</code> + <code>std::sort</code>。两种写法语义完全一致。</p>
+<ol>
+<li><strong>类全写成 <code>struct</code></strong>，类名、方法名、中文注释、题目链接、多版本实现全部保留；不用万能头，显式 <code>#include</code>，<code>std::</code> 显式写。</li>
+<li><strong>静态数组不 <code>memset</code></strong>：所有清空动作集中到 <code>init()</code>（<code>cnt</code>、<code>opsize</code>、<code>ball</code>、<code>head</code>、<code>conflict</code>），<code>main</code> 和 <code>tests.cpp</code> 都显式调用。</li>
+</ol>
+<p>   题目1 的 <code>cnt</code> 不清会接着上一次的节点池往下分配；题目2 的 <code>head</code> 不清会接着上一棵树挂边；题目4 的 <code>conflict</code> 不清会带着上一组的冲突。</p>
+<ol>
+<li><strong><code>n</code> 提成全局</strong>（题目2）：原 Java 里 <code>n</code> 是 <code>main</code> 的局部变量，<code>init()</code> 要按 <code>n</code> 初始化并查集，只能提到全局。</li>
+<li><strong>递归 dfs 深链必爆栈</strong>（题目2）：<code>n = 2e5</code> 的链要 <code>-Wl,--stack,268435456</code>；本集所有编译都带上这个参数（没有单独验证裸编译器默认栈是否够）。</li>
+<li><strong><code>long long</code> 的地方</strong>：题目4 的答案（<code>C(k,2)</code> 级）。</li>
+</ol>
+<h3>完整测试与对拍</h3>
+<p>编译环境：<code>g++ 16.2.0</code>（w64devkit），命令</p>
+<p><code>g++ -std=c++17 -O2 -Wall -Wextra &quot;-Wl,--stack,268435456&quot; xxx.cpp -o xxx.exe</code>，</p>
+<p>编译前设 <code>$env:TMP</code> / <code>$env:TEMP</code> 指到工作目录（本机 <code>%TEMP%</code> 不可写）。</p>
+<p><strong>9 个文件（8 个实现 + tests.cpp）全部 0 error、0 warning。</strong></p>
+<p><a href="../cpp/class165/tests.cpp" target="_blank" rel="noopener">tests.cpp</a> 的组织方式：8 个实现文件都是扁平全局命名（<code>n / m / k / cnt / father / find</code> 全撞名），</p>
+<p>同一个翻译单元直接 <code>#include</code> 必然重定义。所以顶层先把所有标准头 include 好，再把每个实现文件包进各自的 <code>namespace</code> 后 <code>#include</code></p>
+<p>（实现文件里的 <code>#include</code> 被头文件保护变成空操作，<strong>实现代码一个字没改</strong>），<code>#define NO_MAIN</code> 关掉各自的 <code>main</code>。</p>
+<p>实际跑出来的东西：</p>
+<p><strong>1）样例</strong>（两版都跑，逐个人工核对）</p>
+<table><thead><tr><th>题</th><th>输入</th><th>期望</th><th>实测</th></tr></thead><tbody>
+<tr><td>01 样例1</td><td><code>5 6 / 1 1 2 / 3 1 2 / 2 0 / 3 1 2 / 1 3 4 / 3 1 4</code></td><td><code>1 0 0</code></td><td><code>1 0 0</code>（两版一致）</td></tr>
+<tr><td>01 样例2</td><td><code>3 5 / 1 1 2 / 1 2 3 / 3 1 3 / 2 1 / 3 1 3</code></td><td><code>1 0</code></td><td><code>1 0</code>（两版一致）</td></tr>
+<tr><td>02 样例1</td><td><code>4</code> + 球 <code>1 2 / 2 3 / 3 1 / 1 2</code> + 边 <code>1-2 / 2-3 / 3-4</code></td><td><code>2 3 3</code></td><td><code>2 3 3</code>（两版一致）</td></tr>
+<tr><td>02 样例2</td><td>官方 10 点样例</td><td><code>4 3 2 3 4 3 4 2 3</code></td><td>一致（两版一致）</td></tr>
+<tr><td>03 样例</td><td>官方 5 点 7 边 + 4 查询</td><td><code>YES NO YES NO</code></td><td><code>YES NO YES NO</code>（两版一致）</td></tr>
+<tr><td>04 样例1~4</td><td>官方四组</td><td><code>2 / 3 / 0 / 0</code></td><td><code>2 / 3 / 0 / 0</code>（两版一致）</td></tr>
+</tbody></table>
+<p>说明：P3402 的样例区是前端脚本渲染的，直接抓页面拿不到原文，所以「01 样例1/2」是按其题面语义手工构造、</p>
+<p>且输出与流传的官方样例一致，并且<strong>每一组都同时和暴力对了拍</strong>（下表），不是靠记忆断言的。</p>
+<p>ABC302H、CF891C、CF1444C 的样例数据是从 AtCoder / Codeforces 原页面取的原文。</p>
+<p>另外做了<strong>端到端 I/O 验证</strong>：按各题原始输入格式把样例喂给 8 个编译好的可执行文件（不是只调函数），</p>
+<p><code>Code01 ×2 / Code02 ×2 / Code03 ×2 / Code04 ×2</code> 输出分别是 <code>1 0 0</code>、<code>2 3 3</code>、<code>YES NO YES NO</code>、<code>2</code>，<strong>8/8 与期望一致</strong>。</p>
+<p><strong>2）随机对拍</strong>（每题 500 组小规模随机数据，两个版本同时和朴素暴力比）</p>
+<ul>
+<li>01：暴力 = <strong>每个版本存一份完整 <code>father</code> / <code>siz</code></strong>（<code>m ≤ 10</code>，<code>n ≤ 6</code>，含 <code>k = 0</code> 回退、<code>op2 → op1</code>、<code>op2 → op3</code> 混排）。</li>
+<li>02：暴力 = 对每个 <code>v</code> 取出 1→v 的路径，在「点数 vs 球号」上跑<strong>匈牙利最大匹配</strong>；<code>n ≤ 8</code> 的随机树。</li>
+<li>03：暴力 = <strong>枚举所有 <code>n-1</code> 条边的子集</strong>，检查是否存在一棵生成树同时含全部指定边、且权值和等于 MST 权值（<code>n ≤ 5</code>，边 ≤ 7）。</li>
+<li>04：暴力 = 逐组对，把两组的点抽出来，对诱导子图 <strong>BFS 染色判二分</strong>（<code>n ≤ 8</code>，<code>k ≤ 4</code>，允许空组、重边、<code>m = 0</code>）。</li>
+</ul>
+<p>四题全部 <code>500/500</code> 一致。</p>
+<p><strong>3）边界</strong></p>
+<ul>
+<li>01：<code>n = 1</code>，<code>3 1 1</code> 查询自己、<code>1 1 1</code> 合并同一集合（<code>fx == fy</code> 不该 update）、<code>2 0</code> 回初始再问一次。</li>
+<li>02：<code>n = 2</code> 且两个点球号完全相同（答案是 1，不是 2——两个点抢同一个号）。</li>
+<li>03：<code>n = 2, m = 1</code> 单边查询（必 YES）。</li>
+<li>04：<code>m = 0</code> 且 <code>k = 5</code>（全空图，答案 <code>C(5,2) = 10</code>）；空组参与组队（官方样例2）；组内三角形冲突（官方样例3）。</li>
+</ul>
+<p><strong>4）最大规模</strong>（真跑，不是估算）</p>
+<table><thead><tr><th>题</th><th>规模</th><th>a 版耗时</th><th>b 版耗时</th><th>备注</th></tr></thead><tbody>
+<tr><td>01</td><td><code>n = 1e5, m = 2e5</code>（先加满 <code>n-1</code> 条链边，其余随机 1/2/3 混排）</td><td>0.29 s</td><td>0.31 s</td><td>节点池 <code>cnt = 4753666 / 8000001</code>，余量 41%</td></tr>
+<tr><td>02</td><td><code>n = 2e5</code> 深链</td><td>0.09 s</td><td>0.06 s</td><td>另断言答案单调不减、每次最多 <code>+1</code>、不超过已走点数</td></tr>
+<tr><td>03</td><td><code>n = 1e5, m = 2e5, q = 1e5</code>（先造生成树保证连通）</td><td>0.15 s</td><td>0.10 s</td><td>故意让 5e4 条查询只抽 MST 的边，断言<strong>全部 YES</strong></td></tr>
+<tr><td>04</td><td><code>n = m = k = 1e5</code></td><td>0.05 s</td><td>0.03 s</td><td>两版答案 <code>4999950000</code>，等于 <code>C(1e5,2)</code>（随机稀疏图全合法）</td></tr>
+</tbody></table>
+<p>两版在每个规模上都逐位一致；<code>tests.cpp</code> 任意一处不符合就 <code>FAIL: ...</code> 并退出，最终打印 <code>all pass</code>。</p>
+<p><strong>5）记录一次自己踩的坑</strong>：<code>tests.cpp</code> 里题目4 的随机数据生成，最初写成「随机 <code>u, v</code>，<code>u == v</code> 就重抽」，</p>
+<p>而 <code>n</code> 可以取到 1——于是 <code>u == v</code> 恒成立，<code>i--</code> 死循环，整套测试跑到题目4 就卡住不动。</p>
+<p>改成 <code>nn == 1</code> 时直接空图。<strong>这类「随机数据生成器自身死循环」是自测里最容易被忽略的 bug</strong>，程序没错，测试框架错了。</p>
+<h3>本集小结</h3>
+<ul>
+<li>「可持久化」和「可撤销」是同一件事的两种做法：<strong>前者不改只新建，后者改了留账</strong>。共同代价是<strong>放弃路径压缩</strong>，只靠按 size 合并压树高。</li>
+<li>可持久化并查集 = 讲解 157 的可持久化数组 + 并查集；<code>father</code> 和 <code>siz</code> 两棵树<strong>共用 <code>ls/rs/val</code></strong>，因为节点编号天然不同。每次合并固定 2 次 update，节点池按 <code>2 × m × log n</code> 估。</li>
+<li>可撤销并查集的配方固定三条：<strong>不路径压缩 + 按 size 合并 + <code>(fx, fy)</code> 压栈</strong>；<code>siz</code>（或 <code>edgeCnt</code>）必须成对加减。</li>
+<li>本集最值钱的套路：<strong>同权边组内试探、成环即撤</strong>（题目3）。Kruskal 的单调性让「<code>&lt; w</code> 的边永久并、<code>= w</code> 的边临时并再撤」成为可能。</li>
+<li>二分图 = 拆点并查集（<code>u</code> / <code>u + n</code>），<code>find(u) == find(v)</code> 就是奇环（题目4）；把「自己就冲突的组」先删掉再算 <code>C(k,2)</code>，思路很干净。</li>
+<li>下一集 <strong>166 线段树分治（上）</strong>：可撤销并查集在这里退化成工具——分治区间挂边，dfs 进入时合并、回溯时撤销，正是本集题目2 那个「进门/出门成对」的放大版。</li>
+</ul></div><nav style="margin-top:34px;padding-top:14px;border-top:1px solid var(--line)"><a href="../路线.html">← 学习路线</a> <a href="class164.html">← 上一集</a> <a href="class166.html">下一集 →</a></nav></div></body></html>

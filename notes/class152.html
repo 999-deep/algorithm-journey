@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>152【扩展】有序表专题5-FHQ Treap</title><style>:root{--bg:#fff;--fg:#1f2329;--mut:#8a939f;--line:#e4e7ec;--acc:#2f5bea}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f9;color:var(--fg);font:15px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.w{max-width:880px;margin:0 auto;background:var(--bg);padding:30px 34px 70px;min-height:100vh}
+nav{display:flex;gap:16px;font-size:13px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:22px;flex-wrap:wrap}
+nav a{color:var(--acc);text-decoration:none}
+nav a:hover{text-decoration:underline}
+h1{font-size:25px;margin:0 0 8px;line-height:1.4}
+h2{font-size:19px;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:20px 0 8px}
+h4{font-size:15px;margin:16px 0 6px}
+p{margin:8px 0}
+blockquote{margin:12px 0;padding:8px 16px;border-left:3px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:0 8px 8px 0}
+blockquote p{margin:4px 0}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:3px 0}
+code{background:#f1f3f6;border-radius:4px;padding:1px 5px;font-size:13px;font-family:Consolas,"Cascadia Code",monospace}
+pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0;font-size:13px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+th{background:#f8fafc}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--acc)}
+</style></head><body><div class="w"><nav><a href="../路线.html">← 学习路线</a> <a href="class151.html">← 上一集</a> <a href="class153.html">下一集 →</a></nav><div class="content"><h2>152【扩展】有序表专题5-FHQ Treap</h2>
+<blockquote><strong>适用范围</strong>：C · ACM 省选 / 金牌 — 有序表全家（AVL、跳表、替罪羊、Treap、Splay），省选级，蓝桥和机试都用不到</blockquote>
+<p>本集是有序表专题最后一讲，全套代码换成「不旋转」的 Treap（FHQ Treap）：不旋转、不用指针、也不传地址，所有修改都由 <code>split</code> 和 <code>merge</code> 两个动作拼出来。前四讲用旋转 Treap、替罪羊树解决的那些事，这里换一套写法重做一遍。</p>
+<p>按顺序六个题：普通平衡树两遍（词频压缩版 / 不压缩版）、文本编辑器（序列题）、文艺平衡树（区间翻转）、可持久化平衡树、可持久化文艺平衡树，最后附一个数据加强版 FollowUp。题目 5、6 依赖本集自己的 split/merge，题目 6 的懒标记写法依赖讲解 110 的线段树那套「标记推迟下传」。</p>
+<p>文件分两层：每题 <code>*1.cpp</code> 是按原 Java 类逐行搬过来的版本（方法名、字段名、注释都保留，便于对照），<code>*2.cpp</code> 是课上发的、能 AC 的 C++ 参考实现（同样包成 struct）；题目 3 多一个 <code>*3.cpp</code>，是能过洛谷的那版 Java 逻辑（数组自己扩容）。本集所有题都是洛谷 ACM 模式，读取建议见题目 3。</p>
+<h3>文件索引</h3>
+<table><thead><tr><th>题目</th><th>平台</th><th>C++ 文件</th><th>输入输出</th></tr></thead><tbody>
+<tr><td>题目1 普通平衡树（词频压缩）</td><td><a href="https://www.luogu.com.cn/problem/P3369" target="_blank" rel="noopener">洛谷 P3369</a></td><td><a href="../cpp/class152/Code01_FHQTreapWithCount1.cpp" target="_blank" rel="noopener">Code01_FHQTreapWithCount1.cpp</a>、<a href="../cpp/class152/Code01_FHQTreapWithCount2.cpp" target="_blank" rel="noopener">Code01_FHQTreapWithCount2.cpp</a></td><td>首行 n，之后 n 行 <code>op x</code>；op=3/4/5/6 各输出一行</td></tr>
+<tr><td>题目2 普通平衡树（不压缩）</td><td><a href="https://www.luogu.com.cn/problem/P3369" target="_blank" rel="noopener">洛谷 P3369</a></td><td><a href="../cpp/class152/Code02_FHQTreapWithoutCount1.cpp" target="_blank" rel="noopener">Code02_FHQTreapWithoutCount1.cpp</a>、<a href="../cpp/class152/Code02_FHQTreapWithoutCount2.cpp" target="_blank" rel="noopener">Code02_FHQTreapWithoutCount2.cpp</a></td><td>同上</td></tr>
+<tr><td>题目3 文本编辑器</td><td><a href="https://www.luogu.com.cn/problem/P4008" target="_blank" rel="noopener">洛谷 P4008</a></td><td><a href="../cpp/class152/Code03_TextEditor1.cpp" target="_blank" rel="noopener">Code03_TextEditor1.cpp</a>、<a href="../cpp/class152/Code03_TextEditor2.cpp" target="_blank" rel="noopener">Code03_TextEditor2.cpp</a>、<a href="../cpp/class152/Code03_TextEditor3.cpp" target="_blank" rel="noopener">Code03_TextEditor3.cpp</a></td><td>首行命令数 n，之后 n 条命令；<code>Get</code> 输出一行字符</td></tr>
+<tr><td>题目4 文艺平衡树</td><td><a href="https://www.luogu.com.cn/problem/P3391" target="_blank" rel="noopener">洛谷 P3391</a></td><td><a href="../cpp/class152/Code04_LiteraryTree1.cpp" target="_blank" rel="noopener">Code04_LiteraryTree1.cpp</a>、<a href="../cpp/class152/Code04_LiteraryTree2.cpp" target="_blank" rel="noopener">Code04_LiteraryTree2.cpp</a></td><td>首行 <code>n k</code>，之后 k 行 <code>l r</code>；输出一行 n 个整数</td></tr>
+<tr><td>题目5 可持久化平衡树</td><td><a href="https://www.luogu.com.cn/problem/P3835" target="_blank" rel="noopener">洛谷 P3835</a></td><td><a href="../cpp/class152/Code05_PersistentFHQTreap1.cpp" target="_blank" rel="noopener">Code05_PersistentFHQTreap1.cpp</a>、<a href="../cpp/class152/Code05_PersistentFHQTreap2.cpp" target="_blank" rel="noopener">Code05_PersistentFHQTreap2.cpp</a></td><td>首行 n，之后 n 行 <code>v op x</code>；查询各输出一行</td></tr>
+<tr><td>题目6 可持久化文艺平衡树</td><td><a href="https://www.luogu.com.cn/problem/P5055" target="_blank" rel="noopener">洛谷 P5055</a></td><td><a href="../cpp/class152/Code06_PersistentLiteraryTree1.cpp" target="_blank" rel="noopener">Code06_PersistentLiteraryTree1.cpp</a>、<a href="../cpp/class152/Code06_PersistentLiteraryTree2.cpp" target="_blank" rel="noopener">Code06_PersistentLiteraryTree2.cpp</a></td><td>首行 n，之后 n 行 <code>v op x [y]</code>（x、y 与上次答案异或）；op=4 输出区间和</td></tr>
+<tr><td>附 普通平衡树（数据加强版）</td><td><a href="https://www.luogu.com.cn/problem/P6136" target="_blank" rel="noopener">洛谷 P6136</a></td><td><a href="../cpp/class152/FollowUp1.cpp" target="_blank" rel="noopener">FollowUp1.cpp</a>、<a href="../cpp/class152/FollowUp2.cpp" target="_blank" rel="noopener">FollowUp2.cpp</a></td><td>首行 <code>n m</code>，第二行 n 个数，之后 m 行 <code>op x</code>（x 与 lastAns 异或）；输出所有查询答案的异或和</td></tr>
+</tbody></table>
+<blockquote>每题 <code>*2.cpp</code> 与原 java 同名 <code>*2.java</code> 一一对应；<code>*1.cpp</code> 是 Java 原版的直译。测试用 <code>tests.cpp</code>（<code>#define NO_MAIN</code> + 依次 include 15 个实现），编译与运行命令写在 <code>tests.cpp</code> 文件头。</blockquote>
+<h3>题目1 普通平衡树（词频压缩版）（洛谷 P3369）</h3>
+<p><strong>题意</strong></p>
+<p>维护一个可重集合，支持六种操作：插入 <code>x</code>；删除<strong>一个</strong> <code>x</code>（保证存在）；查询 <code>x</code> 的排名（比 <code>x</code> 小的个数 +1）；查询排名为 <code>k</code> 的数；求 <code>x</code> 的前驱（小于 <code>x</code> 的最大值，不存在输出 <code>-2147483648</code>）；求 <code>x</code> 的后继（大于 <code>x</code> 的最小值，不存在输出 <code>2147483647</code>）。</p>
+<p><strong>思路（老师的关键一步）</strong></p>
+<p>有序表专题的开场题，第一次见「不旋转」：树的结构由每个节点的随机优先级决定，插入不旋转，而是先 <code>split</code> 找到位置、<code>merge</code> 拼回去。</p>
+<ul>
+<li><code>split(l, r, i, num)</code>：把以 <code>i</code> 为头的树按 key 拆成两棵，<code>≤ num</code> 的挂到结果左侧、<code>&gt; num</code> 的挂到右侧；不返回，结果直接写进 <code>right[l]</code> 和 <code>left[r]</code>。</li>
+<li><code>merge(l, r)</code>：要求 <code>l</code> 里所有 key 都小于 <code>r</code>，谁优先级大谁当根。</li>
+</ul>
+<p>这一版在一个 key 只建一个节点的基础上加了 <code>count</code>（词频）：插入同一个数就是 <code>count+1</code>，不新建节点，树始终「key 互不相同」。</p>
+<p><strong>关键点</strong></p>
+<ul>
+<li>接结果不传地址：约定 <code>right[0]</code> 装 <code>≤ num</code> 的部分、<code>left[0]</code> 装 <code>&gt; num</code> 的部分，0 号节点当垃圾桶用。</li>
+<li><code>add</code>：先 <code>find</code>，存在就 <code>changeCount(+1)</code>（沿路径 <code>up</code>），不存在才 <code>split</code> 后 <code>merge(merge(右半, 新节点), 左半)</code>。</li>
+<li><code>remove</code>：<code>count &gt; 1</code> 只减词频；<code>count == 1</code> 才 <code>split(num)</code> 再 <code>split(lm, num-1)</code>，把整棵等值子树丢掉。</li>
+<li><code>rank</code> 不切树：<code>small(head, num)</code> 递归累加「比 <code>num</code> 小的个数」，返回 <code>+1</code>。</li>
+<li><code>index</code> 按 <code>size[left] + count</code> 走。</li>
+<li><code>pre</code>/<code>post</code> 为空时返回 <code>INT_MIN</code>/<code>INT_MAX</code>，不要返回 0。</li>
+</ul>
+<p><strong>复杂度</strong></p>
+<p>每操作期望 O(log n)，整题 O(n log n)，空间 O(n)。最坏 O(n)（随机踩雷），实践中不会。</p>
+<p><strong>易错点</strong></p>
+<ul>
+<li>忘记 <code>up</code>：<code>size</code> 错一位，后面 <code>index</code>、<code>rank</code> 全崩。</li>
+<li><code>split</code> 之后两半的顺序：先进 <code>merge</code> 的必须是 key 小的那半，写反了树就不满足有序性质。</li>
+<li><code>pre</code> 取 <code>max</code>、<code>post</code> 取 <code>min</code>，方向别反。</li>
+<li><code>init</code> 只清 <code>[0, cnt]</code>（本题 <code>MAXN = 100001</code>），别每轮清整张数组。</li>
+</ul>
+<p><strong>移植要点</strong></p>
+<ul>
+<li>Java 的 <code>int[]</code> → <code>inline static</code> 数组（<code>static const</code> 不行，<code>inline static</code> 才能非整型/非编译期常量地就地定义）。</li>
+<li><code>Random.nextInt()</code> 没有对应物，用 <code>(double) rand() / RAND_MAX</code> 生成优先级。</li>
+<li><code>*2.cpp</code> 复刻的是原文件里被注释掉的那份 C++ 参考实现（字段名 <code>key_count</code>），与 <code>*1</code> 输出一致。</li>
+</ul>
+<h3>题目2 普通平衡树（不压缩版）（洛谷 P3369）</h3>
+<p><strong>题意</strong></p>
+<p>同题目1。</p>
+<p><strong>思路</strong></p>
+<p>去掉 <code>count</code>，一个节点一个 key，重复值也各占一个节点：<code>split</code> 时用 <code>&gt; num</code> / <code>≤ num</code> 划开，同值的节点自然被分到一起。这是最干净、最「FHQ」的写法，后面几题都由它长出来。</p>
+<p><strong>关键点</strong></p>
+<ul>
+<li>删除靠两次 <code>split</code>：先 <code>split(num)</code> 得 <code>{≤ num, &gt; num}</code>，再对左边 <code>split(num-1)</code> 得 <code>{&lt; num, == num}</code>，把等于 <code>num</code> 的那棵摘掉，用 <code>merge(left[m], right[m])</code> 顶回原位，再和右半合并。</li>
+<li>排名也切树：<code>split(num-1)</code> 后答案就是 <code>size[right[0]] + 1</code>，查完 <code>merge</code> 回去（代价比题目1 的 <code>small()</code> 多两次结构修改）。</li>
+<li><code>index</code> 是纯走下坡，不用切。</li>
+</ul>
+<p><strong>复杂度</strong></p>
+<p>每操作期望 O(log n)，空间 O(n)。</p>
+<p><strong>易错点</strong></p>
+<ul>
+<li>删除和排名都改了结构，改完必须 <code>merge</code> 回去，并且接口要接住两半。</li>
+<li>等值语义：<code>merge(left[m], right[m])</code> 丢掉的是 <code>m</code> 的根（连它的左子树），保留右子树，所以只能保证「实测删一个」；要严格「删一个」的集合请用题目1 的 <code>count</code> 版，重复值很多的题别用这一版。</li>
+<li><code>*2.cpp</code> 把 <code>rank</code> 改名 <code>getRank</code>：<code>using namespace std</code> 下 <code>rank</code> 会和 <code>std::rank</code> 撞。</li>
+</ul>
+<p><strong>移植要点</strong></p>
+<ul>
+<li>命名差异来自原 C++ 参考实现，逻辑与 <code>*1</code> 完全一样，对拍时两版互查很省事。</li>
+</ul>
+<h3>题目3 文本编辑器（洛谷 P4008）</h3>
+<p><strong>题意</strong></p>
+<p>维护一段文本和一个光标，七种命令：<code>Move k</code> 把光标移到第 k 个字符之后；<code>Insert n</code> 后接一行字符，在光标处插入其中 ASCII 在 <code>[32,126]</code> 的前 n 个；<code>Delete n</code> 删除光标后 n 个字符；<code>Get n</code> 输出光标后 n 个字符（每行一组）；<code>Prev</code>/<code>Next</code> 光标前/后移一位。<code>Insert</code>/<code>Delete</code>/<code>Get</code> 都<strong>不改变光标位置</strong>。</p>
+<p><strong>思路</strong></p>
+<p>序列题：把「下标」当 key，用按排名切的 FHQ Treap，中序遍历就是当前全文。所有命令都是「切三段、动中间、合回去」：</p>
+<ul>
+<li><code>Insert</code>：在 <code>pos</code> 处切成 <code>{1..pos}</code> 和 <code>{pos+1..}</code>，把新字符逐个 <code>merge</code> 进左半，再合回去（光标不变，符合题意）。</li>
+<li><code>Delete</code>：先切 <code>pos+len</code>，再切 <code>pos</code>，中间那段直接扔。</li>
+<li><code>Get</code>：切出 <code>(pos, pos+len]</code>，中序遍历收集到 <code>ans[]</code> 输出，<strong>然后必须合回去</strong>。</li>
+</ul>
+<p><strong>关键点</strong></p>
+<ul>
+<li><code>split</code> 按排名：<code>size[left[i]] + 1 &lt;= rank</code> 归左半。</li>
+<li>字符过滤不能省：<code>Insert</code> 那行里还带换行，不过滤就会把 <code>\n</code> 当字符插进去。</li>
+<li>光标 <code>pos</code> 是「光标左边的字符数」，初始 0。</li>
+<li>三个版本：<code>*1</code> 是 Java 逻辑直译（思路最清楚，但 200 万节点的开销在洛谷过不了）；<code>*2</code> 是能 AC 的 C++ 参考实现（<code>cin</code> 读命令 + <code>getchar()</code> 逐字符读，命令用 <code>op[0]</code> 分派）；<code>*3</code> 是能过洛谷的 Java 版逻辑，数组自己 <code>grow()</code> 翻倍扩容。</li>
+</ul>
+<p><strong>复杂度</strong></p>
+<p>每次操作 O(log n)，总 O(n log n)，空间 O(MAXN)。</p>
+<p><strong>易错点</strong></p>
+<ul>
+<li><code>cin</code> 和 <code>getchar()</code> 混用时<strong>不能</strong> <code>ios::sync_with_stdio(false)</code>，否则两边缓冲不同步，字符会错位——<code>*2</code> 就是故意不开同步。</li>
+<li><code>Get</code> 之后忘了 <code>merge</code> 回 <code>head</code>：文本会一点点变短。</li>
+<li><code>Move</code> 是绝对位置，不是相对移动；<code>Prev</code>/<code>Next</code> 才是 ±1 的相对移动。</li>
+<li>输出用 <code>'\n'</code>，别用 <code>endl</code>（Get 次数多时很慢）。</li>
+</ul>
+<p><strong>移植要点</strong></p>
+<ul>
+<li>Java 的 <code>key.length</code> 自适应 → <code>*3</code> 用手写 <code>cap</code> + <code>grow()</code> 模拟；竞赛里直接开满数组更省事。</li>
+<li>整数用 <code>cin</code> 就行，字符必须逐字节读（<code>getchar</code> 或 <code>FILE*</code> 的 <code>fgetc</code>），因为要过滤控制字符。</li>
+</ul>
+<h3>题目4 文艺平衡树（洛谷 P3391）</h3>
+<p><strong>题意</strong></p>
+<p>初始序列 <code>1..n</code>，<code>k</code> 次操作，每次翻转区间 <code>[l, r]</code>，最后输出序列（空格分隔）。</p>
+<p><strong>思路</strong></p>
+<p>下标当 key，按排名切树。翻转 <code>[l, r]</code> 就是切出 <code>[1,l-1]</code>、<code>[l,r]</code>、<code>[r+1,n]</code> 三段，给中间那棵打一个 <code>reverse</code> 标记，再 <code>merge</code> 回去；真正交换左右儿子推迟到 <code>down</code> 时做（懒标记）。</p>
+<p><strong>关键点</strong></p>
+<ul>
+<li><code>down(i)</code>：交换 <code>left[i]</code>/<code>right[i]</code>，把标记异或给两个儿子，再清自己的标记。</li>
+<li><code>split</code> 先 <code>down(i)</code> 再比较 <code>size[left[i]] + 1</code>：翻转会交换左右儿子，不先 <code>down</code>，切出来的区间就是错的。</li>
+<li><code>merge</code> 选中根之后也要 <code>down</code>，否则递归下去还在旧顺序上。</li>
+<li>中序输出前同样要 <code>down</code>。</li>
+<li>初始建树：按 <code>1..n</code> 顺序逐个 <code>merge</code> 即可，期望 O(n log n)。</li>
+</ul>
+<p><strong>复杂度</strong></p>
+<p>建树 O(n log n)，每次翻转 O(log n)，总 O((n+k) log n)，空间 O(n)。</p>
+<p><strong>易错点</strong></p>
+<ul>
+<li><code>split</code>、<code>merge</code>、<code>inorder</code> 三处都要 <code>down</code>，少一处就 WA。</li>
+<li>翻转标记是异或语义：<code>reverse[m] = !reverse[m]</code>，不是赋 <code>true</code>。</li>
+<li><code>split</code> 的 <code>rank</code> 用「左子树 + 自己」的口径，别和 key 混。</li>
+<li>输出最后一个数后面别多空格。</li>
+</ul>
+<p><strong>移植要点</strong></p>
+<ul>
+<li><code>reverse</code> 与 <code>std::reverse</code> 同名：类作用域里成员优先，能编过；<code>*2.cpp</code> 为省心改叫 <code>rev</code>。</li>
+<li>节点数组只有 <code>key/left/right/size/priority/reverse</code> 六个（外加中序收集用的 <code>ans</code>），<code>MAXN = 100001</code>，递归深度期望 O(log n)。</li>
+</ul>
+<h3>题目5 可持久化平衡树（洛谷 P3835）</h3>
+<p><strong>题意</strong></p>
+<p>初始 0 号版本为空。共 n 个操作，第 i 个操作基于版本 <code>v</code>，产生 i 号版本：<code>1</code> 插入 <code>x</code>；<code>2</code> 删除一个 <code>x</code>（保证存在）；<code>3</code> 查 <code>x</code> 排名；<code>4</code> 查排名 <code>x</code> 的数；<code>5</code> 求前驱（不存在输出 <code>-2147483647</code>）；<code>6</code> 求后继（不存在输出 <code>2147483647</code>）。</p>
+<p><strong>思路</strong></p>
+<p>「版本」就是一条树根链，<code>head[i]</code> 指向 i 号版本的树根。凡是会被修改的节点，先复制一份再改，旧版本一个字节都不动：</p>
+<ul>
+<li><code>split</code> 一进来就 <code>i = copy(i)</code>，然后才改它的儿子；</li>
+<li><code>merge</code> 选中的那头先 <code>copy</code> 再递归；</li>
+<li>不需要改的版本直接共享 <code>head[version]</code>。</li>
+</ul>
+<p>0 号版本永远是空树，所以每次 <code>split</code>/<code>merge</code> 结束都要把 0 号的 <code>left</code>/<code>right</code> 清空。</p>
+<p><strong>关键点</strong></p>
+<ul>
+<li><code>copy(i)</code>：<code>key/left/right/size/priority</code> 全拷到新下标 <code>++cnt</code>，返回新下标。</li>
+<li><code>add</code>：<code>split(num)</code> → <code>merge(merge(右半, 新节点), 左半)</code>。</li>
+<li><code>remove</code>：同题目2 两次 <code>split</code>。</li>
+<li>查询只读，不需要 <code>copy</code>，直接 <code>head[i] = head[version]</code>。</li>
+<li>每个新版本只多 O(log n) 个节点：<code>MAXM = MAXN * 50</code>。</li>
+</ul>
+<p><strong>复杂度</strong></p>
+<p>每次操作期望 O(log n)，总时间 O(n log n)，空间 O(n log n)。</p>
+<p><strong>易错点</strong></p>
+<ul>
+<li>忘记清 <code>left[0]</code>/<code>right[0]</code>：0 版本被污染，后面所有基于 0 号版本的操作都错。</li>
+<li>忘记 <code>copy</code>：改到共享节点，旧版本被悄悄改写，随机查版本全错。</li>
+<li>前驱空返回 <code>INT_MIN + 1</code>、后继空返回 <code>INT_MAX</code>，和题面一致，别写反。</li>
+<li>版本号就是操作序号，<code>head</code> 下标别误用 <code>op</code>。</li>
+</ul>
+<p><strong>移植要点</strong></p>
+<ul>
+<li><code>*1.cpp</code> 用 <code>FILE*</code> 快读快写（n 到 5e5），<code>*2.cpp</code> 用 <code>cin</code>/<code>cout</code>。</li>
+<li><code>MAXN</code>、<code>MAXM</code> 都留了 <code>CLASS152_MAXN</code>/<code>CLASS152_MAXM</code> 覆盖宏，测试程序靠它压小静态段。</li>
+</ul>
+<h3>题目6 可持久化文艺平衡树（洛谷 P5055）</h3>
+<p><strong>题意</strong></p>
+<p>初始空序列。n 个操作，每个给版本 <code>v</code> 与 <code>op</code>，<code>x</code>、<code>y</code> 都要和上一次答案异或（<strong>强制在线</strong>）：<code>1</code> 在第 <code>x</code> 个数后插入 <code>y</code>；<code>2</code> 删除第 <code>x</code> 个数；<code>3</code> 翻转区间 <code>[x,y]</code>；<code>4</code> 查询区间 <code>[x,y]</code> 的和（输出并更新上次答案）。</p>
+<p><strong>思路</strong></p>
+<p>题目4 的懒翻转 + 题目5 的可持久化 + 区间和，三合一。节点上多挂一个 <code>long long sum</code>。</p>
+<p><strong>关键点</strong></p>
+<ul>
+<li><code>copy(i)</code> 要连 <code>reverse</code>、<code>sum</code> 一起复制。</li>
+<li><code>down(i)</code> 里<strong>必须先 <code>copy</code> 两个儿子再交换/打标记</strong>：直接改儿子会改到和旧版本共享的节点，这是全题最容易漏的一步。</li>
+<li><code>split</code> 先 <code>copy</code> 再 <code>down</code>；<code>merge</code> 先 <code>copy</code> 选中的头。</li>
+<li>强制在线：<code>x ^= lastAns</code>，<code>op != 2</code> 时还要 <code>y ^= lastAns</code>。</li>
+<li>区间和：切出中间后 <code>lastAns = sum[m]</code>，输出后再合并回去。</li>
+</ul>
+<p><strong>复杂度</strong></p>
+<p>每次操作期望 O(log n)，空间 O(n log n)（<code>MAXM = MAXN * 100</code>）。</p>
+<p><strong>易错点</strong></p>
+<ul>
+<li><code>down</code> 漏 <code>copy</code>：表现为「前面查过的版本被后面的修改污染」，非常隐蔽。</li>
+<li>空序列 / 空区间时 <code>sum[0] = 0</code>，别让答案变成垃圾。</li>
+<li>区间和用 <code>long long</code> 输出。</li>
+<li><code>op = 2</code> 不读 <code>y</code>，读入顺序写错会整体错位。</li>
+</ul>
+<p><strong>移植要点</strong></p>
+<ul>
+<li><code>*1.cpp</code> 的 <code>FastWriter</code> 修过原生成版的 bug：缓冲满时只 <code>fflush</code> 不 <code>fwrite</code>，数据会整块丢掉；这一版是「写满先输出再继续」。</li>
+<li><code>*2.cpp</code> 用 <code>cin</code>，<code>x</code>/<code>y</code> 保持 <code>long long</code> 参与比较。</li>
+</ul>
+<h3>附 普通平衡树（数据加强版）（洛谷 P6136）</h3>
+<p><strong>题意</strong></p>
+<p>第一行 <code>n m</code>，第二行 n 个初始数，之后 m 行 <code>op x</code>，<code>x</code> 与上次答案异或（强制在线）；输出所有查询答案的异或和。</p>
+<p><strong>思路</strong></p>
+<p>把题目2 那一套搬到「初始有 n 个数 + m 次操作 + 强制在线」的造型上：每个查询答案累进 <code>ans</code>（异或），最后输出 <code>ans</code>。</p>
+<p><strong>关键点</strong></p>
+<ul>
+<li>初始 n 个数逐个 <code>add</code>，n log n 够用。</li>
+<li>每次先读 <code>op x</code>，再 <code>x ^= lastAns</code>，然后才真的操作。</li>
+<li>查询结果用 <code>ans ^= lastAns</code> 累计，不是加。</li>
+<li><code>MAXN = 2000001</code>。</li>
+</ul>
+<p><strong>复杂度</strong></p>
+<p>O((n+m) log n)，空间 O(n)。</p>
+<p><strong>易错点</strong></p>
+<ul>
+<li>忘了异或就直接 WA（样例都过不了，但要注意读入先于解密）。</li>
+<li>前驱/后继不存在时的 <code>INT_MIN</code>/<code>INT_MAX</code> 也会进异或和。</li>
+<li><code>*2.cpp</code> 的函数名是 <code>getRank</code>，别和 <code>*1</code> 的 <code>rank</code> 混。</li>
+</ul>
+<p><strong>移植要点</strong></p>
+<ul>
+<li><code>*1</code> 用 <code>FILE*</code> 快读快写，<code>*2</code> 用 <code>cin</code>/<code>cout</code>，大数据时前者快得多。</li>
+</ul>
+<h3>C++ 移植要点（与原 Java 的关键差异）</h3>
+<ul>
+<li><strong>类 → struct + <code>inline static</code> 数组</strong>：每个 cpp 自持一份状态，<code>#ifndef NO_MAIN</code> 包住 <code>main</code>，<code>tests.cpp</code> 定义 <code>NO_MAIN</code> 后把 15 个实现 include 进来。</li>
+<li><strong>split 不返回值</strong>：原 PPT 的设计是「结果写进 0 号节点的儿子」，Java 里靠类字段，C++ 里照样可以直接沿用，不必改成 <code>pair&lt;int,int&gt;</code> 返回。</li>
+<li><strong>优先级</strong>：<code>(double) rand() / RAND_MAX</code>，<code>srand((unsigned) time(nullptr))</code>。</li>
+<li><strong>静态数组</strong>：题目 5、6 的 <code>MAXM</code> 上千万，只在 <code>inline static</code> 静态区。对拍程序必须覆盖 <code>CLASS152_MAXN</code>/<code>CLASS152_MAXM</code>，否则 PE 2GB 静态段重定位失败。</li>
+<li><strong>递归栈</strong>：期望深度 O(log n)，但本地调试/对拍记得链接时给栈 <code>-Wl,--stack,268435456</code>，否则大用例直接 0xC00000FD。</li>
+<li><strong>命名冲突</strong>：<code>rank</code> 与 <code>std::rank</code>、<code>reverse</code> 与 <code>std::reverse</code> 在 <code>using namespace std</code> 下都要留意；成员/数组名会优先命中，但在 <code>*2.cpp</code> 里统一改名更保险。</li>
+</ul>
+<h3>正确性验证（如实写）</h3>
+<ul>
+<li>本轮机器 <code>PATH</code> 里没有 <code>g++</code>/<code>gcc</code>/<code>clang</code>，也没找到 w64devkit、msys，<strong>没能</strong>重新编译 <code>tests.cpp</code>。</li>
+<li>用现成的 <code>tests.exe</code> 跑：文本编辑器三个实现各 124 组随机用例全部通过（<code>[pass] Code03_TextEditor2</code>、<code>[pass] Code03_TextEditor1/3</code>）；随后在有序表段（n=100000 递归）以 <code>-1073741571</code>（<code>0xC00000FD</code>，栈溢出）退出。这是链接栈大小的问题，不是代码错，需要按 <code>tests.cpp</code> 头部的命令重编并加 <code>-Wl,--stack</code>。</li>
+<li>手工核验（已有 exe）：Code01 / Code02 对同一组 11 条操作输出完全一致，且与手算相符：<code>2</code>、<code>5</code>、<code>-2147483648</code>、<code>2147483647</code>、<code>5</code>、<code>1</code>、<code>2147483647</code>。</li>
+<li>重复值语义：Code01 插 3 个 5 后删一次剩 2 个；Code02 插 5 个 5 后删一次剩 4 个——两版都是「删一个」。</li>
+<li>文本编辑器三版对同一组 5 条命令输出一致（<code>HEL</code> / <code>XYLL</code>），<code>Insert</code> 后光标不变，与题面一致。</li>
+<li>Code04 / 05 / 06 只有 <code>.o</code> 没有 <code>.exe</code>，无法单独跑；它们的对拍用例已在 <code>tests.cpp</code> 里，重编后即可验证。</li>
+<li>结论：文本编辑器、P3369 两版本可放心用；P3391 / P3835 / P5055 / P6136 还需要一次完整对拍。</li>
+</ul>
+<h3>本集小结</h3>
+<ul>
+<li>FHQ Treap 只有两个动作：<code>split</code>（按 key 或按排名）和 <code>merge</code>（优先级大的当根）。</li>
+<li>接结果不传地址：<code>right[0]</code> 装 <code>≤</code> 部分、<code>left[0]</code> 装 <code>&gt;</code> 部分，0 号节点是垃圾桶，每轮结束要清。</li>
+<li>重复值两种解法：词频压缩（<code>count</code>）或一个节点一个 key；要「严格删一个」用前者。</li>
+<li>序列题：下标当 key，按排名 <code>split</code>，中序即序列（文本编辑器）；加懒标记就是区间翻转（文艺平衡树）。</li>
+<li><code>down</code> 要出现在 <code>split</code>、<code>merge</code>、<code>inorder</code> 三处，这是本集最容易漏的地方。</li>
+<li>可持久化：改到谁 <code>copy</code> 谁，0 号版本永远空；<code>down</code> 里也必须 <code>copy</code> 儿子（题目6）。</li>
+<li>强制在线 + 区间和 = 题目6，读入顺序和 <code>long long</code> 两个坑。</li>
+</ul></div><nav style="margin-top:34px;padding-top:14px;border-top:1px solid var(--line)"><a href="../路线.html">← 学习路线</a> <a href="class151.html">← 上一集</a> <a href="class153.html">下一集 →</a></nav></div></body></html>

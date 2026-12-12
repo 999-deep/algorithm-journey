@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>057【必备】并查集-下</title><style>:root{--bg:#fff;--fg:#1f2329;--mut:#8a939f;--line:#e4e7ec;--acc:#2f5bea}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f9;color:var(--fg);font:15px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.w{max-width:880px;margin:0 auto;background:var(--bg);padding:30px 34px 70px;min-height:100vh}
+nav{display:flex;gap:16px;font-size:13px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:22px;flex-wrap:wrap}
+nav a{color:var(--acc);text-decoration:none}
+nav a:hover{text-decoration:underline}
+h1{font-size:25px;margin:0 0 8px;line-height:1.4}
+h2{font-size:19px;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:20px 0 8px}
+h4{font-size:15px;margin:16px 0 6px}
+p{margin:8px 0}
+blockquote{margin:12px 0;padding:8px 16px;border-left:3px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:0 8px 8px 0}
+blockquote p{margin:4px 0}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:3px 0}
+code{background:#f1f3f6;border-radius:4px;padding:1px 5px;font-size:13px;font-family:Consolas,"Cascadia Code",monospace}
+pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0;font-size:13px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+th{background:#f8fafc}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--acc)}
+</style></head><body><div class="w"><nav><a href="../路线.html">← 学习路线</a> <a href="class056.html">← 上一集</a> <a href="class058.html">下一集 →</a></nav><div class="content"><h2>057【必备】并查集-下</h2>
+<blockquote><strong>适用范围</strong>：A · 考研机试 / 蓝桥 B 组省赛 — 并查集、洪水填充，机试基本必考</blockquote>
+<p>本集是并查集的第二讲，不再讲模板，而是讲<strong>「并查集的标签信息怎么用」</strong>。PPT 第一页原话：</p>
+<blockquote>并查集的小扩展：可以定制信息，并查集目前有多少个集合，以及给每个集合打上标签信息。</blockquote>
+<blockquote>注意：带权并查集、可持久化并查集、可撤销并查集，都是备战算法竞赛的同学必学的内容，这些内容会在【挺难】阶段的课程里安排讲述。</blockquote>
+<p>也就是说，本集的四道题都不是「问在不在一伙」，而是「一伙的这帮人整体具有什么属性」：</p>
+<ul>
+<li>题目1：一伙 = 同行/同列连成的一片石头，属性 = 这一片有几个石头；</li>
+<li>题目2：一伙 = 同一时刻临时连通的一批专家，属性 = 这一伙里有没有人知道秘密；</li>
+<li>题目3：一伙 = 已经用小点权连起来的点集，属性 = 集合最大值是谁、有几个；</li>
+<li>题目4：一伙 = 一片普通点，属性 = 这片普通点被几个感染源头「罩着」（0 个 / 1 个 / 多个）。</li>
+</ul>
+<p>四道题合起来就是一句话：<strong>并查集维护「谁是一伙」，标签数组维护「这伙人的性质」，合并时把标签一起合并。</strong></p>
+<h3>文件索引</h3>
+<table><thead><tr><th>题目</th><th>平台 / 题号</th><th>C++ 文件</th><th>输入输出</th></tr></thead><tbody>
+<tr><td>移除最多的同行或同列石头</td><td>LeetCode · 947</td><td><a href="../cpp/class057/Code01_MostStonesRemovedWithSameRowOrColumn.cpp" target="_blank" rel="noopener">Code01_MostStonesRemovedWithSameRowOrColumn.cpp</a></td><td>LeetCode 函数，<code>removeStones(stones)</code></td></tr>
+<tr><td>找出知晓秘密的所有专家</td><td>LeetCode · 2092</td><td><a href="../cpp/class057/Code02_FindAllPeopleWithSecret.cpp" target="_blank" rel="noopener">Code02_FindAllPeopleWithSecret.cpp</a></td><td>LeetCode 函数，<code>findAllPeople(n, meetings, first)</code></td></tr>
+<tr><td>好路径的数目</td><td>LeetCode · 2421</td><td><a href="../cpp/class057/Code03_NumberOfGoodPaths.cpp" target="_blank" rel="noopener">Code03_NumberOfGoodPaths.cpp</a></td><td>LeetCode 函数，<code>numberOfGoodPaths(vals, edges)</code>，另带课上例子的 demo</td></tr>
+<tr><td>尽量减少恶意软件的传播 II</td><td>LeetCode · 928</td><td><a href="../cpp/class057/Code04_MinimizeMalwareSpreadII.cpp" target="_blank" rel="noopener">Code04_MinimizeMalwareSpreadII.cpp</a></td><td>LeetCode 函数，<code>minMalwareSpread(graph, initial)</code></td></tr>
+</tbody></table>
+<p>本集四道题全是 LeetCode 模式（原 Java 里没有读输入的 main），所以四个 cpp 都保留原类名、提交时改 <code>Solution</code>；只有 Code03 保留了原作者的 <code>main</code>（打印课上两个例子的答案），C++ 里被搬进 <code>static void demo()</code>，再由 <code>#ifndef NO_MAIN</code> 里的 <code>main</code> 调用——这样 <code>tests.cpp</code> 用 <code>#define NO_MAIN</code> 包含它时不会撞上第二个 <code>main</code>。</p>
+<hr>
+<h3>题目1 移除最多的同行或同列石头（LeetCode 947）</h3>
+<p><strong>题目</strong>：n 块石头放在整数坐标点上，一个点最多一块石头。若某块石头的<strong>同行或同列</strong>上还有别的石头，它就可以被移除。求最多能移除多少块。</p>
+<p><strong>思路推导（按原代码顺序）</strong>：</p>
+<p>先把「石头」看成点，把「同行/同列」看成边：同一行（或同一列）的任意两块石头之间都有边，于是<strong>同一行/同一列的所有石头构成一个完全图</strong>。在一个连通块里，只要还剩两块以上，就一定能找到一块「同行或同列还有别人」的石头把它删掉；一路删下去，每个连通块最后必然只剩 1 块。所以：</p>
+<pre><code>答案 = n − 连通块个数</code></pre>
+<p>原代码不真的建图（n 最大 1000，两两判同行同列是 10^6，也能过，但没必要），而是用两张哈希表偷懒：</p>
+<ul>
+<li><code>rowFirst</code>：<code>key = 某一行</code>，<code>value = 这一行第一次遇到的石头编号</code>；</li>
+<li><code>colFirst</code>：同理，按列记。</li>
+</ul>
+<p>扫到第 i 块石头 <code>(row, col)</code> 时：</p>
+<ul>
+<li><code>rowFirst</code> 里没有 row → 它是这一行第一个来的，记下 <code>rowFirst[row] = i</code>；</li>
+<li>已经有 → 这一行前面那块石头编号是 <code>rowFirst[row]</code>，直接把 i 和它 <code>union</code>。</li>
+</ul>
+<p>因为同一行的石头两两相连，<strong>只需要跟「第一个代表」连一条边</strong>，就等价于连了这一行所有的边，边数从 O(n²) 降到 O(n)。列同理。最后 <code>sets</code> 就是连通块数，返回 <code>n - sets</code>。</p>
+<p><strong>状态定义</strong>：</p>
+<ul>
+<li><code>father[i]</code>：第 i 块石头所在集合的代表；</li>
+<li><code>sets</code>：当前还剩多少个集合，初始 n，每成功合并一次减一；</li>
+<li><code>rowFirst[r] / colFirst[c]</code>：该行/列第一次出现的石头编号（只作「连接锚点」用）。</li>
+</ul>
+<p><strong>转移（合并规则）</strong>：</p>
+<pre><code>if rowFirst 里有 row: union(i, rowFirst[row])
+else                  rowFirst[row] = i
+列同理。
+union 里 fx != fy 才 father[fx] = fy 并且 sets--。</code></pre>
+<p><strong>复杂度</strong>：时间 O(n·α(n))（哈希表均摊 O(1)），空间 O(n)。n ≤ 1000。</p>
+<p><strong>易错点</strong>：</p>
+<ol>
+<li><code>build</code> 里必须 <code>rowFirst.clear(); colFirst.clear();</code>，否则同一份代码被调用多次（tests 里就是几千次）会读到上一轮的残留；</li>
+<li><code>sets</code> 要在 build 里重置成 n，且只有<strong>真正合并成功</strong>才减一，<code>fx == fy</code> 时减了就错；</li>
+<li>返回的是 <code>n - sets</code>，不是 <code>sets</code>；</li>
+<li>原 Java 用 <code>containsKey</code> 判断，C++ 用 <code>count()</code>，不要写成 <code>rowFirst[row]</code>（会默认插入 0，把「不存在」和「第 0 块石头」混为一谈）。</li>
+</ol>
+<hr>
+<h3>题目2 找出知晓秘密的所有专家（LeetCode 2092）</h3>
+<p><strong>题目</strong>：n 个专家，<code>meetings[i] = [x, y, time]</code> 表示 x、y 在 time 时刻开会。专家 0 在时刻 0 把秘密告诉 <code>firstPerson</code>。开会时只要一方知道秘密，双方立刻都知道；<strong>同一时刻可以连续传播</strong>（A 在 10 点告诉 B，B 在 10 点的另一场会再告诉 C）。求最终所有知道秘密的人。</p>
+<p><strong>思路推导（按原代码顺序）</strong>：</p>
+<p>难点全在「同一时刻」这四个字：如果按会议一条一条处理，<code>(0,1,5)</code> 处理完 1 知道了，但 <code>(1,2,5)</code> 如果排在它前面就漏了；如果无脑按时间排序后一条条 union，又会把「5 点这一批里根本没接触到秘密的人」错误地并进秘密集合，导致下一时刻假传播。</p>
+<p>原作者的解法是<strong>按时刻分批 + 每批结束后拆掉没秘密的集合</strong>：</p>
+<ol>
+<li><code>build(n, first)</code>：每个人自成一个集合；<code>father[first] = 0</code>、<code>secret[0] = true</code>，即把「0 和 first 已经在时刻 0 开过会」这件事直接做掉。</li>
+<li>会议按 <code>time</code> 排序，用 <code>l..r</code> 框出<strong>时间完全相同</strong>的一段。</li>
+<li>这一段内先<strong>全部 union</strong>（<code>secret[fy] |= secret[fx]</code>，标签随手合并）——这一步把「同一时刻的传递闭包」一次性算完，不管会议在数组里什么顺序。</li>
+<li>再扫一遍这一段：对每个参会者 a、b，如果 <code>!secret[find(a)]</code> 就 <code>father[a] = a</code>，把它从「不知情的临时集合」里摘出来。作者注释原话：</li>
+</ol>
+<blockquote>有小的撤销行为，但这不是可撤销并查集，只是每一批没有知道秘密的专家重新建立集合而已。</blockquote>
+<p>   为什么不摘就会错：这一批里 A、B 开了会但都不知道秘密，若不拆，下一时刻 B 和知情者开会时会把 A 一起「带上」，而现实中 A 早已和 B 散会，没有传染链。</p>
+<ol>
+<li>所有批次处理完，<code>secret[find(i)]</code> 为真的人就是答案。</li>
+</ol>
+<p>这个「拆」是安全的：同一批里被 union 的每个人都作为某场会议的端点出现过，所以每个成员都会被扫到并各自还原成自己的代表；而整批都没秘密的集合本来就没有任何有效信息，拆散不丢东西。</p>
+<p><strong>状态定义</strong>：</p>
+<ul>
+<li><code>father[i]</code>：专家 i 所在集合代表（注意集合是「本时刻临时」的）；</li>
+<li><code>secret[root]</code>：<strong>只对代表有意义</strong>，表示这个集合里有没有人知道秘密；</li>
+<li>无 size、无 rank——本集这题只做扁平化。</li>
+</ul>
+<p><strong>转移</strong>：</p>
+<pre><code>union(x, y): fx = find(x); fy = find(y);
+             if (fx != fy) { father[fx] = fy; secret[fy] |= secret[fx]; }
+拆:  if (!secret[find(a)]) father[a] = a;</code></pre>
+<p><strong>复杂度</strong>：排序 O(m log m)，合并与拆 O(m·α)，收集答案 O(n·α)；空间 O(n)。n、m 均到 10^5，<code>MAXN = 100001</code>。</p>
+<p><strong>易错点</strong>：</p>
+<ol>
+<li><strong>必须先 union 完一整批再判断/拆</strong>，边 union 边拆会把同刻的链式传播（0-1、1-2 都在 10 点）判错；</li>
+<li><code>secret</code> 只维护在代表上，查询一律 <code>secret[find(x)]</code>，写 <code>secret[x]</code> 会读到过期的旧值；</li>
+<li>合并方向固定 <code>father[fx] = fy</code>，标签往 <code>fy</code> 上或；反过来也能过，但<strong>标签必须跟着新代表走</strong>；</li>
+<li><code>build</code> 里 <code>father[first] = 0</code> 之后，<code>secret[first]</code> 仍是 false，别以为它错了——<code>find(first) == 0</code>，秘密挂在 0 上；</li>
+<li>排序比较器：Java 写 <code>a[2] - b[2]</code>，C++ 必须写 <code>a[2] &lt; b[2]</code>（详见「移植要点」）。</li>
+</ol>
+<hr>
+<h3>题目3 好路径的数目（LeetCode 2421）</h3>
+<p><strong>题目</strong>：n 个点的树，<code>vals[i]</code> 是点权。好路径 = 两端点权相同，且路径上所有点的点权都不超过端点的点权。反向路径算同一条，单点也算。求条数。</p>
+<p><strong>思路推导（按原代码顺序）</strong>：</p>
+<p>原代码的核心不是并查集，而是<strong>排序</strong>，作者在注释里标了「课上重点讲这个核心排序」：</p>
+<blockquote>处理边的时候，依次从小节点往大节点处理。</blockquote>
+<blockquote>谁的值大，谁做代表节点。</blockquote>
+<p>把每条边按 <code>max(vals[a], vals[b])</code> 从小到大排序，然后依次 union。这样做的效果是：当处理到一条边时，所有「最大值比它小」的边都已经并完了，于是<strong>每个集合的代表恰好是集合里点权最大的那个点</strong>（值相等时随便挑一个，靠 <code>maxcnt</code> 记住有几个）。</p>
+<p>在这个不变式下，两个集合合并只有三种情况：</p>
+<ul>
+<li><code>vals[fx] &gt; vals[fy]</code>：fy 挂到 fx 下。此时<strong>不产生任何新好路径</strong>——跨集合的路径最大值在 fx 侧，而好路径要求两端都等于路径最大值，fy 侧的点权比 fx 小，端点值对不上；</li>
+<li><code>vals[fx] &lt; vals[fy]</code>：对称，fx 挂到 fy 下，同样不产生；</li>
+<li><code>vals[fx] == vals[fy]</code>：两边最大值相等，代表值都是 v。此时 fx 里的 v 点与 fy 里的 v 点之间，路径上所有点权都 ≤ v（因为整个合并过程就是按 max 递增做的，集合内所有点权都 ≤ 代表值），所以<strong>每一对 (fx 侧的 v 点, fy 侧的 v 点) 都是一条新的好路径</strong>，新增 <code>maxcnt[fx] * maxcnt[fy]</code> 条。合并后 <code>maxcnt[fx] += maxcnt[fy]</code>。</li>
+</ul>
+<p>答案从 <code>ans = n</code>（每个单点都是一条合法路径）开始累加。</p>
+<p><strong>状态定义</strong>：</p>
+<ul>
+<li><code>father[i]</code>：i 所在集合代表；<strong>不变式：<code>vals[father[i]]</code> 是集合内最大值</strong>；</li>
+<li><code>maxcnt[root]</code>：集合内「点权等于最大值」的点的个数（初始 1）；</li>
+<li><code>ans</code>：当前累计的好路径数。</li>
+</ul>
+<p><strong>转移</strong>：</p>
+<pre><code>vals[fx] &gt; vals[fy]  -&gt; father[fy] = fx;                 path = 0
+vals[fx] &lt; vals[fy]  -&gt; father[fx] = fy;                 path = 0
+vals[fx] == vals[fy] -&gt; path = maxcnt[fx]*maxcnt[fy];
+                        father[fy] = fx;
+                        maxcnt[fx] += maxcnt[fy];
+ans += path</code></pre>
+<p><strong>复杂度</strong>：边排序 O(n log n)，并查集 O(n·α)，总 O(n log n)；空间 O(n)。n ≤ 3·10^4。</p>
+<p><strong>易错点</strong>：</p>
+<ol>
+<li><strong>排序键是 <code>max(vals[a], vals[b])</code></strong>，不是 min、不是和、也不是端点值——写成 min 会让「大点先入集合」破坏代表=最大值的不变式；</li>
+<li><code>maxcnt</code> 只在「两边最大值相等」时累加；不等时把小的挂上去，<code>maxcnt</code> 不动（代表还是那个大值点，个数不变）；</li>
+<li>累乘要用 <code>int</code> 就够（3·10^4 的平方是 9·10^8 &lt; 2^31−1），但答案上限 <code>C(30000,2)+30000 ≈ 4.5·10^8</code>，也还在 int 内；**C++ 里写 <code>maxcnt[fx] * maxcnt[fy]</code> 时两个都是 int，别担心溢出**，但测试里的期望值用了 <code>long long</code> 算，避免写错；</li>
+<li><code>ans</code> 初值是 n（单点路径），漏了会少算 n；</li>
+<li>原 Java 的 <code>main</code> 里直接 <code>System.out.println(...)</code>，C++ 版本改成 <code>demo()</code>，输出 <code>17</code>、<code>27</code>（已用暴力核对过，见「正确性验证」）。</li>
+</ol>
+<hr>
+<h3>题目4 尽量减少恶意软件的传播 II（LeetCode 928）</h3>
+<p><strong>题目</strong>：n 个点的无向图（邻接矩阵），<code>initial</code> 是初始感染点。可以从 <code>initial</code> 里<strong>删掉一个点</strong>（连同它的所有连边一起删除），求删哪个点能让最终感染数最少；并列时返回编号最小的。</p>
+<p><strong>思路推导（按原代码顺序）</strong>：</p>
+<p>和上一题（928 的姊妹题 924）不同，这里删掉的点<strong>自身也消失</strong>，所以不能简单地把源头并进集合。原作者的建模非常干净：</p>
+<blockquote>集合一定只放普通点，源头点根本不参与集合，也不是元素！</blockquote>
+<p>第一步：把<strong>所有普通点</strong>（<code>!virus[i]</code>）之间的边 union 起来，得到一个一个「普通点连通块」，<code>size[root]</code> 记块大小。</p>
+<p>第二步：给每个块贴「源头标签」<code>infect[root]</code>：</p>
+<ul>
+<li>初始 −1，表示这个块目前没挨着任何感染源；</li>
+<li>某个源头 <code>sick</code> 邻接到的普通点所在块，若标签是 −1，就记成 <code>sick</code>；</li>
+<li>若已经是别的源头（且不是 −2），说明这个块被 ≥2 个源头同时罩着，改成 −2，<strong>永远救不回来</strong>（删一个源头，另一个还会感染它）；</li>
+<li>若标签恰好又是 <code>sick</code> 自己，什么也不做（同一个源头从多个邻居点重复访问同一块，很常见）。</li>
+</ul>
+<p>第三步：只有 <code>infect[root] &gt;= 0</code> 的块是「唯一源头罩着」的，删掉那个源头就能把<strong>整块</strong>救下来，于是 <code>cnts[infect[root]] += size[root]</code>。</p>
+<p>第四步：在 <code>initial</code> 里挑 <code>cnts</code> 最大的；并列取编号最小——原代码先 <code>sort(initial)</code>，然后只在 <code>cnts[i] &gt; max</code> 时更新，天然做到「相等不换人」。</p>
+<p><strong>状态定义</strong>：</p>
+<ul>
+<li><code>virus[i]</code>：i 是否是感染源（initial 成员）；</li>
+<li><code>father[i] / size[root]</code>：普通点并查集；</li>
+<li><code>infect[root]</code>：−1 无源头 / ≥0 唯一源头 / −2 多源头；</li>
+<li><code>cnts[s]</code>：删掉源头 s 能拯救的普通点数。</li>
+</ul>
+<p><strong>转移</strong>：</p>
+<pre><code>普通点-普通点边: union，size 累加
+源头 sick 的每个普通邻居 nb: fn = find(nb)
+    infect[fn] == -1            -&gt; infect[fn] = sick
+    else if (infect[fn] != -2 &amp;&amp; infect[fn] != sick) -&gt; infect[fn] = -2
+统计: if (i == find(i) &amp;&amp; infect[i] &gt;= 0) cnts[infect[i]] += size[i]
+选答案: sort(initial); 只在大严格时替换</code></pre>
+<p><strong>复杂度</strong>：邻接矩阵建图 O(n²·α)，感染标签 O(|initial|·n·α)，总 O(n²)；空间 O(n)。n ≤ 300（<code>MAXN = 301</code>，注释里写了「如果测试数据变大，就改变这个值」）。</p>
+<p><strong>易错点</strong>：</p>
+<ol>
+<li><strong>病毒点之间不 union，病毒点也不进集合</strong>：<code>graph[i][j] == 1 &amp;&amp; !virus[i] &amp;&amp; !virus[j]</code> 三个条件缺一不可；把病毒并进普通块会把 <code>size</code> 算大；</li>
+<li><code>infect[fn] != sick</code> 这个判断不能省：同一个源头会通过多个邻居反复访问同一个块，不判就会误标成 −2，答案直接错；</li>
+<li>统计时只看代表点 <code>i == find(i)</code>，否则一个块会被加 size 次；</li>
+<li>并列取最小：<code>sort(initial)</code> + 严格大于才更新，两步都要；</li>
+<li><code>cnts</code> 的含义是「能救的点数」，不是「最终感染数」；由于唯一源头块之外的点无论如何都会被感染，最大化「能救的」等价于最小化「感染的」；</li>
+<li>C++ 版把 <code>max</code> 变量改名成 <code>max_</code>——<code>max</code> 和 <code>std::max</code> 同名，虽然成员/局部变量会遮蔽函数，但改名更省心。</li>
+</ol>
+<hr>
+<h3>C++ 移植要点</h3>
+<ol>
+<li><strong><code>union</code> 是 C++ 关键字</strong>。四道题原方法名都叫 <code>union</code>，C++ 里一律改成 <code>union_</code>，并在文件头注释里写明「union 是 C++ 关键字，方法名改为 union_」——这是本集唯一必须改名的方法，其余类名、方法名、变量名全部原样保留。</li>
+<li><strong>Java 的 <code>Arrays.sort(arr, (a,b) -&gt; a[2]-b[2])</code> 不能直译</strong>。Java 比较器返回 int（负数/0/正数），C++ 的 <code>std::sort</code> 比较器必须返回 <code>bool</code> 表示「a 是否严格排在 b 前」。Code02 写成 <code>a[2] &lt; b[2]</code>，Code03 写成 <code>max(vals[e1[0]], vals[e1[1]]) &lt; max(vals[e2[0]], vals[e2[1]])</code>。直接把差值搬过来会得到「所有比较都为 true」的非法严格弱序，<code>std::sort</code> 会越界崩溃（这是移植时最容易踩的坑）。</li>
+<li><strong>二维数组的容器选型</strong>：<code>int[][] stones</code> → <code>vector&lt;vector&lt;int&gt;&gt;</code>（长度不固定、按行取）；<code>int[][] edges</code> 里每行固定 2 个数、要频繁排序 → <code>vector&lt;array&lt;int, 2&gt;&gt;</code>；Code02 的 <code>meetings</code> 每行 3 个数 → <code>vector&lt;array&lt;int, 3&gt;&gt;</code>。<code>array</code> 是值语义，排序、拷贝都便宜且不会退化。</li>
+<li><strong><code>HashMap&lt;Integer,Integer&gt;</code> → <code>unordered_map&lt;int,int&gt;</code></strong>，<code>containsKey</code> → <code>count()</code>；不要用 <code>map[key]</code> 判存在（会插入默认值 0）。</li>
+<li><strong><code>List&lt;Integer&gt;</code> → <code>vector&lt;int&gt;</code></strong>，<code>ans.add(i)</code> → <code>ans.push_back(i)</code>；Code02 的返回顺序不要求和题目一致，测试里排过序再比。</li>
+<li><strong>类内 <code>public static</code> 字段 → <code>inline static</code></strong>（C++17 类内定义，不用类外再写一遍）；<code>static int MAXN = 1001</code> → <code>static const int MAXN = 1001</code>，直接当数组维度。</li>
+<li><strong>Code01 的 <code>MAXN = 1001</code>、Code02 的 <code>100001</code>、Code03 的 <code>30001</code>、Code04 的 <code>301</code></strong> 都是「题目上限 + 1」，照抄，不要凭感觉加大或缩小。</li>
+<li><strong>Code03 的 <code>main</code> 处理</strong>：原作者用它打印课上两个例子。C++ 里把 <code>main</code> 体搬进 <code>static void demo()</code>，再用 <code>#ifndef NO_MAIN int main(){ demo(); }</code> 包住。直接留 <code>int main()</code> 的话，<code>tests.cpp</code> 一 include 就有两个 <code>main</code>，链接必挂。</li>
+<li><strong>数据范围都还在 <code>int</code> 内</strong>，与 Java 的 <code>int</code> 一一对应，不需要 <code>long long</code>；只有测试里算期望值时用 <code>long long</code> 防手误。</li>
+<li><strong>递归 <code>find</code> 的栈深</strong>：四题都只做扁平化、不做小挂大，但本题的合并顺序（代表=最大值、按时间分批后拆散）天然不会形成长链；n = 3·10^4 的链式测试也跑过，没有爆栈。</li>
+</ol>
+<h3>正确性验证</h3>
+<p>编译（真跑过，<code>-Wall</code> 下 0 error、0 warning）：</p>
+<pre><code>g++ -std=c++17 -O2 -Wall Code01_MostStonesRemovedWithSameRowOrColumn.cpp -o Code01.exe
+g++ -std=c++17 -O2 -Wall Code02_FindAllPeopleWithSecret.cpp            -o Code02.exe
+g++ -std=c++17 -O2 -Wall Code03_NumberOfGoodPaths.cpp                  -o Code03.exe
+g++ -std=c++17 -O2 -Wall Code04_MinimizeMalwareSpreadII.cpp            -o Code04.exe
+g++ -std=c++17 -O2 -Wall tests.cpp -o tests.exe &amp;&amp; .\tests.exe         # all pass（0.66s）</code></pre>
+<p><a href="../cpp/class057/tests.cpp" target="_blank" rel="noopener">tests.cpp</a> 的检查项：</p>
+<table><thead><tr><th>题目</th><th>小数据暴力对拍</th><th>最大数据 / 边界</th></tr></thead><tbody>
+<tr><td>Code01</td><td>3000 组（n ≤ 8，坐标网格 ≤ 5×5，保证点不重复），与「按同行/同列建完全图 + 并查集数连通块」的暴力比</td><td>n = 1000 全不同行不同列 → 0；1000 块全在同一行 → 999；1000 块随机落在 40×40 内与暴力对拍</td></tr>
+<tr><td>Code02</td><td>3000 组（n ≤ 8，m ≤ 9，时刻 0..2），与「按时刻分组、组内反复传播到不动点」的暴力比</td><td>n = 100000 的递增时刻长链，秘密传遍全部 100000 人；n = 100000 但秘密传不出去 → 只 {0,1}；同一时刻三人链式开会 → {0,1,2,3}</td></tr>
+<tr><td>Code03</td><td>3000 组（n ≤ 9，点权 1..3，随机树 + 打乱边序），与「从 u 出发只走 vals ≤ vals[u] 的点，数 v ≥ u 且等值的 v」的暴力比</td><td>n = 30000 全等权链 → n(n+1)/2 = 450015000；n = 30000 严格递增链 → 只有 30000 条单点路径；n = 30000 菊花（心 1、叶 2）→ n + C(n−1,2) = 449985001</td></tr>
+<tr><td>Code04</td><td>3000 组（n ≤ 7，边概率 35%，initial 随机非空子集），与「枚举删每个源头 + BFS 数感染数」的暴力比</td><td>n = 300 完全图 + 3 个源头 → 谁都救不了，答 0；n = 300 星图 initial={0,1} → 删 1 只感染 0，答 1；n = 300 单源头 → 答该源头本身</td></tr>
+</tbody></table>
+<p>另外单独跑了 Code03 的 demo，输出 <code>17</code>、<code>27</code>，与独立暴力算出的课上例子1、例子2 答案一致。</p>
+<h3>本集小结</h3>
+<ol>
+<li><strong>并查集的价值在「标签」，不在「连通」</strong>。四道题真正难的部分都不是 <code>find/union</code>，而是想清楚「集合上要挂什么信息、合并时怎么合」：Code01 挂的是计数，Code02 挂的是「知不知道秘密」，Code03 挂的是「最大值 + 最大值个数」，Code04 挂的是「源头编号 / 多源头标记」。</li>
+<li><strong>排序是这些题的第二根支柱</strong>。Code02 按时刻排序，是为了「同一时刻先并完再拆」；Code03 按边两端点权的 max 排序，是为了让「集合代表 = 集合最大值」这条不变式成立。<strong>并查集本身不解决顺序问题，顺序由排序制造</strong>——这是本集最值得记住的一句。</li>
+<li><strong>「拆集合」不一定是可撤销并查集</strong>。Code02 里 <code>father[a] = a</code> 只是把「这一批里没得到秘密的人」还原成孤立点，丢掉的信息本来就没有价值，所以敢拆；真正需要保留历史的场合才用可撤销/可持久化并查集（PPT 里点明那是竞赛内容，本课不讲）。</li>
+<li><strong>Code04 的建模最见功力</strong>：把感染源从集合里踢出去，只让普通点并起来，再用「块被几个源头罩着」这一个标签，就把「删哪个点最优」变成了「哪个源头独占的块最大」。</li>
+<li><strong>移植层面最需要小心的只有两件事</strong>：<code>union</code> 是关键字要改 <code>union_</code>；Java 比较器返回差值、C++ 比较器返回 <code>bool</code>。其余都是容器替换的机械工作。</li>
+</ol></div><nav style="margin-top:34px;padding-top:14px;border-top:1px solid var(--line)"><a href="../路线.html">← 学习路线</a> <a href="class056.html">← 上一集</a> <a href="class058.html">下一集 →</a></nav></div></body></html>

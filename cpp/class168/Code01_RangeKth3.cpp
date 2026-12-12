@@ -1,0 +1,125 @@
+// 区间内第k小，第一种写法，C++版
+// 给定一个长度为n的数组，接下来有m条查询，格式如下
+// 查询 l r k : 打印[l..r]范围内第k小的值
+// 1 <= n、m <= 2 * 10^5
+// 1 <= 数组中的数字 <= 10^9
+// 测试链接 : https://www.luogu.com.cn/problem/P3834
+// 本题是讲解157，可持久化线段树模版题，现在作为整体二分的模版题
+// 如下实现是C++的版本，C++版本和java版本逻辑完全一样
+// 提交如下代码，可以通过所有测试用例
+// （原 Java 文件里这段 C++ 是被注释掉的，这里放开并按规范整理）
+
+#include <iostream>
+#include <algorithm>
+
+const int MAXN = 200001;
+
+struct Number {
+	int i, v;
+};
+
+bool numberCmp(const Number& x, const Number& y) {
+	return x.v < y.v;
+}
+
+int n, m;
+
+Number arr[MAXN];
+
+int qid[MAXN];
+int l[MAXN];
+int r[MAXN];
+int k[MAXN];
+
+int tree[MAXN];
+
+int lset[MAXN];
+int rset[MAXN];
+
+int ans[MAXN];
+
+int lowbit(int i) {
+	return i & -i;
+}
+
+void add(int i, int v) {
+	while (i <= n) {
+		tree[i] += v;
+		i += lowbit(i);
+	}
+}
+
+int sum(int i) {
+	int ret = 0;
+	while (i > 0) {
+		ret += tree[i];
+		i -= lowbit(i);
+	}
+	return ret;
+}
+
+int query(int jobl, int jobr) {
+	return sum(jobr) - sum(jobl - 1);
+}
+
+void compute(int ql, int qr, int vl, int vr) {
+	if (ql > qr) {
+		return;
+	}
+	if (vl == vr) {
+		for (int i = ql; i <= qr; i++) {
+			ans[qid[i]] = arr[vl].v;
+		}
+	} else {
+		int mid = (vl + vr) >> 1;
+		for (int i = vl; i <= mid; i++) {
+			add(arr[i].i, 1);
+		}
+		int lsiz = 0, rsiz = 0;
+		for (int i = ql; i <= qr; i++) {
+			int id = qid[i];
+			int satisfy = query(l[id], r[id]);
+			if (satisfy >= k[id]) {
+				lset[++lsiz] = id;
+			} else {
+				k[id] -= satisfy;
+				rset[++rsiz] = id;
+			}
+		}
+		for (int i = 1; i <= lsiz; i++) {
+			qid[ql + i - 1] = lset[i];
+		}
+		for (int i = 1; i <= rsiz; i++) {
+			qid[ql + lsiz + i - 1] = rset[i];
+		}
+		for (int i = vl; i <= mid; i++) {
+			add(arr[i].i, -1);
+		}
+		compute(ql, ql + lsiz - 1, vl, mid);
+		compute(ql + lsiz, qr, mid + 1, vr);
+	}
+}
+
+#ifndef NO_MAIN
+
+int main() {
+	std::ios::sync_with_stdio(false);
+	std::cin.tie(nullptr);
+	std::cin >> n >> m;
+	for (int i = 1; i <= n; i++) {
+		arr[i].i = i;
+		std::cin >> arr[i].v;
+	}
+	for (int i = 1; i <= m; i++) {
+		qid[i] = i;
+		std::cin >> l[i] >> r[i] >> k[i];
+	}
+	std::sort(arr + 1, arr + n + 1, numberCmp);
+	compute(1, m, 1, n);
+	for (int i = 1; i <= m; i++) {
+		std::cout << ans[i] << '\n';
+	}
+	return 0;
+}
+
+#endif

@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>123【扩展】树上问题专题6-换根dp</title><style>:root{--bg:#fff;--fg:#1f2329;--mut:#8a939f;--line:#e4e7ec;--acc:#2f5bea}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f9;color:var(--fg);font:15px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.w{max-width:880px;margin:0 auto;background:var(--bg);padding:30px 34px 70px;min-height:100vh}
+nav{display:flex;gap:16px;font-size:13px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:22px;flex-wrap:wrap}
+nav a{color:var(--acc);text-decoration:none}
+nav a:hover{text-decoration:underline}
+h1{font-size:25px;margin:0 0 8px;line-height:1.4}
+h2{font-size:19px;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:20px 0 8px}
+h4{font-size:15px;margin:16px 0 6px}
+p{margin:8px 0}
+blockquote{margin:12px 0;padding:8px 16px;border-left:3px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:0 8px 8px 0}
+blockquote p{margin:4px 0}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:3px 0}
+code{background:#f1f3f6;border-radius:4px;padding:1px 5px;font-size:13px;font-family:Consolas,"Cascadia Code",monospace}
+pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0;font-size:13px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+th{background:#f8fafc}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--acc)}
+</style></head><body><div class="w"><nav><a href="../路线.html">← 学习路线</a> <a href="class122.html">← 上一集</a> <a href="class124.html">下一集 →</a></nav><div class="content"><h2>123【扩展】树上问题专题6-换根dp</h2>
+<blockquote><strong>适用范围</strong>：B · 蓝桥 A 组省赛·国赛 / 研究生组 — 树上差分、LCA、Morris 遍历，A 组国赛偏难部分</blockquote>
+<p>本节挂在「树上问题专题」第 6 讲，也是这一讲的收官。按 class122 的记录，专题顺序是 118 倍增-上、119 倍增-下、</p>
+<p>120 树的重心、121 树的直径、122 树上差分、123 换根 dp。用到的老工具：讲解 059 的链式前向星建图、</p>
+<p>讲解 078/079 的树型 dp（先算子树内、再往父亲合并），以及「递归改迭代」那套手法（118 里出现过）。</p>
+<p>换根 dp 解决的问题是：<strong>同一个「以 i 为根」的统计量，要对所有 i 都问一遍</strong>。朴素做法每个根跑一次 dfs，</p>
+<p>O(n²)；换根 dp 只跑两次 dfs，第一次算「以 1 为根时每个点子树的贡献」，第二次顺着边走、把根的答案</p>
+<p>「挪」到儿子身上，每次挪动只改动一条边两侧的两块，于是 O(n)。本节 7 道题（10 个实现）全部是这一套，</p>
+<p>差异只在<strong>状态长什么样、换根时扣什么补什么</strong>。</p>
+<h3>文件索引</h3>
+<table><thead><tr><th>文件</th><th>对应题目</th><th>模式</th><th>说明</th></tr></thead><tbody>
+<tr><td><a href="../cpp/class123/Code01_MaximizeSumOfDeeps1.cpp" target="_blank" rel="noopener">Code01_MaximizeSumOfDeeps1.cpp</a></td><td>洛谷 P3478 STA-Station</td><td>ACM</td><td>深度和换根，递归 dfs</td></tr>
+<tr><td><a href="../cpp/class123/Code01_MaximizeSumOfDeeps2.cpp" target="_blank" rel="noopener">Code01_MaximizeSumOfDeeps2.cpp</a></td><td>洛谷 P3478</td><td>ACM</td><td>同上，两次 dfs 全改显式栈迭代版</td></tr>
+<tr><td><a href="../cpp/class123/Code02_TreePainting.cpp" target="_blank" rel="noopener">Code02_TreePainting.cpp</a></td><td>洛谷 CF1187E Tree Painting</td><td>ACM</td><td>收益 = 子树大小之和，换根同上</td></tr>
+<tr><td><a href="../cpp/class123/Code03_ChooseCapital.cpp" target="_blank" rel="noopener">Code03_ChooseCapital.cpp</a></td><td>洛谷 CF219D Choosing Capital</td><td>ACM</td><td>边定向的翻转数换根，边权 0/1</td></tr>
+<tr><td><a href="../cpp/class123/Code04_MaximizeFlow1.cpp" target="_blank" rel="noopener">Code04_MaximizeFlow1.cpp</a></td><td>POJ 3585 Accumulation Degree</td><td>ACM</td><td>流量换根 + min，多组数据，递归版</td></tr>
+<tr><td><a href="../cpp/class123/Code04_MaximizeFlow2.cpp" target="_blank" rel="noopener">Code04_MaximizeFlow2.cpp</a></td><td>POJ 3585</td><td>ACM</td><td>同上，迭代版</td></tr>
+<tr><td><a href="../cpp/class123/Code05_SumOfNearby1.cpp" target="_blank" rel="noopener">Code05_SumOfNearby1.cpp</a></td><td>洛谷 P3047 Nearby Cows G</td><td>ACM</td><td>按距离分层（k ≤ 20）的换根，递归版</td></tr>
+<tr><td><a href="../cpp/class123/Code05_SumOfNearby2.cpp" target="_blank" rel="noopener">Code05_SumOfNearby2.cpp</a></td><td>洛谷 P3047</td><td>ACM</td><td>同上，迭代版</td></tr>
+<tr><td><a href="../cpp/class123/Code06_Centroids.cpp" target="_blank" rel="noopener">Code06_Centroids.cpp</a></td><td>洛谷 CF708C / CF 708C Centroids</td><td>ACM</td><td>内外双口径换根判重心</td></tr>
+<tr><td><a href="../cpp/class123/Code07_Kamp.cpp" target="_blank" rel="noopener">Code07_Kamp.cpp</a></td><td>洛谷 P6419 Kamp</td><td>ACM</td><td>往返代价 + 最长链，双口径换根</td></tr>
+<tr><td><a href="../cpp/class123/tests.cpp" target="_blank" rel="noopener">tests.cpp</a></td><td>本集全部</td><td>对拍</td><td><code>#define NO_MAIN</code> 后 include 全部实现，7 个暴力 + 最大边界</td></tr>
+</tbody></table>
+<p>本集 10 个原 java 全部是 ACM 模式（有 main 读输入），没有 LeetCode 模式，所以每个 cpp 都带完整 main。</p>
+<h3>0 换根 dp 的通用骨架</h3>
+<p>记号：树以 1 为根；<code>S(u)</code> 是 u 的子树；<code>size[u]</code> 是子树点数；<code>f[v]</code> 表示「v 作为子树根」的口径</p>
+<p>（只统计 S(v) 内部），<code>dp[v]</code> 表示「v 作为全树的根」的口径。两次 dfs：</p>
+<ol>
+<li><strong>dfs1（自底向上）</strong>：一次后序遍历，用儿子的 <code>f</code> 拼出父亲的 <code>f</code>。</li>
+<li><strong>dfs2（自顶向下）</strong>：<code>dp[1] = f[1]</code>；然后对每条树边 (u, v)（u 是父），把 <code>dp[u]</code> 里</li>
+</ol>
+<p>   「v 那一支贡献的 f[v]」换成「u 这一侧的贡献 dp[u] − f[v]」。</p>
+<p>「换成」这个词要写具体，才不会有符号错误。以这道最基础的式子为例：</p>
+<pre><code>dp[v] = dp[u] - size[v] + (n - size[v]) = dp[u] + n - 2 * size[v]</code></pre>
+<p><code>dp[u]</code> 是把所有点都算进 u 的统计里；站到 v 上看，只有「v 的子树」这一侧的相对深度全减 1（共 <code>size[v]</code> 个点），</p>
+<p>「其余的 n − size[v] 个点」相对深度全加 1，所以是一减一加。之后每道题的换根公式都是这句话的变体：</p>
+<p><strong>先把父答案里被边切开的两块分清楚，再各自按新根的视角加减。</strong></p>
+<p>换根为什么 O(n) 而不是 O(n²)：每一条边只被「挪」一次，每个点只在 df1/dfs2 的合并里被访问常数次</p>
+<p>（本集最贵的是 P3047 的 O(k) 合并，总 O(nk)）。</p>
+<h3>1 洛谷 P3478 STA-Station（最大深度和）</h3>
+<p><strong>题意</strong>：给一棵 n 个点的树，选一个点做根，使所有点的深度之和最大；多个答案输出编号最小的。</p>
+<p>n ≤ 10⁶。原 java 注释：提交时把类名改成 <code>Main</code>；java 递归会爆栈，所以还有 Code01_...2 的迭代版。</p>
+<p><strong>状态定义</strong>（作者原推导）：</p>
+<ul>
+<li><code>size[u]</code>：u 的子树大小；</li>
+<li><code>sum[u]</code>：以 u 为根时，S(u) 内所有点到 u 的深度和。</li>
+</ul>
+<p><strong>转移</strong>（dfs1）：设 v 是 u 的儿子，S(v) 内每个点到 u 的距离是「到 v 的距离 + 1」，所以</p>
+<pre><code>size[u] = 1 + Σ size[v]
+sum[u]  = Σ ( sum[v] + size[v] )</code></pre>
+<p><strong>换根</strong>（dfs2）：<code>dp[1] = sum[1]</code>，<code>dp[v] = dp[u] + n − 2·size[v]</code>。答案取 dp 最大的点，</p>
+<p>比较时用严格 <code>&lt;</code>，天然得到「编号最小」。</p>
+<p><strong>复杂度</strong>：O(n) 时间、O(n) 空间（<code>MAXN = 1000001</code>，两条边的数组开到 2·MAXN）。</p>
+<p><strong>易错</strong>：</p>
+<ul>
+<li><code>cnt = 1</code> 起边，<code>fill(head + 1, head + n + 1, 0)</code> 清表头，<strong>0 号位永远不要动</strong>（0 是空指针哨兵）；</li>
+<li>n = 10⁶ 的链递归深度也是 10⁶，C++ 递归版必须配大栈（见第 8 节的编译命令），否则段错误；</li>
+<li>迭代版把「前序遍历」和「回退时合并」塞进一个手写栈：栈元素 <code>ufe[cnt][0..2]</code> 分别是</li>
+</ul>
+<p>  <code>u</code>、父亲 <code>f</code>、当前边的下一个位置 <code>e</code>；<code>e == -1</code> 表示「还没开始，从 head[u] 进门」，</p>
+<p>  <code>e == 0</code> 表示「儿子都看完了，该合并了」。</p>
+<h3>2 洛谷 CF1187E Tree Painting（染色的最大收益）</h3>
+<p><strong>题意</strong>：n 个点全白。第一次任选一点染黑，以后每次只能染「与黑点相邻」的白点；每次选择一个点时，</p>
+<p>获得「该点当前所在白色连通块的大小」作为收益。求最大总收益。</p>
+<p><strong>思路推导</strong>（作者原推导）：先把根定在 v 上。若 v 是这棵子树里第一个被染的点，那么染任何 x 时，</p>
+<p>x 所在的白色连通块恰好就是「x 在以 v 为根时的子树」（因为它的祖先链已经全黑，子节点还全白）。</p>
+<p>于是「按 v 开始的整个染色过程」的收益 = Σ over 所有点 x of <code>size_v(x)</code>。</p>
+<p><strong>状态定义</strong>：<code>size[u]</code> 子树大小；<code>dp[u]</code> = u 作为「自己这棵子树里最先被染的点」时，染完 S(u) 的收益。</p>
+<p><strong>转移</strong>：</p>
+<pre><code>dp[u] += dp[v]         // 各儿子的子树，谁先谁后都行，收益相加
+dp[u] += size[u]       // 染 u 的那一下，白色连通块是整棵 S(u)</code></pre>
+<p>换根与 P3478 同一公式 <code>dp[v] = dp[u] + n − 2·size[v]</code>，答案取 <code>max dp</code>。</p>
+<p><strong>复杂度</strong>：O(n)，MAXN = 200001。</p>
+<p><strong>易错</strong>：这道题的「收益」看着像需要枚举染色顺序，其实是「子树大小之和」；换根式子照抄上一题的，</p>
+<p>不要因为题目换了就重推符号。官方样例：n = 9 的树 → 36；<code>1-2,1-3,2-4,2-5</code> → 14（两处都得对得上）。</p>
+<h3>3 洛谷 CF219D Choosing Capital for Treeland（最少翻转的首都）</h3>
+<p><strong>题意</strong>：n 个点、n−1 条<strong>有向</strong>边，无向意义上连通。选一个点做首都，要求能沿边方向到达所有点，</p>
+<p>允许翻转若干条边；打印最少翻转数，以及所有取到这个最小值的首都（升序）。</p>
+<p><strong>状态定义</strong>：把每条无向边拆成两条有向边存，<code>weight[e] = 0</code> 表示这条边是原图方向（u → v），</p>
+<p><code>weight[e] = 1</code> 表示需要翻转才能顺着走。</p>
+<ul>
+<li><code>reverse[u]</code>：以 u 为根，<strong>子树内</strong>要翻转的边数；</li>
+<li><code>dp[u]</code>：以 u 为根，全树要翻转的边数。</li>
+</ul>
+<p><strong>转移</strong>：</p>
+<pre><code>reverse[u] = Σ ( reverse[v] + weight[u -&gt; v] )
+dp[1]      = reverse[1]</code></pre>
+<p><strong>换根</strong>：看边 (u, v) 的 <code>w = weight[u -&gt; v]</code>。站到 v 上看，这条边是「v 到 u」的方向，翻转需求变成 <code>1 − w</code>，</p>
+<p>所以</p>
+<pre><code>dp[v] = dp[u] − w + (1 − w) = dp[u] + 1 − 2w</code></pre>
+<p>即：w = 0（原边 u→v，从 v 往 u 逆着）时 <code>dp[v] = dp[u] + 1</code>；w = 1 时 <code>dp[v] = dp[u] − 1</code>。</p>
+<p><strong>输出</strong>：先扫一遍取最小值，再从头扫一遍输出所有等于最小值的点。多组数据读到 EOF</p>
+<p>（原 java 是 <code>while (in.nextToken() != TT_EOF)</code>，C++ 写成 <code>while (cin &gt;&gt; n)</code>）。</p>
+<p><strong>复杂度</strong>：O(n)，MAXN = 200001。</p>
+<p><strong>易错</strong>：<code>build()</code> 里要清 <code>head</code>；<code>reverse</code>/<code>dp</code> 按 n 清。输出格式是「一行最小值，第二行升序的点」，</p>
+<p>官方样例 1（<code>2 1</code>、<code>2 3</code>）→ <code>0</code> 和 <code>2</code>；样例 2（4 个点全指向 4）→ <code>2</code> 和 <code>1 2 3</code>。</p>
+<h3>4 POJ 3585 Accumulation Degree（选根使流量最大）</h3>
+<p><strong>题意</strong>：带边权的树，把某个点当源点，边权是容量，水可以往任何方向流，问流到所有叶子的总流量最大是多少。</p>
+<p>多组数据（第一行 T）。</p>
+<p><strong>状态定义</strong>：</p>
+<ul>
+<li><code>degree[u]</code>：原图度数（判叶子和「u 的这一侧是不是单点」都要用）；</li>
+<li><code>flow[u]</code>：以 u 为源、只看 S(u) 的流量；</li>
+<li><code>dp[u]</code>：以 u 为源、整棵树的流量。</li>
+</ul>
+<p><strong>转移</strong>：对儿子 v（边权 w）</p>
+<pre><code>flow[u] += degree[v] == 1 ? w : min(flow[v], w)     // 叶子是「整条边」都能流过来，否则受儿子流量限制
+dp[1]   = flow[1]</code></pre>
+<p><strong>换根</strong>：从 u 的答案去掉 v 那一支，得到「u 这一侧的流量」<code>uOut</code>，再把这一侧当成 v 的一个「儿子」接上去：</p>
+<pre><code>if (degree[u] == 1)            dp[v] = flow[v] + w;                 // u 是叶子，上一侧整条边灌下来
+else { uOut = dp[u] - min(flow[v], w); dp[v] = flow[v] + min(uOut, w); }</code></pre>
+<p>答案取 <code>max dp</code>；n = 1 时输出 0。</p>
+<p><strong>复杂度</strong>：O(n)，MAXN = 200001。POJ 官方样例 <code>1 / 5 / 1-2:11, 1-4:13, 3-4:5, 4-5:10</code> → 26。</p>
+<p><strong>易错</strong>：</p>
+<ul>
+<li>叶子判断必须用 <code>degree</code>（原图度数），不能看「子树大小是不是 1」——换根以后视角会变；</li>
+<li>多组数据：<code>head</code>、<code>degree</code>、<code>flow</code>、<code>dp</code> 都要按 n 清空（原 java 是 <code>Arrays.fill(arr, 1, n + 1, 0)</code>，</li>
+</ul>
+<p>  对应 C++ 的 <code>fill(arr + 1, arr + n + 1, 0)</code>）；</p>
+<ul>
+<li>迭代版要比递归版多存一样东西：从父亲那一侧传下来的流量（递归版靠参数/返回值自然拿到）。</li>
+</ul>
+<h3>5 洛谷 P3047 Nearby Cows G（距离 k 以内的点权和）</h3>
+<p><strong>题意</strong>：n 个点、每点有点权，对每个点求「距离 ≤ k」的点权和。k ≤ 20，n ≤ 10⁵。</p>
+<p><strong>状态定义</strong>：</p>
+<ul>
+<li><code>sum[u][i]</code>：S(u) 内<strong>距离恰好 i</strong> 的权值和（<code>sum[u][0] = w[u]</code>）；</li>
+<li><code>dp[u][i]</code>：全树内距离 u 恰好 i 的权值和。</li>
+</ul>
+<p><strong>转移</strong>（dfs1，后序）：</p>
+<pre><code>sum[u][j] += sum[v][j - 1]        (j = 1..k)</code></pre>
+<p><strong>换根</strong>（dfs2）：距离 v 恰好 i 的点 = v 子树内距离 i 的点 ∪ v 子树外距离 i 的点；后者 = u 全树距离 i−1 的点</p>
+<p>减去「v 子树内距离 i−2 的点」。所以</p>
+<pre><code>dp[v][0] = sum[v][0]
+dp[v][1] = sum[v][1] + dp[u][0]
+dp[v][i] = sum[v][i] + dp[u][i - 1] - sum[v][i - 2]     (i &gt;= 2)</code></pre>
+<p>答案 <code>Σ_{j=0..k} dp[i][j]</code>。</p>
+<p><strong>复杂度</strong>：O(nk) ≤ 2·10⁶，<code>MAXN = 100001</code>、<code>MAXK = 21</code>。</p>
+<p><strong>易错</strong>：</p>
+<ul>
+<li>i = 1 时 <code>i − 2 = −1</code> 会越界，必须单独写一行；</li>
+<li><code>build()</code> 只清了 <code>head</code>，<code>sum</code> / <code>dp</code> 依赖「每个点先写入自己的点权」，多棵树/多用例时要自己清；</li>
+<li>洛谷样例（6 个点，边 <code>5-1, 3-6, 2-4, 2-1, 3-2</code>，权 1..6）的 <code>M_1 = 15</code>，与题面样例解释一致。</li>
+</ul>
+<h3>6 洛谷 CF708C / Codeforces 708C Centroids（哪些点能改造成重心）</h3>
+<p><strong>题意</strong>：n 个点的树，<strong>至多一次</strong>「删一条边 + 加一条边」，问哪些点能变成重心（删掉它后最大连通块 ≤ n/2）。</p>
+<p>输出 n 个 0/1。n ≤ 4·10⁵。</p>
+<p><strong>思路推导</strong>：删掉 u 以后，各连通块就是「每个儿子的子树」和「u 上方那一坨」。u 不是重心 ⇔ 存在一块 &gt; n/2。</p>
+<p>一次换边只能搬走<strong>一块里的一部分</strong>：从超标的那块里切下一棵 ≤ n/2 的子树，整个挂到 u 上。</p>
+<p>所以能不能救，取决于「超标块内部最大的一棵 ≤ n/2 的子树」够不够大：搬走它之后，超标块剩下的部分 ≤ n/2 即可。</p>
+<p><strong>状态定义</strong>（作者原定义）：</p>
+<ul>
+<li><code>size[u]</code>、<code>maxsub[u]</code>：最大子树的根；</li>
+<li><code>inner1[u]</code> / <code>inner2[u]</code>：S(u) 内<strong>≤ n/2 的最大 / 第二大</strong>「可搬走的块」的大小；</li>
+<li><code>choose[u]</code>：<code>inner1[u]</code> 来自哪个儿子（保证 inner1、inner2 来自不同儿子）；</li>
+<li><code>outer[u]</code>：u <strong>上方</strong>可搬走的最大合规块。</li>
+</ul>
+<p><strong>转移</strong>（dfs1）：</p>
+<pre><code>size[u] += size[v]
+innerSize = size[v] &lt;= n/2 ? size[v] : inner1[v]     // 儿子自己合规就搬它；超标就搬它内部最大的合规块
+更新 inner1/inner2（大于 inner1 则 choose=inner2←inner1←innerSize；否则只比 inner2）</code></pre>
+<p><strong>换根</strong>（dfs2）：v 上方的可搬块有三个来源，取最大：</p>
+<pre><code>if (n - size[v] &lt;= n/2)  outer[v] = n - size[v];                        // 上方整块本身就合规
+else                     outer[v] = max(outer[u], choose[u] != v ? inner1[u] : inner2[u]);</code></pre>
+<p><strong>判定</strong>（check）：</p>
+<pre><code>size[maxsub[u]] &gt; n/2      → size[maxsub[u]] - inner1[maxsub[u]] &lt;= n/2
+n - size[u] &gt; n/2          → (n - size[u]) - outer[u] &lt;= n/2
+否则                        → true</code></pre>
+<p><strong>复杂度</strong>：O(n)，MAXN = 400001。</p>
+<p><strong>易错</strong>：</p>
+<ul>
+<li><code>inner1</code> / <code>inner2</code> <strong>必须来自不同儿子</strong>，所以 <code>choose</code> 不是可选项；<code>outer[v]</code> 里要排除 v 自己那一支；</li>
+<li>check 里用的是 <code>size[maxsub[u]]</code>（u 的最大的那一支），而不是随便某个儿子；</li>
+<li>官方样例：<code>1-2,2-3</code> → <code>1 1 1</code>；5 点菊花 → <code>1 0 0 0 0</code>。</li>
+</ul>
+<h3>7 洛谷 P6419 Kamp（聚会后送人）</h3>
+<p><strong>题意</strong>：带边权的树，k 个人分别住在 k 个点上（同一集合）。所有人先到 i 集合，再由一辆车从 i 出发把</p>
+<p>所有人分别送回家；送完最后一个人车不用回 i。对每个 i 求最少用时。n ≤ 5·10⁵。</p>
+<p><strong>状态定义</strong>：</p>
+<ul>
+<li><code>people[u]</code>：S(u) 内的人数；</li>
+<li><code>incost[u]</code>：从 u 出发送完 S(u) 内所有人并<strong>回到 u</strong> 的最少代价；</li>
+<li><code>inner1[u]</code> / <code>inner2[u]</code>：S(u) 内最长的「从 u 往下送」的单链长度（次长同理），<code>choose[u]</code> 记最长链的儿子；</li>
+<li><code>outcost[u]</code> / <code>outer[u]</code>：u 上方对应的两个量。</li>
+</ul>
+<p><strong>转移</strong>（dfs1，只对 <code>people[v] &gt; 0</code> 的儿子 v，边权 w）：</p>
+<pre><code>incost[u] += incost[v] + 2 * w          // 来回
+innerSize = incost[v] + w               // 「进子树再沉到底」的那一趟
+更新 inner1/inner2（同上一题的不同儿子规则）</code></pre>
+<p><strong>换根</strong>（dfs2）：当 <code>k − people[v] &gt; 0</code>（v 上方还有人）时，</p>
+<pre><code>people[v] == 0 → outcost[v] = outcost[u] + incost[u] + 2w
+否则             → outcost[v] = outcost[u] + incost[u] - incost[v]
+outer[v] = max(outer[u], 最长/次长 inner) + w</code></pre>
+<p><strong>答案</strong>：<code>incost[i] + outcost[i] − max(inner1[i], outer[i])</code>。含义是「全部往返的总代价，减去最长的那一趟</p>
+<p>不必回头的节省」。P6419 的官方样例之外，<code>n=2, k=1, 边权 5, 人在 2</code> → <code>5 0</code>；<code>n=3</code> 链、k=1、人在 3 → <code>2 1 0</code>。</p>
+<p><strong>复杂度</strong>：O(n)，MAXN = 500001，代价用 <code>long long</code>（z ≤ 10⁸、n ≤ 5·10⁵，最坏 2·5·10¹³）。</p>
+<p><strong>易错</strong>：<code>people[v] == 0</code> 的子树完全不用去，是「不为 0 才加」；<code>people</code> 初始为 0，读入时</p>
+<p><code>people[x]++</code>；深链 n = 5·10⁵ 递归要配大栈。</p>
+<h3>8 C++ 移植要点</h3>
+<ol>
+<li><strong>类改成 struct</strong>：原 java 的 <code>static</code> 字段 → C++17 的 <code>inline static</code>（不需要在类外再定义）。</li>
+</ol>
+<p>   方法名、字段名、中文注释、题目链接全部保留；<code>main</code> 用 <code>#ifndef NO_MAIN</code> 包住，方便 <code>tests.cpp</code> 直接 include。</p>
+<ol>
+<li><strong>数组上界照抄</strong>，各题不同：<code>MAXN = 1000001</code>（P3478）、<code>200001</code>（CF1187E / CF219D / POJ 3585）、</li>
+</ol>
+<p>   <code>100001 + MAXK 21</code>（P3047）、<code>400001</code>（CF708C）、<code>500001</code>（P6419）。链式前向星的边数组一律 <code>MAXN &lt;&lt; 1</code>。</p>
+<ol>
+<li><strong>递归还是迭代</strong>：原 java 里「递归版」会在真链上爆栈（java 默认栈 ≈ 1MB），所以每道深链题都另有一个</li>
+</ol>
+<p>   「显式栈迭代版」——但 C++ 只要把栈开到 256MB，递归版反而更快、更好写。本次两边都转，两版都测。</p>
+<ol>
+<li><strong>多组数据</strong>：POJ 3585、CF219D 是多组。原 java 的 <code>Arrays.fill(arr, 1, n + 1, 0)</code> 对应</li>
+</ol>
+<p>   <code>fill(arr + 1, arr + n + 1, 0)</code>；<strong>0 号位不要清</strong>，它是空边哨兵。</p>
+<ol>
+<li><strong>读到 EOF</strong>：原 java <code>while (in.nextToken() != TT_EOF)</code> → C++ <code>while (cin &gt;&gt; n)</code>。</li>
+<li><strong>输入输出</strong>：<code>ios::sync_with_stdio(false); cin.tie(nullptr);</code>；输出注意本题要求的分隔符（CF708C 空格、</li>
+</ol>
+<p>   P3047/P6419 每行一个）。</p>
+<ol>
+<li><strong>编译</strong>（PowerShell 里 <code>-Wl,--stack,268435456</code> 一定要加引号，否则被当成 <code>-W</code> 系列）：</li>
+</ol>
+<p>   ```powershell</p>
+<p>   $env:Path=&quot;C:\Users\16581\Desktop\deeoseek\toolchain\w64devkit\bin;&quot;+$env:Path</p>
+<p>   $env:TEMP=&quot;C:\Users\16581\Desktop\deeoseek\toolchain\tmp&quot;; $env:TMP=$env:TEMP</p>
+<p>   g++ -std=c++17 -O2 -Wall &quot;-Wl,--stack,268435456&quot; Code06_Centroids.cpp -o Code06_Centroids</p>
+<p>   ```</p>
+<ol>
+<li><strong>栈大小估算</strong>：本集最深的是 P3478 / P6419 的 10⁶ 级链，单个递归帧几十字节，256MB 余量充足；</li>
+</ol>
+<p>   不开大栈时 1MB 栈大约几万层就崩（表现为 0xC00000FD 或直接崩溃）。</p>
+<ol>
+<li><strong>数字范围</strong>：深度和（P3478）最多 ~n²/2 = 5·10¹¹，<code>long long</code>；CF1187E 的收益也是 n² 量级；</li>
+</ol>
+<p>   POJ 3585 的流量 int 够；P6419 必须 <code>long long</code>。</p>
+<h3>9 正确性验证</h3>
+<p><code>tests.cpp</code> 用 <code>#define NO_MAIN</code> + <code>#include</code> 全部实现，七组暴力对拍 + 一组最大边界：</p>
+<ol>
+<li><strong>Code01 / Code02</strong>（120 组 n ≤ 7 的随机树）：暴力是「枚举每个根，dfs 求全部点的深度和」；</li>
+</ol>
+<p>   Code02 的暴力是「枚举所有合法的染色顺序（每步只能从已黑点的相邻白点里选），按题意累加白色连通块大小」。</p>
+<ol>
+<li><strong>Code03</strong>（120 组 n ≤ 8，随机给每条边定方向）：暴力对每个根数一遍「需要翻转的边」。</li>
+<li><strong>Code04</strong>（120 组 n ≤ 8）：暴力对每个根做一次 DFS 流量（叶子处取整条边，否则取 min）。</li>
+<li><strong>Code05</strong>（120 组 n ≤ 8、k ≤ 3）：暴力是「以每个点为源做限深 BFS，累加点权」。</li>
+<li><strong>Code06</strong>（120 组 n ≤ 8 + 加强：25 组 n = 9..12 + 链/菊花/扫帚/毛毛虫四种形状 n = 9..13）：</li>
+</ol>
+<p>   暴力是「真枚举删哪条边、再加哪条跨连通块的边，重建后判每个点是否重心」，最贴题意。</p>
+<ol>
+<li><strong>Code07</strong>（100 组 n ≤ 8、k ≤ 4 + 加强 50 组 k ≤ 5）：暴力是「枚举送人的全部顺序，算 2·总路程 − 最后一趟」。</li>
+<li><strong>Code05 / Code07 加强</strong>（60 组 n ≤ 9、k ≤ 4 / 50 组 n ≤ 9、k ≤ 5）。</li>
+</ol>
+<p>最大边界（贴近 MAXN，全部用闭式公式独立核对，而不是自己验自己）：</p>
+<table><thead><tr><th>题目</th><th>数据</th><th>核对方式</th></tr></thead><tbody>
+<tr><td>Code01</td><td>链 n = 1000000</td><td><code>sum[1] = n(n−1)/2</code>、<code>dp[i] = (i−1)i/2 + (n−i)(n−i+1)/2</code>、答案 1</td></tr>
+<tr><td>Code02</td><td>菊花 / 链 n = 200000</td><td><code>3n−3</code> / <code>n(n+1)/2</code></td></tr>
+<tr><td>Code03</td><td>同向链 n = 200000</td><td><code>dp[i] = i−1</code>，最少翻转 0</td></tr>
+<tr><td>Code04</td><td>菊花 n = 200000 / 链</td><td><code>Σw</code> / 「两侧前缀最小值」公式（两版都验）</td></tr>
+<tr><td>Code05</td><td>链 n = 100000、k = 20</td><td>前缀和闭式（两版都验）</td></tr>
+<tr><td>Code06</td><td>链 n = 400000 / 菊花 / 随机大树</td><td>全 1 / 只有中心 1 / 原重心必须保持 1</td></tr>
+<tr><td>Code07</td><td>链 n = 500000、k = 5 / 随机大树 k = 1</td><td>闭式 <code>2(D[hi]−D[lo]) − max(D[p]−D[hmin], D[hmax]−D[p])</code> / 单源距离</td></tr>
+</tbody></table>
+<p>另外 main 级复现了能拿到的官方样例：CF1187E → <code>36</code>、<code>14</code>；CF219D → <code>0</code> + <code>2</code>、<code>2</code> + <code>1 2 3</code>；</p>
+<p>CF708C → <code>1 1 1</code>、<code>1 0 0 0 0</code>；POJ 3585 → <code>26</code>（两版）；P3047 的 6 点样例 <code>M_1 = 15</code>；</p>
+<p>P6419 手算 <code>n=3</code> 链 k=1 人在 3 → <code>2 1 0</code>。P3478 的样例边因为原题 SPJ 只给了「输出 7 或 8 都对」</p>
+<p>而拿不到输入，改由随机树暴力对拍覆盖。</p>
+<p>全部 <code>-Wall</code> 零 warning，<code>tests.cpp</code> 带 <code>-Wl,--stack,268435456</code> 编译、运行输出 <code>all pass</code>。</p>
+<h3>10 本集小结</h3>
+<ol>
+<li><strong>换根 = 两次 dfs + 一条边的两侧拆分</strong>。dfs1 算子树口径，dfs2 把父答案「挪」给儿子；每次挪动只碰</li>
+</ol>
+<p>   「被这条边切开的两个连通块」，所以是 O(n)。所有题的差别只在<strong>这个拆分的表达式</strong>：</p>
+<p>   深度和是 <code>dp[u] + n − 2·size[v]</code>，定向翻转是 <code>dp[u] + 1 − 2w</code>，流量是「扣掉 v 这一支、再接一次 min」。</p>
+<ol>
+<li><strong>状态的维度由题目决定</strong>：前 4 题一维就够；P3047 要把「距离」当第二维（k ≤ 20，代价 O(nk)）；</li>
+</ol>
+<p>   CF708C / P6419 要为「上方」单独开一套口径（inner/outer 成对出现），并且<strong>最大、次大必须来自不同儿子</strong>，</p>
+<p>   这几乎是「多条链/多棵可搬块」类换根题的固定套路。</p>
+<ol>
+<li><strong>CF708C 的思维点</strong>：一次换边只能把「超标块内部一棵 ≤ n/2 的子树」整体搬走，所以只需知道超标块内部</li>
+</ol>
+<p>   最大的合规子树；<code>check</code> 的三种情况分别对应「儿子超标」「上方超标」「本来就合格」。</p>
+<ol>
+<li><strong>P6419 的思维点</strong>：往返代价是 <code>incost + outcost</code>，答案再减掉最长的一趟（车不用回），</li>
+</ol>
+<p>   于是题目从「路径」变成了「往返 + 最长链」。</p>
+<ol>
+<li><strong>工程细节</strong>：n = 10⁶ 的链必须开大栈或写迭代；多组数据按 n 清数组但别清 0 号位；</li>
+</ol>
+<p>   P6419 / P3478 的答案要 <code>long long</code>；PowerShell 里 stack 参数要带引号。</p></div><nav style="margin-top:34px;padding-top:14px;border-top:1px solid var(--line)"><a href="../路线.html">← 学习路线</a> <a href="class122.html">← 上一集</a> <a href="class124.html">下一集 →</a></nav></div></body></html>

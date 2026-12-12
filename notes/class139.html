@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>139【扩展】裴蜀定理和扩展欧几里得算法</title><style>:root{--bg:#fff;--fg:#1f2329;--mut:#8a939f;--line:#e4e7ec;--acc:#2f5bea}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f9;color:var(--fg);font:15px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.w{max-width:880px;margin:0 auto;background:var(--bg);padding:30px 34px 70px;min-height:100vh}
+nav{display:flex;gap:16px;font-size:13px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:22px;flex-wrap:wrap}
+nav a{color:var(--acc);text-decoration:none}
+nav a:hover{text-decoration:underline}
+h1{font-size:25px;margin:0 0 8px;line-height:1.4}
+h2{font-size:19px;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:20px 0 8px}
+h4{font-size:15px;margin:16px 0 6px}
+p{margin:8px 0}
+blockquote{margin:12px 0;padding:8px 16px;border-left:3px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:0 8px 8px 0}
+blockquote p{margin:4px 0}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:3px 0}
+code{background:#f1f3f6;border-radius:4px;padding:1px 5px;font-size:13px;font-family:Consolas,"Cascadia Code",monospace}
+pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0;font-size:13px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+th{background:#f8fafc}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--acc)}
+</style></head><body><div class="w"><nav><a href="../路线.html">← 学习路线</a> <a href="class138.html">← 上一集</a> <a href="class140.html">下一集 →</a></nav><div class="content"><h2>139【扩展】裴蜀定理和扩展欧几里得算法</h2>
+<blockquote><strong>适用范围</strong>：C · ACM 省选 / 金牌 — 有序表全家（AVL、跳表、替罪羊、Treap、Splay），省选级，蓝桥和机试都用不到</blockquote>
+<p>本集是数论的地基课：先证 <strong>裴蜀定理</strong>（<code>ax + by</code> 能凑出的最小正整数就是 <code>gcd(a,b)</code>），再由它的证明过程直接&quot;读&quot;出 <strong>扩展欧几里得算法</strong>，最后用这套工具刷五道题——多值裴蜀、减法博弈、周期生成器、同余方程、洗牌。</p>
+<h3>文件索引</h3>
+<table><thead><tr><th>题目</th><th>平台/题号</th><th>C++ 文件</th><th>输入输出</th></tr></thead><tbody>
+<tr><td>扩展欧几里得算法（模版 + 逆元自测）</td><td>本集模版</td><td><a href="../cpp/class139/Exgcd.cpp" target="_blank" rel="noopener">Exgcd.cpp</a></td><td>无输入，<code>main</code> 里自测 220/170 并对 1~10^7 用费马小定理交叉验证逆元</td></tr>
+<tr><td>裴蜀定理模版题</td><td>洛谷 P4549</td><td><a href="../cpp/class139/Code01_BezoutLemma.cpp" target="_blank" rel="noopener">Code01_BezoutLemma.cpp</a></td><td>第一行 <code>n</code>，第二行 <code>n</code> 个整数，输出最小正整数解</td></tr>
+<tr><td>修理宝塔</td><td>HDU 5512</td><td><a href="../cpp/class139/Code02_Pagodas.cpp" target="_blank" rel="noopener">Code02_Pagodas.cpp</a></td><td>第一行 <code>T</code>，之后每行 <code>n a b</code>，输出 <code>Case #t: Yuwgna/Iaka</code></td></tr>
+<tr><td>均匀生成器</td><td>POJ 1597</td><td><a href="../cpp/class139/Code03_UniformGenerator.cpp" target="_blank" rel="noopener">Code03_UniformGenerator.cpp</a></td><td>多组 <code>step mod</code> 读到 EOF，按 <code>%10d%10d    + Good/Bad Choice</code> 输出，每组后空一行</td></tr>
+<tr><td>同余方程</td><td>洛谷 P1082</td><td><a href="../cpp/class139/Code04_CongruenceEquation.cpp" target="_blank" rel="noopener">Code04_CongruenceEquation.cpp</a></td><td>一行 <code>a b</code>，输出 <code>ax ≡ 1 (mod b)</code> 的最小正整数解</td></tr>
+<tr><td>洗牌</td><td>洛谷 P2054</td><td><a href="../cpp/class139/Code05_ShuffleCards.cpp" target="_blank" rel="noopener">Code05_ShuffleCards.cpp</a></td><td>一行 <code>n m l</code>，输出洗 <code>m</code> 次后第 <code>l</code> 个位置的牌面</td></tr>
+<tr><td>本集对拍</td><td>—</td><td><a href="../cpp/class139/tests.cpp" target="_blank" rel="noopener">tests.cpp</a></td><td>自带 <code>main</code>，输出 <code>all pass</code></td></tr>
+</tbody></table>
+<h3>裴蜀定理（本集的理论核心）</h3>
+<p><strong>定理</strong>：若 <code>a</code>、<code>b</code> 是不全为 0 的整数，则存在整数 <code>x</code>、<code>y</code>，使 <code>ax + by = gcd(a,b)</code>。</p>
+<p><strong>证明（最小正元素法，也就是 PPT 里图解的那条思路）</strong>：</p>
+<ol>
+<li>令 <code>S = {ax + by | x,y ∈ Z}</code>，取 <code>S</code> 中最小的正元素 <code>m = a·x0 + b·y0</code>。集合里有正数（取 <code>x = a, y = b</code> 即可），所以 <code>m</code> 存在。</li>
+<li>记 <code>d = gcd(a,b)</code>。因为 <code>d | a</code> 且 <code>d | b</code>，故 <code>d | m</code>，于是 <code>m ≥ d</code>。</li>
+<li>用 <code>m</code> 除 <code>a</code>：<code>a = q·m + r</code>，<code>0 ≤ r &lt; m</code>。把 <code>m</code> 的表达式代进去：</li>
+</ol>
+<p>   <code>r = a - q(ax0 + by0) = a(1 - q·x0) + b(-q·y0) ∈ S</code>。</p>
+<p>   由 <code>m</code> 的最小性，<code>0 ≤ r &lt; m</code> 只能取 <code>r = 0</code>，即 <code>m | a</code>。</p>
+<ol>
+<li>同理 <code>m | b</code>，所以 <code>m</code> 是 <code>a</code>、<code>b</code> 的公约数，<code>m ≤ d</code>。</li>
+<li>结合 <code>m ≥ d</code> 与 <code>m ≤ d</code>，得 <code>m = d</code>。∎</li>
+</ol>
+<p>这个证明顺带送了两个<strong>重要理解</strong>（PPT 原话）：</p>
+<ul>
+<li><code>gcd(a,b)</code> = 随意给定整数 <code>x</code>、<code>y</code> 时 <code>ax + by</code> 能得到的<strong>最小正整数</strong>；</li>
+<li><code>gcd(a,b)</code> = 随意给定 <code>x</code>、<code>y</code> 时 <code>ax</code> 与 <code>by</code> 能得到的<strong>最小正差值</strong>。</li>
+</ul>
+<p><strong>三条推论</strong>：</p>
+<ol>
+<li><code>a</code>、<code>b</code> 互质 ⟺ 存在 <code>x</code>、<code>y</code> 使 <code>ax + by = 1</code>。</li>
+<li>若 <code>ax + by = c</code> 有解，则 <code>gcd(a,b) | c</code>（反过来也成立：只要 <code>gcd(a,b) | c</code> 就有解）。</li>
+<li>两项的裴蜀定理可以推广到多项：<code>a1..an</code> 能凑出的最小正整数是 <code>gcd(a1,...,an)</code>。</li>
+</ol>
+<p>还有一句容易忽略但很关键的话：<strong><code>ax + by = c</code> 一旦有解，就一定有无数多组解</strong>——因为 <code>x += b/d</code>、<code>y -= a/d</code> 不改变等式左边的值。</p>
+<h3>扩展欧几里得算法</h3>
+<p>要求解的方程是 <code>ax + by = gcd(a,b)</code>，返回值是 <code>d = gcd(a,b)</code> 和一组特解 <code>x、y</code>。<strong>入参 a、b 必须非负</strong>。</p>
+<h4>思路推导（保留原作者顺序）</h4>
+<p>作者是先证裴蜀定理、再&quot;从证明里抠出&quot;算法的：</p>
+<ol>
+<li>裴蜀定理的构造性证明本质上就是<strong>辗转相除</strong>——用大数反复减小数，直到出现 0。<code>exgcd(a,b)</code> 就是把这个过程写成递归。</li>
+<li><strong>递归基</strong>：<code>b == 0</code> 时 <code>gcd(a,0) = a</code>，此时 <code>a·1 + 0·0 = a</code>，所以 <code>d = a, x = 1, y = 0</code>，直接返回。</li>
+<li><strong>递归步</strong>：设已经递归求出 <code>b·x' + (a mod b)·y' = d</code>（这就是 <code>exgcd(b, a%b)</code> 的返回值）。把 <code>a mod b = a - ⌊a/b⌋·b</code> 代进去：</li>
+</ol>
+<p>   ```</p>
+<p>   d = b·x' + (a - ⌊a/b⌋·b)·y'</p>
+<p>     = a·y' + b·(x' - ⌊a/b⌋·y')</p>
+<p>   ```</p>
+<p>   与 <code>a·x + b·y = d</code> 对照，得到</p>
+<p>   ```</p>
+<p>   x = y'</p>
+<p>   y = x' - ⌊a/b⌋·y'</p>
+<p>   ```</p>
+<ol>
+<li>所以代码里先把上一层的 <code>x、y</code> 存进 <code>px、py</code>，再 <code>x = py; y = px - py * (a / b);</code>——<code>px、py</code> 就是这里的 <code>x'、y'</code>。这一步是整段代码唯一需要理解的地方。</li>
+</ol>
+<p>因为 <code>a / b</code> 是整数除法，且 <code>(a mod b) &lt; b</code>，递归深度与辗转相除相同，是 <code>O(log min{a,b})</code>。</p>
+<h4>状态定义</h4>
+<table><thead><tr><th>变量</th><th>含义</th></tr></thead><tbody>
+<tr><td><code>d</code></td><td>当前这一层 <code>gcd(a,b)</code>，递归到底时确定为全局答案</td></tr>
+<tr><td><code>x, y</code></td><td>当前这一层方程 <code>ax + by = d</code> 的一组特解</td></tr>
+<tr><td><code>px, py</code></td><td>递归返回后，上一层（即 <code>b, a%b</code>）的解，用来回代出新一层的解</td></tr>
+</tbody></table>
+<h4>转移</h4>
+<pre><code>exgcd(a, b):
+  b == 0 → d = a, x = 1, y = 0
+  否则    → exgcd(b, a % b)
+            px = x; py = y
+            x = py; y = px - py * (a / b)</code></pre>
+<h4>逆元的两种求法</h4>
+<ul>
+<li><strong>费马小定理</strong>：<code>a^(p-2) mod p</code>，要求模数 <code>p</code> 必须是质数（讲解 099）。</li>
+<li><strong>扩展欧几里得</strong>：解 <code>a·x ≡ 1 (mod m)</code>，要求 <code>gcd(a,m) = 1</code>，<strong>不要求 m 是质数</strong>，适用面更宽。</li>
+</ul>
+<p><code>Exgcd.cpp</code> 的 <code>main</code> 就是把这两条路各跑一遍做交叉验证（1~10^7 全部比对）。</p>
+<h3>题目 1：裴蜀定理模版题（洛谷 P4549）</h3>
+<h4>题目描述</h4>
+<p>给定 <code>n</code> 个整数 <code>a1..an</code>，找一组整数 <code>x1..xn</code>，使 <code>a1x1 + a2x2 + ... + anxn</code> 是<strong>最小正整数</strong>，输出这个值。<code>1 ≤ n ≤ 20</code>，<code>1 ≤ ai ≤ 10^5</code>。</p>
+<h4>思路推导</h4>
+<ol>
+<li>两项情形由裴蜀定理直接给出答案 <code>gcd(a,b)</code>。</li>
+<li>多项情形用推论 3：先看前两项，能凑出的最小正整数是 <code>g2 = gcd(a1,a2)</code>；任意 <code>a1x1 + a2x2</code> 都是 <code>g2</code> 的倍数，反过来 <code>g2</code> 也凑得出。于是「用 a1、a2 凑」等价于「用一个数 g2 凑」。</li>
+<li>再把 <code>g2</code> 与 <code>a3</code> 合并：能凑出的最小正整数是 <code>gcd(g2, a3)</code>。如此从左到右卷一遍，答案就是全部数的 <code>gcd</code>。</li>
+<li>代码里 <code>ans</code> 初值为 0，<code>gcd(x, 0) = x</code> 正好让第一项自然落位，不用特判。原 Java 还套了 <code>Math.abs</code>，因为题目虽然保证 <code>ai ≥ 1</code>，但作者留了负数输入也能跑的口子。</li>
+</ol>
+<h4>状态定义</h4>
+<table><thead><tr><th>变量</th><th>含义</th></tr></thead><tbody>
+<tr><td><code>ans</code></td><td>前 <code>i</code> 个数能凑出的最小正整数，即 <code>gcd(a1..ai)</code></td></tr>
+<tr><td><code>gcd(a,b)</code></td><td>辗转相除求最大公约数</td></tr>
+</tbody></table>
+<h4>转移</h4>
+<pre><code>ans_0 = 0
+ans_i = gcd(|a_i|, ans_{i-1})
+答案   = ans_n</code></pre>
+<h4>复杂度</h4>
+<p>时间 <code>O(n log maxA)</code>，空间 <code>O(1)</code>。</p>
+<h4>易错点</h4>
+<ul>
+<li><code>ans</code> 初值写成 1 就错了：<code>gcd(a,1)</code> 恒为 1，答案被钉死。</li>
+<li>输入可能为负（模版题的常见变体），所以 <code>gcd</code> 前要取绝对值；C++ 里 <code>abs</code> 对 <code>int</code> 没问题，但对 <code>INT_MIN</code> 是未定义，本题范围用不到。</li>
+</ul>
+<h3>题目 2：修理宝塔（HDU 5512 Pagodas）</h3>
+<h4>题目描述</h4>
+<p><code>1~n</code> 号塔，<code>a</code>、<code>b</code> 号已修好。两人轮流修塔，每步可选 <code>j+k</code> 号或 <code>j-k</code> 号（<code>j、k</code> 是<strong>任意两个已经修好的</strong>塔，<code>1 ≤ 结果 ≤ n</code>）。谁无法再修谁输（等价于谁修完所有能修的塔谁赢）。<code>Yuwgna</code> 先手，输出胜者。<code>2 ≤ n ≤ 2×10^4</code>。</p>
+<h4>思路推导</h4>
+<ol>
+<li>关键观察：任何一次操作 <code>j ± k</code> 都不改变「是不是 <code>g = gcd(a,b)</code> 的倍数」这个性质。所以能修出来的塔<strong>只能</strong>是 <code>g</code> 的倍数。</li>
+<li>反过来，<code>g</code> 的每个不超过 <code>n</code> 的倍数都修得出来：这不就是辗转相除（欧几里得算法）吗？用 <code>a</code>、<code>b</code> 反复做减法就能造出 <code>g</code>（<code>j-k</code>），再用加法 <code>j+k</code> 就能造出 <code>g, 2g, 3g, ...</code>。</li>
+<li>于是可修的塔集合固定为 <code>{g, 2g, ..., ⌊n/g⌋·g}</code>，一共 <code>⌊n/g⌋</code> 座。其中 <code>a</code>、<code>b</code> 已经修好（注意 <code>a ≠ b</code>，所以是两座不同的塔），剩下 <code>⌊n/g⌋ - 2</code> 座要修。</li>
+<li>这个游戏没有选择空间——不管谁先动、动哪座，<strong>总局数都是 <code>⌊n/g⌋ - 2</code></strong>，是个定值。先手走第 1、3、5… 步，所以先手赢 ⟺ 这个数是奇数。</li>
+<li>作者压缩成一行：<code>((n / gcd(a,b)) &amp; 1) == 1 ? &quot;Yuwgna&quot; : &quot;Iaka&quot;</code>。</li>
+</ol>
+<h4>状态定义</h4>
+<table><thead><tr><th>变量</th><th>含义</th></tr></thead><tbody>
+<tr><td><code>g = gcd(a,b)</code></td><td>所有可达塔的间隔</td></tr>
+<tr><td><code>cnt = n / g</code></td><td>可达塔总数（含已修好的两座）</td></tr>
+<tr><td><code>cnt - 2</code></td><td>还需修的塔数，也就是总步数</td></tr>
+</tbody></table>
+<h4>转移</h4>
+<p>无 DP，只有一步判断：<code>(n / gcd(a,b)) % 2 == 1</code> 先手胜，否则后手胜。</p>
+<h4>复杂度</h4>
+<p>每组 <code>O(log min{a,b})</code>，<code>T</code> 组就是 <code>O(T log n)</code>。</p>
+<h4>易错点</h4>
+<ul>
+<li>判断的是 <code>n / g</code> 的奇偶，<strong>不是</strong> <code>n - 2</code> 或 <code>n/g - 2</code> 的奇偶。两者差 2，奇偶性相同，所以 <code>n/g</code> 的奇偶可以直接用——但写成 <code>(n/g - 2) &amp; 1</code> 在 <code>cnt</code> 恰好为 2 时会得到 0（后手胜），结果也一致，只是没必要。</li>
+<li><code>a</code>、<code>b</code> 可以相等吗？题面给出的是两座已修好的塔，按 HDU 原题 <code>a ≠ b</code>。若强行取等，<code>gcd(a,a) = a</code>，公式依然给 <code>n/a</code>，只是「已修好两座」变成一座，语义就变了，属于超范围输入。</li>
+</ul>
+<h3>题目 3：均匀生成器（POJ 1597 Uniform Generator）</h3>
+<h4>题目描述</h4>
+<p><code>seed(1) = 0</code>，<code>seed(i+1) = (seed(i) + step) % mod</code>。若序列能取遍 <code>0 ~ mod-1</code> 所有数，输出 <code>Good Choice</code>，否则 <code>Bad Choice</code>。多组输入读到 EOF，格式有固定宽度要求。</p>
+<h4>思路推导</h4>
+<ol>
+<li>这个递推就是「在模 <code>mod</code> 的加法群里每次走 <code>step</code> 步」。<code>seed(i) = (i-1)·step mod mod</code>。</li>
+<li>序列的周期（首次回到 0 的步数）是 <code>mod / gcd(step, mod)</code>。理由：<code>k·step ≡ 0 (mod mod)</code> ⟺ <code>mod | k·step</code> ⟺ <code>(mod/g) | k</code>，最小正 <code>k</code> 就是 <code>mod/g</code>。</li>
+<li>序列在周期内不会重复（若 <code>i·step ≡ j·step</code>，则 <code>(i-j)·step ≡ 0</code>，<code>i-j</code> 必是周期倍数），所以能取到的不同数字个数恰好等于周期。</li>
+<li>因此「取遍所有 <code>mod</code> 个数」⟺ 周期 <code>= mod</code> ⟺ <code>gcd(step, mod) = 1</code>。</li>
+</ol>
+<h4>状态定义</h4>
+<table><thead><tr><th>变量</th><th>含义</th></tr></thead><tbody>
+<tr><td><code>g = gcd(step, mod)</code></td><td>步长与模数的公约数</td></tr>
+<tr><td>周期</td><td><code>mod / g</code></td></tr>
+</tbody></table>
+<h4>转移</h4>
+<p>无递推，直接判定 <code>g == 1</code>。</p>
+<h4>复杂度</h4>
+<p><code>O(log min{step,mod})</code> 每组。</p>
+<h4>易错点</h4>
+<ul>
+<li><strong>输出格式</strong>：<code>String.format(&quot;%10d&quot;, step)</code> 是右对齐宽度 10，Java 里两个拼起来再跟 4 个空格；每组结束后 <code>println(&quot; &quot;)</code> 打印的是<strong>一个空格加换行</strong>（不是纯空行）。这是本题最常见的 WA 原因。</li>
+<li><code>mod = 1</code> 时 <code>gcd(step,1) = 1</code>，判 Good，与「只生成 0 一个数就取遍了」一致。</li>
+</ul>
+<h3>题目 4：同余方程（洛谷 P1082）</h3>
+<h4>题目描述</h4>
+<p>求 <code>ax ≡ 1 (mod b)</code> 的最小正整数解 <code>x</code>，保证 <code>a</code>、<code>b</code> 互质，<code>2 ≤ a,b ≤ 2×10^9</code>。</p>
+<h4>思路推导</h4>
+<ol>
+<li><code>ax ≡ 1 (mod b)</code> 等价于存在整数 <code>y</code> 使 <code>ax + by = 1</code>。</li>
+<li>因为 <code>gcd(a,b) = 1</code>，裴蜀定理保证这个方程有解，<code>exgcd(a,b)</code> 求出的 <code>x</code> 就是 <code>a</code> 模 <code>b</code> 的一个逆元。</li>
+<li><code>exgcd</code> 给出的 <code>x</code> 可能为负（也可能大于 <code>b</code>），要归一化到 <code>[0, b-1]</code>：<code>(x % b + b) % b</code>。</li>
+<li>因为 <code>x</code> 不是 <code>b</code> 的倍数（否则 <code>ax ≡ 0</code>），所以归一化后必落在 <code>[1, b-1]</code>，正是「最小正整数解」。</li>
+</ol>
+<h4>状态定义</h4>
+<p>沿用 <code>exgcd</code> 的 <code>d、x、y、px、py</code>。</p>
+<h4>转移</h4>
+<pre><code>exgcd(a, b)  →  d, x, y         // ax + by = d = 1
+ans = (x % b + b) % b</code></pre>
+<h4>复杂度</h4>
+<p><code>O(log min{a,b})</code>。</p>
+<h4>易错点</h4>
+<ul>
+<li><strong>只写 <code>x % b</code> 不够</strong>：C++/Java 的 <code>%</code> 都向零截断，负数取余仍是负数。必须 <code>(x % b + b) % b</code>。</li>
+<li><code>a</code>、<code>b</code> 到 <code>2×10^9</code>，中间量 <code>py * (a/b)</code> 的量级约 <code>b²/d ≈ 4×10^18</code>，<strong>刚好在 <code>long long</code> 内</strong>（上限约 <code>9.2×10^18</code>），所以这里不用龟速乘；但如果题目放大到 <code>10^18</code> 就必须换 <code>__int128</code>。</li>
+<li>不要求 <code>b</code> 是质数，所以不能用费马小定理。</li>
+</ul>
+<h3>题目 5：洗牌（洛谷 P2054）</h3>
+<h4>题目描述</h4>
+<p><code>n</code> 张牌（<code>n</code> 为偶数），牌面 <code>1..n</code>。每次洗牌：分成左右两堆各 <code>n/2</code> 张，然后按「右堆第 i 张在前、左堆第 i 张在后」交错放置。问洗 <code>m</code> 次后第 <code>l</code> 个位置上是几。<code>1 ≤ n ≤ 10^10</code>，<code>0 ≤ m ≤ 10^10</code>。</p>
+<h4>思路推导</h4>
+<ol>
+<li>先看清楚「位置」怎么动。把位置按 <code>1..n</code> 编号，洗一次后：</li>
+</ol>
+<ul>
+<li>原来在 <code>p ≤ n/2</code>（左堆第 <code>p</code> 张）的牌，跑到位置 <code>2p</code>；</li>
+<li>原来在 <code>p &gt; n/2</code>（右堆第 <code>p - n/2</code> 张）的牌，跑到位置 <code>2(p - n/2) - 1 = 2p - n - 1</code>。</li>
+</ul>
+<ol>
+<li>注意 <code>2p - n - 1 = 2p - (n+1)</code>。也就是说，如果我们在<strong>模 <code>n+1</code></strong> 的意义下看位置（把 <code>n+1</code> 当作 0），两种情形统一成同一个式子：</li>
+</ol>
+<p>   ```</p>
+<p>   新位置 ≡ 2p (mod n+1)</p>
+<p>   ```</p>
+<ol>
+<li>于是洗 <code>m</code> 次就是 <code>p0 · 2^m ≡ l (mod n+1)</code>，求初始位置 <code>p0</code>：</li>
+</ol>
+<p>   ```</p>
+<p>   p0 ≡ l · (2^m)^(-1) (mod n+1)</p>
+<p>   ```</p>
+<p>   因为 <code>n</code> 是偶数，<code>n+1</code> 是奇数，<code>gcd(2, n+1) = 1</code>，所以 <code>2^m</code> 一定有逆元，题目才规定 <code>n</code> 为偶数。</p>
+<ol>
+<li><code>2^m mod (n+1)</code> 用快速幂；逆元用 <code>exgcd</code>；最后乘回 <code>l</code>。</li>
+<li>为什么不能直接用 <code>long long</code> 乘？<code>n</code> 到 <code>10^10</code>，两个 <code>10^10</code> 量级相乘是 <code>10^20</code>，远超 <code>long long</code>。所以作者写了<strong>龟速乘</strong> <code>multiply(a,b,mod)</code>：把 <code>a*b</code> 拆成「边加边取模」，<code>O(log b)</code> 次加法，每次只做 <code>ans + a &lt; 2·mod</code> 的加法，绝不溢出。快速幂里的每一步乘法也都换成龟速乘。</li>
+<li>归一化后答案落在 <code>[1, n]</code>：若结果为 0 意味着 <code>n+1 | l·inv</code>，而 <code>gcd(inv, n+1) = 1</code>，就得 <code>n+1 | l</code>，与 <code>1 ≤ l ≤ n</code> 矛盾。</li>
+</ol>
+<h4>状态定义</h4>
+<table><thead><tr><th>变量</th><th>含义</th></tr></thead><tbody>
+<tr><td><code>mod = n + 1</code></td><td>位置在这个模意义下变化，<code>0</code> 代表位置 <code>n+1</code>（不存在，但运算需要）</td></tr>
+<tr><td><code>p = 2^m mod mod</code></td><td>洗 <code>m</code> 次后位置放大的倍数</td></tr>
+<tr><td><code>x</code></td><td><code>p</code> 在模 <code>mod</code> 下的逆元，即 <code>(2^m)^(-1)</code></td></tr>
+<tr><td><code>x0 * l mod mod</code></td><td>初始位置，也就是该位置的牌面</td></tr>
+</tbody></table>
+<h4>转移</h4>
+<pre><code>multiply(a,b,mod): 龟速乘，ans = (ans + a) % mod, a = (a+a) % mod, b &gt;&gt;= 1
+power(a,b,mod)   : 快速幂，乘法全部走 multiply
+compute(n,m,l)   : mod = n+1
+                   exgcd(power(2,m,mod), mod)
+                   x0 = (x % mod + mod) % mod
+                   return multiply(x0, l, mod)</code></pre>
+<h4>复杂度</h4>
+<p><code>O(log m · log mod)</code> 次加法，<code>log m ≈ 34</code>、<code>log mod ≈ 34</code>，总共约一千多次循环，极快。</p>
+<h4>易错点</h4>
+<ul>
+<li><code>% mod</code> 里 <code>mod = n+1</code> 而不是 <code>n</code>，这是整道题最容易记错的地方（用 <code>n+1</code> 才能把 <code>p &gt; n/2</code> 的 <code>2p-n-1</code> 统一成 <code>2p</code>）。</li>
+<li>龟速乘里 <code>b</code> 必须先归一化成非负，否则 <code>while (b != 0)</code> 对负数右移永远不结束（原注释专门强调了这点）。</li>
+<li>逆元可能为负，<code>(x % mod + mod) % mod</code> 一步都不能省。</li>
+<li>答案 0 不可能出现（上面已证），但归一化仍要写对。</li>
+</ul>
+<h3>C++ 移植要点</h3>
+<ul>
+<li><strong>类名/方法名</strong>：<code>Exgcd</code>、<code>Code01_BezoutLemma</code> 等全部保留成同名 <code>struct</code>，方法名 <code>exgcd / fermat / power / multiply / compute / gcd</code> 一律不改；原 Java 的 <code>public static</code> 字段改成 <code>inline static</code>（C++17），否则只声明不定义会链接失败。</li>
+<li><strong><code>long</code> 的陷阱</strong>：Java 的 <code>long</code> 是 64 位，C++ 在 Windows（w64devkit / MSVC）上 <code>long</code> 是 <strong>32 位</strong>，必须写 <code>long long</code>。这是本集最容易踩的移植坑，<code>Code04</code>、<code>Code05</code> 全部用 <code>long long</code>。</li>
+<li><strong>取模与负数</strong>：Java 和 C++ 的 <code>%</code> 都是向零截断，负数结果一致，所以 <code>(x % b + b) % b</code> 可以直接照搬。</li>
+<li><strong>输入</strong>：<code>StreamTokenizer</code> 读整数 → <code>cin &gt;&gt;</code>（关掉 <code>sync_with_stdio</code> 提速）。<code>Code03</code> 是「读到 EOF」，写成 <code>while (cin &gt;&gt; step &gt;&gt; mod)</code>。</li>
+<li><strong>输出</strong>：<code>String.format(&quot;%10d&quot;, x)</code> → <code>setw(10) &lt;&lt; x</code>（<code>setw</code> 只对下一次输出生效，每个数都要重设），或直接用 <code>printf(&quot;%10d&quot;, x)</code>。<code>println(&quot; &quot;)</code> 要照抄成一个空格加换行。</li>
+<li><strong>溢出</strong>：<code>Code05</code> 的乘法在 Java 里用龟速乘防溢出，C++ 同样保留；若图省事可以用 <code>__int128</code>，但为了忠实原实现这里保留龟速乘，<code>tests.cpp</code> 里另写了一份 <code>__int128</code> 版本做交叉验证。</li>
+<li><strong>递归深度</strong>：<code>exgcd</code> 深度是 <code>O(log min)</code>，最坏几十层，不需要 <code>-Wl,--stack</code>。</li>
+</ul>
+<h3>正确性验证</h3>
+<p><a href="../cpp/class139/tests.cpp" target="_blank" rel="noopener">tests.cpp</a> 用 <code>#define NO_MAIN</code> + <code>#include</code> 六个实现文件，实际编译运行输出 <code>all pass</code>（约 0.7 秒）：</p>
+<ol>
+<li><strong>exgcd 随机 20000 组</strong>：<code>a,b ∈ [1,10^5]</code>，检查 <code>d == gcd(a,b)</code> 且 <code>a*x + b*y == d</code>。</li>
+<li><strong>逆元交叉验证</strong>：随机 200 个数，<code>exgcd</code> 求出的逆元必须等于费马小定理 <code>a^(p-2)</code> 的结果，且 <code>inv*a mod p == 1</code>；固定样例 <code>220,170</code> 得 <code>d=10</code>。</li>
+<li><strong>裴蜀定理暴力对拍 300 组</strong>：<code>n ≤ 3</code>、<code>ai ≤ 9</code>，在系数 <code>[-20,20]</code> 内 DFS 枚举所有组合，取最小正值，必须等于 <code>gcd</code> 链的结果。</li>
+<li><strong>裴蜀大边界</strong>：<code>n = 20</code>、<code>ai</code> 全为 <code>10^5</code> 附近的偶数（<code>gcd = 2</code>）；以及全 1 时答案为 1。</li>
+<li><strong>Pagodas 暴力对拍</strong>：<code>n ≤ 16</code> 全部 <code>(a,b)</code> 组合 + 2000 组随机 <code>n ≤ 60</code>。暴力做法是把「已修好的塔集合」在 <code>j+k</code>、<code>|j-k|</code> 下求闭包，统计塔数 <code>cnt</code>，先手胜 ⟺ <code>(cnt-2)</code> 为奇数；与 <code>(n/gcd)&amp;1</code> 逐一比对。</li>
+<li><strong>均匀生成器暴力对拍</strong>：<code>step, mod ∈ [1,60]</code> 全部 3600 组，直接模拟 <code>seed</code> 序列数不同值的个数，与 <code>gcd == 1</code> 比对；另查 <code>100000</code> 与 <code>99991</code>（互质，Good）、<code>100000</code> 与 <code>50000</code>（不互质，Bad）。</li>
+<li><strong>同余方程暴力对拍</strong>：<code>a ≤ 120, b ≤ 120</code> 的所有互质对，从 1 到 <code>b-1</code> 线性找最小解比对；大边界随机 200 组 <code>a,b ∈ [1, 2×10^9]</code> 互质对，用 <code>__int128</code> 验证 <code>a·x mod b == 1</code> 且 <code>1 ≤ x &lt; b</code>。</li>
+<li><strong>洗牌暴力对拍</strong>：<code>n ∈ {2,4,...,16}</code>、<code>m ∈ [0,7]</code>、每个位置 <code>l</code> 都模拟真实洗牌过程比对；固定 <code>n=6</code> 洗 1 次得 <code>4 1 5 2 6 3</code>、洗 3 次回到原样、<code>m=0</code> 时保持不变。</li>
+<li><strong>洗牌大边界交叉验证</strong>：<code>n = m = 10^10</code>，<code>l ∈ {1, 2, n/2, n}</code>，用「<code>__int128</code> 快速幂 + 独立 egcd」另算一遍，必须与龟速乘版一致，且结果落在 <code>[1, n]</code> 内。</li>
+</ol>
+<p>对拍失败会打印具体参数和两边结果，方便定位。</p>
+<h3>本集小结</h3>
+<ul>
+<li><strong>一句话记住裴蜀定理</strong>：<code>ax + by</code> 能凑出的最小正整数就是 <code>gcd(a,b)</code>；多项情形同理，答案就是所有数的 <code>gcd</code>（题目 1）。</li>
+<li><strong>exgcd 的推导只有一行</strong>：把 <code>a mod b = a - ⌊a/b⌋b</code> 代回上一层的解，就得到 <code>x = y'</code>、<code>y = x' - ⌊a/b⌋y'</code>。背代码不如记住这个回代。</li>
+<li>三道&quot;看似是博弈/生成器/洗牌&quot;的题，本质都是 <code>gcd</code>：</li>
+<li>减法博弈的可达集合是 <code>gcd</code> 的倍数，总步数固定，胜负只看奇偶（题目 2）；</li>
+<li>加法生成器的周期是 <code>mod / gcd(step, mod)</code>，取遍全部 ⟺ 互质（题目 3）；</li>
+<li>洗牌的位置变化是模 <code>n+1</code> 乘 2，求逆元即可（题目 5）。</li>
+<li><strong>逆元两条路</strong>：模数是质数用费马小定理，只要求互质就用 exgcd。后者更通用，代价是要处理负数归一化。</li>
+<li><strong>数据范围的敏感度</strong>是本集的分水岭：<code>2×10^9</code> 的 exgcd 中间量刚好不爆 <code>long long</code>，但 <code>10^10</code> 的洗牌必须龟速乘或 <code>__int128</code>。下节课（140）会用 exgcd 解二元一次不定方程，这里的 <code>d、x、y</code> 是直接要用的。</li>
+</ul></div><nav style="margin-top:34px;padding-top:14px;border-top:1px solid var(--line)"><a href="../路线.html">← 学习路线</a> <a href="class138.html">← 上一集</a> <a href="class140.html">下一集 →</a></nav></div></body></html>

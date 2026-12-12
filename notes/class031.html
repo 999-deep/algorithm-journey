@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>031【必备】位运算的骚操作</title><style>:root{--bg:#fff;--fg:#1f2329;--mut:#8a939f;--line:#e4e7ec;--acc:#2f5bea}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f9;color:var(--fg);font:15px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.w{max-width:880px;margin:0 auto;background:var(--bg);padding:30px 34px 70px;min-height:100vh}
+nav{display:flex;gap:16px;font-size:13px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:22px;flex-wrap:wrap}
+nav a{color:var(--acc);text-decoration:none}
+nav a:hover{text-decoration:underline}
+h1{font-size:25px;margin:0 0 8px;line-height:1.4}
+h2{font-size:19px;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:20px 0 8px}
+h4{font-size:15px;margin:16px 0 6px}
+p{margin:8px 0}
+blockquote{margin:12px 0;padding:8px 16px;border-left:3px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:0 8px 8px 0}
+blockquote p{margin:4px 0}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:3px 0}
+code{background:#f1f3f6;border-radius:4px;padding:1px 5px;font-size:13px;font-family:Consolas,"Cascadia Code",monospace}
+pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0;font-size:13px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+th{background:#f8fafc}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--acc)}
+</style></head><body><div class="w"><nav><a href="../路线.html">← 学习路线</a> <a href="class030.html">← 上一集</a> <a href="class032.html">下一集 →</a></nav><div class="content"><h2>031【必备】位运算的骚操作</h2>
+<blockquote><strong>适用范围</strong>：A · 考研机试 / 蓝桥 B 组省赛 — 语言、链表、栈队列、二叉树、排序、位运算、递归、前缀和一类的基础课，机试和蓝桥 B 组都直接考</blockquote>
+<blockquote>本集 6 道题全部围绕<strong>二进制位模式</strong>做文章，没有一道需要循环 32 次以上的常规操作：</blockquote>
+<blockquote><code>n &amp; -n</code> 提取最低位的 1、用「最大幂取模」判幂、用「低位全填 1」求最近的 2 的幂、</blockquote>
+<blockquote>用「清最低位 1」求区间按位与、用 log 轮「分组交换」翻转 32 位、用 log 轮「分组求和」数 1。</blockquote>
+<blockquote>共同套路是：<strong>把 32 位看成可以整体平移/掩码的块，用 O(log 32) = O(1) 的常数轮完成工作</strong>。</blockquote>
+<h3>文件索引</h3>
+<table><thead><tr><th>题目</th><th>平台/题号</th><th>C++ 文件</th><th>输入输出</th></tr></thead><tbody>
+<tr><td>2 的幂</td><td>LeetCode 231</td><td><a href="../cpp/class031/Code01_PowerOfTwo.cpp" target="_blank" rel="noopener">Code01_PowerOfTwo.cpp</a></td><td>LeetCode 模式：<code>bool isPowerOfTwo(int n)</code>；本地 main 读整数输出 1/0</td></tr>
+<tr><td>3 的幂</td><td>LeetCode 326</td><td><a href="../cpp/class031/Code02_PowerOfThree.cpp" target="_blank" rel="noopener">Code02_PowerOfThree.cpp</a></td><td>LeetCode 模式：<code>bool isPowerOfThree(int n)</code>；本地 main 读整数输出 1/0</td></tr>
+<tr><td>大于等于 n 的最小的 2 的幂</td><td>课程自编（原 java 自带 main）</td><td><a href="../cpp/class031/Code03_Near2power.cpp" target="_blank" rel="noopener">Code03_Near2power.cpp</a></td><td>函数 <code>int near2power(int n)</code>；原 main 打印 <code>near2power(100)</code> = 128</td></tr>
+<tr><td>数字范围按位与</td><td>LeetCode 201</td><td><a href="../cpp/class031/Code04_LeftToRightAnd.cpp" target="_blank" rel="noopener">Code04_LeftToRightAnd.cpp</a></td><td>LeetCode 模式：<code>int rangeBitwiseAnd(int left, int right)</code>；本地 main 读 <code>left right</code></td></tr>
+<tr><td>颠倒二进制位</td><td>LeetCode 190</td><td><a href="../cpp/class031/Code05_ReverseBits.cpp" target="_blank" rel="noopener">Code05_ReverseBits.cpp</a></td><td>LeetCode 模式：<code>int reverseBits(int n)</code>；本地 main 读整数</td></tr>
+<tr><td>汉明距离 / 数二进制 1 的个数</td><td>LeetCode 461</td><td><a href="../cpp/class031/Code06_CountOnesBinarySystem.cpp" target="_blank" rel="noopener">Code06_CountOnesBinarySystem.cpp</a></td><td>LeetCode 模式：<code>int hammingDistance(int x, int y)</code>、<code>int cntOnes(int n)</code>；本地 main 读 <code>x y</code></td></tr>
+<tr><td>对拍 / 边界测试</td><td>—</td><td><a href="../cpp/class031/tests.cpp" target="_blank" rel="noopener">tests.cpp</a></td><td>无输入，打印 <code>all pass</code></td></tr>
+</tbody></table>
+<hr>
+<h3>1. 2 的幂（Code01_PowerOfTwo）</h3>
+<h4>题目描述</h4>
+<p>给一个整数 <code>n</code>，判断它是不是 2 的某次幂。注意 <code>n</code> 可以是 0 或负数，都要返回 false。</p>
+<h4>思路推导（保留原作者推导顺序）</h4>
+<p>原作者给的注释只有三行，但把关键都点到了：</p>
+<pre><code>// Brian Kernighan算法
+// 提取出二进制里最右侧的1
+// 判断一个整数是不是2的幂</code></pre>
+<p><strong>第一步：<code>n &amp; -n</code> 为什么能提取最右侧的 1。</strong></p>
+<p>Java/C++ 里负数用补码表示：<code>-n = ~n + 1</code>。设 <code>n</code> 的最低位的 1 在第 <code>k</code> 位，那么 <code>n</code> 的低 <code>k</code> 位全是 0、第 <code>k</code> 位是 1；取反后低 <code>k</code> 位全变 1、第 <code>k</code> 位变 0，再加 1 会一路进位到第 <code>k</code> 位、把它变回 1，而第 <code>k</code> 位以上全部取反。</p>
+<p>所以 <code>-n</code> 只有第 <code>k</code> 位是 1（其余位与 <code>n</code> 互补或为 0），<code>n &amp; -n</code> 就只剩第 <code>k</code> 位那一个 1。</p>
+<p>举例：<code>n = 12 = 1100</code>，<code>-12 = ...110100</code>，<code>12 &amp; -12 = 0100 = 4</code>，正好是最右侧的 1。</p>
+<p><strong>第二步：2 的幂的判定。</strong></p>
+<p>2 的幂的二进制是「恰好一个 1」，即 <code>n == (n &amp; -n)</code>。反过来，如果 <code>n</code> 有多个 1，<code>n &amp; -n</code> 只保留最右那个，必然严格小于 <code>n</code>。</p>
+<p><strong>第三步：前置条件 <code>n &gt; 0</code>。</strong></p>
+<p><code>n = 0</code> 时 <code>0 &amp; 0 = 0</code>，会误判成 true；负数最高位为 1，也一定不是 2 的幂（2 的幂在 int 里都是正数）。所以必须 <code>n &gt; 0 &amp;&amp; ...</code>。</p>
+<p>顺带一个语言差异：<code>-n</code> 在 <code>n == INT_MIN</code> 时是<strong>有符号溢出</strong>（C++ 里是 UB）。这里靠 <code>&amp;&amp;</code> 短路挡住了，因为 <code>INT_MIN &gt; 0</code> 为假，右操作数不会被求值——这个短路不是可有可无的写法，是正确性的一部分。</p>
+<h4>复杂度</h4>
+<p>时间 O(1)，空间 O(1)。只做一次与、一次取负、一次比较。</p>
+<h4>易错点</h4>
+<ul>
+<li>漏掉 <code>n &gt; 0</code>：<code>n = 0</code> 返回 true。</li>
+<li>用 <code>n &amp; (n - 1)) == 0</code> 的写法时同样要判 <code>n &gt; 0</code>，否则 0 也过。</li>
+</ul>
+<hr>
+<h3>2. 3 的幂（Code02_PowerOfThree）</h3>
+<h4>题目描述</h4>
+<p>给一个整数 <code>n</code>，判断它是不是 3 的某次幂。</p>
+<h4>思路推导（保留原作者推导顺序）</h4>
+<p>原作者的推导是一段完整的话，值得逐句拆开：</p>
+<blockquote>如果一个数字是3的某次幂，那么这个数一定只含有3这个质数因子</blockquote>
+<blockquote>1162261467是int型范围内，最大的3的幂，它是3的19次方</blockquote>
+<blockquote>这个1162261467只含有3这个质数因子，如果n也是只含有3这个质数因子，那么</blockquote>
+<blockquote>1162261467 % n == 0</blockquote>
+<blockquote>反之如果1162261467 % n != 0 说明n一定含有其他因子</blockquote>
+<p><strong>第一步：为什么是 3^19。</strong></p>
+<p><code>3^19 = 1162261467</code>，而 <code>3^20 = 3486784401 &gt; 2^31 - 1 = 2147483647</code>，装不进 int。所以 int 范围内最大的 3 的幂就是 <code>3^19</code>。</p>
+<p><strong>第二步：为什么「最大幂 % n == 0」等价于「n 是 3 的幂」。</strong></p>
+<ul>
+<li>若 <code>n = 3^k</code>（<code>k ≤ 19</code>），则 <code>3^19 / 3^k = 3^(19-k)</code> 是整数，余数必然为 0。</li>
+<li>若 <code>n</code> 不是 3 的幂但 <code>n &gt; 0</code>，则 <code>n</code> 的质因数分解里要么含别的质数（如 2、5），要么 3 的指数超过 19。前一种情况 <code>3^19</code> 除不尽它；后一种情况 <code>n &gt; 3^19</code>，<code>3^19 % n = 3^19 ≠ 0</code>（因为 <code>n</code> 比被除数还大）。</li>
+</ul>
+<p>所以判定条件 <code>n &gt; 0 &amp;&amp; 1162261467 % n == 0</code> 是充要的。</p>
+<p><strong>第三步：和「2 的幂」的对比。</strong></p>
+<p>2 的幂能用 <code>n &amp; (n-1)</code>，是因为 2 的幂在二进制上有唯一形态；3 的幂没有这种位模式，只能借助「模一个只含 3 因子的常数」这个算术性质。这也是本集里唯一一道不靠位运算的题。</p>
+<h4>复杂度</h4>
+<p>时间 O(1)（一次取模），空间 O(1)。</p>
+<h4>易错点</h4>
+<ul>
+<li><code>n &lt;= 0</code> 必须先判：<code>C++</code> 里负数取模结果符号随被除数，<code>1162261467 % -3 == 0</code> 会误判。</li>
+<li>常数别写成 <code>3^19</code> 的十进制算错值，必须用 1162261467。</li>
+</ul>
+<hr>
+<h3>3. 大于等于 n 的最小的 2 的幂（Code03_Near2power）</h3>
+<h4>题目描述</h4>
+<p>已知 <code>n</code> 非负，返回大于等于 <code>n</code> 的最小的 2 的某次方；如果 int 范围内不存在这样的数（即答案需要 <code>2^31</code>），返回整数最小值。</p>
+<h4>思路推导（保留原作者推导顺序）</h4>
+<pre><code>if (n &lt;= 0) return 1;
+n--;
+n |= n &gt;&gt;&gt; 1;
+n |= n &gt;&gt;&gt; 2;
+n |= n &gt;&gt;&gt; 4;
+n |= n &gt;&gt;&gt; 8;
+n |= n &gt;&gt;&gt; 16;
+return n + 1;</code></pre>
+<p><strong>第一步：为什么要先 <code>n--</code>。</strong></p>
+<p>如果 <code>n</code> 本身就是 2 的幂，不做减一的话「低位填 1 再 +1」会得到它的两倍。先减一，让 <code>n</code> 落在 <code>[2^(k-1), 2^k - 1]</code> 这个区间里，填完 1 再加一，恰好回到 <code>2^k</code>。</p>
+<p><strong>第二步：「低位全填 1」的倍增过程。</strong></p>
+<p>设 <code>n - 1</code> 的最高位 1 在第 <code>k</code> 位。第一次 <code>n |= n &gt;&gt; 1</code> 把每个 1 右边 1 位也变成 1，于是最高位附近有 2 个 1；第二次 <code>n |= n &gt;&gt; 2</code> 变成 4 个；再 <code>&gt;&gt; 4</code> 变 8 个、<code>&gt;&gt; 8</code> 变 16 个、<code>&gt;&gt; 16</code> 变 32 个。</p>
+<p>五轮之后，从最高位 1 一直到最低位全部是 1，即 <code>n' = 2^(k+1) - 1</code>，再 <code>+ 1</code> 得到 <code>2^(k+1)</code>。</p>
+<pre><code>举例 n = 100:
+99  = 0000...0110 0011
+|=&gt;&gt;1  0111 0001 ... 逐步铺满
+最终    0111 1111 = 127
++1      1000 0000 = 128</code></pre>
+<p><strong>第三步：边界与溢出。</strong></p>
+<ul>
+<li><code>n &lt;= 0</code> 直接返回 1（题目约定非负，这里防御一手）。</li>
+<li><code>n = INT_MAX = 2147483647</code>：<code>n-1</code> 填满 31 位后是 <code>0x7FFFFFFF</code>，<code>+1</code> 需要 <code>2^31</code>，超出 int 正数范围——按题目约定返回 <code>INT_MIN</code>。</li>
+</ul>
+<p>原作者写的是 Java：Java 的 <code>int</code> 溢出是回绕，<code>0x7FFFFFFF + 1</code> 自然变成 <code>-2147483648</code>，所以原代码没做特判也「对」。C++ 里 <code>int</code> 溢出是 UB，不能照抄，必须用无符号数计算再转回（见下节移植要点）。</p>
+<h4>复杂度</h4>
+<p>时间 O(1)（5 次移位或），空间 O(1)。</p>
+<h4>易错点</h4>
+<ul>
+<li>忘记 <code>n--</code>：<code>n</code> 恰为 2 的幂时答案翻倍。</li>
+<li>C++ 里直接用 <code>int</code> 做 <code>n + 1</code>，<code>n = INT_MAX</code> 时是 UB；<code>-Wall -O2</code> 下可能被优化成任意值。</li>
+<li>Java 的 <code>&gt;&gt;&gt;</code> 在 <code>n</code> 非负时与 <code>&gt;&gt;</code> 等价，所以这里用 <code>&gt;&gt;</code> 没问题；但换成可能为负的输入就错了。</li>
+</ul>
+<hr>
+<h3>4. 数字范围按位与（Code04_LeftToRightAnd）</h3>
+<h4>题目描述</h4>
+<p>给 <code>left</code>、<code>right</code>（<code>0 ≤ left ≤ right ≤ 2^31 - 1</code>），返回区间 <code>[left, right]</code> 内<strong>所有</strong>整数按位与的结果。</p>
+<h4>思路推导（保留原作者推导顺序）</h4>
+<pre><code>while (left &lt; right) {
+    right -= right &amp; -right;
+}
+return right;</code></pre>
+<p><strong>第一步：答案长什么样。</strong></p>
+<p>把 <code>left</code> 和 <code>right</code> 写成二进制。区间里所有数按位与，本质是求 <code>left</code> 与 <code>right</code> 的<strong>公共前缀</strong>，前缀以下的位全部被「翻越过」而清零。</p>
+<p>例：<code>left = 5 (101)</code>，<code>right = 7 (111)</code>。区间 5、6、7 的与 = <code>101 &amp; 110 &amp; 111 = 100 = 4</code>，正是公共前缀 <code>1</code> 后面补 0。</p>
+<p><strong>第二步：<code>right -= right &amp; -right</code> 在干什么。</strong></p>
+<p><code>right &amp; -right</code> 是 <code>right</code> 最低位的 1。减掉它 = <strong>把最低位的那个 1 清零</strong>，其余位不动。</p>
+<p>循环条件是 <code>left &lt; right</code>。只要 <code>right &gt; left</code>，说明从 <code>left</code> 到 <code>right</code> 之间必然发生过「进位」：<code>right</code> 最低位那个 1 的位置，在区间内一定存在某个数该位是 0（因为从 <code>left</code> 走到 <code>right</code> 要跨过这一段）。于是这一位在最终结果里一定是 0，可以放心清掉。</p>
+<p>清掉之后 <code>right</code> 变小，继续比较；直到 <code>right ≤ left</code>，此时 <code>right</code> 只剩公共前缀（以及不超过 <code>left</code> 的部分），返回即可。</p>
+<p><strong>第三步：为什么不会清过头。</strong></p>
+<p>每次清掉的是「已经被区间内某个数否掉」的位。剩下的位都是 <code>left..right</code> 全部为 1 的位，所以结果就是 <code>right</code>。这也解释了为什么返回的是 <code>right</code> 而不是 <code>left</code>：<code>left</code> 可能含有公共前缀之外、但被后面数否掉的位（如 <code>left=5</code> 的末位 1），而 <code>right</code> 一路清下来只剩公共前缀。</p>
+<p><strong>第四步：循环次数。</strong></p>
+<p>每轮至少清掉一个 1，<code>right</code> 最多 31 个 1，所以最多 31 轮，O(1)。</p>
+<h4>复杂度</h4>
+<p>时间 O(log right) ≤ 31 轮，空间 O(1)。</p>
+<h4>易错点</h4>
+<ul>
+<li>把 <code>right &amp; -right</code> 写成 <code>right &amp; (right - 1)</code>：后者是「清最低位 1」的另一种写法，效果一样但语义不同，别和「提取最低位」混。</li>
+<li><code>right</code> 为 0 时不会进循环（因为 <code>left &lt; right</code> 不成立），安全。</li>
+</ul>
+<hr>
+<h3>5. 颠倒二进制位（Code05_ReverseBits）</h3>
+<h4>题目描述</h4>
+<p>把 32 位无符号整数的二进制位左右翻转。例如 <code>00000010100101000001111010011100</code> 翻成 <code>00111001011110000010100101000000</code>（即 <code>43261596 → 964176192</code>）。</p>
+<h4>思路推导（保留原作者推导顺序）</h4>
+<pre><code>n = ((n &amp; 0xaaaaaaaa) &gt;&gt;&gt; 1) | ((n &amp; 0x55555555) &lt;&lt; 1);
+n = ((n &amp; 0xcccccccc) &gt;&gt;&gt; 2) | ((n &amp; 0x33333333) &lt;&lt; 2);
+n = ((n &amp; 0xf0f0f0f0) &gt;&gt;&gt; 4) | ((n &amp; 0x0f0f0f0f) &lt;&lt; 4);
+n = ((n &amp; 0xff00ff00) &gt;&gt;&gt; 8) | ((n &amp; 0x00ff00ff) &lt;&lt; 8);
+n = (n &gt;&gt;&gt; 16) | (n &lt;&lt; 16);</code></pre>
+<p>原作者注释「是不是看着头皮发麻啊？代码看着很魔幻吧？别慌」——这段是<strong>归并式交换</strong>，不是魔法。</p>
+<p><strong>第一步：看成「相邻位两两交换」。</strong></p>
+<p>第一行：<code>0xaaaaaaaa</code> 是偶数位（0/2/4/...，从低位 0 数起）全 1，<code>0x55555555</code> 是奇数位全 1。把偶数位右移 1、奇数位左移 1，再拼起来，就完成了 <strong>每一对相邻位的互换</strong>。</p>
+<pre><code>位:  b1 b0 | b3 b2 | b5 b4 ...
+     交换成 b0 b1 | b2 b3 | b4 b5 ...</code></pre>
+<p><strong>第二步：块大小倍增。</strong></p>
+<p>第一行交换的是 1 位一块；第二行把 2 位一块的两块互换（<code>0xcccccccc</code> 取每 4 位的高 2 位）；第三行互换 4 位块；第四行互换 8 位块；第五行互换 16 位块（高低半字对调）。</p>
+<p><code>1 + 1 + 2 + 4 + 8 + 16 = 32</code>，五轮之后整个 32 位就完全反过来了。轮数是 <code>log2(32) = 5</code>。</p>
+<p><strong>第三步：为什么是「先局部后整体」。</strong></p>
+<p>单独看任意一位：它先在自己的 2 位块里换位，然后跟着所在的 2 位块换到 4 位块的对侧，再 8、16、32。每轮它的位置偏移是 <code>1, 2, 4, 8, 16</code>，总偏移 <code>31 - i</code>（<code>i</code> 是原位下标），正好是 <code>31 - i</code>——也就是镜像位置。这是一个标准的「置换可以分解成若干层对换」的构造。</p>
+<h4>复杂度</h4>
+<p>时间 O(1)（5 轮，每轮常数次位运算），空间 O(1)。</p>
+<h4>易错点</h4>
+<ul>
+<li>Java 的 <code>&gt;&gt;&gt;</code> 必须用无符号右移：<code>n</code> 为负时 <code>&gt;&gt;</code> 会高位补 1，导致错误。</li>
+<li>掩码常量在 C++ 里要写成 <code>0xaaaaaaaau</code> 这样的无符号字面量，<code>0xaaaaaaaa</code> 虽然也能推导成 <code>unsigned</code>，但显式更稳。</li>
+<li>返回值是 <code>int</code>，最后一步 <code>(n &gt;&gt;&gt; 16) | (n &lt;&lt; 16)</code> 在 Java 里高位用 0 填；C++ 用 <code>uint32_t</code> 做就自然。</li>
+</ul>
+<hr>
+<h3>6. 汉明距离 / 数二进制 1 的个数（Code06_CountOnesBinarySystem）</h3>
+<h4>题目描述</h4>
+<p>两个整数之间的汉明距离 = 对应二进制位不同的位数 = <code>cntOnes(x ^ y)</code>。要求实现 <code>cntOnes(n)</code>：返回 <code>n</code> 的二进制里 1 的个数（<code>n</code> 可以是负数，按 32 位补码数）。</p>
+<h4>思路推导（保留原作者推导顺序）</h4>
+<pre><code>n = (n &amp; 0x55555555) + ((n &gt;&gt;&gt; 1) &amp; 0x55555555);
+n = (n &amp; 0x33333333) + ((n &gt;&gt;&gt; 2) &amp; 0x33333333);
+n = (n &amp; 0x0f0f0f0f) + ((n &gt;&gt;&gt; 4) &amp; 0x0f0f0f0f);
+n = (n &amp; 0x00ff00ff) + ((n &gt;&gt;&gt; 8) &amp; 0x00ff00ff);
+n = (n &amp; 0x0000ffff) + ((n &gt;&gt;&gt; 16) &amp; 0x0000ffff);</code></pre>
+<p>原作者注「这个实现脑洞太大了」。它的本质是<strong>树状归并计数</strong>，和上一题的结构完全同构。</p>
+<p><strong>第一步：把「位」变成「计数」。</strong></p>
+<p>第一行：<code>0x55555555</code> 取出所有偶数位，<code>(n &gt;&gt;&gt; 1) &amp; 0x55555555</code> 取出所有奇数位并挪到偶数位的位置上，两者相加。相加的结果存放在每一对相邻的 2 位里：这个 2 位字段的值就是「原来这 2 位里有几个 1」，范围 0~2，2 位装得下，不会向邻居进位。</p>
+<pre><code>原:  b1 b0  →  计数字段: 00/01/10  (0,1,2)</code></pre>
+<p><strong>第二步：字段翻倍。</strong></p>
+<p>第二行把每 4 位分成两半（各 2 位），把高 2 位的计数值加到低 2 位上，字段变成 4 位宽，能表示 0~4。</p>
+<p>第三行 8 位字段（0~8），第四行 16 位字段（0~16），第五行 32 位（0~32）。</p>
+<p>五轮之后，整个 32 位就是一个整数，值就是 1 的总个数。</p>
+<p><strong>第三步：为什么不会溢出到邻居。</strong></p>
+<p>第 <code>k</code> 轮之前，每个字段宽 <code>2^k</code> 位，最大计数值 <code>2^k</code>，恰好装得下；本轮把两个 <code>2^k</code> 位字段相加，最大 <code>2^(k+1)</code>，正好需要 <code>2^(k+1)</code> 位——刚好不溢出。这是这个算法能成立的核心不变量。</p>
+<p><strong>第四步：汉明距离。</strong></p>
+<p><code>x ^ y</code> 的每一位恰好标记「x 和 y 在这一位是否不同」，所以距离就是 <code>cntOnes(x ^ y)</code>。</p>
+<h4>复杂度</h4>
+<p>时间 O(1)（5 轮），空间 O(1)。对比朴素做法（循环 32 次）和 Brian Kernighan（循环「1 的个数」次），这个是<strong>固定 5 轮</strong>，与输入无关。</p>
+<h4>易错点</h4>
+<ul>
+<li>把 <code>(n &gt;&gt;&gt; 1) &amp; 0x55555555</code> 写成 <code>(n &amp; 0xaaaaaaaa) &gt;&gt;&gt; 1</code> 也可以，但两者掩码必须配套。</li>
+<li>Java 的 <code>&gt;&gt;&gt;</code> 在 C++ 里必须换成无符号类型上的 <code>&gt;&gt;</code>，否则负数高位补 1，计数会变成 32。</li>
+<li>最后一步之后 <code>n</code> 的高 16 位是 0，返回 <code>int</code> 没问题。</li>
+</ul>
+<hr>
+<h3>C++ 移植要点</h3>
+<ol>
+<li><strong><code>&gt;&gt;&gt;</code> 是本次移植最大的坑。</strong> Java 的 <code>int</code> 只有一种右移运算符（<code>&gt;&gt;&gt;</code> 无符号、<code>&gt;&gt;</code> 有符号），而 C++ 的 <code>&gt;&gt;</code> 对 <code>int</code> 一律按符号位移（gcc 上是算术右移）。凡是原代码出现 <code>&gt;&gt;&gt;</code> 且 <code>n</code> 可能为负（Code05、Code06），都改为先用 <code>uint32_t</code> 承接，再用 <code>&gt;&gt;</code>：</li>
+</ol>
+<p>   ```cpp</p>
+<p>   uint32_t x = static_cast&lt;uint32_t&gt;(n);</p>
+<p>   x = ((x &amp; 0xaaaaaaaau) &gt;&gt; 1) | ((x &amp; 0x55555555u) &lt;&lt; 1);</p>
+<p>   ```</p>
+<p>   Code03 的 <code>n</code> 非负，<code>&gt;&gt;&gt;</code> 与 <code>&gt;&gt;</code> 等价，但仍用 <code>uint32_t</code> 承接是为了下一步。</p>
+<ol>
+<li><strong>有符号溢出是 UB，不能靠「回绕」侥幸。</strong> 原 Java <code>Code03</code> 的 <code>n + 1</code> 在 <code>n = INT_MAX</code> 时依赖 int 回绕得到 <code>INT_MIN</code>，C++ 里这是未定义行为。移植版改成无符号计算，最后 <code>x == 0x80000000u ? INT_MIN : (int)x</code>，把「超出 int」这件事显式写出来。Code01 的 <code>-n</code> 也同理，靠 <code>n &gt; 0</code> 的短路避免 <code>-INT_MIN</code>。</li>
+</ol>
+<ol>
+<li><strong><code>uint32_t</code> 转回 <code>int</code>。</strong> Code05 的返回值按 32 位位模式解释（LeetCode 签名是 <code>int</code>），用 <code>static_cast&lt;int&gt;(x)</code>；gcc 上按补码解释，<code>INT_MIN</code> 等值都能正确还原。若要严格可移植，可 <code>memcpy</code> 或 <code>bit_cast</code>（C++20），本课程固定用 gcc，直接 cast 即可，已在注释里说明。</li>
+</ol>
+<ol>
+<li><strong>掩码字面量加 <code>u</code> 后缀。</strong> <code>0xaaaaaaaa</code> 在 C++ 里超出 <code>int</code> 范围，会推导为 <code>unsigned int</code>；显式写 <code>0xaaaaaaaau</code> 避免依赖推导规则。</li>
+</ol>
+<ol>
+<li><strong>main 的保护。</strong> 6 个 cpp 全部用 <code>#ifndef NO_MAIN</code> 包住 main，<code>tests.cpp</code> 里 <code>#define NO_MAIN</code> 后直接 <code>#include</code> 各 cpp，这样每个文件既能单独编译跑，又能被对拍文件复用，且结构体名（原类名）不冲突。</li>
+</ol>
+<ol>
+<li><strong>输入输出。</strong> 原 java 除 Code03 外都是 LeetCode 纯方法，没有 main。移植版补了最简 ACM 风格 main（读整数 / 读一对整数），只是为了本地能跑；提交 LeetCode 时把结构体名改成 <code>Solution</code> 即可（文件头注释已写明）。</li>
+</ol>
+<h3>正确性验证</h3>
+<p><code>tests.cpp</code> 实际执行的检查（运行输出 <code>all pass</code>）：</p>
+<table><thead><tr><th>题</th><th>检查方式</th></tr></thead><tbody>
+<tr><td>Code01 2 的幂</td><td><code>n ∈ [-1000, 2^20]</code> 全量与「不断除 2」暴力对拍；另测 <code>1 / 0 / 2^30 / INT_MIN / INT_MAX / 65536 / 65535</code></td></tr>
+<tr><td>Code02 3 的幂</td><td><code>n ∈ [-1000, 2^20]</code> 全量与「不断除 3」暴力对拍；另测 <code>1 / 0 / 3^19 / 3^18 / -3 / 45</code></td></tr>
+<tr><td>Code03 near2power</td><td><code>n ∈ [0, 200000]</code> 全量与 long long 暴力（从 1 倍增）对拍；<code>2^0..2^30</code> 的 <code>p, p-1, p+1</code> 边界；<code>INT_MAX</code>、<code>INT_MAX-1</code>、<code>0</code>、负数</td></tr>
+<tr><td>Code04 区间按位与</td><td>小范围 <code>[0,300]×[0,400]</code> 用逐个数暴力；20 万组随机大区间用「左右同时右移」的独立实现交叉验证；<code>[0,INT_MAX]</code>、单点、<code>[5,7]</code></td></tr>
+<tr><td>Code05 翻转 32 位</td><td>20 万组随机数与「逐位翻转」暴力对拍；LeetCode 样例 <code>43261596 → 964176192</code>；<code>0 / -1 / 1 / INT_MIN</code>；10 万组「翻转两次还原」不变量</td></tr>
+<tr><td>Code06 数 1 / 汉明距离</td><td>20 万组随机数与 <code>__builtin_popcount</code> 对拍；<code>0 / -1 / INT_MIN / INT_MAX</code>；20 万组随机 <code>(x,y)</code> 的汉明距离</td></tr>
+</tbody></table>
+<p>边界覆盖了 int 的两端（<code>INT_MIN</code>、<code>INT_MAX</code>）与所有 2 的幂临界点，这些正是位运算最容易出错的位置。第一次运行时发现测试脚本自身一处断言写错（<code>near2power(p-1)</code> 在 <code>p=2</code> 时应为 1），修正后全部通过——实现代码本身没有改动。</p>
+<h3>本集小结</h3>
+<p>本集 6 题可以归成三组能力：</p>
+<ol>
+<li><strong>提取/清除最低位 1</strong>（<code>n &amp; -n</code>、<code>n &amp; (n-1)</code>）：Code01 判 2 的幂，Code04 清 <code>right</code> 的最低位直至 <code>≤ left</code>。</li>
+<li><strong>低位铺满 / 分组交换 / 分组求和</strong>：Code03 用 5 轮 <code>|=</code> 把最高位 1 右边铺满；Code05 用 5 轮掩码交换完成 32 位镜像；Code06 用 5 轮掩码相加完成 popcount。三者结构完全一样，都是「log 轮、每轮处理一种块大小」。</li>
+<li><strong>算术性质</strong>：Code02 用「int 内最大 3 的幂取模」绕开位运算。</li>
+</ol>
+<p>真正要带走的一句话是：<strong>32 位是常数，所以「对每一位做一遍」和「log 轮批量做」都是 O(1)，区别只在常数</strong>；而位运算题的价值在于后者往往只有几条指令，且能顺带解决「区间内所有数」这类无法逐个枚举的问题（Code04）。</p></div><nav style="margin-top:34px;padding-top:14px;border-top:1px solid var(--line)"><a href="../路线.html">← 学习路线</a> <a href="class030.html">← 上一集</a> <a href="class032.html">下一集 →</a></nav></div></body></html>

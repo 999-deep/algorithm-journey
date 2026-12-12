@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>033【必备】位运算实现加减乘除</title><style>:root{--bg:#fff;--fg:#1f2329;--mut:#8a939f;--line:#e4e7ec;--acc:#2f5bea}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f9;color:var(--fg);font:15px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.w{max-width:880px;margin:0 auto;background:var(--bg);padding:30px 34px 70px;min-height:100vh}
+nav{display:flex;gap:16px;font-size:13px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:22px;flex-wrap:wrap}
+nav a{color:var(--acc);text-decoration:none}
+nav a:hover{text-decoration:underline}
+h1{font-size:25px;margin:0 0 8px;line-height:1.4}
+h2{font-size:19px;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:20px 0 8px}
+h4{font-size:15px;margin:16px 0 6px}
+p{margin:8px 0}
+blockquote{margin:12px 0;padding:8px 16px;border-left:3px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:0 8px 8px 0}
+blockquote p{margin:4px 0}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:3px 0}
+code{background:#f1f3f6;border-radius:4px;padding:1px 5px;font-size:13px;font-family:Consolas,"Cascadia Code",monospace}
+pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0;font-size:13px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+th{background:#f8fafc}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--acc)}
+</style></head><body><div class="w"><nav><a href="../路线.html">← 学习路线</a> <a href="class032.html">← 上一集</a> <a href="class034.html">下一集 →</a></nav><div class="content"><h2>033【必备】位运算实现加减乘除</h2>
+<blockquote><strong>适用范围</strong>：A · 考研机试 / 蓝桥 B 组省赛 — 语言、链表、栈队列、二叉树、排序、位运算、递归、前缀和一类的基础课，机试和蓝桥 B 组都直接考</blockquote>
+<blockquote>对应视频：左程云《算法通关》第 033 集（位运算实现加减乘除）</blockquote>
+<blockquote>原始 Java 源码：<code>src/class033/</code>（1 个文件）</blockquote>
+<blockquote>本集只有一个文件，<code>Solution</code> 是外层类的<strong>内部类</strong>，真正提交的只有它。</blockquote>
+<h3>文件索引</h3>
+<table><thead><tr><th>题目</th><th>平台 / 题号</th><th>C++ 文件</th><th>输入输出</th></tr></thead><tbody>
+<tr><td>两数相除</td><td>LeetCode 29</td><td><a href="../cpp/class033/BitOperationAddMinusMultiplyDivide.cpp" target="_blank" rel="noopener">BitOperationAddMinusMultiplyDivide.cpp</a></td><td>LeetCode，<code>divide(a, b)</code>；另含龟速乘 <code>multiply(a,b,mod)</code></td></tr>
+</tbody></table>
+<p>对拍与边界测试单独放在 <a href="../cpp/class033/tests.cpp" target="_blank" rel="noopener">tests.cpp</a>，<code>#define NO_MAIN</code> 后 include 实现文件。</p>
+<pre><code>g++ -std=c++17 -O2 -Wall BitOperationAddMinusMultiplyDivide.cpp -o Code01
+g++ -std=c++17 -O2 -Wall tests.cpp -o tests &amp;&amp; ./tests     # 打印 all pass</code></pre>
+<hr>
+<h3>1. 两数相除（LeetCode 29）</h3>
+<h4>题目</h4>
+<blockquote>给你两个整数 <code>a</code>、<code>b</code>，不使用乘法、除法和取模运算，求 <code>a / b</code> 的商。</blockquote>
+<blockquote>商向零截断，小数部分丢弃。结果必须在 <code>[-2^31, 2^31 - 1]</code> 内，</blockquote>
+<blockquote>若商溢出（唯一的溢出是 <code>INT_MIN / -1</code>）则返回 <code>2^31 - 1</code>。</blockquote>
+<blockquote><code>b != 0</code>，且不允许使用 64 位整数（Java 版靠 <code>long</code> 也能过，但课上讲的是纯 32 位版本）。</blockquote>
+<p>原注释一句话说清了整集的目标：<strong>「不用任何算术运算，只用位运算实现加减乘除 / 代码实现中你找不到任何一个算术运算符」</strong>。所以整条链路是自底向上搭的：</p>
+<pre><code>neg  ──┐
+       ├──&gt; add ──&gt; minus ──&gt; div ──&gt; divide
+取反    │   加法     减法      无符号试商   带符号 + 特判</code></pre>
+<h4>1.1 <code>add</code>：无进位和 + 进位</h4>
+<p>这是全集的基石。二进制的加法可以拆成两件互不干扰的事：</p>
+<ul>
+<li><strong>无进位和</strong> <code>a ^ b</code>：每一位上 1+0、0+1、0+0、1+1 的结果（1+1 先记 0，进位另算）；</li>
+<li><strong>进位信息</strong> <code>(a &amp; b) &lt;&lt; 1</code>：只有 1+1 才产生进位，且要左移一位进到高位。</li>
+</ul>
+<p>把进位当成「新加数」再加一遍，直到没有进位为止：</p>
+<pre><code>ans = a ^ b;           // 无进位相加的结果
+b   = (a &amp; b) &lt;&lt; 1;    // 进位信息
+a   = ans;</code></pre>
+<p>原作者注释就写在这两行上（「ans : a和b无进位相加的结果」「b : a和b相加时的进位信息」）。循环不变量：<code>原a + 原b == 当前a + 当前b</code>，而 <code>b</code> 每次左移，末尾必然逐步清零，所以最多 32 轮退出。</p>
+<h4>1.2 <code>neg</code> / <code>minus</code>：把减法化归成加法</h4>
+<ul>
+<li><code>neg(n) = add(~n, 1)</code>，就是补码的「按位取反再加一」；</li>
+<li><code>minus(a, b) = add(a, neg(b))</code>，即 <code>a + (-b)</code>。</li>
+</ul>
+<p>这两行没有任何算术运算符，<code>+1</code> 也是用 <code>add(~n, 1)</code> 实现的（<code>1</code> 是常量，不是运算符）。</p>
+<h4>1.3 <code>div</code>：从高位往低位试商</h4>
+<p>前提（原注释写死在函数头）：<strong>必须保证 a 和 b 都不是整数最小值</strong>。这样 <code>|a|</code>、<code>|b|</code> 都能用 32 位有符号整数装下（<code>|INT_MIN| = 2^31</code> 装不下）。</p>
+<p>先取绝对值 <code>x = |a|, y = |b|</code>，然后在<strong>无符号意义</strong>上做长除法：</p>
+<pre><code>for (int i = 30; i &gt;= 0; i = minus(i, 1)) {
+    if ((x &gt;&gt; i) &gt;= y) {          // y * 2^i 还能从 x 里减掉
+        ans |= (1 &lt;&lt; i);          // 商的第 i 位是 1
+        x = minus(x, y &lt;&lt; i);     // 把 y * 2^i 减掉
+    }
+}</code></pre>
+<p>思路推导（保留原作者顺序）：</p>
+<ol>
+<li>商最多 31 位（因为 <code>x, y &lt; 2^31</code> 且 <code>x &gt;= y</code> 时商 <code>&lt; 2^31</code>），所以 <strong><code>i</code> 从 30 开始</strong>，不是 31。<code>1 &lt;&lt; 31</code> 会变成符号位，是负数，绝不能碰。</li>
+<li>从高位起：如果 <code>x &gt;&gt; i &gt;= y</code>，说明 <code>x &gt;= y * 2^i</code>，这一位商必然是 1；把 <code>y &lt;&lt; i</code> 减掉，继续看低位。</li>
+<li><code>x &gt;&gt; i &gt;= y</code> 这个写法等价于 <code>x &gt;= y &lt;&lt; i</code>，但<strong>用右移判断更安全</strong>：<code>y &lt;&lt; i</code> 可能溢出，而 <code>x &gt;&gt; i</code> 不会。</li>
+<li>循环结束时 <code>ans</code> 就是 <code>|a| / |b|</code>，符号用 <code>(a &lt; 0) ^ (b &lt; 0)</code> 决定，为负就 <code>neg(ans)</code>。</li>
+</ol>
+<p>注意 <code>i</code> 的递减本身也是 <code>minus(i, 1)</code> —— 因为题目要求代码里不出现 <code>--</code>/<code>-</code>。<code>i</code> 走到 0 后 <code>minus(0, 1) = -1</code>，循环条件 <code>i &gt;= 0</code> 不成立，自然退出。</p>
+<h4>1.4 <code>divide</code>：四类边界 + 一个偏移</h4>
+<p><code>div</code> 不能处理 <code>INT_MIN</code>，所以 <code>divide</code> 把输入分成四种情况（原注释逐条对应）：</p>
+<table><thead><tr><th>情况</th><th>处理</th><th>理由</th></tr></thead><tbody>
+<tr><td><code>a == MIN &amp;&amp; b == MIN</code></td><td>返回 <code>1</code></td><td>同数相除</td></tr>
+<tr><td><code>a != MIN &amp;&amp; b != MIN</code></td><td><code>div(a, b)</code></td><td>正常路径</td></tr>
+<tr><td><code>b == MIN</code>（此时 <code>a != MIN</code>）</td><td>返回 <code>0</code></td><td>`\</td><td>a\</td><td>&lt; \</td><td>MIN\</td><td>`，商必为 0</td></tr>
+<tr><td><code>a == MIN &amp;&amp; b == -1</code></td><td>返回 <code>MAX</code></td><td>题目明确规定溢出取 <code>2^31-1</code></td></tr>
+<tr><td><code>a == MIN</code>，<code>b</code> 非 <code>MIN</code> 也非 <code>-1</code></td><td>见下</td><td>唯一需要「偏移」的分支</td></tr>
+</tbody></table>
+<p>最后一支是全集最绕的地方。直接把 <code>INT_MIN</code> 送进 <code>div</code> 会取绝对值溢出，所以<strong>先把它抬出危险区</strong>：</p>
+<pre><code>a = add(a, b &gt; 0 ? b : neg(b));   // a += |b|
+int ans = div(a, b);
+int offset = b &gt; 0 ? neg(1) : 1;  // b &gt; 0 补 -1，b &lt; 0 补 +1
+return add(ans, offset);</code></pre>
+<p>为什么对：<code>a = MIN</code>、<code>|b| &gt;= 2</code>（<code>b</code> 不是 ±1，也不是 <code>MIN</code>），<code>MIN + |b|</code> 不会溢出且仍为负。<code>(MIN + |b|) / b</code> 的截断结果比 <code>MIN / b</code> 少 <code>1</code>（<code>b &gt; 0</code> 时更靠近 0）或 多 <code>1</code>（<code>b &lt; 0</code>），所以用 <code>offset</code> 补回来。</p>
+<p>举例 <code>MIN / 3</code>：<code>MIN + 3 = -2147483645</code>，<code>div</code> 得 <code>-715827881</code>，再减 1 得 <code>-715827882</code>，与硬件 <code>-2147483648 / 3 = -715827882</code> 一致。</p>
+<h4>状态定义</h4>
+<p>严格说这不是 dp，但如果按「逐位试商」的状态来读，会更清楚每一轮在干什么：</p>
+<pre><code>状态：(x, i)     x = 当前被除数剩下的部分（非负）
+                 i = 正在尝试的商位（30 → 0）
+初始：x = |a|, i = 30, ans = 0
+终止：i &lt; 0</code></pre>
+<h4>转移</h4>
+<pre><code>if x &gt;&gt; i &gt;= y:   ans |= 1 &lt;&lt; i;   x -= y &lt;&lt; i
+else:             什么都不做
+i -&gt; i - 1</code></pre>
+<p>每轮要么减掉 <code>y·2^i</code>、把商的第 <code>i</code> 位置 1，要么跳过。因为 <code>2^i</code> 是二进制权，从高位贪到低位正好等价于「用二进制写出商」，不重不漏。</p>
+<h4>复杂度</h4>
+<ul>
+<li><code>add / neg / minus</code>：最坏 32 轮，<code>O(32) = O(1)</code>。</li>
+<li><code>div</code>：31 轮试商，每轮一次 <code>minus</code>（内部一次 <code>add</code>），约 <code>31 × 32 ≈ 1000</code> 次位运算，常数级 <code>O(1)</code>。</li>
+<li><code>divide</code>：常数次调用，<code>O(1)</code>。</li>
+<li>空间 <code>O(1)</code>。</li>
+</ul>
+<h4>易错点</h4>
+<ol>
+<li><strong><code>i</code> 必须从 30 开始</strong>。<code>1 &lt;&lt; 31</code> 在 32 位有符号里是 <code>INT_MIN</code>，<code>ans |= (1&lt;&lt;31)</code> 直接把结果变负。</li>
+<li><strong><code>INT_MIN</code> 不能取绝对值</strong>。<code>-INT_MIN</code> 在 Java 里还是 <code>INT_MIN</code>（静默回绕），在 C++ 里是未定义行为。所以 <code>div</code> 的前置条件必须由 <code>divide</code> 用特判守住。</li>
+<li><strong><code>x &gt;&gt; i &gt;= y</code> 不要写成 <code>x &gt;= y &lt;&lt; i</code></strong>：后者会溢出。</li>
+<li>**符号不要用 <code>a * b &lt; 0</code>** 判断（那就用了乘法），用 <code>(a &lt; 0) != (b &lt; 0)</code>。</li>
+<li><strong>截断方向</strong>：Java 的 <code>/</code> 和 C++11 起的 <code>/</code> 都是向零截断，这一点两边一致，不用额外处理。</li>
+</ol>
+<h4>1.5 附：<code>multiply</code>（龟速乘）</h4>
+<p>原文件在外层类上还留了一个 <code>multiply(a, b, mod)</code>，注释说「也叫龟速乘，后面的课程有大用处」。它用「二进制拆分 + 每步取模」算 <code>a * b % mod</code>，避免 <code>a * b</code> 溢出：</p>
+<pre><code>while (b != 0) {
+    if ((b &amp; 1) != 0) ans = (ans + a) % mod;
+    a = (a + a) % mod;
+    b &gt;&gt;= 1;
+}</code></pre>
+<ul>
+<li><code>a</code> 依次变成 <code>a·2^0, a·2^1, a·2^2, ...</code>（每轮自己加自己，再取模）；</li>
+<li><code>b</code> 的二进制位决定当前这份 <code>a</code> 加不加入答案；</li>
+<li>开头 <code>a = (a % mod + mod) % mod</code> 把负数归一化到 <code>[0, mod)</code>。</li>
+</ul>
+<p>复杂度 <code>O(log b)</code>，每步只有加法和取模，不会溢出。这就是「快速幂」的加法版本，后面 <code>a * b % mod</code> 的题（矩阵快速幂、组合数）都会用到。</p>
+<hr>
+<h3>C++ 移植要点</h3>
+<ol>
+<li><strong>用 <code>int32_t</code> 而不是 <code>int</code></strong>。Java 的 <code>int</code> 保证 32 位，C++ 的 <code>int</code> 只是「至少 16 位」（实际都是 32 位，但写 <code>int32_t</code> 更稳，也表明这里依赖 32 位补码语义）。</li>
+<li><strong>有符号溢出是 UB</strong>。原 Java 的 <code>add</code> 里 <code>(a &amp; b) &lt;&lt; 1</code> 对负数做左移、<code>neg(INT_MIN) = ~INT_MIN + 1</code> 都会溢出回绕；Java 规范保证回绕，C++ 是未定义行为，<code>-O2</code> 下可能被优化出错误结果。</li>
+</ol>
+<p>   → 本实现把所有回绕位运算显式转成 <code>uint32_t</code> 再做，再转回 <code>int32_t</code>：</p>
+<p>   ```cpp</p>
+<p>   ans = int32_t(uint32_t(a) ^ uint32_t(b));</p>
+<p>   b   = int32_t((uint32_t(a) &amp; uint32_t(b)) &lt;&lt; 1);</p>
+<p>   ```</p>
+<p>   <code>uint32_t</code> 的移位和加法都是良定义的模 <code>2^32</code> 运算，结果与 Java 逐位一致。</p>
+<ol>
+<li><strong><code>1 &lt;&lt; i</code> 写成 <code>int32_t(uint32_t(1) &lt;&lt; i)</code></strong>，避免「左移进入符号位」在标准里的争议写法（虽然 <code>i &lt;= 30</code> 时不会溢出，但 <code>y &lt;&lt; i</code> 那一侧要防）。</li>
+<li><strong>类结构</strong>：Java 里 <code>Solution</code> 是内部类，只有它被提交。C++ 按 <code>_SPEC</code> 不能在同文件里再定义 <code>class Solution</code>（会和 <code>tests.cpp</code> 里 include 的其它题打架），所以把方法<strong>拍平进外层同名 struct</strong> <code>BitOperationAddMinusMultiplyDivide</code>，方法名一个没改。提交 LeetCode 时把 struct 名改成 <code>Solution</code> 即可，<code>multiply</code> 不要提交。</li>
+<li><strong><code>MIN</code> 用 <code>inline static const int32_t</code></strong>（C++17 类内静态成员），不必类外再定义。</li>
+<li><strong><code>long</code> → <code>int64_t</code></strong>：Java 的 <code>long</code> 是 64 位，C++ 的 <code>long</code> 在 Windows/LLP64 下也是 32 位，必须换成 <code>long long</code> / <code>int64_t</code>，否则龟速乘会溢出。</li>
+<li>C++ 的 <code>%</code> 对负数结果符号随被除数（和 Java 相同），所以龟速乘开头那句 <code>(a % mod + mod) % mod</code> 可以原样照抄。</li>
+</ol>
+<hr>
+<h3>正确性验证</h3>
+<p><a href="../cpp/class033/tests.cpp" target="_blank" rel="noopener">tests.cpp</a> 用硬件运算符做对照（<strong>只在测试里用，实现文件里一个算术运算符都没有</strong>），实测输出 <code>all pass  (1160656 checks)</code>：</p>
+<ol>
+<li><strong><code>add</code> / <code>minus</code> / <code>neg</code></strong></li>
+</ol>
+<ul>
+<li>13 个边界值（<code>INT_MIN</code>、<code>INT_MIN+1</code>、<code>INT_MAX</code>、<code>INT_MAX-1</code>、<code>±1e9</code>、<code>±65536</code>、<code>±2</code>、<code>±1</code>、<code>0</code>）两两组合 169 例；</li>
+<li>20 万组全 32 位随机数，与 <code>(int32_t)((uint32_t)a + (uint32_t)b)</code> 比对。</li>
+</ul>
+<ol>
+<li><strong><code>div</code> / <code>divide</code></strong></li>
+</ol>
+<ul>
+<li>边界值矩阵（跳过除数为 0）：<code>divide</code> 全部比对；两端都不是 <code>INT_MIN</code> 时再单独测底层 <code>div</code>；</li>
+<li>20 万组小范围随机（大量商为 0/±1 的情形）+ 20 万组全 32 位随机；</li>
+<li><code>INT_MIN</code> 的专项：<code>/INT_MIN</code>、<code>/-1</code>、<code>/1</code>、<code>/2</code>、<code>/3</code>、<code>/-2</code>、<code>/-3</code>、<code>/INT_MAX</code>，以及 <code>1/INT_MIN</code>、<code>-1/INT_MIN</code>、<code>INT_MAX/INT_MIN</code>；</li>
+<li>商为 2 的幂的边界：<code>2^k / 1</code>、<code>(2^k - 1) / 2^k == 0</code>、<code>2^k / 2^k == 1</code>（k = 0..30）。</li>
+</ul>
+<ol>
+<li><strong><code>multiply</code></strong>：8 个模数（<code>1, 2, 3, 7, 97, 1e9+7, 998244353, 1e9</code>），每个 2 万组 <code>[-mod, mod]</code> 的随机 <code>a, b</code>（含负数），与「先归一化再 <code>(na * nb) % mod</code>」比对；另测 <code>0*0</code>、<code>mod*mod</code>。</li>
+<li>单文件编译 + <code>-Wall -Wextra</code>：<strong>0 warning</strong>；<code>main</code> 手测 <code>10/3=3</code>、<code>7/-3=-2</code>、<code>-7/3=-2</code>、<code>-7/-3=2</code>、<code>INT_MIN/-1=2147483647</code>、<code>INT_MIN/2=-1073741824</code>、<code>1/INT_MIN=0</code>。</li>
+</ol>
+<hr>
+<h3>本集小结</h3>
+<ol>
+<li>位运算四则运算是一条自底向上的链：<code>neg → add → minus → div → divide</code>，每一层都只用下一层的接口，<strong>全程不出现算术运算符</strong>。</li>
+<li><code>add</code> 的核心是「无进位和 <code>^</code>」+「进位 <code>&amp; &lt;&lt; 1</code>」，循环到进位为 0；这只是把小学竖式加法翻译成了位运算。</li>
+<li><code>div</code> 的核心是<strong>从高位试商</strong>，<code>x &gt;&gt; i &gt;= y</code> 判断第 <code>i</code> 位能不能置 1；<code>i</code> 从 30 开始，绝不要碰第 31 位。</li>
+<li><code>INT_MIN</code> 是全集唯一的麻烦：绝对值溢出、<code>/-1</code> 溢出、和 <code>INT_MIN</code> 相除，<code>divide</code> 用四类特判 + 一次 <code>|b|</code> 偏移把它绕过去。</li>
+<li>龟速乘 <code>multiply</code> 是「快速幂的加法版」，<code>O(log b)</code> 步、每步取模，是后面所有 <code>a*b%mod</code> 问题的标准工具。</li>
+<li>C++ 移植最需要注意的是<strong>有符号溢出是 UB</strong>，本实现用 <code>uint32_t</code> 显式承载回绕，才和 Java 的 32 位补码语义严格对齐；Java 的 <code>long</code> 也必须换成 <code>int64_t</code>。</li>
+</ol></div><nav style="margin-top:34px;padding-top:14px;border-top:1px solid var(--line)"><a href="../路线.html">← 学习路线</a> <a href="class032.html">← 上一集</a> <a href="class034.html">下一集 →</a></nav></div></body></html>

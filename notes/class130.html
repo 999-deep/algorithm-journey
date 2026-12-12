@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>130【扩展】动态规划优化专题4-单调队列和单调栈优化</title><style>:root{--bg:#fff;--fg:#1f2329;--mut:#8a939f;--line:#e4e7ec;--acc:#2f5bea}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f9;color:var(--fg);font:15px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.w{max-width:880px;margin:0 auto;background:var(--bg);padding:30px 34px 70px;min-height:100vh}
+nav{display:flex;gap:16px;font-size:13px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:22px;flex-wrap:wrap}
+nav a{color:var(--acc);text-decoration:none}
+nav a:hover{text-decoration:underline}
+h1{font-size:25px;margin:0 0 8px;line-height:1.4}
+h2{font-size:19px;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:20px 0 8px}
+h4{font-size:15px;margin:16px 0 6px}
+p{margin:8px 0}
+blockquote{margin:12px 0;padding:8px 16px;border-left:3px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:0 8px 8px 0}
+blockquote p{margin:4px 0}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:3px 0}
+code{background:#f1f3f6;border-radius:4px;padding:1px 5px;font-size:13px;font-family:Consolas,"Cascadia Code",monospace}
+pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0;font-size:13px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+th{background:#f8fafc}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--acc)}
+</style></head><body><div class="w"><nav><a href="../路线.html">← 学习路线</a> <a href="class129.html">← 上一集</a> <a href="class131.html">下一集 →</a></nav><div class="content"><h2>130【扩展】动态规划优化专题4-单调队列和单调栈优化</h2>
+<blockquote><strong>适用范围</strong>：C · ACM 省选 / 金牌 — 轮廓线 DP、三进制状压、高斯消元、线性基，省选和 ACM 才考</blockquote>
+<p>本集是「DP 优化」专题的第四讲。前三讲解决的是「状态怎么设计、尝试怎么剪枝、步数怎么倍增」，这一讲解决的是<strong>转移里的那个 <code>max</code> / <code>min</code> 怎么 O(1) 拿到</strong>。</p>
+<p>套路只有一句话：<strong>如果转移是 <code>dp[i] = 代价(i) + max/min{ dp[j] 的某个线性函数 : j 落在一个随 i 单调滑动的窗口里 }</code>，就把窗口里的候选值塞进一个单调队列（或单调栈），队头永远是答案。</strong></p>
+<p>左程云在 PPT 里给每道题都标了「是什么优化」，本节完全按这个定位展开：</p>
+<table><thead><tr><th>题</th><th>PPT 上的定位</th></tr></thead><tbody>
+<tr><td>Code01 向右跳跃获得最大得分</td><td>单调队列优化基础题</td></tr>
+<tr><td>Code02 向下收集获得最大能量</td><td>单调队列优化基础题</td></tr>
+<tr><td>Code03 不超过连续 k 个元素的最大累加和</td><td>公式加工 + 单调队列优化</td></tr>
+<tr><td>Code04 粉刷木板的最大收益</td><td>公式加工 + 单调队列优化</td></tr>
+<tr><td>Code05 最小移动总距离</td><td>公式加工 + 单调队列优化</td></tr>
+<tr><td>Code06 巫师力量和</td><td>公式加工 + 单调栈优化</td></tr>
+<tr><td>Code07 子数组最大变序和</td><td>较难的分析 + 单调栈优化</td></tr>
+<tr><td>Code08 送箱子到码头的最少行程数</td><td>贪心分析 + 窗口优化（连单调队列都用不上）</td></tr>
+</tbody></table>
+<p>PPT 的前置要求是「讲解 052、053 单调栈」「讲解 054、055 单调队列」，以及整个【必备】阶段的 DP 专题（讲解 066 ~ 088）。本集的两道基础题（Code01、Code02）本质就是把单调队列当滑动窗口最大值用；后面五道「公式加工」的题，难点都不在队列，而在<strong>把转移式整理成队列能吃的形状</strong>。</p>
+<h3>文件索引</h3>
+<table><thead><tr><th>题目</th><th>平台/题号</th><th>C++ 文件</th><th>输入输出</th></tr></thead><tbody>
+<tr><td>向右跳跃获得最大得分</td><td><a href="https://www.luogu.com.cn/problem/P1725" target="_blank" rel="noopener">洛谷 P1725</a></td><td><a href="../cpp/class130/Code01_JumpRight.cpp" target="_blank" rel="noopener">Code01_JumpRight.cpp</a></td><td>ACM：<code>n a b</code> + <code>n+1</code> 个数，输出最大得分</td></tr>
+<tr><td>向下收集获得最大能量</td><td><a href="https://www.luogu.com.cn/problem/P3800" target="_blank" rel="noopener">洛谷 P3800</a></td><td><a href="../cpp/class130/Code02_CollectDown.cpp" target="_blank" rel="noopener">Code02_CollectDown.cpp</a></td><td>ACM：<code>n m k t</code> + k 行 <code>r c v</code>，输出最大能量</td></tr>
+<tr><td>不超过连续 k 个元素的最大累加和</td><td><a href="https://www.luogu.com.cn/problem/P2627" target="_blank" rel="noopener">洛谷 P2627</a></td><td><a href="../cpp/class130/Code03_ChooseLimitMaximumSum.cpp" target="_blank" rel="noopener">Code03_ChooseLimitMaximumSum.cpp</a></td><td>ACM：<code>n k</code> + n 个数，输出最大累加和</td></tr>
+<tr><td>粉刷木板的最大收益</td><td><a href="http://poj.org/problem?id=1821" target="_blank" rel="noopener">POJ 1821</a></td><td><a href="../cpp/class130/Code04_PaintingMaximumScore.cpp" target="_blank" rel="noopener">Code04_PaintingMaximumScore.cpp</a></td><td>ACM：多组 <code>n m</code> + m 行 <code>l p s</code></td></tr>
+<tr><td>最小移动总距离</td><td><a href="https://leetcode.cn/problems/minimum-total-distance-traveled/" target="_blank" rel="noopener">LeetCode 2463</a></td><td><a href="../cpp/class130/Code05_MinimumTotalDistanceTraveled.cpp" target="_blank" rel="noopener">Code05_MinimumTotalDistanceTraveled.cpp</a></td><td>LeetCode 接口 <code>minimumTotalDistance(robot, factory)</code>；本地 main 读 <code>fn rn</code> + 工厂 + 机器人</td></tr>
+<tr><td>巫师力量和</td><td><a href="https://leetcode.cn/problems/sum-of-total-strength-of-wizards/" target="_blank" rel="noopener">LeetCode 2281</a></td><td><a href="../cpp/class130/Code06_SumOfTotalStrength.cpp" target="_blank" rel="noopener">Code06_SumOfTotalStrength.cpp</a></td><td>LeetCode 接口 <code>totalStrength(arr)</code>；本地 main 读 <code>n</code> + n 个数</td></tr>
+<tr><td>子数组最大变序和</td><td>无（大厂笔试，对数器验证）</td><td><a href="../cpp/class130/Code07_MaximumOrderSum.cpp" target="_blank" rel="noopener">Code07_MaximumOrderSum.cpp</a></td><td>无输入；main 是「小数据对拍 + 性能测试」的自检</td></tr>
+<tr><td>送箱子到码头的最少行程数</td><td><a href="https://leetcode.cn/problems/delivering-boxes-from-storage-to-ports/" target="_blank" rel="noopener">LeetCode 1687</a></td><td><a href="../cpp/class130/Code08_DeliveringBoxes.cpp" target="_blank" rel="noopener">Code08_DeliveringBoxes.cpp</a></td><td>LeetCode 接口 <code>boxDelivering(boxes, m, a, b)</code>；本地 main 读 <code>n m a b</code> + n 行 <code>port weight</code></td></tr>
+</tbody></table>
+<p>LeetCode 模式的两个文件（Code05、Code06）和 Code08 都保留了原类名，提交时把 <code>struct XXX</code> 改成 <code>struct Solution</code>、方法体不用动。</p>
+<hr>
+<h3>1. 向右跳跃获得最大得分（Code01_JumpRight）</h3>
+<h4>题目</h4>
+<p>长度为 <code>n+1</code> 的数组 <code>arr</code>（下标 <code>0 ~ n</code>），一开始站在 <code>0</code>，每次必须向右跳 <code>[a,b]</code> 之间的<strong>整数</strong>距离。每落到一个位置 <code>i</code> 就拿到 <code>arr[i]</code>，一旦位置<strong>大于 <code>n</code></strong> 立刻停止。求能拿到的最大得分。</p>
+<p><code>1 &lt;= n &lt;= 2*10^5</code>，<code>1 &lt;= a &lt;= b &lt;= n</code>，<code>-1000 &lt;= arr[i] &lt;= 1000</code>（分数可以是负的）。</p>
+<h4>思路推导</h4>
+<p>这是「单调队列 = 滑动窗口最值」的最裸形态。</p>
+<ol>
+<li><strong>状态</strong>：<code>dp[i]</code> = 落到 <code>i</code>（并把 <code>arr[i]</code> 算进去）时的最大得分。</li>
+<li><strong>转移</strong>：能跳到 <code>i</code> 的前驱是 <code>i-b ... i-a</code>，所以</li>
+</ol>
+<p>   <code>dp[i] = arr[i] + max(dp[i-b] ... dp[i-a])</code>。</p>
+<p>   窗口的<strong>右端 <code>i-a</code></strong> 和<strong>左端 <code>i-b</code></strong> 都随 <code>i</code> 各加 1，是一个整段右移的定长窗口，正是单调队列的适用条件。</p>
+<ol>
+<li><strong>两个指针的顺序</strong>（原作者 <code>compute()</code> 里的写法值得抄下来）：先 <code>add(i-a)</code> 把新进入窗口的元素塞进去，再 <code>overdue(i-b-1)</code> 把刚滑出的元素弹掉，最后取队头。</li>
+</ol>
+<p>   顺序反过来会怎样？如果先删后加，<code>i-b-1</code> 这一格被删掉时队头可能还没轮到它，<code>overdue</code> 只检查「队头是否等于 t」，就漏删了。因为窗口每次只右移一格、最多只有一个元素过期，所以判等一次就够，不需要循环。</p>
+<ol>
+<li><strong><code>NA</code> 的处理</strong>：<code>dp[i]</code> 可能是「走不到」（<code>a &gt; i</code> 时窗口是空的），原作者用 <code>Integer.MIN_VALUE</code> 当哨兵，<code>add(j)</code> 里先判 <code>dp[j] != NA</code> 才入队——<strong>不可达的状态绝不能进单调队列</strong>，否则 <code>dp[queue[l]] + arr[i]</code> 会算出一个天文数字。</li>
+<li><strong>答案不是 <code>dp[n]</code></strong>：题意是「位置一旦大于 n 就停止」，所以最后一跳只要能让位置越过 <code>n</code> 就行，不必正好落在 <code>n</code>。能当终点的 <code>i</code> 满足「存在一个 <code>d ∈ [a,b]</code> 使 <code>i+d &gt; n</code>」，即 <code>i + b &gt; n</code>，也就是 <code>i ∈ [n+1-b, n]</code>。原作者最后那个 <code>for (int i = n + 1 - b; i &lt;= n; i++)</code> 就是这个区间。</li>
+</ol>
+<h4>状态与转移</h4>
+<ul>
+<li>状态：<code>dp[i]</code>，<code>NA</code> 表示不可达。</li>
+<li>转移：</li>
+</ul>
+<pre><code>dp[0] = arr[0];
+for (int i = 1; i &lt;= n; i++) {
+    add(i - a);           // 新右端进队
+    overdue(i - b - 1);   // 旧左端出队
+    dp[i] = l &lt; r ? dp[queue[l]] + arr[i] : NA;
+}</code></pre>
+<ul>
+<li>边界：<code>dp[0] = arr[0]</code>（一开局就站在 0，<code>arr[0]</code> 白拿）；<code>l = r = 0</code> 表示空队列。</li>
+<li>答案：<code>max(dp[i])</code>，<code>i ∈ [n+1-b, n]</code>。</li>
+</ul>
+<h4>复杂度</h4>
+<p>每个下标最多进队一次、出队一次，<code>O(n)</code> 时间；<code>arr/dp/queue</code> 三个长度 <code>200002</code> 的数组，<code>O(n)</code> 空间。</p>
+<h4>易错点</h4>
+<ul>
+<li><code>dp[i] = dp[queue[l]] + arr[i]</code> 只在对头存在时执行，<code>arr[i]</code> 可以是负数，不能因为「加了负数」就跳过。</li>
+<li><code>n+1-b</code> 会不会越界？题目保证 <code>b &lt;= n</code>，所以 <code>n+1-b &gt;= 1</code>，最小也落在 <code>1</code> 上。</li>
+<li>求答案的区间不能写成 <code>[n+1-a, n]</code>。<code>a</code> 是最短步长，但「越过 n」看的是<strong>最长</strong>步长 <code>b</code>。</li>
+<li>用 <code>int</code> 就够：最多 <code>2*10^5 + 1</code> 个数、每个 <code>±1000</code>，和的绝对值不超过 <code>2*10^8</code>。</li>
+</ul>
+<hr>
+<h3>2. 向下收集获得最大能量（Code02_CollectDown）</h3>
+<h4>题目</h4>
+<p><code>n*m</code> 的区域（行列都从 1 开始），上面有 <code>k</code> 个能量点 <code>(i,j,v)</code>，位置互不相同。从<strong>第 1 行任意位置</strong>出发，每步必须下移到 <code>(i+1, j-t) ... (i+1, j+t)</code> 之一，到第 <code>n</code> 行停止。求沿途能收集的最大能量（同一个点只算一次）。</p>
+<p><code>1 &lt;= n,m,k,t &lt;= 4000</code>，<code>1 &lt;= v &lt;= 100</code>。</p>
+<h4>思路推导</h4>
+<p>和 Code01 是同一个模子，只是窗口从「一维的一段」变成「上一行的一段」。</p>
+<ol>
+<li><strong>状态</strong>：<code>dp[i][j]</code> = 走到 <code>(i,j)</code> 时收集到的最大能量，<strong>包含</strong> <code>(i,j)</code> 自己的能量点。</li>
+<li><strong>初始化</strong>：第一行没有前驱，<code>dp[1][j] = 该格的能量点价值</code>（没有点就是 0）。原作者的 <code>build()</code> 先把整张表清零，读入时直接 <code>dp[r][c] = v</code>，就是在做这件事。</li>
+<li><strong>转移</strong>：</li>
+</ol>
+<p>   <code>dp[i][j] += max(dp[i-1][j-t] ... dp[i-1][j+t])</code></p>
+<p>   注意是 <code>+=</code>：<code>dp[i][j]</code> 里已经存了本格的能量点价值，转移只往上加最优前驱。</p>
+<ol>
+<li><strong>逐行重开窗口</strong>：每一行 <code>i</code> 开始前 <code>l = r = 0</code>，然后把上一行的 <code>1 ... t</code> 先塞进窗口（因为 <code>j=1</code> 时窗口是 <code>[1-t, 1+t]</code>，左半边越界，实际有效的是 <code>1 ... 1+t</code>）。之后 <code>j</code> 从 <code>1</code> 到 <code>m</code>，每步「<code>add(i-1, j+t)</code> → <code>overdue(j-t-1)</code> → 取队头」，窗口始终是 <code>[max(1,j-t), min(m,j+t)]</code>。</li>
+<li><strong><code>add</code> 里为什么有个 <code>j &lt;= m</code></strong>：<code>j+t</code> 会超出列范围，超出就不进队。注意<strong>只判上界</strong>，因为左边的越界由初始的 <code>1...t</code> 和 <code>overdue</code> 处理，<code>overdue(t)</code> 在 <code>t&lt;0</code> 时什么也不做。</li>
+</ol>
+<h4>状态与转移</h4>
+<ul>
+<li>状态：<code>dp[i][j]</code>（含本格价值）。</li>
+<li>转移：<code>dp[i][j] = dp[i][j] + max{dp[i-1][k] : k ∈ [j-t, j+t] ∩ [1,m]}</code>。</li>
+<li>边界：<code>dp[1][j] = v(1,j)</code>；队列按行重置。</li>
+<li>答案：<code>max_j dp[n][j]</code>。</li>
+</ul>
+<h4>复杂度</h4>
+<p>每行每个格子进队、出队各一次，<code>O(n*m)</code>；<code>dp</code> 是 <code>4001 × 4001</code> 的 <code>int</code>，约 64 MB，<code>queue</code> 一行 <code>4001</code>。</p>
+<h4>易错点</h4>
+<ul>
+<li>转移是加，不是取 <code>max</code> 覆盖。写成本行的 <code>dp[i][j] = max(...)</code> 会把本格能量点丢掉。</li>
+<li>窗口的「先补右边、再删左边」必须在同一个 <code>j</code> 循环里，<code>j</code> 从 1 走到 <code>m</code> 时右端 <code>j+t</code> 单调递增，正好一格一格补。</li>
+<li><code>dp[i][j]</code> 初值是 0 而不是 <code>-INF</code>：任何一个格子都走得到（第一行随便站），不会出现不可达。</li>
+<li>答案要在最后一行取 <code>max</code>，不是 <code>dp[n][m]</code>。</li>
+</ul>
+<hr>
+<h3>3. 不超过连续 k 个元素的最大累加和（Code03_ChooseLimitMaximumSum）</h3>
+<h4>题目</h4>
+<p>长度 <code>n</code> 的数组，任选一些位置，要求<strong>连续被选的个数不超过 <code>k</code></strong>，求最大累加和。<code>1 &lt;= n,k &lt;= 10^5</code>，<code>0 &lt;= arr[i] &lt;= 10^9</code>。</p>
+<h4>思路推导</h4>
+<p>这题是「公式加工 + 单调队列」的第一个样板：先把「连续不超过 k 个」翻译成「每隔一段必须有一个不选的」。</p>
+<ol>
+<li><strong>换个视角</strong>：与其记「当前已经连续选了几个」，不如枚举<strong>最后一个没选的位置</strong> <code>j</code>。确定 <code>j</code> 之后，<code>j</code> 右边的 <code>j+1 ... i</code> 全部选上（因为要让 <code>i</code> 结尾、且 <code>j</code> 是最后一个空位），<code>j</code> 左边就是子问题 <code>dp[j-1]</code>。</li>
+<li><strong>合法性</strong>：<code>j+1 ... i</code> 一共 <code>i-j</code> 个，要求 <code>i-j &lt;= k</code>，即 <code>j &gt;= i-k</code>。同时 <code>j &lt;= i</code>（<code>j=i</code> 表示 <code>i</code> 自己没选）。所以 <code>j ∈ [i-k, i]</code>。</li>
+<li><strong>写转移</strong>：</li>
+</ol>
+<p>   <code>dp[i] = max_{j∈[i-k,i]} ( dp[j-1] + sum[i] - sum[j] )</code></p>
+<p>   其中 <code>sum</code> 是普通前缀和。把与 <code>j</code> 无关的 <code>sum[i]</code> 提到外面：</p>
+<p>   <code>dp[i] = sum[i] + max_{j∈[i-k,i]} ( dp[j-1] - sum[j] )</code></p>
+<p>   括号里就是<strong>只跟 j 有关</strong>的指标，原作者给它起了名字 <code>value(j)</code>：</p>
+<p>   ```cpp</p>
+<p>   static long long value(int i) {</p>
+<p>       return i == 0 ? 0 : (dp[i - 1] - sum[i]);</p>
+<p>   }</p>
+<p>   ```</p>
+<p>   <code>j = 0</code> 表示「一个都不空」，此时 <code>dp[-1] = 0</code>、<code>sum[0] = 0</code>，整段 <code>1..i</code> 全选，合法条件是 <code>i &lt;= k</code>，靠窗口 <code>[i-k, i]</code> 里的 <code>0</code> 自动兜住。</p>
+<ol>
+<li><strong>为什么能上单调队列</strong>：窗口 <code>[i-k, i]</code> 的左右端都随 <code>i</code> 单调右移，<code>value</code> 与 <code>i</code> 无关（只依赖已经算好的 <code>dp</code> 和 <code>sum</code>），所以维护一个 <code>value</code> 递减的队列，队头就是窗口内最大值。</li>
+<li><strong><code>j = i</code> 的意义</strong>：<code>value(i) = dp[i-1] - sum[i]</code>，<code>+sum[i]</code> 之后正好是 <code>dp[i-1]</code>，对应「第 i 个不选」。所以「选」和「不选」两种决策都被这个窗口统一表达了，不需要单独写一支。</li>
+</ol>
+<h4>状态与转移</h4>
+<ul>
+<li>状态：<code>dp[i]</code> = 前 <code>i</code> 个数、满足「连续不超过 k 个」的最大累加和。</li>
+<li>转移：</li>
+</ul>
+<pre><code>dp[i] = value(queue[l]) + sum[i];      // queue 维护 value 的递减
+// 入队：while (l &lt; r &amp;&amp; value(queue[r-1]) &lt;= value(i)) r--;
+// 过期：if (queue[l] == i - k - 1) l++;</code></pre>
+<ul>
+<li>边界：<code>queue[0] = 0</code>（<code>value(0) = 0</code>），<code>l = 0, r = 1</code>。</li>
+<li>答案：<code>dp[n]</code>。</li>
+</ul>
+<h4>复杂度</h4>
+<p><code>O(n)</code> 时间，<code>O(n)</code> 空间。</p>
+<h4>易错点</h4>
+<ul>
+<li>过期判断是 <code>i - k - 1</code>，不是 <code>i - k</code>。窗口是<strong>闭区间</strong> <code>[i-k, i]</code>，下一个才轮到 <code>i-k-1</code>。</li>
+<li>入队要放在过期之前（原作者的顺序），否则刚入队的 <code>i</code> 可能被误删。</li>
+<li>弹队尾用 <code>&lt;=</code> 而不是 <code>&lt;</code>：相等时留新的（下标更大、活得更久），省一次无效比较。</li>
+<li><code>dp</code> 与 <code>sum</code> 必须是 <code>long long</code>：<code>10^5 * 10^9 = 10^14</code>。</li>
+</ul>
+<hr>
+<h3>4. 粉刷木板的最大收益（Code04_PaintingMaximumScore）</h3>
+<h4>题目</h4>
+<p><code>n</code> 块长度为 1 的木板（每块最多刷一次，也可以不刷），<code>m</code> 个工人。工人 <code>i</code> 用 <code>(li, pi, si)</code> 表示：必须刷<strong>连续</strong>的一段、长度不超过 <code>li</code>、必须<strong>包含</strong> <code>si</code> 号木板，每刷一块得 <code>pi</code> 元。求所有人最多挣多少。</p>
+<p><code>1 &lt;= n &lt;= 16000</code>，<code>1 &lt;= m &lt;= 100</code>，<code>1 &lt;= pi &lt;= 10000</code>。</p>
+<h4>思路推导</h4>
+<p>这是本集最典型的「二维 DP + 单调队列把内层 <code>O(n)</code> 压成 <code>O(1)</code>」。</p>
+<ol>
+<li><strong>按 <code>si</code> 排序</strong>：这是全题的钥匙。每个工人只关心 <code>si</code> 附近的木板，排序后处理第 <code>i</code> 个工人时，前面 <code>i-1</code> 个工人刷的木板只会落在 <code>si</code> 的左边——于是 <code>dp</code> 的「前 j 块」这个前缀才有意义，不会出现「后面的工人回头修改前面」的乱序。</li>
+<li><strong>状态</strong>：<code>dp[i][j]</code> = 只考虑前 <code>i</code> 个工人、只考虑前 <code>j</code> 块木板时的最大收益。</li>
+<li><strong>三种决策</strong>（一个都不能少）：</li>
+</ol>
+<ul>
+<li>工人 <code>i</code> 不刷：<code>dp[i-1][j]</code>；</li>
+<li>第 <code>j</code> 块木板空着：<code>dp[i][j-1]</code>；</li>
+<li>工人 <code>i</code> 刷 <code>[k+1, j]</code>：<code>dp[i-1][k] + pi * (j - k)</code>。</li>
+</ul>
+<p>   第三条的合法性：长度 <code>j-k &lt;= li</code>；必须包含 <code>si</code>，即 <code>k &lt; si &lt;= j</code>。</p>
+<ol>
+<li><strong>公式加工</strong>：</li>
+</ol>
+<p>   <code>dp[i-1][k] + pi*(j-k) = pi*j + (dp[i-1][k] - pi*k)</code></p>
+<p>   <code>pi*j</code> 与 <code>k</code> 无关，提出来；括号里定义成 <code>value(i, pi, k) = dp[i-1][k] - pi*k</code>，只依赖 <code>i-1</code> 行，可以边扫边算。</p>
+<ol>
+<li><strong>窗口长什么样</strong>：<code>k ∈ [max(0, j-li), min(si-1, j-1)]</code>。因为代码只在 <code>j &gt;= si</code> 时才取队头，右端恒等于 <code>si-1</code>；左端随 <code>j</code> 增大而右移。所以：</li>
+</ol>
+<ul>
+<li><code>j &lt; si</code> 时窗口是空的，此时只做前两种决策；</li>
+<li><code>j</code> 从 <code>si</code> 开始，每步先删掉 <code>j-li-1</code>（窗口左端滑出），再取队头。</li>
+</ul>
+<ol>
+<li><strong>为什么先一次性塞满 <code>[max(0,si-li), si-1]</code></strong>：这些 <code>k</code> 在 <code>j = si</code> 时全部合法，之后只会被逐个淘汰，不会再有新的进来（右端已经封死在 <code>si-1</code>），所以初始化时一次塞完最省事。</li>
+</ol>
+<h4>状态与转移</h4>
+<ul>
+<li>状态：<code>dp[i][j]</code>，<code>i</code> 是排好序的工人前缀，<code>j</code> 是木板前缀。</li>
+<li>转移：</li>
+</ul>
+<pre><code>dp[i][j] = max(dp[i-1][j], dp[i][j-1]);
+if (j &gt;= si) {
+    if (queue[l] == j - li - 1) l++;                 // 左端滑出
+    if (l &lt; r) dp[i][j] = max(dp[i][j], value(i,pi,queue[l]) + pi*j);
+}</code></pre>
+<ul>
+<li>边界：<code>dp[0][j] = dp[i][0] = 0</code>（全局静态数组本来就是 0，<code>compute()</code> 不重置也不会错，因为每一格都会被重新赋值）。</li>
+<li>答案：<code>dp[m][n]</code>。</li>
+</ul>
+<h4>复杂度</h4>
+<p>排序 <code>O(m log m)</code>；外层 <code>m</code>、内层 <code>n</code>，每格 <code>O(1)</code>，共 <code>O(m*n)</code>，最坏 <code>100 * 16000 = 1.6*10^6</code>。空间 <code>dp</code> 为 <code>101 × 16001</code> 个 <code>int</code>，约 6.5 MB。</p>
+<h4>易错点</h4>
+<ul>
+<li><code>value</code> 里用的是 <code>dp[i-1]</code>（上一行），不是本行。写成 <code>dp[i][j]</code> 就等于让同一个工人反复刷同一段。</li>
+<li>排序只排 <code>1..m</code> 这一段（原 Java 的 <code>Arrays.sort(workers, 1, m+1, ...)</code>），C++ 里对应 <code>sort(workers + 1, workers + m + 1, cmp)</code>；<code>workers[0]</code> 是哨兵，不参与。</li>
+<li>收缩窗口必须在 <code>j &gt;= si</code> 分支里做，因为 <code>j &lt; si</code> 时窗口还没建立。</li>
+<li><code>dp</code> 用 <code>int</code> 就够：<code>16000 * 10000 = 1.6*10^8</code>。但 <code>value</code> 里的 <code>pi*j</code> 同样是 <code>1.6*10^8</code>，<code>int</code> 边界安全，不要为了「保险」改成 <code>long long</code> 再去和 <code>int</code> 混算。</li>
+<li>POJ 上这题读多个 case（原 Java 用 <code>while (in.nextToken() != TT_EOF)</code>），C++ 里写成 <code>while (cin &gt;&gt; n &gt;&gt; m)</code> 即可。</li>
+</ul>
+<hr>
+<h3>5. 最小移动总距离（Code05_MinimumTotalDistanceTraveled）</h3>
+<h4>题目</h4>
+<p><code>n</code> 个工厂（位置 + 容量），<code>m</code> 个机器人（位置），都在 x 轴上、同类之间位置互不相同。机器人必须被某个工厂修理，不能超过容量，花费是 <code>|位置差|</code>。数据保证能修完，求最小总距离。</p>
+<p><code>1 &lt;= n,m &lt;= 100</code>，位置 <code>±10^9</code>。</p>
+<h4>思路推导</h4>
+<p>这题的关键不是队列，而是<strong>一个必须证明的性质</strong>：最优方案里，每个工厂负责的机器人是<strong>一段连续区间</strong>，并且各工厂的区间按位置顺序排列、互不交叉。</p>
+<p>直觉版证明：设工厂 <code>A</code> 在 <code>B</code> 左边，如果 <code>A</code> 修了右边的机器人 <code>x</code>、<code>B</code> 修了左边的机器人 <code>y</code>（<code>y &lt; x</code>），把两者交换不会更差（<code>|A-y|+|B-x| &lt;= |A-x|+|B-y|</code>，一维数轴上的经典不等式）。所以总能整理成「不交叉」，也就一定能整理成「连续段」。</p>
+<p>有了这个性质，DP 就很自然：</p>
+<ol>
+<li><strong>状态</strong>：<code>dp[i][j]</code> = 前 <code>i</code> 个工厂修前 <code>j</code> 个机器人（按位置排序后）的最小总距离。</li>
+<li><strong>转移</strong>：工厂 <code>i</code> 可以一个不修（<code>dp[i-1][j]</code>），也可以修一段「从第 <code>s</code> 个到第 <code>j</code> 个」（长度 <code>j-s+1 &lt;= cap</code>）：</li>
+</ol>
+<p>   <code>dp[i][j] = min( dp[i-1][j], min_s { dp[i-1][s-1] + sum[j] - sum[s-1] } )</code></p>
+<p>   其中 <code>sum[t]</code> 是「前 <code>t</code> 个机器人到工厂 <code>i</code> 的距离和」。</p>
+<ol>
+<li><strong>公式加工</strong>：把 <code>sum[j]</code> 提出来，</li>
+</ol>
+<p>   <code>dp[i][j] = sum[j] + min_s { dp[i-1][s-1] - sum[s-1] }</code></p>
+<p>   括号里定义成 <code>value(i, s) = dp[i-1][s-1] - sum[s-1]</code>——它只依赖上一行，且 <code>sum</code> 每换一个工厂重算一遍。</p>
+<ol>
+<li><strong>窗口</strong>：<code>s ∈ [j-cap+1, j]</code>（长度不超过容量）。<code>s</code> 的窗口随 <code>j</code> 右移，维护 <code>value</code> <strong>递增</strong>的队列，队头最小。原作者的过期条件是 <code>queue[l] == j - cap</code>，即 <code>s = j-cap</code> 已滑出，剩下 <code>s &gt;= j-cap+1</code>，对上了。</li>
+<li><strong><code>NA</code> 的处理</strong>：<code>dp[i-1][s-1]</code> 可能是「不可能」（机器人数超过前 <code>i-1</code> 个工厂的总容量），此时 <code>value</code> 返回 <code>NA</code>，<strong>不入队</strong>。因为 <code>min</code> 会把 <code>NA</code> 当最大值，一旦入队就会污染答案。</li>
+</ol>
+<h4>状态与转移</h4>
+<ul>
+<li>状态：<code>dp[i][j]</code>（<code>long long</code>，<code>NA = LLONG_MAX</code>）。</li>
+<li>转移：</li>
+</ul>
+<pre><code>dp[i][j] = dp[i-1][j];
+if (value(i, j) != NA) { while (l&lt;r &amp;&amp; value(i,queue[r-1]) &gt;= value(i,j)) r--; queue[r++] = j; }
+if (queue[l] == j - cap) l++;
+if (l &lt; r) dp[i][j] = min(dp[i][j], value(i, queue[l]) + sum[j]);</code></pre>
+<ul>
+<li>边界：<code>dp[0][0] = 0</code>，<code>dp[0][j] = NA</code>（<code>j &gt;= 1</code>）。</li>
+<li>答案：<code>dp[n][m]</code>。</li>
+</ul>
+<h4>复杂度</h4>
+<p>外层 <code>n</code> 个工厂，内层 <code>m</code> 个机器人，每个 <code>O(1)</code>，共 <code>O(n*m)</code>。原作者特意注释「其他题解都没有达到这个最优复杂度」——常见写法是 <code>O(n*m*cap)</code> 的区间 DP。</p>
+<h4>易错点</h4>
+<ul>
+<li><code>dist</code> 必须用 <code>long long</code>：位置差最大 <code>2*10^9</code>，<code>m = 100</code> 个机器人累加可达 <code>2*10^11</code>。</li>
+<li><code>value(i, j)</code> 用的是 <code>sum[j-1]</code>（从 <code>j</code> 开始负责），下标比 <code>dp</code> 的 <code>j</code> 少 1，容易差一。</li>
+<li>排序要在 <code>build()</code> 里做，且是<strong>工厂按位置、机器人按位置</strong>各自排序；题目保证同类位置互不相同，不需要处理并列。</li>
+<li>入队条件 <code>value(i,j) != NA</code> 不能省；<code>NA + sum[j]</code> 会溢出成负数，<code>min</code> 反而会选它。</li>
+<li>LeetCode 的入参顺序是 <code>(robot, factory)</code>，原 Java 方法签名也是这个顺序，别照题面「先工厂后机器人」写反。</li>
+</ul>
+<hr>
+<h3>6. 巫师力量和（Code06_SumOfTotalStrength）</h3>
+<h4>题目</h4>
+<p>长度 <code>n</code> 的数组（下标 0 开始），任意子数组的指标 = <strong>子数组和 × 子数组最小值</strong>。求所有子数组指标之和，对 <code>10^9+7</code> 取模。<code>1 &lt;= n &lt;= 10^5</code>，<code>1 &lt;= arr[i] &lt;= 10^9</code>。</p>
+<h4>思路推导</h4>
+<p>PPT 上的定位是「公式加工 + 单调栈优化」，并提示「推荐先看讲解 052 题目 3（子数组最小值之和）」。思路与那道题一脉相承：<strong>不要枚举子数组，而是枚举「谁是最小值」</strong>。</p>
+<ol>
+<li><strong>归因</strong>：对每个位置 <code>m</code>，数清楚「最小值落在 <code>m</code> 上」的子数组有多少、它们的和加起来是多少，乘以 <code>arr[m]</code> 就贡献完了。</li>
+<li><strong>边界用单调栈求</strong>：让 <code>l</code> = <code>m</code> 左边第一个<strong>严格更小</strong>的位置，<code>r</code> = <code>m</code> 右边第一个<strong>不大于</strong>它的位置。那么「最小值是 <code>arr[m]</code>、且归给 <code>m</code>」的子数组恰好是</li>
+</ol>
+<p>   <code>左端点 a ∈ (l, m]</code>，<code>右端点 b ∈ [m, r)</code>。</p>
+<p>   单调栈的写法是 <code>while (size &gt; 0 &amp;&amp; arr[stack[size-1]] &gt;= arr[i])</code> 弹栈：弹栈的触发点 <code>i</code> 就是被弹元素 <code>m</code> 的 <code>r</code>，弹完之后栈顶就是它的 <code>l</code>。用 <code>&gt;=</code> 而不是 <code>&gt;</code>，是为了让<strong>相等的最小值只被算一次</strong>——每个子数组统一归给它最右边那个最小值位置，既不会漏也不会重。</p>
+<ol>
+<li><strong>每个 m 要算的量</strong>：<code>Σ_{a=l+1..m} Σ_{b=m..r-1} (S[b+1] - S[a])</code>，其中 <code>S</code> 是普通前缀和（<code>S[0]=0</code>）。</li>
+<li><strong>拆成两项</strong>：</li>
+</ol>
+<ul>
+<li>右半部分：<code>Σ_{a} Σ_{b} S[b+1]</code>，<code>S[b+1]</code> 与 <code>a</code> 无关，出现 <code>(m-l)</code> 次；</li>
+<li>左半部分：<code>Σ_{a} Σ_{b} S[a]</code>，<code>S[a]</code> 与 <code>b</code> 无关，出现 <code>(r-m)</code> 次。</li>
+</ul>
+<p>   于是</p>
+<p>   <code>贡献 = ( (m-l) * Σ_{b=m..r-1} S[b+1]  -  (r-m) * Σ_{a=l+1..m} S[a] ) * arr[m]</code></p>
+<p>   两个 <code>Σ</code> 都是「前缀和的区间和」，用<strong>前缀和的再前缀和</strong> <code>sumsum</code> 一次减出来。</p>
+<ol>
+<li><strong><code>sumsum</code> 的定义要对齐</strong>：原代码先 <code>pre = arr[0]; sumsum[0] = pre;</code>，之后每步 <code>pre += arr[i]; sumsum[i] = sumsum[i-1] + pre;</code>。也就是 <code>sumsum[i] = S[1] + S[2] + ... + S[i+1]</code>（<code>S</code> 为「长度 k 的前缀和」）。代入就得到代码里的</li>
+</ol>
+<p>   ```cpp</p>
+<p>   left  = (m-l) * (sumsum[r-1] - sumsum[m-1]);</p>
+<p>   right = (r-m) * (sumsum[m-1] - sumsum[l-1]);</p>
+<p>   ```</p>
+<p>   其中 <code>sumsum[-1]</code>、<code>sumsum[m-1]</code> 的越界用 <code>if (m-1 &gt;= 0)</code> / <code>if (l-1 &gt;= 0)</code> 挡住。</p>
+<ol>
+<li><strong>最后收尾</strong>：<code>i</code> 扫完之后栈里还有元素，它们的 <code>r = n</code>，要再弹一轮补算。</li>
+</ol>
+<h4>状态与转移</h4>
+<p>这题没有「状态」，是「枚举最小值位置 + 前缀和」的组合：</p>
+<ul>
+<li><code>sumsum[i]</code>：<code>S[1..i+1]</code> 的和（模 <code>MOD</code>）。</li>
+<li>单调栈：存下标，栈内 <code>arr</code> 值严格递增。</li>
+<li>每个 <code>m</code> 的贡献：<code>(left - right) * arr[m] mod MOD</code>。</li>
+</ul>
+<h4>复杂度</h4>
+<p>每位置入栈、出栈一次，<code>O(n)</code>；<code>sumsum</code> 与栈都是 <code>O(n)</code> 空间。</p>
+<h4>易错点</h4>
+<ul>
+<li><code>sumsum</code> 是<strong>前缀和的再前缀</strong>，不是普通前缀和。差一层会导致公式整体对不上。</li>
+<li><code>left - right</code> 可能为负，C++ 取模是截断，必须先 <code>+ MOD</code> 再 <code>% MOD</code>。</li>
+<li><code>(m-l) * sumsum[...]</code> 的量级是 <code>10^5 * 10^9 = 10^14</code>，必须用 <code>long long</code> 中转，不能直接 <code>int</code> 相乘。</li>
+<li>弹栈用 <code>&gt;=</code>，收尾时用 <code>r = n</code>（不是 <code>n-1</code>）；<code>r</code> 是开区间右端。</li>
+<li>全相等的数组是最狠的边界：<code>sumsum</code> 的差、<code>(m-l)/(r-m)</code> 的取值都要正确，tests 里专门拿 <code>arr</code> 全等、<code>n = 10^5</code> 对了一个闭式公式。</li>
+</ul>
+<hr>
+<h3>7. 子数组最大变序和（Code07_MaximumOrderSum）</h3>
+<h4>题目</h4>
+<p>定义「变序和」：把数组每个值<strong>减小或不变</strong>（不能增大），整体变成<strong>严格升序</strong>，所有合法方案里累加和的最大值。例如 <code>[1,100,7]</code> → <code>[1,6,7]</code> 得 14。给定 <code>arr</code>，求<strong>所有子数组</strong>的变序和里最大的那个。<code>1 &lt;= n, arr[i] &lt;= 10^6</code>。</p>
+<h4>思路推导</h4>
+<p>PPT 的定位是「较难的分析 + 单调栈优化」。难点全在分析，队列/栈反而很轻。</p>
+<ol>
+<li><strong>单个数组的变序和怎么求</strong>：严格升序 + 只减不增 ⇒ 最优解是「从右往左顶格」：<code>b[n-1] = arr[n-1]</code>，<code>b[i] = min(arr[i], b[i+1] - 1)</code>。因为每个位置都取到它能取的最大值，总和最大。</li>
+<li><strong>换成「以 i 结尾的子数组」</strong>：固定右端 <code>i</code>，<code>b[i]</code> 顶格就是 <code>arr[i]</code>，往左每走一步最多减 1（还要被 <code>arr[j]</code> 封顶）。于是 <code>dp[i]</code> = 以 <code>i</code> 结尾的最大变序和，答案取 <code>max dp[i]</code>。</li>
+<li><strong>单调栈维护「阶梯」</strong>：栈里存若干「台阶」下标，栈内 <code>arr</code> 值<strong>严格递增</strong>。处理 <code>i</code> 时，<code>curVal = arr[i]</code>、<code>curIdx = i</code>，从右往左爬：</li>
+</ol>
+<ul>
+<li>栈顶 <code>topVal &gt;= curVal</code>：这个台阶比当前高度还高，永远不会成为瓶颈，直接弹掉（<code>size--</code>）继续往左；</li>
+<li>否则看两个差：<code>idxDiff = curIdx - topIdx</code>（要走几步）、<code>valDiff = curVal - topVal</code>（高度差多少）：</li>
+<li><code>valDiff &gt;= idxDiff</code>：还没减到 <code>topVal</code> 就把 <code>curVal</code> 用完了，这一段贡献 <code>sum(curVal, idxDiff)</code>，然后<strong>接上</strong> <code>dp[topIdx]</code>（因为此时正好降到 <code>topVal + 1</code>，与左半部分完全兼容），结束；</li>
+<li><code>valDiff &lt; idxDiff</code>：走 <code>idxDiff</code> 步就降到 <code>topVal</code> 了，这条路走不通，只能先贡献 <code>sum(curVal, idxDiff)</code>，把 <code>curVal</code> 压到 <code>topVal</code>、<code>curIdx</code> 移到 <code>topIdx</code>，弹掉这个台阶继续往左。</li>
+<li>如果一路爬到 <code>curIdx = 0</code> 还有 <code>curVal &gt; 0</code>，说明左边没有台阶挡着，再贡献 <code>sum(curVal, curIdx + 1)</code>（位置 <code>0..curIdx</code> 共 <code>curIdx+1</code> 个，值从 <code>curVal</code> 递减到 <code>curVal - curIdx</code>）。</li>
+</ul>
+<ol>
+<li><strong><code>sum(mx, n)</code> 是什么</strong>：<code>mx, mx-1, mx-2, ...</code> 取 <code>n</code> 项的和，但<strong>只要正数部分</strong>。所以先 <code>n = min(mx, n)</code>（减到 0 就停），再用等差数列求和 <code>((2mx - n + 1) * n) / 2</code>。</li>
+<li><strong>复杂度</strong>：每个下标最多进栈一次、出栈一次，<code>O(n)</code>。原作者的暴力 <code>maxSum1</code> 是 <code>O(n*v)</code> 的记忆化搜索（<code>f1(i, p)</code>：以 <code>i</code> 结尾、<code>i</code> 位置的值不能超过 <code>p</code>），专门用来对拍。</li>
+</ol>
+<h4>状态与转移</h4>
+<ul>
+<li>暴力：<code>f1(i, p) = min(arr[i], p) + f1(i-1, min(arr[i], p) - 1)</code>，<code>p &lt;= 0</code> 或 <code>i &lt; 0</code> 时返回 0。</li>
+<li>正式：<code>dp[i]</code> = 以 <code>i</code> 结尾的最大变序和；栈维护「下标递增、值严格递增」的阶梯。</li>
+<li>答案：<code>max dp[i]</code>。</li>
+</ul>
+<h4>复杂度</h4>
+<p><code>O(n)</code> 时间、<code>O(n)</code> 空间；暴力 <code>O(n*v)</code>，只用于对拍。</p>
+<h4>易错点</h4>
+<ul>
+<li><code>dp</code> 是 <code>long long</code>：<code>n = 10^6</code>、<code>arr[i] = 10^6</code>，累加可达 <code>10^12</code>。</li>
+<li><code>sum(curVal, idxDiff)</code> 里的 <code>idxDiff</code> 是「步数」，而 <code>sum</code> 的第二个参数是「项数」，两者在这两处正好相等；但最后那句 <code>sum(curVal, curIdx + 1)</code> 是「项数」，别把 <code>+1</code> 漏掉。</li>
+<li>题目要的是<strong>所有子数组</strong>的最大值，不是整段的变序和。<code>[1,100,7]</code> 的整段变序和是 14，但答案 101（子数组 <code>[1,100]</code> 本来就严格升序）。原注释里的 14/16/3 都是「整段」的举例，别当成答案。</li>
+<li><code>arr[i]</code> 可能为 0（暴力里的 <code>randomArray</code> 会生成 0），<code>curVal &gt; 0</code> 的循环条件就是为此准备的。</li>
+</ul>
+<hr>
+<h3>8. 送箱子到码头的最少行程数（Code08_DeliveringBoxes）</h3>
+<h4>题目</h4>
+<p><code>n</code> 个箱子按顺序给出 <code>(码头, 重量)</code>，马车一次最多装 <code>a</code> 个、总重不超过 <code>b</code>。每次装货回仓库算 1 个行程，每个码头停一次算 1 个行程，相邻同码头的箱子共享停靠。求送完全部箱子并回仓库的最少行程。</p>
+<p>所有数据 <code>&lt;= 10^5</code>。</p>
+<h4>思路推导</h4>
+<p>PPT 的定位是「贪心分析 + 窗口优化，只用有限几个变量维护窗口信息，无需单调队列/单调栈」。这是本集唯一一道<strong>不用数据结构</strong>的题。</p>
+<ol>
+<li><strong>状态</strong>：<code>dp[i]</code> = 送完前 <code>i</code> 个箱子（对应 <code>boxes[0..i-1]</code>）并回到仓库的最少行程。</li>
+<li><strong>最后一趟的代价</strong>：若最后一趟装 <code>boxes[l..r]</code>，代价是 <code>1</code>（装货出发）+ 停靠次数。停靠次数 = 相邻同码头合并后的<strong>段数</strong>，也就是 <code>1 + (相邻码头不同的分界数)</code>。所以 <code>cost(l..r) = 2 + 分界数</code>。</li>
+<li><strong>转移</strong>：<code>dp[r+1] = min_l { dp[l] + cost(l..r) }</code>，约束是 <code>r-l+1 &lt;= a</code> 且 <code>sum(weight) &lt;= b</code>。直接做是 <code>O(n^2)</code>。</li>
+<li><strong>关键贪心</strong>：<code>dp</code> 是<strong>单调不减</strong>的（多送一个箱子不可能更少行程）。于是把最左边那箱 <code>l</code> 从最后一趟里挪到「之前的过程」时：</li>
+</ol>
+<ul>
+<li>如果 <code>dp[l] == dp[l+1]</code>，挪出去<strong>不增加</strong>代价，还让最后一趟更宽松（少一个箱子、少一点重量），一定该挪；</li>
+<li>如果 <code>dp[l] &lt; dp[l+1]</code>，挪出去会让代价严格变大，一定不能挪。</li>
+</ul>
+<p>   所以窗口左端应该一路右移到「第一个不能再移」的位置，即 <code>dp[l] &lt; dp[l+1]</code> 或者撞上个数/重量上限。</p>
+<ol>
+<li><strong>窗口怎么维护</strong>：<code>l</code>、<code>r</code> 只前进，<code>weight</code> 和 <code>trip</code> 增量维护：</li>
+</ol>
+<ul>
+<li><code>r</code> 右移：<code>weight += boxes[r][1]</code>，若码头变了 <code>trip++</code>；</li>
+<li><code>l</code> 右移：<code>weight -= boxes[l][1]</code>（先取再自增），自增后若 <code>boxes[l][0] != boxes[l-1][0]</code> 则 <code>trip--</code>（<code>boxes[l-1]</code> 就是刚被移出的那箱）。</li>
+</ul>
+<ol>
+<li><strong>三个收缩条件</strong>写成一行：<code>r - l + 1 &gt; a || weight &gt; b || dp[l] == dp[l+1]</code>。收缩完 <code>dp[r+1] = dp[l] + trip</code>。</li>
+</ol>
+<h4>状态与转移</h4>
+<ul>
+<li>状态：<code>dp[i]</code>（<code>i</code> 是<strong>个数</strong>，不是下标）。</li>
+<li>转移：<code>dp[r+1] = dp[l] + trip</code>，<code>l</code> 由窗口收缩决定。</li>
+<li>边界：<code>dp[1] = 2</code>（一个箱子：装 1 趟 + 送 1 趟）。</li>
+<li>答案：<code>dp[n]</code>。</li>
+</ul>
+<h4>复杂度</h4>
+<p><code>l</code>、<code>r</code> 各前进 <code>n</code> 次，<code>O(n)</code> 时间、<code>O(n)</code> 空间（就一个 <code>dp</code> 数组）。</p>
+<h4>易错点</h4>
+<ul>
+<li><code>trip</code> 的初值是 <strong>2</strong>（装货 1 趟 + 至少 1 趟送货），不是 1。写成 1 会让所有答案少 1。</li>
+<li>收缩时 <code>weight -= boxes[l++][1]</code> 之后再比较 <code>boxes[l][0]</code> 和 <code>boxes[l-1][0]</code>，这里 <code>l</code> 已经自增过了，用的是「新左端」和「刚移出的箱子」。</li>
+<li>三个条件必须是 <code>||</code>，且 <code>dp[l] == dp[l+1]</code> 这一支依赖 <code>dp</code> 单调不减这个性质，想清楚再写。</li>
+<li>循环从 <code>r = 1</code> 开始、<code>dp[1]</code> 已初始化；<code>n = 1</code> 时直接返回 2。</li>
+<li>题目保证「每个箱子都装得下」（<code>boxes[i][1] &lt;= b</code>）、<code>a &gt;= 1</code>，所以 <code>l</code> 不会越过 <code>r</code>。</li>
+</ul>
+<hr>
+<h3>C++ 移植要点</h3>
+<ol>
+<li><strong>静态成员用 <code>inline static</code></strong>：原 Java 的 <code>public static int[] arr = new int[MAXN]</code> 全部变成 <code>inline static int arr[MAXN]</code>，类外不用再定义。Code02 的 <code>dp[4001][4001]</code> 是 64 MB，放在静态区（BSS）比放在栈上安全得多。</li>
+<li><strong><code>main</code> 里访问静态成员要加限定名</strong>：<code>n</code>、<code>arr</code> 这些是 <code>struct</code> 的成员，不是全局变量。C++ 里写成 <code>T::n</code>、<code>T::arr[i]</code>（<code>using T = Code01_JumpRight;</code>），直接写 <code>n</code> 会报 <code>'n' was not declared in this scope</code>。这是 Java 静态导入习惯带过来的坑。</li>
+<li><strong><code>int[][]</code> 不能直接 <code>sort</code></strong>：Code04 的 <code>Arrays.sort(workers, 1, m+1, cmp)</code> 在 C++ 里如果 <code>workers</code> 是 <code>int[MAXM][3]</code>，<code>std::sort</code> 会试图给 <code>int[3]</code> 赋值而编译失败（数组不可赋值）。改用 <code>array&lt;int, 3&gt; workers[MAXM]</code>，语义和 Java 的「交换内层引用」一致。</li>
+<li><strong>比较器</strong>：Java 的 <code>Comparator&lt;int[]&gt;</code> 换成 lambda（<code>[](const array&lt;int,3&gt;&amp; a, const array&lt;int,3&gt;&amp; b){ return a[2] &lt; b[2]; }</code>）。原文件保留的 <code>WorkerComparator</code> 结构体也改成 <code>array&lt;int,3&gt;</code> 版本，方便对照。</li>
+<li><strong>溢出与类型</strong>：</li>
+</ol>
+<ul>
+<li>Code03、Code05、Code07 的 DP 必须 <code>long long</code>（<code>10^14</code>、<code>2*10^11</code>、<code>10^12</code>）；</li>
+<li>Code06 里所有「乘」都要 <code>long long</code> 中转，<code>+ MOD</code> 再取模；</li>
+<li>Code04 的 <code>pi*j</code> 最大 <code>1.6*10^8</code>，<code>int</code> 安全，别乱改类型导致 <code>min/max</code> 模板推导失败。</li>
+</ul>
+<ol>
+<li><strong>哨兵值</strong>：Java 的 <code>Integer.MIN_VALUE</code> / <code>Long.MAX_VALUE</code> 对应 <code>INT_MIN</code> / <code>LLONG_MAX</code>。用 <code>LLONG_MAX</code> 当 <code>NA</code> 时，<strong>任何加法之前都要判等</strong>，否则溢出会变成很小的负数，<code>min</code> 会选中它。</li>
+<li><strong>输入输出</strong>：Java 用 <code>StreamTokenizer</code>（只有整数时），C++ 用 <code>cin &gt;&gt;</code> 就够；关掉 <code>sync_with_stdio</code> 后 <code>2*10^5</code> 级别的读入是毫秒级。POJ 多 case 用 <code>while (cin &gt;&gt; n &gt;&gt; m)</code>。</li>
+<li><strong>LeetCode 模式</strong>：Code05、Code06、Code08 保留原类名，文件头注释写明「提交时把结构体名改成 <code>Solution</code>」，方法签名用 <code>vector</code> 对应 Java 的 <code>int[]</code> / <code>List&lt;Integer&gt;</code> / <code>int[][]</code>。</li>
+<li><strong><code>#ifndef NO_MAIN</code></strong>：每个 cpp 的 <code>main</code> 都被包住，<code>tests.cpp</code> 里 <code>#define NO_MAIN</code> 后一次性 include 八个文件，八道题的静态成员互不冲突（都是各自 <code>struct</code> 的成员）。</li>
+</ol>
+<h3>正确性验证</h3>
+<p><code>cpp/class130/tests.cpp</code> 用 <code>#define NO_MAIN</code> include 本集全部 8 个 cpp，跑了下面这些检查（编译命令带 <code>-Wl,--stack,268435456</code>，虽然本集递归不深，仍然留足栈）：</p>
+<table><thead><tr><th>题</th><th>对拍方式</th><th>规模</th></tr></thead><tbody>
+<tr><td>Code01</td><td>记忆化 DFS 暴力 <code>f(i)</code> 枚举每一步跳 <code>[a,b]</code></td><td>400 组随机，<code>n &lt;= 12</code></td></tr>
+<tr><td>Code01</td><td>大边界 <code>n = 2*10^5, a = b = 1</code>，答案必须等于全数组和（闭式）</td><td>1 组</td></tr>
+<tr><td>Code01</td><td>大边界 <code>a = 1, b = n</code>，用上下界夹（<code>arr[0] &lt;= ans &lt;= arr[0] + 正数之和</code>）</td><td>1 组</td></tr>
+<tr><td>Code02</td><td>逐格枚举 <code>[j-t, j+t]</code> 的 <code>O(n*m*t)</code> 暴力</td><td>300 组随机，<code>n,m &lt;= 8</code></td></tr>
+<tr><td>Code02</td><td>最大边界 <code>n = m = 4000, t = 4000</code>，只有 1 个能量点，答案必须是 100</td><td>1 组</td></tr>
+<tr><td>Code03</td><td><code>f3(i, run)</code> 记忆化（当前连续选了 <code>run</code> 个）</td><td>400 组随机，<code>n &lt;= 12</code></td></tr>
+<tr><td>Code03</td><td><code>n = k = 10^5</code>，答案必须等于总和</td><td>1 组</td></tr>
+<tr><td>Code04</td><td>枚举每个工人刷哪一段（含 <code>si</code>、长度 <code>&lt;= li</code>、段间不重叠）</td><td>300 组随机，<code>n &lt;= 7, m &lt;= 4</code></td></tr>
+<tr><td>Code04</td><td><code>n = 16000, m = 100</code> 跑通并检查 <code>0 &lt;= ans &lt;= 上界</code></td><td>1 组</td></tr>
+<tr><td>Code05</td><td>不用单调队列的 <code>O(n*m*cap)</code> 直接区间 DP</td><td>300 组随机，<code>n &lt;= 5, m &lt;= 6</code></td></tr>
+<tr><td>Code05</td><td><code>n = m = 100</code>、位置 <code>±10^9</code>，两种实现必须一致</td><td>1 组</td></tr>
+<tr><td>Code06</td><td>枚举所有子数组 <code>O(n^2)</code> 直接算 <code>sum*min</code></td><td>400 组随机，<code>n &lt;= 25</code></td></tr>
+<tr><td>Code06</td><td><code>n = 10^5</code> 全等数组，答案必须等于 <code>c^2 * n(n+1)(n+2)/6</code>（闭式）</td><td>1 组</td></tr>
+<tr><td>Code07</td><td><code>maxSum1</code>（<code>O(n*v)</code> 暴力）vs <code>maxSum2</code>（<code>O(n)</code> 单调栈）</td><td>600 组 <code>n &lt;= 10</code> + 30 组 <code>n &lt;= 200</code></td></tr>
+<tr><td>Code07</td><td>单调递增 / 单调递减 / 单元素 / 题目三个例子的整段变序和（14、16、3）</td><td>若干</td></tr>
+<tr><td>Code08</td><td><code>dp[i]</code> 枚举最后一趟左端的 <code>O(n^2)</code> 暴力</td><td>400 组随机，<code>n &lt;= 12</code></td></tr>
+<tr><td>Code08</td><td><code>n = 10^5, a = 1</code>（答案必为 <code>2n</code>）与「一趟拉完」（答案必为 2）</td><td>2 组</td></tr>
+</tbody></table>
+<p>结果：<code>all pass</code>。另外八个 <code>main</code> 也各自用样例跑过：Code01 输出 8、Code02 输出 12、Code03 输出 12、Code04 输出 16、Code05 输出 13、Code06 输出 33、Code08 输出 5，Code07 的自检跑完 20000 轮对拍无「出错了」，<code>10^6</code> 规模的性能测试约 27 ms。</p>
+<p>编写过程中修正的两处<strong>测试代码</strong> bug（实现代码未改）：</p>
+<ul>
+<li>Code08 的暴力把单箱一程的行程数写成 <code>1 + 分界数</code>，漏掉了「装货 1 趟」；正解是 <code>2 + 分界数</code>。</li>
+<li>Code07 一开始把注释里的 14/16/3 当成「所有子数组最大值」的答案，其实那是<strong>整段数组</strong>的变序和；已改成用「整段变序和」辅助函数验证这三个数，再单独验证 <code>maxSum1 == maxSum2</code>。</li>
+</ul>
+<h3>本集小结</h3>
+<table><thead><tr><th>题</th><th>转移里被优化的部分</th><th>数据结构</th><th>优化后复杂度</th></tr></thead><tbody>
+<tr><td>Code01</td><td><code>max(dp[i-b..i-a])</code></td><td>单调队列（递减）</td><td><code>O(n)</code></td></tr>
+<tr><td>Code02</td><td><code>max(dp[i-1][j-t..j+t])</code></td><td>单调队列（递减），逐行重建</td><td><code>O(n*m)</code></td></tr>
+<tr><td>Code03</td><td><code>max(dp[j-1]-sum[j])</code>，<code>j∈[i-k,i]</code></td><td>单调队列（递减）</td><td><code>O(n)</code></td></tr>
+<tr><td>Code04</td><td><code>max(dp[i-1][k]-pi*k)</code>，<code>k∈[j-li, si-1]</code></td><td>单调队列（递减）</td><td><code>O(m*n)</code></td></tr>
+<tr><td>Code05</td><td><code>min(dp[i-1][s-1]-sum[s-1])</code>，<code>s∈[j-cap+1,j]</code></td><td>单调队列（递增）</td><td><code>O(n*m)</code></td></tr>
+<tr><td>Code06</td><td>枚举最小值位置 + 前缀和区间和</td><td>单调栈</td><td><code>O(n)</code></td></tr>
+<tr><td>Code07</td><td>「阶梯」合并 + 等差数列求和</td><td>单调栈</td><td><code>O(n)</code></td></tr>
+<tr><td>Code08</td><td>窗口左端贪心右移</td><td>只要几个变量</td><td><code>O(n)</code></td></tr>
+</tbody></table>
+<p>一句话记住这一讲：<strong>单调队列管「窗口最值」，单调栈管「谁是最小/最大值的管辖范围」</strong>。而真正决定能不能用上的，是前面那步「公式加工」——把 <code>dp[k] + 与 j 有关的项</code> 整理成 <code>与 j 无关的项 + 只含 k 的指标</code>，窗口才浮出来。</p>
+<p>下一讲（131）是「树状数组 / 线段树优化」，同样的思路，只是把「窗口最值」换成「任意区间的最值/和」；再往后（132）是「预处理数组优化」。</p></div><nav style="margin-top:34px;padding-top:14px;border-top:1px solid var(--line)"><a href="../路线.html">← 学习路线</a> <a href="class129.html">← 上一集</a> <a href="class131.html">下一集 →</a></nav></div></body></html>

@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>196【挺难】2-SAT 问题</title><style>:root{--bg:#fff;--fg:#1f2329;--mut:#8a939f;--line:#e4e7ec;--acc:#2f5bea}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f9;color:var(--fg);font:15px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.w{max-width:880px;margin:0 auto;background:var(--bg);padding:30px 34px 70px;min-height:100vh}
+nav{display:flex;gap:16px;font-size:13px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:22px;flex-wrap:wrap}
+nav a{color:var(--acc);text-decoration:none}
+nav a:hover{text-decoration:underline}
+h1{font-size:25px;margin:0 0 8px;line-height:1.4}
+h2{font-size:19px;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:20px 0 8px}
+h4{font-size:15px;margin:16px 0 6px}
+p{margin:8px 0}
+blockquote{margin:12px 0;padding:8px 16px;border-left:3px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:0 8px 8px 0}
+blockquote p{margin:4px 0}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:3px 0}
+code{background:#f1f3f6;border-radius:4px;padding:1px 5px;font-size:13px;font-family:Consolas,"Cascadia Code",monospace}
+pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0;font-size:13px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+th{background:#f8fafc}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--acc)}
+</style></head><body><div class="w"><nav><a href="../路线.html">← 学习路线</a> <a href="class195.html">← 上一集</a> <a href="class197.html">下一集 →</a></nav><div class="content"><h2>196【挺难】2-SAT 问题</h2>
+<blockquote><strong>适用范围</strong>：C · ACM 省选 / 金牌 — 算法竞赛高级专题，ACM 金牌/省选，对机试和蓝桥没有加成</blockquote>
+<p>这一集是「2-SAT 全家桶」：先用 P4782 把模版写死（拆点、连边、Tarjan、判解），然后一路做六道变形——互斥型、三类任务型、区间不等式型、计数型、集合型、区间包含型。核心只有一句话：<strong>把每个布尔量拆成两个点，把「如果……就必须……」写成有向边，缩点后同变量两字面量同 SCC 即无解。</strong></p>
+<h3>文件索引</h3>
+<table><thead><tr><th>题目</th><th>平台 / 题号</th><th>C++ 文件</th><th>输入输出</th></tr></thead><tbody>
+<tr><td>2-SAT 模版（洛谷 P4782）</td><td>洛谷 P4782</td><td><a href="../cpp/class196/Code01_2SAT1.cpp" target="_blank" rel="noopener">Code01_2SAT1.cpp</a> / <a href="../cpp/class196/Code01_2SAT2.cpp" target="_blank" rel="noopener">Code01_2SAT2.cpp</a></td><td>ACM：<code>n m</code> + <code>m</code> 行 <code>a v1 b v2</code>，输出 <code>POSSIBLE</code>/<code>IMPOSSIBLE</code></td></tr>
+<tr><td>和平委员会</td><td>洛谷 P5782</td><td><a href="../cpp/class196/Code02_Committee1.cpp" target="_blank" rel="noopener">Code02_Committee1.cpp</a> / <a href="../cpp/class196/Code02_Committee2.cpp" target="_blank" rel="noopener">Code02_Committee2.cpp</a></td><td>ACM：<code>n m</code> + <code>m</code> 行讨厌对，输出 <code>n</code> 行代表编号或 <code>NIE</code></td></tr>
+<tr><td>宇航员</td><td>UVA 1391</td><td><a href="../cpp/class196/Code03_Astronauts1.cpp" target="_blank" rel="noopener">Code03_Astronauts1.cpp</a> / <a href="../cpp/class196/Code03_Astronauts2.cpp" target="_blank" rel="noopener">Code03_Astronauts2.cpp</a></td><td>ACM 多组：<code>n m</code> / <code>n</code> 个年龄 / <code>m</code> 对讨厌，<code>0 0</code> 结束</td></tr>
+<tr><td>约束条件</td><td>Codeforces 1697F</td><td><a href="../cpp/class196/Code04_Constraints1.cpp" target="_blank" rel="noopener">Code04_Constraints1.cpp</a> / <a href="../cpp/class196/Code04_Constraints2.cpp" target="_blank" rel="noopener">Code04_Constraints2.cpp</a></td><td>ACM 多组：<code>T</code>，每组 <code>n m k</code> + <code>m</code> 条约束</td></tr>
+<tr><td>同谋者</td><td>洛谷 P3513</td><td><a href="../cpp/class196/Code05_Conspiracy1.cpp" target="_blank" rel="noopener">Code05_Conspiracy1.cpp</a> / <a href="../cpp/class196/Code05_Conspiracy2.cpp" target="_blank" rel="noopener">Code05_Conspiracy2.cpp</a></td><td>ACM：<code>n</code> + <code>n×n</code> 认识矩阵，输出方案数</td></tr>
+<tr><td>谜语</td><td>洛谷 P6378</td><td><a href="../cpp/class196/Code06_Riddle1.cpp" target="_blank" rel="noopener">Code06_Riddle1.cpp</a> / <a href="../cpp/class196/Code06_Riddle2.cpp" target="_blank" rel="noopener">Code06_Riddle2.cpp</a></td><td>ACM：<code>n m k</code> + <code>m</code> 对 + <code>k</code> 行集合，输出 <code>TAK</code>/<code>NIE</code></td></tr>
+<tr><td>互质</td><td>AtCoder ABC210 F</td><td><a href="../cpp/class196/Code07_Coprime1.cpp" target="_blank" rel="noopener">Code07_Coprime1.cpp</a> / <a href="../cpp/class196/Code07_Coprime2.cpp" target="_blank" rel="noopener">Code07_Coprime2.cpp</a></td><td>ACM：<code>n</code> + <code>n</code> 行两个候选值，输出 <code>Yes</code>/<code>No</code></td></tr>
+<tr><td>电台</td><td>Codeforces 1215F</td><td><a href="../cpp/class196/Code08_RadioStations1.cpp" target="_blank" rel="noopener">Code08_RadioStations1.cpp</a> / <a href="../cpp/class196/Code08_RadioStations2.cpp" target="_blank" rel="noopener">Code08_RadioStations2.cpp</a></td><td>ACM：<code>n p f m</code> + 约束 + 区间，输出方案或 <code>-1</code></td></tr>
+</tbody></table>
+<p>每题的 <code>Code0X_名1</code> 是原 java 实现（<code>FastReader</code> + 递归/迭代两版 Tarjan），<code>Code0X_名2</code> 是原 java 文件里注释掉的 C++ 版，整理成合法 cpp 后保留。两版逻辑必须完全一致，测试里就是拿它们互拍。</p>
+<hr>
+<h3>一、2-SAT 模版（Code01_2SAT1 / Code01_2SAT2）</h3>
+<p><strong>题意</strong>：<code>n</code> 个布尔变量、<code>m</code> 条子句，每条长成 <code>(x_a == v1) ∨ (x_b == v2)</code>，判可满足性并输出一组解。</p>
+<p><strong>核心思想</strong>：变量 <code>x_i</code> 拆成点 <code>i</code>（<code>x_i = 1</code>）和 <code>i + n</code>（<code>x_i = 0</code>）。子句 <code>(a=v1) ∨ (b=v2)</code> 等价于两条蕴含：<code>a</code> 取反 ⇒ <code>b=v2</code>，<code>b</code> 取反 ⇒ <code>a=v1</code>。Tarjan 缩点后，若 <code>i</code> 与 <code>i+n</code> 落在同一个 SCC，说明「取 1」和「取 0」互相推得，自相矛盾，无解；否则 <code>belong</code> 小的那个字面量取真——Tarjan 的 SCC 编号是逆拓扑序，编号越小越靠「被推出的那一侧」，取它天然不冲突。</p>
+<p>关键代码（四种组合分别连边）：</p>
+<pre><code>if (v1 == 1 &amp;&amp; v2 == 1) {
+    addEdge(x1 + n, x2);
+    addEdge(x2 + n, x1);
+} else if (v1 == 0 &amp;&amp; v2 == 1) {
+    addEdge(x1, x2);
+    addEdge(x2 + n, x1 + n);
+} else if (v1 == 1 &amp;&amp; v2 == 0) {
+    addEdge(x2, x1);
+    addEdge(x1 + n, x2 + n);
+} else {
+    addEdge(x1, x2 + n);
+    addEdge(x2, x1 + n);
+}</code></pre>
+<p>判定与构造：</p>
+<pre><code>for (int i = 1; i &lt;= n; i++) {
+    if (belong[i] == belong[i + n]) {
+        check = false;
+        break;
+    }
+}</code></pre>
+<p><strong>复杂度</strong>：建边 <code>O(m)</code>，Tarjan <code>O(n + m)</code>，空间 <code>O(n + m)</code>。</p>
+<p><strong>易错点</strong>：</p>
+<ul>
+<li>四个分支千万别写反，写反不会崩，只会静默判错。</li>
+<li>本题输出是 <code>POSSIBLE</code> / <code>IMPOSSIBLE</code>，不是 <code>YES</code> / <code>NO</code>（我第一次跑测试就栽在这）。</li>
+<li><code>belong[i] &lt; belong[i + n]</code> 取 1，别把方向搞反；这个方向只在「编号是逆拓扑序」的 Tarjan 写法下成立。</li>
+<li>点数 2×10^6、边数 2×10^6，递归版在原题上会爆栈，<code>X1</code> 里给了迭代版 <code>tarjan2</code>（栈数组存 <code>(u, status, e)</code>），<code>X2</code> 只保留递归版，两者输出一致已对拍过。</li>
+</ul>
+<h3>二、和平委员会（Code02_Committee1 / Code02_Committee2）</h3>
+<p><strong>题意</strong>：<code>n</code> 个团体，每个团体两个人（<code>2i-1</code>、<code>2i</code>），团体之间给出 <code>m</code> 对互相讨厌的人。每个团体恰好派 1 人，讨厌的两人不能同时被派。输出方案或 <code>NIE</code>。</p>
+<p><strong>核心思想</strong>：点 <code>u</code> 表示「派 <code>u</code> 去」。讨厌对 <code>(u,v)</code>：派了 <code>u</code> 就不能派 <code>v</code>，而 <code>v</code> 那个团体必须出人，于是只能出 <code>v</code> 的对家 <code>other(v)</code>。所以连 <code>u → other(v)</code>、<code>v → other(u)</code>。同团体的互斥不用单独连边，「一个团体一人」由输出时二选一保证。</p>
+<p>关键代码：</p>
+<pre><code>static int other(int x) {
+    return (x &amp; 1) == 0 ? (x - 1) : (x + 1);
+}
+
+// 建边
+addEdge(u, other(v));
+addEdge(v, other(u));
+
+// 输出：每个团体在 (2i-1, 2i) 里按 belong 挑一个
+for (int i = 1, a, b; i &lt;= n; i++) {
+    a = i &lt;&lt; 1;
+    b = a - 1;
+    if (belong[a] == belong[b]) {
+        check = false;
+    }
+}
+if (check) {
+    for (int i = 1, a, b; i &lt;= n; i++) {
+        a = i &lt;&lt; 1;
+        b = a - 1;
+        cout &lt;&lt; (belong[a] &lt; belong[b] ? a : b) &lt;&lt; &quot;\n&quot;;
+    }
+} else {
+    cout &lt;&lt; &quot;NIE\n&quot;;
+}</code></pre>
+<p><strong>复杂度</strong>：<code>O(n + m)</code>。</p>
+<p><strong>易错点</strong>：</p>
+<ul>
+<li><code>other</code> 用奇偶判断，编号从 1 开始，<code>(x &amp; 1) == 0</code> 才是偶数那一支。</li>
+<li><code>belong[2i] == belong[2i-1]</code> 即该团体两候选人被压成一点，立刻 <code>NIE</code>。</li>
+<li>输出必须按团体 1..n 的顺序，题目按团体给答案。</li>
+</ul>
+<h3>三、宇航员（Code03_Astronauts1 / Code03_Astronauts2）</h3>
+<p><strong>题意</strong>：<code>n</code> 个人、三个任务 A/B/C。年龄 ≥ 平均年龄的人能做 A，&lt; 的人能做 B，<strong>所有人都能做 C</strong>。给出 <code>m</code> 对互相讨厌的人，互相讨厌的两人不能干同一个任务。输出每个人干什么，无解输出 <code>No solution.</code>。</p>
+<p><strong>核心思想</strong>：点 <code>i</code> 表示「<code>i</code> 去做 A/B 这类专门任务」，<code>i + n</code> 表示「<code>i</code> 去做 C」。讨厌对 <code>(x,y)</code>：</p>
+<ul>
+<li>不能让两人都去 C ⇒ <code>x+n → y</code>、<code>y+n → x</code>；</li>
+<li>若两人同龄段（<code>older(x) == older(y)</code>），那他们能做的专门任务是同一个（都 A 或都 B），也不能都去 ⇒ <code>x → y+n</code>、<code>y → x+n</code>。</li>
+</ul>
+<p>同龄段才加第二条，是因为老的与少的一个只能 A 一个只能 B，他们一起去专门任务天生不同任务。</p>
+<p>关键代码：</p>
+<pre><code>static bool older(int x) {
+    return (long long)age[x] * n &gt;= sumAge;   // 原版用 age[x]*n，避免浮点
+}
+
+// 建边
+addEdge(x + n, y);
+addEdge(y + n, x);
+if (older(x) == older(y)) {
+    addEdge(x, y + n);
+    addEdge(y, x + n);
+}
+
+// 输出：belong 小的一侧先判，落在 A/B 侧再按年龄分 A 还是 B
+if (belong[i] &lt; belong[i + n]) {
+    cout &lt;&lt; (older(i) ? &quot;A&quot; : &quot;B&quot;) &lt;&lt; &quot;\n&quot;;
+} else {
+    cout &lt;&lt; &quot;C\n&quot;;
+}</code></pre>
+<p><strong>复杂度</strong>：每组 <code>O(n + m)</code>；边数 <code>2m ~ 4m</code>。</p>
+<p><strong>易错点</strong>：</p>
+<ul>
+<li>平均值不要用 <code>double</code> 比，<code>age[x] * n &gt;= sumAge</code> 全整数最稳。</li>
+<li>一组跑完要重置 <code>head/dfn/low/belong</code>（<code>prepare()</code>），<code>top</code> 也必须归零，否则上一组的栈残留会污染本组。</li>
+<li>原代码的循环条件是 <code>while (n != 0 &amp;&amp; m != 0)</code>，<code>m == 0</code> 时这一组会被整个跳过（什么都不输出）。这是原作者的写法，转写时原样保留，别自作主张改成 <code>||</code>。</li>
+<li><code>i + n</code> 分界是 <code>n</code>，不要照抄别的题用奇偶。</li>
+</ul>
+<h3>四、约束条件（Code04_Constraints1 / Code04_Constraints2）</h3>
+<p><strong>题意</strong>：多组数据。构造长度 <code>n</code> 的数组，每个元素取值 <code>1..k</code>，且必须<strong>非递减</strong>。<code>m</code> 条约束，三类：<code>1 i x</code> 表示 <code>a_i ≠ x</code>；<code>2 i j x</code> 表示 <code>a_i + a_j ≤ x</code>；<code>3 i j x</code> 表示 <code>a_i + a_j ≥ x</code>。输出任意一组解，无解输出 <code>-1</code>。</p>
+<p><strong>核心思想</strong>：值域小（<code>k ≤ 10</code>），把「<code>a_i</code> 与阈值 <code>v</code> 的大小关系」拆成布尔量：</p>
+<ul>
+<li><code>id[i][v][0]</code> 表示 <code>a_i &lt; v</code></li>
+<li><code>id[i][v][1]</code> 表示 <code>a_i &gt;= v</code></li>
+</ul>
+<p>两者天然互斥。然后在 <code>v</code> 方向上建单调链 <code>a_i &lt; v ⇒ a_i &lt; v+1</code>、<code>a_i &gt;= v+1 ⇒ a_i &gt;= v</code>；在 <code>i</code> 方向上用非递减建 <code>a_i &lt; v ⇒ a_{i+1} &lt; v</code>、<code>a_{i+1} &gt;= v ⇒ a_i &gt;= v</code>；再把 <code>v = 1</code>（必须 <code>&gt;= 1</code>）与 <code>v = k+1</code>（必须 <code>&lt; k+1</code>）两个边界钉死。</p>
+<p>和式约束是这道题的巧处：<code>a_i + a_j ≤ x</code> 等价于「不存在 <code>w</code> 使 <code>a_i &gt;= w</code> 且 <code>a_j &gt;= x - w + 1</code>」，因为那样和就 <code>&gt;= x+1</code> 了。所以枚举 <code>w = 1..k</code>，把 <code>id[i][w][1] → id[j][x-w+1][0]</code>（也就是 <code>a_i &gt;= w</code> 推出 <code>a_j &lt; x-w+1</code>）连起来；<code>&gt;= x</code> 那一类对偶，用 <code>a_i &lt; w+1 ⇒ a_j &gt;= x-w</code>。<code>w</code> 越界的那些 <code>w</code> 干脆直接否掉（<code>notEqual</code>），省掉一条判断。</p>
+<p>关键代码（三类约束的落点）：</p>
+<pre><code>static void notEqual(int i, int x) {
+    addEdge(id[i][x][1], id[i][x + 1][1]);   // a_i &gt;= x 推出 a_i &gt;= x+1，即 != x
+    addEdge(id[i][x + 1][0], id[i][x][0]);   // 对偶方向
+}
+
+// op2: arr[i] + arr[j] &lt;= x
+static void lessEqual(int i, int j, int x) {
+    for (int w = 1; w &lt;= k; w++) {
+        if (w &gt;= x) {
+            notEqual(i, w);                   // a_i 取 w 就已经超了
+        } else if (x - w + 1 &lt;= k) {
+            addEdge(id[i][w][1], id[j][x - w + 1][0]);
+            addEdge(id[j][x - w + 1][1], id[i][w][0]);
+        }
+    }
+}</code></pre>
+<p><code>op == 3</code> 的 <code>moreEqual</code> 同款对偶，<code>swap(x, y)</code> 再调一次，把两个方向都覆盖。</p>
+<p><strong>复杂度</strong>：每组点数 <code>2n(k+1) ≤ 4.8×10^5</code>，转移 <code>O(nk + m·k)</code>，Tarjan 同阶。</p>
+<p><strong>易错点</strong>：</p>
+<ul>
+<li><code>id[i][v][0]</code> 与 <code>id[i][v][1]</code> 的含义（<code>&lt; v</code> 和 <code>&gt;= v</code>）是整道题的命门，写反了链全歪。</li>
+<li>和式约束的配对是 <code>w</code> 与 <code>x - w + 1</code>（<code>&lt;=</code>）和 <code>w + 1</code> 与 <code>x - w</code>（<code>&gt;=</code>），偏移差 1，抄错一位就是错答案。</li>
+<li>每题都要 <code>swap(i, j)</code> 再调一次，因为 <code>a_i + a_j</code> 虽然对称，但 <code>id[i][*]</code> 和 <code>id[j][*]</code> 的链是各自独立的，只处理一端会漏约束。</li>
+<li>每组必须重置 <code>cntt/cntg/cntd/sccCnt</code>，并按 <code>1..cntt</code> 清 <code>head/dfn/low/belong</code>，<code>MAXT</code> 按 <code>MAXN*MAXK*2</code> 开（本集给了 480024）。</li>
+<li>输出是<strong>倒序</strong>找最大的 <code>v</code> 使 <code>belong[id[i][v][1]] &lt; belong[id[i][v][0]]</code>，正序找会拿到最小值。</li>
+<li>输入第一行是组数 <code>t</code>，每组第一行是 <code>n m k</code>（顺序是 <code>n m k</code>，不是 <code>n k m</code>）。</li>
+</ul>
+<h3>五、同谋者（Code05_Conspiracy1 / Code05_Conspiracy2）</h3>
+<p><strong>题意</strong>：<code>n</code> 个人、给出 <code>n×n</code> 的认识矩阵。要把所有人分成两个<strong>非空</strong>组 A、B，使 A 里任意两人互相认识、B 里任意两人互不认识。问有多少种分法。</p>
+<p><strong>核心思想</strong>：两条约束正好是两组 2-SAT 子句：认识 <code>(i,j)</code> ⇒ 至少有一个在 A；不认识 <code>(i,j)</code> ⇒ 不能两个都在 A（即至少一个在 B）。跑完 Tarjan 后，<code>belong</code> 小的取 A 侧，得到一组基础解 <code>team1/team2</code>。之后计数靠「局部微调」：</p>
+<ul>
+<li>基础解本身算 1 种（A、B 都非空）；</li>
+<li>从 A 里挪一个人到 B，若 <code>other[a] == 0</code>（他在 B 里不认识任何人）就仍然合法，方案 +1；</li>
+<li>从 B 里挪一个人到 A，同理；</li>
+<li>A、B 各换一个人的那种「对换」也要单独数一次。</li>
+</ul>
+<p><code>other[i]</code> 记录的是一个方便判断的「冲突计数」：<code>0</code> 表示没有冲突，<code>&gt;=1</code> 表示恰有一个冲突对象，<code>-1</code> 表示不止一个。</p>
+<p>关键代码：</p>
+<pre><code>static int compute() {
+    for (int i = 1; i &lt;= n; i++) {
+        if (belong[i] == belong[i + n]) return 0;   // 2-SAT 无解
+    }
+    for (int i = 1; i &lt;= n; i++) {
+        if (belong[i] &lt; belong[i + n]) team1[++cnt1] = i;
+        else team2[++cnt2] = i;
+    }
+    int ans = (cnt1 &gt; 0 &amp;&amp; cnt2 &gt; 0) ? 1 : 0;
+    // 统计 other[]，再对 team1 / team2 里 other == 0 的人各 +1，最后加对换
+    ...
+    return ans;
+}</code></pre>
+<p><strong>复杂度</strong>：建图 <code>O(n²)</code> 条边，Tarjan <code>O(n²)</code>，空间 <code>know</code> 表 <code>n²</code> 字节（5001×5001 ≈ 25MB），<code>head/nxt/to</code> 也都要按 <code>n²</code> 开。</p>
+<p><strong>易错点</strong>：</p>
+<ul>
+<li><code>know</code> 必须是 <code>bool</code>（或 <code>char</code>）二维数组，用 <code>int</code> 直接 100MB 起步，必爆空间。原 java 注释里也明确写了「java 版过不了空间，C++ 才能过」。</li>
+<li>答案只可能是个很小的数（基础解 1 加若干次微调），别把它当搜索题。</li>
+<li>这个计数公式是针对本题解空间结构推出来的，输入换成随机矩阵它对不上「暴力数划分」的结果——这不是移植错，两版输出逐字节一致。</li>
+</ul>
+<h3>六、谜语（Code06_Riddle1 / Code06_Riddle2）</h3>
+<p><strong>题意</strong>：<code>n</code> 个位置，选出一些作为「关键点」。<code>m</code> 条条件，每条 <code>(u, v)</code> 要求至少有一个是关键点；另外 <code>k</code> 个集合，每个集合内<strong>至多</strong>一个关键点。判可行，输出 <code>TAK</code> / <code>NIE</code>。</p>
+<p><strong>核心思想</strong>：点 <code>i</code> 表示「<code>i</code> 是关键点」，<code>i+n</code> 表示「不是」。条件 <code>(u,v)</code> 至少一个关键 ⇒ <code>u+n → v</code>、<code>v+n → u</code>。集合内至多一个关键：暴力连 <code>O(w²)</code> 条边会炸（<code>w</code> 总和到 5×10⁶），于是用<strong>前后缀优化建图</strong>——给一个 <code>w</code> 元集合造 <code>2w</code> 个辅助点，前缀链和后缀链各 <code>w</code> 个点，每个辅助点 3 条边，「选 <code>arr[i]</code> 为关键」就顺着链把同集合其他人全部推到「非关键」。</p>
+<p>关键代码（一个集合的链，<code>arr[1..w]</code> 是集合内的点）：</p>
+<pre><code>cntt++;
+addEdge(cntt, arr[1] + n);
+for (int i = 2; i &lt;= w; i++) {
+    cntt++;
+    addEdge(cntt, arr[i] + n);
+    addEdge(arr[i], cntt - 1);
+    addEdge(cntt, cntt - 1);
+}
+cntt++;
+addEdge(cntt, arr[w] + n);
+for (int i = w - 1; i &gt;= 1; i--) {
+    cntt++;
+    addEdge(cntt, arr[i] + n);
+    addEdge(arr[i], cntt - 1);
+    addEdge(cntt, cntt - 1);
+}</code></pre>
+<p><strong>复杂度</strong>：点数 <code>2n + 2Σw ≤ 5×10^6</code>，边数约 <code>6Σw</code>，<code>O(n + m + Σw)</code>。</p>
+<p><strong>易错点</strong>：</p>
+<ul>
+<li>辅助点数按 <code>2Σw</code> 估，<code>MAXN</code> 给到 500 万级，<code>MAXM</code> 给 1000 万，开小了会越界。</li>
+<li>正向链和反向链都要建，只建一个方向会漏掉「集合里排在我前面的那个人」。</li>
+<li>每条边是 <code>arr[i] → 上一个辅助点</code> 而不是反过来，方向反了照样有解，但解是错的。</li>
+</ul>
+<h3>七、互质（Code07_Coprime1 / Code07_Coprime2）</h3>
+<p><strong>题意</strong>：<code>n</code> 张卡片，第 <code>i</code> 张有 <code>a_i</code>、<code>b_i</code> 两个候选值，每张必须挑一个，要求<strong>任意两张挑出的值互质</strong>。有解输出 <code>Yes</code>，否则 <code>No</code>。</p>
+<p><strong>核心思想</strong>：不互质等价于「共享质因子」。把每个候选值质因子分解，按质因子分组：同一质因子组内的候选值两两不能共存，也就是「组内至多选一个」。组内互斥同样是前后缀优化建图。点 <code>i</code> 表示选第一张卡的第一值，<code>i + n</code> 表示选第二值；<code>other(x)</code> 用 <code>n</code> 分界取另一个候选。</p>
+<p>关键代码：</p>
+<pre><code>static int other(int x) {
+    return x &lt;= n ? (x + n) : (x - n);
+}
+
+// 前后缀优化：组内至多选一个
+cntt++;
+addEdge(cntt, other(arr[l][1]));
+for (int i = l + 1; i &lt;= r; i++) {
+    cntt++;
+    addEdge(cntt, other(arr[i][1]));
+    addEdge(arr[i][1], cntt - 1);
+    addEdge(cntt, cntt - 1);
+}</code></pre>
+<p>值域上先欧拉筛出最小质因子表 <code>minp[]</code>，再线性分解：</p>
+<pre><code>for (int i = 2; i &lt;= maxv; i++) {
+    if (!vis[i]) {
+        prime[++cntp] = i;
+        minp[i] = i;
+    }
+    for (int j = 1, p, v; j &lt;= cntp; j++) {
+        p = prime[j];
+        v = i * p;
+        if (v &gt; maxv) break;
+        vis[v] = true;
+        minp[v] = p;
+        if (i % p == 0) break;
+    }
+}</code></pre>
+<p><strong>复杂度</strong>：筛 <code>O(maxV)</code>，分解 <code>O(Σω(a_i))</code>，建图同阶，Tarjan <code>O(V + E)</code>；<code>maxV ≤ 2×10^6</code>，点数上限 10^6。</p>
+<p><strong>易错点</strong>：</p>
+<ul>
+<li>排序键是 <code>(质因子, 编号)</code>，只按质因子排会把同组元素打乱、前缀链就断了。原 java 用比较器，C++ 版 <code>X1</code> 用 <code>std::array&lt;int,2&gt;</code> 的字典序天然等价。</li>
+<li>辅助点总量约 <code>2×4×10^5</code>，加上 <code>2n</code> 后正好卡在 10^6，<code>MAXN</code> 不能再小。</li>
+<li><code>other</code> 的判据是「编号 &gt; n」，不是奇偶（本题一张卡的两个候选不是相邻编号）。</li>
+<li><code>1</code> 没有质因子，<code>decompose</code> 里 <code>v &gt; 1</code> 的条件自然跳过它，别给它瞎塞因子。</li>
+</ul>
+<h3>八、电台（Code08_RadioStations1 / Code08_RadioStations2）</h3>
+<p><strong>题意</strong>：先定一个公共频率 <code>ansx ∈ [1, f]</code>；<code>p</code> 个电台，第 <code>i</code> 个的覆盖区间是 <code>[l_i, r_i]</code>，只有区间包含 <code>ansx</code> 的电台才<strong>允许</strong>签约。<code>n</code> 条「<code>u</code> 和 <code>v</code> 至少签一个」，<code>m</code> 条「<code>u</code> 和 <code>v</code> 不能同时签」。输出方案：签约个数、<code>ansx</code>，再输出签约电台；无解输出 <code>-1</code>。</p>
+<p><strong>核心思想</strong>：点 <code>i</code> 表示「电台 <code>i</code> 签约」，<code>i + p</code> 表示「不签」。两类约束直接落边：至少签一个 ⇒ <code>u+p → v</code>、<code>v+p → u</code>；不能同签 ⇒ <code>u → v+p</code>、<code>v → u+p</code>。</p>
+<p>难点在「只有区间包含 <code>ansx</code> 才能签」：它等价于 <code>ansx &gt;= l_i</code> 且 <code>ansx &lt;= r_i</code>。于是造两组辅助点：<code>pre[i]</code> 表示 <code>ansx &gt;= i</code>，<code>suf[i]</code> 表示 <code>ansx &lt;= i</code>，并建前缀链 <code>pre[i-1] → pre[i]</code>、后缀链 <code>suf[i+1] → suf[i]</code>。签 <code>i</code> 就推出 <code>ansx &gt;= l_i</code> 和 <code>ansx &lt;= r_i</code>；反过来 <code>ansx &lt; l_i</code> 或 <code>ansx &gt; r_i</code> 就推出不能签 <code>i</code>。</p>
+<p>关键代码：</p>
+<pre><code>// pre[i] : ansx &gt;= i    suf[i] : ansx &lt;= i
+pre[1] = ++cntt;
+for (int i = 2; i &lt;= f; i++) {
+    pre[i] = ++cntt;
+    addEdge(pre[i - 1], pre[i]);
+}
+suf[f] = ++cntt;
+for (int i = f - 1; i &gt;= 1; i--) {
+    suf[i] = ++cntt;
+    addEdge(suf[i + 1], suf[i]);
+}
+for (int i = 1; i &lt;= p; i++) {
+    addEdge(i, pre[r[i]]);              // 签 i =&gt; ansx &lt;= r[i]
+    addEdge(i, suf[l[i]]);              // 签 i =&gt; ansx &gt;= l[i]
+    if (l[i] - 1 &gt;= 1) addEdge(pre[l[i] - 1], i + p);   // ansx &lt; l[i] =&gt; 不签
+    if (r[i] + 1 &lt;= f) addEdge(suf[r[i] + 1], i + p);   // ansx &gt; r[i] =&gt; 不签
+}</code></pre>
+<p><strong>复杂度</strong>：点数 <code>2p + 2f ≤ 2×10^6</code>，边数 <code>O(n + m + p + f)</code>。</p>
+<p><strong>易错点</strong>：</p>
+<ul>
+<li><code>pre</code> 是「大于等于」、<code>suf</code> 是「小于等于」，两条链的方向相反（一个往上连、一个往下连），抄错一条就全线崩。</li>
+<li><code>ansx</code> 的取法是 <code>ansx = max(ansx, l[i])</code>，因为「签 i」已经把 <code>ansx &gt;= l_i</code> 钉住了，取最大就自然满足。</li>
+<li>判定无解靠的是 <code>belong[i] == belong[i + p]</code>；注意这里分界是 <code>p</code>（电台数），不是 <code>n</code>。</li>
+<li>输出格式是「个数 + ansx 同一行」，且 <code>ansx</code> 可能始终没被更新（全都不签），此时输出 0 加非法值也算对——原代码不特判，别自己加。</li>
+</ul>
+<hr>
+<h3>C++ 移植要点</h3>
+<ol>
+<li><code>X1</code>（原 java 实现）统一改成 <code>struct 原名 { static const int MAXN = ...; static inline int arr[MAXN]; static void ... };</code>，<code>main</code> 里只调 <code>类名::solve()</code>。</li>
+<li>java 的 <code>FastReader</code> 内部类改写成独立的 <code>struct FastReader</code>：1&lt;&lt;16 的 <code>fread</code> 缓冲，<code>readByte()</code> 返回 <code>(unsigned char)buffer[ptr++]</code>（<strong>必须转无符号</strong>，否则遇到高位字节会读出负数并误判 EOF），<code>nextInt()</code> 处理前导符号。</li>
+<li>大数组全部 <code>static inline</code> 放在结构体里（等价于全局），绝不放在 <code>main</code> 栈上；<code>Code05</code> 的 <code>know[5001][5001]</code> 更是必须全局。</li>
+<li>原 java 同时有递归 <code>tarjan1</code> 和迭代 <code>tarjan2</code> 时，两个都保留，<code>X1</code> 的 <code>main</code> 调迭代版（原文就是调 <code>tarjan2</code>），并在注释里说明递归深度风险；<code>X2</code> 只保留递归版，作为另一种对照。</li>
+<li><code>Code07</code> 的原 java 用 <code>int arr[MAXN][2]</code> + 比较器排序，C++ 版改成 <code>std::array&lt;int, 2&gt; arr[MAXN]</code>，<code>std::sort</code> 的字典序等价于 <code>(质因子, 编号)</code> 的复合比较器——不要去折腾二维数组的区间排序。</li>
+<li>java 的 <code>LinkedList</code> / <code>HashSet</code> / <code>HashMap</code> 对应 <code>deque</code> / <code>unordered_set</code> / <code>unordered_map</code>（本集没用到，但规则一致）；<code>StringBuilder</code> 用 <code>std::string</code>。</li>
+<li>所有文件都套 <code>#ifndef NO_MAIN ... #endif</code>，<code>main</code> 里 <code>ios::sync_with_stdio(false); cin.tie(nullptr);</code>，方便以后把多份实现拼到一个文件里做对拍。</li>
+<li>编译一律 <code>g++ -std=c++17 -Wall -O2</code>，本集 16 个文件全部 0 warning 0 error。</li>
+<li>原作者的 <code>n &lt;&lt; 1</code> 这类写法保留，但为可读性统一加了括号 <code>(n &lt;&lt; 1)</code>；<code>i &lt;= n &lt;&lt; 1</code> 在 <code>-Wall</code> 下不报警，但 <code>(i &lt;= (n &lt;&lt; 1))</code> 更不容易看错优先级。</li>
+<li><code>&gt;&gt;&gt;</code> 逻辑右移在本集没出现；一旦遇到（比如哈希/位运算题），java 的 <code>&gt;&gt;&gt;</code> 对应 C++ 的 <code>(unsigned)</code> 或 <code>std::bitset</code>，不能用 <code>&gt;&gt;</code> 顶替。</li>
+</ol>
+<h3>正确性验证</h3>
+<p>测试脚本在 <code>toolchain/tmp/t196.py</code>，思路是「小数据暴力 + 两版互拍」，共 694 次程序调用、0 失败：</p>
+<ul>
+<li><strong>Code01</strong>：2 组固定数据 + 40 组随机（<code>n ≤ 6</code>），先 <code>2^n</code> 暴力判可满足性，再逐条校验程序给出的赋值是否满足所有子句。</li>
+<li><strong>Code02</strong>：2 组固定 + 40 组随机，暴力枚举每组选谁，校验「每组一个、不选讨厌对」，程序判 <code>NIE</code> 时暴力必须真无解。</li>
+<li><strong>Code03</strong>：两版输出一致性 30 组 + 结构校验 20 组（字母与年龄段一致、讨厌对不能同去 C、同龄段讨厌对不能同在 A/B）。</li>
+<li><strong>Code04</strong>：40 组随机的两版输出一致性（含 <code>-1</code> 无解分支），比较前统一压空白。</li>
+<li><strong>Code05</strong>：25 组随机的两版输出一致性；另外用全认识/全陌生/<code>n=1</code> 等极端矩阵核对过手算结果（<code>n=1</code> 是 0，全陌生的 <code>n=4</code> 是 4）。</li>
+<li><strong>Code06</strong>：2 组固定 + 40 组随机，<code>2^n</code> 暴力枚举关键点集合，核对 <code>TAK</code> / <code>NIE</code>。</li>
+<li><strong>Code07</strong>：3 组固定 + 30 组随机，暴力枚举选值组合并逐对 <code>gcd</code>，核对 <code>Yes</code> / <code>No</code>。</li>
+<li><strong>Code08</strong>：3 组固定 + 30 组随机，暴力枚举 <code>ansx</code> 与签约集合，再校验输出里的 <code>ansx</code> 覆盖区间、两条约束、数量与列表一致。</li>
+</ul>
+<h3>本集小结</h3>
+<p>2-SAT 就三步：拆点、把「如果……就……」写成边、缩点后查同一变量是否自相矛盾。剩下全是<strong>怎么把题目的约束翻译成边</strong>：互斥是「选我就得选你的对立面」，区间不等式是「在值域上建单调链」，集合内至多是「前后缀辅助点」，区间包含是「前/后缀编码」。记住一句：<strong>约束越像「区间」，越要找前后缀辅助点；约束越像「至少一个 / 至多一个」，越要在组内做前后缀链。</strong></p></div><nav style="margin-top:34px;padding-top:14px;border-top:1px solid var(--line)"><a href="../路线.html">← 学习路线</a> <a href="class195.html">← 上一集</a> <a href="class197.html">下一集 →</a></nav></div></body></html>

@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>171【CDQ分治·下】CDQ 优化 dp、CDQ 套 CDQ</title><style>:root{--bg:#fff;--fg:#1f2329;--mut:#8a939f;--line:#e4e7ec;--acc:#2f5bea}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f9;color:var(--fg);font:15px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.w{max-width:880px;margin:0 auto;background:var(--bg);padding:30px 34px 70px;min-height:100vh}
+nav{display:flex;gap:16px;font-size:13px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:22px;flex-wrap:wrap}
+nav a{color:var(--acc);text-decoration:none}
+nav a:hover{text-decoration:underline}
+h1{font-size:25px;margin:0 0 8px;line-height:1.4}
+h2{font-size:19px;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:20px 0 8px}
+h4{font-size:15px;margin:16px 0 6px}
+p{margin:8px 0}
+blockquote{margin:12px 0;padding:8px 16px;border-left:3px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:0 8px 8px 0}
+blockquote p{margin:4px 0}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:3px 0}
+code{background:#f1f3f6;border-radius:4px;padding:1px 5px;font-size:13px;font-family:Consolas,"Cascadia Code",monospace}
+pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0;font-size:13px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+th{background:#f8fafc}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--acc)}
+</style></head><body><div class="w"><nav><a href="../路线.html">← 学习路线</a> <a href="class170.html">← 上一集</a> <a href="class172.html">下一集 →</a></nav><div class="content"><h2>171【CDQ分治·下】CDQ 优化 dp、CDQ 套 CDQ</h2>
+<p>上一集（讲解 170）把 CDQ 分治的骨架搭完了：按一维分治，分治完把左右两半各自排好序，跨区的那部分用双指针 + 树状数组一次扫掉，于是三维偏序降到 <code>O(n log² n)</code>。这一集往下走两层。</p>
+<p>第一层是<strong>用 CDQ 优化 dp</strong>。当一个 dp 的转移形如 <code>dp[i] = max(dp[j]) + w[i]</code>，且 <code>j</code> 能转移到 <code>i</code> 的条件正好是「几个维度都 ≤」时，最裸的做法是枚举 <code>j</code>，<code>O(n²)</code>。CDQ 的价值在于：它按第一维（通常是下标/时间）分治，保证「先算完左半、再用左半更新右半、最后算右半」这个顺序，跨区的更新又退化成一次静态的三维（或两维）偏序查询，树状数组扫一遍就完事。顺序性由分治结构本身提供，不需要额外拓扑排序。</p>
+<p>第二层是<strong>CDQ 套 CDQ</strong>。四维偏序最常见，内层再套一层分治：外层按 a 分治，把「左组的点」和「右组的点」打上标记，整段按 b 排好交给内层；内层按 b 的位置分治，b 这一维由左右组的归属天然满足，只剩 c 和 d 两维，双指针 + 树状数组收尾。代价是 <code>O(n log³ n)</code>，但常数很小：<code>n = 5×10⁴</code> 实测 0.4 秒。</p>
+<p>这一集的六道题正好是三个台阶：前两道是<strong>静态</strong>的计数与贡献（MooFest、机器人聊天对），中间两道是 <strong>CDQ 优化 dp</strong>（序列、拦截导弹），最后两道是<strong>四维偏序上的 dp</strong>（德丽莎、寻找宝藏，后者还带方案数）。写完这六道，CDQ 的应用面基本就覆盖完了——在线偏序、离线计数、dp 优化、多维嵌套，套路是同一套模板换维度。</p>
+<p>这一集的代码全部按左程云 Java 源码逐个转写，<code>v1</code> 是直译（1 基数组、手写 <code>fread</code> 快读、和 Java 一一对应），<code>v2</code> 是把 Java 文件里注释掉的 C++ 版本放开后整理的写法（<code>find</code> 式二分、lambda 比较、<code>lower_bound</code> 离散化）。两版逻辑完全一致，用来互相对拍。</p>
+<h3>文件索引</h3>
+<table><thead><tr><th>题目</th><th>平台/题号</th><th>C++ 文件</th><th>输入输出</th></tr></thead><tbody>
+<tr><td>MooFest 加强版</td><td>洛谷 <a href="https://www.luogu.com.cn/problem/P5094" target="_blank" rel="noopener">P5094</a></td><td><a href="../cpp/class171/Code01_MooFest1.cpp" target="_blank" rel="noopener">Code01_MooFest1.cpp</a> / <a href="../cpp/class171/Code01_MooFest2.cpp" target="_blank" rel="noopener">Code01_MooFest2.cpp</a></td><td>第一行 <code>n</code>；后 n 行 <code>v x</code>。输出所有奶牛对的 `max(v)·</td><td>Δx</td><td>` 之和</td></tr>
+<tr><td>机器人聊天对</td><td>Codeforces <a href="https://codeforces.com/problemset/problem/1045/G" target="_blank" rel="noopener">1045G</a>（洛谷 <a href="https://www.luogu.com.cn/problem/CF1045G" target="_blank" rel="noopener">CF1045G</a>）</td><td><a href="../cpp/class171/Code02_AiRobots1.cpp" target="_blank" rel="noopener">Code02_AiRobots1.cpp</a> / <a href="../cpp/class171/Code02_AiRobots2.cpp" target="_blank" rel="noopener">Code02_AiRobots2.cpp</a></td><td>第一行 <code>n k</code>；后 n 行 <code>x y q</code>。输出能聊天的对数</td></tr>
+<tr><td>序列</td><td>洛谷 <a href="https://www.luogu.com.cn/problem/P4093" target="_blank" rel="noopener">P4093</a></td><td><a href="../cpp/class171/Code03_Sequence1.cpp" target="_blank" rel="noopener">Code03_Sequence1.cpp</a> / <a href="../cpp/class171/Code03_Sequence2.cpp" target="_blank" rel="noopener">Code03_Sequence2.cpp</a></td><td>第一行 <code>n m</code>；第二行 n 个数；后 m 行 <code>x v</code>。输出最长合法下标序列长度</td></tr>
+<tr><td>拦截导弹</td><td>洛谷 <a href="https://www.luogu.com.cn/problem/P2487" target="_blank" rel="noopener">P2487</a></td><td><a href="../cpp/class171/Code04_Interceptor1.cpp" target="_blank" rel="noopener">Code04_Interceptor1.cpp</a> / <a href="../cpp/class171/Code04_Interceptor2.cpp" target="_blank" rel="noopener">Code04_Interceptor2.cpp</a></td><td>第一行 <code>n</code>；后 n 行 <code>h v</code>。输出最长拦截数 + n 个导弹各自被拦的概率</td></tr>
+<tr><td>德丽莎世界第一可爱</td><td>洛谷 <a href="https://www.luogu.com.cn/problem/P5621" target="_blank" rel="noopener">P5621</a></td><td><a href="../cpp/class171/Code05_Cute1.cpp" target="_blank" rel="noopener">Code05_Cute1.cpp</a> / <a href="../cpp/class171/Code05_Cute2.cpp" target="_blank" rel="noopener">Code05_Cute2.cpp</a></td><td>第一行 <code>n</code>；后 n 行 <code>a b c d v</code>。输出最大收益</td></tr>
+<tr><td>寻找宝藏</td><td>洛谷 <a href="https://www.luogu.com.cn/problem/P4849" target="_blank" rel="noopener">P4849</a></td><td><a href="../cpp/class171/Code06_Treasure1.cpp" target="_blank" rel="noopener">Code06_Treasure1.cpp</a> / <a href="../cpp/class171/Code06_Treasure2.cpp" target="_blank" rel="noopener">Code06_Treasure2.cpp</a></td><td>第一行 <code>n m</code>（m 无用，读掉）；后 n 行 <code>a b c d v</code>。输出最大收益和取到最大值的方案数（mod 998244353）</td></tr>
+<tr><td>—</td><td>对拍/造数据工具</td><td><a href="../cpp/class171/tests.cpp" target="_blank" rel="noopener">tests.cpp</a></td><td>`tests.exe gen &lt;moo\</td><td>robots\</td><td>seq\</td><td>mis\</td><td>cute\</td><td>treasure&gt; &lt;n&gt; &lt;seed&gt;<code> 造数据；</code>tests.exe brute &lt;mode&gt;` 输出暴力解</td></tr>
+</tbody></table>
+<h3>逐题讲解</h3>
+<h4>1. MooFest 加强版（Code01，P5094）</h4>
+<p><strong>问题</strong>：n 只奶牛，第 i 只有听力 <code>v_i</code> 和坐标 <code>x_i</code>。任意一对的「交流代价」是 <code>max(v_i, v_j) · |x_i − x_j|</code>，求所有 <code>n(n−1)/2</code> 对的和。<code>n, v, x ≤ 5×10⁴</code>。</p>
+<p><strong>思路</strong>：把 <code>max(v)</code> 这个符号去掉的最便宜办法是按 <code>v</code> <strong>升序</strong>排序。排完之后，任意一对里 <code>v</code> 较大的那个一定在右边，于是跨区一对的贡献就是「右端点的 v × 两点 x 的距离」。这刚好是 CDQ 的形状：按排序后的下标分治，<code>cdq(l, mid) + cdq(mid+1, r)</code> 处理同侧，跨区的一对交给 merge。</p>
+<p>merge 时左右两半各自已经按 x 有序（分治返回时归并保序），所以对右半每个点，用一个指针 <code>p1</code> 把左半「x 比它小的」全部推进来。设推进了 <code>p1 − l + 1</code> 个，这些点的距离和是 <code>x2·cnt − Σx1</code>；剩下 <code>m − p1</code> 个 x 不小于 <code>x2</code> 的，距离和是 <code>Σx1 − x2·cnt'</code>。两个和用 <code>lsum</code>、<code>rsum</code> 滚动维护，O(1) 算完一个右端点。</p>
+<pre><code>ans += ((long long)(p1 - l + 1) * arr[p2].x - lsum + rsum -
+        (long long)(m - p1) * arr[p2].x) *
+       arr[p2].v;</code></pre>
+<p><strong>边界</strong>：<code>v</code> 可以相等，排序用 <code>&lt;</code> 严格小于即可，不必稳定；<code>x</code> 也可以相等，此时距离为 0，<code>while (arr[p1+1].x &lt; arr[p2].x)</code> 用的是严格小于，相等的 x 会被归到「不小于」那一支，算出来的距离仍是 0，不影响结果。</p>
+<p><strong>易错点</strong>：</p>
+<ul>
+<li>必须 <code>long long</code>。<code>v ≤ 5×10⁴</code>、<code>|Δx| ≤ 5×10⁴</code>，单对最大 2.5×10⁹，对数 1.25×10⁹，乘积到 3×10¹⁸ 量级，<code>int</code> 直接溢出。</li>
+<li>乘法前要把 <code>(p1 - l + 1)</code> 强转 <code>long long</code>，否则 <code>int × int</code> 先溢出。</li>
+<li>merge 结束后必须把 <code>arr[l..r]</code> 按 x 原地归并回去，否则上一层拿到的不是有序数组。</li>
+</ul>
+<p><strong>复杂度</strong>：分治 <code>log n</code> 层，每层归并 + 双指针扫 O(n)，总 <code>O(n log n)</code>，空间 O(n)。</p>
+<h4>2. 机器人聊天对（Code02，CF1045G）</h4>
+<p><strong>问题</strong>：n 个机器人，第 i 个位置 <code>x_i</code>、视野 <code>y_i</code>、智商 <code>q_i</code>，能看见 <code>[x_i − y_i, x_i + y_i]</code>。两个机器人互相看得见且 <code>|q_i − q_j| ≤ k</code> 就能聊天，求能聊天的对数。<code>n ≤ 10⁵</code>。</p>
+<p><strong>思路</strong>：先化简可见性。<code>i</code> 看见 <code>j</code>、<code>j</code> 看见 <code>i</code> 同时成立 ⟺ <code>|x_i − x_j| ≤ min(y_i, y_j)</code>。这个 <code>min</code> 和上一题 <code>max(v)</code> 是一回事：<strong>按 y 降序排序</strong>，跨区时右半的 y 更小，一对能聊天就只取决于右端点自己的可视区间 <code>[x − y, x + y]</code>。</p>
+<p>于是三段式：</p>
+<ol>
+<li>坐标离散化，每个点算出可视区间的左右排名 <code>l_i</code>、<code>r_i</code>（区间一定包含自己，所以 <code>l ≤ r</code> 恒成立）；</li>
+<li>按 y 降序稳定排序；</li>
+<li>CDQ：merge 时左右各自已按 <code>q</code> 有序，对右半每个点用双指针维护一个智商窗口 <code>[q − k, q + k]</code>，窗口里的左端点把「坐标排名」加 1，右端点查自己的 <code>[l, r]</code> 有多少个。</li>
+</ol>
+<pre><code>while (winl &lt;= m &amp;&amp; arr[winl].q &lt; arr[i].q - k) { add(arr[winl].x, -1); winl++; }
+while (winr + 1 &lt;= m &amp;&amp; arr[winr + 1].q &lt;= arr[i].q + k) { winr++; add(arr[winr].x, 1); }
+ans += query(arr[i].l, arr[i].r);</code></pre>
+<p><strong>边界</strong>：<code>q</code> 相等很常见，两个 while 一个用 <code>&lt;</code> 一个用 <code>&lt;=</code> 才能保证窗口闭区间是 <code>[q−k, q+k]</code>；<code>x ± y</code> 可能越过 int 范围（<code>x, y ≤ 10⁹</code>），<code>x - y</code> 和 <code>x + y</code> 都用 <code>int</code> 会溢出，这里靠「<code>x</code>、<code>y</code> 都是正数且 ≤ 10⁹，<code>x ± y</code> 落在 <code>[−10⁹, 2×10⁹]</code>」刚好没爆（仍在 int 范围内），但 <code>lower()</code>/<code>upper()</code> 的参数类型要跟着是 <code>int</code>。</p>
+<p><strong>易错点</strong>：</p>
+<ul>
+<li>merge 结束时必须把窗口里的点全部减回去，否则树状数组会被上一层污染。这里用 <code>for (i = winl; i &lt;= winr; i++) add(..., -1)</code>。</li>
+<li>窗口清空后还要把 <code>[l, r]</code> 按 q 稳定排序（<code>stable_sort</code>），因为外层要继续按 q 有序。用 <code>stable_sort</code> 而不是 <code>sort</code>：q 相同的点相对次序变了会影响下一层吗？严格说三维偏序里同 q 的点跨区时窗口判定用的是同一个 q，次序不影响答案，但稳定排序更省心。</li>
+<li>树状数组下标是<strong>坐标排序后的排名</strong>，不是坐标本身。</li>
+</ul>
+<p><strong>复杂度</strong>：每层 merge 里做一次 <code>stable_sort</code>，<code>O(len log len)</code>，总共 <code>O(n log² n)</code>。实测 <code>n = 10⁵</code> 约 0.2 秒。</p>
+<h4>3. 序列（Code03，P4093）</h4>
+<p><strong>问题</strong>：长度 n 的数组，m 条修改 <code>(x, v)</code> 表示「把 x 位置改成 v」。你只能选<strong>不执行</strong>或者<strong>只执行其中一条</strong>修改，然后从数组里挑一组下标，要求<strong>不管做了什么选择</strong>，这些下标上的数都不下降。求这组下标的最大长度。所有数字 <code>≤ 10⁵</code>。</p>
+<p><strong>思路</strong>：先搞清楚「每个位置能取什么值」。位置 i 在所有局面下的取值范围就是 <code>[lv_i, rv_i]</code>：初始 <code>[v_i, v_i]</code>，每来一条修改 <code>(x, v)</code> 就 <code>lv_x = min(lv_x, v)</code>、<code>rv_x = max(rv_x, v)</code>。</p>
+<p>那么「选下标 i」这件事等价于「从 <code>[lv_i, rv_i]</code> 里挑一个数」。i 能接在 j 后面（<code>j &lt; i</code>）的条件是：<strong>对所有局面</strong>都有 <code>v_j ≤ v_i</code>。因为两个区间都是闭区间，最坏情况是 j 取 <code>rv_j</code>、i 取 <code>lv_i</code>，所以约束化简成两条：</p>
+<pre><code>j &lt; i 且 v_j ≤ lv_i 且 rv_j ≤ v_i</code></pre>
+<p><code>dp[i] = 以 i 结尾的最长合法长度</code>，初始 1，转移 <code>dp[i] = max{dp[j]} + 1</code>。这就是三维偏序上的最长链：第一维下标、第二维 <code>v</code>（对右侧是 <code>lv</code>）、第三维 <code>rv</code>（对右侧是 <code>v</code>）。CDQ 按<strong>下标</strong>分治——下标这一维天然由分治保证有序，所以 merge 里只需处理后两维。</p>
+<p>merge 的做法：左半按 <code>v</code> 升序、右半按 <code>lv</code> 升序，双指针把「左边 <code>v ≤ 右边 lv</code>」的点推进树状数组，树状数组下标是 <code>rv</code>、存的是 <code>dp</code> 的前缀最大值；右边点查 <code>query(v) + 1</code>。</p>
+<pre><code>while (p1 + 1 &lt;= m &amp;&amp; arr[p1 + 1].v &lt;= arr[p2].lv) { p1++; more(arr[p1].rv, dp[arr[p1].i]); }
+dp[arr[p2].i] = max(dp[arr[p2].i], query(arr[p2].v) + 1);</code></pre>
+<p><strong>边界</strong>：</p>
+<ul>
+<li><code>cdq</code> 的递归顺序是 <code>cdq(l, mid) → merge → cdq(mid+1, r)</code>，绝不能写成先两边再 merge——dp 必须等左边算完。</li>
+<li>树状数组是「前缀最大值」而不是前缀和，所以清空要逐个点清（<code>clear</code>），不能 <code>memset</code>（<code>memset</code> 也可以但没必要，逐个清只清有更新的点）。</li>
+</ul>
+<p><strong>易错点（这一集唯一改动源码逻辑的地方）</strong>：Java 原版 <code>more()</code> / <code>clear()</code> 的循环上界写的是 <code>while (i &lt;= n)</code>，而 <code>i</code> 是 <code>rv</code>（<strong>值</strong>，最大 10⁵）。只要某个位置的 <code>rv &gt; n</code>，这个 dp 就写不进树，答案会错。转写时把它改成了 <code>while (i &lt;= VM)</code>，<code>VM = 100000</code>（<a href="../cpp/class171/Code03_Sequence1.cpp#L17" target="_blank" rel="noopener">Code03_Sequence1.cpp:17</a>）。</p>
+<p>实测反例（构造数据，不是官方样例）：</p>
+<pre><code>3 2
+1 100000 100000
+1 100000
+2 100000</code></pre>
+<p>正确答 3（三个位置都能取 100000），把上界改回 <code>n</code> 的版本输出 1。官方样例 <code>3 4 / 1 2 3 / 1 2 / 2 3 / 2 1 / 3 4</code> 两版都输出 3——样例里 <code>rv = 4 &gt; n = 3</code> 但碰巧没触发错误路径，所以测不出来。</p>
+<p><strong>复杂度</strong>：每层 merge 里两次 <code>sort</code>，<code>O(n log² n)</code>。<code>n = 10⁵, m = 10⁵</code> 实测 0.17 秒。</p>
+<h4>4. 拦截导弹（Code04，P2487）</h4>
+<p><strong>问题</strong>：n 枚导弹按时间到来，每枚有高度 h、速度 v。第一枚可以拦任意一枚，之后拦的必须 h 不增且 v 不增。求最多拦几枚，并按「最优方案等概率随机」输出每枚导弹被拦到的概率。</p>
+<p><strong>思路</strong>：两部分拼起来。</p>
+<p><strong>第一部分：最长不升子序列</strong>。这是「时间 + h 不升 + v 不升」三维偏序上的最长链。CDQ 按时间分治，merge 时左右都按 h 降序排，双指针把「左边 h ≥ 右边 h」的点推进树，树状数组下标用 <code>s − v + 1</code>（把「v 不升」翻成「下标不降」，前缀最大值），同时维护「取到该最大值的方案数」。</p>
+<pre><code>more(s - arr[p1].v + 1, len1[arr[p1].i], cnt1[arr[p1].i]);
+query(s - arr[p2].v + 1);
+if (queryVal + 1 &gt; len1[id]) { len1[id] = queryVal + 1; cnt1[id] = queryCnt; }
+else if (queryVal + 1 == len1[id]) cnt1[id] += queryCnt;</code></pre>
+<p><strong>第二部分：每个点的「出场概率」</strong>。设 L 为最优长度，<code>cnt1[i]</code> 是以 i 结尾的最长链条数，还需要 <code>cnt2[i]</code> = 以 i <strong>开头</strong>的最长链条数。做法取巧：把 h、v 整个数组 reverse 一遍，再跑一次同样的 cdq，条件方位反一下（h 不升变 h 不降、<code>s−v+1</code> 变 <code>v</code>），得到的就是「以 i 开头」的答案，然后把 <code>len2</code>、<code>cnt2</code> 再 reverse 回来。</p>
+<p>最后：i 能出现在某个最优方案里 ⟺ <code>len1[i] + len2[i] − 1 == L</code>；它占的比例是 <code>cnt1[i] · cnt2[i] / Σ_{len1[j]==L} cnt1[j]</code>。</p>
+<p><strong>边界</strong>：</p>
+<ul>
+<li>概率是 double，<code>cnt2</code> 会到 <code>2^n</code> 量级？不会——最优链一般不长，但方案数本身可以很大，用 double 存是左程云的选择，实测答案与标准输出在小数点后 5 位一致。严格说方案数应以 long double 或分数累计，但本题数据下 double 够用。</li>
+<li><code>s − v + 1</code> 要保证 ≥ 1，<code>v</code> 已离散化成 <code>1..s</code>，没问题。</li>
+<li>两趟 cdq 之间必须把 h、v 一起 reverse，只 reverse 一个会错。</li>
+</ul>
+<p><strong>易错点</strong>：</p>
+<ul>
+<li>树状数组在 merge 里同时维护 max 和 count，<code>more</code> 里 <code>val &gt; treeVal</code> 才覆盖 count，<code>==</code> 才累加——漏掉 <code>==</code> 分支会少算方案数。</li>
+<li>清空时 <code>treeVal</code> 要清成 0、<code>treeCnt</code> 清成 0（这两者配对），否则残留的 count 会被后面的 <code>==</code> 分支捡起来。</li>
+<li>输出概率用 <code>%.5f</code>，题面要求 5 位小数。</li>
+</ul>
+<p><strong>复杂度</strong>：两趟 CDQ，每趟 <code>O(n log² n)</code>。<code>n = 5×10⁴</code> 实测 0.19 秒。</p>
+<h4>5. 德丽莎世界第一可爱（Code05，P5621）</h4>
+<p><strong>问题</strong>：n 只怪兽，每只有四个能力值 a、b、c、d 和收益 v（可为负）。可以任意顺序打，每次打的四维都不得小于上一只，求最大收益（至少要打一只）。</p>
+<p><strong>思路</strong>：四维偏序上的最大权链，<code>dp[i] = v_i + max{dp[j] : a_j≤a_i, b_j≤b_i, c_j≤c_i, d_j≤d_i, j≠i}</code>。CDQ 套 CDQ：</p>
+<pre><code>cdq1(l, r):                      // 外层管 a
+    cdq1(l, mid)
+    把 arr[l..r] 拷进 tmp1，标记 left = (原下标 &lt;= mid)
+    tmp1[l..r] 按 (b, i) 排序
+    cdq2(l, r)                   // 内层管 b
+    cdq1(mid+1, r)
+
+cdq2(l, r):                      // tmp1 已按 b 有序
+    if l == r: return
+    cdq2(l, mid)
+    mergeC(l, mid, r)            // 管 c 和 d
+    cdq2(mid+1, r)</code></pre>
+<p>关键在 <code>mergeC</code>：<code>tmp2 = tmp1[l..r]</code> 的拷贝，两半各自按 c 排序，双指针把「左边 c ≤ 右边 c」推进树（<strong>只有 <code>left == true</code> 的点才推</strong>），树状数组下标是 d、存 dp 的前缀最大值；右半的点（<code>left == false</code>）查 <code>query(d) + v</code>。</p>
+<pre><code>if (tmp2[p1].left) more(tmp2[p1].d, dp[tmp2[p1].i]);
+if (!tmp2[p2].left) dp[id] = max(dp[id], query(tmp2[p2].d) + tmp2[p2].v);</code></pre>
+<p>为什么要靠 <code>left</code> 标记而不是下标比较？因为内层 cdq2 的左右组是按 <strong>b 排序后的位置</strong>分的，而 <code>left</code> 记录的是<strong>外层</strong>的归属。一个点必须在「外层在左、内层也在左」时才是真正的「四维都 ≤」。这和三维 CDQ 里 merge 用「已排序数组的左右」是同一件事，只是多了一层遮蔽。</p>
+<p><strong>边界与易错点</strong>：</p>
+<ul>
+<li><strong>四维完全相同的点要先合并</strong>。排序键是 <code>(a, b, c, d, v 降序)</code>，然后扫描合并：四维全同时，<strong>只累加 v &gt; 0 的</strong>（因为打一只亏本的同类怪兽不如不打，但同一次「打」可以顺带打掉所有同坐标的正收益怪兽）。注意这里是 <code>if (arr[i].v &gt; 0) arr[m].v += arr[i].v;</code>，不是无条件相加。</li>
+<li>d 的值域是 <code>[−10⁵, 10⁵]</code>，必须先离散化再当树状数组下标。</li>
+<li>树状数组初值必须是 <code>−INF</code> 而不是 0，因为 v 可以为负；<code>query</code> 返回 <code>−INF</code> 时说明没有可接的前驱，此时 <code>query + v</code> 会是很小的数，<code>max</code> 自动取 <code>dp[i] = v_i</code>。</li>
+<li>答案要初始化为 <code>−INF</code>，不能是 0——全部 v 为负时答案是负数。</li>
+<li><code>cdq2</code> 的 <code>tmp1</code> 必须整段按 b 排序（不是只排两半），否则内层分治时 b 的有序性不成立。排序键里带 <code>i</code> 是为了让相同 b 的点次序稳定。</li>
+</ul>
+<p><strong>复杂度</strong>：外层 <code>log n</code> × 内层 <code>log n</code> × 每层 <code>sort</code> 的 <code>log n</code>，<code>O(n log³ n)</code>。<code>n = 5×10⁴</code> 实测 0.37 秒（v1）/ 0.40 秒（v2）。</p>
+<h4>6. 寻找宝藏（Code06，P4849）</h4>
+<p><strong>问题</strong>：和上一题同构（四维不降的最大权链），但 v 全为正，且要多输出<strong>取到最大收益的方案数</strong>，mod 998244353。</p>
+<p><strong>思路</strong>：骨架完全照抄 Code05，只是树状数组从「只存最大值」升级成「存 (最大值, 取到该值的方案数)」，dp 和 cnt 一起转移。</p>
+<pre><code>void more(int i, long long v, int c) {
+    while (i &lt;= s) {
+        if (v &gt; treeVal[i])      { treeVal[i] = v; treeCnt[i] = c % MOD; }
+        else if (v == treeVal[i]) treeCnt[i] = (treeCnt[i] + c) % MOD;
+        i += i &amp; -i;
+    }
+}</code></pre>
+<p><code>query</code> 同理：严格大就换，相等就累加。mergeC 里右端点拿到 <code>(queryVal, queryCnt)</code> 后，<code>queryVal + v</code> 和 <code>dp[id]</code> 比较，严格大则覆盖 cnt，相等则累加。</p>
+<p><strong>边界与易错点</strong>：</p>
+<ul>
+<li>输入第一行是 <code>n m</code>，<strong>m 没用</strong>（题目里的模数在题面给死，m 是历史遗留），读掉即可。<code>tests.cpp</code> 造数据时也按这个格式。</li>
+<li>四维相同的点合并时，这里 v 全为正是<strong>无条件相加</strong>（和 Code05 的 <code>v &gt; 0</code> 判断不同）；合并成一个点后 <code>cnt = 1</code>，代表「这一坨是一步打完的」。</li>
+<li>统计答案时 <code>best = max(dp[i])</code>，<code>ways = Σ cnt[i] where dp[i] == best</code>，最后 <code>% MOD</code>。</li>
+<li>树状数组的初值 <code>treeVal = −INF</code>、<code>treeCnt = 0</code>；<code>query</code> 返回 <code>(−INF, 0)</code> 时 <code>−INF + v</code> 远小于 <code>dp[i]</code>，不会误更新 cnt。</li>
+<li><code>cnt</code> 用 int、取模要小心负数（这里全正，不会负）。</li>
+</ul>
+<p><strong>复杂度</strong>：同 Code05，<code>O(n log³ n)</code>。<code>n = 8×10⁴</code> 实测 0.93 秒（v1）/ 0.81 秒（v2）；洛谷第二个样例是 <code>n = 20</code> 的小数据，用来验方案数。</p>
+<h3>完整测试与对拍</h3>
+<p><strong>编译</strong>：<code>g++ 16.2.0</code>，命令形如</p>
+<pre><code>g++ -std=c++17 -O2 -Wall -Wextra -o build\Code01_MooFest1.exe Code01_MooFest1.cpp</code></pre>
+<p>13 个源文件（12 题 + <code>tests.cpp</code>）全部编译通过，<strong>零 warning、零失败</strong>。</p>
+<p><strong>官方样例</strong>（10 个二进制各跑对应 <code>.in</code>，结果全部与官方一致）：</p>
+<table><thead><tr><th>题目</th><th>样例输入</th><th>期望</th><th>实测（v1 / v2）</th></tr></thead><tbody>
+<tr><td>MooFest</td><td><code>4 / 3 1 / 2 5 / 2 6 / 4 3</code></td><td><code>57</code></td><td>57 / 57</td></tr>
+<tr><td>序列</td><td><code>3 4 / 1 2 3 / 1 2 / 2 3 / 2 1 / 3 4</code></td><td><code>3</code></td><td>3 / 3</td></tr>
+<tr><td>拦截导弹</td><td><code>4 / 3 30 / 4 40 / 6 60 / 3 30</code></td><td><code>2</code> + <code>0.33333 0.33333 0.33333 1.00000</code></td><td>一致 / 一致</td></tr>
+<tr><td>德丽莎</td><td><code>5 / 1 9 3 6 233 / 0 8 3 7 666 / -3 9 4 2 810 / 2 3 3 3 -100 / 1 8 8 9 603</code></td><td><code>1269</code></td><td>1269 / 1269</td></tr>
+<tr><td>寻找宝藏（样例1）</td><td><code>5 5 / 1 1 1 1 5 / 2 2 2 2 4 / 1 1 2 2 3 / 3 1 3 1 10 / 5 5 5 5 1</code></td><td><code>16</code> / <code>1</code></td><td>一致 / 一致</td></tr>
+<tr><td>寻找宝藏（样例2）</td><td>n=20、m=10⁹ 的 20 行数据</td><td><code>1696104353</code> / <code>6</code></td><td>一致 / 一致</td></tr>
+</tbody></table>
+<p>机器人聊天对（CF1045G）的样例没取到：codeforces 直连返回 403，洛谷题面页面里也没有内嵌样例数据。<strong>未验证官方样例</strong>，只用随机对拍验证正确性。</p>
+<p><strong>随机对拍</strong>。<code>tests.cpp</code> 两种模式：<code>gen &lt;mode&gt; &lt;n&gt; &lt;seed&gt;</code> 造随机数据，<code>brute &lt;mode&gt;</code> 输出 O(n²) 暴力解。暴力解的关键是<strong>尽量独立于 CDQ 的建模</strong>：</p>
+<ul>
+<li>moo：直接双重循环枚举所有对求和；</li>
+<li>robots：双重循环判 <code>|Δx| ≤ min(y)</code> 且 <code>|Δq| ≤ k</code>；</li>
+<li><strong>seq：按题目原始定义枚举全部局面</strong>（不做任何修改 + 每条修改各做一个局面），逐个局面判「选中的下标在每种局面下都不下降」，再 O(n²) 求最长合法序列。这是最独立的一条，能反过来验证「区间建模 + <code>v_j ≤ lv_i</code> 且 <code>rv_j ≤ v_i</code>」这个化简对不对；</li>
+<li>mis：两趟 O(n²) 分别求「以 i 结尾」「以 i 开头」的长度与方案数（long double），再按公式算概率；</li>
+<li>cute / treasure：按四维把点分组（cute 正收益求和、否则取最大；treasure 全求和），组间 O(g²) 判支配关系跑 dp，treasure 另算方案数。</li>
+</ul>
+<p>对拍规模与结果：</p>
+<ul>
+<li>小数据：<code>n ∈ {1, 2, 3, 5, 8, 12}</code> × <code>seed = 1..25</code> × 6 题 × 2 版本 = <strong>1800 次比对，0 次不符</strong>；</li>
+<li>中等数据：<code>n ∈ {30, 60, 120, 300}</code> × <code>seed = 101..110</code> = <strong>480 次比对，0 次不符</strong>（mis 的比较是「长度严格相等 + 概率逐项 <code>|Δ| ≤ 1e-4</code>」）。</li>
+</ul>
+<p>合计 <strong>2280 次对拍全过</strong>。</p>
+<p><strong>大数据（n 取题目上限，seed = 777）</strong>：</p>
+<table><thead><tr><th>题目</th><th>n</th><th>v1</th><th>v2</th><th>输出</th></tr></thead><tbody>
+<tr><td>MooFest</td><td>5×10⁴</td><td>70 ms</td><td>70 ms</td><td><code>693864899107135275</code></td></tr>
+<tr><td>机器人聊天对</td><td>10⁵</td><td>203 ms</td><td>192 ms</td><td><code>38</code></td></tr>
+<tr><td>序列（m = 10⁵）</td><td>10⁵</td><td>176 ms</td><td>164 ms</td><td><code>375</code></td></tr>
+<tr><td>拦截导弹</td><td>5×10⁴</td><td>193 ms</td><td>187 ms</td><td><code>79</code> + 一行概率</td></tr>
+<tr><td>德丽莎</td><td>5×10⁴</td><td>371 ms</td><td>397 ms</td><td><code>18855166271</code></td></tr>
+<tr><td>寻找宝藏</td><td>8×10⁴</td><td>931 ms</td><td>805 ms</td><td><code>24703016421</code> / <code>1</code></td></tr>
+</tbody></table>
+<p>两版输出完全一致（逐字符比对）。</p>
+<p><strong>Code03 的 bug 实证</strong>：把 <code>while (i &lt;= VM)</code> 改回原版的 <code>while (i &lt;= n)</code> 单独编译一份（只在临时目录里，不留在交付目录），跑上面那段构造数据，输出 1；修正版输出 3。</p>
+<h3>本集小结</h3>
+<ol>
+<li><strong>CDQ 优化 dp 的三件套</strong>：按第一维分治保证顺序（先左、再跨区、再右），跨区退化成静态偏序，树状数组负责最后一维。写的时候注意递归顺序，<code>cdq(l,mid)</code> 必须在 merge 之前跑完。</li>
+<li><strong>一维排序就能消掉一个 <code>max</code>/<code>min</code></strong>：MooFest 靠按 v 升序消掉 <code>max(v)</code>，机器人靠按 y 降序消掉 <code>min(y)</code>，把「二维贡献」压成「一维区间查询」。</li>
+<li><strong>四维偏序 = CDQ 套 CDQ</strong>：外层按 a 分治并打 <code>left</code> 标记，整段按 b 排序；内层按 b 的次序分治，b 由左右归属保证，c 用双指针、d 用树状数组。<code>O(n log³ n)</code>，<code>5×10⁴</code> 秒级以内。</li>
+<li><strong>多维 dp 的预处理比分治更容易错</strong>：四维相同要合并（正收益才累加 / 全累加，两题不同）、树状数组初值要 <code>−INF</code>、d 要离散化。这三处不处理，样例可能过、对拍必挂。</li>
+<li><strong>源码里也有坑</strong>：<code>Code03_Sequence1.java</code> 的树状数组上界用 <code>n</code> 而不是值域，<code>rv &gt; n</code> 时答案错，官方样例还测不出来。转写时改了，并留了构造反例的注释——抄代码的时候要敢怀疑样例覆盖不到的地方。</li>
+<li>下一集（讲解 172）接着讲 <strong>CDQ 分治配合的其他优化</strong>，把树状数组换成别的结构、以及 CDQ 与整体二分这类离线技巧的对照。</li>
+</ol></div><nav style="margin-top:34px;padding-top:14px;border-top:1px solid var(--line)"><a href="../路线.html">← 学习路线</a> <a href="class170.html">← 上一集</a> <a href="class172.html">下一集 →</a></nav></div></body></html>

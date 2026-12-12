@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>170【挺难】CDQ分治（上）</title><style>:root{--bg:#fff;--fg:#1f2329;--mut:#8a939f;--line:#e4e7ec;--acc:#2f5bea}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f9;color:var(--fg);font:15px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.w{max-width:880px;margin:0 auto;background:var(--bg);padding:30px 34px 70px;min-height:100vh}
+nav{display:flex;gap:16px;font-size:13px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:22px;flex-wrap:wrap}
+nav a{color:var(--acc);text-decoration:none}
+nav a:hover{text-decoration:underline}
+h1{font-size:25px;margin:0 0 8px;line-height:1.4}
+h2{font-size:19px;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:20px 0 8px}
+h4{font-size:15px;margin:16px 0 6px}
+p{margin:8px 0}
+blockquote{margin:12px 0;padding:8px 16px;border-left:3px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:0 8px 8px 0}
+blockquote p{margin:4px 0}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:3px 0}
+code{background:#f1f3f6;border-radius:4px;padding:1px 5px;font-size:13px;font-family:Consolas,"Cascadia Code",monospace}
+pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0;font-size:13px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+th{background:#f8fafc}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--acc)}
+</style></head><body><div class="w"><nav><a href="../路线.html">← 学习路线</a> <a href="class168.html">← 上一集</a> <a href="class171.html">下一集 →</a></nav><div class="content"><h2>170【挺难】CDQ分治（上）</h2>
+<p>这一集正式进 CDQ 分治。CDQ 分治听着玄，本质只有一句话：<strong>把一个&quot;三维（或多维）偏序&quot;问题，用&quot;分治掉一维 + 排序掉一维 + 树状数组掉一维&quot;的方式压成 <code>O(n log^2 n)</code></strong>。课上讲的六道题，前四道是这套模板的直接套用（三维偏序、动态逆序对、矩形数点、矩形带权和），后两道把&quot;时间&quot;本身当成第一维，变成在线操作序列的离线化处理（摩基亚、天使玩偶）。</p>
+<p>为什么这么排？因为 CDQ 分治不是新知识点，它是<strong>归并分治 + 树状数组</strong>的组合技：归并分治负责&quot;只统计跨左右两半的贡献&quot;，树状数组负责&quot;跨左右那一半怎么快速统计&quot;。所以前置知识就是 022 归并分治、109/131 归并分治的解法、108 树状数组。课上第一题（三维偏序）就是把&quot;排序去重 + 归并分治 + 树状数组&quot;这三块拼起来的最短路径，看懂它，后面五道题都是同一副骨架换皮。</p>
+<p>本集的六道题分三类：<strong>三维偏序题型</strong>（题1、题2）、<strong>CDQ 分治空间计数题型</strong>（题3、题4）、<strong>综合应用题</strong>（题5、题6）。题3、题4 反而不需要树状数组——因为少了一维，merge 里只要一个不回退的指针就能数完，所以它们保留经典归并、复杂度是干净的 <code>O(n log n)</code>，这也是老师反复强调&quot;不要滥用数据结构&quot;的地方。下一集（CDQ分治·下）会接着讲更多类型；CDQ 结合斜率优化这集不涉及，因为斜率优化还没讲。</p>
+<h3>文件索引</h3>
+<table><thead><tr><th>题目</th><th>平台/题号</th><th>C++ 文件</th><th>输入输出</th></tr></thead><tbody>
+<tr><td>三维偏序（老师 Java 版）</td><td>洛谷 P3810（陌上花开）</td><td><a href="../cpp/class170/Code01_3DPartialOrder1.cpp" target="_blank" rel="noopener">Code01_3DPartialOrder1.cpp</a></td><td><code>n k</code> + n 行 <code>a b c</code> → n 行 <code>ans[d]</code></td></tr>
+<tr><td>三维偏序（注释里的 C++ 版）</td><td>洛谷 P3810</td><td><a href="../cpp/class170/Code01_3DPartialOrder2.cpp" target="_blank" rel="noopener">Code01_3DPartialOrder2.cpp</a></td><td>同上</td></tr>
+<tr><td>动态逆序对（老师 Java 版）</td><td>洛谷 P3157（CQOI2011）</td><td><a href="../cpp/class170/Code02_DynamicInversion1.cpp" target="_blank" rel="noopener">Code02_DynamicInversion1.cpp</a></td><td><code>n m</code> + n 行排列 + m 行删除值 → m 行逆序对数</td></tr>
+<tr><td>动态逆序对（注释里的 C++ 版）</td><td>洛谷 P3157</td><td><a href="../cpp/class170/Code02_DynamicInversion2.cpp" target="_blank" rel="noopener">Code02_DynamicInversion2.cpp</a></td><td>同上</td></tr>
+<tr><td>园丁的烦恼（老师 Java 版）</td><td>洛谷 P2163（SHOI2007）</td><td><a href="../cpp/class170/Code03_GardenerTrouble1.cpp" target="_blank" rel="noopener">Code03_GardenerTrouble1.cpp</a></td><td><code>n m</code> + n 行 <code>x y</code> + m 行 <code>a b c d</code> → m 行点数</td></tr>
+<tr><td>园丁的烦恼（注释里的 C++ 版）</td><td>洛谷 P2163</td><td><a href="../cpp/class170/Code03_GardenerTrouble2.cpp" target="_blank" rel="noopener">Code03_GardenerTrouble2.cpp</a></td><td>同上</td></tr>
+<tr><td>老C的任务（老师 Java 版）</td><td>洛谷 P3755（CQOI2017）</td><td><a href="../cpp/class170/Code04_TaskOfC1.cpp" target="_blank" rel="noopener">Code04_TaskOfC1.cpp</a></td><td><code>n m</code> + n 行 <code>x y v</code> + m 行 <code>a b c d</code> → m 行权值和</td></tr>
+<tr><td>老C的任务（注释里的 C++ 版）</td><td>洛谷 P3755</td><td><a href="../cpp/class170/Code04_TaskOfC2.cpp" target="_blank" rel="noopener">Code04_TaskOfC2.cpp</a></td><td>同上</td></tr>
+<tr><td>摩基亚（老师 Java 版）</td><td>洛谷 P4390（BOI2007）</td><td><a href="../cpp/class170/Code05_Mokia1.cpp" target="_blank" rel="noopener">Code05_Mokia1.cpp</a></td><td><code>0 w</code> + 操作 <code>1 x y v</code>/<code>2 a b c d</code> + <code>3</code> 结束 → 逐条查询答案</td></tr>
+<tr><td>摩基亚（注释里的 C++ 版）</td><td>洛谷 P4390</td><td><a href="../cpp/class170/Code05_Mokia2.cpp" target="_blank" rel="noopener">Code05_Mokia2.cpp</a></td><td>同上</td></tr>
+<tr><td>天使玩偶（老师 Java 版）</td><td>洛谷 P4169（Violet）</td><td><a href="../cpp/class170/Code06_AngelDoll1.cpp" target="_blank" rel="noopener">Code06_AngelDoll1.cpp</a></td><td><code>n m</code> + n 行 <code>x y</code> + m 行 <code>1/2 x y</code> → 逐条查询最小距离</td></tr>
+<tr><td>天使玩偶（注释里的 C++ 版）</td><td>洛谷 P4169</td><td><a href="../cpp/class170/Code06_AngelDoll2.cpp" target="_blank" rel="noopener">Code06_AngelDoll2.cpp</a></td><td>同上</td></tr>
+</tbody></table>
+<p>测试程序：<a href="../cpp/class170/tests.cpp" target="_blank" rel="noopener">tests.cpp</a>（暴力对拍 + 两版互拍 + 计时，<code>.\bin\tests.exe</code> 直接跑）。</p>
+<h3>题目1 三维偏序</h3>
+<p><strong>问题</strong>：n 个对象，每个有 a、b、c 三个属性，值域都是 <code>[1, k]</code>。<code>f(i)</code> = 满足 <code>a_j ≤ a_i ∧ b_j ≤ b_i ∧ c_j ≤ c_i ∧ j ≠ i</code> 的 j 的数量；<code>ans(d)</code> = <code>f(i) = d</code> 的 i 的个数，输出 <code>ans[0..n-1]</code>。<code>n ≤ 1e5</code>，<code>k ≤ 2e5</code>。</p>
+<p><strong>思路</strong>（三步，缺一不可）：</p>
+<ol>
+<li><strong>排序 + 同组补偿</strong>：先按 <code>(a, b, c)</code> 排序。排完之后，三元组完全相同的那些对象挤在一起，而组内&quot;排在前面&quot;的对象本来应该被&quot;排在后面&quot;的对象统计到（因为三元组相等，互相都满足偏序），但分治只会统计跨左右两半的贡献，同组内部的前后关系会被打乱。所以预处理时先把同组的&quot;部分补偿&quot;一次性发下去：<code>f[arr[i][0]] = r - i</code>（只是组内排在它后面的那些对象，剩下的贡献由后面 CDQ 补）。</li>
+<li><strong>CDQ 按 a 分治</strong>：<code>cdq(l, r)</code> 先做左右两半内部，再做 <code>merge(l, mid, r)</code> 统计&quot;左半贡献给右半&quot;的那部分。因为整体已按 a 有序，左半任意对象的 a ≤ 右半任意对象的 a，第一维自动满足。</li>
+<li><strong>merge 里按 b 双指针 + 树状数组按 c 计数</strong>：左右两半各自按 b 有序（每次 merge 结束都会把这一段按 b 重排，归并分治的经典不变量）。右半每个对象拿指针把左半 <code>b ≤ 当前 b</code> 的对象塞进树状数组（以 c 为下标），然后 <code>query(c)</code> 就是这个对象拿到的左半贡献。</li>
+</ol>
+<p><strong>关键代码行</strong>：</p>
+<pre><code>// 同组补偿
+for (int l = 1, r = 1; l &lt;= n; l = ++r) {
+    while (r + 1 &lt;= n &amp;&amp; arr[l][1] == arr[r + 1][1] &amp;&amp; arr[l][2] == arr[r + 1][2]
+            &amp;&amp; arr[l][3] == arr[r + 1][3]) {
+        r++;
+    }
+    for (int i = l; i &lt;= r; i++) {
+        f[arr[i][0]] = r - i;
+    }
+}</code></pre>
+<pre><code>// merge：p1 只在左半推进，不回退
+for (p1 = l - 1, p2 = m + 1; p2 &lt;= r; p2++) {
+    while (p1 + 1 &lt;= m &amp;&amp; arr[p1 + 1][2] &lt;= arr[p2][2]) {
+        p1++;
+        add(arr[p1][3], 1);
+    }
+    f[arr[p2][0]] += query(arr[p2][3]);
+}
+for (int i = l; i &lt;= p1; i++) add(arr[i][3], -1);
+qsort(arr + l, r - l + 1, sizeof(arr[0]), cmpB);   // 直接按 b 重排，不写经典归并</code></pre>
+<p><strong>边界</strong>：n = 1（答案就是一行 <code>0</code>）；所有三元组完全相同（此时每个 <code>f(i)</code> 都是 <code>n-1</code>，输出是前 <code>n-1</code> 行 <code>0</code>、最后一行 <code>n</code>，实测 n=4 输出 <code>0 0 0 4</code>）；<code>k</code> 远大于 n；a、b、c 值域不一致。</p>
+<p><strong>易错点</strong>：</p>
+<ul>
+<li>同组补偿必须先做、且是 <code>r - i</code> 而不是 <code>r - l</code>。漏了这一步，同组内部的贡献会全部丢掉。</li>
+<li>merge 结束必须清空树状数组（只清被 <code>p1</code> 碰过的 <code>[l, p1]</code>，不是清整个数组），否则下一层继续累加。</li>
+<li>每次 merge 结尾要按 b 重排这一段，否则上一层&quot;左右各自按 b 有序&quot;的前提就断了。这里不写经典归并、直接 <code>sort</code> 也能过（<code>O(n log^2 n)</code>），课上专门解释了为什么可以偷这个懒。</li>
+<li>判断条件用 <code>&lt;=</code>（偏序带等号），写成 <code>&lt;</code> 会在重复值上出错。注意补偿是&quot;部分补偿&quot;：<code>f</code> 的初值只有组内后半段，最终值要靠 CDQ 叠加，所以 <code>n</code> 个三元组全同时每个 <code>f(i)</code> 都是 <code>n-1</code>。</li>
+</ul>
+<p><strong>复杂度</strong>：时间 <code>O(n log^2 n)</code>（分治 log n 层 × 每层排序/树状数组 log n），空间 <code>O(n + k)</code>。</p>
+<h3>题目2 动态逆序对</h3>
+<p><strong>问题</strong>：给 <code>1~n</code> 的一个排列，按顺序删除 m 个元素，每次删除<strong>之前</strong>输出当前排列的逆序对数。<code>n ≤ 1e5</code>，<code>m ≤ 5e4</code>。</p>
+<p><strong>思路</strong>：逆序对是&quot;二元关系&quot;，删除是&quot;时间&quot;，凑齐三维：</p>
+<ul>
+<li>对象：<code>(v, i, d)</code>，v 是数值、i 是位置、d 是权重（原序列的点 <code>d = +1</code>，删除的点 <code>d = -1</code>）。</li>
+<li>一对 <code>(i, j)</code>（i &lt; j，v_i &gt; v_j）贡献 <code>d_i * d_j</code>，只有两个点都还没删时才贡献 ±1。</li>
+<li>于是&quot;一次 CDQ&quot;就能把<strong>所有时刻</strong>的逆序对变化一次算完：第 q 个查询事件统计到的，就是&quot;这一次删除造成的逆序对减少量&quot;，答案再对时间做前缀和还原。</li>
+</ul>
+<p>merge 里要做两趟（这是本题最不一样的地方）：左到右数&quot;左侧比当前值大的&quot;（用 <code>query(n) - query(v)</code>），右到左数&quot;右侧比当前值小的&quot;（用 <code>query(v - 1)</code>）。</p>
+<p><strong>关键代码行</strong>：</p>
+<pre><code>// 第一趟：左半的 i 比右半小，数左半 v 更大的
+for (p1 = l - 1, p2 = m + 1; p2 &lt;= r; p2++) {
+    while (p1 + 1 &lt;= m &amp;&amp; arr[p1 + 1][1] &lt; arr[p2][1]) {
+        p1++;
+        add(arr[p1][0], arr[p1][2]);
+    }
+    ans[arr[p2][3]] += (long long)arr[p2][2] * (query(n) - query(arr[p2][0]));
+}
+// 第二趟：右半的 i 比左半大，数右半 v 更小的
+for (p1 = m + 1, p2 = r; p2 &gt; m; p2--) {
+    while (p1 - 1 &gt;= l &amp;&amp; arr[p1 - 1][1] &gt; arr[p2][1]) {
+        p1--;
+        add(arr[p1][0], arr[p1][2]);
+    }
+    ans[arr[p2][3]] += (long long)arr[p2][2] * query(arr[p2][0] - 1);
+}</code></pre>
+<p>最后 <code>ans[i] += ans[i-1]</code> 后输出 <code>ans[0..m-1]</code>。</p>
+<p><strong>边界</strong>：m = n（全删，最后一个答案一定是 0）；m = 1；排列递增（初始 0）、递减（初始 <code>n(n-1)/2</code>，要 <code>long long</code>）。</p>
+<p><strong>易错点</strong>：</p>
+<ul>
+<li>删除事件要挂在<strong>删除时刻</strong>上，并且&quot;原序列 +1&quot;全部排在前、&quot;删除 -1&quot;排在后面——事件数组本身就是先放 n 个 +1、再放 m 个 -1，所以天然满足；不要像题3那样整体按 x 重排，否则时间维就没了。</li>
+<li>两趟统计必须用 <code>&lt;</code>（严格）而不是 <code>&lt;=</code>：同一个位置不能和自己配对，位置相等的对象在分治里不会同时出现在左右两半，但写法上仍要严格。</li>
+<li><code>ans</code> 是 <code>long long</code>：<code>n = 1e5</code> 时逆序对最多约 <code>5e9</code>。</li>
+</ul>
+<p><strong>复杂度</strong>：时间 <code>O((n+m) log(n+m) log n)</code>，空间 <code>O(n + m)</code>。</p>
+<h3>题目3 园丁的烦恼</h3>
+<p><strong>问题</strong>：n 棵树给定坐标，m 条查询 <code>a b c d</code>，问矩形 <code>[a,c] × [b,d]</code> 里几棵树。<code>n, m ≤ 5e5</code>，坐标 ≤ 1e7。</p>
+<p><strong>思路</strong>：二维前缀和容斥 + CDQ 一维偏序。一条矩形查询拆成 4 个&quot;左下角是 <code>(-1,-1)</code> 的前缀查询&quot;：</p>
+<pre><code>addQuery(c,     d,     1, i);   // +F(c, d)
+addQuery(a - 1, b - 1, 1, i);   // +F(a-1, b-1)
+addQuery(a - 1, d,    -1, i);   // -F(a-1, d)
+addQuery(c,     b - 1,-1, i);   // -F(c, b-1)</code></pre>
+<p>然后所有事件按 x 排序（x 相同时&quot;树木&quot;排&quot;查询&quot;前面），跑一遍 CDQ：merge 里左半的树对右半的查询做贡献。<strong>本题不用树状数组</strong>——因为只剩一维（y），merge 里用一个不回退的指针累计 <code>tree</code> 计数就够，所以保留经典归并，复杂度是干净的 <code>O(n log n)</code>。</p>
+<p><strong>关键代码行</strong>：</p>
+<pre><code>int p1, p2, tree = 0;
+for (p1 = l - 1, p2 = m + 1; p2 &lt;= r; p2++) {
+    while (p1 + 1 &lt;= m &amp;&amp; arr[p1 + 1][2] &lt;= arr[p2][2]) {
+        p1++;
+        if (arr[p1][0] == 1) tree++;
+    }
+    if (arr[p2][0] == 2) ans[arr[p2][4]] += tree * arr[p2][3];
+}</code></pre>
+<p><strong>边界</strong>：n = 0（没有树，全 0，注意 <code>n</code> 可以为 0）；坐标为 0（<code>a - 1 = -1</code>，前缀和天然是 0，不用特判）；坐标打满 1e7（不需要离散化，因为整道题只用排序和归并，不进树状数组）。</p>
+<p><strong>易错点</strong>：</p>
+<ul>
+<li>事件上限是 <code>n + 4m</code>，<code>MAXN = 500001 * 5</code> 才够；数组按 5 列开（op、x、y、v、q）。</li>
+<li>排序时同 x 必须&quot;树的 op=1 在查询 op=2 前面&quot;，否则同 x 的树会漏统计。</li>
+<li>容斥的 4 个事件里 <code>v</code> 的符号别写反，<code>ans</code> 是带符号累加。</li>
+<li>源码注释里明说：<strong>这份 Java 逻辑正确但过不了题，因为空间开不下</strong>，本题只按 C++ 的空间极限设计（C++ 版 2.5e6 × 5 列 × 4 字节 × 2 份 tmp ≈ 100MB）。</li>
+</ul>
+<p><strong>复杂度</strong>：时间 <code>O((n+m) log(n+m))</code>，空间 <code>O(n + m)</code>（常数 5 列 + 归并临时数组）。</p>
+<h3>题目4 老C的任务</h3>
+<p><strong>问题</strong>：n 个基站带功率 v，m 条查询 <code>a b c d</code>，问矩形里功率和。<code>n, m ≤ 1e5</code>，v 在 int 范围内（可以为负、可以到 2e9）。</p>
+<p><strong>思路</strong>：和题3一模一样，只把&quot;计数&quot;换成&quot;求和&quot;：merge 里累计 <code>sum += 功率</code>，查询时 <code>ans += sum * v</code>（v 是容斥符号 ±1）。</p>
+<p><strong>关键代码行</strong>：</p>
+<pre><code>long long sum = 0;
+for (p1 = l - 1, p2 = m + 1; p2 &lt;= r; p2++) {
+    while (p1 + 1 &lt;= m &amp;&amp; arr[p1 + 1][2] &lt;= arr[p2][2]) {
+        p1++;
+        if (arr[p1][0] == 1) sum += arr[p1][3];
+    }
+    if (arr[p2][0] == 2) ans[arr[p2][4]] += sum * arr[p2][3];
+}</code></pre>
+<p><strong>边界</strong>：功率为 int 极值（<code>±2e9</code>，累加必然超 int）；功率为负（答案可以是负数）；矩形退化成单点。</p>
+<p><strong>易错点</strong>：</p>
+<ul>
+<li><code>sum</code> 和 <code>ans</code> 都必须是 <code>long long</code>：1e5 个 <code>2e9</code> 相加是 <code>2e14</code>，用 int 直接崩。测试里专门有一个&quot;3 个基站、功率 <code>2e9 / 2e9 / -2e9</code>、一次全矩形查询&quot;的用例，实测输出 <code>2000000000</code>（<code>6e9 - 2e9</code> 中间结果已经超过 int 范围，用 int 就错）。</li>
+<li>数组只需要 5 列（op、x、y、v、q），和题3共享同一套骨架。</li>
+</ul>
+<p><strong>复杂度</strong>：时间 <code>O((n+m) log(n+m))</code>，空间 <code>O(n + m)</code>。</p>
+<h3>题目5 摩基亚</h3>
+<p><strong>问题</strong>：<code>w × w</code> 的网格（<code>w ≤ 2e6</code>），一开始没有点；两种操作：<code>1 x y v</code> 在 <code>(x,y)</code> 加 v 个人，<code>2 a b c d</code> 问矩形人数。操作按时间在线给出，最后 <code>3</code> 结束。<code>m ≤ 2e5</code>。</p>
+<p><strong>思路</strong>：把<strong>时间</strong>当第一维。事件天然按时序排列，所以不预排序；<code>cdq(l, r)</code> 的外层就是&quot;时间分治&quot;，<code>merge</code> 统计&quot;左半时间更早的加点，贡献给右半时间更晚的查询&quot;，合并时按 x 排序、树状数组按 y 求和。查询同样是 4 个容斥事件（左下角前缀和）。</p>
+<p><strong>关键代码行</strong>：</p>
+<pre><code>cdq(1, cnte);   // 事件天然按时间排好，不需要初始排序！
+
+// merge：按 x 推进，x 相同的加点在查询前面（用 &lt;=）
+for (p1 = l - 1, p2 = m + 1; p2 &lt;= r; p2++) {
+    while (p1 + 1 &lt;= m &amp;&amp; arr[p1 + 1][1] &lt;= arr[p2][1]) {
+        p1++;
+        if (arr[p1][0] == 1) add(arr[p1][2], arr[p1][3]);
+    }
+    if (arr[p2][0] == 2) ans[arr[p2][4]] += arr[p2][3] * query(arr[p2][2]);
+}</code></pre>
+<p>输入处理：第一行是 <code>0 w</code>（那个 0 读掉不要），<code>w = in.nextInt() + 1</code>，所有 x、y 都 <code>+1</code> 让树状数组下标从 1 开始。</p>
+<p><strong>边界</strong>：<code>w = 1</code>（只有一个格子）；只有查询没有加点（全 0）；<code>m = 2e5</code> 全是查询 → 事件数 <code>4m = 8e5</code>。</p>
+<p><strong>易错点</strong>：</p>
+<ul>
+<li><strong>不能</strong>像题3/4 那样先把整个事件数组按 x 排一遍：本题的时序就是第一维，排完时间维就没了，必须靠 CDQ 外层分治保序。</li>
+<li>树状数组清空只清被 <code>p1</code> 碰过的 <code>[l, p1]</code>，把 <code>-v</code> 加回去。</li>
+<li>事件数组要开到 <code>4m</code>（源码原版用 <code>MAXM = 200001</code> 同时装事件和答案，全查询时会越界，这是原版一个真实的数组开小了的问题，C++ 版已拆成 <code>MAXE = 800001</code> / <code>MAXM = 200001</code>，逻辑不变）。</li>
+</ul>
+<p><strong>复杂度</strong>：时间 <code>O(m log m log w)</code>，空间 <code>O(m + w)</code>。</p>
+<h3>题目6 天使玩偶</h3>
+<p><strong>问题</strong>：一开始给 n 个点，m 次操作：<code>1 x y</code> 加点，<code>2 x y</code> 问&quot;所有已有点里离 <code>(x,y)</code> 曼哈顿距离最近的多远&quot;。<code>n, m ≤ 3e5</code>，坐标 ≤ 1e6。</p>
+<p><strong>思路</strong>：曼哈顿距离 <code>|dx| + |dy|</code> 按象限拆开，四个象限各跑一次 CDQ：</p>
+<ul>
+<li>第一象限（点在查询左下方）：<code>dist = (x + y) - (x' + y')</code>，最大化 <code>x' + y'</code>；</li>
+<li>第二象限：把 x 翻成 <code>v - x</code>，同一个式子；</li>
+<li>第三象限：x、y 都翻；</li>
+<li>第四象限：只翻 y。</li>
+</ul>
+<p>每个象限里就是&quot;时间（分治）+ x（归并）+ y（树状数组维护<strong>前缀最大值</strong>）&quot;的三维问题。四次取 min。</p>
+<p><strong>关键代码行</strong>：</p>
+<pre><code>// 树状数组维护前缀最大值，不是和
+void more(int i, int num) { while (i &lt;= v) { tree[i] = max(tree[i], num); i += lowbit(i); } }
+
+// merge 里：左半加点贡献给右半查询
+if (arr[p1][0] == 1) more(arr[p1][2], arr[p1][1] + arr[p1][2]);
+if (arr[p2][0] == 2) ans[arr[p2][3]] = min(ans[arr[p2][3]], arr[p2][1] + arr[p2][2] - query(arr[p2][2]));</code></pre>
+<pre><code>// 四次变换象限（每次都必须从 tim 重新拷贝）
+void to3() {
+    for (int i = 1; i &lt;= cnte; i++) {
+        clone(arr[i], tim[i]);
+        arr[i][1] = v - arr[i][1];
+        arr[i][2] = v - arr[i][2];
+    }
+    cdq(1, cnte);
+}</code></pre>
+<p><strong>边界</strong>：坐标取 0 和 1e6（读入时 x、y 各 <code>+1</code> 避免 0 下标，<code>v</code> 取所有坐标的最大值后<strong>再 +1</strong>，保证变换象限时 <code>v - x ≥ 1</code>）；点和查询重合（答案 0）；没有任何加点操作（只用初始点）。</p>
+<p><strong>易错点</strong>：</p>
+<ul>
+<li>树状数组是&quot;最大值&quot;语义：初值必须 <code>-INF</code>（<code>1e9+1</code>），<code>clear</code> 要写回 <code>-INF</code> 而不是 0。写 0 的话&quot;没点&quot;会被当成&quot;距离 0&quot;。</li>
+<li><strong>每次变换象限都要从 <code>tim</code> 重新拷一份</strong>，不能在上一次变换后的 <code>arr</code> 上继续翻，否则翻两次等于没翻。</li>
+<li><code>v</code> 的取值要覆盖全部坐标并留出余量：坐标 1e6 → <code>x + 1 = 1000001</code> → <code>v = 1000002</code>。源码原版 <code>MAXV = 1000002</code> 在这种情况下会写 <code>tree[1000002]</code> 越界（树状数组合法下标只到 1000001），C++ 版放大到 1000005，并用&quot;坐标 1e6&quot;的用例验证过。</li>
+<li>四个象限结果取 min，初值 <code>INF</code>。</li>
+</ul>
+<p><strong>复杂度</strong>：时间 <code>O(4 · (n+m) log(n+m) log V)</code>，空间 <code>O(n + m + V)</code>。</p>
+<h3>C++ 移植要点</h3>
+<ol>
+<li><strong>快读照原样搬</strong>：版本1（老师 Java 写法）里的 <code>FastReader</code> 用 <code>fread</code> 一次 64KB，<code>nextInt()</code> 手动跳空白 + 判负号，翻译成 C++ 结构体即可，输出用 <code>printf</code>/<code>%lld</code>；版本2 用 <code>cin</code> + <code>ios::sync_with_stdio(false)</code>。</li>
+<li><strong><code>Arrays.sort(片段, 比较器)</code> → <code>std::qsort</code></strong>：这次六道题的数据结构全是 <code>int arr[MAXN][4]</code> 这种&quot;二维数组&quot;，<code>int[4]</code> 不可整体赋值，<code>std::sort</code> 排不了二维数组片段，所以版本1 统一用 <code>qsort(arr + l, r - l + 1, sizeof(arr[0]), cmp)</code>，比较器是普通函数（<code>const void*</code> + <code>(const int*)</code>），等价于 Java 的 lambda。版本2 用 <code>struct Node</code> + <code>std::sort</code>，更接近原注释里的 C++。</li>
+<li><strong>版本2 就是&quot;解开注释&quot;</strong>：<code>CodeXX_...2.java</code> 里只有被注释掉的 C++，移植 = 去掉 <code>//</code>、把 <code>bits/stdc++.h</code> 换成显式头文件，其余逻辑一行不改。</li>
+<li><strong>静态数组代替 <code>new</code></strong>：Java 的 <code>int[][]</code> 一次性申请，C++ 用全局静态数组（零初始化），不写 <code>memset</code>。</li>
+<li><strong>二维数组当参数</strong>：<code>clone(int* a, const int* b)</code> 手写 4/5 个元素拷贝，模拟 Java 的 <code>System.arraycopy</code>。</li>
+<li><strong>两处真实的越界修正</strong>（都只在数组开大，逻辑不动）：</li>
+</ol>
+<ul>
+<li>题5：源码原版 <code>MAXM = 200001</code> 同时装&quot;事件数组&quot;和&quot;答案数组&quot;，一条查询拆 4 个事件，<code>2e5</code> 条操作全是查询时事件数 <code>8e5 &gt; 200001</code>。C++ 版拆成 <code>MAXE = 800001</code> + <code>MAXM = 200001</code>。</li>
+<li>题6：源码原版 <code>MAXV = 1000002</code>，坐标打满 1e6 时 <code>v = 1000002</code>，而 <code>tree</code> 合法下标只到 1000001，初始化循环与 <code>more()</code> 都会写到 <code>tree[1000002]</code>。C++ 版改成 <code>MAXV = 1000005</code>。</li>
+</ul>
+<p>   两处都用边界用例实测过（见下一节）。</p>
+<h3>完整测试与对拍</h3>
+<p><strong>编译</strong>（12 个 <code>cpp</code> + <code>tests.cpp</code> 全部零 error 零 warning）：</p>
+<pre><code>$env:TEMP='C:\Users\16581\Desktop\deeoseek\toolchain\tmp'; $env:TMP=$env:TEMP
+$g='C:\Users\16581\Desktop\deeoseek\toolchain\w64devkit\bin\g++.exe'
+New-Item -ItemType Directory -Force -Path bin | Out-Null
+Get-ChildItem *.cpp | % { &amp; $g -std=c++17 -O2 -Wall -Wextra -o &quot;bin\$($_.BaseName).exe&quot; $_.FullName }
+.\bin\tests.exe</code></pre>
+<p>（仓库里只留源码，<code>bin\</code> 是编译产物，跑之前按上面三行自己生成。）</p>
+<p><strong>对拍框架</strong>（<code>tests.cpp</code>）：每道题三层——</p>
+<ol>
+<li>小规模随机 + 暴力。暴力是独立写的朴素算法（三维偏序 <code>O(n^2)</code> 枚举、逆序对每次重算、矩形查询逐点枚举、最近距离逐点枚举），30 组/题；</li>
+<li>中规模随机（n ≈ 1200~2500）+ 暴力；</li>
+<li>最大规模随机，两版实现互拍（保证两份移植一致）+ 计时。</li>
+</ol>
+<p>另外每道题都有一批手写边界用例：n=1、三元组全同、n=0（题3）、w=1 与&quot;只有查询没有加点&quot;（题5）、坐标取 0 和 1e6（题6）、功率 ±2e9（题4）、2e5 条全查询操作（题5）。</p>
+<p><strong>跑出来的结果</strong>（<code>.\bin\tests.exe</code>，日志真实输出）：</p>
+<pre><code>class170 tests start
+P3810 三维偏序
+  P3810 n=1e5 k=2e5            max case ok  v1   314.3 ms, v2   273.2 ms
+  P3810 done, cases=69 fail=0
+P3157 动态逆序对
+  P3157 n=1e5 m=5e4            max case ok  v1   331.5 ms, v2   282.5 ms
+  P3157 done, cases=138 fail=0
+P2163 园丁的烦恼
+  P2163 n=m=5e5                max case ok  v1  2024.0 ms, v2  2010.4 ms
+  P2163 done, cases=207 fail=0
+P3755 老C的任务
+  P3755 n=m=1e5                max case ok  v1   524.8 ms, v2   529.4 ms
+  P3755 done, cases=274 fail=0
+P4390 摩基亚
+  P4390 all-query 2e5          max case ok  v1  4371.7 ms, v2  2216.2 ms
+  P4390 mixed 2e5              max case ok  v1  1530.3 ms, v2  1494.5 ms
+  P4390 done, cases=344 fail=0
+P4169 天使玩偶
+  P4169 n=m=3e5                max case ok  v1  7775.1 ms, v2  5687.2 ms
+  P4169 done, cases=413 fail=0
+
+cases=413 fail=0 time=74.64s
+ALL PASS</code></pre>
+<p>共 <strong>413 组用例全部通过</strong>（每道题 <code>cases</code> 是累加值，减一下就知道单题跑了多少组：69 / 69 / 69 / 67 / 70 / 69）。题5 的&quot;2e5 条全查询&quot;那份（8e5 事件）是最吃时间的：版本1 用 <code>qsort</code> 排 int[5]，4.4 秒；版本2 用 <code>std::sort</code> 排 <code>struct</code>，2.2 秒——这正好说明 qsort 在这类数据上的常数更大，但并不影响正确性。</p>
+<p><strong>手工样例</strong>（六道题各一组，均已人工核对）：</p>
+<table><thead><tr><th>题目</th><th>输入</th><th>输出</th></tr></thead><tbody>
+<tr><td>三维偏序</td><td><code>5 5</code> / <code>1 1 1</code> <code>2 2 2</code> <code>3 3 3</code> <code>2 2 3</code> <code>1 1 1</code></td><td><code>0</code> <code>2</code> <code>1</code> <code>1</code> <code>1</code></td></tr>
+<tr><td>动态逆序对</td><td><code>5 3</code> / <code>5 4 3 2 1</code> / 删 <code>1 2 3</code></td><td><code>10</code> <code>6</code> <code>3</code></td></tr>
+<tr><td>园丁的烦恼</td><td><code>3 2</code> / <code>(0,0)(1,1)(2,2)</code> / 查 <code>0 0 2 2</code>、<code>1 1 1 1</code></td><td><code>3</code> <code>1</code></td></tr>
+<tr><td>老C的任务</td><td><code>3 2</code> / <code>(0,0,5)(1,1,-2)(2,2,3)</code> / 查 <code>0 0 2 2</code>、<code>1 1 1 1</code></td><td><code>6</code> <code>-2</code></td></tr>
+<tr><td>摩基亚</td><td><code>0 4</code> / 加 <code>(0,0,7)</code> 加 <code>(3,3,5)</code> / 查 <code>0 0 3 3</code>、<code>1 1 2 2</code></td><td><code>12</code> <code>0</code></td></tr>
+<tr><td>天使玩偶</td><td><code>3 4</code> / <code>(0,0)(5,5)(10,0)</code> / 查 <code>1 1</code>、加 <code>(9,9)</code>、查 <code>6 6</code>、查 <code>0 10</code></td><td><code>2</code> <code>2</code> <code>10</code></td></tr>
+</tbody></table>
+<p><strong>官方样例：未验证</strong>。洛谷题面（P3810 / P3157 等）能从接口取到正文，但&quot;输入输出样例&quot;那一段在取回时被剥掉了；hydro.ac 的镜像页被反爬挡在 Cerberus 的 JS 挑战后面，<code>r.jina.ai</code> 抓取直接 <code>fetch failed</code>。所以这一集<strong>没有跑洛谷官方样例</strong>，正确性完全由&quot;独立暴力算法小规模对拍 + 两版互拍 + 边界用例&quot;保证，没有编造样例数据。</p>
+<h3>本集小结</h3>
+<ol>
+<li>CDQ 分治的骨架只有三件事：<strong>分治掉一维（时间/下标）+ 归并掉一维（排序）+ 数据结构掉一维（树状数组）</strong>。三维偏序是三件事全用上，二维问题就只剩下前两件。</li>
+<li>两类模板要分清：<strong>静态偏序</strong>（题1~4）先按第一维整体排序再去分治；<strong>在线操作序列</strong>（题5、题6）事件天然按时间有序，绝对不能预排序，靠 CDQ 外层分治保住时序。</li>
+<li>计数/求和类的题，如果 merge 里只要一个&quot;不回退的指针&quot;就能数完，就别上树状数组，保留经典归并，复杂度从 <code>O(n log^2 n)</code> 降到 <code>O(n log n)</code>——题3、题4 就是这么把 5e5 的数据量做过去的。</li>
+<li>矩形查询一律拆成 4 个&quot;左下角前缀&quot;容斥事件，这是二维前缀和的平移；拆出来的事件带 <code>±1</code> 符号，答案按符号累加。</li>
+<li>曼哈顿距离题（题6）靠四个象限翻转把绝对值拆开，每个象限是&quot;时间 → x → y（前缀最大值）&quot;的三维问题，跑四遍取 min；翻转必须每次从原始时序数组重新拷贝。</li>
+<li>下一集是 <strong>CDQ分治（下）</strong>，会讲更多类型；CDQ 结合斜率优化这集不涉及，因为斜率优化本身还没讲。</li>
+</ol></div><nav style="margin-top:34px;padding-top:14px;border-top:1px solid var(--line)"><a href="../路线.html">← 学习路线</a> <a href="class168.html">← 上一集</a> <a href="class171.html">下一集 →</a></nav></div></body></html>

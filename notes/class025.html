@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>025【必备】堆结构和堆排序</title><style>:root{--bg:#fff;--fg:#1f2329;--mut:#8a939f;--line:#e4e7ec;--acc:#2f5bea}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f9;color:var(--fg);font:15px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.w{max-width:880px;margin:0 auto;background:var(--bg);padding:30px 34px 70px;min-height:100vh}
+nav{display:flex;gap:16px;font-size:13px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:22px;flex-wrap:wrap}
+nav a{color:var(--acc);text-decoration:none}
+nav a:hover{text-decoration:underline}
+h1{font-size:25px;margin:0 0 8px;line-height:1.4}
+h2{font-size:19px;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:20px 0 8px}
+h4{font-size:15px;margin:16px 0 6px}
+p{margin:8px 0}
+blockquote{margin:12px 0;padding:8px 16px;border-left:3px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:0 8px 8px 0}
+blockquote p{margin:4px 0}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:3px 0}
+code{background:#f1f3f6;border-radius:4px;padding:1px 5px;font-size:13px;font-family:Consolas,"Cascadia Code",monospace}
+pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0;font-size:13px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+th{background:#f8fafc}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--acc)}
+</style></head><body><div class="w"><nav><a href="../路线.html">← 学习路线</a> <a href="class024.html">← 上一集</a> <a href="class026.html">下一集 →</a></nav><div class="content"><h2>025【必备】堆结构和堆排序</h2>
+<blockquote><strong>适用范围</strong>：A · 考研机试 / 蓝桥 B 组省赛 — 语言、链表、栈队列、二叉树、排序、位运算、递归、前缀和一类的基础课，机试和蓝桥 B 组都直接考</blockquote>
+<blockquote>本集讲两件事：<strong>堆结构</strong>（完全二叉树用数组存 + 上浮/下沉两个调整动作）和<strong>堆排序</strong>（建堆 + 反复弹出堆顶）。</blockquote>
+<blockquote>建堆有两条路：从顶到底 <code>heapInsert</code>，O(n log n)；从底到顶 <code>heapify</code>，O(n)。这一步的差距是本集最容易考、也最容易讲错的地方。</blockquote>
+<blockquote>两道题：洛谷 P1177 是 ACM 版（自己读输入、自己输出），LeetCode 912 是填函数版（只写 <code>sortArray</code>），算法完全相同。</blockquote>
+<h3>文件索引</h3>
+<table><thead><tr><th>题目</th><th>平台/题号</th><th>C++ 文件</th><th>输入输出</th></tr></thead><tbody>
+<tr><td>【模板】排序</td><td>洛谷 P1177</td><td><a href="../cpp/class025/Code01_HeapSort.cpp" target="_blank" rel="noopener">Code01_HeapSort.cpp</a></td><td>ACM 模式：第一行 <code>n</code>，第二行 <code>n</code> 个整数；输出升序一行（空格分隔）。提交时类名改 <code>Main</code></td></tr>
+<tr><td>排序数组</td><td>LeetCode 912</td><td><a href="../cpp/class025/Code02_HeapSort.cpp" target="_blank" rel="noopener">Code02_HeapSort.cpp</a></td><td>填函数模式：<code>vector&lt;int&gt; sortArray(vector&lt;int&gt;&amp; nums)</code>；提交时类名改 <code>Solution</code>。文件内附 ACM 风格 main 便于本地跑</td></tr>
+<tr><td>对拍 / 边界测试</td><td>—</td><td><a href="../cpp/class025/tests.cpp" target="_blank" rel="noopener">tests.cpp</a></td><td>无输入，跑完打印 <code>all pass</code></td></tr>
+</tbody></table>
+<p>数据范围：P1177 的 <code>n &lt;= 100000</code>，元素绝对值 <code>&lt;= 10^9</code>；LeetCode 912 的 <code>n &lt;= 50000</code>，元素在 <code>int</code> 范围内。两者都落在 <code>int</code> 里，比较和交换不会溢出。</p>
+<hr>
+<h3>0. 先把「堆」的存储约定说清楚</h3>
+<p>堆是一棵<strong>完全二叉树</strong>，但代码里从不 <code>new</code> 节点，直接摊在一个数组里，下标关系是死的：</p>
+<table><thead><tr><th>关系</th><th>下标</th></tr></thead><tbody>
+<tr><td>节点 <code>i</code> 的左孩子</td><td><code>2 * i + 1</code></td></tr>
+<tr><td>节点 <code>i</code> 的右孩子</td><td><code>2 * i + 2</code></td></tr>
+<tr><td>节点 <code>i</code> 的父亲</td><td><code>(i - 1) / 2</code></td></tr>
+</tbody></table>
+<p><strong>大根堆</strong>的定义只有一句：每棵子树的根都不小于它的孩子。等价说法是「任意节点 &gt;= 它的两个孩子」，不需要跟孙子比——因为孩子自己也满足这条，传递下去就覆盖了整棵子树。</p>
+<p>本集所有代码都建<strong>大根堆</strong>，排序结果自然是升序：最大值一直在 <code>arr[0]</code>，把它甩到数组尾部就完事。</p>
+<p>一个必须注意的细节：<code>i = 0</code> 时 <code>(i - 1) / 2</code> 在 C++ 和 Java 里都是 <code>0</code>（整数除法向零截断），于是 <code>arr[0] &gt; arr[0]</code> 为假，上浮循环自己就停了。所以 <code>heapInsert</code> <strong>不需要</strong>额外写 <code>i &gt; 0</code> 的判断——这不是漏写，是靠这个截断行为收尾的。换成 Python 写就是 <code>-1</code>，会越界，别照搬。</p>
+<hr>
+<h3>1. Code01：洛谷 P1177【模板】排序（ACM 版）</h3>
+<h4>题目描述</h4>
+<p>给 <code>n</code> 个整数，从小到大排序后输出。本题是纯模板题，考的是排序本身写得对不对、快不快。</p>
+<h4>思路推导（保留原作者推导顺序）</h4>
+<p>原作者把堆排序拆成「两个可替换的动作 + 一段固定的收尾」：</p>
+<p><strong>第一步：<code>heapInsert(i)</code> —— 新来的数往上浮。</strong></p>
+<p><code>arr[i] = x</code> 是新加入堆的数，此时 <code>[0, i-1]</code> 已经是合法大根堆，只有 <code>i</code> 这个位置可能破坏它。于是只看 <code>i</code> 和它的父亲：比父亲大就交换，然后 <code>i</code> 变成父亲的位置继续往上看，直到不比父亲大、或者已经到 0 位置（顶）。</p>
+<pre><code>while (arr[i] &gt; arr[(i - 1) / 2]) {
+    swap(i, (i - 1) / 2);
+    i = (i - 1) / 2;
+}</code></pre>
+<p>一次上浮最多走树高 <code>log n</code> 步。</p>
+<p><strong>第二步：<code>heapify(i, size)</code> —— 变小的数往下沉。</strong></p>
+<p><code>arr[i]</code> 变小了（或者建堆时从后往前扫，子树已经是堆了），要重新维持大根堆。这里比上浮多一步「选孩子」：</p>
+<ol>
+<li>有左孩子 <code>l = 2i+1</code> 才可能下沉，<code>l &gt;= size</code> 直接结束；</li>
+<li>右孩子存在（<code>l+1 &lt; size</code>）且比左孩子大，最强孩子是 <code>l+1</code>，否则是 <code>l</code>；</li>
+<li>再拿最强孩子和 <code>arr[i]</code> 比，谁大谁上；</li>
+<li>如果最强的还是 <code>i</code> 自己，说明已经满足大根堆，<code>break</code>。</li>
+</ol>
+<pre><code>int l = i * 2 + 1;
+while (l &lt; size) {
+    int best = l + 1 &lt; size &amp;&amp; arr[l + 1] &gt; arr[l] ? l + 1 : l;
+    best = arr[best] &gt; arr[i] ? best : i;
+    if (best == i) break;
+    swap(best, i);
+    i = best;
+    l = i * 2 + 1;
+}</code></pre>
+<p>原作者的注释把这一段的意图写得很直白：「有左孩子，l；右孩子，l+1；评选，最强的孩子，是哪个下标的孩子」——先选孩子，再选「孩子 vs 自己」。</p>
+<p><strong>第三步：两条建堆路线。</strong></p>
+<ul>
+<li><strong>从顶到底</strong> <code>heapSort1</code>：<code>for (i = 0..n-1) heapInsert(i)</code>。每来一个数往上浮一次，最坏 <code>O(n log n)</code>。想象成「一个个往堆里插」。</li>
+<li><strong>从底到顶</strong> <code>heapSort2</code>：<code>for (i = n-1..0) heapify(i, n)</code>。倒着扫，处理 <code>i</code> 时它的两棵子树已经是合法堆了，所以只需下沉一次。这一步是 <code>O(n)</code>，推导见第 3 节。</li>
+</ul>
+<p>原 Java 的 <code>main</code> 里 <code>heapSort1();</code> 是注释掉的，默认走 <code>heapSort2</code>——不是因为 <code>heapSort1</code> 错，而是 <code>heapSort2</code> 建堆更快。</p>
+<p><strong>第四步：收尾——反复把堆顶甩到尾部。</strong></p>
+<pre><code>int size = n;
+while (size &gt; 1) {
+    swap(0, --size);      // 堆顶（当前最大值）换到 size 位置，堆区缩 1
+    heapify(0, size);     // 新的堆顶下沉，恢复大根堆
+}</code></pre>
+<p><code>size</code> 就是「还属于堆的那一段」的长度。</p>
+<h4>状态定义（循环不变量）</h4>
+<p>排序过程中恒定成立的两条：</p>
+<ol>
+<li><code>[0, size)</code> 是合法大根堆；</li>
+<li><code>[size, n)</code> 已经排好序，且其中每个元素都 &gt;= 堆中任意元素（因为每次放进去的都是当时的堆顶，也就是剩余部分的最大值）。</li>
+</ol>
+<p>初始 <code>size = n</code> 时第 2 条是空区间，平凡成立。每轮把当前最大值放到 <code>size - 1</code>，所以最大值依次落在 <code>n-1, n-2, ...</code>，<code>[size, n)</code> 内部是<strong>升序</strong>（越靠右越大）；又因为放进去的都是「当时剩余部分的最大值」，它自然 &gt;= 堆内所有元素。<code>size = 1</code> 时循环停下，堆里剩的那个就是最小值，且 <code>arr[0] &lt;= arr[1]</code>，整个数组升序收尾。</p>
+<h4>转移</h4>
+<ul>
+<li><code>swap(0, --size)</code> + <code>heapify(0, size)</code>：把不变量从 <code>size</code> 推到 <code>size - 1</code>。交换后 <code>arr[size]</code> 是原堆最大值，落位正确；新堆顶是原来某个叶子，下沉把它送回该去的位置，第 1 条恢复。</li>
+<li><code>heapInsert(i)</code>：把 <code>[0, i-1]</code> 的堆扩成 <code>[0, i]</code>，只可能沿一条根到叶的路径违反，所以单独上浮就能修好。</li>
+</ul>
+<h4>复杂度</h4>
+<ul>
+<li>建堆：<code>heapSort1</code> 是 <code>O(n log n)</code>；<code>heapSort2</code> 是 <code>O(n)</code>。</li>
+<li>排序阶段：<code>n-1</code> 次弹出，每次 <code>heapify</code> 最多 <code>log n</code>，共 <code>O(n log n)</code>。</li>
+<li>总计 <code>O(n log n)</code>；空间 <code>O(1)</code>（原地，递归都没用）；不稳定。</li>
+</ul>
+<h4>易错点</h4>
+<ul>
+<li><code>heapify</code> 里必须先选「较大的孩子」再和自己比。只和自己比会把较小的孩子换上来，堆立刻坏。</li>
+<li><code>while (l &lt; size)</code> 用 <code>size</code> 而不是 <code>n</code>：排序阶段堆在缩小，用 <code>n</code> 会把已经排好的尾部又搅回去。</li>
+<li><code>swap(0, --size)</code> 是先自减再交换，顺序反了就变成「自己换自己」，尾部永远排不好。</li>
+<li><code>heapSort2</code> 的循环必须从 <code>n-1</code> 往 <code>0</code> 走。从 <code>0</code> 往 <code>n-1</code> 走的话，处理 <code>i</code> 时子树还没被整理过，下沉一次不够。</li>
+<li>输出格式：P1177 要求空格分隔、行末换行，最后一个数后面不能多空格（原 Java 用「前 n-1 个加空格，最后一个单独 println」就是为了这个）。</li>
+</ul>
+<hr>
+<h3>2. Code02：LeetCode 912 排序数组（填函数版）</h3>
+<h4>题目描述</h4>
+<p>给一个整数数组 <code>nums</code>，返回升序排列后的数组。<code>n &lt;= 50000</code>，元素在 <code>int</code> 范围内，允许重复。</p>
+<h4>思路推导</h4>
+<p>算法与 Code01 <strong>逐行同构</strong>，区别只在「数据放在哪」：</p>
+<ul>
+<li>Code01 是 ACM 风格：数组是 <code>static int arr[MAXN]</code>，<code>n</code> 也是静态变量，<code>heapInsert(i)</code> / <code>heapify(i, size)</code> 不传数组。</li>
+<li>Code02 是填函数风格：所有方法都把 <code>vector&lt;int&gt;&amp; arr</code> 当第一个参数传进来，<code>n</code> 用 <code>arr.size()</code> 现算。</li>
+</ul>
+<p>原作者的 <code>sortArray</code> 只做一层分派：长度 <code>&gt; 1</code> 才排，然后二选一调用。</p>
+<pre><code>static vector&lt;int&gt; sortArray(vector&lt;int&gt;&amp; nums) {
+    if ((int)nums.size() &gt; 1) {
+        // heapSort1(nums);
+        heapSort2(nums);
+    }
+    return nums;
+}</code></pre>
+<p><code>size &lt;= 1</code> 直接返回，避免 <code>heapSort</code> 里 <code>n-1 = -1</code> 这类边界（虽然循环体也不会执行，但显式挡掉更省心）。</p>
+<h4>状态定义 / 转移</h4>
+<p>与 Code01 完全一致：<code>[0, size)</code> 是大根堆、<code>[size, n)</code> 是已排好的升序后缀；转移就是「换堆顶 + 下沉」和「上浮扩容」。这里不再重复，重点记一条：<strong><code>heapify</code> 的第三个参数 <code>size</code> 是堆的当前大小，不是数组长度</strong>，填函数版里这一点更容易写错，因为 <code>arr.size()</code> 一直在那儿诱你直接用。</p>
+<h4>复杂度</h4>
+<p>时间 <code>O(n log n)</code>，空间 <code>O(1)</code>（<code>sortArray</code> 返回的是 <code>nums</code> 的拷贝，那是 LeetCode 接口要求的返回值，不算算法额外空间）。注意 LeetCode 912 卡常，堆排序常数比 <code>std::sort</code> 大，但在 50000 的规模下完全够。</p>
+<h4>易错点</h4>
+<ul>
+<li>返回类型：LeetCode 的 C++ 签名是 <code>vector&lt;int&gt; sortArray(vector&lt;int&gt;&amp; nums)</code>，<strong>返回值</strong>而不是 <code>void</code>。别把 Java 的 <code>int[]</code> 直接抄成 <code>void</code>。</li>
+<li>类名：本地保留 <code>Code02_HeapSort</code>，提交时改 <code>Solution</code>。不要在同一文件里额外定义一个 <code>Solution</code>，会和同集其它题的测试冲突。</li>
+<li>传引用：<code>heapSort1/2</code> 要真的改到调用者的数组，参数必须 <code>vector&lt;int&gt;&amp;</code>；写成值传递就白排了。</li>
+</ul>
+<hr>
+<h3>3. 为什么从底到顶建堆是 O(n)</h3>
+<p>这是本集唯一的「数学」部分，也是面试常问。</p>
+<p>设堆高 <code>H = log2(n+1)</code>。高度为 <code>h</code>（叶子 <code>h = 0</code>）的节点大约有 <code>n / 2^(h+1)</code> 个，每个节点下沉最多 <code>h</code> 步，于是总代价</p>
+<pre><code>T(n) = sum_{h=0..H} (n / 2^(h+1)) * h
+     = (n/2) * sum_{h=0..H} h / 2^h</code></pre>
+<p>而 <code>sum h / 2^h</code> 收敛到 2（等差乘等比，错位相减可得 <code>sum_{h&gt;=0} h x^h = x / (1-x)^2</code>，代 <code>x = 1/2</code> 得 2）。所以 <code>T(n) = (n/2) * 2 = O(n)</code>。</p>
+<p>直观解释：<strong>绝大多数节点在底层</strong>，底层节点下沉 0 步，倒数第二层下沉 1 步……越往上节点越少、代价越高，两层一抵消就只剩常数。反过来「从顶到底」是每个节点往上浮，底层节点最多要浮 <code>log n</code> 步，而底层节点又最多，所以是 <code>O(n log n)</code>。</p>
+<p>这也解释了 <code>heapSort2</code> 为什么被原作者设为默认。</p>
+<hr>
+<h3>4. 堆排序为什么不稳定</h3>
+<p>排序算法的「稳定」指相等元素保持原来的相对顺序。堆排序在 <code>swap(0, --size)</code> 这一步就把顺序打乱了：堆顶的最大值被直接甩到尾部，跨过了中间所有元素，等于做了一次长距离交换。</p>
+<p>反例：<code>[2a, 2b, 1]</code>（<code>a</code>、<code>b</code> 标记两个相等的 2 的原始先后）。建堆后 <code>arr = [2a, 2b, 1]</code>；<code>swap(0, 2)</code> 得 <code>[1, 2b, 2a]</code>，<code>2a</code> 跑到了 <code>2b</code> 后面。排序结果 <code>[1, 2b, 2a]</code>，相等元素的相对次序变了。</p>
+<p>要稳定就得用归并排序（class021）或基数排序（class028）；堆排序换的是 <code>O(1)</code> 空间和原地性。本集两题都没要求稳定，所以无所谓。</p>
+<hr>
+<h3>5. C++ 移植要点</h3>
+<p><strong>1）类内静态数组要 <code>inline static</code>。</strong></p>
+<p>原 Java 是 <code>public static int[] arr = new int[MAXN];</code>，C++ 里若写 <code>static int arr[MAXN];</code> 只是声明，还得在类外补定义，容易漏。C++17 用 <code>inline static int arr[MAXN];</code> 一步到位，头文件里也不会重复定义。</p>
+<p><strong>2）成员函数名 <code>swap</code> 会遮蔽 <code>std::swap</code>。</strong></p>
+<p><code>using namespace std;</code> 之后成员里再定义 <code>static void swap(...)</code>，在成员函数内部写 <code>swap(i, j)</code> 解析到的是<strong>成员</strong>版本（名字查找先看类作用域），这正是我们要的。但要注意：成员版只接受两个 <code>int</code> 下标，别指望它能换 <code>vector</code> 元素。Code02 的成员 <code>swap</code> 是 <code>swap(vector&lt;int&gt;&amp;, int, int)</code>，与标准库的三参数 <code>std::swap</code> 无关，不冲突。</p>
+<p><strong>3）<code>(i - 1) / 2</code> 的负数行为。</strong></p>
+<p>C++ 和 Java 的整数除法都向零截断，<code>(0 - 1) / 2 == 0</code>。所以 <code>heapInsert</code> 在 <code>i = 0</code> 时是拿 <code>arr[0]</code> 和 <code>arr[0]</code> 比，安全退出。这一点必须和 Python 区分（Python <code>//</code> 是向下取整，得 <code>-1</code>，会读到 <code>arr[-1]</code> 这个「最后一个元素」，静默出错）。</p>
+<p><strong>4）数据范围与溢出。</strong></p>
+<p>P1177 元素 <code>|a| &lt;= 1e9</code>，LeetCode 912 元素在 <code>int</code> 内。堆排序只做<strong>比较和赋值</strong>，没有加减，所以不需要 <code>long long</code>。下标方面，<code>2 * i + 1</code> 最大约 <code>2 * 10^5</code>，离 <code>INT_MAX</code> 远得很。</p>
+<p><strong>5）输入输出效率。</strong></p>
+<p>原 Java 用 <code>BufferedReader + StreamTokenizer + PrintWriter</code> 是为了快；C++ 对应的是 <code>ios::sync_with_stdio(false); cin.tie(nullptr);</code>，再配合 <code>'\n'</code>（不要 <code>endl</code>，每次 flush 会拖慢）。</p>
+<p><strong>6）<code>tests.cpp</code> 复用实现文件。</strong></p>
+<p>两个 cpp 的 <code>main</code> 都在 <code>#ifndef NO_MAIN</code> 里，<code>tests.cpp</code> 开头 <code>#define NO_MAIN</code> 后直接 <code>#include</code> 两个 cpp，就能同时拿到 <code>Code01_HeapSort</code> 和 <code>Code02_HeapSort</code> 两个 struct 的所有静态方法。两个文件都写了 <code>using namespace std;</code> 和 <code>#include &lt;bits/stdc++.h&gt;</code>，重复包含有 include guard 兜着，没问题。</p>
+<p><strong>7）无 warning。</strong> 两个文件在 <code>-Wall</code> 下都是 0 error 0 warning（没用到未初始化变量、没有有符号/无符号混比）。</p>
+<hr>
+<h3>6. 正确性验证</h3>
+<p><a href="../cpp/class025/tests.cpp" target="_blank" rel="noopener">tests.cpp</a> 实际跑了这些检查，全部通过并打印 <code>all pass</code>：</p>
+<ol>
+<li><strong>全入口对拍</strong>：5 个排序入口（<code>Code01::heapSort1</code>、<code>Code01::heapSort2</code>、<code>Code02::sortArray</code>、<code>Code02::heapSort1</code>、<code>Code02::heapSort2</code>）逐一对 <code>std::sort</code> 的结果比较，任一处不同就 <code>exit(1)</code> 并打印前 12 个元素。</li>
+<li><strong>小数据随机</strong>：400 轮，<code>n</code> 取 <code>0..30</code>，值域 <code>[-1000, 1000]</code>，覆盖 <code>n = 0/1/2</code> 的退化情形。</li>
+<li><strong>重复值密集</strong>：300 轮，只有 <code>-1/0/1</code> 三种取值，专门压「孩子与父亲相等时不能继续交换」这个分支。</li>
+<li><strong>特殊形态</strong>：全相同（<code>n = 0,1,2,3,7,64,1000,5000</code>）、只有两个值交替、严格升序、严格降序。</li>
+<li><strong>极值</strong>：<code>INT_MIN</code> / <code>INT_MAX</code> 混排，外加单元素 <code>INT_MIN</code>、单元素 <code>INT_MAX</code>，确认比较与交换不溢出、不越界。</li>
+<li><strong>堆不变量独立校验</strong>：建堆结束后单独扫一遍所有 <code>i &gt;= 1</code>，断言 <code>arr[(i-1)/2] &gt;= arr[i]</code>。<code>heapify</code> 建堆路径和 <code>heapInsert</code> 建堆路径<strong>各查一遍</strong>——这条检查不依赖最终排序结果，能定位「排序碰巧对了但堆是坏的」这类隐患。</li>
+<li><strong>大边界 <code>n = 100000</code></strong>（P1177 上限）：随机 <code>[-1e9, 1e9]</code>、0/1 二值、全 <code>INT_MIN</code>、全 <code>-12345</code>、升序、降序、<code>INT_MIN/INT_MAX</code> 交替，7 种形态全过 5 个入口；再加一次 10 万规模的堆不变量校验。</li>
+<li><strong>真实 main 冒烟</strong>：<code>Code01.exe</code> 读 <code>5 / 4 2 4 5 1</code> 输出 <code>1 2 4 4 5</code>；<code>Code02.exe</code> 读 <code>3 / -1 0 -1</code> 输出 <code>-1 -1 0</code>，确认输入输出格式和原 Java 一致。</li>
+</ol>
+<hr>
+<h3>7. 本集小结</h3>
+<ul>
+<li>堆 = 完全二叉树 + 数组下标映射（<code>2i+1</code>、<code>2i+2</code>、<code>(i-1)/2</code>），只有两个动作：<strong>上浮 <code>heapInsert</code></strong> 和 <strong>下沉 <code>heapify</code></strong>。</li>
+<li>大根堆排序三步：建堆 → <code>swap(0, --size)</code> → <code>heapify(0, size)</code>，循环到 <code>size == 1</code>。时间 <code>O(n log n)</code>，空间 <code>O(1)</code>，<strong>不稳定</strong>。</li>
+<li>建堆两条路：从顶到底 <code>O(n log n)</code>，从底到顶 <code>O(n)</code>；后者快的原因是「底层节点多但下沉步数少」，求和收敛到常数。</li>
+<li>两题的代码是同一套算法换了数据载体：ACM 版用静态全局数组，填函数版把 <code>vector&lt;int&gt;&amp;</code> 一路传下去。</li>
+<li>三个最容易踩的坑：<code>heapify</code> 只比一个孩子、<code>size</code> 和 <code>n</code> 混用、<code>swap(0, --size)</code> 的先后顺序。</li>
+</ul></div><nav style="margin-top:34px;padding-top:14px;border-top:1px solid var(--line)"><a href="../路线.html">← 学习路线</a> <a href="class024.html">← 上一集</a> <a href="class026.html">下一集 →</a></nav></div></body></html>

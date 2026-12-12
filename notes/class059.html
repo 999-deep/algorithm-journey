@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>059【必备】建图、链式前向星、拓扑排序</title><style>:root{--bg:#fff;--fg:#1f2329;--mut:#8a939f;--line:#e4e7ec;--acc:#2f5bea}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f9;color:var(--fg);font:15px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.w{max-width:880px;margin:0 auto;background:var(--bg);padding:30px 34px 70px;min-height:100vh}
+nav{display:flex;gap:16px;font-size:13px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:22px;flex-wrap:wrap}
+nav a{color:var(--acc);text-decoration:none}
+nav a:hover{text-decoration:underline}
+h1{font-size:25px;margin:0 0 8px;line-height:1.4}
+h2{font-size:19px;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:20px 0 8px}
+h4{font-size:15px;margin:16px 0 6px}
+p{margin:8px 0}
+blockquote{margin:12px 0;padding:8px 16px;border-left:3px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:0 8px 8px 0}
+blockquote p{margin:4px 0}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:3px 0}
+code{background:#f1f3f6;border-radius:4px;padding:1px 5px;font-size:13px;font-family:Consolas,"Cascadia Code",monospace}
+pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0;font-size:13px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+th{background:#f8fafc}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--acc)}
+</style></head><body><div class="w"><nav><a href="../路线.html">← 学习路线</a> <a href="class058.html">← 上一集</a> <a href="class060.html">下一集 →</a></nav><div class="content"><h2>059【必备】建图、链式前向星、拓扑排序</h2>
+<blockquote><strong>适用范围</strong>：A · 考研机试 / 蓝桥 B 组省赛 — 建图、拓扑、最小生成树、BFS/最短路，机试和蓝桥都考</blockquote>
+<p>本集是图论的第一次落地：先把「一副有向图怎么存进内存」这件事写死——邻接矩阵、邻接表、链式前向星三种存法各来一遍；再把拓扑排序的模板写成三份（LeetCode 版、牛客邻接表版、牛客链式前向星版），最后用三道题证明这套模板能变形：<strong>加的容器换成小根堆就得到字典序最小的拓扑序，把点和边的含义换掉就是火星词典和戳印序列</strong>。配套 PPT 文件：<code>算法讲解059【必备】建图、链式前向星、拓扑排序.pptx</code>。</p>
+<h3>建图与拓扑排序本身（PPT 内容整理）</h3>
+<p><strong>三种建图方式，按「点多少、边多少、空间紧不紧」选：</strong></p>
+<table><thead><tr><th></th><th>邻接矩阵</th><th>邻接表（动态）</th><th>链式前向星（静态）</th></tr></thead><tbody>
+<tr><td>结构</td><td><code>graph[u][v]</code> 直接存边权</td><td><code>vector&lt;vector&lt;{v, w}&gt;&gt;</code>，每个点挂一个 list</td><td><code>head[] + to[] + next[] + cnt</code></td></tr>
+<tr><td>空间</td><td>O(n²)</td><td>O(n + m) 但每个 list 有对象开销</td><td>O(n + m)，全是裸数组</td></tr>
+<tr><td>遍历 u 的邻居</td><td>扫一整行 O(n)</td><td>O(deg(u))</td><td>O(deg(u))，<code>for (ei = head[u]; ei; ei = next[ei])</code></td></tr>
+<tr><td>适合</td><td>点少（n ≤ 几千）、要 O(1) 判两边是否有边</td><td>大厂笔试、面试，图不大时图省事</td><td>比赛/大规模数据，空间卡得死时<strong>必用</strong></td></tr>
+<tr><td>本集对应</td><td>Code01 的 <code>graph1</code></td><td>Code02 的动态版</td><td>Code02 静态版、Code03</td></tr>
+</tbody></table>
+<p><strong>链式前向星的三个数组和一个计数器</strong>（原课件的骨架，本集所有静态版都照抄）：</p>
+<pre><code>static void addEdge(int u, int v, int w) {
+    next[cnt] = head[u];   // 新边接在 u 原来那条链表的最前面
+    to[cnt] = v;
+    weight[cnt] = w;
+    head[u] = cnt++;       // cnt 从 1 开始，0 表示「没有边」的哨兵
+}</code></pre>
+<p><code>head[u]</code> 是 u 的边链表头，<code>next[ei]</code> 是下一条边的下标，链尾的 <code>next</code> 是 0。<strong>因为头插，遍历顺序和加边顺序相反</strong>——Code01 打印出来能直接看到这个现象。计数器 <code>cnt</code> 从 1 开始，是为了让 0 天然当「空指针」，省掉一次判空。</p>
+<p>一个必须记住的容量细节（原注释重点）：<strong>无向图 m 条边要准备 2m 条弧</strong>，因为一条无向边要 <code>addEdge(u,v)</code> 和 <code>addEdge(v,u)</code> 各一次。<code>MAXM</code> 按弧数算，不是按边数。</p>
+<p><strong>拓扑排序（PPT 的四步，原话整理）：</strong></p>
+<ol>
+<li>找到所有<strong>入度为 0</strong> 的节点，它们是「没有前置要求」的，可以现在就做；</li>
+<li>把它们删掉，并删掉它们的出边（也就是让邻居的入度都减一），继续找新冒出来的入度 0 节点；</li>
+<li>一直做到所有节点都被删完，<strong>删除顺序就是一个合法的拓扑序</strong>；</li>
+<li>如果图里还有节点没被删掉，说明剩下的每个点都等着别人先做，那只能是<strong>有环</strong>，无拓扑序。</li>
+</ol>
+<p>定义一句话版本：<strong>每个节点的所有前置节点都排在它前面</strong>。所以要求图是<strong>有向无环图（DAG）</strong>；顺序一般不唯一（同层之间随便换），也正因为如此它能顺手判环。</p>
+<p>复杂度：每个点入队一次、每条边被松弛一次，<strong>O(n + m)</strong>，空间 O(n + m)。</p>
+<p>本集两个升级点，都是在这套模板上换个容器：</p>
+<ul>
+<li><strong>要字典序最小的拓扑序</strong> → 把队列换成<strong>小根堆</strong>（Code03）；</li>
+<li><strong>把「点」和「边」的含义换掉</strong> → 火星词典里点是字母、边是字母大小关系（Code04），戳印序列里点是「序列上的位置」、边是「这个位置被修正了才能解除某个窗口的约束」（Code05）。</li>
+</ul>
+<h3>文件索引</h3>
+<table><thead><tr><th>题目</th><th>平台 / 题号</th><th>C++ 文件</th><th>输入输出</th></tr></thead><tbody>
+<tr><td>三种方式的建图与遍历</td><td>课堂演示代码（无评测链接）</td><td><a href="../cpp/class059/Code01_CreateGraph.cpp" target="_blank" rel="noopener">Code01_CreateGraph.cpp</a></td><td>无输入，<code>main</code> 里给两组固定例子，打印三种结构的遍历结果</td></tr>
+<tr><td>课程表 II（拓扑排序·动态邻接表）</td><td>LeetCode 210</td><td><a href="../cpp/class059/Code02_TopoSortDynamicLeetcode.cpp" target="_blank" rel="noopener">Code02_TopoSortDynamicLeetcode.cpp</a></td><td>LeetCode 函数，<code>findOrder(numCourses, prerequisites)</code>，有环返回空数组</td></tr>
+<tr><td>拓扑排序模版（牛客·动态邻接表）</td><td>牛客 · 88f7e156ca7d43a1a535f619cd3f495c</td><td><a href="../cpp/class059/Code02_TopoSortDynamicNowcoder.cpp" target="_blank" rel="noopener">Code02_TopoSortDynamicNowcoder.cpp</a></td><td>ACM，多组数据；<code>n m</code> + m 行 <code>u v</code>，输出任意一种拓扑序，有环输出 <code>-1</code></td></tr>
+<tr><td>拓扑排序模版（牛客·链式前向星）</td><td>牛客 · 同上</td><td><a href="../cpp/class059/Code02_TopoSortStaticNowcoder.cpp" target="_blank" rel="noopener">Code02_TopoSortStaticNowcoder.cpp</a></td><td>ACM，同上，仅建图方式不同</td></tr>
+<tr><td>字典序最小的拓扑排序</td><td>洛谷 · U107394</td><td><a href="../cpp/class059/Code03_TopoSortStaticLuogu.cpp" target="_blank" rel="noopener">Code03_TopoSortStaticLuogu.cpp</a></td><td>ACM，多组数据；<code>n m</code> + m 行 <code>u v</code>，输出字典序最小的拓扑序（保证有解）</td></tr>
+<tr><td>火星词典</td><td>LeetCode 269 / 剑指 Offer II 114（免会员入口 Jf1JuT）</td><td><a href="../cpp/class059/Code04_AlienDictionary.cpp" target="_blank" rel="noopener">Code04_AlienDictionary.cpp</a></td><td>LeetCode 函数，<code>alienOrder(words)</code>，无解返回 <code>&quot;&quot;</code></td></tr>
+<tr><td>戳印序列</td><td>LeetCode 936</td><td><a href="../cpp/class059/Code05_StampingTheSequence.cpp" target="_blank" rel="noopener">Code05_StampingTheSequence.cpp</a></td><td>LeetCode 函数，<code>movesToStamp(stamp, target)</code>，无解返回空数组</td></tr>
+</tbody></table>
+<hr>
+<h3>题目1 三种方式的建图与遍历</h3>
+<p><strong>题目</strong>：点编号 1..n，给若干条带权边，用邻接矩阵、邻接表、链式前向星各建一遍图，再把三种结构都打印出来对照。原代码 n ≤ 10、弧数 ≤ 20，是纯演示。</p>
+<p><strong>思路推导</strong>：这份代码的价值不在算法，而在<strong>把三种存法的读写路径并排放好</strong>，让人记住「同一个图，三种表示，遍历顺序不一样」。</p>
+<ul>
+<li><code>graph1[MAXN][MAXN]</code>：邻接矩阵。注意它<strong>只能存一条边</strong>——两点之间有多条边时后写的覆盖先写的（这是原实现的行为，<code>build</code> 只清 1..n 的方阵，重边直接覆盖）。带权时 0 表示无边，所以边权为 0 的边在这里会「消失」，这是邻接矩阵的固有局限。</li>
+<li><code>graph2</code>：邻接表，Java 是 <code>ArrayList&lt;ArrayList&lt;int[]&gt;&gt;</code>，C++ 用 <code>vector&lt;vector&lt;array&lt;int,2&gt;&gt;&gt;</code>，每个邻居存 <code>{点, 边权}</code>。<code>build</code> 里先 <code>clear()</code> 再 push n+1 个空 list，0 号位留着不用，这样下标就能和点号对齐。</li>
+<li><code>head/to/next/weight/cnt</code>：链式前向星，见上一节的 <code>addEdge</code>。</li>
+</ul>
+<p><code>build(n)</code> 的三件事：清方阵、重建 n+1 个 list、<code>cnt = 1</code> 且把 <code>head[1..n]</code> 清 0（对应原 Java 的 <code>Arrays.fill(head, 1, n + 1, 0)</code>，<strong>只清 1..n</strong>，0 号位本来就不用）。</p>
+<p><code>directGraph</code> / <code>undirectGraph</code> 各写三遍同样的循环（矩阵一遍、邻接表一遍、前向星一遍），有向图每条边加一次，无向图加两次。这是刻意写得啰嗦的，为了对照。</p>
+<p><code>traversal(n)</code> 就是三段打印：矩阵 n×n；邻接表 <code>i(邻居、边权) : (v,w) ...</code>；前向星 <code>for (ei = head[i]; ei &gt; 0; ei = next[ei])</code>。<strong>前向星打印出来是加边的逆序</strong>，而邻接表是正序，第一次看会以为写错了，其实是头插的必然结果。</p>
+<p><strong>状态定义</strong>：三份等价的图表示，<code>cnt</code> 是下一条弧要用的下标（初值 1）。</p>
+<p><strong>转移</strong>：建图就是往三种结构里各写一次；遍历就是三种结构各自的邻居枚举。</p>
+<p><strong>复杂度</strong>：建图 O(n² + m)（矩阵清零吃 n²）；一次完整遍历矩阵 O(n²)、邻接表/前向星 O(n + m)。空间 O(n²) / O(n + m) / O(n + m)。</p>
+<p><strong>易错点</strong>：</p>
+<ul>
+<li><code>MAXM = 21</code> 配的是「最多 20 条弧」，无向图 m 条边就是 2m 条弧，<strong>别拿边的条数去对 MAXM</strong>。</li>
+<li><code>cnt</code> 从 1 开始，<code>head</code> 的哨兵是 0；若从 0 开始，<code>ei &gt; 0</code> / <code>ei != 0</code> 的循环条件就会把第一条边漏掉。</li>
+<li>矩阵用 0 当「无边」，因此<strong>边权 0 与无边无法区分</strong>，这是演示代码的设定，实战里要么换 -1 哨兵，要么只用邻接表/前向星。</li>
+<li>重边在矩阵里被覆盖，在邻接表和前向星里是两条独立记录——三种结构对重边的表达能力本来就不一样。</li>
+</ul>
+<hr>
+<h3>题目2 拓扑排序模版（三个版本）</h3>
+<p><strong>题目</strong>：n 个点、m 条有向边，输出任意一种拓扑序；有环输出 <code>-1</code>（LeetCode 版返回空数组）。牛客数据 n ≤ 2×10^5。三个文件是同一个算法的三种落地：LeetCode 动态邻接表、牛客动态邻接表、牛客链式前向星。</p>
+<p><strong>思路推导</strong>：模板就是「入度表 + 队列（数组当队列）」，PPT 四步的代码化：</p>
+<pre><code>for (int i = 1; i &lt;= n; i++) if (indegree[i] == 0) queue_[r++] = i;   // 步1：入度0进队
+int fill = 0;
+while (l &lt; r) {                                                      // 步2/3：出队即定序
+    int cur = queue_[l++];
+    ans[fill++] = cur;
+    for (each v of cur) if (--indegree[v] == 0) queue_[r++] = v;
+}
+return fill == n;                                                    // 步4：没删完 = 有环</code></pre>
+<p><strong>为什么能判环</strong>：出队意味着「它的所有前置都已经排好了」。有环的强连通块里，每个点在环内都有前置，入度永远降不到 0，于是 <code>fill &lt; n</code>。这个 <code>fill == n</code> 就是全部判定，不需要额外做 DFS 着色。</p>
+<p><strong>三个版本的差别只在建图和输入</strong>：</p>
+<ul>
+<li>LeetCode 版：<code>prerequisites[i] = [ai, bi]</code> 是「学 ai 前必须先学 bi」，所以边是 <strong>bi → ai</strong>（<code>graph[edge[1]].push_back(edge[0])</code>，<code>indegree[edge[0]]++</code>）。方向搞反是这道题最常见的提交失败原因。返回时因为 <code>queue</code> 数组长度正好是 <code>numCourses</code>、有效部分恰好是拓扑序，所以直接 <code>return cnt == numCourses ? queue : vector&lt;int&gt;()</code>，不用另开 <code>ans</code>。</li>
+<li>牛客动态版：<code>topoSort(vector&lt;vector&lt;int&gt;&gt; graph)</code> 按值接图，<code>l/r/fill</code> 都是成员变量，多组数据时 <code>l = r = 0</code> 在函数开头重置；<code>indegree[0..n]</code> 要在 main 里整体清 0（因为 0 号位虽不用，但 <code>graph</code> 有 n+1 个 list）。</li>
+<li>牛客静态版：<code>build(n)</code> 里 <code>cnt = 1</code>、<code>head[0..n] = 0</code>、<code>indegree[0..n] = 0</code>；邻居枚举换成 <code>for (int ei = head[cur]; ei != 0; ei = next[ei])</code>。<strong>这是本集之后所有大数据的默认写法。</strong></li>
+</ul>
+<p><strong>状态定义</strong>：<code>indegree[]</code> = 每个点还剩几个未排的前置；<code>queue_[]</code> + <code>l/r</code> = 一个手写的 FIFO；<code>ans[]</code> = 已定序的点，<code>fill</code> 是它的长度。</p>
+<p><strong>转移</strong>：点出队 → <code>ans[fill++] = cur</code> → 对每条出边的终点 <code>--indegree[v]</code>，减到 0 就入队。一次转移让「已定序点集」扩大 1。</p>
+<p><strong>复杂度</strong>：每点入队出队各一次、每条边松弛一次，O(n + m)；空间 O(n + m)，<code>MAXN = MAXM = 200001</code> 正好覆盖 n, m ≤ 2×10^5。</p>
+<p><strong>易错点</strong>：</p>
+<ul>
+<li><strong>队列用数组 + 双指针</strong>，不要用 <code>std::queue</code>：一百万个点的时候 STL 容器的常数和内存分配都很伤，比赛的写法就是 <code>queue_[r++]</code> / <code>queue_[l++]</code>。</li>
+<li>多组数据必须重新 <code>build</code>/清零 <code>indegree</code>，牛客的 <code>indegree[0]</code> 虽然不用也要清，否则越界读到上一组的脏值。</li>
+<li><code>--indegree[v] == 0</code> 只能在<strong>恰好减到 0</strong> 的那一次入队；写成 <code>&lt;= 0</code> 会重复入队。</li>
+<li>输出格式：<code>n</code> 个数空格分隔，<strong>最后一个数后面不能多空格</strong>——原代码用「前 n-1 个带空格、最后一个换行」的写法保证这一点。</li>
+<li>LeetCode 版里 <code>prerequisites</code> 的边方向是反着的，抄模板时最容易在这里翻车。</li>
+</ul>
+<hr>
+<h3>题目3 字典序最小的拓扑排序（洛谷 U107394）</h3>
+<p><strong>题目</strong>：给 n 个点、m 条有向边（保证有拓扑序），返回所有合法拓扑序中<strong>字典序最小</strong>的那一个。原注释特别强调：<strong>必须用链式前向星建图，别的建图方式会被卡空间</strong>。</p>
+<p><strong>思路推导</strong>：拓扑排序里「同时有多个入度 0 的点」时，普通队列是随便挑（FIFO 按点号扫出来的顺序）。要字典序最小，直觉就是<strong>每一步都挑当前可选点里编号最小的那个</strong>——把队列换成小根堆。</p>
+<p>正确性用交换论证：设贪心某一步选了 <code>y</code>（当前入度 0 的最小点），而某个最优解这一步选了 <code>x</code>。若 <code>x != y</code>，则 <code>y</code> 在最优解里排在 <code>x</code> 之后的某处；把 <code>y</code> 提到最前面、其余相对顺序不变，仍然是合法拓扑序（<code>y</code> 此刻入度为 0，没有任何未排的前置，<code>x</code> 及其后的点也不依赖 <code>y</code> 的位置），而新序列在这一位上更小。矛盾，所以贪心正确。</p>
+<p>所以本文件相对题目2 只改了两处：</p>
+<pre><code>static void push(int num) {              // heapInsert：小根堆上浮
+    int i = heapSize++;
+    heap[i] = num;
+    while (heap[i] &lt; heap[(i - 1) / 2]) { swap(i, (i - 1) / 2); i = (i - 1) / 2; }
+}
+static int pop() {                       // 取堆顶 + 末尾补上 + heapify 下沉
+    int ans = heap[0];
+    heap[0] = heap[--heapSize];
+    int i = 0, l = 1;
+    while (l &lt; heapSize) {
+        int best = l + 1 &lt; heapSize &amp;&amp; heap[l + 1] &lt; heap[l] ? l + 1 : l;
+        best = heap[best] &lt; heap[i] ? best : i;
+        if (best == i) break;
+        swap(best, i); i = best; l = i * 2 + 1;
+    }
+    return ans;
+}</code></pre>
+<p><code>topoSort()</code> 里 <code>indegree[i] == 0</code> 就 <code>push(i)</code>，循环 <code>while (!isEmpty())</code> 每次 <code>pop</code> 出最小值填 <code>ans[fill++]</code>，再松弛邻居。</p>
+<p><strong>为什么要自己手写堆</strong>：<code>std::priority_queue</code> 也能用，但原课件的意图是「静态数组 + 零动态分配」的比赛写法，和链式前向星是一套风格；而且堆容量就是 n，<code>heap[MAXN]</code> 固定，比 STL 的 node 分配省内存。</p>
+<p><strong>状态定义</strong>：<code>indegree[]</code> 同题目2；<code>heap[] + heapSize</code> 是当前所有入度 0 的点组成的<strong>小根堆</strong>，堆顶就是下一步该做的点；<code>ans[]</code> 是答案序列。</p>
+<p><strong>转移</strong>：弹堆顶 → 定序 → 松弛出边 → 新入度 0 的点入堆。每一步让「已定序点集」扩大 1，且选的是当前可选的最小点。</p>
+<p><strong>复杂度</strong>：每点进出堆各一次、每次 O(log n)，每条边松弛一次 O(1)，总 <strong>O((n + m) log n)</strong>；空间 O(n + m)，<code>MAXN = MAXM = 100001</code>。</p>
+<p><strong>易错点</strong>：</p>
+<ul>
+<li><code>push</code> 里 <code>i == 0</code> 时 <code>(i - 1) / 2</code> 在 C++ 里是 0（向零截断），比较的是自己，循环自然停；换成别的语言要留意负数除法的方向。</li>
+<li><code>pop</code> 里 <code>heap[0] = heap[--heapSize]</code>：<strong>先自减再取</strong>，堆空时不能 pop（调用方用 <code>isEmpty</code> 保证）。</li>
+<li><code>heapify</code> 的下沉条件写成 <code>heap[best] &lt; heap[i] ? best : i</code>，然后 <code>if (best == i) break;</code>——两个子节点比较时先挑更小的那个 <code>best</code>，再和父比，顺序不能反。</li>
+<li>本题<strong>不能用「反向建图 + 大根堆」的写法</strong>：那是求「编号小的尽量靠前」，和「字典序最小」是两回事。本题就是正着做、小根堆。</li>
+<li>多组数据 <code>build(n)</code> 要把 <code>heapSize</code> 一起清 0，否则上一组的堆残留会直接污染答案。</li>
+</ul>
+<hr>
+<h3>题目4 火星词典（LeetCode 269）</h3>
+<p><strong>题目</strong>：<code>words</code> 已经按某种未知的外星字母序排好，求这套字母序；说法自相矛盾返回 <code>&quot;&quot;</code>；多解返回任意一个。单词只含小写字母。</p>
+<p><strong>思路推导</strong>：本题的难点全在<strong>怎么把「排好序」翻译成边</strong>，翻译完就是一发拓扑排序。</p>
+<p>两步建模：</p>
+<ol>
+<li><strong>相邻两词给出约束</strong>。<code>words[i]</code> 和 <code>words[i+1]</code> 按外星序比较，找到第一处不同 <code>words[i][j] != words[i+1][j]</code>，那么 <code>words[i][j] &lt; words[i+1][j]</code>，建边 <code>a → b</code>（<code>a</code> 在前）。只取<strong>第一处</strong>不同——后面的字符在这两词之间不起决定作用。</li>
+<li><strong>前缀非法</strong>。如果一路比到最后都相同，而 <code>words[i]</code> 更长（即 <code>words[i+1]</code> 是 <code>words[i]</code> 的真前缀），那么按任何字母序都应该短的在前，矛盾，直接返回 <code>&quot;&quot;</code>。原代码的判断是 <code>if (j &lt; cur.length() &amp;&amp; j == next.length()) return &quot;&quot;;</code>。</li>
+</ol>
+<p>代码里有两个小设计值得记：</p>
+<ul>
+<li><strong><code>indegree</code> 用 -1 表示「这个字母没出现过」</strong>：先全填 -1，扫一遍所有单词把出现过的字母置 0，这样后面统计「种类数 <code>kinds</code>」和「初始入队点」都是一次遍历搞定，而且不会把没出现的字母混进答案。</li>
+<li><strong>判环靠 <code>kinds</code></strong>：拓扑排序出队 <code>ans</code>，最后 <code>ans.length() == kinds</code> 才算所有字母都排上了；否则说明剩下的字母互相等着，成环，返回 <code>&quot;&quot;</code>。</li>
+</ul>
+<pre><code>int indegree[26];
+fill(indegree, indegree + 26, -1);        // -1 = 没出现过
+for (word : words) for (c : word) indegree[c - 'a'] = 0;
+...
+if (j &lt; cur.length() &amp;&amp; j == next.length()) return &quot;&quot;;   // 长串排在前缀串之前
+...
+return ans.length() == kinds ? ans : &quot;&quot;;</code></pre>
+<p><strong>状态定义</strong>：26 个字母为点；<code>indegree[c]</code>：-1 = 未出现，≥0 = 有多少个字母必须排在 c 前面；<code>graph[a]</code> 存「比 a 大的字母」；<code>kinds</code> = 实际出现的字母种类数。</p>
+<p><strong>转移</strong>：两词第一处不同给出 <code>a → b</code>；拓扑排序里出队一个字母就把它接到答案尾部，并松弛它指向的字母。</p>
+<p><strong>复杂度</strong>：建图 O(总字符数 L)，拓扑 O(26 + 26²)（边数最多 26×26）；总 O(L)，空间 O(26²)。</p>
+<p><strong>易错点</strong>：</p>
+<ul>
+<li><strong>只比较相邻两词</strong>，不要拿任意两词比较——任意两词会引入多余约束，可能把本来有解的输入判成环。</li>
+<li>只取<strong>第一处</strong>不同；用 <code>break</code> 跳出内层循环，别把后面所有不同的位置都建成边。</li>
+<li>前缀判定方向千万别写反：是「<code>words[i]</code> 长、<code>words[i+1]</code> 短且是它的前缀」才非法。</li>
+<li><code>indegree</code> 的三态（-1 / 0 / &gt;0）必须用 <code>-1</code> 初始化，用 0 初始化就分不清「没出现」和「入度 0」。</li>
+<li>返回的是<strong>字母的排列</strong>（长度 = <code>kinds</code>），不是边，也不是排序后的单词表。</li>
+</ul>
+<hr>
+<h3>题目5 戳印序列（LeetCode 936）</h3>
+<p><strong>题目</strong>：初始序列是 n 个 <code>'?'</code>，每次把印章 <code>stamp</code>（长度 m）<strong>完全盖在序列内</strong>（覆盖对应位置），问怎样盖出 <code>target</code>；要求次数 ≤ 10n。返回每回合印章最左字符对齐的下标序列；做不到返回空数组。例：<code>stamp = &quot;abc&quot;</code>、<code>target = &quot;abcbc&quot;</code> → <code>[2, 0]</code>（先盖 <code>??abc</code>，再盖 <code>abcbc</code>）。</p>
+<p><strong>思路推导（原作者的「反过来想」，这是本题的全部精髓）</strong>：</p>
+<p><strong>正着想是做不动的</strong>：你不知道该先盖哪个位置，因为先盖的会被后盖的覆盖。</p>
+<p><strong>反过来想</strong>：看<strong>最后一次</strong>盖章。它盖的位置在最终 <code>target</code> 里必须和印章<strong>完全一致</strong>——之后没有任何人再覆盖它了。所以「以 i 开头的那 m 个位置全都和印章对得上」的窗口 i，就是可以当最后一次的窗口。摘掉这次之后，这 m 个位置在更早的时刻<strong>允许是错的</strong>（反正会被这次盖上），于是它们对其他窗口的约束也可以解除——这正是一个「删点、减入度」的拓扑过程。</p>
+<p>具体建模：</p>
+<ul>
+<li><strong>窗口</strong>（起点 i，共 <code>n-m+1</code> 个）是「点」，<code>indegree[i]</code> 初值 = <code>m</code>，含义是「这个窗口里还有多少个位置与印章对不上」。</li>
+<li><strong>位置</strong> 也是节点。某个位置 p 在窗口 i 里对不上时，建边 <strong>p → i</strong>（<code>graph[i + j].push_back(i)</code>）：这个位置先被解决，窗口 i 的约束才可能解除。</li>
+<li>初始化时，<code>t[i+j] == s[j]</code> 的位置直接让 <code>--indegree[i]</code>；一个窗口的 m 个位置全对得上 → <code>indegree[i] == 0</code> → 入队（它就是最后一次的可选窗口）。</li>
+<li>BFS：弹出窗口 <code>cur</code>，记进 <code>path</code>；把 <code>cur..cur+m-1</code> 这 m 个位置标记 <code>visited</code>（<strong>每个位置只算一次</strong>，因为位置只要被某次盖章盖准，就不必再约束别人），并对 <code>graph[位置]</code> 里的每个窗口 <code>--indegree</code>，减到 0 就入队。</li>
+<li>最后把 <code>path</code> <strong>逆序</strong>就是正向盖章顺序。</li>
+</ul>
+<pre><code>while (l &lt; r) {
+    int cur = queue_[l++];
+    path[size++] = cur;
+    for (int i = 0; i &lt; m; i++)
+        if (!visited[cur + i]) {
+            visited[cur + i] = true;
+            for (int next : graph[cur + i])
+                if (--indegree[next] == 0) queue_[r++] = next;
+        }
+}
+if (size != n - m + 1) return vector&lt;int&gt;();   // 有窗口摘不掉 = 盖不出来</code></pre>
+<p><strong>为什么逆序后真的能盖出 target</strong>：<code>path</code> 是「从最后一次往前」的顺序。倒过来放，第一个盖的是当时最后被摘的那个窗口；它的 m 个位置在目标里与印章一致，且之后才被覆盖的位置只会被更「靠后」的窗口覆盖——归纳下去每一步覆盖某个位置时写入的字符，与 target 最终该位置的字符一致。</p>
+<p><strong>次数保证</strong>：每个窗口最多进 <code>path</code> 一次，所以次数 ≤ <code>n - m + 1</code> ≤ n，远小于题目要求的 10n。</p>
+<p><strong>状态定义</strong>：<code>indegree[i]</code> = 窗口 i 还没对上的位置数；<code>visited[p]</code> = 位置 p 是否已被某次盖章「认领」；<code>graph[p]</code> = 位置 p 对不上的那些窗口；<code>path</code> = 反向盖章序列。</p>
+<p><strong>转移</strong>：窗口 i 入度归零 → 出队 → 认领它覆盖的 m 个位置 → 这些位置所在的窗口入度减一。</p>
+<p><strong>复杂度</strong>：建图 O(n·m)（原注释明写「O(n*m)」），BFS 里每个窗口出队一次、每次扫 m 个位置，总 O(n·m)；空间 O(n·m)（最坏 <code>graph</code> 里每条 (位置, 窗口) 一条边）≤ O(n·m)。</p>
+<p><strong>易错点</strong>：</p>
+<ul>
+<li><strong>这是反向拓扑，不是正向模拟</strong>。别试图按「当前序列里能对上几个字符」贪心，那会陷入死循环或给出错序。</li>
+<li><code>visited</code> 的作用是「每个位置只解除一次约束」。少了它，同一个位置被多个窗口反复 visited，<code>indegree</code> 会被减穿（变成负数），窗口会被错误地判成可以摘。</li>
+<li>前缀判定式的边界：只有 <code>t</code> 和 <code>s</code> 的对应位置比较，<code>i + j</code> 最大到 <code>n-1</code>，<code>i ≤ n - m</code>。</li>
+<li><code>size != n - m + 1</code> 是可行性判定：所有窗口都得能被反向摘掉才算盖得出来；否则中间有位置谁都盖不准。</li>
+<li>返回空数组和返回 <code>[0]</code> 是两回事，前者表示不可能；<code>m == n</code> 时只有 <code>stamp == target</code> 才返回 <code>[0]</code>。</li>
+<li><code>path</code> 千万别忘了逆序——忘了就是「倒着盖章」，正向模拟会对不上。</li>
+</ul>
+<hr>
+<h3>C++ 移植要点</h3>
+<ol>
+<li><strong>静态成员全部 <code>inline static</code></strong>。Java 的 <code>public static int[] head</code> 等字段在 C++ 里写成 <code>inline static</code>（C++17 允许类内初始化 + 内联定义，不需要类外再写一遍）；<code>static const int MAXN</code> 继续当数组上界。C++ 的静态数组天生零初始化，行为与 Java 一致，但<strong>每一组数据仍要像原代码那样显式重置有效范围</strong>。</li>
+<li><strong><code>queue</code> 这个字段名会撞 <code>std::queue</code></strong>。原 Java 的 <code>static int[] queue</code> 在 C++ 里保留原名也能编译（成员名优先于命名空间里的模板名），但 <code>using namespace std;</code> 之下读代码极容易误判，所以本集改成 <code>queue_</code>，全篇一致；函数参数里 <code>for (int next : graph[cur])</code> 的 <code>next</code> 同样和成员数组 <code>next[]</code> 同名，靠作用域规则合法，原样保留并在注释里标了。</li>
+<li><strong><code>ArrayList&lt;ArrayList&lt;int[]&gt;&gt;</code> → <code>vector&lt;vector&lt;array&lt;int,2&gt;&gt;&gt;</code></strong>。Java 的 <code>int[]</code> 小数组装 <code>{点, 边权}</code>，C++ 用 <code>std::array&lt;int,2&gt;</code>，<code>edge[0]/edge[1]</code> 的写法原封不动；建图的 <code>edges</code> 参数用 <code>vector&lt;array&lt;int,3&gt;&gt;</code>，<code>edge[0]/[1]/[2]</code> 对应 <code>u/v/w</code>。</li>
+<li><strong>手写 <code>swap</code> 不冲突</strong>。题目3 的成员函数 <code>swap(int,int)</code> 和 <code>std::swap</code> 同名，但<strong>类作用域优先于命名空间</strong>，类内 <code>swap(i, j)</code> 一定解析到成员版本（实参是 <code>int</code>，正好匹配函数模板的替换失败也不发生），所以方法名按规范保持原样，语义一字未改。</li>
+<li><strong><code>pop()</code> 里的局部变量 <code>ans</code></strong> 遮蔽了静态数组 <code>ans[]</code>——Java 里也是这么遮蔽的，C++ 允许，按原样保留并加注释说明；<code>heap[0] = heap[--heapSize]</code> 这种「先自减再取」的写法两边语义一致。</li>
+<li><strong><code>char[] s/t</code> → <code>const string&amp;</code></strong>。题目5 原 Java 先 <code>toCharArray()</code> 再按下标访问，C++ 直接用 <code>const string&amp;</code> + <code>s.length()</code>，<code>s[j]</code>/<code>t[i+j]</code> 写法相同，省一份拷贝。</li>
+<li><strong>输入输出</strong>。原 Java 用 <code>BufferedReader + StreamTokenizer + PrintWriter</code>，C++ 用 <code>ios::sync_with_stdio(false); cin.tie(nullptr);</code> 的 <code>cin/cout</code> 等价；<code>while (in.nextToken() != TT_EOF)</code> → <code>while (cin &gt;&gt; C::n)</code>，天然支持多组数据直到 EOF。输出末尾用「前 n-1 个带空格 + 最后一个换行」保证行尾无多余空格。</li>
+<li><strong>数据范围全是 <code>int</code></strong>。本集所有量（n, m ≤ 2×10^5、入度 ≤ m、字母 26 种、<code>n*m</code> 只在复杂度里出现而不做乘法）都在 <code>int</code> 内，与 Java 的 <code>int</code> 完全对应，不需要 <code>long long</code>。</li>
+<li><strong><code>main</code> 一律用 <code>#ifndef NO_MAIN</code> 包住</strong>，这样 tests.cpp 才能 <code>#define NO_MAIN</code> 后 include 全部 7 个 cpp 而不会撞到多个 <code>main</code>；LeetCode 模式的两个文件本来就没有 main。</li>
+</ol>
+<h3>正确性验证</h3>
+<p>编译与运行（真跑过，<code>-Wall</code> 下 0 error、0 warning）：</p>
+<pre><code>g++ -std=c++17 -O2 -Wall Code01_CreateGraph.cpp            -o Code01.exe    # 有 main，直接链接
+g++ -std=c++17 -O2 -Wall Code02_TopoSortDynamicNowcoder.cpp -o Code02a.exe
+g++ -std=c++17 -O2 -Wall Code02_TopoSortStaticNowcoder.cpp  -o Code02b.exe
+g++ -std=c++17 -O2 -Wall Code03_TopoSortStaticLuogu.cpp     -o Code03.exe
+g++ -std=c++17 -O2 -Wall -c Code02_TopoSortDynamicLeetcode.cpp   # 无 main，只编译
+g++ -std=c++17 -O2 -Wall -c Code04_AlienDictionary.cpp
+g++ -std=c++17 -O2 -Wall -c Code05_StampingTheSequence.cpp
+g++ -std=c++17 -O2 -Wall tests.cpp -o tests.exe &amp;&amp; .\tests.exe   # all pass</code></pre>
+<p><code>tests.exe</code> 的实际输出：</p>
+<pre><code>Code01 ok
+Code02L ok
+Code02NCD ok
+Code02NCS ok
+Code03 ok
+Code04 ok
+Code05 ok
+all pass</code></pre>
+<p><a href="../cpp/class059/tests.cpp" target="_blank" rel="noopener">tests.cpp</a> 覆盖的检查（全部与「独立写的第二套实现」对拍，不拿被测代码自证）：</p>
+<table><thead><tr><th>题目</th><th>小数据对拍</th><th>大边界 / 交叉验证</th></tr></thead><tbody>
+<tr><td>Code01</td><td>500 组随机（n ≤ 10，有向弧 ≤ 20 / 无向边 ≤ 10），把三种结构的边集合各自拆成 multiset 与输入逐条比对；矩阵按「重边后写覆盖」的语义独立重算</td><td>n = 10 且有向 20 条弧、无向 10 条边（正好塞满 MAXM=21），校验 <code>cnt == 弧数 + 1</code>、<code>head[]</code> 无越界；空图建完后三种结构全清</td></tr>
+<tr><td>Code02L（LeetCode）</td><td>800 组随机（n ≤ 8，m ≤ 12），用独立 Kahn 判断可行性，可行时校验返回值是 1..n 的合法排列且每条边方向都对</td><td>自环必空；<code>n=2, [[0,1]]</code> 必须恰好 <code>[1,0]</code>；n = 2000 的链必须 <code>0..n-1</code>；n = 2000 的环必须空</td></tr>
+<tr><td>Code02NCD（牛客动态）</td><td>500 组随机（n ≤ 9，m ≤ 14），返回 <code>bool</code> 与独立 Kahn 比对，可行时校验拓扑序合法</td><td>n = 200000 的链必须输出 <code>1..n</code>；n = 200000 的环必须输出 <code>-1</code></td></tr>
+<tr><td>Code02NCS（牛客静态）</td><td>同上 500 组，走 <code>build/addEdge/topoSort</code> 的真实调用路径</td><td>同上两组 200000 规模，验证链式前向星版本与动态版结论一致</td></tr>
+<tr><td>Code03（洛谷）</td><td>600 组随机（n ≤ 6，边 ≤ 9），与「<strong>枚举所有拓扑序取字典序最小</strong>」的暴力对拍；另外把 1000 个随机数过一遍手写堆，验证 pop 出来严格升序</td><td>n = 100000 的链 → <code>1..n</code>；星形 <code>i→1</code> → <code>2,3,…,n,1</code>；倒链 <code>n→…→1</code> → <code>n..1</code>（堆连续下沉的最坏形态）</td></tr>
+<tr><td>Code04（火星）</td><td>800 组完全随机的单词表（1~4 种字母），与独立实现的「建约束 + Kahn 判环」比可行性；再 800 组「按随机真实字母序排好」的表，保证有解并校验返回值是合法字母排列</td><td>26 个字母各出现一次、按随机序排好 → 必须原样返回该序；100 个长度 20、按 <code>a&lt;b&lt;…&lt;z</code> 排好的串 → 与独立实现一致；前缀非法 <code>[&quot;abc&quot;,&quot;ab&quot;]</code> → <code>&quot;&quot;</code></td></tr>
+<tr><td>Code05（戳印）</td><td>3000 组随机（n ≤ 9，m ≤ n，字母表 {a,b}），与独立的「反向把能匹配的窗口抹成 <code>'?'</code>」贪心比可行性；1500 组「正向随机盖章生成 target」（保证全序列被覆盖）必须给出解</td><td>返回的序列一律做<strong>正向模拟</strong>：真的按顺序盖一遍必须得到 target，且次数 ≤ 10n；单字符印章 1000 长度、<code>m == n</code>、n = 1000 且印章 500、全 <code>'a'</code> 的大量等价窗口</td></tr>
+</tbody></table>
+<p>另外单独跑了四个 ACM 主程序，确认多组数据读取、<code>-1</code> 输出、行尾无多余空格、三种结构打印一致（前向星与邻接表顺序相反属预期）都正确；洛谷版喂 <code>3 3 / 3 1 / 3 2 / 1 2</code> 输出 <code>3 1 2</code>，正是字典序最小。</p>
+<h3>本集小结</h3>
+<ol>
+<li><strong>图的三种存法是同一件事的三个代价版本</strong>：矩阵用 O(n²) 空间换 O(1) 查边、邻接表用对象开销换灵活、链式前向星用裸数组换极致空间。本集的排序题全部落在链式前向星上，因为洛谷那道题「用别的建图方式会卡空间」——这不是风格偏好，是评测机的硬约束。</li>
+<li><strong>拓扑排序的全部内容就是四行</strong>：入度 0 入队 → 出队定序 → 松弛出边 → 数够不够 n。判环、输出任意序、输出字典序最小序，都只是在这四行上换容器（队列 / 小根堆）和换判定（<code>fill == n</code>）。</li>
+<li><strong>能判环是拓扑排序的副产品</strong>：环上的点永远等不到入度 0，于是 <code>fill &lt; n</code>。这个不变量比「DFS 三色标记」好写太多，本集所有判环都靠它。</li>
+<li><strong>换容器容易，换语义难</strong>。火星词典要把「排好序」翻译成「相邻两词第一处不同」，戳印序列要把「最后一次盖章」翻译成「窗口入度归零」，这两步建模才是题目的真身；拓扑排序只是最后二十行。尤其戳印序列，把「位置」和「窗口」当成两种点、把「位置被认领」当成删边，这个视角要记住。</li>
+<li><strong>移植时真正要动的地方只有三处</strong>：<code>queue</code> / <code>next</code> / <code>swap</code> 这类和 C++ 标准库撞名的标识符、<code>ArrayList&lt;int[]&gt;</code> 换成 <code>vector&lt;array&lt;int,N&gt;&gt;</code>、输入输出从 <code>StreamTokenizer</code> 换成关同步的 <code>cin</code>。算法结构一行没改——这也是这套转写能靠「暴力对拍 + 最大数据」验证通过的原因。</li>
+</ol></div><nav style="margin-top:34px;padding-top:14px;border-top:1px solid var(--line)"><a href="../路线.html">← 学习路线</a> <a href="class058.html">← 上一集</a> <a href="class060.html">下一集 →</a></nav></div></body></html>

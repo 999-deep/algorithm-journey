@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>189【必备】强连通分量（Tarjan）</title><style>:root{--bg:#fff;--fg:#1f2329;--mut:#8a939f;--line:#e4e7ec;--acc:#2f5bea}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f9;color:var(--fg);font:15px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.w{max-width:880px;margin:0 auto;background:var(--bg);padding:30px 34px 70px;min-height:100vh}
+nav{display:flex;gap:16px;font-size:13px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:22px;flex-wrap:wrap}
+nav a{color:var(--acc);text-decoration:none}
+nav a:hover{text-decoration:underline}
+h1{font-size:25px;margin:0 0 8px;line-height:1.4}
+h2{font-size:19px;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:20px 0 8px}
+h4{font-size:15px;margin:16px 0 6px}
+p{margin:8px 0}
+blockquote{margin:12px 0;padding:8px 16px;border-left:3px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:0 8px 8px 0}
+blockquote p{margin:4px 0}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:3px 0}
+code{background:#f1f3f6;border-radius:4px;padding:1px 5px;font-size:13px;font-family:Consolas,"Cascadia Code",monospace}
+pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0;font-size:13px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+th{background:#f8fafc}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--acc)}
+</style></head><body><div class="w"><nav><a href="../路线.html">← 学习路线</a> <a href="class188.html">← 上一集</a> <a href="class190.html">下一集 →</a></nav><div class="content"><h2>189【必备】强连通分量（Tarjan）</h2>
+<blockquote><strong>适用范围</strong>：C · ACM 省选 / 金牌 — 算法竞赛高级专题，ACM 金牌/省选，对机试和蓝桥没有加成</blockquote>
+<p>这一集只干一件事：在有向图里找强连通分量（SCC）。Tarjan 用 <code>dfn/low</code> 一个 dfs 把分量切出来，后面九道题都是「切完分量再数点什么」——数出度、数入度、取最小点权、判唯一拓扑层、判两个点是否同分量。顺带把「递归改迭代」的机械写法也过了一遍，因为 <code>n = 10^5</code> 的链状图在 java 里会把栈打爆。</p>
+<h3>文件索引</h3>
+<table><thead><tr><th>题目</th><th>平台 / 题号</th><th>C++ 文件</th><th>输入输出</th></tr></thead><tbody>
+<tr><td>强连通分量模版 1</td><td>洛谷 B3609</td><td><a href="../cpp/class189/Code01_SCC1.cpp" target="_blank" rel="noopener">Code01_SCC1.cpp</a>、<a href="../cpp/class189/Code01_SCC2.cpp" target="_blank" rel="noopener">Code01_SCC2.cpp</a></td><td>ACM：<code>n m</code> + <code>m</code> 条边；输出分量数 + 每个分量（升序，按首个点出现顺序）</td></tr>
+<tr><td>强连通分量模版 2</td><td>洛谷 U224391</td><td><a href="../cpp/class189/Code02_SCC1.cpp" target="_blank" rel="noopener">Code02_SCC1.cpp</a>、<a href="../cpp/class189/Code02_SCC2.cpp" target="_blank" rel="noopener">Code02_SCC2.cpp</a></td><td>ACM：同上；输出分量数 + 每行「大小 + 点编号」</td></tr>
+<tr><td>上白泽慧音</td><td>洛谷 P1726</td><td><a href="../cpp/class189/Code03_SCC1.cpp" target="_blank" rel="noopener">Code03_SCC1.cpp</a>、<a href="../cpp/class189/Code03_SCC2.cpp" target="_blank" rel="noopener">Code03_SCC2.cpp</a></td><td>ACM：<code>n m</code> + <code>m</code> 行 <code>a b t</code>（t=1 单向、t=2 双向）</td></tr>
+<tr><td>受欢迎的牛</td><td>洛谷 P2341</td><td><a href="../cpp/class189/Code04_PopularCow1.cpp" target="_blank" rel="noopener">Code04_PopularCow1.cpp</a>、<a href="../cpp/class189/Code04_PopularCow2.cpp" target="_blank" rel="noopener">Code04_PopularCow2.cpp</a></td><td>ACM：<code>n m</code> + 边表；输出一个数</td></tr>
+<tr><td>消息扩散</td><td>洛谷 P2002</td><td><a href="../cpp/class189/Code05_NewsSpread1.cpp" target="_blank" rel="noopener">Code05_NewsSpread1.cpp</a>、<a href="../cpp/class189/Code05_NewsSpread2.cpp" target="_blank" rel="noopener">Code05_NewsSpread2.cpp</a></td><td>ACM：<code>n m</code> + 边表；输出一个数</td></tr>
+<tr><td>校园网络</td><td>洛谷 P2812</td><td><a href="../cpp/class189/Code06_NetworkOfSchools1.cpp" target="_blank" rel="noopener">Code06_NetworkOfSchools1.cpp</a>、<a href="../cpp/class189/Code06_NetworkOfSchools2.cpp" target="_blank" rel="noopener">Code06_NetworkOfSchools2.cpp</a></td><td>ACM：<code>n</code> + 每点一行出边、以 0 结尾；输出两行</td></tr>
+<tr><td>间谍网络</td><td>洛谷 P1262</td><td><a href="../cpp/class189/Code07_Spy1.cpp" target="_blank" rel="noopener">Code07_Spy1.cpp</a>、<a href="../cpp/class189/Code07_Spy2.cpp" target="_blank" rel="noopener">Code07_Spy2.cpp</a></td><td>ACM：<code>n p</code> + <code>p</code> 行「点 价」+ <code>m</code> + 边表</td></tr>
+<tr><td>检查站</td><td>CF 427C</td><td><a href="../cpp/class189/Code08_Checkposts1.cpp" target="_blank" rel="noopener">Code08_Checkposts1.cpp</a>、<a href="../cpp/class189/Code08_Checkposts2.cpp" target="_blank" rel="noopener">Code08_Checkposts2.cpp</a></td><td>ACM：<code>n</code> + 点权 + <code>m</code> + 边表；输出「最小权和 方案数」</td></tr>
+<tr><td>任意两点都有路</td><td>洛谷 P10944</td><td><a href="../cpp/class189/Code09_HasPath1.cpp" target="_blank" rel="noopener">Code09_HasPath1.cpp</a>、<a href="../cpp/class189/Code09_HasPath2.cpp" target="_blank" rel="noopener">Code09_HasPath2.cpp</a></td><td>ACM：<code>t</code> 组，每组 <code>n m</code> + 边表；输出 Yes / No</td></tr>
+<tr><td>稳定婚姻</td><td>洛谷 P1407</td><td><a href="../cpp/class189/Code10_SafeMarriage1.cpp" target="_blank" rel="noopener">Code10_SafeMarriage1.cpp</a>、<a href="../cpp/class189/Code10_SafeMarriage2.cpp" target="_blank" rel="noopener">Code10_SafeMarriage2.cpp</a></td><td>ACM：<code>n</code> + <code>n</code> 行夫妻（女 男）+ <code>m</code> + <code>m</code> 行暧昧（女 男）</td></tr>
+</tbody></table>
+<blockquote>每个题目都有两个文件：<code>*1</code> 是转写自 java 的版本（含递归 <code>tarjan1</code> 和迭代 <code>tarjan2</code>，<code>main</code> 调迭代版），<code>*2</code> 是原 java 里那段整块注释掉的作者 C++ 版（纯递归），保留下来当对照。</blockquote>
+<hr>
+<h3>一、强连通分量模版 1（Code01_SCC1 / SCC2）</h3>
+<p><strong>题意</strong>：洛谷 B3609。有向图可能有重边和自环，输出 SCC 个数；每个分量占一行，分量内节点按编号升序输出，分量之间按「1 号点所在分量、2 号点所在分量……若已输出则跳过」的顺序。</p>
+<p><strong>核心思想</strong>：一次 dfs 用 <code>dfn</code>（时间戳）和 <code>low</code>（能绕回的最小时间戳）划分量。<code>dfn[u] == low[u]</code> 说明 <code>u</code> 是这个分量的「头」，此时把栈里 <code>u</code> 以上（含 <code>u</code>）的点全弹出来，它们就是同一个分量。</p>
+<p><strong>关键代码</strong>：</p>
+<pre><code>static void tarjan1(int u) {
+    dfn[u] = low[u] = ++cntd;
+    sta[++top] = u;
+    for (int e = head[u]; e &gt; 0; e = nxt[e]) {
+        int v = to[e];
+        if (dfn[v] == 0) {                 // 树边
+            tarjan1(v);
+            low[u] = min(low[u], low[v]);
+        } else if (belong[v] == 0) {       // 回边，且 v 还在栈里
+            low[u] = min(low[u], dfn[v]);
+        }
+    }
+    if (dfn[u] == low[u]) {
+        sccCnt++;
+        sccl[sccCnt] = idx + 1;
+        int pop;
+        do {
+            pop = sta[top--];
+            belong[pop] = sccCnt;
+            sccArr[++idx] = pop;
+        } while (pop != u);
+        sccr[sccCnt] = idx;
+    }
+}</code></pre>
+<p>输出时用 <code>sccArr + sccl[i]</code> 到 <code>sccArr + sccr[i]</code> 这一段，<code>sort</code> 一遍就是分量内部升序；再按 <code>i = 1..n</code> 扫 <code>belong[i]</code> 首次出现打印，天然满足「分量之间按首点编号」的要求。</p>
+<p><strong>迭代版（<code>tarjan2</code>）怎么改</strong>：模拟递归栈，每个栈帧存 <code>(u, status, e)</code>。<code>status = -1</code> 是刚进点，做初始化和 <code>e = head[u]</code>；<code>status = 0</code> 表示「儿子刚跑完」，回来合并 <code>low[v]</code>；<code>status = 1</code> 表示「这个儿子 dfn 不为 0」，直接合并 <code>dfn[v]</code>。每个分支做完都把 <code>e = nxt[e]</code> 往后挪，<code>e == 0</code> 时判头收分量。</p>
+<p><strong>复杂度</strong>：<code>O(n + m)</code> 时间，<code>O(n + m)</code> 空间（<code>MAXN = 10001</code>、<code>MAXM = 100001</code>）。</p>
+<p><strong>易错点</strong>：</p>
+<ul>
+<li>回边判断必须是 <code>belong[v] == 0</code>，不是 <code>dfn[v] != 0</code>。已经确定了分量的点是「弃边」，拿它更新 <code>low</code> 会把分量划小。</li>
+<li><code>do-while</code> 至少弹一次，别写成 <code>while</code>，否则 <code>u</code> 自己弹不出来。</li>
+<li>排序要在收完所有分量之后统一做，边收边排下标会乱。</li>
+</ul>
+<hr>
+<h3>二、强连通分量模版 2（Code02_SCC1 / SCC2）</h3>
+<p><strong>题意</strong>：洛谷 U224391。和上一题同图同算法，只是输出改成「先输出分量数，再每行输出 <code>大小</code> 和分量内的点（顺序随意）」。</p>
+<p><strong>核心思想</strong>：多维护一个 <code>sccSiz[]</code>，在 <code>do-while</code> 里 <code>sccSiz[sccCnt]++</code> 即可。转写时直接按 tarjan 的弹出顺序输出，不需要排序。</p>
+<p><strong>关键代码</strong>：</p>
+<pre><code>if (dfn[u] == low[u]) {
+    sccCnt++;
+    sccl[sccCnt] = idx + 1;
+    int pop;
+    do {
+        pop = sta[top--];
+        belong[pop] = sccCnt;
+        sccArr[++idx] = pop;
+        sccSiz[sccCnt]++;
+    } while (pop != u);
+    sccr[sccCnt] = idx;
+}</code></pre>
+<p><strong>复杂度</strong>：<code>O(n + m)</code>；<code>MAXN = 50001</code>、<code>MAXM = 100001</code>。</p>
+<p><strong>易错点</strong>：</p>
+<ul>
+<li>这题允许任意顺序，别看到自己输出 <code>6 5 4</code> 就以为错了去加排序，加了反而多做活。</li>
+<li>两题的 <code>MAXN/MAXM</code> 不同（1e4/1e5 与 5e4/1e5），换题一定把常量一起改。</li>
+</ul>
+<hr>
+<h3>三、上白泽慧音（Code03_SCC1 / SCC2）</h3>
+<p><strong>题意</strong>：洛谷 P1726。<code>n</code> 个点 <code>m</code> 条路，<code>t = 1</code> 是单向 <code>a → b</code>，<code>t = 2</code> 是双向。求最大的绝对连通区域（就是最大的 SCC）：先输出点数，再按编号升序输出这些点；若有多个同样大的，取字典序最小的。</p>
+<p><strong>核心思想</strong>：<code>t = 2</code> 就正反各连一条边，把无向化成有向；然后 tarjan 求 <code>sccSiz</code>，取 <code>largest = max sccSiz[i]</code>。字典序最小不用真的比较集合：从 <code>i = 1</code> 往大扫，找到第一个 <code>sccSiz[belong[i]] == largest</code> 的分量，它的最小点号就是全局最小，从 <code>i</code> 往后把同分量的点输出即可。</p>
+<p><strong>关键代码</strong>：</p>
+<pre><code>int largest = 0;
+for (int i = 1; i &lt;= sccCnt; i++) {
+    largest = max(largest, sccSiz[i]);
+}
+cout &lt;&lt; largest &lt;&lt; '\n';
+for (int i = 1; i &lt;= n; i++) {
+    if (sccSiz[belong[i]] == largest) {
+        int scc = belong[i];
+        for (int j = i; j &lt;= n; j++) {
+            if (belong[j] == scc) cout &lt;&lt; j &lt;&lt; ' ';
+        }
+        break;
+    }
+}</code></pre>
+<p><strong>复杂度</strong>：<code>O(n + m)</code>；<code>n ≤ 5000</code>、<code>m ≤ 5×10^4</code>。</p>
+<p><strong>易错点</strong>：</p>
+<ul>
+<li>字典序比较的是「升序排列后的第一个不同元素」，因为从 1 开始扫，谁先撞上最大的分量谁就赢，这个贪心是成立的（后面分量的首点只会更大）。</li>
+<li>双向边别只加一条，<code>t == 2</code> 要 <code>addEdge(a,b); addEdge(b,a);</code>。</li>
+<li>输出末尾多一个空格是允许的，但别漏换行。</li>
+</ul>
+<hr>
+<h3>四、受欢迎的牛（Code04_PopularCow1 / PopularCow2）</h3>
+<p><strong>题意</strong>：洛谷 P2341。<code>n</code> 头牛，<code>m</code> 条「A 喜欢 B」，喜欢关系可传递。问有多少头牛被所有牛喜欢（每头牛喜欢自己）。</p>
+<p><strong>核心思想</strong>：缩点后是 DAG。若 DAG 里<strong>恰有一个</strong>出度为 0 的分量，那个分量里的所有牛都能被到达，答案就是它的 <code>sccSiz</code>；出度为 0 的分量多于一个，这些分量互相到不了，答案 0。</p>
+<p><strong>关键代码</strong>：</p>
+<pre><code>for (int i = 1; i &lt;= m; i++) {
+    int scc1 = belong[a[i]], scc2 = belong[b[i]];
+    if (scc1 != scc2) outdegree[scc1]++;
+}
+int num = 0, siz = 0;
+for (int i = 1; i &lt;= sccCnt; i++) {
+    if (outdegree[i] == 0) {
+        num++;
+        siz = sccSiz[i];
+    }
+    if (num &gt; 1) { siz = 0; break; }
+}
+cout &lt;&lt; siz &lt;&lt; '\n';</code></pre>
+<p><strong>复杂度</strong>：<code>O(n + m)</code>；<code>n ≤ 10^4</code>、<code>m ≤ 5×10^4</code>。</p>
+<p><strong>易错点</strong>：</p>
+<ul>
+<li>重边会让 <code>outdegree</code> 重复加，但这里只判「是否为 0」，重复不影响答案，所以作者没去重。</li>
+<li>别用入度：入度为 0 的分量是「源头」，那是下一题的消息扩散。</li>
+<li><code>num &gt; 1</code> 时直接把 <code>siz</code> 清 0 再 break，不能只 break 忘了清零。</li>
+</ul>
+<hr>
+<h3>五、消息扩散（Code05_NewsSpread1 / NewsSpread2）</h3>
+<p><strong>题意</strong>：洛谷 P2002。<code>n</code> 个城市、<code>m</code> 条单向消息路径，求最少让几个城市发消息，才能让所有城市都收到。</p>
+<p><strong>核心思想</strong>：同一个 SCC 里信息互通，缩点后是 DAG。DAG 里入度为 0 的分量没有上游，必须自己发一次；其余分量都能从某个入度 0 的分量传过来。所以答案就是<strong>缩点后入度为 0 的分量个数</strong>。</p>
+<p><strong>关键代码</strong>：</p>
+<pre><code>for (int i = 1; i &lt;= m; i++) {
+    int scc1 = belong[a[i]], scc2 = belong[b[i]];
+    if (scc1 != scc2) indegree[scc2]++;
+}
+int ans = 0;
+for (int i = 1; i &lt;= sccCnt; i++) {
+    if (indegree[i] == 0) ans++;
+}
+cout &lt;&lt; ans &lt;&lt; '\n';</code></pre>
+<p><strong>复杂度</strong>：<code>O(n + m)</code>；<code>n ≤ 10^5</code>、<code>m ≤ 5×10^5</code>。原 java 这里只留了迭代版 <code>tarjan2</code>，注释也写了「链状图递归会爆栈」，C++ 里递归版同样危险（10 万层），所以统一走迭代。</p>
+<p><strong>易错点</strong>：</p>
+<ul>
+<li><code>n = 10^5</code> 时递归深度可能到 10 万，java 直接 <code>StackOverflowError</code>，C++ 也会爆栈，必须用迭代 <code>tarjan2</code>。</li>
+<li>缩点统计时先判 <code>scc1 != scc2</code>，自环不能让入度变 1。</li>
+</ul>
+<hr>
+<h3>六、校园网络（Code06_NetworkOfSchools1 / NetworkOfSchools2）</h3>
+<p><strong>题意</strong>：洛谷 P2812。输入按点给邻接表（每行若干出点，以 0 结尾）。两问：① 至少选几个学校放软件，能让所有学校都拿到；② 至少加几条边，能让全图强连通。</p>
+<p><strong>核心思想</strong>：① = 入度 0 的分量数。② = <code>max(入零数, 出零数)</code>，把出零连到入零逐个接上即可。特判：图本来就一个分量时答案是 <code>1</code> 和 <code>0</code>。</p>
+<p><strong>关键代码</strong>：</p>
+<pre><code>if (sccCnt == 1) {
+    cout &lt;&lt; &quot;1&quot; &lt;&lt; '\n';
+    cout &lt;&lt; &quot;0&quot; &lt;&lt; '\n';
+} else {
+    for (int i = 1; i &lt;= m; i++) {
+        int scc1 = belong[a[i]], scc2 = belong[b[i]];
+        if (scc1 != scc2) { outdegree[scc1]++; indegree[scc2]++; }
+    }
+    int outZero = 0, inZero = 0;
+    for (int i = 1; i &lt;= sccCnt; i++) {
+        if (outdegree[i] == 0) outZero++;
+        if (indegree[i] == 0) inZero++;
+    }
+    cout &lt;&lt; inZero &lt;&lt; '\n';
+    cout &lt;&lt; max(outZero, inZero) &lt;&lt; '\n';
+}</code></pre>
+<p><strong>复杂度</strong>：<code>O(n + m)</code>；<code>n ≤ 10^4</code>、<code>m ≤ 5×10^4</code>。</p>
+<p><strong>易错点</strong>：</p>
+<ul>
+<li>输入是「按点读，直到 0」，要用 <code>cin &gt;&gt; x; while (x != 0) {...; cin &gt;&gt; x;}</code>，别按 <code>m</code> 读。</li>
+<li>唯一分量的特判不能漏：不特判的话 <code>inZero = outZero = 1</code>，第二问会错答 1（正解 0）。</li>
+</ul>
+<hr>
+<h3>七、间谍网络（Code07_Spy1 / Spy2）</h3>
+<p><strong>题意</strong>：洛谷 P1262。<code>n</code> 个间谍，能贿赂的给价格，<code>m</code> 条单向「A 掌握 B 的证据」。问能否控制所有人：不能则输出 <code>NO</code> 和编号最小的失控者；能则输出 <code>YES</code> 和最小花费。</p>
+<p><strong>核心思想</strong>：只从<strong>能贿赂的点</strong>出发做 tarjan（不能买的点不可能当扩散源头）。结束后若存在 <code>belong[i] == 0</code>，说明这个点从未被任何可买点波及，按编号升序找第一个就是答案。否则每个分量记 <code>minVal</code>，缩点后入度为 0 的分量没人能传进来，必须买，求和。</p>
+<p><strong>关键代码</strong>：</p>
+<pre><code>for (int i = 1; i &lt;= n; i++) {
+    if (cost[i] != INF &amp;&amp; dfn[i] == 0) tarjan(i);
+}
+bool check = true;
+int ans = 0;
+for (int i = 1; i &lt;= n; i++) {
+    if (belong[i] == 0) { check = false; ans = i; break; }
+}
+if (!check) {
+    cout &lt;&lt; &quot;NO&quot; &lt;&lt; '\n' &lt;&lt; ans &lt;&lt; '\n';
+} else {
+    for (int i = 1; i &lt;= m; i++) {
+        int scc1 = belong[a[i]], scc2 = belong[b[i]];
+        if (scc1 != scc2) indegree[scc2]++;
+    }
+    for (int i = 1; i &lt;= sccCnt; i++) {
+        if (indegree[i] == 0) ans += minVal[i];
+    }
+    cout &lt;&lt; &quot;YES&quot; &lt;&lt; '\n' &lt;&lt; ans &lt;&lt; '\n';
+}</code></pre>
+<p><strong>复杂度</strong>：<code>O(n + m)</code>；<code>n ≤ 3000</code>、<code>m ≤ 8000</code>。</p>
+<p><strong>易错点</strong>：</p>
+<ul>
+<li><code>INF</code> 取 <code>10^9 + 1</code> 而不是 <code>INT_MAX</code>，因为后面要做 <code>min</code> 和加和。</li>
+<li>不能从所有点起 tarjan：从不可贿赂的点起，会把「够不到源头」的分量也算成已控制，<code>NO</code> 就判不出来了。</li>
+<li>输出 <code>NO</code> 时立刻 return 0，别继续算花费。</li>
+</ul>
+<hr>
+<h3>八、检查站（Code08_Checkposts1 / Checkposts2）</h3>
+<p><strong>题意</strong>：CF 427C。<code>n</code> 个点各有花费，<code>m</code> 条有向边。每个 SCC 至少要选一个点建检查站（保证任意点都能到本分量的站），求最小总花费、以及取到最小花费的方案数（模 <code>10^9+7</code>）。</p>
+<p><strong>核心思想</strong>：分量之间互不影响。每个分量独立取最小点权 <code>minVal</code>，方案数是「等于最小值的点数」<code>minCnt</code>。总和相加、方案数相乘。</p>
+<p><strong>关键代码</strong>：</p>
+<pre><code>// tarjan 收分量时顺便更新
+if (cost[pop] &lt; minVal[sccCnt]) {
+    minVal[sccCnt] = cost[pop];
+    minCnt[sccCnt] = 1;
+} else if (cost[pop] == minVal[sccCnt]) {
+    minCnt[sccCnt]++;
+}
+...
+long long ans1 = 0, ans2 = 1;
+for (int i = 1; i &lt;= sccCnt; i++) {
+    ans1 += minVal[i];
+    ans2 = (ans2 * minCnt[i]) % MOD;
+}
+cout &lt;&lt; ans1 &lt;&lt; ' ' &lt;&lt; ans2 &lt;&lt; '\n';</code></pre>
+<p><strong>复杂度</strong>：<code>O(n + m)</code>；<code>n ≤ 10^5</code>、<code>m ≤ 3×10^5</code>。</p>
+<p><strong>易错点</strong>：</p>
+<ul>
+<li><code>ans1</code> 用 <code>long long</code>：<code>n</code> 个点、点权 <code>10^9</code>，int 会溢出。</li>
+<li>乘法每步取模，别攒到最后。</li>
+<li><code>minCnt</code> 在「严格小于」时重置为 1，等于是加一，别写成 <code>minCnt[sccCnt] = 1</code> 覆盖掉。</li>
+</ul>
+<hr>
+<h3>九、任意两点都有路（Code09_HasPath1 / HasPath2）</h3>
+<p><strong>题意</strong>：洛谷 P10944。多组数据。若任意两点 <code>u, v</code> 满足「<code>u</code> 能到 <code>v</code>」或「<code>v</code> 能到 <code>u</code>」，称这对点有路。判断整张图任意两点是否都有路。</p>
+<p><strong>核心思想</strong>：缩点后是 DAG，要求 DAG 上<strong>层层只有一个点</strong>——即拓扑序唯一。队列里同一时刻存在两个点，它们互不可达，直接 <code>No</code>。</p>
+<p><strong>关键代码</strong>：</p>
+<pre><code>static void condense() {
+    cntg = 0;
+    for (int i = 1; i &lt;= sccCnt; i++) head[i] = 0;
+    for (int i = 1; i &lt;= m; i++) {
+        int scc1 = belong[a[i]], scc2 = belong[b[i]];
+        if (scc1 != scc2) { indegree[scc2]++; addEdge(scc1, scc2); }
+    }
+}
+static bool topo() {
+    int l = 1, r = 0;
+    for (int i = 1; i &lt;= sccCnt; i++) if (indegree[i] == 0) que[++r] = i;
+    while (l &lt;= r) {
+        if (r - l + 1 &gt; 1) return false;   // 这一层有两个点，互不可达
+        int u = que[l++];
+        for (int e = head[u]; e &gt; 0; e = nxt[e]) {
+            int v = to[e];
+            if (--indegree[v] == 0) que[++r] = v;
+        }
+    }
+    return true;
+}</code></pre>
+<p><strong>复杂度</strong>：<code>O(n + m)</code> 每组；<code>n ≤ 1000</code>、<code>m ≤ 6000</code>。</p>
+<p><strong>易错点</strong>：</p>
+<ul>
+<li><code>condense()</code> 里 <code>cntg</code> 归零、<code>head[1..sccCnt]</code> 清空，但 <code>head</code> 只清到新点数，别越界也别漏清。</li>
+<li>多组数据要重置 <code>cntg / cntd / sccCnt / top</code>，以及 <code>head / dfn / belong / indegree</code>；漏一个，答案就会串组。</li>
+<li>「同一层点数 &gt; 1 就 No」等价于拓扑序唯一，用 <code>r - l + 1</code> 判，别只看队列总长。</li>
+</ul>
+<hr>
+<h3>十、稳定婚姻（Code10_SafeMarriage1 / Marriage2）</h3>
+<p><strong>题意</strong>：洛谷 P1407。<code>n</code> 对夫妻、<code>m</code> 对旧情。若第 <code>i</code> 对离婚后，<code>2n</code> 个人还能重新配成 <code>n</code> 对（每对都可由夫妻或旧情组成），这对婚姻就不安全。逐对输出 <code>Unsafe</code> / <code>Safe</code>。</p>
+<p><strong>核心思想</strong>：夫妻边连 <code>女 → 男</code>，旧情边连 <code>男 → 女</code>。一对夫妻不安全 ⇔ 这对夫妻的两个点在同一个 SCC（顺着丈夫去找旧情人、再顺着她的婚姻回去，绕成一圈就能换配偶）。名字用哈希表映射成点号。</p>
+<p><strong>关键代码</strong>：</p>
+<pre><code>for (int i = 1; i &lt;= n; i++) {
+    cin &gt;&gt; girl &gt;&gt; boy;
+    a[i] = ++cntn; b[i] = ++cntn;
+    nameId[girl] = a[i]; nameId[boy] = b[i];
+    addEdge(a[i], b[i]);              // 夫妻：女 → 男
+}
+cin &gt;&gt; m;
+for (int i = 1; i &lt;= m; i++) {
+    cin &gt;&gt; girl &gt;&gt; boy;
+    addEdge(nameId[boy], nameId[girl]);   // 旧情：男 → 女
+}
+for (int i = 1; i &lt;= cntn; i++) if (dfn[i] == 0) tarjan(i);
+for (int i = 1; i &lt;= n; i++) {
+    cout &lt;&lt; (belong[a[i]] == belong[b[i]] ? &quot;Unsafe&quot; : &quot;Safe&quot;) &lt;&lt; '\n';
+}</code></pre>
+<p><strong>复杂度</strong>：<code>O(n + m)</code>；<code>n ≤ 4000</code>、<code>m ≤ 20000</code>，点数 <code>2n ≤ 8000</code>。</p>
+<p><strong>易错点</strong>：</p>
+<ul>
+<li>边的方向是这题的灵魂：夫妻女→男、旧情男→女，方向反了就判反。</li>
+<li>名字只含大小写字母、互不相同，<code>unordered_map&lt;string,int&gt;</code> 够用；别把 <code>a</code> 数组当成点号用。</li>
+<li><code>MAXN = 10001</code> 要覆盖 <code>2n</code>（8000），<code>MAXM = 30001</code> 要覆盖 <code>n + m</code>（24000）。</li>
+</ul>
+<hr>
+<h3>C++ 移植要点</h3>
+<ol>
+<li><strong>链式前向星</strong>：原 java 用 <code>head/nxt/to</code> 数组，C++ 一一对应；全部 <code>inline static</code>，<code>addEdge(u, v)</code> 不返回、只管边号自增。</li>
+<li><strong><code>&gt; &gt; &gt;</code> 与 <code>&gt;&gt;&gt;</code></strong>：本集没有位运算，<code>&gt;&gt;&gt;</code> 的坑不存在；但「无符号」的习惯要留着——点权相加、方案数相乘全用 <code>long long</code>。</li>
+<li><strong>递归改迭代</strong>：<code>tarjan2</code> 用 <code>(u, status, e)</code> 三元组栈。<code>status = -1 / 0 / 1</code> 分别对应「刚进点 / 儿子回来合并 <code>low[v]</code> / 儿子已访问合并 <code>dfn[v]</code>」，递归版 <code>for</code> 里的两个分支原样搬进状态机即可，逻辑没变。</li>
+<li><strong>栈上不要放大数组</strong>：<code>head/nxt/to/dfn/low/belong/sta</code> 全部是结构体里的 <code>inline static</code>（相当于全局区），<code>n = 10^5</code> 也稳。</li>
+<li><strong><code>HashMap&lt;String,Integer&gt;</code> → <code>unordered_map&lt;string,int&gt;</code></strong>：稳定婚姻用它把名字映射成 1..2n。</li>
+<li><strong>输入输出</strong>：<code>FastReader</code> / <code>StreamTokenizer + PrintWriter</code> → <code>ios::sync_with_stdio(false); cin.tie(nullptr);</code>，<code>P2002</code>、<code>CF427C</code> 这类 <code>10^5</code> 边的题必须加。</li>
+<li><strong>多组数据重置</strong>：只有 <code>Code09</code> 是多组，<code>main</code> 里每组把 <code>cntg/cntd/sccCnt/top</code> 归零并清 <code>head/dfn/belong/indegree</code>。</li>
+<li><strong>每个文件都能单独编译</strong>：<code>main</code> 包在 <code>#ifndef NO_MAIN</code> 里，方便以后拼 <code>tests.cpp</code>；提交时把 <code>struct</code> 名改成 <code>Main</code>。</li>
+</ol>
+<h3>正确性验证</h3>
+<p>没有官方样例落在手边，全部用<strong>手算过的自造小数据</strong>跑（不是官方样例），<code>-std=c++17 -Wall -O2</code> 编译 0 warning，运行结果与手算一致：</p>
+<ul>
+<li><code>Code01/Code02</code>：6 点 8 边（<code>1↔3↔2</code> 环 + <code>4→5→6→4</code> 环 + <code>6→5</code> 重边）→ 两个分量 <code>{1,2,3}</code>、<code>{4,5,6}</code>；<code>Code01</code> 升序输出 <code>1 2 3</code> / <code>4 5 6</code>，<code>Code02</code> 输出大小 3 加弹出序 <code>6 5 4</code> / <code>2 3 1</code>。另测 <code>1 1</code> 自环 → <code>1</code> / <code>1</code>，两点单边 → 两个单点分量。</li>
+<li><code>Code03</code>：<code>6 6</code>，<code>1→2→3→4→5→6</code> 再 <code>6-4</code> 双向 → 最大分量 <code>3</code> / <code>4 5 6</code>。</li>
+<li><code>Code04</code>：<code>3 3</code>，<code>1↔2</code>、<code>2→3</code> → 出度 0 的唯一分量是 <code>{3}</code>，答案 <code>1</code>。</li>
+<li><code>Code05</code>：<code>4 3</code>，<code>1→2</code>、<code>2↔3</code> → 入度 0 的分量 <code>{1}</code>、<code>{4}</code>，答案 <code>2</code>。</li>
+<li><code>Code06</code>：<code>3</code> 行 <code>2 3 0 / 3 0 / 0</code> → 非强连通，<code>1</code> 和 <code>1</code>；<code>2 0 / 3 0 / 1 0</code> 成环 → 单分量特判 <code>1</code> 和 <code>0</code>。</li>
+<li><code>Code07</code>：<code>3 1</code>、买 <code>1</code> 花 10、边 <code>1→2→3</code> → <code>YES 10</code>；同样买点、无边 → <code>NO 2</code>（点 2 最小失控）。</li>
+<li><code>Code08</code>：<code>3</code> 个点权 <code>1 1 5</code>、边 <code>1↔2</code> → <code>6 2</code>（分量 <code>{1,2}</code> 取 1 有两种选法，<code>{3}</code> 取 5 一种）。</li>
+<li><code>Code09</code>：两组：<code>1→2→3</code> 链 → <code>Yes</code>；<code>1→2</code>、<code>1→3</code>（缩点后同一层两点）→ <code>No</code>。</li>
+<li><code>Code10</code>：夫妻 <code>A-B / C-D</code>，旧情 <code>C-B / A-D</code> 成环 → 两对都 <code>Unsafe</code>；只加 <code>A-D</code> 一条旧情不成环 → 两对都 <code>Safe</code>。</li>
+</ul>
+<h3>本集小结</h3>
+<ul>
+<li><strong>Tarjan</strong>：<code>dfn/low</code> + 栈，<code>dfn[u] == low[u]</code> 时弹栈收分量；回边更新条件里的 <code>belong[v] == 0</code> 是这份代码最容易被改错的一行。</li>
+<li><strong>缩点后的五种问法</strong>：出零唯一 → 受欢迎的牛；入零个数 → 消息扩散；入零/出零取 max → 校园网络；入零分量最小权求和 → 间谍网络；每分量最小权求和 + 方案数相乘 → 检查站。</li>
+<li><strong>拓扑序唯一</strong> → 任意两点都有路；<strong>同分量判等</strong> → 稳定婚姻。</li>
+<li>递归深度到 <code>10^5</code> 必须换 <code>tarjan2</code> 的迭代写法，三元组栈的状态机照抄递归的两个分支就不会错。</li>
+<li>十道题共用同一套 <code>head/nxt/to</code> + <code>dfn/low/belong/sta</code>，真正的差别只在「收完分量之后数什么」。</li>
+</ul></div><nav style="margin-top:34px;padding-top:14px;border-top:1px solid var(--line)"><a href="../路线.html">← 学习路线</a> <a href="class188.html">← 上一集</a> <a href="class190.html">下一集 →</a></nav></div></body></html>

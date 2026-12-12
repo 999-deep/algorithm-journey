@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>155【挺难】左偏树和懒更新、可持久化左偏树、k短路问题</title><style>:root{--bg:#fff;--fg:#1f2329;--mut:#8a939f;--line:#e4e7ec;--acc:#2f5bea}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f9;color:var(--fg);font:15px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.w{max-width:880px;margin:0 auto;background:var(--bg);padding:30px 34px 70px;min-height:100vh}
+nav{display:flex;gap:16px;font-size:13px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:22px;flex-wrap:wrap}
+nav a{color:var(--acc);text-decoration:none}
+nav a:hover{text-decoration:underline}
+h1{font-size:25px;margin:0 0 8px;line-height:1.4}
+h2{font-size:19px;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:20px 0 8px}
+h4{font-size:15px;margin:16px 0 6px}
+p{margin:8px 0}
+blockquote{margin:12px 0;padding:8px 16px;border-left:3px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:0 8px 8px 0}
+blockquote p{margin:4px 0}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:3px 0}
+code{background:#f1f3f6;border-radius:4px;padding:1px 5px;font-size:13px;font-family:Consolas,"Cascadia Code",monospace}
+pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0;font-size:13px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+th{background:#f8fafc}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--acc)}
+</style></head><body><div class="w"><nav><a href="../路线.html">← 学习路线</a> <a href="class154.html">← 上一集</a> <a href="class156.html">下一集 →</a></nav><div class="content"><h2>155【挺难】左偏树和懒更新、可持久化左偏树、k短路问题</h2>
+<blockquote><strong>适用范围</strong>：C · ACM 省选 / 金牌 — 有序表全家（AVL、跳表、替罪羊、Treap、Splay），省选级，蓝桥和机试都用不到</blockquote>
+<p>154 集把左偏树的 <code>merge</code> 讲完了，这一集往上加三样东西：<strong>懒标记</strong>（整堆加减乘，堆顶还得多带着标签）、</p>
+<p><strong>可持久化</strong>（每次 merge/pop 都 clone 新节点，旧版本一个指针都不动）、<strong>k 短路</strong>（拿可持久化左偏树</p>
+<p>维护「每条最短路树路径上所有可换的非树边」，把一个&quot;枚举所有路径&quot;的问题变成&quot;在一棵堆上按代价有序展开&quot;）。</p>
+<p>五个文件正好是三层：Code01 考懒标记 + 自底向上合并，Code02 再叠一个并查集和全局标记，</p>
+<p>Code03 是可持久化的裸模版（带对数器），Code04 和 Code05 是可持久化左偏树的两个经典用法。</p>
+<p>本集所有题都是<strong>洛谷 ACM 模式</strong>（自己读输入），只有 Code03 是自测程序（没有输入，内部随机对拍）。</p>
+<h3>文件索引</h3>
+<table><thead><tr><th>题目</th><th>平台</th><th>C++ 文件</th><th>输入输出</th></tr></thead><tbody>
+<tr><td>城池攻占</td><td>洛谷 P3261</td><td><a href="../cpp/class155/Code01_CityCapture1.cpp" target="_blank" rel="noopener">Code01_CityCapture1.cpp</a>、<a href="../cpp/class155/Code01_CityCapture2.cpp" target="_blank" rel="noopener">Code01_CityCapture2.cpp</a></td><td>首行 <code>n m</code>；接着 n 行，第 1 行只有 <code>h1</code>，第 i(≥2) 行 <code>hi fai ai vi</code>；再 m 行 <code>si ci</code>。输出 n 行「每个城市牺牲的骑士数」+ m 行「每个骑士攻占的城市数」</td></tr>
+<tr><td>棘手的操作</td><td>洛谷 P3273</td><td><a href="../cpp/class155/Code02_TrickyOperation1.cpp" target="_blank" rel="noopener">Code02_TrickyOperation1.cpp</a>、<a href="../cpp/class155/Code02_TrickyOperation2.cpp" target="_blank" rel="noopener">Code02_TrickyOperation2.cpp</a></td><td><code>n</code>、n 个数、<code>m</code>、m 行操作：<code>U x y</code> / <code>A1 x v</code> / <code>A2 x v</code> / <code>A3 v</code> / <code>F1 x</code> / <code>F2 x</code> / <code>F3</code>。四种 F 各输出一行</td></tr>
+<tr><td>可持久化左偏树（对数器）</td><td>无平台，自测</td><td><a href="../cpp/class155/Code03_PersistentLeftistTree1.cpp" target="_blank" rel="noopener">Code03_PersistentLeftistTree1.cpp</a>、<a href="../cpp/class155/Code03_PersistentLeftistTree2.cpp" target="_blank" rel="noopener">Code03_PersistentLeftistTree2.cpp</a></td><td>无输入。内部随机造 10000 个版本（<code>treeAdd</code> / <code>treeMerge</code> / <code>treePop</code>），每步和 <code>priority_queue</code> 暴力对拍，打印「测试开始 / 测试结束」</td></tr>
+<tr><td>Y的积木</td><td>洛谷 P2409</td><td><a href="../cpp/class155/Code04_Blocks1.cpp" target="_blank" rel="noopener">Code04_Blocks1.cpp</a>、<a href="../cpp/class155/Code04_Blocks2.cpp" target="_blank" rel="noopener">Code04_Blocks2.cpp</a></td><td><code>n k</code>；接着 n 行，每行先是 <code>mi</code> 再是 mi 个数。输出累加和前 k 小的方案值（空格隔开）</td></tr>
+<tr><td>k短路 / 魔法猪学院</td><td>洛谷 P2483</td><td><a href="../cpp/class155/Code05_KShortestPath1.cpp" target="_blank" rel="noopener">Code05_KShortestPath1.cpp</a>、<a href="../cpp/class155/Code05_KShortestPath2.cpp" target="_blank" rel="noopener">Code05_KShortestPath2.cpp</a></td><td><code>n m money</code>（money 是实数）；再 m 行 <code>u v w</code>（w 实数）。输出最多能旅行几次</td></tr>
+</tbody></table>
+<blockquote>每题的 <code>*2.cpp</code> 与原 java 里同名 <code>*2.java</code> 对应：那份 java 全文只有 <code>package class155;</code> 一行，</blockquote>
+<blockquote>其余是<strong>被注释掉的 C++ 参考实现</strong>，转写时按它恢复成了可编译的第二版本。两版算法逐行一致，只差写法。</blockquote>
+<h3>题目1 城池攻占（P3261）</h3>
+<p><strong>题意</strong>：城市是一棵树，<code>belong[i] &lt; i</code>，1 号是根；每个城市有防御值 <code>defend[i]</code>，</p>
+<p>2..n 号城市额外有奖励 <code>(type, gain)</code>：<code>type=0</code> 攻击力加 <code>gain</code>，<code>type=1</code> 攻击力乘 <code>gain</code>。</p>
+<p>m 个骑士各有攻击力和出发城市，攻不下当前城市就死在这里，攻下就领奖励继续打父亲。</p>
+<p>最后要输出：每个城市牺牲了几个骑士，每个骑士一共攻占了几座城市。</p>
+<p><strong>思路（老师的关键一步）</strong>：每个城市挂一棵<strong>按攻击力的小根左偏树</strong>，装着&quot;现在打到我这个城市的全部骑士&quot;。</p>
+<p>因为 <code>belong[i] &lt; i</code>，从 n 扫到 1 时，儿子的堆一定已经算好、父亲还没算，</p>
+<p>所以<strong>按编号从大到小扫一遍</strong>就是天然的自底向上。</p>
+<p><strong>数据结构 / 状态定义</strong></p>
+<ul>
+<li><code>attack[i]</code>：骑士攻击力，堆按它建小根堆（<code>merge</code> 时攻击力小的当头）。</li>
+<li>懒标记挂在&quot;整个堆&quot;上：<code>mul[i]</code>、<code>add[i]</code>，含义是&quot;这棵子树里每个骑士的攻击力都要先乘 mul 再加 add&quot;。</li>
+<li><code>top[i]</code>：i 号城市当前那棵左偏树的堆顶编号；<code>die[i]</code>：i 号骑士死在哪座城市（0 = 一路打到根）；</li>
+</ul>
+<p>  <code>sacrifice[i]</code>：i 号城市牺牲的骑士数；<code>deep[i]</code>：城市深度，<code>deep[1]=1</code>、<code>deep[i]=deep[belong[i]]+1</code>。</p>
+<p><strong>转移 / 关键操作</strong></p>
+<ol>
+<li>建堆：骑士 i 直接 <code>top[first[i]] = merge(top[first[i]], i)</code>。</li>
+<li>倒序扫到城市 i：<code>while (top[i] &amp;&amp; attack[top[i]] &lt; defend[i])</code> → 这个骑士死在这儿，</li>
+</ol>
+<p>   <code>die[top[i]] = i; sacrifice[i]++; top[i] = pop(top[i]);</code>。左偏树是小根堆，攻不下的都在堆顶，</p>
+<p>   弹到堆顶能打为止，一次扫描就把该牺牲的全删掉。</p>
+<ol>
+<li>活下来的整堆领奖励：<code>upgrade(top[i], type[i], gain[i])</code> —— <strong>只改堆顶和它的懒标记</strong>，O(1)：</li>
+</ol>
+<p>   ```</p>
+<p>   type=0（加法）: attack[顶] += v;  add[顶] += v;</p>
+<p>   type=1（乘法）: attack[顶] *= v;  mul[顶] *= v;  add[顶] *= v;   // add 也要乘！</p>
+<p>   ```</p>
+<ol>
+<li>然后把整堆 <code>merge</code> 给父亲：<code>top[belong[i]] = merge(top[belong[i]], top[i])</code>。</li>
+<li>下推（<code>down</code>）时才真正结算到儿子：</li>
+</ol>
+<p>   ```</p>
+<p>   attack[儿子] = attack[儿子] * mul[父亲] + add[父亲];</p>
+<p>   mul[儿子]   *= mul[父亲];</p>
+<p>   add[儿子]    = add[儿子] * mul[父亲] + add[父亲];</p>
+<p>   ```</p>
+<ol>
+<li>答案：骑士 i 攻占的城市数 = <code>deep[first[i]] - deep[die[i]]</code>（<code>die=0</code> 时 <code>deep[0]=0</code>，正好是全程）。</li>
+</ol>
+<p><strong>复杂度</strong>：每个骑士进堆一次、出堆一次，每次 merge/pop 均摊 O(log n)；每个城市一次 upgrade + 一次 merge。</p>
+<p>总时间 O((n + m) log n)，空间 O(n + m)。<code>attack</code> 要用 <code>long long</code>（乘加之后可能超出 int）。</p>
+<p><strong>易错点</strong></p>
+<ul>
+<li>懒标记<strong>先乘后加</strong>：<code>add[儿子] = add[儿子]*mul[父] + add[父]</code> 里那个&quot;先乘&quot;别漏，乘法城市的 <code>add</code> 也要跟着乘。</li>
+<li><code>pop</code> 之前必须先 <code>down</code>，否则左右儿子的攻击力还是没结算的旧值，<code>merge</code> 出来的堆序是错的。</li>
+<li>根城市（1 号）也要清堆（有骑士会死在 1 号城），清完的残余堆会并进 <code>top[0]</code> —— 0 号城市不存在，</li>
+</ul>
+<p>  单次运行里是垃圾桶，<strong>但反复跑多轮测试时必须把它清掉</strong>，见下面「C++ 移植要点」里的坑。</p>
+<p><strong>两个版本</strong>：<code>CityCapture1</code> 用 <code>left/right/dist</code> 全名 + 手写 <code>tmp</code> 交换；</p>
+<p><code>CityCapture2</code> 沿用原稿的 <code>ls/rs</code> 与 <code>std::swap</code>，数组类型、逻辑完全一致。</p>
+<h3>题目2 棘手的操作（P3273）</h3>
+<p><strong>题意</strong>：n 个数，每个数一开始自成一个集合，支持七种操作：</p>
+<p>合并两个集合（U）、单点加（A1）、集合整体加（A2）、全局加（A3）、查单点（F1）、查集合最大值（F2）、查全局最大值（F3）。</p>
+<p><strong>思路</strong>：这题是&quot;左偏树 + 并查集 + 两个层次的懒标记&quot;。</p>
+<p><strong>数据结构 / 状态定义</strong></p>
+<ul>
+<li><strong>大根左偏树</strong>（按值比，<code>num[堆顶]</code> 最大），<code>father</code> 并查集直接指向堆头（栈顶、也是集合的&quot;代表&quot;）。</li>
+<li><code>add[h]</code>：<strong>以 h 为头的整棵左偏树的懒加标记</strong>（只挂在堆头上）。</li>
+<li><code>addAll</code>：第四个操作 A3 的全局标记，谁都不动，只在查询时加。</li>
+<li><code>heads</code>：一棵有序表，存&quot;每个堆头当前的 <code>num[h] + add[h]</code>&quot;，用来 O(log n) 回答 F3。</li>
+</ul>
+<p>  java 用 <code>TreeMap&lt;Integer,Integer&gt;</code> 记重数，C++ 直接 <code>multiset&lt;int&gt;</code>（重复值天然共存）。</p>
+<p><strong>关键操作</strong></p>
+<ul>
+<li><strong>U(x, y)</strong>：<code>find</code> 出两堆头 <code>l, r</code>（相同就直接返回）。为了让懒标记只往一边压，按集合 <code>size</code> 小并大：</li>
+</ul>
+<p>  把<strong>小</strong>的那棵树 <code>down</code> 到<strong>大</strong>树的标签上（<code>down(l, add[l]-add[r])</code> 把小的整体对齐到大树的无标记值），</p>
+<p>  再 <code>merge</code>，新堆头继承大树的 <code>add</code>，同步维护 <code>heads</code>。</p>
+<ul>
+<li><strong>A1(x, v)</strong>：把 x 这<strong>一个点</strong>从堆里拆出来（<code>remove(i)</code>：<code>merge</code> 它的左右儿子顶上来、挂回原父亲、</li>
+</ul>
+<p>  沿 <code>up</code> 往上回补 <code>dist</code> 和左右儿子交换），然后 <code>num[i] = num[i] + add[h] + v</code>（先对齐到无标记值再加），</p>
+<p>  最后 <code>u(l, i)</code> 再合回去。</p>
+<ul>
+<li><strong>A2(x, v)</strong>：<code>h = find(x); add[h] += v;</code> 只动标记，O(1)。</li>
+<li><strong>A3(v)</strong>：<code>addAll += v;</code> 只动一个全局变量，O(1)。</li>
+<li><strong>F1(x)</strong>：<code>num[x] + add[find(x)] + addAll</code>；<strong>F2(x)</strong>：<code>num[h] + add[h] + addAll</code>（h 是堆头，大根堆顶就是集合最大值）；</li>
+</ul>
+<p>  <strong>F3</strong>：<code>*heads.rbegin() + addAll</code>。</p>
+<p><strong>复杂度</strong>：U 均摊 O(log n)（小并大），A1 里 remove + merge 也是 O(log n)，A2/A3/F1/F3 均摊近 O(1)。</p>
+<p>总 O((n + m) log n)，空间 O(n)。</p>
+<p><strong>易错点</strong></p>
+<ul>
+<li><strong><code>remove(i)</code> 的顺序</strong>：必须先把 <code>left[i]/right[i]</code> 的 <code>father</code> 各自指回自己，再 <code>merge</code> 它们，</li>
+</ul>
+<p>  否则路径压缩过的旧节点会指回被删掉的 i，<code>find</code> 直接走错。</p>
+<ul>
+<li><code>remove</code> 之后还要从原位置沿 <code>up</code> 往上修 <code>dist</code>（左偏性质可能被破坏），<code>dist[f] &gt; dist[s]+1</code> 的循环别写反。</li>
+<li>把集合整体压到另一边用 <code>down</code>，<code>down</code> 是<strong>先序遍历整棵树</strong>把 <code>num</code> 都加上、<code>add</code> 清零；</li>
+</ul>
+<p>  java 用递归写，n 大了会爆栈，这里改成<strong>显式数组栈迭代</strong>（<code>sta[]</code>）。</p>
+<ul>
+<li><code>heads</code> 必须是&quot;多重集合&quot;：两个集合最大值可能相等，<code>set</code> 会把它们吞成一个。</li>
+<li>拆点后 <code>size[l] = size[h] - 1</code> 这类维护容易漏，漏了就会&quot;小并大&quot;选错方向（不致命但会退化）。</li>
+</ul>
+<p><strong>两个版本</strong>：<code>TrickyOperation1</code> 用 <code>up/left/right/size</code> 原名；</p>
+<p><code>TrickyOperation2</code> 取原稿命名 <code>fa/siz/sta/ls/rs</code>。注意 <code>1</code> 版里成员 <code>size[]</code> 和 <code>down()</code> 里的局部变量 <code>size</code></p>
+<p><strong>同名</strong>（<code>-Wall</code> 不报，但读代码容易看花），2 版借机改成了两个名字。</p>
+<h3>题目3 可持久化左偏树（对数器，无平台）</h3>
+<p><strong>题意</strong>：维护&quot;版本&quot;：<code>treeAdd(x, y, i)</code> 在 x 版本里加入数字 y 得到 i 版本；</p>
+<p><code>treeMerge(x, y, i)</code> 合并 x、y 两版本得到 i 版本；<code>treePop(x, i)</code> 弹出 x 版本的堆顶得到 i 版本。</p>
+<p>要求<strong>旧版本不能被改坏</strong>。</p>
+<p><strong>思路</strong>：可持久化的全部秘密只有一句——<strong>要改的节点先 clone</strong>。</p>
+<p><code>merge</code> 递归到右儿子时，先 <code>clone(i)</code> 出新节点，在克隆体上递归，返回克隆体；旧版本的指针一个都不动。</p>
+<p><code>pop</code> 同理：只有一个儿子就 <code>clone</code> 那个儿子当新头，两个儿子就 <code>merge(left, right)</code>（merge 内部继续 clone）。</p>
+<p><strong>状态定义</strong></p>
+<ul>
+<li><code>rt[v]</code>：v 号版本的堆顶；版本 0 是空堆。</li>
+<li>节点池：<code>num/left/right/dist</code> 都是 <code>MAXT = 2000001</code> 的数组，<code>cnt</code> 每次 clone 加一。</li>
+</ul>
+<p>  <code>MAXN = 10000</code> 个版本，每次操作只新增 O(log n) 个节点。</p>
+<p><strong>关键操作</strong></p>
+<pre><code>clone(i): num[++cnt]=num[i]; left[cnt]=left[i]; right[cnt]=right[i]; dist[cnt]=dist[i]; return cnt;
+merge(i, j): 空则返回另一个；比大小、down 不需要（没有懒标记）；clone 头，递归右儿子，再维护左偏。
+pop(i): 单节点返回 0；只有一个儿子 -&gt; clone 那个儿子；两个都有 -&gt; merge(left[i], right[i])。</code></pre>
+<p><strong>对数器</strong>：<code>run(seed)</code> 里 <code>srand(seed)</code>，<code>vector&lt;priority_queue&lt;int, vector&lt;int&gt;, greater&lt;int&gt;&gt;&gt;</code> 全量拷贝暴力，</p>
+<p>每步比对当前版本、最后再把 10000 个历史版本<strong>全部复查一遍</strong>；节点池快用完就打印提示并返回 false。</p>
+<p><strong>复杂度</strong>：每次操作 O(log n) 个新节点、O(log n) 时间，空间 O(操作数 × log n)。</p>
+<p><strong>易错点</strong></p>
+<ul>
+<li><code>clone</code> 必须复制 <code>dist</code>，只复制 <code>num/left/right</code> 会让左偏性质在第 2 层就崩掉（这个 bug 在随机对拍里表现为&quot;大小对、内容对、偶尔 dist 错&quot;）。</li>
+<li><code>pop</code> 的&quot;只有一个儿子&quot;分支要单独写，不能直接 <code>merge(left, right)</code>（另一边是 0 时也对，但会白 clone 一次）。</li>
+<li>节点池是静态数组，<code>cnt</code> 超界就是静默写坏内存，必须留余量并检查。</li>
+</ul>
+<p><strong>两个版本</strong>：<code>2</code> 版只是换成 <code>ls/rs/siz</code> 命名、<code>rand()</code> 当作随机源，逻辑一致。</p>
+<h3>题目4 Y的积木（P2409）</h3>
+<p><strong>题意</strong>：n 个正数数组，每个数组必须且只能选一个数，得到 n 个数的累加和；</p>
+<p>打印所有方案里累加和<strong>前 k 小</strong>的那些值。<code>n, mi ≤ 100</code>，<code>k ≤ 10^4</code>，数字 ≤ 100。</p>
+<p><strong>思路</strong>：先取每个数组的最小值，拼出&quot;第 1 小方案&quot;，基准和 <code>first = Σ min</code>。</p>
+<p>剩下的事就是&quot;在基准方案上做一次一次的小替换，按代价从小到大展开&quot;——这正是左偏树最擅长的</p>
+<p>&quot;多路有序归并&quot;，而且每个数组内部的选择是一条链，<strong>同一条链上的后续选择要从某个历史方案出发</strong>，</p>
+<p>所以左偏树要<strong>可持久化</strong>（一个版本 = 一串替换决策）。</p>
+<p><strong>状态定义</strong></p>
+<ul>
+<li>每个数组先 <code>sort</code>。左偏树节点 = 一个&quot;行动&quot;：<code>idx[h]</code> 是哪个数组，<code>jdx[h]</code> 是把这个数组的选择</li>
+</ul>
+<p>  从第 <code>jdx[h]</code> 个换成第 <code>jdx[h]+1</code> 个，代价 <code>cost[h] = arr[jdx+1] - arr[jdx]</code>（越界给 <code>INF</code>）。</p>
+<ul>
+<li>左偏树按 <code>cost</code> 建<strong>小根堆</strong>，堆顶 = 基于当前方案的最优行动。</li>
+<li><code>pre[h]</code>：<strong>标签</strong>，表示&quot;这个版本对应的累加和&quot;。</li>
+<li>外面的 <code>heap[]</code> 是普通的二叉小根堆，按 <code>pre[h] + cost[h]</code>（= 采用这个行动后的新累加和）排所有版本的堆头。</li>
+</ul>
+<p><strong>关键操作（展开）</strong></p>
+<pre><code>ans[1] = first;  heap 里放 基准版本的堆头，pre[head] = first;
+for ansi = 2..k:
+    head = heapPop();                 // 全局最小
+    ans[ansi] = pre[head] + cost[head];
+    h1 = pop(head);                   // ① 不用这个行动，改用同版本里第二优的行动
+    if (h1) { pre[h1] = pre[head]; heapAdd(h1); }
+    if (jdx[head]+1 &lt; boundary[idx[head]]) {   // ② 用了这个行动，再往后换一个
+        h2 = merge(h1, init(idx[head], jdx[head]+1));
+        pre[h2] = ans[ansi];                   // 从&quot;已经用了这个行动&quot;的方案出发
+        heapAdd(h2);
+    }</code></pre>
+<p>两路扩展正好覆盖所有后继：要么&quot;这条替换不选、换下一个&quot;，要么&quot;选了它再继续往后换&quot;。</p>
+<p>又因为 <code>pop</code>/<code>merge</code> 都是 clone 出来的，<code>h1</code> 和 <code>h2</code> 互不影响，旧版本照样能用。</p>
+<p><strong>复杂度</strong>：排序 O(Σ mi log mi)，每次扩展 O(log k)，总 O(k log k + Σ mi log mi)，空间 O(节点池)。</p>
+<p><strong>易错点</strong></p>
+<ul>
+<li><code>cost</code> 是<strong>增量</strong>而不是&quot;换成第 j 个数的值&quot;，写成 <code>arr[j+1]</code> 就全错了。</li>
+<li><code>pre</code> 挂在节点上（clone 会复制），不要塞回左偏树当作键：排序用的键是 <code>pre[h] + cost[h]</code>。</li>
+<li>第 1 小一定等于&quot;各数组最小值之和&quot;，对拍里可以拿它当第 0 层校验。</li>
+<li><code>ans[]</code> 的编号从 1 开始，<code>k</code> 可能等于方案总数（题目保证不超）。</li>
+</ul>
+<p><strong>两个版本</strong>：<code>2</code> 版沿用 <code>ls/rs</code> 命名，<code>sort(arr + start[i], arr + boundary[i])</code> 写法相同。</p>
+<h3>题目5 k短路 / 魔法猪学院（P2483）</h3>
+<p><strong>题意</strong>：n 点 m 边正权有向图，边权是实数。从 1 走到 n 算一次旅行（<strong>到 n 立刻停</strong>），</p>
+<p>每次旅行必须换一条不同的路径（边序列不同即不同），钱是 <code>money</code>，问最多能旅行几次。</p>
+<p><strong>思路（这一集最难的一题，老师的做法）</strong></p>
+<ol>
+<li><strong>反图 dijkstra</strong>：在反图上从 n 跑最短路，得到 <code>dis[u]</code> = u 到 n 的最短路，顺便记下<strong>最短路树</strong>：</li>
+</ol>
+<p>   <code>path[u]</code> = 从 u 走向 n 时选的那条出边的编号。这里有个巧劲：正反图<strong>同步建边</strong>，</p>
+<p>   所以同一条边的正图编号 == 反图编号，<code>path[u]</code> 一个编号两用。</p>
+<ol>
+<li><strong>每个点一棵可持久化左偏树</strong>：装&quot;从 u 出发、不在最短路树上的出边&quot;，代价是</li>
+</ol>
+<p>   <code>cost = w + dis[v] - dis[u]</code>（换成这条边之后，剩下的路仍按最短路走，总路费多花这么多）。</p>
+<p>   然后在最短路树上<strong>自底向上合并</strong>：<code>rt[u] = merge(rt[u], rt[儿子])</code>，儿子版本不动（可持久化）。</p>
+<p>   做法是按 <code>dis</code> 从小到大处理（最短路树上儿子一定先处理完），把儿子版本的堆头并进父亲。</p>
+<ol>
+<li><strong>决策堆展开</strong>：一开始就是最短路（路费 <code>dis[1]</code>）。之后每次从决策堆弹一个当前最小路费 <code>w</code>，</li>
+</ol>
+<p>   扣钱、计数，再生成<strong>三个后继</strong>：</p>
+<ul>
+<li>当前这条非树边换成左儿子（同一版本里的次优）：<code>w - cost[h] + cost[left[h]]</code>；</li>
+<li>换成右儿子：<code>w - cost[h] + cost[right[h]]</code>；</li>
+<li>走完这条边到达 <code>to[h]</code>，从 <code>to[h]</code> 的版本里再挑一条非树边：<code>w + cost[rt[to[h]]]</code>。</li>
+</ul>
+<ol>
+<li>每次扣钱，<code>money &lt; 0</code> 就停，输出次数。</li>
+</ol>
+<p><strong>复杂度</strong>：dijkstra O((n+m) log n)，建可持久化左偏树 O((n+m) log n)，展开 O(k log k)（k = 旅行次数）。</p>
+<p><strong>易错点</strong></p>
+<ul>
+<li><strong>到达 n 立刻停</strong>：所以 <code>u == n</code> 的边一条都不能用（建图时就跳过），否则会造出&quot;从 n 又走出去&quot;的非法路径。</li>
+<li>边权是实数：<code>double</code> 读入、<code>INF = 1e18</code>；判断是 <code>money &lt; 0</code> 才停（<code>money == 0</code> 还能再走一次免费…实际上正权不会出现 0）。</li>
+<li>可持久化 merge 的<strong>顺序</strong>：<code>rt[u] = merge(rt[u], rt[儿子])</code> 会 clone 出新的父亲版本，</li>
+</ul>
+<p>  儿子版本必须原样保留（因为别的点还要用它）。</p>
+<ul>
+<li>决策堆里存的值是&quot;整条路径的路费&quot;，不是增量；三路扩展的加减要写对（<code>w - cost[h] + cost[儿子]</code>）。</li>
+<li>节点池给得很足（<code>MAXT = 1e6</code>、<code>MAXH = 4.2e6</code>），但 k 很大时仍要小心越界。</li>
+</ul>
+<p><strong>两个版本</strong>：<code>2</code> 版沿用 <code>ls/rs</code> + <code>std::swap</code>，另把原稿的 <code>&lt;bits/stdc++.h&gt;</code> 换成显式 include。</p>
+<h3>C++ 移植要点（与原 Java 的关键差异）</h3>
+<ul>
+<li><strong>类内静态数组</strong>统一用 <code>static const int MAXN = ...</code> + <code>static inline 类型 arr[MAXN]</code>，不再写类外定义；</li>
+</ul>
+<p>  <code>n / m / k / money</code> 这种全局状态也用 <code>static inline</code>，这样 <code>tests.cpp</code> 能直接读写 <code>T::n</code>、<code>T::sacrifice[i]</code></p>
+<p>  这些 public 字段（原 java 是 <code>public static</code>）。</p>
+<ul>
+<li><strong><code>#ifndef NO_MAIN</code> 包住 main</strong>：本集 10 个文件都要能被 <code>tests.cpp</code> 用 <code>#define NO_MAIN</code> + <code>#include</code> 进来；</li>
+</ul>
+<p>  Code01/02/04/05 保留洛谷 ACM 输入，Code03 保留&quot;跑对数器&quot;的 main。</p>
+<ul>
+<li><strong><code>TreeMap&lt;Integer,Integer&gt;</code> → <code>multiset&lt;int&gt;</code></strong>（Code02 的 <code>heads</code>）：java 记重数，C++ 多重集合天然共存，</li>
+</ul>
+<p>  <code>*rbegin()</code> 取最大、<code>find</code> 到再 <code>erase(迭代器)</code> 删一个。</p>
+<ul>
+<li><strong>递归爆栈</strong>：Code02 的 <code>down</code> 原 java 是递归先序遍历整棵左偏树，深了必爆；</li>
+</ul>
+<p>  C++ 改成显式数组栈（<code>sta[]</code>）。另外把局部变量 <code>size</code>、栈数组 <code>stack</code> 改名成 <code>size</code> 成员/<code>sta</code>，</p>
+<p>  避免和 <code>std::size</code>、<code>std::stack</code> 以及成员 <code>size[]</code> 撞名。</p>
+<ul>
+<li><strong><code>long long</code> 的取舍</strong>：Code01 的 <code>attack/defend/gain</code> 用 <code>long long</code>（乘加会超 int，题面也说&quot;不超过 long 范围&quot;）；</li>
+</ul>
+<p>  Code02 的值、Code04 的 <code>cost/pre/ans</code> 都在 int 内，保持 <code>int</code> 与原版一致。Code05 用 <code>double</code>。</p>
+<ul>
+<li><strong>随机源</strong>：Code03 的对数器用 <code>srand/rand</code>（和 java 的 <code>Random(seed)</code> 不是同一串数，但&quot;随机对拍&quot;不要求同串）；</li>
+</ul>
+<p>  <code>tests.cpp</code> 用固定种子 <code>mt19937 rng(1552026u)</code>，保证每次跑的是同一批用例。</p>
+<ul>
+<li><strong>多轮测试必须清&quot;垃圾桶&quot;</strong>（本次修掉的坑，Code01 两个版本都改了）：</li>
+</ul>
+<p>  原 java 的 <code>prepare()</code> 只清 <code>1..n</code> 的 <code>sacrifice/top</code>，漏了下标 0；而 <code>belong[1] == 0</code>，</p>
+<p>  根城市清完幸存者后整堆被并进 <code>top[0]</code>。单次运行无所谓，但同一个进程反复跑时，</p>
+<p>  上一轮的旧左偏树会被并进下一轮的新堆、指针成环，<code>compute()</code> 里</p>
+<p>  <code>while (top[i] &amp;&amp; attack[top[i]] &lt; defend[i])</code> 就<strong>永远退不出来</strong>（收尾前的老版 tests 实测卡死在第 207 轮）。</p>
+<p>  修法：<code>prepare()</code> 的清理循环从 0 开始，并在注释里写清原因。</p>
+<ul>
+<li><strong>编译参数</strong>：<code>-Wl,--stack,268435456</code> 只在链接 <code>tests.cpp</code> 时需要（一次跑十几万轮递归 merge，留足栈），</li>
+</ul>
+<p>  单独编译每个题不需要；PowerShell 里这个参数<strong>必须整体加引号</strong>，否则会被拆成 <code>-Wl,</code> 和 <code>--stack</code>。</p>
+<h3>正确性验证（如实写）</h3>
+<p>编译环境：w64devkit 的 GCC 16.2.0，<code>-std=c++17 -O2 -Wall</code>。</p>
+<ol>
+<li><strong>10 个 cpp 逐个 <code>-c</code> 编译</strong>：0 error、0 warning（<code>-Wall</code> 无任何输出）。</li>
+<li><strong><code>tests.cpp</code></strong> 用 <code>g++ -std=c++17 -O2 -Wall tests.cpp &quot;-Wl,--stack,268435456&quot; -o tests155</code> 编译通过，</li>
+</ol>
+<p>   运行输出 <code>all pass</code>，退出码 0，耗时约 13.5 秒。它做的事：</p>
+<ul>
+<li>01：1 组手算（同时校验暴力自身）+ <strong>400 轮随机</strong>（n≤8、m≤12，防御 1..40、攻击 1..50、加法/乘法混合）</li>
+<li>3 组边界（单城市单骑士 / 全等攻击力 / 所有骑士都在根且全部存活）+ <strong>n=m=300000 规模冒烟</strong></li>
+</ul>
+<p>     （这组的答案照样用暴力算，随机生成的城市树深度是 O(log n)，暴力跑得动）。</p>
+<ul>
+<li>02：1 组手算（A1 单点加 → F1 单点值 → A2 整集合加 → F2 集合最大值 → F3 全局最大值）+ <strong>300 轮随机</strong></li>
+</ul>
+<p>     （n≤8、60 个操作、含负数和&quot;合并自己人&quot;）+ 2 组边界（n=1 各种操作 / 6 个全等值反复合并）</p>
+<ul>
+<li><strong>n=300000 × 300000 操作冒烟</strong>（不比对：暴力每操作 O(n) 要 9e10 次，跑不动；改成实现-only</li>
+<li>不变量 <code>单点值 ≤ 集合最大值 ≤ 全局最大值</code> 全量检查）。</li>
+<li>03：<strong>60 轮 × 40 步独立对拍</strong>（暴力用 <code>vector&lt;multiset&lt;int&gt;&gt;</code> 每版本全量拷贝，逐版本比对内容，</li>
+</ul>
+<p>     结束时再把所有历史版本复查一遍）+ 边界（单点/空弹出/空合并）+ 两版原对数器各跑 10000 个版本。</p>
+<ul>
+<li>04：1 组手算 + <strong>300 轮随机</strong>（n≤4、mi≤4，暴力枚举全部组合排序取前 k）+ 2 组边界</li>
+</ul>
+<p>     （单数组 / 全等值大量并列）+ <strong>n=100、每数组 100 个数、k=10000 冒烟</strong>（暴力是 100^100 种组合，</p>
+<p>     不可能枚举；只查&quot;第 1 小 == 各数组最小值之和&quot;和&quot;答案单调不减&quot;）。</p>
+<ul>
+<li>05：4 组手算（单边 / 钱刚好等于最短路 / 钱少一分 / 自环 / 不可达）+ <strong>300 轮随机</strong></li>
+</ul>
+<p>     （n≤5、m≤6、边权 1..3、money≤6，暴力 DFS 枚举所有走法再贪心扣钱，能完全枚举）</p>
+<ul>
+<li><strong>n=5000、m=200000 冒烟</strong>（20 万边 + 预算 5000 的图上暴力 DFS 走法数是天文数字，会挂死；</li>
+</ul>
+<p>     只跑两版实现，要求<strong>两版答案一致</strong>且 <code>≥ 1</code>（链 1→2→…→n 的路费正好 4999 ≤ 5000，至少能走一趟））。</p>
+<ol>
+<li><strong>顺带修掉的测试自身 bug</strong>（不是实现的问题，都在 <code>tests.cpp</code> 里注明了）：</li>
+</ol>
+<ul>
+<li>02 的暴力把 <code>A1</code>（单点加）当成 <code>A2</code>（整集合加）在扫；<code>F1</code>/<code>F2</code> 的期望值<strong>写反了</strong></li>
+</ul>
+<p>     （<code>c==4</code> 拿集合最大值比 <code>f1</code>、<code>c==5</code> 拿单点值比 <code>f2</code>）。手算组的注释也跟着错了，一并改对。</p>
+<ul>
+<li>04 的规模组原来调了暴力对拍，<code>100 个数组 × 100 个数 = 100^100</code> 种组合直接把内存撑爆</li>
+</ul>
+<p>     （老版在这里以 <code>0xC000001D</code> 崩掉）。</p>
+<ul>
+<li>05 的规模组原来也调 <code>dfs05</code> 暴力，枚举量爆炸，跑不完。</li>
+</ul>
+<ol>
+<li>结论：<strong>5 题 10 个实现、小数据全量对拍 + 大规模冒烟全部通过</strong>。规模用例是&quot;不崩 + 不变量 / 两版一致&quot;，</li>
+</ol>
+<p>   不是暴力对拍，这一点如实记在这里。</p>
+<h3>本集小结</h3>
+<ul>
+<li>左偏树的<strong>懒标记</strong>和线段树一样：乘法要把 <code>add</code> 也乘上；<code>pop</code> 前必须 <code>down</code>。</li>
+<li>左偏树的<strong>并查集</strong>只服务&quot;找集合代表&quot;（堆头），真正的合并交给 <code>merge</code>；小并大是为了让懒标记只压一次。</li>
+<li><strong>可持久化 = 要改的节点先 clone</strong>，旧版本一个指针都不动；<code>dist</code> 千万别漏 clone。</li>
+<li>可持久化左偏树的两个典型用法：<strong>k 小和</strong>（Code04，把&quot;每个数组里的连续选择&quot;做成链，多路归并）</li>
+</ul>
+<p>  和 <strong>k 短路</strong>（Code05，每个点维护&quot;可换的非树边&quot;，把路径枚举变成有序展开）。</p>
+<ul>
+<li>本集 10 个文件里有 5 个是同一算法的第二种写法，真正的新东西只有三个：</li>
+</ul>
+<p>  懒标记下推、clone、以及&quot;决策堆 + 三路扩展&quot;这种把枚举变有序的做法。</p></div><nav style="margin-top:34px;padding-top:14px;border-top:1px solid var(--line)"><a href="../路线.html">← 学习路线</a> <a href="class154.html">← 上一集</a> <a href="class156.html">下一集 →</a></nav></div></body></html>

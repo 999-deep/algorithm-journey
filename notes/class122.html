@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>122【扩展】树上问题专题5-树上差分</title><style>:root{--bg:#fff;--fg:#1f2329;--mut:#8a939f;--line:#e4e7ec;--acc:#2f5bea}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f9;color:var(--fg);font:15px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.w{max-width:880px;margin:0 auto;background:var(--bg);padding:30px 34px 70px;min-height:100vh}
+nav{display:flex;gap:16px;font-size:13px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:22px;flex-wrap:wrap}
+nav a{color:var(--acc);text-decoration:none}
+nav a:hover{text-decoration:underline}
+h1{font-size:25px;margin:0 0 8px;line-height:1.4}
+h2{font-size:19px;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:20px 0 8px}
+h4{font-size:15px;margin:16px 0 6px}
+p{margin:8px 0}
+blockquote{margin:12px 0;padding:8px 16px;border-left:3px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:0 8px 8px 0}
+blockquote p{margin:4px 0}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:3px 0}
+code{background:#f1f3f6;border-radius:4px;padding:1px 5px;font-size:13px;font-family:Consolas,"Cascadia Code",monospace}
+pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0;font-size:13px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+th{background:#f8fafc}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--acc)}
+</style></head><body><div class="w"><nav><a href="../路线.html">← 学习路线</a> <a href="class121.html">← 上一集</a> <a href="class123.html">下一集 →</a></nav><div class="content"><h2>122【扩展】树上问题专题5-树上差分</h2>
+<blockquote><strong>适用范围</strong>：B · 蓝桥 A 组省赛·国赛 / 研究生组 — 树上差分、LCA、Morris 遍历，A 组国赛偏难部分</blockquote>
+<p>本节挂在「树上问题专题」第 5 讲。PPT 写明的前置知识：讲解 059（链式前向星建图）、讲解 078/079（树型 dp）、</p>
+<p>讲解 118（树上倍增和 LCA-上，含「递归函数改成迭代函数」的技巧）。专题顺序是 118 倍增-上、119 倍增-下、</p>
+<p>120 树的重心、121 树的直径、122 树上差分（本节）、123 换根 dp。最后一道 P2680 还要用到讲解 051 的二分答案法。</p>
+<p>树上差分要解决的是同一类问题：<strong>对树做很多次「路径上的点/边集体加同一个值」的修改，最后一次问结果</strong>。</p>
+<p>朴素做法一次修改 O(路径长度)，最坏 O(n)，m 次就是 O(nm)。差分的做法是把每次修改压成常数个标记，</p>
+<p>最后用一次 O(n) 的后序遍历把标记「从子节点往父节点收」，得到所有修改生效后的正确值。</p>
+<h3>文件索引</h3>
+<table><thead><tr><th>文件</th><th>对应题目</th><th>模式</th><th>说明</th></tr></thead><tbody>
+<tr><td><a href="../cpp/class122/Code01_MaxFlow1.cpp" target="_blank" rel="noopener">Code01_MaxFlow1.cpp</a></td><td>洛谷 P3128 树上点差分模版</td><td>ACM</td><td>倍增 LCA + 点差分，递归 dfs</td></tr>
+<tr><td><a href="../cpp/class122/Code01_MaxFlow2.cpp" target="_blank" rel="noopener">Code01_MaxFlow2.cpp</a></td><td>洛谷 P3128</td><td>ACM</td><td>同上，dfs 改成显式栈的迭代版</td></tr>
+<tr><td><a href="../cpp/class122/Code02_SquirrelHome1.cpp" target="_blank" rel="noopener">Code02_SquirrelHome1.cpp</a></td><td>洛谷 P3258 松鼠的新家</td><td>ACM</td><td>tarjan 离线 LCA + 点差分 + 端点去重</td></tr>
+<tr><td><a href="../cpp/class122/Code02_SquirrelHome2.cpp" target="_blank" rel="noopener">Code02_SquirrelHome2.cpp</a></td><td>洛谷 P3258</td><td>ACM</td><td>同上，find/tarjan/dfs 全迭代</td></tr>
+<tr><td><a href="../cpp/class122/Code03_MinimizePriceOfTrips1.cpp" target="_blank" rel="noopener">Code03_MinimizePriceOfTrips1.cpp</a></td><td>LeetCode 2646 最小化旅行的价格总和</td><td>LeetCode</td><td>点差分统计覆盖次数 + 树型 dp，倍增 LCA</td></tr>
+<tr><td><a href="../cpp/class122/Code03_MinimizePriceOfTrips2.cpp" target="_blank" rel="noopener">Code03_MinimizePriceOfTrips2.cpp</a></td><td>LeetCode 2646</td><td>LeetCode</td><td>同上，tarjan 求 LCA</td></tr>
+<tr><td><a href="../cpp/class122/Code04_Network.cpp" target="_blank" rel="noopener">Code04_Network.cpp</a></td><td>POJ 3417 Network</td><td>ACM</td><td>边差分 + 按覆盖次数分类讨论</td></tr>
+<tr><td><a href="../cpp/class122/Code05_TransportPlan1.cpp" target="_blank" rel="noopener">Code05_TransportPlan1.cpp</a></td><td>洛谷 P2680 运输计划</td><td>ACM</td><td>二分答案 + 边差分，全递归</td></tr>
+<tr><td><a href="../cpp/class122/Code05_TransportPlan2.cpp" target="_blank" rel="noopener">Code05_TransportPlan2.cpp</a></td><td>洛谷 P2680</td><td>ACM</td><td>二分答案 + 边差分，全迭代 + FastIO</td></tr>
+<tr><td><a href="../cpp/class122/Code05_TransportPlan3.cpp" target="_blank" rel="noopener">Code05_TransportPlan3.cpp</a></td><td>洛谷 P2680</td><td>ACM</td><td>原作者课上写的 C++ 版（原 java 里是注释块），整理成同名 struct</td></tr>
+<tr><td><a href="../cpp/class122/tests.cpp" target="_blank" rel="noopener">tests.cpp</a></td><td>本集全部</td><td>对拍</td><td><code>#define NO_MAIN</code> 后 include 全部实现，暴力对拍 + 最大边界</td></tr>
+</tbody></table>
+<h3>0 两种差分：标记怎么放、为什么这么放</h3>
+<h4>0.1 记号</h4>
+<p>树以 1 为根，<code>father[u]</code> 是 u 的父亲（根的 father 记为 0，0 是一个永不参与统计的哨兵），</p>
+<p><code>S(u)</code> 表示 u 的子树。记 <code>[P]</code> 为条件 P 成立时取 1 否则取 0。</p>
+<p><code>num[]</code> 是标记数组，初始全 0；<code>dfs</code> 是后序遍历，回到 u 时执行 <code>num[u] += num[u 的每个子节点]</code>。</p>
+<p>那么<strong>累加完成后的 <code>num[u]</code> 恰好等于「初始标记落在 S(u) 里的总和」</strong>——这是差分的全部基础。</p>
+<h4>0.2 树上点差分</h4>
+<p>一次操作：把 x 到 y 路径上的<strong>点权</strong>整体加 v。设 lca 是 x、y 的最低公共祖先，只做四件事：</p>
+<pre><code>num[x] += v;  num[y] += v;  num[lca] -= v;  num[father[lca]] -= v;</code></pre>
+<p>一次后序遍历把标记收上来，<code>num[u]</code> 就是「点 u 被这条路径覆盖的次数 × v」。把一条路径的效果拆成</p>
+<p>四个点的标记后，任取 u 算 <code>num[u]</code>，等于</p>
+<pre><code>c(u) = [x ∈ S(u)] + [y ∈ S(u)] - [lca ∈ S(u)] - [father(lca) ∈ S(u)]</code></pre>
+<p>按 u 和路径的位置关系分情况：</p>
+<table><thead><tr><th>u 的位置</th><th>x</th><th>y</th><th>lca</th><th>father(lca)</th><th>c(u)</th></tr></thead><tbody>
+<tr><td>lca 及其真祖先（含 father(lca) 以上）</td><td>在</td><td>在</td><td>在</td><td>在</td><td>1+1-1-1 = 0</td></tr>
+<tr><td>u = lca</td><td>在</td><td>在</td><td>在</td><td>不在</td><td>1+1-1-0 = 1</td></tr>
+<tr><td>lca 到 x 的内部点、以及 x 自己</td><td>在</td><td>不在（y 在 lca 另一支）</td><td>不在</td><td>不在</td><td>1</td></tr>
+<tr><td>lca 到 y 的内部点、以及 y 自己</td><td>不在</td><td>在</td><td>不在</td><td>不在</td><td>1</td></tr>
+<tr><td>其它（x 下方的分支、y 下方的分支、无关子树）</td><td>不在</td><td>不在</td><td>不在</td><td>不在</td><td>0</td></tr>
+</tbody></table>
+<p>正好是路径上的点全 1、路径外的点全 0。这就是「减 lca 一次、再减 lca 的父亲一次」的来历：</p>
+<p>lca 被 x、y 各算了一次，它本身要留 1 份，所以要减掉 1 份；而 lca 的父亲被 lca 那条标记连带算进来了</p>
+<p>（因为 father(lca) ∈ S(father(lca)) 且 lca 也在），所以要再减 1 份把它清掉。</p>
+<h4>0.3 树上边差分</h4>
+<p>一次操作：把 x 到 y 路径上的<strong>边权</strong>整体加 v。边没有自己的下标，用「子节点编号」代表</p>
+<p>「父节点到它的那条边」，于是只做三件事：</p>
+<pre><code>num[x] += v;  num[y] += v;  num[lca] -= 2 * v;</code></pre>
+<p>后序遍历时，对「父 u → 子 v」的那条边 e，令 <code>weight[e] += num[v]</code>（返回时 <code>num[v]</code> 已经收完子树），</p>
+<p>然后照旧 <code>num[u] += num[v]</code>。为什么是 <code>-2v</code>：这次要看</p>
+<pre><code>c(u) = [x ∈ S(u)] + [y ∈ S(u)] - 2 * [lca ∈ S(u)]</code></pre>
+<p>u 在 lca 或 lca 之上：1+1-2 = 0（路径不经过 lca 上方的边）；u 是 x、y 分支上的点（深度 &gt; lca）：</p>
+<p>只有一支为 1，<code>lca ∉ S(u)</code>，得 1；其它为 0。和点差分比，边不需要 <code>father[lca]</code> 那一项，</p>
+<p>因为 lca 之上没有边落在路径里，多出来的那份用 <code>-2v</code> 一次扣干净。</p>
+<h4>0.4 LCA 的两种拿法</h4>
+<p>标记怎么放讲完了，剩下的成本全在「每次操作求一次 LCA」：</p>
+<ul>
+<li><strong>树上倍增</strong>：<code>stjump[u][0] = father[u]</code>，<code>stjump[u][p] = stjump[stjump[u][p-1]][p-1]</code>，先把深的那个跳到同深度，</li>
+</ul>
+<p>  再一起从高位往低位跳；<code>power = log2(n)</code> 只决定表有几层，跳的时候靠「跳完还够深就跳」逐层拼，</p>
+<p>  所以表长只要覆盖 1 位到 <code>n</code> 的二进制最高位。单次 O(log n)。</p>
+<ul>
+<li><strong>tarjan 离线</strong>：把所有询问（每个 (x, y) 要存两次，x 处存一条、y 处存一条）挂在点上，</li>
+</ul>
+<p>  dfs 回溯时把 u 并到父节点，遇到「另一个端点已访问」的询问就 <code>ans = find(已访问的那个端点)</code>。</p>
+<p>  并查集近线性，整体 O(n + m)。</p>
+<p>倍增好写、在线；tarjan 更快但必须离线、代码量翻倍。本集两种都给。</p>
+<h3>1 P3128 树上点差分模版</h3>
+<p>题目：n 个点成树，初始点权全 0。给 m 个操作，每个操作 (a, b) 让 a 到 b 路径上所有点权 +1。</p>
+<p>所有操作做完后返回最大点权。n ≤ 5×10⁴，m ≤ 5×10⁴。</p>
+<p><strong>思路</strong>（原作者的推导顺序）：这就是点差分的裸模版——每个操作只改四个标记，全部操作做完后跑一次</p>
+<p>后序遍历把 <code>num</code> 收上来，<code>num[u]</code> 就是 u 的最终点权，扫 1..n 取最大。</p>
+<ul>
+<li>状态定义：<code>num[u]</code> 既是「差分标记」也是「子树标记和」，只有后序遍历结束时它才等于真实点权；</li>
+</ul>
+<p>  递归过程中它的值没有独立含义，不能中途读。</p>
+<ul>
+<li>转移：<code>num[a]++</code>、<code>num[b]++</code>、<code>num[lca]--</code>、<code>num[father[lca]]--</code>；后序 <code>num[u] += num[v]</code>。</li>
+<li>复杂度：每个操作一次 LCA，倍增 O(log n)、tarjan 近似 O(1)；总计 O((n + m) log n) 时间、O(n log n) 空间。</li>
+</ul>
+<p><strong>易错点</strong></p>
+<ol>
+<li><code>father[lca]</code> 在 lca 是根时是 0，<code>num[0]</code> 会变成负数，但答案只在 <code>num[1..n]</code> 里取最大值，</li>
+</ol>
+<p>   0 号永远不参与，所以不用特判——前提是 dfs 里<strong>不要</strong>把 0 号当成节点去累加。</p>
+<ol>
+<li>链式前向星 <code>cnt</code> 从 1 开始（0 表示「没有边」），所以 <code>head</code> 初始化为 0、<code>to/nxt</code> 数组留 0 号位。</li>
+<li>倍增里深度对齐的判据写成 <code>deep[stjump[a][p]] &gt;= deep[b]</code>，依赖 <code>deep[0] = 0</code> 这个哨兵：</li>
+</ol>
+<p>   0 号比任何真实节点都浅，所以「跳到 0 会越过 b」的判断自动成立。</p>
+<p><code>Code01_MaxFlow1</code> 是递归版；<code>Code01_MaxFlow2</code> 把 <code>dfs</code> 换成 <code>(stackSize, u, f, e)</code> 的显式栈，</p>
+<p>「先把自己压栈、再把下一个孩子压栈、孩子回来时累加」是原作者的迭代模板（见讲解 118），下面两题的迭代版同理。</p>
+<h3>2 P3258 松鼠的新家</h3>
+<p>题目：n 个点成树，给一个由点编号组成的访问序列 <code>travel[1..n]</code>。松鼠按顺序走，<strong>每走到一个节点都要吃一颗糖</strong></p>
+<p>（不够就停下），但<strong>来到最后一个地点时不需要吃糖</strong>。求每个节点至少要准备多少糖。n ≤ 3×10⁵。</p>
+<p><strong>思路</strong>（原作者的推导顺序）：</p>
+<ol>
+<li>相邻两站 <code>travel[i] → travel[i+1]</code> 构成一条路径，路径上<strong>除终点外</strong>的每个点都要吃一颗（起点也吃，因为到了起点）。</li>
+<li>先把每条路径当成「路径上所有点都 +1」——这正好是上一节的点差分，标记打完做一次后序遍历，</li>
+</ol>
+<p>   <code>num[u]</code> 就是 u 被「经过」的总次数。</p>
+<ol>
+<li>然后处理两个偏差，二者都能用「从第 2 个站点开始一律减 1」一次性抹平：</li>
+</ol>
+<ul>
+<li>中间的 <code>travel[i]</code>（2 ≤ i &lt; n）既是上一段的终点、又是下一段的起点，被两段各算了一次，但它只要一颗 → 多算了 1；</li>
+<li>最后一个 <code>travel[n]</code> 是最后一段的终点，只被算了一次，但它一颗都不要 → 也多算了 1。</li>
+<li>而 <code>travel[1]</code> 是起点，只被算一次且确实要一颗，不动。</li>
+</ul>
+<ol>
+<li>所以最终 <code>for (i = 2; i &lt;= n; i++) num[travel[i]]--;</code>，再输出 <code>num[1..n]</code>。</li>
+</ol>
+<ul>
+<li>状态定义：<code>num[u]</code> = 差分标记，后序累加后 = u 的糖数。</li>
+<li>转移：对每对相邻站点做 <code>num[u]++ / num[v]++ / num[lca]-- / num[father[lca]]--</code>，收完再做端点修正。</li>
+<li>复杂度：n 个询问用倍增是 O(n log n)，用 tarjan 是 O(n α(n))；空间 O(n log n) 或 O(n)。</li>
+</ul>
+<p><strong>易错点</strong></p>
+<ol>
+<li>tarjan 的询问必须<strong>双向加边</strong>：<code>addQuery(u, v, index)</code> 和 <code>addQuery(v, u, index)</code>。只加一边，</li>
+</ol>
+<p>   当 u 先回溯、v 还没被访问时就永远查不到答案。</p>
+<ol>
+<li>回溯时 <code>ans[queryIndex[e]] = find(v)</code> 只在 <code>visited[v]</code> 为真时做；<code>find</code> 之后才 <code>unionfind[u] = f</code>、</li>
+</ol>
+<p>   <code>father[u] = f</code>，顺序反了就查错。</p>
+<ol>
+<li><code>unionfind</code> 只能初始化 1..n，别把 0 号并进去。</li>
+<li>n = 1 时答案就是 1（只在唯一节点吃了一颗，而且它同时是最后一个地点——原题数据保证 n ≥ 2，这里不做特判）。</li>
+</ol>
+<p><code>Code02_SquirrelHome2</code> 的迭代版里 <code>find</code> 用显式 <code>stack[]</code> 做两遍扫描压缩路径，</p>
+<p><code>tarjan</code>/<code>dfs</code> 用 <code>ufe[MAXN][3]</code> 状态机：<code>ufe[u][0] = stackSize</code>、<code>ufe[u][1] = a(父)</code>、<code>ufe[u][2] = e</code>。</p>
+<h3>3 LeetCode 2646 最小化旅行的价格总和</h3>
+<p>题目：n 个点成树，<code>price[i]</code> 是点权；给若干条路径 <code>trips[j] = (a, b)</code>，一条路径的代价是它经过的点权和，</p>
+<p>所有路径代价之和叫「旅行的价格总和」。可以选择一些<strong>互不相邻</strong>的点，把它的点权变成原来的一半（整除），</p>
+<p>求旅行的价格总和最小是多少。n ≤ 50。</p>
+<p><strong>思路</strong>（原作者的推导顺序）：这是一个「先统计、再决策」的两段式题。</p>
+<ol>
+<li><strong>统计</strong>：把每个点被多少条路径经过求出来。若 u 被 <code>num[u]</code> 条路径经过，那么不论怎么选，u 对总代价的</li>
+</ol>
+<p>   贡献都是 <code>price[u] * num[u]</code>（减半时是 <code>(price[u] / 2) * num[u]</code>）。<code>num[]</code> 用点差分 + 一次 LCA 求，</p>
+<p>   n 和 trips 都很小，倍增和 tarjan 都随便过。</p>
+<ol>
+<li><strong>决策</strong>：选不相邻的点减半，就是树上「不能同时选相邻节点」的经典树型 dp。</li>
+<li>状态定义：<code>no[u]</code> = 只考虑 u 的子树、且 <strong>u 不减半</strong> 时的最小总代价；<code>yes[u]</code> = 同理但 <strong>u 减半</strong>。</li>
+<li>转移：</li>
+</ol>
+<ul>
+<li><code>no[u] = price[u] * num[u] + Σ_v min(no[v], yes[v])</code>（u 不减半，儿子减不减随意）</li>
+<li><code>yes[u] = (price[u] / 2) * num[u] + Σ_v no[v]</code>（u 减半，儿子一律不能减半）</li>
+</ul>
+<ol>
+<li>答案 <code>min(no[根], yes[根])</code>。</li>
+</ol>
+<ul>
+<li>复杂度：倍增版 O((n + |trips|) log n)，tarjan 版 O(n + |trips|)；空间 O(n log n)。</li>
+<li>易错点：减半是<strong>整除</strong>，<code>price[u] / 2</code> 不能写成浮点；<code>num</code> 是「被几条路径经过」而不是 0/1，</li>
+</ul>
+<p>  所以代价要乘 <code>num[u]</code>；根取 1，但 LeetCode 的节点编号是 0-based，建图前统一 +1。</p>
+<h3>4 POJ 3417 Network（边差分实战）</h3>
+<p>题目：n 个点，n-1 条老边构成一棵树，再给 m 条新边。你可以切断<strong>一条老边和一条新边</strong>，</p>
+<p>问有多少种切法能让图不连通。n ≤ 10⁵。</p>
+<p><strong>思路</strong>（原作者的推导顺序）：对每条老边 e，统计<strong>有多少条新边跨过 e</strong>（即新边的两个端点在 e 的两侧），</p>
+<p>记这个数为 <code>cov(e)</code>。它用边差分求：对每条新边 (u, v) 做 <code>num[u]++, num[v]++, num[lca] -= 2</code>，</p>
+<p>后序遍历时把 <code>num[v]</code> 归到「父 u → 子 v」这条老边上。然后分类：</p>
+<table><thead><tr><th>cov(e)</th><th>切掉 e 之后的局面</th><th>方案数</th></tr></thead><tbody>
+<tr><td>0</td><td>没有新边跨过 e，e 是整张图的桥，切掉就已经不连通了；第二刀随便挑一条新边</td><td>m</td></tr>
+<tr><td>1</td><td>恰有 1 条新边跨过 e，它是连接两半的唯一通道，必须恰好切它</td><td>1</td></tr>
+<tr><td>≥ 2</td><td>切掉 e 后仍有 ≥ 2 条新边连着两半，图依然连通</td><td>0</td></tr>
+</tbody></table>
+<p>答案 = <code>m * (cov = 0 的边数) + (cov = 1 的边数)</code>。m = 0 时答案自然是 0。</p>
+<ul>
+<li>状态定义：<code>num[v]</code> 是「以 v 的子边为代表的这条老边的覆盖计数」，只有后序累加完才有意义。</li>
+<li>转移：<code>num[u]++, num[v]++, num[lca] -= 2</code>，后序 <code>num[f] += num[u]</code>，在归并前读 <code>w = num[u]</code>。</li>
+<li>复杂度：O((n + m) log n)（倍增）或 O(n + m)（tarjan），空间 O(n log n)。</li>
+<li>易错点：<code>cov = 0</code> 时能配<strong>任意</strong>新边，不是配 1 条；<code>lca</code> 是根时 <code>num[1] -= 2</code> 会变负，</li>
+</ul>
+<p>  但它代表的是「根没有父边」，没有边要统计，所以不影响答案。</p>
+<blockquote><strong>与原版的差异（已标注）</strong>：原 java 用 <code>int ans</code> 累加，<code>cov = 0</code> 的边最多 n-1 条、每条加 m，</blockquote>
+<blockquote>n、m 都到 10⁵ 时答案最坏约 10¹⁰，<strong>原版有 int 溢出问题</strong>。C++ 版把 <code>ans</code> 改成 <code>long long</code>，</blockquote>
+<blockquote>原因：题目答案的真实范围超过 32 位，类型加宽不改变任何逻辑分支。</blockquote>
+<h3>5 P2680 运输计划</h3>
+<p>题目：n 个点的树，边有正权。给 m 条运输计划 (a, b)，代价是路径上的边权和，计划之间互不干扰。</p>
+<p>你<strong>只能选一条边</strong>把它边权改成 0，目标是最小化「所有计划代价的最大值」。n, m ≤ 3×10⁵，边权 ≤ 10³。</p>
+<p><strong>思路</strong>（原作者的推导顺序）：答案具有单调性——「能不能让最大值 ≤ limit」随 limit 增大只会从假变真，</p>
+<p>所以二分答案（讲解 051）。</p>
+<ol>
+<li>预处理：每条计划的 <code>cost[i] = dist[u] + dist[v] - 2 * dist[lca[i]]</code>（dist 是根到点距离），</li>
+</ol>
+<p>   记 <code>maxCost = max cost[i]</code>。这一步用一次 tarjan 就能顺手算完（<code>dist[u] = dist[f] + w</code>）。</p>
+<ol>
+<li>判定 <code>check(limit)</code>：</li>
+</ol>
+<ul>
+<li>设 <code>S = {i : cost[i] &gt; limit}</code>、<code>beyond = |S|</code>。<strong>只有 S 里的计划需要救</strong>，其它计划本来就合格。</li>
+<li>想让 S 都合格，被清零的边 e 必须被 S 中<strong>每一条</strong>路径经过（否则那条路径的代价一点没减，仍超限）；</li>
+</ul>
+<p>     并且 e 的权值至少要有 <code>atLeast = maxCost - limit</code>（最大的那条计划至少要减这么多）。</p>
+<ul>
+<li>反过来，同时满足这两条就一定可行：S 里每条路径减掉 <code>w(e) ≥ atLeast ≥ cost[i] - limit</code>，全部落到 ≤ limit；</li>
+</ul>
+<p>     不在 S 里的路径只会变小。所以判据是<strong>充要</strong>的。</p>
+<ul>
+<li>实现：把 <code>num</code> 清零，对 S 里每条路径做边差分，后序累加；然后看是否存在节点 u 使</li>
+</ul>
+<p>     <code>num[u] == beyond &amp;&amp; weight(父 u → u) &gt;= atLeast</code>。</p>
+<ul>
+<li><code>beyond == 0</code> 时直接返回 true（一条都不用清）。</li>
+</ul>
+<ol>
+<li>二分开区间 <code>[0, maxCost]</code>，上界一定可行（把所有路径都救到 ≤ maxCost，其实不清也行，</li>
+</ol>
+<p>   但二分写法保持 <code>right = maxCost</code> 统一），返回二分结果。</p>
+<ul>
+<li>状态定义：<code>num[u]</code> = 树边 (father[u], u) 被 S 中多少条路径覆盖；判定时它必须<strong>恰好等于</strong> beyond。</li>
+<li>转移：S 内每条路径 <code>num[u]++, num[v]++, num[lca] -= 2</code>；后序 <code>num[f] += num[u]</code>，在 <code>num[u]</code> 被父节点收走前读 <code>w = num[u]</code>。</li>
+<li>复杂度：预处理 O(n + m)（tarjan）或 O((n + m) log n)（倍增）；check 是 O(n)，二分 O(log maxCost) 轮，</li>
+</ul>
+<p>  maxCost ≤ 3×10⁵ × 10³ = 3×10⁸ → 约 28 轮；总 O((n + m) log maxCost)。</p>
+<ul>
+<li>易错点：</li>
+</ul>
+<ol>
+<li><code>num[u] == beyond</code> 不能写成 <code>&gt;= beyond</code>——大于等于说明这条边盖住了全部 S 的路径<strong>还多盖了</strong>别的，</li>
+</ol>
+<p>     但差分只对 S 做，所以理论上不会出现大于；写 <code>==</code> 是把「充要」写死，避免以后改成「对全部计划做差分」时出错。</p>
+<ol>
+<li><code>atLeast</code> 一定要用 <code>maxCost - limit</code>，不是用某条具体路径的 <code>cost - limit</code>。</li>
+<li>二分的 <code>left = 0</code>：极限情况可以变成 0 代价。</li>
+<li>多组数据要清空 <code>num</code>、<code>cost</code>、<code>lca</code>，tarjan 还要清 <code>visited/unionfind/queryHead</code>；本题单组，但模板要留清空的位置。</li>
+<li>n = 3×10⁵ 的链，递归深度爆 1MB 栈，编译必须加 <code>-Wl,--stack,268435456</code>，或者直接用迭代版。</li>
+</ol>
+<p><code>Code05_TransportPlan1</code> 全递归；<code>Code05_TransportPlan2</code> 全迭代 + 1MB fread 的 <code>FastIO</code>；</p>
+<p><code>Code05_TransportPlan3</code> 是原 java 里整段注释着的 C++ 写法（原作者课上现敲的），这里原样保留那段注释，</p>
+<p>再按注释里的命名（<code>dist</code>、<code>cost</code>、<code>maxCost</code>）逐一对应成同名 struct，逻辑和第 1 版一致。</p>
+<h3>6 C++ 移植要点</h3>
+<ol>
+<li><strong>类内静态数组</strong>：Java 的 <code>public static int[] head = new int[MAXN]</code> 对应</li>
+</ol>
+<p>   <code>inline static int head[MAXN];</code>。每个类一个独立命名空间，<code>struct Code01_MaxFlow1 { ... }</code> 里的</p>
+<p>   <code>head/to/nxt/cnt</code> 不会互相干扰，所以 10 个类可以全部 include 进同一个 tests.cpp。</p>
+<ol>
+<li><strong>数组大小</strong>：MAXN 用原值（50001 / 300001 / 100001 / 51），1-based 编号，0 号位留给哨兵和「空边」。</li>
+</ol>
+<p>   链式前向星 <code>cnt</code> 从 1 开始存边，<code>head</code> 初值 0，所以 <code>to/nxt</code> 的 0 号位永远是空。</p>
+<ol>
+<li><strong>递归深度</strong>：P3128 的链 n = 5×10⁴ 尚可，P3258/P2680 的 n = 3×10⁵ 链在 Windows 默认 1MB 栈上必爆。</li>
+</ol>
+<p>   本集统一在编译/测试时加 <code>-Wl,--stack,268435456</code>（256MB），同时提供迭代版作为不依赖栈的写法。</p>
+<ol>
+<li><strong>同名冲突</strong>：</li>
+</ol>
+<ul>
+<li><code>Code05_TransportPlan2</code> 原 java 同时有字段 <code>f</code>（迭代状态）和方法 <code>f(int limit)</code>，C++ 不允许同名，</li>
+</ul>
+<p>     方法改名 <code>check(int limit)</code>，逻辑一字未改（<strong>原版有 X 问题</strong>：Java 允许字段与方法重名，这里改成 Y，</p>
+<p>     原因 Z：C++ 作用域不允许，改名不影响任何调用点）。</p>
+<ul>
+<li>Code03 里局部变量 <code>lca</code> 会遮蔽成员函数 <code>lca()</code>，改成 <code>lca_</code>。</li>
+<li><code>distance</code>（TP1/TP2）和 <code>stack</code>（SquirrelHome2/TP2）作为<strong>类内静态成员</strong>保留原名，它们在类作用域里</li>
+</ul>
+<p>     只是遮蔽 <code>std::distance</code>、<code>std::stack</code>，代码里没有非限定的标准库同名调用，所以不冲突。</p>
+<ol>
+<li><strong>输入输出</strong>：cin/cout 版关同步；TransportPlan2 保留原作的 1MB <code>fread</code> 缓冲 <code>FastIO</code>（<code>readByte/nextInt</code>）。</li>
+</ol>
+<p>   POJ 的答案改成了 <code>long long</code>，用 <code>cout</code> 输出，别退化成 <code>%d</code>。</p>
+<ol>
+<li><strong>LeetCode 两题</strong>：不写 main，签名保持 <code>static int minimumTotalPrice(int n, vector&lt;vector&lt;int&gt;&gt;&amp; es, vector&lt;int&gt;&amp; ps, vector&lt;vector&lt;int&gt;&gt;&amp; ts)</code>；</li>
+</ol>
+<p>   本地用 <code>g++ -c</code> 做编译校验（与仓库既有约定一致）。提交时把 <code>struct Code03_...</code> 改名为 <code>class Solution</code> 即可，</p>
+<p>   类内 <code>inline static</code> 也可以保留（OJ 上每个用例一个实例，静态量在该用例内被清空）。节点编号 0-based → 统一 +1 复用 1-based 模板。</p>
+<ol>
+<li><strong>二分写法</strong>：保持 <code>mid = (left + right) / 2</code>、<code>right = mid</code> 的原写法，区间是 <code>[0, maxCost]</code>。</li>
+</ol>
+<h3>7 正确性验证</h3>
+<p><code>tests.cpp</code> 用 <code>#define NO_MAIN</code> + <code>#include &quot;各实现文件&quot;</code>，每个类在自己的命名作用域里跑，然后分五组：</p>
+<ol>
+<li><strong>P3128</strong>：300 组 n ≤ 9 的小树随机操作序列，和「暴力把路径上每个点 +1」对拍（两个版本都跑）；</li>
+</ol>
+<p>   最大数据 n = 50000 的链、m = 50000 的随机操作，用一条链上的<strong>区间差分</strong>独立验证（O(1) 修改 O(n) 回收），</p>
+<p>   两边都得到 25067。</p>
+<ol>
+<li><strong>P3258</strong>：200 组 n ≤ 9，按题意语义暴力（出发吃一颗、途经和到达各吃一颗、最后一个目的地不吃）；</li>
+</ol>
+<p>   最大数据 n = 300000 链 + 随机访问排列，用区间差分 + 端点修正独立验证（链上退化成数组差分，</p>
+<p>   与树上的逻辑无关，是真正的第二实现）。</p>
+<ol>
+<li><strong>LeetCode 2646</strong>：官方样例 1（n = 4，price = [2,2,2,2]，trips = [[0,1],[1,2],[0,3]]）期望 23、</li>
+</ol>
+<p>   样例 2 期望 1；再和「枚举所有点集的子集、检查无相邻、算总代价」的暴力对拍 200 组 n ≤ 12；</p>
+<p>   n = 50 的链上两版本互相验证。</p>
+<ol>
+<li><strong>POJ 3417</strong>：200 组 n ≤ 8 的随机树和随机新边，和「枚举所有老边 × 新边、真删掉再判连通」的暴力对拍；</li>
+</ol>
+<p>   最大数据 n = 100000 链、m = 2000 随机新边，用链上的区间覆盖差分独立验证 → 28041。</p>
+<p>   （m = 100000 时答案恒为 0，没有信息量，所以边界取 m = 2000 让 cov = 0 和 cov = 1 两种分支都出现。）</p>
+<ol>
+<li><strong>P2680</strong>：200 组 n ≤ 8 的小树，和「枚举被清零的边、重算所有路径代价取最大」的暴力对拍；</li>
+</ol>
+<p>   5 组 n = m = 300 的中等数据对拍；最大数据 n = 300000 链、m = 300000 随机计划，三个版本答案一致，</p>
+<p>   且答案落在 <code>[0, maxCost]</code> 内。</p>
+<p>三处独立实现的含义：链上的边界测试故意不看树算法，用「数组差分」重写一遍，防止树差分写错但链上碰巧对；</p>
+<p>真正比对算法是否对的还是小数据的暴力。全部跑出 <code>all pass</code>（编译命令带 <code>-Wl,--stack,268435456</code>，运行 5.5s）。</p>
+<p>另外 main 级也验过手算样例：P3128 <code>n=1,m=1</code> 路径 1-1 → 1；P3258 的 <code>n=2, travel=1 2</code> → 1、0；</p>
+<p>POJ 的 <code>n=2,m=1</code> 老边新边都是 1-2 → 1；P2680 的 n=8/m=5 手算 22，三版本都输出 22。</p>
+<h3>8 本集小结</h3>
+<ol>
+<li><strong>差分的本质是容斥</strong>：把「一条路径 +v」翻译成「几个点的标记」，让后序遍历把子树和收上来。</li>
+</ol>
+<p>   点差分四标记 <code>(x+1, y+1, lca-1, father(lca)-1)</code>，边差分三标记 <code>(x+1, y+1, lca-2)</code>，</p>
+<p>   区别只在 lca 那一项要不要连带清掉父亲。</p>
+<ol>
+<li><strong>成本从「路径长度」变成「一次 LCA」</strong>：所以必须配倍增或 tarjan。倍增在线、O(log n)，tarjan 离线、近 O(1)，</li>
+</ol>
+<p>   本集两种都出现，tarjan 的询问边必须双向加。</p>
+<ol>
+<li><strong>模板之外的三处思维点</strong>：</li>
+</ol>
+<ul>
+<li>P3258 的<strong>端点去重</strong>：相邻路径首尾共享节点被算两次，最后一段终点又不吃糖，两件事都在 <code>i = 2..n</code> 减 1 里解决；</li>
+<li>POJ 3417 的<strong>覆盖计数分类</strong>：cov = 0 配任意新边、cov = 1 配那一条、cov ≥ 2 无解；</li>
+<li>P2680 的<strong>二分 + 差分判定</strong>：判定条件「边被全部超限路径覆盖且权值 ≥ maxCost - limit」是充要的，</li>
+</ul>
+<p>     少一个条件就会把不可行的方案判成可行。</p>
+<ol>
+<li><strong>工程细节</strong>：3×10⁵ 的链必须开大栈或写迭代；Java 的「字段与方法同名」在 C++ 里要改名；</li>
+</ol>
+<p>   POJ 那题的答案要 <code>long long</code>，否则最大数据溢出。</p></div><nav style="margin-top:34px;padding-top:14px;border-top:1px solid var(--line)"><a href="../路线.html">← 学习路线</a> <a href="class121.html">← 上一集</a> <a href="class123.html">下一集 →</a></nav></div></body></html>

@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>007【入门】时间复杂度和空间复杂度</title><style>:root{--bg:#fff;--fg:#1f2329;--mut:#8a939f;--line:#e4e7ec;--acc:#2f5bea}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f9;color:var(--fg);font:15px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.w{max-width:880px;margin:0 auto;background:var(--bg);padding:30px 34px 70px;min-height:100vh}
+nav{display:flex;gap:16px;font-size:13px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:22px;flex-wrap:wrap}
+nav a{color:var(--acc);text-decoration:none}
+nav a:hover{text-decoration:underline}
+h1{font-size:25px;margin:0 0 8px;line-height:1.4}
+h2{font-size:19px;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:20px 0 8px}
+h4{font-size:15px;margin:16px 0 6px}
+p{margin:8px 0}
+blockquote{margin:12px 0;padding:8px 16px;border-left:3px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:0 8px 8px 0}
+blockquote p{margin:4px 0}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:3px 0}
+code{background:#f1f3f6;border-radius:4px;padding:1px 5px;font-size:13px;font-family:Consolas,"Cascadia Code",monospace}
+pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0;font-size:13px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+th{background:#f8fafc}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--acc)}
+</style></head><body><div class="w"><nav><a href="../路线.html">← 学习路线</a> <a href="class006.html">← 上一集</a> <a href="class008.html">下一集 →</a></nav><div class="content"><h2>007【入门】时间复杂度和空间复杂度</h2>
+<blockquote><strong>适用范围</strong>：A · 考研机试 / 蓝桥 B 组省赛 — 语言、链表、栈队列、二叉树、排序、位运算、递归、前缀和一类的基础课，机试和蓝桥 B 组都直接考</blockquote>
+<p>本集在 <code>src/class007</code> 下只有 <strong>1 个</strong> java 文件 <code>Complexity.java</code>，是 PPT《算法讲解007【入门】时间复杂度和空间复杂度》的配套演示代码，没有 OJ 题目、没有输入输出。所以这一篇不是&quot;做题笔记&quot;，而是把课上那几段代码当成样本，把复杂度分析的推导过程写清楚：为什么一个循环的冒泡还是 O(N²)、为什么动态数组 push 是均摊 O(1)、为什么 <code>n/1 + n/2 + ... + n/n</code> 是 O(N log N)。</p>
+<h3>文件索引</h3>
+<table><thead><tr><th>题目</th><th>平台/题号</th><th>C++ 文件</th><th>输入输出</th></tr></thead><tbody>
+<tr><td>复杂度课堂演示（一个循环的冒泡、ArrayList、两类双层循环计时）</td><td>无（PPT 配套代码）</td><td><a href="../cpp/class007/Complexity.cpp" target="_blank" rel="noopener">Complexity.cpp</a></td><td>无输入，直接打印演示结果</td></tr>
+</tbody></table>
+<p>测试文件：<a href="../cpp/class007/tests.cpp" target="_blank" rel="noopener">tests.cpp</a>（<code>#define NO_MAIN</code> 后 include 本集全部 cpp，对拍 + 边界）。</p>
+<h3>一、复杂度到底在比什么</h3>
+<p>先把大 O 的定义钉死，后面所有推导都靠它：</p>
+<ul>
+<li>只保留<strong>最高阶项</strong>，丢掉常数系数。<code>3n² + 100n + 5000</code> 记作 <code>O(n²)</code>。</li>
+<li>比的是 <strong>n → ∞ 时的增长速度</strong>，不是某一组数据的实际毫秒数。所以 n 小的时候，O(n²) 完全可能比 O(n log n) 快（常数小）。</li>
+<li>同一段代码，<strong>看的是最坏情况下基本操作的执行次数</strong>，不是代码行数。这集里最典型的就是那个&quot;只写了一个 while&quot;的冒泡排序。</li>
+</ul>
+<h3>二、一个循环写出的冒泡排序：为什么还是 O(N²)</h3>
+<p>原作者的写法是把双层 for 折叠成一个 while：</p>
+<pre><code>int end = n - 1, i = 0;
+while (end &gt; 0) {
+    if (arr[i] &gt; arr[i + 1]) swap(arr, i, i + 1);
+    if (i &lt; end - 1) i++;
+    else { end--; i = 0; }
+}</code></pre>
+<p><strong>循环变量就是&quot;状态&quot;</strong>。这里的状态是二元组 <code>(end, i)</code>：</p>
+<ul>
+<li>初始状态：<code>end = n-1, i = 0</code>；</li>
+<li>转移：<code>i &lt; end-1</code> 时 <code>i → i+1</code>；否则 <code>end → end-1, i → 0</code>；</li>
+<li>终止状态：<code>end == 0</code>。</li>
+</ul>
+<p>按这个转移数一下比较次数：<code>end</code> 取 <code>n-1, n-2, ..., 1</code>，每个 <code>end</code> 对应内层走 <code>end</code> 步（i 从 0 到 end-1，每次比较 <code>arr[i]</code> 和 <code>arr[i+1]</code>），所以</p>
+<pre><code>总比较次数 = (n-1) + (n-2) + ... + 1 = n(n-1)/2</code></pre>
+<p>这就是等差数列求和，最高阶是 <code>n²/2</code>，丢掉系数 → <strong>O(N²)</strong>。把两个 <code>if</code> 塞进一个 <code>while</code> 只改变了代码的&quot;形状&quot;，没有改变状态转移的次数，所以复杂度一点没降。这正是本集想说的第一件事：<strong>代码长得简单 ≠ 复杂度低</strong>。</p>
+<p>几个容易踩的点：</p>
+<ol>
+<li><code>if (i &lt; end - 1)</code> 这个边界：当 <code>i == end-1</code> 时，<code>arr[end-1]</code> 和 <code>arr[end]</code> 已经比过了，该换行了。写成 <code>i &lt; end</code> 会越界访问 <code>arr[end+1]</code>。</li>
+<li>交换用的是&quot;相邻逆序就换&quot;，等价于标准冒泡，所以排完是有序的；没有提前退出优化，最好情况（已有序）也还是 <code>n(n-1)/2</code> 次比较。</li>
+<li>空间上只用了 <code>end / i / tmp</code> 三个变量，<strong>额外空间 O(1)</strong>，是原地排序。</li>
+</ol>
+<h3>三、动态数组（ArrayList / vector）为什么是均摊 O(1)</h3>
+<p>原作者注释说得很清楚：各语言动态数组的初始容量和扩容因子不一样，课上用 <strong>2 倍</strong>只是举例。均摊推导：</p>
+<p>假设每次满了就扩到 2 倍，插入 n 个元素，扩容发生在容量 <code>1, 2, 4, 8, ..., 2^k</code> 时，每次要把旧元素全部拷一遍，总拷贝代价</p>
+<pre><code>1 + 2 + 4 + ... + 2^k &lt; 2 · 2^k ≤ 2n</code></pre>
+<p>也就是说 <strong>n 次插入的总代价是 O(n)</strong>，摊到每次就是 <strong>O(1)</strong>（均摊，不是每次都 O(1)：恰好触发扩容的那一次是 O(n)）。</p>
+<p><code>get(1)</code> / <code>set(1, 6)</code> 是按下标随机访问，一次寻址，<strong>O(1)</strong>。这两点在 C++ 的 <code>vector</code> 上完全一样，只是扩容因子通常是 1.5 或 2（MSVC 1.5，libstdc++ 2）。</p>
+<p>空间复杂度要分开看：<strong>当前占用</strong>是 O(n)；<strong>峰值</strong>是扩容瞬间&quot;新旧两块同时存在&quot;，约 2n～3n，仍是 O(n)。</p>
+<h3>四、调和级数：O(N log N) 的双层循环</h3>
+<p>第一段计时循环：</p>
+<pre><code>for (int i = 1; i &lt;= N; i++)
+    for (int j = i; j &lt;= N; j += i)
+        // 循环体</code></pre>
+<p>还是用&quot;状态&quot;的眼光看这段：</p>
+<ul>
+<li><strong>状态定义</strong>：<code>(i, j)</code>，<code>i</code> 是外层当前值，<code>j</code> 是内层当前值；</li>
+<li><strong>转移</strong>：<code>j → j + i</code>，一旦 <code>j &gt; N</code> 就 <code>i → i + 1, j → i + 1</code>；初始 <code>(1, 1)</code>，终止 <code>i &gt; N</code>；</li>
+<li><strong>次数</strong>：固定 <code>i</code> 时 <code>j</code> 从 <code>i</code> 开始每步加 <code>i</code>，走 <code>⌊N/i⌋</code> 次。</li>
+</ul>
+<p>原作者的原话推导：内层对每个 <code>i</code> 走 <code>N/i</code> 步，总数是</p>
+<pre><code>N/1 + N/2 + N/3 + ... + N/N = N · (1 + 1/2 + 1/3 + ... + 1/N)</code></pre>
+<p>括号里就是<strong>调和级数</strong>，它发散但增长极慢，<code>1 + 1/2 + ... + 1/N ≈ ln N + γ</code>（γ ≈ 0.5772），所以总量是 <code>N ln N + O(N)</code>，即 <strong>O(N log N)</strong>。</p>
+<p>这里的状态转移是 <code>j += i</code>（步长随外层变化），所以&quot;每个 i 的迭代次数&quot;不是常数 N，而是 <code>⌊N/i⌋</code>，必须求和，不能直接乘。数论里这个求和还有个名字：<code>sum_{i=1..N} ⌊N/i⌋</code>，就是&quot;1..N 中所有数的约数个数之和&quot;。</p>
+<p>第二段计时循环把步长换成 1：</p>
+<pre><code>for (int i = 1; i &lt;= N; i++)
+    for (int j = i; j &lt;= N; j += 1)</code></pre>
+<p>内层次数是 <code>N + (N-1) + ... + 1 = N(N+1)/2</code>，标准等差数列，<strong>O(N²)</strong>。</p>
+<p>两段代码只差内层的 <code>j += i</code> 和 <code>j += 1</code>，复杂度却从 O(N log N) 跳到 O(N²)——这是本集第二个重点：<strong>复杂度的差别常常藏在内层循环的推进方式里</strong>，<code>j += i</code> 这种&quot;按 i 跳&quot;的写法是 O(N log N) 的经典信号（筛法、枚举倍数都是这个形状）。</p>
+<p>实测（本机 GCC 16.2，<code>-O2</code>，见下文「正确性验证」）：</p>
+<table><thead><tr><th>N</th><th>调和级数循环内层次数</th><th>等差数列循环内层次数</th><th>倍数</th></tr></thead><tbody>
+<tr><td>20000</td><td>201,177</td><td>200,010,000</td><td>≈ 994 倍</td></tr>
+<tr><td>200000</td><td>2,472,113</td><td>20,000,100,000</td><td>≈ 8090 倍</td></tr>
+</tbody></table>
+<h3>五、空间复杂度</h3>
+<p>本集代码的空间账：</p>
+<table><thead><tr><th>代码</th><th>额外空间</th><th>说明</th></tr></thead><tbody>
+<tr><td><code>bubbleSort</code></td><td>O(1)</td><td>只有 <code>end / i / tmp</code>，原地交换</td></tr>
+<tr><td>随机数组生成</td><td>O(n)</td><td>存结果本身</td></tr>
+<tr><td><code>arrayListDemo</code></td><td>O(n)</td><td>动态数组容量，峰值约 2n</td></tr>
+<tr><td>两个计时循环</td><td>O(1)</td><td>只有累加器</td></tr>
+</tbody></table>
+<p>空间复杂度看的是&quot;<strong>随 n 增长而额外申请</strong>的内存&quot;，输入本身不算（但递归栈、临时数组、扩容峰值都算）。这也是为什么递归解法常被说&quot;时间 O(n)、空间 O(n)&quot;——栈帧跟着递归深度涨。</p>
+<h3>六、C++ 移植要点</h3>
+<ol>
+<li><strong><code>int[] arr</code> → <code>vector&lt;int&gt;&amp; arr</code></strong>：Java 的数组是引用语义且可能为 <code>null</code>，C++ 用引用传 <code>vector</code>，天然不会为空，所以原版 <code>arr == null</code> 的判断退化成只剩长度判断（注释里已标明）。</li>
+<li><strong><code>swap</code> 方法名</strong>：原类里就有 <code>swap</code>，C++ 里保留成 <code>Complexity::swap</code>，调用时写全名，避免和 <code>std::swap</code> 撞上（<code>using namespace std;</code> 之后不写限定在成员函数内部没问题，但在测试里必须 <code>Complexity::swap</code>）。</li>
+<li><strong>空循环会被优化掉（实测踩到）</strong>：原版两个计时循环体是空的，一开始直接把 <code>cnt++</code> 放进去，GCC <code>-O2</code> 把 <code>for j = i..N</code> 的累加直接算成了闭式公式，两个计时都是 <strong>0 毫秒</strong>，演示完全失效。改成每轮写一次 <code>volatile</code> 累加器后，循环才真的执行（1 ms vs 205 ms）。这是 Java 转 C++ 时最容易翻车的点：<strong>测性能的代码必须防止被优化掉</strong>。</li>
+<li><strong>N 从 200000 调到 20000</strong>：循环体变成真实写入后，O(N²) 在 N=200000 下是 2×10¹⁰ 次写内存，要跑几十秒，课堂演示没法看。所以两段计时统一用 N=20000（<strong>关键是两段用同一个 N</strong>，量级对比依然成立），同时把内层实际次数打印出来，用次数对比补足规模信息。原版是 200000，这里属于移植性调整，不是算法改动。</li>
+<li><strong><code>System.currentTimeMillis()</code> → <code>steady_clock</code></strong>：测时间间隔用单调时钟，不受系统校时影响；<code>nowMs()</code> 只取差值，语义和原版一致。</li>
+<li><strong><code>Math.random()</code> → <code>mt19937</code></strong>：Java 返回 <code>[0,1)</code> 的 double，C++ 用 <code>rng() % v</code> 取 <code>[0, v)</code> 的整数，分布有一点点模偏差（v 远小于 2³² 时可忽略）。</li>
+<li><strong><code>ArrayList</code> → <code>vector</code></strong>：<code>add</code> → <code>push_back</code>，<code>get(i)</code> → <code>arr[i]</code>，<code>set(i, x)</code> → <code>arr[i] = x</code>。<code>set</code> 不改变长度，所以是覆盖不是插入。</li>
+<li><strong>原版一个隐患</strong>：<code>v &lt; 2</code> 时&quot;相邻两数不相等&quot;永远不成立，<code>do-while</code> 会死循环。C++ 版加了 <code>if (v &lt; 2) return arr1;</code> 退化为全 0，注释里已标注这是原版缺陷。</li>
+<li><strong>整数范围</strong>：Java <code>int</code> 是 32 位，C++ <code>int</code> 一般也是 32 位，但本集的内层次数最大到 2×10¹⁰，<strong>必须用 <code>long long</code></strong>（Java 那边如果也累加同样要 <code>long</code>）。这是典型的&quot;循环计数器溢出&quot;坑。</li>
+</ol>
+<h3>七、正确性验证</h3>
+<p><code>tests.cpp</code> 实际跑了以下检查，运行输出 <code>checks = 4327</code> 和 <code>all pass</code>：</p>
+<ol>
+<li><strong>swap</strong>：首尾交换、自己和自己交换。</li>
+<li><strong>bubbleSort 与 <code>std::sort</code> 随机对拍</strong>：长度 2/3/4/5/8/16/33/100/257/1000/2000，值域从 1（全相等）、2、3、5、10、1000 到 10⁹，每组 40 轮，共 3000+ 组全量比对。</li>
+<li><strong>bubbleSort 边界</strong>：空数组、单元素、已升序 500、逆序 500、全相等 300、含 <code>INT_MIN/INT_MAX</code> 的数组——确认没有越界、没有溢出式比较、结果与 <code>std::sort</code> 一致。</li>
+<li><strong>动态数组语义</strong>：<code>[5, 4, 9]</code> 执行 <code>set(1, 6)</code> 后必须是 <code>[5, 6, 9]</code>；连续 <code>push_back</code> 10000 次后顺序不乱。</li>
+<li><strong>相邻不等数组生成器</strong>：n = 0/1/2/3/10/100/1000，v = 2..6，检查长度、值域 <code>[0, v)</code>、任意相邻两个不相等三个不变量；<code>v = 1</code> 时退化为全 0 且不死循环。</li>
+<li><strong>调和级数循环次数</strong>：N = 1/2/3/4/5/7/10/16/100/999/1000/2000 与独立写的暴力双循环对拍；N = 200000 用 <strong>O(√N) 的按商分块公式</strong>（求和 <code>⌊N/i⌋</code> 的另一种独立算法）再验一遍，结果 <code>2,472,113</code>，并检查落在 <code>(N, 20N)</code> 量级区间内。</li>
+<li><strong>等差数列循环次数</strong>：N = 0/1/2/10/100/1000/5000 验证等于 <code>N(N+1)/2</code>；N = 20000 实际跑满 2×10⁸ 次，验证 <code>long long</code> 不溢出。</li>
+</ol>
+<p>演示程序 <code>Complexity.exe</code> 的输出（本机实测）：调和级数段 1 ms / 201,177 次，等差数列段 205 ms / 200,010,000 次，量级差与理论一致。</p>
+<h3>八、本集小结</h3>
+<ul>
+<li>复杂度只数<strong>基本操作的执行次数</strong>，和代码长短、循环层数没有直接关系：一个 <code>while</code> 可以是 O(N²)，两个 <code>for</code> 也可以是 O(N log N)。</li>
+<li>数次数时把循环变量当&quot;状态&quot;看：状态取值域 × 每轮转移量 → 求和。等差数列 → O(N²)；调和级数 <code>N/i</code> → O(N log N)；步长翻倍 → O(log N)。</li>
+<li>动态数组的扩容是<strong>均摊</strong> O(1)：几何级数求和 <code>1+2+4+...+2^k &lt; 2n</code>。</li>
+<li>空间复杂度只算额外申请的部分，注意扩容峰值和递归栈。</li>
+<li>移植到 C++ 测性能时，一定要用 <code>volatile</code> 或真实依赖结果的方式防止空循环被优化掉，否则计时全是 0。</li>
+</ul></div><nav style="margin-top:34px;padding-top:14px;border-top:1px solid var(--line)"><a href="../路线.html">← 学习路线</a> <a href="class006.html">← 上一集</a> <a href="class008.html">下一集 →</a></nav></div></body></html>

@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>128【扩展】动态规划优化专题2-优化尝试和状态设计-下</title><style>:root{--bg:#fff;--fg:#1f2329;--mut:#8a939f;--line:#e4e7ec;--acc:#2f5bea}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f9;color:var(--fg);font:15px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.w{max-width:880px;margin:0 auto;background:var(--bg);padding:30px 34px 70px;min-height:100vh}
+nav{display:flex;gap:16px;font-size:13px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:22px;flex-wrap:wrap}
+nav a{color:var(--acc);text-decoration:none}
+nav a:hover{text-decoration:underline}
+h1{font-size:25px;margin:0 0 8px;line-height:1.4}
+h2{font-size:19px;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:20px 0 8px}
+h4{font-size:15px;margin:16px 0 6px}
+p{margin:8px 0}
+blockquote{margin:12px 0;padding:8px 16px;border-left:3px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:0 8px 8px 0}
+blockquote p{margin:4px 0}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:3px 0}
+code{background:#f1f3f6;border-radius:4px;padding:1px 5px;font-size:13px;font-family:Consolas,"Cascadia Code",monospace}
+pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0;font-size:13px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+th{background:#f8fafc}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--acc)}
+</style></head><body><div class="w"><nav><a href="../路线.html">← 学习路线</a> <a href="class127.html">← 上一集</a> <a href="class129.html">下一集 →</a></nav><div class="content"><h2>128【扩展】动态规划优化专题2-优化尝试和状态设计-下</h2>
+<blockquote><strong>适用范围</strong>：C · ACM 省选 / 金牌 — 轮廓线 DP、三进制状压、高斯消元、线性基，省选和 ACM 才考</blockquote>
+<p>本集对应 ppt《算法讲解128【扩展】动态规划优化专题2-优化尝试和状态设计-下》，源码在 <code>src/class128/</code>，共 9 个 Java 文件，转写为 9 个 C++ 文件。</p>
+<p>上一集讲&quot;优化尝试&quot;，这一集讲<strong>状态设计</strong>：题目本身不难，难在你想不到该拿什么当状态。全集的共同套路是——<strong>原来那个状态不够用了（存不下 / 转移太慢 / 无法验证），就换一个主体、换一个维度、换一个含义</strong>。具体分四类：</p>
+<ul>
+<li>把&quot;方案数&quot;拆成&quot;最后一个位置选不选&quot;（苹果和盘子、数的划分）；</li>
+<li>把&quot;按时间顺序部署&quot;翻转成&quot;从左到右决定相邻关系&quot;（最好的部署）；</li>
+<li>把 <code>O(n*m)</code> 的表压成&quot;值域是 s1 的前缀长度&quot;（增加限制的 LCS）；</li>
+<li>把&quot;扔几次&quot;翻转成&quot;扔 j 次能覆盖多少层&quot;（扔鸡蛋）。</li>
+</ul>
+<p>另外两题（最大中位数、最大平均值）是<strong>二分答案 + 线性 dp 的 check</strong>，珠子那题是<strong>把方案拆成分界线</strong>的计数技巧。</p>
+<hr>
+<h3>文件索引</h3>
+<table><thead><tr><th>题目</th><th>平台 / 题号</th><th>C++ 文件</th><th>输入输出</th></tr></thead><tbody>
+<tr><td>苹果和盘子</td><td>牛客 <code>bfd8234bb5e84be0b493656e390bdebf</code></td><td><a href="../cpp/class128/Code01_ApplesPlates.cpp" target="_blank" rel="noopener">Code01_ApplesPlates.cpp</a></td><td>单组；<code>m n</code> → 方案数</td></tr>
+<tr><td>数的划分</td><td>洛谷 P1025</td><td><a href="../cpp/class128/Code01_SplitNumber.cpp" target="_blank" rel="noopener">Code01_SplitNumber.cpp</a></td><td>单组；<code>m n</code> → 方案数</td></tr>
+<tr><td>最好的部署（区间 dp 版）</td><td>无在线测试（对数器）</td><td><a href="../cpp/class128/Code02_BestDeploy1.cpp" target="_blank" rel="noopener">Code02_BestDeploy1.cpp</a></td><td>无输入；内置随机对数器 <code>best1</code> vs <code>best2</code></td></tr>
+<tr><td>最好的部署（O(n) 版）</td><td>Codeforces 358D</td><td><a href="../cpp/class128/Code02_BestDeploy2.cpp" target="_blank" rel="noopener">Code02_BestDeploy2.cpp</a></td><td>单组；<code>n</code>、<code>a[]</code>、<code>b[]</code>、<code>c[]</code> → 最大收益</td></tr>
+<tr><td>增加限制的最长公共子序列</td><td>无在线测试（对数器）</td><td><a href="../cpp/class128/Code03_AddLimitLcs.cpp" target="_blank" rel="noopener">Code03_AddLimitLcs.cpp</a></td><td>无输入；内置功能对拍 + 性能测试</td></tr>
+<tr><td>大楼扔鸡蛋</td><td>LeetCode 887</td><td><a href="../cpp/class128/Code04_EggDrop.cpp" target="_blank" rel="noopener">Code04_EggDrop.cpp</a></td><td>LeetCode 模式；示例 main 读 <code>k n</code></td></tr>
+<tr><td>相邻必选的最大中位数</td><td>无在线测试（对数器）</td><td><a href="../cpp/class128/Code05_MaximizeMedian1.cpp" target="_blank" rel="noopener">Code05_MaximizeMedian1.cpp</a></td><td>无输入；内置 <code>right</code> vs 正式方法</td></tr>
+<tr><td>最大平均值和中位数</td><td>AtCoder ABC236 E</td><td><a href="../cpp/class128/Code05_MaximizeMedian2.cpp" target="_blank" rel="noopener">Code05_MaximizeMedian2.cpp</a></td><td>单组；<code>n</code>、<code>arr[]</code> → 最大平均值（实数）+ 最大上中位数</td></tr>
+<tr><td>珠子放进背包</td><td>LeetCode 2551</td><td><a href="../cpp/class128/Code06_MarblesInBags.cpp" target="_blank" rel="noopener">Code06_MarblesInBags.cpp</a></td><td>LeetCode 模式；示例 main 读 <code>n k</code> 和 <code>weights[]</code></td></tr>
+</tbody></table>
+<p>测试文件：<a href="../cpp/class128/tests.cpp" target="_blank" rel="noopener">tests.cpp</a>（9 题全部暴力对拍 + 最大边界，约 1.3 秒，输出 <code>all pass</code>）。</p>
+<hr>
+<h3>1. 苹果和盘子 / 数的划分：同一个模型，两次状态设计</h3>
+<h4>1.1 苹果和盘子</h4>
+<p><strong>题意</strong>：<code>m</code> 个苹果无差别，<code>n</code> 个盘子无差别，允许空盘，<code>(1,3,1)</code> 和 <code>(3,1,1)</code> 算同一种，求方案数。</p>
+<p>无差别的意思是：方案只由&quot;每个盘子里的苹果数构成的多重集&quot;决定。所以可以直接按<strong>&quot;有没有空盘&quot;</strong>分类，这也是原作者 <code>f</code> 的推导顺序：</p>
+<ul>
+<li><strong>至少有一个空盘</strong>：把那个空盘去掉，剩下 <code>n-1</code> 个盘子随便放，方案数 <code>f(m, n-1)</code>；</li>
+<li><strong>一个空盘都没有</strong>：每个盘子先垫 1 个苹果，剩下的 <code>m-n</code> 个再随便放（这时又允许空了），方案数 <code>f(m-n, n)</code>。</li>
+</ul>
+<p>两类互斥且完备，于是</p>
+<pre><code>f(m, n) = f(m, n-1) + f(m-n, n)          (n &lt;= m)</code></pre>
+<p>再看两种退化：</p>
+<ul>
+<li><code>n &gt; m</code>：苹果比盘子少，多出来的盘子必然是空的，等价于只用 <code>m</code> 个盘子，即 <code>f(m, n) = f(m, m)</code>。<strong>这一条不加就会在 <code>f(m-n, n)</code> 里出现负数下标</strong>。</li>
+<li><code>m == 0</code>：没有苹果，只有&quot;全空&quot;这一种放法，返回 <code>1</code>；<code>n == 0</code> 而 <code>m &gt; 0</code>：没盘子放苹果，返回 <code>0</code>。</li>
+</ul>
+<p><strong>状态定义</strong>：<code>f(m, n)</code> = <code>m</code> 个苹果放进 <code>n</code> 个盘子的方案数。</p>
+<p><strong>转移</strong>：</p>
+<pre><code>f(0, n) = 1
+f(m, 0) = 0                       (m &gt; 0)
+f(m, n) = f(m, m)                 (n &gt; m)
+f(m, n) = f(m, n-1) + f(m-n, n)   (n &lt;= m)</code></pre>
+<p><strong>复杂度</strong>：状态 <code>O(mn)</code>，每个状态 <code>O(1)</code>，记忆化后 <code>O(mn)</code>。题面 <code>m, n &lt;= 10</code>，答案是几十以内，<code>int</code> 足够。</p>
+<p><strong>易错点</strong>：</p>
+<ul>
+<li>记忆化数组清零的范围要和 <code>compute</code> 里循环的 <code>i &lt;= m, j &lt;= n</code> 对齐。原 java 的 <code>dp</code> 是 <code>new int[MAXM][MAXN]</code>，默认 <code>0</code>，靠 <code>-1</code> 标记&quot;没算过&quot;；C++ 里 <code>dp</code> 是裸数组，所以必须<strong>每次 <code>compute</code> 都把 <code>[0..m] × [0..n]</code> 重刷成 <code>-1</code></strong>，否则上一组数据的结果会串进来。</li>
+<li><code>n &gt; m</code> 分支返回 <code>f(m, m)</code>，而 <code>f(m, m)</code> 一定在刷过的区域内（因为 <code>m &lt; n</code>，<code>j</code> 循环到 <code>n</code>），不会读到脏值。</li>
+</ul>
+<h4>1.2 数的划分</h4>
+<p><strong>题意</strong>：把 <code>m</code> 分成<strong>恰好 <code>n</code> 份</strong>，每份不能为空，不考虑顺序。</p>
+<p>和上一题的唯一差别是&quot;不能有空盘&quot;。那就先把空盘堵死：<strong>每份先分 1 个</strong>，一共用掉 <code>n</code> 个，剩下 <code>m-n</code> 个随便分（这时允许某份不再增加，等价于允许&quot;空&quot;）。于是</p>
+<pre><code>compute(m, n):
+    m &lt; n  -&gt; 0        // 不够分，一份都没有
+    m == n -&gt; 1        // 只能 1+1+...+1
+    否则 m -= n，转到「苹果和盘子」的 f(m, n)</code></pre>
+<p><strong>状态定义</strong>：<code>f(m, n)</code> 与上一题完全一致（<code>m</code> 个&quot;多余的&quot;苹果、<code>n</code> 个盘子）。</p>
+<p><strong>转移</strong>：与上一题逐字相同，<code>f(m, n-1) + f(m-n, n)</code>，<code>n &gt; m</code> 时取 <code>f(m, m)</code>。</p>
+<p><strong>复杂度</strong>：<code>m &lt;= 200, n &lt;= 6</code>，<code>O(mn)</code> 记忆化秒过。答案最大到百万级（<code>m=200,n=6</code> 是 4132096，<code>int</code> 装得下）。</p>
+<p><strong>易错点</strong>：<code>m == n</code> 必须提前返回 <code>1</code>，不能只靠 <code>m -= n</code> 后 <code>f(0, n) = 1</code>——虽然结果一样，但原写法先判掉能少一层递归；真正不能省的是 <code>m &lt; n -&gt; 0</code>，否则会走到 <code>f(负数, n)</code>。</p>
+<hr>
+<h3>2. 最好的部署：从&quot;按时间&quot;翻转到&quot;按位置&quot;</h3>
+<p><strong>题意</strong>：<code>n</code> 台机器排成一排，一台一台部署，顺序自定。部署 <code>i</code> 号时，看它<strong>左右邻居里已经部署了几台</strong>，0/1/2 台分别拿 <code>no[i] / one[i] / both[i]</code>。求最大总收益。1 号和 <code>n</code> 号只有 1 个邻居，永远拿不到 <code>both</code>。</p>
+<h4>2.1 区间 dp 的尝试（<code>best1</code>，O(n^3)，正确但不推荐）</h4>
+<p>正向按时间枚举顺序是指数级的。原作者换了个角度：<strong>只看最后部署的那台</strong>。</p>
+<p><strong>状态定义</strong>：<code>f(l, r)</code> = 部署 <code>l..r</code> 这段机器，且 <code>l-1</code> 和 <code>r+1</code> <strong>一定都还没部署</strong>时，能拿到的最大收益。</p>
+<p><strong>转移</strong>（按&quot;这段里最后一个部署的是谁&quot;分类）：</p>
+<pre><code>f(l, l) = no[l]                                     // 单台，左右都没部署
+f(l, r) = max( f(l+1, r) + one[l]                   // 最后部署 l，右边整段已部署
+            , f(l, r-1) + one[r]                    // 最后部署 r，左边整段已部署
+            , max_{l&lt;i&lt;r} f(l, i-1) + f(i+1, r) + both[i] )   // 最后部署 i，两边都已部署</code></pre>
+<p><strong>为什么对</strong>：<code>l..r</code> 里最后部署的那台，在它部署的时刻，<code>l-1</code>、<code>r+1</code> 仍未部署（区间外的机器要么不在考虑范围，要么按定义没部署），所以它的邻居状态只由区间内部决定——<code>l</code> 只有右邻居、<code>r</code> 只有左邻居、中间的 <code>i</code> 两边都在区间内且都已部署。三个分支穷尽了&quot;最后一个是谁&quot;，且子问题都是同构的区间。</p>
+<p><strong>复杂度</strong>：状态 <code>O(n^2)</code>，转移 <code>O(n)</code>，共 <code>O(n^3)</code>；<code>n &lt;= 1000</code> 左右才跑得动，所以文件里 <code>MAXN = 1001</code>，注释虽然写了 <code>1 &lt;= n &lt;= 10^5</code>，但那是给 <code>best2</code> 的。</p>
+<h4>2.2 线性 dp（<code>best2</code> / <code>Code02_BestDeploy2</code>，O(n)，推荐）</h4>
+<p><code>best1</code> 的 <code>O(n^3)</code> 显然不能要。真正的关键观察是：<strong>一台机器的收益只取决于它左右邻居&quot;是否比它先部署&quot;</strong>，也就是每条相邻边 <code>(i, i+1)</code> 上有一个&quot;谁先谁后&quot;的方向。方向一旦定下来，每台机器的收益就定了，而且这个方向序列可以<strong>从左往右</strong>逐个决定！</p>
+<p><strong>状态定义</strong>（原作者注释原样保留）：</p>
+<ul>
+<li><code>dp[i][0]</code>：<code>i</code> 号机器的<strong>前一台（<code>i-1</code>）没有部署</strong>的情况下，部署 <code>i..n</code> 能获得的最大收益；</li>
+<li><code>dp[i][1]</code>：<code>i</code> 号机器的<strong>前一台已经部署</strong>的情况下，部署 <code>i..n</code> 能获得的最大收益。</li>
+</ul>
+<p>注意这里的&quot;前一台没部署/已部署&quot;说的是<strong>相对时刻</strong>：我们假设 <code>i-1</code> 要么排在 <code>i</code> 前面（已部署），要么排在 <code>i</code> 后面（没部署）。而 <code>i</code> 和 <code>i+1</code> 的先后，正是转移里要选的。</p>
+<p><strong>转移</strong>：</p>
+<pre><code>dp[i][0] = max( no[i]  + dp[i+1][1],   // i 比 i+1 先部署 -&gt; 部署 i 时右邻居还没部署
+                one[i] + dp[i+1][0] )  // i 比 i+1 后部署 -&gt; 部署 i 时右邻居已部署
+dp[i][1] = max( one[i]  + dp[i+1][1],
+                both[i] + dp[i+1][0] )</code></pre>
+<p>读法：<code>dp[i+1][?]</code> 的第二维表示&quot;<code>i</code> 是否已部署&quot;（对 <code>i+1</code> 来说，它的前一台就是 <code>i</code>）。所以</p>
+<ul>
+<li>选 <code>no[i]</code>（左邻没部署、右邻也没部署）⇒ 右邻 <code>i+1</code> 必须在 <code>i</code> 之后 ⇒ 传给 <code>i+1</code> 的状态是「前一台没部署」= <code>dp[i+1][1]</code>？——<strong>这里正好反过来</strong>：<code>dp[i+1][1]</code> 的定义是&quot;<code>i</code> 已部署&quot;，而 <code>i</code> 比 <code>i+1</code> 先部署，所以对 <code>i+1</code> 而言 <code>i</code> 确实已部署，取 <code>dp[i+1][1]</code>。这与代码里 <code>no[i] + dp[i+1][1]</code> 一致。</li>
+</ul>
+<p><strong>边界</strong>：<code>n</code> 号机器没有右邻居，<code>dp[n][0] = no[n]</code>（左邻没部署，只能拿 <code>no</code>），<code>dp[n][1] = one[n]</code>（左邻已部署，拿 <code>one</code>）。</p>
+<p><strong>答案</strong>：<code>dp[1][0]</code>——1 号机器没有左邻居，视为&quot;前一台没部署&quot;。</p>
+<p><strong>复杂度</strong>：<code>O(n)</code> 时间、<code>O(n)</code> 空间（还能压成两个变量，但没必要）。CF 358D 的 <code>n &lt;= 3000</code>，<code>a/b/c &lt;= 1e5</code>，总和 <code>3e8</code> 仍在 <code>int</code> 内，原 java 用 <code>int</code> 是安全的。</p>
+<p><strong>易错点</strong>：</p>
+<ul>
+<li><code>dp[n][1] = one[n]</code> 不能写成 <code>both[n]</code>——<code>n</code> 号机器只有一个邻居。</li>
+<li>转移里四个组合的对应关系极易写反，记住一句话：<strong>第二维指的是&quot;前一台（<code>i-1</code>）的状态&quot;，而 <code>dp[i+1]</code> 的&quot;前一台&quot;就是 <code>i</code></strong>。</li>
+<li><code>best1</code> 的 <code>dp</code> 是 <code>n+1 × n+1</code> 的二维表，<code>n</code> 大时会直接吃光内存，这也是它&quot;不推荐&quot;的另一个原因。</li>
+</ul>
+<hr>
+<h3>3. 增加限制的 LCS：让&quot;值&quot;变成&quot;位置&quot;</h3>
+<p><strong>题意</strong>：两个只含小写字母的串 <code>s1</code>（长度 <code>n &lt;= 10^6</code>）、<code>s2</code>（长度 <code>m &lt;= 10^3</code>），求 LCS 长度。</p>
+<p>经典做法 <code>lcs1</code> 是 <code>O(n*m)</code> 的表：<code>dp[i][j]</code> 表示 <code>s1</code> 前 <code>i</code> 个和 <code>s2</code> 前 <code>j</code> 个的 LCS。但 <code>n = 10^6</code> 时这张表是 <code>10^9</code> 个 <code>int</code>，<strong>存不下</strong>，时间也过不去。注意题目给的&quot;限制&quot;其实就是暗示：<strong>两个串长度差三个数量级</strong>。那就把&quot;短的那个&quot;当状态维度，把&quot;长的那个&quot;从维度里挪走，变成<strong>值</strong>。</p>
+<p><strong>状态定义</strong>（原作者注释原样保留）：</p>
+<blockquote><code>f(i, j)</code>：长度为 <code>i</code> 的 <code>s2</code> 前缀串，想和 <code>s1</code> 形成长度为 <code>j</code> 的公共子序列，返回<strong>至少需要多长的 <code>s1</code> 前缀串</strong>才能做到；做不到返回 <code>NA</code>。</blockquote>
+<p>也就是说，<code>f</code> 的<strong>值域</strong>是 <code>s1</code> 的下标（<code>1..n</code>，外加 <code>NA</code>），而<strong>定义域</strong>只有 <code>m × m</code>。这一步是整个题眼：<code>n</code> 从&quot;表的维度&quot;变成了&quot;表里存的值&quot;。</p>
+<p><strong>转移</strong>：看 <code>s2</code> 的第 <code>i</code> 个字符（<code>s2[i-1]</code>，记作 <code>c</code>）用不用：</p>
+<pre><code>f(i, j) = min( f(i-1, j),                          // 不用 s2[i-1]
+               next[ f(i-1, j-1) ][c] )            // 用：先凑 j-1 长度，再在 s1 里找 c</code></pre>
+<p>其中 <code>next[p][c]</code> = <code>s1</code> 中<strong>位置 <code>p</code> 之后</strong>第一个字符 <code>c</code> 的位置（1-based，没有则 <code>NA</code>）。这就是&quot;贪心匹配&quot;：给定已经用掉 <code>s1</code> 的前 <code>p</code> 个字符，想再吃一个 <code>c</code>，越早吃越好，因为剩下的空间更大。</p>
+<p><strong>边界</strong>：<code>f(i, 0) = 0</code>（长度 0 不需要任何前缀）；<code>i &lt; j</code> 直接 <code>NA</code>（前缀串都不够长，凑不出 <code>j</code>）。</p>
+<p><strong><code>next</code> 表的构建</strong>：从右往左扫 <code>s1</code>，维护 <code>right[26]</code>（每个字符最近一次出现的位置），</p>
+<pre><code>for (int i = n; i &gt;= 0; i--) {
+    for (int j = 0; j &lt; 26; j++) next[i][j] = right[j];
+    if (i &gt; 0) right[s1[i - 1] - 'a'] = i;
+}</code></pre>
+<p>先抄一遍 <code>right</code> 再更新自己，保证 <code>next[i][*]</code> 里不含 <code>i</code> 本身——因为 <code>next[p]</code> 的定义是&quot;<code>p</code> 之后&quot;，<code>s1</code> 的第 <code>p</code> 个字符已经被用掉了。</p>
+<p><strong>答案</strong>：从 <code>j = m</code> 往下试，第一个 <code>f(m, j) != NA</code> 的 <code>j</code> 就是答案（<code>f</code> 关于 <code>j</code> 单调，<code>j</code> 越小越容易做到）。</p>
+<p><strong>复杂度</strong>：<code>next</code> 表 <code>O(26n)</code>，<code>f</code> 的状态 <code>O(m^2)</code>，每个 <code>O(1)</code>，总计 <code>O(26n + m^2)</code>。<code>n = 10^6</code> 时是 <code>2.6e7 + 1e6</code> 级别，<code>next</code> 表占 <code>1000005 × 26 × 4B ≈ 104MB</code>。</p>
+<p><strong>易错点</strong>：</p>
+<ul>
+<li><code>NA = INT_MAX</code> 参与 <code>min</code> 是安全的，但<strong>不能先拿 <code>NA</code> 去索引 <code>next[pre][cha]</code></strong>，必须先判 <code>pre != NA</code>（代码里就是这么写的）。</li>
+<li><code>f(i-1, j-1)</code> 求出来的是&quot;用了 <code>s2</code> 前 <code>i-1</code> 个、凑了 <code>j-1</code> 长度&quot;所需的最短 <code>s1</code> 前缀；直接拿它当 <code>next</code> 的下标即可，不需要 ±1 修正，因为 <code>next[p]</code> 的定义就是&quot;<code>p</code> 之后&quot;。</li>
+<li>原 <code>main</code> 的性能测试里还调了 <code>lcs1</code>，但 <code>n = 10^6</code> 的 <code>O(nm)</code> 表需要约 4GB，<strong>原 java 同样分配不出来</strong>，所以 C++ 版性能测试只对 <code>lcs2</code> 计时，这一点在文件注释里写明了。</li>
+</ul>
+<hr>
+<h3>4. 大楼扔鸡蛋：把&quot;次数&quot;和&quot;楼层&quot;对调</h3>
+<p><strong>题意</strong>：<code>k</code> 枚鸡蛋、<code>n</code> 层楼，一定存在临界楼层 <code>f</code>（<code>&gt;f</code> 碎、<code>&lt;=f</code> 不碎），求<strong>最少扔几次</strong>能确保测出 <code>f</code>。</p>
+<p>经典的状态是 <code>dp[i][j]</code> = <code>i</code> 枚蛋、<code>j</code> 层楼最少几次，转移要枚举&quot;第一次扔在哪层&quot;：</p>
+<pre><code>dp[i][j] = 1 + min_{1&lt;=x&lt;=j} max( dp[i-1][x-1], dp[i][j-x] )</code></pre>
+<p>复杂度 <code>O(k n^2)</code>，<code>k &lt;= 100, n &lt;= 10^4</code> 时是 <code>1e10</code>，不可行。</p>
+<p><strong>换个状态</strong>：不问&quot;<code>j</code> 层最少几次&quot;，而问&quot;<strong><code>i</code> 枚蛋、扔 <code>j</code> 次，最多能确定多少层</strong>&quot;。</p>
+<p><strong>状态定义</strong>：<code>dp[i][j]</code> = <code>i</code> 枚鸡蛋、允许扔 <code>j</code> 次时，能<strong>保证覆盖</strong>的楼层数（能唯一确定 <code>f</code> 的最大 <code>n</code>）。</p>
+<p><strong>转移</strong>：在某一层扔一次，这一层本身就确定了；碎了往下用 <code>i-1</code> 枚蛋、<code>j-1</code> 次，没碎往上用 <code>i</code> 枚蛋、<code>j-1</code> 次：</p>
+<pre><code>dp[i][j] = dp[i-1][j-1] + dp[i][j-1] + 1</code></pre>
+<p><strong>为什么这就是答案</strong>：<code>dp[i][j] &gt;= n</code> 说明 <code>i</code> 枚蛋、<code>j</code> 次足够覆盖 <code>n</code> 层，于是从小到大枚举 <code>j</code>，第一个满足的 <code>j</code> 就是最少次数。单调性显然（次数越多能覆盖的层数越多），所以第一次满足就是最优。</p>
+<p><strong>边界</strong>：<code>k == 1</code> 时只能从下往上一层一层试，答案就是 <code>n</code>（特判，否则 <code>dp[0][*] = 0</code> 也能算，但会多跑 <code>n</code> 轮）。</p>
+<p><strong>空间压缩</strong>：<code>dp[i][j]</code> 只依赖&quot;上一列&quot;的 <code>dp[i-1][j-1]</code> 和 <code>dp[i][j-1]</code>。按 <code>j</code> 从 <code>1..n</code> 滚，<code>dp[i]</code> 在处理第 <code>j</code> 列前存的是第 <code>j-1</code> 列的值；用 <code>pre</code> 暂存 <code>dp[i-1]</code> 的旧值：</p>
+<pre><code>for (int j = 1; j &lt;= n; j++) {
+    int pre = 0;
+    for (int i = 1; i &lt;= k; i++) {
+        int tmp = dp[i];
+        dp[i] = dp[i] + pre + 1;   // 旧 dp[i] 是 dp[i][j-1]，pre 是 dp[i-1][j-1]
+        pre = tmp;
+        if (dp[i] &gt;= n) return j;
+    }
+}</code></pre>
+<p><strong>复杂度</strong>：时间 <code>O(k * ans)</code>，其中答案是 <code>O(log n)</code> 级别（蛋足够多时就是二分），<code>k = 100, n = 10^4</code> 时实际只跑十几列；空间 <code>O(k)</code>。</p>
+<p><strong>易错点</strong>：<code>dp</code> 的值一旦 <code>&gt;= n</code> 就可以立刻返回 <code>j</code>，不必等内层循环跑完——但要注意别在还没算完当前 <code>j</code> 的更大 <code>i</code> 时就返回（其实任何一个 <code>i</code> 满足都说明 <code>j</code> 次够了，所以提前返回是正确的）。</p>
+<hr>
+<h3>5. 最大中位数：二分答案 + 线性 dp 做 check</h3>
+<h4>5.1 题意与&quot;上中位数&quot;</h4>
+<p><strong>合法子序列</strong>：原数组中任意相邻的两个下标，至少有一个被选进子序列。求所有合法子序列中<strong>最大中位数</strong>（上中位数）。</p>
+<p>上中位数 = 排序后下标 <code>(len-1)/2</code> 的那个（0-based），也就是&quot;偏小的那半边&quot;的最后一个。这个定义决定了后面 check 的<strong>严格不等号</strong>。</p>
+<h4>5.2 二分答案</h4>
+<p>答案一定是数组里的某个数，所以把 <code>arr</code> 排序去重后<strong>在值域上二分</strong>：<code>check(x)</code> 回答&quot;<strong>是否存在合法子序列，其中 <code>&gt;= x</code> 的数超过一半</strong>&quot;。</p>
+<p><code>check</code> 的经典变换：令</p>
+<pre><code>b[i] = (arr[i] &gt;= x) ? 1 : -1</code></pre>
+<p>那么&quot;子序列中 <code>&gt;=x</code> 的数超过一半&quot; ⟺ &quot;子序列的 <code>b</code> 之和 <code>&gt; 0</code>&quot;。于是 <code>check(x)</code> 变成：<strong>在&quot;相邻至少选一个&quot;的约束下，<code>b</code> 的最大子序列和是否 <code>&gt; 0</code></strong>。</p>
+<h4>5.3 合法性 dp</h4>
+<p><strong>状态定义</strong>（原作者注释原样保留）：</p>
+<ul>
+<li><code>dp[i][0]</code>：<code>i</code> 位置的数字，<strong>选和不选皆可</strong>，<code>i..n-1</code> 范围上形成合法子序列的最大累加和；</li>
+<li><code>dp[i][1]</code>：<code>i</code> 位置的数字<strong>一定要选</strong>，<code>i..n-1</code> 范围上形成合法子序列的最大累加和。</li>
+</ul>
+<p><strong>转移</strong>：</p>
+<pre><code>dp[i][0] = max( b[i] + dp[i+1][0],   // 选 i，下一个位置随便
+                dp[i+1][1] )          // 不选 i，那 i+1 就必须选
+dp[i][1] = b[i] + dp[i+1][0]          // 选了 i，i+1 随意</code></pre>
+<p><strong>边界</strong>：<code>dp[n][0] = dp[n][1] = 0</code>（空后缀，和为 0）。</p>
+<p><strong>答案</strong>：<code>dp[0][0] &gt; 0</code> 就说明存在这样的子序列。</p>
+<p><strong>为什么 <code>&gt; 0</code> 而不是 <code>&gt;= 0</code></strong>：上中位数要求 <code>&gt;=x</code> 的个数<strong>严格多于</strong> <code>&lt;x</code> 的个数。比如长度 4 时上中位数是第 2 小的数，<code>&gt;=x</code> 的个数要 <code>&gt;= 3</code> 才可能让上中位数 <code>&gt;= x</code>；换成 <code>b</code> 的和就是 <code>&gt;=x</code> 个数减 <code>&lt;x</code> 个数 <code>&gt; 0</code>。写成 <code>&gt;= 0</code> 会把&quot;恰好一半&quot;也算进去，答案偏大。同理，<code>median</code> 那题里 <code>check2</code> 用的是 <code>dp2[1][0] &gt; 0</code>。</p>
+<p><strong>复杂度</strong>：排序 <code>O(n log n)</code>，二分 <code>O(log n)</code> 次，每次 <code>check</code> 是 <code>O(n)</code>，总计 <code>O(n log n)</code>，<code>n &lt;= 10^5</code> 稳过。</p>
+<h4>5.4 最大平均值（ABC236 E 第一问）</h4>
+<p>平均值不能用整数二分，但<strong>二分本身是同一套</strong>：</p>
+<ul>
+<li>答案区间是 <code>[min(arr), max(arr)]</code>；</li>
+<li>猜 <code>x</code>，令 <code>b[i] = arr[i] - x</code>，跑同样的合法性 dp，若 <code>dp[0][0] &gt;= 0</code> 说明存在合法子序列平均值 <code>&gt;= x</code>，往右二分；否则往左；</li>
+<li>二分 60 次，<code>2^-60</code> 的精度远超 <code>1e-3</code> 的要求。</li>
+</ul>
+<p>注意这里是 <strong><code>&gt;= 0</code></strong>：平均值恰好等于 <code>x</code> 时也是合法的（<code>x</code> 可以是答案），和&quot;中位数要严格超过一半&quot;不是一回事。</p>
+<p><strong>中位数（第二问）</strong> 就是 5.2 的原样搬用：排序后在下标上二分，<code>check2(sorted[m])</code>。</p>
+<hr>
+<h3>6. 珠子放进背包：把方案拆成&quot;分界线&quot;</h3>
+<p><strong>题意</strong>：<code>n</code> 个珠子，放进 <code>k</code> 个背包；背包不能空；同一背包里的珠子必须是原数组上连续的一段；区间 <code>[i, j]</code> 的价格是 <code>weights[i] + weights[j]</code>。求所有方案中&quot;最大分数 - 最小分数&quot;。</p>
+<p><strong>关键观察</strong>：<code>k</code> 个背包 ⟺ 在 <code>n-1</code> 个空隙里选 <code>k-1</code> 个<strong>切分点</strong>。而价格之和可以按切分点重写：</p>
+<ul>
+<li>第一个背包的左端点 <code>weights[0]</code> 和最后一个背包的右端点 <code>weights[n-1]</code> 在<strong>任何方案里都恰好出现一次</strong>，是常数；</li>
+<li>每一条切分点 <code>i | i+1</code> 会贡献 <code>weights[i] + weights[i+1]</code>：它同时是左段的右端点和右段的左端点。</li>
+</ul>
+<p>所以方案分数 = <code>weights[0] + weights[n-1] + Σ(被选中的切分点的相邻和)</code>。求&quot;最大分数 - 最小分数&quot;时，常数项直接抵消：</p>
+<pre><code>答案 = (最大的 k-1 个相邻和之和) - (最小的 k-1 个相邻和之和)</code></pre>
+<p>把 <code>split[i] = weights[i] + weights[i+1]</code>（<code>i = 0..n-2</code>）排序，取前 <code>k-1</code> 个和后 <code>k-1</code> 个相减即可。</p>
+<p><strong>复杂度</strong>：<code>O(n log n)</code>，<code>n &lt;= 10^5</code>。</p>
+<p><strong>易错点</strong>：</p>
+<ul>
+<li><code>weights[i] &lt;= 10^9</code>，相邻和最大 <code>2e9</code>，<code>k-1</code> 个相加会超 <code>int</code>，必须 <code>long long</code>（原 java 也用 <code>long</code>）。C++ 里 <code>split</code> 用 <code>vector&lt;long long&gt;</code>，累加用 <code>long long</code>。</li>
+<li><code>k == 1</code> 时没有切分点，答案 <code>0</code>（循环 <code>p &lt; k</code> 一次都不进）；<code>k == n</code> 时每段长度 1，最大最小分相同，也是 <code>0</code>。</li>
+<li><code>n == 1</code> 时 <code>split</code> 为空，<code>n-2 = -1</code> 不能访问——循环同样不执行，<code>0</code> 直接返回。</li>
+</ul>
+<hr>
+<h3>C++ 移植要点</h3>
+<ol>
+<li><strong>类名/方法名/变量名全部保留</strong>。<code>Code01_ApplesPlates</code> → <code>struct Code01_ApplesPlates</code>，<code>best1/best2/compute/f</code> 一个没改。<code>no</code> 在 C++ 里不是关键字，照抄即可。</li>
+<li><strong>类内静态成员用 <code>inline static</code></strong>（C++17），避免类外定义；静态数组同理（<code>inline static int dp[MAXM][MAXN];</code>）。</li>
+<li><strong>两处不可避免的改名，都已在代码注释里写明原因</strong>：</li>
+</ol>
+<ul>
+<li><code>Code05_MaximizeMedian1</code> 里原方法名就叫 <code>dp</code>，而它的参数/局部变量也叫 <code>dp</code>。C++ 中变量会遮住同名函数，<code>dp(help, dp, n)</code> 无法编译，所以方法改名 <code>dp_sum</code>，逻辑一字未动。</li>
+<li><code>Code02_BestDeploy1::f</code> 开头加了把 <code>l/r</code> 夹进 <code>dp</code> 合法下标的防御代码。正常调用永不触发，作用是让 <code>tests.cpp</code> 里深度内联递归时不再误报 <code>-Warray-bounds</code>（GCC 无法证明递归参数有界）。</li>
+</ul>
+<ol>
+<li><strong>大数组的位置</strong>。Java 的 <code>new int[n+1][n+1]</code> 在堆上；C++ 里小规模的直接 <code>vector</code>，规模固定且大的（<code>next[1000005][26]</code>、<code>MAXN=100005</code> 的几组 dp）用 <code>inline static</code> 裸数组，落在 <code>.bss</code>，不占栈。</li>
+<li><strong><code>Integer.MAX_VALUE</code> → <code>INT_MAX</code></strong>。<code>Code03</code> 的 <code>NA</code> 参与 <code>min</code> 时安全，但拿它当下标前必须先判等。</li>
+<li><strong><code>Double.MIN_VALUE</code> 的坑</strong>。原 java 用 <code>Double.MIN_VALUE</code>（最小<strong>正</strong>数）当右端点初值，靠后续 <code>max</code> 兜住；C++ 直接用 <code>±DBL_MAX</code>，语义清楚，两者结果一致。</li>
+<li><strong>输入输出</strong>。<code>StreamTokenizer</code> 版本统一换成 <code>ios::sync_with_stdio(false) + cin</code>（读入量 <code>1e6</code> 级别也够）；只有 <code>Code02_BestDeploy2</code> 原 java 自带 <code>FastReader</code>，为了对照保留了同名结构，用 <code>fread</code> 实现，接口仍是 <code>nextInt()</code>。</li>
+<li><strong>实数输出</strong>。<code>Code05_MaximizeMedian2</code> 用 <code>printf(&quot;%.10f\n&quot;)</code>，误差远小于要求的 <code>1e-3</code>。</li>
+<li><strong>LeetCode 模式</strong>：<code>Code04_EggDrop</code>、<code>Code06_MarblesInBags</code> 保留原名类，文件头注明「提交 LeetCode 时把类名改成 Solution」；文件里的 <code>main</code> 只是自测示例，被 <code>#ifndef NO_MAIN</code> 包住。</li>
+<li><strong>对数器 main</strong>：<code>Code02_BestDeploy1</code>、<code>Code03_AddLimitLcs</code>、<code>Code05_MaximizeMedian1</code> 的 <code>main</code> 是原作者写的随机/性能测试，原样保留（仅把 <code>Math.random</code> 换成固定种子的 <code>mt19937</code>，保证可复现）。</li>
+</ol>
+<hr>
+<h3>正确性验证</h3>
+<p><code>tests.cpp</code> 用 <code>#define NO_MAIN</code> 把 9 个 cpp 全部 include 进来，跑了这些检查（全部通过，输出 <code>all pass</code>，约 1.3 秒）：</p>
+<table><thead><tr><th>题目</th><th>验证方式</th><th>规模</th></tr></thead><tbody>
+<tr><td>苹果和盘子</td><td>暴力枚举非降序列（最多 <code>n</code> 项、和为 <code>m</code>）对拍</td><td><code>m, n ∈ [0,10]</code> 共 121 组 + <code>n&gt;m</code> + <code>10,10</code></td></tr>
+<tr><td>数的划分</td><td>暴力枚举恰好 <code>n</code> 个正整数的非降序列</td><td><code>m ∈ [1,60], n ∈ [1,6]</code>；边界 <code>200,1</code> <code>200,2</code> <code>200,6</code> <code>n&gt;m</code></td></tr>
+<tr><td>最好的部署</td><td>枚举全部 <code>n!</code> 种部署顺序</td><td>300 组随机 <code>n ∈ [1,7]</code>，<code>best1/best2/CF 版</code> 三份实现同时对暴力</td></tr>
+<tr><td>最好的部署（大边界）</td><td>独立推公式</td><td><code>n=3000</code> 全 1（答案 3000）、<code>a=b=0,c=1</code>（答案 1499）</td></tr>
+<tr><td>增加限制的 LCS</td><td><code>lcs1</code> vs <code>lcs2</code> 交叉验证</td><td>400 组随机串（长度 ≤14、字母表 ≤3）</td></tr>
+<tr><td>增加限制的 LCS（大边界）</td><td>构造已知答案</td><td><code>n=10^6, m=1000</code>：<code>&quot;ab&quot;</code> 循环（答案 1000）、全 <code>a</code>（1000）、只有一个 <code>a</code>（1）</td></tr>
+<tr><td>大楼扔鸡蛋</td><td>经典 <code>O(k n^2)</code> 区间 dp 做标准答案</td><td><code>k ∈ [1,5], n ∈ [1,40]</code> 全部枚举</td></tr>
+<tr><td>大楼扔鸡蛋（大边界）</td><td>两版互相验证 + 解析下界</td><td><code>100 蛋/10000 层</code> 两版相等且 = 14（<code>2^14 &gt; 10001</code>）；<code>k=1</code> 时 = <code>n</code></td></tr>
+<tr><td>最大中位数</td><td>暴力枚举全部合法子集</td><td>400 组随机 <code>n ∈ [2,10]</code>；全同数组；<code>n=10^5</code> 只查答案落在 <code>[min,max]</code></td></tr>
+<tr><td>最大平均值/中位数</td><td>暴力枚举合法子集，逐位比平均值（<code>1e-6</code>）和中位数</td><td>300 组随机 <code>n ∈ [2,12]</code>；<code>n=2</code> 边界；<code>n=10^5</code> 全 <code>1e9</code> 与 <code>1e9/1</code> 交替</td></tr>
+<tr><td>珠子放进背包</td><td>枚举所有切分点组合 <code>C(n-1,k-1)</code></td><td>400 组随机 <code>n ∈ [1,11]</code>；<code>k=n</code>；<code>n=1</code>；<code>n=10^5</code> 的 <code>k=n</code> 与 <code>k=2</code></td></tr>
+</tbody></table>
+<p>其中 <code>n=10^5 / 10^6</code> 的大边界都真实跑过——<code>Code03</code> 的 <code>next</code> 表约 104MB，<code>tests.exe</code> 正常运行结束，说明静态数组大小和下标范围都对得上。</p>
+<hr>
+<h3>本集小结</h3>
+<p>这一集的题面都不&quot;难&quot;，难的都是<strong>第一眼该拿什么当状态</strong>。四组对照值得记：</p>
+<table><thead><tr><th>原状态</th><th>撞的墙</th><th>新状态</th><th>收益</th></tr></thead><tbody>
+<tr><td><code>f(m, n)</code> 苹果/盘子</td><td>无（本来就小）</td><td>先垫 1 个转成同一模型</td><td>数的划分秒变模板题</td></tr>
+<tr><td><code>f(l, r)</code> 区间部署</td><td><code>O(n^3)</code> 太慢</td><td><code>dp[i][0/1]</code> 只看&quot;前一台&quot;</td><td><code>O(n)</code></td></tr>
+<tr><td><code>dp[i][j]</code> LCS 前缀</td><td><code>n=10^6</code> 表存不下</td><td><code>f(i, j)</code> 的值 = 最少需要的 <code>s1</code> 前缀长度</td><td><code>O(26n + m^2)</code></td></tr>
+<tr><td><code>dp[i][j]</code> 蛋/层</td><td><code>O(k n^2)</code> 太慢</td><td><code>dp[i][j]</code> = <code>i</code> 蛋 <code>j</code> 次能覆盖的层数</td><td><code>O(k log n)</code></td></tr>
+</tbody></table>
+<p>再提炼三条可复用的经验：</p>
+<ol>
+<li><strong>值域和定义域可以对调</strong>。LCS 那题把&quot;长串长度&quot;从维度变成值，直接从 <code>O(nm)</code> 内存降到 <code>O(m^2)</code>；扔鸡蛋把&quot;楼层&quot;从状态变成&quot;被覆盖的量&quot;，直接把平方转移变成加法。</li>
+<li><strong>&quot;最后一个是谁&quot;是区间 dp 的万能切法</strong>，但切完要看能不能消掉一维——部署那题就是把&quot;最后部署&quot;换成了&quot;相邻边谁先谁后&quot;，方向序列从左往右就够。</li>
+<li><strong>二分答案的 check 只需要一个&quot;最优值 &gt; 阈值&quot;的判定</strong>，判定用线性 dp 写；中位数的 <code>&gt; 0</code> 和平均数的 <code>&gt;= 0</code> 是这一集最容易错的细节，记住&quot;上中位数要求严格过半&quot;。</li>
+</ol>
+<p>完整代码见 <a href="../cpp/class128" target="_blank" rel="noopener">cpp/class128</a>，对拍与边界见 <a href="../cpp/class128/tests.cpp" target="_blank" rel="noopener">tests.cpp</a>。</p></div><nav style="margin-top:34px;padding-top:14px;border-top:1px solid var(--line)"><a href="../路线.html">← 学习路线</a> <a href="class127.html">← 上一集</a> <a href="class129.html">下一集 →</a></nav></div></body></html>

@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>067【必备】从递归入手二维动态规划</title><style>:root{--bg:#fff;--fg:#1f2329;--mut:#8a939f;--line:#e4e7ec;--acc:#2f5bea}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f9;color:var(--fg);font:15px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.w{max-width:880px;margin:0 auto;background:var(--bg);padding:30px 34px 70px;min-height:100vh}
+nav{display:flex;gap:16px;font-size:13px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:22px;flex-wrap:wrap}
+nav a{color:var(--acc);text-decoration:none}
+nav a:hover{text-decoration:underline}
+h1{font-size:25px;margin:0 0 8px;line-height:1.4}
+h2{font-size:19px;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:20px 0 8px}
+h4{font-size:15px;margin:16px 0 6px}
+p{margin:8px 0}
+blockquote{margin:12px 0;padding:8px 16px;border-left:3px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:0 8px 8px 0}
+blockquote p{margin:4px 0}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:3px 0}
+code{background:#f1f3f6;border-radius:4px;padding:1px 5px;font-size:13px;font-family:Consolas,"Cascadia Code",monospace}
+pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0;font-size:13px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+th{background:#f8fafc}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--acc)}
+</style></head><body><div class="w"><nav><a href="../路线.html">← 学习路线</a> <a href="class066.html">← 上一集</a> <a href="class068.html">下一集 →</a></nav><div class="content"><h2>067【必备】从递归入手二维动态规划</h2>
+<blockquote><strong>适用范围</strong>：A · 考研机试 / 蓝桥 B 组省赛 — 一维到三维 DP、子数组累加和、LIS、背包，机试核心</blockquote>
+<p>本集只讲一件事：<strong>怎么把「尝试递归」一步步掰成「二维 dp 表」</strong>，以及什么时候根本不该掰。</p>
+<p>配套 PPT：<code>算法讲解067【必备】从递归入手二维动态规划.pptx</code>（左程云）。PPT 里把方法论压成了四句话，这一集的 6 道题就是这四句话的 6 个例证：</p>
+<table><thead><tr><th>PPT 原话（要点）</th><th>本集对应</th></tr></thead><tbody>
+<tr><td>尝试函数有 1 个可变参数且能完全决定返回值 → 改出 1 维表；<strong>有 2 个可变参数 → 改出 2 维表</strong></td><td>全 6 题</td></tr>
+<tr><td>一维、二维、三维乃至多维，大体过程都是：<strong>写出尝试递归 → 记忆化搜索（从顶到底）→ 严格位置依赖的动态规划（从底到顶）→ 空间、时间的更多优化</strong></td><td>Code01/03/04/05 四版、Code06 两版</td></tr>
+<tr><td>表的大小 = 每个可变参数的可能性数量相乘；时间复杂度 = <strong>表的大小 × 每个格子的枚举代价</strong></td><td>Code05 的 <code>O(n²m)</code> 一眼可见</td></tr>
+<tr><td>能改成 dp 的递归，统一特征：<strong>可变参数类型简单（不比 int 更复杂）且能完全决定返回值</strong>；带路径的递归（可变参数类型复杂）<strong>不适合也没必要</strong>改 dp</td><td>Code02 是反例，Code06 是&quot;能改但依赖关系不好排，只做记忆化&quot;的中间态</td></tr>
+</tbody></table>
+<p>还有一句 PPT 里反复强调的话，直接决定了本集好几个版本的写法：<strong>经常从递归的定义出发去想 dp 表，可以避免后面大量边界讨论</strong>。Code03 从&quot;下标&quot;改成&quot;前缀长度&quot;就是这个思想的现场示范（<code>-1</code> 越界讨论全部消失，表从 <code>n×m</code> 变成 <code>(n+1)×(m+1)</code>，第 0 行/列天然是 0）。</p>
+<h3>文件索引</h3>
+<table><thead><tr><th>题目</th><th>平台 / 题号</th><th>C++ 文件</th><th>输入输出</th></tr></thead><tbody>
+<tr><td>最小路径和（四版：暴力递归 / 记忆化 / 严格位置依赖 / 空间压缩）</td><td>LeetCode 64</td><td><a href="../cpp/class067/Code01_MinimumPathSum.cpp" target="_blank" rel="noopener">Code01_MinimumPathSum.cpp</a></td><td>LeetCode 函数 <code>minPathSum1..4(grid)</code>；demo main 读 <code>n m</code> + 网格</td></tr>
+<tr><td>单词搜索（<strong>反例：无法改成动态规划</strong>）</td><td>LeetCode 79</td><td><a href="../cpp/class067/Code02_WordSearch.cpp" target="_blank" rel="noopener">Code02_WordSearch.cpp</a></td><td>LeetCode 函数 <code>exist(board, word)</code>；demo main 读 <code>n m</code> + 字符网格 + <code>word</code></td></tr>
+<tr><td>最长公共子序列（五版：下标尝试 / 长度尝试 / 记忆化 / 严格位置依赖 / 空间压缩）</td><td>LeetCode 1143</td><td><a href="../cpp/class067/Code03_LongestCommonSubsequence.cpp" target="_blank" rel="noopener">Code03_LongestCommonSubsequence.cpp</a></td><td>LeetCode 函数 <code>longestCommonSubsequence1..5(str1, str2)</code>；demo main 读两行字符串</td></tr>
+<tr><td>最长回文子序列（四版：区间递归 / 记忆化 / 区间 dp / 空间压缩）</td><td>LeetCode 516</td><td><a href="../cpp/class067/Code04_LongestPalindromicSubsequence.cpp" target="_blank" rel="noopener">Code04_LongestPalindromicSubsequence.cpp</a></td><td>LeetCode 函数 <code>longestPalindromeSubseq1..4(str)</code>；demo main 读一行字符串</td></tr>
+<tr><td>节点数为 n、高度不大于 m 的二叉树个数（三版：记忆化 / 严格位置依赖 / 空间压缩）</td><td>牛客</td><td><a href="../cpp/class067/Code05_NodenHeightNotLargerThanm.cpp" target="_blank" rel="noopener">Code05_NodenHeightNotLargerThanm.cpp</a></td><td><strong>ACM</strong>：循环读到 EOF，每组 <code>n m</code> 输出一行；提交改名 <code>Main</code></td></tr>
+<tr><td>矩阵中的最长递增路径（两版：暴力递归 / 记忆化）</td><td>LeetCode 329</td><td><a href="../cpp/class067/Code06_LongestIncreasingPath.cpp" target="_blank" rel="noopener">Code06_LongestIncreasingPath.cpp</a></td><td>LeetCode 函数 <code>longestIncreasingPath1/2(grid)</code>；demo main 读 <code>n m</code> + 网格</td></tr>
+<tr><td>暴力对拍 + 边界测试</td><td>—</td><td><a href="../cpp/class067/tests.cpp" target="_blank" rel="noopener">tests.cpp</a></td><td><code>#define NO_MAIN</code> 后 include 本集全部 cpp，12185 项断言</td></tr>
+</tbody></table>
+<p>约定：原 Java 类名一律保留成同名 <code>struct</code>；LeetCode 题在文件头写明「提交时把 struct 名改成 <code>Solution</code>」，ACM 题写明「改成 <code>Main</code>」；每题的 <code>main</code> 都包在 <code>#ifndef NO_MAIN</code> 里，所以既能单独编译成 exe 自测，也能在 <code>tests.cpp</code> 里被屏蔽。</p>
+<hr>
+<h3>题目1 最小路径和（LeetCode 64）</h3>
+<p><strong>题目</strong>：<code>m×n</code> 非负整数网格，从左上角走到右下角，每次只能向下或向右，求路径数字和的最小值。</p>
+<p><strong>思路推导（按原作者的四版顺序）</strong>：</p>
+<ol>
+<li><strong>暴力递归 —— 先想&quot;到了 (i,j) 这一步怎么算&quot;</strong>。原作者的函数定义是 <code>f1(grid, i, j)</code>：从 <code>(0,0)</code> 到 <code>(i,j)</code> 的最小路径和，且&quot;一定每次只能向右或者向下&quot;。到了 <code>(i,j)</code>，它只可能从上面 <code>(i-1,j)</code> 或左边 <code>(i,j-1)</code> 过来，于是 <code>f1 = grid[i][j] + min(f1(上), f1(左))</code>。<code>(0,0)</code> 是 base case 直接返回 <code>grid[0][0]</code>；<code>i-1 &lt; 0</code>（第一行）时把 <code>up</code> 置成 <code>Integer.MAX_VALUE</code>，<code>j-1 &lt; 0</code> 时把 <code>left</code> 置成 <code>MAX_VALUE</code>，用&quot;无穷大&quot;让 <code>min</code> 自动忽略不存在的那一边。<strong>这是套路的起点：把&quot;从哪来&quot;写清楚，递归就成立了。</strong></li>
+<li><strong>记忆化搜索</strong>。<code>f1</code> 的可变参数是 <code>(i, j)</code>，两个参数都只影响&quot;到这一格的最小值&quot;，恰好完全决定返回值 —— 满足 PPT 说的&quot;2 个可变参数 → 2 维表&quot;，所以建 <code>dp[n][m]</code>，初始化为 <code>-1</code> 表示没算过，进函数先查 <code>dp[i][j] != -1</code>。这一步只加缓存，<strong>递归结构一个字没改</strong>，复杂度从指数掉到 <code>O(nm)</code>。</li>
+<li><strong>严格位置依赖的动态规划</strong>。把&quot;从顶到底&quot;翻成&quot;从底到顶&quot;：<code>dp[0][0] = grid[0][0]</code>，第一列只能从上面来（<code>dp[i][0] = dp[i-1][0] + grid[i][0]</code>），第一行只能从左边来（<code>dp[0][j] = dp[0][j-1] + grid[0][j]</code>），其余格子 <code>dp[i][j] = min(dp[i-1][j], dp[i][j-1]) + grid[i][j]</code>。<strong>先把两条边填好，内部格子就只依赖&quot;上方和左方&quot;，从上到下、从左到右扫一遍即可</strong> —— 这就是&quot;从简单格子填写到复杂格子&quot;。</li>
+<li><strong>空间压缩</strong>。<code>dp[i][j]</code> 只依赖上一行同列（<code>dp[i-1][j]</code>）和本行左一格（<code>dp[i][j-1]</code>），所以一整张表可以压成一行 <code>dp[m]</code>。原作者的处理很干净：先把 <code>dp</code> 初始化成&quot;想象中的第 0 行&quot;，然后对每一行 <code>i</code>，先 <code>dp[0] += grid[i][0]</code>（本行第一格只能从上面来），再从左往右 <code>dp[j] = min(dp[j-1], dp[j]) + grid[i][j]</code> —— <strong>此时 <code>dp[j]</code> 还没被覆盖，它就是&quot;上面&quot;，<code>dp[j-1]</code> 已经被覆盖，它就是&quot;左边&quot;</strong>，一句 <code>min</code> 同时用到新旧两个值，这正是压缩能成立的原因。</li>
+</ol>
+<p><strong>状态定义</strong>：<code>dp[i][j]</code> = 从 <code>(0,0)</code> 走到 <code>(i,j)</code> 的最小路径和。</p>
+<p><strong>转移</strong>：<code>dp[i][j] = grid[i][j] + min(dp[i-1][j], dp[i][j-1])</code>，越界的一侧视为 <code>+∞</code>。</p>
+<p><strong>复杂度</strong>：暴力递归 <code>O(2^(n+m))</code>；记忆化与严格位置依赖 <code>O(nm)</code> 时间、<code>O(nm)</code> 空间；空间压缩 <code>O(nm)</code> 时间、<code>O(m)</code> 空间。</p>
+<p>易错点：<code>f1</code> 里用 <code>INT_MAX</code> 当哨兵，但<strong>不能真的去加</strong>（<code>INT_MAX + grid</code> 在 C++ 里是 UB 的有符号溢出）；本实现只在取到 <code>min</code> 之后才加 <code>grid[i][j]</code>，而 <code>(0,0)</code> 已经提前返回，所以 <code>min</code> 的结果一定是有限值，安全。</p>
+<p>关键片段（空间压缩那一层的新旧值复用，完整代码见 <a href="../cpp/class067/Code01_MinimumPathSum.cpp" target="_blank" rel="noopener">Code01_MinimumPathSum.cpp</a>）：</p>
+<pre><code>dp[0] += grid[i][0];                       // 本行第一格：只能从上面来
+for (int j = 1; j &lt; m; j++) {
+    dp[j] = min(dp[j - 1], dp[j]) + grid[i][j];   // dp[j-1]=左边(新), dp[j]=上面(旧)
+}</code></pre>
+<hr>
+<h3>题目2 单词搜索（LeetCode 79）——反例：这个递归不该改成 dp</h3>
+<p><strong>题目</strong>：<code>m×n</code> 字符网格 <code>board</code> 和字符串 <code>word</code>，判断 <code>word</code> 能否由水平/垂直相邻的格子按顺序拼出来，同一个格子不许重复用。</p>
+<p><strong>思路推导（按原作者注释）</strong>：</p>
+<ol>
+<li><strong>递归定义</strong>：<code>f(b, i, j, w, k)</code> = 从 <code>(i,j)</code> 出发、当前要匹配 <code>w[k]</code>，后续能不能把 <code>w[k...]</code> 走完。出口有两个：<code>k == w.length()</code> 说明整词匹配成功返回 <code>true</code>；越界或者 <code>b[i][j] != w[k]</code> 返回 <code>false</code>。</li>
+<li><strong>&quot;用过&quot;怎么标记</strong>：原作者没有另开 <code>visited</code> 数组，而是<strong>直接把 <code>b[i][j]</code> 改成 0</strong>，递归完再改回来（<code>tmp</code> 备份）。因为在 <code>f</code> 里能走进来就说明 <code>b[i][j] == w[k]</code>，把它抹成 0 之后，任何回头的分支都会因为 <code>b[i][j] != w[k]</code> 而立刻失败 —— <strong>用棋盘本身当路径栈</strong>，这是很省空间也很省代码的写法。</li>
+<li><strong>为什么不能改 dp</strong>（本集的重点，PPT 专门用一题讲这个）：<code>f</code> 的可变参数里有 <code>(i, j, k)</code> 三个整数，看起来像三维表，但<strong>真正决定返回值的不止这三个参数 —— 还有&quot;哪些格子已经被用过&quot;这条路径信息</strong>。同一个 <code>(i,j,k)</code>，走过的路不同，能用的格子就不同，返回值就可能不同。这就是 PPT 说的&quot;可变参数类型复杂&quot;：那条路径信息不是 int 能表达的。硬要压进状态就得带一个 <code>m*n</code> 位的集合（状压），表大小爆炸，<strong>收益为负</strong>。</li>
+<li>所以这题就老老实实是<strong>带路径的暴力递归（回溯）</strong>，复杂度最坏 <code>O(n·m·4^L)</code>（<code>L = word 长度</code>），靠&quot;字符不匹配立刻剪枝&quot;在实际数据上飞快。</li>
+</ol>
+<p><strong>状态定义</strong>：无 dp 表；状态是 <code>(当前位置, 已匹配长度, 已占用集合)</code>。</p>
+<p><strong>转移</strong>：<code>ans = f(上) || f(下) || f(左) || f(右)</code>，进入前把当前格子抹 0，退出后还原。</p>
+<p><strong>复杂度</strong>：时间 <code>O(nm·4^L)</code> 最坏，空间 <code>O(L)</code>（递归栈，棋盘原地修改）。</p>
+<p>易错点：<strong>回溯必须还原棋盘</strong>。原作者用 <code>||</code> 短路，四个方向不可能每个都走完，但无论从哪条分支返回，<code>b[i][j] = tmp</code> 都在 <code>return</code> 之前执行，所以棋盘一定复原。<code>tests.cpp</code> 里专门断言了&quot;调用前后 <code>board</code> 一模一样&quot;。</p>
+<hr>
+<h3>题目3 最长公共子序列（LeetCode 1143）——从&quot;下标&quot;改&quot;长度&quot;</h3>
+<p><strong>题目</strong>：两个字符串 <code>text1</code>、<code>text2</code>，求最长公共子序列长度（子序列不要求连续）。</p>
+<p><strong>思路推导（按原作者的五版顺序，这题是全集的示范题）</strong>：</p>
+<ol>
+<li><strong>第一版：用下标定义尝试。</strong> <code>f1(s1, s2, i1, i2)</code> = <code>s1[0..i1]</code> 与 <code>s2[0..i2]</code> 的 LCS 长度。原作者把四种可能全列出来：<code>p1 = f1(i1-1, i2-1)</code>、<code>p2 = f1(i1-1, i2)</code>、<code>p3 = f1(i1, i2-1)</code>、<code>p4 = (s1[i1]==s2[i2] ? p1+1 : 0)</code>，最后取四个的 <code>max</code>。<strong>这个写法是对的（<code>p2</code>、<code>p3</code> 已经把&quot;不要某个字符&quot;的情况包含了），但 base case 很难看</strong>：<code>i1 or i2 &lt; 0</code> 要单独判，因为数组下标不能是 -1。</li>
+<li><strong>第二版：改用&quot;前缀长度&quot;定义尝试。</strong> 原作者的原话是&quot;为了避免很多边界讨论，很多时候往往不用下标来定义尝试，而是用长度来定义尝试，因为长度最短是 0，而下标越界的话讨论起来就比较麻烦&quot;。于是 <code>f2(s1, s2, len1, len2)</code> = <code>s1</code> 前 <code>len1</code> 个字符与 <code>s2</code> 前 <code>len2</code> 个字符的 LCS，用到的字符是 <code>s1[len1-1]</code>、<code>s2[len2-1]</code>。base case 变成 <code>len1 == 0 || len2 == 0 → 0</code>，<strong>没有负数下标，一个判断搞定</strong>。同时递推也简化成两支：相等就 <code>f2(len1-1, len2-1) + 1</code>，不等就 <code>max(f2(len1-1, len2), f2(len1, len2-1))</code>。<strong>注意这里不需要再写 <code>p1</code>：不相等时 <code>len1-1,len2-1</code> 那一支被另两支完全覆盖（单调性），少一个分支不影响答案。</strong></li>
+<li><strong>第三版：记忆化。</strong> 表开 <code>(n+1)×(m+1)</code>，因为 <code>len</code> 的取值是 <code>0..n</code>、<code>0..m</code>，<code>dp[len1][len2]</code> 用 <code>-1</code> 表示没算过。<strong>表比下标版大一圈，换来的是再也不用处理负下标。</strong></li>
+<li><strong>第四版：严格位置依赖。</strong> <code>dp[0][*] = dp[*][0] = 0</code> 天然成立（<code>vector</code> 默认 0），所以直接从 <code>len1 = 1..n</code>、<code>len2 = 1..m</code> 两层正序循环填：相等 <code>dp[len1][len2] = 1 + dp[len1-1][len2-1]</code>，不等 <code>max(dp[len1-1][len2], dp[len1][len2-1])</code>。依赖是&quot;左上、上、左&quot;，正序扫描天然满足。</li>
+<li><strong>第五版：空间压缩。</strong> 每格只依赖上一行和本行左一格，所以一行 <code>dp[m+1]</code> 够用。难点在于&quot;左上&quot; <code>dp[len1-1][len2-1]</code> 会被覆盖，原作者用 <code>leftUp</code> 随身携带上一轮的 <code>dp[len2]</code>：<code>backup = dp[len2]</code> 先存下&quot;将被覆盖的、也就是下一轮的左上&quot;，算完当前格再把 <code>leftUp = backup</code>。<strong>另外还做了一个小优化：先把长的串放到 <code>s1</code>，让滚动数组长度取 <code>min(n,m)</code></strong> —— 空间从 <code>O(max)</code> 降到 <code>O(min)</code>。</li>
+</ol>
+<p><strong>状态定义</strong>：<code>dp[len1][len2]</code> = <code>s1</code> 前 <code>len1</code> 个字符与 <code>s2</code> 前 <code>len2</code> 个字符的 LCS 长度。</p>
+<p><strong>转移</strong>：</p>
+<ul>
+<li><code>s1[len1-1] == s2[len2-1]</code>：<code>dp[len1][len2] = dp[len1-1][len2-1] + 1</code></li>
+<li>否则：<code>dp[len1][len2] = max(dp[len1-1][len2], dp[len1][len2-1])</code></li>
+</ul>
+<p><strong>复杂度</strong>：<code>O(nm)</code> 时间；空间 <code>O(nm)</code> → 压缩后 <code>O(min(n,m))</code>。</p>
+<p>关键片段（滚动数组里&quot;左上&quot;的接力，完整代码见 <a href="../cpp/class067/Code03_LongestCommonSubsequence.cpp" target="_blank" rel="noopener">Code03_LongestCommonSubsequence.cpp</a>）：</p>
+<pre><code>for (int len1 = 1; len1 &lt;= n; len1++) {
+    int leftUp = 0, backup;
+    for (int len2 = 1; len2 &lt;= m; len2++) {
+        backup = dp[len2];                    // 下一轮的&quot;左上&quot;
+        dp[len2] = (s1[len1-1] == s2[len2-1]) ? 1 + leftUp
+                                              : max(dp[len2], dp[len2-1]);
+        leftUp = backup;
+    }
+}</code></pre>
+<p>易错点：记忆化版 <code>dp</code> 的 <code>-1</code> 哨兵只对 <code>len1,len2 &gt;= 1</code> 有意义，base case 在查表之前就 <code>return 0</code> 了；如果先查表再判 base case，<code>dp[0][*]</code> 会返回 <code>-1</code>。</p>
+<hr>
+<h3>题目4 最长回文子序列（LeetCode 516）——区间模型</h3>
+<p><strong>题目</strong>：字符串 <code>s</code>，求最长回文子序列长度。</p>
+<p><strong>思路推导（按原作者的四版顺序）</strong>：</p>
+<ol>
+<li><strong>区间递归。</strong> 原作者提了一句&quot;最长回文子序列问题可以转化成最长公共子序列问题（<code>s</code> 与 <code>reverse(s)</code> 求 LCS）&quot;，但本集走的是<strong>区间 dp</strong> 的路子（区间 dp 后面单独有一集）。<code>f1(s, l, r)</code> = <code>s[l..r]</code> 的最长回文子序列长度，<code>l &lt;= r</code>。两头相等时，这两个字符一定能一起放进答案：<code>2 + f1(l+1, r-1)</code>；不相等时，至少有一个端点的字符用不上：<code>max(f1(l+1, r), f1(l, r-1))</code>。base case 是区间长度 1（返回 1）和长度 2（相等返回 2，否则 1）。</li>
+<li><strong>记忆化。</strong> <code>dp[n][n]</code>，<code>0</code> 表示没算过（答案最小是 1，所以 0 安全）。注意作者把两个 base case 放在查表之前，<strong>这两个不写进表里</strong>，省一点空间也不影响正确性。</li>
+<li><strong>严格位置依赖。</strong> 依赖是 <code>(l+1, r-1)</code>、<code>(l+1, r)</code>、<code>(l, r-1)</code>，全都要求 <code>l</code> 更大，所以<strong>外层 <code>l</code> 从 <code>n-1</code> 往 0 枚举（逆序），内层 <code>r</code> 从 <code>l+2</code> 往 <code>n-1</code> 枚举（正序）</strong>。原作者在每层 <code>l</code> 开头先填 <code>dp[l][l] = 1</code> 和 <code>dp[l][l+1]</code>（长度 2 的 base case），内层从 <code>r = l+2</code> 开始。答案在 <code>dp[0][n-1]</code>。</li>
+<li><strong>空间压缩。</strong> 这一版比 LCS 更容易写错，因为依赖里有 <code>(l+1, r-1)</code> 这个&quot;左下&quot;：一行 <code>dp[n]</code> 里，<code>dp[r]</code> 是旧值（<code>dp[l+1][r]</code>），<code>dp[r-1]</code> 是新值（<code>dp[l][r-1]</code>），而&quot;左下&quot; <code>dp[l+1][r-1]</code> 已经被覆盖，必须用变量 <code>leftDown</code> 随身带。原作者的处理是：每层 <code>l</code> 开始先写 <code>dp[l] = 1</code>（即 <code>dp[l][l]</code>）；若 <code>l+1 &lt; n</code>，先 <code>leftDown = dp[l+1]</code>（此时它还是上一层的 <code>dp[l+1][l+1]</code>），再覆盖 <code>dp[l+1]</code> 为长度 2 的答案；内层 <code>r</code> 从 <code>l+2</code> 开始，<code>backup = dp[r]</code> 存下&quot;下轮的左下&quot;，算完 <code>leftDown = backup</code>。<strong>一句话：<code>leftDown</code> 在每轮循环里扮演的正是&quot;左下角&quot;这个被覆盖的格子。</strong></li>
+</ol>
+<p><strong>状态定义</strong>：<code>dp[l][r]</code> = <code>s[l..r]</code> 的最长回文子序列长度（<code>l &lt;= r</code>）。</p>
+<p><strong>转移</strong>：</p>
+<ul>
+<li><code>s[l] == s[r]</code>：<code>dp[l][r] = 2 + dp[l+1][r-1]</code></li>
+<li>否则：<code>dp[l][r] = max(dp[l+1][r], dp[l][r-1])</code></li>
+<li>base：<code>dp[l][l] = 1</code>；<code>dp[l][l+1] = (s[l] == s[l+1] ? 2 : 1)</code></li>
+</ul>
+<p><strong>复杂度</strong>：<code>O(n²)</code> 时间；空间 <code>O(n²)</code> → 压缩后 <code>O(n)</code>。</p>
+<p>易错点：区间长度 2 的 base case 必须显式写，因为 <code>dp[l+1][r-1]</code> 在 <code>r = l+1</code> 时会退化成空区间；记忆化版如果把长度 2 也交给递归，会出现 <code>l &gt; r</code> 的调用。</p>
+<hr>
+<h3>题目5 节点数为 n、高度不大于 m 的二叉树个数（牛客）</h3>
+<p><strong>题目</strong>：<code>n</code> 个节点的不同结构二叉树中，高度不超过 <code>m</code> 的有多少个，答案对 <code>1e9+7</code> 取模。</p>
+<p><strong>思路推导（按原作者的三版顺序）</strong>：</p>
+<ol>
+<li><strong>递归的定义（关键一步）：<code>compute1(n, m)</code> = 节点数 <code>n</code>、高度上限 <code>m</code> 的结构数。</strong> 抓头节点：头占掉 1 个名额，剩下 <code>n-1</code> 个分给左右子树。左树占 <code>k</code> 个、右树就占 <code>n-k-1</code> 个，<code>k</code> 从 <code>0</code> 枚举到 <code>n-1</code>，两边<strong>结构数相乘</strong>（乘法原理），再全部相加。子树的&quot;高度上限&quot;从 <code>m</code> 变成 <code>m-1</code>（头占一层）。base case：<code>n == 0</code> 返回 1（空树算一种，且高度 0），<code>n &gt; 0 &amp;&amp; m == 0</code> 返回 0（放不下）。</li>
+<li><strong>记忆化。</strong> 两个可变参数 <code>(n, m)</code> 完全决定返回值，开 <code>dp1[51][51]</code>，<code>-1</code> 表示没算过。原作者用 Java 的 <code>static{}</code> 块把整张表填成 <code>-1</code>；C++ 里换成在 <code>compute1</code> 首次调用时做一次（见&quot;移植要点&quot;）。**注意 <code>n == 0</code> 和 <code>m == 0</code> 这两个 base case 放在查表之前，所以 <code>dp1[0][*]</code> 从不写入。**</li>
+<li><strong>严格位置依赖。</strong> <code>compute1(n, m)</code> 依赖 <code>compute1(k, m-1)</code> 和 <code>compute1(n-k-1, m-1)</code>，也就是<strong>只依赖 <code>m-1</code> 整层</strong>，而且这一层的 <code>n</code> 可以更小也可以更大 —— 所以外层枚举 <code>m</code>（列）、内层枚举 <code>n</code>（行）都不会有环。原作者写的是 <code>dp2[0][j] = 1</code> 初始化第 0 行，然后 <code>i = 1..n</code>、<code>j = 1..m</code> 双层循环，内层枚举 <code>k</code>。<strong>表大小 <code>(n+1)×(m+1)</code>，每格枚举代价 <code>O(n)</code>，于是时间复杂度 <code>O(n²m)</code></strong> —— 正好对上 PPT 那句&quot;表的大小 × 每个格子的枚举代价&quot;。</li>
+<li><strong>空间压缩。</strong> <code>dp2[i][j]</code> 只依赖 <code>j-1</code> 那一列，于是一维数组 <code>dp3[51]</code> 就够。原作者强调了两件事：<strong>&quot;根据依赖，一定要先枚举列&quot;</strong>（外层 <code>j</code>），<strong>&quot;再枚举行，而且 i 不需要到达 0，i &gt;= 1 即可&quot;</strong>（内层 <code>i</code> 从 <code>n</code> 往 <code>1</code> 倒序）。倒序的原因很微妙：<code>dp3[i]</code> 要用 <code>dp3[k]</code>（<code>k &lt; i</code>）和 <code>dp3[i-k-1]</code>（<code>&lt;= i-1</code>）—— 全是下标更小的格子，如果 <code>i</code> 正序，这些格子在当前列已经被更新过了，就变成了&quot;同一列的值&quot;，答案错。<strong>倒序保证 <code>k &lt; i</code> 的格子还是上一列（<code>j-1</code>）的值。</strong></li>
+</ol>
+<p><strong>状态定义</strong>：<code>dp[n][m]</code> = 节点数 <code>n</code>、高度不超过 <code>m</code> 的二叉树结构数。</p>
+<p><strong>转移</strong>：<code>dp[n][m] = Σ_{k=0}^{n-1} dp[k][m-1] × dp[n-k-1][m-1]</code>，<code>dp[0][m] = 1</code>，<code>dp[n][0] = 0 (n &gt; 0)</code>。</p>
+<p><strong>复杂度</strong>：时间 <code>O(n²m)</code>（记忆化也是这个量级：共 <code>nm</code> 个状态，每状态枚举 <code>n</code> 个 <code>k</code>）；空间 <code>O(nm)</code> → 压缩后 <code>O(n)</code>。</p>
+<p><strong>正确性旁证</strong>：<code>m</code> 给得足够大时（<code>m &gt;= n</code>），答案就是第 <code>n</code> 个卡特兰数 <code>1, 1, 2, 5, 14, 42, 132, 429, 1430</code>。<code>tests.cpp</code> 里对这一串数字逐项验证过，三版都对得上。</p>
+<p>易错点：<code>dp1</code>/<code>dp2</code> 的元素在 Java 里是 <code>long</code>，乘法时 <code>(long)compute1(k) * compute1(...)</code> 先转 <code>long</code> 再取模；C++ 用 <code>long long</code>，<code>dp2[k][j-1] * dp2[i-k-1][j-1]</code> 两个都 <code>&lt; 1e9+7</code>，乘积 <code>&lt; 1e18</code> 不溢出 <code>long long</code>，可以直接乘。</p>
+<hr>
+<h3>题目6 矩阵中的最长递增路径（LeetCode 329）</h3>
+<p><strong>题目</strong>：<code>m×n</code> 整数矩阵，从任意格子出发，每次往上下左右走且必须严格递增，求最长路径长度。</p>
+<p><strong>思路推导（按原作者的两版顺序）</strong>：</p>
+<ol>
+<li><strong>暴力递归。</strong> <code>f1(grid, i, j)</code> = 从 <code>(i,j)</code> 出发能走出的最长递增路径长度。四个方向逐个判 <code>i &gt; 0 &amp;&amp; grid[i][j] &lt; grid[i-1][j]</code>（即&quot;能往那边走&quot;），取 <code>max</code>，最后 <code>+1</code> 算上自己。外层对所有格子取 <code>max</code>。<strong>这题的转移和 Code01 是反的：Code01 问&quot;我从哪来&quot;，这题问&quot;我能去哪&quot;，但两者都是&quot;邻居里的最优 + 自己&quot;。</strong></li>
+<li><strong>记忆化。</strong> <code>dp[i][j]</code> 缓存&quot;从 <code>(i,j)</code> 出发的答案&quot;，<code>0</code> 表示没算过（答案至少 1，安全）。<strong>这题没有写&quot;严格位置依赖&quot;的版本，原因很值得记：依赖方向是&quot;值更大的邻居&quot;，跟行列下标没有任何单调关系，找不到一个&quot;从底到顶&quot;的填表顺序。</strong> 想硬填就得先把所有格子按值排序做拓扑，那是另一套写法（<code>tests.cpp</code> 里就用了这个独立实现来对拍）。所以这题停在记忆化 + 缓存，PPT 说的&quot;能改 dp 的递归&quot;在这里只兑现了一半：可变参数简单、能完全决定返回值，但<strong>依赖关系不是位置依赖</strong>，于是&quot;从顶到底&quot;就够了。</li>
+<li>记忆化的效果：每个格子只算一次，每条边只看常数次，<code>O(nm)</code>。</li>
+</ol>
+<p><strong>状态定义</strong>：<code>dp[i][j]</code> = 从 <code>(i,j)</code> 出发的最长递增路径长度。</p>
+<p><strong>转移</strong>：<code>dp[i][j] = 1 + max{ dp[x][y] : (x,y) 是 (i,j) 的邻居且 grid[x][y] &gt; grid[i][j] }</code>，没有合法邻居时为 1。</p>
+<p><strong>复杂度</strong>：暴力 <code>O(4^(nm))</code> 最坏（严格递增的蛇形矩阵），记忆化 <code>O(nm)</code> 时间、<code>O(nm)</code> 空间。</p>
+<p>易错点：<code>dp</code> 用 0 当哨兵的前提是&quot;答案 &gt;= 1&quot;，这里成立；如果某题答案是 0 可能，就得换 <code>-1</code>。另外这题的递归深度可以到 <code>nm</code>（蛇形递增矩阵就是一条长链），<code>tests.cpp</code> 用 60×60 的蛇形矩阵压过 3600 层递归，没有爆栈。</p>
+<hr>
+<h3>C++ 移植要点</h3>
+<ol>
+<li><strong>数组一律 <code>vector</code></strong>。Java 的 <code>int[][] grid</code> 在 C++ 里是 <code>vector&lt;vector&lt;int&gt;&gt;&amp;</code>（LeetCode 的函数签名本来就传引用）。<code>int[51][51]</code> 这种定长表保留成 <code>inline static long long dp1[MAXN][MAXN]</code>，C++17 的 <code>inline static</code> 可以在类内直接定义，不用类外再写一遍（规范明确要求）。</li>
+<li><strong><code>Integer.MAX_VALUE</code> → <code>INT_MAX</code>，但别拿它去加</strong>。Code01 的 <code>f1</code> 里 <code>up</code> / <code>left</code> 可能是 <code>INT_MAX</code>，C++ 的有符号溢出是 UB（Java 会回绕成负数，同样错）。本实现保证只在 <code>min</code> 之后才加 <code>grid[i][j]</code>，而 <code>(0,0)</code> 已提前返回，所以参与加法的一定是有限值。</li>
+<li><strong>Java 的 <code>static{}</code> 静态块在 C++ 里没有对应物</strong>。Code05 的 <code>dp1</code> 要全填 <code>-1</code>，本实现把初始化放进 <code>compute1</code> 的 <code>static bool inited = []{...}();</code>，<strong>首次调用时执行一次，语义和 Java 的静态块一致</strong>；这样也避免了&quot;类外定义 + 全局构造顺序&quot;的坑。</li>
+<li><strong><code>String</code> → <code>std::string</code>，但原代码大量用 <code>toCharArray()</code> 后按 <code>char[]</code> 操作</strong>，所以本集统一先转 <code>vector&lt;char&gt;</code> 再传给递归函数，保持原方法的参数形状（<code>char[] w</code> → <code>vector&lt;char&gt;&amp; w</code>）。<code>word.length()</code> → <code>w.size()</code>，注意 <code>size()</code> 是 <code>size_t</code>，比较时要 <code>(int)</code> 转换，否则 <code>-Wall</code> 下会出现 signed/unsigned 比较的警告。</li>
+<li><strong>Code02 用 <code>b[i][j] = 0</code> 标记&quot;已用过&quot;</strong>。Java 的 <code>char</code> 是 16 位，C++ 的 <code>char</code> 是 8 位，但这里只要求&quot;不等于任何字母&quot;，<code>'\0'</code> 在两边都满足，语义一致。千万不要改成 <code>'#'</code>，因为 <code>'#'</code> 可能是题目里的合法字符。</li>
+<li><strong>ACM 模式（Code05）</strong>：原 Java 用 <code>BufferedReader + StreamTokenizer + PrintWriter</code> 循环读到 <code>TT_EOF</code> 再逐行输出。C++ 用 <code>ios::sync_with_stdio(false); cin.tie(nullptr);</code> + <code>while (cin &gt;&gt; n &gt;&gt; m)</code>，效果等价；输出用 <code>&quot;\n&quot;</code> 而不是 <code>endl</code>，避免每组都 flush。</li>
+<li><strong><code>for</code> 初始化表达式里声明的变量</strong>（Code04 的 <code>int l = n-1, leftDown = 0, backup;</code>）在 C++ 里建议提到循环外，因为 <code>leftDown</code> 要跨迭代保持 —— 这也是原 Java 的语义，照抄容易看漏。本实现把它提到 <code>for</code> 外面并加了注释。</li>
+<li><strong><code>Math.max/min</code> → <code>max/min</code></strong>，<code>Integer.MAX_VALUE</code> → <code>INT_MAX</code>，<code>long</code> → <code>long long</code>（Code05 的取模乘法必须是 64 位）。</li>
+</ol>
+<h3>正确性验证</h3>
+<p><code>tests.cpp</code> 用 <code>#define NO_MAIN</code> 把 6 个 cpp 全部 include 进同一个编译单元，跑 <strong>12185 项断言</strong>，全部通过（<code>all pass</code>）。各题的检查方式：</p>
+<table><thead><tr><th>题目</th><th>独立暴力</th><th>边界 / 大数据</th></tr></thead><tbody>
+<tr><td>Code01 最小路径和</td><td>枚举所有&quot;向右/向下&quot;走法取最小和（400 组随机 1..5 阶网格，四版全对比）</td><td><code>1×N</code>、<code>N×1</code> 退化网格；200×200 全 200（答案 <code>399×200 = 79800</code>）；200×200 随机三版互拍</td></tr>
+<tr><td>Code02 单词搜索</td><td>另写一份用 <code>bool used[][]</code> 标记的 DFS（500 组 3×3 随机棋盘 + 随机词），并断言调用前后棋盘完全复原</td><td>6×6 全 <code>'a'</code> 配 15 个 <code>'a'</code>（LeetCode 上限）；2×2 全 <code>'a'</code> 验证&quot;一格不许重复使用&quot;（4 个 <code>'a'</code> 真、5 个 <code>'a'</code> 假）；6×6 蛇形 36 格全不同字符的长路径真/假各一次</td></tr>
+<tr><td>Code03 LCS</td><td>枚举 <code>s1</code> 的全部子序列（`2^</td><td>s1</td><td><code>）判断是否为 </code>s2` 的子序列（400 组随机串，五版全对比）</td><td>空串、完全不同、完全相同、一方是另一方子序列（含&quot;长串在前/在后&quot;两个分支，专测空间压缩版的换串逻辑）；<code>n = m = 1000</code> 时 v3/v4/v5 三方互拍 + 全同串应为 1000</td></tr>
+<tr><td>Code04 最长回文子序列</td><td>枚举全部子序列并判回文（400 组随机串，四版全对比）</td><td>长度 1、<code>&quot;aa&quot;</code>、<code>&quot;ab&quot;</code>、500 个相同字符；<code>n = 1000</code> 时 v2/v3/v4 互拍，<strong>并用 <code>s</code> 与 <code>reverse(s)</code> 的 LCS 交叉验证</strong>（两种完全不同的模型必须同答案）</td></tr>
+<tr><td>Code05 二叉树计数</td><td>枚举所有树形（用括号串 <code>(左)(右)</code> 表示，<code>set</code> 去重）再按高度筛（<code>n &lt;= 7</code>、<code>m &lt;= 5</code> 三版全对比）</td><td>卡特兰数校验 <code>n = 0..8</code>；<code>n = m = 50</code>（牛客上限）三版互拍；<strong><code>0 &lt;= n &lt;= 50</code>、<code>1 &lt;= m &lt;= 50</code> 全表 2550 个点逐一互拍</strong></td></tr>
+<tr><td>Code06 最长递增路径</td><td>按值升序排序后做拓扑 DP（与递归方向完全相反的实现），300 组随机 3×3 对拍</td><td>全相同矩阵应为 1；行优先递减矩阵应为 <code>n+m-1</code>；200×200 随机（LeetCode 上限）与拓扑 DP 对拍；60×60 蛇形矩阵 → 3600，专门压递归深度</td></tr>
+</tbody></table>
+<p>另外，每个 cpp 都单独用 <code>g++ -std=c++17 -O2 -Wall</code> 编译过，<strong>0 error、0 warning</strong>；每个文件的 <code>main</code> 也都用样例输入实跑过（Code01 <code>7</code>、Code02 <code>true</code>、Code03 <code>3</code>、Code04 <code>4</code>、Code05 <code>265470434</code>、Code06 <code>4</code>）。</p>
+<h3>本集小结</h3>
+<ol>
+<li><strong>二维 dp 的入口永远是&quot;尝试递归&quot;</strong>：先写清楚&quot;我到了 <code>(i,j)</code>，从哪来 / 能去哪&quot;，能讲通就成功一半。本集 5 道 dp 题的第一版全是这种朴素递归。</li>
+<li><strong>可变参数的个数就是表的维数，可变参数的可能性数量相乘就是表的大小</strong>；一旦参数里有&quot;路径/集合&quot;这种复杂类型（Code02），就该立刻停手，改 dp 只会把状态数炸掉。</li>
+<li><strong>记忆化是零风险的中间站</strong>：递归一字不改，加张缓存表就从指数掉到多项式。Code06 这种&quot;依赖关系不是位置依赖&quot;的题，停在记忆化就是最优解。</li>
+<li><strong>从下标改&quot;长度&quot;、从&quot;值&quot;改&quot;前缀&quot;</strong>：Code03 的 <code>len</code> 版本把 <code>-1</code> 边界的讨论整个删掉了 —— 这是 PPT 那句&quot;从递归的定义出发，避免边界讨论&quot;的最好注脚。</li>
+<li><strong>空间压缩的通则</strong>：看每格依赖谁。只依赖&quot;上 + 左&quot;（Code01）就让 <code>dp[j]</code> 在覆盖前充当&quot;上&quot;；依赖&quot;上 + 左 + 左上&quot;（Code03、Code04）就再加一个 <code>leftUp</code> / <code>leftDown</code> 变量接力。<strong>压缩本身的技巧是千篇一律的，难的是每道题依赖关系都不一样，必须画图确认。</strong></li>
+<li>状态转移写完之后，再对一遍&quot;复杂度 = 表大小 × 枚举代价&quot;（Code05 的 <code>O(n²m)</code>），这能立刻暴露设计问题：如果表大小已经是 <code>1e8</code>，那每格必须 <code>O(1)</code>。</li>
+</ol></div><nav style="margin-top:34px;padding-top:14px;border-top:1px solid var(--line)"><a href="../路线.html">← 学习路线</a> <a href="class066.html">← 上一集</a> <a href="class068.html">下一集 →</a></nav></div></body></html>
