@@ -13,7 +13,7 @@
 | 到达首都的最少油耗 | LeetCode 2477 | [Code01_MinimumFuelCost.cpp](../cpp/class079/Code01_MinimumFuelCost.cpp) | LeetCode，`minimumFuelCost(roads, seats)` |
 | 相邻字符不同的最长路径 | LeetCode 2246 | [Code02_LongestPathWithDifferentAdjacent.cpp](../cpp/class079/Code02_LongestPathWithDifferentAdjacent.cpp) | LeetCode，`longestPath(parent, s)` |
 | 移除子树后的二叉树高度 | LeetCode 2458 | [Code03_HeightRemovalQueries.cpp](../cpp/class079/Code03_HeightRemovalQueries.cpp) | LeetCode，`treeQueries(root, queries)` |
-| 从树中删除边的最小分数 | LeetCode 2538 | [Code04_MinimumScoreAfterRemovals.cpp](../cpp/class079/Code04_MinimumScoreAfterRemovals.cpp) | LeetCode，`minimumScore(nums, edges)` |
+| 从树中删除边的最小分数 | LeetCode 2322 | [Code04_MinimumScoreAfterRemovals.cpp](../cpp/class079/Code04_MinimumScoreAfterRemovals.cpp) | LeetCode，`minimumScore(nums, edges)` |
 | 选课（普通解法） | 洛谷 P2014 | [Code05_CourseSelection1.cpp](../cpp/class079/Code05_CourseSelection1.cpp) | ACM，读 `n m` + `n` 行 `pre score` |
 | 选课（最优解） | 洛谷 P2014 | [Code05_CourseSelection2.cpp](../cpp/class079/Code05_CourseSelection2.cpp) | 同上 |
 
@@ -187,7 +187,7 @@ maxl 从左往右扫，maxr 从右往左扫；
 
 ---
 
-## 4. 从树中删除边的最小分数（LeetCode 2538）
+## 4. 从树中删除边的最小分数（LeetCode 2322）
 
 ### 题目
 
