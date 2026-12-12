@@ -24,7 +24,7 @@ Code04 本身不含倍增，但它是 Code05 的 near 表；Code05 才是本集�
 
 | 题目 | 平台/题号 | C++ 文件 | 输入输出 |
 | --- | --- | --- | --- |
-| 参加会议II | [LeetCode 2054](https://leetcode.cn/problems/maximum-number-of-events-that-can-be-attended-ii/) | [Code01_MaximumNumberOfEvents.cpp](../cpp/class129/Code01_MaximumNumberOfEvents.cpp) | LeetCode 接口 `maxValue(events, k)`；本地 main 读 `n k` + n 行 `s e v` |
+| 参加会议II | [LeetCode 1751](https://leetcode.cn/problems/maximum-number-of-events-that-can-be-attended-ii/) | [Code01_MaximumNumberOfEvents.cpp](../cpp/class129/Code01_MaximumNumberOfEvents.cpp) | LeetCode 接口 `maxValue(events, k)`；本地 main 读 `n k` + n 行 `s e v` |
 | 跑路 | [洛谷 P1613](https://www.luogu.com.cn/problem/P1613) | [Code02_RanAway.cpp](../cpp/class129/Code02_RanAway.cpp) | ACM：`n m` + m 行 `u v`，输出最少秒数 |
 | 统计重复个数 | [LeetCode 466](https://leetcode.cn/problems/count-the-repetitions/) | [Code03_CountRepetitions.cpp](../cpp/class129/Code03_CountRepetitions.cpp) | LeetCode 接口 `getMaxRepetitions(str1,a,str2,b)`；本地 main 读 `s1 a s2 b` |
 | 寻找最近和次近 | 无（有序表 / 手搓链表 双解法 + 对数器） | [Code04_FindNear.cpp](../cpp/class129/Code04_FindNear.cpp) | 无输入；main 是 10000 轮对数器 |
