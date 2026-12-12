@@ -1,4 +1,4 @@
-// 不同名字数量，C++版
+// 不同名字数量
 // 一共有n个节点，编号1~n，给定每个节点的名字和父亲节点编号
 // 名字是string类型，如果父亲节点编号为0，说明当前节点是某棵树的头节点
 // 注意，n个节点组成的是森林结构，可能有若干棵树
@@ -7,195 +7,194 @@
 // 1 <= n、m <= 10^5
 // 测试链接 : https://www.luogu.com.cn/problem/CF246E
 // 测试链接 : https://codeforces.com/problemset/problem/246/E
-// 如下实现是C++的版本，C++版本和java版本逻辑完全一样
 //
-// 移植说明：
-// 1）本文件是原 Java 里整段注释掉的 C++ 版本，原样放开，只补了一个 init() 供 tests.cpp 复用
-// 2）保留 <bits/stdc++.h> + using namespace std，因为它是作者原文
-// 3）注意 depSet 要在 dfs2 之前 resize(n + 1)；sizeOfDeep 里 deep > n 直接返回 0
+// 对应 Java 文件 : class163/Code04_DifferntName2.java（源码注释里的 C++ 版）
+// 和 Code04_DifferntName1.cpp 逻辑完全一样，差别只有读入：
+//   Java 版带一个 Kattio（PrintWriter + StringTokenizer），C++ 版直接 cin 关同步
+// 面试/手写要注意的点：
+//   depSet 按深度开 n + 1 个 unordered_set，深度从 1 开始，dep[0] = 0 当哨兵
+//   sizeOfDeep 里的 deep > n 保护不能省 —— 查询给的 k 可以把深度顶出树外
+
+/*<tests>
+case 1:
+5
+a 0
+b 1
+a 2
+c 1
+a 4
+6
+1 2
+1 1
+1 3
+2 1
+2 0
+4 1
+----
+1
+2
+0
+1
+1
+1
+</tests>*/
 
 #include <bits/stdc++.h>
-
 using namespace std;
 
-const int MAXN = 100001;
-int n, m;
+struct Code04_DifferntName2 {
 
-unordered_map<string, int> nameId;
-bool root[MAXN];
-int id[MAXN];
+	int n = 0, m = 0;
 
-int headg[MAXN];
-int nextg[MAXN];
-int tog[MAXN];
-int cntg;
+	unordered_map<string, int> nameId;
+	vector<char> root;
+	vector<int> id;
 
-int headq[MAXN];
-int nextq[MAXN];
-int ansiq[MAXN];
-int kq[MAXN];
-int cntq;
+	vector<vector<int>> g;
+	vector<vector<pair<int, int>>> qs;
 
-int fa[MAXN];
-int siz[MAXN];
-int dep[MAXN];
-int son[MAXN];
+	vector<int> fa, siz, dep, son;
 
-vector<unordered_set<int>> depSet;
-int ans[MAXN];
+	vector<unordered_set<int>> depSet;
+	vector<int> ans;
 
-int getNameId(const string &name) {
-    if (nameId.find(name) != nameId.end()) {
-        return nameId[name];
-    }
-    int newId = (int) nameId.size() + 1;
-    nameId[name] = newId;
-    return newId;
-}
+	void init(int n_) {
+		n = n_;
+		root.assign(n + 1, 0);
+		id.assign(n + 1, 0);
+		g.assign(n + 1, vector<int>());
+		qs.assign(n + 1, vector<pair<int, int>>());
+		fa.assign(n + 1, 0);
+		siz.assign(n + 1, 0);
+		dep.assign(n + 1, 0);
+		son.assign(n + 1, 0);
+		depSet.assign(n + 1, unordered_set<int>());
+		ans.assign(1, 0);
+	}
 
-void addId(int deep, int x) {
-    depSet[deep].insert(x);
-}
+	int getNameId(const string &name) {
+		auto it = nameId.find(name);
+		if (it != nameId.end()) {
+			return it->second;
+		}
+		int newId = (int)nameId.size() + 1;
+		nameId[name] = newId;
+		return newId;
+	}
 
-void removeId(int deep, int x) {
-    depSet[deep].erase(x);
-}
+	void addId(int deep, int idx) {
+		depSet[deep].insert(idx);
+	}
 
-int sizeOfDeep(int deep) {
-    if (deep > n) {
-        return 0;
-    }
-    return (int) depSet[deep].size();
-}
+	void removeId(int deep, int idx) {
+		depSet[deep].erase(idx);
+	}
 
-void addEdge(int u, int v) {
-    nextg[++cntg] = headg[u];
-    tog[cntg] = v;
-    headg[u] = cntg;
-}
+	int sizeOfDeep(int deep) {
+		if (deep > n) {
+			return 0;
+		}
+		return (int)depSet[deep].size();
+	}
 
-void addQuestion(int u, int ansi, int k) {
-    nextq[++cntq] = headq[u];
-    ansiq[cntq] = ansi;
-    kq[cntq] = k;
-    headq[u] = cntq;
-}
+	void addEdge(int u, int v) {
+		g[u].push_back(v);
+	}
 
-void dfs1(int u, int f) {
-    fa[u] = f;
-    siz[u] = 1;
-    dep[u] = dep[f] + 1;
-    for (int e = headg[u]; e > 0; e = nextg[e]) {
-        dfs1(tog[e], u);
-    }
-    for (int e = headg[u], v; e > 0; e = nextg[e]) {
-        v = tog[e];
-        siz[u] += siz[v];
-        if (son[u] == 0 || siz[son[u]] < siz[v]) {
-            son[u] = v;
-        }
-    }
-}
+	void addQuestion(int u, int ansi, int k) {
+		qs[u].push_back({ansi, k});
+	}
 
-void effect(int u) {
-    addId(dep[u], id[u]);
-    for (int e = headg[u]; e > 0; e = nextg[e]) {
-        effect(tog[e]);
-    }
-}
+	void dfs1(int u, int f) {
+		fa[u] = f;
+		siz[u] = 1;
+		dep[u] = dep[f] + 1;
+		for (int v : g[u]) {
+			dfs1(v, u);
+		}
+		for (int v : g[u]) {
+			siz[u] += siz[v];
+			if (son[u] == 0 || siz[son[u]] < siz[v]) {
+				son[u] = v;
+			}
+		}
+	}
 
-void cancel(int u) {
-    removeId(dep[u], id[u]);
-    for (int e = headg[u]; e > 0; e = nextg[e]) {
-        cancel(tog[e]);
-    }
-}
+	void effect(int u) {
+		addId(dep[u], id[u]);
+		for (int v : g[u]) {
+			effect(v);
+		}
+	}
 
-void dfs2(int u, int keep) {
-    for (int e = headg[u], v; e > 0; e = nextg[e]) {
-        v = tog[e];
-        if (v != son[u]) {
-            dfs2(v, 0);
-        }
-    }
-    if (son[u] != 0) {
-        dfs2(son[u], 1);
-    }
-    addId(dep[u], id[u]);
-    for (int e = headg[u], v; e > 0; e = nextg[e]) {
-        v = tog[e];
-        if (v != son[u]) {
-            effect(v);
-        }
-    }
-    for (int i = headq[u]; i > 0; i = nextq[i]) {
-        ans[ansiq[i]] = sizeOfDeep(dep[u] + kq[i]);
-    }
-    if (keep == 0) {
-        cancel(u);
-    }
-}
+	void cancel(int u) {
+		removeId(dep[u], id[u]);
+		for (int v : g[u]) {
+			cancel(v);
+		}
+	}
 
-// 多组复用：把上一组留下的状态清干净
-void init() {
-    nameId.clear();
-    depSet.clear();
-    cntg = 0;
-    cntq = 0;
-    memset(root, 0, sizeof(root));
-    memset(id, 0, sizeof(id));
-    memset(headg, 0, sizeof(headg));
-    memset(nextg, 0, sizeof(nextg));
-    memset(tog, 0, sizeof(tog));
-    memset(headq, 0, sizeof(headq));
-    memset(nextq, 0, sizeof(nextq));
-    memset(ansiq, 0, sizeof(ansiq));
-    memset(kq, 0, sizeof(kq));
-    memset(fa, 0, sizeof(fa));
-    memset(siz, 0, sizeof(siz));
-    memset(dep, 0, sizeof(dep));
-    memset(son, 0, sizeof(son));
-    memset(ans, 0, sizeof(ans));
-}
+	void dfs2(int u, int keep) {
+		for (int v : g[u]) {
+			if (v != son[u]) {
+				dfs2(v, 0);
+			}
+		}
+		if (son[u] != 0) {
+			dfs2(son[u], 1);
+		}
+		addId(dep[u], id[u]);
+		for (int v : g[u]) {
+			if (v != son[u]) {
+				effect(v);
+			}
+		}
+		for (auto &q : qs[u]) {
+			ans[q.first] = sizeOfDeep(dep[u] + q.second);
+		}
+		if (keep == 0) {
+			cancel(u);
+		}
+	}
 
-#ifndef NO_MAIN
+	void solve() {
+		cin >> n;
+		init(n);
+		for (int i = 1, father; i <= n; i++) {
+			string name;
+			cin >> name >> father;
+			id[i] = getNameId(name);
+			if (father == 0) {
+				root[i] = 1;
+			} else {
+				addEdge(father, i);
+			}
+		}
+		for (int i = 1; i <= n; i++) {
+			if (root[i]) {
+				dfs1(i, 0);
+			}
+		}
+		cin >> m;
+		ans.assign(m + 1, 0);
+		for (int i = 1, node, k; i <= m; i++) {
+			cin >> node >> k;
+			addQuestion(node, i, k);
+		}
+		for (int i = 1; i <= n; i++) {
+			if (root[i]) {
+				dfs2(i, 0);
+			}
+		}
+		for (int i = 1; i <= m; i++) {
+			cout << ans[i] << "\n";
+		}
+	}
+};
 
 int main() {
-    ios::sync_with_stdio(false);
-    cin.tie(nullptr);
-    cin >> n;
-    init();
-    string name;
-    int father;
-    for (int i = 1; i <= n; i++) {
-        cin >> name >> father;
-        id[i] = getNameId(name);
-        if (father == 0) {
-            root[i] = true;
-        } else {
-            addEdge(father, i);
-        }
-    }
-    for (int i = 1; i <= n; i++) {
-        if (root[i]) {
-            dfs1(i, 0);
-        }
-    }
-    depSet.resize(n + 1);
-    cin >> m;
-    for (int i = 1, node, k; i <= m; i++) {
-        cin >> node >> k;
-        addQuestion(node, i, k);
-    }
-    for (int i = 1; i <= n; i++) {
-        if (root[i]) {
-            dfs2(i, 0);
-        }
-    }
-    for (int i = 1; i <= m; i++) {
-        cout << ans[i] << "\n";
-    }
-    return 0;
+	ios::sync_with_stdio(false);
+	cin.tie(nullptr);
+	Code04_DifferntName2().solve();
+	return 0;
 }
-
-#endif
