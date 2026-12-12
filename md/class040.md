@@ -2,7 +2,7 @@
 
 > **适用范围**：A · 考研机试 / 蓝桥 B 组省赛 — 语言、链表、栈队列、二叉树、排序、位运算、递归、前缀和一类的基础课，机试和蓝桥 B 组都直接考
 
-本集只有一个文件 `NQueens.java`（LeetCode 119 的计数版），但它把同一道题的两种建模方式摆在了一起：
+本集只有一个文件 `NQueens.java`（LeetCode 52 的计数版），但它把同一道题的两种建模方式摆在了一起：
 
 - `totalNQueens1` / `f1` / `check`：**路径数组**版本。`path[i]` 记第 `i` 行皇后放在哪一列，每放一个就回头和前 `i` 行逐行 `check`。作者的原话是「不推荐」。
 - `totalNQueens2` / `f2`：**位信息**版本。行号藏在递归深度里，列冲突、两条对角线冲突各用一个 `int` 的位表示，`O(1)` 算出下一行所有可放位置。作者的原话是「推荐」。
@@ -15,7 +15,7 @@
 
 | 题目 | 平台/题号 | C++ 文件 | 输入输出 |
 | --- | --- | --- | --- |
-| N 皇后 II（统计方案数，两版实现） | LeetCode 119 | [NQueens.cpp](../cpp/class040/NQueens.cpp) | LeetCode 接口类（无输入）；cpp 里保留了原 java 的计时 `main`，无输入，打印 14 皇后两版答案和耗时、16 皇后答案和耗时 |
+| N 皇后 II（统计方案数，两版实现） | LeetCode 52 | [NQueens.cpp](../cpp/class040/NQueens.cpp) | LeetCode 接口类（无输入）；cpp 里保留了原 java 的计时 `main`，无输入，打印 14 皇后两版答案和耗时、16 皇后答案和耗时 |
 | 本集对拍/边界测试 | — | [tests.cpp](../cpp/class040/tests.cpp) | 三方对拍 + 已知答案表 + 16 皇后边界，输出 `all pass` |
 
 类名 `NQueens`、方法名 `totalNQueens1` / `f1` / `check` / `totalNQueens2` / `f2`、变量名 `i` / `j` / `k` / `path` / `limit` / `col` / `left` / `right` / `ban` / `candidate` / `place` / `ans`，以及全部中文注释（包括那段手推 `place` 取位的 6 行二进制注释）都按原 java 保留。
