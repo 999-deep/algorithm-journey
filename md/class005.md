@@ -13,7 +13,7 @@
 | 对数器框架 + 选择/冒泡/插入排序 | 无（课程演示代码） | [Validator.cpp](../cpp/class005/Validator.cpp) | 无输入；`main` 跑 5 万轮随机对拍，只打印「测试开始 / 测试结束」，出错时打印现场 |
 | 本集对拍与边界测试 | — | [tests.cpp](../cpp/class005/tests.cpp) | 无输入，成功打印 `all pass` |
 
-原始 Java 副本：[java/class005/Validator.java](../java/class005/Validator.java)
+原始 Java 副本：[GitHub 原作者仓库](https://github.com/algorithmzuo/algorithm-journey/blob/main/src/class005/Validator.java)
 
 ---
 
