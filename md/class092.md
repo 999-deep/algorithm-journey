@@ -10,7 +10,7 @@
 | --- | --- | --- | --- |
 | 数组的最小偏移量 | LeetCode 1675 | [Code01_MinimizeDeviation.cpp](../cpp/class092/Code01_MinimizeDeviation.cpp) | 函数 `minimumDeviation`，LeetCode 模式 |
 | 森林中的兔子 | LeetCode 781 | [Code02_RabbitsInForest.cpp](../cpp/class092/Code02_RabbitsInForest.cpp) | 函数 `numRabbits`，LeetCode 模式 |
-| 使数组相似的最少操作次数 | LeetCode 2541 | [Code03_MinimumOperationsMakeSimilar.cpp](../cpp/class092/Code03_MinimumOperationsMakeSimilar.cpp) | 函数 `makeSimilar`，返回 long long |
+| 使数组相似的最少操作次数 | LeetCode 2449 | [Code03_MinimumOperationsMakeSimilar.cpp](../cpp/class092/Code03_MinimumOperationsMakeSimilar.cpp) | 函数 `makeSimilar`，返回 long long |
 | 知识竞赛 | 牛客 2a9089ea | [Code04_Quiz.cpp](../cpp/class092/Code04_Quiz.cpp) | ACM 模式，多组数据读到 EOF |
 | 将数组分成几个递增序列 | LeetCode 1121（会员） | [Code05_DivideArrayIncreasingSequences.cpp](../cpp/class092/Code05_DivideArrayIncreasingSequences.cpp) | 函数 `canDivideIntoSubsequences` |
 | 最低加油次数 | LeetCode 871 | [Code06_MinimumNumberRefuelingStops.cpp](../cpp/class092/Code06_MinimumNumberRefuelingStops.cpp) | 函数 `minRefuelStops` |
