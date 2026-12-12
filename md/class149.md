@@ -132,7 +132,7 @@ len[i][h] = 底层（第 1 层）上落在区间 (i, next[i][h]] 里的元素个
 - `index(i,h,x)`：`c + len[i][h] < x` 时跳，`c += len[i][h]`；`h == 1` 返回 `key[next[i][1]]`，
   否则 `index(i, h-1, x-c)`。
 - `addNode` 的跨度公式见上：`len[i][h] = downCnt + count[j]`、
-  `len[j][h] = len[i][h](旧) + 1 - downCnt - count[j]`。
+  `len[j][h] = len[i][h] 的旧值 + 1 - downCnt - count[j]`。
 - `removeNode`：`len[i][h] += len[j][h] - 1`（`h <= level[j]`）或 `len[i][h]--`（`h > level[j]`）。
 
 ### 复杂度
