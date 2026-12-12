@@ -14,7 +14,7 @@
 | 达标子数组的个数（树状数组 + 离散化版） | [LeetCode 327](https://leetcode.cn/problems/count-of-range-sum/) | [Code01_CountOfRangeSum2.cpp](../cpp/class131/Code01_CountOfRangeSum2.cpp) | 同上，接口与 main 输入一致 |
 | 平衡子序列的最大和 | [LeetCode 2926](https://leetcode.cn/problems/maximum-balanced-subsequence-sum/) | [Code02_MaximumBalancedSubsequence.cpp](../cpp/class131/Code02_MaximumBalancedSubsequence.cpp) | LeetCode 接口 `maxBalancedSubsequenceSum(nums)` 返回 long long；本地 main 读 `n` + n 个数 |
 | 方伯伯的玉米田 | [洛谷 P3287](https://www.luogu.com.cn/problem/P3287) | [Code03_CornField.cpp](../cpp/class131/Code03_CornField.cpp) | ACM：`n k` + n 个数，输出最长不下降子序列长度 |
-| 最长理想子序列 | [LeetCode 2370](https://leetcode.cn/problems/longest-ideal-subsequence/) | [Code04_LongestIdealSubsequence.cpp](../cpp/class131/Code04_LongestIdealSubsequence.cpp) | LeetCode 接口 `longestIdealString(s, k)`；本地 main 读 `s k` |
+| 最长理想子序列 | [LeetCode 2370](https://leetcode.cn/problems/longest-ideal-subsequence/) | [Code04_LongestIdealString.cpp](../cpp/class131/Code04_LongestIdealString.cpp) | LeetCode 接口 `longestIdealString(s, k)`；本地 main 读 `s k` |
 | 划分 k 段的最大得分 | [洛谷 CF833B](https://www.luogu.com.cn/problem/CF833B) / [Codeforces 833B](https://codeforces.com/problemset/problem/833/B) | [Code05_TheBakery.cpp](../cpp/class131/Code05_TheBakery.cpp) | ACM：`n k` + n 个数，输出最大总分 |
 | 基站选址 | [洛谷 P2605](https://www.luogu.com.cn/problem/P2605) | [Code06_StationLocation.cpp](../cpp/class131/Code06_StationLocation.cpp) | ACM：`n k` + n-1 个 dist + n 个 fix + n 个 range + n 个 warranty，输出最小总花费 |
 
