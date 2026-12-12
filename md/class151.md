@@ -27,7 +27,7 @@
 | 树的序 | [洛谷 P1377](https://www.luogu.com.cn/problem/P1377) | [Code03_TreeOrder.cpp](../cpp/class151/Code03_TreeOrder.cpp) | ACM：`n` 与一个排列；输出字典序最小的插入序（空格分隔） |
 | 序列计数 | [洛谷 CF1748E](https://www.luogu.com.cn/problem/CF1748E) | [Code04_CountingProblem.cpp](../cpp/class151/Code04_CountingProblem.cpp) | ACM：`t` 组，每组 `n m` 与数组 `A`；每组输出方案数 |
 | 表格填数 | [洛谷 P6453](https://www.luogu.com.cn/problem/P6453) | [Code05_Periodni.cpp](../cpp/class151/Code05_Periodni.cpp) | ACM：`n k` 与 `n` 个柱高；输出方案数 |
-| 砖块消除 | [洛谷 AT_agc028_b](https://www.luogu.com.cn/problem/AT_agc028_b) | [Code06_RemovingBlocks.cpp](../cpp/class151/Code06_RemovingBlocks.cpp) | ACM：`n` 与 `n` 个重量；输出所有方案收益和 `% 1e9+7` |
+| 砖块消除 | [洛谷 AT_agc028_b](https://atcoder.jp/contests/agc028/tasks/agc028_b) | [Code06_RemovingBlocks.cpp](../cpp/class151/Code06_RemovingBlocks.cpp) | ACM：`n` 与 `n` 个重量；输出所有方案收益和 `% 1e9+7` |
 | Treap 加强版（强制在线） | [洛谷 P6136](https://www.luogu.com.cn/problem/P6136) | [FollowUp1.cpp](../cpp/class151/FollowUp1.cpp) | ACM：`n m`、`n` 个初始值、`m` 行 `op x`（`x` 需异或上次答案），最后输出答案异或和 |
 | Treap 加强版（原 C++ 参考版启用） | [洛谷 P6136](https://www.luogu.com.cn/problem/P6136) | [FollowUp2.cpp](../cpp/class151/FollowUp2.cpp) | 同上 |
 | 全题对拍 / 边界 | — | [tests.cpp](../cpp/class151/tests.cpp) | 暴力对拍 + 最大数据边界，输出 `all pass` |
