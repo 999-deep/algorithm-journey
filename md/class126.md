@@ -3,13 +3,13 @@
 > **适用范围**：C · ACM 省选 / 金牌 — 轮廓线 DP、三进制状压、高斯消元、线性基，省选和 ACM 才考
 
 本集是「状态压缩」的扩展：当一格/一个点的归属不是「选或不选」两种，而是**三种互斥状态**（空 / 内向 / 外向，红 / 绿 / 蓝，经过 0 / 1 / 2 次）时，二进制压不住，改用**三进制**。
-三个题分别是 LeetCode 1655、LeetCode 1931、HDU 3001，都是「逐格（逐点）扫描 + 只记住一条轮廓线」的同一套骨架。
+三个题分别是 LeetCode 1659、LeetCode 1931、HDU 3001，都是「逐格（逐点）扫描 + 只记住一条轮廓线」的同一套骨架。
 
 ## 文件索引
 
 | 题目 | 平台/题号 | C++ 文件 | 输入输出 |
 | --- | --- | --- | --- |
-| 最大化网格幸福感 | [LeetCode 1655](https://leetcode.cn/problems/maximize-grid-happiness/) | [Code01_GridHappiness.cpp](../cpp/class126/Code01_GridHappiness.cpp) | LeetCode 接口：`getMaxGridHappiness(rows, cols, in, ex)`；本地 main 读 `rows cols in ex` |
+| 最大化网格幸福感 | [LeetCode 1659](https://leetcode.cn/problems/maximize-grid-happiness/) | [Code01_GridHappiness.cpp](../cpp/class126/Code01_GridHappiness.cpp) | LeetCode 接口：`getMaxGridHappiness(rows, cols, in, ex)`；本地 main 读 `rows cols in ex` |
 | 用三种不同颜色为网格涂色 | [LeetCode 1931](https://leetcode.cn/problems/painting-a-grid-with-three-different-colors/) | [Code02_GridPainting.cpp](../cpp/class126/Code02_GridPainting.cpp) | LeetCode 接口：`colorTheGrid(rows, cols)`；本地 main 读 `rows cols` |
 | 节点最多经过两次的 TSP | [HDU 3001](https://acm.hdu.edu.cn/showproblem.php?pid=3001) | [Code03_TspTwice.cpp](../cpp/class126/Code03_TspTwice.cpp) | ACM：多组数据读到 EOF，每组 `n m` + m 行 `u v w`，输出最小路程或 -1 |
 
