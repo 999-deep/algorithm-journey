@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>class163 · 树上启发式合并（DSU on Tree）</title><style>:root{--bg:#fff;--fg:#1f2329;--mut:#8a939f;--line:#e4e7ec;--acc:#2f5bea}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f9;color:var(--fg);font:15px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.w{max-width:880px;margin:0 auto;background:var(--bg);padding:30px 34px 70px;min-height:100vh}
+nav{display:flex;gap:16px;font-size:13px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:22px;flex-wrap:wrap}
+nav a{color:var(--acc);text-decoration:none}
+nav a:hover{text-decoration:underline}
+h1{font-size:25px;margin:0 0 8px;line-height:1.4}
+h2{font-size:19px;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:20px 0 8px}
+h4{font-size:15px;margin:16px 0 6px}
+p{margin:8px 0}
+blockquote{margin:12px 0;padding:8px 16px;border-left:3px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:0 8px 8px 0}
+blockquote p{margin:4px 0}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:3px 0}
+code{background:#f1f3f6;border-radius:4px;padding:1px 5px;font-size:13px;font-family:Consolas,"Cascadia Code",monospace}
+pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0;font-size:13px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+th{background:#f8fafc}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--acc)}
+</style></head><body><div class="w"><nav><a href="../路线.html">← 学习路线</a> <a href="class162.html">← 上一集</a> <a href="class164.html">下一集 →</a></nav><div class="content"><h2>class163 · 树上启发式合并（DSU on Tree）</h2>
+<blockquote>本集源码目录 <code>algorithm-journey-main/src/class163/</code>，共 16 个 Java 文件、7 道题。</blockquote>
+<blockquote>每道题的 <code>1</code> / <code>2</code> / <code>3</code> 是<strong>同一道题的不同写法</strong>（递归版、手写栈迭代版、源码注释里的 C++ 版），不是三道题。</blockquote>
+<blockquote>模板题是洛谷 <strong>U41492</strong>（子树不同颜色数），本集里没有 P1899，别记岔。</blockquote>
+<table><thead><tr><th>文件</th><th>题目</th><th>一句话</th></tr></thead><tbody>
+<tr><td>Code01_DsuOnTree1/2/3</td><td>洛谷 U41492</td><td>子树里不同颜色的个数，DSU on Tree 模板</td></tr>
+<tr><td>Code02_ColorBanlance1/2/3</td><td>洛谷 P9233</td><td>数「颜色平衡」的子树个数</td></tr>
+<tr><td>Code03_LomsatGelral1/2</td><td>CF600E</td><td>每棵子树的主导颜色编号之和</td></tr>
+<tr><td>Code04_DifferntName1/2</td><td>CF246E</td><td>森林里，x 子树中距 x 为 k 的点有多少种名字</td></tr>
+<tr><td>Code05_BloodCousins1/2</td><td>CF208E</td><td>森林里，x 的 k 级表亲个数</td></tr>
+<tr><td>Code06_RearrangePalindrome1/2</td><td>CF741D</td><td>每棵子树内最长的「可重排成回文」路径</td></tr>
+<tr><td>Code07_Forest1/2</td><td>洛谷 P3302</td><td>森林，连边 + 路径第 k 小（强制在线）</td></tr>
+</tbody></table>
+<hr>
+<h3>1. DSU on Tree 到底在干什么</h3>
+<p><strong>它能解决的问题形状</strong>：一堆「子树询问」，答案由一张<strong>可以加点、可以删点</strong>的统计表算出来。</p>
+<p>比如「x 子树里有几种颜色」——表就是 <code>colorCnt[c]</code> 和「颜色种数」这个标量；「x 子树里出现次数最多的颜色的编号和」——表就是 <code>colorCnt[c]</code>、<code>maxCnt</code>、<code>ans</code>。</p>
+<p><strong>暴力怎么做</strong>：对每个点，把它的子树完整扫一遍，<code>O(n^2)</code>，n = 2e5 直接死。</p>
+<p><strong>DSU on Tree 的做法</strong>：全程<strong>只维护一张表</strong>，靠 dfs 的顺序「借用」重儿子的表。</p>
+<p>按子树大小 <code>siz</code> 把儿子分成<strong>重儿子</strong>（siz 最大的那个）和<strong>轻儿子</strong>，一趟 <code>dfs2(u, keep)</code>：</p>
+<ol>
+<li>先递归所有<strong>轻儿子</strong>，<code>keep = 0</code>——它们算完自己的答案后，表被清空；</li>
+<li>再递归<strong>重儿子</strong>，<code>keep = 1</code>——它算完后<strong>表原样留着</strong>，里面正好是重儿子整棵子树的统计；</li>
+<li>把 <code>u</code> 自己加进表，再把所有轻儿子的子树暴力 <code>effect</code> 一遍并进来；</li>
+<li>此时表 = <code>u</code> 整棵子树的统计，回答挂在 <code>u</code> 上的所有询问；</li>
+<li>如果 <code>keep == 0</code>，<code>cancel(u)</code> 把整棵子树从表里撤掉。</li>
+</ol>
+<p>关键就是第 2 步：<strong>重儿子的表不用重算</strong>，直接接过来用。只有轻儿子的表被扔掉重来。</p>
+<blockquote>名字里的 dsu：把「轻儿子子树里的点逐个并进重儿子那棵代表树」这件事，思想上等价于并查集的<strong>小并大</strong>（每次把小的集合并进大的），所以叫 dsu on tree。但实现上根本不需要写并查集，只需要 dfs 顺序 + 一张表。</blockquote>
+<h3>2. 为什么是 O(n log n)</h3>
+<p>数「一个点被 <code>effect</code> 了几次」。</p>
+<ul>
+<li><code>effect</code> 只在「把轻儿子子树并进来」这一步发生。</li>
+<li>一个点 <code>v</code> 被并进表，说明它所在的子树是某个祖先 <code>u</code> 的<strong>轻儿子</strong>子树。</li>
+<li>轻儿子的定义：不是 siz 最大的那个儿子，所以 <code>siz[轻儿子] ≤ (siz[u] - 1) / 2</code>，也就是<strong>每往上走一层轻边，所在子树大小至少减半</strong>。</li>
+<li>一个点从根走到自己，最多经过 <code>log2 n</code> 条轻边（<code>Code01_DsuOnTree1.java</code> 写成 <code>log(n + 1) + 1</code>）。</li>
+</ul>
+<p>于是每个点最多被 <code>effect</code> <code>O(log n)</code> 次，总加点次数 <code>O(n log n)</code>；<code>cancel</code> 对称，也是 <code>O(n log n)</code>。加上 <code>dfs1</code> 求 siz/son、<code>dfs2</code> 遍历的 <code>O(n)</code>，总体 <strong>O(n log n)</strong>，常数约 2~3。</p>
+<p>空间：统计表 <code>O(n)</code>（或按值域开），答案数组 <code>O(n)</code>；<code>maxdep</code> 那种掩码表是 <code>O(2^22)</code>。</p>
+<h3>3. 和「普通树上启发式合并」的区别</h3>
+<p>两种东西经常被混着叫，源码里两种都出现了：</p>
+<table><thead><tr><th></th><th>普通启发式合并（小并大 / small-to-large）</th><th>DSU on Tree</th></tr></thead><tbody>
+<tr><td>表的数量</td><td>每个点（子树）各维护一个容器（set / map / vector / 线段树）</td><td>全局<strong>只有一张表</strong></td></tr>
+<tr><td>合并方式</td><td>把<strong>小的容器里的元素逐个插进大的容器</strong>，然后丢掉小的</td><td>靠 dfs 顺序，<strong>重儿子的表直接留用</strong>，轻儿子的表扔掉重扫</td></tr>
+<tr><td>复杂度来源</td><td>每个元素每次「搬家」，所在容器大小至少翻倍 → <code>O(n log n)</code> 次搬家</td><td>每个点最多被当成「轻儿子子树里的点」重扫 <code>log n</code> 次</td></tr>
+<tr><td>典型代价</td><td>每次插入带容器自身开销（<code>set</code> 的 <code>log</code>），常写成 <code>O(n log^2 n)</code></td><td>只算加点/删点的 <code>O(1)</code>，常数小很多</td></tr>
+<tr><td>限制</td><td>可以边加边查、可以离线也可以在线</td><td><strong>必须离线</strong>（要先把询问挂到点上），且表必须支持「精确撤销」</td></tr>
+<tr><td>本集代表</td><td><code>Code07_Forest</code>（连边时把小树拆了重建，思想同源）</td><td><code>Code01</code>~<code>Code06</code> 全部</td></tr>
+</tbody></table>
+<p>还有第三种在树上做统计的写法：<strong>线段树合并</strong>（每个点一棵动态开点线段树，<code>merge</code> 两棵），复杂度和 DSU on Tree 同级，常数和空间更大，但支持在线。</p>
+<p>一句话记：<strong>小并大是「每个子树各有一张表，合并表」；DSU on Tree 是「全场一张表，借重儿子的表」。</strong></p>
+<h3>4. 本集里真实存在的三种写法差异</h3>
+<p><strong>(1) 递归 <code>dfs2</code> vs 手写栈迭代 <code>dfs2</code></strong></p>
+<p><code>Code02_ColorBanlance1.java</code> 是递归版，源码注释明确写了：<strong>Java 上递归会爆栈，2 个测试用例过不了</strong>。</p>
+<p><code>Code02_ColorBanlance2.java</code> 换成两个手写栈：</p>
+<ul>
+<li><code>stack1</code>（每个点一个 <code>edge</code> 指针）给 <code>dfs1</code> / <code>effect</code> / <code>cancel</code> 用；</li>
+<li><code>stack2</code>（每个点存 <code>u, keep, edge</code>）给 <code>dfs2</code> 用，<code>edge == -1</code> 表示「第一次来到这个点」，要做进入时的动作（<code>init</code> 重儿子的保留、回答询问前的准备），否则 <code>edge = next[edge]</code> 模拟「递归返回后继续下一个儿子」。</li>
+</ul>
+<p>C++ 里这两版差别不大，但栈深 <code>n = 5e5</code>（Code06）时递归版是真的会炸，所以迭代思路要会。</p>
+<p><strong>(2) <code>cancel</code> 的两种清法</strong></p>
+<ul>
+<li><strong>逐个减回去</strong>（Code01_1、Code02、Code03、Code04、Code05、Code06）：<code>effect</code> 的逆操作，精确撤销。</li>
+<li><strong>直接把计数置 0</strong>（<code>Code01_DsuOnTree2/3</code> 的 <code>cancel</code>：<code>colorCnt[color[u]] = 0</code> 然后递归儿子）：省掉判断，但代价是<strong>离开 <code>dfs2</code> 前必须把 <code>diffColors</code> 一起重置</strong>（Code01_2 在 <code>dfs2</code> 末尾 <code>diffColors = 0</code>），否则标量会残留。</li>
+</ul>
+<p>后者快一点，前者更通用（尤其是 <code>maxCnt</code>、<code>maxdep</code> 那种「取 max」的表，减回去并不天然成立，Code03 干脆把 <code>maxCnt[u]</code> 在 <code>cancel</code> 里归零）。</p>
+<p><strong>(3) 统计表按什么开</strong></p>
+<ul>
+<li>按<strong>颜色值域</strong>开：Code01、Code02、Code03（颜色可能大于 n，所以按 <code>MAXN</code> 上界开）。</li>
+<li>按<strong>深度</strong>开：Code04（<code>depSet[d]</code> 是第 d 层的名字集合）、Code05（<code>depCnt[d]</code> 是第 d 层的点数）。</li>
+<li>按<strong>掩码</strong>开：Code06（<code>maxdep[mask]</code>，<code>1 &lt;&lt; 22</code> 个桶，16MB）。</li>
+</ul>
+<h3>5. 逐题要点</h3>
+<h4>Code01 · 子树不同颜色数（洛谷 U41492，模板题）</h4>
+<p>表：<code>colorCnt[c]</code>、<code>diffColors</code>。</p>
+<p><code>effect(u)</code>：<code>if (++colorCnt[color[u]] == 1) diffColors++</code>；<code>cancel(u)</code> 反过来。</p>
+<p><code>dfs2</code> 只做三件事：轻儿子 <code>keep=0</code>、重儿子 <code>keep=1</code>、把 <code>u</code> 和轻儿子并进来，然后 <code>ans[u] = diffColors</code>。</p>
+<p>三个文件：<code>1</code> 是「逐个减回去」的递归版；<code>2</code> 是「<code>cancel</code> 置 0 + <code>diffColors</code> 重置」的递归版；<code>3</code> 是同一个 C++ 版贴在 Java 文件的注释里。<strong>这三份逻辑上只有 cancel 策略不同</strong>，是看「同一种思想怎么写得更短」的最好材料。</p>
+<h4>Code02 · 颜色平衡的子树（洛谷 P9233）</h4>
+<p>输入是 <code>n</code> 行 <code>color father</code>，<strong>一整棵树，1 号点固定是根</strong>：第 1 行的 <code>father</code> 直接不用（源码里是 <code>if (i != 1) addEdge(father, i)</code>），所以主函数里就两行 <code>dfs1(1); dfs2(1, 0);</code>，不需要森林那套。</p>
+<p>新增一张「按出现次数分组」的表：<code>colorNum[k]</code> = 出现次数恰好为 <code>k</code> 的颜色种数。</p>
+<p><code>effect</code> 里跨桶：<code>colorCnt[c]++</code> 之后 <code>colorNum[old]--</code>、<code>colorNum[old+1]++</code>；<code>cancel</code> 反向。</p>
+<p>判据：对每个点 <code>u</code>，若 <strong>所有颜色出现次数都相同</strong>，则</p>
+<p><code>colorCnt[color[u]] * colorNum[colorCnt[color[u]]] == siz[u]</code>（出现 <code>k</code> 次的有 <code>colorNum[k]</code> 种颜色，<code>k * colorNum[k]</code> 就应该是整棵子树的点数）。</p>
+<p>这一题的价值在于：<strong>表里的东西可以不是「颜色 → 个数」这么直白</strong>，只要是能加能删的量都行。</p>
+<h4>Code03 · 主导颜色（CF600E）</h4>
+<p>要的是「出现次数最多的那些颜色的编号之和」，所以表里要 <code>maxCnt</code>（最大次数）和 <code>ans</code>（编号和）。</p>
+<p>写法上的关键差别：<code>effect(u, h)</code> <strong>多了一个宿主参数 h</strong>，意思是「把 <code>u</code> 子树加进 <code>h</code> 这棵的统计」。</p>
+<p><code>dfs2</code> 里先继承重儿子：</p>
+<p><code>maxCnt[u] = maxCnt[son[u]]; ans[u] = ans[son[u]];</code></p>
+<p>再把自己的和轻儿子的点并进来，并进来时用 <code>effect(v, u)</code> 和 <code>addColor(color[u], u)</code> 统一走「加一个点，更新 u 的 maxCnt/ans」。</p>
+<p><code>cancel(u)</code> 把 <code>colorCnt[c]</code> 和 <code>maxCnt[u]</code> 一起归零。</p>
+<p>答案必须开 <code>long long</code>：最坏情况一个点一种颜色、颜色编号取到 <code>n = 1e5</code>，编号和最大 <code>1e10</code>，远超 <code>int</code> 的 <code>2.1e9</code>。Java 里是 <code>long[] ans</code>（<code>maxCnt</code> 仍然是 <code>int</code>，最大次数不可能超过 n），C++ 对应 <code>vector&lt;long long&gt;</code>。</p>
+<h4>Code04 · 不同的名字（CF246E）</h4>
+<p>统计对象从「颜色」换成「<strong>深度层</strong>」：<code>depSet[d]</code> = 当前子树里第 <code>d</code> 层出现过的<strong>名字编号</strong>集合，答案 = <code>depSet[dep[x] + k]</code> 的大小。</p>
+<ul>
+<li>名字是 string → <code>getNameId</code> 离散化成 int，用 <code>unordered_set&lt;int&gt;</code> 存，比 <code>set&lt;string&gt;</code> 快得多。</li>
+<li><strong>森林</strong>：<code>father == 0</code> 的是根，每个根独立 <code>dfs1</code> + <code>dfs2</code>。</li>
+<li><code>sizeOfDeep(deep)</code> 里 <code>deep &gt; n</code> 直接返回 0——查询的 <code>k</code> 可以把深度顶出树外。</li>
+<li>询问（<code>x, k</code>）在 <code>dfs2</code> 到 <code>x</code> 时结算，此时表里正好是 <code>x</code> 整棵子树。</li>
+</ul>
+<h4>Code05 · 血亲 / 表亲（CF208E）</h4>
+<p>转化是这题的灵魂：<strong>「表亲」→「同层」</strong>。</p>
+<p><code>x</code> 往上走 <code>k</code> 步得到祖先 <code>a</code>（走不到就输出 0），那么 <code>x</code> 的 <code>k</code> 级表亲 = <code>a</code> 的子树里、深度等于 <code>dep[a] + k</code> 的点，去掉 <code>x</code> 自己。</p>
+<p>所以：</p>
+<ol>
+<li>先用倍增表 <code>stjump[u][p]</code> + <code>kAncestor(u, k)</code> 求出 <code>a</code>（二进制拆位，<code>p</code> 从 <code>MAXP-1</code> 往下，<code>k &gt;= (1&lt;&lt;p)</code> 就跳）；</li>
+<li>把询问搬到 <code>a</code> 身上（<code>addQuestion(a, i, k)</code>）；</li>
+<li><code>dfs2</code> 到 <code>a</code> 时，表里是 <code>a</code> 子树的按层计数 <code>depCnt</code>，答案就是 <code>depCnt[dep[a] + k] - 1</code>。</li>
+</ol>
+<p>小坑：<code>dep[a] + k</code> 恰好等于 <code>dep[x] ≤ n</code>，所以 <code>depCnt</code> 开 <code>n + 1</code> 就够，不会越界（这也解释了 <code>Code05_BloodCousins*</code> 里那句「如果往上走不到，就别加询问」的重要性）。</p>
+<h4>Code06 · 最长重排回文路径（CF741D）</h4>
+<p>三条线缺一条就错：</p>
+<p><strong>(1) 回文判定 → 异或掩码</strong></p>
+<p>一条路径能重排成回文 ⇔ 路径上每种字符出现次数里，<strong>最多一个奇数</strong>。</p>
+<p>用 22 位掩码 <code>eor[u]</code> 表示「根到 <code>u</code> 的每条边字符的奇偶性」，那么路径 <code>u ~ v</code> 的字符奇偶性就是 <code>eor[u] ^ eor[v]</code>。</p>
+<p>合法 ⇔ <code>eor[u] ^ eor[v]</code> 的 <strong>popcount ≤ 1</strong>，也就是「完全相等」或「只差一位」。</p>
+<p><strong>(2) 最长 → 深度差最大</strong></p>
+<p><code>maxdep[mask]</code> = 当前统计表里，<code>eor</code> 等于 <code>mask</code> 的那些点中<strong>深度最大</strong>的值。</p>
+<p>那么一对合法点的长度就是 <code>maxdep[mask] + dep[light] - 2 * dep[u]</code>（<code>dep</code> 存的是「根到点的边数 + 1」，拼两条链要减两倍公共前缀）。</p>
+<p><code>dfs2</code> 里两种配对：</p>
+<ul>
+<li><code>u</code> 自己 ↔ 重儿子里的点：<code>maxdep[eor[u]] - dep[u]</code>、<code>maxdep[eor[u] ^ (1&lt;&lt;i)] - dep[u]</code>；</li>
+<li>已经遍历过的部分 ↔ 正在并入的轻儿子里的点：<code>answerFromLight(light, u)</code>。</li>
+</ul>
+<p><strong>(3) 顺序：先结算，再并入</strong></p>
+<p><code>answerFromLight</code> 必须<strong>在 <code>effect(v)</code> 之前</strong>调用。反了就会把「同一棵轻儿子子树内部的点对」也算进 <code>u</code> 的答案，那是子树的答案，不是跨子树的。</p>
+<p>另外 <code>dfs2</code> 开头要把所有儿子的 <code>ans[v]</code> 取 max 继承下来（子树内的最优路径可能在某个儿子里）。</p>
+<p><code>maxdep</code> 是 <code>1 &lt;&lt; 22 = 4194304</code> 个 int，<strong>16MB</strong>，掩码直接当下标，不需要 map。<code>cancel</code> 只把碰到的那个 <code>mask</code> 置 0，绝不能 memset 整个数组（否则每次清空 4e6，复杂度直接爆炸）。</p>
+<h4>Code07 · 森林（洛谷 P3302）——不是 DSU on Tree，但同源</h4>
+<p>这题用的是<strong>小并大</strong>这一支：连边时把<strong>小的那棵树整棵拆了重 dfs</strong>，重建每个点的 <code>root</code>。</p>
+<ul>
+<li><code>root[u]</code> = 可持久化权值线段树，存「根到 <code>u</code> 路径上所有点权」。</li>
+<li>路径 <code>x ~ y</code> 的第 <code>k</code> 小：<code>root[x] + root[y] - root[lca] - root[fa[lca]]</code>，四棵树一起往左右儿子走。</li>
+<li><code>connect(x, y)</code>：先判断 <code>setSiz[treeHead[x]]</code> 和 <code>setSiz[treeHead[y]]</code>，谁小就 <code>dfs(小树头, 大树头, 大树头)</code> 重建。</li>
+<li>复杂度 <code>O(n log^2 n)</code>：每个点最多被重造 <code>log n</code> 次，每次插入 <code>O(log n)</code>。</li>
+<li><strong>强制在线</strong>：输入里的 <code>x</code>、<code>y</code>、<code>k</code> 都要异或上一次的答案，所以不能离线，也说明了「小并大」这条路在需要在线时比 DSU on Tree 更合适。</li>
+<li><code>1</code> 版同时留了递归 <code>dfs1</code> 和手写栈 <code>dfs2</code>（栈帧 4 个数：节点、父亲、所在树头、边指针），<code>2</code> 版只有递归 <code>dfs</code>——C++ 递归在 <code>n = 8e4</code> 上不炸，Java 会。</li>
+</ul>
+<h3>6. 坑点速查</h3>
+<ul>
+<li><strong>表必须能精确撤销</strong>：<code>cancel</code> 要么逆着来，要么归零（归零时别忘了标量也要重置）。</li>
+<li><strong>询问的结算时机</strong>：<code>dfs2</code> 里必须在「自己 + 所有轻儿子都并进来」之后回答，早一步就少点。</li>
+<li><strong><code>keep</code> 只对自己这棵子树负责</strong>：轻儿子传 0，重儿子传 1，根传 0。</li>
+<li><strong>数组按什么开</strong>：颜色值域可能大于 <code>n</code>；深度表按 <code>n</code>；掩码表按 <code>1 &lt;&lt; MAXV</code>。</li>
+<li><strong>递归深度</strong>：Java 在 <code>n ≥ 2e5</code> 基本必爆（Code02 注释里就是 2 个 case 过不了），C++ 在 <code>5e5</code> 的链上也要小心。</li>
+<li><strong>森林</strong>：别忘了对每个 <code>father == 0</code> 的点都跑一遍 <code>dfs1</code> / <code>dfs2</code>，答案才不会漏。</li>
+<li><strong>多测/多组数据</strong>：只有 Code07 有 <code>testcase</code>，其余都是单组。</li>
+</ul>
+<h3>7. 自测用例与结果（C++ 版，<code>g++ -std=c++17 -O2 -Wall</code>，0 warning）</h3>
+<table><thead><tr><th>文件</th><th>用例</th><th>结果</th></tr></thead><tbody>
+<tr><td>Code01_DsuOnTree1/2/3</td><td>7 点树：边 <code>1 2 / 1 3 / 2 4 / 2 5 / 3 6 / 3 7</code>，颜色 <code>1 2 1 2 3 4 3</code>，查询 1..7</td><td><code>4 2 3 1 1 1 1</code></td></tr>
+<tr><td>Code01_DsuOnTree1/2/3</td><td>单点，查询 1</td><td><code>1</code></td></tr>
+<tr><td>Code02_ColorBanlance1/2/3</td><td>5 点：<code>1 0 / 1 1 / 2 1 / 2 2 / 1 2</code>（树是 1-2、1-3、2-4、2-5，平衡子树是 3、4、5）</td><td><code>3</code></td></tr>
+<tr><td>Code03_LomsatGelral1/2</td><td>4 点官方样例：<code>1 2 3 4 / 1 2 / 2 3 / 2 4</code></td><td><code>10 9 3 4</code></td></tr>
+<tr><td>Code03_LomsatGelral1/2</td><td>单点，颜色 7</td><td><code>7</code></td></tr>
+<tr><td>Code04_DifferntName1/2</td><td>森林：<code>a 0 / b 1 / a 2 / c 1 / a 4</code>，6 条查询</td><td><code>1 2 0 1 1 1</code></td></tr>
+<tr><td>Code05_BloodCousins1/2</td><td>6 点森林，5 条查询</td><td><code>1 2 0 0 1</code></td></tr>
+<tr><td>Code06_RearrangePalindrome1/2</td><td>4 点：<code>1 a / 2 b / 2 a</code></td><td><code>2 1 0 0</code></td></tr>
+<tr><td>Code07_Forest1/2</td><td>3 点，强制在线，1 次连边 + 2 次查询</td><td><code>1</code>、<code>2</code></td></tr>
+</tbody></table>
+<p>其中 Code07 的用例专门验了「异或解码 + 小并大重建」：<code>Q 1 2 1</code> 得 <code>1</code>（<code>lastAns = 1</code>），<code>L 2 3</code> 解码成 <code>connect(3, 2)</code>，<code>Q 0 2 3</code> 解码成 <code>queryKth(1, 3, 2)</code>，路径 <code>1-2-3</code> 的第 2 小是 <code>2</code>。</p></div><nav style="margin-top:34px;padding-top:14px;border-top:1px solid var(--line)"><a href="../路线.html">← 学习路线</a> <a href="class162.html">← 上一集</a> <a href="class164.html">下一集 →</a></nav></div></body></html>
