@@ -1,4 +1,4 @@
-// 序列 —— C++ 版（把 Java 文件里被注释掉的 C++ 放开后整理）
+﻿// 序列 —— C++ 版（把 Java 文件里被注释掉的 C++ 放开后整理）
 // Java 源：zuo-src/algorithm-journey-main/src/class171/Code03_Sequence2.java
 // 题目：只能执行至多一条修改 (x -> v)，求无论如何选择都非降的最长子序列长度
 // 测试链接：https://www.luogu.com.cn/problem/P4093
