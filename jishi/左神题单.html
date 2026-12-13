@@ -117,7 +117,6 @@ a.pt:hover{text-decoration:underline}
 <div class="sub">每个模型配它的原题，<b>点「笔记」看每集的讲解</b>；左侧目录可点击跳转</div>
 <div class="sum" id="sum"></div>
 <div class="bar">
-  <div class="mode"><button id="mCat" class="on">按专题</button><button id="mLesson">按章节 / 集数</button></div>
   <input id="q" placeholder="搜题目 / 集号 / 章节">
 </div>
 <div class="chips" id="chips"></div>
@@ -194,10 +193,10 @@ function render(){
          + '<span class="n"><span>' + range + '</span><span>' + ls.length + ' 集 · ' + total + ' 题</span></span></div><div class="cb">';
       ls.forEach(function(no){
         var list = byLesson[no];
-        h += '<div class="lh" id="l-' + no + '"><span class="lno">第 ' + no + ' 集</span>'
+        h += '<details class="ls"><summary class="lh" id="l-' + no + '"><span class="lno">第 ' + no + ' 集</span>'
            + '<b><a href="../notes/class' + String(no).padStart(3,'0') + '.html" target="_blank">' + esc(LESSON[no] || '') + '</a></b>'
-           + '<span style="margin-left:auto">' + list.length + ' 题</span></div>';
-        h += list.map(rowHTML).join('');
+           + '<span class="n">' + list.length + ' 题</span></summary>'
+           + list.map(rowHTML).join('') + '</details>';
       });
       h += '</div></div>';
     });
@@ -239,6 +238,7 @@ function goCat(idx){
   var q = document.getElementById('q'); if (q) q.value = '';
   chips(); setMode('cat');
   setTimeout(function(){
+    document.querySelectorAll('.chap').forEach(function(c){ c.classList.remove('open'); });
     var el = document.getElementById('sec' + idx);
     if (el) { el.classList.add('open'); el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
   }, 60);
@@ -251,13 +251,14 @@ function goLesson(no){
     var el = document.getElementById('l-' + no);
     if (!el) return;
     var c = el.closest('.chap'); if (c) c.classList.add('open');
+    var d = el.closest('details.ls'); if (d) d.open = true;
     el.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }, 60);
 }
 function renderSide(){
   var byCat = {}, order = [];
   DATA.probs.forEach(function(p){ var k = p.cat || '其他'; if (!byCat[k]) { byCat[k] = []; order.push(k); } byCat[k].push(p); });
-  order.sort(function(a,b){ return byCat[b].length - byCat[a].length; });
+  order.sort(function(a,b){ var ma = Math.min.apply(null, byCat[a].map(function(p){ return p.lesson; })); var mb = Math.min.apply(null, byCat[b].map(function(p){ return p.lesson; })); return ma - mb; });
   var h = '<div class="sd">专题 · 点集跳到该章</div>';
   order.forEach(function(k, idx){
     var list = byCat[k];
