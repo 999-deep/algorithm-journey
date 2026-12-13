@@ -35,7 +35,7 @@ a{color:var(--acc)}
 <table><thead><tr><th>题目</th><th>平台 / 题号</th><th>C++ 文件</th><th>输入输出</th></tr></thead><tbody><tr><td>移除最多的同行或同列石头</td><td>LeetCode · 947</td><td><a href="../cpp/class057/Code01_MostStonesRemovedWithSameRowOrColumn.cpp">Code01_MostStonesRemovedWithSameRowOrColumn.cpp</a></td><td>LeetCode 函数，<code>removeStones(stones)</code></td></tr><tr><td>找出知晓秘密的所有专家</td><td>LeetCode · 2092</td><td><a href="../cpp/class057/Code02_FindAllPeopleWithSecret.cpp">Code02_FindAllPeopleWithSecret.cpp</a></td><td>LeetCode 函数，<code>findAllPeople(n, meetings, first)</code></td></tr><tr><td>好路径的数目</td><td>LeetCode · 2421</td><td><a href="../cpp/class057/Code03_NumberOfGoodPaths.cpp">Code03_NumberOfGoodPaths.cpp</a></td><td>LeetCode 函数，<code>numberOfGoodPaths(vals, edges)</code>，另带课上例子的 demo</td></tr><tr><td>尽量减少恶意软件的传播 II</td><td>LeetCode · 928</td><td><a href="../cpp/class057/Code04_MinimizeMalwareSpreadII.cpp">Code04_MinimizeMalwareSpreadII.cpp</a></td><td>LeetCode 函数，<code>minMalwareSpread(graph, initial)</code></td></tr></tbody></table>
 <p>本集四道题全是 LeetCode 模式（原 Java 里没有读输入的 main），所以四个 cpp 都保留原类名、提交时改 <code>Solution</code>；只有 Code03 保留了原作者的 <code>main</code>（打印课上两个例子的答案），C++ 里被搬进 <code>static void demo()</code>，再由 <code>#ifndef NO_MAIN</code> 里的 <code>main</code> 调用——这样 <code>tests.cpp</code> 用 <code>#define NO_MAIN</code> 包含它时不会撞上第二个 <code>main</code>。</p>
 <hr>
-<h3>题目1 移除最多的同行或同列石头（LeetCode 947）</h3>
+<h3 id="problem-code01_moststonesremovedwithsameroworcolumn">题目1 移除最多的同行或同列石头（LeetCode 947）</h3>
 <p><strong>题目</strong>：n 块石头放在整数坐标点上，一个点最多一块石头。若某块石头的<strong>同行或同列</strong>上还有别的石头，它就可以被移除。求最多能移除多少块。</p>
 <p><strong>思路推导（按原代码顺序）</strong>：</p>
 <p>先把「石头」看成点，把「同行/同列」看成边：同一行（或同一列）的任意两块石头之间都有边，于是<strong>同一行/同一列的所有石头构成一个完全图</strong>。在一个连通块里，只要还剩两块以上，就一定能找到一块「同行或同列还有别人」的石头把它删掉；一路删下去，每个连通块最后必然只剩 1 块。所以：</p>
@@ -56,7 +56,7 @@ union 里 fx != fy 才 father[fx] = fy 并且 sets--。</code></pre>
 <p><strong>易错点</strong>：</p>
 <ol><li><code>build</code> 里必须 <code>rowFirst.clear(); colFirst.clear();</code>，否则同一份代码被调用多次（tests 里就是几千次）会读到上一轮的残留；</li><li><code>sets</code> 要在 build 里重置成 n，且只有<strong>真正合并成功</strong>才减一，<code>fx == fy</code> 时减了就错；</li><li>返回的是 <code>n - sets</code>，不是 <code>sets</code>；</li><li>原 Java 用 <code>containsKey</code> 判断，C++ 用 <code>count()</code>，不要写成 <code>rowFirst[row]</code>（会默认插入 0，把「不存在」和「第 0 块石头」混为一谈）。</li></ol>
 <hr>
-<h3>题目2 找出知晓秘密的所有专家（LeetCode 2092）</h3>
+<h3 id="problem-code02_findallpeoplewithsecret">题目2 找出知晓秘密的所有专家（LeetCode 2092）</h3>
 <p><strong>题目</strong>：n 个专家，<code>meetings[i] = [x, y, time]</code> 表示 x、y 在 time 时刻开会。专家 0 在时刻 0 把秘密告诉 <code>firstPerson</code>。开会时只要一方知道秘密，双方立刻都知道；<strong>同一时刻可以连续传播</strong>（A 在 10 点告诉 B，B 在 10 点的另一场会再告诉 C）。求最终所有知道秘密的人。</p>
 <p><strong>思路推导（按原代码顺序）</strong>：</p>
 <p>难点全在「同一时刻」这四个字：如果按会议一条一条处理，<code>(0,1,5)</code> 处理完 1 知道了，但 <code>(1,2,5)</code> 如果排在它前面就漏了；如果无脑按时间排序后一条条 union，又会把「5 点这一批里根本没接触到秘密的人」错误地并进秘密集合，导致下一时刻假传播。</p>
@@ -76,7 +76,7 @@ union 里 fx != fy 才 father[fx] = fy 并且 sets--。</code></pre>
 <p><strong>易错点</strong>：</p>
 <ol><li><strong>必须先 union 完一整批再判断/拆</strong>，边 union 边拆会把同刻的链式传播（0-1、1-2 都在 10 点）判错；</li><li><code>secret</code> 只维护在代表上，查询一律 <code>secret[find(x)]</code>，写 <code>secret[x]</code> 会读到过期的旧值；</li><li>合并方向固定 <code>father[fx] = fy</code>，标签往 <code>fy</code> 上或；反过来也能过，但<strong>标签必须跟着新代表走</strong>；</li><li><code>build</code> 里 <code>father[first] = 0</code> 之后，<code>secret[first]</code> 仍是 false，别以为它错了——<code>find(first) == 0</code>，秘密挂在 0 上；</li><li>排序比较器：Java 写 <code>a[2] - b[2]</code>，C++ 必须写 <code>a[2] &lt; b[2]</code>（详见「移植要点」）。</li></ol>
 <hr>
-<h3>题目3 好路径的数目（LeetCode 2421）</h3>
+<h3 id="problem-code03_numberofgoodpaths">题目3 好路径的数目（LeetCode 2421）</h3>
 <p><strong>题目</strong>：n 个点的树，<code>vals[i]</code> 是点权。好路径 = 两端点权相同，且路径上所有点的点权都不超过端点的点权。反向路径算同一条，单点也算。求条数。</p>
 <p><strong>思路推导（按原代码顺序）</strong>：</p>
 <p>原代码的核心不是并查集，而是<strong>排序</strong>，作者在注释里标了「课上重点讲这个核心排序」：</p>
@@ -98,7 +98,7 @@ ans += path</code></pre>
 <p><strong>易错点</strong>：</p>
 <ol><li><strong>排序键是 <code>max(vals[a], vals[b])</code></strong>，不是 min、不是和、也不是端点值——写成 min 会让「大点先入集合」破坏代表=最大值的不变式；</li><li><code>maxcnt</code> 只在「两边最大值相等」时累加；不等时把小的挂上去，<code>maxcnt</code> 不动（代表还是那个大值点，个数不变）；</li><li>累乘要用 <code>int</code> 就够（3·10^4 的平方是 9·10^8 < 2^31−1），但答案上限 <code>C(30000,2)+30000 ≈ 4.5·10^8</code>，也还在 int 内；**C++ 里写 <code>maxcnt[fx] * maxcnt[fy]</code> 时两个都是 int，别担心溢出**，但测试里的期望值用了 <code>long long</code> 算，避免写错；</li><li><code>ans</code> 初值是 n（单点路径），漏了会少算 n；</li><li>原 Java 的 <code>main</code> 里直接 <code>System.out.println(...)</code>，C++ 版本改成 <code>demo()</code>，输出 <code>17</code>、<code>27</code>（已用暴力核对过，见「正确性验证」）。</li></ol>
 <hr>
-<h3>题目4 尽量减少恶意软件的传播 II（LeetCode 928）</h3>
+<h3 id="problem-code04_minimizemalwarespreadii">题目4 尽量减少恶意软件的传播 II（LeetCode 928）</h3>
 <p><strong>题目</strong>：n 个点的无向图（邻接矩阵），<code>initial</code> 是初始感染点。可以从 <code>initial</code> 里<strong>删掉一个点</strong>（连同它的所有连边一起删除），求删哪个点能让最终感染数最少；并列时返回编号最小的。</p>
 <p><strong>思路推导（按原代码顺序）</strong>：</p>
 <p>和上一题（928 的姊妹题 924）不同，这里删掉的点<strong>自身也消失</strong>，所以不能简单地把源头并进集合。原作者的建模非常干净：</p>

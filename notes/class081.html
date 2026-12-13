@@ -33,7 +33,7 @@ a{color:var(--acc)}
 <table><thead><tr><th>题目</th><th>平台 / 题号</th><th>C++ 文件</th><th>输入输出</th></tr></thead><tbody><tr><td>每个人戴不同帽子的方案数</td><td>LeetCode 1434</td><td><a href="../cpp/class081/Code01_NumberOfWaysWearDifferentHats.cpp">Code01_NumberOfWaysWearDifferentHats.cpp</a></td><td>LeetCode 函数 <code>numberWays(arr)</code>；demo main 读 <code>n</code> + n 行「k h1…hk」，输出方案数</td></tr><tr><td>最优账单平衡</td><td>LeetCode 465</td><td><a href="../cpp/class081/Code02_OptimalAccountBalancing.cpp">Code02_OptimalAccountBalancing.cpp</a></td><td>LeetCode 函数 <code>minTransfers(transactions)</code>；demo main 读 <code>t</code> + t 行「from to amount」，输出最少笔数</td></tr><tr><td>好子集的数目（两版：记忆化、空间压缩）</td><td>LeetCode 1994</td><td><a href="../cpp/class081/Code03_TheNumberOfGoodSubsets.cpp">Code03_TheNumberOfGoodSubsets.cpp</a></td><td>LeetCode 函数 <code>numberOfGoodSubsets1/2(nums)</code>；demo main 读 <code>n</code> + n 个数，输出两版答案</td></tr><tr><td>分配重复整数</td><td>LeetCode 1655</td><td><a href="../cpp/class081/Code04_DistributeRepeatingIntegers.cpp">Code04_DistributeRepeatingIntegers.cpp</a></td><td>LeetCode 函数 <code>canDistribute(nums, quantity)</code>；demo main 读 <code>n</code> + n 个数 + <code>m</code> + m 个订单，输出 <code>true/false</code></td></tr><tr><td>对拍 / 边界测试</td><td>—</td><td><a href="../cpp/class081/tests.cpp">tests.cpp</a></td><td><code>#define NO_MAIN</code> 后 include 本集全部 cpp，暴力对拍 + 最大规模</td></tr></tbody></table>
 <p>约定：原 Java 类名一律保留成同名 <code>struct</code>；四道题都是 LeetCode 模式，注释里写明「提交时把 struct 名改成 <code>Solution</code>」；每个 cpp 的自测 <code>main</code> 包在 <code>#ifndef NO_MAIN</code> 里。</p>
 <hr>
-<h3>题目1 每个人戴不同帽子的方案数（LeetCode 1434）</h3>
+<h3 id="problem-code01_numberofwaysweardifferenthats">题目1 每个人戴不同帽子的方案数（LeetCode 1434）</h3>
 <p><strong>题目</strong>：n 个人、40 种帽子（编号 1~40），<code>hats[i]</code> 是第 i 个人喜欢的帽子列表。给每人安排一顶他喜欢的帽子且互不相同，求方案数，对 1e9+7 取模。n ≤ 10。</p>
 <p><strong>思路推导（按原作者代码顺序）</strong>：</p>
 <ol><li>先求 <code>m = 出现过的最大帽子编号</code>，后面只扫 1~m。作者没有直接写死 40，是因为用不到的帽子扫了也白扫；这一步同时把 <code>dp</code> 的第一维从 41 缩到实际大小。</li><li><strong>关键的视角选择</strong>：如果按「人」一个一个安排帽子，那么为了知道哪些帽子被占了，状态就得记录 40 顶帽子的占用情况 → 2^40，爆掉。反过来，按「帽子」一顶一顶地决定送给谁，需要记录的只是「哪些人已经拿到了帽子」→ 2^n，n ≤ 10，1024 个状态。这就是状压里「把大的那头当阶段、小的那头当状态」的标准操作。</li><li>于是原作者把每个人喜欢的帽子反过来存成 <code>hats[hat]</code>：一个 int，第 pi 位为 1 表示「第 pi 个人喜欢这顶帽子」。</li></ol>
@@ -54,7 +54,7 @@ a{color:var(--acc)}
 <p><strong>易错点</strong>：</p>
 <ul><li><code>s == (1&lt;&lt;n)-1</code> 必须写在 <code>i == m+1</code> 前面。否则「最后一种帽子发完后人刚好齐」会先撞上「帽子没了」返回 0。</li><li><code>1 &lt;&lt; pi</code> 的 pi 是<strong>人的下标</strong>，不是帽子编号；写反了数组会越界或者答案恒 0。</li><li>同一个人不能被两顶帽子重复满足，所以转移里必须判 <code>(s &amp; (1&lt;&lt;p)) == 0</code>；<code>f2</code> 里判的是 <code>(s &amp; rightOne) == 0</code>，等价。</li><li>记忆化用 <code>-1</code> 表示没算过，而合法答案是 0，所以不能用 0 当「没算过」。</li></ul>
 <hr>
-<h3>题目2 最优账单平衡（LeetCode 465）</h3>
+<h3 id="problem-code02_optimalaccountbalancing">题目2 最优账单平衡（LeetCode 465）</h3>
 <p><strong>题目</strong>：给定若干笔转账 <code>[from, to, amount]</code>，求还清所有债务所需的最小交易笔数。人员编号 0~12。</p>
 <p><strong>思路推导（按原作者代码顺序）</strong>：</p>
 <ol><li>先把交易「轧差」成每个人的净债务：<code>help[from] -= amount; help[to] += amount;</code>。轧完之后净额为 0 的人对答案没有影响，直接扔掉，得到 <code>debt</code> 数组（作者注释强调：<strong>这个数组里一定不含 0</strong>）。</li><li>为什么能扔掉 0？因为「还清」只看净额，净额为 0 的人既不收也不付，不参与任何必要交易。</li><li><strong>核心观察</strong>：如果一组人的债务之和为 0，那么这 k 个人内部就能结清，只需要 k-1 笔交易（把其中 k-1 个人的债务全部推给最后一个人）。于是把 n 个非零债务人划分成 g 个「内部和为 0」的小组，总笔数就是 Σ(k_i - 1) = n - g。<strong>最小笔数 ⟺ 最大 g</strong>。</li><li>所以问题变成：把集合切成尽量多个和为 0 的块。<code>f(debt, set, sum, n, dp)</code> 返回「集合 set 最多能切出多少个和为 0 的块」，<code>sum</code> 是 set 里债务的累加和。</li><li>转移分两种：</li></ol>
@@ -70,7 +70,7 @@ sum == 0 : dp[set] = dp[set \ {i}] + 1     （任取一个 i，然后 break）
 <p><strong>易错点</strong>：</p>
 <ul><li><code>debt</code> 里不能留 0，否则「单元素集合」会被误判成和为 0 的块，凭空多出一笔「0 笔交易」的组。</li><li><code>(set &amp; (set - 1)) != 0</code> 是「集合里不止一个元素」的判据；少这一句，单元素且 <code>debt[i] == 0</code> 时会返回 1。题目保证非零，但这个防御和原版一致，保留。</li><li>空交易、所有人净额为 0 时，<code>n = 0</code>，<code>1 &lt;&lt; 0 = 1</code>，<code>dp</code> 只有 1 格，<code>f</code> 返回 0，答案 0 —— 不会越界，但 <code>vector</code> 大小要按 <code>1 &lt;&lt; n</code> 开。</li><li>递归里 <code>sum - debt[i]</code> 可能暂时为负，不要用「sum 必须非负」之类的剪枝。</li></ul>
 <hr>
-<h3>题目3 好子集的数目（LeetCode 1994）</h3>
+<h3 id="problem-code03_thenumberofgoodsubsets">题目3 好子集的数目（LeetCode 1994）</h3>
 <p><strong>题目</strong>：给一个数组 nums（元素 1~30），好子集 = 元素乘积能写成「若干个互不相同质数之积」。求非空好子集个数，对 1e9+7 取模，按下标区分子集。</p>
 <p><strong>思路推导（按原作者代码顺序）</strong>：</p>
 <ol><li>值域只有 1~30，1~30 里的质数正好 10 个：<code>2 3 5 7 11 13 17 19 23 29</code>。把这 10 个质数按固定顺序排成一位，就得到 10 位掩码，位置对应关系作者写在注释里：</li></ol>
@@ -96,7 +96,7 @@ dp[1][0] = 2^cnt[1]，dp[1][s≠0] = 0
 <p><strong>易错点</strong>：</p>
 <ul><li>「恰好为 s」和「至多为 s」要分清：这里 <code>s</code> 表示<strong>还缺</strong>哪些质数，选 i 就是把这几位补上，所以是 <code>s ^ cur</code> 而不是 <code>s | cur</code>。因为已经保证 <code>cur ⊆ s</code>，异或和减法等价。</li><li>答案从 <code>s = 1</code> 开始累加，<code>s = 0</code> 那一项（全是 1 的子集）必须排除；<code>dp[0]</code> 里的 <code>2^cnt[1]</code> 是给后面「1 和别的数混着选」用的，不是答案。</li><li><code>cnt[1]</code> 可能到 1e5，<code>2^cnt[1]</code> 要用循环一次次乘 2 取模，不能直接移位（会溢出）。</li><li>第二版必须<strong>倒序</strong>枚举 status，正序会变成完全背包（同一个值被选多次），答案偏大。</li><li><code>own[1] = 0</code> 且 <code>cnt[1]</code> 参与的是乘法而不是「能不能选」，别把 1 当成无效值直接跳过。</li></ul>
 <hr>
-<h3>题目4 分配重复整数（LeetCode 1655）</h3>
+<h3 id="problem-code04_distributerepeatingintegers">题目4 分配重复整数（LeetCode 1655）</h3>
 <p><strong>题目</strong>：<code>nums</code> 里至多 50 个不同的值，m 位顾客，第 i 位要 <code>quantity[i]</code> 个<strong>相同的</strong>整数。判断能否满足所有顾客。m ≤ 10。</p>
 <p><strong>思路推导（按原作者代码顺序）</strong>：</p>
 <ol><li>先把 nums 排序、压缩出每种值出现的次数 <code>cnt[]</code>。顾客只关心「某个值够不够」，具体是哪个值无所谓，所以真正有用的信息只有这串频次。</li><li>预处理 <code>sum[mask]</code>：订单子集 mask 一共需要多少个数字。作者用的枚举很巧：</li></ol>

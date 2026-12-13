@@ -31,7 +31,7 @@ a{color:var(--acc)}
 <table><thead><tr><th>题目</th><th>平台 / 题号</th><th>C++ 文件</th><th>输入输出</th></tr></thead><tbody><tr><td>Johnson 全源最短路（反向索引堆版）</td><td>洛谷 P5905</td><td><a href="../cpp/class207/Code01_JohnsonAlgorithm1.cpp">Code01_JohnsonAlgorithm1.cpp</a></td><td>ACM：<code>n m</code> + <code>m</code> 条 <code>u v w</code>；负环输出 <code>-1</code>，否则 <code>n</code> 行 <code>Σ j·dist(i,j)</code></td></tr><tr><td>Johnson 全源最短路（priority_queue 版）</td><td>洛谷 P5905</td><td><a href="../cpp/class207/Code01_JohnsonAlgorithm2.cpp">Code01_JohnsonAlgorithm2.cpp</a></td><td>同上，只换堆实现</td></tr><tr><td>传递闭包</td><td>洛谷 B3611</td><td><a href="../cpp/class207/Code02_TransitiveClosure1.cpp">Code02_TransitiveClosure1.cpp</a></td><td><code>n</code> + <code>n×n</code> 的 0/1 矩阵；输出关系矩阵（空格分隔）</td></tr><tr><td>传递闭包（注释版整理）</td><td>洛谷 B3611</td><td><a href="../cpp/class207/Code02_TransitiveClosure2.cpp">Code02_TransitiveClosure2.cpp</a></td><td>同上</td></tr><tr><td>连通数 [JSOI2010]</td><td>洛谷 P4306</td><td><a href="../cpp/class207/Code03_Connectivity1.cpp">Code03_Connectivity1.cpp</a></td><td><code>n</code> + <code>n</code> 行 01 串；输出可达有序点对个数（含自己到自己）</td></tr><tr><td>连通数（注释版整理）</td><td>洛谷 P4306</td><td><a href="../cpp/class207/Code03_Connectivity2.cpp">Code03_Connectivity2.cpp</a></td><td>同上</td></tr><tr><td>确定名次 Cow Contest</td><td>洛谷 P2419</td><td><a href="../cpp/class207/Code04_Contest1.cpp">Code04_Contest1.cpp</a></td><td><code>n m</code> + <code>m</code> 条 <code>a b</code>；输出名次已确定的牛数</td></tr><tr><td>确定名次（注释版整理）</td><td>洛谷 P2419</td><td><a href="../cpp/class207/Code04_Contest2.cpp">Code04_Contest2.cpp</a></td><td>同上</td></tr><tr><td>需要关系 Ranking the Cows</td><td>洛谷 P2881</td><td><a href="../cpp/class207/Code05_Ranking1.cpp">Code05_Ranking1.cpp</a></td><td><code>n m</code> + <code>m</code> 条 <code>a b</code>；输出还需补的关系数</td></tr><tr><td>需要关系（注释版整理）</td><td>洛谷 P2881</td><td><a href="../cpp/class207/Code05_Ranking2.cpp">Code05_Ranking2.cpp</a></td><td>同上</td></tr><tr><td>有向图与查询</td><td>AtCoder ABC287 H</td><td><a href="../cpp/class207/Code06_DirectedGraphAndQuery1.cpp">Code06_DirectedGraphAndQuery1.cpp</a></td><td><code>n m</code> + <code>m</code> 条 + <code>q</code> + <code>q</code> 条 <code>s t</code>；每行输出最小路径瓶颈</td></tr><tr><td>有向图与查询（注释版整理）</td><td>AtCoder ABC287 H</td><td><a href="../cpp/class207/Code06_DirectedGraphAndQuery2.cpp">Code06_DirectedGraphAndQuery2.cpp</a></td><td>同上</td></tr><tr><td>排序 Sorting It All Out</td><td>洛谷 P1347</td><td><a href="../cpp/class207/Code07_Sorting1.cpp">Code07_Sorting1.cpp</a></td><td><code>n m</code> + <code>m</code> 条 <code>A&lt;B</code>；三选一输出</td></tr><tr><td>排序（注释版整理）</td><td>洛谷 P1347</td><td><a href="../cpp/class207/Code07_Sorting2.cpp">Code07_Sorting2.cpp</a></td><td>同上</td></tr><tr><td>随机对拍 + 手算样例</td><td>无</td><td><a href="../cpp/class207/tests.cpp">tests.cpp</a></td><td>无输入，跑完打 <code>all pass (N checks)</code></td></tr></tbody></table>
 <blockquote><p><code>Code01~Code07</code> 里每个 <code>_2</code> 版本，原 java 文件的正文都被整段注释掉了（里面贴的是 C++ 代码），这里整理成合法、可编译的 cpp，算法与 <code>_1</code> 完全同源，只换实现载体（<code>priority_queue</code> / <code>std::bitset</code> / 相同的 <code>check()</code>）。两版都保留，因为课上老师就是这么对比的。</p></blockquote>
 <hr>
-<h3>一、Johnson 全源最短路（Code01_JohnsonAlgorithm1 / 2）</h3>
+<h3 id="problem-code01_johnsonalgorithm1">一、Johnson 全源最短路（Code01_JohnsonAlgorithm1 / 2）</h3>
 <p><strong>题意</strong>：有向图 <code>n ≤ 3000</code>、<code>m ≤ 6000</code>，边权可能为负。有负环输出 <code>-1</code>；否则对每个源点 <code>i</code> 输出 <code>Σ j × dist(i,j)</code>，不可达按 <code>1e9</code> 计，自己到自己记 <code>0</code>。</p>
 <p><strong>核心思想</strong>：全源最短路的两种做法各自残缺——<code>n</code> 次 Dijkstra 处理不了负边，<code>n</code> 次 SPFA 在稠密图上会被卡成 <code>O(nm)</code> 的平方级。Johnson 把两者拼起来：</p>
 <ol><li>造一个超级源点 <code>0</code>，向每个点连一条 <code>0</code> 权边。跑一遍 SPFA 求出 <code>h[v] = dist(0, v)</code>。若某点入队次数超过 <code>n</code>，说明有负环，直接输出 <code>-1</code>。</li><li>把所有边重标号：<code>w'(u,v) = w(u,v) + h[u] - h[v]</code>。由三角不等式 <code>h[v] ≤ h[u] + w</code> 得 <code>w' ≥ 0</code>，负边全被推平。</li><li>对每个源跑 Dijkstra（这里用 064 的反向索引堆），真实距离用 <code>真实 = dist' - h[s] + h[v]</code> 还原。</li></ol>
@@ -63,7 +63,7 @@ if (C::spfa(virtualNode)) {
 <p><strong>易错点</strong>：</p>
 <ul><li>还原公式方向别写反，是 <code>dist' - h[i] + h[j]</code>，不是 <code>+ h[i] - h[j]</code>。</li><li><code>ans</code> 必须 <code>long long</code>，<code>j × dist</code> 在 <code>n=3000</code>、<code>dist≈1e9</code> 时会爆 int，答案最大到 <code>3e12</code> 级。</li><li>重标号只改 <code>weight[]</code>，<code>dist</code> 还是「重标号后」的距离，别拿去直接当答案。</li><li>超级源点的 <code>0</code> 号下标要独占一格，所以 <code>head/to/nxt/weight</code> 数组开 <code>10001</code>，建图时 <code>++cntg</code> 从 1 开始，<code>0</code> 当每条链的终止标记。</li><li>反向索引堆里 <code>where[v]</code> 有三种状态：<code>-1</code> 没进过堆、<code>-2</code> 已经出堆定型、<code>&gt;=0</code> 在堆上的位置，<code>addOrUpdateOrIgnore</code> 就靠它分流。</li></ul>
 <hr>
-<h3>二、传递闭包（Code02_TransitiveClosure1 / 2）</h3>
+<h3 id="problem-code02_transitiveclosure1">二、传递闭包（Code02_TransitiveClosure1 / 2）</h3>
 <p><strong>题意</strong>：给 <code>n ≤ 100</code> 个点的有向图邻接矩阵，求关系矩阵：<code>i</code> 经过<strong>至少一条边</strong>能到 <code>j</code> 则 <code>b[i][j]=1</code>（注意是至少一条，所以先不置对角线）。</p>
 <p><strong>核心思想</strong>：Floyd 的「或」版本，又叫 Warshall。把 <code>dp[i]</code> 存成 <code>bitset&lt;101&gt;</code>，三重循环最内层从 <code>O(n)</code> 个点变成一次 64 位 <code>|</code>。</p>
 <p><strong>关键代码</strong>：</p>
@@ -81,7 +81,7 @@ if (C::spfa(virtualNode)) {
 <p><strong>易错点</strong>：</p>
 <ul><li>循环顺序必须是 <code>bridge</code> 在外、<code>i</code> 在内，而且判断的是 <code>dp[i][bridge]</code>（<code>i</code> 到中点），不是 <code>dp[bridge][i]</code>。</li><li>因为「至少一条边」，B3611 不能预置 <code>dp[i][i]=1</code>，否则自环被凭空造出来。反向的 P4306 就必须预置，见下一题。</li><li>输出每个格子后带一个空格，行末也要换行，评测按格式比。</li></ul>
 <hr>
-<h3>三、连通数（Code03_Connectivity1 / 2）</h3>
+<h3 id="problem-code03_connectivity1">三、连通数（Code03_Connectivity1 / 2）</h3>
 <p><strong>题意</strong>：<code>n ≤ 2000</code> 的有向图邻接矩阵（按字符读），统计满足 <code>i</code> 可达 <code>j</code> 的有序对个数，自己到自己算可达。</p>
 <p><strong>核心思想</strong>：同一套 bitset 闭包，但<strong>先手动把对角线置 1</strong>，之后 <code>ans = Σ dp[i].count()</code>，一行就能数完。</p>
 <p><strong>关键代码</strong>：</p>
@@ -99,7 +99,7 @@ cout &lt;&lt; ans &lt;&lt; '\n';</code></pre>
 <p><strong>易错点</strong>：</p>
 <ul><li>输入是字符 <code>'0'/'1'</code> 一整行连着，要用 <code>char</code> 读，别当整数读。</li><li><code>count()</code> 返回 <code>size_t</code>，累加到 <code>int</code> 时要强转，不然 <code>-Wall</code> 会报符号比较。</li><li>对角线必须在 <code>floyd</code> <strong>之前</strong>置，置晚了闭包已经算完，自己到自己永远是 0。</li><li>这题的「含自己」和 B3611 的「不含自己」是一对，别把两题的初始化写成一样的。</li></ul>
 <hr>
-<h3>四、确定名次（Code04_Contest1 / 2）</h3>
+<h3 id="problem-code04_contest1">四、确定名次（Code04_Contest1 / 2）</h3>
 <p><strong>题意</strong>：<code>n ≤ 100</code> 头牛，给 <code>m</code> 条 <code>a</code> 强于 <code>b</code>，问有多少头牛的名次已经完全确定。</p>
 <p><strong>核心思想</strong>：名次确定 ⟺ 它和其余 <code>n-1</code> 头牛<strong>每一对</strong>都能分出强弱。所以闭包之后，对每个无序对 <code>(i,j)</code>，只要 <code>dp[i][j] || dp[j][i]</code> 就给两边的计数各加 1，最后数 <code>cnt[i] == n-1</code>。</p>
 <p><strong>关键代码</strong>：</p>
@@ -123,7 +123,7 @@ for (int i = 1; i &lt;= C::n; i++) {
 <p><strong>易错点</strong>：</p>
 <ul><li>不能只数 <code>dp[i].count() + dp[j][i]</code> 那种「自己到别人的行数 + 别人到自己」——必须是无序对逐个判，因为一个点既可能赢别人也可能输别人，两边都要算。</li><li><code>cnt</code> 数组记得清零（静态数组默认是 0，但如果一个 main 里跑多组就要重置）。</li><li>闭包用的 <code>i</code> 和 <code>n-1</code> 都是 1-indexed，别拿 <code>dp</code> 从 0 开始。</li></ul>
 <hr>
-<h3>五、需要关系（Code05_Ranking1 / 2）</h3>
+<h3 id="problem-code05_ranking1">五、需要关系（Code05_Ranking1 / 2）</h3>
 <p><strong>题意</strong>：<code>n ≤ 1000</code>，已知 <code>m</code> 条强弱关系，问还要再问多少次（每条一次 <code>a&gt;b</code> 的询问）才能保证排出完整名次。</p>
 <p><strong>核心思想</strong>：完整名次要求任意两点可比。闭包之后，还「互不可比」的无序点对就必须问一次，所以答案就是这类点对的数量。这题是 P2419 的补集视角：一个数「能比的」，一个数「不能比的」。</p>
 <p><strong>关键代码</strong>：</p>
@@ -141,7 +141,7 @@ cout &lt;&lt; need &lt;&lt; '\n';</code></pre>
 <p><strong>易错点</strong>：</p>
 <ul><li>只遍历 <code>j &gt; i</code>，一对只算一次，别写成双重全循环。</li><li>「互补」的那个条件要两个都是假：<code>!dp[i][j] &amp;&amp; !dp[j][i]</code>，写成一个 <code>!</code> 就错了。</li><li>这题没预置对角线，也没必要——<code>i==j</code> 时本来就不会进循环。</li></ul>
 <hr>
-<h3>六、有向图与查询（Code06_DirectedGraphAndQuery1 / 2）</h3>
+<h3 id="problem-code06_directedgraphandquery1">六、有向图与查询（Code06_DirectedGraphAndQuery1 / 2）</h3>
 <p><strong>题意</strong>：<code>n ≤ 2000</code> 的有向图，一条路径的「代价」定义为路径上<strong>点的最大编号</strong>（含起点终点）。<code>q</code> 条询问 <code>(s,t)</code>，求最小代价，不可达输出 <code>-1</code>。</p>
 <p><strong>核心思想</strong>：把「按编号从小到大加点」的过程和 Floyd 的三重循环对齐。<code>bridge</code> 从 1 扫到 <code>n</code>，每扫完一轮，<code>dp</code> 里就是「只允许用 <code>≤ bridge</code> 的点当中转」的闭包。第 <code>bridge</code> 轮结束后，如果 <code>dp[s][t]</code> 第一次为真，就说明最优路径的最大编号正好是 <code>bridge</code>，答案取 <code>max(bridge, s, t)</code>（起点终点本身也算进代价）。</p>
 <p><strong>关键代码</strong>：</p>
@@ -167,7 +167,7 @@ cout &lt;&lt; need &lt;&lt; '\n';</code></pre>
 <p><strong>易错点</strong>：</p>
 <ul><li>边做边回答，查询扫描必须放在每轮 <code>bridge</code> 的闭包<strong>之后</strong>，放前面就漏掉「以 <code>bridge</code> 为中转」的新增可达。</li><li>答案的下界是 <code>max(s,t)</code>，光用 <code>bridge</code> 会在 <code>s=t=2000</code> 但直连边很早就存在时答错（<code>bridge</code> 可能只有 5）。</li><li><code>ans</code> 初值 <code>-1</code> 兼作「还没答」的标记，所以有 <code>ans[i] == -1</code> 这个守卫。</li><li>自环、重边不用特殊处理，<code>dp[a][b]=1</code> 直接覆盖。</li></ul>
 <hr>
-<h3>七、排序（Code07_Sorting1 / 2）</h3>
+<h3 id="problem-code07_sorting1">七、排序（Code07_Sorting1 / 2）</h3>
 <p><strong>题意</strong>：<code>n ≤ 26</code> 个字母，按顺序给 <code>m</code> 条 <code>A&lt;B</code>。求：第几条关系后能唯一确定完整顺序 → 输出 <code>Sorted sequence determined after k relations: xxx.</code>；第几条关系后出现矛盾 → <code>Inconsistency found after k relations.</code>；全部加完仍不确定 → <code>Sorted sequence cannot be determined.</code></p>
 <p><strong>核心思想</strong>：每加一条边就重跑一次闭包，然后 <code>check()</code> 三态判定：<code>dp[i][i]</code> 为真说明有环（矛盾）；存在 <code>i,j</code> 互不可达说明顺序不唯一；两者都不犯就是定序。一旦拿到 1 或 2 立刻停，记下这是第几条。最后按 <code>order[n - dp[i].count()] = 'A'+i-1</code> 还原序列。</p>
 <p><strong>关键代码</strong>：</p>

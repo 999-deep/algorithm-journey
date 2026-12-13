@@ -35,7 +35,7 @@ a{color:var(--acc)}
 <p>约定：原 Java 类名一律保留成同名 <code>struct</code>（<code>Code01_Stock1</code> 等）；六道股票题和 DI 题都是 LeetCode 模式，注释里写明「提交时把 struct 名改成 <code>Solution</code>」；每个 cpp 的 <code>main</code> 都包在 <code>#ifndef NO_MAIN</code> 里，既能单独编译成 exe 自测，又能在 <code>tests.cpp</code> 里被屏蔽。</p>
 <p>注意原文件名的坑：<code>Code05_Stack5.java</code>、<code>Code06_Stack6.java</code> 里的 <code>Stack</code> 是原作者笔误（应为 <code>Stock</code>），但<strong>文件名和类名都必须原样保留</strong>，所以 C++ 这边也照抄成 <code>Code05_Stack5</code> / <code>Code06_Stack6</code>，没有「顺手改正」。</p>
 <hr>
-<h3>题目1 买卖股票的最佳时机（LeetCode 121）</h3>
+<h3 id="problem-code01_stock1">题目1 买卖股票的最佳时机（LeetCode 121）</h3>
 <p><strong>题目</strong>：<code>prices[i]</code> 是第 i 天股价，只能选一天买入、之后另一天卖出，求最大利润；不能盈利返回 0。</p>
 <p><strong>思路推导（按原作者代码顺序）</strong>：</p>
 <ol><li>最直白的写法是枚举买入日 i 和卖出日 j（i < j），取 <code>prices[j] - prices[i]</code> 的最大值，O(n²)。原作者的代码没有停在枚举上，而是<strong>固定卖出日</strong>再看买入日。</li><li>如果第 i 天卖出，那么买入日一定在 <code>0...i</code> 里，且要让利润最大，就应该买在这段区间的最低价上。于是维护一个 <code>min</code>：<code>min</code> 表示 <code>0...i</code> 范围上的最小值。</li><li>每一天先更新 <code>min</code>，再用 <code>prices[i] - min</code> 更新答案。这样一次遍历就压掉了内层 for。</li><li><code>ans</code> 初值为 0，天然处理了「一直跌、不能盈利」的情况（题目要求返回 0）。</li></ol>
@@ -51,7 +51,7 @@ for (int i = 1, min = prices[0]; i &lt; (int)prices.size(); i++) {
 <p><strong>易错点</strong>：</p>
 <ul><li><code>min</code> 初值必须是 <code>prices[0]</code> 而且循环从 <code>i = 1</code> 开始；写成 <code>prices[1]</code> 在 n = 1 时越界（LeetCode 的 n ≥ 1，但 n = 1 是合法输入）。</li><li>允许「当天买当天卖」时利润为 0，所以 <code>ans</code> 从 0 起，不会因为 <code>p_i - min &lt; 0</code> 变负。</li><li>这道题是本集的「引子」：它示范了<strong>用「以 i 结尾的最优」替代「枚举所有区间」</strong>，后面 <code>Code03</code> 的 <code>dp1</code> 就是它的数组版。</li></ul>
 <hr>
-<h3>题目2 买卖股票的最佳时机 II（LeetCode 122）</h3>
+<h3 id="problem-code02_stock2">题目2 买卖股票的最佳时机 II（LeetCode 122）</h3>
 <p><strong>题目</strong>：可以无限次买卖，同一时刻最多持有一股，当天可以先买后卖，求最大利润。</p>
 <p><strong>思路推导（按原作者代码顺序）</strong>：</p>
 <ol><li>原作者只写了 5 行：<code>ans += Math.max(prices[i] - prices[i-1], 0)</code>，把所有正的上坡加起来。</li><li>正确性来自一个分解：任意一笔「第 i 天买、第 j 天卖」的交易，利润 <code>p_j - p_i</code> 可以拆成 <code>(p_{i+1}-p_i) + (p_{i+2}-p_{i+1}) + ... + (p_j-p_{j-1})</code>。反过来，任何一个正的日间差 <code>p_i - p_{i-1} &gt; 0</code>，都可以用「昨天买、今天卖」这一笔独立交易赚到，而且不影响前后的交易（因为同一天可以先卖再买，也可以先买再卖）。</li><li>于是无限次交易的最优解 = 所有正的日间差之和：既不漏（每段上坡都能单独抓），也不多（每笔交易的利润都是若干日间差之和，负数只会拖低总和）。</li><li>这个结论在 <code>Code04</code> 里被复用成一个剪枝：<code>k &gt;= n/2</code> 时直接调用 <code>free(prices)</code> 就是它。</li></ol>
@@ -63,7 +63,7 @@ long long newCash = max(cash, hold + x);</code></pre>
 <p><strong>易错点</strong>：</p>
 <ul><li>累加器必须能装下 <code>n × 最大日间差</code>：LeetCode 上 <code>prices[i] ≤ 10^4</code>、<code>n ≤ 3×10^4</code>，最坏 3×10^8，int 够；但如果价格上限变成 10^9 就会溢出，那时要换 <code>long long</code>（tests.cpp 里用 10^5 个 0/10000 交替验证了 5×10^8 这个量级不溢出）。</li><li>只加正差，不要写 <code>abs</code>，也不要漏掉「先买后卖同一天」的 0 利润。</li><li>「同一时刻只能持有一股」这个约束在无限次交易下<strong>不构成限制</strong>：任何时刻若发现两笔交易重叠，把重叠部分拆成更细的交易即可，总和不变。</li></ul>
 <hr>
-<h3>题目3 买卖股票的最佳时机 III（LeetCode 123，4 个版本）</h3>
+<h3 id="problem-code03_stock3">题目3 买卖股票的最佳时机 III（LeetCode 123，4 个版本）</h3>
 <p><strong>题目</strong>：最多两笔交易，不能同时持股，求最大利润。这一题的 4 个版本就是本集的教学主线。</p>
 <p><strong>思路推导（按原作者代码顺序，一步不跳）</strong>：</p>
 <p><strong>版本 1：完全不优化枚举（原作者标注「通过不了，会超时」）</strong></p>
@@ -92,7 +92,7 @@ long long newCash = max(cash, hold + x);</code></pre>
 <p><strong>易错点</strong>：</p>
 <ul><li><strong>顺序不能乱</strong>。版本 3/4 里 <code>best[i]</code> 必须用<strong>当天的</strong> <code>dp1[i]</code>（<code>j = i</code> 允许），<code>dp2[i]</code> 必须用<strong>当天的</strong> <code>best[i]</code>；如果先算 <code>dp2</code> 再更新 <code>best</code>，就会漏掉「第一笔和第二笔都在第 i 天衔接」的情况。</li><li><code>best[0] = dp1[0] - p_0 = -p_0</code>，版本 3 里原作者直接写 <code>best[0] = -prices[0]</code>，是同一个值（<code>dp1[0] = 0</code>）；抄的时候别把 <code>dp1[0]</code> 当成 <code>p_0</code>。</li><li>n = 1 时所有版本都返回 0：<code>dp1/dp2</code> 全 0，循环不进入。<code>maxProfit4</code> 里 <code>best = -prices[0]</code> 只是初始状态，<code>ans</code> 仍是 0。</li><li>版本 1 是<strong>故意留下的反面教材</strong>，不要在提交时用它（LeetCode 上 n = 10^5，O(n²) 必 TLE）。</li></ul>
 <hr>
-<h3>题目4 买卖股票的最佳时机 IV（LeetCode 188，3 个版本）</h3>
+<h3 id="problem-code04_stock4">题目4 买卖股票的最佳时机 IV（LeetCode 188，3 个版本）</h3>
 <p><strong>题目</strong>：最多 k 笔交易，不能同时持股，求最大利润。<code>Code03</code> 是 k = 2 的特例，这里要把「第二笔」推广成「第 i 笔」。</p>
 <p><strong>思路推导（按原作者代码顺序）</strong>：</p>
 <ol><li>先写一个 <code>free(prices)</code>＝题目 2 的「无限次交易」答案，作为剪枝的出口。</li><li><strong>剪枝</strong>：<code>k &gt;= n / 2</code> 就直接返回 <code>free(prices)</code>。原作者的理由是「如果 k >= n/2，那么代表所有上坡都可以抓到；所有上坡都可以抓到 == 交易次数无限，所以回到股票问题 2」。直观理解：一笔交易至少要占两个交易日（买一天、卖一天，且不能重叠），所以任何方案最多用掉 <code>n/2</code> 笔交易；能给到 <code>n/2</code> 笔，就等于没有次数限制。</li><li><code>dp[i][j]</code>：<code>0...j</code> 天里<strong>至多 i 笔</strong>交易的最大利润。转移的朴素形式是「第 i 笔在 j 卖，枚举它的买入日 p」：</li></ol>
@@ -122,7 +122,7 @@ long long newCash = max(cash, hold + x);</code></pre>
 <p><strong>易错点</strong>：</p>
 <ul><li>剪枝判断用 <code>k &gt;= n / 2</code>（整数除法）而不是 <code>k &gt;= n</code>；<code>n = 1</code> 时 <code>n/2 = 0</code>，任何 <code>k &gt;= 0</code> 都走剪枝，返回 0，正好对。</li><li><code>k = 0</code> 时 <code>dp</code> 全 0，返回 <code>dp[k][n-1] = 0</code>，不越界（<code>vector</code> 大小是 <code>k+1</code>）。</li><li>版本 3 的 <code>tmp</code> 一定要在覆盖 <code>dp[j]</code> <strong>之前</strong>取；漏了这一步就会把「本行的 dp[j]」当成「上一行的 dp[j]」去更新 best，答案偏大。</li><li>本题与 <code>Code03</code> 必须对齐：k = 2 时 <code>maxProfit2(2, prices)</code> 应等于 <code>Code03::maxProfit4(prices)</code>，tests.cpp 里就是这个交叉检查。</li></ul>
 <hr>
-<h3>题目5 买卖股票的最佳时机含手续费（LeetCode 714）</h3>
+<h3 id="problem-code05_stack5">题目5 买卖股票的最佳时机含手续费（LeetCode 714）</h3>
 <p><strong>题目</strong>：无限次交易，但每笔交易（一次完整买卖）付一次手续费 <code>fee</code>，求最大利润。</p>
 <p><strong>思路推导（按原作者代码顺序）</strong>：</p>
 <ol><li>设两个量：</li></ol>
@@ -141,7 +141,7 @@ long long newCash = max(cash, hold + x);</code></pre>
 <p><strong>易错点</strong>：</p>
 <ul><li><code>prepare</code> 的初值是 <code>-prices[0] - fee</code>，不是 <code>-prices[0]</code>；漏掉 fee 会让答案整体偏大 <code>fee</code>。</li><li>两个式子的顺序有意义（见第 3 步），不要为了「看起来对称」把 <code>prepare</code> 挪到前面——那会禁止同日回转，虽然多数用例答案不变，但语义已经不同。</li><li><code>fee = 0</code> 时本题应退化成题目 2，tests.cpp 用这一点做了 100 组随机交叉验证。</li><li>n = 1 时返回 <code>done = 0</code>，不会因为 <code>prepare</code> 为负而输出负数。</li></ul>
 <hr>
-<h3>题目6 买卖股票的最佳时机含冷冻期（LeetCode 309，2 个版本）</h3>
+<h3 id="problem-code06_stack6">题目6 买卖股票的最佳时机含冷冻期（LeetCode 309，2 个版本）</h3>
 <p><strong>题目</strong>：无限次交易，卖出股票后的<strong>第二天</strong>不能买入（冷冻 1 天），求最大利润。</p>
 <p><strong>思路推导（按原作者代码顺序）</strong>：</p>
 <ol><li>先特判 <code>n &lt; 2</code> 返回 0（只有一天时无法完成任何买卖，冷冻期也无从谈起）。</li><li><code>prepare[i]</code>：<code>0...i</code> 范围上做无限次交易，<strong>获得收益的同时一定要扣掉一次购买</strong>，所有情况中的最好情况。也就是说它表示「第 i 天结束时手里握着股票」的最大现金。</li><li><code>done[i]</code>：<code>0...i</code> 范围上做无限次交易能获得的最大收益（空仓）。</li><li>基态单独写：<code>prepare[1] = max(-p_0, -p_1)</code>（第 0 天买并持有，或第 1 天买）；<code>done[1] = max(0, p_1 - p_0)</code>（不做，或第 0 天买第 1 天卖）。</li><li>转移的关键是冷冻期：今天（i）想买，必须保证<strong>昨天没有卖出</strong>，也就是上一次卖出最晚发生在 <code>i-2</code> 天，那时的空仓收益是 <code>done[i-2]</code>。于是</li></ol>
@@ -164,7 +164,7 @@ long long newCash = max(cash, hold + x);</code></pre>
 <p><strong>易错点</strong>：</p>
 <ul><li>冷冻期是「卖出后<strong>第二天</strong>不能买」，不是「卖出后两天」；<code>done[i-2]</code> 的下标正好对应隔一天。</li><li><code>prepare[0]</code> 在 Java 里默认是 0、且循环从 i = 2 开始，<strong>从来没被读过</strong>；C++ 里 <code>vector&lt;int&gt;</code> 也初始化为 0，保持一致，不要以为漏了初始化就去补一个 <code>-prices[0]</code>（补了反而错，因为 <code>prepare</code> 的语义包含「必须持股」，第 0 天不买时它并不该被使用）。</li><li>版本 2 的三个滚动变量更新顺序（<code>prepare</code> → <code>done2</code> → <code>done1</code>）不能调换。</li><li>边界 n = 2 时 <code>done1 = max(0, p_1 - p_0)</code>，直接返回，不进循环。</li></ul>
 <hr>
-<h3>题目7 DI 序列的有效排列（LeetCode 903，3 个版本）</h3>
+<h3 id="problem-code07_disequence">题目7 DI 序列的有效排列（LeetCode 903，3 个版本）</h3>
 <p><strong>题目</strong>：给长度 n 的串 <code>s</code>（字符 <code>'D'</code> 减少 / <code>'I'</code> 增加），统计 <code>0..n</code> 的排列 <code>perm</code>（共 n+1 个数）中满足「<code>s[i]=='D'</code> 则 <code>perm[i] &gt; perm[i+1]</code>，<code>'I'</code> 则 <code>perm[i] &lt; perm[i+1]</code>」的个数，模 1e9+7。</p>
 <p><strong>思路推导（按原作者代码顺序）</strong>：</p>
 <ol><li><strong>猜法很妙</strong>（原作者原话）：不记录「已经用了哪些数」，而是记录「<strong>还没用过的数里，比上一个数小的有几个</strong>」。原因是：已经用掉的数字具体是哪些并不重要，重要的是它们把剩下的数切成了「比上一个数小」和「比上一个数大」两段，而<strong>两段的相对大小关系足够决定后续</strong>——因为下一步只需要和「上一个数」比大小，而剩下的数无论具体是多少，只要知道比上一个数小的个数 <code>less</code>，就能确定「选第几小的那个之后，还剩几个比它小」。</li><li>参数含义：<code>i</code> = 现在要填第 i 个位置（<code>i-1</code> 已经填好）；<code>n</code> = 数字总个数 = <code>s.length() + 1</code>；<code>less</code> = <strong>还没用过的数中，比 <code>perm[i-1]</code> 小的个数</strong>。那么还没用过的数中比 <code>perm[i-1]</code> 大的有 <code>n - i - less</code> 个（<code>n - i</code> 是剩余未用个数）。</li><li><strong>如果 <code>s[i-1] == 'D'</code></strong>（下一个必须更小）：只能从「比上一个数小的 <code>less</code> 个」里挑。把这 <code>less</code> 个数从小到大编号 0..less-1，挑第 <code>nextLess</code> 小的那个，挑完之后「比新数小的未用数」恰好就是 <code>nextLess</code> 个。所以 <code>nextLess</code> 取遍 <code>[0, less)</code>。</li></ol>

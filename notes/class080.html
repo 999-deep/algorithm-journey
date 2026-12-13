@@ -35,7 +35,7 @@ a{color:var(--acc)}
 <table><thead><tr><th>题目</th><th>平台 / 题号</th><th>C++ 文件</th><th>输入输出</th></tr></thead><tbody><tr><td>我能赢吗（博弈 + 状压）</td><td>LeetCode 464</td><td><a href="../cpp/class080/Code01_CanIWin.cpp">Code01_CanIWin.cpp</a></td><td>LeetCode 函数 <code>canIWin(n, m)</code>；demo main 读 <code>n m</code>，输出 <code>true/false</code></td></tr><tr><td>火柴拼正方形</td><td>LeetCode 473</td><td><a href="../cpp/class080/Code02_MatchsticksToSquare.cpp">Code02_MatchsticksToSquare.cpp</a></td><td>LeetCode 函数 <code>makesquare(nums)</code>；demo main 读 <code>n</code> + n 个数</td></tr><tr><td>划分为 k 个相等的子集（两版：状压 dp、剪枝暴搜）</td><td>LeetCode 698</td><td><a href="../cpp/class080/Code03_PartitionToKEqualSumSubsets.cpp">Code03_PartitionToKEqualSumSubsets.cpp</a></td><td>LeetCode 函数 <code>canPartitionKSubsets1/2(nums, k)</code>；demo main 读 <code>n k</code> + n 个数，输出两版结果</td></tr><tr><td>售货员的难题 TSP（直接状压版）</td><td>洛谷 P1171</td><td><a href="../cpp/class080/Code04_TSP1.cpp">Code04_TSP1.cpp</a></td><td>ACM：多组 <code>n</code> + n×n 矩阵，读到 EOF，每组输出一个整数</td></tr><tr><td>售货员的难题 TSP（省空间版）</td><td>洛谷 P1171</td><td><a href="../cpp/class080/Code04_TSP2.cpp">Code04_TSP2.cpp</a></td><td>同上，读入格式不同（见题目 4 的解码说明）</td></tr><tr><td>对拍 / 边界测试</td><td>—</td><td><a href="../cpp/class080/tests.cpp">tests.cpp</a></td><td><code>#define NO_MAIN</code> 后 include 本集全部 cpp，跑暴力对拍 + 最大规模</td></tr></tbody></table>
 <p>约定：原 Java 类名一律保留成同名 <code>struct</code>；LeetCode 题的注释里写明「提交时把 struct 名改成 <code>Solution</code>」，TSP 两题写明「改成 <code>Main</code>」；每个 cpp 的 <code>main</code> 都包在 <code>#ifndef NO_MAIN</code> 里，既能单独编译成 exe 自测，又能在 <code>tests.cpp</code> 里被屏蔽。</p>
 <hr>
-<h3>题目1 我能赢吗（LeetCode 464）</h3>
+<h3 id="problem-code01_caniwin">题目1 我能赢吗（LeetCode 464）</h3>
 <p><strong>题目</strong>：给定 n 和 m，两人轮流从 1~n 的整数池里取数（不放回，取了就没了），所有取出的数累加（两个玩家的都算），谁在自己的回合让累加和 ≥ m 谁获胜。双方都绝顶聪明，问先手能否稳赢。n ≤ 20，m ≤ 300。</p>
 <p><strong>思路推导（按原作者代码顺序）</strong>：</p>
 <ol><li>两个特判放在最前面。<code>m == 0</code> 直接返回 <code>true</code> —— 原作者注释写「来自题目规定」，因为游戏一开始累加和就是 0，已经满足 <code>&gt;= m</code>，先手不战而胜。</li><li>第二个特判是本题最容易被忽略的一行：</li></ol>
@@ -67,7 +67,7 @@ a{color:var(--acc)}
 <p><strong>易错点</strong>：</p>
 <ul><li><strong>位 0 弃而不用</strong>，所以 <code>full = (1 &lt;&lt; (n + 1)) - 1</code> 而不是 <code>(1 &lt;&lt; n) - 1</code>；写成后者会漏掉最高位那个数字，答案直接错。</li><li><code>rest &lt;= 0</code> 返回 <code>false</code> 的含义是「轮到我时对手已经赢了」，不是「和棋」。配合第 2 步的特判才完整。</li><li><code>m == 0</code> 必须最先判，否则 <code>n*(n+1)/2 &lt; 0</code> 不成立，会进递归。</li><li>n = 20、m = 210（等于 1~20 的总和）时，只有第 20 手才可能达标，而第 20 手是后手 → 先手输。这是最好的边界用例。</li></ul>
 <hr>
-<h3>题目2 火柴拼正方形（LeetCode 473）</h3>
+<h3 id="problem-code02_matchstickstosquare">题目2 火柴拼正方形（LeetCode 473）</h3>
 <p><strong>题目</strong>：给一堆火柴长度，全部用上（不能折断、每根恰用一次），能否拼成一个正方形。n ≤ 15。</p>
 <p><strong>思路推导（按原作者代码顺序）</strong>：</p>
 <ol><li>正方形四条边等长，所以总和必须被 4 整除，<code>limit = sum / 4</code> 就是每条边的目标长度；不整除直接 <code>false</code>。</li><li>状态 <code>status</code>：<strong>哪些火柴还没被用</strong>（1 = 还可用），初始全 1。</li><li>递归 <code>f(nums, limit, status, cur, rest, dp)</code>，四个参数的含义原作者写在注释里：<code>limit</code> 是每条边规定长度，<code>cur</code> 是<strong>当前正在拼的这条边已经形成的长度</strong>，<code>rest</code> 是<strong>还剩几条边没解决</strong>。返回「能否用光所有火柴解决剩下的所有边」。</li><li>本集最关键的一句论证，原文照录：</li></ol>
@@ -91,7 +91,7 @@ a{color:var(--acc)}
 <p><strong>易错点</strong>：</p>
 <ul><li><code>rest == 0</code> 不能只返回 <code>true</code>，原作者写的是 <code>return status == 0</code>。虽然 <code>sum</code> 被 4 整除时理论上不会剩火柴，但保住这个检查才是完整语义。</li><li><code>cur + nums[i] == limit</code> 与 <code>&lt; limit</code> 走的是不同分支（一个 <code>rest-1</code> 且 <code>cur</code> 归零，一个 <code>rest</code> 不变），这两个分支写混就永远拼不完。</li><li>长度大于 <code>limit</code> 的火柴不用特判，它会因为 <code>cur + nums[i] &lt;= limit</code> 永远不成立而自然失败。</li><li>别想着把 <code>cur</code> 也塞进 dp 下标 —— 那就是 2^n × limit 的状态，白扔一个维度。</li></ul>
 <hr>
-<h3>题目3 划分为 k 个相等的子集（LeetCode 698）</h3>
+<h3 id="problem-code03_partitiontokequalsumsubsets">题目3 划分为 k 个相等的子集（LeetCode 698）</h3>
 <p><strong>题目</strong>：给定数组 nums 和正整数 k，判断能否把数组分成 k 个非空子集，每个子集和相等。n ≤ 16。</p>
 <p><strong>思路推导（按原作者代码顺序）</strong>：</p>
 <ol><li><strong>状压 dp 版（<code>canPartitionKSubsets1</code>）</strong>：原作者说「就是题目2的递归函数」。把「4 条边」换成「k 个集合」、<code>limit = sum / k</code>，其余一字不改：状态还是「哪些数还没被选」，<code>cur</code> 是当前这个集合已凑的和，<code>rest</code> 是还剩几个集合。同样有 <code>cur = used % limit</code>、<code>rest = k - used / limit</code>，所以 dp 只需 status 一维。这是<strong>最正式的解</strong>，复杂度 O(n · 2^n)。</li><li><strong>剪枝暴搜版（<code>canPartitionKSubsets2</code>）</strong> 换了个视角：不再记录「哪些数还没用」，而是准备一个长度 k 的 <code>group</code> 数组，<code>group[i]</code> 是第 i 个集合当前的累加和，然后把数字<strong>一个一个往里填</strong>。</li><li>原作者明确解释了为什么这一版<strong>不能</strong>改成 dp：</li></ol>
@@ -115,7 +115,7 @@ a{color:var(--acc)}
 <p><strong>易错点</strong>：</p>
 <ul><li><code>sum % k != 0</code> 先返回 false。</li><li>版本 2 里 <code>for</code> 的 <code>i++</code> 和内部 <code>while</code> 的 <code>i++</code> 是叠加的，这是原作者故意的写法，别「顺手优化」掉。</li><li>版本 2 会<strong>原地排序</strong>传进去的数组，调用方如果还要用原顺序得自己留副本（<code>tests.cpp</code> 里就专门复制了一份）。</li><li>k = 1 时任何数组都成立（自己就是全集）；k 大于 n 时不可能分成 k 个非空子集，dp 会自然返回 false。</li></ul>
 <hr>
-<h3>题目4 售货员的难题 TSP（洛谷 P1171）</h3>
+<h3 id="problem-code04_tsp1">题目4 售货员的难题 TSP（洛谷 P1171）</h3>
 <p><strong>题目</strong>：n 个村庄（1 ≤ n ≤ 20），有向带权完全图，边权 1~1000，A→B 与 B→A 通常不同。从 1 号村（代码里的 0 号）出发，每个村恰好走一次，最后回到起点，求最短总路程。</p>
 <p><strong>思路推导（按原作者代码顺序）</strong>：</p>
 <ol><li><strong>版本 1（<code>Code04_TSP1</code>）</strong>：状态 <code>f(s, i)</code>，原作者注释写得很清楚 —— <code>s</code> 是「村里走没走过的状态，1 走过了不要再走了，0 可以走」，<code>i</code> 是「目前在哪个村」。</li><li>基态：<code>s == (1 &lt;&lt; n) - 1</code> 表示全走完了，从 i 直接回起点，返回 <code>graph[i][0]</code>。答案入口 <code>f(1, 0)</code> —— 起点 0 号村一开始就标记为已访问（bit 0 = 1）。</li><li>转移：在没访问过的村里挑下一站，取最小：</li></ol>

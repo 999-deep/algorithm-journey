@@ -30,7 +30,7 @@ a{color:var(--acc)}
 <h3>文件索引</h3>
 <table><thead><tr><th>题目</th><th>平台 / 题号</th><th>C++ 文件</th><th>输入输出</th></tr></thead><tbody><tr><td>A* 算法模版（对数器验证）</td><td>课堂模版，无外链</td><td><a href="../cpp/class065/Code01_AStarAlgorithm.cpp">Code01_AStarAlgorithm.cpp</a></td><td>无输入；<code>main</code> 是原 java 的随机对数器 + 性能测试</td></tr><tr><td>Floyd 算法模版</td><td>洛谷 P2910</td><td><a href="../cpp/class065/Code02_Floyd.cpp">Code02_Floyd.cpp</a></td><td>ACM：<code>n m</code> / <code>m</code> 个必经点 / <code>n×n</code> 邻接矩阵（多组）</td></tr><tr><td>K 站中转内最便宜的航班</td><td>LeetCode 787</td><td><a href="../cpp/class065/Code03_BellmanFord.cpp">Code03_BellmanFord.cpp</a></td><td>方法题：<code>findCheapestPrice</code>；本地自测入口另加</td></tr><tr><td>负环</td><td>洛谷 P3385</td><td><a href="../cpp/class065/Code04_SPFA.cpp">Code04_SPFA.cpp</a></td><td>ACM：<code>T</code> 组，每组 <code>n m</code> + <code>m</code> 条 <code>u v w</code></td></tr></tbody></table>
 <hr>
-<h3>一、A* 算法（Code01_AStarAlgorithm）</h3>
+<h3 id="problem-code01_astaralgorithm">一、A* 算法（Code01_AStarAlgorithm）</h3>
 <p><strong>题意</strong>：<code>grid</code> 里 0 是障碍、1 是道路，只能上下左右走（不含斜线），返回起点到终点的最短距离，起点本身记 1 步。同一个 <code>minDistance1</code> / <code>minDistance2</code> 分别是 Dijkstra 版和 A* 版，靠对数器互拍验证。</p>
 <p><strong>思路推导（保留原作者思路）</strong>：先写一份朴素的堆优化 Dijkstra 当作标准答案——<code>distance[x][y]</code> 记录起点到格子的最短距离，堆里放 <code>{行, 列, 代价}</code>，每次弹出代价最小的点、标记 <code>visited</code>、向四个方向松弛。A* 版只改一处：堆的排序键从「源点到当前点的距离 <code>g</code>」换成「<code>g</code> + 当前点到终点的预估距离 <code>h</code>」，即</p>
 <pre><code>heap.push({ nx, ny, distance[x][y] + 1 + f1(nx, ny, targetX, targetY) });</code></pre>
@@ -43,7 +43,7 @@ a{color:var(--acc)}
 <ul><li>四邻域下 <code>f1</code>/<code>f2</code>/<code>f3</code> 都不高估，可以随便用；但八邻域（能走斜线）时 <code>f1</code> 会<strong>高估</strong>（一条斜边只花 1 步，曼哈顿却记 2），A* 就不再保证最优，这时必须换 <code>f2</code>/<code>f3</code>。</li><li><code>h</code> 只能进堆的排序键，绝不能拿去更新 <code>distance</code>，否则答案被污染。</li><li>起点或终点本身是障碍时直接返回 -1，要在建表之前判。</li><li>起点距离记 1 而不是 0，这是本题的定义，别顺手改成 0。</li></ul>
 <p><strong>复杂度</strong>：Dijkstra 版 <code>O(nm·log(nm))</code>；A* 最坏一样（障碍把终点围死时退化成 Dijkstra），平均能少扩展一大片。实测 4000×4000、30% 障碍的网格上，Dijkstra 975 ms、A* 97 ms，答案都是 7813。</p>
 <hr>
-<h3>二、Floyd 算法（Code02_Floyd）</h3>
+<h3 id="problem-code02_floyd">二、Floyd 算法（Code02_Floyd）</h3>
 <p><strong>题意</strong>：洛谷 P2910。图以 <code>n×n</code> 邻接矩阵给出（任意两点边权都给），再给一条长度 <code>m</code> 的必经点序列，求按顺序走完的总路程最小。先 Floyd 求出全源最短路，再把相邻必经点之间的距离累加。</p>
 <p><strong>思路推导（保留原作者推导）</strong>：<code>distance[i][j]</code> 表示 <code>i</code> 到 <code>j</code> 的最短距离。Floyd 的想法是「枚举跳板」——对每一对 <code>(i, j)</code>，问一句：<code>i → ... → bridge → ... → j</code> 这条借道 <code>bridge</code> 的路，会不会比我现在的 <code>distance[i][j]</code> 更短？会就更。</p>
 <p>原作者在代码里连写三遍的关键点：</p>
@@ -59,7 +59,7 @@ for (int bridge = 0; bridge &lt; n; bridge++) { // 跳板
 <p><strong>易错点</strong>：</p>
 <ul><li><code>distance[i][bridge] + distance[bridge][j]</code> 必须在两项都 <code>!= INT_MAX</code> 时才计算，否则 <code>INT_MAX + x</code> 直接溢出（C++ 里还是有符号溢出 UB，不只是数值错）。</li><li>本题图是<strong>完全图</strong>、矩阵每个位置都有值，所以 <code>build()</code> 里设的 <code>INT_MAX</code> 马上被读入覆盖，看起来没用；但换一道稀疏图就必须保留这个初始化。</li><li>累加用的是 <code>distance[path[i-1]][path[i]]</code>，下标在读入时已经 <code>-1</code> 转成 0 基，别再减一次。</li><li>多组数据：<code>while (cin &gt;&gt; n)</code>，每组都要重新 <code>build()</code> 和重读矩阵。</li></ul>
 <hr>
-<h3>三、Bellman-Ford 的应用：K 站中转内最便宜的航班（Code03_BellmanFord）</h3>
+<h3 id="problem-code03_bellmanford">三、Bellman-Ford 的应用：K 站中转内最便宜的航班（Code03_BellmanFord）</h3>
 <p><strong>题意</strong>：LeetCode 787。<code>flights[i] = [from, to, price]</code>，求从 <code>src</code> 到 <code>dst</code>、<strong>最多经过 k 站中转</strong>（即最多 <code>k+1</code> 条边）的最便宜价格，无解返回 -1。</p>
 <p><strong>思路推导（保留原作者思路）</strong>：普通 Bellman-Ford 是「每轮把所有边松弛一遍，做 n-1 轮」，它天然带<strong>轮数 = 边数</strong>的语义，正好对上「最多几条边」的限制。原 java 把松弛逻辑改写成滚动数组：</p>
 <pre><code>for (int i = 0; i &lt;= k; i++) {
@@ -80,7 +80,7 @@ for (int bridge = 0; bridge &lt; n; bridge++) { // 跳板
 <p><strong>易错点</strong>：</p>
 <ul><li>忘了复制 <code>cur</code>（最常见）。</li><li>循环写成 <code>i &lt; k</code>，少一轮，<code>k=0</code> 时连直达航班都算不出来。</li><li><code>src == dst</code> 时答案应为 0：<code>cur[start] = 0</code>、每轮 <code>copyOf</code> 保留它，最后返回 0，逻辑自洽，不用特判。</li><li><code>cur[edge[0]] != INT_MAX</code> 必须先判，否则加法溢出。</li><li>价格非负，所以「最优路径一定是简单路径」——这条性质在 tests.cpp 的暴力枚举里被用来做对拍。</li></ul>
 <hr>
-<h3>四、SPFA / Bellman-Ford 判负环（Code04_SPFA）</h3>
+<h3 id="problem-code04_spfa">四、SPFA / Bellman-Ford 判负环（Code04_SPFA）</h3>
 <p><strong>题意</strong>：洛谷 P3385。给定有向图，判断是否存在<strong>从顶点 1 出发能到达</strong>的负环，存在输出 <code>YES</code>，否则 <code>NO</code>。</p>
 <p><strong>思路推导（保留原作者思路）</strong>：朴素 Bellman-Ford 每轮把<strong>所有边</strong>都扫一遍，可实际上只有「上一轮距离变小了的点」发出的边才有必要再扫。于是把「距离刚被改小的点」丢进队列，只从队列里的点继续松弛——这就是 SPFA。作者用数组手写队列（<code>l</code>、<code>r</code> 两个指针）而不是 <code>std::queue</code>，是为了避免 STL 的开销，洛谷这种 <code>n=2000</code>、多组数据的题差距很明显。</p>
 <p><strong>建图</strong>：链式前向星，<code>head[u]</code> 是 <code>u</code> 的第一条出边，<code>next[ei]</code> 串起同一个 <code>u</code> 的下一条边，<code>cnt</code> 从 1 开始（0 当作「没有边」的哨兵）。原 java 的建边规则是 <code>w &gt;= 0</code> 加<strong>双向</strong>边、<code>w &lt; 0</code> 只加 <code>u → v</code> 单向边——这是本题数据给的约定，照抄即可，换题时这条规则必须按新题面重写。</p>

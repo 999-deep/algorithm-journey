@@ -41,7 +41,7 @@ g++ -std=c++17 -O2 -Wall tests.cpp -o tests &amp;&amp; ./tests</code></pre>
 <p>两个前置工具：</p>
 <ul><li><strong>同余原理</strong>（041）：<code>(a*b) mod m = ((a mod m) * (b mod m)) mod m</code>。题目 2 的每一步快速幂乘法都靠它，题目 4 的筛法也隐含在用「倍数」而不是「除法」。</li><li><strong>并查集</strong>（056 / 057）：题目 3 的力扣 952 要把「有公共质因子的数」并成一类，标准做法就是并查集。</li></ul>
 <hr>
-<h3>1. 题目 1：判断一个数是不是质数（小数字）</h3>
+<h3 id="problem-code01_smallnumberisprime">1. 题目 1：判断一个数是不是质数（小数字）</h3>
 <p><strong>题意</strong>：给定 <code>n</code>，判断它是否质数。这里的「小」指 <code>n</code> 在 int 或者 1e9 ~ 1e12 量级、且只问一次。</p>
 <p><strong>推导（这个可以现推）</strong>：</p>
 <p>质数的定义是「大于 1 且只有 1 和自身两个正因子」。要证 <code>n</code> 合数，只需找到一个真因子 <code>d</code>（<code>1 &lt; d &lt; n</code>）。</p>
@@ -55,7 +55,7 @@ g++ -std=c++17 -O2 -Wall tests.cpp -o tests &amp;&amp; ./tests</code></pre>
 <hr>
 <h3>2. 题目 2：判断大数是不是质数（Miller-Rabin）</h3>
 <p><strong>题意</strong>：洛谷 U148828。第一行 <code>t</code>，接下来 <code>t</code> 行每行一个数 <code>n</code>（可能很大，Java 用 <code>long</code>），对每个 <code>n</code> 输出 <code>Yes</code> / <code>No</code>。</p>
-<h4>2.1 先解决「读 long」的坑（Code02_InputLong）</h4>
+<h4 id="problem-code02_inputlong">2.1 先解决「读 long」的坑（Code02_InputLong）</h4>
 <p>Java 里 <code>StreamTokenizer</code> 读进来的数存在 <code>in.nval</code> 里，而 <code>nval</code> 是 <strong>double</strong>。double 只有 53 位有效位，超过 2^53 ≈ 9e15 的整数会丢精度。课件专门演示了这一点：</p>
 <ul><li><code>f1()</code>：读 <code>double</code>，再强转 <code>long</code> → 大数被四舍五入；</li><li><code>f2()</code>：先当字符串读，再 <code>Long.valueOf(str)</code> → 精确。</li></ul>
 <p>C++ 对应关系：<code>cin &gt;&gt; double</code> 再转 <code>long long</code> 同样会丢精度；正确做法是 <code>cin &gt;&gt; string</code> 再 <code>stoll</code>。测试里实测 <code>131237128371723187</code> 走 f1 变成 <code>131237128371723184</code>，走 f2 保持原值——<strong>这个坑和语言无关，是二进制浮点的锅</strong>。</p>
@@ -69,22 +69,22 @@ g++ -std=c++17 -O2 -Wall tests.cpp -o tests &amp;&amp; ./tests</code></pre>
 <p><strong>(5) 复杂度</strong>：课件给的是 <code>O(s * (log n)^3)</code>——一轮是一次快速幂（<code>log n</code> 次乘法），而大数乘法本身是 <code>O((log n)^2)</code>。对 64 位整数来说乘法是 <code>O(1)</code>，实际就是 <code>O(s log n)</code>，非常快。</p>
 <p><strong>(6) 为什么 Java 的 long 版「过不了所有测试」</strong>：快速幂里 <code>n * n</code> 最大到 <code>(n-1)^2</code>。<code>long</code> 是 64 位，<code>(n-1)^2</code> 要装下就必须 <code>n &lt; 2^32</code> 左右；<code>n</code> 到 1e18 时直接溢出，乘法同余的前提就断了。所以同一道题给了四个版本：</p>
 <table><thead><tr><th>文件</th><th>手段</th><th>可判范围</th></tr></thead><tbody><tr><td><a href="../cpp/class097/Code02_LargeNumberIsPrime1.cpp">Code02_1</a></td><td><code>long long</code> 直接乘</td><td>约 <code>n &lt; 3e9</code>（<code>(n-1)^2 &lt; 2^63</code>），课件保守说 1e9</td></tr><tr><td><a href="../cpp/class097/Code02_LargeNumberIsPrime2.cpp">Code02_2</a></td><td>Java 用 <code>BigInteger</code>；C++ 用 <code>unsigned __int128</code> 中转</td><td>完整的 64 位无符号，能到 2^64 以内最大质数</td></tr><tr><td><a href="../cpp/class097/Code02_LargeNumberIsPrime3.cpp">Code02_3</a></td><td>C++ 原生 <code>__int128</code> 万用模板</td><td>约 <code>n &lt; 2^63</code>（见下面 4.3 的边界说明）</td></tr><tr><td><a href="../cpp/class097/Code02_LargeNumberIsPrime4.cpp">Code02_4</a></td><td>龟速乘，不依赖 128 位</td><td><code>O(log n)</code> 的乘法，任意 long long</td></tr></tbody></table>
-<h4>2.3 Code02_1：long long 版</h4>
+<h4 id="problem-code02_largenumberisprime1">2.3 Code02_1：long long 版</h4>
 <p>结构照抄原 Java：</p>
 <ul><li><code>p[12] = {2,3,5,7,11,13,17,19,23,29,31,37}</code>，底数个数就是测试次数；</li><li><code>millerRabin(n)</code>：<code>n &lt;= 2</code> 返回 <code>n == 2</code>；偶数返回 <code>false</code>；然后对每个 <code>p[i] &lt; n</code> 调 <code>witness</code>；</li><li><code>witness(a, n)</code>：把 <code>n-1</code> 拆成 <code>u * 2^t</code>，算 <code>x1 = power(a, u, n)</code>，循环 <code>t</code> 次平方，出现「<code>x2 == 1</code> 且 <code>x1</code> 不是 <code>1</code>/<code>n-1</code>」就是合数证人；最后 <code>x1 != 1</code> 也说明费马检验失败、是合数；</li><li><code>power</code>：标准快速幂。</li></ul>
 <p><strong>移植要点</strong>：<code>p</code> 是类静态数组，C++17 用 <code>inline static const long long p[12]</code> 才能在头文件/多文件 include 场景下不重复定义（C++17 之前得在类外定义一次）。<code>main</code> 里必须<strong>先读 string 再 stoll</strong>，否则 4.2 的精度坑会先把你打死。</p>
-<h4>2.4 Code02_2：BigInteger 路线与它的 C++ 等价物</h4>
+<h4 id="problem-code02_largenumberisprime2">2.4 Code02_2：BigInteger 路线与它的 C++ 等价物</h4>
 <p>Java 版只有一句 <code>new BigInteger(str).isProbablePrime(10)</code>：任意长度、<code>s = 10</code>。C++ 没有大整数库（本工具链里连 boost 都没有），所以这里保留原思路，用 <strong><code>unsigned __int128</code> 做乘法中转</strong>实现 64 位等价版本：</p>
 <pre><code>static unsigned long long multiply(unsigned long long a, unsigned long long b, unsigned long long mod) {
     return (unsigned long long) ((unsigned __int128) a * b % mod);
 }</code></pre>
 <p>这样 <code>(n-1)^2 &lt; 2^128</code> 不会溢出，判质数范围覆盖整个 <code>unsigned long long</code>。测试里用它验证了 2^64 以内的最大质数 <code>18446744073709551557</code>。</p>
-<h4>2.5 Code02_3：<code>__int128</code> 万用模板</h4>
+<h4 id="problem-code02_largenumberisprime3">2.5 Code02_3：<code>__int128</code> 万用模板</h4>
 <p>原 <code>Code02_LargeNumberIsPrime3.java</code> 的内容本身就是一段 C++：文件里放的是 <code>typedef __int128 ll;</code>、模板 <code>read/write/print</code>、全局 <code>t, n</code>、<code>qpow</code> 和 <code>miller_rabin</code>。转写时<strong>把原 C++ 片段整段留在块注释里</strong>作为出处，然后在它下面写成合法 C++（类名 <code>Code02_LargeNumberIsPrime3</code>、<code>using ll = __int128;</code>），算法逻辑一字未改。</p>
 <p><strong>移植要点</strong>：</p>
 <ul><li>模板 <code>read</code> 里 <code>isdigit(c)</code> 的 <code>c</code> 是 <code>char</code>，负数时是未定义行为，统一写成 <code>isdigit((unsigned char) c)</code>；</li><li><code>putchar</code> 的参数显式 <code>(int)</code> 转换，避免 <code>-Wconversion</code> 一类告警；</li><li>底数数组用 <code>inline static std::vector&lt;ll&gt; p</code>，避免全局变量重名；</li><li><code>main</code> 里用 <code>read&lt;ll&gt;()</code> 读 <code>t</code> 和每个 <code>n</code>。</li></ul>
 <p><strong>边界（必须记住）</strong>：<code>__int128</code> 是<strong>有符号</strong>的，上限约 <code>1.7e38</code>。<code>(n-1)^2</code> 要装下，需要 <code>n &lt; 2^63</code> 左右；再往上（例如 2^64 以内最大质数）<code>(n-1)^2</code> 会超过 2^127 溢出，结果就不可信了。这正是原注释「long 类型位数不够」在 128 位世界的翻版。<strong>要判满 64 位无符号，用 Code02_2 的 <code>unsigned __int128</code>，或者 Code02_4 的龟速乘。</strong></p>
-<h4>2.6 Code02_4：龟速乘（不依赖 128 位）</h4>
+<h4 id="problem-code02_largenumberisprime4">2.6 Code02_4：龟速乘（不依赖 128 位）</h4>
 <p>思路是把乘法拆成「加倍 + 累加」，每次只做 <code>a + a</code> 和 <code>ans + a</code>，每一步都取模，于是中间值永远小于 <code>2 * mod</code>，<code>long long</code> 装得下：</p>
 <pre><code>while (b &gt; 0) {
     if (b &amp; 1) ans = (ans + a) % mod;
@@ -104,7 +104,7 @@ unsigned long long umod = (unsigned long long) mod, ua = (unsigned long long) a,
 <h4>2.7 正确性验证</h4>
 <ul><li><code>Code02_1</code>：<code>0..10000</code> 与埃氏筛全等；1e9 内 300 个随机数与 Code02_4 交叉一致；</li><li><code>Code02_4</code>：<code>0..10000</code> 与埃氏筛全等；<code>2^61-1 = 2305843009213693951</code> 判质数、<code>2^61</code> 判合数、<code>(1e9+7)*(1e9+9)</code> 判合数；</li><li><code>Code02_3</code>：<code>2^61-1</code>、最大的 63 位质数 <code>9223372036854775783</code> 判质数；</li><li>三个版本在 2000 个随机 63 位奇数上完全一致；</li><li><code>Code02_2</code>：2^64 以内最大质数判质数、它减 2 判合数。</li></ul>
 <hr>
-<h3>3. 题目 3：质因子分解 + 按公因数求最大连通分量</h3>
+<h3 id="problem-code03_primefactors">3. 题目 3：质因子分解 + 按公因数求最大连通分量</h3>
 <h4>3.1 分解单个数的质因子（<code>f</code>）</h4>
 <p><strong>题意</strong>：给定 <code>n</code>，按从小到大的顺序打印它的所有<strong>不同</strong>质因子（重复的只打一次）。</p>
 <p><strong>推导</strong>：和试除法判质数同理，只需要在 <code>2 .. ⌊√n⌋</code> 里找因子。找到一个因子 <code>i</code> 后，把 <code>n</code> 里所有的 <code>i</code> 除干净（<code>while (n % i == 0) n /= i;</code>），再输出 <code>i</code>。循环结束时如果 <code>n &gt; 1</code>，剩下的 <code>n</code> 本身就是一个质因子（因为 <code>√n</code> 以内已经没有因子了）。</p>
@@ -130,7 +130,7 @@ unsigned long long umod = (unsigned long long) mod, ua = (unsigned long long) a,
 <ul><li><code>union</code> 是 C++ <strong>关键字</strong>，成员函数不能叫 <code>union</code>，改名为 <code>unionSets</code>——这是本集唯一一处不得已的改名，注释里已标注；</li><li><code>factors</code>、<code>father</code>、<code>size</code>、<code>n</code> 都是类静态成员，用 <code>inline static</code>（<code>n</code> 若只在 <code>main</code> 里被赋值，也必须 <code>inline static</code>，否则 tests 链接报 undefined reference）；</li><li><code>MAXV = 100001</code>、<code>MAXN = 20001</code> 与 Java 版一致；题面 <code>n &lt;= 2e4</code>，开 <code>2e4 + 1</code>。若用变长数组可以把空间降到 <code>O(n)</code>，但保持原样更贴近课件；</li><li>原 Java <code>main</code> 里调了 <code>f(4012100)</code> 作演示，保留。</li></ul>
 <p><strong>正确性验证</strong>：力扣样例 <code>[4,6,15,35] = 4</code>、<code>[20,50,9,63] = 2</code>、<code>[2,3,5,7] = 1</code>、<code>[1] = 1</code>、<code>[1,2,3] = 1</code>；500 组 <code>n &lt;= 8</code> 的随机小数据与 <code>O(n^2)</code> 暴力并查集完全一致；<code>2..20001</code> 共 2 万个元素与一份独立写的 SPF + 并查集实现一致；2 万个 <code>1</code> 返回 1。</p>
 <hr>
-<h3>4. 题目 4：1 ~ n 的所有质数（埃氏筛 / 欧拉筛）</h3>
+<h3 id="problem-code04_ehrlichandeuler">4. 题目 4：1 ~ n 的所有质数（埃氏筛 / 欧拉筛）</h3>
 <p><strong>题意</strong>：力扣 204 <code>countPrimes(n)</code>，统计严格小于 <code>n</code> 的质数个数；配套 <code>ehrlich(m)</code> / <code>euler(m)</code> 是「不超过 <code>m</code> 的质数个数」。</p>
 <h4>4.1 埃氏筛：<code>O(n log log n)</code></h4>
 <p><strong>推导</strong>：从 2 开始，如果 <code>i</code> 是质数，就把 <code>i</code> 的所有倍数标记成合数。为什么从 <code>i * i</code> 开始标记？因为 <code>i</code> 的所有小于 <code>i * i</code> 的倍数 <code>i * k (k &lt; i)</code> 已经被 <code>k</code> 的质因子筛掉了，重复标记纯属浪费。为什么复杂度是 <code>n log log n</code>？总标记次数约为</p>

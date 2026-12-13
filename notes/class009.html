@@ -30,7 +30,7 @@ a{color:var(--acc)}
 <h3>文件索引</h3>
 <table><thead><tr><th>题目</th><th>平台/题号</th><th>C++ 文件</th><th>输入输出</th></tr></thead><tbody><tr><td>按值传递 / 按引用传递演示（<code>f</code> / <code>g1</code> / <code>g2</code> / <code>g3</code> / <code>g4</code>）</td><td>无（PPT 配套代码）</td><td><a href="../cpp/class009/ListReverse.cpp">ListReverse.cpp</a></td><td>无输入，打印 <code>10 5 6 1 100</code></td></tr><tr><td>反转单链表 <code>reverseList</code></td><td><a href="https://leetcode.cn/problems/reverse-linked-list/">LeetCode 206</a></td><td>同上（<code>ListReverse::Solution</code>）</td><td>LeetCode 模式，函数入参 <code>head</code>，返回新头</td></tr><tr><td>反转双链表 <code>reverseDoubleList</code></td><td>无（原作者注：没找到测试链接）</td><td>同上（<code>ListReverse::reverseDoubleList</code>）</td><td>函数入参 <code>head</code>，返回新头</td></tr></tbody></table>
 <p>测试文件：<a href="../cpp/class009/tests.cpp">tests.cpp</a>（<code>#define NO_MAIN</code> 后 include 本集 cpp，做值传递语义断言、单链表随机对拍、迭代/递归交叉验证、双链表双向一致性检查、5000 节点边界）。</p>
-<h3>一、按值传递和按引用传递：先把内存模型钉死</h3>
+<h3 id="problem-listreverse">一、按值传递和按引用传递：先把内存模型钉死</h3>
 <p>原作者的演示顺序是刻意的：先基本类型，再自定义对象，再数组，三类各两个函数，一个"想改引用本身"、一个"改引用指向的内容"。</p>
 <h4>1. 基本类型：<code>f</code></h4>
 <pre><code>int a = 10;
@@ -61,7 +61,7 @@ System.out.println(c[0]);   // 100</code></pre>
 1
 100</code></pre>
 <p>这五个数就是本节所有后续推理的"公理"：<strong>栈上放变量（含引用），堆上放对象和数组；函数调用复制的是栈上的值。</strong></p>
-<h3>二、反转单链表：堆栈视角</h3>
+<h3 id="problem-reverselist">二、反转单链表：堆栈视角</h3>
 <h4>1. 先把节点摆到堆上</h4>
 <p><code>ListNode</code> 只有 <code>val</code> 和 <code>next</code> 两个字段。<code>new ListNode(1)</code> 在堆上开一块 16 字节左右的内存（对象头 + int + 引用），<code>next</code> 初始为 <code>null</code>；<code>1 -&gt; 2 -&gt; 3</code> 这样一条链，是三个互不相邻的堆对象，靠 <code>next</code> 里的地址串起来。栈上只留一个 <code>head</code>，存第一个对象的地址。</p>
 <p>关键结论：<strong>反转链表不需要移动任何节点，只要把每个节点 <code>next</code> 里存的地址改掉。</strong> 堆上对象一个都没动，动的全是"指向关系"，这就是 O(1) 额外空间的来源。</p>
@@ -84,7 +84,7 @@ head = next;         // ④ head 前移</code></pre>
 <p>每个节点恰好被访问一次，四步都是常数操作：<strong>时间 O(n)</strong>。只用了 <code>pre / next</code> 两个引用：<strong>额外空间 O(1)</strong>。递归写法虽然也对，但会吃 O(n) 的调用栈，这题迭代版严格更优。</p>
 <h4>6. 易错点</h4>
 <ol><li>先改 <code>next</code> 再保存——断链，最常见。</li><li>返回 <code>head</code> 而不是 <code>pre</code>。</li><li>循环条件写成 <code>head-&gt;next != nullptr</code>，会漏掉最后一个节点，且空链表直接崩。</li><li>以为要 <code>new</code> 新节点——不需要，原地改指针即可。</li></ol>
-<h3>三、反转双链表：多一个 <code>last</code> 要照顾</h3>
+<h3 id="problem-reversedoublelist">三、反转双链表：多一个 <code>last</code> 要照顾</h3>
 <p><code>DoubleListNode</code> 有 <code>value / last / next</code> 三个字段，<code>last</code> 指向前驱。反转时每个节点的两个指针都要反过来：</p>
 <ul><li>原来的 <code>next</code> 变成新的 <code>last</code>；</li><li>原来的 <code>last</code> 变成新的 <code>next</code>。</li></ul>
 <p>原作者的处理非常省事——<strong>不额外保存 <code>last</code></strong>，因为 <code>last</code> 的新值就是 <code>next</code> 的旧值，而 <code>next</code> 的旧值在 ① 里已经存进临时变量了：</p>

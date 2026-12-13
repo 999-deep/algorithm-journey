@@ -33,7 +33,7 @@ a{color:var(--acc)}
 <table><thead><tr><th>算法</th><th>题目 / 数据范围</th><th>C++ 文件</th><th>说明</th></tr></thead><tbody><tr><td>EK</td><td>洛谷 P3376，<code>n≤200 m≤5000</code></td><td><a href="../cpp/class208/Code01_EdmondsKarp1.cpp">Code01_EdmondsKarp1.cpp</a>、<a href="../cpp/class208/Code01_EdmondsKarp2.cpp">Code01_EdmondsKarp2.cpp</a></td><td>1 是 Java 直译（struct）；2 是原文件里整段注释的 C++，整理成全局变量风格</td></tr><tr><td>Dinic</td><td>洛谷 P3376，<code>n≤200 m≤5000</code></td><td><a href="../cpp/class208/Code02_Dinic1.cpp">Code02_Dinic1.cpp</a>、<a href="../cpp/class208/Code02_Dinic2.cpp">Code02_Dinic2.cpp</a></td><td>同上，两份逻辑一致</td></tr><tr><td>ISAP</td><td>洛谷 P3376，<code>n≤200 m≤5000</code></td><td><a href="../cpp/class208/Code03_ISAP1.cpp">Code03_ISAP1.cpp</a>、<a href="../cpp/class208/Code03_ISAP2.cpp">Code03_ISAP2.cpp</a></td><td>同上，含「隐蔽的坑点」注释</td></tr><tr><td>HLPP</td><td>洛谷 P4722（加强版），<code>n≤1200 m≤120000</code></td><td><a href="../cpp/class208/Code04_HLPP1.cpp">Code04_HLPP1.cpp</a>、<a href="../cpp/class208/Code04_HLPP2.cpp">Code04_HLPP2.cpp</a></td><td>同上，只有它开到 1200 点</td></tr></tbody></table>
 <p>输入格式（四份 <code>main</code> 都一样）：<code>n m s t</code>，接着 <code>m</code> 行 <code>u v w</code>；输出一个整数最大流。</p>
 <hr>
-<h3>一、EK（Edmonds-Karp）</h3>
+<h3 id="problem-code01_edmondskarp1">一、EK（Edmonds-Karp）</h3>
 <p><strong>题意</strong>：<code>n</code> 个点、<code>m</code> 条有向边，每条边有容量，求 <code>s</code> 到 <code>t</code> 的最大流。</p>
 <p><strong>核心思想</strong>：每次用 BFS 在残量网络里找一条<strong>边数最少</strong>的增广路，取路上最小剩余容量 <code>k</code> 作为本次增广量，沿途正向边减 <code>k</code>、反向边加 <code>k</code>，直到 BFS 找不到路。</p>
 <p>反向边是「反悔」机制：把水从 <code>v</code> 推回 <code>u</code>，等价于撤销之前 <code>u→v</code> 的一部分流量。没有它，贪心地选错一次就再也回不来了（课上 FF 的慢例子就是靠反向边才救回来的）。</p>
@@ -61,7 +61,7 @@ a{color:var(--acc)}
 <p><strong>易错点</strong>：</p>
 <ul><li>边从 <code>2</code> 开始编号（<code>cntg = 1</code> 再 <code>++cntg</code>），才能用 <code>e ^ 1</code> 找反向边；把 0 留作「没有边」的哨兵，循环条件写 <code>e &gt; 0</code>。</li><li><code>flow</code> 必须是 <code>long long</code>：<code>INF = 1LL &lt;&lt; 60</code>，容量累加会超 <code>int</code>。</li><li>BFS 一找到 <code>t</code> 就 <code>return</code>，队列里剩下的点不用再搜——EK 每次只增广一条。</li><li><code>min(flow[u], (long long) lim)</code> 的强制转换别省，否则 <code>int</code> 与 <code>long long</code> 一起进 <code>min</code> 会报模板推导失败。</li><li>每条原图边都要补一条容量 0 的反向边，否则反向边编号错位、<code>e ^ 1</code> 全乱。</li></ul>
 <hr>
-<h3>二、Dinic</h3>
+<h3 id="problem-code02_dinic1">二、Dinic</h3>
 <p><strong>题意</strong>：同一道 P3376。</p>
 <p><strong>核心思想</strong>：BFS 建分层图（<code>dis[v] = dis[u] + 1</code> 才连边），然后沿分层图 dfs 反复增广，直到本轮「阻塞流」形成（再也推不动），再重新 BFS。加<strong>当前弧优化</strong>：<code>cur[u]</code> 记住 <code>u</code> 已经试到哪条边，本轮不再回头。</p>
 <p>一次 BFS 能榨干整层网络，这是它比 EK 快的根本原因——EK 每增广一条就重跑 BFS，Dinic 是「一次 BFS 管一批」。</p>
@@ -87,7 +87,7 @@ a{color:var(--acc)}
 <p><strong>易错点</strong>：</p>
 <ul><li><code>cur</code> 必须在<strong>每次 bfs 之后</strong>整体重置成 <code>head[i]</code>，不是每个 dfs 重置。</li><li><code>dis[v] == n</code> 当「未访问」哨兵：<code>n</code> 个点的分层图深度最多 <code>n-1</code>，所以 <code>n</code> 安全。</li><li><code>dis[t] == n</code> 就是「汇点不可达」，循环结束条件别写成 <code>dis[t] == -1</code>。</li><li>dfs 递归深度 = 分层图长度 ≤ <code>n = 200</code>，不会爆栈，按原代码保留递归（不必改迭代）。</li><li>容量 <code>int</code> 减 <code>long long k</code>，C++ 里显式写 <code>(int) k</code>；虽然 <code>k ≤ lim</code>，隐式窄化在别的编译器上会报警。</li></ul>
 <hr>
-<h3>三、ISAP</h3>
+<h3 id="problem-code03_isap1">三、ISAP</h3>
 <p><strong>题意</strong>：同一道 P3376。</p>
 <p><strong>核心思想</strong>：Dinic 每轮都要重跑 BFS，太亏。ISAP 只在开头从<strong>汇点</strong>反向 BFS 一次，得到每个点到汇点的距离标号 <code>dis[]</code>；之后增广只走 <code>dis[u] == dis[v] + 1</code> 的边。某点推不动了，就<strong>就地抬高它的标号</strong>（<code>min(可用邻居标号) + 1</code>），不重跑整张图。</p>
 <p><code>gap[i]</code> 记标号恰好为 <code>i</code> 的点数。重标号时如果 <code>--gap[旧标号] == 0</code>，说明这一层被「挖断」，源点再也到不了汇点（断层之上全是死路），直接 <code>dis[s] = n</code> 收工——这就是 gap 优化。</p>
@@ -113,7 +113,7 @@ a{color:var(--acc)}
 <p><strong>易错点</strong>：</p>
 <ul><li>反向 BFS 判断的是 <code>limit[e ^ 1] &gt; 0</code>：从 <code>u</code> 反向走到 <code>v</code>，走的是正向 <code>v → u</code>，看反向边剩余容量。</li><li><code>dis[s] == n</code> 的检查要放在<strong>每次推流之后</strong>，不能只在 dfs 开头。</li><li><code>--gap[dis[u]]</code> 是先减再判，别写成 <code>if (gap[dis[u]]-- == 0)</code>。</li><li>重标号后 <code>cur[u] = head[u]</code>，否则当前弧还停在死边上。</li><li>源点标号 <code>n</code> 是「无限高」的约定，中途不要动它（只有 gap 优化结束才置 <code>dis[s] = n</code>）。</li><li><code>gap[0] = 0</code> 只是清理上次残留，汇点自己会让 <code>gap[0]</code> 变 1，不影响正确性。</li></ul>
 <hr>
-<h3>四、HLPP（最高标号预流推进）</h3>
+<h3 id="problem-code04_hlpp1">四、HLPP（最高标号预流推进）</h3>
 <p><strong>题意</strong>：洛谷 P4722，加强版，<code>n ≤ 1200</code>、<code>m ≤ 120000</code>。</p>
 <p><strong>核心思想</strong>：不要增广路了，改成「预流」：源点先把出边全部灌满，中间点允许<strong>暂时存水</strong>（<code>excess[u] = 流入 - 流出</code>）。<code>excess &gt; 0</code> 且不是源汇的点叫活跃点。每次挑<strong>标号最高</strong>的活跃点，把它的水沿 <code>dis[u] == dis[v] + 1</code> 的边推出去；推不动就抬高标号，直到所有活跃点清零，<code>excess[t]</code> 就是最大流。</p>
 <p>为什么最高标号优先快：高处的点先处理，水会先在低处汇集再统一往汇点送，避免同一个点被反复「灌满—推空」。</p>

@@ -45,7 +45,7 @@ g++ -std=c++17 -O2 -Wall tests.cpp -o tests &amp;&amp; ./tests.exe   # 打印 al
 <table><thead><tr><th>题</th><th>维护什么</th><th>修改是什么</th><th>查询怎么用</th></tr></thead><tbody><tr><td>1</td><td>和 + 懒加 + 左右孩子编号</td><td>区间加（要开点）</td><td>和</td></tr><tr><td>2</td><td>和 + 左右孩子编号（<strong>没有懒标记</strong>）</td><td>区间置 1（要开点）</td><td>全局和 = <code>sum[1]</code></td></tr><tr><td>3</td><td>和、<code>maxv</code>、<code>cnt</code>、<code>sem</code></td><td><code>chmin</code></td><td>区间 max / 区间和</td></tr><tr><td>4</td><td>同 3，但多两个懒标记 <code>maxAdd</code>/<code>otherAdd</code></td><td><code>chmin</code> + 区间加</td><td>区间 max / 区间和</td></tr><tr><td>5</td><td>同 4，再多 <code>maxHistory</code> 和两个「历史最大提升幅度」</td><td><code>chmin</code> + 区间加（B 数组自动取历史 max）</td><td>A 的和、A 的 max、B 的 max</td></tr><tr><td>6</td><td>同 4 的 max 侧，再对称维护一整套 min 侧</td><td><code>chmin</code> + <code>chmax</code> + 区间加</td><td>和、max、min</td></tr></tbody></table>
 <p>下面五节按「开点 → 只 chmin → 加 + chmin → 历史最值 → chmax 与 chmin 共存」的顺序展开，因为这正是课件五道题的递进顺序。</p>
 <hr>
-<h3>1. 题目 1：动态开点线段树（P2781）</h3>
+<h3 id="problem-code01_dynamicsegmenttree">1. 题目 1：动态开点线段树（P2781）</h3>
 <h4>1.1 题意</h4>
 <p><code>n</code> 个位置编号 <code>1 ~ n</code>，初始全 0（<code>1 &lt;= n &lt;= 10^9</code>，<code>1 &lt;= m &lt;= 10^3</code>）。两种操作共 m 次：<code>1 l r v</code> 把 <code>l~r</code> 每个数加 <code>v</code>，<code>2 l r</code> 返回 <code>l~r</code> 的累加和。课件对这道题的评价是「看过代码就学会了开点线段树，相当简单，核心就是除非不得不去申请空间的时候才会申请」。</p>
 <h4>1.2 状态定义</h4>
@@ -63,7 +63,7 @@ inline static long long addv[LIMIT];   // 懒加的标记（原 Java 叫 add，�
 <h4>1.5 易错点</h4>
 <ul><li><code>cnt</code> 必须从 1 开始（根占 1 号），<code>clear()</code> 只清 <code>1 ~ cnt</code>，多组数据必须 reset（见 Code01 的 <code>clear()</code>）。</li><li>数组名叫 <code>add</code> 会和方法 <code>add</code> 同名 —— Java 允许字段与方法同名，C++ 不行，所以改成了 <code>addv</code>。</li><li><code>LIMIT</code> 是按 <code>m ≤ 1000</code> 估的；如果自己加大 <code>m</code>，这个常量要同步放大，否则越界（这题 p2781 的官方数据下 80001 够用）。</li></ul>
 <hr>
-<h3>2. 题目 2：统计区间中的整数数目（LeetCode 2276）</h3>
+<h3 id="problem-code02_countintervals">2. 题目 2：统计区间中的整数数目（LeetCode 2276）</h3>
 <h4>2.1 题意</h4>
 <p><code>CountIntervals</code> 支持三种方法：构造、<code>add(l, r)</code> 把 <code>[l, r]</code> 的数字都置成 1、<code>count()</code> 返回整个 <code>1 ~ 10^9</code> 里有多少个 1。<code>add</code> 和 <code>count</code> 一共调用 <code>10^5</code> 次。课件点出它的特殊性：<strong>无需建立懒更新机制</strong>。</p>
 <h4>2.2 状态定义</h4>
@@ -85,7 +85,7 @@ else { /* 申请孩子 → 递归 → up(i, left_[i], right_[i]) */ }</code></pr
 <h4>2.6 易错点</h4>
 <ul><li>Java 原版参数就叫 <code>left</code>、<code>right</code>，把静态数组 <code>left[]</code>/<code>right[]</code> 遮住了；C++ 里数组改成 <code>left_</code>/<code>right_</code>（也避免和 <code>std::left</code> 撞名），参数名保持 <code>left</code>/<code>right</code>。</li><li>构造函数里要清 <code>1 ~ cnt</code> 再 <code>cnt = 1</code>，LeetCode 会多次实例化同一个类（多组测试共用静态数组）。</li><li>提交 LeetCode 时把 <code>struct CountIntervals</code> 改名成 <code>Solution</code>，<code>main</code> 靠 <code>#ifndef NO_MAIN</code> 屏蔽。</li></ul>
 <hr>
-<h3>3. 题目 3：线段树的区间最值操作（HDU 5306 / 对数器版）</h3>
+<h3 id="problem-code03_segmenttreesetminquerymaxsum2">3. 题目 3：线段树的区间最值操作（HDU 5306 / 对数器版）</h3>
 <h4>3.1 题意</h4>
 <p>长度 n 的数组，三种操作：<code>0 l r x</code> 把 <code>arr[l..r]</code> 每个数 <code>v</code> 变成 <code>min(v, x)</code>；<code>1 l r</code> 查区间最大值；<code>2 l r</code> 查区间和。要求 <code>chmin</code> + 查询都是 <code>O(log n)</code> 摊还。课件强调学前建议是先吃透 111 里题目 3、题目 4 的势能分析；核心剪枝策略是「<strong>最大值、最大值个数、严格次大值</strong>的配合」，时间复杂度分析用「<strong>标签回收模型 + 势能分析</strong>」，作者是吉如一，代码旁附了原论文。</p>
 <h4>3.2 状态定义</h4>
@@ -144,7 +144,7 @@ else                lazy(l, ln, otherAdd[i], otherAdd[i]);</code></pre>
 <h4>4.4 复杂度与易错点</h4>
 <ul><li>时间摊还 <code>O((n + m) log n)</code>（含 <code>(log n)^2</code> 势能），<code>MAXN = 500001</code>、<code>SEM</code> 用 <code>LLONG_MIN</code> 哨兵（数值是 <code>long long</code>）。</li><li><code>setMin</code> 里 <code>jobv &gt;= maxv[i]</code> 的剪枝必须在递归前判断，否则空转。</li><li><code>arr</code> 是 <code>int</code>，<code>sum/maxv/sem/maxAdd/otherAdd</code> 全是 <code>long long</code>；测试时值域要算清，本集测试用「加 ±1e9、chmin ±3e9」，<code>int</code> 会把 <code>1e9 + 1e9</code> 溢出。</li><li>双版本（对数器版 / 提交版）问题 4 只有一个文件，它的对数器 main 就是 111 里「势能分析入门题」的直接延续。</li></ul>
 <hr>
-<h3>5. 题目 5：区间最值和历史最值（洛谷 P6242）</h3>
+<h3 id="problem-code05_maximumminimumhistory1">5. 题目 5：区间最值和历史最值（洛谷 P6242）</h3>
 <h4>5.1 题意</h4>
 <p>两个长度都为 n 的数组 <code>A</code>、<code>B</code>，初始完全相同；<strong>任何操作做完都更新 B</strong>：<code>B[i] = max(B[i], A[i])</code>。五种操作：<code>1 l r v</code> A 区间加、<code>2 l r v</code> A 的 <code>chmin</code>、<code>3 l r</code> A 的区间和、<code>4 l r</code> A 的区间 max、<code>5 l r</code> B 的区间 max（即「历史最值」）。<code>n, m &lt;= 5×10^5</code>。</p>
 <h4>5.2 状态定义（在题目 4 的三个标记上再加三个）</h4>
@@ -171,7 +171,7 @@ maxAdd[i] += maxAddv;  otherAdd[i] += otherAddv;</code></pre>
 <h4>5.6 易错点</h4>
 <ul><li>B 数组的更新时机是「<strong>每次操作之后</strong>」，包括查询操作之后（查询不改 A，所以 B 不变，等价于不更新）；双版本实现里都不需要显式写这一行，靠 <code>maxHistory</code> 的 <code>max</code> 语义天然成立。</li><li>四个标记的清零必须一起做：<code>maxAdd = otherAdd = maxAddTop = otherAddTop = 0;</code>，漏一个会让下一次 <code>down</code> 重复叠加历史。</li><li><code>setMin</code> 的懒调用里 <code>maxAddv</code> 可能是负数（<code>jobv &lt; maxv[i]</code>），<code>maxAddTop</code> 取 max 后不会变负，这是对的：<strong>历史最大值不会因为现在的压低而消失</strong>。</li></ul>
 <hr>
-<h3>6. 题目 6：最假女选手（LOJ #6565 / 洛谷 P10639）</h3>
+<h3 id="problem-code06_fakestplayer1">6. 题目 6：最假女选手（LOJ #6565 / 洛谷 P10639）</h3>
 <h4>6.1 题意</h4>
 <p>六种操作：<code>1 l r v</code> 区间加、<code>2 l r v</code> 区间 <code>chmax(v)</code>、<code>3 l r v</code> 区间 <code>chmin(v)</code>、<code>4 l r</code> 区间和、<code>5 l r</code> 区间 max、<code>6 l r</code> 区间 min。<code>n, m &lt;= 5×10^5</code>，累加和要 <code>long long</code>。课件说这道题<strong>课上没讲</strong>，是「吉司机线段树的经典模板题，不涉及历史最值，所以比题目 5 简单」。</p>
 <h4>6.2 状态定义（max 侧和 min 侧各一套）</h4>

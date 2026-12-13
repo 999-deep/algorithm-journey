@@ -32,7 +32,7 @@ a{color:var(--acc)}
 <table><thead><tr><th>题目</th><th>平台 / 题号</th><th>C++ 文件</th><th>输入输出</th></tr></thead><tbody><tr><td>最长道路tree</td><td>课堂题，洛谷有同名题</td><td><a href="../cpp/class187/Code01_LongestPathTree1.cpp">Code01_LongestPathTree1.cpp</a></td><td>ACM：<code>n</code> / <code>n</code> 个点权 / <code>n-1</code> 条边；单组。二号文件 <a href="../cpp/class187/Code01_LongestPathTree2.cpp">Code01_LongestPathTree2.cpp</a> 是同样的题</td></tr><tr><td>红黑蛛网</td><td>Codeforces 833D</td><td><a href="../cpp/class187/Code02_Cobweb1.cpp">Code02_Cobweb1.cpp</a></td><td>ACM：<code>n</code> / <code>n-1</code> 条 <code>u v w color</code>；求 (合法路径收益积)/(不合法路径收益积)</td></tr><tr><td>可持久化边分树</td><td>Codeforces 757G</td><td><a href="../cpp/class187/Code03_PersistentEdgeDecompositionTree1.cpp">Code03_PersistentEdgeDecompositionTree1.cpp</a></td><td>ACM：<code>n m</code> / <code>n-1</code> 条 <code>u v w</code> / <code>m</code> 个操作（1 x：换排列，2 x：查答案），强制在线</td></tr><tr><td>暴力写挂</td><td>洛谷 P4565 / LOJ 2553</td><td><a href="../cpp/class187/Code04_ViolentWriting1.cpp">Code04_ViolentWriting1.cpp</a></td><td>ACM：<code>n</code> / 第一棵树 <code>n-1</code> 条 / 第二棵树 <code>n-1</code> 条（边权可负）</td></tr><tr><td>通道</td><td>洛谷 P4220 / LOJ 2339</td><td><a href="../cpp/class187/Code05_Passage1.cpp">Code05_Passage1.cpp</a></td><td>ACM：<code>n</code> + 三棵树的 <code>n-1</code> 条边（权 ≤ 1e12）</td></tr></tbody></table>
 <p>每题的 <code>Code0X_Yyy2.cpp</code> 是原作者在 java 注释里贴的那份 C++（全局数组写法），两份都转成了能单独编译的合法 C++17，算法完全一样，只是静态数组放的位置不同。</p>
 <hr>
-<h3>一、最长道路tree（Code01）</h3>
+<h3 id="problem-code01_longestpathtree1">一、最长道路tree（Code01）</h3>
 <p><strong>题意</strong>：n 个点的树，每个点有权值。一条链的指标 = <code>链上节点数 × 链上点权最小值</code>，求所有路径里最大的指标。注意只统计<strong>两个不同点</strong>之间的路径，单点不算——样例 <code>n=2、点权 100 和 1</code> 的答案是 2（取 100×1 的那条两点链），不是 100。这一点和很多题解写的不一样，代码里 <code>maxEdge + ledge[i] + 1</code> 那个 <code>+1</code> 就是「链上节点数」，而对面的空链取 0 个节点，所以没有单点的情况。</p>
 <p><strong>思路推导（保留原作者思路）</strong>：直接枚举路径是 <code>O(n^2)</code>。用边分治：每次找一条「重心边」，把树切成两半，那么<strong>跨过这条边的路径</strong>一定是「左边某个点到这条边的距离 + 右边某个点到这条边的距离 + 1 个节点」。于是问题变成：左边有若干 <code>(距离, 路径最小值)</code>，右边也有若干，要选一对使 <code>(le + re + 1) × min(lminv, rminv)</code> 最大。</p>
 <p>关键在怎么快速枚举这对——答案只取决于「较小值出现在哪一边」，所以把两边的数组都按<strong>路径最小值升序</strong>排好，然后做双指针：</p>
@@ -51,7 +51,7 @@ for (int i = 1, j = 1; i &lt;= ledge; i++) {
 <p><strong>易错点</strong>：</p>
 <ul><li>节点数 = 边数 + 1，<code>+1</code> 不能丢；同理 <code>n=2</code> 时答案是两点权最小值 × 2，不是单点权值。</li><li>排序必须按「路径最小值」升序，按距离排就全错了。</li><li>双指针的两个方向都要扫，只扫一边会漏掉「较小值在右边」的路径。</li><li>虚点 <code>arr</code> 必须抄父节点的值，虚边权 0 保证不改变距离。</li></ul>
 <hr>
-<h3>二、红黑蛛网（Code02）</h3>
+<h3 id="problem-code02_cobweb1">二、红黑蛛网（Code02）</h3>
 <p><strong>题意</strong>：CF833D。n 个点的树，每条边有长度和颜色（0 红 / 1 黑）。一条路径<strong>合法</strong>当且仅当 <code>2×min(红边数, 黑边数) &gt;= max(红边数, 黑边数)</code>（没有边的单点路径也算合法）。记路径收益为边权乘积，求「所有合法路径收益乘积」÷「所有不合法路径收益乘积」，模 1e9+7。</p>
 <p><strong>思路推导（保留原作者思路）</strong>：正向统计合法路径很难（乘积没法前缀和），反过来用<strong>总积除以非法积</strong>。总积好算：长度为 <code>w</code> 的边被 <code>siz × (n - siz)</code> 条路径用到，所以总积 = <code>∏ w^(siz×(n-siz))</code>，一次 DFS 就能乘出来。</p>
 <p>非法积用边分治统计：左边收集 <code>(redKey, 距离, 路径乘积)</code>，右边同理，跨重心的非法路径就是</p>
@@ -68,7 +68,7 @@ ans2 = (ll)ans2 * prefixProduct[...] % MOD;  // 前缀积，O(1) 取一段的乘
 <p><strong>易错点</strong>：</p>
 <ul><li><code>cnt</code> 边编号从 1 开始，配对边用 <code>e&gt;&gt;1</code>，<code>0</code> 号哨兵不能参与配对。</li><li>颜色 <code>-1</code> 的虚边要单独判，不能当红也不能当黑。</li><li>前缀积存的是「从 1 到 p」的积，取 <code>[l, r]</code> 要乘逆元，别写成直接相减。</li><li>总积里的指数 <code>siz*(n-siz)</code> 是 long long，先强转再乘。</li></ul>
 <hr>
-<h3>三、可持久化边分树（Code03）</h3>
+<h3 id="problem-code03_persistentedgedecompositiontree1">三、可持久化边分树（Code03）</h3>
 <p><strong>题意</strong>：CF757G。n 个点的带权树，一个 1..n 的排列 p。三种查询：①换两个位置；②给 x，求 <code>Σ_{i=1..n} dis(x, p_i)</code>（强制在线）。这题在原 java 里只保留 op2（换排列），因为 op1 只是模拟题意、不影响结构。</p>
 <p><strong>思路推导（保留原作者思路）</strong>：对每个点 x，在边分治过程中它会被分到某一边，于是得到一条长度 O(log n) 的「左右串」。把每个点的这条串建成<strong>边分树</strong>：根是第一次切出来的两个分支，往下递归。<code>add(root, x, dist)</code> 把点 x 从根往下插，路上记下 <code>dist</code>。</p>
 <p><strong>可持久化</strong>：<code>pre[i]</code> = 前 i 个点（前缀）插完之后的边分树版本。前缀版本有个漂亮性质——「对前缀求合法路径贡献」可以退化成「沿着 x 自己的链走一遍，在每次换向的地方加上另一半的 <code>sum</code>」。于是查询就是：</p>
@@ -80,7 +80,7 @@ ans += cnt(对面) * 当前val + sum(对面)</code></pre>
 <p><strong>易错点</strong>：</p>
 <ul><li>三度化后的虚边权是 0，虚点（<code>&gt; n</code>）不能参与贡献，<code>if (u &lt;= n)</code> 那一下过滤掉。</li><li>强制在线：<code>a ^= lastAns</code>，<code>lastAns</code> 用完要 <code>&amp;= (1&lt;&lt;30)-1</code>，不是直接取模。</li><li>op2 只重算 <code>pre[x]</code> 之后的版本，不要把整个前缀全重建（那是 O(n log n) 一次）。</li></ul>
 <hr>
-<h3>四、暴力写挂（Code04）</h3>
+<h3 id="problem-code04_violentwriting1">四、暴力写挂（Code04）</h3>
 <p><strong>题意</strong>：P4565 / LOJ 2553。两棵树 t1、t2，边权可负（点权可负），求</p>
 <pre><code>max_{x ≤ y} { dis1(x, y) + dis1(x, lca1(x,y)) + dis1(y, lca1(x,y))
               - dis2(x, y) + dis2(x, lca2(x,y)) + dis2(y, lca2(x,y)) }</code></pre>
@@ -94,7 +94,7 @@ ans += cnt(对面) * 当前val + sum(对面)</code></pre>
 <p><strong>易错点</strong>：</p>
 <ul><li><code>lmax/rmax</code> 初始化成 <code>-INF</code> 要跑满 1e7 个位置，忘了就全是 0，负权数据直接错。</li><li>合并时两边都要判 <code>ls[x] &amp;&amp; rs[y]</code>，只判一种方向会漏点对。</li><li><code>ans&gt;&gt;1</code> 对负数是「向负无穷取整」，和 java 的 <code>&gt;&gt;</code> 一样；别写成 <code>/2</code>。</li><li>递归深度 O(n)（链），C++ 提交必须 <code>-Wl,--stack,268435456</code>。</li></ul>
 <hr>
-<h3>五、通道（Code05）</h3>
+<h3 id="problem-code05_passage1">五、通道（Code05）</h3>
 <p><strong>题意</strong>：P4220 / LOJ 2339。三棵 n 点的树，边权非负，求 <code>max_{x≠y} dis1(x,y) + dis2(x,y) + dis3(x,y)</code>。</p>
 <p><strong>思路推导（保留原作者思路）</strong>：还是 t1 边分治 → 每个点一条 01 串 → 边分树上「跨重心边」的点对才统计。t2 与 t1 用 <code>mergeTree</code> 合并（和 Code04 一样的两棵边分树合并），t3 用 <code>lca + 距离</code> 现场算。</p>
 <p>不一样的是：这次每一层存的不是「一个最大值」，而是<strong>直径的两个端点</strong>——因为合并两个点集求直径时，新直径的端点一定来自原来两个直径的端点集合，所以每个点集只要保存 <code>(lx, ly)</code> 和对应的 <code>(lxv, lyv)</code>（端点到当前重心的距离 + <code>dep2</code>），合并时枚举 6 种组合取最优：</p>

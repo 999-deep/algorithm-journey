@@ -63,7 +63,7 @@ g++ -std=c++17 -O2 -Wall tests.cpp -o tests &amp;&amp; ./tests</code></pre>
 <blockquote><p>优化（题目 2）：<strong>命中标记前移</strong>。建 fail 时顺手做 <code>alert[u] |= alert[fail[u]]</code>，于是 <code>alert[u]</code> 直接表示「u 或它的 fail 祖先命中过」，匹配时只看 <code>alert[u]</code> 一个 bool，O(1)。</p></blockquote>
 <p>优化完之后，课件给了一句总结：<strong>遍历文章时不需要 fail 指针的跳转，甚至可以忽略 fail 指针的存在</strong>；对 fail 的操作只发生在「建自动机」和「文章扫完后的离线处理」两个时刻。这句话就是本集两个模板的差别所在——题目 1 把 fail 用于<strong>离线汇总</strong>，题目 2 把 fail 用于<strong>建机时的标记前移</strong>。</p>
 <hr>
-<h3>3. 题目 1：AC 自动机模版（威力加强版，P5357）</h3>
+<h3 id="problem-code01_acam">3. 题目 1：AC 自动机模版（威力加强版，P5357）</h3>
 <p><strong>题意</strong>：给 <code>n</code> 个目标串和一篇大文章，输出每个目标串在文章中出现的次数（可重叠）。</p>
 <p><strong>建树（insert）</strong>：沿字符走 trie，没有儿子就新建节点 <code>++cnt</code>；走完把 <code>end[i] = u</code> 记下第 i 个目标串的结尾节点。这里没有 <code>word</code> 标记，因为同一个节点可能既是某个串的结尾、又是另一个串的前缀（<code>a</code> 和 <code>aa</code>），答案统一由 <code>end[i]</code> 回查。</p>
 <p><strong>设 fail（setFail）</strong>：<code>box</code> 当队列用（<code>l</code>、<code>r</code> 双指针的数组队列，比 <code>std::queue</code> 快）。先把根的所有儿子入队（它们的 fail 天然是 0）；然后 BFS：</p>
@@ -84,7 +84,7 @@ g++ -std=c++17 -O2 -Wall tests.cpp -o tests &amp;&amp; ./tests</code></pre>
 <p><strong>易错点</strong>：</p>
 <ul><li>根的儿子入队时不能给它们设 <code>fail</code>（保持 0），否则 <code>fail</code> 数组默认值被覆盖成非 0 就乱了。</li><li><code>tree[u][i] == 0</code> 的判断必须在「补直通」之前——补过之后这个格子就非 0 了，顺序写反会把真儿子误判成空转移。</li><li>目标串可能重复（测试里放了两个 <code>a</code>），它们的 <code>end</code> 指向同一节点，答案自然相同，不需要去重。</li><li>文章长度（P5357 到 2×10⁶）远大于节点数（2×10⁵），但 <code>times</code> 只需要按<strong>节点</strong>开，不要按文章长度开。</li><li>多测/重跑时必须清 <code>tree / fail / times / end / head / next / to / visited / box / cnt / edge</code>，Java 靠进程只跑一次躲过去了，C++ 的 tests.cpp 里是手动 <code>memset</code> 清的。</li></ul>
 <hr>
-<h3>4. 题目 2：数数（数位 dp + AC 自动机，P3311）</h3>
+<h3 id="problem-code02_counting">4. 题目 2：数数（数位 dp + AC 自动机，P3311）</h3>
 <p><strong>题意</strong>：<code>s</code> 是一个数字串集合（可以带前导 0，比如 <code>0233</code>），称正整数 <code>x</code> 为幸运数字，当且仅当 <code>x</code> 的十进制表示里<strong>不包含</strong> <code>s</code> 中任何一个元素作为子串。给定大整数 <code>n</code>（按字符串读）和 <code>s</code>，求 ≤ <code>n</code> 的幸运数字个数，模 1e9+7。</p>
 <p>题面例子：<code>s = {22, 333, 0233}</code>，则 233 幸运，2333 / 20233 / 3223 不幸运（20233 里含子串 <code>0233</code>，这就是「集合里可以有前导 0」的用意）。</p>
 <p><strong>整体思路</strong>：数位 dp 负责「≤ n」的枚举，AC 自动机负责「当前已选前缀的后缀里有没有踩中禁用串」。两者一拼就是标准套路：dp 的「位置」状态换成「自动机节点」。</p>

@@ -35,7 +35,7 @@ a{color:var(--acc)}
 <table><thead><tr><th>题目</th><th>平台 / 题号</th><th>C++ 文件</th><th>输入输出</th></tr></thead><tbody><tr><td>宝物筛选 · 多重背包不优化枚举</td><td>洛谷 P1776</td><td><a href="../cpp/class075/Code01_BoundedKnapsack.cpp">Code01_BoundedKnapsack.cpp</a></td><td>ACM：<code>n t</code> + n 行 <code>v w c</code>，读到 EOF，每组输出一个整数</td></tr><tr><td>宝物筛选 · 二进制分组</td><td>洛谷 P1776</td><td><a href="../cpp/class075/Code02_BoundedKnapsackWithBinarySplitting.cpp">Code02_BoundedKnapsackWithBinarySplitting.cpp</a></td><td>同上</td></tr><tr><td>观赏樱花（完全→多重→01）</td><td>洛谷 P1833</td><td><a href="../cpp/class075/Code03_CherryBlossomViewing.cpp">Code03_CherryBlossomViewing.cpp</a></td><td>ACM：<code>hh:mm hh:mm</code> + <code>n</code> + n 行 <code>cost val cnt</code>（cnt=0 为无限），每组输出一个整数</td></tr><tr><td>宝物筛选 · 单调队列优化</td><td>洛谷 P1776</td><td><a href="../cpp/class075/Code04_BoundedKnapsackWithMonotonicQueue.cpp">Code04_BoundedKnapsackWithMonotonicQueue.cpp</a></td><td>同 Code01</td></tr><tr><td>能成功找零的钱数种类（混合背包）</td><td>POJ 1742 / 洛谷 P10973</td><td><a href="../cpp/class075/Code05_MixedKnapsack.cpp">Code05_MixedKnapsack.cpp</a></td><td>ACM：多组 <code>n m</code>，先 n 个面值、再 n 个数量，<code>0 0</code> 结束</td></tr><tr><td>对拍 / 边界测试</td><td>—</td><td><a href="../cpp/class075/tests.cpp">tests.cpp</a></td><td><code>#define NO_MAIN</code> 后 include 本集全部 cpp，跑暴力对拍 + 最大规模</td></tr></tbody></table>
 <p>约定：原 Java 类名一律保留成同名 <code>struct</code>（<code>Code01_BoundedKnapsack</code> …）；五题都是 ACM 模式，注释里写明「提交时把 struct 名改成 <code>Main</code>」；每个 cpp 的 <code>main</code> 都包在 <code>#ifndef NO_MAIN</code> 里。原 <code>main</code> 的读入循环被抽成 <code>static void run(istream&amp;, ostream&amp;)</code>，<code>main</code> 里只调一行 <code>run(cin, cout)</code>——<strong>循环体逐行照搬</strong>，只是为了 <code>tests.cpp</code> 能直接喂字符串输入，把「解析 + 分组 + 求解」整条链路一起测到。</p>
 <hr>
-<h3>题目1 宝物筛选 · 多重背包不优化枚举（P1776）</h3>
+<h3 id="problem-code01_boundedknapsack">题目1 宝物筛选 · 多重背包不优化枚举（P1776）</h3>
 <p><strong>题目</strong>：n 种货物，背包容量 t，第 i 种的价值 <code>v[i]</code>、重量 <code>w[i]</code>、数量 <code>c[i]</code> 都给出（每种最多拿 <code>c[i]</code> 个，不是无限也不是只能拿一个）。求不超容量时的最大价值。</p>
 <p><strong>思路推导（按原作者代码顺序）</strong>：</p>
 <ol><li>先写<strong>严格位置依赖</strong>的二维版本 <code>compute1</code>。<code>dp[i][j]</code> 表示「只考虑前 i 种货物、容量为 j」时的最大价值。第 i 种货物可以拿 0 个、1 个……最多 <code>c[i]</code> 个，所以：</li></ol>
@@ -50,7 +50,7 @@ a{color:var(--acc)}
 <p><strong>易错点</strong>：</p>
 <ul><li>空间压缩时 <strong>j 必须倒序</strong>，这是唯一一处写反就静默出错的地方（答案会变大，像完全背包）。</li><li>上界要同时受 <code>c[i]</code> 和 <code>j/w[i]</code> 约束，少写一个就会读到负下标。</li><li>原 Java 的 <code>dp</code> 是全局数组，<code>compute2</code> <strong>没有清空</strong>：P1776 只有一组数据所以没事，但多组数据复用同一个 <code>dp</code> 会串答案。C++ 版原样保留这个前提（tests 里调用前手动清零），并在注释里写明。</li><li><code>dp</code> 用 <code>int</code>：原 Java 也是 <code>int</code>，说明题目数据下答案在 32 位内；如果调大 <code>v</code>、<code>c</code> 的量级，这里要换 <code>long long</code>。</li></ul>
 <hr>
-<h3>题目2 宝物筛选 · 二进制分组（P1776）</h3>
+<h3 id="problem-code02_boundedknapsackwithbinarysplitting">题目2 宝物筛选 · 二进制分组（P1776）</h3>
 <p><strong>题目</strong>：同题目1。要求用<strong>二进制分组把多重背包转化成 01 背包</strong>，这是多重背包最常用的模板。</p>
 <p><strong>思路推导（按原作者代码顺序）</strong>：</p>
 <ol><li>朴素做法里最贵的是「第 i 种货物枚举 0..c[i] 个」。二进制分组的想法是：<strong>不用一个个数，而是用若干个「打包好的块」来凑出 0..c[i] 的任意张数</strong>。</li><li>取 <code>k = 1, 2, 4, 8, ...</code>，每次生成一个「k 个第 i 种货物」的新物品：价值 <code>k*value</code>、重量 <code>k*weight</code>，然后 <code>cnt -= k</code>。循环条件 <code>k &lt;= cnt</code>，最后如果 <code>cnt &gt; 0</code>，把剩下的这一小撮再单独打一包。</li><li>为什么能覆盖 <code>0..c</code>？假设 c = 13：分出 1、2、4（剩 6），再补 6，得到 <code>{1,2,4,6}</code>。它们的子集和能拼出 0..13 的所有整数：0..7 用 1/2/4，8..13 用 6 加上 0..7 的某个子集和。一般地，前面 <code>1,2,...,2^(k-1)</code> 能覆盖 <code>0..2^k-1</code>，余数 <code>r = c-(2^k-1) &lt;= 2^k</code>，于是 <code>r + [0, 2^k-1]</code> 覆盖 <code>2^k .. c</code>，两段拼起来正好 <code>0..c</code>。</li><li>PPT 对正确性的说法很精确：<strong>「可能有一些张数情况有重复计算，但是不会漏掉任何一种张数情况，也不会多算任何一种张数情况」</strong>。重复计算指的是不同子集可能凑出同一个张数（比如 1+2 = 3 和单独的 3，但这里没有单独的 3，所以本例不重复；换成别的拆法就可能重复），重复只是多算几次 <code>max</code>，不影响答案；不会多算指的是所有块的张数之和恰好等于 c，任何子集和都 ≤ c，凑不出 <code>c+1</code>。</li><li>分组完，问题变成 m 个「只能拿或不拿」的物品，直接套 <strong>01 背包的空间压缩模板</strong>：外层物品、内层 j 倒序。这就是 <code>compute()</code>。</li><li>复杂度：原来内层是 <code>O(c)</code>，现在每种货物只产生 <code>O(log c)</code> 个物品，总复杂度 <code>O(t · Σ log c_i)</code>，比 <code>O(n·t)</code> 大不了多少，但比不优化快了几个数量级。</li></ol>
@@ -60,7 +60,7 @@ a{color:var(--acc)}
 <p><strong>易错点</strong>：</p>
 <ul><li><strong><code>cnt</code> 在循环里被就地减掉</strong>，循环结束后剩下的 <code>cnt</code> 才是最后那一包；忘了 <code>if (cnt &gt; 0)</code> 就会漏掉一段张数（比如 c=13 只分出 1、2、4、6 才对，漏了就只剩 0..7）。</li><li>每组的价值/重量都要<strong>乘上 k</strong>，只乘一个就错（价值乘了重量没乘，等于白送重量）。</li><li><code>MAXN</code> 要按「分组总数」开，不是按 n 开。原 Java 写的是 1001，如果 n=100、每种个数到 1e5（每组约 17 个块），总块数会到 1700 左右，1001 会越界——<strong>C++ 版把 <code>MAXN</code> 放大到 2001</strong>，这是本集唯一一处改了常量，原因就写在这。</li><li>每次多组数据 <code>compute()</code> 里要 <code>fill(dp, dp+t+1, 0)</code>，这一点原 Java 用 <code>Arrays.fill(dp, 0, t+1, 0)</code> 已经做了，别漏。</li></ul>
 <hr>
-<h3>题目3 观赏樱花（P1833）</h3>
+<h3 id="problem-code03_cherryblossomviewing">题目3 观赏樱花（P1833）</h3>
 <p><strong>题目</strong>：给一个时间区间（例如 <code>07:30 08:00</code>），背包容量就是这段区间的分钟数；n 种货物，每种有花费 <code>cost</code>、价值 <code>val</code>、数量 <code>cnt</code>；<code>cnt == 0</code> 表示这种货物<strong>可以无限选</strong>，<code>cnt &gt; 0</code> 表示最多选 <code>cnt</code> 个。求不超容量时的最大价值。题目保证背包容量 ≤ 1000，每种货物花费 > 0。</p>
 <p><strong>思路推导（按原作者代码顺序）</strong>：</p>
 <ol><li><strong>先把时间换成容量</strong>。读入两个时刻，如果 <code>minute1 &gt; minute2</code> 就向小时借一位：<code>hour2--; minute2 += 60;</code>，然后 <code>t = (hour2-hour1)*60 + minute2 - minute1</code>。（<code>08:50 09:20</code> 和 <code>07:30 08:00</code> 都是 30 分钟，借位这一手必须写对。）</li><li>原注释把两步转化写死了：<strong>「完全背包转化为多重背包，再把多重背包通过二进制分组转化为01背包」</strong>。</li><li>第一步转化：<code>cnt == 0</code>（无限）的货物，用一个足够大的数 <code>ENOUGH = 1001</code> 代替。为什么 1001 就够？因为容量上限是 1000，花费又都 > 0，所以任何一种货物最多也就能拿 1000 个，<code>1001</code> 已经比任何可行张数都大，等价于无限。</li><li>第二步转化：和题目2 完全一样的二进制分组，把每种货物拆成 <code>1,2,4,...,余数</code> 若干块，塞进 <code>v[] / w[]</code>，<code>m</code> 是衍生物品总数。</li><li>最后套 01 背包空间压缩模板，返回 <code>dp[t]</code>。所以这道题本质上是<strong>两个模板的串联</strong>：完全→多重（改一个数），多重→01（二进制分组），01 背包（倒序 j）。</li></ol>
@@ -70,7 +70,7 @@ a{color:var(--acc)}
 <p><strong>易错点</strong>：</p>
 <ul><li><code>ENOUGH</code> 必须<strong>严格大于最大容量</strong>（1000）。取 1000 的话，某种花费为 1 的货物就只能拿 1000 个——恰好在边界上还行，但再小一点（比如 999）就会少算；这里取 1001 是安全的。</li><li>二进制的最后一段：<code>cnt</code> 被 <code>-= k</code> 之后剩下的余数要单独成包，别漏。</li><li>时间解析里冒号要跳过；C++ 用 <code>char colon; in &gt;&gt; colon &gt;&gt; minute1;</code> 比 Java 的「连读两次 token」更直白，效果一样。</li><li><code>m</code> 的上界是「货物种类数 × 每种的块数」，原 Java 开 <code>MAXN = 100001</code>，别按 n 去开。</li><li>花费为 0 的货物在原题里不存在（注释明确写「每一种货物的花费都>0」），所以不用担心 <code>w[i] == 0</code> 让 01 背包的 <code>j &gt;= w[i]</code> 变成死循环——真出现了要先特判。</li></ul>
 <hr>
-<h3>题目4 宝物筛选 · 单调队列优化（P1776）</h3>
+<h3 id="problem-code04_boundedknapsackwithmonotonicqueue">题目4 宝物筛选 · 单调队列优化（P1776）</h3>
 <p><strong>题目</strong>：同题目1。要求把内层「枚举拿几个」的循环用<strong>单调队列</strong>压掉，做到严格的 <code>O(n·t)</code>。</p>
 <p><strong>思路推导（按原作者代码顺序）</strong>：</p>
 <ol><li>把转移写开。设 <code>dp[i][j]</code> 表示前 i 种、容量 j 的最大价值，则</li></ol>
@@ -95,7 +95,7 @@ a{color:var(--acc)}
 <p><strong>易错点</strong>：</p>
 <ul><li>队列里比较的是<strong>指标</strong> <code>dp[j] - j/w*v</code>，不是 <code>dp[j]</code>；直接比 <code>dp[j]</code> 是另一个（错的）贪心。</li><li>弹出队首的条件是 <code>queue[l] == j - w[i]*(c[i]+1)</code>，这个「<code>c+1</code>」来自窗口长度是 <code>c+1</code>（k 取 0..c），写成 <code>c</code> 会少一个。</li><li>空间压缩必须<strong>从右往左</strong>，而且「算完再弹 j」；这两点任一写反都不报错，只是答案错。</li><li>2D 版里局部变量 <code>dp</code> 遮蔽了同名静态成员 <code>dp</code>——Java 和 C++ 里都是合法的，<code>value1</code> 收的是那个局部二维数组；C++ 版原样保留这个遮蔽关系。</li><li>原 Java 的 <code>queue</code> 和 <code>std::queue</code> 同名，但类作用域查找优先，<code>queue[l]</code> 仍然解析成成员数组，编译通过（已实测），所以<strong>没有改名</strong>，保持和 Java 一致。</li></ul>
 <hr>
-<h3>题目5 能成功找零的钱数种类（POJ 1742 / P10973）</h3>
+<h3 id="problem-code05_mixedknapsack">题目5 能成功找零的钱数种类（POJ 1742 / P10973）</h3>
 <p><strong>题目</strong>：n 种货币，第 i 种面值 <code>val[i]</code>、数量 <code>cnt[i]</code>。问 1..m 这些钱数里，有多少个能被手上的货币<strong>恰好凑出</strong>（找零成功）。例：只有面值 3 元、5 张，m = 10，能凑出的只有 3、6、9，答案是 3。</p>
 <p><strong>思路推导（按原作者代码顺序）</strong>：</p>
 <ol><li>这题的 dp 是<strong>布尔</strong>的：<code>dp[j]</code> = 「j 能不能被凑出来」，答案就是 <code>dp[1..m]</code> 里 <code>true</code> 的个数。它同时混了三种模型，所以叫混合背包：</li></ol>

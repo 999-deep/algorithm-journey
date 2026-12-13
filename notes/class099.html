@@ -52,7 +52,7 @@ g++ -std=c++17 -O2 -Wall tests.cpp -o tests &amp;&amp; ./tests</code></pre>
 (a / b) % MOD = ((a % MOD) * inv(b)) % MOD</code></pre>
 <p>道理：费马小定理 <code>b^(MOD-1) ≡ 1 (mod MOD)</code>，两边乘 <code>b^(-1)</code> 得 <code>b^(MOD-2) ≡ b^(-1)</code>，所以 <code>b^(MOD-2)</code> 就是逆元。题目数据一定满足上面三条，所以不用在代码里判。课件还拿 <code>(10/5)%3</code> 验证了一遍：<code>5^(3-2)%3 = 2</code>，<code>((10%3)*2)%3 = 2</code>，对上了。</p>
 <hr>
-<h3>2. 题目 1：单个除数求逆元</h3>
+<h3 id="problem-code01_inversesingle">2. 题目 1：单个除数求逆元</h3>
 <p><strong>题意</strong>：给 <code>a</code>、<code>b</code>、质数 <code>mod</code>，求 <code>(a/b) % mod</code>，要求 <code>a/b</code> 整除、<code>b</code> 与 <code>mod</code> 互质。用对数器把「直接整除」和「乘逆元」两种写法对起来。</p>
 <p><strong>推导</strong>：上面第 1 节就是全部推导，本节只把它落成代码。</p>
 <ul><li><code>compute1</code>：<code>(a / b) % mod</code>。这是<strong>对照答案</strong>，只有 <code>a/b</code> 真能整除时才对，而且它不能推广——一旦中间结果取了余，整除关系就破坏了。</li><li><code>compute2</code>：<code>inv = power(b, mod-2, mod)</code>，返回 <code>((a % mod) * inv) % mod</code>。</li><li><code>power</code>：乘法快速幂，<code>O(log n)</code>，每一步乘完立刻 <code>% mod</code>（同余原理，见 041）。</li></ul>
@@ -61,7 +61,7 @@ g++ -std=c++17 -O2 -Wall tests.cpp -o tests &amp;&amp; ./tests</code></pre>
 <p><strong>易错点</strong>：</p>
 <ul><li><code>mod = 2</code> 时指数是 <code>0</code>，<code>power</code> 返回 1，此时唯一的 <code>b</code> 只能是奇数，结论仍成立（测试里覆盖了）。</li><li>中间乘法必须走 <code>long long</code>：<code>a % mod</code> 最大约 <code>1e9</code>，逆元也接近 <code>1e9</code>，相乘约 <code>1e18</code>，<code>int</code> 直接炸。</li><li><code>a</code> 本身可以是 <code>long long</code> 量级（<code>main</code> 里 <code>a = 67312 * 3671613 ≈ 2.47e11</code>），所以参数类型不能省成 <code>int</code>。</li></ul>
 <hr>
-<h3>3. 连续数字逆元的线性递推（题目 2，洛谷 P3811）</h3>
+<h3 id="problem-code02_inverseserial">3. 连续数字逆元的线性递推（题目 2，洛谷 P3811）</h3>
 <p><strong>题意</strong>：给定 <code>n</code>、质数 <code>p</code>（<code>1 &lt;= n &lt;= 3*10^6</code>，<code>n &lt; p &lt; 20000528</code>），求 <code>1 ~ n</code> 每个整数在模 <code>p</code> 下的乘法逆元，一行一个。</p>
 <p><strong>推导（这是本集唯一「可以自己推」的公式）</strong>：对每个 <code>i</code>（<code>2 &lt;= i &lt;= n</code>），把 <code>p</code> 写成 <code>p = k*i + r</code>，其中 <code>k = p / i</code>、<code>r = p % i</code>，显然 <code>0 &lt;= r &lt; i</code>。于是</p>
 <pre><code>k*i + r ≡ 0 (mod p)</code></pre>
@@ -77,7 +77,7 @@ g++ -std=c++17 -O2 -Wall tests.cpp -o tests &amp;&amp; ./tests</code></pre>
 <p><strong>易错点 / 卡常</strong>：</p>
 <ul><li>本题<strong>卡常数很严重</strong>（课件原话：一般题不会这么卡）。3e6 次输出必须用快读快写，<code>cin/cout</code> 关同步也偏慢，所以照原 Java 的 <code>FastReader</code> / <code>FastWriter</code> 思路写了缓冲区版本。</li><li><code>(long long) inv[p % i] * (p / i)</code> 最大约 <code>1e9 * 1e9 = 1e18</code>，<code>long long</code> 够；用 <code>int</code> 会溢出成负数，答案直接乱。</li><li><code>p - x % p</code> 当 <code>x % p == 0</code> 时会得到 <code>p</code> 而不是 0；本题 <code>1 &lt;= i &lt; p</code> 保证逆元非 0，不会出现这个退化。</li><li>递推要求 <code>p</code> 是质数（题目已保证），否则 <code>inv[p % i]</code> 未必存在。</li><li>不要把 <code>inv</code> 开成 <code>vector</code> 反复扩容，静态数组最稳（<code>inline static</code> 见第 9 节）。</li></ul>
 <hr>
-<h3>4. 连续阶乘逆元 + 组合数（题目 3）</h3>
+<h3 id="problem-code03_inversefactorial">4. 连续阶乘逆元 + 组合数（题目 3）</h3>
 <p><strong>题意</strong>：实现 <code>C(n,m) % 1000000007</code>，<code>0 &lt;= m &lt;= n &lt;= 1000</code>。要求写两个版本互相对拍：<code>c1</code> 用大整数精确算，<code>c2</code> 用「阶乘表 + 阶乘逆元表」。</p>
 <p><strong>推导</strong>：</p>
 <p>先建阶乘表 <code>fac[i] = i! % MOD</code>，<code>fac[0] = 1</code>。如果对每个 <code>i</code> 都求一次 <code>fac[i]^(MOD-2)</code>，是 <code>O(n log MOD)</code>；课件给的是<strong>从右往左</strong>的线性递推：</p>
@@ -104,7 +104,7 @@ inv[i] = (i + 1) * inv[i + 1] % MOD</code></pre>
 }</code></pre>
 <p>题目 4、5 是<strong>打表查询型</strong>：先把「宽条件」的所有答案打成 <code>dp</code> 表，查询时再拿容斥的 15（或 <code>2^k-1</code>）项去修正，做到 <code>O(1)</code> 查询。题目 6 是<strong>公式化简型</strong>：容斥直接展开成一个求和式，连表都不用打。</p>
 <hr>
-<h3>6. 题目 4：最大公约数为 1 的子序列数量（CF803F）</h3>
+<h3 id="problem-code04_numberofsubsetgcdk">6. 题目 4：最大公约数为 1 的子序列数量（CF803F）</h3>
 <p><strong>题意</strong>：给长度 <code>n</code> 的正数数组（<code>1 &lt;= n, nums[i] &lt;= 1e5</code>），返回有多少个<strong>非空子序列</strong>的最大公约数恰好是 1，答案 <code>% 1000000007</code>。扩展：最大公约数恰好为 <code>k</code> 的数量。</p>
 <p><strong>推导</strong>：直接枚举子序列不可能（<code>2^n</code>）。关键是把「gcd 恰好等于 i」换成「所有元素都是 i 的倍数」这个<strong>宽条件</strong>，再用容斥扣掉 gcd 是 <code>2i, 3i, ...</code> 的。</p>
 <p>设 <code>cnt[v]</code> 是数值 <code>v</code> 出现的次数，<code>c_i = Σ_{j 是 i 的倍数} cnt[j]</code>（值域里能被 <code>i</code> 整除的元素个数）。那么「所有元素都是 <code>i</code> 的倍数」的非空子序列数量是 <code>2^{c_i} - 1</code>（每个元素选或不选，去掉空集）。这些子序列的 gcd 一定是 <code>i</code> 的某个倍数，于是</p>
@@ -117,7 +117,7 @@ inv[i] = (i + 1) * inv[i + 1] % MOD</code></pre>
 <p><strong>易错点</strong>：</p>
 <ul><li>必须<strong>从大到小</strong>枚举 <code>i</code>，否则 <code>dp[2i]</code> 还没算，减出来是错的。</li><li><code>2^{c_i} - 1</code> 要写成 <code>(pow2[c] - 1 + MOD) % MOD</code>，C++ 的 <code>%</code> 对负数返回负值。</li><li><code>c_i</code> 最大是 <code>n = 1e5</code>，<code>pow2</code> 表要开到 <code>LIMIT</code>；如果 <code>n</code> 超过 <code>LIMIT</code> 会越界（题目保证不会）。</li><li><code>c_i = 0</code> 时 <code>2^0 - 1 = 0</code>，<code>dp[i]</code> 为 0，正确（没有元素可选）；但注意这时不能把「空集」算进去。</li><li><strong>原版没有清空 <code>cnt</code></strong>：<code>while (in.nextToken() != TT_EOF)</code> 是多组读法，第二组会带着第一组的计数。本题官方只有一组数据所以碰不到，C++ 版每组开始 <code>fill(cnt, 0)</code> 补上了，注释里写明了。</li></ul>
 <hr>
-<h3>7. 题目 5：多次查询购买方法（洛谷 P1450）</h3>
+<h3 id="problem-code05_numberofbuyway">7. 题目 5：多次查询购买方法（洛谷 P1450）</h3>
 <p><strong>题意</strong>：4 种硬币面值 <code>v0~v3</code> 固定（<code>&lt;= 1e5</code>），有 <code>n &lt;= 1000</code> 次查询，每次给 4 种硬币的持有量 <code>c0~c3</code> 和要花掉的钱 <code>s</code>，问恰好花掉 <code>s</code> 元的方法数（硬币组合，不看顺序）。</p>
 <p><strong>推导</strong>：先不管数量限制，做<strong>完全背包</strong>（074）：</p>
 <pre><code>dp[0] = 1
@@ -134,7 +134,7 @@ for i in 0..3:
 <p><strong>易错点</strong>：</p>
 <ul><li><strong>完全背包的循环顺序</strong>：物品在外、金额正序在内，才是「组合」；金额在外会数成「排列」，答案偏大（<code>tests.cpp</code> 一开始就踩过这个坑，参考实现写反过一次）。</li><li><code>dp</code> <strong>不取模</strong>：本题答案本身可以到 <code>1e13</code> 量级（<code>long long</code> 装得下），取模反而错。</li><li><code>t &lt; 0</code> 必须跳过——钱不够扣，说明这个交事件根本不可能发生。</li><li><code>dp[0] = 1</code> 是累加起点；<strong>多组数据必须清空</strong> <code>dp</code>（原版只 build 一次，靠 <code>dp</code> 初值为 0；C++ 版在 <code>build()</code> 开头 <code>fill(dp, 0)</code>，注释写明）。</li><li><code>value[j] * (cnt[j] + 1)</code> 要用 <code>long long</code>，<code>1e5 * 1e5 = 1e10</code> 超 <code>int</code>。</li></ul>
 <hr>
-<h3>8. 题目 6：播放列表的数量（力扣 920）</h3>
+<h3 id="problem-code06_numberofmusicplaylists">8. 题目 6：播放列表的数量（力扣 920）</h3>
 <p><strong>题意</strong>：<code>n</code> 首不同的歌，排长度 <code>l</code> 的播放列表，要求 ① 每首至少播一次；② 同一首歌再次播放前，已经播过<strong>其他 <code>k</code> 首</strong>歌。返回方案数 <code>% 1e9+7</code>。约束 <code>0 &lt;= k &lt; n &lt;= l &lt;= 100</code>。</p>
 <p><strong>先翻译规则 ②</strong>：同一首歌两次出现的位置至少隔 <code>k</code> 个位置，即上一次出现在 <code>p</code>、这次在 <code>q</code>，则 <code>q - p - 1 &gt;= k</code>。</p>
 <p><strong>标准 DP（可推，作为对拍基准）</strong>：令 <code>dp[i][j]</code> = 长度 <code>i</code>、已经出现过 <code>j</code> 首不同歌的列表数。第 <code>i</code> 个位置要么放一首新歌（<code>n - (j-1)</code> 种选法），要么放一首旧歌——旧歌有 <code>j</code> 首，但最近 <code>k</code> 个位置里的歌不能放，能放的是 <code>max(0, j - k)</code> 首：</p>

@@ -32,7 +32,7 @@ a{color:var(--acc)}
 <table><thead><tr><th>题目</th><th>平台 / 题号</th><th>C++ 文件</th><th>输入输出</th></tr></thead><tbody><tr><td>斐波那契数（四个版本）</td><td>LeetCode 509</td><td><a href="../cpp/class066/Code01_FibonacciNumber.cpp">Code01_FibonacciNumber.cpp</a></td><td>LeetCode 函数 <code>fib1/2/3/4(n)</code>；demo main 读 <code>n</code>，输出 <code>fib4(n)</code></td></tr><tr><td>最低票价（三个版本）</td><td>LeetCode 983</td><td><a href="../cpp/class066/Code02_MinimumCostForTickets.cpp">Code02_MinimumCostForTickets.cpp</a></td><td>LeetCode 函数 <code>mincostTickets1/2/3(days, costs)</code>；demo main 读 <code>n</code>、<code>costs</code> 三个数、<code>n</code> 个旅行日</td></tr><tr><td>解码方法（四个版本）</td><td>LeetCode 91</td><td><a href="../cpp/class066/Code03_DecodeWays.cpp">Code03_DecodeWays.cpp</a></td><td>LeetCode 函数 <code>numDecodings1/2/3/4(s)</code>；demo main 读一个数字串</td></tr><tr><td>解码方法 II（四个版本）</td><td>LeetCode 639</td><td><a href="../cpp/class066/Code04_DecodeWaysII.cpp">Code04_DecodeWaysII.cpp</a></td><td>LeetCode 函数 <code>numDecodings1/2/3/4(s)</code>；demo main 读一个含 <code>*</code> 的串</td></tr><tr><td>丑数 II</td><td>LeetCode 264</td><td><a href="../cpp/class066/Code05_UglyNumberII.cpp">Code05_UglyNumberII.cpp</a></td><td>LeetCode 函数 <code>nthUglyNumber(n)</code>；demo main 读 <code>n</code></td></tr><tr><td>最长有效括号</td><td>LeetCode 32</td><td><a href="../cpp/class066/Code06_LongestValidParentheses.cpp">Code06_LongestValidParentheses.cpp</a></td><td>LeetCode 函数 <code>longestValidParentheses(s)</code>；demo main 读括号串</td></tr><tr><td>环绕字符串中唯一的子字符串</td><td>LeetCode 467</td><td><a href="../cpp/class066/Code07_UniqueSubstringsWraparoundString.cpp">Code07_UniqueSubstringsWraparoundString.cpp</a></td><td>LeetCode 函数 <code>findSubstringInWraproundString(s)</code>；demo main 读字符串</td></tr><tr><td>不同的子序列 II</td><td>LeetCode 940</td><td><a href="../cpp/class066/Code08_DistinctSubsequencesII.cpp">Code08_DistinctSubsequencesII.cpp</a></td><td>LeetCode 函数 <code>distinctSubseqII(s)</code>；demo main 读字符串</td></tr><tr><td>对拍 / 边界测试</td><td>—</td><td><a href="../cpp/class066/tests.cpp">tests.cpp</a></td><td><code>#define NO_MAIN</code> 后 include 本集全部 cpp，跑暴力对拍 + 最大规模</td></tr></tbody></table>
 <p>约定：原 Java 类名一律保留成同名 <code>struct</code>，LeetCode 题在文件头注释里写明「提交时把 struct 名改成 <code>Solution</code>」；每个 cpp 的 <code>main</code> 都包在 <code>#ifndef NO_MAIN</code> 里，既能单独编译成 exe 自测，又能在 <code>tests.cpp</code> 里被屏蔽。</p>
 <hr>
-<h3>题目1 斐波那契数（LeetCode 509）</h3>
+<h3 id="problem-code01_fibonaccinumber">题目1 斐波那契数（LeetCode 509）</h3>
 <p><strong>题目</strong>：<code>F(0) = 0</code>，<code>F(1) = 1</code>，<code>F(n) = F(n-1) + F(n-2)</code>，求 <code>F(n)</code>，<code>0 &lt;= n &lt;= 30</code>。</p>
 <p><strong>思路推导（按原作者代码顺序，四个版本依次递进）</strong>：</p>
 <ol><li><code>fib1 → f1</code>：最直接的递归。<code>i == 0</code> 返回 0，<code>i == 1</code> 返回 1，否则 <code>f1(i-1) + f1(i-2)</code>。递归树是一棵二叉展开，<code>F(n)</code> 被重复算了指数次，<code>n = 30</code> 时约 160 万次调用还能忍，<code>n = 50</code> 就废了。<strong>原作者的注释特意点了「最优解是矩阵快速幂，O(log n)，本节课不涉及」——这一点要在脑子里挂住：本题 dp 只是把 O(2^n) 降到 O(n)，并不是理论最优。</strong></li><li><code>fib2 → f2</code>：<strong>记忆化搜索</strong>。开一个长度 <code>n+1</code> 的表，全部填 <code>-1</code> 表示没算过；<code>f2</code> 进来先查表，查到就返回，算完写回。递归结构一字未改，只是把重复子问题「剪」掉了，每个 <code>i</code> 只真正算一次。这就是「从顶到底的动态规划」。</li><li><code>fib3</code>：<strong>严格位置依赖的 dp</strong>。既然 <code>dp[i]</code> 只依赖 <code>dp[i-1]</code> 和 <code>dp[i-2]</code>，就没人需要递归了，从 <code>i = 2</code> 往后推即可。<code>n = 0/1</code> 要单独返回，因为 <code>dp[1] = 1</code> 这个初始化只对 <code>n &gt;= 1</code> 成立。</li><li><code>fib4</code>：<strong>空间压缩</strong>。滚动两个变量 <code>lastLast / last</code>，每步 <code>cur = lastLast + last</code> 然后整体后移。<code>dp</code> 数组其实只用到了最后两项。</li></ol>
@@ -42,7 +42,7 @@ a{color:var(--acc)}
 <p><strong>易错点</strong>：</p>
 <ul><li><code>n = 0</code> 和 <code>n = 1</code> 必须先判，否则 <code>dp[1] = 1</code> 的初始化在 <code>n = 0</code> 时就越界。</li><li><code>F(45) = 1134903170</code> 还在 <code>int</code> 内，<code>F(46) = 1836311903</code> 也还没超，但 <code>F(47)</code> 就溢出了；本题 <code>n &lt;= 30</code>，<code>int</code> 足够，换题就不一定。</li></ul>
 <hr>
-<h3>题目2 最低票价（LeetCode 983）</h3>
+<h3 id="problem-code02_minimumcostfortickets">题目2 最低票价（LeetCode 983）</h3>
 <p><strong>题目</strong>：<code>days</code> 升序给出这一年要出行的日子（1..365），三种通行证分别管 1 / 7 / 30 天，价格 <code>costs[0..2]</code>，求覆盖所有出行日的最低花费。</p>
 <p><strong>思路推导（按原作者代码顺序）</strong>：</p>
 <ol><li><code>mincostTickets1 → f1(days, costs, i)</code>：含义是「从第 <code>i</code> 场旅行开始，后面全搞定最少花多少钱」。站在 <code>i</code> 这场旅行上，三种票都必须<strong>从 <code>days[i]</code> 这天买</strong>才算不浪费（早买只会少覆盖），于是枚举 <code>k = 0..2</code>：买 <code>k</code> 号票能一直管到 <code>days[i] + durations[k] - 1</code>，用一个 <code>while</code> 把 <code>j</code> 推到第一场「管不到」的旅行，答案就是 <code>costs[k] + f1(..., j)</code> 的最小值。</li><li>原作者的注释值得抄下来：<strong>「因为方案2持续的天数最多，30天，所以 while 循环最多执行 30 次，枚举行为可以认为是 O(1)」</strong>。这句话是本题复杂度的全部依据——<code>j</code> 不是从头扫，而是接着上一个 <code>k</code> 的位置继续往右，三个 <code>k</code> 加起来最多推 30 格。</li><li><code>mincostTickets2 → f2</code>：加记忆化。<code>dp</code> 长度是 <code>days.length</code>（按「第几场旅行」而不是「第几天」），初值填 <code>Integer.MAX_VALUE</code>，因为这题的最小花费不可能是负数，用 <code>MAX_VALUE</code> 当「没算过」的哨兵最省事。</li><li><code>mincostTickets3</code>：严格位置依赖。<code>dp[i]</code> 依赖的 <code>dp[j]</code> 一定满足 <code>j &gt; i</code>，所以<strong>从右往左</strong>填；<code>dp[n] = 0</code> 表示没有旅行了。这里原 Java 用了类上的静态数组 <code>dp[MAXN]</code>（<code>MAXN = 366</code>）并且 <code>Arrays.fill(dp, 0, n + 1, MAX_VALUE)</code> 只清 <code>0..n</code>。</li></ol>
@@ -54,7 +54,7 @@ dp[i] = min over k of ( costs[k] + dp[j(k)] )</code></pre>
 <p><strong>易错点</strong>：</p>
 <ul><li><strong>不要按「第几天」开 365 的 dp</strong>，那样要么多一层「今天走不走」的判断，要么白白多算 365 个位置。按「第几场旅行」压缩状态，是本题第一个关键决定。</li><li><code>while</code> 的条件是 <code>days[i] + durations[k] &gt; days[j]</code>，即「第 <code>j</code> 天还被这张票覆盖」，取反写 <code>&gt;=</code> 就会少覆盖一天。</li><li>静态 <code>dp</code> 数组跨调用不会自动清零，C++ 里必须每次显式重置 <code>dp[0..n]</code>（见「移植要点」）。</li></ul>
 <hr>
-<h3>题目3 解码方法（LeetCode 91）</h3>
+<h3 id="problem-code03_decodeways">题目3 解码方法（LeetCode 91）</h3>
 <p><strong>题目</strong>：<code>'A'..'Z'</code> 对应 <code>&quot;1&quot;..&quot;26&quot;</code>，给只含数字的非空串 <code>s</code>，返回解码方案数；<code>&quot;06&quot;</code> 这种带前导 0 的分组非法。</p>
 <p><strong>思路推导（按原作者代码顺序）</strong>：</p>
 <ol><li><code>numDecodings1 → f1(s, i)</code>：含义是「<code>s[i..]</code> 有多少种有效转化」。分类讨论只有两支：</li></ol>
@@ -70,7 +70,7 @@ dp[i] = dp[i+1] + dp[i+2]                    , 双位合法（&lt;= 26 且 i+1 &
 <p><strong>易错点</strong>：</p>
 <ul><li>双位判断只看 <code>&lt;= 26</code>，<strong>不用额外判 <code>&gt;= 10</code></strong>：因为 <code>s[i] != '0'</code> 已经保证了首位非零，<code>&quot;10&quot;</code> 这种是合法的（10 对应 <code>'J'</code>）。</li><li>别把 <code>dp[i]</code> 初值写成 1。只有 <code>s[i] != '0'</code> 时才是 <code>dp[i+1]</code>；<code>'0'</code> 位置必须是 0。</li><li>本题答案保证在 32 位内，所以 <code>int</code> 不会溢出；但 <code>&quot;1&quot; * 100</code> 这种输入的真实答案远超 <code>int</code>，题目是用「保证答案在 32 位内」把这类数据排除掉的，写测试时别自己造这种数据。</li></ul>
 <hr>
-<h3>题目4 解码方法 II（LeetCode 639）</h3>
+<h3 id="problem-code04_decodewaysii">题目4 解码方法 II（LeetCode 639）</h3>
 <p><strong>题目</strong>：在 91 题基础上允许 <code>'*'</code>，<code>'*'</code> 可代表 <code>'1'..'9'</code> 任意一个数字（不含 0），求方案数对 <code>1000000007</code> 取模。</p>
 <p><strong>思路推导（按原作者代码顺序）</strong>：</p>
 <ol><li><code>numDecodings1 → f1</code>：结构与 91 题完全一致，只是「单转」要乘上 <code>s[i] == '*' ? 9 : 1</code>，「双转」要把 <code>s[i]</code>、<code>s[i+1]</code> 是不是 <code>'*'</code> 分成四种情况。原作者把四种情况一条条写开，注释就是推导本身：</li></ol>
@@ -85,7 +85,7 @@ dp[i] = dp[i+1] + dp[i+2]                    , 双位合法（&lt;= 26 且 i+1 &
 <p><strong>易错点</strong>：</p>
 <ul><li>取模下的减法要用 <code>(a - b + mod) % mod</code>，本题只有加法，但 940 题（题目8）会踩到。</li><li><code>s[i+1] &lt;= '6'</code> 这种<strong>字符比较</strong>不能写成 <code>s[i+1] - '0' &lt;= 6 &amp;&amp; ...</code> 之外的花样，直接比字符更安全。</li><li><code>'0'</code> 单独出现时整段直接 0，不要还去算双位。</li></ul>
 <hr>
-<h3>题目5 丑数 II（LeetCode 264）</h3>
+<h3 id="problem-code05_uglynumberii">题目5 丑数 II（LeetCode 264）</h3>
 <p><strong>题目</strong>：丑数是只含质因数 2、3、5 的正整数，求第 <code>n</code> 个丑数。</p>
 <p><strong>思路推导</strong>：</p>
 <ol><li>这题不是「递归改 dp」，而是<strong>按生成顺序推</strong>：任何一个丑数都能写成 <code>2^a * 3^b * 5^c</code>，而「下一个丑数」一定是若干个「已有丑数乘 2 / 乘 3 / 乘 5」里最小的那个。</li><li>于是维护三个指针 <code>i2 / i3 / i5</code>，分别表示「还没被乘 2 / 3 / 5 用到的最早丑数下标」。每轮取 <code>a = dp[i2]*2</code>、<code>b = dp[i3]*3</code>、<code>c = dp[i5]*5</code>，<code>cur = min(a,b,c)</code> 就是下一个丑数。</li><li><strong>哪个指针算出来的值等于 <code>cur</code>，哪个就后移</strong>——三个 <code>if</code> 是并列的，不是 <code>else if</code>。因为 6 既等于 <code>dp[i2]*2</code> 也等于 <code>dp[i3]*3</code>，两个指针都得往前走，否则 6 会被重复生成。这就是本题唯一的去重手段。</li><li>原 Java 的 <code>dp</code> 从下标 1 开始用（<code>dp[1] = 1</code>），<code>dp[0]</code> 空着，循环从 <code>i = 2</code> 到 <code>n</code>。<code>n = 1</code> 时循环不执行，直接返回 <code>dp[1] = 1</code>。</li></ol>
@@ -95,7 +95,7 @@ dp[i] = dp[i+1] + dp[i+2]                    , 双位合法（&lt;= 26 且 i+1 &
 <p><strong>易错点</strong>：</p>
 <ul><li>三个 <code>if</code> 写成 <code>if / else if</code> 会漏掉重复值，答案偏大。</li><li><code>dp</code> 是 1-indexed，<code>vector&lt;int&gt; dp(n + 1)</code> 别写小。</li><li>第 1690 个丑数是 <code>2123366400</code>，<strong>还在 <code>int</code> 内</strong>（<code>&lt; 2^31</code>），但再往后就溢出，题目卡在 1690 正是因为这个。</li></ul>
 <hr>
-<h3>题目6 最长有效括号（LeetCode 32）</h3>
+<h3 id="problem-code06_longestvalidparentheses">题目6 最长有效括号（LeetCode 32）</h3>
 <p><strong>题目</strong>：给只含 <code>'('</code>、<code>')'</code> 的串，求最长「格式正确且连续」的括号子串长度。</p>
 <p><strong>思路推导（按原作者代码顺序）</strong>：</p>
 <ol><li>原作者的状态定义非常关键：<code>dp[i]</code> = <strong>必须以 <code>i</code> 位置字符结尾</strong>的情况下，往左整体有效的最大长度。这比「前 <code>i</code> 个字符里的最长」更好推，因为「以 <code>i</code> 结尾」才能把 <code>i</code> 和 <code>i-1</code> 联系起来。</li><li><code>s[i] == '('</code> 时 <code>dp[i] = 0</code>，以左括号结尾不可能有效。</li><li><code>s[i] == ')'</code> 时，先跳过「<code>i-1</code> 那段已经有效的部分」，找到可能与它配对的位置 <code>p = i - dp[i-1] - 1</code>。原作者用两行注释画了位置关系：</li></ol>
@@ -113,7 +113,7 @@ dp[i] = 0                                          , 其它</code></pre>
 <p><strong>易错点</strong>：</p>
 <ul><li><code>p</code> 可能越界成负数，必须 <code>p &gt;= 0</code> 再取 <code>s[p]</code>。</li><li>别忘 <code>+ dp[p-1]</code>，这是「两段有效括号拼接」的情形，<code>&quot;()(())&quot;</code>、<code>&quot;()()&quot;</code> 都靠它。</li><li><code>dp[i-1]</code> 是「以 <code>i-1</code> 结尾」的长度，不是「前 <code>i-1</code> 个里的最长」，搞混就全错。</li></ul>
 <hr>
-<h3>题目7 环绕字符串中唯一的子字符串（LeetCode 467）</h3>
+<h3 id="problem-code07_uniquesubstringswraparoundstring">题目7 环绕字符串中唯一的子字符串（LeetCode 467）</h3>
 <p><strong>题目</strong>：<code>base</code> 是 <code>&quot;abc...z&quot;</code> 无限环绕的串，求 <code>s</code> 中有多少个<strong>不同</strong>的非空子串也在 <code>base</code> 中出现。</p>
 <p><strong>思路推导（按原作者代码顺序）</strong>：</p>
 <ol><li>先把字符转成 <code>0..25</code>：<code>s[i] = str[i] - 'a'</code>。</li><li>观察 <code>base</code> 的结构：它里面任何一个长度 <code>L</code>、首字母为 <code>c</code> 的子串都是同一根字符串（<code>c, c+1, c+2, ...</code> 循环）。所以「<code>s</code> 的某个子串在 <code>base</code> 里」等价于——<strong>这个子串的相邻字符每一步都满足「后继」关系</strong>：<code>(pre == 25 &amp;&amp; cur == 0) || pre + 1 == cur</code>（<code>z</code> 后面接 <code>a</code> 也算）。</li><li>进一步，<code>base</code> 的子串由 <code>(首字母, 长度)</code> 唯一确定。于是统计「不同的」就变成：<strong>对每个字母 <code>c</code>，记下以它开头的最长合法子串长度 <code>dp[c]</code>，答案就是 <code>sum(dp[c])</code></strong>——因为以 <code>c</code> 开头的合法子串，长度 1..dp[c] 都能取到，且互不相同。</li><li>代码里 <code>dp</code> 是「以某个字母<strong>结尾</strong>」的视角：维护当前连续段长度 <code>len</code>，遇到合法后继 <code>len++</code>，否则 <code>len = 1</code>；然后 <code>dp[cur] = max(dp[cur], len)</code>。两种视角等价：以 <code>c</code> 结尾长度为 <code>len</code> 的段，也就是以 <code>c-len+1</code> 开头的段，同一批串被数了正好一次。</li><li>原 Java 里 <code>dp[s[0]] = 1</code> 先把首字符放进去，循环从 <code>i = 1</code> 开始，<code>len</code> 初值 1。</li></ol>
@@ -123,7 +123,7 @@ dp[i] = 0                                          , 其它</code></pre>
 <p><strong>易错点</strong>：</p>
 <ul><li><strong><code>z → a</code> 必须单独判</strong>：<code>pre + 1 == cur</code> 在 <code>pre = 25, cur = 0</code> 时是 <code>26 == 0</code>，不成立，漏判就少算一整类。</li><li>不要用 <code>set&lt;string&gt;</code> 去重，<code>n = 10^5</code> 时候选子串数量是 <code>O(n^2)</code> 级别的，必炸；<code>(首字母, 长度)</code> 这个观察才是正解。</li><li>答案可能到百万级（全循环串约 <code>26 * n</code>），但在 <code>int</code> 内，<code>n = 10^5</code> 时约 2.6e6。</li></ul>
 <hr>
-<h3>题目8 不同的子序列 II（LeetCode 940）</h3>
+<h3 id="problem-code08_distinctsubsequencesii">题目8 不同的子序列 II（LeetCode 940）</h3>
 <p><strong>题目</strong>：求 <code>s</code> 的不同非空子序列个数，对 <code>1000000007</code> 取模。</p>
 <p><strong>思路推导（按原作者代码顺序）</strong>：</p>
 <ol><li>设 <code>all</code> = 目前「不同的子序列个数，含空串」。每读进一个字符 <code>x</code>，把它接到<strong>每个已有子序列</strong>后面，就得到 <code>all</code> 个新串——但其中「原本就以 <code>x</code> 结尾的那些子序列再接一个 <code>x</code>」是重复的，重复个数恰好是 <code>cnt[x]</code>。</li><li>所以新增量 <code>newAdd = all - cnt[x]</code>（原作者写成 <code>(all - cnt[x] + mod) % mod</code> 防负数），然后 <code>cnt[x] += newAdd</code>、<code>all += newAdd</code>。<strong>这就是去重的全部机制：每个字母只维护「以它结尾的不同子序列数」，重复只可能发生在同一个结尾字母上。</strong></li><li>初始化 <code>all = 1</code> 代表空串，<code>cnt[26]</code> 全 0。最后答案 <code>all - 1</code>（去掉空串），再补一次 <code>+mod % mod</code> 防止 <code>all</code> 恰好是 0 的情况。</li><li>原 Java 用 <code>int[] cnt</code> + <code>int all</code>，靠 <code>% mod</code> 保证不溢出；C++ 里我把 <code>cnt</code>、<code>all</code>、<code>newAdd</code> 都换成 <code>long long</code>，原因见「移植要点」。</li></ol>

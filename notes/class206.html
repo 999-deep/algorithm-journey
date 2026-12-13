@@ -32,7 +32,7 @@ a{color:var(--acc)}
 <h3>文件索引</h3>
 <table><thead><tr><th>题目</th><th>平台 / 题号</th><th>C++ 文件</th><th>输入输出</th></tr></thead><tbody><tr><td>射击场（替罪羊重构版）</td><td>洛谷 CF44G</td><td><a href="../cpp/class206/Code01_ShootingGallery1.cpp">Code01_ShootingGallery1.cpp</a></td><td>ACM：<code>n</code> / <code>n</code> 行 <code>l r d u z</code> / <code>m</code> / <code>m</code> 行 <code>x y</code></td></tr><tr><td>射击场（原 C++ 版）</td><td>洛谷 CF44G</td><td><a href="../cpp/class206/Code01_ShootingGallery2.cpp">Code01_ShootingGallery2.cpp</a></td><td>同上（<code>nth_element</code> 建树，其余逻辑一致）</td></tr><tr><td>摄像头的修改和查询（Java 翻译）</td><td>洛谷 P11716</td><td><a href="../cpp/class206/Code02_CameraRelocationAndQueries1.cpp">Code02_CameraRelocationAndQueries1.cpp</a></td><td>ACM：<code>n m a b</code> / <code>n</code> 行 <code>x y z</code> / <code>m</code> 行操作</td></tr><tr><td>摄像头的修改和查询（原 C++ 版）</td><td>洛谷 P11716</td><td><a href="../cpp/class206/Code02_CameraRelocationAndQueries2.cpp">Code02_CameraRelocationAndQueries2.cpp</a></td><td>同上</td></tr><tr><td>四维偏序最长链（Java 翻译）</td><td>洛谷 P3769</td><td><a href="../cpp/class206/Code03_4DPartialOrder1.cpp">Code03_4DPartialOrder1.cpp</a></td><td>ACM：<code>n</code> / <code>n</code> 行 <code>a b c d</code> → 最长链长度</td></tr><tr><td>四维偏序最长链（原 C++ 版）</td><td>洛谷 P3769</td><td><a href="../cpp/class206/Code03_4DPartialOrder2.cpp">Code03_4DPartialOrder2.cpp</a></td><td>同上</td></tr><tr><td>崂山白花蛇草水（Java 翻译）</td><td>LOJ 6016 / 洛谷 P4848</td><td><a href="../cpp/class206/Code04_LaoshanBaihua1.cpp">Code04_LaoshanBaihua1.cpp</a></td><td>ACM：<code>n q</code> / <code>1 a b v</code>、<code>2 a b c d k</code>（参数全部 <code>^ lastAns</code>）</td></tr><tr><td>崂山白花蛇草水（原 C++ 版）</td><td>LOJ 6016 / 洛谷 P4848</td><td><a href="../cpp/class206/Code04_LaoshanBaihua2.cpp">Code04_LaoshanBaihua2.cpp</a></td><td>同上</td></tr><tr><td>弹跳（Java 翻译）</td><td>洛谷 P5471</td><td><a href="../cpp/class206/Code05_Jump1.cpp">Code05_Jump1.cpp</a></td><td>ACM：<code>n m w h</code> / <code>n</code> 行坐标 / <code>m</code> 行 <code>p t l r d u</code></td></tr><tr><td>弹跳（原 C++ 版）</td><td>洛谷 P5471</td><td><a href="../cpp/class206/Code05_Jump2.cpp">Code05_Jump2.cpp</a></td><td>同上</td></tr></tbody></table>
 <hr>
-<h3>一、射击场（Code01_ShootingGallery）</h3>
+<h3 id="problem-code01_shootinggallery1">一、射击场（Code01_ShootingGallery）</h3>
 <p><strong>题意</strong>：<code>n</code> 个靶子是矩形（<code>x∈[l,r]</code>、<code>y∈[d,u]</code>），另有深度 <code>z</code>。<code>m</code> 发子弹给坐标 <code>(x,y)</code>，沿 z 轴向前飞，击中路上<strong>第一个还活着</strong>的靶子，然后子弹和靶子一起消失。按子弹编号输出它打掉的靶子编号，没打到输出 <code>0</code>。</p>
 <p><strong>思路推导（保留原作者思路）</strong>：反着建——不是把靶子建成树，而是把<strong>子弹</strong>建成 K-D 树，靶子按 <code>z</code> 从小到大枚举。对当前靶子，去树里找"矩形内编号最小的存活子弹"，这颗子弹就归它。</p>
 <p>关键在于<strong>删除</strong>：K-D 树删点不真摘节点（摘了要重构整条路径），而是打一个 <code>alive</code> 标记，同时把 <code>aliveSiz[i]</code> 减一、回溯时 <code>maintain</code> 重新合并包围盒。这样树形永远不变，删除是 <code>O(高度)</code>。长期只用不重构，树会退化成链，所以配一个<strong>替罪羊式重构</strong>：插入路径上发现 <code>aliveSiz</code> 失衡（某个儿子超过 <code>ALPHA=0.7</code>），就把最深的那棵失衡子树拍平、重建。</p>
@@ -61,7 +61,7 @@ a{color:var(--acc)}
 <ul><li>靶子按 <code>z</code> 排序必须带编号做 tie-break。C++ 的 <code>qsort</code> 不稳定，<code>std::sort</code> 又不能排序 <code>int[N]</code> 行，必须自己写比较函数把 <code>z</code> 相等时比编号，否则两版结果对不上。</li><li>删点是懒删：只把 <code>alive</code> 置 <code>false</code>，别真摘节点，否则 <code>idmin</code> 剪枝全部失效。</li><li><code>aliveSiz[0] = 0</code>、<code>idmin[0] = INF</code>，空节点要被所有剪枝正确吞掉。</li><li>重构时 <code>top / topFather / topSide / topDimension</code> 四个量必须一起记下来，重建后接回原位。</li><li>子弹没打中输出 <code>0</code>，不是 <code>-1</code>。</li></ul>
 <p><strong>复杂度</strong>：建树 <code>O(m log m)</code>；每发子弹一次"矩形查最小编号"，替罪羊保证均摊 <code>O(√m)</code>；总 <code>O(n√m + m log m)</code>，空间 <code>O(m)</code>（<code>MAXN = 100001</code>）。</p>
 <hr>
-<h3>二、摄像头的修改和查询（Code02_CameraRelocationAndQueries）</h3>
+<h3 id="problem-code02_camerarelocationandqueries1">二、摄像头的修改和查询（Code02_CameraRelocationAndQueries）</h3>
 <p><strong>题意</strong>：<code>n</code> 个摄像头在三维空间，<code>m</code> 次操作：</p>
 <ul><li><code>0 i x y z</code>：把 <code>i</code> 号摄像头挪到 <code>(x,y,z)</code>；</li><li><code>1 x y z r</code>：出现一个球心 <code>(x,y,z)</code>、半径 <code>r</code> 的球，<strong>球面</strong>恰好碰到一个摄像头（球里面的点不算），输出它的编号。</li></ul>
 <p>所有参数都加密了，要从上一个答案 <code>lastAns</code> 反解出来。</p>
@@ -91,7 +91,7 @@ a{color:var(--acc)}
 <ul><li>球是<strong>面</strong>不是<strong>体</strong>：<code>low = max(0, r-EPS)²</code>、<code>high = (r+EPS)²</code>，<code>EPS = 1e-8</code>。把球体当答案会多出一堆内部点。</li><li>挪动 = 先 <code>remove(cameraToKdt[i])</code> 再 <code>add(...)</code> 插一个新节点，一个摄像头永远只有一个活节点。</li><li><code>Math.round(double)</code> 在 C++ 是 <code>floor(x + 0.5)</code>，不是 <code>(int)x</code>。</li><li>三个维度轮换是 <code>(dimension + 1) % 3</code>，不是 <code>^ 1</code>（二进制那套只对二维）。</li><li>浮点比较全部带 <code>EPS</code>，别写 <code>==</code>。</li></ul>
 <p><strong>复杂度</strong>：三维 K-D 树均摊每次操作 <code>O(n^{2/3})</code>，总 <code>O(m·n^{2/3})</code>，空间 <code>O(n)</code>（<code>MAXN = 200001</code>）。</p>
 <hr>
-<h3>三、四维偏序最长链（Code03_4DPartialOrder）</h3>
+<h3 id="problem-code03_4dpartialorder1">三、四维偏序最长链（Code03_4DPartialOrder）</h3>
 <p><strong>题意</strong>：<code>n</code> 个四维点 <code>(a,b,c,d)</code>，可以任意排列顺序，每个点最多用一次，<code>x</code> 后面能接 <code>y</code> 当且仅当每一维都 <code>&lt;=</code>。求最多能选几个点。<code>n ≤ 5·10⁴</code>。</p>
 <p><strong>思路推导（保留原作者思路）</strong>：先按 <code>(a,b,c,d)</code> 字典序排好——这样 <code>j &lt; i</code> 就保证了前三层偏序关系已经满足，只剩 <code>d</code> 要在数据结构里查。再对 <code>b</code> 离散化成 <code>rank</code>，用树状数组管 <code>b</code> 这一维：查 <code>rank &lt;= r</code> 的最大 <code>dp</code>。但树状数组每个位置还要判 <code>c</code> 和 <code>d</code> 两维，于是<strong>树状数组的每个节点挂一棵 <code>(c,d)</code> 的 K-D 树</strong>，树里维护 <code>dp</code> 和子树 <code>maxdp</code>/<code>cmin,cmax,dmin,dmax</code>。</p>
 <p><code>dp[i] = 1 + max{ dp[j] : j&lt;i, c_j&lt;=c_i, d_j&lt;=d_i }</code>，边算边插。</p>
@@ -121,7 +121,7 @@ a{color:var(--acc)}
 <ul><li><code>b</code> 必须离散化成 <code>rank</code> 再用树状数组，直接拿 <code>-10⁹</code> 级的坐标当下标会炸。</li><li>排序的四维 tie-break 让"同一个 a"的点也能正常接上（题目允许相等），所以逐点 <code>query + add</code> 而不是按 <code>a</code> 分批。</li><li>重构时 <code>top / topFather / topSide / topDimension</code> 四件套一起记，<code>topFather == 0</code> 说明 subtree 就是整棵树的根。</li><li>0 号空节点要初始化成 <code>cmin[0] = dmin[0] = INF</code>、<code>cmax[0] = dmax[0] = -INF</code>，被 <code>min/max</code> 合并时才不会污染包围盒。</li><li>这题的点数到 <code>5·10⁴</code>，K-D 树节点开 <code>MAXT = 500001</code>；<code>std::sort</code> 排不了 <code>int[4]</code> 行，用 <code>qsort</code> + 四维字典序比较函数。</li></ul>
 <p><strong>复杂度</strong>：每个点插进 <code>O(log n)</code> 棵 K-D 树，单棵均摊 <code>O(√)</code>，总 <code>O(n log n √n)</code> 量级；空间 <code>O(n log n)</code>。</p>
 <hr>
-<h3>四、崂山白花蛇草水（Code04_LaoshanBaihua）</h3>
+<h3 id="problem-code04_laoshanbaihua1">四、崂山白花蛇草水（Code04_LaoshanBaihua）</h3>
 <p><strong>题意</strong>：<code>n q</code>，两种操作：</p>
 <ul><li><code>1 a b v</code>：在 <code>(a,b)</code> 加一个权值 <code>v</code> 的点；</li><li><code>2 a b c d k</code>：问左下 <code>(a,b)</code>、右上 <code>(c,d)</code> 的矩形里第 <code>k</code> 大的点权；不足 <code>k</code> 个输出 <code>NAIVE!ORZzyz.</code>。</li></ul>
 <p>所有参数（<strong>包括 k</strong>）都要 <code>^ lastAns</code>，<code>lastAns</code> 是上一次查询的答案。</p>
@@ -142,7 +142,7 @@ a{color:var(--acc)}
 <ul><li>所有参数都要异或解密，<code>k</code> 也是；输出后 <code>lastAns</code> 更新成答案，<code>NAIVE</code> 时归 <code>0</code>。</li><li><code>NAIVE</code> 的输出是 <code>NAIVE!ORZzyz.</code>（带感叹号和点），一个字都不能差，且此时 <code>lastAns = 0</code>。</li><li>值域 <code>[1, 10⁹]</code> 直接当线段树区间，<strong>不要离散化</strong>——第 k 大问的是真实权值。</li><li>内存是大坑：<code>MAXT = 3100001</code>，每个 K-D 节点占 12 个 <code>int</code>（<code>x,y,ls,rs,siz,xmin,xmax,ymin,ymax</code> + <code>lseg,rseg,rootkdt</code>），约 150 MB，<strong>必须放全局/静态</strong>，放栈上直接爆。</li><li><code>queryCount</code> 数的是"矩形内点的个数"，不是"权值"，别混。</li></ul>
 <p><strong>复杂度</strong>：每次操作 <code>O(log V)</code> 层 × 每层 K-D 树 <code>O(√n)</code>，总 <code>O(q log V √n)</code>；空间 <code>O(n log V)</code>。</p>
 <hr>
-<h3>五、弹跳（Code05_Jump）</h3>
+<h3 id="problem-code05_jump1">五、弹跳（Code05_Jump）</h3>
 <p><strong>题意</strong>：<code>n</code> 个点、<code>m</code> 个弹跳装置（在 <code>p</code> 号点，花 <code>t</code> 时间可跳到矩形 <code>[l,r]×[d,u]</code> 内任意点）。从 1 号点出发，输出到 <code>2..n</code> 的最短时间。</p>
 <p><strong>思路推导（保留原作者思路）</strong>：最短路，但"从点到矩形内所有点连边"会有 <code>O(nm)</code> 条边，直接炸。<strong>优化建图</strong>：把点建成 K-D 树，另开 <code>n</code> 个<strong>虚点</strong> <code>n + i</code>（<code>i</code> 是 K-D 树节点），虚点向下连自己的点和两个儿子，边权 <code>0</code>（<code>O(n)</code> 条边）。然后 Dijkstra 时，遇到装置就从整棵树的根开始"把矩形塞进去"：</p>
 <ul><li>当前子树最短距离 <code>dist[n+i] &lt;= jdist</code>，这条路不更优，剪；</li><li>包围盒和矩形不相交，剪；</li><li>包围盒<strong>被矩形完全包含</strong>：直接 <code>heapAdd(jdist, n + i)</code>，整块拿下，不再往下；</li><li>只包含当前点：<code>heapAdd(jdist, i)</code>；</li><li>否则递归两个儿子。</li></ul>

@@ -42,7 +42,7 @@ g++ -std=c++17 -O2 -Wall tests.cpp -o tests &amp;&amp; ./tests</code></pre>
 <p>所以本集不重新推 KMP，只反复练「把匹配状态塞进别的过程里」：塞进一条扫描线（题目 1、2）、塞进树的 DFS（题目 3）、塞进数位 dp 的状态（题目 4）。</p>
 <p>记 <code>next[i]</code> 为 <code>s[0..i-1]</code> 的<strong>最长真前缀 = 后缀</strong>的长度（<code>next[0] = -1</code>、<code>next[1] = 0</code>），本集所有推导都基于这一条定义。</p>
 <hr>
-<h3>1. 题目 1：最短循环节的长度（洛谷 P4391）</h3>
+<h3 id="problem-code01_repeatminimumlength">1. 题目 1：最短循环节的长度（洛谷 P4391）</h3>
 <p><strong>题意</strong>：<code>s</code> 一定由某个循环节不断自我连接而成，至少重复 2 次，<strong>但最后一个循环节不一定完整</strong>。求最短循环节长度。</p>
 <p><strong>推导（这一题一行代码，但要能说出为什么）</strong>：</p>
 <p>设 <code>p</code> 是一个「周期」，含义是 <code>s[i] == s[i+p]</code> 对所有合法的 <code>i</code> 都成立。<code>s</code> 由长度 <code>p</code> 的循环节自我连接而成，等价于 <code>p</code> 是 <code>s</code> 的周期。</p>
@@ -60,7 +60,7 @@ g++ -std=c++17 -O2 -Wall tests.cpp -o tests &amp;&amp; ./tests</code></pre>
 <p><strong>易错点</strong>：</p>
 <ul><li><code>next[1] = 0</code> 要求 <code>n &gt;= 1</code>；<code>n == 1</code> 时答案是 1。</li><li>下标是 <code>s[i-1] == s[cn]</code>，不是 <code>s[i] == s[cn]</code>——这里 <code>i</code> 表示「正在求 <code>next[i]</code>」，比较的是第 <code>i</code> 个字符（0 基）和第 <code>cn</code> 个字符。</li><li>答案直接 <code>n - next[n]</code>，不要写成 <code>n - next[n-1]</code>。</li></ul>
 <hr>
-<h3>2. 题目 2：不停删除之后剩下的字符串（洛谷 P4824）</h3>
+<h3 id="problem-code02_deleteagainandagain">2. 题目 2：不停删除之后剩下的字符串（洛谷 P4824）</h3>
 <p><strong>题意</strong>：<code>s1</code> 里只要有 <code>s2</code>，就删掉<strong>最左</strong>出现的那一段，拼起来继续删，直到不含 <code>s2</code>。输出最终串。</p>
 <p><strong>推导</strong>：</p>
 <p>朴素做法是每轮 <code>find</code> + <code>erase</code>，最坏 <code>O(n^2)</code>（<code>n = 10^6</code> 直接 TLE）。要一次扫描解决，关键观察有两条：</p>
@@ -80,7 +80,7 @@ g++ -std=c++17 -O2 -Wall tests.cpp -o tests &amp;&amp; ./tests</code></pre>
 <p><strong>易错点</strong>：</p>
 <ul><li>弹出后 <code>y</code> 必须从栈顶恢复，不能直接置 0——否则拼接缝上的匹配会漏掉（例如 <code>s1 = &quot;aabbaa&quot;</code>、<code>s2 = &quot;abba&quot;</code>，删完是 <code>&quot;aa&quot;</code>；若 <code>y</code> 置 0 再往后没字符了，答案恰好对，但 <code>s1 = &quot;aaXbbaa&quot;</code> 这类就会错）。</li><li><code>stack2</code> 里 <code>-1</code> 的语义要和「<code>+1</code> 之后变成 0」对上：<code>-1 + 1 = 0</code>，正好表示「从 <code>s2[0]</code> 开始比」。</li><li>输入要用整行读（<code>getline</code>），<code>cin &gt;&gt;</code> 遇到空格会截断。</li></ul>
 <hr>
-<h3>3. 题目 3：二叉树中的链表（力扣 1367）</h3>
+<h3 id="problem-code03_linkedlistinbinarytree">3. 题目 3：二叉树中的链表（力扣 1367）</h3>
 <p><strong>题意</strong>：给二叉树 <code>root</code> 和链表 <code>head</code>，问树上是否存在一条<strong>一直向下</strong>的路径，数值序列恰好等于整个链表。</p>
 <p><strong>推导</strong>：</p>
 <p>暴力是「枚举每个节点当起点，然后往下逐层比」，最坏 <code>O(n * m)</code>（链状树 + 长链表的退化情况会到 <code>10^8</code> 量级）。加速的办法还是 next 数组，但用法和标准 KMP 不同：<strong>被匹配的文本不是一条线，而是一棵树</strong>。</p>
@@ -93,7 +93,7 @@ return find(left, i + 1) || find(right, i + 1);</code></pre>
 <p><strong>易错点</strong>：</p>
 <ul><li><code>m == 1</code> 时 <code>nextArray</code> 直接返回 <code>{-1}</code>，不能写 <code>nxt[1] = 0</code>（越界）。</li><li>递归传递的是 <code>i + 1</code>，不是 <code>i</code>；<code>i</code> 在 while 之后可能是 <code>-1</code>。</li><li>匹配必须「一直向下」且「连续」，不能跳过节点，所以 DFS 里没有「不选 <code>cur</code> 直接往下」的分支——每个节点都必须参与匹配。</li><li>力扣提交时要删掉自己写的 <code>ListNode</code> / <code>TreeNode</code>，只留 <code>isSubPath</code>。</li></ul>
 <hr>
-<h3>4. 题目 4：找到所有好字符串（力扣 1397）</h3>
+<h3 id="problem-code04_findallgoodstrings">4. 题目 4：找到所有好字符串（力扣 1397）</h3>
 <p><strong>题意</strong>：长度 <code>n</code>、字典序 <code>&gt;= s1</code> 且 <code>&lt;= s2</code>、且不含子串 <code>evil</code> 的字符串有多少个，答案模 <code>1e9+7</code>。</p>
 <p><strong>推导</strong>：这是「数位 dp」套「KMP 自动机」，即本集唯一一题真正的组合计数。</p>
 <p>先做差集转化。设 <code>F(s)</code> = 长度 <code>n</code>、字典序 <code>&lt;= s</code> 且不含 <code>evil</code> 的串数。答案是：</p>

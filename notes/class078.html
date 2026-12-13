@@ -34,7 +34,7 @@ a{color:var(--acc)}
 <table><thead><tr><th>题目</th><th>平台 / 题号</th><th>C++ 文件</th><th>输入输出</th></tr></thead><tbody><tr><td>题目1 最大 BST 子树</td><td>LeetCode 333（会员）</td><td><a href="../cpp/class078/Code01_LargestBstSubtree.cpp">Code01_LargestBstSubtree.cpp</a></td><td>LeetCode 函数 <code>largestBSTSubtree(root)</code>；demo main 读 <code>n</code> + n 行 <code>val left right</code>（1 基下标，0 为空）</td></tr><tr><td>题目1 补 牛客版（同题，带建树）</td><td>牛客</td><td><a href="../cpp/class078/Code01_LargestBstSubtreeNowcoder.cpp">Code01_LargestBstSubtreeNowcoder.cpp</a></td><td>ACM：<code>n root</code>，随后 n 行 <code>fa left right</code>，点权 = 编号；输出一个整数</td></tr><tr><td>题目2 二叉搜索子树的最大键值和</td><td>LeetCode 1373</td><td><a href="../cpp/class078/Code02_MaximumSumBst.cpp">Code02_MaximumSumBst.cpp</a></td><td>LeetCode 函数 <code>maxSumBST(root)</code>；demo main 同上</td></tr><tr><td>题目3 二叉树的直径</td><td>LeetCode 543</td><td><a href="../cpp/class078/Code03_DiameterOfBinaryTree.cpp">Code03_DiameterOfBinaryTree.cpp</a></td><td>LeetCode 函数 <code>diameterOfBinaryTree(root)</code>；demo main 同上</td></tr><tr><td>题目4 在二叉树中分配硬币</td><td>LeetCode 979</td><td><a href="../cpp/class078/Code04_DistributeCoins.cpp">Code04_DistributeCoins.cpp</a></td><td>LeetCode 函数 <code>distributeCoins(root)</code>；demo main 同上</td></tr><tr><td>题目5 没有上司的舞会</td><td>洛谷 P1352</td><td><a href="../cpp/class078/Code05_Dancing.cpp">Code05_Dancing.cpp</a></td><td>ACM：多组 <code>n</code> + n 个快乐值 + n-1 行 <code>low high</code>，读到 EOF，每组一行答案</td></tr><tr><td>题目6 监控二叉树</td><td>LeetCode 968</td><td><a href="../cpp/class078/Code06_BinaryTreeCameras.cpp">Code06_BinaryTreeCameras.cpp</a></td><td>LeetCode 实例方法 <code>minCameraCover(root)</code>；demo main 同上</td></tr><tr><td>题目7 路径总和 III</td><td>LeetCode 437</td><td><a href="../cpp/class078/Code07_PathSumIII.cpp">Code07_PathSumIII.cpp</a></td><td>LeetCode 函数 <code>pathSum(root, targetSum)</code>；demo main 读 <code>n target</code> + n 行</td></tr><tr><td>对拍 / 边界测试</td><td>—</td><td><a href="../cpp/class078/tests.cpp">tests.cpp</a></td><td><code>#define NO_MAIN</code> 后 include 本集全部 cpp，跑暴力对拍 + 大数据边界</td></tr></tbody></table>
 <p>约定：原 Java 类名一律保留成同名 <code>struct</code>；<code>TreeNode</code> 定义在各自 <code>struct</code> 内部（8 个文件被 <code>tests.cpp</code> 一起 include 时不会重定义，提交单题时把内层 <code>TreeNode</code> 换成平台的即可）；每个 cpp 的 <code>main</code> 都包在 <code>#ifndef NO_MAIN</code> 里。</p>
 <hr>
-<h3>题目1 最大 BST 子树（LeetCode 333）</h3>
+<h3 id="problem-code01_largestbstsubtree">题目1 最大 BST 子树（LeetCode 333）</h3>
 <p><strong>题目</strong>：给定二叉树，返回节点数最多的那棵 BST 子树的节点数。注意「子树」必须包含节点的全部后代，不能只挑一条连通的分支。</p>
 <p><strong>思路推导（按原作者代码顺序）</strong>：</p>
 <ol><li>先问：父节点要判断「我这一整棵是不是 BST」，需要子树给什么？——需要<strong>左子树的最大值</strong>（我必须比它大）、<strong>右子树的最小值</strong>（我必须比它小），还需要「左右本身是不是 BST」。再加上答案要的「这棵子树里最大的 BST 子树大小」，一共 4 个信息。</li><li>于是 <code>Info</code> 就定成 <code>{max, min, isBst, maxBstSize}</code>，<code>f(x)</code> 返回「以 x 为头的整棵子树」的这 4 个信息。空指针返回 <code>(MIN, MAX, true, 0)</code>：布尔给 true，是一棵合法的空 BST；max 给负无穷、min 给正无穷，这样父节点做 <code>infol.max &lt; x.val &lt; infor.min</code> 时，空孩子永远不会卡住判断。这个「哨兵」写法是整个解法的关键，原始 Java 注释里的「左 4信息 / 右 4信息 / x 整合出4信息返回」说的就是这一步。</li><li>整合：<code>max = max(x.val, 左max, 右max)</code>，<code>min = min(x.val, 左min, 右min)</code>，这两个是纯统计，跟是不是 BST 无关——<strong>哪怕子树不是 BST，max/min 也必须照实返回</strong>，否则上层没法判断。</li><li><code>isBst = 左isBst &amp;&amp; 右isBst &amp;&amp; 左max &lt; x.val &amp;&amp; x.val &lt; 右min</code>。注意只比较「左子树最大值」和「右子树最小值」，不是只跟左右孩子比：这样才等价于「左子树所有值都小、右子树所有值都大」。</li><li>答案：<code>isBst</code> 时 <code>maxBstSize = 左size + 右size + 1</code>；否则 <code>maxBstSize = max(左maxBstSize, 右maxBstSize)</code>。这一步不能写成「max + 1」，因为当前树不是 BST 时，答案只能来自左右两边。</li></ol>
@@ -45,7 +45,7 @@ a{color:var(--acc)}
 <ul><li>max/min 必须用 <code>long long</code>（对应 Java 的 <code>long</code>）：空孩子的哨兵是 ±无穷，如果节点值正好是 <code>INT_MIN</code>，用 int 的哨兵会让 <code>infol.max &lt; x.val</code> 这类比较失真。本题节点值在 int 范围内，long 只是给哨兵留位置。</li><li>重复值不算 BST。题目定义是「小于」，所以 <code>左max &lt; x.val</code> 是严格小于，测试里专门造了全等值的链，答案只能是 1。</li><li>「子树必须包含所有后代」意味着不能取「某节点 + 一条分支」这种连通块，必须是整棵子树。暴力对拍时也只枚举「以某节点为根的全部后代」。</li></ul>
 <p><strong>牛客版</strong>（<a href="../cpp/class078/Code01_LargestBstSubtreeNowcoder.cpp">Code01_LargestBstSubtreeNowcoder.cpp</a>）：算法一字不改，只多一个建树 <code>main</code>。输入是 <code>n root</code>，然后 n 行 <code>fa left right</code>；节点权值<strong>就是编号</strong>（<code>new TreeNode(i)</code>），所以树的形状和权值是绑定的，<code>root</code> 不一定是 1。建树时先把 1..n 全部 new 出来，再按行连边，最后从 <code>arr[root]</code> 开始算。</p>
 <hr>
-<h3>题目2 二叉搜索子树的最大键值和（LeetCode 1373）</h3>
+<h3 id="problem-code02_maximumsumbst">题目2 二叉搜索子树的最大键值和（LeetCode 1373）</h3>
 <p><strong>题目</strong>：返回任意 BST 子树的键值和的最大值；空树和为 0。</p>
 <p><strong>思路推导（按原作者代码顺序）</strong>：</p>
 <ol><li>和题目1 是同一个骨架，<code>Info</code> 前四个字段完全一样（max、min、isBst），只是把「大小」换成「和」：多一个 <code>sum</code>，答案字段从 <code>maxBstSize</code> 换成 <code>maxBstSum</code>。</li><li><code>sum = 左sum + 右sum + x.val</code> 是纯统计，不管是不是 BST 都要算对，因为父节点可能整棵是 BST，需要用到它。</li><li><code>maxBstSum</code> 先继承 <code>max(左maxBstSum, 右maxBstSum)</code>，然后<strong>如果</strong> <code>isBst</code>，再用 <code>sum</code> 去更新它（<code>max(maxBstSum, sum)</code>）。原作者特意没写成「isBst ? sum : max(...)」，因为即使当前是 BST，左右子树里也可能藏着更大的 BST 和，两者都要考虑。</li><li>这里 <code>max/min/sum</code> 用 <code>int</code> 就够，原因写在原注释里：题目规定节点值在 <code>[-4×10^4, 4×10^4]</code>，最坏全树求和也就 4×10^4 × 4×10^4 = 1.6×10^9，没超 int。空孩子哨兵直接用 <code>Integer.MIN_VALUE / MAX_VALUE</code>，因为节点值撞不到这两个边界。</li><li>答案的下界：<code>maxBstSum</code> 初值 0（空树），所以<strong>全是负数时答案是 0</strong>，不是最大的那个负数。这一点和题目1（一定 ≥1）不同，很容易在自测时写错期望值。</li></ol>
@@ -55,7 +55,7 @@ a{color:var(--acc)}
 <p><strong>易错点</strong>：</p>
 <ul><li>全负答案是 0；单点负值节点（如 -5）的答案也是 0。测试里专门验证了这条。</li><li>int 够用是<strong>题目数据范围</strong>给的，不是通用结论；换成节点值 1e9 的题就必须上 long long。</li><li>BST 判定仍要严格小于，重复值不算。</li></ul>
 <hr>
-<h3>题目3 二叉树的直径（LeetCode 543）</h3>
+<h3 id="problem-code03_diameterofbinarytree">题目3 二叉树的直径（LeetCode 543）</h3>
 <p><strong>题目</strong>：直径 = 任意两节点间最长路径的<strong>边数</strong>，路径可以不经过根。</p>
 <p><strong>思路推导（按原作者代码顺序）</strong>：</p>
 <ol><li>父节点要算答案，需要知道：左子树内部的直径（可能答案根本不在我这层）、右子树内部的直径，以及左右子树的高度（路径从我这里拐弯时，长度 = 左高 + 右高）。</li><li>所以 <code>Info = {diameter, height}</code>，<code>height</code> 是节点数意义的高度（叶子为 1，空为 0）。</li><li><code>f(x)</code>：<code>height = max(左height, 右height) + 1</code>；<code>diameter = max(左diameter, 右diameter, 左height + 右height)</code>。三者取 max 缺一不可——只算「左高+右高」就是错的，因为最长路径可能整条都在左子树里。</li><li>空节点返回 <code>(0, 0)</code>。单节点返回 <code>(0, 1)</code>：高度 1、直径 0（没有边），两个口径不要混。</li></ol>
@@ -65,7 +65,7 @@ a{color:var(--acc)}
 <p><strong>易错点</strong>：</p>
 <ul><li>直径按<strong>边数</strong>算，不是节点数；<code>hL + hR</code> 正好是边数（两段各是节点数高度，减掉的 1 相互抵消）。</li><li>必须和左右子树的 diameter 取 max，否则「最长路径不过根」的情况会漏。</li><li>空树直径 0，单点也是 0。</li></ul>
 <hr>
-<h3>题目4 在二叉树中分配硬币（LeetCode 979）</h3>
+<h3 id="problem-code04_distributecoins">题目4 在二叉树中分配硬币（LeetCode 979）</h3>
 <p><strong>题目</strong>：n 个节点共 n 枚硬币，每次沿边移动一枚，求让每点恰好 1 枚的最少移动次数。</p>
 <p><strong>思路推导（按原作者代码顺序）</strong>：</p>
 <ol><li>关键观察：把「子树」看成一个整体，它内部有 <code>cnt</code> 个节点、<code>sum</code> 枚硬币。要让子树内部每点 1 枚，它必须从父边净流入（或净流出）<code>|cnt - sum|</code> 枚——<strong>这 |差值| 枚硬币无论怎么调度，都得跨过这条边一次</strong>，所以这条边的贡献是确定的。</li><li>于是 <code>Info = {cnt, sum, move}</code>：<code>cnt</code> 节点数、<code>sum</code> 硬币数、<code>move</code> 子树内部已经花掉的移动次数。</li><li>整合：<code>cnts = 左cnt + 右cnt + 1</code>；<code>sums = 左sum + 右sum + x.val</code>；<code>moves = 左move + 右move + |左cnt - 左sum| + |右cnt - 右sum|</code>。当前节点自己的收支不用单独算，它会通过「它到父亲那条边」的差值体现出来。</li><li>根节点没有父边，所以 <code>f(root).move</code> 就是答案，不需要再加 <code>|cnt-sum|</code>（根的差值一定是 0，因为整棵树 n 点 n 币）。</li></ol>
@@ -75,7 +75,7 @@ a{color:var(--acc)}
 <p><strong>易错点</strong>：</p>
 <ul><li>不要去模拟移动。这题的正解是「每条边的流量下界」，模拟既慢又难保证最优。</li><li>差值要取绝对值，多币和少币都要跨边。</li><li>答案上界：100 个点的链、100 枚硬币全在根上时是 0+1+…+99 = 4950，int 完全够；但写 <code>long long</code> 更保险。</li></ul>
 <hr>
-<h3>题目5 没有上司的舞会（洛谷 P1352）</h3>
+<h3 id="problem-code05_dancing">题目5 没有上司的舞会（洛谷 P1352）</h3>
 <p><strong>题目</strong>：n 个职员构成一棵树，每人有快乐值；选了某人就<strong>不能选他的直接上司</strong>，求最大快乐值之和。</p>
 <p><strong>思路推导（按原作者代码顺序）</strong>：</p>
 <ol><li>这是最标准的「选 / 不选」树型 dp，和讲解 037 的树形打家劫舍是同一题。对以 u 为头的子树，只需要两个值：u 来、u 不来。</li><li><code>no[u]</code>：u 不来的情况下，整棵子树的最大快乐值；<code>yes[u]</code>：u 来的情况下，整棵子树的最大快乐值。</li><li>转移：u 不来，每个孩子来不来都行，<code>no[u] += max(no[v], yes[v])</code>；u 来，孩子一律不能来，<code>yes[u] += no[v]</code>。初值 <code>no[u] = 0, yes[u] = nums[u]</code>。</li><li>建图用<strong>链式前向星</strong>（讲解 059 的内容）：<code>head[]</code> 存第一条边，<code>next[]</code> 串兄弟边，<code>to[]</code> 存终点。输入给的是 <code>low high</code>（下属、上司），所以要 <code>addEdge(high, low)</code>，并把 <code>boss[low] = false</code>。</li><li>找根：<code>boss[i]</code> 仍为 true 的那个点就是校长（没有上司的人）。从根跑一次 <code>f</code>，答案 <code>max(no[h], yes[h])</code>。</li><li>多组数据：每组都要重新 <code>build(n)</code>——<code>boss</code> 全部置 true、<code>head</code> 全部置 0、<code>cnt</code> 置 1。少重置一个数组就是 WA。</li></ol>
@@ -85,7 +85,7 @@ a{color:var(--acc)}
 <p><strong>易错点</strong>：</p>
 <ul><li>输入顺序是「下属 上司」，边要反着加。</li><li>快乐值可以为负；全负时答案是 0（一个人都不请），这由 <code>no[u]=0</code> 的初值自然保证。</li><li>多组数据必须清 <code>boss</code>、<code>head</code>、<code>cnt</code>；<code>nums/no/yes</code> 会被覆盖，不用清。</li><li>C++ 里成员数组叫 <code>next</code> 是合法的（会遮蔽 <code>std::next</code>），但成员函数里就别再写 <code>std::next</code> 了。</li></ul>
 <hr>
-<h3>题目6 监控二叉树（LeetCode 968）</h3>
+<h3 id="problem-code06_binarytreecameras">题目6 监控二叉树（LeetCode 968）</h3>
 <p><strong>题目</strong>：摄像头能覆盖父、自身、直接孩子，求覆盖所有节点的最少摄像头数。</p>
 <p><strong>思路推导（按原作者代码顺序）</strong>：</p>
 <ol><li>递归的前提假设写在原注释里，很关键：<strong>假设 x 上方一定有父亲</strong>。在这个假设下，以 x 为头的子树要全被覆盖且用最少摄像头，x 只有三种状态：</li></ol>
@@ -103,7 +103,7 @@ a{color:var(--acc)}
 <p><strong>易错点</strong>：</p>
 <ul><li>空节点返回 1 而不是 0，否则每个叶子下面都会被逼着放相机。</li><li>判断顺序不能反：先看孩子有没有 0（必须放），再看是不是两个 1（返回 0），最后才是返回 1。</li><li>根节点返回 0 时要补一个，这是「假设上方有父亲」在根上的唯一例外。</li><li>原方法是<strong>实例方法</strong>（<code>ans</code> 是实例字段），C++ 里保留成非静态成员函数，<code>ans</code> 用 <code>inline static</code>，每次调用先清零。</li></ul>
 <hr>
-<h3>题目7 路径总和 III（LeetCode 437）</h3>
+<h3 id="problem-code07_pathsumiii">题目7 路径总和 III（LeetCode 437）</h3>
 <p><strong>题目</strong>：统计节点值之和等于 <code>targetSum</code> 的路径条数，路径必须向下，起点终点任意。</p>
 <p><strong>思路推导（按原作者代码顺序）</strong>：</p>
 <ol><li>暴力是「每个点当起点往下走」，O(n²)；正解是把「根到当前点的前缀和」搬进来：设 <code>sum</code> 是根一路加到 x 的和，那么以 x 结尾、和为 target 的路径，起点就是那个前缀和等于 <code>sum - target</code> 的祖先。</li><li>所以用一个哈希表 <code>presum</code> 记「当前递归栈上出现过的前缀和 → 次数」。进入 x 时：<code>sum += x.val</code>；<code>ans += presum[sum - target]</code>；<code>presum[sum]++</code>；递归左右；退出时 <code>presum[sum]--</code>（回溯，保证表里只有当前这条根到 x 的链）。</li><li>初值 <code>presum[0] = 1</code>：这样「从根开始的路径」也能被统计到——根的前缀和本身就是 <code>sum</code>，<code>sum - target = 0</code> 时正好命中。</li><li><code>sum</code> 用 <code>long</code>（C++ 里 <code>long long</code>）：节点值可正可负，路径和可能超出 int；<code>target</code> 也可能是负数，所以不能滑窗。</li></ol>

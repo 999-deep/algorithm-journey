@@ -97,7 +97,7 @@ a{color:var(--acc)}
 <p>如果修改只是单点（任务范围就一个位置），那 <code>add(jobl, jobr, ...)</code> 的第一条分支永远不会在非叶子节点触发——递归一定一路走到叶子，不存在「整段被包住但没必要下去」的情况。所以单点修改<strong>每次一走到底</strong>，不需要懒信息也不需要下发，代码更简单。懒标记是为「范围修改」专门引入的。</p>
 <h3>四、六道题逐个拆</h3>
 <p>下面每一节都按「状态定义 → 转移 → 复杂度 → 易错点」写，<code>sum</code>/<code>max</code> 的下标含义统一是：<code>i</code> 这个节点对应区间 <code>[l, r]</code>。</p>
-<h4>4.1 题目1：范围加 + 范围求和（洛谷 P3372）</h4>
+<h4 id="problem-code01_segmenttreeaddquerysum">4.1 题目1：范围加 + 范围求和（洛谷 P3372）</h4>
 <p><strong>状态定义</strong></p>
 <ul><li><code>sum[i]</code>：<code>[l, r]</code> 的累加和（查询信息，时刻正确）。</li><li><code>addTag[i]</code>：<code>[l, r]</code> 上尚未下发的「每个数要加多少」（懒信息）。</li></ul>
 <p><strong>转移</strong></p>
@@ -105,7 +105,7 @@ a{color:var(--acc)}
 <p><strong>复杂度</strong>：建树 <code>O(n)</code>；每次加、每次查 <code>O(log n)</code>；空间 <code>O(4n)</code>。<code>n, m &lt;= 1e5</code>（原 java <code>MAXN = 100001</code> 与之吻合），答案用 <code>long long</code> 装（题目保证在 <code>long long</code> 范围内）。</p>
 <p><strong>易错点</strong></p>
 <ol><li><code>v * (r - l + 1)</code> 必须先转成 <code>long long</code> 再乘，<code>int</code> 乘法会溢出（C++ 里 <code>long long</code> 数组元素参与运算会自动提升，但 <code>v</code> 若是 <code>int</code> 且长度是 <code>int</code>，<code>v * len</code> 仍先按 <code>int</code> 算，所以 <code>v</code> 直接读成 <code>long long</code> 最稳）。</li><li><code>down</code> 的两个长度别写反（左 <code>mid-l+1</code>、右 <code>r-mid</code>）。</li><li>查询时不能漏掉 <code>down</code>。</li><li>建树前要清空 <code>addTag</code>（本集每个类都提供 <code>build</code> 重置，<code>tests.cpp</code> 会反复重建，靠的就是建树时清零）。</li></ol>
-<h4>4.2 题目2：范围重置 + 范围求和（对数器）</h4>
+<h4 id="problem-code02_segmenttreeupdatequerysum">4.2 题目2：范围重置 + 范围求和（对数器）</h4>
 <p><strong>状态定义</strong></p>
 <ul><li><code>sum[i]</code>：<code>[l, r]</code> 的累加和。</li><li><code>change[i]</code> + <code>hasUpdate[i]</code>：<code>hasUpdate[i] = true</code> 表示「<code>[l, r]</code> 整段被重置为 <code>change[i]</code>，且这个重置还没下发给子节点」。</li></ul>
 <p><strong>转移</strong></p>
@@ -113,7 +113,7 @@ a{color:var(--acc)}
 <p><strong>复杂度</strong>：同题目1，<code>O(n)</code> 建树、<code>O(log n)</code> 每次操作、<code>O(4n)</code> 空间。</p>
 <p><strong>易错点</strong></p>
 <ol><li>这里<strong>不需要</strong> <code>addTag</code>（没有加法），但如果把题目5 的代码抄过来忘了清 <code>addTag</code>，就会在重置版本里莫名多出一份加法——题目5 专门处理这个。</li><li><code>hasUpdate</code> 是 <code>bool</code>，用 <code>false</code> 表示「没有待下发的重置」，不能用 <code>change[i] == 0</code> 代替——重置值本身可能就是 0。</li><li>原 java 的 <code>main</code> 就是对数器（<code>n = 1000, v = 2000, t = 5000000</code>），C++ 版原样保留，用来验证 C++ 移植没写错。</li></ol>
-<h4>4.3 题目3：范围加 + 查询最大值（对数器）</h4>
+<h4 id="problem-code03_segmenttreeaddquerymax">4.3 题目3：范围加 + 查询最大值（对数器）</h4>
 <p><strong>状态定义</strong></p>
 <ul><li><code>max[i]</code>：<code>[l, r]</code> 的最大值。</li><li><code>addTag[i]</code>：<code>[l, r]</code> 上尚未下发的加值。</li></ul>
 <p><strong>转移</strong></p>
@@ -122,13 +122,13 @@ a{color:var(--acc)}
 <p><strong>复杂度</strong>：同上，<code>O(log n)</code> 每次。</p>
 <p><strong>易错点</strong></p>
 <ol><li>成员数组叫 <code>max</code>，会遮蔽 <code>std::max</code>，<strong>成员函数里必须写 <code>std::max</code></strong>（写成 <code>max(a, b)</code> 会编译报「no matching function」，因为 <code>max</code> 被解析成成员数组）。这是本集移植时第一个撞上的坑，见第六节。</li><li>初始值用 <code>LLONG_MIN</code> 而不是 0——最大值可能是负数，全负数组里用 0 初始化会错。</li></ol>
-<h4>4.4 题目4：范围重置 + 查询最大值（对数器）</h4>
+<h4 id="problem-code04_segmenttreeupdatequerymax">4.4 题目4：范围重置 + 查询最大值（对数器）</h4>
 <p><strong>状态定义</strong>：<code>max[i]</code> 是区间最大值；<code>change[i] + hasUpdate[i]</code> 表示待下发的重置。</p>
 <p><strong>转移</strong>：重置为 <code>v</code> → <code>max[i] = v; change[i] = v; hasUpdate[i] = true;</code>；<code>down</code> 时两个子都重置为 <code>change[i]</code>。查询取 <code>std::max</code>。</p>
 <p><strong>复杂度</strong>：<code>O(n)</code> 建树、<code>O(log n)</code> 操作、<code>O(4n)</code> 空间。</p>
 <p><strong>易错点</strong></p>
 <ol><li>重置的下发是「子节点的 <code>max</code> 直接等于 <code>v</code>」，<strong>不是 <code>+=</code></strong>，也不是乘长度。把题目2 的累加和逻辑照搬过来（乘长度）是典型错误。</li><li><code>hasUpdate</code> 清零的时机在 <code>down</code> 末尾，别漏。</li></ol>
-<h4>4.5 题目5：重置 + 增加 + 查询累加和（两种修改并存）</h4>
+<h4 id="problem-code05_segmenttreeupdateaddquerysum">4.5 题目5：重置 + 增加 + 查询累加和（两种修改并存）</h4>
 <p>这是本集最难的一题，PPT 用两条「事实」把优先级钉死：</p>
 <blockquote><p>a) 一段范围的<strong>重置</strong>操作会彻底取消之前所有的增加操作；</p><p>b) 一段范围的<strong>增加</strong>操作不会取消之前的重置，而是在重置的基础上增加。</p></blockquote>
 <p>换成数据结构语言：</p>
@@ -154,7 +154,7 @@ a{color:var(--acc)}
 <p><strong>复杂度</strong>：<code>O(n)</code> 建树、<code>O(log n)</code> 每次操作、<code>O(4n)</code> 空间；原 java <code>MAXN = 1000001</code>，对数器跑 <code>5e6</code> 次操作。</p>
 <p><strong>易错点</strong></p>
 <ol><li><code>down</code> 里两个 <code>if</code> 的顺序（重置先）。</li><li><code>updateLazy</code> 漏清 <code>addTag</code>。</li><li><code>addLazy</code> 误清 <code>hasUpdate</code>（会丢掉重置标记，子节点的值就变成「旧值+加值」，错）。</li><li>查询也必须走这份 <code>down</code>，否则拿到的是没兑现两个标记的子值。</li></ol>
-<h4>4.6 题目6：重置 + 增加 + 查询最大值（洛谷 P1253）</h4>
+<h4 id="problem-code06_segmenttreeupdateaddquerymax">4.6 题目6：重置 + 增加 + 查询最大值（洛谷 P1253）</h4>
 <p><strong>状态定义</strong>：<code>max[i]</code> 是区间最大值；<code>change[i]/hasUpdate[i]</code>、<code>addTag[i]</code> 与题目5 完全同构。</p>
 <p><strong>转移</strong>：与题目5 一一对应，只把「累加和乘长度」换成「最大值直接加/直接赋值」：</p>
 <ul><li>重置 <code>v</code>：<code>max[i] = v; change[i] = v; hasUpdate[i] = true; addTag[i] = 0;</code></li><li>加 <code>v</code>：<code>max[i] += v; addTag[i] += v;</code></li><li><code>down</code>：先 <code>updateLazy</code>（子的 <code>max</code> 直接赋成 <code>change[i]</code>），再 <code>addLazy</code>（子的 <code>max += addTag[i]</code>），顺序同上。</li><li>查询：取 <code>std::max</code>。</li></ul>

@@ -67,7 +67,7 @@ void split(int x, int y) { makeroot(x); access(y); splay(y); }   // y 的 splay 
 <p><strong>易错点</strong>：</p>
 <ul><li><code>splay</code> 必须先把<strong>整条祖先链</strong>的标记从上往下推完再旋转，只 <code>down(x)</code> 是不够的；这就是 <code>sta[]</code> 存在的唯一理由。忘了推标记，<code>rev</code> 会让左右儿子错位，答案看起来「随机」。</li><li><code>isroot</code> 判的是「不是父亲的孩子」，而不是「fa[x] == 0」。虚边的父亲指针还在，只是不作为儿子出现。</li><li><code>findroot</code> 往下走的时候每步都要 <code>down</code>，否则翻转标记没生效，会走到错误的叶子。</li><li><code>link</code> 之前一定要 <code>findroot</code> 判连通，<code>cut</code> 之后一定要 <code>up</code>。<code>cut</code> 的四条件（<code>findroot(y)==x &amp;&amp; fa[y]==x &amp;&amp; ls[y]==0 &amp;&amp; rs[x]==y</code>）少一个就会误断别的边。</li></ul>
 <hr>
-<h3>一、动态树的加和乘（Code01_DynamicAddMul1 / 2）</h3>
+<h3 id="problem-code01_dynamicaddmul1">一、动态树的加和乘（Code01_DynamicAddMul1 / 2）</h3>
 <p><strong>题意</strong>：洛谷 P1501。n 个点、点权初始全 1。<code>+ x y z</code> 路径加、<code>* x y z</code> 路径乘、<code>- x y a b</code> 断边再连边（保证之后还是树）、<code>/ x y</code> 查路径和 mod 51061。</p>
 <p><strong>核心思想</strong>：LCT 维护路径，每个 splay 节点带两个懒标记 <code>mulTag</code>、<code>addTag</code>，约定「标记的含义是：子树里的点先乘 mul 再加 add」。</p>
 <pre><code>// 先乘后加，顺序不能反：乘法必须能吃进已有的加法标记
@@ -91,7 +91,7 @@ static void down(int x) {
 <p><strong>易错点</strong>：</p>
 <ul><li><code>sum[x] = sum[x]*mul + siz[x]*add</code> —— 加减的是 <code>siz[x]</code> 份，不是 1 份。这里最容易写成 <code>+add</code>。</li><li><code>addTag</code> 的更新顺序：<code>addTag = addTag*mul + add</code>，因为旧的加法标记要先被新乘法放大。</li><li><code>(siz[x] * add)</code> 里 <code>siz</code> 是 <code>int</code>、<code>add</code> 是 <code>long long</code>，C++ 里会自动提升为 long long，但如果你把 <code>add</code> 写成 <code>int</code> 就会溢出。</li><li><code>-</code> 操作直接 <code>cut(x,y); link(a,b)</code>，不要自己判断「先连后断还是先断后连」——<code>cut</code> 自带四条件判断，顺序错了会把树连成环。</li><li>splay 里那个 <code>int siz = 0</code> 是<strong>局部变量</strong>（栈顶指针），和全局的 <code>siz[]</code> 同名不同物，原作者就这么写的，别顺手改名改错。</li></ul>
 <hr>
-<h3>二、染色（Code02_Coloring1 / 2）</h3>
+<h3 id="problem-code02_coloring1">二、染色（Code02_Coloring1 / 2）</h3>
 <p><strong>题意</strong>：洛谷 P2486。树上有颜色，连续同色算一段。<code>C x y z</code> 把路径染成 z，<code>Q x y</code> 问路径上有几段颜色。</p>
 <p><strong>核心思想</strong>：每个 splay 子树维护 <code>lcolor</code>（最左/最上端点的颜色）、<code>rcolor</code>（最右/最下端点的颜色）、<code>colorAns</code>（段数）。合并时只看两处接缝：左子树的右端 vs 本点、本点 vs 右子树的左端。</p>
 <pre><code>static void up(int x) {
@@ -112,7 +112,7 @@ static void reverse(int x) {          // 翻转后左右端互换，端色必须
 <p><strong>易错点</strong>：</p>
 <ul><li><code>reverse</code> 里<strong>必须</strong>交换 <code>lcolor/rcolor</code>。只调换左右儿子，<code>Q</code> 出来的段数就偏大——这是本题第一大坑。</li><li>染色标记用 <code>colorTag[x] == 0</code> 表示「没有标记」，所以颜色值从 1 开始。若题目颜色可能为 0，得换一个独立的 <code>bool</code>。</li><li>整段染成 z 之后，<code>colorAns = 1</code>、<code>lcolor = rcolor = z</code> 三件事要一起改。</li><li>查询 <code>split(x,y)</code> 之后直接读 <code>colorAns[y]</code>，不要再手动拼两端（y 的 splay 已经是整条路径）。</li></ul>
 <hr>
-<h3>三、三叉神经树（Code03_TrigeminalTree1 / 2）</h3>
+<h3 id="problem-code03_trigeminaltree1">三、三叉神经树（Code03_TrigeminalTree1 / 2）</h3>
 <p><strong>题意</strong>：洛谷 P4332。细胞点 1..n，每个固定 3 个儿子；信号点是叶子（编号 n+1..3n+1，共 2n+1 个），自带 0/1。细胞点的输出 = 三个儿子里占多数者。每次翻一个信号点，输出根的新输出。</p>
 <p><strong>核心思想</strong>：<code>cnt[x]</code> = 细胞 x 的儿子里输出为 1 的个数（0~3）。翻转一个叶子，只会让父链上一段「连续的 <code>cnt==1</code>（或 <code>cnt==2</code>）」整体平移一格，终点是第一个 <code>cnt != 1</code>（或 <code>!= 2</code>）的点。于是用 LCT 维护「从下往上第一个不等于 1 / 不等于 2 的位置」，一次翻转 <code>O(log n)</code>。</p>
 <pre><code>static void up(int x) {                 // 从右到左找第一个不满足条件的点
@@ -138,7 +138,7 @@ static void change(int x) {
 <p><strong>易错点</strong>：</p>
 <ul><li><code>cnt[a] ^ 3</code> 只在「值域就是 {1,2}」时成立（<code>1^3=2</code>、<code>2^3=1</code>）。别把它当成通用取反。</li><li>有 <code>stop</code> 时做的是 <code>effect(rs[stop])</code> + <code>cnt[stop] += delta</code>，<strong>不是</strong> <code>effect(stop)</code>。后者会把翻转标记推给 stop 的左儿子（在 stop 上方的点），传导就串了。</li><li><code>change</code> 里 <code>x = parent[x]</code> 用的是<strong>原树的父亲</strong>，不是 splay 的 <code>fa[]</code>。这两个数组本题是分开的。</li><li>拓扑排序里只有细胞点才 <code>up(x)</code>；信号点没有 splay 儿子。</li><li>建树时只有细胞儿子才 <code>fa[x] = i</code>；信号叶子只挂 <code>parent[]</code>，不进辅助 splay。</li></ul>
 <hr>
-<h3>四、树点涂色（Code04_TreeDyeing1 / 2）</h3>
+<h3 id="problem-code04_treedyeing1">四、树点涂色（Code04_TreeDyeing1 / 2）</h3>
 <p><strong>题意</strong>：洛谷 P3703。初始所有点颜色互不相同，路径权值 = 路径上的颜色段数。<code>1 x</code> 把根到 x 染成一种新颜色、<code>2 x y</code> 查路径权值、<code>3 x</code> 查 x 子树里到根权值的最大值。</p>
 <p><strong>核心思想</strong>：同色段就是 LCT 的实链。<code>access(x)</code> 每次把某个 preferred child 换掉，等于「断掉一截同色段、接上一截」：旧的那截子树里所有点「到根的颜色数」+1，新接上的 −1。把这些加减丢到<strong>树剖 + 线段树</strong>上做区间加，点权 <code>val[u]</code> = u 到根的颜色数，则路径答案 <code>= val[x] + val[y] - 2*val[lca] + 1</code>。</p>
 <pre><code>static void access(int x) {
@@ -160,7 +160,7 @@ static int pathQuery(int x, int y) {
 <p><strong>易错点</strong>：</p>
 <ul><li><code>add</code> 作用在<strong>整棵子树</strong>上（<code>dfn[x] .. dfn[x]+siz[x]-1</code>），不是单点；<code>mostl</code> 找的是 splay 子树里最靠上（dfn 最小）的点，因为一截实链的同色段在 dfs 序里不一定连续，但它的「最高点」的子树包含了整段。</li><li><code>1 x</code> 是「涂新颜色」，新颜色值要递增，不要写死某个常量。</li><li><code>up</code> 只维护 <code>mostl</code>，没有别的聚合量——所以这里 <code>access</code> 里不用 <code>up</code> 之外的东西。</li><li>树高 1e5 时 <code>dfs1/dfs2</code> 递归会爆栈：1 号文件换成了迭代的 <code>dfs3/dfs4</code>（用 <code>stau/staf/stat/stae</code> 模拟），2 号文件保留递归并已注明需要调大栈。</li><li><code>mostl[x] = ls[x] == 0 ? x : mostl[ls[x]]</code>：初始时每个点单独成 splay，<code>mostl</code> 就是自己。</li></ul>
 <hr>
-<h3>五、星球联盟（Code05_Alliance1 / 2）</h3>
+<h3 id="problem-code05_alliance1">五、星球联盟（Code05_Alliance1 / 2）</h3>
 <p><strong>题意</strong>：洛谷 P10657。n 点 m 边，再依次加 p 条边。两点「同一联盟」⇔ 存在经过它们的环 ⇔ 同属一个边双连通分量。每次加边：不连通输出 <code>No</code>，连通输出该边双的点数。</p>
 <p><strong>核心思想</strong>：LCT 只管<strong>森林</strong>，边双用一个并查集 <code>father[]</code> 缩点：一个边双只留一个代表点，<code>nodeCnt[]</code> 记这个边双有几个原点。加边时如果两点已连通，说明成环，把 <code>x</code> 的 splay 右子树整段 <code>condense</code> 到 <code>x</code> 上。</p>
 <pre><code>static void condense(int x, int root) {      // 递归遍历 splay，全并到 root
@@ -182,7 +182,7 @@ static int link(int x, int y) {
 <p><strong>易错点</strong>：</p>
 <ul><li><code>access</code> 里 <code>x = find(x)</code>、<code>fa[x] = find(fa[x])</code> 两处都要跳并查集，否则会停在已经被缩掉的死点上。</li><li>已经同属一个边双（<code>find(x) == find(y)</code>）时直接返回 <code>nodeCnt[x]</code>，不要再去 <code>makeroot</code>。</li><li><code>condense</code> 是递归的，深度 = 当前 splay 的树高，摊还 O(log n) 级别；不要为了「保险」改成迭代，改了反而容易漏右子树。</li><li>本题没有聚合量（<code>siz</code>/<code>sum</code>），所以 <code>rotate</code> 里不写 <code>up</code>，<code>access</code> 里只改指针，别多写。</li></ul>
 <hr>
-<h3>六、长跑（Code06_Running1 / 2）</h3>
+<h3 id="problem-code06_running1">六、长跑（Code06_Running1 / 2）</h3>
 <p><strong>题意</strong>：洛谷 P10658。初始 n 个孤立点带点权。<code>1 x y</code> 加边、<code>2 x y</code> 改点权、<code>3 x y</code> 给所有边临时定向，问 x 走到 y 最多收多少点权（重复经过只算一次）。</p>
 <p><strong>核心思想</strong>：边双内的点在环上，怎么定向都能走遍，所以边双可以缩成一个点，权值是点权和；缩完是森林，答案就是路径上所有「边双点」的权值和。比 05 多维护两个量：<code>sum[x]</code>（x 代表边双的点权和）、<code>sumOfSum[x]</code>（splay 子树的权和）。</p>
 <pre><code>static void up(int x) {
@@ -206,7 +206,7 @@ static long long query(int x, int y) {
 <p><strong>易错点</strong>：</p>
 <ul><li><code>link</code> 成环之后 <code>condense</code> 要把 <code>sum[root] += sum[x]</code> 累进去，然后 <code>rs[x] = 0; up(x);</code>——05 没有 <code>up</code>，本题必须有。</li><li><code>update</code> 用<strong>增量</strong> <code>delta</code>，而不是把 <code>sum[x]</code> 直接设成 y：边双里还有别的点。</li><li><code>query(x,x)</code> 要能返回单点点权（<code>split(x,x)</code> 后 <code>sumOfSum[x] = sum[x]</code>），这也是我测试里的一个用例。</li><li>「不连通输出 -1」要真的输出 <code>-1</code>，不是 <code>No</code>（05 是 <code>No</code>，别串题）。</li></ul>
 <hr>
-<h3>七、航线规划（Code07_Flight1 / 2）</h3>
+<h3 id="problem-code07_flight1">七、航线规划（Code07_Flight1 / 2）</h3>
 <p><strong>题意</strong>：洛谷 P2542。n 点 m 边，任何时刻图连通、无重边。<code>0 x y</code> 删边、<code>1 x y</code> 问 x~y 之间有多少条必经边（桥）。以 <code>-1</code> 结束操作。</p>
 <p><strong>核心思想</strong>：只删不加，倒着做就是只加边。先按「删到最后」的图建森林（边双缩点），再倒序处理：遇到删边就当加边（成环就缩），遇到查询就记答案（倒着填，最后正序输出）。答案 = 路径上边双个数 − 1。</p>
 <pre><code>static void prepare() {                       // 离线：标出会被删的边
