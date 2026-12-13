@@ -25,136 +25,90 @@ hr{border:0;border-top:1px solid var(--line);margin:20px 0}
 a{color:var(--acc)}
 </style></head><body><div class="w"><nav><a href="../路线.html#l013">← 学习路线</a> <a href="class012.html">← 上一集</a> <a href="class014.html">下一集 →</a></nav><div class="content">
 <h2>013【入门】队列和栈-链表、数组实现</h2>
+<blockquote><p>视频：<a href="https://www.bilibili.com/video/BV18X4y177vA">算法讲解013（B站 · 左程云）</a></p></blockquote>
 <blockquote><p><strong>适用范围</strong>：A · 考研机试 / 蓝桥 B 组省赛 — 语言、链表、栈队列、二叉树、排序、位运算、递归、前缀和一类的基础课，机试和蓝桥 B 组都直接考</p></blockquote>
-<p>本集是「手写容器」的第一课：同一个队列、同一个栈，先用语言自带的容器实现一遍（Java 的 <code>LinkedList</code> / <code>Stack</code>），再用<strong>定长数组 + 下标</strong>实现一遍，最后收在 LeetCode 622「设计循环队列」上。核心不是学新算法，而是把两个结构的<strong>不变式</strong>刻进手里：</p>
-<ul><li>队列：<code>[l, r)</code> 左闭右开，<code>l</code> 管出、<code>r</code> 管进；数组版要求「加入总次数 ≤ n」，因为两个指针只增不减、空间不复用。</li><li>栈：<code>size</code> 就是「栈顶的下一个空位」，<code>push</code> 是 <code>stack[size++] = x</code>，<code>pop</code> 是 <code>stack[--size]</code>；数组版只要求「同时在栈里的元素个数 ≤ n」，弹出后空间立刻可复用。</li><li>循环队列：多一个 <code>size</code> 计数，才能在环形数组上区分「空」和「满」；<code>r</code>、<code>l</code> 越界时手动跳回 0。</li></ul>
-<p>原 java 是<strong>一个文件五个内部类</strong>，本集也只有一个 cpp；文件里没有 <code>main</code>（原 java 也没有），C++ 版补了一个仅用于本地演示的 <code>main</code>，用 <code>#ifndef NO_MAIN</code> 包住。</p>
-<h3>文件索引</h3>
-<table><thead><tr><th>题目</th><th>平台/题号</th><th>C++ 文件</th><th>输入输出</th></tr></thead><tbody><tr><td>Queue1：语言自带容器实现队列</td><td>课堂演示代码（无题号）</td><td><a href="../source.html?file=cpp/class013/QueueStackAndCircularQueue.cpp">QueueStackAndCircularQueue.cpp</a></td><td>无输入，被 tests.cpp include</td></tr><tr><td>Queue2：定长数组实现队列</td><td>课堂演示代码（无题号）</td><td><a href="../source.html?file=cpp/class013/QueueStackAndCircularQueue.cpp">QueueStackAndCircularQueue.cpp</a></td><td>无输入，被 tests.cpp include</td></tr><tr><td>Stack1：语言自带容器实现栈</td><td>课堂演示代码（无题号）</td><td><a href="../source.html?file=cpp/class013/QueueStackAndCircularQueue.cpp">QueueStackAndCircularQueue.cpp</a></td><td>无输入，被 tests.cpp include</td></tr><tr><td>Stack2：定长数组实现栈</td><td>课堂演示代码（无题号）</td><td><a href="../source.html?file=cpp/class013/QueueStackAndCircularQueue.cpp">QueueStackAndCircularQueue.cpp</a></td><td>无输入，被 tests.cpp include</td></tr><tr><td>MyCircularQueue：设计循环队列</td><td>LeetCode 622</td><td><a href="../source.html?file=cpp/class013/QueueStackAndCircularQueue.cpp">QueueStackAndCircularQueue.cpp</a></td><td>无输入；本地 <code>main</code> 跑 LeetCode 示例 1 的演示序列</td></tr><tr><td>本集对拍/边界测试</td><td>—</td><td><a href="../source.html?file=cpp/class013/tests.cpp">tests.cpp</a></td><td>无输入，输出 <code>all pass</code></td></tr></tbody></table>
-<h3>一、Queue1：直接用语言自带的实现</h3>
-<h4>题目描述</h4>
-<p>用 Java 的 <code>LinkedList</code> 当作队列，实现 <code>isEmpty / offer / poll / peek / size</code> 五个方法。</p>
-<h4>思路推导（保留原作者顺序）</h4>
-<p>原作者的第一句话就点破了本质：</p>
-<blockquote><p>直接用 java 内部的实现，其实内部就是双向链表，常数操作慢。</p></blockquote>
-<p><code>LinkedList</code> 是双向链表，<code>offer</code> 挂到尾巴、<code>poll</code> 摘掉头部，两者都是 <code>O(1)</code>，但每个节点都要单独 <code>new</code> 一个对象，指针跳来跳去，<strong>常数时间并不好</strong>。原作者还补了一句关键解释：「单向链表就足够了」——队列只需要「尾进头出」，不需要双向回退，所以即便手写链表，也只用单链表 + 尾指针。</p>
-<p>五个方法各自对应一个语义：</p>
-<ol><li><code>isEmpty()</code>：调用任何方法之前先判断队列里有没有东西，这是原作者反复强调的<strong>使用纪律</strong>。</li><li><code>offer(num)</code>：加到尾巴。</li><li><code>poll()</code>：从头拿，拿走。</li><li><code>peek()</code>：返回队头但<strong>不弹出</strong>。</li><li><code>size()</code>：目前队列里有几个数。</li></ol>
-<h4>状态定义</h4>
-<ul><li>队列本身（<code>LinkedList</code>）是唯一状态，<code>l</code>、<code>r</code> 这类下标全部由容器内部维护，外面看不见。</li></ul>
-<h4>转移</h4>
-<pre><code>offer(x)  -&gt;  尾巴追加 x
-poll()    -&gt;  取头部并删除
-peek()    -&gt;  取头部不删除</code></pre>
-<h4>复杂度</h4>
-<p>单次操作均摊 <code>O(1)</code>；空间 <code>O(队列内元素个数)</code>，每个元素一个链表节点（对象头开销大）。</p>
-<h4>易错点</h4>
-<ul><li>空队列上 <code>poll</code> / <code>peek</code>：Java 里 <code>poll()</code> 返回 <code>null</code>，赋给 <code>int</code> 会拆箱 NPE；<code>peek()</code> 也是 <code>null</code>。所以原作者的纪律是「先 <code>isEmpty</code> 再调用」，C++ 侧照抄这条纪律（<code>std::queue::front()</code> 在空队列上是未定义行为，比 NPE 更危险）。</li></ul>
-<h3>二、Queue2：定长数组实现队列（刷题主力写法）</h3>
-<h4>题目描述</h4>
-<p>给定「加入操作的总次数上限 <code>n</code>」，用一个长度 <code>n</code> 的数组实现队列的 <code>isEmpty / offer / poll / head / tail / size</code>。</p>
-<h4>思路推导（保留原作者顺序）</h4>
-<p>原作者的定位很清楚：</p>
-<blockquote><p>实际刷题时更常见的写法，常数时间好。如果可以确定加入操作的总次数不超过 n，那么可以用。一般笔试、面试都会有一个明确数据量，所以这是最常用的方式。</p></blockquote>
-<p>三个字段：<code>queue</code>（数组）、<code>l</code>（头指针）、<code>r</code>（尾指针，指向<strong>下一个空位</strong>）。原作者在 <code>poll</code> 方法旁边留了三行注释，这是整个结构的关键：</p>
-<pre><code>// ?
-// l...r-1 r
-// [l..r)</code></pre>
-<p>意思是：队列里的有效元素恰好是下标区间 <code>[l, r)</code>——<strong>左闭右开</strong>。于是所有方法都能一眼写出来：</p>
-<ol><li><code>isEmpty()</code>：<code>l == r</code>，区间为空。</li><li><code>offer(num)</code>：<code>queue[r++] = num</code>，写到 <code>r</code> 这个空位，然后 <code>r</code> 后移。</li><li><code>poll()</code>：<code>return queue[l++]</code>，读 <code>l</code> 这个队头，然后 <code>l</code> 后移。</li><li><code>head()</code>：<code>queue[l]</code>，队头不弹。</li><li><code>tail()</code>：<code>queue[r - 1]</code>，队尾不弹（<code>r</code> 是空位，所以减一）。</li><li><code>size()</code>：<code>r - l</code>，区间长度。</li></ol>
-<p><strong>为什么要求「加入总次数 ≤ n」而不是「同时在队列里的个数 ≤ n」？</strong> 因为 <code>l</code>、<code>r</code> 都只增不减，数组空间不复用。<code>n</code> 次 <code>offer</code> 之后 <code>r == n</code>，数组刚好用满；如果再 <code>offer</code> 就越界了。这一点和后面的 Stack2 正好形成对照——这也是原作者把它写在注释里强调「加入操作的总次数上限是多少，一定要明确」的原因。</p>
-<h4>状态定义</h4>
-<ul><li><code>queue[0..n-1]</code>：定长数组。</li><li><code>l</code>：队头下标（含）。</li><li><code>r</code>：队尾<strong>下一个空位</strong>下标（不含）。</li><li>不变式：有效元素 = <code>queue[l..r-1]</code>，且 <code>0 ≤ l ≤ r ≤ n</code>。</li></ul>
-<h4>转移</h4>
-<pre><code>offer(x)  -&gt;  queue[r++] = x
-poll()    -&gt;  return queue[l++]
-head()    -&gt;  queue[l]
-tail()    -&gt;  queue[r-1]
-size()    -&gt;  r - l</code></pre>
-<h4>复杂度</h4>
-<p>每个操作 <code>O(1)</code> 时间；空间 <code>O(n)</code>，且是<strong>一次性开好、连续内存</strong>，缓存友好，常数远小于链表。</p>
-<h4>易错点</h4>
-<ul><li><strong>数组长度按「加入总次数」开</strong>，不能按「同时存在的个数」开。本集 tests.cpp 最初就踩了这个坑：拿 <code>n = 1000</code> 的数组跑 100 万次 <code>offer</code>，<code>r</code> 直接写穿堆，进程以 <code>0xC0000374</code>（heap corruption）退出。改成「总 <code>offer</code> 次数 = <code>n</code>」后通过。</li><li><code>tail()</code> 是 <code>queue[r-1]</code>，不要写成 <code>queue[r]</code>（那是空位）。</li><li><code>poll</code> / <code>head</code> / <code>tail</code> 前必须 <code>isEmpty</code> 判断，否则读到脏数据（C++ 里是未定义行为）。</li><li><code>l</code>、<code>r</code> 用 <code>int</code> 就够：<code>n</code> 是数据量，不会超过 <code>int</code>。</li></ul>
-<h3>三、Stack1：直接用语言自带的实现</h3>
-<h4>题目描述</h4>
-<p>用 Java 的 <code>Stack</code> 实现 <code>isEmpty / push / pop / peek / size</code>。</p>
-<h4>思路推导（保留原作者顺序）</h4>
-<blockquote><p>直接用 java 内部的实现，其实就是动态数组，不过常数时间并不好。</p></blockquote>
-<p>Java 的 <code>Stack</code> 继承自 <code>Vector</code>，底层是<strong>动态数组</strong>，扩容时要整体拷贝；而且 <code>Vector</code> 的每个方法都加 <code>synchronized</code>，单线程刷题时这层锁纯属白给。所以原作者对它的评价是「常数时间不好」，后面马上给出数组版 Stack2 作为替代。</p>
-<p>五个方法：</p>
-<ol><li><code>isEmpty()</code>：先判空。</li><li><code>push(num)</code>：压栈顶。</li><li><code>pop()</code>：弹出栈顶并返回。</li><li><code>peek()</code>：看栈顶不弹。</li><li><code>size()</code>：元素个数。</li></ol>
-<h4>状态定义</h4>
-<ul><li>栈内元素序列由容器维护，后进先出（LIFO）。</li></ul>
-<h4>转移</h4>
-<pre><code>push(x)  -&gt;  放到栈顶
-pop()    -&gt;  取栈顶并删除
-peek()   -&gt;  取栈顶不删除</code></pre>
-<h4>复杂度</h4>
-<p><code>push</code> / <code>pop</code> / <code>peek</code> 均摊 <code>O(1)</code>，但扩容那一次是 <code>O(n)</code> 拷贝；<code>size()</code> <code>O(1)</code>。</p>
-<h4>易错点</h4>
-<ul><li>空栈 <code>pop</code> / <code>peek</code>：Java 抛 <code>EmptyStackException</code>；C++ 的 <code>std::stack::top()</code> 在空栈上是未定义行为。仍然是「先判空」。</li></ul>
-<h3>四、Stack2：定长数组实现栈（刷题主力写法）</h3>
-<h4>题目描述</h4>
-<p>给定「同时在栈里的元素个数上限 <code>n</code>」，用长度 <code>n</code> 的数组实现栈。</p>
-<h4>思路推导（保留原作者顺序）</h4>
-<p>原作者特意把它和 Queue2 的适用条件做了对比：</p>
-<blockquote><p>实际刷题时更常见的写法，常数时间好。如果可以保证同时在栈里的元素个数不会超过 n，那么可以用。也就是发生弹出操作之后，空间可以复用。</p></blockquote>
-<p>注意这句「<strong>发生弹出操作之后，空间可以复用</strong>」——这是栈和上面那个数组队列最本质的区别。栈只在一端进出，所以数组前 <code>size</code> 个位置永远是从底到顶的连续一段，弹出就是把 <code>size</code> 减一，下次 <code>push</code> 立刻覆盖同一个位置，<strong>不会像 Queue2 那样把空间耗光</strong>。</p>
-<p>三个操作就是三个下标动作：</p>
-<ol><li><code>isEmpty()</code>：<code>size == 0</code>。</li><li><code>push(num)</code>：<code>stack[size++] = num</code>，先写到「栈顶的下一个空位」，再把 <code>size</code> 加一。</li><li><code>pop()</code>：<code>return stack[--size]</code>，先减一到真正的栈顶，再读。</li><li><code>peek()</code>：<code>stack[size - 1]</code>，只读。</li><li><code>size()</code>：直接返回 <code>size</code>。</li></ol>
-<p><code>push</code> 用后置 <code>++</code>、<code>pop</code> 用前置 <code>--</code>，这个对称写法建议背下来：<strong><code>size</code> 永远指向「栈顶的下一个空位」</strong>，也就是「当前元素个数」。</p>
-<h4>状态定义</h4>
-<ul><li><code>stack[0..n-1]</code>：定长数组。</li><li><code>size</code>：当前元素个数，同时是栈顶的下一个空位下标。</li><li>不变式：有效元素 = <code>stack[0..size-1]</code>，栈顶 = <code>stack[size-1]</code>，且 <code>0 ≤ size ≤ n</code>。</li></ul>
-<h4>转移</h4>
-<pre><code>push(x)  -&gt;  stack[size++] = x
-pop()    -&gt;  return stack[--size]
-peek()   -&gt;  stack[size-1]
-size()   -&gt;  size</code></pre>
-<h4>复杂度</h4>
-<p>每个操作严格 <code>O(1)</code> 时间；空间 <code>O(n)</code>。</p>
-<h4>易错点</h4>
-<ul><li><code>push</code> 写成 <code>stack[++size]</code> 会跳过 <code>stack[0]</code>（而且满栈时越界）；<code>pop</code> 写成 <code>stack[size--]</code> 会返回空位。记住「<code>size</code> 是数量，不是栈顶下标」。</li><li>满栈 <code>push</code>、空栈 <code>pop</code> 都会越界，调用方要保证不超过 <code>n</code> / 不为空。</li><li><strong>C++ 特有的坑</strong>：原 java 里字段 <code>size</code> 和方法 <code>size()</code> 同名是合法的，C++ 不允许同一作用域里数据成员和成员函数同名（<code>'int Stack2::size' redeclared as different kind of symbol</code>）。本集保留公开方法名 <code>size()</code>，把内部字段改名为 <code>sz</code>，并在 cpp 文件头和这里都标注了。</li></ul>
-<h3 id="problem-queuestackandcircularqueue">五、MyCircularQueue：设计循环队列（LeetCode 622）</h3>
-<h4>题目描述</h4>
-<p>设计你的循环队列实现。循环队列是一种线性数据结构，其操作表现基于 FIFO 原则并且队尾被连接在队首之后以形成一个循环。它也被称为「环形缓冲器」。</p>
-<p>实现 <code>MyCircularQueue</code> 类：</p>
-<ul><li><code>MyCircularQueue(k)</code>：构造器，设置队列长度为 <code>k</code>。</li><li><code>Front()</code>：从队首获取元素。如果队列为空，返回 <code>-1</code>。</li><li><code>Rear()</code>：获取队尾元素。如果队列为空，返回 <code>-1</code>。</li><li><code>enQueue(value)</code>：向循环队列插入一个元素。如果成功插入则返回真。</li><li><code>deQueue()</code>：从循环队列中删除一个元素。如果成功删除则返回真。</li><li><code>isEmpty()</code>：检查循环队列是否为空。</li><li><code>isFull()</code>：检查循环队列是否已满。</li></ul>
-<p>测试链接：<https://leetcode.cn/problems/design-circular-queue/></p>
-<h4>思路推导（保留原作者顺序）</h4>
-<p>原作者的顺序是「先解决满/空怎么区分，再解决下标怎么绕回」：</p>
-<ol><li><strong>为什么不能只用 <code>l</code>、<code>r</code> 判断空满？</strong> 环形数组里 <code>l == r</code> 既可能是空，也可能是满（转了整圈又追上），二义性。原作者的办法是<strong>额外维护 <code>size</code></strong>：<code>size == 0</code> 为空、<code>size == limit</code> 为满，一个字都不含糊。另一种常见写法是「牺牲一个位置」，本集不用。</li><li><strong><code>enQueue</code></strong>：先 <code>isFull()</code>，满了直接 <code>false</code>（原注释：「如果队列满了，什么也不做，返回 false」）；没满就写 <code>queue[r] = value</code>，然后 <code>r</code> 后移一位，到边界跳回 0：</li></ol>
-<p>   ```java</p>
-<p>   // r++, 结束了，跳回0</p>
-<p>   r = r == limit - 1 ? 0 : (r + 1);</p>
-<p>   ```</p>
-<p>   最后 <code>size++</code>。</p>
-<ol><li><strong><code>deQueue</code></strong>：先 <code>isEmpty()</code>，空则 <code>false</code>；否则 <code>l</code> 用同样的方式绕回 0，<code>size--</code>。</li><li><strong><code>Front</code></strong>：空返回 <code>-1</code>，否则 <code>queue[l]</code>。</li><li><strong><code>Rear</code></strong>：空返回 <code>-1</code>；否则 <code>r</code> 指向「下一个空位」，队尾在 <code>r - 1</code>，但 <code>r == 0</code> 时 <code>r - 1</code> 会跑到 <code>-1</code>，要绕回 <code>limit - 1</code>：</li></ol>
-<p>   ```java</p>
-<p>   int last = r == 0 ? (limit - 1) : (r - 1);</p>
-<p>   ```</p>
-<ol><li><strong><code>isEmpty</code> / <code>isFull</code></strong>：<code>size == 0</code> / <code>size == limit</code>。</li></ol>
-<p>这里的三元式 <code>x == limit - 1 ? 0 : x + 1</code> 也可以写成 <code>x = (x + 1) % limit</code>，但取模是除法指令，比一次比较慢，刷题时原作者统一用三元式。</p>
-<h4>状态定义</h4>
-<ul><li><code>queue[0..limit-1]</code>：环形数组，逻辑上首尾相接。</li><li><code>l</code>：队首下标。</li><li><code>r</code>：队尾的<strong>下一个空位</strong>下标。</li><li><code>size</code>：当前元素个数。</li><li><code>limit</code>：容量 <code>k</code>。</li><li>不变式：<code>size == 0</code> 时 <code>l == r</code>；<code>size &gt; 0</code> 时队首 = <code>queue[l]</code>、队尾 = <code>queue[(r-1+limit) % limit]</code>；<code>0 ≤ size ≤ limit</code>。</li></ul>
-<h4>转移</h4>
-<pre><code>enQueue(v):  isFull  -&gt; false
-             否则     -&gt; queue[r] = v; r = (r == limit-1 ? 0 : r+1); size++; true
-deQueue():   isEmpty -&gt; false
-             否则     -&gt; l = (l == limit-1 ? 0 : l+1); size--; true
-Front():     isEmpty -&gt; -1, 否则 queue[l]
-Rear():      isEmpty -&gt; -1, 否则 queue[r == 0 ? limit-1 : r-1]</code></pre>
-<h4>复杂度</h4>
-<ul><li>构造 <code>O(k)</code>（开数组），其余每个操作严格 <code>O(1)</code> 时间、<code>O(1)</code> 额外空间，总空间 <code>O(k)</code>。</li><li>相比 Queue2 的「一次性数组」，循环队列<strong>空间可以无限复用</strong>：只要 <code>size ≤ k</code>，操作次数不限。</li></ul>
-<h4>易错点</h4>
-<ul><li>只用 <code>l</code>、<code>r</code> 判空满 → 二义性。必须加 <code>size</code>（或牺牲一个格子）。</li><li><code>Rear</code> 忘记 <code>r == 0</code> 时绕回 <code>limit - 1</code>，返回 <code>queue[-1]</code>。</li><li><code>enQueue</code> / <code>deQueue</code> 里先判空满再动指针，顺序反了会把 <code>size</code> 弄脏。</li><li><code>k = 0</code> 的退化情形：<code>size == limit == 0</code>，永远「满」，<code>enQueue</code> 直接 <code>false</code>，<code>Front/Rear</code> 返回 <code>-1</code>。本集 tests.cpp 专门跑了 <code>k = 0</code>。</li><li>别把 <code>r</code> 理解成「队尾下标」——它是<strong>下一个空位</strong>，这是 <code>Rear</code> 要减一的根源。</li></ul>
-<h3>C++ 移植要点</h3>
-<ol><li><strong>嵌套结构</strong>：原 java 的 <code>Queue1/Queue2/Stack1/Stack2/MyCircularQueue</code> 都是 <code>QueueStackAndCircularQueue</code> 的内部类，C++ 版原样做成外层 <code>struct QueueStackAndCircularQueue</code> 的<strong>嵌套 struct</strong>，名字一个不改，测试里用 <code>QS::Queue2</code> 这样访问。</li><li><strong>容器替换</strong>：<code>LinkedList</code> 队列 → <code>std::queue&lt;int&gt;</code>（底层 <code>deque</code>）；<code>Stack</code> → <code>std::stack&lt;int&gt;</code>；<code>int[]</code> → <code>vector&lt;int&gt;</code>。语义一致的，方法名（<code>isEmpty / offer / poll / peek / size / head / tail / push / pop / enQueue / deQueue / Front / Rear / isFull</code>）全部保留。</li><li><strong>字段与方法同名</strong>：<code>Stack2</code> 的字段 <code>size</code> 与 <code>size()</code> 冲突，C++ 编译不过。保留方法名，字段改 <code>sz</code>，cpp 文件头和本节都已标注「原版有 X 问题，这里改成 Y」。这是本集唯一一处改名。</li><li><strong>空容器是 UB，不是异常</strong>：Java 空 <code>poll</code> 返回 <code>null</code>、空 <code>Stack.pop</code> 抛异常；C++ 的 <code>front()/top()</code> 在空容器上是未定义行为，没有兜底。所以「调用前先 <code>isEmpty</code>」这条纪律在 C++ 里更重要。</li><li><strong><code>int[]</code> 的容量语义</strong>：Java <code>new int[n]</code> 与 <code>vector&lt;int&gt;(n)</code> 都是「开 n 个、初始化为 0」，一一对应；不需要 <code>resize</code> 或 <code>push_back</code>，这是保持「定长 + 下标」写法的前提。</li><li><strong>LeetCode 622 的提交形态</strong>：LeetCode 的 C++ 模板类名本来就叫 <code>MyCircularQueue</code>，所以把嵌套类单独拎出来即可，<strong>不用改名 <code>Solution</code></strong>（这点和 class006 的 <code>findPeakElement</code> 不同）。</li><li><strong><code>#ifndef NO_MAIN</code></strong>：原 java 没有 <code>main</code>，C++ 版补的演示 <code>main</code>（跑一遍 Queue2/Stack2/循环队列的示例序列）用 <code>#ifndef NO_MAIN</code> 包住，<code>tests.cpp</code> 里 <code>#define NO_MAIN</code> 后 include。</li></ol>
-<h3>正确性验证</h3>
-<p><code>tests.cpp</code> 用 <code>#define NO_MAIN</code> 后 include 本集唯一的 cpp，实际跑了以下检查（<code>-Wall</code> 零警告，运行输出 <code>all pass  (checks = 10407230)</code>）：</p>
-<ol><li><strong>Queue2 随机对拍</strong>：5000 轮，每轮 <code>n ∈ [1,40]</code> 的数组、最多 60 次随机操作（<code>offer</code> 不超过总上限 <code>n</code>，偶尔 <code>poll</code>），每一步都和 <code>std::deque</code> 比对 <code>poll / head / tail / isEmpty / size</code>。</li><li><strong>Queue1 随机对拍</strong>：5000 轮，同样和 <code>std::deque</code> 比对 <code>poll / peek / isEmpty / size</code>。</li><li><strong>Stack1 + Stack2 随机对拍</strong>：5000 轮，两套栈同时和 <code>vector</code> 比对 <code>pop / peek / isEmpty / size</code>，压栈前判容量上限 <code>n</code>，顺带验证两个实现的答案完全一致。</li><li><strong>循环队列小容量穷举式随机</strong>：<code>k = 0..8</code>（含退化的 0），每个 <code>k</code> 跑 300 轮、每轮最多 80 次随机操作，六个方法全部和 deque 参考实现比对——重点覆盖「满了再入」「空了再出」「空时 <code>Front/Rear == -1</code>」和 <code>r</code> 绕回 0。</li><li><strong>LeetCode 示例序列</strong>：完整跑示例 1（<code>enQueue 1,2,3,4</code> → <code>Rear=3</code> → <code>isFull</code> → <code>deQueue</code> → <code>enQueue 4</code> → <code>Rear=4</code> → <code>Front=2</code>），并用 <code>k = 1</code> 反复入队/出队 100 轮验证指针绕环。</li><li><strong>最大数据边界</strong>：</li></ol>
-<p>   - Queue2，<code>n = 10^6</code>：塞满后全部弹出，逐元素校验 FIFO 顺序、<code>head/tail/size</code>；再做「边进边出」100 万次（总 <code>offer</code> 数正好等于数组容量），校验每一步的 <code>size = i+1-expect</code> 与 <code>head/tail</code>。</p>
-<p>   - Stack2，<code>n = 10^6</code>：压满、弹空，逐元素校验 LIFO；再「压满 → 弹光」重复 3 轮，验证弹出后的空间复用。</p>
-<p>   - MyCircularQueue，<code>k = 1000</code>：20 万次随机操作与参考实现比对；另做 10 万轮「出队一个 + 入队一个」，断言 <code>Front</code>/<code>Rear</code> 始终精确、<code>isFull</code> 恒真——这是对环形下标绕回最强的压力测试。</p>
-<h3>本集小结</h3>
-<ul><li><strong>队列 = 两个指针 <code>[l, r)</code></strong>：<code>l</code> 管出、<code>r</code> 管进，<code>size = r - l</code>。数组版的前提是「<strong>加入总次数</strong> ≤ n」，因为指针只增不减；这跟「同时元素个数」是两回事，弄混就是越界写堆。</li><li><strong>栈 = 一个 <code>size</code> 计数</strong>：<code>push</code> 是 <code>stack[size++] = x</code>，<code>pop</code> 是 <code>stack[--size]</code>。前提只是「同时元素个数 ≤ n」，弹出即复用空间，所以栈的数组版比队列的数组版更「耐用」。</li><li><strong>循环队列 = 队列 + 取模绕回 + <code>size</code> 计数</strong>：<code>size</code> 用来消除 <code>l == r</code> 的空满二义性；<code>r/l</code> 到 <code>limit-1</code> 后手动跳回 0；<code>Rear</code> 要处理 <code>r == 0</code> 的绕回。</li><li>语言自带容器（<code>LinkedList</code> / <code>Stack</code>）常数差：链表节点分散、<code>Stack</code> 有扩容拷贝和同步开销；<strong>刷题时优先定长数组 + 下标</strong>，笔试面试给的数据量就是为这个准备的。</li><li>C++ 侧的唯一改名是 <code>Stack2.size</code> 字段 → <code>sz</code>（字段与方法不能同名）；空容器上 <code>front()/top()</code> 是 UB，所以「先判空」这条纪律必须保留。</li></ul>
+<p><strong>本集解决什么</strong>：把队列和栈各写两遍——先直接用语言自带容器，再用定长数组加下标；最后是 LeetCode 622 循环队列。真正要带走的是三个不变式：队列区间 <code>[l, r)</code>、栈的 <code>size</code> 是元素个数而不是栈顶下标、循环队列的 <code>size</code> 用来消除 <code>l == r</code> 的二义性。数组版的容量前提还各不相同：队列按「加入总次数」开，栈按「同时元素个数」开。</p>
+<p><strong>先学什么</strong>：PPT 第 1 页原话是「前置知识：链表」，后一句是「建议：比较初级，会的可以跳过，但是要注意环形队列用数组实现这个高频考点」。链表基础见 <a href="../notes/class009.html">009 单双链表及其反转-堆栈诠释</a>；下一集 <a href="../notes/class014.html">014 队列和栈入门题目-栈和队列相互实现</a> 会拿这两个结构互相模拟，所以这里要写得能直接复用。</p>
+<h3>题目目录</h3>
+<ul><li><a href="#p1">Queue1：语言自带容器实现队列</a></li><li><a href="#p2">Queue2：定长数组实现队列</a></li><li><a href="#p3">Stack1：语言自带容器实现栈</a></li><li><a href="#p4">Stack2：定长数组实现栈</a></li><li><a href="#p5">MyCircularQueue：设计循环队列（LeetCode 622）</a></li></ul>
+<p><strong>文件</strong>：五个结构都在 <a href="../cpp/class013/QueueStackAndCircularQueue.cpp">QueueStackAndCircularQueue.cpp</a>（原 java 一个文件五个内部类，一 java 一 cpp）；对拍在 <a href="../cpp/class013/tests.cpp">tests.cpp</a>。</p>
+<hr>
+<h3 id="p1">一、Queue1：语言自带容器</h3>
+<p><strong>关键观察</strong>：作者原话「其实内部就是双向链表，常数操作慢」「单向链表就足够了」。队列只要尾进头出，不需要往回走，双向链表是过度配置。C++ 这边 <code>std::queue</code> 默认底层是 <code>deque</code>，分段连续的动态结构，不是链表，但同样带常数开销。</p>
+<p><strong>状态与不变量</strong>：队列内容全由容器维护，FIFO；<code>isEmpty</code> 是唯一要调用方自己守的纪律——任何取头操作之前先判空。</p>
+<p><strong>关键一步</strong>：<code>poll</code> 必须「先取 front 再 pop」，因为 <code>pop()</code> 不返回值：</p>
+<pre><code>int poll() {
+    int num = queue.front();
+    queue.pop();
+    return num;
+}</code></pre>
+<p><strong>边界与易错</strong>：Java 的 <code>LinkedList.poll()</code> 在空时返回 null，拆箱成 <code>int</code> 会 NPE；C++ 的 <code>std::queue::front()</code> 在空时是未定义行为，没有异常也没有兜底。所以在 C++ 里「先 isEmpty」不是风格，是正确性。</p>
+<p><strong>自测</strong>：<code>tests.cpp</code> 用 <code>std::deque</code> 做参考，5000 轮随机操作逐次对拍 <code>poll</code> / <code>peek</code> / <code>isEmpty</code> / <code>size</code>（本次已运行，计入 <code>all pass (checks = 10407230)</code>）。</p>
+<p><strong>复杂度</strong>：单次均摊 <code>O(1)</code>；空间 <code>O(队列元素个数)</code>，每个元素多一层节点/块，常数比数组大。</p>
+<h3 id="p2">二、Queue2：定长数组加 <code>[l, r)</code></h3>
+<p><strong>关键观察</strong>：<code>l</code> 管出、<code>r</code> 管进，有效区间是<strong>左闭右开</strong> <code>[l, r)</code>——原作者在 <code>poll</code> 旁边留的 <code>// l...r-1 r</code>、<code>// [l..r)</code> 就是这个意思。定了这个约定，六个方法全是一行：入队写 <code>queue[r++]</code>，出队读 <code>queue[l++]</code>。</p>
+<p><strong>状态与不变量</strong>：底层 <code>queue[0..n-1]</code>；<code>0 ≤ l ≤ r ≤ n</code>；有效元素是 <code>queue[l..r-1]</code>；<code>size = r - l</code>；队尾元素是 <code>queue[r-1]</code>。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>void offer(int num) { queue[r++] = num; }
+int poll()          { return queue[l++]; }
+int head()          { return queue[l]; }
+int tail()          { return queue[r - 1]; }
+bool isEmpty()      { return l == r; }
+int size()          { return r - l; }</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ul><li><strong>数组长度要按「加入总次数」开，不是「同时元素个数」</strong>。<code>l</code>、<code>r</code> 只增不减，做 n 次 offer 后 <code>r == n</code>，第 n+1 次就写穿数组。tests 里专门有一组「总 offer 数 = n、边进边出」来验证这条——旧稿记录过早期按同时个数开、<code>r</code> 写穿堆、进程 <code>0xC0000374</code> 退出的教训。</li><li><code>tail()</code> 是 <code>queue[r - 1]</code> 不是 <code>queue[r]</code>：<code>r</code> 指向的是下一个空位，不指向元素。</li><li>空队列上调 <code>poll</code> / <code>head</code> / <code>tail</code> 是未定义行为，调用方先判 <code>l == r</code>。</li><li>别把 <code>[l, r)</code> 写成 <code>[l, r]</code>，否则 <code>isEmpty</code>、<code>size</code>、<code>tail</code> 三处会同时错。</li></ul>
+<p><strong>自测</strong>：tests 5000 轮随机，每轮 n∈[1,40]、最多 60 次操作（offer 总数不超过 n），与 deque 对拍；另有 n = 10^6 塞满再弹空、以及总 offer = 10^6 的边进边出（本次已运行）。</p>
+<p><strong>复杂度</strong>：每操作 <code>O(1)</code>；空间 <code>O(n)</code> 连续内存，缓存友好。</p>
+<h3 id="p3">三、Stack1：语言自带容器</h3>
+<p><strong>关键观察</strong>：作者原话「其实就是动态数组，不过常数时间并不好」。Java 的 <code>Stack</code> 继承 <code>Vector</code>，扩容要整体拷贝，方法还带 <code>synchronized</code>——刷题单线程，这层锁纯属白给。C++ 的 <code>std::stack</code> 默认底层是 <code>deque</code>。</p>
+<p><strong>状态与不变量</strong>：LIFO，栈顶是唯一出入口。</p>
+<p><strong>关键一步</strong>：和 Queue1 一样，<code>pop</code> 先取 <code>top</code> 再 <code>pop</code>：</p>
+<pre><code>int pop() {
+    int num = stack.top();
+    stack.pop();
+    return num;
+}</code></pre>
+<p><strong>边界与易错</strong>：空栈 <code>pop</code>，Java 抛 <code>EmptyStackException</code>，C++ 的 <code>top()</code> 是未定义行为；<code>peek</code> 也一样，先判空。</p>
+<p><strong>自测</strong>：与 Stack2 一起，5000 轮随机操作同时和 <code>vector</code> 参考实现逐次对拍（本次已运行）。</p>
+<p><strong>复杂度</strong>：均摊 <code>O(1)</code>，扩容那一次 <code>O(n)</code>；空间 <code>O(元素个数)</code>。</p>
+<h3 id="p4">四、Stack2：定长数组加 <code>size</code></h3>
+<p><strong>关键观察</strong>：和 Queue2 的对照是作者特意点出来的：Queue2 要求「加入总次数 ≤ n」，Stack2 只要求「<strong>同时待在栈里的元素个数 ≤ n</strong>」，因为「发生弹出操作之后，空间可以复用」。原因很简单——栈只在一端进出，前 <code>size</code> 个位置永远是从栈底到栈顶的连续一段，弹出去的位置马上能被下一次 push 覆盖。</p>
+<p><strong>状态与不变量</strong>：底层 <code>stack[0..n-1]</code>；<code>size</code> 既是元素个数，也是「栈顶的下一个空位」；有效元素 <code>stack[0..size-1]</code>，栈顶是 <code>stack[size-1]</code>；<code>0 ≤ size ≤ n</code>。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>void push(int num) { stack[sz++] = num; }   // 先写空位，再 ++
+int pop()          { return stack[--sz]; }  // 先 -- 到栈顶，再读
+int peek()         { return stack[sz - 1]; }</code></pre>
+<p><code>push</code> 用后置 ++，<code>pop</code> 用前置 --，这对写法建议背下来：<code>size</code> 永远是数量，不是栈顶下标。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li><code>push</code> 写成 <code>stack[++size]</code> 会跳过 <code>stack[0]</code>，满栈时还越界；<code>pop</code> 写成 <code>stack[size--]</code> 会返回空位上的垃圾值。</li><li>满栈 push、空栈 pop 越界，由调用方保证不越界。</li><li><strong>字段与方法同名</strong>：Java 里 <code>int size</code> 字段和 <code>int size()</code> 方法可以共存，C++ 同一作用域不行（<code>'int Stack2::size' redeclared as different kind of symbol</code>）。本集保留方法名 <code>size()</code>，字段改名 <code>sz</code>——这是全班唯一一处「为了能编译而改名」，读代码时要对上。</li><li>空间复用只在「弹过」之后成立；从没弹过的满栈再 push 一定越界，这跟 Queue2 的教训是两回事。</li></ul>
+<p><strong>自测</strong>：tests 5000 轮随机 + n = 10^6 压满再弹空 + 「压满→弹光」连做 3 轮验证空间复用（本次已运行）。</p>
+<p><strong>复杂度</strong>：严格 <code>O(1)</code>；空间 <code>O(n)</code>。</p>
+<span id="problem-queuestackandcircularqueue" aria-hidden="true"></span><h3 id="p5">五、MyCircularQueue：设计循环队列（LeetCode 622）</h3>
+<p><strong>关键观察</strong>：环形数组里 <code>l == r</code> 既可能是空（刚初始化或刚弹空），也可能是满（<code>r</code> 转了整圈追上 <code>l</code>），这就是<strong>二义性</strong>。作者用额外的 <code>size</code> 消掉它：<code>size == 0</code> 为空、<code>size == limit</code> 为满。另一种常见写法是牺牲一个格子判断空满，本集不用，因为带 <code>size</code> 的写法在「随时取个数」时更顺手。</p>
+<p><strong>状态与不变量</strong>：底层 <code>queue[0..limit-1]</code> 环形使用；<code>l</code> 指向队首、<code>r</code> 指向队尾的<strong>下一个空位</strong>、<code>size</code> 是当前元素个数；<code>0 ≤ size ≤ limit</code>；<code>size &gt; 0</code> 时队首是 <code>queue[l]</code>，队尾是 <code>queue[(r - 1 + limit) % limit]</code>。</p>
+<p><strong>关键一步</strong>：两个下标都手动绕回，<code>Rear</code> 还要单独处理 <code>r == 0</code>：</p>
+<pre><code>r = r == limit - 1 ? 0 : (r + 1);            // enQueue 后，r 后移
+l = l == limit - 1 ? 0 : (l + 1);            // deQueue 后，l 后移
+// Rear：
+int last = r == 0 ? (limit - 1) : (r - 1);   // 队尾下标</code></pre>
+<p>用三元式而不是 <code>% limit</code>：取模是除法指令，比较更便宜；原作者在这一课的循环队列里统一这么写。注意 <code>limit</code> 是构造参数 <code>k</code> 存下来的值，整个类没变过。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li><strong>只靠 <code>l</code>、<code>r</code> 判空满</strong> → 二义性，必须有 <code>size</code>（或牺牲一格）。</li><li><strong><code>Rear</code> 忘记 <code>r == 0</code> 绕回</strong> → 读 <code>queue[-1]</code>，典型越界。</li><li><strong><code>enQueue</code> / <code>deQueue</code> 先判满/空再动指针</strong>：顺序反了，<code>size</code> 和下标就不同步了；<code>enQueue</code> 满时直接返回 false，不写不移动。</li><li><strong><code>k = 0</code> 退化</strong>：<code>size == limit == 0</code> 恒「满」，<code>enQueue</code> 直接 false，<code>Front</code> / <code>Rear</code> 返回 -1。但 LeetCode 622 的合法输入是 <code>1 ≤ k</code>（本次抓取页面未显示 k 的上下界，见文末待核实），<code>k = 0</code> 只是 tests 额外覆盖的退化，别当成题面要求。</li><li><strong><code>r</code> 是「下一个空位」不是队尾</strong>——这是 <code>Rear</code> 必须减一的根源，也是 <code>isFull</code> 要写 <code>size == limit</code> 而不是 <code>l == r</code> 的原因。</li><li>循环队列的空间可以无限复用（只要同时元素 ≤ k），这是它和 Queue2 的本质区别。</li></ul>
+<p><strong>自测</strong>：</p>
+<ul><li>本地 main 跑题面示例操作序列，本次实跑输出：<code>enQueue(1)=1</code> 起、<code>enQueue(4)=0</code>（满时拒绝）、<code>Rear=3</code>、<code>isFull=1</code>、<code>deQueue=1</code>、<code>enQueue(4)=1</code>、<code>Rear=4</code>、<code>Front=2</code>（<code>bool</code> 用 <code>cout</code> 打印显示为 1/0，不是 true/false）。</li><li><code>tests.cpp</code> 本次实跑 <code>all pass  (checks = 10407230)</code>：<code>k = 0..8</code> 每个 300 轮随机对 deque 参考实现；<code>k = 1</code> 反复入出 100 轮；<code>k = 1000</code> 20 万次随机 + 10 万轮「出队一个再入队一个」始终保持 <code>isFull</code>。</li></ul>
+<p><strong>复杂度</strong>：构造 <code>O(k)</code>，其余每操作 <code>O(1)</code>；空间 <code>O(k)</code>。</p>
+<h3>Java 与 C++ 的差异（只列会影响写错的）</h3>
+<table><thead><tr><th>点</th><th>说明</th></tr></thead><tbody><tr><td><code>LinkedList</code> → <code>std::queue</code></td><td>Java 队列用 <code>LinkedList</code>；C++ 用 <code>std::queue</code>（底层 <code>deque</code>），<code>offer/poll/peek</code> 对应 <code>push</code> / <code>front+pop</code> / <code>front</code></td></tr><tr><td><code>Stack</code> → <code>std::stack</code></td><td>Java <code>Stack</code> 底层动态数组；C++ <code>std::stack</code> 底层 <code>deque</code>，<code>pop</code> 不返回值</td></tr><tr><td><code>int[]</code> → <code>vector&lt;int&gt;</code></td><td>构造时一次开 n 个并置 0，保持「定长 + 下标」写法，不用 <code>push_back</code></td></tr><tr><td>字段与方法同名</td><td><code>Stack2.size</code> → <code>sz</code>，方法 <code>size()</code> 保留</td></tr><tr><td>空容器</td><td>Java 返回 null / 抛异常；C++ <code>front()</code> / <code>top()</code> 是未定义行为，必须先 <code>isEmpty</code></td></tr><tr><td>嵌套类</td><td>五个结构都嵌套在 <code>struct QueueStackAndCircularQueue</code> 里，测试里用 <code>QS::Queue2</code> 这种路径</td></tr><tr><td>提交 622</td><td>LeetCode C++ 模板的类名本来就是 <code>MyCircularQueue</code>，单拎出来即可，不用改 <code>Solution</code></td></tr><tr><td>demo main</td><td>原 java 无 main；cpp 补的演示 main 用 <code>#ifndef NO_MAIN</code> 包住，tests 里 <code>#define NO_MAIN</code></td></tr></tbody></table>
+<p>数据范围：LeetCode 622 已核对题面——所有值 <code>0~1000</code>、操作数 <code>1~1000</code>、禁止用内置队列库。<code>k</code> 的上下界本次抓取页面没有显示，旧稿按 <code>k ≤ 1000</code> 压测，<strong>待核实</strong>。</p>
+<details>
+<summary>编译、自测与验证记录（点开）</summary>
+<ul><li>编译：<code>g++.exe (GCC) 16.2.0</code>（<code>..\toolchain\w64devkit\bin\g++.exe</code>），<code>QueueStackAndCircularQueue.cpp</code>、<code>tests.cpp</code> 均 <code>-std=c++17 -O2 -Wall</code>，exit 0、0 warning。</li><li>demo main 本次实跑原样输出：</li></ul>
+<p>  - <code>Queue2 head=1 tail=3 size=3 poll=1 head=2 size=2</code></p>
+<p>  - <code>Stack2 peek=3 size=3 pop=3 peek=2 size=2</code></p>
+<p>  - <code>enQueue(1)=1</code> … <code>enQueue(4)=0</code>，<code>Rear=3</code></p>
+<p>  - <code>isFull=1</code>，<code>deQueue=1</code></p>
+<p>  - <code>enQueue(4)=1</code>，<code>Rear=4</code></p>
+<p>  - <code>Front=2</code></p>
+<ul><li><code>tests.cpp</code> 本次实跑 → <code>all pass  (checks = 10407230)</code>。</li><li>说明：tests 里的 <code>k = 0</code> 是题面之外的退化覆盖；Queue2 的「按加入总次数开数组」用 n = 10^6 的边界用例单独验证。</li><li>待核实：LeetCode 622 的 <code>k</code> 范围（抓取到的题面只给了值域和操作数，未显示 k 上限）。</li></ul>
+</details>
 </div></div></body></html>

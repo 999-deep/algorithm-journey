@@ -1,179 +1,437 @@
 # 154【挺难】左偏树的原理、代码、相关题目
 
+> 视频：[算法讲解154（B站 · 左程云）](https://www.bilibili.com/video/BV11HBFYGEH6)
+
 > **适用范围**：C · ACM 省选 / 金牌 — 有序表全家（AVL、跳表、替罪羊、Treap、Splay），省选级，蓝桥和机试都用不到
 
-左偏树（可并堆）的核心只有一句话：**用并查集找堆顶，用递归 merge 维护“左偏”**。
-每个结点记 `left / right / dist`，`dist[0] = -1`、外结点 `dist = 0`；merge 时先按小根堆比较堆顶，
-把“较大的堆”递归并到“较小堆”的右儿子上，回来若 `dist[left] < dist[right]` 就交换左右儿子，
-最后 `dist[i] = dist[right[i]] + 1`。这样右链长度是 O(log n)，merge 也是 O(log n)。
+**本集解决什么**：普通堆（`priority_queue`）不能合并，`push_heap`/`merge` 两个堆要 O(n)。左偏树（也叫**可并堆**）把「合并两个堆」做到 O(log n)，顺带支持「删掉堆顶」和「删掉任意编号的节点」。核心只有一句话：**用并查集找堆顶，用递归 `merge` 维护 `dist`**——`merge` 永远只在右链上递归，靠「右儿子的 `dist` 不超过左儿子的 `dist`」把右链压到 O(log n)，所以每次合并走的路是 O(log n)。
 
-## 文件索引
+**先学什么**：PPT 第 1 页标注的前置是「讲解025 - 堆结构」「讲解052 - 单调栈，本节课题目5需要」「讲解056、讲解057 - 并查集原理 & 给集合打标签的技巧」。PPT 同一页还写明本节讲「左偏树原理、合并、删除堆顶，题目1 左偏树删除任意编号的节点，题目2 左偏树的相关题目，题目3、题目4、题目5」，下节课讲「左偏树结合懒更新操作、可持久化左偏树、k短路问题」——也就是 [155](../notes/class155.html)。
 
-| 题目 | 平台 | C++ 文件 | 输入输出 |
-| --- | --- | --- | --- |
-| 左偏树模版1 | 洛谷 P3377 | [Code01_LeftistTree1.cpp](../cpp/class154/Code01_LeftistTree1.cpp)、[Code01_LeftistTree2.cpp](../cpp/class154/Code01_LeftistTree2.cpp) | 读 n m，n 个数；m 条：`1 x y` 合并，`2 x` 输出最小值并删除，已删输出 -1 |
-| 左偏树模版2（罗马游戏） | 洛谷 P2713 | [Code01_LeftistTree3.cpp](../cpp/class154/Code01_LeftistTree3.cpp)、[Code01_LeftistTree4.cpp](../cpp/class154/Code01_LeftistTree4.cpp) | 读 n、n 个数、m；`M x y` 合并，`K x` 输出并杀死最小值，已死输出 0 |
-| 断罪者 | 洛谷 P4971 | [Code02_Convict1.cpp](../cpp/class154/Code02_Convict1.cpp)、[Code02_Convict2.cpp](../cpp/class154/Code02_Convict2.cpp) | 读 t w k；每人 n m，n 个罪恶值，m 条 `2/3/4` 操作；按 w 输出每人的下场 |
-| 猴王 | 洛谷 P1456 | [Code03_MonkeyKing1.cpp](../cpp/class154/Code03_MonkeyKing1.cpp)、[Code03_MonkeyKing2.cpp](../cpp/class154/Code03_MonkeyKing2.cpp) | 多组直到 EOF：n、n 个战斗力、m；每问 x y，输出决斗后两阵营最大值，同阵营 -1 |
-| 派遣 | 洛谷 P1552 | [Code04_Dispatch1.cpp](../cpp/class154/Code04_Dispatch1.cpp)、[Code04_Dispatch2.cpp](../cpp/class154/Code04_Dispatch2.cpp) | 读 n m，每人 leader、cost、ability（leader < 本人编号）；输出最大满意度 |
-| 数字序列 | 洛谷 P4331 | [Code05_NumberSequence1.cpp](../cpp/class154/Code05_NumberSequence1.cpp)、[Code05_NumberSequence2.cpp](../cpp/class154/Code05_NumberSequence2.cpp) | 读 n、数组 A；输出最小代价与构造出的严格递增 B |
-| 可并堆2 | 洛谷 P11266 | [FollowUp1.cpp](../cpp/class154/FollowUp1.cpp)、[FollowUp2.cpp](../cpp/class154/FollowUp2.cpp) | 读 n、n 个数、m；操作 `0 x y` 删 y、`1 x` 查集合最小值、`2 x y` 合并、`3 x y z` 把 y 改小为 z |
+## 题目目录
 
-## 题目1 左偏树模版1（P3377）
+- [原理：左偏树到底在维护什么](#p1)
+- [Code01：左偏树模版1（P3377）](#p2)
+- [Code01：左偏树模版2——罗马游戏（P2713）](#p3)
+- [Code02：断罪者——删除任意编号节点（P4971）](#p4)
+- [Code03：猴王（P1456）](#p5)
+- [Code04：派遣（P1552）](#p6)
+- [Code05：数字序列（P4331）](#p7)
+- [FollowUp：可并堆2（P11266）](#p8)
 
-**思路**：最裸的可并堆。`find(i)` 走并查集找堆顶；`merge(i, j)` 递归合并；`pop(i)` 删掉堆顶，
-把左右儿子分别设成自己的父亲，再 `father[i] = merge(left[i], right[i])`，返回新堆顶。
+**文件索引**
 
-**关键点**：
+| 文件 | 原题 | 说明 |
+| --- | --- | --- |
+| [Code01_LeftistTree1.cpp](../cpp/class154/Code01_LeftistTree1.cpp) / [Code01_LeftistTree2.cpp](../cpp/class154/Code01_LeftistTree2.cpp) | [P3377](https://www.luogu.com.cn/problem/P3377) | 模版1：合并 + 删堆顶；2 版是原作者的 C++ 版，逻辑完全一致 |
+| [Code01_LeftistTree3.cpp](../cpp/class154/Code01_LeftistTree3.cpp) / [Code01_LeftistTree4.cpp](../cpp/class154/Code01_LeftistTree4.cpp) | [P2713](https://www.luogu.com.cn/problem/P2713) | 模版2（罗马游戏）：`M` 合并 / `K` 查询并删除，n 到 10⁶，带快读快写 |
+| [Code02_Convict1.cpp](../cpp/class154/Code02_Convict1.cpp) / [Code02_Convict2.cpp](../cpp/class154/Code02_Convict2.cpp) | [P4971](https://www.luogu.com.cn/problem/P4971) | 断罪者：**删除任意编号节点**，维护 `up[]` 修 `dist` |
+| [Code03_MonkeyKing1.cpp](../cpp/class154/Code03_MonkeyKing1.cpp) / [Code03_MonkeyKing2.cpp](../cpp/class154/Code03_MonkeyKing2.cpp) | [P1456](https://www.luogu.com.cn/problem/P1456) | 猴王：两个堆顶各减半再重新入堆 |
+| [Code04_Dispatch1.cpp](../cpp/class154/Code04_Dispatch1.cpp) / [Code04_Dispatch2.cpp](../cpp/class154/Code04_Dispatch2.cpp) | [P1552](https://www.luogu.com.cn/problem/P1552) | 派遣：自底向上合并 + 超预算弹堆顶 |
+| [Code05_NumberSequence1.cpp](../cpp/class154/Code05_NumberSequence1.cpp) / [Code05_NumberSequence2.cpp](../cpp/class154/Code05_NumberSequence2.cpp) | [P4331](https://www.luogu.com.cn/problem/P4331) | 数字序列：非递减最优逼近 = 分块中位数，每块一个左偏树 |
+| [FollowUp1.cpp](../cpp/class154/FollowUp1.cpp) / [FollowUp2.cpp](../cpp/class154/FollowUp2.cpp) | [P11266](https://www.luogu.com.cn/problem/P11266) | 可并堆2：删任意元素、改值变小、按集合编号合并 |
+| [tests.cpp](../cpp/class154/tests.cpp) | — | `#define NO_MAIN` 后 include 全部 14 个实现，6 组手算 + 对拍 + 大规模冒烟 |
 
-- 值相同时按编号小的做头，保证答案与题目“先输出编号小的”一致。
-- `pop` 里必须先复位 `father[left[i]] / father[right[i]]`，再算 `father[i]`，否则路径压缩过的旧结点会指回被删的 i。
-- 删除后把 `num[ans] = -1` 当“已死”标记，后续合并/查询都要先判。
+---
 
-**复杂度**：每次 merge / pop 均摊 O(log n)，总 O((n + m) log n)，空间 O(n)。
+## 一、原理：左偏树到底在维护什么
 
-**两个版本**：`LeftistTree1` 保留 Java 的 `left / right / father` 全名与手写 `tmp` 交换；
-`LeftistTree2` 用 `ls / rs / fa` 和 `std::swap`，逻辑逐行一致，是同一份代码的紧凑写法。
+**关键观察**：堆只需要保证「根是最值」，**不要求完全二叉树**。于是有两条自由度可以用：① 树的形状可以随意歪，只要「最值在根」；② 为了让合并快，只需要保证「**右链短**」。左偏树就是拿 `dist` 把右链钉死在 O(log n)：
 
-## 题目2 左偏树模版2（P2713 罗马游戏）
+- `dist[0] = -1`，空节点；叶子 `dist = 0`；
+- `dist[i] = dist[right[i]] + 1`（**只由右儿子决定**）；
+- 不变量：**`dist[left[i]] >= dist[right[i]]`**（左偏）。
 
-**思路**：与 P3377 同构，区别是输入操作是字符 `M / K`，死亡标记输出 0。
+**为什么这样就够**：`merge` 只沿右链递归——「把较大的堆挂到较小堆的右儿子上」，回溯时如果发现 `dist[left] < dist[right]` 就交换左右儿子。既然每层都保证 `dist[右] <= dist[左]`，右链长度就 ≤ log(n+1)，所以合并走的路是 O(log n)。**注意这不是完全二叉树，树上照样可能有很长的链**，所以「找堆顶」不能靠树结构，必须靠并查集。
 
-**实现差异**：
+**为什么还要并查集**：题目给的往往是「编号为 x 的元素在哪个堆里」，而 `x` 可能早就不在堆顶了。约定**并查集的代表节点 = 左偏树的头节点**，`find(x)` 一步到位。代价是：`merge`/`pop` 里凡是换了头，都得同步 `father[]`。
 
-- `LeftistTree3` 带手写 `FastReader / FastWriter`（fread/fwrite 缓冲），适合 1e6 数据；
-- `LeftistTree4` 用关闭同步的 `cin / cout`，代码短，同样能过。
+**关键一步**：整个结构只有这三个函数，`merge` 的 12 行就是全部算法：
 
-**易错点**：`K x` 时 x 可能已经死了，必须先判 `num[x] == -1` 输出 0，不能直接 find。
-
-**复杂度**：O((n + m) log n)。
-
-## 题目3 断罪者（P4971）
-
-**思路**：每个人是一棵左偏树，结点是“罪行”，堆是**大根堆**（集合的罪恶值就是堆顶）。
-先算出“所有集合最大值的和” `ans`，再按死亡方式调整：
-
-- `w == 1`：不调整；
-- `w == 2`：`ans -= 所有集合最大值中的最大值`；
-- `w == 3`：`ans += 所有集合最大值中的最大值`。
-
-操作 `2 a`：把 a 的罪恶值清零（`reduce(a, num[a])`）；
-`3 a b`：把 a 所在集合的最大值减 b，减到负数按 0 算（`reduce(find(a), b)`）；
-`4 a b`：合并 a、b 所在集合。因为只改小，把结点从原堆“摘下来、改值、再并回去”即可。
-
-**关键操作**：`remove(i)` 支持删除任意结点——先记 `h = find(i)`，把左右儿子各自独立，
-`merge` 出一个新堆 s，再把 i 的父亲指向 s。注意若 i 不是堆顶，还要处理 i 原父亲对它的指向，
-否则会留下悬空引用。
-
-**易错点**：
-
-- w=2/3 调整时取的是“所有集合最大值里最大的那个”，不是把每个集合的最大值都加/减一遍。
-- 多测，每个人都要重新 `prepare()`；答案用 `long long`。
-- 原版代码里局部变量叫 `max`，C++ 与 `std::max` 冲突，已改名 `mx` 并在注释说明。
-
-**复杂度**：每人 O((n + m) log n)。
-
-## 题目4 猴王（P1456）
-
-**思路**：每个阵营一棵大根左偏树。决斗 x、y：
-
-1. 同阵营输出 -1；
-2. 否则各弹出堆顶（最强），战斗力减半，再分别并回原阵营；
-3. 合并两棵树，输出新堆顶。
-
-**易错点**：必须先弹出再减半再并回，不能直接改堆顶值后不调整——减半会破坏堆序。
-多组数据读到 EOF，每组都要 `prepare()`。
-
-**复杂度**：每组 O((n + m) log n)。
-
-## 题目5 派遣（P1552）
-
-**思路**：树上每个结点是一棵按工资的**大根**左偏树。自底向上做可并堆：
-
-- 把儿子的堆并进来；
-- 若堆内工资和 > m，就不断弹出当前最大工资（大根堆）直到和 ≤ m；
-- 此时堆大小就是以该结点为根的子树里能选的最多人数，用 `人数 × ability[u]` 更新答案。
-
-**关键点**：需要同时维护“工资和”和“人数”，每次 pop 从 sum 里减掉堆顶工资。
-因为每个结点只会被弹一次，总复杂度 O(n log n)。
-
-**易错点**：leader < 本人编号，可以按编号从 n 到 1 逆序处理，天然保证儿子先算完；
-答案和 sum 都要 `long long`。
-
-**两个版本**：`Dispatch1` 按原 Java 的读入顺序（先读完所有点再 prepare），
-`Dispatch2` 是同一逻辑的整理版；两者都保留了原注释。
-
-## 题目6 数字序列（P4331）
-
-**思路**：把“严格递增 B”转成“非降”：令 `A'[i] = A[i] - i`，求非降 B' 使绝对差最小。
-维护一个**大根**左偏树当“候选斜率集合”：
-
-- 每次把 `A'[i]` 入堆；
-- 若堆顶 > 当前值，说明出现下降，弹出堆顶、把当前值入堆（经典保序回归的堆做法）；
-- 最后堆中元素即每个平台的高度，从左到右展开成 B'。
-
-**实现**：`ans[i]` 记录每个位置最终取值，输出 `ans[i] + i`；最小代价在合并/弹出时累加。
-数据 1e6，`NumberSequence1` 用手写 FastReader/FastWriter，`NumberSequence2` 用 `cin` 关闭同步。
-
-**易错点**：
-
-- 是“大根堆 + 弹最大”，别写成小根；
-- `A[i] - i` 可能为负，数组下标和数值分开存，不要拿值当下标；
-- 代价与答案都是 `long long`。
-
-**复杂度**：O(n log n)，空间 O(n)。
-
-## 题目7 可并堆2（P11266）
-
-**思路**：比模版多两个操作——删除集合内任意元素、把某元素权值改小。
-做法是给左偏树加**父指针 `up`**：
-
-- `remove(i)`：把 i 的左右儿子合并成 s，用 `up` 找到 i 的父亲 f，让 f 的对应儿子指向 s，
-  再沿 f 往上修复 `dist` 和左右交换，直到不再变短；
-- 改小：先 `remove(y)`，改 `num[y] = z`，再并回集合；
-- 查询/合并同模版。
-
-**易错点**：
-
-- 删除后 `up / ls / rs / dist` 要清 0，防止残留指针；
-- 向上修复时循环条件是 `dist[f] > d + 1`，只修到高度不再变化为止；
-- 修改只可能变小，所以并回去时 y 可以当堆顶候选，无需再下沉。
-
-**复杂度**：O((n + m) log n)。
-
-## C++ 移植要点
-
-- Java 的类全部改成 `struct`，类名不变，字段 public；静态数组用 `static inline`，`prepare()` 承担初始化。
-- `long` 一律 `long long`；`BufferedReader` 手写版保留 `FastReader` 名字，底层换成 `fread` 缓冲。
-- `main` 统一用 `#ifndef NO_MAIN ... #endif` 包住，`tests.cpp` 先 `#define NO_MAIN` 再 include。
-- 静态数组不在算法函数里 `memset`：`prepare()` 只清 `1..n`，`dist[0] = -1` 单独设。
-- 与标准名冲突的局部变量改名：`Convict` 的 `max` → `mx`（注释已说明）。
-- `Code01_LeftistTree3` 的 `readString` 增加 `cur == -1` 的终止判断（**修正原版 bug**：输入结束时原逻辑会死循环）。
-- 结构体名提交洛谷时改成 `Main`，每个文件头注释都写了这句。
-
-## 正确性验证
-
-`tests.cpp` 做了四层验证，全部真实执行：
-
-1. **手算样例**：5 个数 1 5 4 2 3 合并后依次弹出 1 2 3；断罪者单集合、猴王 10/20/30、
-   派遣 3 人链、数字序列 2 2 2、可并堆2 的删除/改值。
-2. **随机对拍**：左偏树 400 组、断罪者 300 组、猴王 400 组、派遣 400 组、数字序列 300 组、
-   可并堆2 400 组，均与小规模暴力（multiset / 枚举 / DSU 模拟）比对。
-3. **边界**：空集合、单元素、全等值、连续删空、n = 1e6、n = 2e6、答案 2e15 级别。
-4. **端到端**：14 个可执行文件各跑 200–300 组随机输入（含 P2713 的 M/K、P1456 的多组 EOF），
-   与 Python 暴力对拍全部通过。
-
-编译命令：
-
-```powershell
-g++ -std=c++17 -O2 -Wall tests.cpp -o t154.exe "-Wl,--stack,268435456"
+```cpp
+static int merge(int i, int j) {
+    if (i == 0 || j == 0) return i + j;
+    if (num[i] > num[j]) swap(i, j);           // 小根堆：小的当根
+    right[i] = merge(right[i], j);             // 只在右链上递归
+    if (dist[left[i]] < dist[right[i]]) swap(left[i], right[i]);   // 左偏不变量
+    dist[i] = dist[right[i]] + 1;
+    father[left[i]] = father[right[i]] = i;    // 顺带把并查集指向新头
+    return i;
+}
 ```
 
-结果：14 个实现文件逐个 `-c` 编译 0 warning；`tests.cpp` 输出 `all pass`，exit 0。
+**边界与易错**：
+- `dist[0] = -1` 必须在 `prepare()` 里显式写一次；漏了会让「空节点 dist = 0」，左偏不变量当场失效，`merge` 退化成长链。
+- 递归深度是 O(log n)，但**常数依赖左偏性质**，数据不干净（比如手写 `build` 忘了 `dist`）就会退化成 O(n) 递归、爆栈。
+- 同一个堆被 `merge` 之后，旧头不能再当根用；所有对外接口都必须「先 `find` 再操作」。
 
-## 本集小结
+**自测**：无输入，见下一节模版题。
 
-左偏树本身很短，难的是**怎么把它套进题里**：P3377/P2713 练模版，P4971 练“删任意点 + 多测”，
-P1456 练“取堆顶再改值再并回”，P1552 练“自底向上可并堆 + 按和弹堆”，
-P4331 练“堆维护保序回归的斜率”，P11266 练“父指针 + 沿链修复”。把这七道写顺，
-可并堆的常见变形基本就全覆盖了。
+**复杂度**：`merge` O(log n)，`pop`（删堆顶）= 两次 `merge`，O(log n)，`find` 均摊 O(α)。空间 O(n)。
+
+---
+
+## 二、Code01：左偏树模版1（P3377）
+
+**关键观察**：这题把「可并堆」的全部对外接口都考了——合并两个元素所在堆、查最小值并删掉、已删的元素不能再出现。三个接口对应三个坑：合并要先 `find` 判重、删除要给元素打标记、删完要把并查集重新指好。
+
+**关键一步**：`pop(i)` 里 `father[i] = merge(left[i], right[i])` 这一句是**不能省的**，注释里写得很清楚：
+
+```cpp
+static int pop(int i) {                 // i 一定是堆顶
+    father[left[i]] = left[i];
+    father[right[i]] = right[i];
+    father[i] = merge(left[i], right[i]);   // ← 关键：i 自己也要指向新头
+    left[i] = right[i] = dist[i] = 0;
+    return father[i];
+}
+```
+
+因为并查集是**带路径压缩**的，`i` 下方可能有节点 `x` 满足 `father[x] == i`；如果删掉 `i` 之后让 `father[i] = i`，这些 `x` 往上找就会停在一个已经被删掉的节点上。把 `i` 指向新头，`x` 的路径压缩才会绕过去。
+
+**状态与不变量**：`num[i] == -1` 表示「第 i 个元素已经被删掉」。合并、查询前都要先查这个标记；删除后立刻 `num[ans] = -1`，并且 `left/right/dist` 全部清 0（这个节点以后只作为标记位存在）。
+
+**边界与易错**：
+- **同值按编号**：`if (num[i] > num[j] || (num[i] == num[j] && i > j))` 交换，让编号小的当根。题目要求「若有多个最小值，优先删除编号小的」，不加这一条对拍必然错。
+- `x`、`y` 任一已被删除时，**静默不合并**（不是打印 -1）。
+- 查询删除时打印的是 `num[find(x)]`，不是 `num[x]`。
+- C++ 版 `merge` 里用 `std::swap`（原 Java 手写 tmp），行为一致。
+
+**自测**：输入
+
+```
+3 4
+1 2 3
+1 1 2
+2 1
+2 1
+2 3
+```
+
+手推：合并 {1,2}（值 1,2）→ `2 1` 打印 1 并删掉 1 → `2 1` 时 1 已删，打印 -1 → `2 3` 打印 3。预期 `1`、`-1`、`3`。**本次已运行，输出 `1 -1 3`，两版一致。**
+
+**复杂度**：每次操作 O(log n)，总计 O((n+m) log n)，空间 O(n)。
+
+---
+
+## 三、Code01：左偏树模版2——罗马游戏（P2713）
+
+**关键观察**：和模版1 是同一棵树，差别全在**输入规模与输入格式**：`n` 到 10⁶，操作符是字符 `M`/`K` 而不是数字，死掉的元素查询时输出 `0` 而不是 `-1`。所以这份代码的看点是「左偏树 + 手写快读快写」，而不是算法本身。
+
+**关键一步**：`readString()` 逐字符读操作符，收尾条件必须包含「读不到字符」（返回 -1）：
+
+```cpp
+// 修正原版 bug：原 Java 版没有 cur == -1 的判断，读到文件尾会死循环
+while (cur != -1 && cur != ' ' && cur != '\n' && cur != '\r' && cur != '\t') {
+    builder.push_back((char) cur);
+    cur = readByte();
+}
+```
+
+**边界与易错**：
+- `MAXN = 1000001`：n 是 10⁶，开 10⁵ 直接越界。数组全是 `inline static int`，14 个实现同时 include 也不会串（每个 struct 一套）。
+- `prepare()` 里 `dist[0] = -1` 和第 1..n 的清零是唯一的重置点，`merge`/`pop` 里不做任何清零。
+- `K x` 时 `num[x] == -1` 输出 `0`；`M x y` 时任一已删就不合并。
+- 快写用 `fwrite` 缓冲，最后必须 `out.flush()`，否则大规模输出会被截断。
+
+**自测**：输入
+
+```
+3
+1 2 3
+4
+M 1 2
+K 1
+K 3
+K 1
+```
+
+手推：合并 {1,2} → `K 1` 打印 1 并删掉 → `K 3` 打印 3（3 独立）→ `K 1` 时 1 已删，打印 0。预期 `1`、`3`、`0`。**本次已运行，输出 `1 3 0`，两版一致。**
+
+**复杂度**：每次操作 O(log n)；快读快写让 10⁶ 级别的 IO 不再是瓶颈。
+
+---
+
+## 四、Code02：断罪者——删除任意编号节点（P4971）
+
+**关键观察**：模版题只要求删堆顶，这题要求**删任意编号的节点**，并且删完还要保持左偏性质。堆顶好删（`merge` 两个儿子就完事），任意节点麻烦在：它在树中间，删掉之后**整条向上的 `dist` 链都可能要重算**，甚至要重新交换左右儿子。为此必须额外维护 `up[]`——**左偏树上的真父亲**，它和并查集的 `father[]` 完全是两回事（`father` 指堆顶，`up` 指树上的爹）。
+
+**关键一步**：`remove(i)` 分四段，第四段那个 `for` 是整集最难的 5 行：
+
+```cpp
+static int remove(int i) {                  // i 是任意节点
+    int h = find(i);                        // 先记住原堆顶
+    father[left[i]] = left[i];
+    father[right[i]] = right[i];
+    int s = merge(left[i], right[i]);        // 把 i 挪走后的新子树头
+    int f = up[i];                          // i 在树上的爹
+    father[i] = s;
+    up[s] = f;
+    if (h != i) {                            // 删的不是堆顶
+        father[s] = h;
+        if (left[f] == i) left[f] = s; else right[f] = s;
+        for (int d = dist[s], tmp; dist[f] > d + 1; f = up[f], d++) {
+            dist[f] = d + 1;
+            if (dist[left[f]] < dist[right[f]]) { tmp = left[f]; left[f] = right[f]; right[f] = tmp; }
+        }
+    }
+    up[i] = left[i] = right[i] = dist[i] = 0;
+    return father[s];
+}
+```
+
+那个 `for` 的意思：**从插入点往上，只要父节点的 `dist` 还能变小（`dist[f] > d+1`），就更新它并重新尝试交换左右儿子；一旦 `dist[f] <= d+1`，上面全都不用改了**——左偏性质保证这个循环是 O(log n) 的。
+
+**关键一步（业务层）**：这道题的操作就是围绕 `remove` 展开的：
+- `2 a`：第 a 件错事罪恶值清零 = `reduce(a, num[a])`；
+- `3 a b`：集合里**最大值**减 b = `reduce(find(a), b)`，减成负数按 0 算；
+- `4 a b`：两个集合合并。
+`reduce(i, v)` = `remove(i)` → `num[i] = max(num[i] - v, 0)` → 再 `merge` 回集合。因为值变小了，重新插回去只要当单点堆合并即可，不用调整。
+
+**状态与不变量**：`compute()` 里每个**集合头**（`father[i] == i`）的 `num` 之和 = 这个人的罪恶值；`mx` = 各集合罪恶值的最大值。然后 `w == 2` 减 `mx`、`w == 3` 加 `mx`。最后判定顺序是：**先判 `ans == 0` → `Gensokyo 0`**，再判 `> k` → `Hell`，否则 `Heaven`。
+
+**边界与易错**：
+- 三者判定顺序不能改：罪恶值为 0 时无论 k 多少都是 Gensokyo。
+- `w == 1` 是「不调整」，别写成 `w != 2 && w != 3` 还漏掉默认分支。
+- 局部变量不能叫 `max`：C++ 里 `max` 会遮蔽 `std::max`，所以 C++ 版改成 `mx`（只改名，逻辑不变）。
+- n 到 2×10⁶，必须快读；`num` 用 `long long`（「罪恶值可能很大」），`k` 也是 `long long`。
+- 同值取编号小的错事 → 仍然是 `merge` 里的 tie-break 保证。
+
+**自测**：输入
+
+```
+1 1 10
+3 2
+100 200 300
+4 1 2
+3 1 100
+```
+
+手推：合并 {1,2} 后该集合罪恶值 200，{3} 是 300；`3 1 100` 把集合最大值 200 减到 100；人的罪恶值 = 100 + 300 = 400 > k = 10 → `Hell 400`。**本次已运行，输出 `Hell 400`，两版一致。**
+
+**复杂度**：每次 `remove` O(log n)，全套 O((n+m) log n)；空间 O(n)。
+
+---
+
+## 五、Code03：猴王（P1456）
+
+**关键观察**：每场决斗的语义是「两个阵营各自最强的猴子打一架，两个最强者战斗力都减半，然后两阵营合并」，问合并后的最大值。用左偏树就是：两个堆各自的**堆顶**减半，然后四个部分（两个新单点 + 两个剩余堆）合并。
+
+**关键一步**：`fight` 一行写完四个头的归并：
+
+```cpp
+static int fight(int x, int y) {
+    int a = find(x), b = find(y);
+    if (a == b) return -1;                       // 同阵营，冲突不发生
+    int l = pop(a);                              // a 下面的剩余堆
+    int r = pop(b);
+    num[a] /= 2; num[b] /= 2;                    // 两个最强者减半
+    father[a] = father[b] = father[l] = father[r] = merge(merge(l, a), merge(r, b));
+    return num[father[a]];
+}
+```
+
+`pop(a)` 已经把 `a` 从堆里摘出来、并且把 `a` 的 `father` 指到了新堆头；这里再把四个头统一 `merge`，返回值就是合并后阵营的堆顶。
+
+**边界与易错**：
+- **多组数据，读到 EOF 为止**：原 Java 用 `StreamTokenizer` 一直读到 `nextToken() == null`，C++ 用 `while (std::cin >> n)`。
+- 每组数据开始必须 `prepare()`：`dist[0] = -1` 只设一次也没问题，但 `left/right/dist/father` 必须按 1..n 重置。
+- 整数除法向下取整（`num[a] /= 2`），别写浮点。
+- 战斗力可以是 0；减半后两个 0 合并，tie-break 不敏感（值相等时哪个当头都不影响答案）。
+
+**自测**：输入
+
+```
+3
+10 20 30
+2
+1 2
+1 3
+```
+
+手推：1、2 决斗 → 10/2=5、20/2=10，合并后最大 10；然后阵营 {1,2} 与 {3} 决斗 → 10/2=5、30/2=15，合并后最大 15。预期 `10`、`15`。**本次已运行，输出 `10 15`，两版一致。**
+
+**复杂度**：每次决斗 O(log n)，总计 O((n+m) log n)。
+
+---
+
+## 六、Code04：派遣（P1552）
+
+**关键观察**：题目保证「上级编号 < 本人编号」，所以**从 n 倒着扫一遍 = 自底向上的后序**，不用真的建树递归。每个节点维护一个左偏树（它子树里所有忍者的工资，**大根堆**），再配两个聚合量：`size`（人数）和 `sum`（工资和）。若 `sum > m`，就把工资最大的（堆顶）弹掉，直到不超预算——这就是「在这棵子树里挑最省的一批人」。
+
+**关键一步**：`compute()` 的主循环（i 从 n 到 1）：
+
+```cpp
+h = find(i); hsize = size[h]; hsum = sum[h];
+while (hsum > m) {                    // 超预算 → 弹掉工资最高的
+    pop(h); hsize--; hsum -= cost[h]; h = find(i);
+}
+ans = max(ans, (long long) hsize * ability[i]);   // 以 i 为子树头
+if (i > 1) {                          // 再把整堆并进父亲
+    p = find(leader[i]); psize = size[p]; psum = sum[p];
+    father[p] = father[h] = merge(p, h);
+    size[father[p]] = psize + hsize;   // ← 头可能变了，必须写在新头上
+    sum[father[p]] = psum + hsum;
+}
+```
+
+**边界与易错**：
+- **`size`/`sum` 一定要写在新头上**（`father[p]` 或 `father[h]`，`merge` 之后才知道是谁）。写成 `size[p]` 是这类题最经典的错。
+- 读入顺序：原 Java 是**先把所有 `cost` 读完，再调用 `prepare()`**——因为 `prepare()` 里要 `sum[i] = cost[i]`。C++ 版保持同样顺序，提前调就全 0。
+- 弹完之后要重新 `h = find(i)`：`pop(h)` 的返回值是新头，但循环里可能弹了不止一次。
+- 答案用 `long long`：`size` 到 10⁵，`ability` 到 10⁹，乘起来 10¹⁴。
+- 选中的是「子树 i 里的任意忍者」，不要求含 `i` 本人；收益按**子树头的能力**算。
+- 工资上限是 m，所以每个忍者至少能被选入，不会出现永远超预算的死循环。
+
+**自测**：输入
+
+```
+3 10
+0 4 10
+1 3 20
+1 2 8
+```
+
+手推：i=3 单点工资 2 → 备选 1 人 → `1×8 = 8`；并入 1 号后 {1,3} 工资和 6；i=2 单点 3 → `1×20 = 20`；并入后 {1,2,3} 工资和 9 ≤ 10 → `3×10 = 30`。预期 `30`。**本次已运行，输出 `30`，两版一致。**
+
+**复杂度**：每个节点最多被弹出一次，所以总弹出 O(n log n)；合并 O(n log n)；空间 O(n)。
+
+---
+
+## 七、Code05：数字序列（P4331）
+
+**关键观察**：要求 `B` **严格递增**、最小化 `Σ|A[i]-B[i]|`。先做一步转化：令 `A'[i] = A[i] - i`，则「`B` 严格递增」等价于「`B'[i] = B[i] - i` **非递减**」，且 `|A[i]-B[i]| = |A'[i]-B'[i]|` 不变。于是变成经典问题：**用非递减序列最优逼近 `A'`**。
+
+这个问题的答案是「**分块取中位数**」（保序回归 / PAVA 单调栈）：
+- 把 `A'` 从左到右切块，每块的值都取该块的**中位数**；
+- 如果新块的「当前中位数」< 前一块的中位数，就把两块合并，重新取中位数；
+- 用一个**单调栈**存块，栈里中位数单调不减。
+
+**关键一步**：每块用一个大根左偏树实现「只保留小的那一半」，堆顶就是中位数：
+
+```cpp
+while (stackSize > 0) {
+    pre = find(stack[stackSize]); cur = find(i);
+    if (arr[pre] <= arr[cur]) break;              // 中位数没掉，不用合并
+    s = size[pre] + size[cur];
+    cur = merge(pre, cur);
+    while (s > (i - from[pre] + 1 + 1) / 2) {     // 大根堆只保留到中位数
+        cur = pop(cur); s--;
+    }
+    from[cur] = from[pre]; to[cur] = i; size[cur] = s;
+    stackSize--;
+}
+```
+
+`(len + 1) / 2` 是该块保留的个数：合并后堆里只剩**较小的 ⌈len/2⌉ 个**，大根堆的堆顶就是**第 ⌈len/2⌉ 小的数**（下中位数）。最后每块的堆顶值写回 `from..to` 区间，`B[i] = ans[i] + i`。
+
+**边界与易错**：
+- **保留的是较小的一半，不是较大的一半**：`while (s > (len+1)/2) pop(cur)` 里 `pop` 删的是**最大值**，所以剩下的是小的一半，堆顶是下中位数。方向弄反会让整块取到最大值，代价直接错。
+- `A[i]` 最大 `2^32-1`，`A[i] - i` 必须用 `long long`；`llabs` 求差。
+- 输出两段：先打印最小代价，再打印整个 `B`；`B[i] = ans[i] + i`。
+- 洛谷上同逻辑的 Java 版空间不够（原文件注释说明），C++ 版能过；本实现把 `FastReader/FastWriter` 保留为嵌套 struct，底层换 `fread/fwrite`。
+- 合并不变量：**栈里的 `from` 是块在原数组里的左端点**，合并后要让 `from[cur] = from[pre]`，否则区间写回会错位。
+
+**自测**：输入
+
+```
+4
+3 1 4 1
+```
+
+手推：`A' = 2, -1, 1, -3`，三块一路合并成一块，中位数 = 第 2 小的 `-1`，代价 `|2+1| + 0 + |1+1| + |-3+1| = 3+0+2+2 = 7`，`B = B'+i = 0 1 2 3`（严格递增）。预期第一行 `7`，第二行 `0 1 2 3`。**本次已运行，输出 `7` 和 `0 1 2 3`，两版一致。**
+
+**复杂度**：每个元素最多被合并一次、弹一次，总计 O(n log n)；空间 O(n)。
+
+---
+
+## 八、FollowUp：可并堆2（P11266）
+
+**关键观察**：这是课上没讲、但完全由课上代码拼出来的模版题。它把「集合」当成**有名字的堆**：`root[x]` 记录集合 `x` 当前的堆头编号，于是「把集合 y 合并到集合 x」不再需要 `find`，直接 `merge(root[x], root[y])`。四种操作里有两种要动树中间（删任意元素 `y`、把 `y` 改小），所以必须用上一题的 `remove` + `up[]`。
+
+**关键一步**：每个操作之后都要**把新堆头的并查集与 `up` 洗干净**：
+
+```cpp
+// op 0：集合 x 中删掉元素 y
+root[x] = remove(y);
+if (root[x] != 0) { father[root[x]] = root[x]; up[root[x]] = 0; }
+
+// op 2：集合 y 并入集合 x
+root[x] = merge(root[x], root[y]);
+if (root[x] != 0) { father[root[x]] = root[x]; up[root[x]] = 0; }
+
+// op 3：集合 x 中元素 y 改小为 z
+int h = remove(y);
+num[y] = z;
+father[y] = y;                 // y 重新成为单点堆
+root[x] = merge(h, y);
+if (root[x] != 0) { father[root[x]] = root[x]; up[root[x]] = 0; }
+```
+
+**边界与易错**：
+- 因为「改值只可能变小」，`y` 改小之后**直接当单点堆合并**就行，不用做「向下调整」。
+- `root[]` 是集合编号到堆头的映射，**集合 y 从此作废**（题目保证以后不会再有以 y 做编号的操作）。
+- 小根堆的 tie-break 是「值相同按编号小」，和模版1 一致。
+- `MAXN = 1000001`（n、m 到 10⁶），必须快读；输出只在 `op 1` 发生。
+- `remove` 里的 `for` 修 `dist` 那段和断罪者完全一样，是同一份代码。
+
+**自测**：输入
+
+```
+2 3
+5 9
+1 1
+2 1 2
+1 1
+```
+
+手推：`1 1` 打印集合 1 的最小值 5；`2 1 2` 把集合 2 并入集合 1（最小值仍是 5）；`1 1` 再打印 5。预期 `5`、`5`。**本次已运行，输出 `5 5`，两版一致。**
+
+**复杂度**：每次操作 O(log n)，总计 O((n+m) log n)。
+
+---
+
+## Java 与 C++ 的差异（只列会影响写错的）
+
+| 点 | 说明 |
+| --- | --- |
+| 类 → struct | 原 Java 类是 `class` + `static` 成员，C++ 用 `struct` + `inline static`；14 个实现能同时 include 进 `tests.cpp` 而不冲突 |
+| 数值类型 | 断罪者、派遣、数字序列里的 `long` 全部换 `long long`（派遣答案可达 10¹⁴，数字序列 `A[i]-i` 会超 int） |
+| 命名冲突 | 局部变量 `max` 遮蔽 `std::max` → 改名 `mx`；字段 `stack` 与 `std::stack` 同名 → 改名 `sta`（153/155 同样处理） |
+| 读入到 EOF | `StreamTokenizer` 读到 `null` → C++ `while (std::cin >> n)`（猴王） |
+| 快读快写 | 罗马游戏（n=10⁶）、断罪者（n=2×10⁶）、可并堆2（m=10⁶）保留 `FastReader/FastWriter`，底层 `fread/fwrite`；末尾必须 `flush()` |
+| 原版 bug | 罗马游戏的 `readString` 读到文件尾（`readByte() == -1`）会死循环，C++ 版补了 `cur != -1`；模版1 的 `father[head]` 类写入统一加 `if (head != 0)` |
+| 2 号文件 | 每题的 `*2.cpp` 是原作者的 C++ 版（整段代码以注释写在 Java 文件里），逻辑与 1 版完全一致，用来对照字段名 |
+
+<details>
+<summary>编译、自测与验证记录（点开）</summary>
+
+- 编译：`$env:TMP="$PWD\tmpdir\tmp"; ../toolchain/w64devkit/bin/g++.exe -std=c++17 -O2 -Wall <file> -o tmpdir\b154\<name>.exe`
+  - 本集 14 个实现文件全部 **0 error、0 warning**。
+  - `tests.cpp` 加 `"-Wl,--stack,268435456"` 编译，0 error、0 warning。
+- `tests.cpp` 本次实跑（2.8 s）原样输出：
+  ```
+  class154 tests start
+  P3377 / P2713 leftist templates ok
+  P4971 convict ok
+  P1456 monkey king ok
+  P1552 dispatch ok
+  P4331 number sequence ok
+  P11266 followup ok
+  all pass
+  ```
+  测试分组（从 `tests.cpp` 的 `main` 读出来的实际调用）：`handLeftist` 手算 + `bruteLeftist` 400 轮随机 vs multiset + `edgeLeftist` 边界 + `bigLeftist`（模版1 用 10⁵、模版2 用 10⁶）；`bruteConvict` 300 轮 + `bruteConvictOps` 400 轮 + `bigConvict`；`bruteMonkey` 400 轮 + `bigMonkey`；`bruteDispatch` 400 轮 + `bigDispatch`；`bruteNumberSequence` 300 轮 + `edgeNumberSequence`；`bruteFollowUp` 400 轮 + `bigFollowUp`。
+- main 实跑（每题的 1 版与 2 版输出逐字节相同）：
+  - `Code01_LeftistTree1`：`1`、`-1`、`3`
+  - `Code01_LeftistTree3`：`1`、`3`、`0`
+  - `Code02_Convict1`：`Hell 400`
+  - `Code03_MonkeyKing1`：`10`、`15`
+  - `Code04_Dispatch1`：`30`
+  - `Code05_NumberSequence1`：`7` / `0 1 2 3`
+  - `FollowUp1`：`5`、`5`
+- 待核实：
+  - 洛谷 P3377/P2713/P4971/P1456/P1552/P4331/P11266 的链接按旧稿与本集 cpp 文件头注释交叉核对，未逐字打开题面核对。
+  - 数字序列的「下中位数」结论由本次实跑反推确认（`4 / 3 1 4 1` 得到 `B = 0 1 2 3`，代价 7），与旧稿「取中位数」的说法一致；写成 ⌈len/2⌉ 小的数是为了让「保留较小一半」这句话可验证。
+- 没有改 `cpp/` 下任何文件。
+
+</details>

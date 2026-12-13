@@ -1,595 +1,228 @@
 # 061【必备】最小生成树
 
+> 视频：[算法讲解061（B站 · 左程云）](https://www.bilibili.com/video/BV1sK4y1F7LH)
+
 > **适用范围**：A · 考研机试 / 蓝桥 B 组省赛 — 建图、拓扑、最小生成树、BFS/最短路，机试和蓝桥都考
 
-第 061 集是图论里最"顺手"的一集：**最小生成树（MST）**。它不再需要拓扑序那种"前驱算完"的约束，只要会两件事——**排序边**和**判连通**——就能把整张图的答案凑出来。本集的骨架只有一条：
+**本集解决什么**：把「选一些边，让 n 个点连通，总权值最小」这一类问题一次讲透。核心只有一条贪心骨架——边按权值升序扫，两端不在同一个连通块就连——Kruskal 是它的直写，Prim 是同一个贪心的换视角版本。后面三道题都是把别的题面**翻译成**连通性：水井（虚拟源点）、限长路径（离线 + 单调性）、繁忙都市（瓶颈 = MST）。
 
-> 按边权从小到大扫，能连就连（并查集不连通就合并），直到连出 `n - 1` 条边。
+**先学什么**：PPT 第 1 页原话是「前置知识：讲解025、026、027 - 堆的内容；讲解056、057 - 并查集的内容；讲解059~讲解065都是【必备】课程有关图的内容，建议从头开始学习」。对应本仓库 [025 堆结构和堆排序](../notes/class025.html)、[056 并查集-上](../notes/class056.html)、[057 并查集-下](../notes/class057.html)、[059 建图、链式前向星、拓扑排序](../notes/class059.html)。这一集只用得到并查集的 `find/merge` 和堆的弹出顺序，拓扑序本身用不上。
 
-Kruskal 就是这个骨架的直接实现；Prim 是它的"换视角"版本（从点出发，每次扩一条最便宜的边）；后面的水井、限长路径、繁忙都市，都是把问题**翻译成 MST**，或者**借用 MST 的单调性**。
+## 题目目录
 
-题目标题取自 PPT 文件名 `算法讲解061【必备】最小生成树.pptx`。
+- [Kruskal 模版（P3366）](#p1)
+- [Prim 模版：动态空间 / 静态空间](#p2)
+- [水井：虚拟源点（LC 1168 / P1550）](#p3)
+- [检查边长度限制的路径是否存在（LC 1697）](#p4)
+- [繁忙的都市：瓶颈即 MST（P2330）](#p5)
 
-本集五个 java 文件、七份 cpp（P3366 的 Prim 有动态/静态两个版本，水井有 LeetCode / 洛谷两个版本）：
-
-- **Code01 Kruskal**：排序 + 并查集，最标准的最小生成树写法，不连通输出 `orz`。
-- **Code02 Prim（动态 / 静态）**：动态版用邻接表 + `PriorityQueue`，静态版用链式前向星 + 手写"点堆"，用 `where[]` 实现"懒删除 + 原地改权值"。
-- **Code03 水井**：加一个**虚拟水源节点 0**，把"打井"变成"连到 0 的边"，问题直接变成 MST。
-- **Code04 限长路径**：**离线**把边和查询都按权值升序，扫一遍并查集回答所有查询。
-- **Code05 繁忙的都市**：MST 的**瓶颈性质**——最大边权最小的那棵生成树就是 MST。
-
-目录里 5 个 `.java` 全部有对应 `.cpp`，一 Java 一 CPP，类名（改成 `struct` 同名）、方法名、变量名、中文注释、题目链接全部保留。
-
-## 文件索引
-
-| 题目 | 平台/题号 | C++ 文件 | 输入输出 |
-| --- | --- | --- | --- |
-| Kruskal 算法模版 | 洛谷 P3366 | [Code01_Kruskal.cpp](../cpp/class061/Code01_Kruskal.cpp) | **ACM 模式**；读 `n m` 与 `m` 行 `u v w`，输出 MST 权值和，不连通输出 `orz`；支持多组直到 EOF |
-| Prim 算法模版（动态空间） | 洛谷 P3366 | [Code02_PrimDynamic.cpp](../cpp/class061/Code02_PrimDynamic.cpp) | **ACM 模式**；同上输入输出 |
-| Prim 算法优化（静态空间） | 洛谷 P3366 | [Code02_PrimStatic.cpp](../cpp/class061/Code02_PrimStatic.cpp) | **ACM 模式**；链式前向星 + 手写堆，同上输入输出 |
-| 水资源分配优化（水井） | LeetCode 1168（会员题） | [Code03_Water_Leetcode.cpp](../cpp/class061/Code03_Water_Leetcode.cpp) | 函数题 `minCostToSupplyWater(n, wells, pipes)`；本集没写本地 main，靠 tests.cpp 调用 |
-| 水井 | 洛谷 P1550 | [Code03_Water_Luogu.cpp](../cpp/class061/Code03_Water_Luogu.cpp) | **ACM 模式**；读 `n`、`n` 个 `cost`、`n×n` 矩阵，输出最小花费 |
-| 检查边长度限制的路径是否存在 | LeetCode 1697 | [Code04_CheckingExistenceOfEdgeLengthLimit.cpp](../cpp/class061/Code04_CheckingExistenceOfEdgeLengthLimit.cpp) | 函数题 `distanceLimitedPathsExist(n, edges, queries)`；本集没写本地 main，靠 tests.cpp 调用 |
-| 繁忙的都市 | 洛谷 P2330 | [Code05_BusyCities.cpp](../cpp/class061/Code05_BusyCities.cpp) | **ACM 模式**；读 `n m` 与 `m` 行 `u v w`，输出 `n-1 最大边权`；支持多组直到 EOF |
-| 本集对拍 / 边界测试 | — | [tests.cpp](../cpp/class061/tests.cpp) | 三实现交叉 + 子集暴力 + 最大数据边界，输出 `all pass` |
-
-**模式说明**：洛谷三题（Code01、Code02 两个版本、Code05、Code03_Water_Luogu）保留完整 `main`，提交时把结构体名改成 `Main`。LeetCode 两题（Code03_Water_Leetcode、Code04）原 java 只有方法没有 `main`，cpp 保留同名结构体，提交时把结构体名改成 `Solution`。
-
-**关于下文代码片段**：各节只引用 3~10 行的关键片段，完整代码见文件索引里对应的 `.cpp`（链接已指向 `../cpp/class061/` 下的真实文件）。
+**文件**：本集 5 组 Code、7 个实现文件——[Code01_Kruskal.cpp](../cpp/class061/Code01_Kruskal.cpp)、[Code02_PrimDynamic.cpp](../cpp/class061/Code02_PrimDynamic.cpp)、[Code02_PrimStatic.cpp](../cpp/class061/Code02_PrimStatic.cpp)、[Code03_Water_Leetcode.cpp](../cpp/class061/Code03_Water_Leetcode.cpp)、[Code03_Water_Luogu.cpp](../cpp/class061/Code03_Water_Luogu.cpp)、[Code04_CheckingExistenceOfEdgeLengthLimit.cpp](../cpp/class061/Code04_CheckingExistenceOfEdgeLengthLimit.cpp)、[Code05_BusyCities.cpp](../cpp/class061/Code05_BusyCities.cpp)；对拍在 [tests.cpp](../cpp/class061/tests.cpp)。
 
 ---
 
-## 一、Kruskal 算法模版：`Code01_Kruskal`
+## 一、Code01：Kruskal 模版（P3366）
 
-### 题目描述
+**题目**：`n` 个点、`m` 条无向边（`1 ≤ n ≤ 5000`，`1 ≤ m ≤ 2×10^5`，**图可能不连通**），求最小生成树权值和；不连通输出 `orz`。原题链接 [P3366](https://www.luogu.com.cn/problem/P3366)。
 
-`n` 个点、`m` 条无向边（`1 ≤ n ≤ 5000`，`1 ≤ m ≤ 2×10^5`，**图可能不连通**），求最小生成树的权值和；图不连通时输出 `orz`。原作者的 IO 模板写成"多组数据读到 EOF"（洛谷本题实测只有一组输入，多组写法不影响单组结果）。
+**关键观察**：生成树的两个硬性条件是「`n - 1` 条边」和「连通」。把边按权值升序排好，从最便宜的边开始问一句「你两端现在连通吗」，不连通就必须选——这就是全部。合法性来自交换论证：设当前最便宜的可用边是 `e`，若某棵最优树 `T` 不含 `e`，把 `e` 加进 `T` 会成环，环上必有一条不短于 `e` 的边 `e'`（否则 `e` 不是最便宜的可用边），换成 `e` 权值不变差。
 
-### 思路推导（保留原作者的顺序）
+**状态与不变量**：扫描到第 `i` 条边时，已选边集恰好是「前 `i` 条边的最小生成森林」。`father[]` 维护这个森林的连通块，`edgeCnt` 记已选边数，`ans` 记权值和。
 
-原作者先把复杂度写在注释最上面：`O(m * log m) + O(n + m)`，然后才是并查集。这意味着排序是主项，并查集近似线性。
-
-**第一步：建并查集。** `father[i] = i`，`find` 带路径压缩（`father[i] = find(father[i])`），`merge(x, y)` 返回"这次合并是否真的发生了"：
+**关键一步**：`merge` 的返回值直接就是「这条边进不进树」，不要先 `find` 再无条件合并——那样重边、自环会把 `edgeCnt` 算多。
 
 ```cpp
-static bool merge(int x, int y) {
-    int fx = find(x);
-    int fy = find(y);
-    if (fx != fy) {
-        father[fx] = fy;
-        return true;   // 两个集合本来不通，这条边被选中
-    } else {
-        return false;  // 已经连通，这条边会成环，跳过
-    }
-}
-```
-
-`merge` 的返回值就是 Kruskal 的判断条件：**返回 `true` 的边构成生成树**。
-
-**第二步：边按权值升序。** 排序是贪心的全部合法性来源。为什么升序贪心对？因为"把边按权值从小到大考虑，只要它连接两个不同连通块就必须选"——若最优解不选这条边，可以用它替换掉最优解里某条更贵的边，答案不变差（cut property / 交换论证）。
-
-```cpp
-static bool cmp(const array<int, 3>& a, const array<int, 3>& b) {
-    return a[2] < b[2];
-}
-sort(edges, edges + m, cmp);
-```
-
-**第三步：扫边，累加，数边。** `edgeCnt` 记录已选边数，`ans` 累加权值：
-
-```cpp
-for (int i = 0; i < m; i++) {
-    if (merge(edges[i][0], edges[i][1])) {
-        edgeCnt++;
-        ans += edges[i][2];
-    }
+if (merge(edges[i][0], edges[i][1])) {   // 两端不同块才返回 true
+    edgeCnt++;
+    ans += edges[i][2];
 }
 return edgeCnt == n - 1 ? to_string(ans) : string("orz");
 ```
 
-`n` 个点的生成树恰好 `n - 1` 条边，所以 `edgeCnt == n - 1` 就是"连通"的判据；否则图不连通，输 `orz`。原作者的 `main` 就是这段核心过程，本集把它抽成了 `compute()` 方便 `tests.cpp` 调用，逻辑一字未改。
+**边界与易错**：
 
-### 状态定义
+- 排序键是 `edges[i][2]`（权值），写成 `a[0] < b[0]` 会按端点排。
+- `n = 1` 时 `edgeCnt = 0 = n - 1`，输出 `0`，不用特判。
+- 多组数据必须重跑 `build()` 重置 `father`，否则上一组的连通块会串进来。
+- 只扫有效的前 `m` 条边。原 Java 的 `for (int[] edge : edges)` 会扫完整个 `MAXM` 数组，空位是 `{0,0,0}`，`union(0,0)` 恒为 `false` 所以结果没错，但那是靠运气。
+- `find` 递归深度等于树高，路径压缩后近似常数，`n ≤ 5000` 无压力。
 
-| 符号 | 含义 |
-| --- | --- |
-| `father[i]` | 并查集父指针（路径压缩后是代表元） |
-| `edges[i] = {u, v, w}` | 第 `i` 条边的两个端点与权值 |
-| `edgeCnt` | 已被选进生成树的边数 |
-| `ans` | 已选边权值和 |
+**自测**：官方样例 `4 5 / 1 2 2 / 1 3 2 / 1 4 3 / 2 3 4 / 3 4 3` 应输出 `7`；`3 1 / 1 2 5` 应输出 `orz`；`1 0` 应输出 `0`。（本次三条均已运行，见文末记录。）
 
-### 转移
-
-1. `build()`：`father[i] = i`。
-2. `sort(edges, edges + m, cmp)`：按 `edges[i][2]` 升序。
-3. 对每条边：`merge(u, v)` 为真则 `edgeCnt++, ans += w`。
-4. `edgeCnt == n - 1` 输出 `ans`，否则输出 `orz`。
-
-### 复杂度
-
-时间 `O(m log m)`（排序主导，并查集 `O(m α(n))`）；空间 `O(n + m)`。
-
-### 易错点
-
-- 排序键是 `edges[i][2]`（权值），不是端点；写成 `a[0] < b[0]` 会得到一堆乱序。
-- **必须用 `merge` 的返回值判断**，不能先 `find` 再无条件合并——否则重边、自环会把 `edgeCnt` 算多。
-- 多组数据要重置 `father`（`build()`），漏了就串数据。
-- 递归 `find` 在 `n = 5000` 没问题；`n` 上到 10 万时要注意递归深度。
-- 本集 cpp 把 `union` 改名为 `merge`（`union` 是 C++ 关键字），另把 `edges` 从 `int[3]` 改成 `std::array<int,3>`（见「C++ 移植要点」）。
+**复杂度**：时间 `O(m log m + m α(n))`，排序是主项；空间 `O(n + m)`。
 
 ---
 
-## 二、Prim 算法模版（动态空间）：`Code02_PrimDynamic`
+## 二、Code02：Prim 模版（动态空间 / 静态空间）
 
-### 题目描述
+**题目**：仍是 P3366，输入输出完全一样。
 
-同 P3366：`n` 点 `m` 边，求 MST 权值和，不连通输出 `orz`。
+**关键观察**：Kruskal 站在边上看，Prim 站在点上看：维护「已经在树里的点集」，每次挑一条**一端在内、一端在外**的最便宜边，把外面的点拉进来。两种实现求的是同一个贪心，答案必然相同，区别只在「候选边怎么存」。
 
-### 思路推导（保留原作者的顺序）
+**为什么按这两版演进**：
 
-Kruskal 从**边**出发，Prim 从**点**出发：维护一个"已进入生成树的点集"，每次挑一条**一个端点在集合内、另一个在集合外**的最便宜的边，把外面的点拉进来。原 java 用 `ArrayList<ArrayList<int[]>> graph` 存邻接表、`PriorityQueue<int[]>` 存候选边（`int[]` 是 `{到达点, 花费}`，比较器按花费）。
+- **动态空间版**（`Code02_PrimDynamic`）：邻接表 + `priority_queue`，堆元素是 `{花费, 到达点}`。这是**懒删除**：一个点可能被多条边反复塞进堆，弹出时发现 `set[v]` 已真就丢掉，所以堆里最多有 `2m` 条记录。
+- **静态空间版**（`Code02_PrimStatic`）：链式前向星 + 手写堆，堆的大小**只和点有关**。它把懒删除反过来做——每个点最多在堆里出现一次，发现更便宜的入边时直接改 `heap[where[v]][1]` 再上浮。作者注释也写明「一般情况下并不需要做到这个程度」，这版是给想榨常数的人看的。
 
-**第一步：从 1 号点出发。** 把 1 号点的所有出边塞进堆，`set[1] = true`，`nodeCnt = 1`。
+**状态与不变量**：
 
-**第二步：弹堆，惰性跳过。** 弹出的记录如果是"已经进过集合的点"就丢掉——这是 Prim 的**懒删除**：同一个点可能被多条边反复塞进堆，但只有第一次弹出时它才真正被加入。
+| 版本 | 状态 | 不变量 |
+| --- | --- | --- |
+| 动态 | `set[v]`、`heap`、`nodeCnt`、`ans` | 每次确认入树的点集是一棵最小生成树的前缀；堆顶是当前割上的最小边 |
+| 静态 | `where[v] ∈ {-1 未进堆, -2 已弹出, i 在堆第 i 位}`、`heapSize`、`nodeCnt`、`ans` | 堆里的点恰好是「已发现、未入树」的点，每个点唯一一条记录，值为它到树的最小边权 |
 
-```cpp
-while (!heap.empty()) {
-    auto [cost, next] = heap.top();
-    heap.pop();
-    if (!set[next]) {
-        nodeCnt++;
-        set[next] = true;
-        ans += cost;
-        for (const auto& e : graph[next]) {
-            heap.push({e.second, e.first});
-        }
-    }
-}
-```
-
-**第三步：判连通。** 弹空后 `nodeCnt == n` 说明所有点都进了树，否则图不连通。
-
-### 状态定义
-
-| 符号 | 含义 |
-| --- | --- |
-| `graph[u]` | `u` 的邻接表，元素是 `{v, w}` |
-| `heap` | 小根堆，元素是 `{花费, 到达点}` |
-| `set[v]` | `v` 是否已进入生成树 |
-| `nodeCnt` / `ans` | 已入树点数 / 当前权值和 |
-
-### 转移
-
-1. 1 号点入集合，其所有邻居入堆。
-2. 循环：弹堆顶 `(cost, v)`；若 `set[v]` 已真则跳过；否则 `set[v] = true, ans += cost, nodeCnt++`，把 `v` 的所有邻居入堆。
-3. 堆空后 `nodeCnt == n` 输出 `ans`，否则 `orz`。
-
-### 复杂度
-
-时间 `O(m log m)`（每条边进出堆一次）；空间 `O(n + m)`。
-
-### 易错点
-
-- 忘记 `if (!set[next])` 会重复加点，答案偏大。
-- 小根堆要按**花费**排，不是按点编号（原 java 的比较器就是 `a[1] - b[1]`）。
-- 弹堆时 `ans += cost` 必须在"确认是新点"之后。
-- 图不连通时 `nodeCnt < n`，别直接输出 `ans`。
-
----
-
-## 三、Prim 算法优化（静态空间）：`Code02_PrimStatic`
-
-### 题目描述
-
-同 P3366。区别只在**空间实现**：不用 `ArrayList`，改成链式前向星 + 手写堆，把 Prim 做到 `O((n + m) log n)` 且没有动态分配。
-
-### 思路推导（保留原作者的顺序）
-
-原作者注释先摆出三块静态空间：
-
-```cpp
-// 建图用链式前向星
-inline static int head[MAXN];
-inline static int next[MAXM];
-inline static int to[MAXM];
-inline static int weight[MAXM];
-// 手写堆，heap[i] = {节点, 到节点的花费}
-inline static int heap[MAXN][2];
-// where[v] = -1 从未进过堆；-2 已经弹出；i >= 0 在堆上的 i 位置
-inline static int where[MAXN];
-```
-
-**`where` 是这个版本的全部精髓**：普通 Prim 是"懒删除"（一个点被反复塞进堆，弹出时再判重），这里反过来——**每个点最多在堆里出现一次**，当发现一条到 `v` 的更便宜的边时，直接改 `heap[where[v]][1]` 然后上浮。所以堆的大小永远不超过 `n`，而"是否已经在树里"用 `where[v] == -2` 表示。
-
-**第一步：`addOrUpdateOrIgnore`。** 对边 `ei = (u -> v, w)`：
-
-- `where[v] == -1`：`v` 从没进过堆 → 放在堆尾 `heap[heapSize++]`，`where[v]` 记位置，`heapInsert` 上浮。
-- `where[v] >= 0`：`v` 已在堆上 → `heap[where[v]][1] = min(heap[where[v]][1], w)`，然后从该位置上浮。
-- `where[v] == -2`：`v` 已经进树 → 忽略这条边。
-
-**第二步：`pop()`。** 堆顶就是当前最便宜的跨界边：
-
-```cpp
-static void pop() {
-    u = heap[0][0];
-    w = heap[0][1];
-    swaps(0, --heapSize);
-    heapify(0);
-    where[u] = -2;
-    nodeCnt++;
-}
-```
-
-`u`、`w` 做成类内静态变量，避免返回 `int[]`——这是"静态空间"的代价：拿全局变量代替返回值。
-
-**第三步：从 1 号点起，重复"弹 + 扩"。** `where[1] = -2` 表示起点已在树里，然后把它所有邻居 `addOrUpdateOrIgnore`；之后每次 `pop` 出 `u`，累加 `w`，再扩 `u` 的邻居。
-
-**第四步：`swaps` 要同步 `where`。** 堆元素搬家时，`where` 必须跟着改，否则"原地改权值"会改错位置：
+**关键一步**：静态版的 `swaps` 必须同步 `where`，否则「原地改权值」会改到别的点头上：
 
 ```cpp
 static void swaps(int i, int j) {
-    int a = heap[i][0], b = heap[j][0];
-    where[a] = j;
-    where[b] = i;
-    // 再交换 heap[i] 与 heap[j] 的元素
+    where[heap[i][0]] = j;
+    where[heap[j][0]] = i;
+    // 再逐元素交换 heap[i]、heap[j]
 }
 ```
 
-### 状态定义
+`pop()` 的顺序也不能换：先读 `heap[0]` 到 `u/w`，再 `--heapSize` + `heapify`，最后才 `where[u] = -2`。
 
-| 符号 | 含义 |
-| --- | --- |
-| `head/next/to/weight` | 链式前向星（`cnt` 从 1 开始，`head[u] == 0` 表示无边） |
-| `heap[i][0..1]` | 堆上第 `i` 项的 `{节点, 最小候选花费}` |
-| `where[v]` | `-1` 未进堆 / `-2` 已弹出（在树里）/ `i` 在堆上第 `i` 位 |
-| `heapSize` / `nodeCnt` | 堆大小 / 已入树点数 |
-| `u`、`w` | 最近一次 `pop` 出的节点和花费（代替返回 `int[]`） |
+**边界与易错**：
 
-### 转移
+- 图不连通时 `nodeCnt < n`，输出 `orz`，别直接打印 `ans`。
+- 小根堆按**花费**排。C++ 里把元素写成 `{cost, v}` 配合 `greater<>` 最省事；写成 `{v, cost}` 就变成按点号排了。
+- 静态版 `heap` 只开 `MAXN` 是**对的**（每点最多一条记录），别按边数开。
+- 静态版起点 1 要手动 `where[1] = -2; nodeCnt = 1;`，再扩它的邻居。
+- 原方法名 `swap`、`union` 分别撞 `std::swap` 和关键字，cpp 改名 `swaps`、`merge`。
 
-1. `build()`：`cnt = 1`，`head[] = 0`，`where[] = -1`，`heapSize = nodeCnt = 0`。
-2. 起点 1：`where[1] = -2`，`nodeCnt = 1`，遍历 `head[1]` 链把邻居 `addOrUpdateOrIgnore`。
-3. `while (!isEmpty()) { pop(); ans += w; 扩展 u 的邻居 }`。
-4. `nodeCnt == n` 输出 `ans`，否则 `orz`。
+**自测**：P3366 官方样例两个版本都应输出 `7`；不连通样例都应输出 `orz`。（本次已运行。）
 
-### 复杂度
-
-时间 `O((n + m) log n)`，空间 `O(n + m)`。因为堆里最多 `n` 个点、每条边只触发一次"更新或忽略"。
-
-### 易错点
-
-- `swaps` 里只换数组、忘了换 `where` → 后续"改权值"改到别的点上，答案随机偏大偏小。
-- `heapInsert` 的入口是 `where[v]`（堆上的位置），不是 `v`。
-- `pop()` 的顺序：先读堆顶到 `u/w`，再 `--heapSize` 并 `heapify`，最后才 `where[u] = -2`。
-- `heap` 大小只开了 `MAXN`：因为每个点最多进堆一次，别按边数开（那是懒删除版才需要的）。
-- 原方法名 `swap` 与 `std::swap` 同名，cpp 里改名 `swaps`，逻辑不变。
-- `next` 这个成员名会遮蔽 `std::next`，但成员优先，编译无警告，为保留原变量名故意不改。
+**复杂度**：动态 `O(m log m)`（每条边进出堆一次）；静态 `O((n + m) log n)`、堆空间 `O(n)`。
 
 ---
 
-## 四、水资源分配优化（水井 · LeetCode 1168）：`Code03_Water_Leetcode`
+## 三、Code03：水井（虚拟源点，LC 1168 / P1550）
 
-### 题目描述
+**题目**：`n` 块田，每块可以直接打井（花费 `cost[i]`），也可以在田之间铺管道（花费 `mat[i][j]`，双向）。只要一块田有井，或与有水的田连通，就算有水。求让全部田有水的最小花费。洛谷 [P1550](https://www.luogu.com.cn/problem/P1550)（`n ≤ 300`，花费 `≤ 10^5`）；LeetCode [1168](https://leetcode.cn/problems/optimize-water-distribution-in-a-village/) 是同一题的函数版，**现为会员题**，所以本集两个文件都留了。
 
-`n` 栋房子，每栋可以直接打井（花费 `wells[i-1]`），或在两栋房子之间铺管道（`pipes[j] = {house1, house2, cost}`，双向）。求让所有房子都有水的最小总花费。`1 ≤ n ≤ 10^4`，`wells.length == n`，`0 ≤ pipes.length ≤ 10^4`。
+**关键观察**：加一个虚拟节点 `0` 表示「水源」。打井 ⟺ 连一条 `(0, i, cost[i])` 的边；铺管道 ⟺ 原本的边。于是「所有田都有水」⟺ 在 `n + 1` 个点的图里 `0` 和每个点连通，问题退化成 MST。
 
-原作者在注释里特别说明：**本题现在是 LeetCode 会员题**，不想充会员可以去洛谷交 P1550（就是本集 `Code03_Water_Luogu`）。
+**为什么是 MST 不是最短路**：要求是**连通性**（每块田能追到某个水源），不是「到某个指定源的最短距离」；目标函数是选中的边权总和最小——这正是 MST 的定义。选出的边恰好 `n` 条（`n + 1` 个点的树）。
 
-### 思路推导（保留原作者的顺序）
+**为什么按这两版演进**：模型完全一样，只是输入形态不同。LeetCode 版给边表 `pipes`，房子 0 基、图的点 1 基，所以打井边写 `(0, i + 1, wells[i])`；洛谷版给 `n × n` 矩阵，自己生成上三角 `(i, j, mat[i][j])`（`i < j`），并且边下标用 1 基（`edges[++cnt]`），`sort` 也跟着从 `edges + 1` 开始。
 
-这题的"翻译"只有一句话：**加一个虚拟节点 `0` 表示"水源"**。
-
-- 在 `i` 号房打井 ⟺ 有一条边 `(0, i, wells[i-1])`。
-- 在 `i`、`j` 之间铺管道 ⟺ 边 `(i, j, cost)`。
-- "所有房子都有水" ⟺ 在加了 0 号点的图里，`0` 和每个房子都连通。
-
-于是问题变成：**在这个 `n + 1` 个点的图上求最小生成树**。为什么是 MST 而不是最短路？因为"每栋房子有水"是**连通性**要求，选中的边只要能连通就够，不需要指定路径来源；而"最小总花费"正是 MST 的目标函数。选中的边数恰好 `n` 条（`n + 1` 个点的树）。
-
-代码就是 Kruskal：
+**关键一步**：打井边一定要进边集，且答案不用判连通——有了 `n` 条打井边，图必然连通。
 
 ```cpp
-static int minCostToSupplyWater(int n, const vector<int>& wells, const vector<vector<int>>& pipes) {
-    build(n);
-    for (int i = 0; i < n; i++, cnt++) {   // 打井边：0 -> i+1
-        edges[cnt][0] = 0;
-        edges[cnt][1] = i + 1;
-        edges[cnt][2] = wells[i];
-    }
-    for (size_t i = 0; i < pipes.size(); i++, cnt++) {  // 管道边
-        edges[cnt][0] = pipes[i][0];
-        edges[cnt][1] = pipes[i][1];
-        edges[cnt][2] = pipes[i][2];
-    }
-    sort(edges, edges + cnt, cmp);
-    int ans = 0;
-    for (int i = 0; i < cnt; i++) {
-        if (merge(edges[i][0], edges[i][1])) ans += edges[i][2];
-    }
-    return ans;
-}
-```
-
-注意 `wells` 是 **0 基**、房子是 **1 基**，所以第 `i` 栋（0 基）对应 `i + 1` 号点。
-
-### 状态定义
-
-| 符号 | 含义 |
-| --- | --- |
-| `edges[cnt] = {u, v, w}` | 打井边 `(0, i, wells[i-1])` + 全部管道边 |
-| `father[i]` | 并查集，`0..n` 共 `n+1` 个点 |
-| `ans` | MST 权值和 |
-
-### 转移
-
-1. `build(n)`：`cnt = 0`，`father[0..n] = 自身`。
-2. 生成 `n` 条打井边 + `pipes` 条管道边。
-3. 全体边按权值升序。
-4. 依次 `merge`，成功的边累加进 `ans`，最后返回 `ans`。
-
-### 复杂度
-
-时间 `O((n + |pipes|) log(n + |pipes|))`，空间 `O(n + |pipes|)`。
-
-### 易错点
-
-- 虚拟节点编号选 `0`，房子用 `1..n`——如果房子也用 `0..n-1`，`father` 会撞车。
-- 别忘了**打井边也要进边集**，只放管道边会漏掉"自己打井最便宜"的情况。
-- `sort(edges, edges + cnt, cmp)` 的第二个参数是 `edges + cnt`，不是 `edges + MAXN`（否则把未初始化的 0 权边排进来）。
-- 答案不需要判连通：加打井边后图必然连通。
-
----
-
-## 五、水井（洛谷 P1550）：`Code03_Water_Luogu`
-
-### 题目描述
-
-`n` 块田（`1 ≤ n ≤ 300`），`cost[i]` 是在 `i` 号田打井的花费（`0 ≤ 花费 ≤ 10^5`），`mat[i][j]`（保证对称）是 `i`、`j` 连边的花费。某块田打了井，或与有水的田连通，就算有水。求所有田都有水的最小花费。
-
-### 思路推导（保留原作者的顺序）
-
-和 LeetCode 版**完全同一个模型**，原作者注释就写着"本题就是题目3，题意是一样的，来自洛谷的测试"。区别只在输入格式（这里是 `n×n` 矩阵，没有边表）和规模（`n ≤ 300`，边数 `n + n(n-1)/2 ≤ 45150`，所以 `MAXM = 100001` 绰绰有余）。
-
-`compute()` 分四步：
-
-1. **并查集初始化 `0..n`**（0 是虚拟水源）。
-2. **打井边**：`(0, i, cost[i])`，`i = 1..n`。
-3. **管道边**：只取 `i < j` 的上三角 `(i, j, mat[i][j])`，避免重复。
-4. 排序 + Kruskal，累加 `ans`。
-
-```cpp
-for (int i = 1; i <= n; i++) {
+for (int i = 1; i <= n; i++) {          // 洛谷版：0 是虚拟水源
     edges[++cnt][0] = 0;
     edges[cnt][1] = i;
     edges[cnt][2] = cost[i];
 }
-for (int i = 1; i <= n; i++)
-    for (int j = i + 1; j <= n; j++) {
-        edges[++cnt][0] = i;
-        edges[cnt][1] = j;
-        edges[cnt][2] = mat[i][j];
-    }
-sort(edges + 1, edges + cnt + 1, cmp);
 ```
 
-注意这里的边下标从 **1** 开始（`++cnt` 预增），所以 `sort` 是 `edges + 1` 到 `edges + cnt + 1`。和 Code01 的 0 基写法不同，这是原作者两段代码各自的习惯，各自内部自洽，移植时没有统一。
+**边界与易错**：
 
-输入用原作者手写的 `FastReader`（对应 java 的 `DataInputStream` + `read()`），本集完整保留。
+- 房子用 `1..n`、虚拟源点用 `0`；如果房子也从 0 开始，`father[0]` 会撞车。
+- `sort(edges, edges + cnt)` 的终点是 `cnt`，不是 `MAXM`，否则未初始化的 0 权边会被排到最前面。
+- 矩阵只取上三角，否则边表翻倍（结果仍对，因为 `merge` 会过滤，但属于白做）。
+- `FastReader` 的缓冲**必须是 `char`**，`readByte` 要 `(int)(unsigned char)buffer[ptr++]`；用 `int` 缓冲会一次吞 4 字节，整数全部解析错乱（本集第一版就踩过这个坑）。
 
-### 状态定义
+**自测**：P1550 官方样例（`4 / 5 4 4 3 / 0 2 2 2 / 2 0 3 3 / 2 3 0 4 / 2 3 4 0`）应输出 `9`（本次已运行）。这条能抓到「只放管道边」——那样 4 号田会没水，答案偏小。
 
-| 符号 | 含义 |
-| --- | --- |
-| `cost[i]` | `i` 号田打井花费 |
-| `mat[i][j]` | `i`、`j` 连边花费（对称） |
-| `edges[1..cnt]` | 打井边 + 上三角管道边 |
-| `father[0..n]` | 并查集（0 = 虚拟水源） |
-| `ans` | 最小总花费 |
-
-### 转移
-
-1. `father[i] = i`（`0..n`）。
-2. 生成 `n` 条打井边 + `n(n-1)/2` 条管道边。
-3. 按 `edges[i][2]` 升序排序。
-4. 逐边 `merge`，成功则 `ans += w`，返回 `ans`。
-
-### 复杂度
-
-时间 `O(n^2 log n)`（边数 `O(n^2)`，排序主导）；空间 `O(n^2)`（矩阵 + 边表）。
-
-### 易错点
-
-- 只读上三角：`j` 从 `i + 1` 开始，否则每条管道算两遍，MST 里会被 `merge` 过滤掉（结果不会错，但边表翻倍）。
-- 边下标 1 基时 `sort` 要配 `edges + 1`；混用 0 基会把 `edges[0]`（全 0）排到最前面，`merge(0,0)` 返回 false 所以结果仍然对，但属于"侥幸对"，不如写对。
-- `n = 1` 时边集只有一条打井边，答案就是 `cost[1]`。
-- **`FastReader` 的缓冲必须是 `char`**：原 java 的 `read()` 每次读 1 字节，若 C++ 用 `int buffer[]` 接 `fread`，`buffer[ptr++]` 会一次取走 4 字节，整数全部错乱（本集第一版就是这个 bug，样例输出 3、`n` 解析成几百万，已修）。
+**复杂度**：边数 `E = n + n(n-1)/2 = O(n²)`，时间 `O(E log E)`、空间 `O(n²)`。
 
 ---
 
-## 六、检查边长度限制的路径是否存在（LeetCode 1697）：`Code04_CheckingExistenceOfEdgeLengthLimit`
+## 四、Code04：检查边长度限制的路径是否存在（LC 1697）
 
-### 题目描述
+**题目**：`n` 点无向图，`edges[i] = {u, v, dis}`（两点间可能有多条边）；`queries[j] = {p, q, limit}`，问是否存在 `p → q` 的路径使**每条边都严格小于 `limit`**。返回布尔数组，顺序与输入一致。`n ≤ 10^5`，边数与查询数都是 `10^5` 级。
 
-`n` 个点的无向图，`edges[i] = {u, v, dis}`（两点间可能有多条边）；`queries[j] = {p, q, limit}`。对每个查询回答：是否存在一条从 `p` 到 `q` 的路径，使**每条边都严格小于 `limit`**。返回布尔数组，顺序与输入一致。`n ≤ 10^5`，边数与查询数都是 `10^5` 级别。
+**关键观察**：固定 `limit` 时，「只走 `w < limit` 的边能到谁」完全由这些边构成的并查集决定；而 `limit` 变大时，并查集只增不减——**单调**。所以把查询按 `limit` 升序排，边也按 `w` 升序排，双指针扫一遍：`j` 只前进，总代价摊还成线性。
 
-### 思路推导（保留原作者的顺序）
+**为什么「同集合」就是答案**：加入的边恰好是全部 `w < limit` 的边。若 `p、q` 同集合，说明存在一条只由这些边组成的路径，每条都 `< limit`；反之若有这样的路径，它的边都已加入，两端必同集合。**充要**，所以并查集查询等价于原问题。
 
-朴素做法是每个查询做一次"只走 `w < limit` 的边"的 DFS，`O(k·(n+m))` 会超时。关键观察是：
-
-> 对固定的 `limit`，"只走 `< limit` 的边"能到达谁，完全由**这些边构成的并查集**决定；而 `limit` 增大时，并查集只会越并越大 —— 具备**单调性**。
-
-于是把 `limit` 离线排序，从小到大把边加进去：
-
-**第一步：边按权值升序、查询按 `limit` 升序。** 查询要记住原始下标，所以打包成 4 列 `{p, q, limit, 原下标}`。
-
-**第二步：双指针扫。** `j` 指向下一条待加的边，`i` 指向当前查询：
+**关键一步**：判断是**严格小于**，且查询要带原下标回填。
 
 ```cpp
-for (int i = 0, j = 0; i < k; i++) {
-    for (; j < m && edges[j][2] < questions[i][2]; j++) {
-        merge(edges[j][0], edges[j][1]);
-    }
-    ans[questions[i][3]] = isSameSet(questions[i][0], questions[i][1]);
-}
+for (; j < m && edges[j][2] < questions[i][2]; j++) merge(edges[j][0], edges[j][1]);
+ans[questions[i][3]] = isSameSet(questions[i][0], questions[i][1]);
 ```
 
-`j` 只增不减，所以总代价是 `O(m α + k α)`。注意判断条件是 **`<`**（严格小于），不是 `<=`。
+**边界与易错**：
 
-**第三步：为什么"同集合"就是答案？** 因为加进并查集的边恰好是"权值 `< limit`"的全部边，若 `p`、`q` 同集合，说明存在一条只由这些边组成的路径 —— 每条边都 `< limit`；反之若存在这样的路径，它的每条边都已被加入，两端必然同集合。**充要**，所以并查集查询等价于原问题。
+- 写成 `<=` 会把「恰好等于 limit」的边也加进来，答案偏多 `true`。
+- 查询必须打包成 `{p, q, limit, 原下标}` 四列，否则返回顺序错。
+- `p == q` 时路径长度为 0，答案恒 `true`——并查集自然给出 `find(p) == find(p)`。
+- 双指针不回头的**前提**是查询已按 `limit` 升序；`limit` 乱序就会漏边。
+- 原 Java 用类内静态 `questions[MAXN][4]`，cpp 改成函数内 `vector<array<int,4>>`：LeetCode 会连续调用同一方法很多次，静态数组会残留上一轮数据。
 
-原作者在 java 里用类内静态 `questions[MAXN][4]`，cpp 改成函数内 `vector<array<int,4>>`：一是避免多次调用时残留上一次的数据（LeetCode 会连续调用同一个方法很多次），二是 `vector` 排序更省心。排序和访问方式与原版一致。
+**自测**：`n = 3`、边 `{0,1,5}`、`{1,2,3}`，查询 `{0,2,4}` 应 `false`（5 不 `< 4`，只剩 `1-2` 那段）、`{0,2,6}` 应 `true`。这组专抓 `<=` 的错。（本次由 `tests.cpp` 的独立 DFS 暴力覆盖，见文末。）
 
-### 状态定义
-
-| 符号 | 含义 |
-| --- | --- |
-| `edges[i] = {u, v, w}` | 按 `w` 升序后的边 |
-| `questions[i] = {p, q, limit, idx}` | 按 `limit` 升序后的查询（`idx` 是原下标） |
-| `father[]` | 并查集，只合并 `w < 当前 limit` 的边 |
-| `ans[idx]` | 第 `idx` 个查询的答案 |
-
-### 转移
-
-1. `edges` 按 `w` 升序；`questions` 按 `limit` 升序并记录原下标。
-2. `build(n)`，双指针 `i`（查询）、`j`（边）清零。
-3. 对每个查询：把所有 `edges[j][2] < questions[i][2]` 的边 `merge` 进来，然后 `ans[原下标] = isSameSet(p, q)`。
-4. 返回 `ans`。
-
-### 复杂度
-
-时间 `O(m log m + k log k + (m + k) α(n))`；空间 `O(n + m + k)`。
-
-### 易错点
-
-- **严格小于**：`edges[j][2] < questions[i][2]`，写成 `<=` 会把"恰好等于 limit"的边也加进去，答案偏多 `true`。
-- 查询必须带上原下标回填，否则返回顺序错。
-- `queries` 里的 `p`、`q` 可能相同（`p == q`），此时路径长度为 0，答案恒为 `true`——并查集自然给出 `find(p) == find(p)`。
-- 双指针是"不回头"的：外层按 `limit` 升序保证 `j` 单调，若 `limit` 乱序就会漏边。
-- 原方法名 `union` 改名 `merge`。
+**复杂度**：`O(m log m + k log k + (m + k) α(n))`；空间 `O(n + m + k)`。
 
 ---
 
-## 七、繁忙的都市（洛谷 P2330）：`Code05_BusyCities`
+## 五、Code05：繁忙的都市（P2330）
 
-### 题目描述
+**题目**：`n` 个路口、`m` 条双向路（`1 ≤ n ≤ 300`，`1 ≤ m ≤ 8000`，图保证连通）。要求：① 选出的路连通全图；② 在 ① 下路数尽量少；③ 在 ①② 下「选出路面值的最大值」尽量小。输出**路数**和**最大分值**。原题链接 [P2330](https://www.luogu.com.cn/problem/P2330)。
 
-`n` 个路口、`m` 条双向道路（`1 ≤ n ≤ 300`，`1 ≤ m ≤ 8000`），图保证连通。每条路有一个"繁忙度"分值，越小越该改造。要在满足：
+**关键观察**：① + ② 直接锁定「生成树」（连通 + 边数最少 = `n - 1` 条无环）；③ 是「最大边权最小」，即**最小瓶颈生成树**。而 PPT 第 1 页也点了这条扩展：「最小生成树一定是最小瓶颈树（题目5）」。
 
-1. 改造的路能把所有路口直接或间接连通；
-2. 在 1 的前提下改造的路尽量少；
-3. 在 1、2 的前提下，改造的路中**分值最大的那条分值尽量小**；
+**为什么 MST 一定是答案**：Kruskal 按权值升序加边，设第一条让连通块数从 `> 1` 掉到 `1` 的边权为 `B`。任何生成树都必须让图连通，而权值 `< B` 的边全加上也连不通，所以任何生成树的瓶颈 `≥ B`；MST 的瓶颈恰好就是 `B`，达到下界。于是「最小瓶颈」这个独立算法根本不需要存在。
 
-的条件下，输出**改造的道路条数**和**其中最大分值**。
-
-### 思路推导（保留原作者的顺序）
-
-条件 1、2 直接锁定"生成树"：连通且边数最少 ⟺ `n - 1` 条边、无环。条件 3 是"最大边权最小"，这正是**最小瓶颈生成树**的定义。
-
-关键定理（也是本集的收尾重点）：
-
-> **最小生成树一定是最小瓶颈生成树。**
-
-证明很轻：Kruskal 按权值升序加边，第一条让图"从 n 个连通块变成全连通"的边，其权值就是任何生成树都必须承受的瓶颈下界——比它小的边全加上也不够连通；而 MST 的最后一条边正好是这个值，所以 MST 的瓶颈达到了理论下界。
-
-所以算法就是 Kruskal，然后取"最后一条被选中的边的权值"，也就是全部选中边的最大权：
+**关键一步**：边已升序，所以答案就是「最后一条被选中边的权值」，写成 `max` 只是更稳：
 
 ```cpp
-for (int i = 0; i < m; i++) {
-    if (merge(edges[i][0], edges[i][1])) {
-        edgeCnt++;
-        ans = max(ans, edges[i][2]);
-    }
-    if (edgeCnt == n - 1) break;
+if (merge(edges[i][0], edges[i][1])) {
+    edgeCnt++;
+    ans = max(ans, edges[i][2]);
 }
-return to_string(n - 1) + " " + to_string(ans);
+if (edgeCnt == n - 1) break;
 ```
 
-因为边已升序，`ans` 其实等于"最后一次合并用的那条边的权值"；写成 `max` 更直观，也顺手防了排序不稳。注意输出是 `n - 1` 而不是 `edgeCnt`——两者相等，写 `n - 1` 更贴合题意（改造条数最少即 `n - 1`）。原 java 会把整个 `edges` 数组扫完，cpp 在集齐 `n - 1` 条边后提前 `break`，结果完全相同。
+**边界与易错**：
 
-### 状态定义
+- 输出是**两个数**，空格分隔：`n - 1` 和瓶颈值。
+- `break` 要放在累加之后，否则丢掉最后一条边。
+- 图保证连通，不用判 `orz`；但多组数据仍要重跑 `build()`。
+- `ans` 初值 0 够用（分值非负）；若权值可能为负，初值要给 `INT_MIN`。
 
-| 符号 | 含义 |
-| --- | --- |
-| `edges[i] = {u, v, w}` | 按 `w` 升序后的道路 |
-| `father[]` | 并查集（`1..n`） |
-| `edgeCnt` | 已选边数，达到 `n - 1` 即完成 |
-| `ans` | 已选边中的最大权（瓶颈） |
+**自测**：官方样例 `4 5 / 1 2 1 / 1 3 2 / 2 3 2 / 2 4 3 / 3 4 3` 应输出 `3 3`（本次已运行）。坑点在第二个数：若把瓶颈当成「最后加的边」而排序写成降序，会输出 `3 2`。
 
-### 转移
-
-1. `build()`：`father[1..n] = 自身`。
-2. `sort(edges, edges + m, cmp)`。
-3. 逐边 `merge`：成功则 `edgeCnt++`，`ans = max(ans, w)`；`edgeCnt == n - 1` 时 `break`。
-4. 输出 `"n-1 ans"`。
-
-### 复杂度
-
-时间 `O(m log m)`，空间 `O(n + m)`。
-
-### 易错点
-
-- 输出是**两个数**：`n - 1` 和瓶颈值，中间空格，行末换行。
-- `ans` 初值 0 是对的（分值非负）；若权值可能为负，初值要给 `INT_MIN`。
-- `break` 条件放在"累加之后"，否则会漏掉最后一条边。
-- 图保证连通，所以不用判 `orz`；但仍要保证 `build()` 在每组数据里都重置。
+**复杂度**：时间 `O(m log m)`，空间 `O(n + m)`。
 
 ---
 
-## C++ 移植要点
+## Java 与 C++ 的差异（只列会影响写错的）
 
-1. **类内静态成员改 `inline static`**：七个文件都有大量 `public static` 数组（`father/edges/head/next/to/weight/where/heap/cost/mat`）。Java 类内定义即全局唯一；C++17 用 `inline static` 才能在 `struct` 内定义且不产生多重定义符号——`tests.cpp` 里 include 七个 cpp 才不会链接冲突。`static const int MAXN/MAXM` 保持不变（编译期常量，`constexpr` 亦可）。
-2. **`union` 一律改名 `merge`**：Code01/03/05 都有 `public static boolean union(int x, int y)`，`union` 是 C++ 关键字。返回值语义（合并成功返回 `true`）完全保留，注释里也标注了改名原因。
-3. **`edges` 从 `int[3]` 改成 `std::array<int,3>`**：Java 的 `int[][]` 一行是对象引用，`Arrays.sort(edges, cmp)` 交换引用即可；C++ 里 `int edges[MAXM][3]` 的行类型是 `int[3]`，不可赋值，`std::sort` 直接编译失败（`invalid array assignment`）。改成 `std::array<int,3>` 后既可整体搬移，下标写法 `edges[i][0]` 也一字不改。**这是本集唯一一处不逐字对应的地方，必须改才能编译。**
-4. **比较器**：Java 的 `(a, b) -> a[2] - b[2]` 改成静态 `cmp`（Code01/03/05）或 lambda（Code04 用 `vector` 那题），返回值是 `bool` 而不是 `int`。
-5. **`PriorityQueue<int[]>` → `priority_queue<pair<int,int>, vector<pair<int,int>>, greater<>>`**：堆元素从 `{节点, 花费}` 换成 `{花费, 节点}`（`pair` 默认按第一键比较，正好让小根堆按花费排），出堆时用结构化绑定 `auto [cost, next] = heap.top()`。
-6. **手写堆原样保留**：Code02_PrimStatic 的 `heapInsert/heapify/pop/swaps/where` 一行逻辑都没动，只有 `swap` 因与 `std::swap` 同名改叫 `swaps`，以及原 java"交换两个 `int[]` 引用"改成"逐元素交换"（结果相同，注释已标注）。
-7. **`Arrays.fill(arr, 0, n + 1, 0)` → `fill(begin, begin + n + 1, 0)`**：保持"只清有效区间"的语义，多组数据时不做全数组 `memset`。
-8. **输入输出**：洛谷题的 `BufferedReader + StreamTokenizer` 统一换成关闭同步的 `cin`（`ios::sync_with_stdio(false); cin.tie(nullptr);`），多组数据用 `while (cin >> n >> m)` 对应 java 的 `while (in.hasNext())`；`out.println` 换成 `cout << ... << '\n'`。Code03_Water_Luogu 保留了原作者手写的 `FastReader`，但**缓冲类型必须是 `char`**，`readByte()` 要 `(int)(unsigned char)buffer[ptr++]` 才能得到 0~255，否则 `int` 缓冲会一次吞 4 字节导致全部解析错乱（本集第一版踩过这个坑，修复后样例 `9` 通过）。
-9. **LeetCode 两题的函数签名**：`int minCostToSupplyWater(int n, const vector<int>& wells, const vector<vector<int>>& pipes)`、`vector<bool> distanceLimitedPathsExist(int n, vector<vector<int>>& edges, vector<vector<int>>& queries)`，提交时结构体名改成 `Solution`，`edges` 因为要原地排序所以保持非 `const` 引用。
-10. **抽出 `compute()` 供对拍**：Code01/02_PrimStatic/05 的 `main` 里原本是"读入 + 核心逻辑 + 打印"三段，本集把核心逻辑抽成 `compute()`（返回 `string`，让 `orz` 判断也在里面），`main` 只负责读入与打印，`tests.cpp` 直接调 `compute()`。逻辑与原 `main` 完全一致，注释里已说明。
-11. **未发现原版 Java 逻辑 bug**：七个文件都是逐行对应移植，唯一的行为差异是 Code01/Code05 的 `for` 只扫有效 `m` 条边（原 java 会扫完整个 `edges` 数组，但空位是 `(0,0,0)`，`union(0,0)` 恒为 `false`，结果不受影响）；这点在两处注释里都写明了。
+| 点 | 说明 |
+| --- | --- |
+| `union` 方法名 | C++ 关键字，五个文件统一改名 `merge`，返回语义（合并成功 `true`）不变 |
+| `int[][] edges` | C++ 的 `int edges[M][3]` 行类型是 `int[3]`，不可赋值，`std::sort` 直接编译失败；改成 `array<int,3>` 后下标写法一字不改 |
+| 类内静态数组 | `public static int[] father` → `inline static int father[MAXN]`，`tests.cpp` 同时 include 七个 cpp 才不冲突 |
+| `PriorityQueue<int[]>` | → `priority_queue<pair<int,int>, vector<...>, greater<>>`，元素顺序翻成 `{花费, 点}`，出堆用结构化绑定 |
+| 手写堆的 `swap` | 撞 `std::swap` → 改名 `swaps`；Java 交换的是两个 `int[]` 引用，C++ 只能逐元素换 |
+| `Arrays.fill(a, 1, n+1, v)` | → `fill(a + 1, a + n + 1, v)`，保持「只清有效区间」 |
+| `StreamTokenizer` | → 关同步的 `cin`，多组数据用 `while (cin >> n >> m)` 对应 `while (in.nextToken() != TT_EOF)` |
+| `FastReader` | 洛谷版保留手写快读，缓冲必须是 `char` |
+| 输出 | `out.println(ans)` → `cout << ans << '\n'`；`orz` 用 `string("orz")` 返回 |
+| LeetCode 两题 | 无 `main`，提交时结构体名改 `Solution`；`edges` 要原地排序所以保持非 `const` 引用 |
 
-## 正确性验证
+<details>
+<summary>编译、自测与验证记录（点开）</summary>
 
-`tests.cpp` 真编译、真运行（`g++ -std=c++17 -O2 -Wall`，0 error、0 warning），输出：
+- 编译：`g++ -std=c++17 -O2 -Wall`，五个可执行文件全部 0 error、0 warning。`Code03_Water_Leetcode.cpp`、`Code04_...cpp` 没有 `main`，单独链接会报 `undefined reference to WinMain`，改用 `-c` 编译验证：0 error、0 warning。
+- `tests.cpp` 本次实跑：输出 `checks = 20329` 与 `all pass`。分组：
+  1. 小图暴力：Kruskal / Prim 两版 vs 子集枚举 MST；
+  2. 稍大随机图：三实现交叉验证；
+  3. 极端小数据（`n = 1`、不连通、重边同权）；
+  4. 最大规模 `n = 5000, m = 200000`；
+  5. P1550 小数据暴力 + `n = 300` 独立 Prim 交叉；
+  6. LC 1168 暴力 + `n = 10000` 交叉；
+  7. LC 1697 每个查询独立 DFS 暴力 + `n = 100000` 链；
+  8. P2330 瓶颈暴力 + `n = 300, m = 8000`。
+- 手工实跑（真输出）：
+  - P3366 官方样例 → Kruskal `7`、PrimDynamic `7`、PrimStatic `7`；
+  - `3 1 / 1 2 5` → 三实现均 `orz`；
+  - `1 0` → `0`；
+  - P1550 官方样例 → `9`；
+  - P2330 官方样例 → `3 3`。
+- 未改 `cpp/`。LC 1168 / LC 1697 的题面数据范围按记忆写（`n ≤ 10^4` / `n ≤ 10^5`），**待核实**：LC 1168 是否为会员题（旧稿如此写，本次未登录验证）。
 
-```
-all pass
-```
-
-覆盖情况：
-
-**Code01 / Code02_PrimDynamic / Code02_PrimStatic（P3366）**
-- 400 组随机小图：`n ∈ [1,5]`，每对 `<u,v>` 以 60% 概率连边、权 `1..20`，边序打乱。与**子集枚举**暴力对拍：枚举所有 `n-1` 条边的组合，判连通后取最小权值和（组合过多、边数 > 20 的样本按"不适用"跳过）。
-- 600 组随机图（`n ∈ [1,8]`，50% 概率连边、权 `1..100`），三个实现**互相交叉验证**（Kruskal vs PrimDynamic vs PrimStatic）。
-- 极端小数据：`n = 1` 无边 → `0`；3 点只有 1 条边 → `orz`；重边 + 大量同权边（含 `1-2` 权 5 和 3 两条重边）→ 期望 `6`，三实现一致。
-- 最大规模：`n = 5000, m = 200000` 的随机连通图，验证数组容量与性能，并交叉验证三实现答案一致。
-
-**Code03_Water_Leetcode（LC1168）与 Code03_Water_Luogu（P1550）**
-- P1550 300 组随机小规模：`n ∈ [1,5]`、`cost` 与 `mat` 取 `0..49`，与**子集枚举 MST**（含虚拟节点 0）暴力对拍。
-- P1550 最大 `n = 300`（`n` 条打井边 + 44850 条上三角边），用一份**独立实现的通用 Prim**（0 基下标）交叉验证。
-- LC1168 300 组随机小规模：`n ∈ [1,4]`、`wells` 取 `0..49`、随机 6 条管道，同样与子集枚举暴力对拍。
-- LC1168 最大 `n = 10000`、`|pipes| = 10000`，用独立 Prim 交叉验证。
-- 已手工跑通官方样例：P1550 → `9`；`n = 1` → `7`；`n = 2` → `8`；`n = 3` 全打井 10、管道 1 → `12`。
-
-**Code04（LC1697）**
-- 300 组随机小图：`n ∈ [1,6]`、`m ∈ [0,9]` 条边（权 `0..9`）、每组 `k ∈ [1,8]` 个查询（`limit` 取 `0..11`），与**每个查询独立 DFS** 的暴力对拍（只走 `w < limit` 的边），并断言确实跑满 300 组。
-- 最大边界 `n = 100000` 的链（边 `(i, i+1)` 权 `i+1`，共 99999 条）+ 10 万个随机查询，期望值 `max(p,q) < limit` 用公式直接算出，与并查集结果一致（**这一项曾抓到本集测试 oracle 自己的错**：最初链边写成 `(i, i+1)` 却从 `i = 1` 起，节点越界，修正后通过）。
-- 两点之间多条边：`{0,1,5}`、`{0,1,2}`、`{1,2,2}` 下"紧边 `limit=3`"、"松边 `limit=6`"、"自查询 `p == q`"三种情况的期望逐一验证。
-
-**Code05（P2330）**
-- 200 组随机小图：`n ∈ [2,6]`，先造一棵随机树保证连通，再加 4 条随机边，权 `1..30`；与**枚举全部生成树、取最小瓶颈**的暴力对拍（返回 `max` 边权最小的那棵），期望串为 `"n-1 瓶颈"`。
-- 最大规模 `n = 300, m = 8000`（先造随机树，再随机补到 8000 条，权 `1..100000`）：用独立验证器（把边升序加、首次全连通时的边权即最小瓶颈）比对。
-- 官方样例已跑：`4 5 / 1 2 1 / 1 3 2 / 2 3 2 / 2 4 3 / 3 4 3` → `3 3`。
-
-## 本集小结
-
-最小生成树这一集，值得记住的是**"问题的形状"**，而不是某一份代码：
-
-- **Kruskal 的形状是"排边 + 判环"**：排序给出贪心顺序，并查集回答"这条边会不会成环"。`n - 1` 条边即连通，这是唯一需要的判据。
-- **Prim 的形状是"扩点 + 取最便宜跨界边"**：动态版靠堆的懒删除，静态版靠 `where[]` 实现"一个点最多进堆一次 + 原地改权值"。两者答案一定相同——它们求的是同一个贪心的不同视角。
-- **水井的形状是"虚拟源点"**：一旦"在某个地方建源"能写成"连到虚拟节点的边"，问题立刻退化成 MST。这个技巧在"发电站 / 仓库 / 补给点"类题目里反复出现。
-- **限长路径的形状是"离线 + 单调性"**：`limit` 升序让并查集只增不减，`O(k·(n+m))` 直接降到 `O((m+k) α)`。凡是"查询带上一个阈值、阈值越大答案越松"的题，都可以想这条。
-- **繁忙都市的形状是"瓶颈 = MST"**：MST 的最大边就是所有生成树里最大边的最小值。这条性质省掉了"最小瓶颈生成树"这个独立算法的存在必要。
-
-一句话收尾：**MST 的三件套是排序、并查集、`n - 1`；难度不在算法，在把题面翻译成"连通"**。想清楚"哪些东西必须连在一起"，剩下的就是二十行模板。
+</details>

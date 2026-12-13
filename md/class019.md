@@ -1,219 +1,276 @@
 # 019【必备】算法笔试中处理输入和输出
 
+> 视频：[算法讲解019（B站 · 左程云）](https://www.bilibili.com/video/BV1sh4y1w7uv)
+
 > **适用范围**：A · 考研机试 / 蓝桥 B 组省赛 — 笔试输入输出，机试必备
 
-本集不讲算法，讲的是**同一道题在不同判题形态下怎么写**，以及**输入输出怎么才够快、够稳**。
+**本集解决什么**：同一道题（子矩阵的最大累加和）在三种判题形态下各写一遍——填函数、ACM 给定规模、ACM 按行读；再把两种读入工具（Kattio、FastReader/FastWriter）的适用边界钉死。算法本身后面才讲，本集只借它当载体，重点是**谁负责读、空间从哪来、输出怎么才不慢**。
 
-题目统一用「子矩阵的最大累加和」（后面的课会讲思路，本集只借它当载体），分别演示：
+**先学什么**：PPT 第 1 页原话是「前置知识：无」。本集不依赖任何算法前置，只要会 C++ 基本语法和 `vector` / `string` / `cin`；语法还不熟可以先看 [001 学习算法的语言问题](../notes/class001.html)，但不是本节题目的硬依赖。
 
-- 填函数模式：只要写一个函数，输入输出由裁判代码负责（`Code01`）；
-- ACM 模式、每组给定数据规模：动态申请空间（`Code02`）与全静态空间复用（`Code03`）；
-- 没有给定数据规模、只能按行读（`Code04`）；
-- 两个读入工具的写法与取舍：`Kattio`（`Code05`）、`FastReader`/`FastWriter`（`Code06`）。
+PPT 同页把内容压成四句，正好对应本集六个文件：
 
-## 文件索引
+| 原话要点 | 本集对应 |
+| --- | --- |
+| 1）填函数风格 | Code01 |
+| 2）ACM 风格（笔试、比赛最常见）：规定数据量 / 按行读 | Code02、Code03 / Code04 |
+| 2）c. 不要用 Scanner、System.out，IO 效率慢 | 对应 C++ 的关同步 `cin` / `'\n'`，以及 Code06 的手写快读 |
+| 3）不推荐临时动态空间；4）推荐全局静态空间 | Code02 vs Code03 的对照 |
 
-| 题目 | 平台 / 题号 | C++ 文件 | 输入输出 |
-| --- | --- | --- | --- |
-| 子矩阵的最大累加和（填函数） | 牛客 `840eee05dccd4ffd8f9433ce8085946b` | [Code01_FillFunction.cpp](../cpp/class019/Code01_FillFunction.cpp) | 无 main（本地自测 main：`n` + n×n 矩阵 → 答案） |
-| 子矩阵的最大累加和（给定规模、动态空间） | 牛客 `cb82a97dcd0d48a7b1f4ee917e2c0409` | [Code02_SpecifyAmount.cpp](../cpp/class019/Code02_SpecifyAmount.cpp) | 多组 `n m` + 矩阵 → 每组一行答案 |
-| 子矩阵的最大累加和（给定规模、静态空间） | 同上 | [Code03_StaticSpace.cpp](../cpp/class019/Code03_StaticSpace.cpp) | 同上 |
-| 按行读数据求和（A+B(7) 一类） | 牛客模考 `70070648` / `pid=27976983` | [Code04_ReadByLine.cpp](../cpp/class019/Code04_ReadByLine.cpp) | 每行若干整数 → 每行一个和，读到 EOF |
-| Kattio 读入类 | 无（工具演示） | [Code05_Kattio.cpp](../cpp/class019/Code05_Kattio.cpp) | 交互式演示；`next/nextInt/nextDouble/nextLong` |
-| FastReader / FastWriter | 无（工具演示） | [Code06_FastReaderWriter.cpp](../cpp/class019/Code06_FastReaderWriter.cpp) | 交互式演示；按字节快读、缓冲快写 |
+## 题目目录
 
-题解测试：[tests.cpp](../cpp/class019/tests.cpp)。
+- [子矩阵的最大累加和（填函数模式）](#p1)
+- [同题 ACM 模式：给定规模、动态空间](#p2)
+- [同题 ACM 模式：全静态空间复用](#p3)
+- [按行读数据（A+B(7) 一类）](#p4)
+- [Kattio：什么时候不能用 StreamTokenizer](#p5)
+- [FastReader / FastWriter](#p6)
 
-## Code01 子矩阵的最大累加和（填函数模式）
+**文件索引**
 
-**题目**：给定 n 行 m 列整数矩阵，求所有子矩阵中元素和的最大值。牛客上只提交 `sumOfSubMatrix` 一个函数，输入输出由裁判完成，所以原 Java 里没有 `main`。
+| 文件 | 原题 | 模式 |
+| --- | --- | --- |
+| [Code01_FillFunction.cpp](../cpp/class019/Code01_FillFunction.cpp) | [牛客 840eee05…](https://www.nowcoder.com/practice/840eee05dccd4ffd8f9433ce8085946b) | 填函数，无 main（本地自测 main：`n` + n×n 矩阵 → 答案） |
+| [Code02_SpecifyAmount.cpp](../cpp/class019/Code02_SpecifyAmount.cpp) | [牛客 cb82a97d…](https://www.nowcoder.com/practice/cb82a97dcd0d48a7b1f4ee917e2c0409) | ACM，多组 `n m` + 矩阵 → 每组一行 |
+| [Code03_StaticSpace.cpp](../cpp/class019/Code03_StaticSpace.cpp) | 同上 | ACM，静态空间复用 |
+| [Code04_ReadByLine.cpp](../cpp/class019/Code04_ReadByLine.cpp) | [牛客模考 70070648](https://www.nowcoder.com/exam/test/70070648/detail?pid=27976983) | ACM，每行若干整数 → 每行一个和 |
+| [Code05_Kattio.cpp](../cpp/class019/Code05_Kattio.cpp) | 无（工具演示） | `next / nextInt / nextDouble / nextLong` |
+| [Code06_FastReaderWriter.cpp](../cpp/class019/Code06_FastReaderWriter.cpp) | 无（工具演示） | 按字节快读、带缓冲快写 |
+| [tests.cpp](../cpp/class019/tests.cpp) | — | `#define NO_MAIN` 后 include 全部 |
 
-**思路推导**（原课顺序）：
+---
 
-1. 直接枚举四个边界是 O(n²m²)，每算一次和再乘 O(nm)，不可接受。
-2. 固定子矩阵的**上边界 i**，让下边界 j 从 i 往下走。走一步就把第 j 行累加进一个长度 m 的辅助数组 `arr`：此时 `arr[k]` 就是「第 i..j 行、第 k 列」这一整段的列和。
-3. 于是「上下边界为 i..j 的最大子矩阵」等价于「`arr` 的最大子段和」，一遍 O(m) 的 Kadane 就能求出来。
-4. i 有 O(n) 种、j 有 O(n) 种、每次 O(m)，总复杂度 **O(n²m)**。
+## 一、Code01：子矩阵的最大累加和（填函数模式）
 
-**状态定义**：
+**关键观察**：子矩阵由上下左右四条边界决定，四条全枚举是 O(n²m²) 个矩阵、每个再 O(nm) 求和，做不到。但「固定上下边界之后，每一列的和各自是一个数」，二维问题就降成一维的**最大子段和**。
 
-- `arr[k]`：当前上下界 i..j 下，第 k 列的列和；
-- `cur`：以当前位置结尾的最大子段和；`max`：全局答案。
+**为什么这样降维**（原课顺序）：
 
-**转移**：
+1. 固定上边界 `i`，辅助数组 `arr` 清零。
+2. 下边界 `j` 从 `i` 往下走，每走一步把第 `j` 行累进 `arr`：此时 `arr[k]` 就是「第 i..j 行、第 k 列」这一整段的列和。
+3. 于是「上下界 i..j 的最优子矩阵」等价于「`arr` 的最大子段和」，Kadane 一遍 O(m) 求出。
+4. `i`、`j` 各 O(n) 种，每次 O(m)，总 O(n²m)。
 
+**状态与不变量**：`arr[k]` 是当前上下界的第 k 列列和，`cur` 是以当前列结尾的最大子段和，`max` 是全局答案。每轮 `j` 开始前，`arr` 恰好等于 i..j 的列和——这一步对了，后面就只是 Kadane。
+
+**关键一步**：
+
+```cpp
+for (int j = i; j < n; j++) {
+    for (int k = 0; k < m; k++) {
+        arr[k] += mat[j][k];                    // 下边界下移一行
+    }
+    max = std::max(max, maxSumSubarray(arr, m));
+}
 ```
-arr[k] += mat[j][k]              // 下边界下移一行
-cur += arr[k];
-max = max(max, cur);
-cur = cur < 0 ? 0 : cur;         // 前缀为负就丢掉，从下一列重新开始
+
+Kadane 里三行的顺序不能换：
+
+```cpp
+cur += arr[i];
+max = std::max(max, cur);      // 先更新答案
+cur = cur < 0 ? 0 : cur;       // 再决定要不要丢掉前缀
 ```
 
-**复杂度**：时间 O(n²m)，空间 O(m)（每层 i 重新开一个 `arr`）。
+**边界与易错**：
 
-**易错点**：
+- `max` 初值必须是 `INT_MIN`。写成 0 时全负矩阵会答 0：本次用临时副本验过，`[-5 -2; -9 -4]` 应输出 `-2`，初值 0 得到 `0`。
+- `cur` 必须「先累加、再更新 max、最后判负清零」。先清零会漏掉「单元素就是最优」的情况。
+- `sumOfSubMatrix(mat, n)` 内部转调的是 `maxSumSubmatrix(mat, n, n)`——原题是方阵入口，别把第二个 `n` 顺手写成 `m`；非方阵直接调三参数版。
+- 局部变量名 `max` 遮蔽了 `std::max`，所以代码里每处都显式写 `std::max`。
 
-- `max` 初值必须是 `INT_MIN` 而不是 0：全负数矩阵的答案是一个负数。
-- `cur` 在累加之后才判负清零，顺序反了会漏掉单元素为最优的情况。
-- 原题 `sumOfSubMatrix(mat, n)` 是**方阵**版本，内部转调 `maxSumSubmatrix(mat, n, n)`；不要顺手把第二个 n 写成 m。
+**自测**：`2 / 1 2 / 3 4` 应输出 `10`（本次已运行）。它能抓到「列和累加错行」和「max 初值写成 0」两类；后者只在全负数据上暴露，所以 tests 里另外压了全负矩阵。
 
-## Code02 同题 ACM 模式（每组给定规模、动态申请）
+**复杂度**：时间 O(n²m)，200×200 时约 8×10⁶ 次基本操作；空间 O(m)（每层 `i` 新建一个 `arr`）。
 
-**题目**：多组数据，每组先读 `n m`，再读 n×m 矩阵，输出该组的最大子矩阵和，直到文件结束。
+---
 
-**思路推导**：算法与 Code01 完全一致，变化只在「怎么拿到数据、怎么放数据」。原 Java 用 `BufferedReader + StreamTokenizer` 读、`PrintWriter` 写，每组 `new int[n][m]`、`new int[m]`。
+## 二、Code02：同题 ACM 模式（给定规模、动态空间）
 
-**状态定义 / 转移**：同 Code01（`arr` 为列和、`cur` 为最大子段和）。
+**关键观察**：算法一字不改，全部变化在「数据怎么进来、放哪、怎么出去」。原 Java 用 `BufferedReader + StreamTokenizer` 读、`PrintWriter` 写；C++ 的对等写法是关同步的 `cin / cout` 加 `'\n'`。
+
+**关键一步**：
+
+```cpp
+while (cin >> n >> m) {                                  // 等价于 nextToken() != TT_EOF
+    vector<vector<int>> mat(n, vector<int>(m));
+    // ... 读入 n*m 个数
+    cout << maxSumSubmatrix(mat, n, m) << '\n';
+}
+```
+
+`while (cin >> n >> m)` 是「读到了就继续」，比 `while (!cin.eof())` 稳——后者会多跑一轮、拿上一轮的 n、m 再算一次。
+
+**边界与易错**：
+
+- `vector<vector<int>>(n, vector<int>(m))` 是值初始化，全 0；裸数组 `int mat[n][m]` 是垃圾值。Java 的 `new int[n][m]` 默认全 0，**这是本集最容易翻车的一处**。
+- 输出一律 `'\n'`，别用 `endl`——每次 flush，大数据慢一个量级。
+- 每组重新申请矩阵，组数多、规模大时是纯开销，下一节就改掉。
+- 读入用 `cin >>` 而不是 `getline`：数字之间的空白由它自己跳过。
+
+**自测**：两组输入 `2 3 / 1 2 3 / 4 5 6` 与 `1 1 / -5`，应输出 `21`、`-5`（本次已运行）。`21` 说明整矩阵全取；`-5` 专门抓「全负时把答案当 0」。
 
 **复杂度**：单组 O(n²m)；空间 O(nm)，每组重新申请。
 
-**易错点**：
+---
 
-- Java 的 `while (in.nextToken() != StreamTokenizer.TT_EOF)` 在 C++ 里对应 `while (cin >> n >> m)`；用 `cin >> n` 判 EOF 更直接。
-- Java 的 `new int[n][m]` 默认全 0；C++ 的 `vector<vector<int>>(n, vector<int>(m))` 值初始化也是 0，但**裸数组 `int mat[n][m]` 不是**，这类「Java 默认 0、C++ 是垃圾值」的差异是本集最容易翻车的地方。
-- 输出用 `'\n'`，不要 `endl`（每次都 flush，大数据会慢一个量级）。
+## 三、Code03：同题 ACM 模式（全静态空间复用）
 
-## Code03 同题 ACM 模式（全静态空间复用）
+**关键观察**：算法和 Code02 完全一样，只换空间策略：所有数组在程序启动时就位（`mat[201][201]`、`arr[201]`），每组只改写 `n`、`m` 当边界，不再申请也不释放。
 
-**题目**：与 Code02 同一道题。
-
-**思路推导**：大厂笔试/比赛里，反复 `new` 是有代价的。原课推荐的做法是：**所有空间在类加载时就申请好，之后每轮只复用、不重建**。矩阵开 `MAXN=201 × MAXM=201`，辅助数组开 `MAXM`，当前规模用全局 `n, m` 卡住边界。
-
-**状态定义**：
-
-- `mat[MAXN][MAXM]`：当前这组数据的矩阵；
-- `arr[MAXM]`：列和辅助数组，**跨组复用**；
-- `n, m`：当前组的行、列数，其余位置一律不碰。
-
-**转移**：与 Code02 相同，只是数组换成了静态区。关键的一步是每层 i 开始前：
+**关键一步**：
 
 ```cpp
-fill(arr, arr + m, 0);   // 对应 Java 的 Arrays.fill(arr, 0, m, 0)
+for (int i = 0; i < n; i++) {
+    fill(arr, arr + m, 0);      // 对应 Arrays.fill(arr, 0, m, 0)
+    for (int j = i; j < n; j++) { /* 同 Code02 */ }
+}
 ```
 
-**复杂度**：时间不变，O(n²m)；空间 O(MAXN·MAXM)，与数据组数无关。
+**为什么必须清、且只清前 m 个**：`arr` 是跨组、跨 `i` 复用的，上一轮留下的列和不清就直接加，等于把旧数据算进这一组。本次做了对照实验（临时副本，故意去掉 `fill`）：连续两组 1×1 的 `[5]`、`[-3]`，第二组输出 `2`，正确答案是 `-3`——**静默错，不报错**。只清 `0..m` 是因为 `m` 之外的位置这一轮根本不会被读，清了是白费。
 
-**易错点**：
+**边界与易错**：
 
-- **必须清空 `arr` 的前 m 个位置**。上一组/上一层留下的列和会直接污染这一层的 Kadane，答案变大且毫无提示；只清 `0..m` 而不是整个 `MAXM`，是因为 `m` 之外的位置根本没被读过。
-- 只把 `n, m` 当边界，不要用 `MAXN/MAXM` 去循环，否则会把上一组的残留数据算进来。
-- C++ 里类内静态数组用 `inline static`（C++17），不需要再写类外定义；`static const int MAXN = 201;` 可以直接当数组维度。
+- 只清 `arr`，不用清 `mat`：`mat` 的每个位置都在使用前被读入覆盖。
+- 循环上界必须用 `n`、`m`，不能用 `MAXN`、`MAXM`——否则把上一组的残留数据算进来。
+- 类内静态数组用 `inline static`（C++17），不需要类外再定义；`static const int MAXN = 201` 可以直接当维度。
+- 这种写法把「每组 new 一次」的分配开销压到 0，代价是规模上限写死。
 
-## Code04 按行读数据（没有给定数据规模）
+**自测**：同 Code02 的两组输入应输出 `21`、`-5`（本次已运行）。另外就是上面那条对照实验——它专门证明「不清 `arr`」不是理论风险，是能稳定复现的错。
 
-**题目**：每行若干个整数，输出这一行所有整数的和，读到文件结束。对应牛客模考里的「7. A+B(7)」：**没有告诉你每行几个数、也没有告诉你多少行**，只能按行读、自己切分。
+**复杂度**：时间同 O(n²m)；空间 O(MAXN·MAXM) 固定，与数据组数无关。
 
-**思路推导**：
+---
 
-1. `getline` 读一整行；
-2. 按空白切分成若干 token；
-3. 逐个解析、累加、输出；
-4. 循环到 `getline` 失败为止。
+## 四、Code04：按行读数据（A+B(7) 一类）
 
-**状态定义**：`line` 当前行文本；`parts` 切分结果；`sum` 本行累加和（三者都对应原 Java 的类静态字段）。
+**关键观察**：这类题不告诉你每行几个数、也不告诉你几行，唯一的边界就是「行」。所以读入单位从 token 变成整行，切分自己做。
 
-**转移**：`sum = 0` → 对每个 token `sum += stoi(token)` → 输出 → 读下一行。
+**关键一步**：
 
-**复杂度**：O(总字符数)。
-
-**易错点**：
-
-- 原版用 `line.split(" ")`，只认**单个空格**；一行里出现连续空格会切出空串，`Integer.valueOf("")` 直接抛异常。C++ 这里改用 `istringstream` 按任意空白切分（改动已在代码注释里标出），更稳。
-- 空行在原版会抛异常，这里输出 0；这是行为差异，已记录。
-- 行尾可能没有换行符，`getline` 仍然能取到内容，不要用 `cin >>` 去读整行。
-
-## Code05 Kattio：什么时候不能用 StreamTokenizer
-
-**题目**：没有具体题目，是读入工具的教学文件。
-
-**思路推导**（原课重点）：
-
-1. `StreamTokenizer` 快，但它把**所有数字都读进 `double nval`**，再 `(int)/(long)` 强转。`double` 只有 53 位有效位，18 位的 long 必然失真：`131237128371723187` 读出来是 `131237128371723184`；科学计数法的 double 也可能读错。
-2. `Kattio` 的做法是「按行读 → 按空白切成字符串 token → 用 `Integer/Long/Double.parseDouble` 解析」，**不经过 double 中转**，所以 18 位整数、科学计数法都正确。
-3. 但 `Kattio` 比 `StreamTokenizer` 慢（多了一次字符串切分），所以**只在 StreamTokenizer 读不对的时候才换**：要逐个读字符串、要读超过 2^53 的 long、要读科学计数法 double。
-
-**状态定义**：`r` 输入流；`st` 当前行切分出的 token 流；`line` 当前行缓存。
-
-**转移**：`next()` 先从当前 token 流取；取不到就 `getline` 读下一行、重建 token 流再取。
-
-**复杂度**：每个 token 均摊 O(长度)。
-
-**易错点**：
-
-- `next()` 读到文件尾时原版返回 `null`，C++ 版返回空串，调用方要自己判空（`stoi("")` 会抛异常）。
-- 用 `istringstream` 复用同一个对象换行时，必须先 `clear()` 清掉 failbit，再 `str(line)`。
-- C++ 的 `cin >> long long` 本来就不失真，没有 Java 这个坑；代码里的 `(long long)(double)` 只是**为了复现原课的对照实验**，不是推荐写法。
-
-## Code06 FastReader / FastWriter
-
-**题目**：工具文件（课上没讲）。`FastReader` 按字节快读并手写整数解析，`FastWriter` 带定长缓冲输出整数。
-
-**思路推导**：
-
-1. 一次 `read` 拿一块字节进缓冲区（原版 1024 字节），`readByte()` 从缓冲区里取，取完再读下一块——避免「一个字符一次系统调用」。
-2. `readLong()` 跳过所有非数字、非 `-` 的字节，遇到 `-` 记符号，然后逐位 `num = num * 10 + (b - '0')`，遇到非数字就返回。
-3. `FastWriter` 先在 8KB 的 `buf` 里拼字符，满了才 `write` 出去；写整数时用 `countDigits` 判断位数，把数字**从后往前**填进 `buf[ptr + d - 1 .. ptr]`，再 `ptr += d`，避免 `to_string` 的临时对象。
-
-**状态定义**：`FastReader` 的 `inbuf/lenbuf/ptrbuf`（缓冲区、有效字节数、当前读位置）；`FastWriter` 的 `buf/ptr`（输出缓冲、已填字节数）。
-
-**转移**：
-
-```
-readByte: ptrbuf >= lenbuf ? 重新 read 一块 : 取 inbuf[ptrbuf++]
-readLong: 跳过非数字 → 可选 '-' → 循环乘 10 加位 → 非数字则返回
-write(long): ptr + 21 >= BUF_SIZE ? innerflush : 继续
+```cpp
+while (getline(cin, line)) {
+    cout << sumOfLine(line) << '\n';
+}
 ```
 
-**复杂度**：读 O(总字节数)，写 O(总位数)；均摊 O(1)。
+`sumOfLine` 里用 `istringstream` 按任意空白切 token，再逐个 `stoi` 累加。
 
-**易错点**：
+**为什么不用 `split(" ")`**：Java 原版按**单个空格**切，`"1  2"` 会切出一个空串，`Integer.valueOf("")` 直接抛 `NumberFormatException`。C++ 改用 `istringstream` 天然按任意空白切，连续空格、行首行尾空格都不会产生空 token。空行则输出 `0`（原版抛异常）——这是有意的行为差异，代码注释里标了。
 
-- `x == LLONG_MIN` 时 `-x` 溢出（UB），必须先特判、走字符串路径。
-- 写整数前要保证 `ptr + 21 < BUF_SIZE`（19 位数字 + 符号 + 余量），否则数字会被截断在缓冲区边界上。
-- `ptr == BUF_SIZE` 之后必须立刻 flush，不能让 `buf[ptr++]` 越界。
-- C++ 的 `char` 在 x86 上默认有符号，`readByte()` 返回时转成 `unsigned char` 再比较，避免高位字节变成负数。
+**边界与易错**：
 
-## C++ 移植要点
+- 读整行只能用 `getline`。`cin >>` 会跳过换行，拿不到「行」的概念，也读不了空行。
+- `stoi` 遇到非数字 token 抛 `std::invalid_argument`；本实现假定输入是合法整数，和判题前提一致。
+- `sum` 是 `int`：一行三四个 10⁹ 级整数就会溢出。原 Java 也是 `int`，属于同样的限制，不是移植引入的。
+- `getline` 在文件末尾没有换行符时仍能拿到最后一行内容，不要用「读到的字符串是否为空」判 EOF。
 
-| Java | C++17 | 说明 |
-| --- | --- | --- |
-| `Integer.MIN_VALUE` / `MAX_VALUE` | `INT_MIN` / `INT_MAX` | `max` 初值必须是 `INT_MIN` |
-| `long` | `long long` | 18 位整数必须用 64 位 |
-| `Long.MIN_VALUE` | `LLONG_MIN` | 取负前特判 |
-| `new int[n][m]`（默认 0） | `vector<vector<int>>(n, vector<int>(m))` | 裸数组不初始化，会读到垃圾值 |
-| `static int[] arr` | `inline static int arr[N]` | C++17 免类外定义 |
-| `Arrays.fill(arr, 0, m, 0)` | `fill(arr, arr + m, 0)` | 静态空间复用时**必须**清 |
-| `BufferedReader + StreamTokenizer` | `ios::sync_with_stdio(false); cin.tie(nullptr);` | 或手写 `FastReader` |
-| `PrintWriter.println` | `cout << x << '\n'` | 不用 `endl` |
-| `line.split(" ")` | `istringstream` 按空白切 | `split(" ")` 遇连续空格会切出空串 |
-| `(int) in.nval` | 直接读 `long long` | Java 走 double 会丢精度，C++ 不会 |
-| `byte` 运算 | `char` / `unsigned char` | 注意符号位 |
+**自测**：三行输入 `1 2 3` / `4   5    6` / `-5 5`，应输出 `6`、`15`、`0`（本次已运行）。第二行抓「连续空格切出空串」，第三行抓「正负抵消要输出 0 而不是跳过」。
 
-原 Java 里的中文注释、题目链接、`solve`/`show` 两个演示方法、`Kattio` 与 `FastReader`/`FastWriter` 的完整实现都保留在对应 cpp 里；`main` 统一用 `#ifndef NO_MAIN` 包住，方便 `tests.cpp` 用 `#define NO_MAIN` 一次 include 全部文件。
+**复杂度**：O(输入总字符数)，每个字符过一遍。
 
-另外两处**有意为之的改动**，都已在代码注释中标明：
+---
 
-1. `Code04`：`split(" ")` → `istringstream`（原因：连续空格会切出空串导致解析异常），并把每行求和抽成 `sumOfLine` 以便对拍，`main` 逻辑不变。
-2. `Code05`：C++ 没有 `StreamTokenizer`，`solve()` 里用 `(long long)(double)` 中转**模拟**它把数字读成 `nval` 的失真行为，用来保留原课的对照实验。
+## 五、Code05：Kattio——什么时候不能用 StreamTokenizer
 
-## 正确性验证
+**关键观察**：Java 的 `StreamTokenizer` 把所有数字先读进 `double nval`，再强转。`double` 只有 53 位尾数（约 15~16 位十进制），18 位整数必然失真。Kattio 换一条路：按行读 → 按空白切 token → `parseInt/parseLong/parseDouble`，不经过 double 中转。
 
-`tests.cpp` 用 `#define NO_MAIN` include 本集全部 6 个 cpp，实际编译运行（`g++ -std=c++17 -O2 -Wall`，0 error、0 warning），输出 `all pass`。检查项：
+**关键一步**：C++ 里没有 `StreamTokenizer`，为了保留原课的对照实验，`solve()` 显式走一次 double 中转：
 
-1. **小数据暴力对拍**：3000 组随机矩阵（n,m ∈ [1,5]，元素 ∈ [-10,10]），四重循环枚举所有子矩阵求和作为暴力答案，`Code01` / `Code02` / `Code03` 三份实现分别比对；
-2. **方阵入口**：`sumOfSubMatrix` 与暴力一致；全负数 2×3 矩阵答案为最大单元素 `-2`；
-3. **最大数据边界 200×200**：全 `1000` → `40000000`（整个矩阵）；全 `-1000` → `-1000`；随机 200×200 用「二维前缀和 + 枚举上下界 + Kadane」的独立实现（long long）交叉验证三份实现；
-4. **1×1 边界**：`-42` → `-42`；
-5. **Code04**：1000 组随机行与逐项求和比对，并检查切出的 token 个数；额外覆盖连续多空格、空行、正负抵消；
-6. **Code05 Kattio**：读 18 位 long（`131237128371723187`）、科学计数法 double（`5.6920E+0001` → 56.92）、字符串、负 long；跨行取 token；`println` 输出格式；并断言 `(long long)(double)` 确实会失真，证明确实存在这个坑；
-7. **Code06 FastReader**：读字符 ASCII、int、负 18 位 long；3000 个整数强制触发 1024 字节缓冲区的多次 refill 后求和比对；
-8. **Code06 FastWriter**：`0/±1/LLONG_MAX/LLONG_MIN/13 位负数` 逐个与 `ostringstream` 输出比对；2000 个数字（约 10KB）强制触发 8KB 缓冲的多次 `innerflush`；链式调用 `write(...).write(...).writeln(...)`。
+```cpp
+long long long1 = (long long)(double)tmp;   // 模拟 StreamTokenizer 先落 nval 再强转
+long long long2 = io.nextLong();            // Kattio：字符串直接 stoll
+```
 
-各 cpp 的 `main` 也单独跑过样例：`Code02`/`Code03` 对 `2 3 / 1 2 3 / 4 5 6` 输出 `21`、对 `1 1 / -5` 输出 `-5`；`Code04` 对 `1 2 3` 输出 `6`；`Code01` 对 `2 / 1 2 / 3 4` 输出 `10`；`Code06` 读 `A 123 -4567890123456789` 输出 `65 / 123 / -4567890123456789`。
+**实跑对照**（本次已运行）：同一串 `131237128371723187`，double 中转得 `131237128371723184`（差 3），Kattio 得原值。科学计数法 `5.6920E+0001` 两条路都得 `56.92`——这一组数据上 `StreamTokenizer` 没翻车。原课说「科学计数法表达的 double 可能会读错」，但本样例没复现，具体哪种写法会错**待核实**。
 
-## 本集小结
+**边界与易错**：
 
-- 同一道题，判题形态决定你写什么：**填函数**只管函数体，**ACM** 要自己读多组、自己管空间，**按行读**要自己切分。
-- 空间策略上，比赛里优先**静态空间 + 手动清零复用**（Code03），而不是每组 `new`（Code02）；但静态复用一定要清干净，否则上一组的数据会静默污染答案。
-- 读入工具的选择顺序：`cin`（关同步）→ `FastReader` 手写快读 → `StreamTokenizer`（Java）→ `Kattio`（只在精度/字符串场景才用）。
-- Java 转 C++ 最大的坑不是语法，而是**初始化语义**（Java 数组默认 0，C++ 裸数组不是）和**整数宽度**（`int` 溢出、`LLONG_MIN` 取负、double 中转掉精度）。
+- **取舍**：`StreamTokenizer` 比 Kattio 快，只在它读不对时才换。C++ 的 `cin >> long long` 本来就不失真，所以这两个工具在 C++ 里的意义只剩「比 cin 更快」。
+- `next()` 读到文件尾原版返回 `null`，C++ 版返回空串；`stoi("")` / `stoll("")` 会抛异常，调用方要自己判空。
+- 复用 `istringstream` 换行时必须先 `clear()` 清掉 failbit/eofbit，再 `str(line)`；只 `str` 不清状态，下一次 `>>` 立刻失败。
+- 混用 `cin >>` 和 `getline` 时，前者留下的换行会被后者的第一次 `getline` 读成空行。本文件靠「每个提示各等一次输入」让顺序对齐，生产代码里应统一一种读法。
+
+**自测**：依次输入 `131237128371723187`、`5.6920E+0001`、`131237128371723187`、`5.6920E+0001`，实跑输出依次为 `131237128371723184`、`56.92`、`131237128371723187`、`56.92`（本次已运行）。tests 里另外断言了跨行取 token、负数、`println` 的换行格式。
+
+**复杂度**：每个 token 均摊 O(长度)，比纯数字快读多一次字符串切分，这也是它更慢的原因。
+
+---
+
+## 六、Code06：FastReader / FastWriter
+
+**关键观察**：最底层的快读不是「更聪明的解析」，而是「更少的系统调用」：一次 `read` 拿 1KB 进缓冲，之后逐字节取；快写先把字符拼进 8KB 缓冲，满了才 `write` 一次。
+
+**关键一步**：
+
+```
+readByte：ptrbuf >= lenbuf ? 重填一块 : inbuf[ptrbuf++]
+readLong：跳过非数字 → 可选 '-' → num = num * 10 + (b - '0')
+write(x) ：ptr + 21 >= BUF_SIZE ? innerflush : 从后往前填 buf[ptr+d-1 .. ptr]
+```
+
+**为什么从后往前填**：先算出位数 `d`，个位就落在 `ptr+d-1`、十位落在 `ptr+d-2`……不用反转数组，也不用 `to_string` 的临时对象。
+
+**边界与易错**：
+
+- `LLONG_MIN` 取负是 UB（`-x` 溢出）。必须先特判，走字符串路径——本实现就是 `return write(to_string(x))`。
+- 写整数前要保证 `ptr + 21 < BUF_SIZE`：19 位数字 + 符号 + 余量。少这道检查，数字会被劈在缓冲区边界上。
+- `char` 在 x86 上默认有符号，`readByte` 返回前要转 `unsigned char`；否则 >127 的字节变负数，和 `'0'..'9'` 的比较全乱。
+- `readByte` 到 EOF 返回 `-1`（Java 原版抛异常），`readLong` 在 EOF 处返回 `0`——调用方要自己判，别把 EOF 当数据。
+- 快写必须 `close()` / `flush()`：缓冲区里没刷出去的内容直接丢。
+- 原版 `FastWriter` 有 Writer / OutputStream / 文件三种构造，C++ 收成一个 `ostream&`；写文件就传 `ofstream`，语义不变。
+
+**自测**：输入 `A 123 -4567890123456789`，应输出 `65` / `123` / `-4567890123456789`（本次已运行）。tests 里再用 3000 个整数强制多次 refill、2000 个数字强制多次 innerflush，并与 `ostringstream` 逐字节比对。
+
+**复杂度**：读 O(总字节数)、写 O(总位数)，均摊每次调用 O(1)。
+
+---
+
+## Java 与 C++ 的差异（只列会影响写错的）
+
+| 点 | 说明 |
+| --- | --- |
+| `BufferedReader + StreamTokenizer + PrintWriter` | `ios::sync_with_stdio(false); cin.tie(nullptr);` + `'\n'`，或手写 `FastReader` |
+| `new int[n][m]`（默认 0） | `vector<vector<int>>(n, vector<int>(m))` 值初始化；裸数组不初始化，会读到垃圾值 |
+| `static int[][] mat` | `inline static int mat[MAXN][MAXM]`（C++17 免类外定义） |
+| `Arrays.fill(arr, 0, m, 0)` | `fill(arr, arr + m, 0)`，静态复用**必须**清 |
+| `Integer.MIN_VALUE` | `INT_MIN`，`max` 的初值不能写 0 |
+| `line.split(" ")` | `istringstream` 按任意空白切；`split(" ")` 遇连续空格会切出空串 |
+| `StreamTokenizer` 的 `nval` | C++ 直接读 `long long` 不失真；本集用 `(long long)(double)` 只为复现对照实验 |
+| `Kattio.next()` 返回 `null` | 返回空串，`stoi("")` 会抛异常，调用方要判 |
+| `byte` 运算 | `char` / `unsigned char`，注意符号位 |
+| `Long.MIN_VALUE` | `LLONG_MIN`，取负前特判；快写缓冲要留 21 字节余量 |
+
+数据规模：`MAXN = MAXM = 201`，即原题上限 200×200；元素范围题面未在源码中标注，测试按 ±1000 压，200×200 全 1000 的答案是 `40000000`，仍在 `int` 内。
+
+<details>
+<summary>编译、自测与验证记录（点开）</summary>
+
+- 编译：6 个实现文件和 `tests.cpp` 都用 `..\toolchain\w64devkit\bin\g++.exe -std=c++17 -O2 -Wall` 单独编译，全部 0 error、0 warning。
+- demo main 本次实跑：
+  - Code01 输入 `2 / 1 2 / 3 4` → `10`；
+  - Code02 输入 `2 3 / 1 2 3 / 4 5 6` 与 `1 1 / -5` → `21`、`-5`；
+  - Code03 同一输入 → `21`、`-5`；
+  - Code04 输入 `1 2 3` / `4   5    6` / `-5 5` → `6`、`15`、`0`；
+  - Code05 输入四行后输出 `131237128371723184`、`56.92`、`131237128371723187`、`56.92`；
+  - Code06 输入 `A 123 -4567890123456789` → `65`、`123`、`-4567890123456789`。
+- `tests.cpp` 本次实跑输出：
+  ```
+  [1] submatrix small: 3000 random + edge  ok
+  [2] submatrix 200x200 boundary: 40000000 / -1000 / cross  ok
+  [3] Code04 read by line: 1000 random + spacing edge  ok
+  [4] Code05 Kattio: long/double/string/println  ok
+  [5] Code06 FastReader/FastWriter: parse + buffer flush  ok
+  all pass
+  ```
+- 两个关键断言的对照实验（临时文件 `tmpdir/exp19.cpp`，未进 `cpp/`，编译运行通过）：
+  - 去掉 `fill(arr, arr + m, 0)` 后，连续两组 1×1 的 `[5]`、`[-3]` 得到 `group1=5 group2=2`，正确应为 `-3`；
+  - `max` 初值 0 时，`[-5 -2; -9 -4]` 得到 `0`，正确应为 `-2`。
+- 待核实：
+  1. 牛客两条题目链接（`840eee05…`、`cb82a97d…`）照原 Java 注释保留，未联网核对可访问性；
+  2. 原题的元素取值范围与 n、m 上限题面没随源码给出，只能从 `MAXN/MAXM = 201` 反推规模上限，元素范围按 ±1000 测；
+  3. Code04 的牛客模考页面链接（`exam/test/70070648`）可能需要登录，未核对；
+  4. 原课说 StreamTokenizer 读科学计数法 double 也可能出错，但 `5.6920E+0001` 这组实跑两边都对，具体哪种写法会错未复现。
+- 未改 `cpp/` 下任何实现；上述对照实验只为验证笔记结论，没有拷回。
+
+</details>

@@ -1,343 +1,404 @@
-# 207【挺难】Johnson全源最短路、传递闭包与图上应用
+# 207【挺难】Johnson 全源最短路、传递闭包与图上应用
 
-> **适用范围**：C · ACM 省选 / 金牌 — 算法竞赛高级专题，ACM 金牌/省选，对机试和蓝桥没有加成
+> 视频：[算法讲解207（B站 · 左程云）](https://www.bilibili.com/video/BV1fca56DETs)
 
-这一集分两块。前半是 **Johnson 算法**：负权图的全源最短路，先 SPFA 求一遍势能 `h[]` 把负边重标号成非负，再对每个源跑 Dijkstra。后半是 **传递闭包**：用 bitset 把 Floyd 的「行或」压进 64 位，`O(n^3/64)`，然后拿它去解一整串图论判断题——连通数、名次是否确定、还差多少条关系、路径最小瓶颈、拓扑序最早确定时刻。
+> **适用范围**：C · ACM 省选 / 金牌 —— 算法竞赛高级专题，ACM 金牌/省选，对机试和蓝桥没有加成
 
-## 文件索引
+**本集解决什么**：上半场解决负权图的**全源最短路**——先用 SPFA 求势能 `h[]` 把负边重标号成非负，再对每个源点跑 Dijkstra，这就是 Johnson 算法；下半场把 Floyd 的「行或」用 bitset 压成 `O(n³/64)`，拿它一次性解掉一串图论判断题：连通数、名次是否确定、还差多少条关系、路径最小瓶颈、拓扑序最早确定时刻。
+
+**先学什么**：PPT 前置知识原话：`讲解064 - Dijkstra算法，普通堆的实现，反向索引堆的实现`、`讲解065 - Floyd算法`、`讲解065 - Bellman-Ford算法和SPFA算法`。
+对应前置课：[064 Dijkstra](../notes/class064.html)、[065 Floyd / Bellman-Ford / SPFA](../notes/class065.html)。
+
+## 题目目录
+
+- [Code01：Johnson 全源最短路（P5905）](#p1)
+- [Code02：传递闭包（B3611）](#p2)
+- [Code03：连通数（P4306）](#p3)
+- [Code04：确定名次（P2419）](#p4)
+- [Code05：需要关系（P2881）](#p5)
+- [Code06：有向图与查询（ABC287 H）](#p6)
+- [Code07：排序（P1347）](#p7)
+
+**文件**：
 
 | 题目 | 平台 / 题号 | C++ 文件 | 输入输出 |
 | --- | --- | --- | --- |
-| Johnson 全源最短路（反向索引堆版） | 洛谷 P5905 | [Code01_JohnsonAlgorithm1.cpp](../cpp/class207/Code01_JohnsonAlgorithm1.cpp) | ACM：`n m` + `m` 条 `u v w`；负环输出 `-1`，否则 `n` 行 `Σ j·dist(i,j)` |
-| Johnson 全源最短路（priority_queue 版） | 洛谷 P5905 | [Code01_JohnsonAlgorithm2.cpp](../cpp/class207/Code01_JohnsonAlgorithm2.cpp) | 同上，只换堆实现 |
-| 传递闭包 | 洛谷 B3611 | [Code02_TransitiveClosure1.cpp](../cpp/class207/Code02_TransitiveClosure1.cpp) | `n` + `n×n` 的 0/1 矩阵；输出关系矩阵（空格分隔） |
-| 传递闭包（注释版整理） | 洛谷 B3611 | [Code02_TransitiveClosure2.cpp](../cpp/class207/Code02_TransitiveClosure2.cpp) | 同上 |
-| 连通数 [JSOI2010] | 洛谷 P4306 | [Code03_Connectivity1.cpp](../cpp/class207/Code03_Connectivity1.cpp) | `n` + `n` 行 01 串；输出可达有序点对个数（含自己到自己） |
-| 连通数（注释版整理） | 洛谷 P4306 | [Code03_Connectivity2.cpp](../cpp/class207/Code03_Connectivity2.cpp) | 同上 |
-| 确定名次 Cow Contest | 洛谷 P2419 | [Code04_Contest1.cpp](../cpp/class207/Code04_Contest1.cpp) | `n m` + `m` 条 `a b`；输出名次已确定的牛数 |
-| 确定名次（注释版整理） | 洛谷 P2419 | [Code04_Contest2.cpp](../cpp/class207/Code04_Contest2.cpp) | 同上 |
-| 需要关系 Ranking the Cows | 洛谷 P2881 | [Code05_Ranking1.cpp](../cpp/class207/Code05_Ranking1.cpp) | `n m` + `m` 条 `a b`；输出还需补的关系数 |
-| 需要关系（注释版整理） | 洛谷 P2881 | [Code05_Ranking2.cpp](../cpp/class207/Code05_Ranking2.cpp) | 同上 |
-| 有向图与查询 | AtCoder ABC287 H | [Code06_DirectedGraphAndQuery1.cpp](../cpp/class207/Code06_DirectedGraphAndQuery1.cpp) | `n m` + `m` 条 + `q` + `q` 条 `s t`；每行输出最小路径瓶颈 |
-| 有向图与查询（注释版整理） | AtCoder ABC287 H | [Code06_DirectedGraphAndQuery2.cpp](../cpp/class207/Code06_DirectedGraphAndQuery2.cpp) | 同上 |
-| 排序 Sorting It All Out | 洛谷 P1347 | [Code07_Sorting1.cpp](../cpp/class207/Code07_Sorting1.cpp) | `n m` + `m` 条 `A<B`；三选一输出 |
-| 排序（注释版整理） | 洛谷 P1347 | [Code07_Sorting2.cpp](../cpp/class207/Code07_Sorting2.cpp) | 同上 |
-| 随机对拍 + 手算样例 | 无 | [tests.cpp](../cpp/class207/tests.cpp) | 无输入，跑完打 `all pass (N checks)` |
+| Johnson | 洛谷 P5905 | [Code01_JohnsonAlgorithm1.cpp](../cpp/class207/Code01_JohnsonAlgorithm1.cpp)、[Code01_JohnsonAlgorithm2.cpp](../cpp/class207/Code01_JohnsonAlgorithm2.cpp) | `n m` + `m` 条 `u v w`；负环输出 `-1`，否则 `n` 行 `Σ j·dist(i,j)` |
+| 传递闭包 | 洛谷 B3611 | [Code02_TransitiveClosure1.cpp](../cpp/class207/Code02_TransitiveClosure1.cpp)、[Code02_TransitiveClosure2.cpp](../cpp/class207/Code02_TransitiveClosure2.cpp) | `n` + `n×n` 的 0/1 矩阵；输出关系矩阵 |
+| 连通数 | 洛谷 P4306 | [Code03_Connectivity1.cpp](../cpp/class207/Code03_Connectivity1.cpp)、[Code03_Connectivity2.cpp](../cpp/class207/Code03_Connectivity2.cpp) | `n` + `n` 行 01 串；输出可达有序点对数（含自己到自己） |
+| 确定名次 | 洛谷 P2419 | [Code04_Contest1.cpp](../cpp/class207/Code04_Contest1.cpp)、[Code04_Contest2.cpp](../cpp/class207/Code04_Contest2.cpp) | `n m` + `m` 条 `a b`；输出名次已确定的牛数 |
+| 需要关系 | 洛谷 P2881 | [Code05_Ranking1.cpp](../cpp/class207/Code05_Ranking1.cpp)、[Code05_Ranking2.cpp](../cpp/class207/Code05_Ranking2.cpp) | `n m` + `m` 条 `a b`；输出还要补的关系数 |
+| 有向图与查询 | AtCoder ABC287 H | [Code06_DirectedGraphAndQuery1.cpp](../cpp/class207/Code06_DirectedGraphAndQuery1.cpp)、[Code06_DirectedGraphAndQuery2.cpp](../cpp/class207/Code06_DirectedGraphAndQuery2.cpp) | `n m` + `m` 条 + `q` + `q` 条 `s t`；每行输出最小瓶颈 |
+| 排序 | 洛谷 P1347 | [Code07_Sorting1.cpp](../cpp/class207/Code07_Sorting1.cpp)、[Code07_Sorting2.cpp](../cpp/class207/Code07_Sorting2.cpp) | `n m` + `m` 条 `A<B`；三选一输出 |
 
-> `Code01~Code07` 里每个 `_2` 版本，原 java 文件的正文都被整段注释掉了（里面贴的是 C++ 代码），这里整理成合法、可编译的 cpp，算法与 `_1` 完全同源，只换实现载体（`priority_queue` / `std::bitset` / 相同的 `check()`）。两版都保留，因为课上老师就是这么对比的。
+另有 [tests.cpp](../cpp/class207/tests.cpp)：14 个实现逐题对拍，`all pass`。
 
 ---
 
-## 一、Johnson 全源最短路（Code01_JohnsonAlgorithm1 / 2）
+## 一、Code01：Johnson 全源最短路（P5905）
 
-**题意**：有向图 `n ≤ 3000`、`m ≤ 6000`，边权可能为负。有负环输出 `-1`；否则对每个源点 `i` 输出 `Σ j × dist(i,j)`，不可达按 `1e9` 计，自己到自己记 `0`。
+**题目**：有向图，可能有负边、重边、自环。若有负环输出 `-1`；否则对每个源点 i 输出 `Σ j·dist(i,j)`，不可达按 `10⁹` 计，`dist(i,i)=0`。
 
-**核心思想**：全源最短路的两种做法各自残缺——`n` 次 Dijkstra 处理不了负边，`n` 次 SPFA 在稠密图上会被卡成 `O(nm)` 的平方级。Johnson 把两者拼起来：
+**关键观察**：负权图不能直接 Dijkstra，但可以「重标号」：加超级源点 0 向每个点连 0 权边，SPFA 求出的 `h[v]` 就是每个点的势能。把边 `(u,v,w)` 改成 `w' = w + h[u] - h[v]`，则任意路径的 `w'` 和 = 原路径长度 + `h[起点] - h[终点]`，**路径之间的大小关系不变**，而每条边都满足 `w' ≥ 0`。于是每个源点跑一遍非负权 Dijkstra，最后用 `dist'[j] - h[i] + h[j]` 还原真实距离。
 
-1. 造一个超级源点 `0`，向每个点连一条 `0` 权边。跑一遍 SPFA 求出 `h[v] = dist(0, v)`。若某点入队次数超过 `n`，说明有负环，直接输出 `-1`。
-2. 把所有边重标号：`w'(u,v) = w(u,v) + h[u] - h[v]`。由三角不等式 `h[v] ≤ h[u] + w` 得 `w' ≥ 0`，负边全被推平。
-3. 对每个源跑 Dijkstra（这里用 064 的反向索引堆），真实距离用 `真实 = dist' - h[s] + h[v]` 还原。
+**状态与不变量**：
+- `h[]`：超级源点到各点的最短路；SPFA 里 `update[v]` 是入队次数，`> n` 即有负环。
+- `where[v]`：反向索引堆里的位置，`-1` 从未进堆、`-2` 已弹出、`≥0` 在堆上的下标。
+- 重标号后所有边 `w' ≥ 0`，Dijkstra 的正确性由这个不变量保证。
+- 两份实现的算法完全一致，只差堆：`_1` 手写反向索引堆，`_2` 用 `std::priority_queue` 懒删除。
 
-**关键代码**：
+**关键一步**：
 
 ```cpp
-// 超级源点 0 向所有点连 0 权边，SPFA 求势能 h[]，顺便判负环
-if (C::spfa(virtualNode)) {
-    cout << "-1" << '\n';
-} else {
-    // 重标号：w' = w + h[u] - h[v] >= 0
-    for (int u = 1; u <= C::n; u++) {
-        for (int e = C::head[u]; e > 0; e = C::nxt[e]) {
-            int v = C::to[e];
-            C::weight[e] += C::h[u] - C::h[v];
-        }
-    }
-    for (int i = 1; i <= C::n; i++) {
-        C::dijkstra(i);
-        long long ans = 0;
-        for (int j = 1; j <= C::n; j++) {
-            // 还原：dist'(i,j) - h[i] + h[j]
-            ans += 1LL * j * (C::dist[j] - C::h[i] + C::h[j]);
-        }
-        cout << ans << '\n';
-    }
-}
+for (int u = 1; u <= n; u++)
+    for (int e = head[u]; e > 0; e = nxt[e])
+        weight[e] += h[u] - h[to[e]];          // 重标号，边权变成非负
+// 每个源点：
+dijkstra(i);
+ans += 1LL * j * (dist[j] - h[i] + h[j]);       // 还原
 ```
 
-`spfa` 里的负环判定就是最朴素的一句：某点**入队次数** `++update[v] > n` 就返回 true（`h[v]` 每被松弛成功才可能再次入队，被松弛超过 `n` 次必然绕了环）。
-
-**为什么重标号能消掉负权**：对任意边 `(u,v)`，`h` 是超级源点的最短路，所以 `h[v] ≤ h[u] + w(u,v)`，移项就是 `w + h[u] - h[v] ≥ 0`。同时任意一条 `s→t` 路径的权值只整体平移了 `h[s] - h[t]`（中间点全抵消），所以最短路结构不变，比例不变，只差一个常数。
-
-**复杂度**：SPFA `O(nm)` 最坏，`n` 次 Dijkstra `O(n·m·log n)`。实测 `n=3000, m=6000` 随机负权图约 **230 ms**（两版都在这个量级）。
-
-**易错点**：
-
-- 还原公式方向别写反，是 `dist' - h[i] + h[j]`，不是 `+ h[i] - h[j]`。
-- `ans` 必须 `long long`，`j × dist` 在 `n=3000`、`dist≈1e9` 时会爆 int，答案最大到 `3e12` 级。
-- 重标号只改 `weight[]`，`dist` 还是「重标号后」的距离，别拿去直接当答案。
-- 超级源点的 `0` 号下标要独占一格，所以 `head/to/nxt/weight` 数组开 `10001`，建图时 `++cntg` 从 1 开始，`0` 当每条链的终止标记。
-- 反向索引堆里 `where[v]` 有三种状态：`-1` 没进过堆、`-2` 已经出堆定型、`>=0` 在堆上的位置，`addOrUpdateOrIgnore` 就靠它分流。
-
----
-
-## 二、传递闭包（Code02_TransitiveClosure1 / 2）
-
-**题意**：给 `n ≤ 100` 个点的有向图邻接矩阵，求关系矩阵：`i` 经过**至少一条边**能到 `j` 则 `b[i][j]=1`（注意是至少一条，所以先不置对角线）。
-
-**核心思想**：Floyd 的「或」版本，又叫 Warshall。把 `dp[i]` 存成 `bitset<101>`，三重循环最内层从 `O(n)` 个点变成一次 64 位 `|`。
-
-**关键代码**：
+SPFA 判负环：
 
 ```cpp
-static void floyd() {
-    for (int bridge = 1; bridge <= n; bridge++) {
-        for (int i = 1; i <= n; i++) {
-            // i 能到 bridge，那么 bridge 能到的点 i 也都能到
-            if (dp[i][bridge]) {
-                dp[i] |= dp[bridge];
-            }
-        }
-    }
-}
+if (++update[v] > n) return true;               // 某个点第 n+1 次入队
 ```
 
-**复杂度**：`O(n^3/64)`，`n=100` 时基本是常数级。
+**边界与易错**：
+- 超级源点 0 的 `h[0] = 0`，但它**不参与**重标号和答案计算，只用来求势能。
+- `h[]` 用 `int` 存；若边权绝对值很大（比如 `10⁹` 且路径很长），`h[u]+w` 会溢出 `int`，这时必须换 `long long`。P5905 的实际边权范围待核实，代码按 `int` 写。
+- 重标号要遍历**所有边**，包括重边和自环；自环 `w' = w ≥ 0` 不会破坏非负性。
+- 不可达判断用 `dist[j] == INF`，但重标号后可达距离也可能等于 `INF` 吗？不会，`INF = 10⁹` 远大于任何真实最短路；如果数据更大要同步放大 `INF`。
+- 答案里 `j * dist` 必须 `1LL *`，`n=3000` 时总和能到 `10¹³` 量级。
+- 有负环时**只输出一行 `-1`**，不要继续跑 Dijkstra。
+- 反向索引堆版：`addOrUpdateOrIgnore` 里 `where[v] == -2`（已确定）直接返回，别再更新；`pop()` 里先 `swap(0, --heapSize)` 再 `heapify(0)`，最后标 `-2`。
+- `_2` 的 `priority_queue` 用 `operator<` 反向定义成小根堆；`heap` 是 `static`，多源循环时上一轮必须已经弹空。
+- SPFA 队列在 `n=3000` 时入队总次数可达 `(n+1)² ≈ 9×10⁶`；Java 原版写死 5000001 有越界风险，C++ 版改成按 `n` 动态扩容的 `vector`（这属于移植修正，不改算法）。
 
-**易错点**：
+**自测**：
 
-- 循环顺序必须是 `bridge` 在外、`i` 在内，而且判断的是 `dp[i][bridge]`（`i` 到中点），不是 `dp[bridge][i]`。
-- 因为「至少一条边」，B3611 不能预置 `dp[i][i]=1`，否则自环被凭空造出来。反向的 P4306 就必须预置，见下一题。
-- 输出每个格子后带一个空格，行末也要换行，评测按格式比。
+```
+3 3
+1 2 -1
+2 3 -2
+1 3 5
+```
+
+本次已运行，两版输出一致：
+
+```
+-11
+999999994
+3000000000
+```
+
+负环用例 `2 2 / 1 2 1 / 2 1 -3`，两版都输出 `-1`。第一条能抓「重标号后忘记还原」，第二条能抓「负环没判/判错」。
+
+**复杂度**：SPFA 最坏 O(nm)，n 次 Dijkstra O(n·m log n)，总 O(nm log n)；空间 O(n+m)。
 
 ---
 
-## 三、连通数（Code03_Connectivity1 / 2）
+## 二、Code02：传递闭包（B3611）
 
-**题意**：`n ≤ 2000` 的有向图邻接矩阵（按字符读），统计满足 `i` 可达 `j` 的有序对个数，自己到自己算可达。
+**题目**：给 `n` 个点的有向图邻接矩阵，求关系矩阵 `b`：`i` 经过**至少一条边**能到 `j` 则 `b[i][j]=1`。
 
-**核心思想**：同一套 bitset 闭包，但**先手动把对角线置 1**，之后 `ans = Σ dp[i].count()`，一行就能数完。
+**关键观察**：Floyd 求传递闭包的本质是「枚举中转点 k，若 i 能到 k，则 k 能到的点 i 也都能到」。把「行」压成 bitset，这一句就是一次按位或：`dp[i] |= dp[k]`。`n ≤ 100`，`O(n³/64)` 秒过。
 
-**关键代码**：
+**关键一步**：
 
 ```cpp
-// 主动设置对角线：每个点都能到达自己
-for (int i = 1; i <= C::n; i++) {
-    C::dp[i][i] = true;
-}
-C::floyd();
+for (int bridge = 1; bridge <= n; bridge++)
+    for (int i = 1; i <= n; i++)
+        if (dp[i][bridge])
+            dp[i] |= dp[bridge];     // i→bridge 且 bridge→* ⇒ i→*
+```
+
+**为什么按这几版演进**：`_1` 读 `int s`，再 `dp[i][j] = (s == 1)`，只认空格分隔的 `0 1 0`；`_2` 直接读 `char`，`dp[i][j] = s`（`'0'/'1'` 的 ASCII 非零即真），`010` 这种连写的行也吃。两版闭包逻辑一样，差别只在读入。
+
+**边界与易错**：
+- 这题**不预置对角线**：`b[i][i]=0` 表示「i 不能经过至少一条边回到自己」。如果先 `dp[i][i]=true`，环上的点会全部变成自达，输出就错了。
+- 输入矩阵若是空格分隔的 `0 1 0`，两版都能吃；若是连写的 `010`，只有 `_2`（`cin >> char`）对，`_1` 会把 `010` 读成十进制 10，`(10 == 1)` 为假，整行作废。
+- `_1` 的 `s == 1` 是整数比较，写 `s == '1'`（`49`）就全错；`_2` 的 `dp[i][j] = s` 依赖 `'0'` 的 ASCII 值为 48、非零即真。
+- `dp[i].reset()` 只为稳妥，`static` 数组本来全 0。
+- `bridge` 必须在最外层，`i` 在内层；顺序反了会少传一层。
+- 输出每个格子后面带空格（`"1 "` / `"0 "`），行末有空格也能过，但别漏换行。
+
+**自测**：三点链 `1→2→3`：
+
+```
+3
+0 1 0
+0 0 1
+0 0 0
+```
+
+本次已运行，两版输出（注意行末空格）：
+
+```
+0 1 1 
+0 0 1 
+0 0 0 
+```
+
+若预置了对角线，第一行会变成 `1 1 1`，这条能抓住。
+
+**复杂度**：O(n³/64)，空间 O(n²/64)。
+
+---
+
+## 三、Code03：连通数（P4306）
+
+**题目**：`n` 个点的有向图，统计所有可达有序点对 `(i,j)` 的个数，**自己到自己也算**，即 `(i,i)` 计入答案。`n ≤ 2000`。
+
+**关键观察**：和上一题同一份闭包，但这里对角线要算：先 `dp[i][i] = true`，再跑闭包，最后 `Σ dp[i].count()`。`n=2000` 时 bitset 是 `2001²/8 ≈ 500KB`，闭包约 `2000³/64 ≈ 1.25×10⁸` 次按位或，能过。
+
+**关键一步**：
+
+```cpp
+for (int i = 1; i <= n; i++) dp[i][i] = true;   // 自己到自己可达
+floyd();
 int ans = 0;
-for (int i = 1; i <= C::n; i++) {
-    ans += (int)C::dp[i].count();
-}
-cout << ans << '\n';
+for (int i = 1; i <= n; i++) ans += (int) dp[i].count();
 ```
 
-**复杂度**：`O(n^3/64)`，`n=2000` 时实测 **约 0.35 s**（4 MB 输入的稠密度）。
+**为什么按这几版演进**：`_1` 读入时做 `s == '1'` 转换并把矩阵清零；`_2` 直接 `dp[i][j] = s=='1'`，省掉 `reset()`。逻辑一致。
 
-**易错点**：
+**边界与易错**：
+- 对角线**必须主动置 true**，这题和 B3611 的区别就在这。
+- `dp[i].count()` 返回 `size_t`，累加到 `int` 要显式转换；`n=2000` 时答案最大 `4×10⁶`，`int` 够。
+- 输入是 `n` 行 01 串（无空格），用 `char` 读，别用 `int`（`cin >> int` 会把 `010` 读成 10）。
+- `bitset<MAXN>` 的 `MAXN=2001`，下标只能用 `1..n`；`bitset` 的 `[0]` 位空着不管。
+- 复杂度卡得紧，`-O2` 必须开；`std::bitset` 的 `|=` 是整字搬运，比手写循环快几十倍。
 
-- 输入是字符 `'0'/'1'` 一整行连着，要用 `char` 读，别当整数读。
-- `count()` 返回 `size_t`，累加到 `int` 时要强转，不然 `-Wall` 会报符号比较。
-- 对角线必须在 `floyd` **之前**置，置晚了闭包已经算完，自己到自己永远是 0。
-- 这题的「含自己」和 B3611 的「不含自己」是一对，别把两题的初始化写成一样的。
+**自测**：同上三点链：
+
+```
+3
+010
+001
+000
+```
+
+本次已运行，两版输出 `6`（3 条边可达 + 3 个自达）。
+
+**复杂度**：O(n³/64 + n²)，空间 O(n²/64)。
 
 ---
 
-## 四、确定名次（Code04_Contest1 / 2）
+## 四、Code04：确定名次（P2419）
 
-**题意**：`n ≤ 100` 头牛，给 `m` 条 `a` 强于 `b`，问有多少头牛的名次已经完全确定。
+**题目**：`n` 头牛，给 `m` 条「a 强于 b」的关系，问有多少头牛的名次**已经完全确定**。`n ≤ 100`。
 
-**核心思想**：名次确定 ⟺ 它和其余 `n-1` 头牛**每一对**都能分出强弱。所以闭包之后，对每个无序对 `(i,j)`，只要 `dp[i][j] || dp[j][i]` 就给两边的计数各加 1，最后数 `cnt[i] == n-1`。
+**关键观察**：一头牛 i 的名次确定 ⇔ 它和其余 `n-1` 头牛**两两都能比出强弱**（要么 i 能到 j，要么 j 能到 i）。闭包后枚举无序对 `(i,j)`，只要能分胜负就给两边的计数各 +1，最后数 `cnt[i] == n-1` 的个数。
 
-**关键代码**：
+**关键一步**：
 
 ```cpp
-C::floyd();
-// 每对 (i, j) 只要能分出强弱，两边各记一次
-for (int i = 1; i <= C::n; i++) {
-    for (int j = i + 1; j <= C::n; j++) {
-        if (C::dp[i][j] || C::dp[j][i]) {
-            C::cnt[i]++;
-            C::cnt[j]++;
-        }
-    }
-}
-int ans = 0;
-for (int i = 1; i <= C::n; i++) {
-    if (C::cnt[i] == C::n - 1) {
-        ans++;
-    }
-}
+for (int i = 1; i <= n; i++)
+    for (int j = i + 1; j <= n; j++)
+        if (dp[i][j] || dp[j][i]) { cnt[i]++; cnt[j]++; }
 ```
 
-**复杂度**：`O(n^3/64 + n^2)`。
+**为什么按这几版演进**：`_1` 读入前 `reset()`，`_2` 不 reset（`static` 全 0 且每个格子都会覆盖）。算法一致。
 
-**易错点**：
+**边界与易错**：
+- 只枚举 `j > i`，每对只处理一次，`cnt` 两边都加；写成双重全枚举会重复计数。
+- 不要预置对角线：这里要的是**严格强弱**，`dp[i][i]` 参与比较会把「自己」算成一条关系。
+- `cnt[i] == n-1` 用等号，不是 `>=`；`n=1` 时答案为 1，但题面 `n ≥ 2` 待核实。
+- 关系可能有重复或成环；成环时环上的点互相可达，但不满足「和所有人都可比」就不算确定，闭包本身不受影响。
+- `_2` 不 `reset()` 依赖「全局零初始化 + 每格都写」，如果把它塞进多组测试的循环里就会串数据。
 
-- 不能只数 `dp[i].count() + dp[j][i]` 那种「自己到别人的行数 + 别人到自己」——必须是无序对逐个判，因为一个点既可能赢别人也可能输别人，两边都要算。
-- `cnt` 数组记得清零（静态数组默认是 0，但如果一个 main 里跑多组就要重置）。
-- 闭包用的 `i` 和 `n-1` 都是 1-indexed，别拿 `dp` 从 0 开始。
+**自测**：四人全序 `1<2<3<4`：
+
+```
+4 3
+1 2
+2 3
+3 4
+```
+
+本次已运行，两版输出 `4`。若把传递性做漏（只连直接边），会输出 2，这条能抓闭包没跑对。
+
+**复杂度**：O(n³/64 + n²)，空间 O(n²/64)。
 
 ---
 
-## 五、需要关系（Code05_Ranking1 / 2）
+## 五、Code05：需要关系（P2881）
 
-**题意**：`n ≤ 1000`，已知 `m` 条强弱关系，问还要再问多少次（每条一次 `a>b` 的询问）才能保证排出完整名次。
+**题目**：已知 `m` 条强弱关系，问**还要预先准备多少次询问**才能保证排出完整名次——也就是统计「无法互相判定强弱」的无序点对个数。`n ≤ 1000`。
 
-**核心思想**：完整名次要求任意两点可比。闭包之后，还「互不可比」的无序点对就必须问一次，所以答案就是这类点对的数量。这题是 P2419 的补集视角：一个数「能比的」，一个数「不能比的」。
+**关键观察**：和上一题互补：那边数「已确定」的牛，这边数「还不确定」的对。闭包后对每个 `i<j`，若 `!dp[i][j] && !dp[j][i]` 就说明这一对还缺一条关系，答案 +1。
 
-**关键代码**：
+**关键一步**：
 
 ```cpp
-C::floyd();
 int need = 0;
-for (int i = 1; i <= C::n; i++) {
-    for (int j = i + 1; j <= C::n; j++) {
-        if (!C::dp[i][j] && !C::dp[j][i]) {
-            need++;
-        }
-    }
-}
-cout << need << '\n';
+for (int i = 1; i <= n; i++)
+    for (int j = i + 1; j <= n; j++)
+        if (!dp[i][j] && !dp[j][i]) need++;
 ```
 
-**复杂度**：`O(n^3/64)`，`n=1000` 时 `bitset` 版很快。
+**为什么按这几版演进**：`_1` 显式 `reset()`，`_2` 依赖全局零初始化；其余一致。
 
-**易错点**：
+**边界与易错**：
+- 两个条件都要 `!`，写成 `||` 就把「单向可达」也算成不可比了。
+- 对角线不能置 true，否则每对判断不受影响，但语义上别混。
+- `n=1000` 时 `bitset<1001>` 约 125KB，闭包 `1000³/64 ≈ 1.5×10⁷`，很快。
+- 答案最大 `C(1000,2) ≈ 5×10⁵`，`int` 够。
+- 输入边可能重复，闭包不受影响。
 
-- 只遍历 `j > i`，一对只算一次，别写成双重全循环。
-- 「互补」的那个条件要两个都是假：`!dp[i][j] && !dp[j][i]`，写成一个 `!` 就错了。
-- 这题没预置对角线，也没必要——`i==j` 时本来就不会进循环。
+**自测**：`n=4` 只给一条 `1<2`：
+
+```
+4 1
+1 2
+```
+
+本次已运行，两版输出 `5`（6 对里只有 `(1,2)` 可比）。
+
+**复杂度**：O(n³/64 + n²)，空间 O(n²/64)。
 
 ---
 
-## 六、有向图与查询（Code06_DirectedGraphAndQuery1 / 2）
+## 六、Code06：有向图与查询（ABC287 H）
 
-**题意**：`n ≤ 2000` 的有向图，一条路径的「代价」定义为路径上**点的最大编号**（含起点终点）。`q` 条询问 `(s,t)`，求最小代价，不可达输出 `-1`。
+**题目**：路径的代价定义为**路径上所有点编号的最大值**（含起点、终点）。`q` 次询问 `s t`，求最小代价，不可达输出 `-1`。`n ≤ 2000`、`q ≤ 10⁴`。
 
-**核心思想**：把「按编号从小到大加点」的过程和 Floyd 的三重循环对齐。`bridge` 从 1 扫到 `n`，每扫完一轮，`dp` 里就是「只允许用 `≤ bridge` 的点当中转」的闭包。第 `bridge` 轮结束后，如果 `dp[s][t]` 第一次为真，就说明最优路径的最大编号正好是 `bridge`，答案取 `max(bridge, s, t)`（起点终点本身也算进代价）。
+**关键观察**：Floyd 按 `bridge` 从 1 到 n 递增枚举中转点。当处理完 `bridge = k` 时，`dp[s][t]` 为真 ⇔ 存在一条**只用编号 ≤ k 的点**作为中转的路径。所以 `dp[s][t]` **第一次**变真的那个 k，就是最小瓶颈；如果路径端点编号比 k 大，代价要取 `max(k, s, t)`。
 
-**关键代码**：
+**关键一步**：边做闭包边回答，答案只填一次：
 
 ```cpp
-static void floyd() {
-    for (int i = 1; i <= q; i++) {
-        ans[i] = -1;
-    }
-    // bridge 从小到大，第一次连通的时刻，最大编号就是答案
-    for (int bridge = 1; bridge <= n; bridge++) {
-        for (int i = 1; i <= n; i++) {
-            if (dp[i][bridge]) {
-                dp[i] |= dp[bridge];
-            }
-        }
-        for (int i = 1; i <= q; i++) {
-            if (ans[i] == -1 && dp[s[i]][t[i]]) {
-                ans[i] = max(bridge, max(s[i], t[i]));
-            }
-        }
-    }
+for (int bridge = 1; bridge <= n; bridge++) {
+    for (int i = 1; i <= n; i++)
+        if (dp[i][bridge]) dp[i] |= dp[bridge];
+    for (int i = 1; i <= q; i++)
+        if (ans[i] == -1 && dp[s[i]][t[i]])
+            ans[i] = max(bridge, max(s[i], t[i]));
 }
 ```
 
-**复杂度**：`O(n^3/64 + qn)`。
+**为什么按这几版演进**：`_1` 读入时 `reset()`，`_2` 不 reset；算法一致。
 
-**易错点**：
+**边界与易错**：
+- `ans` 初值 `-1`，只填一次（`ans[i] == -1` 才填），否则会被后面更大的 bridge 覆盖。
+- 答案不是 `bridge`，是 `max(bridge, s, t)`；漏掉端点会在 `s > bridge` 时出错。
+- `s == t` 时：路径只有起点一个点，代价是 `s`。代码里 `dp[s][s]` 不预置，所以 `s==t` 的询问会一直 `-1`——这是**潜在 bug**，题面若允许 `s==t` 需要特判。待核实：ABC287H 是否保证 `s ≠ t`。
+- `q` 次扫描放在 bridge 循环里是 O(nq)，`2000×10⁴ = 2×10⁷`，可以接受；别写成每次询问重跑闭包。
+- 边可能有自环/重边，`dp[a][b] = true` 不受影响。
+- `n=2000` 的 bitset 约 500KB，`dp` 要全局。
 
-- 边做边回答，查询扫描必须放在每轮 `bridge` 的闭包**之后**，放前面就漏掉「以 `bridge` 为中转」的新增可达。
-- 答案的下界是 `max(s,t)`，光用 `bridge` 会在 `s=t=2000` 但直连边很早就存在时答错（`bridge` 可能只有 5）。
-- `ans` 初值 `-1` 兼作「还没答」的标记，所以有 `ans[i] == -1` 这个守卫。
-- 自环、重边不用特殊处理，`dp[a][b]=1` 直接覆盖。
+**自测**：`1→2`、`3→4`，问 `1 4` 与 `1 2`：
+
+```
+4 2
+1 2
+3 4
+2
+1 4
+1 2
+```
+
+本次已运行，两版输出：
+
+```
+-1
+2
+```
+
+若答案错写成 `bridge`，第二行仍是 2；把查询改成 `2 4`（路径 `2→?` 不可达）或 `1 3` 才能抓端点；`1 2` 这条主要抓「不可达没输出 -1」。
+
+**复杂度**：O(n³/64 + nq)，空间 O(n²/64)。
 
 ---
 
-## 七、排序（Code07_Sorting1 / 2）
+## 七、Code07：排序（P1347）
 
-**题意**：`n ≤ 26` 个字母，按顺序给 `m` 条 `A<B`。求：第几条关系后能唯一确定完整顺序 → 输出 `Sorted sequence determined after k relations: xxx.`；第几条关系后出现矛盾 → `Inconsistency found after k relations.`；全部加完仍不确定 → `Sorted sequence cannot be determined.`
+**题目**：逐条加入 `A<B` 形式的关系，判断三件事之一：首次能唯一确定完整排名 → `Sorted sequence determined after k relations: xxx.`；首次出现矛盾 → `Inconsistency found after k relations.`；加完仍不确定 → `Sorted sequence cannot be determined.`。`n ≤ 26`、`m ≤ 600`。
 
-**核心思想**：每加一条边就重跑一次闭包，然后 `check()` 三态判定：`dp[i][i]` 为真说明有环（矛盾）；存在 `i,j` 互不可达说明顺序不唯一；两者都不犯就是定序。一旦拿到 1 或 2 立刻停，记下这是第几条。最后按 `order[n - dp[i].count()] = 'A'+i-1` 还原序列。
+**关键观察**：`n` 只有 26，每加一条边就重跑一次 bitset 闭包，然后用 `check()` 三态判断：有 `dp[i][i]`（成环）返回 2；存在不可比点对返回 0；否则返回 1（全序）。**一旦判出 1 或 2 立即停**，因为要的是「首次」。确定顺序后，`dp[i]` 里全是比 i 大的点，个数 `c`，则 i 的名次是 `n-c`（0 起），直接 `order[n-c] = 'A'+i-1`。
 
-**关键代码**：
+**关键一步**：
 
 ```cpp
-// 顺序未确定返回 0，顺序确定返回 1，出现矛盾返回 2
 static int check() {
-    for (int i = 1; i <= n; i++) {
-        if (dp[i][i]) {
-            return 2;            // 自己可达自己 = 有环
-        }
-    }
-    for (int i = 1; i <= n; i++) {
-        for (int j = i + 1; j <= n; j++) {
-            if (!dp[i][j] && !dp[j][i]) {
-                return 0;        // 有不可比的点对
-            }
-        }
-    }
-    return 1;
+    for (int i = 1; i <= n; i++) if (dp[i][i]) return 2;          // 环
+    for (int i = 1; i <= n; i++)
+        for (int j = i + 1; j <= n; j++)
+            if (!dp[i][j] && !dp[j][i]) return 0;                  // 还不唯一
+    return 1;                                                      // 全序
 }
+// 确定顺序：
+order[n - (int) dp[i].count()] = (char) ('A' + i - 1);
 ```
 
-定序之后的名次公式：`dp[i]` 里装的全是「`i` 能到的点」，也就是比 `i` 大的字母，个数记为 `c`，那么 `i` 排第 `n-c` 位（1-indexed）。
+**为什么按这几版演进**：`_1` 读入前 `reset()`，`_2` 不 reset；两版都是「每加一条边重跑闭包」，没有二分。
 
-**复杂度**：每加一条边一次 `O(n^3/64)`，总共 `O(m·n^3/64)`，`n ≤ 26` 完全是常数。
+**边界与易错**：
+- 三种输出的**英文原句和标点**必须一字不差，尤其是 `determined after k relations: ABC.` 里冒号后空格、序列后的句点。
+- `check()` 必须先判环再判全序：成环时所有点对也可能「可比」，先返回 1 就错了。
+- 一旦 `ans == 1 || ans == 2` 要 `break`，`kth` 记的是**当前**关系条数。
+- 全部加完仍 `ans == 0` 才输出 cannot be determined。
+- `order` 下标从 1 到 n；`count()` 是「比 i 大的点的个数」，所以名次索引是 `n - count`（最小的点 count=n-1 → 下标 1）。
+- 输入格式是 `A<B`，用 `cin >> char >> char >> char` 吃掉 `<`。
+- 旧稿把这题说成「位运算传递闭包 + 二分答案」，**与代码不符**：代码是每条边重跑闭包，没有二分。`Code07_Sorting1.cpp` 文件头注释里也还留着「二分答案」这句，是注释残留，以代码为准。
+- `n=1` 时没有任何关系也能「确定」，但代码 `ans` 保持 0 会输出 cannot be determined；题面 `n ≥ 2` 待核实。
 
-**易错点**：
+**自测**：三点链，两条关系就够：
 
-- 「先矛盾还是先定序」：必须每加一条边就判，且**一旦确定就 break**——后面的边即使会造成矛盾也不能再改答案，题目要的是「首次」。
-- 输出格式里有句号：`Sorted sequence determined after 4 relations: ABCD.`，冒号后空格、末尾点号，一个字符都别漏。
-- `order` 下标是 `n - count()`，用 `(int)` 转一下；`count()` 是 `size_t`。
-- 边存成 `a[i], b[i]` 而不是在 main 里边读边建，因为 `compute()` 要能重放前 `k` 条。
+```
+3 2
+A<B
+B<C
+```
 
----
+本次已运行，两版输出：
 
-## C++ 移植要点
+```
+Sorted sequence determined after 2 relations: ABC.
+```
 
-1. **`BitSet[]` → `bitset<MAXN>`**：Java 的 `new BitSet[n+1]` 换成 `inline static bitset<MAXN> dp[MAXN]`，`dp[i].or(dp[j])` 换成 `dp[i] |= dp[j]`，`cardinality()` 换成 `count()`。
-2. **`count()` 返回 `size_t`**：`ans += (int)dp[i].count()`、`order[n - (int)dp[i].count()]`，不加 `(int)` 在 `-Wall` 下会有符号转换警告。
-3. **大数组全部静态/全局**：`dp[2001]` 的 bitset 数组、链式前向星、`dist/heap/h/que` 都放 `inline static`，绝不落栈——`n=2000` 的 bitset 数组就有 500 KB，栈上必炸。
-4. **链式前向星**：Java 的 `int[] head, next, to, weight` 平移到 C++ 静态数组，`cntg` 从 1 开始，`0` 作链尾标记，遍历写 `for (int e = head[u]; e > 0; e = nxt[e])`。
-5. **`FastReader` / `PrintWriter` → 快读快写**：Java 内部类全部删掉，`ios::sync_with_stdio(false); cin.tie(nullptr);` 就够快，实测 4 MB 输入没有压力。
-6. **类名保留**：每个 `public class CodeXX_Xxx` 变成 `struct CodeXX_Xxx`，方法一律 `static`，最后 `#ifndef NO_MAIN` 包住 `main`，这样 `tests.cpp` 可以 `#define NO_MAIN` 后整包 include 做对拍。
-7. **堆的两版**：`Code01_..._1` 是 064 课手写的反向索引堆（`heap/where/heapSize` + `heapInsert/heapify/addOrUpdateOrIgnore/pop`）；`_2` 换成 `std::priority_queue<HeapNode>`，靠 `operator<` 里写 `dist > other.dist` 掰成小根堆，再配 `vis[]` 跳过过期项。
-8. **SPFA 队列扩容**：原 Java 写死 `que[5000001]`，但单点入队上限是 `n+1`、总量上限是 `(n+1)^2`，`n=3000` 时约 9.0e6 已经越过 5e6。官方数据碰不到，随机重负环会踩到（实测 `0xC0000005` 访问越界）。这里改成 `vector<int> que`，在 `spfa()` 开头按 `(n+1)*(n+2)` 一次 `assign`，下标写法 `que[++qr]` 一点没动。
-9. **`>>>` 与 `>>`**：本集没有用到无符号右移（没有哈希、没有状压位序运算），全部是有符号下标运算，按原样写 `>>` 即可，无需留意差异。
-10. **输出格式**：B3611 每个数后面带空格；P5905 每个源点一行；P1347 三种句子里的空格、冒号、句号照抄。
+矛盾用例（三点，`A<B`、`B<A`）：
 
----
+```
+3 2
+A<B
+B<A
+```
 
-## 正确性验证
+两版输出 `Inconsistency found after 2 relations.`。另注意到 `n=2` 时 `A<B` 一条关系就已经全序，会先输出 determined——说明「确定」优先于后面才出现的矛盾，这符合逐条判断的语义。
 
-`cpp/class207/tests.cpp` 用 `#define NO_MAIN` + include 全部 14 个 cpp，逐个跟暴力对拍：
-
-| 组 | 对拍方式 | 组数 |
-| --- | --- | --- |
-| 传递闭包 | DFS 求可达矩阵 vs `dp` | 300 |
-| 连通数 | 逐点 DFS 求可达集合再数 | 300 |
-| 确定名次 | 闭包暴力 vs `cnt` | 300 |
-| 需要关系 | 闭包暴力数不可比对 | 300 |
-| 有向图查询 | 按阈值 `k` 建子图 BFS 当 oracle | 200 |
-| 排序 | 每条边重跑 DFS 闭包 + 三态判定 | 400 |
-| Johnson | 每源 Bellman-Ford 判负环 + 求最短路 | 600 |
-
-跑完输出 `all pass (24223 checks)`，全部通过（两张表 + 手算样例一并计入）。
-
-手算样例（都在 `main` 里跑过，两版结果一致）：
-
-- B3611：4 点环 `1→2→3→4→1`，输出 4×4 全 1。
-- P4306：同一个环，`n=4`，答案 `16`（4 个点各能到 4 个点，含自己）。
-- P2419：`1>2>3>4` 全序，答案 `4`。
-- P2881：只有 `1>2`、`3>4` 两条独立关系，`need = 4`。
-- ABC287H：`n=5`、边 `1→2,1→3,2→4,3→4,4→5`，问 `(1,5)` 答 `5`、`(2,5)` 答 `5`、`(1,3)` 答 `3`。
-- P1347：经典三组，分别输出 `Sorted sequence determined after 4 relations: ABCD.`、`Inconsistency found after 2 relations.`、`Sorted sequence cannot be determined.`。
-- Johnson：`n=3`、边 `1→2 (-1), 2→3 (-2), 1→3 (5)`，输出 `-11 / 999999994 / 3000000000`；`n=2` 带 `1→2 (1), 2→1 (-3)` 的负环，输出 `-1`。
-
-性能实测（含进程启动开销）：P4306 `n=2000` 约 0.35 s；Johnson `n=3000, m=6000` 随机负权约 0.23 s。
+**复杂度**：每条关系重跑一次闭包 O(n³/64) 加 check O(n²)，总 O(m·n³/64)，`n=26` 时约 `600×275 ≈ 1.6×10⁵`，可忽略；空间 O(n²/64)。
 
 ---
 
-## 本集小结
+## Java 与 C++ 的差异（只列会影响写错的）
 
-Johnson = 「SPFA 求势能 + 重标号 + n 次 Dijkstra」，一句话把负权变非负；传递闭包 = 「bitset 把 Floyd 的行或压成 64 位」，`O(n^3/64)` 之后，名次、连通、最小瓶颈这些「可达性判断题」全变成 `dp` 上数格子。
+| 点 | 说明 |
+| --- | --- |
+| 位集 | Java `BitSet` 动态、`or()`；C++ `std::bitset<MAXN>` 定长、用「或等于」，`count()` 返回 `size_t` 要转 `int` |
+| 字符输入 | Java 读 `String` 再 `charAt`；C++ 的 `_2` 用 `cin >> char`（`010` 与 `0 1 0` 都吃），`_1` 用 `cin >> int`（只吃空格分隔，连写会读成十进制） |
+| 堆 | Java `PriorityQueue<int[]>` + 比较器；C++ `priority_queue<HeapNode>` 把 `operator<` 反向写成小根堆，或 `greater<pair>` |
+| 反向索引堆 | 两边都是 `where[]` 三态（-1 未进 / -2 已弹 / ≥0 位置），C++ 版数组名 `heap` 与 `std::heap` 无冲突 |
+| SPFA 队列 | Java 写死 `que[5000001]`，`n=3000` 时理论入队 `(n+1)²` 会越界；C++ 版改 `vector` 按 `n` 扩容 |
+| 累加 | Java `long ans`；C++ 必须 `1LL * j * dist`，否则 `int` 溢出 |
+| INF | 两边都用 `10⁹`；`dist == INF` 判不可达，若数据更大要同步放大 |
+| 输出 | C++ 用 `'\n'`，不要 `endl`（`q` 次刷缓冲会慢） |
 
-**一句话记住**：负权全源用 Johnson，可达关系用 bitset 闭包——闭包算完，答案基本就是数格子的活。
+<details>
+<summary>编译、自测与验证记录（点开）</summary>
+
+- 编译命令：`$env:TMP="$PWD\tmpdir\tmp"; ../toolchain/w64devkit/bin/g++.exe -std=c++17 -O2 -Wall "-Wl,--stack,268435456" <file>.cpp -o <exe>`。
+- 编译结果：本集 14 个实现 + `tests.cpp` 共 15 个文件，**0 error、0 warning**（GCC 16.2）。
+- `tests.cpp` 实跑（0.52s）：`all pass (24223 checks)`。
+- 手算用例实跑（每题 `_1` 与 `_2` 输出逐字节一致）：
+  - Code01：`-11 / 999999994 / 3000000000`；负环 `-1`。
+  - Code02：`0 1 1 / 0 0 1 / 0 0 0`（行末带空格）。
+  - Code03：`6`。
+  - Code04：`4`。
+  - Code05：`5`。
+  - Code06：`-1 / 2`。
+  - Code07：`Sorted sequence determined after 2 relations: ABC.`；矛盾 `Inconsistency found after 2 relations.`。
+- 待核实：P5905 边权范围（`h[]` 用 `int` 是否安全）；P2419/P2881 的 `m` 上限；ABC287H 是否允许 `s == t`；P1347 是否有 `n=1`；Code01 的 `INF` 在更大数据下是否需要放大。
+
+</details>

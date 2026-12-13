@@ -1,344 +1,387 @@
 # 079【必备】树型dp-下
 
+> 视频：[算法讲解079（B站 · 左程云）](https://www.bilibili.com/video/BV1ae411f7AC)
+
 > **适用范围**：B · 蓝桥 A 组省赛·国赛 / 研究生组 — 区间 DP、树形 DP、状压 DP、数位 DP、DP 优化枚举，是蓝桥 A 组国赛的门槛，机试很少考这么深
 
-> 对应视频：左程云《算法通关》第 079 集（树型 dp 下）
-> 原始 Java 源码：`src/class079/`（5 道题、6 个文件，选课有普通解 / 最优解两版）
-> 本篇是讲解笔记，**每个文件都有独立的 C++ 实现**，见下面的索引表。
+**本集解决什么**：上一集（[078 树型dp-上](../notes/class078.html)）练的是「子树合并」这个套路——自底向上把孩子的信息合成自己的。本集前两题继续这条线（一题只用 `size`，一题要带一个 `Info` 返回值和「最长 + 次长」），后三题换了一把新刀：**dfn 序**。把树按先序遍历拍成一维数组之后，子树变成连续区间，于是「删掉一棵子树后全局最大值」「删两条边分成三块」「在树上选一片连通的点」全都能翻译成数组上的区间/背包问题。
 
-## 文件索引
+**先学什么**：PPT 第 1 页原话是「前置知识: 讲解059 - 链式前向星建图；讲解073 - 01背包，本节课题目5需要；讲解078 - 树型dp-上」，还说本集是「见识更多树型dp问题（题目1、2）+ 树上 dfn 序和相关题目（题目3、4、5）」，并且「题目5，树上 01 背包，推荐掌握最优解」。所以 [059 建图、链式前向星、拓扑排序](../notes/class059.html)、[073 背包dp-01背包、有依赖的背包](../notes/class073.html) 和 [078 树型dp-上](../notes/class078.html) 是前置。
 
-| 题目 | 平台 / 题号 | C++ 文件 | 输入输出 |
-|---|---|---|---|
-| 到达首都的最少油耗 | LeetCode 2477 | [Code01_MinimumFuelCost.cpp](../cpp/class079/Code01_MinimumFuelCost.cpp) | LeetCode，`minimumFuelCost(roads, seats)` |
-| 相邻字符不同的最长路径 | LeetCode 2246 | [Code02_LongestPathWithDifferentAdjacent.cpp](../cpp/class079/Code02_LongestPathWithDifferentAdjacent.cpp) | LeetCode，`longestPath(parent, s)` |
-| 移除子树后的二叉树高度 | LeetCode 2458 | [Code03_HeightRemovalQueries.cpp](../cpp/class079/Code03_HeightRemovalQueries.cpp) | LeetCode，`treeQueries(root, queries)` |
-| 从树中删除边的最小分数 | LeetCode 2322 | [Code04_MinimumScoreAfterRemovals.cpp](../cpp/class079/Code04_MinimumScoreAfterRemovals.cpp) | LeetCode，`minimumScore(nums, edges)` |
-| 选课（普通解法） | 洛谷 P2014 | [Code05_CourseSelection1.cpp](../cpp/class079/Code05_CourseSelection1.cpp) | ACM，读 `n m` + `n` 行 `pre score` |
-| 选课（最优解） | 洛谷 P2014 | [Code05_CourseSelection2.cpp](../cpp/class079/Code05_CourseSelection2.cpp) | 同上 |
+## 题目目录
 
-对拍与边界测试单独放在 [tests.cpp](../cpp/class079/tests.cpp)，用 `#define NO_MAIN` 把各题的 `main` 屏蔽掉再逐个 include。
+- [到达首都的最少油耗（LeetCode 2477）](#p1)
+- [相邻字符不同的最长路径（LeetCode 2246）](#p2)
+- [移除子树后的二叉树高度（LeetCode 2458）](#p3)
+- [从树中删除边的最小分数（LeetCode 2538）](#p4)
+- [选课（洛谷 P2014）· 普通解](#p5)
+- [选课（洛谷 P2014）· 最优解](#p6)
 
-## 编译
+**文件**：六道题各一个实现文件（第 5 题两版），另有对拍文件 [tests.cpp](../cpp/class079/tests.cpp)：
 
-```bash
-# 单题
-g++ -std=c++17 -O2 -Wall Code01_MinimumFuelCost.cpp -o Code01
-# 全部对拍（本集有 1e5 层的链，链接时给 256MB 栈）
-g++ -std=c++17 -O2 -Wall tests.cpp -o tests "-Wl,--stack=268435456" && ./tests
+| 题目 | 文件 |
+| --- | --- |
+| 最少油耗 | [Code01_MinimumFuelCost.cpp](../cpp/class079/Code01_MinimumFuelCost.cpp) |
+| 相邻字符不同最长路径 | [Code02_LongestPathWithDifferentAdjacent.cpp](../cpp/class079/Code02_LongestPathWithDifferentAdjacent.cpp) |
+| 移除子树高度 | [Code03_HeightRemovalQueries.cpp](../cpp/class079/Code03_HeightRemovalQueries.cpp) |
+| 删边最小分数 | [Code04_MinimumScoreAfterRemovals.cpp](../cpp/class079/Code04_MinimumScoreAfterRemovals.cpp) |
+| 选课（普通解） | [Code05_CourseSelection1.cpp](../cpp/class079/Code05_CourseSelection1.cpp) |
+| 选课（最优解） | [Code05_CourseSelection2.cpp](../cpp/class079/Code05_CourseSelection2.cpp) |
+
+**编译**（在 `cpp/class079` 目录下；本集递归按树高走，链状树能到 1e5 层，一律加上大栈参数）：
+
+```bat
+$env:TMP="C:\Users\16581\Desktop\deeoseek\toolchain\tmp"
+..\..\..\toolchain\w64devkit\bin\g++.exe -std=c++17 -O2 -Wall "-Wl,--stack,268435456" Code03_HeightRemovalQueries.cpp -o Code03_HeightRemovalQueries.exe
 ```
 
 ---
 
-## 0. 本集脉络：树型 dp 的两条腿
+## dfn 序这把刀
 
-上一集（078）是「树型 dp 上」，讲的是最经典的套路：**在树上做递归，把子树的信息合并给父亲**。这一集往下走两步（PPT 的结构）：
+对树做一次先序遍历（进节点时分配序号），记：
 
-1. **题目 1、2**：还是「子树信息合并」，但合并的东西更花——一个要算每条边的车次，一个要维护「往下最长链」和「整棵树最长路径」两个量。
-2. **题目 3、4、5**：引入 **dfn 序**（DFS 序），把「子树」变成一段连续区间，于是「删掉一棵子树」「两个子树谁包含谁」这类问题都能 O(1) 判断。
+- `dfn[u]`：`u` 是第几个被访问的节点（从 1 开始）；
+- `size[u]`：`u` 这棵子树的节点数。
 
-dfn 序的定义和性质（PPT 第 4 页）：
+那么 **`u` 的子树在 dfn 序上就是连续区间 `[dfn[u], dfn[u] + size[u] - 1]`**。本集后三题全靠这一条：
 
-- 用深度优先遍历整棵树，每个节点第一次被访问时依次标号，编号从小到大的顺序就是 dfn 序。
-- 记 `dfn[u]` 是 u 的序号，`size[u]` 是 u 子树的大小，那么 **u 子树的节点，dfn 序号恰好落在 `[dfn[u], dfn[u] + size[u] - 1]`**。
-- 这条性质让「子树」变成区间，节点间的包含关系、跨子树的讨论都变方便。后面树链剖分等算法也建立在 dfn 序上。
+| 题目 | dfn 序拿来做什么 |
+| --- | --- |
+| 3 | 删掉子树 = 挖掉一段，答案 = 剩余部分的最大深度 = `max(前缀最大, 后缀最大)` |
+| 4 | 每条边用它 dfn 较大的端点代表，判「一条边在不在另一条边的子树里」就是判区间包含 |
+| 5 | 按 dfn 倒序做 01 背包，`dp[i][j]` 里的 `i` 就是 dfn 位置，子树连续让「跳过整棵子树」变成一次跳 `size[i]` 步 |
 
-本集 5 道题里，题目 5（选课）是重点：普通解 O(n·平均孩子数·m²)，最优解 O(n·m)，推荐掌握最优解，核心是理解「有效结构」的定义。
-
----
-
-## 1. 到达首都的最少油耗（LeetCode 2477）
-
-### 题目
-
-n 个节点的树，0 是首都。每个城市有一个代表、一辆车（每车 `seats` 个座位），代表可以拼车，相邻城市之间开一辆车耗 1 升油。求所有代表到达首都的最少总油耗。
-
-### 思路推导
-
-先想一个**下界**：对任意一条边 e，它把树切成「靠首都的一侧」和「子树一侧」。子树一侧有 `size` 个人，这 `size` 个人最后都必须跨过 e 一次（人不会瞬移，也不会从别的边绕——树只有这一条路）。一辆车跨 e 一次最多带 `seats` 个人，所以 e 至少要被跨 `ceil(size / seats)` 次。
-
-再想**能不能达到这个下界**：可以。自底向上做——u 的每个孩子 v 先把 v 子树里的人凑齐，按 `ceil(size[v]/seats)` 辆车送到 u；u 再把所有人凑在一起往父亲送。拼车只影响「谁和谁坐一辆」，不影响任何一条边被跨的次数，所以每条边的下界可以同时取到，总油耗就是各边下界之和。
-
-这就是原作者的写法：递归 `f(u, p)`，返回时填好 `size[u]` 和 `cost[u]`。
-
-### 状态定义
-
-```
-size[u] : u 子树里的人数（含 u 自己）
-cost[u] : u 子树里所有人全部到达 u 的最小油耗
-```
-
-### 转移
-
-```
-size[u] = 1 + Σ size[v]
-cost[u] = Σ ( cost[v] + ceil(size[v] / seats) )
-```
-
-`ceil(size[v]/seats)` 就是 v 这批人跨边 (v,u) 的车次数，每车 1 升。答案是 `cost[0]`（所有人到 0，不用再往上走）。
-
-### 复杂度
-
-时间 O(n)，空间 O(n)（递归栈 + 两个数组）。
-
-### 易错点
-
-- 向上取整别写错：`(size[v] + seats - 1) / seats`，原作者注释里专门强调了这一点。
-- `cost` 必须是 `long long`。n = 1e5、seats = 1 时答案是 `n(n-1)/2 ≈ 5e9`，`int` 直接爆。
-- 叶子节点 `size = 1`、`cost = 0`，不要提前 return 忘了初始化。
+**最容易混的一点**：`dfn` 序号和节点原始编号是两套编号。题目查询给你的、`nums[]` 里存的是原始编号，查表前要先 `dfn[原编号]` 翻译过去。第 3、4 题都踩在这上面。
 
 ---
 
-## 2. 相邻字符不同的最长路径（LeetCode 2246）
+## 一、Code01：到达首都的最少油耗
 
-### 题目
+**关键观察**：每个城市有一个代表、一辆车（`seats` 个座位），车可以拼。焦点放在**每一条边**上：边 `u → 父(u)` 上有多少个代表必须经过？正好是 `u` 子树里的人数 `size[u]`。这些人要过这条边，需要的车次数就是 `ceil(size[u] / seats)`，每辆车过这条边烧 1 升油。所以这条边的油耗是 `ceil(size[u] / seats)`，和车里坐了几个人无关——只要还有代表没运完，就得多开一辆车。
 
-树根为 0，`parent[i]` 给出父亲，`s[i]` 是节点字符。求一条路径，使路径上任意相邻两节点的字符都不同，返回路径长度（节点数）。
+于是自底向上两件事：`size[u] = 1 + Σ size[v]`；`cost[u] = Σ (cost[v] + ceil(size[v] / seats))`。根的 `cost[0]` 就是答案。
 
-### 思路推导
+**关键一步**：
 
-这是「求树的直径」的变体，套路还是**每个节点收集孩子的信息，在自己这里拼出经过自己的最优路径**。区别是：孩子 v 的链能不能接到 u 上，要看 `s[u] != s[v]`。
-
-对每个节点需要两个量：
-
-- `maxPathFromHead`：**必须从 u 出发**往下走，且一路相邻字符不同的最长链长度；
-- `maxPath`：u 子树内部任意一条合法路径的最大长度（不一定经过 u）。
-
-在 u 处，把所有「能接上来的孩子链」按长度排序，取最大 `max1` 和次大 `max2`：`max1 + max2 + 1` 就是「从一棵子树穿 u 到另一棵子树」的最长合法路径；`max1 + 1` 就是从 u 往下的最长链。
-
-### 状态定义
-
-```
-Info = { maxPathFromHead, maxPath }
+```cpp
+size[u] = 1;
+for (int v : graph[u]) {
+    if (v != p) {
+        f(graph, seats, v, u, size, cost);
+        size[u] += size[v];
+        cost[u] += cost[v];
+        // a/b 向上取整写成 (a + b - 1) / b
+        cost[u] += (size[v] + seats - 1) / seats;
+    }
+}
 ```
 
-### 转移
+**边界与易错**：
 
-```
-maxPath = max( maxPath, 每个孩子的 maxPath )        // 路径完全在某棵子树里
-若 s[u] != s[v]：把 v 的 maxPathFromHead 拿去更新 max1 / max2
-maxPathFromHead = max1 + 1
-maxPath = max( maxPath, max1 + max2 + 1 )            // 穿过 u 拼起来
-```
+- `cost` 必须是 `long long`：`n` 个代表 × 每条边 1 升，最坏到 `1e5 × 1e5` 量级，`int` 直接溢出。
+- 向上取整别写成 `size[v] / seats`：`seats = 5`、`size[v] = 1` 时前者是 1、后者是 0，差的就是那辆必须开的车。
+- 树是无向图，递归时要传父节点 `p` 防止走回头路，否则无限递归。
+- 递归深度等于树高，链状树 `n = 1e5` 会爆 Windows 默认的 1MB 栈，编译时要加 `-Wl,--stack,268435456`。
 
-叶子返回 `(1, 1)`。
+**自测**：
 
-### 复杂度
+| 输入 | 输出 | 说明 |
+| --- | --- | --- |
+| `4` / `0 1` `0 2` `0 3` / `5` | 3 | 三辆车各接一个孩子，三座城市各 1 升 |
+| `3` / `0 1` `1 2` / `1` | 3 | `2→1` 只有代表 2，1 辆烧 1 升；`1→0` 要过代表 1、2 两个人，只有 1 个座位得开 2 辆，烧 2 升，合计 3 |
 
-时间 O(n)，空间 O(n)（递归 + Info 返回值）。
-
-### 易错点
-
-- **`max2` 只在字符不同时更新**。字符相同的链接不上来，如果误更新，会拼出一条非法路径。
-- 叶子返回 `(1,1)` 而不是 `(0,0)`：单个节点也是一条长度 1 的路径。
-- `maxPath` 初值给 1（至少能选一个点），不是 0。
+**复杂度**：时间 `O(n)`，空间 `O(n)`。
 
 ---
 
-## 3. 移除子树后的二叉树高度（LeetCode 2458）
+## 二、Code02：相邻字符不同的最长路径
 
-### 题目
+**关键观察**：路径的最高点（LCA）设为 `u`，那么这条路径要么只往下走一条链，要么从 `u` 的两个不同孩子各走一条链、在 `u` 处拐弯。两种情况都需要知道「每个孩子在**满足相邻字符不同**的前提下，往下最多能延伸多长」——这是孩子能提供的信息，`u` 汇总之后才知道答案。
 
-二叉树节点值为 1..n 且互不相同。每次查询删掉以 `queries[i]` 为根的整棵子树，求删完后树的高度（边数）。查询互相独立，保证查询值不是根。
+所以返回值要同时带两样东西：
 
-### 思路推导
+- `maxPathFromHead`：**必须从 `u` 出发**往下走，最长能走多少个节点；
+- `maxPath`：`u` 这棵子树里、任意路径的最长长度。
 
-一次查询要重算高度就是 O(n)，m 次就是 O(nm)，太慢。注意到**删掉一棵子树，等于在 dfn 序上挖掉一段连续区间**：
+汇总时，只有当 `s[u] != s[v]` 时孩子 `v` 的 `maxPathFromHead` 才有资格接到 `u` 下面，于是维护「最长 `max1`」和「次长 `max2`」两条链：`maxPathFromHead = max1 + 1`，拐弯路径是 `max1 + max2 + 1`。
 
-```
-L = dfn[q],  R = L + size[L] - 1
-```
+**关键一步**：
 
-剩下节点的 dfn 就是 `[1, L-1] ∪ [R+1, dfnCnt]`。而树的高度 = 所有剩余节点里 `deep` 的最大值（`deep` 是到根的边数）。于是只要预处理 **dfn 序上的前缀最大值 `maxl` 和后缀最大值 `maxr`**，每次查询 O(1)：
-
-```
-ans = max( maxl[L-1], maxr[R+1] )
-```
-
-### 状态定义
-
-```
-dfn[节点值] : 该节点的 dfn 序号（节点值 1..n，正好能当数组下标）
-deep[i]     : dfn 序号 i 的节点到根的边数
-size[i]     : dfn 序号 i 的子树大小
-maxl[i]     : max(deep[1..i])
-maxr[i]     : max(deep[i..dfnCnt])，maxr[dfnCnt+1] = 0
-```
-
-### 转移
-
-```
-一次 DFS 填 dfn / deep / size；
-maxl 从左往右扫，maxr 从右往左扫；
-每个查询取 max(maxl[L-1], maxr[R+1])。
+```cpp
+if (graph[u].empty()) return Info(1, 1);        // 叶子：一个节点
+int max1 = 0, max2 = 0, maxPath = 1;
+for (int v : graph[u]) {
+    Info nextInfo = f(s, graph, v);
+    maxPath = max(maxPath, nextInfo.maxPath);
+    if (s[u] != s[v]) {                         // 只有字符不同才能接上
+        if (nextInfo.maxPathFromHead > max1) { max2 = max1; max1 = nextInfo.maxPathFromHead; }
+        else if (nextInfo.maxPathFromHead > max2) { max2 = nextInfo.maxPathFromHead; }
+    }
+}
+int maxPathFromHead = max1 + 1;
+maxPath = max(maxPath, max1 + max2 + 1);
+return Info(maxPathFromHead, maxPath);
 ```
 
-### 复杂度
+**边界与易错**：
 
-预处理 O(n)，每个查询 O(1)，总 O(n + m)，空间 O(n)。
+- `max1`、`max2` 初值都是 0，别初始化成 `INT_MIN`：叶子或所有孩子都不合法时，「从自己出发只有自己一个节点」，长度是 1。
+- `maxPath` 要先收所有孩子的 `nextInfo.maxPath`（路径可能完全落在某个孩子子树里，根本不经过 `u`），再和自己拐弯的 `max1 + max2 + 1` 取大。漏掉前半句，遇到「答案在深处」的树就错。
+- 判断用字符 `s[u] != s[v]`，不是节点编号；`s` 传的是 `char` 数组/字符串，注意下标类型。
+- 相邻字符可以相同（题意只要求路径上相邻不同），别顺手去重。
 
-### 易错点
+**自测**：
 
-- **高度是边数**，根 `deep = 0`，不要写成点数。
-- 删的是子树，不是单个节点：右边界是 `dfn[q] + size[dfn[q]]`（开区间），别写成 `dfn[q] + 1`。
-- `maxr[dfnCnt + 1]` 要显式置 0（前缀那边 `maxl[0]` 天然是 0）。
-- 题目保证节点值是 1..n 的排列，才能直接拿值当下标；不是排列就得先离散化。
-- 链状树递归深度 1e5，C++ 本地跑要给大栈（见「C++ 移植要点」）。
+| 输入 | 输出 | 说明 |
+| --- | --- | --- |
+| `6` / `-1 0 0 1 1 2` / `abacbe` | 3 | `a-b-c` 这条链 |
+
+**复杂度**：时间 `O(n)`，空间 `O(n)`（递归栈）。
 
 ---
 
-## 4. 从树中删除边的最小分数（LeetCode 2322）
+## 三、Code03：移除子树后的二叉树高度
 
-### 题目
+**关键观察**：每次查询要删掉以某个节点为根的整棵子树，剩下的树的高度 = 所有「没被删的节点」深度最大值。暴力每次重算 `O(nm)`，但借助 dfn 序可以一次预处理、`O(1)` 回答。
 
-n 个点的树带权 `nums`。删两条不同的边，得到三个连通块，分数 = 三块异或值的 `max - min`，求最小分数。
-
-### 思路推导
-
-**第一步：把「删边」翻译成「删子树」。** 任选 0 为根，每条边连接父亲和儿子，儿子的 dfn 一定比父亲大，所以「这条边」就用**dfn 较大的那个端点**代表——删掉这条边 = 切掉以该端点为根的子树。于是两条边就变成两个子树根 `pre`、`pos`（按 dfn 从小到大）。
-
-**第二步：三个连通块是什么。** 设整棵树的异或和为 `xr[1]`（根 0 的 dfn 是 1），子树异或和是 `xr[dfn]`。两个子树只有两种关系：
-
-1. `pos` 在 `pre` 的子树里（判断方法：`pos < pre + size[pre]`，dfn 区间包含）：
-   - 块 1 = pos 子树：`xr[pos]`
-   - 块 2 = pre 子树挖掉 pos 子树：`xr[pre] ^ xr[pos]`
-   - 块 3 = 整棵树挖掉 pre 子树：`xr[1] ^ xr[pre]`
-2. 两棵子树互不包含：
-   - 块 1 = `xr[pos]`
-   - 块 2 = `xr[pre]`
-   - 块 3 = 剩下的部分：`xr[1] ^ sum1 ^ sum2`
-
-**第三步：枚举。** 两条边一共 O(n²) 种组合，每种 O(1) 算分数，取最小。PPT 里也说了：掌握 O(n²) 的解即可，更优的解要启发式合并，分析繁琐、不具备教学意义。
-
-### 状态定义
+先序遍历二叉树：节点 `u` 拿到 `dfn[u]`，记录 `deep[dfn[u]]`（根到它的边数）、`size[dfn[u]]`。删掉 `u` 的子树，等于在 dfn 序上挖掉区间 `[L, R] = [dfn[u], dfn[u] + size[u] - 1]`，剩下的深度最大值就是：
 
 ```
-dfn[u]  : 原始编号 u 的 dfn 序号
-xr[i]   : dfn 序号 i 的子树异或和（原变量名就叫 xor）
-size[i] : dfn 序号 i 的子树大小
+max( maxl[L - 1], maxr[R + 1] )
 ```
 
-### 转移
+其中 `maxl[i]` 是前缀最大深度、`maxr[i]` 是后缀最大深度。
 
-DFS 一次：
+**关键一步**：
 
+```cpp
+// 建 dfn：进节点分配序号，回来时累加子树大小
+int i = ++dfnCnt;
+dfn[x->val] = i;
+deep[i] = k;          // k = 根到 x 经过的边数
+size[i] = 1;
+if (x->left)  { f(x->left,  k + 1); size[i] += size[dfn[x->left->val]]; }
+if (x->right) { f(x->right, k + 1); size[i] += size[dfn[x->right->val]]; }
+
+// 前后缀最值 + O(1) 回答
+for (int i = 1; i <= dfnCnt; i++)  maxl[i] = max(maxl[i - 1], deep[i]);
+maxr[dfnCnt + 1] = 0;
+for (int i = dfnCnt; i >= 1; i--)  maxr[i] = max(maxr[i + 1], deep[i]);
+int L = dfn[queries[i]], R = L + size[L] - 1;
+ans = max(maxl[L - 1], maxr[R + 1]);
 ```
-xr[i] = nums[u] ^ (所有孩子的 xr)
-size[i] = 1 + Σ size[孩子]
-```
 
-然后双重循环枚举两条边，按上面两种关系分类算 `sum1/sum2/sum3`。
+**边界与易错**：
 
-### 复杂度
+- **高度按边数算**，根深度是 0，不是 1。叶子深度 0。
+- `maxr[dfnCnt + 1] = 0`：后缀表的哨兵，删的是最深的那棵子树、右边空了，就靠这个 0 兜住。
+- 删根时 `L = 1, R = n`，两边都是空区间，返回 0（空树高度）。
+- `MAXN = 100010` 的静态数组 + 递归 `f`：链状二叉树深 1e5，必须加 `-Wl,--stack,268435456`。
+- 查询给的是**节点值**，进表前必须 `dfn[val]`；直接拿 `val` 当初值会全错。
+- 输入约定：本文件的 `main` 按 val 升序读 `n` 行 `val left right`，并把**第一行当根**，所以测试数据要把根摆在 val = 1。
 
-时间 O(n²)，空间 O(n)。
+**自测**：
 
-### 易错点
+| 输入 | 输出 | 说明 |
+| --- | --- | --- |
+| 树 `1(2,3)`、`2(4,5)`，查询 `2 3 4` | `1 2 2` | 删 2 → 只剩 `1-3` 高 1；删 3 → `1-2-4` 高 2；删 4 → 高 2 |
+| 链 `1-2-3`，查询 `2 3` | `1 1` | 删中间/删尾巴，剩下的都只剩一条边 |
 
-- 一条边取 `max(dfn[a], dfn[b])` 才是「儿子」；取 min 会算错整棵子树。
-- 判断祖先关系用 `pos < pre + size[pre]`，等号取不到（`pos == pre` 不可能，两条不同的边）。
-- 第三种情况的 `sum3` 用 `xr[1] ^ sum1 ^ sum2` 最省事，别再去拼。
-- `ans` 初值 `INT_MAX`；`nums[i]` 可以到 1e9 级别，但异或和仍在 int 内（原题 ≤ 1e8，异或不会超过 2^30）。
+**复杂度**：预处理 `O(n)`，每次查询 `O(1)`，总 `O(n + m)`。
 
 ---
 
-## 5. 选课：树上 01 背包（洛谷 P2014）
+## 四、Code04：从树中删除边的最小分数
 
-### 题目
+**关键观察**：删两条边会把树分成三块，分数 = 三块异或值的 `max - min`，要枚举所有删法。直接做要判断三块的连通性，用 dfn 序就省事了：
 
-N 门课，每门有 0 或 1 门直接先修课，选 M 门，学分最大。**选了儿子必须先选父亲**，所以选出来的点必须是一个包含根（虚拟根 0，学分 0）的连通块。
+- 每条边 `(父, 子)` 用**子**代表，而子在 dfn 序里更大的那个端点就是子，所以 `a = max(dfn[x], dfn[y])` 就是这条边对应的子节点；
+- 三块异或和用「dfn 区间异或」求：`xor[i]` 记以 dfn 位置 `i` 为根的子树异或和（进节点时赋 `nums`，回溯时异或上孩子的）。
 
-建图时加一个虚拟根 0，问题变成：n+1 个点的树，选 M+1 个点，必须连通且包含根，最大权和。
+两条子节点 `pre`、`pos`（`pre` 是 dfn 较小的那个）只有两种关系：
 
-### 5.1 普通解法：f(i, j, k)
+- **`pos < pre + size[pre]`**：`pos` 落在 `pre` 的子树里。此时里层是 `xor[pos]`，中间层是 `xor[pre] ^ xor[pos]`，外层是 `xor[1] ^ xor[pre]`；
+- **否则**：两棵子树不相交。三块就是 `xor[pre]`、`xor[pos]`、`xor[1] ^ xor[pre] ^ xor[pos]`。
 
-**状态定义：**
+枚举两条边 `O(m^2)`，`m = n - 1`。
 
-```
-f(i, j, k) : 以 i 为头的子树，只在前 j 棵子树（外加 i 自己）里选，
-             一共选 k 个点，且选出的点连成一片、必须包含 i，最大累加和
-```
+**关键一步**：
 
-**转移：**
-
-```
-k == 0            -> 0
-j == 0 或 k == 1  -> nums[i]        // 只能选 i 自己
-否则：
-  ans = f(i, j-1, k)                             // 第 j 棵子树一个都不选
-  v = i 的第 j 个孩子
-  for s = 1 .. k-1:
-      ans = max(ans, f(i, j-1, k-s) + f(v, 孩子数(v), s))   // 从 v 子树选 s 个
-```
-
-**复杂度：** 状态数 O(n · 平均孩子数 · m)，每个状态枚举 s 转移 O(m)，所以 O(n · 平均孩子数 · m²)。空间同阶。
-
-**易错点：** `k == 1` 直接返回 `nums[i]`——因为连通且必须含 i，只选一个就只能选 i；`k == 0` 返回 0 而不是 `nums[i]`。
-
-### 5.2 最优解：dfn 序 + 01 背包
-
-原作者的原话：**链式前向星建图 + dfn 序的利用 + 巧妙定义下的尝试**，O(n·m)。
-
-先用 DFS 求出 dfn 序，`val[i]` = dfn 序号 i 的学分，`size[i]` = dfn 序号 i 的子树大小。然后**从大的 dfn 往小的 dfn 做 01 背包**：
-
-```
-dp[i][j] : 在 dfn 序 i..n+1 的范围里选 j 个点，
-           并且这 j 个点「挂在 i 上方那个假想总头节点之下」连成一片（有效结构），
-           最大累加和
+```cpp
+a = max(dfn[edges[i][0]], dfn[edges[i][1]]);
+for (int j = i + 1, b, pre, pos, sum1, sum2, sum3; j < m; j++) {
+    b = max(dfn[edges[j][0]], dfn[edges[j][1]]);
+    if (a < b) { pre = a; pos = b; } else { pre = b; pos = a; }
+    sum1 = xr[pos];
+    if (pos < pre + size[pre]) {            // 一条边在另一条的子树里
+        sum2 = xr[pre] ^ xr[pos];
+        sum3 = xr[1] ^ xr[pre];             // xr[1] 是整棵树的异或和
+    } else {
+        sum2 = xr[pre];
+        sum3 = xr[1] ^ sum1 ^ sum2;
+    }
+    ans = min(ans, max(max(sum1, sum2), sum3) - min(min(sum1, sum2), sum3));
+}
 ```
 
-关键就是「有效结构」这个定义：假设 `i..n+1` 范围上所有头节点的上方有一个虚拟总头，选出来的 j 个点挂在这个总头下面，中间不允许断开。这样定义之后，每个 dfn 位置只有两种选择：
+**边界与易错**：
 
-```
-不选 dfn 序 i 这个点  -> 它的整棵子树都不能选，直接跳过 size[i] 个位置：dp[i + size[i]][j]
-选   dfn 序 i 这个点  -> 得到 val[i]，下一个位置是 i+1：val[i] + dp[i+1][j-1]
+- 包含判断是 `pos < pre + size[pre]`（左闭右开），写成 `<=` 就把「`pos` 是 `pre` 的兄弟」也误判成包含。
+- 两条边不能是同一条，所以内层 `j` 从 `i + 1` 开始；`i`、`j` 枚举的是边下标，不是节点。
+- `xor` 在 C++ 里是 `^` 的替代拼写（宏），**不能当变量名**，cpp 版统一改名 `xr`，语义不变。这是把 Java 代码翻译过来时最容易卡的一处编译错误。
+- `size[]` 的下标是 dfn 序号（`size[dfn[u]]`），不是原始编号。
+- 根固定为 0，`dfn[0] = 1`，所以 `xr[1]` 就是全树异或；`dfn` 初值 0、用 `dfn[v] == 0` 判断未访问。
 
-dp[i][j] = max( dp[i+size[i]][j], val[i] + dp[i+1][j-1] )
-```
+**自测**：
 
-逆序枚举 `i = n+1 .. 2`，答案就是 `nums[0] + dp[2][m]`：dfn 序 1 是原始 0 号节点（虚拟根），它的值固定为 0，`dp[2][m]` 是它下面挂着的有效结构。
+| 输入 | 输出 | 说明 |
+| --- | --- | --- |
+| `nums = 1 5 5 4 11`，边 `0-1` `1-2` `1-3` `3-4` | 9 | LeetCode 官方例子 |
 
-**为什么对？** 「不选 i」时，i 的子树里任何点都不能选（否则不连通），而子树在 dfn 上正好是 `[i, i+size[i]-1]`，所以整段跳过；「选 i」时，i 的孩子们都在 `i+1` 之后，继续往后 dp 即可。这正是 01 背包的「选 / 不选」，只是「不选」会一次跳掉一整段。
-
-**复杂度：** 状态 O(n·m)，转移 O(1)，总 O(n·m)。
-
-**易错点：**
-
-- `dp` 要开到 `[MAXN+2][MAXN]`，因为 `i + size[i]` 最大能到 `n+2`。
-- 边界行 `dp[n+2][0..m] = 0` 必须显式清（Java 里是 `Arrays.fill`，C++ 里是循环），它代表「后面没有节点可选」。
-- `dp[i][0]` 必须恒为 0，所有 `j` 从 1 开始枚举。
-- dfn 序号从 1 开始，根占 1，所以循环从 `n+1` 到 `2`，答案取 `dp[2][m]`。
+**复杂度**：时间 `O(n^2)`（枚举两条边），空间 `O(n)`。
 
 ---
 
-## C++ 移植要点
+## 五、Code05：选课（普通解）
 
-1. **递归深度**。题目 1、2、3 都是递归，n 可以到 1e5，链状树就是 1e5 层。C++ 默认栈只有 8MB，深链会直接崩（Windows 上表现为无输出退出）。`tests.cpp` 链接时加了 `-Wl,--stack=268435456`（256MB）来跑 10 万节点的链；单题提交 LeetCode 不受影响（那边数据 + 运行时栈是另一套）。
-2. **`xor` 是 C++ 关键字**。题目 4 原 Java 的数组叫 `xor`，在 C++ 里 `xor` 等价于 `^`，不能当标识符，统一改名为 `xr`，下标和语义完全不变（文件头注释里已标注）。
-3. **溢出**。题目 1 的 `cost` 必须 `long long`：n = 1e5、seats = 1 时答案约 5e9。题目 4 的异或和在 `int` 内，但中间别用 `long long` 混着比较（会有符号/类型警告）。
-4. **容器替换**。`ArrayList<ArrayList<Integer>>` → `vector<vector<int>>`；题目 5 普通解的 `int[][][] dp` 是**按每个节点的孩子数**分配的不规则数组，直接换成 `vector<vector<vector<int>>>`，保持「每个节点一张自己的表」这个结构，别图省事开 `[301][301][301]`（内存 100MB+）。
-5. **Java 的 `static {}` 初始化块**。题目 5 普通解用 static 块建 `graph`，C++ 里没有对应写法，改成在 `build()` 开头惰性 `assign(MAXN, {})`。
-6. **快读**。原 Java 用 `StreamTokenizer`（`nval` 是 double），C++ 用 `scanf("%d")` 即可，本题全是整数；多组数据用 `while (scanf(...) == 2)`。
-7. **类内静态数组**用 `inline static`（C++17），避免类外再写定义；`static const int MAXN` 可以直接当数组维度。
-8. **`Integer.MAX_VALUE`** → `INT_MAX`，记得 `#include <climits>`（`bits/stdc++.h` 已包含）。
+**关键观察**：每门课最多一个直接先修课，所以这是一片森林。加一个**假想节点 0** 当所有「没有先修课」的课的父亲，森林就变成一棵树，问题变成：在 `0` 的子树里选 `m + 1` 个节点（含 `0`），选出来的点必须**连成一片**（选了孩子就必须选父亲），学分最大。
+
+普通解直接按「子树 + 前几个孩子」展开：`dp(i, j, k)` = 在 `i` 的子树里、只看 `i` 的前 `j` 个孩子、一共选 `k` 个节点（且一定包含 `i`）的最大累加和。转移枚举分给第 `j` 个孩子 `s` 个节点：
+
+- 不选第 `j` 个孩子：`f(i, j - 1, k)`；
+- 选：`f(i, j - 1, k - s) + f(v, v的孩子数, s)`，`s` 从 1 到 `k - 1`。
+
+**关键一步**：
+
+```cpp
+if (k == 0) return 0;
+if (j == 0 || k == 1) return nums[i];       // 只选自己
+if (dp[i][j][k] != -1) return dp[i][j][k];
+int ans = f(i, j - 1, k);                   // 不选第 j 棵子树
+int v = graph[i][j - 1];
+for (int s = 1; s < k; s++) {
+    ans = max(ans, f(i, j - 1, k - s) + f(v, (int)graph[v].size(), s));
+}
+dp[i][j][k] = ans;
+```
+
+**边界与易错**：
+
+- `k == 0` 返回 0；`j == 0 || k == 1` 返回 `nums[i]`（只能选 `i` 自己，没有别的选择）。
+- `dp` 三维：`dp[i]` 的大小是 `孩子数 + 1`，`m` 维是「选课数 + 1」（因为假想节点也算一个），主函数里 `m = 输入 + 1`。
+- `pre` 为 0 的课要挂到 0 号节点下，`0` 号节点的 `nums[0]` 是 0，不影响答案。
+- 每次多组输入都要重建 `dp`（`assign` + 清 `graph`），否则上一组的残留会污染。
+- 复杂度是 `O(n * m^2)`，`n, m` 上千就危险——这正是第 6 题存在的理由。
+
+**自测**：
+
+| 输入 | 输出 | 说明 |
+| --- | --- | --- |
+| P2014 样例 `7 4` + `2 2 / 0 1 / 0 4 / 2 1 / 7 1 / 7 6 / 2 2` | 13 | 官方样例 |
+
+**复杂度**：时间 `O(n * m^2)`，空间 `O(n * m)`。
 
 ---
 
-## 正确性验证
+## 六、Code05：选课（最优解 · 树上 01 背包）
 
-[tests.cpp](../cpp/class079/tests.cpp) 里每个题都有「小数据暴力对拍 + 最大规模边界」，用 `#define NO_MAIN` 把所有实现文件 include 进来：
+**关键观察**：普通解的 `m^2` 来自「枚举分给孩子几个」。dfn 序能把它压成 `O(n * m)`——**因为子树在 dfn 序上是连续的，`i` 这个位置只有两种命运：跳过整棵子树，或者选它并继续看下一个位置。**
 
-| 题目 | 对拍方式 | 边界检查 |
-|---|---|---|
-| 油耗 | 400 组随机树（n ≤ 12，seats 1..5）vs 自底向上物理模拟 | 10 万节点链、seats=1，期望 `n(n-1)/2`；10 万菊花、seats=1e5，期望 `n-1` |
-| 最长路径 | 400 组随机树（n ≤ 12，字符 a/b/c）vs 枚举所有点对拼路径逐边检查 | 10 万交替字符链，期望 100000；10 万同字符菊花，期望 1 |
-| 移除子树 | 300 组随机二叉树（n ≤ 14）vs 每次查询 BFS 重算高度 | 10 万随机二叉树 5 个查询对拍；10 万链删深度 d 的子树，期望 `d-1` |
-| 删除边最小分数 | 200 组随机树（n ≤ 10，权值 0..15）vs 枚举两边 + 并查集 | 150 / 1000 节点的链 vs 前缀异或枚举三段区间 |
-| 选课 | 300 组随机树（n ≤ 9）vs 枚举子集（要求先修课被选），同时普通解与最优解互拍 | 300 链 m=150 期望前缀和；300 菊花 m=300 期望最大的 m 个学分；300 随机树 m=300 期望全选之和 |
+先把每个节点按 dfn 序编号：`val[dfn[u]] = nums[u]`、`size[dfn[u]]` = 子树大小。然后 `dp[i][j]` 的定义要读三遍：
 
-实测（`g++ -std=c++17 -O2 -Wall`，0 warning）：
+> `dp[i][j]`：在 dfn 位置 `i .. n+1` 这段上，选 `j` 个节点，并且选出来的结构在「假设这整段的上方还挂着一个总头节点」的前提下是**有效结构**（连成一片、没有断开）时的最大累加和。
+
+转移：
+
+- **跳过 `i` 这棵子树**：`dp[i + size[i]][j]`；
+- **选 `i`**：`val[i] + dp[i + 1][j - 1]`，因为选了 `i` 之后，`i` 的子树自然可以接着选（`i+1` 就是它的第一个孩子）。
+
+最后答案是 `nums[0] + dp[2][m]`：假想根 `0` 的 dfn 是 1，它一定被选，剩下的在 `2..n+1` 里选 `m` 个。
+
+**关键一步**：
+
+```cpp
+for (int i = n + 1; i >= 2; i--)
+    for (int j = 1; j <= m; j++)
+        dp[i][j] = max(dp[i + size[i]][j], val[i] + dp[i + 1][j - 1]);
+return nums[0] + dp[2][m];
+```
+
+**边界与易错**：
+
+- `dp` 的下标会冲到 `i + size[i] > n + 1`，所以要多开两行并把 `dp[n + 2][j] = 0` 全部置 0（越界即「没有节点可选」，贡献 0）。
+- `i` 从 `n + 1` 倒着走到 `2`：dfn 为 1 的是假想根，最后单独加。
+- 为什么「有效结构」这个定义是对的：dfn 序里子树连续，`dp[i + size[i]]` 这一步跳过的正好是一整棵子树，不会漏选到子树的某个后代；而「上方有总头」保证选出来的每一块都挂在同一个父节点下，不存在两个互不相连的部分拼在一起。
+- `m` 这里是**直接传的选课数**（不含假想根），和普通解差 1，别看串。
+- 链式前向星：`head` 下标 0..n，边从 `eid = 1` 开始（`head[u] = 0` 表示没有边），`addEdge` 里 `to[eid] = v; next[eid] = head[u]; head[u] = eid++;`。
+
+**自测**：
+
+| 输入 | 输出 | 说明 |
+| --- | --- | --- |
+| P2014 样例（同第 5 题） | 13 | 与普通解一致 |
+| 与普通解随机对拍 | 全一致 | `tests.cpp` 里对拍 |
+
+**复杂度**：时间 `O(n * m)`，空间 `O(n * m)`。
+
+---
+
+## 自测汇总
+
+在 `cpp/class079` 下逐个编译单文件、逐个喂样例，再编 `tests.cpp` 跑对拍：
+
+| 题目 | 样例（输入 → 输出） | 对拍 |
+| --- | --- | --- |
+| Code01 | `4/0 1,0 2,0 3/5` → 3；`3/0 1,1 2/1` → 3 | 逐代表模拟拼车 |
+| Code02 | `6/-1 0 0 1 1 2/abacbe` → 3 | 枚举点对拼路径 |
+| Code03 | 树 `1(2,3)`,`2(4,5)` 查 `2 3 4` → `1 2 2` | 每次删完重算深度 |
+| Code04 | `1 5 5 4 11`，边 `0-1,1-2,1-3,3-4` → 9 | 并查集 + 前缀异或 |
+| Code05 ×2 | P2014 样例 → 13 | 两版互相 + 暴力枚举子集 |
+
+**待核实**：
+
+- 本集 PPT 的前置里写的是「讲解078 - 树型dp-上」，仓库里 [078 的笔记](../notes/class078.html) 是存在的，所以链接指向它。
+- Code03 的 `main` 把输入第一行当根、孩子用 `val - 1` 当下标，所以喂数据时根必须是 `val = 1`；官方样例的根是 5，照抄会得到全 0。这是测试驱动的输入约定，不是算法问题。
+- 原 Java 的 `xor` 数组名和 C++ 的 `xor` 关键字冲突，cpp 版改成了 `xr`，其余语义一一对应。
+
+---
+
+<details>
+<summary>编译与对拍真实输出</summary>
 
 ```
+$ g++.exe -std=c++17 -O2 -Wall "-Wl,--stack,268435456" Code01_MinimumFuelCost.cpp -o Code01_MinimumFuelCost.exe
+$ g++.exe -std=c++17 -O2 -Wall "-Wl,--stack,268435456" Code02_LongestPathWithDifferentAdjacent.cpp -o Code02_LongestPathWithDifferentAdjacent.exe
+$ g++.exe -std=c++17 -O2 -Wall "-Wl,--stack,268435456" Code03_HeightRemovalQueries.cpp -o Code03_HeightRemovalQueries.exe
+$ g++.exe -std=c++17 -O2 -Wall "-Wl,--stack,268435456" Code04_MinimumScoreAfterRemovals.cpp -o Code04_MinimumScoreAfterRemovals.exe
+$ g++.exe -std=c++17 -O2 -Wall "-Wl,--stack,268435456" Code05_CourseSelection1.cpp -o Code05_CourseSelection1.exe
+$ g++.exe -std=c++17 -O2 -Wall "-Wl,--stack,268435456" Code05_CourseSelection2.cpp -o Code05_CourseSelection2.exe
+# 六个文件全部 exit=0，无 warning
+
+$ "4`n0 1`n0 2`n0 3`n5" | Code01_MinimumFuelCost.exe
+3
+$ "3`n0 1`n1 2`n1" | Code01_MinimumFuelCost.exe
+3
+
+$ "6`n-1 0 0 1 1 2`nabacbe" | Code02_LongestPathWithDifferentAdjacent.exe
+3
+
+$ "5`n1 2 3`n2 4 5`n3 -1 -1`n4 -1 -1`n5 -1 -1`n3`n2 3 4" | Code03_HeightRemovalQueries.exe
+1 2 2
+$ "3`n1 2 3`n2 -1 -1`n3 -1 -1`n2`n2 3" | Code03_HeightRemovalQueries.exe
+1 1
+
+$ "5`n1 5 5 4 11`n0 1`n1 2`n1 3`n3 4" | Code04_MinimumScoreAfterRemovals.exe
+9
+
+$ "7 4`n2 2`n0 1`n0 4`n2 1`n7 1`n7 6`n2 2" | Code05_CourseSelection1.exe
+13
+$ "7 4`n2 2`n0 1`n0 4`n2 1`n7 1`n7 6`n2 2" | Code05_CourseSelection2.exe
+13
+
+$ g++.exe -std=c++17 -O2 -Wall "-Wl,--stack,268435456" -o tests.exe tests.cpp   # tests-compile=0
+$ ./tests.exe
 fuel ok
 longest path ok
 height removal ok
@@ -347,16 +390,4 @@ course selection ok
 all pass
 ```
 
-另外用官方样例跑了 6 个可执行文件，输出与题面一致：2477 → 3，2246 → 3，2458 → 2，2538 → 9，P2014 → 13（普通解、最优解都是 13）。
-
----
-
-## 本集小结
-
-1. **树型 dp 的第一条腿：子树信息合并。** 题目 1 把「每条边要过几辆车」拆成子树人数；题目 2 是树直径的变体，维护「往下最长链」和「子树内最长路径」，在父亲处把两条链拼起来。写这类题先想清楚「每个节点要向上报什么」，再想「在自己这里怎么把孩子的信息拼出答案」。
-2. **第二条腿：dfn 序。** 一次 DFS 给出 `dfn` 和 `size`，子树就变成区间 `[dfn[u], dfn[u]+size[u]-1]`，于是：
-   - 题目 3：删子树 = 挖掉一段区间，前后缀最大值 O(1) 回答高度；
-   - 题目 4：两条边对应两个区间，用区间包含判断「谁是谁的祖先」，O(n²) 枚举；
-   - 题目 5：把树按 dfn 拍平，子树变成连续段，「选 / 不选」变成 01 背包，一次跳一段。
-3. **树上背包的两种复杂度**：普通解枚举「给孩子分几个点」，O(n·平均孩子数·m²)；最优解用 dfn 序把「不选就整段跳过」编码进转移，O(n·m)。后者是这一集最值得反复看的部分——难的不是代码，是「有效结构」那个定义。
-4. **写树题先问三件事**：根是谁、信息怎么合并、需不需要把子树变成区间。想清楚这三件事，代码基本就是翻译。
+</details>

@@ -25,64 +25,73 @@ hr{border:0;border-top:1px solid var(--line);margin:20px 0}
 a{color:var(--acc)}
 </style></head><body><div class="w"><nav><a href="../路线.html#l017">← 学习路线</a> <a href="class016.html">← 上一集</a> <a href="class018.html">下一集 →</a></nav><div class="content">
 <h2>017【入门】二叉树及其三种序的递归实现</h2>
+<blockquote><p>视频：<a href="https://www.bilibili.com/video/BV12p4y1V728">算法讲解017（B站 · 左程云）</a></p></blockquote>
 <blockquote><p><strong>适用范围</strong>：A · 考研机试 / 蓝桥 B 组省赛 — 语言、链表、栈队列、二叉树、排序、位运算、递归、前缀和一类的基础课，机试和蓝桥 B 组都直接考</p></blockquote>
-<p>本集只有一份课堂演示代码，没有 OJ 题目。它讲的是二叉树递归里最基础的一件事：<strong>递归序</strong>。理解了递归序，先序 / 中序 / 后序就不再是三条要背的规则，而是同一个递归过程里三个不同的「取点位置」。</p>
-<h3>文件索引</h3>
-<table><thead><tr><th>题目</th><th>平台/题号</th><th>C++ 文件</th><th>输入输出</th></tr></thead><tbody><tr><td>递归序与三序遍历（递归版）</td><td>无（课堂演示，原 java 无链接）</td><td><a href="../source.html?file=cpp/class017/BinaryTreeTraversalRecursion.cpp">BinaryTreeTraversalRecursion.cpp</a></td><td>ACM 自带 main，硬编码 7 节点树，打印三种序</td></tr><tr><td>本集对拍/边界测试</td><td>—</td><td><a href="../source.html?file=cpp/class017/tests.cpp">tests.cpp</a></td><td>随机建树对拍 + 递归序验证 + 大边界，输出 <code>all pass</code></td></tr></tbody></table>
+<p><strong>本集解决什么</strong>：用一棵 7 节点的小树把「递归序」这件事钉死——每个非空节点在执行过程中会被经过三次，先序 / 中序 / 后序就是把同一个打印动作放在这三次经过的不同位置上。后面所有遍历（非递归、Morris、由两种序还原树）都从这一个模型往外推，而不是靠背三行口诀。</p>
+<p><strong>先学什么</strong>：PPT 第 1 页原话是「前置知识：无」，旁边还有一句「建议：会同学可以跳过」。硬性要求只有函数调用和递归的基本读法；递归本身的系统讲解在后面 <a href="../notes/class038.html">038 常见经典递归过程解析</a>，不是本节前置。语言层面见 <a href="../notes/class001.html">001 学习算法的语言问题以及如何开通gpt4</a>。</p>
+<h3>题目目录</h3>
+<ul><li><a href="#p1">递归序：一个节点为什么会被经过三次</a></li><li><a href="#p2">先序 / 中序 / 后序（递归版）</a></li></ul>
+<p><strong>文件</strong>：演示与三个遍历都在 <a href="../cpp/class017/BinaryTreeTraversalRecursion.cpp">BinaryTreeTraversalRecursion.cpp</a>，对拍在 <a href="../cpp/class017/tests.cpp">tests.cpp</a>。</p>
 <hr>
-<h3 id="problem-binarytreetraversalrecursion">一、递归序：三序遍历为什么是同一个东西</h3>
-<h4>题目描述</h4>
-<p>给定一棵二叉树的根节点 <code>head</code>，要求分别按先序、中序、后序打印所有节点的值。原 java 里的树是：</p>
+<span id="problem-binarytreetraversalrecursion" aria-hidden="true"></span><h3 id="p1">一、递归序：一个节点为什么会被经过三次</h3>
+<p><strong>关键观察</strong>：原作者的 <code>f</code> 什么都不打印，只在三个位置留了注释：</p>
+<pre><code>static void f(TreeNode *head) {
+    if (head == nullptr) return;
+    // 1            刚进入这个节点
+    f(head-&gt;left);
+    // 2            左子树全部返回
+    f(head-&gt;right);
+    // 3            右子树全部返回
+}</code></pre>
+<p>函数不是「走到节点就结束」，而是<strong>在处理完左子树、右子树之后各回到这个节点一次</strong>。所以任何一个非空节点，函数体都会被完整执行一遍，途中有三个可用时机。</p>
+<p><strong>关键一步</strong>：先不打印任何东西，把 <code>f</code> 写成"三个空位置"的骨架，再用 7 节点树把每次经过记成一串 21 项的序列——这就是递归序。三种遍历到时候只是从这串里挑第 1 / 2 / 3 次出现。</p>
+<p><strong>为什么空节点不算一次</strong>：<code>if (head == nullptr) return;</code> 在标记 1 之前，空孩子一进来就返回，三个位置一个都到不了。递归序的总项数因此<strong>正好是 3n</strong>，而不是 3n 加空指针的个数。这条决定了后面所有「第几次出现」的计数。</p>
+<p><strong>手推 7 节点树</strong>：</p>
 <pre><code>        1
       /   \
      2     3
     / \   / \
    4   5 6   7</code></pre>
-<p>期望输出：</p>
-<ul><li>先序：<code>1 2 4 5 3 6 7</code></li><li>中序：<code>4 2 5 1 6 3 7</code></li><li>后序：<code>4 5 2 6 7 3 1</code></li></ul>
-<h4>思路推导（保留原作者顺序）</h4>
-<p>原作者先给了一个「什么都不做」的递归函数 <code>f</code>，只留三个注释位置 <code>// 1</code>、<code>// 2</code>、<code>// 3</code>：</p>
-<pre><code>static void f(TreeNode *head) {
-    if (head == nullptr) return;
-    // 1
-    f(head-&gt;left);
-    // 2
-    f(head-&gt;right);
-    // 3
-}</code></pre>
-<p><code>f</code> 本身没有任何输出，它的作用是让人看清递归的<strong>执行轨迹</strong>：任何一个节点，只要它不是空，函数体就会被完整执行一遍，于是「1、2、3」这三个位置各会经过这个节点一次。也就是说，对每个真实节点，递归过程中都会<strong>三次回到它</strong>：</p>
-<ul><li>第 1 次：刚进入这个节点的函数；</li><li>第 2 次：左子树递归全部返回之后；</li><li>第 3 次：右子树递归全部返回之后。</li></ul>
-<p>空节点不算 —— <code>if (head == nullptr) return;</code> 在标记 1 之前就返回了，空孩子不会产生任何一次「经过」。这点很关键，否则叶子节点的次数就对不上了。</p>
-<p>于是原作者给出的结论是：</p>
-<ul><li><strong>先序</strong>：在位置 1 打印，也就是第一次经过时打印；</li><li><strong>中序</strong>：在位置 2 打印，也就是左子树处理完、第二次经过时打印；</li><li><strong>后序</strong>：在位置 3 打印，也就是右子树处理完、第三次经过时打印。</li></ul>
-<p>把 <code>f</code> 里的三个注释分别换成 <code>cout &lt;&lt; head-&gt;val</code>，就分别得到了 <code>preOrder</code>、<code>inOrder</code>、<code>posOrder</code>。这三份代码的<strong>递归骨架完全一样</strong>，唯一区别是打印语句放在哪一行 —— 这正是原作者想让人记住的点：三序遍历不是三种算法，是同一个递归序上的三种采样。</p>
-<p>以上面那棵 7 节点树为例，把每次「经过」都记下来（节点值），递归序是：</p>
+<p>按「进 1 → 进左 2 → 进左 4 → 4 的左右孩子都为空、两次调用直接返回 → 回 2 → 进右 5 → …」把每次经过记下来：</p>
 <pre><code>1 2 4 4 4 2 5 5 5 2 1 3 6 6 6 3 7 7 7 3 1</code></pre>
-<p>一共 21 项 = 3 × 7，每个节点恰好出现三次。取第 1 次出现得到 <code>1 2 4 5 3 6 7</code>，取第 2 次得到 <code>4 2 5 1 6 3 7</code>，取第 3 次得到 <code>4 5 2 6 7 3 1</code>，和三个函数的输出逐项吻合。</p>
-<p>还可以从递归序直接读出两个常用性质：</p>
-<ul><li>先序的第一个一定是根；后序的最后一个一定是根；</li><li>中序里根的位置把序列切成「左子树 | 根 | 右子树」两段，这也是后面用先序+中序还原二叉树的依据。</li></ul>
-<h4>状态定义</h4>
-<p>递归函数没有显式状态表，它的「状态」就是当前栈帧里的参数：</p>
-<table><thead><tr><th>量</th><th>含义</th></tr></thead><tbody><tr><td><code>head</code></td><td>当前子树的根；<code>nullptr</code> 表示空树，直接返回</td></tr><tr><td>调用栈</td><td>隐式保存了从整棵树的根到当前节点的路径，深度 = 当前节点深度</td></tr></tbody></table>
-<h4>转移</h4>
-<p>对任意非空节点 <code>head</code>：</p>
-<pre><code>preOrder(head):  打印 head → preOrder(head.left) → preOrder(head.right)
-inOrder(head):   inOrder(head.left) → 打印 head → inOrder(head.right)
-posOrder(head):  posOrder(head.left) → posOrder(head.right) → 打印 head</code></pre>
-<p>三条转移的分支结构相同，都是「左、右两个子问题 + 一个打印动作」，只是打印动作在三个位置间移动。空节点是递归出口，直接返回、不打印。</p>
-<h4>复杂度</h4>
-<ul><li>时间：每个节点进入一次函数、打印一次，空孩子各判一次，总计 <code>O(n)</code>，<code>n</code> 为节点数。</li><li>空间：只用了系统调用栈，最坏 <code>O(h)</code>，<code>h</code> 为树高；平衡树 <code>O(log n)</code>，斜链退化成 <code>O(n)</code>。</li><li>没有任何额外数组，也没有迭代版需要的显式栈。</li></ul>
-<h4>易错点</h4>
-<ol><li><strong>空树判定的位置</strong>。<code>if (head == nullptr) return;</code> 必须在最前面，三条遍历都是。写在打印之后就晚了。</li><li><strong>中序的打印位置</strong>。中序是「左 → 根 → 右」，打印要夹在两次递归中间；写成先序那样放最前面就成了先序。</li><li><strong>后序不是「右 → 左 → 根」</strong>。左右顺序仍然是先左后右，只是根最后打印。</li><li><strong>递归序里空节点不占次数</strong>。如果真把 <code>nullptr</code> 也当成一次经过，叶子节点就会出现 5 次之类的假象，21 项这个数就不成立了。</li><li><strong>深链会爆栈</strong>。这是递归写法的固有代价，Java 和 C++ 都一样，只是两边的栈上限不同。</li></ol>
-<h4>C++ 移植要点</h4>
-<ul><li>原 java 的 <code>TreeNode</code> 字段默认是 <code>null</code>，C++ 的裸指针不会自动置空。移植时必须在构造函数里显式初始化，否则 <code>left</code> / <code>right</code> 是野指针，<code>nullptr</code> 判断会失效：</li></ul>
-<p>  ```cpp</p>
-<p>  TreeNode(int v) : val(v), left(nullptr), right(nullptr) {}</p>
-<p>  ```</p>
-<ul><li>原 java 是 <code>public class BinaryTreeTraversalRecursion</code> 套 <code>public static class TreeNode</code>，C++ 对应 <code>struct BinaryTreeTraversalRecursion</code> 里嵌套 <code>struct TreeNode</code>，外层类名保持不变；<code>static</code> 方法照抄成 <code>static</code> 成员函数，调用写 <code>Tree::preOrder(head)</code>。</li><li>访问字段从 <code>head.val</code> / <code>head.left</code> 改成 <code>head-&gt;val</code> / <code>head-&gt;left</code>；判空从 <code>head == null</code> 改成 <code>head == nullptr</code>。</li><li>打印从 <code>System.out.print(head.val + &quot; &quot;)</code> 改成 <code>cout &lt;&lt; head-&gt;val &lt;&lt; &quot; &quot;</code>。原 java 的 <code>System.out.println()</code> 换行对应 <code>cout &lt;&lt; &quot;\n&quot;</code>。</li><li>本集是课堂演示、没有 OJ，所以<strong>不需要</strong>把类名改成 <code>Solution</code>，保持原名即可。</li><li>建树用的是 <code>new</code>，与 java 的 <code>new TreeNode(...)</code> 一一对应；演示代码量小，没有写析构，属于有意为之，不影响正确性。</li></ul>
-<h4>正确性验证</h4>
-<p><code>tests.cpp</code> 全部真跑过（<code>g++ -std=c++17 -O2 -Wall</code> 零 warning，运行输出 <code>all pass</code>），做了四类检查：</p>
-<ol><li><strong>固定树逐项比对</strong>：原 java main 里的 7 节点树，先序 / 中序 / 后序分别断言等于 <code>1 2 4 5 3 6 7</code>、<code>4 2 5 1 6 3 7</code>、<code>4 5 2 6 7 3 1</code>。</li><li><strong>与独立迭代实现交叉验证</strong>：另写了三份不共用递归代码的迭代遍历（先序用栈、中序用栈+cur、后序用双栈），把递归函数打到 <code>ostringstream</code> 里的结果解析成整数序列，逐项比较。</li><li><strong>递归序结论验证</strong>：自己模拟一遍递归，记录每个节点第 1 / 2 / 3 次被经过的值，断言先序 == 第 1 次序列、中序 == 第 2 次、后序 == 第 3 次，直接检验本集的核心论点。</li><li><strong>边界</strong>：空树（三种序都不输出）、单节点、500 棵 1~30 节点的随机树、20000 深的左斜链、65535 节点的完全二叉树，同时检查三种序长度一致、都等于节点数。</li></ol>
-<h4>本集小结</h4>
-<p>这一集没有算法难度，但它把「递归」这件事拆开看了一遍：递归不是黑盒，函数在子树返回后会<strong>回到原节点继续执行</strong>，一个节点因此被经过三次。先序、中序、后序只是把「干活」放在这三次经过的不同位置。记住递归序这一个模型，后面非递归实现（用显式栈模拟同一轨迹）、Morris 遍历（用空闲指针省掉栈）、以及由两种序还原二叉树，全都能从这个模型推出来，而不是靠背三行口诀。</p>
+<p>21 项 = 3 × 7；叶子 <code>4</code> 连着出现三次，是因为它没有孩子，进入后直接走完 1、2、3 三个位置。</p>
+<p><strong>状态与不变量</strong>：递归的「状态」就是调用栈里的帧，自底向上是「根到当前节点」这条路径。</p>
+<table><thead><tr><th>量</th><th>含义</th></tr></thead><tbody><tr><td><code>head</code></td><td>当前子树的根；为空表示这棵子树不存在</td></tr><tr><td>调用栈</td><td>保存从整棵树的根到当前节点的路径，深度 = 当前节点深度</td></tr><tr><td>标记位置</td><td>1 = 刚进入，2 = 左子树回来，3 = 右子树回来</td></tr></tbody></table>
+<p>不变量：执行到标记 1 时栈顶是 <code>head</code>；标记 3 执行完，<code>head</code> 这棵子树的所有节点都已处理完。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>判空必须在最前面。放到打印之后就变成解引用空指针。</li><li>别把「经过」当成「访问」：经过三次，真正干活只在其中一处。</li><li>深链上递归深度 = 节点数。Java 抛 <code>StackOverflowError</code>，C++ 直接爆栈；本集 tests 用 20000 深左链跑过，默认 1MB 栈能过，再深就要显式栈或加 <code>-Wl,--stack,...</code>。</li></ul>
+<p><strong>自测</strong>：把递归序打印出来，长度必须是 21，每个值恰好出现 3 次（本次已运行，临时探针输出与上面逐项一致）。这条能抓到「判空写在标记后面」——那样空孩子也会贡献项，总数不再是 3n。</p>
+<p><strong>复杂度</strong>：时间 O(n)，每个节点一次调用、每个空孩子一次调用；空间 O(h)，h 为树高，也就是系统栈深度。</p>
+<hr>
+<h3 id="p2">二、先序 / 中序 / 后序（递归版）</h3>
+<p><strong>关键观察</strong>：三份代码的骨架和 <code>f</code> 一模一样，唯一差别是 <code>cout</code> 放在标记 1、2、3 的哪一处。所以「三种遍历」不是三个算法，而是同一个递归序的三种采样。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>// 先序：标记 1
+cout &lt;&lt; head-&gt;val &lt;&lt; &quot; &quot;; preOrder(head-&gt;left); preOrder(head-&gt;right);
+// 中序：标记 2
+inOrder(head-&gt;left); cout &lt;&lt; head-&gt;val &lt;&lt; &quot; &quot;; inOrder(head-&gt;right);
+// 后序：标记 3
+posOrder(head-&gt;left); posOrder(head-&gt;right); cout &lt;&lt; head-&gt;val &lt;&lt; &quot; &quot;;</code></pre>
+<p>从 21 项递归序里按次数取：</p>
+<table><thead><tr><th>取第几次</th><th>得到</th><th>对应</th></tr></thead><tbody><tr><td>第 1 次</td><td><code>1 2 4 5 3 6 7</code></td><td>先序</td></tr><tr><td>第 2 次</td><td><code>4 2 5 1 6 3 7</code></td><td>中序</td></tr><tr><td>第 3 次</td><td><code>4 5 2 6 7 3 1</code></td><td>后序</td></tr></tbody></table>
+<p><strong>能从递归序直接读出的两条性质</strong>（后面还原树要用）：</p>
+<ul><li>非空树的先序第一项、后序最后一项都是根；上面 <code>1</code> 正好在两头。</li><li>中序里根把序列切成「左子树 | 根 | 右子树」：<code>1</code> 左边是 <code>4 2 5</code>（子树 2），右边是 <code>6 3 7</code>（子树 3）。</li></ul>
+<p><strong>边界与易错</strong>：</p>
+<ol><li>中序的打印夹在两次递归中间；写到先序的位置就退化成先序。</li><li>后序仍然是<strong>先左后右</strong>，只是根最后打；写成「右、左、根」是镜像后序。</li><li>三个函数都在开头判空，空树不打印任何字符，连换行都没有。</li><li>打印格式是「每个值后跟一个空格」，末尾会留一个空格再换行；对拍按整串比，别以为末尾那个空格是错的。</li></ol>
+<p><strong>自测</strong>：跑演示 main，按顺序应输出（本次已运行）：</p>
+<pre><code>1 2 4 5 3 6 7 
+先序遍历递归版
+4 2 5 1 6 3 7 
+中序遍历递归版
+4 5 2 6 7 3 1 
+后序遍历递归版</code></pre>
+<p>一次能抓到两类错：打印位置放错（某一段顺序整体不对）、左右递归写成先右后左（先序会变成 <code>1 3 7 6 2 5 4</code>）。</p>
+<p><strong>复杂度</strong>：时间 O(n)，每个节点打印一次、进函数一次；空间 O(h) 系统栈，最好 O(log n)、最坏 O(n)。</p>
+<hr>
+<h3>Java 与 C++ 的差异（只列会影响写错的）</h3>
+<table><thead><tr><th>点</th><th>说明</th></tr></thead><tbody><tr><td>字段默认值</td><td>Java 的 <code>left/right</code> 默认 <code>null</code>；C++ 裸指针不初始化就是野指针，必须在构造里写 <code>left(nullptr), right(nullptr)</code></td></tr><tr><td>判空</td><td><code>head == null</code> → <code>head == nullptr</code>，别用 <code>NULL</code></td></tr><tr><td>打印</td><td><code>System.out.print(head.val + &quot; &quot;)</code> → <code>cout &lt;&lt; head-&gt;val &lt;&lt; &quot; &quot;</code>；<code>println()</code> → <code>cout &lt;&lt; &quot;\n&quot;</code></td></tr><tr><td>类结构</td><td>Java 是 <code>public static class TreeNode</code> 嵌在外层类里；C++ 用 <code>struct</code> 嵌套，外部类型写 <code>BinaryTreeTraversalRecursion::TreeNode</code>，测试里 <code>using Tree = ...</code> 简化</td></tr><tr><td>静态方法</td><td>Java <code>static</code> → C++ <code>static</code> 成员函数，调用 <code>Tree::preOrder(head)</code></td></tr><tr><td>内存</td><td>演示和 tests 都不 <code>delete</code>：节点归调用方/进程；而且递归析构深树会二次爆栈，要释放得用迭代后序</td></tr></tbody></table>
+<details>
+<summary>编译、自测与验证记录（点开）</summary>
+<ul><li>编译：<code>g++ -std=c++17 -O2 -Wall cpp/class017/BinaryTreeTraversalRecursion.cpp</code>，0 error、0 warning；<code>tests.cpp</code> 同样 0 error、0 warning。</li><li>demo main 本次实跑输出：<code>1 2 4 5 3 6 7</code> / <code>4 2 5 1 6 3 7</code> / <code>4 5 2 6 7 3 1</code>，每行值后带一个空格，随后是中文标签行。</li><li><code>tests.cpp</code> 本次实跑：<code>all pass</code>。检查项：固定 7 节点树逐项断言；与三份独立迭代遍历交叉比对；用 <code>simRecursionOrder</code> 验证「先序 == 第 1 次、中序 == 第 2 次、后序 == 第 3 次」；500 棵 1~30 节点随机树；空树、单节点、20000 深左斜链、65535 节点完全二叉树。</li><li>递归序 21 项由临时探针单独打印核对：<code>1 2 4 4 4 2 5 5 5 2 1 3 6 6 6 3 7 7 7 3 1</code>，按第 1/2/3 次切出的三行与三种序遍历逐项一致。探针未入库。</li><li>深度说明：20000 深链在默认 1MB 栈下本次通过，未加 <code>-Wl,--stack</code>。</li></ul>
+</details>
 </div></div></body></html>

@@ -25,97 +25,54 @@ hr{border:0;border-top:1px solid var(--line);margin:20px 0}
 a{color:var(--acc)}
 </style></head><body><div class="w"><nav><a href="../路线.html#l014">← 学习路线</a> <a href="class013.html">← 上一集</a> <a href="class015.html">下一集 →</a></nav><div class="content">
 <h2>014【入门】队列和栈入门题目-栈和队列相互实现</h2>
+<blockquote><p>视频：<a href="https://www.bilibili.com/video/BV1E14y1B7j4">算法讲解014（B站 · 左程云）</a></p></blockquote>
 <blockquote><p><strong>适用范围</strong>：A · 考研机试 / 蓝桥 B 组省赛 — 语言、链表、栈队列、二叉树、排序、位运算、递归、前缀和一类的基础课，机试和蓝桥 B 组都直接考</p></blockquote>
-<p>本集只有一道文件（两个 LeetCode 设计题合在一个 Java 文件里），题目不需要读输入，是纯结构设计题。</p>
-<h3>文件索引</h3>
-<table><thead><tr><th>题目</th><th>平台/题号</th><th>C++ 文件</th><th>输入输出</th></tr></thead><tbody><tr><td>用栈实现队列</td><td>LeetCode 232 <code>implement-queue-using-stacks</code></td><td><a href="../source.html?file=cpp/class014/ConvertQueueAndStack.cpp">ConvertQueueAndStack.cpp</a> 中的 <code>MyQueue</code></td><td>无输入；<code>push / pop / peek / empty</code> 四个接口</td></tr><tr><td>用队列实现栈</td><td>LeetCode 225 <code>implement-stack-using-queues</code></td><td><a href="../source.html?file=cpp/class014/ConvertQueueAndStack.cpp">ConvertQueueAndStack.cpp</a> 中的 <code>MyStack</code></td><td>无输入；<code>push / pop / top / empty</code> 四个接口</td></tr></tbody></table>
-<p>对应测试文件：<a href="../source.html?file=cpp/class014/tests.cpp">tests.cpp</a>。</p>
+<p><strong>本集解决什么</strong>：两道 LeetCode 设计题，是同一件事的两个方向——栈和队列存的元素完全一样，<strong>唯一差别是"谁先出"，那就用一次中转把该先出的元素挪到出口</strong>。用两个栈拼队列（均摊 O(1)），用一个队列拼栈（push O(n)）。顺手把 C++ 容器适配器 <code>top()</code> / <code>pop()</code>（只删不返）的语义钉死。</p>
+<p><strong>先学什么</strong>：PPT 第 1 页没有「前置知识：」标注，页面上直接是 LeetCode 232 的题面原话（「请你仅使用两个栈实现先入先出队列……你只能使用标准的栈操作」）。按教程顺序，前一集是 <a href="../notes/class013.html">013 队列和栈-链表、数组实现</a>，本集默认你已经会写 push / pop；更早的 <a href="../notes/class009.html">009 单双链表及其反转-堆栈诠释</a> 给了"只改指针、不搬数据"的底子，本节只借用结论。</p>
+<h3>题目目录</h3>
+<ul><li><a href="#p1">用两个栈实现队列（LeetCode 232）</a></li><li><a href="#p2">用一个队列实现栈（LeetCode 225）</a></li></ul>
+<p><strong>文件</strong>：两题合在一个实现文件里 <a href="../cpp/class014/ConvertQueueAndStack.cpp">ConvertQueueAndStack.cpp</a>，对应 <code>ConvertQueueAndStack::MyQueue</code> 和 <code>ConvertQueueAndStack::MyStack</code> 两个嵌套 struct；对拍在 <a href="../cpp/class014/tests.cpp">tests.cpp</a>。</p>
 <hr>
-<h3 id="problem-convertqueueandstack">一、用栈实现队列（MyQueue）</h3>
-<h4>题目描述</h4>
-<p>只允许使用两个栈，实现一个先入先出队列，支持 <code>push(x)</code>、<code>pop()</code>、<code>peek()</code>、<code>empty()</code>。</p>
-<p>其中 <code>pop</code> 和 <code>peek</code> 调用时保证队列非空。</p>
-<h4>思路推导</h4>
-<p>栈是「后进先出」，队列是「先进先出」，两者的差别只在<strong>取出的那一端</strong>。一个栈单独用永远做不到队头先出，</p>
-<p>所以必须准备两个栈：<code>in</code> 负责收，<code>out</code> 负责发。</p>
-<ul><li>新元素一律压进 <code>in</code>。</li><li>要取队头时，把 <code>in</code> 里的元素<strong>全部</strong>倒进 <code>out</code>。倒的过程本身就是一次逆序：<code>in</code> 栈顶是最后进来的，</li></ul>
-<p>  它第一个被压到 <code>out</code> 的栈底，于是最早进来的元素反而跑到了 <code>out</code> 的栈顶，正好就是队头。</p>
-<p>原作者在 <code>inToOut()</code> 里写了两条必须遵守的规则，这两条是这个结构正确的全部原因：</p>
-<ol><li><strong><code>out</code> 空了，才能倒数据。</strong></li></ol>
-<p>   如果 <code>out</code> 里还留着老元素，它们是更早进队的，必须先把它们取完；此时再倒数据会把新的元素压到</p>
-<p>   <code>out</code> 的栈顶，直接插到老元素前面，顺序就乱了。</p>
-<ol><li><strong>如果倒数据，<code>in</code> 必须倒完。</strong></li></ol>
-<p>   <code>in</code> 里剩下的元素比 <code>out</code> 里的都新，但彼此之间仍是「越靠栈顶越新」。只倒一半的话，剩下那半会被</p>
-<p>   后来的倒数据操作切成两段，段与段之间的先后关系就丢了。</p>
-<h4>状态定义与转移</h4>
-<table><thead><tr><th>状态</th><th>含义</th></tr></thead><tbody><tr><td><code>in</code></td><td>新进来、尚未倒过去的元素，栈顶最新</td></tr><tr><td><code>out</code></td><td>已经逆序好的元素，栈顶就是队头</td></tr></tbody></table>
-<ul><li><code>push(x)</code>：<code>in.push(x)</code>，随后调用 <code>inToOut()</code>（原作者的写法：<code>out</code> 若为空就顺手倒过去）。</li><li><code>pop()</code>：先 <code>inToOut()</code>，再 <code>out.pop()</code>。</li><li><code>peek()</code>：先 <code>inToOut()</code>，再 <code>out.top()</code>。</li><li><code>empty()</code>：<code>in.empty() &amp;&amp; out.empty()</code>。</li></ul>
-<p><code>push</code> 里也调 <code>inToOut()</code> 看起来是多做的，但它只在 <code>out</code> 为空时触发：此时队列里要么没有元素，</p>
-<p>要么元素全在 <code>in</code> 里，先倒过去不违反上面两条规则，所以是安全的提前量，不改变正确性。</p>
-<h4>复杂度</h4>
-<ul><li>空间：O(n)。</li><li><code>push / pop / peek / empty</code>：单次最坏 O(n)（那一次倒数据），但<strong>每个元素一生只被倒一次</strong>，</li></ul>
-<p>  从 <code>in</code> 搬到 <code>out</code> 之后就不会再回 <code>in</code>，所以 n 次操作总计 O(n)，<strong>均摊 O(1)</strong>。</p>
-<h4>易错点</h4>
-<ul><li>在 <code>out</code> 非空时倒数据 —— 顺序直接错乱。</li><li>倒一半就把 <code>in</code> 留下 —— 同上。</li><li><code>empty()</code> 只看 <code>in</code> 或只看 <code>out</code> —— 必须两个都空才算空。</li></ul>
+<span id="problem-convertqueueandstack" aria-hidden="true"></span><h3 id="p1">一、用两个栈实现队列（LeetCode 232）</h3>
+<p><strong>关键观察</strong>：一个栈只有一个口，怎么摆都变不出第二个口，所以至少要两个——<code>in</code> 只管收，<code>out</code> 只管发。倒一次就反转一次序，队头自然被翻到出口。</p>
+<p><strong>手推 1 → 2 → 3</strong>：三个全 push 进 <code>in</code>，<code>in</code> 从底到顶是 <code>1 2 3</code>。要取队头时把 <code>in</code> 全倒进 <code>out</code>：先弹 3 压进去，再 2、再 1，<code>out</code> 从底到顶变成 <code>3 2 1</code>，<strong>栈顶是 1，正好是最早进来的那个</strong>。</p>
+<p><strong>两条规则（原注释，也是这个结构正确的全部理由）</strong>：</p>
+<ol><li><strong><code>out</code> 空了才能倒</strong>：<code>out</code> 里剩的都是更早进队的，还没出完；这时倒进来，新元素会直接压在 <code>out</code> 栈顶，插到老元素前面。</li><li><strong>倒就倒完</strong>：<code>in</code> 的栈顶最新、栈底最老；倒一半停下，留在 <code>in</code> 里的是<strong>最老的几个</strong>，它们得等 <code>out</code> 排空才能再倒，等于排到了更新的一批后面。</li></ol>
+<p><strong>状态与不变量</strong>：<code>out</code> 里的元素全部比 <code>in</code> 里的老；<code>out</code> 栈顶就是下一个该出的队头，<code>pop</code> / <code>peek</code> 只看它。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>private:
+	void inToOut() {
+		if (out.empty()) {
+			while (!in.empty()) { out.push(in.top()); in.pop(); }
+		}
+	}</code></pre>
+<p><code>push</code> 里也调一次 <code>inToOut()</code>：此时要么队列空、要么元素全在 <code>in</code>，倒过去不违反上面任何一条，是安全的提前量。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li><code>empty()</code> 必须两栈都看：<code>in.empty() &amp;&amp; out.empty()</code>。只看 <code>in</code>，刚倒完数据的那一刻会误判为空。</li><li><code>pop</code> / <code>peek</code> 进门第一件事就是 <code>inToOut()</code>，否则 <code>out</code> 空时无元素可取。</li><li>C++ 的 <code>stack::pop()</code> 返回 <code>void</code>：必须 <code>int x = out.top(); out.pop();</code> 两步；Java 的 <code>out.pop()</code> 直接返回值。</li><li>漏掉 <code>out.empty()</code> 守卫不会崩，但顺序会错——见下面的自测。</li></ul>
+<p><strong>自测</strong>：main 里 <code>push(1) push(2)</code> 后 <code>peek / pop / empty</code>，实跑输出 <code>1 1 0</code>（本次已运行）。</p>
+<p>更能抓错的是 <code>push 1, push 2, pop, push 3, pop, pop</code>，正确应得 <code>1 2 3</code>；把守卫去掉（<code>inToOut</code> 无条件倒）后同一序列实测得 <code>2 3 1</code>（本次用 tmpdir 下的对照程序跑过）。<strong>这条专抓"<code>out</code> 非空还倒数据"</strong>。</p>
+<p><strong>复杂度</strong>：空间 O(n)。单次 <code>pop</code> / <code>peek</code> 最坏 O(n)（那一次要把 <code>in</code> 倒空），但每个元素一生最多从 <code>in</code> 搬到 <code>out</code> 一次、搬过去就不会再回来，n 次操作总搬运量 ≤ n，所以<strong>均摊 O(1)</strong>；<code>push</code> / <code>empty</code> 严格 O(1)。</p>
 <hr>
-<h3>二、用队列实现栈（MyStack）</h3>
-<h4>题目描述</h4>
-<p>只允许使用一个队列（标准队列接口：入队、出队、取队头、判空），实现一个后进先出栈，</p>
-<p>支持 <code>push(x)</code>、<code>pop()</code>、<code>top()</code>、<code>empty()</code>。</p>
-<h4>思路推导</h4>
-<p>队列只能从队头出、队尾进，栈要的却是「最后进来的那个先出」。既然不能改队列的出入口，</p>
-<p>那就<strong>改元素在队列里的位置</strong>：让栈顶元素永远待在队头。</p>
-<p>做法只有一步「转圈」：新元素 <code>x</code> 先正常入队，落在队尾；然后把排在它前面的那 n 个老元素</p>
-<p>依次「出队再入队」。转完一圈之后，老元素的相对顺序没变，但它们全体被挪到了 <code>x</code> 的后面，</p>
-<p><code>x</code> 自然就坐上了队头。</p>
-<pre><code>队列 [a, b, c]，push(d):
-  offer(d)          -&gt; [a, b, c, d]
-  轮转 3 次（n = 3）
-    poll a, offer a -&gt; [b, c, d, a]
-    poll b, offer b -&gt; [c, d, a, b]
-    poll c, offer c -&gt; [d, a, b, c]
-  队头 = d = 新的栈顶</code></pre>
-<p>于是：</p>
-<ul><li><code>pop()</code> 就是 <code>poll()</code>（取队头）。</li><li><code>top()</code> 就是 <code>peek()</code>（看队头）。</li><li><code>empty()</code> 就是队列判空。</li></ul>
-<p>整个设计里只有 <code>push</code> 是重的，其余全是队列原生的 O(1) 操作。</p>
-<h4>状态定义与转移</h4>
-<table><thead><tr><th>状态</th><th>含义</th></tr></thead><tbody><tr><td><code>que</code></td><td>队列内部按「栈底 → 栈顶」排列，队头是栈顶</td></tr></tbody></table>
-<ul><li><code>push(x)</code>：记 <code>n = que.size()</code>；<code>que.push(x)</code>；再循环 n 次 <code>{ que.push(que.front()); que.pop(); }</code>。</li></ul>
-<p>  注意 n 必须在入队<strong>之前</strong>取，否则会把新元素自己也转一遍（虽然结果碰巧也对，但多转一轮，且逻辑上说不清）。</p>
-<ul><li><code>pop()</code> / <code>top()</code> / <code>empty()</code>：直接映射到 <code>front</code> / <code>front</code> / <code>empty</code>。</li></ul>
-<h4>复杂度</h4>
-<ul><li>空间：O(n)。</li><li><code>push</code>：O(n)。<code>pop / top / empty</code>：O(1)。</li></ul>
-<h4>易错点</h4>
-<ul><li><code>n</code> 在 <code>offer(x)</code> 之后才取，循环次数多 1。</li><li>用「两个队列倒来倒去」也能做，但本题要求的是更省的<strong>一个队列 + 轮转</strong>；两种写法都符合题意，</li></ul>
-<p>  这里保留原作者的 O(n) 轮转版。</p>
-<ul><li>中文注释里的 <code>O(n)</code> 标的是 <code>push</code> 的代价，不是整个结构。</li></ul>
+<h3 id="p2">二、用一个队列实现栈（LeetCode 225）</h3>
+<p><strong>关键观察</strong>：队列只能队头出、队尾进，想让"最后进来的先出"只剩一条路——<strong>让栈顶永远坐在队头</strong>。插入是唯一会破坏这一点的操作，所以代价全压在 <code>push</code> 上，之后 <code>pop</code> / <code>top</code> / <code>empty</code> 全是队列原生的 O(1)。</p>
+<p><strong>手推 <code>[a,b,c]</code> push(d)</strong>：入队后 <code>[a,b,c,d]</code>，再轮转 n = 3 次（n 是入队前的元素数）：</p>
+<pre><code>[a,b,c,d] --poll a,offer a--&gt; [b,c,d,a] --poll b--&gt; [c,d,a,b] --poll c--&gt; [d,a,b,c]</code></pre>
+<p>老元素的相对顺序没变，只是整体后移一格，<code>d</code> 坐上了队头。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>int n = (int) que.size();   // 必须在 push 之前取
+que.push(x);
+for (int i = 0; i &lt; n; i++) { que.push(que.front()); que.pop(); }</code></pre>
+<p><code>n</code> 若在 <code>push</code> <strong>之后</strong>取，就会多转一轮：转 <code>n+1</code> 次等于转满一圈回到原样，队头退回最老的 <code>a</code>。这<strong>不是"多转一轮也无所谓"，是直接错</strong>——旧稿此处写"结果碰巧也对"，已核对为错：对照程序 <code>push(1) push(2)</code> 后 <code>top()</code> 返回 <code>1</code> 而不是 <code>2</code>。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li><code>n</code> 取在 <code>push</code> 之前（或者取在之后、循环 <code>n-1</code> 次），两写法只差这一行，结果完全不同。</li><li><code>pop()</code> = <code>front()</code> + <code>pop()</code>（<code>queue::pop()</code> 同样不返回值），<code>top()</code> = <code>front()</code>。</li><li>两个队列倒来倒去也能做，但要多一个容器、常数更大；本题保留一个队列的轮转版。</li><li><code>size()</code> 返回 <code>size_t</code>：赋给 <code>int</code> 时显式 <code>(int)</code>，循环里写成 <code>i &lt; (int) que.size()</code>，否则有符号 / 无符号比较会吃 <code>-Wall</code> 的告警。</li></ul>
+<p><strong>自测</strong>：main 里 <code>push(1) push(2)</code> 后 <code>top / pop / empty</code>，实跑输出 <code>2 2 0</code>（本次已运行）。抓错样例：<code>push 1, push 2, top</code> 必须是 <code>2</code>，<code>n</code> 取晚了的版本给 <code>1</code>（本次对照跑过）。</p>
+<p><strong>复杂度</strong>：空间 O(n)；<code>push</code> O(n)（要轮转当前全部元素），<code>pop</code> / <code>top</code> / <code>empty</code> O(1)。连续 n 次 push 总计 O(n²)——拿 push 换其余操作的 O(1)，和上一题正好相反。</p>
 <hr>
-<h3>C++ 移植要点</h3>
-<ul><li><strong>容器对应</strong>：Java 的 <code>Stack&lt;Integer&gt;</code> → <code>std::stack&lt;int&gt;</code>；<code>LinkedList&lt;Integer&gt;</code> 当队列用 →</li></ul>
-<p>  <code>std::queue&lt;int&gt;</code>（底层默认 <code>deque</code>）。C++ 的 <code>stack</code> / <code>queue</code> 都是容器适配器，默认构造即空，</p>
-<p>  不需要 Java 里的 <code>new</code>。</p>
-<ul><li><strong>取栈顶</strong>：Java 是 <code>peek()</code>，C++ 是 <code>top()</code>；<code>pop()</code> 在 C++ 里<strong>只删除不返回</strong>，所以</li></ul>
-<p>  <code>pop</code> 必须写成「先取 <code>top()</code> 存下来、再 <code>pop()</code>」，不能像 Java 那样 <code>return out.pop()</code>。</p>
-<p>  这是本集最容易踩的坑。</p>
-<ul><li><strong>类名保留</strong>：原 Java 的 <code>MyQueue</code> / <code>MyStack</code> 是 <code>ConvertQueueAndStack</code> 的内部类，C++ 里写成</li></ul>
-<p>  同名的嵌套 <code>struct</code>，通过 <code>ConvertQueueAndStack::MyQueue</code> 访问。提交 LeetCode 时把对应内层</p>
-<p>  struct 提成顶层、名字保持 <code>MyQueue</code> / <code>MyStack</code>（这两题 LeetCode 要求的类名就是它们，不是 <code>Solution</code>）。</p>
-<ul><li><strong>访问控制</strong>：原 Java 的 <code>inToOut()</code> 是 <code>private</code>，C++ 里用 <code>private:</code> 段保留，其余接口放回 <code>public:</code>。</li><li><strong>字符/整数范围</strong>：全程只有 <code>int</code>，没有溢出风险；<code>size()</code> 返回 <code>size_t</code>，赋给 <code>int n</code> 时显式</li></ul>
-<p>  <code>(int)</code> 转换，避免 <code>-Wall</code> 的符号比较告警。</p>
-<ul><li><strong>入口</strong>：原 Java 没有 <code>main</code>（纯设计题）。cpp 里补了一个最小自测 <code>main</code>，并用</li></ul>
-<p>  <code>#ifndef NO_MAIN</code> 包住，供 <code>tests.cpp</code> 以 <code>#define NO_MAIN</code> + include 的方式复用。</p>
-<h3>正确性验证</h3>
-<p><a href="../source.html?file=cpp/class014/tests.cpp">tests.cpp</a> 实际跑了四组检查：</p>
-<ol><li><strong>MyQueue 随机对拍</strong>：200 轮 × 每轮 60 步随机操作（push / pop / peek / empty 四种），</li></ol>
-<p>   与 <code>std::queue</code> 逐操作比较返回值与空状态，最后把剩余元素全部弹出比对顺序。</p>
-<ol><li><strong>MyStack 随机对拍</strong>：同样规模，与 <code>std::stack</code> 逐操作比对。</li><li><strong>互逆验证</strong>：1000 个元素先入 <code>MyQueue</code>、按队列顺序弹出压入 <code>MyStack</code>，再出栈，结果必须是</li></ol>
-<p>   <code>999 … 0</code> 的严格逆序。</p>
-<ol><li><strong>最大数据边界</strong>：各 10 万次 <code>push</code> 后逐次 <code>peek</code>+<code>pop</code>，检查顺序与空状态；MyStack 检查</li></ol>
-<p>   反序弹出。</p>
-<p>编译（<code>-std=c++17 -O2 -Wall</code>）0 error 0 warning，运行输出 <code>all pass</code>。</p>
-<h3>本集小结</h3>
-<p>两道题是同一件事的两个方向：<strong>结构的差别只在「谁先出」，那就用中转把该先出的元素挪到出口</strong>。</p>
-<ul><li>栈 → 队列：两个栈，<code>out</code> 空才倒、倒就倒完；单次最坏 O(n)，均摊 O(1)。</li><li>队列 → 栈：一个队列，<code>push</code> 时把新元素转到队头；<code>push</code> O(n)，其余 O(1)。</li></ul>
-<p>真正要记的是那两条倒数据规则的<strong>理由</strong>，而不是代码本身 —— 记住理由，写的时候就不会在 <code>out</code> 非空</p>
-<p>时手滑去倒。</p>
+<h3>Java 与 C++ 的差异（只列会影响写错的）</h3>
+<table><thead><tr><th>点</th><th>说明</th></tr></thead><tbody><tr><td>容器对应</td><td><code>Stack&lt;Integer&gt;</code> → <code>std::stack&lt;int&gt;</code>；<code>LinkedList</code> 当队列用 → <code>std::queue&lt;int&gt;</code>。C++ 的适配器默认构造即空，没有 Java 的 <code>new</code></td></tr><tr><td><code>pop</code> 语义</td><td>Java 的 <code>pop()</code> 删除并返回；C++ 的 <code>pop()</code> 只删、返回 <code>void</code>，必须先 <code>top()</code> 再 <code>pop()</code>。本集最容易踩的坑</td></tr><tr><td>取栈顶</td><td>Java <code>peek()</code> → C++ <code>top()</code>；队列侧 Java <code>poll/peek</code> → C++ <code>front()+pop()</code> / <code>front()</code></td></tr><tr><td>内部类</td><td>原 Java 的 <code>MyQueue</code> / <code>MyStack</code> 是 <code>ConvertQueueAndStack</code> 的内部类，C++ 写成同名嵌套 struct，访问写 <code>ConvertQueueAndStack::MyQueue</code></td></tr><tr><td>访问控制</td><td>原 <code>inToOut()</code> 是 <code>private</code>，C++ 用 <code>private:</code> 段保留，其余接口放回 <code>public:</code></td></tr><tr><td>提交类名</td><td>这两题 LeetCode 要的类名就是 <code>MyQueue</code> / <code>MyStack</code>（不是 <code>Solution</code>），提交时把内层 struct 提成顶层即可</td></tr><tr><td>入口</td><td>原 Java 没有 <code>main</code>（纯设计题），cpp 补了一个最小自测 <code>main</code>，用 <code>#ifndef NO_MAIN</code> 包住供 tests 复用</td></tr></tbody></table>
+<p>数据范围：LeetCode 232 / 225 都只保证"调用合法"（不空取），元素是 <code>int</code>，全程无溢出风险。</p>
+<details>
+<summary>编译、自测与验证记录（点开）</summary>
+<ul><li>编译：<code>g++ -std=c++17 -O2 -Wall</code> 分别编译 <code>cpp/class014/ConvertQueueAndStack.cpp</code> 与 <code>cpp/class014/tests.cpp</code>，均 0 error、0 warning。</li><li>demo main 本次实跑输出 <code>1 1 0</code> 和 <code>2 2 0</code>（MyQueue / MyStack 各一行）。</li><li><code>tests.cpp</code> 本次实跑输出 <code>all pass</code>，耗时约 8 秒（两次运行 7.96 s / 8.30 s）。检查内容：MyQueue 用 200 轮 × 60 步随机操作对拍 <code>std::queue</code>（逐操作比返回值与空状态，最后把剩余元素全部弹出比顺序）；MyStack 用 200 轮 × 60 步对拍 <code>std::stack</code>；互逆验证 1000 个元素先进 MyQueue、按队列顺序弹出压入 MyStack，出栈必须是严格逆序；大边界各 10 万次 push 后逐个 <code>peek</code>+<code>pop</code>。</li><li>这 8 秒里绝大部分是 MyStack 的 10 万次 push——每次 O(n)，合计约 5×10⁹ 次轮转，是这题 push 天生 O(n)，不是实现慢。</li><li>陷阱对照（tmpdir 下临时程序，不入库）：无条件倒数据的 MyQueue 在同一序列上给 <code>2 3 1</code>；<code>n</code> 取晚的 MyStack 在 <code>push(1) push(2)</code> 后 <code>top()</code> 给 <code>1</code>。</li><li>待核实：无。两题题面、类名、复杂度都已按原文核对。</li></ul>
+</details>
 </div></div></body></html>

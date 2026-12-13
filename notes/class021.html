@@ -25,90 +25,76 @@ hr{border:0;border-top:1px solid var(--line);margin:20px 0}
 a{color:var(--acc)}
 </style></head><body><div class="w"><nav><a href="../路线.html#l021">← 学习路线</a> <a href="class020.html">← 上一集</a> <a href="class022.html">下一集 →</a></nav><div class="content">
 <h2>021【必备】归并排序</h2>
+<blockquote><p>视频：<a href="https://www.bilibili.com/video/BV1wu411p7r7">算法讲解021（B站 · 左程云）</a></p></blockquote>
 <blockquote><p><strong>适用范围</strong>：A · 考研机试 / 蓝桥 B 组省赛 — 语言、链表、栈队列、二叉树、排序、位运算、递归、前缀和一类的基础课，机试和蓝桥 B 组都直接考</p></blockquote>
-<p>本集是归并排序的第一课：一份 ACM 风格的完整程序（洛谷 P1177 排序模板），一份 LeetCode 填函数风格的实现（912. 排序数组）。两份代码结构几乎一样，区别只在「谁负责读入输出」和「数组从哪来」，正好用来对比两种提交形态。原作者在两份文件里都保留了<strong>递归版</strong>和<strong>非递归版</strong>两条实现路径，本集的重点也就是这两条路径的等价性，以及 <code>merge</code> 过程为什么是 O(n)。</p>
-<h3>文件索引</h3>
-<table><thead><tr><th>题目</th><th>平台/题号</th><th>C++ 文件</th><th>输入输出</th></tr></thead><tbody><tr><td>排序（模板题）</td><td>洛谷 P1177</td><td><a href="../source.html?file=cpp/class021/Code01_MergeSort.cpp">Code01_MergeSort.cpp</a></td><td>ACM 模式：读 <code>n</code> 和 <code>n</code> 个整数，输出升序序列</td></tr><tr><td>排序数组</td><td>LeetCode 912</td><td><a href="../source.html?file=cpp/class021/Code02_MergeSort.cpp">Code02_MergeSort.cpp</a></td><td>LeetCode 接口题 <code>sortArray(vector&lt;int&gt;&amp;)</code>；cpp 里补了本地 main</td></tr><tr><td>本集对拍/边界测试</td><td>—</td><td><a href="../source.html?file=cpp/class021/tests.cpp">tests.cpp</a></td><td>双版本对拍 <code>std::sort</code> + 10 万/5 万边界，输出 <code>all pass</code></td></tr></tbody></table>
-<p>题目标题取自 PPT 文件名 <code>算法讲解021【必备】归并排序.pptx</code>；两道题的链接均来自原 java 文件顶部注释（P1177、LeetCode 912）。</p>
+<p><strong>本集解决什么</strong>：归并排序只做一件事——<strong>左半有序、右半有序，用一次线性 merge 把整体变有序</strong>。本集给出递归、非递归两条实现，和 ACM（洛谷 P1177）、填函数（LeetCode 912）两种提交形态；顺带说清三件常被问的事：为什么是 <code>O(n log n)</code>、额外空间为什么是 <code>O(n)</code>、它凭什么比 <code>O(n²)</code> 的排序快。</p>
+<p><strong>先学什么</strong>：PPT 第 1 页原话是「前置知识：讲解019-算法笔试中处理输入和输出、讲解020-递归和master公式」。先看 <a href="../notes/class019.html">019 算法笔试中处理输入和输出</a> 解决读入写法，再看 <a href="../notes/class020.html">020 递归和master公式</a> 拿 <code>T(n) = 2T(n/2) + O(n)</code> 的结论——本集的复杂度就是那一档「相等」的标准答案。下一集 <a href="../notes/class022.html">022 归并分治</a> 用本集的 merge 去数逆序对。</p>
+<h3>题目目录</h3>
+<ul><li><a href="#p1">merge 过程、两种实现与复杂度</a></li><li><a href="#p2">Code01：洛谷 P1177 排序模板（ACM 风格）</a></li><li><a href="#p3">Code02：LeetCode 912 排序数组（填函数风格）</a></li></ul>
+<p><strong>文件</strong>：<a href="../cpp/class021/Code01_MergeSort.cpp">Code01_MergeSort.cpp</a>（ACM 版，递归 + 非递归）、<a href="../cpp/class021/Code02_MergeSort.cpp">Code02_MergeSort.cpp</a>（LeetCode 版，同样两版）、对拍 <a href="../cpp/class021/tests.cpp">tests.cpp</a>。</p>
 <hr>
-<h3 id="problem-code01_mergesort">一、排序模板题（洛谷 P1177）</h3>
-<h4>题目描述</h4>
-<p>给定 <code>n</code> 个整数，把它们从小到大排序后输出。原 java 注释给的规模是 <code>MAXN = 100001</code>，即 <code>n ≤ 10^5</code>，元素值域按题面是 <code>10^9</code> 以内。输入用 <code>StreamTokenizer</code> 读、<code>PrintWriter</code> 输出，原注释特别强调「这是输入输出处理效率很高的写法」，说明这题卡常数。</p>
-<h4>思路推导（保留原作者顺序）</h4>
-<p>原作者把归并排序拆成两个层次，先讲递归版：</p>
-<blockquote><p>假设 l...r 一共 n 个数</p><p>T(n) = 2 * T(n/2) + O(n)</p><p>a = 2, b = 2, c = 1</p><p>根据 master 公式，时间复杂度 O(n * logn)</p><p>空间复杂度 O(n)</p></blockquote>
-<p>这里的推导链条是完整的，值得展开：</p>
-<ol><li><strong>规模对半</strong>：<code>m = (l + r) / 2</code>，左边 <code>l..m</code>、右边 <code>m+1..r</code>，两个子问题的规模都约等于 <code>n/2</code>，这就是 <code>2 * T(n/2)</code>。</li><li><strong>合并代价线性</strong>：<code>merge(l, m, r)</code> 只把 <code>l..r</code> 扫两遍（一遍写 help、一遍抄回 arr），所以是 <code>O(n)</code>，不是 <code>O(n log n)</code>。</li><li><strong>套 master 公式</strong>：<code>a = 2, b = 2</code>，得 <code>log_b(a) = 1</code>；而 <code>f(n) = O(n^1)</code>，正好落在「<code>f(n) = Θ(n^{log_b a})</code>」这一档，结论是 <code>T(n) = Θ(n log n)</code>。</li><li><strong>空间</strong>：递归栈是 <code>O(log n)</code>，但真正的开销是那份与 <code>arr</code> 等长的 <code>help</code> 数组，<code>O(n)</code> 主导，所以总空间 <code>O(n)</code>。</li></ol>
-<p>树形视角更直观：每一层的合并总工作量都是 <code>n</code>（每个元素在每层恰好被写进 help 一次），层数是 <code>log2(n)</code>（<code>n</code> 每次减半到 1），乘起来就是 <code>n log n</code>。</p>
-<h4>状态定义</h4>
-<p>递归版没有显式的 dp 表，状态就是递归参数 <code>(l, r)</code> 所划定的区间，外加两个全局数组：</p>
-<table><thead><tr><th>名字</th><th>含义</th></tr></thead><tbody><tr><td><code>arr[0..n-1]</code></td><td>待排序数据，原地排序，结果仍在这里</td></tr><tr><td><code>help[0..n-1]</code></td><td>合并时的辅助缓冲，长度与 <code>arr</code> 相同，全程复用一份</td></tr><tr><td><code>n</code></td><td>元素个数（原 java 是静态全局量，非递归版靠它判断边界）</td></tr></tbody></table>
-<h4>转移</h4>
-<p><code>mergeSort1(l, r)</code>：</p>
-<ul><li>边界：<code>l == r</code> 时区间只有一个数，天然有序，直接返回；</li><li>否则取 <code>m = (l + r) / 2</code>，先递归 <code>(l, m)</code>，再递归 <code>(m+1, r)</code>，最后 <code>merge(l, m, r)</code>。</li></ul>
-<p><code>merge(l, m, r)</code> 是三指针归并，原作者写得很紧凑：</p>
-<pre><code>while (a &lt;= m &amp;&amp; b &lt;= r) {
-    help[i++] = arr[a] &lt;= arr[b] ? arr[a++] : arr[b++];
-}
-while (a &lt;= m) help[i++] = arr[a++];
-while (b &lt;= r) help[i++] = arr[b++];
-for (i = l; i &lt;= r; i++) arr[i] = help[i];</code></pre>
-<p>其中 <code>a</code> 扫左半段、<code>b</code> 扫右半段、<code>i</code> 写 help。原作者在第一个循环后写了一句关键注释：</p>
-<blockquote><p>左侧指针、右侧指针，必有一个越界、另一个不越界</p></blockquote>
-<p>这句是「后面两个 while 只需要跑其中一个」的依据：两个指针不可能同时停在界内（那样第一个 while 会继续），所以两个收尾循环最多执行一个，总代价仍是线性的。</p>
-<p>注意比较用的是 <code>arr[a] &lt;= arr[b]</code> 而不是 <code>&lt;</code>：<strong>等号取左边</strong>，这是归并排序<strong>稳定</strong>的充要条件。改成 <code>&lt;</code> 排序结果依然正确，但相等元素的相对次序会被打乱。P1177 不要求稳定，可这个 <code>&lt;=</code> 是作者有意保留的，后续用归并求「逆序对 / 小和」时会直接依赖它。</p>
-<h4>非递归版：为什么是 step 倍增</h4>
-<p><code>mergeSort2()</code> 把递归的「先分到底再合并」翻过来，改成自底向上：<code>step</code> 从 1 开始，每次左移一位（<code>step &lt;&lt;= 1</code>），表示当前每个有序段的长度。每轮把相邻两段 <code>[l, l+step-1]</code> 与 <code>[l+step, l+2*step-1]</code> 合并。</p>
-<p>三个边界处理必须照着原样写，少一个就越界：</p>
-<ol><li><code>m = l + step - 1</code> 是左段右端点；若 <code>m + 1 &gt;= n</code>，说明右边根本没有第二段，<code>break</code> 掉整轮（后面更不会有）；</li><li><code>r = min(l + (step &lt;&lt; 1) - 1, n - 1)</code>：右段可能被数组末尾截断，必须夹到 <code>n-1</code>；</li><li>合并完 <code>l = r + 1</code>，从下一对的第一段开头继续，而不是 <code>l += 2 * step</code>（后者在右段被截断时会漏/越界）。</li></ol>
-<p>外层 <code>step &lt; n</code> 控制轮数，每轮 <code>step</code> 翻倍，所以正好 <code>ceil(log2 n)</code> 轮，每轮总合并量 <code>O(n)</code>，合计 <code>O(n log n)</code>，空间仍是那份 <code>help</code>，<code>O(n)</code>。递归版和非递归版的复杂度完全一致，差别只在常数和栈深：非递归版不占递归栈，<code>n</code> 很大时不必担心爆栈。</p>
-<h4>复杂度</h4>
-<table><thead><tr><th>版本</th><th>时间</th><th>额外空间</th></tr></thead><tbody><tr><td><code>mergeSort1</code>（递归）</td><td><code>O(n log n)</code></td><td><code>O(n)</code> 缓冲 + <code>O(log n)</code> 栈</td></tr><tr><td><code>mergeSort2</code>（非递归）</td><td><code>O(n log n)</code></td><td><code>O(n)</code> 缓冲</td></tr></tbody></table>
-<h4>易错点</h4>
-<ul><li><code>m = (l + r) / 2</code> 在 <code>l + r</code> 接近 <code>INT_MAX</code> 时会溢出，本题 <code>n ≤ 10^5</code> 不会触发；写大数场景应改成 <code>l + (r - l) / 2</code>。这里保留原作者写法。</li><li><code>merge</code> 的收尾必须两个 while 都写，虽然只有一边会跑，但写死一边就是错的。</li><li><code>help</code> 抄回时范围是 <code>l..r</code>，不是 <code>0..r</code>，也不是 <code>0..n-1</code>。</li><li>非递归版 <code>break</code> 的位置在 <code>m + 1 &gt;= n</code>，不是 <code>m &gt;= n</code>；差一位会在 <code>n</code> 为奇数时漏合并或越界访问。</li></ul>
+<h3 id="p1">一、merge 过程、两种实现与复杂度</h3>
+<p><strong>关键观察</strong>：归并排序的全部内容就是一句话——<strong>左部分排好序、右部分排好序，利用 merge 过程让左右整体有序</strong>。它不需要「比较出全局最小」这种昂贵操作，只需要两段各自有序这个前提，而这个前提由递归（或自底向上）保证。</p>
+<p><strong>merge 怎么做</strong>：两个指针 <code>a = l</code>、<code>b = m+1</code> 各指一段的头，每次比较两个头，<strong>谁小拷贝谁</strong>进 <code>help</code>，直到某一段耗尽；剩下那段直接整体倒过去；最后把 <code>help[l..r]</code> 抄回 <code>arr[l..r]</code>。</p>
+<p><strong>关键一步</strong>：merge 的五行骨架，顺序不能改：</p>
+<pre><code>int i = l, a = l, b = m + 1;
+while (a &lt;= m &amp;&amp; b &lt;= r) help[i++] = arr[a] &lt;= arr[b] ? arr[a++] : arr[b++];
+while (a &lt;= m) help[i++] = arr[a++];   // 左段剩
+while (b &lt;= r) help[i++] = arr[b++];   // 右段剩
+for (i = l; i &lt;= r; i++) arr[i] = help[i];   // 必须抄回，否则上层看不见</code></pre>
+<ul><li>两个收尾 while <strong>只会执行一个</strong>：主循环退出时必有一侧越界。</li><li><code>&lt;=</code> 而不是 <code>&lt;</code>：相等时先取左边，<strong>归并排序因此是稳定的</strong>；写成 <code>&lt;</code> 稳定性就没了（P1177 不考稳定性，但 022 数逆序对时这个等号很关键）。</li><li>少最后那行拷贝回原数组，递归上层拿到的还是乱序，整个算法静默失效——这是最常见的错。</li></ul>
+<p><strong>两种实现</strong>：</p>
+<ul><li><strong>递归版</strong> <code>mergeSort1(l, r)</code>：<code>l == r</code> 返回；<code>m = (l+r)/2</code>；先递归左、再递归右、最后 <code>merge</code>。<code>T(n) = 2T(n/2) + O(n)</code>，<code>a=2, b=2, c=1</code>，<code>log₂2 = 1 == c</code>，落在 master 的「相等档」，得 <code>O(n log n)</code>；栈深 <code>O(log n)</code>。</li><li><strong>非递归版</strong> <code>mergeSort2()</code>：<code>step = 1, 2, 4, …</code>，每轮把「长度为 step 的相邻两段」就地 merge 一遍；<code>m = l + step - 1</code>，若 <code>m + 1 &gt;= n</code> 就 <code>break</code>（右段不存在，这一段上一轮已内部有序）；<code>r = min(l + (step &lt;&lt; 1) - 1, n - 1)</code> 把最后一组夹住；下一组起点取 <code>l = r + 1</code>，<strong>不能用两倍步进代替</strong>（写成 <code>l += 2*step</code> 会跳过最后不满的那组）。</li></ul>
+<p><strong>为什么按这几版演进</strong>：递归版最好写、最贴定义，但栈深是 <code>O(log n)</code>，工程里仍可能被栈大小限制；非递归版只是把「先左后右再合并」的递归顺序换成按步长一层层推进，合并逻辑一字不改，却把系统栈省掉了（本集两版都保留，正是为了对照「递归能改成自己压栈」）。ACM 与 LeetCode 两份文件则不是算法差别，只差「输入输出由谁负责」。</p>
+<p><strong>为什么比 O(n²) 快——「比较行为没有浪费」</strong>：插入排序里，一次比较只换来「往后挪一格」，这次比较的结论对后面元素的最终位置没有贡献，同样的比较要在不同轮次反复做；归并里每次比较都发生在两个<strong>已有序</strong>段之间，比完就能把较小者放到它在整个区间里的最终位置，并且这个「有序」信息会被上一层继续使用。所以 n 个元素只需 <code>log n</code> 轮、每轮 <code>n</code> 次比较，总比较次数 <code>n log n</code>。</p>
+<p><strong>额外空间为什么是 O(n)</strong>：<code>help</code> 必须与 <code>arr</code> 等长（最坏情况一整段先倒完，另一段要整段搬），全程复用一份，所以是 <code>O(n)</code> 而不是 <code>O(n log n)</code>。PPT 明确提醒：有些资料讲「原地归并排序」能把空间降到 <code>O(1)</code>，<strong>不要去学</strong>——它把时间劣化成 <code>O(n²)</code>，等于白折腾。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li><code>help</code> 开小了会越界写（本集按题目的 <code>MAXN</code> 开）。</li><li>递归版终止条件写成 <code>l &gt;= r</code> 也能过，但 <code>l == r</code> 是原作者的写法，语义更清楚。</li><li>非递归版 <code>step &lt;&lt;= 1</code> 在 <code>n</code> 接近 <code>INT_MAX</code> 时会溢出，本集数据范围远达不到；真遇到要换 <code>long long</code> 或提前 <code>break</code>。</li><li>空数组：<code>mergeSort2</code> 的 <code>step &lt; n</code> 直接不进循环，天然安全；<code>mergeSort1(0, -1)</code> 会出错，所以只对 <code>n &gt; 1</code> 调用。</li></ul>
+<p><strong>自测</strong>：手推 <code>[3, 1, 2]</code>。step=1：merge <code>[3]</code>、<code>[1]</code> 得 <code>[1,3]</code>，<code>[2]</code> 单独留下；step=2：merge <code>[1,3]</code>、<code>[2]</code> 得 <code>[1,2,3]</code>。<strong>建议自测</strong>（手推）；程序侧的真实输出见下两节。能抓到两类错：最后一组没夹 <code>n-1</code>（越界读）、<code>l</code> 步进写错（漏排尾部）。</p>
+<p><strong>复杂度</strong>：时间 <code>O(n log n)</code>（两版都一样，非递归只是换了合并顺序）；额外空间 <code>O(n)</code>（<code>help</code> 主导，递归版再加 <code>O(log n)</code> 栈）。</p>
 <hr>
-<h3 id="problem-code02_mergesort">二、排序数组（LeetCode 912）</h3>
-<h4>题目描述</h4>
-<p>给一个整数数组 <code>nums</code>，升序排序并返回。LeetCode 912 的约束是 <code>1 ≤ n ≤ 5 * 10^4</code>、<code>-5 * 10^4 ≤ nums[i] ≤ 5 * 10^4</code>，要求 <code>O(n log n)</code> 且不能直接用库排序（题面原意是考手写）。</p>
-<h4>思路推导（保留原作者顺序）</h4>
-<p>原 java 的结构是「入口 + 两套实现」，入口只做一件事：</p>
-<pre><code>public static int[] sortArray(int[] nums) {
-    if (nums.length &gt; 1) {
-        // mergeSort1为递归方法
-        // mergeSort2为非递归方法
-        // 用哪个都可以
-        // mergeSort1(nums);
-        mergeSort2(nums);
+<span id="problem-code01_mergesort" aria-hidden="true"></span><h3 id="p2">二、Code01：洛谷 P1177 排序模板（ACM 风格）</h3>
+<p><strong>题目</strong>：读入 <code>n</code> 和 <code>n</code> 个整数，从小到大输出。原题 <code>1 ≤ n ≤ 10^5</code>，元素在 <code>10^9</code> 以内；原 java 的 <code>MAXN = 100001</code> 也印证了这个规模。</p>
+<p><strong>关键观察</strong>：这是「一份完整程序」的形态——<code>arr</code>、<code>help</code>、<code>n</code> 都是静态全局量，<code>main</code> 自己负责读入输出，排序函数只操作全局数组。原注释特意强调「这是输入输出处理效率很高的写法」，所以 Java 侧用了 <code>StreamTokenizer + PrintWriter</code> 快读快写；C++ 侧对应 <code>ios::sync_with_stdio(false)</code>。</p>
+<p><strong>关键一步</strong>：<code>main</code> 里读完数据后调用的是<strong>非递归版</strong>（<code>mergeSort2()</code>），递归版 <code>mergeSort1(0, n-1)</code> 被注释掉——两版都保留，任选其一，本集测试两版都跑。</p>
+<pre><code>cin &gt;&gt; n;
+for (int i = 0; i &lt; n; i++) cin &gt;&gt; arr[i];
+// mergeSort1(0, n - 1);
+mergeSort2();
+for (int i = 0; i &lt; n - 1; i++) cout &lt;&lt; arr[i] &lt;&lt; &quot; &quot;;
+cout &lt;&lt; arr[n - 1] &lt;&lt; &quot;\n&quot;;</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ul><li><strong>输出格式</strong>：每个数后跟空格、最后一个数后只跟换行（所以循环写到 <code>n-2</code>，最后一个单独输出）。多打一个行末空格多数 OJ 能过，但这题原作者是按严格格式写的。</li><li><code>n = 1</code>：<code>step &lt; n</code> 不成立，循环不进，直接输出那个数——天然正确。</li><li><code>n = 0</code>：<code>arr[n-1]</code> 越界。题目保证 <code>n ≥ 1</code>，原 Java 同样没判，属于输入越界不保证，不是 bug。</li><li>值域 <code>10^9</code> 在 <code>int</code> 内（<code>INT_MAX ≈ 2.1×10^9</code>），不需要 <code>long long</code>。</li></ul>
+<p><strong>自测</strong>：输入</p>
+<pre><code>5
+4 2 4 5 1</code></pre>
+<p>预期输出 <code>1 2 4 4 5</code>（本次已运行）。这组带重复元素，能顺带看出 <code>&lt;=</code> 的稳定性有没有写反（写反结果仍是 <code>1 2 4 4 5</code>，所以要抓稳定性得用带下标的对拍，见 022）。</p>
+<p><strong>复杂度</strong>：<code>O(n log n)</code> 时间、<code>O(n)</code> 空间（<code>arr</code> 与 <code>help</code> 各 100001 个 <code>int</code>，约 800 KB）。</p>
+<hr>
+<span id="problem-code02_mergesort" aria-hidden="true"></span><h3 id="p3">三、Code02：LeetCode 912 排序数组（填函数风格）</h3>
+<p><strong>题目</strong>：给整数数组 <code>nums</code>，升序排序后返回。数据范围 <code>1 ≤ n ≤ 5×10^4</code>，<code>-5×10^4 ≤ nums[i] ≤ 5×10^4</code>（原 java 的 <code>MAXN = 50001</code> 与此一致）。</p>
+<p><strong>关键观察</strong>：同一套算法，形态换成「填函数」：不读输入、不打印，<code>sortArray</code> 拿到 <code>vector&lt;int&gt;&amp;</code> 就地排完再返回。原 java 在 <code>sortArray</code> 里用 <code>nums.length &gt; 1</code> 挡掉 0/1 个元素的情况，两版实现都保留、默认走非递归版。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>static vector&lt;int&gt; sortArray(vector&lt;int&gt;&amp; nums) {
+    if ((int) nums.size() &gt; 1) {
+        // mergeSort1(nums);   // 递归版
+        mergeSort2(nums);      // 非递归版，原版默认
     }
     return nums;
 }</code></pre>
-<p>两个细节：</p>
-<ol><li><code>if (nums.length &gt; 1)</code> 这层判断是为了避开 <code>sort(arr, 0, -1)</code> 这种空区间 —— 原 <code>sort</code> 的边界只处理 <code>l == r</code>，<code>l &gt; r</code> 会直接往下递归到栈溢出。C++ 版保留了这层判断，行为一致。</li><li>「用哪个都可以」不是客套：912 的 <code>n</code> 只有 5 万，递归深度约 16 层，递归版毫无压力；作者默认选了非递归版，只是习惯。本集的 cpp 也保持默认调 <code>mergeSort2</code>，把 <code>mergeSort1</code> 注释留着。</li></ol>
-<p>与 Code01 的差别只有三处，其余逻辑逐行相同：</p>
-<ul><li>数据从「静态全局 <code>arr</code> + <code>n</code>」变成「传参的 <code>vector&lt;int&gt;&amp; arr</code>」，长度用 <code>arr.size()</code>；</li><li><code>sort</code> 的递归参数多了 <code>arr</code>，这是 Java 数组引用的直译；</li><li><code>help</code> 仍是类内静态数组，容量按原 java 的 <code>MAXN = 50001</code>。</li></ul>
-<h4>状态定义</h4>
-<p>同 Code01，只是 <code>arr</code> 由参数传入：递归状态为 <code>(arr, l, r)</code>，辅助空间为 <code>help[0..n-1]</code>。</p>
-<h4>转移</h4>
-<p>与 Code01 完全一致：<code>sort(arr, l, r)</code> 分治，<code>merge(arr, l, m, r)</code> 三指针归并，<code>mergeSort2</code> 按 <code>step</code> 倍增自底向上。这里不再重复展开，推导见上一节。</p>
-<h4>复杂度</h4>
-<p>时间 <code>O(n log n)</code>，额外空间 <code>O(n)</code>。912 的 <code>n = 5 * 10^4</code>，<code>help</code> 开 50001 刚好够用（<code>n</code> 最大时下标 <code>0..49999</code>）。</p>
-<h4>易错点</h4>
-<ul><li><code>MAXN = 50001</code> 是按 <code>n ≤ 5 * 10^4</code> 定的，若拿这份代码去跑 <code>n = 10^5</code> 的题会越界，必须同步改大。</li><li><code>sortArray</code> 是原地排序后返回同一个数组（Java 里返回的就是传进来的引用），C++ 版按值返回 <code>vector</code> 会多一次拷贝，但接口语义保持一致；对拍时比较返回值即可。</li><li><code>sort</code> 这个函数名与 <code>std::sort</code> 重名，在 <code>struct</code> 内部靠成员查找优先，不会冲突；但如果写成全局函数就会和 <code>std::sort</code> 撞车，所以原作者把它放在类里是对的。</li></ul>
+<p>两版共用同一个 <code>merge(arr, l, m, r)</code>，只是「谁来决定 <code>l, m, r</code>」不同：递归版靠调用栈，非递归版靠 <code>step</code> 循环。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li><code>help</code> 是 <code>inline static int help[MAXN]</code>，<strong>全进程共享一份</strong>，所以这套实现不可重入、不能多线程同时排两个数组。判题环境单线程顺序调用，没问题；工程里要放到函数内或传进去。</li><li>LeetCode 只要求结果有序，不要求稳定；但 <code>merge</code> 里的 <code>&lt;=</code> 保留着，不影响正确性。</li><li>提交时把 <code>struct Code02_MergeSort</code> 改名 <code>Solution</code>，方法签名 <code>vector&lt;int&gt; sortArray(vector&lt;int&gt;&amp;)</code> 不变。</li><li>单元素、两元素、全相同这三种形状 <code>mergeSort2</code> 都能正确处理（<code>step</code> 循环要么不进、要么只 merge 一次）。</li></ul>
+<p><strong>自测</strong>：输入</p>
+<pre><code>6
+5 -1 3 3 0 -7</code></pre>
+<p>预期输出 <code>-7 -1 0 3 3 5</code>（本次已运行）。带负数和重复值，能抓到「只处理非负」「相等时死循环」这两类错。</p>
+<p><strong>复杂度</strong>：<code>O(n log n)</code> 时间、<code>O(n)</code> 空间。<code>n = 5×10^4</code> 时 <code>n log n ≈ 7.8×10^5</code> 次比较，远低于 LeetCode 的时限。</p>
 <hr>
-<h3>C++ 移植要点</h3>
-<table><thead><tr><th>Java</th><th>C++17</th><th>说明</th></tr></thead><tbody><tr><td><code>public static int[] arr</code></td><td><code>inline static int arr[MAXN]</code></td><td>C++17 的 <code>inline</code> 静态成员可以在类内定义，省掉类外定义</td></tr><tr><td><code>public static int MAXN = 100001</code></td><td><code>static const int MAXN = 100001</code></td><td>编译期常量，同时可作数组维度</td></tr><tr><td><code>Math.min(a, b)</code></td><td><code>min(a, b)</code></td><td><code>&lt;bits/stdc++.h&gt;</code> 带入</td></tr><tr><td><code>StreamTokenizer</code> + <code>PrintWriter</code></td><td><code>ios::sync_with_stdio(false); cin.tie(nullptr);</code></td><td>关同步后 <code>cin/cout</code> 足够快；十万级数据不需要手写快读</td></tr><tr><td><code>int[] nums</code> 参数</td><td><code>vector&lt;int&gt;&amp; nums</code></td><td>用引用避免拷贝，同时保持「原地排序」语义</td></tr><tr><td><code>nums.length</code></td><td><code>(int) nums.size()</code></td><td><code>size()</code> 返回 <code>size_t</code>，与 <code>int</code> 比较会有符号警告，故显式转换</td></tr><tr><td>递归深度</td><td>约 <code>log2(n) ≤ 17</code> 层</td><td>不会爆栈，无需手动加大栈</td></tr></tbody></table>
-<p>另外两点：</p>
-<ul><li><strong>溢出</strong>：本题元素值域 <code>10^9</code>、<code>n ≤ 10^5</code>，任何中间量都不涉及求和，<code>int</code> 足够；只有 <code>l + r</code> 在极端大数组下才需要防溢出，本集数据范围安全。</li><li><strong>输入输出格式</strong>：P1177 要求数与数之间一个空格、行末换行。原 java 是「前 <code>n-1</code> 个带空格，最后一个 <code>println</code>」，C++ 版逐字对齐，避免行末多空格被某些 OJ 判格式错。</li></ul>
-<h3>正确性验证</h3>
-<p><code>tests.cpp</code> 用 <code>#define NO_MAIN</code> 同时 include 两份实现，实际跑了这些检查：</p>
-<ol><li><strong>Code01 小数据对拍</strong>：3000 轮，<code>n ∈ [1, 200]</code>，覆盖四种形态 —— 随机 <code>[-1000,1000]</code>、大量重复 <code>[-3,3]</code>、已升序、逆序。<code>mergeSort1</code> 与 <code>mergeSort2</code> 分别与 <code>std::sort</code> 的结果逐位比对。</li><li><strong>Code01 最大边界</strong>：<code>n = 100000</code>（P1177 上限），元素 <code>[0, 10^9]</code>，两个版本各跑一次，结果与 <code>std::sort</code> 完全一致，验证了 <code>help</code> 容量与非递归版的分段边界。</li><li><strong>Code02 小数据对拍</strong>：2000 轮，<code>n ∈ [1, 200]</code>，<code>mergeSort1</code>、<code>mergeSort2</code>、<code>sortArray</code> 三个入口都与 <code>std::sort</code> 比对。</li><li><strong>Code02 最大边界</strong>：<code>n = 50000</code>、值域 <code>[-10^5, 10^5]</code>；另测单元素、两元素、5 万个全相等、5 万个已升序四种极端形状。其中「已升序 + 长度 50000」专门打非递归版最后几轮「右段不存在 → break」的分支。</li><li><strong>样例手跑</strong>：<code>5 / 4 2 4 5 1</code> 分别喂给 <code>Code01.exe</code>、<code>Code02.exe</code>，均输出 <code>1 2 4 4 5</code>。</li></ol>
-<p>编译命令与结果：</p>
-<pre><code>g++ -std=c++17 -O2 -Wall Code01_MergeSort.cpp -o Code01.exe   # 0 error 0 warning
-g++ -std=c++17 -O2 -Wall Code02_MergeSort.cpp -o Code02.exe   # 0 error 0 warning
-g++ -std=c++17 -O2 -Wall tests.cpp -o tests.exe               # 0 error 0 warning
-.\tests.exe                                                   # all pass</code></pre>
-<h3>本集小结</h3>
-<p>归并排序的骨架只有三步：<strong>分</strong>（对半切）、<strong>治</strong>（递归排两半）、<strong>合</strong>（线性归并）。master 公式给它的复杂度定死为 <code>O(n log n)</code>，而「每层总代价 <code>n</code>、共 <code>log n</code> 层」这个树形解释比公式更好记。</p>
-<p>递归版和非递归版是同一件事的两种遍历顺序：递归是「从上往下切、回来时合」，非递归是「从长度为 1 的段开始、按 <code>step</code> 倍增往上合」。前者代码短、后者不吃栈，两者复杂度完全相同，实际写题时选哪个只影响常数。</p>
-<p>这一集真正要记牢的是 <code>merge</code> 里的两句话：比较时用 <code>&lt;=</code> 保证稳定；收尾的 while 两个都写、但只会跑一个。后面的「小和问题」「逆序对」都是在这份 <code>merge</code> 上加一行统计，所以这里必须写熟。</p>
+<h3>Java 与 C++ 的差异（只列会影响写错的）</h3>
+<table><thead><tr><th>点</th><th>说明</th></tr></thead><tbody><tr><td>输入输出</td><td>Java 用 <code>StreamTokenizer</code> + <code>PrintWriter</code>（原注释强调的写法）；C++ 用 <code>cin</code> 并 <code>ios::sync_with_stdio(false)</code></td></tr><tr><td>全局数组</td><td><code>public static int[] arr = new int[MAXN]</code> → <code>inline static int arr[MAXN]</code>，<code>struct</code> 里每个实现一套，互不冲突</td></tr><tr><td>数组参数</td><td>Java <code>int[]</code> 是引用；C++ 传 <code>vector&lt;int&gt;&amp;</code>，别按值传（会整份拷贝）</td></tr><tr><td>返回值</td><td>Java 返回 <code>int[]</code>；C++ 返回 <code>vector&lt;int&gt;</code>，<code>sortArray</code> 里就地排 <code>nums</code> 再返回它</td></tr><tr><td><code>Math.min</code></td><td>→ <code>std::min</code>，两个参数都必须是 <code>int</code>（<code>n - 1</code> 是 <code>int</code>，别混 <code>size_t</code>）</td></tr><tr><td>类名</td><td>两份都是 <code>public class CodeNN_MergeSort</code>，C++ 写成 <code>struct</code> 静态成员；提交时改 <code>Main</code> / <code>Solution</code></td></tr><tr><td>两个 main</td><td>实现文件用 <code>#ifndef NO_MAIN</code> 包住 main，<code>tests.cpp</code> 里 <code>#define NO_MAIN</code> 后 include 两个实现</td></tr></tbody></table>
+<details>
+<summary>编译、自测与验证记录（点开）</summary>
+<ul><li>编译环境：<code>../toolchain/w64devkit/bin/g++.exe</code>（GCC 16.2），参数 <code>-std=c++17 -O2 -Wall</code>。</li><li><code>Code01_MergeSort.cpp</code>：0 error、0 warning；<code>Code02_MergeSort.cpp</code>：0 error、0 warning；<code>tests.cpp</code>：0 error、0 warning。</li><li>Code01 本次实跑：输入 <code>5 / 4 2 4 5 1</code> → 输出 <code>1 2 4 4 5</code>。</li><li>Code02 本次实跑：输入 <code>6 / 5 -1 3 3 0 -7</code> → 输出 <code>-7 -1 0 3 3 5</code>。</li><li><code>tests.cpp</code> 本次实跑输出：<code>all pass</code>。分组：</li><li>Code01 小数组 3000 轮：<code>n = 1~200</code>，四种形态（随机、<code>[-3,3]</code> 大量重复、已升序、逆序），递归版与非递归版分别与 <code>std::sort</code> 对拍；</li><li>Code01 最大数据：<code>n = 100000</code>，值域 <code>[0, 10^9]</code>，非递归版和递归版各跑一遍对拍；</li><li>Code02 小数组 2000 轮：<code>n = 1~200</code>，值域 <code>[-5×10^4, 5×10^4]</code>，<code>mergeSort1</code> / <code>mergeSort2</code> / <code>sortArray</code> 三条路径都对拍；</li><li>Code02 最大数据：<code>n = 50000</code>，另加单元素、两元素、50000 个全相同、已排好序四种形状。</li><li>未跑：<code>n = 0</code> 与非法输入（题目保证 <code>n ≥ 1</code>，原版也没处理）。</li></ul>
+</details>
 </div></div></body></html>

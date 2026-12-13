@@ -1,334 +1,349 @@
 # 153【挺难】Splay树
 
+> 视频：[算法讲解153（B站 · 左程云）](https://www.bilibili.com/video/BV1xPioYPEXZ)
+
 > **适用范围**：C · ACM 省选 / 金牌 — 有序表全家（AVL、跳表、替罪羊、Treap、Splay），省选级，蓝桥和机试都用不到
 
-有序表专题的第六讲，主角是 **Splay 树**。整个结构的核心只有一个动作：**提根（splay）**——
-把任意节点通过一串旋转顶到根（或顶到某个节点下面），全程不破坏搜索二叉树的性质。
-提根分三种情况：**zig**（上升一步就到）、**zig-zig**（爷爷、父亲、当前点一字型，父亲先上、当前点再上）、
-**zig-zag**（之字型，当前点连上两次）。PPT 用势能分析法（Φ 函数，网上戏称「黑魔法」）证明：
-n 次操作总时间 O(n log n)，单次可以看作均摊 O(log n)。
+**本集解决什么**：Splay 树整个结构只有一个动作——**提根（splay）**：把任意节点通过一串旋转顶到根，或顶到某个指定节点下面，全程不破坏搜索二叉树性质。提根分三种情况：**zig**（上升一步就到）、**zig-zig**（爷爷、父亲、当前点一字型，父亲先上、当前点再上）、**zig-zag**（之字型，当前点连上两次），用势能分析证明 n 次操作总时间 O(n log n)。会提根之后，同一套代码能干两件事：当**有序表**用（六种操作模版、强制在线加强版），当**区间结构**用（按下标建树，用「第 k 名」定位区间端点，配懒标记做翻转/赋值/区间和/最大子段和）。
 
-用法分两层。第一层是当**普通有序表**用：Code01 是六种操作的模版题（P3369），FollowUp 是它的
-**强制在线加强版**（P6136，参数用 `^ lastAns` 加密，离线做不了）。第二层是当**区间结构**用：
-把序列按下标建成平衡树，用「第 k 名」定位区间端点，用懒标记处理翻转/赋值/求和——
-Code03 文艺平衡树（区间翻转）、Code04 书架（把元素搬到别的位置）、Code05 维护数列（翻转 + 赋值 +
-求和 + 最大子段和，全套懒更新）。ShowDetail 是课上那个实验：造一条 1000 长的链，把最下面节点提根，
-看高度掉多少。
+**先学什么**：PPT 第 1 页标注的前置是「讲解044-前缀树」（原话，整个专题的要求）。本集是「有序表专题」第 6 讲：148 AVL、149 跳表、150 替罪羊树、151 笛卡尔树/Treap、[152 FHQ Treap](../notes/class152.html)、**153 Splay 树（本节）**。PPT 原话还写了两句要紧的：竞赛必带模版是「替罪羊树、Treap 树、FHQ Treap 树、Splay 树」；「Splay 树是实现 Link-Cut-Tree 的关键」，LCT 在【挺难】阶段讲。
 
-PPT 还特意列了注意点，其中三条最实用：**不管插入、删除、查询，都要保证有提根操作**（否则长链不缩）；
-**慎用递归**（提根只保证长链变短，不保证没有长链，递归还会爆栈）；**大多数时候 Splay 可以被 FHQ Treap 替代**，
-本集所有题都能用 FHQ Treap 做，Splay 真正不可替代的地方是 Link-Cut Tree（【挺难】阶段讲）。
+## 题目目录
 
-本集所有题都是**洛谷 ACM 模式**（自己读输入），只有 ShowDetail 是自测程序（无输入，打印实验数据）。
+- [Code01：Splay 模版——六种操作（P3369）](#p1)
+- [Code02：郁闷的出纳员（P1486）](#p2)
+- [Code03：文艺平衡树——区间翻转（P3391）](#p3)
+- [Code04：书架——按下标搬运（P2596）](#p4)
+- [Code05：维护数列——全套懒更新（P2042）](#p5)
+- [FollowUp：强制在线的平衡树（P6136）](#p6)
+- [ShowDetail：提根到底把长链缩短了多少](#p7)
 
-## 文件索引
+**文件索引**
 
-| 题目 | 平台 | C++ 文件 | 输入输出 |
-| --- | --- | --- | --- |
-| Splay 实现普通有序表（六操作） | 洛谷 P3369 | [Code01_Splay1.cpp](../cpp/class153/Code01_Splay1.cpp)、[Code01_Splay2.cpp](../cpp/class153/Code01_Splay2.cpp) | 首行 `n`；接着 n 行 `op x`（1 加 / 2 删 / 3 查排名 / 4 查第 x 名 / 5 前驱 / 6 后继），3~6 各输出一行 |
-| 郁闷的出纳员 | 洛谷 P1486 | [Code02_FrustratedCashier1.cpp](../cpp/class153/Code02_FrustratedCashier1.cpp)、[Code02_FrustratedCashier2.cpp](../cpp/class153/Code02_FrustratedCashier2.cpp) | 首行 `n limit`；接着 n 行 `op x`（I / A / S / F）。F 各输出一行，最后输出一行「离职人数」 |
-| 文艺平衡树 | 洛谷 P3391 | [Code03_LiteraryTree1.cpp](../cpp/class153/Code03_LiteraryTree1.cpp)、[Code03_LiteraryTree2.cpp](../cpp/class153/Code03_LiteraryTree2.cpp) | `n m`；接着 m 行 `l r`。输出翻转完的整个序列（空格隔开） |
-| 书架 | 洛谷 P2596 | [Code04_Bookcase1.cpp](../cpp/class153/Code04_Bookcase1.cpp)、[Code04_Bookcase2.cpp](../cpp/class153/Code04_Bookcase2.cpp) | 首行 `n m`；第二行 n 个数的排列；接着 m 行 `Top s` / `Bottom s` / `Insert s t` / `Ask s` / `Query s`。Ask、Query 各输出一行 |
-| 维护数列 | 洛谷 P2042 | [Code05_MaintainSequence1.cpp](../cpp/class153/Code05_MaintainSequence1.cpp)、[Code05_MaintainSequence2.cpp](../cpp/class153/Code05_MaintainSequence2.cpp) | 首行 `n m`；第二行 n 个数；接着 m 行 `INSERT` / `DELETE` / `MAKE-SAME` / `REVERSE` / `GET-SUM` / `MAX-SUM`。GET-SUM、MAX-SUM 各输出一行 |
-| 普通有序表（强制在线加强版） | 洛谷 P6136 | [FollowUp1.cpp](../cpp/class153/FollowUp1.cpp)、[FollowUp2.cpp](../cpp/class153/FollowUp2.cpp) | 首行 `n m`；第二行 n 个数；接着 m 行 `op x`（x 已用 `^ lastAns` 加密）。最后输出所有查询答案的异或和 |
-| 提根实验（无 OJ） | 无平台，自测 | [ShowDetail.cpp](../cpp/class153/ShowDetail.cpp) | 无输入。分别造一字型、之字型 1000 长链，打印各自 splay 前后的树高 |
+| 文件 | 原题 | 说明 |
+| --- | --- | --- |
+| [Code01_Splay1.cpp](../cpp/class153/Code01_Splay1.cpp) / [Code01_Splay2.cpp](../cpp/class153/Code01_Splay2.cpp) | [P3369](https://www.luogu.com.cn/problem/P3369) | 六种操作模版；两版逻辑完全相同（2 版是原作者的 C++ 版） |
+| [Code02_FrustratedCashier1.cpp](../cpp/class153/Code02_FrustratedCashier1.cpp) / [Code02_FrustratedCashier2.cpp](../cpp/class153/Code02_FrustratedCashier2.cpp) | [P1486](https://www.luogu.com.cn/problem/P1486) | 全局懒偏移 + 一次砍掉一整棵左子树 |
+| [Code03_LiteraryTree1.cpp](../cpp/class153/Code03_LiteraryTree1.cpp) / [Code03_LiteraryTree2.cpp](../cpp/class153/Code03_LiteraryTree2.cpp) | [P3391](https://www.luogu.com.cn/problem/P3391) | 区间翻转，两个哨兵定区间 |
+| [Code04_Bookcase1.cpp](../cpp/class153/Code04_Bookcase1.cpp) / [Code04_Bookcase2.cpp](../cpp/class153/Code04_Bookcase2.cpp) | [P2596](https://www.luogu.com.cn/problem/P2596) | `pos[]` 直接定位节点，摘下再插入 |
+| [Code05_MaintainSequence1.cpp](../cpp/class153/Code05_MaintainSequence1.cpp) / [Code05_MaintainSequence2.cpp](../cpp/class153/Code05_MaintainSequence2.cpp) | [P2042](https://www.luogu.com.cn/problem/P2042) | 赋值/翻转/区间和/最大子段和，回收站复用节点 |
+| [FollowUp1.cpp](../cpp/class153/FollowUp1.cpp) / [FollowUp2.cpp](../cpp/class153/FollowUp2.cpp) | [P6136](https://www.luogu.com.cn/problem/P6136) | 参数异或上次答案，强制在线 |
+| [ShowDetail.cpp](../cpp/class153/ShowDetail.cpp) | 无（自测） | 一字型/之字型长链提根前后高度 |
+| [tests.cpp](../cpp/class153/tests.cpp) | — | `#define NO_MAIN` 后 include 全部实现，7 组对拍 |
 
-> 每个 `*2.cpp` 对应源 java 里同名的 `*2.java`；那几份 java 全文只有 `package class153;` 和一段
-> **被整体注释掉的 C++ 参考实现**，转写时按它恢复成可编译的第二版，并把原文原样留在文件开头的注释里。
-> 所以 `*1` 用的是 `father / left / right / size` 原名，`*2` 用的是参考稿的 `fa / ls / rs / siz`。
+---
 
-## 题目1 Splay 实现普通有序表（P3369）
+## 一、Code01：Splay 模版——六种操作（P3369）
 
-**题意**：维护一个可重集合，六种操作——加 x（重复算多个）、删 x（只删一个）、查 x 的排名（比 x 小的个数 + 1）、
-查第 x 名的数、查前驱、查后继。操作数 ≤ 10^5，`|x| ≤ 10^7`。
+**关键观察**：Splay 树没有任何平衡因子，**平衡性完全靠「每次操作后提根」这个动作一点点造出来**。所以模版里唯一需要写对的是 `rotate` 和 `splay`，其余操作都是普通 BST 查找 + 收尾时提根。旋转本身只是改几个父子指针再更新 `size`，`up(i) = size[left[i]] + size[right[i]] + 1`。
 
-**思路**：按 key 建搜索树（左 < 头 ≤ 右），**每次插入完把新节点提根，每次查询完把最后访问到的节点提根**。
-提根不是装饰：它把刚访问的路径压平，长链才没有机会一直长下去，势能分析才成立。
+**为什么 `splay` 要带 `goal` 参数**：`splay(i, 0)` 是提根；`splay(i, goal)` 是把 `i` 顶到 `goal` 的直接儿子位置。现在看起来只是模版里多一个参数，但**后面所有区间题（三、四、五）和 LCT 全靠它**——「把 `l-1` 提到根、把 `r+1` 提到 `l-1` 下面」这个套路没有 `goal` 参数根本写不出来。
 
-**关键操作**
+**关键一步**：三种情况用「爷爷是否已到目标」统一判断，不用分三种写：
 
-- `rotate(i)`：i 上升一步。四种指针改动——父的两个儿子之一被换掉、i 的一个儿子过继给父、
-  爷爷的对应儿子改成 i、两个 father 重指；最后 `up(f)`、`up(i)`。
-- `splay(i, goal)`：`while (father[i] != goal)`，若 `father[father[i]] != goal` 就看 i 和父是不是同一侧：
-  同侧先转父（zig-zig），异侧先转自己（zig-zag），然后再转自己一次；`goal == 0` 时顺手 `head = i`。
-- `find(rank)`：按 `size[left[i]]` 找中序第 rank 个节点，**故意不提根**——因为 `remove` 里要用它定位，
-  提了根就把后面的结构搞乱了。
-- `remove(num)`：巧劲在这两行——`kth = rank(num)`，如果 `kth != rank(num + 1)` 说明 num 在树里
-  （排名变了就说明 num+1 的位置被它顶开了）。要删时 `find(kth)` 提根到 i：左空或右空就直接把另一边当头；
-  两边都有就 `find(kth + 1)` 找中序后继 j，`splay(j, i)` 让 j 变成 i 的右儿子（此时 j 必无左子树），
-  再把 i 的左子树整棵挂到 j 左边。
-- 三个查询（rank / pre / post）都用 `last` 记下循环里最后访问的节点，循环结束 `splay(last, 0)`。
-
-**复杂度**：每次操作均摊 O(log n)，空间 O(n)（`MAXN = 100001`）。
-
-**易错点**
-
-- `rotate` 里 `sonf = lr(f)` 必须在动指针**之前**算好；等 `father[f]` 改了再算就判断错边。
-- `add` 里比较写的是 `key[i] <= num` 走右边，等号归右，和「左 < 头 ≤ 右」配套；改成 `<` 会让重复值堆在左边，
-  和 `find` 的 `size[left]+1` 语义打架。
-- `remove` 删完可能是空树（`head == 0`），原 java 还是无条件 `father[head] = 0`，等于把 0 号当普通节点写了一下。
-  这次写进去的值恰好也是 0，不会当场炸，但破坏了「0 号永远是空」的约定；C++ 版加了 `head != 0` 的判断。
-- `find` 返回 0 表示没找到；调用方（`index`、`remove`）都默认它一定找得到，别在空树上查。
-
-**移植要点**：原 java 的 `left / right / size` 和标准库名字撞，所以这个文件**不写 `using namespace std;`**，
-一律显式 `std::`，数组名原样保留。`2` 版换成 `fa / ls / rs / siz`，并把 `rank()` 改名 `getRank()`
-（`std::rank` 在 `<type_traits>` 里有同名模板，避开省事）；主循环写成 `for (i = 0; i < n; i++)`。
-两个版本逻辑一致，`remove` 都加了 `head != 0` 判空。
-
-## 题目2 郁闷的出纳员（P1486）
-
-**题意**：最低薪水 `limit`。四种操作：`I x` 新人入职（`x < limit` 不入职、也不算离职）、`A x` 全员加薪、
-`S x` 全员降薪（降完低于 `limit` 的立刻离职）、`F x` 查第 x 多的工资（人不够打 -1）。
-最后输出整个过程中离职了多少人。
-
-**思路**：**树上不存绝对工资，存相对值**。全局偏移 `change` 记「所有人一共加了多少」，
-节点里存的是 `真实工资 - change`。于是 `A` / `S` 只改一个数，O(1)：
-
-- `I x`：`x >= limit` 才 `enter++`，然后 `add(x - change)`。
-- `A x`：`change += x`；`S x`：`change -= x`，紧接着 `departure()`。
-- `departure()`：门槛换算成相对值 `limit - change - 1`，在树上找「大于它的最小节点」ans
-  （一路 `key[i] > num ? 记 ans 往左 : 往右`）。`ans == 0` 说明全都不够，`head = 0`；
-  否则 `splay(ans, 0)` 把它提根，`left[head] = 0` 一刀切掉整棵左子树，`up(head)`。
-- `F x`：第 x 多 = 第 `size - x + 1` 小，`index(k)` 找出来再加 `change`。
-- 最后输出 `enter - size[head]`：入职过的人数减去还活着的。
-
-**关键点**：`index(x)` 这里写成了非递归的「边找边记 last」，命中时把 `i` 置 0 退出循环，
-最后 `splay(last, 0)`、返回 `key[last]`——和题目1 的 `find + splay` 是同一件事，只是不返回 0 而是直接给值。
-
-**复杂度**：每次操作均摊 O(log n)；`departure` 一次 O(log n)，而每个节点一辈子只会被切掉一次，
-整体仍是 O((n + m) log n)。空间 O(n)（`MAXN = 300001`）。
-
-**易错点**
-
-- 门槛必须是 `limit - change - 1`：题面是「低于 limit 就离职」，所以等于 limit 的得留下。
-- `S` 之后必须立刻 `departure()`；`A` 之后不用（加薪不可能减员）。
-- `F` 判断人数用 `size[head]`（当前人数），不是 `enter`（历史入职数）。
-- `I` 的时候 `x < limit` 的人**既不入树也不计入 enter**，否则最后的离职数会多算。
-
-**移植要点**：原 java 用 Kattio 逐 token 读（操作是字符串），C++ 直接 `cin >> string`。
-同样不写 `using namespace std;`。`2` 版 `F` 分支写成 `else if (op == "F")` 而不是裸 `else`，
-读起来更明确，行为一样。
-
-## 题目3 文艺平衡树（P3391）
-
-**题意**：长度为 n 的序列，初始是 `1..n`；k 次操作，每次把 `[l, r]` 上的数整体翻转；最后输出整个序列。
-`1 ≤ n, k ≤ 10^5`。
-
-**思路**：这是「区间操作」的标准起手式——**按下标建树 + 两头各加一个哨兵 + 把区间夹出来**。
-
-- 建树：`add(0)`、`add(1..n)`、`add(0)`。两个 0 是哨兵，永远不参与翻转，作用是把「区间端点的前一个/后一个」
-  变成永远存在的节点，`find(l-1)`、`find(r+1)` 就不会越界。
-- 翻转 `[l, r]`（传进来的 l、r 已经 +1 映射过）：`i = find(l-1)`，`j = find(r+1)`，`splay(i, 0)`、`splay(j, i)`。
-  此时 j 是 i 的右儿子，**`left[right[head]]` 正好就是 [l, r] 这一段**，对它 `rev ^= 1` 就完事，O(1)。
-- `down(i)`：翻转懒标记——交换左右儿子、把标记异或给两个孩子、清自己的标记。
-- 输出走**迭代中序**（显式栈 `sta[]`），因为一路要 `down` 才能保证顺序对。
-
-**关键点**：这棵树已经**不是按 key 排序**了，是按**位置（中序）**。所以 `find(rank)` 必须一路 `down(i)`，
-不然左右儿子是翻转前的旧结构，找出来的「第 rank 个」就是错的。
-
-**复杂度**：每次翻转均摊 O(log n)，输出 O(n)，空间 O(n)（`MAXN = 100005`）。
-
-**易错点**
-
-- `find` 里忘了 `down` 是这个题最典型的错：`size` 不受翻转影响，所以**代码不会崩、排名也不越界**，
-  但走到的是反的子树，答案静默错掉。
-- 翻转整段只打标记，不要真去递归交换（那是 O(区间长)）。
-- 输出要掐掉两个哨兵：main 里从 `ans[2]` 打到 `ans[ai-1]`。
-- `add` 是「追加到最右」的写法（`right[head] = cnt` 再 splay），前提是插入顺序就是 1..n，别拿它去乱插。
-
-**移植要点**：原 java 的 `boolean[] reverse` 和同名方法 `reverse` 在 C++ 里不能共存（还和 `std::reverse` 撞名），
-数组改名 `rev`、方法名保留；`int[] stack` 和 `std::stack` 撞名，改名 `sta`。原 java 里递归版 `inorder` 被注释掉了，
-C++ 版两个都留着（注释写明递归有爆栈风险），main 调迭代版。
-
-## 题目4 书架（P2596）
-
-**题意**：一个 1..n 的排列，五种操作：`Top s` 把 s 挪到最左、`Bottom s` 挪到最右、
-`Insert s t` 把 s 挪到 `rank + t` 的位置（t 可正可负）、`Ask s` 问 s 左边有多少个数、`Query s` 问第 s 位是谁。
-保证操作合法。`1 ≤ n, m ≤ 80000`。
-
-**思路**：还是按位置建树 + 两头哨兵，但多了一个关键数组 **`pos[s]`：数字 s 在树里的节点编号**。
-有了它，所有「以 s 为主体」的操作都不用先查排名，O(1) 就能定位到节点。
-
-- `ask(s)`：`i = pos[s]`，`splay(i, 0)`，返回 `size[left[i]]`——提到根后左子树就是所有「排在它前面」的数字。
-- `query(s)`：`find(s)` + splay + 返回 `num`。
-- `move(a, b)`：把**位置 a** 的节点搬到**位置 b**（b 是目标位置，不是偏移量）。
-  先从原位置夹出来：`find(a-1)`、`find(a+1)`，splay l 到根、r 到 l 下面，`left[r]` 就是 a 那个单节点子树，
-  摘下来（`left[r] = 0` 并 `up` 两层）；再到新位置：`find(b-1)`、`find(b)`，splay 之后把它挂成 `left[r]`，
-  `father[i] = r`，再 `up` 两层。
-- main 里五种操作统一先 `rank = ask(s) + 1`（1-based 位置），然后：
-  `Top = move(rank, 2)`（2 是最左的**真实**位置，1 是左哨兵）、`Bottom = move(rank, n-1)`、
-  `Insert = move(rank, rank + t)`、`Ask` 输出 `rank - 2`、`Query` 输出 `query(s + 1)`。
-
-**复杂度**：每次 O(log n) 均摊，空间 O(n)（`MAXN = 80005`）。
-
-**易错点**
-
-- `pos[]` 只在 `add` 时写一次就够了：`move` 只改指针、不改节点编号，所以映射一直有效。
-- `Ask` 的输出是 `rank - 2`：`rank = ask + 1` 是 1-based 位置，而 1 号位被左哨兵占了，
-  所以「左边有几个真实数字」= 位置 - 2，不是 -1。
-- `Insert` 的 t 是**偏移**，`Bottom` / `Top` 传的 b 是**绝对位置**，两种语义别混。
-- n == 1 时 `Insert s 1` 会让 b 落到哨兵上，`find(b)` 返回 0，`splay(0, ...)` 里 `father[0]` 自成环、
-  循环退不出来。题面保证合法，C++ 版还是在 `move` 开头加了 `a/b ∈ [2, total-1]` 的防御（越界就只把 a 提根，
-  不搬），java 原版没有这段。
-
-**移植要点**：`move` 和 `std::move` 同名、`left / right / size` 和标准库撞名，所以不写 `using namespace std;`。
-`2` 版换成 `fa / ls / rs / siz`，防御那段两版都有。
-
-## 题目5 维护数列（P2042）
-
-**题意**：一个数列，六种操作：`INSERT posi tot ...`（在 posi 后面插 tot 个数）、`DELETE posi tot`、
-`MAKE-SAME posi tot c`（区间赋成 c）、`REVERSE posi tot`（区间翻转）、`GET-SUM posi tot`、
-`MAX-SUM`（整个数列的**非空**子数组最大和）。任何时刻数列里最多 5×10^5 个数，但插入总数很大，
-所以**总空间必须和「当前数量」有关**，不能按插入总数开节点。
-
-**思路**：区间操作的完全体。框架和题目3 一样（按位置建树 + 两头哨兵 + 夹出区间），
-多的是**每个节点维护四个区间信息 + 两套懒标记 + 一个回收池**。
-
-**状态定义**
-
-- `sum[i]`：区间和。
-- `pre[i]`：前缀最大和（**可以为空**，所以最小是 0）。
-- `suf[i]`：后缀最大和（可以为空）。
-- `all[i]`：子数组最大和（**不能为空**）。
-- `update[i] / change[i]`：区间赋值懒标记；`rev[i]`：区间翻转懒标记。
-- `space[] + si`：节点编号池。`si` 从 `MAXN-1` 往下发，删除时把整棵子树的编号还回去。
-- `arr[]`：待插入的数先读进来，`build` 再按中位递归建一棵尽量平衡的树。
-
-**关键操作**
-
-```
-up(i):
-  size[i] = size[l] + size[r] + 1
-  sum[i]  = sum[l] + sum[r] + num[i]
-  all[i]  = max(all[l], all[r], suf[l] + num[i] + pre[r])
-  pre[i]  = max(pre[l], sum[l] + num[i] + pre[r])
-  suf[i]  = max(suf[r], suf[l] + num[i] + sum[r])
-
-setValue(i, v):  sum = size*v; all = max(sum, v); pre = suf = max(sum, 0); update = true; change = v
-setReverse(i):  交换 pre / suf；rev ^= 1
-down(i):        先下发赋值（左右儿子都 setValue），再下发翻转（交换左右儿子 + setReverse 两个孩子）
+```cpp
+// splay(i, goal)：把 i 反复上旋，直到父亲是 goal；goal == 0 即提根
+int f = father[i], g = father[f];
+while (f != goal) {
+    if (g != goal) {
+        if (lr(i) == lr(f)) rotate(f);   // zig-zig，父亲先上
+        else rotate(i);                  // zig-zag，自己先上
+    }
+    rotate(i);
+    f = father[i]; g = father[f];
+}
+if (goal == 0) head = i;
 ```
 
-- **夹区间**：`l = find(posi-1)`、`r = find(posi+tot)`，`splay(l, 0)`、`splay(r, l)`，
-  此时 `left[r]` 就是 `[posi, posi+tot-1]` 这一段。五种区间操作都套这个壳。
-- **INSERT**：把 tot 个数读进 `arr[1..tot]`，`build(1, tot)` 建好整棵子树，直接挂到 `left[r]` 上。
-  不要一个一个 `add`——那样是 tot 次 O(log n) 而且可能退化成链。
-- **DELETE**：`recycle(left[r])` 把编号全还回 `space`，再 `left[r] = 0`。
-- **MAX-SUM**：`all[head]`。
-- `all[0] = -INF`（其余数组 0），配合两个 `-INF` 哨兵，才能保证「非空」这个约束在跨区间合并时不出错。
+`rotate(int i)` 里判断方向不要写两套 if，用 `lr(i) = (right[father[i]] == i) ? 1 : 0`：右儿子就 `right[f] = left[i]`、`left[i] = f`，左儿子反过来；再按 `sonf` 把 `i` 挂到爷爷 `g` 上（`g != 0` 才挂），最后 `up(f); up(i);`。
 
-**复杂度**：每次 O(log n) 均摊；`build` O(tot)；`recycle` O(子树大小)，但每个节点只被回收一次，
-均摊下来总 O(节点数)。空间 O(5×10^5)（`MAXN = 500005`）。
+**状态与不变量**：`add` 里相等的数一律往右走（`if (key[i] <= num) i = right[i];`），于是全树满足 **左子树 < 根 ≤ 右子树**；`rank(num)` 用 `if (key[i] >= num) 往左 else 累加 size[left]+1 往右`，两边正好对上。
 
-**易错点**
+**边界与易错**：
+- **删除前必须先确认这个数存在**：`int kth = rank(num); if (kth != rank(num + 1))` —— `rank(num)` 和 `rank(num+1)` 相等就说明没有 `num`，直接返回。不判这一下会把「排名第 kth 的数」当成 `num` 删掉，模版题以外会静默错。
+- **删两个孩子的节点**：先把第 `kth` 名（就是要删的 `num`）提到根 `i`，再把第 `kth+1` 名 `j` 提到 `i` 下面（`splay(j, i)`），于是 `i` 的左子树整块挂到 `left[j]` 上，最后 `head = j`。
+- 收尾一定要 `if (head != 0) father[head] = 0;`。原来 Java 版无条件写 `father[head] = 0`，删成空树时写的是 `father[0] = 0`——单次运行无害，但**这是唯一一处会写脏 0 号位的地方**，如果后续代码出现 `splay(0, ...)` 就会死循环。C++ 版加了 `if`。
+- `remove` 里必须先 `int i = find(kth)` 再 `splay(i, 0)`：此时 `i` 就是 `num` 的节点，**不要**用 `find(num)` 那种「走到空」的写法。
 
-- `all[0] = -INF` 一定要在初始化里设，否则空子树会贡献 0，`MAX-SUM` 在「全是负数」时错答 0。
-- `setValue` 里是 `all = max(sum, v)`（= `max(size*v, v)`），不能只写 `sum`：`v` 为负时整段都选不了，只能选一个。
-- 区间赋值会覆盖数值，但**不要顺手把 `rev` 清掉**——结构上还翻着呢；`down` 里赋值在前、翻转在后。
-- **翻转不改变 `all`**，只交换 `pre / suf`；顺手把 `all` 也换或重算属于白费。
-- `DELETE` 必须回收编号，不然按插入总数开节点会爆内存；`recycle` 原 java 是递归（删长链直接爆栈），
-  C++ 改成显式栈 `stk[]`。
-- 方法名 `delete` 是 C++ 关键字 → 改名 `remove`。
-- main 里 `posi` 要 `+1`（左哨兵偏移），`arr[1]`、`arr[n+2]` 是 `-INF` 哨兵。
+**自测**：输入
 
-**移植要点**：原 java 的 `FastReader / FastWriter` 是纯 IO 包装，C++ 用 `cin / cout` 加解绑代替，没有逐行搬。
-`boolean[] reverse` → `rev`，`delete` → `remove`，`recycle` 递归 → 迭代。整套结构的初始化叫 `initAll()`
-而不是 `init()`，因为「发一个节点」的方法已经叫 `init(int val)` 了（名字保留原样）；
-`initAll` 还要复位 `space`、`si`、`head` 和 `all[0]`，否则 tests 里不能反复跑。
+```
+6
+1 5
+1 3
+3 5
+4 2
+5 4
+6 4
+```
 
-## 题目6 强制在线加强版（P6136）
+预期 `2 5 3 5`：`rank(5)=2`；第 2 小是 5；4 的前驱 3；4 的后继 5。**本次已运行，输出 `2 5 3 5`，两版一致。** 这组能抓到「相等往左走」的错误（排名会算成 1）和「`splay(last,0)` 写成 `splay(i,0)`」的错误（前驱后继退化成 0）。
 
-**题意**：和题目1 一样的六种操作，但输入被异或加密：真实参数是 `x ^ lastAns`（`lastAns` 是上一次查询类操作的答案）。
-最后不打印每个答案，而是打印**所有查询答案的异或和**。数据规模更大（`MAXN = 2000001`）。
+**复杂度**：单次操作均摊 O(log n)（势能分析，不是最坏 O(log n)），空间 O(n)。
 
-**思路**：代码就是题目1 的模版，只改两处——读进来先 `x ^= lastAns`；查询时 `lastAns = 答案`，同时 `ans ^= lastAns`。
-插入、删除不更新 `lastAns`。
+---
 
-**关键点**：加了这个加密，就**不能离线**了（不能先把所有操作读进来排序、也不能用需要预读的结构），
-这也是这道题存在的意义——逼你用真正的在线平衡树。C++ 里 `cin` 直接读就行，原 java 那套 `StreamTokenizer` 不必移植。
+## 二、Code02：郁闷的出纳员（P1486）
 
-**复杂度**：均摊 O(log n) per op，空间 O(n)。
+**关键观察**：全局加/减**不进树**。用一个 `change` 变量当懒偏移，树里存**相对工资** `工资 - change`；判断「谁该走」也用相对值：`limit - change - 1`，所有相对值 ≤ 它的员工一起离职。
 
-**易错点**
+**关键一步**：一次 splay 就能砍掉一整棵子树——因为「离职的人」在有序表里恰好是一段前缀：
 
-- `x ^ lastAns` 必须在**用之前**做，且只能用上一轮的答案（这一轮的答案算出来之后才更新）。
-- 只有 3/4/5/6 更新 `lastAns`；1/2 不是查询。
-- 最终输出是异或和，不是最后一个答案。
+```cpp
+static void departure() {
+    int num = limit - change - 1;          // 相对值 <= num 的都留不住
+    int ans = 0;
+    for (int i = head; i != 0;) {          // 找「比 num 大的最小值」
+        if (key[i] > num) { ans = i; i = left[i]; } else i = right[i];
+    }
+    if (ans == 0) head = 0;                // 全军覆没
+    else { splay(ans, 0); left[head] = 0; up(head); }
+}
+```
 
-**移植要点**：`2` 版沿用 `fa / ls / rs / siz`，`rank()` 叫 `getRank()`；两个版本都对 `remove` 加了删空判空。
-原注释说「这个文件课上没有讲」，所以它是模版的加强练习，不是新算法。
+`splay(ans, 0)` 之后，比它小的全在左子树里，把 `left[head]` 置 0 再 `up(head)` 就删完了——**不用一个个删**。
 
-## 题目7 提根实验（ShowDetail，无 OJ）
+**边界与易错**：
+- `I x` 只有 `x >= limit` 才入表，并且 `enter++` 也在这层 if 里面。**入职时就低于下限的人不算员工**，所以最后打印的离职人数是 `enter - size[head]`，不是 `enter` 减去别的什么。
+- 树里存相对值，`F x` 必须 `index(...) + change` 还原；`index` 里算的是第 `size[head] - x + 1` 小（第 x 大）。
+- `departure` 找的是「**大于** `num` 的最小值」，判断写成 `key[i] > num`。写成 `>=` 会把 `limit - change - 1` 这个恰好留下的人踢掉。
+- `index(int x)` 用非递归下降（`size[left[i]] >= x` 往左、`< x` 减去左半边+1 往右、否则 `i = 0`），最后 `splay(last, 0); return key[last];`，这样 `last` 不会变成 0。
 
-**题意**：无输入。造两种 1000 个节点的长链——**一字型**（每个节点只有右儿子）和**之字型**（左右交替往下），
-各自把最下方的节点 splay 到根，打印前后的树高。
+**自测**：输入
 
-**思路**：`build1` 顺着编号一路挂右儿子，`size[cnt] = r - i + 1` 直接手算（链上每个节点右边还剩多少个）；
-`build2` 递归造之字：当前左端点当根，右端点当根的右儿子，中间的 `[l+1, r-1]` 递归挂到右端点的左边。
-`splay(cnt, 0)` 把最后一个节点（也就是最深的那个）提根，`height` 递归量高度。
+```
+5 30
+I 30
+I 40
+S 10
+F 1
+F 2
+```
 
-**复杂度**：构造 O(n)，一次 splay 是 O(n) 次旋转（均摊视角下这种单次操作是 O(log n) 摊还，但单看这一次是 O(n)），
-量高度 O(n)。
+预期 `30`、`-1`、`1`：30 入表→40 入表→降 10 后 30 变成相对值 20 但实际 20，低于下限被踢→第 1 大是 30→第 2 大不存在→共入职 2 人、剩 1 人。**本次已运行，输出 `30 -1 1`，两版一致。**
 
-**实测结果**（本次运行 `ShowDetail.exe`）：一字型 1000 → **502**，之字型 1000 → **501**。正好对上 PPT 那句
-「不管什么样的长链，底层节点提根到头节点后，长链高度几乎会减少一半」。
+**复杂度**：每次操作 O(log n)，`departure` 一次也是 O(log n)（不管踢掉多少人），总计 O(m log n)。
 
-**易错点**：`build2` 里 `up` 的顺序是先子后父（先 `up(c)` 再 `up(h)`）；`splay(cnt, 0)` 依赖「最下方节点是最后分配的编号」，
-换成别的构造方式这个前提就没了。
+---
 
-**移植要点**：无输入输出格式；`left / right / size` 撞名，同样不写 `using namespace std;`。
+## 三、Code03：文艺平衡树——区间翻转（P3391）
 
-## C++ 移植要点（与原 Java 的关键差异）
+**关键观察**：把序列按下标建成平衡树（中序 = 数组），一个区间的操作就能变成「**子树操作**」。关键是**两个哨兵**：`add(0)` 放一个 0 在头上、`add(0)` 再放一个在尾上（值任意，只用它的位置）。有了哨兵，`[l, r]` 永远对应 `(l-1, r+1)` 这一段中序。
 
-- **类内静态数组**统一写成 `static const int MAXN = ...` + `inline static 类型 arr[MAXN]`，不再写类外定义；
-  `head / cnt / si / change / enter` 这类全局状态也用 `inline static`，这样 `tests.cpp` 能直接读写 `T::head`、`T::size[i]`
-  （原 java 是 `public static`）。
-- **`#ifndef NO_MAIN` 包住 main**：13 个文件都要能被 `tests.cpp` 用 `#define NO_MAIN` + `#include` 进来；
-  除 ShowDetail 之外的 12 个都保留洛谷 ACM 输入，ShowDetail 保留「跑实验」的 main。
-- **名字冲突是本集最大的移植工作量**，一共六处：`left / right / size`（跟 `std::left` 之类以及成员同名）、
-  `reverse`（跟 `std::reverse` 撞，而且 java 里 `boolean[] reverse` 和同名方法能共存、C++ 不能）、
-  `stack`（跟 `std::stack`）、`move`（跟 `std::move`）、`delete`（C++ 关键字）、`rank`（跟 `std::rank`）。
-  处理办法统一是：**不写 `using namespace std;`，数组改名 `rev / sta`，方法改名 `remove / getRank`**。
-- **IO**：原 java 的 `Kattio / StreamTokenizer / FastReader + FastWriter` 都是纯包装，C++ 用
-  `ios::sync_with_stdio(false); cin.tie(nullptr);` 代替，不逐行移植。
-- **递归爆栈**：Code05 的 `recycle`（删长链，深度能到 5×10^5）和 Code03 的 `inorder`（中序输出）都改成
-  **显式数组栈迭代**；Code03 的递归版 `inorder` 保留在文件里但 main 不调。
-- **顺手修掉的 java bug**：Code01 / FollowUp 的 `remove` 在删空时 `head == 0`，原 java 无条件
-  `father[head] = 0` 会把 0 号哨兵写脏，C++ 加了 `if (head != 0)`。
-- **防御性代码**：Code04 的 `move` 加了 `a / b` 落在哨兵上的越界判断（n == 1 执行 Insert 会触发），
-  java 原版没有，属于「题目保证合法但加上更安心」。
-- **可重复运行**：每个文件都有 `init()` / `initAll()`，把数组和 `head / cnt / si` 复位；
-  Code05 的 `initAll` 额外复位 `space` 和 `all[0] = -INF`，不然 tests 第二轮就错。
+**关键一步**：三步把区间隔离成一棵子树，然后在根上打翻转标记：
 
-## 正确性验证（如实写）
+```cpp
+static void reverse(int l, int r) {          // 序列里的 l..r
+    int i = find(l - 1);      // 左哨兵位置
+    int j = find(r + 1);
+    splay(i, 0); splay(j, i);
+    rev[left[right[head]]] ^= 1;             // 隔离出来的正是这棵子树
+}
+```
 
-运行环境：目录里已经有编好的 `tests.exe`（`#define NO_MAIN` 后把 13 个 cpp 全部 `#include` 进来）。
-本次直接运行 `.\tests.exe`：输出 `all pass`，退出码 0，耗时约 1.5 秒。它做的 7 组事：
+`splay(j, i)` 之后，`left[right[head]]` 就是 `(i, j)` 之间全部节点，正好是 `[l, r]`。
 
-1. Code01 两版六种操作 vs `std::multiset`：200 轮随机 + 样例 + 1e5 全等边界。
-2. Code02 两版 vs 暴力 `vector` 模拟：120 轮随机 + 「全员离职」边界。
-3. Code03 两版 vs `std::reverse`：150 轮随机 + 样例 + 2e3 + 1e5 边界。
-4. Code04 两版五种操作 vs 暴力排列：150 轮随机 + 样例手算。
-5. Code05 两版 vs 暴力 `vector` + Kadane：120 轮随机 + 官方样例 + 5e4 规模。
-6. FollowUp 两版（含异或加密）vs `std::multiset`：60 轮 + 1e5 全等。
-7. ShowDetail 两种长链提根高度实验（断言高度显著变小）。
+**边界与易错**：
+- **`find(rank)` 下降前必须 `down(i)`**。翻转不改变 `size`，所以漏掉 `down` 不会崩、也不会算错大小，只是**走进还没交换过的左右子树**——这类 bug 只有小样例对拍才能发现。
+- `down(i)` 只做三件事：给两个孩子翻转标记取反、交换自己的左右儿子、清掉自己的标记；**不要**在这里动 `size`。
+- `add` 只写「挂到最右边」是刻意的：插入顺序就是 1..n 递增，所以右链插入 + `splay(cnt,0)` 天然合法，省掉了通用插入的分支。
+- 输出循环要从 `2` 到 `ai-1`，把首尾两个哨兵跳过（`ai` 是最后输出位置的下标）。
 
-另外单独跑了 `ShowDetail.exe`，实测 1000 → 502 / 1000 → 501。
+**自测**：输入
 
-**如实说明**：本机 PATH 里没有 `g++`，所以这次**没有重新编译**，跑的是仓库里已有的 `tests.exe`；
-「13 个 cpp 都能 `-c` 过、`-Wall` 无警告」这类结论这次没有重新验证，只验证了产物行为和源码内容。
-Code01/02/03/04/05/FollowUp 的 `*1` 与 `*2` 逻辑一致，个别写法不同（Code05 的 `splay` 把 `f / g` 挪进循环、
-Code02 的 `F` 分支写成 `else if`），不是算法差异。
+```
+5 3
+1 3
+2 4
+1 5
+```
 
-## 本集小结
+手推：`12345` → 翻[1,3] `32145` → 翻[2,4] `34125` → 翻[1,5] `52143`。预期 `5 2 1 4 3`。**本次已运行，输出 `5 2 1 4 3`，两版一致。**
 
-- Splay 的全部内容是**提根**：zig / zig-zig / zig-zag 三种情况，加一个 `goal` 参数就能「提到某个节点下面」，
-  这也是它后面能撑起 Link-Cut Tree 的原因。
-- **每次操作都要提根**，包括查询。这不是优化，是正确性/复杂度的一部分——否则长链不缩，均摊 O(log n) 不成立。
-- 当**有序表**用：靠 `key` 排序 + `size` 找第 k 名，删除靠 `rank(num)` 和 `rank(num+1)` 对比判断存在性。
-- 当**区间结构**用：靠**位置**（中序）排序，两头加哨兵，`splay(l-1)` + `splay(r+1, l-1)` 夹出区间，
-  然后一个懒标记解决翻转（题目3、4），或者四个区间信息 + 赋值/翻转两套标记解决维护数列（题目5）。
-- 区间题的懒标记和线段树一个套路，只有一条额外规矩：**`find` 一路都要 `down`**，否则结构是旧的。
-- 工程上两个坑：`delete / move / reverse / stack / left / right / size / rank` 一堆名字和 C++ 撞；
-  递归在这个结构上不安全（提根只让长链「变短」，没保证「没有长链」），回收和遍历都改迭代。
-- 大势上 Splay 可以被 FHQ Treap 替代（本集所有题都能），它的独门价值在 LCT。
+**复杂度**：建树 O(n)（右链 + 提根），每次翻转 O(log n)，总计 O((n+m) log n)，空间 O(n)。
+
+---
+
+## 四、Code04：书架——按下标搬运（P2596）
+
+**关键观察**：这题要在「按值/按编号」和「按位置」两种视角之间来回跳。`pos[s]` 存**数字 s 对应的节点编号**（只在 `add` 时写一次，之后永不失效，因为搬动只改指针不改节点编号），于是查询排名变成「拿节点编号 → `splay` 到根 → `size[left[i]]`」。
+
+**关键一步**：`move(a, b)` 就是「先摘下第 a 个，再插到第 b 个位置前」，两次 splay 各做完一件事：
+
+```cpp
+// 摘：l=第 a-1 名，r=第 a+1 名，中间那棵就是第 a 个
+int l = find(a - 1), r = find(a + 1);
+splay(l, 0); splay(r, l); int i = left[r]; left[r] = 0; up(r); up(l);
+// 插：l=第 b-1 名，r=第 b 名，中间空位挂上去
+l = find(b - 1); r = find(b);
+splay(l, 0); splay(r, l); left[r] = i; father[i] = r; up(r); up(l);
+```
+
+**边界与易错**：
+- `move` 的第二个参数 `b` 是**绝对位置**，不是偏移。`Insert s t` 传的是 `rank + t`，`t` 可以为负（表示往前挪）。
+- 因为插了头尾两个哨兵（`add(0)`、`add(n+1)`）并把 `n` 改成 `n+2`，合法位置是 `2 .. n+1`，所以 `move` 里的守卫是 `a < 2 || a > total-1 || b < 2 || b > total-1`。
+- 这个守卫不是装饰：`n = 1` 时 `Insert s 1` 会让 `b == total`，`find(b)` 返回 0，接着 `splay(0, ...)` 在 `father[0]` 上**死循环**。守卫里如果 `a` 合法仍然 `splay(find(a),0)`，是为了保持均摊复杂度的摊还记账。
+- `Ask` 输出 `rank - 2`、`Query s` 查第 `s+1` 小，都是减掉前面那个哨兵。
+
+**自测**：输入
+
+```
+3 5
+1 2 3
+Ask 2
+Top 3
+Query 1
+Ask 1
+Query 3
+```
+
+手推：`[1,2,3]` → 2 前面有 1 个数 → 把 3 提到最前 `[3,1,2]` → 第 1 个是 3 → 1 前面有 1 个数 → 第 3 个是 2。预期 `1 3 1 2`。**本次已运行，输出 `1 3 1 2`，两版一致。**
+
+**复杂度**：每次操作两次 splay，均摊 O(log n)，总计 O((n+m) log n)。
+
+---
+
+## 五、Code05：维护数列——全套懒更新（P2042）
+
+**关键观察**：这是 Splay 当区间结构的「满配」形态——一个节点同时维护 **5 个聚合量**和 **2 个懒标记**：
+
+| 量 | 含义 | 合并（`up`） |
+| --- | --- | --- |
+| `size` | 子树大小 | `size[l]+size[r]+1` |
+| `sum` | 子树和 | `sum[l]+sum[r]+num[i]` |
+| `pre` | 最大前缀和（可为空） | `max(pre[l], sum[l]+num[i]+pre[r])` |
+| `suf` | 最大后缀和（可为空） | `max(suf[r], suf[l]+num[i]+sum[r])` |
+| `all` | 最大子段和（不可空） | `max({all[l], all[r], suf[l]+num[i]+pre[r]})` |
+
+`pre/suf` 允许空所以和 0 取 max，`all` 不允许空所以 `all[0] = -INF`。**最大子段和 = 左儿子 / 右儿子 / 跨根** 三选一，这就是全部。
+
+**关键一步**：赋值标记能**覆盖**一切，所以它必须能一次性重算全部量；翻转只交换 `pre/suf`：
+
+```cpp
+static void setValue(int i, int val) {
+    update[i] = true; change[i] = val; num[i] = val;
+    sum[i] = size[i] * val;
+    all[i] = max(sum[i], val);              // 不能写成 max(sum[i], 0)
+    pre[i] = suf[i] = max(sum[i], 0);
+}
+static void setReverse(int i) { swap(pre[i], suf[i]); rev[i] ^= 1; }   // all、sum 不变
+static void down(int i) {                    // 先推赋值，再推翻转
+    if (update[i]) { setValue(left[i], change[i]); setValue(right[i], change[i]); update[i] = false; }
+    if (rev[i]) { setReverse(left[i]); setReverse(right[i]); swap(left[i], right[i]); rev[i] = false; }
+}
+```
+
+**边界与易错**：
+- `setValue` 里 `all[i] = max(sum[i], val)` 是**必须的**：全负时最大子段和就是最大的那个单点，不能是 `0`。
+- 回收站：`MAXN = 500005`，`space[]` 从 `MAXN-1` 往下降。原 Java 的 `recycle` 用递归前序，5×10⁵ 会爆栈，C++ 版改成显式栈迭代。删掉的节点必须全部回收，否则多次 `DELETE`/`INSERT` 会把池子用光。
+- `insert(rank, n)` 里 `rank == 0` 要特判成 `head = build(1, n)`，否则 `find(0)` 拿到 0。
+- `remove/reset/reverse/querySum` 共用同一个壳：`l = find(rank-1); r = find(rank+n); splay(l,0); splay(r,l);` 中间那棵就是 `[rank, rank+n-1]`。
+- 本集 C++ 版把「整体重置」命名成 `initAll()`，与建单点的 `init(int val)` 区分开。
+- `MAX-SUM` 直接打印 `all[head]`；哨兵 `-INF` 参与不了 `all` 的 max（`-INF` 够小），但 `pre/suf` 会被 `max(...,0)` 抹平。
+- `posi+1` 的偏移：所有操作给的 `posi` 都是相对真实序列，树里多了头哨兵，所以调用前统一 `+1`。
+
+**自测**：洛谷 P2042 官方样例（9 个数、8 次操作）：
+
+```
+9 8
+2 -6 3 5 1 -5 -3 6 3
+GET-SUM 5 4
+MAX-SUM
+INSERT 8 3 -5 7 2
+DELETE 12 1
+MAKE-SAME 3 3 2
+REVERSE 3 6
+GET-SUM 5 4
+MAX-SUM
+```
+
+**本次已运行，输出 `-1 / 10 / 1 / 10`，两版一致**，与官方答案相同。这组样例同时压到赋值（`MAKE-SAME` 后全段变 2）、翻转、以及全负数段的最大子段和。
+
+**复杂度**：单次 O(log n)，`INSERT` 的 `build` 是 O(tot)，`MAX-SUM` 是 O(1)；空间与「当前序列长度 + 池子」有关，题目要求用总空间与该数量有关，因此必须回收。
+
+---
+
+## 六、FollowUp：强制在线的平衡树（P6136）
+
+**关键观察**：和 Code01 是同一棵 Splay，差别只在输入被加密：**只有会产生答案的四种操作**（排名、第 k 小、前驱、后继）把参数按 `^ lastAns` 解密，插入和删除的参数仍然以加密形式给出——也就是说加解密规则是「每个参数都有自己的含义」，不能一刀切。
+
+**关键一步**：
+
+```cpp
+int lastAns = 0, ans = 0;
+// 3/4/5/6：x ^= lastAns; 算出答案 → lastAns = 答案; ans ^= lastAns;
+// 1/2  ：x ^= lastAns;（只解密，不更新 lastAns）
+// 最后打印 ans
+```
+
+**边界与易错**：
+- 题目要求输出**所有答案的异或和**（不是每个答案），所以 `ans` 要一路异或下来。
+- `x ^ lastAns` 必须在**用之前**做，且 `lastAns` 用的是「上一个查询的答案」，不是「当前这次」。
+- `MAXN` 取 2000001（沿用原作者写法），实际 n、m ≤ 10⁵，多开的代价只是静态内存。
+- 因为离线做法完全失效（答案依赖前一个答案），这题是「Splay 必须在线的能力」的直接考点。
+
+**自测**：`n=1, m=2`，数组 `{5}`，两次 `3 5`：第一次 `rank(5)=1` → `lastAns=1, ans=1`；第二次输入解密成 `5^1=4` → `rank(4)=1` → `lastAns=1, ans=1^1=0`。预期 `0`。**本次已运行，输出 `0`，两版一致。**
+
+**复杂度**：O((n+m) log n)。
+
+---
+
+## 七、ShowDetail：提根到底把长链缩短了多少
+
+**关键观察**：这是课上那个实验，回答「**为什么每次操作都要 splay**」。造两条 1000 个节点的病态树——**一字型**（纯左链 / 纯右链）和**之字型**（一路锯齿），把最底下的节点提根，量提根前后的高度。
+
+**关键一步**：`build1(l, r)` 造一字型（顺便手写 `size[cnt] = r - i + 1`，因为链的子树大小可以直接算）；`build2(l, r, fa)` 造之字型（以 `l` 为根、`r` 为它的右儿子，递归 `[l+1, r-1]` 挂到右儿子的左儿子上，递归回来 `up` 两次）。
+
+**边界与易错**：
+- 这只是实验程序，`height` 用递归没问题（深度 1000）。但真实数据 10⁵ 的链上，**递归建树/递归 `splay` 会爆栈**，所以模版里 `splay` 写的是循环。
+- 实验结论要读对：提根之后高度从 1000 降到约 500，只是**掉到 O(log n) 量级的一半左右**，不是变成完全平衡树。所以「Splay 单次最坏仍然 O(n)」这个事实成立，靠的是**均摊**。
+
+**自测**：无输入。**本次已运行**，实际输出：一字型链长 1000 → 提根后高度 **502**；之字型链长 1000 → 提根后高度 **501**。
+
+**复杂度**：实验本身 O(n log n)；单次提根最坏 O(n)，n 次操作均摊 O(n log n)。
+
+---
+
+## Java 与 C++ 的差异（只列会影响写错的）
+
+| 点 | 说明 |
+| --- | --- |
+| 静态数组 | 每个 `struct` 一套 `inline static int key[MAXN]`，7 个版本能在同一个 `tests.cpp` 里一起 include |
+| 字段重命名 | 原 Java 的 `boolean[] reverse` → `rev[]`、`int[] stack` → `sta[]`（避开 `std::reverse` / `std::stack`）；`insert`/`delete` 是 C++ 关键字，方法名改成 `insert`/`remove`（`insert` 作成员函数名合法） |
+| 重载 | `Code05` 里「重置」改名 `initAll()`，和建单点的 `init(int val)` 并存 |
+| 0 号位 | 原 Java 无条件 `father[head] = 0`，C++ 版统一加 `if (head != 0)`，不写脏 0 号位 |
+| 递归改迭代 | `recycle`（回收 5×10⁵ 节点）、`inorder`、`index` 全部改显式栈或循环，Windows 1MB 栈顶不住 |
+| 数组大小 | 全部沿用原值（100001 / 300001 / 100005 / 80005 / 500005 / 2000001），1-based |
+
+<details>
+<summary>编译、自测与验证记录（点开）</summary>
+
+- 编译：`$env:TMP="$PWD\tmpdir\tmp"; ../toolchain/w64devkit/bin/g++.exe -std=c++17 -O2 -Wall <file> -o tmpdir\b153\<name>.exe`
+  - 本集 13 个实现文件全部 **0 error、0 warning**（`Code01_Splay1/2`、`Code02_FrustratedCashier1/2`、`Code03_LiteraryTree1/2`、`Code04_Bookcase1/2`、`Code05_MaintainSequence1/2`、`FollowUp1/2`、`ShowDetail`）。
+  - `tests.cpp` 需要 `"-Wl,--stack,268435456"` 才能跑（里面 include 了递归版 `inorder`/`height`），编译 0 error、0 warning。
+- `tests.cpp` 本次实跑（3.2 s）原样输出：
+  ```
+  class153 Splay 树全家桶：开始对拍
+  [1] Code01_Splay1/2 六种操作 vs multiset（200 轮随机 + 样例 + 1e5 全等边界） ok
+  [2] Code02_FrustratedCashier1/2 出纳员 vs 暴力（120 轮随机 + 全员离职边界） ok
+  [3] Code03_LiteraryTree1/2 区间翻转 vs std::reverse（150 轮 + 样例 + 2e3 + 1e5 边界） ok
+  [4] Code04_Bookcase1/2 书架五种操作 vs 暴力排列（150 轮随机 + 样例手算） ok
+  [5] Code05_MaintainSequence1/2 维护数列 vs 暴力（120 轮 + 官方样例 + 5e4 规模） ok
+  [6] FollowUp1/2 强制在线六操作 vs multiset（60 轮 + 1e5 全等边界） ok
+  [7] ShowDetail 一字型 / 之字型长链提根高度实验 ok
+  all pass
+  ```
+- main 实跑（每个都跑 1 版和 2 版，两次输出逐字节相同）：
+  - `Code01`：`2 5 3 5`
+  - `Code02`：`30`、`-1`、`1`
+  - `Code03`：`5 2 1 4 3`
+  - `Code04`：`1`、`3`、`1`、`2`
+  - `Code05`（P2042 官方样例）：`-1`、`10`、`1`、`10`
+  - `FollowUp1`：`0`
+  - `ShowDetail`：一字型 1000 → `502`；之字型 1000 → `501`（提根前均为 1000）
+- 待核实：
+  - 洛谷 P3369/P1486/P3391/P2596/P2042/P6136 的链接按旧稿与本集 cpp 文件头注释交叉核对过，未打开网页逐字核对题面。
+  - `Code05` 的 `MAXN = 500005` 是按「任一时刻序列最多 5×10⁵ 个数」定的，若题面实际是 `5*10^5` 恰好取满，回收站下界仍够（`space` 池与序列长度同阶）。
+- 没有改 `cpp/` 下任何文件。
+
+</details>

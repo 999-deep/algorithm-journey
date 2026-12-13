@@ -1,297 +1,313 @@
-# 206【挺难】K-D树的删除操作、树套树、优化建图
+# 206【挺难】K-D 树的删除操作、树套树、优化建图
 
-> **适用范围**：C · ACM 省选 / 金牌 — 算法竞赛高级专题，ACM 金牌/省选，对机试和蓝桥没有加成
+> 视频：[算法讲解206（B站 · 左程云）](https://www.bilibili.com/video/BV1TXeu6tEtW)
 
-这一集把 K-D 树从「离线建树 + 矩形查询」推到实战里最难的三件事：**带删除**（射击场）、**带修改**（摄像头）、**当树的子树用**（树套树、值域线段树套 K-D 树），最后还有一个完全不同的用法——**用 K-D 树的树形结构来优化建图**（弹跳）。
+> **适用范围**：C · ACM 省选 / 金牌 —— 算法竞赛高级专题，ACM 金牌/省选，对机试和蓝桥没有加成
 
-五道题难度都在「挺难」这档，模板代码长、常数敏感，但套路是统一的：维护每个子树的**包围盒**和**聚合信息**（编号最小值 / 最大 dp / 点数），查询时用包围盒剪枝，遇到"整个子树都在矩形里"就整块取用。
+**本集解决什么**：把 K-D 树从「离线建树 + 矩形查询」推到实战里最难的四种形态——**带删除**（射击场）、**带修改**（摄像头）、**当树状数组 / 线段树的内层树**（四维偏序、矩形第 k 大），以及一个完全不同的用法：**借 K-D 树的树形结构优化建图**（弹跳）。套路是统一的：每个子树维护包围盒和一份聚合信息（编号最小值 / 最大 dp / 点数），查询靠包围盒剪枝，整块被包含时直接取聚合值。
 
----
+**先学什么**：PPT 前置知识原话：`讲解064 - dijkstra算法`、`讲解109 - 树状数组`、`讲解114 - 开点线段树`、`讲解150 - 替罪羊树`、`讲解160 - 树套树`、`讲解195 - 优化建图`、`讲解205 - K-D树的原理、代码、常见题目`。
+对应前置课：[064 Dijkstra](../notes/class064.html)、[109 树状数组](../notes/class109.html)、[114 开点线段树](../notes/class114.html)、[150 替罪羊树](../notes/class150.html)、[160 树套树](../notes/class160.html)、[195 优化建图](../notes/class195.html)、[205 K-D 树](../notes/class205.html)。
 
-## 文件索引
+## 题目目录
+
+- [Code01：射击场（CF44G）](#p1)
+- [Code02：摄像头的修改和查询（P11716）](#p2)
+- [Code03：四维偏序最长链（P3769）](#p3)
+- [Code04：崂山白花蛇草水（LOJ 6016 / P4848）](#p4)
+- [Code05：弹跳（P5471）](#p5)
+
+**文件**：
 
 | 题目 | 平台 / 题号 | C++ 文件 | 输入输出 |
 | --- | --- | --- | --- |
-| 射击场（替罪羊重构版） | 洛谷 CF44G | [Code01_ShootingGallery1.cpp](../cpp/class206/Code01_ShootingGallery1.cpp) | ACM：`n` / `n` 行 `l r d u z` / `m` / `m` 行 `x y` |
-| 射击场（原 C++ 版） | 洛谷 CF44G | [Code01_ShootingGallery2.cpp](../cpp/class206/Code01_ShootingGallery2.cpp) | 同上（`nth_element` 建树，其余逻辑一致） |
-| 摄像头的修改和查询（Java 翻译） | 洛谷 P11716 | [Code02_CameraRelocationAndQueries1.cpp](../cpp/class206/Code02_CameraRelocationAndQueries1.cpp) | ACM：`n m a b` / `n` 行 `x y z` / `m` 行操作 |
-| 摄像头的修改和查询（原 C++ 版） | 洛谷 P11716 | [Code02_CameraRelocationAndQueries2.cpp](../cpp/class206/Code02_CameraRelocationAndQueries2.cpp) | 同上 |
-| 四维偏序最长链（Java 翻译） | 洛谷 P3769 | [Code03_4DPartialOrder1.cpp](../cpp/class206/Code03_4DPartialOrder1.cpp) | ACM：`n` / `n` 行 `a b c d` → 最长链长度 |
-| 四维偏序最长链（原 C++ 版） | 洛谷 P3769 | [Code03_4DPartialOrder2.cpp](../cpp/class206/Code03_4DPartialOrder2.cpp) | 同上 |
-| 崂山白花蛇草水（Java 翻译） | LOJ 6016 / 洛谷 P4848 | [Code04_LaoshanBaihua1.cpp](../cpp/class206/Code04_LaoshanBaihua1.cpp) | ACM：`n q` / `1 a b v`、`2 a b c d k`（参数全部 `^ lastAns`） |
-| 崂山白花蛇草水（原 C++ 版） | LOJ 6016 / 洛谷 P4848 | [Code04_LaoshanBaihua2.cpp](../cpp/class206/Code04_LaoshanBaihua2.cpp) | 同上 |
-| 弹跳（Java 翻译） | 洛谷 P5471 | [Code05_Jump1.cpp](../cpp/class206/Code05_Jump1.cpp) | ACM：`n m w h` / `n` 行坐标 / `m` 行 `p t l r d u` |
-| 弹跳（原 C++ 版） | 洛谷 P5471 | [Code05_Jump2.cpp](../cpp/class206/Code05_Jump2.cpp) | 同上 |
+| 射击场 | CF44G（洛谷） | [Code01_ShootingGallery1.cpp](../cpp/class206/Code01_ShootingGallery1.cpp)、[Code01_ShootingGallery2.cpp](../cpp/class206/Code01_ShootingGallery2.cpp) | `n`；`n` 行 `l r d u z`；`m`；`m` 行 `x y`；输出每发子弹命中的靶号，没中输出 0 |
+| 摄像头 | 洛谷 P11716 | [Code02_CameraRelocationAndQueries1.cpp](../cpp/class206/Code02_CameraRelocationAndQueries1.cpp)、[Code02_CameraRelocationAndQueries2.cpp](../cpp/class206/Code02_CameraRelocationAndQueries2.cpp) | `n m a b`；`n` 行坐标；`m` 行操作，参数用上一问答案加密 |
+| 四维偏序 | 洛谷 P3769 | [Code03_4DPartialOrder1.cpp](../cpp/class206/Code03_4DPartialOrder1.cpp)、[Code03_4DPartialOrder2.cpp](../cpp/class206/Code03_4DPartialOrder2.cpp) | `n`；`n` 行 `a b c d`；输出最长链长度 |
+| 崂山白花蛇草水 | LOJ 6016 / 洛谷 P4848 | [Code04_LaoshanBaihua1.cpp](../cpp/class206/Code04_LaoshanBaihua1.cpp)、[Code04_LaoshanBaihua2.cpp](../cpp/class206/Code04_LaoshanBaihua2.cpp) | `n q`；`1 a b v` 加点、`2 a b c d k` 查矩形第 k 大；参数全 `^ lastAns` |
+| 弹跳 | 洛谷 P5471 | [Code05_Jump1.cpp](../cpp/class206/Code05_Jump1.cpp)、[Code05_Jump2.cpp](../cpp/class206/Code05_Jump2.cpp) | `n m w h`；`n` 行坐标；`m` 行 `p t l r d u` |
+
+另有 [tests.cpp](../cpp/class206/tests.cpp)：把五个 `_1` 实现和暴力对拍，`all pass`。
 
 ---
 
-## 一、射击场（Code01_ShootingGallery）
+## 一、Code01：射击场（CF44G）
 
-**题意**：`n` 个靶子是矩形（`x∈[l,r]`、`y∈[d,u]`），另有深度 `z`。`m` 发子弹给坐标 `(x,y)`，沿 z 轴向前飞，击中路上**第一个还活着**的靶子，然后子弹和靶子一起消失。按子弹编号输出它打掉的靶子编号，没打到输出 `0`。
+**题目**：有 `n` 个靶子，第 i 个是矩形 `[l,r]×[d,u]`、深度 `z`；有 `m` 发子弹，每发是一个坐标 `(x,y)`。子弹沿深度方向飞，**命中 z 最小（离镜头最近）的、还活着的、包含它的靶子**，命中后该靶子消失。按输入顺序输出每发子弹命中的靶号，没命中输出 `0`。
 
-**思路推导（保留原作者思路）**：反着建——不是把靶子建成树，而是把**子弹**建成 K-D 树，靶子按 `z` 从小到大枚举。对当前靶子，去树里找"矩形内编号最小的存活子弹"，这颗子弹就归它。
+**关键观察**：这题最自然的想法是「把子弹挂到靶子上」，但靶子是矩形，子弹是点，只能反过来做——**在子弹集合上建 K-D 树**，按 `z` 从小到大处理靶子，每次问「这个矩形里编号最小的活子弹是谁」。编号最小很重要：靶子先被处理，就说明它更近，谁先抢到子弹谁赢。于是问题变成二维矩形里的**动态最小值 + 删除**。
 
-关键在于**删除**：K-D 树删点不真摘节点（摘了要重构整条路径），而是打一个 `alive` 标记，同时把 `aliveSiz[i]` 减一、回溯时 `maintain` 重新合并包围盒。这样树形永远不变，删除是 `O(高度)`。长期只用不重构，树会退化成链，所以配一个**替罪羊式重构**：插入路径上发现 `aliveSiz` 失衡（某个儿子超过 `ALPHA=0.7`），就把最深的那棵失衡子树拍平、重建。
+**状态与不变量**：
+- `alive[i]` 标记子弹是否还在；`aliveSiz[i]` 是子树里活子弹个数（**不是**总结点数）。
+- `idmin[i]` 是子树里活子弹的最小编号，空树为 `INF`。
+- 删除只在叶子路径上把 `alive` 置 false，再 `maintain` 上去；不真正摘除节点。
+- 平衡判据用 `aliveSiz`：`ALPHA * aliveSiz[i] >= max(aliveSiz[ls], aliveSiz[rs])`，`ALPHA = 0.7`。失衡时从 `top` 子树收集**活节点**重建，死节点直接丢弃。
 
-**状态定义**：每个节点存 `x,y`（子弹坐标）、`alive`、`aliveSiz`（子树存活数）、`xmin/xmax/ymin/ymax`（子树包围盒）、`idmin`（子树存活点的最小编号）、`ls/rs`。全局 `bullet` 是本次查询当前最优（最小）编号，查询过程中不断收紧。
-
-**转移（查询）**：拿矩形去树里找最小编号。
+**关键一步**：查询时先看聚合值再决定走不走：
 
 ```cpp
-static void query(int ql, int qr, int qd, int qu, int i) {
-    if (i == 0 || aliveSiz[i] == 0 || idmin[i] >= bullet) {
-        return;                                    // 空树 / 全删光 / 编号不可能更优
-    }
-    if (xmax[i] < ql || qr < xmin[i] || ymax[i] < qd || qu < ymin[i]) {
-        return;                                    // 包围盒与矩形不相交
-    }
-    if (ql <= xmin[i] && xmax[i] <= qr && qd <= ymin[i] && ymax[i] <= qu) {
-        bullet = min(bullet, idmin[i]);            // 整棵子树都在矩形内，整块取用
-        return;
-    }
-    if (alive[i] && ql <= x[i] && x[i] <= qr && qd <= y[i] && y[i] <= qu) {
-        bullet = min(bullet, i);
-    }
-    int l = ls[i], r = rs[i];
-    if (idmin[l] < idmin[r]) { query(ql, qr, qd, qu, l); query(ql, qr, qd, qu, r); }
-    else                     { query(ql, qr, qd, qu, r); query(ql, qr, qd, qu, l); }
+if (i == 0 || aliveSiz[i] == 0 || idmin[i] >= bullet) return;   // 已有更小答案，整棵剪掉
+if (xmax[i] < ql || qr < xmin[i] || ymax[i] < qd || qu < ymin[i]) return;
+if (ql <= xmin[i] && xmax[i] <= qr && qd <= ymin[i] && ymax[i] <= qu) {
+    bullet = min(bullet, idmin[i]);   // 整块被包含，一次拿完
+    return;
 }
+if (alive[i] && ql <= x[i] && x[i] <= qr && qd <= y[i] && y[i] <= qu)
+    bullet = min(bullet, i);
 ```
 
-第二个剪枝 `idmin[i] >= bullet` 是这题的灵魂：因为要的是**最小**编号，一旦子树能提供的最小编号都不比当前答案小，整棵子树可以扔掉。配合"先走 idmin 小的那半边"，均摊很快。
+**为什么按这几版演进**：
+- `Code01_ShootingGallery1`：手写 `partition + randSelect` 选中间点建树，靶子用 `qsort` 按 `(z, 编号)` 排，等价于 Java 的「按 z 稳定排序」。
+- `Code01_ShootingGallery2`：建树换成 `std::nth_element`，代码短一截，平均复杂度同样是线性选择；但 `std::sort` 的比较器 `ZCmp` **只比 z**，`z` 相同的靶子先后顺序不再有保证，见下面的待核实。
 
-**易错点**：
+**边界与易错**：
+- `idmin[0]` 必须置 `INF`，`aliveSiz[0] = 0`，否则空树的聚合值会把答案压成 0。
+- 查询里的 `idmin[i] >= bullet` 是**必要剪枝**，去掉它答案仍对，但会被卡成暴力。
+- `maintain` 里先算 `siz/aliveSiz` 再算包围盒，包围盒要用 `min(x[i], min(xmin[l], xmin[r]))` 的写法；`x[0] = y[0] = 0` 不能参与。
+- 删除后必须 `rebuild()`，否则反复删同一侧会让树退化成链。
+- 输出按**子弹**顺序，不是命中顺序；`ans` 数组初值 0。
+- `z` 相同的两个靶子若矩形有交，谁先处理会改变某发子弹的归属；题面是否保证 `z` 互不相同待核实。`_1` 用 `(z,编号)` 保证稳定，`_2` 不保证，两版在这种数据上可能给出不同答案（两者各自都符合「同一深度谁先打」的未定义约定）。
 
-- 靶子按 `z` 排序必须带编号做 tie-break。C++ 的 `qsort` 不稳定，`std::sort` 又不能排序 `int[N]` 行，必须自己写比较函数把 `z` 相等时比编号，否则两版结果对不上。
-- 删点是懒删：只把 `alive` 置 `false`，别真摘节点，否则 `idmin` 剪枝全部失效。
-- `aliveSiz[0] = 0`、`idmin[0] = INF`，空节点要被所有剪枝正确吞掉。
-- 重构时 `top / topFather / topSide / topDimension` 四个量必须一起记下来，重建后接回原位。
-- 子弹没打中输出 `0`，不是 `-1`。
+**自测**：两个靶子矩形完全相同 `[0,2]×[0,2]`，`z` 分别为 5、1，一发子弹 `(1,1)`：
 
-**复杂度**：建树 `O(m log m)`；每发子弹一次"矩形查最小编号"，替罪羊保证均摊 `O(√m)`；总 `O(n√m + m log m)`，空间 `O(m)`（`MAXN = 100001`）。
+```
+2
+0 2 0 2 5
+0 2 0 2 1
+1
+1 1
+```
+
+预期 `2`。本次已运行，两版都输出 `2`；如果按 `z` 从大到小处理会输出 `1`，这条能抓住深度顺序写反。
+
+**复杂度**：建树 O(m log m)（随机选择第 k 小是期望线性，但逐层是 O(m log m)）；每个靶子一次矩形最小值查询，期望 O(√m)；每次删除后的重构均摊 O(log m)。总 O(n√m + m log m)，空间 O(m)。
 
 ---
 
-## 二、摄像头的修改和查询（Code02_CameraRelocationAndQueries）
+## 二、Code02：摄像头的修改和查询（P11716）
 
-**题意**：`n` 个摄像头在三维空间，`m` 次操作：
+**题目**：三维空间里有 `n` 个摄像头，`m` 次操作：`0 id x y z` 把 `id` 号摄像头挪到 `(x,y,z)`；`1 x y z r` 查询**到 `(x,y,z)` 距离恰为 `r` 的球面**上的那个摄像头，输出编号。所有参数都按上一问答案 `lastAns` 加密，`lastAns` 初值 `0.1`，加密函数 `f(x)=a*x-b*sin(x)`。
 
-- `0 i x y z`：把 `i` 号摄像头挪到 `(x,y,z)`；
-- `1 x y z r`：出现一个球心 `(x,y,z)`、半径 `r` 的球，**球面**恰好碰到一个摄像头（球里面的点不算），输出它的编号。
+**关键观察**：球面查询不是「半径 r 的球内」，而是**距离落在 `[r-ε, r+ε]` 的一层壳**。K-D 树剪枝要同时用两个量：球心到包围盒的**最近距离**和**最远距离**，`mindist > high` 或 `maxdist < low` 才整棵剪掉。因为题目保证答案唯一，找到一个就可以一路返回，不用把整棵树搜完。
 
-所有参数都加密了，要从上一个答案 `lastAns` 反解出来。
-
-**思路推导（保留原作者思路）**：三维 K-D 树，支持删点（懒删）和插点。查询的本质是"到球心的距离落在 `[r-EPS, r+EPS]` 里的点"——这是**球壳**，既不是一个球体也不是一个立方体，正好用 K-D 树的 `mindist`/`maxdist` 卡：包围盒到球心的**最近距离**平方 `> high` 就整棵剪，**最远距离**平方 `< low` 也整棵剪。两个都夹住才继续往下走。
-
-**状态定义**：节点存 `(x,y,z)`、`alive`、`aliveSiz`、`xmin/xmax/ymin/zmin/zmax`（三维包围盒）、`kdtToCamera`（这个 K-D 节点对应几号摄像头）。另有 `cameraToKdt[i]` 反查，挪动时用它找到旧节点先删。
+**关键一步**：
 
 ```cpp
-static int query(double qx, double qy, double qz, double low, double high, int i) {
-    if (i == 0 || aliveSiz[i] == 0) {
-        return 0;
-    }
-    if (mindist(qx, qy, qz, i) > high || maxdist(qx, qy, qz, i) < low) {
-        return 0;                       // 球壳碰不到这个包围盒
-    }
-    if (alive[i]) {
-        double d = dist(qx, qy, qz, i);
-        if (low <= d && d <= high) {
-            return kdtToCamera[i];
-        }
-    }
-    int ans = query(qx, qy, qz, low, high, ls[i]);
-    if (ans != 0) {
-        return ans;                     // 题目保证球面只碰一个，找到就能立刻返回
-    }
-    return query(qx, qy, qz, low, high, rs[i]);
-}
+double low = max(0.0, qr - EPS); low = low * low;
+double high = qr + EPS;          high = high * high;
+// 剪枝：整个包围盒都在壳外
+if (mindist(qx,qy,qz,i) > high || maxdist(qx,qy,qz,i) < low) return 0;
+// 命中就返回，不再看另一侧
+int ans = query(..., ls[i]);
+return ans != 0 ? ans : query(..., rs[i]);
 ```
 
-**加密的反解**：`decode(x, l, r)` 用 60 步二分。函数是 `f(mid) = a*mid - b*sin(mid)`，其中 `a = lastAns*l + 1`、`b = lastAns*r`，在 `[l, r]` 上单调（`a` 够大），二分开区间直到收敛。`lastAns` 初值是 `0.1`，不是 `0`。
+解密也不能省：`decode` 在 `[lastAns*l+1, lastAns*r+1]` 上二分 60 次，`f(mid) <= encrypt` 就往右收；坐标范围 `[-100,100]`、编号 `[1,n]`、半径 `[0,400]`（三维每维差最多 200，欧氏距离 < 347）。
 
-**易错点**：
+**为什么按这几版演进**：`_1` 用随机选择第 k 小建树；`_2` 换 `nth_element`，其余一字不差。改动只影响建树，不影响查询。
 
-- 球是**面**不是**体**：`low = max(0, r-EPS)²`、`high = (r+EPS)²`，`EPS = 1e-8`。把球体当答案会多出一堆内部点。
-- 挪动 = 先 `remove(cameraToKdt[i])` 再 `add(...)` 插一个新节点，一个摄像头永远只有一个活节点。
-- `Math.round(double)` 在 C++ 是 `floor(x + 0.5)`，不是 `(int)x`。
-- 三个维度轮换是 `(dimension + 1) % 3`，不是 `^ 1`（二进制那套只对二维）。
-- 浮点比较全部带 `EPS`，别写 `==`。
+**边界与易错**：
+- `EPS = 1e-8`：太小会被浮点误差骗，太大可能把壳外的点也框进来。
+- `low` 要 `max(0, r-EPS)` 再平方；不取 0 的话负半径平方又变正，逻辑就错了。
+- `Math.round(x)` 在 Java 是 `floor(x+0.5)`，C++ 里写 `(int)floor(x + 0.5)`，直接 `round` 对负数语义不同。
+- 移动操作是**先删后加**：`remove(cameraToKdt[camera])` 之后 `add(...)` 新节点，`cameraToKdt` 要同步更新；`kdtToCamera` 是反查表，两个名字别写反。
+- 逐维轮换用 `(d + 1) % 3`，三维不能写成 `d ^ 1`。
+- 查询的 `aliveSiz[i] == 0` 也要剪，删除后的空壳子树不该再进。
+- 递归深度：替罪羊重构保证 O(log n)，不会爆栈。
 
-**复杂度**：三维 K-D 树均摊每次操作 `O(n^{2/3})`，总 `O(m·n^{2/3})`，空间 `O(n)`（`MAXN = 200001`）。
+**自测**：两个摄像头 `(0,0,0)`、`(1,0,0)`，从 `(0,0,0)` 查半径 1 的球面：
+
+```
+2 1 1 0
+0 0 0
+1 0 0
+1 1 1 1 1.1
+```
+
+预期 `2`（密文 1.1 解出半径 1，壳上是 2 号）。本次已运行，两版都输出 `2`；如果把球面退化成「球内」，会输出 1，这条能抓住 `low` 没用上。
+
+**复杂度**：建树 O(n log n)；每次操作期望 O(√n)（三维 K-D 树矩形/球壳查询的实际访问量），加 60 次二分；总 O(m√n)，空间 O(n)。
 
 ---
 
-## 三、四维偏序最长链（Code03_4DPartialOrder）
+## 三、Code03：四维偏序最长链（P3769）
 
-**题意**：`n` 个四维点 `(a,b,c,d)`，可以任意排列顺序，每个点最多用一次，`x` 后面能接 `y` 当且仅当每一维都 `<=`。求最多能选几个点。`n ≤ 5·10⁴`。
+**题目**：给 `n` 个四元组 `(a,b,c,d)`，求最长的链，链上相邻两个满足四个维度都**不超过**（`<=`，允许相等）。`n ≤ 5×10⁴`。
 
-**思路推导（保留原作者思路）**：先按 `(a,b,c,d)` 字典序排好——这样 `j < i` 就保证了前三层偏序关系已经满足，只剩 `d` 要在数据结构里查。再对 `b` 离散化成 `rank`，用树状数组管 `b` 这一维：查 `rank <= r` 的最大 `dp`。但树状数组每个位置还要判 `c` 和 `d` 两维，于是**树状数组的每个节点挂一棵 `(c,d)` 的 K-D 树**，树里维护 `dp` 和子树 `maxdp`/`cmin,cmax,dmin,dmax`。
+**关键观察**：四维没法直接上 K-D 树，先把第一维「拍平」：按 `(a,b,c,d)` 字典序排序，则 `a` 天然有序，且 `a` 相同的点里 `b` 也非降。剩下的三维里，`b` 用**树状数组**做前缀，`(c,d)` 两维交给**每个树状数组节点挂一棵 K-D 树**。查询「`b` 排名 ≤ rank、`c ≤ qc、d ≤ qd 的最大 dp」，就是树状数组的 `i -= lowbit` 链上每棵 K-D 树各查一次，取 max。
 
-`dp[i] = 1 + max{ dp[j] : j<i, c_j<=c_i, d_j<=d_i }`，边算边插。
-
-**转移（查询）**：
+**关键一步**：`(c,d)` 的二维前缀最大值，靠 `maxdp` 剪枝 + 整块取用：
 
 ```cpp
-static void updateAns(int qc, int qd, int i) {
-    if (i == 0) {
-        return;
-    }
-    if (cmin[i] > qc || dmin[i] > qd) {
-        return;                                  // 整个包围盒都在查询范围外
-    }
-    if (maxdp[i] <= queryAns) {
-        return;                                  // 子树最大 dp 都不优于当前答案
-    }
-    if (cmax[i] <= qc && dmax[i] <= qd) {
-        queryAns = max(queryAns, maxdp[i]);       // 整个包围盒被包含，整块取用
-        return;
-    }
-    if (c[i] <= qc && d[i] <= qd) {
-        queryAns = max(queryAns, dp[i]);
-    }
-    updateAns(qc, qd, ls[i]);
-    updateAns(qc, qd, rs[i]);
+if (cmin[i] > qc || dmin[i] > qd) return;          // 整块在查询区域外
+if (maxdp[i] <= queryAns) return;                  // 不可能更优
+if (cmax[i] <= qc && dmax[i] <= qd) {              // 整块被包含
+    queryAns = max(queryAns, maxdp[i]); return;
 }
+if (c[i] <= qc && d[i] <= qd) queryAns = max(queryAns, dp[i]);
 ```
 
-外层 `query(rank, qc, qd)` 走树状数组前缀：`for (int i = rank; i > 0; i -= lowbit(i)) updateAns(qc, qd, rootkdt[i]);`
+主循环是 `cur = query(ranking[i], c, d) + 1; add(ranking[i], c, d, cur);`——**先查后插**，保证不会用自己更新自己。
 
-**易错点**：
+**为什么按这几版演进**：`_1` 手写随机选择建树；`_2` 用 `nth_element`。两版的 `prepare()` 完全一样：`qsort` 四维字典序 → 取 `b` 做离散化排名，`b` 相同则按排序后的下标给不同排名（因为允许 `<=`，相同 `b` 要能互相接）。
 
-- `b` 必须离散化成 `rank` 再用树状数组，直接拿 `-10⁹` 级的坐标当下标会炸。
-- 排序的四维 tie-break 让"同一个 a"的点也能正常接上（题目允许相等），所以逐点 `query + add` 而不是按 `a` 分批。
-- 重构时 `top / topFather / topSide / topDimension` 四件套一起记，`topFather == 0` 说明 subtree 就是整棵树的根。
-- 0 号空节点要初始化成 `cmin[0] = dmin[0] = INF`、`cmax[0] = dmax[0] = -INF`，被 `min/max` 合并时才不会污染包围盒。
-- 这题的点数到 `5·10⁴`，K-D 树节点开 `MAXT = 500001`；`std::sort` 排不了 `int[4]` 行，用 `qsort` + 四维字典序比较函数。
+**边界与易错**：
+- `cmin[0] = dmin[0] = INF`、`cmax[0] = dmax[0] = -INF`、`maxdp[0] = 0`，三个哨兵缺一不可。
+- 排序必须**四维全比**，只比 `a` 会让 `a` 相同、`b` 更大的点排到前面，链就接反了。
+- `b` 的排名要在排序后按数组下标离散化，不能直接拿 `b` 的值当下标（`b` 可能是 1e9）。
+- `MAXT = 500001` 是按 `n log n / 2` 估的节点上限，必须开全局；开在栈上直接崩。
+- 相等元素的处理：`a` 相同也能接（题目允许 `<=`），但字典序排序后同 `a` 的点按 `b,c,d` 递增，配合 `b` 的同值排名，刚好不漏。若题目改成严格小于，这套写法要重排/去重。
+- `qsort` 比较函数返回值必须是负数/0/正数，别写 `bool`。
 
-**复杂度**：每个点插进 `O(log n)` 棵 K-D 树，单棵均摊 `O(√)`，总 `O(n log n √n)` 量级；空间 `O(n log n)`。
+**自测**：两个点，第二个 `d` 更小，不构成链：
+
+```
+2
+1 1 1 5
+2 1 1 1
+```
+
+预期 `1`。本次已运行，两版都输出 `1`；若查询时漏掉 `d` 维，会误判成 `2`，这条正好抓这个错。
+
+**复杂度**：排序 O(n log n)；每个点做 O(log n) 次树状数组查询，每次在 K-D 树上期望 O(√n)，总 O(n log n √n) 的上界、实际远小于它；节点数 O(n log n)，空间 O(n log n)。
 
 ---
 
-## 四、崂山白花蛇草水（Code04_LaoshanBaihua）
+## 四、Code04：崂山白花蛇草水（LOJ 6016 / P4848）
 
-**题意**：`n q`，两种操作：
+**题目**：`n×n` 网格，`q` 次操作：`1 a b v` 在 `(a,b)` 加一个权值 `v` 的点；`2 a b c d k` 问左下 `(a,b)`、右上 `(c,d)` 矩形内第 `k` 大的权值。点数不足 `k` 输出 `NAIVE!ORZzyz.`。**强制在线**：所有参数（包括 `k`）先和 `lastAns` 异或；输出 NAIVE 时 `lastAns = 0`，否则 `lastAns` 是答案。
 
-- `1 a b v`：在 `(a,b)` 加一个权值 `v` 的点；
-- `2 a b c d k`：问左下 `(a,b)`、右上 `(c,d)` 的矩形里第 `k` 大的点权；不足 `k` 个输出 `NAIVE!ORZzyz.`。
+**关键观察**：第 k 大可以二分权值，但那样每次查询多一个 log 且要可持久化；正解是**值域线段树套 K-D 树**：外层线段树按权值 `[1,10⁹]` 动态开点，每个节点挂一棵 K-D 树，存「权值落在这一段里的所有点」的坐标。查询第 k 大时从根往下走：先数右半边（大权值）矩形里的点数 `cnt`，`cnt >= k` 就往右，否则 `k -= cnt` 往左。
 
-所有参数（**包括 k**）都要 `^ lastAns`，`lastAns` 是上一次查询的答案。
-
-**思路推导（保留原作者思路）**：第 k 大 → **值域线段树**（动态开点，值域 `[1, 10⁹]` 不离散化），线段树每个节点挂一棵 `(x,y)` 的 K-D 树，存落在该权值区间里的点，用来**数矩形内的点数**。查询从根开始：先数右半边（权值大的一侧）在矩形里有 `cnt` 个点，`cnt >= k` 就往右走，否则 `k -= cnt` 往左走，走到叶子就是答案。
+**关键一步**：
 
 ```cpp
-static int query(int a, int b, int c, int d, int k, int l, int r, int i) {
-    if (l == r) {
-        return l;                                            // 到叶子，权值就是它
-    }
-    int mid = (l + r) >> 1;
-    int cnt = queryCount(a, b, c, d, rootkdt[rseg[i]]);       // 右半边矩形内点数
-    if (cnt >= k) {
-        return query(a, b, c, d, k, mid + 1, r, rseg[i]);     // 第 k 大在右边
-    } else {
-        return query(a, b, c, d, k - cnt, l, mid, lseg[i]);   // 右边不够，去左边找第 k-cnt 大
-    }
-}
+int cnt = queryCount(a, b, c, d, rootkdt[rseg[i]]);
+if (cnt >= k) return query(a, b, c, d, k, mid + 1, r, rseg[i]);
+else          return query(a, b, c, d, k - cnt, l, mid, lseg[i]);
 ```
 
-**易错点**：
+插入时沿值域边走边 `addKdt`，每个外层节点里的 K-D 树都要插这个点；`queryCount` 用包围盒：完全在外返回 0、完全在内返回 `siz[i]`、否则看自己再递归两侧。
 
-- 所有参数都要异或解密，`k` 也是；输出后 `lastAns` 更新成答案，`NAIVE` 时归 `0`。
-- `NAIVE` 的输出是 `NAIVE!ORZzyz.`（带感叹号和点），一个字都不能差，且此时 `lastAns = 0`。
-- 值域 `[1, 10⁹]` 直接当线段树区间，**不要离散化**——第 k 大问的是真实权值。
-- 内存是大坑：`MAXT = 3100001`，每个 K-D 节点占 12 个 `int`（`x,y,ls,rs,siz,xmin,xmax,ymin,ymax` + `lseg,rseg,rootkdt`），约 150 MB，**必须放全局/静态**，放栈上直接爆。
-- `queryCount` 数的是"矩形内点的个数"，不是"权值"，别混。
+**为什么按这几版演进**：`_1` 手写随机选择建树；`_2` 用 `nth_element`（并通过 `Cmp` 比较 `(x,y)`），两版查询/插入逻辑完全一样。
 
-**复杂度**：每次操作 `O(log V)` 层 × 每层 K-D 树 `O(√n)`，总 `O(q log V √n)`；空间 `O(n log V)`。
+**边界与易错**：
+- 所有参数都要 `^ lastAns`，**`k` 也要**；漏掉 `k` 是最常见 WA。
+- 查询前先判 `queryCount(rect, rootkdt[rootseg]) >= k`，不足直接输出 `NAIVE!ORZzyz.` 并把 `lastAns` 置 0；直接进 `query` 会走到空分支或返回错值。
+- 输出串必须精确：`NAIVE!ORZzyz.` 结尾有英文句点。
+- `MAXT = 3100001`，12 个 `int` 数组一起约 **150MB**，必须全局/静态；开在函数里必爆栈。
+- `xmin[0]=ymin[0]=INF`、`xmax[0]=ymax[0]=-INF`、`siz[0]=0`；K-D 树的 `rootkdt[0]=0`。
+- 权值范围固定 `1..10⁹`，不要按读入的最大值开线段树。
+- 删除操作没有，但重构（`top`/`topFather`/`topSide`/`topDimension`）在插入时仍要清零，否则会拿上一次的脏 `top` 去重建。
+- 坐标范围：代码只把 `n` 读进来没有使用，点的坐标由数据保证在网格内；`n` 的具体上限待核实。
+
+**自测**：先加 `(1,1,7)`、查 `(1,1)-(1,1)` 第 1 大得 7；再用 `lastAns=7` 加密加点 `(2,2,10)`、加密查询得 10；最后用 `lastAns=10` 加密查第 5 大，点数不足：
+
+```
+5 5
+1 1 1 7
+2 1 1 1 1 1
+1 5 5 13
+2 6 6 5 5 6
+2 11 11 8 8 15
+```
+
+本次已运行，两版输出都是：
+
+```
+7
+10
+NAIVE!ORZzyz.
+```
+
+这条同时抓「忘异或 k」和「NAIVE 后没把 lastAns 清 0」。
+
+**复杂度**：每次插入沿值域 O(log 10⁹) 个节点、每个节点 K-D 插入均摊 O(log q)，共 O(log V log q)；每次查询 O(log V) 个外层节点，每个节点矩形计数期望 O(√q)，总 O(log V √q)；空间 O(q log V)，卡在 `MAXT` 附近。
 
 ---
 
-## 五、弹跳（Code05_Jump）
+## 五、Code05：弹跳（P5471）
 
-**题意**：`n` 个点、`m` 个弹跳装置（在 `p` 号点，花 `t` 时间可跳到矩形 `[l,r]×[d,u]` 内任意点）。从 1 号点出发，输出到 `2..n` 的最短时间。
+**题目**：`n` 个点（坐标 `(x,y)`）、`m` 个弹跳装置，装置 `j` 在 `p` 号点，花 `t` 时间能跳到矩形 `[l,r]×[d,u]` 内任意点。从 1 号点出发，装置可重复用、起点可重复当落点，保证能到所有点，求到 2..n 的最短时间。
 
-**思路推导（保留原作者思路）**：最短路，但"从点到矩形内所有点连边"会有 `O(nm)` 条边，直接炸。**优化建图**：把点建成 K-D 树，另开 `n` 个**虚点** `n + i`（`i` 是 K-D 树节点），虚点向下连自己的点和两个儿子，边权 `0`（`O(n)` 条边）。然后 Dijkstra 时，遇到装置就从整棵树的根开始"把矩形塞进去"：
+**关键观察**：直接建图是「每个装置向矩形内所有点连边」，边数 O(nm)。利用**静态 K-D 树的子树就是若干个矩形块**这一性质做优化建图：为每个 K-D 树节点 `i` 建一个虚点 `n+i`，虚点向「自己这个真实点」和「左右儿子虚点」连 0 权边。于是「跳到矩形内所有点」只需向 O(√n) 个**被矩形完整包含的子树虚点**连 `t` 权边，再在这 2n 个点上跑 Dijkstra。真实点没有出边（只有挂着的装置），虚点没有装置（只有树边），天然分层。
 
-- 当前子树最短距离 `dist[n+i] <= jdist`，这条路不更优，剪；
-- 包围盒和矩形不相交，剪；
-- 包围盒**被矩形完全包含**：直接 `heapAdd(jdist, n + i)`，整块拿下，不再往下；
-- 只包含当前点：`heapAdd(jdist, i)`；
-- 否则递归两个儿子。
+**关键一步**：边递归边收紧 `dist`，三个剪枝缺一不可：
 
 ```cpp
-static void jumpToRectangle(int jl, int jr, int jd, int ju, int jdist, int i) {
-    if (i == 0) {
-        return;
-    }
-    if (dist[n + i] <= jdist) {
-        return;                       // 虚点已经更优，后面整块都不用再更新
-    }
-    if (xmax[i] < jl || jr < xmin[i] || ymax[i] < jd || ju < ymin[i]) {
-        return;                       // 不相交
-    }
-    if (jl <= xmin[i] && xmax[i] <= jr && jd <= ymin[i] && ymax[i] <= ju) {
-        heapAdd(jdist, n + i);        // 整个区域都在矩形容器内
-        return;
-    }
-    if (jl <= x[i] && x[i] <= jr && jd <= y[i] && y[i] <= ju) {
-        heapAdd(jdist, i);            // 只框住了自己这个点
-    }
-    jumpToRectangle(jl, jr, jd, ju, jdist, ls[i]);
-    jumpToRectangle(jl, jr, jd, ju, jdist, rs[i]);
+if (dist[n + i] <= jdist) return;                       // 这个整块已经有更优到达方式
+if (xmax[i] < jl || jr < xmin[i] || ymax[i] < jd || ju < ymin[i]) return;  // 整块在矩形外
+if (jl <= xmin[i] && xmax[i] <= jr && jd <= ymin[i] && ymax[i] <= ju) {
+    heapAdd(jdist, n + i);                              // 整块被包含，连虚点
+    return;
 }
+if (jl <= x[i] && x[i] <= jr && jd <= y[i] && y[i] <= ju) heapAdd(jdist, i);  // 单点命中
 ```
 
-**易错点**：
+`heapAdd` 里 `!vis[i] && dist[i] > d` 才入堆；Dijkstra 弹出真实点时枚举它的装置、弹出虚点时沿建好的树边松弛。
 
-- 虚点编号是 `n + i`，真实点 `1..n` 和虚点 `n+1..2n` 两套编号别撞。
-- `heapAdd` 必须判 `!vis[i] && dist[i] > d`，否则同一个区域会被反复入堆，Dijkstra 退化成指数级。
-- 装置挂在**点**上（`headj[p]`），真实点出堆时枚举它的装置，虚点出堆时走建图的出边，两条路分开。
-- `dist[n+i] <= jdist` 这个剪枝是整棵子树的最优松弛，少了它复杂度崩。
-- C++ 版（`Code05_Jump2`）用 `ll` 累计距离，Java 版是 `int` + `INF = 1 << 30`；数据极限下 `int` 会溢出，写 C++ 时照原版用 `long long` 更稳。
+**为什么按这几版演进**：`_1` 手写 `randSelect` 建树，`_2` 用 `nth_element`；两版都保留「虚点 n+i」和三个剪枝。
 
-**复杂度**：建 K-D 树 `O(n log n)`，建图 `O(n)` 条边；每个虚点只入堆一次，每个装置在树上更新 `O(log n)` 段，总 `O((n+m) log² n)` 量级，空间 `O(n)`。
+**边界与易错**：
+- 虚点编号是 `n+i`，数组要开到 `2n`；`dist` 初始化到 `2n`，只初始化 `n` 会读到脏值。
+- `xmin[0]=ymin[0]=INF`、`xmax[0]=ymax[0]=-INF`，建树前设好。
+- `dist[n+i] <= jdist` 这个剪枝依赖「虚点的 dist 只会被更小的 jdist 刷新」，必须在 `heapAdd` 之前判。
+- 装置列表用链式前向星挂在真实点上，`headj` 要给 0；`headg` 同理。
+- 同一装置可以被同一真实点多次触发，靠 `vis` 和 `dist` 去重，不要额外加「装置用过」标记。
+- 两版的 `dist` 都是 `int`（`INF = 1<<30`），C++ 版**没有**用 `long long` 存距离；路径和可能逼近 `2³⁰`，若题目数据更大要换成 `long long` 并同步改 `heapAdd`。旧稿说 `_2` 用 `long long` 累计，与代码不符，已按代码改正。
+- `m` 的上限与 `t` 的范围待核实（代码只按 `MAXN=200001` 开）。
 
----
+**自测**：两点 `(1,1)`、`(2,2)`，1 号点的装置花 3 能跳到 `[1,2]×[1,2]`：
 
-## C++ 移植要点
+```
+2 1 10 10
+1 1
+2 2
+1 3 1 2 1 2
+```
 
-1. **`int[N]` 行数组不能 `std::sort`**。Java 的 `Arrays.sort(int[][], cmp)` 在 C++ 没有等价物——`int[5]` / `int[4]` / `int[2]` 不能赋值，报 `array must be initialized with a brace-enclosed initializer`。改用 `qsort(arr + 1, n, sizeof(arr[0]), cmp)`，并自己补 tie-break（`z` 相同比编号等），否则不稳定排序会让两版答案分叉。
-2. **对象数组排序**用 `std::sort` + `bool cmp`；K-D 树建树的"按第几维排"用函数对象 `struct Cmp { int dimension; bool operator()(int a, int b) const; }`，配 `nth_element`。
-3. **大数组一律全局/静态**。`Code04` 的 `MAXT = 3100001` 乘 12 个 `int` 约 150 MB，放栈上必崩；`Code02` 的坐标是 `double`，`Code03` 的 `MAXT = 500001`，同理。
-4. **`LinkedList` / `HashSet` / `HashMap` 这里用不上**；题里是数组模拟的链式前向星（`headg / nextg / tog`、`headj / nextj / toj`），比 STL 容器快。
-5. **`Math.round(double)` → `floor(x + 0.5)`**；`EPS = 1e-8` 照抄别改。
-6. **没有 `>>>` 的场景**：这几题只有 `>> 1`、`^ 1`、`(dimension + 1) % 3` 这类非负运算，不涉及 `>>>` 与 `>>` 的差别。真遇到无符号右移要用 `(unsigned)` 强转再 `>>`。
-7. **`FastReader` → `ios::sync_with_stdio(false); cin.tie(nullptr);`**，输出直接 `cout`（这几题没有用 `StringBuilder`）。
-8. **类方法照留**：Java 的 `public static` 方法在 C++ 里变成 `struct CodeXX { static ... }`，静态数组也放这个 `struct` 里（`inline static`），`main` 用 `#ifndef NO_MAIN` 包住，这样 `tests.cpp` 能 `#define NO_MAIN` 后一起编译做对拍。
-9. **递归深度**：`build` / `addKdt` / `dfs` 都是递归，深度是树高 `O(log n)`（替罪羊重构保证），`5·10⁴` 级数据完全安全，所以按原作者的递归写，**没有改写成迭代**。
+预期 `3`。本次已运行，两版都输出 `3`；若把「整块包含」的 `heapAdd(n+i)` 误写成 `heapAdd(i)`，会少掉子树里其他点，大数据才炸，小数据仍过——所以这条只能验证主路径。
 
----
-
-## 正确性验证
-
-`tests.cpp` 里每个文件都写了独立的暴力实现做随机对拍（`solve()` 走真实输入输出，`cin/cout` 重定向到字符串），另外把 `_1`（Java 翻译）和 `_2`（原 C++ 版）两个可执行文件对着同一批随机输入做差分。
-
-| 检查项 | 规模 | 结果 |
-| --- | --- | --- |
-| Code01 vs 逐子弹扫靶子 | 300 组随机小数据 | 通过 |
-| Code02 vs 暴力算球面距离 | 1541 次合法球面查询 | 通过 |
-| Code03 vs `O(n²)` dp | 300 组随机小数据 | 通过 |
-| Code04 vs 收集点权排序取第 k 大 | 60 组含加密的随机数据 | 通过 |
-| Code05 vs 展开点对边跑朴素 Dijkstra | 200 组随机小数据 | 通过 |
-| Code01 / 02 / 03 / 04 / 05 两版差分 | 25 / 15 / 30 / 12 / 20 组 | 全部一致 |
-
-手算用例（已实际跑出）：
-
-- **Code01**：两个靶子 `[1,3]×[1,3]`(z=5)、`[2,4]×[2,4]`(z=2)，子弹 `(2,2)`、`(4,4)`。z 小的靶子先吃 `(2,2)`；剩下的靶子吃不到 `(4,4)`。两版都输出 `2` `0`。
-- **Code04**：先加 `(1,1)=5`、`(2,2)=7`，再查 `[1,2]×[1,2]` 第 1 大 → `7`，两版一致。
-- **Code05**：点在 `(1,1) (5,5) (10,10)`，1 号点有个 `t=2` 覆盖全场的装置 → `2 2`，两版一致。
+**复杂度**：建树 O(n log n)、虚边 O(n)；每个装置查询摊到 O(√n) 个块，Dijkstra 的堆操作 O((n+m) log n) 次，总上界 O(m√n + (n+m) log n)，空间 O(n+m)。
 
 ---
 
-## 本集小结
+## Java 与 C++ 的差异（只列会影响写错的）
 
-K-D 树这一集的核心就一句话：**包围盒 + 子树聚合量，能整块用就整块用**。删除靠懒标记加替罪羊重构，修改靠删旧插新，检索靠"最小编号 / 最大 dp / 点数"这三类聚合量剪枝。
+| 点 | 说明 |
+| --- | --- |
+| 选第 k 小 | Java 用 `Random` 手写 `partition/randSelect`；C++ `_1` 用 `mt19937` 复刻，`_2` 直接用 `nth_element`（平均线性，但相同元素的分组不保证和随机版一致） |
+| 排靶子 | Java 按 `z` 稳定排序；C++ `_1` 用 `qsort` 按 `(z,编号)` 手动补稳定，`_2` 的 `std::sort` 只比 `z`，`z` 相同不保证顺序 |
+| 排数组行 | Java 比较器排 `int[]`；C++ 里 `int[4]/int[6]` 不可赋值，不能 `std::sort`，要用 `qsort` 整行搬 |
+| 大数组 | Java 都在堆上；C++ 必须全局/静态，Code04 约 150MB，Code03 节点数 5×10⁵ |
+| 三维轮换 | Java `d == 0 ? 1 : d == 1 ? 2 : 0`；C++ 写 `(d + 1) % 3` |
+| 四舍五入 | Java `Math.round` = `floor(x+0.5)`；C++ 要显式 `floor(x+0.5)`，`round` 对负数不同 |
+| 输入 | Java `FastReader`；C++ 关同步 `cin`，输出 `'\n'` 不用 `endl` |
+| 递归深度 | 替罪羊重构保证 O(log n)，两种语言都不用担心爆栈；但 K-D 树的 `build` 是递归的，节点数大时要确认栈够 |
 
-真正难的是把它塞进别的结构里：树状数组的每个节点挂一棵（四维偏序），值域线段树的每个节点挂一棵（第 k 大）。这时 K-D 树不再是主角，只是"两维矩形查询"的零件——想清楚外层结构管哪几维、K-D 树管哪两维，题就通了一半。
+<details>
+<summary>编译、自测与验证记录（点开）</summary>
 
-弹跳是另一种用法：不拿 K-D 树查东西，而是拿它的**树形**当一张"点到矩形"的压缩图，`O(n)` 条虚边就把 `O(nm)` 条边吃掉了。
+- 编译命令：`$env:TMP="$PWD\tmpdir\tmp"; ../toolchain/w64devkit/bin/g++.exe -std=c++17 -O2 -Wall "-Wl,--stack,268435456" <file>.cpp -o <exe>`（本集数组全是静态/全局，栈参数只是保险）。
+- 编译结果：本集 10 个实现 + `tests.cpp` 共 11 个文件，**0 error、0 warning**（GCC 16.2）。
+- `tests.cpp` 实跑（1.66s）：
+
+```
+===== class206 暴力对拍 =====
+Code01_ShootingGallery1 : 300 组随机小数据 对拍通过
+Code02_CameraRelocationAndQueries1 : 1541 次合法球面查询 对拍通过
+Code03_4DPartialOrder1 : 300 组随机小数据 对拍通过
+Code04_LaoshanBaihua1 : 60 组随机小数据（含加密）对拍通过
+Code05_Jump1 : 200 组随机小数据 对拍通过
+===== 全部通过 =====
+```
+
+- 手算用例实跑（每题的 `_1` 与 `_2` 输出逐字节一致）：
+  - Code01：`1 / 0`（一个靶矩形覆盖 `(1,1)` 那一发、另一个只覆盖 `x=0,y=10`）；另跑 `2`（两靶同矩形、深度 5 与 1）。
+  - Code02：`1`（单个摄像头，半径 0 的壳）；另跑 `2`（两摄像头、半径 1 的壳）。
+  - Code03：`4`（四点链）；另跑 `1`（`d` 维断链）。
+  - Code04：`7 / 10 / NAIVE!ORZzyz.`。
+  - Code05：`3`。
+- 待核实：`z` 相同靶子的处理约定；Code02 的 `n,m` 上限；Code04 的 `n` 上限与内存限制；P3769 相等元素能否成链；P5471 的 `m`、`t` 范围；两版在 `z` 并列的射击场数据上是否真的一致。
+
+</details>

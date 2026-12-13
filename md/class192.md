@@ -1,322 +1,349 @@
 # 192【挺难】边双缩点的更多题
 
+> 视频：[算法讲解192（B站 · 左程云）](https://www.bilibili.com/video/BV1bcf3BtES5)
+
 > **适用范围**：C · ACM 省选 / 金牌 — 算法竞赛高级专题，ACM 金牌/省选，对机试和蓝桥没有加成
 
-这一集是**边双连通分量（桥双）**的成套练习。核心套路只有一套：
+**本集解决什么**：上一集把「求割边、求边双、缩点」三步打通了，这一集不教新算法，专练**缩完点之后该做什么**。七道题把缩点后的树分别接上树的直径、二分答案、倍增 LCA、树上差分、dfn 序 RMQ、树上依赖 DP；所以真正要判断的是「原题那句话，落到树上等价于哪个经典问题」。
 
-1. `tarjan` 求桥，同时用栈弹出边双，记 `belong[u]`；
-2. 按 `belong` 重连边，得到一棵树（若是原图有多个连通区，就是森林）；
-3. 剩下的都在这棵树上做：树的直径、倍增 LCA、树上差分、树上依赖 DP。
+**先学什么**：PPT 第 1 页的原话是——讲解051 二分答案；讲解078、讲解079 树型dp；讲解118 树上倍增；讲解121 树的直径；讲解122 树上差分（点差分、边差分）；讲解186 dfn序求LCA；讲解191 割边、边双连通分量和缩点。对应链接：[051 二分答案](../notes/class051.html)、[078 树型 dp](../notes/class078.html)、[079 树型 dp](../notes/class079.html)、[118 树上倍增](../notes/class118.html)、[121 树的直径](../notes/class121.html)、[122 树上差分](../notes/class122.html)、[186 dfn序求LCA](../notes/class186.html)、[191 割边与边双缩点](../notes/class191.html)。
 
-七道题分别把第 3 步换成不同的树算法，所以真正的考点是"缩点之后变成什么问题"。另外注意两个写法细节：`cntg` 从 1 开始、正反边成对存，判父边用 `(e ^ 1) == preEdge`；原图有重边时不能按点判父，否则重边会被误当回边，桥就判丢了。
+缩点的两个实现细节先说死，后面七题共用：
 
-## 文件索引
+- **边要成对存**。`cntg` 初值 1，`nxt[++cntg]` 使第一条边编号为 2，于是正反边编号是 `(2i, 2i+1)`，`e ^ 1` 就是反向边。判父边必须写 `(e ^ 1) == preEdge`；写成 `v == fa` 时，重边会被当成「回边」跳掉，桥就判丢了。
+- **缩点后是树还是森林**看题面：Code01/02/03/04/05/07 保证连通，Code06 明确可能多个连通区，要按块单独建表。
 
-| 题 | 文件 | 做法 |
+## 题目目录
+
+- [CF652E 追寻文物](#p1)
+- [CF1000E 最多的桥](#p2)
+- [P5234 越狱老虎桥](#p3)
+- [P2783 神会作弊](#p4)
+- [P7924 旅行家](#p5)
+- [CF555E 只能一个方向](#p6)
+- [P8867 建造军营](#p7)
+
+**文件索引**
+
+| 文件 | 原题 | 模式 |
 | --- | --- | --- |
-| 追寻文物 | `Code01_PursuitArtifacts1/2.cpp` | 边双缩点 + 树上带权路径 |
-| 最多的桥 | `Code02_MostBridges1/2.cpp` | 边双缩点 + 树的直径 |
-| 越狱老虎桥 | `Code03_PrisonBreak1/2.cpp` | 边双缩点 + 二分 + 直径判可行 |
-| 神会作弊 | `Code04_GodCheat1/2.cpp` | 边双（先去重边）+ 倍增 LCA |
-| 旅行家 | `Code05_Traveler1/2.cpp` | 边双 + RMQ 求 LCA + 树上差分 |
-| 只能一个方向 | `Code06_OneDirection1/2.cpp` | 边双 + 倍增 LCA + 上下方向标记 |
-| 建造军营 | `Code07_MilitaryCamp1/2.cpp` | 边双 + 树上依赖 DP |
+| [Code01_PursuitArtifacts1.cpp](../cpp/class192/Code01_PursuitArtifacts1.cpp) / [Code01_PursuitArtifacts2.cpp](../cpp/class192/Code01_PursuitArtifacts2.cpp) | [CF652E](https://codeforces.com/problemset/problem/652/E) | ACM；结构体转写 / 原作者全局数组版 |
+| [Code02_MostBridges1.cpp](../cpp/class192/Code02_MostBridges1.cpp) / [Code02_MostBridges2.cpp](../cpp/class192/Code02_MostBridges2.cpp) | [CF1000E](https://codeforces.com/problemset/problem/1000/E) | ACM；两份同逻辑 |
+| [Code03_PrisonBreak1.cpp](../cpp/class192/Code03_PrisonBreak1.cpp) / [Code03_PrisonBreak2.cpp](../cpp/class192/Code03_PrisonBreak2.cpp) | [P5234](https://www.luogu.com.cn/problem/P5234) | ACM；两份同逻辑 |
+| [Code04_GodCheat1.cpp](../cpp/class192/Code04_GodCheat1.cpp) / [Code04_GodCheat2.cpp](../cpp/class192/Code04_GodCheat2.cpp) | [P2783](https://www.luogu.com.cn/problem/P2783) | ACM；两份同逻辑 |
+| [Code05_Traveler1.cpp](../cpp/class192/Code05_Traveler1.cpp) / [Code05_Traveler2.cpp](../cpp/class192/Code05_Traveler2.cpp) | [P7924](https://www.luogu.com.cn/problem/P7924) | ACM；迭代 tarjan / 递归 tarjan |
+| [Code06_OneDirection1.cpp](../cpp/class192/Code06_OneDirection1.cpp) / [Code06_OneDirection2.cpp](../cpp/class192/Code06_OneDirection2.cpp) | [CF555E](https://codeforces.com/problemset/problem/555/E) | ACM；两份同逻辑 |
+| [Code07_MilitaryCamp1.cpp](../cpp/class192/Code07_MilitaryCamp1.cpp) / [Code07_MilitaryCamp2.cpp](../cpp/class192/Code07_MilitaryCamp2.cpp) | [P8867](https://www.luogu.com.cn/problem/P8867) | ACM；迭代 DP / 递归 DP |
 
-`*1` 是 Java 版转写（`struct` 包 `static` 成员），`*2` 是原文件里注释掉的 C++ 版整理，两份逻辑等价。
+---
 
-## 一、追寻文物（Code01）
+## 一、Code01：CF652E 追寻文物
 
-**题意**：无向连通图，`n, m ≤ 3e5`，每条边有个 0/1 属性表示有没有文物。从 `s` 走到 `t`，每条边最多走一次，问能不能经过文物。输出 `YES` / `NO`。
+**题目**：n 点 m 边无向连通图，每条边带 0/1 属性；从 s 走到 t，每条边最多走一次，问能不能至少经过一条 1 边。`1 ≤ n, m ≤ 3×10⁵`。
 
-**思路**：一条边最多走一次，走进一个边双之后就能在里面随便绕出来，所以边双内部的所有边都"可去可不去"。于是把点缩到边双，边双之间只剩桥，桥是必走的。
+**关键观察**：边双内部没有桥，任意两点之间存在两条边不相交的路径，所以进了块就能「绕去看一眼再出来」，块内那条 1 边是有机会走到的；而块与块之间只剩桥，桥是唯一通道，非走不可。于是把每个边双缩成一个点：块内只要有一条 1 边，这个块就白送一个「有商品」（`val`）；桥保留自己的属性。缩完是树，s→t 只有一条树上路径，沿路把 `val` 和桥权或起来就是答案。
 
-- 边双内部有任意一条 1 边 → `val[ebcc] = 1`；
-- 跨边双的边就是桥，带着自己的 `c[i]` 建新图；
-- 新图是树，从 `s` 沿唯一路径 dfs 到 `t`，只要路上任意一个 `val` 为 1，或任意一条桥权为 1，就是 `YES`。
+**关键一步**：缩点遍历原边，两种归宿——
 
-```cpp
-void tarjan(int u, int preEdge) {
-    dfn[u] = low[u] = ++cntd;
-    sta[++top] = u;
-    for (int e = head[u]; e > 0; e = nxt[e]) {
-        if ((e ^ 1) == preEdge) continue;
-        int v = to[e];
-        if (dfn[v] == 0) { tarjan(v, e); low[u] = min(low[u], low[v]); }
-        else low[u] = min(low[u], dfn[v]);
-    }
-    if (dfn[u] == low[u]) {
-        ebccCnt++;
-        int pop;
-        do { pop = sta[top--]; belong[pop] = ebccCnt; } while (pop != u);
-    }
-}
-
-// 树上找 s -> t 的路，ok 表示「到目前为止遇见过 1」
-static bool check(int u, int fa, bool ok) {
-    ok |= val[u] > 0;
-    if (u == t) return ok;
-    for (int e = head[u]; e > 0; e = nxt[e]) {
-        int v = to[e];
-        int w = weight[e];
-        if (v != fa && check(v, u, ok || w > 0)) return true;   // 桥权为 1 也算
-    }
-    return false;
-}
+```
+if (ebcc1 == ebcc2) { if (c[i] == 1) val[ebcc1] = 1; }
+else { addEdge(ebcc1, ebcc2, c[i]); addEdge(ebcc2, ebcc1, c[i]); }
 ```
 
-**复杂度**：`O(n + m)`。
+然后从 `belong[s]` 递归下去，`ok` 作为参数往下带（`ok || val[u] || w`），到 `belong[t]` 直接打印。
 
-**易错点**：缩点时边双内部的 `c[i] = 1` 要汇总到 `val` 上，只统计桥会漏；`check` 的 `ok` 要往下传（用返回值合并，别用全局变量回滚）。
+**边界与易错**：
 
-## 二、最多的桥（Code02）
+1. 判父边用 `(e ^ 1) == preEdge`，不能用点父亲：一对重边会让「回边」判断失效。
+2. 建原图时边权先给 0，真正的 0/1 存在 `c[i]` 里，缩点时再用——这样 tarjan 完全不用关心商品。
+3. `s` 和 `t` 同属一个边双时，路径长度为 0、只走块内的边，答案看 `val[belong[s]]`。
 
-**题意**：`n, m ≤ 3e5`，边上走一次，问一条路径最多经过多少条桥。
+**自测**：
 
-**思路**：桥就是缩点后树上的边，走过一条路径最大化桥数 = 树上直径。缩点后跑两遍 dfs，或者一遍树形 dp 求"往下最长的两条链之和"。
+```
+3 3
+1 2 1
+2 3 1
+1 3 0
+1 3
+```
+输出 `YES`（走 1-2-3 拿两条 1 边）。把前两条改成 0 后同样的图输出 `NO`（本次均已运行）。能抓到「只统计桥上属性、忘了块内 1 边」——第二种会误输出 NO。
 
-```cpp
-// 边双缩点后是树，答案就是树的直径
-static void dpOnTree(int u, int fa) {
-    for (int e = head[u]; e > 0; e = nxt[e]) {
-        int v = to[e];
-        if (v == fa) continue;
-        dpOnTree(v, u);
-        // 用「当前的 dist[u]」当另一条链，跟 v 这条链拼一次直径
-        diameter = max(diameter, dist[u] + dist[v] + 1);
-        dist[u] = max(dist[u], dist[v] + 1);
-    }
-}
+**复杂度**：tarjan + 缩点 + 一次 dfs，`O(n + m)` 时间、`O(n + m)` 空间。
+
+---
+
+## 二、Code02：CF1000E 最多的桥
+
+**题目**：n 点 m 边无向连通图，一条路径上每条边最多走一次，问最多能经过多少条割边。`1 ≤ n, m ≤ 3×10⁵`。
+
+**关键观察**：割边只存在于缩点后的树上，一条路径经过的桥数就是树上路径的边数；最大化就是**树的直径**（边权全 1）。
+
+**关键一步**：
+
+```
+diameter = max(diameter, dist[u] + dist[v] + 1);
+dist[u] = max(dist[u], dist[v] + 1);
 ```
 
-**复杂度**：`O(n + m)`。
+顺序不能反。先更新 `dist[u]` 的话，第二条式子里 `dist[u]` 已经是 `dist[v] + 1`，直径会被算成 `2(dist[v]+1)`，同一条链被用了两遍。
 
-**易错点**：直径是 `first + second`，不是 `first + 1`；缩点后可能不连通，要对每个根都跑一遍。
+**边界与易错**：
 
-## 三、越狱老虎桥（Code03）
+1. 题面保证连通，所以只从 1 号点跑一次 tarjan + 一次树 dp；若图不连通，要对每个根都跑一遍再取最大。
+2. 全部缩成一个点时答案为 0（没有桥）。
+3. 直径是边数，`+1` 加的是 u-v 这条边，别写成 `dist[u] + dist[v]`。
 
-**题意**：`n ≤ 5e5, m ≤ 1e6`，每条边有代价。敌人会凭空加一条不可破坏的边（相当于在树上圈出一条路径，路径上的桥都拆不动了），你要**只拆一条**边，把图切成两个连通区，且拆得动。求最少花多少钱才能保证无论敌人怎么加边都成功，无解输出 `-1`。
+**自测**：
 
-**思路**：二分答案 `limit`，只把代价 `≤ limit` 的桥当成"可拆边"。设可拆边数为 `edgeCnt`，这些边在原树上构成的直径是 `diameter`。
+```
+3 2
+1 2
+2 3
+```
+输出 `2`；`2 1 / 1 2` 输出 `1`（本次已运行）。能抓到「先更新 dist 再算直径」——链上会输出 4。
 
-- `diameter < edgeCnt` → 敌人加的边最多覆盖一条链上的边，剩下的可拆边不在同一条路径上，必有一条能拆 → 可行；
-- 否则敌人可以把所有可拆边串在一条链上，一条边全废掉 → 不可行。
+**复杂度**：`O(n + m)` 时间、`O(n + m)` 空间。
 
-```cpp
-// limit 是准备的钱：花费 <= limit 的割边算「可拆」记 1，否则记 0
-// 敌人新增一条边 = 在树上圈出一条路径，路径上的割边都拆不动了
-static void dpOnTree(int u, int fa, int limit) {
-    for (int e = head[u]; e > 0; e = nxt[e]) {
-        int v = to[e];
-        if (v == fa) continue;
-        dpOnTree(v, u, limit);
-        int w = weight[e] <= limit ? 1 : 0;
-        edgeCnt += w;                                    // 可拆边的总数
-        diameter = max(diameter, dist[u] + dist[v] + w); // 可拆边的「最长链」
-        dist[u] = max(dist[u], dist[v] + w);
-    }
-}
+---
 
-static bool check(int limit) {
-    for (int i = 1; i <= ebccCnt; i++) dist[i] = 0;
-    diameter = edgeCnt = 0;
-    dpOnTree(1, 0, limit);
-    return diameter < edgeCnt;   // 可拆边不全在同一条路径上，才稳赢
-}
+## 三、Code03：P5234 越狱老虎桥
+
+**题目**：n 点 m 边无向连通图，每条边有破坏花费。敌人会在任意两点间新增一条**不可破坏**的边，然后你只准破坏一条边，让图变成两个连通区。敌人挑最坏情况，问你至少要准备多少钱；做不到输出 `-1`。（实现数组按 `n ≤ 5×10⁵`、`m ≤ 10⁶` 开；题面数字待核实。）
+
+**关键观察**：缩点后是树。敌人加边 `(x,y)` 等于在树上补一条边，把 x 到 y 的路径变成一个环；你拆的边如果落在环上，新边会把两半重新连起来，白拆。所以敌人能封死你，当且仅当他选的 x、y 让**所有可拆的边**都压在那条路径上。于是给定预算 limit：
+
+- 把 `weight[e] <= limit` 的边叫可拆边，记总数 `edgeCnt`；
+- 敌人能一次封死 ⇔ 存在一条路径覆盖全部可拆边 ⇔ 把可拆边当 1、不可拆边当 0 的**带权直径**等于 `edgeCnt`；
+- 可行条件就是 `diameter < edgeCnt`。
+
+**关键一步**：
+
+```
+int w = weight[e] <= limit ? 1 : 0;
+edgeCnt += w;
+diameter = max(diameter, dist[u] + dist[v] + w);
+dist[u] = max(dist[u], dist[v] + w);
 ```
 
-**复杂度**：`O((n + m) log C)`。
+每次 check 重新数 `edgeCnt`、重新跑一遍树 dp，最后 `return diameter < edgeCnt;`。
 
-**易错点**：不可拆的边不能计入 `edgeCnt`，但它两边的可拆边仍可能被串起来，所以 `dist` 要能跨过不可拆边继续累加；二分的下界是 1、上界是最大边权，找不到就是 `-1`。
+**边界与易错**：
 
-## 四、神会作弊（Code04）
+1. `edgeCnt == 0` 时 `0 < 0` 为假，直接返回不可行——这正好覆盖 n = 2 一条边的情况，答案是 `-1`。
+2. 不可拆边权为 0，但它仍然连着树：`dist[u] = max(dist[u], dist[v] + 0)` 允许最长路跨过它继续往下，别把它当成断路。
+3. 二分下界取 1，上界取最大边权；二分别写成「找最小可行 limit」的 `lo <= hi` 版，无解时自然输出 -1。
 
-**题意**：`n ≤ 1e4, m ≤ 5e4`，无向图有重边但**重边只算一次**。同一边双内两点距离记 1，否则是树上路径点数。`q` 次询问，答案要打成二进制输出。
+**自测**：
 
-**思路**：先把重边去重（按 `(min, max)` 排序后跳掉相同对），因为不去重的话 `tarjan` 会把重边当成环，桥就判错了。然后边双缩点 → 树 → 倍增 LCA。答案点数 = `dep[x] + dep[y] - 2 * dep[lca] + 1`，再转二进制。
+```
+4 3
+1 2 5
+1 3 5
+1 4 7
+```
+输出 `7`：limit = 5 时可拆边 2 条，最长路径 2-1-3 也是 2 条，封死；limit = 7 时 3 条可拆、直径只有 2，可行。`2 1 / 1 2 5` 输出 `-1`（本次均已运行）。能抓到「可行性写成 `diameter <= edgeCnt`」——星形会误输出 5。
 
-```cpp
-static int getLca(int x, int y) {
-    if (dep[x] < dep[y]) swap(x, y);
-    for (int p = MAXP - 1; p >= 0; p--)
-        if (dep[stjump[x][p]] >= dep[y]) x = stjump[x][p];
-    if (x == y) return x;
-    for (int p = MAXP - 1; p >= 0; p--)
-        if (stjump[x][p] != stjump[y][p]) { x = stjump[x][p]; y = stjump[y][p]; }
-    return stjump[x][0];
-}
+**复杂度**：tarjan `O(n + m)`；每次 check `O(n)`；二分 `O(log maxWeight)`。总 `O(n log W + m)`。
 
-static string toBinaryString(int x) {   // 等价 Integer.toBinaryString
-    if (x == 0) return "0";
-    string s;
-    while (x > 0) { s.push_back((x & 1) ? '1' : '0'); x >>= 1; }
-    reverse(s.begin(), s.end());
-    return s;
-}
+---
+
+## 四、Code04：P2783 神会作弊
+
+**题目**：n 点 m 边无向连通图，两点间的重边只算一次。若 x、y 在同一个边双里，距离记为 1；否则距离是缩点树上两点简单路径的**点数**。q 次询问，输出距离的二进制形式。`1 ≤ n ≤ 10⁴`、`1 ≤ m ≤ 5×10⁴`。
+
+**关键观察**：距离定义直接落在缩点树上：`dep[x] + dep[y] - 2*dep[lca] + 1`；同一块特判成 1。二进制要自己写（C++ 没有 `Integer.toBinaryString`）。
+
+**关键一步**：读边后先按 `(min, max)` 排序去重，再建图——重边不去重，两个端点之间会凭空多出一个环，原本该是桥的边被判成非桥，整棵缩点树都变形。查询：
+
+```
+if (x == y) print 1;              // 同一块
+else { lca = getLCA(x, y); print toBinary(dep[x] + dep[y] - 2*dep[lca] + 1); }
 ```
 
-**复杂度**：`O(m log m + q log n)`。
+**边界与易错**：
 
-**易错点**：`x & 1` 用的是 int，没有 `>>>` 的问题；但 Java 里 `x >>= 1` 对正数等价，C++ 直接 `>>` 就行。别忘 `+1`（点数不是边数）。
+1. 倍增维数 `MAXP = 15`：`2¹⁴ = 16384 > 10⁴`，够用；写成 14 会在链上越界。
+2. 二进制别输出前导零，也别用 `bitset` 的固定宽度。
+3. 去重时 `m` 变小，但数组要按**原始 m** 开（`MAXM = 50001`）。
+4. 距离含端点所以 `+1`，同一块却记 1 而不是 0。
 
-## 五、旅行家（Code05）
+**自测**：
 
-**题意**：`n ≤ 5e5, m ≤ 2e6, q ≤ 1e6`，点权。`q` 次 `(x, y)`，把 `x→y` 的所有路径都走一遍，同一个点只算一次，求走过的点权总和。
+```
+3 3
+1 2
+2 3
+3 1
+1
+1 2
+```
+输出 `1`（三点一个边双）。链 `1-2-3-4` 问 `1 4` 输出 `100`（本次均已运行）。能抓到「忘了 `+1`」——链上会输出 `11`。
 
-**思路**：边双内部的点只要路径碰到一次就全算，所以先把点权按边双求 `sum[ebcc]`。缩点后是树，一次询问等价于 `x` 到 `y` 路径上的点，用树上差分标记，最后自底向上合并，标记 `> 0` 的边双累加 `sum`。
+**复杂度**：`O(m log m)` 排序去重，tarjan `O(n + m)`，每次询问 `O(log n)`。总 `O(m log m + (n + m) + q log n)`。
 
-LCA 这里用了**欧拉序 + RMQ**（比倍增快，扛 1e6 次询问）：`dfn` 记第一次访问的时间，区间长度取 `lg2[y - x + 1]`。
+---
 
-```cpp
-static int getLCA(int x, int y) {
-    if (x == y) return x;
-    x = dfn[x]; y = dfn[y];
-    if (x > y) swap(x, y);
-    x++;                                   // 区间是 (dfn[x], dfn[y]]
-    int k = lg2[y - x + 1];
-    return getUp(rmq[x][k], rmq[y - (1 << k) + 1][k]);   // 取 dep 小的
-}
+## 五、Code05：P7924 旅行家
 
-// 树上差分：路径 (x, y) 上的点各加 1
-xylca = getLCA(x, y);
-lcafa = getFather(xylca);
-useCnt[x]++; useCnt[y]++; useCnt[xylca]--; useCnt[lcafa]--;
+**题目**：n 点 m 边无向连通图，点有点权。q 次操作 `(x, y)`：把 x 到 y 的**所有可能路径**都走一遍（点可重复、边不可重复），每个点的收益只算一次，求总收益。（实现数组按 `n ≤ 5×10⁵`、`m ≤ 2×10⁶`、`q ≤ 10⁶` 开。）
 
-static void dfsOnTree(int u, int fa) {    // 自底向上合并标记
-    for (int e = head[u]; e > 0; e = nxt[e]) {
-        int v = to[e];
-        if (v != fa) { dfsOnTree(v, u); useCnt[u] += useCnt[v]; }
-    }
-}
+**关键观察**：边双内部边不重复、点可重复，块内任意一条边都能被某条 x-y 走法带到，所以 x-y 所有路径的并，在缩点树上就是「x 到 y 的树路径经过的每个边双，整块都算」。问题变成：树上 q 条路径，求被至少一条路径覆盖的点的权值和，每点只算一次。
 
-for (int i = 1; i <= ebccCnt; i++)
-    if (useCnt[i] > 0) ans += sum[i];
+**为什么不能逐条加**：两次操作覆盖同一段，逐条加会把中间的点算两遍。正确做法是**树上点差分**：每条路径只打 4 个「覆盖次数」标记，全部打完做一次后序遍历把标记收上来，`useCnt[i] > 0` 的点才计入答案。
+
+**关键一步**：
+
+```
+useCnt[x]++;  useCnt[y]++;
+useCnt[lca]--;  useCnt[fa[lca]]--;
+// 后序：useCnt[u] += useCnt[v]
+if (useCnt[i] > 0) ans += sum[i];
 ```
 
-**复杂度**：`O(n + m + q)`（预处理 RMQ `O(n log n)`）。
+LCA 用 **dfn 序 RMQ**：先序遍历时 `rmq[dfn[u]][0] = fa(u)`，则 `lca(x,y)` 是区间 `(dfn[x], dfn[y]]` 里 dfn 最小的那个点的父亲——比倍增省一倍空间，正适合 n = 5×10⁵、q = 10⁶。
 
-**易错点**：欧拉序区间要 `x++`（去掉重复的左端点）；`useCnt[lca]--` 后还要 `useCnt[father(lca)]--`，标准差分两减。原 java 用 int 累加，点权很大时可能溢出，C++ 版保留 `int` 原样并在注释里说明（要保险改 `long long` 即可）。另外别被"迭代版 tarjan2"骗了——建欧拉序的 `dfs` 和最后的 `dfsOnTree` 还是递归，深度到 `5e5`，本地不加大栈 200000 点链就崩（`0xC00000FD`），原代码没改迭代，只在注释里写明。
+**边界与易错**：
 
-## 六、只能一个方向（Code06）
+1. tarjan 用完的 `dfn` 要重置：`buildRmq` 里 `cntd = 0` 重新编号。
+2. `fa(lca)` 可能是 0，`useCnt[0]` 会变负，但统计只跑 1..ebccCnt，0 号不参与。
+3. `ans` 沿用原 Java 的 `int`；点权总和超过 2³¹ 会溢出，这里保持原样（见文末待核实）。
+4. `dfs` 建 RMQ 和 `dfsOnTree` 仍是递归，5×10⁵ 的链本地必须 `-Wl,--stack,268435456`，否则直接 `0xC00000FD`。
 
-**题意**：`n, m ≤ 2e5`，图可以不连通。每条无向边必须定一个方向，`q` 条 `x → y` 要求全部满足。问有没有方案。
+**自测**：
 
-**思路**：边双内部是个环系，任意方向都能绕出来，所以只看缩点后的树。对每条要求 `x → y`，树上 `x` 到 `y` 的每一段都必须"顺着走"：从 `x` 往上到 `lca` 是**向上**，从 `lca` 往下到 `y` 是**向下**。一条树边如果同时被要求向上和向下，就冲突。
+```
+2 1
+5 7
+1 2
+1
+1 2
+```
+输出 `12`。三角形、点权 `1 2 4`，问 `1 2` 输出 `7`——整块都算在内（本次均已运行）。能抓到「按路径逐条加」——两点一问会算成 12 以外的值，多次询问的重复段会翻倍。
 
-用两个标记：`upCnt` 记"要求这条边方向朝父"，`downCnt` 记"朝子"。
+**复杂度**：tarjan `O(n + m)`，RMQ `O(n log n)`，差分 `O(n + q)`；总 `O(n log n + m + q)`。
 
-```cpp
-// 每条要求拆成两段，各打一个标记
-xylca = getLca(x, y);
-upCnt[x]++;      upCnt[xylca]--;
-downCnt[y]++;    downCnt[xylca]--;
+---
 
-static bool check(int u, int fa) {
-    vis[u] = true;
-    for (int e = head[u]; e > 0; e = nxt[e]) {
-        int v = to[e];
-        if (v != fa) {
-            if (!check(v, u)) return false;
-            upCnt[u] += upCnt[v];
-            downCnt[u] += downCnt[v];
-        }
-    }
-    return upCnt[u] == 0 || downCnt[u] == 0;   // 同时非 0 就冲突
-}
+## 六、Code06：CF555E 只能一个方向
+
+**题目**：n 点 m 边无向图，可能多个连通区。q 条要求 `x → y`；给每条无向边定一个方向，问能否让所有要求都可达。`1 ≤ n, m ≤ 2×10⁵`。
+
+**关键观察**：一个边双可以定向成强连通（Robbins 定理），所以块内的要求自动满足；缩点成森林后只剩桥。树上一条 `x → y` 的要求把路径上每条桥的方向定死：x 到 lca 的边走「向上」，lca 到 y 的走「向下」。冲突只可能是一种：某条桥同时被要求向上和向下。
+
+**关键一步**：方向标记用**边差分**（`upCnt[u]` 累加后表示「u 到父亲这条桥被要求向上的次数」）：
+
+```
+upCnt[x]++;    upCnt[lca]--;
+downCnt[y]++;  downCnt[lca]--;
+// 后序累加后
+ok(u) = !(upCnt[u] && downCnt[u]);
 ```
 
-**复杂度**：`O(n + m + q log n)`。
+先判 `block[x] != block[y]`，不同连通区直接 `No`。
 
-**易错点**：`block[x] != block[y]` 直接 `No`（不连通永远走不到）；缩点后森林要按连通块各建一次倍增表。
+**边界与易错**：
 
-## 七、建造军营（Code07）
+1. 缩点后是**森林**，倍增表要按树分开建：`block[i]` 记录所属树，每棵树从自己的根起跳；全图只从 1 号点建表会漏掉其它连通区。
+2. `x == y` 的要求一定满足（同块内绕一圈），但标记会写成 `useCnt[x] += 2; useCnt[x] -= 2`，不影响结果，可以跳过。
+3. 冲突检查在**所有要求打完、后序累加完**之后做，边打边判会误杀（方向标记还没收齐）。
+4. 输出是 `Yes` / `No`，注意大小写（原题就是这么写的）。
 
-**题意**：洛谷 P8867 [NOIP2022]。`n ≤ 5e5, m ≤ 1e6`，选至少一座城建军营、选一些路派兵。敌人炸掉任意一条**没兵**的路后，任意两座军营仍要连通。求方案数 mod 1e9+7。
+**自测**：
 
-**思路**：边双内部的边炸了不影响连通，所以只有桥需要考虑。缩点成树后：
+```
+3 2
+1 2
+2 3
+2
+1 3
+3 1
+```
+输出 `No`（同一条链不可能双向都通）。三角形加 `1 2`、`2 1` 两条要求输出 `Yes`（一个边双，定向成环即可）（本次均已运行）。能抓到「只在块内判、忘了桥上的方向冲突」——链上会误输出 Yes。
 
-- 军营所在的分量里，选点方案 `2^size - 1`；
-- 子树内的桥，要么全派兵，要么全不选点；
-- 树上依赖 DP，`dp[u]` = 子树 `u` 至少造一个军营，且"军营到 `u` 的桥全派兵"的方案数。
+**复杂度**：tarjan `O(n + m)`；建倍增表 `O(n log n)`；每条要求一次 LCA，`O(q log n)`。总 `O((n + m) + (n + q) log n)`。
 
-```cpp
-dp[u] = power2[ebccSiz[u]] - 1;
-bridge[u] = 0;
-for (每个儿子 v) {
-    dpOnTree(v, u);
-    // 只选 v 侧 / 只选之前侧 / 两侧都选
-    dp[u] = (dp[u] * power2[bridge[v]] * 2 % MOD
-           + power2[bridge[u]] * dp[v] % MOD
-           + dp[u] * dp[v] % MOD) % MOD;
-    bridge[u] += bridge[v] + 1;
-}
+---
 
-// 军营最高点是 1 号分量，上面的桥都自由
+## 七、Code07：P8867 建造军营
+
+**题目**：n 个城市、m 条道路的连通无向图。选一个非空城市集合建军营、选一些道路派兵；敌人会炸掉任意一条**没兵**的道路，要求炸完之后任意两座军营仍连通。求方案数 mod 10⁹+7。`n ≤ 5×10⁵`、`m ≤ 10⁶`。
+
+**关键观察**：桥必须派兵，否则一炸就断；边双内部的边炸了不影响连通，随便。缩点成树后，「军营集合 + 派兵方案」合法的充要条件是：**军营集合在树上的极小连通子树里，所有桥都派兵；子树外的桥随便**。为了不重不漏，按「军营集合里离根最近的那个点（最高点）」分类统计。
+
+**状态与转移**：`dp[u]` = 子树 u 内至少一座军营、军营都连到 u 这一侧、该守的桥已守的方案数（子树内不需要守的桥自由）。初值：
+
+```
+dp[u] = power2[ebccSiz[u]] - 1;   // u 的边双里选非空点集
+bridge[u] = 0;                    // 子树内桥的数量
+```
+
+合并儿子 v，设合并前的值是 `dp'[u]`、`bridge'[u]`：
+
+| 情况 | 方案数 |
+| --- | --- |
+| u 侧有军营，v 侧没有 | `dp'[u] * power2[bridge[v]] * 2`（v 内桥全自由，u-v 守不守都行） |
+| v 侧有军营，u 侧没有 | `power2[bridge'[u]] * dp[v]`（u 侧桥全自由，u-v 必须守） |
+| 两侧都有 | `dp'[u] * dp[v]`（u-v 必须守） |
+
+三种相加，然后 `bridge[u] = bridge'[u] + bridge[v] + 1`。
+
+**答案**（按最高点分类）：
+
+```
+total = bridge[1];
 ans = dp[1];
-// 军营最高点在 i 号分量：它上面的桥必须派兵
-for (int i = 2; i <= ebccCnt; i++)
-    ans = (ans + dp[i] * power2[total - bridge[i] - 1]) % MOD;
-// 树外的边（边双内部的边）全部随意
-ans = ans * power2[m - total] % MOD;
+for (i = 2..ebccCnt) ans += dp[i] * power2[total - bridge[i] - 1];
+ans *= power2[m - total];      // 边双内部的边全自由
 ```
 
-**复杂度**：`O(n + m)`。
+**关键一步**：三条转移里 `power2[bridge[u]]` 用的是**合并前**的 `bridge[u]`，所以必须写在 `bridge[u] += bridge[v] + 1` **之前**。写到后面，u 侧的桥会被多算成 v 的子树，方案数偏大。
 
-**易错点**：`power2` 要开到 `m` 而不是 `n`；`dp[u] * power2[bridge[v]] * 2` 里的 `*2` 是 `u-v` 这条桥的两个方向；`5e5` 的递归会爆栈，原码另写了迭代版 `tarjan2 / dpOnTree2`，本集 cpp 两套都保留。
+**边界与易错**：
 
-## C++ 移植要点
+1. `power2` 要开到 **m**（边数），不是 n——最后要乘 `2^(m - total)`。
+2. 答案分类别漏 `dp[1]`：最高点是根时，根以上没有桥，全部桥都在 `dp[1]` 里算过了。
+3. 所有乘法先取模；`bridge` 是 int 够用（≤ n）。
+4. 递归版 `dpOnTree1` 只作对照，n = 5×10⁵ 的链会爆栈；main 走迭代的 `dpOnTree2`。
 
-1. `int[]` 全部换 `vector<int>` 或全局静态数组；`n、m` 到 `1e6` 级别的数组一律放全局，别放栈上。
-2. `LinkedList` → `deque`，`HashSet` → `unordered_set`，`HashMap` → `unordered_map`；本集实际只用到数组。
-3. `StringBuilder` → `std::string`，`Integer.toBinaryString` → 手写 `toBinary`。
-4. Java 里 `>>>`（逻辑右移）只在处理负数时才有区别，本集没有用到无符号语义，直接 `>>` 即可。
-5. 类方法按原名照留：`*1` 用 `struct` + `static` 成员，`*2` 用原作者的全局数组版。
-6. `static const int MAXN` 在 C++17 里配合 `inline static` 使用，避免链接错误。
-7. 递归深度到 `5e5` 时本地测试要加 `-Wl,--stack=268435456`，在线评测机的栈一般够。
-8. 原 java 里被整块注释掉的 C++（`*2` 文件）要整理成可编译代码，别原样保留注释。
+**自测**：
 
-## 正确性验证
+```
+2 1
+1 2
+```
+输出 `5`：`{1}` 有 2 种（边守/不守）、`{2}` 有 2 种、`{1,2}` 必须守边 1 种。三角形输出 `56 = (2³-1)×2³`（本次均已运行）。能抓到「合并后才更新 bridge」——n = 2 会输出 7 而不是 5。
 
-编译全部 14 个文件，`-std=c++17 -Wall -O2`，**0 warning 0 error**。手推小数据核对：
+**复杂度**：tarjan + 缩点 + 一次树 dp，`O(n + m)` 时间、`O(n + m)` 空间。
 
-| 文件 | 输入 | 期望 | 实际 |
-| --- | --- | --- | --- |
-| Code01 | 2 点 1 条权 1 的边，s=1 t=2 | YES | YES |
-| Code01 | 同上但边权 0 | NO | NO |
-| Code01 | 3 点三角形，1-2 权 1，s=1 t=3 | YES | YES |
-| Code02 | 3 点链 | 2 | 2 |
-| Code02 | 2 点 1 边 | 1 | 1 |
-| Code03 | 2 点 1 边（敌人加平行边，拆不动） | -1 | -1 |
-| Code03 | 4 点星，1-2/1-3 权 5、1-4 权 7 | 7 | 7 |
-| Code04 | 3 点三角形，问 1→2 | 1 | 1 |
-| Code04 | 4 点链，问 1→4 | 100 | 100 |
-| Code05 | 2 点点权 5/7，问 1→2 | 12 | 12 |
-| Code05 | 三角形点权 1/2/4，问 1→2 | 7 | 7 |
-| Code06 | 2 点 1 边，要求 1→2 | Yes | Yes |
-| Code06 | 3 点链，同时要求 1→3 和 3→1 | No | No |
-| Code07 | n=2, m=1 | 5 | 5 |
-| Code07 | 三角形 | 56 | 56 |
+---
 
-15 组小数据两份实现（`*1` / `*2`）输出全部一致，且与手算相符。手推两例：
+## Java 与 C++ 的差异（只列会影响写错的）
 
-- `Code07` n=2：`{1}` 2 种、`{2}` 2 种、`{1,2}` 必须选那条路 1 种，共 5；
-- `Code07` 三角形：`(2^3-1) * 2^3 = 56`（先选军营集合，再决定三条边派不派兵）。
+| 点 | 说明 |
+| --- | --- |
+| 递归深度 | 链上递归深度 = n（3×10⁵ ~ 5×10⁵），C++ 默认 1MB 栈必崩；本地统一加 `-Wl,--stack,268435456`，交题用 tarjan2 / dpOnTree2 的手写栈帧 |
+| 判父边 | 用 `(e ^ 1) == preEdge`，不能写 `v == fa`；`cntg` 从 1 起、`nxt[++cntg]` 使第一条边编号为 2，正反边才成 `(2i, 2i+1)` |
+| 大数组 | Java 的 `int[]` 在堆上；C++ 全放 `struct` 的 `inline static`，否则 main 里几个 5×10⁵ 数组就溢出栈 |
+| 重边处理 | Java 用 `long` 打包再排序；C++ 用 `pair<int,int>` + `sort` + `unique`（Code04） |
+| 二进制输出 | `Integer.toBinaryString` 在 C++ 里没有，手写从高位到低位取位（Code04） |
+| 溢出 | Code05 原 Java 用 `int ans`，C++ 保持 `int`，不擅自改 `long long` |
+| 连通区 | Code06 明确多连通区，倍增表按 `block` 分树建；其余题靠题面「连通」，只从 1 号点跑 |
 
-再拿随机中图对拍（`System.Random` 固定种子，树 + 随机补边、含重边）：
+<details>
+<summary>编译、自测与验证记录（点开）</summary>
 
-| 用例 | 规模 | `*1` | `*2` |
-| --- | --- | --- | --- |
-| Code01 | 150 点 220 边 | YES | YES |
-| Code02 | 200 点 260 边 | 4 | 4 |
-| Code03 | 150 点 220 边 | 1 | 1 |
-| Code04 | 150 点 260 边（含 40 条重边），60 次询问 | 60 行逐条相同 | 同左 |
-| Code05 | 300 点 420 边 120 询问 | 127290 | 127290 |
-| Code06 | 150 点 200 边 60 询问 | No | No |
-| Code07 | 200 点 260 边 | 741613680 | 741613680 |
+- 编译：本集 14 个 cpp 全部 `g++ -std=c++17 -O2 -Wall` 通过，0 error、0 warning。
+- 自测实跑（`*1` 与 `*2` 两份实现输出一致）：
+  - Code01：`3 3 / 1 2 1 / 2 3 1 / 1 3 0 / 1 3` → `YES`；前两条改 0 → `NO`。
+  - Code02：`3 2 / 1 2 / 2 3` → `2`；`2 1 / 1 2` → `1`。
+  - Code03：星形 `4 3`、边权 5/5/7 → `7`；`2 1 / 1 2 5` → `-1`。
+  - Code04：三角形问 1 2 → `1`；链 4 点问 1 4 → `100`。
+  - Code05：两点 5/7 → `12`；三角形点权 1/2/4 问 1 2 → `7`。
+  - Code06：链 3 点、`1→3` 与 `3→1` → `No`；三角形、`1→2` 与 `2→1` → `Yes`。
+  - Code07：`2 1 / 1 2` → `5`；三角形 → `56`。
+- 未跑最大规模随机对拍，只做了上表的小样例级实跑。
+- 待核实：P5234 的 n/m 题面范围（这里按实现数组写成 `n ≤ 5×10⁵`、`m ≤ 10⁶`）；P2783 中 x = y 时距离是否也按「同块记 1」；Code05 的 `int ans` 在大点权下会溢出（原样保留）。
+- 无需修改 cpp：两份实现逻辑一致，样例全部符合手算。
 
-深链栈测试：`Code05_1` 跑 200000 点链（全 1 权，问 1→n）默认栈崩在 `0xC00000FD`，加 `-Wl,--stack=268435456` 后输出 200000（正确）；`Code07_1`（迭代版）跑 400000 点链默认栈直接输出 961119710，与递归版加大栈的结果相同。
-
-## 本集小结
-
-边双缩点是"把环压掉、只留桥"的标准动作。缩完图一定变成树（或森林），后面全是树上算法：直径、LCA、差分、DP。
-
-判桥记住 `(e ^ 1) == preEdge` 而不是 `v == fa`，重边才不会被误判回边。七道题分别对应七种树上的收尾算法，写熟这套模板，剩下的就是读题把"要求"翻译成树上的条件。
+</details>

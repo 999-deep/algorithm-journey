@@ -25,95 +25,72 @@ hr{border:0;border-top:1px solid var(--line);margin:20px 0}
 a{color:var(--acc)}
 </style></head><body><div class="w"><nav><a href="../路线.html#l009">← 学习路线</a> <a href="class008.html">← 上一集</a> <a href="class010.html">下一集 →</a></nav><div class="content">
 <h2>009【入门】单双链表及其反转-堆栈诠释</h2>
+<blockquote><p>视频：<a href="https://www.bilibili.com/video/BV1N94y1C7az">算法讲解009（B站 · 左程云）</a></p></blockquote>
 <blockquote><p><strong>适用范围</strong>：A · 考研机试 / 蓝桥 B 组省赛 — 语言、链表、栈队列、二叉树、排序、位运算、递归、前缀和一类的基础课，机试和蓝桥 B 组都直接考</p></blockquote>
-<p>本集 <code>src/class009</code> 下只有 <strong>1 个</strong> java 文件 <code>ListReverse.java</code>，对应 PPT《算法讲解009【入门】单双链表及其反转-堆栈诠释》。它不是一道 OJ 题，而是一节"把内存模型讲透"的演示课：先用五个小函数把「按值传递 / 按引用传递」钉死，再把这个结论搬到链表上，用堆栈视角解释单链表反转和双链表反转为什么只需要几个指针变量。文件里唯一带测试链接的是 LeetCode 206（反转单链表）。</p>
-<h3>文件索引</h3>
-<table><thead><tr><th>题目</th><th>平台/题号</th><th>C++ 文件</th><th>输入输出</th></tr></thead><tbody><tr><td>按值传递 / 按引用传递演示（<code>f</code> / <code>g1</code> / <code>g2</code> / <code>g3</code> / <code>g4</code>）</td><td>无（PPT 配套代码）</td><td><a href="../source.html?file=cpp/class009/ListReverse.cpp">ListReverse.cpp</a></td><td>无输入，打印 <code>10 5 6 1 100</code></td></tr><tr><td>反转单链表 <code>reverseList</code></td><td><a href="https://leetcode.cn/problems/reverse-linked-list/">LeetCode 206</a></td><td>同上（<code>ListReverse::Solution</code>）</td><td>LeetCode 模式，函数入参 <code>head</code>，返回新头</td></tr><tr><td>反转双链表 <code>reverseDoubleList</code></td><td>无（原作者注：没找到测试链接）</td><td>同上（<code>ListReverse::reverseDoubleList</code>）</td><td>函数入参 <code>head</code>，返回新头</td></tr></tbody></table>
-<p>测试文件：<a href="../source.html?file=cpp/class009/tests.cpp">tests.cpp</a>（<code>#define NO_MAIN</code> 后 include 本集 cpp，做值传递语义断言、单链表随机对拍、迭代/递归交叉验证、双链表双向一致性检查、5000 节点边界）。</p>
-<h3 id="problem-listreverse">一、按值传递和按引用传递：先把内存模型钉死</h3>
-<p>原作者的演示顺序是刻意的：先基本类型，再自定义对象，再数组，三类各两个函数，一个"想改引用本身"、一个"改引用指向的内容"。</p>
-<h4>1. 基本类型：<code>f</code></h4>
+<p><strong>本集解决什么</strong>：只做一件事——先把 C++ 的参数传递钉死（值传递 vs 指针按值传递），再拿它解释：为什么单链表、双链表反转只需要动几个指针变量，而不用搬数据。</p>
+<p><strong>先学什么</strong>：PPT 第 1 页原话是「前置知识：无」，并注明「本节内容比较初级，会的同学可以直接跳过」。教程顺序上前面是 <a href="../notes/class001.html">001 学习算法的语言问题</a>、<a href="../notes/class005.html">005 对数器</a> 这类入门铺垫，但不是做本节题目的硬依赖。</p>
+<h3>题目目录</h3>
+<ul><li><a href="#p1">值传递与指针（f / g1 / g2 / g3 / g4）</a></li><li><a href="#p2">反转单链表（LeetCode 206）</a></li><li><a href="#p3">反转双链表</a></li></ul>
+<p><strong>文件</strong>：本集只有一个实现文件 <a href="../cpp/class009/ListReverse.cpp">ListReverse.cpp</a>，下面三节共用；对拍在 <a href="../cpp/class009/tests.cpp">tests.cpp</a>。</p>
+<hr>
+<span id="problem-listreverse" aria-hidden="true"></span><h3 id="p1">一、值传递与指针</h3>
+<p><strong>关键观察</strong>：五个小函数按「基本类型 → 自定义对象 → 数组」排列，每类都是「想改引用本身」和「改引用指向的内容」各一个。这组对照实验的输出 <code>10 5 6 1 100</code>，就是本集后面所有推理的公理。</p>
+<p><strong>现象</strong>：</p>
 <pre><code>int a = 10;
-f(a);                 // f 里 a = 0
-System.out.println(a);// 10</code></pre>
-<p><code>a</code> 是栈帧里的一个 4 字节格子，存着 <code>10</code>。调用 <code>f(a)</code> 时，JVM 把这个格子的<strong>值</strong>复制一份塞进 <code>f</code> 的新栈帧，<code>f</code> 里执行的 <code>a = 0</code> 改的是副本。<code>f</code> 返回、栈帧销毁，<code>main</code> 帧里的 <code>a</code> 从头到尾没被碰过。</p>
-<p>所以：<code>int / long / byte / short / char / float / double / boolean</code> 这八种基本类型，加上 <code>String</code>（不可变对象，赋值只是换引用，且没有原地修改的 API），表现都是"按值传递"——<strong>函数里怎么改都传不出去</strong>。</p>
-<h4>2. 自定义对象：<code>g1</code> 和 <code>g2</code></h4>
-<pre><code>Number b = new Number(5);
-g1(b);                  // g1 里 b = null
-System.out.println(b.val);  // 5
-g2(b);                  // g2 里 b.val = 6
-System.out.println(b.val);  // 6</code></pre>
-<p>堆栈拆开看是两层：</p>
-<ul><li><code>main</code> 的栈帧里，<code>b</code> 这个格子存的是一个<strong>地址</strong>，指向堆上的 <code>Number</code> 对象 <code>{val = 5}</code>；</li><li>调用 <code>g1(b)</code> 时，复制的是这个<strong>地址值</strong>，不是对象。<code>g1</code> 的形参 <code>b</code> 是另一个格子，存着同一个地址。<code>b = null</code> 只是把 <code>g1</code> 自己那个格子擦成空，<code>main</code> 的格子还指着原来的对象——所以 <code>b.val</code> 还是 5；</li><li><code>g2(b)</code> 同样收到地址副本，但它执行的是 <code>b.val = 6</code>，顺着地址找到了<strong>同一个堆对象</strong>，改的是对象内部字段。<code>main</code> 的 <code>b</code> 顺着自己的地址看过去，自然看到 6。</li></ul>
-<p>这就是常说的「Java 只有按值传递，对象传的是引用的值」。<strong>改引用本身无效，改引用指向的内容有效</strong>——两句话缺一不可。</p>
-<h4>3. 数组：<code>g3</code> 和 <code>g4</code></h4>
-<pre><code>int[] c = {1, 2, 3, 4};
-g3(c);                  // g3 里 c = null
-System.out.println(c[0]);   // 1
-g4(c);                  // g4 里 c[0] = 100
-System.out.println(c[0]);   // 100</code></pre>
-<p>数组变量在栈上也只是个地址，真正的 4 个 int 连续躺在堆上。<code>g3</code> 把地址副本置空不影响调用方；<code>g4</code> 通过地址副本写 <code>c[0]</code>，写的是堆上那块连续内存的第 0 个格子，所以生效。</p>
-<p>因此原 <code>main</code> 的完整输出是：</p>
-<pre><code>10
-5
-6
-1
-100</code></pre>
-<p>这五个数就是本节所有后续推理的"公理"：<strong>栈上放变量（含引用），堆上放对象和数组；函数调用复制的是栈上的值。</strong></p>
-<h3 id="problem-reverselist">二、反转单链表：堆栈视角</h3>
-<h4>1. 先把节点摆到堆上</h4>
-<p><code>ListNode</code> 只有 <code>val</code> 和 <code>next</code> 两个字段。<code>new ListNode(1)</code> 在堆上开一块 16 字节左右的内存（对象头 + int + 引用），<code>next</code> 初始为 <code>null</code>；<code>1 -&gt; 2 -&gt; 3</code> 这样一条链，是三个互不相邻的堆对象，靠 <code>next</code> 里的地址串起来。栈上只留一个 <code>head</code>，存第一个对象的地址。</p>
-<p>关键结论：<strong>反转链表不需要移动任何节点，只要把每个节点 <code>next</code> 里存的地址改掉。</strong> 堆上对象一个都没动，动的全是"指向关系"，这就是 O(1) 额外空间的来源。</p>
-<h4>2. 状态定义</h4>
-<p>原作者用三个引用变量 <code>pre / head / next</code> 推进。把循环看成状态机：</p>
-<ul><li><code>head</code>：<strong>未反转部分</strong>的头节点（还没处理的第一段）；</li><li><code>pre</code>：<strong>已反转部分</strong>的头节点（处理完的最后一段，它的尾巴 <code>next</code> 一定指向 <code>null</code>）；</li><li><code>next</code>：临时保存 <code>head</code> 的下一个节点，防止改链后丢失剩余部分。</li></ul>
-<p>不变式（循环每轮开始时都成立）：</p>
-<blockquote><p><code>pre</code> 指向的链是原链某个前缀的逆序，且链尾 <code>next == null</code>；<code>head</code> 指向的链是原链剩余部分，保持原顺序；两段之间没有任何指针相连。</p></blockquote>
-<h4>3. 转移</h4>
+f(a);                       // f 里 a = 0        → 外层仍 10
+Number* b = new Number(5);
+g1(b);                      // g1 里 b = nullptr → 外层仍指向原对象，val = 5
+g2(b);                      // g2 里 b-&gt;val = 6  → 外层看到 6
+int c[4] = {1,2,3,4};
+g3(c);                      // g3 里 c = nullptr → c[0] 仍 1
+g4(c);                      // g4 里 c[0] = 100  → 外层看到 100</code></pre>
+<p><strong>为什么要按形参类型分开说</strong>：函数调用复制的都是栈上那个格子的<strong>值</strong>，但不同形参声明的「值」不是一回事。</p>
+<ul><li><strong>基本类型 <code>int a</code></strong>：复制的是数字本身，形参是新格子，改它不影响实参。</li><li>**指针 <code>Number* b</code>**：<code>g1(Number* b)</code> 的形参仍是指针，复制的是<strong>地址值</strong>。<code>b = nullptr</code> 只擦了形参这一格；<code>b-&gt;val = 6</code> 是顺着同一个地址改堆对象，所以外层看得见。</li><li><strong>普通对象 <code>Number o</code>（按值传对象）</strong>：复制的是整个对象，形参是实参的一份拷贝，改 <code>o.val</code> 外层看不见——这和指针的差别在于「复制的是对象内容还是地址」。</li><li><strong><code>std::vector&lt;int&gt;</code> 按值传</strong>：复制的是整个动态数组（还有它内部的指针成员），形参里 <code>v[0] = 9</code> 或 <code>v.push_back(...)</code> 都只改拷贝，外层不变；想改外层得传 <code>vector&lt;int&gt;&amp;</code>。</li><li><strong>数组 <code>int c[4]</code></strong>：数组形参在 C++ 里会退化成 <code>int*</code>，所以 <code>g3(int c[])</code> 里的 <code>c</code> 也是指针，<code>c = nullptr</code> 同样只改形参；<code>c[0] = 100</code> 改的是原数组。</li><li><strong>Java 的对应</strong>：Java 没有按值传对象，只有「引用按值传递」——<code>g1(Number b)</code> 里 <code>b = null</code> 改不动调用方，<code>b.val = 6</code> 能改到对象，与 C++ 的 <code>Number*</code> 完全同构。所以 Java 这五种表现可以统一成一句：<strong>形参拿到的永远是值，对象/数组的值是引用</strong>。</li></ul>
+<p><strong>关键一步</strong>：把结论拆成两句，缺一句就会想错——</p>
+<ol><li><strong>改引用本身无效</strong>：<code>b = nullptr</code> 只擦了形参那一格；</li><li><strong>改引用指向的内容有效</strong>：<code>b-&gt;val = 6</code> 顺着地址改到了同一个堆对象。</li></ol>
+<p><strong>边界与易错</strong>：<code>std::string</code> 按值传同样是拷贝；<code>s += &quot;x&quot;</code> 改的是拷贝，外层不变（Java 的 <code>String</code> 不可变，表现一致）。</p>
+<p><strong>自测</strong>：编译运行 <code>ListReverse.cpp</code> 的 main，应依次输出 <code>10 / 5 / 6 / 1 / 100</code> 五行（本次已运行）。这条能抓到两种典型错解：以为 <code>g1</code> 会把外层指针置空、以为 <code>g3</code> 会清空数组。</p>
+<p><strong>复杂度</strong>：O(1)——只传一个引用值，不随数据规模变化。</p>
+<hr>
+<span id="problem-reverselist" aria-hidden="true"></span><h3 id="p2">二、反转单链表</h3>
+<p><strong>关键观察</strong>：节点全部在堆上，栈里只有一个 <code>head</code>。反转不需要移动数据、也不需要 new 新节点，只是把每个节点 <code>next</code> 里存的地址改掉——所以额外空间是 O(1)。</p>
+<p><strong>先用 <code>1 → 2 → 3</code> 手推第一轮</strong>（写代码前先跑一遍脑子里的小例子）：<code>pre = nullptr</code>、<code>head = 1</code>。<code>next = 2</code>；<code>1-&gt;next = nullptr</code>（1 成了新尾）；<code>pre = 1</code>；<code>head = 2</code>。此时 <code>pre</code> 链是 <code>1→nullptr</code>，<code>head</code> 链是 <code>2→3</code>，两段断开。第二轮同理得 <code>2→1→nullptr</code>，第三轮得 <code>3→2→1→nullptr</code>。</p>
+<p><strong>状态与不变量</strong>：用三个引用推进。</p>
+<table><thead><tr><th>变量</th><th>含义</th></tr></thead><tbody><tr><td><code>pre</code></td><td>已反转段的头（这一段尾巴的 <code>next</code> 必为 <code>nullptr</code>）</td></tr><tr><td><code>head</code></td><td>未处理段的头</td></tr><tr><td><code>next</code></td><td>临时保存 <code>head</code> 的后继，防止改链后丢失</td></tr></tbody></table>
+<p>循环每轮开始时的不变量：<code>pre</code> 链是原链某个前缀的逆序、链尾 <code>next == nullptr</code>；<code>head</code> 链保持原顺序；两段之间没有任何指针相连。</p>
+<p><strong>关键一步</strong>：四步的顺序不能换。</p>
 <pre><code>next = head-&gt;next;   // ① 先存后路
-head-&gt;next = pre;    // ② 当前节点挂到已反转段的头上
+head-&gt;next = pre;    // ② 当前节点挂到已反转段前面
 pre = head;          // ③ pre 前移
 head = next;         // ④ head 前移</code></pre>
-<p>四步的顺序不能换：</p>
-<ul><li>① 必须在 ② 之前。一旦执行 <code>head-&gt;next = pre</code>，原来 <code>head-&gt;next</code> 里存的"后半条链的入口"就被覆盖了，没提前存进 <code>next</code> 就永久丢失，后面的节点全成垃圾；</li><li>② 是把当前节点接到已反转段前面，等价于"头插"；</li><li>③④ 是双指针同步前移，让不变式在下一轮重新成立。</li></ul>
-<h4>4. 终止与返回</h4>
-<p><code>head == null</code> 时未反转段为空，全部反转完毕，返回 <code>pre</code>。注意<strong>不能返回 <code>head</code></strong>——此时 <code>head</code> 已经是 <code>nullptr</code>，而 <code>pre</code> 才是新链的头（原链的尾）。</p>
-<p>空链表直接不进循环，返回 <code>pre == nullptr</code>，天然正确；单节点进一轮循环，<code>head-&gt;next</code> 被改成 <code>nullptr</code>，返回它自己，也正确。这两个边界不需要特判，是这套写法的优点。</p>
-<h4>5. 复杂度</h4>
-<p>每个节点恰好被访问一次，四步都是常数操作：<strong>时间 O(n)</strong>。只用了 <code>pre / next</code> 两个引用：<strong>额外空间 O(1)</strong>。递归写法虽然也对，但会吃 O(n) 的调用栈，这题迭代版严格更优。</p>
-<h4>6. 易错点</h4>
-<ol><li>先改 <code>next</code> 再保存——断链，最常见。</li><li>返回 <code>head</code> 而不是 <code>pre</code>。</li><li>循环条件写成 <code>head-&gt;next != nullptr</code>，会漏掉最后一个节点，且空链表直接崩。</li><li>以为要 <code>new</code> 新节点——不需要，原地改指针即可。</li></ol>
-<h3 id="problem-reversedoublelist">三、反转双链表：多一个 <code>last</code> 要照顾</h3>
-<p><code>DoubleListNode</code> 有 <code>value / last / next</code> 三个字段，<code>last</code> 指向前驱。反转时每个节点的两个指针都要反过来：</p>
-<ul><li>原来的 <code>next</code> 变成新的 <code>last</code>；</li><li>原来的 <code>last</code> 变成新的 <code>next</code>。</li></ul>
-<p>原作者的处理非常省事——<strong>不额外保存 <code>last</code></strong>，因为 <code>last</code> 的新值就是 <code>next</code> 的旧值，而 <code>next</code> 的旧值在 ① 里已经存进临时变量了：</p>
-<pre><code>next = head-&gt;next;    // ① 存旧 next（它将成为新 last）
-head-&gt;next = pre;     // ② 新 next = 已反转段头（pre 的 last 此时还没接上，下一轮补）
-head-&gt;last = next;    // ③ 新 last = 旧 next
-pre = head;           // ④
-head = next;          // ⑤</code></pre>
-<h4>状态与不变式</h4>
-<p>状态仍是 <code>pre / head / next</code> 三个引用。不变式在单链表版本上多一条：</p>
-<blockquote><p><code>pre</code> 链内部双向一致：每个节点的 <code>next</code> 指向后继、后继的 <code>last</code> 指回它；<code>pre</code> 的 <code>last == null</code>，链尾的 <code>next == null</code>。</p></blockquote>
-<p>这里有个容易想错的地方：<code>head-&gt;next = pre</code> 之后，<code>pre</code> 的 <code>last</code> 看起来没被同步更新，像是"欠了一笔"。其实不欠——<code>pre</code> 在<strong>它自己被处理的那一轮</strong>就已经把 <code>last</code> 设成了当时的 <code>next</code>，也就是当前这个 <code>head</code>。所以此刻 <code>pre-&gt;last</code> 本来就等于 <code>head</code>，正好是反转后 <code>pre</code> 的前驱。每个节点的两个指针都在它自己那一轮一次设成最终值，循环里没有"待补"的字段。</p>
-<p>拿 <code>a → b → c</code> 手推一遍最稳。处理 <code>a</code>：<code>next = b</code>，<code>a-&gt;next = null</code>，<code>a-&gt;last = b</code>，<code>pre = a</code>；处理 <code>b</code>：<code>next = c</code>，<code>b-&gt;next = a</code>，<code>b-&gt;last = c</code>，<code>pre = b</code>；处理 <code>c</code>：<code>next = null</code>，<code>c-&gt;next = b</code>，<code>c-&gt;last = null</code>，<code>pre = c</code>。得到 <code>c ↔ b ↔ a</code>：新头 <code>c.last = null</code>，新尾 <code>a.next = null</code>，双向全部一致。</p>
-<p>所以第 ③ 步 <code>head-&gt;last = next</code> 的含义是：<strong>当前节点反转后的前驱，就是它原来的后继</strong>（顺序整体倒过来，原来的后一个变成了前一个）。</p>
-<h4>终止与边界</h4>
-<p><code>head == null</code> 返回 <code>pre</code>。空链表返回 <code>nullptr</code>；单节点时 <code>next = nullptr</code>，<code>head-&gt;next = nullptr</code>，<code>head-&gt;last = nullptr</code>，返回自身。新头的 <code>last</code> 必为 <code>nullptr</code>，新尾的 <code>next</code> 必为 <code>nullptr</code>，这两条是验证实现是否正确的最快断言。</p>
-<h4>复杂度</h4>
-<p>时间 O(n)，额外空间 O(1)，和单链表版本同阶。</p>
-<h4>易错点</h4>
-<ol><li>只改 <code>next</code> 忘了 <code>last</code>，正向遍历看起来对，反向遍历立刻露馅。</li><li>想当然写成 <code>head-&gt;last = pre</code>，方向反了——<code>last</code> 应该指向"反转后的前驱"，也就是<strong>原来的后继</strong>。</li><li>先改 <code>head-&gt;next</code> 再取 <code>head-&gt;next</code> 当临时变量，拿到的是已经改过的值。</li><li>忘记 <code>pre</code> 初值必须是 <code>nullptr</code>，否则新头 <code>last</code> 指向野指针。</li></ol>
-<h3>C++ 移植要点</h3>
-<table><thead><tr><th>Java</th><th>C++17</th><th>说明</th></tr></thead><tbody><tr><td><code>null</code></td><td><code>nullptr</code></td><td>类型安全，不要用 <code>NULL</code> 或 <code>0</code></td></tr><tr><td><code>public static class ListNode</code></td><td><code>struct ListReverse::ListNode</code></td><td>保留嵌套层级，调用路径和 Java 一致（<code>ListReverse::Solution::reverseList</code>）</td></tr><tr><td>Java 自动 GC</td><td>手动 <code>delete</code></td><td>实现文件里不释放（和 LeetCode 一致，节点归调用方）；<code>tests.cpp</code> 用 <code>freeList</code> 逐个释放，配合 <code>-fsanitize</code> 思路避免泄漏</td></tr><tr><td><code>System.out.println(a)</code></td><td><code>cout &lt;&lt; a &lt;&lt; '\n'</code></td><td>原 <code>main</code> 五行输出逐行对齐，<code>\n</code> 比 <code>endl</code> 快且不强制 flush</td></tr><tr><td>引用类型形参</td><td><code>Number*</code> / <code>int*</code></td><td>Java 的"引用按值传递"在 C++ 里就是<strong>指针按值传递</strong>，<code>g1</code> 里 <code>b = nullptr</code> 同样改不动调用方</td></tr><tr><td><code>int[] c = {1,2,3,4}</code></td><td><code>int c[4] = {1,2,3,4}</code></td><td>传数组名即传首地址，<code>g3/g4</code> 语义完全对应</td></tr><tr><td>类内静态方法</td><td><code>static</code> 成员函数</td><td>本集没有静态数组，不需要 <code>inline static</code></td></tr></tbody></table>
-<p>数据范围：LeetCode 206 节点数 <code>[0, 5000]</code>，<code>-5000 &lt;= Node.val &lt;= 5000</code>，<code>int</code> 足够，无溢出风险。双链表题没有给范围，<code>tests.cpp</code> 按同量级 5000 压测。</p>
-<p>类名说明：原 Java 把 <code>Solution</code> 写在 <code>ListReverse</code> 内部且是<strong>非静态内部类</strong>，方法却是 <code>static</code> 的。C++ 里统一收成 <code>ListReverse::Solution</code>；<strong>提交 LeetCode 时</strong>把 <code>reverseList</code> 挪到全局 <code>ListNode</code> 之后、类名改成 <code>Solution</code> 即可，文件头注释已标注。</p>
-<h3>正确性验证</h3>
-<p><a href="../source.html?file=cpp/class009/tests.cpp">tests.cpp</a> 实际跑的检查：</p>
-<ol><li><strong>值传递语义</strong>：<code>f(a)</code> 后 <code>a == 10</code>；<code>g1(b)</code> 后调用方指针仍非空且 <code>val == 5</code>；<code>g2(b)</code> 后 <code>val == 6</code>；<code>g3(c)</code> 后 <code>c[0] == 1</code>；<code>g4(c)</code> 后 <code>c[0] == 100</code>。最后再把整条调用序列的输出拼成 <code>10 5 6 1 100</code> 与预期比对，等价于验证原 <code>main</code> 的输出。</li><li><strong>单链表小数据对拍</strong>：2000 轮，长度 <code>0..29</code>、值域 <code>[-100, 100]</code>，把 <code>reverseList</code> 的结果顺序读成 <code>vector</code>，与 <code>std::reverse</code> 的期望逐元素比较；另外单独断言 <code>reverse(empty) == nullptr</code> 和单节点反转后 <code>next == nullptr</code>。读取时带长度上限，可顺带发现环。</li><li><strong>单链表迭代 vs 递归</strong>：<code>n ∈ {1, 2, 3, 100, 4999, 5000}</code>、值域接近 <code>int</code> 边界（<code>±1e9</code>），同一份数据建两条链，分别跑迭代版和独立写的递归版，两者都必须等于逆序期望。这是"两份独立实现交叉验证"，避免只对着 <code>std::reverse</code> 抄答案。</li><li><strong>双链表反转</strong>：1000 轮随机长度 <code>1..40</code>，正向遍历时逐个断言 <code>p-&gt;last == prev</code>（双向一致性），结果必须等于逆序；再从新尾沿 <code>last</code> 反向走回，逐个断言 <code>q-&gt;next == next</code>，结果必须等于原顺序；同时断言新头 <code>last == nullptr</code>。</li><li><strong>双链表边界</strong>：空链表、单节点、5000 节点长链各跑一遍，检查双向指针与逆序结果。</li></ol>
-<p>运行结果：</p>
-<pre><code>all pass</code></pre>
-<h3>本集小结</h3>
-<ol><li>Java 只有按值传递：基本类型复制值，对象和数组复制<strong>引用值</strong>。所以"改引用本身"无效，"改引用指向的内容"有效——<code>g1</code> vs <code>g2</code>、<code>g3</code> vs <code>g4</code> 就是这两句话的对照实验。</li><li>链表节点全在堆上，栈上只有头引用。反转的实质是<strong>改 <code>next</code>/<code>last</code> 里的地址</strong>，不是搬数据，所以 O(1) 空间。</li><li>单链表反转的四步 <code>存 next → 改 next → pre 前移 → head 前移</code>，顺序不能动；返回值是 <code>pre</code> 不是 <code>head</code>。</li><li>双链表反转多一条 <code>head-&gt;last = 旧 next</code>，每个节点在自己那一轮把两个指针一次设成最终值，不需要"下一轮补"。</li><li>边界（空链、单节点）在这套写法里天然正确，不需要特判；新头 <code>last == null</code>、新尾 <code>next == null</code> 是最好的自检断言。</li></ol>
+<p>①必须在②之前——<code>head-&gt;next = pre</code> 一执行，原来后半条链的入口就被覆盖了，没提前存进 <code>next</code> 就永久丢失。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>返回 <code>pre</code> 而不是 <code>head</code>（循环结束时 <code>head</code> 已经是 <code>nullptr</code>，新头是 <code>pre</code>）。</li><li>空链表不进循环、单节点走一轮把 <code>next</code> 改成 <code>nullptr</code> 后返回自身，<strong>两个边界都天然正确</strong>，不用特判。</li><li>循环条件别写成 <code>head-&gt;next != nullptr</code>：会漏掉最后一个节点，空链还会直接崩。</li><li>不需要 <code>new</code> 新节点。</li></ul>
+<p><strong>自测</strong>：<code>1 → 2 → 3</code> 反转后从头读应是 <code>3 2 1</code>，且新尾 <code>next == nullptr</code>。能抓到"断链丢节点"和"返回错头"这两类问题。</p>
+<p><strong>复杂度</strong>：时间 O(n)，空间 O(1)（只用了 <code>pre/next/head</code> 三个指针）。</p>
+<hr>
+<span id="problem-reversedoublelist" aria-hidden="true"></span><h3 id="p3">三、反转双链表</h3>
+<p><strong>关键观察</strong>：双链表每个节点有 <code>next</code> 和 <code>last</code> 两个指针，反转时两个都要反过来：<strong>原来的 <code>next</code> 变成新的 <code>last</code>，原来的 <code>last</code> 变成新的 <code>next</code></strong>。而且不额外存 <code>last</code>——<code>last</code> 的新值就是 <code>next</code> 的旧值，它在 ① 里已经存进临时变量了。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>next = head-&gt;next;   // ① 存旧 next（它将成为新 last）
+head-&gt;next = pre;    // ② 新 next = 已反转段头
+head-&gt;last = next;   // ③ 新 last = 旧 next
+pre = head;          // ④
+head = next;         // ⑤</code></pre>
+<p>③ 的含义：当前节点反转后的<strong>前驱</strong>，就是它原来的<strong>后继</strong>（顺序整体倒过来，原来的后一个变成前一个）。</p>
+<p><strong>为什么 <code>pre-&gt;last</code> 不用在下一轮补</strong>：<code>pre</code> 在它自己被处理的那一轮，就已经把 <code>last</code> 设成了当时的 <code>next</code>，也就是现在这个 <code>head</code>。所以此刻 <code>pre-&gt;last</code> 正好等于 <code>head</code>，每个节点的两个指针都在自己那一轮一次设成最终值。</p>
+<p><strong>手推 <code>a ↔ b ↔ c</code></strong>：处理 a 得 <code>a.next=null, a.last=b</code>；处理 b 得 <code>b.next=a, b.last=c</code>；处理 c 得 <code>c.next=b, c.last=null</code>。结果新头 <code>c.last == nullptr</code>、新尾 <code>a.next == nullptr</code>。</p>
+<p><strong>两个 <code>nullptr</code> 分别是谁保证的</strong>：<code>pre</code> 初值必须是 <code>nullptr</code>，这样<strong>第一个被处理的节点</strong>（原头，反转后变成新尾）的 <code>next</code> 才会被 ② 设成空——新尾的 <code>next</code> 空靠 <code>pre</code> 的初值。而<strong>最后被处理的节点</strong>（原尾，反转后变成新头）在 ③ 里拿到的旧 <code>next</code> 是 <code>nullptr</code>（原来它就是尾），所以新头的 <code>last</code> 空靠「旧尾的 next 为空」这一事实。两个空来源不同，缺任何一个都会留下野指针。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>只改 <code>next</code> 忘改 <code>last</code>：正向遍历看着对，反向立刻露馅。</li><li>写成 <code>head-&gt;last = pre</code> 方向反了——<code>last</code> 指向的是反转后的前驱，不是已反转段头。</li><li><code>pre</code> 初值不是 <code>nullptr</code>，新尾 <code>next</code> 是野指针。</li></ul>
+<p><strong>自测</strong>：<code>a ↔ b ↔ c</code> 反转后正向读应为 <code>c b a</code>，每一步 <code>p-&gt;last == prev</code>；再从新尾沿 <code>last</code> 走回，应得 <code>a b c</code>。能抓到两条：只改一个方向、<code>last</code> 指错。</p>
+<p><strong>复杂度</strong>：时间 O(n)，空间 O(1)。</p>
+<hr>
+<h3>Java 与 C++ 的差异（只列会影响写错的）</h3>
+<table><thead><tr><th>点</th><th>说明</th></tr></thead><tbody><tr><td>引用类型形参</td><td>Java 的"引用按值传递"就是 C++ 的"指针按值传递"，<code>g1</code> 里 <code>b = nullptr</code> 同样改不动调用方</td></tr><tr><td><code>null</code></td><td>用 <code>nullptr</code>，别用 <code>NULL</code> / <code>0</code></td></tr><tr><td>内存回收</td><td>实现文件里不 <code>delete</code>（和 LeetCode 一致，节点归调用方）；<code>tests.cpp</code> 里逐个释放</td></tr><tr><td>类结构</td><td>原 Java 的 <code>Solution</code> 是内部类，C++ 收成 <code>ListReverse::Solution</code>；提交 LeetCode 时改成全局 <code>Solution</code></td></tr></tbody></table>
+<p>数据范围：LeetCode 206 节点数 <code>[0, 5000]</code>，<code>val ∈ [-5000, 5000]</code>，<code>int</code> 足够。</p>
+<details>
+<summary>编译、自测与验证记录（点开）</summary>
+<ul><li>编译：<code>g++ -std=c++17 -O2 -Wall cpp/class009/ListReverse.cpp</code>，0 error、0 warning。</li><li>demo main 本次实跑输出：<code>10 5 6 1 100</code>。</li><li><code>tests.cpp</code> 本次实跑：值传递语义断言 + 2000 轮随机单链表对拍 + 迭代/递归交叉验证 + 双链表双向一致性 + 5000 节点边界，输出 <code>all pass</code>。</li><li>双链表题无公开数据范围，测试按与单链表同量级（5000 节点）压测。</li></ul>
+</details>
 </div></div></body></html>

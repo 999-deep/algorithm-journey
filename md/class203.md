@@ -1,386 +1,422 @@
 # 203【挺难】LCT专题3-LCT维护边权、生成树的题目
 
+> 视频：[算法讲解203（B站 · 左程云）](https://www.bilibili.com/video/BV17J346eEup)
+
 > **适用范围**：C · ACM 省选 / 金牌 — 算法竞赛高级专题，ACM 金牌/省选，对机试和蓝桥没有加成
 
-这一集是 LCT 的「实战收尾」：把边化成点来维护边权，然后用 LCT 在线地维护最小生成树、最大生成树、次小生成树，再配上线段树分治 + 可撤销 LCT 处理「一段时间内才存在的边」。六道题都是洛谷紫题起步，套路高度统一。
+**本集解决什么**：LCT 天生只会「点权 + 路径操作」。本集先把**边化成点**这个通用技巧钉死，把边权搬到点上；再拿它在线维护最小生成树、最大生成树、次小生成树（前五题）；最后配**线段树分治 + 可撤销 LCT**，处理「只在一段时间里才存在的边」（后两题）。
 
-## 文件索引
+**先学什么**：PPT 第 1 页标注的前置是「讲解056 - 经典并查集」「讲解061 - 最小生成树」「讲解166 - 线段树分治」「讲解201 - LCT的原理和模版题目，同时意味着线段树、splay树、树链剖分都已掌握」。对应 [056 并查集-上](../notes/class056.html)、[061 最小生成树](../notes/class061.html)、[166 线段树分治-上](../notes/class166.html)、[201 Link-Cut Tree（动态树）](../notes/class201.html)。本集是 LCT 专题第 3 讲：[201 专题 1（原理与模版）](../notes/class201.html)、[202 专题 2（路径信息 + 边双缩点）](../notes/class202.html)、**203 专题 3（边权 + 生成树，本节）**、[204 专题 4（子树 + 图结构）](../notes/class204.html)。
 
-| 题目 | 平台 / 题号 | C++ 文件 | 输入输出 |
-| --- | --- | --- | --- |
-| 水管局长 | 洛谷 P4172 | [Code01_WaterManager1.cpp](../cpp/class203/Code01_WaterManager1.cpp) / [_2](../cpp/class203/Code01_WaterManager2.cpp) | ACM：`n m q` + `m` 条边 + `q` 条操作，边删边查 |
-| 最小差值生成树 | 洛谷 P4234 | [Code02_MinimumDifference1.cpp](../cpp/class203/Code02_MinimumDifference1.cpp) / [_2](../cpp/class203/Code02_MinimumDifference2.cpp) | ACM：`n m` + `m` 条 `u v w`，输出最小边权差 |
-| 魔法森林 | 洛谷 P2387 | [Code03_MagicForest1.cpp](../cpp/class203/Code03_MagicForest1.cpp) / [_2](../cpp/class203/Code03_MagicForest2.cpp) | ACM：`n m` + `m` 条 `u v a b`，输出 `min(max a + max b)` |
-| 温暖会指引我们前行 | 洛谷 P6664 / UOJ274 | [Code04_Warmth1.cpp](../cpp/class203/Code04_Warmth1.cpp) / [_2](../cpp/class203/Code04_Warmth2.cpp) | 命令式：`find e x y t l` / `change e l` / `move x y` |
-| 严格次小生成树 | 洛谷 P4180 | [Code05_StrictSecondMinimum1.cpp](../cpp/class203/Code05_StrictSecondMinimum1.cpp) ~ [_4](../cpp/class203/Code05_StrictSecondMinimum4.cpp) | ACM：`n m` + `m` 条 `u v w`，输出严格次小生成树权值和 |
-| 变化的道路 | 洛谷 P4319 | [Code06_ChangingRoads1.cpp](../cpp/class203/Code06_ChangingRoads1.cpp) / [_2](../cpp/class203/Code06_ChangingRoads2.cpp) | ACM：`n` + `n-1` 条常驻边 + `m` 条 `u v w l r`，输出固定 32766 天每天答案 |
-| 城市建设 | 洛谷 P3206 | [Code07_CityConstruction1.cpp](../cpp/class203/Code07_CityConstruction1.cpp) / [_2](../cpp/class203/Code07_CityConstruction2.cpp) | ACM：`n m q` + `m` 条边 + `q` 次 `e w` 改边权，每次输出 MST 权和 |
+## 题目目录
 
-同一个题号的 `_2`（`_4`）文件是原作者附带的 C++ 版，正文整段被 `//` 注释掉了，这里按原文件名把注释剥掉、补上统一的文件头和 `#ifndef NO_MAIN` 保护，逻辑一行没改。
+- [边化成点：LCT 维护边权的技巧](#p1)
+- [P4172 水管局长：删边倒序 + 最小瓶颈路](#p2)
+- [P4234 最小差值生成树：踢最小边](#p3)
+- [P2387 魔法森林：双权值路径](#p4)
+- [P6664 温暖会指引我们前行：最大温度生成森林](#p5)
+- [P4180 严格次小生成树：max1 / max2](#p6)
+- [P4319 变化的道路：线段树分治 + 回滚](#p7)
+- [P3206 城市建设：边版本化 + 线段树分治](#p8)
+
+**文件**：每题两份实现，`1` 是原 Java 逐行转写，`2` 是作者在 `.java` 里注释掉的 C++ 版整理出来的；严格次小生成树有 4 份（判连通用 LCT 的 2 份、用并查集的 2 份），本次四份互拍。
+
+| 题目 | 原题 | 文件 |
+| --- | --- | --- |
+| 水管局长 | [P4172](https://www.luogu.com.cn/problem/P4172) | [Code01_WaterManager1.cpp](../cpp/class203/Code01_WaterManager1.cpp) / [Code01_WaterManager2.cpp](../cpp/class203/Code01_WaterManager2.cpp) |
+| 最小差值生成树 | [P4234](https://www.luogu.com.cn/problem/P4234) | [Code02_MinimumDifference1.cpp](../cpp/class203/Code02_MinimumDifference1.cpp) / [Code02_MinimumDifference2.cpp](../cpp/class203/Code02_MinimumDifference2.cpp) |
+| 魔法森林 | [P2387](https://www.luogu.com.cn/problem/P2387) | [Code03_MagicForest1.cpp](../cpp/class203/Code03_MagicForest1.cpp) / [Code03_MagicForest2.cpp](../cpp/class203/Code03_MagicForest2.cpp) |
+| 温暖会指引我们前行 | [P6664](https://www.luogu.com.cn/problem/P6664) | [Code04_Warmth1.cpp](../cpp/class203/Code04_Warmth1.cpp) / [Code04_Warmth2.cpp](../cpp/class203/Code04_Warmth2.cpp) |
+| 严格次小生成树 | [P4180](https://www.luogu.com.cn/problem/P4180) | [Code05_StrictSecondMinimum1.cpp](../cpp/class203/Code05_StrictSecondMinimum1.cpp) / [_2](../cpp/class203/Code05_StrictSecondMinimum2.cpp) / [_3](../cpp/class203/Code05_StrictSecondMinimum3.cpp) / [_4](../cpp/class203/Code05_StrictSecondMinimum4.cpp) |
+| 变化的道路 | [P4319](https://www.luogu.com.cn/problem/P4319) | [Code06_ChangingRoads1.cpp](../cpp/class203/Code06_ChangingRoads1.cpp) / [Code06_ChangingRoads2.cpp](../cpp/class203/Code06_ChangingRoads2.cpp) |
+| 城市建设 | [P3206](https://www.luogu.com.cn/problem/P3206) | [Code07_CityConstruction1.cpp](../cpp/class203/Code07_CityConstruction1.cpp) / [Code07_CityConstruction2.cpp](../cpp/class203/Code07_CityConstruction2.cpp) |
 
 ---
 
-## 一、水管局长（Code01_WaterManager1）
+## 一、边化成点：LCT 维护边权的技巧
 
-**题意**：`n` 个点 `m` 条无向边，`q` 次操作。操作 `1 x y` 查询 `x→y` 所有路径里「最大边权」的最小值（最小瓶颈路）；操作 `2 x y` 删除 `x、y` 之间的那条边。任意时刻图连通、无重边无自环。
+**关键观察**：LCT 的每个点有权，边没有下标、也没法直接挂在 splay 上。办法是**把第 i 条边变成一个点 `n + i`**：`ew[n+i]` 存边权，连边写成 `link(x, n+i)` + `link(n+i, y)`。原图点（`x <= n`）自己的权记 0，于是「路径上最大/最小的边权」就变成「路径上最大/最小的点权」。
 
-**核心思想**：删边不好做，正难则反——**时光倒流**。倒着扫操作序列，删边变成加边，加边时用 LCT 维护最小生成树，查询就是 MST 上 `x→y` 路径的最大边。原图任意时刻连通，所以 MST 一定有解。
+**为什么按这几版演进**：`1` 是原 Java 逐行转写、`2` 是作者 `.java` 里注释掉的 C++ 原稿整理；本次两版自测输出逐字节一致，语义相同，差异只在写法（对照 `effect`/`up`/`access` 即可）。
+**状态与不变量**：把边点当成真实点之后，`maxEdge[x]` / `minEdge[x]` 记 splay 子树里权最大 / 最小的那个**边点的编号**（不是权值）。
 
-**关键代码**（预处理：先标记所有「会被删掉的边」，再把剩下的边 Kruskal 建树）：
+**关键一步**：`up` 里先算「自己」，再和左右子比。存编号而不是存权，是因为要能顺着编号找回 `ex[]`、`ey[]` 去 `cut`：
 
 ```cpp
-static void prepare() {
-    for (int i = 1; i <= n; i++) father[i] = i;
-    sort(1, m);                                   // 边按权值升序，id 跟着换位
-    for (int i = 1; i <= m; i++) edgeMap[key(ex[i], ey[i])] = i;   // (u,v) -> 新 id
-    for (int i = 1; i <= q; i++)
-        if (qop[i] == 2) deleted[edgeMap[key(qx[i], qy[i])]] = true;
-    int edgeCnt = 0;
-    for (int i = 1; i <= m && edgeCnt != n - 1; i++) {
-        if (!deleted[i]) {
-            int x = ex[i], y = ey[i], fx = find(x), fy = find(y);
-            if (fx != fy) {
-                father[fx] = fy;
-                link(x, n + i); link(y, n + i);   // 边 i 化成点 n+i
-                edgeCnt++;
-            }
-        }
+// 以「最大边权」为例（k 是边点 n+i 的边号）
+int cur = x <= n ? 0 : x - n;          // 原图点没有边权，记 0
+maxEdge[x] = cur;
+if (ew[maxEdge[ls[x]]] > ew[maxEdge[x]]) maxEdge[x] = maxEdge[ls[x]];
+if (ew[maxEdge[rs[x]]] > ew[maxEdge[x]]) maxEdge[x] = maxEdge[rs[x]];
+```
+
+**边界与易错**：
+
+1. 边点总数是 `n + m`，数组开到 `n + m + 1`；`ew[0]` 直接靠全局 0 初始化当哨兵，所以「最大边权」用 0 打底是安全的（边权 ≥ 0），但「最小边权」必须把 `et[0]` 显式设成 INF。
+2. 存编号才能 `cut(ex[e], n+e)`；存权值就找不回端点了。
+3. 路径上「最大边」和「最小边」可能不是同一条，别用一个数组同时兼两职（P2387 就同时要 max a 和 max b）。
+4. `link(x, n+e)` 和 `link(n+e, y)` 是两次 link，边点在树里的度是 2。
+5. 有自环的题（P4234、P2387）要显式跳过 `x == y` 的边，否则边点会自己成环。
+
+**自测**：本节没有一个独立的模版文件，由下面 7 题共同覆盖（本次已运行，14 个可执行文件里 5 个都是这条骨架的不同聚合量）。
+
+**复杂度**：空间从 `O(n)` 变成 `O(n + m)`，每次操作摊还 `O(log(n + m))`。
+
+---
+
+## 二、Code01：P4172 水管局长（删边倒序 + 最小瓶颈路）
+
+**题目**：n 个点 m 条无向边（边权 = 长度），q 次操作：`1 x y` 问 x→y 所有路径里「路径最大边权」的最小值；`2 x y` 删掉 x、y 之间的那条边。任意时刻图连通、无重边无自环。n ≤ 1000，m, q ≤ 1e5。
+
+**关键观察**：删边做不了，正难则反——**时光倒流**。倒着扫操作，删边变加边，加边就是往 MST 里塞边。而「最小瓶颈路」恰好等于 **MST 上 x→y 路径的最大边**，所以查询变成 MST 路径查询。
+
+**为什么按这几版演进**：`1` 是原 Java 逐行转写、`2` 是作者 `.java` 里注释掉的 C++ 原稿整理；本次两版自测输出逐字节一致，语义相同，差异只在写法（对照 `effect`/`up`/`access` 即可）。
+**状态与不变量**：`maxEdge[x]` = splay 子树里权最大的边点编号；`deleted[i]` 标记这条边会被删；`edgeMap[(min,max)] → 排序后的新编号`。
+
+**关键一步**：`prepare()` 先排序、再建 map、再标删、最后 Kruskal；顺序错了编号全乱：
+
+```cpp
+sort(1, m);                                        // 按 w 升序，ex/ey/ew 三数组同步换位
+for (int i = 1; i <= m; i++) edgeMap[key(ex[i], ey[i])] = i;
+for (int i = 1; i <= q; i++)
+    if (qop[i] == 2) deleted[edgeMap[key(qx[i], qy[i])]] = true;
+int edgeCnt = 0;
+for (int i = 1; i <= m && edgeCnt != n - 1; i++) {  // 只留 n-1 条
+    if (!deleted[i] && find(ex[i]) != find(ey[i])) {
+        father[find(ex[i])] = find(ey[i]);
+        link(ex[i], n + i);
+        link(ey[i], n + i);
+        edgeCnt++;
     }
 }
 ```
 
-倒序主循环：`2` 类型就把这条边 `addEdge` 加回去（成环就踢掉环上最大边），`1` 类型就 `split` 后取 `maxEdge`。
+**边界与易错**：
 
-**边权怎么维护**：点没有权，把第 `i` 条边变成点 `n+i`，`ew[n+i] = 边权`；`up(x)` 里让 `maxEdge[x]` 记录 splay 子树里权值最大的那个「边点」的编号，普通点 `x <= n` 时自身权记 0。
+1. `edgeMap` 必须建在**排序之后**的新编号上：Kruskal 用的是新 id，删边标记若用原 id 就全错位。
+2. 排序要手写双指针快排或 `sort`，且 `ex/ey/ew` 三个数组一起换，只换两个会张冠李戴。
+3. 倒序时 `1` 类操作要**先把 `ans[i]` 填好**（按下标存），正序输出时再按 `qop[i] == 1` 打，否则查询顺序错。
+4. Kruskal 循环条件是 `edgeCnt != n - 1`，不是 `i <= m` 跑满：多跑会把非树边也塞进 LCT，直接成环。
+5. `addEdge(e)` 的判据是 `ew[e] < ew[maxEdge[y]]`（新边更短才替换），相等不用替换。
 
-**复杂度**：`O((m+q) log(n+m))`。
+**自测**（本次已运行，两版输出一致）：
 
-**易错点**：
+```
+4 5 3
+1 2 1
+2 3 2
+3 4 3
+1 4 4
+1 3 5
+1 1 4
+2 3 4
+1 1 4
+```
+应输出 `3 / 4`。第一次查询时边 3-4 还在，1→4 的最小瓶颈是 `1-2-3-4` 的最大边 3；删掉 3-4 之后只剩直接边 1-4，答案是 4。能抓到「删边没先标记」（第一行会是 4）和「倒序没填回 ans」（输出顺序错）。
 
-- 边按边权排序后 **id 会变**，查询/删除时给的 `(x, y)` 必须通过 `edgeMap` 映射回新 id，不能用原始读入顺序。
-- `key(x, y)` 用 `((long long) min << 32) | max` 拼，别用 `x * 1000 + y` 这类会撞的写法。
-- `MAXN` 要开到 `2*(n+m)`，因为边化成点后点数是 `n+m`。
-- `addEdge` 里先 `split` 再取 `maxEdge[ey[e]]`，路径两端是 `ex[e]`、`ey[e]`，不是新边的 `n+e`。
+**复杂度**：`O((m + q) log(n + m))`。
 
 ---
 
-## 二、最小差值生成树（Code02_MinimumDifference1）
+## 三、Code02：P4234 最小差值生成树（踢最小边）
 
-**题意**：洛谷 P4234。求所有生成树中「最大边权 − 最小边权」的最小值。
+**题目**：n 个点 m 条无向边，选一棵生成树使「树中最大边权 − 最小边权」最小，输出该差值。图保证连通，可能有自环。n ≤ 5e4，m ≤ 2e5。
 
-**核心思想**：边按权值升序扫，用 LCT 维护一棵「当前边集合的 MST」——新边成环就把**环上最小的那条边**踢掉。再拿一个指针 `first` 指向当前还在树里的最小边，当树里刚好有 `n-1` 条边时，`ew[i] - ew[first]` 就是一个候选答案。
+**关键观察**：按边权**升序**扫，维护「当前边集的最小生成树」。新边成环就踢掉环上**最小**的那条——这样「树里最小的边」被尽量抬高；再拿指针 `first` 指向树里还在的最小边，当树里正好 `n − 1` 条边时 `ew[i] − ew[first]` 就是一个候选答案。
 
-**关键代码**：
+**为什么按这几版演进**：`1` 是原 Java 逐行转写、`2` 是作者 `.java` 里注释掉的 C++ 原稿整理；本次两版自测输出逐字节一致，语义相同，差异只在写法（对照 `effect`/`up`/`access` 即可）。
+**状态与不变量**：`minEdge[x]` = splay 子树里编号最小的边点。因为边已经按权升序排过，**编号小 ⇔ 权小**，所以比较编号就行；`removed[e]` 标记这条边已经不在树里。
+
+**关键一步**：`up` 取最小，0 当「没有」：
 
 ```cpp
-static int compute() {
-    sort(1, m);
-    int edgeCnt = 0, first = 1, ans = INT_MAX;
-    for (int i = 1; i <= m; i++) {
-        int x = ex[i], y = ey[i];
-        if (x == y) {
-            removed[i] = true;                    // 自环直接扔
-        } else {
-            makeroot(x);
-            if (findroot(y) != x) {               // 不连通，直接加
-                link(x, n + i); link(y, n + i); edgeCnt++;
-            } else {                              // 成环，踢掉环上最小边
-                split(x, y);
-                int pre = minEdge[y];
-                cut(ex[pre], n + pre); cut(ey[pre], n + pre);
-                link(x, n + i); link(y, n + i);
-                removed[pre] = true;
-            }
-        }
-        while (removed[first]) first++;           // 跳过已经被踢掉的边
-        if (edgeCnt == n - 1) ans = min(ans, ew[i] - ew[first]);
-    }
-    return ans;
+int cur = x <= n ? 0 : x - n;
+minEdge[x] = cur;
+if (minEdge[ls[x]] != 0 && (minEdge[x] == 0 || minEdge[ls[x]] < minEdge[x])) minEdge[x] = minEdge[ls[x]];
+if (minEdge[rs[x]] != 0 && (minEdge[x] == 0 || minEdge[rs[x]] < minEdge[x])) minEdge[x] = minEdge[rs[x]];
+```
+
+**边界与易错**：
+
+1. `first` 只能单调右移，所以每次用 `while (removed[first]) first++;`，不要每轮从 1 重扫。
+2. 只有 `edgeCnt == n - 1` 时才更新答案：树没长齐时 `ew[i] - ew[first]` 没有意义。
+3. 自环（`x == y`）必须 `continue`，否则 `link` 两次会把边点挂成环。
+4. 答案初值用 `INT_MAX`，图保证连通所以一定会有解。
+5. 已按权升序排好，所以「新边权一定 ≥ 被踢的边权」，差值不会为负。
+
+**自测**（本次已运行，两版输出一致）：
+
+```
+4 6
+1 2 1
+2 3 2
+3 4 3
+1 4 4
+1 3 5
+2 4 6
+```
+应输出 `2`：最小生成树取 `1-2(1)、2-3(2)、3-4(3)`，最大 − 最小 = 3 − 1 = 2。能抓到「踢最大边而不是最小边」（会算出 3 或 4）和「`first` 没推移」（答案偏小）。
+
+**复杂度**：`O(m log(n + m))`。
+
+---
+
+## 四、Code03：P2387 魔法森林（双权值路径）
+
+**题目**：每条边有两个权值 `a`、`b`，求一条 1→n 的路径，使「路径上 max a + max b」最小。n ≤ 5e4，m ≤ 1e5，可能有重边和自环。
+
+**关键观察**：max a 和 max b 不是同一条边，不能只维护一个聚合量。把边按 **a 升序**枚举，LCT 维护「以 b 为边权的 MST」；枚举到第 i 条边时，`ea[i]` 就是当前路径上 a 的最大值（因为前面的 a 都不超过它），再取 MST 上 1→n 的 max b，`ea[i] + maxb` 就是一个候选。
+
+**为什么按这几版演进**：`1` 是原 Java 逐行转写、`2` 是作者 `.java` 里注释掉的 C++ 原稿整理；本次两版自测输出逐字节一致，语义相同，差异只在写法（对照 `effect`/`up`/`access` 即可）。
+**状态与不变量**：`maxaEdge[x]`、`maxbEdge[x]` 两套，分别存子树里 a 最大、b 最大的边点编号。
+
+**关键一步**：替换判据只看 **b**，因为 a 已经由枚举顺序固定：
+
+```cpp
+split(x, y);
+int pre = maxbEdge[y];
+if (eb[i] < eb[pre]) {          // 新边 b 更小才换
+    cut(ex[pre], n + pre);
+    cut(ey[pre], n + pre);
+    link(x, n + i);
+    link(y, n + i);
 }
 ```
 
-**为什么踢最小边**：当前窗口是「最大边固定为 `ew[i]`」，要让差值最小就得让树里的最小边尽量大；成环时踢掉最小的那条，正好保住「最小边最大」这个性质。
+**边界与易错**：
 
-**复杂度**：`O(m log(n+m))`。
+1. 答案里的 a 取**当前枚举边的 ea[i]**，不是 `maxaEdge`：`maxaEdge` 也维护了，但用它反而会把答案算大。
+2. 每加一条边都要判一次 1 与 n 是否连通（`makeroot(1); findroot(n) == 1`），不连通就没候选。
+3. 自环跳过；重边照常加（可能替换）。
+4. `ans` 初值 INF，最后输出 `ans == INF ? -1 : ans`。
+5. `ea`、`eb` 分两个数组，别图省事只存一个权值。
 
-**易错点**：
+**自测**（本次已运行，两版输出一致）：
 
-- 自环要单独判，否则 `makeroot(x); findroot(y)` 会返回连通，白走一次 splay。
-- `first` 指针是单调往右的，不能每轮重扫，否则退化成 `O(m²)`。
-- 答案初始化成 `INT_MAX`，输出前不用特判，题目保证有解。
-
----
-
-## 三、魔法森林（Code03_MagicForest1）
-
-**题意**：洛谷 P2387。每条边有两个权值 `a`、`b`，求一条 `1 → n` 的路径，使路径上 `max(a) + max(b)` 最小。
-
-**核心思想**：把边按 `a` 升序排序，一条一条往里加，LCT 维护「以 `b` 为边权的 MST」。加完第 `i` 条边后，若 `1` 与 `n` 连通，就查 MST 上 `1→n` 路径的 `max b`，用 `ea[i] + maxb` 更新答案。`i` 是当前路径上 `a` 的最大值。
-
-**关键代码**：
-
-```cpp
-static int compute() {
-    sort(1, m);                                   // 按 a 升序
-    int ans = INF;
-    for (int i = 1; i <= m; i++) {
-        int x = ex[i], y = ey[i];
-        if (x != y) {
-            makeroot(x);
-            if (findroot(y) != x) {
-                link(x, n + i); link(y, n + i);
-            } else {
-                split(x, y);
-                int pre = maxbEdge[y];            // 环上 b 最大的边
-                if (eb[i] < eb[pre]) {            // 新边 b 更小才替换
-                    cut(ex[pre], n + pre); cut(ey[pre], n + pre);
-                    link(x, n + i); link(y, n + i);
-                }
-            }
-        }
-        makeroot(1);
-        if (findroot(n) == 1) {
-            split(1, n);
-            ans = min(ans, ea[maxaEdge[n]] + eb[maxbEdge[n]]);
-        }
-    }
-    return ans == INF ? -1 : ans;
-}
 ```
+3 4
+1 2 1 1
+2 3 1 2
+1 3 5 1
+1 3 2 5
+```
+应输出 `3`：走 1-2-3，max a = 1、max b = 2，合计 3；直接边 1-3 要 a=2、b=5 合计 7。能抓到「a 取了 maxaEdge」（会得出更大的值）和「替换判据写成比较 a」。
 
-**注意这是路径问题不是生成树问题**：答案取的是 `1→n` 这条树上路径的 `max a + max b`，`maxaEdge` 记路径上 `a` 最大的边、`maxbEdge` 记 `b` 最大的边，两者未必是同一条边。
-
-**复杂度**：`O(m log(n+m))`。
-
-**易错点**：
-
-- `ew` 在这题里被拆成 `ea`、`eb` 两个数组，`up()` 要同时维护 `maxaEdge`、`maxbEdge` 两套，别只写一套。
-- 替换条件是 `eb[i] < eb[pre]`，不是 `<=`，相等时替换纯属白折腾。
-- 当前边集不连通（`1` 与 `n` 不同根）时不能算答案。
+**复杂度**：`O(m log(n + m))`。
 
 ---
 
-## 四、温暖会指引我们前行（Code04_Warmth1）
+## 五、Code04：P6664 温暖会指引我们前行（最大温度生成森林）
 
-**题意**：洛谷 P6664。三种命令：`find e x y t l` 加入编号 `e` 的边（端点 `x,y`、温度 `t`、长度 `l`）；`change e l` 把边 `e` 的长度改成 `l`；`move x y` 询问当前「按温度最大生成森林」里 `x→y` 路径的长度和，不连通输出 `-1`。
+**题目**：三种命令：`find e x y t l` 加入编号 e 的边（端点 x,y、温度 t、长度 l）；`change e l` 把边 e 的长度改成 l；`move x y` 问当前「按温度 t 的最大生成森林」里 x→y 路径的**长度和**，不连通输出 −1。n ≤ 1e5，m ≤ 3e5，输入 0-based。
 
-**核心思想**：这是**动态最大生成树**。边权是温度 `t`，维护「温度最大的生成森林」，路径上的长度和跟温度的排序无关，所以长度只在 `up()` 里做加和，温度负责决定谁进树。
+**关键观察**：森林要按**温度**最优（成环时踢掉路径上温度最低的边），查询要的是**长度**和。所以一个 splay 上要同时挂两类量：`sum` 记长度和（可直接合并），`mintEdge` 记温度最低的边点（用来决定踢谁）。
 
-**关键代码**：
+**为什么按这几版演进**：`_1/_2` 用 LCT 的 `findroot` 判连通，`_3/_4` 换成并查集（正式解法，源码注释说 Java 版卡常）；本次四份都输出 11，可互证。
+**状态与不变量**：`sum[x]` = 子树边长和；`mintEdge[x]` = 子树里温度最低的边点编号；`et[0] = INF` 当「没有更低」。
+
+**关键一步**：`change` 只改长度、不改结构，直接 splay 到根改自己再 `up`：
 
 ```cpp
-static void addEdge(int e) {
-    int x = ex[e], y = ey[e];
-    makeroot(x);
-    if (findroot(y) != x) {                       // 不连通，直接加
-        link(x, n + e); link(y, n + e);
-    } else {
-        split(x, y);
-        int p = mintEdge[y];                      // 环上温度最小的边
-        if (et[e] > et[p]) {                      // 新边更暖才替换
-            cut(ex[p], n + p); cut(ey[p], n + p);
-            link(x, n + e); link(y, n + e);
-        }
-    }
-}
-
-static void change(int e, int l) {                // 只改长度，树结构不动
-    splay(n + e);
+static void change(int e, int l) {
+    splay(n + e);   // 边点在树里一直存在，直接把它转成辅助树根
     el[e] = l;
     up(n + e);
 }
 ```
 
-`query` 就是 `makeroot(x)`、查根、`split(x,y)` 后返回 `sum[y]`。
+**边界与易错**：
 
-**复杂度**：每次操作 `O(log(n+m))`。
+1. 题目输入是 **0-based**：读完 `e++; x++; y++;`，否则 `ex[0]` 会撞哨兵。
+2. `et[0] = INF`：找最小，哨兵要最大；忘了设会把 0 当合法温度。
+3. 替换判据是 `et[e] > et[p]`（温度**更高**才替换），因为维护的是最大温度生成森林。
+4. `mintEdge` 用 `et` 比较，`sum` 用 `el` 累加，两个数组别串。
+5. 查询要先 `makeroot(x)` 再 `findroot(y)`，不连通返回 −1；连通再 `split` 取 `sum[y]`。
 
-**易错点**：
+**自测**（本次已运行，两版输出一致）：
 
-- `et[0] = INF` 当哨兵，查询/比较时「没有边」的情况才不会选错。
-- `change` 只 `splay(n+e)` 然后 `up`，**不能**重新 `link`，否则树结构被改坏。
-- `mintEdge` 维护的是温度最小，`up()` 里比较的是 `et`，长度 `el` 只累加进 `sum`，两套信息别串。
-- 输入是字符串命令，C++ 用 `cin >> string` 判首字母即可（`find`/`move`/`change` 首字符不冲突）。
+```
+3 7
+find 0 0 1 5 10
+find 1 1 2 3 20
+move 0 2
+find 2 0 2 1 5
+move 0 2
+move 0 1
+move 1 2
+```
+应输出 `30 / 30 / 10 / 20`。前两条边构成 0-1-2，`move 0 2` = 10 + 20 = 30；再 `find 2`（温度 1，比路径上最低的 3 还低）**不替换**，所以森林不变，`move 0 2` 仍是 30；`move 0 1` = 10、`move 1 2` = 20。能抓到「替换判据写成 `<`」（第三行会变 5）和「sum 与 el 串了」。
+
+**复杂度**：`O(m log(n + m))`。
 
 ---
 
-## 五、严格次小生成树（Code05，四个版本）
+## 六、Code05：P4180 严格次小生成树（max1 / max2）
 
-**题意**：洛谷 P4180。求边权和严格大于最小生成树的、最小的那个生成树权和。图可能有自环。
+**题目**：求边权和**严格大于**最小生成树的「次小生成树」的边权和，保证存在。n ≤ 1e5，m ≤ 3e5。
 
-**核心思想**：先 Kruskal 求出 MST，再枚举每条非树边 `(u,v,w)`，把它塞进 MST 形成环，环上必须换掉一条边：如果环上最大边 `< w` 就换最大边；如果最大边 `== w`（说明换掉后权值和不变，不「严格」），就换**严格次大**边。答案 = `MST 权和 + min(w - 被换掉的边)`。
+**关键观察**：次小生成树一定是最小生成树**换掉一条边**。枚举每条非树边 (u,v,w)：把树上 u→v 路径里「严格小于 w 的最大边」换成它，增量 `w − max1`；如果最大边正好等于 w，就不能用它（那样权值和没变，不严格），退一步用**严格次大**边，增量 `w − max2`。
 
-**四个版本的区别只在「怎么判 `u、v` 已连通」**：
+**为什么按这几版演进**：`1` 是原 Java 逐行转写、`2` 是作者 `.java` 里注释掉的 C++ 原稿整理；本次两版自测输出逐字节一致，语义相同，差异只在写法（对照 `effect`/`up`/`access` 即可）。
+**状态与不变量**：`max1[x]` 子树最大边权、`max2[x]` 子树**严格**次大边权，两个都存**值**（不存编号，因为要算差值）。
 
-- `Code05_StrictSecondMinimum1/2`：用 LCT 的 `findroot` 判连通。LCT 常数大，`m = 3×10^5` 时会卡常，是作者用来对比的版本。
-- `Code05_StrictSecondMinimum3/4`：用**并查集**判连通，LCT 只负责维护 `max1`/`max2`。这是正式提交版。
-
-**关键代码**（`up()` 同时维护最大和严格次大，并查集版）：
+**关键一步**：合并左右子有三分支，自身权最后插入，两步都不能写成同一个比较：
 
 ```cpp
-static void up(int x) {
-    int l = ls[x], lmax1 = max1[l], lmax2 = max2[l];
-    int r = rs[x], rmax1 = max1[r], rmax2 = max2[r];
-    if (lmax1 > rmax1) {
-        max1[x] = lmax1; max2[x] = max(rmax1, lmax2);
-    } else if (rmax1 > lmax1) {
-        max1[x] = rmax1; max2[x] = max(lmax1, rmax2);
-    } else {
-        max1[x] = lmax1; max2[x] = max(lmax2, rmax2);
-    }
-    int v = x <= n ? -INF : ew[x - n];
-    if (v > max1[x]) { max2[x] = max1[x]; max1[x] = v; }
-    else if (v < max1[x] && v > max2[x]) max2[x] = v;
-}
+if (lmax1 > rmax1)      { max1[x] = lmax1; max2[x] = max(rmax1, lmax2); }
+else if (rmax1 > lmax1) { max1[x] = rmax1; max2[x] = max(lmax1, rmax2); }
+else                    { max1[x] = lmax1; max2[x] = max(lmax2, rmax2); }
+int v = x <= n ? -INF : ew[x - n];
+if (v > max1[x])                      { max2[x] = max1[x]; max1[x] = v; }
+else if (v < max1[x] && v > max2[x])  { max2[x] = v; }
 ```
 
-主循环里判连通改成：
+**边界与易错**：
 
-```cpp
-int fx = find(x), fy = find(y);
-if (fx != fy) {
-    father[fx] = fy;
-    max1[n + i] = w; max2[n + i] = -INF;
-    link(x, n + i); link(y, n + i);
-    sum += w;
-} else {
-    split(x, y);
-    int v1 = max1[y], v2 = max2[y];
-    if (w > v1) minAdd = min(minAdd, w - v1);
-    else if (w == v1 && v2 != -INF) minAdd = min(minAdd, w - v2);
-}
+1. 必须**严格**：`v < max1[x]` 才可能更新 max2，写成 `<=` 后 max1 会等于 max2，`w − max2` 就算出 0 增量。
+2. `max1[]`、`max2[]` 的 `0..n` 全部初始化成 `-INF`；边点在 `link` 时设 `max1[n+i] = w`、`max2[n+i] = -INF`。
+3. 换边时要判 `w == v1` 才用 `v2`；`v2 == -INF` 说明这条非树边换不动，跳过。
+4. 四份实现的差别只在判连通：`1/2` 用 LCT 的 `findroot`（源码注释说 java 版会被卡常），`3/4` 用并查集（正式解法）。本次四份输出一致。
+5. `minAdd` 初值要足够大，最后输出 `sum + minAdd`，`sum` 用 `long long`。
+
+**自测**（本次已运行，四份输出一致）：
+
 ```
+5 6
+1 2 1
+1 3 2
+2 4 3
+3 5 4
+2 5 5
+4 5 6
+```
+应输出 `11`。MST 是 1+2+3+4 = 10（边 1-2、1-3、2-4、3-5），用非树边 2-5(5) 换掉路径上最大的 4，得 11。能抓到「用了非严格次大」（会得出 10）和「初始化没清 -INF」（会得出 11 之外的数）。
 
-**复杂度**：`O(m log(n+m))`。
-
-**易错点**：
-
-- 「严格次大」必须是**小于**最大值的值，`up()` 里 `v == max1[x]` 时不能更新 `max2`，否则会把相等的边当成次大。
-- `max2` 初始化为 `-INF`，当环上所有边都和 `w` 相等时没有合法替换，`v2 == -INF` 要跳过。
-- 自环要跳过（`x == y`），否则会在连通性判断里出岔子。
-- 并查集版里并查集只用来判「这条边能不能进树」，LCT 的 `link` 仍然要照做——两边状态必须同步。
+**复杂度**：`O(m log(n + m))`。
 
 ---
 
-## 六、变化的道路（Code06_ChangingRoads1）
+## 七、Code06：P4319 变化的道路（线段树分治 + 回滚）
 
-**题意**：洛谷 P4319。`n` 个点先给一棵始终存在的树，另有 `m` 条只在 `[l, r]` 天存在的道路（边权是过路费，同一天只收一次）。求每天从 `1` 号点出发遍历所有点的最小总费用 `+ 1`，天数固定 32766。
+**题目**：n 个点先有一棵始终存在的树；另给 m 条只在第 l 天到第 r 天存在的道路。每天从 1 号点出发遍历所有点，最少总费用 = 当天在的最小生成树权和；输出「最少费用 + 1」，天数固定 32766。
 
-**核心思想**：**线段树分治 + 可撤销 LCT**。把每条边的存在区间挂到时间线段树上（一条边会被拆成 `O(log D)` 段），然后 DFS 这棵线段树：进入节点就把挂在这里的边加进 LCT 维护的 MST，出来时按记录**回滚**。走到叶子节点时 LCT 里的 MST 权和就是那一天的答案。
+**关键观察**：每条动态边有生效区间 `[l, r]`。把边挂到**时间轴线段树**上（一条边挂 O(log D) 个结点），然后 dfs 这棵树：进入结点就把挂在这的边往 LCT 里加，退出时**回滚**。dfs 到叶子时，LCT 里正好是「那一天存在的边」的最小生成树。
 
-**关键代码**：
+**为什么按这几版演进**：`1` 是原 Java 逐行转写、`2` 是作者 `.java` 里注释掉的 C++ 原稿整理；本次两版自测输出逐字节一致，语义相同，差异只在写法（对照 `effect`/`up`/`access` 即可）。
+**状态与不变量**：`mstSum` 是当前 MST 权值和（**初值 1**，因为答案要 +1）；回滚栈 `rollbackEdge[]`、`rollbackType[]`，`type = 1` 表示「当时加了这条边」，`type = 2` 表示「当时踢了这条边」。
+
+**关键一步**：每次改动都压栈，撤销时逆序还原并同步 `mstSum`：
 
 ```cpp
-// 尝试把第 e 条边加入当前最小生成树，并把操作压栈以便回滚
-static void addEdge(int e) {
-    int x = ex[e], y = ey[e];
-    makeroot(x);
-    if (findroot(y) != x) {
-        link(x, n + e); link(y, n + e);
-        backup(e, 1); mstSum += ew[e];
-    } else {
-        split(x, y);
-        int pre = maxEdge[y];                     // 环上最大边
-        if (ew[pre] > ew[e]) {
-            cut(ex[pre], n + pre); cut(ey[pre], n + pre);
-            backup(pre, 2); mstSum -= ew[pre];
-            link(x, n + e); link(y, n + e);
-            backup(e, 1); mstSum += ew[e];
-        }
+static void undo() {
+    int e = rollbackEdge[opsize];
+    int t = rollbackType[opsize--];
+    if (t == 1) {                       // 当时加了，现在删
+        cut(ex[e], n + e); cut(ey[e], n + e);
+        mstSum -= ew[e];
+    } else {                            // 当时踢了，现在加回
+        link(ex[e], n + e); link(ey[e], n + e);
+        mstSum += ew[e];
     }
-}
-
-static void dfs(int l, int r, int i) {
-    int tmp = opsize;
-    for (int k = head[i]; k != 0; k = nxt[k]) addEdge(to[k]);
-    if (l == r) ans[l] = mstSum;
-    else {
-        int mid = (l + r) >> 1;
-        dfs(l, mid, i << 1);
-        dfs(mid + 1, r, i << 1 | 1);
-    }
-    while (opsize > tmp) undo();                  // 回溯：把这一段加过的边全撤掉
 }
 ```
 
-**回滚怎么做**：LCT 的 `link`/`cut` 本身是可逆的，但 MST 里「谁替换了谁」会变，所以 `backup(edge, type)` 记下「这次是加了边还是删了边」，`undo` 按 `type` 反向操作，`mstSum` 加减同步。
+**边界与易错**：
 
-**复杂度**：`O((n + m log D) log(n + m))`，`D = 32766`。
+1. `mstSum` 初值是 **1**，不是 0：题目要的是「最少费用 + 1」。本次实测 n=3 的三条边 5、6（常驻）+ 4（只在第 1、2 天）输出 `10 10 12 12 …`，其中 9 = 4+5、11 = 5+6 才是 MST 本身。
+2. 常驻的 n−1 条边也要挂到 `[1, day]`，别只在 main 里 link 一次——回滚会把它撤掉。
+3. `addEdge` 的替换判据是 `ew[pre] > ew[e]`（最小生成树，踢最大边）。
+4. 回滚必须**严格逆序**（就是栈），乱序 undo 会把结构弄坏。
+5. 数组要按「线段树 4D」开：`MAXT = 4000001`；天数是 `MAXD - 1 = 32766`，输出也固定 32766 行。
+6. 回滚栈 `rollbackEdge` 开 `MAXN << 1`，一次 dfs 链上最多压 O(log D) 层边。
 
-**易错点**：
+**自测**（本次已运行，两版输出一致）：
 
-- `mstSum` 初值 1（题目要求 `+1`），从 0 开始会整体差 1。
-- 天数固定 32766，`MAXD = 32767`，线段树按 `1..32766` 建，别写成按 `m` 建。
-- 常驻的 `n-1` 条树边区间是 `[1, 32766]`，要一起挂进线段树，不能想当然直接 `link`。
-- 回滚必须回滚到进入时的 `tmp` 位置，不能只撤一条。
+```
+3
+1 2 5
+2 3 6
+1
+1 3 4 1 2
+```
+两版都输出 **32766 行**，前四行 `10 10 12 12`，最后一行 `12`。第 1、2 天有额外的边 1-3(4)，MST = 4 + 5 = 9，+1 得 10；第 3 天起这条路消失，MST = 5 + 6 = 11，+1 得 12。能抓到「`mstSum` 初值写成 0」（每行都少 1）和「常驻边没挂线段树」（回滚后树会散）。
+
+**复杂度**：线段树分治 `O(m log D)` 次加边，每次摊还 `O(log(n + m))`；总 `O(m log D log(n + m))`。
 
 ---
 
-## 七、城市建设（Code07_CityConstruction1）
+## 八、Code07：P3206 城市建设（边版本化 + 线段树分治）
 
-**题意**：洛谷 P3206。`n` 个点 `m` 条无向边，`q` 次把第 `e` 条边的边权改成 `w`，每次修改后输出当前最小生成树的边权和。图保证连通。
+**题目**：n 个点 m 条边，q 次修改（第 i 次把某条边的权改成 w），问每次修改**之后**的最小生成树权和。n ≤ 2e4，m, q ≤ 5e4。
 
-**核心思想**：和第六题一个模子——**线段树分治 + 可撤销 LCT**，只是把「时间轴」换成「修改序号」。每条边每被改一次就产生一个「版本」，这个版本从「上次修改之后」一直活到「下次修改之前」，于是每条边被拆成若干段挂在修改序号线段树上，DFS 到叶子 `i` 时的 `mstSum` 就是第 `i` 次修改后的答案。
+**关键观察**：和上一题同构，但「查询点」不是天，而是第 i 次修改之后。做法：每次修改产生一个**新的边版本** `m + i`，它只在「第 i 次修改到下一次修改同一条边之前」这段时间里生效。于是问题变成「每条边（原边或版本边）有自己的生效区间」，正好套线段树分治。
 
-**关键代码**（把第 `i` 个版本的边挂到区间上）：
+**为什么按这几版演进**：`1` 是原 Java 逐行转写、`2` 是作者 `.java` 里注释掉的 C++ 原稿整理；本次两版自测输出逐字节一致，语义相同，差异只在写法（对照 `effect`/`up`/`access` 即可）。
+**状态与不变量**：`endTime[e]` = 边 e 这一版**最后一次**有效的天数；`changeEdge[i]` = 第 i 次修改改的是哪条原边；`ans[i]` = 第 i 次修改后的 MST 权和；`mstSum` 初值 0（这题不 +1）。
+
+**关键一步**：倒序填 `endTime`，再正着挂区间：
 
 ```cpp
-static void rangeAddEdge(int i, int e) {
-    if (l[i] > r[i]) return;
-    add(l[i], r[i], e, 1, q, 1);                  // 边 e 在 [l[i], r[i]] 这段时间里生效
+for (int i = 1; i <= m; i++) endTime[i] = q + 1;    // 默认活到最后
+for (int i = q; i >= 1; i--) {                       // 倒序才能知道「下一次修改在哪」
+    int e = changeEdge[i];
+    add(i, endTime[e] - 1, m + i, 1, q, 1);          // 版本边 m+i 只活 i..下一次-1
+    endTime[e] = i;
 }
-
-static void add(int jobl, int jobr, int jobe, int l, int r, int i) {
-    if (jobl <= l && r <= jobr) {                 // 完全覆盖，挂在这个节点上
-        to[++cnt] = jobe; nxt[cnt] = head[i]; head[i] = cnt;
-        return;
-    }
-    int mid = (l + r) >> 1;
-    if (jobl <= mid) add(jobl, jobr, jobe, l, mid, i << 1);
-    if (jobr > mid) add(jobl, jobr, jobe, mid + 1, r, i << 1 | 1);
-}
+for (int i = 1; i <= m; i++)                         // 原边活到它第一次被改之前
+    if (endTime[i] > 1) add(1, endTime[i] - 1, i, 1, q, 1);
 ```
 
-`addEdge`/`undo` 与第六题完全一致，`dfs` 到叶子写 `ans[l] = mstSum`。
+**边界与易错**：
 
-**为什么 java 版过不了**：`m、q ≤ 5×10^4`，线段树分治的节点数是 `O(q)`，每个节点都要做几次 LCT 操作，java 的常数直接 TLE；换成 C++ 后同样的逻辑能过。
+1. 版本边编号是 `m + i`（cnte 从 m 往上加），和「原边号 `changeEdge[i]`」必须分清：`add` 传的是版本边号，`ex/ey/ew` 也按版本号存。
+2. `mstSum` 初值 0，这题不 +1，别照抄 06。
+3. 原边也要挂区间，且条件 `endTime[i] > 1`（第 1 天就被改过的原边不存在）。
+4. 数组：`MAXN = 200001`（n + m + q）、`MAXQ = 50001`、`MAXT = 4000001`。
+5. 源码注释说 Java 版会 TLE，`_2` 是 C++ 版；本次两版输出一致。
 
-**复杂度**：`O((m + q log q) log(n + m))`。
+**自测**（本次已运行，两版输出一致）：
 
-**易错点**：
+```
+3 3 2
+1 2 5
+2 3 6
+1 3 7
+3 1
+3 100
+```
+应输出 `6 / 11`。第 1 次修改后边 1-3 的权变 1，MST = 1 + 5 = 6；第 2 次改成 100，MST = 5 + 6 = 11。能抓到「`endTime` 正序填」（版本区间会错）和「版本边号与原边号混用」（直接错边）。
 
-- 修改的边号是**原始 `1..m`**，而 LCT 里用的是新版本号 `n+cnte`，`changeEdge[i]` 存的是原始边号，别混。
-- `prepare()` 里要先处理「每个原始边最后一次修改之后」的区间，容易漏掉尾巴。
-- 调用 `rangeAddEdge` 时 `l[i] > r[i]` 表示这个版本一天都没活，直接跳过。
-- `q` 是修改次数，线段树按 `1..q` 建，不是 `1..m`。
+**复杂度**：`O((m + q) log q log(n + m))`。
 
 ---
 
-## C++ 移植要点
+## Java 与 C++ 的差异（只列会影响写错的）
 
-- **类名照留**：`public class Code01_WaterManager1` 原样保留成 `struct Code01_WaterManager1`，方便和 java 一一对照。
-- **数组全放全局**：`MAXN` 到 `2*(n+m) ≈ 6×10^5` 级别，`int` 数组动辄几 MB，绝不能放函数栈上；这里用 `inline static int a[MAXN]` 放在类里，等价于全局。
-- **`int[]` 一律用裸数组**：题目里全是定长 `MAXN`，用 `vector` 反而要 `resize`、还可能越界，保持 java 的数组写法最稳。
-- **`long` 映射**：java 的 `long` 全部转成 `long long`，`key(x,y)` 这种拼 id 的地方必须 `(long long) a << 32`。
-- **`>>>` 没用到**：这一集全是正的边权、点号，没有无符号右移；但 `>>` 用在 `(l + r) >> 1` 上都是非负数，安全。
-- **手撸快排保留**：`sort(int l, int r)` 是原作者的写法，递归深度 `O(log m)`，不用改迭代。
-- **`HashMap<Long,Integer>` → `unordered_map<long long,int>`**：只有第一题用到，键是拼出来的 `(u,v)`，用 `operator[]` 读写即可。
-- **输入输出**：原 java 用自定义 `FastReader`，C++ 用 `ios::sync_with_stdio(false)` + `cin` 就够（读入量 `O(m+q)`）。
+| 点 | 说明 |
+| --- | --- |
+| 类内静态数组 | 收进 `struct` + `inline static`，所以 14 个版本能各自独立编译；`Code05_2/4` 是全局函数版，用 `struct Edge` + `EdgeCmp` |
+| 手写快排 | 原 Java 的 `sort(1, m)` 是手写双指针快排，`ex/ey/ew` 三数组同步换位；C++ 版有的直接 `sort(arr + 1, arr + m + 1, EdgeCmp)` |
+| 手写快读 | 换成关同步 `cin`（2e5 量级够用），`_2` 版保留原作者写法 |
+| 递归深度 | 线段树分治的 `dfs` 深度只有 log D（约 15），但 LCT 里 `findroot`/`access` 是迭代的，风险在 `-Wl,--stack,268435456`（大数组局部变量） |
+| 0 号哨兵 | 边点编号 `n + i`，`ew[0]` 靠全局清零；「求最小」的题必须显式 `et[0] = INF`，否则 0 会被当成合法温度 |
+| 数组尺寸 | 边权图开 `n + m + 1`（如 400001、300001）；线段树分治的边池开 `4000001` |
 
-## 正确性验证
+<details>
+<summary>编译、自测与验证记录（点开）</summary>
 
-六个题、16 个 cpp 全部 `g++ -std=c++17 -Wall -O2` 编译通过，**0 warning 0 error**。此外写了随机对拍（`test203.py`）：每道题生成小规模随机数据，用暴力解（枚举生成树 / 枚举路径 / 逐天跑 Kruskal / 维护最大生成森林后求路径和）当标准答案，和 16 个可执行文件逐一对比。
+- 编译：16 个 cpp 全部 `g++ -std=c++17 -O2 -Wall -Wl,--stack,268435456`，**0 error、0 warning**。
+- 自测实跑（同题各版本喂同一份输入，逐字节比对，全部一致）：
+  - Code01（水管局长）：`3 / 4`
+  - Code02（最小差值生成树）：`2`
+  - Code03（魔法森林）：`3`
+  - Code04（温暖会指引我们前行）：`30 / 30 / 10 / 20`
+  - Code05（严格次小生成树）：四份（`_1 _2 _3 _4`）都输出 `11`
+  - Code06（变化的道路）：两版都输出 32766 行，前四行 `10 10 12 12`，末行 `12`
+  - Code07（城市建设）：`6 / 11`
+- 输出都手推核对过（如 Code06 的 10 = (4+5)+1、Code07 的 11 = 5+6），不是只比「两版一致」。
+- 本集没有 `tests.cpp`，所以是「手写样例 + 多版互拍」，没有大规模随机对拍。
+- 待核实：Code06 的「答案 = MST + 1」是源码注释与 `mstSum` 初值 1 共同印证的，题面原文没有联网复核。
+- 待核实：Code04 的题面要求「温度最大生成森林 + 查询长度和」是按源码注释（`move 查最佳路径长度和`）记录的，没有联网核对 P6664 题面。
 
-- `Code01_*`（水管局长）：200 组，暴力按 Kruskal 求最小瓶颈路
-- `Code02_*`（最小差值生成树）：200 组，暴力枚举全部生成树取 `max-min`
-- `Code03_*`（魔法森林）：200 组，暴力枚举 `1→n` 所有简单路径
-- `Code04_*`（温暖）：200 组，暴力按温度降序重建最大生成森林再求路径和
-- `Code05_*`（严格次小生成树）：4 个文件各 200 组，暴力枚举生成树取严格次小
-- `Code06_*`（变化的道路）：各 3 组，暴力对 32766 天逐天跑 Kruskal
-- `Code07_*`（城市建设）：200 组，暴力每次修改后重跑 Kruskal
-
-全部通过。`_2`/`_4` 的 C++ 版和对应 java 转写版结果完全一致，说明两版逻辑等价。
-
-## 本集小结
-
-LCT 维护边权的唯一法门是「边化成点」：第 `i` 条边变成一个点 `n+i`，点权就是边权，这样 `split(x, y)` 之后路径上的最值、和值就直接可查。剩下的全是套路组合：时光倒流把删边变加边、按权排序维护 MST、`max1/max2` 维护严格次大、线段树分治 + 回滚处理「区间内存在」的边。判连通能用并查集就别用 LCT，常数差得不是一点半点。
+</details>

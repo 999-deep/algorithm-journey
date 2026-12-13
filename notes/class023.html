@@ -25,89 +25,74 @@ hr{border:0;border-top:1px solid var(--line);margin:20px 0}
 a{color:var(--acc)}
 </style></head><body><div class="w"><nav><a href="../路线.html#l023">← 学习路线</a> <a href="class022.html">← 上一集</a> <a href="class024.html">下一集 →</a></nav><div class="content">
 <h2>023【必备】随机快速排序</h2>
+<blockquote><p>视频：<a href="https://www.bilibili.com/video/BV1cc411F7Y6">算法讲解023（B站 · 左程云）</a></p></blockquote>
 <blockquote><p><strong>适用范围</strong>：A · 考研机试 / 蓝桥 B 组省赛 — 语言、链表、栈队列、二叉树、排序、位运算、递归、前缀和一类的基础课，机试和蓝桥 B 组都直接考</p></blockquote>
-<p>本集是快速排序专题：一份 ACM 风格完整程序（洛谷 P1177 排序模板，<code>class023</code> 里叫 <code>Code01_QuickSort</code>），一份 LeetCode 填函数风格实现（912. 排序数组，<code>Code02_QuickSort</code>）。两份代码逻辑完全同构，差别只在「谁负责输入输出、数组从哪来」。</p>
-<p>原作者在同一份代码里并列放了<strong>经典版</strong>（<code>quickSort1</code> + <code>partition1</code>，注释写「不推荐」）和<strong>改进版</strong>（<code>quickSort2</code> + 荷兰国旗 <code>partition2</code>，注释写「推荐」）。本集真正要讲清的是三件事：</p>
-<ol><li>为什么必须<strong>随机</strong>选划分值，才能把复杂度从「看数据」变成「看概率」；</li><li><code>partition1</code> 为什么要把一个 <code>x</code> 换到 <code>a-1</code> 的位置、并返回 <code>a-1</code>；</li><li>荷兰国旗版为什么在<strong>大量重复值</strong>的数据上不会退化，而经典版会。</li></ol>
-<p>题目标题取自 PPT 文件名 <code>算法讲解023【必备】随机快速排序.pptx</code>；两道题的链接都来自原 java 文件顶部注释。</p>
-<h3>文件索引</h3>
-<table><thead><tr><th>题目</th><th>平台/题号</th><th>C++ 文件</th><th>输入输出</th></tr></thead><tbody><tr><td>排序（模板题）</td><td>洛谷 P1177</td><td><a href="../source.html?file=cpp/class023/Code01_QuickSort.cpp">Code01_QuickSort.cpp</a></td><td>ACM 模式：读 <code>n</code> 和 <code>n</code> 个整数，输出升序序列；<code>n ≤ 10^5</code>，<code>MAXN = 100001</code></td></tr><tr><td>排序数组</td><td>LeetCode 912</td><td><a href="../source.html?file=cpp/class023/Code02_QuickSort.cpp">Code02_QuickSort.cpp</a></td><td>接口题 <code>sortArray(vector&lt;int&gt;&amp;)</code>；cpp 里补了本地 main（读 <code>n</code> 再读数组）</td></tr><tr><td>本集对拍/边界测试</td><td>—</td><td><a href="../source.html?file=cpp/class023/tests.cpp">tests.cpp</a></td><td>与 <code>std::sort</code> 对拍 + 10 万规模边界，输出 <code>all pass</code></td></tr></tbody></table>
-<p>两份文件的类名、方法名、变量名（<code>a</code>、<code>xi</code>、<code>first</code>、<code>last</code>、<code>x</code>）与中文注释全部按原 java 保留；<code>Code02</code> 是 LeetCode 模式，提交时把 <code>Code02_QuickSort</code> 改成 <code>Solution</code>（签名改成 <code>vector&lt;int&gt; sortArray(vector&lt;int&gt;&amp; nums)</code>），文件头注释已写明。</p>
+<p><strong>本集解决什么</strong>：用同一份代码讲清随机快排的两版划分——经典版 <code>partition1</code>（<code>&lt;=x</code> 挤到左边、把 <code>x</code> 换到切分点上）和荷兰国旗版 <code>partition2</code>（<code>&lt;x | =x | &gt;x</code> 三段，等值区一次性归位），并说清「随机这一下」到底买到了什么：期望 <code>O(n log n)</code>，最坏仍是 <code>O(n²)</code>。</p>
+<p><strong>先学什么</strong>：PPT 第 1 页原话是「前置知识：讲解007-时间复杂度和空间复杂度-分析随机行为的时间复杂度的部分」，即 <a href="../notes/class007.html">007 时间复杂度和空间复杂度</a>。那节课讲的「期望按概率加权、最坏情况不能被期望掩盖」正是本集复杂度结论的依据；PPT 第 1 页另列了「经典随机快速排序流程」「荷兰国旗问题优化随机快速排序流程」两段提纲。</p>
+<h3>题目目录</h3>
+<ul><li><a href="#p1">P1177【模板】快速排序（ACM 版，两版划分）</a></li><li><a href="#p2">LeetCode 912 排序数组（填函数版）</a></li></ul>
+<p><strong>文件</strong></p>
+<table><thead><tr><th>文件</th><th>原题</th><th>模式</th></tr></thead><tbody><tr><td><a href="../cpp/class023/Code01_QuickSort.cpp">Code01_QuickSort.cpp</a></td><td><a href="https://www.luogu.com.cn/problem/P1177">洛谷 P1177</a></td><td>ACM：读 <code>n</code> 和 <code>n</code> 个整数，输出升序序列</td></tr><tr><td><a href="../cpp/class023/Code02_QuickSort.cpp">Code02_QuickSort.cpp</a></td><td><a href="https://leetcode.cn/problems/sort-an-array/">LeetCode 912</a></td><td>填函数：<code>vector&lt;int&gt; sortArray(vector&lt;int&gt;&amp;)</code>，文件内另带本地 main</td></tr><tr><td><a href="../cpp/class023/tests.cpp">tests.cpp</a></td><td>—</td><td><code>#define NO_MAIN</code> 后 include 两份实现，四版划分全部与 <code>std::sort</code> 对拍</td></tr></tbody></table>
+<p>两个实现文件里都<strong>并排放着两版</strong>：<code>quickSort1</code> + <code>partition1</code>（原注释标「不推荐」）和 <code>quickSort2</code> + <code>partition2</code>（标「推荐」）。所以本节按「同一文件的两次演进」讲，不按文件切题。</p>
 <hr>
-<h3 id="problem-code01_quicksort">一、经典版：一次划分只切出一个点（<code>quickSort1</code> / <code>partition1</code>）</h3>
-<h4>题目描述</h4>
-<p>洛谷 P1177：给定 <code>n</code> 个整数（<code>n ≤ 10^5</code>），升序输出。原 java 用 <code>StreamTokenizer</code> + <code>PrintWriter</code> 读写，注释强调「这是输入输出处理效率很高的写法」，说明这题卡常数，<code>O(n log n)</code> 的排序可以过，<code>O(n^2)</code> 的会被卡掉。</p>
-<p><code>Code02</code> 把同一套排序改成「给一个数组，返回排好序的数组」，对应 LeetCode 912（<code>n ≤ 5×10^4</code>，元素在 <code>[-5×10^4, 5×10^4]</code>）。LeetCode 这题的数据里<strong>重复值很多</strong>，正是荷兰国旗版的主场。</p>
-<h4>思路推导（保留原作者顺序）</h4>
-<p>原作者的推导是这样展开的：</p>
-<blockquote><p>随机这一下，常数时间比较大</p><p>但只有这一下随机，才能在概率上把快速排序的时间复杂度收敛到O(n * logn)</p><p>l......r 随机选一个位置，x这个值，做划分</p></blockquote>
-<p>先把「不随机会怎样」说透，才看得出随机那一下买到了什么：</p>
-<ul><li><strong>固定取最左/最右做划分值</strong>：面对已升序或已降序的数据，每次划分都把 <code>n</code> 个数切成 <code>0</code> 和 <code>n-1</code>，递归深度 <code>n</code>，每层扫 <code>n</code> 个，总代价 <code>O(n^2)</code>。这是快速排序最经典的「被数据针对」。</li><li><strong>固定取中点</strong>：能救「有序」，但救不了「专门构造的逆序对型数据」，仍然可以被针对出 <code>O(n^2)</code>。</li><li><strong>随机取</strong>：划分值的位置由运行时的随机数决定，与数据无关。对手没法提前构造出让每一次都取到极值的输入，只能寄希望于「每次都撞极值」这个小概率事件。</li></ul>
-<p>于是复杂度变成期望意义下的：设随机选中的划分值把区间切成左右两段，大小的期望是均分，<code>T(n) = T(k) + T(n-1-k) + O(n)</code>，对随机性取期望后解得 <code>E[T(n)] = O(n log n)</code>。严格结论是：<strong>期望 <code>O(n log n)</code>，最坏仍 <code>O(n^2)</code></strong>（概率随 <code>n</code> 指数级变小）。快速排序从来不是「最坏 <code>O(n log n)</code>」的排序，这一点不能记错。</p>
-<p><code>partition1</code> 的目标被原作者写死在注释里：</p>
-<blockquote><p>已知arr[l....r]范围上一定有x这个值</p><p>划分数组 <=x放左边，>x放右边</p><p>并且确保划分完成后<=x区域的最后一个数字是x</p></blockquote>
-<p>前两句好理解，第三句是这段代码的灵魂。一趟扫描只能保证「<code>&lt;= x</code> 的数都被换到了左边连续的一段 <code>l..a-1</code>」，但 <code>x</code> 本身可能停在这段中间的任意位置——原因是每次 <code>swap(a, i)</code> 换进来的可能是比 <code>x</code> 小的数，<code>x</code> 会被不断往左挤，最后落在哪个下标并不固定。</p>
-<p>若把 <code>a-1</code> 直接当切分点返回，<code>arr[a-1]</code> 未必是 <code>x</code>：递归时它会被划进左半段（它 <code>&lt;= x</code>，合法），于是「左半段全部 <code>&lt;= x</code>、右半段全部 <code>&gt; x</code>」这个不变式仍然成立，排序结果也不会错。但这样 <code>mid</code> 位置上没有「已经就位」的元素，下一层若又把它当成普通元素处理，切分点可能压在 <code>l</code> 上，区间缩得很慢。</p>
-<p>原作者选择把语义做干净：让 <strong>返回位置上的值恰好是 <code>x</code></strong>。这样 <code>mid</code> 这个位置从此彻底固定，<code>(l, mid-1)</code> 与 <code>(mid+1, r)</code> 两段都不含 <code>x</code>，区间严格缩小，也不会出现「切分点为 <code>l</code> 时左段为空、值域却没被排除」的边界讨论。做法就是用 <code>xi</code> 记住 <code>&lt;= x</code> 区域里某个等于 <code>x</code> 的位置，扫完把它和 <code>a-1</code> 交换：</p>
+<span id="problem-code01_quicksort" aria-hidden="true"></span><h3 id="p1">一、Code01：P1177【模板】快速排序（ACM 版）</h3>
+<p><strong>题目</strong>：读入 <code>n</code> 个整数，升序输出。<code>n ≤ 10^5</code>，实现里 <code>MAXN = 100001</code> 就是照这个开的。原 java 用 <code>StreamTokenizer</code> + <code>PrintWriter</code>，注释特意强调「这是输入输出处理效率很高的写法」——这题卡常数，<code>O(n log n)</code> 能过，退化成 <code>O(n²)</code> 就过不去。</p>
+<p><strong>关键观察</strong>：快排的代价只取决于「每次划分把区间切成什么比例」，而这个比例由<strong>划分值 <code>x</code> 的秩</strong>决定。<code>x</code> 从 <code>[l, r]</code> 里随机取一个下标再取值，秩的分布就与数据长什么样无关——已升序、已降序、全相同这些「专门针对快排」的数据全部失效。这是随机化买到的唯一东西，也是它为什么只是「期望」<code>O(n log n)</code>：随机仍可能连抽极值，只是概率随 <code>n</code> 指数级下降。</p>
+<p><strong>为什么按这两版演进</strong>（对应 PPT 的后两段提纲）：</p>
+<ol><li><strong>经典版 <code>partition1</code></strong>：一趟扫完，<code>arr[l..a-1]</code> 全部 <code>&lt;= x</code>，剩下 <code>&gt; x</code>。问题在于 <code>x</code> 本身可能停在这段中间的任意位置（被比它小的数一路往左挤），切分点不干净。</li><li><strong>荷兰国旗版 <code>partition2</code></strong>：把 <code>== x</code> 单独拎成中间一段，一次划分后<strong>所有等于 <code>x</code> 的元素同时就位</strong>、永不进入递归。PPT 原话是「选出一个数字x，数组在划分时会搞定所有值是x的数字」，这就是优化点。</li></ol>
+<p><strong>经典版为什么要 <code>xi</code> + 一次交换</strong>：只扫一遍，<code>a-1</code> 位置上的数不一定等于 <code>x</code>。原作者把语义做干净：让<strong>返回位置上的值恰好是 <code>x</code></strong>，这样 <code>mid</code> 从此固定，左右两段都不含 <code>x</code>，区间严格缩小。做法是在 <code>&lt;= x</code> 区域里记住某个 <code>x</code> 的位置：</p>
 <pre><code>int a = l, xi = 0;
 for (int i = l; i &lt;= r; i++) {
     if (arr[i] &lt;= x) {
         swap(a, i);
-        if (arr[a] == x) xi = a;
+        if (arr[a] == x) xi = a;   // 记在 &lt;=x 区里的 x
         a++;
     }
 }
-swap(xi, a - 1);
+swap(xi, a - 1);                   // 把一个 x 换到切分点
 return a - 1;</code></pre>
-<p><code>xi</code> 在扫描中不断更新，最后一次赋值就是「<code>&lt;= x</code> 区域里最右边那个 <code>x</code>」，交换到 <code>a-1</code> 后，<code>arr[a-1] == x</code>，左边 <code>l..a-2</code> 全 <code>&lt;= x</code>，右边 <code>a..r</code> 全 <code>&gt; x</code>。这就是返回值可以直接当作「已经就位的位置」使用的原因。</p>
-<h4>状态定义</h4>
-<p>没有 dp 表，状态是递归参数与两个全局量：</p>
-<table><thead><tr><th>名字</th><th>含义</th></tr></thead><tbody><tr><td><code>arr[0..n-1]</code></td><td>待排序数组，原地排序</td></tr><tr><td><code>l, r</code></td><td>当前处理的闭区间 <code>[l, r]</code></td></tr><tr><td><code>x</code></td><td>本层随机选出的划分值（值，不是下标）</td></tr><tr><td><code>a</code></td><td><code>partition1</code> 中「<code>&lt;= x</code> 区域」的右开边界，即 <code>arr[l..a-1]</code> 全部 <code>&lt;= x</code></td></tr><tr><td><code>xi</code></td><td><code>arr[l..a-1]</code> 中某个 <code>== x</code> 的下标</td></tr><tr><td><code>mid</code></td><td><code>partition1</code> 的返回值，<code>arr[mid] == x</code> 且左右两侧已分别 <code>&lt;= x</code>、<code>&gt; x</code></td></tr></tbody></table>
-<h4>转移</h4>
-<p><code>quickSort1(l, r)</code>：</p>
-<ol><li>若 <code>l &gt;= r</code> 返回（空区间或单元素，天然有序）；</li><li><code>x = arr[l + random(0, r-l)]</code>；</li><li><code>mid = partition1(l, r, x)</code>；</li><li>递归 <code>quickSort1(l, mid-1)</code>、<code>quickSort1(mid+1, r)</code>。</li></ol>
-<p><code>partition1</code> 的循环不变式：任意时刻 <code>arr[l..a-1]</code> 全部 <code>&lt;= x</code>，<code>arr[a..i-1]</code> 全部 <code>&gt; x</code>，<code>arr[i..r]</code> 未处理。循环结束后 <code>a-1</code> 是最后一个 <code>&lt;= x</code> 的位置。</p>
-<h4>复杂度</h4>
-<ul><li>时间：期望 <code>O(n log n)</code>；最坏 <code>O(n^2)</code>（每层划分都极不均衡）。</li><li>空间：递归栈期望 <code>O(log n)</code>，最坏 <code>O(n)</code>。</li><li><strong>大量重复值时会退化</strong>：若区间内所有数都等于 <code>x</code>，每次 <code>arr[i] &lt;= x</code> 都成立，<code>a</code> 一路走到 <code>r+1</code>，返回 <code>mid = r</code>，于是只切掉最右一个元素，递归退化成 <code>(l, r-1)</code> 的单链，深度 <code>n</code>、时间 <code>O(n^2)</code>。原 java 注释「甚至在洛谷上测试因为递归开太多层会爆栈导致出错」说的就是这种深度爆炸（洛谷 P1177 的测试数据里有大量重复值），所以这一版被标成「不推荐」。</li></ul>
-<h4>易错点</h4>
-<ol><li><strong><code>x</code> 必须真在 <code>[l, r]</code> 内</strong>。注释第一句就在强调这点。若 <code>x</code> 不在区间里，<code>xi</code> 永远是初值 <code>0</code>，最后的 <code>swap(xi, a-1)</code> 会把 <code>arr[0]</code> 卷进来，数组直接被破坏。用随机下标取值从构造上保证了这一点。</li><li><strong><code>xi = 0</code> 的初值</strong>只在「<code>x</code> 必在区间内」时安全；改成别的题（比如三路划分取中位数）时要重新论证。</li><li>返回的是 <code>a-1</code> 而不是 <code>a</code>：<code>a</code> 是右开边界，<code>a-1</code> 才是最后一个 <code>&lt;= x</code> 的位置。</li><li>递归区间是 <code>(l, mid-1)</code> 与 <code>(mid+1, r)</code>，<strong>不含 <code>mid</code></strong>；写成 <code>(l, mid)</code> 会死递归。</li></ol>
-<hr>
-<h3 id="problem-code02_quicksort">二、改进版：荷兰国旗三路划分（<code>quickSort2</code> / <code>partition2</code>）</h3>
-<h4>思路推导（保留原作者顺序）</h4>
-<p>原作者的注释把这一版的目的写得非常直接：</p>
-<blockquote><p>荷兰国旗问题</p><p>划分数组 <x放左边，==x放中间，>x放右边</p><p>把全局变量first, last，更新成==x区域的左右边界</p></blockquote>
-<p>和经典版的区别只有一处：经典版把「<code>== x</code>」并进左半边，三路划分把它单独拎出来，一次划分后<strong>所有等于 <code>x</code> 的元素一次性就位</strong>，永远不再参与后续递归。这一改动直接解决了经典版的两个毛病：</p>
-<ul><li><strong>重复值退化</strong>：全相同时，<code>first = l</code>、<code>last = r</code>，左右两个递归区间都是空的，一层结束。深度从 <code>n</code> 降到 <code>1</code>。</li><li><strong>常数更小</strong>：等于 <code>x</code> 的元素不进入递归，递归处理的元素总数变少。</li></ul>
-<p><code>partition2</code> 的扫描方式值得逐句看：</p>
-<pre><code>first = l; last = r; int i = l;
-while (i &lt;= last) {
+<p>注意 <code>if (arr[a] == x)</code> 是在 <code>swap</code> <strong>之后</strong>判的：换进 <code>a</code> 的才是这块区域的新成员。</p>
+<p><strong>状态与不变量</strong>：</p>
+<table><thead><tr><th>名字</th><th>含义</th></tr></thead><tbody><tr><td><code>l, r</code></td><td>当前处理的闭区间</td></tr><tr><td><code>x</code></td><td>本层随机选出的<strong>值</strong>（不是下标）</td></tr><tr><td><code>a</code></td><td><code>partition1</code> 里 <code>&lt;=x</code> 区的右开边界：<code>arr[l..a-1]</code> 全 <code>&lt;= x</code></td></tr><tr><td><code>xi</code></td><td><code>&lt;=x</code> 区里某个 <code>== x</code> 的下标</td></tr><tr><td><code>first, last</code></td><td><code>partition2</code> 划分后 <code>==x</code> 区的闭区间</td></tr><tr><td><code>left, right</code></td><td>递归前保存的 <code>first/last</code> 副本</td></tr></tbody></table>
+<p><code>partition2</code> 的循环不变量（<code>i</code> 之前都判完）：<code>arr[l..first-1] &lt; x</code>、<code>arr[first..i-1] == x</code>、<code>arr[i..last]</code> 未判、<code>arr[last+1..r] &gt; x</code>。</p>
+<p><strong>关键一步</strong>：三路划分里 <code>&gt; x</code> 的分支<strong>不能推进 <code>i</code></strong>，因为从 <code>last</code> 换过来的是没判过的元素。</p>
+<pre><code>while (i &lt;= last) {
     if (arr[i] == x) i++;
     else if (arr[i] &lt; x) swap(first++, i++);
-    else swap(i, last--);
+    else swap(i, last--);          // i 不动，重新判换过来的数
 }</code></pre>
-<ul><li><code>arr[i] == x</code>：留在中间区，<code>i</code> 前进；</li><li><code>arr[i] &lt; x</code>：和 <code>first</code> 交换，<code>first</code> 与 <code>i</code> 一起前进。因为 <code>first &lt;= i</code> 且 <code>arr[first]</code> 要么是 <code>x</code> 要么是已就位的小值，换过来不会破坏中间区；</li><li><code>arr[i] &gt; x</code>：和 <code>last</code> 交换，<code>last</code> 后退，<strong><code>i</code> 不动</strong>——换过来的 <code>arr[i]</code> 是原来 <code>last</code> 位置上的未处理元素，必须重新判断。这是三路划分最容易写错的一行。</li></ul>
-<p>循环结束时 <code>[l, first-1]</code> 全 <code>&lt; x</code>、<code>[first, last]</code> 全 <code>== x</code>、<code>[last+1, r]</code> 全 <code>&gt; x</code>。</p>
-<p>还有一个细节是原作者特意加的临时变量：</p>
-<blockquote><p>为了防止底层的递归过程覆盖全局变量</p><p>这里用临时变量记录first、last</p></blockquote>
-<p><code>first</code>/<code>last</code> 是全局（C++ 里是 <code>inline static</code> 成员），递归调用会改写它们，所以必须在递归前 <code>int left = first; int right = last;</code> 存下来。去掉这两行，深层递归回来后 <code>first</code>/<code>last</code> 已经指向别的区间，切分点全错——这是这段代码里最隐蔽的坑。</p>
-<h4>状态定义</h4>
-<table><thead><tr><th>名字</th><th>含义</th></tr></thead><tbody><tr><td><code>first, last</code></td><td>划分后 <code>== x</code> 区域的闭区间 <code>[first, last]</code>，全局量</td></tr><tr><td><code>i</code></td><td>当前考察位置，只向前走（或与 <code>last</code> 交换后原地重判）</td></tr><tr><td><code>left, right</code></td><td>递归前保存的 <code>first</code>、<code>last</code> 副本</td></tr></tbody></table>
-<h4>转移</h4>
-<p><code>quickSort2(l, r)</code>：<code>l &gt;= r</code> 返回 → 随机取 <code>x</code> → <code>partition2(l, r, x)</code> → 存 <code>left/right</code> → 递归 <code>(l, left-1)</code>、<code>(right+1, r)</code>。等于区一次性排除，区间至少少一个元素，递归必然终止。</p>
-<h4>复杂度</h4>
-<ul><li>时间：期望 <code>O(n log n)</code>；最坏 <code>O(n^2)</code>（随机仍可能每次都取到极值）；重复值多时显著快于经典版。</li><li>空间：期望 <code>O(log n)</code> 栈；全相同数据只递归一层。</li><li>注：三路划分不能把最坏情况变成 <code>O(n log n)</code>，它解决的是「重复值导致的退化」和常数，不是「随机性不够」的问题。</li></ul>
-<h4>易错点</h4>
-<ol><li><code>arr[i] &gt; x</code> 分支里 <code>i</code> 不前进，否则会漏判换过来的元素。</li><li><code>first++</code>、<code>last--</code> 与 <code>swap</code> 的运算顺序：<code>swap(first++, i++)</code> 是先取旧值交换再自增，语义上等价于「交换 <code>first</code> 和 <code>i</code>，两者都加一」，不要拆错。</li><li>递归前必须保存 <code>first/last</code>，见上。</li><li>与经典版一样，<code>x</code> 必须取自 <code>[l, r]</code> 内。</li></ol>
+<p>递归前必须存副本，否则深层递归回来 <code>first/last</code> 已被改写：</p>
+<pre><code>partition2(l, r, x);
+int left = first, right = last;
+quickSort2(l, left - 1);
+quickSort2(right + 1, r);          // 等值区整段排除</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ol><li><strong><code>x</code> 必须真取自 <code>[l, r]</code></strong>。注释第一句「已知 <code>arr[l....r]</code> 范围上一定有 <code>x</code> 这个值」就是前提。若 <code>x</code> 不在区间内，<code>xi</code> 会停在初值 <code>0</code>，最后 <code>swap(xi, a-1)</code> 把 <code>arr[0]</code> 卷进来直接毁数组。</li><li>返回 <code>a-1</code> 不是 <code>a</code>：<code>a</code> 是右开边界。</li><li>递归区间是 <code>(l, mid-1)</code>、<code>(mid+1, r)</code>，不含 <code>mid</code>；写成 <code>(l, mid)</code> 会死递归。</li><li><code>swap(first++, i++)</code> 是「先交换、两个指针再各自加一」，拆开写容易错。</li><li>经典版在<strong>全相同数据</strong>上每次划分只切掉最右边一个：所有数都 <code>&lt;= x</code>，<code>a</code> 走到 <code>r+1</code>，<code>mid = r</code>，递归退化成 <code>(l, r-1)</code> 单链，深度 <code>n</code>。原注释「甚至在洛谷上测试因为递归开太多层会爆栈」说的就是它。</li></ol>
+<p><strong>自测</strong>：</p>
+<ul><li>P1177 样例 <code>5 / 4 2 4 5 1</code> → <code>1 2 4 4 5</code>（本次已运行）。</li><li>10 万个全相同（本次实测）：经典版 <strong>约 4.3 秒</strong>，推荐版 <strong>约 0 ms</strong>（计时精度内）。这条专抓「重复值退化」——经典版 <code>mid == r</code> 一层只切一个，时间 <code>O(n²)</code>；荷兰国旗版一层划分完 <code>[first,last]</code> 覆盖全区间，左右都空，直接结束。</li></ul>
+<p><strong>复杂度</strong>：期望 <code>O(n log n)</code>、最坏 <code>O(n²)</code>（每层都抽到极值）；递归栈期望 <code>O(log n)</code>、最坏 <code>O(n)</code>；划分原地，额外空间 <code>O(1)</code>。三路划分改善的是「大量重复值」与常数，<strong>不能</strong>把最坏情况变成 <code>O(n log n)</code>。</p>
 <hr>
-<h3>三、C++ 移植要点</h3>
-<table><thead><tr><th>Java 写法</th><th>C++ 写法</th><th>说明</th></tr></thead><tbody><tr><td><code>Math.random() * (r - l + 1)</code></td><td><code>rng() % (r - l + 1)</code>（<code>mt19937</code>）</td><td>Java 返回 <code>double</code> 再强转 <code>int</code>；C++ 直接用整数取模。封装成 <code>randomInt(l, r)</code> 放在结构体里，两处调用点写法统一</td></tr><tr><td><code>public static int[] arr = new int[MAXN]</code></td><td><code>inline static int arr[MAXN];</code></td><td>C++17 的类内 <code>inline static</code> 免去类外定义；数组大小 <code>MAXN = 100001</code> 对应 <code>n ≤ 10^5</code></td></tr><tr><td><code>public static int first, last;</code></td><td><code>inline static int first, last;</code></td><td>语义上仍是全局量，递归覆盖问题一模一样</td></tr><tr><td><code>int[] nums</code> 参数</td><td><code>vector&lt;int&gt;&amp;</code></td><td>LeetCode 版用引用，避免拷贝；<code>sortArray</code> 返回 <code>vector&lt;int&gt;</code></td></tr><tr><td><code>nums.length</code></td><td><code>(int)nums.size()</code></td><td><code>size()</code> 是 <code>size_t</code>，与 <code>int</code> 比较/相减要显式转换，否则 <code>-Wall</code> 下的 <code>-Wsign-compare</code> 会报</td></tr><tr><td><code>BufferedReader + StreamTokenizer + PrintWriter</code></td><td><code>ios::sync_with_stdio(false); cin.tie(nullptr);</code></td><td>关同步后 <code>cin</code> 足够快，P1177 的 10 万数据无压力</td></tr><tr><td><code>(int) in.nval</code> 读入</td><td><code>cin &gt;&gt; x</code></td><td><code>nval</code> 是 <code>double</code>，大整数会丢精度；C++ 直接读 <code>int</code> 没有这个问题</td></tr></tbody></table>
-<p>补充三点：</p>
-<ul><li><strong>递归深度</strong>：C++ 默认栈 8MB 左右，经典版在 10 万全相同数据上仍然会栈溢出，因此 <code>tests.cpp</code> 的大数据边界只测 <code>quickSort2</code>（与原作者「经典版会爆栈」的注释一致），经典版只在 ≤1000 的规模上对拍。</li><li><strong>随机源</strong>：<code>std::mt19937</code> 用时间种子，取模带来的偏差在 <code>n ≤ 10^5</code> 时可以忽略；若要严格均匀可换 <code>uniform_int_distribution</code>。Java 的 <code>Math.random()</code> 每次调用有同步开销，C++ 这版反而更快。</li><li><strong><code>swap</code> 命名</strong>：<code>Code01</code> 的 <code>swap(int i, int j)</code> 直接操作全局数组；<code>Code02</code> 的 <code>swap(vector&lt;int&gt;&amp;, int, int)</code> 接收数组，两个都保留了原 java 的重载形态，成员作用域内会正确遮蔽 <code>std::swap</code>。</li></ul>
+<span id="problem-code02_quicksort" aria-hidden="true"></span><h3 id="p2">二、Code02：LeetCode 912 排序数组（填函数版）</h3>
+<p><strong>题目</strong>：给整数数组 <code>nums</code>，升序排序后返回。<code>1 ≤ nums.length ≤ 5×10^4</code>，<code>-5×10^4 ≤ nums[i] ≤ 5×10^4</code>——值域窄、重复值多，正是荷兰国旗版的主场。</p>
+<p><strong>关键观察</strong>：逻辑与 Code01 逐行同构，四个函数一一对应；差别只在「数组从哪来」——Code01 是类内 <code>inline static int arr[MAXN]</code>，Code02 是参数 <code>vector&lt;int&gt;&amp; arr</code>。所以这节只记差异，不重复推导。</p>
+<p><strong>为什么还要留一份</strong>：这是填函数（LeetCode）风格的最小骨架，<code>sortArray</code> 只判长度再转调，提交时把 <code>struct Code02_QuickSort</code> 改名 <code>Solution</code> 即可。tests 用它验证「没有全局数组时划分同样正确」。</p>
+<p><strong>关键一步</strong>：入口只判一次长度，0/1 个元素不进递归。</p>
+<pre><code>static vector&lt;int&gt; sortArray(vector&lt;int&gt;&amp; nums) {
+    if ((int)nums.size() &gt; 1) quickSort2(nums, 0, (int)nums.size() - 1);
+    return nums;
+}</code></pre>
+<p><code>first/last</code> 仍是类作用域静态量，跨函数传递划分结果的方式与 Code01 完全一致。</p>
+<p><strong>边界与易错</strong>：<code>nums.size()</code> 是 <code>size_t</code>，与 <code>int</code> 相减/比较要写 <code>(int)nums.size()</code>，否则 <code>-Wall</code> 下 <code>-Wsign-compare</code> 会报；<code>quickSort1</code> 只在小数据上对拍，10 万规模只用 <code>quickSort2</code>（经典版会退化，见上）。</p>
+<p><strong>自测</strong>：<code>6 / 3 2 1 5 6 4</code> → <code>1 2 3 4 5 6</code>（本次已运行）。空数组、单元素、两元素相同/逆序由 tests 覆盖（本次已运行），抓「入口长度判断漏写」和「单元素进递归后越界」。</p>
+<p><strong>复杂度</strong>：与 Code01 相同，期望 <code>O(n log n)</code>、最坏 <code>O(n²)</code>，额外空间 <code>O(1)</code>（不算返回值拷贝）。</p>
 <hr>
-<h3>四、正确性验证</h3>
-<p><code>tests.cpp</code> 的实际检查项：</p>
-<ol><li><strong>边界小例</strong>：空数组、单元素、两元素（有序/逆序/相同），四个排序版本 + <code>sortArray</code> 入口全部跑一遍。</li><li><strong>随机对拍</strong>：3000 组，<code>n ∈ [0, 60)</code>，值域分三档（<code>{0,1,2}</code> 的极端重复、<code>[-10,10]</code>、约 <code>±5×10^8</code> 的满 int 量级）。每组与 <code>std::sort</code> 的结果逐元素比对，覆盖 <code>Code01::quickSort1</code>、<code>Code01::quickSort2</code>、<code>Code02::quickSort1</code>、<code>Code02::quickSort2</code>、<code>Code02::sortArray</code>。</li><li><strong>中等规模重复值</strong>：50 组，<code>n ∈ [200, 1000)</code>，值只取 <code>0..4</code>，专门打经典版的重复值退化与荷兰国旗的等值区。</li><li><strong>最大数据边界</strong> <code>n = 100000</code>：全相同、已升序、已降序、随机满 int 值域、只有两个不同值，各跑 <code>quickSort2</code>（两份代码），与 <code>std::sort</code> 全等比对并额外检查单调性。</li><li><strong><code>sortArray</code> 大数据入口</strong>：10 万随机值，验证 LeetCode 入口本身。</li><li>另用 <code>Code01</code> 的 <code>main</code> 实际喂了 10 万降序数据，输出首尾为 <code>1 2 3 ... 99998 99999 100000</code>，确认 ACM 读写与 <code>quickSort2</code> 组合无栈溢出。</li></ol>
-<p>实际运行结果：<code>all pass (3061 组检查)</code>，<code>g++ -std=c++17 -O2 -Wall</code> 编译两份实现与 <code>tests.cpp</code> 均 0 error、0 warning。</p>
-<h3>本集小结</h3>
-<ul><li>随机快排的关键不是「代码里出现一个 <code>random</code>」，而是<strong>划分值与数据无关</strong>：期望 <code>O(n log n)</code>，最坏仍是 <code>O(n^2)</code>。</li><li>经典版 <code>partition1</code> 的返回点是「<code>x</code> 已经就位」的位置，靠 <code>xi</code> + 一次 <code>swap(xi, a-1)</code> 保证；返回 <code>a-1</code> 而非 <code>a</code>。</li><li>经典版在重复值上退化成单链递归（每次只切掉最右一个），既是 <code>O(n^2)</code> 也是爆栈的根源，原 java 注释已明确指出。</li><li>荷兰国旗版把 <code>== x</code> 一次性归位，重复值数据下一层就结束；代价是 <code>first/last</code> 是全局量，递归前必须用 <code>left/right</code> 存副本。</li><li>两个版本都要保留：经典版是理解 partition 的基础，改进版才是能过全部测试用例的写法。</li></ul>
+<h3>Java 与 C++ 的差异（只列会影响写错的）</h3>
+<table><thead><tr><th>点</th><th>说明</th></tr></thead><tbody><tr><td>随机源</td><td><code>Math.random()</code> 返回 <code>double</code> 再强转；C++ 用 <code>mt19937</code> + <code>rng() % (r-l+1)</code> 封成 <code>randomInt(l, r)</code>，取模偏差在 <code>n ≤ 10^5</code> 时可忽略</td></tr><tr><td>类内静态数组</td><td><code>public static int[] arr</code> → C++17 <code>inline static int arr[MAXN]</code>，免类外定义</td></tr><tr><td><code>first/last</code></td><td>同样是全局量，Java 的静态字段与 C++ 的 <code>inline static</code> 成员，递归覆盖问题一模一样</td></tr><tr><td>数组参数</td><td>Java 数组天然引用语义 → C++ 必须 <code>vector&lt;int&gt;&amp;</code>；<code>swap</code> 在 Code01 里操作全局数组、在 Code02 里多带一个 <code>vector&amp;</code> 参数</td></tr><tr><td>定义顺序</td><td>Code02 里 <code>quickSort2</code> 在源码中先于 <code>first/last</code> 出现，C++ 的 complete-class context 允许这样用，<strong>不用</strong>补前置声明</td></tr><tr><td>输入输出</td><td><code>BufferedReader + StreamTokenizer + PrintWriter</code> → <code>ios::sync_with_stdio(false); cin.tie(nullptr);</code></td></tr><tr><td>栈</td><td>经典版深度可到 <code>n</code>；本机 exe 栈 2 MB，<code>n = 10^5</code> 靠小栈帧勉强没崩（实测），但不能当作「不会爆栈」的保证</td></tr></tbody></table>
+<details>
+<summary>编译、自测与验证记录（点开）</summary>
+<ul><li>编译（<code>g++ -std=c++17 -O2 -Wall</code>，w64devkit GCC 16.2）：<code>Code01_QuickSort.cpp</code>、<code>Code02_QuickSort.cpp</code>、<code>tests.cpp</code> 三个都 0 error、0 warning。</li><li>demo main 本次实跑：</li></ul>
+<p>  - <code>Code01</code>：输入 <code>5</code> / <code>4 2 4 5 1</code>，输出 <code>1 2 4 4 5</code>。</p>
+<p>  - <code>Code02</code>：输入 <code>6</code> / <code>3 2 1 5 6 4</code>，输出 <code>1 2 3 4 5 6</code>。</p>
+<ul><li><code>tests.cpp</code> 本次实跑输出：<code>all pass (3061 组检查)</code>。检查内容：空/单元素/两元素边界；3000 组随机小数组（值域三档：3 个值、<code>[-10,10]</code>、约 <code>±5×10^8</code>）四版全对拍；50 组 <code>n ∈ [200,1000)</code> 只用 5 个值的极端重复；<code>n = 100000</code> 的全相同、升序、降序、随机、两值五组只跑推荐版并与 <code>std::sort</code> 全等比较；<code>sortArray</code> 入口 10 万随机值。</li><li>附加探针（写在 <code>tmpdir/</code>，未入库）：<code>probe023.cpp</code> 用 <code>quickSort1</code> 跑 10 万个 42 → 耗时 4265 ms、无崩溃，输出 <code>ok n=100000</code>；<code>probe023b.cpp</code> 同数据用 <code>quickSort2</code> → 约 0 ms。该 exe 的 <code>SizeOfStackReserve = 2097152</code>（2 MB），说明经典版的递归深度 <code>n</code> 只是<strong>刚好</strong>塞进 2 MB 栈帧，不是安全写法。</li><li>待核实：P1177 的完整数据范围（本地只按 <code>MAXN = 100001</code> 反推 <code>n ≤ 10^5</code>，值域未逐项核对原题面）；原注释「洛谷上爆栈」未在洛谷环境复现，只在本地测到 <code>O(n²)</code> 的耗时退化。</li></ul>
+</details>
 </div></div></body></html>

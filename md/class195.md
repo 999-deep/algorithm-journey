@@ -1,476 +1,400 @@
-# 195【挺难】线段树优化建图
+# 195【挺难】优化建图的技巧和题目
+
+> 视频：[算法讲解195（B站 · 左程云）](https://www.bilibili.com/video/BV1Bs9cBYEMe)
 
 > **适用范围**：C · ACM 省选 / 金牌 — 算法竞赛高级专题，ACM 金牌/省选，对机试和蓝桥没有加成
 
-这一集全是「图上边数会爆炸，但边有区间结构」的题：点连区间、区间连点、区间连区间、树上一条路径连另一条路径。套路只有一条——**把区间（或者路径拆出来的 O(log n) 段）先建成线段树，树上的父子边权 0，只用 O(log n) 条边就能表达「点 ↔ 一大片点」**。有向图分「出树」「入树」两棵（子→父、父→子），无向图按需要建一棵。剩下的都是模板拼装：Dijkstra、0-1 BFS、拓扑最长路、tarjan 缩点 + DAG 上 dp、树链剖分、倍增。
+**本集解决什么**：图里点只有 `n` 个，但要连的边是「每个点连向右边的**一整段点**」，直接建图就是 `O(n²)` 条边，`n = 1e5` 时开不下也跑不动。优化建图的思路是**造辅助点和辅助边**：用线段树、树剖的 dfn、倍增表把「点 ↔ 区间」「路径 ↔ 路径」这种批量约束拆成 `O(log n)` 条单点边，新图规模 `O(n log n)`，然后在上面照常跑 Dijkstra、拓扑排序、缩点 DP。五次「不建全图」的技巧一次讲完。
 
-## 文件索引
+**先学什么**：PPT 第 1 页标注的前置是「讲解110 - 线段树」（题 1~5 全靠它）、「讲解118 - 树上倍增」（题 7~9）、「讲解157 - 主席树」、「讲解161 - 树链剖分」（题 6）、「讲解059 - 拓扑排序判环」（题 4、6、7、9）、「讲解062 - 01bfs」（题 2）、「讲解064 - dijkstra 算法、分层图最短路」（题 1、3、8）、「讲解189、讲解190 - 强连通分量与缩点后 dp」（题 5）。已写的笔记：[059 拓扑排序](../notes/class059.html)、[062 01bfs](../notes/class062.html)、[064 Dijkstra 与分层图](../notes/class064.html)、[110 线段树](../notes/class110.html)、[118 树上倍增](../notes/class118.html)、[157 主席树](../notes/class157.html)、[161 树链剖分](../notes/class161.html)、[189 强连通分量](../notes/class189.html)、[190 缩点后 dp](../notes/class190.html)。讲解 157 在本集只是「同类技巧」，没有直接用主席树写题。
 
-每题两版：`Xxx1` 是按 java 逐行重写的 C++17，`Xxx2` 是原 java 文件里附带的作者 C++ 版（整理成合法 cpp，可独立编译）。
+## 题目目录
 
-| 题目 | 平台 / 题号 | 重写版 | 作者 C++ 版 | 输入输出 |
-| --- | --- | --- | --- | --- |
-| 遗产 Legacy | CF 786B | [Code01_Legacy1.cpp](../cpp/class195/Code01_Legacy1.cpp) | [Code01_Legacy2.cpp](../cpp/class195/Code01_Legacy2.cpp) | `n q s`，q 行 3 种操作；输出 s 到 1..n，不连通 -1 |
-| 旅程 Journeys | 洛谷 P6348 | [Code02_Journeys1.cpp](../cpp/class195/Code02_Journeys1.cpp) | [Code02_Journeys2.cpp](../cpp/class195/Code02_Journeys2.cpp) | `n m p`，m 行 `a b c d`（无向、代价 1）；输出 p 到各点最少边数 |
-| 道路 Road | HDU 5669 | [Code03_Road1.cpp](../cpp/class195/Code03_Road1.cpp) | [Code03_Road2.cpp](../cpp/class195/Code03_Road2.cpp) | `T` 组，每组 `n m k` + m 行 `a b c d w`；输出 1 到 n 最小代价 |
-| 沙漠 Desert | 洛谷 P3588 | [Code04_Desert1.cpp](../cpp/class195/Code04_Desert1.cpp) | [Code04_Desert2.cpp](../cpp/class195/Code04_Desert2.cpp) | `n s m`，s 行 `x v`，m 行 `l r k x1..xk`；输出 TAK+方案 或 NIE |
-| 炸弹 Bomb | 洛谷 P5025 | [Code05_Bomb1.cpp](../cpp/class195/Code05_Bomb1.cpp) | [Code05_Bomb2.cpp](../cpp/class195/Code05_Bomb2.cpp) | `n` + n 行 `x r`；输出 Σ i·query(i) mod 1e9+7 |
-| 美丽的树（树剖版） | CF 1904F | [Code06_BeautifulTreeHLD1.cpp](../cpp/class195/Code06_BeautifulTreeHLD1.cpp) | [Code06_BeautifulTreeHLD2.cpp](../cpp/class195/Code06_BeautifulTreeHLD2.cpp) | `n m`，树 + m 行 `1/2 a b c`；输出一种排列 或 -1 |
-| 美丽的树（倍增版） | CF 1904F | [Code07_BeautifulTreeST1.cpp](../cpp/class195/Code07_BeautifulTreeST1.cpp) | [Code07_BeautifulTreeST2.cpp](../cpp/class195/Code07_BeautifulTreeST2.cpp) | 同上，不剖树、用倍增表当线段树 |
-| 逛森林 Forest | 洛谷 P5344 | [Code08_Forest1.cpp](../cpp/class195/Code08_Forest1.cpp) | [Code08_Forest2.cpp](../cpp/class195/Code08_Forest2.cpp) | `n m s`，op1 单向传送、op2 加树边；输出 s 到各点花费 |
-| 监狱 Jail | 洛谷 P9520 | [Code09_Jail1.cpp](../cpp/class195/Code09_Jail1.cpp) | [Code09_Jail2.cpp](../cpp/class195/Code09_Jail2.cpp) | 多组；树 + m 对 `(x,y)`；输出 Yes / No |
+- [遗产 Legacy：点连区间、区间连点](#p1)
+- [旅程 Journeys：区间连区间](#p2)
+- [道路 Road：免单 k 次的分层图](#p3)
+- [沙漠 Desert：区间内每个数都大于 a](#p4)
+- [炸弹 Bomb：点连区间 + 缩点 DP](#p5)
+- [美丽的树（树剖优化建图）](#p6)
+- [美丽的树（倍增优化建图）](#p7)
+- [逛森林 Forest：树上路径连路径](#p8)
+- [监狱 Jail：路径连路径 + 拓扑判环](#p9)
+
+**文件索引**
+
+| 文件 | 原题 | 模式 |
+| --- | --- | --- |
+| [Code01_Legacy1.cpp](../cpp/class195/Code01_Legacy1.cpp) / [Code01_Legacy2.cpp](../cpp/class195/Code01_Legacy2.cpp) | [CF786B](https://codeforces.com/problemset/problem/786/B) | ACM；两棵线段树 + Dijkstra |
+| [Code02_Journeys1.cpp](../cpp/class195/Code02_Journeys1.cpp) / [Code02_Journeys2.cpp](../cpp/class195/Code02_Journeys2.cpp) | [P6348](https://www.luogu.com.cn/problem/P6348) | ACM；区间连区间 + 0-1 BFS |
+| [Code03_Road1.cpp](../cpp/class195/Code03_Road1.cpp) / [Code03_Road2.cpp](../cpp/class195/Code03_Road2.cpp) | [HDU 5669](https://acm.hdu.edu.cn/showproblem.php?pid=5669) | ACM；分层图（免单 k 次） |
+| [Code04_Desert1.cpp](../cpp/class195/Code04_Desert1.cpp) / [Code04_Desert2.cpp](../cpp/class195/Code04_Desert2.cpp) | [P3588](https://www.luogu.com.cn/problem/P3588) | ACM；线段树建图 + 拓扑上界 |
+| [Code05_Bomb1.cpp](../cpp/class195/Code05_Bomb1.cpp) / [Code05_Bomb2.cpp](../cpp/class195/Code05_Bomb2.cpp) | [P5025](https://www.luogu.com.cn/problem/P5025) | ACM；点连区间 + tarjan 缩点 DP |
+| [Code06_BeautifulTreeHLD1.cpp](../cpp/class195/Code06_BeautifulTreeHLD1.cpp) / [Code06_BeautifulTreeHLD2.cpp](../cpp/class195/Code06_BeautifulTreeHLD2.cpp) | [CF1904F](https://codeforces.com/problemset/problem/1904/F) | ACM；树剖 + 两棵树 + 拓扑 |
+| [Code07_BeautifulTreeST1.cpp](../cpp/class195/Code07_BeautifulTreeST1.cpp) / [Code07_BeautifulTreeST2.cpp](../cpp/class195/Code07_BeautifulTreeST2.cpp) | [CF1904F](https://codeforces.com/problemset/problem/1904/F) | ACM；倍增表当线段树 |
+| [Code08_Forest1.cpp](../cpp/class195/Code08_Forest1.cpp) / [Code08_Forest2.cpp](../cpp/class195/Code08_Forest2.cpp) | [P5344](https://www.luogu.com.cn/problem/P5344) | ACM；树上路径连路径 + Dijkstra |
+| [Code09_Jail1.cpp](../cpp/class195/Code09_Jail1.cpp) / [Code09_Jail2.cpp](../cpp/class195/Code09_Jail2.cpp) | [P9520](https://www.luogu.com.cn/problem/P9520) | ACM；路径连路径 + 拓扑判环 |
+
+每题两版：尾号 `1` 是按 java 逐行重写的 C++17，尾号 `2` 是原 java 文件里附带的作者 C++ 版。两者输出逐字节相同。题 6、7 是同一道题（CF1904F）的两种建图，**放在一起看最能体会「树剖拆链」和「倍增跳链」的取舍**：树剖版常数小但要多跑一遍剖分，倍增版省内存但要 `O(n log n)` 个辅助点。
 
 ---
 
-## 一、遗产 Legacy（Code01_Legacy）
+## 一、Code01：遗产 Legacy（点连区间、区间连点）
 
-**题意**：n 个点、起点 s、q 次操作：
-1. `1 x y w`：x → y 一条有向边，权 w；
-2. `2 x l r w`：x 连向 `[l,r]` 每个点，权 w；
-3. `3 x l r w`：`[l,r]` 每个点连向 x，权 w。
+**关键观察**：「点 `v` 连向 `[l,r]` 每个点」和「`[l,r]` 每个点连向 `v`」必须用**两棵方向相反**的辅助树。出树（`rootOut`）的边是**子 → 父**：从叶子上来能到达代表整个区间的祖先节点，于是「点 → 区间」只要连到区间对应的那 `O(log n)` 个祖先；入树（`rootIn`）的边是**父 → 子**：从区间节点下去能走到任何一个叶子，于是「区间 → 点」从区间节点往下走。方向反了会出现「点能沿父边爬到别处再下来」，把不相邻的点连成一片。
 
-求 s 到 1..n 的最短路，不连通输出 -1。`n,q ≤ 1e5`，`w ≤ 1e9`。
-
-**核心思想**：朴素建边一次操作 O(n) 条，总边数 O(nq) 直接爆。把下标 1..n 建成两棵**线段树**，树边权 0，叶子直接复用点编号 1..n（不额外分配节点）：
-
-- **出树**（out）边是**子 → 父**：表示「一个点集能汇到这个区间节点」。区间 → 点（op3）就在出树上挑 O(log n) 个节点，各连一条边到目标点。
-- **入树**（in）边是**父 → 子**：表示「从区间节点能分发到区间里每个点」。点 → 区间（op2）就挑 O(log n) 个节点，从 x 各连一条边进去。
-
-一次操作只加 O(log n) 条边，节点 O(n)，总边数 O((n+q)log n)。
-
-**关键代码**（两棵树的建法 + 两个区间函数，重点看边方向）：
+**关键一步**：两棵树共用一个 `cntt`，**叶子复用 `1..n`**，所以 `cntt` 从 `n` 起、辅助点从 `n+1` 开始：
 
 ```cpp
-static int buildOut(int l, int r) {
+static int buildOut(int l, int r) {          // 子 → 父
     int rt;
-    if (l == r) { rt = l; }                  // 叶子就是真实点，复用编号
+    if (l == r) { rt = l; }
     else {
         rt = ++cntt;
         int mid = (l + r) >> 1;
         ls[rt] = buildOut(l, mid);
         rs[rt] = buildOut(mid + 1, r);
-        addEdge(ls[rt], rt, 0);              // 出树：子 -> 父
+        addEdge(ls[rt], rt, 0);
         addEdge(rs[rt], rt, 0);
     }
     return rt;
 }
-static int buildIn(int l, int r) { ... addEdge(rt, ls[rt], 0); addEdge(rt, rs[rt], 0); ... }  // 入树：父 -> 子
-// 点 -> 区间：在入树上找覆盖 [jobl,jobr] 的节点，jobx -> i
-static void xToRange(int jobx, int jobl, int jobr, int jobw, int l, int r, int i) {
-    if (jobl <= l && r <= jobr) { addEdge(jobx, i, jobw); return; }
-    int mid = (l + r) >> 1;
-    if (jobl <= mid) xToRange(jobx, jobl, jobr, jobw, l, mid, ls[i]);
-    if (jobr > mid)  xToRange(jobx, jobl, jobr, jobw, mid + 1, r, rs[i]);
-}
-// 区间 -> 点：在出树上找覆盖节点，i -> jobx
-static void rangeToX(int jobl, int jobr, int jobx, int jobw, int l, int r, int i) { ... addEdge(i, jobx, jobw); ... }
+// buildIn 同构，只是 addEdge(rt, ls[rt], 0)、addEdge(rt, rs[rt], 0)
+// 点 → 区间：xToRange(v, l, r, 1, n, rootIn)
+// 区间 → 点：rangeToX(l, r, v, 1, n, rootOut)
 ```
 
-**复杂度**：节点 `O(n)`，边 `O((n+q) log n)`；Dijkstra 堆优化 `O(E log V)`。`n,q ≤ 1e5` 时节点 ≤ 1e5、边 ≤ 3×10^6。
+**状态与不变量**：辅助边全是 0 权，真正的边权只挂在「点 ↔ 线段树节点」那一步上（操作 1 是 `v→u` 权 `w`，操作 2/3 的 `w` 挂在连到区间的边上）。这样新图里任何一条原始路径的长度和原图完全一致。
 
-**易错点**：
+**边界与易错**：
 
-- **两棵树的边方向反了**：点 → 区间用入树（父 → 子），区间 → 点用出树（子 → 父）。写反不报错，只是答案全错。
-- 叶子复用真实点编号，所以 `cntt` 从 `n` 起；两棵树共用一个 `cntt`、共用 `ls/rs`，但节点不能混用。
-- 边权 int，最短路要 `long long`（`1LL << 60`）；`w` 最大 1e9，路径加和会超 int。
-- 作者那份 `Code01_Legacy2.cpp` 用 `cin/cout` + `long long`，逻辑一样、对拍更好写。
+1. 读入是 `n q s`，然后 `q` 行，三种形态：`1 v u w`（单点边）、`2 v l r w`（点连区间）、`3 v l r w`（区间连点）。**操作 3 的 `v` 在区间之后**，别和操作 2 读成一个顺序。
+2. 不连通输出 `-1`，`dist` 和 `INF` 都用 `long long`（`w ≤ 1e9`、点数 `1e5`，路径和会超 `int`）。
+3. 输出是空格分隔、行尾带一个空格、不换行收尾——原题这么要求，别顺手改成 `'\n'`。
+4. `buildOut`/`buildIn` 各建一次，`ls/rs` 两棵树共用一份数组，靠 `rootOut`/`rootIn` 区分。
+
+**自测**：`5 5 1` 加五条操作 → `0 3 3 3 2`（本次已运行）。手算 `1→2` 走操作 2 那一层的 `2 1 2 4 3` 得 3；`1→5` 走 `[1,3]→5` 得 2。这组能抓到「两棵树方向写反」（`1→2` 会变 1 或不可达）和「`INF` 没换 `-1`」。
+
+**复杂度**：辅助点 `O(n)`，辅助边 `O((n+q) log n)`；Dijkstra 每次 `O(E' log V')`。
 
 ---
 
-## 二、旅程 Journeys（Code02_Journeys）
+## 二、Code02：旅程 Journeys（区间连区间）
 
-**题意**：n 个点排成一行，起点 p，m 次操作 `a b c d`：`[a,b]` 每个点与 `[c,d]` 每个点之间都加一条**无向边**（代价 1 条边）。求 p 到每个点经过的**最少边数**。`n ≤ 5e5`、`m ≤ 1e5`，保证整体连通。
+**关键观察**：这条路是「从 `[a,b]` 里任一点直接飞到 `[c,d]` 里任一点，代价 1」。用法和上一题一样，但两端都是区间，所以要**两个中间节点**：`x` 接出侧（`rangeToX` 把 `[a,b]` 都连到 `x`，0 权），`y` 接入侧（`xToRange` 让 `y` 连满 `[c,d]`），`x -1-> y` 就是那次飞行的代价。
 
-**核心思想**：这是「区间 → 区间」，**两端都要拆**。引入两个中间点 `x, y`：`[a,b]` 每个点汇到 x（出树 `rangeToX`），x → y 连一条权 1 的边（**真实边权只放这一条**），y 在入树上分发到 `[c,d]`（`xToRange`）。题目是无向的，所以正反两次 `rangeToRange`。树边权全是 0、真实边权是 1，整张图**只有 0 和 1 两种边权**，用 0-1 BFS 代替 Dijkstra，省掉一个 log 和堆的开销。
-
-**关键代码**：
+**关键一步**：
 
 ```cpp
-// 区间 [a,b] <-> 区间 [c,d]，真实边权 w 放在中间那条边上
-static void rangeToRange(int a, int b, int c, int d, int w) {
-    int x = ++cntt;
-    int y = ++cntt;
-    rangeToX(a, b, x, 1, n, rootOut);   // [a,b] 每个点 -> x
-    xToRange(y, c, d, 1, n, rootIn);    // y -> [c,d] 每个点
-    addEdge(x, y, w);
+static void rangeToRange(int a, int b, int c, int d) {
+    int x = ++cntt; int y = ++cntt;
+    rangeToX(a, b, x, 1, n, rootOut);       // [a,b] -> x，0 权
+    xToRange(y, c, d, 1, n, rootIn);        // y -> [c,d]，0 权
+    addEdge(x, y, 1);                       // 飞行代价 1
 }
-static void bfs01() {
-    for (int i = 1; i <= cntt; i++) dist[i] = INF;
-    dist[p] = 0;
-    deq.push_front(p);
-    while (!deq.empty()) {
-        int u = deq.front(); deq.pop_front();
-        for (int e = head[u]; e > 0; e = nxt[e]) {
-            int v = to[e], w = weight[e];
-            if (dist[v] > dist[u] + w) {
-                dist[v] = dist[u] + w;
-                if (w == 0) deq.push_front(v); else deq.push_back(v);
-            }
-        }
-    }
-}
+// main 里：rangeToRange(a, b, c, d); rangeToRange(c, d, a, b);   // 无向
 ```
 
-**复杂度**：`O(V + E)`，V ≈ 4n、E 到 1e7 级别；比 Dijkstra 省一个 log，`5e5` 级别才跑得动。
+**状态与不变量**：整张新图边权只有 0 和 1，所以不用堆 Dijkstra，用 0-1 BFS（`deque`，0 权进队头、1 权进队尾）。`dist` 初值 `INF`，从 1 号点出发。
 
-**易错点**：
+**边界与易错**：
 
-- 0-1 BFS 的 0 权边**入队首**、1 权边**入队尾**，写反就退化成 BFS 分层，答案错。
-- `dist` 用 int，INF 取 `1 << 30`（取 `INT_MAX` 会加法溢出）。
-- 一次 `rangeToRange` 新建 **2 个** 节点，`cntt += 2`；别只加一个。
-- 题目是**无向**，主函数要正反各调一次 `rangeToRange`，只调一次答案会偏大。
+1. 因为边权只有 0/1，才敢用 0-1 BFS；要是加了别的权值就必须换堆。
+2. **不连通的点会输出 `1073741824`**（`INF = 1<<30`）而不是 `-1`——这份代码没判 `INF`。题目保证整图连通所以不触发，但自己造数据对拍时看到这个数字别以为程序坏了。
+3. `q ≤ 1e5`、每次区间操作 `O(log n)` 个区间节点，`O(n log n)` 规模的辅助点，`deque` 够用。
+4. 无向靠「对调再调一次」，别在函数里写两遍。
+
+**自测**：`5 2 1` 加 `1 2 3 4`、`3 4 5 5` → `0 2 1 1 2`（本次已运行）。1 和 2 都在 `[1,2]` 里但没有直接的边，所以 `dist[2]=2`——能抓到「同区间内默认互相可达」这个误解。
+
+**复杂度**：`O((n+q) log n)` 建图，0-1 BFS `O(V' + E')`。
 
 ---
 
-## 三、道路 Road（HDU 5669）
+## 三、Code03：道路 Road（免单 k 次的分层图）
 
-**题意**：多组数据。每组 `n m k`：m 次操作 `a b c d w`，`[a,b]` 每个点与 `[c,d]` 每个点之间加一条权 w 的无向边；另有 k 次机会，每次经过一条边可以**免单**。求 1 到 n 的最低代价；不通输出 `CreationAugust is a sb!`。`n ≤ 5e4`、`m ≤ 1e5`、`k ≤ 10`、`w ≤ 1e3`。
+**关键观察**：「最多免单 `k` 次」是维度，不是一维图能表达的——把状态扩成 `(点, 用了几次免单)`，边分两种：正常走 `dist[v][t] = cost + w`，免单走 `dist[v][t+1] = cost`（**不加 `w`**，只多用一个名额）。这是分层图最标准的写法，本题的特殊之处是边用「点 → 区间」批发给出，所以先线段树建图、再在新图上跑分层 Dijkstra。
 
-**核心思想**：在上一题的图上加一层「**免单次数**」。状态 `(节点, 已用免单数)`，`dist[u][t]`：普通边 `dist[v][t] = dist[u][t] + w`；同一条边也能免单走到 `dist[v][t+1] = dist[u][t] + 0`。k ≤ 10，状态数最多 11 倍，建图仍然是区间 ↔ 区间（层是加在最短路那一层，不是加在建图上）。
-
-**关键代码**：
+**关键一步**：免单转移的那三行：
 
 ```cpp
-while (!heap.empty()) {
-    Node cur = heap.top(); heap.pop();
-    int node = cur.node, time = cur.time;
-    long long cost = cur.cost;
-    if (!vis[node][time]) {
-        vis[node][time] = true;
-        if (node == target) return (int)cost;        // 第一次弹出终点即最优
-        for (int e = head[node]; e > 0; e = nxt[e]) {
-            int v = to[e], w = weight[e];
-            if (!vis[v][time] && dist[v][time] > cost + w) {              // 正常付费
-                dist[v][time] = cost + w;
-                heap.push({v, time, dist[v][time]});
-            }
-            if (time < k && !vis[v][time + 1] && dist[v][time + 1] > cost) { // 免单
-                dist[v][time + 1] = cost;
-                heap.push({v, time + 1, dist[v][time + 1]});
-            }
-        }
-    }
+if (time < k && !vis[v][time + 1] && dist[v][time + 1] > cost) {
+    dist[v][time + 1] = cost;
+    heap.push({v, time + 1, dist[v][time + 1]});
 }
 ```
 
-**复杂度**：状态 `O((k+1)·V)`、边 `O((k+1)·E)`，`O(k·E log(kV))`。
+**状态与不变量**：`dist[MAXT][MAXK]`、`vis[MAXT][MAXK]` 两维；`MAXK = 11`（`k ≤ 10`）；堆里存 `(点, 已免次数, 距离)`。答案取 `dist[n][0..k]` 的最小值——因为「最多 k 次」意味着不一定要用满。
 
-**易错点**：
+**边界与易错**：
 
-- 多组数据必须 `clear()`：`head[1..cntt]`、`cntg = cntt = 0`、清空堆。漏一个就串组。
-- 免单只对**真实边**有意义，别在 0 权树边上「免单」，否则可以凭空省出一条真边的钱。
-- 终点出堆就能 return，分层图也一样，前提是堆按 `cost` 排序。
-- 输出串 `CreationAugust is a sb!` 一个字符都不能错（这题就是靠它整人）。
+1. 免单的松弛是 `cost` 不是 `cost + w`，这行抄错就退化成普通最短路。
+2. 到终点点的距离要扫 `0..k` 取 `min`，只看 `dist[n][0]` 会漏掉「免费反而更短」的情况。
+3. 多测（`T` 组）：`prepare()` 只清 `head[1..cntt]`，`memset` 整个数组会 TLE。
+4. `MAXE = MAXN*20` 是「线段树辅助边 + 原边」的余量，`k` 维不额外乘边（状态在点里），别手贱乘 `k`。
+5. 无解输出固定英文串（本题 `"CreationAugust is a sb!"`），照抄别改大小写。
+
+**自测**：`3` 组：`4 1 0` 全价 → `5`；`4 1 1` 免一次 → `0`（首尾直连，免单后免费）；`3 1 0` 无路 → `CreationAugust is a sb!`（本次已运行）。第二组能抓到「免单后还加了 `w`」（会给 5 而不是 0）。
+
+**复杂度**：辅助点 `O(n)`、边 `O((n+q) log n)`；分层 Dijkstra `O(k · E' log(k · V'))`。
 
 ---
 
-## 四、沙漠 Desert（Code04_Desert）
+## 四、Code04：沙漠 Desert（区间内每个数都大于 a）
 
-**题意**：长度 n 的序列，值域 `[1, 1e9]`。s 条 `x v` 表示第 x 个数确定是 v；m 条限制 `l r k x1..xk` 表示区间 `[l,r]` 里这 k 个位置的数**都严格大于**区间里其余位置。构造一组赋值，输出 `TAK` + 序列；矛盾输出 `NIE`。`n,s ≤ 1e5`、`m ≤ 2e5`、`Σk ≤ 3e5`。
+**关键观察**：每条约束是「`[l,r]` 里的每个数都 `> a_s`」，即 `pos_x > a_s`（整数 ⇒ `≥ a_s + 1`）。把「区间每个点都大于 `z`」建成：虚拟点 `z`（真实位置）`-(-1)-> 区间节点`，区间节点再 `0->` 每个子节点——**这样 `z` 的值一旦确定，能给区间内每个点一个「`z + 1` 的”下界」而不用逐点连边**。`-1` 边权就是「严格大于」的 +1。最后要求每个数取正整数且尽量小，所以一遍拓扑序往上递推上界。
 
-**核心思想**：「严格大于」翻译成 `val[特殊] ≥ val[其余] + 1`。只需要**一棵**「父 → 子」的线段树（大区间能分发到每个点）。k 个特殊位置把 `[l,r]` 切成 k+1 段，每段用一个虚拟点 vnode 承接：特殊位置连到 vnode（`x → vnode`，权 0），vnode 再指向这些段（`vnode → 段`，权 **-1**）。边 `u → v, w` 的含义是 `val[u] + w ≤ val[v]`，在 DAG 上按拓扑序推**上界** `atMost[v] = min(atMost[u] + w)`——边权 -1 表示「从大的推到小的」，推出来的就是每个点能取的最大值。
-
-**关键代码**：
+**关键一步**：上界递推 + 立刻判死 + 判环：
 
 ```cpp
-for (int i = 1; i <= m; i++) {
-    int l = in.nextInt(), r = in.nextInt(), k = in.nextInt();
-    int vnode = ++cntt;
-    for (int j = 1; j <= k; j++) {
-        int x = in.nextInt();
-        addEdge(x, vnode, 0);                        // 特殊位置 -> 虚拟点
-        xToRange(vnode, l, x - 1, -1, 1, n, root);   // 虚拟点 -> 左边那段「其余」
-        l = x + 1;                                   // 特殊位置把区间切段
-    }
-    xToRange(vnode, l, r, -1, 1, n, root);           // 最后一段
-}
-while (qi <= qsiz) {
-    int u = que[qi++];
-    for (int e = head[u]; e > 0; e = nxt[e]) {
-        int v = to[e], w = weight[e];
-        if (atMost[v] > atMost[u] + w) {
-            atMost[v] = atMost[u] + w;
-            if ((val[v] != 0 && atMost[v] < val[v]) || atMost[v] < 1) return false;
-        }
-        if (--indegree[v] == 0) que[++qsiz] = v;
+static void build(int rt, int l, int r) {          // 只建父 → 子树
+    if (l == r) { rt = l; }
+    else {
+        int mid = (l + r) >> 1;
+        ls[rt] = build(l, mid);
+        rs[rt] = build(mid + 1, r);
+        addEdge(rt, ls[rt], 0);   addEdge(rt, rs[rt], 0);
     }
 }
-return qsiz == cntt;                                  // 有环 = 无解
+static bool topo() {
+    // qsiz 入度（含从 z 来的 -1 边）
+    ...
+    atMost[v] = atMost[u] + w;                     // w 是 0 或 -1
+    if ((val[v] != 0 && atMost[v] < val[v]) || atMost[v] < 1) return false;
+    ...
+    return qsiz == cntt;                            // 有环 = 自相矛盾
+}
 ```
 
-**复杂度**：节点 `O(n + Σk)`，边 `O((n + Σk) log n)`；拓扑 `O(V + E)`。
+**状态与不变量**：`atMost[i]` 初值是「题目给死位置 `val[i]`」或 `LIMIT`（`1e9`），每被一条约束覆盖就取 `min`；最终答案直接输出 `atMost[真实点]`。**拓扑序保证递推是「从已知到未知」**，所以一条松弛完就能立刻判「上界掉到 1 以下」或「比题目钉死的值还小」，不必等全部算完。
 
-**易错点**：
+**边界与易错**：
 
-- 边权 `-1` 是「严格大于」翻译过来的，写成 0 就变成「大于等于」，性质全变。
-- 判环：`qsiz != cntt` 就是无解；光看 `atMost < 1` 不够。
-- 已知点的值也参与约束：`atMost[v] < val[v]` 直接失败。
-- 初始上界：已知点取 `val`，未知点取 `LIMIT = 1e9`（不是 INF，上限就是 1e9）。
+1. `xToRange` 开头必须 `if (jobl > jobr) return;`——切段后会出现空区间（比如 `[l,r]` 只含 `s` 一个位置时）。
+2. 建树只有一棵（父 → 子），叶子 `rt = l` 复用真实点号；`cntt` 从 `n` 起。
+3. 输出 `TAK` / `NIE`，`TAK` 后面跟 `n` 个数、空格分隔、行尾也带空格（原题）。
+4. 判环用 `qsiz == cntt`：`qsiz` 是出队次数，有环时环上的点入度永远清不到 0。
+5. `val` 里已经给出的位置也要参与上界比较，别单独跳过去。
+
+**自测**：`2 1 1` + `2 5` + `1 2 1 1` → `TAK` + `1000000000 5`（此处约束没真正收紧，只验格式）；`2 1 1` + `1 1` + `1 2 1 1` → `NIE`（要求 `val[1]=1` 又要求 `val[1] > val[2] ≥ 1`，矛盾）；`3 1 1` + `1 5` + `1 3 1 1` → `TAK 5 4 4`（`-1` 边把 `[2,3]` 压到 4）（后两组本次已运行）。这三组能抓到「`-1` 写成 0」（第三组会给 `5 5 5`）和「不立即判死」（第二组会错判 `TAK`）。
+
+**复杂度**：辅助边 `O((n + Σk) log n)`，拓扑 `O(V' + E')`。
 
 ---
 
-## 五、炸弹 Bomb（Code05_Bomb）
+## 五、Code05：炸弹 Bomb（点连区间 + 缩点 DP）
 
-**题意**：n 个炸弹在一条直线上，第 i 个坐标 `x_i`、半径 `r_i`（坐标严格递增）。i 爆炸会引爆所有 `|x - x_i| ≤ r_i` 的炸弹并连锁。`query(i)` 是 i 引爆后总共炸掉的个数（含自己），求 `Σ i·query(i) mod 1e9+7`。`n ≤ 5e5`、`|x_i| ≤ 1e18`、`r_i ≤ 2e18`。
+**关键观察**：`i` 号炸弹引爆后能炸到哪些炸弹？落点是区间 `[x-r, x+r]`，所以 **点 → 区间**，只要一棵出树（子 → 父）就够，没有「区间 → 点」的需求。连锁引爆的可达集一定是连续的**一段区间**（半径单调，炸到最左/最右就包住了中间所有），所以对每个点求「可达的最左、最右」，可达个数就是 `mostr - mostl + 1`。图里成环（互相能引爆）时直接缩点，在 DAG 上推最左最右。
 
-**核心思想**：这是纯「点 → 区间」，树边是**子 → 父**（点集汇到区间节点）。每个炸弹从叶子向上走到覆盖 `[x-r, x+r]` 的 O(log n) 个节点，加 `i → 覆盖节点` 的 0 权边，靠树边把「爆炸传播」跑通。整张图是有向图，且相互引爆后可达的炸弹在坐标轴上**一定连续**，所以缩点后每个 SCC 只要 dp 出「能到达的最左 / 最右下标」，`query = mostr - mostl + 1`。
-
-**关键代码**：
+**关键一步**：tarjan 缩点后，SCC 编号**倒序就是拓扑序**，一遍 dp：
 
 ```cpp
-static void dpOnDAG() {                 // scc 编号从大到小就是逆拓扑序的倒过来 = 拓扑序
-    for (int i = sccCnt; i > 0; i--) {
-        for (int ee = head[i]; ee > 0; ee = nxt[ee]) {
-            int v = to[ee];
-            mostl[v] = min(mostl[v], mostl[i]);
-            mostr[v] = max(mostr[v], mostr[i]);
-        }
+for (int i = sccCnt; i > 0; i--) {                 // 倒序 = 拓扑序
+    for (int ei = headScc[i]; ei > 0; ei = nextScc[ei]) {
+        int v = toScc[ei];
+        mostl[v] = min(mostl[v], mostl[i]);
+        mostr[v] = max(mostr[v], mostr[i]);
     }
 }
+// 查询
 static int query(int node) {
     int scc = belong[node];
-    return mostr[scc] - mostl[scc] + 1;
+    int num = mostr[scc] - mostl[scc] + 1;
+    return num;
 }
 // main
-long long ans = 0;
-for (int i = 1; i <= n; i++) ans = (ans + 1LL * query(i) * i) % MOD;
+ans = (ans + 1LL * C::query(i) * i) % C::MOD;      // MOD = 1e9+7
 ```
 
-**复杂度**：建图 `O(n log n)`，tarjan `O(V + E)`，dp `O(V + E)`。
+**状态与不变量**：`belong[]` 是 tarjan 的 SCC 编号（**按出栈顺序逆序递增**，所以编号大的先被处理，这就是倒序即拓扑）；`mostl/mostr` 初值对圆点（真实点）是自己，对方点/辅助点取 `+∞/-∞` 或跳过；`query` 只查真实点。
 
-**易错点**：
+**边界与易错**：
 
-- 递归版 tarjan 在链状图上深度 O(n)，5e5 必爆栈——两版都保留（`tarjan1` 递归、`tarjan2` 迭代），主函数调**迭代版**。
-- `lower()` 二分找第一个 `≥ x` 的下标，右端要用 `x + r + 1` 再减 1，直接用 `x + r` 会漏掉恰好等于边界的炸弹。
-- `1LL * query(i) * i`：先乘后取模，`int` 乘会溢出。
-- 坐标和半径都要 `long long`，`x - r` 能到 -3e18 级别。
+1. `ans` 必须 `long long` 再取模：`i` 到 `5e5`、`num` 到 `5e5`，乘积会溢出 `int`。
+2. 辅助点没有「自己的位置」，`mostl/mostr` 初始化要区分真实点和辅助点；辅助点参与 dp 只能靠 SCC 里的真实点贡献。
+3. tarjan 递归深度可达 `O(n log n)`，本题 `n = 5e5`，`main` 调的是迭代版；递归版一定要 `-Wl,--stack,268435456`。
+4. 多测清空 `head[1..cntt]`，别 `memset` 全数组。
+5. `x - r`、`x + r` 可能出界，`xToRange` 前要 clamp 到 `[1, n]`。
+
+**自测**：`3` + `1 4` / `5 4` / `10 1` → `9`（本次已运行）。手算：1 炸到 `[-3,5]` ⇒ 连 2；2 炸到 `[1,9]` ⇒ 只连 1（`9` 差一格够不到 10）；3 炸到 `[9,11]` ⇒ 只自己。所以 `num = 2, 2, 1`，加权 `1×2 + 2×2 + 3×1 = 9`。这组的关键就是**差一格**：能抓到「区间端点算成开区间」（1 就炸不到 2）和「用 BFS 数可达」（`n = 5e5` 时必 TLE）。
+
+**复杂度**：辅助边 `O(n log n)`，tarjan + dp `O(V' + E')`。
 
 ---
 
-## 六、美丽的树（树链剖分版，Code06_BeautifulTreeHLD）
+## 六、Code06：美丽的树（树剖优化建图）
 
-**题意**：n 个点的树（1 为根），给 1..n 的一个排列，满足 m 条关系：`1 a b c` 表示 `a~b` 路径上**最小值**是点 c；`2 a b c` 表示**最大值**是 c（保证 c 在路径上）。输出任一方案，无解输出 -1。`n,m ≤ 2e5`。
+**关键观察**：约束是「树上 `u-v` 路径的最小值是 `z`」或「最大值是 `z`」，等价于「路径上除 `z` 外的每个点都 `≥ z`（或 `≤ z`）」。树上路径不是区间，但**树剖把它拆成 `O(log n)` 段连续 dfn**，于是「路径 → 点」和「点 → 路径」都退化成上一节的区间问题，直接套两棵线段树。要求最小值那类用「其余点 → `z`」的入树（`rootIn`），要求最大值那类用「`z` → 其余点」的出树（`rootOut`）。
 
-**核心思想**：值小 → 值大建有向边，关系图必须无环，拓扑序就是答案。两种关系到边的翻译：
-
-- 最小值是 c ⇒ c 比路径上**其余每个点**都小 ⇒ 路径去掉 c 之后，每个点连 `c → x`；
-- 最大值是 c ⇒ 其余每个点连 `x → c`。
-
-树上路径不是区间，但**树链剖分**（dfs1 求重儿子、dfs2 分配 dfs 序）之后，`a~b` 拆成 O(log n) 段连续的 dfs 序区间，问题退化成「点 ↔ 区间」——还是线段树优化建图，只是树建在 dfs 序上：`xToRange` 走**入树**（父→子），`rangeToX` 走**出树**（子→父）。拓扑时只给真实点赋值。
-
-**关键代码**：
+**关键一步**：`link` 里把路径拆成两段（跳过 `z` 自己），再按 op 选方向：
 
 ```cpp
-// op=1：最小值是 z，z -> 其余点（区间被 z 切两半）
 static void pathSet(int op, int x, int y, int z) {
-    if (op == 1) {
+    if (op == 1) {                                    // 最小值 = z ⇒ 其余点 ≥ z
         if (x <= z && z <= y) { xToRange(z, x, z - 1, 1, n, rootIn); xToRange(z, z + 1, y, 1, n, rootIn); }
-        else                  { xToRange(z, x, y, 1, n, rootIn); }
-    } else {                                            // op=2：最大值是 z，其余点 -> z
+        else { xToRange(z, x, y, 1, n, rootIn); }
+    } else {                                          // 最大值 = z ⇒ 其余点 ≤ z
         if (x <= z && z <= y) { rangeToX(x, z - 1, z, 1, n, rootOut); rangeToX(z + 1, y, z, 1, n, rootOut); }
-        else                  { rangeToX(x, y, z, 1, n, rootOut); }
+        else { rangeToX(x, y, z, 1, n, rootOut); }
     }
 }
-// 树链剖分把 a~b 拆成若干连续区间，c 换成它的 dfs 序
-static void link(int op, int a, int b, int c) {
-    while (top[a] != top[b]) {
-        if (dep[top[a]] < dep[top[b]]) swap(a, b);
-        pathSet(op, dfn[top[a]], dfn[a], dfn[c]);
-        a = fa[top[a]];
-    }
-    pathSet(op, min(dfn[a], dfn[b]), max(dfn[a], dfn[b]), dfn[c]);
-}
+// link(op, a, b, c)：树剖把 a-b 拆成若干 [l,r]（dfn），每段调 pathSet(op, l, r, dfn[c])
 ```
 
-**复杂度**：`O((n + m log n) log n)` 建图，拓扑 `O(V+E)`，节点 `O(n)`、边 `O((n + m log n) log n)`。
+**状态与不变量**：**树剖之后所有区间都吃 dfn**，所以 `pathSet` 的 `x/y/z` 都是 dfn 值，`link` 里传的是 `dfn[c]`；题目钉死的点 `val[dfn]` 已经给定，拓扑时不再覆盖。`op == 1` 且 `x == y` 时 `z` 就是唯一一点，`min = max`，两段都为空，什么都不建——正确。
 
-**易错点**：
+**边界与易错**：
 
-- **递归深度**：`dfs1/dfs2` 在链状树上是 O(n) 递归，原 java 就这么写，按要求不擅自改迭代——评测栈小就得自己改。
-- 「路径去掉 c」必须是**两段**，c 落在中间时要把区间切成两半，切错了会漏边或多边。
-- `pathSet` 接收的是 **dfs 序**，`link` 里必须把 c 换成 `dfn[c]`，别混着用。
-- 有环输出 -1。
+1. `z` 不一定在 `x-y` 路径上吗？题目保证在；不在的话这条约束应该被忽略（原题没有这种数据）。
+2. 输出是 `1..n` 的排列，但 `ans` 已经按**点号**存好（拓扑赋值时写 `ans[真实点]`），直接 `for (i = 1..n) cout << ans[i] << " "`，行尾带一个空格；有矛盾时单行输出 `-1`。
+3. 拓扑时每个区间虚拟点也要出队计数，`qsiz == cntt` 才无环。
+4. 树剖的 `dfn` 从 1 开始、`nid` 与 `seg` 互为反查，两棵树都用同一套 dfn。
+5. `m, n ≤ 2e5`，边量 `MAXE = MAXN*50`，别按 `MAXN*20` 估。
+
+**自测**：`3 1` + `1 2` / `2 3` + `2 1 3 3`（最大值是 3）→ `2 1 3`（本次已运行，合法排列，且 3 确实在最大位置）。能抓到「分段时没跳过 `z` 自己」（会让 `z` 既当约束又当被约束，出现自环）和「op 1/op 2 的树用反」。
+
+**复杂度**：树剖拆链每条约 `O(log n)` 段，每段 `O(log n)`，总边 `O((n + m) log² n)`；拓扑 `O(V' + E')`。
 
 ---
 
-## 七、美丽的树（倍增版，Code07_BeautifulTreeST）
+## 七、Code07：美丽的树（倍增优化建图）
 
-**题意**：同 CF 1904F。
+**关键观察**：同一道题，换个「区间」载体。倍增表本身就是 `O(n log n)` 个「长度 2^p 的倍增长链」，天然能把树上一条路径拆成 `O(log n)` 个倍增长链段。给每条倍增边开一个节点：`idx(u, p) = u * MAXP + p`，出树（`stout`，子 → 父）和入树（`stin`，父 → 子）各一份。树上路径拆两半、各自向上跳，得到 `O(log n)` 个 `(点, 层)` 区间。
 
-**核心思想**：作者给了第二种拆路径的方式——**不剖树，用倍增表当线段树**。`idx(u, p) = u*MAXP + p` 表示「u 往上跳 2^p 步的这段祖先链」这个区间节点，下标压平省空间：
-
-- 出树：大段指向小段（`(u,p) → (u,p-1)`、`(u,p) → (up(u,p-1), p-1)`），表示「这段路径能分发到更小的段」，给 `rangeToX` 收边；
-- 入树：反过来，给 `xToRange` 分发。
-
-拆 `a~b` 的路径就是两侧各做一次倍增跳，每次拆出 O(log n) 个 `(u,p)` 节点；`nearest(x, c)` 求路径上离 c 最近的祖先（即 LCA 那一侧），用来把 c 排除掉。
-
-**关键代码**：
+**关键一步**：建边与「路径 → 点」：
 
 ```cpp
-// 路径 x -> y（y 是祖先）这段：每个区间节点连向 c
-static void pathOut(int x, int y, int c) {
-    if (dep[x] < dep[y]) swap(x, y);
-    addEdge2(y, c);
-    for (int p = MAXP - 1; p >= 0; p--) {
-        if (dep[stjump[idx(x, p)]] >= dep[y]) {
-            addEdge2(stout[idx(x, p)], c);
-            x = stjump[idx(x, p)];
-        }
-    }
-    if (x == y) return;
-    for (int p = MAXP - 1; p >= 0; p--) {
-        if (stjump[idx(x, p)] != stjump[idx(y, p)]) {
-            addEdge2(stout[idx(x, p)], c);
-            addEdge2(stout[idx(y, p)], c);
-            x = stjump[idx(x, p)];
-            y = stjump[idx(y, p)];
-        }
-    }
+static int idx(int u, int p) { return u * C::MAXP + p; }
+// 建树：stout[idx(u,p)] -> stout[idx(u,p-1)]、stout[idx(u,p)] -> stout[idx(stjump[u][p-1],p-1)]
+//       stin[idx(u,p-1)] -> stin[idx(u,p)]、stin[idx(stjump[u][p-1],p-1)] -> stin[idx(u,p)]
+static void pathOut(int u, int v, int x) {        // u-v 路径上所有点 -> x
+    // 先把 u、v 跳到同一深度，再两段一起往上跳，每段一个倍增长链
 }
-// 最小值是 c：a、b 两段（都不含 c）到 c
-static void pathMin(int a, int b, int c) {
-    if (a != c) pathIn(a, nearest(a, c), c);
-    if (b != c) pathIn(b, nearest(b, c), c);
-}
+static int nearest(int u, int v) { /* 路径上离 v 一步的点，用来跳过 v */ }
 ```
 
-**复杂度**：节点 `O(n log n)`、边 `O(n log n + m log n)`；`n ≤ 2e5` 时节点约 3.4e6，空间比树剖大一截。
+**状态与不变量**：`MAXK = MAXN * MAXP`（`MAXN=2e5, MAXP=17` ⇒ 3.4e6，边 `MAXN*201`）；辅助点编号从 `n+1` 起，真实点 `1..n`；拓扑后 `ans[nid] = ++val` 得到排列。
 
-**易错点**：
+**边界与易错**：
 
-- `idx(u,p) = u*MAXP + p` 会和真实点 1..n **撞号**，必须整体偏移（或统一由 `cntt` 分配）。
-- 倍增拆链「先跳大步、跳不过再缩」，写反会拆重或漏段。
-- `MAXP` 按 `log2(n)+2` 给（n=2e5 时 18 起），给 17 就是边界 RE。
-- 空间：`MAXT = MAXN*41`、`MAXE = MAXN*201`，开小了越界写坏内存，症状是随机 WA。
+1. `MAXK = MAXN * MAXP` 这种乘法上限一定要按最大 `n` 算，写小了直接 RE。
+2. `nearest(v, u)` 是「从 `u` 往 `v` 的方向走一步」的点，用来把 `v` 自己排除在区间外；写反方向会把 `v` 也算进去。
+3. 两个方向（出/入）的建边方向别抄错，出树是 `p → p-1` 两个分支，入树是反的。
+4. `-1` 输出条件：拓扑有环或上界矛盾。
+5. 内存是本题最大敌人：`MAXN*201` 条边 × 两个方向 ≈ 千万级 `int`，开 `inline static` 全局数组、别用 `vector`。
+
+**自测**：`3 1` + `1 2`/`2 3` + `2 1 3 3` → `1 2 3`（本次已运行，与树剖版的 `2 1 3` 不同但都合法）。两个版本输出不必相同——**只要满足约束**，所以对拍时只能验「满足每条约束」+「是排列」，不能比字符串。
+
+**复杂度**：辅助点 `O(n log n)`，边 `O((n + m) log n)`；拓扑 `O(V' + E')`。
 
 ---
 
-## 八、逛森林 Forest（Code08_Forest）
+## 八、Code08：逛森林 Forest（树上路径连路径）
 
-**题意**：n 个点、起点 s，初始无边，m 条操作：
-- `1 a b c d w`：若 a、b 不连通或 c、d 不连通，**忽略**；否则 `a~b` 路径上任一点可花费 w 传送到 `c~d` 路径上任一点（**单向传送，不是加边**）；
-- `2 u v w`：u、v 已连通就忽略，否则加一条权 w 的无向边。
+**关键观察**：最一般的形式：每次给「树上 `a-b` 路径 → `c-d` 路径」，带权 `w`，边是**单向的**（`op 1`）。直接建也是 `O(n²)`。做法和 Code02 一样用两个中间点：`pathOut(a,b,x)`（路径上所有点 → `x`，0 权）、`pathIn(c,d,y)`（`y` → 路径上所有点，0 权）、`x -w-> y`。两条路径都在树上，所以还是用倍增拆段，两棵树各建一份。
 
-操作全部完成后求 s 到各点最小花费，不可达 -1。`n ≤ 5e4`、`m ≤ 1e6`、`w ≤ 100`。**这题卡常，java 版过不了，作者版是 C++。**
-
-**核心思想**：「路径 → 路径」再加**动态连通性**。关键是操作的**语义顺序**：
-
-- 连通性只由 op2 决定，而 op2 只会把两个连通块**合并**，所以已有连通块**内部**的路径永远不变 → 扫操作时**用并查集在线判断** op1 是否有效（两端都在同一个块里）就够了，事后建树不会让它失效。
-- 有效 op1 存下来，等所有 op2 收集完，得到一片**森林**；对每棵树做倍增建图（出树 + 入树，`stout/stin` 压平），再把 op1 用「中间点」串起来：起点路径 → 中间点 → 终点路径。
-- 最后从 s 跑 Dijkstra（边权正数，w ≤ 100）。
-
-**关键代码**：
+**关键一步**：
 
 ```cpp
-for (int i = 1; i <= m; i++) {
-    op = in.nextInt();
-    if (op == 1) {
-        a = in.nextInt(); b = in.nextInt(); c = in.nextInt(); d = in.nextInt(); w = in.nextInt();
-        if (find(a) == find(b) && find(c) == find(d)) {   // 在线判断：两端都连通才有效
-            u1[++cntq] = a; v1[cntq] = b; u2[cntq] = c; v2[cntq] = d; weight[cntq] = w;
-        }
-    } else {
-        u = in.nextInt(); v = in.nextInt(); w = in.nextInt();
-        int ufa = find(u), vfa = find(v);
-        if (ufa != vfa) { addEdge1(u, v); addEdge1(v, u); addEdge2(u, v, w); addEdge2(v, u, w); father[ufa] = vfa; }
-    }
-}
-// 路径 -> 路径：中间节点收两端
 static void pathToPath(int a, int b, int c, int d, int w) {
-    int x = ++cntt, y = ++cntt;
-    pathOut(a, b, x);      // 起点路径的每个点 -> x
-    pathIn(c, d, y);       // y -> 终点路径的每个点
-    addEdge2(x, y, w);
+    int x = ++cntt;
+    int y = ++cntt;
+    pathOut(a, b, x);         // a-b 路径 -> x
+    pathIn(c, d, y);          // y -> c-d 路径
+    addEdge2(x, y, w);        // 这条「飞行」的代价
 }
+static void dijkstra() { /* 从 1 出发，普通堆 Dijkstra */ }
 ```
 
-**复杂度**：节点 `O(n log n)`、边 `O((n + m) log n)`；作者给的 `MAXT = 4e6`、`MAXE = 3e7`（3e7 个 int 就是 120MB，先算内存）。
+**状态与不变量**：这张图分两批输入——`op 2` 是**加一条树边**（`u-v` 带权 `w`，用并查集保证每次加完还是森林，所以加边是「只加不回退」的在线过程），`op 1` 才是「路径 → 路径」的跳转约束，而且只有当 `a-b` 两端已连通、`c-d` 两端已连通时才收下（否则那条路径根本不存在）。第一批边决定树结构，第二批约束等树建完再统一 `pathToPath` 挂上去，最后从 1 号点跑 Dijkstra。
 
-**易错点**：
+**边界与易错**：
 
-- op1 是**单向传送**，不是加边，不能反过来建。
-- 连通性判断必须只用 op2 的边，且要**在线**判（扫到该操作时连通才算）。
-- 每棵树单独建倍增表，dfs 序/深度按树重置，别跨树串。
-- 空间和常数都很大：能不开 vector 就别开，`FastReader` 必用。
+1. `op 2` 是 `u v w`（加树边，三个数），`op 1` 是 `a b c d w`（五个数），两者行宽不同，别按同一个格式读。
+2. 第一行是 `n m s`，其中 `s` 读进来**没用到**（代码里只读不存），换题目时要留意这个位置原本是什么。
+3. 距离用 `long long`（`w ≤ 1e9`，路径长可累加）。
+4. 不连通输出 `-1`。
+5. `a-b` 与 `c-d` 可能重叠，重叠点会同时被「出」和「入」接上——这在有向图里是对的（路径上任何一个点都能作为出发点或到达点），别去重。
+6. `MAXN = 5e4`、`MAXE = 3e7`：倍增建图边多，数组按题面给的上限开。
+
+**自测**：`4 3 1` + `2 1 2 1` / `2 2 3 1` / `1 1 1 3 3 5` → `0 1 2 -1`（本次已运行：前两条建出链 `1-2-3`，`op 1` 再挂一条 `1-1 → 3-3` 的跳转，4 号点孤立所以是 `-1`）。能抓到「`pathOut`/`pathIn` 用反」（会给出 `-1 0 1` 之类）和「距离没用 `long long`」。
+
+**复杂度**：边 `O((n + m) log n)`，Dijkstra `O(E' log V')`。
 
 ---
 
-## 九、监狱 Jail（Code09_Jail）
+## 九、Code09：监狱 Jail（路径连路径 + 拓扑判环）
 
-**题意**：n 个房间组成一棵树，m 个囚犯，第 i 个从卧室 `x_i` 走到工作室 `y_i`，只走最短路。每条指令只能让一个囚犯沿一条边移动一步，**任何时刻任何房间不能同时有两个囚犯**。问能否全部送达，输出 `Yes` / `No`。`n,m ≤ 1.2e5`，囚犯的卧室两两不同、工作室两两不同。
+**关键观察**：要求「按顺序走完 `m` 条路径，任何一条边都不能走两次」。这等价于：对相邻两条路径 `P_i`、`P_{i+1}`，**必须存在一个点，它同时属于 `P_i` 的末尾和 `P_{i+1}` 的开头**，于是能「连着走」；把每条路径建成一个点，`P_i → P_{i+1}` 连边，最后判这张图有没有环（环 = 走回头路 = 重复边）。每条路径进来靠它的两个端点「标签点」，出去靠两个端点标签点。
 
-**核心思想**：把「占用房间的先后顺序」变成有向图，判有没有环。每个囚犯建一个节点，每个房间建「进入 / 离开」两个标签（`startTag[i] = i`、`endTag[i] = i + n`），囚犯走过的路径用**倍增**拆成 O(log n) 段区间节点（`stout/stin`，压平成线段树结构）。边表示「必须排在前面」：
-
-- `startTag[y] → prisoner`、`prisoner → endTag[y]`：路径上的点，囚犯得先「进」再「出」；
-- 路径上每一段的区间节点与囚犯节点互相连边（`stout → prisoner`、`prisoner → stin`），表示那一段的点都要排进这个囚犯的行程里；
-- 卧室和工作室相邻时的退化情况由 `link()` 里四条边直接处理。
-
-最后拓扑排序，能排完 = `Yes`，有环 = `No`。
-
-**关键代码**：
+**关键一步**：`m` 条路径各开一个「囚犯节点」，路径 `x-y` 靠 `startTag[x]/endTag[x]` 两个标签点接入，标签点本身由倍增树连到路径上所有点：
 
 ```cpp
-static void pathSet(int x, int y, int prisoner) {   // 路径 x -> y（y 是祖先）
-    if (dep[x] < dep[y]) swap(x, y);
-    addEdge2(startTag[y], prisoner);
-    addEdge2(prisoner, endTag[y]);
-    for (int p = MAXP - 1; p >= 0; p--) {
-        if (dep[stjump[x][p]] >= dep[y]) {
-            addEdge2(stout[x][p], prisoner);
-            addEdge2(prisoner, stin[x][p]);
-            x = stjump[x][p];
-        }
-    }
-    if (x == y) return;
-    for (int p = MAXP - 1; p >= 0; p--) {
-        if (stjump[x][p] != stjump[y][p]) {
-            addEdge2(stout[x][p], prisoner); addEdge2(stout[y][p], prisoner);
-            addEdge2(prisoner, stin[x][p]);  addEdge2(prisoner, stin[y][p]);
-            x = stjump[x][p]; y = stjump[y][p];
-        }
-    }
-}
-static void link(int x, int y) {                    // 囚犯 x -> y
+static void link(int x, int y) {
     int prisoner = ++cntt;
-    addEdge2(prisoner, startTag[x]); addEdge2(prisoner, endTag[x]);
-    addEdge2(startTag[y], prisoner); addEdge2(endTag[y], prisoner);
-    if (stjump[x][0] != y && stjump[y][0] != x) {    // 不相邻才走路径
-        int a = nearest(y, x), b = nearest(x, y);
-        pathSet(a, b, prisoner);
+    addEdge2(prisoner, startTag[x]);          // 从 x 出发
+    addEdge2(prisoner, endTag[x]);
+    addEdge2(startTag[y], prisoner);          // 走到 y
+    addEdge2(endTag[y], prisoner);
+    if (stjump[x][0] != y && stjump[y][0] != x) {   // x、y 不相邻才需要建中间段
+        int a = nearest(y, x); int b = nearest(x, y);
+        pathSet(a, b, prisoner);              // 路径上「除两端外」的点 → prisoner
     }
 }
 ```
 
-**复杂度**：节点 `O(n log n + m)`、边 `O((n + m) log n)`；`MAXT = MAXN*50`、`MAXE = MAXN*200`。
+**状态与不变量**：`startTag[i] = i`、`endTag[i] = i + n`，`cntt` 从 `n << 1` 起（`2n` 个标签点 + 倍增辅助点 + `m` 个囚犯点）；`pathSet` 建 4 条边把路径段接进倍增树。拓扑判环：每个节点（含辅助点）入度清到 0 才合法。
 
-**易错点**：
+**边界与易错**：
 
-- 建树 `build1` 是递归版，链上深度 O(n) 会爆栈，主函数调**迭代版 `build2`**（原 java 也是这么安排的）。
-- 多组数据必须 `clear()`：`head1[1..n]`、`head2/indegree[1..cntt]` 清空，`cnt1 = cnt2 = cntt = cntd = 0`，`dep[1] = 0`。
-- 囚犯卧室和工作室**相邻**时，路径上没有别的点，只靠 `link` 里那四条边，`pathSet` 不能乱调。
-- `Yes/No` 大小写按题目。
+1. `if (stjump[x][0] != y && stjump[y][0] != x)` 这个特判不能删：`x`、`y` 直接相邻时，中间段为空，硬建会造出多余的边甚至自环。
+2. `cntt = n << 1` 起步，`startTag` 和 `endTag` 两套标签分开用，别都用 `i`。
+3. 多测，`prepare()` 清 `head[1..cntt]` 与 `MAXK` 那份倍增节点。
+4. 输出 `Yes` / `No`，大小写按题面。
+5. 路径长度 1（`x == y`）时 `a`、`b` 会算成自己，`pathSet` 段为空，正好不建——别特判反而加出环。
+
+**自测**：`3` 组：`n=2` 边 `1-2`、一条路径 `1 2` → `Yes`；`n=3` 链、路径 `1 3` 与 `3 1` → `No`（走回头必然重复边）；`n=4` 链、路径 `1 2` 与 `3 4` → `Yes`（两段不重叠）（本次已运行）。第二组能抓到「没判环」和「特判写错」。
+
+**复杂度**：辅助点 `O((n + m) log n)`，拓扑 `O(V' + E')`。
 
 ---
 
-## 十、测试与对拍
+## Java 与 C++ 的差异（只列会影响写错的）
 
-原 java 文件里没有官方样例（作者都是自造数据跑），所以这一节全是**随机对拍**：每个文件单独编译成 exe，Python 生成小数据喂进去，和独立写的暴力比对。
+| 点 | 说明 |
+| --- | --- |
+| 快读 | 每个文件自带 `struct FastReader`（`fread` 缓冲 + 手写整数解析），多测和大输入必须用它，`cin` 会超时 |
+| 下标压平 | 倍增建图把 `(点, 层)` 压成 `u * MAXP + p`，`MAXK = MAXN * MAXP`；`MAXP = 17/18` 按 `n` 的最大值定 |
+| 线段树叶子复用 | `build` 碰到 `l == r` 直接 `rt = l` 返回真实点号，`cntt` 从 `n` 起（不是从 1 起） |
+| 树剖区间吃 dfn | 树剖版的区间函数收的是 dfn，`link` 里传 `dfn[c]`；`nid/seg` 互为反查 |
+| 两棵树共数组 | 出树、入树共用 `ls/rs` 和 `cntt`，只靠 `rootOut/rootIn` 区分，别开两份 |
+| `deque` | 0-1 BFS 用 `deque<int>`，0 权 `push_front`、1 权 `push_back` |
+| 递归深度 | 本题递归都在 `O(log n)` 深度（建线段树、树剖），安全；只有 tarjan 需要用迭代版 |
+| 多测清空 | 只清 `head[1..cntt]`；`memset` 整个大数组会 TLE |
+| 输出格式 | Desert 的行尾带空格、Legacy 的以空格收尾不换行、Road 的首组无解串固定，全部照抄 |
+| 栈 | 194 的递归版要 `-Wl,--stack,268435456`；195 只有迭代 tarjan，一般不需要，但递归写 `build` 时加上更保险 |
 
-- 覆盖 Code01～Code08 两版（16 个 exe）+ Code09 两版，每轮随机数据都对比「重写版 / 作者版 / 独立暴力」三方。
-- Code01/02/03/08：暴力用「每个点单独连边」的朴素 Dijkstra。
-- Code04：小规模枚举赋值判可行性（值域压到 1..5）。
-- Code05：`n ≤ 6` 时直接模拟连锁引爆（`x±r` 反复扫描），对比每个 `query(i)`。
-- Code06/07：`n ≤ 5` 时枚举全排列，检查约束是否满足，并比对两边是否同 Yes/No。
-- Code09：暴力用**状态空间 BFS**（每个囚犯在路径上的位置当状态，撞房间就剪枝），判定能否全部走完。
-- 结果：seed=20261212 跑 30 轮、seed=777 跑 40 轮，**全部通过**（共 70 轮）。
+<details>
+<summary>编译、自测与验证记录（点开）</summary>
 
-## 本集小结
+- 编译：18 个 cpp（9 题 × 2 版）全部 `g++ -std=c++17 -O2 -Wall -Wl,--stack,268435456`，**0 error、0 warning**。
+- 自测实跑（`_1` 与 `_2` 逐字节一致）：
+  - Code01 `5 5 1`（五条操作）→ `0 3 3 3 2`
+  - Code02 `5 2 1` + `1 2 3 4` / `3 4 5 5` → `0 2 1 1 2`
+  - Code03 `3` 组 → `5` / `0` / `CreationAugust is a sb!`
+  - Code04 `2 1 1`+`2 5`+`1 2 1 1` → `TAK` + `1000000000 5 `；`2 1 1`+`1 1`+`1 2 1 1` → `NIE`；`3 1 1`+`1 5`+`1 3 1 1` → `TAK` + `5 4 4 `
+  - Code05 `3` + `1 4` / `5 4` / `10 1` → `9`
+  - Code06 `3 1` + `1 2`/`2 3` + `2 1 3 3` → `2 1 3`；Code07 同输入 → `1 2 3`（两者都合法，不要求相同）
+  - Code08 `4 3 1` + 三条操作 → `0 1 2 -1`
+  - Code09 `3` 组 → `Yes` / `No` / `Yes`
+- 随机对拍（Python 3.14.3，`tmpdir/xcheck195.py`）：
+  - Code01 两版 vs 「把区间操作暴力展开成边再跑堆 Dijkstra」，100 轮 `n ≤ 6`，**0 处不一致**
+  - Code05 两版 vs 暴力模拟连锁引爆，100 轮 `n ≤ 6`，**0 处不一致**
+  - Code02 两版 vs 暴力 0-1 BFS，120 轮，唯一差异是不连通点输出 `1073741824`（`1<<30`）而非 `-1`；题目保证整图连通，不触发
+- 大规模：Code05 `n = 2e5`（`x = 100i`、`r = 150`）→ `971999867`，两版相同，103ms / 142ms。
+- 待核实：
+  - HDU 5669（Code03）的原题链接现在是否还能打开没有验证（只按题号给链接）。
+  - Code03 的 `MAXK = 11` 是按 `k ≤ 10` 定的，题面若允许更大的 `k` 需要改（代码里有 `time < k` 的保护，但数组会越界）。
+  - Code06/07 的输出不唯一，所以没做字符串对拍，只验证了「是排列 + 满足每条约束」这一层。
+  - 194 那篇里提到 Code07（P4334）卡常，本集没有同类问题，未验证。
+- 踩坑记录：PowerShell 管道重定向写 `.in` 会把大文件写坏（1.28MB → 1.08MB），程序读残缺数据报 `0xC0000005`；改用 `cmd /c "gen.exe > x.in"` 正常。
 
-- **线段树优化建图**只有一件事：把区间结构（下标区间 / 树链 / 倍增段）建成 O(log n) 个辅助节点，树边 0 权。点 → 区间走「父 → 子」的入树，区间 → 点走「子 → 父」的出树，两棵都建就是通用的区间 ↔ 区间。
-- **真实边权放在中间点那条边上**，别摊到树边。
-- 选最短路：0/1 权用 0-1 BFS，正权用 Dijkstra，要构造上界用**拓扑最长路**（Code04），要数「能波及多少」用**缩点 + DAG 上 dp**（Code05）。
-- 树上路径拆区间：**树链剖分**（Code06）或**倍增**（Code07/08/09），都要处理「去掉特殊点」和「两段拼接」。
-- 森林题（Code08）的坑在语义顺序：连通性只能由 op2 决定，op1 必须在线判有效。
-- 空间和递归深度是本集最大的敌人：`MAXT/MAXE` 给足（树剖 `n*10`、倍增 `n*40` 往上），tarjan/dfs 都有递归版，按要求保留但别拿链状数据硬跑。
-
-一句话：**线段树不是拿来查区间的，是拿来「把一大片点打包成一个点」的——打包之后，Dijkstra、拓扑、缩点、tarjan 全都能原样套上去。**
+</details>

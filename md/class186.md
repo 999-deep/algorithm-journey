@@ -1,109 +1,169 @@
 # 186【挺难】欧拉序与 dfn 序求 LCA
 
+> 视频：[算法讲解186（B站 · 左程云）](https://www.bilibili.com/video/BV1P3iGBcEPQ)
+
 > **适用范围**：C · ACM 省选 / 金牌 — 算法竞赛高级专题，ACM 金牌/省选，对机试和蓝桥没有加成
 
-## 文件索引
+**本集解决什么**：把「树上 LCA」从「一次一次往上跳」换成「一次 RMQ」。做法是先把树拍成一个序列，使得任意两点的 LCA 变成序列里某段区间的最小值；然后这段区间的最值用倍增表（ST 表）O(1) 拿到。于是预处理 O(n log n)、每次询问 O(1)，比倍增的 O(log n) 和树剖的 O(log n) 都快，代价是准备一张常驻的稀疏表。
 
-| Java 原文件 | C++ 对照 | 说明 |
-|---|---|---|
-| Code01_EulerLCA1.java | Code01_EulerLCA1.cpp | 欧拉序 + ST 表，递归 dfs1 |
-| Code01_EulerLCA2.java | Code01_EulerLCA2.cpp | 欧拉序 + ST 表，手写栈迭代 dfs2（main 用这个） |
-| Code02_DfnLCA1.java | Code02_DfnLCA1.cpp | dfn 序 + ST 表，递归 dfs1 |
-| Code02_DfnLCA2.java | Code02_DfnLCA2.cpp | dfn 序 + ST 表，手写栈迭代 dfs2 |
+**先学什么**：PPT 第 1 页原话是「讲解117 - 倍增表；讲解118 - 树上倍增求LCA；讲解118 - tarjan算法求LCA；讲解161 - 重链剖分求LCA」（117、118 两次标的是同一集的两个知识点）。对应 [117 倍增表](../notes/class117.html)、[118 树上倍增和 LCA](../notes/class118.html)、[161 重链剖分求 LCA](../notes/class161.html)。这三样是同一件事的三种解法：倍增 O(log n) 在线、tarjan 近 O(1) 但离线、树剖 O(log n) 且能顺手查路径。本节这两份是第四种——**把 LCA 化成 RMQ**，ST 表本身在 117 就学过了，这里只是换了「序列怎么造」。
 
-两题都是洛谷 P3379 最近公共祖先，n、m ≤ 5e5。同一道题给了两种建序方式，每种方式又分递归和迭代两版。
+## 题目目录
 
-## 本节要点
+- [欧拉序 + ST 表（每从孩子回来记一次父亲）](#p1)
+- [dfn 序 + ST 表（区间里 dfn 最小的点，它的父亲是 LCA）](#p2)
 
-1. 求 LCA 的基本套路：把树拍成一个序列，在序列上做 RMQ，答案就是区间里深度最小的那个点。
-2. 欧拉序长 2n-1：进节点记一次、出节点再记一次，区间 [first[u], first[v]] 的最小深度点就是 LCA。
-3. dfn 序只长 n：只记进入顺序，区间 [dfn[u], dfn[v]] 的最小深度点是 LCA 的某个儿子，再取 fa 才是答案。
-4. 5e5 的链上 Java 必爆栈，所以原码另写了手写栈迭代 dfs2，main 里调用的是迭代版，递归版留着对照。
-5. ST 表要开 2n 的 log 和 n*20 的表，内存按 5e5 算。
+**文件索引**
 
-## 一、欧拉序求 LCA（Code01_EulerLCA1 / 2）
+| 文件 | 原题 | 模式 |
+| --- | --- | --- |
+| [Code01_EulerLCA1.cpp](../cpp/class186/Code01_EulerLCA1.cpp) | [P3379](https://www.luogu.com.cn/problem/P3379) | ACM；struct 封装 + FastReader + 手写栈迭代 dfs（main 用这份） |
+| [Code01_EulerLCA2.cpp](../cpp/class186/Code01_EulerLCA2.cpp) | [P3379](https://www.luogu.com.cn/problem/P3379) | ACM；全局数组 + cin/cout + 递归 dfs |
+| [Code02_DfnLCA1.cpp](../cpp/class186/Code02_DfnLCA1.cpp) | [P3379](https://www.luogu.com.cn/problem/P3379) | ACM；struct 封装 + FastReader + 手写栈迭代 dfs（main 用这份） |
+| [Code02_DfnLCA2.cpp](../cpp/class186/Code02_DfnLCA2.cpp) | [P3379](https://www.luogu.com.cn/problem/P3379) | ACM；全局数组 + cin/cout + 递归 dfs |
 
-**题意**：n 点树，m 次询问 u、v，输出最近公共祖先。P3379，n、m ≤ 5e5。
+四份都是 `n, m ≤ 5×10⁵` 的 P3379：先 `n m root`，再 `n-1` 条无向边，最后 `m` 行询问，每行输出 LCA。两份 `*1` 与两份 `*2` 的算法完全一样，差别只在「类里放静态数组 + 手写输入 + 手写栈」还是「全局数组 + cin + 递归」。
 
-**核心思想**：dfs 时每次进入或回退都往序列里 append 当前点，同时记每个点的第一次出现位置。序列长度 2n-1，深度数组同步记。预处理 ST 表存「区间内深度最小的位置」，查询取 [first[u], first[v]] 的最小值，对应节点就是 LCA。
+---
 
-**关键代码**
+## 一、欧拉序 + ST 表
+
+**关键观察**：从根出发做一遍 dfs，**每进一个点往序列尾巴上记一次这个点，每从一个孩子回到它身上再记一次**。n 个点进 n 次、n-1 条边回 n-1 次，序列长度正好 `2n-1`。在这条序列上，`first[u]` 是 u 第一次出现的位置，那么：
+
+- 区间 `[first[x], first[y]]` 里出现的点，恰好是「x 到 y 的路径」加上一些绕下去又回来的旁支；
+- 旁支上的点在序列里会被夹在路径点的两次出现之间，而**路径上最靠上的那个点（LCA）在区间里只出现一次**，位置比区间里其他所有点都靠前；
+- 于是「区间里 `first` 最小的点」就是 LCA。
+
+用 `first` 比大小而不是用深度，是因为这条性质直接给的是「谁先出现谁在上」，连深度数组都省了。
+
+**状态与不变量**：`rmq[i][0]` 存序列第 i 个位置上的点；ST 表的每一格 `rmq[i][p]` 存的是「第 i 位起 2^p 个点里 `first` 最小的那个点」。这个不变量对 p=0 显然成立，往上合并就看左右两半各自的赢家，所以 `getUp(x, y)` 只要比较 `first` 就够：
 
 ```cpp
-void dfs(int u, int f){
-    first[u] = ++cnt; euler[cnt] = u; depth[u] = depth[f] + 1;
-    for (int i = headg[u]; i; i = nextg[i]){
-        int v = tog[i];
-        if (v == f) continue;
-        dfs(v, u);
-        euler[++cnt] = u;              // 回退再记一次
+static int getUp(int x, int y) { return first[x] < first[y] ? x : y; }
+```
+
+**关键一步**：询问把区间切成两块，两块的重叠无所谓，因为 `getUp` 是幂等的（同一个点取两次还是它）：
+
+```cpp
+x = first[x]; y = first[y];
+if (x > y) swap(x, y);
+int k = lg2[y - x + 1];
+return getUp(rmq[x][k], rmq[y - (1 << k) + 1][k]);
+```
+
+`lg2` 表按 `lg2[i] = lg2[i >> 1] + 1` 从 2 递推到 `2n-1` 就够，不用 `__lg`，也不用 double 取对数。
+
+**为什么按这几版演进**：序列长度是 `2n-1`，`n = 5×10⁵` 时 dfs 深度最坏也是 5×10⁵（退化成链）。Java 递归必爆，所以 `Code01_EulerLCA1` 把 dfs 改成手写栈：栈帧存 `(u, fa, e)`，`e == -1` 表示「刚进这个点、边还没开始遍历」，这样「进点记一次」「从孩子回来再记一次」两个动作能落在同一个循环里：
+
+```cpp
+while (stacksize > 0) {
+    pop();                       // 取出 (u, f, e)
+    if (e == -1) {               // 刚进 u
+        first[u] = ++cntEuler;
+        rmq[first[u]][0] = u;
+        e = headg[u];
+    } else {                     // 刚从 tog[e] 那个孩子回来
+        if (tog[e] != f) rmq[++cntEuler][0] = u;
+        e = nextg[e];
     }
-}
-// ST 表：st[k][i] 表示从 i 开始 2^k 个位置里深度最小的下标
-int query(int l, int r){
-    int k = log2i[r - l + 1];
-    int a = st[k][l], b = st[k][r - (1 << k) + 1];
-    return depth[a] <= depth[b] ? euler[a] : euler[b];
+    if (e != 0) {
+        push(u, f, e);           // 记住「下一条边还没走」
+        int v = tog[e];
+        if (v != f) push(v, u, -1);
+    }
 }
 ```
 
-**复杂度**：建表 O(n log n)，每次查询 O(1)，空间 O(n log n)。
+注意「回来时再记一次 u」这一步是在**父节点那一帧恢复时**做的：孩子帧走完（`e == 0`）之后什么都不 push，于是下一次 pop 拿到的就是父节点的 `(u, f, 指向孩子的边 e)`，走 `else` 分支正好补记一次 u。
 
-**易错点**
-- 欧拉序是 2n-1，数组开 2n，别只开 n。
-- 回退时 append 的是父节点 u，不是子节点。
-- 深度从根算起，root 的 fa 设 0，depth[0] = 0 或 -1 要统一。
+**边界与易错**：
 
-## 二、dfn 序求 LCA（Code02_DfnLCA1 / 2）
+1. `rmq` 开成 `int rmq[MAXN << 1][MAXP]`，`MAXN = 500001`、`MAXP = 20`，静态占 2×5×10⁵×20×4B ≈ 80MB。开小一位（`MAXP = 19`）在 `2n-1 ≈ 10⁶` 时 `k` 会取到 19 越界。
+2. 建表时第二维上限是 `lg2[cntEuler]` 而不是 `lg2[n]`——欧拉序长度是 2n-1，按 n 建表会少一层。
+3. `lg2` 递推到 `cntEuler`，否则询问里 `lg2[y-x+1]` 会读到 0，`k = 0` 直接退化成只比两个点。
+4. 递归版 `dfs1` 留着只作对照，链数据上会爆栈（Windows 默认 1MB）；跑满数据就加 `-Wl,--stack,268435456`，或者直接用 `dfs2`。
+5. 询问里 `x > y` 要交换，别默认 x 在前。
 
-**题意**：同一道题 P3379，换成 dfn 序。
+**自测**：P3379 样例 `5 5 4 / 3 1 / 2 4 / 5 1 / 1 4 / 2 4 / 3 2 / 3 5 / 1 2 / 4 5` 应输出 `4 4 1 4 4`（本次两份都实跑确认）。再构造「链 1-2-…-n」和「星形」两种极端：前者考栈深和 `first` 单调性，后者考旁支多得离谱时区间里 `first` 最小的仍是根。
 
-**核心思想**：dfn 序只长 n，区间 [dfn[u], dfn[v]]（保证 dfn[u] < dfn[v]）里深度最小的点是 LCA 下面那个儿子，答案取它的父节点。省掉一半序列长度，代价是查询里多一步取 fa。
+**复杂度**：dfs `O(n)`；ST 建表 `O(n log n)`（序列长 2n-1）；单次询问 `O(1)`；空间 `O(n log n)`，约 80MB 的 int。
 
-**关键代码**
+---
+
+## 二、dfn 序 + ST 表
+
+**关键观察**：换个更省的序列——只要 dfn（先序遍历的时间戳），长度就是 `n`，不用 2n-1。dfs 时对每个点 u 记 `dfn[u]`，并且**在 dfn 位上存它的父亲** `rmq[dfn[u]][0] = fa`。这样：
+
+> 在 dfs 序里，`(dfn[u], dfn[v]]`（左端点掐掉）这半开区间里 **dfn 最小的点**，一定是「u 和 v 分叉处的那个孩子」，它的父亲就是 LCA。
+
+道理是：dfn 区间 `(dfn[u], dfn[v]]` 覆盖的正好是「u 已经遍历完、正在往 v 那边走」这段时间里进过的点，其中最早进的那个点挂在 LCA 下面、指向 v 的那一支上。所以不需要深度、也不需要比较 `first` 的先后，直接拿区间最小值，**这个最小值本身**就是「LCA 的儿子」，再取它的父亲。
+
+**状态与不变量**：`rmq[i][p]` 存「第 i 位起 2^p 个位置里 dfn 最小的那个点的**父亲**」。注意存的是父亲，不是点自己，所以最后一步不用再套一次 `father[]`；`getUp` 仍然是 `dfn[x] < dfn[y] ? x : y` 那种比法（比的是 `dfn`，比较的对象是父亲们）。
+
+**关键一步**：
 
 ```cpp
-void dfs(int u, int f){
-    dfn[u] = ++cnt; seq[cnt] = u; depth[u] = depth[f] + 1; fa[u] = f;
-    for (int i = headg[u]; i; i = nextg[i]){
-        int v = tog[i];
-        if (v == f) continue;
-        dfs(v, u);
-    }
-}
-int query(int u, int v){
-    if (u == v) return u;
-    int l = dfn[u], r = dfn[v];
-    if (l > r) swap(l, r);            // 区间左端点那个点不能是答案
-    int k = log2i[r - l];
-    int a = st[k][l + 1], b = st[k][r - (1 << k) + 1];
-    int son = depth[a] <= depth[b] ? seq[a] : seq[b];
-    return fa[son];
+static int getLCA(int x, int y) {
+    if (x == y) return x;             // 自己和自己
+    x = dfn[x]; y = dfn[y];
+    if (x > y) swap(x, y);
+    x++;                              // 左端点掐掉，只留 (dfn[u], dfn[v]]
+    int k = lg2[y - x + 1];
+    return getUp(rmq[x][k], rmq[y - (1 << k) + 1][k]);
 }
 ```
 
-**复杂度**：建表 O(n log n)，查询 O(1)，空间 O(n log n)。
+`x++` 必须在算 `k` **之前**做，因为区间长度也变了；写反了在 u、v 相邻时会取空区间。
 
-**易错点**
-- 区间要排除左端点的点，所以从 l+1 开始，长度是 r-l。
-- u 是 v 的祖先时要特判直接返回 u。
-- 递归版 5e5 链上必爆栈，提交用 Code02_DfnLCA2 的迭代版。
+**为什么按这几版演进**：和上面同因——`n = 5×10⁵` 的链上递归爆栈，所以 `Code02_DfnLCA1` 也是手写栈。这一版迭代比欧拉序那份简单：dfs 只做「进点记 dfn 和父亲」一件事，没有「从孩子回来再记一次」，所以 `pop` 之后只有 `e == -1`（进点）和 `e != -1`（换下一条边）两种情况：
 
-## C++ 移植要点
+```cpp
+pop();
+if (e == -1) { dfn[u] = ++cntDfn; rmq[dfn[u]][0] = f; e = headg[u]; }
+else         { e = nextg[e]; }
+```
 
-1. Java `int[]` 全部换 `vector<int>` 或全局数组，5e5 的数组别放栈。
-2. Java 的 `InputStream` 快速读写成 `scanf` 或 `getchar` 自写读入，输出用 `printf`/`puts`。
-3. 递归版保留，但文件头写明了 5e5 链上会爆栈，本地跑大链要加 `-Wl,--stack,268435456`。
-4. 迭代版的手写栈状态机跟 Java 一一对应，栈里存的是「当前节点 + 走到第几条边」。
-5. 提交洛谷时类名改 Main 的约定，C++ 版直接 main 就好。
+`Code02_DfnLCA2` 是全局数组 + 递归的直译版，方便对照读。
 
-## 正确性验证
+**边界与易错**：
 
-- 四个 .cpp 全部 `g++ -std=c++17 -Wall -O2` 通过，0 warning 0 error。
-- P3379 手造样例：5 点树，1-2、1-3、2-4、2-5，查询 (4,5)=2、(3,5)=1、(2,4)=2、(1,3)=1，四份代码输出一致。
-- 随机小树对拍：n ≤ 10、m ≤ 20，暴力爬祖先，四份代码各 200 组全过。
-- 大链 n=5e5：迭代版正常，递归版证实会 `0xC00000FD`，与文件头注释一致。
+1. `n = 5×10⁵` 是上限，`MAXN = 500001`；`rmq` 是 `MAXN × MAXP = 500001 × 20`，约 40MB，比欧拉序版省一半。
+2. **`rmq[dfn[u]][0] = fa` 存父亲**，不是存 u。存错了会得到「LCA 的儿子」，答案整体往下偏一层；只有 `lca(根, x) = 根` 那种情形会碰巧对。
+3. `x == y` 必须先判：不判的话 `x++` 之后 `y - x + 1 = 0`，`lg2[0] = 0`，ST 取到的是 `rmq[x][0]` 这种越界值。
+4. `lg2` 递推到 `n`（dfn 最大就是 n），不是 `2n-1`。
+5. 建表第二维到 `lg2[n]`；第一维到 `i + (1 << cur) - 1 <= n`。
+6. 根的父亲是 0，`rmq` 里会出现 0 号点。`getUp` 比较 `dfn[0] = 0` 会让 0 号「看起来最小」，但因为区间是掐掉左端点的 `(dfn[u], dfn[v]]`，根只会作为 u 本人被掐掉，不会进区间——只要不把 `x++` 忘了就没事。
 
-## 本集小结
+**自测**：同一份 P3379 样例应输出 `4 4 1 4 4`（本次实跑确认）。专门试三种形状：`lca = u`（u 是 v 的祖先）、`u` 和 `v` 是兄弟、`u = v`；前两种考「区间最小值的父」这一层，第三种考 `x == y` 的短路。
 
-LCA 两个模版，欧拉序和 dfn 序，都是「拍序 + RMQ」。记住欧拉序 2n-1、dfn 序 n，以及 dfn 序查询要多取一步 fa，这题就不会错。5e5 的规模一定要用迭代 dfs，递归只是对照。
+**复杂度**：dfs `O(n)`；ST 建表 `O(n log n)`；单次询问 `O(1)`；空间 `O(n log n)`，约 40MB 的 int——比欧拉序版省一半空间能换来同样的 O(1) 查询，实际比赛里优先用这个。
+
+---
+
+## Java 与 C++ 的差异（只列会影响写错的）
+
+| 点 | 说明 |
+| --- | --- |
+| 静态数组 | C++ 用 `inline static int`，每个 struct 各自一份；两份 `*1`、`*2` 能同时链进一个 tests |
+| 栈深 | Java 递归在 5×10⁵ 链上必爆，原码就写了手写栈 `dfs2`；C++ 递归能过但 Windows 默认 1MB 栈也会爆，满数据加 `-Wl,--stack,268435456` |
+| 输入 | `*1` 是手写 `FastReader`（`fread` 缓冲区），`*2` 是 `cin` 关同步；实测两者在这题上没有明显差距（见下方记录），瓶颈在建表和输出 |
+| 2D 数组布局 | `rmq[MAXN << 1][MAXP]` 是行优先，第二维小（20）所以缓存友好；别反过来写成 `[MAXP][MAXN<<1]`，那样每次查表都跨 4MB |
+| 局部变量遮蔽 | 原 Java 里字段 `e/u/f` 与方法参数同名，C++ 版把这些提取成 `struct` 的静态字段，`pop()` 负责赋值 |
+| 输出量 | 每次询问一行，5×10⁵ 行建议 `'\n'` 不用 `endl`，或者攒成 `printf` |
+
+<details>
+<summary>编译、自测与验证记录（点开）</summary>
+
+- 编译：4 个 .cpp 均 `g++ -std=c++17 -O2 -Wall -Wl,--stack,268435456`，**0 error、0 warning**。
+- 样例实跑：P3379 官方样例（5 点 5 问，根 4）→ 四份输出都是 `4 4 1 4 4`。
+- 随机对拍：自写生成器造 `n ≤ 11` 的随机树，暴力「两点各爬到根、对齐深度后同步上移」求 LCA，300 组，四份实现全部一致（bad = 0）。
+- 极限数据：n = m = 5×10⁵ 的链，输入 14.5MB。耗时（同一台机器，含读入）：
+  - `Code01_EulerLCA1`（迭代 + FastReader）5106ms
+  - `Code01_EulerLCA2`（递归 + cin）3911ms
+  - `Code02_DfnLCA1`（迭代 + FastReader）4179ms
+  - `Code02_DfnLCA2`（递归 + cin）3226ms
+  - 四份输出文件哈希完全相同，500000 行全部一致。这里 `*2` 反而更快，是因为它少记约一半序列点、ST 建表只到 n 而不是 2n-1。
+- 爆栈验证：递归版在 5×10⁵ 链上不加 `-Wl,--stack` 时退出码 `0xC00000FD`（`STATUS_STACK_OVERFLOW`），证实本集讲解里「Java 必须改迭代、C++ 也要开栈」这句话的原因。
+- 待核实：PPT 第 1 页把「倍增表」和「树上倍增求 LCA」分别标成 117 和 118，又把「tarjan 算法求 LCA」也标成 118——按现有 notes 的标题，118 是「树上倍增和 LCA-上」、tarjan 在 118/119 里讲，117 是倍增表。这里按 notes 现有编号给的链接。
+
+</details>

@@ -1,5 +1,7 @@
 # 078【必备】树型dp-上
 
+> 视频：[算法讲解078（B站 · 左程云）](https://www.bilibili.com/video/BV1194y1J7ud)
+
 > **适用范围**：B · 蓝桥 A 组省赛·国赛 / 研究生组 — 区间 DP、树形 DP、状压 DP、数位 DP、DP 优化枚举，是蓝桥 A 组国赛的门槛，机试很少考这么深
 
 本集是树型 dp 的入门篇。PPT 给的定位很明确：前置是讲解 017/018/036/037（二叉树基础）、059（建图、链式前向星）、060（DAG 上的动态规划）；树型 dp 里「换根 dp」那部分留到【扩展】，下节课讲 dfn 序。
@@ -12,6 +14,18 @@
 4. 整合子树信息，得到父树的全集信息并返回。
 
 本集最容易错的地方不是递归，而是**信息定义得不全**：比如只返回「是不是 BST」而不返回 max/min，父亲就没法判断自己能不能接上；只返回高度而不返回直径，直径就得再遍历一遍。七道题的差别，本质就是 `Info` 里装什么。
+
+**先学什么**：[017 递归遍历](../notes/class017.html)、[018 迭代遍历](../notes/class018.html)、[036 二叉树高频题（上）](../notes/class036.html)、[037 二叉树高频题（下）](../notes/class037.html)、[059 链式前向星](../notes/class059.html)和 [060 DAG 上的动态规划](../notes/class060.html)。
+
+## 题目目录
+
+- [题目1 最大 BST 子树（LeetCode 333）](#problem-code01_largestbstsubtree)
+- [题目2 二叉搜索子树的最大键值和（LeetCode 1373）](#problem-code02_maximumsumbst)
+- [题目3 二叉树的直径（LeetCode 543）](#problem-code03_diameterofbinarytree)
+- [题目4 在二叉树中分配硬币（LeetCode 979）](#problem-code04_distributecoins)
+- [题目5 没有上司的舞会（洛谷 P1352）](#problem-code05_dancing)
+- [题目6 监控二叉树（LeetCode 968）](#problem-code06_binarytreecameras)
+- [题目7 路径总和 III（LeetCode 437）](#problem-code07_pathsumiii)
 
 ## 文件索引
 
@@ -30,6 +44,8 @@
 约定：原 Java 类名一律保留成同名 `struct`；`TreeNode` 定义在各自 `struct` 内部（8 个文件被 `tests.cpp` 一起 include 时不会重定义，提交单题时把内层 `TreeNode` 换成平台的即可）；每个 cpp 的 `main` 都包在 `#ifndef NO_MAIN` 里。
 
 ---
+
+<span id="problem-code01_largestbstsubtree"></span>
 
 ## 题目1 最大 BST 子树（LeetCode 333）
 
@@ -58,6 +74,8 @@
 
 ---
 
+<span id="problem-code02_maximumsumbst"></span>
+
 ## 题目2 二叉搜索子树的最大键值和（LeetCode 1373）
 
 **题目**：返回任意 BST 子树的键值和的最大值；空树和为 0。
@@ -83,6 +101,8 @@
 
 ---
 
+<span id="problem-code03_diameterofbinarytree"></span>
+
 ## 题目3 二叉树的直径（LeetCode 543）
 
 **题目**：直径 = 任意两节点间最长路径的**边数**，路径可以不经过根。
@@ -107,6 +127,8 @@
 
 ---
 
+<span id="problem-code04_distributecoins"></span>
+
 ## 题目4 在二叉树中分配硬币（LeetCode 979）
 
 **题目**：n 个节点共 n 枚硬币，每次沿边移动一枚，求让每点恰好 1 枚的最少移动次数。
@@ -130,6 +152,8 @@
 - 答案上界：100 个点的链、100 枚硬币全在根上时是 0+1+…+99 = 4950，int 完全够；但写 `long long` 更保险。
 
 ---
+
+<span id="problem-code05_dancing"></span>
 
 ## 题目5 没有上司的舞会（洛谷 P1352）
 
@@ -157,6 +181,8 @@
 - C++ 里成员数组叫 `next` 是合法的（会遮蔽 `std::next`），但成员函数里就别再写 `std::next` 了。
 
 ---
+
+<span id="problem-code06_binarytreecameras"></span>
 
 ## 题目6 监控二叉树（LeetCode 968）
 
@@ -188,6 +214,8 @@
 - 原方法是**实例方法**（`ans` 是实例字段），C++ 里保留成非静态成员函数，`ans` 用 `inline static`，每次调用先清零。
 
 ---
+
+<span id="problem-code07_pathsumiii"></span>
 
 ## 题目7 路径总和 III（LeetCode 437）
 
@@ -226,7 +254,9 @@
 - **`#ifndef NO_MAIN`**：所有 `main` 都包起来，`tests.cpp` 里 `#define NO_MAIN` 后 include，既能单文件编译自测，又能整体对拍。
 - **`max`/`min` 命名**：原代码里有局部变量 `max`、`min`，C++ 中只要调用时写 `std::max` / `std::min` 就不会被局部名影响；`Info` 的字段名保持 `max/min` 不变。
 
-## 正确性验证
+<details>
+<summary>编译、自测与验证记录</summary>
+
 
 [tests.cpp](../cpp/class078/tests.cpp) 用固定种子（78078）跑，实际执行的检查：
 
@@ -238,6 +268,8 @@
 6. **Code06**：300 棵 ≤15 点树与 2^n 枚举摄像头集合对拍；300 棵 ≤300 点树与**独立的三状态树形 DP**（`d0/d1/d2`，与贪心完全不同的写法）对拍；满二叉树 1..4 层用枚举、5..10 层用 DP；1000 点链答案 334（= ⌈1000/3⌉，路径最小支配数）。
 7. **Code07**：400 棵随机树（值 -4..4、target -5..5）与「每个起点向下累加」的暴力对拍；1000 点全 1 链在 target=1/1000/0/1001 下分别为 1000/1/0/0；1023 点满树 target=3 与暴力一致。
 8. **编译**：8 个 cpp 逐个 `g++ -std=c++17 -O2 -Wall` 编译，0 error、0 warning；`tests.cpp` 同样编译并运行，输出 `all pass`。
+
+</details>
 
 ## 本集小结
 

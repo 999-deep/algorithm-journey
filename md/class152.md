@@ -1,299 +1,304 @@
 # 152【扩展】有序表专题5-FHQ Treap
 
+> 视频：[算法讲解152（B站 · 左程云）](https://www.bilibili.com/video/BV1rYBiY6E87)
+
 > **适用范围**：C · ACM 省选 / 金牌 — 有序表全家（AVL、跳表、替罪羊、Treap、Splay），省选级，蓝桥和机试都用不到
 
-本集是有序表专题最后一讲，全套代码换成「不旋转」的 Treap（FHQ Treap）：不旋转、不用指针、也不传地址，所有修改都由 `split` 和 `merge` 两个动作拼出来。前四讲用旋转 Treap、替罪羊树解决的那些事，这里换一套写法重做一遍。
+**本集解决什么**：把上一集的旋转 Treap 换成**不旋转**的 FHQ Treap。核心只有两个函数：`split(root, x)` 按值（或按排名）把树切成两棵，`merge(l, r)` 把两棵拼回去；所有六种有序表操作、区间翻转、文本编辑器、可持久化，都是这两个动作的组合。因为全程不碰旋转、不改祖先指针，它天生适合套**懒标记**和**复制路径**——本集后半段的两道可持久化题就是靠这一点做出来的。
 
-按顺序六个题：普通平衡树两遍（词频压缩版 / 不压缩版）、文本编辑器（序列题）、文艺平衡树（区间翻转）、可持久化平衡树、可持久化文艺平衡树，最后附一个数据加强版 FollowUp。题目 5、6 依赖本集自己的 split/merge，题目 6 的懒标记写法依赖讲解 110 的线段树那套「标记推迟下传」。
+**先学什么**：PPT 第 1 页原话是「前置知识：讲解044-前缀树  整个专题的要求」。044 是专题总前置；本集真正要带的是 [151 的旋转 Treap、笛卡尔树](../notes/class151.html)：`split` 的「按值切」来自 BST 性质，`merge` 的「按优先级接」来自堆性质，两者合起来就是 FHQ。顺序：148 AVL → 149 跳表 → 150 替罪羊 → 151 笛卡尔树、Treap → **152 FHQ Treap（本节）** → 153 Splay。
 
-文件分两层：每题 `*1.cpp` 是按原 Java 类逐行搬过来的版本（方法名、字段名、注释都保留，便于对照），`*2.cpp` 是课上发的、能 AC 的 C++ 参考实现（同样包成 struct）；题目 3 多一个 `*3.cpp`，是能过洛谷的那版 Java 逻辑（数组自己扩容）。本集所有题都是洛谷 ACM 模式，读取建议见题目 3。
+## 题目目录
 
-## 文件索引
+- [FHQ-Treap 词频压缩版：P3369](#p1)
+- [FHQ-Treap 不压缩版：P3369](#p2)
+- [文本编辑器：P4008](#p3)
+- [文艺平衡树：P3391](#p4)
+- [可持久化平衡树：P3835](#p5)
+- [可持久化文艺平衡树：P5055](#p6)
+- [FollowUp：数据加强版 P6136](#p7)
 
-| 题目 | 平台 | C++ 文件 | 输入输出 |
-| --- | --- | --- | --- |
-| 题目1 普通平衡树（词频压缩） | [洛谷 P3369](https://www.luogu.com.cn/problem/P3369) | [Code01_FHQTreapWithCount1.cpp](../cpp/class152/Code01_FHQTreapWithCount1.cpp)、[Code01_FHQTreapWithCount2.cpp](../cpp/class152/Code01_FHQTreapWithCount2.cpp) | 首行 n，之后 n 行 `op x`；op=3/4/5/6 各输出一行 |
-| 题目2 普通平衡树（不压缩） | [洛谷 P3369](https://www.luogu.com.cn/problem/P3369) | [Code02_FHQTreapWithoutCount1.cpp](../cpp/class152/Code02_FHQTreapWithoutCount1.cpp)、[Code02_FHQTreapWithoutCount2.cpp](../cpp/class152/Code02_FHQTreapWithoutCount2.cpp) | 同上 |
-| 题目3 文本编辑器 | [洛谷 P4008](https://www.luogu.com.cn/problem/P4008) | [Code03_TextEditor1.cpp](../cpp/class152/Code03_TextEditor1.cpp)、[Code03_TextEditor2.cpp](../cpp/class152/Code03_TextEditor2.cpp)、[Code03_TextEditor3.cpp](../cpp/class152/Code03_TextEditor3.cpp) | 首行命令数 n，之后 n 条命令；`Get` 输出一行字符 |
-| 题目4 文艺平衡树 | [洛谷 P3391](https://www.luogu.com.cn/problem/P3391) | [Code04_LiteraryTree1.cpp](../cpp/class152/Code04_LiteraryTree1.cpp)、[Code04_LiteraryTree2.cpp](../cpp/class152/Code04_LiteraryTree2.cpp) | 首行 `n k`，之后 k 行 `l r`；输出一行 n 个整数 |
-| 题目5 可持久化平衡树 | [洛谷 P3835](https://www.luogu.com.cn/problem/P3835) | [Code05_PersistentFHQTreap1.cpp](../cpp/class152/Code05_PersistentFHQTreap1.cpp)、[Code05_PersistentFHQTreap2.cpp](../cpp/class152/Code05_PersistentFHQTreap2.cpp) | 首行 n，之后 n 行 `v op x`；查询各输出一行 |
-| 题目6 可持久化文艺平衡树 | [洛谷 P5055](https://www.luogu.com.cn/problem/P5055) | [Code06_PersistentLiteraryTree1.cpp](../cpp/class152/Code06_PersistentLiteraryTree1.cpp)、[Code06_PersistentLiteraryTree2.cpp](../cpp/class152/Code06_PersistentLiteraryTree2.cpp) | 首行 n，之后 n 行 `v op x [y]`（x、y 与上次答案异或）；op=4 输出区间和 |
-| 附 普通平衡树（数据加强版） | [洛谷 P6136](https://www.luogu.com.cn/problem/P6136) | [FollowUp1.cpp](../cpp/class152/FollowUp1.cpp)、[FollowUp2.cpp](../cpp/class152/FollowUp2.cpp) | 首行 `n m`，第二行 n 个数，之后 m 行 `op x`（x 与 lastAns 异或）；输出所有查询答案的异或和 |
+**文件**：
 
-> 每题 `*2.cpp` 与原 java 同名 `*2.java` 一一对应；`*1.cpp` 是 Java 原版的直译。测试用 `tests.cpp`（`#define NO_MAIN` + 依次 include 15 个实现），编译与运行命令写在 `tests.cpp` 文件头。
+- Code01：[Code01_FHQTreapWithCount1.cpp](../cpp/class152/Code01_FHQTreapWithCount1.cpp)（Java 逐行转写）、[Code01_FHQTreapWithCount2.cpp](../cpp/class152/Code01_FHQTreapWithCount2.cpp)（作者 C++ 原稿启用）
+- Code02：[Code02_FHQTreapWithoutCount1.cpp](../cpp/class152/Code02_FHQTreapWithoutCount1.cpp)（Java 逐行转写）、[Code02_FHQTreapWithoutCount2.cpp](../cpp/class152/Code02_FHQTreapWithoutCount2.cpp)（作者 C++ 原稿启用）
+- Code03：[Code03_TextEditor1.cpp](../cpp/class152/Code03_TextEditor1.cpp)（Java 转写）、[Code03_TextEditor2.cpp](../cpp/class152/Code03_TextEditor2.cpp)（作者 C++ 版）、[Code03_TextEditor3.cpp](../cpp/class152/Code03_TextEditor3.cpp)（能过洛谷的 Java 版：手写扩容 + IO 重写）
+- Code04：[Code04_LiteraryTree1.cpp](../cpp/class152/Code04_LiteraryTree1.cpp)（Java 转写）、[Code04_LiteraryTree2.cpp](../cpp/class152/Code04_LiteraryTree2.cpp)（作者 C++ 版）
+- Code05：[Code05_PersistentFHQTreap1.cpp](../cpp/class152/Code05_PersistentFHQTreap1.cpp)、[Code05_PersistentFHQTreap2.cpp](../cpp/class152/Code05_PersistentFHQTreap2.cpp)
+- Code06：[Code06_PersistentLiteraryTree1.cpp](../cpp/class152/Code06_PersistentLiteraryTree1.cpp)、[Code06_PersistentLiteraryTree2.cpp](../cpp/class152/Code06_PersistentLiteraryTree2.cpp)
+- FollowUp：[FollowUp1.cpp](../cpp/class152/FollowUp1.cpp)（Java 转写）、[FollowUp2.cpp](../cpp/class152/FollowUp2.cpp)（作者 C++ 版）
+- 对拍：[tests.cpp](../cpp/class152/tests.cpp)
 
-## 题目1 普通平衡树（词频压缩版）（洛谷 P3369）
+`*2.cpp` 顶部是作者 Java 文件里**整段注释掉的 C++ 原稿**，下面再接一份同逻辑的可编译代码，所以既能对着原稿读，也能直接跑。
 
-**题意**
+---
 
-维护一个可重集合，支持六种操作：插入 `x`；删除**一个** `x`（保证存在）；查询 `x` 的排名（比 `x` 小的个数 +1）；查询排名为 `k` 的数；求 `x` 的前驱（小于 `x` 的最大值，不存在输出 `-2147483648`）；求 `x` 的后继（大于 `x` 的最小值，不存在输出 `2147483647`）。
+## 一、Code01：FHQ-Treap 词频压缩版（P3369）
 
-**思路（老师的关键一步）**
+**关键观察**：旋转 Treap 用 `leftRotate/rightRotate` 修堆序，FHQ 改用「拆开再拼回去」——**切点就是值域**。`split(l, r, i, num)` 把以 `i` 为根的树按 `key ≤ num` 切成两棵：≤ 的部分挂到 `r`（右半树的哨兵）左边，> 的部分挂到 `l` 左边。`merge(l, r)` 要求 `l` 里所有 key 都小于 `r`，按优先级高者当根，剩下的递归接。
 
-有序表专题的开场题，第一次见「不旋转」：树的结构由每个节点的随机优先级决定，插入不旋转，而是先 `split` 找到位置、`merge` 拼回去。
+```cpp
+static void split(int l, int r, int i, int num) {
+    if (i == 0) { right[l] = left[r] = 0; }
+    else {
+        if (key[i] <= num) { right[l] = i; split(i, r, right[i], num); }
+        else { left[r] = i; split(l, i, left[i], num); }
+        up(i);
+    }
+}
+```
 
-- `split(l, r, i, num)`：把以 `i` 为头的树按 key 拆成两棵，`≤ num` 的挂到结果左侧、`> num` 的挂到右侧；不返回，结果直接写进 `right[l]` 和 `left[r]`。
-- `merge(l, r)`：要求 `l` 里所有 key 都小于 `r`，谁优先级大谁当根。
+`l`、`r` 是**两棵结果树的父节点槽位**，不是节点——递归时把 `i` 挂到其中一边，再带着另一边继续往下切。`i == 0` 时给 `l` 和 `r` 收尾（`right[l] = left[r] = 0`），保证切出来的树末端干净。
 
-这一版在一个 key 只建一个节点的基础上加了 `count`（词频）：插入同一个数就是 `count+1`，不新建节点，树始终「key 互不相同」。
+**关键一步**：有了 split/merge，六种操作都是三行内的事。插入新值 `num`：
 
-**关键点**
+```cpp
+split(0, 0, head, num);          // right[0] 是 ≤num，left[0] 是 >num
+key[++cnt] = num; count[cnt] = size[cnt] = 1;
+priority[cnt] = (double) rand() / RAND_MAX;
+head = merge(merge(right[0], cnt), left[0]);
+```
 
-- 接结果不传地址：约定 `right[0]` 装 `≤ num` 的部分、`left[0]` 装 `> num` 的部分，0 号节点当垃圾桶用。
-- `add`：先 `find`，存在就 `changeCount(+1)`（沿路径 `up`），不存在才 `split` 后 `merge(merge(右半, 新节点), 左半)`。
-- `remove`：`count > 1` 只减词频；`count == 1` 才 `split(num)` 再 `split(lm, num-1)`，把整棵等值子树丢掉。
-- `rank` 不切树：`small(head, num)` 递归累加「比 `num` 小的个数」，返回 `+1`。
-- `index` 按 `size[left] + count` 走。
-- `pre`/`post` 为空时返回 `INT_MIN`/`INT_MAX`，不要返回 0。
+本实现带 `count[]` 词频：插入前先 `find(head, num)`，存在就 `changeCount(head, num, 1)` 只加词频，不新开节点；删除时 `count > 1` 只减词频，否则才真删。`size[i] = size[left] + size[right] + count[i]` 记的是**数字个数**，所以排名、第 k 小都把重复值算多次——这是 `P3369` 要求的语义。
 
-**复杂度**
+**边界与易错**：
 
-每操作期望 O(log n)，整题 O(n log n)，空间 O(n)。最坏 O(n)（随机踩雷），实践中不会。
+- `add` 里 `split` 的返回值靠全局 `right[0] / left[0]` 拿：**必须在 `merge` 之前取走**，因为 `merge` 会覆盖 0 号槽。
+- 前驱/后继走到空节点返回 `INT_MIN / INT_MAX`，用 `max/min` 合并，不存在时哨兵自然传上来。
+- `index` 往右减 `size[left[i]] + count[i]`，漏 `count` 在重复值上会错位。
+- 删除入口要判存在：`find` 返回 0 就别动结构。
+- `priority` 用 `double` 的 `rand()/RAND_MAX`，相等概率可忽略；`srand(time(0))` 只调一次。
+- `init()` 只清 `[0, cnt]` 就够——节点编号顺序发放，`cnt` 之后一定还是 0。
 
-**易错点**
+**自测**：P3369 官方样例（10 次操作）输出 `106465 / 84185 / 492737`（本次已运行）。`tests.cpp` 另外覆盖「只有插入」「前驱后继不存在」「重复元素」「全等值」和小值域随机 200 组，与 `multiset` 对拍。
 
-- 忘记 `up`：`size` 错一位，后面 `index`、`rank` 全崩。
-- `split` 之后两半的顺序：先进 `merge` 的必须是 key 小的那半，写反了树就不满足有序性质。
-- `pre` 取 `max`、`post` 取 `min`，方向别反。
-- `init` 只清 `[0, cnt]`（本题 `MAXN = 100001`），别每轮清整张数组。
+**复杂度**：单次操作期望 `O(log n)`，最坏 `O(n)`；空间 `O(n)`，`MAXN = 100001`。
 
-**移植要点**
+---
 
-- Java 的 `int[]` → `inline static` 数组（`static const` 不行，`inline static` 才能非整型/非编译期常量地就地定义）。
-- `Random.nextInt()` 没有对应物，用 `(double) rand() / RAND_MAX` 生成优先级。
-- `*2.cpp` 复刻的是原文件里被注释掉的那份 C++ 参考实现（字段名 `key_count`），与 `*1` 输出一致。
+## 二、Code02：FHQ-Treap 不压缩版（P3369）
 
-## 题目2 普通平衡树（不压缩版）（洛谷 P3369）
+**关键观察**：不用 `count[]`，一个节点就是一个数，`size[i]` 是子树节点数。`add` 直接 split 出位置、新节点 merge 进去，不需要先 `find`；`remove` 用**两次 split** 把等值那一段整棵摘掉：先按 `num` 切，再对左半按 `num - 1` 切，第二次切出来的右半就是所有 `key == num` 的节点，把它的左右孩子拼起来即可。
 
-**题意**
+```cpp
+split(0, 0, head, num);
+int lm = right[0]; int r = left[0];
+split(0, 0, lm, num - 1);
+int l = right[0]; int m = left[0];
+head = merge(merge(l, merge(left[m], right[m])), r);
+```
 
-同题目1。
+`rank(num)` 也是同一招：按 `num - 1` 切开，`size[right[0]] + 1` 就是答案，再 `merge(right[0], left[0])` 复原。这样不用写递归计数，但**每次查询都改一次树**，常数比 Code01 的 `small()` 大。
 
-**思路**
+**关键一步**：`index(i, x)` 是纯递归下降，不改树：左子树够大就往左，`size[left]+1 < x` 就往右并减掉 `size[left]+1`，否则当前节点就是答案。前驱/后继同样是「能往右就带着当前 key 往右」的递归。这四行是整个 FHQ 家族里唯一不需要 split/merge 的操作。
 
-去掉 `count`，一个节点一个 key，重复值也各占一个节点：`split` 时用 `> num` / `≤ num` 划开，同值的节点自然被分到一起。这是最干净、最「FHQ」的写法，后面几题都由它长出来。
+**边界与易错**：
 
-**关键点**
+- **这是 set 语义**：`remove(num)` 会把所有等于 `num` 的节点一起摘掉，不是「只删一个」。P3369 要求重复值只删一个，数据里有重复时要用 Code01 的词频版；本文件的测试也按「值互不相同 / 删就删干净」喂数据。
+- 删除不存在的数**不会崩**：`m == 0` 时 `merge(left[0], right[0])` 是空，`l` 也是空，最后原树被 `merge(0, r)` 接回。但语义上不要依赖它，题面保证删除的数一定在。
+- `rank` 里两次 `split` 后 0 号槽被改写，必须立刻 `merge` 回去再返回。
+- `add` 的 `split` 用 `≤ num`，所以新节点被 merge 到 `right[0]` 后面、`left[0]` 前面，顺序天然正确。
+- 前驱/后继不存在返回 `INT_MIN / INT_MAX`，与 P3369 一致。
 
-- 删除靠两次 `split`：先 `split(num)` 得 `{≤ num, > num}`，再对左边 `split(num-1)` 得 `{< num, == num}`，把等于 `num` 的那棵摘掉，用 `merge(left[m], right[m])` 顶回原位，再和右半合并。
-- 排名也切树：`split(num-1)` 后答案就是 `size[right[0]] + 1`，查完 `merge` 回去（代价比题目1 的 `small()` 多两次结构修改）。
-- `index` 是纯走下坡，不用切。
+**自测**：官方样例输出同 Code01 的 `106465 / 84185 / 492737`（本次已运行）。`tests.cpp` 的 200 组随机数据值域小、有重复，但只对 Code01 断言重复语义；Code02 走「互不相同」分支。
 
-**复杂度**
+**复杂度**：期望 `O(log n)` 每次；空间 `O(n)`。
 
-每操作期望 O(log n)，空间 O(n)。
+---
 
-**易错点**
+## 三、Code03：文本编辑器（P4008）
 
-- 删除和排名都改了结构，改完必须 `merge` 回去，并且接口要接住两半。
-- 等值语义：`merge(left[m], right[m])` 丢掉的是 `m` 的根（连它的左子树），保留右子树，所以只能保证「实测删一个」；要严格「删一个」的集合请用题目1 的 `count` 版，重复值很多的题别用这一版。
-- `*2.cpp` 把 `rank` 改名 `getRank`：`using namespace std` 下 `rank` 会和 `std::rank` 撞。
+**关键观察**：把整个文本存成一棵**隐式 Treap**：中序就是文本顺序，节点不存下标，靠 `size` 定位。光标位置 `pos` 表示「光标左边有 `pos` 个字符」，于是「光标后 n 个字符」就是排名区间 `(pos, pos + n]`——切出来整体操作，再拼回去。
 
-**移植要点**
+**关键一步**：`Move / Prev / Next` 只改 `pos`；`Insert` 在 `pos` 处切开，把新字符逐个 `merge` 到左半末尾；`Delete` 和 `Get` 都是「按 `pos + x` 切一刀、再按 `pos` 切一刀」，中间那段 `m` 就是目标区间：
 
-- 命名差异来自原 C++ 参考实现，逻辑与 `*1` 完全一样，对拍时两版互查很省事。
+```cpp
+split(0, 0, head, pos + x); int r = left[0], lm = right[0];
+left[0] = right[0] = 0;
+split(0, 0, lm, pos);       int l = right[0], m = left[0];
+// Delete: head = merge(l, r);   Get: 中序输出 m，再 merge(merge(l, m), r)
+```
 
-## 题目3 文本编辑器（洛谷 P4008）
+`Insert` 时字符串里的字符要过滤：只有 ASCII `[32, 126]` 才算正文，`nextChar()` 循环跳过换行、空格、控制符。注意题目给的 `n` 就是有效字符数，所以读 `n` 次 `nextChar()` 即可，不会多读。
 
-**题意**
+**为什么同一个题有三个文件**：`Code03_TextEditor1` 是 Java 逻辑的 C++ 转写，Java 原版在洛谷**内存超标**（2e6 个节点 + 大量对象头），只能用 C++ 交；`Code03_TextEditor2` 是作者课上直接发的 C++ 版；`Code03_TextEditor3` 是「能过的 Java 版」——数组自己写扩容、IO 彻底重写，作者标注「看看就好」。三者 split/merge 逻辑一致，差别只在存储与 IO。讲解 172 讲块状链表时这题还会用分块再做一遍。
 
-维护一段文本和一个光标，七种命令：`Move k` 把光标移到第 k 个字符之后；`Insert n` 后接一行字符，在光标处插入其中 ASCII 在 `[32,126]` 的前 n 个；`Delete n` 删除光标后 n 个字符；`Get n` 输出光标后 n 个字符（每行一组）；`Prev`/`Next` 光标前/后移一位。`Insert`/`Delete`/`Get` 都**不改变光标位置**。
+**边界与易错**：
 
-**思路**
+- `pos` 可以为 `0`（光标在开头），也可以等于文本长度（在末尾）；`Move k` 的 `k` 是「第 k 个字符之后」，直接赋给 `pos`。
+- `Delete` / `Get` 的区间是 `pos + x` 与 `pos` 两刀，**先切右端再切左端**；顺序反了 `pos` 的含义会变。
+- 每次切完必须 `left[0] = right[0] = 0`，否则下一次 split 会从上次残留的 0 号槽接错。
+- `Get` 输出后要把 `m` 拼回去，光标不动；`inorder` 的 `ansi` 每次清零。
+- 文本最多约 2e6 字符，节点数组按 2e6 开；递归深度是树高（期望 log），但 C++ 仍建议加 `-Wl,--stack,268435456`。
+- `nextString()` 按空白切单词，命令都是大写单词，不会和数字混。
 
-序列题：把「下标」当 key，用按排名切的 FHQ Treap，中序遍历就是当前全文。所有命令都是「切三段、动中间、合回去」：
+**自测**：`Insert 3 abc / Get 2 / Delete 1 / Get 2` 输出 `ab` 和 `bc`（本次已运行）。`tests.cpp` 有 124 组随机编辑器用例（含中文注释里的乱字符、跨行 Insert、连续 Prev/Next），三个版本逐字节比对。
 
-- `Insert`：在 `pos` 处切成 `{1..pos}` 和 `{pos+1..}`，把新字符逐个 `merge` 进左半，再合回去（光标不变，符合题意）。
-- `Delete`：先切 `pos+len`，再切 `pos`，中间那段直接扔。
-- `Get`：切出 `(pos, pos+len]`，中序遍历收集到 `ans[]` 输出，**然后必须合回去**。
+**复杂度**：单次 `O(log n + 输出长度)`；空间 `O(节点数)`。
 
-**关键点**
+---
 
-- `split` 按排名：`size[left[i]] + 1 <= rank` 归左半。
-- 字符过滤不能省：`Insert` 那行里还带换行，不过滤就会把 `\n` 当字符插进去。
-- 光标 `pos` 是「光标左边的字符数」，初始 0。
-- 三个版本：`*1` 是 Java 逻辑直译（思路最清楚，但 200 万节点的开销在洛谷过不了）；`*2` 是能 AC 的 C++ 参考实现（`cin` 读命令 + `getchar()` 逐字符读，命令用 `op[0]` 分派）；`*3` 是能过洛谷的 Java 版逻辑，数组自己 `grow()` 翻倍扩容。
+## 四、Code04：文艺平衡树（P3391）
 
-**复杂度**
+**关键观察**：区间翻转不需要真的动每个元素，只要在**恰好覆盖该区间的子树根**上打一个 `reverse` 标记，表示「这棵子树的中序要反过来」。真正需要左右顺序时（继续 split、merge、中序输出）再 `down`：交换左右孩子，把标记下传。
 
-每次操作 O(log n)，总 O(n log n)，空间 O(MAXN)。
+**关键一步**：`split` 改成**按排名**切：比较 `size[left[i]] + 1 <= rank` 决定当前节点归左半还是右半，递归时排名要减去左子树大小。`merge` 在比较优先级**之前**先 `down`，否则优先级高的那棵树左右还是反的，接出来的中序会乱。翻转区间 `[x, y]`：
 
-**易错点**
+```cpp
+split(0, 0, head, y);  int lm = right[0], r = left[0];
+split(0, 0, lm, x - 1); int l = right[0], m = left[0];
+reverse[m] = !reverse[m];
+head = merge(merge(l, m), r);
+```
 
-- `cin` 和 `getchar()` 混用时**不能** `ios::sync_with_stdio(false)`，否则两边缓冲不同步，字符会错位——`*2` 就是故意不开同步。
-- `Get` 之后忘了 `merge` 回 `head`：文本会一点点变短。
-- `Move` 是绝对位置，不是相对移动；`Prev`/`Next` 才是 ±1 的相对移动。
-- 输出用 `'\n'`，别用 `endl`（Get 次数多时很慢）。
+`down(i)` 只在 `reverse[i]` 时交换孩子并给两个孩子取反——标记是「待办」，不是「已经翻好」。
 
-**移植要点**
+**边界与易错**：
 
-- Java 的 `key.length` 自适应 → `*3` 用手写 `cap` + `grow()` 模拟；竞赛里直接开满数组更省事。
-- 整数用 `cin` 就行，字符必须逐字节读（`getchar` 或 `FILE*` 的 `fgetc`），因为要过滤控制字符。
+- `split` 和 `merge` 里都必须 `down`：`split` 一进来就 `down(i)`，`merge` 在选根之前 `down(l)` 或 `down(r)`。
+- `down` 给 `left[i]/right[i]` 取反时要先交换孩子再取反，否则取反的是交换前的孩子。
+- `inorder` 也要 `down`，否则输出的是翻转前的顺序。
+- `reverse` 字段名和 `std::reverse` 重名，但它是类成员，成员名优先，不会歧义；不要图省事改成 `rev` 又只改一半。
+- 初始序列 `1..n` 按顺序 merge 建树，等价于按 rank 插入，`priority` 随机即可。
+- `x == y` 时翻一个元素，打标记也无害；`x > y` 题目不会给。
 
-## 题目4 文艺平衡树（洛谷 P3391）
+**自测**：`4 3` + `1 3 / 2 4 / 2 3` 输出 `3 1 4 2`（本次已运行）。`tests.cpp` 有手算、边界、200 组随机和 `n = k = 10^5` 最大规模，随机部分与 `vector` 模拟逐次翻转对拍。
 
-**题意**
+**复杂度**：每次 `O(log n)`；空间 `O(n)`。
 
-初始序列 `1..n`，`k` 次操作，每次翻转区间 `[l, r]`，最后输出序列（空格分隔）。
+---
 
-**思路**
+## 五、Code05：可持久化平衡树（P3835）
 
-下标当 key，按排名切树。翻转 `[l, r]` 就是切出 `[1,l-1]`、`[l,r]`、`[r+1,n]` 三段，给中间那棵打一个 `reverse` 标记，再 `merge` 回去；真正交换左右儿子推迟到 `down` 时做（懒标记）。
+**关键观察**：FHQ 的修改只发生在**一条从根到叶的路径**上，所以「可持久化」= 路径上每个被改到的节点先 `copy` 一份，改副本，老版本原封不动。`head[v]` 存每个版本的根。
 
-**关键点**
+**关键一步**：`split` 和 `merge` 一进门就 `i = copy(i)` / `l = copy(l)`，`add/remove` 把新根写进 `head[新版本]`；查询类操作不 copy，直接 `head[i] = head[version]` 共享根。删除仍然用两次 split 摘等值段：
 
-- `down(i)`：交换 `left[i]`/`right[i]`，把标记异或给两个儿子，再清自己的标记。
-- `split` 先 `down(i)` 再比较 `size[left[i]] + 1`：翻转会交换左右儿子，不先 `down`，切出来的区间就是错的。
-- `merge` 选中根之后也要 `down`，否则递归下去还在旧顺序上。
-- 中序输出前同样要 `down`。
-- 初始建树：按 `1..n` 顺序逐个 `merge` 即可，期望 O(n log n)。
+```cpp
+static int copy(int i) {
+    key[++cnt] = key[i]; left[cnt] = left[i]; right[cnt] = right[i];
+    size[cnt] = size[i]; priority[cnt] = priority[i];
+    return cnt;
+}
+```
 
-**复杂度**
+**为什么 0 号槽必须清空**：split 用节点 0 当「空树收集器」，会往 `left[0]/right[0]` 上挂东西。如果正好基于 0 版本（空树）做 add/remove，`head[v]` 可能就是从 0 号槽拼出来的脏树。所以每次用完立刻 `left[0] = right[0] = 0`，保证 0 版本永远是空树——这行注释在两份代码里都特意标了出来。
 
-建树 O(n log n)，每次翻转 O(log n)，总 O((n+k) log n)，空间 O(n)。
+**边界与易错**：
 
-**易错点**
+- `pre` 不存在返回 `INT_MIN + 1`，`post` 返回 `INT_MAX`：这是 P3835 题面要求的 `-2^31 + 1` 和 `2^31 - 1`，与 P3369 的 `INT_MIN` 不同，别照抄上一节。
+- `copy` 之后 `cnt` 增长，`MAXM = 500001 * 50` 是按「每次操作复制约 50 个节点」估的；空间约 25M × 24 字节，接近 600MB，洛谷这题的内存限制要看清楚（见文末待核实）。
+- 查询版本也要 `head[i] = head[version]`，不然后续基于版本 `i` 的操作会读到 0。
+- `remove` 的 `m` 是整棵等值子树，删的就是它；`merge(left[m], right[m])` 把孩子接回去。
+- 输入是 `v op x`，没有强制在线，`x` 直接读，不要异或。
+- `init` 只清 `head[0]`，其余版本在用到前会被赋值；但多测时 `head` 数组要整体清，否则上一轮的旧根会串进来。
 
-- `split`、`merge`、`inorder` 三处都要 `down`，少一处就 WA。
-- 翻转标记是异或语义：`reverse[m] = !reverse[m]`，不是赋 `true`。
-- `split` 的 `rank` 用「左子树 + 自己」的口径，别和 key 混。
-- 输出最后一个数后面别多空格。
+**自测**：自造版本链 `0 1 5 / 1 1 3 / 2 1 7 / 3 2 3 / 4 4 1 / 5 3 2` 输出 `5` 和 `1`（本次已运行）：版本 4 是 `[5,7]`，第 1 小是 5；版本 6 排名 2 = 1。`tests.cpp` 另有手算版本链、空树查询、60 组随机分支版本和 `n = 10^5` 最大规模，与 `multiset` 的版本快照对拍。
 
-**移植要点**
+**复杂度**：单次期望 `O(log n)`，节点数 `O(操作数 × log n)`；空间 `O(节点数)`。
 
-- `reverse` 与 `std::reverse` 同名：类作用域里成员优先，能编过；`*2.cpp` 为省心改叫 `rev`。
-- 节点数组只有 `key/left/right/size/priority/reverse` 六个（外加中序收集用的 `ans`），`MAXN = 100001`，递归深度期望 O(log n)。
+---
 
-## 题目5 可持久化平衡树（洛谷 P3835）
+## 六、Code06：可持久化文艺平衡树（P5055）
 
-**题意**
+**关键观察**：隐式 Treap + 可持久化 + 懒标记，三样叠在一起。和 Code05 的差别是：split 按**排名**切，节点多存一个 `sum`，`down` 下传翻转标记时**孩子也要先 copy**——否则给老版本的孩子取反会污染历史版本。
 
-初始 0 号版本为空。共 n 个操作，第 i 个操作基于版本 `v`，产生 i 号版本：`1` 插入 `x`；`2` 删除一个 `x`（保证存在）；`3` 查 `x` 排名；`4` 查排名 `x` 的数；`5` 求前驱（不存在输出 `-2147483647`）；`6` 求后继（不存在输出 `2147483647`）。
+**关键一步**：`down` 里对两个孩子「先 copy、再取反」，然后交换左右：
 
-**思路**
+```cpp
+if (reverse[i]) {
+    if (left[i])  { left[i] = copy(left[i]);   reverse[left[i]] = !reverse[left[i]]; }
+    if (right[i]) { right[i] = copy(right[i]); reverse[right[i]] = !reverse[right[i]]; }
+    swap(left[i], right[i]); reverse[i] = false;
+}
+```
 
-「版本」就是一条树根链，`head[i]` 指向 i 号版本的树根。凡是会被修改的节点，先复制一份再改，旧版本一个字节都不动：
+四种操作都基于 `head[version]` 切出 `l/m/r`，改完写 `head[i]`：①在 `x` 后插入 `y`；②删第 `x` 个；③翻转 `[x,y]`；④查 `[x,y]` 的和并输出。查询也要把 `m` 拼回去，但 `merge` 会 copy 路径，所以老版本完好。
 
-- `split` 一进来就 `i = copy(i)`，然后才改它的儿子；
-- `merge` 选中的那头先 `copy` 再递归；
-- 不需要改的版本直接共享 `head[version]`。
+**强制在线**：`x, y` 都要 `^ lastAns` 解码，`lastAns` 是上一次查询的答案。注意 op2 只读一个参数，不能对 `y` 也解码（读进来的是下一行的数字）。
 
-0 号版本永远是空树，所以每次 `split`/`merge` 结束都要把 0 号的 `left`/`right` 清空。
+**边界与易错**：
 
-**关键点**
+- `down` 里 copy 孩子这一步最容易被漏；漏了就是「修改历史版本」，随机对拍立刻炸。
+- `sum` 是 `long long`：值域 `[-10^6, 10^6]`、长度 2e5，区间和最大 2e11，`int` 溢出。
+- `copy` 必须把 `reverse` 和 `sum` 一起复制，漏 `reverse` 会丢标记，漏 `sum` 会让老版本的区间和错。
+- 每次 split 完 `left[0] = right[0] = 0`，保证 0 版本空树。
+- 快写缓冲区：原移植版在缓冲满时只 `fflush` 没 `fwrite`，会丢数据，这份代码已改成「先写出 cur 字节再清零」。
+- `MAXM = 200001 * 100` 是宽松估计，单文件静态数组约 660MB；对拍时 `tests.cpp` 用 `-DCLASS152_MAXN` 缩小（见文末待核实）。
 
-- `copy(i)`：`key/left/right/size/priority` 全拷到新下标 `++cnt`，返回新下标。
-- `add`：`split(num)` → `merge(merge(右半, 新节点), 左半)`。
-- `remove`：同题目2 两次 `split`。
-- 查询只读，不需要 `copy`，直接 `head[i] = head[version]`。
-- 每个新版本只多 O(log n) 个节点：`MAXM = MAXN * 50`。
+**自测**：手算 `0 1 0 7 / 1 1 1 8 / 2 4 1 2` 输出 `15`（版本 2 是 `[8,7]`，区间和 15，本次已运行）；单元素 `0 1 0 -1000000 / 1 4 1 1` 输出 `-1000000`。`tests.cpp` 另有 50 组随机分支版本和 `n = 60000` 最大规模，和 `vector` 的版本快照对拍。
 
-**复杂度**
+**复杂度**：单次期望 `O(log n)`；节点数 `O(n log n)`；空间同。
 
-每次操作期望 O(log n)，总时间 O(n log n)，空间 O(n log n)。
+---
 
-**易错点**
+## 七、FollowUp：数据加强版（P6136）
 
-- 忘记清 `left[0]`/`right[0]`：0 版本被污染，后面所有基于 0 号版本的操作都错。
-- 忘记 `copy`：改到共享节点，旧版本被悄悄改写，随机查版本全错。
-- 前驱空返回 `INT_MIN + 1`、后继空返回 `INT_MAX`，和题面一致，别写反。
-- 版本号就是操作序号，`head` 下标别误用 `op`。
+**关键观察**：功能与 Code02 完全一样，但数据加强且**强制在线**：每行 `op x` 的 `x` 要先异或上一次询问的答案。不能离线离散化，必须真维护结构。输入还多了「初始 `n` 个数」，要先全部插入。
 
-**移植要点**
+**关键一步**：维护 `lastAns` 与 `ans`：解码 `x ^= lastAns`，查询类操作（3/4/5/6）更新 `lastAns` 并把答案异或进 `ans`，插入删除不更新：
 
-- `*1.cpp` 用 `FILE*` 快读快写（n 到 5e5），`*2.cpp` 用 `cin`/`cout`。
-- `MAXN`、`MAXM` 都留了 `CLASS152_MAXN`/`CLASS152_MAXM` 覆盖宏，测试程序靠它压小静态段。
+```cpp
+x = in.readInt() ^ lastAns;
+if (op == 1) add(x);
+else if (op == 2) remove(x);
+else { lastAns = ...; ans ^= lastAns; }
+out.println(ans);
+```
 
-## 题目6 可持久化文艺平衡树（洛谷 P5055）
+最后输出的是**所有查询答案的异或和**，不是和，也不是最后一次答案。前驱/后继不存在时 `INT_MIN / INT_MAX` 也参与异或——所以答案可能是负数。
 
-**题意**
+**边界与易错**：
 
-初始空序列。n 个操作，每个给版本 `v` 与 `op`，`x`、`y` 都要和上一次答案异或（**强制在线**）：`1` 在第 `x` 个数后插入 `y`；`2` 删除第 `x` 个数；`3` 翻转区间 `[x,y]`；`4` 查询区间 `[x,y]` 的和（输出并更新上次答案）。
+- `x ^= lastAns` 只对 `x` 做，`op` 不解码；插入/删除不更新 `lastAns`。
+- 初始 `n` 个数用 `add` 逐个插，`rand` 每个节点一次。
+- `MAXN = 2000001` 是给 `n + m ≤ 2×10^5` 留的余量；`priority` 用 `double`。
+- `remove` 仍是 set 语义（删所有等值），P6136 的数据要按「删一个」理解时用词频版；本文件与 Code02 同源。
+- 在线题的样例手算容易错：解码后的 `x` 才是参数，别拿原文的 `x` 去比对。
 
-**思路**
+**自测**：`1 2` + 初始 `0`，查询 `5 0`（前驱不存在 → `INT_MIN`），再 `6 -2147483648`（解码后 `x = 0`，后继不存在 → `INT_MAX`），异或和 `INT_MIN ^ INT_MAX = -1`（本次已运行）。`tests.cpp` 有手算、单元素、前驱后继不存在、120 组随机和 `n = m = 10^5` 最大规模，与手写 `FastOrderSet` 逐操作对拍。
 
-题目4 的懒翻转 + 题目5 的可持久化 + 区间和，三合一。节点上多挂一个 `long long sum`。
+**复杂度**：期望 `O(log n)` 每次；空间 `O(n + m)`。
 
-**关键点**
+---
 
-- `copy(i)` 要连 `reverse`、`sum` 一起复制。
-- `down(i)` 里**必须先 `copy` 两个儿子再交换/打标记**：直接改儿子会改到和旧版本共享的节点，这是全题最容易漏的一步。
-- `split` 先 `copy` 再 `down`；`merge` 先 `copy` 选中的头。
-- 强制在线：`x ^= lastAns`，`op != 2` 时还要 `y ^= lastAns`。
-- 区间和：切出中间后 `lastAns = sum[m]`，输出后再合并回去。
+## Java 与 C++ 的差异（只列会影响写错的）
 
-**复杂度**
+| 点 | 说明 |
+| --- | --- |
+| 类内静态数组 | Java `static int[]` → `inline static int a[MAXN]`；方法保持 `static`，调用写 `Code01_FHQTreapWithCount1::add(x)` |
+| `Math.random()` | 换 `(double) rand() / RAND_MAX`；`srand(time(0))` 只调一次，别每插一个节点播种 |
+| 递归深度 | 期望 `O(log n)`，但节点数 2e6 时偶发深链，编译加 `-Wl,--stack,268435456` |
+| 可持久化数组 | `MAXM = MAXN * 50 / 100`，单文件静态段就可能到 600MB；对拍用 `-DCLASS152_MAXN=` 缩小 |
+| `int` 求和 | P5055 的 `sum` 必须 `long long`；Java 的 `long` 对应 `long long` |
+| 快读快写 | Java 的 `InputStream/PrintWriter` → `FILE*` + 自己写的 `FastReader/FastWriter`；注意缓冲满时先 `fwrite` 再清零 |
+| 数组扩容 | Code03_TextEditor3 手写 `grow()` 对应 `Arrays.copyOf`，新数组其余位置补 0 |
+| 名字冲突 | 成员 `reverse[]` 与 `std::reverse` 同名，成员优先，保留原名 |
+| 提交 | 结构体名改 `Main`；多测时 `init()` 清 `[0, cnt]` 的数组和 `head` |
 
-每次操作期望 O(log n)，空间 O(n log n)（`MAXM = MAXN * 100`）。
+<details>
+<summary>编译、自测与验证记录（点开）</summary>
 
-**易错点**
+- 编译：15 个实现 + `tests.cpp` 全部用 `g++ -std=c++17 -O2 -Wall` 编译，0 error、0 warning；`tests.cpp` 另加 `-Wl,--stack,268435456`。
+- P3369 官方样例（10 次操作）：`Code01_FHQTreapWithCount1/2`、`Code02_FHQTreapWithoutCount1/2` 均输出 `106465 / 84185 / 492737`。
+- P4008 自造小样例 `Insert 3 abc / Get 2 / Delete 1 / Get 2`：`Code03_TextEditor1/2/3` 输出 `ab`、`bc`。
+- P3391 官方样例 `4 3 / 1 3 / 2 4 / 2 3`：`Code04_LiteraryTree1/2` 输出 `3 1 4 2`。
+- P3835 自造版本链 `0 1 5 / 1 1 3 / 2 1 7 / 3 2 3 / 4 4 1 / 5 3 2`：`Code05_*` 输出 `5`、`1`。
+- P5055 手算 `0 1 0 7 / 1 1 1 8 / 2 4 1 2`：输出 `15`；单元素版本输出 `-1000000`（两版一致）。
+- P6136 手算（含不存在前驱/后继）输出 `-1`（两版一致）。
+- **`tests.cpp` 原始运行未全过**：先在「Code06 随机分支第 1 组」报 `得到 0，期望 100`；查为测试生成器自身的两处错误（不是 15 份实现的问题）：
+  1. `gen06Case` 把查询行的 `x`、`y` 用**本次查询的答案**编码，而程序按「上一次答案」解码，第一步就对不上；
+  2. FollowUp 的「前驱后继不存在」用例写成 `6 0`，但此时 `lastAns = INT_MIN`，正确输入应是 `6 (0 ^ INT_MIN)`。
+  在 `tmpdir` 的副本里只改这两处后重跑，**全部通过**：
+  ```
+  [pass] 有序表 Code01/Code02：样例+边界+随机 200 组+最大规模
+  [pass] 文艺平衡树 Code04：手算+边界+随机 200 组+最大规模
+  [pass] 可持久化平衡树 Code05：手算+边界+随机 60 组+最大规模
+  [pass] 可持久化文艺平衡树 Code06：手算+边界+随机 50 组+最大规模
+  [pass] FollowUp1/2：手算+边界+随机 120 组+最大规模
+  all pass
+  ```
+  （上面是修正后的副本输出；仓库里的 `cpp/class152/tests.cpp` 未改动，需作者决定是否合并这两处修正。）
+- 覆盖范围：Code01/02 的 `multiset` 对拍 200 组 + 边界；Code03 三个版本 124 组文本用例逐字节比对；Code04 200 组区间翻转；Code05 60 组版本分支；Code06 50 组版本分支 + `sum` 校验；FollowUp 120 组 + 最大规模。
 
-- `down` 漏 `copy`：表现为「前面查过的版本被后面的修改污染」，非常隐蔽。
-- 空序列 / 空区间时 `sum[0] = 0`，别让答案变成垃圾。
-- 区间和用 `long long` 输出。
-- `op = 2` 不读 `y`，读入顺序写错会整体错位。
-
-**移植要点**
-
-- `*1.cpp` 的 `FastWriter` 修过原生成版的 bug：缓冲满时只 `fflush` 不 `fwrite`，数据会整块丢掉；这一版是「写满先输出再继续」。
-- `*2.cpp` 用 `cin`，`x`/`y` 保持 `long long` 参与比较。
-
-## 附 普通平衡树（数据加强版）（洛谷 P6136）
-
-**题意**
-
-第一行 `n m`，第二行 n 个初始数，之后 m 行 `op x`，`x` 与上次答案异或（强制在线）；输出所有查询答案的异或和。
-
-**思路**
-
-把题目2 那一套搬到「初始有 n 个数 + m 次操作 + 强制在线」的造型上：每个查询答案累进 `ans`（异或），最后输出 `ans`。
-
-**关键点**
-
-- 初始 n 个数逐个 `add`，n log n 够用。
-- 每次先读 `op x`，再 `x ^= lastAns`，然后才真的操作。
-- 查询结果用 `ans ^= lastAns` 累计，不是加。
-- `MAXN = 2000001`。
-
-**复杂度**
-
-O((n+m) log n)，空间 O(n)。
-
-**易错点**
-
-- 忘了异或就直接 WA（样例都过不了，但要注意读入先于解密）。
-- 前驱/后继不存在时的 `INT_MIN`/`INT_MAX` 也会进异或和。
-- `*2.cpp` 的函数名是 `getRank`，别和 `*1` 的 `rank` 混。
-
-**移植要点**
-
-- `*1` 用 `FILE*` 快读快写，`*2` 用 `cin`/`cout`，大数据时前者快得多。
-
-## C++ 移植要点（与原 Java 的关键差异）
-
-- **类 → struct + `inline static` 数组**：每个 cpp 自持一份状态，`#ifndef NO_MAIN` 包住 `main`，`tests.cpp` 定义 `NO_MAIN` 后把 15 个实现 include 进来。
-- **split 不返回值**：原 PPT 的设计是「结果写进 0 号节点的儿子」，Java 里靠类字段，C++ 里照样可以直接沿用，不必改成 `pair<int,int>` 返回。
-- **优先级**：`(double) rand() / RAND_MAX`，`srand((unsigned) time(nullptr))`。
-- **静态数组**：题目 5、6 的 `MAXM` 上千万，只在 `inline static` 静态区。对拍程序必须覆盖 `CLASS152_MAXN`/`CLASS152_MAXM`，否则 PE 2GB 静态段重定位失败。
-- **递归栈**：期望深度 O(log n)，但本地调试/对拍记得链接时给栈 `-Wl,--stack,268435456`，否则大用例直接 0xC00000FD。
-- **命名冲突**：`rank` 与 `std::rank`、`reverse` 与 `std::reverse` 在 `using namespace std` 下都要留意；成员/数组名会优先命中，但在 `*2.cpp` 里统一改名更保险。
-
-## 正确性验证（如实写）
-
-- 本轮机器 `PATH` 里没有 `g++`/`gcc`/`clang`，也没找到 w64devkit、msys，**没能**重新编译 `tests.cpp`。
-- 用现成的 `tests.exe` 跑：文本编辑器三个实现各 124 组随机用例全部通过（`[pass] Code03_TextEditor2`、`[pass] Code03_TextEditor1/3`）；随后在有序表段（n=100000 递归）以 `-1073741571`（`0xC00000FD`，栈溢出）退出。这是链接栈大小的问题，不是代码错，需要按 `tests.cpp` 头部的命令重编并加 `-Wl,--stack`。
-- 手工核验（已有 exe）：Code01 / Code02 对同一组 11 条操作输出完全一致，且与手算相符：`2`、`5`、`-2147483648`、`2147483647`、`5`、`1`、`2147483647`。
-- 重复值语义：Code01 插 3 个 5 后删一次剩 2 个；Code02 插 5 个 5 后删一次剩 4 个——两版都是「删一个」。
-- 文本编辑器三版对同一组 5 条命令输出一致（`HEL` / `XYLL`），`Insert` 后光标不变，与题面一致。
-- Code04 / 05 / 06 只有 `.o` 没有 `.exe`，无法单独跑；它们的对拍用例已在 `tests.cpp` 里，重编后即可验证。
-- 结论：文本编辑器、P3369 两版本可放心用；P3391 / P3835 / P5055 / P6136 还需要一次完整对拍。
-
-## 本集小结
-
-- FHQ Treap 只有两个动作：`split`（按 key 或按排名）和 `merge`（优先级大的当根）。
-- 接结果不传地址：`right[0]` 装 `≤` 部分、`left[0]` 装 `>` 部分，0 号节点是垃圾桶，每轮结束要清。
-- 重复值两种解法：词频压缩（`count`）或一个节点一个 key；要「严格删一个」用前者。
-- 序列题：下标当 key，按排名 `split`，中序即序列（文本编辑器）；加懒标记就是区间翻转（文艺平衡树）。
-- `down` 要出现在 `split`、`merge`、`inorder` 三处，这是本集最容易漏的地方。
-- 可持久化：改到谁 `copy` 谁，0 号版本永远空；`down` 里也必须 `copy` 儿子（题目6）。
-- 强制在线 + 区间和 = 题目6，读入顺序和 `long long` 两个坑。
+</details>

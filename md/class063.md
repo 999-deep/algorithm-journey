@@ -1,307 +1,205 @@
 # 063【必备】双向广搜
 
+> 视频：[算法讲解063（B站 · 左程云）](https://www.bilibili.com/video/BV11w411y79P)
+
 > **适用范围**：A · 考研机试 / 蓝桥 B 组省赛 — 建图、拓扑、最小生成树、BFS/最短路，机试和蓝桥都考
 
-配套 PPT：`算法讲解063【必备】双向广搜.pptx`。本集讲的是**双向广搜**的两种用法，第一种是 BFS 上的常数/剪枝优化，第二种（重点）是「折半枚举 + 整合」，也就是 meet in the middle。前置知识 PPT 点名了三集：讲解038（经典递归过程解析）、讲解043（根据数据量猜解法）、讲解062（宽度优先遍历及其扩展）；并说明 059~065 都是【必备】的图内容，建议按顺序学。
+**本集解决什么**：「双向广搜」这个名字其实管着两件事。第一件是**搜索图上的双向**：从起点和终点同时扩展，每次只扩数量少的那一侧，把 `O(b^d)` 压成 `O(b^(d/2))`——Code01 单词接龙。第二件（本集重点）是**枚举上的折半**：全量样本递归展开不了，一半就可以，于是左右各展开一份，再设计两半结果的整合逻辑——Code02/03/04 三题都是 `2^40` 量级变成 `2 × 2^20`，即 meet in the middle。PPT 第 1 页把这两条并列写出来，且注明「半量可以展开」这个前提才是这套技巧能用的判据。
 
-## 双向广搜的两种用途（PPT 内容整理）
+**先学什么**：PPT 第 1 页原话是「前置知识: 讲解038-经典递归过程解析；讲解043-根据数据量猜解法；讲解062-宽度优先遍历及其扩展；讲解059~讲解065都是【必备】课程有关图的内容，建议从头开始学习」。对应本仓库 [038 常见经典递归过程解析](../notes/class038.html)、[043 根据数据量猜解法的技巧-天字第一号重要技巧](../notes/class043.html)、[062 宽度优先遍历及其扩展](../notes/class062.html)。**043 是这一集的开关**：看到 `n ≤ 40` 就该反射出折半，看到 `n ≤ 20` 才是纯暴力。
 
-**用途 1：小优化。** bfs 的剪枝策略，分两侧展开分支，哪侧数量少就从哪侧展开。本质还是单源最短路，只是把搜索树从一头长变成两头长，宽度从 `b^d` 变成 `2·b^(d/2)`。Code01 就是这一种。
+## 题目目录
 
-**用途 2：本体，重要。** 用于解决特征很明显的一类问题：
+- [单词接龙：双向 BFS（LC 127）](#p1)
+- [牛牛的背包问题 / 世界冰球锦标赛：折半枚举计数](#p2)
+- [最接近目标值的子序列和（LC 1755）](#p3)
+- [分成两个数组并最小化和的差（LC 2035，课下题）](#p4)
 
-> 全量样本不允许递归完全展开，但是半量样本可以完全展开。
-
-过程是：**把数据分成两部分，每部分各自展开计算结果，然后设计两部分结果的整合逻辑。**
-
-这一条是本集真正的考点。判断一道题该不该折半，看数据量就行：n = 40 时 `2^40 ≈ 1.1×10^12` 展开不了，但 `2^20 ≈ 1.05×10^6` 完全可以，于是 n = 40 就是折半的信号（这也是讲解043「根据数据量猜解法」的直接应用）。Code02、Code03、Code04 都是这一种，三题的差别只在「整合逻辑」：
-
-| 题 | 每侧展开出什么 | 整合逻辑 |
-| --- | --- | --- |
-| Code02 零食 | 每侧所有「不超过容量的子集和」 | 两边排序，双指针数对数 |
-| Code03 最接近子序列和 | 每侧所有子集和（相同数字压缩） | 两边排序，双指针逼近 goal |
-| Code04 分两数组 | 每侧「选 k 个」的所有子集和 | 按个数配对，再双指针逼近 total/2 |
-
-## 文件索引
-
-| 题目 | 平台 / 题号 | C++ 文件 | 输入输出 |
-| --- | --- | --- | --- |
-| 单词接龙 | LeetCode · 127 | [Code01_WordLadder.cpp](../cpp/class063/Code01_WordLadder.cpp) | LeetCode 函数，`ladderLength(begin, end, wordList)` |
-| 牛牛的背包问题 & 世界冰球锦标赛 | 牛客 / 洛谷 · P4799 | [Code02_SnacksWaysBuyTickets.cpp](../cpp/class063/Code02_SnacksWaysBuyTickets.cpp) | ACM，多组数据；`n w` + n 个体积，输出方案数 |
-| 最接近目标值的子序列和 | LeetCode · 1755 | [Code03_ClosestSubsequenceSum.cpp](../cpp/class063/Code03_ClosestSubsequenceSum.cpp) | LeetCode 函数，`minAbsDifference(nums, goal)` |
-| 将数组分成两个数组并最小化数组和的差 | LeetCode · 2035 | [Code04_PartitionMinimizeDifference.cpp](../cpp/class063/Code04_PartitionMinimizeDifference.cpp) | LeetCode 函数，`minimumDifference(nums)` |
+**文件**：本集 4 组 Code、4 个实现文件——[Code01_WordLadder.cpp](../cpp/class063/Code01_WordLadder.cpp)、[Code02_SnacksWaysBuyTickets.cpp](../cpp/class063/Code02_SnacksWaysBuyTickets.cpp)、[Code03_ClosestSubsequenceSum.cpp](../cpp/class063/Code03_ClosestSubsequenceSum.cpp)、[Code04_PartitionMinimizeDifference.cpp](../cpp/class063/Code04_PartitionMinimizeDifference.cpp)；对拍在 [tests.cpp](../cpp/class063/tests.cpp)。
 
 ---
 
-## 题目1 单词接龙
+## 一、Code01：单词接龙（双向 BFS，LC 127）
 
-**题目**：`beginWord` 每次只能改一个字母，改出来的中间词必须在 `wordList` 里（`beginWord` 自己不必在），`sk == endWord`。求最短转换序列里的**单词个数**，不存在返回 0。
+**题目**：`beginWord → endWord`，每次只改一个字母且中间词必须在 `wordList` 里；返回最短转换序列的**单词数目**，不存在返回 `0`。原题链接 [LC 127](https://leetcode.cn/problems/word-ladder/)。
 
-**思路推导（按原代码顺序）**：
+**关键观察**：单词图的点数是字典大小、边是「差一个字母」，单向 BFS 的搜索树会按分支因子疯狂长。双向 BFS 从两端同时扩，两边各走 `d/2` 步就在中间相遇——这是**相遇**关系，不是简单的一侧减半。而每次只扩**数量少**的那一侧，能让每层的扩展代价被小的一侧压住。
 
-单源 BFS 的做法是：从 `begin` 一层层往外扩，每扩一层 `len++`，第一次碰到 `end` 就是答案。问题在于字典可能有几千个词、每个词长度 10，单侧扩展的层数一多，一层的集合就爆了。
+**状态与不变量**：
 
-双向广搜把「一个搜索树」拆成「两个搜索树」：从 `begin` 长一棵，从 `end` 长一棵，**每次只扩展当前节点数少的那一侧**。这样两侧的规模始终接近，总扩展量从 `b^d` 降到 `2·b^(d/2)`。
+- `dict` 是「还没被任何一侧访问过的词」；一旦入 `nextLevel` 就从 `dict` 里删掉，保证每个词只被访问一次。
+- `smallLevel` / `bigLevel` 是两侧的**当前层**；不变量：`smallLevel.size() <= bigLevel.size()`。
+- `len` 是「两端各算在内」的累计词数，从 `2` 起（`begin` + `end`），扩张一层 `len++`。
 
-原代码用三个集合把这个过程写得很直白：
-
-- `dict`：还没被任何一侧访问过的词（总词表）；
-- `smallLevel`：当前节点数少的那一侧的**整层**；
-- `bigLevel`：另一侧的整层；
-- `nextLevel`：由 `smallLevel` 扩展出来的下一层。
-
-主循环从 `len = 2` 起（因为答案统计的是单词个数，`begin` 自己算第 1 个词，`end` 至少要第 2 个才可能到达）：
-
-1. 遍历 `smallLevel` 里的每个词 `w`，把它拷贝成 `word`；
-2. 对每一位 `j`，记下原字符 `old`，把这位从 `'a'` 到 `'z'` 换一遍；
-3. 换出来的 `word` 如果出现在 `bigLevel` 里 —— **两侧撞上了**，当前 `smallLevel` 是第 `len-1` 层，撞出来的词是第 `len` 层，直接返回 `len`；
-4. 否则如果它在 `dict` 里，说明是新词：立刻从 `dict` 删掉（保证每个词只被展开一次），并放进 `nextLevel`；
-5. 这一层扩完后，比较 `nextLevel` 和 `bigLevel` 的大小，决定下一轮谁当「小侧」。
-
-第 5 步的三行交换是全题最容易看晕的地方，原文注释只写了「数量小的一侧 / 数量大的一侧」，实际含义是：
+**关键一步**：命中判定必须**先查 bigLevel，再查 dict**：
 
 ```cpp
-if (nextLevel.size() <= bigLevel.size()) {   // 新扩出来的一层更小，就继续扩它
-    tmp = smallLevel; smallLevel = nextLevel; nextLevel = tmp;
-} else {                                      // 新层太大，就把大侧翻上来当扩展侧
-    tmp = smallLevel; smallLevel = bigLevel; bigLevel = nextLevel; nextLevel = tmp;
-}
-nextLevel.clear();                            // 清掉的是「上一轮的 smallLevel」
+word[j] = change;
+if (bigLevel.count(word)) return len;      // 和对面这一层撞上了，接上了
+if (dict.count(word)) { dict.erase(word); nextLevel.insert(word); }
 ```
 
-**状态定义**：`(smallLevel, bigLevel, len)`，表示「从小侧出发已经走了 `len-1` 层，大侧覆盖了它的第 `len-1` 层」，两侧都还没相交。
+**边界与易错**：
 
-**转移**：`smallLevel --(改一个字母)--> nextLevel`，撞上 `bigLevel` 即终止；否则按大小重排角色，`len++`。
+- **顺序不能换**。先 `dict.erase` 再查 `bigLevel`，那个「两侧都可达」的交点词就被吃进 `nextLevel` 了，`bigLevel.count` 永远查不到——答案直接变 0。
+- `change != old` 要跳过自己；否则会把原词塞进 dict 查询，虽然被 `dict.count` 挡住，但等于白跑。
+- `word[j] = old` 必须在 `for change` 循环**外**回退，写在里面会让后续换位从被改过的字符出发。
+- 换侧逻辑别抄错：
+  ```cpp
+  if (nextLevel.size() <= bigLevel.size()) { smallLevel = nextLevel; /* bigLevel 不动 */ }
+  else { /* smallLevel ↔ bigLevel，再把 nextLevel 指回旧 smallLevel */ }
+  nextLevel.clear();
+  ```
+  只有「新一层比对面还小」时才只换小侧；否则小侧要整体让位。
+- 返回的是**单词数**（`hit → hot → dot → dog → cog` 是 5），不是边数；无解返回 0。
+- `endWord` 不在字典里直接返回 0。
 
-**复杂度**：设词表大小 N、单词长度 L，每层每个词枚举 `L × 26` 个候选串，每次候选做一次哈希查找，总时间 `O(N · L · 26)`，空间 `O(N)`。对比单侧 BFS 的 `O(b^d)`，双向是 `O(b^(d/2))`。
+**自测**：`hit / cog / ["hot","dot","dog","lot","log","cog"]` 应输出 `5`；去掉 `cog` 的字典应输出 `0`。（本次均已运行。）
 
-**易错点**：
-
-- `len` 从 2 开始，不是从 1；返回的 `len` 是**单词个数**不是边数。
-- 必须 `dict.remove(next)`，否则同一个词会被不同前缀反复展开，退化成指数。
-- 必须**先查 `bigLevel` 再查 `dict`**：撞上的词可能已经不在 `dict` 里了（被另一侧拿走时删掉了）。
-- `nextLevel.clear()` 清的是交换后指向「旧 smallLevel」的那个集合，不是新一层；漏了就死循环式膨胀。
-- `begin` 不在字典里也不能删，它只是起点，不需要展开两次也不会影响答案（它进过一次 `smallLevel`）。
+**复杂度**：时间 `O(26 · L · (b^(d/2)))` 量级（分支被小侧压住），空间 `O(b^(d/2))`。
 
 ---
 
-## 题目2 牛牛的背包问题 & 世界冰球锦标赛
+## 二、Code02：牛牛的背包问题 / 世界冰球锦标赛（折半枚举计数）
 
-**题目**：n 袋零食，第 i 袋体积 `v[i]`，背包容量 w，问总体积不超过 w 的放法数（空集算一种）。PPT 给的范围是 `1 ≤ n ≤ 40`，`0 ≤ v[i] ≤ 10^9`，`1 ≤ w ≤ 2×10^9`。
+**题目**：`n` 袋零食体积 `v[i]`、背包容量 `w`，求总体积不超过 `w` 的放法数（空集也算）。
+- 牛客版：[牛牛的背包问题](https://www.nowcoder.com/practice/d94bb2fa461d42bcb4c0f2b94f5d4281)，`1 ≤ n ≤ 30`，`w ≤ 2×10^9`，`v[i] ≤ 10^9`。
+- 洛谷版：[P4799 世界冰球锦标赛](https://www.luogu.com.cn/problem/P4799)，`n ≤ 40`，`m ≤ 10^9`，票价 `≤ 10^9`。
 
-**思路推导（按原代码顺序）**：
+**关键观察**：`2^40` 展开不了，`2^20 ≈ 10^6` 可以——这就是「全量不行、半量行」。把数组切成前后两半，各自枚举出所有「不超过 `w` 的子集和」，得到两个**升序**数组 `lsum / rsum`，再数有多少对 `(i, j)` 满足 `lsum[i] + rsum[j] <= w`。
 
-`2^40` 展开不了，`2^20` 可以 —— 折半。设 `m = n/2`，左半 `arr[0..m-1]`，右半 `arr[m..n-1]`，各自展开出「所有不超过 w 的子集和」，分别存进 `lsum`、`rsum`。
+**状态与不变量**：递归 `f(i, e, s, w, ans, j)`——`[i, e)` 范围内决策、当前和 `s`、写到 `ans` 的第 `j` 位，返回填到哪。两条剪枝/终止：`s > w` 直接返回（后面只会更大），`i == e` 才写一个解。
 
-展开函数 `f(i, e, s, w, ans, j)` 是标准的「要 / 不要」递归：
-
-```cpp
-if (s > w) return j;                  // 剪枝：已经超容量，这条分支整体作废
-if (i == e) ans[j++] = s;             // 走到头，把当前和记下来
-else { j = f(i+1, e, s, w, ans, j);            // 不要 arr[i]
-       j = f(i+1, e, s + arr[i], w, ans, j); } // 要 arr[i]
-return j;
-```
-
-注意它的返回值是**「ans 数组填到了哪个下标」**，也就是一个游标。Java 没有引用参数，作者用返回值把游标一路带上来，父层拿到的 `j` 就是当前已填的数量。这样 `compute()` 里 `int lsize = f(...)` 直接拿到左半的有效个数，不需要额外的全局计数器。
-
-整合逻辑是本集的第一个「整合」样板：
+**关键一步**：整合用**一增一减的双指针**，不做二分：
 
 ```cpp
-sort(lsum, lsum + lsize);
-sort(rsum, rsum + rsize);
-for (int i = lsize - 1, j = 0; i >= 0; i--) {
-    while (j < rsize && lsum[i] + rsum[j] <= w) j++;
-    ans += j;                    // rsum[0..j-1] 都能和 lsum[i] 配对
+for (int i = lsize - 1, j = 0; i >= 0; i--) {        // lsum 从大到小
+    while (j < rsize && lsum[i] + rsum[j] <= w) j++;  // 阈值随 lsum[i] 变小而放宽
+    ans += j;
 }
 ```
 
-为什么 `j` 不用回退？`i` 从大到小走，`lsum[i]` 单调不增，于是「能和它配上的 `rsum` 前缀长度」单调不减，`j` 只往右走。一遍扫完 `O(lsize + rsize)`。
+`i` 减小 → `lsum[i]` 变小 → 还能配得上的 `rsum` 只会更多，所以 `j` 单调不减，总代价 `O(lsize + rsize)`。
 
-**状态定义**：`lsum[0..lsize)`、`rsum[0..rsize)` 分别是左半、右半所有合法子集和的升序表。答案 = `{(i,j) : lsum[i] + rsum[j] ≤ w}` 的个数。
+**边界与易错**：
 
-**转移**：没有 DP 转移，只有枚举树的「要/不要」二分；整合阶段是双指针的单调推进。
+- `s`、`w`、`lsum/rsum` 必须是 `long long`：`20 × 10^9 = 2×10^10` 已经溢出 `int`。
+- `MAXM = 1 << 20` 是按**洛谷版 `n ≤ 40`**（半量 `2^20`）定的；牛客版 `n ≤ 30` 只需 `2^15`。数组刚好卡满，别改成 `1 << 19`。
+- 剪枝条件 `s > w` 要在**进入递归时**判，不能只在写答案时判，否则会多展开一整棵子树。
+- 两半的切点 `n >> 1`，`f(0, n>>1)` 与 `f(n>>1, n)` 必须首尾相接，漏一个下标会少算一半方案。
+- 双指针方向：`i` 从大往小、`j` 只增。若反过来（`i` 小到大、`j` 从头开始），`j` 需要回退，复杂度退化成平方。
+- 多组数据读到 EOF（原 Java `while (in.nextToken() != TT_EOF)`），C++ 用 `while (cin >> n)`。
 
-**复杂度**：每侧最多 `2^20` 个和，排序 `O(2^(n/2) log 2^(n/2))`，合并 `O(2^(n/2))`；空间 `O(2^(n/2))`。`MAXM = 1 << 20`，n = 40 时两侧各 `2^20 = 1048576`，数组**刚好装满**，一个都不能多开也不能少开。
+**自测**：P4799 样例 `n=5, m=1000, 价格 100 1500 500 500 1000` 应输出 `8`；`n=2, w=10, [5,6]` 应输出 `3`（`{}`、`{5}`、`{6}`，`{5,6}=11` 超了）。（本次均已运行。）
 
-**易错点**：
-
-- `s + arr[i]` 必须用 `long long`：w 到 `2×10^9`，`s` 已经贴近 w 时再加 `10^9` 会超出 int。
-- 剪枝必须写在「到达 e」之前，且剪枝条件带等号：`s > w` 才剪，`s == w` 是合法方案。
-- `j` 是返回值，别改成全局下标 —— 左右两半共用一个全局下标会把右半写到左半后面去。
-- 多组数据时 `lsum/rsum` 不用清，因为 `lsize/rsize` 每次重新算，只读 `[0, size)` 区间。
-- 空集（和 0）也算一种，不要漏。
+**复杂度**：时间 `O(2^(n/2) · n)`（排序主导），空间 `O(2^(n/2))`。
 
 ---
 
-## 题目3 最接近目标值的子序列和
+## 三、Code03：最接近目标值的子序列和（折半 + 双指针）
 
-**题目**：`nums`（长度 ≤ 40，元素 `±10^7`）选一个子序列，使和 `sum` 让 `|sum - goal|` 最小（goal 到 `±10^9`）。
+**题目**：`nums`（`1 ≤ n ≤ 40`，`|nums[i]| ≤ 10^7`）选子序列（可含负数），求 `|sum - goal|` 的最小值，`|goal| ≤ 10^9`。原题链接 [LC 1755](https://leetcode.cn/problems/closest-subsequence-sum/)。
 
-**思路推导（按原代码顺序）**：
+**关键观察**：又是 `n ≤ 40`，又是折半。但这次不是计数，而是**找最接近**——把两半各自的所有子集和排好序，枚举左半的和 `x`，在右半里找最接近 `goal - x` 的那个值。右半有序，所以用「随 `x` 增大而单向下移」的双指针，避免每个 `x` 都二分。
 
-折半之前先做一次**值域剪枝**，这是原代码的第一段，也是很容易被忽略的一段：
-
-```cpp
-for (int i = 0; i < n; i++) {
-    if (nums[i] >= 0) max += nums[i];   // 最大可达和 = 所有正数之和
-    else              min += nums[i];   // 最小可达和 = 所有负数之和
-}
-if (max < goal) return abs(max - goal);  // goal 在可达范围右边，最接近的就是 max
-if (min > goal) return abs(min - goal);  // goal 在左边，最接近的就是 min
-```
-
-可达和一定落在 `[min, max]` 里（每个数要么不选、要么全选，极值就是把所有正数/负数都选上）。如果 goal 落在这个区间外，最近的点必然是端点，直接返回，连折半都省了。
-
-然后排序，再折半展开。这里的展开比题目2 多了一个**相同数字压缩**：
+**关键一步（含两个剪枝）**：
 
 ```cpp
-int j = i + 1;
-while (j < e && nums[j] == nums[i]) j++;   // nums[i..j) 是一段相同的数
-for (int k = 0; k <= j - i; k++)           // 这一组里选 0 个、1 个 …… 全选
-    collect(nums, j, e, s + k * nums[i], sum);
-```
+// 剪枝：全取正数已是最大值、全取负数已是最小值，超出 goal 直接就是答案
+if (max < goal) return (int)llabs(max - goal);
+if (min > goal) return (int)llabs(min - goal);
 
-排序之后相同的数挨在一起，一段长度为 `c` 的相同数字本来有 `2^c` 种选法，但它们的和只有 `c+1` 种（选 0..c 个），压缩后分支数从 `2^c` 降到 `c+1`。全 0 或大量重复的用例靠这一步才不会爆。
-
-展开完两边排序，用双指针逼：
-
-```cpp
+// 整合：i 递增，j 只减
 for (int i = 0, j = rsize - 1; i < lsize; i++) {
-    while (j > 0 && abs(goal - lsum[i] - rsum[j-1]) <= abs(goal - lsum[i] - rsum[j])) j--;
-    ans = min(ans, abs(goal - lsum[i] - rsum[j]));
+    while (j > 0 && llabs((long long)goal - lsum[i] - rsum[j - 1])
+                  <= llabs((long long)goal - lsum[i] - rsum[j])) j--;
+    ans = min(ans, (int)llabs((long long)goal - lsum[i] - rsum[j]));
 }
 ```
 
-`lsum` 递增，`lsum[i]` 变大时最优点 `rsum[j]` 只会往小走，所以 `j` 只减不增，整体 `O(lsize + rsize)`。注意这里**没有** `j` 的边界检查（`j` 只到 0 为止），因为 `rsize ≥ 1` 恒成立。`ans` 初值取 `abs(goal)`，对应「一个都不选」。
+`collect` 里把**相同数字合并**：`nums` 排序后，一段连续的相同值只需枚举「选 0 个、1 个、…、k 个」，相同的数字选几个和都是同一个值，压缩掉的分支不影响结果集。
 
-**状态定义**：`lsum / rsum` 是左右两半所有（去重后的）子集和升序表。答案 = `min |goal - lsum[i] - rsum[j]|`。
+**边界与易错**：
 
-**转移**：`collect` 的递归是「按相同数字分组、按选几个转移」；整合阶段是单调双指针。
+- `ans` 初值取 `|goal|`（空集），不是 `INT_MAX`——空集永远可行，直接给个已知可行值更省事，也避免后面写 `min` 时初值不合法。
+- 剪枝里的 `max` 是**正数之和**、`min` 是**负数之和**：`max < goal` 说明再加负数只会离 goal 更远，直接返回。判反方向就漏了解。
+- `collect` 必须按 `n >> 1` 切成 `[0, n/2)` 与 `[n/2, n)`，两段的和都是 `2^20` 级，`MAXN = 1 << 20` 刚好够。
+- `llabs` 而不是 `abs`：`goal - lsum[i] - rsum[j]` 最大可到 `10^9 + 2×10^8`，`int` 勉强放得下但中间运算容易踩线，统一转 `long long` 最稳。
+- C++ 版按值传 `vector<int> nums`：原 Java 会原地 `Arrays.sort(nums)` 改掉调用方数组，C++ 按值传参没这个副作用，逻辑一样。
+- 双指针方向必须与排序方向配套：`lsum[i]` 递增 → `goal - lsum[i]` 递减 → `j` 只能从大到小。
 
-**复杂度**：收集 `O(2^(n/2))` 个和，排序 `O(2^(n/2) log)`，双指针线性；空间 `O(2^(n/2))`，`MAXN = 1 << 20`。
+**自测**：`[5,-7,3,5], goal=6` 应输出 `0`；`[7,-9,15,-2], goal=-5` 应输出 `1`；`[1,2,3], goal=-7` 应输出 `7`。（本次均已运行。）
 
-**易错点**：
-
-- 早退的两个条件是 `max < goal` 和 `min > goal`，别写成 `<=` / `>=`（相等时答案是 0，走正常流程也对，但早退会少算）。
-- `j` 在 `i` 循环外初始化，循环内**不能重置**，否则退化成 `O(lsize × rsize)`。
-- 双指针的比较是 `<=` 而不是 `<`：相等时继续往左走不会更差，但能让 `j` 更早停下，两种写法答案都对，`<=` 更省。
-- 排序会打乱原数组 —— 原 Java 直接改调用方的数组，C++ 版本改成按值传参。
-- `abs(goal - lsum - rsum)` 接近 `1.4×10^9`，用 `long long` 算更稳（Java 的 int 刚好够，但 C++ 里混着 `llabs` 更安全）。
+**复杂度**：时间 `O(2^(n/2) · n)`，空间 `O(2^(n/2))`。
 
 ---
 
-## 题目4 将数组分成两个数组并最小化数组和的差
+## 四、Code04：分成两个数组并最小化和的差（LC 2035，课下题）
 
-**题目**：`nums` 长度 `2n`（`n ≤ 15`），分成两个各 `n` 个数的数组，使两边和的差的绝对值最小。原作者注释说得很清楚：**这道题课上没讲，其实就是题目3加上了选取数字个数的限制**。
+**题目**：`m` 个整数（`2 ≤ m ≤ 30`，`m` 为偶数），分成两个各 `m/2` 个元素的数组，求两数组和的差的最小值。原题链接 [LC 2035](https://leetcode.cn/problems/partition-array-into-two-arrays-to-minimize-sum-difference/)。
 
-**思路推导（按原代码顺序）**：
+**关键观察**：课上没讲，作者注释写得很直白——「其实就是题目3加上了选取数字个数的限制」。总和固定为 `sum`，选出的那一组和为 `x`，差就是 `|sum - 2x|`，所以要找最接近 `sum/2` 的 `x`，**且这一组必须恰好 `m/2` 个数**。
 
-题目3 只关心「和」，这题还要关心「选了几个」。于是收集表从一维变成二维：
+**为什么要在 Code03 的基础上加一层分桶**：Code03 只按「和」整合；这里每个和还带着「选了几个数」的标签。于是把两半的枚举结果按**个数**分桶：`lsum[k][...]` 存「前半选 `k` 个」的所有和，`rsum[c][...]` 同理。配对时只要 `k + c = m/2`，即 `c = n - k`（`n = m/2`）。
 
-- `lsiz[k]`：左半「恰好选 k 个」的和有几个；
-- `lsum[k][...]`：左半选 k 个时的那些和；
-- 右半对称：`rsiz[k]`、`rsum[k][...]`。
-
-`collect(i, end, s, c, sum, siz)` 比题目3 多了参数 `c`（已经选了几个），递归时 `c + k`：
-
-```cpp
-int j = i + 1;
-while (j < end && nums[j] == nums[i]) j++;
-for (int k = 0; k <= j - i; k++)
-    collect(nums, j, end, s + k * nums[i], c + k, sum, siz);  // 选 k 个相同的数
-```
-
-到叶子时 `sum[c][siz[c]++] = s`，直接按下标归位。
-
-整合逻辑：总数 `m = 2n`，总和 `sum`。若左边选了 `k` 个、和为 `s1`，则右边必须选 `need = n - k` 个、和为 `s2`，两部分的差是
-
-```
-|s1 - (sum - s1)| = |sum - 2·(s1 + s2)|
-```
-
-所以对每个 `k`，把 `rsum[need]` 排序后，用和题目3 一样的双指针逼近 `sum/2`：
+**关键一步**：
 
 ```cpp
 for (int k = 0; k <= n; k++) {
-    int need = n - k;
-    for (int i = 0, j = rsiz[need]-1; i < lsiz[k]; i++) {
-        while (j > 0 && |sum - 2(lsum[k][i] + rsum[need][j-1])| <= |sum - 2(lsum[k][i] + rsum[need][j])|) j--;
-        ans = min(ans, |sum - 2(lsum[k][i] + rsum[need][j])|);
+    int need = n - k;                                  // 后半必须选 need 个
+    for (int i = 0, j = rsiz[need] - 1; i < lsiz[k]; i++) {
+        while (j > 0 && llabs((long long)sum - 2LL * (lsum[k][i] + rsum[need][j-1]))
+                      <= llabs((long long)sum - 2LL * (lsum[k][i] + rsum[need][j]))) j--;
+        ans = min(ans, llabs((long long)sum - 2LL * (lsum[k][i] + rsum[need][j])));
     }
 }
 ```
 
-`j` 是每个 `k` 内部重新初始化的 —— 因为换了 `k` 就是换了一张表，单调性不跨组继承。
+**边界与易错**：
 
-**状态定义**：`lsum[k][...]`、`rsum[k][...]`（`0 ≤ k ≤ n`）是「选 k 个」的和表，各自升序。答案 = `min over k, i, j of |sum - 2(lsum[k][i] + rsum[n-k][j])|`。
+- 配对是 `rsum[n - k]`，不是 `rsum[k]`。写成 `k` 等于要求两边选一样多——恰好在这里也成立（各半长相同）但语义错了，若两半长度不等立刻错。
+- `collect` 比 Code03 多一个参数 `c`（已选个数），写答案时落到 `sum[c][siz[c]++]`。
+- 每个 `k` 的桶都要单独排序；`lsiz/rsiz` 每次调用前 `fill(0)`。
+- `ans` 用 `long long` + `LLONG_MAX`，`2LL * (...)` 强制提升，`sum ≤ 3×10^8` 时 `2*sum` 仍安全，但别用 `int` 乘。
+- `MAXS = 1 << 15` 对应半长 15、`C(15,7) = 6435`；`MAXK = 16` 是半长上限 +1。
+- `m` 为奇数不在题面范围内，`m >> 1` 会丢掉中间那个数。
 
-**转移**：`collect` 按「相同数字分组的个数选择」转移，`c + k` 维护个数维度；整合是按 `k` 分组配对 + 组内单调双指针。
+**自测**：`[3,9,7,3]` 应输出 `2`；`[-36,36]` 应输出 `72`；`[2,-1,0,4,-2,-9]` 应输出 `0`。（本次均已运行。）
 
-**复杂度**：每侧最多 `2^15 = 32768` 个和，收集 `O(2^(n/2))`，排序 `O(n · 2^(n/2) log)`，整合每组线性，总 `O(n · 2^(n/2) log 2^(n/2))`；空间 `16 × 32768 × 4B × 2 ≈ 4MB`。
-
-**易错点**：
-
-- `need = n - k` 一定落在 `0..n`，所以 `rsiz[need] ≥ 1` 恒成立，`j` 不会变成 -1；但如果哪天把「两半各 n 个」的前提改掉，这个下标就会越界。
-- `2L * (...)` 必须用 `long long`：Java 原代码专门写了 `2L *`，C++ 里写成 `2LL *`。
-- `ans` 用 `long long` 存 `Long.MAX_VALUE`，最后才转 int；中间不能提前转。
-- `Arrays.fill(lsiz, 0, n+1, 0)` 只重置前 n+1 项，C++ 用 `fill(lsiz, lsiz+n+1, 0)` 对齐，别把整个数组清掉（其实清掉也没错，但保持原逻辑）。
-- 原 Java 里 `MAXK`/`MAXS`/`lsum`/`rsum` 是 `class Solution` 的静态成员，而 `Solution` 又是 `Code04` 的内嵌类 —— 这套写法在 Java 16 之前是编译不过的。C++ 版本把 `Solution` 平铺成 `struct Code04_PartitionMinimizeDifference`，静态成员全部 `inline static`。
+**复杂度**：时间 `O(2^(m/2) · m)`，空间 `O(2^(m/2))`。
 
 ---
 
-## C++ 移植要点
+## Java 与 C++ 的差异（只列会影响写错的）
 
-1. **容器替换**：`HashSet<String>` → `unordered_set<string>`；`List<String>` → `vector<string>`；`char[] word = w.toCharArray()` → 直接对 `string` 的下标赋值（`word[j] = change`），改完直接拿 `string` 当 key，不需要 `String.valueOf`。注意 C++ 版是把 `w` 拷贝成局部 `word` 再改，避免污染 `smallLevel` 里的元素。
-2. **类内静态数组**：规范要求 `inline static`（C++17），否则要类外定义。数组长度用 `static const int MAXN = ...;` 声明处直接给初值，可以直接当数组维度用（Java 里是 `public static int MAXN`，非 final，C++ 里改成 `const` 才能当维度）。
-3. **命名遮蔽**：Code03 里的局部变量 `min`、`max` 会遮蔽 `std::min` / `std::max`，所以函数体里必须写 `std::min(...)`；这是 Java（`Math.min` 带类名）不会踩、C++ 一定会踩的坑。
-4. **绝对值与溢出**：Java 的 `Math.abs(int)` 在 `-2^31` 上返回负数；C++ 版统一用 `llabs` + `long long` 中间量，`goal` 到 `1e9`、子集和到 `4e8`，差最大 `1.4e9`，`int` 勉强够但 `long long` 更省心。Code02 的和、Code04 的 `2L * (...)` 同理。
-5. **排序接口**：`Arrays.sort(a, 0, size)` → `sort(a, a + size)`；`Arrays.fill(a, 0, n+1, 0)` → `fill(a, a+n+1, 0)`。Code04 的二维表要对每一行单独 `sort`。
-6. **入参数组**：Code03/Code04 原 Java 会原地排序 `nums`。C++ 版改成**按值传 `vector<int>`**，不影响调用方，逻辑等价（多一次 O(n) 拷贝，n ≤ 40 可忽略）。
-7. **输入输出**：Code02 是多组数据的 ACM 题，Java 用 `StreamTokenizer` 逐 token 读到 EOF，C++ 用 `ios::sync_with_stdio(false)` 的 `cin` + `while (cin >> n)`，输出 `"\n"` 不 `endl`。其余三题是 LeetCode 模式，文件里的 `main` 只是为了本地手测。
-8. **`#ifndef NO_MAIN`**：四个文件都把 `main` 包在里面，`tests.cpp` 用 `#define NO_MAIN` + 四个 `#include` 把实现拼在一起，不产生重复 `main`。
+| 点 | 说明 |
+| --- | --- |
+| `Math.abs(long)` | → `llabs`（`<cmath>` 里的 `abs` 重载也能用，但混合 `int/long long` 时容易悄悄截断，统一写 `llabs`） |
+| `Arrays.sort(a, 0, len)` | → `std::sort(a, a + len)`，**终点是 `a+len` 不是 `a+len-1`** |
+| `int[] lsum` 作参数 / `int[][] sum` | → `long long* ans` 与 `int sum[][MAXS]`；二维数组按行传参要写全列宽，否则编译器推不出步长 |
+| `long` 与 `int` | Java `long` 组数据在 C++ 里要显式 `long long`（Code02 的 `s/w/arr/lsum/rsum`），少一个就是溢出 |
+| `StreamTokenizer` 读 EOF | → `ios::sync_with_stdio(false)` + `while (cin >> n)` |
+| `Arrays.sort(nums)` 原地改 | → C++ 按值传 `vector<int>`，不污染调用方；但 `tests.cpp` 里如果按引用传就要自己备份 |
+| `HashSet<String>` | → `unordered_set<string>`；`contains` → `count`，`removeAll` → 逐个 `erase` |
+| 交换两侧集合 | Java 直接换引用；C++ 里 `smallLevel = bigLevel` 是**深拷贝**，想省拷贝得用 `swap`，注意换完 `nextLevel` 指向谁（本实现用临时 `tmp` 三次赋值，语义与 Java 完全一致） |
+| 内嵌 `class Solution` | Code04 原 Java 是 `Code04_PartitionMinimizeDifference` 里再嵌 `Solution`，C++ 平铺成一个同名 `struct`，提交时改名 `Solution` |
+| `main` | 四个文件都带本地手测 `main`（Code01/03/04 是 LeetCode 模式原本没有的），用 `#ifndef NO_MAIN` 包住，`tests.cpp` 定义 `NO_MAIN` 后同时 include 四个 cpp |
 
-## 正确性验证
+<details>
+<summary>编译、自测与验证记录（点开）</summary>
 
-`cpp/class063/tests.cpp` 实跑（`g++ -std=c++17 -O2 -Wall` 零警告，运行输出 `all pass`）：
+- 编译：`g++ -std=c++17 -O2 -Wall`，4 个实现 + `tests.cpp` 全部 0 error、0 warning。
+- `tests.cpp` 本次实跑：只打印一行 `all pass`（此文件不做分模块打印）。对拍口径：
+  1. Code01 vs **单向 BFS** 独立实现（双向广搜最直观的正确性来源）；
+  2. Code02 vs 小 `n` 的 `2^n` 子集枚举；
+  3. Code03 vs 两套独立实现——小 `n` 枚举 `2^n`、大 `n` 左右各朴素展开 + **二分**（不带相同数字压缩，路径与正式实现不同）；
+  4. Code04 vs 三套独立实现——小 `m` 枚举「选 `m/2` 个」、`m=30` 的 bitset DP（`dp[k][s]`）、折半枚举 + 二分整合。
+- 手工实跑（真输出）：
+  - LC127 `hit/cog/["hot","dot","dog","lot","log","cog"]` → `5`；字典缺 `cog` → `0`；
+  - P4799 样例 `5 1000 / 100 1500 500 500 1000` → `8`；`2 10 / 5 6` → `3`；
+  - LC1755 三组样例 → `0`、`1`、`7`；
+  - LC2035 `[3,9,7,3]` → `2`；`[-36,36]` → `72`；`[2,-1,0,4,-2,-9]` → `0`。
+- 未改 `cpp/`，四题移植无阻塞问题；**不需要改 cpp**。
+- 待核实：Code02 两版题面参数（牛客 `n ≤ 30` / 洛谷 `n ≤ 40`）按文件头注释与洛谷题面记录，本次未联网复核洛谷当前的时空限制。
 
-**Code01 单词接龙**
-
-- LeetCode 官方样例三组：`hit→cog`（6 词表）答 5；去掉 `cog` 答 0；`a→c`（`["a","b","c"]`）答 2。
-- 300 组随机对拍：长度 3~4、字母表大小 2~3（先把整个字母表的所有词枚举出来随机抽 k 个，保证一定能抽满），与**单向 BFS 独立实现**逐组比对。
-- 边界：`end` 不在词表 → 0；起点需要两次改字母才能碰到词表里的词 → 0。
-
-**Code02 牛牛的背包**
-
-- 200 组随机对拍：`n ≤ 14`、`v[i] ∈ [0,30]`、`w ∈ [0,120]`（故意让体积重复、含 0），与**枚举 `2^n` 个子集**的暴力逐组比对。
-- 边界 1：`n = 40` 全 0、`w = 2×10^9` → 应等于 `2^40 = 1099511627776`，验证 long 不溢出、两侧表刚好填满 `2^20`。
-- 边界 2：`n = 40` 全 1、`w = 2×10^9` → 同样 `2^40`。
-- 边界 3：`n = 40` 每袋 `10^9`、`w = 2×10^9` → 只能选 0/1/2 袋，`1 + C(40,1) + C(40,2) = 821`；`w = 10^9` → 41；`w = 0` → 1（只有空集）。
-
-**Code03 最接近目标值的子序列和**
-
-- LeetCode 官方样例：`[5,-7,3,5], goal=6 → 0`；`[7,-9,15,-2], goal=-5 → 1`。
-- 200 组随机对拍：`n ≤ 13`、`nums[i] ∈ [-8,8]`，值域极小以疯狂触发 `collect` 的「相同数字压缩」分支，与枚举 `2^n` 的暴力比对。
-- 100 组随机对拍：`n ≤ 14`、`nums[i] ∈ ±10^7`、`goal ∈ ±10^8`（值域大、几乎不重复），同样与暴力比对。
-- 边界 1：`n = 40`，20 个 `-10^7` + 20 个 `+10^7`，`goal = 0` → 0（全选刚好抵消）。
-- 边界 2：`n = 40` 全 `10^7`，`goal = 10^9` → 走 `max < goal` 早退，答 `10^9 - 4×10^8 = 6×10^8`；`goal = -10^9` → 走 `min > goal` 早退，答 `10^9`。
-- 边界 3：5 组 `n = 40` 互不相同的随机数（`±10^7`）+ 随机 goal，与**独立实现 B**（左右两半朴素枚举 + 排序 + 二分找最近）交叉验证，逼满 `2^20` 展开。
-
-**Code04 分两数组最小化差**
-
-- LeetCode 官方样例：`[3,9,7,3] → 2`；`[-36,36] → 72`；`[2,-1,0,4,-2,-9] → 0`。
-- 300 组随机对拍：`m = 2n ≤ 12`、`nums[i] ∈ [-20,20]`，与**枚举所有 `popcount == n` 的子集**的暴力比对。
-- 边界 1：`m = 30`（1..30），总和 465 为奇数，答案必须是 1，并与**个数维度的 bitset DP** 独立验证。
-- 边界 2：5 组 `m = 30`、`nums[i] ∈ ±1000`（和足够小，DP 开得下），与 DP 比对，专测「个数限制」这一层。
-- 边界 3：`m = 30` 全 `10^7` → 0。
-- 边界 4：`m = 30` 等差数列（`-14..15` 各乘 `10^6`）与 5 组 `m = 30` 随机大值域（`±10^7`），与**独立实现 C**（折半枚举 + 二分整合，与主解的「双指针单调扫」是不同整合逻辑）交叉验证。
-
-## 本集小结
-
-- 双向广搜的第一种用法只是常数优化：**哪侧节点少就扩哪侧**，答案的层数语义不变（Code01 的 `len` 从 2 起、撞上就返回）。
-- 第二种用法（折半枚举）才是本集的主线，判断信号就一句：**全量 `2^n` 展不开，半量 `2^(n/2)` 展得开**。n = 40 → 折半，n ≤ 20 直接暴力。
-- 折半题的三步是固定的：**分半 → 各自展开 → 设计整合**。本集三题的整合逻辑一层比一层复杂：数对数（双指针数前缀）→ 逼近目标（单调双指针）→ 带上个数维度后再逼近目标（按 k 分组、组内双指针）。
-- 两个反复出现的技巧要背下来：展开时**相同数字压缩**（`2^c` 变 `c+1`）、整合时**双指针不回退**（靠排序后的单调性把 `O(nm)` 压成 `O(n+m)`）。
-- 所有「和」相关的量都要用 `long long`：`2×10^9` 容量、`4×10^8` 子集和、`2L *` 的差值，任何一处用 int 都是隐藏的 WA。
-
-完整代码见 [cpp/class063](../cpp/class063) 目录，对拍与边界测试见 [tests.cpp](../cpp/class063/tests.cpp)。
+</details>

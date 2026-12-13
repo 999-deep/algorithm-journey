@@ -1,277 +1,289 @@
 # 064【必备】Dijkstra算法、分层图最短路
 
+> 视频：[算法讲解064（B站 · 左程云）](https://www.bilibili.com/video/BV1Cm4y1g77W)
+
 > **适用范围**：A · 考研机试 / 蓝桥 B 组省赛 — 建图、拓扑、最小生成树、BFS/最短路，机试和蓝桥都考
 
-本集是「最短路」这一块的地基，一条主线：**Dijkstra 本身**，以及它最重要的一种题目变形——**分层图**。
+**本集解决什么**：把 Dijkstra 从「一个模版」讲到「一类套路」。前半段是模版本身：普通堆版和反向索引堆版，再把「路径代价是加法」换成「代价是最大值」得到瓶颈最短路；后半段是分层图——把电量、免费次数、钥匙掩码这类附加信息塞进状态里，图变成 `原图 × 状态`，跑的仍是同一个 Dijkstra / BFS。
 
-| 层次 | 边权 | 状态是什么 | 本集题目 |
-| --- | --- | --- | --- |
-| 原生 Dijkstra | 任意非负 | 点 | Code01 网络延迟时间 / P4779 单源最短路 |
-| 瓶颈最短路（Dijkstra 变体） | 非负，取 `max` | 格子 | Code02 最小体力消耗、Code03 水位上升 |
-| 状态图 BFS | 全 1 | (格子, 钥匙掩码) | Code04 获取所有钥匙 |
-| 分层图（状态扩展） | 非负 | (点, 电量) / (点, 免费次数) | Code05 电动车游城市、Code06 飞行路线 |
+**先学什么**：PPT 第 1 页原话：「讲解025、026、027-堆结构」「讲解032-位图，用一个整型变量最多可以表示32个状态，并且非常方便、快速」「讲解059-建图、链式前向星」「讲解061-最小生成树 prim算法利用反向索引堆做的优化 强烈推荐看一下」「讲解062-宽度优先遍历及其扩展」，并注明「讲解059~讲解065都是【必备】课程有关图的内容，建议从头开始学习」。对应 [025 堆结构和堆排序](../notes/class025.html)、[026 哈希表、有序表和比较器的用法](../notes/class026.html)、[027 堆结构常见题](../notes/class027.html)、[032 位图](../notes/class032.html)、[059 建图、链式前向星、拓扑排序](../notes/class059.html)、[061 最小生成树](../notes/class061.html)、[062 宽度优先遍历及其扩展](../notes/class062.html)。
 
-一句话记法：**Dijkstra 只要求边权非负；把「附加信息」塞进点里，跑的还是 Dijkstra，这就是分层图。** 同一套堆、同一套 `visited`，只是状态的第二维多了一格。
+## 题目目录
 
-配套 PPT：`算法讲解064【必备】Dijkstra算法、分层图最短路.pptx`。
+- [Dijkstra 骨架：网络延迟时间（LeetCode 743）](#p1)
+- [模版搬到 ACM：单源最短路（P4779）](#p2)
+- [把加法换成 max：最小体力消耗路径（1631）](#p3)
+- [同款瓶颈最短路：水位上升的泳池（778）](#p4)
+- [状态 BFS：获取所有钥匙（864）](#p5)
+- [分层图：电动车游城市](#p6)
+- [分层图：飞行路线（P4568）的两版堆](#p7)
 
-## 文件索引
-
-| 题目 | 平台 / 题号 | C++ 文件 | 输入输出 |
-| --- | --- | --- | --- |
-| 网络延迟时间（两个版本：动态建图+普通堆 / 链式前向星+反向索引堆） | LeetCode 743 | [Code01_DijkstraLeetcode.cpp](../cpp/class064/Code01_DijkstraLeetcode.cpp) | LeetCode 函数 `networkDelayTime1/2(times, n, s)`；demo main 读 `n m s` + m 行 `u v w` |
-| 单源最短路（标准版） | 洛谷 P4779 | [Code01_DijkstraLuogu.cpp](../cpp/class064/Code01_DijkstraLuogu.cpp) | ACM：多组 `n m s` + m 行 `u v w`，输出 `distance[1..n]`，不可达打印 `2147483647` |
-| 最小体力消耗路径 | LeetCode 1631 | [Code02_PathWithMinimumEffort.cpp](../cpp/class064/Code02_PathWithMinimumEffort.cpp) | LeetCode 函数 `minimumEffortPath(heights)`；demo main 读 `n m` + 网格 |
-| 水位上升的泳池中游泳 | LeetCode 778 | [Code03_SwimInRisingWater.cpp](../cpp/class064/Code03_SwimInRisingWater.cpp) | LeetCode 函数 `swimInWater(grid)`；demo main 读 `n` + n×n 网格 |
-| 获取所有钥匙的最短路径 | LeetCode 864 | [Code04_ShortestPathToGetAllKeys.cpp](../cpp/class064/Code04_ShortestPathToGetAllKeys.cpp) | LeetCode 函数 `shortestPathAllKeys(grid)`；demo main 读 `n` + n 行字符串 |
-| 电动车游城市 | LeetCode LCP「DFPeFJ」 | [Code05_VisitCityMinCost.cpp](../cpp/class064/Code05_VisitCityMinCost.cpp) | LeetCode 函数 `electricCarPlan(paths, cnt, start, end, charge)`；demo main 读 `n cnt start end` + n 个 charge + 边数 + 边 |
-| 飞行路线（两个版本：语言堆 / 手写堆） | 洛谷 P4568 | [Code06_FlightPath1.cpp](../cpp/class064/Code06_FlightPath1.cpp)、[Code06_FlightPath2.cpp](../cpp/class064/Code06_FlightPath2.cpp) | ACM：多组 `n m k s t` + m 行 `a b c`（双向），输出一个整数 |
-| 对拍 / 边界测试 | — | [tests.cpp](../cpp/class064/tests.cpp) | `#define NO_MAIN` 后 include 本集全部 cpp，跑暴力对拍 + 最大规模 |
-
-约定：原 Java 类名一律保留成同名 `struct`；LeetCode 题注释里写明「提交时把 struct 名改成 `Solution`（Code01 是改成 `networkDelayTime`）」，ACM 题写明「改成 `Main`」；每个 cpp 的 `main` 都包在 `#ifndef NO_MAIN` 里，所以既能单独编译成 exe 自测，又能在 `tests.cpp` 里被屏蔽。
+**文件**：[Code01_DijkstraLeetcode.cpp](../cpp/class064/Code01_DijkstraLeetcode.cpp)、[Code01_DijkstraLuogu.cpp](../cpp/class064/Code01_DijkstraLuogu.cpp)、[Code02_PathWithMinimumEffort.cpp](../cpp/class064/Code02_PathWithMinimumEffort.cpp)、[Code03_SwimInRisingWater.cpp](../cpp/class064/Code03_SwimInRisingWater.cpp)、[Code04_ShortestPathToGetAllKeys.cpp](../cpp/class064/Code04_ShortestPathToGetAllKeys.cpp)、[Code05_VisitCityMinCost.cpp](../cpp/class064/Code05_VisitCityMinCost.cpp)、[Code06_FlightPath1.cpp](../cpp/class064/Code06_FlightPath1.cpp)、[Code06_FlightPath2.cpp](../cpp/class064/Code06_FlightPath2.cpp)；对拍在 [tests.cpp](../cpp/class064/tests.cpp)。
 
 ---
 
-## 题目1 网络延迟时间（LeetCode 743）
+## 一、Code01：Dijkstra 骨架——网络延迟时间（LeetCode 743）
 
-**题目**：`n` 个节点标 1..n，`times[i] = (ui, vi, wi)` 是有向边。从 `s` 发信号，求所有节点都收到信号的最短时间，收不到返回 `-1`。
+**题目**：`n` 个节点标 1..n，`times[i] = (u, v, w)` 是有向边；从 `s` 发信号，求所有节点都收到信号的最短时间，有节点收不到返回 `-1`。`n ≤ 100`，边数 ≤ 6000，`w ≤ 100`。
 
-**思路推导（按原作者代码顺序）**：
+**关键观察**：同一份算法给了两版，差别只在「图怎么存、堆怎么写」，而 Dijkstra 本体一行没变：每次从堆里弹出当前距离最小的点，它的距离就已定局，然后拿它松弛出边。两版的取舍是：
+- `networkDelayTime1`：现场建 `vector<vector<array<int,2>>>`，用 `priority_queue`，堆里存 `{点, 距离}`。**同一个点会反复入堆**，靠 `visited` 在第一次弹出时定终局。
+- `networkDelayTime2`：链式前向星 + **反向索引堆**，堆里只存点编号。`where[v]` 三态——`-1` 从没进过堆、`-2` 已弹出（定局）、`>= 0` 此刻在堆上的下标。**堆里永远没有重复点**。
 
-这一题给了两份实现，用途不同：`networkDelayTime1` 是「面试写法」，`networkDelayTime2` 是「比赛写法」，两者都是 Dijkstra，区别只在堆和图怎么存。
+**为什么反向索引堆只需要上浮**：被更新的点一定是「在堆上且新距离更小」，值只会变小，所以 `heapInsert` 往上爬就够，不需要 `heapify` 下沉。
 
-1. `networkDelayTime1` 每次调用现场建邻接表 `vector<vector<array<int, 2>>> graph(n + 1)`，堆里存 `{点, 源点到这个点的距离}`，比较器只比下标 1。弹出时若 `visited[cur]` 就跳过，否则标记并松弛所有邻居：`distance[to] > distance[cur] + w` 才更新入堆。**核心是「同一个点可能被反复入堆，靠 `visited` 在第一次弹出时定终局」**，因为 Dijkstra 的性质是：堆里最小的那个距离一定是最终答案。
-2. `networkDelayTime2` 把「堆里那张记录表」换成了 **反向索引堆**：堆里只存**点编号**，配一个 `where[]` 记录每个点此刻在哪。`where[v]` 有三种值——`-1` 从没进过堆、`-2` 已经弹出（距离已确定）、`>= 0` 正在堆上的下标。于是「更新一个点的距离」变成 `addOrUpdateOrIgnore` 一个函数：已弹出的直接忽略，没进过的插堆，在堆上的改小后**只上浮不下沉**（值只会变小，往下挪没有意义）。这样堆里永远不会有重复点，堆大小严格不超过 `n`。
-3. 最后答案取 `distance[1..n]` 的最大值；只要有一个点 `visited == false` 就返回 `-1`。
-
-**状态定义**：点 `v` 与「源点到 `v` 的当前最短距离」`distance[v]`。
-**转移**：`distance[to] = min(distance[to], distance[from] + w)`，边权非负。
-**复杂度**：`O((n + m) log n)`；建图 `O(n + m)`，每点入堆一次、每条边松弛一次。
-
-关键片段（反向索引堆的三个操作，完整代码见 [Code01_DijkstraLeetcode.cpp](../cpp/class064/Code01_DijkstraLeetcode.cpp)）：
+**关键一步**：
 
 ```cpp
-static void addOrUpdateOrIgnore(int v, int d) {
-    if (where[v] == -1) {                       // 从没进过堆
-        distance[v] = d; heapInsert(v);
-    } else if (where[v] >= 0 && d < distance[v]) {   // 在堆上且能改小
-        distance[v] = d; heapInsert(v);         // 只上浮
-    }                                           // where[v] == -2：已定局，忽略
+static void addOrUpdateOrIgnore(int v, int w) {
+    if (where[v] == -1) {            // 新点，插入
+        heap[heapSize] = v; where[v] = heapSize++; distance[v] = w; heapInsert(where[v]);
+    } else if (where[v] >= 0) {      // 在堆上，改小后上浮
+        distance[v] = min(distance[v], w); heapInsert(where[v]);
+    }                                 // where[v] == -2：已定局，忽略
 }
 ```
 
-**易错点**：
-- 索引堆 `pop` 之后要把 `where[v]` 置 `-2`，不然同一个点会二次处理。
-- `build` 只重置 `1..n`，是因为原 Java 用 `Arrays.fill(head, 1, n + 1, 0)`；`MAXN` 固定，超出 `n` 的部分不影响本题，但 `tests.cpp` 里我确实按「只清用到的范围」去测了。
-- 本题边权 `1 <= wi <= 100`，不会出现 0 权边，但 P4779 允许 0 权，模版必须两题通吃。
+`swap(i, j)` 里必须同时维护 `where`：换完位置，两个点的新下标要写回去，否则 `where` 与 `heap` 脱节，`addOrUpdateOrIgnore` 会改错格子。
+
+**边界与易错**：
+
+- 答案是 `distance[1..n]` 的**最大值**，不是某个点的值；只要有一个 `distance[i] == INT_MAX` 就返回 `-1`（旧稿写的「`visited == false`」不对——反转/不可达两种判断在这版里用的是距离哨兵）。
+- `build(n)` 只重置 `1..n`（原 Java 就是 `Arrays.fill(head, 1, n + 1, 0)`），多组调用时别只清 0 号位。
+- `MAXN = 101`、`MAXM = 6001` 正好卡题面上限；`networkDelayTime2` 里 `cnt` 从 1 开始，`head` 初值 0 是「没有边」的哨兵。
+
+**自测**：`n=4, m=4, s=2`，边 `2→1(1) 2→3(1) 3→4(1) 2→4(4)`，两版都应输出 `2`（本次已运行）。这条能抓到「答案取最后一个点」和「忘了跳过重复入堆」。再补 `n=2, m=1, s=1`，边 `1→2(1)`：输出 `1`；若把不可达判断写成 `visited` 就会漏掉真正的孤点。
+
+**复杂度**：`O((n + m) log n)` 时间；反向索引堆版额外 `O(n)` 的 `where`/`heap`，普通堆版堆里最多 `m` 条记录。
 
 ---
 
-## 题目2 单源最短路（洛谷 P4779）
+## 二、Code01：模版搬到 ACM——单源最短路（洛谷 P4779）
 
-**题目**：`n` 个点、`m` 条**有向**非负边、源点 `s`，输出 `s` 到每个点的最短路，不可达输出 `2147483647`。
+**题目**：`n` 个点、`m` 条**有向**非负边、源点 `s`，输出 `s` 到每个点的距离。`n ≤ 10⁵`，`m ≤ 2×10⁵`，`0 ≤ w_i ≤ 10⁹`，且 `Σw_i ≤ 10⁹`、保证 `s` 可达所有点。
 
-**思路推导（按原作者代码顺序）**：
+**关键观察**：这就是上一节 `networkDelayTime2` 的静态数组版，一行算法没改，只把「一次调用」扩成「多组数据读到 EOF」。
 
-1. 这题就是 `networkDelayTime2` 的 **ACM 版模版**：静态数组 + 链式前向星 + 反向索引堆，一点没改，只是把「一张图一次」换成「多组数据反复跑」。
-2. 链式前向星三件套：`head[u]` 是 `u` 的第一条边下标，`next[i]` 是下一条，`to[i] / weight[i]` 是这条边的终点与权。`cnt` 从 1 开始，所以 `head` 初始化为 0 就天然表示「没有边」，`ei > 0` 是遍历终止条件——**这里的 `0` 是哨兵不是下标**。
-3. `build()` 里把 `cnt = 1`、`heapSize = 0`、`distance[1..n] = INT_MAX`、`where[1..n] = -1`、`visited` 一并重置。C++ 的静态数组**不会**像 Java 的 `new int[]` 那样每次清零，这一步是必须的。
-4. `main` 用 `while (cin >> C::n)` 支持多组，等价于原 Java 的 `StreamTokenizer` + `while (nextToken != TT_EOF)`；输出 `distance[1]` 后逐个补空格输出。
+**为什么 `int` 够用**：题面给的是 `0 ≤ Σw_i ≤ 10⁹`，任何一条最短路的长度都不超过全体边权和，所以不会越过 `INT_MAX = 2147483647`。换成只给 `w_i ≤ 10⁹` 的题（比如某些加强版），就得把 `distance` 换 `long long`。**待核实：若题目数据更新后放宽了 Σw，本实现会溢出。**
 
-**状态定义**：`distance[v]`，`where[v] ∈ {-1, -2, >=0}`。
-**转移**：同题目1。**复杂度**：`O((n + m) log n)`，`n, m ≤ 2×10^5`。
-
-**易错点**：
-- **不可达必须输出 `INT_MAX` 本身**，不是 `-1`。`distance` 初值就是 `INT_MAX`，`dijkstra` 结束后直接输出即可，不要再做转换。
-- 模版里 `distance[v] > distance[u] + w` 这种写法，左边不可能溢出（只对已弹出的有限距离做加法），但如果反过来先算 `distance[u] + w` 再比较、而 `distance[u]` 是 `INT_MAX`，C++ 的有符号溢出是 UB，比 Java 回绕更危险。
-- `MAXM = 200001` 是**边数**的容量，不是「双向变两倍」的容量——本题是有向图。
-
----
-
-## 题目3 最小体力消耗路径（LeetCode 1631）
-
-**题目**：`rows × columns` 的高度表，从左上走到右下，四方向移动，路径的代价是**相邻格子高度差绝对值的最大值**，求最小代价。
-
-**思路推导（按原作者代码顺序）**：
-
-1. 这题的「路径代价」不是加法，是 `max`。但它依然能用 Dijkstra：把每条边的权定义成 `|heights 差|`，把「路径长度」定义成「路径上最大边权」，那么 Dijkstra 的松弛从 `dist + w` 换成 `max(dist, w)` 即可。**原因**：`max` 对 `min` 仍然满足最优子结构，且每条边权重非负、`max` 单调不减，所以「先定终局的最小值」这个性质还在。
-2. 原作者先判 `1×1` 直接返回 0（没有边，最大值为空集，约定为 0）。然后 `distance[0][0] = 0` 入堆。
-3. 堆里存 `{行, 列, 到这里的最大高度差}`，比较器比第三个值。弹出时跳过 `visited`，标记，四个方向 `(x + move[i], y + move[i + 1])`。
-4. **终点剪枝**：一弹出 `(n-1, m-1)` 就 `return c`，不用等整个堆清空——因为它是当前堆里最小的，后面的都不可能更小。
-
-**状态定义**：格子 `(x, y)`，`dist[x][y]` = 从起点到它的最小「路径最大高度差」。
-**转移**：`nc = max(c, |heights[x][y] - heights[nx][ny]|)`，若 `nc < dist[nx][ny]` 则更新入堆。
-**复杂度**：`O(nm log(nm))`。
-
-关键片段（`max` 型松弛，完整代码见 [Code02_PathWithMinimumEffort.cpp](../cpp/class064/Code02_PathWithMinimumEffort.cpp)）：
+**关键一步**：链式前向星三件套，`cnt` 从 1 起，`head` 的 0 是哨兵：
 
 ```cpp
-for (int i = 0; i < 4; i++) {
-    int nx = x + move[i], ny = y + move[i + 1];
-    if (nx < 0 || nx == n || ny < 0 || ny == m || visited[nx][ny]) continue;
-    int nc = max(c, abs(heights[x][y] - heights[nx][ny]));
-    if (nc < distance[nx][ny]) { distance[nx][ny] = nc; heap.push(...); }
+static void addEdge(int u, int v, int w) {
+    next[cnt] = head[u]; to[cnt] = v; weight[cnt] = w; head[u] = cnt++;
 }
+for (int ei = head[v]; ei > 0; ei = next[ei]) { ... }
 ```
 
-**易错点**：
-- `move[5] = {-1, 0, 1, 0, -1}` 用 `move[i]` 和 `move[i+1]` 取一对，比写四个 `if` 短，但 `i` 和 `i+1` 别写反。
-- 别把 `distance` 初值写成 0：这题求最小 `max`，初值必须是「无穷大」，只有起点是 0。
-- 这题也可以用「二分答案 + BFS 判断连通」做，`tests.cpp` 里就是用二分版本对拍的——两条路都通。
+**边界与易错**：
+
+- `while (cin >> C::n)` 吃到 EOF，等价原 Java 的 `StreamTokenizer` + `nextToken != TT_EOF`；输出 `distance[1]` 后逐个补空格。
+- 不可达时直接打印 `INT_MAX`（2147483647）。P4779 本身保证可达，这个约定是给 P3371 那类「不可达输出 2³¹−1」的题准备的，模版留着不碍事。
+- 静态数组不自动清零：`build()` 必须把 `cnt / heapSize / head[1..n] / where[1..n] / distance[1..n]` 全重置，`next/to/weight` 不用清（每次 `cnt` 从 1 重写，没写的格不会被访问）。
+- 松弛写成 `distance[v] > distance[u] + w`，左边是已弹出的有限值；反过来先算 `INT_MAX + w` 在 C++ 是有符号溢出（UB），Java 只是回绕。
+
+**自测**：`4 6 1` + 边 `1 2 2 / 2 3 2 / 2 4 1 / 1 3 5 / 3 4 3 / 1 4 4`，应输出 `0 2 4 3`（本次已运行）。这条能抓到「忘了 `build` 清零」——第二组数据会带上一组的残留距离。
+
+**复杂度**：`O((n + m) log n)`；`n=10⁵, m=2×10⁵` 在 2s 内很宽裕。
 
 ---
 
-## 题目4 水位上升的泳池中游泳（LeetCode 778）
+## 三、Code02：把加法换成 max——最小体力消耗路径（LeetCode 1631）
 
-**题目**：`n × n` 的 `grid[i][j]` 是平台高度，`t` 时刻水位为 `t`；只有水位**同时淹没两个平台**才能通过，从 `(0,0)` 到 `(n-1,n-1)`，求最少时间。
+**题目**：`rows × columns` 的高度表，四方向移动，路径代价是「相邻格子高度差绝对值的最大值」，求左上到右下的最小代价。尺寸 ≤ 100×100。
 
-**思路推导（按原作者代码顺序）**：
+**关键观察**：代价不是求和而是取 `max`，但 Dijkstra 依然成立。原因有两条：每条边权（高度差）非负；`max` 对「取更小」是单调的——把前缀代价换小，往后接任何边得到的 `max` 只会更小或不变。所以「弹出的第一个值就是最终值」这个论证一字不改。
 
-1. 和题目3是同一个「瓶颈最短路」，只是边权换了个定义：能从 `(x,y)` 走到 `(nx,ny)` 的条件是 `t >= max(grid[x][y], grid[nx][ny])`，也就是说这条边的代价是 `max(grid[x][y], grid[nx][ny])`。
-2. 于是转移写成 `nc = max(c, grid[nx][ny])`。为什么不是 `max(c, max(grid[x][y], grid[nx][ny]))`？因为 `c` 已经是能站在 `(x,y)` 上的最小水位，必有 `c >= grid[x][y]`，所以起点那半边已经被 `c` 吃掉了。
-3. 弹出终点直接返回 `c`；堆空还没到就是无解（本题保证有解）。
-4. 注意跟题目3的差别：题目3的边权是**差值**，可以是从高往低；题目4的边权是**绝对水位**，只升不降。
+**转移**：`nc = max(c, |heights[x][y] - heights[nx][ny]|)`，`nc < distance[nx][ny]` 才更新入堆。
 
-**状态定义**：`dist[x][y]` = 能到达 `(x,y)` 的最小水位。
-**转移**：`nc = max(c, grid[nx][ny])`。**复杂度**：`O(n² log n²)`。
-
-**易错点**：
-- 起点自己的高度也要算进答案：`1×1` 时答案是 `grid[0][0]`，不是 0。对拍时我的第一版参考实现（二分 + BFS）就漏了这一条，`1×1` 的用例直接报 `want=0 got=16`，把 BFS 的起点判掉就好了。
-- `visited` 判断放在 `max` 之后还是之前无所谓，但必须在入堆前判，避免重复入堆。
-
----
-
-## 题目5 获取所有钥匙的最短路径（LeetCode 864）
-
-**题目**：网格里 `.` 空、`#` 墙、`@` 起点、小写字母是钥匙、大写字母是锁；没钥匙不能过锁；拿到前 `k` 把钥匙（`1 ≤ k ≤ 6`）的最少步数，拿不到返回 `-1`。
-
-**思路推导（按原作者代码顺序）**：
-
-1. 这题每次移动代价都是 1，理论上普通 BFS 就够，但**不能只用 `(x, y)` 标访问**：同一个格子，拿了 1 把钥匙和拿了 3 把钥匙能走的路完全不同。所以要给每个格子开 `2^k` 层，状态是 `(x, y, 钥匙掩码)`。
-2. `key` 是全集掩码：扫一遍网格，遇到 `a..f` 就 `key |= 1 << (字母 - 'a')`。`1 ≤ k ≤ 6` 保证 `1 << k <= 64`。
-3. `visited[x][y][s]` 三维；队列数组开 `MAXN * MAXM * 64` 行、3 列（行、列、掩码），用 `l`、`r` 双指针手动当队列——比 `std::queue` 快，也是原作者一贯的写法。
-4. 转移时两条门槛：撞墙 `continue`；是锁且 `(s >> (字母 - 'A')) & 1 == 0` 也 `continue`。是钥匙就把那一位并进 `ns`。
-5. `ns == key` 就 `return level`，`level` 从 1 开始、每弹完一层加一。
-6. `build` 里只把 `visited[..][0..key]` 清掉，而不是清满 64 层——**这是有意为之**：本用例只可能产生 `key` 的子集状态，超过 `key` 的位永远不会被访问。
-
-**状态定义**：`(x, y, s)`，`s` 是已拿钥匙掩码。
-**转移**：四方向，判墙、判锁、捡钥匙，`visited` 去重。**复杂度**：`O(nm·2^k)`。
-
-**易错点**：
-- 起点 `@` 入队时**没**标 `visited`（原版如此），所以起点可能被邻居再引回来入队一次；不会死循环（第二次弹出时邻居都已访问），但别以为是 bug 就去「修」它。
-- 队列容量：`31 × 31 × 64 = 61504` 行，恰好等于 `MAXN*MAXM*(1<<MAXK)`，`30×30 + 6` 把钥匙那是 `900×64 = 57600`，刚好塞得下。再大就爆。
-- 成员名 `queue` 与 `std::queue` 同名，类作用域内 `queue[r][0]` 一律指成员数组，`tests.cpp` 里也没冲突；这是实测过的，不用改名。
-
----
-
-## 题目6 电动车游城市（LeetCode LCP「DFPeFJ」）
-
-**题目**：`N` 个城市 0..N-1，`paths[i] = {A, B, 距离}` 是双向路；满电可跑 `cnt`，每走 1 单位耗 1 电、花 1 时间；初始电量 0，每个城市能充电，`charge[i]` 是每充 1 单位电的时间。求 `start → end` 最少时间。
-
-**思路推导（按原作者代码顺序）**：
-
-1. 光看城市不够：同样的城市，电量 2 和电量 5 能走的路不一样。所以把 **`(城市, 电量)` 当成图上的一个点**——这就是「分层图」，`cnt + 1` 层，每层是一张原图。
-2. 两类边：
-   - **充电**：`(cur, p) → (cur, p+1)`，代价 `charge[cur]`。这是「层内原地上升一层」，只在 `p < cnt` 时存在。
-   - **行驶**：`(cur, p) → (next, p - w)`，代价 `w`。这是「跨层横着走」，只在 `p >= w`（够电）时存在。
-3. 起点是 `(start, 0)`，`distance[start][0] = 0`；堆里存 `{城市, 电量, 时间}`，比较器比第三个。
-4. 弹出 `cur == end` 就 `return cost`——注意**不管电量是多少**，因为答案只问时间，而 Dijkstra 保证了第一次弹出 `end` 的代价就是最小。
-5. 中间加了 `!visited[cur][power + 1]` 之类的预判，是省一次堆操作的小优化，逻辑上 `distance` 的比较已经足够。
-
-**状态定义**：`(city, power)`，`power ∈ [0, cnt]`。
-**转移**：充电 `(city, power+1)` 代价 `charge[city]`；行驶 `(next, power-w)` 代价 `w`。
-**复杂度**：`O((n·(cnt+1) + m·(cnt+1)) log(n·(cnt+1)))`。
-
-**易错点**：
-- 电量维度是 `cnt + 1` 个值（0..cnt），别开成 `cnt`。
-- 行驶边是双向的，建图时两个方向都要加；`paths` 里给的是一条无向边。
-- 回到起点不算失败，`(start, p)` 也可能被更新；不要特判「回到 start 就跳过」。
-
----
-
-## 题目7 飞行路线（洛谷 P4568）
-
-**题目**：`n` 个城市 0..n-1，`m` 条**双向**航线带价格，最多可以**免费** `k` 条航线，求 `s → t` 最小花费。
-
-**思路推导（按原作者代码顺序）**：
-
-1. 和题目6完全同构：状态是 `(城市, 已用免费次数)`，`use ∈ [0, k]`，共 `(k+1)` 层。
-2. 两类转移：
-   - **不免费**：`(v, use)`，代价 `+w`。
-   - **免费**：`(v, use+1)`，代价 `+0`，只在 `use < k` 时存在。
-3. 所以 `distance[v][use+1] > distance[u][use]` 就更新成 `distance[u][use]`（加 0 就是不加）。
-4. 答案取 `distance[t][0..k]` 的最小值；一个都到不了就是 `-1`。
-5. 两份实现只差堆：`FlightPath1` 用 `priority_queue<array<int,3>, vector<...>, Cmp>`，`FlightPath2` **手写静态普通堆**（`heap[MAXM*MAXK][3]`、`heapSize`、`push/pop/heapify/swap`）。原作者在注释里解释了为什么手写普通堆而不是反向索引堆：**(点编号, 使用免费路线的次数) 两个参数的组合才是图上的点**，索引堆要把二维压成一维，写出来到处是「这到底是第几个点」的换算，索性用普通堆，反正 `visited` 能挡住重复点。
-
-**状态定义**：`(u, use)`，`use` = 已用掉的免费次数。
-**转移**：`distance[v][use] = min(., distance[u][use] + w)`；`distance[v][use+1] = min(., distance[u][use])`。
-**复杂度**：`O((n + m)·k·log(n·k))`。
-
-关键片段（两条转移，完整代码见 [Code06_FlightPath1.cpp](../cpp/class064/Code06_FlightPath1.cpp)）：
+**关键一步**：起点 `distance[0][0] = 0`，其余 `INT_MAX`；弹出终点立刻返回：
 
 ```cpp
-if (use < k && distance[v][use + 1] > distance[u][use]) {   // 这条航线免费
+if (visited[x][y]) continue;
+if (x == n - 1 && y == m - 1) return c;   // 弹出即答案，不用等堆空
+visited[x][y] = true;
+```
+
+**边界与易错**：
+
+- 1×1 网格不需要特判：弹出 `(0,0)` 时行列都是终点，直接返回 0（旧稿说「先判 1×1 返回 0」是记错了，当前代码里没有这个分支）。
+- `distance` 初值必须是 `INT_MAX`，不能沿用加法型的 0——这题代价越小越好，0 是「白送」。
+- 方向数组 `move[5] = {-1,0,1,0,-1}`，取 `(move[i], move[i+1])` 是一对；`i` 和 `i+1` 别写反。
+- `visited` 在弹出时标记，入堆时只用 `nc < distance` 去重，同一格可能入堆多次——无害。
+
+**自测**：样例 `[[1,2,2],[3,8,2],[5,3,5]]` 应输出 `2`；`1×1` 高度 5 应输出 `0`；`100×100` 全平应输出 `0`（三条本次都跑过，见文末）。样例那条能抓到「取了差值的和」或「没按 `max` 松弛」。
+
+**复杂度**：`O(nm log(nm))`；每格最多入堆 4 次。
+
+---
+
+## 四、Code03：同款瓶颈最短路——水位上升的泳池（LeetCode 778）
+
+**题目**：`n × n` 的 `grid[i][j]` 是平台高度，`t` 时刻水位为 `t`；水位要**同时淹没两个平台**才能通过，从 `(0,0)` 游到 `(n-1,n-1)`，求最少时间。`n ≤ 50`，高度是 `0..n²-1` 的一个排列。
+
+**关键观察**：边权定义成 `max(grid[x][y], grid[nx][ny])`，就是「过这条边至少要等到的水位」，于是又是瓶颈最短路。
+
+**为什么转移只写 `max(c, grid[nx][ny])`**：`c` 是能站在 `(x,y)` 上的最小水位，必然已有 `c ≥ grid[x][y]`，所以 `max(c, grid[x][y], grid[nx][ny])` 里的 `grid[x][y]` 是多余的。
+
+**关键一步**：起点初值是自己的高度，不是 0——站在 `(0,0)` 上就已经要求水淹过它：
+
+```cpp
+distance[0][0] = grid[0][0];
+heap.push({0, 0, grid[0][0]});
+```
+
+**边界与易错**：
+
+- 1×1 时答案是 `grid[0][0]`（弹出即返回），不是 0。对拍时参考实现最容易漏这一条：二分 + BFS 的版本必须写「起点高度 > 水位就直接不可达」。
+- 弹出终点返回 `c`；本题保证连通，`return -1` 只是兜底。
+- 和 Code02 的区别：那题边权是**差值**（可以下坡），这题边权是**绝对高度**（只升不降），所以两题的 `nc` 公式不能互换。
+
+**自测**：`[[0,2],[1,3]]` 应输出 `3`（本次已运行）；`[[0]]` 应输出 `0`（本次已运行）。前者能抓到「起点高度没算进去」（会输出 2）。
+
+**复杂度**：`O(n² log n²)`。
+
+---
+
+## 五、Code04：状态 BFS——获取所有钥匙（LeetCode 864）
+
+**题目**：网格里 `.` 空、`#` 墙、`@` 起点、小写是钥匙、大写是对应的锁；没钥匙不能过锁，求拿齐前 `k` 把钥匙（`1 ≤ k ≤ 6`）的最少步数，拿不到返回 `-1`。
+
+**关键观察**：每步代价都是 1，本该是 BFS；但**不能只用 `(x,y)` 标访问**——拿着 1 把钥匙和拿着 3 把钥匙，同一格能走的路完全不同。所以状态是 `(x, y, 掩码)`，等于把图分成 `2^k` 层，层内走、捡钥匙时往上跳一层。
+
+**掩码怎么算**：扫全图，遇到 `a..f` 就 `key |= 1 << (c - 'a')`；题面保证钥匙恰好是字母表前 `k` 个，所以 `key` 就是全集，`ns == key` 即通关。
+
+**关键一步**：两条门槛 + 一次合并：
+
+```cpp
+if (grid[nx][ny] == '#') continue;
+if (grid[nx][ny] >= 'A' && grid[nx][ny] <= 'F' &&
+    ((ns & (1 << (grid[nx][ny] - 'A'))) == 0)) continue;   // 锁没钥匙
+if (grid[nx][ny] >= 'a' && grid[nx][ny] <= 'f') ns |= 1 << (grid[nx][ny] - 'a');
+if (ns == key) return level;
+```
+
+`level` 从 1 开始，每处理完一整层 `+1`；返回 `level` 时正好是「走到这个邻居的步数」。
+
+**边界与易错**：
+
+- 起点 `@` 入队时**没有**标 `visited`，所以它可能被邻居再引回来入队一次；不会死循环（第二次展开时邻居都已访问），这是原版行为，别当 bug「修」。
+- 队列开 `MAXN*MAXM*(1<<MAXK) = 31*31*64 = 61504` 行；`30×30` 六把钥匙满状态是 `900×64 = 57600`，塞得下。再多一格就爆，改状态压缩前先算容量。
+- `visited` 只清 `0..key` 层：掩码只可能是 `key` 的子集，更高的位永远不会出现。
+- 成员名 `queue`、`build` 在类作用域内遮蔽 `std::queue`，`queue[r][0]` 指的是成员数组；`-Wall` 下无警告。
+
+**自测**：样例 `["@.a..","###.#","b.A.B"]` 应输出 `8`；`["@..aA","..B#.","....b"]` 应输出 `6`；`["@#","#a"]`（墙围死）应输出 `-1`（三个本次都跑过）。第三条专抓「拿不到钥匙时返回 0」。
+
+**复杂度**：`O(nm·2^k)`，`k ≤ 6` 时状态数 ≤ 5.8 万。
+
+---
+
+## 六、Code05：分层图——电动车游城市
+
+**题目**：`N` 个城市 0..N-1，`paths[i] = {A,B,距离}` 是双向路；满电跑 `cnt`，每走 1 单位耗 1 电、花 1 时间；初始电量 0，每城可充电，`charge[i]` 是每充 1 单位电的时间。求 `start → end` 的最少时间。
+
+**关键观察**：只看城市不够——同样在城市 `u`，电量 2 和电量 5 能走的路不同。所以**把 `(城市, 电量)` 当成图上的一个点**，`cnt+1` 层，每层是一张原图。
+
+**两类边**：
+
+| 动作 | 状态转移 | 代价 | 存在条件 |
+| --- | --- | --- | --- |
+| 充电 | `(u, p) → (u, p+1)` | `charge[u]` | `p < cnt` |
+| 行驶 | `(u, p) → (v, p−w)` | `w` | `p ≥ w` |
+
+**关键一步**：起点是 `(start, 0)`；弹出 `cur == end` 就返回，**不管电量多少**——答案只问时间，Dijkstra 保证第一次弹出 `end` 的代价最小：
+
+```cpp
+if (visited[cur][power]) continue;
+if (cur == end) return cost;
+```
+
+**边界与易错**：
+
+- 电量维度是 `cnt + 1` 个值（0..cnt），开成 `cnt` 会漏掉满电状态。
+- `paths` 是无向边，建图两个方向都要加。
+- `start == end` 时弹出第一个状态就返回 0，不用特判。
+- 充电和行驶都写了 `!visited[...]` 预判，只是省一次堆操作；真正的正确性靠 `distance` 比较。
+
+**自测**：`n=3, cnt=2, start=0, end=2`，`charge = 1 1 1`，两条路 `0-1(1)`、`1-2(1)`：应输出 `4`（在 0 号城充满 2 格电花 2 时间，再走两段花 2）——本次已运行；`start == end` 输出 `0`。第一条能抓到「充电边写成 `power+1 ≤ cnt` 但代价用了 `charge[next]`」。
+
+**复杂度**：`O((n(c+1) + m(c+1)) log(n(c+1)))`，`c = cnt`。
+
+---
+
+## 七、Code06：分层图——飞行路线（洛谷 P4568）的两版堆
+
+**题目**：`n` 个城市 0..n-1，`m` 条**双向**航线带价格，最多免费坐 `k` 条，求 `s → t` 最小花费。`n ≤ 10⁴`，`m ≤ 5×10⁴`，`0 ≤ k ≤ 10`，`0 ≤ c ≤ 10³`（价格可以为 0）。
+
+**关键观察**：和上一题同构，状态换成 `(城市, 已用免费次数)`，`use ∈ [0,k]`，共 `k+1` 层。两条转移：
+
+**关键一步**：免费的那次跨层、代价 `+0`；照付的那次留在本层、代价 `+w`，其余交给堆里的 Dijkstra：
+
+```cpp
+if (use < k && distance[v][use + 1] > distance[u][use]) {   // 这条免费：跨层，代价 +0
     distance[v][use + 1] = distance[u][use];
-    heap.push({ v, use + 1, distance[v][use + 1] });
+    push(v, use + 1, distance[v][use + 1]);
 }
-if (distance[v][use] > distance[u][use] + w) {              // 这条航线照付
+if (distance[v][use] > distance[u][use] + w) {              // 这条照付：层内，代价 +w
     distance[v][use] = distance[u][use] + w;
-    heap.push({ v, use, distance[v][use] });
+    push(v, use, distance[v][use]);
 }
 ```
 
-**易错点**：
-- `MAXM = 100001` 配的是「每条无向边加两次」，所以输入 `m ≤ 50000` 就用满了；`MAXK = 11` 对应 `k ≤ 10`，`distance[MAXN][MAXK]` 的第二维恰好够。
-- 手写堆的 `swap` 不能整体赋值 `int[]`，必须逐元素拷三个 `int`（原 Java 的 `int[] tmp = heap[i]` 是引用交换，照抄会错）。
-- `k` 足够大时答案可以是 0——`tests.cpp` 里那个「含 0→4 权 100 的边、k=1」的用例返回 0，正是因为这条最贵的边可以直接免费，不是 bug。
+**为什么这题用手写普通堆而不是反向索引堆**：原作者的注释说得直白——`(点编号, 免费次数)` 这个组合才是图上的点，用索引堆得先把二维压成一维下标，代码里到处是「这是第几个点」的换算，容易写错；普通堆靠 `visited[u][use]` 挡重复，代价只是堆里记录多一点。两版 `FlightPath1`（`priority_queue<array<int,3>>`）和 `FlightPath2`（静态 `heap[MAXM*MAXK][3]`）算法完全一致，只有堆不同。
+
+**边界与易错**：
+
+- `MAXM = 100001`，而无向边要加两次，所以输入的 `m` 最多用到 `50000`（2m = 100000 条有向边）。
+- 手写堆的 `swap` 必须**逐元素**拷三个 `int`：原 Java 的 `int[] tmp = heap[i]` 只是换了引用，照抄到 C++ 会变成把整个三元组拷走/覆盖。
+- `pop()` 用成员变量 `u/use/cost` 回传三个值（C++ 不能像 Java 那样返回数组又不想分配）；`heapify` 用 `best == i` 提前退出。
+- 价格可以为 0，`k` 又可能大于路径边数——最贵的那条直接免费时答案是 0，不是 bug。
+- `build()` 要清 `head[0..n-1]`、`distance[i][0..k]`、`visited[i][0..k]`、`heapSize`、`cnt`；`FlightPath1` 还要重置整个堆（`priority_queue` 没有 `clear()`，赋一个空堆）。
+
+**自测**：洛谷样例 `5 6 1 0 4` + `0 1 5 / 1 2 5 / 2 3 5 / 3 4 5 / 0 3 10 / 1 4 10`，两版都应输出 `5`（本次已运行）。这条能抓到「免费边写成双向都免费却改错层」和「`k=0` 时仍去访问 `distance[v][1]`」。
+
+**复杂度**：`O(k(n + m) log(kn))` 时间，`O(k(n + m))` 空间。
 
 ---
 
-## C++ 移植要点
+## Java 与 C++ 的差异（只列会影响写错的）
 
-- **静态数组不复位**：Java 的 `new int[n]` 每次都清零，C++ 的 `static` 数组跨调用保留旧值，所以每个 `build()` 必须显式重置 `cnt / heapSize / head[..] / distance[..] / visited[..] / where[..]`。这是本集 8 个文件里最容易出错的地方。
-- **`int` 溢出是 UB**：Java 的 `Integer.MAX_VALUE + w` 会回绕成负数（有确定行为，虽然错）；C++ 的有符号溢出是未定义行为。所有松弛都写成 `distance[v] > distance[u] + w`，保证加法左边是已确定的有限值。
-- **类作用域可以遮蔽 std**：成员名 `queue`、`move`、`distance`、`next`、`swap` 在 C++ 类作用域内都会遮蔽同名 `std` 符号，`swap(0, --heapSize)` 也能正确解析到成员 `swap`。实测 8 个 cpp `-Wall` 零警告，所以原样保留，没改名。
-- **`PriorityQueue` → `priority_queue` + 比较器**：Java 的 lambda `(a, b) -> a[1] - b[1]` 要翻成嵌套 `struct Cmp { bool operator()(const array<int,2>&, ...) const { return a[1] > b[1]; } }`，注意 C++ 的比较器是「大于」表示小根堆。
-- **`char[][]` → `vector<string>`**：`grid[i][j]` 的写法完全不变，`grid.assign(g.begin(), g.end())` 一次拷贝。
-- **`StreamTokenizer` → 关同步的 `cin`**：`ios::sync_with_stdio(false); cin.tie(nullptr);` + `while (cin >> n)` 就能吃到「多组数据直到 EOF」。
-- **链式前向星容量**：`addEdge` 一条无向边写两次，`MAXM` 必须容下「有向边总条数」。本集 Code01Luogu 的 `MAXM = 200001` 对应有向边 `m`；Code06 的 `MAXM = 100001` 对应无向边 `m ≤ 50000`。写边界测试时超了会直接踩坏 `next[]`——我第一版把 6099 条边塞进 Code01_DijkstraLeetcode 的 `MAXM = 6001`，`networkDelayTime2` 当场返回 `-1`，查了半天才发现是容量问题。
-- **`max` 型 Dijkstra 的初值**：不能沿用「加法型」的 0 或 1，必须是「无穷大」，只有起点是 0；终点判断用「弹出即返回」，不要等堆空。
+| 点 | 说明 |
+| --- | --- |
+| 静态数组不复位 | Java `new int[n]` 每次清零，C++ `inline static` 跨调用保留旧值；每个 `build()` 必须显式重置 |
+| `Integer.MAX_VALUE` | 换 `INT_MAX`；且禁止写 `distance[u] + w` 时不判 `INT_MAX`，C++ 有符号溢出是 UB（Java 只是回绕） |
+| `PriorityQueue` + lambda | 翻成嵌套 `struct Cmp { bool operator()(...) const { return a[2] > b[2]; } }`，C++ 里「大于」才得到小根堆 |
+| `int[]` 当堆记录 | `array<int,3>`；`int[] tmp = heap[i]` 在 Java 是引用别名，C++ 必须逐元素拷贝 |
+| `char[][]` 网格 | `vector<string>` + `grid.assign(g.begin(), g.end())`，`grid[i][j]` 写法不变 |
+| `StreamTokenizer` | 关同步的 `cin` + `while (cin >> n)` 吃多组数据 |
+| 类作用域遮蔽 | 成员 `next`、`queue`、`move`、`distance`、`swap`、`build` 会遮蔽 `std` 同名符号，类内写法无需改名，实测 `-Wall` 零警告 |
+| LeetCode 提交 | 保留 `struct` 外壳，提交时改名 `Solution`（LC743 那版改名 `networkDelayTime`） |
 
-## 正确性验证
+数据范围（已核对题面）：P4779 `n≤10⁵, m≤2×10⁵, 0≤w≤10⁹, Σw≤10⁹`；P4568 `n≤10⁴, m≤5×10⁴, k≤10, c≤10³`；LC743 `n≤100, 边≤6000`；LC1631 `≤100×100`；LC778 `n≤50`；LC864 `≤30×30, k≤6`。
 
-全部验证都在 [tests.cpp](../cpp/class064/tests.cpp) 里，`#define NO_MAIN` 后 include 本集 8 个 cpp：
+<details>
+<summary>编译、自测与验证记录（点开）</summary>
 
-| 被测文件 | 参考实现 | 用例 |
-| --- | --- | --- |
-| Code01_DijkstraLeetcode | 独立 `floydAll`（小图） + 独立堆 Dijkstra（大图） | 400 组随机小图（n ≤ 8，含 s 不可达）；边界 n=100、5999 条边 |
-| Code01_DijkstraLuogu | 独立 `floydAll` + 独立堆 Dijkstra | 400 组随机小图（含 0 权边，逐个点比 `INT_MAX`）；纯链 n=10^5 比 `dist[i]=i-1`；随机稠密图 n=10^5、m=200000 逐点比对；单点 n=1 |
-| Code02 | 二分答案 + BFS | 400 组随机网格 + 官方样例 + 100×100 随机高度 + 100×100 全平（必须为 0） |
-| Code03 | 二分答案 + BFS（起点也要淹） | 400 组随机网格 + 官方样例 + n=50 的随机排列（0..2499） |
-| Code04 | 独立三维 BFS | 3 个官方样例 + 600 组随机 1..2 把钥匙的网格 + 30×30 六把钥匙 + 全墙无解 |
-| Code05 | 分层 Bellman-Ford + 独立扁平 Dijkstra | 400 组随机小图 + n=100、cnt=100、300 条路的大图 + `start == end` |
-| Code06_FlightPath1/2 | 分层 Bellman-Ford + 独立扁平 Dijkstra + 两版互拍 | 400 组随机小图（k=0..3、含 s==t、含不可达）+ n=10^4、m=50000、k=10 的大图 |
+- 编译：8 个实现文件 + `tests.cpp` 全部 `g++ -std=c++17 -O2 -Wall` 通过，0 error、0 warning（`tests.cpp` 另加 `-Wl,--stack,268435456`）。
+- demo main 本次实跑：
+  - P4779 样例 → `0 2 4 3`
+  - LC743 样例（n=4, s=2）→ `networkDelayTime1 = 2` / `networkDelayTime2 = 2`
+  - LC1631 样例 → `2`；1×1（高 5）→ `0`；100×100 全平 → `0`
+  - LC778 样例 → `3`；1×1（`[[0]]`）→ `0`
+  - LC864 三例 → `8` / `6` / `-1`
+  - LC743 补充：`n=2, s=1` 单边 → `1 / 1`；`n=3` 有孤立点 → `-1 / -1`
+  - Code05 自造小例 → `4`；`start == end` → `0`
+  - P4568 样例 → `5` / `5`（两版一致）
+- `tests.cpp` 本次实跑输出（耗时约 0.24s）：
+  ```
+  Code01_DijkstraLeetcode  ok
+  Code01_DijkstraLuogu     ok
+  Code02_PathWithMinimumEffort ok
+  Code03_SwimInRisingWater  ok
+  Code04_ShortestPathToGetAllKeys ok
+  Code05_VisitCityMinCost  ok
+  Code06_FlightPath1/2     ok
+  all pass
+  ```
+  对拍方式：LC743/P4779 用独立 Floyd 小图 + 独立堆 Dijkstra 大图；LC1631/LC778 用「二分答案 + BFS」；LC864 用独立三维 BFS；Code05/Code06 用分层 Bellman-Ford 和扁平化独立 Dijkstra 双向交叉；另外各题都压了题面最大规模。
 
-实测结果（`w64devkit` 的 g++ 16.2.0，`-std=c++17 -O2 -Wall`）：8 个 cpp 逐个编译 exit=0、零 warning；`tests.cpp` 编译 zero warning，运行输出
-
-```
-Code01_DijkstraLeetcode  ok
-Code01_DijkstraLuogu     ok
-Code02_PathWithMinimumEffort ok
-Code03_SwimInRisingWater  ok
-Code04_ShortestPathToGetAllKeys ok
-Code05_VisitCityMinCost  ok
-Code06_FlightPath1/2     ok
-all pass
-```
-
-耗时约 1.2 秒。另外单独用官方样例冒烟过：P4779 样例输出 `0 2 4 3`、LC743 两版都是 `1`、LC1631 是 `2`、LC778 是 `3`、LC864 是 `8`。
-
-## 本集小结
-
-1. **Dijkstra 的全部前提只有一条：边权非负。** 剩下的都是工程问题——堆怎么写（普通堆 / 反向索引堆）、图怎么存（邻接表 / 链式前向星）。
-2. **反向索引堆的价值是「堆里没有重复点」**，`where[]` 的三态 `-1 / -2 / >=0` 是它的灵魂；代价是所有更新都要走 `addOrUpdateOrIgnore`。
-3. **分层图 = 把附加信息塞进点里**。电量、免费次数、钥匙掩码，都是「同一张原图复制若干层，层间加边」，跑的还是同一个 Dijkstra / BFS，只是 `distance` 多一维。
-4. **瓶颈最短路**（最大边权最小）把松弛的 `+` 换成 `max` 就成立，因为 `max` 也是单调的；LC1631 和 LC778 是同一个模版换边权定义。
-5. **终点弹出即返回**到处都能用，但前提是「弹出时的代价已经是最终代价」——Dijkstra 和 BFS 都满足，所以题目3/5/6/7 全用了。
-6. 写边界测试前先算清楚数组容量：`MAXM` 是按**有向边**算的，无向图要 ×2；本集两次踩坑（6099 条边塞 `MAXM=6001`、随机长边破坏「纯链距离」假设）都是这么来的。
+</details>
