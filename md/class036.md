@@ -1,325 +1,572 @@
 # 036【必备】二叉树高频题目-上-不含树型dp
 
+> 视频：[算法讲解036（B站 · 左程云）](https://www.bilibili.com/video/BV1Rp4y1g7ys)
+
 > **适用范围**：A · 考研机试 / 蓝桥 B 组省赛 — 语言、链表、栈队列、二叉树、排序、位运算、递归、前缀和一类的基础课，机试和蓝桥 B 组都直接考
 
-本集是「二叉树高频题」的上半场，全是**不涉及树型 dp** 的题：层序、锯齿层序、最大特殊宽度、最大/最小深度、序列化与反序列化、先序+中序建树、完全二叉树判定、完全二叉树节点个数。核心套路只有两个：**按层 BFS（一次处理一层）** 和 **递归套递归 / 递归带区间参数**。
+**本集解决什么**
 
-## 文件索引
+二叉树高频题的上半场，全是**不碰树型 dp** 的题：层序、锯齿层序、最大特殊宽度、最大/最小深度、两种序列化、先序+中序建树、完全二叉树判定、完全二叉树节点个数。
 
-| 题目 | 平台 / 题号 | C++ 文件 | 输入输出 |
-| --- | --- | --- | --- |
-| 二叉树的层序遍历 | LeetCode 102 | [Code01_LevelOrderTraversal.cpp](../cpp/class036/Code01_LevelOrderTraversal.cpp) | LeetCode 模式（函数） |
-| 二叉树的锯齿形层序遍历 | LeetCode 103 | [Code02_ZigzagLevelOrderTraversal.cpp](../cpp/class036/Code02_ZigzagLevelOrderTraversal.cpp) | LeetCode 模式（函数） |
-| 二叉树的最大特殊宽度（java 版） | LeetCode 662 | [Code03_WidthOfBinaryTree1.cpp](../cpp/class036/Code03_WidthOfBinaryTree1.cpp) | LeetCode 模式（函数） |
-| 二叉树的最大特殊宽度（C++ 版对照） | LeetCode 662 | [Code03_WidthOfBinaryTree2.cpp](../cpp/class036/Code03_WidthOfBinaryTree2.cpp) | LeetCode 模式（函数） |
-| 二叉树的最大、最小深度 | LeetCode 104 / 111 | [Code04_DepthOfBinaryTree.cpp](../cpp/class036/Code04_DepthOfBinaryTree.cpp) | LeetCode 模式（函数） |
-| 先序序列化与反序列化 | LeetCode 297 | [Code05_PreorderSerializeAndDeserialize.cpp](../cpp/class036/Code05_PreorderSerializeAndDeserialize.cpp) | LeetCode 模式（Codec 类） |
-| 按层序列化与反序列化 | LeetCode 297 | [Code06_LevelorderSerializeAndDeserialize.cpp](../cpp/class036/Code06_LevelorderSerializeAndDeserialize.cpp) | LeetCode 模式（Codec 类） |
-| 先序与中序构造二叉树 | LeetCode 105 | [Code07_PreorderInorderBuildBinaryTree.cpp](../cpp/class036/Code07_PreorderInorderBuildBinaryTree.cpp) | LeetCode 模式（函数） |
-| 验证完全二叉树 | LeetCode 958 | [Code08_CompletenessOfBinaryTree.cpp](../cpp/class036/Code08_CompletenessOfBinaryTree.cpp) | LeetCode 模式（函数） |
-| 完全二叉树的节点个数 | LeetCode 222 | [Code09_CountCompleteTreeNodes.cpp](../cpp/class036/Code09_CountCompleteTreeNodes.cpp) | LeetCode 模式（函数） |
+真正要带走的东西只有三样：**一次处理一层的 BFS 模板**、**递归带区间参数**、**用完全二叉树的编号/高度性质把 O(n) 压到 O(log²n)**。
 
-本集全部是 LeetCode 模式，原 java 里没有 `main` 读输入，因此每个 cpp 的 `main` 只是自测样例；提交时把类名改成 `Solution`，方法名按题面改。
+**先学什么**
+
+PPT 原话：
+
+> 讲解013-队列用数组实现、讲解017~018-二叉树入门内容
+
+对应到课程：[013 队列和栈-链表、数组实现](../notes/class013.html)、[017 二叉树及其三种序的递归实现](../notes/class017.html)、[018 二叉树遍历的非递归实现和复杂度分析](../notes/class018.html)。
+
+PPT 的「特别说明」也一并记下：这一期和下一期都不含树型 dp；树型 dp 放在【必备】动态规划章节，换根 dp 和 AVL 的左旋右旋放在【扩展】。所以这一集看到「递归」别往 dp 上想，就是纯遍历。
+
+## 题目目录
+
+- [Code01：二叉树的层序遍历](#p1)
+- [Code02：二叉树的锯齿形层序遍历](#p2)
+- [Code03：二叉树的最大特殊宽度（两版）](#p3)
+- [Code04：二叉树的最大、最小深度](#p4)
+- [Code05：先序序列化与反序列化](#p5)
+- [Code06：按层序列化与反序列化](#p6)
+- [Code07：先序与中序构造二叉树](#p7)
+- [Code08：验证完全二叉树](#p8)
+- [Code09：完全二叉树的节点个数](#p9)
+
+**文件**
+
+| 题号 | C++ 文件 | 对应 OJ |
+| --- | --- | --- |
+| Code01 | [Code01_LevelOrderTraversal.cpp](../cpp/class036/Code01_LevelOrderTraversal.cpp) | LeetCode 102 |
+| Code02 | [Code02_ZigzagLevelOrderTraversal.cpp](../cpp/class036/Code02_ZigzagLevelOrderTraversal.cpp) | LeetCode 103 |
+| Code03 | [Code03_WidthOfBinaryTree1.cpp](../cpp/class036/Code03_WidthOfBinaryTree1.cpp)、[Code03_WidthOfBinaryTree2.cpp](../cpp/class036/Code03_WidthOfBinaryTree2.cpp) | LeetCode 662 |
+| Code04 | [Code04_DepthOfBinaryTree.cpp](../cpp/class036/Code04_DepthOfBinaryTree.cpp) | LeetCode 104 / 111 |
+| Code05 | [Code05_PreorderSerializeAndDeserialize.cpp](../cpp/class036/Code05_PreorderSerializeAndDeserialize.cpp) | LeetCode 297 |
+| Code06 | [Code06_LevelorderSerializeAndDeserialize.cpp](../cpp/class036/Code06_LevelorderSerializeAndDeserialize.cpp) | LeetCode 297 |
+| Code07 | [Code07_PreorderInorderBuildBinaryTree.cpp](../cpp/class036/Code07_PreorderInorderBuildBinaryTree.cpp) | LeetCode 105 |
+| Code08 | [Code08_CompletenessOfBinaryTree.cpp](../cpp/class036/Code08_CompletenessOfBinaryTree.cpp) | LeetCode 958 |
+| Code09 | [Code09_CountCompleteTreeNodes.cpp](../cpp/class036/Code09_CountCompleteTreeNodes.cpp) | LeetCode 222 |
+
+全部是 LeetCode 接口题，原 Java 没有读输入的 `main`，每个 cpp 的 `main` 只是自测样例。提交时把最外层结构体改成 `Solution`，方法名按题面改。
 
 ---
 
-## 1. 二叉树的层序遍历（Code01）
+## 一、Code01：二叉树的层序遍历 {#p1}
 
-**题目**：按层从左到右收集节点值，返回 `[[第0层...],[第1层...],...]`。空树返回空。
+**关键观察**
 
-**思路推导**
+按层收集，靠 BFS。但「普通 BFS」和「一次处理一层」是两种写法：前者给每个节点额外记层号，后者在每轮循环开始时数一下队列里还剩多少个，这一批就是同一层。
 
-原作者给了两版，正好代表两种思维方式：
+**状态与不变量**
 
-- `levelOrder1`：普通 BFS，**节点入队时把「它是第几层」一起记下来**。java 里用 `HashMap<TreeNode,Integer>` 做这件事，出队时查表得到层号，`ans.size() == level` 说明这层还没建列表，补一个空列表再 append。这是「用额外信息标层」的写法，逻辑最直白但常数大，作者自己标注「此题不推荐」。
-- `levelOrder2`：**一次处理一层**。队列里只放节点，进入 `while` 时先记下 `size = r - l`，这个 size 就是当前层的节点数；循环正好弹 `size` 个，弹出的节点把自己的孩子压到队尾。这一轮弹完，队列里剩下的恰好全是下一层。
+- 数组队列 `queue[MAXN]` + 双指针 `l`（队头，下一个出队）、`r`（队尾，下一个空位），队列内容恒为区间 `[l, r)`。
+- `levelOrder2` 每轮开头 `size = r - l`，此时队列里**恰好是当前一整层**；循环弹 `size` 个，弹完队列里恰好是下一整层。
 
-状态定义很清楚：`l` 是队头（下一个要出队的下标），`r` 是队尾（下一个空位），区间 `[l, r)` 就是队列内容。这里用**固定数组 + 双指针**模拟队列，而不是 `std::queue`，原因是 `levelOrder2` 需要看「当前队列里有多少个元素」以及批量处理，数组下标比 `queue.size()` 更直接，还避免了每个元素一次堆分配。
+**关键一步**
 
-转移：弹出 `cur = queue[l++]` → `list.push(cur.val)` → 有左孩子就 `queue[r++]` → 有右孩子就 `queue[r++]`。整层弹完后 `ans.push(ans 的当前层)`。
+```cpp
+while (l < r) {
+    int size = r - l;              // 当前层节点数，先固定住
+    vector<int> list;
+    for (int i = 0; i < size; i++) {
+        TreeNode *cur = queue[l++];
+        list.push_back(cur->val);
+        if (cur->left) queue[r++] = cur->left;
+        if (cur->right) queue[r++] = cur->right;
+    }
+    ans.push_back(list);
+}
+```
 
-**复杂度**：时间 O(n)，每个节点进队出队各一次；空间 O(n)，队列最多装一层，宽的时候就是 O(n)。`MAXN = 2001` 对应题目 2000 节点的上限（作者注释原话「如果测试数据量变大了就修改这个值」）。
+`size` 必须在 for 之前取，循环中 `r` 会变大，拿 `r - l` 当条件就变成「一直处理到队列空」。
 
-**易错点**
-- `while (l < r)` 与 `while (!queue.empty())` 是两种不同写法，前者配数组队列，后者配 STL 队列，别混。
-- 判空树要在最外层，否则 `queue[r++] = root` 就把空指针塞进去了。
-- 用数组队列时 `l`、`r` 是静态成员，**每次调用必须重置 `l = r = 0`**，否则上一组数据残留。
+**边界与易错**
+
+- 空树返回空 `vector`，不要返回 `{{}}`。
+- 固定数组容量 `MAXN = 2001`，对应节点数 ≤ 2000；题目数据更大要改这个值。
+- 类里有个同名数组成员 `queue`，`levelOrder1` 里要用 `std::queue` 必须写全名，否则被成员名遮蔽。
+- `levelOrder1` 的 `unordered_map<TreeNode*, int>` 用节点指针当 key，节点生命周期内有效；只适合当理解版，不推荐提交。
+
+**自测**
+
+本次跑了 LeetCode 示例 `[3,9,20,null,null,15,7]`，层序输出三行 `3 / 9 20 / 15 7`；随机 300 轮与「先序 DFS 按深度收集」对拍，另测空树、单节点、2000 节点右链、1023 节点满树，`Code01 ok`。
+
+**复杂度**
+
+时间 O(n)；空间 O(宽)，队列最坏 O(n)。
 
 ---
 
-## 2. 锯齿形层序遍历（Code02）
+## 二、Code02：二叉树的锯齿形层序遍历 {#p2}
 
-**题目**：第 1 层左→右，第 2 层右→左，交替。
+**关键观察**
 
-**思路推导**
+层序结果不变，只是偶数层正着收集、奇数层倒着收集。既然队列里当前层就是连续区间 `[l, r-1]`，倒着收集只要从 `r-1` 往 `l` 走，**不要真的反转数组**。
 
-作者的推导非常干脆：既然 `levelOrder2` 已经能「一次拿到一整层」，那锯齿只需要**在收集这一层时换个遍历方向，完全不用改 BFS 主体**。
+**状态与不变量**
 
-关键观察：当前层在队列里的下标区间就是 `[l, r-1]`，而且这一层的节点**还没有出队**。所以可以在出队之前先按方向扫一遍收值：
+- 与 Code01 相同的数组队列和 `[l, r)` 区间。
+- `reverse` 布尔量：`false` 表示这一层从左到右，`true` 表示从右到左；每层结束翻转。
+- 不变量：收集阶段只读 `[l, r)`，不移动 `l`；扩展阶段才 `l++` 并把孩子放到 `r`。
+
+**关键一步**
 
 ```cpp
 for (int i = reverse ? r - 1 : l, j = reverse ? -1 : 1, k = 0; k < size; i += j, k++) {
-    TreeNode *cur = queue[i];
-    list.push_back(cur->val);
+    list.push_back(queue[i]->val);
 }
+for (int i = 0; i < size; i++) {
+    TreeNode *cur = queue[l++];
+    if (cur->left) queue[r++] = cur->left;
+    if (cur->right) queue[r++] = cur->right;
+}
+reverse = !reverse;
 ```
 
-`i` 是读下标，`j` 是步长（+1 或 -1），`k` 数够 `size` 个就停。这样「收集」和「出队压孩子」分成两个独立循环：先只读不收队，再正常把 `size` 个节点出队并压孩子。顺序绝不能反——出队会移动 `l`，先出队再按区间读就错位了。
+两个循环分开：先按方向读完整层，再统一扩展。合在一起写，`r` 一变，倒序读的边界就乱了。
 
-状态定义：`reverse == false` 表示这一层从左往右，`true` 表示从右往左；每层结束 `reverse = !reverse`。
+**边界与易错**
 
-**复杂度**：时间 O(n)（每个节点被读一次、出队一次），空间 O(n)。
+- 空树返回空。
+- 倒序读的下标是 `r-1 ... l`，不是 `r ... l`（`r` 是空位）。
+- 每层收集和扩展各做 `size` 次，别用 `l < r` 当循环条件。
+- 固定数组 `MAXN = 2001`，与 Code01 同样的容量限制。
 
-**易错点**
-- 先收集后出队，别写成「边出队边收集」。
-- 步长为 -1 时循环变量用 `int`，`i >= l` 这种条件不要写，用 `k < size` 计数最稳。
-- 空树时 `root != nullptr` 才初始化队列，返回空 `ans`。
+**自测**
 
----
+本次跑了同一棵 `[3,9,20,null,null,15,7]`，输出 `3 / 20 9 / 15 7`；随机 300 轮与「层序后按层反转」对拍，另测 1023 满树第 2、3 层的方向，`Code02 ok`。
 
-## 3. 二叉树的最大特殊宽度（Code03 两版）
+**复杂度**
 
-**题目**：把树当成完全二叉树编号（根 1，左 `2i`，右 `2i+1`），空位置也占号。每一层的宽度 = 该层最右编号 − 最左编号 + 1，求所有层最大值。
-
-**思路推导**
-
-这题的坑在于「宽度不是节点个数」：中间空着的孩子也算宽度。作者的做法是**带着编号做层序 BFS**：
-
-- 两个平行队列：`nq` 存节点指针，`iq` 存它对应的编号。
-- 根编号 1；出队时 `id` 已知，左孩子编号 `id*2`，右孩子 `id*2+1`。
-- 每层开始时（此时 `[l, r)` 正好是这一层），**这一层最左编号是 `iq[l]`，最右编号是 `iq[r-1]`**，因为 BFS 的入队顺序和编号顺序在层内是一致的。于是 `ans = max(ans, iq[r-1] - iq[l] + 1)`。
-
-状态定义：`(nq[i], iq[i])` 是一对「节点 ↔ 堆式编号」，`l/r` 还是队头队尾。
-
-转移就是上面两条：`iq[r] = id*2` / `id*2+1`。宽度公式在**每层开始、还没出队时**算，这一点和 Code02 的「先读后出队」是同一个技巧。
-
-`Code03_WidthOfBinaryTree1.cpp` 是 java 版（`long long` 编号），`Code03_WidthOfBinaryTree2.cpp` 保留的是原 java 文件里**整段注释掉的 C++ 解法**（`unsigned long long` 编号），逻辑完全一样，正好用来交叉验证。
-
-**复杂度**：时间 O(n)，空间 O(n)。
-
-**易错点**
-- **编号会指数增长**：一条 60 层深的链，编号到 2^60 量级。所以编号必须 `long long` / `unsigned long long`，绝不能用 `int`。java 的 `long` 是 64 位，对应 C++ 的 `long long`；`unsigned long long` 在极端深链下比有符号版多撑一位。
-- 宽度取 `(int)` 强转前已经算完差值，别先转再减。
-- 两版都补了空树返回 0 的保护：原 java 直接 `nq[r] = root` 然后进循环，空树会解引用空指针。
+时间 O(n)；空间 O(宽)。
 
 ---
 
-## 4. 最大深度与最小深度（Code04）
+## 三、Code03：二叉树的最大特殊宽度（两版） {#p3}
 
-**题目**：最大深度 = 根到最远叶子的节点数；最小深度 = 根到**最近叶子**的节点数。
+**关键观察**
 
-**思路推导**
+「特殊宽度」把空节点也算进位置：按完全二叉树的编号，根为 1，左孩子 `2i`、右孩子 `2i+1`。每一层的宽度 = 该层**最右编号 − 最左编号 + 1**。BFS 时把编号和节点一起入队即可。
 
-最大深度是标准递归：`max(左, 右) + 1`，空树 0。作者一行写完。
+**状态与不变量**
 
-最小深度才是这题的考点。作者特意分了三段写：
+- `nq[]` 存节点指针，`iq[]` 存对应的堆式编号，`l/r` 是队列区间。
+- 不变量：进入 `while` 时 `[l, r)` 恰好是同一层，且按从左到右排列；`nq[r-1]` 是该层最右节点，`nq[l]` 是最左。
+- 编号类型：Java 版用 `long`，C++ 对照版用 `unsigned long long`；链状树下编号按 2 的深度次方增长。
 
-1. 空树返回 0；
-2. **当前是叶子**（左右都空）返回 1；
-3. 否则 `ldeep`、`rdeep` 初始为 `Integer.MAX_VALUE`，**只有孩子非空才递归**，最后 `min(ldeep, rdeep) + 1`。
-
-为什么第 3 步要判「孩子非空才递归」？因为最小深度只认叶子。如果某个节点只有一个孩子，另一边是空，空的那边按普通递归会返回 0，`min(0, 真实深度)+1` 就直接变成 1，答案错得离谱。用 `MAX_VALUE` 占位、跳过空孩子，等于强制「只从存在的那边往下走」，保证最终一定是走到叶子。
-
-状态定义：`f(node)` = 以 node 为根的子树的最小深度（node 非空）。转移就是上面第 2、3 段。
-
-**复杂度**：时间 O(n)（每个节点访问一次），空间 O(h) 递归栈，h 为树高。
-
-**易错点**
-- 最小深度不是「min(左,右)+1」就完事，单孩子节点是经典陷阱。测试里专门造了「根只有右孩子 → 答案 2」的用例。
-- 原 java 的 `minDepth` 是**实例方法**（没有 `static`），C++ 里同样保留为非静态成员函数，调用时要先有对象。
-
----
-
-## 5. 先序序列化与反序列化（Code05）
-
-**题目**：把二叉树转成字符串，再原样还原。
-
-**思路推导**
-
-作者先给了一段很重要的**理论说明**（原文保留在 cpp 注释里）：二叉树可以用先序、后序、按层序列化，**但中序不行**。原因：中序即使补上空位置也可能撞车。作者举的例子是
-
-```
-     __2        1__
-    /             \
-   1               2
-```
-
-两棵不同的树，补空后的中序都是 `{null, 1, null, 2, null}`。这个反例说明「序列必须能唯一确定树形」，而先序/后序里根和子树的分界是明确的。
-
-序列化 `f`：空节点写 `"#,"`，否则写 `"值,"` 然后递归左、递归右。每个 token 后面都带逗号，反序列化时按逗号切。
-
-反序列化 `g`：按先序顺序消费 token。读到 `#` 返回空；否则建节点，**先递归建左、再递归建右**。因为先序序列里「根 → 左子树全部 → 右子树全部」的顺序是固定的，递归消费天然对齐。
-
-作者还留了一句「leetcode 增加了本题的限制，不允许使用外部变量传递信息，所以改用自带的队列结构」——原本课上是用一个下标/外部变量往下走，提交版改成 `Queue<String>`，每读一个就 `poll` 掉。C++ 用 `std::queue<std::string>` 一一对应。
-
-**复杂度**：序列化时间 O(n)，字符串长度 O(n)；反序列化 O(n)。空间 O(n)（队列 + 递归栈）。
-
-**易错点**
-- 切分要模拟 java `split(",")` 的语义：**末尾空串会被丢掉**，所以只收非空 token。C++ 手写切分时若把空串也 push 进去，`stoi("")` 直接抛异常。
-- `serialize(null)` 返回 `"#,"` 而不是空串，反序列化 `"#,"` 必须能还原成空树。
-- 节点值可能是负数，`stoi` 能处理，但自己手写解析时要带符号。
-
----
-
-## 6. 按层序列化与反序列化（Code06）
-
-**题目**：同一道题（LeetCode 297），换成按层序列化。
-
-**思路推导**
-
-作者这版把「空位置」写得很彻底：根先入串，然后 BFS，**每个弹出的节点都固定写两个 token**（左、右），孩子为空就写 `"#"`。这样序列长度固定为 `2n+1` 个 token（n 为节点数），结构完全由位置决定。
-
-反序列化是对称的：先读第一个 token 建根，根入队；然后每弹出一个节点，就**连续消费两个 token** 当它的左右孩子，非空的孩子再入队。因为序列化时是「按 BFS 顺序、每个节点两个位置」写的，反序列化按同样节奏读，位置天然对齐。
-
-作者两次注明「修改了课上代码，改用自带的队列结构」，说明原课上是手写数组队列，提交版换成 `Queue`。C++ 用 `std::queue<TreeNode*>`。
-
-对比 Code05：先序版不需要为「叶子」补两个孩子的位置（读到 `#` 就返回），序列更短；按层版每个节点固定两个位置，序列更长但反序列化是纯循环、没有递归，不怕深链爆栈。
-
-**复杂度**：时间 O(n)，空间 O(n)（队列里最多一层节点）。序列长度 O(n)。
-
-**易错点**
-- `serialize(null)` 返回**空串**（不是 `"#,"`），`deserialize("")` 要返回空树——两版对空树的表现不同，别记混。
-- 反序列化时 `index` 只增不减，最后两个 token 一定是叶子的两个 `#`，不会越界（序列化保证了这一点）。
-- 切分同样要丢掉末尾空串。
-
----
-
-## 7. 先序与中序构造二叉树（Code07）
-
-**题目**：给先序和中序（元素互不相同），还原二叉树。
-
-**思路推导**
-
-作者的推导写在注释里，核心是这段区间对应关系：
-
-```
-pre : l1(........)[.......r1]
-in  : (l2......)k[........r2]
-```
-
-- 先序的 `pre[l1]` 就是当前子树的根；
-- 在中序里找到这个根的位置 `k`（用 `HashMap` 把「值 → 下标」预处理，O(1) 查询）；
-- 中序里 `[l2, k-1]` 是左子树、`[k+1, r2]` 是右子树，左子树大小 = `k - l2`；
-- 于是先序里左子树是 `[l1+1, l1 + (k-l2)]`，右子树是 `[l1 + (k-l2) + 1, r1]`。
-
-这个「左子树大小」是唯一的桥梁，把中序的切分长度搬到先序上。递归下去即可。作者还加了一个剪枝：`if (l1 == r1) return head;`——区间只剩一个元素时不用再查 map、不用再递归。
-
-状态定义：`f(pre, l1, r1, in, l2, r2, map)` = 用 `pre[l1..r1]` 和 `in[l2..r2]` 建出的子树根。
-
-**复杂度**：时间 O(n)（建 map O(n)，每个节点 O(1) 定位），空间 O(n)（map + 递归栈 O(h)）。
-
-**易错点**
-- 左子树大小是 `k - l2`，不是 `k - l1`，两个数组的下标不能混。
-- `l1 > r1` 才是空区间，`l1 == r1` 是单节点，两者处理不同。
-- 入参长度不一致（原 java 判了 `pre.length != in.length`）要返回空，C++ 里同样保留。
-- 元素必须互不相同，否则 map 会覆盖、切分失效——题目保证了这一点。
-
----
-
-## 8. 验证完全二叉树（Code08）
-
-**题目**：判断一棵树是不是完全二叉树。
-
-**思路推导**
-
-完全二叉树的定义拆成两条约束，作者的 BFS 就是逐条检查：
-
-1. **不能「有右孩子却没有左孩子」**。完全二叉树里孩子一定是先左后右填的，出现「右有左无」立刻 false。
-2. **一旦遇到过「孩子不双全」的节点（`leaf` 标记置 true），后面所有节点都必须是叶子**。因为完全二叉树的「缺孩子」只可能发生在最后一层的最右侧，一旦开始缺，后面就不能再有孩子了。
-
-代码里两个条件合在一个 `if` 里：
+**关键一步**
 
 ```cpp
-if ((h->left == nullptr && h->right != nullptr) || (leaf && (h->left != nullptr || h->right != nullptr))) {
-    return false;
+while (l < r) {
+    int size = r - l;
+    ans = max(ans, (int)(iq[r - 1] - iq[l] + 1));   // 先算这一层宽度
+    for (int i = 0; i < size; i++) {
+        TreeNode *node = nq[l];
+        long long id = iq[l++];
+        if (node->left)  { nq[r] = node->left;  iq[r++] = id * 2; }
+        if (node->right) { nq[r] = node->right; iq[r++] = id * 2 + 1; }
+    }
 }
 ```
 
-处理完当前节点后，若 `h->left == nullptr || h->right == nullptr`，就把 `leaf` 置 true。注意是「或」：只有左孩子、只有右孩子（前一种已经被上面拦掉）、两个孩子都没有，都算「不双全」。
+宽度必须在扩展**之前**算，扩展后 `r` 已经指向下一层，`iq[r-1]` 就不是本层最右了。
 
-状态定义：`leaf` = 「此前是否见过孩子不双全的节点」，BFS 队列保证按层、层内从左到右的顺序，所以这个布尔量足以表达「后面」的语义。
+**边界与易错**
 
-**复杂度**：时间 O(n)，空间 O(n)（队列最多一层）。
+- 空树：Java 原版直接解引用 `root` 会崩，C++ 两版都补了 `root == nullptr` 返回 0。
+- 单节点宽度是 1，`ans` 初值取 1。
+- 深链编号指数增长：60 层右链编号到 `2^60` 量级，`long long` 还装得下；再深会有符号溢出（UB），C++ 版用 `ULL` 回绕后差值仍按无符号算，但别依赖这个。
+- 固定数组 `MAXN = 3001`，节点数更多要改。
+- 差值 `iq[r-1] - iq[l] + 1` 可能超过 `int`，最后才转 `int`；题目保证答案在 `int` 内。
 
-**易错点**
-- `leaf` 的判断时机在**处理完孩子入队之后**，别放在 `if` 前。
-- `MAXN = 101`：本题节点数上限很小（原代码注释「如果测试数据量变大了就修改这个值」），测试里也只喂 ≤100 个节点，否则数组队列会越界。
+**自测**
+
+本次两版跑同一棵 `[1,3,2,5,3,null,9]` 都输出 `4`；随机 400 轮与「`__int128` 编号逐层取极值」的独立暴力对拍，另测 60 节点右链（宽度 1）、1023 满树（宽度 512），两版都 `Code03 ok`。
+
+**复杂度**
+
+时间 O(n)；空间 O(宽)。
+
+---
+
+## 四、Code04：二叉树的最大、最小深度 {#p4}
+
+**关键观察**
+
+最大深度是「根到最远叶子」，直接 `1 + max(左, 右)`。最小深度是「根到最近**叶子**」，不能简单取 `1 + min(左, 右)`：只有一个孩子时，空的那边不是叶子，会把答案错算成 1。
+
+**状态与不变量**
+
+- `maxDepth(root)`：空树 0，否则 `1 + max(maxDepth(left), maxDepth(right))`。
+- `minDepth(root)`：空树 0；叶子返回 1；非叶子只递归**存在**的孩子，不存在的方向保持 `INT_MAX`，最后 `min + 1`。
+
+**关键一步**
+
+```cpp
+int ldeep = INT_MAX, rdeep = INT_MAX;
+if (root->left)  ldeep = minDepth(root->left);
+if (root->right) rdeep = minDepth(root->right);
+return min(ldeep, rdeep) + 1;
+```
+
+用 `INT_MAX` 当「这个方向没有孩子」的哨兵，`min` 自然忽略它。
+
+**边界与易错**
+
+- 空树最小深度是 0，不是 1。
+- 单节点是叶子，返回 1。
+- 只有右孩子的树，最小深度是 2；写成 `1 + min(0, ...)` 会得到 1。
+- 深链递归深度 = 树高，2000 层没问题；再深要防爆栈（Java 会 `StackOverflowError`）。
+- `minDepth` 在原 Java 里是实例方法，C++ 也保留为非静态成员，调用要先建对象。
+
+**自测**
+
+本次跑了 `[3,9,20,null,null,15,7]`，最大深度 `3`、最小深度 `2`；随机 400 轮与暴力对拍，另测空树、单节点、只有右孩子、2000 节点右链（最大深度 2000），`Code04 ok`。
+
+**复杂度**
+
+时间 O(n)；空间 O(h)，递归栈。
+
+---
+
+## 五、Code05：先序序列化与反序列化 {#p5}
+
+**关键观察**
+
+序列化要能唯一还原，就必须把**空位置**也写出来。先序写成 `值,`、空写 `#,`，反序列化按同样的先序递归消费：读一个 token，是 `#` 返回空，否则建节点，再递归左、右。
+
+中序遍历**不行**：下面两棵补空后的中序都是 `{#,1,#,2,#}`，无法区分。
+
+```text
+  2        1
+ /          \
+1            2
+```
+
+**状态与不变量**
+
+- 序列化字符串里，每个节点/空位后都跟一个逗号；空树是 `#,`。
+- 反序列化用队列（或下标指针）按先序消费；递归函数 `g()` 每调用一次消费一个 token。
+- 不变量：`g()` 返回时，队列里剩下的 token 恰好是「当前子树之后」的部分。
+
+**关键一步**
+
+```cpp
+void f(TreeNode *root, string &builder) {
+    if (!root) { builder.append("#,"); return; }
+    builder.append(to_string(root->val) + ",");
+    f(root->left, builder);
+    f(root->right, builder);
+}
+
+TreeNode *g(queue<string> &vals) {
+    string cur = vals.front(); vals.pop();
+    if (cur == "#") return nullptr;
+    TreeNode *head = new TreeNode(stoi(cur));
+    head->left = g(vals);
+    head->right = g(vals);
+    return head;
+}
+```
+
+**边界与易错**
+
+- 空树序列化是 `#,`，反序列化 `#,` 得空树；别把空串当空树。
+- 负数、0 都要能解析，`stoi` 支持负号；手写解析时要单独处理 `-`。
+- C++ 的 `split` 要模拟 Java `String.split(",")` 丢掉末尾空串的语义，否则最后一个 `#` 后会多一个空 token。
+- 递归深度 = 树高，300 节点链没问题；更深的链要防爆栈。
+- LeetCode 不允许用外部成员变量传下标，所以 Java 版用队列；C++ 版同样用 `queue<string>`。
+
+**自测**
+
+本次跑了 `[1,2,3,null,null,4,5]`，序列化为 `1,2,#,#,3,4,#,#,5,#,#,`，反序列化再序列化结果一致；随机 300 轮往返比对结构，另测空树、负数、300 节点链，`Code05 ok`。
+
+**复杂度**
+
+时间 O(n)；空间 O(n)（字符串 + 递归栈）。
+
+---
+
+## 六、Code06：按层序列化与反序列化 {#p6}
+
+**关键观察**
+
+按层写：根先写，然后 BFS，每弹出一个节点就写它的**左右两个孩子各一个 token**，空写 `#`。这样每个非空节点在序列里都恰好贡献两个子位置，反序列化按同样顺序每弹一个节点消费两个 token 即可。
+
+**状态与不变量**
+
+- 序列化：`builder` 先放根值，`que` 放已写值但还没写孩子的节点。
+- 反序列化：`nodes` 是 token 数组，`index` 指向下一个未消费 token；`que` 放已建好、还没配孩子的节点。
+- 不变量：队列里每个节点在序列中都已经有值，且它的两个孩子 token 还没被消费。
+
+**关键一步**
+
+```cpp
+TreeNode *cur = que.front(); que.pop();
+cur->left  = generate(nodes[index++]);
+cur->right = generate(nodes[index++]);
+if (cur->left)  que.push(cur->left);
+if (cur->right) que.push(cur->right);
+```
+
+**边界与易错**
+
+- 空树序列化是空串（不是 `#,`），反序列化空串返回空；两题的约定不同，别和 Code05 混。
+- 最后一层的空孩子也会被写进序列，所以 token 数约 `2n+1`，空间 O(n)。
+- 反序列化时 `index` 不能越界：合法输入的最后两个 token 一定是 `#,#`，但自己造数据要保证。
+- 300 节点右链会写很多 `#`，字符串长度仍是 O(n)。
+- 同样用固定 `queue` 时要注意容量。
+
+**自测**
+
+本次跑了 `[1,2,3,null,null,4,5]`，序列化为 `1,2,3,#,#,4,5,#,#,#,#,`，往返再序列化一致；随机 300 轮结构比对，另测空串、负数、300 节点链，`Code06 ok`。
+
+**复杂度**
+
+时间 O(n)；空间 O(n)。
+
+---
+
+## 七、Code07：先序与中序构造二叉树 {#p7}
+
+**关键观察**
+
+先序的第一个元素是根；在中序里找到这个根的位置 `k`，`k` 左边是左子树的中序、右边是右子树的中序。左子树的节点数 = `k - l2`，于是先序里也能切出左右两段。用哈希表把「值 → 中序下标」预处理成 O(1)。
+
+**状态与不变量**
+
+- `map: 值 -> 中序下标`，题目保证值互不相同。
+- 递归参数：先序区间 `[l1, r1]`、中序区间 `[l2, r2]`，两个区间长度相等。
+- 不变量：`pre[l1]` 就是当前子树的根；`in[k] == pre[l1]`；左子树大小 = `k - l2`。
+
+**关键一步**
+
+```cpp
+int k = map[pre[l1]];
+head->left  = f(pre, l1 + 1,            l1 + k - l2, in, l2,     k - 1, map);
+head->right = f(pre, l1 + k - l2 + 1,   r1,          in, k + 1, r2,    map);
+```
+
+先序左段的右端是 `l1 + (k - l2)`，因为左子树一共 `k - l2` 个节点；右段起点再 +1。
+
+**边界与易错**
+
+- 空序列返回空树；两个数组长度不一致返回空（题目保证一致，但自己写要防）。
+- `l1 == r1` 时只剩一个节点，直接返回，不再查 map（其实查了也对，但省一次）。
+- 值必须互不相同，否则 `map` 只能存一个下标，切分就错。
+- 递归深度 = 树高，200 节点左链深度 200 没问题；极端深链要防爆栈。
+- C++ 用 `unordered_map<int,int>`；`map[pre[l1]]` 在 key 一定存在时可用，但严格写法用 `find`。
+
+**自测**
+
+本次跑了 `pre = [3,9,20,15,7]`、`in = [9,3,15,20,7]`，输出根和左右孩子 `3 9 20`；随机 300 轮「建随机树 → 取先序/中序 → 重建 → 比结构和序列」，另测空输入、长度不一致、200 节点左链，`Code07 ok`。
+
+**复杂度**
+
+时间 O(n)；空间 O(n)（哈希表 + 递归栈）。
+
+---
+
+## 八、Code08：验证完全二叉树 {#p8}
+
+**关键观察**
+
+完全二叉树 = 除最后一层外全满，最后一层节点全部靠左连续。BFS 时只需要盯两件事：
+
+1. 任何节点**有右孩子却没有左孩子** → 直接 false；
+2. 一旦遇到「孩子不双全」的节点，它后面出现的所有节点都必须是叶子。
+
+**状态与不变量**
+
+- 数组队列 + `l/r`。
+- `leaf`：是否已经遇到过孩子不双全的节点。
+- 不变量：`leaf == true` 之后，队列里再弹出的节点不能有任何孩子。
+
+**关键一步**
+
+```cpp
+if ((h->left == nullptr && h->right != nullptr) ||
+    (leaf && (h->left != nullptr || h->right != nullptr))) {
+    return false;
+}
+if (h->left)  queue[r++] = h->left;
+if (h->right) queue[r++] = h->right;
+if (h->left == nullptr || h->right == nullptr) leaf = true;
+```
+
+注意 `leaf` 要在处理完当前节点的孩子之后再置位：当前节点自己「不双全」是合法的，它的孩子才必须全空。
+
+**边界与易错**
+
 - 空树算完全二叉树，返回 true。
+- `leaf` 置位时机：如果先置位再判断当前节点，当前节点有左孩子也会被误杀。
+- 固定数组 `MAXN = 101`，对应题目节点数 ≤ 100；节点更多要改，否则越界。
+- 「有左无右」是合法的（最后一层靠左），只有「有右无左」才非法。
+
+**自测**
+
+本次跑了 6 节点完全树，输出 `true`；随机 400 轮与「堆式编号：节点数 == 最大编号」的暴力对拍，另测空树、100/63 节点完全树、有右无左、左侧缺洞、叶子层右凸，`Code08 ok`。
+
+**复杂度**
+
+时间 O(n)；空间 O(宽)。
 
 ---
 
-## 9. 完全二叉树的节点个数（Code09）
+## 九、Code09：完全二叉树的节点个数 {#p9}
 
-**题目**：数完全二叉树的节点数，要求优于 O(n)。
+**关键观察**
 
-**思路推导**
+普通数节点是 O(n)。利用完全二叉树：设整棵树高度为 `h`（从根往下最左路径的层数），看**右子树的最左节点**扎到第几层：
 
-利用「完全二叉树」的形状：除最后一层外都满，最后一层靠左连续。于是任意一个节点的**左子树或右子树中，必定有一棵是满二叉树**，满的那棵可以直接用高度算节点数 `2^h - 1`，只需要递归另一边。
+- 扎到 `h`：说明左子树是满的（高度 `h - level`），右子树不满，答案 = 左满 + 根 + 递归右；
+- 没扎到 `h`：说明右子树是满的（高度 `h - level - 1`），左子树不满，答案 = 右满 + 根 + 递归左。
 
-作者的 `f(cur, level, h)`：
-- `level`：cur 在第几层（根是 1）；
-- `h`：**整棵树**的高度（最左路径的层数），不是 cur 子树的高度；
-- 看 `cur->right` 的**最左节点**扎到第几层：
-  - 等于 `h` → 右子树的最左节点到了最深层，说明**左子树是满的**（高度 `h - level`），直接加 `1 << (h - level)`，然后递归右子树；
-  - 小于 `h` → 右子树没到最深层，说明**右子树是满的**（高度 `h - level - 1`），加 `1 << (h - level - 1)`，然后递归左子树。
+**状态与不变量**
 
-为什么这两条恰好互补？因为右子树最左节点若能扎到最深层，右子树从根到最左的那条路径是满的，配合完全二叉树性质推出左子树必满；反之左子树的最右一定没到最深层，右子树必满。递归每层砍掉一半，最多走 `h` 层。
+- `h` 是**整棵树**的高度，全程不变；`level` 是当前节点所在层（根为 1）。
+- `mostLeft(cur, level)` 从 `cur` 一路向左，返回能扎到的最深层号。
+- 不变量：`cur` 这棵子树一定是完全二叉树；`level == h` 时它是叶子。
 
-`mostLeft(cur, level)`：从 cur 一路往左走到底，返回最深的层号。空节点时不进循环，返回 `level - 1`。
+**关键一步**
 
-`countNodes` 入口：空树 0，否则 `f(head, 1, mostLeft(head, 1))`。
+```cpp
+if (level == h) return 1;
+if (mostLeft(cur->right, level + 1) == h) {
+    return (1 << (h - level)) + f(cur->right, level + 1, h);
+} else {
+    return (1 << (h - level - 1)) + f(cur->left, level + 1, h);
+}
+```
 
-**复杂度**：`mostLeft` 是 O(log n)，`f` 递归 O(log n) 层、每层调用一次 `mostLeft`，总共 **O(log² n)**；空间 O(log n) 递归栈。
+`1 << (h - level)` 是「根 + 满的左子树」的节点数：左子树高度 `h-level`，满节点数 `2^(h-level)-1`，再加根。
 
-**易错点**
-- `h` 是整棵树高度，传参时不能在递归里改；`level` 才是跟着走的。
-- `1 << (h - level)`：`h - level` 最大约 20，`int` 够。但如果树高超过 30 就要改用 `1LL <<`。
-- **这个算法只对完全二叉树成立**。测试里特意只用堆式编号构造的完全树来对拍，随手造的任意形状树代入会得到错误答案——这不是 bug，是前提。
+**边界与易错**
+
+- `level == h` 必须直接返回 1，否则会去访问空孩子的 `mostLeft`。
+- 空树返回 0。
+- `1 << k` 用 `int`，`k` 不能超过 30；题目节点数在 `int` 范围内，安全。
+- 递归只往一边走，深度 O(log n)，不会爆栈。
+- `mostLeft` 每次 O(log n)，一共 O(log n) 层，总时间 O(log²n)。
+
+**自测**
+
+本次跑了 6 节点完全树，输出 `6`；随机 400 轮按堆式编号构造完全树并与暴力节点数对拍，另测 65535（2¹⁶−1 满树）、100000 节点完全树、单节点，`Code09 ok`。
+
+**复杂度**
+
+时间 O(log²n)；空间 O(log n)。
 
 ---
 
-## C++ 移植要点
+## Java 与 C++ 的差异（只列会影响写错的）
 
-| 位置 | Java | C++ 写法 | 说明 |
-| --- | --- | --- | --- |
-| 静态数组 | `public static TreeNode[] queue = new TreeNode[MAXN]` | `inline static TreeNode *queue[MAXN]` | C++17 类内 `inline static` 免类外定义 |
-| 常量 | `public static int MAXN = 2001` | `static const int MAXN = 2001` | 数组维度要求编译期常量 |
-| 队列 | `LinkedList` / `ArrayDeque` | `std::queue<T>` 或数组 + `l/r` 双指针 | 需要看层大小时用数组更直接 |
-| 哈希表 | `HashMap<K,V>` | `std::unordered_map<K,V>` | Code01 的层号表、Code07 的中序位置表 |
-| 空指针 | `null` | `nullptr` | 结构体字段必须在构造里显式置 `nullptr` |
-| 编号溢出 | `long`（64 位） | `long long` / `unsigned long long` | Code03 的堆式编号会指数增长 |
-| 字符串拼接 | `StringBuilder.append` | `std::string::append` / `operator+=` | 两者都摊还 O(1) |
-| 切分 | `String.split(",")` | 手写按逗号切、丢空 token | java 的 split 会丢末尾空串，语义要对齐 |
-| 整数上限 | `Integer.MAX_VALUE` | `INT_MAX`（`<climits>`） | Code04 的最小深度占位 |
-| 嵌套类 | `static class TreeNode` | `struct TreeNode` 写在外部 struct 内 | 每题的 TreeNode 都嵌在自己的类里，tests.cpp 同时 include 十个文件也不会重名 |
+| 点 | Java | C++ |
+| --- | --- | --- |
+| 空节点 | `null` | `nullptr`，结构体指针不会自动置空，构造函数要初始化 |
+| 固定队列 | `TreeNode[] queue = new TreeNode[MAXN]` | `inline static TreeNode *queue[MAXN]`，C++17 才允许类内 inline 定义 |
+| 字符串拼接 | `StringBuilder` | `std::string`，大量拼接注意预留容量 |
+| 拆分 | `String.split(",")` 丢末尾空串 | 手写 `split` 要模拟同样语义 |
+| 字符串转数字 | `Integer.valueOf` | `std::stoi`，负数也能解析 |
+| 递归深度 | 太深抛 `StackOverflowError` | 直接爆栈崩溃，深链要加 `-Wl,--stack,...` 或改迭代 |
+| 长整型 | `long` 有符号 | 可用 `long long` / `unsigned long long`，溢出行为不同 |
+| 提交形态 | 顶层 `class Solution` | 顶层 `class Solution`，嵌套的 `TreeNode` 不要重复提交 |
+| 哈希表 | `HashMap` 允许 null 键值 | `unordered_map` 不允许，查找用 `find` |
+| 移位 | `1 << k` 是 int | 同样 int，k 过大是 UB |
 
-其它注意点：
+---
 
-- **递归深度**：Code04/05/07 的递归深度等于树高。测试里最长用了 300 节点的链，远没到栈上限；真遇到 10⁵ 的链需要改成迭代或手动扩栈。
-- **`-Wall` 清洁**：Code05 原注释里画树的 `\` 落在行尾会触发 `-Wcomment`（多行注释警告），这里把那段图形改成 `/* */` 块注释，字符内容不动。
-- **方法静态性**：原 java 里 `minDepth` 是实例方法、其余基本是 `static`，C++ 保留同样的静态/非静态属性，不做「顺手统一」。
+<details>
+<summary>编译、自测与验证记录（点开）</summary>
 
-## 正确性验证
+编译环境：`../toolchain/w64devkit/bin/g++.exe`，`-std=c++17 -O2 -Wall`，`TMP=tmpdir/tmp`。本集没有超大数组，未额外加 `-Wl,--stack`。
 
-`tests.cpp` 用 `#define NO_MAIN` 把十个 cpp 全部 include 进来，跑的都是真数据：
+```text
+$ for f in cpp/class036/*.cpp; do g++ -std=c++17 -O2 -Wall "$f" -o "tmpdir/c036_$(basename "$f" .cpp).exe"; done
+=== Code01_LevelOrderTraversal.cpp              exit=0
+=== Code02_ZigzagLevelOrderTraversal.cpp       exit=0
+=== Code03_WidthOfBinaryTree1.cpp              exit=0
+=== Code03_WidthOfBinaryTree2.cpp              exit=0
+=== Code04_DepthOfBinaryTree.cpp               exit=0
+=== Code05_PreorderSerializeAndDeserialize.cpp exit=0
+=== Code06_LevelorderSerializeAndDeserialize.cpp exit=0
+=== Code07_PreorderInorderBuildBinaryTree.cpp  exit=0
+=== Code08_CompletenessOfBinaryTree.cpp        exit=0
+=== Code09_CountCompleteTreeNodes.cpp          exit=0
+=== tests.cpp                                  exit=0
+```
 
-1. **Code01 层序**：300 组随机树（0~60 节点）与「先序 DFS 按层收集」的暴力对比；再加空树、单节点、2000 节点右链（数组队列容量边界）、1023 节点满树（10 层、最后一层 512）。
-2. **Code02 锯齿**：300 组随机树，暴力先按层收集再把奇数层 reverse；满树检查第 2 层确实反向、第 3 层确实正向；2000 节点右链查队列边界。
-3. **Code03 宽度**：400 组随机树（0~40 节点），两版实现分别与 `__int128` 独立编号的暴力逐层极值对比；样例 `[1,3,2,5,3,null,9]` 应为 4；60 节点右链应为 1（编号到 2^60 量级，验证 64 位不溢出）；1023 满树最后一层应为 512。
-4. **Code04 深度**：400 组随机树与暴力最大/最小深度对比；空树、单节点；「只有右孩子」的树最小深度必须为 2；2000 节点右链最大深度 2000。
-5. **Code05 先序序列化**：300 组随机树「序列化 → 反序列化 → 再序列化」字符串必须完全一致（相当于结构 + 值全等）；空树往返 `"#,"`；负数节点；300 节点链。
-6. **Code06 按层序列化**：同上 300 组往返；空树（空串）往返；负数；300 节点链（每层都要补 `#`）。
-7. **Code07 建树**：300 组随机树先取先序/中序，重建后结构序列必须相同，且重建树的先序/中序序列要等于输入；空输入、长度不一致；200 节点左链（递归深度 200）。
-8. **Code08 完全二叉树**：400 组随机树（0~100 节点，受 `MAXN=101` 限制）与「堆式编号最大下标 == 节点数」的暴力对比；100 节点完全树、63 节点满树应为 true；「有右无左」「左侧挖洞」「叶子层右凸」三种构造必须为 false；6 节点完全树为 true。
-9. **Code09 节点个数**：400 组 0~100 节点的**完全树**（用堆式编号构造）与暴力递归计数对比；65535 = 2¹⁶−1 满树；100000 节点完全树（最后一层不满）；单节点。
+无 warning 输出。
 
-结果：`tests.exe` 输出 `Code01 ok` … `Code09 ok` / `all pass`。十个实现文件单独编译也是 0 error 0 warning（`g++ -std=c++17 -O2 -Wall`）。
+各 demo 的本次真实输出（同一棵 `[3,9,20,null,null,15,7]` 或题面示例）：
 
-## 本集小结
+```text
+# Code01
+3
+9 20
+15 7
 
-- **「一次处理一层」是本集的母题**。Code01 的 `size = r - l` + 定长数组队列，一次把一层的节点数固定下来，于是 Code02 的锯齿（换方向读）、Code03 的宽度（读两端编号）都只是「在这一层的区间上做文章」，BFS 主体一行都不用改。
-- **先读后出队**。Code02 按 `[l, r-1]` 反向读、Code03 按 `[l, r-1]` 取极值，都必须在出队之前完成，因为出队会移动 `l`。
-- **序列化能不能唯一确定树形**是个理论问题：先序/后序/按层可以，中序不行（作者给了反例）。先序版短、要递归；按层版长、但纯循环。
-- **递归的两种形态**：Code04/Code05/Code09 是「返回信息往上汇总」，Code07 是「带区间参数往下切分」。Code09 更进一步是「递归套递归」（`f` 里调 `mostLeft`），把 O(n) 压到 O(log² n)，前提是完全二叉树。
-- **完全二叉树的两把钥匙**：判定用 BFS + `leaf` 标记，计数用「必有一棵子树是满的」+ 高度差直接算。
-- **C++ 侧真正的坑只有三个**：编号溢出（`long long`）、`nullptr` 初始化、以及 `split` 的空串语义。其余都是语法平移。
+# Code02
+3
+20 9
+15 7
+
+# Code03_1 / Code03_2
+4
+4
+
+# Code04
+3
+2
+
+# Code05（序列化 + 反序列化后再序列化）
+1,2,#,#,3,4,#,#,5,#,#,
+1,2,#,#,3,4,#,#,5,#,#,
+
+# Code06
+1,2,3,#,#,4,5,#,#,#,#,
+1,2,3,#,#,4,5,#,#,#,#,
+
+# Code07
+3 9 20
+
+# Code08
+true
+
+# Code09
+6
+```
+
+`tests.cpp` 用 `#define NO_MAIN` 把 10 个实现全部 include，固定种子 `mt19937 rng(20261211)`，逐题对拍：
+
+```text
+Code01 ok
+Code02 ok
+Code03 ok
+Code04 ok
+Code05 ok
+Code06 ok
+Code07 ok
+Code08 ok
+Code09 ok
+all pass
+exit=0
+```
+
+覆盖范围：
+
+- Code01 / Code02：各 300 轮随机树（n ≤ 60）与 DFS 收集对拍；空树、单节点、2000 节点右链（固定数组容量边界）、1023 节点满树。
+- Code03：400 轮随机树（n ≤ 40）与 `__int128` 编号暴力对拍，两版都测；样例宽度 4、60 节点右链宽度 1、满树宽度 512。
+- Code04：400 轮随机树与暴力最大/最小深度对拍；空树、单节点、只有右孩子、2000 节点右链。
+- Code05 / Code06：各 300 轮随机树往返比对结构，再比对「反序列化后重新序列化」的字符串；空树/空串、负数、300 节点链。
+- Code07：300 轮随机树取先序+中序后重建，比对结构与两序；空输入、长度不一致、200 节点左链。
+- Code08：400 轮随机树（n ≤ 100）与「堆式编号 节点数==最大编号」暴力对拍；100/63/6 节点完全树、有右无左、左侧缺洞、叶子层右凸。
+- Code09：400 轮按堆式编号构造完全树并与暴力节点数对拍；65535 满树、100000 节点完全树、单节点。
+
+待核实：
+
+- Code03 的 C++ 对照版在原 Java 文件里是整段注释，注释版没有空树判断；本仓库实现补了 `root == nullptr`，与 Java 版行为一致，但和注释原文不完全相同。
+- Code01/02 固定数组 `MAXN = 2001`、Code03 `MAXN = 3001`、Code08 `MAXN = 101` 都是按课程数据规模写死的；LeetCode 官方约束下够用，超出要改。
+- Code09 的 `1 << k` 在节点数接近 `INT_MAX` 时会溢出，课程/题目范围内安全，未改写成 `1LL << k`。
+- 题号（LC 102/103/662/104/111/297/105/958/222）沿用原 Java 注释，未联网复核。
+
+</details>
