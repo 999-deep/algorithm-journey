@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>116【扩展】摩尔投票大加强，线段树里捉海王</title><style>:root{--bg:#fff;--fg:#1f2329;--mut:#8a939f;--line:#e4e7ec;--acc:#2f5bea}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f9;color:var(--fg);font:15px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.w{max-width:880px;margin:0 auto;background:var(--bg);padding:30px 34px 70px;min-height:100vh}
+nav{display:flex;gap:16px;font-size:13px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:22px;flex-wrap:wrap}
+nav a{color:var(--acc);text-decoration:none}
+nav a:hover{text-decoration:underline}
+h1{font-size:25px;margin:0 0 8px;line-height:1.4}
+h2{font-size:19px;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:20px 0 8px}
+h4{font-size:15px;margin:16px 0 6px}
+p{margin:8px 0}
+blockquote{margin:12px 0;padding:8px 16px;border-left:3px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:0 8px 8px 0}
+blockquote p{margin:4px 0}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:3px 0}
+code{background:#f1f3f6;border-radius:4px;padding:1px 5px;font-size:13px;font-family:Consolas,"Cascadia Code",monospace}
+pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0;font-size:13px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+th{background:#f8fafc}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--acc)}
+</style><link rel="stylesheet" href="../assets/katex/katex.min.css"></head><body><div class="w"><nav><a href="../路线.html#l116">← 学习路线</a> <a href="class115.html">← 上一集</a> <a href="class117.html">下一集 →</a></nav><div class="content">
+<h2>116【扩展】摩尔投票大加强，线段树里捉海王</h2>
+<blockquote><p>视频：<a href="https://www.bilibili.com/video/BV1Br421G7hB">算法讲解116（B站 · 左程云）</a></p></blockquote>
+<blockquote><p><strong>适用范围</strong>：B · 蓝桥 A 组省赛·国赛 / 研究生组 — 树状数组、线段树、倍增 ST 表，A 组国赛用得上，机试基本不考</p></blockquote>
+<p><strong>本集解决什么</strong>：把摩尔投票从「一个候选」推到「k-1 个候选」，再把这个「候选 + 血量」的二元组当成可合并的区间信息塞进线段树，回答「子数组里出现次数 ≥ t 的数」。视频里是摩尔投票 6 连问，仓库只落了 4 个实现文件（Code02、Code03 无对应源码），下面按实际文件讲。</p>
+<p><strong>先学什么</strong>：PPT 第 1 页原话是「前置知识 讲解110 - 线段树原理和代码详解、讲解113 - 线段树解决区间合并的问题，前置知识只有本节课题目6需要，其他题不需要」。对应 <a href="../notes/class110.html">110 线段树原理和代码详解</a>、<a href="../notes/class113.html">113 线段树解决区间合并的问题</a>；前四节不需要任何前置。</p>
+<h3>题目目录</h3>
+<ul><li><a href="#p1">Code01：水王数（LeetCode 169）</a></li><li><a href="#p2">Code04：合法分割的最小下标（LeetCode 2780）</a></li><li><a href="#p3">Code05：出现次数超过 n/k 的数（LeetCode 229 推广）</a></li><li><a href="#p4">Code06：子数组里的海王数（LeetCode 1157）</a></li></ul>
+<p><strong>文件</strong>：Code01_WaterKing.cpp、Code04_SplitSameWaterKing.cpp、Code05_MoreThanNK.cpp、Code06_FindSeaKing.cpp；对拍在 tests.cpp。</p>
+<hr>
+<span id="problem-code01_waterking" aria-hidden="true"></span><h3 id="p1">一、Code01：水王数</h3>
+<p><strong>关键观察</strong>：随便删掉两个<strong>值不同</strong>的数，水王不会变。若水王在这两个数里，它少一个，剩下的次数仍 <code>&gt; n/2 - 1 = (n-2)/2</code>；若不在，它一个没少而分母变小，更还是水王。所以「成对消掉不同的数」这个操作对答案无损，一趟扫描就能把候选逼出来。</p>
+<p><strong>为什么这么设计状态</strong>：把「删对子」压缩成两个变量——<code>cand</code> 记当前候选，<code>hp</code> 记它的净胜次数（自己出现次数减去被它抵消掉的异己个数）。来一个 <code>num</code>：<code>hp == 0</code> 就换候选并回血到 1；同值加血；异值减血。扫描结束时若 <code>hp &gt; 0</code>，<code>cand</code> 是<strong>唯一可能</strong>的答案，但只是可能。</p>
+<p><strong>关键一步</strong>：必须再扫一遍验真身。摩尔投票只保证「有答案时答案一定是 <code>cand</code>」，不保证 <code>cand</code> 真是答案。</p>
+<pre><code>if (hp == 0) return -1;          // 全部抵消干净，连候选都没有
+hp = 0;
+for (int num : nums) if (num == cand) hp++;
+return hp &gt; (int)nums.size() / 2 ? cand : -1;</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ol><li><code>hp == 0</code> 只说明候选被清空，后面还可能冒出新的，不能中途 <code>break</code> 判死。</li><li>忘了第二趟统计，<code>[1,2,3]</code> 会错答 3。</li><li>判据是严格大于 <code>n/2</code>（整数除法），<code>hp &gt;= n/2</code> 会把 <code>[1,1,2,2]</code> 这类错判。</li><li>原题 LeetCode 169 保证答案存在；本实现按「可能不存在返回 -1」写，<code>hp == 0</code> 这一支就是为它准备的。</li></ol>
+<p><strong>自测</strong>：输入 <code>7 / 2 2 1 1 1 2 2</code>，应输出 <code>2</code>（本次已运行）。再输入 <code>3 / 1 2 3</code>，应输出 <code>-1</code>（本次已运行）——这条专抓「只投票不验真身」，错解会给 <code>3</code>。</p>
+<p><strong>复杂度</strong>：时间 <code>O(n)</code>，两趟；空间 <code>O(1)</code>。</p>
+<hr>
+<span id="problem-code04_splitsamewaterking" aria-hidden="true"></span><h3 id="p2">二、Code04：合法分割的最小下标</h3>
+<p><strong>关键观察</strong>：如果左右两段的水王都是 <code>x</code>，则 <code>cnt_L(x) &gt; L/2</code>、<code>cnt_R(x) &gt; R/2</code>，相加得 <code>cnt(x) &gt; n/2</code>。所以 <code>x</code> 必然是<strong>全局</strong>水王，而全局水王唯一。于是整个问题塌缩成「只盯全局水王一个值，从左往右扫，看哪个位置能让它两边都过半」。</p>
+<p><strong>关键一步</strong>：一趟摩尔投票定出 <code>cand</code>，再数总词频 <code>hp</code>；随后扫 <code>i = 0 .. n-2</code>，维护 <code>lc</code>（左段词频）和 <code>rc</code>（右段词频，初值 <code>hp</code>），判两个<strong>长度不同</strong>的严格不等式：</p>
+<pre><code>if (nums[i] == cand) { lc++; rc--; }
+if (lc &gt; (i + 1) / 2 &amp;&amp; rc &gt; (n - i - 1) / 2) return i;</code></pre>
+<p>因为 <code>i</code> 递增，第一个命中的就是最小下标；循环到 <code>n-2</code> 保证右段非空。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li>两边长度不同，阈值必须各算各的，不能共用一个 <code>n/2</code>。</li><li>判据用 <code>i + 1</code>（左段长）和 <code>n - i - 1</code>（右段长），写成 <code>i</code> 会整体错一位。</li><li>只有 <code>nums[i] == cand</code> 时才动 <code>lc/rc</code>，其它数出现多少次都不影响判据。</li><li>题面保证全局支配元素存在，所以这里不做验真身；去掉这个保证就得补第二趟统计。</li></ol>
+<p><strong>自测</strong>：输入 <code>4 / 1 2 2 2</code>，应输出 <code>2</code>（本次已运行）。左段 <code>[1,2,2]</code> 和右段 <code>[2]</code> 的水王都是 2。把判定里的 <code>(i+1)/2</code> 写成 <code>i/2</code> 就会提前在 <code>i = 1</code> 返回，错答 1。</p>
+<p><strong>复杂度</strong>：时间 <code>O(n)</code>，三趟；空间 <code>O(1)</code>。</p>
+<hr>
+<span id="problem-code05_morethannk" aria-hidden="true"></span><h3 id="p3">三、Code05：出现次数超过 n/k 的数</h3>
+<p><strong>关键观察</strong>：答案最多 <code>k-1</code> 个——若有 <code>k</code> 个数都 <code>&gt; n/k</code>，加起来就超过 <code>n</code> 了。所以开 <code>k-1</code> 个「候选格子」就够，每个格子存 <code>(候选值, 血量)</code>。</p>
+<p><strong>关键一步</strong>：<code>update</code> 按三步走——① 某个格子的候选就是 <code>num</code> 且血量 > 0，加血返回；② 存在空格子（血量 == 0），把 <code>num</code> 放进去、血量置 1；③ 否则 <code>num</code> 与所有候选都不同，把 <code>num</code> 连同 <code>k-1</code> 个候选一起消掉，所有格子血量减 1。合法性还是「删掉 k 个两两不同的数不改变 > n/k 的答案」。</p>
+<p><strong>坑在 <code>--k</code> 的位置</strong>：原代码 <code>new int[--k][2]</code> 先把 <code>k</code> 减成 <code>k-1</code> 再开表，此后<strong>所有循环上界和阈值里的 <code>k</code> 都是 <code>k-1</code></strong>。所以最后验真身写的是 <code>real &gt; n / (k + 1)</code>，正好还原题面的 <code>&gt; n/k</code>。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li><code>--k</code> 之后 <code>k</code> 已变，<code>n/(k+1)</code> 不能想当然写成 <code>n/k</code>，否则阈值放大成 <code>n/(k-1)</code>。</li><li>第一步必须带 <code>cands[i][1] &gt; 0</code>，否则血量归零的旧候选会被误判命中。</li><li>第三趟只对血量 > 0 的格子验真身；血量 0 的格子里的值早已作废。</li><li><code>k = 2</code> 时只有 1 个格子，退化成 Code01；<code>k &gt; n</code> 时阈值 <code>n/k = 0</code>，所有出现过的数都算，别惊讶。</li><li>LeetCode 229 固定 <code>k = 3</code>，要求 <code>&gt; ⌊n/3⌋</code>，<code>majorityElement</code> 只是转调 <code>majority(nums, 3)</code>。</li></ol>
+<p><strong>自测</strong>：输入 <code>3 3 / 3 2 3</code>（n=3、k=3、数组 3 2 3），应输出 <code>3</code>（本次已运行）。再输入 <code>3 3 / 1 2 3</code>，应输出空行（本次已运行）——n/3 = 1，每个数只出现 1 次，<code>&gt;</code> 不成立。这条专抓「把 <code>&gt;</code> 写成 <code>&gt;=</code>」，错解会把三个数全打出来。</p>
+<p><strong>复杂度</strong>：时间 <code>O(n·k)</code>，空间 <code>O(k)</code>；<code>k</code> 为常数时是 <code>O(n)</code>、<code>O(1)</code>。</p>
+<hr>
+<span id="problem-code06_findseaking" aria-hidden="true"></span><h3 id="p4">四、Code06：子数组里的海王数</h3>
+<p><strong>关键观察</strong>：一个区间的摩尔投票结果就是一个二元组 <code>(候选, 血量)</code>，而二元组<strong>可合并且满足结合律</strong>：候选相同则血量相加；候选不同则血多的留下、血量取差（相等时留左边）。这正是线段树的 <code>up</code>，所以「区间候选」可以 <code>O(log n)</code> 查出来。</p>
+<p><strong>关键一步</strong>：合并规则全篇只有这一处，<code>up</code> 和 <code>findCandidate</code> 的跨中点分支必须一字不差：</p>
+<pre><code>cand[i] = (lc == rc || lh &gt;= rh) ? lc : rc;
+hp[i]   = (lc == rc) ? (lh + rh) : abs(lh - rh);</code></pre>
+<p><strong>候选还要验真身</strong>：把 <code>(值, 原下标)</code> 按 <code>(值, 下标)</code> 排序，二分出 <code>arr[0..i]</code> 里「值 < v」加「值 == v 且下标 ≤ i」的个数，两次相减即 <code>cnt(l, r, v)</code>。<code>cnt(l, r, candidate) &gt;= t</code> 才返回候选，否则 <code>-1</code>。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li><strong><code>2t &gt; 区间长度</code> 是命门</strong>（题面保证）。反例 <code>arr = [2,1,3,1]</code>、<code>query(0,3,2)</code>：正确答案是 1（出现 2 次），但整段合并出的候选是 3，会错答 -1。所以 <code>tests.cpp</code> 只生成满足 <code>2t &gt; len</code> 的查询。</li><li><code>hp</code> 必须取 <code>abs(lh - rh)</code>，写成 <code>lh - rh</code> 会出负数，后面所有合并都跟着错。</li><li>原 Java 的 <code>nums/cand/hp/n</code> 都是内部类的 <code>static</code> 成员，C++ 里是 <code>inline static</code>——<strong>所有实例共享同一份数组</strong>，同时持有两个 <code>MajorityChecker</code> 交叉查询会互相覆盖。这是原实现的限制，本集照搬未改。</li><li><code>findCandidate</code> 的区间是 1-based（传 <code>l+1, r+1</code>），<code>cnt</code> 是 0-based（传 <code>l, r</code>），别串。</li><li><code>bs(v, -1)</code> 是合法调用（<code>l = 0</code> 时），依赖 <code>find = -1</code> 返回 0。</li></ol>
+<p><strong>自测</strong>：LeetCode 样例 <code>arr = [1,1,2,2,1,1]</code>，三次查询 <code>(0,5,4) / (0,3,3) / (2,3,2)</code>，应输出 <code>1 / -1 / 2</code>（本次已运行）。第二问专抓「候选不验真身」：区间 <code>[0,3]</code> 里 1 和 2 各两次，候选可能是 2，但不满足 <code>&gt;= 3</code>，必须返回 -1。</p>
+<p><strong>复杂度</strong>：建树 <code>O(n log n)</code>（排序 + 建树），单次查询 <code>O(log² n)</code>（<code>O(log n)</code> 次合并，每次两次二分）；空间 <code>O(n)</code>。</p>
+<hr>
+<h3>Java 与 C++ 的差异（只列会影响写错的）</h3>
+<table><thead><tr><th>点</th><th>说明</th></tr></thead><tbody><tr><td><code>List&lt;Integer&gt;</code></td><td>Code04 的形参改成 <code>vector&lt;int&gt;&amp;</code>，<code>get(i)</code> → <code>[i]</code>，<code>size()</code> 转 <code>(int)</code> 防无符号混算警告</td></tr><tr><td><code>int[][]</code> 排序</td><td>C 数组不可赋值，<code>std::sort</code> 挪不动 <code>int[2]</code>；Code06 借 <code>vector&lt;array&lt;int,2&gt;&gt;</code> 排好再写回</td></tr><tr><td>比较器溢出</td><td>原 Java 写 <code>a[0] - b[0]</code>，C++ 改成 <code>a[0] &lt; b[0]</code> 的布尔比较</td></tr><tr><td>内部类静态成员</td><td>Java 16+ 才允许，C++ 用嵌套 <code>struct</code> + <code>inline static</code>，语义同为「全实例共享」</td></tr><tr><td>返回小数组</td><td><code>new int[]{cand, hp}</code> → <code>array&lt;int,2&gt;</code>，<code>ch[0]/ch[1]</code> 写法不变</td></tr><tr><td>提交模式</td><td>四个 struct 保留原名，提交 LeetCode 时改成 <code>Solution</code>；Code06 的 <code>MajorityChecker</code> 要提成 <code>Solution</code> 的构造/方法</td></tr><tr><td><code>#ifndef NO_MAIN</code></td><td>四个文件都包了 main，<code>tests.cpp</code> 用 <code>#define NO_MAIN</code> 后全部 include</td></tr></tbody></table>
+<p>数据范围：Code01 <code>n ≤ 5×10⁴</code>；Code04 <code>n ≤ 10⁵</code>；Code05（k=3）<code>n ≤ 5×10⁴</code>；Code06 <code>n ≤ 2×10⁴</code>、查询 <code>≤ 10⁴</code> 次。<code>int</code> 足够，无需 <code>long long</code>。</p>
+<details>
+<summary>编译、自测与验证记录（点开）</summary>
+<ul><li>编译：四个实现与 <code>tests.cpp</code> 统一 <code>g++ -std=c++17 -O2 -Wall</code>，均 0 error、0 warning（本次实跑）。</li><li>demo main 本次实跑：Code01 <code>2 2 1 1 1 2 2</code> → <code>2</code>；<code>1 2 3</code> → <code>-1</code>；Code04 <code>1 2 2 2</code> → <code>2</code>；Code05 <code>k=3, 3 2 3</code> → <code>3</code>；Code06 样例三问 → <code>1 / -1 / 2</code>。</li><li><code>tests.cpp</code> 本次实跑输出：</li></ul>
+<p>  ```</p>
+<p>  Code01 ok  (random 3000 + edges + n=50000)</p>
+<p>  Code04 ok (random 3000 + samples + n=100000)</p>
+<p>  Code05 ok (random 4000 + samples + n=50000)</p>
+<p>  Code06 ok (random 12000 + samples + n=20000)</p>
+<p>  all pass</p>
+<p>  ```</p>
+<ul><li>对拍口径：Code01/04/05 全部对暴力词频；Code06 只生成 <code>2t &gt; len</code> 的查询（题面保证），并单列了不满足该条件会翻车的反例说明。</li></ul>
+</details>
+</div></div></body></html>

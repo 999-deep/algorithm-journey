@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>047【必备】一维差分与等差数列差分</title><style>:root{--bg:#fff;--fg:#1f2329;--mut:#8a939f;--line:#e4e7ec;--acc:#2f5bea}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f9;color:var(--fg);font:15px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.w{max-width:880px;margin:0 auto;background:var(--bg);padding:30px 34px 70px;min-height:100vh}
+nav{display:flex;gap:16px;font-size:13px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:22px;flex-wrap:wrap}
+nav a{color:var(--acc);text-decoration:none}
+nav a:hover{text-decoration:underline}
+h1{font-size:25px;margin:0 0 8px;line-height:1.4}
+h2{font-size:19px;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:20px 0 8px}
+h4{font-size:15px;margin:16px 0 6px}
+p{margin:8px 0}
+blockquote{margin:12px 0;padding:8px 16px;border-left:3px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:0 8px 8px 0}
+blockquote p{margin:4px 0}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:3px 0}
+code{background:#f1f3f6;border-radius:4px;padding:1px 5px;font-size:13px;font-family:Consolas,"Cascadia Code",monospace}
+pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0;font-size:13px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+th{background:#f8fafc}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--acc)}
+</style><link rel="stylesheet" href="../assets/katex/katex.min.css"></head><body><div class="w"><nav><a href="../路线.html#l047">← 学习路线</a> <a href="class046.html">← 上一集</a> <a href="class048.html">下一集 →</a></nav><div class="content">
+<h2>047【必备】一维差分与等差数列差分</h2>
+<blockquote><p>视频：<a href="https://www.bilibili.com/video/BV1Gp4y1E7Jp">算法讲解047（B站 · 左程云）</a></p></blockquote>
+<blockquote><p><strong>适用范围</strong>：A · 考研机试 / 蓝桥 B 组省赛 — 语言、链表、栈队列、二叉树、排序、位运算、递归、前缀和一类的基础课，机试和蓝桥 B 组都直接考</p></blockquote>
+<p><strong>本集解决什么</strong>：把「区间批量加值」从「每个位置都改」压成「只在端点打标记，最后统一做前缀和还原」。一维差分管<strong>区间加常数</strong>，等差数列差分管<strong>区间加等差数列</strong>，后者就是前者的二阶版本：四条标记、两遍前缀和。三题共用同一套 <code>set / build</code> 骨架，差别只在「一次操作要拆成几段等差数列」。</p>
+<p><strong>先学什么</strong>：PPT 第 1 页原话是「前置知识 : 无，知道什么是数组就行」，对应不依赖前集。真要说关联，只有 <a href="../notes/class046.html">046 构建前缀信息的技巧-解决子数组相关问题</a> 里那套「前缀和怎么加回来」的手感——差分的还原一步就是前缀和，反过来理解也成立：差分是前缀和的逆运算。</p>
+<p><strong>PPT 压成的一句话</strong>：原话是「一维差分：太简单了，没有理解难度。不支持边操作、边查询」「等差数列差分：每个操作调用 set 方法，所有操作完成后在 arr 上生成两遍前缀和，即调用 build 方法，arr 里就是最终 1~n 范围上的每个数字」。落成本集三题：</p>
+<table><thead><tr><th>PPT 原话</th><th>本集落点</th><th>代价</th></tr></thead><tbody><tr><td>一维差分不支持边操作、边查询</td><td>Code01：所有预订先记账，最后一次前缀和出答案</td><td>操作 <code>O(1)</code>，查询只有最后那一次</td></tr><tr><td>每个操作调一次 <code>set</code></td><td>Code02、Code03 的四行端点标记</td><td>一次操作 <code>O(1)</code></td></tr><tr><td>所有操作完成后 <code>build</code> 两遍前缀和</td><td>第一次还原一阶差分，第二次还原原数组</td><td>还原 <code>O(n)</code></td></tr><tr><td>等差数列差分是比赛必备技巧，预计会流行</td><td>Code02（裸模板）、Code03（一次落水拆四段）</td><td>同上</td></tr><tr><td>二维差分在后续【必备】，边操作边查询在【扩展】</td><td>本集不涉及</td><td>—</td></tr></tbody></table>
+<h3>题目目录</h3>
+<ul><li><a href="#p1">航班预订统计（LeetCode 1109）</a></li><li><a href="#p2">三步必杀（洛谷 P4231）</a></li><li><a href="#p3">湖泊水位（洛谷 P5026）</a></li></ul>
+<p><strong>文件</strong></p>
+<table><thead><tr><th>文件</th><th>原题</th><th>模式</th></tr></thead><tbody><tr><td>Code01_CorporateFlightBookings.cpp</td><td><a href="https://leetcode.cn/problems/corporate-flight-bookings/">LeetCode 1109</a></td><td>LeetCode，<code>corpFlightBookings(bookings, n)</code> 返回 <code>vector&lt;int&gt;</code>，无 <code>main</code></td></tr><tr><td>Code02_ArithmeticSequenceDifference.cpp</td><td><a href="https://www.luogu.com.cn/problem/P4231">洛谷 P4231</a></td><td>ACM，循环读 <code>n m</code> + <code>m</code> 组 <code>l r s e</code> 到 EOF，输出 <code>异或和 最大值</code></td></tr><tr><td>Code03_WaterHeight.cpp</td><td><a href="https://www.luogu.com.cn/problem/P5026">洛谷 P5026</a></td><td>ACM，循环读 <code>n m</code> + <code>n</code> 组 <code>v x</code> 到 EOF，输出 <code>m</code> 个水位</td></tr><tr><td>tests.cpp</td><td>—</td><td><code>#define NO_MAIN</code> 后 include 三个实现，逐题对拍 + 极限</td></tr></tbody></table>
+<hr>
+<span id="problem-code01_corporateflightbookings" aria-hidden="true"></span><h3 id="p1">一、Code01：航班预订统计（LeetCode 1109）</h3>
+<h4>关键观察</h4>
+<p>每条预订 <code>[first, last, seats]</code> 就是「<code>first~last</code> 每个位置加同一个常数 <code>seats</code>」，正好是一维差分的标准动作：区间内部相邻元素的差不变，只有 <code>first</code> 处「跳上去」、<code>last+1</code> 处「掉回来」。</p>
+<p>所以不需要线段树、不需要树状数组——那些是为「边操作边查询」准备的，而本题是<strong>先把所有操作记完，最后统一出答案</strong>（PPT 原话：一维差分不支持边操作、边查询）。</p>
+<h4>状态与不变量</h4>
+<p><code>cnt[i]</code>（加工前）表示「航班 <code>i</code> 的座位数 − 航班 <code>i-1</code> 的座位数」，航班编号 1-based。</p>
+<p>不变量：所有端点修改做完后，<code>cnt[1..i]</code> 的前缀和恰好等于航班 <code>i</code> 的座位数。区间内部的修改互不影响，因为它们成对出现、在差分层面互相抵消。</p>
+<h4>关键一步</h4>
+<pre><code>cnt[book[0]] += book[2];          // 从 first 开始，多出 seats
+cnt[book[1] + 1] -= book[2];      // 到 last 之后，还回去
+for (int i = 1; i &lt; (int)cnt.size(); i++) cnt[i] += cnt[i - 1];   // 还原
+ans[i] = cnt[i + 1];              // 航班 1-based → 答案 0-based</code></pre>
+<h4>边界与易错</h4>
+<ul><li><code>cnt</code> 必须开 <code>n + 2</code>：<code>last == n</code> 时 <code>last + 1 = n + 1</code> 要合法。</li><li>最后一步错位：<code>ans[0]</code> 对应航班 1，答案下标要从 <code>cnt[1]</code> 开始取。</li><li>返回值是长度<strong>恰好</strong> <code>n</code> 的数组，不是 <code>n + 2</code>。</li><li>数值：按题面 <code>n, k ≤ 2×10⁴</code>、<code>seats ≤ 10⁴</code>，单个航班最多 <code>2×10⁸</code>，<code>int</code> 够（这个范围在本机无法离线核对，保险的判据是 <code>k × seats &lt; 2³¹</code>）。</li></ul>
+<h4>自测</h4>
+<p>这是题面示例：<code>n = 5</code>，<code>bookings = [[1,2,10],[2,3,20],[2,5,25]]</code> → 预期 <code>10 55 45 25 25</code>。本题无 <code>main</code>，用了一个 <code>#include</code> 本文件的三行临时程序调用，<strong>本次已运行，输出 <code>10 55 45 25 25</code></strong>；另有 <code>n = 1</code>、<code>bookings = [[1,1,7]]</code> → <code>7</code>，也命中。</p>
+<p>对拍方式：3000 组随机（<code>n ≤ 60</code>、预订 ≤ 20 条）与「逐条区间暴力累加」逐位比较；<code>n = 1</code>；<code>n = 20000</code> 配 20000 条预订，用总和恒等式 <code>Σans == Σ seats×(last−first+1)</code> 校验（能抓出任何「少加一段」的错）。本次已运行，结果 <code>Code01 done, checks=94339 fails=0</code>。</p>
+<h4>复杂度</h4>
+<p>时间 <code>O(n + k)</code>（<code>k = bookings.size()</code>），空间 <code>O(n)</code>。暴力是 <code>O(Σ 区间长度)</code>，最坏 <code>2×10⁸</code>。</p>
+<hr>
+<span id="problem-code02_arithmeticsequencedifference" aria-hidden="true"></span><h3 id="p2">二、Code02：三步必杀（洛谷 P4231）</h3>
+<h4>关键观察</h4>
+<p>要往 <code>[l, r]</code> 上加「首项 <code>s</code>、末项 <code>e</code>、公差 <code>d = (e−s)/(r−l)</code>」的等差数列，即位置 <code>i</code> 加 <code>s + (i−l)d</code>。</p>
+<p>盯住两个差分：</p>
+<ul><li><strong>一阶差分</strong> <code>Δ_i = v_i − v_{i−1}</code>：区间内部全是常数 <code>d</code>，只有三处非零（<code>Δ_l = s</code>、<code>Δ_{r+1} = −e</code>）。</li><li><strong>二阶差分</strong> <code>ΔΔ_i = Δ_i − Δ_{i−1}</code>：内部是 <code>d − d = 0</code>，只剩<strong>四个端点</strong>。</li></ul>
+<p>所以一次操作 = 四行标记，<code>O(1)</code> 搞定；全部做完再还原。这就是 PPT 说的「每个操作调 <code>set</code>，最后 <code>build</code> 两遍前缀和」。</p>
+<h4>状态与不变量</h4>
+<p><code>arr[]</code> 是二阶差分。<code>set</code> 阶段它是「端点标记」，<code>build</code> 之后它就是「位置上的最终值」——同一个数组，两种身份。</p>
+<p>推导四行（务必自己推一遍，别背）：</p>
+<table><thead><tr><th>位置</th><th><code>Δ</code>（一阶）</th><th><code>ΔΔ = Δ_i − Δ_{i−1}</code></th><th>写进 <code>arr</code></th></tr></thead><tbody><tr><td><code>l</code></td><td><code>s</code></td><td><code>s − 0 = s</code></td><td><code>arr[l] += s</code></td></tr><tr><td><code>l+1</code></td><td><code>d</code></td><td><code>d − s</code></td><td><code>arr[l+1] += d − s</code></td></tr><tr><td><code>r+1</code></td><td><code>−e</code></td><td><code>−e − d</code></td><td><code>arr[r+1] -= d + e</code></td></tr><tr><td><code>r+2</code></td><td><code>0</code></td><td><code>0 − (−e) = e</code></td><td><code>arr[r+2] += e</code></td></tr></tbody></table>
+<h4>关键一步</h4>
+<pre><code>static void set(int l, int r, int s, int e, int d) {
+    arr[l] += s;
+    arr[l + 1] += d - s;
+    arr[r + 1] -= d + e;
+    arr[r + 2] += e;
+}
+static void build() {
+    for (int i = 1; i &lt;= n; i++) arr[i] += arr[i - 1];   // 二阶 → 一阶
+    for (int i = 1; i &lt;= n; i++) arr[i] += arr[i - 1];   // 一阶 → 值
+}</code></pre>
+<p>一遍扫描同时求 <code>max</code> 与 <code>xor</code>——异或和不能先算前缀和再算，它就是最终值本身的异或。</p>
+<h4>边界与易错</h4>
+<ul><li><strong>必须 64 位</strong>：<code>m</code> 次操作叠加后单点能到 <code>10¹⁴</code> 量级（<code>m × maxValue</code>），Java 用 <code>long[]</code>，C++ 必须 <code>long long</code>——Windows 的 <code>long</code> 只有 32 位，写 <code>long</code> 必炸。</li><li><code>r + 2</code> 在 <code>r == n</code> 时是 <code>n + 2</code>，所以 <code>MAXN = 10000005</code> 要留余量；<code>build</code> 只做 <code>1..n</code>，<code>n+1 / n+2</code> 的标记不影响 <code>1..n</code> 的答案（它们只会影响更右边）。</li><li><strong>除零</strong>：<code>(e − s) / (r − l)</code>，<code>l == r</code> 时崩溃（Java 抛 <code>ArithmeticException</code>，C++ 是 UB）。c++ 版在 <code>main</code> 里加了 <code>d = (r == l) ? 0 : (e - s) / (r - l)</code>。注意四行标记在 <code>l == r</code> 时<strong>取任何 <code>d</code> 都等价</strong>（<code>arr[l+1]</code> 收到 <code>(d−s) − (d+e) = −2s</code>，<code>arr[l+2]</code> 收到 <code>e</code>，两次前缀和后仍是单点 <code>s</code>），所以这个保护只躲除零、不改结果；前提是题目给的 <code>l == r</code> 满足 <code>s == e</code>。</li><li><code>set</code> 里 <code>d − s</code>、<code>d + e</code> 是 32 位运算，若 <code>s, e</code> 接近 <code>10⁹</code> 会先溢出再做加法（Java 原版同样溢出）。待核实：本题 <code>s, e</code> 的具体范围在本机无法离线核对；数据更大的话要把 <code>set</code> 参数改成 <code>long long</code>。</li><li>输入 <code>n</code> 到 <code>10⁷</code>，<code>cin</code> 不解绑同步会明显慢，实现里用手写 <code>fread</code> 快读替代 <code>StreamTokenizer</code>。</li></ul>
+<h4>自测</h4>
+<p>输入</p>
+<pre><code>5 2
+1 5 1 5
+2 4 10 4</code></pre>
+<p>第一条整段加 <code>1 2 3 4 5</code>，第二条在 <code>2~4</code> 加 <code>10 7 4</code>，最终 <code>[1,12,10,8,5]</code> → 异或 <code>1^12^10^8^5 = 10</code>、最大 <code>12</code>，预期输出 <code>10 12</code>，<strong>本次已运行，输出即 <code>10 12</code></strong>。</p>
+<p>对拍方式：3000 组随机（<code>n ≤ 30</code>、<code>m ≤ 10</code>、公差可正可负）与逐位置暴力比较（同时比 <code>xor</code> 与 <code>max</code>，能抓出「只对一端」「二次前缀和漏一遍」这类错）；<code>n = 10⁶, m = 10⁵</code> 每次整段 <code>+10⁹</code>，验证单点 <code>10¹⁴</code> 不溢出、偶数个相同值异或为 0；<code>n = 10⁷</code> 单次 <code>l=1, r=n, s=1, e=n</code> 生成 <code>1..n</code>，用公式 <code>xor(1..n)</code> 校验。本次已运行，<code>Code02 大值: expect=100000000000000 max=100000000000000 xor=0</code>。</p>
+<h4>复杂度</h4>
+<p>每次操作 <code>O(1)</code>，还原 <code>O(n)</code>，总计 <code>O(n + m)</code>。空间 <code>O(n)</code>：<code>10⁷</code> 个 <code>long long</code> 约 80 MB（这也是 <code>MAXN</code> 只能开到 1 千万出头的原因）。</p>
+<hr>
+<span id="problem-code03_waterheight" aria-hidden="true"></span><h3 id="p3">三、Code03：湖泊水位（洛谷 P5026）</h3>
+<h4>关键观察</h4>
+<p>一个人落水，水面沿 <code>x</code> 向两侧扩散成固定的「波」：<code>3v</code> 之外完全无影响。这个波的每一段都是<strong>等差数列</strong>，所以一次落水 = <strong>四段等差数列</strong>，共 16 次端点写。</p>
+<p>第一段的 <code>l = x − 3v + 1</code> 在 <code>x = 1, v = 10⁴</code> 时是 <code>−29998</code>，负数下标会逼出一堆 <code>if</code>。解法是把整个数组<strong>平移</strong> <code>OFFSET = 30001</code>：所有下标加偏移，负数下标自然消失，一次边界讨论都不用做。</p>
+<h4>状态与不变量</h4>
+<p><code>arr[i + OFFSET]</code> 与 Code02 的 <code>arr[i]</code> 完全同构：二阶差分 → 两遍前缀和 → 水位。只是坐标系平移了。</p>
+<p>四段（以落点 <code>x</code> 为中心，全部是「首项 <code>s</code>、末项 <code>e</code>、公差 <code>d</code>」）：</p>
+<table><thead><tr><th>段</th><th>区间</th><th><code>s</code></th><th><code>e</code></th><th><code>d</code></th></tr></thead><tbody><tr><td>左上升</td><td><code>[x−3v+1, x−2v]</code></td><td><code>1</code></td><td><code>v</code></td><td><code>1</code></td></tr><tr><td>左下降</td><td><code>[x−2v+1, x]</code></td><td><code>v−1</code></td><td><code>−v</code></td><td><code>−1</code></td></tr><tr><td>右上升</td><td><code>[x+1, x+2v]</code></td><td><code>−v+1</code></td><td><code>v</code></td><td><code>1</code></td></tr><tr><td>右下降</td><td><code>[x+2v+1, x+3v−1]</code></td><td><code>v−1</code></td><td><code>1</code></td><td><code>−1</code></td></tr></tbody></table>
+<h4>关键一步</h4>
+<pre><code>static void fall(int v, int x) {
+    set(x - 3 * v + 1, x - 2 * v,   1,    v,  1);
+    set(x - 2 * v + 1, x,          v - 1, -v, -1);
+    set(x + 1,         x + 2 * v,  -v+1,  v,  1);
+    set(x + 2 * v + 1, x + 3 * v - 1, v-1, 1, -1);
+}
+// set 里每个下标都 + OFFSET，其余与 Code02 一字不差</code></pre>
+<p><strong>容量算术</strong>（必须自己算一遍）：正式位置 <code>1..m</code>（<code>m ≤ 10⁶</code>），<code>v ≤ 10⁴</code>。最大下标出现在 <code>r = x + 3v − 1</code> 的 <code>r + 2 + OFFSET</code>：<code>m + 29999 + 2 + 30001 = 1060002</code>；数组长度 <code>OFFSET + MAXN + OFFSET = 30001 + 1000001 + 30001 = 1060003</code>，最后一个合法下标正好是 <code>1060002</code>——卡得满满当当，一个字节都不能少。</p>
+<p><strong><code>build</code> 只做到 <code>m + OFFSET</code> 是合法的</strong>：右侧辅助区里的标记下标都 <code>&gt; m + OFFSET</code>，而二阶差分的前缀和只会影响「标记位置及其右侧」，所以它们动不了 <code>1..m</code> 的水位。</p>
+<h4>边界与易错</h4>
+<ul><li><code>v = 1</code> 时第四段是 <code>[x+3, x+2]</code>，<code>l &gt; r</code> 的<strong>空区间</strong>。但四行标记恰好抵消：<code>arr[x+3]</code> 收到 <code>s = 0</code> 和 <code>−(d+e) = 0</code>，<code>arr[x+4]</code> 收到 <code>d−s = −1</code> 和 <code>e = 1</code>。所以<strong>不需要特判空区间</strong>，这也是这套写法短得下来的原因。</li><li><code>OFFSET</code> 必须覆盖 <code>3 × maxV − 1 = 29999</code>，取 <code>30001</code> 富余 2。</li><li>水位<strong>允许为负</strong>（波谷在水面以下），别用无符号类型、别加绝对值。</li><li>输出是 <code>m</code> 个数，从 <code>arr[OFFSET + 1]</code> 开始连续取 <code>m</code> 个；用 <code>printf(&quot; %d&quot;)</code> 拼空格比 <code>cout</code> 快。</li><li>数组是复用的全局静态数组，多组数据之间要清空，而且<strong>清空长度必须按数组总长或至少 <code>m + 3×OFFSET</code> 算，不能按 <code>m</code> 清</strong>——<code>tests.cpp</code> 里 <code>clearCode03</code> 就是因为这个专门做了 <code>min(total, m + 3*OFFSET + 16)</code>。</li></ul>
+<h4>自测</h4>
+<p>输入</p>
+<pre><code>1 10
+2 5</code></pre>
+<p>一个人 <code>v = 2</code> 落在 <code>x = 5</code>，<code>m = 10</code>。手算：左上升 <code>[0,1]</code> 得 <code>1,2</code>；左下降 <code>[2,5]</code> 得 <code>1,0,−1,−2</code>；右上升 <code>[6,9]</code> 得 <code>−1,0,1,2</code>；右下降 <code>[10,10]</code> 得 <code>1</code>。所以位置 <code>1..10</code> 是 <code>2 1 0 −1 −2 −1 0 1 2 1</code>，<strong>本次已运行，输出即该串</strong>（这是手造输入，不是题目样例）。</p>
+<p>对拍方式：300 组随机（<code>m ≤ 60</code>、<code>v ≤ 6</code>、<code>n ≤ 6</code>）与「逐位置暴力加四段等差数列」比较，暴力用 <code>BOFF = 40000</code> 的独立偏移数组，能抓漏段、抓符号错、抓 <code>OFFSET</code> 算错；<code>v = 1</code> 的空区间边界三组；极限 <code>m = 10⁶, v = 10⁴</code> 分别落在 <code>x = 1 / 500000 / 1000000</code>，以及四个 <code>v = 10⁴</code> 同时贴左右边界的混合用例——专门压 <code>x − 3v + 1</code> 的负下标端和右端卡满的那一格。</p>
+<h4>复杂度</h4>
+<p>每人 <code>O(1)</code>（4 次 <code>set</code> = 16 次数组写），还原 <code>O(m)</code>，总计 <code>O(n + m)</code>。空间约 4.0 MiB（<code>1060003</code> 个 <code>int</code>），也是三题里唯一用 <code>int</code> 的——原版 Java 就是 <code>int[]</code>，说明数据保证叠加后的水位不超过 <code>2³¹</code>（否则 Java 先溢出）；这不是能白拿的结论，放大 <code>n</code> 或 <code>v</code> 就得换 <code>long long</code>。</p>
+<hr>
+<h3>Java 与 C++ 的差异（只列会影响写错的）</h3>
+<table><thead><tr><th>点</th><th>Java</th><th>C++</th><th>写错的后果</th></tr></thead><tbody><tr><td>定长大数组</td><td><code>new long[MAXN]</code> 在堆上</td><td><code>inline static long long arr[MAXN]</code>，在静态区</td><td>写成函数内局部数组，80 MB 直接爆栈</td></tr><tr><td>64 位整数</td><td><code>long</code> 恒 64 位</td><td>必须写 <code>long long</code>；Windows 的 <code>long</code> 是 32 位</td><td>Code02 用 <code>long</code> 装 <code>10¹⁴</code>，静默溢出</td></tr><tr><td>数组越界</td><td>抛 <code>ArrayIndexOutOfBounds</code></td><td>UB，可能悄悄改掉别的全局变量</td><td>容量算错时答案诡异而不是崩溃</td></tr><tr><td>除零</td><td>抛 <code>ArithmeticException</code></td><td>UB（x86 上通常直接崩）</td><td>Code02 的 <code>l == r</code></td></tr><tr><td>输入</td><td><code>StreamTokenizer</code> + <code>BufferedReader</code></td><td>手写 <code>fread</code> 快读（或 <code>scanf</code>）</td><td><code>cin</code> 配 <code>10⁷</code> 数据易 TLE</td></tr><tr><td>输出</td><td><code>PrintWriter.println(&quot; &quot; + x)</code></td><td><code>printf(&quot;%lld&quot;)</code> / <code>printf(&quot; %d&quot;)</code></td><td><code>%d</code> 打 <code>long long</code> 输出错值</td></tr><tr><td>数组清零</td><td><code>new</code> 自带零初始化</td><td>静态数组只有首次为零，复用要手动 <code>memset</code></td><td>多组数据之间残留上一组的水位</td></tr></tbody></table>
+<details>
+<summary>编译、自测与验证记录（点开）</summary>
+<ul><li>编译：<code>Code02</code>、<code>Code03</code>、<code>tests</code> 三个文件用 <code>g++ -std=c++17 -O2 -Wall</code> 单独链接，<strong>0 error、0 warning</strong>；<code>Code01</code> 是 LeetCode 模式没有 <code>main</code>，用 <code>-c</code> 编译验证，同样 <strong>0 error、0 warning</strong>（不加 <code>-c</code> 会报 <code>undefined reference to 'WinMain'</code>，这是正常的）。</li><li><code>tests.cpp</code> 用 <code>-Wl,--stack,268435456</code> 再编一份也能过，但<strong>不需要</strong>：三个实现的数组都是静态区，栈上只有局部的 <code>vector</code>。</li><li>各文件 demo 本次实跑（Code01 无 <code>main</code>，用一个 <code>#include</code> 实现文件的临时小程序调用）：</li></ul>
+<p>  ```</p>
+<p>  Code01: n=5, bookings={{1,2,10},{2,3,20},{2,5,25}} -> 10 55 45 25 25 ; n=1 -> 7</p>
+<p>  Code02: 输入 "5 2 / 1 5 1 5 / 2 4 10 4" -> 10 12</p>
+<p>  Code03: 输入 "1 10 / 2 5"              -> 2 1 0 -1 -2 -1 0 1 2 1</p>
+<p>  ```</p>
+<p>  三条都与手算一致。</p>
+<ul><li><code>tests.cpp</code> 本次实跑输出（<code>.\tests.exe</code>，约 0.96 s）：</li></ul>
+<p>  ```</p>
+<p>  Code01 done, checks=94339 fails=0</p>
+<p>  Code02 大值: expect=100000000000000 max=100000000000000 xor=0</p>
+<p>  Code02 done, checks=145047 fails=0</p>
+<p>  Code03 done, checks=145354 fails=0</p>
+<p>  all pass (checks=145354)</p>
+<p>  ```</p>
+<p>  用大栈参数编的 <code>tests_big.exe</code> 结果完全相同（<code>all pass (checks=145354)</code>，约 3.8 s，多出来的时间是二次编译与首次布零）。</p>
+<ul><li>对拍细节：</li></ul>
+<p>  - Code01：3000 组随机（<code>n ≤ 60</code>、预订 ≤ 20 条）逐位对暴力；<code>n = 1</code>；<code>n = 20000</code> + 20000 条预订用总和恒等式 <code>Σans == Σ seats×(len)</code> 校验，并检查最大值不超过总和。</p>
+<p>  - Code02：3000 组（<code>n ≤ 30</code>、<code>m ≤ 10</code>、<code>s ∈ [−50,50]</code>、<code>d ∈ [−10,10]</code>，<code>e = s + (r−l)d</code> 由 <code>d</code> 反推，保证整除）逐位对暴力并比较 <code>xor</code>/<code>max</code>；<code>n = 10⁶, m = 10⁵</code> 整段 <code>+10⁹</code> → 单点 <code>10¹⁴</code>、偶数个相同值异或为 0；<code>n = 10⁷</code> 单次生成 <code>1..n</code>，用 <code>xor(1..n)</code> 的周期性公式校验。</p>
+<p>  - Code03：300 组随机对「逐位置暴力」；<code>v = 1</code> 三组（含三点叠加）；<code>m = 10⁶, v = 10⁴</code> 的 <code>x = 1 / 500000 / 1000000</code>；再加四个 <code>v = 10⁴</code> 贴边界混合。</p>
+<ul><li>数据范围：Code03 的 <code>m ≤ 10⁶</code>、<code>v ≤ 10⁴</code> 写在原始 Java 注释里，可信；Code02 的 <code>n</code> 上限由 <code>MAXN = 10000005</code> 反推为 <code>10⁷</code>。</li><li>待核实：Code01 题面的 <code>n, k, seats</code> 上限、Code02 的 <code>m</code> 上限与 <code>s/e</code> 绝对值上限、Code03 的 <code>n</code> 上限，本机都无法离线核对，笔记里只写了不会错的判据（<code>k × seats &lt; 2³¹</code>、<code>m × maxValue &lt; 2⁶³</code>、<code>n × maxV &lt; 2³¹</code>）。</li></ul>
+</details>
+</div></div></body></html>

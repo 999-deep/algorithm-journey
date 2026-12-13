@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>140【扩展】同余方程与不定方程</title><style>:root{--bg:#fff;--fg:#1f2329;--mut:#8a939f;--line:#e4e7ec;--acc:#2f5bea}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f9;color:var(--fg);font:15px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.w{max-width:880px;margin:0 auto;background:var(--bg);padding:30px 34px 70px;min-height:100vh}
+nav{display:flex;gap:16px;font-size:13px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:22px;flex-wrap:wrap}
+nav a{color:var(--acc);text-decoration:none}
+nav a:hover{text-decoration:underline}
+h1{font-size:25px;margin:0 0 8px;line-height:1.4}
+h2{font-size:19px;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:20px 0 8px}
+h4{font-size:15px;margin:16px 0 6px}
+p{margin:8px 0}
+blockquote{margin:12px 0;padding:8px 16px;border-left:3px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:0 8px 8px 0}
+blockquote p{margin:4px 0}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:3px 0}
+code{background:#f1f3f6;border-radius:4px;padding:1px 5px;font-size:13px;font-family:Consolas,"Cascadia Code",monospace}
+pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0;font-size:13px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+th{background:#f8fafc}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--acc)}
+</style><link rel="stylesheet" href="../assets/katex/katex.min.css"></head><body><div class="w"><nav><a href="../路线.html#l140">← 学习路线</a> <a href="class139.html">← 上一集</a> <a href="class141.html">下一集 →</a></nav><div class="content">
+<h2>140【扩展】同余方程与不定方程</h2>
+<blockquote><p>视频：<a href="https://www.bilibili.com/video/BV1rJW5efEix">算法讲解140（B站 · 左程云）</a></p></blockquote>
+<blockquote><p><strong>适用范围</strong>：C · ACM 市赛 / 铜牌 — 线性同余方程、二元一次不定方程的正整数解计数、格点与 Pick 定理、赛瓦维斯特定理，属于数论入门套题，机试和笔试基本不考</p></blockquote>
+<p><strong>本集解决什么</strong>：把上一集的 <code>exgcd</code> 拿来做「真正要交的题」。核心是同一个式子 <code>ax + by = c</code> 在不同问法下的三种用法：判定有解（<code>gcd(a,b) | c</code>）、把通解参数化后数出「正整数解有多少组、最小/最大是多少」、以及从解里筛出「最小非负」的那个。剩下两题是一步到位的定理题：格点用 Pick 定理，两个互质数的最大凑不出的数用赛瓦维斯特定理。</p>
+<p><strong>先学什么</strong>：PPT 第 1 页原话是「讲解098 - 扩展欧几里得算法，解的组数以及最小正整数的解，通解」「讲解098 - 同余方程，解的组数以及最小正整数的解，通解」「讲解099 - 逆元和除法同余，除法同余的意义」。对应笔记：<a href="../notes/class098.html">098 扩展欧几里得算法</a>、<a href="../notes/class099.html">099 逆元和除法同余</a>。</p>
+<h3>题目目录</h3>
+<ul><li><a href="#p1">Code01 不定方程的正整数解（P5656）</a></li><li><a href="#p2">Code02 青蛙的约会（P1516）</a></li><li><a href="#p3">Code03 格点上的点对（LightOJ 1018 风格）</a></li><li><a href="#p4">Code04 多边形面积与内部整点（POJ 1265）</a></li><li><a href="#p5">Code05 最大无法凑出的数（P3951）</a></li></ul>
+<p><strong>文件索引</strong></p>
+<table><thead><tr><th>模块</th><th>原题</th><th>文件</th><th>输入输出</th></tr></thead><tbody><tr><td>不定方程（拼串版）</td><td><a href="https://www.luogu.com.cn/problem/P5656">洛谷 P5656</a></td><td>Code01_DiophantineEquation1.cpp</td><td><code>T</code> 组 <code>a b c</code>；有正整数解输出 <code>解数 x最小 y最小 x最大 y最大</code>，否则输出 <code>-1</code></td></tr><tr><td>不定方程（直接 IO 版）</td><td>同上</td><td>Code01_DiophantineEquation2.cpp</td><td>同 v1；逻辑逐行相同，只有取整写法和 IO 不同</td></tr><tr><td>青蛙的约会</td><td><a href="https://www.luogu.com.cn/problem/P1516">洛谷 P1516</a></td><td>Code02_FrogsMeeting.cpp</td><td><code>x1 y1 m n L</code>；输出最少跳几次或 <code>Impossible</code></td></tr><tr><td>格点</td><td>LightOJ 1018 风格（<code>gcd</code> 计数）</td><td>Code03_HowManyPoints.cpp</td><td><code>T</code> 组 <code>x1 y1 x2 y2</code>；输出 <code>Case t: 数量</code></td></tr><tr><td>多边形面积 / Pick</td><td><a href="http://poj.org/problem?id=1265">POJ 1265</a></td><td>Code04_Area.cpp</td><td><code>T</code> 组：<code>m</code> 和 m 个 <code>dx dy</code>；输出 <code>Scenario #t:</code>、<code>内部点 边上点 面积</code></td></tr><tr><td>最大凑不出的数</td><td><a href="https://www.luogu.com.cn/problem/P3951">洛谷 P3951</a></td><td>Code05_LargestUnattainable.cpp</td><td><code>a b</code>；输出 <code>a*b - a - b</code></td></tr><tr><td>对拍</td><td>—</td><td>tests.cpp</td><td><code>#define NO_MAIN</code> 后 include 全部，5 组校验、37 万+ 次断言</td></tr></tbody></table>
+<hr>
+<span id="problem-code01_diophantineequation1" aria-hidden="true"></span><h3 id="p1">一、Code01：不定方程的正整数解（P5656）</h3>
+<p><strong>题目</strong>：给定 <code>a, b, c</code>，求 <code>ax + by = c</code> 的<strong>正整数</strong>解：有多少组，x 最小的那组里 x、y 各是多少，x 最大的那组里 x、y 各是多少；一组都没有输出 <code>-1</code>。</p>
+<p><strong>关键观察</strong>：<code>exgcd(a,b)</code> 给出 <code>ax0 + by0 = d</code>（<code>d = gcd(a,b)</code>）。若 <code>d ∤ c</code> 直接无解；否则把特解放大 <code>c/d</code> 倍得到 <code>x = x0·c/d, y = y0·c/d</code>。这时所有解可以写成一条直线上的等距点列：<code>x</code> 每加 <code>b/d</code>，<code>y</code> 就减 <code>a/d</code>。把 <code>xd = b/d</code>、<code>yd = a/d</code> 记住，整道题就变成「在等差序列里找落在合法区间的那些项」。</p>
+<p><strong>关键一步</strong>：先把 x 调到<strong>最小正整数</strong>，再数解。x 的偏移量是 <code>times = ceil((1 - x) / xd)</code>（x < 0 时往上抬）或 <code>times = (x - 1) / xd</code>（x 已正时往下压），然后 <code>x ± times·xd</code>、<code>y ∓ times·yd</code>。调完后 <code>(x, y)</code> 就是「x 最小、y 最大」的那组解：组数 <code>cnt = (y - 1) / yd + 1</code>，y 最小 = <code>y - cnt·yd + yd</code>（代码写成 <code>y - (y-1)/yd*yd</code>），x 最大 = <code>x + (y-1)/yd · xd</code>，y 最大 = <code>y</code>。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li>取整方向：<code>(1 - x) / xd</code> 是向上取整的整数写法（<code>x</code> 为负时分子为正），别写成 <code>(1 - x) / xd + 1</code> 多退一格。</li><li><code>y &lt;= 0</code> 时就一组都没有：此时按题意输出 x 的最小正值和 y 的最小正值（两个数），不是 <code>-1</code>。</li><li>乘法先除后乘？顺序是 <code>x0 * (c/d)</code>，中间量会到 <code>1e18</code> 级，必须 <code>long long</code>；洛谷这道题卡内存，Java 版过不了（原作者的注释），C++ 版才行。</li><li><code>a、b</code> 可能为负，<code>gcd</code> 会返回负数，<code>xd、yd</code> 要用正的；v2 的做法是 <code>llabs</code> 之后统一按正数走。</li></ol>
+<p><strong>自测</strong>（本次已运行，v1 与 v2 输出完全一致）：</p>
+<pre><code>5
+3 5 16
+6 4 9
+3 5 30
+1 1 2
+2 2 3</code></pre>
+<pre><code>1 2 2 2 2
+-1
+1 5 3 5 3
+1 1 1 1 1
+-1</code></pre>
+<p>第一组 <code>3x + 5y = 16</code> 只有 <code>(2,2)</code> 一组解，所以解数 1、最小最大都是 2；第二组 <code>6x + 4y = 9</code> 左边恒为偶数无解；第三组 <code>3x + 5y = 30</code> 只有 <code>(5,3)</code>；第四组 <code>x + y = 2</code> 只有 <code>(1,1)</code>；第五组 <code>2x + 2y = 3</code> 左边是偶数，<code>-1</code>。</p>
+<p><strong>复杂度</strong>：每组一次 <code>exgcd</code>，<code>O(log min(a,b))</code>。</p>
+<hr>
+<span id="problem-code02_frogsmeeting" aria-hidden="true"></span><h3 id="p2">二、Code02：青蛙的约会（P1516）</h3>
+<p><strong>题目</strong>：两只青蛙在长为 L 的环上，起点 <code>x1、x2</code>，每跳一次分别前进 <code>m、n</code> 米，同时同向跳。问最少跳几次相遇，追不上输出 <code>Impossible</code>。</p>
+<p><strong>关键观察</strong>：跳 <code>t</code> 次后两只位置相差 <code>(x1 - x2) + (m - n)·t</code>，相遇等价于这个差是 <code>L</code> 的倍数：<code>(m - n)·t ≡ x2 - x1 (mod L)</code>。这就是 <code>a·t + L·k = c</code> 形式的线性同余方程，<code>a = m - n</code>，<code>c = x2 - x1</code>。</p>
+<p><strong>关键一步</strong>：先把 <code>a</code> 和 <code>c</code> 化成同号（<code>if (x1 &lt; x2)</code> 换方向，再 <code>if (a &lt; 0)</code> 就 <code>a = -a, c = L - c</code>，因为 <code>-c ≡ L - c (mod L)</code>），套 <code>exgcd(a, L)</code> 得 <code>t = x·c/d</code>，再按 <code>L/d</code> 的步长把 t 拉到最小非负。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li><code>c % d != 0</code> 就是 <code>Impossible</code>；<code>d = gcd(|a|, L)</code>。</li><li>符号处理最容易漏：<code>a</code> 为负时不能直接 <code>a = -a</code> 了事，<code>c</code> 要跟着变成 <code>L - c</code>，否则同余式方向反了。</li><li>起点相等（<code>x1 == x2</code>）时答案是 0，要保证公式能给出 0 而不是 L。</li><li>步长是 <code>L/d</code>，不是 <code>L</code>；用 <code>L</code> 去取模会得到错误的「最小」。</li><li>数据到 <code>2e9</code>，<code>t·a</code> 会超 <code>int</code>，全 <code>long long</code>。</li></ol>
+<p><strong>自测</strong>：</p>
+<pre><code>0 1 1 2 10
+1 3 1 1 6</code></pre>
+<p>输出（本次已运行，程序每组数据单独跑一次）：</p>
+<pre><code>9
+Impossible</code></pre>
+<p>第一组：<code>(1-0) + (1-2)t = t + 1 ≡ 0 (mod 10)</code> → <code>t ≡ 9</code>；第二组：<code>(1-3) + (1-1)t = -2</code>，与 <code>mod 6</code> 的 gcd 为 2 不整除 -2… 实际 <code>a = 0</code>，方程变成 <code>0·t ≡ -2 (mod 6)</code>，无解 → <code>Impossible</code>。</p>
+<p><strong>复杂度</strong>：<code>O(log L)</code>。</p>
+<hr>
+<span id="problem-code03_howmanypoints" aria-hidden="true"></span><h3 id="p3">三、Code03：格点上的点对（LightOJ 1018 风格）</h3>
+<p><strong>题目</strong>：给两个整点，问以它们为端点的线段上（含两端）一共有多少个整点。</p>
+<p><strong>关键观察</strong>：答案只由横纵坐标之差决定：<code>gcd(|dx|, |dy|) + 1</code>。因为从一端到另一端，每走一步最小的「整格」是 <code>(dx/g, dy/g)</code>，一共要走 <code>g</code> 步，加上起点所以 <code>g + 1</code> 个点。</p>
+<p><strong>关键一步</strong>：直接 <code>gcd(llabs(x1-x2), llabs(y1-y2)) + 1</code>。不需要模拟，也不需要约分。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li>差的绝对值要用 <code>llabs</code>，坐标可能到 <code>1e9</code> 且会出现负差。</li><li><code>dx == 0</code> 或 <code>dy == 0</code>（同一列/同一行）时 gcd 返回另一个差，<code>+1</code> 结果正确，不用特判。</li><li>两端点相同 → <code>gcd(0,0) = 0</code> → 答案 1，符合定义。</li><li>输出前缀 <code>Case t: </code>（t 从 1 起），LightOJ 格式。</li></ol>
+<p><strong>自测</strong>：</p>
+<pre><code>2
+0 0 3 3
+-5 -5 5 5</code></pre>
+<p>输出（本次已运行）：</p>
+<pre><code>Case 1: 4
+Case 2: 11</code></pre>
+<p>第一组对角线 <code>(0,0)→(3,3)</code> 上有 4 个整点；第二组 <code>(−5,−5)→(5,5)</code> 差 (10,10)，<code>gcd = 10</code>，11 个点。</p>
+<p><strong>复杂度</strong>：<code>O(log C)</code>，<code>C</code> 是最大坐标差。</p>
+<hr>
+<span id="problem-code04_area" aria-hidden="true"></span><h3 id="p4">四、Code04：多边形面积与内部整点（POJ 1265）</h3>
+<p><strong>题目</strong>：给一个简单多边形（以相对位移 <code>dx dy</code> 的走法给出），求内部整点数、边上整点数、面积。每组输出 <code>Scenario #t:</code> 开头。</p>
+<p><strong>关键观察</strong>：三个量各用一把工具：面积用<strong>鞋带公式</strong>，边上整点用每段 <code>gcd(|dx|,|dy|)</code> 之和（和上一题同一个结论），内部整点用 <strong>Pick 定理</strong> <code>S = I + B/2 - 1</code> 反解 <code>I = S - B/2 + 1</code>。</p>
+<p><strong>关键一步</strong>：注意输入是<strong>相邻点的增量</strong>而不是绝对坐标，所以每读一步先 <code>x += dx; y += dy</code> 得到当前顶点，再用「上一点 × 当前点」累加鞋带项 <code>x·y_last - x_last·y</code>；所有边处理完后 <code>S = |累加| / 2</code>（代码里用带符号累加再除以 2，配合定向抵消）。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li>面积可能是负的（顶点逆时针/顺时针不同），最后取绝对值。</li><li><code>B</code> 是各段 <code>gcd</code> 之和，<strong>不要再加 1</strong>；整段多边形是闭合的，端点被相邻段各算一次刚好抵消。</li><li><code>I</code> 必须取整，浮点面积可能出现 <code>x.5</code>，<code>(int)(S - B/2 + 1)</code> 要小心截断方向；本题数据保证结果为整数。</li><li>输出格式：面积保留一位小数（<code>fixed &lt;&lt; setprecision(1)</code>），每组后面空一行。</li><li><code>dx、dy</code> 可能为负，<code>gcd</code> 要喂 <code>abs</code>。</li></ol>
+<p><strong>自测</strong>：</p>
+<pre><code>1
+4
+1 0
+0 1
+-1 0
+0 -1</code></pre>
+<p>输出（本次已运行）：</p>
+<pre><code>Scenario #1:
+0 4 1.0
+</code></pre>
+<p>单位正方形：<code>B = gcd(1,0)+gcd(0,1)+gcd(1,0)+gcd(0,1) = 4</code>，<code>S = 1</code>，<code>I = 1 - 4/2 + 1 = 0</code>。</p>
+<p><strong>复杂度</strong>：<code>O(m log C)</code>。</p>
+<hr>
+<span id="problem-code05_largestunattainable" aria-hidden="true"></span><h3 id="p5">五、Code05：最大无法凑出的数（P3951）</h3>
+<p><strong>题目</strong>：两个互质的正整数 <code>a、b</code>，问不能用 <code>ax + by</code>（<code>x, y</code> 非负整数）表示的最大正整数是多少。</p>
+<p><strong>关键观察</strong>：这是<strong>赛瓦维斯特定理</strong>（Chicken McNugget 问题的两元情形）：<code>a、b</code> 互质时，最大不可表示数就是 <code>a·b - a - b</code>，不可表示的数一共 <code>(a-1)(b-1)/2</code> 个。</p>
+<p><strong>关键一步</strong>：套公式一行，<code>a*b - a - b</code>，注意全程 <code>long long</code>（<code>a、b</code> 到 <code>1e9</code> 时乘积到 <code>1e18</code>）。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li>前提是 <strong>gcd(a,b) = 1</strong>；不互质时答案不是这个公式，会变成无穷（存在无穷多不可表示数）。</li><li>乘积必须 <code>long long</code>，<code>int</code> 直接溢出成负数。</li><li>答案最小值是 1（<code>a = 2, b = 3</code> 时 <code>6 - 5 = 1</code>）；极端地 <code>a = 1</code> 时所有数都能表示，公式会给出 <code>-1</code>，说明题目数据保证 <code>a, b ≥ 2</code>。</li><li>别和「最大不可表示数 = a*b - a - b」的另一个形式 <code>(a-1)(b-1) - 1</code> 记混，两者相等，但对拍时用同一个式子。</li></ol>
+<p><strong>自测</strong>：</p>
+<pre><code>3 5</code></pre>
+<p>输出 <code>7</code>（本次已运行）。<code>3、5</code> 凑不出的最大数是 7（8=3+5，9=3×3，10=5×2，之后都行）。</p>
+<p><strong>复杂度</strong>：<code>O(1)</code>。</p>
+<hr>
+<h3>Java 与 C++ 的差异（只列会影响写错的）</h3>
+<table><thead><tr><th>点</th><th>说明</th></tr></thead><tbody><tr><td><code>exgcd</code> 的 <code>d, x, y</code></td><td>Java 版是 <code>static long</code>，C++ 用 <code>inline static long long</code>；<code>Code01</code> 两版把它放进了同一个 <code>Solution</code> 结构体，<code>solve</code> 改成返回字符串便于对拍</td></tr><tr><td>返回值</td><td>Java 原题 <code>main</code> 里直接 <code>System.out.println</code>，C++ 版把每组答案拼成字符串 <code>solve(...)</code> 返回，<code>main</code> 只负责读入和打印；对拍时直接比字符串</td></tr><tr><td>大整数</td><td>Java 的 <code>long</code> 也是 64 位，<code>a*b</code> 一样会溢出，没有 <code>BigInteger</code> 就都得小心乘爆，<code>Code05</code> 必须 <code>long long</code></td></tr><tr><td>输出精度</td><td><code>Code04</code> 的 <code>fixed &lt;&lt; setprecision(1)</code> 对应 Java 的 <code>String.format(&quot;%.1f&quot;, area)</code>，注意 Java 的 <code>%f</code> 默认也是四舍五入</td></tr><tr><td>取整</td><td>C++ 整数除法向零截断，<code>(1 - x) / xd</code> 这类「向上取整」写法依赖分子为正，负数除法结果和数学上的 floor 不同，两种语言一样要小心</td></tr></tbody></table>
+<details>
+<summary>编译、自测与验证记录（点开）</summary>
+<ul><li>编译：<code>g++.exe -std=c++17 -O2 -Wall</code> 编 6 个 .cpp（含 <code>Code01</code> 的 v1/v2 两个文件）和 <code>tests.cpp</code>，全部 0 警告 0 错误（本集没有深递归，未加栈参数；<code>tests.cpp</code> 按规范仍加了 <code>-Wl,--stack,268435456</code>）。</li><li>实跑：<code>Code01_DiophantineEquation1.exe</code> 与 <code>Code01_DiophantineEquation2.exe</code> 输入同一组 5 组数据，输出逐字节一致（见上自测）；<code>Code02</code> 分两次单组运行 → <code>9</code>、<code>Impossible</code>；<code>Code03</code> → <code>Case 1: 4</code> / <code>Case 2: 11</code>；<code>Code04</code> → <code>Scenario #1:</code>、<code>0 4 1.0</code> 加空行；<code>Code05</code> → <code>7</code>。</li><li><code>tests.cpp</code> 实跑输出（原样）：</li></ul>
+<p>  ```</p>
+<p>  [1/5] DiophantineEquation OK</p>
+<p>  [2/5] FrogsMeeting OK</p>
+<p>  [3/5] HowManyPoints OK</p>
+<p>  [4/5] Area OK</p>
+<p>  [5/5] LargestUnattainable OK</p>
+<p>  checks = 370584</p>
+<p>  all pass</p>
+<p>  ```</p>
+<p>  退出码 0，用时约 0.95 s。覆盖方式见 <code>tests.cpp</code> 文件头：① <code>a,b,c ≤ 12</code> 全枚举对拍、含「无解 / 无正整数解 / 有正整数解」三种情形，另做大规模随机不变量交叉验证 + v1/v2 逐字节比对；② 小环全枚举对拍 + <code>(x1+m·t) % L</code> 独立验证；③ 坐标 <code>[-5,5]</code> 全整点暴力；④ 矩形 / 直角三角形 / 正八边形，边界与内部格点逐点暴力 + Pick 定理 <code>I + B/2 - 1 == A</code> 校验；⑤ <code>a,b ≤ 40</code> 互质时用 DP 求最大不可表示数。</p>
+<ul><li>待核实：<code>Code01</code> 的「无正整数解」分支（<code>y &lt;= 0</code> 时输出 x 最小正值、y 最小正值两个数）已在 ① 的全枚举对拍里覆盖；但洛谷题面「一组都没有」时要求输出 <code>-1</code>，这两种无解口径（无整数解 vs 有整数解但无正整数解）在题面上分得很细，若按题面严格核对，需要再对一遍 P5656 的原文表述。</li><li>待核实：<code>Code04</code> 的 <code>I</code> 截断取整依赖数据保证 <code>S - B/2 + 1</code> 为整数；测试里用了正八边形（面积 7、边上 8 点、内部 0 点）和放大两倍的版本，未构造「面积带 <code>.5</code> 但 Pick 结果非整数」的病态多边形（这种多边形本身在格点上不存在）。</li></ul>
+</details>
+</div></div></body></html>

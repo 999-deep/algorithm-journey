@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>159【挺难】可持久化前缀树（01Trie）</title><style>:root{--bg:#fff;--fg:#1f2329;--mut:#8a939f;--line:#e4e7ec;--acc:#2f5bea}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f9;color:var(--fg);font:15px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.w{max-width:880px;margin:0 auto;background:var(--bg);padding:30px 34px 70px;min-height:100vh}
+nav{display:flex;gap:16px;font-size:13px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:22px;flex-wrap:wrap}
+nav a{color:var(--acc);text-decoration:none}
+nav a:hover{text-decoration:underline}
+h1{font-size:25px;margin:0 0 8px;line-height:1.4}
+h2{font-size:19px;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:20px 0 8px}
+h4{font-size:15px;margin:16px 0 6px}
+p{margin:8px 0}
+blockquote{margin:12px 0;padding:8px 16px;border-left:3px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:0 8px 8px 0}
+blockquote p{margin:4px 0}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:3px 0}
+code{background:#f1f3f6;border-radius:4px;padding:1px 5px;font-size:13px;font-family:Consolas,"Cascadia Code",monospace}
+pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0;font-size:13px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+th{background:#f8fafc}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--acc)}
+</style><link rel="stylesheet" href="../assets/katex/katex.min.css"></head><body><div class="w"><nav><a href="../路线.html#l159">← 学习路线</a> <a href="class158.html">← 上一集</a> <a href="class160.html">下一集 →</a></nav><div class="content">
+<h2>159【挺难】可持久化前缀树（01Trie）</h2>
+<blockquote><p>视频：<a href="https://www.bilibili.com/video/BV1HnFuenEYC">算法讲解159（B站 · 左程云）</a></p></blockquote>
+<blockquote><p><strong>适用范围</strong>：C · ACM 省选 / 金牌 — 可持久化、树套树、树链剖分、整体二分、CDQ、分块、莫队、点分治，纯 ACM 省选内容</p></blockquote>
+<p><strong>本集解决什么</strong>：把 157/158 的可持久化线段树骨架搬到 01Trie 上，一次解决七类「区间/路径上挑一个数，让异或最大或数第 k 大」的问题。骨架只有两条：<strong>克隆改动过的路径</strong>、<strong>两个版本的节点做差</strong>。搬到 Trie 上多出来的一件事是：判断某一位能不能凑出 1，看的是 <code>pass</code>（子树里经过多少个数）的差值，不是区间和。</p>
+<p><strong>先学什么</strong>：PPT 第 1 页原话是「讲解044 - 前缀树原理」「讲解045 - 前缀树的相关题目，题目2，01Trie的内容」「讲解118 - 树上倍增和LCA」「讲解157 - 可持久化线段树和标记永久化」「讲解158 - 可持久化线段树的相关题目」，并注明「本节课可以认为是可持久化线段树的题目补充课」。对应 <a href="../notes/class044.html">044</a>、<a href="../notes/class045.html">045</a>、<a href="../notes/class118.html">118</a>、<a href="../notes/class157.html">157</a>、<a href="../notes/class158.html">158</a>。第 2、3 题的路径查询离不开 118 的倍增 <code>lca</code>。</p>
+<h3>题目目录</h3>
+<ul><li><a href="#p1">Code01 最大异或和（P4735）</a></li><li><a href="#p2">Code02 字符串树（P6088）</a></li><li><a href="#p3">Code03 路径与子树的异或（P4592）</a></li><li><a href="#p4">Code04 美味（P3293）</a></li><li><a href="#p5">Code05 能量密度（P4098）</a></li><li><a href="#p6">Code06 异或运算·矩阵第 k 大（P5795）</a></li><li><a href="#p7">Code07 Friends·前 k 大两两异或和（CF 241B）</a></li></ul>
+<p><strong>文件</strong>：每题两版，<code>...1.cpp</code> 是原 Java 的直译（保留 <code>FastReader</code>/<code>Kattio</code>、二维数组、递归 dfs），<code>...2.cpp</code> 是把原 Java 注释里那段 C++ 放开后的写法（<code>cin</code>/<code>cout</code>、<code>vector&lt;pair&gt;</code>）。七个题分别对应：</p>
+<table><thead><tr><th>题</th><th>文件</th><th>原题</th></tr></thead><tbody><tr><td>01</td><td>Code01_MaxXor1.cpp / Code01_MaxXor2.cpp</td><td><a href="https://www.luogu.com.cn/problem/P4735">P4735</a></td></tr><tr><td>02</td><td>Code02_StringTree1.cpp / Code02_StringTree2.cpp</td><td><a href="https://www.luogu.com.cn/problem/P6088">P6088</a></td></tr><tr><td>03</td><td>Code03_PathDfnXor1.cpp / Code03_PathDfnXor2.cpp</td><td><a href="https://www.luogu.com.cn/problem/P4592">P4592</a></td></tr><tr><td>04</td><td>Code04_Yummy1.cpp / Code04_Yummy2.cpp</td><td><a href="https://www.luogu.com.cn/problem/P3293">P3293</a></td></tr><tr><td>05</td><td>Code05_ALO1.cpp / Code05_ALO2.cpp</td><td><a href="https://www.luogu.com.cn/problem/P4098">P4098</a></td></tr><tr><td>06</td><td>Code06_XorOperation1.cpp / Code06_XorOperation2.cpp</td><td><a href="https://www.luogu.com.cn/problem/P5795">P5795</a></td></tr><tr><td>07</td><td>Code07_Friends1.cpp / Code07_Friends2.cpp</td><td><a href="https://codeforces.com/problemset/problem/241/B">CF 241B</a></td></tr></tbody></table>
+<p>对拍在 tests.cpp：<code>#define NO_MAIN</code> 后用 14 个 namespace 把两版都编进来，两版各自和独立暴力比对。</p>
+<hr>
+<span id="problem-code01_maxxor1" aria-hidden="true"></span><h3 id="p1">一、Code01：最大异或和（P4735）</h3>
+<p><strong>关键观察</strong>：要的是 <code>max{ arr[p] ^ arr[p+1] ^ … ^ arr[n] ^ x }</code>，<code>p ∈ [l, r]</code>。记 <code>eor[i] = arr[1] ^ … ^ arr[i]</code>，那么那段后缀就是 <code>eor[p-1] ^ eor[n]</code>，问题立刻变成「在 <code>eor[l-1 .. r-1]</code> 里挑一个数，和定值 <code>eor[n] ^ x</code> 异或最大」。区间选数 + 异或最大，正是可持久化 01Trie 的标准形态：版本 <code>i</code> 里装 <code>eor[0..i]</code>，两版本相减就是下标区间。</p>
+<p><strong>关键一步</strong>：能不能走「反位」全看两个版本的 <code>pass</code> 差。</p>
+<pre><code>if (pass[tree[v][best]] &gt; pass[tree[u][best]]) {   // 区间里有数走了反位
+    ans += 1 &lt;&lt; b;
+    u = tree[u][best]; v = tree[v][best];
+}</code></pre>
+<p>版本对是 <code>(root[x-2], root[y-1])</code>——要的是 <code>eor[p-1]</code>，所以左端要退到 <code>l-1</code> 这个下标，它的前一个版本就是 <code>root[l-2]</code>。<code>l == 1</code> 时它对应空版本，代码单独走 <code>query(..., 0, root[y-1])</code>。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li><code>root[0] = insert(0, 0)</code> 这个空版本必须建：<code>eor[0] = 0</code> 是有意义的一个数，<code>l == 1</code> 时要查它。</li><li>节点池：<code>insert</code> 每次新建 <code>1 + (BIT + 1) = 27</code> 个节点（根 + 26 层，<code>BIT = 25</code>），最多 <code>1 + n + m = 600001</code> 次插入，需要 <code>16200027</code> 个。原版 <code>MAXT = MAXN * 22</code> 只有 <code>13200022</code>，这是本集唯一的<strong>真 bug</strong>，已放大到 <code>MAXN * 28 = 16800028</code>。</li><li><code>BIT = 25</code> 是余量：<code>arr[i], x ≤ 10⁷ &lt; 2²⁴</code>，其实 24 位够用。</li><li><code>A</code> 操作别忘 <code>n++</code>，新版本挂在 <code>root[n-1]</code> 上。</li></ol>
+<p><strong>自测</strong>：</p>
+<pre><code>2 3
+1 2
+Q 1 1 0
+A 3
+Q 1 3 0</code></pre>
+<p>输出 <code>3</code> / <code>3</code>（本次已运行）。第一问 <code>p = 1</code>，<code>1 ^ 2 = 3</code>；加进 3 之后后缀异或分别是 <code>0 / 1 / 3</code>，最大 3。这条专抓版本下标错位：把 <code>root[x-2]</code> 写成 <code>root[x-1]</code> 时，第一问会算进 <code>p = 2</code> 的后缀 <code>2</code>，结果仍可能是 3 而看不出来，但换成 <code>l = 2</code> 的查询立刻偏。</p>
+<p><strong>复杂度</strong>：每次插入 / 查询 <code>O(26)</code>，总 <code>O((n + m) · 26)</code>；节点数 <code>O(27(n + m))</code>。</p>
+<hr>
+<span id="problem-code02_stringtree1" aria-hidden="true"></span><h3 id="p2">二、Code02：字符串树（P6088）</h3>
+<p><strong>关键观察</strong>：问「u 到 v 路径上有多少条边的字符串以 s 为前缀」。这跟路径点权和是同一个拆法：<code>root[u] + root[v] - 2 × root[lca]</code>。差别只在于版本里存的东西——每个版本 <code>root[u]</code> 是把「根到 u 的每条边字符串」插进一棵<strong>26 叉 Trie</strong> 之后的样子，<code>pass</code> 就是「多少条边经过了这条前缀」。于是 <code>query(s, root[u])</code> 直接就是「根到 u 上有多少条边以 s 为前缀」。</p>
+<p><strong>关键一步</strong>：三个查询相减，中间的 <code>-2 ×</code> 是为了把 lca 以上那段公共部分扣干净：</p>
+<pre><code>int compute(int u, int v, const char *s) {
+    return query(s, root[u]) + query(s, root[v]) - 2 * query(s, root[lca(u, v)]);
+}</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ol><li><code>query</code> 走到空节点必须立刻返回 0：<code>i = tree[i][path]; if (i == 0) return 0;</code>。查询串可能比现存路径长，少了这句会读 0 号节点的孩子（全是 0，不崩但会把后续层算成有效路径）。</li><li>边是无向的，<code>addEdge</code> 加两次，字符串两个方向各存一份。</li><li>数组是 <code>tree[MAXT][27]</code>，第 0 列空着，字符映射 <code>c - 'a' + 1</code>。</li><li><code>dfs</code> 在 <code>n = 1e5</code> 深链上会爆栈。<code>...1.cpp</code> 用它自带的<strong>手写栈迭代版 <code>dfs2</code></strong>（<code>us/fs/es/ps</code> 四个并行栈，<code>e == -1</code> 表示「首次进入该点」，<code>e = head[u]</code> 之后靠 <code>e = nxt[e]</code> 推进），<code>...2.cpp</code> 保留递归、编译时加大栈。</li><li><code>MAXT = 1000001</code>：每点最多插 10 层，实测 <code>n = m = 1e5</code> 随机树用掉 <code>650579</code>。</li></ol>
+<p><strong>自测</strong>：</p>
+<pre><code>4
+1 2 a
+2 3 a
+2 4 a
+2
+3 4 a
+1 4 a</code></pre>
+<p>输出 <code>2</code> / <code>2</code>（本次已运行）。3→4 的路径是 <code>a</code>、<code>a</code> 两条边；1→4 也是两条。这条专抓漏掉 <code>-2 × query(lca)</code>：不扣的话 3→4 会输出 4（<code>root[3]</code> 和 <code>root[4]</code> 各有 2 条）。</p>
+<p><strong>复杂度</strong>：<code>O((n + m) · 10)</code>，节点数 <code>O(10n)</code>。</p>
+<hr>
+<span id="problem-code03_pathdfnxor1" aria-hidden="true"></span><h3 id="p3">三、Code03：路径与子树的异或（P4592）</h3>
+<p><strong>关键观察</strong>：两种询问，两个<strong>不同的版本轴</strong>，所以要建两棵 01Trie，但可以共用一个节点池。</p>
+<ul><li>子树：dfs 序把子树拍成连续区间 <code>[dfn[x], dfn[x] + siz[x] - 1]</code>，<code>root1</code> 按 dfn 建版本，问 <code>(root1[dfn[x]-1], root1[dfn[x]+siz[x]-1])</code>。</li><li>路径：<code>root2[u] = insert(arr[u], root2[fa[u]])</code> 是「根到 u 所有点权」的版本。u 到 v 的路径拆成 <code>u → lca</code> 和 <code>v → lca</code> 两段，每段都是「祖先到后代」，用 <code>(root2[fa[lca]], root2[x])</code> 的版本差查。</li></ul>
+<p><strong>关键一步</strong>：路径查询为什么是「查两次取 max」，而不是把三个版本的计数加起来：</p>
+<pre><code>int lcafa = stjump[lca(x, y)][0];
+int q1 = query(z, root2[lcafa], root2[x]);
+int q2 = query(z, root2[lcafa], root2[y]);
+printf(&quot;%d\n&quot;, max(q1, q2));</code></pre>
+<p>01Trie 的 <code>query</code> 是<strong>按位贪心</strong>，它的返回值依赖整条路径上的数集，不满足线性可加。两段各查一次取较大值才是对的；把 <code>root2[x] + root2[y] - 2 × root2[lca]</code> 硬凑成一个「版本」在 Trie 上无意义。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li><code>MAXT = MAXN * 62</code> 是<strong>按公式刚好压满</strong>：每点插两次，每次 <code>1 + (BIT + 1) = 31</code> 个节点（<code>BIT = 29</code>），<code>n = 1e5</code> 正好 <code>6200000</code>，池子 <code>6200062</code>，只剩 62 个。n 再加 1 就越界。</li><li><code>root1</code> 下标是 <code>dfn</code>，<code>root2</code> 下标是节点编号，两个别混。</li><li><code>lcafa</code> 存下来复用：直接写 <code>query(z, root2[stjump[lca(x,y)][0]], ...)</code> 会重复算 lca。</li><li><code>dfs1</code> / <code>dfs2</code> 都是递归（原注释写了「Java 反正过不了，索性不改」），<code>1e5</code> 深链要 <code>-Wl,--stack,268435456</code>。</li><li>点权和 <code>z</code> 都 <code>&lt; 2^30</code>，所以 <code>BIT = 29</code>，不能再少。</li></ol>
+<p><strong>自测</strong>：</p>
+<pre><code>3 2
+1 2 3
+1 2
+2 3
+1 1 0
+2 1 3 3</code></pre>
+<p>输出 <code>3</code> / <code>2</code>（本次已运行）。第一问子树 <code>{1,2,3}</code> 异或 0 最大是 3；第二问路径点权 <code>1,2,3</code> 分别异或 3 得 <code>2,1,0</code>，最大 2。这条能抓「路径用三版本相加」的错法（那样会得到一个不存在的数）。</p>
+<p><strong>复杂度</strong>：<code>O((n + m) · 30)</code>；节点数 <code>O(62n)</code>。</p>
+<hr>
+<span id="problem-code04_yummy1" aria-hidden="true"></span><h3 id="p4">四、Code04：美味（P3293）</h3>
+<p><strong>关键观察</strong>：求 <code>max{ b ^ (arr[i] + x) }</code>，<code>i ∈ [l, r]</code>。异或最大按位从高到低贪心，关键是把「第 i 位想取 1」翻译成「<code>arr[i]</code> 落在一个值域区间里」。而「区间里有没有数落在某值域区间」用<strong>可持久化值域线段树</strong>做版本差，<code>siz</code> 是数字个数，<code>query</code> 返回个数。</p>
+<p><strong>关键一步</strong>：<code>best</code> 是「已经确定的 <code>arr[i] + x</code> 的高位前缀」。第 i 位分两支：</p>
+<pre><code>if (((b &gt;&gt; i) &amp; 1) == 1) {           // b 这一位是 1，想让结果 1 → arr+x 这位必须是 0
+    if (query(best - x, best + (1 &lt;&lt; i) - 1 - x, 0, s, root[l-1], root[r]) == 0)
+        best += 1 &lt;&lt; i;              // 凑不出 0，只能认 1
+} else {                              // b 这一位是 0，想让结果 1 → arr+x 这位必须是 1
+    if (query(best + (1 &lt;&lt; i) - x, best + (1 &lt;&lt; (i + 1)) - 1 - x, 0, s, root[l-1], root[r]) != 0)
+        best += 1 &lt;&lt; i;
+}</code></pre>
+<p>注意区间端点都要减去 <code>x</code>：查的是 <code>arr[i]</code> 的值域，不是 <code>arr[i] + x</code> 的值域。最后返回 <code>best ^ b</code>。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li>传入的 <code>jobl / jobr</code> 可能超出 <code>[0, s]</code>，靠 <code>query</code> 开头那两句 <code>jobr &lt; l || jobl &gt; r</code> 剪掉；不要自己再夹，夹了反而容易把合法区间夹没。</li><li><code>BIT = 18</code>：<code>arr[i], b, x &lt; 10⁵</code>，<code>arr[i] + x &lt; 2×10⁵ &lt; 2¹⁸</code>。</li><li>返回的是 <code>best ^ b</code>（<code>best</code> 是 <code>arr[i]+x</code> 被选中的那个值），不是 <code>best</code>。</li><li><code>MAXT = 4000001</code>，实测 <code>n = 2e5</code> 用 <code>3737971</code>，余量 6.5%。</li></ol>
+<p><strong>自测</strong>：</p>
+<pre><code>2 2
+1 2
+0 0 1 2
+1 1 1 2</code></pre>
+<p>输出 <code>2</code> / <code>3</code>（本次已运行）。第一问 <code>0 ^ (arr[i]+0)</code>，最大 2；第二问 <code>1 ^ (arr[i]+1)</code>，<code>arr+1</code> 取 2 或 3，<code>1^2=3</code> 更大。这条能抓「查询区间忘了减 x」（第一问仍对，第二问会给出 2）。</p>
+<p><strong>复杂度</strong>：外层 19 位 × 内层线段树 <code>O(log V)</code>，<code>O((n + m) · 18 · log V)</code>。</p>
+<hr>
+<span id="problem-code05_alo1" aria-hidden="true"></span><h3 id="p5">五、Code05：能量密度（P4098）</h3>
+<p><strong>关键观察</strong>：题面要求子数组长度 ≥ 2，所以每个子数组必有「次大值」。反过来枚举「谁是次大值」：<code>v</code> 想当某段的次大值时，这段里必须恰好有一个数比它大，那个数只能是它<strong>左边第一个比它大的</strong> <code>l1</code> 或<strong>右边第一个比它大的</strong> <code>r1</code>。于是只需要知道每个 <code>v</code> 的四个邻居 <code>l2, l1, v, r1, r2</code>，就能框出两段。</p>
+<p><strong>关键一步</strong>：按值从小到大处理 + 双向链表删点，删到 <code>v</code> 时它左右邻居就是「比它大的最近的数」——因为比它小的都已经删掉了。</p>
+<pre><code>l1 = last[index]; l2 = last[l1]; r1 = nxt[index]; r2 = nxt[r1];
+if (l1 != 0)    ans = max(ans, query(value, root[l2], root[r1 - 1]));  // l1 当最大
+if (r1 != n + 1) ans = max(ans, query(value, root[l1], root[r2 - 1]));  // r1 当最大
+nxt[l1] = r1; last[r1] = l1;                                            // 删掉自己</code></pre>
+<p><code>root[]</code> 建在<strong>位置轴</strong>上（<code>root[i]</code> 是前 i 个位置的版本），所以 <code>query(value, root[a], root[b-1])</code> 就是「在下标区间 <code>[a, b-1]</code> 里找和 <code>value</code> 异或最大的数」。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li>这套做法依赖「数值两两不同」（题面保证）。有重复值时「第一个比它大的」不唯一，链表逻辑失效。</li><li>答案初值 0 就够（异或非负）；<code>n = 1</code> 时没有任何长度 ≥ 2 的段，输出 0，但原题 <code>n ≥ 2</code>。</li><li><code>MAXT = MAXN * 32 = 1600064</code>，<code>n = 5e4</code> 正好用 <code>1600000</code>（<code>BIT = 30</code>，每次 32 个节点），只剩 64 个。</li><li><code>std::sort</code> 排不了 <code>int arr[n][2]</code>（数组类型不可整体赋值）。<code>...1.cpp</code> 用 <code>std::qsort</code> + 比较器排 <code>&amp;arr[1]</code> 这段连续内存；<code>...2.cpp</code> 换成 <code>vector&lt;pair&lt;int,int&gt;&gt;</code> + <code>std::sort</code>。</li><li>哨兵：<code>last[0] = 0, nxt[0] = 1, last[n+1] = n, nxt[n+1] = n+1</code>，<code>last[0] == 0</code> 表示「没有左边更大的」。</li></ol>
+<p><strong>自测</strong>：</p>
+<pre><code>3
+1 2 3</code></pre>
+<p>输出 <code>3</code>（本次已运行）。长度 ≥ 2 的子数组只有 <code>[1,2]</code>、<code>[2,3]</code>、<code>[1,2,3]</code>：次大值分别是 1、2、2，异或最大分别是 <code>1^2=3</code>、<code>2^3=1</code>、<code>2^3=1</code>，答案 3。这条能抓「忘了删自己」（<code>v</code> 会被当成自己段里的候选）。</p>
+<p><strong>复杂度</strong>：排序 <code>O(n log n)</code> + 每个值两次 <code>O(31)</code> 查询，总 <code>O(n log n + 31n)</code>。</p>
+<hr>
+<span id="problem-code06_xoroperation1" aria-hidden="true"></span><h3 id="p6">六、Code06：异或运算·矩阵第 k 大（P5795）</h3>
+<p><strong>关键观察</strong>：<code>mat[i][j] = x[i] ^ y[j]</code>，问子矩阵第 k 大。按位从高到低定答案：第 b 位能取 1，当且仅当子矩阵里这一位为 1 的格子数 ≥ k。<strong>所有行共用同一棵「对 y 建的可持久化 01Trie」</strong>，每行只是起点不同（都是 <code>(root[yl-1], root[yr])</code>），行与行之间只做计数相加。</p>
+<p><strong>关键一步</strong>：每行维护自己的一对节点，<code>k</code> 全程单调递减。</p>
+<pre><code>for (int i = xl; i &lt;= xr; i++) {          // 统计这一位能取 1 的格子数
+    path = (x[i] &gt;&gt; b) &amp; 1; best = path ^ 1;
+    sum += pass[tree[xroad[i][1]][best]] - pass[tree[xroad[i][0]][best]];
+}
+if (sum &gt;= k) ans += 1 &lt;&lt; b; else k -= sum;   // 定不下来就要从 k 里扣掉这一大块
+for (int i = xl; i &lt;= xr; i++) { ... }        // 各行各自往同一位跳</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ol><li><code>k</code> 被减过就不能再用原值，别在循环里留一份「原始 k」去比较。</li><li><code>xroad[i][0/1]</code> 必须<strong>每行一对</strong>各自跳转，不能共用一个 <code>cur</code>；初始化只对 <code>xl..xr</code> 做。</li><li><code>MAXT = 300001 * 32 = 9600032</code>，<code>m = 3e5</code> 正好用 <code>9600000</code>（<code>BIT = 30</code>，每次 32 个节点），只剩 32 个。</li><li><code>x[i], y[i] &lt; 2^31</code>，异或结果也 <code>&lt; 2^31</code>，<code>int</code> 装得下，别改成无符号。</li></ol>
+<p><strong>自测</strong>：</p>
+<pre><code>2 1
+1 2
+3
+1
+1 2 1 1 1</code></pre>
+<p>输出 <code>2</code>（本次已运行）。矩阵是 <code>[[1^3],[2^3]] = [[2],[1]]</code>，第 1 大是 2。这条能抓「k 没递减」和「行共用节点」（后者在单行时看不出来，两行以上才露）。</p>
+<p><strong>复杂度</strong>：<code>O(p · n · 31)</code>，<code>p ≤ 500, n ≤ 1000</code>，约 <code>1.5×10⁷</code>。</p>
+<hr>
+<span id="problem-code07_friends1" aria-hidden="true"></span><h3 id="p7">七、Code07：Friends·前 k 大两两异或和（CF 241B）</h3>
+<p><strong>关键观察</strong>：这题只用<strong>经典（非持久化）01Trie</strong>。目标是「所有 <code>i &lt; j</code> 的 <code>a[i] ^ a[j]</code> 里前 k 大的和」。两步：先用二分找出第 k 大的值 <code>kth</code>（<code>moreEqual(x)</code> 数「异或 ≥ x 的无序对」，对 x 单调），再用 <code>sum[node][bit]</code>（节点子树里第 bit 位为 1 的个数）把「严格大于 kth 的那些对」的贡献<strong>整块</strong>算掉，最后补上等于 <code>kth</code> 的部分。</p>
+<p><strong>关键一步</strong>：<code>kpath == 0</code> 时，走反位的那一整棵子树全都「比 kth 大」，可以按位直接求和，然后自己往本位走；<code>kpath == 1</code> 时只能往反位走。</p>
+<pre><code>if (kpath == 0) {
+    for (int j = 0; j &lt;= BIT; j++) {
+        if (((arr[i] &gt;&gt; j) &amp; 1) == 1)
+            ans += (pass[tree[cur][best]] - sum[tree[cur][best]][j]) * (1LL &lt;&lt; j);
+        else
+            ans += sum[tree[cur][best]][j] * (1LL &lt;&lt; j);
+    }
+    cur = tree[cur][path];
+} else cur = tree[cur][best];
+ans = (ans + (long long) pass[cur] * kth) % MOD;   // 等于 kth 的那些</code></pre>
+<p>收尾三步不能少：<code>× INV2</code>（每个无序对算了两遍）、减去 <code>(moreEqual(kth) - k) × kth</code>（<code>moreEqual</code> 把等于 <code>kth</code> 的全算进去了，多出来的是并列）、<code>k == 0</code> 直接输出 0。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li><code>moreEqual</code> 的返回值能到 <code>n²/2 = 1.25×10⁹</code>，必须 <code>long long</code>；<code>x == 0</code> 时要先减掉 n 个「自己和自己」再 <code>/2</code>。</li><li>二分上界是 <code>1 &lt;&lt; BIT = 2^30</code>，<code>ans</code> 初值 0；<code>k == 0</code> 不进 <code>prepare()</code>，否则 <code>maxKth</code> 会二分出 0 以外的值。</li><li><code>sum[MAXT][31]</code> 是 <code>50001 × 20 × 31</code> 个 <code>int</code>，约 124 MB 静态空间，和 Java 的 <code>int[MAXT][31]</code> 一样大——这是本集唯一吃内存的地方。</li><li><code>cnt</code> 从 <strong>1</strong> 开始，1 号节点是根，<code>0</code> 表示空指针；<code>dfs</code> 要从 <code>tree[1][0]</code> 和 <code>tree[1][1]</code> 分别起（根节点本身不参与，<code>pass[1] = n</code> 是全部数）。</li><li><code>MAXT = MAXN * 20 = 1000020</code>，实测 <code>n = 5e4</code> 用 <code>769154</code>（共享前缀让实际节点远少于 <code>31n</code>）。</li></ol>
+<p><strong>自测</strong>：</p>
+<pre><code>3 1
+1 2 4</code></pre>
+<p>输出 <code>6</code>（本次已运行）。三个两两异或是 <code>3, 5, 6</code>，第 1 大是 6。同一组数换成 <code>k = 3</code> 输出 <code>14</code>（<code>3+5+6</code>）、<code>k = 0</code> 输出 <code>0</code>（本次都已运行）。<code>k = 全部</code> 时能用完全独立的式子交叉验算：<code>Σ_b ones_b × (n - ones_b) × 2^b</code>。</p>
+<p><strong>复杂度</strong>：<code>moreEqual</code> 单次 <code>O(31n)</code>，二分约 30 轮；<code>compute</code> 是 <code>O(31 × 31 × n)</code>。总计约 <code>10⁸</code> 次基本操作。</p>
+<hr>
+<h3>Java 与 C++ 的差异（只列会影响写错的）</h3>
+<table><thead><tr><th>点</th><th>说明</th></tr></thead><tbody><tr><td>命名冲突</td><td><code>next</code> 撞 <code>std::next</code> → <code>nxt</code>；<code>size</code> 撞 <code>std::size</code> → <code>siz</code>；<code>left/right</code> 撞 <code>std::left/right</code> → <code>ls/rs</code>；<code>int lca = lca(x,y)</code> 这种 Java 合法写法在 C++ 编不过，改成先存 <code>lcafa</code></td></tr><tr><td><code>std::sort</code> 排不了 <code>int[2]</code></td><td>题目 5 的 <code>arr[n][2]</code> 用 <code>std::qsort</code> + 比较器（排 <code>&amp;arr[1]</code> 那段连续内存），另一版换 <code>vector&lt;pair&gt;</code></td></tr><tr><td>字符串边权</td><td>Java 的 <code>String weight[]</code> → <code>char weight[MAXN&lt;&lt;1][11]</code>，<code>clone</code> 时整行 <code>strcpy</code></td></tr><tr><td>静态数组零初始化</td><td>BSS 天然为 0，但 <code>cnt</code>/<code>cntg</code>/<code>cntd</code> 这类计数器在 <code>main</code> 里显式从 0 起（<code>tests.cpp</code> 每个用例重设）</td></tr><tr><td>递归深度</td><td>题目 2 的 <code>1e5</code> 深链会爆 1 MB 栈：<code>...1.cpp</code> 自带手写栈迭代版 <code>dfs2</code>，其余递归版编译加 <code>-Wl,--stack,268435456</code></td></tr><tr><td>内存类型</td><td>题目 7 的计数用 <code>long long</code>（Java <code>long</code>），<code>sum</code> 表 124 MB 是 <code>int</code> 静态数组，别改成 <code>long long</code></td></tr><tr><td>输入工具</td><td><code>FastReader</code>（<code>fread</code> + <code>nextInt</code>/<code>nextToken</code>）和 <code>Kattio</code> 都按 Java 结构直译，没换成 <code>scanf</code>，方便和原文对照</td></tr></tbody></table>
+<details>
+<summary>编译、自测与验证记录（点开）</summary>
+<ul><li>编译：14 个实现全部 <code>g++ -std=c++17 -O2 -Wall -Wl,--stack,268435456</code>，<strong>0 error、0 warning</strong>（本机 <code>%TEMP%</code> 不可写，编译前把 <code><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">e</span><span class="mord mathnormal">n</span><span class="mord mathnormal" style="margin-right:0.03588em;">v</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">:</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.13889em;">TMP</span><span class="mord">‘/‘</span></span></span></span>env:TEMP</code> 指到 <code>tmpdir\tmp</code>）。</li><li><code>tests.cpp</code> 本次实跑输出 <code>all pass (7.20 s)</code>（含编译共 8.95 s），分组：</li></ul>
+<p>  - 手算样例 7 题 × 两版：01 <code>n=1,Q 1 1 0 → 1</code>；02 <code>(1,3,&quot;a&quot;)=2</code>、<code>(2,3,&quot;ab&quot;)=0</code>；03 <code>subtree(1)^0=3</code>、<code>path(1,3)^3=2</code>；04 <code>b=0,x=0,[1,2]→2</code>；05 <code>[1,2]→3</code>；06 <code>x={1,2},y={3},k=1→2</code>；07 <code>[1,2,4]</code> 的 <code>k=1→6</code>、<code>k=3→14</code>。</p>
+<p>  - 随机对拍：每题 400 组小规模随机数据（共 2800 组），两版同时和独立暴力比对，全部 pass。01 枚举 p 算后缀异或；02 爬到 lca 逐条边判前缀；03 逐点判是否在子树 / 路径上；04 暴力扫区间；05 枚举所有子数组；06 展开矩阵排序；07 枚举所有对排序。</p>
+<p>  - 规模与节点池（<code>cnt / MAXT</code>）：01 <code>n=1e5 + 2e5 次 A + 1e5 次 Q</code> → <code>8100027/16800028</code>；01 纯压池 <code>600001</code> 次 insert → <code>16200027/16800028</code>；02 <code>n=m=1e5</code> → <code>650579/1000001</code>；03 <code>n=1e5</code> 深链 → <code>6200000/6200062</code>；04 <code>n=2e5,m=1e5</code> → <code>3737971/4000001</code>；05 <code>n=5e4</code> → <code>1600000/1600064</code>；06 <code>n=1000,m=3e5,p=500</code> → <code>9600000/9600032</code>；07 <code>n=5e4,k=全部</code> → <code>769154/1000020</code>。</p>
+<ul><li>大数据两版一致性：01 的 1e5 个答案逐位相同；02/03 答案总和相同（<code>21245</code>、<code>107357623615446</code>）；07 的 <code>k=全部</code> 输出 <code>620106882</code>，与独立位运算式子完全一致。</li><li>demo main 本次实跑（各题手算样例，<code>...1.cpp</code>）：01 → <code>3 3</code>；02 → <code>2 2</code>；03 → <code>3 2</code>；04 → <code>2 3</code>；05 → <code>3</code>；06 → <code>2</code>；07 的 <code>k=1/3/0</code> → <code>6 / 14 / 0</code>。</li><li>待核实：洛谷六题的<strong>官方样例未取到</strong>（抓回的题面里样例块被过滤），上述用的是自造手算样例 + 随机对拍 + 最大规模；只有 CF 241B 的样例原样跑过。P4735 的 <code>arr[i], x ≤ 10⁷</code> 与 P4592 的 <code>点权 &lt; 2^30</code> 按代码注释记录，与洛谷题面若不一致需以题面为准。</li></ul>
+</details>
+</div></div></body></html>

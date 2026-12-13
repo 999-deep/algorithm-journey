@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>057【必备】并查集-下</title><style>:root{--bg:#fff;--fg:#1f2329;--mut:#8a939f;--line:#e4e7ec;--acc:#2f5bea}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f9;color:var(--fg);font:15px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.w{max-width:880px;margin:0 auto;background:var(--bg);padding:30px 34px 70px;min-height:100vh}
+nav{display:flex;gap:16px;font-size:13px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:22px;flex-wrap:wrap}
+nav a{color:var(--acc);text-decoration:none}
+nav a:hover{text-decoration:underline}
+h1{font-size:25px;margin:0 0 8px;line-height:1.4}
+h2{font-size:19px;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:20px 0 8px}
+h4{font-size:15px;margin:16px 0 6px}
+p{margin:8px 0}
+blockquote{margin:12px 0;padding:8px 16px;border-left:3px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:0 8px 8px 0}
+blockquote p{margin:4px 0}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:3px 0}
+code{background:#f1f3f6;border-radius:4px;padding:1px 5px;font-size:13px;font-family:Consolas,"Cascadia Code",monospace}
+pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0;font-size:13px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+th{background:#f8fafc}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--acc)}
+</style><link rel="stylesheet" href="../assets/katex/katex.min.css"></head><body><div class="w"><nav><a href="../路线.html#l057">← 学习路线</a> <a href="class056.html">← 上一集</a> <a href="class058.html">下一集 →</a></nav><div class="content">
+<h2>057【必备】并查集-下</h2>
+<blockquote><p>视频：<a href="https://www.bilibili.com/video/BV1Ny4y1F71J">算法讲解057（B站 · 左程云）</a></p></blockquote>
+<blockquote><p><strong>适用范围</strong>：A · 考研机试 / 蓝桥 B 组省赛 — 并查集、洪水填充，机试基本必考。</p></blockquote>
+<p><strong>本集解决什么</strong>：上一集只会「把两个东西并起来，最后数集合」。这一集给并查集加<strong>标签</strong>：Code01 只用集合数（删石头 = <code>n - 块数</code>）；Code02 给集合打「有没有秘密」的标签，还要在批次之间做一点小撤销；Code03 要求集合代表必须是<strong>最大值</strong>，顺带在代表上挂「最大值出现次数」；Code04 给集合记「被哪几个病毒源感染」。四题的共同套路是：<strong>先排序（或按时间分批），让合并顺序和「值/时间」的单调性对齐</strong>，这样合并时集合的含义就永远是干净的。</p>
+<p><strong>先学什么</strong>：PPT 第 1 页原话：「前置知识 : 讲解056-并查集-上」。这一集全部建在上一集的 <code>find</code> / <code>union</code> 上，只是 <code>union</code> 多了返回值或副作用。先回 <a href="../notes/class056.html">056 并查集-上</a> 把「路径压缩 + 按大小合并」写熟，再来加标签。</p>
+<p>PPT 里还有一句总纲：并查集的小扩展，一是能随时回答「目前有多少个集合」（就是维护一个 <code>sets</code> 变量），二是能给集合打标签（在代表节点上挂信息）。本集四题正好把这俩扩展全用了一遍。</p>
+<h3>题目目录</h3>
+<ul><li><a href="#p1">移除最多的同行或同列石头</a></li><li><a href="#p2">找出知晓秘密的所有专家</a></li><li><a href="#p3">好路径的数目</a></li><li><a href="#p4">尽量减少恶意软件的传播 II</a></li></ul>
+<p><strong>文件</strong>：</p>
+<ul><li>Code01_MostStonesRemovedWithSameRowOrColumn.cpp</li><li>Code02_FindAllPeopleWithSecret.cpp</li><li>Code03_NumberOfGoodPaths.cpp</li><li>Code04_MinimizeMalwareSpreadII.cpp</li><li>tests.cpp</li></ul>
+<hr>
+<span id="problem-code01_moststonesremovedwithsameroworcolumn" aria-hidden="true"></span><h3 id="p1">一、Code01：移除最多的同行或同列石头</h3>
+<p>原题：<a href="https://leetcode.cn/problems/most-stones-removed-with-same-row-or-column/">移除最多的同行或同列石头</a></p>
+<p><strong>关键观察</strong>：石头之间「同行或同列」是连通关系。一个连通块里如果有 <code>k</code> 块石头，总能一块一块删到只剩 1 块（每块被删时都和剩下的某块同行或同列），所以答案就是 <code>n - 连通块数</code>。</p>
+<p>不需要真的建图：用两张表记「这一行/这一列<strong>第一次</strong>出现的石头编号」，后面遇到同一行/同一列的石头，就和第一次那块 <code>union</code> 一下。<code>sets</code> 初值 <code>n</code>，每成功合并一次减一，答案 <code>n - sets</code>。</p>
+<pre><code>for (int i = 0; i &lt; n; i++) {
+    int x = stones[i][0], y = stones[i][1];
+    if (rowFirst.count(x)) union_(rowFirst[x], i);
+    else rowFirst[x] = i;
+    if (colFirst.count(y)) union_(colFirst[y], i);
+    else colFirst[y] = i;
+}
+return n - sets;</code></pre>
+<p><strong>关键一步</strong>：把「这一行/这一列<strong>第一次</strong>出现的石头编号」当并查集的入口——同一行/同一列的后续石头都只跟第一块 <code>union</code>，传递性交给 <code>find</code>。<code>sets</code> 从 <code>n</code> 起步，每次合并成功减一，答案就是 <code>n - sets</code>。</p>
+<p><strong>为什么不需要建图</strong>：<code>n &lt;= 1000</code> 时两两判同行同列是 <code>10^6</code> 也能过，但哈希表把「同行的石头自然串成一条链」这件事直接交给了并查集——同一行的所有石头最终都会并到第一次出现的那块上，传递性由 <code>find</code> 完成。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li><strong>坐标可能是 0 或很大</strong>（<code>0 &lt;= xi, yi &lt;= 10^4</code>），不能拿坐标当下标开数组，必须 <code>unordered_map</code> / <code>HashMap</code>。</li><li>一块石头会同时触发行、列两条 union，重复合并由 <code>find</code> 判同根兜住，不需要额外去重。</li><li><code>sets</code> 是 <code>union_</code> 的副作用，在类里是静态成员，<code>build</code> 里重置为 <code>n</code>。</li><li><code>MAXN = 1001</code> 对应 <code>stones.length &lt;= 1000</code>。</li></ol>
+<p><strong>自测</strong>（本次已运行）：</p>
+<ul><li>官方示例 <code>[[0,0],[0,1],[1,0],[1,2],[2,1],[2,2]]</code> → <code>5</code></li><li>1000 块全部在对角线（<code>x = i, y = i + 500</code>）→ <code>0</code>：互相都不同行不同列</li><li>1000 块全在同一行 → <code>999</code>：全部连通</li><li>tests 覆盖：3000 组随机石头（<code>0 &lt;= x, y &lt;= 40</code>），与 <code>O(n²)</code> 建图数连通块的暴力对拍</li></ul>
+<p><strong>复杂度</strong>：时间 <code>O(n·α(n))</code>，空间 <code>O(n)</code>。</p>
+<hr>
+<span id="problem-code02_findallpeoplewithsecret" aria-hidden="true"></span><h3 id="p2">二、Code02：找出知晓秘密的所有专家</h3>
+<p>原题：<a href="https://leetcode.cn/problems/find-all-people-with-secret/">找出知晓秘密的所有专家</a></p>
+<p><strong>关键观察</strong>：秘密沿会议按时间传播，<strong>同一时刻的会议必须整批处理</strong>——同一时刻谁先谁后没有意义，如果边排边并、边判，结果会依赖会议顺序。做法：按时间排序，取出时间相同的一段 <code>[l, r]</code>，先把这一段里所有会议的两端全部 <code>union</code>，让这一批人连成块；块里只要有一个知道秘密的人，整块就都知道（<code>union</code> 时把 <code>secret</code> 做 OR）。</p>
+<p><strong>关键一步</strong>：一批并完之后，<strong>把这一批里还不知道秘密的人拆回独立</strong>（<code>father[a] = a</code>）。他们只是「这一批里间接连上的人」，并没有真的通过会议拿到秘密，不能继续参与后面的传播。</p>
+<pre><code>// 同批全部并完
+for (int i = l; i &lt;= r; i++) union_(meetings[i][0], meetings[i][1]);
+// 同批里没有秘密的人拆回独立
+for (int i = l; i &lt;= r; i++) {
+    int a = meetings[i][0], b = meetings[i][1];
+    if (!secret[find(a)]) father[a] = a;
+    if (!secret[find(b)]) father[b] = b;
+}</code></pre>
+<p>注意这个 <code>father[a] = a</code> 不是「可撤销并查集」，它只拆了会议端点这一层，是本题语义下的等价处理——原作者的注释也这么写。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li><strong>先把整批并完，再判、再拆</strong>。边并边拆会让批内先出现的会议把后面的人错误地「传」到秘密。</li><li>0 号专家天然知道秘密，<code>first</code> 也要并到 0 上（<code>father[first] = 0; secret[0] = true;</code>），所以最终结果一定包含 0。</li><li>排序键是时间 <code>a[2]</code>，不是端点。</li><li><code>secret[]</code> 跟着 <code>union_</code> 走：<code>secret[fy] |= secret[fx]</code>。合并方向不同，不能只更新一边。</li><li><code>n, m &lt;= 10^5</code>，<code>MAXN = 100001</code>；集合里的 <code>secret</code> 是布尔数组，别用 int。</li></ol>
+<p><strong>自测</strong>（本次已运行）：</p>
+<ul><li>官方示例 <code>n = 6, meetings = [[1,2,5],[2,3,8],[1,5,10]], first = 1</code> → <code>0 1 2 3 5</code></li><li>只有 <code>first</code> 知道（会议 <code>{2,3,1}, {4,5,1}, {3,4,2}</code>，<code>first = 1</code>）→ <code>{0, 1}</code>：时间对不上就传不过去</li><li>同一时刻的链 0-1-2-3（全在时刻 1）→ 四个人都拿到</li><li>tests 覆盖：3000 组 <code>n &lt;= 8</code>、<code>m &lt;= 9</code>、时间 <code>0..2</code> 的随机用例，与「每个时刻把秘密反复传播到不动点」的暴力对拍；<code>n = 10^5</code> 的链形递增时间</li></ul>
+<p><strong>复杂度</strong>：排序 <code>O(m log m)</code>，合并与拆 <code>O(m·α(n))</code>，收集答案 <code>O(n·α(n))</code>；空间 <code>O(n)</code>。</p>
+<hr>
+<span id="problem-code03_numberofgoodpaths" aria-hidden="true"></span><h3 id="p3">三、Code03：好路径的数目</h3>
+<p>原题：<a href="https://leetcode.cn/problems/number-of-good-paths/">好路径的数目</a></p>
+<p><strong>关键观察</strong>：好路径 <code>u → v</code> 要求路径上所有节点的值都不超过 <code>vals[u]</code>，且 <code>vals[u] = vals[v]</code>（<code>u &lt;= v</code> 只是为了去重）。把边按 <code>max(vals[a], vals[b])</code> <strong>从小到大</strong>加进去：处理到值 <code>v</code> 的边时，两侧集合里的点都 <code>&lt;= v</code>，集合代表自然就是集合里的最大值。</p>
+<p><code>union_(x, y)</code> 按两端集合最大值分三种情况：</p>
+<ul><li>两边最大值不同：<strong>大的一侧当代表</strong>，小的挂过去，没有新增好路径；</li><li>两边最大值相等：跨集合的好路径有 <code>maxcnt[x] * maxcnt[y]</code> 条（左边所有取到最大值的点 × 右边所有取到最大值的点，路径上的值都不超过这个最大值），合并后 <code>maxcnt</code> 相加；</li><li>同根：什么也不做。</li></ul>
+<p>答案从 <code>n</code> 起步（每个点自己是一条长 0 的好路径）。</p>
+<pre><code>static int union_(int x, int y, vector&lt;int&gt;&amp; vals) {
+    int fx = find(x), fy = find(y);
+    if (fx == fy) return 0;
+    int path = 0;
+    if (vals[fx] &gt; vals[fy]) { father[fy] = fx; }
+    else if (vals[fx] &lt; vals[fy]) { father[fx] = fy; }
+    else {
+        path = maxcnt[fx] * maxcnt[fy];
+        father[fy] = fx;
+        maxcnt[fx] += maxcnt[fy];
+    }
+    return path;
+}</code></pre>
+<p><strong>关键一步</strong>：<code>union_</code> 按「两端集合的最大值」分三种情况——不等就让大的一侧当代表、不产生新路径；相等才用 <code>maxcnt[fx] * maxcnt[fy]</code> 累加跨集合好路径，并把计数合并到新代表上。答案从 <code>n</code> 起步。</p>
+<p><strong>为什么代表必须取大的</strong>：后续所有边的值都不小于当前值，集合代表代表「这个块的门槛」，必须是最高的那个点，否则 <code>vals[find(x)]</code> 不再是块内最大值，等值判断就废了。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li><strong>代表取大的一侧</strong>，别为了平衡树高乱挂。</li><li>等值合并时 <code>maxcnt</code> 相加，<code>path</code> 用两块计数相乘；乘法两边都可能是 <code>1</code>（块里只有一个最大值点）。</li><li>边排序的键是 <code>max(vals[e[0]], vals[e[1]])</code>，不是其中某个端点。</li><li>答案上限：<code>n = 3·10^4</code> 全等值时是 <code>C(n, 2) + n ≈ 4.5·10^8</code>，<code>int</code> 装得下，但 buffer 用 <code>long long</code> 更稳。</li><li><code>MAXN = 30001</code>，<code>build</code> 里 <code>maxcnt[i] = 1</code>。</li></ol>
+<p><strong>自测</strong>（本次已运行）：</p>
+<ul><li>官方示例 1 <code>vals = [1,3,2,1,3]</code>、<code>edges = [[0,1],[0,2],[2,3],[2,4]]</code> → <code>6</code></li><li>课上例子 1（8 点，<code>vals = {2,1,1,2,2,1,1,2}</code>）→ <code>17</code>；例子 2（13 点）→ <code>27</code>：本次都用独立暴力核对过，一致</li><li>30000 点全等值的链 → <code>450015000</code>；链严格递增 → <code>30000</code>；菊花（中心 1、叶子 2）→ <code>n + C(n-1, 2)</code></li><li>tests 覆盖：3000 组 <code>n &lt;= 9</code>、<code>vals ∈ 1..3</code>、随机树打乱边序，与「每个点起 DFS 数可达的同值点」暴力对拍</li></ul>
+<p><strong>复杂度</strong>：边排序 <code>O(n log n)</code>，并查集 <code>O(n·α(n))</code>；空间 <code>O(n)</code>。</p>
+<hr>
+<span id="problem-code04_minimizemalwarespreadii" aria-hidden="true"></span><h3 id="p4">四、Code04：尽量减少恶意软件的传播 II</h3>
+<p>原题：<a href="https://leetcode.cn/problems/minimize-malware-spread-ii/">尽量减少恶意软件的传播 II</a></p>
+<p><strong>关键观察</strong>：和姊妹题 924 不同，本题删掉的<strong>节点本身也消失</strong>（连同它的所有边），所以病毒源之间不能并在一起——否则删掉一个源，另一个源会被一起「带走」，统计全乱。做法：</p>
+<ol><li>只把<strong>普通点</strong>（非源点）两两合并，源点根本不进并查集；</li><li>对每个源点，看它的普通邻居所属的集合，给集合打上「感染源」标签：<code>-1</code> 表示没被感染，<code>s</code> 表示只被 <code>s</code> 感染，<code>-2</code> 表示被多个源感染；</li><li>只有标签是唯一源 <code>s</code> 的集合，删掉 <code>s</code> 才能救，累加这些集合的大小到 <code>cnts[s]</code>；</li><li>选 <code>cnts</code> 最大、并列取编号最小的源。</li></ol>
+<pre><code>for (int sick : initial)
+    for (int j = 0; j &lt; n; j++)
+        if (!virus[j] &amp;&amp; graph[sick][j]) {
+            int root = find(j);
+            if (infect[root] == -1) infect[root] = sick;
+            else if (infect[root] != sick) infect[root] = -2;
+        }</code></pre>
+<p><strong>关键一步</strong>：源点根本不进并查集，只合并普通点；然后对每个源点扫一遍它的普通邻居，把「感染源标签」打在邻居所属集合的<strong>根</strong>上（<code>-1</code> 未感染 / 唯一源 / <code>-2</code> 多源）。只有标签是唯一源 <code>s</code> 的集合才计入 <code>cnts[s]</code>——删掉 <code>s</code> 才能救下这一块。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li><strong>源点不进集合</strong>：<code>if (!virus[i] &amp;&amp; !virus[j])</code> 才合并，否则大小统计会混进源点。</li><li><code>-2</code> 一旦打上就保持 <code>-2</code>，后面的 <code>sick</code> 不能把它改回去（所以判断里要排除 <code>== sick</code> 的情况，否则同一源重复访问会误判）。</li><li>统计时只对根节点累加：<code>for (i) if (find(i) == i &amp;&amp; infect[i] &gt;= 0) cnts[infect[i]] += size[i];</code>。</li><li><strong>并列取编号最小</strong>：<code>sort(initial)</code> 后从第一个开始，只有 <code>cnts</code> <strong>严格大于</strong>当前最优才替换。</li><li>单源时答案就是那个源；多源共享同一块时，删哪个都没用，<code>cnts</code> 为 0，自然回到最小编号。</li><li><code>n &lt;= 300</code>，<code>MAXN = 301</code>；<code>size</code> 初值 1。</li></ol>
+<p><strong>自测</strong>（本次已运行）：</p>
+<ul><li>官方示例 1 <code>graph = [[1,1,0],[1,1,0],[0,0,1]]</code>、<code>initial = [0,1]</code> → <code>0</code>：两源互相连接，删谁都一样，取小</li><li>官方示例 2 <code>graph = [[1,1,0],[1,1,1],[0,1,1]]</code>、<code>initial = [0,1]</code> → <code>1</code>：删 1 能救节点 2</li><li>300 点完全图、3 个源 → <code>0</code>；300 点星形（1 连 2..299）、<code>initial = {0,1}</code> → <code>1</code>；单源 0 的星形 → <code>0</code></li><li>tests 覆盖：3000 组 <code>n &lt;= 7</code>、边概率 35% 的随机图，与「枚举删每个源再 BFS 数感染」暴力对拍</li></ul>
+<p><strong>复杂度</strong>：建集合 <code>O(n²)</code>，统计 <code>O(n²)</code>；空间 <code>O(n)</code>。</p>
+<hr>
+<h3>Java 与 C++ 的差异（只列会影响写错的）</h3>
+<table><thead><tr><th>点</th><th>Java 原实现</th><th>C++ 写法</th><th>影响</th></tr></thead><tbody><tr><td>行/列索引表</td><td><code>HashMap&lt;Integer,Integer&gt;</code></td><td><code>unordered_map&lt;int,int&gt;</code></td><td>用 <code>count()</code> 判存在、<code>[]</code> 取值</td></tr><tr><td>会议结构</td><td><code>int[][] meetings</code></td><td><code>vector&lt;array&lt;int,3&gt;&gt;&amp;</code></td><td>排序 lambda 里按 <code>e[2]</code> 比</td></tr><tr><td>布尔标签</td><td><code>boolean[] secret</code></td><td><code>inline static bool secret[MAXN]</code></td><td><code>union_</code> 里 `secret[fy] \</td><td>= secret[fx]`</td></tr><tr><td>排序</td><td><code>Arrays.sort(meetings, (a,b) -&gt; a[2]-b[2])</code></td><td><code>sort(meetings.begin(), meetings.end(), cmp)</code></td><td>别用相减冒充比较器</td></tr><tr><td>集合计数</td><td><code>int sets</code></td><td><code>inline static int sets</code></td><td>Code01 里 <code>union_</code> 负责 <code>sets--</code></td></tr><tr><td>成员名 <code>size</code></td><td>与 <code>size()</code> 无冲突</td><td>和 <code>std::size</code> 同名，靠成员遮蔽</td><td>能编过，建议叫 <code>sz</code></td></tr><tr><td>答案类型</td><td><code>int</code></td><td><code>int</code>，Code03 内部计数用 <code>long long</code></td><td><code>C(30000,2)+30000</code> 接近 <code>int</code> 上限但未超</td></tr></tbody></table>
+<details>
+<summary>编译、自测与验证记录（点开）</summary>
+<p>编译环境：<code>../toolchain/w64devkit/bin/g++.exe</code>（GCC 16.2，<code>-std=c++17 -O2 -Wall</code>），<code>TMP</code> 指向 <code>tmpdir\tmp</code>。</p>
+<pre><code>Code01_MostStonesRemovedWithSameRowOrColumn.cpp  exit=0（无警告）
+Code02_FindAllPeopleWithSecret.cpp               exit=0（无警告）
+Code03_NumberOfGoodPaths.cpp                     exit=0（无警告）
+Code04_MinimizeMalwareSpreadII.cpp               exit=0（无警告）
+tests.cpp                                        exit=0（无警告）</code></pre>
+<p><code>tests.exe</code> 实跑：</p>
+<pre><code>Code01 pass
+Code02 pass
+Code03 pass
+Code04 pass
+all pass
+exit=0  0.67s</code></pre>
+<p>四个 main 都是空壳（LeetCode 模式），Code03 例外，它的 <code>demo()</code> 会打印课上两个例子：</p>
+<pre><code>Code03 demo -&gt; 17
+Code03 demo -&gt; 27</code></pre>
+<p>另外在 <code>tmpdir/</code> 写了一个临时对拍程序（include 四个 cpp、<code>#define NO_MAIN</code>，未改动 <code>cpp/</code>），跑官方示例：</p>
+<pre><code>947  : 5
+2092 : 0 1 2 3 5
+2421 : 6
+928-1: 0
+928-2: 1</code></pre>
+<p>全部与 LeetCode 官方示例一致；2421 的两个课上例子 <code>17</code>、<code>27</code> 另用独立暴力（枚举起点 DFS）核对过，结果相同。</p>
+<p>结论：四个实现与 tests 全部通过，无需修改 <code>cpp/</code>。</p>
+</details>
+</div></div></body></html>

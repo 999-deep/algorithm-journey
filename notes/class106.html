@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>106【扩展】哈希函数、哈希表、布隆过滤器、一致性哈希</title><style>:root{--bg:#fff;--fg:#1f2329;--mut:#8a939f;--line:#e4e7ec;--acc:#2f5bea}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f9;color:var(--fg);font:15px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.w{max-width:880px;margin:0 auto;background:var(--bg);padding:30px 34px 70px;min-height:100vh}
+nav{display:flex;gap:16px;font-size:13px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:22px;flex-wrap:wrap}
+nav a{color:var(--acc);text-decoration:none}
+nav a:hover{text-decoration:underline}
+h1{font-size:25px;margin:0 0 8px;line-height:1.4}
+h2{font-size:19px;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:20px 0 8px}
+h4{font-size:15px;margin:16px 0 6px}
+p{margin:8px 0}
+blockquote{margin:12px 0;padding:8px 16px;border-left:3px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:0 8px 8px 0}
+blockquote p{margin:4px 0}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:3px 0}
+code{background:#f1f3f6;border-radius:4px;padding:1px 5px;font-size:13px;font-family:Consolas,"Cascadia Code",monospace}
+pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0;font-size:13px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+th{background:#f8fafc}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--acc)}
+</style><link rel="stylesheet" href="../assets/katex/katex.min.css"></head><body><div class="w"><nav><a href="../路线.html#l106">← 学习路线</a> <a href="class105.html">← 上一集</a> <a href="class107.html">下一集 →</a></nav><div class="content">
+<h2>106【扩展】哈希函数、哈希表、布隆过滤器、一致性哈希</h2>
+<blockquote><p>视频：<a href="https://www.bilibili.com/video/BV1FJ4m1e7Sz">算法讲解106（B站 · 左程云）</a></p></blockquote>
+<blockquote><p><strong>适用范围</strong>：B · 蓝桥 A 组省赛·国赛 / 研究生组 — 快速幂、逆元容斥、KMP、AC 自动机、Manacher、字符串哈希，蓝桥 A 组国赛和研究生组常见</p></blockquote>
+<p><strong>本集解决什么</strong>：105 集把字符串哈希当成「把串压成整数」的技巧，这一集把哈希函数当成<strong>工程工具</strong>，只看它被用掉的四个方向：把样本均匀分组、哈希表、布隆过滤器、一致性哈希。全集的中心是哈希函数的第 4 条性质——<strong>一堆不同输入，输出在值域上几乎均匀分布</strong>。分组、分文件、分机器、布隆过滤器的位数组，全都靠这一条才成立。注意本集只有前两个演示有代码（<code>HashFunction.cpp</code>），哈希表 / 布隆过滤器 / 一致性哈希是课件上的原理讲解，没有实现。</p>
+<p><strong>先学什么</strong>：PPT 第 1 页原话：「前置知识：讲解105 - 哈希函数特征，讲解105的视频 1分06秒 ~ 13分06秒」，对应 <a href="../notes/class105.html">105 字符串哈希原理、代码、题目详解</a> 里讲哈希函数特征的那一段。同页列出本集五块内容：工程上常用的哈希函数展示、哈希值根据余数分组的均匀性、哈希表原理、布隆过滤器原理、一致性哈希原理。</p>
+<h3>题目目录</h3>
+<ul><li><a href="#p1">哈希函数的四条性质（课件第 2 页）</a></li><li><a href="#p2">工程上常用的哈希函数（课件第 3 页）</a></li><li><a href="#p3">演示一：7 个字符串的 MD5</a></li><li><a href="#p4">演示二：2^20 个串的不同哈希数与 <code>% 13</code> 分布</a></li><li><a href="#p5">用均匀性做分组：100 亿个字符串找众数（课件第 4 页）</a></li><li><a href="#p6">哈希表原理与扩容（课件第 5 页，课上重点）</a></li><li><a href="#p7">布隆过滤器（课件第 6 页，课上重点）</a></li><li><a href="#p8">一致性哈希（课件第 7 页，课上重点）</a></li></ul>
+<p><strong>文件</strong></p>
+<table><thead><tr><th>文件</th><th>内容</th><th>模式</th></tr></thead><tbody><tr><td>HashFunction.cpp</td><td>内置 RFC 1321 MD5、<code>Hash</code> 实例类、<code>generateStrings</code> 枚举、主函数三个演示</td><td>带 <code>main</code>，直接跑</td></tr><tr><td>tests.cpp</td><td>MD5 标准向量 + 三个演示的对拍与边界</td><td><code>#define NO_MAIN</code> 后 include</td></tr></tbody></table>
+<p>课件 7 页，代码只有一个文件——这不是遗漏，是<strong>这一集的定位</strong>：讲原理。原 Java 也是单文件 <code>HashFunction.java</code>。</p>
+<hr>
+<h3 id="p1">一、哈希函数的四条性质（课件第 2 页）</h3>
+<p><strong>关键观察</strong>：课件把哈希函数的基本性质列成四条，第 4 条才是全部工程价值的来源：</p>
+<ol><li>输入的可能性是<strong>无限</strong>的，输出的值域相对<strong>有限</strong>；</li><li>同样的输入一定得到同样的输出，<strong>没有任何随机机制</strong>；</li><li>不同的输入也可能得到同样的输出，这叫<strong>哈希碰撞</strong>；</li><li>输入大量不同的样本，输出会<strong>几乎均匀地分布</strong>在整个值域上。</li></ol>
+<p><strong>关键一步</strong>：判断一个哈希函数好不好，不能看单个输出，要看「<strong>一批输入的输出分布</strong>」。性质 4 的直观说法是：不管输入有没有规律、彼此多相似，输出结果的<strong>熵最大</strong>。碰撞理论上无法避免，好函数只是把碰撞概率压到极低（64 位输出、1e6 个样本，碰撞概率约 <code>1e12/2^65</code>，可忽略）。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>性质 2 决定了哈希函数<strong>不能带随机盐、不能掺时间戳</strong>。一旦掺了，同样的 key 每次算出的桶号不同，分组、哈希表、一致性哈希全部失效。</li><li>「输出值域有限」不等于「输出个数少」：MD5 是 <code>2^128</code> 个可能值，只是相对无限输入有限。</li><li>输入只差一个字符也必须散得毫无关系——这是 MD5 雪崩效应，也是「不能拿哈希值当相似度」的原因。</li><li>布隆过滤器的假阳性来自不同键共享位数组中的位置。哈希位置近似均匀、相互独立时，可以用下面的概率模型估算发生率。</li></ul>
+<p><strong>自测</strong>：两个只差一个字符的字符串能否落到同一个桶？可以。哈希值有可能碰撞，取模后也可能同桶。均匀性说的是一批键的分布。</p>
+<p><strong>复杂度</strong>：哈希函数本身对长度 <code>n</code> 的输入是 <code>O(n)</code>（要扫完每个字节）。</p>
+<hr>
+<h3 id="p2">二、工程上常用的哈希函数（课件第 3 页）</h3>
+<p><strong>关键观察</strong>：课件列出的这一串——<code>MD2</code>、<code>MD5</code>、<code>SHA-1</code>、<code>SHA-224</code>、<code>SHA-256</code>、<code>SHA-384</code>、<code>SHA-512</code>、<code>SHA-512/224</code>、<code>SHA-512/256</code>、<code>SHA3-224</code>、<code>SHA3-256</code>、<code>SHA3-384</code>、<code>SHA3-512</code>——全是<strong>密码学哈希</strong>：输出定长（128/160/224/256/384/512 bit），抗碰撞、抗篡改，代价是慢。</p>
+<p><strong>关键一步</strong>：选型看用途，不看名气：</p>
+<ul><li>防篡改、数字签名、密码存储 → 用 SHA-2 / SHA-3 家族（MD5、SHA-1 已被攻破，不能用于安全场景）；</li><li>只是分桶、去重、找同一样本 → 用<strong>非密码学哈希</strong>：murmur、xxHash、FNV、CityHash 这一类，均匀性够、快一个数量级。</li></ul>
+<p>Java 里用 <code>Security.getAlgorithms(&quot;MessageDigest&quot;)</code> 能枚举出当前 JDK 支持的全部算法（随版本变化）；C++ 标准库没有这种运行时注册表，所以本移植只实现了 MD5，<code>showAlgorithms</code> 就只打印 <code>MD5</code>。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>「MD5 被攻破」指的是<strong>能构造碰撞</strong>，不是「随便两个串就会撞」。拿它做均匀性演示完全没问题，拿它做签名就是事故。</li><li>输出定长但<strong>用起来不一定定长</strong>：下面的 <code>hashValue</code> 会去掉前导 0，见演示一。</li><li>密码学哈希和哈希表用的哈希<strong>不是一回事</strong>，前者故意设计得慢（防暴力），后者要求快。用 SHA-256 当哈希表函数会让每次插入多花几十倍时间。</li><li>算法名大小写敏感（<code>&quot;MD5&quot;</code> 而非 <code>&quot;md5&quot;</code>）。</li></ul>
+<p><strong>自测</strong>：本机跑主函数，<code>showAlgorithms</code> 只输出 <code>MD5</code>（本次已运行）；同一份代码丢到 JDK 上会打印一长串算法名。</p>
+<p><strong>复杂度</strong>：MD5 <code>O(n)</code>，SHA-256 <code>O(n)</code>，但常数比 xxHash 大一个数量级以上。</p>
+<hr>
+<span id="problem-hashfunction" aria-hidden="true"></span><h3 id="p3">三、演示一：7 个字符串的 MD5（课件第 3 页「展示用法」）</h3>
+<p><strong>关键观察</strong>：7 个串只差最后一位数字、或某一处大小写，MD5 输出肉眼看去完全无关；而第 1 个和第 7 个<strong>完全相同</strong>，哈希也完全相同——这一对直接把性质 2 演示完，其余 6 个演示性质 4。</p>
+<p><strong>关键一步</strong>：<code>hashValue</code> 复刻 Java 的 <code>new BigInteger(1, md.digest(bytes)).toString(16)</code>：</p>
+<pre><code>string hashText = MD5Core::digestHex(input);   // 32 位小写十六进制
+size_t p = 0;
+while (p + 1 &lt; hashText.size() &amp;&amp; hashText[p] == '0') p++;  // 去前导 0，保留最后一位
+return hashText.substr(p);</code></pre>
+<p><code>p + 1 &lt; size</code> 是给「值为 0」留一位 <code>&quot;0&quot;</code>，跟 <code>BigInteger.toString(16)</code> 的行为对齐。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li><strong>输出不保证 32 位</strong>：撞上前导 0 就会短一位。把哈希值当定长字符串去比较、去切片，是这里最容易犯的错。</li><li>哈希值<strong>大小写敏感</strong>：<code>Zuochengyun</code> 和 <code>zuochengyun</code> 是两个完全不同的输入，输出无关（演示里第 4、5、6 个就是这种）。</li><li>MD5 吃的是<strong>字节流</strong>：中文先按 UTF-8 编码再算；C++ 的 <code>std::string</code> 本身就是字节串，调用方按 UTF-8 传入即等价。tests 里专门验了「左程云」「éé」和多字节边界。</li><li>算法不可用时，原 Java 会对 <code>null</code> 调 <code>digest</code> 直接 NPE；移植版<strong>刻意不崩</strong>，返回空串。</li></ul>
+<p><strong>自测</strong>：本次已运行，7 个输出依次是</p>
+<pre><code>8478aa9aa72447480926644e3c280706
+9af74b837deb3003983cecf0be1c3646
+9d81566b704473c9d9386408d0f9b509
+c9f60f3da96e524afbb579e0cf0e7d83
+f4d6fa5996b318a106dccf5ae11be521
+6e35cf75fb713aa5e7ae7cf273a54bed
+8478aa9aa72447480926644e3c280706</code></pre>
+<p>第 1、7 个相同，其余互不相同。</p>
+<p><strong>复杂度</strong>：每个串一次 <code>O(n)</code> MD5，7 个串总共 <code>O(总字节数)</code>。</p>
+<hr>
+<h3 id="p4">四、演示二：2^20 个串的不同哈希数与 <code>% 13</code> 分布（课件第 3 页「均匀性」）</h3>
+<p><strong>关键观察</strong>：枚举字符集 <code>{'a','b'}</code>、长度 20 的全部串，共 <code>2^20 = 1048576</code> 个。如果「不同字符串数」等于「不同哈希值数」，说明 <strong>100 万个样本里一次碰撞都没有</strong>，这是性质 4 的实证；再把哈希值 <code>% 13</code>，看 13 个桶是不是差不多大。</p>
+<p><strong>关键一步</strong>：把哈希值当十六进制串滚动取模，一行替代 <code>BigInteger.mod</code>：</p>
+<pre><code>int ans = 0;
+for (char c : hashCode) {
+    int digit = (c &lt;= '9') ? (c - '0') : (c - 'a' + 10);
+    ans = (ans * 16 + digit) % 13;
+}</code></pre>
+<p>这和「把 32 位十六进制当一个大整数再 <code>% 13</code>」结果相同（溢出取模的原理，就是 105 集讲的同余），还不用大整数类。前导 0 不影响数值，所以这里可以放心用去前导 0 之后的短串。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>2^20 个长度 20 的串全存进 <code>vector&lt;string&gt;</code> 约 20MB+，内存够；样本量再上一个量级就得改成边生成边统计，不能全存。</li><li>分布<strong>绝对均匀是不可能的</strong>：1048576 不是 13 的倍数，理想均值 <code>1048576/13 ≈ 80659.7</code>，每桶必然偏离几个。</li><li>用 <code>unordered_set</code> 迭代时<strong>顺序是随机的</strong>，但每个桶的计数是确定的，所以输出可复现；如果把「打印顺序」当断言就会 flaky。</li><li>取模别对「字符串本身」做，要对「哈希值」做；两者数值不同，分布也不同。</li></ul>
+<p><strong>自测</strong>：本次已运行，输出</p>
+<pre><code>不同字符串的数量 : 1048576
+不同哈希值的数量 : 1048576
+
+余数 0 出现了 80625 次      余数 7 出现了 80655 次
+余数 1 出现了 80773 次      余数 8 出现了 80964 次
+余数 2 出现了 80569 次      余数 9 出现了 80456 次
+余数 3 出现了 80258 次      余数 10 出现了 80595 次
+余数 4 出现了 80937 次      余数 11 出现了 80701 次
+余数 5 出现了 80459 次      余数 12 出现了 80994 次
+余数 6 出现了 80590 次</code></pre>
+<p>最大 80994、最小 80258，与理想值 80659.7 相差不到 0.5%——这就是「熵最大」的直观样子。</p>
+<p><strong>复杂度</strong>：枚举 <code>O(2^n)</code>，哈希 <code>O(2^n · n)</code>，取模 <code>O(2^n · 32)</code>，总体 <code>O(2^n · n)</code>。</p>
+<hr>
+<h3 id="p5">五、用均匀性做分组：100 亿个字符串找众数（课件第 4 页）</h3>
+<p><strong>关键观察</strong>：一台机器硬盘很大但内存只有 4G，文件里 100 亿个字符串、每行 100 字节，问哪个字符串出现次数最多。<strong>内存装不下全部</strong>，但哈希函数的确定性保证「同一个字符串一定被分到同一个文件」，均匀性保证「每个小文件大小差不多」。于是全局问题被拆成「1000 个小文件各自找众数，再合并」。</p>
+<p><strong>关键一步</strong>：按 <code>hash(s) % 1000</code> 分流，然后逐份统计：</p>
+<pre><code>for 每一行 s:
+    写入文件 hash(s) % 1000
+for 每个小文件:
+    读进内存（约 1GB），用 HashMap&lt;string,int&gt; 统计
+    记录该文件的 top1
+最后在 1000 个 top1 里再取最大</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>除数不要选 2 的幂（<code>% 1024</code>）：哈希值低位若不够均匀，低位取模会把倾斜放大。选质数或至少别用 2 的幂。</li><li><strong>单份仍可能超内存</strong>：数据倾斜或某个串特别多时，一个小文件也可能 > 4G。解法是「加盐换哈希再拆一层」，或者改成外部排序后顺序统计。</li><li>这是「哈希分治」模板，不要和「找中位数/第 k 大」混：后者要用桶 + 逐位统计，不是按哈希分文件。</li><li>合并阶段不能只留每份的 top1 就完事？——可以，因为<strong>同一个串只会出现在一个文件里</strong>，全局众数必是某份的局部众数。</li></ul>
+<p><strong>自测</strong>：估算一遍：<code>1e10 行 × 100 字节 ≈ 1TB</code>，分 1000 份每份约 1GB，4G 内存一次能放 3~4 份，方案成立；若每行 1KB（总 10TB），就得拆成 1 万份。</p>
+<p><strong>复杂度</strong>：每行一次哈希 <code>O(100)</code>，总 <code>O(总字节数)</code>；瓶颈是磁盘读两遍、写一遍。</p>
+<hr>
+<h3 id="p6">六、哈希表原理与扩容（课件第 5 页，课上重点）</h3>
+<p><strong>关键观察</strong>：哈希表 = <strong>桶数组 + 桶内结构</strong>。<code>key</code> 先过哈希函数得到桶号，再在桶内比较（链表、开放寻址、红黑树都行）。课件给的复杂度是<strong>增删改查均摊 <code>O(k)</code>，<code>k</code> 是样本的平均长度</strong>——这个 <code>k</code> 是「算一次哈希要扫多少字符」，不是桶的个数，别记串。</p>
+<p><strong>关键一步</strong>：负载因子到阈值就<strong>成倍扩容 + 全量 rehash</strong>。成倍扩容是摊还 <code>O(1)</code> 的关键：桶数翻倍后，<code>n</code> 个元素总共被搬迁的次数是 <code>n + n/2 + n/4 + … &lt; 2n</code>，均摊到每次插入是常数。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>课件列的 5 个可定制项：初始桶空间、扩容阈值（链表多长扩）、扩容因子（一次加多少桶）、哈希函数选简单还是复杂、桶结构（链表/开放地址/红黑树）。<strong>定制只优化常数，改不了摊还量级</strong>——这是课件原话的意思。</li><li>扩容后桶数变了，<code>hash % 新桶数</code> 与旧桶号没有简单的对应关系，<strong>必须重算</strong>。唯一例外是桶数取 2 的幂：<code>hash % 2^m</code> 只取低 <code>m</code> 位，翻倍后每个元素要么留在原桶、要么去 <code>原桶 + 旧容量</code>，Java 的 <code>HashMap</code> 就靠这一条把 rehash 做得很便宜。</li><li>开放寻址法<strong>删除要留墓碑</strong>，否则探测链断掉，后面的元素永远找不到。</li><li>字符串 key 要把哈希值缓存起来（Java <code>String.hashCode</code> 就缓存），否则每次查表都重算 <code>O(k)</code>。</li><li>链表过长转红黑树（Java 8）只是把最坏 <code>O(n)</code> 压到 <code>O(log n)</code>，均摊不变。</li></ul>
+<p><strong>自测</strong>：桶数从 16 扩到 32，为什么老桶 <code>i</code> 里的元素只会去新桶 <code>i</code> 或 <code>i+16</code>？——因为 <code>hash % 32</code> 只是多看了 <code>hash</code> 的第 5 位（<code>16</code> 这一位）：该位是 0 就留在 <code>i</code>，是 1 就去 <code>i+16</code>。</p>
+<p><strong>复杂度</strong>：均摊 <code>O(1)</code> 次哈希运算 + <code>O(k)</code> 算一次哈希；最坏 <code>O(n)</code>（全部撞进一个桶，且桶结构是链表）。</p>
+<hr>
+<h3 id="p7">七、布隆过滤器（课件第 6 页，课上重点）</h3>
+<p><strong>关键观察</strong>：题目是「100 亿个 URL 进黑名单，判断任意 URL 在不在，失误率万分之一，内存不超过 30G」。布隆过滤器不追求精确，它用<strong>一个 bit 数组 + k 个独立哈希函数</strong>换空间：插入时把 k 个位置置 1；查询时只要有一位是 0 就<strong>一定不在</strong>，全 1 只能回答「<strong>可能在</strong>」——那一位可能是别的样本撞上来的。</p>
+<p><strong>关键一步</strong>：课件给的是三步流程（公式属于课上推导，幻灯片只写「算出」，下面是标准形式）：</p>
+<pre><code>1) 连续近似下所需位数：m ≈ -n * ln(p) / (ln 2)^2
+2) 连续近似下最优哈希个数：k* = (m/n) * ln 2；比较它两边相邻的整数
+3) 选定整数 m 和 k 后重新估算：p ≈ (1 - exp(-n*k/m))^k</code></pre>
+<p>课件那组数代入：<code>n = 1e10</code>、<code>p = 1e-4</code></p>
+<pre><code>连续估算 m ≈ 1.917e11 bit ≈ 23.96 GB，此时 k* ≈ 13.29
+取 k = 13 的近似误判率约为 1.00135e-4，取 k = 14 约为 1.00786e-4
+两者都略高于目标 1e-4。位数组增加到 24 GB、取 k = 13，估算约 9.873e-5，满足设计目标。</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>「失误率万分之一」是<strong>设计目标</strong>，不是 bug：布隆过滤器只说两种话——「<strong>一定不在</strong>」（真的）和「<strong>可能在</strong>」（可能是假的）。</li><li><strong>不支持删除</strong>。删除一个样本要把它那 k 位清 0，可这些位可能被别的样本共用，一清就误伤。要删就换计数布隆过滤器（每格计数）。</li><li>大小只与 <code>n</code> 和预期的 <code>p</code> 有关，<strong>与每个样本多大完全无关</strong>——100 亿个 100 字节的 URL 和 100 亿个 10 字节的串，占的 bit 数一样。这是它敢承诺 30G 的底气。</li><li><code>m</code> 是<strong>比特数</strong>，换算成内存要 <code>/8</code>；课件专门强调这一点，是个常见的一百倍错误。</li><li>用取整后的 <code>m</code>、<code>k</code> 重算近似误判率。接近预算阈值时，可以试相邻整数并增加一点位数留余量。</li></ul>
+<p><strong>自测</strong>：把失误率收紧到 <code>p = 1e-6</code>，<code>m = 1e10 × 13.8155 / 0.48045 ≈ 2.876e11 bit ≈ 35.9 GB</code>，<strong>超过 30G</strong>，方案不可行。所以「失误率」和「内存」是一对必须一起谈的指标。</p>
+<p><strong>复杂度</strong>：插入/查询各 <code>k</code> 次哈希，<code>O(k)</code>；空间 <code>m</code> bit，与样本大小无关。</p>
+<hr>
+<h3 id="p8">八、一致性哈希（课件第 7 页，课上重点）</h3>
+<p><strong>关键观察</strong>：普通做法是 <code>机器号 = hash(key) % 机器数</code>。机器一增一减，<code>%</code> 的除数变了，<strong>几乎所有 key 的机器号都会变</strong>，等于全量迁移——这是课件第 1 点说的「简单存储结构的弱点」。一致性哈希把哈希值域<strong>首尾相接成一个环</strong>，机器也哈希到环上占位，key 顺时针找第一台机器。</p>
+<p><strong>关键一步</strong>：加机器只影响「新机器逆时针到上一台机器之间」的那一段 key；删机器只把它那一段交给下一台。平均迁移量约 <code>1/机器数</code>。再叠<strong>虚拟节点</strong>：一台物理机在环上占几百个点，把倾斜压平，同时实现负载均衡与负载管理。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>环上的点必须<strong>足够均匀</strong>。机器太少时（比如 3 台），环上三段长度可能差几倍，这就是<strong>数据倾斜</strong>；虚拟节点是唯一解药。</li><li>虚拟节点不是越多越好：几百个已能把倾斜压到几个百分点，再多只是把路由表撑大。</li><li>「负载管理」是指按机器性能<strong>强弱分配虚拟节点个数</strong>，强机器多占点——课件把它和负载均衡分开列，是有意的。</li><li>一致性哈希<strong>不解决副本问题</strong>：一台机器挂了，它那段 key 去哪，要靠副本策略，不是环本身。</li><li>选哈希 key 时要注意（课件第 2 点）：key 要能把请求均匀打散，别拿「用户 ID 的递增前缀」这种有结构的东西直接模。</li></ul>
+<p><strong>自测</strong>：3 台机器加第 4 台，理论上多少 key 要迁？——约 <code>1/4</code>（新机器在环上占的那一段），其余 <code>3/4</code> 不动。换成朴素的 <code>% 4</code>，原来的 <code>% 3 == 0</code> 里只有约 1/4 还留在 0 号，整体约 <code>3/4</code> 的 key 要搬。</p>
+<p><strong>复杂度</strong>：路由查询在环上二分 <code>O(log 机器数)</code>；增删机器 <code>O(该段 key 数)</code>。</p>
+<hr>
+<h3>Java 与 C++ 的差异（只列会影响写错的）</h3>
+<table><thead><tr><th>点</th><th>Java 写法</th><th>C++ 写法</th><th>写错的后果</th></tr></thead><tbody><tr><td>摘要算法来源</td><td><code>MessageDigest.getInstance(&quot;MD5&quot;)</code>，<code>Security.getAlgorithms</code> 枚举 JDK 实现</td><td>内置 <code>MD5Core</code>（RFC 1321），只支持 MD5</td><td>换算法名会静默得到空串，而不是抛异常</td></tr><tr><td>大整数取模</td><td><code>new BigInteger(hashCode, 16).mod(13)</code></td><td>十六进制逐位 <code>ans = (ans*16 + d) % 13</code></td><td>溢出或前导 0 处理错，余数整体偏移</td></tr><tr><td>去前导 0</td><td><code>BigInteger(1, bytes).toString(16)</code> 自动去</td><td>手写 <code>while</code> 跳过，保留最后一位</td><td>全 0 结果输出空串而不是 <code>&quot;0&quot;</code></td></tr><tr><td>异常</td><td>算法不支持抛 <code>NoSuchAlgorithmException</code>，随后 NPE</td><td>返回空串（刻意偏差）</td><td>调用方没判空，把空串当合法哈希</td></tr><tr><td>字节与字符</td><td><code>str.getBytes(UTF_8)</code> 显式转字节</td><td><code>std::string</code> 天然是字节串</td><td>中文按 <code>char</code> 逐位算，结果和 Java 不一致</td></tr><tr><td>枚举顺序</td><td><code>HashSet</code> 迭代顺序不保证</td><td><code>unordered_set</code> 同样不保证</td><td>把输出顺序写进断言，测试 flaky</td></tr></tbody></table>
+<hr>
+<details>
+<summary>编译、自测与验证记录（点开）</summary>
+<p>编译：<code>w64devkit g++ -std=c++17 -O2 -Wall</code>，<code>TMP</code> 指向本地 <code>tmpdir/tmp</code>。</p>
+<pre><code>HashFunction.cpp   exit=0   （-Wall 无输出）
+tests.cpp          exit=0   （-Wall 无输出）</code></pre>
+<p>对拍 <code>tests.cpp</code>：</p>
+<pre><code>all pass</code></pre>
+<p><code>exit=0</code>，耗时约 2.5s。覆盖：</p>
+<ul><li><strong>[0] MD5 标准向量</strong>：RFC 1321 附录 A.5 的 7 条（空串 <code>d41d8cd98f00b204e9800998ecf8427e</code>、<code>a</code>、<code>abc</code>、<code>message digest</code>、字母表、大小写+数字、80 位数字）+ 补位边界 55/56/57/63/64/65/127/128/129/1000 个 <code>'a'</code>（这些是 <code>hashlib</code> 独立算出的值）+ 中文「左程云」+ UTF-8 双字节 + 70 个 <code>0xE9</code> + 100 个 <code>0x00</code> + 含内嵌 <code>\0</code> 的 <code>&quot;ab\0cd&quot;</code>。</li><li><strong>[1] <code>hashValue</code></strong>：与「digest 后去前导 0」逐字节等价；64 个 <code>'a'</code> 应恰好比 32 位少 1 位且首位 <code>'1'</code>；0..1000 每 7 步与 0..200（含 0 字节）等价；不支持的算法名返回空串。</li><li><strong>[2] <code>generateStrings</code></strong>：与「k 进制计数器」独立枚举对拍（字母表 1/2/3/4/5 个、长度 0..5）；<code>n=20</code> 时 2^20 个串互不相同、MD5 无碰撞、13 个桶每桶与 80660 的偏差小于 2000、桶计数之和等于哈希总数。</li><li><strong>[3] 十六进制取模</strong>：与 <code>__int128</code> 整块取模、分段取模两种独立算法交叉验证（6 个演示串 + 全 0 / 全 f）。</li></ul>
+<p>主函数实跑（<code>exit=0</code>，约 2.6s，30 行输出）：</p>
+<pre><code>支持的哈希算法 : 
+MD5
+
+7个字符串得到的哈希值 : 
+8478aa9aa72447480926644e3c280706
+9af74b837deb3003983cecf0be1c3646
+9d81566b704473c9d9386408d0f9b509
+c9f60f3da96e524afbb579e0cf0e7d83
+f4d6fa5996b318a106dccf5ae11be521
+6e35cf75fb713aa5e7ae7cf273a54bed
+8478aa9aa72447480926644e3c280706
+
+生成长度为n，字符来自arr，所有可能的字符串
+不同字符串的数量 : 1048576
+不同哈希值的数量 : 1048576
+
+现在看看这些哈希值，% 13 之后的余数分布情况
+余数 0 出现了 80625 次
+余数 1 出现了 80773 次
+余数 2 出现了 80569 次
+余数 3 出现了 80258 次
+余数 4 出现了 80937 次
+余数 5 出现了 80459 次
+余数 6 出现了 80590 次
+余数 7 出现了 80655 次
+余数 8 出现了 80964 次
+余数 9 出现了 80456 次
+余数 10 出现了 80595 次
+余数 11 出现了 80701 次
+余数 12 出现了 80994 次</code></pre>
+<p>13 个桶求和 <code>= 1048576</code>，与 <code>2^20</code> 一致。</p>
+<p><strong>待核实</strong>：</p>
+<ol><li>课件第 6 页给出三步设计流程。正文的公式和数值是独立均匀哈希模型下的推导与估算。</li><li>课件第 5 页「哈希表增删改查均摊复杂度 O(k)」中的 <code>k</code> 按上下文理解为样本平均长度；若按「桶内链长」理解则应为 <code>O(1)</code>。本文按样本长度写，与课件「k 是样本平均长度」原话一致。</li></ol>
+</details>
+</div></div></body></html>

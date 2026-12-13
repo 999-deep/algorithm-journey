@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>076【必备】区间dp-上</title><style>:root{--bg:#fff;--fg:#1f2329;--mut:#8a939f;--line:#e4e7ec;--acc:#2f5bea}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f9;color:var(--fg);font:15px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.w{max-width:880px;margin:0 auto;background:var(--bg);padding:30px 34px 70px;min-height:100vh}
+nav{display:flex;gap:16px;font-size:13px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:22px;flex-wrap:wrap}
+nav a{color:var(--acc);text-decoration:none}
+nav a:hover{text-decoration:underline}
+h1{font-size:25px;margin:0 0 8px;line-height:1.4}
+h2{font-size:19px;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:20px 0 8px}
+h4{font-size:15px;margin:16px 0 6px}
+p{margin:8px 0}
+blockquote{margin:12px 0;padding:8px 16px;border-left:3px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:0 8px 8px 0}
+blockquote p{margin:4px 0}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:3px 0}
+code{background:#f1f3f6;border-radius:4px;padding:1px 5px;font-size:13px;font-family:Consolas,"Cascadia Code",monospace}
+pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0;font-size:13px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+th{background:#f8fafc}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--acc)}
+</style><link rel="stylesheet" href="../assets/katex/katex.min.css"></head><body><div class="w"><nav><a href="../路线.html#l076">← 学习路线</a> <a href="class075.html">← 上一集</a> <a href="class077.html">下一集 →</a></nav><div class="content">
+<h2>076【必备】区间dp-上</h2>
+<blockquote><p>视频：<a href="https://www.bilibili.com/video/BV1NQ4y1b7Uo">算法讲解076（B站 · 左程云）</a></p></blockquote>
+<blockquote><p><strong>适用范围</strong>：B · 蓝桥 A 组省赛·国赛 / 研究生组 — 区间 DP、树形 DP、状压 DP、数位 DP、DP 优化枚举，是蓝桥 A 组国赛的门槛，机试很少考这么深</p></blockquote>
+<p><strong>本集解决什么</strong>：六道题全是同一个形状——答案只由某个区间 <code>[l, r]</code> 决定，<code>l</code>、<code>r</code> 两个参数就能完全确定返回值，于是一张二维的「区间表」就装得下全部状态。本集把「暴力递归 → 记忆化 → 严格位置依赖的表 → 空间压缩」这条升级路线完整走两遍，再练两种展开方式：讨论两侧端点，或者枚举区间内的划分点。</p>
+<p><strong>先学什么</strong>：PPT 第 1 页原话是「前置知识: 讲解067、讲解068 - 从递归入手二维动态规划 & 空间压缩技巧」，也就是说前面 <a href="../notes/class067.html">067 从递归入手二维动态规划</a> 和 <a href="../notes/class068.html">068 见识更多二维动态规划题目</a> 讲过的「先写暴力递归、再看位置依赖、最后压空间」这套动作，本集直接拿来当工具。</p>
+<h3>题目目录</h3>
+<ul><li><a href="#p1">让字符串成为回文串的最少插入次数（LeetCode 1312）</a></li><li><a href="#p2">预测赢家（LeetCode 486）</a></li><li><a href="#p3">多边形三角剖分的最低得分（LeetCode 1039）</a></li><li><a href="#p4">切棍子的最小成本（LeetCode 1547）</a></li><li><a href="#p5">戳气球（LeetCode 312）</a></li><li><a href="#p6">布尔运算（面试题 08.14）</a></li></ul>
+<p><strong>文件</strong>：六道题各一个实现文件，另有对拍文件 tests.cpp：</p>
+<table><thead><tr><th>题目</th><th>文件</th></tr></thead><tbody><tr><td>回文最少插入</td><td>Code01_MinimumInsertionToPalindrome.cpp</td></tr><tr><td>预测赢家</td><td>Code02_PredictTheWinner.cpp</td></tr><tr><td>三角剖分</td><td>Code03_MinimumScoreTriangulationOfPolygon.cpp</td></tr><tr><td>切棍子</td><td>Code04_MinimumCostToCutAStick.cpp</td></tr><tr><td>戳气球</td><td>Code05_BurstBalloons.cpp</td></tr><tr><td>布尔运算</td><td>Code06_BooleanEvaluation.cpp</td></tr></tbody></table>
+<hr>
+<h3>区间 dp 的共同形状</h3>
+<p><strong>先分清两个维度是不是同一根轴。</strong> 上一集的二维 dp 里，<code>dp[i][j]</code> 的两个维度是独立的（格子坐标、两个串的前缀）；本集 <code>dp[l][r]</code> 的两个维度是同一条轴上的左右端点，<code>l &lt;= r</code> 才算状态，所以表只有上三角，填表顺序也变成<strong>按区间长度从短到长</strong>——因为在枚举 <code>k</code> 分割时，<code>[l, r]</code> 依赖的所有子区间都比它短。</p>
+<p>代码里通常不显式按长度循环，而是写成 <code>l</code> 从大到小、<code>r</code> 从小到大：这样 <code>[l+1, r]</code>、<code>[l, r-1]</code>、<code>[l+1, r-1]</code> 一定已经算好，<code>[l+2, r]</code>、<code>[l, r-2]</code> 也是。</p>
+<p><strong>两种展开方式</strong>，见 PPT 的说法，也是这六道题的分水岭：</p>
+<table><thead><tr><th>展开方式</th><th>长什么样</th><th>本集题目</th></tr></thead><tbody><tr><td>讨论两侧端点</td><td>只看 <code>s[l]</code> 和 <code>s[r]</code> 是否相同 / 先拿左还是先拿右</td><td>1、2</td></tr><tr><td>枚举范围内划分点</td><td>枚举最后一刀、最后一个三角形、最后一次运算、最后戳破的气球</td><td>3、4、5、6</td></tr></tbody></table>
+<p><strong>一个通用的坑：记忆化用 <code>-1</code> 当「没算过」。</strong> 区间 dp 的答案经常是 0（空区间、长度不足的区间都返回 0），所以不能用 0 表示未访问。第 6 题更麻烦——答案是 <code>(false 个数, true 个数)</code> 一对数，<code>array&lt;int,2&gt;</code> 没有「空」这个值，于是另开一张 <code>seen</code> 布尔表；原 Java 用 <code>int[][][]</code> 的 <code>null</code> 就天然没这个问题。</p>
+<hr>
+<span id="problem-code01_minimuminsertiontopalindrome" aria-hidden="true"></span><h3 id="p1">一、Code01：让字符串成为回文串的最少插入次数</h3>
+<p><strong>关键观察</strong>：看区间两端的字符。</p>
+<ul><li><code>s[l] == s[r]</code>：它们自己就能凑成最外层的一对回文，<strong>不用为它们插入任何字符</strong>，问题直接缩成 <code>[l+1, r-1]</code>；</li><li><code>s[l] != s[r]</code>：至少有一端要配一个「外来字符」才能对称。这额外的一个字符，会让问题变成 <code>[l, r-1]</code> 或 <code>[l+1, r]</code> 中的一个，取较小的那个。</li></ul>
+<p>所以 <code>f(l, r)</code> 只依赖三个更短的区间，是标准的区间 dp。手推 <code>abca</code>：<code>s[0] == s[3]</code>，看 <code>bc</code>，两字符不等，答案是 1（插成 <code>acbca</code>）。<code>abcd</code> 四个全不同，<code>f(0,3) = min(f(0,2), f(1,3)) + 1 = 2 + 1 = 3</code>。</p>
+<p><strong>关键一步</strong>：四版代码，递推式一模一样，只是「谁来负责记住」不同。</p>
+<pre><code>// ① 暴力递归：f1(s, 0, n-1)
+if (l == r) return 0;                        // 单字符已是回文
+if (l + 1 == r) return s[l] == s[r] ? 0 : 1; // 两字符
+if (s[l] == s[r]) return f1(s, l + 1, r - 1);
+return min(f1(s, l, r - 1), f1(s, l + 1, r)) + 1;</code></pre>
+<pre><code>// ② 记忆化：先查 dp[l][r] != -1，再按 ① 的分支算，最后写回
+// ③ 严格位置依赖：先把长度 1、2 的格子铺好
+for (int l = 0; l &lt; n - 1; l++) dp[l][l + 1] = s[l] == s[l + 1] ? 0 : 1;
+for (int l = n - 3; l &gt;= 0; l--)
+    for (int r = l + 2; r &lt; n; r++)
+        dp[l][r] = (s[l] == s[r]) ? dp[l + 1][r - 1]
+                                  : min(dp[l][r - 1], dp[l + 1][r]) + 1;</code></pre>
+<pre><code>// ④ 空间压缩：二维表压成一维，dp[j] 表示「当前行」的 dp[l][j]
+if (n &lt; 2) return 0;
+vector&lt;int&gt; dp(n, 0);
+dp[n - 1] = s[n - 2] == s[n - 1] ? 0 : 1;
+for (int l = n - 3; l &gt;= 0; l--) {
+    int leftDown = dp[l + 1];                    // 旧值 = f(l+1, l+1)
+    dp[l + 1] = s[l] == s[l + 1] ? 0 : 1;        // f(l, l+1)
+    for (int r = l + 2; r &lt; n; r++) {
+        int backUp = dp[r];                      // 存下 f(l+1, r) 再被覆盖
+        dp[r] = (s[l] == s[r]) ? leftDown        // leftDown = f(l+1, r-1)
+                               : min(dp[r - 1], dp[r]) + 1;
+        leftDown = backUp;                       // 给下一轮 r+1 用
+    }
+}
+return dp[n - 1];</code></pre>
+<p>压缩能成立，是因为 <code>dp[l][r]</code> 只用到 <code>dp[l][r-1]</code>（本行左侧，已更新）、<code>dp[l+1][r]</code>（同一列的旧值，还没覆盖）、<code>dp[l+1][r-1]</code>（上一行左一格，必须提前存）。<code>leftDown</code> 存的就是第三个，<code>backUp</code> 负责在覆盖 <code>dp[r]</code> 之前把第二个挪到 <code>leftDown</code> 里。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li><code>l == r</code> 返回 0，<code>l + 1 == r</code> 返回「相等 ? 0 : 1」，两个基例都不能并进主分支。</li><li>一维版 <code>n &lt; 2</code> 必须先返回，否则 <code>dp[n - 1]</code> 后面的下标会越界。</li><li><code>leftDown</code> 的初值必须在进入内层循环<strong>之前</strong>取 <code>dp[l + 1]</code>，且那时 <code>dp[l + 1]</code> 还是上一行的值；写在循环里就取到新值了。</li><li>相同字符时是「直接缩小」而不是 <code>min(...) + 0</code>：虽然两者数值相等，但语义不同，别让读者误以为相同也要付代价。</li><li>这题的答案恒等于 <code>n - 最长回文子序列长度</code>，两题的空间压缩写法几乎一样，可以互相印证。</li></ul>
+<p><strong>自测</strong>：<code>abcd</code> 应得 <code>3</code>，<code>leetcode</code> 应得 <code>5</code>（都对拍了 1~10 长度二进制串的全部情况）。这两条分别能抓到「两端相同时也加了 1」和「压缩时旧值没存住」——后者在小串上常常看起来对，长度一大就错。</p>
+<p><strong>复杂度</strong>：暴力递归 <code>O(2^n)</code>；记忆化与表都是时间 <code>O(n^2)</code>、空间 <code>O(n^2)</code>；压缩版时间 <code>O(n^2)</code>、空间 <code>O(n)</code>，<code>n &lt;= 500</code> 时一维表绰绰有余。</p>
+<hr>
+<span id="problem-code02_predictthewinner" aria-hidden="true"></span><h3 id="p2">二、Code02：预测赢家</h3>
+<p><strong>关键观察</strong>：不必同时维护两个人的分数。先手拿走的分数是 <code>first</code>，后手自然拿到 <code>total - first</code>，判断 <code>first &gt;= total - first</code> 即可（平局算先手赢）。于是问题变成：<strong>只求先手能从 <code>[l, r]</code> 里拿到的最大总分</strong>。</p>
+<p><code>f(l, r)</code> 的含义是「轮到我时，区间是 <code>[l, r]</code>，我往后能拿到的最大分数」。我拿左端 <code>nums[l]</code>，对手接着在 <code>[l+1, r]</code> 上按同样的规则博弈——他会挑一个让我未来得分<strong>最少</strong>的走法，所以我能剩下的部分是 <code>min(f(l+2, r), f(l+1, r-1))</code>：</p>
+<pre><code>f(l,r) = max( nums[l] + min(f(l+2,r), f(l+1,r-1)),     // 拿左端
+              nums[r] + min(f(l+1,r-1), f(l,r-2)) )    // 拿右端</code></pre>
+<p>拿左端时，对手拿走 <code>l+1</code> 就留给我 <code>[l+2, r]</code>，对手拿走 <code>r</code> 就留给我 <code>[l+1, r-1]</code>——<code>min</code> 里这两项就是「对手二选一，选对我最狠的」。</p>
+<p><strong>关键一步</strong>：三版，基例是 <code>l == r</code> 和 <code>l == r-1</code>。</p>
+<pre><code>// ① 递归
+if (l == r) return nums[l];
+if (l == r - 1) return max(nums[l], nums[r]);
+int p1 = nums[l] + min(f(l + 2, r), f(l + 1, r - 1));
+int p2 = nums[r] + min(f(l + 1, r - 1), f(l, r - 2));
+return max(p1, p2);</code></pre>
+<pre><code>// ③ 表：先把对角线和对角线上一条铺好，再 l 从 n-3 往小、r 从 l+2 往大
+for (int i = 0; i &lt; n - 1; i++) {
+    dp[i][i]     = nums[i];
+    dp[i][i + 1] = max(nums[i], nums[i + 1]);
+}
+dp[n - 1][n - 1] = nums[n - 1];
+for (int l = n - 3; l &gt;= 0; l--)
+    for (int r = l + 2; r &lt; n; r++)
+        dp[l][r] = max(nums[l] + min(dp[l + 2][r], dp[l + 1][r - 1]),
+                       nums[r] + min(dp[l + 1][r - 1], dp[l][r - 2]));</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>判断条件写 <code>first &gt;= total - first</code>，等号归先手；写成 <code>&gt;</code> 会在平局时判错。</li><li><code>l == r - 1</code> 是比大小的基例，不能落进主分支——主分支会去取 <code>dp[l+2][r]</code>，此时 <code>l + 2 &gt; r</code> 越界。</li><li><code>dp[i][i+1]</code> 必须先单独铺，表里没有「长度 2 的自动推导」。</li><li><code>n = 1</code> 时直接返回 <code>true</code>（先手拿走唯一一个，后手 0 分）。表版要保证 <code>dp[n-1][n-1]</code> 也填了。</li><li>分数和最大 <code>20 × 10^7 = 2×10^8</code>，<code>int</code> 够用，但别把「两人分数差」和「先手分数」混着写。</li></ul>
+<p><strong>自测</strong>：<code>4 / 1 5 233 7</code> 应输出 <code>true</code>（先手 240，后手 6），<code>3 / 1 5 2</code> 应输出 <code>false</code>（先手 3，后手 5）。对拍用的是「分差」独立实现 <code>diff(l,r) = max(a[l] - diff(l+1,r), a[r] - diff(l,r-1))</code>，两条路都能抓「拿左端后 min 的两个子问题写错」。</p>
+<p><strong>复杂度</strong>：记忆化/表都是时间 <code>O(n^2)</code>、空间 <code>O(n^2)</code>，<code>n &lt;= 20</code>；暴力递归是指数级，但 <code>n</code> 小也能过，只是本集的目的是练升级路线。</p>
+<hr>
+<span id="problem-code03_minimumscoretriangulationofpolygon" aria-hidden="true"></span><h3 id="p3">三、Code03：多边形三角剖分的最低得分</h3>
+<p><strong>关键观察</strong>：任意一个三角剖分里，边 <code>(l, r)</code> 一定属于某个三角形，设它的第三个顶点是 <code>m</code>（<code>l &lt; m &lt; r</code>）。这个三角形把多边形切成两个子多边形 <code>[l, m]</code> 和 <code>[m, r]</code>，而两边的剖分互不影响。所以：</p>
+<pre><code>dp[l][r] = min over m in (l, r): dp[l][m] + dp[m][r] + arr[l] * arr[m] * arr[r]</code></pre>
+<p>区间长度不足 3（<code>r - l &lt; 2</code>）时构不成三角形，返回 0——这就是基例。<code>n = 3</code> 时只有 <code>m = 1</code> 一种选择，答案就是 <code>arr[0] * arr[1] * arr[2]</code>。</p>
+<p><strong>关键一步</strong>：两版，记忆化与严格位置依赖。划分点枚举的顺序无所谓，但 <code>m</code> 必须严格在 <code>(l, r)</code> 内部，不能取到端点。</p>
+<pre><code>// 记忆化
+if (l == r || l == r - 1) return 0;
+if (dp[l][r] != -1) return dp[l][r];
+int ans = INT_MAX;
+for (int m = l + 1; m &lt; r; m++)
+    ans = min(ans, f(l, m) + f(m, r) + arr[l] * arr[m] * arr[r]);</code></pre>
+<pre><code>// 表：l 从 n-3 往 0，r 从 l+2 往 n-1；长度 &lt;3 的格子天然是 0
+for (int l = n - 3; l &gt;= 0; l--)
+    for (int r = l + 2; r &lt; n; r++) {
+        dp[l][r] = INT_MAX;
+        for (int m = l + 1; m &lt; r; m++)
+            dp[l][r] = min(dp[l][r], dp[l][m] + dp[m][r] + arr[l] * arr[m] * arr[r]);
+    }</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>基例是 <code>r - l &lt; 2</code>（长度 1 或 2），写成 <code>l == r</code> 会漏掉长度 2 的边，导致 <code>m</code> 无点可选、<code>ans</code> 停在 <code>INT_MAX</code>。</li><li><code>m</code> 的范围是开区间 <code>(l, r)</code>；取到 <code>l</code> 或 <code>r</code> 会算出退化三角形。</li><li><code>dp[l][r]</code> 每格必须先置 <code>INT_MAX</code>，否则 <code>min</code> 拿 0 去比，答案全变 0。</li><li><code>arr</code> 里是顶点值，乘积是 <code>arr[l] * arr[m] * arr[r]</code> 三个<strong>点值</strong>，不是边长；<code>n &lt;= 50</code>、<code>values[i] &lt;= 100</code> 时总和不超过 <code>5×10^7</code>，<code>int</code> 够。</li><li>记忆化数组初值 <code>-1</code>：答案 0 是合法的（长度不足 3），不能拿 0 当未访问。</li></ul>
+<p><strong>自测</strong>：<code>3 / 1 2 3</code> 应得 <code>6</code>，<code>4 / 3 7 4 5</code> 应得 <code>144</code>（唯一剖分：<code>3*7*4 + 3*4*5 = 84 + 60</code>）。对拍是把所有三角剖分真枚举一遍（<code>n &lt;= 6</code> 时已知 <code>Catalan(n-2)</code> 种），能抓到「m 取到端点」和「漏乘顶点」两类错。</p>
+<p><strong>复杂度</strong>：时间 <code>O(n^3)</code>（<code>n^2</code> 个状态 × 枚举 <code>m</code>），空间 <code>O(n^2)</code>。</p>
+<hr>
+<span id="problem-code04_minimumcosttocutastick" aria-hidden="true"></span><h3 id="p4">四、Code04：切棍子的最小成本</h3>
+<p><strong>关键观察</strong>：切点集合是固定的，变的只是<strong>顺序</strong>。一旦在某处切了一刀，左右两段就彻底独立——后面每一刀都只落在其中一段里。所以状态不是「棍子长度」，而是「这一刀管的是哪一段切点区间」。</p>
+<p>把 <code>cuts</code> 排序，再补上 <code>0</code> 和 <code>n</code> 两个哨兵，得到 <code>arr[0..m+1]</code>。定义 <code>f(l, r)</code>：把下标 <code>l..r</code> 这些切点全部切完的最小总代价，此时这些切点所在的整段长度是 <code>arr[r+1] - arr[l-1]</code>（左边界的右邻是 <code>l-1</code>，右边界的左邻是 <code>r+1</code>，哨兵保证了不越界）。</p>
+<pre><code>f(l, r) = (arr[r+1] - arr[l-1]) + min over k in [l, r]: f(l, k-1) + f(k+1, r)</code></pre>
+<p>那个加上的整段长度，就是「这一层的某一刀」的代价——不管先切哪一刀，这一层切的时候棍子长这么多。手推 <code>n = 7, cuts = [1,3,4,5]</code>：先切 3（代价 7）→ 左段 <code>[0,3]</code> 切 1（代价 3）→ 右段 <code>[3,7]</code> 切 5（代价 4）→ 最后 <code>[3,5]</code> 切 4（代价 2），共 <code>7+3+4+2 = 16</code>。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>// 记忆化：注意 l == r 的基例不是 0
+if (l &gt; r) return 0;
+if (l == r) return arr[r + 1] - arr[l - 1];   // 只剩一刀，整段都要付
+if (dp[l][r] != -1) return dp[l][r];
+int ans = INT_MAX;
+for (int k = l; k &lt;= r; k++)
+    ans = min(ans, f(l, k - 1) + f(k + 1, r));
+ans += arr[r + 1] - arr[l - 1];</code></pre>
+<pre><code>// 表：先铺长度 1 的格子，再 l 从 m-1 往 1、r 从 l+1 往 m
+for (int i = 1; i &lt;= m; i++) dp[i][i] = arr[i + 1] - arr[i - 1];
+for (int l = m - 1; l &gt;= 1; l--)
+    for (int r = l + 1; r &lt;= m; r++) {
+        int best = INT_MAX;
+        for (int k = l; k &lt;= r; k++) best = min(best, dp[l][k - 1] + dp[k + 1][r]);
+        dp[l][r] = arr[r + 1] - arr[l - 1] + best;
+    }</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ul><li><code>cuts</code> 必须先排序，且排序要在补哨兵之前（原 Java 是值传递后 <code>sort</code>，所以调用方的数组不受影响；C++ 版同样按值收 <code>vector&lt;int&gt; cuts</code>）。</li><li>空区间 <code>l &gt; r</code> 返回 0，长度 1 返回整段长度——两个基例分工不同，把 <code>l == r</code> 也写 0 会少算最后一刀。</li><li>表的下标范围是 <code>1..m</code>，<code>dp</code> 要开 <code>m + 2</code> 行；<code>dp[l][k-1]</code> 在 <code>k == l</code> 时是 <code>dp[l][l-1]</code>，落在 0 行/0 列，靠初值 0（<code>l &gt; r</code> 的语义）兜住。</li><li>最坏代价约 <code>100 × 10^6 = 10^8</code>，<code>int</code> 够，但累加时别用 <code>unsigned</code>。</li><li>循环从 <code>m - 1</code> 起而不是 <code>m</code>：<code>dp[m][m]</code> 已经在铺基例时写了。</li></ul>
+<p><strong>自测</strong>：<code>7 4 / 1 3 4 5</code> 应得 <code>16</code>。对拍是把切点全排列、逐个模拟（<code>n &lt;= 8</code>），另有一个 <code>set</code> 版独立实现；能抓到「基例 <code>l == r</code> 写成 0」和「排序放错位置」。</p>
+<p><strong>复杂度</strong>：时间 <code>O(m^3)</code>，空间 <code>O(m^2)</code>，<code>m &lt;= 100</code>。</p>
+<hr>
+<span id="problem-code05_burstballoons" aria-hidden="true"></span><h3 id="p5">五、Code05：戳气球</h3>
+<p><strong>关键观察</strong>：正向想「第一个戳哪个」会把问题想死——气球一消失，左右邻居就变了，状态没法用区间描述。反过来想「<strong>最后</strong>戳哪个」：设区间 <code>(l, r)</code> 里的气球全被戳完、只剩 <code>l-1</code> 和 <code>r+1</code> 两个边界时，若 <code>k</code> 是最后一个被戳的，那它戳的时候左右邻居就是固定的 <code>l-1</code> 和 <code>r+1</code>，收益 <code>arr[l-1] * arr[k] * arr[r+1]</code>，而它左右两边的气球早就各自独立戳完了。</p>
+<p>给 <code>nums</code> 两端各补一个 <code>1</code> 当哨兵，定义 <code>dp[l][r]</code>：把 <code>(l, r)</code> 内部全部戳完的最大收益（<code>1 &lt;= l &lt;= r &lt;= n</code>，边界是哨兵）。转移就是枚举「最后一个戳谁」：</p>
+<pre><code>dp[l][r] = max over k in [l, r]:
+             arr[l-1] * arr[k] * arr[r+1] + dp[l][k-1] + dp[k+1][r]</code></pre>
+<p><strong>关键一步</strong>：注意递推式里 <code>dp[l][k-1]</code> 的右端是 <code>k-1</code> 而不是 <code>l-1</code>——那是「<code>k</code> 左边那段先全部戳完」的子问题，<code>k</code> 自己不算在内。</p>
+<pre><code>// 记忆化（arr 已加哨兵，n 为原长度）
+int f(int l, int r) {
+    if (l &gt; r) return 0;
+    if (dp[l][r] != -1) return dp[l][r];
+    int ans = 0;
+    for (int k = l; k &lt;= r; k++)
+        ans = max(ans, arr[l - 1] * arr[k] * arr[r + 1] + f(l, k - 1) + f(k + 1, r));
+    return dp[l][r] = ans;
+}
+// 答案 f(1, n)</code></pre>
+<pre><code>// 表：长度 1 单独铺，长度 &gt;= 2 时 l 从 n 往 1、r 从 l+1 往 n
+for (int i = 1; i &lt;= n; i++) dp[i][i] = arr[i - 1] * arr[i] * arr[i + 1];
+for (int l = n; l &gt;= 1; l--)
+    for (int r = l + 1; r &lt;= n; r++)
+        for (int k = l; k &lt;= r; k++)
+            dp[l][r] = max(dp[l][r],
+                           arr[l - 1] * arr[k] * arr[r + 1] + dp[l][k - 1] + dp[k + 1][r]);</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>空数组返回 0：加了哨兵后 <code>n = 0</code> 会让区间变成 <code>(1, 0)</code>，虽然记忆化里 <code>l &gt; r</code> 能兜住，但底层数组得先准备好。</li><li>哨兵是给 <code>arr</code> 的，<code>dp</code> 只开 <code>1..n</code>；<code>dp[l][k-1]</code> 在 <code>k == l</code> 时落在 <code>dp[l][l-1]</code>，要保证那是 0（可以整体多开一维，或记忆化里靠 <code>l &gt; r</code> 返回 0）。</li><li>「最后一个戳」的乘法用 <code>arr[l-1]</code> / <code>arr[r+1]</code>，不是 <code>arr[l]</code> / <code>arr[r]</code>。</li><li>记忆化用 <code>-1</code> 判未访问（收益可能为 0，别用 0 判）。</li><li>规模和：<code>300</code> 个气球、值 <code>100</code>，上界约 <code>3×10^8</code>，<code>int</code> 勉强够；写成 <code>long long</code> 更稳但原作者用 <code>int</code>。</li></ul>
+<p><strong>自测</strong>：<code>4 / 3 1 5 8</code> 应得 <code>167</code>（顺序 1、5、3、8 这类）。对拍是全排列枚举戳破顺序（<code>n &lt;= 7</code>），能抓到「乘法取错边界」和「子问题端点差一」。</p>
+<p><strong>复杂度</strong>：时间 <code>O(n^3)</code>，空间 <code>O(n^2)</code>，<code>n &lt;= 300</code>。</p>
+<hr>
+<span id="problem-code06_booleanevaluation" aria-hidden="true"></span><h3 id="p6">六、Code06：布尔运算</h3>
+<p><strong>关键观察</strong>：表达式是「数字、运算符、数字……」交替的。给表达式随便加括号，等价于选一个运算符作为<strong>最后一次运算</strong>——它左边的子表达式和右边的子表达式各自再递归。所以枚举 <code>k</code> 的位置必须是运算符所在的下标：从 <code>l + 1</code> 开始，步长 2。</p>
+<p>关键在于函数返回什么：不能只返回「true 有几种」，因为 <code>&amp;</code>、<code>|</code>、<code>^</code> 都同时需要左右两边的 true 数和 false 数。返回一对 <code>(false 数, true 数)</code>。</p>
+<pre><code>左 (a, b)  右 (c, d)   a/c 是 false 数，b/d 是 true 数
+&amp; : false = a*c + a*d + b*c   true = b*d
+| : false = a*c               true = a*d + b*c + b*d
+^ : false = a*c + b*d         true = a*d + b*c</code></pre>
+<p><code>&amp;</code> 的 false 就是「所有组合减去都为 true 的组合」，<code>(a+b)(c+d) - b*d</code> 展开正好是那三项；<code>|</code> 同理。这不是拍脑袋的组合数学，只是把 4 种真值组合按运算结果分了类。</p>
+<p><strong>关键一步</strong>：记忆化 + 枚举运算符。<code>l == r</code> 时只剩一个字符，<code>'0'</code> 给 <code>(1, 0)</code>，<code>'1'</code> 给 <code>(0, 1)</code>。</p>
+<pre><code>array&lt;int, 2&gt; f(int l, int r) {
+    if (seen[l][r]) return dp[l][r];      // Java 用 null 判未算，C++ 另开 seen
+    int f = 0, t = 0;                     // 注意：局部变量名就叫 f，会遮蔽函数名
+    if (l == r) {
+        f = s[l] == '0' ? 1 : 0;
+        t = s[l] == '1' ? 1 : 0;
+    } else {
+        for (int k = l + 1; k &lt; r; k += 2) {
+            auto L = Code06_BooleanEvaluation::f(l, k - 1);   // 必须限定，否则调到局部变量
+            auto R = Code06_BooleanEvaluation::f(k + 1, r);
+            ...
+        }
+    }
+    dp[l][r] = {f, t};
+    seen[l][r] = true;
+    return dp[l][r];
+}</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>运算符位置是 <code>l+1, l+3, ...</code>，步长 2；写成 <code>k++</code> 会把数字当运算符。</li><li>局部变量名 <code>f</code> 在 C++ 里会<strong>遮蔽</strong>同名函数 <code>f</code>，递归调用必须写 <code>Code06_BooleanEvaluation::f(...)</code>（Java 的方法名和变量名不在同一个命名空间，原代码没这个问题）。名字改成 <code>fc</code> / <code>tc</code> 也行，但那就偏离原稿了。</li><li>结果对 <code>(false, true)</code> 两个数，<code>array&lt;int,2&gt;</code> 没有「空」值，所以必须另开 <code>vector&lt;vector&lt;bool&gt;&gt; seen</code>；用 <code>-1</code> 也不合适（计数可能为 0）。</li><li><code>l == r</code> 时字符串一定只剩 <code>'0'</code> 或 <code>'1'</code>，不用再判断运算符。</li><li>题干说表达式一定合法，所以不用校验 <code>l</code>、<code>r</code> 的奇偶性；但真写通用版时，<code>r - l</code> 必须是偶数。</li><li>答案规模在 <code>int</code> 内（表达式长度不超过 19，加括号方式最多 <code>Catalan(9) = 4862</code> 量级）。</li></ul>
+<p><strong>自测</strong>：<code>1^0|0|1</code> 且 <code>result = 0</code> 应得 <code>2</code>；<code>0&amp;0&amp;0&amp;1^1|0</code> 且 <code>result = 1</code> 应得 <code>10</code>。对拍是穷举所有加括号方式（真枚举，不是复用 main 的递推），并用 <code>long long</code> 自底向上验算计数，<code>Catalan(9) = 4862</code> 这个总数也一并校验——能抓到「漏 <code>a*d</code> 项」和「把 <code>f</code> 当真值表用」这两类错。</p>
+<p><strong>复杂度</strong>：状态 <code>O(n^2)</code>，每个状态枚举 <code>O(n)</code> 个运算符，时间 <code>O(n^3)</code>，空间 <code>O(n^2)</code>。</p>
+<hr>
+<h3>Java 与 C++ 的差异（只列会影响写错的）</h3>
+<table><thead><tr><th>点</th><th>说明</th></tr></thead><tbody><tr><td>记忆化的「未访问」</td><td>Java 用 <code>new int[n][n]</code> 的 0 + <code>Arrays.fill(-1)</code>，或 <code>Integer[][]</code> 的 <code>null</code>；C++ 用 <code>vector&lt;vector&lt;int&gt;&gt;(n, vector&lt;int&gt;(n, -1))</code>，元素类型 <code>int</code> 就够，别用 <code>vector&lt;int*&gt;</code></td></tr><tr><td>值传递</td><td>Java 传 <code>int[]</code> 是引用，<code>sort(cuts)</code> 会改调用方；C++ 版按值收 <code>vector&lt;int&gt; cuts</code>，语义与 Java 的「拷一份再排」一致</td></tr><tr><td>局部变量遮蔽函数名</td><td>第 6 题 Java 的局部 <code>int f, t</code> 不冲突；C++ 里 <code>f</code> 遮住函数 <code>f</code>，递归要写 <code>Code06_BooleanEvaluation::f(...)</code></td></tr><tr><td><code>Integer.MAX_VALUE</code></td><td>用 <code>INT_MAX</code>，<code>min(ans, ...)</code> 前要保证至少枚举一项，否则 <code>INT_MAX + x</code> 溢出</td></tr><tr><td><code>pair</code> / 元组返回</td><td>Java 的 <code>int[]</code> 返回两元素数组；C++ 用 <code>array&lt;int,2&gt;</code> 或 <code>pair&lt;int,int&gt;</code>，别用可变长 <code>vector</code></td></tr><tr><td>大数组初始化</td><td><code>vector&lt;vector&lt;int&gt;&gt; dp(n, vector&lt;int&gt;(n, -1))</code> 一行搞定，不需要双重 <code>Arrays.fill</code></td></tr></tbody></table>
+<p>数据范围：1312 <code>n &lt;= 500</code>；486 <code>n &lt;= 20</code>；1039 <code>n &lt;= 50</code>、值 <code>&lt;= 100</code>；1547 <code>n &lt;= 10^6</code>、切点 <code>&lt;= 100</code>；312 <code>n &lt;= 300</code>；08.14 表达式长度 <code>&lt;= 19</code>。全部在 <code>int</code> 内。</p>
+<details>
+<summary>编译、自测与验证记录（点开）</summary>
+<ul><li>编译：六个文件逐个用 <code>g++ -std=c++17 -O2 -Wall</code> 编译（带 <code>-Wl,--stack,268435456</code>），全部 0 error、0 warning。</li><li><code>tests.cpp</code> 本次实跑（<code>19489</code> 条断言）：</li></ul>
+<pre><code>Code01 ok
+Code02 ok
+Code03 ok
+Code04 ok
+Code05 ok
+Code06 ok
+checks = 19489
+all pass</code></pre>
+<ul><li>对拍方式：Code01 用「长度 1~10 的二进制串全枚举 + 400 组随机 + n=500」对 <code>n - LPS</code> 独立实现；Code02 用分差递推 <code>diff(l,r) = max(a[l]-diff(l+1,r), a[r]-diff(l,r-1))</code>；Code03 用枚举全部三角剖分（先排共端点的线段，再判是否恰有一端在内部）；Code04 用全排列切点逐个模拟 + <code>set</code> 边界版；Code05 用全排列戳破顺序；Code06 用真枚举加括号 + <code>long long</code> 自底向上计数，并校验 <code>Catalan(9) = 4862</code>。</li><li>各文件 main 本次实跑输出（输入见各节自测）：</li></ul>
+<table><thead><tr><th>程序</th><th>输入</th><th>输出</th></tr></thead><tbody><tr><td>Code01</td><td><code>abcd</code> / <code>leetcode</code></td><td><code>3</code> / <code>5</code></td></tr><tr><td>Code02</td><td><code>4</code> + <code>1 5 233 7</code> / <code>3</code> + <code>1 5 2</code></td><td><code>true</code> / <code>false</code></td></tr><tr><td>Code03</td><td><code>3</code> + <code>1 2 3</code> / <code>4</code> + <code>3 7 4 5</code></td><td><code>6</code> / <code>144</code></td></tr><tr><td>Code04</td><td><code>7 4</code> + <code>1 3 4 5</code></td><td><code>16</code></td></tr><tr><td>Code05</td><td><code>4</code> + <code>3 1 5 8</code></td><td><code>167</code></td></tr><tr><td>Code06</td><td>两行：表达式 + 期望结果（表达式里带 `</td><td><code>、</code>^<code>、</code>&`，见上一节自测）</td><td><code>2</code> / <code>10</code></td></tr></tbody></table>
+<ul><li>Code01 的 main 只调用了压缩版 <code>minInsertions4</code>；另外三版由 <code>tests.cpp</code> 直接调用并交叉比对。</li></ul>
+</details>
+</div></div></body></html>

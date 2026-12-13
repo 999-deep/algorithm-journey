@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>005【入门】对数器-验证的重要手段</title><style>:root{--bg:#fff;--fg:#1f2329;--mut:#8a939f;--line:#e4e7ec;--acc:#2f5bea}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f9;color:var(--fg);font:15px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.w{max-width:880px;margin:0 auto;background:var(--bg);padding:30px 34px 70px;min-height:100vh}
+nav{display:flex;gap:16px;font-size:13px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:22px;flex-wrap:wrap}
+nav a{color:var(--acc);text-decoration:none}
+nav a:hover{text-decoration:underline}
+h1{font-size:25px;margin:0 0 8px;line-height:1.4}
+h2{font-size:19px;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:20px 0 8px}
+h4{font-size:15px;margin:16px 0 6px}
+p{margin:8px 0}
+blockquote{margin:12px 0;padding:8px 16px;border-left:3px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:0 8px 8px 0}
+blockquote p{margin:4px 0}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:3px 0}
+code{background:#f1f3f6;border-radius:4px;padding:1px 5px;font-size:13px;font-family:Consolas,"Cascadia Code",monospace}
+pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0;font-size:13px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+th{background:#f8fafc}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--acc)}
+</style><link rel="stylesheet" href="../assets/katex/katex.min.css"></head><body><div class="w"><nav><a href="../路线.html#l005">← 学习路线</a> <a href="class004.html">← 上一集</a> <a href="class006.html">下一集 →</a></nav><div class="content">
+<h2>005【入门】对数器-验证的重要手段</h2>
+<blockquote><p>视频：<a href="https://www.bilibili.com/video/BV1mM4y1H7fz">算法讲解005（B站 · 左程云）</a></p></blockquote>
+<blockquote><p><strong>适用范围</strong>：A · 考研机试 / 蓝桥 B 组省赛 — 语言、链表、栈队列、二叉树、排序、位运算、递归、前缀和一类的基础课，机试和蓝桥 B 组都直接考</p></blockquote>
+<p><strong>本集解决什么</strong>：解决"我写的到底对不对"这件事。样例只能证明<strong>存在</strong>一组数据是对的，证不了没有反例；对数器反过来——机器造几万组随机样本，让两份独立实现对着跑，一旦不一致就把出错现场留下来。本集没有 OJ 题，给的是一套<strong>方法</strong>，靶子是三个排序。</p>
+<p><strong>先学什么</strong>：PPT 第 1 页<strong>没有</strong>「前置知识」这一栏，原话只有「建议：不要跳过，非常重要的自我验证技巧」，所以本集不吃前置课。靶子用的三个排序在 <a href="../notes/class004.html">004 选择、冒泡、插入排序</a> 里已经拆过，这里只讲它们在对拍语境下的角色。再往后每一集的自测都是这套东西的复用。</p>
+<p><strong>PPT 为什么单开一集讲这个</strong>：第 1 页列的场景就是日常——面试题找不到在线评测、笔试前几个用例过了但大数据量直接崩、崩了还不告诉你哪个用例。这三种情况都只能靠自己造数据定位。</p>
+<h3>题目目录</h3>
+<ul><li><a href="#p1">对数器的六个步骤</a></li><li><a href="#p2">造数据：randomArray 与 Math.random() 的三步推导</a></li><li><a href="#p3">复制与比对：copyArray / sameArray</a></li><li><a href="#p4">三个靶子排序在对拍里各暴露什么</a></li><li><a href="#p5">抄成模板：以后每题怎么用</a></li></ul>
+<p><strong>文件</strong>：实现 Validator.cpp（对数器框架 + 三个排序 + 演示 <code>main</code>，5 万轮随机对拍）；对拍 tests.cpp。</p>
+<hr>
+<span id="problem-validator" aria-hidden="true"></span><h3 id="p1">一、对数器的六个步骤</h3>
+<p><strong>关键观察</strong>：<code>main</code> 的结构就是 PPT 第 2 页那六步，一步不多。</p>
+<p><strong>PPT 原话</strong>：</p>
+<blockquote><p>1，你想要测的方法 a（最优解）</p><p>2，实现复杂度不好但是容易实现的方法 b（暴力解）</p><p>3，实现一个随机样本产生器（长度也随机、值也随机）</p><p>4，把方法 a 和方法 b 跑相同的输入样本，看看得到的结果是否一样</p><p>5，如果有一个随机样本使得比对结果不一致，打印这个出错的样本进行人工干预，改对方法 a 和方法 b</p><p>6，当样本数量很多时比对测试依然正确，可以确定方法 a（最优解）已经正确。</p><p>关键是第5步，找到一个数据量小的错误样本，便于你去带入 debug</p></blockquote>
+<p><strong>翻成本集的代码</strong>：<code>randomArray</code> 造样本 → <code>copyArray</code> 复制三份 → 三个排序各跑一份 → <code>sameArray</code> 比对 → 不等就打印现场。</p>
+<p><strong>第 5 步为什么是"关键"</strong>：5 万轮里有一轮错了，如果不打印，你手上只有一个"出错了!"，既不知道输入长什么样、也不知道错成什么样，<strong>等于没测</strong>。所以出错时必须把原始数组和三份结果全打出来，然后拿那个小数组单步 debug。</p>
+<p><strong>关键一步</strong>：顺序是「先复制、再排、最后比对」，三步谁也不能挪到别人后面。复制跑到排序之后 → 等于拿同一份结果和自己比；比对只比长度或首元素 → 等于没比；出错不打印现场 → 手上只有一个"出错了!"。这就是六步里第 4、5 步的落地。</p>
+<p><strong>这一版的弱点必须说清</strong>：PPT 的模型是「最优解 a vs 暴力解 b」，两种<strong>不同思路</strong>互相验证；而原代码是三个同难度排序互测（选择 vs 冒泡 vs 插入）。三个都写错且错法一致时，它查不出来。它的价值在于"三个独立实现结果不一致 ⇒ 至少有一个错"，<strong>只能证伪，不能证明</strong>。真正硬的对拍要按 PPT 那样配一个思路完全不同的暴力解。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li>复制必须发生在排序<strong>之前</strong>。先排再复制，等于拿同一份结果和自己比，永远相等。</li><li>比对必须全等（长度 + 每一位），只比长度或首元素等于没比。</li><li>样本要"长度也随机"，因为真 bug 常藏在空数组、单元素、全相等、完全逆序这些特定形状里。</li></ol>
+<p><strong>自测</strong>（本次已运行，见文末验证记录）：demo main 跑 5 万轮（<code>N = 200</code>、<code>V = 1000</code>），输出「测试开始 / 测试结束」、exit 0；<code>tests.cpp</code> 复刻同一流程 2000 轮，断言「选择 == 冒泡」「选择 == 插入」。能抓到「三方结果不一致 ⇒ 至少一方写错」，抓不到三方错法一致的情况。</p>
+<p><strong>复杂度</strong>：单轮是 3 个 <code>O(n²)</code> 排序加一次 <code>O(n)</code> 比对，<code>n ≤ 199</code>；5 万轮约 10⁹ 次比较量级，所以 demo 要两秒多（本次实测约 2253 ms）。</p>
+<hr>
+<h3 id="p2">二、造数据：<code>randomArray</code> 与 <code>Math.random()</code> 的三步推导</h3>
+<p><strong>关键观察</strong>：原文把这四行注释写在了代码里，它是"怎么把 <code>[0,1)</code> 的小数变成 <code>[1, v]</code> 的整数"的完整推导，必须记牢——<code>(int)</code> 是<strong>截断</strong>，不是四舍五入。</p>
+<pre><code>Math.random()                    -&gt; double，[0,1) 等概率小数，0.3746…、0.0012…
+Math.random() * v                -&gt; double，[0,v) 等概率小数
+(int)(Math.random() * v)         -&gt; int，0 1 2 … v-1，等概率
+(int)(Math.random() * v) + 1     -&gt; int，1 2 3 … v，等概率</code></pre>
+<p>写成 C++ 只换了随机源：</p>
+<pre><code>static int randInt(int n) { return n &lt;= 0 ? 0 : (int)(rng() % (unsigned long long)n); }
+arr[i] = randInt(v) + 1;      // 等价于 (int)(Math.random() * v) + 1</code></pre>
+<p><strong>关键一步</strong>：区间换算只有一条链，四步都不能跳——<code>[0,1)</code> 乘 <code>v</code> 得 <code>[0,v)</code>，<code>(int)</code> 截断得 <code>0..v-1</code>，<code>+1</code> 得 <code>1..v</code>。C++ 只是把第一步整个换成 <code>randInt(v)</code>，后两步原样保留。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li><code>(int)</code> 截断 → 值域是 <code>[1, v]</code> 闭区间，v 本身取得到；写成 <code>Math.round</code> 才会把值域撑到 <code>[0, v]</code>。</li><li><code>+1</code> 不能省，省了 0 会出现，和"1~v 等概率"不符。<code>tests.cpp</code> 专门校验了每个值落在 <code>[1, V]</code>，以及 <code>V = 1</code> 时全为 1。</li><li>C++ 的 <code>rng() % n</code> 有模偏差（<code>2^64</code> 不是 n 的倍数），n ≤ 200 时偏差可忽略，但要知道它不是严格等概率。<code>Mersenne Twister</code> 的周期和分布质量对本用途绰绰有余。</li><li>长度用 <code>randInt(N)</code>，落在 <code>[0, N-1]</code>——这顺带把 <code>n = 0</code> 的空数组测进去了，正好踩三个排序里 <code>size() &lt; 2</code> 那条守卫。</li></ul>
+<p><strong>自测</strong>（本次已运行，见文末验证记录）：<code>tests.cpp</code> 用 5000 轮校验长度落在 <code>[0, N-1]</code>、每个值落在 <code>[1, V]</code>，并验 <code>V = 1</code> 时全为 1。能抓到「漏了 <code>+1</code> 让 0 混进来」和「长度取成闭区间」这两种写法。</p>
+<p><strong>复杂度</strong>：造一个长度 <code>n</code> 的样本是 <code>O(n)</code>，随机源是 <code>mt19937_64</code>，单次取模为常数；整轮对数器的总成本由排序决定，不在造数据这一步。</p>
+<hr>
+<h3 id="p3">三、复制与比对：<code>copyArray</code> / <code>sameArray</code></h3>
+<p><strong>关键观察</strong>：这两个函数在 Java 里是必需的，在 C++ 里一半是语法糖、一半是坑。</p>
+<p><strong><code>copyArray</code>（深拷贝）</strong>：Java 的 <code>int[] b = a</code> 只是多一个别名，排序会互相污染，所以必须逐元素复制。C++ 的 <code>vector&lt;int&gt; b = a</code> 本身就是深拷贝，但为了和原代码逐行对照、也为了以后换成链表/树时还能用同一套写法，仍然保留这个函数。</p>
+<p><strong><code>sameArray</code>（比对）</strong>：</p>
+<pre><code>if ((int)arr2.size() != n) return false;   // C++ 版补充：原 Java 没有这句
+for (int i = 0; i &lt; n; i++) if (arr1[i] != arr2[i]) return false;</code></pre>
+<p><strong>关键一步</strong>：<code>sameArray</code> 把「先比长度」放在逐位比较之前——这一行是 C++ 版补的。原 Java 版只按 <code>arr1.length</code> 循环，<code>arr2</code> 更短时直接越界；长度不同的两个数组本来就该判不等，不需要走到下标比较。</p>
+<blockquote><p><strong>更正（原 Java 的越界隐患）</strong>：原版只按 <code>arr1.length</code> 循环，<code>arr2</code> 更短时直接数组越界。C++ 版先比长度，这是<strong>修正</strong>，不是改写语义。<code>tests.cpp</code> 里两个方向（长-短、短-长）都验过返回 <code>false</code>。</p></blockquote>
+<p><strong>边界与易错</strong>：返回 <code>vector</code> 值最安全（有 NRVO / 移动），别返回局部数组的指针。</p>
+<p><strong>自测</strong>（本次已运行，见文末验证记录）：<code>tests.cpp</code> 验深拷贝（改副本不影响原数组）、两个空数组相等、内容不同返回 <code>false</code>、长度不同两个方向（长-短、短-长）都返回 <code>false</code>。能抓到「只比首元素」和「短数组越界」两类错。</p>
+<p><strong>复杂度</strong>：<code>copyArray</code> 与 <code>sameArray</code> 都是 <code>O(n)</code> 时间；<code>copyArray</code> 额外占 <code>O(n)</code> 空间（复制出来的那一份），<code>sameArray</code> 是 <code>O(1)</code>。</p>
+<hr>
+<h3 id="p4">四、三个靶子排序在对拍里各暴露什么</h3>
+<p><strong>关键观察</strong>：三个排序是同一份输入下的独立实现，比对的是排完的数值序列。这决定了这套对拍的能力边界——「三方不一致 ⇒ 至少一方错」成立（只能证伪），但「三方一致」推不出都对，因为三个都是同难度的 <code>O(n²)</code> 排序。</p>
+<p>三个排序的推导在 <a href="../notes/class004.html">004</a> 已经拆完，这里只记"作为靶子它们各自能抓什么"：</p>
+<table><thead><tr><th></th><th>作为靶子暴露的问题</th></tr></thead><tbody><tr><td>选择排序</td><td><code>minIndex</code> 忘记重置、内层起点写错；<strong>不稳定</strong>，但数值序列看不出来</td></tr><tr><td>冒泡排序</td><td>内层上界写成 <code>&lt;= end</code> 会越界；<code>&gt;=</code> 破坏稳定性</td></tr><tr><td>插入排序</td><td><code>j &gt;= 0</code> 写在 <code>&amp;&amp;</code> 右边会读 <code>arr[-1]</code>；<code>&gt;=</code> 破坏稳定性</td></tr></tbody></table>
+<p><strong>这版对数器测不出的东西</strong>：稳定性。三方互测只比数值序列，<code>[2a, 2b, 1]</code> 排成 <code>[1, 2b, 2a]</code> 和 <code>[1, 2a, 2b]</code> 在数值上完全相同，比不出来。要测稳定性得把"值 + 原下标"打包成一个 key 一起比——<code>tests.cpp</code> 就是这么做的。</p>
+<p><strong>为什么这恰好证明了 PPT 那句"门槛比较高"</strong>：对数器的价值来自两个实现<strong>思路不同</strong>；思路相同就只能抓笔误，抓不到理解错误。</p>
+<p><strong>关键一步</strong>：选靶子时优先要<strong>思路不同</strong>的两个实现，而不是同难度的三个排序。同思路互测靠的是「写法差异」，思路不同才对撞「理解差异」——这才是 PPT 那句「门槛比较高」的所指。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>三个都是同难度同思路，错法一致时互相掩护，查不出来；</li><li>稳定性不在数值序列里，必须把下标一起排才测得到；</li><li>表里几行是各自的典型笔误：<code>minIndex</code> 不重置、内层上界写成 <code>&lt;= end</code>、<code>j &gt;= 0</code> 放到 <code>&amp;&amp;</code> 右边。</li></ul>
+<p><strong>自测</strong>（本次已运行，见文末验证记录）：小数据 2 万轮（<code>n ∈ [0,8]</code>、<code>v ∈ [1,4]</code>，高频造重复）、中数据 5 千轮、<code>n = 200</code> 上限 3 千轮，三方结果与 <code>std::sort</code> 全等，另验 <code>is_sorted</code> 与元素多重集不变。能抓到上表那三类笔误。</p>
+<p><strong>复杂度</strong>：三个靶子各 <code>O(n²)</code>，一轮比对总成本 <code>O(n²)</code>；<code>n ≤ 199</code>、5 万轮约 10⁹ 次比较。</p>
+<hr>
+<h3 id="p5">五、抄成模板：以后每题怎么用</h3>
+<p><strong>关键观察</strong>：对数器不是本集专用，后面验证贪心、验证观察出的规律，全靠它。骨架固定四步，写新题时只换 <code>a</code> 和 <code>b</code>。</p>
+<pre><code>① 造数据   随机生成规模在 [0, N] 的合法输入（长度、值、形状都随机）
+② 复制     一份喂给 a（想出来的解法），一份喂给 b（暴力解），必要时留一份原始输入
+③ 各跑各的
+④ 比对     不一致 → 打印原始输入 + 两边结果，立即退出（非零退出码）</code></pre>
+<p><strong>关键一步</strong>：换新题时只改 <code>a</code> 和 <code>b</code> 两个函数，①③④ 三行一行都不动。对数器能复用，靠的就是「输入生成」和「比对/报错」这两头与题目无关。</p>
+<p><strong>什么时候必须上对数器</strong>：</p>
+<ul><li>没有在线评测，或者只有样例；</li><li>大数据量下静默 WA/RE，看不出错在哪；</li><li>贪心题——贪心的正确性光靠想很容易漏边界，随机对拍是最快的证伪手段。</li></ul>
+<p><strong>边界与易错</strong>（三个工程习惯，比算法本身重要）：</p>
+<ol><li>随机种子固定（本集 <code>tests.cpp</code> 用 <code>20261211</code>），出错能重跑出同一组数据；</li><li>出错立刻停并打印现场，不要继续刷 5 万轮——原 Java 的出错分支<strong>只有注释</strong>，出错了只打一行"出错了!"然后继续跑，5 万轮能刷满屏且无法定位；C++ 版补了现场打印并 <code>return 1</code>，这是<strong>修正</strong>，已在代码里标注。</li><li>大 O 上要清楚成本：单轮 3 个 O(n²)、<code>n ≤ 199</code>，5 万轮约 10⁹ 次比较量级，所以本集 demo 要跑两秒多；换成 O(2ⁿ) 的暴力解就得把规模压到 n ≤ 12 之类。</li></ol>
+<p><strong>自测</strong>（本次已运行，见文末验证记录）：<code>tests.cpp</code> 七个检查组全过、输出 <code>all pass</code>、exit 0；其中第 7 组就是这份模板本身复刻原 main 流程跑 2000 轮。</p>
+<p><strong>复杂度</strong>：模板总成本 = 轮数 ×（<code>a</code> 的复杂度 + <code>b</code> 的复杂度 + <code>O(n)</code> 比对）。本集两者都是 <code>O(n²)</code>，所以单轮 <code>O(n²)</code>、整体 <code>O(轮数·n²)</code>。</p>
+<h3>Java 与 C++ 的差异（只列会影响写错的）</h3>
+<table><thead><tr><th>点</th><th>说明</th></tr></thead><tbody><tr><td><code>Math.random()</code></td><td>换成类内 <code>inline static mt19937_64 rng{random_device{}()}</code>，配 <code>randInt(n)</code> 复刻 <code>(int)(Math.random() * n)</code></td></tr><tr><td>数组参数</td><td><code>int[]</code> 引用语义 → <code>vector&lt;int&gt;&amp;</code>；只读入参加 <code>const&amp;</code>（<code>copyArray</code>、<code>sameArray</code>、<code>printArray</code>）</td></tr><tr><td><code>null</code> 判断</td><td><code>arr == null</code> 删掉，只留 <code>size() &lt; 2</code></td></tr><tr><td><code>length</code></td><td>→ <code>(int)arr.size()</code>，避免 <code>size_t</code> 的 <code>0-1</code> 回绕</td></tr><tr><td><code>sameArray</code></td><td>补长度校验（原版短数组会越界），属修正</td></tr><tr><td><code>Arrays.toString</code></td><td>自己写 <code>printArray</code>，出错时打现场</td></tr><tr><td>出错处理</td><td>原版只 <code>println</code> 继续跑，C++ 版打印现场并 <code>return 1</code>，属修正</td></tr><tr><td><code>main</code></td><td><code>#ifndef NO_MAIN</code> 包住，<code>tests.cpp</code> 用 <code>#define NO_MAIN</code> 后 include</td></tr></tbody></table>
+<details>
+<summary>编译、自测与验证记录（点开）</summary>
+<ul><li>编译（本次实跑，工具链 <code>../toolchain/w64devkit/bin/g++.exe</code>，<code>GCC 16.2.0</code>）：</li></ul>
+<p>  - <code>g++ -std=c++17 -O2 -Wall -o tmpdir\c005.exe cpp\class005\Validator.cpp</code> → exit 0，0 error、0 warning。</p>
+<p>  - <code>g++ -std=c++17 -O2 -Wall -o tmpdir\c005t.exe cpp\class005\tests.cpp</code> → exit 0，0 error、0 warning。</p>
+<ul><li>demo main 本次实跑（原版 5 万轮，<code>N = 200</code>、<code>V = 1000</code>）：</li></ul>
+<p>  ```</p>
+<p>  测试开始</p>
+<p>  测试结束</p>
+<p>  ```</p>
+<p>  exit 0，实测约 2253 ms（含进程启动开销）。</p>
+<ul><li><code>tests.cpp</code> 本次实跑输出 <code>all pass</code>，exit 0。七组检查：</li></ul>
+<p>  1. 小数据 2 万轮（<code>n ∈ [0,8]</code>、<code>v ∈ [1,4]</code>，小值域高频造重复），三方结果与 <code>std::sort</code> 全等，且 <code>is_sorted</code>、元素多重集不变；</p>
+<p>  2. 中数据 5 千轮（<code>n ∈ [0,60]</code>，值域 <code>[1,1000]</code>）；</p>
+<p>  3. 最大数据 3 千轮（<code>n = 200</code>，正好是原版 <code>N</code> 上界）；</p>
+<p>  4. 退化形态：空、单元素、两元素正/逆序、200 个全等、升序、逆序、两值交替、仅首尾交换；</p>
+<p>  5. <code>randomArray</code> 语义：5000 轮校验长度与取值 <code>[1,V]</code>，<code>V = 1</code> 恒为 1；</p>
+<p>  6. <code>copyArray</code> / <code>sameArray</code> 语义：深拷贝、两个空数组相等、内容不同返回 false、长度不同两个方向都返回 false；</p>
+<p>  7. 复刻原 <code>main</code> 流程 2000 轮（<code>N=200, V=1000</code>），校验「选择 == 冒泡」「选择 == 插入」。</p>
+<ul><li>待核实：无（本集无 OJ 题，旧稿里那条 GitHub 源码链接属仓库地址而非原题链接，已不再需要）。</li></ul>
+</details>
+</div></div></body></html>

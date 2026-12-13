@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>093【必备】贪心经典题目专题5</title><style>:root{--bg:#fff;--fg:#1f2329;--mut:#8a939f;--line:#e4e7ec;--acc:#2f5bea}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f9;color:var(--fg);font:15px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.w{max-width:880px;margin:0 auto;background:var(--bg);padding:30px 34px 70px;min-height:100vh}
+nav{display:flex;gap:16px;font-size:13px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:22px;flex-wrap:wrap}
+nav a{color:var(--acc);text-decoration:none}
+nav a:hover{text-decoration:underline}
+h1{font-size:25px;margin:0 0 8px;line-height:1.4}
+h2{font-size:19px;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:20px 0 8px}
+h4{font-size:15px;margin:16px 0 6px}
+p{margin:8px 0}
+blockquote{margin:12px 0;padding:8px 16px;border-left:3px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:0 8px 8px 0}
+blockquote p{margin:4px 0}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:3px 0}
+code{background:#f1f3f6;border-radius:4px;padding:1px 5px;font-size:13px;font-family:Consolas,"Cascadia Code",monospace}
+pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0;font-size:13px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+th{background:#f8fafc}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--acc)}
+</style><link rel="stylesheet" href="../assets/katex/katex.min.css"></head><body><div class="w"><nav><a href="../路线.html#l093">← 学习路线</a> <a href="class092.html">← 上一集</a> <a href="class094.html">下一集 →</a></nav><div class="content">
+<h2>093【必备】贪心经典题目专题5</h2>
+<blockquote><p>视频：<a href="https://www.bilibili.com/video/BV16Q4y1L7s9">算法讲解093（B站 · 左程云）</a></p></blockquote>
+<blockquote><p><strong>适用范围</strong>：B · 蓝桥 A 组省赛·国赛 / 研究生组 — 贪心六讲和博弈论，蓝桥爱出，机试偶有</p></blockquote>
+<p><strong>本集解决什么</strong>：五道题其实在讲同一个模板——<strong>「当前够得着的范围」里挑最远的那一步</strong>（跳跃、浇水、过河），以及两种「非法就 −1」的形状（字符串转化的字母环、洗衣机的总量不整除）。难点不在代码，而在把每道题<strong>翻译成「区间最远覆盖」</strong>，再用一句话证明「跳最远不吃亏」。</p>
+<p><strong>先学什么</strong>：PPT 第 1 页原话：「讲解005、042 - 对数器」「讲解025、026、027 - 基础排序、有序表、比较器、堆结构」。对照笔记：<a href="../notes/class005.html">005 对数器-验证的重要手段</a>、<a href="../notes/class042.html">042 对数器打表找规律的技巧</a>、<a href="../notes/class025.html">025 堆结构和堆排序</a>、<a href="../notes/class026.html">026 哈希表、有序表和比较器的用法</a>。本集 Code01/Code02 是同一份「区间最远覆盖」代码的两个皮，Code03 用哈希表统计字母关系。</p>
+<h3>题目目录</h3>
+<ul><li><a href="#p1">Code01：跳跃游戏 II</a></li><li><a href="#p2">Code02：灌溉花园的最少水龙头数目</a></li><li><a href="#p3">Code03：字符串转化</a></li><li><a href="#p4">Code04：过河问题</a></li><li><a href="#p5">Code05：超级洗衣机</a></li></ul>
+<p><strong>文件</strong>：Code01_JumpGameII.cpp、Code02_MinimumTaps.cpp、Code03_StringTransforms.cpp、Code04_CrossRiver.cpp、Code05_SuperWashingMachines.cpp、tests.cpp</p>
+<hr>
+<span id="problem-code01_jumpgameii" aria-hidden="true"></span><h3 id="p1">一、Code01：跳跃游戏 II</h3>
+<p><strong>题目</strong>：<code>nums[i]</code> 表示从 i 最多往右跳多远，从 0 出发，求到 <code>n−1</code> 的最少步数（保证能到）。LeetCode 45，<code>n ≤ 10⁴</code>。链接：https://leetcode.cn/problems/jump-game-ii/</p>
+<p><strong>关键观察</strong>：<strong>步数 = 层数</strong>。走 1 步能到 <code>[0, nums[0]]</code>，走 2 步能到的是「第 1 步范围内所有位置各自能跳到的最大值」再合并。所以每扩张一层，只需要维护这一层所有位置能到达的<strong>最远右边界</strong>。</p>
+<p><strong>状态与不变式</strong>：<code>cur</code> = 当前这一步能覆盖到的最远下标；<code>next</code> = 再走一步能到达的最远下标。不变式：扫到 <code>i</code> 时，<code>[0, i]</code> 都已被 <code>ans</code> 步覆盖。</p>
+<p><strong>关键一步</strong>：<code>i</code> 越过 <code>cur</code> 就说明必须多走一步，同时把 <code>cur</code> 换成 <code>next</code>：</p>
+<pre><code>for (i = 0; i &lt; n - 1; i++) {
+    if (cur &lt; i) { ans++; cur = next; }
+    next = max(next, i + nums[i]);
+}</code></pre>
+<p><strong>为什么贪心对</strong>：从 <code>[0, cur]</code> 出发，能跳到的最远点是 <code>max(i + nums[i])</code>，取这个最大值不会让「能到的地方」变少，所以层数最少。注意循环只到 <code>n−2</code>：走到终点就停，别为最后一步多算。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li><code>i &lt; n−1</code> 而不是 <code>i &lt; n</code>，否则最后一个位置会多算一次跳跃。</li><li><code>cur</code> 和 <code>next</code> 初值都是 0；<code>nums[0] = 0</code> 且 <code>n = 1</code> 时答案 0。</li><li>先判 <code>cur &lt; i</code> 再更新 <code>next</code>（顺序反了会少算一层）。</li></ul>
+<p><strong>自测</strong>：<code>5 / 2 3 1 1 4</code> → 期望 <code>2</code>——本次已运行。<code>5 / 2 3 0 1 4</code> → 期望 <code>2</code>——本次已运行。能抓到「循环多跑一位」。</p>
+<p><strong>复杂度</strong>：<code>O(n)</code> 时间，<code>O(1)</code> 空间。</p>
+<span id="problem-code02_minimumtaps" aria-hidden="true"></span><h3 id="p2">二、Code02：灌溉花园的最少水龙头数目</h3>
+<p><strong>题目</strong>：花园是区间 <code>[0, n]</code>，第 i 个水龙头（<code>0 ≤ i ≤ n</code>）能浇 <code>[i − ranges[i], i + ranges[i]]</code>，求浇满整个花园的最少水龙头数，浇不满返回 −1。LeetCode 1326，<code>n ≤ 10⁴</code>。链接：https://leetcode.cn/problems/minimum-number-of-taps-to-open-to-water-a-garden/</p>
+<p><strong>关键观察</strong>：这就是 Code01 换了皮——每个水龙头是一个<strong>区间</strong>，问题变成「用最少的区间盖住 <code>[0, n]</code>」。经典做法：先做一次转换，<code>right[l] = max(right[l], r)</code>，得到「从位置 l 出发，这一个水龙头最远能盖到哪」。</p>
+<p><strong>关键一步</strong>：从 0 扫到 n−1，一次扫描完成「换层」：</p>
+<pre><code>for (i = 0; i &lt; n; i++) {
+    next = max(next, right[i]);
+    if (i == cur) {              // 当前覆盖到头了
+        if (next &gt; i) { cur = next; ans++; }
+        else return -1;          // 有水龙头也接不上，断档
+    }
+}</code></pre>
+<p><code>if (i == cur)</code> 而不是 <code>cur &lt; i</code>，是因为这里必须「在覆盖边界处」结算，否则断档判断会漏。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li><code>l = max(0, i − ranges[i])</code>：左端点会越界到负数，必须先 clamp，否则数组越界。</li><li><code>right</code> 大小是 <code>n+1</code>（位置 0..n），别开成 n。</li><li>返回 −1 的条件是「当前边界处 <code>next</code> 没有超过 <code>i</code>」，不是「水龙头数量不够」。</li><li><code>ranges[i] = 0</code> 的水龙头等于没有，别把它算进去。</li></ul>
+<p><strong>自测</strong>：<code>5 / 3 4 1 1 0 0</code> → 期望 <code>1</code>（i=0 的龙头直接盖 [0,5]）——本次已运行。<code>3 / 0 0 0 0</code> → 期望 <code>-1</code>——本次已运行。<code>7 / 1 2 1 0 2 1 0 1</code> → 期望 <code>3</code>——本次已运行。能抓到「左端点没 clamp」和「断档返回 0」。</p>
+<p><strong>复杂度</strong>：<code>O(n)</code> 时间，<code>O(n)</code> 空间。</p>
+<span id="problem-code03_stringtransforms" aria-hidden="true"></span><h3 id="p3">三、Code03：字符串转化</h3>
+<p><strong>题目</strong>：两个等长字符串，一次操作可以把 <code>str1</code> 里<strong>所有相同的字母一起</strong>换成另一个小写字母，问能否把 <code>str1</code> 变成 <code>str2</code>。LeetCode 1153（会员题），同题见 LintCode 3869，长度 ≤ 10⁴。链接：https://leetcode.cn/problems/string-transforms-into-another-string/</p>
+<p><strong>关键观察</strong>：牵扯到「所有相同字母一起换」，所以每个字母只有<strong>一个</strong>去向，且这个过程会形成<strong>字母环</strong>：<code>a→b, b→a</code> 这种环，没有空闲字母当临时中转就永远转不开。反过来说，如果 <code>str2</code> 里还有字母<strong>没出现过</strong>，它就永远可以当临时位置，任何映射都能转开。</p>
+<p><strong>关键一步</strong>：两条规则定生死——</p>
+<pre><code>1) str1 == str2                     -&gt; true
+2) str2 里出现了 26 种字母          -&gt; false（没有空闲字母可用）
+3) 同一字母被映射到两个不同目标      -&gt; false（冲突）</code></pre>
+<p>第 3 条用 <code>map[26]</code> 记「str1 里这个字母<strong>上一次出现的位置</strong>」，这次再看同一个字母时，比 <code>str2[上次位置]</code> 和 <code>str2[当前位置]</code> 是否相同，不同就说明一个字母被要求去两个地方，返回 false。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>规则 2 一定要在规则 3 之前判：<code>kinds == 26</code> 时连冲突都不用查，直接 false。</li><li><code>str1 == str2</code> 要提前返回 true：这时不需要任何操作，即使没有空闲字母也没关系。</li><li>映射表按 <code>str1</code> 的字母建索引，别按 <code>str2</code> 建（方向反了会漏冲突）。</li><li>判断冲突用 <code>!=</code> 而不是把 <code>map</code> 当并查集，每个字母只允许一条出边。</li></ul>
+<p><strong>自测</strong>：<code>aabcc ccdee</code> → 期望 <code>true</code>——本次已运行。<code>leetcode codeleet</code> → 期望 <code>false</code>（e→e 之后 e 又被要求→t，冲突）——本次已运行。能抓到「规则 2、3 顺序反了」。</p>
+<p><strong>复杂度</strong>：<code>O(n)</code> 时间，<code>O(1)</code> 空间（26 个字母）。</p>
+<span id="problem-code04_crossriver" aria-hidden="true"></span><h3 id="p4">四、Code04：过河问题</h3>
+<p><strong>题目</strong>：n 个人在西岸，船一次最多坐两人，船上时间等于两人中较慢的那个（一个人就是他的时间）。求所有人到东岸的最少总时间。洛谷 P1809，<code>4 ≤ n ≤ 10⁵</code>，<code>tᵢ ≤ 10⁷</code>。链接：https://www.luogu.com.cn/problem/P1809</p>
+<p><strong>关键观察</strong>：<strong>最慢的两个人怎么过河</strong>决定整题的形状。把所有人按时间排序后，每次只处理最慢的那一两个，有两种送法：</p>
+<p>① <strong>最快的人当摆渡</strong>：<code>n0</code> 陪 <code>n[i]</code> 过去（耗时 <code>n[i]</code>），<code>n0</code> 自己回来（<code>n0</code>）——一次消化一个人，代价 <code>n[i] + n0</code>。</p>
+<p>② <strong>两个最慢的一起过</strong>：<code>n0,n1</code> 先过去（<code>n1</code>），<code>n0</code> 回来（<code>n0</code>），<code>n[i-1],n[i]</code> 一起过去（<code>n[i]</code>），<code>n1</code> 回来（<code>n1</code>）——一次消化两个最慢的，代价 <code>n0 + 2·n1 + n[i]</code>。</p>
+<p><strong>关键一步</strong>：递推时对这两种取小，<code>dp[i]</code> 表示下标 0..i 全部过河的最少时间：</p>
+<pre><code>dp[i] = min(dp[i-1] + n[i] + n0,               // ① n0 陪最慢的，来回一趟
+            dp[i-2] + 2*n1 + n[i] + n0);       // ② 两个最慢的一起过，n1 回来</code></pre>
+<p>边界 <code>dp[0]=n0</code>、<code>dp[1]=n1</code>、<code>dp[2]=n0+n1+n2</code>（前三个只能这么过）。两种送法必须都算：数据极差时 ① 好（陪跑便宜），数据接近时 ② 好（省一趟慢速），少算一种就一定错。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>答案会超 <code>int</code>：<code>n=10⁵</code>、<code>t=10⁷</code> 量级到 10¹²，<strong>必须用 <code>long long</code></strong>（C++ 版已把原 Java 的 <code>int</code> 全换成 <code>long long</code>）。</li><li>递推要按「从最慢往前砍」，所以先升序排序，<code>n[0]</code> 是最快的。</li><li>手推验证：<code>{1,2,5,10}</code> → 先 1、2 过去(2)，1 回(1)，5、10 过去(10)，2 回(2)，1、2 过去(2)，共 17。</li><li>只有 4 个人以下时直接套边界，别进循环。</li></ul>
+<p><strong>自测</strong>：<code>4 / 1 2 5 10</code> → 期望 <code>17</code>——本次已运行。能抓到「用 int 溢出」和「两种送法只算了一种」。</p>
+<p><strong>复杂度</strong>：<code>O(n log n)</code> 时间（排序），<code>O(n)</code> 空间。</p>
+<span id="problem-code05_superwashingmachines" aria-hidden="true"></span><h3 id="p5">五、Code05：超级洗衣机</h3>
+<p><strong>题目</strong>：n 台洗衣机排成一排，每次可以选任意多台，各自把一件衣服递给相邻的一台。求让所有机器衣服数相等的最少步数，不可能返回 −1。LeetCode 517，<code>n ≤ 10⁴</code>，<code>machines[i] ≤ 10⁵</code>。链接：https://leetcode.cn/problems/super-washing-machines/</p>
+<p><strong>关键观察</strong>：一次操作可以<strong>多台同时动</strong>，所以答案不是「总流量」，而是<strong>瓶颈</strong>：对每个切分位置，左边多出（或缺少）的衣服必须整体跨过这条边界，而且每步最多只能跨过去一件；另一类瓶颈是某台机器一次只能往一个方向递一件。</p>
+<p><strong>关键一步</strong>：枚举每个位置的切分点，用「需求」口径算两边缺多少件，取这一点的瓶颈，全程取最大：</p>
+<pre><code>leftNeed  = i * avg - leftSum;                                // &gt;0 表示左边还缺
+rightNeed = (n-i-1) * avg - (sum - leftSum - arr[i]);         // &gt;0 表示右边还缺
+if (leftNeed &gt; 0 &amp;&amp; rightNeed &gt; 0)
+    bottleNeck = leftNeed + rightNeed;   // 这台机器两边都得往外递，一次只递得出一件
+else
+    bottleNeck = max(abs(leftNeed), abs(rightNeed));
+ans = max(ans, bottleNeck);</code></pre>
+<p><strong>为什么「两边都缺」要相加</strong>：这件衣服只能一件一件往一个方向递，左边缺 5 件、右边缺 3 件，这台机器就得动 8 步——两边的需求<strong>串行</strong>在它身上；而单边缺时，只要满足大的那一头，小的那头顺带就够了，所以取 <code>max</code>。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>总和不能被 n 整除 → 直接 −1（<strong>先判这个</strong>，别等到算 avg）。</li><li>「两边都为正」时用<strong>加</strong>不用 max：这台机器是双向的瓶颈。</li><li><code>leftSum</code> 的更新写在 for 的第三个表达式里（<code>leftSum += arr[i]</code>），别在循环体末尾漏掉或用错位置。</li><li>另有等价公式：<code>max(max|前缀失衡|, max(arr[i]−avg))</code>，可用来对拍（tests 里就是这么验的），但它需要对每个位置取两次 max，写起来比上面那版容易漏。</li></ul>
+<p><strong>自测</strong>：<code>3 / 1 0 5</code> → 期望 <code>3</code>——本次已运行。<code>3 / 0 3 0</code> → 期望 <code>2</code>——本次已运行。<code>3 / 0 2 0</code> → 期望 <code>-1</code>——本次已运行。能抓到「双向瓶颈写成 max」和「没先判整除」。</p>
+<p><strong>复杂度</strong>：<code>O(n)</code> 时间，<code>O(1)</code> 空间。</p>
+<h3>Java 与 C++ 的差异（只列会影响写错的）</h3>
+<table><thead><tr><th>点</th><th>说明</th></tr></thead><tbody><tr><td>溢出</td><td>过河问题答案到 10¹² 级，C++ 用 <code>long long</code>（原 Java 版 <code>int</code> 会爆，C++ 版已修正并在头注释标注）</td></tr><tr><td><code>Math.abs</code></td><td>C++ 用 <code>llabs</code> 或 <code>std::abs</code>，注意参数是 <code>long long</code></td></tr><tr><td>字符串下标</td><td><code>s[i]</code> 返回 <code>char</code>，写 <code>s[i] - 'a'</code> 做索引，不要直接当 <code>int</code> 用</td></tr><tr><td>字符比较</td><td><code>str1 == str2</code> 两边都是 <code>std::string</code> 才是整体比较，别拿 <code>char*</code> 比</td></tr><tr><td>数组越界</td><td>灌溉花园的 <code>right</code> 要开 <code>n+1</code></td></tr></tbody></table>
+<details>
+<summary>编译、自测与验证记录（点开）</summary>
+<ul><li>编译（GCC 16.2，<code>-std=c++17 -O2 -Wall -Wl,--stack,268435456</code>）：Code01~Code05 与 tests.cpp 全部 <strong>0 error / 0 warning</strong>。</li><li>自测实跑（原样输出）：</li></ul>
+<pre><code>--J1 [2,3,1,1,4]        2
+--J1 [2,3,0,1,4]        2
+--Taps n=5 r=3 4 1 1 0 0   1
+--Taps n=3 全 0          -1
+--Taps n=7              3
+--Str aabcc ccdee       true
+--Str leetcode codeleet false
+--River 1 2 5 10        17
+--Mach [1,0,5]          3
+--Mach [0,3,0]          2
+--Mach [0,2,0]          -1</code></pre>
+<ul><li><code>tests.exe</code>（每题暴力对拍，含 C03 的 BFS 必须留中转字母、C05 用独立公式交叉验证）输出：</li></ul>
+<pre><code>[1] JumpGameII ok
+[2] MinimumTaps ok
+[3] StringTransforms ok
+[4] CrossRiver ok
+[5] SuperWashingMachines ok
+all pass</code></pre>
+<ul><li>待核实：Code03 的 LeetCode 会员题号 1153 与 LintCode 3869 来自 cpp 头注释，未在浏览器里复核；Code04 洛谷题号 P1809 未复核。</li></ul>
+</details>
+</div></div></body></html>

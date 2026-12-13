@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>061【必备】最小生成树</title><style>:root{--bg:#fff;--fg:#1f2329;--mut:#8a939f;--line:#e4e7ec;--acc:#2f5bea}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f9;color:var(--fg);font:15px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.w{max-width:880px;margin:0 auto;background:var(--bg);padding:30px 34px 70px;min-height:100vh}
+nav{display:flex;gap:16px;font-size:13px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:22px;flex-wrap:wrap}
+nav a{color:var(--acc);text-decoration:none}
+nav a:hover{text-decoration:underline}
+h1{font-size:25px;margin:0 0 8px;line-height:1.4}
+h2{font-size:19px;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:20px 0 8px}
+h4{font-size:15px;margin:16px 0 6px}
+p{margin:8px 0}
+blockquote{margin:12px 0;padding:8px 16px;border-left:3px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:0 8px 8px 0}
+blockquote p{margin:4px 0}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:3px 0}
+code{background:#f1f3f6;border-radius:4px;padding:1px 5px;font-size:13px;font-family:Consolas,"Cascadia Code",monospace}
+pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0;font-size:13px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+th{background:#f8fafc}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--acc)}
+</style><link rel="stylesheet" href="../assets/katex/katex.min.css"></head><body><div class="w"><nav><a href="../路线.html#l061">← 学习路线</a> <a href="class060.html">← 上一集</a> <a href="class062.html">下一集 →</a></nav><div class="content">
+<h2>061【必备】最小生成树</h2>
+<blockquote><p>视频：<a href="https://www.bilibili.com/video/BV1sK4y1F7LH">算法讲解061（B站 · 左程云）</a></p></blockquote>
+<blockquote><p><strong>适用范围</strong>：A · 考研机试 / 蓝桥 B 组省赛 — 建图、拓扑、最小生成树、BFS/最短路，机试和蓝桥都考</p></blockquote>
+<p><strong>本集解决什么</strong>：把「选一些边，让 n 个点连通，总权值最小」这一类问题一次讲透。核心只有一条贪心骨架——边按权值升序扫，两端不在同一个连通块就连——Kruskal 是它的直写，Prim 是同一个贪心的换视角版本。后面三道题都是把别的题面<strong>翻译成</strong>连通性：水井（虚拟源点）、限长路径（离线 + 单调性）、繁忙都市（瓶颈 = MST）。</p>
+<p><strong>先学什么</strong>：PPT 第 1 页原话是「前置知识：讲解025、026、027 - 堆的内容；讲解056、057 - 并查集的内容；讲解059~讲解065都是【必备】课程有关图的内容，建议从头开始学习」。对应本仓库 <a href="../notes/class025.html">025 堆结构和堆排序</a>、<a href="../notes/class056.html">056 并查集-上</a>、<a href="../notes/class057.html">057 并查集-下</a>、<a href="../notes/class059.html">059 建图、链式前向星、拓扑排序</a>。这一集只用得到并查集的 <code>find/merge</code> 和堆的弹出顺序，拓扑序本身用不上。</p>
+<h3>题目目录</h3>
+<ul><li><a href="#p1">Kruskal 模版（P3366）</a></li><li><a href="#p2">Prim 模版：动态空间 / 静态空间</a></li><li><a href="#p3">水井：虚拟源点（LC 1168 / P1550）</a></li><li><a href="#p4">检查边长度限制的路径是否存在（LC 1697）</a></li><li><a href="#p5">繁忙的都市：瓶颈即 MST（P2330）</a></li></ul>
+<p><strong>文件</strong>：本集 5 组 Code、7 个实现文件——Code01_Kruskal.cpp、Code02_PrimDynamic.cpp、Code02_PrimStatic.cpp、Code03_Water_Leetcode.cpp、Code03_Water_Luogu.cpp、Code04_CheckingExistenceOfEdgeLengthLimit.cpp、Code05_BusyCities.cpp；对拍在 tests.cpp。</p>
+<hr>
+<span id="problem-code01_kruskal" aria-hidden="true"></span><h3 id="p1">一、Code01：Kruskal 模版（P3366）</h3>
+<p><strong>题目</strong>：<code>n</code> 个点、<code>m</code> 条无向边（<code>1 ≤ n ≤ 5000</code>，<code>1 ≤ m ≤ 2×10^5</code>，<strong>图可能不连通</strong>），求最小生成树权值和；不连通输出 <code>orz</code>。原题链接 <a href="https://www.luogu.com.cn/problem/P3366">P3366</a>。</p>
+<p><strong>关键观察</strong>：生成树的两个硬性条件是「<code>n - 1</code> 条边」和「连通」。把边按权值升序排好，从最便宜的边开始问一句「你两端现在连通吗」，不连通就必须选——这就是全部。合法性来自交换论证：设当前最便宜的可用边是 <code>e</code>，若某棵最优树 <code>T</code> 不含 <code>e</code>，把 <code>e</code> 加进 <code>T</code> 会成环，环上必有一条不短于 <code>e</code> 的边 <code>e'</code>（否则 <code>e</code> 不是最便宜的可用边），换成 <code>e</code> 权值不变差。</p>
+<p><strong>状态与不变量</strong>：扫描到第 <code>i</code> 条边时，已选边集恰好是「前 <code>i</code> 条边的最小生成森林」。<code>father[]</code> 维护这个森林的连通块，<code>edgeCnt</code> 记已选边数，<code>ans</code> 记权值和。</p>
+<p><strong>关键一步</strong>：<code>merge</code> 的返回值直接就是「这条边进不进树」，不要先 <code>find</code> 再无条件合并——那样重边、自环会把 <code>edgeCnt</code> 算多。</p>
+<pre><code>if (merge(edges[i][0], edges[i][1])) {   // 两端不同块才返回 true
+    edgeCnt++;
+    ans += edges[i][2];
+}
+return edgeCnt == n - 1 ? to_string(ans) : string(&quot;orz&quot;);</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>排序键是 <code>edges[i][2]</code>（权值），写成 <code>a[0] &lt; b[0]</code> 会按端点排。</li><li><code>n = 1</code> 时 <code>edgeCnt = 0 = n - 1</code>，输出 <code>0</code>，不用特判。</li><li>多组数据必须重跑 <code>build()</code> 重置 <code>father</code>，否则上一组的连通块会串进来。</li><li>只扫有效的前 <code>m</code> 条边。原 Java 的 <code>for (int[] edge : edges)</code> 会扫完整个 <code>MAXM</code> 数组，空位是 <code>{0,0,0}</code>，<code>union(0,0)</code> 恒为 <code>false</code> 所以结果没错，但那是靠运气。</li><li><code>find</code> 递归深度等于树高，路径压缩后近似常数，<code>n ≤ 5000</code> 无压力。</li></ul>
+<p><strong>自测</strong>：官方样例 <code>4 5 / 1 2 2 / 1 3 2 / 1 4 3 / 2 3 4 / 3 4 3</code> 应输出 <code>7</code>；<code>3 1 / 1 2 5</code> 应输出 <code>orz</code>；<code>1 0</code> 应输出 <code>0</code>。（本次三条均已运行，见文末记录。）</p>
+<p><strong>复杂度</strong>：时间 <code>O(m log m + m α(n))</code>，排序是主项；空间 <code>O(n + m)</code>。</p>
+<hr>
+<span id="problem-code02_primdynamic" aria-hidden="true"></span><span id="problem-code02_primstatic" aria-hidden="true"></span><h3 id="p2">二、Code02：Prim 模版（动态空间 / 静态空间）</h3>
+<p><strong>题目</strong>：仍是 P3366，输入输出完全一样。</p>
+<p><strong>关键观察</strong>：Kruskal 站在边上看，Prim 站在点上看：维护「已经在树里的点集」，每次挑一条<strong>一端在内、一端在外</strong>的最便宜边，把外面的点拉进来。两种实现求的是同一个贪心，答案必然相同，区别只在「候选边怎么存」。</p>
+<p><strong>为什么按这两版演进</strong>：</p>
+<ul><li><strong>动态空间版</strong>（<code>Code02_PrimDynamic</code>）：邻接表 + <code>priority_queue</code>，堆元素是 <code>{花费, 到达点}</code>。这是<strong>懒删除</strong>：一个点可能被多条边反复塞进堆，弹出时发现 <code>set[v]</code> 已真就丢掉，所以堆里最多有 <code>2m</code> 条记录。</li><li><strong>静态空间版</strong>（<code>Code02_PrimStatic</code>）：链式前向星 + 手写堆，堆的大小<strong>只和点有关</strong>。它把懒删除反过来做——每个点最多在堆里出现一次，发现更便宜的入边时直接改 <code>heap[where[v]][1]</code> 再上浮。作者注释也写明「一般情况下并不需要做到这个程度」，这版是给想榨常数的人看的。</li></ul>
+<p><strong>状态与不变量</strong>：</p>
+<table><thead><tr><th>版本</th><th>状态</th><th>不变量</th></tr></thead><tbody><tr><td>动态</td><td><code>set[v]</code>、<code>heap</code>、<code>nodeCnt</code>、<code>ans</code></td><td>每次确认入树的点集是一棵最小生成树的前缀；堆顶是当前割上的最小边</td></tr><tr><td>静态</td><td><code>where[v] ∈ {-1 未进堆, -2 已弹出, i 在堆第 i 位}</code>、<code>heapSize</code>、<code>nodeCnt</code>、<code>ans</code></td><td>堆里的点恰好是「已发现、未入树」的点，每个点唯一一条记录，值为它到树的最小边权</td></tr></tbody></table>
+<p><strong>关键一步</strong>：静态版的 <code>swaps</code> 必须同步 <code>where</code>，否则「原地改权值」会改到别的点头上：</p>
+<pre><code>static void swaps(int i, int j) {
+    where[heap[i][0]] = j;
+    where[heap[j][0]] = i;
+    // 再逐元素交换 heap[i]、heap[j]
+}</code></pre>
+<p><code>pop()</code> 的顺序也不能换：先读 <code>heap[0]</code> 到 <code>u/w</code>，再 <code>--heapSize</code> + <code>heapify</code>，最后才 <code>where[u] = -2</code>。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>图不连通时 <code>nodeCnt &lt; n</code>，输出 <code>orz</code>，别直接打印 <code>ans</code>。</li><li>小根堆按<strong>花费</strong>排。C++ 里把元素写成 <code>{cost, v}</code> 配合 <code>greater&lt;&gt;</code> 最省事；写成 <code>{v, cost}</code> 就变成按点号排了。</li><li>静态版 <code>heap</code> 只开 <code>MAXN</code> 是<strong>对的</strong>（每点最多一条记录），别按边数开。</li><li>静态版起点 1 要手动 <code>where[1] = -2; nodeCnt = 1;</code>，再扩它的邻居。</li><li>原方法名 <code>swap</code>、<code>union</code> 分别撞 <code>std::swap</code> 和关键字，cpp 改名 <code>swaps</code>、<code>merge</code>。</li></ul>
+<p><strong>自测</strong>：P3366 官方样例两个版本都应输出 <code>7</code>；不连通样例都应输出 <code>orz</code>。（本次已运行。）</p>
+<p><strong>复杂度</strong>：动态 <code>O(m log m)</code>（每条边进出堆一次）；静态 <code>O((n + m) log n)</code>、堆空间 <code>O(n)</code>。</p>
+<hr>
+<span id="problem-code03_water_leetcode" aria-hidden="true"></span><span id="problem-code03_water_luogu" aria-hidden="true"></span><h3 id="p3">三、Code03：水井（虚拟源点，LC 1168 / P1550）</h3>
+<p><strong>题目</strong>：<code>n</code> 块田，每块可以直接打井（花费 <code>cost[i]</code>），也可以在田之间铺管道（花费 <code>mat[i][j]</code>，双向）。只要一块田有井，或与有水的田连通，就算有水。求让全部田有水的最小花费。洛谷 <a href="https://www.luogu.com.cn/problem/P1550">P1550</a>（<code>n ≤ 300</code>，花费 <code>≤ 10^5</code>）；LeetCode <a href="https://leetcode.cn/problems/optimize-water-distribution-in-a-village/">1168</a> 是同一题的函数版，<strong>现为会员题</strong>，所以本集两个文件都留了。</p>
+<p><strong>关键观察</strong>：加一个虚拟节点 <code>0</code> 表示「水源」。打井 ⟺ 连一条 <code>(0, i, cost[i])</code> 的边；铺管道 ⟺ 原本的边。于是「所有田都有水」⟺ 在 <code>n + 1</code> 个点的图里 <code>0</code> 和每个点连通，问题退化成 MST。</p>
+<p><strong>为什么是 MST 不是最短路</strong>：要求是<strong>连通性</strong>（每块田能追到某个水源），不是「到某个指定源的最短距离」；目标函数是选中的边权总和最小——这正是 MST 的定义。选出的边恰好 <code>n</code> 条（<code>n + 1</code> 个点的树）。</p>
+<p><strong>为什么按这两版演进</strong>：模型完全一样，只是输入形态不同。LeetCode 版给边表 <code>pipes</code>，房子 0 基、图的点 1 基，所以打井边写 <code>(0, i + 1, wells[i])</code>；洛谷版给 <code>n × n</code> 矩阵，自己生成上三角 <code>(i, j, mat[i][j])</code>（<code>i &lt; j</code>），并且边下标用 1 基（<code>edges[++cnt]</code>），<code>sort</code> 也跟着从 <code>edges + 1</code> 开始。</p>
+<p><strong>关键一步</strong>：打井边一定要进边集，且答案不用判连通——有了 <code>n</code> 条打井边，图必然连通。</p>
+<pre><code>for (int i = 1; i &lt;= n; i++) {          // 洛谷版：0 是虚拟水源
+    edges[++cnt][0] = 0;
+    edges[cnt][1] = i;
+    edges[cnt][2] = cost[i];
+}</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>房子用 <code>1..n</code>、虚拟源点用 <code>0</code>；如果房子也从 0 开始，<code>father[0]</code> 会撞车。</li><li><code>sort(edges, edges + cnt)</code> 的终点是 <code>cnt</code>，不是 <code>MAXM</code>，否则未初始化的 0 权边会被排到最前面。</li><li>矩阵只取上三角，否则边表翻倍（结果仍对，因为 <code>merge</code> 会过滤，但属于白做）。</li><li><code>FastReader</code> 的缓冲<strong>必须是 <code>char</code></strong>，<code>readByte</code> 要 <code>(int)(unsigned char)buffer[ptr++]</code>；用 <code>int</code> 缓冲会一次吞 4 字节，整数全部解析错乱（本集第一版就踩过这个坑）。</li></ul>
+<p><strong>自测</strong>：P1550 官方样例（<code>4 / 5 4 4 3 / 0 2 2 2 / 2 0 3 3 / 2 3 0 4 / 2 3 4 0</code>）应输出 <code>9</code>（本次已运行）。这条能抓到「只放管道边」——那样 4 号田会没水，答案偏小。</p>
+<p><strong>复杂度</strong>：边数 <code>E = n + n(n-1)/2 = O(n²)</code>，时间 <code>O(E log E)</code>、空间 <code>O(n²)</code>。</p>
+<hr>
+<span id="problem-code04_checkingexistenceofedgelengthlimit" aria-hidden="true"></span><h3 id="p4">四、Code04：检查边长度限制的路径是否存在（LC 1697）</h3>
+<p><strong>题目</strong>：<code>n</code> 点无向图，<code>edges[i] = {u, v, dis}</code>（两点间可能有多条边）；<code>queries[j] = {p, q, limit}</code>，问是否存在 <code>p → q</code> 的路径使<strong>每条边都严格小于 <code>limit</code></strong>。返回布尔数组，顺序与输入一致。<code>n ≤ 10^5</code>，边数与查询数都是 <code>10^5</code> 级。</p>
+<p><strong>关键观察</strong>：固定 <code>limit</code> 时，「只走 <code>w &lt; limit</code> 的边能到谁」完全由这些边构成的并查集决定；而 <code>limit</code> 变大时，并查集只增不减——<strong>单调</strong>。所以把查询按 <code>limit</code> 升序排，边也按 <code>w</code> 升序排，双指针扫一遍：<code>j</code> 只前进，总代价摊还成线性。</p>
+<p><strong>为什么「同集合」就是答案</strong>：加入的边恰好是全部 <code>w &lt; limit</code> 的边。若 <code>p、q</code> 同集合，说明存在一条只由这些边组成的路径，每条都 <code>&lt; limit</code>；反之若有这样的路径，它的边都已加入，两端必同集合。<strong>充要</strong>，所以并查集查询等价于原问题。</p>
+<p><strong>关键一步</strong>：判断是<strong>严格小于</strong>，且查询要带原下标回填。</p>
+<pre><code>for (; j &lt; m &amp;&amp; edges[j][2] &lt; questions[i][2]; j++) merge(edges[j][0], edges[j][1]);
+ans[questions[i][3]] = isSameSet(questions[i][0], questions[i][1]);</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>写成 <code>&lt;=</code> 会把「恰好等于 limit」的边也加进来，答案偏多 <code>true</code>。</li><li>查询必须打包成 <code>{p, q, limit, 原下标}</code> 四列，否则返回顺序错。</li><li><code>p == q</code> 时路径长度为 0，答案恒 <code>true</code>——并查集自然给出 <code>find(p) == find(p)</code>。</li><li>双指针不回头的<strong>前提</strong>是查询已按 <code>limit</code> 升序；<code>limit</code> 乱序就会漏边。</li><li>原 Java 用类内静态 <code>questions[MAXN][4]</code>，cpp 改成函数内 <code>vector&lt;array&lt;int,4&gt;&gt;</code>：LeetCode 会连续调用同一方法很多次，静态数组会残留上一轮数据。</li></ul>
+<p><strong>自测</strong>：<code>n = 3</code>、边 <code>{0,1,5}</code>、<code>{1,2,3}</code>，查询 <code>{0,2,4}</code> 应 <code>false</code>（5 不 <code>&lt; 4</code>，只剩 <code>1-2</code> 那段）、<code>{0,2,6}</code> 应 <code>true</code>。这组专抓 <code>&lt;=</code> 的错。（本次由 <code>tests.cpp</code> 的独立 DFS 暴力覆盖，见文末。）</p>
+<p><strong>复杂度</strong>：<code>O(m log m + k log k + (m + k) α(n))</code>；空间 <code>O(n + m + k)</code>。</p>
+<hr>
+<span id="problem-code05_busycities" aria-hidden="true"></span><h3 id="p5">五、Code05：繁忙的都市（P2330）</h3>
+<p><strong>题目</strong>：<code>n</code> 个路口、<code>m</code> 条双向路（<code>1 ≤ n ≤ 300</code>，<code>1 ≤ m ≤ 8000</code>，图保证连通）。要求：① 选出的路连通全图；② 在 ① 下路数尽量少；③ 在 ①② 下「选出路面值的最大值」尽量小。输出<strong>路数</strong>和<strong>最大分值</strong>。原题链接 <a href="https://www.luogu.com.cn/problem/P2330">P2330</a>。</p>
+<p><strong>关键观察</strong>：① + ② 直接锁定「生成树」（连通 + 边数最少 = <code>n - 1</code> 条无环）；③ 是「最大边权最小」，即<strong>最小瓶颈生成树</strong>。而 PPT 第 1 页也点了这条扩展：「最小生成树一定是最小瓶颈树（题目5）」。</p>
+<p><strong>为什么 MST 一定是答案</strong>：Kruskal 按权值升序加边，设第一条让连通块数从 <code>&gt; 1</code> 掉到 <code>1</code> 的边权为 <code>B</code>。任何生成树都必须让图连通，而权值 <code>&lt; B</code> 的边全加上也连不通，所以任何生成树的瓶颈 <code>≥ B</code>；MST 的瓶颈恰好就是 <code>B</code>，达到下界。于是「最小瓶颈」这个独立算法根本不需要存在。</p>
+<p><strong>关键一步</strong>：边已升序，所以答案就是「最后一条被选中边的权值」，写成 <code>max</code> 只是更稳：</p>
+<pre><code>if (merge(edges[i][0], edges[i][1])) {
+    edgeCnt++;
+    ans = max(ans, edges[i][2]);
+}
+if (edgeCnt == n - 1) break;</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>输出是<strong>两个数</strong>，空格分隔：<code>n - 1</code> 和瓶颈值。</li><li><code>break</code> 要放在累加之后，否则丢掉最后一条边。</li><li>图保证连通，不用判 <code>orz</code>；但多组数据仍要重跑 <code>build()</code>。</li><li><code>ans</code> 初值 0 够用（分值非负）；若权值可能为负，初值要给 <code>INT_MIN</code>。</li></ul>
+<p><strong>自测</strong>：官方样例 <code>4 5 / 1 2 1 / 1 3 2 / 2 3 2 / 2 4 3 / 3 4 3</code> 应输出 <code>3 3</code>（本次已运行）。坑点在第二个数：若把瓶颈当成「最后加的边」而排序写成降序，会输出 <code>3 2</code>。</p>
+<p><strong>复杂度</strong>：时间 <code>O(m log m)</code>，空间 <code>O(n + m)</code>。</p>
+<hr>
+<h3>Java 与 C++ 的差异（只列会影响写错的）</h3>
+<table><thead><tr><th>点</th><th>说明</th></tr></thead><tbody><tr><td><code>union</code> 方法名</td><td>C++ 关键字，五个文件统一改名 <code>merge</code>，返回语义（合并成功 <code>true</code>）不变</td></tr><tr><td><code>int[][] edges</code></td><td>C++ 的 <code>int edges[M][3]</code> 行类型是 <code>int[3]</code>，不可赋值，<code>std::sort</code> 直接编译失败；改成 <code>array&lt;int,3&gt;</code> 后下标写法一字不改</td></tr><tr><td>类内静态数组</td><td><code>public static int[] father</code> → <code>inline static int father[MAXN]</code>，<code>tests.cpp</code> 同时 include 七个 cpp 才不冲突</td></tr><tr><td><code>PriorityQueue&lt;int[]&gt;</code></td><td>→ <code>priority_queue&lt;pair&lt;int,int&gt;, vector&lt;...&gt;, greater&lt;&gt;&gt;</code>，元素顺序翻成 <code>{花费, 点}</code>，出堆用结构化绑定</td></tr><tr><td>手写堆的 <code>swap</code></td><td>撞 <code>std::swap</code> → 改名 <code>swaps</code>；Java 交换的是两个 <code>int[]</code> 引用，C++ 只能逐元素换</td></tr><tr><td><code>Arrays.fill(a, 1, n+1, v)</code></td><td>→ <code>fill(a + 1, a + n + 1, v)</code>，保持「只清有效区间」</td></tr><tr><td><code>StreamTokenizer</code></td><td>→ 关同步的 <code>cin</code>，多组数据用 <code>while (cin &gt;&gt; n &gt;&gt; m)</code> 对应 <code>while (in.nextToken() != TT_EOF)</code></td></tr><tr><td><code>FastReader</code></td><td>洛谷版保留手写快读，缓冲必须是 <code>char</code></td></tr><tr><td>输出</td><td><code>out.println(ans)</code> → <code>cout &lt;&lt; ans &lt;&lt; '\n'</code>；<code>orz</code> 用 <code>string(&quot;orz&quot;)</code> 返回</td></tr><tr><td>LeetCode 两题</td><td>无 <code>main</code>，提交时结构体名改 <code>Solution</code>；<code>edges</code> 要原地排序所以保持非 <code>const</code> 引用</td></tr></tbody></table>
+<details>
+<summary>编译、自测与验证记录（点开）</summary>
+<ul><li>编译：<code>g++ -std=c++17 -O2 -Wall</code>，五个可执行文件全部 0 error、0 warning。<code>Code03_Water_Leetcode.cpp</code>、<code>Code04_...cpp</code> 没有 <code>main</code>，单独链接会报 <code>undefined reference to WinMain</code>，改用 <code>-c</code> 编译验证：0 error、0 warning。</li><li><code>tests.cpp</code> 本次实跑：输出 <code>checks = 20329</code> 与 <code>all pass</code>。分组：</li></ul>
+<p>  1. 小图暴力：Kruskal / Prim 两版 vs 子集枚举 MST；</p>
+<p>  2. 稍大随机图：三实现交叉验证；</p>
+<p>  3. 极端小数据（<code>n = 1</code>、不连通、重边同权）；</p>
+<p>  4. 最大规模 <code>n = 5000, m = 200000</code>；</p>
+<p>  5. P1550 小数据暴力 + <code>n = 300</code> 独立 Prim 交叉；</p>
+<p>  6. LC 1168 暴力 + <code>n = 10000</code> 交叉；</p>
+<p>  7. LC 1697 每个查询独立 DFS 暴力 + <code>n = 100000</code> 链；</p>
+<p>  8. P2330 瓶颈暴力 + <code>n = 300, m = 8000</code>。</p>
+<ul><li>手工实跑（真输出）：</li></ul>
+<p>  - P3366 官方样例 → Kruskal <code>7</code>、PrimDynamic <code>7</code>、PrimStatic <code>7</code>；</p>
+<p>  - <code>3 1 / 1 2 5</code> → 三实现均 <code>orz</code>；</p>
+<p>  - <code>1 0</code> → <code>0</code>；</p>
+<p>  - P1550 官方样例 → <code>9</code>；</p>
+<p>  - P2330 官方样例 → <code>3 3</code>。</p>
+<ul><li>未改 <code>cpp/</code>。LC 1168 / LC 1697 的题面数据范围按记忆写（<code>n ≤ 10^4</code> / <code>n ≤ 10^5</code>），<strong>待核实</strong>：LC 1168 是否为会员题（旧稿如此写，本次未登录验证）。</li></ul>
+</details>
+</div></div></body></html>

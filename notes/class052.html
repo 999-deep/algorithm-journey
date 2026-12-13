@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>052【必备】单调栈-上</title><style>:root{--bg:#fff;--fg:#1f2329;--mut:#8a939f;--line:#e4e7ec;--acc:#2f5bea}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f9;color:var(--fg);font:15px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.w{max-width:880px;margin:0 auto;background:var(--bg);padding:30px 34px 70px;min-height:100vh}
+nav{display:flex;gap:16px;font-size:13px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:22px;flex-wrap:wrap}
+nav a{color:var(--acc);text-decoration:none}
+nav a:hover{text-decoration:underline}
+h1{font-size:25px;margin:0 0 8px;line-height:1.4}
+h2{font-size:19px;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:20px 0 8px}
+h4{font-size:15px;margin:16px 0 6px}
+p{margin:8px 0}
+blockquote{margin:12px 0;padding:8px 16px;border-left:3px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:0 8px 8px 0}
+blockquote p{margin:4px 0}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:3px 0}
+code{background:#f1f3f6;border-radius:4px;padding:1px 5px;font-size:13px;font-family:Consolas,"Cascadia Code",monospace}
+pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0;font-size:13px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+th{background:#f8fafc}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--acc)}
+</style><link rel="stylesheet" href="../assets/katex/katex.min.css"></head><body><div class="w"><nav><a href="../路线.html#l052">← 学习路线</a> <a href="class051.html">← 上一集</a> <a href="class053.html">下一集 →</a></nav><div class="content">
+<h2>052【必备】单调栈-上</h2>
+<blockquote><p>视频：<a href="https://www.bilibili.com/video/BV1HH4y1X7T9">算法讲解052（B站 · 左程云）</a></p></blockquote>
+<blockquote><p><strong>适用范围</strong>：A · 考研机试 / 蓝桥 B 组省赛 — 语言、链表、栈队列、二叉树、排序、位运算、递归、前缀和一类的基础课，机试和蓝桥 B 组都直接考</p></blockquote>
+<p><strong>本集解决什么</strong>：把「每个位置左右两侧最近的、比它小（或大）的位置在哪」这一族问题用单调栈一次做到 <code>O(n)</code>。核心只有一句：<strong>新元素进栈前，把被它破坏单调性的栈顶弹掉，弹出那一刻就是结算栈顶答案的唯一时机</strong>。剩下的四道题都是这句话换一下「弹什么、结算什么」。</p>
+<p><strong>先学什么</strong>：PPT 第 1 页原话是「前置知识 : 讲解013-用数组方式实现栈(常数时间比语言自己提供的好)」，即 <a href="../notes/class013.html">013 用数组实现栈</a>。本集所有版本都用「数组 + 栈顶指针 <code>r</code>」而不是 <code>std::stack</code>，正是照这条前置走。</p>
+<h3>题目目录</h3>
+<ul><li><a href="#p1">左右最近且严格更小（牛客模板题）</a></li><li><a href="#p2">每日温度（LeetCode 739）</a></li><li><a href="#p3">子数组的最小值之和（LeetCode 907）</a></li><li><a href="#p4">柱状图中最大的矩形（LeetCode 84）</a></li><li><a href="#p5">最大矩形（LeetCode 85）</a></li><li><a href="#p6">洛谷 P5788 极限省空间版</a></li></ul>
+<p><strong>文件</strong>：每题一个实现文件，另有 tests.cpp 做六题对拍。</p>
+<table><thead><tr><th>题</th><th>文件</th></tr></thead><tbody><tr><td>Code01 左右最近更小</td><td>Code01_LeftRightLess.cpp</td></tr><tr><td>Code02 每日温度</td><td>Code02_DailyTemperatures.cpp</td></tr><tr><td>Code03 子数组最小值之和</td><td>Code03_SumOfSubarrayMinimums.cpp</td></tr><tr><td>Code04 柱状图最大矩形</td><td>Code04_LargestRectangleInHistogram.cpp</td></tr><tr><td>Code05 最大矩形</td><td>Code05_MaximalRectangle.cpp</td></tr><tr><td>Code06 洛谷 P5788</td><td>Code06_MonotonicStackLuogu.cpp</td></tr></tbody></table>
+<hr>
+<span id="problem-code01_leftrightless" aria-hidden="true"></span><h3 id="p1">一、Code01：左右最近且严格更小（模板本体）</h3>
+<p><strong>题目</strong>：数组可能含重复值。对每个位置 <code>i</code>，求左边、右边「离 <code>i</code> 最近且值<strong>严格小于</strong> <code>arr[i]</code>」的下标，不存在输出 -1，下标 0 基。原题在牛客，多组数据读到 EOF。</p>
+<p><strong>关键观察</strong>：弹栈条件是 <code>arr[stack[r-1]] &gt;= arr[i]</code>，所以<strong>循环结束后栈顶的值严格小于当前值</strong>，再压 <code>i</code>。这意味着栈内从栈底到栈顶<strong>严格递增</strong>——相等的元素根本不会同时待在栈里，<code>&gt;=</code> 会把它们顶掉。（旧稿写「单调不降、相等也压进去」是错的，<code>&gt;=</code> 就决定了不存在相等并存。）</p>
+<p><strong>为什么弹出时结算是对的</strong>：<code>cur</code> 被 <code>i</code> 弹出，说明 <code>arr[i] &lt;= arr[cur]</code>，且 <code>cur</code> 与 <code>i</code> 之间所有位置的值都 <code>&gt;= arr[cur]</code>（否则它们早就把 <code>cur</code> 弹掉了）。于是</p>
+<ul><li><strong>左边</strong>：弹出后的新栈顶就是 <code>cur</code> 左边最近的严格更小位置（栈严格递增保证它更小），左边答案<strong>一次就对</strong>，不需要修正；</li><li><strong>右边</strong>：如果 <code>arr[i] &lt; arr[cur]</code>，<code>i</code> 就是最近的严格更小位置；但如果 <code>arr[i] == arr[cur]</code>，<code>i</code> 只是相等，不能算答案。</li></ul>
+<p><strong>修正阶段为什么只跳一跳就够了</strong>：设 <code>arr[i] == arr[cur]</code>。<code>cur</code> 右边真正的严格更小位置，和 <code>i</code> 右边真正的严格更小位置是同一个——因为 <code>cur</code> 与 <code>i</code> 之间的值都 <code>&gt;= arr[cur] = arr[i]</code>，不可能有更小的。所以把 <code>ans[cur][1]</code> 继承成 <code>ans[i][1]</code> 即可；而 <code>i &gt; cur</code>，从右往左扫时 <code>ans[i][1]</code> 已修正过，一次跳转到位。左侧不受影响，因为左侧答案本来就严格更小。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>while (r &gt; 0 &amp;&amp; arr[stack[r - 1]] &gt;= arr[i]) {
+    cur = stack[--r];
+    ans[cur][0] = r &gt; 0 ? stack[r - 1] : -1;  // 左：新栈顶
+    ans[cur][1] = i;                          // 右：先记成 i，可能相等
+}
+stack[r++] = i;</code></pre>
+<p>三段结构（遍历 / 清算 / 修正）缺一不可：<strong>清算</strong>处理「右边根本没有更小值」的残留栈（右答案给 -1），<strong>修正</strong>处理「右边第一个是相等值」的情况。</p>
+<p><strong>手推 <code>3 4 1 5 6 2</code></strong>：<code>3</code>、<code>4</code> 陆续入栈；<code>1</code> 进来把 <code>4</code>、<code>3</code> 全弹掉，两者右答案都记 1 号（值 1），左答案分别是 0 号和 -1；<code>5 6</code> 入栈；<code>2</code> 弹掉 <code>6</code>（左 3 号、右 5 号）和 <code>5</code>（左 2 号、右 5 号）；最后栈里剩 <code>1</code>、<code>2</code>，清算给右 -1。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li>弹栈条件必须是 <code>&gt;=</code>。改成 <code>&gt;</code> 后相等元素会并存，栈不再严格递增，左侧答案也不再保证严格更小，修正阶段修不回来。</li><li>修正只能修右侧、必须从右往左。</li><li><code>ans[cur][0]</code> 取的是<strong>弹出后</strong>的栈顶，不是弹出前的。</li><li>多组数据要一直读到 EOF，别只读一组。</li></ol>
+<p><strong>自测</strong>：</p>
+<ul><li>主样例 <code>6</code> / <code>3 4 1 5 6 2</code>，预期 <code>-1 2 / 0 2 / -1 -1 / 2 5 / 3 5 / 2 -1</code>（本次已运行）。</li><li>重复值样例 <code>5</code> / <code>2 2 1 2 2</code>，预期 <code>-1 2 / -1 2 / -1 -1 / 2 -1 / 2 -1</code>（本次已运行）。这条专抓修正阶段：漏掉修正时位置 0 的右答案会停在 1（相等，不是更小），位置 3 的右答案会停在 4，末尾的 -1 也对不上——只有含相等值的数组才暴露。</li></ul>
+<p><strong>复杂度</strong>：每个下标进栈、出栈各一次，<code>O(n)</code> 时间、<code>O(n)</code> 空间。<code>MAXN = 1000001</code>，<code>ans</code> 是 <code>int[1000001][2]</code> 约 8 MB，必须放静态区。</p>
+<hr>
+<span id="problem-code02_dailytemperatures" aria-hidden="true"></span><h3 id="p2">二、Code02：每日温度（LeetCode 739）</h3>
+<p><strong>题目</strong>：给每天温度，求每天「下一个更高温度在几天后」，等不到记 0。</p>
+<p><strong>关键观察</strong>：这是模板的方向镜像——求「右边最近<strong>更大</strong>」，于是单调性反过来：栈内值<strong>单调不增</strong>，弹栈条件写成严格小于 <code>nums[stack[r-1]] &lt; nums[i]</code>。原注释就一句：</p>
+<blockquote><p>相等时候的处理，相等也加入单调栈</p></blockquote>
+<p><strong>为什么要「相等也入栈」</strong>：题目要的是<strong>严格更高</strong>，相等不算答案。若把 <code>&lt;=</code> 也弹掉，相等的两个位置会互相把对方当成答案来源，右侧答案就指向了一个并不更高的位置。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>while (r &gt; 0 &amp;&amp; nums[stack[r - 1]] &lt; nums[i]) {
+    cur = stack[--r];
+    ans[cur] = i - cur;      // 距离直接用下标差
+}
+stack[r++] = i;</code></pre>
+<p><strong>清算不用写</strong>：<code>ans</code> 初始化成 0，没被弹出的位置天然是 0（右边没有更高温度）。</p>
+<p><strong>边界与易错</strong>：弹栈条件写成 <code>&lt;=</code> 会让相等元素互顶；本题答案恰好还是 0，看起来「没坏」，但同一套写法搬到下一题就会错——两题的区别只在「相等算不算答案」。</p>
+<p><strong>自测</strong>：<code>8</code> / <code>73 74 75 71 69 72 76 73</code>，预期 <code>1 1 4 2 1 1 0 0</code>（本次已运行）。能抓到「相等也被弹出」：若用 <code>&lt;=</code>，位置 0 的答案会变成 0。</p>
+<p><strong>复杂度</strong>：<code>O(n)</code> 时间、<code>O(n)</code> 空间，<code>n ≤ 1e5</code>。</p>
+<hr>
+<span id="problem-code03_sumofsubarrayminimums" aria-hidden="true"></span><h3 id="p3">三、Code03：子数组的最小值之和（LeetCode 907）</h3>
+<p><strong>题目</strong>：求所有连续子数组最小值之和，对 <code>1000000007</code> 取模。</p>
+<p><strong>关键观察</strong>：不枚举子数组，改成<strong>枚举每个数当最小值的贡献</strong>。<code>arr[cur]</code> 能当最小值的子数组，左端点落在 <code>(left, cur]</code>、右端点落在 <code>[cur, right)</code>，贡献为 <code>(cur-left) * (right-cur) * arr[cur]</code>，其中 <code>left/right</code> 是左右最近的<strong>严格更小</strong>位置。</p>
+<p><strong>相等值怎么归属</strong>：弹栈用 <code>&gt;=</code>，栈严格递增。于是 <code>right = i</code> 是右边第一个 <code>&lt;= arr[cur]</code> 的位置，也就是<strong>第一个不大于它的位置</strong>。这样规定后，每个子数组的最小值只算给<strong>最右边那个等于它的位置</strong>：</p>
+<ul><li>右端点必须 <code>&lt; right</code>（否则右边会冒出相等或更小的数，<code>cur</code> 就不是「最右的最小值」了）；</li><li>左端点必须 <code>&gt; left</code>（左边不能有严格更小的数）。</li></ul>
+<p>两边一卡，每个子数组被唯一归属，不重不漏。原注释提醒的「相等情况的修正」指的就是这里——<strong>不是事后修正，而是靠 <code>&gt;=</code> 在弹栈时就定好归属</strong>。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>while (r &gt; 0 &amp;&amp; arr[stack[r - 1]] &gt;= arr[i]) {
+    int cur = stack[--r];
+    int left = r == 0 ? -1 : stack[r - 1];
+    ans = (ans + (long long)(cur - left) * (i - cur) * arr[cur]) % MOD;
+}</code></pre>
+<p>清算阶段右边界换成 <code>arr.size()</code>。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li><strong>溢出</strong>：<code>(cur-left) * (i-cur) * arr[cur]</code> 最大约 <code>3e4 * 3e4 * 3e4 = 2.7e13</code>，Java 里靠 <code>(long)</code>，C++ 必须 <code>long long</code>——Java 的 <code>long</code> 是 64 位，C++ 在 Windows 上 <code>long</code> 只有 32 位。</li><li>弹栈条件必须是 <code>&gt;=</code>。用 <code>&gt;</code> 时相等的数会各自把同一段算一遍，答案偏大。</li><li>清算里漏掉取模也会溢出。</li></ol>
+<p><strong>自测</strong>：</p>
+<ul><li><code>4</code> / <code>3 1 2 4</code>，预期 <code>17</code>（本次已运行）。手算：单元素 3+1+2+4=10，长度 2 的 <code>[3,1]=1 [1,2]=1 [2,4]=2</code> 共 4，长度 3 的 <code>[3,1,2]=1 [1,2,4]=1</code> 共 2，长度 4 的 <code>1</code>，合计 17。</li><li><code>3</code> / <code>2 2 2</code>，预期 <code>12</code>（本次已运行）。全部 6 个子数组最小值都是 2，专抓相等归属：若用 <code>&gt;</code> 弹栈会得到 12 之外的偏大值（每个相等数都把自己那段算一遍）。</li></ul>
+<p><strong>复杂度</strong>：<code>O(n)</code> 时间、<code>O(n)</code> 空间，<code>n ≤ 3e4</code>。</p>
+<hr>
+<span id="problem-code04_largestrectangleinhistogram" aria-hidden="true"></span><h3 id="p4">四、Code04：柱状图中最大的矩形（LeetCode 84）</h3>
+<p><strong>题目</strong>：柱高数组，相邻柱宽 1，求能勾勒出的最大矩形面积。</p>
+<p><strong>关键观察</strong>：以某根柱子的高度为高，矩形能向左右扩到「第一个比它矮的柱子」为止，于是又回到左右最近更小。宽度 <code>right - left - 1</code>，面积 <code>height[cur] * 宽度</code>。</p>
+<p><strong>为什么 <code>&gt;=</code> 弹栈不影响答案</strong>：相等高度时，靠右那根能扩到的宽度一定不小于靠左那根。先弹出靠左的会把它算窄，但<strong>靠右的那根随后会用同样高度、更宽的宽度结算一次</strong>，而那个宽度正是这个高度能拿到的最优值。所以最大值不会丢，只是「同一高度只由最右那根代表」。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>while (r &gt; 0 &amp;&amp; height[stack[r - 1]] &gt;= height[i]) {
+    cur = stack[--r];
+    left = r == 0 ? -1 : stack[r - 1];
+    ans = max(ans, (long long)height[cur] * (i - left - 1));
+}</code></pre>
+<p>清算阶段右边界是 <code>n</code>，宽度 <code>n - left - 1</code>。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li>宽度是 <code>i - left - 1</code>，不是 <code>i - left</code>。</li><li>结算只发生在弹出时，所以<strong>必须补清算</strong>，否则栈里递增的那一段永远算不到。</li><li>全 0 时答案是 0，<code>ans</code> 初始化为 0 而不是 -1。</li><li>面积最大 <code>1e4 * 1e5 = 1e9</code>，在 int 内但已经贴边，C++ 里用 <code>long long</code> 累加更稳。</li></ol>
+<p><strong>自测</strong>：</p>
+<ul><li><code>6</code> / <code>2 1 5 6 2 3</code>，预期 <code>10</code>（本次已运行，高度 5、6 那两根组成的 <code>5*2</code>）。</li><li><code>4</code> / <code>0 0 0 0</code>，预期 <code>0</code>（本次已运行）。抓「初始化为 -1」和「清算漏算」。</li></ul>
+<p><strong>复杂度</strong>：<code>O(n)</code> 时间、<code>O(n)</code> 空间，<code>n ≤ 1e5</code>。</p>
+<hr>
+<span id="problem-code05_maximalrectangle" aria-hidden="true"></span><h3 id="p5">五、Code05：最大矩形（LeetCode 85）</h3>
+<p><strong>题目</strong>：<code>rows * cols</code> 的 0/1 矩阵，求只含 1 的最大矩形面积。</p>
+<p><strong>关键观察</strong>：二维没法直接套一维模板，做法是<strong>枚举行做底</strong>，把矩阵压成一维高度数组。原注释：</p>
+<blockquote><p>来到 i 行，长方形一定要以 i 行做底！</p><p>加工高度数组(压缩数组)</p></blockquote>
+<p><strong>关键一步</strong>：每行先把 <code>height</code> 按当前行更新成「往上连续 1 的个数」，再整行交给 Code04 的 <code>largestRectangleArea(m)</code>，所有行取 max：</p>
+<pre><code>for (int j = 0; j &lt; m; j++) {
+    height[j] = grid[i][j] == '0' ? 0 : height[j] + 1;
+}</code></pre>
+<p><code>height[j]</code> 是「以第 <code>i</code> 行为底、第 <code>j</code> 列往上连续 1 的个数」。于是「以第 <code>i</code> 行为底的最大全 1 矩形」= 「<code>height</code> 数组的柱状图最大矩形」，直接调 Code04 的 <code>largestRectangleArea(m)</code>，所有行取 max。</p>
+<p><strong>正确性</strong>：任何全 1 矩形都有唯一的最下面一行，枚举到那一行时它一定被 <code>height</code> 完整表示；反过来 <code>height</code> 上的每个柱状图矩形都对应一块真实的全 1 区域。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li><code>height</code> 是<strong>跨行累积</strong>的，不能每行清零；只有遇到 <code>'0'</code> 才归零。</li><li>每行调 <code>largestRectangleArea</code> 时 <code>r</code> 要在函数内重置，否则栈串行。</li><li>输入是字符 <code>'0'/'1'</code>，不是整数 0/1。</li><li>空矩阵要先判 <code>n == 0</code> 返回 0（原 Java 直接取 <code>grid[0].length</code>，LeetCode 保证非空）。</li></ol>
+<p><strong>自测</strong>：<code>4 5</code> + <code>10100 / 10111 / 11111 / 10010</code>，预期 <code>6</code>（本次已运行）。能抓到「每行把 height 清零」（答案会退成 3）和「宽度算错」。</p>
+<p><strong>复杂度</strong>：<code>O(rows * cols)</code> 时间、<code>O(cols)</code> 空间，<code>rows, cols ≤ 200</code>。</p>
+<hr>
+<span id="problem-code06_monotonicstackluogu" aria-hidden="true"></span><h3 id="p6">六、Code06：洛谷 P5788 极限省空间版</h3>
+<p><strong>题目</strong>：输出每个位置右边第一个<strong>严格大于</strong>它的位置（1 基下标），没有输出 0。</p>
+<p><strong>关键观察</strong>：算法是 Code02 的镜像，栈内保证 <code>左 &gt;= 右</code>（单调不增），<code>arr[stack[r-1]] &lt; arr[i]</code> 时弹出。真正的看点全在<strong>省空间</strong>，原作者连写了几行注释：</p>
+<blockquote><p>注意，这里为了省空间，直接复用了 arr</p><p>比如一个位置 x，如果从 stack 中弹出，并且是当前的 i 位置让其弹出的</p><p>那么令 arr[x] = i</p><p>此时 arr[x] 不再表示原始数组 x 位置的值</p><p>而去表示，原始数组中，x 的右边，大于 arr[x]，最近的位置</p><p>也就是说，重新复用 arr，让其变成答案数组</p></blockquote>
+<p>安全性在于：<code>x</code> 一旦被弹出，它的原始值再也不会参与任何比较（它已经在栈外，不会再被读），所以可以就地覆盖成答案。清算阶段剩在栈里的位置右边没有更大值，统一写 0。</p>
+<p>输入也用手写 <code>nextInt()</code>（<code>BufferedInputStream</code> 逐字符读）：</p>
+<blockquote><p>用如下的方式读数据其实并不推荐</p><p>但是这道题特别卡空间</p><p>需要这么读数据让内存开销最小</p><p>一般笔试、比赛时不需要这么写</p></blockquote>
+<p><strong>关键一步</strong>：</p>
+<pre><code>for (int i = 1; i &lt;= n; i++) {
+    while (r &gt; 0 &amp;&amp; arr[stack[r - 1]] &lt; arr[i]) {
+        arr[stack[--r]] = i;     // 就地覆盖成答案
+    }
+    stack[r++] = i;
+}</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ol><li>下标 1 基，<code>arr[0]</code> 和 <code>stack[0]</code> 是哨兵，别输出。</li><li>覆盖后不能再拿 <code>arr[x]</code> 当原值比较——弹出那一刻是唯一正确的读取时机。</li><li><code>n ≤ 3e6</code>，输出用 <code>printf</code> 逐个打，别 <code>cout &lt;&lt; endl</code>（每次 flush 会很慢）。</li><li>严格大于才弹，相等一律留在栈里（本题要严格更大）。</li></ol>
+<p><strong>自测</strong>：</p>
+<ul><li><code>5</code> / <code>1 4 2 3 5</code>，预期 <code>2 5 4 5 0</code>（本次已运行）。抓方向写反（会得到右侧更小的位置）和「清算没写 0」（末尾两个位置会留原值）。</li><li><code>5</code> / <code>1 3 3 4 2</code>，预期 <code>2 4 4 0 0</code>（本次已运行）。抓「相等也弹」：改成 <code>&lt;=</code> 后位置 2 的 <code>3</code> 会被位置 3 的 <code>3</code> 顶掉并记成 3，答案变成 <code>2 3 4 0 0</code>，违反「严格大于」。</li></ul>
+<p><strong>复杂度</strong>：<code>O(n)</code> 时间；空间只有 <code>arr</code> + <code>stack</code> 两份 <code>n+1</code> 的 int，没有第三份数组。</p>
+<hr>
+<h3>Java 与 C++ 的差异（只列会影响写错的）</h3>
+<table><thead><tr><th>点</th><th>说明</th></tr></thead><tbody><tr><td><code>long</code> 宽度</td><td>Java <code>long</code> 是 64 位；C++ 的 <code>long</code> 在 Windows/LLP64 上只有 32 位，所有「防溢出强转」必须写 <code>long long</code></td></tr><tr><td>类内大数组</td><td><code>public static int[] arr = new int[MAXN]</code> → <code>inline static int arr[MAXN]</code>，C++17 的 <code>inline static</code> 免去类外定义；必须静态存储，写函数内局部数组会爆栈</td></tr><tr><td>变长返回</td><td><code>int[] ans = new int[n]</code> → <code>vector&lt;int&gt; ans(n)</code>，函数签名用 <code>vector&lt;int&gt;&amp;</code> 传参（LeetCode 的 C++ 签名就是引用）</td></tr><tr><td><code>Stack</code> 命名</td><td>类成员 <code>stack</code> 与 <code>std::stack</code> 同名不冲突（成员查找优先），但类外就别再写裸 <code>stack</code></td></tr><tr><td>输入</td><td><code>StreamTokenizer</code> + <code>in.nval</code> → 手写 <code>nextInt</code> 或 <code>scanf</code>；<code>Character.isDigit(ch)</code> → <code>ch &gt;= '0' &amp;&amp; ch &lt;= '9'</code>，且 <code>read()</code> 的返回值要用 <code>int</code> 接</td></tr><tr><td>输出</td><td><code>PrintWriter</code> → <code>printf</code>；大数据量下 <code>cout</code> 默认同步也可能偏慢，六份实现里 ACM 题都用 <code>printf</code></td></tr><tr><td>矩阵元素</td><td><code>char[][]</code> → <code>vector&lt;vector&lt;char&gt;&gt;</code>，元素是字符 <code>'0'/'1'</code></td></tr></tbody></table>
+<p>数据范围：各题 <code>MAXN</code> 沿用原值（1000001 / 100001 / 30001 / 100001 / 201），Code06 的 <code>n</code> 由输入决定（≤ 3e6）。</p>
+<details>
+<summary>编译、自测与验证记录（点开）</summary>
+<ul><li>编译：六个实现分别 <code>g++ -std=c++17 -O2 -Wall</code>，全部 0 error、0 warning。</li><li>demo 本次实跑（输入 → 输出）：</li></ul>
+<p>  - Code01 <code>6</code> + <code>3 4 1 5 6 2</code> → <code>-1 2 / 0 2 / -1 -1 / 2 5 / 3 5 / 2 -1</code></p>
+<p>  - Code01 <code>5</code> + <code>2 2 1 2 2</code> → <code>-1 2 / -1 2 / -1 -1 / 2 -1 / 2 -1</code></p>
+<p>  - Code02 <code>8</code> + <code>73 74 75 71 69 72 76 73</code> → <code>1 1 4 2 1 1 0 0</code></p>
+<p>  - Code03 <code>4</code> + <code>3 1 2 4</code> → <code>17</code>；<code>3</code> + <code>2 2 2</code> → <code>12</code></p>
+<p>  - Code04 <code>6</code> + <code>2 1 5 6 2 3</code> → <code>10</code>；<code>4</code> + <code>0 0 0 0</code> → <code>0</code></p>
+<p>  - Code05 <code>4 5</code> + LeetCode 样例矩阵（<code>10100 / 10111 / 11111 / 10010</code>）→ <code>6</code></p>
+<p>  - Code06 <code>5</code> + <code>1 4 2 3 5</code> → <code>2 5 4 5 0</code>；<code>5</code> + <code>1 3 3 4 2</code> → <code>2 4 4 0 0</code></p>
+<ul><li><code>tests.cpp</code> 本次实跑输出（耗时约 2.0 s）：</li></ul>
+<p>  ```</p>
+<p>  Code01 ok</p>
+<p>  Code02 ok</p>
+<p>  Code03 ok</p>
+<p>  Code04 ok</p>
+<p>  Code05 ok</p>
+<p>  Code06 ok</p>
+<p>  all pass</p>
+<p>  ```</p>
+<ul><li>对拍范围：Code01 3000 组随机（值域 <code>[-2,4]</code> 制造大量重复）+ <code>n=1</code> + <code>n=1000001</code> 全相等 + <code>n=1000001</code> 严格递增；Code02 3000 组 + 10 万严格递减/递增；Code03 2000 组（值域 <code>[1,10]</code>）+ 30000 个 10000 按公式交叉验证；Code04 3000 组含 0 + 10 万个 10000；Code05 3000 组 7×7 以内 + 200×200 全 1 / 仅末行全 1；Code06 3000 组含负数重复 + 1e6 三种极值形态。</li><li>Code06 的算法写在 <code>main</code> 里，<code>NO_MAIN</code> 后无法直接调用，<code>tests.cpp</code> 按原循环复制成 <code>luoguSolve()</code> 再对拍（与原实现逐行一致）。</li></ul>
+</details>
+</div></div></body></html>

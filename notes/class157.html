@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>157【挺难】可持久化线段树和标记永久化</title><style>:root{--bg:#fff;--fg:#1f2329;--mut:#8a939f;--line:#e4e7ec;--acc:#2f5bea}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f9;color:var(--fg);font:15px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.w{max-width:880px;margin:0 auto;background:var(--bg);padding:30px 34px 70px;min-height:100vh}
+nav{display:flex;gap:16px;font-size:13px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:22px;flex-wrap:wrap}
+nav a{color:var(--acc);text-decoration:none}
+nav a:hover{text-decoration:underline}
+h1{font-size:25px;margin:0 0 8px;line-height:1.4}
+h2{font-size:19px;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:20px 0 8px}
+h4{font-size:15px;margin:16px 0 6px}
+p{margin:8px 0}
+blockquote{margin:12px 0;padding:8px 16px;border-left:3px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:0 8px 8px 0}
+blockquote p{margin:4px 0}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:3px 0}
+code{background:#f1f3f6;border-radius:4px;padding:1px 5px;font-size:13px;font-family:Consolas,"Cascadia Code",monospace}
+pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0;font-size:13px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+th{background:#f8fafc}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--acc)}
+</style><link rel="stylesheet" href="../assets/katex/katex.min.css"></head><body><div class="w"><nav><a href="../路线.html#l157">← 学习路线</a> <a href="class156.html">← 上一集</a> <a href="class158.html">下一集 →</a></nav><div class="content">
+<h2>157【挺难】可持久化线段树和标记永久化</h2>
+<blockquote><p>视频：<a href="https://www.bilibili.com/video/BV1bSc6eREi4">算法讲解157（B站 · 左程云）</a></p></blockquote>
+<blockquote><p><strong>适用范围</strong>：B · 蓝桥 A 组国赛 / NOI 提高组 — 可持久化数据结构；机试和蓝桥 B 组基本不考，但「历史版本」「区间第 k 小」是它的直接原型</p></blockquote>
+<p><strong>本集解决什么</strong>：可持久化的核心只有一句：修改时只复制被改动的那条路径，没碰过的子树继续和旧版本共用。于是一次修改只多 <code>O(log n)</code> 个节点，任意历史版本都能按根节点编号取回。范围修改有两种做法——经典做法在 <code>pushdown</code> 时复制孩子，节点多；标记永久化让标记停在节点上不下传，查询沿途累加，节点少。最后两题把这两套拼起来做成「带时间戳、可回退」的完整结构。</p>
+<p><strong>先学什么</strong>：PPT 第 1 页原话是「前置知识：讲解110 - 线段树的原理；讲解111 - 值域线段树、线段树的离散化」。先看 <a href="../notes/class110.html">110 线段树的原理</a>、<a href="../notes/class111.html">111 值域线段树、线段树的离散化</a>。PPT 把本集分成四块：单点修改的可持久化（题 1、2）、范围修改的可持久化（题 3、5）、标记永久化（题 4）。</p>
+<h3>题目目录</h3>
+<ul><li><a href="#p1">Code01 单点修改的可持久化数组：只复制一条链</a></li><li><a href="#p2">Code02 区间第 k 小：值域版本相减</a></li><li><a href="#p3">Code03 范围修改的经典持久化：pushdown 前先复制孩子</a></li><li><a href="#p4">Code04 标记永久化：标记不下传</a></li><li><a href="#p5">Code05 标记永久化 + 可持久化：省掉复制孩子</a></li></ul>
+<p><strong>文件</strong>：五个实现各有两个版本（<code>1</code> 是 Java 移植版，<code>2</code> 是原 C++ 版，逻辑相同）——Code01_PointPersistent1.cpp / Code01_PointPersistent2.cpp、Code02_PointPersistent1.cpp / Code02_PointPersistent2.cpp、Code03_RangePersistentClassic1.cpp / Code03_RangePersistentClassic2.cpp、Code04_TagPermanentization1.cpp / Code04_TagPermanentization2.cpp、Code05_RangePersistentLessSpace1.cpp / Code05_RangePersistentLessSpace2.cpp；对拍在 tests.cpp。</p>
+<hr>
+<span id="problem-code01_pointpersistent1" aria-hidden="true"></span><h3 id="p1">一、Code01：单点修改的可持久化数组（洛谷 P3919）</h3>
+<p><strong>题目</strong>：长度 n 的数组，<code>m</code> 条操作：<code>v 1 x y</code> 基于 v 号版本把 x 位置改成 y 并生成新版本；<code>v 2 x</code> 基于 v 号版本打印 x 位置的值，新版本与 v 相同。版本号就是操作编号，<code>n,m ≤ 10^6</code>。</p>
+<p><strong>关键观察</strong>：一次单点修改只影响「根到叶」这一条链上的 <code>O(log n)</code> 个节点。复制链上每个节点，左/右孩子指针照抄，只有走向的那一侧换成递归返回的新节点；没走到的子树直接指向旧版本，旧版本一个字节都不动。所以版本之间是「共享 + 分叉」，不是整棵拷贝。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>int rt = ++cnt;
+ls[rt] = ls[i]; rs[rt] = rs[i]; value[rt] = value[i];   // 先克隆
+if (l == r) value[rt] = jobv;
+else if (jobi &lt;= mid) ls[rt] = update(jobi, jobv, l, mid, ls[rt]);  // 只改一侧
+else rs[rt] = update(jobi, jobv, mid + 1, r, rs[rt]);
+return rt;</code></pre>
+<p>查询是只读的：<code>v 2 x</code> 那一步 <code>root[i] = root[version]</code>，不需要复制任何节点。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li><code>MAXT = 23n</code>：<code>n = m = 10^6</code> 时每次修改新增约 21 个节点，23n 余量很小。三张 int 数组合计约 276 MB，是本题的主要开销，别按普通线段树的 <code>4n</code> 来开。</li><li>查询操作也必须写 <code>root[i]</code>，否则后续以 i 号版本为基准的操作会读到 0。</li><li>下标 1~n，<code>build</code> 建满整棵树；0 号版本就是初始数组。</li><li>递归深度是 <code>log n</code>，这里不用管爆栈。</li></ul>
+<p><strong>自测</strong>（本次已运行）：<code>5 10 / 59 46 14 87 41 / 0 2 1 / 0 1 1 14 / 0 1 1 57 / 0 1 1 88 / 0 2 4 / 0 2 5 / 0 2 4 / 0 1 4 100 / 1 2 4 / 1 1 4</code> → <code>59</code>、<code>87</code>、<code>41</code>、<code>87</code>、<code>87</code>。最后两条基于 1 号版本：8 号版本把位置 4 改成了 100，1 号版本仍是 87。专抓「取错版本根」——把这棵树的版本指针当成全局数组，就会读到 100。</p>
+<p><strong>复杂度</strong>：单次 <code>O(log n)</code>，空间 <code>O(n + m log n)</code>，<code>m = 10^6</code> 时约 2.3×10^7 个节点。</p>
+<hr>
+<span id="problem-code02_pointpersistent1" aria-hidden="true"></span><h3 id="p2">二、Code02：区间第 k 小（洛谷 P3834，主席树）</h3>
+<p><strong>题目</strong>：n 个数，m 次询问 <code>l r k</code>，输出 <code>arr[l..r]</code> 中第 k 小的数。<code>n,m ≤ 2×10^5</code>，<code>0 ≤ arr[i] ≤ 10^9</code>。</p>
+<p><strong>关键观察</strong>：把「下标前缀」做成版本：<code>root[i]</code> 是插入了 <code>a[1..i]</code> 的<strong>值域</strong>线段树，每个节点存该名次区间里出现了几个数。那么 <code>[l,r]</code> 的计数分布就是 <code>root[r] - root[l-1]</code>——两棵树的对应节点直接相减。求第 k 小时从根往下，先看左子树差值：够 k 就往左，不够就 <code>k -= 差值</code> 往右。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>int lsiz = siz[ls[v]] - siz[ls[u]];        // u = root[l-1], v = root[r]
+if (lsiz &gt;= jobk) return query(jobk, l, mid, ls[u], ls[v]);
+else return query(jobk - lsiz, mid + 1, r, rs[u], rs[v]);</code></pre>
+<p>插入时 <code>siz[rt] = siz[i] + 1</code>，只沿名次所在的一侧递归。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>值域到 1e9，必须先离散化：排序去重得到 <code>s</code> 个名次，查询得到名次后再 <code>sorted[rank]</code> 还原成原值。</li><li>0 号版本是空树（所有 <code>siz = 0</code>），<code>prepare()</code> 里先 <code>build(1, s)</code>。</li><li>查询用 <code>root[l-1]</code> 而不是 <code>root[l]</code>；左子树不够时要先减 <code>lsiz</code> 再往右。</li><li>重复数字靠计数自然处理，不需要去重成唯一元素。</li><li><code>MAXT = 22n</code>，插入深度约 <code>log2(s)+1</code>。</li></ul>
+<p><strong>自测</strong>（本次已运行）：<code>5 5 / 25957 6405 15770 26287 26465 / 2 2 1 / 3 4 1 / 4 5 1 / 1 2 2 / 4 4 1</code> → <code>6405</code>、<code>15770</code>、<code>26287</code>、<code>25957</code>、<code>26287</code>。专抓「忘了减左子树」：例如 <code>1 2 2</code> 应从整段计数里减掉左半再往右，直接拿 k 比会错。</p>
+<p><strong>复杂度</strong>：建树加插入 <code>O(n log n)</code>，每次查询 <code>O(log n)</code>，空间 <code>O(n log n)</code>。</p>
+<hr>
+<span id="problem-code03_rangepersistentclassic1" aria-hidden="true"></span><h3 id="p3">三、Code03：范围修改的经典持久化（洛谷 SP11470 / SPOJ TTM）</h3>
+<p><strong>题目</strong>：初始数组是 0 号版本，时间戳 <code>t=0</code>。<code>C x y z</code> 在当前版本区间加 z 生成 <code>t+1</code> 版本并 <code>t++</code>；<code>Q x y</code> 查当前版本区间和；<code>H x y z</code> 查 z 号版本区间和；<code>B x</code> 把时间戳拨回 x。<code>n,m ≤ 10^5</code>。</p>
+<p><strong>关键观察</strong>：普通懒标记线段树一旦 <code>pushdown</code>，就会修改孩子的 <code>sum/add</code>——而孩子可能是旧版本共享的，改它等于篡改历史。所以持久化版在 <code>down</code> 里必须<strong>先把两个孩子各复制一份</strong>，再往复制品上下传；更新路径上的节点则由 <code>addRange</code> 自己复制。旧的 <code>add</code> 标记也不能原地清，清的是新克隆节点上的标记。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>static void down(int i, int ln, int rn) {
+    if (add[i] != 0) {
+        ls[i] = clone(ls[i]);          // 先复制，再改
+        rs[i] = clone(rs[i]);
+        lazy(ls[i], add[i], ln);
+        lazy(rs[i], add[i], rn);
+        add[i] = 0;
+    }
+}</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ul><li><code>clone</code> 必须把 <code>sum</code> 和 <code>add</code> 一起复制，只复制孩子指针会丢历史标记。</li><li><code>B x</code> 只改 <code>t</code>，不动任何版本，也不新建版本；<code>Q</code> 用 <code>root[t]</code>，<code>H</code> 用 <code>root[z]</code>。</li><li><code>sum</code>、<code>add</code>、<code>lazy</code> 的乘法都要 <code>long long</code>：1e5 次加 1e9，和能到 1e14。</li><li><code>MAXT = 70n</code>：每次修改 = 路径节点复制 + <code>down</code> 的两孩子复制，常数远大于单点修改，实测 1e5 次操作用掉 471 万节点（约 47n）。</li><li>Java 版逻辑正确但过不了本题时限（通过标准按 C++ 运行时间定），要交 C++。</li></ul>
+<p><strong>自测</strong>（本次已运行）：<code>5 8 / 1 2 3 4 5 / Q 1 5 / C 2 4 10 / Q 1 5 / H 1 5 0 / B 0 / Q 1 5 / B 1 / Q 2 3</code> → <code>15</code>、<code>45</code>、<code>15</code>、<code>15</code>、<code>25</code>。<code>B 0</code> 之后必须查到 0 号版本的 15，<code>B 1</code> 之后 <code>Q 2 3</code> 是 12+13=25。专抓「<code>down</code> 不复制孩子」——那样 <code>H 1 5 0</code> 会读到被改过的历史。</p>
+<p><strong>复杂度</strong>：单次 <code>O(log n)</code>（常数约 4 倍），空间 <code>O(n + m log n)</code>。</p>
+<hr>
+<span id="problem-code04_tagpermanentization1" aria-hidden="true"></span><h3 id="p4">四、Code04：标记永久化（洛谷 P3372）</h3>
+<p><strong>题目</strong>：普通线段树，区间加、区间求和，但要求用<strong>标记永久化</strong>实现。<code>n,m ≤ 10^5</code>。</p>
+<p><strong>关键观察</strong>：标记永久化就是「不下传」：覆盖到整个节点时把标记留在该节点，之后再也不 push。代价是 <code>sum[i]</code> 的语义变了——它只统计「来到过本节点或停在本节点」的修改，<strong>不包含</strong>祖先整段覆盖本节点的那些修改。所以查询要带一个 <code>addHistory</code>：走到哪，就把沿途祖先的标记累加起来；当查询整段覆盖某节点时，答案 = <code>sum[i] + addHistory × 区间长度</code>。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>// 修改：无论是否整段覆盖，都先按交集长度更新 sum
+sum[i] += jobv * (min(jobr, r) - max(jobl, l) + 1);
+if (jobl &lt;= l &amp;&amp; r &lt;= jobr) addTag[i] += jobv;   // 停在这里
+else { /* 只往有交集的子树递归 */ }
+
+// 查询：整段覆盖时补上祖先标记；往下时把本节点标记并入 addHistory
+if (full) return sum[i] + addHistory * (r - l + 1);
+query(..., addHistory + addTag[i], ...);</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>整段覆盖返回时<strong>不要</strong>再加 <code>addTag[i]</code>：它已经算进 <code>sum[i]</code> 了，再加就重复。</li><li>修改时 <code>sum</code> 用的是「任务区间与本节点区间的交集长度」，不是本节点全长。</li><li><code>long long</code> 全程；本题答案可到 1e14。</li><li><code>build</code> 里记得把 <code>addTag</code> 清零；永久化没有 <code>pushdown</code>，也不需要复制孩子。</li><li>这题本质是普通线段树，考的是「能不能不 pushdown 也把和算对」。</li></ul>
+<p><strong>自测</strong>（本次已运行）：<code>5 5 / 1 5 4 2 3 / 2 2 4 / 1 2 3 2 / 2 3 4 / 1 1 5 1 / 2 1 4</code> → <code>11</code>、<code>8</code>、<code>20</code>。手算：初始 <code>[1,5,4,2,3]</code>，<code>2~4</code> 和 11；<code>[2,3]</code> 各加 2 后 <code>[1,7,6,2,3]</code>，<code>3~4</code> 和 8；全体加 1 后 <code>[2,8,7,3,4]</code>，<code>1~4</code> 和 20。专抓「整段覆盖又加了一遍 tag」。</p>
+<p><strong>复杂度</strong>：单次 <code>O(log n)</code>，空间 <code>O(n)</code>。</p>
+<hr>
+<span id="problem-code05_rangepersistentlessspace1" aria-hidden="true"></span><h3 id="p5">五、Code05：标记永久化 + 可持久化（HDU 4348 To the moon）</h3>
+<p><strong>题目</strong>：与题 3 完全相同的四种操作，<code>n,m ≤ 10^5</code>，多组数据读到 EOF。</p>
+<p><strong>关键观察</strong>：题 3 的节点大头是 <code>down</code> 里复制两个孩子。改用标记永久化后，修改路径上只复制自己，标记停在覆盖节点，<strong>永远不需要 pushdown，也就永远不用复制孩子</strong>：节点上限从 70n 降到 25n。查询是只读的，沿路把祖先 <code>addTag</code> 累加进 <code>addHistory</code> 即可，不产生任何新节点。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>int rt = ++cnt;
+ls[rt] = ls[i]; rs[rt] = rs[i];
+sum[rt] = sum[i] + jobv * (min(jobr, r) - max(jobl, l) + 1);
+addTag[rt] = addTag[i];
+if (jobl &lt;= l &amp;&amp; r &lt;= jobr) addTag[rt] += jobv;   // 停住，不 down
+else { /* 递归到复制后的孩子 */ }</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>HDU 4348 是<strong>多组</strong>数据、读到 EOF；<code>1</code> 号文件在 <code>solve()</code> 外层包了 <code>while (in.hasNext())</code>，每组开头 <code>init()</code> 清 <code>cnt</code> 和 <code>t</code>，否则上一组的节点号会串到下一组。</li><li><code>query</code> 的 <code>addHistory</code> 初值传 0；整段覆盖时同样不要再加本节点 <code>addTag</code>。</li><li>时间戳回退 <code>B</code> 与题 3 一样只改 <code>t</code>。</li><li><code>sum</code> 用 <code>long long</code>；<code>jobv</code> 也可能是负的（HDU 原题有负数），<code>min/max</code> 不能手写错。</li><li><code>MAXT = 25n</code>，实测 1e5 次操作只用 282410 个节点，余量很足。</li></ul>
+<p><strong>自测</strong>（本次已运行）：<code>10 5 / 1 2 3 4 5 6 7 8 9 10 / Q 4 4 / Q 1 10 / Q 2 4 / C 3 6 3 / Q 2 4</code> → <code>4</code>、<code>55</code>、<code>9</code>、<code>15</code>。最后一条：3~6 各加 3 后，2~4 是 2+6+7=15。专抓「多组不清 <code>cnt</code>」——把这份输入拼两遍，第二组若不清计数器，版本根会越界或指到上一组节点。</p>
+<p><strong>复杂度</strong>：单次 <code>O(log n)</code>，空间 <code>O(n + m log n)</code>，常数比题 3 小得多。</p>
+<hr>
+<h3>Java 与 C++ 的差异（只列会影响写错的）</h3>
+<table><thead><tr><th>点</th><th>说明</th></tr></thead><tbody><tr><td><code>left</code> / <code>right</code> / <code>size</code></td><td>与 <code>std::left</code>、<code>std::right</code>、<code>std::size</code> 重名，统一改 <code>ls</code> / <code>rs</code> / <code>siz</code></td></tr><tr><td>方法名 <code>add</code></td><td>Code03 的成员数组也叫 <code>add</code>，C++ 不允许同名，方法改 <code>addRange</code></td></tr><tr><td>静态数组</td><td>原 <code>new int[MAXN]</code> 收进 <code>struct</code> 的 <code>static</code> 成员，统一 <code>init()</code> 清 <code>cnt</code>（Code03/05 还要清 <code>t</code>）</td></tr><tr><td><code>long</code></td><td><code>sum</code>、<code>add</code>、<code>lazy</code> 的中间量全改 <code>long long</code>，输出用 <code>%lld</code></td></tr><tr><td>输入</td><td>1e6 规模用 <code>fread</code> 手写读入；普通规模 <code>cin</code> 关同步即可</td></tr><tr><td><code>MAXT</code></td><td>23n / 22n / 70n / 25n 是每题的生命线，按 <code>4n</code> 开必挂</td></tr><tr><td>多组数据</td><td>HDU 4348 读到 EOF，每组重新 <code>init()</code>；题 3 是单组</td></tr><tr><td>Java 版过不了</td><td>Code03/05 的 Java 版逻辑对但超时/超空间（标准按 C++ 定），交 C++ 版</td></tr><tr><td>提交</td><td>结构体名改 <code>Main</code>，删掉本地 <code>main</code> 或保留 <code>#ifndef NO_MAIN</code></td></tr></tbody></table>
+<details>
+<summary>编译、自测与验证记录（点开）</summary>
+<ul><li>编译：<code>g++ -std=c++17 -O2 -Wall &quot;-Wl,--stack,268435456&quot;</code> 编译 10 个实现 + <code>tests.cpp</code>，<strong>0 error、0 warning</strong>（GCC 16.2.0，w64devkit）。</li><li><code>tests.exe</code> 本次实跑（全量）：</li></ul>
+<pre><code>class157 可持久化线段树 —— 测试开始
+[1] P3919 可持久化数组 ... ok
+[2] P3834 静态区间第 k 小 ... ok
+[3] SP11470 TTM 区间加/历史版本 ... ok
+[4] P3372 线段树区间加/区间和 ... ok
+[5] HDU4348 To the moon ... ok
+[1] P3919 最大规模 n=m=1e6 ... ok (cnt1=12474171 cnt2=12474171)
+[2] P3834 最大规模 n=m=2e5 ... ok (cnt1=3669863 cnt2=3669863)
+[3] SP11470 最大规模 n=m=1e5 ... ok (cnt1=4713207 cnt2=4713207)
+[4] P3372 最大规模 n=m=1e5 ... ok
+[5] HDU4348 最大规模 n=m=1e5 ... ok (cnt1=282410 cnt2=282410)
+all pass（共 3652 次端到端比对）</code></pre>
+<ul><li>各实现 main 本次实跑（输入即各题「自测」中的样例）：</li></ul>
+<p>  - Code01（P3919）→ <code>59 / 87 / 41 / 87 / 87</code></p>
+<p>  - Code02（P3834）→ <code>6405 / 15770 / 26287 / 25957 / 26287</code></p>
+<p>  - Code03（SP11470）→ <code>15 / 45 / 15 / 15 / 25</code></p>
+<p>  - Code04（P3372）→ <code>11 / 8 / 20</code></p>
+<p>  - Code05（HDU4348）→ <code>4 / 55 / 9 / 15</code></p>
+<ul><li>待核实：本集没有修改 <code>cpp/</code>。<code>Code05_*</code> 文件头声称「原 Java 版只读一组数据」，本次未对照 <code>src/class157</code> 的 Java 原文核实，只确认了 C++ 版确实按多组读到 EOF 处理；<code>SP11470</code> 的 Java 版「过不了」也来自源码注释，未实跑 Java。</li></ul>
+</details>
+</div></div></body></html>

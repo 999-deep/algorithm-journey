@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>103【扩展】Manacher算法、扩展KMP</title><style>:root{--bg:#fff;--fg:#1f2329;--mut:#8a939f;--line:#e4e7ec;--acc:#2f5bea}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f9;color:var(--fg);font:15px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.w{max-width:880px;margin:0 auto;background:var(--bg);padding:30px 34px 70px;min-height:100vh}
+nav{display:flex;gap:16px;font-size:13px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:22px;flex-wrap:wrap}
+nav a{color:var(--acc);text-decoration:none}
+nav a:hover{text-decoration:underline}
+h1{font-size:25px;margin:0 0 8px;line-height:1.4}
+h2{font-size:19px;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:20px 0 8px}
+h4{font-size:15px;margin:16px 0 6px}
+p{margin:8px 0}
+blockquote{margin:12px 0;padding:8px 16px;border-left:3px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:0 8px 8px 0}
+blockquote p{margin:4px 0}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:3px 0}
+code{background:#f1f3f6;border-radius:4px;padding:1px 5px;font-size:13px;font-family:Consolas,"Cascadia Code",monospace}
+pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0;font-size:13px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+th{background:#f8fafc}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--acc)}
+</style><link rel="stylesheet" href="../assets/katex/katex.min.css"></head><body><div class="w"><nav><a href="../路线.html#l103">← 学习路线</a> <a href="class102.html">← 上一集</a> <a href="class104.html">下一集 →</a></nav><div class="content">
+<h2>103【扩展】Manacher算法、扩展KMP</h2>
+<blockquote><p>视频：<a href="https://www.bilibili.com/video/BV1YH4y1h7MU">算法讲解103（B站 · 左程云）</a></p></blockquote>
+<blockquote><p><strong>适用范围</strong>：B · 蓝桥 A 组省赛·国赛 / 研究生组 — 快速幂、逆元容斥、KMP、AC 自动机、Manacher、字符串哈希，蓝桥 A 组国赛和研究生组常见</p></blockquote>
+<p><strong>本集解决什么</strong>：两个线性字符串算法。Manacher 求「以每个位置为中心的最长回文半径」，顺手拿到整串的最长回文子串；扩展 KMP（Z 算法）求 <code>z[i]</code>（<code>b</code> 的 <code>i</code> 号后缀与 <code>b</code> 的最长公共前缀）和 <code>e[i]</code>（<code>a</code> 的 <code>i</code> 号后缀与 <code>b</code> 的最长公共前缀）。两者是<strong>同一个套路</strong>的两个实例：维护一个最靠右的已知匹配区间，区间内直接抄答案，区间外才暴力扩，所以都是 O(n)。</p>
+<p><strong>先学什么</strong>：课件第 1 页原话是「<strong>前置知识：无</strong>」。真正要带进来的是 KMP 的直觉——"已经匹配上的那一段可以复用"；没学过 <a href="../notes/class100.html">100 KMP 算法原理和代码详解</a> 也能看懂本集，因为 Manacher 的复用是几何对称、Z 函数的复用是前缀传递，都不需要 next 数组。本集之后，<a href="../notes/class104.html">104 Manacher 算法相关题目</a> 会高频用回文半径数组，<a href="../notes/class105.html">105 字符串哈希</a> 是子串比对另一条路（课件也这么预告）。</p>
+<h3>题目目录</h3>
+<ul><li><a href="#p1">一、Code01：Manacher 模版（洛谷 P3805）</a></li><li><a href="#p2">二、Code02：扩展 KMP / Z 函数模版（洛谷 P5410）</a></li><li><a href="#p3">三、Code03：将单词恢复初始状态所需的最短时间 II（力扣 3031）</a></li><li><a href="#java-与-c-的差异">Java 与 C++ 的差异</a></li></ul>
+<p><strong>文件</strong>：Code01_Manacher.cpp · Code02_ExpandKMP.cpp · Code03_MinimumTimeToInitialStateII.cpp · 对拍 tests.cpp（<code>#define NO_MAIN</code> 后逐个 include）</p>
+<hr>
+<span id="problem-code01_manacher" aria-hidden="true"></span><h3 id="p1">一、Code01：Manacher 模版（洛谷 P3805）</h3>
+<p>给定只含小写字母的串 <code>s</code>（<code>|s| ≤ 1.1e7</code>），输出最长回文子串的长度。</p>
+<p><strong>关键观察</strong>：奇回文和偶回文本来是两套中心（字符 / 空隙），统一的办法是插分隔符，把 <code>abc</code> 加工成 <code>#a#b#c#</code>。加工串长度 <code>n = 2m+1</code>，<strong>所有</strong>回文都变成奇数长度，中心落在某个位置上，于是只写一套循环。加工串里以 <code>i</code> 为中心的回文半径记 <code>p[i]</code>（含中心本身），它和原串里那个回文的长度差一个：<strong>原串长度 = p[i] - 1</strong>。原因很简单——加工串每两个真字符之间必有一个 <code>#</code>，半径每多 1，原串只多 1 个真字符。</p>
+<p><strong>关键一步</strong>：维护 <code>c</code>（当前最靠右回文的中心）和 <code>r</code>（那个回文右边界<strong>开区间</strong>），于是：</p>
+<pre><code>len = r &gt; i ? min(p[2 * c - i], r - i) : 1;   // 界内先抄，界外从 1 开始
+while (i + len &lt; n &amp;&amp; i - len &gt;= 0 &amp;&amp; ss[i + len] == ss[i - len]) len++;
+if (i + len &gt; r) { r = i + len; c = i; }
+p[i] = len;</code></pre>
+<p>两个 <code>min</code> 项缺一不可：<code>p[2c-i]</code> 是 <code>i</code> 关于 <code>c</code> 的镜像点已经算好的半径（对称性给的下界），<code>r-i</code> 是"镜像那段可能伸出了当前右边界、伸出去的部分没有任何信息"（只能保证到 <code>r</code>）。取小值之后，后面的 <code>while</code> 一律从边界外继续暴力扩，<strong>这正是全程 O(n) 的来源</strong>：<code>r</code> 只增不减，<code>while</code> 里成功比较的总次数不超过 <code>2n</code>。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li><code>r</code> 是<strong>开区间</strong>右端（<code>r = i + len</code>，不是 <code>i + len - 1</code>），所以抄的幅度是 <code>r - i</code> 而不是 <code>r - i + 1</code>。写错一格答案会偶尔偏大，很难 debug。</li><li>返回值是 <code>max(p) - 1</code>，不是 <code>max(p)</code>；<code>p</code> 是"含中心的半径"，不是"直径"。</li><li>两套数组要开 <code>2m+1</code>：<code>ss[MAXN &lt;&lt; 1]</code>、<code>p[MAXN &lt;&lt; 1]</code>，<code>MAXN</code> 按原串长度 +1 给。</li><li><code>while</code> 的两个越界条件顺序无所谓，但必须都有；漏掉 <code>i - len &gt;= 0</code> 会在左边界外读野内存。</li><li>空串 / 单字符：<code>n = 1</code> 时 <code>p = [1]</code>，返回 <code>1-1 = 0</code>，符合"最长回文长度 0"；单字符返回 1。</li><li>加工串必须真的写出来（这里用 <code>ss</code> 数组），不要试图在原串上原地双指针——<code>#</code> 的占位让下标计算复杂十倍。</li></ul>
+<p><strong>自测</strong>：</p>
+<pre><code>babad   -&gt; 3      奇回文中心在 b(ab)a，抓&quot;只处理奇数中心&quot;的错
+abba    -&gt; 4      偶回文，抓&quot;忘了插 # 、偶回文只能数到 3&quot;的错
+aaaa    -&gt; 4      全等串，抓 r 更新写错导致的提前截断</code></pre>
+<p>本次三个都跑过，输出 <code>3 / 4 / 4</code>（另测 <code>abacaba -&gt; 7</code>）。</p>
+<p><strong>复杂度</strong>：加工 O(n)，主循环均摊 O(n)（<code>r</code> 单调），空间 O(n) 两个数组。<code>|s| = 1.1e7</code> 时 <code>ss</code>（2200 万字节）+ <code>p</code>（2200 万个 int）约 110 MB，放静态区（BSS）而不是函数栈。</p>
+<hr>
+<span id="problem-code02_expandkmp" aria-hidden="true"></span><h3 id="p2">二、Code02：扩展 KMP / Z 函数模版（洛谷 P5410）</h3>
+<p>给定两个串 <code>a</code>、<code>b</code>，求</p>
+<ul><li><code>z[i] = LCP(b, b[i..])</code>，<code>i = 0..m-1</code>；</li><li><code>e[i] = LCP(b, a[i..])</code>（即 <code>a</code> 的 <code>i</code> 号后缀与 <code>b</code> 的最长公共前缀），<code>i = 0..n-1</code>。</li></ul>
+<p>输出两个数组的"权值"：<code>XOR_{i} (i+1) * (x[i] + 1)</code>，<code>i</code> 从 0 开始（所以 <code>i+1</code> 就是 1-based 下标）。</p>
+<p><strong>关键观察</strong>：Z 函数和 Manacher 是同一张图。Manacher 维护"最靠右的回文"，Z 函数维护"最靠右的、从 <code>b[0]</code> 起匹配上的段"。落到下标上，就是 <code>c</code>（这段的起点）和 <code>r</code>（开区间右端）。当 <code>i &lt; r</code> 时，<code>b[i..r)</code> 等于 <code>b[i-c..r-c)</code>，而后者正是 <code>b</code> 的一个前缀匹配，长度由 <code>z[i-c]</code> 给出——所以 <code>z[i] ≥ min(z[i-c], r-i)</code>，界内先抄，界外暴力扩。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>z[0] = n;                                  // 只对 z 数组有这一句
+len = r &gt; i ? min(r - i, z[i - c]) : 0;    // 注意初值是 0，不是 1
+while (i + len &lt; n &amp;&amp; s[i + len] == s[len]) len++;
+if (i + len &gt; r) { r = i + len; c = i; }
+z[i] = len;</code></pre>
+<p><code>eArray</code> 和 <code>zArray</code> 只差两处：比较的是两个<strong>不同</strong>的串（<code>a[i+len]</code> vs <code>b[len]</code>），以及多一个 <code>len &lt; m</code> 的截断（<code>b</code> 比 <code>a</code> 短时 <code>e[i]</code> 不可能超过 <code>m</code>）。因为 <code>e</code> 的模板永远是 <code>b</code>，所以它复用的正是 <code>z</code> 表——<strong>先算 <code>z</code>，再用 <code>z</code> 算 <code>e</code>，这就是"扩展 KMP"名字的来源</strong>。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li><code>z[0]</code> 必须手动置 <code>n</code>。不置的话 <code>i = 0</code> 进循环，<code>r &gt; i</code> 为假，<code>while</code> 从 0 开始，会拿自己和自己比、得 <code>n</code> 没错，但 <code>c</code>/<code>r</code> 的初值（1, 1）和后续 <code>z[i-c]</code> 的下标会错位。</li><li><code>len</code> 的初值是 <code>0</code> 不是 <code>1</code>（Manacher 用 1，因为半径至少含中心；这里 LCP 可以真为 0）。</li><li><code>eArray</code> 的 <code>while</code> 里 <code>len &lt; m</code> 不能漏，<code>a</code> 比 <code>b</code> 长时否则越界。</li><li><strong>权值必须 64 位</strong>：<code>(long long)(i+1) * (arr[i]+1)</code>，<code>i</code> 到 2e7、<code>arr[i]</code> 也到 2e7，乘起来 4e14，<code>int</code> 直接溢出（Java 原文也特意写了 <code>(long)</code>）。这是本题唯一"看着对、结果不对"的坑。</li><li>两个数组各开 <code>2e7+1</code>：<code>z</code>、<code>e</code> 共 160 MB，静态区。</li><li><code>z[0] = n</code> 会参与权值，别漏算也别多算一位。</li></ul>
+<p><strong>自测</strong>：</p>
+<pre><code>aaa
+aa
+-&gt; 7
+-&gt; 3</code></pre>
+<p><code>z = [2, 1]</code>，权值 <code>1*3 ^ 2*2 = 3 ^ 4 = 7</code>；<code>e = [2, 2, 1]</code>，权值 <code>1*3 ^ 2*3 ^ 3*2 = 3 ^ 6 ^ 6 = 3</code>。这是洛谷 P5410 的样例，本次跑出 <code>7 / 3</code>。再补一组 <code>a = &quot;ababab&quot;</code>, <code>b = &quot;ab&quot;</code> 时 <code>e = [2,0,2,0,2,0]</code>，可以抓"改了 <code>c</code> 却没改 <code>r</code>"的错。</p>
+<p><strong>复杂度</strong>：<code>zArray</code> O(m)，<code>eArray</code> O(n)，权值 O(n+m)；<code>r</code> 单调所以 <code>while</code> 均摊 O(1)。空间 O(n+m)。</p>
+<hr>
+<span id="problem-code03_minimumtimetoinitialstateii" aria-hidden="true"></span><h3 id="p3">三、Code03：将单词恢复初始状态所需的最短时间 II（力扣 3031）</h3>
+<p>每秒必须移走 <code>word</code> 的前 <code>k</code> 个字符、并在末尾补 <code>k</code> 个任意字符（补什么无所谓），问最少几秒后 <code>word</code> 能<strong>恢复初始状态</strong>，答案必须 > 0。<code>n ≤ 1e6</code>。</p>
+<p><strong>关键观察</strong>：第 <code>t</code> 秒之后，留在原位置上的是 <code>word[t*k .. n-1]</code>，前面 <code>t*k</code> 个字符是从别处补来的、可以随便填。所以"能恢复初始状态"等价于：**这段后缀本身就等于 <code>word</code> 的前 <code>n - t*k</code> 个字符**（后面缺的部分再补上同样的字符即可）。用 Z 函数一句话：<code>z[t*k] == n - t*k</code>，即"从 <code>t*k</code> 开始的整个后缀，正好是整串前缀"。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>zArray(word, n);
+for (int i = k; i &lt; n; i += k)          // i 从 k 开始，保证答案 &gt; 0
+    if (z[i] == n - i) return i / k;    // 第 i/k 秒就对上了
+return (n + k - 1) / k;                 // 一次都没对上，只能等整串被换光</code></pre>
+<p>注意 <code>z[i] == n - i</code>（等号），不是 <code>&gt;=</code>：<code>z[i]</code> 是 LCP，它对上了<strong>整个剩下的后缀</strong>才算恢复；后半句 <code>(n+k-1)/k</code> 是向上取整，因为 <code>n</code> 不一定是 <code>k</code> 的倍数。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>循环从 <code>i = k</code> 起，不能从 <code>i = 0</code> 起（<code>z[0] = n</code> 恒成立，会直接返回 0，违反"时间必须大于零"）。</li><li><code>k ≥ n</code>：循环体一次都不进，返回 <code>(n+k-1)/k = 1</code>，正确（一秒就把整串换掉了）。</li><li>周期串要能一秒命中：<code>aaaa</code> 配 <code>k = 2</code>，<code>z[2] = 2 == n-2</code> → 返回 1。</li><li><code>MAXN</code> 要 <code>1e6+1</code>——这是 LeetCode II 相对 I 加大数据量的地方，按 I 的 <code>1e5</code> 开就崩。</li><li>本题文件是 LeetCode 模式，提交时类名改 <code>Solution</code>、删掉 <code>main</code>；本地手测 <code>main</code> 用 <code>#ifndef NO_MAIN</code> 包住即可。</li></ul>
+<p><strong>自测</strong>：</p>
+<pre><code>abacaba 3 -&gt; 2     LeetCode 样例1
+abacaba 4 -&gt; 1     LeetCode 样例2（一秒就对上）
+abcbabcd 2 -&gt; 4    LeetCode 样例3（换到整串都被换掉）
+abcd 1 -&gt; 4        无任何周期、k=1，答案必须是 n</code></pre>
+<p>本次四条都跑过，输出 <code>2 / 1 / 4 / 4</code>。</p>
+<p><strong>复杂度</strong>：Z 数组 O(n)，检查至多 <code>n/k</code> 个位置，总 O(n) 时间、O(n) 空间。</p>
+<hr>
+<h3 id="java-与-c-的差异">Java 与 C++ 的差异</h3>
+<table><thead><tr><th>差异点</th><th>Java 写法</th><th>C++ 写法与坑</th></tr></thead><tbody><tr><td>大数组</td><td><code>new char[MAXN &lt;&lt; 1]</code> 在堆上</td><td><code>inline static char ss[MAXN &lt;&lt; 1]</code>（C++17 类内静态，无需类外定义）；<strong>放函数里当局部变量就是栈溢出</strong></td></tr><tr><td>长度比较</td><td><code>s.length()</code> 本来就是 <code>int</code></td><td><code>str.size()</code> 是 <code>size_t</code>，直接和 <code>int i</code> 比会出 <code>-Wall</code> 符号告警，统一写 <code>(int) str.size()</code></td></tr><tr><td>读入</td><td><code>BufferedReader.readLine()</code> 读整行</td><td><code>cin &gt;&gt; str</code>（本题串内无空格，等价，还省掉 Windows 下 <code>\r</code> 的麻烦）</td></tr><tr><td>数组权值乘法</td><td><code>(long)(i + 1) * (arr[i] + 1)</code></td><td>必须 <code>(long long)(i + 1) * (arr[i] + 1)</code>，先转再乘，顺序反了就是 int 溢出</td></tr><tr><td>无 main 的 LeetCode 文件</td><td>原 Java 只有方法</td><td>C++ 文件补一个真 <code>main</code> 用 <code>#ifndef NO_MAIN</code> 包住，既方便本地跑也能被 tests.cpp include</td></tr><tr><td>输出换行</td><td><code>println</code></td><td><code>'\n'</code>，别 <code>endl</code>（1e6 行反复 flush 会超时）</td></tr></tbody></table>
+<details><summary>编译、自测与验证记录（点开）</summary>
+<p>编译（w64devkit 自带 g++ 16.2.0，<code>-std=c++17 -O2 -Wall</code>）：三个文件和 <code>tests.cpp</code> 全部 <strong>0 error、0 warning</strong>。</p>
+<pre><code>$env:TMP=&quot;$PWD\tmpdir\tmp&quot;
+../toolchain/w64devkit/bin/g++.exe -std=c++17 -O2 -Wall cpp/class103/Code01_Manacher.cpp -o tmpdir/c103_Code01_Manacher.exe
+../toolchain/w64devkit/bin/g++.exe -std=c++17 -O2 -Wall cpp/class103/tests.cpp -o tmpdir/c103_tests.exe</code></pre>
+<p><code>tests.cpp</code> 本次实跑输出：</p>
+<pre><code>  Code01 Manacher done
+  Code02 ExpandKMP done
+  Code03 MinimumTimeToInitialStateII done
+
+total checks: 46, failed: 0
+all pass</code></pre>
+<p>覆盖内容：</p>
+<ul><li><strong>Manacher</strong>：8 个已知小例；750 个随机串（<code>n ≤ 60</code> / <code>n ≤ 300</code>，二字符表）与 O(n²) 中心扩展暴力逐位对拍；<code>main</code> 的读入输出重定向实测；<code>1e6</code> 全 <code>a</code>、<code>a^5e5 b a^5e5</code>、<code>(ab)^5e5</code> 三个 1e6 级边界；<strong><code>1.1e7</code> 全 <code>a</code>（P3805 上限）</strong>。</li><li><strong>扩展 KMP</strong>：<code>z</code> 数组 500 个随机串与暴力对拍；<code>e</code> 数组 500 组随机 <code>(a,b)</code>（含 <code>|a| != |b|</code> 的 <code>m</code> 截断）与暴力对拍；<code>eor</code> 权值与暴力定义一致；全 <code>a</code> 串用解析解 <code>z[i] = m-i</code>、<code>e[i] = n-i</code> 在 <strong>2e6</strong> 规模上校验权值；<code>main</code> 实测 <code>&quot;aaa&quot;/&quot;aa&quot; -&gt; 7, 3</code>。</li><li><strong>LeetCode 3031</strong>：官方 3 个样例；<code>n=1</code>、<code>k&gt;n</code>、<code>k=1</code> 边界；400 个随机串 × 全部 <code>k ∈ [1, n+2]</code> 与"逐秒模拟腾挪"的暴力对拍；<code>(ab)^5e5</code> 周期串；<code>1e6</code> 全 <code>a</code>；以及一个<strong>任何真后缀都匹配不上</strong>的 1e6 串（<code>b</code> 的末尾一个 <code>a</code>）验证向上取整 <code>333334</code>。</li></ul>
+<p><code>main</code> 单独跑的真实输出：</p>
+<pre><code>babad -&gt; 3     abba -&gt; 4     aaaa -&gt; 4     abacaba -&gt; 7
+aaa / aa -&gt; 7 / 3
+abacaba 3 -&gt; 2    abacaba 4 -&gt; 1    abcbabcd 2 -&gt; 4    abcd 1 -&gt; 4</code></pre>
+<p>待核实：<code>Code01_Manacher.cpp</code> 头注释把题号写作「洛谷 P3805」，<code>main</code> 用 <code>cin &gt;&gt; str</code> 读一个 token——若某天课件版输入带空格需改成 <code>getline</code>；本题题面保证串内无空格，暂无影响。</p>
+</details>
+</div></div></body></html>

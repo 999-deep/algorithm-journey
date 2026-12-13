@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>158【挺难】可持久化线段树解决区间查询问题</title><style>:root{--bg:#fff;--fg:#1f2329;--mut:#8a939f;--line:#e4e7ec;--acc:#2f5bea}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f9;color:var(--fg);font:15px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.w{max-width:880px;margin:0 auto;background:var(--bg);padding:30px 34px 70px;min-height:100vh}
+nav{display:flex;gap:16px;font-size:13px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:22px;flex-wrap:wrap}
+nav a{color:var(--acc);text-decoration:none}
+nav a:hover{text-decoration:underline}
+h1{font-size:25px;margin:0 0 8px;line-height:1.4}
+h2{font-size:19px;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:20px 0 8px}
+h4{font-size:15px;margin:16px 0 6px}
+p{margin:8px 0}
+blockquote{margin:12px 0;padding:8px 16px;border-left:3px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:0 8px 8px 0}
+blockquote p{margin:4px 0}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:3px 0}
+code{background:#f1f3f6;border-radius:4px;padding:1px 5px;font-size:13px;font-family:Consolas,"Cascadia Code",monospace}
+pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0;font-size:13px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+th{background:#f8fafc}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--acc)}
+</style><link rel="stylesheet" href="../assets/katex/katex.min.css"></head><body><div class="w"><nav><a href="../路线.html#l158">← 学习路线</a> <a href="class157.html">← 上一集</a> <a href="class159.html">下一集 →</a></nav><div class="content">
+<h2>158【挺难】可持久化线段树解决区间查询问题</h2>
+<blockquote><p>视频：<a href="https://www.bilibili.com/video/BV1puw7emEVu">算法讲解158（B站 · 左程云）</a></p></blockquote>
+<blockquote><p><strong>适用范围</strong>：B · 蓝桥 A 组国赛 / NOI 提高组 — 主席树（可持久化权值线段树）的经典应用；机试偶尔以「区间第 k 小」出现，其余题目多为竞赛向</p></blockquote>
+<p><strong>本集解决什么</strong>：上一集讲的是「怎么持久化」，这一集全是「拿它去查什么」。五个题的套路可以归成三类：把「第一次出现」变成位置上的 0/1（题 1）；把「最近一次出现」压成最小值（题 2）；把「路径 / 区间」的计数拆成几棵版本树相减（题 3、4、5）。共同点是要先想清楚<strong>版本代表什么、节点维护什么、查询时拿哪几个根相减</strong>，代码本身和上一集的模版几乎一样。</p>
+<p><strong>先学什么</strong>：PPT 第 1 页原话是「前置知识：讲解051 - 二分答案法，本节课题目3；讲解079 - 树型dp-下，dfn序的内容，本节课题目5；讲解118 - 树上倍增和LCA，本节课题目4；讲解118 - 树上dfs从递归版改成迭代版，本节课题目4、题目5；讲解157 - 可持久化线段树和标记永久化」。对应笔记：<a href="../notes/class051.html">051 二分答案法</a>、<a href="../notes/class079.html">079 树型dp-下</a>、<a href="../notes/class118.html">118 树上倍增和LCA</a>、<a href="../notes/class157.html">157 可持久化线段树和标记永久化</a>。特别提醒：题 4、题 5 在 Java 里必须把 dfs 改成迭代版，C++ 递归能过但深链同样危险。</p>
+<h3>题目目录</h3>
+<ul><li><a href="#p1">Code01 第一次出现位置的序列：从右往左建版本</a></li><li><a href="#p2">Code02 区间 mex：维护「最近一次出现位置」的最小值</a></li><li><a href="#p3">Code03 浮动区间的最大上中位数：二分答案 + 最大前后缀</a></li><li><a href="#p4">Code04 树上路径第 k 小：四个根相减</a></li><li><a href="#p5">Code05 更为厉害：dfn 序 + 按深度查询</a></li></ul>
+<p><strong>文件</strong>：每个实现有两个版本（<code>1</code> 是 Java 移植版，<code>2</code> 是原 C++ 版）——Code01_FirstTimeSequence1.cpp / Code01_FirstTimeSequence2.cpp、Code02_MissingSmallest1.cpp / Code02_MissingSmallest2.cpp、Code03_LargestUpMedian1.cpp / Code03_LargestUpMedian2.cpp、Code04_CountOnTree1.cpp / Code04_CountOnTree2.cpp、Code05_MoreImpressive1.cpp / Code05_MoreImpressive2.cpp；对拍在 tests.cpp。</p>
+<hr>
+<span id="problem-code01_firsttimesequence1" aria-hidden="true"></span><h3 id="p1">一、Code01：第一次出现位置的序列（HDU 5919）</h3>
+<p><strong>题目</strong>：n 个数，m 次查询 <code>l r</code>：把 <code>arr[l..r]</code> 中每个数<strong>第一次出现</strong>的位置按位置排成序列，长度记为 s，输出序列里第 <code>s/2</code>（向上取整）个位置。强制在线：<code>a=(给定l+lastAns)%n+1</code>，<code>b=(给定r+lastAns)%n+1</code>，真实 <code>l=min(a,b)</code>、<code>r=max(a,b)</code>。<code>n,m ≤ 2×10^5</code>，多组数据。</p>
+<p><strong>关键观察</strong>：<strong>从右往左</strong>建版本。<code>root[i]</code> 只保留「每个数在 <code>[i..n]</code> 中第一次出现的位置」，一个位置有标记记 1，否则 0。走到 i 时，如果 <code>arr[i]</code> 以前出现过（位置 <code>pos</code>），就先把 <code>pos</code> 的 1 减掉，再把 i 加 1——这样版本里每个值永远只有一个标记，且是最靠左的那个。于是 <code>root[l]</code> 在 <code>[l,r]</code> 内的标记数，恰好就是 <code>arr[l..r]</code> 的不同值个数 s；第 k 个 1 的位置就是第 k 个「首次出现位置」。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>if (pos[arr[i]] == 0) root[i] = update(i, 1, 1, n, root[i + 1]);
+else {
+    root[i] = update(pos[arr[i]], -1, 1, n, root[i + 1]);  // 旧位置消掉
+    root[i] = update(i, 1, 1, n, root[i]);                 // 新位置记上
+}
+pos[arr[i]] = i;</code></pre>
+<p>查询：<code>s = querySize(l, r, root[l])</code>，<code>k = (s + 1) / 2</code>，再 <code>queryKth</code>。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>节点池按 <code>41n</code> 开：最坏整个数组同一种数时，除 i=n 外每个位置都要两次 <code>update</code>，实测 <code>n = m = 2×10^5</code> 用了 7,875,692 个节点，原来的 <code>37n</code>（7,400,074）装不下。</li><li>解码后必须先取 <code>min/max</code>，否则 l 可能大于 r。</li><li><code>s/2</code> 向上取整写成 <code>(s+1)/2</code>，不是 <code>s/2</code>。</li><li>多组数据每次 <code>init()</code> 清 <code>cnt</code> 和 <code>pos[]</code>；输出格式是 <code>Case #t:</code> 后每个答案前一个空格。</li><li><code>arr[i]</code> 值域到 2e5，<code>pos</code> 按值下标开。</li></ul>
+<p><strong>自测</strong>（本次已运行）：<code>1 / 5 2 / 1 2 1 3 2 / 0 4 / 0 0</code> → <code>Case #1: 2 3</code>。第一条：解码得 <code>[1,5]</code>，不同值首次出现在位置 1、2、4，s=3，第 2 个是 2。第二条带着 <code>lastAns=2</code> 解码成 <code>[3,3]</code>，答案是 3。专抓「忘了带 lastAns 解码」和「没有取 min/max」。</p>
+<p><strong>复杂度</strong>：建树 <code>O(n log n)</code>，单次查询 <code>O(log n)</code>，空间 <code>O(n log n)</code>（常数约 2 次 update/位置）。</p>
+<hr>
+<span id="problem-code02_missingsmallest1" aria-hidden="true"></span><h3 id="p2">二、Code02：区间 mex（洛谷 P4137）</h3>
+<p><strong>题目</strong>：n 个数，m 次查询 <code>l r</code>，输出 <code>arr[l..r]</code> 里没有出现的最小自然数（0 算自然数）。要求在线。<code>n,m ≤ 2×10^5</code>，<code>0 ≤ arr[i] ≤ 2×10^5</code>。</p>
+<p><strong>关键观察</strong>：对每个前缀 r 建版本，节点维护「该值域区间内，每个数字<strong>最近一次出现位置</strong>的最小值」<code>lateLeft</code>。查询 <code>[l,r]</code> 用 <code>root[r]</code>：如果左半的 <code>lateLeft &lt; l</code>，说明左半至少有一个数字最近一次出现早于 l（也就是在 <code>[l,r]</code> 里没出现），缺失的一定在左半；否则左半全都出现过，缺失的在右半。一路走到叶，就是最小的缺失值。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>// update 到叶：lateLeft[rt] = i；回溯：lateLeft[rt] = min(lateLeft[ls], lateLeft[rs])
+if (lateLeft[ls[i]] &lt; pos) return query(pos, l, mid, ls[i]);
+else return query(pos, mid + 1, r, rs[i]);</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>值域取 <code>0..n</code>：区间长度最多 n+1 个位置，mex 不会超过 n。</li><li><code>arr[i] &gt; n</code> 或 <code>&lt; 0</code> 时<strong>不能</strong> update，直接 <code>root[i] = root[i-1]</code>，否则越界或破坏下标语义。</li><li><code>lateLeft</code> 初值 0 表示「从没出现过」，而查询参数 l ≥ 1，所以 0 < l 恒成立，缺失值总会被找到。</li><li>查询传的是 <code>root[r]</code> 和参数 <code>l</code>，别把两者写反。</li><li><code>MAXT = 22n</code>。</li></ul>
+<p><strong>自测</strong>（本次已运行）：<code>5 5 / 2 1 0 2 1 / 1 2 / 2 3 / 2 4 / 3 5 / 4 5</code> → <code>0</code>、<code>2</code>、<code>3</code>、<code>3</code>、<code>0</code>。逐个手算：<code>[2,1]→0</code>，<code>[1,0]→2</code>，<code>[1,0,2]→3</code>，<code>[0,2,1]→3</code>，<code>[2,1]→0</code>。专抓「拿 root[l] 查」——那样会把 l 之前的位置也算进来。</p>
+<p><strong>复杂度</strong>：<code>O((n+m) log n)</code>，空间 <code>O(n log n)</code>。</p>
+<hr>
+<span id="problem-code03_largestupmedian1" aria-hidden="true"></span><h3 id="p3">三、Code03：浮动区间的最大上中位数（洛谷 P2839）</h3>
+<p><strong>题目</strong>：n 个数，m 次查询 <code>a b c d</code>（保证 a<b<c<d）：左端点在 <code>[a,b]</code>、右端点在 <code>[c,d]</code> 之间任选，问哪个区间的<strong>上中位数</strong>最大，输出这个最大值。强制在线，四个参数都要先 <code>(x+lastAns)%n+1</code> 再排序。<code>n ≤ 20000</code>，<code>m ≤ 25000</code>。</p>
+<p><strong>关键观察</strong>：中位数可以二分。对阈值 v，把 <code>&lt; v</code> 记 -1、<code>≥ v</code> 记 +1，则「区间和 ≥ 0」等价于「上中位数 ≥ v」。固定 v 后，左端点落在 <code>[a,b]</code>、右端点落在 <code>[c,d]</code>，最优区间一定形如：<code>[a..b]</code> 的<strong>最大后缀</strong>（非空）+ <code>[b+1..c-1]</code> 整段 + <code>[c..d]</code> 的<strong>最大前缀</strong>（非空）。把值从小到大排序，<code>root[v]</code> 表示「前 v-1 小的位置已置 -1」的版本，于是每个 v 的判定都是 <code>O(log n)</code>，外层再二分 v。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>initInfo(); query(a, b, 1, n, root[v]); best = info[1];          // 最大后缀
+initInfo(); query(c, d, 1, n, root[v]); best += info[0];         // 最大前缀
+if (b + 1 &lt;= c - 1) { initInfo(); query(b+1, c-1, ...); best += info[2]; }
+return best &gt;= 0;</code></pre>
+<p><code>mergeRight</code> 合并区间信息：<code>pre = max(pre, sum + pre右)</code>，<code>suf = max(suf右, suf + sum右)</code>，<code>sum</code> 累加。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>前后缀<strong>不能为空</strong>，所以 <code>info</code> 初值是 <code>-INF</code>、<code>sum=0</code>；<code>INF</code> 取得比 n 大即可（这里 1e7）。</li><li>中间段 <code>b+1..c-1</code> 可能为空，要判 <code>b+1 &lt;= c-1</code> 再查。</li><li><code>arr</code> 是 <code>int[n][2]</code>（位置、值），C++ 的 <code>std::sort</code> 不能整体赋值数组元素，按值排序要用 <code>qsort</code>。</li><li>值相等不影响正确性：二分最后取 <code>arr[mid][1]</code>，同一数值段内答案相同。</li><li><code>root[1]</code> 是全 +1 的树，<code>root[i]</code> 是把第 i-1 小的位置改成 -1。</li><li>节点池 <code>20n</code>，实测 347,216 / 400,020。</li></ul>
+<p><strong>自测</strong>（本次已运行）：<code>4 / 1 2 3 4 / 1 / 0 1 2 3</code> → <code>3</code>。解码后 a=1,b=2,c=3,d=4；可选区间里 <code>[1,4]</code> 上中位数是第 3 小 = 3，<code>[2,3]</code> 是两者较大 = 3，最大为 3。专抓「前后缀允许为空」——那会把答案抬到 4。</p>
+<p><strong>复杂度</strong>：建树 <code>O(n log n)</code>，单次判定 <code>O(log n)</code>，二分 <code>O(log n)</code>，总 <code>O(n log n + m log² n)</code>。</p>
+<hr>
+<span id="problem-code04_countontree1" aria-hidden="true"></span><h3 id="p4">四、Code04：树上路径第 k 小（洛谷 P2633 Count on a tree）</h3>
+<p><strong>题目</strong>：n 个点的树，点权，m 次查询 <code>u v k</code>：路径 u~v 上第 k 小的点权。强制在线：真实 <code>u = 给定u ^ lastAns</code>，v、k 不变。点权到 <code>2^32-1</code>。<code>n,m ≤ 10^5</code>。</p>
+<p><strong>关键观察</strong>：把「根到 u 的路径」当成一个版本：<code>root[u]</code> 是在 <code>root[father[u]]</code> 上插入 <code>arr[u]</code> 得到的权值线段树。那么路径 u~v 的计数 = <code>root[u] + root[v] - root[lca] - root[father(lca)]</code>——lca 被多算一次、它的父亲被多减一次，正好抵消。求第 k 小和主席树完全一样，只是每个节点要拿四个根一起走。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>int lsize = siz[ls[u]] + siz[ls[v]] - siz[ls[lca]] - siz[ls[lcafa]];
+if (lsize &gt;= jobk) 走左，四个根都换成 ls；
+else jobk -= lsize，走右，四个根都换成 rs；</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>点权上限 <code>2^32-1</code>，必须 <code>long long</code> 存和输出，<code>int</code> 会截断。</li><li>局部变量不能叫 <code>lca</code>：会遮蔽同名函数，C++ 直接编译不过，代码里叫 <code>lcaNode</code>。</li><li><code>u</code> 要异或 <code>lastAns</code>，<code>v</code>、<code>k</code> 不加密；<code>lastAns</code> 初值 0。</li><li>递归 dfs 在 1e5 的链上会爆栈，文件里另给了迭代版 <code>dfs2</code>；Java 必须用迭代版。</li><li><code>MAXT = 20n</code>，实测 1,911,782 / 2,000,020，余量不大。</li><li>lca 用倍增，根的父亲是 0，<code>deep[0]=0</code>，<code>root[0]</code> 是空树。</li></ul>
+<p><strong>自测</strong>（本次已运行）：<code>4 3 / 10 20 30 40 / 1 2 / 2 3 / 2 4 / 2 3 1 / 21 4 3 / 43 4 2</code> → <code>20</code>、<code>40</code>、<code>30</code>。第一条路径 2~3 是 {20,30}，第 1 小 20；第二条 <code>21^20=1</code>，路径 1~4 是 {10,20,40}，第 3 小 40；第三条 <code>43^40=3</code>，路径 3~4 是 {30,20,40}，第 2 小 30。专抓「忘减 father(lca)」（路径会少一个点）和「u 没异或」。</p>
+<p><strong>复杂度</strong>：建树 <code>O(n log n)</code>，每次查询 <code>O(log n + log n)</code>（lca + 主席树），空间 <code>O(n log n)</code>。</p>
+<hr>
+<span id="problem-code05_moreimpressive1" aria-hidden="true"></span><h3 id="p5">五、Code05：更为厉害（洛谷 P3899）</h3>
+<p><strong>题目</strong>：n 个点的有根树（1 为根），m 次查询 <code>a k</code>：数三元组 <code>(a,b,c)</code>，要求 a、b、c 互不相同，a、b 都是 c 的祖先，且 a、b 距离 ≤ k。<code>n,m ≤ 3×10^5</code>。</p>
+<p><strong>关键观察</strong>：c 同时在 <code>subtree(a)</code> 和 <code>subtree(b)</code> 里，所以 a、b 必有祖孙关系。固定查询点 a，分两类：</p>
+<ol><li><strong>b 是 a 的祖先</strong>：b 有 <code>min(k, deep[a]-1)</code> 种选法；c 可以是 <code>subtree(a)</code> 里除 a 外的任意点，<code>siz[a]-1</code> 种。</li><li><strong>b 是 a 的后代</strong>：只有距离 ≤ k 的后代才行；每个这样的 b 贡献 <code>siz[b]-1</code> 个 c（c 在 <code>subtree(b)</code> 里且不等于 b）。</li></ol>
+<p>第二类用 dfn 序：按 dfn 建版本，每个点在自己的深度上贡献 <code>siz-1</code>；查询 <code>subtree(a)</code> 的 dfn 区间 <code>[dfn[a], dfn[a]+siz[a]-1]</code> 内、深度在 <code>(deep[a], deep[a]+k]</code> 的贡献和。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>long long ans = (long long)(siz[a]-1) * min(k, deep[a]-1);
+ans += query(deep[a]+1, deep[a]+k, 1, depth,
+             root[dfn[a]-1], root[dfn[a]+siz[a]-1]);</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>答案用 <code>long long</code>：<code>siz</code> 最多 3e5，乘积能到 9e10。</li><li><code>k</code> 可能为 0，第二类区间为空；<code>k</code> 也可能远大于树深，查询区间右端超出 <code>depth</code> 时不会访问非法节点，但别自己把下标算出界。</li><li>必须先 <code>dfs3</code> 求出 <code>deep/siz/dfn</code> 和整棵树的 <code>depth</code>，<code>build(1, depth)</code>，再 <code>dfs4</code> 建版本；顺序反了 <code>root[dfn[a]-1]</code> 还没建。</li><li>深链 3e5 时递归 dfs 必爆，用文件里的迭代版 <code>dfs3/dfs4</code>（栈里存 u、f、e 三个量）。</li><li><code>MAXT = 22n</code>，实测 1,800,063 / 6,600,022。</li></ul>
+<p><strong>自测</strong>（本次已运行）：<code>5 2 / 1 2 / 1 3 / 2 4 / 2 5 / 2 2 / 4 1</code> → <code>2</code>、<code>0</code>。第一问 a=2：b 只能是 1（祖先，距离 1≤2），c 取 4 或 5，共 2；第二问 a=4、k=1：祖先 b=2 但 subtree(4) 除 4 外为空，后代也没有，答案 0。专抓「把 b 是后代那一类漏掉」和「siz 没减 1 导致 c=b」。</p>
+<p><strong>复杂度</strong>：<code>O(n log n)</code> 建树，单次查询 <code>O(log n)</code>，空间 <code>O(n log n)</code>。</p>
+<hr>
+<h3>Java 与 C++ 的差异（只列会影响写错的）</h3>
+<table><thead><tr><th>点</th><th>说明</th></tr></thead><tbody><tr><td><code>left</code> / <code>right</code> / <code>next</code> / <code>size</code></td><td>与 <code>std::left</code>、<code>std::right</code>、<code>std::next</code>、<code>std::size</code> 重名，统一改 <code>ls</code> / <code>rs</code> / <code>nxt</code> / <code>siz</code></td></tr><tr><td>局部变量 <code>lca</code></td><td>会遮蔽同名函数 <code>lca(...)</code>，C++ 编译不过，改 <code>lcaNode</code></td></tr><tr><td>点权范围</td><td>题 4 点权到 <code>2^32-1</code>，<code>int</code> 装不下，<code>arr</code>、答案全用 <code>long long</code></td></tr><tr><td>二维数组排序</td><td>题 3 的 <code>int arr[n][2]</code> 不能用 <code>std::sort</code> 整体交换，按值排序用 <code>qsort</code></td></tr><tr><td>静态数组</td><td>原 <code>new</code> 数组收进全局/<code>static</code>，统一 <code>init()</code> 清 <code>cnt</code>、<code>pos</code>、<code>head</code>、<code>t</code></td></tr><tr><td>dfs 爆栈</td><td>题 4、5 的链状数据递归 dfs 会爆栈，Java 必须改迭代版；C++ 文件里也备了迭代版</td></tr><tr><td>节点池</td><td>41n / 22n / 20n / 20n / 22n 是每题的硬上限，实测最紧的是题 1（7.87M / 8.2M）</td></tr><tr><td>强制在线</td><td>解码顺序：先 <code>(给定值 + lastAns) % n + 1</code>（题 1、3），或 <code>给定u ^ lastAns</code>（题 4），再更新 <code>lastAns</code></td></tr><tr><td>多组数据</td><td>题 1 有 <code>cases</code> 组，每次 <code>init()</code>；输出 <code>Case #t:</code></td></tr><tr><td>提交</td><td>结构体/类名改 <code>Main</code></td></tr></tbody></table>
+<details>
+<summary>编译、自测与验证记录（点开）</summary>
+<ul><li>编译：<code>g++ -std=c++17 -O2 -Wall &quot;-Wl,--stack,268435456&quot;</code> 编译 10 个实现 + <code>tests.cpp</code>，<strong>0 error、0 warning</strong>（GCC 16.2.0，w64devkit）。</li><li><code>tests.exe</code> 本次实跑（全量）：</li></ul>
+<pre><code>class158 验证开始
+[ok] 手算样例（01~05，两版各一遍）
+[ok] 01 随机对拍 500 组（n &lt;= 12，值域 0~3，含大量重复）
+[ok] 02 随机对拍 500 组（n &lt;= 12，值域故意越过 n）
+[ok] 03 随机对拍 500 组（n &lt;= 10，值域 1~5，大量相等值）
+[ok] 04 随机对拍 500 组（n &lt;= 10，含重复点权与 2^32 - 1）
+[ok] 05 随机对拍 500 组（随机树 + 链，含 k = 0 与 k 极大）
+[ok] 边界：n=1、全等值、值域越界、排列整段、相邻 a b c d、2^32-1、k=0、k 极大、最深节点
+     01 节点池：v1 cnt=7875692 / MAXT=8200082
+     01 节点池：v2 cnt=7875692 / MAXT=8200082
+     02 节点池：v1 cnt=4137705 / MAXT=4400022
+     02 节点池：v2 cnt=4137705 / MAXT=4400022
+     03 节点池：v1 cnt=347216 / MAXT=400020
+     03 节点池：v2 cnt=347216 / MAXT=400020
+     04 节点池：v1 cnt=1911782 / MAXT=2000020
+     04 v2（递归 dfs）cnt=1911782 / MAXT=2000020
+     05 节点池：v1 cnt=1800063 / MAXT=6600022
+     05 v2（递归 dfs）cnt=1800063 / MAXT=6600022
+[ok] 最大规模（01/02 2e5、03 2e4+2.5e4、04 1e5、05 3e5，节点池均未溢出），耗时 3.84 s
+all pass</code></pre>
+<ul><li>各实现 main 本次实跑（输入见各题「自测」）：</li></ul>
+<p>  - Code01（HDU5919）→ <code>Case #1: 2 3</code></p>
+<p>  - Code02（P4137）→ <code>0 / 2 / 3 / 3 / 0</code></p>
+<p>  - Code03（P2839）→ <code>3</code></p>
+<p>  - Code04（P2633）→ <code>20 / 40 / 30</code></p>
+<p>  - Code05（P3899）→ <code>2 / 0</code></p>
+<ul><li>待核实：本集没有修改 <code>cpp/</code>。题 1 的 <code>41n</code>、题 4 的 <code>long long</code> 都是源码注释里声明的「修正原版 bug」，本次只在 C++ 侧验证了结果与节点池，未对照 Java 原文件复现原问题。</li></ul>
+</details>
+</div></div></body></html>

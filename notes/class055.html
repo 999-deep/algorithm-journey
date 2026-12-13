@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>055【必备】单调队列-下</title><style>:root{--bg:#fff;--fg:#1f2329;--mut:#8a939f;--line:#e4e7ec;--acc:#2f5bea}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f9;color:var(--fg);font:15px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.w{max-width:880px;margin:0 auto;background:var(--bg);padding:30px 34px 70px;min-height:100vh}
+nav{display:flex;gap:16px;font-size:13px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:22px;flex-wrap:wrap}
+nav a{color:var(--acc);text-decoration:none}
+nav a:hover{text-decoration:underline}
+h1{font-size:25px;margin:0 0 8px;line-height:1.4}
+h2{font-size:19px;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:20px 0 8px}
+h4{font-size:15px;margin:16px 0 6px}
+p{margin:8px 0}
+blockquote{margin:12px 0;padding:8px 16px;border-left:3px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:0 8px 8px 0}
+blockquote p{margin:4px 0}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:3px 0}
+code{background:#f1f3f6;border-radius:4px;padding:1px 5px;font-size:13px;font-family:Consolas,"Cascadia Code",monospace}
+pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0;font-size:13px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+th{background:#f8fafc}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--acc)}
+</style><link rel="stylesheet" href="../assets/katex/katex.min.css"></head><body><div class="w"><nav><a href="../路线.html#l055">← 学习路线</a> <a href="class054.html">← 上一集</a> <a href="class056.html">下一集 →</a></nav><div class="content">
+<h2>055【必备】单调队列-下</h2>
+<blockquote><p>视频：<a href="https://www.bilibili.com/video/BV1y8411i7cY">算法讲解055（B站 · 左程云）</a></p></blockquote>
+<blockquote><p><strong>适用范围</strong>：A · 考研机试 / 蓝桥 B 组省赛 — 单调栈、单调队列，机试常出，蓝桥 B 组也考。</p></blockquote>
+<p><strong>本集解决什么</strong>：上一集只处理「窗口固定、数组没负数」的最大值。这一集三题各自撕掉一层伪装：单调队列真正做的事不是滑窗，而是<strong>维护一个候选集，让永远不会更优的对象排队出列，出列那一刻就把它参与的答案结算掉</strong>。Code01 在前缀和上下标队列，把「和 ≥ K 的最短子数组」压成一次扫描；Code02 把绝对值拆成 <code>xj - xi</code>，回头看 <code>(yi - xi)</code> 的窗口最大值；Code03 则把队列当成「按力量排好序、等认领的任务池」，外面再套一层二分答案。</p>
+<p><strong>先学什么</strong>：PPT 第 1 页原话：「前置知识 : 讲解054-单调队列-上」。这一集所有动作都建立在 054 讲的两个淘汰上——新对象从队尾进，可能从队头淘汰、也可能从队尾淘汰，被淘汰的对象对后续再也没用。所以先去补 <a href="../notes/class054.html">054 单调队列-上</a>，否则会卡在「凭什么出队头就能结算答案」。PPT 里还有一句要紧的：<strong>不是先发现单调性才去分析，而是先把题目分析透，才看出来可以套单调队列</strong>。本集三个题都是按这个顺序推的。</p>
+<h3>题目目录</h3>
+<ul><li><a href="#p1">和至少为 K 的最短子数组</a></li><li><a href="#p2">满足不等式的最大值</a></li><li><a href="#p3">你能安排的最多任务数</a></li></ul>
+<p><strong>文件</strong>：</p>
+<ul><li>Code01_ShortestSubarrayWithSumAtLeastK.cpp</li><li>Code02_MaxValueOfEquation.cpp</li><li>Code03_MaximumNumberOfTasksYouCanAssign.cpp</li><li>tests.cpp</li></ul>
+<hr>
+<span id="problem-code01_shortestsubarraywithsumatleastk" aria-hidden="true"></span><h3 id="p1">一、Code01：和至少为 K 的最短子数组</h3>
+<p>原题：<a href="https://leetcode.cn/problems/shortest-subarray-with-sum-at-least-k/">和至少为 K 的最短子数组</a></p>
+<p><strong>关键观察</strong>：子数组和先转前缀和，<code>sum[j] - sum[i] &gt;= K</code> 且 <code>i &lt; j</code>，求最小 <code>j - i</code>。固定右端 <code>j</code>，合法的左端是那些 <code>sum[i] &lt;= sum[j] - K</code> 的下标。用「队列里存左端点候选、右端从头扫」的思路，问题就变成：<strong>每次右端往右走一格，把队列里所有已满足的左端点结算掉，再把新下标塞进队尾</strong>。</p>
+<p>两处淘汰正好对应单调队列的两个动作：</p>
+<ul><li><strong>队头淘汰</strong>：队头是最靠左的候选，它一旦满足 <code>sum[j] - sum[i] &gt;= K</code>，答案 <code>j - i</code> 就已经算出来了。之后 <code>j</code> 只会更大，同一个 <code>i</code> 再参与的答案只会更长，所以它可以从队头扔掉。</li><li><strong>队尾淘汰</strong>：队列里前缀和要严格递增。新下标 <code>i</code> 的前缀和比队尾还小（或相等）时，队尾那个下标<strong>更靠左、前缀和又不更小</strong>，被 <code>i</code> 全面压制，以后再也不可能当答案，直接弹掉。</li></ul>
+<p>手推一个短例子：<code>arr = [2, -1, 2]</code>、<code>K = 3</code>，前缀和是 <code>[0, 2, 1, 3]</code>。</p>
+<table><thead><tr><th><code>i</code></th><th><code>sum[i]</code></th><th>队头结算</th><th>队尾淘汰</th><th>队列（存下标）</th></tr></thead><tbody><tr><td>0</td><td>0</td><td>—</td><td>—</td><td><code>[0]</code></td></tr><tr><td>1</td><td>2</td><td><code>2-0=2 &lt; 3</code></td><td><code>sum[0]=0 &lt; 2</code>，不弹</td><td><code>[0,1]</code></td></tr><tr><td>2</td><td>1</td><td><code>1-0=1 &lt; 3</code></td><td><code>sum[1]=2 &gt;= 1</code>，弹 1</td><td><code>[0,2]</code></td></tr><tr><td>3</td><td>3</td><td><code>3-0=3 &gt;= 3</code> → <code>ans=3</code>，弹 0</td><td>—</td><td><code>[2,3]</code></td></tr></tbody></table>
+<p>答案 3，对应整段 <code>[2,-1,2]</code>。第 2 步最能看出门道：<code>2</code> 这个下标虽然前缀和更大，但被后来的 <code>1</code> 压制（下标更靠右、前缀和更小），留着只会挡住更优的左端。</p>
+<p><strong>状态与不变量</strong>：队列 <code>deque[]</code> 里存的是<strong>前缀和下标</strong>，下标递增、前缀和严格递增。右端 <code>i</code> 从 <code>0</code> 扫到 <code>n</code>（含空前缀 0），每次先结算队头，再压入 <code>i</code>。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>for (int i = 0; i &lt;= n; i++) {
+    while (h != t &amp;&amp; sum[i] - sum[deque[h]] &gt;= K) {
+        ans = std::min(ans, i - deque[h]);
+        h++;
+    }
+    while (h != t &amp;&amp; sum[deque[t - 1]] &gt;= sum[i]) t--;
+    deque[t++] = i;
+}</code></pre>
+<p><strong>为什么不能双指针缩窗口</strong>：数组里有负数，前缀和不再单调，「右端往右、和变大」不成立，双指针会在 <code>[2,-1,2]</code> 这类输入上把正确的左端提前缩掉。这是本题唯一的坑，tests 里那 2000 组带负数的随机对拍就是冲着它去的。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li><strong>前缀和必须 <code>long long</code></strong>：<code>n = 1e5</code>、<code>arr[i]</code> 到 <code>1e5</code> 时总和到 <code>1e10</code>，<code>int</code> 直接溢出。tests 里有「1000 个 100000」这组专门查这个。</li><li><strong><code>i</code> 要写到 <code>n</code></strong>：空前缀下标 0 必须入队，否则整个前缀 <code>[0..j]</code> 之和都查不到。</li><li><strong>答案就是 <code>i - deque[h]</code></strong>，因为队列存的是前缀和下标，差值即元素个数。</li><li><strong>顺序固定</strong>：先结算队头，再弹队尾，最后压入 <code>i</code>。压早了会拿 <code>i</code> 跟自己配对。</li><li>无解返回 <code>-1</code>，代码里用 <code>INT_MAX</code> 当哨兵判断。</li></ol>
+<p><strong>自测</strong>（本次已运行，输出取自实跑）：</p>
+<ul><li>输入 <code>5 3</code> / <code>2 -1 2 1 2</code> → <code>2</code>：[1,2] 两个数就够了，同时考到负数与队头出队</li><li>输入 <code>1 1</code> / <code>1</code> → <code>1</code></li><li>输入 <code>2 4</code> / <code>1 2</code> → <code>-1</code>：无解路径</li><li>tests 覆盖：2000 组带负数的随机对拍（对 <code>O(n²)</code> 暴力）、全负/全零必须 <code>-1</code>、<code>n = 1e5</code> 全 1 的 <code>k = n</code> 与 <code>k = 1</code>、全 100000 且 <code>k = 1e9</code>（前缀和溢出检查）→ <code>10000</code>、1000 个 100000 且 <code>k = 1e8 + 1</code> → <code>-1</code></li></ul>
+<p><strong>复杂度</strong>：时间 <code>O(n)</code>（每个下标进出队列各一次），空间 <code>O(n)</code>。</p>
+<hr>
+<span id="problem-code02_maxvalueofequation" aria-hidden="true"></span><h3 id="p2">二、Code02：满足不等式的最大值</h3>
+<p>原题：<a href="https://leetcode.cn/problems/max-value-of-equation/">满足不等式的最大值</a></p>
+<p><strong>关键观察</strong>：<code>points</code> 已按 <code>x</code> 升序。要求的 <code>yi + yj + |xi - xj|</code> 在 <code>i &lt; j</code> 时就是 <code>(yi - xi) + (yj + xj)</code>，约束 <code>xj - xi &lt;= k</code> 变成「左端 <code>x</code> 落在 <code>[xj - k, xj)</code> 这个滑窗里」。所以固定右端点 <code>j</code>，只需要在窗口内找 <strong><code>yi - xi</code> 的最大值</strong>——这就是标准的窗口最大值，队列里存 <code>(x, y - x)</code>，按 <code>y - x</code> 从大到小排。</p>
+<p><strong>为什么按 <code>y - x</code> 排序</strong>：因为固定 <code>j</code> 时 <code>yj + xj</code> 是常数，整个式子只随 <code>yi - xi</code> 变。新点进队时，队尾如果 <code>y - x</code> 更小（或相等），它既更靠左（会先滑出窗口）又更差，双重被压制，弹出；队头按 <code>x</code> 滑出窗口就弹。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>while (h &lt; t &amp;&amp; deque[h][0] + k &lt; x) h++;
+if (h &lt; t) ans = std::max(ans, x + y + deque[h][1] - deque[h][0]);
+while (h &lt; t &amp;&amp; deque[t - 1][1] - deque[t - 1][0] &lt;= y - x) t--;
+deque[t][0] = x; deque[t++][1] = y;</code></pre>
+<p>注意这里<strong>先算答案再入队</strong>：先入队会拿自己跟自己配对（距离 0 也满足 <code>&lt;= k</code>），得到 <code>2y</code> 这种不可能出现的值。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li>队头滑出条件是 <code>x_old + k &lt; x_new</code>，<strong>严格小于</strong>才踢；等于 <code>k</code> 时仍然合法，保留。</li><li><code>ans</code> 初值给 <code>INT_MIN</code>，因为 <code>y</code> 可能是负数，初值给 0 会错。</li><li><code>x</code>、<code>y</code> 都在 <code>1e8</code> 量级，<code>x + y</code> 不超过 <code>2e8</code>，<code>int</code> 够；但 <code>yi - xi</code> 可能到 <code>-2e8</code>，同样在 <code>int</code> 内。</li><li><strong>无解时（如 <code>k = 0</code>，<code>x</code> 严格递增）代码返回的是 <code>INT_MIN</code> 而不是题目约定的 <code>-1</code></strong>：本次实跑 <code>2 0</code> / <code>0 0</code> / <code>1 1</code> 输出 <code>-2147483648</code>。提交到 LeetCode 没问题（原题保证有解），但如果拿这套 main 当本地对拍器要注意这个出口（待核实：平台是否保证 <code>points.length &gt;= 2</code> 且有解）。</li></ol>
+<p><strong>自测</strong>（本次已运行，输出取自实跑）：</p>
+<ul><li>输入 <code>3 3</code> / <code>0 0</code> / <code>3 0</code> / <code>9 2</code> → <code>3</code>：选前两点，<code>0 + 0 + 3</code></li><li>输入 <code>3 2</code> / <code>0 0</code> / <code>1 1</code> / <code>2 2</code> → <code>4</code>：老点 <code>(0,0)</code> 与 <code>(2,2)</code>，<code>0 + 2 + 2</code>；<code>(1,1)</code> 与 <code>(2,2)</code> 也是 <code>4</code>，说明队尾淘汰没选错</li><li>tests 覆盖：2000 组随机（<code>x</code> 严格递增、<code>y</code> 有正有负）与双重循环暴力对拍；<code>n = 1e5</code>、<code>x = 2i</code>、<code>k = 100</code> 与 <code>multiset</code> 滑窗对拍；两个点 <code>y = -1e8</code> 的极端值 → <code>-199999999</code></li></ul>
+<p><strong>复杂度</strong>：时间 <code>O(n)</code>，空间 <code>O(n)</code>。</p>
+<hr>
+<span id="problem-code03_maximumnumberoftasksyoucanassign" aria-hidden="true"></span><h3 id="p3">三、Code03：你能安排的最多任务数</h3>
+<p>原题：<a href="https://leetcode.cn/problems/maximum-number-of-tasks-you-can-assign/">你能安排的最多任务数</a></p>
+<p><strong>关键观察</strong>：如果总共有办法完成 <code>m</code> 个任务，那么一定能完成 <code>m - 1</code> 个——<strong>可行性随 <code>m</code> 单调</strong>，于是二分答案 <code>m</code>：只考虑「最容易的 <code>m</code> 个任务」和「最强的 <code>m</code> 个工人」。</p>
+<p>为什么能这么砍：</p>
+<ul><li>工人取最强的 <code>m</code> 个：若某方案用的是较弱的工人，换成更强的工人不会让任何任务做不了（交换论证）。</li><li>任务取最容易的 <code>m</code> 个：若某方案完成的 <code>m</code> 个不是最弱的，可以把难任务换成被剩下的简单任务，方案仍可行。</li></ul>
+<p><code>check(m)</code> 内部是一次贪心 + 单调队列：</p>
+<ul><li>工人按力量从小到大走（<code>wl..wr</code>，对应最强的 <code>m</code> 个里最弱的起）。</li><li>队列里放「这个工人凭自己的力量就能解锁的、还没被做的任务」，按难度升序。</li><li>若队头（最轻松的任务）能徒手做，就直接做；做不了说明需要吃药，此时把<strong>药加在这个工人身上，去认领队尾（最难）的任务</strong>——因为强工人要留给后面那些徒手都做不了的最难任务，让弱工人用有限的力量上限（<code>worker + strength</code>）去啃掉最硬的骨头不划算。</li><li>药不够或队列空了就判失败。</li></ul>
+<p><strong>关键一步</strong>：</p>
+<pre><code>for (int i = wl, j = tl; i &lt;= wr; i++) {
+    for (; j &lt;= tr &amp;&amp; tasks[j] &lt;= workers[i]; j++) deque[t++] = j;
+    if (h &lt; t &amp;&amp; tasks[deque[h]] &lt;= workers[i]) {
+        h++;                       // 徒手做最轻松的
+    } else {
+        for (; j &lt;= tr &amp;&amp; tasks[j] &lt;= workers[i] + strength; j++) deque[t++] = j;
+        if (h == t) return false;  // 加药也够不着
+        cnt++;
+        t--;                       // 加药去啃最难的
+    }
+}
+return cnt &lt;= pills;</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ol><li>二分的下界从 <code>0</code> 开始（完成 0 个永远可行），上界 <code>min(n, m)</code>；<code>l &lt;= r</code> 且 <code>m</code> 取中点。</li><li><strong>吃药必须拿队尾</strong>，拿队头会把药浪费在简单任务上，强工人后面无药可吃。</li><li><code>j</code> 是解锁指针，只前进不回退；一个任务只会以「解锁」或「吃药」两种方式之一被移除。</li><li><code>workers[i] + strength</code> 理论最大 <code>2e9</code>，<code>int</code> 上限约 <code>2.147e9</code>，刚好不炸但很险；tests 里就是拿 <code>1e9 + 1e9</code> 压的，实际写题建议 <code>long long</code>。</li><li>队列容量按任务数开（<code>MAXN = 50001</code>），二分每次都要重置 <code>h = t = 0</code> 和 <code>cnt</code>、<code>j</code>。</li></ol>
+<p><strong>自测</strong>（本次已运行，输出取自实跑）：</p>
+<ul><li>输入 <code>3 3 1 1</code> / <code>3 2 1</code> / <code>0 3 3</code> → <code>3</code>：工人 3 徒手做 3，工人 3 做 2，工人 0 吃药做 1</li><li>输入 <code>3 3 1 5</code> / <code>5 4 4</code> / <code>4 4 3</code> → <code>3</code>：弱工人 3 吃药（<code>3 + 5 = 8</code>）啃 5，两个 4 徒手做 4</li><li>tests 覆盖：1500 组 <code>n, m &lt;= 7</code>、力量 <code>1..12</code>、<code>pills 0..3</code> 与位掩码 DP（<code>dfs(w, mask, left)</code>）对拍；<code>n = m = 50000</code> 全等力量、<code>pills = 0</code> → <code>50000</code>；任务全 <code>1e9</code>、工人全 1、<code>pills = 50000</code>、<code>strength = 1e9</code> → <code>50000</code>，同数据 <code>pills = 0</code> → <code>0</code>；50000 任务 vs 3 工人 → <code>3</code>；1 个任务 100 vs 50000 个工人 1、<code>pills = 1</code>、<code>strength = 99</code> → <code>1</code></li></ul>
+<p><strong>复杂度</strong>：排序 <code>O((n + m) log(n + m))</code>，二分 <code>O(log min(n, m))</code> 次，每次 <code>check</code> <code>O(n + m)</code>，总 <code>O((n + m) log(n + m))</code>；空间 <code>O(n + m)</code>。</p>
+<hr>
+<h3>Java 与 C++ 的差异（只列会影响写错的）</h3>
+<table><thead><tr><th>点</th><th>Java 原实现</th><th>C++ 写法</th><th>影响</th></tr></thead><tbody><tr><td>单调队列</td><td><code>int[] deque = new int[MAXN]</code> + <code>h</code>、<code>t</code></td><td><code>inline static int deque[MAXN]</code> + <code>h</code>、<code>t</code></td><td>不要用 <code>std::deque</code>，常数大且用不上</td></tr><tr><td>二维队列</td><td><code>int[][] deque = new int[MAXN][2]</code></td><td><code>inline static int deque[MAXN][2]</code></td><td>Code02 存 <code>(x, y - x)</code></td></tr><tr><td>前缀和溢出</td><td><code>long[] sum</code></td><td><code>long long sum[MAXN]</code></td><td>Code01 必须 64 位，<code>int</code> 在 <code>n = 1e5</code> 时炸</td></tr><tr><td>哨兵值</td><td><code>Integer.MAX_VALUE</code> / <code>Integer.MIN_VALUE</code></td><td><code>INT_MAX</code> / <code>INT_MIN</code>（<code>&lt;climits&gt;</code>）</td><td>Code01/Code02 靠它判无解</td></tr><tr><td>排序</td><td><code>Arrays.sort</code>（升序）</td><td><code>std::sort</code>（半开区间）</td><td>Code03 两个数组都要排</td></tr><tr><td><code>union</code> 命名</td><td>关键字冲突不涉及本集</td><td>056 集才需要把 <code>union</code> 改 <code>union_</code></td><td>本集无</td></tr></tbody></table>
+<h3>编译、自测与验证记录（点开）</h3>
+<details>
+<summary>编译、自测与验证记录（点开）</summary>
+<p>编译环境：<code>../toolchain/w64devkit/bin/g++.exe</code>（GCC 16.2，<code>-std=c++17 -O2 -Wall</code>），工作目录 <code>C:\Users\16581\Desktop\deeoseek\cxx-notes</code>，<code>TMP</code> 指向 <code>tmpdir\tmp</code>。</p>
+<pre><code>Code01_ShortestSubarrayWithSumAtLeastK.cpp  exit=0（无警告）
+Code02_MaxValueOfEquation.cpp               exit=0（无警告）
+Code03_MaximumNumberOfTasksYouCanAssign.cpp exit=0（无警告）
+tests.cpp                                   exit=0（无警告）</code></pre>
+<p><code>tests.exe</code> 实跑：</p>
+<pre><code>Code01 ok
+Code02 ok
+Code03 ok
+all pass
+exit=0  0.49s</code></pre>
+<p>main 实跑（输入 → 输出，均为本次真实运行）：</p>
+<pre><code>5 3 / 2 -1 2 1 2                     -&gt; 2
+1 1 / 1                              -&gt; 1
+2 4 / 1 2                            -&gt; -1
+3 3 / (0,0) (3,0) (9,2)              -&gt; 3
+3 2 / (0,0) (1,1) (2,2)              -&gt; 4
+2 0 / (0,0) (1,1)                    -&gt; -2147483648   （无解边界，见 Code02 易错 4）
+3 3 1 1 / [3,2,1] / [0,3,3]          -&gt; 3
+3 3 1 5 / [5,4,4] / [4,4,3]          -&gt; 3</code></pre>
+<p>结论：三个实现与 tests 全部通过，无需修改 <code>cpp/</code>。唯一要留意的是 Code02 无解时返回 <code>INT_MIN</code>，而原题提交路径不会遇到该情况（待核实平台是否保证有解）。</p>
+</details>
+</div></div></body></html>

@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>136【扩展】线性基-上（异或空间）</title><style>:root{--bg:#fff;--fg:#1f2329;--mut:#8a939f;--line:#e4e7ec;--acc:#2f5bea}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f9;color:var(--fg);font:15px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.w{max-width:880px;margin:0 auto;background:var(--bg);padding:30px 34px 70px;min-height:100vh}
+nav{display:flex;gap:16px;font-size:13px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:22px;flex-wrap:wrap}
+nav a{color:var(--acc);text-decoration:none}
+nav a:hover{text-decoration:underline}
+h1{font-size:25px;margin:0 0 8px;line-height:1.4}
+h2{font-size:19px;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:20px 0 8px}
+h4{font-size:15px;margin:16px 0 6px}
+p{margin:8px 0}
+blockquote{margin:12px 0;padding:8px 16px;border-left:3px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:0 8px 8px 0}
+blockquote p{margin:4px 0}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:3px 0}
+code{background:#f1f3f6;border-radius:4px;padding:1px 5px;font-size:13px;font-family:Consolas,"Cascadia Code",monospace}
+pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0;font-size:13px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+th{background:#f8fafc}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--acc)}
+</style><link rel="stylesheet" href="../assets/katex/katex.min.css"></head><body><div class="w"><nav><a href="../路线.html#l136">← 学习路线</a> <a href="class135.html">← 上一集</a> <a href="class137.html">下一集 →</a></nav><div class="content">
+<h2>136【扩展】线性基-上（异或空间）</h2>
+<blockquote><p>视频：<a href="https://www.bilibili.com/video/BV1iz421i7eW">算法讲解136（B站 · 左程云）</a></p></blockquote>
+<blockquote><p><strong>适用范围</strong>：C · ACM 省选 / 金牌 — 线性基、线性空间，省选和 ACM 才考</p></blockquote>
+<p><strong>本集解决什么</strong>：把「异或方程组」的高斯消元收拾成两套常用模版——<strong>普通消元</strong>（每个数按最高位占坑，<code>O(B)</code> 插入）和<strong>高斯消元</strong>（把行做成既约阶梯基，行都排好序）。前者够答「最大异或和 / 能不能凑出某个数」，后者才能答「<strong>第 k 小异或和</strong>」：只有约化基才保证「子集异或的数值大小顺序 = 二进制计数顺序」。再用四道 OJ 落地：最大异或和、第 k 小（LOJ 版与 HDU 多组版）、按权贪心选基、方案计数。</p>
+<p><strong>先学什么</strong>：PPT 第 1 页「前置知识」原话是「讲解030 - 异或运算、加法运算，一定要掌握」「讲解134 - 高斯消元解决异或方程组，如果不会，先看这一节」。对应 <a href="../notes/class030.html">030 异或运算与加法</a>、<a href="../notes/class134.html">134 高斯消元解决异或方程组</a>。本集是「线性基」专题第 1 节：136 线性基（上，本节）、137 线性基（下）。</p>
+<p><strong>为什么是这个顺序</strong>：134 的高斯消元是「矩阵 + 右端项」，136 只是把右端项扔掉、只留系数行——行就是数，消元就是异或。<code>basis[i]</code> 的含义和 134 里「主元在第 i 位的行」一模一样。</p>
+<h3>题目目录</h3>
+<ul><li><a href="#p1">普通消元 vs 高斯消元：两种线性基（ShowDetails）</a></li><li><a href="#p2">最大异或和与第 k 小异或和（Code01 / Code02_KthXor / Code02_XOR）</a></li><li><a href="#p3">按权贪心与方案计数（Code03_Elements / Code04_Lanterns）</a></li></ul>
+<p><strong>文件</strong>：ShowDetails.cpp、Code01_MaximumXor.cpp、Code02_KthXor.cpp、Code02_XOR.cpp、Code03_Elements.cpp、Code04_Lanterns.cpp、tests.cpp</p>
+<hr>
+<span id="problem-showdetails" aria-hidden="true"></span><h3 id="p1">一、普通消元 vs 高斯消元：两种线性基（ShowDetails）</h3>
+<p><strong>关键观察</strong>：异或运算把 <code>long long</code> 变成 <code>F2</code> 上的 64 维向量（每位一个坐标），「若干个数的异或和」就是这些向量的线性组合，「线性基」就是这个向量组的一组极大无关组，大小 = 秩。课上用两套写法各造一次基，再用 <code>dfs</code> 把「至少选一个数」的所有异或和全枚举出来对比：<strong>两个基张成同一个空间</strong>（见 examples 1/2/3 的集合完全相同，只是约化基那套少了个 0）。</p>
+<p><strong>关键一步</strong>：</p>
+<p>1）普通消元（<code>insert</code>，ShowDetails.cpp:42）——数自己往下消，最高位没被占就落座：</p>
+<pre><code>static bool insert(long long num) {
+    for (int i = BIT; i &gt;= 0; i--) {
+        if ((num &gt;&gt; i) == 1) {          // 当前最高位正好是 i
+            if (basis1[i] == 0) { basis1[i] = num; return true; }
+            num ^= basis1[i];           // 该位已被占，异或掉它
+        }
+    }
+    return false;                       // 被消成 0：原数组线性相关
+}</code></pre>
+<p><code>basis1[i]</code> 的<strong>最高位一定是 i</strong>（insert 保证），所以这是「上三角」基。例 1 的 <code>12, 9, 14, 11</code> 得到 <code>basis1[3]=12, basis1[2]=5, basis1[1]=2</code>，打印顺序 <code>12 5 2</code>。</p>
+<p>2）高斯消元（<code>compute2</code>，ShowDetails.cpp:64）——把 <code>arr</code> 当行，从最高位往下找主元行，换到第 <code>len</code> 行，再用它把<strong>其它所有行</strong>的这一位都消掉：</p>
+<pre><code>len = 1;
+for (long long i = BIT; i &gt;= 0; i--) {
+    for (int j = len; j &lt;= n; j++)
+        if ((basis2[j] &amp; (1LL &lt;&lt; i)) != 0) { swap(j, len); break; }
+    if ((basis2[len] &amp; (1LL &lt;&lt; i)) != 0) {          // 找到了主元
+        for (int j = 1; j &lt;= n; j++)
+            if (j != len &amp;&amp; (basis2[j] &amp; (1LL &lt;&lt; i)) != 0) basis2[j] ^= basis2[len];
+        len++;
+    }
+}
+len--;                                             // len 是「最后一行 + 1」
+zero2 = len != n;</code></pre>
+<p>结果是<strong>既约阶梯基</strong>：<code>basis2[1]</code> 最高位是所有数里最高的，越往后主元越低；而且每行的主元位上，其它行全是 0。于是「选第 <code>j</code> 个基元」恰好对应第 <code>j</code> 个二进制位，<strong>数值顺序 = k 的二进制顺序</strong>。</p>
+<p>3）课上的反例（例 4，<code>arr = {7, 10, 4}</code>）正是这句话的证据：</p>
+<table><thead><tr><th>基</th><th>元素</th><th>第 3 小</th><th>第 4 小</th></tr></thead><tbody><tr><td>普通消元</td><td><code>10 7 3</code></td><td><code>4</code>（错）</td><td><code>10</code>（错）</td></tr><tr><td>高斯消元</td><td><code>9 4 3</code></td><td><code>7</code>（对）</td><td><code>9</code>（对）</td></tr></tbody></table>
+<p>真实集合是 <code>{3, 4, 7, 9, 10, 13, 14}</code>，升序第 3、4 个是 7、9。普通基 <code>10(1010) 7(0111) 3(0011)</code> 里 <code>3</code> 的主元位是 bit1，可它同时在 bit0 上有 1，所以「异或上第 3 个基元」并不等于「数值上变大」；<code>9(1001) 4(0100) 3(0011)</code> 每个主元位只有自己有 1，才不会串位。</p>
+<p><strong>状态与不变量</strong>：<code>basis[i] != 0</code> 的个数就是秩 <code>rank</code>；<code>zero</code>（<code>len != n</code>）表示原数组<strong>线性相关</strong>，也就是存在非空子集异或为 0，所以「至少选一个数」的答案里会出现 0。注意例 1 的原数组集合含 0（<code>12^9^5 = 0</code>），而线性基集合不含 0——基是无关组，只有空集能凑出 0，这个 0 得靠 <code>zero</code> 标志单独补回来。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li><code>num &gt;&gt; i == 1</code> 在 Java/C++ 里都按 <code>(num &gt;&gt; i) == 1</code> 解析（移位优先于比较），意思是「当前最高位正好是 i」；不要自作聪明改成 <code>num &gt;&gt; i &amp; 1</code>，那会变成「第 i 位是 1」，循环里就不再是最高位语义了。</li><li><code>1L &lt;&lt; i</code> 在 Windows 下是 32 位左移——Java 的 <code>long</code> 是 64 位，C++ 必须写 <code>1LL</code>，本仓库 136 全部已改。</li><li>高斯消元最后一次 <code>len++</code> 后可能是 <code>n+1</code>，下一轮会读 <code>basis2[n+1]</code>：这个哨兵必须是 0，否则会凭空多认一个主元、<code>len</code> 超过 <code>n</code> 直接越界。<code>ShowDetails</code> 靠全局数组清零，<code>Code02_XOR</code> 显式 <code>arr[n+1] = 0</code>。</li><li><code>len--</code> 不能省，否则 <code>zero = len != n</code> 恒为真。</li><li><code>ShowDetails</code> 的 <code>printXor</code> 只打印「至少选一个」的异或和，所以约化基那套比原数组少一个 0，这不是 bug。</li></ul>
+<p><strong>自测</strong>：无输入，跑 <code>ShowDetails.exe</code>（本次已运行，输出全文见文末 details）。核对点：例 1 普通基 <code>12 5 2</code>、<code>zero1 = true</code>；例 2 基 <code>11 5 2 1</code>、<code>zero1 = false</code>；例 3 高消基 <code>33 4 2</code>、<code>zero2 = true</code>；例 4 普通基 <code>10 7 3</code> / 高消基 <code>9 4 3</code>，两者 <code>zero</code> 都为 <code>false</code>（<code>n=3</code>、秩 3）。<code>tests.cpp</code> 另外对这 4 个例子用 <code>set</code> 复核了基张成的空间与秩。</p>
+<p><strong>复杂度</strong>：插入 <code>O(B)</code>（<code>B = 60</code>），建基 <code>O(nB)</code>；高斯消元对每位扫一遍所有行，也是 <code>O(nB)</code> 次异或；空间 <code>O(B)</code> / <code>O(n)</code>。枚举演示是 <code>2^n</code>，只用于教学。</p>
+<hr>
+<h3 id="p2">二、最大异或和与第 k 小异或和</h3>
+<p><strong>关键观察</strong>：有了基，<strong>任何可达结论都能只靠基算</strong>——最大值贪心、第 k 小靠计数。两题的差别只有两点：<code>BIT</code> 取多大（<code>2^50</code> 用 50，<code>10^18</code> 用 60），以及是单组还是多组。而 <code>Code01</code> 用普通消元就够，<code>Code02</code> 两个版本<strong>必须</strong>用高斯消元的约化基。</p>
+<p><strong>关键一步</strong>：</p>
+<span id="problem-code01_maximumxor" aria-hidden="true"></span><h4>最大异或和（P3812）</h4>
+<p>1）最大异或和（Code01_MaximumXor.cpp:36，P3812）：从高到低，能变大就异或。</p>
+<pre><code>long long ans = 0;
+for (int i = BIT; i &gt;= 0; i--) ans = max(ans, ans ^ basis[i]);</code></pre>
+<p>正确性：<code>basis[i]</code> 的最高位是 <code>i</code>，处理到 <code>i</code> 时 <code>ans</code> 中高于 <code>i</code> 的位已经定死、不会变；异或后若第 <code>i</code> 位由 0 变 1 就一定变大，否则一定变小，取 <code>max</code> 就是这一位的最优选择。</p>
+<span id="problem-code02_kthxor" aria-hidden="true"></span><h4>第 k 小的异或和（LOJ 114）</h4>
+<p>2）第 k 小（Code02_KthXor.cpp:71，LOJ 114）：<code>k</code> 的二进制位直接选基元，<code>k-1</code> 只是「从 0 开始数」的偏移。</p>
+<pre><code>static long long query(long long k) {
+    if (zero &amp;&amp; k == 1) return 0;      // 0 是第 1 小
+    if (zero) k--;
+    if (k &gt;= (1LL &lt;&lt; len)) return -1;  // 超出 2^len 个不同值
+    long long ans = 0;
+    for (int i = len, j = 0; i &gt;= 1; i--, j++)
+        if ((k &amp; (1LL &lt;&lt; j)) != 0) ans ^= arr[i];
+    return ans;
+}</code></pre>
+<p>下标方向是这套写法最容易错的地方：<code>compute</code> 从高位往低位摆行，所以 <code>arr[1]</code> 主元最高、<code>arr[len]</code> 主元最低；而 <code>k</code> 的最低位 <code>j=0</code> 该配主元最低的行，因此循环是 <code>i</code> 从 <code>len</code> 往下、<code>j</code> 从 0 往上，两者反着走。</p>
+<span id="problem-code02_xor" aria-hidden="true"></span><h4>XOR（HDU 3949）</h4>
+<p>3）HDU 3949（Code02_XOR.cpp:92）只是同一份代码套多组：</p>
+<pre><code>arr[n + 1] = 0;                    // 哨兵：len 可能走到 n+1
+compute();
+cout &lt;&lt; &quot;Case #&quot; &lt;&lt; c &lt;&lt; &quot;:\n&quot;;</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ul><li><code>k</code> 从 1 开始（题面「第 1 小」），所以 <code>zero</code> 时要先 <code>k--</code> 把 0 让出来；<code>k = 1</code> 且 <code>zero</code> 直接返回 0。</li><li><code>zero</code> 的判定是 <code>len != n</code>，不能用「<code>kth</code> 结果是不是 0」代替：<code>{1,2}</code> 的秩也是 2，<code>n=2</code>，<code>zero=false</code>，第 1 小是 1 而不是 0（本次实跑就是 <code>1 2 3</code>）。</li><li><code>k &gt;= (1LL &lt;&lt; len)</code> 才算越界；<code>k = 2^len - 1</code> 是最后一个合法值（<code>j</code> 全 1）。<code>BIT=60</code> 时 <code>len ≤ 61</code>，<code>1LL &lt;&lt; 61</code> 仍是正数，安全。</li><li><code>Code02_KthXor</code> 的 <code>arr</code> 在 C++ 里声明成 <code>MAXN + 2</code>，就是为了给 <code>arr[n+1]</code> 这个哨兵留位置；Java 版 <code>MAXN = 100001</code>、<code>n</code> 可以等于 <code>100000</code>，<code>arr[n+1]</code> 会越界——原代码只在这一处不严谨，<code>tests.cpp</code> 里 <code>n = 10^5</code> 的边界用 RREF 独立实现对拍过，结论一致。</li><li>多组数据必须清空 <code>basis</code>/<code>len</code>/<code>zero</code>：<code>Code02_XOR</code> 每轮 <code>compute()</code> 里 <code>len</code> 先重置为 1，<code>arr[1..n+1]</code> 全部覆盖，所以不用额外 <code>fill</code>；但如果自己改写成 <code>Code02</code> 那种一次性的，记得别把上一组残留带进来。</li><li>输出量大的多组题别用 <code>endl</code>，本次用 <code>&quot;\n&quot;</code> + <code>ios::sync_with_stdio(false)</code>。</li></ul>
+<p><strong>自测</strong>（本次已运行）：</p>
+<table><thead><tr><th>程序</th><th>输入</th><th>输出</th></tr></thead><tbody><tr><td><code>Code01_MaximumXor</code></td><td><code>3</code> / <code>1 2 5</code></td><td><code>7</code></td></tr><tr><td><code>Code02_KthXor</code></td><td><code>5</code> / <code>1 2 3 4 5</code> / <code>3</code> / <code>1 2 3</code></td><td><code>0</code> <code>1</code> <code>2</code></td></tr><tr><td><code>Code02_XOR</code></td><td><code>2</code> / <code>2</code> / <code>1 2</code> / <code>3</code> / <code>1 2 3</code> / <code>1</code> / <code>0</code> / <code>2</code> / <code>1 2</code></td><td><code>Case #1: 1 2 3</code> / <code>Case #2: 0 -1</code></td></tr></tbody></table>
+<p><code>1..5</code> 的秩是 3（<code>1,2,4</code>），且 5 个数相关 → <code>zero = true</code>，所以 0 排第 1 小。<code>{0}</code> 这一组：<code>len = 0</code>、<code>zero = true</code>，<code>k=1</code> 给 0，<code>k=2</code> 时 <code>k--</code> 变成 1、<code>1 &gt;= 1&lt;&lt;0</code> → <code>-1</code>。</p>
+<p><strong>复杂度</strong>：建基 <code>O(nB)</code>，单次查询 <code>O(B)</code>；<code>n ≤ 10^5</code>、<code>B = 50/60</code>，总操作约 <code>6×10^6</code>，毫秒级。</p>
+<hr>
+<h3 id="p3">三、按权贪心与方案计数</h3>
+<p><strong>关键观察</strong>：两道题都只用「秩 + 插入」，但用法不同。<code>Code03</code> 要在「线性无关」的约束下让<strong>权和最大</strong>——异或无关组构成<strong>拟阵</strong>，所以按权降序、能插就插就是最优（交换论证：任何一个最优解都能被换成贪心解且不降权）。<code>Code04</code> 要数「能凑出多少个不同的亮灯状态」——不同开关组合到状态是线性的，像空间大小 = <code>2^秩</code>，含全灭。</p>
+<p><strong>关键一步</strong>：</p>
+<span id="problem-code03_elements" aria-hidden="true"></span><h4>元素（P4570）</h4>
+<p>1）<code>Code03_Elements</code>（P4570，Code03_Elements.cpp:58）：按下标排序 + 插入判独立。</p>
+<pre><code>for (int i = 1; i &lt;= n; i++) order[i] = i;
+sort(order + 1, order + n + 1, cmpIdx);          // 魔力降序
+for (int i = 1; i &lt;= n; i++) {
+    int id = order[i];
+    if (insert(arr[id][0])) ans += arr[id][1];   // 能扩基才收它的魔力
+}</code></pre>
+<span id="problem-code04_lanterns" aria-hidden="true"></span><h4>彩灯（P3857）</h4>
+<p>2）<code>Code04_Lanterns</code>（P3857，Code04_Lanterns.cpp:43）：字符串 <code>O</code> = 这一位能翻转，直接当二进制向量的位；统计秩即可。</p>
+<pre><code>for (int j = 0; j &lt;= T::n &amp;&amp; j &lt; (int) s.size(); j++)
+    if (s[j] == 'O') num |= 1LL &lt;&lt; j;
+...
+int size = T::compute();
+cout &lt;&lt; ((1LL &lt;&lt; size) % T::MOD) &lt;&lt; &quot;\n&quot;;    // MOD = 2008</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ul><li><code>Code03</code> 原 Java 的比较器 <code>(a, b) -&gt; a[1] &gt;= b[1] ? -1 : 1</code> <strong>不满足严格弱序</strong>：两个魔力相等时正反都返回 -1。Java 对长度 > 32 的数组会抛 <code>Comparison method violates its general contract!</code>，<code>std::sort</code> 遇到则是未定义行为。C++ 版改成「魔力降序、魔力相同按状态升序」的 <code>cmpIdx</code>，严格弱序，贪心结果不变（本题 <code>tests.cpp</code> 用两种并列顺序各跑一遍交叉验证）。</li><li><code>Code03</code> 状态可到 <code>10^18</code>，Java 必须用 <code>Kattio.nextLong()</code>——<code>StreamTokenizer</code> 先转 <code>double</code> 会丢精度；C++ 的 <code>cin &gt;&gt; long long</code> 是精确整型读入，没有这个问题。</li><li><code>Code03</code> 的魔力乘 <code>n</code> 不超过 <code>10^7</code>，但仍用 <code>long long</code> 累加，防止换题爆 <code>int</code>。</li><li><code>Code04</code> 的 <code>n</code> 在代码里是<strong>最高位下标</strong>（<code>n = 输入n - 1</code>），循环 <code>j &lt;= n</code> 覆盖全部 <code>n</code> 个字符；别把两处 <code>n</code> 混用，否则会少读一位。</li><li><code>Code04</code> 必须「先移位再取模」：<code>(1LL &lt;&lt; size) % 2008</code>。反过来 <code>(1 % 2008) &lt;&lt; size</code> 就错了；<code>size ≤ 50</code> 也不会溢出。</li><li><code>Code04</code> 的 <code>2008</code> 不是质数，但这里只做取模、不做除法，不影响。</li></ul>
+<p><strong>自测</strong>（本次已运行）：</p>
+<table><thead><tr><th>程序</th><th>输入</th><th>输出</th></tr></thead><tbody><tr><td><code>Code03_Elements</code></td><td><code>3</code> / <code>1 10</code> / <code>2 20</code> / <code>3 30</code></td><td><code>50</code></td></tr><tr><td><code>Code04_Lanterns</code></td><td><code>5 3</code> / <code>OXXOO</code> / <code>XOXOX</code> / <code>OOXXO</code></td><td><code>4</code></td></tr></tbody></table>
+<p><code>Code03</code>：状态 <code>1 = 001</code>、<code>2 = 010</code>、<code>3 = 011 = 1^2</code> 相关，秩只有 2；按魔力降序（30、20、10）先收 <code>3</code>、再收 <code>2</code>，到 <code>1</code> 时 <code>1^2 = 3</code> 已有 → 跳过，答案 <code>30 + 20 = 50</code>。这正是「贪心收权大的」在拟阵上正确的样例：权大的先占住空间，权小的插不进去就丢。<code>Code04</code>：三个开关是 <code>25 (11001)</code>、<code>10 (01010)</code>、<code>19 (10011)</code>，<code>25 ^ 19 = 10</code> → 秩 2 → <code>2^2 = 4</code> 种状态。</p>
+<p><strong>复杂度</strong>：<code>Code03</code> 排序 <code>O(n log n)</code> + <code>n</code> 次插入 <code>O(nB)</code>，<code>B = 60</code>，<code>n ≤ 1000</code>，空间 <code>O(n)</code>；<code>Code04</code> 读入即建基，<code>O(mn)</code>，<code>n, m ≤ 50</code>，可忽略。</p>
+<hr>
+<h3>Java 与 C++ 的差异（只列会影响写错的）</h3>
+<table><thead><tr><th>点</th><th>说明</th></tr></thead><tbody><tr><td>位运算常量</td><td><code>1L &lt;&lt; i</code> → <code>1LL &lt;&lt; i</code>（Windows 下 <code>long</code> 是 32 位，<code>1L &lt;&lt; 50</code> 是 UB）</td></tr><tr><td>类内静态数组</td><td><code>static long[] basis = new long[BIT + 1]</code> → <code>inline static long long basis[BIT + 1]</code>（C++17 内联静态成员，可定义在 <code>struct</code> 里）</td></tr><tr><td>二维数组排序</td><td><code>Arrays.sort(arr, 1, n+1, cmp)</code> 直接排；C++ 不能排「二维数组的行」，改成 <code>order[]</code> 下标排序 + <code>cmpIdx</code>，行为等价且保留原下标</td></tr><tr><td>比较器</td><td>原 Java 比较器不满足严格弱序；C++ 必须给出自洽的比较函数，否则 <code>std::sort</code> 是 UB</td></tr><tr><td>集合</td><td><code>HashSet&lt;Long&gt;</code> 打印顺序随机；C++ 用 <code>std::set&lt;long long&gt;</code> 升序，利于人工核对</td></tr><tr><td>读入</td><td><code>StreamTokenizer</code> 读 <code>10^18</code> 会经过 <code>double</code> 丢精度（<code>Code03</code> 因此用 <code>Kattio</code>）；C++ <code>cin</code> 直接用 <code>long long</code>，不需要 <code>FastReader</code> 也能过</td></tr><tr><td>哨兵</td><td>高消版本会读 <code>arr[len]</code>，<code>len</code> 可能等于 <code>n+1</code>；C++ 一律把数组开成 <code>MAXN + 2</code> 并把 <code>arr[n+1]</code> 清零</td></tr><tr><td><code>main</code> 里的重复调用</td><td><code>Code01</code> 原 <code>main</code> 调了两次 <code>compute()</code>（第一次返回值丢弃）；C++ 版删掉多余调用，只 <code>compute()</code> 一次再打印</td></tr><tr><td>类名</td><td><code>public class Code01_MaximumXor</code> → <code>struct Code01_MaximumXor</code>，<code>main</code> 里 <code>using T = ...</code>；提交时改成 <code>Main</code></td></tr><tr><td>演示类</td><td><code>ShowDetails</code> 被 <code>#ifndef NO_MAIN</code> 包住，<code>tests.cpp</code> 定义 <code>NO_MAIN</code> 后直接调 <code>compute1/compute2</code></td></tr></tbody></table>
+<details>
+<summary>编译、自测与验证记录（点开）</summary>
+<ul><li>编译（本次重跑）：<code>g++ -std=c++17 -O2 -Wall</code>，<code>ShowDetails</code>、<code>Code01_MaximumXor</code>、<code>Code02_KthXor</code>、<code>Code02_XOR</code>、<code>Code03_Elements</code>、<code>Code04_Lanterns</code> 全部 exit=0，无 error、无 warning；<code>tests.cpp</code> 加 <code>-Wl,--stack,268435456</code> 编译 exit=0，无 warning。</li><li><code>ShowDetails.exe</code> 实跑全文：</li></ul>
+<pre><code>例子1
+原始数组得到的异或结果如下
+至少选择一个数字所有可能的异或和:
+0, 2, 5, 7, 9, 11, 12, 14, 
+===========================
+普通消元得到的线性基 : 
+12 5 2 
+是否能异或出0 : true
+普通消元得到的异或结果如下
+至少选择一个数字所有可能的异或和:
+2, 5, 7, 9, 11, 12, 14, 
+===========================
+
+
+例子2
+原始数组得到的异或结果如下
+至少选择一个数字所有可能的异或和:
+1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 
+===========================
+普通消元得到的线性基 : 
+11 5 2 1 
+是否能异或出0 : false
+普通消元得到的异或结果如下
+至少选择一个数字所有可能的异或和:
+1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 
+===========================
+
+
+例子3
+原始数组得到的异或结果如下
+至少选择一个数字所有可能的异或和:
+0, 2, 4, 6, 33, 35, 37, 39, 
+===========================
+高斯消元得到的线性基 : 
+33 4 2 
+是否能异或出0 : true
+高斯消元得到的异或结果如下
+至少选择一个数字所有可能的异或和:
+2, 4, 6, 33, 35, 37, 39, 
+===========================
+
+
+例子4
+原始数组得到的异或结果如下
+至少选择一个数字所有可能的异或和:
+3, 4, 7, 9, 10, 13, 14, 
+===========================
+普通消元
+10 7 3 
+是否能异或出0 : false
+===========================
+高斯消元
+9 4 3 
+是否能异或出0 : false</code></pre>
+<ul><li>各程序实跑：</li></ul>
+<p>  - <code>Code01_MaximumXor</code>：<code>3 / 1 2 5</code> → <code>7</code></p>
+<p>  - <code>Code02_KthXor</code>：<code>5 / 1 2 3 4 5 / 3 / 1 2 3</code> → <code>0</code>、<code>1</code>、<code>2</code></p>
+<p>  - <code>Code02_XOR</code>：两组用例 → <code>Case #1: 1 2 3</code>、<code>Case #2: 0 -1</code></p>
+<p>  - <code>Code03_Elements</code>：P4570 样例 → <code>50</code></p>
+<p>  - <code>Code04_Lanterns</code>：<code>5 3 / OXXOO / XOXOX / OOXXO</code> → <code>4</code></p>
+<ul><li><code>tests.exe</code> 全量输出（只打印结论）：</li></ul>
+<pre><code>all pass
+checks = 69378</code></pre>
+<p>  <code>tests.cpp</code> 覆盖：Code01 子集暴力 + 独立 RREF 实现对拍、<code>n=50 / 2^50</code> 边界；KthXor 与 HDU 版各自暴力 + RREF 对拍、<code>n=10^5</code> 与 <code>BIT=60</code> 边界、<code>k = 2^50</code> 越界返回 -1；Elements 子集暴力 + 两种并列顺序的参考实现 + <code>n=1000</code> 边界；Lanterns <code>2^m</code> 开关子集暴力 + <code>n=m=50</code> 边界；ShowDetails 四个例子的零元/秩/张成空间。</p>
+<ul><li>待核实：</li></ul>
+<p>  1. 手边无网络，四道题的 OJ 样例只对照了题面已知样例（P4570 → 50、P3857 组 → 4）与代码语义，未跑 OJ。P3857 的官方样例输出需联网确认（本地以暴力枚举为准，<code>tests.cpp</code> 全过）。</p>
+<p>  2. <code>Code02_KthXor</code> 原 Java 版在 <code>n = MAXN - 1</code> 且所有数独立时会读 <code>arr[n+1]</code> 越界（Java 数组长度 <code>MAXN = 100001</code>，下标最大 100000）；C++ 版已把数组开到 <code>MAXN + 2</code> 并对齐哨兵，<strong>属于 cpp 侧的加固，不需要改 cpp 的接口</strong>。</p>
+<p>  3. <code>Code04_Lanterns</code> 的 <code>n</code> 在输入后减 1 当位下标，若 OJ 给的是「灯泡数」而不是「位下标」，语义依赖原题（<code>n</code> 个灯泡、开关串长 <code>n</code>），已与 Java 版逐行一致。</p>
+</details>
+</div></div></body></html>

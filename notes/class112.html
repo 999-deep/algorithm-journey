@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>112【扩展】线段树专题3-线段树维护更多类型的信息</title><style>:root{--bg:#fff;--fg:#1f2329;--mut:#8a939f;--line:#e4e7ec;--acc:#2f5bea}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f9;color:var(--fg);font:15px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.w{max-width:880px;margin:0 auto;background:var(--bg);padding:30px 34px 70px;min-height:100vh}
+nav{display:flex;gap:16px;font-size:13px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:22px;flex-wrap:wrap}
+nav a{color:var(--acc);text-decoration:none}
+nav a:hover{text-decoration:underline}
+h1{font-size:25px;margin:0 0 8px;line-height:1.4}
+h2{font-size:19px;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:20px 0 8px}
+h4{font-size:15px;margin:16px 0 6px}
+p{margin:8px 0}
+blockquote{margin:12px 0;padding:8px 16px;border-left:3px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:0 8px 8px 0}
+blockquote p{margin:4px 0}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:3px 0}
+code{background:#f1f3f6;border-radius:4px;padding:1px 5px;font-size:13px;font-family:Consolas,"Cascadia Code",monospace}
+pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0;font-size:13px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+th{background:#f8fafc}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--acc)}
+</style><link rel="stylesheet" href="../assets/katex/katex.min.css"></head><body><div class="w"><nav><a href="../路线.html#l112">← 学习路线</a> <a href="class111.html">← 上一集</a> <a href="class113.html">下一集 →</a></nav><div class="content">
+<h2>112【扩展】线段树专题3-线段树维护更多类型的信息</h2>
+<blockquote><p>视频：<a href="https://www.bilibili.com/video/BV1Qf421Z7uA">算法讲解112（B站 · 左程云）</a></p></blockquote>
+<blockquote><p><strong>适用范围</strong>：B · 蓝桥 A 组省赛·国赛 / 研究生组 — 树状数组、线段树、倍增 ST 表，A 组国赛用得上，机试基本不考</p></blockquote>
+<p><strong>本集解决什么</strong>：110 只维护「区间和 / 区间最值」，111 换了坐标系和修改方式。这一集换的是<strong>节点里存什么</strong>：翻转次数、两种边界计数、差分、平方和、颜色位掩码。树还是那棵树，变的只有三处——存哪几个量、<code>up</code> 怎么合并、懒标记落下来时每个量各自怎么变。</p>
+<p><strong>先学什么</strong>：PPT 第 1 页给的前置是「讲解047 - 一维差分，本节课题目3需要；讲解110 - 线段树原理和代码详解」。讲 047 的差分是 <a href="#p4">Code03 无聊的数列</a> 的全部思想来源：<strong>区间加等差数列 → 差分数组上三段常量加</strong>；<a href="../notes/class110.html">110</a> 给树骨架。PPT 同一页的专题路线：专题1 = 110 → 专题2 = 111（离散化/二分/特别修改）→ 专题3 = 112（本节）→ 113 区间合并 → 114 开点线段树与历史最值 → 115 扫描线；线段树二分另在 146 题2、169 题1。</p>
+<p><strong>一条通用公式</strong>：写任何"非求和"的线段树，都先按这三步过一遍——</p>
+<ol><li><strong>存什么</strong>：本题查询要什么，节点就存什么（可能不止一个量，比如"和 + 平方和"）；</li><li><strong><code>up</code> 怎么合并</strong>：父 = 左 ⊗ 右，⊗ 必须能把信息合成（加法、<code>max</code>、按位或……）；</li><li><strong><code>lazy</code> 怎么变</strong>：一个标记作用到节点上，<strong>每个存了的量</strong>分别怎么变，一次全改完，漏一个就错。</li></ol>
+<h3>题目目录</h3>
+<ul><li><a href="#p1">一条通用公式：存什么、怎么合并、懒标记怎么变</a></li><li><a href="#p2">Code01 开关：翻转标记 + 亮灯计数（洛谷 P3870）</a></li><li><a href="#p3">Code02 贪婪大陆：一个区间题，改成两种边界计数（洛谷 P2184）</a></li><li><a href="#p4">Code03 无聊的数列：等差区间加 → 差分上的三段常量加（洛谷 P1438）</a></li><li><a href="#p5">Code04 DoubleString：科学计数法读入（IO 工具，无评测链接）</a></li><li><a href="#p6">Code05 平均数与方差：和 + 平方和（洛谷 P1471，两个语言版本）</a></li><li><a href="#p7">附加题 色板游戏：30 种颜色压进一个 int（洛谷 P1558）</a></li></ul>
+<p><strong>文件</strong></p>
+<table><thead><tr><th>文件</th><th>对应题</th><th>说明</th></tr></thead><tbody><tr><td>Code01_Switch.cpp</td><td><a href="https://www.luogu.com.cn/problem/P3870">P3870</a></td><td>操作 <code>0</code> 翻转、<code>1</code> 查询（注意和 110 的操作码不一样）</td></tr><tr><td>Code02_Bombs.cpp</td><td><a href="https://www.luogu.com.cn/problem/P2184">P2184</a></td><td>只有单点加，全树<strong>没有懒标记</strong></td></tr><tr><td>Code03_BoringSequence.cpp</td><td><a href="https://www.luogu.com.cn/problem/P1438">P1438</a></td><td>维护差分数组的区间和</td></tr><tr><td>Code04_DoubleString.cpp</td><td>—（<a href="https://oi-wiki.org/lang/java-pro/">oi-wiki 参考</a>）</td><td>读入演示，C++ 无此坑</td></tr><tr><td>Code04_MeanVariance1.cpp</td><td><a href="https://www.luogu.com.cn/problem/P1471">P1471</a></td><td>Java 风格 IO，洛谷上 MLE（原注释说法）</td></tr><tr><td>Code04_MeanVariance2.cpp</td><td><a href="https://www.luogu.com.cn/problem/P1471">P1471</a></td><td>同一逻辑的 C++ 版，能全过</td></tr><tr><td>ExtraQuestion.cpp</td><td><a href="https://www.luogu.com.cn/problem/P1558">P1558</a></td><td>课上没讲的赠送题，位掩码</td></tr><tr><td>tests.cpp</td><td>全部</td><td><code>#define NO_MAIN</code> 后 include 全部，<code>all pass</code></td></tr></tbody></table>
+<hr>
+<h3 id="p1">一、一条通用公式：存什么、怎么合并、懒标记怎么变</h3>
+<p><strong>关键观察</strong>：本集六份代码的 <code>build/up/down/lazy</code> 骨架完全相同，差异全落在一两个数组上。把差异按上面三步摆出来，题就不需要"重新想一遍"。</p>
+<table><thead><tr><th>题</th><th>存了什么</th><th><code>up</code></th><th><code>lazy</code> 一次要改几个量</th></tr></thead><tbody><tr><td>Code01 开关</td><td>亮灯数 <code>light</code>、翻转标记 <code>rev</code></td><td><code>light = 左 + 右</code></td><td>1 个（<code>light</code>）+ 反转 <code>rev</code></td></tr><tr><td>Code02 贪婪大陆</td><td>左端点计数、右端点计数</td><td>各自相加</td><td><strong>无懒标记</strong>（只有单点加）</td></tr><tr><td>Code03 无聊的数列</td><td>差分数组的区间和 + 加法标记</td><td><code>sum = 左 + 右</code></td><td>1 个（<code>sum += v*n</code>）</td></tr><tr><td>Code05 平均数与方差</td><td><code>sum1</code>、<code>sum2</code>、加法标记</td><td>两个分别相加</td><td><strong>2 个</strong>（<code>sum2</code> 依赖旧 <code>sum1</code>）</td></tr><tr><td>附加 色板游戏</td><td>颜色位掩码、重置颜色、重置标记</td><td>`color = 左 \</td><td>右`</td><td>1 个（<code>color = 1&lt;&lt;v</code>）+ 标记</td></tr></tbody></table>
+<p><strong>关键一步</strong>：<code>lazy</code> 函数是对"一个标记影响多个量"这件事唯一的落点。凡是有 ≥2 个存量的题，<code>lazy</code> 里的<strong>赋值顺序</strong>就是唯一的坑（Code05 的 <code>sum2</code> 必须用旧 <code>sum1</code>）。凡是有"标记能不能叠加"的问题，就去想标记的代数结构：加法能叠加（<code>addv += v</code>），翻转能抵消（<code>rev ^= 1</code>），重置不能叠加（直接覆盖，但要把"有没有重置"单独记一个 bool）。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li>懒标记的<strong>语义必须唯一</strong>：<code>rev</code> 是"还欠一次翻转"，<code>addv</code> 是"每个数还差多少"，<code>update</code> 是"整段被重置成 <code>change[i]</code>"。混着用一定出错。</li><li><code>down(i, ln, rn)</code> 的两个长度是<strong>子节点各自的区间长</strong>（<code>mid-l+1</code>、<code>r-mid</code>），不是父区间长；<code>lazy</code> 里要用哪个长度取决于在哪调用。</li><li>命中整段时只调 <code>lazy</code>、<strong>不 <code>up</code></strong>；没命中才 <code>down → 递归 → up</code>。</li><li>单点更新的题（Code02）不要照抄 <code>down</code>，一次多余的下发就是一次错。</li></ol>
+<p><strong>自测</strong>：本节无独立程序；五种"信息组合"的实测分别在后面五节，<code>tests.cpp</code> 对每一题都配了数据生成 + 暴力 + 最大规模三档。</p>
+<p><strong>复杂度</strong>：所有题的树操作都是 O(log n)；差异只在常数（<code>lazy</code> 改几个量）。</p>
+<span id="problem-code01_switch" aria-hidden="true"></span><h3 id="p2">二、Code01 开关：翻转标记 + 亮灯计数（洛谷 P3870）</h3>
+<p><strong>关键观察</strong>：区间翻转时，亮灯数从 <code>light</code> 变成 <code>len - light</code>——<strong>不需要知道每盏灯的开关状态</strong>，只要知道段长和亮灯数。而翻转这个动作自己可以"欠着"：欠一次和欠三次等价，欠两次等于没欠。所以标记是<strong>布尔</strong>的，叠加方式是<strong>取反</strong>，不是"置 true"。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>static void lazy(int i, int n) {      // 把一次翻转作用到节点 i（区间长 n）
+    light[i] = n - light[i];
+    rev[i] = !rev[i];                 // 不是 rev[i] = true
+}
+static void down(int i, int ln, int rn) {
+    if (rev[i]) {
+        lazy(i &lt;&lt; 1, ln);
+        lazy(i &lt;&lt; 1 | 1, rn);
+        rev[i] = false;
+    }
+}</code></pre>
+<p><code>rev[i] = !rev[i]</code> 是整题的支点：连续两次翻转必须互相抵消，如果写成 <code>= true</code>，第二次翻转就会把第一次的"欠账"覆盖掉，相当于漏了。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li>C++ 里字段不能与方法同名（原 java 字段 <code>reverse</code> 和函数 <code>reverse</code> 并存），已把字段改名 <code>rev</code>，函数名保持 <code>reverse</code>。</li><li><code>build</code> 末尾要 <code>rev[i] = false</code>——原 java 是 <code>new boolean[]</code> 天然全 false，C++ 的静态数组在 <code>tests.cpp</code> 里被复用，不清就带毒。</li><li><code>lazy</code> 里的 <code>n</code> 是<strong>当前节点</strong>的区间长（<code>r - l + 1</code>），<code>down</code> 里两次 <code>lazy</code> 传的是<strong>两个子</strong>的长度，别都传 <code>r - l + 1</code>。</li><li>操作码：<code>0</code> = 翻转、<code>1</code> = 查询。110 的模板是 <code>1</code> = add、<code>2</code> = query，<strong>直接照抄会全错</strong>。</li><li>查询也要 <code>down</code>——否则父节点上挂着的翻转没下发，子区间的 <code>light</code> 是旧的。</li></ol>
+<p><strong>自测</strong>：手算样例</p>
+<pre><code>4 4
+0 1 3
+1 1 3
+0 2 4
+1 1 4</code></pre>
+<p>实跑输出 <code>3</code> / <code>2</code>（本次已运行）。第一问 <code>[1,3]</code> 全亮 → 3；再翻转 <code>[2,4]</code> 后灯是 <code>亮 灭 灭 亮</code> → 2。<code>tests.cpp</code> 用小数据随机 + 最大规模（n = m = 10⁵）两档对拍暴力。</p>
+<p><strong>复杂度</strong>：建树 O(n)，每次翻转/查询 O(log n)，总 O((n+m) log n)。</p>
+<span id="problem-code02_bombs" aria-hidden="true"></span><h3 id="p3">三、Code02 贪婪大陆：一个区间题，改成两种边界计数（洛谷 P2184）</h3>
+<p><strong>关键观察</strong>：这道题根本不是"线段树维护区间"的题——每种雷是一个区间，查询 <code>[l,r]</code> 里有多少<strong>种</strong>雷。一个区间 <code>[a,b]</code> 与 <code>[l,r]</code> 有交 ⟺ <code>a ≤ r</code> 且 <code>b ≥ l</code>。所以：</p>
+<pre><code>答案 = (左端点 ≤ r 的雷数) - (右端点 &lt; l 的雷数)</code></pre>
+<p>每种雷只有一个左端点，数左端点天然不重不漏；减掉的那部分是"整个落在 <code>[l,r]</code> 左边、根本没碰到"的雷。<strong>一行公式把"有多少种"变成了两个单点计数</strong>，而单点计数只需要"单点加、区间求和"，连懒标记都不用。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>int s = query(0, 1, jobr, 1, n, 1);                    // 左端点 ≤ jobr
+int e = jobl == 1 ? 0 : query(1, 1, jobl - 1, 1, n, 1); // 右端点 &lt; jobl
+cout &lt;&lt; s - e &lt;&lt; '\n';</code></pre>
+<p><code>jobl == 1</code> 必须特判：<code>[1, 0]</code> 是空区间，<code>query</code> 进去会因为 <code>jobl &lt;= mid</code> 和 <code>jobr &gt; mid</code> 两个条件都不满足而返回 0 —— 其实结果也是 0，但显式特判把"没有更左区域"这层语义写明白了，也避免有人在别的实现里写出非法区间。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li>两个树用同一个 <code>query</code>，靠 <code>jobt</code> 参数选 <code>bombStarts</code> 还是 <code>bombEnds</code>，别复制两份。</li><li>全树<strong>没有 <code>down</code></strong>：只有 <code>add(0, l)</code> 和 <code>add(1, r)</code> 两个单点加，任何时刻都不存在"整段欠账"。</li><li><code>add</code> 递归到最后 <code>l == r</code> 才 <code>++</code>，中间的 <code>up</code> 负责往上合并。</li><li>查询形式是 <code>query(0, 1, jobr)</code> 和 <code>query(1, 1, jobl - 1)</code>——<strong>前缀查询</strong>，不是 <code>[jobl, jobr]</code>。</li><li>减号两端都是"个数"，用 <code>int</code> 足够（<code>n, m ≤ 10⁵</code>）。</li></ol>
+<p><strong>自测</strong>：用原注释里的自造样例</p>
+<pre><code>6 4
+1 3 6
+1 3 4
+2 4 5
+2 5 6</code></pre>
+<p>实跑输出 <code>2</code> / <code>1</code>（本次已运行）：雷 A 盖 <code>[3,6]</code>、雷 B 盖 <code>[3,4]</code>；<code>[4,5]</code> 两种都有 → 2，<code>[5,6]</code> 只有 A → 1。<code>tests.cpp</code> 小数据随机 + 最大规模对拍。</p>
+<p><strong>复杂度</strong>：每次操作 O(log n)，总 O((n+m) log n)。</p>
+<span id="problem-code03_boringsequence" aria-hidden="true"></span><h3 id="p4">四、Code03 无聊的数列：等差区间加 → 差分上的三段常量加（洛谷 P1438）</h3>
+<p><strong>关键观察</strong>：区间加一个等差数列，<strong>在差分数组上看只是三个点/段上的常量加</strong>。设 <code>diff[i] = a[i] - a[i-1]</code>，对 <code>[l,r]</code> 加首项 <code>k</code>、公差 <code>d</code> 的等差（最后一项 <code>e = k + d*(r-l)</code>）：</p>
+<ul><li><code>diff[l] += k</code>（左边界突然多出 <code>k</code>）</li><li><code>diff[l+1 .. r] += d</code>（中间每步都多出一个 <code>d</code>）</li><li><code>diff[r+1] -= e</code>（右边界外突然少掉 <code>e</code>）</li></ul>
+<p>而 <code>a[p] = diff[1] + diff[2] + … + diff[p]</code>——<strong>单点查询变成前缀和查询</strong>。于是题变成"差分数组上区间加、前缀和查询"，正是 110 的模板。这就是 PPT 把 047（一维差分）列为前置的原因。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>long long e = k + d * (jobr - jobl);
+add(jobl, jobl, k, 1, n, 1);
+if (jobl + 1 &lt;= jobr) add(jobl + 1, jobr, d, 1, n, 1);
+if (jobr &lt; n)         add(jobr + 1, jobr + 1, -e, 1, n, 1);</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ol><li><code>jobl + 1 &gt; jobr</code>（区间长度 1）时，中间那段是空的，<strong>不能</strong>调 <code>add(l+1, r)</code>，否则左端点大于右端点。</li><li><code>jobr == n</code> 时没有 <code>diff[n+1]</code> 这一格，<strong>不能</strong>做第三段更新（数组越界，且那格本来就不存在）。</li><li><code>diff[1] = a[1]</code>（<code>pre</code> 初值 0），之后 <code>diff[i] = a[i] - a[i-1]</code>。</li><li><code>k</code>、<code>d</code>、<code>e</code> 用 <code>long long</code>：<code>d*(r-l)</code> 可能到 <code>10⁹ × 10⁵</code>。</li><li>查询是 <code>query(1, p)</code>（前缀），不是 <code>query(p, p)</code>——<code>a[p]</code> 是差分的前缀和。</li><li>区间加和区间求和两个 <code>add</code> 函数同名不同签名，C++ 允许重载，但<strong>别和字段同名</strong>（原 java 字段 <code>add</code> 已改名 <code>addv</code>）。</li></ol>
+<p><strong>自测</strong>：手算样例</p>
+<pre><code>5 4
+5 4 3 2 1
+2 3
+1 1 3 1 2
+2 3
+2 5</code></pre>
+<p>实跑输出 <code>3</code> / <code>8</code> / <code>1</code>（本次已运行）。<code>[1,3]</code> 加 <code>1,3,5</code> 后数组变 <code>6 7 8 2 1</code>，所以 <code>a[3] = 8</code>、<code>a[5] = 1</code>。<code>tests.cpp</code> 小数据随机 + 最大规模对拍。</p>
+<p><strong>复杂度</strong>：每次操作 O(log n)，总 O((n+m) log n)。</p>
+<span id="problem-code04_doublestring" aria-hidden="true"></span><h3 id="p5">五、Code04 DoubleString：科学计数法读入（IO 工具，无评测链接）</h3>
+<p><strong>关键观察</strong>：这不是算法题，是<strong>下一题的前置坑</strong>。P1471 的输入里有小数，而 Java 的 <code>StreamTokenizer</code> 只要碰到 <code>10.203E+0000</code> 这种科学计数法就会读错（它把 <code>E+0000</code> 切坏）。解法是 <code>StringTokenizer</code> 按行切词再 <code>Double.parseDouble</code>。</p>
+<p><strong>关键一步</strong>：Java 的 <code>Kattio</code>（继承 <code>PrintWriter</code>，内部 <code>BufferedReader</code> + <code>StringTokenizer</code>，<code>next()</code> 里"当前行没词了就 <code>readLine</code> 再来一轮"）。C++ 这边<strong>没有这个坑</strong>：<code>cin &gt;&gt; double</code>、<code>scanf(&quot;%lf&quot;)</code>、<code>std::stod</code> 都能正确解析 <code>1.0E+0003</code>，所以移植版把它写成"两个版本对照"的演示程序。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li>Java 原版 <code>next()</code> 用 <code>catch (Exception e) {}</code> 吞掉 <code>readLine()</code> 到 EOF 的异常然后返回 <code>null</code>，空输入时下游 <code>parseInt(null)</code> 会 NPE——演示代码，不处理。</li><li>C++ 移植版的 <code>next()</code> 到 EOF 返回空串，<code>nextInt/nextDouble</code> 返回 <code>0</code>，行为是"静默给 0"而不是抛异常，<strong>真实题目里要自己判 EOF</strong>。</li><li>输出用 <code>%g</code>（默认 6 位有效数字），所以 <code>40020</code> 而不是 <code>40020.0</code>，<code>0.002373</code> 而不是 <code>2.373E-3</code>。</li><li>科学计数法只在 <strong>Java 的 StreamTokenizer</strong> 上有问题；C++ 用 <code>stod</code> 时<strong>本地化</strong>是另一个坑（<code>std::locale</code> 用逗号做小数点的地方 <code>stod</code> 会截断），比赛环境一般没事。</li></ol>
+<p><strong>自测</strong>：用原注释的输入</p>
+<pre><code>5
+10.203E+0000
+5.6920E+0001
+30.888E-0001
+400.20E+0002
+0.2373E-0002</code></pre>
+<p>实跑输出（本次已运行）：<code>测试StringTokenizer</code> / <code>输入 : </code> / <code>10.203</code> / <code>56.92</code> / <code>3.0888</code> / <code>40020</code> / <code>0.002373</code>。<code>tests.cpp</code> 里另有一组直接比对 <code>Kattio</code> 读数结果。</p>
+<p><strong>复杂度</strong>：O(输入字符数)。</p>
+<span id="problem-code04_meanvariance1" aria-hidden="true"></span><h3 id="p6">六、Code05 平均数与方差：和 + 平方和（洛谷 P1471）</h3>
+<p><strong>关键观察</strong>：方差 <code>= E[x²] - (E[x])²</code>，所以只要维护 <code>sum1 = Σx</code> 和 <code>sum2 = Σx²</code>，平均数和方差都能从这两个量算出来。区间每个数 <code>+v</code> 时：</p>
+<pre><code>Σ(x+v)² = Σx² + 2v·Σx + v²·n</code></pre>
+<p>代入就是 <code>sum2 += 2*v*sum1 + v*v*n</code>。这就是"存两个量"的全部理由——只要能用新量表达旧量，<code>lazy</code> 就成立。</p>
+<p><strong>关键一步</strong>（<strong>赋值顺序就是全部</strong>）：</p>
+<pre><code>static void lazy(int i, double v, int n) {
+    sum2[i] += sum1[i] * v * 2 + v * v * n;   // 必须用「加 v 之前」的 sum1
+    sum1[i] += v * n;
+    addv[i] += v;
+}</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ol><li><strong>顺序</strong>：先 <code>sum2</code> 后 <code>sum1</code>。写反了，<code>sum2</code> 用的是已经加过 <code>v*n</code> 的新 <code>sum1</code>，结果偏大 <code>2v²n</code>——这是本集最容易被复制错的坑。</li><li>查询复用同一个 <code>query(double* sum, ...)</code>，靠传 <code>sum1</code> / <code>sum2</code> 区分两棵树。</li><li>方差公式用 <code>b/size - (a/size)*(a/size)</code>，<strong>不要</strong>写成 <code>(b - a*a/size)/size</code> 那种变形，浮点误差更大。</li><li>区间加 <code>v</code> 可能是 0，<code>addv[i] != 0</code> 的判据在 <code>v = 0</code> 时仍然正确（标记本来就是 0）。</li><li>输出 <code>%.4f</code>；<code>double</code> 精度在 P1471 的数据范围内足够。</li><li>原 java 注释说"逻辑完全正确但洛谷上 Java 版 MLE，只有 C++ 版能过全部用例"——所以本集给了两份：<code>MeanVariance1</code>（带 Kattio 的 Java 风格）和 <code>MeanVariance2</code>（精简 C++ 版）。两者输出必须一致，<code>tests.cpp</code> 专门互相校验。</li></ol>
+<p><strong>自测</strong>：手算样例</p>
+<pre><code>4 5
+1 2 3 4
+2 1 4
+3 1 4
+1 1 4 2
+2 1 4
+3 1 4</code></pre>
+<p>两个版本实跑输出都是 <code>2.5000</code> / <code>1.2500</code> / <code>4.5000</code> / <code>1.2500</code>（本次已运行）。<code>[1,2,3,4]</code> 平均 2.5、方差 <code>7.5 - 6.25 = 1.25</code>；整体 <code>+2</code> 后平均 4.5，<strong>方差仍是 1.25</strong>——"平移不改变方差"是这道题最好的自检手段，如果第二组方差变了，一定是 <code>lazy</code> 里的顺序或系数写错了。</p>
+<p><strong>复杂度</strong>：建树 O(n)，每次操作 O(log n)，总 O((n+m) log n)。</p>
+<span id="problem-extraquestion" aria-hidden="true"></span><h3 id="p7">七、附加题 色板游戏：30 种颜色压进一个 int（洛谷 P1558）</h3>
+<p><strong>关键观察</strong>：<code>T ≤ 30</code>，颜色集合正好能塞进一个 32 位 <code>int</code> 的位掩码。于是"这段区间上有哪些颜色"就是一个整数，<code>up</code> 变成<strong>按位或</strong>（并集），查询得到掩码后数 1 的个数就是颜色种数。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>static void up(int i)   { color[i] = color[i &lt;&lt; 1] | color[i &lt;&lt; 1 | 1]; }
+static void lazy(int i, int v) { color[i] = 1 &lt;&lt; v; change[i] = v; update[i] = true; }</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ol><li><code>lazy</code> 里是<strong>赋值</strong> <code>1 &lt;&lt; v</code>，不是 <code>|=</code>——"涂成颜色 v"是覆盖，用或运算会把旧颜色留下。</li><li><code>build</code> 里每个节点都设 <code>color[i] = 2</code>（<code>1&lt;&lt;1</code>），因为初始整段都是 1 号颜色，<strong>不是</strong> 0。</li><li>重置标记要单独一个 <code>bool update[]</code>：<code>change[i]</code> 为 0 时无法区分"没标记"和"重置成颜色 0"（颜色从 1 开始，但养成习惯更好）。</li><li>输入可能 <code>a &gt; b</code>，必须交换（题目不保证 <code>a ≤ b</code>）。</li><li>操作符是字符 <code>C</code>/<code>P</code>，Java 用 <code>in.sval</code> 读，C++ 直接 <code>char op</code>；读操作符和读数字要分清 <code>nextToken</code> 次数。</li><li>主函数读的是 <code>L T O</code> 里的<strong>第三个</strong>数当操作数（<code>T</code> 读了但只用来自检颜色上界），别把 <code>T</code> 当成操作数。</li><li>数 1 的个数：原版用位运算分治（讲解031 题6 的写法）；C++ 里 <code>__builtin_popcount</code> 更省事，但为了和 java 对照保留分治实现。</li><li><code>MAXN = 100001</code>，四个数组都是 <code>&lt;&lt; 2</code>。</li></ol>
+<p><strong>自测</strong>：手算样例</p>
+<pre><code>5 3 5
+P 1 5
+C 1 3 2
+P 1 3
+P 4 2
+P 1 5</code></pre>
+<p>实跑输出 <code>1</code> / <code>1</code> / <code>2</code> / <code>2</code>（本次已运行）。初始全 1 色 → <code>P 1 5</code> = 1；把 <code>[1,3]</code> 涂成 2 色后 <code>P 1 3</code> 只剩 2 色 = 1；<code>P 4 2</code> 要交换成 <code>[2,4]</code>，那里是 <code>2,2,1</code> 两色 → 2；<code>P 1 5</code> 也是两色 → 2。<code>tests.cpp</code> 小数据随机 + 最大规模对拍。</p>
+<p><strong>复杂度</strong>：建树 O(n)，每次操作 O(log n)，数 1 的个数 O(1)，总 O((n+m) log n)。</p>
+<h3>Java 与 C++ 的差异（只列会影响写错的）</h3>
+<table><thead><tr><th>点</th><th>说明</th></tr></thead><tbody><tr><td>字段与方法同名</td><td>Java 允许 <code>boolean[] reverse</code> + <code>void reverse(...)</code>、<code>long[] add</code> + <code>void add(...)</code>；C++ 不允许 → 字段改名 <code>rev</code>、<code>addv</code></td></tr><tr><td>静态数组</td><td>Java 的 <code>static int[]</code> 天然 0/false 且跨实例共享；C++ 用 <code>inline static</code>，<code>tests.cpp</code> 里复用时要显式清</td></tr><tr><td>位运算</td><td>Java 用 <code>&gt;&gt;&gt;</code>（无符号右移），C++ 直接 <code>&gt;&gt;</code>；<code>cntOnes</code> 移植时注意有符号数</td></tr><tr><td>读字符</td><td>Java <code>in.sval</code>；C++ <code>char op; cin &gt;&gt; op</code></td></tr><tr><td>科学计数法</td><td>Java <code>StreamTokenizer</code> 读错 → 必须 <code>StringTokenizer</code> + <code>Double.parseDouble</code>；C++ 无此坑</td></tr><tr><td>格式化</td><td>Java <code>String.format(&quot;%.4f&quot;, x)</code> → C++ <code>printf(&quot;%.4f\n&quot;, x)</code></td></tr></tbody></table>
+<details>
+<summary>编译、自测与验证记录（点开）</summary>
+<ul><li>编译：<code>g++ -std=c++17 -O2 -Wall</code> 逐个编译 <code>cpp/class112</code> 下 7 个 <code>.cpp</code> 与 <code>tests.cpp</code>，全部 0 error、0 warning。</li><li><code>Code01_Switch</code> 跑手算样例（<code>4 4 / 0 1 3 / 1 1 3 / 0 2 4 / 1 1 4</code>），本次实跑输出：<code>3</code>、<code>2</code>。</li><li><code>Code02_Bombs</code> 跑手算样例（<code>6 4 / 1 3 6 / 1 3 4 / 2 4 5 / 2 5 6</code>），本次实跑输出：<code>2</code>、<code>1</code>。</li><li><code>Code03_BoringSequence</code> 跑手算样例（<code>5 4 / 5 4 3 2 1 / 2 3 / 1 1 3 1 2 / 2 3 / 2 5</code>），本次实跑输出：<code>3</code>、<code>8</code>、<code>1</code>。</li><li><code>Code04_DoubleString</code> 跑题面给的 5 个科学计数法数，本次实跑输出：<code>测试StringTokenizer</code>、<code>输入 : </code>、<code>10.203</code>、<code>56.92</code>、<code>3.0888</code>、<code>40020</code>、<code>0.002373</code>。</li><li><code>Code04_MeanVariance1</code> / <code>Code04_MeanVariance2</code> 跑同一份输入（n=4，<code>1 2 3 4</code>，两次查询 + 整体加 2 + 再查询），两版输出完全一致：<code>2.5000</code>、<code>1.2500</code>、<code>4.5000</code>、<code>1.2500</code>。</li><li><code>ExtraQuestion</code> 跑手算样例（<code>5 3 5</code> 后 5 次操作，含一次 <code>P 4 2</code> 需交换），本次实跑输出：<code>1</code>、<code>1</code>、<code>2</code>、<code>2</code>。</li><li><code>tests.cpp</code> 本次实跑输出 <code>all pass</code>：覆盖 7 个实现的小数据随机对拍 + 最大规模边界。</li><li>待核实：① 原 java 注释称 P1471 的 Java 版在洛谷 MLE、C++ 版能全过，本地无 Java/洛谷环境，未复现；② 洛谷 P3870 / P2184 / P1438 / P1471 / P1558 的官方样例未逐一比对，用自造手算样例 + <code>tests.cpp</code> 对拍代替；③ P1558 里 <code>T</code> 读了不用、只占位取第三个数的读法与原 java 一致，但若输入行含额外空白或数字会错位，未做鲁棒性处理。</li><li>未改 <code>cpp/</code> 下任何实现。</li></ul>
+</details>
+</div></div></body></html>

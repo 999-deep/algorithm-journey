@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>131【扩展】动态规划优化专题5-树状数组和线段树优化</title><style>:root{--bg:#fff;--fg:#1f2329;--mut:#8a939f;--line:#e4e7ec;--acc:#2f5bea}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f9;color:var(--fg);font:15px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.w{max-width:880px;margin:0 auto;background:var(--bg);padding:30px 34px 70px;min-height:100vh}
+nav{display:flex;gap:16px;font-size:13px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:22px;flex-wrap:wrap}
+nav a{color:var(--acc);text-decoration:none}
+nav a:hover{text-decoration:underline}
+h1{font-size:25px;margin:0 0 8px;line-height:1.4}
+h2{font-size:19px;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:20px 0 8px}
+h4{font-size:15px;margin:16px 0 6px}
+p{margin:8px 0}
+blockquote{margin:12px 0;padding:8px 16px;border-left:3px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:0 8px 8px 0}
+blockquote p{margin:4px 0}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:3px 0}
+code{background:#f1f3f6;border-radius:4px;padding:1px 5px;font-size:13px;font-family:Consolas,"Cascadia Code",monospace}
+pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0;font-size:13px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+th{background:#f8fafc}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--acc)}
+</style><link rel="stylesheet" href="../assets/katex/katex.min.css"></head><body><div class="w"><nav><a href="../路线.html#l131">← 学习路线</a> <a href="class130.html">← 上一集</a> <a href="class132.html">下一集 →</a></nav><div class="content">
+<h2>131【扩展】动态规划优化专题5-树状数组和线段树优化</h2>
+<blockquote><p>视频：<a href="https://www.bilibili.com/video/BV1eT421a7uE">算法讲解131（B站 · 左程云）</a></p></blockquote>
+<blockquote><p><strong>适用范围</strong>：C · ACM 省选 / 金牌 — 轮廓线 DP、三进制状压、高斯消元、线性基，省选和 ACM 才考</p></blockquote>
+<p><strong>本集解决什么</strong>：前四讲解决了状态设计、尝试剪枝和「滑动窗口里的 max」，但有些转移既不是固定窗口，也不是单调队列能处理的——它长成 <code>dp[i] = 定值 + max/min{ dp[j] : 某个键值落在 [L, R] 里 }</code>，要的是<strong>区间查询</strong>；还有些转移是「每来一个数，一批起点的代价同时 +1」，要的是<strong>区间加</strong>。这两种都交给树状数组（前缀最值 / 前缀计数）或线段树（区间加 + 区间最值）。本集六道题里两道的答案是「个数」而不是「最优值」，这也是树状数组第一次以「维护频次」的身份出场（Code01 另外给了归并分治的做法，因为那才是这题的原生解）。</p>
+<p><strong>先学什么</strong>：PPT 第 1 页原话是「前置知识：讲解066 ~ 讲解088 - 【必备】阶段动态规划专题，整个专题都需要；讲解108、讲解109 - 树状数组，建议两节课都看，包含树状数组的原理、离散化、维护最大值等内容；讲解110 - 线段树，只需看一节课就能理解本节课对线段树的使用，了解线段树专题看讲解110~讲解115」。对应 <a href="../notes/class066.html">066 从递归入手一维动态规划</a> ~ <a href="../notes/class088.html">088 动态规划专题总结与预告</a>、<a href="../notes/class108.html">108 树状数组-上</a>、<a href="../notes/class109.html">109 树状数组-下</a>（离散化在这一节）、<a href="../notes/class110.html">110 线段树</a>。PPT 还列了本专题的顺序：127 优化尝试和状态设计-上、128 下、129 倍增、130 单调队列/单调栈、<strong>131 树状数组/线段树（本节）</strong>、132 预处理数组；斜率优化、四边形不等式留到【挺难】阶段。</p>
+<h3>题目目录</h3>
+<ul><li><a href="#p1">达标子数组的个数（归并分治版）</a></li><li><a href="#p2">达标子数组的个数续（树状数组 + 离散化）</a></li><li><a href="#p3">平衡子序列的最大和（指标变换 + 前缀最大）</a></li><li><a href="#p4">方伯伯的玉米田（后缀操作的次数维度 + 二维树状数组）</a></li><li><a href="#p5">最长理想子序列（值域 26 的区间最大）</a></li><li><a href="#p6">划分 k 段的最大得分（区间加 + 区间最大）</a></li><li><a href="#p7">基站选址（预警列表 + 区间加线段树）</a></li></ul>
+<p><strong>文件</strong></p>
+<table><thead><tr><th>文件</th><th>原题</th><th>模式</th></tr></thead><tbody><tr><td>Code01_CountOfRangeSum1.cpp</td><td><a href="https://leetcode.cn/problems/count-of-range-sum/">LeetCode 327</a></td><td>LeetCode 接口；本地 main 读 <code>n</code> + n 个数 + <code>lower upper</code></td></tr><tr><td>Code01_CountOfRangeSum2.cpp</td><td>同上（树状数组 + 离散化版本）</td><td>同上</td></tr><tr><td>Code02_MaximumBalancedSubsequence.cpp</td><td><a href="https://leetcode.cn/problems/maximum-balanced-subsequence-sum/">LeetCode 2926</a></td><td>LeetCode 接口；本地 main 读 <code>n</code> + n 个数</td></tr><tr><td>Code03_CornField.cpp</td><td><a href="https://www.luogu.com.cn/problem/P3287">洛谷 P3287</a></td><td>ACM：<code>n k</code> + n 个数</td></tr><tr><td>Code04_LongestIdealString.cpp</td><td><a href="https://leetcode.cn/problems/longest-ideal-subsequence/">LeetCode 2370</a></td><td>LeetCode 接口；本地 main 读 <code>s</code> 和 <code>k</code></td></tr><tr><td>Code05_TheBakery.cpp</td><td><a href="https://www.luogu.com.cn/problem/CF833B">洛谷 CF833B</a></td><td>ACM：<code>n k</code> + n 个数</td></tr><tr><td>Code06_StationLocation.cpp</td><td><a href="https://www.luogu.com.cn/problem/P2605">洛谷 P2605</a></td><td>ACM：<code>n k</code> + <code>dist[2..n]</code> + <code>fix</code> + <code>range</code> + <code>warranty</code></td></tr><tr><td>tests.cpp</td><td>—</td><td><code>#define NO_MAIN</code> 后 include 全部，六题各自对拍</td></tr></tbody></table>
+<hr>
+<span id="problem-code01_countofrangesum1" aria-hidden="true"></span><h3 id="p1">一、Code01：达标子数组的个数（归并分治版）</h3>
+<p><strong>题目</strong>：长度 <code>n</code> 的数组 <code>nums</code>，给定 <code>lower</code>、<code>upper</code>，子数组累加和落在 <code>[lower, upper]</code>（闭区间）就算达标，返回达标子数组的个数。<code>1 ≤ n ≤ 10^5</code>，<code>nums[i]</code> 可以是任意整数，<code>-10^5 ≤ lower ≤ upper ≤ 10^5</code>。</p>
+<p><strong>关键观察</strong>：子数组和 = 两个前缀和之差。归并分治对 <code>sum[l..r]</code> 排序的过程中，<strong>跨中点</strong>的子数组 <code>sum[i] - sum[j]</code>（<code>i ∈ [m+1, r]</code>，<code>j ∈ [l, m]</code>）正好把「左半全排好、右半全排好」这个性质用上：固定 <code>i</code> 后要数的 <code>j</code> 满足 <code>sum[i]-upper ≤ sum[j] ≤ sum[i]-lower</code>，这是一个<strong>值区间</strong>，而两半都递增，于是两个边界指针 <code>wl</code>、<code>wr</code> 只右移不回退，一遍扫完就是 O(段长)。写完统计再做正常的归并排序，递归回上层时左半右半已经是递增的。</p>
+<p><strong>关键一步</strong>：统计在合并之前做，区间写成左闭右开 <code>[wl, wr)</code>：</p>
+<pre><code>for (int i = m + 1; i &lt;= r; i++) {
+    long long max = sum[i] - low;     // sum[j] 的上界
+    long long min = sum[i] - up;      // sum[j] 的下界
+    while (wr &lt;= m &amp;&amp; sum[wr] &lt;= max) wr++;
+    while (wl &lt;= m &amp;&amp; sum[wl] &lt; min) wl++;
+    ans += wr - wl;                   // 落在 [wl, wr) 里的 j 都达标
+}
+// 然后才是 p1/p2 双指针把 sum[l..r] 归并排序</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ol><li><code>wr</code> 的条件是 <code>&lt;=</code>（上界闭），<code>wl</code> 的条件是 <code>&lt;</code>（下界闭，等于要留住）——写成 <code>sum[wr] &lt; max</code> 或 <code>sum[wl] &lt;= min</code> 都会让闭区间变成半开区间，样例就错。</li><li>统计必须放在归并之前，用的是「左右两半各自有序」的原数组；合并覆盖 <code>sum[l..r]</code> 之后再统计，指针单调性就崩了。</li><li><code>sum[]</code> 下标是 <code>0..n-1</code>，<code>sum[0] = nums[0]</code>，递归入口 <code>f(0, n-1)</code>；<code>n = 1</code> 时直接判单点是否落在区间里。</li><li>前缀和必须 <code>long long</code>：<code>n = 10^5</code> 乘单元素量级就到 <code>10^10</code>，用 <code>int</code> 会溢出成负数，窗口指针乱走。</li><li>返回值类型是 <code>int</code>，但 <code>n = 10^5</code> 时答案最多 <code>n(n+1)/2 ≈ 5×10^9</code>，会超 <code>int</code>。这里与 Java 版保持一致沿用 <code>int</code>；要拿极端数据自测，把返回类型改成 <code>long long</code> 再跑。</li><li><code>low</code> / <code>up</code> 用类里的静态字段传，别再加函数参数——递归里两处都要用，参数一多容易传错（比如把 <code>low</code> 传成 <code>up</code>，样例恰好还能过一部分）。</li></ol>
+<p><strong>自测</strong>：LeetCode 样例 <code>3</code> / <code>-2 5 -1</code> / <code>-2 2</code> 应输出 <code>3</code>（达标的是 <code>[-2]</code>、<code>[-1]</code>、<code>[-2,5,-1]</code>，和分别是 <code>-2</code>、<code>-1</code>、<code>2</code>）；单元素 <code>1</code> / <code>0</code> / <code>0 0</code> 应输出 <code>1</code>（本次已运行，两个都对）。<code>tests.cpp</code> 里的对拍是 O(n²) 枚举所有子数组，另加 <code>n=100</code> 全 0（<code>lower=upper=0</code> 答案 <code>5050</code>）、全正 / 全负（答案 <code>0</code>）、<code>n=10^5</code> 随机游走。</p>
+<p><strong>复杂度</strong>：每层归并 O(n)，共 <code>log n</code> 层，时间 <code>O(n log n)</code>；<code>sum</code>、<code>help</code> 两个长度 <code>100001</code> 的数组，空间 <code>O(n)</code>。</p>
+<hr>
+<span id="problem-code01_countofrangesum2" aria-hidden="true"></span><h3 id="p2">二、Code01 续：达标子数组的个数（树状数组 + 离散化）</h3>
+<p><strong>题目</strong>：同一道题，换一条思路：不排序，用树状数组维护「已经出现过的前缀和」的频次。</p>
+<p><strong>关键观察</strong>：扫到 <code>i</code> 时前缀和是 <code>p</code>，要数的前驱是那些落在 <code>[p-upper, p-lower]</code> 里的历史前缀和——这是<strong>值域区间上的计数</strong>。树状数组能 O(log n) 求「值 ≤ x 的个数」，所以只要把前缀和离散化到 <code>1..m</code> 号，就能把转移变成两次前缀查询相减。与归并版相比，这条路线不需要递归，也不用想「跨中点」，属于「区间查询」类优化的标准起手式。</p>
+<p><strong>关键一步</strong>：先查再加，空前缀单独判：</p>
+<pre><code>long long preSum = 0;
+for (int i = 0; i &lt; n; i++) {
+    preSum += nums[i];
+    ans += sum(rank(preSum - lower)) - sum(rank(preSum - upper - 1));
+    if (lower &lt;= preSum &amp;&amp; preSum &lt;= upper) ans++;   // 空前缀 0 也算个前驱
+    add(rank(preSum), 1);
+}</code></pre>
+<p><code>rank(v)</code> 返回「所有前缀和里 ≤ v 的最大编号」，找不到返回 0（<code>sum(0) = 0</code>，自动安全）。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li>空前缀 <code>0</code> 不在离散化表里（表里只有 <code>1..n</code> 号前缀和），所以 <code>lower ≤ preSum ≤ upper</code> 那种「从 1 号元素开始」的子数组必须靠那个 <code>if</code> 单独补，漏了会少算一批。</li><li>上界用 <code>rank(preSum - upper - 1)</code> 而不是 <code>rank(preSum - upper) - 1</code>：前者是「严格小于 <code>preSum-upper</code> 的个数」，后者在表里没有恰好等于 <code>preSum-upper</code> 的值时会多减一个。</li><li><code>rank</code> 找不到返回 0 时，<code>sum(0)</code> 必须返回 0——<code>sum</code> 的循环条件是 <code>i &gt; 0</code>，天然满足，别擅自改成 <code>i &gt;= 0</code>。</li><li>原 Java 里局部变量 <code>sum</code> 和静态方法 <code>sum()</code> 同名，Java 允许（方法和变量不同命名空间），<strong>C++ 不允许</strong>，局部变量已改名 <code>preSum</code>。</li><li>成员数组叫 <code>sort</code> 会遮蔽 <code>std::sort</code>，排序那行必须写 <code>std::sort(sort + 1, sort + n + 1)</code>。</li><li><code>MAXN = 100002</code>：<code>n</code> 个前缀和 + 1 个空位的余量；<code>build()</code> 里要 <code>fill</code> 清空 <code>tree</code>，因为 <code>tests.cpp</code> 会反复调用，不清就会把上一次的计数带进来（LeetCode 只调一次，不容易发现）。</li></ol>
+<p><strong>自测</strong>：同一组样例 <code>3</code> / <code>-2 5 -1</code> / <code>-2 2</code> 输出 <code>3</code>；单元素 <code>0</code> / <code>[0,0]</code> 输出 <code>1</code>（本次已运行）；另做了 60 组随机小数据与归并版交叉验证，三次实现（暴力、归并、树状数组）两两一致（本次已运行）。</p>
+<p><strong>复杂度</strong>：离散化排序 <code>O(n log n)</code>，主循环每次两次前缀查询 + 一次单点加，<code>O(n log n)</code>；空间 <code>O(n)</code>。</p>
+<hr>
+<span id="problem-code02_maximumbalancedsubsequence" aria-hidden="true"></span><h3 id="p3">三、Code02：平衡子序列的最大和</h3>
+<p><strong>题目</strong>：若下标 <code>i &lt; j</code> 且都被选进子序列，必须满足 <code>nums[j] - nums[i] &gt;= j - i</code>；任取两个下标都满足该条件的子序列叫平衡子序列，求所有平衡子序列的最大累加和。<code>1 ≤ n ≤ 10^5</code>，<code>-10^9 ≤ nums[i] ≤ 10^9</code>。</p>
+<p><strong>关键观察</strong>：把条件移项，<code>nums[j] - j &gt;= nums[i] - i</code>——<strong>条件里没有 <code>i</code> 和 <code>j</code> 的交叉项了</strong>。于是给每个位置换一个指标 <code>key[i] = nums[i] - i</code>，问题立刻退化成「取一个子序列，使 <code>key</code> 单调不减，最大化 <code>nums</code> 之和」。这类 DP 的转移是 <code>dp[key] = nums[i] + max{dp[key'] : key' ≤ key}</code>，也就是<strong>在值域上求前缀最大值</strong>，树状数组把 <code>add</code> 改成 <code>max</code>、把 <code>sum</code> 改成「查 1..i 的最大值」就能直接套。</p>
+<p><strong>关键一步</strong>：<code>pre</code> 是负数时不要接前面的数：</p>
+<pre><code>int k = rank(nums[i] - i);          // 当前指标是第几号
+long long pre = max(k);             // dp[1..k] 中的最大值
+// 之前的最好情况是负数，接上只会更小，当前数字自己单独成段
+update(k, pre &lt; 0 ? (long long)nums[i] : pre + nums[i]);
+return max(m);                      // 全局最大，不是 max(k)</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ol><li>查询用 <code>max(k)</code>（含当前指标本身）而不是 <code>max(k-1)</code>：指标<strong>相等</strong>时也满足 <code>&gt;=</code>，两个下标可以被同时选中，少查一格就会丢掉「一串相同差值」的链。</li><li>树状数组初值必须是 <code>LLONG_MIN</code>（Java 的 <code>Long.MIN_VALUE</code>），不能用 0：全负数组的正确答案是「最大的单个元素」，初值 0 会让答案变成 0。</li><li><code>update</code> 是取 <code>max</code> 而不是赋值——同一个指标可能对应多个 <code>i</code>，后来的不一定更优。</li><li>答案取 <code>max(m)</code> 而不是 <code>max(k)</code>：最后一个数的指标不一定是全场最大的。</li><li>指标落在 <code>±(10^9 + 10^5)</code>，<code>int</code> 装得下；但 <code>dp</code> 是 <code>10^5 × 10^9 = 10^14</code> 量级，必须 <code>long long</code>。</li><li>成员数组叫 <code>sort</code> 会遮蔽 <code>std::sort</code>（同 Code01 续），排序行要写全名。</li></ol>
+<p><strong>自测</strong>：<code>4</code> / <code>3 3 5 6</code> 应输出 <code>14</code>（LeetCode 样例 1：选 <code>5, 6</code> 或 <code>3, 5, 6</code> 都不行，最优是 <code>3, 6</code> 之类，最终和 14）；<code>2</code> / <code>-2 -1</code> 应输出 <code>-1</code>（全负时只取单个最大元素，本次已运行）。<code>tests.cpp</code> 里的对拍是 O(n²) 单调 dp，另加 <code>n = 10^5</code> 且 <code>nums[i] = i</code>（整个数组都平衡，答案 <code>0+1+…+(n-1)</code>）和全相同（两两不平衡，答案是单个元素）。</p>
+<p><strong>复杂度</strong>：离散化 <code>O(n log n)</code>，每个元素一次前缀最大查询 + 一次更新，<code>O(n log n)</code>；空间 <code>O(n)</code>。</p>
+<hr>
+<span id="problem-code03_cornfield" aria-hidden="true"></span><h3 id="p4">四、Code03：方伯伯的玉米田</h3>
+<p><strong>题目</strong>：长度 <code>n</code> 的数组 <code>arr</code>，每次可以选一个区间 <code>[l, r]</code> 让区间内所有数字 <code>+1</code>，最多做 <code>k</code> 次；做完之后求最长不下降子序列的长度。<code>1 ≤ n ≤ 10^4</code>，<code>1 ≤ arr[i] ≤ 5000</code>，<code>2 ≤ k ≤ 500</code>。</p>
+<p><strong>关键观察</strong>：课上的引理是<strong>所有 <code>+1</code> 操作都可以推成「对某个后缀操作」</strong>——把一个区间右端撑到 <code>n</code>，不会让任何一对元素的大小关系变坏。于是每个位置 <code>i</code> 被覆盖的次数 <code>c[i]</code> 满足 <code>c[1] ≤ c[2] ≤ … ≤ c[n] ≤ k</code>，问题变成：在「值 <code>arr[i] + c[i]</code>」和「次数 <code>c[i]</code>」这两个维度上做二维偏序的最长不下降子序列。转移是 <code>dp = 1 + max{ dp' : c' ≤ c 且 arr' + c' ≤ arr[i] + c }</code>——两个键都是前缀，正好二维树状数组求前缀最大；值域上界 <code>5000 + 500 = 5500</code>。</p>
+<p><strong>关键一步</strong>：<code>j</code> 必须从 <code>k</code> 倒序枚举到 0：</p>
+<pre><code>for (int i = 1; i &lt;= n; i++) {
+    for (int j = k; j &gt;= 0; j--) {      // 倒序！防止同一个 i 内部互相污染
+        int v = arr[i] + j;
+        int dp = max(v, j + 1) + 1;     // 二维前缀最大，次数下标是 j+1
+        update(v, j + 1, dp);
+    }
+}
+return max(MAXH, k + 1);</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ol><li>第二层必须倒序。正序时同一个 <code>i</code> 刚 <code>update</code> 进去的 <code>(v, j+1)</code> 会在更大的 <code>j</code> 处被自己查到，同一个元素被用了两次，答案虚高。</li><li>二维树状数组第二维以 <code>j+1</code> 为下标（树状数组从 1 开始），查询时也是 <code>j+1</code>，两边少加或多加 1 会差一格。</li><li>值域上界 <code>MAXH = 5500</code> 是「<code>arr</code> 最大 5000 + <code>k</code> 最大 500」；<code>update</code> 的循环条件是 <code>i &lt;= MAXH</code>，如果自测时把 <code>arr</code> 开到 5500 以上就会越界写坏内存。</li><li>树状数组初值 0、答案至少 1（空子序列 + 自己），所以 <code>return max(MAXH, k+1)</code> 不会返回 0。</li><li>这条引理是整个做法的前提，<code>tests.cpp</code> 里专门用「真按题意枚举区间操作」和「枚举不下降的次数向量」两套暴力互相验证，再一起对正解。</li><li><code>tree[5501][501]</code> 约 11 MB，必须放静态区（<code>inline static</code>），放栈上直接爆。</li></ol>
+<p><strong>自测</strong>：<code>5 2</code> / <code>1 1 1 1 1</code> 应输出 <code>5</code>（全相等，本来就整个不下降）；<code>5 2</code> / <code>1 2 3 4 5</code> 应输出 <code>5</code>（本身不下降，不用任何操作）（本次已运行）。<code>tests.cpp</code> 里还有两个边界：全部 <code>5000</code> 且 <code>k=500</code>（值顶到 <code>MAXH</code>）、严格递减数组且 <code>k=500</code>，以及 <code>n=10^4, k=500</code> 的最大数据。</p>
+<p><strong>复杂度</strong>：<code>n × k</code> 次二维树状数组操作，每次 <code>O(log MAXH · log k)</code>，约 <code>10^4 × 500 × 13 × 10</code> 次加法，实测在测试套件里能跑完；空间 <code>O(MAXH · k)</code>。</p>
+<hr>
+<h3 id="p5">五、Code04：最长理想子序列</h3>
+<p><strong>题目</strong>：<code>s</code> 只由小写字母组成，若子序列中任意相邻两字符在字母表中位次差的绝对值 <code>≤ k</code>，该子序列就是理想的，返回最长理想子序列的长度。<code>1 ≤ n ≤ 10^5</code>，<code>0 ≤ k ≤ 25</code>。</p>
+<p><strong>关键观察</strong>：值域只有 26 个字符，所以状态就是 <code>dp[v] = 以字符 v 结尾的最长理想子序列长度</code>，转移 <code>dp[v] = 1 + max{ dp[u] : |u - v| ≤ k }</code>——一个<strong>区间最大值查询</strong>，区间长度最多 <code>2k+1 ≤ 51</code>。这题用线段树当然能过，但 26 个数的 <code>for</code> 循环一样快，课上是拿它当「单点更新 + 区间查询」的入门练手，PPT 里也说「数据量太小，线段树的优势不明显」。它的价值在于把线段树的三个函数（<code>up</code> / <code>update</code> / <code>max</code>）写得最短。</p>
+<p><strong>关键一步</strong>：查询区间夹到 <code>[1, 26]</code>，查到就更新自己这一格：</p>
+<pre><code>for (char cha : s) {
+    int v = cha - 'a' + 1;
+    int p = max(std::max(v - k, 1), std::min(v + k, 26), 1, 26, 1);
+    ans = std::max(ans, p + 1);
+    update(v, p + 1, 1, 26, 1);        // 只更新单点，不需要 down
+}</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ol><li>区间必须夹到 <code>[1, 26]</code>：<code>v-k</code> 可能 ≤ 0，<code>v+k</code> 可能 > 26，不夹会让递归走进不存在的区间（<code>l &gt; r</code> 时返回 0 看似安全，但把 <code>jobl</code> 设成 0 会破坏 <code>update</code> 的 <code>l == r</code> 判断）。</li><li>单点更新不需要 <code>down</code>（没有懒标记），别照抄带懒更新的版本，否则多一个 <code>down</code> 调用反而容易写出「叶子节点也 <code>down</code>」的越界。</li><li>每个字符只更新自己的 <code>v</code> 一格，不是区间加——这题是「以谁结尾」的单点状态。</li><li>结果取 <code>ans</code>，不用 <code>max(1, 26)</code> 再取一次根（虽然两者相等，但取 <code>ans</code> 语义更清楚）。</li><li>成员数组叫 <code>max</code> 会遮蔽 <code>std::max</code>、叫 <code>mx</code> 才对（原 Java 数组名 <code>max</code>，C++ 里改成了 <code>mx</code>）。</li><li><code>k = 0</code> 时答案是「最长连续相同字符段」；<code>k = 25</code> 时整个串都理想，答案是 <code>n</code>——这两个边界 <code>tests.cpp</code> 都查了。</li></ol>
+<p><strong>自测</strong>：<code>acfgbd</code> / <code>2</code> 应输出 <code>4</code>（LeetCode 样例 1）；<code>abcd</code> / <code>3</code> 应输出 <code>4</code>（本次已运行）。<code>tests.cpp</code> 里另用一份「26 长度数组的 O(26n) dp」做独立实现，在 <code>n = 10^5</code> 上与线段树交叉验证。</p>
+<p><strong>复杂度</strong>：<code>n</code> 次线段树操作，每次 <code>O(log 26)</code>，时间 <code>O(n log 26)</code>；线段树大小 <code>(26+1)×4</code>，空间 <code>O(26)</code>。</p>
+<hr>
+<span id="problem-code05_thebakery" aria-hidden="true"></span><h3 id="p6">六、Code05：划分 k 段的最大得分</h3>
+<p><strong>题目</strong>：长度 <code>n</code> 的数组，最多分成 <code>k</code> 段不重合的连续子数组，每段的分值是段内<strong>不同数字的个数</strong>，返回能获得的最大总分。<code>1 ≤ n ≤ 35000</code>，<code>1 ≤ k ≤ 50</code>，<code>1 ≤ arr[i] ≤ n</code>。</p>
+<p><strong>关键观察</strong>：<code>dp[t][i] = 前 i 个数分 t 段的最大得分 = max{ dp[t-1][j] + distinct(j+1, i) }</code>，<code>j &lt; i</code>。<code>i</code> 从 <code>i-1</code> 推到 <code>i</code> 时，新来的 <code>arr[i]</code> 只影响「段起点 ≤ 它上次出现位置」的那些 <code>j</code>——这些段的 <code>distinct</code> 各 +1，也就是对 <code>j ∈ [pre[arr[i]], i-1]</code> 做<strong>区间加 1</strong>；然后要的是 <code>j ∈ [0, i-1]</code> 上的<strong>区间最大</strong>。「区间加 + 区间最大」是本集唯一必须用线段树懒更新的题（树状数组做不了区间加配区间最大）。线段树建在 <code>dp[t-1][0..n]</code> 上，所以范围是 <strong><code>0..n</code></strong> 而不是 <code>1..n</code>。</p>
+<p><strong>关键一步</strong>：每轮先按上一层的 <code>dp</code> 建树，再顺着扫描：</p>
+<pre><code>for (int t = 1; t &lt;= k; t++) {
+    build(0, n, 1);                       // 用 dp[0..n] 建树
+    for (int i = 1; i &lt;= n; i++) {
+        add(pre[arr[i]], i - 1, 1, 0, n, 1);   // 起点在 [上次出现, i-1] 的段多一个不同数
+        if (i &gt;= t) dp[i] = query(0, i - 1, 0, n, 1);
+        pre[arr[i]] = i;
+    }
+}
+return dp[n];</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ol><li>线段树范围是 <code>0..n</code>：要维护 <code>j = 0</code>（「前 0 个数」这个起点）。写成 <code>1..n</code> 会把 <code>dp[t-1][0] = 0</code> 弄丢，<code>t = 1</code> 那轮一开始就错。</li><li><code>pre[]</code> 每轮都要清零，它是「上一次出现位置」，跨轮复用会算错 <code>distinct</code>。</li><li><code>if (i &gt;= t)</code> 才更新 <code>dp[i]</code>：前 <code>i</code> 个数要分 <code>t</code> 段，每段至少一个元素，<code>i &lt; t</code> 不可行。</li><li>本轮里 <code>dp[i]</code> 的写入不影响本轮的查询——树是轮首建好的，本轮只对它做区间加，<code>dp[i]</code> 只是结果暂存；下一轮 <code>build</code> 才读它。这个「先建树、后逐点算」的顺序不能反。</li><li><code>dp[0]</code> 恒为 0 且每轮 <code>build</code> 时被读进去，不要在某轮里把 <code>dp[0]</code> 覆盖掉。</li><li>懒更新数组在 C++ 里改名 <code>addTag</code>（原 Java 叫 <code>add</code>，与区间加方法 <code>add()</code> 同名，C++ 类作用域不允许）。</li><li>得分最多 <code>n = 35000</code>，<code>int</code> 足够，不需要 <code>long long</code>。</li></ol>
+<p><strong>自测</strong>：<code>4 2</code> / <code>1 1 2 2</code> 应输出 <code>3</code>（分成 <code>{1,1,2}</code> 和 <code>{2}</code>，<code>2 + 1 = 3</code>）；<code>7 3</code> / <code>1 2 3 4 4 3 5</code> 应输出 <code>7</code>（分成 <code>{1,2,3}</code>、<code>{4}</code>、<code>{4,3,5}</code>，<code>3 + 1 + 3 = 7</code>）（本次已运行）。<code>tests.cpp</code> 里的对拍是 O(n³k) 的区间 DP，另加 <code>k ≥ n</code>（每元素一段，答案 <code>n</code>）、全相同数字、<code>k=1</code>（答案就是整段不同数个数）和最大数据 <code>n=35000, k=50</code>。</p>
+<p><strong>复杂度</strong>：<code>k</code> 轮，每轮 <code>build</code> 加 <code>n</code> 次区间加与区间查询，时间 <code>O(k · n log n)</code>；两条 <code>4n</code> 的线段树数组，空间 <code>O(n)</code>。</p>
+<hr>
+<span id="problem-code06_stationlocation" aria-hidden="true"></span><h3 id="p7">七、Code06：基站选址</h3>
+<p><strong>题目</strong>：<code>n</code> 个村庄排成一排，<code>dist[i]</code> 是 <code>i</code> 号村到 1 号村的距离（<code>dist[1] = 0</code>），<code>fix[i]</code> 是建站安装费，<code>range[i]</code> 是 <code>i</code> 号村的接收范围，<code>warranty[i]</code> 是没被任何基站覆盖时的赔偿费。最多选 <code>k</code> 个村庄建基站，返回「安装费 + 赔偿费」的最小总花费。<code>1 ≤ n ≤ 20000</code>，<code>1 ≤ k ≤ 100</code>，<code>dist[i] ≤ 10^9</code>，<code>fix[i] ≤ 10^4</code>，<code>range[i] ≤ 10^9</code>，<code>warranty[i] ≤ 10^4</code>。</p>
+<p><strong>关键观察</strong>：<code>dp[t][i] = 最多 t 个基站、且最右一个建在 i 时，1..i 号村的最小花费</code>，转移 <code>dp[t][i] = fix[i] + min{ dp[t-1][j] }</code>，<code>j &lt; i</code>。难的是 <code>j → i</code> 这一步<strong>谁是白付赔偿的</strong>：每个村 <code>x</code> 有一个「能覆盖它的基站位置区间」<code>[left[x], right[x]]</code>。最右基站从 <code>right[x]</code> 挪到 <code>right[x]+1</code> 的那一刻，<code>x</code> 失去服务；所以把 <code>left[x] &gt; 1</code> 的 <code>x</code> 挂到 <code>right[x]</code> 的<strong>预警列表</strong>上，扫到 <code>i</code> 时把列表里所有 <code>x</code> 的赔偿费加到「候选起点 <code>1..left[x]-1</code>」这一整段上（这些起点的值 += <code>warranty[x]</code>，因为它们既够不到 <code>x</code>，新站 <code>i</code> 也够不到）——这就是「区间加 + 区间最小」的线段树。</p>
+<p><strong>关键一步</strong>：<code>t</code> 从 <code>2</code> 枚举到 <code>k+1</code>，并补一个无穷远村庄当哨兵：</p>
+<pre><code>for (int t = 2; t &lt;= k + 1; t++) {
+    build(1, n, 1);
+    for (int i = 1; i &lt;= n; i++) {
+        if (i &gt;= t) dp[i] = std::min(dp[i], query(1, i - 1, 1, n, 1) + fix[i]);
+        for (int ei = head[i]; ei; ei = next[ei]) {
+            int uncover = to[ei];
+            if (left[uncover] &gt; 1) add(1, left[uncover] - 1, warranty[uncover], 1, n, 1);
+        }
+    }
+}
+return dp[n];</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ol><li>末尾补的「无穷远村庄」<code>n+1</code>（<code>dist = INT_MAX</code>，其余全 0）有两个作用：让「最右基站」可以放在所有真实村庄的右边，从而 <code>dp[t][n+1]</code> 表示「真实村庄最多用 t-1 个基站」——这样 <code>t</code> 从 <code>1</code> 枚举到 <code>k+1</code> 就统一覆盖了「一个基站都不建」的情形，省掉一堆边界讨论；顺带把 <code>right[i] = search(dist[i] + range[i])</code> 的二分兜住，不会返回 0。</li><li><code>right[i]</code> 要回退一格：<code>search</code> 找的是「第一个 <code>dist ≥ dist[i] + range[i]</code> 的位置」，如果那里确实更远，说明该位置建站覆盖不到 <code>i</code>，必须 <code>right[i]--</code>。</li><li><code>t = 1</code> 的初值要手算：<code>dp[i] = w + fix[i]</code>，<code>w</code> 是扫过 <code>head[i]</code> 累加起来的赔偿（「只在 <code>i</code> 建站，前面覆盖不到的村」）。</li><li><code>left[uncover] &gt; 1</code> 才加赔偿：<code>left[x] = 1</code> 表示任何位置建站都能覆盖 <code>x</code>，永远不会赔。</li><li>所有数组长度 <code>20002</code>（多出的一个就是哨兵村），线段树 <code>4 × 20002</code>；哨兵村要参与 <code>prepare()</code>，所以 <code>n</code> 必须<strong>先加 1 再调 <code>prepare</code></strong>。</li><li><code>dist[i] - range[i]</code> 可能为负（<code>range</code> 到 <code>10^9</code>），<code>search</code> 里用 <code>dist[m] &gt;= d</code> 判，负数时自然落到 1 号位置。</li><li>懒更新数组改名 <code>addTag</code>、成员数组 <code>min</code> 遮蔽 <code>std::min</code>（函数体里一律写 <code>std::min</code>）。</li></ol>
+<p><strong>自测</strong>：<code>3 2</code> / <code>1 2</code> / <code>1 1 1</code> / <code>1 1 1</code> / <code>3 3 3</code> 应输出 <code>1</code>（只在 2 号村建站，花 1，三个村都被覆盖）；<code>1 1</code> / 空行 / <code>1</code> / <code>1</code> / <code>3</code> 应输出 <code>1</code>（建站 1 块 < 赔偿 3 块）；<code>2 1</code> / <code>1</code> / <code>5 5</code> / <code>1 1</code> / <code>100 100</code> 应输出 <code>5</code>（建站一次覆盖两个村，5 < 赔偿 200）（以上本次已运行，都对）。<code>tests.cpp</code> 里的对拍是枚举基站子集，另加 <code>n=20000, k=100</code> 的最大数据。</p>
+<p><strong>复杂度</strong>：建站层数 <code>k</code>，每轮 <code>build</code> 加 <code>n</code> 次「区间加 + 区间最小查询」，时间 <code>O(k · n log n)</code>；空间 <code>O(n)</code>。</p>
+<hr>
+<h3>Java 与 C++ 的差异（只列会影响写错的）</h3>
+<table><thead><tr><th>点</th><th>说明</th></tr></thead><tbody><tr><td>成员数组与成员函数同名</td><td>Java 的方法和字段不同命名空间，可以都叫 <code>max</code> / <code>add</code>；<strong>C++ 类作用域不允许</strong>。这里 <code>max→mx</code>（Code04）、懒更新数组 <code>add→addTag</code>（Code05、Code06）、成员 <code>sort</code> 遮蔽 <code>std::sort</code>（Code01 续、Code02 里必须写 <code>std::sort</code>）、成员 <code>min/max</code> 遮蔽 <code>std::min/std::max</code>（Code04/05/06 函数体里写全名）</td></tr><tr><td>局部变量与静态方法同名</td><td>Code01 续的原 Java 局部变量 <code>sum</code> 与静态方法 <code>sum()</code> 同名，C++ 里局部变量会遮蔽成员函数直接编译不过，已改名 <code>preSum</code></td></tr><tr><td>静态大数组</td><td>全部 <code>inline static</code>（C++17）；<code>tree[5501][501]</code> 约 11 MB，必须静态区，放栈上爆栈</td></tr><tr><td>哨兵</td><td><code>Long.MIN_VALUE</code> → <code>LLONG_MIN</code>（Code02 树状数组初值）；<code>Integer.MAX_VALUE</code> → <code>INT_MAX</code>（Code06 补的无穷远村庄的 <code>dist</code>）</td></tr><tr><td>溢出</td><td>Code01 的前缀和必 <code>long long</code>（<code>10^10</code>），返回的 <code>ans</code> 是 <code>int</code>（与 Java 一致，极端数据会超，见边界 5）；Code02 的 <code>dp</code> 必 <code>long long</code>（<code>10^14</code>）；Code03 的 <code>dp ≤ n</code>、Code05 的得分 <code>≤ n</code>、Code06 的花费 <code>≤ 2×10^8</code> 都是 <code>int</code></td></tr><tr><td>输入输出</td><td>六题里 Code03、Code05、Code06 是 ACM 模式原样保留 <code>main</code>；Code06 注意 <code>dist[1]</code> 不读入（隐含 0），且读完四个数组后要把 <code>dist[++n] = INT_MAX</code></td></tr><tr><td>LeetCode 模式</td><td>Code01、Code02、Code04 保留原类名，提交时改 <code>struct Solution</code>，<code>vector&lt;int&gt;</code> 对应 <code>int[]</code>；本地 <code>main</code> 全包在 <code>#ifndef NO_MAIN</code> 里</td></tr><tr><td>多组 / 多次调用</td><td><code>tests.cpp</code> 反复调用同一个方法，所有 <code>build()</code> 必须把树状数组 / 线段树数组<strong>重新清/重建</strong>，否则上一组数据残留（LeetCode 只调一次，这个坑很难在线上发现）</td></tr><tr><td>栈空间</td><td>本集只有 Code01 的归并递归（深度 <code>log n</code>），但自测要跑到 <code>10^5</code> / <code>35000×50</code> / <code>20000×100</code>，<code>tests.cpp</code> 统一加 <code>-Wl,--stack,268435456</code></td></tr></tbody></table>
+<details>
+<summary>编译、自测与验证记录（点开）</summary>
+<ul><li>编译：七个实现 + <code>tests.cpp</code> 全部 <code>g++ -std=c++17 -O2 -Wall &quot;-Wl,--stack,268435456&quot;</code>，0 error、0 warning。（第一次编译时误给实现文件加了 <code>-DNO_MAIN</code>，链接报 <code>undefined reference to 'WinMain'</code>——因为 <code>main</code> 被 <code>#ifndef NO_MAIN</code> 掐掉了；去掉该宏后全部正常。<code>tests.cpp</code> 自己 <code>#define NO_MAIN</code>，命令行不能重复定义。）</li><li><code>tests.cpp</code> 本次实跑（耗时 2.53 s）：</li></ul>
+<p>  ```</p>
+<p>  Code01 ok</p>
+<p>  Code02 ok</p>
+<p>  Code03 ok</p>
+<p>  Code04 ok</p>
+<p>  Code05 ok</p>
+<p>  Code06 ok</p>
+<p>  all pass</p>
+<p>  ```</p>
+<p>  分组：Code01 暴力 vs 归并 vs 树状数组三方互拍 + <code>n=1</code>、<code>n=100</code> 全 0（<code>5050</code>）、全正 / 全负（<code>0</code>）、<code>n=10^5</code> 随机游走；Code02 O(n²) dp 对拍 + <code>n=10^5</code> 且 <code>nums[i]=i</code>（答案 <code>0+…+(n-1)</code>）、全相同；Code03 「真枚举区间操作」vs「枚举不下降次数向量」两套暴力先互验、再各对正解，另加全 <code>5000</code> 且 <code>k=500</code>（顶 <code>MAXH</code>）、递减数组 <code>k=500</code>、<code>n=10^4, k=500</code>；Code04 O(n²) 暴力 + 26 数组独立实现在 <code>10^5</code> 上交叉验证 + <code>k=0</code> / <code>k=25</code> 边界；Code05 O(n³k) 区间 DP + <code>k≥n</code>、全相同、<code>k=1</code>、<code>n=35000,k=50</code>；Code06 枚举基站子集 + <code>n=20000,k=100</code>。</p>
+<ul><li>demo main 本次实跑：Code01 归并版与树状数组版 LeetCode 样例均 <code>3</code>、单元素 <code>[0,0]</code> 均 <code>1</code>，两版 60 组随机交叉 0 处不一致；Code02 <code>[3,3,5,6] → 14</code>、<code>[-2,-1] → -1</code>；Code03 <code>n=5,k=2</code> 全 1 → <code>5</code>、递增 → <code>5</code>；Code04 <code>acfgbd,k=2 → 4</code>、<code>abcd,k=3 → 4</code>；Code05 <code>4 2 / 1 1 2 2 → 3</code>、<code>7 3 / 1 2 3 4 4 3 5 → 7</code>，最坏规模 <code>n=35000,k=50</code> 单跑 0.53 s 得 <code>34785</code>；Code06 三个手推小例分别 <code>1</code>、<code>1</code>、<code>5</code>，随机最坏规模 <code>n=20000,k=100</code> 单跑 0.45 s 得 <code>95203330</code>。</li><li>待核实：Code01 的 LeetCode 官方样例我第一次把 <code>n</code> 写成 5（实际 3）导致读了错位的数，修正后两个版本都得 <code>3</code>，样例本身没问题；Code04 代码里的常量 <code>n = 26</code> 同时当「字符集大小」和「线段树范围」用，功能正确但命名有点混；Code06 只跑了三个手推小例和随机最大数据，没有跑洛谷官方样例。</li></ul>
+</details>
+</div></div></body></html>

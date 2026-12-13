@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>178【挺难】莫队专题3-莫队二次离线</title><style>:root{--bg:#fff;--fg:#1f2329;--mut:#8a939f;--line:#e4e7ec;--acc:#2f5bea}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f9;color:var(--fg);font:15px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.w{max-width:880px;margin:0 auto;background:var(--bg);padding:30px 34px 70px;min-height:100vh}
+nav{display:flex;gap:16px;font-size:13px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:22px;flex-wrap:wrap}
+nav a{color:var(--acc);text-decoration:none}
+nav a:hover{text-decoration:underline}
+h1{font-size:25px;margin:0 0 8px;line-height:1.4}
+h2{font-size:19px;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:20px 0 8px}
+h4{font-size:15px;margin:16px 0 6px}
+p{margin:8px 0}
+blockquote{margin:12px 0;padding:8px 16px;border-left:3px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:0 8px 8px 0}
+blockquote p{margin:4px 0}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:3px 0}
+code{background:#f1f3f6;border-radius:4px;padding:1px 5px;font-size:13px;font-family:Consolas,"Cascadia Code",monospace}
+pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0;font-size:13px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+th{background:#f8fafc}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--acc)}
+</style><link rel="stylesheet" href="../assets/katex/katex.min.css"></head><body><div class="w"><nav><a href="../路线.html#l178">← 学习路线</a> <a href="class177.html">← 上一集</a> <a href="class179.html">下一集 →</a></nav><div class="content">
+<h2>178【挺难】莫队专题3-莫队二次离线</h2>
+<blockquote><p>视频：<a href="https://www.bilibili.com/video/BV1Emp7z9E9S">算法讲解178（B站 · 左程云）</a></p></blockquote>
+<blockquote><p><strong>适用范围</strong>：B · 蓝桥 A 组省赛·国赛 / 研究生组 — 莫队二次离线（序列分块 + 普通莫队 + 树状数组 + 根号分治），A 组国赛偏难部分</p></blockquote>
+<p><strong>本集解决什么</strong>：普通莫队每滑动一格都要 O(1) 更新答案，可有些题的「加入一个元素」本身就要查「窗口里有多少个数比它小 / 是它的因子 / 它的倍数」，单次 O(√V) 或 O(log)，乘上 O(n√n) 次移动直接爆掉。莫队二次离线把这 O(n√n) 次移动<strong>记成账</strong>：能提前算的用前缀和差掉，不能提前算的按端点位置挂成离线询问，最后扫一遍序列统一回答。本集给出两种实现：题目 1、2 用「pre/suf 前缀贡献 + 双链表任务」，题目 3、4 用「值域分块 / 因子表 + 单链表任务」。</p>
+<p><strong>先学什么</strong>：PPT 第 2 页原话：「讲解172 - 序列分块　理解本节课的基础；讲解176 - 普通莫队　理解本节课的基础；讲解108 - 树状数组　本节课题目2、题目3需要；讲解175 - 根号分治　本节课题目4需要」。对应 <a href="../notes/class172.html">172 序列分块</a>、<a href="../notes/class176.html">176 普通莫队、带修莫队</a>、<a href="../notes/class108.html">108 树状数组</a>、<a href="../notes/class175.html">175 根号分治</a>。本集是莫队专题第 3 讲：176 普通莫队·带修莫队 → 177 回滚莫队·树上莫队 → <strong>178 莫队二次离线（本节）</strong> → 179 莫队综合应用。只上过普通莫队就够看骨架，四道题各补一块工具。</p>
+<h3>题目目录</h3>
+<ul><li><a href="#p1">莫队二次离线的骨架</a></li><li><a href="#p2">Code01：P4887 区间 k1 二元组</a></li><li><a href="#p3">Code02：P5047 区间逆序对</a></li><li><a href="#p4">Code03：P5501 区间 Abbi 值</a></li><li><a href="#p5">Code04：P5398 区间倍数二元组</a></li></ul>
+<p><strong>文件索引</strong></p>
+<table><thead><tr><th>文件</th><th>原题</th><th>模式</th></tr></thead><tbody><tr><td>Code01_MoOfflineTwice1.cpp / Code01_MoOfflineTwice2.cpp</td><td><a href="https://www.luogu.com.cn/problem/P4887">P4887</a></td><td>ACM；java 版 / 作者 C++ 版</td></tr><tr><td>Code02_OfflineInversion1.cpp / Code02_OfflineInversion2.cpp</td><td><a href="https://www.luogu.com.cn/problem/P5047">P5047</a></td><td>ACM；两版逻辑相同</td></tr><tr><td>Code03_Abbi1.cpp / Code03_Abbi2.cpp</td><td><a href="https://www.luogu.com.cn/problem/P5501">P5501</a></td><td>ACM；两版逻辑相同</td></tr><tr><td>Code04_Gosick1.cpp / Code04_Gosick2.cpp</td><td><a href="https://www.luogu.com.cn/problem/P5398">P5398</a></td><td>ACM；两版逻辑相同</td></tr><tr><td>tests.cpp</td><td>—</td><td><code>#define NO_MAIN</code> 后 include 全部 8 个实现，4 题随机对拍</td></tr></tbody></table>
+<p>题1、题2、题4 的原 java 注释原话是「java实现的逻辑一定是正确的，但是本题卡常，无法通过所有测试用例」「两个版本的逻辑完全一样，C++版本可以通过所有测试」；题3 的 java 版本身可以通过。所以本集 8 个文件里，<code>*1</code> 与 <code>*2</code> 不是两种算法，只是 JAVA 版和作者 C++ 版的差别（外加输入输出方式）。</p>
+<hr>
+<h3 id="p1">一、莫队二次离线的骨架</h3>
+<p><strong>普通莫队卡在哪</strong>：窗口从 <code>[l,r]</code> 滑到 <code>[l',r']</code>，要把新增/删除的那一段逐格 <code>add</code>/<code>del</code>。每次 <code>add(x)</code> 都要回答「x 与当前窗口里每个元素配成的 (x,y) 有多少对」——如果这个查询是 O(1) 的，就是普通莫队；如果它要数「有多少个比 x 小」（树状数组 O(log)）或「有多少个是 x 的因子」（O(√V)），总代价就变成 O(n√n · 单次查询)，过不去。</p>
+<p><strong>拆账思路</strong>：把一次端点移动的代价写成两部分。</p>
+<ol><li><strong>与固定前缀/后缀的贡献</strong>：新端点 x 与 <code>[1, x-1]</code>（或 <code>[x+1, n]</code>）的配对。这部分只和 x 有关，可以一次预处理成 <code>pre[x]</code> / <code>suf[x]</code>，移动时两次查表相减，O(1)。</li><li><strong>与临时窗口段的贡献</strong>：剩下的配对挂在 x 上，记下 <code>(x, l, r, op, id)</code>，表示「扫到 x 时，把 arr[l..r] 里每个数与当前前缀的贡献乘 op 加进第 id 个询问」。</li></ol>
+<p><strong>四类移动、两张表</strong>（题目 1、2 的写法）：</p>
+<table><thead><tr><th>移动</th><th>记到哪</th><th>直接用哪个前缀和</th></tr></thead><tbody><tr><td>右端点变大 <code>winr → jobr</code></td><td><code>headl[winl-1]</code>，段 <code>[winr+1, jobr]</code>，op=-1</td><td><code>ans += pre[jobr] - pre[winr]</code></td></tr><tr><td>右端点变小</td><td><code>headl[winl-1]</code>，段 <code>[jobr+1, winr]</code>，op=+1</td><td><code>ans -= pre[winr] - pre[jobr]</code></td></tr><tr><td>左端点变小</td><td><code>headr[winr+1]</code>，段 <code>[jobl, winl-1]</code>，op=-1</td><td><code>ans += suf[jobl] - suf[winl]</code></td></tr><tr><td>左端点变大</td><td><code>headr[winr+1]</code>，段 <code>[winl, jobl-1]</code>，op=+1</td><td><code>ans -= suf[winl] - suf[jobl]</code></td></tr></tbody></table>
+<p><code>headl[x]</code> 用链式前向星串起来，扫描 <code>x = 0..n</code> 时，数据结构里正好是 <code>arr[1..x]</code>；<code>headr[x]</code> 反过来扫 <code>x = n+1..1</code>，数据结构里是 <code>arr[x..n]</code>。</p>
+<p><strong>关键一步</strong>：<code>ans[id]</code> 存的是「相对上一个询问的答案变化量」，不是答案。莫队处理完所有查询后，必须<strong>按 query 排序后的顺序</strong>做一次前缀和：</p>
+<pre><code>for (int i = 2; i &lt;= m; i++)
+    ans[query[i].id] += ans[query[i-1].id];</code></pre>
+<p><strong>题目 3、4 的变体</strong>：不再分 <code>headl</code>/<code>headr</code>，所有任务统一挂 <code>headq[x]</code>（x 取 <code>winl-1</code> 或 <code>winr</code>），扫描 <code>x = 0..n</code> 时维护「1..x 前缀」；左边界移动的段落挂到 <code>x = winr</code> 上。题4 还要按滑动长度补 <code>2 * 长度</code> 的修正（课上画图推的），题3 不用。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li><code>pre[0] = suf[n+1] = 0</code>，<code>headl[0]</code> 和 <code>headr[n+1]</code> 都会被用到，扫描循环里 <code>if (x &gt;= 1)</code> / <code>if (x &lt;= n)</code> 别漏。</li><li>前缀和的「贡献」定义必须前后统一：题1 是异或桶计数，题2 是「左边比它大的个数」，题3 是「严格小于它的个数×它 + 比它大的和」（少算了自身那份），题4 是「倍数 + 因子」（少算了自身那一对）。后两题末尾要补偿。</li><li><code>op</code> 的符号和「加进来/减出去」对应，写反了答案不会错得离谱，会错得像随机数。</li></ul>
+<p><strong>复杂度</strong>：莫队 O((n+m)√n) 次移动，每次 O(1) 记账；二次离线的总扫描长度同样是 O((n+m)√n)，单次查数据结构 O(1)（题1、2）或 O(√V) 预处理后 O(1)（题3）。总 O((n+m)√n)，比普通莫队只多一个常数。</p>
+<hr>
+<span id="problem-code01_moofflinetwice1" aria-hidden="true"></span><h3 id="p2">二、Code01：P4887 区间 k1 二元组</h3>
+<p><strong>题目</strong>：n、m ≤ 10⁵，0 ≤ arr[i]、k < 16384。位置二元组 (i,j)（i≠j）若 <code>popcount(arr[i] ^ arr[j]) == k</code> 就是一个 k1 二元组，(i,j) 与 (j,i) 算同一个。m 次查询 <code>l r</code>，问 <code>arr[l..r]</code> 里有多少个。</p>
+<p><strong>关键观察</strong>：对固定的 x，它和窗口里哪些 y 配对，只取决于「窗口里每个数出现了几次」和「哪些数 v 满足 <code>popcount(arr[x] ^ v) == k</code>」。后者可以预处理：把所有 popcount 为 k 的 14 位数装进 <code>kOneArr</code>（k=0 只有 0 一个，k=7 有 C(14,7)=3432 个；最坏 k=7 时 16384 里 3432 个）。于是「arr[x] 与窗口的配对数」= <code>Σ cnt[arr[x] ^ kOneArr[j]]</code>，一次 O(|kOneArr|)，但用前缀和 <code>pre</code> 可以把它摊成 O(1)。</p>
+<p><strong>关键一步</strong>：<code>pre[i] = pre[i-1] + cnt[arr[i]]</code>，然后<strong>再</strong>把 <code>arr[i] ^ kOneArr[j]</code> 这些桶 <code>++</code>。顺序不能反：先查 <code>cnt[arr[i]]</code> 保证只统计「i 之前」的数，不会把自己算进去（k=0 时 <code>arr[i]^0 = arr[i]</code> 就在桶里，顺序反了会把每个元素自己配一次）。</p>
+<pre><code>for (int i = 1; i &lt;= n; i++) {
+    pre[i] = pre[i-1] + cnt[arr[i]];
+    for (int j = 1; j &lt;= cntk; j++) cnt[arr[i] ^ kOneArr[j]]++;
+}</code></pre>
+<p><code>suf</code> 从右往左同理。之后跑莫队生成四类离线任务，<code>x</code> 扫两遍回答，最后按莫队顺序前缀和。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li><code>kOneArr</code> 从 1 开始存，<code>cntk=0</code>（k 取到 14 以上）时循环不进，答案恒 0；<code>k=0</code> 时只有 <code>kOneArr[1]=0</code>。</li><li>后缀扫描必须从 <code>x=n+1</code> 开始：先回答挂在 <code>n+1</code> 的任务，再 <code>if (x&lt;=n)</code> 把 <code>arr[x]</code> 加进桶。</li><li><code>cnt</code> 数组大小是 <code>1&lt;&lt;14 = 16384</code>，<code>arr[i]^kOneArr[j]</code> 两个 14 位数异或不会越界——前提是输入满足 <code>arr[i] &lt; 16384</code>。</li><li><code>ans</code> 是变化量，前缀和要用<strong>排序后</strong>的 <code>query[i]</code> 顺序，输出再按 <code>i=1..m</code> 的 <code>ans[i]</code>。</li></ol>
+<p><strong>自测</strong>：<code>4 2 1 / 1 2 3 0 / 1 4 / 2 3</code> 应输出 <code>4</code> 和 <code>1</code>（本次已运行）。<code>[1,2,3,0]</code> 里 popcount=1 的对是 (1,0)、(1,3)、(2,0)、(2,3) 四对——容易漏成 3 对，因为 <code>2^3=1</code> 常被忽略；<code>[2,3]</code> 只有 <code>2^3=1</code> 一对。</p>
+<p><strong>复杂度</strong>：预处理 <code>O(16384·14 + n·|kOneArr|)</code>；莫队与离线 <code>O((n+m)√n)</code>；空间 <code>O(n + 2^14)</code>。</p>
+<hr>
+<span id="problem-code02_offlineinversion1" aria-hidden="true"></span><h3 id="p3">三、Code02：P5047 区间逆序对</h3>
+<p><strong>题目</strong>：n、m ≤ 10⁵，0 ≤ arr[i] ≤ 10⁹。m 次查询 <code>l r</code>，问 <code>arr[l..r]</code> 的逆序对数量。</p>
+<p><strong>关键观察</strong>：往右扩展时，新元素 x 的贡献是「窗口里比 x 大的个数」；往左扩展时是「窗口里比 x 小的个数」。数「比 x 大/小」是典型的树状数组 + 值域分块：分块后「整块」用 <code>blockCnt[b]</code> 一笔带过，「块内零头」用 <code>numCnt[i]</code> 单点累加，查询 <code>O(1)</code>。</p>
+<p><strong>关键一步</strong>：先把 arr 离散化（<code>kth</code> 找 <code>&lt;= num</code> 的最后一个位置），然后</p>
+<pre><code>pre[i] = pre[i-1] + sum(cntv) - sum(arr[i]);   // 左边比它大的个数
+suf[i] = suf[i+1] + sum(arr[i] - 1);           // 右边比它小的个数</code></pre>
+<p>二次离线扫描时不再用树状数组，改用两个「加区间」函数：</p>
+<pre><code>addLeftCnt(val);   // 把 [1, val-1] 这些值的词频 +1
+addRightCnt(val);  // 把 [val+1, cntv] 这些值的词频 +1
+getCnt(val);       // blockCnt[bi[val]] + numCnt[val]</code></pre>
+<p><code>addLeftCnt</code> 加的是「比 val 小的数」——因为这一遍统计的是「段内元素作为新元素 x 时，前缀里有多少数比它小」。整段查询长度为 len 时，这一段的总贡献是 <code>Σ getCnt(arr[j])</code>，再乘 <code>op</code> 加到 <code>ans[id]</code>。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li>离散化后值域是 <code>1..cntv</code>，<code>memset(tree + 1, 0, cntv * sizeof(int))</code> 别清多也别清少；<code>add/sum</code> 的上界是 <code>cntv</code>，不是 n。</li><li><code>br[i] = min(i * blen, cntv)</code>，最后一块要截断。</li><li>逆序对是严格大于，<code>sum(arr[i]-1)</code> 才是「比它小」；写成 <code>sum(arr[i])</code> 会把相等的也算进去。</li><li>答案用 <code>long long</code>：n=10⁵ 时逆序对最多 5×10⁹，<code>int</code> 溢出。</li></ol>
+<p><strong>自测</strong>：<code>4 2 / 4 3 2 1 / 1 4 / 2 4</code> 应输出 <code>6</code> 和 <code>3</code>（本次已运行）。<code>[4,3,2,1]</code> 完全逆序是 6；<code>[3,2,1]</code> 是 3。能抓到「相等算成逆序」和「int 溢出」两类错。</p>
+<p><strong>复杂度</strong>：离散化 O(n log n)；莫队与离线 O((n+m)√n)；空间 O(n)。</p>
+<hr>
+<span id="problem-code03_abbi1" aria-hidden="true"></span><h3 id="p4">四、Code03：P5501 区间 Abbi 值</h3>
+<p><strong>题目</strong>：n、m ≤ 5×10⁵，1 ≤ arr[i] ≤ 10⁵。若数字 v 是区间第 k 小，这个位置的 Abbi 值 = v·k；区间 Abbi 值 = 所有位置之和。例 <code>[1,2,2,3] = 1·1 + 2·2 + 2·2 + 3·4 = 21</code>。m 次查询 <code>l r</code>。</p>
+<p><strong>关键观察（并列名次）</strong>：这里的「第 k 小」<strong>不是元素名次，而是「严格小于 v 的个数 + 1」</strong>——并列元素共享同一个 k。证据是 <code>[1,2,2,3]</code>：两个 2 都是 k=2（不是 2 和 3），3 的 k=4（前面三个数都比它小）；<code>[2,2]</code> 的答案则是 <code>2·1+2·1=4</code>，而不是两个 2 分别拿 k=1、k=2 得 6。<code>tests.cpp</code> 的暴力就是按「<code>#(&lt;v)+1</code>」写的，两版都对得上。</p>
+<p><strong>关键一步</strong>：往右扩展时，新元素 v 自身贡献 <code>v·(L+1)</code>（L=前缀里比它小的个数），原来的数里<strong>比 v 大的</strong>每个都因为「多了一个比它小的数」而排名 +1，所以贡献增加 <code>M</code>（M=比 v 大的数之和）；比 v 小和等于 v 的数名次都不变（k 只看严格小于）。于是</p>
+<pre><code>pre[i] = pre[i-1] + lessCnt(arr[i]) * arr[i] + moreSum(arr[i]);</code></pre>
+<p>这个 <code>pre</code> <strong>少算了 v 自己那一份</strong>：<code>ΔAbbi = v·L + v + M</code>，而 <code>pre[i]-pre[i-1] = v·L + M</code>。所以最后要一次性补回区间元素之和：</p>
+<pre><code>ans[id] += preSum[r] - preSum[l-1];</code></pre>
+<p><strong>值域分块</strong>：<code>lessCnt(x)</code> 查「< x 的个数」，<code>moreSum(x)</code> 查「> x 的和」。<code>addVal(val)</code> 把 val 计入：对 <code>bi[val]+1..bi[MAXV]</code> 的整块 <code>blockLessCnt++</code>，对本块内 <code>val+1..br[bi[val]]</code> 的点 <code>numLessCnt++</code>；<code>&gt;x</code> 的和对称地写进 <code>blockMoreSum</code> / <code>numMoreSum</code>。这样单次查询 O(1)。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li>两棵值域树状数组的上界是 <code>MAXV=100000</code>，不是 n；<code>sum(treeCnt, arr[i]-1)</code> 是「严格小于」，写 <code>arr[i]</code> 会把相等算进去。</li><li>左边界移动的离线任务挂在 <code>x = winr</code>（不是 <code>winl-1</code>），段是 <code>[jobl, winl-1]</code>；这是题目 3、4 与题目 1、2 最大的结构差别。</li><li>补偿项只在最后加<strong>一次</strong>，加在按莫队顺序做完前缀和之后；顺序反了会把补偿也前缀和掉。</li><li><code>n=5×10⁵</code>：<code>ans</code> 最大约 <code>5×10⁵ × 5×10⁵ × 10⁵</code> 的量级吗？不，单点 v·k ≤ 10⁵×5×10⁵ = 5×10¹⁰，区间和 ≤ 2.5×10¹⁶，<code>long long</code> 够用，<code>int</code> 必爆。</li></ol>
+<p><strong>自测</strong>：<code>4 3 / 1 2 2 3 / 1 4 / 1 3 / 2 3</code> 应输出 <code>21</code>、<code>9</code>、<code>4</code>（本次已运行）。第三个查询专抓「并列名次按元素序号算」的错解：错解会输出 8，正确是 <code>[2,2]</code> 两个 2 都拿 k=1，得 4。</p>
+<p><strong>复杂度</strong>：<code>pre</code> 建表 O(n log 10⁵)；莫队与离线 O((n+m)√n)；空间 O(n + 10⁵)。</p>
+<hr>
+<span id="problem-code04_gosick1" aria-hidden="true"></span><h3 id="p5">五、Code04：P5398 区间倍数二元组</h3>
+<p><strong>题目</strong>：n、m、arr[i] ≤ 5×10⁵。若 <code>arr[i]</code> 是 <code>arr[j]</code> 的倍数（≥1 倍），(i,j) 是一个倍数二元组；<strong>i≠j 时 (i,j) 与 (j,i) 算两个，i=j 时只算一个</strong>。例 <code>[2,4,2,6]</code> 有 10 个。m 次查询 <code>l r</code>。</p>
+<p><strong>关键观察</strong>：往右加一个数 v，新增的配对有三块——「前面有多少个数是 v 的倍数」（v 当第二个）、「前面有多少个数是 v 的因子」（v 当第一个）、以及 v 自己这一对（i=j）。前两块分别是 <code>xcnt[v]</code> 和 <code>Σ_{d|v} vcnt[d]</code>。因子枚举用链式前向星预存小因子：<code>addFactors(v)</code> 只存 <code>f ≤ √v</code>，另一半 <code>v/f</code> 在用时现算，这样每个数的因子表只占 O(√v)。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>pre[i] = pre[i-1] + xcnt[num];
+for (每个因子 f | num) {
+    xcnt[f]++;  if (num/f != f) xcnt[num/f]++;
+    pre[i] += vcnt[f] + (num/f != f ? vcnt[num/f] : 0);
+}
+vcnt[num]++;</code></pre>
+<p><code>pre</code> 同样少算了「自身这一对」，末尾补 <code>+(r-l+1)</code>。</p>
+<p><strong>根号分治</strong>：第二遍离线要回答「前缀 [1..x] 里有多少个数是 v 的倍数」。v 小的时候倍数太多、逐个数记不划算；v 大的时候倍数少。取 <code>LIMIT=100</code>：</p>
+<ul><li>所有数都把「自己的因子」记进 <code>xcnt</code>（小因子一侧）；</li><li>只有 <code>num &gt; LIMIT</code> 的数，才把 <code>num, 2num, 3num, … ≤ maxv</code> 这些倍数逐个 <code>xcnt++</code>（每个数 O(maxv/num) ≤ O(maxv/100)）；</li><li><code>num ≤ LIMIT</code> 的倍数那一侧，留到第三遍用<strong>前缀和</strong>补：对每个 <code>v = 1..LIMIT</code>，扫一遍数组得到 <code>vcnt[i]=v 出现次数</code>、<code>xcnt[i]=v 的倍数出现次数</code>，对每条离线任务加 <code>op · vcnt[x] · (xcnt[r] - xcnt[l-1])</code>。</li></ul>
+<p><strong>左边界修正</strong>：题4 的左边界滑动除了 <code>pre</code> 差分，还要按滑动长度补 <code>2 * 长度</code>（课上画图推的结论）：</p>
+<pre><code>ans -= pre[winl-1] - pre[jobl-1] + 2 * (winl - jobl);   // 左边界往左扩
+ans += pre[jobl-1] - pre[winl-1] + 2 * (jobl - winl);   // 左边界往右缩</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ol><li><code>headf[num] == 0</code> 才建因子表；<code>f=1</code> 和 <code>f=num</code> 都要正确处理（<code>num=1</code> 时只有因子 1，<code>other==f</code> 不能重复加）。</li><li>因子表 <code>nextf/fac</code> 各 5×10⁶，<code>headf</code> 5×10⁵，静态区约 40MB；这是全局/静态数组，不占 1MB 运行栈。</li><li><code>xcnt</code> 在第二、三遍被复用，进入第三遍前每个 v 都要 <code>vcnt[0]=xcnt[0]=0</code> 再重新做前缀。</li><li>第三遍用的是<strong>全部</strong>离线任务（<code>cntq</code> 条），不是只属于某个 x 的；每条任务都按 <code>(x,l,r,op,id)</code> 存了五元组，直接遍历即可。</li><li>答案上界约 n² = 2.5×10¹¹，<code>long long</code>。</li></ol>
+<p><strong>自测</strong>：<code>4 1 / 2 4 2 6 / 1 4</code> 应输出 <code>10</code>（本次已运行）。枚举：i=j 四个；<code>4</code> 被 <code>2</code> 整除两次方向各一；<code>6</code> 被两个 <code>2</code> 整除各一次；<code>2</code> 与 <code>2</code> 互相整除两方向两次——共 4+2+2+2=10。漏 <code>i=j</code> 得 6，把双向算成单向得 8。</p>
+<p><strong>复杂度</strong>：因子表均摊 O(√V)；第二遍离线 O(n√n + Σ maxv/num) 约 O(n√n)；第三遍 O(LIMIT·n + m·LIMIT)；莫队 O((n+m)√n)。总 O((n+m)√n)，空间 O(n + V)。</p>
+<hr>
+<h3>Java 与 C++ 的差异（只列会影响写错的）</h3>
+<table><thead><tr><th>点</th><th>说明</th></tr></thead><tbody><tr><td>静态数组</td><td><code>inline static int head[MAXN]</code>；本集数组都在静态区，不进栈，<code>-Wl,--stack</code> 只是保险</td></tr><tr><td>数组清零</td><td><code>Arrays.fill(cnt, 0)</code> → <code>memset(cnt, 0, sizeof(cnt))</code>；只清一段时 <code>memset(tree + 1, 0, cntv * sizeof(int))</code></td></tr><tr><td>区间排序</td><td><code>Arrays.sort(query, 1, m+1, cmp)</code> → <code>sort(query + 1, query + m + 1, QueryCmp)</code>，比较器写成 <code>static bool QueryCmp(const Query&amp;, const Query&amp;)</code></td></tr><tr><td>long 运算</td><td><code>v * k</code> 这种乘法先 <code>1LL *</code>，否则 int 中间结果先溢出；<code>ans</code> 全部 <code>long long</code></td></tr><tr><td>离散化</td><td>Java 用 <code>Arrays.binarySearch</code> 的变体，C++ 手写 <code>kth</code>（找 <code>&lt;= num</code> 的最后一个位置），语义必须一致</td></tr><tr><td>输入输出</td><td>题1、2、4 卡常：java 用 <code>FastReader</code>，C++ 版用 <code>cin</code>（关同步）；题3 java 也能过</td></tr><tr><td>类名</td><td>原 <code>Solution</code>/<code>Main</code> → <code>struct CodeNN_Name</code>，放 LeetCode/洛谷时改回 <code>Main</code></td></tr></tbody></table>
+<p>数据范围：题1 <code>n,m ≤ 10⁵</code>、值域 <code>&lt; 16384</code>；题2 <code>n,m ≤ 10⁵</code>、<code>arr ≤ 10⁹</code>；题3 <code>n,m ≤ 5×10⁵</code>、<code>arr ≤ 10⁵</code>；题4 <code>n,m,arr ≤ 5×10⁵</code>。</p>
+<details>
+<summary>编译、自测与验证记录（点开）</summary>
+<ul><li>编译：8 个实现加 <code>g++ -std=c++17 -O2 -Wall</code>，全部 0 error、0 warning。</li><li><code>tests.cpp</code> 加 <code>-Wl,--stack,268435456</code> 编译，本次实跑 <code>pass=400 fail=0</code>、<code>all pass</code>（4 题 × 2 版 × 随机轮数：题1 60 轮、题2 60 轮、题3 40 轮、题4 40 轮，共约 13.7s）。</li><li>各题 demo 本次实跑（两个版本输出一致）：</li></ul>
+<p>  - 题1：<code>4 2 1 / 1 2 3 0 / 1 4 / 2 3</code> → <code>4</code>、<code>1</code>；</p>
+<p>  - 题2：<code>4 2 / 4 3 2 1 / 1 4 / 2 4</code> → <code>6</code>、<code>3</code>；</p>
+<p>  - 题3：<code>4 3 / 1 2 2 3 / 1 4 / 1 3 / 2 3</code> → <code>21</code>、<code>9</code>、<code>4</code>；</p>
+<p>  - 题4：<code>4 1 / 2 4 2 6 / 1 4</code> → <code>10</code>。</p>
+<ul><li>中等规模交叉验证：题4 随机 <code>n=3000</code>、<code>arr ≤ 5×10⁵</code>、单次全区间查询，两版都输出 <code>3169</code>，一致（只验两版一致，未与暴力对拍）。</li><li>题3 的暴力在 <code>tests.cpp</code> 里按「<code>#(&lt;v)+1</code>」定义写，题目示例 <code>[1,2,2,3]=21</code> 与 <code>[2,2]=4</code> 都吻合。</li></ul>
+</details>
+<p><strong>待核实</strong>：</p>
+<ol><li>题1/2/3/4 的洛谷中文题名只按源注释的 P 号与题面描述写，未逐条核对洛谷页面标题。</li><li>题3「第 k 小」的并列约定是按代码行为与 <code>[2,2]=4</code> 反推的（k = 严格小于的个数 + 1），若洛谷题面另有明文表述，以题面为准。</li><li>题4 左边界 <code>2 * 滑动长度</code> 的修正推导来自视频图解，笔记只记结论与代码位置，未独立重推。</li></ol>
+</div></div></body></html>

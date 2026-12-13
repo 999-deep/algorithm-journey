@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>141【扩展】中国剩余定理及其扩展</title><style>:root{--bg:#fff;--fg:#1f2329;--mut:#8a939f;--line:#e4e7ec;--acc:#2f5bea}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f9;color:var(--fg);font:15px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.w{max-width:880px;margin:0 auto;background:var(--bg);padding:30px 34px 70px;min-height:100vh}
+nav{display:flex;gap:16px;font-size:13px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:22px;flex-wrap:wrap}
+nav a{color:var(--acc);text-decoration:none}
+nav a:hover{text-decoration:underline}
+h1{font-size:25px;margin:0 0 8px;line-height:1.4}
+h2{font-size:19px;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:20px 0 8px}
+h4{font-size:15px;margin:16px 0 6px}
+p{margin:8px 0}
+blockquote{margin:12px 0;padding:8px 16px;border-left:3px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:0 8px 8px 0}
+blockquote p{margin:4px 0}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:3px 0}
+code{background:#f1f3f6;border-radius:4px;padding:1px 5px;font-size:13px;font-family:Consolas,"Cascadia Code",monospace}
+pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0;font-size:13px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+th{background:#f8fafc}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--acc)}
+</style><link rel="stylesheet" href="../assets/katex/katex.min.css"></head><body><div class="w"><nav><a href="../路线.html#l141">← 学习路线</a> <a href="class140.html">← 上一集</a> <a href="class142.html">下一集 →</a></nav><div class="content">
+<h2>141【扩展】中国剩余定理及其扩展</h2>
+<blockquote><p>视频：<a href="https://www.bilibili.com/video/BV17JHEebEGC">算法讲解141（B站 · 左程云）</a></p></blockquote>
+<blockquote><p><strong>适用范围</strong>：C · ACM 省选 / 金牌 — 数论（中国剩余定理 / 扩展中国剩余定理），省选级，蓝桥和机试都用不到</p></blockquote>
+<p><strong>本集解决什么</strong>：把一堆同余方程 <code>x ≡ r[i] (mod m[i])</code> 合并成一个。模数两两互质时用 CRT 的构造法一次算完；模数任意（甚至不互质）时用 EXCRT 逐条合并，顺手判无解。最后两道题练的是同一件事：把「恰好归零」「至少多 c」这类条件翻译成同余式。</p>
+<p><strong>先学什么</strong>：PPT 第 1 页原话列了四条——「讲解041 - 同余原理，加减乘的同余」「讲解099 - 逆元和除法同余，逆元的意义，除法同余」「讲解139 - 裴蜀定理和扩展欧几里得算法，扩展欧几里得算法详解，扩展欧几里得算法求逆元」「讲解140 - 扩展欧几里得和二元一次不定方程，分析解如何变化的数学工具」。其中 <a href="../notes/class139.html">139 裴蜀定理和扩展欧几里得算法</a>、<a href="../notes/class140.html">140 扩展欧几里得和二元一次不定方程</a> 是硬前置：本集两个模板里的 <code>exgcd</code> 和「通解 = 特解 + 步长·k」都直接来自这两集。041、099 的笔记页尚未生成，只能按 PPT 标注理解，<strong>待核实</strong>它们的具体集号页面是否另行补建。</p>
+<h3>题目目录</h3>
+<ul><li><a href="#p1">中国剩余定理模版（P1495）</a></li><li><a href="#p2">扩展中国剩余定理模版（P4777）</a></li><li><a href="#p3">猜数字（P3868）</a></li><li><a href="#p4">屠龙勇士（P4774）</a></li></ul>
+<p><strong>文件</strong>：每题一个实现文件——Code01_CRT.cpp、Code02_EXCRT.cpp、Code03_GuessNumber.cpp、Code04_DragonSlayer.cpp；对拍在 tests.cpp。</p>
+<hr>
+<span id="problem-code01_crt" aria-hidden="true"></span><h3 id="p1">一、Code01：中国剩余定理模版（P1495）</h3>
+<p><strong>关键观察</strong>：要凑的那个 <code>x</code> 可以拆成 <code>x = c1 + c2 + ... + cn</code>，让第 i 项只对第 i 条方程负责：<code>ci % m[i] = r[i]</code>，而对别的模数 <code>ci % m[j] = 0 (j != i)</code>。这样相加之后每条方程自动成立。<code>ai = lcm / m[i]</code> 天生就是所有 <code>m[j] (j != i)</code> 的倍数，正好满足「对别人隐身」；再乘上 <code>ai</code> 在 <code>% m[i]</code> 下的逆元，就能把余数从 1 调成 <code>r[i]</code>。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>ai = lcm / m[i];
+exgcd(ai, m[i]);                                   // 得到 ai 的逆元 x
+ci = multiply(r[i], multiply(ai, x, lcm), lcm);     // ci 只负责第 i 条
+ans = (ans + ci) % lcm;</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ol><li><code>ai</code>、<code>r[i]</code> 都可能到 <code>10^18</code> 量级，<code>ai * x</code> 直接乘会溢出 <code>long long</code>，必须用龟速乘 <code>multiply</code>。</li><li>扩欧返回的逆元 <code>x</code> 可能是负数，<code>multiply</code> 开头 <code>(a % mod + mod) % mod</code> 这一层不能省。</li><li>互质是逆元存在的前提：<code>gcd(ai, m[i]) != 1</code> 时扩欧给出的 <code>x</code> 不是逆元，构造直接失效。这个模板只适用于题面保证互质的数据。</li><li>全部 <code>r[i] = 0</code> 时模板返回 <code>0</code>，而题目要「最小正数解」，严格说应为 <code>lcm</code>。洛谷 P1495 的数据是否会出现全 0 未核对，<strong>待核实</strong>；稳妥写法在返回前补 <code>if (ans == 0) ans = lcm;</code>。</li><li>原 Java 用 <code>StreamTokenizer.nval</code>（double）读整数，超过 <code>2^53</code> 会丢精度；C++ 版改 <code>scanf(&quot;%lld&quot;)</code>。</li></ol>
+<p><strong>自测</strong>：</p>
+<pre><code>3
+3 1
+5 1
+7 2</code></pre>
+<p>应输出 <code>16</code>（本次已运行；16 % 3 = 1，16 % 5 = 1，16 % 7 = 2）。故意把逆元乘反、或漏掉龟速乘的取模，这条会给出不满足某条方程的错解。</p>
+<p><strong>复杂度</strong>：<code>n</code> 次扩欧 + <code>2n</code> 次龟速乘，<code>O(n (log m + log lcm))</code> 时间；<code>O(n)</code> 空间。</p>
+<span id="problem-code02_excrt" aria-hidden="true"></span><h3 id="p2">二、Code02：扩展中国剩余定理模版（P4777）</h3>
+<p><strong>关键观察</strong>：不再要求互质，改成一条一条合并。维护「前 i 条方程的全部解恰好是 <code>ans = lcm * x + tail</code>」，其中 <code>lcm</code> 是前 i 个模数的最小公倍数、<code>tail</code> 是最小非负特解。加入下一条 <code>ans = m[i] * y + r[i]</code> 时，两式相减得到二元一次不定方程 <code>lcm * x + m[i] * y = r[i] - tail</code>，用扩欧解它，再把 <code>x</code> 的通解代回去，状态又变回同样的形状。</p>
+<p><strong>状态与不变量</strong>：<code>(lcm, tail)</code> 表示 <code>ans ≡ tail (mod lcm)</code>，且 <code>0 &lt;= tail &lt; lcm</code>。初始 <code>(1, 0)</code> 表示「所有整数都满足」；每合并一条方程，<code>lcm</code> 变成 <code>lcm * (b/d)</code>，<code>tail</code> 变成 <code>(tail + lcm * x0) % lcm'</code>。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>b = m[i];
+c = ((r[i] - tail) % b + b) % b;
+exgcd(lcm, b);                       // d = gcd(lcm, b)，x 是 lcm 的系数
+if (c % d != 0) return -1;           // 无整数解
+x0 = multiply(x, c / d, b / d);      // 最小非负特解，模 b/d 而不是 b
+tmp = lcm * (b / d);
+tail = (tail + multiply(x0, lcm, tmp)) % tmp;
+lcm = tmp;</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ol><li><code>c</code> 必须先归一到 <code>[0, b)</code>。C++ 的 <code>%</code> 向零截断，<code>(r[i] - tail)</code> 为负时直接取模仍是负数。</li><li><code>x0</code> 取 <code>% (b/d)</code>：通解步长是 <code>b/d</code>，用 <code>b</code> 会漏掉一部分解。</li><li><code>tail</code> 更新后必须 <code>% tmp</code>，否则它会涨到 <code>lcm</code> 以上，下一轮的 <code>c</code> 全错。</li><li>无解输出 <code>-1</code>，别输出 <code>0</code>。</li><li><code>lcm * (b/d)</code> 依赖题面「所有模数的最小公倍数 ≤ 10^18」这一约束；换成更大的数据要上 <code>__int128</code>。</li><li>余数 <code>r[i]</code> 可以大于等于 <code>m[i]</code>，公式本身能处理，但 <code>c</code> 的归一化不能省。</li></ol>
+<p><strong>自测</strong>：</p>
+<pre><code>3
+3 1
+5 1
+7 2</code></pre>
+<p>应输出 <code>16</code>（本次已运行，与 Code01 交叉验证）。</p>
+<p>再测一组不互质且矛盾的数据：</p>
+<pre><code>2
+2 0
+4 1</code></pre>
+<p>应输出 <code>-1</code>（本次已运行）。这条专抓「忘了判 <code>c % d != 0</code>」——漏判时程序会给出一个只满足第一条方程的假解。</p>
+<p><strong>复杂度</strong>：每条方程一次扩欧 + 两次龟速乘，<code>O(n log C)</code>，<code>C ≤ 10^18</code>；<code>O(n)</code> 空间。</p>
+<span id="problem-code03_guessnumber" aria-hidden="true"></span><h3 id="p3">三、Code03：猜数字（P3868）</h3>
+<p><strong>关键观察</strong>：题面条件 <code>m[i] | (x - r[i])</code> 与 <code>x ≡ r[i] (mod m[i])</code> 完全等价，唯一的新东西是 <code>r[i]</code> 可以为负。负余数在模意义下本来就合法（<code>-1 ≡ m-1</code>），所以读入后先统一搬进 <code>[0, m[i])</code>，剩下的就是模板。题面保证 <code>m[]</code> 两两互质，因此 <code>crt</code> 和 <code>excrt</code> 都能解；文件里两版都保留，<code>main</code> 调 <code>excrt</code>。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>for (int i = 1; i &lt;= n; i++)
+    r[i] = (r[i] % m[i] + m[i]) % m[i];
+printf(&quot;%lld\n&quot;, Code03_GuessNumber::excrt(n));</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ol><li>输入顺序是<strong>先一整行 <code>r[]</code>，再一整行 <code>m[]</code></strong>，不是每行一对；读错直接全错。</li><li>负余数只归一化一次。在 <code>excrt</code> 内部再补加一次 <code>m</code> 会破坏 <code>c ∈ [0, b)</code> 的前提。</li><li><code>m[i] = 1</code> 合法：<code>b/d = 1</code>，<code>multiply(..., 1)</code> 返回 0，方程恒成立，模板不用特判。</li><li>所有 <code>r[i]</code> 归一化后全 0 时，<code>excrt</code> 返回 0；题目要最小正数解，这种数据是否出现<strong>待核实</strong>。</li><li>结果类型是 <code>long long</code>，<code>m[]</code> 乘积可到 <code>10^18</code>，别用 <code>int</code>。</li></ol>
+<p><strong>自测</strong>：</p>
+<pre><code>3
+1 1 2
+3 5 7</code></pre>
+<p>应输出 <code>16</code>（本次已运行）。</p>
+<p>再测负余数：</p>
+<pre><code>1
+-1
+3</code></pre>
+<p>应输出 <code>2</code>（本次已运行，<code>-1 ≡ 2 (mod 3)</code>）。这条能抓到「忘了把负余数搬正」——不搬时会输出 <code>-1</code>。</p>
+<p><strong>复杂度</strong>：<code>n ≤ 10</code>，一次合并一条，<code>O(n log max m)</code>，可忽略。</p>
+<span id="problem-code04_dragonslayer" aria-hidden="true"></span><h3 id="p4">四、Code04：屠龙勇士（P4774）</h3>
+<p><strong>关键观察</strong>：整道题分两段，第一段和 <code>ans</code> 完全无关——选哪把剑只看当前血量和剑的集合，所以先用一棵有序表把每只龙对应的 <code>attack[i]</code> 定下来，同时算出 <code>mx = max ceil(hp[i] / attack[i])</code>。第二段才是同余：砍 <code>ans</code> 下、恢复 <code>k</code> 轮后恰好归零，即</p>
+<pre><code>ans * attack[i] = hp[i] + k * recovery[i]</code></pre>
+<p>对 <code>recovery[i]</code> 取模，<code>k</code> 项消失，得到 <code>attack[i] * ans ≡ hp[i] (mod recovery[i])</code>——系数不是 1 的同余方程组，合并方式和 EXCRT 一样，只是把 <code>lcm</code> 换成 <code>attack[i] * lcm</code>。</p>
+<p><strong>状态与不变量</strong>：外层是有序表里「还剩哪些剑、各几把」；内层仍是 <code>(lcm, tail)</code>，表示已合并方程的全部解为 <code>ans ≡ tail (mod lcm)</code>。最后还多一个约束 <code>ans &gt;= mx</code>，它不来自同余，而来自「恢复次数 <code>k</code> 必须非负」。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>a = multiply(attack[i], lcm, recovery[i]);       // 系数 attack[i]*lcm，先取模防溢出
+b = recovery[i];
+c = (long long)(((( __int128)hp[i] - (__int128)attack[i] * tail) % b + b) % b);
+exgcd(a, b);
+if (c % d != 0) return -1;
+x0 = multiply(x, c / d, b / d);
+tmp = lcm * (b / d);
+tail = (tail + multiply(x0, lcm, tmp)) % tmp;
+lcm = tmp;</code></pre>
+<p>解完之后把解抬到 <code>&gt;= mx</code>：</p>
+<pre><code>if (tail &gt;= mx) ans = tail;
+else ans = (mx - tail + lcm - 1) / lcm * lcm + tail;</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ol><li>选剑必须用<strong>原始血量</strong>，<code>hp[i] %= recovery[i]</code> 要放在选完剑之后；顺序反了会选错剑。</li><li><code>reward[i]</code> 的剑要等这一只龙选完再入表，否则会提前用到还没到手的剑。</li><li>剑用掉后计数减到 0 必须删键，否则下一次 <code>floorKey</code> 会取到一把已经不在的剑。C++ 的对应写法是 <code>upper_bound(hp[i])</code> 回退一步；回退不了（<code>it == begin()</code>）才取 <code>begin()</code>。</li><li><code>attack[i] * tail</code> 在 <code>long long</code> 上可能溢出。原 Java 直接乘，C++ 版改用 <code>__int128</code> 取余，数学结果不变。</li><li>原 Java 的局部变量叫 <code>max</code>，C++ 里会遮蔽 <code>std::max</code>，移植时改名 <code>mx</code>，语义不变。</li><li><code>recovery[i] = 1</code> 时 <code>multiply(..., 1)</code> 返回 0、<code>exgcd(0, 1)</code> 得 <code>d = 1</code>，模板仍然正确，不用特判。</li><li>多组数据之间 <code>sorted</code> 要清空（<code>allocate</code> 开头做了 <code>sorted.clear()</code>）。</li><li><code>mx</code> 是「把所有龙打到 ≤ 0 所需打击次数的最大值」；漏掉 <code>ans &gt;= mx</code> 会把恢复次数算成负数，答案偏小。</li></ol>
+<p><strong>自测</strong>：</p>
+<pre><code>1
+1 1
+5
+3
+1
+2</code></pre>
+<p>即 <code>n = 1, m = 1, hp = 5, recovery = 3, reward = 1, init = 2</code>，应输出 <code>4</code>（本次已运行）。手算：<code>2 * ans ≡ 5 ≡ 2 (mod 3)</code> 得 <code>ans ≡ 1 (mod 3)</code>；又 <code>ans &gt;= ceil(5/2) = 3</code>，最小合法值是 4。</p>
+<p>再测无解：</p>
+<pre><code>1
+1 1
+1
+2
+1
+2</code></pre>
+<p>即 <code>hp = 1, recovery = 2, attack = 2</code>，应输出 <code>-1</code>（本次已运行）。<code>2 * ans ≡ 1 (mod 2)</code> 左边恒为偶数，无解；漏判 <code>c % d</code> 会输出一个假答案。</p>
+<p><strong>复杂度</strong>：选剑 <code>O((n + m) log m)</code>；合并方程 <code>O(n log C)</code>，<code>C ≤ 10^18</code>；空间 <code>O(n + m)</code>。</p>
+<h3>Java 与 C++ 的差异（只列会影响写错的）</h3>
+<table><thead><tr><th>点</th><th>说明</th></tr></thead><tbody><tr><td>类名</td><td>原 Java 的 <code>public class CodeXX</code> 改成 <code>struct CodeXX</code>，提交时统一改 <code>Main</code></td></tr><tr><td>类内静态数组</td><td><code>inline static long long m[MAXN]</code>，C++17 免类外定义</td></tr><tr><td><code>TreeMap&lt;Long, Integer&gt;</code></td><td>换 <code>std::map&lt;long long, int&gt;</code>；<code>floorKey(x)</code> = <code>upper_bound(x)</code> 回退一步，<code>firstKey()</code> = <code>begin()</code></td></tr><tr><td><code>Math.max</code> 与局部变量 <code>max</code></td><td>局部变量 <code>max</code> 会遮蔽 <code>std::max</code>，屠龙勇士里改名 <code>mx</code></td></tr><tr><td>读入</td><td>Java 的 <code>StreamTokenizer.nval</code> 是 double，大整数会丢精度；C++ 用 <code>scanf(&quot;%lld&quot;)</code> / <code>cin</code> 直接读 <code>long long</code></td></tr><tr><td>负余数</td><td>两边 <code>%</code> 都向零截断，都必须 <code>(x % m + m) % m</code></td></tr><tr><td>溢出</td><td>龟速乘 <code>multiply</code> 全程取模；屠龙勇士的 <code>attack[i] * tail</code> 用 <code>__int128</code> 兜底</td></tr><tr><td>多组数据</td><td>C++ 静态数组不会自动清零，该清的 <code>head/cnt/dist/update/enter/sorted</code> 一个都不能漏</td></tr></tbody></table>
+<p>数据范围：P1495 的 <code>n ≤ 10</code>、模数积 <code>≤ 10^18</code>；P4777 的 <code>n ≤ 10^5</code>、<code>m[i] ≤ 10^12</code>、最小公倍数 <code>≤ 10^18</code>；P3868 的 <code>n ≤ 10</code>、<code>|r[i]| ≤ 10^9</code>、<code>m[i] ≤ 6×10^3</code>；P4774 的数组规模见题面，本实现按 <code>MAXN = 100001</code> 开。</p>
+<details>
+<summary>编译、自测与验证记录（点开）</summary>
+<ul><li>编译：四个实现文件逐个 <code>g++ -std=c++17 -O2 -Wall</code>，全部 0 error、0 warning；<code>tests.cpp</code> 加 <code>-Wl,--stack,268435456</code> 后同样 0 error、0 warning。</li><li>demo main 本次实跑：</li></ul>
+<p>  - Code01 输入 <code>3 / 3 1 / 5 1 / 7 2</code> → <code>16</code>；</p>
+<p>  - Code02 同一输入 → <code>16</code>；输入 <code>2 / 2 0 / 4 1</code> → <code>-1</code>；</p>
+<p>  - Code03 输入 <code>3 / 1 1 2 / 3 5 7</code> → <code>16</code>；输入 <code>1 / -1 / 3</code> → <code>2</code>；</p>
+<p>  - Code04 输入 <code>1 / 1 1 / 5 / 3 / 1 / 2</code> → <code>4</code>；输入 <code>1 / 1 1 / 1 / 2 / 1 / 2</code> → <code>-1</code>。</p>
+<ul><li><code>tests.cpp</code> 本次实跑输出：</li></ul>
+<pre><code>crt ok
+excrt ok
+guessnumber ok
+dragon ok (solvable=1854, unsolvable=2146)
+multiply ok
+big-lcm ok (1999999732000008946)
+big-excrt ok
+scale ok
+cross ok
+all pass</code></pre>
+<ul><li>对拍覆盖：CRT 3000 组互质小素数 vs 枚举；EXCRT 3000 组任意模数（含矛盾系统）vs 枚举；猜数字 3000 组含负余数；屠龙勇士 4000 组 vs 独立 <code>multiset</code> 模拟；龟速乘 2000 组 vs <code>__int128</code>；另有 <code>lcm ≈ 2×10^18</code>、非互质大数、<code>n = 10^5</code> 规模边界和 CRT/EXCRT 交叉验证。</li><li>待核实：PPT 前置 041、099 的笔记页不存在；P1495 / P3868 是否允许「全 0 余数」导致答案为 0，未查题面数据。</li></ul>
+</details>
+</div></div></body></html>

@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>018【入门】二叉树遍历的非递归实现和复杂度分析</title><style>:root{--bg:#fff;--fg:#1f2329;--mut:#8a939f;--line:#e4e7ec;--acc:#2f5bea}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f9;color:var(--fg);font:15px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.w{max-width:880px;margin:0 auto;background:var(--bg);padding:30px 34px 70px;min-height:100vh}
+nav{display:flex;gap:16px;font-size:13px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:22px;flex-wrap:wrap}
+nav a{color:var(--acc);text-decoration:none}
+nav a:hover{text-decoration:underline}
+h1{font-size:25px;margin:0 0 8px;line-height:1.4}
+h2{font-size:19px;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:20px 0 8px}
+h4{font-size:15px;margin:16px 0 6px}
+p{margin:8px 0}
+blockquote{margin:12px 0;padding:8px 16px;border-left:3px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:0 8px 8px 0}
+blockquote p{margin:4px 0}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:3px 0}
+code{background:#f1f3f6;border-radius:4px;padding:1px 5px;font-size:13px;font-family:Consolas,"Cascadia Code",monospace}
+pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0;font-size:13px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+th{background:#f8fafc}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--acc)}
+</style><link rel="stylesheet" href="../assets/katex/katex.min.css"></head><body><div class="w"><nav><a href="../路线.html#l018">← 学习路线</a> <a href="class017.html">← 上一集</a> <a href="class019.html">下一集 →</a></nav><div class="content">
+<h2>018【入门】二叉树遍历的非递归实现和复杂度分析</h2>
+<blockquote><p>视频：<a href="https://www.bilibili.com/video/BV15P411t7e2">算法讲解018（B站 · 左程云）</a></p></blockquote>
+<blockquote><p><strong>适用范围</strong>：A · 考研机试 / 蓝桥 B 组省赛 — 语言、链表、栈队列、二叉树、排序、位运算、递归、前缀和一类的基础课，机试和蓝桥 B 组都直接考</p></blockquote>
+<p><strong>本集解决什么</strong>：把递归版三序遍历里藏在系统调用栈里的「回溯」搬到显式栈上——先序、中序各用一个栈；后序先给两栈版（好写，但要多 O(n) 空间收集全部节点），再给一栈版（用「上一次打印的节点」当进度游标）。最后统一分析：四版时间都是 O(n)，空间除两栈版外都是 O(h)。</p>
+<p><strong>先学什么</strong>：PPT 第 1 页原话是「前置知识：二叉树、先序、中序、后序、栈」，并注明「建议：不要跳过」。二叉树和三种序见 <a href="../notes/class017.html">017 二叉树及其三种序的递归实现</a>，栈的基础见 <a href="../notes/class015.html">015 栈的入门题目-最小栈</a> 与 <a href="../notes/class016.html">016 双端队列-双链表和固定数组实现</a>。</p>
+<h3>题目目录</h3>
+<ul><li><a href="#p1">先序遍历：弹出即打印，右先压、左后压</a></li><li><a href="#p2">中序遍历：一路向左，弹栈打印再转右</a></li><li><a href="#p3">后序遍历（两个栈）：根右左的逆序</a></li><li><a href="#p4">后序遍历（一个栈）：用 h 记住上一次打印</a></li><li><a href="#p5">四版对照与复杂度</a></li></ul>
+<p><strong>文件</strong>：四组遍历的打印版和 LeetCode 返回数组版都在 BinaryTreeTraversalIteration.cpp，对拍在 tests.cpp。</p>
+<p>原题链接（均为 LeetCode 中文站，已核对可访问）：先序 <a href="https://leetcode.cn/problems/binary-tree-preorder-traversal/">144</a>、中序 <a href="https://leetcode.cn/problems/binary-tree-inorder-traversal/">94</a>、后序 <a href="https://leetcode.cn/problems/binary-tree-postorder-traversal/">145</a>。提交时外层 <code>struct</code> 改名 <code>Solution</code>，后序两个版本都改成 <code>postorderTraversal</code>，二选一。</p>
+<hr>
+<span id="problem-binarytreetraversaliteration" aria-hidden="true"></span><h3 id="p1">一、先序遍历：弹出即打印，右先压、左后压</h3>
+<p><strong>关键观察</strong>：先序是「根、左、右」。栈后进先出，所以弹出一个节点后<strong>先把右孩子压进去、再把左孩子压进去</strong>，下一轮弹出的就是左孩子。打印时机是「弹出」，因为弹出顺序就是访问顺序。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>st.push(head);
+while (!st.empty()) {
+    head = st.top(); st.pop();
+    cout &lt;&lt; head-&gt;val &lt;&lt; &quot; &quot;;                // 弹出即打印
+    if (head-&gt;right) st.push(head-&gt;right);   // 先压右
+    if (head-&gt;left)  st.push(head-&gt;left);    // 后压左
+}</code></pre>
+<p><strong>状态与不变量</strong>：栈里是「已经知道、但还没访问」的节点。它们都是当前已访问路径上各节点的兄弟方向待访问节点，数量随树高线性增长，所以最坏 O(h)，不是 O(n)。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>两个 <code>if</code> 顺序反了，弹出顺序变成「根、右、左」——7 节点树上会输出 <code>1 3 7 6 2 5 4</code>，不是先序。</li><li>空树必须单独判：空栈上 <code>top()</code> 是未定义行为。本实现整段包在 <code>if (head != nullptr)</code> 里，空树不输出任何字符（连换行也没有）。</li><li>Java 的 <code>pop()</code> 返回元素，C++ 的 <code>pop()</code> 返回 <code>void</code>，所有 <code>head = stack.pop()</code> 都要拆成 <code>top()</code> + <code>pop()</code>。</li></ul>
+<p><strong>自测</strong>：7 节点树 → <code>1 2 4 5 3 6 7</code>（本次已运行）。抓「压栈顺序反了」和「忘了判空树」。</p>
+<p><strong>复杂度</strong>：时间 O(n)，每节点入栈一次、出栈一次；额外空间 O(h)。</p>
+<hr>
+<h3 id="p2">二、中序遍历：一路向左，弹栈打印再转右</h3>
+<p><strong>关键观察</strong>：中序是「左、根、右」，不能弹出即打印——刚压进去的根还没轮到。做法是<strong>沿左链一路压到空</strong>，此时栈顶是「左边已经到底」的那个节点；弹栈打印它，然后立刻转它的右子树，重复。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>while (!st.empty() || head != nullptr) {
+    if (head != nullptr) {          // 还有左链可下
+        st.push(head);
+        head = head-&gt;left;
+    } else {                        // 左到底了，弹一个打印，转右
+        head = st.top(); st.pop();
+        cout &lt;&lt; head-&gt;val &lt;&lt; &quot; &quot;;
+        head = head-&gt;right;
+    }
+}</code></pre>
+<p><strong>状态与不变量</strong>：栈自底向上是「根到当前节点路径上、左子树已处理完但自己还没打印」的祖先链；<code>head</code> 是正在下探的位置，可以为空。</p>
+<p>循环条件两个缺一不可：</p>
+<table><thead><tr><th>条件</th><th>少了它会怎样</th></tr></thead><tbody><tr><td><code>head != nullptr</code></td><td>左链还没压完就退出，漏掉整棵左子树</td></tr><tr><td><code>!st.empty()</code></td><td>最后一个节点转右后 <code>head</code> 为空，栈里还有祖先没打印，却提前结束</td></tr></tbody></table>
+<p><strong>边界与易错</strong>：</p>
+<ul><li><code>else</code> 分支里漏 <code>head = head-&gt;right</code> → 死循环：打印完自己，<code>head</code> 还指着它，下一轮又压回去。</li><li>打印位置挪到 <code>st.push(head)</code> 之前，就变成先序。</li><li>本实现外层也套了 <code>if (head != nullptr)</code>，空树直接跳过；即使不套，循环条件一开始也不成立，同样安全。</li></ul>
+<p><strong>自测</strong>：7 节点树 → <code>4 2 5 1 6 3 7</code>（本次已运行）。抓「漏转右」的死循环——真跑会卡住而不是输出错序列；再抓「打印位置错」。</p>
+<p><strong>复杂度</strong>：时间 O(n)，每节点压一次、弹一次，<code>head</code> 沿左链和右链总共下行 n 次；额外空间 O(h)。</p>
+<hr>
+<h3 id="p3">三、后序遍历（两个栈）：根右左的逆序</h3>
+<p><strong>关键观察</strong>：后序是「左、右、根」，先序是「根、左、右」。把先序的压栈顺序改成<strong>先左后右</strong>，弹出顺序就变成「根、右、左」；把这个序列整体倒过来，正好是「左、右、根」。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>st.push(head);
+while (!st.empty()) {
+    head = st.top(); st.pop();
+    collect.push(head);                     // 不打印，先收集
+    if (head-&gt;left)  st.push(head-&gt;left);   // 先左
+    if (head-&gt;right) st.push(head-&gt;right);  // 后右
+}
+while (!collect.empty()) {                  // 统一倒序输出
+    cout &lt;&lt; collect.top()-&gt;val &lt;&lt; &quot; &quot;;
+    collect.pop();
+}</code></pre>
+<p><strong>两次反转别数错</strong>：压栈顺序决定弹栈顺序（得到根右左），<code>collect</code> 再倒一次（得到左右根）。所以两处压栈与先序<strong>相反</strong>，而输出循环必须等 <code>st</code> 全空后单独跑。</p>
+<p><strong>状态与不变量</strong>：<code>st</code> 里是待处理节点，规模 O(h)；<code>collect</code> 按「根右左」的顺序压入，全部处理完后它的栈顶是整棵树最左下的节点——正是后序第一个。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>边弹边打，退化成「根右左」：7 节点树会输出 <code>1 3 7 6 2 5 4</code>。</li><li><code>collect</code> 装下全部 n 个节点，这是它额外空间 O(n) 的原因，也是 PPT 说「好写但是不推荐」的原因。</li><li>空树整段不执行，不输出任何字符。</li></ul>
+<p><strong>自测</strong>：7 节点树 → <code>4 5 2 6 7 3 1</code>（本次已运行）。抓「collect 忘了倒序」。</p>
+<p><strong>复杂度</strong>：时间 O(n)，每节点在 <code>st</code> 和 <code>collect</code> 各进出一次；额外空间 O(n)（<code>collect</code>），其中 <code>st</code> 本身只有 O(h)。</p>
+<hr>
+<h3 id="p4">四、后序遍历（一个栈）：用 h 记住上一次打印</h3>
+<p><strong>关键观察</strong>：只用一个栈时，栈顶节点只有三种处境：刚被父节点压进来（左子树还没走）、刚从<strong>左子树</strong>回来、刚从<strong>右子树</strong>回来。后序要左右都完事才打印，所以需要知道「上一步是谁」。</p>
+<p>原注释把 <code>h</code> 的语义写死了：<strong>没打印过任何节点时，<code>h</code> 是头节点；一旦打印过，<code>h</code> 就是上一次打印的节点。</strong></p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>st.push(h);
+while (!st.empty()) {
+    TreeNode *cur = st.top();                        // 只看不弹
+    if (cur-&gt;left &amp;&amp; h != cur-&gt;left &amp;&amp; h != cur-&gt;right) {
+        st.push(cur-&gt;left);                          // 左子树没处理过
+    } else if (cur-&gt;right &amp;&amp; h != cur-&gt;right) {
+        st.push(cur-&gt;right);                         // 左完了，右没处理过
+    } else {
+        cout &lt;&lt; cur-&gt;val &lt;&lt; &quot; &quot;;                     // 左右都完事
+        h = st.top(); st.pop();
+    }
+}</code></pre>
+<p><strong>三个分支怎么读</strong>：</p>
+<table><thead><tr><th>处境</th><th><code>h</code> 是谁</th><th>命中分支</th></tr></thead><tbody><tr><td>刚下来，左子树没走</td><td>父节点（最初是 head）</td><td>第 1 个：压左</td></tr><tr><td>从左子树回来</td><td><code>cur-&gt;left</code></td><td>第 1 个不成立 → 第 2 个：压右</td></tr><tr><td>从右子树回来</td><td><code>cur-&gt;right</code></td><td>前两个都不成立 → 打印</td></tr></tbody></table>
+<p><code>h != cur-&gt;left &amp;&amp; h != cur-&gt;right</code> 问的是「上一次打印的是不是我的孩子」：是左孩子说明左完了，是右孩子说明右也完了。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li><strong><code>h</code> 的初值不能给 <code>nullptr</code></strong>，这条最容易想当然。第二个条件里有 <code>h != cur-&gt;right</code>，当 <code>cur-&gt;right == nullptr</code> 时它退化成 <code>h != nullptr</code>；同理第一个条件里的 <code>h != cur-&gt;right</code> 也为假。于是「根有左孩子、没有右孩子」时会被误判成「右子树已回来」，直接打印根、跳过左子树。本次用临时探针对拍：<code>h = nullptr</code> 版在 6230 棵树上错了 2985 棵，最小反例是「根 2 + 左孩子 4」，正确输出 <code>4 2</code>，nullptr 版只输出 <code>2</code>。原实现给 <code>h = head</code>，根不可能是自己的孩子，哨兵成立。</li><li>打印后 <code>h</code> 取的是<strong>弹出的那个栈顶</strong>：<code>h = st.top(); st.pop();</code>。C++ 的 <code>pop()</code> 不返回值，不能写 <code>h = st.pop()</code>。</li><li>三个分支必须是 <code>if / else if / else</code> 链。写成并列 <code>if</code>，右孩子会被重复压栈。</li><li>每轮只 <code>top()</code> 不 <code>pop()</code>，决定打印才弹；提前 <code>pop()</code> 会让 <code>cur</code> 悬空。</li></ol>
+<p><strong>自测</strong>：7 节点树 → <code>4 5 2 6 7 3 1</code>（本次已运行）。再补一个两节点树「1 带左孩子 2」应为 <code>2 1</code>——这条专抓 <code>h</code> 初值给 <code>nullptr</code> 的错（会输出 <code>1</code>）。</p>
+<p><strong>复杂度</strong>：时间 O(n)，每节点压一次、弹一次，每轮判定 O(1)；额外空间 O(h)，比两栈版省掉整个 <code>collect</code>。</p>
+<hr>
+<h3 id="p5">五、四版对照与复杂度</h3>
+<p><strong>关键观察</strong>：四版的差别只在两件事——打印发生在什么时候（弹出即打 / 弹栈时打 / 收集后倒序 / 左右都完事才打），以及为此要多花多少空间；时间都是 O(n)，空间只有两栈版的 <code>collect</code> 破例到 O(n)。</p>
+<p><strong>关键一步</strong>：对照时先按"打印时机"给四版排队，再逐版数栈的进出次数；空间只看有没有一个容器装下全部 n 个节点——<code>collect</code> 是唯一一个，所以只有它 O(n)。</p>
+<p><strong>边界与易错</strong>：别把 O(h) 当成常量——递归版的 h 在系统栈上会爆，迭代版在堆上只受内存限制；两栈版好写但额外空间确实是 O(n)，PPT 也明说不推荐。Morris 这一节只提了一句，本集没实现。</p>
+<table><thead><tr><th>版本</th><th>打印时机</th><th>栈个数</th><th>额外空间</th><th>关键写法</th></tr></thead><tbody><tr><td>先序</td><td>弹出即打印</td><td>1</td><td>O(h)</td><td>先压右、后压左</td></tr><tr><td>中序</td><td>弹栈时打印</td><td>1</td><td>O(h)</td><td>一路向左，打印后转右</td></tr><tr><td>后序·两栈</td><td>收集后倒序</td><td>2</td><td>O(n)</td><td>先左后右压，<code>collect</code> 倒序</td></tr><tr><td>后序·一栈</td><td>左右都完事才打印</td><td>1</td><td>O(h)</td><td><code>h</code> = 上一次打印的节点</td></tr></tbody></table>
+<p><strong>时间为什么都是 O(n)</strong>：PPT 原话是「递归和非递归都是每个节点遇到有限几次，当然 O(n)」。逐版数：先序每节点入/出栈各 1 次；中序每节点压 1 次、弹 1 次，指针沿树下行总计 n 次；两栈版每节点在两个栈里各进出 1 次；一栈版每节点压 1 次、弹 1 次，每轮判定常数次。</p>
+<p><strong>空间为什么是 O(h)</strong>：PPT 原话是「递归和非递归都需要二叉树高度 h 的空间来保存路径，方便回到上级去」。差别只在放在哪：递归放系统调用栈（会爆），迭代放堆上的 <code>std::stack</code>（只受内存限制）。两栈版是唯一例外，<code>collect</code> 要装全部节点，所以 O(n)。</p>
+<p><strong>PPT 还点了一句</strong>：存在时间 O(n)、额外空间 O(1) 的遍历——Morris 遍历，比较难也比较冷门，放在【扩展】课。它的思路正是借用叶子空着的右指针当「回上级」的路，从而不需要这段路径空间。</p>
+<hr>
+<h3>Java 与 C++ 的差异（只列会影响写错的）</h3>
+<table><thead><tr><th>点</th><th>说明</th></tr></thead><tbody><tr><td><code>Stack</code></td><td><code>Stack&lt;TreeNode&gt;</code> → <code>std::stack&lt;TreeNode*&gt;</code>；<code>isEmpty()</code> → <code>empty()</code>；<code>pop()</code> 返回 <code>void</code>，必须 <code>top()</code> + <code>pop()</code>，原 Java 的 <code>head = stack.pop()</code> 要拆两行</td></tr><tr><td>集合</td><td><code>List&lt;Integer&gt;</code> / <code>ans.add(x)</code> → <code>vector&lt;int&gt;</code> / <code>ans.push_back(x)</code></td></tr><tr><td>指针判空</td><td><code>null</code> → <code>nullptr</code>；<code>TreeNode</code> 构造里显式 <code>left(nullptr), right(nullptr)</code>，否则野指针</td></tr><tr><td>打印格式</td><td>每个值后一个空格、最后换行；空树<strong>不输出任何字符</strong>（连换行都没有），tests 按整串比对</td></tr><tr><td>多版本命名</td><td>原 Java 两个后序用不同函数名（<code>postorderTraversalTwoStacks</code> / <code>...OneStack</code>）；提交 LeetCode 时都改成 <code>postorderTraversal</code>，二选一</td></tr><tr><td>提交</td><td>外层 <code>struct</code> 改名 <code>Solution</code>，删掉四个打印版和 <code>main</code>，只留返回 <code>vector&lt;int&gt;</code> 的函数</td></tr></tbody></table>
+<details>
+<summary>编译、自测与验证记录（点开）</summary>
+<ul><li>编译：<code>g++ -std=c++17 -O2 -Wall cpp/class018/BinaryTreeTraversalIteration.cpp</code>，0 error、0 warning；<code>tests.cpp</code> 同样 0 error、0 warning。</li><li>demo main 本次实跑输出：先序 <code>1 2 4 5 3 6 7</code>、中序 <code>4 2 5 1 6 3 7</code>、后序两栈 <code>4 5 2 6 7 3 1</code>、后序一栈 <code>4 5 2 6 7 3 1</code>。</li><li><code>tests.cpp</code> 本次实跑：<code>all pass</code>。检查项：空树八个接口全空（打印版连换行都没有）；单节点；样例树逐项；3000 轮 0~12 节点随机树，四个打印版按输出字符串比对、四个返回版按数组比对，参考实现是独立递归版；200000 左链 / 右链；200000 随机大树（长度、两版后序一致、中序与后序多重集合相同）。</li><li>额外验证（临时探针，未入库）：把一栈后序的 <code>h</code> 初值改成 <code>nullptr</code> 后与正确版对拍 6230 棵树，2985 棵不一致；最小反例「根 2 + 左孩子 4」输出 <code>2</code> 而非 <code>4 2</code>，确认 <code>h</code> 必须用非空哨兵起步。</li><li>深度说明：本集全为迭代实现，不涉及递归爆栈；200000 节点链本次实跑通过。</li></ul>
+</details>
+</div></div></body></html>

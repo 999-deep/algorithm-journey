@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>151【扩展】有序表专题4-笛卡尔树、Treap树</title><style>:root{--bg:#fff;--fg:#1f2329;--mut:#8a939f;--line:#e4e7ec;--acc:#2f5bea}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f9;color:var(--fg);font:15px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.w{max-width:880px;margin:0 auto;background:var(--bg);padding:30px 34px 70px;min-height:100vh}
+nav{display:flex;gap:16px;font-size:13px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:22px;flex-wrap:wrap}
+nav a{color:var(--acc);text-decoration:none}
+nav a:hover{text-decoration:underline}
+h1{font-size:25px;margin:0 0 8px;line-height:1.4}
+h2{font-size:19px;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:20px 0 8px}
+h4{font-size:15px;margin:16px 0 6px}
+p{margin:8px 0}
+blockquote{margin:12px 0;padding:8px 16px;border-left:3px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:0 8px 8px 0}
+blockquote p{margin:4px 0}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:3px 0}
+code{background:#f1f3f6;border-radius:4px;padding:1px 5px;font-size:13px;font-family:Consolas,"Cascadia Code",monospace}
+pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0;font-size:13px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+th{background:#f8fafc}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--acc)}
+</style><link rel="stylesheet" href="../assets/katex/katex.min.css"></head><body><div class="w"><nav><a href="../路线.html#l151">← 学习路线</a> <a href="class150.html">← 上一集</a> <a href="class152.html">下一集 →</a></nav><div class="content">
+<h2>151【扩展】有序表专题4-笛卡尔树、Treap树</h2>
+<blockquote><p>视频：<a href="https://www.bilibili.com/video/BV16eUFY8EXH">算法讲解151（B站 · 左程云）</a></p></blockquote>
+<blockquote><p><strong>适用范围</strong>：C · ACM 省选 / 金牌 — 有序表全家（AVL、跳表、替罪羊、Treap、Splay），省选级，蓝桥和机试都用不到</p></blockquote>
+<p><strong>本集解决什么</strong>：两条线。第一条是<strong>笛卡尔树</strong>——把「数组 + 单调栈」<code>O(n)</code> 变成一棵同时满足「下标是 BST、值是堆」的树，之后区间最值、按最值分治、树形 DP 全部搬到树上做；本集用四道题演示它当工具的四种用法。第二条是<strong>旋转 Treap</strong>——<code>key</code> 满足 BST、<code>priority</code> 满足大根堆的随机平衡树，六种有序表操作期望 <code>O(log n)</code>。最后一道砖块消除是「把期望/总和线性拆到每个位置」的补充题，不依赖树。</p>
+<p><strong>先学什么</strong>：PPT 第 1 页原话是「前置知识：讲解044-前缀树  整个专题的要求」。044 是专题总前置；本集真正要带的是「搜索二叉树的中序有序」和「堆的性质」，<a href="../notes/class150.html">150 替罪羊树</a> 里的「中序拍平重建」也在这里反复出现。专题顺序：148 AVL → 149 跳表 → 150 替罪羊 → <strong>151 笛卡尔树、Treap（本节）</strong> → <a href="../notes/class152.html">152 FHQ Treap</a> → 153 Splay。</p>
+<h3>题目目录</h3>
+<ul><li><a href="#p1">笛卡尔树模版：P5854</a></li><li><a href="#p2">Treap 普通平衡树：P3369</a></li><li><a href="#p3">树的序：P1377</a></li><li><a href="#p4">序列计数：CF1748E</a></li><li><a href="#p5">表格填数：P6453</a></li><li><a href="#p6">砖块消除：AGC028B</a></li><li><a href="#p7">FollowUp：Treap 加强版 P6136</a></li></ul>
+<p><strong>文件</strong>：</p>
+<ul><li>Code01：Code01_DescartesTree1.cpp（Java 转写）、Code01_DescartesTree2.cpp（原 C++ 参考稿启用）</li><li>Code02：Code02_Treap1.cpp（Java 转写）、Code02_Treap2.cpp（原 C++ 参考稿启用）</li><li>Code03：Code03_TreeOrder.cpp</li><li>Code04：Code04_CountingProblem.cpp</li><li>Code05：Code05_Periodni.cpp</li><li>Code06：Code06_RemovingBlocks.cpp</li><li>FollowUp：FollowUp1.cpp（Java 转写）、FollowUp2.cpp（原 C++ 参考稿启用）</li><li>对拍：tests.cpp</li></ul>
+<p><code>Code01_DescartesTree2</code>、<code>Code02_Treap2</code>、<code>FollowUp2</code> 三个文件顶部保留了作者原稿（整段 <code>//</code> 注释），下面再把同一套逻辑写成可编译的 <code>struct</code>，所以每个文件既能对着原稿看，也能直接跑。</p>
+<hr>
+<span id="problem-code01_descartestree1" aria-hidden="true"></span><h3 id="p1">一、Code01：笛卡尔树模版（P5854）</h3>
+<p><strong>关键观察</strong>：笛卡尔树要同时满足两件事——<strong>中序遍历是 <code>1..n</code> 的下标顺序</strong>，<strong>每个节点的值 ≤ 两个孩子的值</strong>（小根）。只要数组确定，这棵树唯一：根是全局最小值，左右递归。但递归建树是 <code>O(n log n)</code> 甚至 <code>O(n^2)</code>，而单调栈可以一次扫描完成，因为<strong>栈里存的恰好是当前「右链」</strong>——从根一路往右走的那条链，它们的下标递增、值也单调不减。</p>
+<p><strong>关键一步</strong>：新来下标 <code>i</code>，从栈顶往下弹掉所有 <code>arr[stack[pos]] &gt; arr[i]</code> 的节点，弹完得到 <code>pos</code>：</p>
+<pre><code>if (pos &gt; 0) right[stack[pos]] = i;   // i 成为栈顶的右孩子
+if (pos &lt; top) left[i] = stack[pos + 1]; // 被弹出来的那棵子树挂到 i 左边
+stack[++pos] = i;                      // i 自己入栈，仍维持单调
+top = pos;</code></pre>
+<p>弹栈时 <code>i</code> 比它们都小，所以 <code>i</code> 必须当它们的祖先；而它们在原树里是一条右链，挂到 <code>i</code> 的左子树后中序关系正好不乱。<code>pos &gt; 0</code> 说明还有比 <code>i</code> 更小或相等的祖先，<code>i</code> 接它的右孩子。</p>
+<p><strong>为什么弹栈用 <code>&gt;</code> 而不是 <code>&gt;=</code></strong>：相等值不弹，前一个相等值会留在栈里当后一个的祖先，中序里「先出现」的那个就在左边。这个细节在 Code04 决定「最左端最大值」时是必须的；本模板只要求小根堆，<code>&gt;=</code> 也能建出合法树，但两份代码统一成 <code>&gt;</code>，别混。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>答案是 <code>i * (left[i] + 1)</code> 的异或和，<code>i * (...) </code> 最大约 <code>1e7 * 1e7 = 1e14</code>，必须转 <code>long long</code> 再异或。</li><li><code>n</code> 可达 <code>10^7</code>，<code>MAXN = 10000001</code>，四个 <code>int</code> 数组约 160MB，开在全局；不要用 <code>vector</code> 反复扩容。</li><li>多组数据/对拍时 <code>left</code>、<code>right</code> 必须重新清零，否则旧孩子会串进新树。</li><li>建树是迭代的，不会爆栈；但 <code>n = 1</code> 时 <code>left[1] = right[1] = 0</code>，输出 <code>1 1</code>。</li><li>严格递增数组建出右链，严格递减建出左链，高度都是 <code>n</code>——笛卡尔树不保证平衡，它只保证结构唯一。</li></ul>
+<p><strong>自测</strong>：<code>5</code> + <code>3 1 4 5 2</code>，两个版本都应输出 <code>22 3</code>（本次已运行）。这个例子同时含「弹两个」「挂左孩子」「覆盖右孩子」三种动作。<code>tests.cpp</code> 另外用 300 组随机小数组和「区间最左最小值递归建树」逐节点对拍，并检查 <code>1e6</code>、<code>1e7</code> 规模下的中序与堆性质。</p>
+<p><strong>复杂度</strong>：建树 <code>O(n)</code>（每个下标入栈、出栈各一次），空间 <code>O(n)</code>。</p>
+<hr>
+<span id="problem-code02_treap1" aria-hidden="true"></span><h3 id="p2">二、Code02：Treap 实现普通平衡树（P3369）</h3>
+<p><strong>关键观察</strong>：Treap = BST + 堆。<code>key</code> 按搜索树组织，<code>priority</code> 按大根堆组织，而 <code>priority</code> 是插入时随机给的，所以树形等价于「按随机优先级建的笛卡尔树」，期望高度 <code>O(log n)</code>。它和替罪羊树的区别是：替罪羊树失衡后拍平重建，Treap 用<strong>旋转</strong>在回溯路上把优先级不满足的地方就地修好。</p>
+<p><strong>关键一步</strong>：插入和删除都写成「返回新子树根」的递归。插入在回溯时最多转一次（新节点只会让一条边的堆序坏掉，转完即好）；删除更巧——要删的节点有两个孩子时，<strong>把优先级大的孩子转上来</strong>，再递归到那一侧删自己：</p>
+<pre><code>if (priority[left[i]] &gt;= priority[right[i]]) {
+    i = rightRotate(i);
+    right[i] = remove(right[i], num);
+} else {
+    i = leftRotate(i);
+    left[i] = remove(left[i], num);
+}</code></pre>
+<p>转上来后 <code>i</code> 下沉，被删的 key 一定在 <code>i</code> 的新的右（或左）子树里，递归继续，直到落到叶子或单孩子，直接摘掉。</p>
+<p><strong>为什么有词频</strong>：重复 key 不新开节点，<code>count[i]++</code>；<code>size[i] = size[左] + size[右] + count[i]</code> 记的是<strong>数字个数</strong>，所以排名、第 k 小都把重复算多次。删除时 <code>count &gt; 1</code> 只减词频，不动物理结构。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>删除入口必须先用 <code>rank(num) != rank(num + 1)</code> 判断存在；否则递归会一路走到空节点再访问 <code>key[0]</code>。<code>num + 1</code> 在 <code>|x| ≤ 10^7</code> 的题面内不会溢出。</li><li>前驱/后继递归到空返回 <code>INT_MIN / INT_MAX</code>，然后 <code>max/min</code> 合并，不存在时自然把哨兵传上来。</li><li><code>index</code> 往右走要减 <code>size[left[i]] + count[i]</code>，漏 <code>count</code> 会在重复 key 上错位。</li><li>插入后判堆序用 <code>priority[left[i]] &gt; priority[i]</code>，两个孩子同时违反是不可能的（父优先级只可能低于其中一个），按左、右顺序判即可。</li><li>优先级用 <code>double</code> 的 <code>rand() / RAND_MAX</code>，精度足够；<code>srand(time(0))</code> 只调一次。</li><li>两个版本逐行同逻辑：<code>*1</code> 是 Java 命名转写，<code>*2</code> 顶部多一段原 C++ 参考稿；提交时任选其一，把结构体名改成 <code>Main</code>。</li></ul>
+<p><strong>自测</strong>：P3369 官方样例（10 次操作）两个版本都输出 <code>106465 / 84185 / 492737</code>（本次已运行）。<code>tests.cpp</code> 用 <code>multiset</code> 对拍六种操作各 4000 步小值域 + 各 10 万步大值域，并检查「BST 中序有序、堆序成立、<code>size</code> 自洽」。</p>
+<p><strong>复杂度</strong>：单次操作期望 <code>O(log n)</code>，最坏 <code>O(n)</code> 但概率极低；空间 <code>O(n)</code>，<code>MAXN = 100001</code>。</p>
+<hr>
+<span id="problem-code03_treeorder" aria-hidden="true"></span><h3 id="p3">三、Code03：树的序（P1377）</h3>
+<p><strong>关键观察</strong>：同一棵 BST 可以对应很多插入序列，但<strong>根必须先于所有节点插入</strong>，且左子树的插入顺序和右子树互不干扰。所以「字典序最小」就是：根取能当根的最小值，然后递归左、右——也就是这棵树的<strong>先序遍历</strong>。问题转成「不知道树，怎么拿到先序」。</p>
+<p><strong>关键一步</strong>：输入是 <code>1..n</code> 的排列，令 <code>arr[值] = 插入时刻</code>。<strong>按「值」当下标</strong>建小根笛卡尔树（堆序 = 插入时刻）：根是插入最早的值，也就是原 BST 的根；左段是比它小的值、右段是比它大的值，递归正好还原 BST 的形状。建完先序遍历，输出的值序列就是答案：</p>
+<pre><code>cin &gt;&gt; v; arr[v] = i;   // 下标是值，存的是时刻
+build();                 // 小根：时刻早的在上
+pre();                   // 先序
+for (int i = 1; i &lt;= n; i++) cout &lt;&lt; arr[i] &lt;&lt; &quot; &quot;;</code></pre>
+<p><code>pre()</code> 是<strong>迭代</strong>先序：显式栈，先压右孩子再压左孩子，弹出即访问；访问时把值写回 <code>arr[++i]</code>，覆盖掉已经用完的「时刻」。<code>n = 10^5</code> 的链用递归也能过，但迭代写法统一防爆栈。</p>
+<p><strong>为什么先序是最小</strong>：先序保证父在子前（满足插入约束）；任意合法插入序里，根必须最早出现，而根是整段最小值；固定根之后，左右两段的相对顺序不能交错影响结构，取各自最小即整体最小。归纳即得先序。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li><code>arr</code> 一身二用：先存时刻、后被先序结果覆盖，所以 <code>pre</code> 之后不能再拿它查时刻。</li><li><code>stack</code> 也一身二用：<code>build</code> 用完里面是右链，<code>pre</code> 直接从 <code>stack[1]</code>（根）开始弹，不能先清空。</li><li>输入保证是 <code>1..n</code> 的排列；若不是排列，<code>arr[值]</code> 的下标会越界，题目不会这么给。</li><li>建树用 <code>&gt;</code> 弹栈，相等值本题不出现；输出末尾空格不影响判题。</li><li><code>pre</code> 里 <code>size</code> 是栈指针，不是树的大小，别和 Code02 的 <code>size[]</code> 混淆。</li></ul>
+<p><strong>自测</strong>：输入 <code>5</code> + <code>5 4 3 2 1</code>（降序插入，树是一条左链），输出 <code>5 4 3 2 1</code>（本次已运行）——最小合法序就是按值从大到小，因为根是 5。<code>tests.cpp</code> 会按输出的序列重建 BST，和原树比对形状结构，并用小规模枚举确认字典序最小。</p>
+<p><strong>复杂度</strong>：建树、先序都 <code>O(n)</code>，空间 <code>O(n)</code>。</p>
+<hr>
+<span id="problem-code04_countingproblem" aria-hidden="true"></span><h3 id="p4">四、Code04：序列计数（CF1748E）</h3>
+<p><strong>关键观察</strong>：「任意子范围的最左端最大值位置都相同」这句话等价于：<strong>A 和 B 的最左最大笛卡尔树完全相同</strong>。因为树根就是整段的最左最大值位置，递归到左右子段又是同样的问题。于是问题变成：给每个位置选一个 <code>1..m</code> 的值，使得按「最左最大」建的树形状不变，问方案数。</p>
+<p><strong>关键一步</strong>：对 A 建<strong>大根</strong>笛卡尔树，弹栈条件用 <code>&lt;</code>（相等不弹），这样相同最大值里靠左的那个留在栈里当祖先，正好是「最左」。然后树形 DP：</p>
+<ul><li><code>dp[u][j]</code>：子树 <code>u</code> 内所有位置取值都 <code>≤ j</code>、且保持这棵树形状的方案数。</li><li>空节点 <code>dp[0][j] = 1</code>（没有位置，怎么限制都是 1 种）。</li><li><code>u</code> 自己取 <code>j</code> 时，左子树必须 <code>&lt; j</code>（否则左孩子会和 <code>u</code> 抢「最左最大」），右子树可以 <code>≤ j</code>（相等最大值仍在 <code>u</code>，因为 <code>u</code> 在左边）：</li></ul>
+<pre><code>dp[u][j] = dp[u][j-1] + dp[left[u]][j-1] * dp[right[u]][j];</code></pre>
+<p>前缀和形式省掉一维枚举，答案 <code>dp[root][m]</code>。</p>
+<p><strong>为什么表要动态开</strong>：<code>n, m</code> 各自可达 <code>2*10^5</code>，但 <code>n*m ≤ 10^6</code>。固定开 <code>dp[2e5][2e5]</code> 是 160GB，必须按当前 <code>n, m</code> 开 <code>vector&lt;vector&lt;int&gt;&gt;(n+1, vector&lt;int&gt;(m+1))</code>，总格子数受 <code>n*m</code> 约束；<code>MAXN = 1000001</code> 只给 <code>arr/left/right/stack/tmp</code> 用。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>弹栈必须用 <code>&lt;</code>，相等值不弹；改成 <code>&lt;=</code> 会把「最左」变成「最右」，DP 的左右限制也跟着错。</li><li><code>dp[0][j]</code> 对 <code>j = 0..m</code> 全为 1，不只是 <code>dp[0][0]</code>。</li><li><code>dp[u][j]</code> 的循环从 <code>j = 1</code> 开始，<code>dp[u][0] = 0</code>（非空子树不可能所有值 <code>≤ 0</code>）。</li><li>乘积要 <code>long long</code> 再取模；<code>tmp[j]</code> 先算乘积、再前缀和，顺序别反。</li><li>多测：每轮 <code>left/right</code> 清零，<code>dp</code> 每轮新建；<code>stack</code> 每轮从 <code>top = 0</code> 重建。</li><li>根是 <code>stack[1]</code>（全局最大值，最少被弹到栈底），不是 <code>1</code>。</li></ul>
+<p><strong>自测</strong>：<code>3 2</code> + <code>1 2 1</code> 输出 <code>2</code>（本次已运行）：B 可为 <code>[1,2,1]</code> 或 <code>[1,2,2]</code>，右孩子允许等于根。<code>tests.cpp</code> 枚举所有 B、逐子区间比较「最左最大值位置」，对拍随机小数据；大样例 <code>n = 2*10^5, m = 5</code> 实跑得 <code>30416619</code>（与对拍程序一致）。</p>
+<p><strong>复杂度</strong>：建树 <code>O(n)</code>；DP 每节点 <code>O(m)</code>，共 <code>O(nm)</code>；空间 <code>O(nm + n)</code>。</p>
+<hr>
+<span id="problem-code05_periodni" aria-hidden="true"></span><h3 id="p5">五、Code05：表格填数（P6453）</h3>
+<p><strong>关键观察</strong>：柱状图区域按「最矮的柱子」切成三块：整段最低的若干整行（横跨整个区间）、它左边的子柱状图、右边的子柱状图——这正是<strong>小根笛卡尔树</strong>。每个节点 <code>u</code> 负责高度区间 <code>(arr[fa], arr[u]]</code> 上、宽度为 <code>size[u]</code> 的那一片；这一片里任意两行都连通、任意两列也都连通，所以在这里放数字只需满足「不同行、不同列」。</p>
+<p><strong>关键一步</strong>：先合并左右子树的方案 <code>tmp[p]</code>（在子树区域内放 <code>p</code> 个数的方案），再在节点 <code>u</code> 新负责的 <code>arr[u] - arr[fa]</code> 整行 × <code>size[u]</code> 列里放 <code>i - p</code> 个数：</p>
+<pre><code>dp[u][i] += C(size[u] - p, i - p)      // 选列：要避开子树已用掉的 p 列
+          * C(arr[u] - arr[fa], i - p) // 选行：新的整行里挑
+          * fac[i - p]                 // 行与列的配对
+          * tmp[p];</code></pre>
+<p>列数为什么是 <code>size[u] - p</code>：子树里已经放了 <code>p</code> 个数，占掉 <code>p</code> 个不同的列，新放的行是全宽的整行，不能和它们同列。<code>arr[u] - arr[fa]</code> 是这一层新增的整行数，最底层节点的 <code>fa = 0</code>、<code>arr[0] = 0</code>。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>组合数上界是 <code>max(arr[i]) ≤ 10^6</code>，阶乘表开到 <code>MAXH = 1000000</code>；不是 <code>n</code> 或 <code>k</code>。</li><li><code>C(n, k)</code> 在 <code>n &lt; k</code> 时返回 0，<code>k = 0</code> 时返回 1，这两种都要能正确处理。</li><li><code>dp[0][0] = 1</code>，其余 <code>dp[0][*] = 0</code>——空区域放 0 个数才是 1 种。</li><li>合并左右时循环上界取 <code>min(size, k)</code>，否则 <code>k ≤ 500</code> 但 <code>size</code> 大时会白跑。</li><li><code>dp[u][i]</code> 每轮先清零（或每个节点用自己的 <code>i</code> 上界覆盖），<code>tmp</code> 必须 <code>fill(tmp, tmp+k+1, 0)</code>。</li><li>答案对 <code>1e9+7</code> 取模，乘法链全程 <code>long long</code>。</li><li>根是 <code>stack[1]</code>，<code>dfs(stack[1], 0)</code>；<code>arr[fa]</code> 用 <code>arr[0] = 0</code> 的默认值。</li></ul>
+<p><strong>自测</strong>：<code>5 2</code> + <code>2 3 2 1 2</code> 输出 <code>26</code>（本次已运行，与 <code>tests.cpp</code> 的暴力枚举一致）。<code>tests.cpp</code> 对 <code>n, k ≤ 6</code> 随机柱状图枚举所有放法、按「行连通」判违规对拍；大样例 <code>200 200</code> 实跑得 <code>721877639</code>（与对拍程序一致）。</p>
+<p><strong>复杂度</strong>：合并左右 <code>O(nk^2)</code>；第二层枚举 <code>O(n k^2)</code>；空间 <code>O(nk + MAXH)</code>。</p>
+<hr>
+<span id="problem-code06_removingblocks" aria-hidden="true"></span><h3 id="p6">六、Code06：砖块消除（AGC028B）</h3>
+<p><strong>关键观察</strong>：<code>n!</code> 种消除顺序不可能枚举，但<strong>总和可以按砖块拆</strong>：一块砖 <code>i</code> 只会在「它还没被消掉」的那些时刻被算进收益。于是把「所有方案的收益和」换成「每块砖在多少种（方案，时刻）组合里被算到」，再乘重量。</p>
+<p><strong>关键一步</strong>：固定砖 <code>i</code>，看它左右两边各有多少块还活着。在随机消除顺序里，<code>i</code> 左边连续存活长度 <code>L</code>、右边 <code>R</code> 的分布是对称的；把「<code>i</code> 被算进某次收益」按「这次消的是左边第几块/右边第几块」分类，可得 <code>i</code> 对总和的系数是</p>
+<pre><code>H_i + H_{n-i+1} - 1,    H_k = 1 + 1/2 + ... + 1/k</code></pre>
+<p>所以</p>
+<pre><code>ans = Σ arr[i] * (sum[i] + sum[n-i+1] - 1) * n!  (mod 1e9+7)</code></pre>
+<p>代码先累加 <code>(sum[i] + sum[n-i+1] - 1) * arr[i]</code>，最后乘 <code>1*2*...*n</code> 得到 <code>n!</code>；逆元用线性递推 <code>inv[i] = -(MOD/i) * inv[MOD%i]</code>，只用到 <code>1..n</code>。</p>
+<p><strong>为什么减去 1</strong>：<code>i</code> 自己那一次被左右两边的调和数各数了一遍，去重减一次；也可以从「<code>i</code> 左边的块在它之前被消」的概率 <code>1/(L+1)</code> 推，思路一样。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li><code>arr[i]</code> 可达 <code>1e9</code>，先 <code>% MOD</code> 再乘；<code>sum</code> 项乘 <code>arr</code> 用 <code>long long</code>。</li><li><code>sum[i] + sum[n-i+1] - 1</code> 最小是 <code>1</code>（<code>i=1</code> 时 <code>1 + H_n - 1</code>），不会为负；<code>i=n</code> 对称。</li><li>线性逆元递推的 <code>inv[MOD % i]</code> 下标一定小于 <code>i</code>，顺序从小到大即可。</li><li><code>n = 1</code>：系数 <code>H_1 + H_1 - 1 = 1</code>，<code>ans = arr[1] * 1!</code>，不会越界。</li><li>求 <code>n!</code> 的循环在取模后进行，别在 <code>long long</code> 里直接乘到溢出。</li><li><code>MAXN = 100001</code>，<code>inv[1] = 1</code> 要显式赋，<code>sum[0] = 0</code>。</li></ul>
+<p><strong>自测</strong>：<code>2</code> + <code>1 2</code> 输出 <code>9</code>（本次已运行）。手算：系数对两块都是 <code>H_1 + H_2 - 1 = 1.5</code>，<code>(1+2)*1.5 = 4.5</code>，乘 <code>2! = 9</code>。<code>tests.cpp</code> 对 <code>n ≤ 8</code> 枚举全排列模拟消除，逐方案累加收益对拍；<code>n = 10^5</code> 随机重量实跑得 <code>147341599</code>（与对拍程序一致）。</p>
+<p><strong>复杂度</strong>：<code>O(n)</code> 预处理逆元 + <code>O(n)</code> 求和，空间 <code>O(n)</code>。</p>
+<hr>
+<span id="problem-followup1" aria-hidden="true"></span><h3 id="p7">七、FollowUp：Treap 加强版（P6136）</h3>
+<p><strong>关键观察</strong>：六种操作与 Code02 完全一样，唯一的区别是<strong>强制在线</strong>——输入的 <code>x</code> 要先异或上一次询问的答案才能用。因此必须真正维护一棵动态结构，不能离线离散化、不能读完全部操作再统一处理。Treap 天然满足：每次操作都立刻生效，查询立刻给答案。</p>
+<p><strong>关键一步</strong>：主函数里维护 <code>lastAns</code>，每次读入 <code>op, x</code> 后先 <code>x ^= lastAns</code>，查询类操作把答案记进 <code>lastAns</code> 并异或进 <code>ans</code>，增删不更新 <code>lastAns</code>：</p>
+<pre><code>x ^= lastAns;
+if (op == 1) T::add(x);
+else if (op == 2) T::remove(x);
+else if (op == 3) { lastAns = T::rank(x); ans ^= lastAns; }
+...
+cout &lt;&lt; ans &lt;&lt; &quot;\n&quot;;</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ul><li><code>x ^= lastAns</code> 只做一次，解码后的 <code>x</code> 才参与操作；不要对 <code>op</code> 也异或。</li><li><code>lastAns</code> 初值 0；只有 3/4/5/6 更新它，增删不更新。</li><li>输出是<strong>所有询问答案的异或和</strong>，不是和，也不是最后一次答案。</li><li>删除同样要 <code>rank(num) != rank(num + 1)</code> 判存在。</li><li>初始有 <code>n</code> 个数（不是操作），读入后逐个 <code>add</code>；<code>MAXN = 2000001</code> 给 <code>n + 操作数</code> 留足节点。</li><li>多测/对拍后 <code>clear()</code> 把 <code>cnt/head</code> 和数组一起清掉。</li></ul>
+<p><strong>自测</strong>：<code>2 2</code> + <code>5 3</code> + <code>3 0</code> + <code>3 5</code>，两个版本都输出 <code>3</code>（本次已运行）：第一次 <code>rank(0)=1</code> 得 <code>lastAns=1</code>，第二行 <code>5</code> 解码成 <code>4</code>，<code>rank(4)=2</code>，<code>1^2=3</code>。<code>tests.cpp</code> 用 2000 个初始数 + 10 万次操作做在线重放，与 <code>multiset</code> 逐步比对并核对异或和。</p>
+<p><strong>复杂度</strong>：同 Code02，单次期望 <code>O(log n)</code>；空间 <code>O(n + m)</code>。</p>
+<hr>
+<h3>Java 与 C++ 的差异（只列会影响写错的）</h3>
+<table><thead><tr><th>点</th><th>说明</th></tr></thead><tbody><tr><td>类内静态数组</td><td>Java 的 <code>static int[]</code> 换成 <code>inline static int a[MAXN]</code>；方法保持 <code>static</code>，调用写 <code>Code01_DescartesTree1::build()</code></td></tr><tr><td><code>Math.random()</code></td><td>换成 <code>(double) rand() / RAND_MAX</code>，<code>srand(time(0))</code> 只调一次；不要每插一个节点重新播种</td></tr><tr><td><code>long long</code></td><td>笛卡尔树的异或校验和必须 <code>1LL * i * (left[i] + 1)</code>；Java 的 <code>long</code> 对应 C++ 的 <code>long long</code></td></tr><tr><td><code>Integer.MIN_VALUE</code></td><td>换成 <code>INT_MIN</code>，<code>Integer.MAX_VALUE</code> 换成 <code>INT_MAX</code></td></tr><tr><td>递归深度</td><td>笛卡尔树建树是先迭代的；<code>Code03.pre</code> 显式栈；Treap 深度是期望 <code>O(log n)</code>，测试仍建议加 <code>-Wl,--stack,268435456</code></td></tr><tr><td>快速读入</td><td>两版 Treap 都用 <code>cin</code> 关同步，<code>2*10^5</code> 规模够用；<code>1e7</code> 的笛卡尔树建议换 <code>fread</code> 或至少关同步（本文件已关）</td></tr><tr><td>取模</td><td>全程 <code>long long</code> 乘法后再 <code>% MOD</code>；<code>int</code> 存结果，<code>(int)</code> 强转别丢</td></tr><tr><td>提交</td><td>结构体名改成 <code>Main</code>；多测时 <code>clear()</code> 或手动 <code>fill</code>，区间从 1 开始</td></tr></tbody></table>
+<details>
+<summary>编译、自测与验证记录（点开）</summary>
+<ul><li>编译：<code>Code01_DescartesTree1/2</code>、<code>Code02_Treap1/2</code>、<code>Code03_TreeOrder</code>、<code>Code04_CountingProblem</code>、<code>Code05_Periodni</code>、<code>Code06_RemovingBlocks</code>、<code>FollowUp1/2</code> 逐个用 <code>g++ -std=c++17 -O2 -Wall</code> 编译，全部 0 error、0 warning；<code>tests.cpp</code> 另加 <code>-Wl,--stack,268435456</code>，0 error、0 warning。</li><li>笛卡尔树样例 <code>5</code> + <code>3 1 4 5 2</code>：两个版本均输出 <code>22 3</code>。</li><li>P3369 官方样例（10 次操作）：<code>Code02_Treap1</code>、<code>Code02_Treap2</code> 均输出 <code>106465 / 84185 / 492737</code>。</li><li>P1377 样例 <code>5</code> + <code>5 4 3 2 1</code>：输出 <code>5 4 3 2 1</code>。</li><li>CF1748E 小样例 <code>3 2</code> + <code>1 2 1</code>：输出 <code>2</code>。</li><li>P6453 样例 <code>5 2</code> + <code>2 3 2 1 2</code>：输出 <code>26</code>。</li><li>AGC028B 样例 <code>2</code> + <code>1 2</code>：输出 <code>9</code>。</li><li>P6136 小样例 <code>2 2</code> + <code>5 3</code> + <code>3 0</code> + <code>3 5</code>：<code>FollowUp1</code>、<code>FollowUp2</code> 均输出 <code>3</code>。</li><li><code>tests.cpp</code> 本次实跑输出：</li></ul>
+<p>  ```</p>
+<p>  descartes small: ok</p>
+<p>  descartes 1e6 cross-check: ok</p>
+<p>  descartes 1e7 build: ok</p>
+<p>  Code02_Treap1: ok</p>
+<p>  Code02_Treap2: ok</p>
+<p>  FollowUp1: ok</p>
+<p>  FollowUp2: ok</p>
+<p>  FollowUp online: ok</p>
+<p>  treeorder: ok</p>
+<p>  counting 2e5*5 = 30416619</p>
+<p>  counting: ok</p>
+<p>  periodni 200x200 = 721877639</p>
+<p>  periodni: ok</p>
+<p>  removing 1e5 = 147341599</p>
+<p>  removing: ok</p>
+<p>  all pass</p>
+<p>  ```</p>
+<ul><li>覆盖范围：笛卡尔树 300 组随机小数组对拍 + <code>1e6</code> 交叉检查 + <code>1e7</code> 建树；四个 Treap 实现各 4000 步小值域、各 10 万步大值域对拍；P6136 在线 2000 + 10 万步重放；P1377 由输出重建 BST 比对；CF1748E 枚举 B 逐区间比对；P6453 枚举放法按行连通判违规；AGC028B 全排列模拟。</li></ul>
+</details>
+</div></div></body></html>

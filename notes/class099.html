@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>099【扩展】逆元和除法同余、容斥原理</title><style>:root{--bg:#fff;--fg:#1f2329;--mut:#8a939f;--line:#e4e7ec;--acc:#2f5bea}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f9;color:var(--fg);font:15px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.w{max-width:880px;margin:0 auto;background:var(--bg);padding:30px 34px 70px;min-height:100vh}
+nav{display:flex;gap:16px;font-size:13px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:22px;flex-wrap:wrap}
+nav a{color:var(--acc);text-decoration:none}
+nav a:hover{text-decoration:underline}
+h1{font-size:25px;margin:0 0 8px;line-height:1.4}
+h2{font-size:19px;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:20px 0 8px}
+h4{font-size:15px;margin:16px 0 6px}
+p{margin:8px 0}
+blockquote{margin:12px 0;padding:8px 16px;border-left:3px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:0 8px 8px 0}
+blockquote p{margin:4px 0}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:3px 0}
+code{background:#f1f3f6;border-radius:4px;padding:1px 5px;font-size:13px;font-family:Consolas,"Cascadia Code",monospace}
+pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0;font-size:13px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+th{background:#f8fafc}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--acc)}
+</style><link rel="stylesheet" href="../assets/katex/katex.min.css"></head><body><div class="w"><nav><a href="../路线.html#l099">← 学习路线</a> <a href="class098.html">← 上一集</a> <a href="class100.html">下一集 →</a></nav><div class="content">
+<h2>099【扩展】逆元和除法同余、容斥原理</h2>
+<blockquote><p>视频：<a href="https://www.bilibili.com/video/BV1SW4y1F7Tq">算法讲解099（B站 · 左程云）</a></p></blockquote>
+<blockquote><p><strong>适用范围</strong>：B · 蓝桥 A 组省赛·国赛 / 研究生组 — 快速幂、逆元容斥、KMP、AC 自动机、Manacher、字符串哈希，蓝桥 A 组国赛和研究生组常见</p></blockquote>
+<p><strong>本集解决什么</strong>：取模运算里，加、减、乘都能直接带着模走，<strong>唯独除法不行</strong>——<code>(a/b) % p</code> 不等于 <code>(a%p)/(b%p)</code>。逆元就是把「除以 b」变成「乘以 b 的逆元」，让除法也能进模运算；容斥原理则是「先算全部、再减掉不合法」，两件事都是数数类题目的原子技能。本集给两把钥匙：<strong>费马小定理求单个逆元 + 线性递推求一串逆元</strong>，和<strong>容斥的两种典型形态（查询型 / 公式型）</strong>。</p>
+<p><strong>先学什么</strong>：PPT 第 1 页标注的前置是 <a href="../notes/class041.html">041 同余原理</a>（同余的意义、加减乘同余）、<a href="../notes/class066.html">066</a>~<a href="../notes/class069.html">069</a>（动态规划基础）、<a href="../notes/class080.html">080</a>/<a href="../notes/class081.html">081</a>（状压 dp，题目 5 需要——那道题的 15 种非法组合枚举就是最朴素的子集枚举）、<a href="../notes/class098.html">098 乘法快速幂</a>（一个数的 n 次方怎么算最快）。097、098、099 是「不用多问为什么」专题：证明麻烦且没有扩展性，记住用法和模版当原子技能即可。</p>
+<h3>题目目录</h3>
+<ul><li><a href="#p1">除法为什么不能直接取余：逆元与三条前提</a></li><li><a href="#p2">Code01 单个数的逆元（费马小定理）</a></li><li><a href="#p3">P3811 连续数字逆元的线性递推</a></li><li><a href="#p4">连续阶乘逆元与组合数 C(n,m)</a></li><li><a href="#p5">CF803F 容斥原理：gcd 恰好为 1 的子序列数</a></li><li><a href="#p6">P1450 容斥原理：硬币购物（查询型）</a></li><li><a href="#p7">LeetCode 920 播放列表的数目（公式型容斥）</a></li></ul>
+<p><strong>文件索引</strong></p>
+<table><thead><tr><th>文件</th><th>原题</th><th>模式</th></tr></thead><tbody><tr><td>Code01_InverseSingle.cpp</td><td>课堂演示</td><td>单个数求逆元，(a/b)%p 的两种算法</td></tr><tr><td>Code02_InverseSerial.cpp</td><td><a href="https://www.luogu.com.cn/problem/P3811">P3811</a></td><td>ACM；连续数字逆元 O(n) + 快读快写</td></tr><tr><td>Code03_InverseFactorial.cpp</td><td>课堂演示</td><td>连续阶乘逆元；C(n,m) 两条路线对拍</td></tr><tr><td>Code04_NumberOfSubsetGcdK.cpp</td><td><a href="https://codeforces.com/problemset/problem/803/F">CF803F</a></td><td>ACM；容斥 + 倍数枚举</td></tr><tr><td>Code05_NumberOfBuyWay.cpp</td><td><a href="https://www.luogu.com.cn/problem/P1450">P1450</a></td><td>ACM；完全背包预处理 + 容斥查询</td></tr><tr><td>Code06_NumberOfMusicPlaylists.cpp</td><td><a href="https://leetcode.cn/problems/number-of-music-playlists/">LeetCode 920</a></td><td>LeetCode；公式型容斥 + 阶乘逆元</td></tr><tr><td>tests.cpp</td><td>—</td><td><code>#define NO_MAIN</code> 后 include 全部，6 组对拍</td></tr></tbody></table>
+<hr>
+<h3 id="p1">一、除法为什么不能直接取余：逆元与三条前提</h3>
+<p><strong>关键观察</strong>：模运算对加、减、乘是「同态」的：<code>(a±b)%p</code>、<code>(a*b)%p</code> 都能先各自取模再算。对除法不成立——反例 <code>(10/5) % 3 = 2</code>，而 <code>(10%3) / (5%3) = 1/2</code> 连整数都不是。所以我们不能「先取模再除」，只能把除变成乘。</p>
+<p><strong>逆元的定义</strong>：对质数 p 和 b（p ∤ b），存在唯一的 <code>inv(b)</code> 使 <code>b * inv(b) ≡ 1 (mod p)</code>。于是</p>
+<p><code>(a / b) % p = (a % p) * inv(b) % p</code>。</p>
+<p><strong>怎么算 inv(b)</strong>：费马小定理 <code>b^(p-1) ≡ 1 (mod p)</code>，两边除以 b 得 <code>b^(p-2) ≡ inv(b)</code>。所以 <code>inv(b) = b^(p-2) % p</code>，一次快速幂，O(log p)。这条公式是后面所有模板的根。</p>
+<p><strong>三条前提</strong>（缺一条就错，写在原版注释里）：</p>
+<ol><li><code>a / b</code> 本身能整除；</li><li>模数 p 是<strong>质数</strong>；</li><li><code>b</code> 与 p 互质（<code>gcd(b, p) = 1</code>）。</li></ol>
+<p><strong>关键一步</strong>：本集的两条主线都从这一条公式长出来——「要很多个逆元」时不能每个都幂一次（O(n log p) 太慢），得用线性递推；「一串要连乘」时用阶乘逆元把 O(n) 的每次查询降到 O(1)。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>p 不是质数时 <code>b^(p-2)</code> 不是逆元，费马小定理失效（要用 exgcd 或欧拉定理）。</li><li><code>b % p == 0</code> 时没有逆元，代码会算出 0 或错值而不报错。</li><li>分子 <code>a</code> 可能比 long long 还大时（比如 a 是「先算出的大整数」），必须先取模再乘。</li><li>除法同余只对「除以一个与 p 互质的数」成立，不保证中间结果的整除性，所以 <code>a</code> 必须是真的 <code>b</code> 的倍数。</li></ul>
+<p><strong>自测</strong>：p = 41 时 b = 5，<code>inv(5) = 5^39 % 41 = 33</code>（5×33 = 165 = 4×41+1 ✓）。<strong>本次已运行</strong>的 Code01 用 b = 3671613、a = 67312×b，两种算法都得 31。</p>
+<p><strong>复杂度</strong>：单次快速幂求逆元 O(log p)，空间 O(1)。</p>
+<hr>
+<span id="problem-code01_inversesingle" aria-hidden="true"></span><h3 id="p2">二、Code01：单个数的逆元（费马小定理）</h3>
+<p><strong>题目</strong>：课堂演示，固定 <code>mod = 41, b = 3671613, a = 67312 * b</code>，比较两种算 <code>(a/b) % mod</code> 的方法。</p>
+<p><strong>关键观察</strong>：<code>compute1</code> 直接 <code>(a / b) % mod</code>——前提是 a/b 能整除，这在真实题目里几乎不成立（a 本身常常是取过模的数）；<code>compute2</code> 用 <code>inv(b) = power(b, mod-2, mod)</code> 再 <code>(a % mod) * inv % mod</code>——这才是通用写法。</p>
+<p><strong>关键一步</strong>：<code>compute2</code> 里 a 先 <code>%mod</code> 再乘 inv，中间用 long long；<code>power</code> 就是 098 的乘法快速幂。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>演示里 a 故意取成 b 的整数倍，<code>compute1</code> 才碰巧对；换成任意 a，<code>compute1</code> 立刻错——这正是「除法不能直接取模」的现场证明。</li><li><code>mod - 2</code> 当指数时，mod 必须是质数且 b 不是 mod 的倍数（41 是质数，b = 3671613 mod 41 ≠ 0）。</li><li>a 超过 int（这里 a ≈ 2.5e11），所有中间量必须 long long。</li></ul>
+<p><strong>自测</strong>（<strong>本次已运行</strong>）：<code>Code01_InverseSingle</code> 输出 <code>31</code> 和 <code>31</code>（a/b = 67312，67312 mod 41 = 31）；tests 里用 8 个质数模数 × 300 组随机 b 对拍两条路线，并测了 a = 0 的退化情形。</p>
+<p><strong>复杂度</strong>：O(log mod)。</p>
+<hr>
+<span id="problem-code02_inverseserial" aria-hidden="true"></span><h3 id="p3">三、Code02：P3811 连续数字逆元的线性递推（模版）</h3>
+<p><strong>题目</strong>：给 n、p（p 是质数，n < p），求 <code>1..n</code> 每个数模 p 的逆元，n ≤ 3×10⁶。</p>
+<p><strong>关键观察</strong>：每个数都算一次快速幂是 O(n log p)，3e6 × 30 次乘法会 TLE。正解是<strong>用已知的逆元推下一个</strong>。设 <code>p = k·i + r</code>（<code>k = p/i</code>，<code>r = p%i</code>），则 <code>k·i + r ≡ 0 (mod p)</code>，两边乘 <code>inv(i)·inv(r)</code> 得 <code>k·inv(r) + inv(i) ≡ 0</code>，于是</p>
+<pre><code>inv[i] = p - (p / i) * inv[p % i] % p</code></pre>
+<p>因为 <code>r = p % i &lt; i</code>，<code>inv[r]</code> 已经算过，一趟正序循环 O(n) 就能把整张表填完。</p>
+<p><strong>关键一步</strong>：<code>inv[1] = 1</code> 打底，<code>for (i = 2; i &lt;= n; i++) inv[i] = p - (long long)(p / i) * inv[p % i] % p;</code>。<code>p - x</code> 在 x 为 0 时会得到 p（不是合法余数），本题因 p 是质数、i < p 而 p%i ≠ 0，碰不到。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li><code>p / i</code> 和 <code>inv[p % i]</code> 相乘必须用 long long，<code>p</code> 到 2e7 量级时 int 会溢出。</li><li>表要开到 <code>n+1</code>：3e6 个 int 约 12MB，开 <code>int[3000001]</code> 是普通静态数组，别放栈上。</li><li>输出量大（3e6 行），必须快写；原版用自写的 <code>FastReader</code>（1KB）和 <code>FastWriter</code>（8KB）替代 <code>cin/cout</code>。</li><li>递推要求 p 是质数且 <code>i &lt; p</code>；<code>p % i == 0</code> 时 <code>inv[0]</code> 不存在，公式失效。</li></ul>
+<p><strong>自测</strong>（<strong>本次已运行</strong>）：<code>10 13</code> 输出 <code>1 7 9 10 8 11 2 5 3 4</code>（逐项验：2×7 = 14 ≡ 1，3×9 = 27 ≡ 1 ✓）。tests 里对全表做 <code>i * inv[i] % p == 1</code> 检查，包括 n = 3e6 的最大边界，并与单个数快速幂求逆元交叉验证。</p>
+<p><strong>复杂度</strong>：时间 O(n)，空间 O(n)（3e6 int ≈ 12MB）。</p>
+<hr>
+<span id="problem-code03_inversefactorial" aria-hidden="true"></span><h3 id="p4">四、Code03：连续阶乘逆元与组合数 C(n,m)</h3>
+<p><strong>题目</strong>：课堂演示，求 <code>C(n,m) mod 1e9+7</code>。一种用大整数硬算再取模（<code>c1</code>），一种用阶乘 + 阶乘逆元（<code>c2</code>），两路对拍。</p>
+<p><strong>关键观察</strong>：<code>C(n,m) = n! / (m! · (n-m)!)</code>，除法又是逆元：<code>C = fac[n] · invfac[m] · invfac[n-m]</code>。而阶乘逆元不用每个都幂一次——从最大的开始<strong>倒着推</strong>：</p>
+<pre><code>invfac[LIMIT] = power(fac[LIMIT], MOD-2)
+invfac[i] = (i+1) * invfac[i+1] % MOD</code></pre>
+<p>因为 <code>1/i! = (i+1) / (i+1)!</code>。整张表 O(LIMIT) 建好，之后每次查询 O(1)。</p>
+<p><strong>关键一步</strong>：<code>build()</code> 里先正序 <code>fac[i] = fac[i-1] * i</code>，再从 <code>LIMIT</code> 一路倒推到 0 填 <code>invfac</code>；<code>c2(n,m) = fac[n] * invfac[m] % MOD * invfac[n-m] % MOD</code>。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li><strong><code>fac[0] = 1</code> 必须显式写</strong>。原版 Java 的 <code>fac</code> 从 <code>fac[1] = 1</code> 开始，<code>fac[0]</code> 是默认 0，于是 <code>n = 0</code> 时 <code>c2</code> 返回 0（正确答案是 1）——C++ 版已补 <code>fac[0] = 1</code>。</li><li><code>invfac</code> 的倒推必须从 <code>LIMIT</code> 开始，且 <code>invfac[LIMIT]</code> 自己要先算出来。</li><li>取模乘法的中间值统统 long long。</li><li>组合数要求 <code>0 ≤ m ≤ n ≤ LIMIT</code>，越界不报错、直接给垃圾值。</li><li>大整数路线（<code>c1</code>）只是<strong>对数器</strong>：n 一大就慢到不能用，正式提交不要带它。</li></ul>
+<p><strong>自测</strong>（<strong>本次已运行</strong>）：<code>n = 500</code> 时对全部 m 对拍两路，无「出错了」输出；<code>C(537,367) % 1000000007</code> 两路都是 <code>787459994</code>。tests 里 <code>c2</code> 与杨辉三角第三个独立实现对拍 n ≤ 1000，<code>c1</code> 在 n ≤ 60 全量对拍，并测了 n = 1000 的中点与两端。</p>
+<p><strong>复杂度</strong>：预处理 O(LIMIT + log MOD)；单次查询 O(1)；空间 O(LIMIT)。</p>
+<hr>
+<span id="problem-code04_numberofsubsetgcdk" aria-hidden="true"></span><h3 id="p5">五、Code04：CF803F 容斥原理——gcd 恰好为 1 的子序列数</h3>
+<p><strong>题目</strong>：给 n 个数（n ≤ 1e5，值 ≤ 1e5），问有多少个非空子序列的 gcd 恰好是 1，mod 1e9+7。</p>
+<p><strong>关键观察</strong>：直接数「gcd = 1」很难，但数「gcd 是 i 的倍数」很简单：<strong>所有元素都是 i 的倍数的子序列，任取非空即可</strong>，数量是 <code>2^cnt[i] - 1</code>，其中 <code>cnt[i]</code> 是 i 的倍数的元素个数。记 <code>dp[i]</code> = gcd <strong>恰好</strong>为 i 的子序列数，那么</p>
+<pre><code>dp[i] = (2^cnt[i] - 1) - Σ_{j ≥ 2} dp[i*j]</code></pre>
+<p>因为「gcd 是 i 的倍数」的所有子序列，按 gcd 恰好等于 i, 2i, 3i, … 划分，互不重叠。从大到小枚举 i，答案就是 <code>dp[1]</code>。</p>
+<p><strong>关键一步</strong>：倒序 <code>for (i = LIMIT; i &gt;= 1; i--)</code>，内层 <code>for (j = i+i; j &lt;= LIMIT; j += i) dp[i] -= dp[j]</code>。<code>2^k</code> 用预打的 <code>pow2[]</code> 表（O(LIMIT)），不要每次快速幂。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>减法取模要 <code>+MOD</code> 再 <code>%MOD</code>，<code>dp[i]</code> 是「2^cnt - 1 - 一堆」，可能为负。</li><li><code>cnt[i]</code> 要累加到 <code>long long</code>：<code>2^cnt</code> 的指数到 1e5。</li><li>内层是倍数枚举，总复杂度是调和级数 <code>Σ LIMIT/i ≈ LIMIT·ln LIMIT</code>，不是 O(LIMIT²)。</li><li>原版 Java 的多组读法<strong>没有清空 <code>cnt</code></strong>，第二组数据会串上一组；C++ 版每组先 <code>fill cnt</code> 为 0（本题官方单组，碰不到，但语义更干净）。</li></ul>
+<p><strong>自测</strong>（<strong>本次已运行</strong>）：<code>3 / 1 2 3</code> → <code>5</code>（非空子集 {1} {1,2} {1,3} {2,3} {1,2,3} 都满足）；<code>3 / 2 4 6</code> → <code>0</code>（gcd 永远是偶数）。tests 里测了全 1（答案 2^n - 1）、全 100000（0），并用莫比乌斯反演独立实现对拍随机大数据。</p>
+<p><strong>复杂度</strong>：时间 O(LIMIT log LIMIT + n)（L = 1e5 时约 1.2e6 次），空间 O(LIMIT)。</p>
+<hr>
+<span id="problem-code05_numberofbuyway" aria-hidden="true"></span><h3 id="p6">六、Code05：P1450 硬币购物（查询型容斥）</h3>
+<p><strong>题目</strong>：4 种面值，n 次查询，每次给 4 种硬币的数量 <code>c1..c4</code> 和要付的钱 s（≤ 1e5），问恰好凑出 s 的方案数。查询 ≤ 1000。</p>
+<p><strong>关键观察</strong>：如果<strong>没有数量限制</strong>，这就是无限背包：<code>dp[j] += dp[j - value[i]]</code>（先枚举物品、金额正序），一次 O(4 × 1e5) 就能把「凑出任意金额的方案数」全算出来。数量限制让答案变成「不超过限制」，这正是容斥的用武之地：设 <code>A_i</code> = 第 i 种硬币<strong>超量</strong>（用了 ≥ c_i + 1 枚）的方案集合，那么</p>
+<pre><code>答案 = 全部 - |A1 ∪ A2 ∪ A3 ∪ A4|</code></pre>
+<p>而 <code>|A_i|</code> 只要「先强行塞进 c_i+1 枚」就能用同一个 dp 表查：<code>dp[s - value[i]*(c_i+1)]</code>。多重交集同理，把每种都强塞。4 种硬币 → 枚举 15 个非空子集，每个子集 O(4)，<strong>单次查询 O(16)</strong>。</p>
+<p><strong>关键一步</strong>：<code>query()</code> 里 <code>for (status = 1; status &lt; 16; status++)</code>，用二进制位表示「这一个集合里哪些硬币强制超量」，<code>t = s - Σ value[j]*(cnt[j]+1)</code>；选中个数奇数的项是加（<code>sign</code> 初值 -1，第一个选中的位把它翻成 +1），偶数是减。<code>t &lt; 0</code> 的项直接跳过。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li><code>dp</code> 不取模：答案最大约 1e13，必须 long long，取模就错了。</li><li><code>dp[0] = 1</code>（0 元 0 种硬币算一种方案），<code>build</code> 里要先 <code>fill(dp, 0)</code> 再设 <code>dp[0] = 1</code>；原版 <code>build</code> 只调用一次，多组输入时会互相污染（C++ 版每组重建）。</li><li>符号方向：容斥的奇数/偶数必须配对，写反就变成「加多半、减掉少半」。</li><li><code>t = 0</code> 时 <code>dp[0] = 1</code> 也要算进去，不能因 <code>t &lt;= 0</code> 提前 <code>continue</code>。</li><li>面值可能重复吗？题面保证 4 种面值，测试里特意去重来避免语义歧义。</li></ul>
+<p><strong>自测</strong>（<strong>本次已运行</strong>）：</p>
+<pre><code>1 2 5 10
+2
+3 2 3 1 10   -&gt; 4
+2 2 1 1 6    -&gt; 2</code></pre>
+<p>第一问手算：<code>10</code>（用一枚 10）、<code>5+5</code>、<code>5+2+2+1</code>、<code>5+2+1+1+1</code> 共 4 种（1 元只有 3 枚，所以 <code>5+1×5</code> 不合法）。tests 里用「独立一维完全背包」交叉验证，并测了只有 1 元硬币、s = 100000 的边界。</p>
+<p><strong>复杂度</strong>：预处理 O(4 × LIMIT)（L = 1e5）；每次查询 O(2⁴ × 4) = O(1)；空间 O(LIMIT)。</p>
+<hr>
+<span id="problem-code06_numberofmusicplaylists" aria-hidden="true"></span><h3 id="p7">七、Code06：LeetCode 920 播放列表的数目（公式型容斥）</h3>
+<p><strong>题目</strong>：n 首歌，列表长度 l，同一首歌两次播放之间至少隔 k 首，求方案数 mod 1e9+7（0 ≤ k < n ≤ l ≤ 100）。</p>
+<p><strong>关键观察</strong>：这是「恰好用满 n 首」的计数，容斥可以直接写成闭式：</p>
+<pre><code>答案 = Σ_{i=0}^{n-k} (-1)^i · n!/(i! · (n-i-k)!) · (n-i-k)^(l-k)</code></pre>
+<p>i 表示「被强行排除的歌数」；<code>n!/(i!(n-i-k)!)</code> 是排列数部分（前 k 个位置必须互相不同，形成长度为 k 的下降幂），<code>(n-i-k)^(l-k)</code> 是后面 l-k 个位置的自由选择数（每步有 n-i-k 首可选，因为前 k 首里的歌还不能重复）。二项式反演保证「每首都至少用一次」。</p>
+<p><strong>关键一步</strong>：把 <code>n!/(i!(n-i-k)!)</code> 拆成 <code>fac[n] · invfac[i] · invfac[n-i-k]</code>，用上一题的阶乘逆元表 O(1) 取出；<code>(n-i-k)^(l-k)</code> 用快速幂。循环里用 <code>sign</code> 交替 1 和 MOD-1（<strong>不是 -1</strong>，取模下负号就是 <code>MOD-1</code>）。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>公式定义域是 <code>0 ≤ k &lt; n ≤ l</code>。<code>k ≥ n</code> 时题面约束不成立，公式会算出负数或垃圾（tests 特意声明超出定义域的 k 不对拍）。</li><li><code>l &lt; n</code> 时无解，原版没有显式判，靠 <code>fac[n-i-k]</code> 的越界自然出错——使用时自己加判。</li><li><code>n-i-k</code> 可能为 0，<code>0^0 = 1</code>：<code>l = k</code> 时幂指数为 0，必须有 <code>power(0,0) = 1</code>，不能返回 0。</li><li><code>sign</code> 用 <code>MOD-1</code> 表示负数，别写 <code>-1</code> 让结果变负。</li><li>阶乘表上限按 l ≤ 100 开到 100 就够；n = l 时答案就是 n!，可用来验表。</li></ul>
+<p><strong>自测</strong>（<strong>本次已运行</strong>）：<code>3 3 1</code> → <code>6</code>、<code>2 3 0</code> → <code>6</code>、<code>2 3 1</code> → <code>2</code>（<code>ABA</code>、<code>BAB</code> 两种）；tests 里用递归回溯暴力（维护「上一次出现在哪」）、标准二维 DP <code>dp[i][j]</code>（长度 i、出现过 j 首不同歌）三方对拍，网格全扫 n ≤ 30、l ≤ 60，并测 <code>l = n = 100</code> 时答案等于 100!（用阶乘独立验证）。</p>
+<p><strong>复杂度</strong>：预处理 O(100)；单次计算 O(n log l)（n 项，每项一次快速幂）；空间 O(100)。</p>
+<hr>
+<h3>Java 与 C++ 差异</h3>
+<table><thead><tr><th>点</th><th>Java 版</th><th>C++ 版</th><th>说明</th></tr></thead><tbody><tr><td>大整数</td><td><code>BigInteger</code> 硬算组合数（Code03 的 c1）</td><td>手写 1e9 进制 <code>BigInt</code>（乘小、除小、取模），或改「边乘边除」第 i 步 = C(n-m+i, i)</td><td>只为对拍，正式解不依赖</td></tr><tr><td>静态初始化</td><td><code>static { build(); }</code></td><td><code>inline static bool inited = init();</code></td><td>头文件里定义静态表要用 inline</td></tr><tr><td>阶乘表</td><td><code>fac[1] = 1</code> 起，<code>fac[0]</code> 是默认 0（c2 在 n=0 时返回 0）</td><td><strong>补了 <code>fac[0] = 1</code></strong></td><td>原版边界 bug，C++ 版修正</td></tr><tr><td>输入输出</td><td><code>BufferedReader</code> / <code>StringBuilder</code>，原版另写 FastReader/FastWriter</td><td><code>fread</code>/<code>fwrite</code> 实现同款快读快写</td><td>P3811 输出 3e6 行必须快写</td></tr><tr><td>数组清零</td><td>新数组默认 0；Code04 多组没清 <code>cnt</code>、Code05 <code>build</code> 只调一次</td><td>每组 <code>fill(...)</code> 清一遍</td><td>修正多组污染</td></tr><tr><td>栈上大数组</td><td>Java 数组在堆上（3e6 int 没问题）</td><td>静态数组（<code>inline static int inv[MAXN]</code>），不能放栈上</td><td>12MB 放栈会爆</td></tr><tr><td>提交方式</td><td>洛谷要 <code>public class Main</code>，LeetCode 只留方法</td><td><code>#ifndef NO_MAIN</code> 包住 main，tests 里 <code>#define NO_MAIN</code> include</td><td>—</td></tr></tbody></table>
+<details>
+<summary>编译、自测与验证记录（点开）</summary>
+<p><strong>环境</strong>：Windows + w64devkit g++，<code>-std=c++17 -O2 -Wall</code>，TMP 指到 <code>tmpdir/tmp</code>。</p>
+<p><strong>编译</strong>（6 个实现 + tests，全部 0 错误 0 警告）：</p>
+<pre><code>OK   Code01_InverseSingle.cpp
+OK   Code02_InverseSerial.cpp
+OK   Code03_InverseFactorial.cpp
+OK   Code04_NumberOfSubsetGcdK.cpp
+OK   Code05_NumberOfBuyWay.cpp
+OK   Code06_NumberOfMusicPlaylists.cpp
+OK   tests.cpp</code></pre>
+<p><strong>各文件真实输入输出</strong>（本次已运行）：</p>
+<pre><code>Code01_InverseSingle（无输入）：
+31
+31
+
+Code02_InverseSerial 输入 &quot;10 13&quot;（每行一个）：
+1
+7
+9
+10
+8
+11
+2
+5
+3
+4
+
+Code03_InverseFactorial（无输入）：
+测试开始
+测试结束
+计算 C ( 537 , 367 ) % 1000000007
+方法1答案 : 787459994
+方法2答案 : 787459994
+
+Code04_NumberOfSubsetGcdK 输入 &quot;3 / 1 2 3&quot;：
+5
+输入 &quot;3 / 2 4 6&quot;：
+0
+
+Code05_NumberOfBuyWay 输入 &quot;1 2 5 10 / 2 / 3 2 3 1 10 / 2 2 1 1 6&quot;：
+4
+2
+
+Code06_NumberOfMusicPlaylists 输入 &quot;3 3 1 / 2 3 0 / 2 3 1&quot;：
+6
+6
+2</code></pre>
+<p><strong>tests.cpp 覆盖与结果</strong>（本次已运行，6 个模块全 ok，末尾 <code>all pass</code>）：</p>
+<ol><li>Code01：compute1 / compute2 对数器，8 个质数模 × 300 组随机 b；大 a（超过 int）验证乘法不溢出；a = 0 退化。</li><li>Code02：全表 <code>i * inv[i] % p == 1</code>，含 n = 3e6 最大边界；与单个数快速幂交叉验证。</li><li>Code03：c1 / c2 / 杨辉三角三方对拍（c2 全量 n ≤ 1000；c1 在 n ≤ 60 全量；n = 500 全量、n = 1000 中点与两端）。</li><li>Code04：全 1（答案 2^n - 1）、全 100000（0）、随机大数据用莫比乌斯反演独立验证。</li><li>Code05：随机面值 × 多组查询，与独立一维完全背包交叉验证；只有 1 元硬币、s = 100000 边界。</li><li>Code06：递归回溯暴力 + 标准二维 DP + 官方样例三方对拍（网格全扫 n ≤ 30, l ≤ 60）；<code>l = n = 100</code> 时答案 = 100!；<code>l = n = 1</code> 边界。</li></ol>
+<p><strong>待核实</strong>：</p>
+<ul><li>Code03 原版 Java 的 <code>fac[0]</code> 缺省为 0，n = 0 时 c2 返回 0；C++ 版已补 <code>fac[0] = 1</code>。属于对原版边界的修正，是否需要与「原版逐行一致」的取舍留待决定。</li><li>Code04 原版多组读法不清 <code>cnt</code>、Code05 原版 <code>build</code> 只调用一次（多组会污染）；C++ 版都做了每组重置，CF803F / P1450 官方都是单组，跑题不受影响。</li><li>P3811 输出格式：原版按「每行一个」输出，洛谷题面对换行/空格都接受，提交前对一眼题面。</li></ul>
+<p><strong>是否需改 cpp</strong>：本集 7 个文件全部编译通过、main 输出与 Java 版语义一致、tests 全过，<strong>不需要改</strong>。上面三条「与 Java 原版不完全一致」的地方都是修正而非缺陷，若要严格复刻原版行为再议。</p>
+</details>
+</div></div></body></html>

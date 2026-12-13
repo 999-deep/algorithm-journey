@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>126【扩展】三进制状压dp</title><style>:root{--bg:#fff;--fg:#1f2329;--mut:#8a939f;--line:#e4e7ec;--acc:#2f5bea}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f9;color:var(--fg);font:15px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.w{max-width:880px;margin:0 auto;background:var(--bg);padding:30px 34px 70px;min-height:100vh}
+nav{display:flex;gap:16px;font-size:13px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:22px;flex-wrap:wrap}
+nav a{color:var(--acc);text-decoration:none}
+nav a:hover{text-decoration:underline}
+h1{font-size:25px;margin:0 0 8px;line-height:1.4}
+h2{font-size:19px;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:20px 0 8px}
+h4{font-size:15px;margin:16px 0 6px}
+p{margin:8px 0}
+blockquote{margin:12px 0;padding:8px 16px;border-left:3px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:0 8px 8px 0}
+blockquote p{margin:4px 0}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:3px 0}
+code{background:#f1f3f6;border-radius:4px;padding:1px 5px;font-size:13px;font-family:Consolas,"Cascadia Code",monospace}
+pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0;font-size:13px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+th{background:#f8fafc}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--acc)}
+</style><link rel="stylesheet" href="../assets/katex/katex.min.css"></head><body><div class="w"><nav><a href="../路线.html#l126">← 学习路线</a> <a href="class125.html">← 上一集</a> <a href="class127.html">下一集 →</a></nav><div class="content">
+<h2>126【扩展】三进制状压dp</h2>
+<blockquote><p>视频：<a href="https://www.bilibili.com/video/BV1Zs421u7Q5">算法讲解126（B站 · 左程云）</a></p></blockquote>
+<blockquote><p><strong>适用范围</strong>：C · ACM 省选 / 金牌 — 轮廓线 DP、三进制状压、高斯消元、线性基，省选和 ACM 才考</p></blockquote>
+<p><strong>本集解决什么</strong>：二进制状压的每一位只能表达「在集合里 / 不在」。可有些问题每个位置天生有三种身份——网格里的一格是<strong>空 / 内向的人 / 外向的人</strong>，或<strong>红 / 绿 / 蓝</strong>；图上的一个点是<strong>经过 0 次 / 1 次 / 2 次</strong>。这时硬用二进制拼状态会浪费一大半状态空间，直接换 k 进制（本集是 3 进制）就不浪费。三个题是同一套骨架：逐格或倒推扫描，只记一条轮廓线，用 <code>get</code> / <code>set</code> 两个原语取位改位。</p>
+<p><strong>先学什么</strong>：PPT 第 1 页原话是「前置知识：讲解080、讲解081 - 状压dp，其中讲解080的最后，讲了tsp问题，本节课题目3需要；讲解125 - 轮廓线dp，本节课题目1、题目2需要；系统学习动态规划看讲解066~讲解088」。对应 <a href="../notes/class080.html">080</a>、<a href="../notes/class081.html">081</a>、<a href="../notes/class125.html">125</a>；想先补 DP 主干就从 <a href="../notes/class066.html">066</a> 往后翻。</p>
+<p><strong>本集主线：三进制 + 轮廓线</strong>。三进制数的第 j 位权重是 <code>3^j</code>，取值 0/1/2。两个原语就够用：</p>
+<pre><code>static int get(int s, int bit) { return s / bit % 3; }               // 取第 j 位
+static int set(int s, int bit, int v) {                              // 改第 j 位
+    return s - get(s, bit) * bit + v * bit;
+}</code></pre>
+<p><code>set</code> 是「先减掉旧值、再加回新值」，不做位运算——它本来就不是二进制。</p>
+<p><strong>为什么一条轮廓线就够</strong>：先行后列逐格扫描时，格子 <code>(i,j)</code> 只受<strong>已填的</strong>上邻 <code>(i-1,j)</code> 和左邻 <code>(i,j-1)</code> 约束，右下方的格子还没填。所以已填区域里只有「本行左侧 + 上一行剩下的」会影响未来，正好 m 个格子，就是轮廓线。扫到下一格 <code>bit *= 3</code> 让窗口右移，越出窗口的那一位会被 <code>set</code> 覆盖（第三题是 <code>s - bit</code> 消耗掉），不用单独清。</p>
+<p><code>m</code> 一律取 <code>min(rows, cols)</code>、<code>n</code> 取 <code>max</code>：网格转置不改变答案，却能把 3^m 压到 3^5。</p>
+<table><thead><tr><th>题</th><th>状态</th><th>额外维度</th></tr></thead><tbody><tr><td>网格幸福感</td><td><code>dp[i][j][s][a][b]</code></td><td>还剩 a 个内向、b 个外向</td></tr><tr><td>网格涂色</td><td><code>dp[i][j][s]</code></td><td>无</td></tr><tr><td>TSP</td><td><code>dp[i][s]</code></td><td>无，s 直接记「每点还剩几次」，倒着推</td></tr></tbody></table>
+<h3>题目目录</h3>
+<ul><li><a href="#p1">Code01：最大化网格幸福感（LeetCode 1659）</a></li><li><a href="#p2">Code02：用三种不同颜色为网格涂色（LeetCode 1931）</a></li><li><a href="#p3">Code03：节点最多经过两次的 TSP（HDU 3001）</a></li></ul>
+<p><strong>文件索引</strong></p>
+<table><thead><tr><th>文件</th><th>原题</th><th>模式</th></tr></thead><tbody><tr><td>Code01_GridHappiness.cpp</td><td><a href="https://leetcode.cn/problems/maximize-grid-happiness/">LeetCode 1659</a></td><td>LeetCode 接口 + 本地 main 读 <code>rows cols in ex</code></td></tr><tr><td>Code02_GridPainting.cpp</td><td><a href="https://leetcode.cn/problems/painting-a-grid-with-three-different-colors/">LeetCode 1931</a></td><td>LeetCode 接口 + 本地 main 读 <code>rows cols</code></td></tr><tr><td>Code03_TspTwice.cpp</td><td><a href="https://acm.hdu.edu.cn/showproblem.php?pid=3001">HDU 3001</a></td><td>ACM 多组，读到 EOF</td></tr><tr><td>tests.cpp</td><td>—</td><td><code>#define NO_MAIN</code> 后 include 全部，三题对拍</td></tr></tbody></table>
+<hr>
+<span id="problem-code01_gridhappiness" aria-hidden="true"></span><h3 id="p1">一、Code01：最大化网格幸福感</h3>
+<p><strong>题目</strong>：<code>rows*cols</code> 的网格，最多安置 <code>in</code> 个内向、<code>ex</code> 个外向的人，<strong>不必放完</strong>，也可留空。内向初始 120，每有一个已安置的四邻邻居 <code>-30</code>；外向初始 40，每有一个四邻邻居 <code>+20</code>。求幸福感总和最大。<code>rows, cols ≤ 5</code>，<code>in, ex ≤ 6</code>。</p>
+<p><strong>关键观察</strong>：逐格决定这一格住谁，只需要结算<strong>上、左</strong>两个邻居。但收益有两笔：新人自己的 120/40，和<strong>邻居因多了这个人产生的变化</strong>（上/左是内向 <code>-30</code>、外向 <code>+20</code>）。两笔必须同时加，只算一笔就是这类题最经典的错误。</p>
+<p><strong>关键一步</strong>：先用 <code>up</code>、<code>left</code> 攒出 <code>neighbor</code> 和 <code>pre</code>，再二分三支：</p>
+<pre><code>int up = get(s, bit);
+int left = j == 0 ? 0 : get(s, bit / 3);
+int neighbor = 0, pre = 0;
+if (up != 0)   { neighbor++; pre += up == 1 ? -30 : 20; }
+if (left != 0) { neighbor++; pre += left == 1 ? -30 : 20; }
+// 空：不加分，s 这一位清 0
+ans = max(ans, f(i, j + 1, set(s, bit, 0), a, b, bit * 3));
+// 内向：自己 120 - 30*邻居，再加邻居的 pre
+if (a &gt; 0) ans = max(ans, pre + 120 - neighbor * 30 + f(i, j + 1, set(s, bit, 1), a - 1, b, bit * 3));
+// 外向：自己 40 + 20*邻居
+if (b &gt; 0) ans = max(ans, pre + 40 + neighbor * 20 + f(i, j + 1, set(s, bit, 2), a, b - 1, bit * 3));</code></pre>
+<p>两个边界：<code>i == n</code> 返回 0（没人了不再产生幸福感）；<code>j == m</code> 转 <code>f(i+1, 0, s, a, b, 1)</code>——<code>s</code> 恰好装满了刚填完的这一行，正是下一行的上邻，而 <code>bit</code> 必须重置回 1。</p>
+<p><code>left</code> 多判 <code>j == 0</code> 的原因：第 0 列左边没有格子，轮廓线里 <code>bit/3</code> 那一位是上一行最后一列的人，不能当左邻。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li><code>bit</code> 不进记忆化：它由 <code>j</code> 唯一决定（换行才归 1），原作者特意注释了这点。带进 <code>dp</code> 只会让状态翻 5 倍。</li><li>换行时忘了把 <code>bit</code> 重置成 1，直接下标越界。</li><li>可以不把所有人放完，所以「空」这一支永远合法，<code>a</code>、<code>b</code> 不必恰好用尽——别写成「人必须住满」。</li><li><code>maxs = pow(3, m)</code> 是当前 m 的上界，循环写 <code>s &lt; maxs</code>；别把 243 写死进循环里，否则 m<5 时白扫大量无效状态（结果不会错，但慢）。</li><li>五维数组 <code>dp[5][5][243][7][7]</code> 约 29.8 万个 int，必须放静态区（<code>inline static</code>），放栈上必炸。</li></ol>
+<p><strong>自测</strong>：跑 main 输入 <code>5 5 6 6</code> 应得 <code>1240</code>（与 LeetCode 示例一致）；<code>5 5 0 0</code> 应得 <code>0</code>。再验四条不变量：单格内向 120、单格外向 40、单格两个人都放只取 120、<code>(2,5,4,3)</code> 与 <code>(5,2,4,3)</code> 转置同解。这几条能抓到「漏加邻居收益」和「转置后 3^m 压错维度」两类错。</p>
+<p><strong>复杂度</strong>：状态数 <code>n*m*3^m*(in+1)*(ex+1)</code>，每状态 O(1)；最大 <code>5*5*243*7*7 ≈ 29.8 万</code>，时间毫秒级，空间约 1.2 MB。</p>
+<hr>
+<span id="problem-code02_gridpainting" aria-hidden="true"></span><h3 id="p2">二、Code02：用三种不同颜色为网格涂色</h3>
+<p><strong>题目</strong>：<code>rows*cols</code> 网格，每格涂红/绿/蓝之一，上下左右相邻颜色必须不同，所有格子都要涂，求方案数 mod <code>1e9+7</code>。<code>rows, cols</code> 中较小者 ≤ 5，较大者 ≤ 1000。</p>
+<p><strong>关键观察</strong>：<strong>这里 0 是合法颜色，不是「没有」</strong>。判断必须写 <code>up != 0 &amp;&amp; left != 0</code>；照二进制状压的习惯写成 <code>up &amp;&amp; left</code> 会把 0 号颜色当空格，答案立刻错。这正是本题最容易翻车的一行。</p>
+<p><strong>关键一步</strong>：三条颜色分支，条件都是「不等于上、不等于左」：</p>
+<pre><code>if (up != 0 &amp;&amp; left != 0) ans = (ans + f(i, j + 1, set(s, bit, 0), bit * 3)) % MOD;
+if (up != 1 &amp;&amp; left != 1) ans = (ans + f(i, j + 1, set(s, bit, 1), bit * 3)) % MOD;
+if (up != 2 &amp;&amp; left != 2) ans = (ans + f(i, j + 1, set(s, bit, 2), bit * 3)) % MOD;</code></pre>
+<p>第一行没有上邻，原作者没有在 <code>f</code> 里加 <code>i == 0</code> 的判断，而是先用 <code>dfs</code> 枚举第一行所有「相邻不同色」的状态存进 <code>first[]</code>（最多 <code>3*2^(m-1) = 48</code> 个），再对每个 <code>first[k]</code> 求 <code>f(1, 0, first[k], 1)</code> 求和。<code>dfs</code> 里用 <code>left = j == 0 ? -1 : get(s, bit / 3)</code>，<code>-1</code> 使 <code>left != 0/1/2</code> 恒真，三种颜色都能选。</p>
+<p>边界：<code>i == n</code> 返回 1（一种完整涂法，乘法单位元）；<code>j == m</code> 转 <code>f(i+1, 0, s, 1)</code>。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li>颜色 0 当成了「空」——见上，本题头号坑。</li><li><code>m</code> 没取 <code>min</code>：<code>3^1000</code> 直接爆，转置一下方案数不变（网格图同构）。</li><li>遍历 <code>first[]</code> 要用 <code>size</code>，不能拿 <code>maxs</code> 当上界。</li><li>记忆化数组要按当前 <code>maxs</code> 重置；<code>build()</code> 清的是 <code>i&lt;n, j&lt;m, s&lt;maxs</code> 三层。</li><li>多组数据（本地 main 是 <code>while (cin &gt;&gt; rows &gt;&gt; cols)</code>）每次都要重新 <code>build()</code>，否则上一组的状态残留。</li></ol>
+<p><strong>自测</strong>：<code>5 5</code> 应得 <code>580986</code>（LeetCode 示例），<code>5 1000</code> 应得 <code>408208448</code>；<code>1 1000</code> 应等于 <code>3 * 2^999 mod 1e9+7</code>；再验 <code>colorTheGrid(2,5) == colorTheGrid(5,2)</code>。前两条能抓到颜色 0 误判，后两条能抓到维度压反。</p>
+<p><strong>复杂度</strong>：状态数 <code>n*m*3^m</code>，每状态 O(1)；最大 <code>1000*5*243 ≈ 121.5 万</code>，<code>dp[1001][5][243]</code> 约 4.9 MB。递归深度约 <code>2*n ≈ 2000</code> 帧。</p>
+<hr>
+<span id="problem-code03_tsptwice" aria-hidden="true"></span><h3 id="p3">三、Code03：节点最多经过两次的 TSP</h3>
+<p><strong>题目</strong>：n 个点、m 条无向带权边，任选起点，走遍所有点，<strong>每个点最多到达两次</strong>，不要求回到起点，求最小总路程；无解输出 -1。<code>n ≤ 10</code>，多组数据读到 EOF。</p>
+<p><strong>关键观察</strong>：每点三种状态（还剩 0/1/2 次）→ 三进制；但<strong>倒着推</strong>比正着推省一维：<code>f(i, s)</code> 表示「现在停在 i，每点剩余次数是 s，把 s 里所有次数走完的最小花费」，起点这一维自然消失了——从哪出发已经隐含在「最后一步消耗到 0」的过程里。</p>
+<p><strong>关键一步</strong>：转移枚举「上一个点 j」，<code>j</code> 还有剩余次数就消耗一位：</p>
+<pre><code>for (int j = 0, bit = 1, pre; j &lt; n; j++, bit *= 3) {
+    if ((s / bit) % 3 &gt; 0) {
+        pre = f(j, s - bit);
+        if (pre != INT_MAX &amp;&amp; graph[j][i] != INT_MAX) ans = min(ans, pre + graph[j][i]);
+    }
+}</code></pre>
+<p><code>s == 0</code> 返回 0。枚举答案是外层两重：先用 <code>dfs(0, 1, 0)</code> 生成所有「每点恰好 1 或 2 次」的终态到 <code>complete[]</code>（共 <code>2^n = 1024</code> 个），再对每个终态和每个终点 i 取 <code>f(i, complete[k] - bit)</code> 的最小值——减掉的这一位是终点 i 的最后一次到达。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li><strong>必须先判 <code>INT_MAX</code> 再相加</strong>。Java 的 <code>Integer.MAX_VALUE + w</code> 会静静回绕成负数，C++ 是溢出 UB，两种都不能要。</li><li>重边取最小（<code>if (w &lt; graph[u][v])</code>），<code>graph</code> 初值 <code>INT_MAX</code>。</li><li><code>dp</code> 用 -1 表示「没算过」，不能拿 -1 当合法答案（边权为正，最短路非负）。</li><li>图不连通 → <code>compute()</code> 返回 <code>INT_MAX</code>，main 输出 -1，别把大数直接打出来。</li><li><code>n == 1</code>：一步都不用走，答案 0。</li><li>多组数据必须先 <code>build()</code> 再读边（<code>build</code> 重置 <code>graph</code>、<code>dp</code>、<code>size</code>），顺序反了上一组残留。</li></ol>
+<p><strong>自测</strong>：输入 <code>3 3 / 1 2 1 / 2 3 2 / 1 3 3</code>，输出 <code>3</code>（走 1→2→3，1+2）；<code>n=10</code> 全 1 边完全图应得 <code>9</code>（十个点串成一条链，每点多用一次的方案不会更短）；不连通图输出 <code>-1</code>；<code>n=1</code> 输出 <code>0</code>。这几条能抓到「INF 溢出成负数」和「终态少枚举一次」两类错。</p>
+<p><strong>复杂度</strong>：<code>f</code> 的状态数 <code>n * 3^n</code>，每状态扫 n 个前驱，<code>10 * 59049 * 10 ≈ 590 万</code>；空间 <code>10 * 59049</code> 个 int ≈ 2.4 MB。多组数据也在 1s 内。</p>
+<hr>
+<h3>Java 与 C++ 的差异（只列会影响写错的）</h3>
+<table><thead><tr><th>点</th><th>说明</th></tr></thead><tbody><tr><td>大数组</td><td>原 Java 的 <code>static int[]</code> 在 C++ 里用 <code>inline static</code> 放结构体内（C++17），不写类外定义；<code>tests.cpp</code> 用 <code>#define NO_MAIN</code> + <code>#include</code> 也不会重复定义</td></tr><tr><td>常量折叠</td><td>Java 的 <code>(int) Math.pow(3, MAXM)</code> 能当静态初值；C++ 数组维度必须编译期常量，所以写 <code>MAXS = 243 / 59049</code>，运行时再用 <code>maxs = (int) pow(3, m)</code> 算当前上界，二者不冲突</td></tr><tr><td>溢出</td><td>只有 Code03 的 <code>INT_MAX + w</code> 有风险，加法前先判等；前两题的量级（幸福感几千、方案数随时取模）都在 int 内</td></tr><tr><td>类名 / main</td><td>前两题原本是 LeetCode 接口，文件里加了 <code>#ifndef NO_MAIN</code> 包住的本地 main，提交时删 main、结构体改名 <code>Solution</code>；Code03 是 ACM 模式，提交 HDU 改名 <code>Main</code></td></tr><tr><td>输入</td><td><code>StreamTokenizer</code> 读到 <code>TT_EOF</code> ↔ <code>while (cin &gt;&gt; n &gt;&gt; m)</code></td></tr><tr><td>命名</td><td>类内 <code>get</code> / <code>set</code> 不会和 <code>std::get</code> / <code>std::set</code> 打架（成员查找优先），保留原名便于和 Java 对照</td></tr></tbody></table>
+<details>
+<summary>编译、自测与验证记录（点开）</summary>
+<ul><li>编译（本次实跑）：<code>Code01_GridHappiness.cpp</code>、<code>Code02_GridPainting.cpp</code>、<code>Code03_TspTwice.cpp</code> 分别 <code>g++ -std=c++17 -O2 -Wall</code>，三个都是 0 error、0 warning。</li><li>main 实跑（本次实跑）：</li></ul>
+<p>  - <code>5 5 6 6</code> → <code>1240</code>；<code>5 5 0 0</code> → <code>0</code></p>
+<p>  - <code>5 5</code> → <code>580986</code>；<code>5 1000</code> → <code>408208448</code></p>
+<p>  - <code>3 3 / 1 2 1 / 2 3 2 / 1 3 3</code> → <code>3</code></p>
+<ul><li><code>tests.cpp</code>：<code>#define NO_MAIN</code> 后 include 三个源文件，编译加 <code>-Wl,--stack,268435456</code>，本次实跑 1.13s，输出：</li></ul>
+<p>  ```</p>
+<p>  Code01 5x5 in=6 ex=6 => 1240</p>
+<p>  Code02 5x1000 => 408208448</p>
+<p>  Code03 n=10 随机 => 999</p>
+<p>  all pass</p>
+<p>  ```</p>
+<ul><li>对拍覆盖：Code01 暴力枚举每格归属（<code>3^(rows*cols) ≤ 729</code>）对 <code>rows*cols ≤ 6</code>、<code>in,ex ∈ [0,3]</code> 全部用例；外加空网格 0、单格 120/40、两条单调性、转置同解。Code02 暴力 <code>3^(rows*cols)</code>（≤9 格）对拍 + 另一份「枚举合法列 + 逐列转移」独立实现交叉验证 + <code>1x1000</code> 公式。Code03 200 组 <code>n ≤ 4</code> 随机图与不走记忆化的深搜暴力对拍，另加不连通、<code>n=1</code>、<code>n=10</code> 全 1 边。</li><li>待核实：旧稿写过「HDU 3001 样例输出 100/90/7」，本次用 <code>3 3 / 1 2 1 / 2 3 2 / 1 3 3</code> 实跑输出 <code>3</code>，旧稿那组数字来源未能核对，本文只采信实跑结果。</li><li>待核实（cpp 侧，只报告未改）：Code01_GridHappiness.cpp:3 头注释写「LeetCode 1655」，本题实际是 <strong>1659</strong>（1655 是另一题）。</li></ul>
+</details>
+</div></div></body></html>

@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>188【必备】欧拉路径与欧拉回路</title><style>:root{--bg:#fff;--fg:#1f2329;--mut:#8a939f;--line:#e4e7ec;--acc:#2f5bea}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f9;color:var(--fg);font:15px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.w{max-width:880px;margin:0 auto;background:var(--bg);padding:30px 34px 70px;min-height:100vh}
+nav{display:flex;gap:16px;font-size:13px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:22px;flex-wrap:wrap}
+nav a{color:var(--acc);text-decoration:none}
+nav a:hover{text-decoration:underline}
+h1{font-size:25px;margin:0 0 8px;line-height:1.4}
+h2{font-size:19px;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:20px 0 8px}
+h4{font-size:15px;margin:16px 0 6px}
+p{margin:8px 0}
+blockquote{margin:12px 0;padding:8px 16px;border-left:3px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:0 8px 8px 0}
+blockquote p{margin:4px 0}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:3px 0}
+code{background:#f1f3f6;border-radius:4px;padding:1px 5px;font-size:13px;font-family:Consolas,"Cascadia Code",monospace}
+pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0;font-size:13px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+th{background:#f8fafc}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--acc)}
+</style><link rel="stylesheet" href="../assets/katex/katex.min.css"></head><body><div class="w"><nav><a href="../路线.html#l188">← 学习路线</a> <a href="class187.html">← 上一集</a> <a href="class189.html">下一集 →</a></nav><div class="content">
+<h2>188【必备】欧拉路径与欧拉回路</h2>
+<blockquote><p>视频：<a href="https://www.bilibili.com/video/BV1zFryBxEVJ">算法讲解188（B站 · 左程云）</a></p></blockquote>
+<blockquote><p><strong>适用范围</strong>：C · ACM 省选 / 金牌 — 算法竞赛高级专题，ACM 金牌/省选，对机试和蓝桥没有加成</p></blockquote>
+<p><strong>本集解决什么</strong>：先回答「什么样的图里有欧拉路」——度数条件加连通性；再用同一套 Hierholzer 把路<strong>构造</strong>出来；最后解决它唯一麻烦的地方：怎么让求出的路字典序最小。后面八道题都是把陌生问题翻译成欧拉路：de Bruijn 序列（密码、太鼓）、拆成若干个简单环（垃圾车）、把必须连着走的链压缩成边（邮递员）、补奇点并缝合连通块（丁香之路）。</p>
+<p><strong>先学什么</strong>：PPT 第 1 页原话是「前置知识：讲解056 - 并查集」「讲解059 ~ 讲解065 - 必备阶段的图内容」。对应到笔记：<a href="../notes/class056.html">056 并查集-上</a>、<a href="../notes/class059.html">059 建图、链式前向星、拓扑排序</a>。本集所有代码都用链式前向星存边，<code>cur[u]</code> 那种「边走边删」的写法完全依赖它。</p>
+<h3>题目目录</h3>
+<ul><li><a href="#p1">有向图的欧拉路径（洛谷 P7771）</a></li><li><a href="#p2">无向图的欧拉路径（洛谷 P2731）</a></li><li><a href="#p3">合法排列数对（LeetCode 2097）</a></li><li><a href="#p4">词链（洛谷 P1127）</a></li><li><a href="#p5">无序字母对（洛谷 P1341）</a></li><li><a href="#p6">破解保险箱（LeetCode 753）</a></li><li><a href="#p7">所有可能的密码串（POJ 1780）</a></li><li><a href="#p8">太鼓达人（洛谷 P10950）</a></li><li><a href="#p9">垃圾车（洛谷 P3520）</a></li><li><a href="#p10">邮递员（洛谷 P3443）</a></li><li><a href="#p11">丁香之路（洛谷 P6628）</a></li></ul>
+<p><strong>文件</strong>：每题两个文件——<code>...1</code> 是逐行转写版（<code>main</code> 调迭代版），<code>...2</code> 是原 java 里注释掉的那份参考实现（全局数组 + 自由函数，<code>main</code> 调递归版）。两版逻辑等价，本集全部样例都实测输出一致。</p>
+<table><thead><tr><th>题</th><th>文件</th></tr></thead><tbody><tr><td>P7771</td><td>Code01_DirectedEuler1.cpp · Code01_DirectedEuler2.cpp</td></tr><tr><td>P2731</td><td>Code02_UndirectedEuler1.cpp · Code02_UndirectedEuler2.cpp</td></tr><tr><td>LC 2097</td><td>Code03_Arrangement1.cpp · Code03_Arrangement2.cpp</td></tr><tr><td>P1127</td><td>Code04_WordChain1.cpp · Code04_WordChain2.cpp</td></tr><tr><td>P1341</td><td>Code05_LetterPairs1.cpp · Code05_LetterPairs2.cpp</td></tr><tr><td>LC 753</td><td>Code06_CrackingTheSafe1.cpp · Code06_CrackingTheSafe2.cpp</td></tr><tr><td>POJ 1780</td><td>Code07_Password1.cpp · Code07_Password2.cpp</td></tr><tr><td>P10950</td><td>Code08_Taiko1.cpp · Code08_Taiko2.cpp</td></tr><tr><td>P3520</td><td>Code09_GarbageTruck1.cpp · Code09_GarbageTruck2.cpp</td></tr><tr><td>P3443</td><td>Code10_Postman1.cpp · Code10_Postman2.cpp</td></tr><tr><td>P6628</td><td>Code11_DingXiangRoad1.cpp · Code11_DingXiangRoad2.cpp</td></tr></tbody></table>
+<hr>
+<span id="problem-code01_directedeuler1" aria-hidden="true"></span><h3 id="p1">一、Code01：有向图的欧拉路径（洛谷 P7771）</h3>
+<p><strong>关键观察</strong>：有向图存在欧拉路，只取决于两件事。一是度数：所有点 <code>outDeg - inDeg</code> 只能取 <code>0 / +1 / -1</code>，且 <code>+1</code> 的点（起点）最多一个、<code>-1</code> 的点（终点）最多一个。二是连通性：所有<strong>有边</strong>的点必须同属一个弱连通块——这一条不用先 BFS，走完一看经过的边数是不是 <code>m</code> 就够了。</p>
+<p><strong>关键一步</strong>：要求字典序最小，就把「每次先走编号小的出边」翻译成数据结构上的保证。先把边按 <code>(起点, 终点)</code> 排序，再<strong>倒着</strong>头插链式前向星：</p>
+<pre><code>sort(edgeArr + 1, edgeArr + m + 1, EdgeCmp());
+for (int l = 1, r = 1; l &lt;= m; l = ++r) {
+    while (r + 1 &lt;= m &amp;&amp; edgeArr[l][0] == edgeArr[r + 1][0]) r++;
+    for (int i = r; i &gt;= l; i--) {          // 倒序插入
+        outDeg[edgeArr[i][0]]++; inDeg[edgeArr[i][1]]++;
+        addEdge(edgeArr[i][0], edgeArr[i][1]);
+    }
+}</code></pre>
+<p>头插天然把顺序反过来，于是倒插之后 <code>head[u]</code> 顺着 <code>nxt</code> 走就是升序，<code>cur[u]</code> 每取一条就往后挪一格，正好是「按字典序消耗出边」。</p>
+<p><strong>状态与不变量</strong>：<code>cur[u]</code> 是 <code>u</code> 还没用过的出边链头，只会单调后移；<code>path[]</code> 是<strong>逆序</strong>收集的顶点，走不动才入栈。于是「先入栈的是路的末端」，最后倒着输出才成正序。</p>
+<pre><code>static void euler2(int node) {
+    top = 0; sta[++top] = node;
+    while (top &gt; 0) {
+        int u = sta[top--];
+        int e = cur[u];
+        if (e != 0) {
+            cur[u] = nxt[e];
+            sta[++top] = u;      // 自己还得回来接着找出边
+            sta[++top] = to[e];
+        } else {
+            path[++cntp] = u;    // 没边了，进答案
+        }
+    }
+}</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>起点判定 <code>directedStart()</code> 有三层：出现 <code>|diff|&gt;1</code> 直接无解；<code>+1</code> 点和 <code>-1</code> 点一个有一个没有（<code>(start == -1) ^ (end == -1)</code>）也无解，因为那是「半条路」；否则有 <code>+1</code> 点就从它出发，全 <code>0</code> 就从<strong>编号最小且有出边</strong>的点出发。</li><li>走完必须查 <code>cntp == m + 1</code>，少了说明图不弱连通，输出 <code>No</code>。</li><li><code>path</code> 逆序，输出从 <code>cntp</code> 到 <code>1</code>。</li><li>递归版 <code>euler1</code> 在 1e5 深的链上会吃满栈；本次用 <code>-Wl,--stack,268435456</code> 实测能过，但正式提交一律用迭代版。</li><li>排序用 <code>std::array&lt;int,2&gt;</code>，不能用 <code>int[][2]</code>——后者不可赋值，<code>std::sort</code> 的 swap 编译不过。</li></ul>
+<p><strong>自测</strong>：</p>
+<ul><li><code>4 4 / 1 2 / 2 3 / 3 4 / 4 1</code> → 期望 <code>1 2 3 4 1</code>（纯回路时从最小点起）。</li><li><code>4 4 / 1 2 / 2 3 / 3 1 / 3 4</code> → 期望 <code>3 1 2 3 4</code>（起点是那个 <code>+1</code> 点 3）。</li><li><code>3 2 / 1 2 / 1 3</code> → 期望 <code>No</code>（两个 <code>+1</code> 点，无终点）。</li><li>1e5 点单链（<code>n=100000, m=99999</code>）→ 迭代与递归两版都 exit 0、输出 588897 字节、以 <code>1 2 3 4 5 …</code> 开头。本次全部已运行。</li></ul>
+<p><strong>复杂度</strong>：排序 <code>O(m log m)</code>，Hierholzer <code>O(n + m)</code>，空间 <code>O(n + m)</code>。</p>
+<hr>
+<span id="problem-code02_undirectedeuler1" aria-hidden="true"></span><h3 id="p2">二、Code02：无向图的欧拉路径（洛谷 P2731）</h3>
+<p><strong>关键观察</strong>：无向图的条件换成「奇度点个数是 0 或 2」。<code>0</code> 个就是回路，可以从任意非孤立点出发；<code>2</code> 个就必须从其中一个奇点出发、另一个结束，且两者中取编号更小的那个当起点，才能让答案字典序最小。</p>
+<p><strong>关键一步</strong>：无向边拆成两条有向边，但必须共用同一个<strong>边编号</strong>，靠 <code>vis[edgeId]</code> 保证一条边只走一次——否则重边会被当成两条不同的边走两遍。迭代版在「这条边已经用过」时不能直接丢，要把 <code>u</code> 重新压回去继续看下一条：</p>
+<pre><code>static void euler2(int node) {
+    top = 0; sta[++top] = node;
+    while (top &gt; 0) {
+        int u = sta[top--];
+        int e = cur[u];
+        if (e != 0) {
+            cur[u] = nxt[e];
+            if (!vis[eid[e]]) {          // 真没走过：占住这条边，往下走
+                vis[eid[e]] = true;
+                sta[++top] = u;
+                sta[++top] = to[e];
+            } else {                     // 反方向已经走过：只挪游标，u 压回去
+                sta[++top] = u;
+            }
+        } else {
+            path[++cntp] = u;
+        }
+    }
+}</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>奇点个数为 1 或大于 2 → <code>No</code>。</li><li><code>splitEdge</code> 时正反两条边都记 <code>deg[u]++</code>，自环会让度数 +2，<code>undirectedStart</code> 的奇数计数才不会错。</li><li>起点的两种取法（奇数起点 / 最小非孤立点）必须分开写，别用同一个分支。</li><li>输出是逐点一行，不是空格分隔。</li></ul>
+<p><strong>自测</strong>：</p>
+<ul><li><code>4 / 1 2 / 2 3 / 3 1 / 1 4</code> → 期望 <code>1 / 2 / 3 / 1 / 4</code>（每点一行，本次已运行）。</li><li><code>3 / 1 2 / 3 4 / 5 6</code> → 期望 <code>No</code>（奇点数 6 个）。</li></ul>
+<p><strong>复杂度</strong>：排序 <code>O(m log m)</code>（<code>m ≤ 1024</code>），Hierholzer <code>O(n + m)</code>。</p>
+<hr>
+<span id="problem-code03_arrangement1" aria-hidden="true"></span><h3 id="p3">三、Code03：合法排列数对（LeetCode 2097）</h3>
+<p><strong>关键观察</strong>：<code>pairs[i] = [start_i, end_i]</code> 要求首尾相接 → 把每个数当点，每个数对当<strong>有向边</strong>，题目就是「求一条经过所有边的有向欧拉路」。数值到 <code>10^9</code>，不能拿值当下标，先离散化。</p>
+<p><strong>关键一步</strong>：离散化后直接复用 Code01 的三段：排序建图 → 判起点 → Hierholzer。区别只在输出：答案要的是<strong>边序列</strong>，而 Hierholzer 的栈里存的是点，所以相邻两项逆序配对：</p>
+<pre><code>static void euler(int u) {          // 栈里是点
+    for (int e = cur[u]; e &gt; 0; e = cur[u]) { cur[u] = nxt[e]; euler(to[e]); }
+    path[++cntp] = u;
+}
+for (int i = cntp; i &gt; 1; i--)
+    ans.push_back({sortv[path[i]], sortv[path[i - 1]]});</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>有重值时，同一个数会出现多次；离散化用 <code>lower_bound</code> 映射到同一 rank，不能靠下标猜。</li><li><code>path</code> 长度要是 <code>n + 1</code>（点序列），边序列正好 <code>n</code> 条。</li><li>题目保证有解，但模板里 <code>directedStart()</code> 的判定不要删。</li></ul>
+<p><strong>自测</strong>：官方样例 <code>[[5,1],[4,5],[11,9],[9,4]]</code> → 期望 <code>[11,9] [9,4] [4,5] [5,1]</code>（本次已运行，和官方答案一致）。</p>
+<p><strong>复杂度</strong>：离散化加排序 <code>O((n + m) log n)</code>，Hierholzer <code>O(n + m)</code>。</p>
+<hr>
+<span id="problem-code04_wordchain1" aria-hidden="true"></span><h3 id="p4">四、Code04：词链（洛谷 P1127）</h3>
+<p><strong>关键观察</strong>：单词是边、首字母是起点、末字母是终点，<strong>边权就是单词本身</strong>。26 个字母当点，判存在性还看度数。要让词链字典序最小，就等价于让边的访问顺序按 <code>(首字母, 单词)</code> 升序。</p>
+<p><strong>关键一步</strong>：边在链式前向星里按 <code>(u, 单词字符串)</code> 排序后倒插，保证「同一起点下单词升序」；递归出口时才把单词压栈，所以 <code>path</code> 是逆的；<code>euler(start, &quot;&quot;)</code> 把空串也压了一次，<code>cntp</code> 最后是 <code>m + 1</code>：</p>
+<pre><code>static void euler(int u, const string&amp; w) {
+    for (int e = cur[u]; e &gt; 0; e = cur[u]) {
+        cur[u] = nxt[e];
+        euler(to[e], weight[e]);
+    }
+    path[++cntp] = w;          // 回溯时才入栈 → 逆序
+}
+// 输出：path[cntp-1] 是第一个词，然后倒着到 path[1]</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>空串那条是哨兵，输出要跳过它：从 <code>cntp - 1</code> 开始往下。</li><li><code>cntp != m + 1</code> 就是图不连通，输出 <code>***</code>。</li><li>起点：奇点 0 个取最小有出边字母；2 个取较小的奇点。取错只是答案不是最小，不会判错，但会被特殊数据卡。</li><li>比较字符串的排序开销要算进去，<code>m ≤ 1000</code> 无所谓。</li></ul>
+<p><strong>自测</strong>：</p>
+<ul><li><code>3 / abc cde efg</code> → 期望 <code>abc.cde.efg</code>。</li><li><code>2 / ab cd</code> → 期望 <code>***</code>（<code>a</code> 出度 1，<code>b</code> 入 1 无出，四个点度数都不平衡，直接无解）。本次均已运行。</li></ul>
+<p><strong>复杂度</strong>：排序 <code>O(m log m · L)</code>（<code>L</code> 词长），Hierholzer <code>O(m)</code>。</p>
+<hr>
+<span id="problem-code05_letterpairs1" aria-hidden="true"></span><h3 id="p5">五、Code05：无序字母对（洛谷 P1341）</h3>
+<p><strong>关键观察</strong>：和词链同构，但字母对没有顺序，是无向边；点在 <code>A–Z</code> 与 <code>a–z</code> 共 52 个，邻接矩阵存重边正好，<code>graph[u][v]</code> 直接是「还剩几条这样的边」。</p>
+<p><strong>关键一步</strong>：这里的 <code>cur[u]</code> 不是边链游标，而是<strong>下一个要检查的邻居编号</strong>，因为矩阵只能按列扫：</p>
+<pre><code>static void euler(int u) {
+    for (int v = cur[u]; v &lt;= n; v = cur[u]) {
+        cur[u]++;                 // 邻居编号单调推进
+        if (graph[u][v] &gt; 0) {    // 还有这条边
+            graph[u][v]--; graph[v][u]--;
+            euler(v);
+        }
+    }
+    path[++cntp] = u;
+}</code></pre>
+<p><code>cur[u]++</code> 放在判断之前，所以「这条边用完」和「这条边本来就没有」统一处理，不会卡死。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li><code>n = 52</code> 的编号顺序是 <code>A..Z = 1..26</code>、<code>a..z = 27..52</code>；小写 ASCII 值更大，取最小起点时自然让 <code>A</code> 优先，与题目要求的字典序一致。</li><li>输出长度必须是 <code>m + 1</code>（字母数）。</li><li>无解两种：奇点不是 0/2 个；不连通。</li></ul>
+<p><strong>自测</strong>：</p>
+<ul><li><code>4 / ab bc cd da</code> → 期望 <code>abcda</code>（5 个字母，本次已运行）。</li><li><code>2 / ab cd</code> → 期望 <code>No Solution</code>。</li></ul>
+<p><strong>复杂度</strong>：<code>O(V^2 + m)</code>，<code>V = 52</code>，等价线性。</p>
+<hr>
+<span id="problem-code06_crackingthesafe1" aria-hidden="true"></span><h3 id="p6">六、Code06：破解保险箱（LeetCode 753）</h3>
+<p><strong>关键观察</strong>：密码是长度 <code>n</code> 的 <code>k</code> 进制串，要一个长度最短的串让所有密码都出现。把「长度 <code>n-1</code> 的串」当点（共 <code>k^{n-1}</code> 个），从点 <code>u</code> 添一位数字 <code>d</code> 得到的 <code>n</code> 串就对应一条边 <code>u → (u*k+d) mod k^{n-1}</code>。每个点出度、入度都是 <code>k</code>，所以<strong>欧拉回路一定存在</strong>，答案长度是 <code>k^n + n - 1</code>。</p>
+<p><strong>关键一步</strong>：边权就是那位数字，栈里存数字；先在答案前补 <code>n-1</code> 个 <code>0</code>（起点串），再把逆序的边标签倒着拼上：</p>
+<pre><code>static void euler1(int u, int e) {
+    while (cur[u] &lt; k) {
+        int ne = cur[u]++;
+        euler1((u * k + ne) % m, ne);
+    }
+    path[++cntp] = e;
+}
+// 输出：n-1 个 '0'，然后 path[cntp-1] .. path[1]</code></pre>
+<p><code>u*k+ne</code> 之后取模，是因为只保留末 <code>n-1</code> 位——这一步就是「窗口右移」。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li><code>n = 1</code> 时点是空串，退化成所有 <code>k</code> 个一位数，答案是 <code>k</code> 位串 <code>012…</code>；<code>main</code> 里 <code>n=1,k=2</code> 单独跑就是查这个。</li><li>递归深度是 <code>k^n</code> 级别，<code>k^n ≤ 4096</code>（LeetCode）无所谓；POJ 1780 就必须改迭代（下一题）。</li><li>输出必须<strong>恰好</strong>长度 <code>k^n + n - 1</code>，多一位少一位都算错。</li></ul>
+<p><strong>自测</strong>：<code>n=1,k=2</code> → <code>01</code>；<code>n=2,k=2</code> → <code>00110</code>；<code>n=2,k=1</code> → <code>00</code>。三组均本次已运行。</p>
+<p><strong>复杂度</strong>：时间空间都是 <code>O(k^n)</code>。</p>
+<hr>
+<span id="problem-code07_password1" aria-hidden="true"></span><h3 id="p7">七、Code07：所有可能的密码串（POJ 1780）</h3>
+<p><strong>关键观察</strong>：和 753 完全同一个 de Bruijn 图，只是规模拉到 <code>n ≤ 6</code>，点数 <code>10^5</code>、边数 <code>10^6</code>——递归版必然爆栈，必须显式栈。</p>
+<p><strong>关键一步</strong>：栈元素是 <code>(当前点, 走的数字)</code> 两个值，取代系统递归帧：</p>
+<pre><code>while (top &gt; 0) {
+    int u = sta[top][0], d = sta[top][1];
+    if (cur[u] &lt; 10) {
+        int ne = cur[u]++;
+        sta[++top][0] = (u * 10 + ne) % m;
+        sta[++top][1] = ne;
+    } else {
+        top--;
+        path[++cntp] = d;   // 这个点走完了，记下进来的那位数字
+    }
+}</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>多组输入，读到 <code>n = 0</code> 结束，每组都要重新清 <code>cur</code>、<code>cntp</code>。</li><li>输出长度 <code>10^n + n - 1</code>；<code>n = 6</code> 是 1000006 位，别用逐字符 <code>cout &lt;&lt;</code> 不刷新，最好拼成字符串一次输出。</li><li>数组按 <code>10^6 + 10</code> 开。</li></ul>
+<p><strong>自测</strong>：</p>
+<ul><li><code>n = 2</code> → 期望 <code>0010203040506070809112131415…88990</code>（本次已运行）。</li><li><code>n = 1</code> → 期望 <code>0123456789</code>。</li><li><code>n = 6</code> → 实测长度 1000005（= <code>10^6 + 6 - 1</code>），说明模板在 1e6 边上能跑通、不爆栈。</li></ul>
+<p><strong>复杂度</strong>：<code>O(10^n)</code> 时间与空间。</p>
+<hr>
+<span id="problem-code08_taiko1" aria-hidden="true"></span><h3 id="p8">八、Code08：太鼓达人（洛谷 P10950）</h3>
+<p><strong>关键观察</strong>：<code>0/1</code> 环上要让每个长度 <code>n</code> 的 01 串恰好出现一次，环的长度最少是 <code>2^n</code>。这就是 <code>k=2</code> 的 de Bruijn 序列：点 = <code>n-1</code> 位 01 串（<code>2^{n-1}</code> 个），每个点出两条边。环上要「多读 <code>n-1</code> 位」才能把环首尾接起来，所以输出串长度是 <code>2^n + n - 1</code>。</p>
+<p><strong>关键一步</strong>：与 Code06 同一个 <code>euler</code>，差别只在输出格式：第一行是总长，接着是方案；方案 = <code>n-1</code> 个 <code>0</code> 加 <code>path[cntp-1]</code> 一路到 <code>path[n]</code>——最后 <code>n-1</code> 个数字是开头那段的重复，必须砍掉：</p>
+<pre><code>cout &lt;&lt; (1 &lt;&lt; n) + n - 1 &lt;&lt; &quot; &quot;;          // 长度
+for (int i = 1; i &lt; n; i++) cout &lt;&lt; '0';  // 起点串
+for (int i = cntp - 1; i &gt;= n; i--) cout &lt;&lt; path[i];</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ul><li><code>n = 1</code> 时「<code>n-1</code> 位起点串」为空，环长 <code>2</code>；<code>cntp - 1 &gt;= n</code> 这个循环边界仍然成立。</li><li>只输出长度不对没用——方案长度也得正好对，砍多砍少都会 OLE/WA。</li><li>图是 <code>m = 1 &lt;&lt; (n-1)</code> 个点，<code>n ≤ 11</code> 时 <code>2^10 = 1024</code> 点、2048 条边，规模很小。</li></ul>
+<p><strong>自测</strong>：<code>n = 3</code> → 期望 <code>8 00010111</code>（本次已运行，正好 8 位）。</p>
+<p><strong>复杂度</strong>：<code>O(2^n)</code>。</p>
+<hr>
+<span id="problem-code09_garbagetruck1" aria-hidden="true"></span><h3 id="p9">九、Code09：垃圾车（洛谷 P3520）</h3>
+<p><strong>关键观察</strong>：每条无向边 <code>u v</code> 带一对状态 <code>s t</code>（初始 0/1、最终 0/1）：车每通过一次这条边，状态翻转一次。所以一条边被走 1 次就翻、走 0 或 2 次就不变，于是 <code>s == t</code> 的边根本不用走，<code>s != t</code> 的边走<strong>恰好一次</strong>就够了。问题退化成：在只保留 <code>s != t</code> 的边的子图上求欧拉回路，再拆成若干个<strong>简单环</strong>——题目要求「沿途其他点不能重复经过」，一辆车正好对应一个环。</p>
+<p><strong>关键一步</strong>：先按普通 Hierholzer 走出一条完整欧拉回路（<code>path</code> 是逆序点列），再用 <code>popCircle(u)</code> 从回路上切环：沿 <code>path</code> 往前退，退到 <code>u</code> 又出现的位置，这一段就是一个简单环：</p>
+<pre><code>static void popCircle(int u) {
+    cnta++; ansl[cnta] = idx;
+    while (path[idx] != u) { inpath[path[idx]] = false; idx--; }
+    inpath[u] = false;
+    ansr[cnta] = idx;
+}</code></pre>
+<p><code>inpath[]</code> 标记「当前还在路上、未成环」的点；如果递归到某个点发现它已经在 <code>inpath</code> 里，说明环套环，这条回路不是简单环的并，输出 <code>NIE</code>。这是本题唯一的判无解点。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>输入是 <code>u v s t</code> 四个数：<code>u v</code> 是端点，<code>s t</code> 是初始/最终状态，别当成两条边的端点去理解。</li><li>只有 <code>s != t</code> 的边才 <code>addEdge</code> 并计入 <code>deg</code>；<code>s == t</code> 直接跳过。</li><li><code>m ≤ 10^6</code>，边表开到 <code>2m</code>；多连通块要每个未访问点各跑一次 <code>euler2</code>（<code>visNode</code> 标记）。</li><li>输出格式特殊：先输出环数，再对每个环输出「边数 + 顶点序列」。</li><li>环的顶点序列方向任意，但点数要与边数对应。</li></ul>
+<p><strong>自测</strong>：</p>
+<ul><li>4 点环 <code>1-2-3-4-1</code>（全部 <code>s != t</code>）→ 期望 <code>1</code> 和 <code>4 1 4 3 2 1</code>（本次已运行）。</li><li>把其中一条边改成 <code>s == t</code>，度数变奇 → 期望 <code>NIE</code>（本次已运行）。</li></ul>
+<p><strong>复杂度</strong>：Hierholzer 加切环 <code>O(n + m)</code>，输出 <code>O(m)</code>。</p>
+<hr>
+<span id="problem-code10_postman1" aria-hidden="true"></span><h3 id="p10">十、Code10：邮递员（洛谷 P3443）</h3>
+<p><strong>关键观察</strong>：题目给了若干「必须连续按顺序走完」的点序列（比如一条街上的门牌），所以先把每个序列<strong>压缩成一条边</strong>：序列内部相邻两点对应原图的一条边，串成链 <code>etoe</code>，链头记在 <code>chainHead</code>。压缩之后在「链图」上求欧拉回路，最后再<strong>展开</strong>每条链。</p>
+<p><strong>关键一步</strong>：三步走。</p>
+<ol><li><code>linkEdge()</code>：对每个序列，把相邻点对映射到边 id（<code>pairEdge</code>），再 <code>etoe[前] = 后</code>，并把后者标成非链头。同一个 <code>a→b</code> 若已经被别人占用且接的不是同一条，就冲突——这题保证输入合法，模板里仍保留检查。</li><li><code>compress()</code>：对每条链取首尾 <code>(x, y)</code> 作为链图一条有向边；同时检查每个点 <code>in == out</code>，不满足就直接 <code>NIE</code>（因为欧拉回路要求严格平衡）。</li><li><code>euler2</code> 在链图上走，答案先放起点 <code>1</code>，再倒着展开：<code>ans[++cnta] = b[e]</code>，然后 <code>e = etoe[e]</code> 顺着链把中间点全补齐。</li></ol>
+<pre><code>static void decompress() {
+    ansArr[1] = 1; ansLen = 1;
+    for (int i = cntp - 1; i &gt;= 1; i--) {
+        for (int e = chainHead[path[i]]; e != 0; e = etoe[e]) {
+            ansArr[++ansLen] = b[e];
+        }
+    }
+}</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>序列内部的点度数是 <code>2</code> 的倍数倍，压缩后必须 <code>in == out</code>；任意一个点不平衡就无解。</li><li><code>getLinkEnd</code> 要防环（<code>vis</code> 检查），否则输入里若有首尾相接的链会死循环。</li><li>展开时从 <code>cntp - 1</code> 开始，<code>cntp</code> 那位是起点，已经手动放过了。</li><li>转写注意：原 java 在 <code>linkEdge</code> 里用了局部变量 <code>a, b</code> 遮蔽同名全局数组，C++ 版保留了这种写法——<strong>能编译但极其容易看错</strong>，读代码时留意作用域。</li></ul>
+<p><strong>自测</strong>：</p>
+<ul><li><code>3 3 / 1 2 / 2 3 / 3 1 / 1 / 3 1 2 3</code> → 期望 <code>TAK</code> 和 <code>1 2 3 1</code>（本次已运行）。</li><li><code>3 2 / 1 2 / 2 3 / 0</code>（无边被指定序列）→ 期望 <code>NIE</code>（点 1 出 1 入 0）。</li></ul>
+<p><strong>复杂度</strong>：压缩与展开 <code>O(n + m)</code>。</p>
+<hr>
+<span id="problem-code11_dingxiangroad1" aria-hidden="true"></span><h3 id="p11">十一、Code11：丁香之路（洛谷 P6628）</h3>
+<p><strong>关键观察</strong>：完全图，点 <code>i</code> 到 <code>j</code> 的代价是 <code>|i - j|</code>。给定 <code>m</code> 条必须走的边，从 <code>s</code> 出发、终点取 <code>1..n</code> 各求最短路程。<strong>从 <code>s</code> 到终点 <code>t</code> 的路径补全 = 让奇度点只剩 <code>s</code> 和 <code>t</code>（<code>s == t</code> 时全偶）</strong>，代价最小靠两个经典结论：一维距离下奇点按坐标<strong>排序后相邻两两配对</strong>最优；如果图还不连通，就只在<strong>相邻点之间</strong>连边做 Kruskal，每缝一条边算两遍。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>static long long compute(int start, int end) {
+    // 1) 标记边已贡献 sum；这里把 start/end 度数各 +1，等价于加一条虚拟边 (start,end)
+    deg2[start]++; deg2[end]++; join(fa2, start, end);
+    // 2) 奇点按坐标顺序配对，配对段的每个点并进同一个集合
+    for (int i = 1, p = 0; i &lt;= cnt; i++)
+        if (deg2[nodeArr[i]] &amp; 1) {
+            if (!p) p = i;
+            else { ans += dist(nodeArr[p], nodeArr[i]); while (p &lt; i) join(fa2, nodeArr[p++], nodeArr[i]); p = 0; }
+        }
+    // 3) 剩下候选边只有相邻点，Kruskal 缝连通块，每条算 2 倍
+    for (int i = 1; i &lt; cnt; i++) edgeArr[i] = {nodeArr[i], nodeArr[i+1], nodeArr[i+1]-nodeArr[i]};
+    return ans + kruskal();
+}</code></pre>
+<p>配对时顺手把「配对路径上经过的所有点」并起来，是因为那一整段路都真的走了，本来就该合并；Kruskal 只用处理还没被合并的块。缝边要 <code>*2</code>：进一个块再出来，来回各一次。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li><code>nodeSet</code> 必须包含起点 <code>s</code> 和所有被标记边的端点；<code>compute</code> 里每次都要从 <code>fa1/deg1</code> 重建 <code>fa2/deg2</code>，别在原数组上累加。</li><li>输出用 <code>long long</code>：<code>n = 2500</code>、单次 <code>O(n^2)</code> 量级，答案可到 <code>10^7</code> 以上，<code>int</code> 在 <code>sum</code> 累加时容易溢出（这里 <code>sum ≤ 2500·2500 ≈ 6×10^6</code>，<code>int</code> 勉强够，但 <code>*2</code> 和多次相加后建议 <code>long long</code>）。</li><li>对每个终点都跑一遍 <code>compute</code>，总复杂度 <code>O(n^2 log n)</code>，<code>n = 2500</code> 时约 6 百万次操作，能过。</li></ul>
+<p><strong>自测</strong>：<code>n=5, m=4, s=1</code>，边 <code>1-2, 2-3, 3-4, 4-5</code> → 期望 <code>8 7 6 5 4</code>。手验：必须边代价和 4；终点 1 时奇点 <code>{1,5}</code> 配对补 4 → 8；终点 2 时加虚拟边 <code>1-2</code>，奇点 <code>{2,5}</code> 补 3 → 7；终点 3 → 6；终点 4 → 5；终点 5 时奇点正好是 <code>{1,5}</code>，不用补 → 4。本次已运行，完全一致。</p>
+<p><strong>复杂度</strong>：单次 <code>compute</code> 是 <code>O(n α(n) + n log n)</code>，对 <code>n</code> 个终点共 <code>O(n^2 log n)</code>，空间 <code>O(n + m)</code>。</p>
+<hr>
+<h3>Java 与 C++ 的差异（只列会影响写错的）</h3>
+<table><thead><tr><th>点</th><th>说明</th></tr></thead><tbody><tr><td>输入输出</td><td>java 用 <code>FastReader</code>（<code>InputStream</code> + 手写 <code>nextInt</code>）；C++20 以下 <code>cin</code> 关同步即可，本集代码直接用 <code>cin</code>/<code>cout</code></td></tr><tr><td>二维数组排序</td><td><code>int[][]</code> 不可赋值，<code>std::sort</code> 编译不过；换成 <code>std::array&lt;int,2&gt;</code> / <code>array&lt;int,3&gt;</code></td></tr><tr><td>比较器</td><td><code>Comparator&lt;int[]&gt;</code> → 自定义 <code>operator()</code> 结构体或 lambda</td></tr><tr><td>有序集合</td><td>java <code>TreeSet&lt;Integer&gt;</code> → <code>std::set&lt;int&gt;</code>（Code11），遍历顺序一致</td></tr><tr><td>自定义 Pair 做 key</td><td>java <code>HashMap&lt;Pair, Integer&gt;</code> → 手写哈希表（Code10 的 <code>PairMap</code>）</td></tr><tr><td>递归栈</td><td>java 默认栈小，1e5 深的 dfs 会 <code>StackOverflowError</code>；C++ 用 <code>-Wl,--stack</code> 抬栈或改显式栈</td></tr><tr><td>栈容器</td><td>java <code>ArrayDeque</code> 当栈 → 全局静态数组 + 游标，避免 <code>new</code> 与扩容</td></tr><tr><td>局部遮蔽全局</td><td>Code10 <code>linkEdge</code> 里局部 <code>a, b</code> 遮蔽同名全局数组，转写时别以为是笔误</td></tr></tbody></table>
+<details>
+<summary>编译、自测与验证记录（点开）</summary>
+<ul><li>编译：本集 22 个 cpp 文件，全部 <code>g++ -std=c++17 -O2 -Wall</code> 通过，0 error、0 warning。大数组版本加 <code>-Wl,--stack,268435456</code>。</li><li>自测实跑（原样输出）：</li></ul>
+<p>  - Code01：<code>1 2 3 4 1</code> ／ <code>3 1 2 3 4</code> ／ <code>No</code> ／ 1e5 链输出 588897 字节，首段 <code>1 2 3 4 5 …</code>。</p>
+<p>  - Code02：<code>1 / 2 / 3 / 1 / 4</code>（每点一行）／ <code>No</code>。</p>
+<p>  - Code03：<code>[11,9] [9,4] [4,5] [5,1]</code>。</p>
+<p>  - Code04：<code>abc.cde.efg</code> ／ <code>***</code>。</p>
+<p>  - Code05：<code>abcda</code> ／ <code>No Solution</code>。</p>
+<p>  - Code06：<code>01</code> ／ <code>00110</code> ／ <code>00</code>。</p>
+<p>  - Code07：n=2 → <code>0010203…88990</code>；n=1 → <code>0123456789</code>；n=6 → 长度 1000005。</p>
+<p>  - Code08：<code>8 00010111</code>。</p>
+<p>  - Code09：<code>1</code> + <code>4 1 4 3 2 1</code> ／ <code>NIE</code>。</p>
+<p>  - Code10：<code>TAK</code> + <code>1 2 3 1</code> ／ <code>NIE</code>。</p>
+<p>  - Code11：<code>8 7 6 5 4</code>。</p>
+<ul><li>全部 11 题的 <code>...2</code> 版本在同样输入上与 <code>...1</code> 逐行比对一致。</li><li>未跑：<code>tests.cpp</code> 本集不存在；边界压测只做了 1e5 单链（Code01）和 n=6（Code07）。</li><li>待核实：P6628 的数据范围 <code>n ≤ 2500</code>、<code>m ≤ n(n-1)/2</code> 取自 cpp 文件头注释，洛谷题面未在本机核对；POJ 1780 题名「所有可能的密码串」为旧稿沿用。</li></ul>
+</details>
+</div></div></body></html>

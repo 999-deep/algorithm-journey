@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>100【扩展】KMP算法原理和代码详解</title><style>:root{--bg:#fff;--fg:#1f2329;--mut:#8a939f;--line:#e4e7ec;--acc:#2f5bea}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f9;color:var(--fg);font:15px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.w{max-width:880px;margin:0 auto;background:var(--bg);padding:30px 34px 70px;min-height:100vh}
+nav{display:flex;gap:16px;font-size:13px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:22px;flex-wrap:wrap}
+nav a{color:var(--acc);text-decoration:none}
+nav a:hover{text-decoration:underline}
+h1{font-size:25px;margin:0 0 8px;line-height:1.4}
+h2{font-size:19px;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:20px 0 8px}
+h4{font-size:15px;margin:16px 0 6px}
+p{margin:8px 0}
+blockquote{margin:12px 0;padding:8px 16px;border-left:3px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:0 8px 8px 0}
+blockquote p{margin:4px 0}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:3px 0}
+code{background:#f1f3f6;border-radius:4px;padding:1px 5px;font-size:13px;font-family:Consolas,"Cascadia Code",monospace}
+pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0;font-size:13px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+th{background:#f8fafc}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--acc)}
+</style><link rel="stylesheet" href="../assets/katex/katex.min.css"></head><body><div class="w"><nav><a href="../路线.html#l100">← 学习路线</a> <a href="class099.html">← 上一集</a> <a href="class101.html">下一集 →</a></nav><div class="content">
+<h2>100【扩展】KMP算法原理和代码详解</h2>
+<blockquote><p>视频：<a href="https://www.bilibili.com/video/BV19Q4y1c7ko">算法讲解100（B站 · 左程云）</a></p></blockquote>
+<blockquote><p><strong>适用范围</strong>：B · 蓝桥 A 组省赛·国赛 / 研究生组 — 快速幂、逆元容斥、KMP、AC 自动机、Manacher、字符串哈希，蓝桥 A 组国赛和研究生组常见</p></blockquote>
+<p><strong>本集解决什么</strong>：在 <code>s1</code> 里找 <code>s2</code> 第一次出现的位置，暴力是每个起点比一遍 O(n·m)。KMP 用 <code>next</code> 数组记住「已经比过的部分里，哪一段同时是模式串的前缀」，失配时只退模式串、不退主串，压到 O(n+m)。本集是原理与模版那一期：<strong>next 的定义 → 匹配为什么能加速 → next 怎么快速生成 → 为什么是线性</strong>；下一期 <a href="../notes/class101.html">101</a> 才是 KMP 相关题目。</p>
+<p><strong>先学什么</strong>：PPT 第 1 页写的前置知识是「<strong>无</strong>」。作者在课上的定位是「<strong>理解 next 数组的定义，定义是一切的关键</strong>」，所以本集不需要别的字符串算法打底。第二题用到二叉树和先序序列化，那块在 <a href="../notes/class036.html">036 二叉树高频题目-上</a> 里讲过；序列化到底要不要带空标记，是这题唯一真正的坑。</p>
+<h3>题目目录</h3>
+<ul><li><a href="#p1">next 数组：定义是一切的关键</a></li><li><a href="#p2">Code01：KMP 模版（LeetCode 28）</a></li><li><a href="#p3">Code02 方法 1：暴力递归判断子树（LeetCode 572）</a></li><li><a href="#p4">Code02 方法 2：先序序列化 + KMP（O(n+m)）</a></li></ul>
+<p><strong>文件索引</strong></p>
+<table><thead><tr><th>文件</th><th>原题</th><th>模式</th></tr></thead><tbody><tr><td>Code01_KMP.cpp</td><td><a href="https://leetcode.cn/problems/find-the-index-of-the-first-occurrence-in-a-string/">LeetCode 28</a></td><td>LeetCode；<code>strStr</code> / <code>kmp</code> / <code>nextArray</code>，补了手测 main</td></tr><tr><td>Code02_SubtreeOfAnotherTree.cpp</td><td><a href="https://leetcode.cn/problems/subtree-of-another-tree/">LeetCode 572</a></td><td>LeetCode；暴力 O(n·m) 与序列化+KMP O(n+m) 两版</td></tr><tr><td>tests.cpp</td><td>—</td><td><code>#define NO_MAIN</code> 后 include 全部，两组对拍</td></tr></tbody></table>
+<hr>
+<h3 id="p1">一、next 数组：定义是一切的关键</h3>
+<p><strong>关键观察</strong>：<code>next[i]</code> 的定义是——模式串长度为 <code>i</code> 的前缀 <code>s[0..i-1]</code> 的「<strong>最长相等真前缀与真后缀</strong>」的长度（border 长度）。换成动作语言：主串和模式串在 <code>y</code> 处失配时，<code>s[0..y-1]</code> 这一段已经确认和主串对上，那么把它<strong>往右错开 <code>y - next[y]</code> 位</strong>，前缀部分仍然对得上，不用重比。所以失配时令 <code>y = next[y]</code> 就够了。</p>
+<p>两个哨兵让代码不用特判：<code>next[0] = -1</code>（位置 0 没有真前缀，人为标记）、<code>next[1] = 0</code>（长度 1 的前缀没有真前缀）。有效信息从下标 2 开始，所以 <code>m == 1</code> 必须单独返回 <code>{-1}</code>。</p>
+<p><strong>关键一步</strong>：三段代码几乎同构，都是「相等就一起走，不等就用 next 退」：</p>
+<pre><code>匹配：s1[x] == s2[y]          -&gt; x++, y++
+      s1[x] != s2[y]，y &gt; 0   -&gt; y = next[y]
+      s1[x] != s2[y]，y == 0  -&gt; x++
+
+求 next：s[i-1] == s[cn]        -&gt; next[i++] = ++cn
+        s[i-1] != s[cn]，cn &gt; 0 -&gt; cn = next[cn]
+        否则                    -&gt; next[i++] = 0</code></pre>
+<p><strong>匹配的两个加速核心</strong>：① <code>x</code> 永不回退——暴力在失配后要退回本轮起点下一位，KMP 一次都不退；② 跳的是 <code>y</code>，省的是「已确认相等的那段前缀」，<code>next[y]</code> 恰好是「既是模式串前缀、又是这段后缀」的最长长度。</p>
+<p><strong>生成的一个核心</strong>：<code>s[i-1] != s[cn]</code> 时执行 <code>cn = next[cn]</code>，退到<strong>次长 border</strong> 继续试，而不是从 0 重来。这一个动作和主流程的 <code>y = next[y]</code> 是同一件事。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li><code>next[0] = -1</code> 是哨兵，<strong>不能</strong>在匹配里当下标用；<code>y == 0</code> 失配必须单独走 <code>x++</code>。</li><li><code>m == 1</code> 的特判不能省，否则 <code>next[1] = 0</code> 越界。</li><li><code>next[i++] = ++cn</code> 这一句的求值顺序（先自增 <code>cn</code>、赋值、再 <code>i++</code>）不能拆开写反。</li><li>求 next 时比较的是 <code>s[i-1]</code> 和 <code>s[cn]</code>，写成 <code>s[i]</code> 就错一位。</li><li>返回的是<strong>最左</strong>起点：循环条件是 <code>x &lt; n &amp;&amp; y &lt; m</code>，必须让 <code>y</code> 走满 <code>m</code>，答案是 <code>x - y</code>。</li></ul>
+<p><strong>自测</strong>：手算 <code>s2 = &quot;aabaaf&quot;</code> 的 next 数组应得 <code>[-1, 0, 1, 0, 1, 2]</code>（长度 3 的前缀 <code>aab</code> 最长相等前后缀是 <code>a</code>，长度 5 的 <code>aabaa</code> 是 <code>aa</code>）；再拿 <code>s1 = &quot;aabaabaaf&quot;</code> 去对，第一次命中在 3。<strong>本次已运行</strong>：cpp 手测 main 的第 3 行就是 <code>3</code>，tests 里 3937 组穷举对拍独立暴力。</p>
+<p><strong>复杂度</strong>：为什么是 O(n)：<code>x</code> 单调增，最多 n 步；<code>y</code> 只在 <code>x++</code> 时加 1，每次 <code>y = next[y]</code> 都严格变小，所以回退总次数不超过 <code>y</code> 的增长总量，也就是 O(n)。next 的生成是同一个势能论证，O(m)。合计 O(n+m)，空间 O(m)。</p>
+<hr>
+<span id="problem-code01_kmp" aria-hidden="true"></span><h3 id="p2">二、Code01：KMP 模版（LeetCode 28）</h3>
+<p><strong>题目</strong>：给主串 <code>s1</code>、模式串 <code>s2</code>，返回 <code>s2</code> 在 <code>s1</code> 中第一次出现的起始下标，不存在返回 -1。</p>
+<p><strong>关键观察</strong>：原版 <code>strStr</code> 的第一行是注释掉的 <code>return s1.indexOf(s2);</code>——那正是暴力解（Java 内部用的是优化过的算法，但语义上是「找子串」）。保留它当对照，本集要写的是 <code>kmp(char[], char[])</code>。</p>
+<p><strong>关键一步</strong>：先 <code>O(m)</code> 建 <code>next</code>，再 <code>O(n)</code> 扫一遍主串。C++ 版把 <code>char[]</code> 换成 <code>const string&amp;</code>，<code>s1[x]</code> 语义不变，还省掉每次调用都拷贝字符数组。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li><code>m == 0</code> 时原版会写 <code>next[1]</code> 越界（Java 抛 <code>ArrayIndexOutOfBoundsException</code>，C++ 是 UB）；C++ 版补了 <code>if (m == 0) return 0;</code>。LeetCode 保证 <code>needle</code> 非空，所以原版没暴露这个隐患。</li><li>空主串返回 -1，不是 0（除非模式串也空）。</li><li>模式串比主串长：直接 -1，<code>while</code> 条件自然退出。</li></ul>
+<p><strong>自测</strong>（<strong>本次已运行</strong>）：cpp 补的手测 main 打印 <code>0 / -1 / 3 / -1</code>，对应 <code>(&quot;sadbutsad&quot;,&quot;sad&quot;)</code>、<code>(&quot;leetcode&quot;,&quot;leeto&quot;)</code>、<code>(&quot;aabaabaaf&quot;,&quot;aabaaf&quot;)</code>、<code>(&quot;aaaaa&quot;,&quot;bba&quot;)</code>。tests 里与独立暴力实现对拍：<code>{a,b}</code> 上长度 0..6 × 0..4 <strong>全穷举</strong>（127 × 31 = 3937 组），再加 30000 组随机（字母表 2/3/26，<code>len1 ≤ 40</code>、<code>len2 ≤ 10</code>，含空串）；另有大边界：<code>n = m = 1e4</code> 全 <code>a</code> 对 <code>9999 个 a + b</code>（最坏失配，验证 <code>x</code> 不回退）、两个相同的 1e4 串、答案在末尾（下标 9998）。</p>
+<p><strong>复杂度</strong>：时间 O(n + m)，空间 O(m)（next 数组）。</p>
+<hr>
+<span id="problem-code02_subtreeofanothertree" aria-hidden="true"></span><h3 id="p3">三、Code02 方法 1：暴力递归判断子树（LeetCode 572）</h3>
+<p><strong>题目</strong>：给两棵二叉树 <code>root</code>、<code>subRoot</code>，判断 <code>root</code> 中是否有与 <code>subRoot</code> 结构和值都相同的子树。<code>root</code> 节点数 ≤ 2000，<code>subRoot</code> ≤ 1000。</p>
+<p><strong>关键观察</strong>：把「子树」翻译成动作——<strong>枚举 <code>root</code> 的每个节点当子树根，和 <code>subRoot</code> 整树比一遍</strong>。所以外壳是 <code>same(t1, t2) || isSubtree(t1.left, t2) || isSubtree(t1.right, t2)</code>，<code>same</code> 是同步递归比较两棵树。</p>
+<p><strong>关键一步</strong>：<code>same(a, b)</code> 三分类——都空返回 true，都非空则 <code>a.val == b.val &amp;&amp; same(a.left,b.left) &amp;&amp; same(a.right,b.right)</code>，一空一非空返回 false。外壳开头的 <code>if (t1 != null &amp;&amp; t2 != null) ... return t2 == null;</code> 是<strong>空树语义兜底</strong>：空树是任何树的子树（true），空主树装不下非空子树（false）。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>LeetCode 保证 <code>subRoot</code> 至少 1 个节点，所以 <code>t2 == null</code> 这条分支判题时走不到，但保留语义才完整（自测里专门验了）。</li><li>复杂度是 O(n·m)：主树每个节点都做一次 <code>same</code>，最坏（同值树）每次都要比很深。这正是方法 2 存在的理由。</li><li>递归深度 = 树高。LeetCode 上限 2000 节点，最坏 2000 层，Windows 默认栈够；若节点数开到 1e5 的单链要改迭代。</li></ul>
+<p><strong>自测</strong>（<strong>本次已运行</strong>）：手测 main 前两行 <code>true / true</code>（<code>root = [3,4,5,1,2]</code>、<code>subRoot = [4,1,2]</code>）。tests 里 4000 组随机形状（值域 2~3 种、<code>n1 ≤ 25</code>、<code>n2 ≤ 8</code>）与独立暴力 <code>isSubtreeRef</code> 对拍；每轮再随机取 <code>t1</code> 中某节点的深拷贝当 <code>t2</code>，必须判 true；空树语义三种情形（两空、空 subRoot、空主树）都查。</p>
+<p><strong>复杂度</strong>：时间 O(n·m)，空间 O(h)（递归栈，h 为树高）。</p>
+<hr>
+<h3 id="p4">四、Code02 方法 2：先序序列化 + KMP（O(n+m)）</h3>
+<p><strong>关键观察</strong>：把「树包含」降成「串包含」——对两棵树做<strong>先序遍历序列化</strong>，<code>t2</code> 是 <code>t1</code> 的子树当且仅当 <code>t2</code> 的序列是 <code>t1</code> 序列的<strong>连续子串</strong>，于是用上一节的 KMP 在 O(n+m) 里判定。</p>
+<p><strong>关键一步</strong>：<strong>序列化必须把空指针也写进去</strong>。原版 Java 的 <code>serial</code> 遇到 <code>head == null</code> 时 <code>path.add(null)</code>；C++ 的 <code>vector&lt;string&gt;</code> 放不了 null，改用哨兵 <code>&quot;#&quot;</code>，并单独写 <code>isEqual</code>（两个 <code>&quot;#&quot;</code> 相等、<code>&quot;#&quot;</code> 与任何值不等）。</p>
+<p>为什么必须带空标记：只写节点值时，同一段值序列可能对应完全不同的树形，会<strong>假阳性</strong>；带上空标记后，「遇到值就往下递归、遇到空标记就回退」的解析是唯一的，所以「<code>t2</code> 的序列在 <code>t1</code> 的序列里出现」⟺「<code>t1</code> 某个位置恰好长着 <code>t2</code> 这棵树」。</p>
+<p>反例（tests 固定跑）：<code>t1 = [1,2,3]</code>（2 是左孩子、无孩子），<code>t2 = [2,null,3]</code>。值序列 <code>[1,2,3]</code> 含 <code>[2,3]</code>，但 <code>t1</code> 里的 2 没有右孩子。带空标记后 <code>t1 = [1,2,#,#,3,#,#]</code>、<code>t2 = [2,#,3,#,#]</code>，KMP 找不到，正确返回 false。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>漏空标记 → 假阳性，这是本题唯一真正的坑。</li><li><code>m == 1</code> 的 next 特判同样要保留；<code>serial</code> 里节点值用 <code>to_string</code> 生成 <code>&quot;123&quot;</code>/<code>&quot;-7&quot;</code>，永远不等于 <code>&quot;#&quot;</code>，哨兵安全——但<strong>若节点值换成字符串</strong>就不能再用 <code>&quot;#&quot;</code> 当哨兵。</li><li><code>isSubtree2</code> 的空树早返回要放在序列化之前。</li><li>序列化用 <code>int</code> 值转字符串，连续两个值可能拼出歧义？不会——token 是一个个独立字符串放进 vector，KMP 比的是 token 而不是字符。</li></ul>
+<p><strong>自测</strong>（<strong>本次已运行</strong>）：手测 main 后两行 <code>false / false</code>（给 <code>t1</code> 的 2 加了左孩子 0 之后 <code>[4,1,2]</code> 不再是它的子树）。tests 在方法 1 那批 4000 组随机上用暴力交叉验证 <code>isSubtree2</code>，专门覆盖「值相同但结构不同」；另有假阳性陷阱组（<code>[1,2,3]</code> vs <code>[2,null,3]</code> 必须 false，补上左孩子 4 后必须 true）、2000 节点单链 vs 1000 节点同值链（true）、末位值不同（false）、100 节点同值左斜链 vs 3 节点满二叉树（false，同值不同结构）。</p>
+<p><strong>复杂度</strong>：序列化 O(n + m)，KMP 匹配 O(n + m)，空间 O(n + m)（两条 token 流 + next 数组）。</p>
+<hr>
+<h3>Java 与 C++ 差异</h3>
+<table><thead><tr><th>点</th><th>Java 版</th><th>C++ 版</th><th>说明</th></tr></thead><tbody><tr><td>字符串入参</td><td><code>char[] s1, char[] s2</code></td><td><code>const string&amp; s1, const string&amp; s2</code></td><td>避免每次调用拷贝字符数组</td></tr><tr><td>序列容器</td><td><code>ArrayList&lt;String&gt;</code>（能放 null）</td><td><code>vector&lt;string&gt;</code> + 哨兵 <code>&quot;#&quot;</code></td><td>C++ 容器不能放 null</td></tr><tr><td>空指针比较</td><td><code>isEqual</code> 里判 <code>a == null &amp;&amp; b == null</code></td><td>判 <code>a == &quot;#&quot; &amp;&amp; b == &quot;#&quot;</code></td><td>语义完全复刻</td></tr><tr><td>空模式串</td><td>未处理（<code>next[1]</code> 越界，LeetCode 保证非空）</td><td>补 <code>if (m == 0) return 0;</code></td><td>修正点，原文注释里已标</td></tr><tr><td>next 数组</td><td><code>new int[m]</code></td><td><code>vector&lt;int&gt;(m)</code></td><td><code>m == 1</code> 特判两版都留</td></tr><tr><td>常量</td><td>无</td><td><code>inline static const string NIL = &quot;#&quot;;</code></td><td>C++17 静态成员免类外定义</td></tr><tr><td>提交方式</td><td>LeetCode 只留方法，<code>TreeNode</code> 用题面给的</td><td><code>#ifndef NO_MAIN</code> 包住手测 main，类名保留，提交时改 <code>Solution</code></td><td>—</td></tr></tbody></table>
+<details>
+<summary>编译、自测与验证记录（点开）</summary>
+<p><strong>环境</strong>：Windows + w64devkit g++，<code>-std=c++17 -O2 -Wall</code>，TMP 指到 <code>tmpdir/tmp</code>。</p>
+<p><strong>编译</strong>（2 个实现 + tests，全部 0 错误 0 警告）：</p>
+<pre><code>OK   Code01_KMP.cpp
+OK   Code02_SubtreeOfAnotherTree.cpp
+OK   tests.cpp</code></pre>
+<p><strong>手测 main 真实输出</strong>（本次已运行）：</p>
+<pre><code>Code01_KMP：
+0        &lt;- strStr(&quot;sadbutsad&quot;, &quot;sad&quot;)
+-1       &lt;- strStr(&quot;leetcode&quot;, &quot;leeto&quot;)
+3        &lt;- strStr(&quot;aabaabaaf&quot;, &quot;aabaaf&quot;)
+-1       &lt;- strStr(&quot;aaaaa&quot;, &quot;bba&quot;)
+
+Code02_SubtreeOfAnotherTree：
+true     &lt;- isSubtree([3,4,5,1,2], [4,1,2])
+true     &lt;- isSubtree2 同一组
+false    &lt;- 给 2 加左孩子 0 之后，isSubtree
+false    &lt;- isSubtree2 同一组</code></pre>
+<p><strong>tests.cpp 覆盖与结果</strong>（本次已运行）：</p>
+<pre><code>[Code01_KMP] ok
+[Code02_SubtreeOfAnotherTree] ok
+all pass</code></pre>
+<table><thead><tr><th>模块</th><th>检查内容</th></tr></thead><tbody><tr><td>Code01 全穷举</td><td><code>{a,b}</code> 上长度 0..6 × 0..4 全枚举（3937 组）对拍独立暴力 <code>naiveStrStr</code></td></tr><tr><td>Code01 随机</td><td>30000 组随机（字母表 2/3/26，<code>len1 ≤ 40</code>、<code>len2 ≤ 10</code>，含空串），随机组同时用 <code>std::string::find</code> 交叉验证暴力参照本身</td></tr><tr><td>Code01 大边界</td><td><code>n = m = 1e4</code> 全 <code>a</code> 对 <code>9999 个 a + b</code>；两个相同 1e4 串；<code>5000a+ab</code> vs <code>5000a+ac</code>；模式串比主串长；答案在下标 9998；单字符；空模式串 / 双空串</td></tr><tr><td>Code02 方法 1</td><td>4000 组随机形状（值域 2~3 种、<code>n1 ≤ 25</code>、<code>n2 ≤ 8</code>）对拍独立暴力 <code>isSubtreeRef</code>；随机节点的深拷贝当 <code>t2</code> 必须 true</td></tr><tr><td>Code02 方法 2</td><td>同一批 4000 组上对拍 <code>isSubtree2</code>，覆盖「值相同结构不同」</td></tr><tr><td>Code02 空树语义</td><td>两空 true；空 <code>subRoot</code> true；空主树 + 非空 <code>subRoot</code> false（两个方法都查）</td></tr><tr><td>Code02 假阳性陷阱</td><td><code>t1=[1,2,3]</code>、<code>t2=[2,null,3]</code> 必须 false；补左孩子 4 后必须 true</td></tr><tr><td>Code02 大边界</td><td>2000 节点单链 vs 1000 节点同值链（true）；末位值不同（false）；2000 链自我匹配（true）；100 节点同值左斜链 vs 3 节点满二叉树（false）</td></tr></tbody></table>
+<p><strong>待核实</strong>：</p>
+<ul><li><code>m == 0</code> 的处理是 C++ 版补的（原版会越界），LeetCode 题面保证 <code>needle</code> 非空，不影响判题；是否保留取决于「严格复刻原版」的取舍。</li><li>LeetCode 572 的节点上限（root ≤ 2000、subRoot ≤ 1000）按当前题面，若题面改过需复核。</li></ul>
+<p><strong>是否需改 cpp</strong>：本集 3 个文件全部编译通过、手测 main 输出符合预期、两组对拍全过，<strong>不需要改</strong>。</p>
+</details>
+</div></div></body></html>

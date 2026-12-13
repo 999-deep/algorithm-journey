@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>091【必备】贪心经典题目专题3</title><style>:root{--bg:#fff;--fg:#1f2329;--mut:#8a939f;--line:#e4e7ec;--acc:#2f5bea}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f9;color:var(--fg);font:15px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.w{max-width:880px;margin:0 auto;background:var(--bg);padding:30px 34px 70px;min-height:100vh}
+nav{display:flex;gap:16px;font-size:13px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:22px;flex-wrap:wrap}
+nav a{color:var(--acc);text-decoration:none}
+nav a:hover{text-decoration:underline}
+h1{font-size:25px;margin:0 0 8px;line-height:1.4}
+h2{font-size:19px;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:20px 0 8px}
+h4{font-size:15px;margin:16px 0 6px}
+p{margin:8px 0}
+blockquote{margin:12px 0;padding:8px 16px;border-left:3px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:0 8px 8px 0}
+blockquote p{margin:4px 0}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:3px 0}
+code{background:#f1f3f6;border-radius:4px;padding:1px 5px;font-size:13px;font-family:Consolas,"Cascadia Code",monospace}
+pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0;font-size:13px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+th{background:#f8fafc}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--acc)}
+</style><link rel="stylesheet" href="../assets/katex/katex.min.css"></head><body><div class="w"><nav><a href="../路线.html#l091">← 学习路线</a> <a href="class090.html">← 上一集</a> <a href="class092.html">下一集 →</a></nav><div class="content">
+<h2>091【必备】贪心经典题目专题3</h2>
+<blockquote><p>视频：<a href="https://www.bilibili.com/video/BV1ST4y1s7XT">算法讲解091（B站 · 左程云）</a></p></blockquote>
+<blockquote><p><strong>适用范围</strong>：B · 蓝桥 A 组省赛·国赛 / 研究生组 — 贪心六讲和博弈论，蓝桥爱出，机试偶有</p></blockquote>
+<p><strong>本集解决什么</strong>：六道题把「贪心」推到最不讲道理的那一端——两趟扫描定出乱掉的边界、用一个有序表顶着最小值往前爬、按边际收益把人往最赚的项目里塞、排完序把最小的几个各自拆成一组、按「耗费减门槛」倒序推初始电量、以及一个「答案只可能是两个候选」的 <code>O(n)</code> 结论。课件自己在第 2 页就说「不要去纠结严格证明」，所以这一集的正确性主要靠代码里那四个对数器（<code>mainTest</code>）和一份 <code>tests.cpp</code> 兜着。</p>
+<p><strong>先学什么</strong>：PPT 第 1 页原话是「前置知识：讲解005、042 - 对数器；讲解025、026、027 - 基础排序、有序表、比较器、堆结构」。对应 <a href="../notes/class005.html">005 对数器</a>、<a href="../notes/class042.html">042 对数器打表找规律的技巧</a>、<a href="../notes/class025.html">025 堆结构和堆排序</a>、<a href="../notes/class026.html">026 哈希表、有序表和比较器的用法</a>、<a href="../notes/class027.html">027 堆结构常见题</a>。上一讲是 <a href="../notes/class090.html">090</a>，本讲是 091，下一讲是 <a href="../notes/class092.html">092</a>。</p>
+<h3>题目目录</h3>
+<ul><li><a href="#p1">最短无序连续子数组（LC 581）</a></li><li><a href="#p2">最小区间（LC 632）</a></li><li><a href="#p3">组团买票 · 课上版（大厂笔试）</a></li><li><a href="#p4">同一题的 P12331 数据量版（洛谷 P12331）</a></li><li><a href="#p5">平均值最小累加和（大厂笔试）</a></li><li><a href="#p6">执行所有任务的最少初始电量（LC 1665）</a></li><li><a href="#p7">两个 0 和 1 数量相等区间的最大长度（大厂笔试）</a></li></ul>
+<p><strong>文件</strong>：7 个实现 + 一份对拍 tests.cpp（<code>#define NO_MAIN</code> 后把 7 个文件全 include，一份测试覆盖全题）。</p>
+<table><thead><tr><th>题</th><th>文件</th><th>输入输出</th></tr></thead><tbody><tr><td>最短无序连续子数组</td><td>Code01_ShortestUnsortedContinuousSubarray.cpp</td><td>读 <code>n</code> 与 <code>n</code> 个数（可多组），输出长度</td></tr><tr><td>最小区间</td><td>Code02_SmallestRange.cpp</td><td>读 <code>k</code>，再 <code>k</code> 行「长度 + 数字」，输出 <code>左 右</code></td></tr><tr><td>组团买票（课上版）</td><td>Code03_GroupBuyTickets1.cpp</td><td>无输入，直接跑 2000 组对数器</td></tr><tr><td>P12331 版</td><td>Code03_GroupBuyTickets2.cpp</td><td>读 <code>n m</code> 与 <code>m</code> 行 <code>ki bi</code>，输出最保险的钱数</td></tr><tr><td>平均值最小累加和</td><td>Code04_SplitMinimumAverageSum.cpp</td><td>无输入，直接跑 2000 组对数器</td></tr><tr><td>最少初始电量</td><td>Code05_MinimalBatteryPower.cpp</td><td>无输入，直接跑 2000 组对数器</td></tr><tr><td>相等 01 区间</td><td>Code06_LongestSameZerosOnes.cpp</td><td>无输入，直接跑 2000 组对数器</td></tr></tbody></table>
+<hr>
+<span id="problem-code01_shortestunsortedcontinuoussubarray" aria-hidden="true"></span><h3 id="p1">一、Code01：最短无序连续子数组</h3>
+<p><strong>关键观察</strong>：要排序的那一段 <code>[left, right]</code>，两端各有一条判据——从左往右扫，维护前缀最大值 <code>max</code>，只要出现 <code>nums[i] &lt; max</code>，<code>i</code> 就是「乱的」（前面有比它大的数），最后一个这样的 <code>i</code> 就是右边界；从右往左扫同理，维护后缀最小值 <code>min</code>，<code>nums[i] &gt; min</code> 就是乱的，最左的这样的 <code>i</code> 是左边界。两趟都是 <code>O(n)</code>，根本不用真排序。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>int right = -1;
+int max = INT_MIN;
+for (int i = 0; i &lt; n; i++) {
+    if (max &gt; nums[i]) {
+        right = i;
+    }
+    max = std::max(max, nums[i]);
+}
+int min = INT_MAX;
+int left = n;
+for (int i = n - 1; i &gt;= 0; i--) {
+    if (min &lt; nums[i]) {
+        left = i;
+    }
+    min = std::min(min, nums[i]);
+}
+return std::max(0, right - left + 1);</code></pre>
+<p>哨兵 <code>max = INT_MIN</code>、<code>min = INT_MAX</code> 让第一趟、第二趟的第一个元素天然安全；两个变量名 <code>max</code>/<code>min</code> 会遮蔽 <code>std::max</code>/<code>std::min</code>，所以调用处必须写 <code>std::</code> 限定（否则报「不是函数」）。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>本来就升序：<code>right</code> 留在 <code>-1</code>、<code>left</code> 留在 <code>n</code>，<code>right - left + 1</code> 是负数，必须 <code>std::max(0, ...)</code> 兜底，不能直接返回。</li><li>重复元素要取「最后一个错位」而不是第一个：<code>[1,3,2,2,2]</code> 的答案 <code>4</code>（<code>[3,2,2,2]</code>），只看第一个乱的会算成 <code>2</code>。</li><li>不要把「<code>nums[i] != sorted[i]</code>」当判据去真排序——排序是 <code>O(n log n)</code>，而且重复元素会给出完全不同的区间。</li><li>判据要跟「当前极值」比，不能跟「相邻元素」比：<code>[1,5,3,4,2,6]</code> 里 <code>3→4</code> 是升的，但整段仍是乱的。</li></ul>
+<p><strong>自测</strong>：<code>[2,6,4,8,10,9,15] → 5</code>、<code>[1,2,3,4] → 0</code>、<code>[1,3,2,2,2] → 4</code>（本次实跑）。<code>tests.cpp</code> 里另有 <code>n = 1</code>、全相同、完全逆序、只把最后两个数交换，以及 <code>n = 10⁵</code> 与一份独立实现交叉验证。</p>
+<p><strong>复杂度</strong>：时间 <code>O(n)</code>、额外空间 <code>O(1)</code>。本题 <code>n ≤ 10⁴</code>。</p>
+<hr>
+<span id="problem-code02_smallestrange" aria-hidden="true"></span><h3 id="p2">二、Code02：最小区间</h3>
+<p><strong>关键观察</strong>：<code>k</code> 个非递减列表各派一个「当前值」，区间要同时覆盖这 <code>k</code> 个值，宽度就是它们的 <code>max - min</code>。把这 <code>k</code> 个值放进有序表，宽度就是「表尾 − 表头」。想让宽度变小，唯一能抬升的是<strong>最小值</strong>——最小值来自数组 <code>i</code> 的第 <code>j</code> 个位置，能顶替它的只有该数组的 <code>j+1</code>（把它删掉后不会再有更小的进来）。于是每轮「弹掉最小、从同一数组补下一个」，就是最紧的一步。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>set&lt;Node, NodeCmp&gt; s;
+for (int i = 0; i &lt; k; i++) {
+    s.insert(Node(nums[i][0], i, 0));
+}
+while ((int)s.size() == k) {
+    Node mx = *s.rbegin();
+    Node mn = *s.begin();
+    s.erase(s.begin());
+    if (mx.v - mn.v &lt; r) {
+        r = mx.v - mn.v; a = mn.v; b = mx.v;
+    }
+    if (mn.j + 1 &lt; (int)nums[mn.i].size()) {
+        s.insert(Node(nums[mn.i][mn.j + 1], mn.i, mn.j + 1));
+    }
+}</code></pre>
+<p>比较器必须带下标参与：<code>a.v != b.v ? a.v &lt; b.v : a.i &lt; b.i</code>。课件注释的原话是「有序表中比较相等的样本只会保留一个，为了值一样的元素都保留，于是 i 要参与排序」——<code>set</code> 里每条记录的 <code>i</code> 都不同，所以 <code>k</code> 个值相同的元素不会被吞掉。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>比较器只写 <code>a.v &lt; b.v</code>：值相同的两条记录被当成同一个元素，<code>s.size()</code> 会掉到 <code>k</code> 以下，循环提前结束，答案错而不报错。</li><li><code>erase(s.begin())</code> 之前先把 <code>mx</code>、<code>mn</code> 拷出来；erase 之后再解引用 <code>begin()</code> 就是另一条记录了。</li><li>答案更新用严格 <code>&lt;</code>：宽度相等时保留先找到的那一对（与 Java 版行为一致）。</li><li>补位那句要判 <code>mn.j + 1 &lt; nums[mn.i].size()</code>：某数组走到头了，尺寸自然掉到 <code>k-1</code>，循环结束。</li><li>初始 <code>a = b = 0</code>、<code>r = INT_MAX</code>；每个列表都非空，所以至少进循环一次，<code>{a, b}</code> 一定被更新过。</li></ul>
+<p><strong>自测</strong>：样例 <code>[[4,10,15,24,26],[0,9,12,20],[5,18,22,30]] → [20,24]</code>、<code>[[1,1],[1,1]] → [1,1]</code>（本次实跑）。<code>tests.cpp</code> 里还有 1000 个列表、每个只有 1 个数（答案被钉死成 <code>[min,max]</code>），以及 500 个列表 × 200 个递增数，检查返回区间的合法性与宽度非负。</p>
+<p><strong>复杂度</strong>：<code>O(n log k)</code>，<code>n</code> 是所有数字总数、<code>k</code> 是列表数；空间 <code>O(k)</code>。</p>
+<hr>
+<span id="problem-code03_groupbuytickets1" aria-hidden="true"></span><h3 id="p3">三、Code03：组团买票（课上版）</h3>
+<p><strong>关键观察</strong>：项目 <code>i</code> 有 <code>x</code> 个人时总花费是 <code>cost_i(x) = max{x·(Bi − Ki·x), 0}</code>。再给这个项目加一个人，总花费增加</p>
+<pre><code>earn_i(p) = Bi − Ki·(p+1) − Ki·p        // p 是现有人数</code></pre>
+<p>第一项是「这个人的票按打折后的价交」，第二项是「他一进来，前面 <code>p</code> 个人的票都便宜了 <code>Ki</code>」。关键是 <code>earn_i</code> 关于 <code>p</code> <strong>严格递减</strong>（每加一人就掉 <code>2Ki</code>），边际收益递减 ⇒ 每次把人送给「当前边际收益最大」的项目，交换论证成立：若最优解把这个人给了别的项目，换到最大边际的项目上总增费不会变小。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>struct GameCmp {
+    bool operator()(const Game&amp; a, const Game&amp; b) const {
+        return a.earn() &lt; b.earn();   // earn 大的在堆顶
+    }
+};
+
+for (int i = 0; i &lt; n; i++) {
+    if (heap.top().earn() &lt;= 0) {
+        break;                        // 再塞人只会让总花费变小或不变
+    }
+    Game cur = heap.top();
+    heap.pop();
+    ans += cur.earn();
+    cur.people++;
+    heap.push(cur);
+}</code></pre>
+<p>每个人只有 <code>m+1</code> 种选择（选某个项目，或者谁也不选），暴力 <code>enough1</code> 就是把 <code>(m+1)ⁿ</code> 种全枚举一遍，取最大值。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li><strong>必须 <code>long long</code></strong>：<code>N、M、Ki、Bi ≤ 10⁵</code> 时答案能到 <code>10¹⁰</code>，原 Java 版全用 <code>int</code> 会溢出，C++ 版已统一改成 <code>long long</code>（文件头注释写明了这一处与原版的差异）。</li><li>停止条件是 <code>earn() &lt;= 0</code>，不是 <code>&lt; 0</code>：<code>= 0</code> 时加不加总花费一样，提前停更安全。</li><li>暴力里的「谁也不选」分支不能丢，否则暴力本身就不对。</li><li>算术要写成 <code>bi - (people+1)*ki - people*ki</code>，可以直接用这个差分，不要展开再去对 <code>cost(p+1) - cost(p)</code>，容易在整除/取整处写歪。</li></ul>
+<p><strong>自测</strong>：<code>mainTest()</code> 跑 2000 组 <code>n ≤ 8</code>、<code>m ≤ 8</code>、<code>Ki,Bi ∈ [1,20]</code>，暴力 vs 堆贪心，本次实跑 32.9 s，最后输出 <code>测试到第2000组</code>、<code>测试结束</code>，全程没有 <code>出错了！</code>。</p>
+<p><strong>复杂度</strong>：<code>O(n log m)</code>，每个项目每被选中一次进出堆各一次；空间 <code>O(m)</code>。</p>
+<hr>
+<span id="problem-code03_groupbuytickets2" aria-hidden="true"></span><h3 id="p4">四、Code03（续）：P12331 的数据量版本</h3>
+<p><strong>关键观察</strong>：同一道题换成洛谷 P12331 的数据，<code>Ki</code> 可以是<strong>负数</strong>，于是单价改写成 <code>ki·p + bi</code>，总花费 <code>cost(p) = p·max(ki·p + bi, 0)</code>。增费不再用上面那个差分式子，而是直接 <code>cost(p+1) − cost(p)</code>，这样 <code>ki</code> 正负都不用改代码。<code>ki &lt; 0</code> 时 <code>cost</code> 是凹函数、相邻差分递减，贪心仍然成立；<code>ki &gt; 0</code> 时差分递增，这套贪心就错了（所以测试只在 <code>ki &lt; 0</code> 的数据域里生成）。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>long long earn() const {
+    return cost(people + 1) - cost(people);
+}
+long long cost(long long p) const {
+    long long price = ki * p + bi;
+    if (price &lt; 0) price = 0;
+    return p * price;
+}</code></pre>
+<p>读入换成手写 <code>fread</code> 快读（<code>SZ = 1 &lt;&lt; 16</code>，<code>nextInt</code>/<code>nextLong</code>），因为 <code>n</code>、<code>m</code> 都到 <code>10⁵</code>，<code>cin</code> 会慢；读入时就扔掉 <code>earn() &lt;= 0</code> 的项目，循环里 <code>money &lt;= 0</code> 立刻 <code>break</code>。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li><code>ki</code> 到 <code>−10⁹</code>、<code>bi</code> 到 <code>10⁹</code>、<code>p</code> 到 <code>10⁵</code>：<code>cost</code> 到 <code>10¹⁸</code>，<code>people+1</code> 这类中间量也都要 <code>long long</code>。</li><li>票价可能为负，<code>cost</code> 里的 <code>max(..., 0)</code> 不能省，否则「倒贴钱」会被算进最坏情况。</li><li>弹出后 <code>people++</code>，<code>earn() &gt; 0</code> 才放回堆，否则这个项目从此不再入堆。</li><li><strong>本文件的输入有一处真实问题</strong>：<code>solve()</code> 里 <code>Game cur(in.nextLong(), in.nextLong());</code> 依赖 C++ <strong>未指定</strong>的实参求值顺序，GCC 从右往左求值，于是第二个数被当成 <code>ki</code>、第一个被当成 <code>bi</code>。本次实测：输入 <code>2 1 / -1 10</code>（应为 <code>ki=-1, bi=10</code>，手算答案 <code>16</code>）输出 <code>38</code>，而输入 <code>2 1 / 10 -1</code> 输出 <code>16</code>——正好对调。修法是把两个数拆成两条语句读。详见文末「待核实」，本次按约定只报告、不改 <code>cpp/</code>。</li></ul>
+<p><strong>自测</strong>：<code>3 1 / -1 10</code> → 二进制输出 <code>87</code>；这个 <code>87</code> 是「<code>ki=10, bi=-1</code>」的答案（<code>cost</code> 依次 <code>9,38,87</code>），正好印证上面的对调。按 <code>ki=-1, bi=10</code> 手算 <code>cost(0..6) = 0,9,16,21,24,25,24</code>，增费 <code>9,7,5,3,1</code>，<code>n=3</code> 应为 <code>21</code>、<code>n≥5</code> 封顶 <code>25</code>。<code>tests.cpp</code> 里 P12331 版是拿一份独立的「线性扫描贪心」交叉验证的，覆盖了负 <code>ki</code> 数据域和 <code>ki</code> 到 <code>-10⁹</code> 的 <code>long long</code> 检查，10188 项全过——因为测试是直接 <code>Game cur(g[0], g[1])</code> 构造对象，绕开了 <code>solve()</code> 的读入，所以测不到这个问题。</p>
+<p><strong>复杂度</strong>：<code>O((m + n) log m)</code>；空间 <code>O(m)</code>。</p>
+<hr>
+<span id="problem-code04_splitminimumaveragesum" aria-hidden="true"></span><h3 id="p5">五、Code04：平均值最小累加和</h3>
+<p><strong>关键观察</strong>：每个集合只贡献「它的平均值」，跟集合大小无关。把一个大数塞进小集合会把那个集合的平均值抬起来，而让它单独成组时它只贡献自己——所以排序后，最小的 <code>k−1</code> 个数各自单独成一组，剩下的数全部塞进最后一个组。为什么不是把大数分散开？单独成组的位置一共只有 <code>k−1</code> 个（最后那一组必须装走其余所有数），把这 <code>k−1</code> 个位置留给最小的数，它们贡献的就是自己的原值；让任何一个更大的数去占这个位置，贡献只会变大。大数无论进哪组都会抬高那组的平均值，把它们全塞进同一组，最多只抬高一个平均值。结论同样交给对数器验，本页不单独证明。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>sort(arr.begin(), arr.end());
+long long ans = 0;
+for (int i = 0; i &lt; k - 1; i++) {
+    ans += arr[i];                       // 最小的 k-1 个数各自成组
+}
+long long sum = 0;
+for (int i = k - 1; i &lt; (int)arr.size(); i++) {
+    sum += arr[i];                       // 剩下的全进第 k 组
+}
+ans += sum / (int)(arr.size() - k + 1);</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ul><li><strong>溢出</strong>：<code>n = 10⁵</code>、<code>arr[i] = 10⁵</code> 时「前 <code>k−1</code> 个数之和」和「剩下那段之和」都能到 <code>10¹⁰</code>，原 Java 版返回 <code>int</code> 会溢出，C++ 版返回 <code>long long</code> 并在暴力里把 <code>Integer.MAX_VALUE</code> 换成 <code>LLONG_MAX</code>。</li><li><code>k = n</code> 时剩下只有 1 个数，除数 <code>n-k+1 = 1</code>；<code>k = 1</code> 时前面一个都不拆，全部一组，答案就是 <code>总和 / n</code>。</li><li>向下取整：题目要求平均值向下取整，本题所有数非负，<code>long long</code> 除法（向零取整）正好等于向下取整；如果数据有负数就得改写。</li><li>暴力里空集合必须判成不合法（返回 <code>LLONG_MAX</code>），否则「把数全塞一组、其余组空」会得到一个假的最优。</li></ul>
+<p><strong>自测</strong>：<code>[1,2,3,4] k=2 → 4</code>、<code>[1,2,3,4] k=4 → 10</code>、<code>[0,0,9,9] k=2 → 6</code>（本次实跑）。<code>mainTest()</code> 跑 2000 组 <code>n ≤ 8</code>、<code>arr[i] &lt; 10⁴</code>，暴力 <code>kⁿ</code> vs 贪心，本次 8.7 s 跑完，无 <code>出错了!</code>；<code>tests.cpp</code> 用 <code>__int128</code> 独立重算 <code>n = 10⁵</code> 的大边界，专门盯溢出。</p>
+<p><strong>复杂度</strong>：排序 <code>O(n log n)</code>，其余一趟 <code>O(n)</code>；额外空间 <code>O(1)</code>（原地排序）。</p>
+<hr>
+<span id="problem-code05_minimalbatterypower" aria-hidden="true"></span><h3 id="p6">六、Code05：执行所有任务的最少初始电量</h3>
+<p><strong>关键观察</strong>：给定顺序，最少初始电量可以一趟推出来：<code>ans = max(ans + cost, threshold)</code>——做完当前任务前至少要有 <code>threshold</code>，而做完它之后还要有 <code>ans</code> 打底，所以取两者较大。顺序呢？两个任务 <code>a</code>、<code>b</code> 谁先谁后，比「先 a 后 b」和「先 b 后 a」两个答案就能得出：<code>a</code> 在前不劣当且仅当 <code>a.cost − a.threshold ≥ b.cost − b.threshold</code>。于是按 <code>cost − threshold</code> 降序排即可。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>static bool cmpJob(const vector&lt;int&gt;&amp; a, const vector&lt;int&gt;&amp; b) {
+    return (a[0] - a[1]) &gt; (b[0] - b[1]);   // 耗费 - 门槛，大的先做
+}
+
+sort(tasks.begin(), tasks.end(), cmpJob);
+int ans = 0;
+for (auto&amp; job : tasks) {
+    ans = std::max(ans + job[0], job[1]);
+}
+return ans;</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>比较器返回 <code>bool</code>，别照抄 Java 的 <code>(b[0]-b[1]) - (a[0]-a[1])</code> 减法写法：C++ 里它得转成布尔、还可能溢出，而且相等时必须返回 <code>false</code>（严格弱序）。</li><li>不能只写 <code>ans + cost</code>：门槛高的任务会把答案顶起来，<code>max</code> 那一半丢了就低估。</li><li><code>ans</code> 用 <code>int</code> 够（任务数 × 单项耗费的量级在 <code>10⁹</code> 内）；但 <code>ans + job[0]</code> 这种中间量不要先降成 <code>short</code> 之类。</li><li>暴力是全排列（<code>O(n!)</code>），只在 <code>n ≤ 8</code> 的对拍里用；调用前要复制一份数组，因为贪心会 <code>sort</code> 原数组。</li></ul>
+<p><strong>自测</strong>：<code>[[1,2],[2,4],[4,8]] → 8</code>、<code>[[1,3],[2,4],[10,11],[10,12],[8,9]] → 32</code>（本次实跑，都是 LeetCode 官方样例）。<code>mainTest()</code> 2000 组 <code>n ≤ 8</code> 全排列对拍，本次 5.7 s 跑完，无 <code>出错了！</code>；<code>tests.cpp</code> 另有 2000 组 + 官方样例 + <code>10⁵</code> 个任务的下界检查。</p>
+<p><strong>复杂度</strong>：<code>O(n log n)</code>；额外空间 <code>O(1)</code>。</p>
+<hr>
+<span id="problem-code06_longestsamezerosones" aria-hidden="true"></span><h3 id="p7">七、Code06：两个 0 和 1 数量相等区间的最大长度</h3>
+<p><strong>关键观察</strong>：一个区间被「0 的个数、1 的个数」这对数唯一刻画。要两个<strong>不同</strong>（左右端点不完全一样）的区间这对数相同，且长度尽可能大。课件给的结论是：能凑成一对的最长区间，一端一定取到某个字符的<strong>最左出现</strong>、另一端取到<strong>同种字符的最右出现</strong>——所以答案只有两个候选：<code>rightZero − leftZero</code> 和 <code>rightOne − leftOne</code>，取较大者。这里不纠结严格证明（PPT 第 2 页也明说别纠结），交给对数器盯。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>int p1 = rightZero - leftZero;
+int p2 = rightOne - leftOne;
+return std::max(p1, p2);</code></pre>
+<p>四个值各一趟扫出来：<code>leftZero</code> 从左找第一个 0、<code>leftOne</code> 从左找第一个 1、<code>rightZero</code> 从右找最后一个 0、<code>rightOne</code> 从右找最后一个 1。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>哨兵必须留在 <code>-1</code>：某种字符一个都没有时 <code>−1 − (−1) = 0</code>，正好不干扰另一个候选（例如全 0 串里 <code>p1 = n−1</code>、<code>p2 = 0</code>）。</li><li>两个区间<strong>不能完全重叠</strong>：只统计「同一个 key 出现几次」时，<code>≥ 2</code> 次才算一对；只有一个区间时答案是 0。</li><li>答案是「长度」不是下标差：<code>rightZero − leftZero</code> 就是长度（都取字符本身的位置），不要再 +1。</li><li>暴力 <code>len1</code> 是 <code>O(n²)</code> 的 <code>map&lt;pair&lt;int,int&gt;,int&gt;</code>，只能验小数据；<code>n = 10⁵</code> 时只跑 <code>len2</code>。</li></ul>
+<p><strong>自测</strong>：<code>{0,0,1,0,1,1,0,0,1}</code> → <code>len1 = 7</code>、<code>len2 = 7</code>；<code>{0,1,1}</code> → <code>1</code>（本次实跑，两版一致）。<code>mainTest()</code> 2000 组 <code>n ≤ 500</code> 对拍，本次 11.7 s 跑完，无 <code>出错了!</code>；<code>tests.cpp</code> 里另有特殊串（全 0、全 1、交替）、800 长度的暴力对拍和 <code>10⁵</code> 边界。</p>
+<p><strong>复杂度</strong>：时间 <code>O(n)</code>、额外空间 <code>O(1)</code>。</p>
+<hr>
+<h3>Java 与 C++ 的差异（只列会影响写错的）</h3>
+<table><thead><tr><th>点</th><th>说明</th></tr></thead><tbody><tr><td>类结构</td><td>原 <code>public class CodeNN_Xxx</code> 改成 <code>struct CodeNN_Xxx</code> + <code>static</code> 方法；LeetCode 题提交时类名改 <code>Solution</code>，洛谷改 <code>Main</code></td></tr><tr><td>嵌套类</td><td>Java 的 <code>static class Node {}</code> → 嵌在 <code>struct</code> 里的 <code>struct Node</code>（C++ 里 <code>operator()</code> 要用到它，必须先声明）</td></tr><tr><td><code>TreeSet</code></td><td>对应 <code>set&lt;T, Cmp&gt;</code>；Java 的 <code>TreeSet</code> 允许「比较相等」的元素；<code>set</code> 也会，但那是当成同一元素被丢掉——所以比较器要把「来源下标」也排进去</td></tr><tr><td><code>PriorityQueue</code></td><td>Java 默认小根堆、可传比较器；C++ 要写 <code>priority_queue&lt;T, vector&lt;T&gt;, Cmp&gt;</code>，<code>Cmp</code> 返回 <code>a &lt; b</code> 表示 <code>a</code> 优先级低，堆顶是「最不低」的那个</td></tr><tr><td><code>Math.max/min</code></td><td>换成 <code>std::max/std::min</code>；注意局部变量叫 <code>max</code>/<code>min</code> 时（Code01）会把函数名遮蔽，必须写 <code>std::</code> 限定</td></tr><tr><td>整数宽度</td><td><code>10¹⁰</code>、<code>10¹⁸</code> 量级（Code03 两版、Code04）必须 <code>long long</code>；Java 的 <code>int</code> 静默回绕，C++ 有符号溢出是 UB</td></tr><tr><td>快读</td><td><code>StreamTokenizer</code> / <code>BufferedReader</code> 换成 <code>fread</code> 手写 <code>readInt/readLong</code>（P12331 必需）</td></tr><tr><td>随机数</td><td><code>Math.random()</code> 换成固定种子的 <code>mt19937</code>，同一份种子每次对拍结果可复现</td></tr><tr><td>全排列</td><td>Java 里 <code>swap(int[], i, j)</code> 是静态工具；C++ 里 <code>std::swap</code> 已存在，Code05 才另写了成员 <code>swap(jobs, i, j)</code> 避免撞名</td></tr><tr><td>未定义行为</td><td>C++ <strong>不保证</strong>函数实参的求值顺序（Code03_2 的 <code>Game(in.nextLong(), in.nextLong())</code> 就踩在这里），Java 保证从左到右</td></tr></tbody></table>
+<p>数据范围：581 <code>n ≤ 10⁴</code>；632 按 LeetCode 原题（<code>k</code> 个非递减列表，值 <code>≤ 10⁵</code>）；组团买票课上版 <code>N、M、Ki、Bi ≤ 10⁵</code>；P12331 <code>n, m ≤ 10⁵</code>、<code>ki &lt; 0</code>；平均值 <code>n ≤ 10⁵</code>、<code>arr[i] ≤ 10⁵</code>、<code>1 ≤ k ≤ n</code>；最少电量按 LC 1665（任务数 <code>≤ 10⁵</code>）；相等 01 区间课件未给范围（<code>len1</code> 暴力只用于小数据）。</p>
+<details>
+<summary>编译、自测与验证记录（点开）</summary>
+<ul><li>编译：7 个实现 + <code>tests.cpp</code>，<code>g++ -std=c++17 -O2 -Wall</code> 全部 0 error、0 warning（本次实跑）。</li><li><code>tests.cpp</code> 实跑输出（原样）：</li></ul>
+<pre><code>Code01 最短无序连续子数组
+Code02 最小区间
+Code03 组团买票
+Code04 平均值最小累加和
+Code05 最少初始电量
+Code06 相等 01 区间最大长度
+检查项 10188 个，失败 0 个，耗时 519 ms
+all pass</code></pre>
+<ul><li>各 main 实跑（输入 → 输出原样）：</li></ul>
+<p>  - Code01：<code>7 / 2 6 4 8 10 9 15</code> → <code>5</code>；<code>4 / 1 2 3 4</code> → <code>0</code>；</p>
+<p>  - Code02：<code>3 / 5 4 10 15 24 26 / 4 0 9 12 20 / 5 5 18 22 30</code> → <code>20 24</code>；</p>
+<p>  - Code03_1（无 stdin，跑对数器）：<code>测试开始</code> → 每 100 组打印一行 → <code>测试到第2000组</code> → <code>测试结束</code>，耗时 32.9 s，没有 <code>出错了！</code>；</p>
+<p>  - Code03_2：<code>3 1 / -1 10</code> → <code>87</code>（<strong>这个数不对</strong>，见下面「待核实」，是读入把 <code>ki</code>、<code>bi</code> 吃反了）；</p>
+<p>  - Code04 / Code05 / Code06 的 main 也全是对数器：分别 2000 组、<code>n ≤ 8</code> / <code>n ≤ 8</code> / <code>n ≤ 500</code>，本次分别 8.7 s / 5.7 s / 11.7 s，都跑到 <code>测试到第2000组</code>、<code>测试结束</code>，没有 <code>出错了!</code>。</p>
+<ul><li>手算锚点（用一个 <code>#define NO_MAIN</code> 把六个文件 include 进来的临时驱动实跑，没改 <code>cpp/</code>）：C01 <code>[2,6,4,8,10,9,15]→5</code>、<code>[1,2,3,4]→0</code>、<code>[1,3,2,2,2]→4</code>；C02 样例如上 <code>→[20,24]</code>、<code>[[1,1],[1,1]]→[1,1]</code>；C04 <code>[1,2,3,4] k=2→4</code>、<code>k=4→10</code>、<code>[0,0,9,9] k=2→6</code>；C05 <code>[[1,2],[2,4],[4,8]]→8</code>、<code>[[1,3],[2,4],[10,11],[10,12],[8,9]]→32</code>；C06 <code>{0,0,1,0,1,1,0,0,1}→len1=7,len2=7</code>、<code>{0,1,1}→1</code>。</li><li>tests 覆盖要点：Code01 小数据暴力 + 特判（<code>n=1</code>、全相同、已有序、逆序、只换最后两个）+ <code>10⁵</code> 与独立实现交叉；Code02 1000 个列表各 1 个数、500×200 的合法性与宽度；Code03a 小数据暴力 vs 堆 + 线性扫描独立实现交叉 + <code>10⁵</code> 不变量（非负、上界、单调）；Code03b 负 <code>ki</code> 暴力对拍 + <code>ki</code> 到 <code>-10⁹</code> 的 <code>long long</code> 检查；Code04 暴力 <code>kⁿ</code> + <code>10⁵</code> 用 <code>__int128</code> 重算查溢出；Code05 全排列 + 官方样例 + <code>10⁵</code> 下界；Code06 特殊串 + 800 长暴力 + <code>10⁵</code> 边界。</li><li>待核实（<code>cpp/</code> 的问题，只报告不改）：</li></ul>
+<p>  1. <code>cpp/class091/Code03_GroupBuyTickets2.cpp:121</code> 写的是 <code>Game cur(in.nextLong(), in.nextLong());</code>。C++ 不规定实参求值顺序，GCC 实测<strong>从右往左</strong>（一段 <code>f(nx(), nx())</code> 的小程序打印 <code>arg1=2 arg2=1</code>），于是第二个 token 进了 <code>ki</code>、第一个进了 <code>bi</code>。证据：<code>2 1 / -1 10</code> 输出 <code>38</code>（手算 <code>ki=-1, bi=10</code> 应为 <code>16</code>），<code>2 1 / 10 -1</code> 输出 <code>16</code>，两者恰好对调；<code>3 1 / -1 10</code> 输出的 <code>87</code> 也正是 <code>ki=10, bi=-1</code> 的答案。修法：拆成 <code>long long k = in.nextLong(); long long b = in.nextLong();</code> 再构造。<code>tests.cpp:412</code> 用 <code>Game cur(g[0], g[1])</code> 直接造对象，所以 10188 项全过也覆盖不到 <code>solve()</code>。用 <code>grep</code> 扫过 <code>cpp/class089</code>、<code>cpp/class090</code>、<code>cpp/class091</code>，这种「两个带副作用的读入写在同一个调用里」的写法只有这一处。</p>
+<p>  2. <code>Code03_GroupBuyTickets1</code> 的贪心只对 <code>Ki &gt; 0</code> 成立（<code>earn</code> 差分递减）；<code>Code03_GroupBuyTickets2</code> 只对 <code>ki &lt; 0</code> 成立。两者不能互换数据域，<code>tests.cpp</code> 的注释里也已写明。</p>
+<p>  3. Code06 的「答案只有两个候选」是课件直接给的结论，本页按 PPT 的说法不做严格证明，只靠 <code>len1</code> 暴力对拍到 <code>n ≤ 800</code> 和 <code>len2</code> 的 <code>10⁵</code> 分支自洽。</p>
+</details>
+</div></div></body></html>

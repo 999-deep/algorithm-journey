@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>004【入门】选择、冒泡、插入排序</title><style>:root{--bg:#fff;--fg:#1f2329;--mut:#8a939f;--line:#e4e7ec;--acc:#2f5bea}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f9;color:var(--fg);font:15px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.w{max-width:880px;margin:0 auto;background:var(--bg);padding:30px 34px 70px;min-height:100vh}
+nav{display:flex;gap:16px;font-size:13px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:22px;flex-wrap:wrap}
+nav a{color:var(--acc);text-decoration:none}
+nav a:hover{text-decoration:underline}
+h1{font-size:25px;margin:0 0 8px;line-height:1.4}
+h2{font-size:19px;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:20px 0 8px}
+h4{font-size:15px;margin:16px 0 6px}
+p{margin:8px 0}
+blockquote{margin:12px 0;padding:8px 16px;border-left:3px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:0 8px 8px 0}
+blockquote p{margin:4px 0}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:3px 0}
+code{background:#f1f3f6;border-radius:4px;padding:1px 5px;font-size:13px;font-family:Consolas,"Cascadia Code",monospace}
+pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0;font-size:13px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+th{background:#f8fafc}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--acc)}
+</style><link rel="stylesheet" href="../assets/katex/katex.min.css"></head><body><div class="w"><nav><a href="../路线.html#l004">← 学习路线</a> <a href="class003.html">← 上一集</a> <a href="class005.html">下一集 →</a></nav><div class="content">
+<h2>004【入门】选择、冒泡、插入排序</h2>
+<blockquote><p>视频：<a href="https://www.bilibili.com/video/BV12P41147to">算法讲解004（B站 · 左程云）</a></p></blockquote>
+<blockquote><p><strong>适用范围</strong>：A · 考研机试 / 蓝桥 B 组省赛 — 语言、链表、栈队列、二叉树、排序、位运算、递归、前缀和一类的基础课，机试和蓝桥 B 组都直接考</p></blockquote>
+<p><strong>本集解决什么</strong>：三种 O(n²) 原地排序一次钉死，钉的不是代码，是三件事——<strong>每轮结束时数组的哪一段一定是对的</strong>、比较/交换次数各是多少、稳不稳定。后面讲归并、快排、堆排，全是拿这三条跟它们做对照。</p>
+<p><strong>先学什么</strong>：PPT 第 1 页原话是「前置知识：无」，并注明「建议：会的同学直接跳过」。所以本集不吃任何前置课；反倒是下一集 <a href="../notes/class005.html">005 对数器</a> 要拿这三个排序当靶子做对拍，所以这里必须写到能背出不变量的程度。</p>
+<p><strong>PPT 压成的三句话</strong>（本节全部内容就是这三句的展开）：</p>
+<table><thead><tr><th>原话</th><th>翻成代码语言</th></tr></thead><tbody><tr><td>选择排序一句话：i~n-1 范围上，找到最小值并放在 i 位置，然后 i+1~n-1 范围上继续</td><td>左边有序区每次多一个<strong>全局最小</strong></td></tr><tr><td>冒泡排序一句话：0~i 范围上，相邻位置较大的数滚下去，最大值最终来到 i 位置，然后 0~i-1 范围上继续</td><td>右边有序区每次多一个<strong>全局最大</strong></td></tr><tr><td>插入排序一句话：0~i 范围上已经有序，新来的数从右到左滑到不再小的位置插入，然后继续</td><td>左边有序区每次多一个<strong>刚摸进来的数</strong>，不保证是全局最小</td></tr></tbody></table>
+<p>三句话的差别只有一处：<strong>新进有序区的那个元素，是"挑出来的最小"、"冒出来的最大"，还是"顺手插进来的"</strong>。这个差别直接决定了稳定性和对数据形状的敏感度。</p>
+<h3>题目目录</h3>
+<ul><li><a href="#p1">三句话与一次手推：同一个数组走三种第一步</a></li><li><a href="#p2">选择排序</a></li><li><a href="#p3">冒泡排序</a></li><li><a href="#p4">插入排序</a></li><li><a href="#p5">三者对照：稳定性、比较次数、交换次数</a></li></ul>
+<p><strong>文件</strong>：本集只有一个实现文件 SelectBubbleInsert.cpp，四个 <code>static</code> 函数（<code>swap</code> + 三个排序）；对拍在 tests.cpp。</p>
+<hr>
+<span id="problem-selectbubbleinsert" aria-hidden="true"></span><h3 id="p1">一、三句话与一次手推</h3>
+<p><strong>关键观察</strong>：三种排序共用同一个 <code>swap(arr, i, j)</code>，都是原地、O(1) 额外空间、基于比较。差别只在"有序区怎么长大"。</p>
+<p><strong>关键一步</strong>：三种排序的入口都是先守 <code>arr.size() &lt; 2</code>，然后只差内层那句——选择排序外层只记 <code>minIndex</code>、一轮末尾才 <code>swap(arr, i, minIndex)</code>；冒泡排序每见 <code>arr[i] &gt; arr[i+1]</code> 就换；插入排序从 <code>i-1</code> 往回换到"不再比左边小"就停。</p>
+<p><strong>先手推一遍再写代码</strong>。取 <code>[5, 1, 4, 2, 8, 0]</code>，各自只看<strong>第一轮</strong>：</p>
+<pre><code>选择：i=0 扫 1..5 只记下标 → 最小值 0 在 5 号位 → swap(0,5)
+      [0, 1, 4, 2, 8, 5]      前缀 1 个已定
+冒泡：end=5，(5,1)(5,4)(5,2) 三次把 5 一路换到 3 号位，(8,0) 换一次
+      第一轮结束 [1, 4, 2, 5, 0, 8]   后缀 8 已定
+插入：i=1，5 &gt; 1 → 换一次就停
+      [1, 5, 4, 2, 8, 0]      前缀 2 个有序</code></pre>
+<p>同一个数组、同样 O(n²)，第一步做的事完全不同：选择排序<strong>一次交换</strong>就把 0 送到位，冒泡排序<strong>比较了就换</strong>所以换得最多，插入排序<strong>换到不该换就停</strong>。</p>
+<p><strong>为什么三者都用 <code>swap</code> 而不是"挪位"</strong>：原作者刻意让三种排序共用一套交换语言，方便对照。真跑数据时插入排序可以改成「存 key + 单向挪位」，赋值次数从 3k 降到 k+2，逻辑等价（见第四节）。</p>
+<p><strong>边界与易错</strong>：三个函数开头都有 <code>arr.size() &lt; 2</code> 守卫，空数组和单元素直接返回——这条守卫在 005 的对拍里会被随机长度 <code>n = 0</code> 反复踩到。</p>
+<hr>
+<h3 id="p2">二、选择排序</h3>
+<p><strong>关键观察</strong>：内层<strong>只记下标不交换</strong>，一轮结束才 <code>swap</code> 一次。因为边找边换会把一个较小的数挪到后面，可能把更小的数"顶"出待扫描区，"找全局最小"就失效了。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>for (int minIndex, i = 0; i &lt; n - 1; i++) {
+    minIndex = i;
+    for (int j = i + 1; j &lt; n; j++)
+        if (arr[j] &lt; arr[minIndex]) minIndex = j;
+    swap(arr, i, minIndex);
+}</code></pre>
+<p>外层到 <code>n-1</code> 就够：最后一个元素天然是剩下的最大者，<code>i = n-1</code> 时只会自己和自己换。</p>
+<p><strong>不变量</strong>：每轮开始时 <code>[0, i)</code> 是<strong>全局最小</strong>的 i 个数且升序；<code>[i, n)</code> 是剩余集合。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>内层 <code>j</code> 从 <code>i+1</code> 起。从 <code>i</code> 起只是多一次自比较，不算错但说明没想清"待选集合是 <code>[i, n)</code>"。</li><li><code>minIndex</code> 必须在每轮开头重置为 <code>i</code>，漏了会拿上一轮的残留下标去换，直接错。</li><li><strong>不稳定</strong>，反例 <code>[2a, 2b, 1]</code>：第一轮 <code>minIndex = 2</code>，交换后 <code>[1, 2b, 2a]</code>，两个 2 的相对顺序翻了。这是选择题的高频坑。</li></ul>
+<p><strong>自测</strong>：<code>6 / 5 1 4 2 8 0</code> 应输出 <code>0 1 2 4 5 8</code>（本次已运行）。这条能抓到"<code>minIndex</code> 忘记初始化"和"内层起点写成 <code>i</code>"，前者输出错乱、后者只是多跑。</p>
+<p><strong>复杂度</strong>：比较次数恒为 <code>n(n-1)/2</code>，与初始顺序<strong>完全无关</strong>，任何输入都是 Θ(n²)；交换次数 ≤ <code>n-1</code>，是三种里最少的。空间 O(1)。</p>
+<hr>
+<h3 id="p3">三、冒泡排序</h3>
+<p><strong>关键观察</strong>：一轮相邻比较扫完，<code>[0, end]</code> 里的最大值一定被"滚"到 <code>end</code>。所以每轮的总工作量是递减的：<code>end</code> 从 <code>n-1</code> 一路减到 1。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>for (int end = n - 1; end &gt; 0; end--)
+    for (int i = 0; i &lt; end; i++)
+        if (arr[i] &gt; arr[i + 1]) swap(arr, i, i + 1);</code></pre>
+<p><strong>不变量</strong>：每轮开始时 <code>(end, n)</code> 是<strong>全局最大</strong>的 <code>n-1-end</code> 个数且升序；本轮结束 <code>arr[end]</code> 也归位。</p>
+<p><strong>为什么交换次数 = 逆序对数</strong>：一次相邻交换恰好消掉一个逆序对，且不会制造新的逆序对（相邻两个数换位，只影响它们自己这一对）。所以冒泡排序的交换次数是三种里唯一有精确语义的——<strong>它就是衡量"这组数据有多乱"的尺子</strong>，插入排序的交换次数也是它。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>内层必须 <code>i &lt; end</code>。写 <code>i &lt;= end</code> 时 <code>arr[i+1]</code> 在最后一轮读 <code>arr[n]</code>，越界。</li><li>判断必须是 <code>arr[i] &gt; arr[i+1]</code>。写 <code>&gt;=</code> 会让相等的相邻元素互换，<strong>稳定性当场没了</strong>。</li><li>原版<strong>没有</strong> <code>swapped</code> 提前退出标记，所以已排好序的输入也要跑满 <code>n(n-1)/2</code> 次比较。加标记后最好情况是 Θ(n)，但那就不是这一版了——考试写复杂度要说明版本。</li></ul>
+<p><strong>自测</strong>：同一组 <code>5 1 4 2 8 0</code> 应输出 <code>0 1 2 4 5 8</code>（本次已运行）。<code>tests.cpp</code> 里另有 200 个元素的完全逆序、全相等、两值交替，本次全部通过。</p>
+<p><strong>复杂度</strong>：比较次数恒 <code>n(n-1)/2</code>；交换次数 = 逆序对数（最好 0、最坏 <code>n(n-1)/2</code>）；空间 O(1)。</p>
+<hr>
+<h3 id="p4">四、插入排序</h3>
+<p><strong>关键观察</strong>：<code>[0, i)</code> 已经是"手里的牌"，<code>arr[i]</code> 是新摸的一张。新牌从右往左比，比左边那张小就换一格，直到左边不比它大。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>for (int i = 1; i &lt; n; i++)
+    for (int j = i - 1; j &gt;= 0 &amp;&amp; arr[j] &gt; arr[j + 1]; j--)
+        swap(arr, j, j + 1);</code></pre>
+<p>条件里 <code>j &gt;= 0</code> 必须写在 <code>&amp;&amp;</code> 左边——短路求值先挡住负下标，顺序写反就是 <code>arr[-1]</code>。</p>
+<p><strong>不变量</strong>：每轮开始时 <code>[0, i)</code> 有序（<strong>不保证</strong>是全局最小的 i 个，这是它和选择排序的分水岭）；循环体结束后 <code>[0, i]</code> 有序。</p>
+<p><strong>为什么它天生能"提前停"</strong>：内层条件是"还比左边小"，一旦不满足立刻退出。已升序的数组每轮只做 1 次比较，总共 <code>n-1</code> 次——这是三种里唯一能到 Θ(n) 的。</p>
+<p><strong>swap 版 vs 挪位版</strong>：swap 一次 3 次赋值，挪位版把 key 存起来、循环里只做 <code>arr[j+1] = arr[j]</code>，最后 <code>arr[j+1] = key</code>，赋值次数 k+2。原版用 swap 是为了和另外两个保持同一套语言，逻辑完全等价。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li><code>j</code> 从 <code>i-1</code> 起，不是 <code>i</code>。</li><li>比较是严格 <code>&gt;</code>。写成 <code>&gt;=</code> 会让相等元素被换到前面，稳定性丢。</li><li>C++ 里 <code>(int)arr.size() - 1</code> 必须先转 <code>int</code>，否则空数组时 <code>size_t</code> 的 <code>0-1</code> 回绕成 <code>SIZE_MAX</code>。</li></ul>
+<p><strong>自测</strong>：<code>tests.cpp</code> 里把 <code>(值, 原下标)</code> 打包成一个 int 排序，要求同值元素下标递增——直接验证稳定性，本次输出 <code>insertion sort stability ok</code>。</p>
+<p><strong>复杂度</strong>：最好 Θ(n)（已升序），最坏 <code>n(n-1)/2</code>（完全逆序），平均 Θ(n²)；空间 O(1)。</p>
+<hr>
+<h3 id="p5">五、三者对照：稳定性、比较次数、交换次数</h3>
+<p><strong>关键观察</strong>：三种排序的差别可以压成表格的三列——每轮做的事、比较次数、交换次数；而"稳不稳定"只有一条判定标准：相等元素会不会<strong>跨过去</strong>。</p>
+<p><strong>关键一步</strong>：不看代码，先按"有序区长在哪一端、新元素是挑出来的最小 / 冒出来的最大 / 顺手插进来的"把三者分类，再套稳定性判定；表里的数字（选择恒 <code>n(n-1)/2</code>、冒泡交换 = 逆序对数、插入最好 <code>n-1</code>）都是前三节各自数出来的。</p>
+<table><thead><tr><th></th><th>选择</th><th>冒泡（裸版）</th><th>插入</th></tr></thead><tbody><tr><td>每轮做的事</td><td>找最小值放到左端</td><td>相邻比较把最大值推到右端</td><td>把新元素插进左侧有序区</td></tr><tr><td>比较次数</td><td>恒 <code>n(n-1)/2</code></td><td>恒 <code>n(n-1)/2</code></td><td>最好 <code>n-1</code>，最坏 <code>n(n-1)/2</code></td></tr><tr><td>交换次数</td><td>≤ <code>n-1</code></td><td>= 逆序对数</td><td>= 逆序对数</td></tr><tr><td>最好情况</td><td>Θ(n²)</td><td>Θ(n²)</td><td>Θ(n)</td></tr><tr><td>稳定</td><td>否</td><td>是</td><td>是</td></tr><tr><td>代价</td><td>比较白做</td><td>交换最多</td><td>常数小、能提前停</td></tr></tbody></table>
+<p><strong>稳定性为什么值钱</strong>：多关键字排序就是"先按次要关键字排一遍，再按主要关键字排一遍"，第二遍只要稳定，第一次的顺序就自动保留下来了。所以 Java 的 <code>Arrays.sort</code> 对对象数组用归并/TimSort 而不是快排。</p>
+<p><strong>"稳定"的判定标准只有一条</strong>：相等元素会不会<strong>跨过去</strong>。选择排序一次长距离交换会跨过一堆元素，所以不稳定；冒泡和插入只换相邻且严格逆序的对，所以稳定。</p>
+<p><strong>边界与易错</strong>：面试写"选择排序是稳定的"直接判错；写"冒泡最好情况 O(n)"必须先说明版本（裸版不是）。</p>
+<h3>Java 与 C++ 的差异（只列会影响写错的）</h3>
+<table><thead><tr><th>点</th><th>说明</th></tr></thead><tbody><tr><td>数组参数</td><td><code>int[]</code> 是引用语义，C++ 必须 <code>vector&lt;int&gt;&amp;</code>；漏 <code>&amp;</code> 三种排序全都"跑了但没排"</td></tr><tr><td>空判断</td><td>`arr == null \</td><td>\</td><td>arr.length < 2<code> → 只留 </code>arr.size() < 2`，引用不可能为空</td></tr><tr><td><code>length</code> / <code>size()</code></td><td><code>size()</code> 返回 <code>size_t</code>，先 <code>int n = (int)arr.size()</code>，否则 <code>n-1</code> 回绕 + <code>-Wall</code> 报有符号比较</td></tr><tr><td>静态方法</td><td>原 Java 全 <code>public static</code>，C++ 收进 <code>struct SelectBubbleInsert</code> 的 <code>static</code> 成员函数</td></tr><tr><td><code>swap</code> 名冲突</td><td>成员 <code>swap</code> 遮蔽 <code>std::swap</code>，类内调用正好解析到自己这版；外部要写 <code>SelectBubbleInsert::swap</code></td></tr><tr><td>没有 main</td><td>原版是纯工具类。cpp 里补了演示 <code>main</code>（读 <code>n</code> + <code>n</code> 个数，三行输出），用 <code>#ifndef NO_MAIN</code> 包住，<code>tests.cpp</code> 里 <code>#define NO_MAIN</code> 后 include</td></tr><tr><td>溢出</td><td>本集只比较和搬移，不做算术，<code>int</code> 足够；测试仍放了 <code>INT_MIN/INT_MAX</code> 防止以后改成"做差比较"时炸</td></tr></tbody></table>
+<details>
+<summary>编译、自测与验证记录（点开）</summary>
+<ul><li>编译（本次实跑）：</li></ul>
+<p>  - <code>g++ -std=c++17 -O2 -Wall -o tmpdir\c004.exe cpp\class004\SelectBubbleInsert.cpp</code> → exit 0，0 error、0 warning。</p>
+<p>  - <code>g++ -std=c++17 -O2 -Wall -o tmpdir\c004t.exe cpp\class004\tests.cpp</code> → exit 0，0 error、0 warning。</p>
+<p>  - 工具链：<code>../toolchain/w64devkit/bin/g++.exe</code>，<code>g++.exe (GCC) 16.2.0</code>。</p>
+<ul><li>demo main 本次实跑，输入 <code>6</code> / <code>5 1 4 2 8 0</code>，三行依次输出：</li></ul>
+<p>  ```</p>
+<p>  0 1 2 4 5 8</p>
+<p>  0 1 2 4 5 8</p>
+<p>  0 1 2 4 5 8</p>
+<p>  ```</p>
+<ul><li><code>tests.cpp</code> 本次实跑原样输出：</li></ul>
+<p>  ```</p>
+<p>  exhaustive small (n<=7, values 0..3) ok</p>
+<p>  random fuzz (3000 rounds, n<=300) ok</p>
+<p>  structured edges (empty/equal/sorted/reverse/INT_*) ok</p>
+<p>  insertion sort stability ok</p>
+<p>  large boundary n=5000 (random/equal/reverse) ok, 73 ms</p>
+<p>  idempotent (sort twice) ok</p>
+<p>  all pass</p>
+<p>  ```</p>
+<p>  六组检查分别是：<code>n ≤ 7</code>、值域 <code>0..3</code> 的全枚举（含大量重复）；3000 轮随机对拍；空/单/全等/已升序/已降序/含 <code>INT_MIN,INT_MAX</code>；插入排序稳定性（值+原下标打包）；<code>n = 5000</code> 随机/全等/逆序；排序两次结果不变。</p>
+<ul><li>待核实：无。本集无平台题，旧稿里的题面/数据范围一条都没有，所以不存在链接核验问题。</li></ul>
+</details>
+</div></div></body></html>

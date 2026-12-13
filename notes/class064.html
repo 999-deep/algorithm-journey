@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>064【必备】Dijkstra算法、分层图最短路</title><style>:root{--bg:#fff;--fg:#1f2329;--mut:#8a939f;--line:#e4e7ec;--acc:#2f5bea}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f9;color:var(--fg);font:15px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.w{max-width:880px;margin:0 auto;background:var(--bg);padding:30px 34px 70px;min-height:100vh}
+nav{display:flex;gap:16px;font-size:13px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:22px;flex-wrap:wrap}
+nav a{color:var(--acc);text-decoration:none}
+nav a:hover{text-decoration:underline}
+h1{font-size:25px;margin:0 0 8px;line-height:1.4}
+h2{font-size:19px;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:20px 0 8px}
+h4{font-size:15px;margin:16px 0 6px}
+p{margin:8px 0}
+blockquote{margin:12px 0;padding:8px 16px;border-left:3px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:0 8px 8px 0}
+blockquote p{margin:4px 0}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:3px 0}
+code{background:#f1f3f6;border-radius:4px;padding:1px 5px;font-size:13px;font-family:Consolas,"Cascadia Code",monospace}
+pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0;font-size:13px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+th{background:#f8fafc}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--acc)}
+</style><link rel="stylesheet" href="../assets/katex/katex.min.css"></head><body><div class="w"><nav><a href="../路线.html#l064">← 学习路线</a> <a href="class063.html">← 上一集</a> <a href="class065.html">下一集 →</a></nav><div class="content">
+<h2>064【必备】Dijkstra算法、分层图最短路</h2>
+<blockquote><p>视频：<a href="https://www.bilibili.com/video/BV1Cm4y1g77W">算法讲解064（B站 · 左程云）</a></p></blockquote>
+<blockquote><p><strong>适用范围</strong>：A · 考研机试 / 蓝桥 B 组省赛 — 建图、拓扑、最小生成树、BFS/最短路，机试和蓝桥都考</p></blockquote>
+<p><strong>本集解决什么</strong>：把 Dijkstra 从「一个模版」讲到「一类套路」。前半段是模版本身：普通堆版和反向索引堆版，再把「路径代价是加法」换成「代价是最大值」得到瓶颈最短路；后半段是分层图——把电量、免费次数、钥匙掩码这类附加信息塞进状态里，图变成 <code>原图 × 状态</code>，跑的仍是同一个 Dijkstra / BFS。</p>
+<p><strong>先学什么</strong>：PPT 第 1 页原话：「讲解025、026、027-堆结构」「讲解032-位图，用一个整型变量最多可以表示32个状态，并且非常方便、快速」「讲解059-建图、链式前向星」「讲解061-最小生成树 prim算法利用反向索引堆做的优化 强烈推荐看一下」「讲解062-宽度优先遍历及其扩展」，并注明「讲解059~讲解065都是【必备】课程有关图的内容，建议从头开始学习」。对应 <a href="../notes/class025.html">025 堆结构和堆排序</a>、<a href="../notes/class026.html">026 哈希表、有序表和比较器的用法</a>、<a href="../notes/class027.html">027 堆结构常见题</a>、<a href="../notes/class032.html">032 位图</a>、<a href="../notes/class059.html">059 建图、链式前向星、拓扑排序</a>、<a href="../notes/class061.html">061 最小生成树</a>、<a href="../notes/class062.html">062 宽度优先遍历及其扩展</a>。</p>
+<h3>题目目录</h3>
+<ul><li><a href="#p1">Dijkstra 骨架：网络延迟时间（LeetCode 743）</a></li><li><a href="#p2">模版搬到 ACM：单源最短路（P4779）</a></li><li><a href="#p3">把加法换成 max：最小体力消耗路径（1631）</a></li><li><a href="#p4">同款瓶颈最短路：水位上升的泳池（778）</a></li><li><a href="#p5">状态 BFS：获取所有钥匙（864）</a></li><li><a href="#p6">分层图：电动车游城市</a></li><li><a href="#p7">分层图：飞行路线（P4568）的两版堆</a></li></ul>
+<p><strong>文件</strong>：Code01_DijkstraLeetcode.cpp、Code01_DijkstraLuogu.cpp、Code02_PathWithMinimumEffort.cpp、Code03_SwimInRisingWater.cpp、Code04_ShortestPathToGetAllKeys.cpp、Code05_VisitCityMinCost.cpp、Code06_FlightPath1.cpp、Code06_FlightPath2.cpp；对拍在 tests.cpp。</p>
+<hr>
+<span id="problem-code01_dijkstraleetcode" aria-hidden="true"></span><h3 id="p1">一、Code01：Dijkstra 骨架——网络延迟时间（LeetCode 743）</h3>
+<p><strong>题目</strong>：<code>n</code> 个节点标 1..n，<code>times[i] = (u, v, w)</code> 是有向边；从 <code>s</code> 发信号，求所有节点都收到信号的最短时间，有节点收不到返回 <code>-1</code>。<code>n ≤ 100</code>，边数 ≤ 6000，<code>w ≤ 100</code>。</p>
+<p><strong>关键观察</strong>：同一份算法给了两版，差别只在「图怎么存、堆怎么写」，而 Dijkstra 本体一行没变：每次从堆里弹出当前距离最小的点，它的距离就已定局，然后拿它松弛出边。两版的取舍是：</p>
+<ul><li><code>networkDelayTime1</code>：现场建 <code>vector&lt;vector&lt;array&lt;int,2&gt;&gt;&gt;</code>，用 <code>priority_queue</code>，堆里存 <code>{点, 距离}</code>。<strong>同一个点会反复入堆</strong>，靠 <code>visited</code> 在第一次弹出时定终局。</li><li><code>networkDelayTime2</code>：链式前向星 + <strong>反向索引堆</strong>，堆里只存点编号。<code>where[v]</code> 三态——<code>-1</code> 从没进过堆、<code>-2</code> 已弹出（定局）、<code>&gt;= 0</code> 此刻在堆上的下标。<strong>堆里永远没有重复点</strong>。</li></ul>
+<p><strong>为什么反向索引堆只需要上浮</strong>：被更新的点一定是「在堆上且新距离更小」，值只会变小，所以 <code>heapInsert</code> 往上爬就够，不需要 <code>heapify</code> 下沉。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>static void addOrUpdateOrIgnore(int v, int w) {
+    if (where[v] == -1) {            // 新点，插入
+        heap[heapSize] = v; where[v] = heapSize++; distance[v] = w; heapInsert(where[v]);
+    } else if (where[v] &gt;= 0) {      // 在堆上，改小后上浮
+        distance[v] = min(distance[v], w); heapInsert(where[v]);
+    }                                 // where[v] == -2：已定局，忽略
+}</code></pre>
+<p><code>swap(i, j)</code> 里必须同时维护 <code>where</code>：换完位置，两个点的新下标要写回去，否则 <code>where</code> 与 <code>heap</code> 脱节，<code>addOrUpdateOrIgnore</code> 会改错格子。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>答案是 <code>distance[1..n]</code> 的<strong>最大值</strong>，不是某个点的值；只要有一个 <code>distance[i] == INT_MAX</code> 就返回 <code>-1</code>（旧稿写的「<code>visited == false</code>」不对——反转/不可达两种判断在这版里用的是距离哨兵）。</li><li><code>build(n)</code> 只重置 <code>1..n</code>（原 Java 就是 <code>Arrays.fill(head, 1, n + 1, 0)</code>），多组调用时别只清 0 号位。</li><li><code>MAXN = 101</code>、<code>MAXM = 6001</code> 正好卡题面上限；<code>networkDelayTime2</code> 里 <code>cnt</code> 从 1 开始，<code>head</code> 初值 0 是「没有边」的哨兵。</li></ul>
+<p><strong>自测</strong>：<code>n=4, m=4, s=2</code>，边 <code>2→1(1) 2→3(1) 3→4(1) 2→4(4)</code>，两版都应输出 <code>2</code>（本次已运行）。这条能抓到「答案取最后一个点」和「忘了跳过重复入堆」。再补 <code>n=2, m=1, s=1</code>，边 <code>1→2(1)</code>：输出 <code>1</code>；若把不可达判断写成 <code>visited</code> 就会漏掉真正的孤点。</p>
+<p><strong>复杂度</strong>：<code>O((n + m) log n)</code> 时间；反向索引堆版额外 <code>O(n)</code> 的 <code>where</code>/<code>heap</code>，普通堆版堆里最多 <code>m</code> 条记录。</p>
+<hr>
+<span id="problem-code01_dijkstraluogu" aria-hidden="true"></span><h3 id="p2">二、Code01：模版搬到 ACM——单源最短路（洛谷 P4779）</h3>
+<p><strong>题目</strong>：<code>n</code> 个点、<code>m</code> 条<strong>有向</strong>非负边、源点 <code>s</code>，输出 <code>s</code> 到每个点的距离。<code>n ≤ 10⁵</code>，<code>m ≤ 2×10⁵</code>，<code>0 ≤ w_i ≤ 10⁹</code>，且 <code>Σw_i ≤ 10⁹</code>、保证 <code>s</code> 可达所有点。</p>
+<p><strong>关键观察</strong>：这就是上一节 <code>networkDelayTime2</code> 的静态数组版，一行算法没改，只把「一次调用」扩成「多组数据读到 EOF」。</p>
+<p><strong>为什么 <code>int</code> 够用</strong>：题面给的是 <code>0 ≤ Σw_i ≤ 10⁹</code>，任何一条最短路的长度都不超过全体边权和，所以不会越过 <code>INT_MAX = 2147483647</code>。换成只给 <code>w_i ≤ 10⁹</code> 的题（比如某些加强版），就得把 <code>distance</code> 换 <code>long long</code>。<strong>待核实：若题目数据更新后放宽了 Σw，本实现会溢出。</strong></p>
+<p><strong>关键一步</strong>：链式前向星三件套，<code>cnt</code> 从 1 起，<code>head</code> 的 0 是哨兵：</p>
+<pre><code>static void addEdge(int u, int v, int w) {
+    next[cnt] = head[u]; to[cnt] = v; weight[cnt] = w; head[u] = cnt++;
+}
+for (int ei = head[v]; ei &gt; 0; ei = next[ei]) { ... }</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ul><li><code>while (cin &gt;&gt; C::n)</code> 吃到 EOF，等价原 Java 的 <code>StreamTokenizer</code> + <code>nextToken != TT_EOF</code>；输出 <code>distance[1]</code> 后逐个补空格。</li><li>不可达时直接打印 <code>INT_MAX</code>（2147483647）。P4779 本身保证可达，这个约定是给 P3371 那类「不可达输出 2³¹−1」的题准备的，模版留着不碍事。</li><li>静态数组不自动清零：<code>build()</code> 必须把 <code>cnt / heapSize / head[1..n] / where[1..n] / distance[1..n]</code> 全重置，<code>next/to/weight</code> 不用清（每次 <code>cnt</code> 从 1 重写，没写的格不会被访问）。</li><li>松弛写成 <code>distance[v] &gt; distance[u] + w</code>，左边是已弹出的有限值；反过来先算 <code>INT_MAX + w</code> 在 C++ 是有符号溢出（UB），Java 只是回绕。</li></ul>
+<p><strong>自测</strong>：<code>4 6 1</code> + 边 <code>1 2 2 / 2 3 2 / 2 4 1 / 1 3 5 / 3 4 3 / 1 4 4</code>，应输出 <code>0 2 4 3</code>（本次已运行）。这条能抓到「忘了 <code>build</code> 清零」——第二组数据会带上一组的残留距离。</p>
+<p><strong>复杂度</strong>：<code>O((n + m) log n)</code>；<code>n=10⁵, m=2×10⁵</code> 在 2s 内很宽裕。</p>
+<hr>
+<span id="problem-code02_pathwithminimumeffort" aria-hidden="true"></span><h3 id="p3">三、Code02：把加法换成 max——最小体力消耗路径（LeetCode 1631）</h3>
+<p><strong>题目</strong>：<code>rows × columns</code> 的高度表，四方向移动，路径代价是「相邻格子高度差绝对值的最大值」，求左上到右下的最小代价。尺寸 ≤ 100×100。</p>
+<p><strong>关键观察</strong>：代价不是求和而是取 <code>max</code>，但 Dijkstra 依然成立。原因有两条：每条边权（高度差）非负；<code>max</code> 对「取更小」是单调的——把前缀代价换小，往后接任何边得到的 <code>max</code> 只会更小或不变。所以「弹出的第一个值就是最终值」这个论证一字不改。</p>
+<p><strong>转移</strong>：<code>nc = max(c, |heights[x][y] - heights[nx][ny]|)</code>，<code>nc &lt; distance[nx][ny]</code> 才更新入堆。</p>
+<p><strong>关键一步</strong>：起点 <code>distance[0][0] = 0</code>，其余 <code>INT_MAX</code>；弹出终点立刻返回：</p>
+<pre><code>if (visited[x][y]) continue;
+if (x == n - 1 &amp;&amp; y == m - 1) return c;   // 弹出即答案，不用等堆空
+visited[x][y] = true;</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>1×1 网格不需要特判：弹出 <code>(0,0)</code> 时行列都是终点，直接返回 0（旧稿说「先判 1×1 返回 0」是记错了，当前代码里没有这个分支）。</li><li><code>distance</code> 初值必须是 <code>INT_MAX</code>，不能沿用加法型的 0——这题代价越小越好，0 是「白送」。</li><li>方向数组 <code>move[5] = {-1,0,1,0,-1}</code>，取 <code>(move[i], move[i+1])</code> 是一对；<code>i</code> 和 <code>i+1</code> 别写反。</li><li><code>visited</code> 在弹出时标记，入堆时只用 <code>nc &lt; distance</code> 去重，同一格可能入堆多次——无害。</li></ul>
+<p><strong>自测</strong>：样例 <code>[[1,2,2],[3,8,2],[5,3,5]]</code> 应输出 <code>2</code>；<code>1×1</code> 高度 5 应输出 <code>0</code>；<code>100×100</code> 全平应输出 <code>0</code>（三条本次都跑过，见文末）。样例那条能抓到「取了差值的和」或「没按 <code>max</code> 松弛」。</p>
+<p><strong>复杂度</strong>：<code>O(nm log(nm))</code>；每格最多入堆 4 次。</p>
+<hr>
+<span id="problem-code03_swiminrisingwater" aria-hidden="true"></span><h3 id="p4">四、Code03：同款瓶颈最短路——水位上升的泳池（LeetCode 778）</h3>
+<p><strong>题目</strong>：<code>n × n</code> 的 <code>grid[i][j]</code> 是平台高度，<code>t</code> 时刻水位为 <code>t</code>；水位要<strong>同时淹没两个平台</strong>才能通过，从 <code>(0,0)</code> 游到 <code>(n-1,n-1)</code>，求最少时间。<code>n ≤ 50</code>，高度是 <code>0..n²-1</code> 的一个排列。</p>
+<p><strong>关键观察</strong>：边权定义成 <code>max(grid[x][y], grid[nx][ny])</code>，就是「过这条边至少要等到的水位」，于是又是瓶颈最短路。</p>
+<p><strong>为什么转移只写 <code>max(c, grid[nx][ny])</code></strong>：<code>c</code> 是能站在 <code>(x,y)</code> 上的最小水位，必然已有 <code>c ≥ grid[x][y]</code>，所以 <code>max(c, grid[x][y], grid[nx][ny])</code> 里的 <code>grid[x][y]</code> 是多余的。</p>
+<p><strong>关键一步</strong>：起点初值是自己的高度，不是 0——站在 <code>(0,0)</code> 上就已经要求水淹过它：</p>
+<pre><code>distance[0][0] = grid[0][0];
+heap.push({0, 0, grid[0][0]});</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>1×1 时答案是 <code>grid[0][0]</code>（弹出即返回），不是 0。对拍时参考实现最容易漏这一条：二分 + BFS 的版本必须写「起点高度 > 水位就直接不可达」。</li><li>弹出终点返回 <code>c</code>；本题保证连通，<code>return -1</code> 只是兜底。</li><li>和 Code02 的区别：那题边权是<strong>差值</strong>（可以下坡），这题边权是<strong>绝对高度</strong>（只升不降），所以两题的 <code>nc</code> 公式不能互换。</li></ul>
+<p><strong>自测</strong>：<code>[[0,2],[1,3]]</code> 应输出 <code>3</code>（本次已运行）；<code>[[0]]</code> 应输出 <code>0</code>（本次已运行）。前者能抓到「起点高度没算进去」（会输出 2）。</p>
+<p><strong>复杂度</strong>：<code>O(n² log n²)</code>。</p>
+<hr>
+<span id="problem-code04_shortestpathtogetallkeys" aria-hidden="true"></span><h3 id="p5">五、Code04：状态 BFS——获取所有钥匙（LeetCode 864）</h3>
+<p><strong>题目</strong>：网格里 <code>.</code> 空、<code>#</code> 墙、<code>@</code> 起点、小写是钥匙、大写是对应的锁；没钥匙不能过锁，求拿齐前 <code>k</code> 把钥匙（<code>1 ≤ k ≤ 6</code>）的最少步数，拿不到返回 <code>-1</code>。</p>
+<p><strong>关键观察</strong>：每步代价都是 1，本该是 BFS；但<strong>不能只用 <code>(x,y)</code> 标访问</strong>——拿着 1 把钥匙和拿着 3 把钥匙，同一格能走的路完全不同。所以状态是 <code>(x, y, 掩码)</code>，等于把图分成 <code>2^k</code> 层，层内走、捡钥匙时往上跳一层。</p>
+<p><strong>掩码怎么算</strong>：扫全图，遇到 <code>a..f</code> 就 <code>key |= 1 &lt;&lt; (c - 'a')</code>；题面保证钥匙恰好是字母表前 <code>k</code> 个，所以 <code>key</code> 就是全集，<code>ns == key</code> 即通关。</p>
+<p><strong>关键一步</strong>：两条门槛 + 一次合并：</p>
+<pre><code>if (grid[nx][ny] == '#') continue;
+if (grid[nx][ny] &gt;= 'A' &amp;&amp; grid[nx][ny] &lt;= 'F' &amp;&amp;
+    ((ns &amp; (1 &lt;&lt; (grid[nx][ny] - 'A'))) == 0)) continue;   // 锁没钥匙
+if (grid[nx][ny] &gt;= 'a' &amp;&amp; grid[nx][ny] &lt;= 'f') ns |= 1 &lt;&lt; (grid[nx][ny] - 'a');
+if (ns == key) return level;</code></pre>
+<p><code>level</code> 从 1 开始，每处理完一整层 <code>+1</code>；返回 <code>level</code> 时正好是「走到这个邻居的步数」。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>起点 <code>@</code> 入队时<strong>没有</strong>标 <code>visited</code>，所以它可能被邻居再引回来入队一次；不会死循环（第二次展开时邻居都已访问），这是原版行为，别当 bug「修」。</li><li>队列开 <code>MAXN*MAXM*(1&lt;&lt;MAXK) = 31*31*64 = 61504</code> 行；<code>30×30</code> 六把钥匙满状态是 <code>900×64 = 57600</code>，塞得下。再多一格就爆，改状态压缩前先算容量。</li><li><code>visited</code> 只清 <code>0..key</code> 层：掩码只可能是 <code>key</code> 的子集，更高的位永远不会出现。</li><li>成员名 <code>queue</code>、<code>build</code> 在类作用域内遮蔽 <code>std::queue</code>，<code>queue[r][0]</code> 指的是成员数组；<code>-Wall</code> 下无警告。</li></ul>
+<p><strong>自测</strong>：样例 <code>[&quot;@.a..&quot;,&quot;###.#&quot;,&quot;b.A.B&quot;]</code> 应输出 <code>8</code>；<code>[&quot;@..aA&quot;,&quot;..B#.&quot;,&quot;....b&quot;]</code> 应输出 <code>6</code>；<code>[&quot;@#&quot;,&quot;#a&quot;]</code>（墙围死）应输出 <code>-1</code>（三个本次都跑过）。第三条专抓「拿不到钥匙时返回 0」。</p>
+<p><strong>复杂度</strong>：<code>O(nm·2^k)</code>，<code>k ≤ 6</code> 时状态数 ≤ 5.8 万。</p>
+<hr>
+<span id="problem-code05_visitcitymincost" aria-hidden="true"></span><h3 id="p6">六、Code05：分层图——电动车游城市</h3>
+<p><strong>题目</strong>：<code>N</code> 个城市 0..N-1，<code>paths[i] = {A,B,距离}</code> 是双向路；满电跑 <code>cnt</code>，每走 1 单位耗 1 电、花 1 时间；初始电量 0，每城可充电，<code>charge[i]</code> 是每充 1 单位电的时间。求 <code>start → end</code> 的最少时间。</p>
+<p><strong>关键观察</strong>：只看城市不够——同样在城市 <code>u</code>，电量 2 和电量 5 能走的路不同。所以<strong>把 <code>(城市, 电量)</code> 当成图上的一个点</strong>，<code>cnt+1</code> 层，每层是一张原图。</p>
+<p><strong>两类边</strong>：</p>
+<table><thead><tr><th>动作</th><th>状态转移</th><th>代价</th><th>存在条件</th></tr></thead><tbody><tr><td>充电</td><td><code>(u, p) → (u, p+1)</code></td><td><code>charge[u]</code></td><td><code>p &lt; cnt</code></td></tr><tr><td>行驶</td><td><code>(u, p) → (v, p−w)</code></td><td><code>w</code></td><td><code>p ≥ w</code></td></tr></tbody></table>
+<p><strong>关键一步</strong>：起点是 <code>(start, 0)</code>；弹出 <code>cur == end</code> 就返回，<strong>不管电量多少</strong>——答案只问时间，Dijkstra 保证第一次弹出 <code>end</code> 的代价最小：</p>
+<pre><code>if (visited[cur][power]) continue;
+if (cur == end) return cost;</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>电量维度是 <code>cnt + 1</code> 个值（0..cnt），开成 <code>cnt</code> 会漏掉满电状态。</li><li><code>paths</code> 是无向边，建图两个方向都要加。</li><li><code>start == end</code> 时弹出第一个状态就返回 0，不用特判。</li><li>充电和行驶都写了 <code>!visited[...]</code> 预判，只是省一次堆操作；真正的正确性靠 <code>distance</code> 比较。</li></ul>
+<p><strong>自测</strong>：<code>n=3, cnt=2, start=0, end=2</code>，<code>charge = 1 1 1</code>，两条路 <code>0-1(1)</code>、<code>1-2(1)</code>：应输出 <code>4</code>（在 0 号城充满 2 格电花 2 时间，再走两段花 2）——本次已运行；<code>start == end</code> 输出 <code>0</code>。第一条能抓到「充电边写成 <code>power+1 ≤ cnt</code> 但代价用了 <code>charge[next]</code>」。</p>
+<p><strong>复杂度</strong>：<code>O((n(c+1) + m(c+1)) log(n(c+1)))</code>，<code>c = cnt</code>。</p>
+<hr>
+<span id="problem-code06_flightpath1" aria-hidden="true"></span><h3 id="p7">七、Code06：分层图——飞行路线（洛谷 P4568）的两版堆</h3>
+<p><strong>题目</strong>：<code>n</code> 个城市 0..n-1，<code>m</code> 条<strong>双向</strong>航线带价格，最多免费坐 <code>k</code> 条，求 <code>s → t</code> 最小花费。<code>n ≤ 10⁴</code>，<code>m ≤ 5×10⁴</code>，<code>0 ≤ k ≤ 10</code>，<code>0 ≤ c ≤ 10³</code>（价格可以为 0）。</p>
+<p><strong>关键观察</strong>：和上一题同构，状态换成 <code>(城市, 已用免费次数)</code>，<code>use ∈ [0,k]</code>，共 <code>k+1</code> 层。两条转移：</p>
+<p><strong>关键一步</strong>：免费的那次跨层、代价 <code>+0</code>；照付的那次留在本层、代价 <code>+w</code>，其余交给堆里的 Dijkstra：</p>
+<pre><code>if (use &lt; k &amp;&amp; distance[v][use + 1] &gt; distance[u][use]) {   // 这条免费：跨层，代价 +0
+    distance[v][use + 1] = distance[u][use];
+    push(v, use + 1, distance[v][use + 1]);
+}
+if (distance[v][use] &gt; distance[u][use] + w) {              // 这条照付：层内，代价 +w
+    distance[v][use] = distance[u][use] + w;
+    push(v, use, distance[v][use]);
+}</code></pre>
+<p><strong>为什么这题用手写普通堆而不是反向索引堆</strong>：原作者的注释说得直白——<code>(点编号, 免费次数)</code> 这个组合才是图上的点，用索引堆得先把二维压成一维下标，代码里到处是「这是第几个点」的换算，容易写错；普通堆靠 <code>visited[u][use]</code> 挡重复，代价只是堆里记录多一点。两版 <code>FlightPath1</code>（<code>priority_queue&lt;array&lt;int,3&gt;&gt;</code>）和 <code>FlightPath2</code>（静态 <code>heap[MAXM*MAXK][3]</code>）算法完全一致，只有堆不同。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li><code>MAXM = 100001</code>，而无向边要加两次，所以输入的 <code>m</code> 最多用到 <code>50000</code>（2m = 100000 条有向边）。</li><li>手写堆的 <code>swap</code> 必须<strong>逐元素</strong>拷三个 <code>int</code>：原 Java 的 <code>int[] tmp = heap[i]</code> 只是换了引用，照抄到 C++ 会变成把整个三元组拷走/覆盖。</li><li><code>pop()</code> 用成员变量 <code>u/use/cost</code> 回传三个值（C++ 不能像 Java 那样返回数组又不想分配）；<code>heapify</code> 用 <code>best == i</code> 提前退出。</li><li>价格可以为 0，<code>k</code> 又可能大于路径边数——最贵的那条直接免费时答案是 0，不是 bug。</li><li><code>build()</code> 要清 <code>head[0..n-1]</code>、<code>distance[i][0..k]</code>、<code>visited[i][0..k]</code>、<code>heapSize</code>、<code>cnt</code>；<code>FlightPath1</code> 还要重置整个堆（<code>priority_queue</code> 没有 <code>clear()</code>，赋一个空堆）。</li></ul>
+<p><strong>自测</strong>：洛谷样例 <code>5 6 1 0 4</code> + <code>0 1 5 / 1 2 5 / 2 3 5 / 3 4 5 / 0 3 10 / 1 4 10</code>，两版都应输出 <code>5</code>（本次已运行）。这条能抓到「免费边写成双向都免费却改错层」和「<code>k=0</code> 时仍去访问 <code>distance[v][1]</code>」。</p>
+<p><strong>复杂度</strong>：<code>O(k(n + m) log(kn))</code> 时间，<code>O(k(n + m))</code> 空间。</p>
+<hr>
+<h3>Java 与 C++ 的差异（只列会影响写错的）</h3>
+<table><thead><tr><th>点</th><th>说明</th></tr></thead><tbody><tr><td>静态数组不复位</td><td>Java <code>new int[n]</code> 每次清零，C++ <code>inline static</code> 跨调用保留旧值；每个 <code>build()</code> 必须显式重置</td></tr><tr><td><code>Integer.MAX_VALUE</code></td><td>换 <code>INT_MAX</code>；且禁止写 <code>distance[u] + w</code> 时不判 <code>INT_MAX</code>，C++ 有符号溢出是 UB（Java 只是回绕）</td></tr><tr><td><code>PriorityQueue</code> + lambda</td><td>翻成嵌套 <code>struct Cmp { bool operator()(...) const { return a[2] &gt; b[2]; } }</code>，C++ 里「大于」才得到小根堆</td></tr><tr><td><code>int[]</code> 当堆记录</td><td><code>array&lt;int,3&gt;</code>；<code>int[] tmp = heap[i]</code> 在 Java 是引用别名，C++ 必须逐元素拷贝</td></tr><tr><td><code>char[][]</code> 网格</td><td><code>vector&lt;string&gt;</code> + <code>grid.assign(g.begin(), g.end())</code>，<code>grid[i][j]</code> 写法不变</td></tr><tr><td><code>StreamTokenizer</code></td><td>关同步的 <code>cin</code> + <code>while (cin &gt;&gt; n)</code> 吃多组数据</td></tr><tr><td>类作用域遮蔽</td><td>成员 <code>next</code>、<code>queue</code>、<code>move</code>、<code>distance</code>、<code>swap</code>、<code>build</code> 会遮蔽 <code>std</code> 同名符号，类内写法无需改名，实测 <code>-Wall</code> 零警告</td></tr><tr><td>LeetCode 提交</td><td>保留 <code>struct</code> 外壳，提交时改名 <code>Solution</code>（LC743 那版改名 <code>networkDelayTime</code>）</td></tr></tbody></table>
+<p>数据范围（已核对题面）：P4779 <code>n≤10⁵, m≤2×10⁵, 0≤w≤10⁹, Σw≤10⁹</code>；P4568 <code>n≤10⁴, m≤5×10⁴, k≤10, c≤10³</code>；LC743 <code>n≤100, 边≤6000</code>；LC1631 <code>≤100×100</code>；LC778 <code>n≤50</code>；LC864 <code>≤30×30, k≤6</code>。</p>
+<details>
+<summary>编译、自测与验证记录（点开）</summary>
+<ul><li>编译：8 个实现文件 + <code>tests.cpp</code> 全部 <code>g++ -std=c++17 -O2 -Wall</code> 通过，0 error、0 warning（<code>tests.cpp</code> 另加 <code>-Wl,--stack,268435456</code>）。</li><li>demo main 本次实跑：</li></ul>
+<p>  - P4779 样例 → <code>0 2 4 3</code></p>
+<p>  - LC743 样例（n=4, s=2）→ <code>networkDelayTime1 = 2</code> / <code>networkDelayTime2 = 2</code></p>
+<p>  - LC1631 样例 → <code>2</code>；1×1（高 5）→ <code>0</code>；100×100 全平 → <code>0</code></p>
+<p>  - LC778 样例 → <code>3</code>；1×1（<code>[[0]]</code>）→ <code>0</code></p>
+<p>  - LC864 三例 → <code>8</code> / <code>6</code> / <code>-1</code></p>
+<p>  - LC743 补充：<code>n=2, s=1</code> 单边 → <code>1 / 1</code>；<code>n=3</code> 有孤立点 → <code>-1 / -1</code></p>
+<p>  - Code05 自造小例 → <code>4</code>；<code>start == end</code> → <code>0</code></p>
+<p>  - P4568 样例 → <code>5</code> / <code>5</code>（两版一致）</p>
+<ul><li><code>tests.cpp</code> 本次实跑输出（耗时约 0.24s）：</li></ul>
+<p>  ```</p>
+<p>  Code01_DijkstraLeetcode  ok</p>
+<p>  Code01_DijkstraLuogu     ok</p>
+<p>  Code02_PathWithMinimumEffort ok</p>
+<p>  Code03_SwimInRisingWater  ok</p>
+<p>  Code04_ShortestPathToGetAllKeys ok</p>
+<p>  Code05_VisitCityMinCost  ok</p>
+<p>  Code06_FlightPath1/2     ok</p>
+<p>  all pass</p>
+<p>  ```</p>
+<p>  对拍方式：LC743/P4779 用独立 Floyd 小图 + 独立堆 Dijkstra 大图；LC1631/LC778 用「二分答案 + BFS」；LC864 用独立三维 BFS；Code05/Code06 用分层 Bellman-Ford 和扁平化独立 Dijkstra 双向交叉；另外各题都压了题面最大规模。</p>
+</details>
+</div></div></body></html>

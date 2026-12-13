@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>183【挺难】静态点分治-上</title><style>:root{--bg:#fff;--fg:#1f2329;--mut:#8a939f;--line:#e4e7ec;--acc:#2f5bea}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f9;color:var(--fg);font:15px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.w{max-width:880px;margin:0 auto;background:var(--bg);padding:30px 34px 70px;min-height:100vh}
+nav{display:flex;gap:16px;font-size:13px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:22px;flex-wrap:wrap}
+nav a{color:var(--acc);text-decoration:none}
+nav a:hover{text-decoration:underline}
+h1{font-size:25px;margin:0 0 8px;line-height:1.4}
+h2{font-size:19px;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:20px 0 8px}
+h4{font-size:15px;margin:16px 0 6px}
+p{margin:8px 0}
+blockquote{margin:12px 0;padding:8px 16px;border-left:3px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:0 8px 8px 0}
+blockquote p{margin:4px 0}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:3px 0}
+code{background:#f1f3f6;border-radius:4px;padding:1px 5px;font-size:13px;font-family:Consolas,"Cascadia Code",monospace}
+pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0;font-size:13px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+th{background:#f8fafc}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--acc)}
+</style><link rel="stylesheet" href="../assets/katex/katex.min.css"></head><body><div class="w"><nav><a href="../路线.html#l183">← 学习路线</a> <a href="class182.html">← 上一集</a> <a href="class184.html">下一集 →</a></nav><div class="content">
+<h2>183【挺难】静态点分治-上</h2>
+<blockquote><p>视频：<a href="https://www.bilibili.com/video/BV1uhy5BeEW6">算法讲解183（B站 · 左程云）</a></p></blockquote>
+<blockquote><p><strong>适用范围</strong>：C · ACM 省选 / 金牌 — 点分治是树上「路径统计」的通用框架，省选、ACM 金牌常考；对机试和蓝桥基本没有加成（机试不会给你一棵 10 万点的树）。</p></blockquote>
+<p><strong>本集解决什么</strong>：一棵树上任意两点间的路径最多有 n² 条，逐条数必然超时。静态点分治的做法是：每次在当前连通块里找<strong>重心</strong>，强行让所有「经过重心的路径」在这一层被统计掉，剩下的路径必然整个落在某个子树里，递归继续。因为删掉重心后每个连通块不超过一半，树被切成 O(log n) 层，每层只扫一遍块内所有点，于是总复杂度 O(n log n)（带排序/树状数组的题再乘一个 log）。路径要么「跨子树经过重心」、要么「整条在子树内」，这个划分天然不重不漏；统计时把每个子树的贡献「先算、再合并」或「整体算完、再按子树减掉」，就是本集反复出现的两种容斥写法。</p>
+<p><strong>先学什么</strong>：PPT 第 1 页原话是「前置知识：讲解118 - 树上dfs从递归版改迭代版的技巧；讲解120 - 树的重心」。对应 <a href="../notes/class118.html">118 树上 dfs 从递归版改迭代版</a>、<a href="../notes/class120.html">120 树的重心</a>。118 给的迭代栈模板就是本集 <code>Code03/06/07</code> 里 <code>getSize2 / dfs2</code> 的来源（Java 递归在 10 万点的链上必爆，C++ 默认 1MB 栈同样会爆）；120 是 <code>getCentroid</code> 的依据——「删除重心后最大连通块 ≤ n/2」，这正是 log n 层复杂度的来源。</p>
+<h3>题目目录</h3>
+<ul><li><a href="#p1">聪聪可可：路径权值和能被 3 整除的点对占比</a></li><li><a href="#p2">距离恰为 k 的点对是否存在</a></li><li><a href="#p3">路径权值和为 k 的最少边数</a></li><li><a href="#p4">距离 ≤ k 的无序点对数量</a></li><li><a href="#p5">「权值和 ≤ limitw 且边数 ≤ limitl」的无序点对数量</a></li><li><a href="#p6">边数在 l 到 r 之间的所有路径的「魔力值（路径最大边权）」之和</a></li><li><a href="#p7">多组数据：与 x 距离恰为 k 的点数</a></li></ul>
+<p><strong>文件</strong></p>
+<table><thead><tr><th>文件</th><th>原题</th><th>模式</th></tr></thead><tbody><tr><td>Code01_Ratio1.cpp</td><td><a href="https://www.luogu.com.cn/problem/P2634">P2634 聪聪可可</a></td><td>ACM；struct 封装 + FastReader + 递归 dfs</td></tr><tr><td>Code01_Ratio2.cpp</td><td><a href="https://www.luogu.com.cn/problem/P2634">P2634 聪聪可可</a></td><td>ACM；作者 C++ 版，cin/cout</td></tr><tr><td>Code02_Exist1.cpp</td><td><a href="https://www.luogu.com.cn/problem/P3806">P3806 点分治1</a></td><td>ACM；struct 封装 + FastReader</td></tr><tr><td>Code02_Exist2.cpp</td><td><a href="https://www.luogu.com.cn/problem/P3806">P3806 点分治1</a></td><td>ACM；作者 C++ 版，cin/cout</td></tr><tr><td>Code03_Race1.cpp</td><td><a href="https://www.luogu.com.cn/problem/P4149">P4149 Race</a></td><td>ACM；FastReader + 手写栈迭代 dfs</td></tr><tr><td>Code03_Race2.cpp</td><td><a href="https://www.luogu.com.cn/problem/P4149">P4149 Race</a></td><td>ACM；作者 C++ 版，cin + 递归</td></tr><tr><td>Code04_Tree1.cpp</td><td><a href="https://www.luogu.com.cn/problem/P4178">P4178 Tree</a></td><td>ACM；FastReader</td></tr><tr><td>Code04_Tree2.cpp</td><td><a href="https://www.luogu.com.cn/problem/P4178">P4178 Tree</a></td><td>ACM；作者 C++ 版，cin/cout</td></tr><tr><td>Code05_CloseVertices1.cpp</td><td><a href="https://www.luogu.com.cn/problem/CF293E">CF293E Close Vertices</a></td><td>ACM；FastReader + 手写快排 + 树状数组</td></tr><tr><td>Code05_CloseVertices2.cpp</td><td><a href="https://www.luogu.com.cn/problem/CF293E">CF293E Close Vertices</a></td><td>ACM；作者 C++ 版，Node 数组 + std::sort</td></tr><tr><td>Code06_Maschera1.cpp</td><td><a href="https://www.luogu.com.cn/problem/P5351">P5351 Maschera</a></td><td>ACM；FastReader(1MB) + 手写栈迭代 dfs</td></tr><tr><td>Code06_Maschera2.cpp</td><td><a href="https://www.luogu.com.cn/problem/P5351">P5351 Maschera</a></td><td>ACM；作者 C++ 版，Node 数组 + 递归</td></tr><tr><td>Code07_Message1.cpp</td><td><a href="https://www.luogu.com.cn/problem/P6626">P6626 消息传递</a></td><td>ACM；多组数据，FastReader + 手写栈迭代 dfs</td></tr><tr><td>Code07_Message2.cpp</td><td><a href="https://www.luogu.com.cn/problem/P6626">P6626 消息传递</a></td><td>ACM；作者 C++ 版，cin + 递归</td></tr><tr><td>tests.cpp</td><td>七题二版对拍 + 生成 E2E 输入</td><td>含暴力，<code>#define NO_MAIN</code> 后 include 全部实现</td></tr></tbody></table>
+<p>每题都有两版：<code>*1</code> 是逐行照 Java 主版本转写（FastReader、必要时带手写栈），<code>*2</code> 是作者在同一份 Java 里给出的 C++ 写法（<code>cin</code>、递归）。七道题共用一套点分治骨架：<code>getSize → getCentroid → calc(u, ...) → 对每个未访问子节点 calc(v, ...) 做容斥 → solve(getCentroid(v, u))</code>。</p>
+<hr>
+<span id="problem-code01_ratio1" aria-hidden="true"></span><h3 id="p1">一、Code01：聪聪可可</h3>
+<p><strong>关键观察</strong>：路径权值和能否被 3 整除，只取决于它 <strong>mod 3</strong> 的余数。所以过重心 u 的路径 (x, y) 合法 ⇔ <code>(dis(u,x) + dis(u,y)) % 3 == 0</code>，把每个点按余数塞进 <code>cur[0..2]</code> 三个桶就够了，连排序都不用。题面还规定 <code>(x, x)</code> 合法（路径长 0）且 <code>(x, y)</code> 与 <code>(y, x)</code> 算两个，所以最终分子是<strong>有序对</strong>数量、分母是 n²。</p>
+<p><strong>为什么按这几版演进</strong>：n ≤ 2×10⁴ 时递归深度最坏 2×10⁴，C++ 默认栈勉强够，所以两版都是递归 <code>dfs</code>；<code>*1</code> 用 FastReader 逐行照 Java 写，<code>*2</code> 是作者的 cin 版。差别只在读入。</p>
+<p><strong>状态与不变量</strong>：<code>all[0..2]</code> 是「已经处理完的子树」里按余数分好的点数，<code>cur[0..2]</code> 是「当前正在处理的那一棵子树」的。任意一对点，要么两个都在已处理部分（上一轮已经算过），要么一个在当前子树、一个在已处理部分（本轮算），要么两个都在当前子树（留给下一层递归）——所以「先算后合并」就不会重也不会漏。</p>
+<p><strong>关键一步</strong>：<code>cur[dis % 3]++</code> 收集一个子树，然后一次性配出三种余数组合并乘 2（x、y 有序），另外 <code>cur[0] * 2</code> 是「重心自己 ↔ 当前子树里余数为 0 的点」这一对：</p>
+<pre><code>ans += all[0] * cur[0] * 2 + all[1] * cur[2] * 2 + all[2] * cur[1] * 2 + cur[0] * 2;
+all[0] += cur[0]; all[1] += cur[1]; all[2] += cur[2];</code></pre>
+<p><code>calc</code> 的 <code>ans</code> 初值是 1，那是 <code>(u, u)</code> —— 重心自己的路径长 0。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li>别用「整体算完再减去子树」的写法：那样 <code>calc(v, w)</code> 的初始距离要传 <code>w</code>，而这里用「逐子树合并」，初始距离直接是 <code>w</code>，两者都对，但<strong>混用会重复计数</strong>。</li><li>分子分母要约分：<code>n * n</code> 最大 4×10⁸，<code>int</code> 装得下，但最后输出要 <code>a/g b/g</code> 两段。</li><li><code>all[]</code>/<code>cur[]</code> 每个重心都要清零，位置就放在 <code>calc</code> 开头。</li><li>边权取模在加之前做也行，但 <code>dis + weight[e]</code> 最大 2×10⁴×2×10⁴ 会超 <code>int</code>？不会——单条路径最多 2×10⁴ 条边、每条 ≤ 2×10⁴，最坏 4×10⁸，仍在 <code>int</code> 内；稳妥起见也能在 dfs 里 <code>dis % 3</code> 传下去。</li></ol>
+<p><strong>自测</strong>：8 点树（边权 2/0/3/1/2/0/3）→ 输出 <code>5/8</code>（本次两版均实跑通过）。边界：n=1 → <code>1/1</code>；n=2、边权 3 → 4 个有序对全合法，<code>4/4</code> 约分成 <code>1/1</code>（两个边界本次也实跑过）。</p>
+<p><strong>复杂度</strong>：每个重心一遍 dfs 收集 + 常数次合并，每层 O(块大小)，共 O(log n) 层 → O(n log n)；空间 O(n)。</p>
+<hr>
+<span id="problem-code02_exist1" aria-hidden="true"></span><h3 id="p2">二、Code02：距离恰为 k 的点对是否存在</h3>
+<p><strong>关键观察</strong>：m 次询问可以<strong>一起</strong>在点分治里回答。维护一个 <code>exist[dist]</code> 布尔数组表示「从当前重心出发、距离为 dist 的点存在吗」，那么对于子树里某个距离 cur 的点、某个询问 k，只要 <code>exist[k - cur]</code> 为真就说明这组点对存在。距离最大 10⁷，直接开 10⁷+1 的 <code>bool</code>（10 MB）。</p>
+<p><strong>为什么按这几版演进</strong>：两版都是递归（n ≤ 10⁴ 没有爆栈风险），<code>*1</code> FastReader + struct，<code>*2</code> 作者 cin 版。</p>
+<p><strong>状态与不变量</strong>：<code>exist[0] = true</code> 代表重心自己；每处理完一个子树就把它的所有距离写进 <code>exist</code>，因此任意时刻 <code>exist</code> 里的点都来自「重心 + 已处理子树」，和当前子树配对时路径必然经过重心。</p>
+<p><strong>关键一步</strong>：对每个还没被回答的询问，在<strong>合并之前</strong>扫当前子树的距离数组：</p>
+<pre><code>if (query[i] - cur[j] &gt;= 0) ans[i] |= exist[query[i] - cur[j]];</code></pre>
+<p>先查后并，才不会把「同一子树内的两点」当成过重心的路径重复算。另外因为每个重心都要清空 <code>exist</code>，而 <code>exist</code> 有 10⁷ 格，<strong>不能 memset</strong>，所以准备一个 <code>all[]</code> 列表记下本轮写过的距离，结束时只把这些位置改回 <code>false</code>。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li><code>dis &gt; maxk</code> 时 <code>dfs</code> 直接 return —— <code>maxk = max(query[1..m])</code>，顺便把超出询问范围的路径剪掉。</li><li><code>query[i] - cur[j]</code> 可能为负，必须判 <code>&gt;= 0</code> 再查下标。</li><li>某一询问一旦为真就不必再扫（内层循环 <code>!ans[i] &amp;&amp; j &lt;= cntc</code>）。</li><li>多询问去重不是必须的，但同一 k 问多次会白扫，想省时间可以先对 k 排序去重。</li><li><code>exist</code> 用 <code>bool</code> 数组，10⁷ 个约 10 MB，<code>char</code> 也一样；别的题按 10⁷ 开 <code>int</code> 会 40 MB，注意别照抄。</li></ol>
+<p><strong>自测</strong>：8 点树，询问 k = 0/2/5/1234 → <code>AYE / AYE / AYE / NAY</code>（本次两版实跑通过；题面保证 k ≥ 1，k=0 那行是额外的边界试验）。再试「k 比树的直径还大」，应全部 NAY。</p>
+<p><strong>复杂度</strong>：每个重心 O(块大小 + 块大小×m) 的判定，最坏 O(n m log n)；m ≤ 100、n ≤ 10⁴ 刚好过。空间 O(10⁷ + n)。</p>
+<hr>
+<span id="problem-code03_race1" aria-hidden="true"></span><h3 id="p3">三、Code03：路径权值和为 k 的最少边数</h3>
+<p><strong>关键观察</strong>：路径权值和固定为 k，要最小化边数。过重心的路径 (x, y) 满足 <code>dis(u,x) + dis(u,y) = k</code>，于是对每个 x 只需要知道「距离为 <code>k - dis(u,x)</code> 的点里，边数最少的是几条」。这就是一个 <code>dp[dist] = 最少边数</code> 的数组，<code>INF</code> 初值。</p>
+<p><strong>为什么按这几版演进</strong>：n ≤ 2×10⁵，链上递归深度 2×10⁵，Java 必爆、C++ 默认栈也爆，所以 <code>*1</code> 用讲解 118 的五列栈 <code>(u, f, dis, edge, e)</code> 把 <code>dfs</code> 改成迭代；<code>*2</code> 是作者的 C++ 版，保留递归，靠 <code>-Wl,--stack</code> 撑着（实测不加就 0xC00000FD，见文末）。</p>
+<p><strong>状态与不变量</strong>：<code>dp[d]</code> 只统计「重心 + 已处理子树」里距离为 d 的点的最小边数。处理一个子树时：先拿 <code>dp[k - curDis[i]] + curEdge[i]</code> 更新答案，再把 <code>curDis/curEdge</code> 并进 <code>dp</code>。查询在前、合并在后，保证 (x, y) 分属两个不同子树（或含重心），过重心的路径只会被算一次。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>ans = min(ans, dp[k - curDis[i]] + curEdge[i]);      // 先查
+dp[curDis[i]] = min(dp[curDis[i]], curEdge[i]);      // 后并</code></pre>
+<p><code>dp</code> 有 10⁶ 格，每个重心 memset 不可接受，所以合并时把用过的距离记进 <code>allDis[]</code>，<code>calc</code> 结束时只把 <code>dp[allDis[i]] = INF</code> 还原。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li><strong>边权可以为 0</strong>，所以 <code>k - curDis[i]</code> 可能等于 <code>curDis[i]</code>，同一个距离下要取 <code>min</code> 边数而不是覆盖。</li><li><code>dis &gt; k</code> 剪枝（权值和只会增），否则会跑进 10⁶ 的 <code>dp</code> 之外。</li><li><code>k = 0</code> 时 <code>dp[0] = 0</code> 表示重心自己，但 (u, u) 不是合法路径；由于查询发生在「x 已收进 <code>cur</code>、还没进 <code>dp</code>」时，重心自己不会被配给自己，结果自然正确。</li><li>本题<strong>点编号从 0 开始</strong>，边表下标、<code>vis</code>、<code>siz</code> 全按 0-based 用（或者读入时统一 +1）。</li><li>答案不存在输出 <code>-1</code>，别输出 <code>INF</code>。</li></ol>
+<p><strong>自测</strong>：8 点、k=5 → 输出 <code>2</code>（本次两版实跑通过）。压测：2×10⁵ 点链、边权全 1、k=199999 → <code>199999</code>（本次实跑，<code>*1</code> 641ms、<code>*2</code> 638ms）。</p>
+<p><strong>复杂度</strong>：每层 O(块大小)，共 O(log n) 层 → O(n log n)；空间 O(n + k)。</p>
+<hr>
+<span id="problem-code04_tree1" aria-hidden="true"></span><h3 id="p4">四、Code04：距离 ≤ k 的无序点对数量</h3>
+<p><strong>关键观察</strong>：条件从「等于」变成「≤」，<code>dp</code> 那套「反查某个精确距离」就不灵了（要查的是一段区间）。这里改成收集后<strong>排序 + 双指针</strong>：一个子树（或整个块）的距离排好序，左指针 l、右指针 r，若 <code>dis[l] + dis[r] &lt;= k</code>，那么 l 与 l+1..r 这 <code>r - l</code> 个点都能配对，一次记完再 <code>l++</code>；否则 <code>r--</code>。</p>
+<p><strong>为什么按这几版演进</strong>：n ≤ 4×10⁴，递归深度可接受，两版都是递归；<code>*1</code> FastReader，<code>*2</code> cin。</p>
+<p><strong>状态与不变量</strong>：<code>disArr</code> 是「从当前重心 u 出发的距离」列表；<code>calc(u, dis)</code> 的第二个参数是<strong>从 u 出发到达传入子树根之前就已经走过的距离</strong>，这样同一个函数既能算「整个块（传 0、从重心起步）」又能算「某个子树（传边权、从子节点起步）」，两种口径完全一致。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>for (int l = 1, r = cnta; l &lt;= r;) {
+    if (disArr[l] + disArr[r] &lt;= k) { ans += r - l; l++; }
+    else r--;
+}</code></pre>
+<p><code>l == r</code> 时 <code>r - l = 0</code>，所以 (x, x) 天然不计入——正好符合题面「(x,x) 不是点对」。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li>这题用的是<strong>减法容斥</strong>：<code>ans = calc(u, 0) - Σ calc(v, w) + 递归</code>。减掉的每一项都必须是同一口径（都是无序对、都算过同一个距离偏移），否则会多减。</li><li>边权可以为 0，排序后相等值不少，双指针仍然正确（它只看和），不用去重。</li><li><code>k</code> 可以等于 0：此时任何 <code>dis &gt; 0</code> 的点都配不上，答案是 0。</li><li><code>ans</code> 最大约 n²/2 ≈ 8×10⁸，<code>int</code> 能装但很贴边，建议 <code>long long</code>（实现里就是 <code>long long</code>）。</li><li>双指针写法别写成「l 和 r 交叉后再补一项」，<code>r - l</code> 已经覆盖了全部配对。</li></ol>
+<p><strong>自测</strong>：8 点树、k=6 → <code>26</code>（本次两版实跑通过）。压测：n=4×10⁴ 随机树、k=2×10⁴ → <code>799855604</code>，两版输出一致（本次实跑）。</p>
+<p><strong>复杂度</strong>：每个重心把块内距离排一次序，总 O(n log² n)；空间 O(n)。</p>
+<hr>
+<span id="problem-code05_closevertices1" aria-hidden="true"></span><h3 id="p5">五、Code05：CF293E 相近点对</h3>
+<p><strong>关键观察</strong>：两个限制同时存在——权值和 ≤ <code>limitw</code>，边数 ≤ <code>limitl</code>。仍然按权值和排序做双指针，但「另一个维度（边数）上的计数」要交给<strong>树状数组</strong>：把 (dis, edge) 数对按 dis 排序，双指针决定当前哪些点还在候选集合里，树状数组按 edge 计数，问一次 <code>sum(limitl - edge[l])</code> 就是「能跟 l 配对、边数和 ≤ limitl」的点数。</p>
+<p><strong>为什么按这几版演进</strong>：n ≤ 10⁵，链上递归深度 10⁵，<code>*1</code> 用四列栈 <code>(u, f, dis, edge, e)</code> 迭代 dfs；<code>*2</code> 是作者 C++ 版，递归 + <code>Node</code> 数组 + <code>std::sort</code>。两版的排序一个手写（同时交换 <code>disArr</code>/<code>edgeArr</code> 两个平行数组），一个交给标准库。</p>
+<p><strong>状态与不变量</strong>：进入双指针前，<strong>所有</strong>点都已 <code>add(edge, 1)</code> 加进树状数组；然后从两端往中间收：对 <code>l</code> 先 <code>add(edge[l], -1)</code> 把它自己移出集合，再 <code>sum(limitl - edge[l])</code> —— 保证不会把自己算进答案，也不会重复配对。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>if (disArr[l] + disArr[r] &lt;= limitw) {
+    add(edgeArr[l], -1);
+    ans += sum(limitl - edgeArr[l]);
+    l++;
+} else {
+    add(edgeArr[r], -1);
+    r--;
+}</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ol><li><code>limitl - edgeArr[l]</code> 可能 ≤ 0，<code>sum()</code> 里 <code>for (i &gt; 0)</code> 自然返回 0，但下标别加 1 之后变成负数。</li><li><code>limitl</code> 可以大于 n，树状数组开到 <code>MAXN</code> 就够（边数最多 n-1）。</li><li>边权为 0 且 <code>limitw</code> 很大时，几乎所有点互补，<code>sum</code> 会到 10¹⁰ 量级，答案要 <code>long long</code>（实测 n=10⁵ 的输出是 <code>4999950000</code>）。</li><li>输入是「从 2 号点开始，每行父节点 + 边权」，不是无向边表，建边时两个方向都要加。</li><li>排序/树状数组都在 <code>calc</code> 里做，减法的 <code>calc(v, w, 1)</code> 也要走同一套，别只给加法版排序。</li></ol>
+<p><strong>自测</strong>：8 点树、limitl=3、limitw=6 → <code>23</code>（本次两版实跑通过）。压测：n=10⁵、limitl=5×10⁴、limitw=5×10⁸ → <code>4999950000</code>，两版一致（本次实跑）。</p>
+<p><strong>复杂度</strong>：每个重心 O(块大小 × log n)（排序 + 树状数组），总 O(n log² n)；空间 O(n)。</p>
+<hr>
+<span id="problem-code06_maschera1" aria-hidden="true"></span><h3 id="p6">六、Code06：P5351 Maschera</h3>
+<p><strong>关键观察</strong>：路径的「魔力值」是路径上的<strong>最大边权</strong>，要把它求和。经典套路是把「最大」转成「谁当最大」：把所有点按 <code>maxv</code>（从重心出发路径上的最大边权）<strong>降序</strong>排，处理到第 i 个点时，之前插进树状数组的点 maxv 都不小于它，于是它们与 i 组成的路径的魔力值<strong>恰好等于 <code>maxvArr[i]</code></strong>——一个乘法就能把这一整批点结算完，再用树状数组数「边数和落在 [l, r]」的数量。</p>
+<p><strong>为什么按这几版演进</strong>：n ≤ 10⁵，同理 <code>*1</code> 用手写栈迭代 dfs（五列，带 <code>maxv</code> 和 <code>edge</code>），<code>*2</code> 递归 + <code>Node</code> 数组 + <code>std::sort</code>。</p>
+<p><strong>状态与不变量</strong>：树状数组里是「maxv 不小于当前点」的那些点的边数分布；因此每一对点 (i, j) 只在 maxv 较大的那个点上被结算一次，不重不漏。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>ans += 1LL * maxvArr[i] * (sum(r - edgeArr[i]) - sum(l - edgeArr[i] - 1));
+add(edgeArr[i], 1);</code></pre>
+<p><code>sum(x) - sum(l - edge[i] - 1)</code> 就是边数落在 <code>[l - edge[i], r - edge[i]]</code> 的个数，配合 <code>edge[i] + edge[j]</code> 落在 <code>[l, r]</code>。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li><code>edge &gt; r</code> 直接剪枝（边数只会增），没有这个剪枝在 r 很小的数据上会白扫。</li><li><code>l - edgeArr[i] - 1</code> 可能为负，<code>sum</code> 内部靠 <code>i &gt; 0</code> 兜住，但 <code>prefix</code> 下标别写成 0 以外的负数。</li><li>答案量级：最多 10¹⁰ 条有序路径 × 10⁵ 的权值 ≈ 10¹⁵，必须 <code>long long</code>。</li><li>题面规定 (x, y) 与 (y, x) 不同，而 <code>calc</code> 只结算了「无序的一对」，所以 <code>main</code> 里把结果 <code>&lt;&lt; 1</code>。</li><li>减法的 <code>calc(v, w, 1)</code> 传入的 <code>maxv</code> 初值是边权本身（<code>w</code>），别传 0，否则「路径最大边权」会漏掉第一条边。</li></ol>
+<p><strong>自测</strong>：8 点树、l=1、r=3 → <code>108</code>（本次两版实跑通过）。压测：n=10⁵ 随机树、l=1、r=n-1 → <code>950386338518168</code>，两版一致（本次实跑）。</p>
+<p><strong>复杂度</strong>：每个重心 O(块大小 × log n)，总 O(n log² n)；空间 O(n)。</p>
+<hr>
+<span id="problem-code07_message1" aria-hidden="true"></span><h3 id="p7">七、Code07：P6626 消息传递</h3>
+<p><strong>关键观察</strong>：查询问「和 x 距离恰为 k 的点有几个」。把所有查询挂在点上（每个点可能挂多条），点分治到重心 u 时，从 u 出发 dfs 一遍整个块，统计 <code>nodeCnt[d]</code> = 「离 u 恰好 d 条边的点数」；对块内每个点 x 的每条查询 k，贡献就是 <code>nodeCnt[k - dist(u,x)]</code>，只要 <code>k &gt;= dist(u,x)</code>。一次 dfs 就把<strong>所有查询</strong>一起答了。</p>
+<p><strong>为什么按这几版演进</strong>：n、m ≤ 10⁵ 且<strong>多组数据</strong>，链上递归 10⁵ 层，<code>*1</code> 手写栈迭代（四列 <code>(u, f, edge, e)</code>），<code>*2</code> 递归 + <code>Node</code> 数组。<code>*1</code> 里 <code>prepare()</code> 负责每组数据清 <code>headg/headq/vis/ans</code>。</p>
+<p><strong>状态与不变量</strong>：<code>calc(u, edge, effect)</code> 里 <code>nodeCnt</code> 只反映「从 u 出发、距离为 d」的计数；先整体 <code>effect = +1</code> 加一遍，再对每个子树 <code>calc(v, 1, -1)</code> 减一遍——同一子树内两个点的路径不过重心，正好被减掉。这就是<strong>带符号的容斥</strong>，和前面「减法容斥」是一回事，只是把加减藏进 <code>effect</code>。</p>
+<p><strong>关键一步</strong>：dfs 时顺手把「这个点需要的答案下标」也收集起来，最后统一结算，避免每个查询单独再跑一遍：</p>
+<pre><code>if (dis[e] &gt;= edge) { needArr[++cnta] = dis[e] - edge; qidArr[cnta] = qid[e]; }
+...
+for (int i = 1; i &lt;= cnta; i++) ans[qidArr[i]] += nodeCnt[needArr[i]] * effect;</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ol><li><code>need</code> 可能为负（<code>k &lt; dist</code>），收集时用 <code>dis[e] &gt;= edge</code> 挡掉，否则 <code>nodeCnt</code> 负下标直接崩。</li><li><code>nodeCnt</code> 只清到 <code>maxEdge</code>（本轮出现过的最远距离），别每个重心清 10 万格。</li><li><strong>多组数据</strong>：<code>cntg/cntq/ans</code> 和 <code>headg/headq/vis</code> 都要在 <code>prepare()</code> 里清；<code>nodeCnt</code> 靠 <code>calc</code> 收尾清，跨组不会漏。</li><li>边表要开 <code>MAXN &lt;&lt; 1</code>：每条边 <code>addEdge</code> 两次，n=10⁵ 时要 2(n-1) 个槽，正好 199998 < 200002。</li><li><code>ans</code> 是 <code>int</code> 就够（最多 n 个点），但多组数据里每组清零。</li></ol>
+<p><strong>自测</strong>：两组数据（8 点树 4 问 + 3 点链 2 问）→ <code>1 2 0 2 / 2 0</code>（本次两版实跑通过）。压测：10 万点链、3 个查询（(1,99999)、(50000,0)、(100000,1)）→ <code>1 1 1</code>（<code>*1</code> 200ms、<code>*2</code> 129ms）。</p>
+<p><strong>复杂度</strong>：每个重心 O(块大小 + 块内查询数)，总 O((n + m) log n)；空间 O(n + m)。</p>
+<hr>
+<h3>Java 与 C++ 的差异（只列会影响写错的）</h3>
+<table><thead><tr><th>点</th><th>说明</th></tr></thead><tbody><tr><td>静态数组</td><td>C++ 用 <code>inline static int</code> 放进 <code>struct</code>，每个题目一份，14 份实现能一起 <code>include</code> 进 tests；Java 是类的 <code>static</code> 字段</td></tr><tr><td>栈深</td><td><code>Code03/06/07</code> 的 <code>*1</code> 用讲解 118 的手写栈（四列或五列 <code>stack[MAXN][k]</code> + <code>push/pop</code>），<code>*2</code> 保留递归。实测递归版在 10⁵ 链上不加 <code>-Wl,--stack</code> 就是 <code>0xC00000FD</code>，加了才过</td></tr><tr><td>输入</td><td><code>*1</code> 手写 <code>FastReader</code>（<code>fread</code> + 16KB 缓冲，<code>Code06</code> 是 1MB），<code>*2</code> 是 <code>cin</code> 关同步。同一台机器上 1e5 规模 <code>*1</code> 快约 20%~30%</td></tr><tr><td>清空数组</td><td>Java 可以 <code>Arrays.fill</code> 或每次 <code>new</code>；C++ 里 10⁷ 的 <code>exist</code>、10⁶ 的 <code>dp</code> 不能每个重心 memset，改成「记下用过的位置，只还原这些位置」（<code>all[]</code> / <code>allDis[]</code>）</td></tr><tr><td>排序</td><td><code>Code05/06</code> 的 <code>*2</code> 用 <code>Node</code> 结构体 + <code>std::sort</code>；<code>*1</code> 保持 Java 那样手写快排、同时交换两个平行数组</td></tr><tr><td>输入格式差异</td><td><code>Code05</code>（CF293E）是<strong>父节点 + 边权</strong>的父子表，<code>Code03</code>（P4149）<strong>点编号从 0 开始</strong>，别照抄别的题的无向边表</td></tr><tr><td>溢出</td><td>答案多是 <code>long long</code>（P4178 约 8×10⁸、P293E 约 5×10⁹、P5351 约 10¹⁵）；<code>dis</code> 求和用 <code>int</code> 可以，但 <code>int * int</code> 要转 <code>1LL</code></td></tr><tr><td>输出</td><td>每题都是几行打印，用 <code>printf</code> 或 <code>'\n'</code>，别用 <code>endl</code></td></tr></tbody></table>
+<details>
+<summary>编译、自测与验证记录（点开）</summary>
+<ul><li>编译：14 份 <code>.cpp</code> 全部</li></ul>
+<p>  <code>g++ -std=c++17 -O2 -Wall &quot;-Wl,--stack,268435456&quot;</code>，<strong>14/14 exit 0，诊断输出 0 行（0 warning）</strong>。</p>
+<ul><li>随机对拍：<code>tests.cpp</code> 内置暴力（n ≤ 8 的随机树，全源 dfs 求带权距离 <code>bd</code>、边数 <code>be</code>、路径最大边权 <code>bm</code>），7 题 × 2 版 × 300 组 seed，输出</li></ul>
+<p>  <code>checks=6658 failures=0</code>。</p>
+<ul><li>初版对拍有两次 FAIL，都是<strong>测试构造</strong>问题，不是实现：</li></ul>
+<p>  - P3806：查询取成了 <code>0..11</code>，k=0 时 (u,u) 这一对不在点分治的统计口径里，<code>got=0 want=1</code>；题面保证 <code>1 &lt;= k</code>，把查询改成 <code>1..12</code> 后全过。</p>
+<p>  - P6626：测试树的边权按 <code>0/1</code> 随机，暴力用带权距离、算法按「边数 + 1」算距离，<code>got=2 want=1</code>；把测试树边权固定成 1 后全过。</p>
+<ul><li>E2E（8 点固定树，边权含 0，按各题真实输入格式喂给 exe）：14 份全部与期望一致，输出摘录</li></ul>
+<p>  - P2634 → <code>5/8</code>（另 n=1 → <code>1/1</code>、n=2 边权 3 → <code>1/1</code>，两版一致）；P3806 → <code>AYE AYE AYE NAY</code>；P4149 → <code>2</code>；P4178 → <code>26</code>；</p>
+<p>  - CF293E → <code>23</code>；P5351 → <code>108</code>；P6626 → <code>1 2 0 2 2 0</code>（前 4 行是 8 点树的 4 个询问，后 2 行是 3 点链）。</p>
+<ul><li>压测与爆栈验证（同一台机器，含读入时间）：</li></ul>
+<p>  - P4149，2×10⁵ 点链、边权全 1、k=199999：<code>*1</code> 641ms（迭代）、<code>*2</code> 638ms（递归，带 <code>--stack</code>），输出都是 <code>199999</code>；<code>*1</code> <strong>不加</strong> <code>--stack</code> 也正常 615ms，<code>*2</code> 不加则退出码 <code>-1073741571</code>（<code>0xC00000FD</code>，栈溢出）。</p>
+<p>  - P6626，10 万点链 3 个查询：<code>*1</code> 200ms（不加栈 149ms）、<code>*2</code> 129ms，输出 <code>1 1 1</code>；<code>*2</code> 不加栈同样 <code>0xC00000FD</code>。</p>
+<p>  - 随机大树，两版输出一致：P2634 n=2×10⁴ → <code>66672233/200000000</code>（276/370ms）；P3806 n=10⁴、m=100（410/648ms，100 行全 NAY，因为随机 k 取到 10⁷，远大于树的直径）；P4178 n=4×10⁴、k=2×10⁴ → <code>799855604</code>（287/382ms）；CF293E n=10⁵ → <code>4999950000</code>（600/891ms）；P5351 n=10⁵ → <code>950386338518168</code>（503/559ms）。</p>
+<ul><li>待核实：P6626 是多组数据，原题注释只写「1 <= n、m <= 10^5」，本实现每组都按 1e5 重新清空、没有按「所有组之和」压缩数组；若该题总规模的上界更大（例如 Σn 到 10⁶），当前 <code>MAXN=100001</code> 会越界，需要按 Σ 重开。</li><li>待核实：本集 <code>*2</code> 那 7 份是作者在同一份 Java 文件里给出的 C++ 写法，转写时把它收进了 <code>struct</code>（原码是全局数组 + <code>main</code>），逻辑未改；<code>Code05/06</code> 的 <code>*2</code> 用 <code>Node</code> + <code>std::sort</code>，与 <code>*1</code> 的手写快排结果一致（上面压测已比对）。</li></ul>
+</details>
+</div></div></body></html>

@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>087【必备】动态规划中根据数据量猜解法的技巧</title><style>:root{--bg:#fff;--fg:#1f2329;--mut:#8a939f;--line:#e4e7ec;--acc:#2f5bea}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f9;color:var(--fg);font:15px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.w{max-width:880px;margin:0 auto;background:var(--bg);padding:30px 34px 70px;min-height:100vh}
+nav{display:flex;gap:16px;font-size:13px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:22px;flex-wrap:wrap}
+nav a{color:var(--acc);text-decoration:none}
+nav a:hover{text-decoration:underline}
+h1{font-size:25px;margin:0 0 8px;line-height:1.4}
+h2{font-size:19px;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:20px 0 8px}
+h4{font-size:15px;margin:16px 0 6px}
+p{margin:8px 0}
+blockquote{margin:12px 0;padding:8px 16px;border-left:3px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:0 8px 8px 0}
+blockquote p{margin:4px 0}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:3px 0}
+code{background:#f1f3f6;border-radius:4px;padding:1px 5px;font-size:13px;font-family:Consolas,"Cascadia Code",monospace}
+pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0;font-size:13px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+th{background:#f8fafc}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--acc)}
+</style><link rel="stylesheet" href="../assets/katex/katex.min.css"></head><body><div class="w"><nav><a href="../路线.html#l087">← 学习路线</a> <a href="class086.html">← 上一集</a> <a href="class088.html">下一集 →</a></nav><div class="content">
+<h2>087【必备】动态规划中根据数据量猜解法的技巧</h2>
+<blockquote><p>视频：<a href="https://www.bilibili.com/video/BV1ba4y1673e">算法讲解087（B站 · 左程云）</a></p></blockquote>
+<blockquote><p><strong>适用范围</strong>：B · 蓝桥 A 组省赛·国赛 / 研究生组 — 区间 DP、树形 DP、状压 DP、数位 DP、DP 优化枚举，是蓝桥 A 组国赛的门槛，机试很少考这么深</p></blockquote>
+<p><strong>本集解决什么</strong>：先看数据范围再想解法。一个具体题目里，方法运行的指令条数不能超过 <code>10^7 ~ 10^8</code> 这个规模，否则必超时；反过来，这个约束就是解题的筛子——先用它判断「哪种状态设计能活」，再动手实现；也是判断「优化要做到什么程度」的依据。四道题分别对应：同一题按 <code>a</code> 大还是 <code>b</code> 大挑状态维度、数据量大到 DP 完全不可行只能构造、<code>O(n²)</code> 换成 <code>O(n log n)</code>、以及把状态压到一维后 <code>O(n²)</code> 正好能过。</p>
+<p><strong>先学什么</strong>：PPT 第 1 页原话：「前置知识: 讲解043 - 根据数据量猜解法的技巧；讲解066、067、068、069 - 动态规划基础；讲解072 - 最长递增子序列；讲解073 - 01背包」。对应 <a href="../notes/class043.html">043 根据数据量猜解法的技巧-天字第一号重要技巧</a>、<a href="../notes/class066.html">066 从递归入手一维动态规划</a>、<a href="../notes/class067.html">067 从递归入手二维动态规划</a>、<a href="../notes/class068.html">068 见识更多二维动态规划题目</a>、<a href="../notes/class069.html">069 从递归入手三维动态规划</a>、<a href="../notes/class072.html">072 最长递增子序列问题与扩展</a>、<a href="../notes/class073.html">073 背包dp-01背包、有依赖的背包</a>。</p>
+<h3>题目目录</h3>
+<ul><li><a href="#p1">贿赂怪兽（牛客，四版：两种状态设计 × 是否压缩）</a></li><li><a href="#p2">选 k 个数使两集合累加和相差不超过 1（大厂笔试，构造法）</a></li><li><a href="#p3">两个排列的最长公共子序列长度（洛谷 P1439）</a></li><li><a href="#p4">使数组严格递增的最小操作数（LeetCode 1187，两版）</a></li></ul>
+<p><strong>文件索引</strong></p>
+<table><thead><tr><th>文件</th><th>原题</th><th>模式</th></tr></thead><tbody><tr><td>Code01_BuyMonster.cpp</td><td><a href="https://www.nowcoder.com/practice/736e12861f9746ab8ae064d4aae2d5a9">牛客</a></td><td>ACM，<code>while (cin &gt;&gt; n)</code> 多组，<code>compute1..4</code></td></tr><tr><td>Code02_PickNumbersClosedSum.cpp</td><td>大厂笔试题，无链接</td><td>无标准输入，<code>main</code> 是对数器</td></tr><tr><td>Code03_PermutationLCS.cpp</td><td><a href="https://www.luogu.com.cn/problem/P1439">洛谷 P1439</a></td><td>ACM，<code>while (cin &gt;&gt; n)</code> 多组</td></tr><tr><td>Code04_MakeArrayStrictlyIncreasing.cpp</td><td><a href="https://leetcode.cn/problems/make-array-strictly-increasing/">LeetCode 1187</a></td><td>LeetCode 接口，<code>makeArrayIncreasing1/2</code></td></tr><tr><td>tests.cpp</td><td>—</td><td><code>#define NO_MAIN</code> 后 include 全部，5037 项断言</td></tr></tbody></table>
+<hr>
+<span id="problem-code01_buymonster" aria-hidden="true"></span><h3 id="p1">一、Code01：贿赂怪兽（牛客）</h3>
+<p><strong>关键观察</strong>：这题是「钱」和「能力」互为代价的背包——花 <code>b[i]</code> 买 <code>a[i]</code> 点能力，能力又决定下一只怪兽能不能白过。两个量都能当 dp 维度，选哪个只看<strong>哪个的累加和小</strong>：<code>b</code> 的范围小就用「钱」进状态（<code>dp[i][j]</code> = 花钱不超过 <code>j</code> 通过前 <code>i</code> 只怪兽时的最大能力），<code>a</code> 的范围小就用「能力」进状态（<code>dp[i][j]</code> = 能力正好 <code>j</code> 时通过前 <code>i</code> 只怪兽的最少花费）。两个复杂度分别是 <code>O(n·Σb)</code> 和 <code>O(n·Σa)</code>，题目一定保证其中一个落在可过规模内——这就是本集标题的意思。</p>
+<p><strong>为什么按这四版演进</strong>：<code>compute1</code>（钱进状态）→ <code>compute2</code> 是它的一维滚动版；<code>compute3</code>（能力进状态）→ <code>compute4</code> 是它的一维滚动版。四种写法的转移完全对应，只是「哪个量做维度」和「有没有压掉物品维」。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>// compute1：dp[i][j] 越大越好（能力），所以是 max
+dp[i][j] = NEG;                                   // NEG = INT_MIN
+if (dp[i-1][j] &gt;= a[i]) dp[i][j] = dp[i-1][j];    // 能力够，白过
+if (j - b[i] &gt;= 0 &amp;&amp; dp[i-1][j-b[i]] != NEG)      // 贿赂：钱换能力
+    dp[i][j] = max(dp[i][j], dp[i-1][j-b[i]] + a[i]);
+
+// compute3：dp[i][j] 越小越好（钱），所以是 min，且要求能力“正好”是 j
+dp[i][j] = POS;                                   // POS = INT_MAX
+if (j &gt;= a[i] &amp;&amp; dp[i-1][j] != POS) dp[i][j] = dp[i-1][j];
+if (j - a[i] &gt;= 0 &amp;&amp; dp[i-1][j-a[i]] != POS)
+    dp[i][j] = min(dp[i][j], dp[i-1][j-a[i]] + b[i]);</code></pre>
+<p>答案：<code>compute1/2</code> 扫第一个 <code>dp[n][j] != NEG</code> 的 <code>j</code>（因为语义是「不超过 j」）；<code>compute3/4</code> 取 <code>min(dp[n][0..Σa])</code>。</p>
+<p><strong>状态与不变量</strong>：<code>compute1</code> 的 <code>dp[i][j]</code> 只留「最大能力」——同一笔钱下能力越大越占优，被支配的状态可以丢。<code>compute3</code> 的 <code>dp[i][j]</code> 只留「最少花费」，同理。<code>j</code> 的语义在两组里不同：一个是「不超过」，一个是「正好」，这决定了答案怎么扫。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li><code>NEG = INT_MIN</code> 虽然和 <code>a[i]</code> 比较时天然为假（<code>a[i] &gt;= 0</code>），但<strong>绝不能参与加法</strong>：<code>dp[i-1][j-b[i]] + a[i]</code> 必须先判 <code>!= NEG</code>，否则 <code>INT_MIN + a</code> 是有符号溢出（UB）。</li><li>每格开头要显式赋哨兵，不能靠 <code>vector</code> 的 0 初值，否则「到不了」会被当成「能力 0」。</li><li><code>a[i] == 0</code> 的怪兽：<code>dp[i-1][j] &gt;= 0</code> 成立时白过，贿赂它只花钱不涨能力，天然不会被选，逻辑不用特判。</li><li>两个压缩版（<code>compute2</code>、<code>compute4</code>）的 <code>j</code> 都必须<strong>倒序</strong>从 <code>Σ</code> 扫到 0，否则同一只怪兽能重复贿赂。</li><li>输入从 <code>i = 1</code> 开始存，<code>a</code>、<code>b</code> 都开 <code>n+1</code>。</li></ul>
+<p><strong>自测</strong>：</p>
+<ul><li><code>3</code> + <code>0 2</code> / <code>1 3</code> / <code>2 1</code> → 期望 <code>4</code>（本次已运行，输出 <code>4</code>）。手推：怪兽 1 能力 0，<code>0 &gt;= 0</code> 白过；怪兽 2 能力 1，<code>0 &lt; 1</code> 只能付 3 得能力 1；怪兽 3 能力 2，<code>1 &lt; 2</code> 付 1，合计 4。若在怪兽 1 就贿赂（付 2）反而总花 5。这组能抓「<code>&gt;=</code> 写成 <code>&gt;</code>」和「答案扫 <code>min</code> 而不是扫第一个有效 <code>j</code>」。</li><li><code>1</code> + <code>0 5</code> → 期望 <code>0</code>（本次已运行，输出 <code>0</code>）。抓「忘记 <code>&gt;=</code> 可以白过、见怪就付钱」。</li><li><code>tests.cpp</code> 里对 4 个版本都与指数暴力（能过则「过/贿赂」两分支、不能过强制贿赂）对拍，并分「a、b 都不大 / a 很大 / b 很大」三组数据专门压两种状态设计。</li></ul>
+<p><strong>复杂度</strong>：<code>compute1/2</code> 时间 <code>O(n·Σb)</code>、空间 <code>O(Σb)</code>（二维版 <code>O(n·Σb)</code>）；<code>compute3/4</code> 时间 <code>O(n·Σa)</code>、空间 <code>O(Σa)</code>。</p>
+<hr>
+<span id="problem-code02_picknumbersclosedsum" aria-hidden="true"></span><h3 id="p2">二、Code02：选 k 个数使两集合累加和相差不超过 1</h3>
+<p><strong>关键观察</strong>：数据量先把 DP 判死——<code>n ≤ 10^6</code>，<code>k</code> 也能到 <code>10^6</code>，总和是 <code>10^12</code> 量级，「和」当维度要 <code>10^12</code> 个格子，「个数 + 和」更不可能。所以这题不是 DP 题，是<strong>构造</strong>题：从 <code>1..n</code> 里选 <code>k</code> 个，能取到的和是一个连续区间 <code>[minKSum, minKSum + (n-k)·k]</code>（最小是 <code>1..k</code>，最大是 <code>(n-k+1)..n</code>，中间每个值都能踩到），只要目标 <code>sum ≤ 总和/2</code> 且落在区间里，就按公式直接拼一组，<code>O(k)</code> 完事。</p>
+<p><strong>关键一步</strong>：先把「尽量接近一半」的目标定下来，再算「比最小值多出来的 <code>need</code>」按什么方式摊到右边和中间。</p>
+<pre><code>long long sum = (long long) (n + 1) * n / 2;        // n=1e6 时约 5.0e11，必须 long long
+vector&lt;int&gt; ans = generate(sum / 2, n, k);
+if (ans.empty() &amp;&amp; (sum &amp; 1) == 1) {                // 一半是向下取整，奇数时再试 +1
+    ans = generate(sum / 2 + 1, n, k);
+}
+
+long long minKSum = (long long) (k + 1) * k / 2;
+int range = n - k;                                  // 每个数最多能比“最小方案”大多少
+if (sum &lt; minKSum || sum &gt; minKSum + (long long) range * k) return {};   // 区间外无解
+long long need = sum - minKSum;
+int rightSize = (int) (need / range);               // 右侧取最大的 rightSize 个数
+int midIndex  = (k - rightSize) + (int) (need % range);                  // 余数用一个中间数补
+int leftSize  = k - rightSize - (need % range == 0 ? 0 : 1);</code></pre>
+<p>拼法：<code>ans[0..leftSize-1]</code> 放 <code>1,2,...,leftSize</code>；有余数就在 <code>leftSize</code> 位放 <code>midIndex</code>；最后 <code>rightSize</code> 个从 <code>n</code> 倒着填。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li><strong><code>int</code> 溢出</strong>：<code>(n+1)*n</code> 在 <code>n = 10^6</code> 时约 <code>10^12</code>。原 Java 写的是 <code>long sum = (n + 1) * n / 2</code>，右边先按 <code>int</code> 乘再赋给 <code>long</code>，早就回绕了；C++ 版已改成 <code>(long long)(n+1)*n/2</code>，<code>pass</code> 与 <code>canSplit</code> 里的 <code>sum</code> 也一并改成 <code>long long</code>。这是本集唯一一处对原实现的修正（cpp 里已有注释）。</li><li><strong><code>range == 0</code> 除零</strong>：<code>k == n</code> 时 <code>range = n - k = 0</code>，<code>need / range</code> 直接崩。C++ 版补了 <code>range == 0</code> 直接返回 <code>1..k</code> 的分支（只有全选这一种方案）。</li><li>先试 <code>sum/2</code> 再试 <code>sum/2+1</code>：总和为奇数时一半取整可能刚好踩不到区间里，两次都要试。</li><li>判「真做不到」不能靠构造法自己：用记忆化 <code>f(i, k, s)</code> 穷举确认（对数器里 <code>n ≤ 60</code> 才敢跑）。</li><li>返回空 <code>vector</code> 表示无解，长度 0 与「有解但方案为空」不会混淆（<code>k &gt;= 1</code>）。</li></ul>
+<p><strong>自测</strong>：</p>
+<ul><li><code>main</code> 本身就是对数器：5000 轮随机 <code>n ≤ 61</code>，每轮用 <code>pass()</code> 校验（有解则校验长度与 <code>|sumA-sumB| ≤ 1</code>，无解则用 <code>canSplit</code> 确认真的不行）。本次已运行，输出</li></ul>
+<p>  ```</p>
+<p>  测试开始</p>
+<p>  测试结束</p>
+<p>  ```</p>
+<p>  没有「出错了!」。</p>
+<ul><li><code>tests.cpp</code> 里另有「枚举所有 k 元子集求最小差」的对拍和 <code>n = 10^6</code> 的边界用例，能抓「<code>range</code> 算成 <code>n-k+1</code>」「<code>leftSize</code> 少减了 1」这两类下标错位。</li></ul>
+<p><strong>复杂度</strong>：时间 <code>O(k)</code>，空间 <code>O(k)</code>（只有答案数组）。</p>
+<hr>
+<span id="problem-code03_permutationlcs" aria-hidden="true"></span><h3 id="p3">三、Code03：两个排列的最长公共子序列长度（洛谷 P1439）</h3>
+<p><strong>关键观察</strong>：<code>n ≤ 10^5</code> 时 <code>O(n²)</code> 的 LCS 是 <code>10^10</code> 条指令，超时两个数量级。但两个序列都是 <code>1..n</code> 的<strong>排列</strong>——每个值在 <code>a</code> 里的位置唯一。把 <code>b</code> 的每个数换成它在 <code>a</code> 里的下标，得到一串下标；「<code>a</code>、<code>b</code> 的公共子序列」和「这串下标的递增子序列」是<strong>一一对应</strong>的（值相同 + 顺序在两边都递增）。于是 LCS 变成 LIS，<code>O(n log n)</code> 通过。</p>
+<p><strong>关键一步</strong>：先在 <code>where</code> 里记下 <code>a</code> 的每个值在哪，再原地把 <code>b</code> 翻译成下标，最后跑 LIS。</p>
+<pre><code>for (int i = 0; i &lt; n; i++) where[a[i]] = i;
+for (int i = 0; i &lt; n; i++) b[i] = where[b[i]];     // b 变成“每个元素在 a 中的位置”
+
+// LIS：ends 递增，找 &gt;= num 的最左位置替换它
+if (ends[m] &gt;= num) { ans = m; r = m - 1; } else { l = m + 1; }</code></pre>
+<p><code>find == -1</code> 说明 <code>num</code> 比 <code>ends</code> 里所有的都大，<code>ends[len++] = num</code>，长度 +1。</p>
+<p><strong>状态与不变量</strong>：<code>ends[k]</code> 是「所有长度为 <code>k+1</code> 的递增子序列里，结尾最小的那个结尾值」；所以 <code>ends</code> 严格递增，二分找第一个 <code>&gt;= num</code> 的位置并替换它，替换后 <code>ends</code> 仍然递增。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li><strong>两个 LIS 写法的方向是反的</strong>：这里从左往右扫、<code>ends</code> 递增、找 <code>&gt;= num</code> 的最左；<a href="../notes/class086.html">086 的 Code03</a> 是「以 <code>i</code> 开头」从右往左扫、<code>ends</code> 递减、找 <code>&lt;= num</code>。混着抄必然错。</li><li>这里只要长度，所以不需要 <code>dp</code> 数组，<code>O(n)</code> 空间就够。</li><li><code>where</code> 按值域开 <code>n+1</code>，值从 1 开始，别用 <code>where[i]</code> 的 0 下标。</li><li>排列无重复值，所以找 <code>&gt;= num</code> 与找 <code>&gt; num</code> 等价；写成 <code>&gt;</code> 也不会错，但和 086 的写法不对称，容易看晕。</li></ul>
+<p><strong>自测</strong>：</p>
+<ul><li><code>5</code> + <code>3 2 1 4 5</code> / <code>1 2 3 4 5</code> → 期望 <code>3</code>（本次已运行，输出 <code>3</code>）。翻译后是 <code>2 1 0 3 4</code>，LIS 长 3（如 <code>0,3,4</code>）。</li><li><code>3</code> + <code>1 2 3</code> / <code>3 2 1</code> → 期望 <code>1</code>（本次已运行，输出 <code>1</code>）。完全逆序，抓「翻译反了（用 b 的位置去查 a）会得到 3」。</li><li><code>tests.cpp</code> 里用小 <code>n</code> 与 <code>O(n²)</code> LCS 对拍，另有 <code>n = 10^5</code> 边界。</li></ul>
+<p><strong>复杂度</strong>：时间 <code>O(n log n)</code>，空间 <code>O(n)</code>。</p>
+<hr>
+<span id="problem-code04_makearraystrictlyincreasing" aria-hidden="true"></span><h3 id="p4">四、Code04：使数组严格递增的最小操作数（LeetCode 1187）</h3>
+<p><strong>关键观察</strong>：<code>n ≤ 2000</code>，<code>O(n²·log m)</code> 大约 <code>4×10^7</code> 条指令，正好卡在可过范围内——这是「数据量决定解法」的正面例子。更关键的是状态能压成一维：<code>f(i)</code> = 让 <code>arr1[i..]</code> 严格递增还需要几次替换，<strong>前提是 <code>arr1[0..i-1]</code> 已经严格递增且 <code>arr1[i-1]</code> 一定没被替换</strong>。有了这条前提，「前一个数是谁」就恒等于 <code>arr1[i-1]</code>，不需要额外参数。</p>
+<p><strong>关键一步</strong>：枚举「<code>i..j-1</code> 全被替换、<code>j</code> 是下一处不替换的位置」，替换用的数从 <code>arr2</code> 里取刚刚大于 <code>pre</code> 的连续若干个。</p>
+<pre><code>int pre  = i == 0 ? INT_MIN : arr1[i - 1];
+int find = bs(arr2, m, pre);                  // 第一个 &gt; pre 的位置
+for (int j = i, k = 0, next; j &lt;= n; j++, k++) {
+    if (j == n) {
+        ans = min(ans, k);                    // 后面全部替换掉
+    } else {
+        if (pre &lt; arr1[j]) {                  // j 不替换，继续递归
+            next = f1(arr1, arr2, n, m, j + 1, dp);
+            if (next != INT_MAX) ans = min(ans, k + next);
+        }
+        if (find != -1 &amp;&amp; find &lt; m) pre = arr2[find++];   // 否则这一位被替换，pre 跟着变
+        else break;
+    }
+}</code></pre>
+<p><strong>状态与不变量</strong>：<code>dp[i]</code> 一维记忆化即可，因为 <code>i</code> 单独就确定了 <code>pre</code>。转移中 <code>pre</code> 会随「第 <code>j</code> 位被替换」而变成 <code>arr2</code> 里的值，这是整段代码的核心——替换后前驱就不再是 <code>arr1[j-1]</code>。</p>
+<p><strong>为什么按这两版演进</strong>：<code>makeArrayIncreasing1</code> 是记忆化递归，<code>makeArrayIncreasing2</code> 是严格位置依赖版——因为 <code>f(i)</code> 只依赖 <code>f(j+1)</code>（<code>j &gt;= i</code>），从后往前填 <code>dp[i]</code> 就够，填充逻辑与递归完全一致，没有第二套推导。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li><code>arr2</code> 必须先排序再<strong>去重</strong>（原地压成前 <code>m</code> 个）：替换值要严格递增，重复值只会让 <code>bs</code> 的结果多走一步、白白浪费。</li><li>严格递增用 <code>pre &lt; arr1[j]</code>，不能写成 <code>&lt;=</code>。</li><li><code>find &lt; m</code> 这个上界不能漏，<code>arr2</code> 用完后必须 <code>break</code>，否则越界读。</li><li><code>INT_MAX</code> 只能比较不能加：<code>next != INT_MAX</code> 先判，再 <code>k + next</code>。</li><li><code>i == 0</code> 时 <code>pre = INT_MIN</code>，表示首位没有前驱约束；<code>INT_MIN</code> 只参与比较，不参与运算。</li><li>返回时 <code>dp[0] == INT_MAX</code> 要翻译成 <code>-1</code>（无解）。</li></ul>
+<p><strong>自测</strong>：</p>
+<ul><li><code>5</code> + <code>1 5 3 6 7</code>，<code>4</code> + <code>1 3 2 4</code> → 期望 <code>1 1</code>（本次已运行，输出 <code>1 1</code>，两版一致）。把 5 换成 2 即可。</li><li><code>5</code> + <code>1 5 3 6 7</code>，<code>3</code> + <code>4 3 1</code> → 期望 <code>2 2</code>（本次已运行，输出 <code>2 2</code>）。这组 arr2 只有三个值且互不相同，能抓「<code>pre</code> 忘了随替换更新」。</li><li><code>tests.cpp</code> 里用带记忆的暴力搜索对拍并跑 <code>n = m = 2000</code> 边界。</li></ul>
+<p><strong>复杂度</strong>：记忆化与位置依赖都是时间 <code>O(n² log m)</code>、空间 <code>O(n)</code>（不含 <code>arr2</code> 的 <code>O(m)</code>）。</p>
+<hr>
+<h3>Java 与 C++ 的差异（只列会影响写错的）</h3>
+<table><thead><tr><th>点</th><th>说明</th></tr></thead><tbody><tr><td><code>long sum = (n+1)*n/2</code></td><td>右边先按 <code>int</code> 算再赋给 <code>long</code>，<code>n = 10^6</code> 时早已溢出；C++ 要写 <code>(long long)(n+1)*n/2</code>（Code02）</td></tr><tr><td>类内静态数组</td><td>Java <code>static int[] a = new int[MAXN]</code>；C++ 用 <code>inline static int a[MAXN]</code>（C++17）</td></tr><tr><td>大表分配</td><td>Java <code>new int[n+1][m+1]</code> 在堆上；C++ 用 <code>vector&lt;vector&lt;int&gt;&gt;</code>，别写成语义相同的局部裸数组（爆栈）</td></tr><tr><td><code>Integer.MIN_VALUE/MAX_VALUE</code></td><td>换成 <code>INT_MIN/INT_MAX</code>，两边都不能参与加法，必须先判哨兵</td></tr><tr><td><code>Arrays.sort</code> + 双指针去重</td><td>C++ 是 <code>sort</code> + 原地压 <code>arr2[m++] = arr2[i]</code></td></tr><tr><td>返回 <code>int[]</code> / <code>null</code></td><td>Java 里「无解」可能返回 <code>null</code>；C++ 用 <code>vector&lt;int&gt;()</code>（空）表示，调用处判 <code>empty()</code></td></tr><tr><td><code>String.compareTo</code>（086 对照）</td><td>与 <code>std::string::operator&lt;</code> 同义，都是字典序</td></tr></tbody></table>
+<details>
+<summary>编译、自测与验证记录（点开）</summary>
+<ul><li>编译（<code>toolchain/w64devkit/bin/g++.exe</code>，GCC 16.2，<code>$env:TMP</code> 指向 <code>cxx-notes/tmpdir/tmp</code>）：4 个实现文件与 <code>tests.cpp</code> 全部 <code>-std=c++17 -O2 -Wall</code> 通过，0 error 0 warning（<code>tests.cpp</code> 另加 <code>&quot;-Wl,--stack,268435456&quot;</code>）。</li><li>自测实跑：</li></ul>
+<p>  - <code>Code01_BuyMonster</code>：<code>3</code> + <code>0 2</code>/<code>1 3</code>/<code>2 1</code> → <code>4</code>；<code>1</code> + <code>0 5</code> → <code>0</code>。</p>
+<p>  - <code>Code02_PickNumbersClosedSum</code>：<code>测试开始</code> / <code>测试结束</code>（5000 轮对数器无失败）。</p>
+<p>  - <code>Code03_PermutationLCS</code>：<code>5</code> + <code>3 2 1 4 5</code>/<code>1 2 3 4 5</code> → <code>3</code>；<code>3</code> + <code>1 2 3</code>/<code>3 2 1</code> → <code>1</code>。</p>
+<p>  - <code>Code04_MakeArrayStrictlyIncreasing</code>：<code>1 5 3 6 7</code> + <code>1 3 2 4</code> → <code>1 1</code>；<code>1 5 3 6 7</code> + <code>4 3 1</code> → <code>2 2</code>。</p>
+<p>  - <code>tests.exe</code>：输出</p>
+<p>    ```</p>
+<p>    测试开始</p>
+<p>      [1/4] BuyMonster ok</p>
+<p>      [2/4] PickNumbersClosedSum ok</p>
+<p>      [3/4] PermutationLCS ok</p>
+<p>      [4/4] MakeArrayStrictlyIncreasing ok</p>
+<p>    测试结束，共 5037 项检查，用时 145.207 ms</p>
+<p>    all pass</p>
+<p>    ```</p>
+<p>    进程总用时约 0.76s（含 10^5 / 2000 / 10^6 边界用例）。</p>
+<ul><li>待核实：</li></ul>
+<p>  - 牛客「贿赂怪兽」题面里 <code>a[i]</code>、<code>b[i]</code> 的具体范围未逐条核对；本实现把两种状态设计都写了（<code>compute1/2</code> 按 <code>Σb</code>，<code>compute3/4</code> 按 <code>Σa</code>），但 <code>main</code> 只输出 <code>compute1</code>。若评测数据的 <code>Σb</code> 偏大而 <code>Σa</code> 偏小，提交时应换 <code>compute3</code>。</p>
+<p>  - 洛谷 P1439 的 <code>n</code> 上限按 cpp 头注释写的 <code>10^5</code> 处理，题面原文未核对。</p>
+<p>  - Code02 的构造法依赖「<code>k</code> 个数的和能取遍 <code>[minKSum, maxKSum]</code>」，<code>tests.cpp</code> 在小规模上用子集枚举验证过，<code>n = 10^6</code> 只校验了输出合法性（长度、和差 ≤ 1），没有独立求最优反例。</p>
+</details>
+</div></div></body></html>

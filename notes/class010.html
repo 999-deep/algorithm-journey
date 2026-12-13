@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>010【入门】链表入门题目-合并两个有序链表</title><style>:root{--bg:#fff;--fg:#1f2329;--mut:#8a939f;--line:#e4e7ec;--acc:#2f5bea}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f9;color:var(--fg);font:15px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.w{max-width:880px;margin:0 auto;background:var(--bg);padding:30px 34px 70px;min-height:100vh}
+nav{display:flex;gap:16px;font-size:13px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:22px;flex-wrap:wrap}
+nav a{color:var(--acc);text-decoration:none}
+nav a:hover{text-decoration:underline}
+h1{font-size:25px;margin:0 0 8px;line-height:1.4}
+h2{font-size:19px;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:20px 0 8px}
+h4{font-size:15px;margin:16px 0 6px}
+p{margin:8px 0}
+blockquote{margin:12px 0;padding:8px 16px;border-left:3px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:0 8px 8px 0}
+blockquote p{margin:4px 0}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:3px 0}
+code{background:#f1f3f6;border-radius:4px;padding:1px 5px;font-size:13px;font-family:Consolas,"Cascadia Code",monospace}
+pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0;font-size:13px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+th{background:#f8fafc}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--acc)}
+</style><link rel="stylesheet" href="../assets/katex/katex.min.css"></head><body><div class="w"><nav><a href="../路线.html#l010">← 学习路线</a> <a href="class009.html">← 上一集</a> <a href="class011.html">下一集 →</a></nav><div class="content">
+<h2>010【入门】链表入门题目-合并两个有序链表</h2>
+<blockquote><p>视频：<a href="https://www.bilibili.com/video/BV1nm4y1W75L">算法讲解010（B站 · 左程云）</a></p></blockquote>
+<blockquote><p><strong>适用范围</strong>：A · 考研机试 / 蓝桥 B 组省赛 — 语言、链表、栈队列、二叉树、排序、位运算、递归、前缀和一类的基础课，机试和蓝桥 B 组都直接考</p></blockquote>
+<p><strong>本集解决什么</strong>：一道题——把两条升序单链表并成一条升序链表，要求复用原节点、只改 <code>next</code>。它其实是归并排序 merge 步骤的链表版，也是「先定头 → 双游标比较接线 → 剩余整段挂尾」这个套路的第一次出现。</p>
+<p><strong>先学什么</strong>：PPT 第 1 页原话「前置知识：理解链表及其基本调整」，并注明「建议：做过这个题的同学跳过」。链表本身在 <a href="../notes/class009.html">009 单双链表及其反转-堆栈诠释</a>，那集讲清了值传递 / 指针按值传递，本集只要会改 <code>next</code> 就够了。</p>
+<h3>题目目录</h3>
+<ul><li><a href="#p1">合并两个有序链表（LeetCode 21）</a></li></ul>
+<p><strong>文件</strong>：MergeTwoLists.cpp；对拍 tests.cpp（<code>#define NO_MAIN</code> 后 include 实现）。</p>
+<hr>
+<span id="problem-mergetwolists" aria-hidden="true"></span><h3 id="p1">一、MergeTwoLists：合并两个有序链表（LeetCode 21）</h3>
+<p><strong>题目</strong>：给两条<strong>非递减</strong>单链表的头 <code>head1</code>、<code>head2</code>，合并成一条非递减链表并返回。新链表由两条链的<strong>所有节点拼接</strong>而成，不新建、不复制节点。数据范围：每条链 0~50 个节点，<code>val ∈ [-100, 100]</code>。</p>
+<p>题目链接：<https://leetcode.cn/problems/merge-two-sorted-lists/></p>
+<p><strong>关键观察</strong>：两条链各自有序，所以「下一个该接谁」只看两个游标当前的值，永远不用回头。全程只改 <code>next</code>，节点总数不变，额外空间 O(1)。</p>
+<p><strong>思路顺序（原作者顺序）</strong>：</p>
+<ol><li><strong>判空</strong>：<code>head1 == nullptr || head2 == nullptr</code> 直接返回另一条。它既是答案（另一条本身有序），也保证后面取 <code>-&gt;val</code> 不会空指针。</li><li><strong>定头</strong>：谁的头更小谁当 <code>head</code>（相等取 <code>head1</code>）。这一步只决定「头是谁」，还没接任何东西。</li><li><strong>拆两条游标</strong>：被选为头的那条链，头已经被 <code>head</code> 占了，游标从 <code>head-&gt;next</code> 开始，记作 <code>cur1</code>；另一条从头开始，记作 <code>cur2</code>。用 <code>head == head1 ? head2 : head1</code> 一句判断「另一条是谁」，省掉两套分支。</li><li><strong>尾插</strong>：<code>pre</code> 是已接好的最后一个节点。每轮把两个游标里较小的接到 <code>pre-&gt;next</code>，对应游标前移，<code>pre</code> 也前移。</li><li><strong>收尾</strong>：循环结束时必有一条先空，另一条剩下的<strong>整段</strong>接到 <code>pre-&gt;next</code>——剩下的本来就非递减且不小于已接部分，不用再逐个比。</li></ol>
+<p><strong>状态与不变量</strong>：</p>
+<table><thead><tr><th>变量</th><th>含义</th></tr></thead><tbody><tr><td><code>head</code></td><td>新链头，最终返回值，定下后不再变</td></tr><tr><td><code>cur1</code></td><td>被选为头的那条链里，第一个未消费的节点</td></tr><tr><td><code>cur2</code></td><td>另一条链里第一个未消费的节点</td></tr><tr><td><code>pre</code></td><td>新链已接好的最后一个节点</td></tr></tbody></table>
+<p>每轮开始时：<code>head … pre</code> 恰好是两链已消费前缀的归并结果且非递减；<code>cur1</code>、<code>cur2</code> 各自指向本链第一个未消费节点；两条未消费部分各自非递减。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>while (cur1 != nullptr &amp;&amp; cur2 != nullptr) {
+    if (cur1-&gt;val &lt;= cur2-&gt;val) { pre-&gt;next = cur1; cur1 = cur1-&gt;next; }
+    else                        { pre-&gt;next = cur2; cur2 = cur2-&gt;next; }
+    pre = pre-&gt;next;
+}
+pre-&gt;next = cur1 != nullptr ? cur1 : cur2;   // 循环外，只做一次</code></pre>
+<p><code>pre = pre-&gt;next</code> 之所以安全，是因为上一行刚把 <code>pre-&gt;next</code> 赋成了非空指针。</p>
+<p><strong>手推样例</strong> <code>1→2→4</code> 与 <code>1→3→4</code>：</p>
+<table><thead><tr><th>轮次</th><th>cur1</th><th>cur2</th><th>接谁</th><th>接完 pre</th></tr></thead><tbody><tr><td>定头</td><td>2（链 1）</td><td>1（链 2）</td><td>头取链 1 的 1（<code>&lt;=</code>）</td><td>1</td></tr><tr><td>1</td><td>2</td><td>1</td><td>1（链 2），<code>cur2=3</code></td><td>1</td></tr><tr><td>2</td><td>2</td><td>3</td><td>2（链 1），<code>cur1=4</code></td><td>2</td></tr><tr><td>3</td><td>4</td><td>3</td><td>3（链 2），<code>cur2=4</code></td><td>3</td></tr><tr><td>4</td><td>4</td><td>4</td><td>4（链 1），<code>cur1=null</code></td><td>4</td></tr></tbody></table>
+<p>循环停，<code>pre-&gt;next = cur2</code> 把链 2 剩下的 4 整段挂上，得 <code>1 1 2 3 4 4</code>。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li>漏判空，直接 <code>head1-&gt;val</code>：空链输入直接崩。</li><li><code>cur2</code> 写成 <code>head1</code>：必须是<strong>没被选中</strong>的那条链。</li><li>收尾行放进 while：每轮覆盖刚接好的链，最后只剩一截。</li><li>返回 <code>pre</code>：<code>pre</code> 停在尾部，必须返回最初记下的 <code>head</code>。</li><li><code>new</code> 新节点：题目要求拼接原节点，新建会让空间变 O(n+m) 且违背题意。</li><li>相等时用 <code>&lt;</code> 还是 <code>&lt;=</code>：本题不要求稳定，两者都能过；<code>&lt;=</code>（与原作一致）在相等时先消耗 <code>cur1</code>，结果可预测。</li></ol>
+<p><strong>自测</strong>：样例 <code>1→2→4</code> + <code>1→3→4</code> 应输出 <code>1 → 1 → 2 → 3 → 4 → 4</code>；再补空链 + <code>[0]</code> 应输出 <code>0</code>（<strong>本次已运行</strong>，两条都对）。前者抓接线顺序和相等分支，后者抓空链特判。</p>
+<p><strong>复杂度</strong>：时间 O(n+m)，每个节点恰好被 <code>pre-&gt;next</code> 指一次；空间 O(1)，只用 4 个指针，迭代不递归（递归写法是 O(n+m) 栈）。</p>
+<hr>
+<h3>Java 与 C++ 的差异（只列会影响写错的）</h3>
+<table><thead><tr><th>点</th><th>说明</th></tr></thead><tbody><tr><td>类结构</td><td>原 Java 是 <code>public class MergeTwoLists</code> 里套 <code>class Solution</code>；C++ 原样保留成 <code>struct MergeTwoLists</code> + <code>class Solution</code>，调用写 <code>MergeTwoLists::Solution::mergeTwoLists</code>。提交 LeetCode 时只留 <code>Solution</code></td></tr><tr><td><code>null</code> → <code>nullptr</code></td><td>别用 <code>NULL</code> / <code>0</code></td></tr><tr><td>构造函数</td><td>Java 的 <code>next</code> 默认 null；C++ 必须显式 <code>next(nullptr)</code>，否则是野指针</td></tr><tr><td>指针语义</td><td>Java 的 <code>ListNode</code> 变量是引用，<code>pre.next = cur1</code> 复制的是引用；C++ 用 <code>ListNode*</code> 等价。<strong>不要按值传节点</strong>，否则 <code>next</code> 串接会断</td></tr><tr><td>没有 main</td><td>本题 LeetCode 模式，单文件用 <code>-c</code> 编译；实跑放在 <code>tests.cpp</code></td></tr><tr><td>内存释放</td><td>LeetCode 不释放；<code>tests.cpp</code> 里合并后只对结果链 <code>delete</code> 一次——两条输入链与结果共享节点，分三次释放会 double free</td></tr></tbody></table>
+<p>数据范围：LeetCode 21 题面「两个链表的节点数目范围是 [0, 50]，-100 <= Node.val <= 100，均按非递减顺序排列」（本次已核对题面）。</p>
+<details>
+<summary>编译、自测与验证记录（点开）</summary>
+<ul><li>编译实现：<code>..\toolchain\w64devkit\bin\g++.exe -std=c++17 -O2 -Wall -c cpp\class010\MergeTwoLists.cpp -o tmpdir\c010.o</code>，0 error、0 warning（GCC 16.2.0）。本题无 main，用 <code>-c</code>。</li><li><code>tests.cpp</code> 编译 0 error、0 warning，本次实跑输出 <code>all pass</code>。</li><li>额外写了个临时 demo（放在 <code>tmpdir/</code>，<strong>没有改 <code>cpp/</code></strong>）跑样例，本次输出：</li></ul>
+<pre><code>in1: 1 -&gt; 2 -&gt; 4
+in2: 1 -&gt; 3 -&gt; 4
+out: 1 -&gt; 1 -&gt; 2 -&gt; 3 -&gt; 4 -&gt; 4
+empty + [0] -&gt; 0</code></pre>
+<ul><li><code>tests.cpp</code> 覆盖：11 组手写边界（空+空、空+非空、只剩一条、单点、全相等 <code>5,5,5</code> + <code>5,5,5</code>、完全交错、一链整体在前、含负数）+ 20000 组随机对拍（长度各 0…8、值域 -3…3，故意制造大量相等值走 <code>&lt;=</code> 分支）+ 2 组 2×100000 节点大边界（偶数/奇数完全交错、每值连续出现 3 次的重复值链）；<code>toVec</code> 带步数上限做防环检查，结果长度不对或成环立刻报错。</li><li>待核实：无。</li></ul>
+</details>
+</div></div></body></html>

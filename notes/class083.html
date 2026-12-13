@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>083【必备】动态规划中用观察优化枚举的技巧-下</title><style>:root{--bg:#fff;--fg:#1f2329;--mut:#8a939f;--line:#e4e7ec;--acc:#2f5bea}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f9;color:var(--fg);font:15px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.w{max-width:880px;margin:0 auto;background:var(--bg);padding:30px 34px 70px;min-height:100vh}
+nav{display:flex;gap:16px;font-size:13px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:22px;flex-wrap:wrap}
+nav a{color:var(--acc);text-decoration:none}
+nav a:hover{text-decoration:underline}
+h1{font-size:25px;margin:0 0 8px;line-height:1.4}
+h2{font-size:19px;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:20px 0 8px}
+h4{font-size:15px;margin:16px 0 6px}
+p{margin:8px 0}
+blockquote{margin:12px 0;padding:8px 16px;border-left:3px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:0 8px 8px 0}
+blockquote p{margin:4px 0}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:3px 0}
+code{background:#f1f3f6;border-radius:4px;padding:1px 5px;font-size:13px;font-family:Consolas,"Cascadia Code",monospace}
+pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0;font-size:13px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+th{background:#f8fafc}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--acc)}
+</style><link rel="stylesheet" href="../assets/katex/katex.min.css"></head><body><div class="w"><nav><a href="../路线.html#l083">← 学习路线</a> <a href="class082.html">← 上一集</a> <a href="class084.html">下一集 →</a></nav><div class="content">
+<h2>083【必备】动态规划中用观察优化枚举的技巧-下</h2>
+<blockquote><p>视频：<a href="https://www.bilibili.com/video/BV1pN41157uX">算法讲解083（B站 · 左程云）</a></p></blockquote>
+<blockquote><p><strong>适用范围</strong>：B · 蓝桥 A 组省赛·国赛 / 研究生组 — 区间 DP、树形 DP、状压 DP、数位 DP、DP 优化枚举，是蓝桥 A 组国赛的门槛，机试很少考这么深</p></blockquote>
+<p><strong>本集解决什么</strong>：上一集（082）靠「严格位置依赖」的空间感把枚举砍掉一维；这一集砍的是<strong>转移方程里那层循环</strong>。PPT 把它分成两条线：题目 1、2 是<strong>观察并优化转移方程</strong>（把求和递推成滚动窗口），题目 3、4 是<strong>观察并设计高效的查询结构</strong>（把「找最后一个兼容位置」「转向最近同字符」预存成有序表再二分）。</p>
+<p><strong>先学什么</strong>：PPT 第 1 页原话是「前置知识：讲解066 ~ 讲解081 - 动态规划基础；讲解082 - 动态规划中用观察优化枚举的技巧-上」。066~081 那条线是 dp 地基（记忆化搜索 → 从暴力递归推转移方程 → 空间压缩 → 单调性优化），<a href="../notes/class082.html">082 上集</a> 立的是「先有严格位置依赖、再观察优化」的套路。本集套路完全一样，只是被优化的对象从「枚举的层数」换成了「求和的代价」和「找位置的代价」。</p>
+<h3>题目目录</h3>
+<ul><li><a href="#p1">规划兼职工作（LeetCode 1235）</a></li><li><a href="#p2">K 个逆序对数组（LeetCode 629）</a></li><li><a href="#p3">自由之路（LeetCode 514）</a></li><li><a href="#p4">子数组累加和 ≤ K 的最长长度（牛客）</a></li></ul>
+<p><strong>文件</strong>：四题各一个实现文件 Code01_MaximumProfitInJobScheduling.cpp、Code02_KInversePairsArray.cpp、Code03_FreedomTrail.cpp、Code04_LongestSubarraySumNoMoreK.cpp；对拍在 tests.cpp。</p>
+<hr>
+<span id="problem-code01_maximumprofitinjobscheduling" aria-hidden="true"></span><h3 id="p1">一、规划兼职工作（LeetCode 1235）</h3>
+<p><strong>关键观察</strong>：把工作按结束时间升序排，第 i 个工作能接的只有「结束时间 ≤ 它开始时间」的那一批——排序之后这批人一定是<strong>一段前缀</strong>。于是 dp[i]（前 i+1 个工作的最大收益）只有两条来源：不选第 i 个，抄 dp[i-1]；选第 i 个，在它前面接上「兼容前缀」的最优值。</p>
+<p><strong>关键一步</strong>：<code>find(i, start)</code> 二分出兼容前缀的最右下标，转移就变成 O(1)。能只取最右那一个，靠的是 dp <strong>单调不降</strong>（<code>dp[i] = max(选, dp[i-1])</code>），所以不必回头枚举每一个兼容的 j。</p>
+<pre><code>dp[0] = jobs[0][2];
+for (int i = 1; i &lt; n; i++) {
+    int start = jobs[i][0];
+    dp[i] = jobs[i][2];
+    if (jobs[0][1] &lt;= start)              // 先确认「至少有一个能接」
+        dp[i] += dp[find(i - 1, start)];
+    dp[i] = max(dp[i], dp[i - 1]);
+}</code></pre>
+<p><code>find</code> 返回「结束时间 ≤ start 的最右下标」，一个都没有时返回 0——所以外面那句 <code>jobs[0][1] &lt;= start</code> 不能省，否则会把不兼容的 dp[0] 白加进来。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li><code>find</code> 返回下标、找不到返回 0，不是返回 -1，少判一次就把第一个工作算进去了。</li><li>排序改变了下标含义，别拿原始输入顺序去索引。</li><li>C++ 的 <code>int jobs[MAXN][3]</code> 不能直接 <code>sort</code>（内建数组不可赋值），要换 <code>array&lt;int, 3&gt;</code> + lambda；移植时第一个撞的就是这里。</li><li>收益和最大 5×10^4 × 10^4 = 5×10^8，<code>int</code> 够；但别把时间戳乘起来。</li></ul>
+<p><strong>自测</strong>：LC 示例 <code>[1,3,50] [2,4,10] [3,5,40] [3,6,70]</code> 应得 120（1-3 和 3-6）。首尾相接的 <code>{0,2,4}</code>、<code>{2,4,6}</code> 应得 10——<code>end == start</code> 允许衔接，是「≤」不是「<」的分水岭。</p>
+<p><strong>复杂度</strong>：排序 O(n log n)，每个 i 一次二分 → 时间 O(n log n)，空间 O(n)。暴力枚举兼容项是 O(n²)，n = 5×10^4 直接超时。</p>
+<hr>
+<span id="problem-code02_kinversepairsarray" aria-hidden="true"></span><h3 id="p2">二、K 个逆序对数组（LeetCode 629）</h3>
+<p><strong>关键观察</strong>：从 1..i-1 的排列造 1..i 的排列，只要把 i 插进去。插在倒数第 p 个位置，恰好新增 p 个逆序对（i 比它后面每个数都大）。所以</p>
+<pre><code>dp[i][j] = sum(dp[i-1][j-p]),  p = 0 .. min(i-1, j)</code></pre>
+<p>——右边是一个<strong>窗口求和</strong>。</p>
+<p><strong>关键一步</strong>：dp[i][j] 和 dp[i][j-1] 的窗口只差进出一个元素，于是一个 <code>window</code> 变量随 j 滚动就能把内层求和整个压掉：j 变大时加进 dp[i-1][j]，j ≥ i 时把滑出去的 dp[i-1][j-i] 减掉。</p>
+<pre><code>long long window = 1;                    // j = 0 时窗口里只有 dp[i-1][0] = 1
+for (int j = 0; j &lt; k; j++) {
+    if (i &gt; j) window = (window + dp[i-1][j]) % MOD;                      // 窗口还没满
+    else       window = ((window + dp[i-1][j]) % MOD - dp[i-1][j-i] + MOD) % MOD;
+    dp[i][j] = window;
+}</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>减法必须 <code>+ MOD</code> 再取模，否则中间值变负，后面全错。</li><li><code>dp[i][0] = 1</code>、<code>dp[0][0] = 1</code>（逆序对为 0 只有升序一种）。</li><li>窗口初值 1 对应 dp[i-1][0]，不是 dp[i][0]。</li><li>k 超过 i(i-1)/2 时答案是 0，递推会自动归零，不用特判。</li><li><code>window</code> 用 long long 存中间值，别在 int 上连加连减。</li></ul>
+<p><strong>自测</strong>：n = 3 的 6 个排列逆序对数是 0,1,1,2,2,3，所以 k=0 → 1、k=1 → 2、k=2 → 2、k=3 → 1；n=1、k=3 → 0。</p>
+<p><strong>复杂度</strong>：优化后 O(nk) 时间、O(nk) 空间（滚动可降到 O(k)）；朴素三重循环是 O(n·k·min(n,k))。</p>
+<hr>
+<span id="problem-code03_freedomtrail" aria-hidden="true"></span><h3 id="p3">三、自由之路（LeetCode 514）</h3>
+<p><strong>关键观察</strong>：人停在环上某处，下一步要按的字符是固定的。状态就是（钥匙串扫到 j，环上站在 i）：ring[i] 正好是 key[j] 时白给一步；否则只有「转」这个动作，转完再看要不要按。</p>
+<p><strong>关键一步</strong>：把每个字符在环上的位置预存成升序表 <code>where[c]</code>。于是「顺时针最近的 c」= 表里第一个 > i（<code>upper_bound</code>），「逆时针最近的 c」= 表里最后一个 < i（<code>lower_bound</code> 退一格）。距离按环算，不是 <code>abs</code>。</p>
+<pre><code>int clock(int i, char c)        { /* where[c] 里第一个 &gt; i，找不到回 where[c][0] */ }
+int counterClock(int i, char c) { /* where[c] 里最后一个 &lt; i，找不到回 where[c][size-1] */ }
+
+int f(int i, int j) {
+    if (j == m) return 0;
+    if (ring[i] == key[j]) return 1 + f(i, j + 1);
+    int j1 = clock(i, key[j]), j2 = counterClock(i, key[j]);
+    int d1 = j1 &gt; i ? j1 - i : n - i + j1;      // 顺时针绕过去
+    int d2 = i &gt; j2 ? i - j2 : i + n - j2;      // 逆时针绕过去
+    return min(d1 + f(j1, j), d2 + f(j2, j));   // 转到位置，键还没按
+}</code></pre>
+<p>递归传 <code>(jump, j)</code> 而不是 <code>(jump, j+1)</code>：人转过去了，这个键还没按。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>转完还是 j——写成 j+1 就少算一次按键，答案偏小。</li><li>相等分支要放在转向之前，否则会白绕一圈。</li><li>题目保证 key 的字符都在 ring 里，所以二分找不到时回绕到首/尾是对的，不是越界。</li><li>环的距离别写成 <code>abs(i - jump)</code>，那是直线距离。</li><li>记忆化按 (i, j) 开，n·m ≤ 100×100。</li></ul>
+<p><strong>自测</strong>：<code>ring = &quot;godding&quot;, key = &quot;gd&quot;</code> 应得 4（按 g 一步，从 g 顺时针两格到 d，再按一步）。<code>ring = &quot;abc&quot;, key = &quot;abc&quot;</code> 应得 5。</p>
+<p><strong>复杂度</strong>：状态 n·m 个，每个一次二分 O(log n) → 时间 O(n·m·log n)，空间 O(n·m)。</p>
+<hr>
+<span id="problem-code04_longestsubarraysumnomorek" aria-hidden="true"></span><h3 id="p4">四、子数组累加和 ≤ K 的最长长度（牛客）</h3>
+<p><strong>关键观察</strong>：数组有负数，窗口和不单调，双指针<strong>不成立</strong>——左边缩一格，右边可能得退好几格。但可以从右往左预处理：<code>minSums[i]</code> 是从 i 出发一段「最小和」的贪心段（只要下一段的 minSums 是负的就并进来），<code>minSumEnds[i]</code> 记它的终点。</p>
+<p><strong>关键一步</strong>：把「以 i 开头、和 ≤ K 的最长段」拆成两半——前面是若干整段 minSums 拼起来（每段都取最小和，拼上去只会更小，所以拼得动），最后再拼一节不超 K 的残段。i 右移一位时整段减掉 nums[i]，于是总代价 O(n)。</p>
+<pre><code>for (int i = 0, end = 0; i &lt; n; i++) {
+    long long sum = 0;                                  // 注意：这一轮从头拼
+    while (end &lt; n &amp;&amp; sum + minSums[end] &lt;= k) {
+        sum += minSums[end];
+        end = minSumEnds[end] + 1;                       // 整段跨过去
+    }
+    if (end &gt; i) { ans = max(ans, end - i); sum -= nums[i]; }
+    else end = i + 1;                                    // 连自己都超 K
+}</code></pre>
+<p>同一观察的另一版查询结构是 <code>compute1</code>：前缀和单调不减化后二分第一个 ≥ <code>sum - k</code> 的位置，O(n log n)，专门用来对拍。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>数组长度到 1e5（MAXN = 100001）、元素是 int 范围，累加和必然溢出 int，一律 long long（原 Java 用 int 只是碰巧没炸）。</li><li>k 可以是任意整数（含负），别默认 ≥ 0。</li><li>连「i 自己一段」都超 K 时 <code>end</code> 停在原地，必须手动拖到 i+1，否则死循环。</li><li><code>sum</code> 是 while 里真拼出来的和，跳出后减 nums[i] 是给下一轮用的，别在外面重新置 0 又忘了对齐。</li></ul>
+<p><strong>自测</strong>：<code>{4, -3, -2, 1, 5}, k = 2</code> 应得 4（4-3-2+1 = 0）。<code>{1}, k = 1</code> 应得 1。全正 <code>{1,2,3,4,5}, k = 6</code> 应得 3。<code>{1, -1}, k = 0</code> 应得 2。</p>
+<p><strong>复杂度</strong>：<code>compute2</code> 均摊 O(n)（end 只前进不后退），<code>compute1</code> O(n log n)；空间 O(n)。</p>
+<hr>
+<h3>Java 与 C++ 的差异（只列会影响写错的）</h3>
+<table><thead><tr><th>点</th><th>说明</th></tr></thead><tbody><tr><td>二维内建数组排序</td><td>Java 的 <code>int[][]</code> 能塞进 <code>Arrays.sort</code> 配比较器，C++ 的 <code>int[N][3]</code> 不能 sort，换 <code>array&lt;int,3&gt;</code> + lambda</td></tr><tr><td>比较器写法</td><td>Java 里 <code>x[1] - y[1]</code> 靠 int，别指望它不溢出；C++ 直接用 <code>a &lt; b</code> 更稳</td></tr><tr><td>大数组声明</td><td>用 <code>inline static</code> 全局，避免每轮构造；LeetCode 多测时尤其省</td></tr><tr><td>溢出</td><td>题目 2 的窗口、题目 4 的累加和都必须 long long</td></tr><tr><td>快读</td><td>题目 4 数据量大用 fread 快读；搬到 LeetCode 版可删</td></tr></tbody></table>
+<details>
+<summary>编译、自测与验证记录（点开）</summary>
+<ul><li>编译：四题 + <code>tests.cpp</code> 逐个 <code>g++ -std=c++17 -O2 -Wall</code>，全部 0 error、0 warning。</li><li>main 本次实跑输出：</li></ul>
+<p>  - Code01：LC 示例 → <code>120</code>；<code>{0,2,4}/{2,4,6}</code> → <code>10</code>。</p>
+<p>  - Code02：<code>n=3,k=1</code> → <code>2</code> / <code>2</code>（两版一致）；<code>n=3,k=0</code> → <code>1</code>；<code>n=3,k=2</code> → <code>2</code>；<code>n=3,k=3</code> → <code>1</code>；<code>n=1,k=3</code> → <code>0</code>。</p>
+<p>  - Code03：<code>godding gd</code> → <code>4</code>；<code>abc abc</code> → <code>5</code>。</p>
+<p>  - Code04：<code>{4,-3,-2,1,5}, k=2</code> → <code>4</code>；<code>{1}, k=1</code> → <code>1</code>；<code>{1,2,3,4,5}, k=6</code> → <code>3</code>；<code>{1,-1}, k=0</code> → <code>2</code>。</p>
+<ul><li><code>tests.cpp</code> 本次实跑：<code>checks total = 13610</code>，<code>all pass</code>（Code01 3016 项、Code02 6065 项、Code03 7571 项，其中 Code03 有 2050755 组小数据穷举；Code04 走 compute1/compute2 互相对拍）。</li><li>记录：旧版笔记里说 <code>{0,2,4}/{2,4,6}</code> 必须等于 3，实测是 10——两段首尾相接可以同时选，笔记已按「≤」改正。</li></ul>
+</details>
+</div></div></body></html>

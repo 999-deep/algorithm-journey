@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>105【扩展】字符串哈希原理、代码、题目详解</title><style>:root{--bg:#fff;--fg:#1f2329;--mut:#8a939f;--line:#e4e7ec;--acc:#2f5bea}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f9;color:var(--fg);font:15px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.w{max-width:880px;margin:0 auto;background:var(--bg);padding:30px 34px 70px;min-height:100vh}
+nav{display:flex;gap:16px;font-size:13px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:22px;flex-wrap:wrap}
+nav a{color:var(--acc);text-decoration:none}
+nav a:hover{text-decoration:underline}
+h1{font-size:25px;margin:0 0 8px;line-height:1.4}
+h2{font-size:19px;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:20px 0 8px}
+h4{font-size:15px;margin:16px 0 6px}
+p{margin:8px 0}
+blockquote{margin:12px 0;padding:8px 16px;border-left:3px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:0 8px 8px 0}
+blockquote p{margin:4px 0}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:3px 0}
+code{background:#f1f3f6;border-radius:4px;padding:1px 5px;font-size:13px;font-family:Consolas,"Cascadia Code",monospace}
+pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0;font-size:13px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+th{background:#f8fafc}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--acc)}
+</style><link rel="stylesheet" href="../assets/katex/katex.min.css"></head><body><div class="w"><nav><a href="../路线.html#l105">← 学习路线</a> <a href="class104.html">← 上一集</a> <a href="class106.html">下一集 →</a></nav><div class="content">
+<h2>105【扩展】字符串哈希原理、代码、题目详解</h2>
+<blockquote><p>视频：<a href="https://www.bilibili.com/video/BV1hu4m1A7AF">算法讲解105（B站 · 左程云）</a></p></blockquote>
+<blockquote><p><strong>适用范围</strong>：B · 蓝桥 A 组省赛·国赛 / 研究生组 — 快速幂、逆元容斥、KMP、AC 自动机、Manacher、字符串哈希，蓝桥 A 组国赛和研究生组常见</p></blockquote>
+<p><strong>本集解决什么</strong>：把「用一个 64 位整数代表一个字符串」这件事讲透，后面六题全是这条公式的应用。三条要背下来的式子：</p>
+<pre><code>// 1) 整串哈希：从左往右，每次乘 base 再加当前字符值
+h[0] = v(s[0]);
+h[i] = h[i-1] * base + v(s[i]);
+
+// 2) 前缀哈希与幂：pow[0] = 1，pow[i] = pow[i-1] * base
+// 3) 任意子串哈希（闭区间 s[l..r]）：O(1)
+hash(l, r) = h[r] - (l == 0 ? 0 : h[l-1] * pow[r-l+1]);</code></pre>
+<p>为什么这能成立：<code>h[r]</code> 是 <code>s[0..r]</code> 的哈希，<code>h[l-1] * pow[r-l+1]</code> 恰好是把前缀 <code>s[0..l-1]</code> 右移到与 <code>s[l..r]</code> 对齐后的值，两者相减，高位部分全被消掉，剩下的正好是 <code>s[l..r]</code>。减法用 <code>unsigned long long</code> 做，<strong>溢出回绕等价于模 2^64</strong>，这是白拿的取模，不需要写 <code>%</code>。碰撞概率约 <code>比较次数² / 2^65</code>，实际比赛放心用。</p>
+<p>本集的接口不统一，要注意：<code>Code03</code>、<code>Code04</code>、<code>Code06</code> 的 <code>hash(l, r)</code> 是<strong>闭区间</strong>（上面这条式子），只有 <code>Code05</code> 写成了<strong>左闭右开</strong> <code>hash(l, r) = h[r-1] - h[l-1]*pow[r-l]</code>。抄公式前先看那一行函数签名，差一位就是整体错位。</p>
+<p><strong>先学什么</strong>：PPT 第 1 页原话：「前置知识：讲解003 - 二进制基础；讲解041 - 同余原理」，对应 <a href="../notes/class003.html">003 二进制与位运算</a>、<a href="../notes/class041.html">041 同余原理</a>。同页列出本集四块内容：哈希函数特征、如何得到整个字符串的哈希值、如何快速得到任意子串的哈希值、字符串哈希实战题目。041 的同余运算律（加、乘、幂都能先取模）是「溢出即取模」的理论依据；003 的位运算会在 <code>base</code> 选值、<code>pow</code> 倍增时反复用到。哈希函数本身的四条性质（一定散、不可逆、抗碰撞、均匀）留到 106 集展开。</p>
+<h3>题目目录</h3>
+<ul><li><a href="#p1">统计有多少个不同的字符串（洛谷 P3370）</a></li><li><a href="#p2">每个数字的频率都相同的不同子字符串数量（LeetCode 2168，Plus 会员题）</a></li><li><a href="#p3">找出字符串中第一个匹配项的下标（LeetCode 28，哈希替代 KMP）</a></li><li><a href="#p4">重复叠加字符串匹配（LeetCode 686）</a></li><li><a href="#p5">串联所有单词的子串（LeetCode 30）</a></li><li>[DNA（洛谷 P3763 [TJOI2017]）](#p6)</li></ul>
+<p><strong>文件</strong></p>
+<table><thead><tr><th>文件</th><th>原题</th><th>模式</th></tr></thead><tbody><tr><td>Code01_DifferentStrings.cpp</td><td><a href="https://www.luogu.com.cn/problem/P3370">洛谷 P3370</a></td><td>ACM，<code>n</code> + n 行字符串</td></tr><tr><td>Code02_NumberOfUniqueString.cpp</td><td><a href="https://leetcode.cn/problems/unique-substrings-with-equal-digit-frequency/">LeetCode 2168</a></td><td>LeetCode 接口 <code>equalDigitFrequency</code> + 手测 main</td></tr><tr><td>Code03_SubstringHash.cpp</td><td><a href="https://leetcode.cn/problems/find-the-index-of-the-first-occurrence-in-a-string/">LeetCode 28</a></td><td>LeetCode 接口 <code>strStr</code> + 手测 main</td></tr><tr><td>Code04_RepeatedStringMatch.cpp</td><td><a href="https://leetcode.cn/problems/repeated-string-match/">LeetCode 686</a></td><td>LeetCode 接口 <code>repeatedStringMatch</code> + 手测 main</td></tr><tr><td>Code05_ConcatenationAllWords.cpp</td><td><a href="https://leetcode.cn/problems/substring-with-concatenation-of-all-words/">LeetCode 30</a></td><td>LeetCode 接口 <code>findSubstring</code> + 手测 main</td></tr><tr><td>Code06_DNA.cpp</td><td><a href="https://www.luogu.com.cn/problem/P3763">洛谷 P3763</a></td><td>ACM，组数 + 每组 <code>s p</code>，固定 <code>k = 3</code></td></tr><tr><td>tests.cpp</td><td>—</td><td><code>#define NO_MAIN</code> 后 include 全部，六题各自对拍</td></tr></tbody></table>
+<hr>
+<span id="problem-code01_differentstrings" aria-hidden="true"></span><h3 id="p1">一、Code01：统计有多少个不同的字符串（洛谷 P3370）</h3>
+<p><strong>关键观察</strong>：题目只要「不同串的个数」，不需要字典树——把每个串压成一个 64 位整数，<strong>排序后数相邻不同</strong>即可。前提是哈希把不同串映射得够散：桶的个数是 2^64，n 只有 1e4，冲突概率可以忽略。</p>
+<p><strong>关键一步</strong>：字符值映射从 <strong>1</strong> 开始排（<code>0-9→1..10</code>、<code>A-Z→11..36</code>、<code>a-z→37..62</code>），然后递推求和、排序、扫一遍：</p>
+<pre><code>for (int j = 0; j &lt; m; j++) {
+    ans = ans * base + v(c[j]);
+}</code></pre>
+<pre><code>sort(nums, nums + n);
+int ans = 1;
+for (int i = 1; i &lt; n; i++) {
+    if (nums[i] != nums[i - 1]) ans++;
+}</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ul><li><strong>字符值不能从 0 开始</strong>。若 <code>'a'</code> 映射成 0，则 <code>h(&quot;a&quot;) = 0</code>、<code>h(&quot;aa&quot;) = 0*base+0 = 0</code>，两个不同串撞成一个——这是字符串哈希最经典的低级错。</li><li>三组字符的映射区间不能重叠，否则 <code>&quot;1&quot;</code> 和某个字母会撞。</li><li><code>base</code> 取 499 这类「大于字符种类数、且和 2^64 无明显结构关系」的值；取 2 的幂（如 256）会让高位信息在模 2^64 下直接丢失。</li><li><code>cnt()</code> 里 <code>ans = 1</code> 的初值假设 <code>n ≥ 1</code>；<code>n = 0</code> 时它返回 1。这是照抄原 Java 的行为，题目保证 <code>n ≥ 1</code>，没改。</li><li>排序用 <code>unsigned long long</code> 数组，不要用 <code>long long</code>（负数排序顺序不影响正确性，但比较语义容易看懵）。</li></ul>
+<p><strong>自测</strong>：洛谷样例 <code>5 / abc / aaaa / abc / abcc / 12345</code> → <code>4</code>（本次已运行；5 个串里 <code>abc</code> 出现两次，故不同串 4 个）。</p>
+<p><strong>复杂度</strong>：<code>O(总字符数 + n log n)</code> 时间、<code>O(n)</code> 空间（只存 n 个 64 位哈希）。</p>
+<hr>
+<span id="problem-code02_numberofuniquestring" aria-hidden="true"></span><h3 id="p2">二、Code02：每个数字的频率都相同的不同子串数量（LeetCode 2168）</h3>
+<p><strong>关键观察</strong>：判定「子串里每个出现的数字频率都相同」不需要比较 10 个计数，只要维护三个量——<code>maxCnt</code>（最大频率）、<code>maxCntKinds</code>（频率等于 <code>maxCnt</code> 的数字种数）、<code>allKinds</code>（出现过的数字种数）。判定条件就是 <code>maxCntKinds == allKinds</code>：所有出现过的数字都达到了最大频率。</p>
+<p><strong>关键一步</strong>：枚举左端点，右端点边走边<strong>递推</strong>算哈希（不用重算子串），命中就把哈希塞进 <code>set</code> 去重：</p>
+<pre><code>for (int i = 0; i &lt; n; i++) {
+    memset(cnt, 0, sizeof cnt);
+    int maxCnt = 0, maxCntKinds = 0, allKinds = 0;
+    unsigned long long hashCode = 0;
+    for (int j = i; j &lt; n; j++) {
+        int curVal = s[j] - '0';
+        hashCode = hashCode * base + (curVal + 1);   // +1：给「空」留出 0
+        // 维护 cnt / maxCnt / maxCntKinds / allKinds ...
+        if (maxCntKinds == allKinds) {
+            set.insert(hashCode);
+        }
+    }
+}</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>字符值同样要 <code>+1</code>，理由和题 1 一样：<code>&quot;0&quot;</code> 和 <code>&quot;00&quot;</code> 在 0 映射下会撞。</li><li>答案是<strong>不同</strong>子串的个数，所以用 <code>set</code> 存哈希去重；换成累加计数会把重复子串算多次。</li><li><code>cnt</code> 每换一个左端点必须清零（<code>memset</code>），否则频率是上一轮的残留。</li><li>两个循环变量都从 0 起，<code>i</code> 换轮时 <code>hashCode</code> 也要重置为 0，不能沿用。</li><li>复杂度是 <code>O(n²)</code>，力扣这题 <code>n</code> 很小；别把这个写法拿去打 <code>n = 1e5</code>。</li></ul>
+<p><strong>自测</strong>：<code>1212</code> → <code>5</code>（本次已运行，与官方样例一致）。手验：合法子串只有 <code>&quot;1&quot;</code>、<code>&quot;2&quot;</code>、<code>&quot;12&quot;</code>、<code>&quot;21&quot;</code>、<code>&quot;1212&quot;</code> 这 5 个不同串；<code>&quot;121&quot;</code>、<code>&quot;212&quot;</code> 否决，因为 1 出现 2 次、2 只出现 1 次。</p>
+<p><strong>复杂度</strong>：<code>O(n²)</code> 时间（每个左端点扫到底）、<code>O(n²)</code> 空间（<code>set</code> 最坏存 <code>n²</code> 个哈希）。</p>
+<hr>
+<span id="problem-code03_substringhash" aria-hidden="true"></span><h3 id="p3">三、Code03：找出字符串中第一个匹配项的下标（LeetCode 28）</h3>
+<p><strong>关键观察</strong>：有了子串哈希，<code>strStr</code> 就退化成「长度固定为 m 的窗口逐个比哈希」，<code>O(n + m)</code>，而且代码比 KMP 短一半。哈希能替代 KMP 的根本原因：KMP 花大力气算 <code>next</code>，就是为了避免重复比较字符；哈希直接把「比较 m 个字符」压成「比较 1 个整数」。</p>
+<p><strong>关键一步</strong>：先算模式的整串哈希，再滚窗口比：</p>
+<pre><code>unsigned long long h2 = 0;
+for (char c : s2) h2 = h2 * base + (c - 'a' + 1);
+for (int i = 0; i + m &lt;= n; i++) {
+    if (hash(i, i + m - 1) == h2) return i;
+}
+return -1;</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ul><li><strong>成员变量与成员函数不能同名</strong>：Java 里可以同时有 <code>long[] hash</code> 和 <code>int hash(int,int)</code>，C++ 不行。本实现把数组改名 <code>hashv</code>，函数 <code>hash(int,int)</code> 保留原名——这是移植时唯一必须动的地方。</li><li>减法必须用 <code>unsigned long long</code>：<code>h[r-1] - h[l-1]*pow[...]</code> 在 <code>unsigned</code> 下自然回绕成正确的模值；换成 <code>long long</code> 会得到负数，比较永远不等。</li><li><code>needle</code> 为空返回 0；<code>needle</code> 比 <code>haystack</code> 长时循环一次都不进，返回 -1，不用特判。</li><li><code>pow</code> 要预计算到 <code>n</code> 以上（本实现一次算到 <code>MAXN</code>），不要在窗口循环里现乘。</li><li>本文件的 <code>hash(l, r)</code> 是<strong>闭区间</strong> <code>s[l..r]</code>，窗口右端写 <code>i + m - 1</code>；同一集的 <code>Code05</code> 却用<strong>左闭右开</strong>。两套接口并存，抄之前先看函数签名。</li></ul>
+<p><strong>自测</strong>：<code>sadbutsad sad</code> → <code>0</code>（本次已运行，官方样例）。tests 里另验了「模式串更长 → -1」「完全相等 → 0」「n=100000 全 a 末尾命中 99900」等。</p>
+<p><strong>复杂度</strong>：<code>O(n + m)</code> 时间、<code>O(n)</code> 空间（<code>hashv</code> 与 <code>pow</code>）。</p>
+<hr>
+<span id="problem-code04_repeatedstringmatch" aria-hidden="true"></span><h3 id="p4">四、Code04：重复叠加字符串匹配（LeetCode 686）</h3>
+<p><strong>关键观察</strong>：设 <code>a</code> 长 <code>n</code>、<code>b</code> 长 <code>m</code>，令 <code>k = ceil(m/n)</code>。只需拼 <code>k+1</code> 份 <code>a</code>：任何能出现的 <code>b</code>，起点一定落在前 <code>k</code> 份的范围内（再往右就是同一套循环节，重复了），而 <code>b</code> 可能从第 <code>k</code> 份尾部跨进第 <code>k+1</code> 份，所以要多拼一份兜住跨界的尾巴。</p>
+<p><strong>关键一步</strong>：拼一次、算一次哈希、扫一遍窗口，靠命中位置判断该报 <code>k</code> 还是 <code>k+1</code>：</p>
+<pre><code>int k = (m + n - 1) / n;            // ceil(m / n)
+// 把 k+1 份 a 拼进静态 buffer，总长 len = (k+1) * n
+for (int i = 0; i + m &lt;= len; i++) {
+    if (hash(i, i + m - 1) == h2) {
+        return i &lt; n * k ? k : k + 1;
+    }
+}
+return -1;</code></pre>
+<p><code>i &lt; n*k</code>：起点还在「前 k 份」的范围内，k 份就够；否则必须再补一份。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li><strong>必须拼 <code>k+1</code> 份</strong>，只拼 <code>k</code> 份是本题最常见的错——<code>a = &quot;abcd&quot;</code>、<code>b = &quot;cdabcdab&quot;</code> 时 <code>b</code> 正是跨在边界上的。</li><li><code>m &lt;= n</code> 且 <code>b</code> 是 <code>a</code> 的子串时应返回 1：上式 <code>k = 1</code>，命中位置 <code>i &lt; n</code> 成立，自然得 1，不用特判。</li><li><code>MAXN = 30001</code> 是这个题的量级（<code>a</code>、<code>b</code> ≤ 1e4）；换成更大的输入要同步改 <code>MAXN</code>。</li><li><code>k+1</code> 份拼完后 <code>len</code> 可能超过 <code>MAXN</code>，越界是静默的灾难，改表时要一起算。</li></ul>
+<p><strong>自测</strong>：<code>abcd cdabcdab</code> → <code>3</code>（本次已运行，官方样例）；<code>abc abc</code> → <code>1</code>；<code>a 10个a</code> → <code>10</code>。</p>
+<p><strong>复杂度</strong>：<code>O(n + m)</code> 时间（拼接 + 一次窗口扫描）、<code>O(n·k + m)</code> 空间（拼出来的 buffer）。</p>
+<hr>
+<span id="problem-code05_concatenationallwords" aria-hidden="true"></span><h3 id="p5">五、Code05：串联所有单词的子串（LeetCode 30）</h3>
+<p><strong>关键观察</strong>：所有单词等长 <code>L</code>，所以任何串联子串的起点必然落在「模 <code>L</code> 同余」的某一类里——一共只有 <code>L</code> 类。对每一类，把 <code>s</code> 按 <code>L</code> 切成词块，问题立刻退化成「<strong>定长数组上找长度 wordNum 的连续段，其多重集恰好等于 words</strong>」，标准滑动窗口 + 词频表。</p>
+<p><strong>关键一步</strong>：不要每次滑动都去比两个 map（那是 <code>O(词数)</code> 的），而是维护一个「欠账数」<code>debt</code>：</p>
+<pre><code>// 窗口进一个词 v
+window[v]++;
+if (window[v] &lt;= map[v]) debt--;
+// 窗口出一个词 v
+window[v]--;
+if (window[v] &lt; map[v]) debt++;
+// debt == 0 时，窗口里的多重集正好等于 words</code></pre>
+<p><code>debt</code> 的初值是 <code>wordNum</code>（全欠）；每进一个「还没被满足的词」就抵掉一笔账，每出一个「本来已经被满足的词」就重新欠一笔。<code>debt == 0</code> 即命中。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>两个不等号方向相反：<strong>进</strong>词判 <code>&lt;=</code>，<strong>出</strong>词判 <code>&lt;</code>。写反就是把「恰好满足」当成「超额」或者反过来，答案会多算/漏算。</li><li>每个同余类跑完必须 <code>window.clear()</code>，否则上一类的词频污染下一类。</li><li>外层循环条件 <code>init + allLen &lt;= n</code>：剩余长度不足一个串联串时直接跳过，省掉大量无用类。</li><li>空 <code>s</code>、空 <code>words</code> 都直接返回空数组。</li><li><code>hash(l, r)</code> 是左闭右开，窗口 <code>l..r</code> 的边界靠 <code>r = l + wordLen</code> 推进，别写成闭区间。</li></ul>
+<p><strong>自测</strong>：<code>barfoothefoobarman</code> + <code>[&quot;foo&quot;,&quot;bar&quot;]</code> → <code>0 9</code>（本次已运行，官方样例）。tests 里另验了重复单词、n=10000 的两组、以及 400 组随机与「逐段 map 计数」的暴力对拍。</p>
+<p><strong>复杂度</strong>：外层 <code>L</code> 类、每类 <code>O(n/L)</code>，合计 <code>O(n)</code>；建词频表 <code>O(wordNum·L)</code>。作者注释称整体 <code>O(n + m)</code>，<strong>与单词个数、单词长度无关</strong>——这就是「按同余分组」带来的收益。</p>
+<hr>
+<span id="problem-code06_dna" aria-hidden="true"></span><h3 id="p6">六、Code06：DNA（洛谷 P3763 [TJOI2017]）</h3>
+<p><strong>关键观察</strong>：允许最多 <code>k</code> 个位置不同，而 <code>k ≤ 3</code> 极小。于是可以贪心：每次用哈希<strong>二分出当前能匹配的最长相同前缀</strong>，整段跳过，然后容忍一个失配、指针一起 <code>+1</code>，重复到失配数超过 <code>k</code> 为止。跳过的段越长，比较次数越少。</p>
+<p><strong>关键一步</strong>：二分最长公共前缀 + 失配计数：</p>
+<pre><code>int len = 0, low = 0, high = r1 - l1 + 1;
+while (low &lt;= high) {
+    int mid = (low + high) / 2;
+    if (same(l1, l2, mid)) { len = mid; low = mid + 1; }
+    else high = mid - 1;
+}
+if (l1 + len &lt;= r1) diff++;   // 还剩下字符没比完 → 这里算一个失配
+l1 += len + 1;
+l2 += len + 1;</code></pre>
+<p><code>same(l1, l2, len)</code> 就是 <code>hash(hashs, l1, l1+len-1) == hash(hashp, l2, l2+len-1)</code>，一次整数比较。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li><code>l1 + len &lt;= r1</code> 不能省：整段都相同时（<code>len</code> 等于剩余长度）不加 <code>diff</code>，否则会把「完全匹配」误判成「多一个失配」。</li><li><code>+ (len + 1)</code> 跳过的是「len 个相同字符 + 1 个被容忍的失配」；整段相同时会越界，靠 <code>l1 &lt;= r1</code> 退出，别自己加额外判断。</li><li>每组数据都要重建 <code>hashs</code>、<code>hashp</code>（本实现每次 <code>build</code>），跨组残留会直接错。</li><li><code>hash</code> 用 <code>c - 'a' + 1</code>，只支持小写字母；DNA 只有 ACGT，落在这个范围内没问题。</li><li>复杂度 <code>O(n·k·log m)</code>，<code>n = 1e5</code>、<code>k = 3</code> 时约 7e6 次比较，够快；把 <code>k</code> 加大到 <code>n</code> 量级就会退化。</li></ul>
+<p><strong>自测</strong>：本次输入两组 <code>ATCGATACGA/ATCG</code>、<code>ATCGATACGA/ATCA</code>，输出 <code>4</code> 和 <code>6</code>（本次已运行）。这两组是我自己的构造，<strong>不是</strong>洛谷官方样例；tests 里另有 400 组随机与逐字符暴力对拍，以及 <code>p</code> 比 <code>s</code> 长应得 0。</p>
+<p><strong>复杂度</strong>：<code>O(n · k · log m)</code> 时间、<code>O(n + m)</code> 空间。</p>
+<hr>
+<h3>Java 与 C++ 的差异（只列会影响写错的）</h3>
+<table><thead><tr><th>点</th><th>Java 写法</th><th>C++ 写法</th><th>写错的后果</th></tr></thead><tbody><tr><td>溢出取模</td><td><code>long</code> 溢出回绕<strong>有定义</strong>，直接当模 2^64 用</td><td>有符号溢出是 UB，必须换 <code>unsigned long long</code></td><td><code>-O2</code> 下优化器可能删掉或算错减法</td></tr><tr><td>同名成员</td><td><code>long[] hash</code> 与 <code>int hash(int,int)</code> 可以共存</td><td>成员变量与成员函数不能同名</td><td>编译不过，得把数组改 <code>hashv</code></td></tr><tr><td>字符取值</td><td><code>s.charAt(i)</code></td><td><code>s[i]</code></td><td>无</td></tr><tr><td>词频表</td><td><code>HashMap&lt;Long,Integer&gt;</code>，<code>getOrDefault</code> 现成</td><td><code>unordered_map&lt;ull,int&gt;</code> + 自写 <code>getOrDefault</code></td><td>直接用 <code>mp[v]</code> 读会插入 0、污染 <code>size()</code></td></tr><tr><td>数组位置</td><td><code>new int[MAXN]</code> 在堆上</td><td>静态/全局数组进 BSS</td><td>在函数里开 <code>int[1e5]</code> 反复调用会爆栈</td></tr><tr><td>数组清零</td><td><code>new</code> 天然清零</td><td>静态数组只清一次</td><td><code>cnt</code>/<code>window</code> 忘记重置，跨轮污染</td></tr></tbody></table>
+<hr>
+<details>
+<summary>编译、自测与验证记录（点开）</summary>
+<p>编译：<code>w64devkit g++ -std=c++17 -O2 -Wall</code>，<code>TMP</code> 指向本地 <code>tmpdir/tmp</code>。</p>
+<p>单题编译（<code>-Wall</code> 无任何输出）：</p>
+<pre><code>Code01_DifferentStrings.cpp        exit=0
+Code02_NumberOfUniqueString.cpp    exit=0
+Code03_SubstringHash.cpp           exit=0
+Code04_RepeatedStringMatch.cpp     exit=0
+Code05_ConcatenationAllWords.cpp   exit=0
+Code06_DNA.cpp                     exit=0</code></pre>
+<p>对拍 <code>tests.cpp</code>：</p>
+<pre><code>[1] DifferentStrings ok
+[2] NumberOfUniqueString ok
+[3] SubstringHash ok
+[4] RepeatedStringMatch ok
+[5] ConcatenationAllWords ok
+[6] DNA ok
+all pass</code></pre>
+<p><code>exit=0</code>，耗时约 0.8s。覆盖范围：</p>
+<ul><li>题 1：400 组随机与 <code>set&lt;string&gt;</code> 对拍 + 全相同串 + 只差末位 + <code>n=10000</code>、串长 1500 的最大边界。</li><li>题 2：300 组随机与「直接比子串字符频率」暴力对拍 + 1000 个 <code>'1'</code> 应得 1000 + 长度 300 随机串。</li><li>题 3：500 组随机与 <code>find</code> 对拍 + 模式串更长 → -1 + 完全相等 → 0 + <code>n=100000</code> 全 a / 末尾 b / 长模式串末尾命中 99900。</li><li>题 4：500 组随机与暴力重复对拍 + <code>abc/abc → 1</code> + <code>cabcab → 3</code> + <code>abcd → -1</code> + a 重复两次得 2。</li><li>题 5：400 组随机与逐段 map 计数暴力对拍 + 官方样例 + 重复单词 + n=10000 两组。</li><li>题 6：400 组随机与逐字符对拍 + <code>p</code> 比 <code>s</code> 长 → 0 + <code>ACGT/ACGT</code>、<code>k=0</code> → 2 + <code>n=1e5</code> 随机 + <code>n=m=1e5</code> 改 3 个位置 <code>k=3 → 1</code>、<code>k=2 → 0</code>。</li></ul>
+<p>单题手测（真实输出）：</p>
+<pre><code># Code01  P3370 样例
+5 abc aaaa abc abcc 12345   -&gt;  4
+# Code02
+1212                        -&gt;  5
+# Code03
+sadbutsad sad               -&gt;  0
+# Code04
+abcd cdabcdab               -&gt;  3
+# Code05
+barfoothefoobarman 2 foo bar -&gt;  0 9
+# Code06
+2 组 ATCGATACGA/ATCG、ATCGATACGA/ATCA  -&gt;  4 / 6</code></pre>
+<p>注意每个 <code>main</code> 都是单次读取（题 6 除外，它按组数循环），一行里喂多组只有第一组生效。</p>
+<p><strong>待核实</strong>：</p>
+<ol><li><code>Code02_NumberOfUniqueString.cpp</code> 头注释写「LeetCode 2981 会员题」，但题目 slug <code>unique-substrings-with-equal-digit-frequency</code> 实际对应 <strong>2168</strong>（已核对力扣页面标题为「2168. 每个数字的频率都相同的不同子字符串的数量」）。属注释笔误，本文按 2168 写，cpp 未改。</li><li>题 6 的两个输出是本次构造输入的实测值，未与洛谷官方样例比对（没有官方样例数据在手）。</li></ol>
+</details>
+</div></div></body></html>

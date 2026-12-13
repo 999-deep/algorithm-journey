@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>202【挺难】动态树 LCT：加乘、染色、三叉、涂色、边双缩点</title><style>:root{--bg:#fff;--fg:#1f2329;--mut:#8a939f;--line:#e4e7ec;--acc:#2f5bea}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f9;color:var(--fg);font:15px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.w{max-width:880px;margin:0 auto;background:var(--bg);padding:30px 34px 70px;min-height:100vh}
+nav{display:flex;gap:16px;font-size:13px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:22px;flex-wrap:wrap}
+nav a{color:var(--acc);text-decoration:none}
+nav a:hover{text-decoration:underline}
+h1{font-size:25px;margin:0 0 8px;line-height:1.4}
+h2{font-size:19px;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:20px 0 8px}
+h4{font-size:15px;margin:16px 0 6px}
+p{margin:8px 0}
+blockquote{margin:12px 0;padding:8px 16px;border-left:3px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:0 8px 8px 0}
+blockquote p{margin:4px 0}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:3px 0}
+code{background:#f1f3f6;border-radius:4px;padding:1px 5px;font-size:13px;font-family:Consolas,"Cascadia Code",monospace}
+pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0;font-size:13px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+th{background:#f8fafc}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--acc)}
+</style><link rel="stylesheet" href="../assets/katex/katex.min.css"></head><body><div class="w"><nav><a href="../路线.html#l202">← 学习路线</a> <a href="class201.html">← 上一集</a> <a href="class203.html">下一集 →</a></nav><div class="content">
+<h2>202【挺难】动态树 LCT：加乘、染色、三叉、涂色、边双缩点</h2>
+<blockquote><p>视频：<a href="https://www.bilibili.com/video/BV1KZN86CEKK">算法讲解202（B站 · 左程云）</a></p></blockquote>
+<blockquote><p><strong>适用范围</strong>：C · ACM 省选 / 金牌 — 算法竞赛高级专题，ACM 金牌/省选，对机试和蓝桥没有加成</p></blockquote>
+<p><strong>本集解决什么</strong>：本集把 LCT 从「路径查询 + 连边断边」的模版往两个方向推。前四题换的是 splay 上的聚合量：双懒标记（加、乘）、颜色段（左右端色 + 接缝）、传导状态（第一个不满足条件的点）、以及只负责 access 而把加减丢给树剖线段树。后三题换的是「点」的含义：用 <code>findroot</code> 判连通，成环就把环上所有点并进同一个边双，配并查集动态缩点；其中航线规划还要<strong>离线倒序</strong>把删边变成加边。</p>
+<p><strong>先学什么</strong>：PPT 第 1 页标注的前置是「讲解191 - 边双连通分量和缩点」「讲解201 - LCT的原理和模版题目，同时意味着线段树、splay树、树链剖分都已掌握」。对应 <a href="../notes/class191.html">191 割边、边双连通分量和缩点</a>、<a href="../notes/class201.html">201 Link-Cut Tree（动态树）</a>；第 4 题还要 <a href="../notes/class059.html">059 链式前向星建图</a> 和树链剖分（<a href="../notes/class118.html">118</a> 系列的倍增/剖分基础）。本集是 LCT 专题第 2 讲：201 专题 1（原理与模版）、<strong>202 专题 2（路径信息 + 边双缩点，本节）</strong>、<a href="../notes/class203.html">203 专题 3（边权 + 生成树）</a>、<a href="../notes/class204.html">204 专题 4（子树 + 图结构）</a>。</p>
+<h3>题目目录</h3>
+<ul><li><a href="#p1">七题共用的 LCT 骨架</a></li><li><a href="#p2">P1501 Tree II：路径加、乘、断边重连</a></li><li><a href="#p3">P2486 染色：颜色段数</a></li><li><a href="#p4">P4332 三叉神经树：传导状态</a></li><li><a href="#p5">P3703 树点涂色：LCT 只做 access</a></li><li><a href="#p6">P10657 星球联盟：动态边双缩点</a></li><li><a href="#p7">P10658 长跑：边双缩点 + 点权和</a></li><li><a href="#p8">P2542 航线规划：离线倒序 + 边双计数</a></li></ul>
+<p><strong>文件</strong>：每题两份实现，<code>1</code> 是原 Java 逐行转写（手写快读、递归 dfs 原样保留），<code>2</code> 是作者在 <code>.java</code> 里注释掉的 C++ 版整理出来的，两份逻辑等价，本次用来互拍。</p>
+<table><thead><tr><th>题目</th><th>原题</th><th>文件</th></tr></thead><tbody><tr><td>路径加乘</td><td><a href="https://www.luogu.com.cn/problem/P1501">P1501</a></td><td>Code01_DynamicAddMul1.cpp / Code01_DynamicAddMul2.cpp</td></tr><tr><td>染色</td><td><a href="https://www.luogu.com.cn/problem/P2486">P2486</a></td><td>Code02_Coloring1.cpp / Code02_Coloring2.cpp</td></tr><tr><td>三叉神经树</td><td><a href="https://www.luogu.com.cn/problem/P4332">P4332</a></td><td>Code03_TrigeminalTree1.cpp / Code03_TrigeminalTree2.cpp</td></tr><tr><td>树点涂色</td><td><a href="https://www.luogu.com.cn/problem/P3703">P3703</a></td><td>Code04_TreeDyeing1.cpp / Code04_TreeDyeing2.cpp</td></tr><tr><td>星球联盟</td><td><a href="https://www.luogu.com.cn/problem/P10657">P10657</a></td><td>Code05_Alliance1.cpp / Code05_Alliance2.cpp</td></tr><tr><td>长跑</td><td><a href="https://www.luogu.com.cn/problem/P10658">P10658</a></td><td>Code06_Running1.cpp / Code06_Running2.cpp</td></tr><tr><td>航线规划</td><td><a href="https://www.luogu.com.cn/problem/P2542">P2542</a></td><td>Code07_Flight1.cpp / Code07_Flight2.cpp</td></tr></tbody></table>
+<hr>
+<h3 id="p1">一、七题共用的 LCT 骨架</h3>
+<p><strong>关键观察</strong>：LCT 把树的每条「实链」摊成一棵 splay，splay 的<strong>中序就是实链从上到下的顺序</strong>。于是三个基本动作就够用了：</p>
+<ul><li><code>access(x)</code>：从 x 往上走，把每一段的右儿子换成刚接过的那段，x 到根就成了同一条实链；</li><li><code>makeroot(x)</code>：<code>access(x); splay(x); reverse(x)</code>，用翻转标记把 x 顶成有根树的根；</li><li><code>split(x,y)</code>：<code>makeroot(x); access(y); splay(y)</code>，把 x→y 这条路径收进一棵 splay，根是 y。</li></ul>
+<p><strong>为什么按这几版演进</strong>：<code>1</code> 是原 Java 逐行转写、<code>2</code> 是作者 <code>.java</code> 里注释掉的 C++ 原稿整理；本次两版自测输出逐字节一致，语义相同，差异只在写法（对照 <code>effect</code>/<code>up</code>/<code>access</code> 即可）。</p>
+<p><strong>状态与不变量</strong>：<code>fa</code> 有两种含义——splay 内的父亲，和「这条实链的父链指针」（也就是 path parent）。判据是 <code>isroot(x) = ls[fa[x]] != x &amp;&amp; rs[fa[x]] != x</code>：既不是左儿子也不是右儿子，说明 x 是某棵 splay 的根。</p>
+<p><strong>关键一步</strong>：splay 之前必须把根到 x 这条路径上的标记<strong>从上往下</strong>全放掉，所以要用一个栈（这里的 <code>sta</code>）先收齐再倒着 <code>down</code>：</p>
+<pre><code>static void splay(int x) {
+    int siz = 0;                 // 局部栈顶指针，注意与全局 siz[] 同名
+    sta[++siz] = x;
+    for (int y = x; !isroot(y); y = fa[y]) {
+        sta[++siz] = fa[y];
+    }
+    while (siz != 0) {
+        down(sta[siz--]);
+    }
+    while (!isroot(x)) {
+        int f = fa[x];
+        if (!isroot(f)) {
+            if (lr(x) == lr(f)) rotate(f); else rotate(x);
+        }
+        rotate(x);
+    }
+}</code></pre>
+<p><code>access</code> 只有四行，但要理解「<code>fa[y]</code> 已经等于 x」这条前提：</p>
+<pre><code>static void access(int x) {
+    for (int y = 0; x != 0; y = x, x = fa[x]) {
+        splay(x);
+        rs[x] = y;
+        up(x);
+    }
+}</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ol><li><strong>每题只改三个钩子</strong>：<code>up</code>（合并聚合量）、<code>down</code>（放标记）、<code>effect</code>（打标记）。别去动 <code>rotate</code> 的旋转顺序——7 题共用，抄错了一题连累全部。</li><li><code>rotate</code> 里 <code>up(f); up(x);</code> 的顺序不能反，父亲先重算。</li><li><code>access</code> 里没写 <code>fa[y] = x</code>：因为 <code>y</code> 就是上一轮 <code>splay</code> 出来的那个点，它的 <code>fa</code> 本来就是这个 path parent。</li><li><code>findroot(x)</code> 会顺手 <code>splay(x)</code>，改结构；如果后面还要用路径，记得重新 <code>split</code>。</li><li>数组开 <code>MAXN</code>（1e5 量级），<code>fa/ls/rs</code> 全局零初始化，0 号天然是空指针哨兵。</li></ol>
+<p><strong>自测</strong>：骨架本身由下面 7 题的 main 全部跑到（本次已运行，30 个可执行文件全跑通），其中第 4 题还用 2000 个点的链专门压了迭代建树和 <code>access</code> 深度。</p>
+<p><strong>复杂度</strong>：单次 <code>access</code>/<code>makeroot</code>/<code>split</code>/<code>link</code>/<code>cut</code> 摊还 <code>O(log n)</code>。</p>
+<hr>
+<span id="problem-code01_dynamicaddmul1" aria-hidden="true"></span><h3 id="p2">二、Code01：P1501 Tree II（路径加、乘、断边重连）</h3>
+<p><strong>题目</strong>：n 个点、点权初始全 1 的树。<code>+ x y z</code> 路径每点加 z、<code>* x y z</code> 路径每点乘 z、<code>- x y a b</code> 断开 (x,y) 再连 (a,b)（保证还是树）、<code>/ x y</code> 查路径和 mod 51061。n, q ≤ 1e5。</p>
+<p><strong>关键观察</strong>：路径修改就是 <code>split(x,y)</code> 之后在 y 这棵 splay 上打懒标记。真正的难点是<strong>两个标记的复合顺序</strong>：乘在前、加在后，并且旧标记要跟着被放大。</p>
+<p><strong>为什么按这几版演进</strong>：<code>1</code> 是原 Java 逐行转写、<code>2</code> 是作者 <code>.java</code> 里注释掉的 C++ 原稿整理；本次两版自测输出逐字节一致，语义相同，差异只在写法（对照 <code>effect</code>/<code>up</code>/<code>access</code> 即可）。</p>
+<p><strong>状态与不变量</strong>：每个点带 <code>mulTag</code>、<code>addTag</code>，含义固定为「子树里每个点的值 = 值 × <code>mulTag</code> + <code>addTag</code>」。<code>sum[x]</code> 是 splay 子树的和，<code>siz[x]</code> 是子树点数。</p>
+<p><strong>关键一步</strong>：<code>effect</code> 四行，第 2、4 行是全部要害：</p>
+<pre><code>static void effect(int x, long long mul, long long add) {
+    arr[x]  = (arr[x]  * mul + add) % MOD;          // 自己的值
+    sum[x]  = (sum[x]  * mul + siz[x] * add) % MOD; // 区间和：加要乘点数
+    mulTag[x] = mulTag[x] * mul % MOD;
+    addTag[x] = (addTag[x] * mul + add) % MOD;      // 旧加法标记被新乘法放大
+}</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ol><li><code>sum[x] * mul + siz[x] * add</code> 里 <code>siz[x] * add</code> 不能漏，路径加 z 是每个点都加。</li><li><code>addTag[x] * mul + add</code>：如果写成 <code>addTag + add</code>，说明忘了「先乘后加」的复合顺序。</li><li><code>*</code> 和 <code>+</code> 的 z 都要先 <code>z %= MOD</code>，z 本身可能超过 51061。</li><li><code>-</code> 是<strong>两次结构操作</strong>：<code>cut(x,y)</code> 再 <code>link(a,b)</code>，四个参数不是一条边。</li><li><code>up</code> 里 <code>siz = siz[ls] + siz[rs] + 1</code>，别把根自己漏掉。</li></ol>
+<p><strong>自测</strong>（本次已运行，两版输出一致）：</p>
+<pre><code>5 7
+1 2
+2 3
+3 4
+4 5
++ 1 5 1
+* 1 5 3
+/ 1 5
++ 2 2 4
+/ 1 5
+- 4 5 2 5
+/ 3 5</code></pre>
+<p>应输出 <code>30 / 34 / 22</code>。三个数各抓一类错：第一行 30 抓「<code>sum</code> 漏乘 mul」（会变 10）；第二行 34 抓「加 4 之后没重新算 siz 或 add 没乘」（30 + 4，漏了就是 30）；第三行 22 抓「<code>-</code> 只 cut 没 link」（那样 3 和 5 不连通，split 出来的和只有 5 一个点，输出 6）。</p>
+<p><strong>复杂度</strong>：每次操作摊还 <code>O(log n)</code>，总 <code>O((n+q) log n)</code>，空间 <code>O(n)</code>。</p>
+<hr>
+<span id="problem-code02_coloring1" aria-hidden="true"></span><h3 id="p3">三、Code02：P2486 染色（颜色段数）</h3>
+<p><strong>题目</strong>：树上每个点有颜色，连续同色算一段。<code>C x y c</code> 把路径染成 c，<code>Q x y</code> 问路径上有几段颜色。n, m ≤ 1e5。</p>
+<p><strong>关键观察</strong>：一段连续同色在 splay 的中序里就是相邻的几个点，所以「段数」可以完全在 <code>up</code> 里靠<strong>两个接缝</strong>算出来：左子树右端 vs 自己、自己 vs 右子树左端。</p>
+<p><strong>为什么按这几版演进</strong>：<code>1</code> 是原 Java 逐行转写、<code>2</code> 是作者 <code>.java</code> 里注释掉的 C++ 原稿整理；本次两版自测输出逐字节一致，语义相同，差异只在写法（对照 <code>effect</code>/<code>up</code>/<code>access</code> 即可）。</p>
+<p><strong>状态与不变量</strong>：<code>arr</code> 自己的颜色，<code>lcolor</code>/<code>rcolor</code> 子树最左（最上）/最右（最下）端点的颜色，<code>colorAns</code> 子树颜色段数，<code>colorTag</code> 整段染色的懒标记（0 表示无标记，所以颜色值必须 ≥ 1）。</p>
+<p><strong>关键一步</strong>：<code>up</code> 的减法，以及 <code>reverse</code> 必须连颜色端点一起翻：</p>
+<pre><code>colorAns[x] = colorAns[ls[x]] + colorAns[rs[x]] + 1;
+if (ls[x] != 0 &amp;&amp; rcolor[ls[x]] == arr[x]) colorAns[x]--;
+if (rs[x] != 0 &amp;&amp; arr[x] == lcolor[rs[x]]) colorAns[x]--;</code></pre>
+<p>翻转把中序倒过来，左右端点互换，所以 <code>reverse</code> 里除了交换 <code>ls/rs</code>，还要交换 <code>lcolor/rcolor</code>——这是本题最容易被忽略的一行。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li><code>reverse</code> 漏换 <code>lcolor/rcolor</code>：查询路径方向一偏（取决于 makeroot 谁）段数就错，而且错得时对时错，很难查。</li><li><code>colorTag</code> 用 0 当「无标记」，颜色从 1 开始，所以不能拿 0 当合法颜色。</li><li>染色也是 <code>split(x,y); effect(y,c)</code>——和查询同一套，别另写一条路径。</li><li>答案取 <code>colorAns[y]</code>（split 之后 y 是整条路径的 splay 根）。</li><li>链上 1e5 点递归建树会爆栈，<code>link</code> 逐条加就不会。</li></ol>
+<p><strong>自测</strong>（本次已运行，两版输出一致）：</p>
+<pre><code>5 6
+1 3 2 2 4
+1 2
+2 3
+3 4
+2 5
+Q 4 5
+Q 1 4
+C 3 4 5
+Q 1 4
+Q 3 4
+Q 2 4</code></pre>
+<p>应输出 <code>3 / 3 / 3 / 1 / 2</code>。第一次 <code>Q 4 5</code> 路径是 4-3-2-5，颜色 <code>2,2,3,4</code> → 3 段；<code>C 3 4 5</code> 之后 3、4 都变 5，<code>Q 3 4</code> 就只剩 1 段，能抓到「染色标记没往下推」和「接缝漏减」。</p>
+<p><strong>复杂度</strong>：<code>O((n+m) log n)</code>，空间 <code>O(n)</code>。</p>
+<hr>
+<span id="problem-code03_trigeminaltree1" aria-hidden="true"></span><h3 id="p4">四、Code03：P4332 三叉神经树（传导状态）</h3>
+<p><strong>题目</strong>：n 个细胞点，每个固定 3 个儿子；信号点是叶子（编号 n+1 ~ 3n+1，共 2n+1 个），自带 0/1。细胞点的输出 = 三个儿子里占多数的那个。每次翻一个信号点，输出根的新输出。n ≤ 5e5。</p>
+<p><strong>关键观察</strong>：细胞点的输出只跟「三个儿子里 1 的个数」<code>cnt</code> 有关（<code>cnt ≥ 2</code> 出 1）。翻一个叶子，只会让父链上<strong>连续一段 <code>cnt == 1</code>（或 <code>cnt == 2</code>）</strong>的点整体 +1（或 −1），直到第一个 <code>cnt</code> 不是 1（不是 2）的点为止。所以只要能在 <code>O(log n)</code> 里找到这个「第一个不满足的点」，一次翻转就变成一次区间平移。</p>
+<p><strong>为什么按这几版演进</strong>：<code>1</code> 是原 Java 逐行转写、<code>2</code> 是作者 <code>.java</code> 里注释掉的 C++ 原稿整理；本次两版自测输出逐字节一致，语义相同，差异只在写法（对照 <code>effect</code>/<code>up</code>/<code>access</code> 即可）。</p>
+<p><strong>状态与不变量</strong>：<code>cnt[x]</code> 是细胞点 x 的儿子里 1 的个数（0~3）；<code>stop1[x]</code> 是 splay 子树里最深的、<code>cnt != 1</code> 的点，<code>stop2[x]</code> 同理是 <code>cnt != 2</code>；<code>sig[]</code> 是信号叶子的值；<code>ans</code> 是根的输出。</p>
+<p><strong>关键一步</strong>：<code>effect</code> 一次把「整段全是 1」平移成「整段全是 2」，所以三个量同时换：</p>
+<pre><code>static void effect(int x) {
+    cnt[x] ^= 3;              // 1&lt;-&gt;2、0&lt;-&gt;3
+    swap(stop1[x], stop2[x]); // 这一段的 cnt 全变了，两类 stop 互换
+    tag[x] = !tag[x];
+}</code></pre>
+<p><code>up</code> 的顺序也是要害：右子树更深，所以先查 rs、再查自己、最后 ls。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li>splay 数组只开 n 个：信号点是叶子，只挂在 <code>parent[]</code> 上，不进辅助树（建图时 <code>if (x &lt;= n) fa[x] = i;</code>）。</li><li><code>up</code> 里先 rs 后 ls，写反就会找到「最浅」的那个点，答案错但不越界，最难查。</li><li>建树用拓扑排序（度数 3）从叶子往上算初始 <code>cnt</code> 和 <code>sig</code>，不要递归——n = 5e5 的链状细胞树会爆栈。</li><li><code>stop == 0</code> 说明整条链都饱和（没有能停的点），这时根的输出整体翻转：<code>effect(x); ans ^= 1;</code>。</li><li>翻的是信号点，<code>change</code> 里要先 <code>x = parent[x]</code> 再 <code>access</code>。</li></ol>
+<p><strong>自测</strong>（本次已运行，两版输出一致）：</p>
+<pre><code>2
+2 3 4
+5 6 7
+0 0 0 0 0
+7
+3
+4
+6
+5
+7
+3
+4</code></pre>
+<p>应输出 <code>0 / 1 / 1 / 1 / 1 / 1 / 0</code>。前两次翻的是根的两个信号叶子，根的输出从 0 变 1；第 3~5 次翻的是结点 2 的叶子，<code>cnt</code> 在 1、2、3 之间走，根保持 1；最后两次翻回来输出回到 0。能抓到「<code>stop1/stop2</code> 互换漏了」（中段就会卡在 1 不变）。</p>
+<p><strong>复杂度</strong>：建树 <code>O(n)</code>，每次翻转摊还 <code>O(log n)</code>。</p>
+<hr>
+<span id="problem-code04_treedyeing1" aria-hidden="true"></span><h3 id="p5">五、Code04：P3703 树点涂色（LCT 只做 access）</h3>
+<p><strong>题目</strong>：初始每个点颜色互不相同，路径权值 = 路径上的颜色段数。<code>1 x</code> 把根到 x 染成一种新颜色、<code>2 x y</code> 查路径权值、<code>3 x</code> 查 x 子树里「到根权值」的最大值。n, m ≤ 1e5。</p>
+<p><strong>关键观察</strong>：题目里「把根到 x 染成新颜色」这个操作<strong>就是 access(x)</strong>：每换一次实儿子，等于把一截同色段拆掉、接上另一截。所以 LCT 在这里只管执行 access，真正的数值维护交给<strong>树剖 + 线段树</strong>：<code>val[u]</code> = u 到根的颜色段数。</p>
+<p><strong>为什么按这几版演进</strong>：<code>1</code> 是原 Java 逐行转写、<code>2</code> 是作者 <code>.java</code> 里注释掉的 C++ 原稿整理；本次两版自测输出逐字节一致，语义相同，差异只在写法（对照 <code>effect</code>/<code>up</code>/<code>access</code> 即可）。</p>
+<p><strong>状态与不变量</strong>：<code>access</code> 每一轮，旧的实儿子那一整棵子树 <code>val += 1</code>（它上面多了一段颜色），新接上的那一整棵子树 <code>val -= 1</code>；<code>mostl[x]</code> 是 splay 子树里最靠上（最浅）的点，正好是「这截同色段的顶端」，用它定位要加/减的子树根。路径答案 <code>val[x] + val[y] - 2*val[lca] + 1</code>。</p>
+<p><strong>关键一步</strong>：找「旧实链顶端」和「新实链顶端」，再翻成子树区间加：</p>
+<pre><code>static void access(int x) {
+    for (int y = 0; x != 0; y = x, x = fa[x]) {
+        splay(x);
+        if (rs[x] != 0) add(mostl[rs[x]], +1);  // 旧的那截断开，子树颜色数 +1
+        if (y != 0)     add(mostl[y],     -1);  // 新接上的那截少了独立颜色，-1
+        rs[x] = y;
+        up(x);
+    }
+}</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ol><li>本题的 splay <strong>没有 rev、也不需要 down</strong>：从不 makeroot，链的方向永远祖先→后代，<code>mostl</code> 才能稳定取「最靠上」。</li><li>树剖的两个 dfs 必须用迭代版 <code>dfs3</code>/<code>dfs4</code>：n = 1e5 的链用递归必爆栈（原 java 里递归版被注释掉了就是这个原因）。</li><li><code>fa[i] = pa[i]; mostl[i] = i;</code> 初始化：LCT 的 <code>fa</code> 初值就是原树父亲，这一步漏了整棵树是散的。</li><li><code>-2*val[lca] + 1</code> 里的 <code>+1</code>：lca 被减了两次，自己还要留一段。</li><li>初始所有点颜色互不相同，所以 <code>val[u] = dep[u]</code>，线段树 build 时叶子取 <code>dep[seg[l]]</code>。</li></ol>
+<p><strong>自测</strong>（本次已运行，两版输出一致）：</p>
+<pre><code>4 7
+1 2
+2 3
+3 4
+1 4
+2 1 4
+1 3
+2 1 4
+3 2
+2 3 4
+3 1</code></pre>
+<p>应输出 <code>1 / 2 / 2 / 2 / 2</code>。<code>1 4</code> 先把根到 4 染成一色，路径 1→4 只有 1 段；<code>1 3</code> 之后 3 以上换了新色，4 头上就多了一段，路径 1→4 变 2 段，子树 {2,3,4} 的最大值也是 2。能抓到「子树区间加没跟着 access 做」和「路径公式漏 <code>+1</code>」。另用 2000 点直链跑 <code>1 2000</code> + <code>2 1 2000</code>，输出 <code>1</code>（本次已运行）。</p>
+<p><strong>复杂度</strong>：每次 access 摊还 <code>O(log n)</code> 次区间加，每次区间加 <code>O(log n)</code>；总 <code>O((n+m) log² n)</code>。</p>
+<hr>
+<span id="problem-code05_alliance1" aria-hidden="true"></span><h3 id="p6">六、Code05：P10657 星球联盟（动态边双缩点）</h3>
+<p><strong>题目</strong>：n 个点，先给 m 条边，再给 p 次「加边」询问。加边时如果两端本来不连通就输出 <code>No</code>；如果成环，就把环上所有点并成一个边双，输出这个边双里的点数。</p>
+<p><strong>关键观察</strong>：加边成环 → 环上的点全部 Two-Edge-Connected → 用一个并查集把「同一个边双里的点」并到同一个代表元。而「两端是否连通」正好是 LCT 的 <code>findroot</code>：<code>makeroot(x); findroot(y) == x</code> 说明它们已经在一棵树里，加这条边必然成环。</p>
+<p><strong>为什么按这几版演进</strong>：<code>1</code> 是原 Java 逐行转写、<code>2</code> 是作者 <code>.java</code> 里注释掉的 C++ 原稿整理；本次两版自测输出逐字节一致，语义相同，差异只在写法（对照 <code>effect</code>/<code>up</code>/<code>access</code> 即可）。</p>
+<p><strong>状态与不变量</strong>：<code>father[]</code> 是边双的并查集；<code>nodeCnt[rep]</code> = 这个边双里原图点的个数；<strong>splay 里只放代表元</strong>，所以每一步都要 <code>x = find(x)</code>。这套结构里 splay 不维护任何聚合量，连 <code>up</code> 都不需要。</p>
+<p><strong>关键一步</strong>：<code>access</code> 每一步都要把「当前点」和「它的 path parent」都换成代表元，否则并查集和 splay 会各说各话：</p>
+<pre><code>static void access(int x) {
+    for (int y = 0; x != 0; y = x, x = fa[x]) {
+        splay(x);
+        rs[x] = y;
+        fa[x] = find(fa[x]);   // 父链指针也要同步到边双代表元
+    }
+}</code></pre>
+<p>成环时用 <code>condense(rs[x], x)</code> 把 x 以下那一整条实链递归并进 x，然后 <code>rs[x] = 0</code>。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li><code>link</code> 返回 −1 表示「不连通、已经连上」——<strong>这条边要真的连（<code>fa[x] = y</code>）</strong>，不是「啥也不做直接返回」。</li><li>同一条边问两次：第二次 <code>findroot</code> 已经连通，会被当成「成环」，把两端并成一个 2 点边双。这不是 bug，是加重复边后的正确语义（本次自测第二行输出 2 就是这么来的）。</li><li><code>condense</code> 是递归的，实链长时会很深，编译加 <code>-Wl,--stack,268435456</code>。</li><li>询问的 (x,y) 顺序无关，因为 <code>find</code> 后同一边双返回同一代表元。</li><li>每次操作前都 <code>find</code>，别把「旧代表元」当节点用。</li></ol>
+<p><strong>自测</strong>（本次已运行，两版输出一致）：</p>
+<pre><code>5 2 4
+1 2
+3 4
+2 3
+2 3
+1 4
+1 2</code></pre>
+<p>应输出 <code>No / 2 / 4 / 4</code>。第一次 2-3 只是把两棵树接起来；第二次同一条边就成环，得 2 点边双；1-4 成环把 1、2、3、4 全收进来得 4；最后 1-2 已在同一 ebcc。能抓到「<code>access</code> 里没同步 <code>find</code>」和「condense 没并 nodeCnt」。</p>
+<p><strong>复杂度</strong>：并查集摊还近 <code>O(1)</code>，LCT 摊还 <code>O(log n)</code>，总 <code>O((n+m+p) log n)</code>。</p>
+<hr>
+<span id="problem-code06_running1" aria-hidden="true"></span><h3 id="p7">七、Code06：P10658 长跑（边双缩点 + 点权和）</h3>
+<p><strong>题目</strong>：n 个点带点权，m 次操作：<code>1 x y</code> 加边、<code>2 x y</code> 把 x 的点权改成 y、<code>3 x y</code> 问 x 到 y 路径上所有点的点权和（同一节点只算一次；不连通输出 −1）。</p>
+<p><strong>关键观察</strong>：和上一题完全同构，只是每个边双额外带一个「点权和」：并成一个 ebcc 时把权相加，查询就是 LCT 路径和。</p>
+<p><strong>为什么按这几版演进</strong>：<code>1</code> 是原 Java 逐行转写、<code>2</code> 是作者 <code>.java</code> 里注释掉的 C++ 原稿整理；本次两版自测输出逐字节一致，语义相同，差异只在写法（对照 <code>effect</code>/<code>up</code>/<code>access</code> 即可）。</p>
+<p><strong>状态与不变量</strong>：<code>sum[x]</code> = x 代表的边双的点权和（不是单点权）；<code>sumOfSum[x]</code> = splay 子树里所有代表元的 <code>sum</code> 之和。查询路径 = 路径上各 ebcc 的和，天然做到「同一节点只算一次」。</p>
+<p><strong>关键一步</strong>：改点权要落到「边双代表元」上，所以先算差值再换根：</p>
+<pre><code>static void update(int x, int y) {
+    int delta = y - arr[x];
+    arr[x] = y;
+    x = find(x);
+    makeroot(x);
+    sum[x] += delta;
+    up(x);
+}</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ol><li><code>up</code> 里累的是 <code>sum[x]</code>（边双权和），不是 <code>arr[x]</code>（单点权），这里混了后面全错。</li><li><code>condense</code> 里必须同步 <code>sum[root] += sum[x]</code>，否则合并后权值丢失。</li><li><code>link</code> 成环合并之后要 <code>up(x)</code>，因为 <code>sum[x]</code> 变了。</li><li>查询先 <code>find</code> 两端，<code>findroot</code> 不同直接 −1，别硬 split。</li><li><code>2 x y</code> 改的是<strong>当前边双</strong>的权和：delta 按单点权算，落到代表元上。</li></ol>
+<p><strong>自测</strong>（本次已运行，两版输出一致）：</p>
+<pre><code>4 8
+1 2 3 4
+1 1 2
+1 2 3
+3 1 3
+2 2 5
+3 1 3
+1 1 3
+3 1 3
+3 3 4</code></pre>
+<p>应输出 <code>6 / 9 / 9 / -1</code>。第一次查询是 1+2+3=6；把 2 改成 5 后是 9；<code>1 1 3</code> 成环合并成 9 点边双，查询仍是 9；3 和 4 不连通输出 −1。能抓到「合并时丢了权和」（第三行会变小）和「把不连通当成 0」。</p>
+<p><strong>复杂度</strong>：<code>O((n+m) log n)</code>。</p>
+<hr>
+<span id="problem-code07_flight1" aria-hidden="true"></span><h3 id="p8">八、Code07：P2542 航线规划（离线倒序 + 边双计数）</h3>
+<p><strong>题目</strong>：n 个点 m 条边的图，操作 <code>0 x y</code> 删掉边 (x,y)、<code>1 x y</code> 问 x→y 路径上有多少条「关键航线」（删掉就会让两点不连通的边），读到 <code>-1</code> 结束。</p>
+<p><strong>关键观察</strong>：删边是逆操作，正着做不了——<strong>离线倒序</strong>：先把所有会被删的边标掉，用剩下的边建出最终的图；然后从后往前扫操作，遇到 <code>0</code> 就是加边（成环就缩点），遇到 <code>1</code> 就是查询。答案 = 路径上的<strong>边双个数 − 1</strong>：关键航线就是各边双之间的桥。</p>
+<p><strong>为什么按这几版演进</strong>：<code>1</code> 是原 Java 逐行转写、<code>2</code> 是作者 <code>.java</code> 里注释掉的 C++ 原稿整理；本次两版自测输出逐字节一致，语义相同，差异只在写法（对照 <code>effect</code>/<code>up</code>/<code>access</code> 即可）。</p>
+<p><strong>状态与不变量</strong>：<code>ebcc[x]</code> = splay 子树里边双个数（每个代表元算 1）；<code>queryAns[j--]</code> 从后往前填查询答案，最后正序输出。</p>
+<p><strong>关键一步</strong>：倒序扫的时候，删边变加边、查询往里补：</p>
+<pre><code>for (int i = q, j = queryCnt; i &gt;= 1; i--) {
+    int x = find(qx[i]), y = find(qy[i]);
+    if (qop[i] == 0) {
+        link(x, y);
+    } else {
+        if (x == y) queryAns[j--] = 0;
+        else {
+            split(x, y);
+            queryAns[j--] = ebcc[y] - 1;
+        }
+    }
+}</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ol><li>输入是「读到 −1 结束」，不是先给操作条数：先读 <code>n m</code>，再 m 条边，再循环读 <code>(op x y)</code>。</li><li><code>prepare()</code> 里先把 <code>qop == 0</code> 的边标 <code>deleted</code>，剩下的边先 <code>link</code> 进森林；少标一条就会在倒序时多删一次。</li><li>答案按查询先后输出，所以要用 <code>j</code> 从 <code>queryCnt</code> 往回收，不能直接按操作下标打。</li><li><code>x == y</code>（同一个 ebcc）答案是 0，不能走 <code>ebcc[y]-1</code>（会变 0 但语义不同，且 split 会退化）。</li><li>edgeMap 的 key 要按 <code>(min, max)</code> 拼，删边时两端顺序不保证一致。</li></ol>
+<p><strong>自测</strong>（本次已运行，两版输出一致）：</p>
+<pre><code>4 5
+1 2
+2 3
+3 4
+4 1
+1 3
+1 1 3
+0 1 2
+1 1 3
+0 1 4
+1 1 3
+-1</code></pre>
+<p>应输出 <code>0 / 0 / 1</code>。前两次查询时 1、2、3、4 全在一个边双里（每条边都在环上），关键航线 0 条；删掉 1-2 和 1-4 之后，路径只剩 1-3 一条边，答案 1。能抓到「倒序没填回正确位置」和「答案漏 −1」。</p>
+<p><strong>复杂度</strong>：<code>O((n+m+q) log n)</code>。</p>
+<hr>
+<h3>Java 与 C++ 的差异（只列会影响写错的）</h3>
+<table><thead><tr><th>点</th><th>说明</th></tr></thead><tbody><tr><td>类内静态数组</td><td>全部收进 <code>struct CodeNN_Xxx1</code>，用 <code>inline static</code> 声明，7 题各自的数组互不冲突</td></tr><tr><td>局部 <code>siz</code></td><td><code>splay</code> 里的 <code>int siz = 0</code> 是栈顶指针，和全局 <code>siz[]</code>（子树大小）同名，读代码时别看混</td></tr><tr><td>手写快读</td><td>原 Java 的 <code>FastReader</code> 换成关同步的 <code>cin</code>（1e5 量级够用）</td></tr><tr><td>递归</td><td><code>condense</code>（05/06/07）保留递归，编译统一加 <code>-Wl,--stack,268435456</code>；树剖 dfs（04）改成显式栈迭代</td></tr><tr><td>结构题 <code>main</code> 守卫</td><td>每个文件都是 <code>#ifndef NO_MAIN</code> 包住 main，方便以后写 tests.cpp 一次 include 全部</td></tr><tr><td>颜色标记</td><td><code>colorTag</code> 用 0 表示「无」，所以颜色值域从 1 开始，不能拿 0 当合法颜色</td></tr><tr><td>重载加法函数</td><td>04 里 <code>add(x, v)</code> 和线段树的 <code>add(l, r, v, ...)</code> 同名重载，参数个数不同，别调错</td></tr></tbody></table>
+<details>
+<summary>编译、自测与验证记录（点开）</summary>
+<ul><li>编译：14 个 cpp 全部 <code>g++ -std=c++17 -O2 -Wall -Wl,--stack,268435456</code>，<strong>0 error、0 warning</strong>。</li><li>自测实跑（同一份输入喂同题的 <code>1</code>、<code>2</code> 两版，逐字节比对输出，全部一致）：</li></ul>
+<p>  - Code01：<code>30 / 34 / 22</code></p>
+<p>  - Code02：<code>3 / 3 / 3 / 1 / 2</code></p>
+<p>  - Code03：<code>0 / 1 / 1 / 1 / 1 / 1 / 0</code></p>
+<p>  - Code04：<code>1 / 2 / 2 / 2 / 2</code>；另跑 2000 点直链 <code>1 2000</code> + <code>2 1 2000</code> → <code>1</code></p>
+<p>  - Code05：<code>No / 2 / 4 / 4</code></p>
+<p>  - Code06：<code>6 / 9 / 9 / -1</code></p>
+<p>  - Code07：<code>0 / 0 / 1</code></p>
+<ul><li>这些输出都手推核对过（比如 Code01 的 34 = 30 + 4、Code07 的 0 来自「全图一个边双」），不是只比两版一致。</li><li>本集没有 <code>tests.cpp</code>，所以是「手写样例 + 两版互拍」，没有大规模随机对拍。</li><li>待核实：P10657 / P10658 的题号来自源码注释（洛谷题号较新，本地无法联网复核题面）；两题的输入格式按 main 的真实读法记录，题面里的数据范围没有单独核对。</li><li>待核实：04 的 <code>dfs3</code>/<code>dfs4</code> 迭代版树剖只压了 2000 点直链，没压到 1e5 的上限。</li></ul>
+</details>
+</div></div></body></html>

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>002【入门】从社会实验到入门提醒</title><style>:root{--bg:#fff;--fg:#1f2329;--mut:#8a939f;--line:#e4e7ec;--acc:#2f5bea}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f9;color:var(--fg);font:15px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.w{max-width:880px;margin:0 auto;background:var(--bg);padding:30px 34px 70px;min-height:100vh}
+nav{display:flex;gap:16px;font-size:13px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:22px;flex-wrap:wrap}
+nav a{color:var(--acc);text-decoration:none}
+nav a:hover{text-decoration:underline}
+h1{font-size:25px;margin:0 0 8px;line-height:1.4}
+h2{font-size:19px;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:20px 0 8px}
+h4{font-size:15px;margin:16px 0 6px}
+p{margin:8px 0}
+blockquote{margin:12px 0;padding:8px 16px;border-left:3px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:0 8px 8px 0}
+blockquote p{margin:4px 0}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:3px 0}
+code{background:#f1f3f6;border-radius:4px;padding:1px 5px;font-size:13px;font-family:Consolas,"Cascadia Code",monospace}
+pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0;font-size:13px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+th{background:#f8fafc}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--acc)}
+</style><link rel="stylesheet" href="../assets/katex/katex.min.css"></head><body><div class="w"><nav><a href="../路线.html#l002">← 学习路线</a> <a href="class001.html">← 上一集</a> <a href="class003.html">下一集 →</a></nav><div class="content">
+<h2>002【入门】从社会实验到入门提醒</h2>
+<blockquote><p>视频：<a href="https://www.bilibili.com/video/BV1Q14y1B7DH">算法讲解002（B站 · 左程云）</a></p></blockquote>
+<blockquote><p><strong>适用范围</strong>：A · 考研机试 / 蓝桥 B 组省赛 — 语言、链表、栈队列、二叉树、排序、位运算、递归、前缀和一类的基础课，机试和蓝桥 B 组都直接考</p></blockquote>
+<p><strong>本集解决什么</strong>：没有 OJ 题，整集是一个<strong>用代码做实验</strong>的演示：100 个人各 100 元，每轮每人必须给出去 1 元、收钱的人完全随机，问很多轮之后财富会不会自然变均匀。程序把规则逐字翻译成模拟，再用<strong>基尼系数</strong>给出一个可比较的数字。结论是：规则完全公平，结果却极不均匀。</p>
+<p><strong>先学什么</strong>：PPT 第 1 页原话是「前置知识：掌握一门语言」，和 001 同一条。本集不依赖任何算法前置；想先把「怎么验证一个没有标准答案的程序」补齐，可以看 <a href="../notes/class005.html">005 对数器</a>。PPT 标题里的「入门提醒」没有对应代码，<code>src/class002</code> 下只有 <code>Experiment.java</code> 一个文件。</p>
+<h3>题目目录</h3>
+<ul><li><a href="#p1">社会财富分布实验（基尼系数）</a></li></ul>
+<p><strong>文件</strong>：Experiment.cpp（模拟 + 基尼系数 + 演示 main）、tests.cpp（对拍与边界）。</p>
+<hr>
+<span id="problem-experiment" aria-hidden="true"></span><h3 id="p1">一、Code01：社会财富分布实验</h3>
+<p><strong>题目</strong>（原 Java 顶部注释，逐字）：</p>
+<blockquote><p>一开始有100个人，每个人都有100元</p><p>在每一轮都做如下的事情：</p><p>每个人都必须拿出1元钱给除自己以外的其他人，给谁完全随机</p><p>如果某个人在这一轮的钱数为0，那么他可以不给，但是可以接收</p><p>发生很多很多轮之后，这100人的社会财富分布很均匀吗？</p></blockquote>
+<p><code>main</code> 里写死 <code>n = 100</code>、<code>t = 1000000</code>，即 1 亿次转移。</p>
+<p><strong>关键观察</strong>：这条规则里有两个「时态」必须分清——「这一轮的钱数为 0」说的是<strong>轮初</strong>，而收钱是<strong>轮内实时到账</strong>。原程序用一张 <code>hasMoney[]</code> 快照把「谁必须给」冻结在轮初，再顺序执行转移，正好对应这句话。</p>
+<p>顺带算一下期望：在<strong>所有人都有钱</strong>的阶段，其余 <code>n-1</code> 个人每个人都以 <code>1/(n-1)</code> 的概率把钱给某个人，所以每个人每轮期望收到 <code>(n-1) × 1/(n-1) = 1</code> 元，和给出的 1 元抵消，<strong>期望财富不变</strong>。一旦有人落到 0 元，他这轮只收不给，期望就开始把穷人往上拉、把富人往下拽——但拉不住，最终是长尾。分布之所以会散开，靠的是方差的累积和 0 元这条下界。</p>
+<p><strong>状态与不变量</strong>：</p>
+<table><thead><tr><th>量</th><th>含义</th></tr></thead><tbody><tr><td><code>wealth[j]</code></td><td>第 <code>j</code> 个人当前的钱数；虽然声明成 <code>double</code>，取值始终是非负整数</td></tr><tr><td><code>hasMoney[j]</code></td><td>本轮开始时的快照，<code>true</code> 表示本轮必须给出 1 元</td></tr><tr><td>全局不变量</td><td>任意时刻 <code>Σ wealth[j] = 100 * n</code>，钱只在人之间搬家</td></tr></tbody></table>
+<p><strong>关键一步</strong>：</p>
+<pre><code>// ① 每轮先快照，冻结「谁必须给」
+fill(hasMoney.begin(), hasMoney.end(), 0);
+for (int j = 0; j &lt; n; j++) if (wealth[j] &gt; 0) hasMoney[j] = 1;
+
+// ② 再按快照逐个转移；other 必须重采样到 != j
+do { other = randInt(n); } while (other == j);
+wealth[j]--; wealth[other]++;</code></pre>
+<p>①必须在②之前。如果省掉快照、直接写 <code>if (wealth[j] &gt; 0)</code>，本轮刚收到钱的人会立刻又被要求给出去，规则就变成了「钱到账即时生效」，和原题不是一回事。</p>
+<p><code>do..while</code> 也不能省：<code>randInt(n)</code> 有 <code>1/n</code> 的概率抽到自己，自己给自己 1 元虽然总额守恒，但等于白白吞掉一次转移，分布会明显偏均匀。</p>
+<p><strong>基尼系数</strong>：原作者用定义式直译，<code>O(n²)</code>，<code>n = 100</code> 只有一万次运算：</p>
+<pre><code>G = Σ_i Σ_j |wealth[i] - wealth[j]| / (2 * n * Σ wealth)</code></pre>
+<p><code>G = 0</code> 表示人人相等，<code>G = 1</code> 表示一个人拿走全部。若 <code>n</code> 很大，排序后有闭式（升序 <code>x</code>）：</p>
+<pre><code>G = 2 * Σ_{i=1..n} i * x_i / (n * Σ x) - (n + 1) / n</code></pre>
+<p>复杂度降到 <code>O(n log n)</code>。tests 里两种写法互为对拍。注意 <code>n = 1</code> 或总额为 0 时定义式是 <code>0/0</code>，原程序会得到 <code>NaN</code>；实验保证总额恒为 10000，所以不额外修。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>快照数组每轮开头必须 <code>fill(..., 0)</code>，否则上一轮的有钱人会一直「必须给」。</li><li>抽自己必须重采样，否则转移次数被吞。</li><li>钱用 <code>double</code> 可以（整数在 2⁵³ 内精确），换成 <code>float</code> 在大数值上会丢精度。</li><li>输出基尼系数不能直接 <code>cout &lt;&lt;</code>：C++ 默认 6 位有效数字，Java 的 <code>Double.toString</code> 是最短往返表示，本文件用 <code>setprecision(15)</code> 对齐。</li><li><code>randInt</code> 用 <code>rng() % n</code> 有微小模偏差，<code>n = 100</code> 下可忽略；要严格均匀应换 <code>uniform_int_distribution</code>。</li></ul>
+<p><strong>自测</strong>：</p>
+<pre><code>输入：无（main 写死 n=100, t=1000000）
+输出（末尾）：最穷 4，最富 634，基尼系数 0.494008</code></pre>
+<p>（本次已运行。）能抓到两类错：把快照写成实时判断，分布会偏均匀（基尼明显低于 0.49）；漏掉 <code>other != j</code> 的重采样，同样会把分布压平。</p>
+<p><strong>复杂度</strong>：时间 <code>O(t·n)</code>，<code>10⁶ × 100 = 10⁸</code> 次转移，另加一次 <code>O(n²)</code> 的基尼计算；空间 <code>O(n)</code>。本次 <code>-O2</code> 下模拟部分实测约 0.8 s（tests 内计时 797.5 ms），演示 main 整个进程约 1.3 s。</p>
+<p><strong>结果怎么读</strong>：0.494008 已经贴着「0.5 就意味着贫富差距非常大」那条线。起点人人相等、规则人人相同，说明分化不是起点造成的，而是固定额度随机转移 + 不能透支这两条结构性因素造成的。<strong>待核实</strong>：这个模型长期收敛到指数型分布、基尼趋近 0.5 的说法，本集只做了实验，没有给严格推导。</p>
+<h3>Java 与 C++ 的差异（只列会影响写错的）</h3>
+<table><thead><tr><th>点</th><th>说明</th></tr></thead><tbody><tr><td>数组</td><td><code>double[]</code> → <code>vector&lt;double&gt;</code>；<code>boolean[]</code> → <code>vector&lt;char&gt;</code>，避开 <code>vector&lt;bool&gt;</code> 的代理引用</td></tr><tr><td>批量操作</td><td><code>Arrays.fill</code> / <code>Arrays.sort</code> → <code>fill</code> / <code>sort</code></td></tr><tr><td>随机源</td><td><code>Math.random()</code> → <code>mt19937_64</code> + <code>setSeed</code>，默认种子固定，结果可复现、可对拍</td></tr><tr><td>浮点绝对值</td><td><code>Math.abs(double)</code> → <code>fabs</code></td></tr><tr><td>输出精度</td><td>Java 的 <code>&quot;&quot; + double</code> 是最短往返表示；C++ 默认 6 位有效数字，必须 <code>setprecision</code></td></tr><tr><td>可测试性改造</td><td>把「每人 100 元」提成参数，新增 <code>runExperimentFrom(初始财富, 轮数)</code>；规则本体一行没改，只是让测试能注入「有人已经 0 元」的局面</td></tr></tbody></table>
+<details>
+<summary>编译、自测与验证记录（点开）</summary>
+<ul><li>编译：<code>g++ -std=c++17 -O2 -Wall</code> 分别编译 <code>Experiment.cpp</code> 与 <code>tests.cpp</code>，均 0 error、0 warning。</li><li>demo main 本次实跑（默认种子 <code>20221231</code>）：100 人、1000000 轮，输出升序财富，最穷 <code>4</code>、最富 <code>634</code>、基尼系数 <code>0.494008</code>；进程整体约 1.3 s。</li><li><code>tests.cpp</code> 本次实跑输出：</li></ul>
+<pre><code>  最大边界 n=100 t=1000000 -&gt; 最穷 4，最富 634，基尼系数 0.494008，用时 797.5 ms
+all pass</code></pre>
+<ul><li>覆盖以下几类：</li><li>解析边界：100 人全相等 → 基尼 <code>&lt; 1e-15</code>；<code>n = 2/3/10/100</code> 的一人独占 → 恰为 <code>(n-1)/n</code>。</li><li>3000 组随机财富：<code>calculateGini</code>（<code>O(n²)</code>）、排序闭式、<code>long double</code> 暴力三实现相对误差 <code>&lt; 1e-9</code>，且结果落在 <code>[0,1]</code>。</li><li>单轮规则：<code>n = 2/3/5/10/37</code> 各 30 个种子，验证总额守恒、每人至多失去 1 元、恰好发生 <code>n</code> 次转移。</li><li>「0 元不给但可接收」：注入 <code>{1,0,0,0}</code> 跑 200 个种子，总额恒为 1、只有 1 元的人变 0；全 0 状态跑 3 轮仍全 0。</li><li>同种子镜像实现 300 组逐元素对拍（独立重写模拟逻辑），任何快照时机或循环边界的偏差都会立刻暴露。</li><li><code>n = 7, t = 20000</code> 的长期不变量，以及最大规模 <code>n = 100, t = 1000000</code>。</li></ul>
+</details>
+</div></div></body></html>

@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>074【必备】背包dp-分组背包、完全背包</title><style>:root{--bg:#fff;--fg:#1f2329;--mut:#8a939f;--line:#e4e7ec;--acc:#2f5bea}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f9;color:var(--fg);font:15px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.w{max-width:880px;margin:0 auto;background:var(--bg);padding:30px 34px 70px;min-height:100vh}
+nav{display:flex;gap:16px;font-size:13px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:22px;flex-wrap:wrap}
+nav a{color:var(--acc);text-decoration:none}
+nav a:hover{text-decoration:underline}
+h1{font-size:25px;margin:0 0 8px;line-height:1.4}
+h2{font-size:19px;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:20px 0 8px}
+h4{font-size:15px;margin:16px 0 6px}
+p{margin:8px 0}
+blockquote{margin:12px 0;padding:8px 16px;border-left:3px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:0 8px 8px 0}
+blockquote p{margin:4px 0}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:3px 0}
+code{background:#f1f3f6;border-radius:4px;padding:1px 5px;font-size:13px;font-family:Consolas,"Cascadia Code",monospace}
+pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0;font-size:13px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+th{background:#f8fafc}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--acc)}
+</style><link rel="stylesheet" href="../assets/katex/katex.min.css"></head><body><div class="w"><nav><a href="../路线.html#l074">← 学习路线</a> <a href="class073.html">← 上一集</a> <a href="class075.html">下一集 →</a></nav><div class="content">
+<h2>074【必备】背包dp-分组背包、完全背包</h2>
+<blockquote><p>视频：<a href="https://www.bilibili.com/video/BV1UM411f7YL">算法讲解074（B站 · 左程云）</a></p></blockquote>
+<blockquote><p><strong>适用范围</strong>：A · 考研机试 / 蓝桥 B 组省赛 — 一维到三维 DP、子数组累加和、LIS、背包，机试核心</p></blockquote>
+<p><strong>本集解决什么</strong>：在 01 背包上再补两种模型——<strong>分组背包</strong>（同组最多挑一件）和<strong>完全背包</strong>（每件可挑无限次），然后把「分组」搬到 LeetCode 的栈取硬币、把「完全」搬到买干草，中间夹两道字符串匹配（正则、通配符），说明它们本质也是「按位置填表的二维 DP」。</p>
+<p><strong>先学什么</strong>：PPT 列的前置是「讲解067、讲解068 - 二维动态规划及其空间压缩技巧」和「讲解073 - 01背包、有依赖的背包」，另外注明「【必备】课程的动态规划大专题从讲解066开始，建议从头开始学习会比较系统」。01 背包的内层方向没搞清之前，本集的「完全背包为什么正序」一定会记混，先回看 <a href="../notes/class073.html">073 01背包、有依赖的背包</a>。</p>
+<h3>题目目录</h3>
+<ul><li><a href="#p1">Code01 分组背包（P1757 通天之分组背包）</a></li><li><a href="#p2">Code02 从栈中取出 K 个硬币的最大面值和（LeetCode 2218）</a></li><li><a href="#p3">Code03 完全背包（P1616 疯狂的采药）</a></li><li><a href="#p4">Code04 正则表达式匹配（LeetCode 10）</a></li><li><a href="#p5">Code05 通配符匹配（LeetCode 44）</a></li><li><a href="#p6">Code06 购买足量干草的最小花费（USACO Buying Hay / P2918）</a></li></ul>
+<p><strong>文件</strong>：Code01_PartitionedKnapsack.cpp、Code02_MaximumValueOfKcoinsFromPiles.cpp、Code03_UnboundedKnapsack.cpp、Code04_RegularExpressionMatching.cpp、Code05_WildcardMatching.cpp、Code06_BuyingHayMinimumCost.cpp、tests.cpp</p>
+<hr>
+<span id="problem-code01_partitionedknapsack" aria-hidden="true"></span><h3 id="p1">一、Code01：分组背包（P1757）</h3>
+<p><strong>关键观察</strong>：同组只能选一件，所以「组」是决策单位：外层枚举组，内层枚举容量，最里层枚举组内的每一件。组与组之间是 01 关系（每组至多贡献一件），所以容量必须倒序；而组内多件共用同一行的旧值，只是互相取 <code>max</code>，<strong>不会升阶</strong>——复杂度还是 <code>O(物品数 × 容量)</code>，这也是 PPT 那句「时间复杂度不会升阶」的意思。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>for (int j = m; j &gt;= 0; j--) {
+    for (int k = start; k &lt; end; k++) {
+        if (j - arr[k][0] &gt;= 0)
+            dp[j] = max(dp[j], arr[k][1] + dp[j - arr[k][0]]);
+    }
+}</code></pre>
+<p><strong>边界与易错</strong>：<code>j</code> 的循环必须在组内物品循环的<strong>外面</strong>；写反（先枚举物品再枚举容量且都倒序）就变成「同组可以拿多件」的普通 01 背包，答案偏大且不报错；容量下界写 0 而不是某件物品的花费，因为组内每件花费不同，装不下的判断放在里层；<code>teams</code> 靠「相邻两组组号不同」来数，前提是物品已按组号排好——Java 的 <code>Arrays.sort</code> 对对象数组是稳定排序，C++ 用 <code>stable_sort</code> 排下标再回填，避免同组顺序被打乱（同组顺序其实不影响答案，但保持和原版一致）。</p>
+<p><strong>自测</strong>：P1757 样例 <code>10 6 / 1 2 1 / 3 4 1 / 2 3 2 / 4 5 2 / 5 6 3 / 6 7 3</code> → <code>13</code>（取第 2 组的 4 元 5 价值 + 第 3 组的 6 元 7 价值，共 10 元）。本次已运行；能抓「同组拿多件」和「组号排序漏了」两类错。</p>
+<p><strong>复杂度</strong>：时间 <code>O(n·m)</code>（常数是组内件数），空间二维 <code>O(组数·m)</code>、压缩后 <code>O(m)</code>。</p>
+<hr>
+<span id="problem-code02_maximumvalueofkcoinsfrompiles" aria-hidden="true"></span><h3 id="p2">二、Code02：从栈中取出 K 个硬币的最大面值和（LeetCode 2218）</h3>
+<p><strong>关键观察</strong>：每个栈只能从栈顶往下<strong>连续</strong>取，所以「第 i 个栈取 k 枚」的收益就是它的前缀和 <code>preSum[k]</code>。把每个栈看成一个组，组内「取 0..len 枚」互斥，于是它就是分组背包：一共恰好取 <code>m</code> 枚硬币，求最大面值和。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>for (int j = m; j &gt; 0; j--) {
+    for (int k = 1; k &lt;= min(t, j); k++) {
+        dp[j] = max(dp[j], dp[j - k] + preSum[k]);
+    }
+}</code></pre>
+<p><strong>边界与易错</strong>：每个栈最多只能取 <code>min(len, m)</code> 枚，前缀和也只算到 <code>t = min(team.size(), m)</code>，多算会浪费还可能越界；<code>k</code> 从 1 开始（<code>k = 0</code> 对应 <code>dp[j]</code> 本身，不用写）；<code>j</code> 从 <code>m</code> 倒序到 1，<code>dp[0]</code> 恒为 0；<code>j</code> 的含义是「已经取的枚数」，所以 <code>dp[m]</code> 就是恰好取 <code>m</code> 枚的答案，不需要再扫一遍；二维版 <code>maxValueOfCoins1</code> 里 <code>piles</code> 是 0 下标、DP 表是 1 下标，<code>piles[i-1]</code> 这一处别写成 <code>piles[i]</code>。</p>
+<p><strong>自测</strong>：<code>3 2 / 3 1 100 10 / 2 8 1 / 3 5 4 6</code> → <code>101</code>（第一个栈取 1 + 100 两枚，正好 2 次）。本次已运行；能抓「栈内不连续取」（会误得 100+8 之类）和「k 从 0 开始导致同一栈取多次」两类错。</p>
+<p><strong>复杂度</strong>：时间 <code>O(m · Σ min(len_i, m))</code>，空间 <code>O(m)</code>。</p>
+<hr>
+<span id="problem-code03_unboundedknapsack" aria-hidden="true"></span><h3 id="p3">三、Code03：完全背包（P1616）</h3>
+<p><strong>关键观察</strong>：每种货物可以取无限次，一维压缩后 <code>j</code> <strong>正序</strong>——算 <code>dp[j]</code> 时 <code>dp[j - cost[i]]</code> 已经是本行（含本物品）的值，等价于「在已选过本物品的基础上再加一个」。这一处正序/倒序的差别就是完全背包和 01 背包的全部区别。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>for (int i = 1; i &lt;= m; i++) {
+    for (int j = cost[i]; j &lt;= t; j++) {
+        dp[j] = max(dp[j], dp[j - cost[i]] + val[i]);
+    }
+}</code></pre>
+<p><strong>边界与易错</strong>：<code>j</code> 必须正序（倒序就退化成 01）；<code>t</code> 到 <code>10^7</code>、<code>m</code> 到 <code>10^4</code>，二维版 <code>compute1</code> 会直接爆内存（源码注释写的就是「会空间不够，导致无法通过全部测试用例」），所以 <code>main</code> 走 <code>compute2</code>；<code>dp</code> 数组是 <code>long long</code>（<code>t = 10^7</code>、价值累加会超 <code>int</code>），<code>cost/val</code> 仍是 <code>int</code>；<code>compute2</code> 开头 <code>fill(dp + 1, dp + t + 1, 0)</code>，从 1 开始清（<code>dp[0]</code> 本来就是 0，但和原版 <code>Arrays.fill(dp, 1, t+1, 0)</code> 对齐）；<code>compute1</code> 里二维表是 <code>int</code>、返回值是 <code>long long</code>，只在小数据下用过，别拿它做大数验证。</p>
+<p><strong>自测</strong>：P1616 样例 <code>70 3 / 71 100 / 69 1 / 1 2</code> → <code>140</code>（前两件装不下，第三件 1 元 2 价值可以拿 70 个）。本次已运行；若把内层写成倒序会得到 <code>3</code>，一眼能看出来。</p>
+<p><strong>复杂度</strong>：时间 <code>O(m·t)</code>，空间 <code>O(t)</code>；二维版 <code>O(m·t)</code> 空间（本集会 MLE）。</p>
+<hr>
+<span id="problem-code04_regularexpressionmatching" aria-hidden="true"></span><h3 id="p4">四、Code04：正则表达式匹配（LeetCode 10）</h3>
+<p><strong>关键观察</strong>：<code>p</code> 里的 <code>*</code> 永远修饰它前一个字符，所以决策时永远往后看一位：<code>p[j+1]</code> 不是 <code>*</code> 时只有「单字符匹配」一种走法；是 <code>*</code> 时有两种——<strong>用 0 次</strong>（跳过 <code>x*</code>，即 <code>dp[i][j+2]</code>）或<strong>再用一次</strong>（<code>s</code> 前进一位，<code>dp[i+1][j]</code>）。从 <code>(n, m)</code> 往 <code>(0, 0)</code> 倒着填表。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>if (j + 1 == m || p[j + 1] != '*') {
+    dp[i][j] = (s[i] == p[j] || p[j] == '.') &amp;&amp; dp[i + 1][j + 1];
+} else {
+    dp[i][j] = dp[i][j + 2] || ((s[i] == p[j] || p[j] == '.') &amp;&amp; dp[i + 1][j]);
+}</code></pre>
+<p><strong>边界与易错</strong>：末行（<code>s</code> 用完了）只能靠 <code>x*</code> 消掉，所以 <code>dp[n][j] = j + 1 &lt; m &amp;&amp; p[j+1] == '*' &amp;&amp; dp[n][j+2]</code>，这个 <code>j + 1 &lt; m</code> 不能省；<code>i</code>、<code>j</code> 都必须倒序，<code>dp[i+1][j+1]</code>、<code>dp[i+1][j]</code> 才是算好的；记忆化版 <code>isMatch2</code> 用 <code>1 = true、2 = false、0 = 未算</code>，不能用 <code>bool</code> 数组（分不清「没算」和「算出来是 false」）；题目保证 <code>p</code> 不以 <code>*</code> 开头、没有相邻 <code>*</code>，上面 <code>p[j+1]</code> 的写法依赖这条。</p>
+<p><strong>自测</strong>：<code>aab</code> 对 <code>c*a*b</code> → <code>true</code>（<code>c*</code> 用 0 次，<code>a*</code> 吃掉两个 a）。本次已运行；能抓「末行没处理 <code>x*</code>」「<code>j</code> 正序」两类错。</p>
+<p><strong>复杂度</strong>：时间 <code>O(n·m)</code>，空间 <code>O(n·m)</code>（记忆化同为 <code>O(n·m)</code> 个状态）。</p>
+<hr>
+<span id="problem-code05_wildcardmatching" aria-hidden="true"></span><h3 id="p5">五、Code05：通配符匹配（LeetCode 44）</h3>
+<p><strong>关键观察</strong>：这里的 <code>*</code> 独立成符号（不修饰前一个字符），可以吃掉任意长（含 0）。所以 <code>*</code> 有两种走法：<strong>不用</strong>（<code>p</code> 前进，<code>dp[i][j+1]</code>）和<strong>吃掉一个</strong>（<code>s</code> 前进，<code>dp[i+1][j]</code>）；非 <code>*</code> 时只有单字符匹配。<code>?</code> 和 <code>.</code> 是两种题的两套符号，别混。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>if (p[j] != '*') {
+    dp[i][j] = (s[i] == p[j] || p[j] == '?') &amp;&amp; dp[i + 1][j + 1];
+} else {
+    dp[i][j] = dp[i + 1][j] || dp[i][j + 1];
+}</code></pre>
+<p><strong>边界与易错</strong>：末行（<code>s</code> 用完）时，<code>p</code> 末尾连续的 <code>*</code> 都能匹配空串：<code>for (int j = m - 1; j &gt;= 0 &amp;&amp; p[j] == '*'; j--) dp[n][j] = true;</code>——条件写在循环里，遇到非 <code>*</code> 立刻停，写成「只要有一个 <code>*</code> 就整行 true」会错；<code>i</code>、<code>j</code> 都倒序；这题贪心（双指针 + 回溯）也能过，但回溯点写错就会 TLE，DP 版是稳妥解；tests 里就是用独立写的双指针贪心当对照。</p>
+<p><strong>自测</strong>：<code>adceb</code> 对 <code>*a*b</code> → <code>true</code>（<code>*</code> 吃 <code>ad</code>，<code>*</code> 吃 <code>ce</code>）。本次已运行；能抓「末尾连续 <code>*</code> 处理错」「<code>?</code> 与 <code>.</code> 混用」两类错。</p>
+<p><strong>复杂度</strong>：时间 <code>O(n·m)</code>，空间 <code>O(n·m)</code>。</p>
+<hr>
+<span id="problem-code06_buyinghayminimumcost" aria-hidden="true"></span><h3 id="p6">六、Code06：购买足量干草的最小花费（P2918）</h3>
+<p><strong>关键观察</strong>：要求「至少 <code>h</code> 磅」，买多不罚，所以容量不能只开 <code>h</code>——最多会多买一包，超出的部分不会超过 <code>maxv = max(val[i])</code>，把容量扩到 <code>h + maxv</code> 就够，最后在 <code>dp[h..h+maxv]</code> 里取最小值。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>m = h + maxv;                                  // main 里算
+...
+for (int j = val[i]; j &lt;= m; j++)
+    if (dp[j - val[i]] != INF) dp[j] = min(dp[j], dp[j - val[i]] + cost[i]);</code></pre>
+<p><strong>边界与易错</strong>：<code>m</code> 必须是 <code>h + maxv</code>，只开 <code>h</code> 会漏掉「多买一包反而更便宜」的解；<code>dp[0] = 0</code>、其余 <code>INT_MAX</code>，转移前要判 <code>dp[j - val[i]] != INF</code>，否则 <code>INF + cost</code> 溢出成负数；<code>j</code> 正序是完全背包；最后扫 <code>j = h..m</code> 取最小，<strong>不是</strong> <code>dp[m]</code>；输入顺序是 <code>val cost</code>（先磅数后花费），读反了答案会很离谱；<code>main</code> 里每组数据前要重置 <code>maxv = 0</code>。</p>
+<p><strong>自测</strong>：P2918 样例 <code>3 100 / 50 10 / 30 15 / 20 20</code>（第一行是 <code>n h</code>，之后每行 <code>磅数 花费</code>）→ <code>20</code>（买 2 包 50 磅的，正好 100 磅只花 20 元，比 50+30+20 凑一单的 45 元便宜）。本次已运行；能抓「容量只开 h」「最后取 dp[m]」两类错。</p>
+<p><strong>复杂度</strong>：时间 <code>O(n·(h + maxv))</code>，空间 <code>O(h + maxv)</code>。</p>
+<hr>
+<h3>Java 与 C++ 的差异（只列会影响写错的）</h3>
+<table><thead><tr><th>点</th><th>说明</th></tr></thead><tbody><tr><td>类名</td><td>保留同名 <code>struct</code>；LeetCode 模式提交改 <code>Solution</code>，洛谷改 <code>Main</code></td></tr><tr><td>静态大数组</td><td><code>Math.max</code>/<code>Arrays.fill</code> 换成 <code>max</code>/<code>fill</code>；<code>t = 10^7</code> 的 <code>dp</code> 用 <code>inline static long long</code></td></tr><tr><td>二维表</td><td><code>new int[m+1][t+1]</code> 在 C++ 用 <code>vector&lt;vector&lt;int&gt;&gt;</code> 放堆上（栈放不下），Code03 的二维版因此会 MLE</td></tr><tr><td>局部 <code>dp</code> 遮蔽静态 <code>dp</code></td><td>Code01 的二维表改名 <code>table</code>（Java 允许遮蔽，C++ 也能编，但极易读错）</td></tr><tr><td>排序</td><td><code>Arrays.sort(arr, 1, n+1, cmp)</code> 对 <code>int[3]</code> 不能直接照搬，C++ 用 <code>stable_sort</code> 排下标再回填</td></tr><tr><td>记忆化标记</td><td>Code04/05 用 <code>vector&lt;vector&lt;int&gt;&gt; dp</code>，<code>1/2</code> 表示真假、<code>0</code> 表示未算，替代 Java 的「<code>boolean</code> + <code>visited</code>」或 <code>HashMap</code></td></tr><tr><td>字符处理</td><td><code>str.toCharArray()</code> → <code>vector&lt;char&gt; s(str.begin(), str.end())</code>，下标访问写法不变</td></tr><tr><td>无穷大</td><td><code>Integer.MAX_VALUE</code> → <code>INT_MAX</code>，且参与加法前必须判掉</td></tr><tr><td>读入</td><td><code>StreamTokenizer</code> 读到 EOF → <code>while (cin &gt;&gt; m &gt;&gt; n)</code>；LeetCode 模式的题在 cpp 里补了最小 <code>main</code></td></tr></tbody></table>
+<details><summary>编译、自测与验证记录（点开）</summary>
+<ul><li>编译：7 个 cpp（6 题 + tests）逐个 <code>g++ -std=c++17 -O2 -Wall</code>，<strong>0 error、0 warning</strong>。</li><li>各题 main 自测（本次实跑）：Code01 → <code>13</code>；Code02 → <code>101</code>；Code03 → <code>140</code>；Code04 <code>aab c*a*b</code> → <code>true</code>；Code05 <code>adceb *a*b</code> → <code>true</code>；Code06 → <code>20</code>。</li><li><code>tests.cpp</code>（<code>#define NO_MAIN</code> 后 include 六题）实跑输出：</li></ul>
+<pre><code>Code01 PartitionedKnapsack ok
+Code02 MaximumValueOfKcoinsFromPiles ok
+Code03 UnboundedKnapsack ok
+Code04 RegularExpressionMatching ok
+Code05 WildcardMatching ok
+Code06 BuyingHayMinimumCost ok
+all pass</code></pre>
+<ul><li>对拍方式（逐个题）：</li></ul>
+<p>  - Code01：随机数据让「二维版 / 压缩版 / 按组枚举的单独暴力」三方一致；边界测单独一组、组内一件等情形，另在 <code>m = 1000</code> 附近比二维与压缩版。</p>
+<p>  - Code02：随机数据让「二维版 / 压缩版 / 按每栈枚举取 0..len 的暴力」三方一致；边界测恰好 2000 枚、1000 个栈。</p>
+<p>  - Code03：随机小数据让「二维版 / 压缩版 / 递归暴力」三方一致；边界测 <code>t = 10^7</code> 单物品的解析解，另查大 <code>t</code> 下不溢出。</p>
+<p>  - Code04：随机生成合法 <code>p</code>，把 <code>p</code> 展开成所有可能字符串的集合做语义暴力，三版（递归 / 记忆化 / 严格 DP）全部与它一致；另单测空串、<code>.*</code>、<code>.*c</code>。</p>
+<p>  - Code05：随机生成合法 <code>p</code>，用独立写的双指针贪心做对照，三版全部一致；另单测空串对 <code>***</code>、<code>*</code> 全匹配、<code>a?c</code>。</p>
+<p>  - Code06：随机数据让「二维版 / 压缩版 / 递归暴力」三方一致；边界测 <code>h = 50000</code> 且 <code>val = cost = 1</code>（答案 50000）、<code>val = cost = 5000</code>（答案 50000），以及大随机数据答案 <code>小于 INT_MAX</code>。</p>
+</details>
+</div></div></body></html>

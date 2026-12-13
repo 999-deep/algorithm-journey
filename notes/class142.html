@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>142【扩展】负环和差分约束</title><style>:root{--bg:#fff;--fg:#1f2329;--mut:#8a939f;--line:#e4e7ec;--acc:#2f5bea}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f9;color:var(--fg);font:15px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.w{max-width:880px;margin:0 auto;background:var(--bg);padding:30px 34px 70px;min-height:100vh}
+nav{display:flex;gap:16px;font-size:13px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:22px;flex-wrap:wrap}
+nav a{color:var(--acc);text-decoration:none}
+nav a:hover{text-decoration:underline}
+h1{font-size:25px;margin:0 0 8px;line-height:1.4}
+h2{font-size:19px;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:20px 0 8px}
+h4{font-size:15px;margin:16px 0 6px}
+p{margin:8px 0}
+blockquote{margin:12px 0;padding:8px 16px;border-left:3px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:0 8px 8px 0}
+blockquote p{margin:4px 0}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:3px 0}
+code{background:#f1f3f6;border-radius:4px;padding:1px 5px;font-size:13px;font-family:Consolas,"Cascadia Code",monospace}
+pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0;font-size:13px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+th{background:#f8fafc}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--acc)}
+</style><link rel="stylesheet" href="../assets/katex/katex.min.css"></head><body><div class="w"><nav><a href="../路线.html#l142">← 学习路线</a> <a href="class141.html">← 上一集</a> <a href="class143.html">下一集 →</a></nav><div class="content">
+<h2>142【扩展】负环和差分约束</h2>
+<blockquote><p>视频：<a href="https://www.bilibili.com/video/BV1iNH9eREG3">算法讲解142（B站 · 左程云）</a></p></blockquote>
+<blockquote><p><strong>适用范围</strong>：C · ACM 省选 / 金牌 — 图论（差分约束 / SPFA 判负环），省选级，蓝桥和机试都用不到</p></blockquote>
+<p><strong>本集解决什么</strong>：把一组形如 <code>Xi - Xj &lt;= Ci</code> 的不等式变成一张图。图上「最短路三角不等式」和原不等式同构，于是<strong>给变量赋值</strong>变成<strong>跑最短路</strong>，<strong>不等式矛盾</strong>变成<strong>负环</strong>（或正环）。模板题讲两种等价建图，后面四道题分别练：三种关系的翻译、最大值/无穷远的判定、实数域的对数化 + 二分、Floyd 版偏序传递。</p>
+<p><strong>先学什么</strong>：PPT 第 1 页原话是「讲解065 - spfa算法判断负环、Floyd算法」，并补充「从讲解059到讲解065是图的基础内容章节，不熟悉的同学可以集中学习一下」。本节默认你会链式前向星、SPFA 队列写法、<code>update[]</code> 判负环和 Floyd 三重循环；059~065 的笔记页目前尚未生成，只能按 PPT 标注理解，<strong>待核实</strong>具体集号页面是否另行补建。</p>
+<h3>题目目录</h3>
+<ul><li><a href="#p1">差分约束模版（P5960）—— 两种建图</a></li><li><a href="#p2">小 K 的农场（P1993）</a></li><li><a href="#p3">布局 Layout（P4878）</a></li><li><a href="#p4">倍杀测量者（P4926）—— 两种二分</a></li><li><a href="#p5">天平（P2474）—— Floyd 版</a></li></ul>
+<p><strong>文件</strong>：本集 7 个实现文件——Code01_DifferenceConstraints1.cpp / Code01_DifferenceConstraints2.cpp（同题两版）、Code02_KsFarm.cpp、Code03_LayoutCow.cpp、Code04_Measurer1.cpp / Code04_Measurer2.cpp（同题两版）、Code05_Balance.cpp；对拍在 tests.cpp。</p>
+<hr>
+<span id="problem-code01_differenceconstraints1" aria-hidden="true"></span><h3 id="p1">一、Code01：差分约束模版（P5960）—— 两种建图</h3>
+<p><strong>关键观察</strong>：最短路松弛写的是 <code>dist[v] &lt;= dist[u] + w</code>，把 <code>dist[]</code> 直接当成变量 <code>X[]</code>，这条式子就是 <code>Xv - Xu &lt;= w</code>。所以约束 <code>Xi - Xj &lt;= Ci</code> 对应一条 <strong><code>j -&gt; i</code>、权 <code>Ci</code></strong> 的边。所有边都松弛到不动时，得到的 <code>dist[]</code> 就满足全部不等式；而如果图里有负环，绕着环转一圈会让 <code>dist</code> 无限变小，对应不等式互相矛盾。</p>
+<p>第二种写法把同一个不等式看成 <code>Xj - Xi &gt;= -Ci</code>，用最长路松弛 <code>dist[v] &gt;= dist[u] + w</code>，对应一条 <strong><code>i -&gt; j</code>、权 <code>-Ci</code></strong> 的边。此时矛盾表现为「无限增加的正环」。两种写法解出的数值可以不同，但可行性结论必须一致。</p>
+<p><strong>状态与不变量</strong>：<code>dist[i]</code> 是当前从超级源点 0 到 i 的最短路（形式 1）或最长路（形式 2）。0 号点向每个变量连一条权 0 的边，保证全图连通、每个点都有有限初值——这一步等价于「给所有变量一个公共的自由基准」，不引入额外约束。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>// 形式 1：Xi - Xj &lt;= Ci  -&gt;  j -&gt; i 权 Ci
+addEdge(v, u, w);
+if (dist[v] &gt; dist[u] + w) { ... }     // 最短路
+
+// 形式 2：Xi - Xj &lt;= Ci  -&gt;  i -&gt; j 权 -Ci
+addEdge(u, v, -w);
+if (dist[v] &lt; dist[u] + w) { ... }     // 最长路</code></pre>
+<p>判环统一用「入队次数」：</p>
+<pre><code>if (++update[v] &gt; n) return true;      // 有环</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ol><li><code>update[v] &gt; n</code> 里的 <code>n</code> 是<strong>变量个数</strong>，不含 0 号超级源点。写成 <code>&gt; n + 1</code> 会漏判。</li><li>形式 1 的 <code>dist</code> 初值是 <code>INT_MAX</code>，形式 2 是 <code>INT_MIN</code>；只有队列里的点才会被松弛，所以不会出现 <code>INT_MAX + w</code> 溢出，但初始化必须按方向来。</li><li><code>update[s] = 1</code> 要记得给源点置初值，否则源点自己第一次入队就被算成 0 次。</li><li>输出的是「一组解」，不是唯一解；形式 1 输出可能全为负，形式 2 可能全为正，都合法。</li><li>队列数组按最坏入队次数开（<code>5×10^6</code>），开小了在稠密矛盾图上会越界。</li><li>超级源点的边权必须是 0，不能省；不连超级源点时孤立分量的 <code>dist</code> 是无穷，输出非法。</li></ol>
+<p><strong>自测</strong>：</p>
+<p>矛盾数据：</p>
+<pre><code>3 3
+1 2 0
+2 3 0
+3 1 -1</code></pre>
+<p>两版都应输出 <code>NO</code>（本次已运行）。三条不等式相加得 <code>0 &lt;= -1</code>，必矛盾；漏判负环时程序会硬输出一组数。</p>
+<p>可行数据：</p>
+<pre><code>3 2
+1 2 -5
+2 3 0</code></pre>
+<p>形式 1 输出 <code>-5 0 0</code>，形式 2 输出 <code>0 5 5</code>（本次已运行）。两个答案都满足 <code>X1 - X2 &lt;= -5</code>、<code>X2 - X3 &lt;= 0</code>，正好说明「解不唯一」。</p>
+<p><strong>复杂度</strong>：SPFA 最坏 <code>O(nm)</code>，<code>n, m &lt;= 5×10^3</code>；空间 <code>O(n + m)</code>。</p>
+<span id="problem-code02_ksfarm" aria-hidden="true"></span><h3 id="p2">二、Code02：小 K 的农场（P1993）</h3>
+<p><strong>关键观察</strong>：三种关系先统一成 <code>Xa - Xb &lt;= c</code> 的标准形，再套模板：</p>
+<table><thead><tr><th>输入</th><th>原意</th><th>变形</th><th>连边</th></tr></thead><tbody><tr><td><code>1 a b c</code></td><td>a 比 b 至少多 c</td><td><code>Xb - Xa &lt;= -c</code></td><td><code>a -&gt; b</code>，权 <code>-c</code></td></tr><tr><td><code>2 a b c</code></td><td>a 比 b 至多多 c</td><td><code>Xa - Xb &lt;= c</code></td><td><code>b -&gt; a</code>，权 <code>c</code></td></tr><tr><td><code>3 a b</code></td><td>一样多</td><td>两个方向都 <code>&lt;= 0</code></td><td><code>a -&gt; b</code> 权 0、<code>b -&gt; a</code> 权 0</td></tr></tbody></table>
+<p>这题只问有没有矛盾，不要求输出解，所以 <code>dist[]</code> 只用来驱动松弛。</p>
+<p><strong>关键一步</strong>：类型 1 的边方向最容易写反——「至少多 c」是下界，取负之后变成上界，边要从 a 指向 b：</p>
+<pre><code>if (type == 1)      addEdge(u, v, -w);
+else if (type == 2) addEdge(v, u, w);
+else { addEdge(u, v, 0); addEdge(v, u, 0); }</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ol><li>类型 1 写反成 <code>addEdge(v, u, -w)</code> 会把「至少」变成「至多」，结论直接反。</li><li>类型 3 必须连<strong>两条</strong> 0 边，只连一条只保证一个方向。</li><li>输出是 <code>No</code> / <code>Yes</code>（首字母大写、其余小写），和 P5960 的 <code>NO</code> 不一样。</li><li><code>c</code> 恒正，不用考虑负权输入；但 <code>-c</code> 是负权边，只能用 SPFA / Bellman-Ford，不能 Dijkstra。</li><li>多组数据不存在，静态数组不用清；超级源点仍要连。</li></ol>
+<p><strong>自测</strong>：</p>
+<pre><code>3 3
+1 1 2 5
+2 1 2 4
+3 1 3</code></pre>
+<p>应输出 <code>No</code>（本次已运行）：<code>X1 - X2 &gt;= 5</code> 与 <code>X1 - X2 &lt;= 4</code> 直接打架。</p>
+<pre><code>3 2
+1 1 2 5
+2 1 3 2</code></pre>
+<p>应输出 <code>Yes</code>（本次已运行）。</p>
+<p><strong>复杂度</strong>：SPFA 最坏 <code>O(nm)</code>，<code>n, m &lt;= 5×10^3</code>；空间 <code>O(n + m)</code>。</p>
+<span id="problem-code03_layoutcow" aria-hidden="true"></span><h3 id="p3">三、Code03：布局 Layout（P4878）</h3>
+<p><strong>关键观察</strong>：奶牛按编号从左到右站，位置 <code>d[1] &lt;= d[2] &lt;= ... &lt;= d[n]</code>，距离就是位置差。三类约束：</p>
+<ul><li>好友 <code>u v w</code>：<code>d[v] - d[u] &lt;= w</code> → <code>u -&gt; v</code> 权 <code>w</code>；</li><li>情敌 <code>u v w</code>：<code>d[v] - d[u] &gt;= w</code> → <code>d[u] - d[v] &lt;= -w</code> → <code>v -&gt; u</code> 权 <code>-w</code>；</li><li>相邻有序：<code>d[i] &lt;= d[i+1]</code> → <code>i+1 -&gt; i</code> 权 0。</li></ul>
+<p>先带超级源点跑一次 <code>spfa(0)</code> 判负环：有负环输出 <code>-1</code>。没有负环再从 1 号点跑 <code>spfa(1)</code>：<code>d[n]</code> 不可达说明 n 号不受任何上界约束，距离可以无穷远，输出 <code>-2</code>；否则 <code>d[n]</code> 就是最大距离。</p>
+<p><strong>为什么 <code>dist[n]</code> 是最大值</strong>：从 1 到 n 的每条路径都是把一串上界不等式相加，得到的 <code>d[n] &lt;= 路径长度</code> 必然成立，所以最短路是<strong>所有上界中最紧的那个</strong>；而最短路距离本身满足全部三角不等式，是一组可行解，因此这个上界能被取到。</p>
+<p><strong>关键一步</strong>：那组 <code>i+1 -&gt; i</code> 权 0 的边不能省。没有它，相邻奶牛之间没有任何约束，<code>n</code> 号可以无限往右挪，答案永远是 <code>-2</code>。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li><code>-1</code> 优先于 <code>-2</code>：必须先判负环，再判不可达。</li><li>判不可达用 <code>dist[n] == INT_MAX</code>，不要用 <code>&gt;= INF</code> 之类的浮点写法。</li><li>第二遍 <code>spfa(1)</code> 会重置 <code>dist/update/enter</code>，但<strong>不会</strong>重置图，<code>head</code> 和边表沿用第一遍，正确。</li><li>情敌关系的边是 <code>v -&gt; u</code> 权 <code>-w</code>，方向和好友相反。</li><li>队列按 <code>10^6</code> 开，n 只有 1000，够用。</li><li>输入保证 <code>u &lt; v</code>，不用自己交换。</li></ol>
+<p><strong>自测</strong>：</p>
+<pre><code>4 2 1
+1 3 10
+2 4 20
+2 3 3</code></pre>
+<p>应输出 <code>27</code>（本次已运行，洛谷样例）：<code>d3-d1&lt;=10</code>、<code>d4-d2&lt;=20</code>、<code>d3-d2&gt;=3</code>，最紧的上界组合给出 <code>d4 = 27</code>。</p>
+<pre><code>2 0 0</code></pre>
+<p>应输出 <code>-2</code>（本次已运行），两头牛之间没有任何约束。</p>
+<pre><code>2 1 1
+1 2 1
+1 2 3</code></pre>
+<p>应输出 <code>-1</code>（本次已运行），<code>d2-d1 &lt;= 1</code> 与 <code>&gt;= 3</code> 矛盾。</p>
+<p><strong>复杂度</strong>：两遍 SPFA，最坏 <code>O(nm)</code>，<code>n &lt;= 1000</code>、<code>m &lt;= 2×10^4</code>；空间 <code>O(n + m)</code>。</p>
+<span id="problem-code04_measurer1" aria-hidden="true"></span><h3 id="p4">四、Code04：倍杀测量者（P4926）—— 两种二分</h3>
+<p><strong>关键观察</strong>：分数是正实数，条件全是乘法，取对数就变成加减，正好是差分约束。先把「没人穿女装」写成一组 <code>ln s_u - ln s_v</code> 的不等式；这组不等式<strong>有解 = 没人穿</strong>，<strong>无解（负环）= 有人穿</strong>。于是判定「当前 ans 下有没有人穿」就是跑一次 SPFA 判负环。</p>
+<p>两条誓言翻译成「不穿」的条件：</p>
+<table><thead><tr><th>誓言</th><th>穿的条件</th><th>不穿（建边依据）</th><th>边</th></tr></thead><tbody><tr><td><code>1 u v k</code></td><td><code>s_u &lt; (k-ans) s_v</code></td><td><code>s_u &gt;= (k-ans) s_v</code></td><td><code>u -&gt; v</code>，权 <code>-ln(k-ans)</code></td></tr><tr><td><code>2 u v k</code></td><td><code>s_v &gt;= (k+ans) s_u</code></td><td><code>s_v &lt; (k+ans) s_u</code></td><td><code>u -&gt; v</code>，权 <code>ln(k+ans-sml)</code></td></tr></tbody></table>
+<p>已知得分 <code>s[u] = w</code> 用两条边夹成等式：<code>n+1 -&gt; u</code> 权 <code>ln w</code>、<code>u -&gt; n+1</code> 权 <code>-ln w</code>。</p>
+<p><strong>为什么能二分</strong>：<code>ans</code> 变大时，<code>k-ans</code> 变小、<code>-ln(k-ans)</code> 变大；<code>k+ans</code> 变大、<code>ln(k+ans)</code> 也变大。所有誓言边的权都单调变大，负环只会更难出现，「有人穿」这个判定从真变假，是单调的。于是二分最大的 <code>ans</code>。</p>
+<p><strong>状态与不变量</strong>：图里有两套超级源点。0 号只负责连通（向每个选手连 0 权边），<code>n+1</code> 号只负责已知得分的等式。<strong>两者必须分开</strong>：合并会让 0 号把「得分基准」传播到所有选手，凭空多出约束。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>if (vow[i][0] == 1) {
+    if (-limit + vow[i][3] &gt;= 0)                 // k-ans &lt; 0 时不穿条件恒真，不建边
+        addEdge(u, v, -log(-limit + vow[i][3]));
+} else {
+    addEdge(u, v, log(limit + vow[i][3] - sml)); // 严格小于，减一个精度当 &lt;=
+}
+...
+for (int i = 1; i &lt;= m2; i++) {
+    addEdge(n + 1, score[i][0],  log(score[i][1]));
+    addEdge(score[i][0], n + 1, -log(score[i][1]));
+}</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ol><li>类型 1 必须先判 <code>k - ans &gt;= 0</code>。直接 <code>log(负数)</code> 会得到 <code>nan</code>，SPFA 的比较全部失效。</li><li>类型 2 的不穿条件是<strong>严格小于</strong>，减 <code>sml = 1e-6</code> 把它变成 <code>&lt;=</code>；不减会在边界上多判出「有人穿」。</li><li><code>dist</code> 初值 <code>INF = 1e10</code>，比较用 <code>&gt;</code>；浮点负环判定靠 <code>update[v] &gt; n + 1</code>（0 和 n+1 两个源点都在图里）。</li><li>两个超级源点不能合并。</li><li>答案输出保留 4 位小数；<code>compute()</code> 返回 0 表示「不干预也没人穿」，主函数打印 <code>-1</code>。</li><li>二分的两种写法：Measurer1 用 <code>while (r - l &gt;= sml)</code> + 成功时 <code>l = m + sml</code>；Measurer2 固定迭代 60 次、成功时 <code>l = m</code>。60 次足够把 <code>1e10</code> 的区间压到 <code>1e-8</code> 以下。</li><li>边数上限：一次 <code>check</code> 最多 <code>n + m1 + 2*m2 = 4000</code> 条边，原 Java 的 <code>MAXM = 3001</code> 在全满数据下会越界；C++ 版已扩到 <code>4005</code>。这是移植时的<strong>必要修正</strong>，不是算法改动。</li><li>Measurer1 和 Measurer2 在类型 2 的边权上差一个 <code>sml</code>，结果在 <code>1e-6</code> 内一致，对拍时用 <code>2e-3</code> 容差。</li></ol>
+<p><strong>自测</strong>：</p>
+<pre><code>2 1 2
+1 1 2 2
+1 10
+2 100</code></pre>
+<p>两版都应输出 <code>1.9000</code>（本次已运行）。手算：1 号 10 分、2 号 100 分，穿的条件 <code>10 &lt; 100(2-ans)</code>，即 <code>ans &lt; 1.9</code>，最大值 1.9。</p>
+<pre><code>2 1 2
+1 1 2 2
+1 100
+2 10</code></pre>
+<p>应输出 <code>-1</code>（本次已运行）：1 号已经 10 倍杀 2 号，不干预也没人穿。</p>
+<p><strong>复杂度</strong>：每次 <code>check</code> 一次 SPFA，最坏 <code>O(nm)</code>；二分约 54 次（Measurer1）或 60 次（Measurer2）；<code>n, m &lt;= 1000</code>，总可过。</p>
+<span id="problem-code05_balance" aria-hidden="true"></span><h3 id="p5">五、Code05：天平（P2474）—— Floyd 版</h3>
+<p><strong>关键观察</strong>：砝码重量只有 1、2、3 克，所以任意两个砝码的差 <code>w[i] - w[j]</code> 只可能落在 <code>[-2, 2]</code>。把矩阵里的关系翻译成这个差值的<strong>上下界</strong>，再用 Floyd 做传递闭包，就能得到每对砝码差的精确范围。最后枚举右边的两个砝码，用区间比较判断「一定左重 / 一定相等 / 一定右重」。</p>
+<p><strong>状态与不变量</strong>：<code>dmin[i][j]</code> / <code>dmax[i][j]</code> 是 <code>w[i] - w[j]</code> 的下界和上界。初始：</p>
+<table><thead><tr><th>关系</th><th><code>dmin</code></th><th><code>dmax</code></th></tr></thead><tbody><tr><td><code>=</code></td><td>0</td><td>0</td></tr><tr><td><code>+</code>（i 比 j 重）</td><td>1</td><td>2</td></tr><tr><td><code>-</code>（i 比 j 轻）</td><td>-2</td><td>-1</td></tr><tr><td><code>?</code></td><td>-2</td><td>2</td></tr><tr><td>对角</td><td>0</td><td>0</td></tr></tbody></table>
+<p><strong>关键一步</strong>：Floyd 把「i 与 j 的差」拆成「i 与 k 的差 + k 与 j 的差」，下界取最大、上界取最小：</p>
+<pre><code>dmin[i][j] = max(dmin[i][j], dmin[i][k] + dmin[k][j]);
+dmax[i][j] = min(dmax[i][j], dmax[i][k] + dmax[k][j]);</code></pre>
+<p>统计时对每对 <code>i &gt; j</code>（排除 a、b）：</p>
+<ul><li>一定左重：<code>dmin[a][i] &gt; dmax[j][b]</code> 或 <code>dmin[a][j] &gt; dmax[i][b]</code>；</li><li>一定右重：<code>dmax[a][i] &lt; dmin[j][b]</code> 或 <code>dmax[a][j] &lt; dmin[i][b]</code>；</li><li>一定相等：<code>dmin == dmax</code> 且两边的差相等（两条对称的写法各判一次）。</li></ul>
+<p><strong>边界与易错</strong>：</p>
+<ol><li><code>?</code> 的范围是 <code>[-2, 2]</code>（重量只到 3），不是无穷；写成 <code>[-3, 3]</code> 会放过本不可能的差。</li><li>对角必须显式置 0，否则 <code>?</code> 会把 <code>dmin[i][i]</code> 留成 -2。</li><li>枚举的是无序对，<code>j &lt; i</code>；<code>ans1/ans2/ans3</code> 都是方案数，不是重量。</li><li>a、b 本身不能选到右边，<code>i != a &amp;&amp; i != b &amp;&amp; j != a &amp;&amp; j != b</code> 四个都要判。</li><li>相等要求<strong>两个差都确定</strong>且数值相同；只判一个方向会把「可能相等」算进来。</li><li>输入矩阵按行读字符串，<code>s[i][j]</code> 从 1 开始存，读入时 <code>line[j-1]</code>。</li></ol>
+<p><strong>自测</strong>：</p>
+<pre><code>6 2 5
+?+????
+-?+???
+?-????
+????+?
+???-?+
+????-?</code></pre>
+<p>应输出 <code>1 4 1</code>（本次已运行，洛谷样例）。</p>
+<pre><code>4 1 2
+====
+====
+====
+====</code></pre>
+<p>应输出 <code>0 1 0</code>（本次已运行）：排除 1、2 后只剩 (3,4) 一对，重量全相等，一定平衡。</p>
+<p><strong>复杂度</strong>：Floyd <code>O(n^3)</code>，<code>n &lt;= 50</code>，约 <code>1.25×10^5</code> 次；统计 <code>O(n^2)</code>；空间 <code>O(n^2)</code>。</p>
+<h3>Java 与 C++ 的差异（只列会影响写错的）</h3>
+<table><thead><tr><th>点</th><th>说明</th></tr></thead><tbody><tr><td>类名</td><td><code>public class CodeXX</code> 改 <code>struct CodeXX</code>，提交时统一改 <code>Main</code></td></tr><tr><td>静态数组</td><td><code>inline static int head[MAXN]</code>，C++17 免类外定义；多文件 include 时每个 <code>struct</code> 一个命名空间，不会重名</td></tr><tr><td>二维数组</td><td><code>vow[MAXN][4]</code>、<code>dmin[MAXN][MAXN]</code> 原样保留，1-based</td></tr><tr><td><code>Arrays.fill(a, 0, n+1, v)</code></td><td>换成 <code>fill(a, a + n + 1, v)</code>；注意结束指针是 <code>a + n + 1</code></td></tr><tr><td><code>Integer.MAX_VALUE</code></td><td>用 <code>INT_MAX</code>；最长路版用 <code>INT_MIN</code></td></tr><tr><td>队列</td><td>手写数组 + <code>h/t</code> 指针，和 Java 完全一致；不要换 <code>std::queue</code>，否则 <code>update</code> 判环的入队语义要重写</td></tr><tr><td>浮点</td><td><code>double</code> + <code>log</code>；<code>Math.log</code> → <code>log</code>，<code>Math.abs</code> → <code>fabs</code></td></tr><tr><td>输出</td><td>Java 的 <code>println(double)</code> 是最短表示，C++ 版按题面要求 <code>fixed &lt;&lt; setprecision(4)</code></td></tr><tr><td>边数上限</td><td>倍杀测量者的 <code>MAXM</code> 从 3001 扩到 4005，全满数据才不越界</td></tr></tbody></table>
+<p>数据范围：P5960 <code>n, m &lt;= 5×10^3</code>、<code>|Ci| &lt;= 10^4</code>；P1993 <code>n, m &lt;= 5×10^3</code>、<code>c &lt;= 5×10^3</code>；P4878 <code>n &lt;= 1000</code>、<code>m1, m2 &lt;= 10^4</code>；P4926 <code>n, m1, m2 &lt;= 1000</code>、<code>k &lt;= 10</code>、<code>w &lt;= 10^9</code>；P2474 <code>n &lt;= 50</code>。</p>
+<details>
+<summary>编译、自测与验证记录（点开）</summary>
+<ul><li>编译：7 个实现文件逐个 <code>g++ -std=c++17 -O2 -Wall</code>，全部 0 error、0 warning；<code>tests.cpp</code> 加 <code>-Wl,--stack,268435456</code> 后同样 0 error、0 warning。</li><li>demo main 本次实跑：</li></ul>
+<p>  - Code01 矛盾数据 <code>3 3 / 1 2 0 / 2 3 0 / 3 1 -1</code> → 两版都 <code>NO</code>；可行数据 <code>3 2 / 1 2 -5 / 2 3 0</code> → 形式 1 <code>-5 0 0</code>、形式 2 <code>0 5 5</code>；</p>
+<p>  - Code02 矛盾 → <code>No</code>，可行 → <code>Yes</code>；</p>
+<p>  - Code03 洛谷样例 → <code>27</code>；<code>2 0 0</code> → <code>-2</code>；矛盾 → <code>-1</code>；</p>
+<p>  - Code04 样例 → 两版都 <code>1.9000</code>；无人穿 → <code>-1</code>；</p>
+<p>  - Code05 洛谷样例 → <code>1 4 1</code>；全 <code>=</code> 四枚、a=1 b=2 → <code>0 1 0</code>。</p>
+<ul><li><code>tests.cpp</code> 本次实跑输出：<code>all pass  (19668 checks)</code>。</li><li>对拍覆盖：Code01 两版互相对拍 + 独立 Bellman-Ford 判可行 + 小数据全枚举；Code02 vs Bellman-Ford + 全枚举；Code03 vs Bellman-Ford + 全枚举位置 + 洛谷样例；Code04 两种二分互相对拍 + 手算样例；Code05 vs <code>3^n</code> 全枚举 + 洛谷样例；另有 <code>n = m = 5000</code>、<code>n = 1000</code>、<code>n = 50</code> 的最大数据边界。</li><li>待核实：PPT 前置 059~065 的笔记页不存在；P4926 的原 Java <code>MAXM = 3001</code> 在全满数据下越界，C++ 版扩到 4005（属移植修正）。</li></ul>
+</details>
+</div></div></body></html>

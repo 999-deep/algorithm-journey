@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>209【挺难】费用流算法和模版题目</title><style>:root{--bg:#fff;--fg:#1f2329;--mut:#8a939f;--line:#e4e7ec;--acc:#2f5bea}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f9;color:var(--fg);font:15px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.w{max-width:880px;margin:0 auto;background:var(--bg);padding:30px 34px 70px;min-height:100vh}
+nav{display:flex;gap:16px;font-size:13px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:22px;flex-wrap:wrap}
+nav a{color:var(--acc);text-decoration:none}
+nav a:hover{text-decoration:underline}
+h1{font-size:25px;margin:0 0 8px;line-height:1.4}
+h2{font-size:19px;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:20px 0 8px}
+h4{font-size:15px;margin:16px 0 6px}
+p{margin:8px 0}
+blockquote{margin:12px 0;padding:8px 16px;border-left:3px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:0 8px 8px 0}
+blockquote p{margin:4px 0}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:3px 0}
+code{background:#f1f3f6;border-radius:4px;padding:1px 5px;font-size:13px;font-family:Consolas,"Cascadia Code",monospace}
+pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0;font-size:13px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+th{background:#f8fafc}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--acc)}
+</style><link rel="stylesheet" href="../assets/katex/katex.min.css"></head><body><div class="w"><nav><a href="../路线.html#l209">← 学习路线</a> <a href="class208.html">← 上一集</a> <a href="class210.html">下一集 →</a></nav><div class="content">
+<h2>209【挺难】费用流算法和模版题目</h2>
+<blockquote><p>视频：<a href="https://www.bilibili.com/video/BV1NEsh6ZEb2">算法讲解209（B站 · 左程云）</a></p></blockquote>
+<blockquote><p><strong>适用范围</strong>：C · ACM 省选 / 金牌 — 算法竞赛高级专题，ACM 金牌/省选，对机试和蓝桥没有加成</p></blockquote>
+<p><strong>本集解决什么</strong>：最大流只回答「能推多少」，费用流再追问一句「推这些流最少花多少」。做法是 SSP（Successive Shortest Path，逐次最短路增广）：每一轮在<strong>残量网络</strong>里按单位费用找一条从 s 到 t 的最短路当增广路，沿它推流，推到推不动为止。本集先给两份模版——SPFA 版好写、能顺带判负环，代价是每轮 O(nm)；势能 Dijkstra 版是主流写法，一轮 O(m log m)。后面四道题是同一份模版的四种用法：费用取反求最大、拆点限次、容量 1 后逐轮记录答案。</p>
+<p><strong>先学什么</strong>：费用流的门槛不在费用流本身，在前置的三个算法。</p>
+<blockquote><p><a href="../notes/class064.html">讲解064 - Dijkstra算法</a></p><p><a href="../notes/class065.html">讲解065 - SPFA算法</a></p><p><a href="../notes/class207.html">讲解207 - Johnson算法</a></p><p><a href="../notes/class208.html">讲解208 - 网络最大流系列算法，确保学会EK算法</a></p></blockquote>
+<p>064/065 是单源最短路；207 的 Johnson 就是「给每个点一个势能 h，把负边权整体抬成非负」的原始对偶思想，Code02 用的正是它；208 的 EK 是 SSP 的特例——如果每条边的费用都看成 0，SSP 每次增广的就是「随便一条最短路」，退化成 EK。</p>
+<h3>题目目录</h3>
+<ul><li><a href="#p1">一、SSP 与势能：费用流的两块基石</a></li><li><a href="#p2">二、Code01：最小费用最大流 · SPFA 版（洛谷 P3381）</a></li><li><a href="#p3">三、Code02：最小费用最大流 · 势能 + Dijkstra（洛谷 P3381）</a></li><li><a href="#p4">四、Code03：运输问题（洛谷 P4015）</a></li><li><a href="#p5">五、Code04：分配问题（洛谷 P4014）</a></li><li><a href="#p6">六、Code05：晨跑（洛谷 P2153）</a></li><li><a href="#p7">七、Code06：梦之队（AtCoder ABC247 G）</a></li></ul>
+<hr>
+<h3 id="p1">一、SSP 与势能：费用流的两块基石</h3>
+<p><strong>关键观察</strong>：费用流有两条定理撑着，缺一条贪心就不成立。</p>
+<ol><li><strong>负环定理</strong>：流 f 是「当前流量下费用最小」的流，当且仅当残量网络里没有负费用环。有负环就说明还能绕一圈白赚费用，没负环就绕不动了。</li><li><strong>增广不破坏最优性</strong>：如果增广前残量网络无负环，沿 s→t 最短路增广后仍然无负环。这一条保证 SSP「一条一条推」不会在中途走错——每推一次，都停在「当前流量下的最小费用」上。</li></ol>
+<p>所以 SSP 的正确性不是贪心的运气，是「每次增广后不变量仍然成立」。</p>
+<p><strong>关键一步</strong>：把「残量网络里找 s→t 最短路」实现出来。残量网络里每条边有剩余容量 w 和两个方向的费用：正向 c、反向 -c。SPFA 直接跑就行；Dijkstra 要求边权非负，于是给每个点一个势能 <code>h[v]</code>（当前残量网络上 s→v 的最短距离），把边权换成</p>
+<pre><code>c' = c + h[u] - h[v] ≥ 0        （由 h[v] ≤ h[u] + c 三角不等式得到）</code></pre>
+<p>跑完 Dijkstra 再 <code>h[v] += dist[v]</code>，下一轮的约化费用继续非负。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>反边的费用是 <code>-c</code>，不是 <code>c</code>：建边必须成对（<code>e</code> 与 <code>e^1</code> 互为反向），只建正向会「退不了流」。</li><li>负环判定只在<strong>初始残量网络</strong>做一次。P3381 要求初始有 s 可达负环时输出 <code>-1</code>；增广过程中不会凭空产生负环（定理 2），所以不需要每轮判。</li><li>势能初值不能全 0：初始边权可能是负的，必须先用一次 SPFA 求出真实最短路当 <code>h</code>。</li><li>不可达点的 <code>h</code> 是 <code>INF</code>，别拿它算约化费用，也别让它参与 <code>h[i] += dist[i]</code>。</li></ul>
+<p><strong>自测</strong>：已运行——本集没有独立程序，原理靠 Code01/Code02 的随机对拍验证——30 个随机 DAG（n≤6，含负费用）四份程序输出与独立实现的费用流一致；3 点负费用环用例四份都输出 <code>-1</code>。</p>
+<p><strong>复杂度</strong>：SPFA 版一轮 O(nm)，共 O(F·n·m)；势能 Dijkstra 版一轮 O(m log m)，共 O(F·m log m)。F 是最大流<strong>数值</strong>，不是常数——这是费用流最容易被低估的地方。</p>
+<hr>
+<span id="problem-code01_ssp_spfa_1" aria-hidden="true"></span><h3 id="p2">二、Code01：最小费用最大流 · SPFA 版（洛谷 P3381）</h3>
+<p><strong>题意</strong>：n 个点、m 条有向边，每条边给 <code>u v w c</code>（容量 w、单位费用 c），给定源点 s、汇点 t，求 s→t 的最大流，以及最大流下的最小总费用。若初始残量网络存在 s 可达的负费用环，输出 <code>-1</code>。</p>
+<p><strong>题目链接</strong>：<a href="https://www.luogu.com.cn/problem/P3381">P3381</a></p>
+<p><strong>关键观察</strong>：</p>
+<ul><li>单路增广：每轮 SPFA 只找出一条 s→t 的最短路，瓶颈 <code>flow[t]</code> 是路径上最小剩余容量；推完之后这条路上可能还有剩余容量，但最短路已经变了，所以下一轮重新找，而不是沿原路推到底。</li><li>瓶颈流量可以在松弛时<strong>同步</strong>算：<code>flow[v] = min(w, flow[u])</code>，省一次回溯；<code>pre[v]</code> 记下是从哪条边来的，回退时用 <code>to[pre[u] ^ 1]</code> 往父亲跳。</li><li>SPFA 里一个点的最短路最多由 n-1 条边组成，所以入队/松弛次数超过 n 就一定是在负环上转圈，<code>if (++update[v] &gt; n) return true;</code> 就是负环判定。</li></ul>
+<p><strong>关键一步</strong>：主循环写成 <code>while (flow[t] != -1)</code>。每轮 <code>spfa(s)</code> 之后若 <code>flow[t]</code> 有值，就沿 <code>pre</code> 链把正边减 <code>flow[t]</code>、反边加 <code>flow[t]</code>、<code>mincost += flow[t] * cost[pre[u]]</code>；改完容量再跑一次 <code>spfa(s)</code>，直到 <code>s</code> 到不了 <code>t</code>（此时 <code>flow[t]</code> 保持 -1）。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li><code>cntg</code> 从 1 开始、0 当「没有边」的哨兵，所以遍历写 <code>for (int e = head[u]; e &gt; 0; e = nxt[e])</code>；写成 <code>e &gt;= 0</code> 会死循环。</li><li><code>INF = 1000000001</code> 而不是 <code>INT_MAX</code>：<code>dist[u] + c</code> 时不会溢出。</li><li>判负环和求首轮最短路是同一次 SPFA，不要写成两次。</li><li>P3381 的 n、m 上限是 5000 / 50000，最大流 F 却可能到 1e5 量级，O(F·n·m) 在极限数据是过不去的——这份模版的价值是「能跑、能读懂」，实战请换 Code02。</li></ul>
+<p><strong>自测</strong>：已运行（记录见文末）。30 组随机 DAG 与独立费用流实现逐组一致，例如 <code>n=3,m=10 → 8 21</code>、<code>n=6,m=8（带负费用）→ 6 -4</code>；负环用例</p>
+<pre><code>3 3 1 3
+1 2 1 0
+2 3 1 -5
+3 2 1 1</code></pre>
+<p>输出 <code>-1</code>。</p>
+<p><strong>复杂度</strong>：一轮 SPFA 最坏 O(nm)，增广次数 ≤ F，故 O(F·n·m)，空间 O(n+m)。</p>
+<p><strong>文件</strong>：Code01_SSP_SPFA_1.cpp / Code01_SSP_SPFA_2.cpp</p>
+<hr>
+<span id="problem-code02_ssp_dijkstra_1" aria-hidden="true"></span><h3 id="p3">三、Code02：最小费用最大流 · 势能 + Dijkstra（洛谷 P3381）</h3>
+<p><strong>题意</strong>：同 Code01，是同一道题的主力模版。</p>
+<p><strong>题目链接</strong>：<a href="https://www.luogu.com.cn/problem/P3381">P3381</a></p>
+<p><strong>关键观察</strong>：Dijkstra 要非负边权，而费用可以是负的。Johnson 那套搬过来：令 <code>h[v]</code> = 当前残量网络上 s→v 的最短距离（第一轮用 SPFA 求出来），对每条还有剩余容量的边都有 <code>h[v] ≤ h[u] + c</code>，移项得 <code>c + h[u] - h[v] ≥ 0</code>。于是所有约化边权非负，Dijkstra 合法。</p>
+<p><strong>关键一步</strong>：<code>dijkstra</code> 里松弛用的边权换成 <code>int c = cost[e] + h[u] - h[v];</code>，跑完后对每个 <code>dist[i] != INF</code> 的点做 <code>h[i] += dist[i]</code>，下一轮的约化费用仍然非负。注意 h 的更新必须放在<strong>增广之后统一加</strong>，不能在松弛过程中边跑边改——那会破坏「同一条边两侧的势能差」这个前提。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>势能数组初始是 <code>INF</code>，第一次 SPFA 会把它填成真实最短路；不可达点保持 <code>INF</code>，此时不要算 <code>cost + h[u] - h[v]</code>（会溢出或得到负数）。代码里靠 <code>dist[i] != INF</code> 跳过更新。</li><li>负环检测仍然只在第一次 SPFA 里做：有负环直接 <code>-1</code>，不进 Dijkstra。</li><li>堆里同一个点会被压多次，弹出时用 <code>vis</code> 判重；<code>dist[v] = dist[u] + c</code> 里 u 已经 vis 过，<code>dist[u]</code> 就是堆顶的 <code>d</code>。</li><li><code>priority_queue</code> 是大根堆，所以 <code>operator&lt;</code> 要反着写：<code>return dist &gt; other.dist;</code>，得到小根堆。</li><li>优先队列元素只存 <code>{dist, u}</code>，不要存边；前驱仍然靠 <code>pre[]</code>。</li></ul>
+<p><strong>自测</strong>：已运行——与 Code01 同一批 30 组随机 DAG 全部一致（含负费用），负环用例同样输出 <code>-1</code>。这份模版还快得多，随机数据上两者耗时差距在 1e5 级流量下会非常明显。</p>
+<p><strong>复杂度</strong>：初始 SPFA O(nm)；每轮 Dijkstra O(m log m)，共 O(F·m log m)，空间 O(n+m)。</p>
+<p><strong>文件</strong>：Code02_SSP_Dijkstra_1.cpp / Code02_SSP_Dijkstra_2.cpp</p>
+<hr>
+<span id="problem-code03_transport1" aria-hidden="true"></span><h3 id="p4">四、Code03：运输问题（洛谷 P4015）</h3>
+<p><strong>题意</strong>：a 个仓库、b 个商店，第 i 个仓库有库存、第 j 个商店有需求，给出 a×b 的单位运价矩阵（供需平衡）。求最小总运费和最大总运费。</p>
+<p><strong>题目链接</strong>：<a href="https://www.luogu.com.cn/problem/P4015">P4015</a></p>
+<p><strong>关键观察</strong>：这是最标准的「二分图上的流」——源点连仓库（容量 = 库存、费用 0），仓库连商店（容量 INF、费用 = 单位运价），商店连汇点（容量 = 需求、费用 0）。题目保证供需平衡，所以最大流恰好等于总库存，跑完就是最小费用。最大费用不用另写算法：把所有边的费用取反，再跑一遍最小费用，答案取负。</p>
+<p><strong>关键一步</strong>：第二问之前必须把流量「清零」，否则残量网络还带着第一问的流，费用取反就成了在旧流上找增广。恢复办法是对每条正边（偶数下标）做</p>
+<pre><code>weight[e] += weight[e ^ 1];   // 正边剩余 + 反边已流量 = 初始容量
+weight[e ^ 1] = 0;
+cost[e] = -cost[e];
+cost[e ^ 1] = -cost[e ^ 1];</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>只对偶数下标操作，<code>for (int e = 2; e &lt;= cntg; e += 2)</code>；反边跟着一起翻费用。</li><li>商店编号是 <code>a + j</code>，源汇是 <code>++n</code>，别把 <code>n = a + b</code> 之后忘了自增。</li><li>两问答案分别存 <code>ans1</code>、<code>ans2</code>，第二问输出 <code>-mincost</code>，符号别丢。</li><li>取反后原图结构（仓库→商店）没有环，不会冒出负环，SPFA 版可以直接跑——但代码里 <code>ssp</code> 每次都会先做一次初始 SPFA 判环，多花 O(nm)，数据小无所谓。</li></ul>
+<p><strong>自测</strong>：已运行——6 组小数据与「枚举所有满足行列和的流量矩阵」的暴力完全一致，例如 a=2、b=3 的随机数据输出 <code>56 / 76</code>，a=3、b=1 的数据输出 <code>125 / 125</code>（只有一条路，两问相等）。</p>
+<p><strong>复杂度</strong>：点数 a+b+2、边数 a·b+a+b；SPFA 版 O(F·n·m)，F = 总库存。</p>
+<p><strong>文件</strong>：Code03_Transport1.cpp / Code03_Transport2.cpp</p>
+<hr>
+<span id="problem-code04_assignment1" aria-hidden="true"></span><h3 id="p5">五、Code04：分配问题（洛谷 P4014）</h3>
+<p><strong>题意</strong>：k 个人做 k 件工作，每人做每件工作的效益是一个 k×k 矩阵，一人一件、一件一人。求最小总效益和最大总效益。</p>
+<p><strong>题目链接</strong>：<a href="https://www.luogu.com.cn/problem/P4014">P4014</a></p>
+<p><strong>关键观察</strong>：这是运输问题的特例：每个仓库库存 1、每个商店需求 1，于是「每人恰好一件」被源点/汇点侧的容量 1 卡死，中间边容量 INF 也不会有人走两次。最小、最大各跑一次 SSP，用和 Code03 一样的「取反再跑」套路。</p>
+<p><strong>关键一步</strong>：建图固定成 <code>S → 人</code>（容量 1）、<code>人 → 工作</code>（容量 INF、费用 = 效益）、<code>工作 → T</code>（容量 1）。跑完第一问后对正边做「容量恢复 + 费用取反」，再跑第二问。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>人和工作的编号：1..k 是人，k+1..2k 是工作，源汇再自增两位。</li><li><code>ans2 = -mincost</code>，别写成 <code>mincost</code>。</li><li>取反时若只翻费用不恢复容量，第二问的“最大”是在第一问的残量网络上算的，会出错——这是这类「同一张图跑两遍」最常见的 bug。</li><li>完全二分图 + 容量 1，最大流必为 k，不需要额外判不可行。</li></ul>
+<p><strong>自测</strong>：已运行——k ≤ 5 的 6 组随机矩阵，与 k! 个全排列暴力一致，例如 k=3 → <code>34 / 76</code>，k=5 → <code>48 / 126</code>。</p>
+<p><strong>复杂度</strong>：点数 2k+2、边数 k²+2k；SPFA 版 O(F·n·m)，F = k。</p>
+<p><strong>文件</strong>：Code04_Assignment1.cpp / Code04_Assignment2.cpp</p>
+<hr>
+<span id="problem-code05_morningrun1" aria-hidden="true"></span><h3 id="p6">六、Code05：晨跑（洛谷 P2153）</h3>
+<p><strong>题意</strong>：n 个点 m 条有向边，每天从 1 号点跑到 n 号点，路线之间不能经过同一个点（起点、终点除外，边也不能重复）。求最多能跑多少天，以及这个天数下的总路程最小是多少。</p>
+<p><strong>题目链接</strong>：<a href="https://www.luogu.com.cn/problem/P2153">P2153</a></p>
+<p><strong>关键观察</strong>：这是「点容量为 1」的最小费用最大流。把每个点 i 拆成入点 i 和出点 i+n，中间连一条容量 1 的边——一个点最多被一条路线穿过；源点 1 和终点 n 的中间边给 INF，因为它们可以反复进出。原边 u→v 改成 <code>u+n → v</code>，容量 1、费用 c。</p>
+<p><strong>关键一步</strong>：拆点后点数翻倍，<code>n &lt;&lt;= 1</code>，然后 <code>ssp(1, n)</code>，输出 <code>maxflow</code> 和 <code>mincost</code>。题意是「天数最多」优先，再在该天数下路程最小，这正好就是 SSP 的定义：先保证流量最大，再保证费用最小。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>数组要按 2n 开（本文件 MAXN=401，对应 n ≤ 200）；建边时用的是<strong>旧</strong> n，<code>n &lt;&lt;= 1</code> 必须放在所有建边之后。</li><li>起点、终点那条中间边的容量是 INF 而不是 1，否则每天只能有一个人从 1 出发/到 n 结束。</li><li>除了中间边，所有原始边容量都是 1；改成 2 就会让一条边被两条路线共用。</li><li>输出顺序是「天数 总路程」，别写反。</li></ul>
+<p><strong>自测</strong>：已运行——n ≤ 4 的 6 组随机图，与「枚举所有简单路径、再挑最大点不相交集合」的暴力一致，例如 n=3 输出 <code>2 14</code>，n=4 输出 <code>1 8</code>（图不连通时天数为 1，只绕一条路）。</p>
+<p><strong>复杂度</strong>：点数 2n、边数 2(m+n)；SPFA 版 O(F·n·m)，F = 天数 ≤ n-2。</p>
+<p><strong>文件</strong>：Code05_MorningRun1.cpp / Code05_MorningRun2.cpp</p>
+<hr>
+<span id="problem-code06_dreamteam1" aria-hidden="true"></span><h3 id="p7">七、Code06：梦之队（AtCoder ABC247 G）</h3>
+<p><strong>题意</strong>：k 个人，每人有大学 a、领域 b、实力 c。选出的人两两大学不同、领域不同。先输出最多能选几人 q，再输出恰好选 1..q 人时的最大总实力。</p>
+<p><strong>题目链接</strong>：<a href="https://atcoder.jp/contests/abc247/tasks/abc247_g">AT_abc247_g</a></p>
+<p><strong>关键观察</strong>：两个「两两不同」就是二分图匹配：左边是大学、右边是领域，每个人是一条容量 1、费用 <code>-c</code> 的边。每增广一次流量 +1，就多选一个人；这一轮的 <code>-mincost</code> 就是「恰好选这么多人的最大总实力」。因为 SSP 每轮走的都是当前残量网络里费用最小的增广路，它给出的边际收益天然是「最优的下一人」，所以逐轮记录不需要额外 DP。</p>
+<p><strong>关键一步</strong>：每次增广后立刻记 <code>ans[maxflow] = -mincost</code>，最后先输出 <code>maxflow</code>，再输出 <code>ans[1..maxflow]</code>。左右部靠 <code>OFFSET</code> 区分：大学 <code>1..150</code>，领域 <code>151..300</code>，人边是 <code>u → v + OFFSET</code>。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>费用取负来把「最大实力」变成「最小费用」，记录时要再取负回来。</li><li>费用绝对值可达 <code>3e4 × 1e9</code>，费用和必须 long long，<code>INF = 1LL &lt;&lt; 60</code>；<code>cost</code>、<code>weight</code>、<code>flow</code>、<code>mincost</code> 全是 ll。</li><li><code>ans</code> 只对 <code>1..maxflow</code> 有定义；恰好 q 人不可行的 q 不会出现（匹配的可行人数是 0..q 的连续区间）。</li><li>OFFSET 是 150，但大学/领域编号不超过 150，数组开到 401 足够；两边的点都从 1 开始编号。</li></ul>
+<p><strong>自测</strong>：已运行——k ≤ 8 的 8 组随机数据与「枚举子集、检查大学/领域是否重复」的暴力一致，例如 k=6 输出 <code>3 / 17 / 30 / 41</code>，k=4 输出 <code>2 / 18 / 25</code>（第一行是人数，后面是恰好 1、2 人的最大实力）。</p>
+<p><strong>复杂度</strong>：点数 302、边数 k+300；SPFA 版 O(q·n·m)，Dijkstra 版 O(q·m log m)。</p>
+<p><strong>文件</strong>：Code06_DreamTeam1.cpp / Code06_DreamTeam2.cpp</p>
+<hr>
+<h3>Java 与 C++ 的差异</h3>
+<table><thead><tr><th>Java 写法</th><th>C++ 写法</th><th>容易踩的坑</th></tr></thead><tbody><tr><td><code>static class</code> 里放 <code>static int[]</code> 大数组</td><td>全局数组 + 命名空间/结构体成员</td><td>数组大小按「边数×2」开，<code>MAXM &lt;&lt; 1</code> 别漏</td></tr><tr><td><code>FastReader</code> 手写 1<<16 buffer</td><td><code>ios::sync_with_stdio(false); cin.tie(nullptr);</code></td><td>关同步后不要混用 <code>scanf</code></td></tr><tr><td><code>ArrayDeque</code> / <code>LinkedList</code> 当队列</td><td><code>std::queue&lt;int&gt;</code></td><td>每轮开始要清空：<code>que = queue&lt;int&gt;();</code></td></tr><tr><td><code>Arrays.fill(dist, INF)</code></td><td><code>for</code> 循环</td><td>只填 <code>1..n</code>，别填整个 MAXN</td></tr><tr><td><code>Integer.MAX_VALUE</code> 当无穷</td><td><code>1e9+1</code> / <code>1LL&lt;&lt;60</code></td><td>用 <code>INT_MAX</code> 会在 <code>dist[u]+c</code> 溢出</td></tr><tr><td><code>PriorityQueue&lt;int[]&gt;</code> 按 <code>a[0]</code> 比</td><td><code>struct HeapNode</code> 重载 <code>operator&lt;</code></td><td>大根堆要反写 <code>dist &gt; other.dist</code></td></tr><tr><td><code>for (int e = 2; e &lt;= cntg; e += 2)</code> 翻费用</td><td>同</td><td>反边费用也要一起翻，别只翻正边</td></tr><tr><td>拆点后 <code>n *= 2</code></td><td><code>n &lt;&lt;= 1</code></td><td>必须在建边之后改，否则边连到旧编号上</td></tr><tr><td><code>long</code>（64 位）</td><td><code>long long</code></td><td>Windows 上 <code>long</code> 是 32 位，直接照抄会溢出</td></tr></tbody></table>
+<hr>
+<details><summary>编译、自测与验证记录（点开）</summary>
+<ul><li>编译：12 个文件全部通过，<code>-Wall</code> 零警告。</li></ul>
+<pre><code>g++ -std=c++17 -O2 -Wall Code01_SSP_SPFA_1.cpp -o Code01_SSP_SPFA_1     OK
+...（_1/_2 共 12 份，全部 OK）</code></pre>
+<ul><li>自测脚本：<code>tmpdir/t209.py</code>（临时目录，不进仓库）。四份模版程序各编译一份，用 Python 独立实现的 SPFA 费用流 + 暴力枚举做对照。</li></ul>
+<table><thead><tr><th>组</th><th>数据</th><th>结果</th></tr></thead><tbody><tr><td>Code01/02 随机图</td><td>30 组 DAG，n≤6、m≤10、容量 1..3、费用 -3..6</td><td>4 份程序 × 30 组全部一致（例：<code>8 21</code>、<code>6 -4</code>）</td></tr><tr><td>Code01/02 负环</td><td>3 点，<code>2↔3</code> 费用 -4 的环</td><td>4 份都输出 <code>-1</code></td></tr><tr><td>Code03 运输</td><td>6 组，a,b≤3</td><td>与流量矩阵暴力一致（例：<code>56 / 76</code>、<code>125 / 125</code>）</td></tr><tr><td>Code04 分配</td><td>6 组，k≤5</td><td>与全排列暴力一致（例：<code>34 / 76</code>、<code>48 / 126</code>）</td></tr><tr><td>Code05 晨跑</td><td>6 组，n≤4</td><td>与简单路径枚举暴力一致（例：<code>2 14</code>、<code>1 8</code>）</td></tr><tr><td>Code06 梦之队</td><td>8 组，k≤8</td><td>与子集暴力一致（例：<code>3/17/30/41</code>、<code>2/18/25</code>）</td></tr></tbody></table>
+<ul><li>汇总：178 条断言全部 PASS，<code>FAILS: 0</code>。</li><li>待核实：P3381 的极限数据（n=5000,m=50000,F 很大）下 SPFA 版的实际耗时没有实测，只在随机小图上验证了正确性；如需给读者「哪份能过题」的结论，应在洛谷提交确认。</li></ul>
+</details>
+</div></div></body></html>

@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>006【入门】二分搜索</title><style>:root{--bg:#fff;--fg:#1f2329;--mut:#8a939f;--line:#e4e7ec;--acc:#2f5bea}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f9;color:var(--fg);font:15px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.w{max-width:880px;margin:0 auto;background:var(--bg);padding:30px 34px 70px;min-height:100vh}
+nav{display:flex;gap:16px;font-size:13px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:22px;flex-wrap:wrap}
+nav a{color:var(--acc);text-decoration:none}
+nav a:hover{text-decoration:underline}
+h1{font-size:25px;margin:0 0 8px;line-height:1.4}
+h2{font-size:19px;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:20px 0 8px}
+h4{font-size:15px;margin:16px 0 6px}
+p{margin:8px 0}
+blockquote{margin:12px 0;padding:8px 16px;border-left:3px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:0 8px 8px 0}
+blockquote p{margin:4px 0}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:3px 0}
+code{background:#f1f3f6;border-radius:4px;padding:1px 5px;font-size:13px;font-family:Consolas,"Cascadia Code",monospace}
+pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0;font-size:13px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+th{background:#f8fafc}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--acc)}
+</style><link rel="stylesheet" href="../assets/katex/katex.min.css"></head><body><div class="w"><nav><a href="../路线.html#l006">← 学习路线</a> <a href="class005.html">← 上一集</a> <a href="class007.html">下一集 →</a></nav><div class="content">
+<h2>006【入门】二分搜索</h2>
+<blockquote><p>视频：<a href="https://www.bilibili.com/video/BV1bX4y177uT">算法讲解006（B站 · 左程云）</a></p></blockquote>
+<blockquote><p><strong>适用范围</strong>：A · 考研机试 / 蓝桥 B 组省赛 — 语言、链表、栈队列、二叉树、排序、位运算、递归、前缀和一类的基础课，机试和蓝桥 B 组都直接考</p></blockquote>
+<p><strong>本集解决什么</strong>：一条线四道题——有序数组上「num 在不在」、「第一个 >= num 在哪」、「最后一个 <= num 在哪」，再到无序数组上的「寻找峰值」。前三题共用一套骨架（<code>[l,r]</code> 圈候选区间，ans 记答案，每次扔掉一半）；第四题把二分的真正前提从「数组有序」换成「每步都能确定扔掉的一半里没有答案」。</p>
+<p><strong>先学什么</strong>：PPT 第 1 页原话是「前置知识：无」，同页建议「1）会的同学可以跳过，2、3、4）不要跳过」——前三个模板要自己手敲一遍。本集 main 用的验证手段就是 <a href="../notes/class005.html">005 对数器-验证的重要手段</a>（随机造数组 → 排序 → 暴力 <code>right</code> 和二分对拍 50 万轮）；复杂度结论留到下一集 <a href="../notes/class007.html">007 时间复杂度和空间复杂度</a>，PPT 同页写了「如果数组长度为 n，那么二分搜索搜索次数是 log n 次，以 2 为底」。</p>
+<h3>题目目录</h3>
+<ul><li><a href="#p1">有序数组中是否存在一个数字</a></li><li><a href="#p2">找 >= num 的最左位置</a></li><li><a href="#p3">找 <= num 的最右位置</a></li><li><a href="#p4">寻找峰值（LeetCode 162）</a></li></ul>
+<p><strong>文件</strong>：本集四题各一个实现文件 Code01_FindNumber.cpp、Code02_FindLeft.cpp、Code03_FindRight.cpp、Code04_FindPeakElement.cpp；对拍在 tests.cpp。前三个是课堂验证代码，没有对应的原题链接。</p>
+<hr>
+<span id="problem-code01_findnumber" aria-hidden="true"></span><h3 id="p1">一、Code01：有序数组中是否存在一个数字</h3>
+<p><strong>关键观察</strong>：数组有序，所以 <code>arr[m]</code> 与 <code>num</code> 比一次就能砍掉一半：<code>arr[m] &gt; num</code> 时 <code>m</code> 及其右边全比 <code>num</code> 大，<code>arr[m] &lt; num</code> 时 <code>m</code> 及其左边全比 <code>num</code> 小。这是全集所有二分的地基，后面三题只是「命中之后干的事不一样」。</p>
+<p><strong>状态与不变量</strong>：</p>
+<table><thead><tr><th>变量</th><th>含义</th></tr></thead><tbody><tr><td><code>l</code> / <code>r</code></td><td>答案可能存在的闭区间 <code>[l, r]</code></td></tr><tr><td><code>m</code></td><td>本轮中点，待比较的位置</td></tr></tbody></table>
+<p>不变量：<strong>如果 <code>num</code> 在数组里，它的下标一定还落在 <code>[l, r]</code> 内</strong>。初始 <code>[0, n-1]</code> 成立；每轮只扔掉「按有序性确定不含答案」的那一半，不变式保持。所以 <code>l &gt; r</code>（区间被排空）时答案只能是「不存在」。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>while (l &lt;= r) {
+    m = (l + r) / 2;
+    if (arr[m] == num) return true;
+    else if (arr[m] &gt; num) r = m - 1;
+    else l = m + 1;
+}
+return false;</code></pre>
+<p>循环条件必须是 <code>l &lt;= r</code>：区间只剩一个元素时还要比它，写成 <code>l &lt; r</code> 会漏掉。<code>±1</code> 也不能省，省了区间不缩小，直接死循环。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>空数组：<code>r = -1</code>，循环一次不进，直接返回 <code>false</code>，不用特判。原 Java 的 <code>arr == null || arr.length == 0</code> 在 C++ 只剩 <code>empty()</code> 一半（vector 没有 null）。</li><li>有重复元素不影响：命中任意一个都返回 <code>true</code>。</li><li><code>(l + r) / 2</code> 在本集数据规模（≤ 10⁶）不会溢出；通用写法见 Code02 的三种中点注释。</li></ul>
+<p><strong>自测</strong>：main 是 50 万轮对数器（随机 <code>n &lt; 100</code>、值域 1..1000，排序后 <code>right</code> 线性扫 vs <code>exist</code> 二分），本次实跑只输出「测试开始 / 测试结束」，没有「出错了!」。边界另看：<code>{}</code> 找 5 → <code>false</code>、<code>{7}</code> 找 7 → <code>true</code>、<code>{1,3,3,3,9}</code> 找 3 → <code>true</code>、找 10 → <code>false</code>（tests 逐条断言，本次 all pass）。</p>
+<p><strong>复杂度</strong>：时间 <code>O(log n)</code>（最多约 ⌈log₂(n+1)⌉ 次比较），空间 <code>O(1)</code>。</p>
+<hr>
+<span id="problem-code02_findleft" aria-hidden="true"></span><h3 id="p2">二、Code02：有序数组中找 >= num 的最左位置</h3>
+<p><strong>关键观察</strong>：这题问的不是「有没有」，而是「第一个满足条件的位置」。所以<strong>命中不能返回</strong>——<code>m</code> 只是「一个」合法答案，它左边可能还有更左的。要在命中时先记下来，再继续往左逼。</p>
+<p><strong>为什么用 <code>ans</code> 而不是记住 <code>m</code></strong>：最后一次比较的 <code>m</code> 不一定是最终答案（区间还会继续往左缩），单靠 <code>m</code> 会被下一轮覆盖。<code>ans</code> 是「目前为止见过的最左合法下标」，只在命中时更新，天然单调往左，循环结束时它就是答案。</p>
+<p><strong>状态与不变量</strong>：<code>ans = -1</code>（还没命中）；<code>[l, r]</code> 是「可能藏着比 <code>ans</code> 更左的合法下标」的区间。<code>arr[m] &gt;= num</code> ⇒ <code>ans = m; r = m - 1</code>；<code>arr[m] &lt; num</code> ⇒ <code>m</code> 连同左边全废，<code>l = m + 1</code>。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>if (arr[m] &gt;= num) { ans = m; r = m - 1; }  // 记下，再往左找更左的
+else               { l = m + 1; }</code></pre>
+<p>这正是 STL <code>lower_bound</code> 的语义——tests 里 100 万元素那一组就是逐个拿 <code>lower_bound</code> 对出来的。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>命中写 <code>return m</code> 就退化成「任意一个 >= num 的位置」。手推 <code>[1,3,3,3,9]</code> 找 3：<code>m = (0+4)/2 = 2</code>，直接返回得 2，正确答案是 1。</li><li><code>ans</code> 初值必须是 <code>-1</code>：全不满足（如 <code>[1,3]</code> 找 9）时靠它兜底；给成 0 就会凭空返回下标 0。</li><li>空数组 <code>r = -1</code>，循环不进，返回 -1，不用特判。</li><li>中点写 <code>l + ((r - l) &gt;&gt; 1)</code>：<code>l + r</code> 可能溢出（Java 回绕成负数、C++ 有符号溢出是 UB），<code>r - l</code> 不会；<code>l</code>、<code>r</code> 非负时 <code>&gt;&gt; 1</code> 与 <code>/ 2</code> 等价，现代编译器会编成同一条指令，别指望位运算更快。</li></ul>
+<p><strong>自测</strong>：main 50 万轮对数器（<code>findLeft</code> vs 线性扫 <code>right</code>），本次实跑「测试开始 / 测试结束」无报错。tests 断言：<code>{}</code> 找 5 → -1、<code>{7}</code> 找 8 → -1、找 7 → 0、找 6 → 0、<code>[1,3,3,3,9]</code> 找 3 → 1（最左那个 3）、找 10 → -1。</p>
+<p><strong>复杂度</strong>：<code>O(log n)</code> 时间、<code>O(1)</code> 空间。</p>
+<hr>
+<span id="problem-code03_findright" aria-hidden="true"></span><h3 id="p3">三、Code03：有序数组中找 <= num 的最右位置</h3>
+<p><strong>关键观察</strong>：Code02 的镜像。三处一起翻：命中条件 <code>arr[m] &lt;= num</code>、<code>ans = m</code>、收缩方向 <code>l = m + 1</code>。骨架一字不改：<strong>命中就记，然后朝答案可能存在的那边继续收。</strong></p>
+<p><strong>和 Code02 对照记</strong>：找最左 → 往左收（<code>r = m - 1</code>）；找最右 → 往右收（<code>l = m + 1</code>）。这套「<code>ans</code> + 定向收缩」是二分里唯一值得背的东西，剩下的都是把题目条件翻译成 <code>arr[m] ? num</code>。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>if (arr[m] &lt;= num) { ans = m; l = m + 1; }
+else               { r = m - 1; }</code></pre>
+<p>语义等于 <code>upper_bound(num) - 1</code>，tests 同样拿 STL 对过。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>只改收缩方向、不改命中条件和 <code>ans</code> 更新，就不是镜像而是错版。手推 <code>[1,3,3,3,9]</code> 找 3：命中即返回得 2，正确答案是 3（最右那个 3）。</li><li>两个方向都要测：<code>num</code> 小于全部元素（<code>[1,3]</code> 找 0）→ -1；大于全部（找 10）→ <code>n-1</code>。</li><li>返回 <code>ans</code>，不是 <code>m</code>。</li></ul>
+<p><strong>自测</strong>：main 50 万轮对数器，本次实跑「测试开始 / 测试结束」。tests 断言：<code>{}</code> 找 5 → -1、<code>{7}</code> 找 6 → -1、找 7 → 0、找 8 → 0、<code>[1,3,3,3,9]</code> 找 3 → 3、找 0 → -1；另有 100 万元素上随机 2000 个 <code>num</code> 与 <code>upper_bound - 1</code> 交叉验证。</p>
+<p><strong>复杂度</strong>：<code>O(log n)</code> 时间、<code>O(1)</code> 空间。</p>
+<hr>
+<span id="problem-code04_findpeakelement" aria-hidden="true"></span><h3 id="p4">四、Code04：寻找峰值（LeetCode 162）</h3>
+<p><strong>题目</strong>：返回任意一个「严格大于左右相邻值」的下标，约定 <code>nums[-1] = nums[n] = -∞</code>，相邻元素互不相等，要求 <code>O(log n)</code>。数组保证非空（<code>n ≥ 1</code>）。</p>
+<p><strong>原题</strong>：<a href="https://leetcode.cn/problems/find-peak-element/">LeetCode 162 寻找峰值</a>。</p>
+<p><strong>关键观察</strong>：数组无序也能二分，因为这里根本不需要「有序」这个整体性质，只需要<strong>局部趋势</strong>：站在 <code>m</code> 上，右边比它高（上坡）⇒ 右边某处必有山顶；左边比它高（下坡）⇒ 左边必有山顶。合法的原因和有序二分一模一样——<strong>被扔掉的那一半里确定没有答案</strong>。</p>
+<p><strong>先看两个端点，再只对中间二分</strong>：<code>n == 1</code> → 0；<code>arr[0] &gt; arr[1]</code> → 0（左侧是 -∞，天然是峰）；<code>arr[n-1] &gt; arr[n-2]</code> → n-1。两个端点都不是峰，说明数组「上坡进来、下坡出去」，中间 <code>[1, n-2]</code> 内必有峰。</p>
+<p><strong>状态与不变量</strong>：</p>
+<table><thead><tr><th>变量</th><th>含义</th></tr></thead><tbody><tr><td><code>l</code> / <code>r</code></td><td>峰值候选闭区间，初值 1 / n-2</td></tr><tr><td><code>m</code></td><td>中点</td></tr><tr><td><code>ans</code></td><td>命中的峰值下标，初值 -1</td></tr></tbody></table>
+<p>两条不变量：<code>arr[l-1] &lt; arr[l]</code>（左边界是从外面爬上来的）、<code>arr[r+1] &lt; arr[r]</code>（右边界是往外掉下去的）。于是 <code>[l, r]</code> 里必然存在「由升转降」的位置，也就是峰。</p>
+<p><strong>为什么两条不变量能一直保持</strong>：<code>arr[m-1] &gt; arr[m]</code> 时令 <code>r = m-1</code>，新右边界的邻居 <code>arr[r+1] = arr[m] &lt; arr[m-1] = arr[r]</code>，第二条成立；<code>arr[m] &lt; arr[m+1]</code> 时令 <code>l = m+1</code>，新左边界的邻居 <code>arr[l-1] = arr[m] &lt; arr[m+1] = arr[l]</code>，第一条成立。被扔掉的那半边整段单调，里面不可能有峰。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>if (arr[m - 1] &gt; arr[m])      r = m - 1;   // 下坡，峰在左
+else if (arr[m] &lt; arr[m + 1]) l = m + 1;   // 上坡，峰在右
+else { ans = m; break; }                   // 两边都比它低，就是峰</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ul><li><code>n = 2</code> 时 <code>l = 1, r = 0</code>，循环一次都不进，靠前面两个端点判断兜住（相邻不相等 ⇒ 必有一个端点峰）。所以端点特判不是优化，是正确性的一部分。</li><li>比较必须严格 <code>&gt;</code> / <code>&lt;</code>：题目保证相邻不等，写 <code>&gt;=</code> 会把平地误判成峰。</li><li>二分区间限定 <code>[1, n-2]</code>，<code>m-1</code>、<code>m+1</code> 才不越界；把 0 或 n-1 放进来立刻数组越界。</li><li>返回「任意一个」峰：对拍只能验证「返回的下标确实是峰」，不能和固定答案比。tests 里的 <code>isPeak</code> 就是这么写的。</li><li><code>ans = -1</code> 那条出口理论上不可达（不变量保证区间里必有峰），留着只是防御；真返回 -1 说明不变量被破坏了。</li></ul>
+<p><strong>自测</strong>：本地 main 读 <code>n</code> 和数组，本次实跑：</p>
+<pre><code>1  / 5             -&gt; 0      n == 1 分支
+2  / 1 2           -&gt; 1      右端点分支
+2  / 2 1           -&gt; 0      左端点分支
+3  / 1 3 2         -&gt; 1      进了二分循环，m = 1 就是峰
+5  / 1 2 1 3 4     -&gt; 4      右端点分支（末尾 4 &gt; 3；中间下标 1 也是峰）
+7  / 1 2 3 4 5 6 7 -&gt; 6      右端点分支</code></pre>
+<p>最后一组 <code>1 2 1 3 4</code> 特意挑的：它同时有中间峰和端点峰，说明「端点分支先返回」不会让答案错，只是不会走到循环里。随机数组里约四分之三的情况会绕过两个端点、真正进循环，端点那三段（<code>n==1</code>、左端、右端）就得靠专门样例和 tests 里的递增/递减数组来压——<code>n-1</code> / <code>0</code> 两个断言专抓「端点特判漏写」。tests 另有 20 万轮随机、<code>n ≤ 6</code> 值域 <code>{0,1,2}</code> 的全穷举（189 种合法序列）、100 万山形数组（断言恰为 <code>n/2</code>）、100 万递增/递减/随机，本次 all pass。</p>
+<p><strong>复杂度</strong>：<code>O(log n)</code> 时间、<code>O(1)</code> 空间，无递归栈。</p>
+<hr>
+<h3>Java 与 C++ 的差异（只列会影响写错的）</h3>
+<table><thead><tr><th>点</th><th>说明</th></tr></thead><tbody><tr><td>数组参数</td><td><code>int[]</code> → <code>const vector&lt;int&gt;&amp;</code>；<code>arr.length</code> → <code>(int)arr.size()</code>，<code>size()</code> 是 <code>size_t</code>，和 <code>-1</code> 比较必须显式转 <code>int</code></td></tr><tr><td><code>arr == null</code></td><td><code>vector</code> 没有 null，只判 <code>empty()</code></td></tr><tr><td>内部类</td><td>原 Java 的 <code>Solution</code> 是 <code>Code04_FindPeakElement</code> 的非静态内部类；C++ 提成外层 struct 的静态方法，提交 LeetCode 时 struct 名改成 <code>Solution</code></td></tr><tr><td>随机数</td><td><code>Math.random()</code> → <code>random01()</code>（<code>rand() / (RAND_MAX + 1.0)</code>）。注意 C++ 不调 <code>srand</code> 时序列固定（标准规定等价 <code>srand(1)</code>），所以三个 main 每次跑的是同一批数据；<code>tests.cpp</code> 改用 <code>mt19937</code> + 固定种子，保证可复现</td></tr><tr><td>中点溢出</td><td><code>(l + r)</code> 超 <code>INT_MAX</code> 时，Java 回绕成负数、C++ 是有符号溢出 UB；所以 Code02/03 用原作者的 <code>l + ((r - l) &gt;&gt; 1)</code>，Code01/04 区间小，保留 <code>(l + r) / 2</code></td></tr><tr><td>输出</td><td><code>System.out.println</code> → <code>cout &lt;&lt; ... &lt;&lt; &quot;\n&quot;</code>，对拍 main 里别用 <code>endl</code> 刷缓冲</td></tr></tbody></table>
+<details>
+<summary>编译、自测与验证记录（点开）</summary>
+<ul><li>编译器：<code>w64devkit/bin/g++.exe</code>（GCC 16.2.0），命令 <code>-std=c++17 -O2 -Wall</code>。</li><li>编译：四个实现文件 + <code>tests.cpp</code> 单独编译，全部 0 error、0 warning（<code>-Wall</code> 无任何输出）。</li><li>Code01 main：50 万轮对拍，输出「测试开始 / 测试结束」，约 2.0 s。</li><li>Code02 main：50 万轮对拍，输出「测试开始 / 测试结束」，约 1.8 s。</li><li>Code03 main：50 万轮对拍，输出「测试开始 / 测试结束」，约 1.8 s。</li><li>Code04 main：6 组输入，输出依次 <code>0 / 1 / 0 / 1 / 4 / 6</code>（对应上节自测表）。</li><li><code>tests.cpp</code> 实跑：输出 <code>all pass</code>，exit code 0，约 1.65 s。</li><li>tests 覆盖：Code01/02/03 各 10 万轮随机对拍（<code>n ∈ [0,40]</code>、值域 <code>[1,30]</code>）；空数组、单元素命中/不命中、重复元素取最左/最右、越界值；100 万元素上与 <code>std::binary_search</code> / <code>lower_bound</code> / <code>upper_bound - 1</code> 各交叉验证 2000 个 <code>num</code>；峰值单元素、两元素、20 万轮随机（邻项不等）、<code>n = 1..6</code> 全穷举 189 种、100 万山形（断言下标恰为 500000）、100 万递增/递减/随机。</li><li><strong>待核实</strong>：Code04 的 <code>n</code> 上限没有在本次核对题面，笔记只用到「非空 + 相邻不等」这两个前提。</li></ul>
+</details>
+</div></div></body></html>

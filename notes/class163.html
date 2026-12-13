@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>163【挺难】树上启发式合并的原理和相关题目</title><style>:root{--bg:#fff;--fg:#1f2329;--mut:#8a939f;--line:#e4e7ec;--acc:#2f5bea}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f9;color:var(--fg);font:15px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.w{max-width:880px;margin:0 auto;background:var(--bg);padding:30px 34px 70px;min-height:100vh}
+nav{display:flex;gap:16px;font-size:13px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:22px;flex-wrap:wrap}
+nav a{color:var(--acc);text-decoration:none}
+nav a:hover{text-decoration:underline}
+h1{font-size:25px;margin:0 0 8px;line-height:1.4}
+h2{font-size:19px;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:20px 0 8px}
+h4{font-size:15px;margin:16px 0 6px}
+p{margin:8px 0}
+blockquote{margin:12px 0;padding:8px 16px;border-left:3px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:0 8px 8px 0}
+blockquote p{margin:4px 0}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:3px 0}
+code{background:#f1f3f6;border-radius:4px;padding:1px 5px;font-size:13px;font-family:Consolas,"Cascadia Code",monospace}
+pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0;font-size:13px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+th{background:#f8fafc}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--acc)}
+</style><link rel="stylesheet" href="../assets/katex/katex.min.css"></head><body><div class="w"><nav><a href="../路线.html#l163">← 学习路线</a> <a href="class162.html">← 上一集</a> <a href="class164.html">下一集 →</a></nav><div class="content">
+<h2>163【挺难】树上启发式合并的原理和相关题目</h2>
+<blockquote><p>视频：<a href="https://www.bilibili.com/video/BV1ujo6YCEjt">算法讲解163（B站 · 左程云）</a></p></blockquote>
+<blockquote><p><strong>适用范围</strong>：本文件是「按课重写」的笔记，对应当前目录下 <code>zuo-src/algorithm-journey-main/src/class163/</code> 的 7 道题与 <code>cpp/class163/</code> 的 16 份实现（每题 1~3 版）。<strong>这节默认你会重链剖分（161）和 dfs 遍历</strong>，讲的是它往上再走一步：让重儿子的统计结果「留着自己用」，轻儿子的统计「用完就扔」，于是整棵树的信息统计摊还到 O(n log n)。题目 7 只借用它的「合并」思想，不是 dsu on tree 的遍历过程。</p></blockquote>
+<p><strong>本集解决什么</strong>：一次性解决「子树信息统计」这一大类——<strong>没有修改、查询全在子树上</strong>的题，都可以用一套 <code>dfs(u, keep)</code> 模板，把每个子树的答案在 O(n log n) 里全都算出来，而不必每个子树都从头遍历一遍（那样是 O(n²)）。</p>
+<p><strong>本集概览</strong>：7 道题是一条线往下走的。</p>
+<ul><li>题目 1 是模板本身（子树不同颜色数），把 <code>dfs(u, keep)</code> 的六步走一遍。</li><li>题目 2、3 换统计量：题目 2 统计「每种颜色的出现次数」，题目 3 统计「最大出现次数 + 颜色值之和」；题目 2 还演示了递归版爆栈后怎么手写栈改成迭代。</li><li>题目 4、5 把「查询」挂到节点上：题目 4 按深度存名字集合，题目 5 按深度存节点个数（配合倍增求 k 级祖先）。</li><li>题目 6 是最难的一道：维护的是「异或掩码 → 最大深度」，每个点还要枚举 22 个 bit。</li><li>题目 7 换赛道：动态森林上路径第 k 小，靠「小树并入大树」的启发式合并做到强制在线。</li></ul>
+<p><strong>先学什么</strong>：PPT 第 1 页原话——「前置知识：讲解161 - 树链剖分之重链剖分；讲解118 - 树上倍增和LCA，本节课题目5需要；讲解118 - dfs递归函数改迭代的技巧，本节课题目2需要，C++的同学不需要；讲解158 - 可持久化线段树的相关题目，其中的题目4，本节课题目7需要」。</p>
+<ul><li><a href="../notes/class161.html">161 树链剖分-上：重链剖分模版</a> —— 全集的底座，本集只需要其中的 <code>siz[] / son[]</code>（重儿子），<code>dfn / top</code> 都用不上。</li><li><a href="../notes/class118.html">118 树上问题专题1-树上倍增和LCA-上</a> —— 题目 5 的 k 级祖先、题目 7 的 LCA 都靠 <code>stjump[u][p]</code>；同集里「dfs 递归改迭代」的技巧是题目 2 迭代版的写法来源。</li><li><a href="../notes/class110.html">110 线段树专题1-线段树原理和代码详解</a> —— 题目 7 的可持久化线段树就是它的「加版本」版。</li><li><a href="../notes/class158.html">158 可持久化线段树解决区间查询问题</a> —— 题目 7 直接用它，其中的题目 4 就是「树上路径第 k 小」。</li></ul>
+<h3>题目目录</h3>
+<ul><li><a href="#p1">U41492 树上数颜色：dsu on tree 模板</a></li><li><a href="#p2">P9233 颜色平衡树：判「每种颜色次数都相同」</a></li><li><a href="#p3">CF600E Lomsat gelral：最大出现次数 + 颜色值之和</a></li><li><a href="#p4">CF246E Blood Cousins Return：按深度存不同名字</a></li><li><a href="#p5">CF208E Blood Cousins：k 级表亲数量</a></li><li><a href="#p6">CF741D 重排回文路径：异或掩码 + 最大深度</a></li><li><a href="#p7">P3302 森林：动态连边 + 路径第 k 小</a></li></ul>
+<p><strong>文件</strong>：</p>
+<table><thead><tr><th>文件</th><th>原题</th><th>模式</th></tr></thead><tbody><tr><td>Code01_DsuOnTree1.cpp / 2 / 3</td><td>U41492 树上数颜色</td><td>dsu on tree 模板；<code>cancel</code> 两种写法</td></tr><tr><td>Code02_ColorBanlance1.cpp / 2 / 3</td><td>P9233 颜色平衡树</td><td>递归版 / 手写栈迭代版</td></tr><tr><td>Code03_LomsatGelral1.cpp / 2</td><td>CF600E Lomsat gelral</td><td>继承重儿子的 ans/maxCnt</td></tr><tr><td>Code04_DifferntName1.cpp / 2</td><td>CF246E Blood Cousins Return</td><td>森林 + 深度集合</td></tr><tr><td>Code05_BloodCousins1.cpp / 2</td><td>CF208E Blood Cousins</td><td>森林 + 倍增 k 级祖先</td></tr><tr><td>Code06_RearrangePalindrome1.cpp / 2</td><td>CF741D 重排回文路径</td><td>掩码 + <code>maxdep[]</code></td></tr><tr><td>Code07_Forest1.cpp / 2</td><td>P3302 [SDOI2013] 森林</td><td>可持久化线段树 + 小树并入大树</td></tr><tr><td>tests.cpp</td><td>——</td><td>进程内对拍：题 1、2、3、7 的暴力校验</td></tr></tbody></table>
+<hr>
+<span id="problem-code01_dsuontree1" aria-hidden="true"></span><h3 id="p1">一、Code01：U41492 树上数颜色（dsu on tree 模板）</h3>
+<p><strong>关键观察</strong>：每个节点问的都是「以它为头的子树」，而且没有修改。于是答案可以「借」：<strong>重儿子的统计结果原封保留，轻儿子用完就清空</strong>。子树大小 >= 一半的那个孩子（重儿子）被保留，它那一大坨信息不用重算；重算只发生在轻儿子身上，而一个节点每被重算一次，它所在的集合大小至少翻倍，所以每个点最多被算 O(log n) 次，总计 O(n log n)。</p>
+<p><strong>状态与不变量</strong>：<code>colorCnt[c]</code> 是「当前统计集合里颜色 c 的出现次数」，<code>diffColors</code> 是出现次数 > 0 的颜色种数。进入 <code>dfs(u, keep)</code> 时集合里没有子树 u 的节点；<code>keep == 1</code> 返回时集合恰好是子树 u，<code>keep == 0</code> 返回时集合恰好是空。</p>
+<p><strong>关键一步</strong>（六步的顺序不能换：轻儿子 → 重儿子 → 自己 → 重扫轻儿子 → 记答案 → 按 keep 决定撤不撤）：</p>
+<pre><code>void dfs2(int u, int keep) {
+	// 1. 轻儿子：算完就撤
+	for (int e = head[u], v; e &gt; 0; e = nxt[e]) {
+		v = to[e];
+		if (v != fa[u] &amp;&amp; v != son[u]) {
+			dfs2(v, 0);
+		}
+	}
+	// 2. 重儿子：算完保留
+	if (son[u] != 0) {
+		dfs2(son[u], 1);
+	}
+	// 3. 自己
+	if (++colorCnt[arr[u]] == 1) {
+		diffColors++;
+	}
+	// 4. 轻儿子整棵子树重新贡献一遍（改成 effect，不再递归 dfs2）
+	for (int e = head[u], v; e &gt; 0; e = nxt[e]) {
+		v = to[e];
+		if (v != fa[u] &amp;&amp; v != son[u]) {
+			effect(v);
+		}
+	}
+	// 5. 记答案
+	ans[u] = diffColors;
+	// 6. u 是轻儿子就撤干净，是重儿子就留着给父亲用
+	if (keep == 0) {
+		cancel(u);
+	}
+}</code></pre>
+<p><strong>为什么按这几版演进</strong>：三版算法完全一样，差在 <code>cancel</code> 怎么写。第 1 版老老实实 <code>--colorCnt</code>、减到 0 就 <code>diffColors--</code>；第 2、3 版把它简化成「<strong>直接把颜色计数置 0、diffColors 直接置 0</strong>」——因为轻儿子全部撤完之后全局统计一定是空的（所有节点都是从轻儿子那一侧进去的），所以不需要逐个减。第 3 版是作者写在 java 文件里、整段被注释掉的 C++ 原文，原样放开。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li>判断「轻儿子」必须写 <code>v != fa[u] &amp;&amp; v != son[u]</code>，只写 <code>v != son[u]</code> 会把父亲当成轻儿子又扫一遍。</li><li><code>init()</code> 要在读入 <code>n</code> 之后调用（它把整张表 memset 一遍）。</li><li>第 2 版的 <code>cancel</code> 把 <code>colorCnt[arr[u]] = 0</code> 置零而不是减一，它依赖「撤完的子树在这个集合里只贡献这一种颜色的一份」，所以 <code>cancel</code> 只能用在「整棵子树一起撤」的场合，别拿它去撤单个点。</li><li>递归三层 <code>dfs1 / dfs2 / effect / cancel</code>，1e5 的链就是 1e5 层，本机不加 <code>-Wl,--stack,268435456</code> 直接栈溢出。</li><li>输入是三段：<code>n</code>、<code>n-1</code> 条边、<code>n</code> 个颜色、<code>m</code>、<code>m</code> 个查询（查询一行一个）。</li></ol>
+<p><strong>自测</strong>：<code>4 / 1 2 / 2 3 / 2 4 / 1 2 3 2 / 3 / 1 / 2 / 4</code> → <code>3 2 1</code>（子树 1 有颜色 {1,2,3}，子树 2 有 {2,3}，子树 4 只有 {2}）。本次已运行，三版输出一致；<code>tests.cpp</code> 里 300 组随机树与暴力对拍、全同色链（答案全 1）、n=1 均通过，<code>check.py</code> 里三版互拍 30 组通过。</p>
+<p><strong>复杂度</strong>：时间 O(n log n)——每个点只在自己是轻儿子时被 effect/cancel，最多 log n 次；空间 O(n)。</p>
+<hr>
+<span id="problem-code02_colorbanlance1" aria-hidden="true"></span><h3 id="p2">二、Code02：P9233 颜色平衡的子树</h3>
+<p><strong>关键观察</strong>：判断「子树里每种颜色的节点数都相同」不要去枚举所有颜色。设子树里出现最多的次数是 k、达到 k 的颜色有 c 种，那么 <code>k * c == siz[u]</code> 就等价于「所有颜色次数都相等」——因为 <code>k*c</code> 是所有颜色次数之和，而它等于子树大小，说明没有哪个颜色的次数低于 k。所以维护两张表：<code>colorCnt[c]</code> 是颜色 c 的次数，<code>colorNum[k]</code> 是「次数恰好为 k 的颜色有几种」，<code>colorNum</code> 的 <code>size()</code> 就是 c。</p>
+<p><strong>关键一步</strong>（每次 <code>colorCnt</code> 变一下，<code>colorNum</code> 就要从旧桶挪到新桶）：</p>
+<pre><code>// effect：颜色 c 的次数从 old 变成 old+1，桶要从 old 挪到 old+1
+colorCnt[color]++;
+colorNum[colorCnt[color] - 1]--;
+colorNum[colorCnt[color]]++;
+// 判平衡
+if (colorCnt[color[u]] * colorNum[colorCnt[color[u]]] == siz[u]) {
+	ans++;
+}</code></pre>
+<p><code>cancel</code> 是反向的：<code>colorCnt[color]--;</code> 之后 <code>colorNum[colorCnt[color] + 1]--;</code> 再 <code>colorNum[colorCnt[color]]++;</code>。</p>
+<p><strong>为什么按这几版演进</strong>：三版是同一套逻辑的三种落地。第 1 版是普通递归；但作者在 java 注释里写明「树的深度太大递归爆栈，有两个测试用例过不去」，于是第 2 版把 <code>dfs1 / effect / cancel / dfs2</code> 四个递归全改成<strong>手写栈</strong>——<code>stack1[MAXN][2]</code> 存 <code>(节点, 当前边)</code>，<code>stack2[MAXN][3]</code> 存 <code>(节点, keep, 阶段)</code>，阶段用 <code>-1</code>（首次到达）<code>&gt; 0</code>（正在扫轻儿子）<code>0</code>（轻儿子扫完，该扫重儿子）<code>-2</code>（重儿子扫完，做合并）标记；第 3 版又是作者注释里的 C++ 原文。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li>输入是 <code>n</code> 行「颜色 父亲」，1 号的父亲是 0；边是<strong>有向</strong>的父→子，所以 <code>dfs1</code> 里不用判父亲。</li><li><code>colorNum</code> 的下标是「出现次数」，上界是 <code>siz[u] &lt;= n</code>，别按颜色值开。</li><li>只有「轻儿子撤完，全局为空」这一点成立，第 1 版 <code>cancel</code> 才能逐点减；这一条和第 1 题同源。</li><li>迭代版 <code>size1 / size2</code> 必须在函数内部清零，不能放 <code>init()</code>——每层调用都从空栈开始。</li><li>递归版在 C++ 里加上 <code>-Wl,--stack,268435456</code> 能过；如果评测机栈限制不给改，直接交第 2 版更稳。</li><li>答案是「整棵树里有多少个这样的子树」，输出只有一个数。</li></ol>
+<p><strong>自测</strong>：<code>4 / 1 0 / 1 1 / 2 1 / 1 2</code> → <code>3</code>。节点 1（颜色 1）下面挂 2（颜色 1）、3（颜色 2），2 下面挂 4（颜色 1）：子树 2 是「两个颜色 1」，子树 3、4 都是单色，三个都平衡；子树 1 里颜色 1 出现 3 次、颜色 2 出现 1 次，不平衡。本次已运行，递归版与迭代版都输出 3；<code>tests.cpp</code> 里迭代版 300 组随机树与暴力对拍、n=1 通过，<code>check.py</code> 里三版互拍 30 组通过。</p>
+<p><strong>复杂度</strong>：时间 O(n log n)，空间 O(n)。</p>
+<hr>
+<span id="problem-code03_lomsatgelral1" aria-hidden="true"></span><h3 id="p3">三、Code03：CF600E Lomsat gelral（主导颜色累加和）</h3>
+<p><strong>关键观察</strong>：要的是「出现次数最多的那些颜色的值之和」。如果每个子树都从零开始数，就得在 dsu on tree 的框架里<strong>额外维护一个「当前最大值 + 当前和」</strong>。而重儿子的 <code>ans</code> 和 <code>maxCnt</code> 已经算好了，直接继承过来当基线，再把 u 自己和各轻儿子补进去，补的时候用同一个比较逻辑：等于最大值就加上这个颜色值，大于就替换。</p>
+<p><strong>关键一步</strong>（重儿子已经算好，继承它的两个值再往里补）：</p>
+<pre><code>maxCnt[u] = maxCnt[son[u]];
+ans[u] = ans[son[u]];
+colorCnt[color[u]]++;
+if (colorCnt[color[u]] == maxCnt[u]) {
+	ans[u] += color[u];              // 并列最大，各加一次
+} else if (colorCnt[color[u]] &gt; maxCnt[u]) {
+	maxCnt[u] = colorCnt[color[u]];  // 换庄家
+	ans[u] = color[u];
+}</code></pre>
+<p>同样这段逻辑也是 <code>effect(u, h)</code> 的循环体，<code>h</code> 表示「把子树 u 数进谁的口袋」。</p>
+<p><strong>为什么按这几版演进</strong>：第 1 版是 java 正文，第 2 版是作者在同一文件里注释掉的 C++ 原文，逻辑逐行相同，只是 C++ 版省掉了类包装。两版都留了 <code>#ifndef NO_MAIN</code>，好让 <code>tests.cpp</code> 直接 include 进来对拍。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li>输入顺序和题 1 不一样：<code>n</code>、<code>n</code> 个颜色、<code>n-1</code> 条边（题 1 是先边后颜色），照抄模板会读错。</li><li><code>ans</code> 必须是 <code>long long</code>：1e5 种颜色、每种值 1e5，全并列最大时和是 <code>n(n+1)/2 ≈ 5e9</code>，<code>int</code> 直接溢出。</li><li><code>cancel</code> 把 <code>colorCnt[color[u]]</code> 和 <code>maxCnt[u]</code> 都<strong>置 0</strong>，不是减一——这也是「整棵子树一起撤」那个前提。</li><li><code>son[u] == 0</code> 时 <code>maxCnt[0]</code>、<code>ans[0]</code> 必须都是 0，靠全局数组天然为 0 当哨兵。</li><li>输出 1~n 每个子树的答案，空格分隔，末尾空格无妨。</li><li>颜色值到 1e5，<code>colorCnt</code> 开 <code>1e5+1</code>。</li></ol>
+<p><strong>自测</strong>：官方样例 <code>4 / 1 2 3 4 / 1 2 / 2 3 / 2 4</code> → <code>10 9 3 4</code>。节点 2 下面挂 3、4，子树 2 里 2、3、4 各一次，三种都是主导颜色，和 = 2+3+4 = 9；子树 1 是 1+2+3+4 = 10；叶子 3、4 各是 3、4。本次已运行，两版都与官方样例一致；<code>tests.cpp</code> 里 300 组随机树与暴力对拍、全同色链（答案全等于该颜色值）、n=1 通过，<code>check.py</code> 里两版互拍 30 组通过。</p>
+<p><strong>复杂度</strong>：时间 O(n log n)，空间 O(n)。</p>
+<hr>
+<span id="problem-code04_differntname1" aria-hidden="true"></span><h3 id="p4">四、Code04：CF246E Blood Cousins Return（不同名字数量）</h3>
+<p><strong>关键观察</strong>：查询是 <code>(x, k)</code>：子树 x 里、到 x 距离为 k 的节点中，不同名字有几个。距离 k 就是「深度 = <code>dep[x] + k</code>」。所以把统计容器按深度切：<code>depSet[d]</code> 是一个集合，装当前统计集合里深度为 d 的所有名字 id；<code>depSet[d].size()</code> 就是这一层的不同名字数。名字是字符串，先压成整数 id（<code>unordered_map&lt;string,int&gt;</code>），集合才存得下。</p>
+<p><strong>关键一步</strong>（查询挂在节点上，算到 u 时顺手回答）：</p>
+<pre><code>for (int i = headq[u]; i &gt; 0; i = nextq[i]) {
+	ans[ansiq[i]] = sizeOfDeep(dep[u] + kq[i]);
+}</code></pre>
+<p><code>sizeOfDeep(deep)</code> 里要先判 <code>deep &gt; n</code> 返回 0——查询层的深度可能超出树高。</p>
+<p><strong>为什么按这几版演进</strong>：第 2 版是作者注释里的 C++ 原文（保留 <code>&lt;bits/stdc++.h&gt;</code> 和 <code>unordered_map</code>），第 1 版是把它拆开、补上 <code>init()</code> 与 <code>NO_MAIN</code> 的版本，方便 <code>tests.cpp</code> 复用。算法一致。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li>这是<strong>森林</strong>：父亲编号 0 表示树头，每个 root 分别 <code>dfs1</code> 和 <code>dfs2</code>。</li><li><code>depSet</code> 是 <code>vector&lt;unordered_set&lt;int&gt;&gt;</code>，必须在 <code>dfs2</code> 之前 <code>resize(n+1)</code>，否则下标一写就崩。</li><li><code>dep</code> 从 1 起（<code>dep[u] = dep[f] + 1</code>，根的 f 是 0），所以「深度 = dep[u]+k」不会出现 0 层。</li><li><code>effect</code> 里 <code>addId</code> 只插不重（集合天然去重），<code>cancel</code> 是对称的 <code>removeId</code>。</li><li>名字重复很常见，<code>getNameId</code> 必须「见过就返回旧 id」，不能每次 <code>size()+1</code>。</li><li>输出是按<strong>查询输入顺序</strong>，所以要 <code>ans[ansiq[i]]</code> 存，最后按 i 输出。</li></ol>
+<p><strong>自测</strong>：官方样例 <code>6 / pasha 0 / gerald 1 / gerald 1 / valera 2 / igor 3 / olesya 1 / 5 / 1 1 / 1 2 / 1 3 / 3 1 / 6 1</code> → <code>2 2 0 1 0</code>。本次已运行，两版都与官方样例一致；<code>check.py</code> 里两版 30 组随机森林与暴力对拍通过（这题没进 <code>tests.cpp</code>）。</p>
+<p><strong>复杂度</strong>：时间 O(n log n)（哈希按期望算），空间 O(n)。</p>
+<hr>
+<span id="problem-code05_bloodcousins1" aria-hidden="true"></span><h3 id="p5">五、Code05：CF208E Blood Cousins（k 级表亲数量）</h3>
+<p><strong>关键观察</strong>：PPT 上那句话是全部——「节点 u 的 k 级表亲数量 = 节点 u 的 k 级祖先的 k 级后代数量 − 1」。于是分两步：先用倍增把 <code>(x, k)</code> 换成祖先 <code>a</code>（没有祖先就直接 0，查询都不挂），然后把查询挂到 <code>a</code> 上，问「子树 a 里深度 = <code>dep[a] + k</code> 的节点有几个」。统计容器只要 <code>depCnt[d]</code> 一张表。</p>
+<p><strong>关键一步</strong>（读入时就把问题挂到「k 级祖先」头上，输出时再减掉 x 自己）：</p>
+<pre><code>int kAncestor(int u, int k) {
+	for (int p = MAXP - 1; p &gt;= 0; p--) {
+		if (k &gt;= (1 &lt;&lt; p)) {
+			k -= (1 &lt;&lt; p);
+			u = stjump[u][p];
+		}
+	}
+	return u;
+}
+// 读入时就把问题挂到祖先头上，输出时减掉 x 自己
+if (kfather != 0) {
+	addQuestion(kfather, i, k);
+}
+printf(&quot;%d\n&quot;, ans[i] == 0 ? 0 : ans[i] - 1);</code></pre>
+<p><strong>为什么按这几版演进</strong>：第 2 版是作者注释里的 C++ 原文，第 1 版补了 <code>init()</code> / <code>NO_MAIN</code>。<code>init()</code> 里必须连 <code>stjump</code> 一起 memset，因为倍增的越界位置靠 0 号节点兜底。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li>输入只有父亲编号（0 是树头），成森林，多 root 各跑一遍。</li><li><code>MAXP = 20</code> 够 1e5（<code>2^17 &gt; 1e5</code>），但 <code>stjump</code> 的第二维要 <code>MAXP</code>，<code>p</code> 从 1 到 <code>MAXP-1</code> 递推。</li><li><code>ans[i]-1</code> 里的「1」就是 x 自己，它一定在那一层，所以 <code>ans[i]</code> 不会平白为 0；为 0 只说明这个查询根本没挂上（祖先不存在）。</li><li>查询的 <code>k</code> 是「向上走几步」，和「向下第几层」是同一个 k；挂到 a 上问 <code>dep[a]+k</code> 层。</li><li>输出按查询顺序，每个一行。</li></ol>
+<p><strong>自测</strong>：官方样例 <code>6 / 0 1 1 0 4 4 / 7 / 1 1 / 1 2 / 2 1 / 2 2 / 4 1 / 5 1 / 6 1</code> → <code>0 0 1 0 0 1 1</code>。本次已运行，两版都与官方样例一致；<code>check.py</code> 里两版 30 组随机森林与暴力对拍通过（这题没进 <code>tests.cpp</code>）。</p>
+<p><strong>复杂度</strong>：预处理 O(n log n)（倍增表），每个查询 O(log n) 求祖先 + O(1) 回答，统计部分 O(n log n)；空间 O(n log n)。</p>
+<hr>
+<span id="problem-code06_rearrangepalindrome1" aria-hidden="true"></span><h3 id="p6">六、Code06：CF741D 重排回文路径</h3>
+<p><strong>关键观察</strong>：一串字符能重排成回文，等价于「至多一个字符出现奇数次」。把 22 种字符映射到 22 个 bit，路径的奇偶性就是异或：设 <code>eor[u]</code> = 根到 u 路径上所有边字符的异或掩码，那么 a 到 b 路径的掩码是 <code>eor[a] ^ eor[b]</code>，它 popcount ≤ 1 就说明能重排成回文。于是「找最长」变成「在同一掩码集合里找深度差最大的一对」：维护 <code>maxdep[mask]</code> = 当前统计集合里掩码为 mask 的点的最大深度，长度用 <code>maxdep[...] + dep[x] - 2*dep[u]</code>（u 是配对的 LCA）。</p>
+<p><strong>关键一步</strong>：dfs2 里答案有四个来源，顺序很关键——先继承儿子，再拿「当前点」配<strong>已经保留着的重儿子那坨</strong>，然后才把当前点写进 <code>maxdep</code>，最后拿每个轻儿子去配「已经遍历过的部分」（先更新答案、再 effect 进去）。</p>
+<pre><code>// 当前点 + 重儿子树上的任意一点
+if (maxdep[eor[u]] != 0) {
+	ans[u] = std::max(ans[u], maxdep[eor[u]] - dep[u]);
+}
+for (int i = 0; i &lt; MAXV; i++) {   // 允许差一个 bit（那个出现奇数次的字符）
+	if (maxdep[eor[u] ^ (1 &lt;&lt; i)] != 0) {
+		ans[u] = std::max(ans[u], maxdep[eor[u] ^ (1 &lt;&lt; i)] - dep[u]);
+	}
+}
+maxdep[eor[u]] = std::max(maxdep[eor[u]], dep[u]);
+// 轻儿子树上的任意一点，配遍历过的部分
+for (int e = head[u]; e &gt; 0; e = nxt[e]) {
+	if (to[e] != son[u]) { answerFromLight(to[e], u); effect(to[e]); }
+}</code></pre>
+<p><code>answerFromLight(light, u)</code> 就是把子树 light 里每个点拿去和 <code>maxdep</code> 配对（同掩码 + 22 种单 bit 差），配完不写进去；写完答案之后再 <code>effect</code> 才是「并入已遍历部分」。</p>
+<p><strong>为什么按这几版演进</strong>：第 2 版是作者注释里的 C++ 原文，第 1 版补了 <code>init()</code> / <code>NO_MAIN</code>，并把读入换成照搬 Java 的 <code>FastReader</code>（<code>fread</code> 64KB 缓冲 + <code>nextChar</code> 取 token 最后一个字节）。算法一致。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li><code>maxdep</code> 大小是 <code>1 &lt;&lt; 22 = 4194304</code> 个 int，整整 16MB，<strong>只能放全局</strong>；<code>init()</code> 里也要 memset，别忘了它。</li><li><code>cancel</code> 是把子树每个点的 <code>maxdep[eor[u]]</code> 置 0，不是减一（同一掩码可能有多个深度）。</li><li><code>dep</code> 从 1 起（根是 1），长度公式就是纯深度差；如果从 0 起，边界点的长度会差 1。</li><li>掩码下标 <code>eor ^ (1&lt;&lt;i)</code> 最大仍小于 <code>1&lt;&lt;22</code>，不会越界；<code>MAXV = 22</code> 别写成 26（字符只到 v）。</li><li>输入是 <code>n</code> 之后 i=2..n 每行「父亲 字符」，边是父→子有向边，<code>dfs1</code> 不用判父。</li><li>输出 1~n 每个子树的答案，答案至少是 0（单点没有路径）。</li><li>n = 5e5，整套结构数组加 16MB 的 <code>maxdep</code> 约 30MB，全局静态够用。</li></ol>
+<p><strong>自测</strong>：官方样例 <code>4 / 1 s / 2 a / 3 s</code> → <code>3 1 1 0</code>（根到 3 的路径 "sas" 已是回文，长度 3；节点 2 下面只有一条 "a"，长度 1）。本次已运行，两版都与官方样例一致；<code>check.py</code> 里两版 30 组随机树与暴力对拍通过（这题没进 <code>tests.cpp</code>）。</p>
+<p><strong>复杂度</strong>：时间 O(22 · n log n)（每个被 effect 的点要枚举 22 个 bit），空间 O(n + 2^22)。</p>
+<hr>
+<span id="problem-code07_forest1" aria-hidden="true"></span><h3 id="p7">七、Code07：P3302 [SDOI2013] 森林（动态连边 + 路径第 k 小）</h3>
+<p><strong>关键观察</strong>：这题<strong>不用</strong> dsu on tree 的遍历过程，用的是它的「合并」思想。路径第 k 小靠可持久化线段树：每个点以「它到根的路径」建一个版本 <code>root[u]</code>，那么路径 (x,y) 上的值集合 = <code>root[x] + root[y] - root[lca] - root[fa[lca]]</code>，在四棵线段树上同时走就能求第 k 小（这是 <a href="../notes/class158.html">158</a> 的题目 4）。难点在 <code>L x y</code> 连边后<strong>版本要重建</strong>：不能整棵树重来（那就是 O(n) 一次），只把<strong>小的那棵树</strong>整个重 dfs 一遍，挂到大的那棵树下面——每个点最多被「重挂」log n 次，于是总代价 O(n log² n)。强制在线也不怕，因为重建是即时的。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>void connect(int x, int y) {
+	addEdge(x, y);
+	addEdge(y, x);
+	int fx = treeHead[x], fy = treeHead[y];
+	if (setSiz[fx] &gt;= setSiz[fy]) {
+		dfs2(y, x, fx);   // y 那棵树小，整棵重挂到 x 下面
+	} else {
+		dfs2(x, y, fy);
+	}
+}
+// 查询：四版本差分
+int lsize = siz[ls[u]] + siz[ls[v]] - siz[ls[lcaNode]] - siz[ls[lcafa]];</code></pre>
+<p><code>insert(jobi, l, r, i)</code> 是从旧版本 <code>i</code> 复制一个节点、<code>siz+1</code>，再往左/右递归；点权要先离散化（排序去重 → 二分查排名），查询结果用 <code>sortedArr[i]</code> 还原成原值。</p>
+<p><strong>为什么按这几版演进</strong>：第 1 版是 java 正文（java 里 <code>dfs1</code> 递归会爆栈，所以预处理走迭代版 <code>dfs2</code>）；第 2 版是作者注释里的 C++ 原文，<code>dfs</code> 保持递归——C++ 栈够，能过。两版算法完全一致，只是「建版本」那段是递归还是手写栈。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li>首行是 <code>testcase n m t</code>，作者只把它读掉、<strong>实际只处理一组</strong>；如果哪天真有多组数据，得外面再套一层并每组 <code>init()</code>（见文末待核实）。</li><li>强制在线：<code>x</code>、<code>y</code>、<code>k</code> 三个都要 <code>^ lastAns</code>，<code>L</code> 操作只 xor 前两个。</li><li><code>MAXT = MAXN * 110 ≈ 8.8e6</code>，<code>ls/rs/siz</code> 三个 int 数组约 100MB；实测 n=8e4 的链只用了 138.9 万个节点，余量很足但别再多开一份。</li><li><code>root[0] = 0</code> 是空树，<code>insert</code> 从 <code>root[fa]</code> 复制，所以根的版本就是从空树插一个点。</li><li>连边后 <code>treeHead</code>、<code>setSiz</code> 要跟着更新（<code>dfs2/dfs1</code> 里做），不然下次合并会算错大小。</li><li>迭代版 <code>dfs2</code> 用 <code>push/pop</code> 模拟，<code>edge == -1</code> 表示「刚到这个点，还没扫边」，此时建版本、填倍增表。</li><li><code>k</code> 保证不超过路径点数，所以查询不会落到空孩子上。</li></ol>
+<p><strong>自测</strong>：<code>1 4 2 3 / 0 2 3 4 / 1 2 / 2 3 / Q 1 3 1 / L 1 4 / Q 1 4 2</code> → <code>0</code>、<code>4</code>。初始是链 1-2-3，路径 1~3 的权值是 <code>{0,2,3}</code>，第 1 小是 0（<code>lastAns=0</code>，所以后面的参数不用 xor）;连上 1-4 之后路径 1~4 只有 <code>{0,4}</code> 两个点，第 2 小是 4。本次已运行，两版输出一致；<code>tests.cpp</code> 里 300 组随机森林（含随机 L 与 Q）与 BFS 暴力对拍、n=1、长链同值通过，<code>check.py</code> 里两版互拍 30 组通过。</p>
+<p><strong>复杂度</strong>：建版本与合并 O(n log² n)（每个点最多被重挂 log n 次，每次 insert O(log n)）；每次查询 O(log n)（LCA 倍增也是 O(log n)）；空间 O(n log n + MAXT)。</p>
+<hr>
+<h3>Java 与 C++ 的差异（只列会影响写错的）</h3>
+<table><thead><tr><th>点</th><th>Java</th><th>C++</th><th>说明</th></tr></thead><tbody><tr><td>递归深度</td><td>默认栈小，题目 2 直接爆栈</td><td>默认 8MB，仍要 <code>-Wl,--stack,268435456</code></td><td>题 2 给了手写栈迭代版，C++ 递归版加栈参数也能过</td></tr><tr><td>静态大数组</td><td><code>new int[MAXN]</code> 放堆里</td><td>全局数组</td><td>题 6 的 <code>maxdep</code> 有 16MB、题 7 的线段树有 100MB，必须全局</td></tr><tr><td>名字冲突</td><td>无</td><td><code>left/right</code>、<code>stack</code>、<code>sorted</code>、<code>lca</code> 全是 lib 里的名字</td><td>本集把它们改成 <code>ls/rs</code>、<code>stk</code>、<code>sortedArr</code>、<code>lca_</code> 才算干净</td></tr><tr><td>计数类型</td><td><code>long</code></td><td><code>long long</code></td><td>题 3 的累加和会到 5e9</td></tr><tr><td>名字压缩</td><td><code>HashMap&lt;String,Integer&gt;</code></td><td><code>unordered_map&lt;string,int&gt;</code></td><td>题 4 的单次查询复杂度是期望 O(1)，别用 <code>map</code></td></tr><tr><td>输入</td><td>自写 <code>Kattio</code> / <code>FastReader</code></td><td>关同步 <code>cin</code>，或照搬 <code>FastReader</code>（<code>fread</code>）</td><td>题 6、7 的输入量大，用 <code>fread</code> 更稳</td></tr><tr><td>多组复用</td><td>类成员天然新建</td><td>手写 <code>init()</code> 全表 memset</td><td>本集所有文件都抽了 <code>init()</code>，<code>tests.cpp</code> 靠它反复跑</td></tr><tr><td>测试复用</td><td>无</td><td><code>#ifndef NO_MAIN</code> 包住 <code>main</code></td><td><code>tests.cpp</code> 用 <code>#define NO_MAIN</code> + namespace 把实现 include 进来对拍</td></tr></tbody></table>
+<h3>编译、自测与验证记录（点开）</h3>
+<details>
+<summary>编译、自测与验证记录（点开）</summary>
+<ul><li>编译：16 个 cpp 全部用 <code>-std=c++17 -O2 -Wall &quot;-Wl,--stack,268435456&quot;</code> 编过，<strong>16/16 成功，0 error 0 warning</strong>；<code>tests.cpp</code> 另加 <code>-Wextra</code> 也是 0 warning。命令：<code>$env:TMP=&quot;C:\Users\16581\Desktop\deeoseek\cxx-notes\tmpdir\tmp&quot;; ..\..\..\toolchain\w64devkit\bin\g++.exe -std=c++17 -O2 -Wall &quot;-Wl,--stack,268435456&quot; cpp\class163\Code01_DsuOnTree1.cpp -o cpp\class163\bin\Code01_DsuOnTree1.exe</code>。</li><li>进程内对拍（<code>cpp/class163/tests.cpp</code>，本次实跑，2.07s）：</li></ul>
+<pre><code>== class163 进程内测试与对拍 ==
+随机小数据对拍：300 个用例组 × 300 轮，4800 项检查，失败 0 项
+节点池实测（题目7，n=80000 链）：cntt=1388923 / MAXT=8800110，diff=79997
+  线段树三数组 100.7 MB，整个程序静态数组粗算约 102.8 MB
+总检查项 4823，失败 0 项
+ALL PASS</code></pre>
+<ul><li>进程级差分（<code>cpp/class163/bin/check.py</code>，本次实跑，21.3s）：7 道题各 30 组随机小数据，每题的所有版本互相对拍 + 与 Python 暴力比对，<strong>总检查项 505，失败 0 项，PASS</strong>。极限数据耗时（n 到 5e5）：</li></ul>
+<pre><code>Code01_DsuOnTree1  0.121s   Code02_ColorBanlance1  0.126s   Code03_LomsatGelral1  0.103s
+Code01_DsuOnTree2  0.113s   Code02_ColorBanlance2  0.089s   Code03_LomsatGelral2  0.103s
+Code01_DsuOnTree3  0.127s   Code02_ColorBanlance3  0.116s
+Code04_DifferntName1  0.157s   Code05_BloodCousins1  0.076s   Code06_RearrangePalindrome1  0.451s
+Code04_DifferntName2  0.140s   Code05_BloodCousins2  0.086s   Code06_RearrangePalindrome2  0.299s
+Code07_Forest1  0.069s         Code07_Forest2  0.110s</code></pre>
+<ul><li>官方样例（<code>cpp/class163/bin/run_samples.py</code>，本次实跑）：题 3/4/5/6 共 <strong>14 组全部通过</strong>——CF600E 两组、CF741D 两组、CF246E 两组、CF208E 一组，每组的两个版本都跑。样例原文：</li></ul>
+<p>  - CF600E：<code>4 / 1 2 3 4 / 1 2 / 2 3 / 2 4</code> → <code>10 9 3 4</code></p>
+<p>  - CF246E：<code>6 / pasha 0 / gerald 1 / gerald 1 / valera 2 / igor 3 / olesya 1 / 5 / 1 1 / 1 2 / 1 3 / 3 1 / 6 1</code> → <code>2 2 0 1 0</code></p>
+<p>  - CF208E：<code>6 / 0 1 1 0 4 4 / 7 / 1 1 / 1 2 / 2 1 / 2 2 / 4 1 / 5 1 / 6 1</code> → <code>0 0 1 0 0 1 1</code></p>
+<p>  - CF741D：<code>4 / 1 s / 2 a / 3 s</code> → <code>3 1 1 0</code></p>
+<ul><li>手搓自测（本次实跑，均一致）：题 1 <code>4 / 1 2 / 2 3 / 2 4 / 1 2 3 2 / 3 / 1 / 2 / 4</code> → <code>3 2 1</code>；题 2 <code>4 / 1 0 / 1 1 / 2 1 / 1 2</code> → <code>3</code>；题 7 <code>1 4 2 3 / 0 2 3 4 / 1 2 / 2 3 / Q 1 3 1 / L 1 4 / Q 1 4 2</code> → <code>0 4</code>。</li><li><strong>未在洛谷/Codeforces 提交</strong>：本机只做了样例、对拍与压力测试，没有提交记录。</li><li>待核实：</li></ul>
+<p>  1. 题 1（U41492）、题 2（P9233）、题 7（P3302）的官方样例没抓到本地（洛谷返回 302，需登录），这三题只有对拍与手搓自测，没有「官方样例通过」这层保证。</p>
+<p>  2. 题 7 首行的 <code>testcase</code>：作者代码读掉但只处理一组；若洛谷数据真有多组，需要外层循环 + 每组 <code>init()</code>。当前实现按单组处理，与作者一致。</p>
+<p>  3. 题 2 的递归版在洛谷是否因栈限制过不去，本机无法验证（本机能加 <code>-Wl,--stack</code>）；作者原话是 java 有两组过不去，给出的迭代版是保险。</p>
+<p>  4. 题 6 的 <code>maxdep</code> 固定 16MB，若评测机内存限制极紧（64MB 级）需要重算；本机粗算整套静态数组约 30MB。</p>
+</details>
+</div></div></body></html>

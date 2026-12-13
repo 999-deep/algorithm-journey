@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>070【必备】子数组最大累加和问题与扩展-上</title><style>:root{--bg:#fff;--fg:#1f2329;--mut:#8a939f;--line:#e4e7ec;--acc:#2f5bea}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f9;color:var(--fg);font:15px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.w{max-width:880px;margin:0 auto;background:var(--bg);padding:30px 34px 70px;min-height:100vh}
+nav{display:flex;gap:16px;font-size:13px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:22px;flex-wrap:wrap}
+nav a{color:var(--acc);text-decoration:none}
+nav a:hover{text-decoration:underline}
+h1{font-size:25px;margin:0 0 8px;line-height:1.4}
+h2{font-size:19px;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:20px 0 8px}
+h4{font-size:15px;margin:16px 0 6px}
+p{margin:8px 0}
+blockquote{margin:12px 0;padding:8px 16px;border-left:3px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:0 8px 8px 0}
+blockquote p{margin:4px 0}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:3px 0}
+code{background:#f1f3f6;border-radius:4px;padding:1px 5px;font-size:13px;font-family:Consolas,"Cascadia Code",monospace}
+pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0;font-size:13px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+th{background:#f8fafc}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--acc)}
+</style><link rel="stylesheet" href="../assets/katex/katex.min.css"></head><body><div class="w"><nav><a href="../路线.html#l070">← 学习路线</a> <a href="class069.html">← 上一集</a> <a href="class071.html">下一集 →</a></nav><div class="content">
+<h2>070【必备】子数组最大累加和问题与扩展-上</h2>
+<blockquote><p>视频：<a href="https://www.bilibili.com/video/BV1pw411M7Du">算法讲解070（B站 · 左程云）</a></p></blockquote>
+<blockquote><p><strong>适用范围</strong>：A · 考研机试 / 蓝桥 B 组省赛 — 一维到三维 DP、子数组累加和、LIS、背包，机试核心</p></blockquote>
+<p><strong>本集解决什么</strong>：一条主线六道题，全是「连续子数组最大累加和」（Kadane）的加限制版本。裸题先立 dp 定义；接着把「连续」换成「不相邻」（打家劫舍）；再把线拉成环（环形最大和、打家劫舍 II）；然后把「能力上限」这个最大值字段挪进二分判定（打家劫舍 IV）；最后把一维子数组升成二维子矩阵。核心训练点是<strong>同一个 Kadane，换个限制就换一种 dp 定义或最优性论证</strong>。</p>
+<p><strong>先学什么</strong>：PPT 第 1 页原话是</p>
+<ul><li>「讲解051-二分答案法，本节课题目5需要这个重要技巧」</li><li>「讲解066-从递归入手一维动态规划，本节课都是一维动态规划的问题」</li><li>「【必备】课程的动态规划大专题从讲解066开始，建议从头开始学习会比较系统」</li></ul>
+<p>对应笔记：<a href="../notes/class051.html">051 二分答案法</a>、<a href="../notes/class066.html">066 从递归入手一维动态规划</a>。066 是硬依赖，051 只服务第 5 题；第 1 题那道 Kadane 本身不需要任何前置。</p>
+<h3>题目目录</h3>
+<ul><li><a href="#p1">最大子数组（LeetCode 53）</a></li><li><a href="#p2">打家劫舍（LeetCode 198）</a></li><li><a href="#p3">环形子数组的最大和（LeetCode 918）</a></li><li><a href="#p4">打家劫舍 II（LeetCode 213）</a></li><li><a href="#p5">打家劫舍 IV（LeetCode 2560）</a></li><li><a href="#p6">最大子矩阵（面试题 17.24）</a></li></ul>
+<p><strong>文件</strong>：Code01_MaximumSubarray.cpp、Code02_HouseRobber.cpp、Code03_MaximumSumCircularSubarray.cpp、Code04_HouseRobberII.cpp、Code05_HouseRobberIV.cpp、Code06_MaximumSubmatrix.cpp，对拍在 tests.cpp。</p>
+<hr>
+<span id="problem-code01_maximumsubarray" aria-hidden="true"></span><h3 id="p1">一、Code01：最大子数组（LeetCode 53）</h3>
+<p><strong>关键观察</strong>：要求「连续」，所以 dp 必须锚定结尾——<code>dp[i]</code> = <strong>以 i 结尾</strong>的子数组最大累加和。这样 <code>dp[i]</code> 只有两个来源：接上 <code>dp[i-1]</code>，或者从 <code>i</code> 重新开始：</p>
+<pre><code>dp[i] = max(nums[i], dp[i-1] + nums[i])
+ans   = max over i of dp[i]</code></pre>
+<p>答案不能直接取 <code>dp[n-1]</code>，因为最优段不一定在末尾。</p>
+<p><strong>三种写法的演进（为什么不只写一版）</strong>：</p>
+<ol><li><code>maxSubArray1</code>：带 <code>dp</code> 数组，把「以 i 结尾」这个定义明摆出来，方便手推。</li><li><code>maxSubArray2</code>：只留 <code>pre = dp[i-1]</code> 一个变量。转移只依赖前一项，所以数组可弃，空间 O(1)。</li><li><code>extra</code>：除了最大值，还要<strong>给出一个最优段的左右端点</strong>。</li></ol>
+<p><strong><code>extra</code> 的端点是怎么定位的</strong>：转移里 <code>pre &gt;= 0</code> 就一直累加，<code>pre &lt; 0</code> 就在当前位置重启（<code>pre = nums[r]</code>，<code>l = r</code>）。因此「最后一次重启的位置」就是当前最优段的最左端；每当 <code>pre</code> 刷新历史最大，就记下 <code>{l, r, sum}</code>。<code>pre</code> 初值给 <code>INT_MIN</code>（Java 的 <code>Integer.MIN_VALUE</code>）是为了让第一个元素必然走重启分支，<code>l = r = 0</code> 不用额外特判。</p>
+<p><strong>状态与不变量</strong>：扫描到 <code>r</code> 时，<code>pre</code> 恰好等于 <code>max over l' of sum(nums[l'..r])</code>；<code>l</code> 是取到这个最大值的那个 <code>l'</code>。所以 <code>pre</code> 一旦变大，<code>{l, r}</code> 就是一个真实的、以 <code>r</code> 结尾的最优段。</p>
+<p><strong>关键一步</strong>：转移只需一行 <code>dp[i] = max(nums[i], dp[i-1] + nums[i])</code>，同时在每步把 <code>dp[i]</code> 播进 <code>ans</code>；滚动版就是同一行把 <code>dp[i-1]</code> 换成 <code>pre</code>。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>全负数：答案必须退化成「最大的单个元素」，不能是 0（子数组非空）。</li><li>混淆两种 dp 定义：写成 <code>dp[i] = max(dp[i-1], dp[i-1] + nums[i])</code> 就变成了「前缀最优 + 非空」，全负数时答案错。</li><li><code>extra</code> 里忘记录 <code>r</code>：左端点对了右端点用了外层循环变量，后续复用会错。</li></ul>
+<p><strong>自测</strong>：<code>n = 9, nums = -2 1 -3 4 -1 2 1 -5 4</code>，应输出 <code>6</code> 和端点 <code>3 6</code>（0 基，<code>4 -1 2 1</code>）。</p>
+<p><strong>复杂度</strong>：时间 O(n)，空间 O(n) → O(1)。</p>
+<hr>
+<span id="problem-code02_houserobber" aria-hidden="true"></span><h3 id="p2">二、Code02：打家劫舍（LeetCode 198）</h3>
+<p><strong>关键观察</strong>：限制从「必须连续」换成「不能选相邻」，<code>dp</code> 定义也跟着变——<code>dp[i]</code> = <strong>在 nums[0..i] 上随意选、不选相邻，能拿到的最大累加和</strong>。这里不再要求「必须以 i 结尾」，因为<strong>不选 i 是合法方案</strong>，这正是与 Code01 的分水岭。</p>
+<p><strong>关键一步</strong>：按「i 选不选」二分：</p>
+<pre><code>不选 i : dp[i-1]
+选   i : nums[i] + dp[i-2]     // 选了 i 就必然不能选 i-1</code></pre>
+<p>所以 <code>dp[i] = max(dp[i-1], dp[i-2] + nums[i])</code>。</p>
+<p><strong>为什么实现里多包了一层 <code>max(nums[i], ...)</code></strong>：<code>dp[i] = max(dp[i-1], max(nums[i], dp[i-2] + nums[i]))</code>。按题目给的非负数据，这层是冗余的；但本课的对拍数组带负数，此时 <code>dp[i-2]</code> 可能为负，<code>dp[i-2] + nums[i] &lt; nums[i]</code>，「只选 i 一个」会被漏掉。所以第三个候选不是装饰，<strong>它在负数数据下才起作用</strong>。</p>
+<p><strong>版本演进</strong>：<code>rob1</code> 留 dp 数组讲定义；<code>rob2</code> 只留 <code>prepre = dp[i-2]</code>、<code>pre = dp[i-1]</code> 滚动。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li><code>n == 1</code> 返 <code>nums[0]</code>，<code>n == 2</code> 返 <code>max(nums[0], nums[1])</code>——这两个特判是为了不去访问 <code>dp[-1]</code>。</li><li>把 <code>dp[i]</code> 理解成「以 i 结尾」：就会写出强制选 i 的转移，答案取 <code>dp[n-1]</code>，错。</li><li>忘记 <code>dp[i-2]</code> 的下标：写成 <code>dp[i-1] + nums[i]</code> 就等于允许相邻。</li></ul>
+<p><strong>自测</strong>：<code>[1,2,3,1]</code> → <code>4 4</code>；<code>[2,7,9,3,1]</code> → <code>12 12</code>。</p>
+<p><strong>复杂度</strong>：时间 O(n)，空间 O(n) → O(1)。</p>
+<hr>
+<span id="problem-code03_maximumsumcircularsubarray" aria-hidden="true"></span><h3 id="p3">三、Code03：环形子数组的最大和（LeetCode 918）</h3>
+<p><strong>关键观察</strong>：首尾相接后，最优子数组只有两类——<strong>不跨越接缝</strong>（就是普通 Kadane），或者<strong>跨越接缝</strong>（由「一段后缀 + 一段前缀」拼成）。第二类等价于「总和 − 中间那段不选的连续块」，而为了让剩下的最大，扔掉的中间块要<strong>最小</strong>。所以：</p>
+<pre><code>maxsum = Kadane 求最大子数组（非空）
+minsum = 同样的写法，把 max 换成 min
+all    = 总和
+ans    = max(maxsum, all - minsum)</code></pre>
+<p><strong>为什么一趟扫描就够</strong>：三个量都只看「以 i 结尾」的累加结果，可以在同一个循环里同时维护 <code>maxpre / minpre / all</code>，不用扫三遍。</p>
+<p><strong>必须特判 <code>all == minsum</code></strong>：这说明最小子数组就是整个数组（等价于全负），此时 <code>all - minsum = 0</code> 表示「一个都不选」，而题目要求子数组非空。这种情况直接返回 <code>maxsum</code>（也就是最大的单个元素）。</p>
+<p><strong>关键一步</strong>：把「跨越接缝」翻译成 <code>all - minsum</code>，再和普通 Kadane 的 <code>maxsum</code> 取 max；<code>all == minsum</code> 时只取 <code>maxsum</code>。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>漏掉 <code>all == minsum</code> 特判：全负数组返回 0。</li><li><code>minsum</code> 用空子数组（允许 0）：<code>all - 0 = all</code> 会把「整个数组」当成跨越接缝的解。</li><li>把「跨越接缝」理解成「首尾元素都选」：不是，它可以只取后缀或只取前缀。</li></ul>
+<p><strong>自测</strong>：<code>[1,-2,3,-2]</code> → <code>3</code>；<code>[5,-3,5]</code> → <code>10</code>（取 index 0 和 2，环形下不相邻）。</p>
+<p><strong>复杂度</strong>：时间 O(n)，空间 O(1)。</p>
+<hr>
+<span id="problem-code04_houserobberii" aria-hidden="true"></span><h3 id="p4">四、Code04：打家劫舍 II（LeetCode 213）</h3>
+<p><strong>关键观察</strong>：环形 + 不能选相邻，是 Code02 和 Code03 两种限制的叠加。环形上的「相邻」多了一对 <code>(n-1, 0)</code>，按 <strong>0 号选不选</strong> 分类就能把它拆回线性：</p>
+<pre><code>不选 0 : best(1, n-1)                      // 剩下是线性问题
+选   0 : nums[0] + best(2, n-2)            // 1 和 n-1 都被禁掉
+ans = max(上面两个)</code></pre>
+<p>这两类覆盖了所有合法方案且互不重叠，所以不用再考虑别的。</p>
+<p><strong><code>best(l, r)</code> 的不变量</strong>：<code>prepre</code> 是 <code>dp[l..i-2]</code> 的答案，<code>pre</code> 是 <code>dp[l..i-1]</code> 的答案，推进时 <code>cur = max(pre, nums[i] + max(0, prepre))</code>——<code>max(0, prepre)</code> 是「宁可不接」，避免负收益把 <code>nums[i]</code> 拉低。</p>
+<p><strong>版本演进</strong>：只有一版实现，但三处特判（<code>l &gt; r</code> 返 0、<code>l == r</code>、<code>l+1 == r</code>）是它的骨架，缺一个就会读到越界或错值。</p>
+<p><strong>关键一步</strong>：按 0 号选不选把环拆成两段线性区间——<code>best(1, n-1)</code> 与 <code>nums[0] + best(2, n-2)</code>，取 max；环上多出的那对相邻 <code>(n-1, 0)</code> 就是靠这次分类消掉的。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li><code>n == 1</code>：直接 <code>nums[0]</code>，不能进 <code>best(2, -1)</code> 的分支里被绕晕（其实 <code>nums[0] + best(2, -1) = nums[0]</code> 也对，但特判更清楚）。</li><li><code>n == 2</code>：两类分别是 <code>best(1,1)=nums[1]</code> 和 <code>nums[0]+best(2,0)=nums[0]</code>，取 max，正好。</li><li>只写一类：漏「选 0」会丢掉 <code>[2,3,2] → 3</code> 这类解？不会，但漏「不选 0」会丢 <code>[1,2,3,1] → 4</code>。</li></ul>
+<p><strong>自测</strong>：<code>[2,3,2]</code> → <code>3</code>；<code>[1,2,3,1]</code> → <code>4</code>。</p>
+<p><strong>复杂度</strong>：时间 O(n)，空间 O(1)。</p>
+<hr>
+<span id="problem-code05_houserobberiv" aria-hidden="true"></span><h3 id="p5">五、Code05：打家劫舍 IV（LeetCode 2560）</h3>
+<p><strong>关键观察</strong>：题目要的是「最小能力值」，而判定「能力 = ability 时<strong>最多能偷几间</strong>」是容易的、且随 ability 单调不减——这就是 <a href="../notes/class051.html">051 二分答案</a> 的标准形态：</p>
+<pre><code>二分 ability ∈ [min(nums), max(nums)]
+mostRob(nums, n, ability) &gt;= k  → 可行，往小找</code></pre>
+<p><strong>判定问题本身是三版</strong>，正好演一遍「同一个问题从 dp 到贪心」：</p>
+<ol><li><code>mostRob1</code>：<code>dp[i]</code> = 前 i+1 间里最多偷几间，<code>dp[i] = max(dp[i-1], (nums[i] &lt;= ability ? 1 : 0) + dp[i-2])</code>，与 Code02 同一个转移，只是把「金额」换成「间数 0/1」。</li><li><code>mostRob2</code>：滚动，O(1) 空间。</li><li><code>mostRob3</code>：贪心——从左往右，<code>nums[i] &lt;= ability</code> 就偷，偷完 <code>i++</code> 跳过下一间。</li></ol>
+<p><strong>贪心为什么对</strong>：把「能偷的房屋」看成一条 0/1 序列上的「不相邻最大基数」问题。从左扫，遇到可偷的 <code>i</code> 就选：若不选 <code>i</code>，最多也只能用 <code>i+1</code> 替代它，个数不变；而选 <code>i</code> 只会挡住 <code>i+1</code>，不会挡住更远的。所以「能选就选、选完跳一格」达到最大基数。</p>
+<p><strong>关键一步</strong>：把「求最小能力值」换成判定——二分 <code>ability</code>，看 <code>mostRob(nums, n, ability) &gt;= k</code>，可行就往小找；判定里的 <code>mostRob</code> 就是 Code02 的转移，把「金额」换成「间数」。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>二分边界写成 <code>[1, 1e9]</code>：正确但多几轮；用 <code>[min, max]</code> 更紧。</li><li><code>ans</code> 初值 0：若 <code>k &lt;= 0</code> 才会返回 0，正常数据下 <code>mostRob</code> 单调，循环结束前必更新。</li><li>用 <code>mostRob</code> 判 <code>&gt;= k</code> 却写 <code>&gt; k</code>：差一件，答案偏大。</li><li>贪心版少了 <code>i++</code>：等于允许相邻，间数偏大。</li></ul>
+<p><strong>自测</strong>：<code>n=4, k=2, nums=2 3 5 9</code> → <code>5</code>；<code>n=5, k=2, nums=2 7 9 3 1</code> → <code>2</code>。</p>
+<p><strong>复杂度</strong>：二分 O(log V) 轮，每轮 O(n)；三版分别是 O(n) 空间、O(1) 空间、O(1) 空间。总计 O(n log V)。</p>
+<hr>
+<span id="problem-code06_maximumsubmatrix" aria-hidden="true"></span><h3 id="p6">六、Code06：最大子矩阵（面试题 17.24）</h3>
+<p><strong>关键观察</strong>：二维直接 dp 要维护「以 (i,j) 为右下角」的矩形，状态爆炸。教科书做法是<strong>枚举上下边界，把矩阵压成一维</strong>：固定 <code>up..down</code>，令 <code>nums[c] = 该列在 up..down 行上的和</code>，则「子矩阵最大和」就变成「子数组最大和」——回到 Code01。</p>
+<p><strong>为什么是 O(n²m) 而不是 O(n³m)</strong>：<code>up</code> 固定后，<code>down</code> 从 <code>up</code> 往下走时，<code>nums[]</code> 只需 <code>nums[c] += grid[down][c]</code> 增量维护，不必重算列和；每扩一行跑一次 Kadane O(m)。外层 <code>up</code> 共 n 种，故 O(n²m)。</p>
+<p><strong>端点怎么记</strong>：Kadane 里 <code>pre</code> 一旦刷新历史最大 (<code>pre &gt; maxv</code>)，就记 <code>{a=up, b=l, c=down, d=r}</code>，其中 <code>l</code> 是「最后一次重启」的列。<code>pre</code> 初值 <code>INT_MIN</code> 保证第一列必然重启，<code>l = 0</code> 不用特判。</p>
+<p><strong>关键一步</strong>：固定 <code>up</code>，<code>down</code> 每往下一行就 <code>nums[c] += grid[down][c]</code> 增量更新列和，再对 <code>nums[]</code> 跑一次 Kadane——二维就这样压回一维。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>全负矩阵：答案必须是「最大的单个格子」，不能是 0 —— <code>pre</code> 用 0 初始化就会退化成允许空矩形。</li><li>返回 4 个下标 <code>{a, b, c, d}</code> 的顺序：题面是 <code>[row1, col1, row2, col2]</code>，写成 <code>{up, down, l, r}</code> 就反了。</li><li><code>up</code> 循环里漏了清空 <code>nums</code>：上一轮的行和会残留。</li></ul>
+<p><strong>自测</strong>：<code>3×3</code> 全负 <code>-1..-9</code> → <code>0 0 0 0</code>；<code>2×3</code> 的 <code>1 2 3 / 4 5 6</code> → <code>0 0 1 2</code>（答案是整块，和 21）。</p>
+<p><strong>复杂度</strong>：时间 O(n²m)，空间 O(m)。</p>
+<hr>
+<h3>Java 与 C++ 的差异（只列会影响写错的）</h3>
+<table><thead><tr><th>点</th><th>说明</th></tr></thead><tbody><tr><td><code>n == 1/2</code> 特判</td><td>Java 访问 <code>dp[-1]</code> 抛异常，C++ 是<strong>读到垃圾</strong>，同样的特判在 C++ 里是防未定义行为，不能省</td></tr><tr><td><code>Math.max/min</code></td><td>换成 <code>std::max/min</code>，两参数必须同类型；<code>INT_MIN</code> 与 <code>int</code> 混算要显式转</td></tr><tr><td><code>Integer.MIN_VALUE</code></td><td>用 <code>INT_MIN</code>（<code>&lt;climits&gt;</code> / <code>bits/stdc++.h</code>），且 <code>INT_MIN</code> 参与加法前先想清楚会不会溢出</td></tr><tr><td>静态字段</td><td>Java 的 <code>public static left/right/sum</code> → C++ 的 <code>inline static</code> 成员（<code>inline</code> 才能免定义）</td></tr><tr><td>提交改名</td><td>文件里是 <code>struct Code0x_...</code>，提交 LeetCode 时改成 <code>class Solution</code></td></tr><tr><td>环形数组</td><td>C++ 没有负下标可取巧，Code03/Code04 一律靠「分类拆成线性」而不是「模运算取下标」</td></tr></tbody></table>
+<p>数据范围：LeetCode 53/198/213/918 的 <code>n ≤ 10^5</code>，<code>|nums[i]| ≤ 10^4</code>，求和用 <code>int</code> 够；2560 的 <code>nums[i] ≤ 10^9</code>，二分 <code>(l+r)/2</code> 在 <code>int</code> 内安全；面试题 17.24 的 <code>N, M</code> 较小，矩阵和用 <code>int</code> 够，本实现为稳妥用 <code>long long</code> 记最大和。</p>
+<details>
+<summary>编译、自测与验证记录（点开）</summary>
+<ul><li>编译：<code>g++ -std=c++17 -O2 -Wall</code>，六个实现文件 + <code>tests.cpp</code> 全部 <code>exit=0</code>，0 error、0 warning（无警告行输出）。</li><li>demo main 本次实跑：</li></ul>
+<p>  - <code>Code01</code>：<code>9 / -2 1 -3 4 -1 2 1 -5 4</code> → <code>6</code> 与 <code>3 6 6</code>（左、右、和）。</p>
+<p>  - <code>Code02</code>：<code>[1,2,3,1]</code> → <code>4 4</code>；<code>[2,7,9,3,1]</code> → <code>12 12</code>。</p>
+<p>  - <code>Code03</code>：<code>[1,-2,3,-2]</code> → <code>3</code>；<code>[5,-3,5]</code> → <code>10</code>。</p>
+<p>  - <code>Code04</code>：<code>[2,3,2]</code> → <code>3</code>；<code>[1,2,3,1]</code> → <code>4</code>。</p>
+<p>  - <code>Code05</code>：<code>4 2 / 2 3 5 9</code> → <code>5</code>；<code>5 2 / 2 7 9 3 1</code> → <code>2</code>。</p>
+<p>  - <code>Code06</code>：<code>3×3</code> 全负 → <code>0 0 0 0</code>；<code>2×3</code> 的 <code>1 2 3 / 4 5 6</code> → <code>0 0 1 2</code>。</p>
+<ul><li><code>tests.cpp</code> 本次实跑：<code>checks = 20329</code>，<code>all pass</code>，<code>exit=0</code>。覆盖：O(n²) 暴力对拍最大子数组、暴力枚举子集对拍打家劫舍、环形数组枚举所有子数组对拍 918/213、枚举候选能力对拍 2560 并与 <code>mostRob3</code> 贪心交叉验证 1e5 规模下的可行性与最小性、二维前缀和暴力枚举所有子矩阵对拍 17.24、前缀和独立实现对拍「非空最小子数组」。</li><li><code>mostRob1/2/3</code> 三版在 1e5 边界上给了同一结果（<code>tests.cpp</code> 用 <code>mostRob2</code>、<code>mostRob3</code> 分别核验最小能力值处恰好能凑够 k 间）。</li><li>待核实：<code>Code06</code> 的正式实现是「枚举上下边界 + 增量列和 + Kadane」，<code>tests.cpp</code> 里另有一份独立实现 <code>crossMaxSubmatrix</code>（列前缀 + Kadane，同样是 O(n²m)）参与对拍；若以后要换「固定左右边界压成行」的写法，需要把非空性（不允许空矩阵）再证一遍。</li></ul>
+</details>
+</div></div></body></html>

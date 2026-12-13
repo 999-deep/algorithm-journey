@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>035【必备】数据结构设计高频题</title><style>:root{--bg:#fff;--fg:#1f2329;--mut:#8a939f;--line:#e4e7ec;--acc:#2f5bea}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f9;color:var(--fg);font:15px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.w{max-width:880px;margin:0 auto;background:var(--bg);padding:30px 34px 70px;min-height:100vh}
+nav{display:flex;gap:16px;font-size:13px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:22px;flex-wrap:wrap}
+nav a{color:var(--acc);text-decoration:none}
+nav a:hover{text-decoration:underline}
+h1{font-size:25px;margin:0 0 8px;line-height:1.4}
+h2{font-size:19px;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:20px 0 8px}
+h4{font-size:15px;margin:16px 0 6px}
+p{margin:8px 0}
+blockquote{margin:12px 0;padding:8px 16px;border-left:3px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:0 8px 8px 0}
+blockquote p{margin:4px 0}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:3px 0}
+code{background:#f1f3f6;border-radius:4px;padding:1px 5px;font-size:13px;font-family:Consolas,"Cascadia Code",monospace}
+pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0;font-size:13px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+th{background:#f8fafc}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--acc)}
+</style><link rel="stylesheet" href="../assets/katex/katex.min.css"></head><body><div class="w"><nav><a href="../路线.html#l035">← 学习路线</a> <a href="class034.html">← 上一集</a> <a href="class036.html">下一集 →</a></nav><div class="content">
+<h2>035【必备】数据结构设计高频题</h2>
+<blockquote><p>视频：<a href="https://www.bilibili.com/video/BV1nF411y7rD">算法讲解035（B站 · 左程云）</a></p></blockquote>
+<blockquote><p><strong>适用范围</strong>：A · 考研机试 / 蓝桥 B 组省赛 — 哈希表、链表、堆、有序表已经会用了，开始练「自己拼一个结构去满足题目约束」的设计题。这一集的题都不难，难的是把每个结构的<strong>不变量</strong>说清楚。</p></blockquote>
+<p><strong>本集解决什么</strong></p>
+<p>七道设计题，全部要求单次操作 O(1) 或 O(log n)：全表赋值、LRU、O(1) 随机集合（含重复值版）、数据流中位数、最大频率栈、全 O(1) 的 getMaxKey/getMinKey。</p>
+<p>共同套路只有一句话：<strong>用「版本号 / 下标 / 分层 / 分桶」把一次大操作摊到每次小操作上</strong>。想明白每个结构里什么东西必须始终为真，代码就不会写歪。</p>
+<p><strong>先学什么</strong></p>
+<p>PPT 原话：</p>
+<blockquote><p>讲解007-动态数组和扩容分析、讲解009~012-链表入门内容</p><p>讲解025-堆结构、讲解026-哈希表、有序表、比较器的使用</p></blockquote>
+<p>对应到课程：</p>
+<ul><li><a href="../notes/class007.html">007 时间复杂度和空间复杂度</a>、<a href="../notes/class009.html">009 单双链表及其反转-堆栈诠释</a>、<a href="../notes/class010.html">010 链表入门题目-合并两个有序链表</a>、<a href="../notes/class011.html">011 链表入门题目-两个链表相加</a>、<a href="../notes/class012.html">012 链表入门题目-划分链表</a></li><li><a href="../notes/class025.html">025 堆结构和堆排序</a>、<a href="../notes/class026.html">026 哈希表、有序表和比较器的用法</a></li></ul>
+<p>这一集默认你会：用哈希表做 O(1) 查找、手写双向链表、用 <code>priority_queue</code>、知道 <code>unordered_map</code> 是期望 O(1)。不会的话先回去补 025/026。</p>
+<h3>题目目录</h3>
+<ul><li><a href="#p1">Code01：setAll 的哈希表（牛客）</a></li><li><a href="#p2">Code02：LRU 缓存（LeetCode 146）</a></li><li><a href="#p3">Code03：O(1) 时间插入、删除和获取随机元素（LeetCode 380）</a></li><li><a href="#p4">Code04：允许重复值的随机集合（LeetCode 381）</a></li><li><a href="#p5">Code05：数据流的中位数（LeetCode 295）</a></li><li><a href="#p6">Code06：最大频率栈（LeetCode 895）</a></li><li><a href="#p7">Code07：全 O(1) 的数据结构（LeetCode 432）</a></li></ul>
+<p><strong>文件</strong></p>
+<table><thead><tr><th>题号</th><th>C++ 文件</th><th>对应 OJ</th></tr></thead><tbody><tr><td>Code01</td><td>Code01_SetAllHashMap.cpp</td><td>牛客 <code>7c4559f138e74ceb9ba57d76fd169967</code></td></tr><tr><td>Code02</td><td>Code02_LRU.cpp</td><td>LeetCode 146</td></tr><tr><td>Code03</td><td>Code03_InsertDeleteRandom.cpp</td><td>LeetCode 380</td></tr><tr><td>Code04</td><td>Code04_InsertDeleteRandomDuplicatesAllowed.cpp</td><td>LeetCode 381</td></tr><tr><td>Code05</td><td>Code05_MedianFinder.cpp</td><td>LeetCode 295</td></tr><tr><td>Code06</td><td>Code06_MaximumFrequencyStack.cpp</td><td>LeetCode 895</td></tr><tr><td>Code07</td><td>Code07_AllO1.cpp</td><td>LeetCode 432</td></tr></tbody></table>
+<p>7 道题都写成「题面要求的类名 + 嵌套实现」，提交时提顶层类；Code01 是 ACM 多组输入，其余是 LeetCode 接口题。</p>
+<hr>
+<span id="problem-code01_setallhashmap" aria-hidden="true"></span><h3 id="p1">一、Code01：setAll 的哈希表 {#p1}</h3>
+<p><strong>关键观察</strong></p>
+<p><code>setAll(v)</code> 如果真去改所有 key，单次就退化成 O(n)。但「全表被赋过值」这件事可以只记一份：每个 key 额外存一个<strong>版本号</strong>，全表赋值也存一个版本号，<code>get</code> 时比较谁更新。</p>
+<p><strong>状态与不变量</strong></p>
+<ul><li><code>map: key -&gt; {value, version}</code>，<code>version</code> 是该 key 最后一次<strong>单点 put</strong> 的时钟。</li><li><code>setAllValue / setAllTime</code>：最后一次全表赋的值和它的时钟。</li><li><code>cnt</code>：单调递增的时钟，每次 put/setAll 都 <code>cnt++</code>。</li><li>不变量：key 的当前值 = <code>key.version &gt; setAllTime ? key.value : setAllValue</code>；key 不在 map 里才返回 -1。</li></ul>
+<p><strong>关键一步</strong></p>
+<pre><code>int get(int key) {
+    auto it = map.find(key);
+    if (it == map.end()) return -1;
+    if (it-&gt;second[1] &gt; setAllTime) return it-&gt;second[0];
+    return setAllValue;
+}</code></pre>
+<p><code>put</code> 命中也要把 version 刷新成新的 <code>cnt++</code>，否则这个 key 会被误判成「比 setAll 旧」。</p>
+<p><strong>边界与易错</strong></p>
+<ul><li><code>setAllTime</code> 初值必须 <code>-1</code>。用 0 的话，时钟 0 那次 put 会被判成旧值。</li><li>多组数据要清 <code>map</code>、<code>setAllValue=0</code>、<code>setAllTime=-1</code>、<code>cnt=0</code>，少清一个就串组。</li><li><code>setAll</code> 之后没被单独写过的 key，<code>get</code> 返回 setAllValue，不是 -1。</li><li><code>setAll</code> 之后再 put，必须写自己的值；版本号保证这一点。</li></ul>
+<p><strong>自测</strong></p>
+<p>本次跑了样例输入（put 1=1、setAll 5、put 2=7、put 1=9，中间夹 get），输出 <code>1 5 7 -1 9</code>；随机对拍见文末，400 轮小数据 + 3000 次操作日志回放 + 40 万次大规模 + 50 key 收尾，<code>Code01 ok</code>。</p>
+<p><strong>复杂度</strong></p>
+<p><code>put / get / setAll</code> 期望 O(1)；空间 O(distinct key)。</p>
+<hr>
+<span id="problem-code02_lru" aria-hidden="true"></span><h3 id="p2">二、Code02：LRU 缓存 {#p2}</h3>
+<p><strong>关键观察</strong></p>
+<p>哈希表负责 O(1) 找到节点，双向链表负责维护「谁最久没用」。链表头是<strong>最久未使用</strong>，尾是<strong>最近使用</strong>，命中就移到尾，满了就删头。</p>
+<p><strong>状态与不变量</strong></p>
+<ul><li><code>keyNodeMap: key -&gt; Node*</code>，<code>Node</code> 存 key/value 和前后指针。</li><li><code>DoubleList</code> 维护 <code>head/tail/size</code>，<code>head</code> 最旧、<code>tail</code> 最新。</li><li>不变量：链表长度 = map 大小 ≤ capacity；map 里每个 key 的节点一定在链表上；<code>tail</code> 是最近一次 get/put 的 key。</li></ul>
+<p><strong>关键一步</strong></p>
+<p><code>get</code> 命中、<code>put</code> 命中，都要 <code>moveNodeToTail</code>；<code>put</code> 未命中且满了，先 <code>removeHead()</code> 拿到被淘汰节点，再 <code>map.erase(old-&gt;key)</code> 并 <code>delete old</code>，最后新建节点挂尾。</p>
+<pre><code>void moveNodeToTail(Node* node) {
+    if (tail == node) return;          // 已经在尾，别把 tail 弄断
+    if (head == node) {                // 是头，换头
+        head = node-&gt;next;
+        head-&gt;last = nullptr;
+    } else {                           // 中间，前后互连
+        node-&gt;last-&gt;next = node-&gt;next;
+        node-&gt;next-&gt;last = node-&gt;last;
+    }
+    node-&gt;last = tail;
+    node-&gt;next = nullptr;
+    tail-&gt;next = node;
+    tail = node;
+}</code></pre>
+<p><strong>边界与易错</strong></p>
+<ul><li><code>capacity = 1</code>：<code>removeHead</code> 时 head 和 tail 是同一个节点，必须同时置空，否则尾指针悬空。</li><li><code>moveNodeToTail</code> 第一句先判 <code>tail == node</code>，不判会把 <code>tail-&gt;next</code> 指回自己。</li><li>淘汰的节点在 C++ 里必须 <code>delete</code>；<code>keyNodeMap.erase</code> 只删 map 里的指针。</li><li>析构函数要遍历链表释放，拷贝构造/赋值直接 <code>= delete</code>，避免两个对象共享节点。</li><li><code>get</code> 未命中不能动链表。</li></ul>
+<p><strong>自测</strong></p>
+<p>本次跑了 LeetCode 示例：capacity=2，<code>put(1,1) put(2,2) get(1) put(3,3) get(2) put(4,4) get(1) get(3) get(4)</code>，输出 <code>1 -1 -1 3 4</code>；随机对拍 200 轮（capacity 1~6，对照 <code>vector</code> 手写 LRU），<code>Code02 ok</code>。</p>
+<p><strong>复杂度</strong></p>
+<p><code>get / put</code> 期望 O(1)；空间 O(capacity)。</p>
+<hr>
+<span id="problem-code03_insertdeleterandom" aria-hidden="true"></span><h3 id="p3">三、Code03：O(1) 随机集合 {#p3}</h3>
+<p><strong>关键观察</strong></p>
+<p>要 O(1) 随机取，元素必须连续放在数组里；要 O(1) 删除，不能搬整段，只能<strong>把末尾元素填到空洞</strong>。再用一个 <code>值 -&gt; 下标</code> 的哈希表定位。</p>
+<p><strong>状态与不变量</strong></p>
+<ul><li><code>arr: vector&lt;int&gt;</code>，所有元素紧凑排列，无空洞。</li><li><code>map: value -&gt; index</code>，<code>map[v]</code> 就是 v 在 arr 里的唯一位置。</li><li>不变量：<code>map.size() == arr.size()</code>；arr 里每个值都能在 map 查到，反之亦然。</li></ul>
+<p><strong>关键一步</strong></p>
+<pre><code>bool remove(int val) {
+    auto it = map.find(val);
+    if (it == map.end()) return false;
+    int valIndex = it-&gt;second;
+    int endValue = arr.back();
+    map[endValue] = valIndex;   // 末尾值搬到洞的位置
+    arr[valIndex] = endValue;
+    map.erase(it);              // 再删被删值的记录
+    arr.pop_back();
+    return true;
+}</code></pre>
+<p><code>val == endValue</code> 时这套顺序也成立：先把自己写回原位，再 erase 自己，最后 pop。</p>
+<p><strong>边界与易错</strong></p>
+<ul><li>删除的正好是末尾元素，别先 <code>pop_back</code> 再取 <code>arr.back()</code>。</li><li><code>arr.size()</code> 是 <code>size_t</code>，取随机下标要转 <code>int</code>，否则 <code>rand() % size()</code> 的类型混用会报警/出错。</li><li>集合为空时不能调 <code>getRandom</code>，题目保证不调，但自己写测试要防。</li><li><code>insert</code> 已存在返回 false，不能重复 push。</li></ul>
+<p><strong>自测</strong></p>
+<p>本次跑了官方示例：<code>insert(1) remove(2) insert(2) getRandom remove(1) insert(2) getRandom</code>，输出 <code>true false true true true 2</code>（随机值命中 2）；随机对拍 200 轮，每步额外校验 arr 与 map 双向一致，<code>Code03 ok</code>。</p>
+<p><strong>复杂度</strong></p>
+<p><code>insert / remove / getRandom</code> 期望 O(1)；空间 O(n)。</p>
+<hr>
+<span id="problem-code04_insertdeleterandomduplicatesallowed" aria-hidden="true"></span><h3 id="p4">四、Code04：允许重复值的随机集合 {#p4}</h3>
+<p><strong>关键观察</strong></p>
+<p>Code03 的 <code>值 -&gt; 下标</code> 变成 <code>值 -&gt; 下标集合</code>：同一个值出现几次，集合里就有几个下标。删除时从集合里随便拿一个下标，仍然用末尾填洞。</p>
+<p><strong>状态与不变量</strong></p>
+<ul><li><code>arr</code> 紧凑无空洞；<code>map: value -&gt; unordered_set&lt;int&gt;</code> 存该值所有下标。</li><li>不变量：每个值集合里的每个下标都指向 arr 中该值；<code>arr.size()</code> 等于所有集合大小之和。</li></ul>
+<p><strong>关键一步</strong></p>
+<p>删除时要分两种情况，这是本题唯一的坑：</p>
+<pre><code>int valAnyIndex = *valSet.begin();
+int endValue = arr.back();
+if (val == endValue) {
+    valSet.erase(arr.size() - 1);       // 同一个集合：只删末尾下标
+} else {
+    auto &amp;endSet = map[endValue];
+    endSet.insert(valAnyIndex);         // 末尾值多了一个新位置
+    arr[valAnyIndex] = endValue;
+    endSet.erase(arr.size() - 1);       // 它原来的末尾位置没了
+    valSet.erase(valAnyIndex);          // 被删值少了一个位置
+}
+arr.pop_back();
+if (valSet.empty()) map.erase(val);</code></pre>
+<p>如果 <code>val == endValue</code> 也走 else，会先往同一个集合插入 <code>valAnyIndex</code>、再删末尾，集合里可能删错下标。</p>
+<p><strong>边界与易错</strong></p>
+<ul><li>删空一个值的集合后要 <code>map.erase(val)</code>，否则 <code>insert</code> 的返回值判断会错。</li><li><code>endSet</code> 和 <code>valSet</code> 可能是同一个 set，分支必须隔开。</li><li>取 <code>map[endValue]</code> 的引用后不要再做可能 rehash 的插入；本写法先取引用再操作同一个 key，安全。</li><li><code>insert</code> 的返回值是「插入后集合大小是否为 1」，不是「arr 是否变长」。</li></ul>
+<p><strong>自测</strong></p>
+<p>本次跑了官方示例，输出与 Code03 相同 <code>true false true true true 2</code>；随机对拍 200 轮（对照计数表），每步校验下标集合与 arr 一致，并测了清空后重建，<code>Code04 ok</code>。</p>
+<p><strong>复杂度</strong></p>
+<p>三个操作期望 O(1)；空间 O(n)。</p>
+<hr>
+<span id="problem-code05_medianfinder" aria-hidden="true"></span><h3 id="p5">五、Code05：数据流的中位数 {#p5}</h3>
+<p><strong>关键观察</strong></p>
+<p>只要能把数据分成「小的一半」和「大的一半」，中位数就只看两个堆顶。大根堆存小半，小根堆存大半。</p>
+<p><strong>状态与不变量</strong></p>
+<ul><li><code>maxHeap</code>（大根）存较小的一半，<code>minHeap</code>（小根）存较大的一半。</li><li>不变量：<code>maxHeap.size() == minHeap.size()</code> 或 <code>maxHeap.size() == minHeap.size() + 1</code>；<code>maxHeap.top() &lt;= minHeap.top()</code>。</li></ul>
+<p><strong>关键一步</strong></p>
+<p>插入先按堆顶选边，再平衡：</p>
+<pre><code>if (maxHeap.empty() || maxHeap.top() &gt;= num) maxHeap.push(num);
+else minHeap.push(num);
+if (maxHeap.size() == minHeap.size() + 2) { minHeap.push(maxHeap.top()); maxHeap.pop(); }
+else if (minHeap.size() == maxHeap.size() + 2) { maxHeap.push(minHeap.top()); minHeap.pop(); }</code></pre>
+<p>中位数：两边一样大取平均，否则取多的那堆的堆顶（规定 maxHeap 多一个）。</p>
+<p><strong>边界与易错</strong></p>
+<ul><li>求平均要 <code>(double)maxHeap.top() + (double)minHeap.top()</code> 再 <code>/2</code>。先 int 相加，两个 INT_MAX 就是有符号溢出（UB），Java 里则会得到负数。</li><li>平衡判断用 <code>== size+2</code>，不要写成 <code>&gt; 1</code> 后只搬一次还漏另一边。</li><li>空堆时 <code>findMedian</code> 题目保证不调。</li><li>全部相同的数、单调递增、INT_MAX 都要能过，随机测试里已覆盖。</li></ul>
+<p><strong>自测</strong></p>
+<p>本次跑了 LeetCode 示例：<code>addNum(1) addNum(2) findMedian() addNum(3) findMedian()</code>，输出 <code>1.5</code>、<code>2</code>；随机对拍 100 轮（对照排序数组），另测全相同、单调、INT_MAX，<code>Code05 ok</code>。</p>
+<p><strong>复杂度</strong></p>
+<p><code>addNum</code> O(log n)，<code>findMedian</code> O(1)；空间 O(n)。</p>
+<hr>
+<span id="problem-code06_maximumfrequencystack" aria-hidden="true"></span><h3 id="p6">六、Code06：最大频率栈 {#p6}</h3>
+<p><strong>关键观察</strong></p>
+<p>按「出现次数」分层：出现 1 次的放一层，2 次的放一层……每层内部按 push 顺序放，<strong>层内尾部就是最近 push 的</strong>。<code>pop</code> 永远从当前最高层弹。</p>
+<p><strong>状态与不变量</strong></p>
+<ul><li><code>valueTimes: value -&gt; 当前出现次数</code>。</li><li><code>cntValues: 次数 -&gt; vector&lt;value&gt;</code>，同一层按 push 时间递增。</li><li><code>topTimes</code>：当前最大出现次数（层号）。</li><li>不变量：<code>cntValues[f]</code> 里的元素出现次数都恰好是 f；<code>topTimes</code> 是最大的非空层；层内尾部是最近一次达到该次数的元素。</li></ul>
+<p><strong>关键一步</strong></p>
+<pre><code>int pop() {
+    int val = cntValues[topTimes].back();
+    cntValues[topTimes].pop_back();
+    if (cntValues[topTimes].empty()) cntValues.erase(topTimes--);  // 先删当前层，再降
+    if (--valueTimes[val] == 0) valueTimes.erase(val);
+    return val;
+}</code></pre>
+<p><code>topTimes--</code> 是后置自减：<code>erase(topTimes)</code> 用的是旧层号，之后 <code>topTimes</code> 才减一。</p>
+<p><strong>边界与易错</strong></p>
+<ul><li>层内必须是栈序（<code>vector</code> 尾部进出），不能用 <code>set</code>，否则弹出来的不是最近的。</li><li>同一次 push 让值从 f-1 层进 f 层，旧层要删掉该值；本写法只往新层 push，旧层在它自己 pop 时自然清空，不会重复。</li><li><code>cntValues.erase(topTimes--)</code> 如果写成 <code>--topTimes</code> 再 erase，就删错层。</li><li><code>valueTimes[val]</code> 减到 0 要 erase，否则之后 push 会从 0 开始算错。</li></ul>
+<p><strong>自测</strong></p>
+<p>本次跑了官方示例：<code>push 5,7,5,7,4,5</code>，连续 <code>pop</code> 输出 <code>5 7 5 4</code>；随机对拍 200 轮（对照「扫描最大频率 + 栈」的朴素实现），另跑 20 万次 push/pop 规模测试，<code>Code06 ok</code>。</p>
+<p><strong>复杂度</strong></p>
+<p><code>push / pop</code> 均摊 O(1)；空间 O(n)。</p>
+<hr>
+<span id="problem-code07_allo1" aria-hidden="true"></span><h3 id="p7">七、Code07：全 O(1) 的数据结构 {#p7}</h3>
+<p><strong>关键观察</strong></p>
+<p>把 Code06 的「按次数分层」升级成<strong>按次数排序的双向链表</strong>：每个桶是一个次数，桶内存该次数的所有 key（无序 <code>unordered_set</code>）。桶的次数从左到右严格递增，<code>inc/dec</code> 只影响相邻桶。</p>
+<p><strong>状态与不变量</strong></p>
+<ul><li><code>Bucket { unordered_set&lt;string&gt; set; int cnt; Bucket *last, *next; }</code>。</li><li>两个哨兵：<code>head</code>（cnt=0，set 里放一个 <code>&quot;&quot;</code>）和 <code>tail</code>（cnt=INT_MAX，set 里放 <code>&quot;&quot;</code>），永不删除。</li><li><code>map: key -&gt; Bucket*</code>，每个 key 恰在一个桶里。</li><li>不变量：桶链按 cnt 严格递增；除哨兵外没有空桶；<code>head-&gt;next</code> 是最小次数桶，<code>tail-&gt;last</code> 是最大次数桶。</li></ul>
+<p><strong>关键一步</strong></p>
+<p><code>inc(key)</code>：key 不存在时，看 <code>head-&gt;next</code> 是不是 1 次桶，是就并入，否则新建 1 次桶插在 head 后；key 存在时，看 <code>bucket-&gt;next</code> 是不是 <code>cnt+1</code> 次桶，是就并入，否则新建插在 bucket 后。然后把 key 从旧桶摘掉，旧桶空了就摘链并 <code>delete</code>。<code>dec</code> 对称，但 <code>cnt == 1</code> 时直接 <code>map.erase(key)</code>，<strong>不能</strong>降到 0 次进 <code>head-&gt;next</code>。</p>
+<pre><code>string getMaxKey() { return *tail-&gt;last-&gt;set.begin(); }
+string getMinKey() { return *head-&gt;next-&gt;set.begin(); }</code></pre>
+<p>空结构时 <code>head-&gt;next == tail</code>，<code>tail-&gt;set</code> 里的 <code>&quot;&quot;</code> 保证 <code>begin()</code> 可解引用，返回空串。</p>
+<p><strong>边界与易错</strong></p>
+<ul><li><code>dec</code> 到 0 要直接删 key，否则会多出一个 0 次桶，<code>getMinKey</code> 返回空串。</li><li>先从旧桶 <code>set.erase(key)</code>，再判断空桶删链；顺序反了会访问已释放的桶。</li><li>新桶的插入位置：<code>inc</code> 插在旧桶后面、<code>dec</code> 插在旧桶前面（<code>insert(bucket-&gt;last, newBucket)</code>），插反了链就不递增。</li><li>桶被删前必须为空；<code>head/tail</code> 永远不删。</li><li>C++ 要写析构释放所有桶，拷贝构造/赋值 <code>= delete</code>。</li></ul>
+<p><strong>自测</strong></p>
+<p>本次跑了自造样例：<code>inc a b b c c c</code> 后 <code>getMaxKey</code> 为 <code>c</code>，再 <code>inc b</code> 后仍返回同桶任意 key（<code>b</code> 或 <code>c</code>），<code>dec a</code> 删除 a，<code>dec b</code> 后 <code>getMinKey</code> 为 <code>b</code>；输出见文末。随机对拍 60 轮（对照 <code>string -&gt; cnt</code> 表），每步校验桶链次数严格递增、无空桶、max/min 正确，另跑 20 万次 inc/dec，<code>Code07 ok</code>。</p>
+<p><strong>复杂度</strong></p>
+<p><code>inc / dec / getMaxKey / getMinKey</code> 期望 O(1)；空间 O(distinct key)。</p>
+<hr>
+<h3>Java 与 C++ 的差异（只列会影响写错的）</h3>
+<table><thead><tr><th>点</th><th>Java</th><th>C++</th></tr></thead><tbody><tr><td>查 map 不插入</td><td><code>map.get(k)</code> 返回 <code>null</code> 可判空</td><td><code>map[k]</code> 会插入默认值，必须先 <code>find</code></td></tr><tr><td>map 的 key 为 null</td><td><code>HashMap</code> 允许</td><td><code>unordered_map</code> 不允许</td></tr><tr><td>遍历 set 取任意元素</td><td><code>set.iterator().next()</code></td><td><code>*set.begin()</code>，空 set 不能解引用</td></tr><tr><td>保存节点</td><td>GC 自动回收</td><td><code>new</code> 的节点要 <code>delete</code>，并禁用拷贝</td></tr><tr><td>堆的默认方向</td><td><code>PriorityQueue</code> 默认小根</td><td><code>priority_queue</code> 默认大根</td></tr><tr><td>两数平均</td><td>int 溢出会回绕，不报错</td><td>有符号溢出是 UB，先转 <code>double</code></td></tr><tr><td>数组下标</td><td><code>int</code></td><td><code>vector::size()</code> 是 <code>size_t</code>，混用要转</td></tr><tr><td>删除 map 元素</td><td><code>map.remove(k)</code></td><td><code>map.erase(it)</code> 后迭代器失效，不能再用</td></tr><tr><td>有序结构</td><td><code>TreeMap/TreeSet</code></td><td><code>std::map/std::set</code>（红黑树），<code>unordered_*</code> 无序</td></tr></tbody></table>
+<hr>
+<details>
+<summary>编译、自测与验证记录（点开）</summary>
+<p>编译环境：<code>../toolchain/w64devkit/bin/g++.exe</code>，<code>-std=c++17 -O2 -Wall</code>，<code>TMP=tmpdir/tmp</code>。</p>
+<pre><code>$ for f in cpp/class035/*.cpp; do g++ -std=c++17 -O2 -Wall &quot;$f&quot; -o &quot;tmpdir/$(basename &quot;$f&quot; .cpp).exe&quot;; done
+=== Code01_SetAllHashMap.cpp   exit=0
+=== Code02_LRU.cpp             exit=0
+=== Code03_InsertDeleteRandom.cpp  exit=0
+=== Code04_InsertDeleteRandomDuplicatesAllowed.cpp  exit=0
+=== Code05_MedianFinder.cpp    exit=0
+=== Code06_MaximumFrequencyStack.cpp  exit=0
+=== Code07_AllO1.cpp           exit=0
+=== tests.cpp                  exit=0</code></pre>
+<p>无 warning 输出。</p>
+<p>各 demo 的本次真实输出：</p>
+<pre><code># Code01，输入：9 组操作
+1 1 1 / 2 1 / 3 5 / 2 1 / 1 2 7 / 2 2 / 2 3 / 1 1 9 / 2 1
+输出：
+1
+5
+7
+-1
+9
+
+# Code02 LRU(2)
+1
+-1
+-1
+3
+4
+
+# Code03
+true
+false
+true
+true
+true
+2
+
+# Code04
+true
+false
+true
+true
+true
+2
+
+# Code05
+1.5
+2
+
+# Code06
+5
+7
+5
+4
+
+# Code07（第一行是空结构的 getMaxKey，返回空串所以显示 []）
+[]
+c
+b
+b
+b</code></pre>
+<p><code>tests.cpp</code> 是本次自测的主入口，<code>#define NO_MAIN</code> 后把 7 个实现全部 include 进来，用固定种子 <code>mt19937 rng(20261211)</code> 对拍：</p>
+<pre><code>Code01 ok
+Code02 ok
+Code03 ok
+Code04 ok
+Code05 ok
+Code06 ok
+Code07 ok
+all pass
+exit=0</code></pre>
+<p>覆盖范围：</p>
+<ul><li>Code01：400 轮 n≤150 的暴力对拍、3000 次操作日志回放、40 万次大规模、收尾 50 key 回放、空表和 setAll 后新 put 边界。</li><li>Code02：200 轮 capacity 1~6 与 <code>vector</code> 参照实现对拍、收尾查询、capacity=1、反复覆盖同一个 key。</li><li>Code03 / Code04：各 200 轮与 <code>unordered_set</code> / 计数表对拍，每步校验 arr 与 map 双向一致；Code04 另测删空后重建。</li><li>Code05：100 轮与排序数组对拍，另测全相同、单调、INT_MAX。</li><li>Code06：200 轮与「扫描最大频率 + 栈」的朴素实现对拍，官方示例比对。</li><li>Code07：60 轮与 <code>string -&gt; cnt</code> 表对拍，每步校验桶链严格递增、无空桶、max/min；收尾全部 dec 到空；20 万次 inc/dec 规模测试。</li></ul>
+<p>待核实：</p>
+<ul><li>Code01 的牛客题号 <code>7c4559f138e74ceb9ba57d76fd169967</code> 沿用旧稿，未联网复核。</li><li>Code02/03/04 的 demo 是 LeetCode 示例 + 自造操作序列，随机对拍覆盖更强，但没有逐条对照官方全部用例。</li></ul>
+</details>
+</div></div></body></html>

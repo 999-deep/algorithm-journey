@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>150【扩展】有序表专题3-替罪羊树</title><style>:root{--bg:#fff;--fg:#1f2329;--mut:#8a939f;--line:#e4e7ec;--acc:#2f5bea}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f9;color:var(--fg);font:15px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.w{max-width:880px;margin:0 auto;background:var(--bg);padding:30px 34px 70px;min-height:100vh}
+nav{display:flex;gap:16px;font-size:13px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:22px;flex-wrap:wrap}
+nav a{color:var(--acc);text-decoration:none}
+nav a:hover{text-decoration:underline}
+h1{font-size:25px;margin:0 0 8px;line-height:1.4}
+h2{font-size:19px;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:20px 0 8px}
+h4{font-size:15px;margin:16px 0 6px}
+p{margin:8px 0}
+blockquote{margin:12px 0;padding:8px 16px;border-left:3px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:0 8px 8px 0}
+blockquote p{margin:4px 0}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:3px 0}
+code{background:#f1f3f6;border-radius:4px;padding:1px 5px;font-size:13px;font-family:Consolas,"Cascadia Code",monospace}
+pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0;font-size:13px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+th{background:#f8fafc}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--acc)}
+</style><link rel="stylesheet" href="../assets/katex/katex.min.css"></head><body><div class="w"><nav><a href="../路线.html#l150">← 学习路线</a> <a href="class149.html">← 上一集</a> <a href="class151.html">下一集 →</a></nav><div class="content">
+<h2>150【扩展】有序表专题3-替罪羊树</h2>
+<blockquote><p>视频：<a href="https://www.bilibili.com/video/BV1GqDSYbEPR">算法讲解150（B站 · 左程云）</a></p></blockquote>
+<blockquote><p><strong>适用范围</strong>：C · ACM 省选 / 金牌 — 有序表全家（AVL、跳表、替罪羊、Treap、Splay），省选级，蓝桥和机试都用不到</p></blockquote>
+<p><strong>本集解决什么</strong>：替罪羊树用一句话就能说完——「某棵子树不满足 <code>α·n &gt;= max(左, 右)</code> 就中序拍平、二分重建」。它没有旋转、没有随机数、没有颜色，靠一次重构同时解决「树太高」和「删多了节点太脏」两件事。本集先用实验量出 <code>α</code> 怎么选，再给两份能过题的实现：词频压缩版（P3369）和不压缩、只打死亡标记的加强版（P6136）。</p>
+<p><strong>先学什么</strong>：PPT 第 1 页原话是「前置知识：讲解044-前缀树」。专题顺序是 <a href="../notes/class148.html">148 AVL 树</a> → <a href="../notes/class149.html">149 跳表</a> → <strong>150 替罪羊树（本节）</strong> → <a href="../notes/class151.html">151 笛卡尔树、Treap</a> → <a href="../notes/class152.html">152 FHQ Treap</a> → 153 Splay。044 只是专题的总前置，替罪羊树本身不依赖前缀树，真正要带的是「二叉搜索树的中序有序」和「重构」这两个概念。</p>
+<h3>题目目录</h3>
+<ul><li><a href="#p1">平衡因子实验：树高与重构节点数</a></li><li><a href="#p2">词频压缩版：P3369 普通平衡树</a></li><li><a href="#p3">不压缩版：P6136 普通平衡树（加强版）</a></li></ul>
+<p><strong>文件</strong>：</p>
+<ul><li>Code01（实验）：Code01_ShowDetails.cpp</li><li>Code02（P3369）：Code02_ScapeGoat1.cpp（Java 转写）、Code02_ScapeGoat2.cpp（原 C++ 注释稿启用）</li><li>Better（P6136）：Better1.cpp（Java 转写 + FastReader）、Better2.cpp（原注释稿启用 + cin）</li><li>对拍：tests.cpp</li></ul>
+<p>六个操作（四个实现文件顶部注释的原文）：增加 <code>x</code>（重复算多个词频）、删除一个 <code>x</code>、查 <code>x</code> 的排名（比 <code>x</code> 小的个数 + 1）、查排名为 <code>x</code> 的数、查前驱（小于 <code>x</code> 的最大数，不存在返回 <code>INT_MIN</code>）、查后继（大于 <code>x</code> 的最小数，不存在返回 <code>INT_MAX</code>）。P3369 操作数 <code>≤ 10^5</code>，<code>|x| ≤ 10^7</code>；P6136 强制在线 <code>x ^= lastAns</code>，最后输出所有询问答案的异或和。</p>
+<hr>
+<span id="problem-code01_showdetails" aria-hidden="true"></span><h3 id="p1">一、Code01：平衡因子实验</h3>
+<p><strong>关键观察</strong>：替罪羊树上只有两笔账——<strong>查询代价看树高</strong>，<strong>维护代价看重构节点总数</strong>。平衡因子 <code>α</code> 就是这两笔账的旋钮：<code>α</code> 越接近 0.5，树越矮但重构越勤；越接近 1.0，重构越少但树可能退化成链。实验把 1~10000 顺序插入，直接打印「树高」和「累计重构节点数」，让这个取舍变成可看的数字。</p>
+<p><strong>关键一步</strong>：<code>rebuild()</code> 里中序收集完加一行 <code>cost += ci</code>，<code>balance</code> 用 <code>diff</code> 而不是 <code>size</code>：</p>
+<pre><code>static bool balance(int i) {
+    return ALPHA * diff[i] &gt;= max_(diff[left[i]], diff[right[i]]);
+}</code></pre>
+<p><strong>为什么 0.7</strong>：允许的最坏情况是每次失衡时长子树恰好占 <code>α·n</code>，于是每层至少按 <code>α</code> 缩水，树高 <code>O(log_{1/α} n)</code>。<code>α = 0.7</code> 时 <code>1/α ≈ 1.43</code>，树高常数约为 <code>log2 n / log2 1.43 ≈ 1.94 log2 n</code>，同时重构频率被压到「<code>Ω(n)</code> 次插入才轮到一次大重构」。<code>α</code> 必须落在 <code>(0.5, 1.0)</code>，取 0.5 或 1.0 都失去意义。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>本文件有个成员叫 <code>max</code>（插入上限），会遮蔽 <code>std::max</code>，所以另外包了 <code>max_</code>；照抄 <code>Math.max</code> 会编译不过。</li><li><code>cost</code> 要在插下一组数据前手动清零；<code>clear()</code> 只清数组，不清 <code>cost</code>。</li><li><code>deep()</code> 统计的是<strong>节点数</strong>意义上的高度（空树 0、单节点 1），不是层数从 0 起。</li><li>实验代码的 <code>index()</code> 返回的是 <strong>key</strong>，不是节点编号；检查某个节点要自己按 key 走。</li></ul>
+<p><strong>自测</strong>：直接运行，无输入，应输出 <code>树的高度 : 19</code>、<code>重构节点 : 181368</code>（本次已运行）。10000 个节点的完美平衡树高是 14，实际 19 说明 0.7 确实允许「胖瘦差」；181368 是<strong>总量</strong>，除以 10000 就是均摊到每次插入的重构成本。若把 <code>α</code> 写成 0.5，重构总量会明显变大；写成 1.0 则树高接近 10000。</p>
+<p><strong>复杂度</strong>：单次插入均摊 <code>O(log n)</code>；整个实验 <code>O(n log n)</code> 时间、<code>O(n)</code> 空间（<code>MAXN = 100001</code>）。</p>
+<hr>
+<span id="problem-code02_scapegoat1" aria-hidden="true"></span><h3 id="p2">二、Code02：词频压缩版（P3369）</h3>
+<p><strong>关键观察</strong>：平衡树上最好没有重复 key，所以重复出现不新开节点，而是记在 <code>count[i]</code> 上；这样一来一棵树要同时维护三个量——<code>count</code> 记词频，<code>size</code> 记子树里的<strong>数字总数</strong>（排名、第 k 小要用，重复算多个），<code>diff</code> 记子树里<strong>不同 key 的个数</strong>（平衡判据用它，重复只算一个）。删除只是 <code>count--</code>，减到 0 的节点变「死亡节点」留在树上，等下一次重构时被 <code>inorder</code> 过滤掉。</p>
+<p><strong>为什么死亡节点可以不管</strong>：<code>up</code> 里 <code>diff</code> 按 <code>count[i] &gt; 0 ? 1 : 0</code> 算，<code>inorder</code> 里也只收 <code>count &gt; 0</code> 的节点——所有逻辑都已经把死节点当空气，它只占着左右指针的位置。这样省掉了「摘除节点、接孩子」这类最容易写错的代码，代价只是空间 <code>cnt</code> 只增不减。</p>
+<p><strong>为什么只重构最上方一次</strong>：本次插入让路径上所有祖先都可能失衡，但祖先的子树包含 <code>top</code> 的子树；把 <code>top</code> 整棵重构平衡后，祖先那侧的胖孩子只会变瘦，而祖先自己的 <code>diff</code> 没变，所以祖先一定重新平衡。回溯是从下往上走的，后写入的 <code>top</code> 覆盖先写入的，最后留下的自然是最靠上的那个。</p>
+<p><strong>关键一步</strong>：<code>add</code> / <code>remove</code> 在递归回来时统一做 <code>up + 判平衡 + 记 top</code>：</p>
+<pre><code>up(i);
+if (!balance(i)) { top = i; father = f; side = s; }</code></pre>
+<p><code>rebuild()</code> 中序收集 <code>top</code> 子树里存活的 key，再 <code>build(1, ci)</code> 二分重建；<code>father == 0</code> 改 <code>head</code>，否则按 <code>side</code> 接到父节点左/右。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>平衡判据的分母必须是 <code>diff</code>；写成 <code>size</code> 会让重复 key 撑大分母，该重构时不重构。</li><li><code>index</code> 往右走时减的是 <code>size[left[i]] + count[i]</code>，少减 <code>count</code> 会在重复 key 处错位。</li><li>后继用 <code>rank(num + 1)</code>，不能用 <code>rank(num)</code>，否则会把等于 <code>num</code> 的自己当成后继。</li><li>删除入口的存在性判断 <code>rank(num) != rank(num + 1)</code> 不能省：<code>remove(i,...)</code> 假设路径上一定能走到 <code>key == num</code>，删不存在的数会一路走到 0 再访问 <code>key[0]</code>。</li><li><code>top / father / side</code> 每次操作前清零，否则会拿上一次的 <code>top</code> 重构一棵不相干的子树。</li><li>判据写成 <code>&gt;=</code>（与原文一致）；写成 <code>&gt;</code> 也正确，只是「恰好 α 倍」时多触发一次重构。</li></ul>
+<p><strong>自测</strong>：P3369 官方样例（10 次操作）应输出三行 <code>106465 / 84185 / 492737</code>（本次已运行，两个版本都跑了）。能抓到「后继用了 <code>rank(num)</code>」和「<code>index</code> 少减 <code>count</code>」这两类错。</p>
+<p><strong>复杂度</strong>：单次均摊 <code>O(log n)</code>，空间 <code>O(MAXN) = 100001</code>。递归深度是树高 <code>O(log n)</code>，很浅，不需要调大栈。</p>
+<hr>
+<span id="problem-better1" aria-hidden="true"></span><h3 id="p3">三、Better：不压缩版（P6136）</h3>
+<p><strong>关键观察</strong>：这一版不做词频压缩，同一个值插几次就占几个节点，删除只把 <code>alive[i] = false</code>，一个都不摘。PPT 把「经典替罪羊」和「我设计的替罪羊」并排列了 5 条对照，真正影响写代码的是三点：</p>
+<ol><li>只维护 <code>aliveSiz</code>（子树存活节点数），<strong>不维护 <code>allSiz</code></strong>；增删时顺手更新，重构后不用再沿祖先链修正尺寸。</li><li>增删之后都可能触发重构，重构顺手把死节点全扔掉，所以「失衡」同时承担「清理」的职责。</li><li>重要剪枝：某棵子树的存活节点数是 0，就把它当空树——查询直接无视，插入时新节点直接替换整棵死子树。</li></ol>
+<p><strong>死节点为什么不会堆成链</strong>：一个死节点要活得久，必须左右两侧都挂着活节点，否则它自己的 <code>aliveSiz</code> 就等于某一侧而触发失衡、下一次回溯就被重构掉。所以死节点只能起「连接」作用；<code>k</code> 个活节点之间最多 <code>k-1</code> 条连接，死节点总量 <code>O(k)</code>。连接方式也必须近乎平衡，否则同样先触发重构。于是路径上「活 <code>O(log k)</code>、死 <code>O(log k)</code>」，总复杂度与经典版一致。</p>
+<p><strong>为什么按排名删而不是按 key 删</strong>：重构会把同一批相同 key 的节点分到新头的两侧，删掉一个之后只按 key 的大小关系已经判断不出该往左还是往右。先算出目标排名 <code>rank1</code>，再沿着「第 <code>rank1</code> 个活节点」这条路走，方向就唯一确定了。</p>
+<p><strong>关键一步</strong>：删除的递归按 <code>aliveSiz[ls]</code> 分流，命中时只打标记：</p>
+<pre><code>int lsiz = aliveSiz[ls[i]];
+if (rank &lt;= lsiz) remove(ls[i], i, 1, rank);
+else {
+    int cur = alive[i] ? 1 : 0;
+    if (alive[i] &amp;&amp; rank == lsiz + cur) alive[i] = false;
+    else remove(rs[i], i, 2, rank - lsiz - cur);
+}</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ul><li><code>add</code> 返回「接好之后的子树根」，调用方必须写 <code>ls[i] = add(...)</code>，漏了父边就断了。</li><li>不压缩版走左的条件是 <code>num &lt;= key[i]</code>（相同 key 可以落在左子树），与压缩版的 <code>key[i] &gt; num</code> 方向相反，两份代码不要互抄。</li><li><code>index</code> 的第二个分支用 <code>if (less &lt; x)</code> 而不是 <code>else if</code>，命中时直接落到最后的 <code>return key[i]</code>；写成 <code>else</code> 会在 <code>less == x</code> 时错误地往右走。</li><li>按排名删时 <code>rank</code> 是全局排名，往右递归要减 <code>lsiz + cur</code>。</li><li>在线异或：<code>x ^= lastAns</code> 只对读入值做一次；<code>lastAns</code> 只被 3/4/5/6 更新，增删不更新；<code>ans</code> 是所有查询答案的<strong>异或和</strong>。</li><li><code>aliveSiz == 0</code> 的剪枝要在 <code>add</code>、<code>inorder</code>、<code>small</code> 三处都写，只写一处会访问到死子树。</li><li>同一 key 重构后左右子树只保证「左 <code>&lt;=</code>、右 <code>&gt;=</code>」，结构检查不能按严格递增写。</li></ul>
+<p><strong>自测</strong>：<code>n = 2</code>、初始 <code>5 3</code>、两次查询，输入</p>
+<pre><code>2 2
+5 3
+3 0
+3 5</code></pre>
+<p>应输出 <code>3</code>（本次已运行，Better1 / Better2 都是 3）。第一次 <code>rank(0) = 1</code>，<code>lastAns = 1</code>，所以第二行 <code>5</code> 解码成 <code>4</code>，<code>rank(4) = 2</code>，异或和 <code>1 ^ 2 = 3</code>。这条能同时抓到「忘记异或解码」和「把异或和当成和」。更大规模由 <code>tests.cpp</code> 的 10 万次在线重放覆盖。</p>
+<p><strong>复杂度</strong>：单次均摊 <code>O(log n)</code>，空间 <code>O(n + m)</code>；<code>MAXN = 2000001</code>，因为每个插入最多分配一个新节点、删除不释放。</p>
+<hr>
+<h3>Java 与 C++ 的差异（只列会影响写错的）</h3>
+<table><thead><tr><th>点</th><th>说明</th></tr></thead><tbody><tr><td>类内静态数组</td><td>Java 的 <code>static int[]</code> 换成 <code>inline static int a[MAXN]</code>（C++17 inline 变量），方法保持 <code>static</code>，调用写 <code>Code02_ScapeGoat1::add(x)</code></td></tr><tr><td>成员名 <code>max</code></td><td><code>Code01</code> 的 <code>max</code> 会遮蔽 <code>std::max</code>，必须另写 <code>max_</code>；<code>Code02 / Better</code> 没有这个成员，可直接用 <code>std::max</code></td></tr><tr><td><code>byte</code></td><td>C++17 有 <code>std::byte</code>，<code>byte buffer[]</code> 编译不过；<code>FastReader</code> 用 <code>unsigned char buffer[1&lt;&lt;16]</code></td></tr><tr><td>输入</td><td>P3369 用 <code>cin</code>（关同步）；P6136 的 <code>Better1</code> 用 <code>fread</code> 版 <code>FastReader</code>，<code>Better2</code> 用 <code>cin/cout</code>，两份都能过</td></tr><tr><td>哨兵</td><td>前驱/后继不存在返回 <code>INT_MIN / INT_MAX</code>；<code>post</code> 内部 <code>num + 1</code> 只在 `</td><td>x</td><td>≤ 10^7` 的题面范围内安全</td></tr><tr><td>提交</td><td>结构体名改成 <code>Main</code>；<code>clear()</code> 对应 Java 的 <code>Arrays.fill</code>，区间从 1 开始所以 <code>+1</code></td></tr><tr><td>递归</td><td>树高 <code>O(log n)</code>，但测试跑 10 万规模仍加 <code>&quot;-Wl,--stack,268435456&quot;</code> 保险</td></tr></tbody></table>
+<details>
+<summary>编译、自测与验证记录（点开）</summary>
+<ul><li>编译：<code>Code01_ShowDetails / Code02_ScapeGoat1 / Code02_ScapeGoat2 / Better1 / Better2</code> 逐个用 <code>g++ -std=c++17 -O2 -Wall</code> 编译，全部 0 error、0 warning；<code>tests.cpp</code> 加 <code>-Wl,--stack,268435456</code>，0 error、0 warning。</li><li>Code01 demo 本次实跑输出：</li></ul>
+<p>  ```</p>
+<p>  测试开始</p>
+<p>  插入数字 : 1~10000</p>
+<p>  平衡因子 : 0.7</p>
+<p>  树的高度 : 19</p>
+<p>  重构节点 : 181368</p>
+<p>  测试结束</p>
+<p>  ```</p>
+<ul><li>P3369 官方样例本次实跑：<code>Code02_ScapeGoat1</code> 与 <code>Code02_ScapeGoat2</code> 均输出 <code>106465 / 84185 / 492737</code>。</li><li>Better1 / Better2 小样例（<code>2 2</code> + <code>3 0</code> + <code>3 5</code>）本次实跑均输出 <code>3</code>。</li><li><code>tests.cpp</code> 本次实跑输出 <code>all pass</code>。覆盖：四个实现各 4000 步小值域（<code>[-6,6]</code>）对拍 pbds、各 2000 步 <code>[-8,8]</code> 全操作对拍、各 10 万步 <code>[-10^7,10^7]</code> 对拍、升序/降序 5 万插删、同一 key 插 3 万次、P6136 在线流程 2000 初始 + 10 万次逐步比对与异或和、Code01 实验自检、空树边界、每轮结构不变量。</li><li>已知非 bug 现象：不压缩版结构检查只能要求「左 <code>&lt;=</code> 本、右 <code>&gt;=</code> 本」，同 key 节点重构后会被分到两侧。</li></ul>
+</details>
+</div></div></body></html>

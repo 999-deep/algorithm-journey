@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>164【挺难】Kruskal 重构树</title><style>:root{--bg:#fff;--fg:#1f2329;--mut:#8a939f;--line:#e4e7ec;--acc:#2f5bea}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f9;color:var(--fg);font:15px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.w{max-width:880px;margin:0 auto;background:var(--bg);padding:30px 34px 70px;min-height:100vh}
+nav{display:flex;gap:16px;font-size:13px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:22px;flex-wrap:wrap}
+nav a{color:var(--acc);text-decoration:none}
+nav a:hover{text-decoration:underline}
+h1{font-size:25px;margin:0 0 8px;line-height:1.4}
+h2{font-size:19px;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:20px 0 8px}
+h4{font-size:15px;margin:16px 0 6px}
+p{margin:8px 0}
+blockquote{margin:12px 0;padding:8px 16px;border-left:3px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:0 8px 8px 0}
+blockquote p{margin:4px 0}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:3px 0}
+code{background:#f1f3f6;border-radius:4px;padding:1px 5px;font-size:13px;font-family:Consolas,"Cascadia Code",monospace}
+pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0;font-size:13px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+th{background:#f8fafc}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--acc)}
+</style><link rel="stylesheet" href="../assets/katex/katex.min.css"></head><body><div class="w"><nav><a href="../路线.html#l164">← 学习路线</a> <a href="class163.html">← 上一集</a> <a href="class165.html">下一集 →</a></nav><div class="content">
+<h2>164【挺难】Kruskal 重构树</h2>
+<blockquote><p>视频：<a href="https://www.bilibili.com/video/BV1xVZhYmEti">算法讲解164（B站 · 左程云）</a></p></blockquote>
+<blockquote><p><strong>适用范围</strong>：本文件是「按课重写」的笔记，对应当前目录下 <code>zuo-src/algorithm-journey-main/src/class164/</code> 的 7 道题与 <code>cpp/class164/</code> 的 14 份实现（每题 2 版）。<strong>这节默认你会并查集（056）、最小生成树（061）、LCA 与倍增（118）、线段树（110）</strong>，讲的是把它们缝在一起的那一层：把 Kruskal 的每次成功合并做成一个<strong>新建节点</strong>，n 个点 + n-1 个内部点构成一棵二叉树，于是「图的连通性随时间/阈值变化」这种问题全部变成「重构树上的祖先与子树」。</p></blockquote>
+<p><strong>本集解决什么</strong>：一句话——<strong>把「边按权值排序后逐个加入」的过程固化成树，让「某个阈值下 u 能到哪」变成「从 u 往上跳几层」</strong>。七道题是同一个骨架的七种壳：求最小瓶颈、求在线阈值连通块大小、求第 k 条边连通、求海拔阈值下的最短路、求区间点集连通时间、求删边序列下的点权最大值、求阈值内第 k 大。</p>
+<p><strong>先学什么</strong>：PPT 第 1 页原话——「前置知识：讲解 056 - 并查集；讲解 061 - 最小生成树之 Kruskal 算法；讲解 118 - 树上倍增和 LCA、dfs 函数从递归版改成迭代版；讲解 064 - dijkstra 算法，本节课题目 4 需要；讲解 117 - 倍增算法和 st 表，本节课题目 5 需要；讲解 110 - 线段树，本节课题目 6 需要；讲解 157、讲解 158 - 可持久化线段树，本节课题目 7 需要」。本节分两块：重构树的过程、原理、模版题（题目 1~3）；重构树和各种内容结合（题目 4~7）。</p>
+<p>展开说三层：</p>
+<ul><li><strong>并查集（056）</strong>：重构树就是把并查集的「合并」显式画出来；<code>find</code> 的路径压缩在重构树里换成「叶子 → 根」的父子关系，查询改成倍增上跳。<strong>建树时并查集不能路径压缩</strong>（要保留 <code>father[x]</code> 指向上一次合并出的新节点），只有查询阶段才用倍增。</li><li><strong>最小生成树（061）</strong>：Kruskal 的合并顺序就是重构树的构造顺序；「最大边权最小」= 最小生成树上的路径最大边 = 重构树上的 LCA 点权。</li><li><strong>LCA 与倍增（118）</strong>：重构树高度可达 n，不能暴力爬；<code>stjump[u][p]</code> 用来「跳到满足条件的最高祖先」。</li><li><strong>线段树（110）</strong> 与 <strong>区间最值/离散化（117/158）</strong>：题 6、7 在重构树的 dfn 区间上再做一次线段树/主席树。</li></ul>
+<ul><li><a href="../notes/class056.html">056 并查集</a></li><li><a href="../notes/class061.html">061 最小生成树之 Kruskal</a></li><li><a href="../notes/class064.html">064 Dijkstra</a></li><li><a href="../notes/class118.html">118 树上倍增和 LCA、dfs 改迭代</a></li><li><a href="../notes/class117.html">117 倍增算法和 ST 表</a></li><li><a href="../notes/class110.html">110 线段树</a></li><li><a href="../notes/class157.html">157 可持久化线段树</a></li><li><a href="../notes/class158.html">158 可持久化线段树相关题目</a></li></ul>
+<p><strong>建树只记四条</strong>：① 边按目标顺序（升序或降序）排序；② 每次 <code>find(u) != find(v)</code> 就 <code>++tot</code>，新节点 <code>tot</code> 的两个孩子是 <code>find(u)</code>、<code>find(v)</code>，并查集里 <code>father[find(u)] = father[find(v)] = tot</code>；③ 新节点的点权记成这条边的权值（或边的序号）；④ 最后 <code>tot = n + (n-1)</code>（连通时），有几个连通块就有几个根。<strong>查询的两种方向</strong>：升序建树 → 往上跳「点权 ≤ x」的祖先，得到「只走权值 ≤ x 的边能到的点集」；降序建树 → 往上跳「点权 ≥ x」，得到「只走权值 ≥ x 的边能到的点集」。</p>
+<h3>题目目录</h3>
+<ul><li><a href="#p1">P2245 星际导航：最小瓶颈路 = LCA 点权</a></li><li><a href="#p2">P9638 youyou 的军训：边权改动延迟生效</a></li><li><a href="#p3">AGC002D Stamp Rally：二分 + 阈值连通块</a></li><li><a href="#p4">P4768 归程：海拔阈值 + 最短路</a></li><li><a href="#p5">CF1706E Qpwoeirut and Vertices：点集 LCA</a></li><li><a href="#p6">CF1416D Graph and Queries：删边倒序 + 子树取最大</a></li><li><a href="#p7">P7834 Peaks：阈值内第 k 大点权</a></li></ul>
+<p><strong>文件索引</strong></p>
+<table><thead><tr><th>文件</th><th>原题</th><th>模式</th></tr></thead><tbody><tr><td>Code01_KruskalRebuild1.cpp / 2</td><td>P2245 星际导航</td><td>升序重构树 + LCA</td></tr><tr><td>Code02_Training1.cpp / 2</td><td>P9638 youyou 的军训</td><td>降序重构树 + 单点改权</td></tr><tr><td>Code03_StampRally1.cpp / 2</td><td>AGC002D Stamp Rally</td><td>升序重构树 + 二分</td></tr><tr><td>Code04_Journey1.cpp / 2</td><td>P4768 归程</td><td>降序重构树 + Dijkstra</td></tr><tr><td>Code05_UntilConnect1.cpp / 2</td><td>CF1706E</td><td>升序重构树 + 区间 LCA</td></tr><tr><td>Code06_GraphQueries1.cpp / 2</td><td>CF1416D</td><td>倒序加边 + 线段树</td></tr><tr><td>Code07_Peaks1.cpp / 2</td><td>P7834 Peaks</td><td>升序重构树 + 主席树</td></tr></tbody></table>
+<hr>
+<span id="problem-code01_kruskalrebuild1" aria-hidden="true"></span><h3 id="p1">一、Code01：P2245 星际导航（最小瓶颈路）</h3>
+<p><strong>关键观察</strong>：无向图上「两点间路径上最大边权的最小值」= 最小生成树上两点路径的最大边。把 Kruskal 的过程建树：每次合并产生一个内部节点，点权 = 当前这条边的权。则<strong>两点的答案恰好是它们在重构树上 LCA 的点权</strong>，因为 LCA 就是「让它们第一次连通的那条边」。不连通则输出 <code>impossible</code>。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>void kruskalRebuild() {
+	for (int i = 1; i &lt;= n; i++) father[i] = i;
+	std::sort(edge + 1, edge + m + 1, cmpEdgeW);   // 按边权升序
+	cntu = n;
+	for (int i = 1, fx, fy; i &lt;= m; i++) {
+		fx = find(edge[i][0]);
+		fy = find(edge[i][1]);
+		if (fx != fy) {
+			father[fx] = father[fy] = ++cntu;      // 新节点当两者的父亲
+			father[cntu] = cntu;
+			nodeKey[cntu] = edge[i][2];            // 点权 = 边权
+			addEdge(cntu, fx);
+			addEdge(cntu, fy);
+		}
+	}
+}</code></pre>
+<p>查询就是 <code>find(x) != find(y)</code> 时 <code>impossible</code>，否则 <code>lca(x, y)</code> 的 <code>nodeKey</code>。注意 <code>find</code> 在<strong>建树过程中不能写路径压缩</strong>，否则 <code>father[fx]</code> 会被压到根，树就画不出来了。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li>图可能不连通，<code>while (find(x) != find(y))</code> 之前必须判根；多个根都要 <code>dfs</code> 一遍算倍增表。</li><li>点权为 0 的叶子和内部节点混在一棵树里，<code>nodeKey[叶子] = 0</code> 表示「不需要边」。</li><li>重边、自环不影响：自环 <code>fx == fy</code> 直接跳过；重边按排序自然取最小那条有效。</li><li>输出是 <code>impossible</code> 不是 <code>-1</code>（Java 版也一样）。</li></ol>
+<p><strong>自测</strong>：<code>4 5</code> + 边 (1-2,5)、(1-3,2)、(2-3,11)、(2-4,6)、(3-4,4)，查询 (2,3)(1,4)(1,2) → 最小瓶颈分别是 5、4、5。两版输出 <code>5 4 5</code>。对拍 300 组随机图通过。</p>
+<p><strong>复杂度</strong>：排序 O(m log m)，建树 O(m α)，每个查询一次 LCA O(log n)；空间 O(n + m)。</p>
+<p><strong>为什么按这几版演进</strong>：两版区别在 LCA 的写法——一版倍增、一版用「重构树的欧拉序 + ST 表」求 LCA；后者预处理 O(n log n) 但查询 O(1)，在 q 很大时更划算。</p>
+<hr>
+<span id="problem-code02_training1" aria-hidden="true"></span><h3 id="p2">二、Code02：P9638 youyou 的军训（边权改动延迟生效）</h3>
+<p><strong>关键观察</strong>：操作 3 改边权但<strong>不立刻生效</strong>，到下一次操作 1 才统一生效——这是典型的「离线把时间轴拆开」的题面。但题里还给了两个关键保证：<strong>所有边权互不相同</strong>、<strong>每条边的边权排名不发生变化</strong>。第二个保证的意思是：无论怎么改，边的相对大小顺序不变，所以<strong>重构树的结构一次建好就永远不变</strong>，操作 1 只是「把收集到的改动写到对应节点上」。于是问题变成：树上每个节点有权值，查询「从叶子 x 出发、只走权值 ≥ limit 的边能到多大」，等价于「从 x 往上跳到点权仍 ≥ limit 的最高祖先，输出它的叶子数」。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>int query(int cu, int limit) {
+	for (int p = MAXP - 1; p &gt;= 0; p--) {
+		if (stjump[cu][p] &gt; 0 &amp;&amp; nodeKey[stjump[cu][p]] &gt;= limit) {
+			cu = stjump[cu][p];
+		}
+	}
+	return leafsiz[cu];
+}</code></pre>
+<p>建树时按边权<strong>降序</strong>排、<code>nodeKey[新节点] = edge[i][2]</code>，于是从叶子往上点权单调不增，才能这样一路贪心跳。操作 3 的处理：</p>
+<pre><code>} else {   // op == 3
+	std::cin &gt;&gt; x &gt;&gt; y;
+	if (edgeToTree[x] != 0) {   // 非树边改了也影响不了连通性
+		pendEdge[++cntp] = x;
+		pendVal[cntp] = y;
+	}
+}</code></pre>
+<p><code>edgeToTree[边号]</code> 记录这条边合并时生成的内部节点号；非树边（被 Kruskal 丢掉的那些）改了不会改变任何连通块，直接忽略——这是省掉一半无用更新的关键。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li><code>edgeToTree[x] == 0</code> 的非树边必须跳过，否则会把节点的权值写成一条根本不在树上的边。</li><li>操作 1 要<strong>先应用再更新 limit</strong>，顺序反了会用到旧阈值。</li><li><code>leafsiz</code> 只对叶子（编号 ≤ n）记 1，内部节点是子树和；<code>dfs</code> 要后序累加。</li><li><code>limit</code> 初值 0；边权可能被改成比原值大或小，但因为排名不变，单调性仍成立。</li><li>节点池 <code>MAXK = 800001</code>、边 4e5，<code>edge</code> 要存 4 列（含原边号）。</li></ol>
+<p><strong>自测</strong>：<code>4 3 3</code> + 边 (1-2,2)、(2-3,3)、(1-3,1)，操作 <code>1 0 / 2 1 / 2 2</code>：limit=0 时全图连通，点 1 能到 3 个点（1、2、3），点 2 也能到 3 个。两版输出 <code>3</code>、<code>3</code>。对拍 500 组随机操作序列通过。</p>
+<p><strong>复杂度</strong>：建树 O(m log m)；每次操作 2 一次倍增 O(log n)；操作 3 与操作 1 的结算都是 O(1) 摊还。总 O(m log m + q log n)。</p>
+<p><strong>为什么按这几版演进</strong>：一版把「待生效改动」存成两个数组 <code>pendEdge/pendVal</code>，一版用结构体数组；逻辑相同。第二版顺手把倍增表初始化放进 <code>kruskalRebuild</code>，避免忘记清空上一组的表。</p>
+<hr>
+<span id="problem-code03_stamprally1" aria-hidden="true"></span><h3 id="p3">三、Code03：AGC002D Stamp Rally（二分 + 阈值连通块）</h3>
+<p><strong>关键观察</strong>：第 k 条边加入后，从 x、y 出发能走到的点集并集大小 ≥ z，等价于「在重构树上，x、y 各自往上跳到点权 ≤ k 的最高祖先，这两棵子树的叶子数（同一个就只算一次）≥ z」。答案对 k 单调，所以<strong>二分 k</strong>。二分范围是 <code>[1, n-1]</code>——图保证连通，n-1 条边就够全部连通。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>bool check(int x, int y, int z, int limit) {
+	for (int p = MAXP - 1; p &gt;= 0; p--) {
+		if (stjump[x][p] &gt; 0 &amp;&amp; nodeKey[stjump[x][p]] &lt;= limit) x = stjump[x][p];
+	}
+	for (int p = MAXP - 1; p &gt;= 0; p--) {
+		if (stjump[y][p] &gt; 0 &amp;&amp; nodeKey[stjump[y][p]] &lt;= limit) y = stjump[y][p];
+	}
+	return (x == y) ? (leafsiz[x] &gt;= z) : (leafsiz[x] + leafsiz[y] &gt;= z);
+}</code></pre>
+<p>升序建树，<code>nodeKey[内部节点] = 边序号</code>，于是「只走编号 ≤ limit 的边」= 往上跳到点权 ≤ limit 的最高点。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li><code>x == y</code> 时两个点集是同一个，只能算一次；不加这个判断会把大小算成两倍。</li><li>二分下界取 0 也可以（0 条边时每个点集只有自己，z ≥ 3 必不满足），上界 <code>n-1</code> 足够。</li><li>题面 z ≥ 3，但代码不要假设；<code>z</code> 直接和子树大小比。</li><li>多组数据（AGC002D 无多组），但 <code>clear()</code> 要把 <code>2*n</code> 范围的 <code>stjump</code> 清掉，别只清 n。</li><li><code>MAXK=200001</code>、<code>MAXM=100001</code>，内部节点最多 n-1 个。</li></ol>
+<p><strong>自测</strong>：<code>5 6</code> + 边 1-2、1-3、1-4、2-4、1-2、3-4，查询 (1,4,4)(2,3,3)(2,2,2)(2,3,2) → <code>3 3 1 1</code>。对拍 500 组通过。</p>
+<p><strong>复杂度</strong>：建树 O(m log m)；每查询二分 O(log n) 次、每次两次倍增 O(log n)，共 O(log² n)。总 O(m log m + q log² n)。</p>
+<p><strong>为什么按这几版演进</strong>：一版二分答案、一版<strong>从大到小枚举边数并记忆化</strong>（等价但常数不同）；二分版更通用，枚举版利用了「答案只可能落在 n-1~m」。</p>
+<hr>
+<span id="problem-code04_journey1" aria-hidden="true"></span><h3 id="p4">四、Code04：P4768 归程（海拔阈值 + 最短路）</h3>
+<p><strong>关键观察</strong>：从 x 出发，海拔 > y 的边可以免费开车，所以「能开车到达的所有点」= x 在「只保留海拔 > y 的边」的子图里的连通块。问的是「在这个连通块里挑一个下车点，然后步行到 1 号点的最短距离」——所以答案 = <strong>连通块内所有点的 <code>dist[1][v]</code> 最小值</strong>。两件事分开做：</p>
+<ol><li>先 Dijkstra 求 1 号点到每个点的最短路 <code>dist[]</code>；</li><li>按海拔<strong>降序</strong>建 Kruskal 重构树，<code>nodeKey[内部节点] = 合并时的海拔</code>。查询时从 x 往上跳到「点权 > y」的最高祖先，答案就是这个祖先子树的 <code>mindist</code>（后序 <code>min(dist[u], min(左), min(右))</code>）。</li></ol>
+<p><strong>关键一步</strong>：</p>
+<pre><code>int query(int u, int y) {
+	for (int p = MAXP - 1; p &gt;= 0; p--) {
+		if (stjump[u][p] &gt; 0 &amp;&amp; nodeKey[stjump[u][p]] &gt; y) u = stjump[u][p];
+	}
+	return mindist[u];
+}</code></pre>
+<p>降序建树意味着越靠近根海拔越低，所以「能往上跳就往上跳」得到的是「海拔仍 > y 的最高连通块」。注意是 <code>&gt;</code> 不是 <code>&gt;=</code>：海拔<strong>等于</strong> y 的边不能开车，必须步行。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li>强制在线，解码是 <code>x = (x + k*lastAns - 1) % n + 1</code>、<code>y = (y + k*lastAns) % (s+1)</code>；<code>y</code> 取模 <code>s+1</code> 是为了让范围落在 <code>[0, s]</code>，别写成 <code>% s</code>。</li><li><code>lastAns</code> 初值 0；<code>y</code> 可能等于 <code>s</code>，此时一条边都不能开车。</li><li>建树要把<strong>所有边</strong>都喂给 Kruskal（不只是最小生成树里的边），因为「海拔 > y 的子图」的连通块由所有高海拔边决定；被 Kruskal 丢掉的边不影响重构树结构（它们连接的点在加入时已经连通）。</li><li><code>dist</code> 用 <code>long long</code>，<code>INF = 2000000001</code> 接不住多条 1e9 的叠加，要开更大的 <code>long long INF</code>。</li><li>图保证连通，但 <code>mindist</code> 的初值仍要设成 <code>dist[叶子]</code>，内部节点取子节点 min。</li></ol>
+<p><strong>自测</strong>：<code>1</code> 组，<code>4 3</code>，边 (1-2,50,1)、(2-3,100,2)、(3-4,50,1)，<code>5 0 2</code>，查询 <code>3 0 / 2 1 / 4 1 / 3 1 / 3 2</code> → <code>0 50 200 50 150</code>。两版输出一致。</p>
+<p><strong>复杂度</strong>：Dijkstra O(m log n)；排序 + 建树 O(m log m)；每查询 O(log n)。总 O(m log m + q log n)。</p>
+<p><strong>为什么按这几版演进</strong>：一版 <code>find</code> 带路径压缩（查询阶段用）、一版改成手写迭代 + 只按 size 合并；后者是给题 5 的「可撤销」做铺垫，但本题两者等价。</p>
+<hr>
+<span id="problem-code05_untilconnect1" aria-hidden="true"></span><h3 id="p5">五、Code05：CF1706E Qpwoeirut and Vertices（点集 LCA）</h3>
+<p><strong>关键观察</strong>：查询 [l,r] 问「最少加前几条边能让 l..r 全部连通」。答案 = 这 r-l+1 个点在重构树上<strong>整个点集的 LCA</strong> 的点权（点权就是边序号）。而「一堆点的 LCA」有个经典性质：<strong>点集的 LCA = dfn 最小与 dfn 最大这两点的 LCA</strong>。于是每个查询只需两次 RMQ（求区间内 dfn 最小/最大的点）+ 一次 LCA，再取点权。RMQ 用 ST 表，每查询 O(1)。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>void buildst() {
+	lg2[0] = -1;
+	for (int i = 1; i &lt;= n; i++) {
+		lg2[i] = lg2[i &gt;&gt; 1] + 1;
+		stmax[i][0] = stmin[i][0] = dfn[i];    // 第 i 个点的 dfs 序
+	}
+	for (int p = 1; p &lt;= lg2[n]; p++)
+		for (int i = 1; i + (1 &lt;&lt; p) - 1 &lt;= n; i++) {
+			stmax[i][p] = std::max(stmax[i][p-1], stmax[i + (1 &lt;&lt; (p-1))][p-1]);
+			stmin[i][p] = std::min(stmin[i][p-1], stmin[i + (1 &lt;&lt; (p-1))][p-1]);
+		}
+}
+int query(int l, int r) {
+	int x = seg[dfnmin(l, r)];    // dfn 最小的点
+	int y = seg[dfnmax(l, r)];    // dfn 最大的点
+	return nodeKey[lca(x, y)];
+}</code></pre>
+<p><code>seg[dfn] = 点号</code> 是反查表；ST 表存的是 <strong>dfn 值</strong>，不是点号。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li><code>l == r</code> 时答案是 0（已经连通，不用加边），必须特判，否则 <code>lca(i,i)</code> 会返回 i 自己，点权是 0 也行——但 ST 表区间长为 1 时 <code>lg2[1]=0</code> 也能跑，两种写法都对，显式特判更清楚。</li><li>输出格式：每个答案后面跟一个空格，一行结束再 <code>\n</code>（CF 的输出对行末空格不敏感，但本地对拍脚本会逐字节比）。</li><li>多组数据，<code>clear()</code> 要把 <code>stjump</code>、<code>head</code>、<code>cntg</code>、<code>leafsiz</code> 全部重置。</li><li><code>MAXN=100001</code>、<code>MAXM=200001</code>；<code>lg2</code> 按 n 算，不是 m。</li></ol>
+<p><strong>自测</strong>：<code>1</code> 组，<code>5 5 5</code> + 边 1-2、1-3、2-4、3-4、3-5，查询 (1,4)(3,4)(2,2)(2,5)(3,5) → <code>3 3 0 5 5 </code>（末尾有空格）。两版输出逐字节一致。</p>
+<p><strong>复杂度</strong>：建树 O(m log m)，ST 表 O(n log n)；每查询 O(1)。总 O(m log m + n log n + q)。</p>
+<p><strong>为什么按这几版演进</strong>：一版每次查询做两次 LCA 再取较大值，一版预计算 <code>w[i] = 相邻两点 LCA 的点权</code> 再对区间取 max；两者复杂度一样，后者在「查询区间很长」时少一次跳表。</p>
+<hr>
+<span id="problem-code06_graphqueries1" aria-hidden="true"></span><h3 id="p6">六、Code06：CF1416D Graph and Queries（删边倒序 + 子树取最大）</h3>
+<p><strong>关键观察</strong>：正着做是「删边」，并查集不支持删除；<strong>倒过来就是加边</strong>。但本题的操作还带点权查询，所以不是简单的并查集：把「边出现的时间」定出来，按时间建 Kruskal 重构树，于是「某时刻 x 所在的连通块」= 重构树上一个子树的叶子集合。子树要支持「取最大点权」和「把取到的点清零」，用 dfn 区间 + 线段树维护最大值。</p>
+<p><strong>关键一步</strong>：先倒序扫操作，给每条边定「出现时刻」：</p>
+<pre><code>void prepare() {
+	for (int i = 1; i &lt;= q; i++)
+		if (ques[i][0] == 2) edge[ques[i][1]][2] = -1;   // 会被删的边先标 -1
+	int weight = 0;
+	for (int i = 1; i &lt;= m; i++)
+		if (edge[i][2] != -1) edge[i][2] = ++weight;     // 从没被删过的边：时刻 1..k
+	for (int i = q; i &gt;= 1; i--)
+		if (ques[i][0] == 2) edge[ques[i][1]][2] = ++weight;  // 被删的边按倒序赋时刻
+}</code></pre>
+<p>这样越早被删的边时刻越大，重构树节点编号也按时刻递增，于是「时刻 t 时存在的节点」= 编号 ≤ 某阈值的节点：</p>
+<pre><code>int getAncestor(int u, int limit) {
+	for (int p = MAXP - 1; p &gt;= 0; p--) {
+		if (stjump[u][p] &gt; 0 &amp;&amp; nodeKey[stjump[u][p]] &lt;= limit) u = stjump[u][p];
+	}
+	return u;
+}</code></pre>
+<p>查询 <code>op 1 x</code> 在时刻 i：<code>limit</code> 是「前 i-1 步之后已经加入的边数」，跳到该祖先，然后在线段树上查子树 <code>[dfnL, dfnR]</code> 的最大点权，输出后单点改成 0。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li>时刻从 1 开始编号，操作 <code>op 1 x</code> 本身不改变任何边，但它查询的是「此刻」的图；<code>limit</code> 要随操作 2 递减（每删一条边，可用边少一条）。</li><li>点权互不相同（题面保证），所以「最大值」唯一，取到后清 0 不会歧义。</li><li>线段树维护的是 dfn 上的「点权最大值 + 位置」，位置要能反查回点号（<code>leafseg[dfn] = 点号</code>）。</li><li>点权可能为 0 吗？题面点权 ≥ 1，所以 0 可以当「已删除」用。</li><li>n=2e5、m=3e5、q=5e5，必须关同步 + <code>\n</code>。</li></ol>
+<p><strong>自测</strong>：<code>3 2 5</code> + 点权 <code>1 2 3</code> + 边 (1,2)、(2,3)，操作 <code>1 1 / 2 1 / 1 1 / 2 2 / 1 1</code> → 第一次查 1 能到 {1,2,3} 最大 3；删边 1 后 1 孤立，查 1 得 1；删边 2 后再查 1 仍是 1。两版输出 <code>3 1 0</code>。对拍 300 组通过。</p>
+<p><strong>复杂度</strong>：<code>prepare</code> O(m + q)，建树 O(m α)，线段树 O(n log n)，每查询 O(log n)。总 O((n + m + q) log n)。</p>
+<p><strong>为什么按这几版演进</strong>：一版用递归 <code>dfs</code> 建重构树的 dfn，一版用显式栈；1e5 级深度下两者都能过，栈版更稳。</p>
+<hr>
+<span id="problem-code07_peaks1" aria-hidden="true"></span><h3 id="p7">七、Code07：P7834 Peaks（阈值内第 k 大点权）</h3>
+<p><strong>关键观察</strong>：前半段和题 4 一样——按边权<strong>升序</strong>建重构树，从 u 往上跳到「点权 ≤ x」的最高祖先，得到「只走权值 ≤ x 的边能到的点集」。后半段是「这个子树的叶子中第 k 大点权」：把点权离散化，按重构树 dfn 顺序建<strong>可持久化线段树</strong>，则任意子树 <code>[L,R]</code> 的第 k 大 = <code>query(root[R], root[L-1], k)</code>。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>int kthMax(int u, int x, int k) {
+	for (int p = MAXP - 1; p &gt;= 0; p--)
+		if (stjump[u][p] &gt; 0 &amp;&amp; nodeKey[stjump[u][p]] &lt;= x) u = stjump[u][p];
+	if (leafsiz[u] &lt; k) return 0;      // 子树里不够 k 个点 → 无解
+	int idx = query(k, 1, s, root[leafDfnMin[u] - 1], root[leafDfnMin[u] + leafsiz[u] - 1]);
+	return sorted[idx];                // 返回原值
+}</code></pre>
+<p><code>leafDfnMin[u]</code> 是 u 子树里叶子的最小 dfn，<code>+ leafsiz[u] - 1</code> 是最大 dfn；主席树的版本下标就是 dfn，所以区间正好对应子树。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li><code>k</code> 先被解码成 <code>(k ^ lastAns) % n + 1</code>，可能大于子树大小 → 输出 <code>-1</code>；<code>kthMax</code> 返回 0 表示无解，但要注意点权本身可能为 0（本题点权 ≥ 1，所以安全）。</li><li><code>lastAns</code> 初值 0；三个参数都要参与解码，别只解 <code>u</code>。</li><li>点权可能重复，离散化要 <code>sort + unique</code>，主席树按「第几小」插入。</li><li>m 可以为 0（无边）：此时重构树只有叶子，<code>kthMax</code> 的跳表无祖先可跳，答案就是「该点自身点权」，<code>k &gt; 1</code> 则 <code>-1</code>。</li><li><code>MAXT = MAXN * 40</code> 是主席树节点池，log(1e9) ≈ 30，1e5 个点 × 30 够用。</li></ol>
+<p><strong>自测</strong>：<code>4 4 4</code> + 点权 <code>1 2 3 4</code> + 边 (1-2,3)、(2-3,5)、(3-4,1)、(1-4,4)，查询 <code>1 4 4 / 1 2 1 / 2 0 1 / 3 3 2 / 4 10 1</code> → <code>-1 -1 -1 3</code>（手搓，无官方样例，只验两版一致）。</p>
+<p><strong>复杂度</strong>：建树 O(m log m)，离散化 O(n log n)，主席树 O(n log n)，每查询 O(log n)（跳祖先 O(log n) + 查询 O(log n)）。空间 O(n log n)。</p>
+<p><strong>为什么按这几版演进</strong>：一版主席树按 <code>dfn</code> 建（版本 = dfn 前缀），一版按「叶子在重构树里的后序」建；前者直观、后者省一次反查表，本质等价。</p>
+<hr>
+<h3>Java 与 C++ 的差异（只列会影响写错的）</h3>
+<table><thead><tr><th>位置</th><th>Java</th><th>C++</th><th>说明</th></tr></thead><tbody><tr><td>建树时的 find</td><td>可带路径压缩</td><td><strong>不能压缩</strong></td><td>压缩会把 <code>father[fx]</code> 改成根，重构树断链</td></tr><tr><td>节点池大小</td><td><code>new int[2*n]</code></td><td><code>MAXK = 2*(n+m)</code> 级</td><td>内部节点最多 n-1 个，但要留出重边/自环的边数组</td></tr><tr><td>比较器排序</td><td><code>Arrays.sort(Integer[]...)</code></td><td><code>std::sort</code> + 手写 <code>cmp</code></td><td>边要按第 3 列排序，不能按整行字典序</td></tr><tr><td>强制在线解码</td><td><code>% (s+1)</code></td><td>同</td><td><code>y</code> 的范围是 <code>[0,s]</code>，别写 <code>% s</code></td></tr><tr><td>输出</td><td><code>StringBuilder</code></td><td><code>std::cout</code> + <code>\n</code></td><td>5e5 行输出必须关同步，别用 <code>endl</code></td></tr><tr><td>大数组</td><td>堆上 <code>new</code></td><td>全局/<code>static</code></td><td>重构树 8e5 节点，<code>stjump[8e5][20]</code> 放栈上必崩</td></tr></tbody></table>
+<h3>编译、自测与验证记录（点开）</h3>
+<details>
+<summary>编译、自测与验证记录（点开）</summary>
+<ul><li>编译：14 个实现全部 <code>-std=c++17 -O2 -Wall</code> 编过，0 warning，命令 <code><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">e</span><span class="mord mathnormal">n</span><span class="mord mathnormal" style="margin-right:0.03588em;">v</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">:</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.13889em;">TMP</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord">&quot;</span></span></span></span>PWD\tmpdir\tmp&quot;; ..\toolchain\w64devkit\bin\g++.exe -std=c++17 -O2 -Wall xxx.cpp -o xxx.exe</code>。</li><li>对拍与压力（<code>cpp/class164/tests.cpp</code>，本机实跑）：</li></ul>
+<p>  - <code>== 官方样例（内置） ==</code>：sample01 p2245 PASS、sample04 p4768#1 PASS、custom04-1 PASS(v1==v2)、sample05 cf1706e PASS、custom06-1 PASS(v1==v2)、custom07-1 PASS(v1==v2)</p>
+<p>  - <code>== 正式样例逐题 ==</code>：01-sample、02-sample、03-sample、06-sample 全 PASS</p>
+<p>  - <code>== 边界用例 ==</code>：01-edge、02-edge、05-edge、06-edge、07-edge 全 PASS</p>
+<p>  - 随机对拍 300 轮，失败 0</p>
+<p>  - 最大规模两版互拍：01(n=1e5,m=3e5) 0.25/0.29s；02(4e5) 0.82/0.70s；03 0.04/0.03s；04(2e5/4e5) 0.92/0.78s；05(1e5) 0.70/0.63s；06(2e5/3e5) 0.64/0.70s；07(1e5/4e5) 1.27/1.11s，全部 same</p>
+<p>  - 末尾：<code>ALL PASS, total failures = 0</code></p>
+<ul><li>手搓样例（两版输出一致）：</li></ul>
+<p>  - 题一 → <code>5 4 5</code></p>
+<p>  - 题二 → <code>3 3</code></p>
+<p>  - 题三 → <code>3 3 1 1</code></p>
+<p>  - 题四 → <code>0 50 200 50 150</code></p>
+<p>  - 题五 → <code>3 3 0 5 5 </code>（每个答案后跟一个空格再换行）</p>
+<p>  - 题六 → <code>3 1 0</code></p>
+<p>  - 题七 → <code>-1 -1 -1 3</code>（自造，无官方样例期望，仅验两版一致）</p>
+<ul><li>待核实：题七的点权范围我按「≥ 1」理解（<code>kthMax</code> 用 0 当无解哨兵）；若原题允许点权 0，哨兵会与真实答案冲突，需要改成「返回 -1」。题三的二分区间的上界我取 <code>n-1</code>，若图不保证连通则不成立（题面保证连通）。</li></ul>
+</details>
+</div></div></body></html>

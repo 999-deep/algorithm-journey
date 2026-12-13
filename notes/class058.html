@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>058【必备】洪水填充</title><style>:root{--bg:#fff;--fg:#1f2329;--mut:#8a939f;--line:#e4e7ec;--acc:#2f5bea}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f9;color:var(--fg);font:15px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.w{max-width:880px;margin:0 auto;background:var(--bg);padding:30px 34px 70px;min-height:100vh}
+nav{display:flex;gap:16px;font-size:13px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:22px;flex-wrap:wrap}
+nav a{color:var(--acc);text-decoration:none}
+nav a:hover{text-decoration:underline}
+h1{font-size:25px;margin:0 0 8px;line-height:1.4}
+h2{font-size:19px;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:20px 0 8px}
+h4{font-size:15px;margin:16px 0 6px}
+p{margin:8px 0}
+blockquote{margin:12px 0;padding:8px 16px;border-left:3px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:0 8px 8px 0}
+blockquote p{margin:4px 0}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:3px 0}
+code{background:#f1f3f6;border-radius:4px;padding:1px 5px;font-size:13px;font-family:Consolas,"Cascadia Code",monospace}
+pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0;font-size:13px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+th{background:#f8fafc}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--acc)}
+</style><link rel="stylesheet" href="../assets/katex/katex.min.css"></head><body><div class="w"><nav><a href="../路线.html#l058">← 学习路线</a> <a href="class057.html">← 上一集</a> <a href="class059.html">下一集 →</a></nav><div class="content">
+<h2>058【必备】洪水填充</h2>
+<blockquote><p>视频：<a href="https://www.bilibili.com/video/BV1VF411S7RH">算法讲解058（B站 · 左程云）</a></p></blockquote>
+<blockquote><p><strong>适用范围</strong>：A · 考研机试 / 蓝桥 B 组省赛 — 并查集、洪水填充，机试基本必考</p></blockquote>
+<p><strong>本集解决什么</strong>：把「在网格上从一个格子向外扩散、扩散到的格子打标记且永不擦除」这套动作固定下来。它看着像暴力递归，但每个格子只被染一次，总代价就是 O(格子数)；四道题分别练「数连通块」「正难则反从边界灌」「边灌边打编号存面积」「时光倒流把拆变成加」。</p>
+<p><strong>先学什么</strong>：PPT 第 1 页原话是「前置知识 : 讲解038-常见经典递归过程解析，其中的带路径的递归过程解析」。也就是 <a href="../notes/class038.html">038 常见经典递归过程解析</a> 里「带路径的递归」那一节——知道递归函数可以带着「我走到哪了」的信息往下走，就能看懂本集的 <code>dfs(i, j)</code>。</p>
+<h3>题目目录</h3>
+<ul><li><a href="#p1">岛屿数量（LeetCode 200）</a></li><li><a href="#p2">被围绕的区域（LeetCode 130）</a></li><li><a href="#p3">最大人工岛（LeetCode 827）</a></li><li><a href="#p4">打砖块（LeetCode 803）</a></li></ul>
+<p><strong>文件</strong>：四题各一个实现文件 Code01_NumberOfIslands.cpp、Code02_SurroundedRegions.cpp、Code03_MakingLargeIsland.cpp、Code04_BricksFallingWhenHit.cpp；对拍在 tests.cpp。四题都是 LeetCode 函数模式，没有 <code>main</code>，单独编译只能出 <code>.o</code>。</p>
+<hr>
+<span id="problem-code01_numberofislands" aria-hidden="true"></span><h3 id="p1">一、Code01：岛屿数量（LeetCode 200）</h3>
+<p><strong>关键观察</strong>：外层双循环扫全图，扫到一个还等于 <code>'1'</code> 的格子就说明发现了一座新岛，计数加一，然后从它开始把整座岛全部染掉。之后再扫到这座岛上的格子，<code>board[i][j] == '1'</code> 已经不成立，自然跳过——<strong>染色本身就是 visited 数组</strong>。</p>
+<p><strong>状态与不变量</strong>：<code>board[i][j] == '1'</code> ⟺ 这块陆地还没被任何一次泛洪碰过。染成 <code>0</code>（字符 <code>'\0'</code>）之后它既不是水也不是陆地入口，只承担「来过」这一个语义。循环不变量：每次进入 <code>dfs</code> 时，只要没被出口挡回去，<code>(i,j)</code> 一定是未访问的陆地，且进入后立刻变成已访问。</p>
+<p><strong>关键一步</strong>：出口条件一句写完，但<strong>越界判断必须在取 <code>board[i][j]</code> 之前</strong>：</p>
+<pre><code>if (i &lt; 0 || i == n || j &lt; 0 || j == m || board[i][j] != '1') return;
+board[i][j] = 0;              // 感染，不撤销
+dfs(...四个方向...);</code></pre>
+<p>C++ 里顺序写反就是负下标读写（UB）；Java 会抛数组越界异常，至少还能看见错误。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>原 java 写的是 <code>board[i][j] = 0</code> 而不是 <code>'0'</code>，C++ 里就是把 <code>char</code> 置成 <code>'\0'</code>；照抄即可，别"顺手改成 <code>'0'</code>"后又忘了它和水同值。</li><li>空网格不在题面范围内（<code>m, n ≥ 1</code>），<code>board[0].size()</code> 不做保护。</li><li>递归深度 = 连通块大小，300×300 全陆地约 9 万层，Windows 默认 2MB 栈会直接爆（见文末编译记录）。</li></ul>
+<p><strong>自测</strong>：经典 4×5 样例（<code>11110 / 11010 / 11000 / 00000</code>）应输出 <code>1</code>（本次已运行）。能抓到「出口条件写反导致少算/多算」「染色后忘了继续扩散」。</p>
+<p><strong>复杂度</strong>：时间 O(n·m)，每格最多被染一次；额外空间 O(1)，递归栈最坏 O(n·m)。</p>
+<hr>
+<span id="problem-code02_surroundedregions" aria-hidden="true"></span><h3 id="p2">二、Code02：被围绕的区域（LeetCode 130）</h3>
+<p><strong>关键观察</strong>：正着判「一片 O 是不是被围住」很别扭，反过来判很容易——<strong>能从四条边上的 O 灌到的 O 一定没被围住</strong>，剩下的 O 才是被围住的。所以先只从边界泛洪，把灌到的 O 染成 <code>'F'</code>（free），最后统一做一次二值重映射。</p>
+<p><strong>为什么用 <code>'F'</code> 而不是直接改 <code>'X'</code></strong>：泛洪阶段还不能确定谁被围住，必须留一个和原始 <code>'O'</code> 不同的第三态，收尾时才能区分「边界能到的」和「边界到不了的」。</p>
+<p><strong>状态与不变量</strong>：<code>'O'</code> = 原样、未判定；<code>'F'</code> = 已确认与边界连通；<code>'X'</code> = 墙。<code>dfs</code> 的出口是 <code>board[i][j] != 'O'</code>，所以墙和 <code>'F'</code> 都会被挡住，不会二次进入。</p>
+<p><strong>关键一步</strong>：收尾的两句顺序有讲究：</p>
+<pre><code>if (board[i][j] == 'O') board[i][j] = 'X';   // 边界到不了 → 被围住
+if (board[i][j] == 'F') board[i][j] = 'O';   // 边界能到 → 还原</code></pre>
+<p>第一句把 <code>O</code> 改成 <code>X</code>，第二句只看 <code>F</code>，互不干扰。如果先 <code>F → O</code> 再 <code>O → X</code>，刚还原的格子会被下一句又改成 <code>X</code>，整盘错。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>左右两条边的循环是 <code>for (i = 1; i &lt; n - 1; i++)</code>，跳过四角——不是必需（重复泛洪无害），但省四次无用调用。</li><li>只有一行或一列时所有格子都在边界上，答案是什么都不改；代码天然退化成正确行为（上下边是同一行，左右边循环体不执行）。</li><li>只扫四条边。扫内部就变成"找被围住的"，方向反了。</li></ul>
+<p><strong>自测</strong>：LeetCode 样例 <code>XXXX / XOOX / XXOX / XOXX</code> 应变成 <code>XXXX / XXXX / XXXX / XOXX</code>（本次已运行）；<code>1×1</code> 的 <code>O</code> 必须保留（tests 覆盖）。</p>
+<p><strong>复杂度</strong>：时间 O(n·m)（每格最多染一次 + 一次收尾全扫）；额外空间 O(1)，递归栈最坏 O(n·m)。</p>
+<hr>
+<span id="problem-code03_makinglargeisland" aria-hidden="true"></span><h3 id="p3">三、Code03：最大人工岛（LeetCode 827）</h3>
+<p><strong>关键观察</strong>：对每个 0 都翻一次再求最大岛是 O((nm)²)，必超时。正确做法是<strong>每座岛只泛洪一次，泛洪时顺手把它染成编号 <code>id</code> 并存下编号对应的面积</strong>；第二遍枚举 0 时，只查它四邻的编号，去重后把面积加起来再加 1。</p>
+<p><strong>为什么编号从 2 开始</strong>：<code>0</code> 表示水、<code>1</code> 表示"还没被访问的陆地"，这两个值都不能当岛的编号，所以 <code>id</code> 从 2 开始、每发现一座岛 <code>id++</code>。</p>
+<p><strong>状态与不变量</strong>：<code>grid[i][j]</code> ∈ {0 水, 1 未访问陆地, ≥2 岛的编号}；<code>sizes[k]</code> = 编号 k 的岛面积（<code>sizes[0]</code>、<code>sizes[1]</code> 恒为 0，正好当"这儿没有岛"用）；<code>visited[k]</code> = 本轮这个编号是否已被算进 <code>merge</code>。</p>
+<p><strong>关键一步</strong>：四邻去重只能靠编号，不能靠坐标不同——左边和上边完全可能是同一座岛。</p>
+<pre><code>up = i &gt; 0 ? grid[i - 1][j] : 0;
+visited[up] = true;
+merge = 1 + sizes[up];
+if (!visited[down]) { merge += sizes[down]; visited[down] = true; }
+// left / right 同理；四个编号用完立刻清回 false</code></pre>
+<p><code>visited</code> 用岛编号当下标，一轮只碰 4 个下标，所以清理是 O(1)，不用 <code>fill</code> 整个数组。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>统计面积用的是 <code>ans = max(ans, ++sizes[grid[i][j]])</code>，<strong>前置自增</strong>：取的是加完之后的值。写成后置会少算一格。</li><li>这个 <code>ans</code> 同时解决了"没有 0 可翻"的退化情况（全 1 图第二遍循环一次不进）。</li><li>全 0 图第一遍没有岛，第二遍每个 0 得到 <code>1 + 0 = 1</code>。</li><li><code>sizes</code> 和 <code>visited</code> 的大小都是 <code>id</code>，而 <code>id</code> 最多是"岛数 + 2" ≤ n·m+2，别按 n 开。</li></ul>
+<p><strong>自测</strong>：<code>{{1,0},{0,1}}</code> 翻任意一个 0 都能连通成 3，应输出 <code>3</code>（本次已运行）。能抓到"四邻同岛被加两次"（会输出 4）。</p>
+<p><strong>复杂度</strong>：时间 O(n·m)；空间 O(id) = O(n·m) 两个数组，外加递归栈。</p>
+<hr>
+<span id="problem-code04_bricksfallingwhenhit" aria-hidden="true"></span><h3 id="p4">四、Code04：打砖块（LeetCode 803）</h3>
+<p><strong>关键观察</strong>：正向做，每敲一次都要重算稳定集合；反过来做就变成"加砖"，加砖只会让连通性变好，稳定集合<strong>单调变大</strong>，于是每加一块只需从它泛洪一次。</p>
+<p><strong>五步</strong>：</p>
+<ol><li>备份网格，<code>n == 1</code> 直接返回全 0（所有砖都直接连顶部，敲谁都不掉）。</li><li>先把所有 hits 一次性挖掉：<code>grid[hit[0]][hit[1]]--</code>。用减法而非赋值 0，是为了同一个位置被敲多次——敲 k 次值变成 <code>1-k</code>，倒着加回来正好 k 次。</li><li>从第一行泛洪，把所有"最终还稳定"的砖染成 2。</li><li>倒着加回来：<code>grid[row][col]++</code>，再用 <code>worth</code> 判断这块砖现在能不能接上稳定区。</li><li>能接上就 <code>dfs</code> 泛洪，<code>dfs</code> 返回<strong>这次新染了几个 2</strong>，减去刚加回来的这一块，就是第 i 次敲击掉落的砖数。</li></ol>
+<p><strong>状态与不变量</strong>：<code>0</code> 空、<code>1</code> 是砖且（在当前逆推时刻）尚未确认稳定、<code>2</code> 是砖且已确认稳定、<strong>负数</strong>是"被敲掉但还没轮到还原"。<code>worth(i,j)</code> 要求 <code>grid[i][j] == 1</code> 且（在第一行 或 四邻有 2）——写 <code>&gt; 0</code> 就把负数也放进来了。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>ans[i] = dfs(row, col) - 1;   // dfs 先把刚加回来的这块染成 2 并计入，它不是掉落的</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>敲空格：<code>grid</code> 此时不是 1（0 或负数），<code>worth</code> 直接 false，答案 0。</li><li>倒推时<strong>不要真的删掉掉落的砖</strong>。在逆推数组里它们一直是 1，等着被某一步 <code>dfs</code> 染成 2——染上的那一步，正是它们正向掉落的那一步。</li><li>初始就悬空的砖（连不到顶部）题面没有定义掉落语义；原算法默认输入不存在这种砖，tests 里造完数据会先把它们抹成 0。</li><li>与 Java 的语义差异：原 java <code>grid = g</code> 是引用别名，C++ <code>vector</code> 赋值是深拷贝。本题只返回 <code>ans</code>、不读调用方 <code>g</code> 的改动，两种语义结果一致，只是多一次 O(n·m) 拷贝。</li></ul>
+<p><strong>自测</strong>：<code>g = {{1,0,1},{1,1,1}}</code>、<code>hits = {{0,0},{0,2}}</code>，应输出 <code>{0, 3}</code>（本次已运行）。第一敲只拿掉左边的桥，右下那块还连着 (0,2)；第二敲拿掉 (0,2)，剩下的 3 块全掉。能抓到"忘了减 1"和"把负数当成砖"。</p>
+<p><strong>复杂度</strong>：时间 O(n·m + |hits|)——初始泛洪每格最多一次，倒推时每个格子从 1 变 2 只有一次；额外空间 O(1)（只用网格本身），递归栈最坏 O(n·m)。</p>
+<hr>
+<h3>Java 与 C++ 的差异（只列会影响写错的）</h3>
+<table><thead><tr><th>点</th><th>说明</th></tr></thead><tbody><tr><td><code>char</code> 赋 0</td><td>原 java <code>board[i][j] = 0</code> 在 C++ 里就是字符 <code>'\0'</code>，语义一致，别改成 <code>'0'</code> 后又在别处按"水"判断</td></tr><tr><td>二维数组</td><td><code>char[][]</code> / <code>int[][]</code> → <code>vector&lt;vector&lt;char&gt;&gt;</code> / <code>vector&lt;vector&lt;int&gt;&gt;</code>，四题都靠改原数组当 visited，参数必须是引用 <code>&amp;</code></td></tr><tr><td>静态成员</td><td>Code04 的 <code>n / m / grid</code> 原 java 是 <code>public static</code>，C++ 写 <code>inline static</code>（C++17 类内定义即可）</td></tr><tr><td><code>new int[id]</code></td><td>→ <code>vector&lt;int&gt; sizes(id, 0)</code>：C++ 不会替你清零，必须显式给初值；<code>new boolean[id]</code> → <code>vector&lt;char&gt; visited(id, 0)</code></td></tr><tr><td>深拷贝</td><td><code>grid = g</code> 在 Java 是别名、在 C++ 是拷贝，见 Code04 说明；结果一致但调用方数组不被改</td></tr><tr><td>递归栈</td><td>Java 默认栈大，LeetCode 能过；Windows/MinGW 默认 2MB，300×300 全陆地实测会 <code>0xC00000FD</code>，跑压测必须 <code>-Wl,--stack,268435456</code></td></tr><tr><td>没有 main</td><td>四题都是 LeetCode 函数模式，单独编译只能 <code>-c</code>；<code>-o x.exe</code> 会报 <code>undefined reference to WinMain</code></td></tr><tr><td>数据范围</td><td>LC200 <code>m,n ≤ 300</code>；LC130 <code>m,n ≤ 200</code>；LC827 <code>n ≤ 500</code>；LC803 <code>m,n ≤ 200</code>。都在 <code>int</code> 内</td></tr></tbody></table>
+<details>
+<summary>编译、自测与验证记录（点开）</summary>
+<ul><li>编译（本次实跑）：<code>g++ -std=c++17 -O2 -Wall -c</code> 四个实现文件，全部 0 error、0 warning（exit=0）。</li><li>对拍编译：<code>g++ -std=c++17 -O2 -Wall &quot;-Wl,--stack,268435456&quot; cpp/class058/tests.cpp -o tmpdir/c058/t.exe</code>，0 error、0 warning（exit=0）。</li><li><code>tests.exe</code> 本次实跑输出：</li></ul>
+<p>  ```</p>
+<p>  seed = 58</p>
+<p>  Code01 ok</p>
+<p>  Code02 ok</p>
+<p>  Code03 ok</p>
+<p>  Code04 ok</p>
+<p>  all pass</p>
+<p>  ```</p>
+<p>  exit=0。tests 覆盖：Code01 800 组随机 ≤9×9 与独立 BFS 对拍 + 300×300 全陆地/全水/棋盘(45000)/蛇形单岛；Code02 800 组整盘对拍 + 1×1 + 200×200 全 O / 一圈 X / 3 组随机整盘；Code03 600 组随机 ≤8×8 与"枚举翻格+BFS"对拍 + 500×500 六种边界；Code04 600 组随机 ≤7×7 与正向模拟对拍 + 200×200 三种大边界。</p>
+<ul><li>演示 main（tmpdir 里另写，未改 cpp/）本次实跑输出：</li></ul>
+<p>  ```</p>
+<p>  islands = 1</p>
+<p>  surrounded:</p>
+<p>  XXXX</p>
+<p>  XXXX</p>
+<p>  XXXX</p>
+<p>  XOXX</p>
+<p>  largestIsland = 3</p>
+<p>  hitBricks = 0 3</p>
+<p>  ```</p>
+<ul><li>待核实：LC803 的 <code>hits</code> 长度上限我没有逐字核对题面，测试只压到 1000 次敲击，未按题面上限压满。</li></ul>
+</details>
+</div></div></body></html>

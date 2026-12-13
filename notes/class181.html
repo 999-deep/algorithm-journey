@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>181【挺难】线段树的合并与分裂-上</title><style>:root{--bg:#fff;--fg:#1f2329;--mut:#8a939f;--line:#e4e7ec;--acc:#2f5bea}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f9;color:var(--fg);font:15px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.w{max-width:880px;margin:0 auto;background:var(--bg);padding:30px 34px 70px;min-height:100vh}
+nav{display:flex;gap:16px;font-size:13px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:22px;flex-wrap:wrap}
+nav a{color:var(--acc);text-decoration:none}
+nav a:hover{text-decoration:underline}
+h1{font-size:25px;margin:0 0 8px;line-height:1.4}
+h2{font-size:19px;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:20px 0 8px}
+h4{font-size:15px;margin:16px 0 6px}
+p{margin:8px 0}
+blockquote{margin:12px 0;padding:8px 16px;border-left:3px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:0 8px 8px 0}
+blockquote p{margin:4px 0}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:3px 0}
+code{background:#f1f3f6;border-radius:4px;padding:1px 5px;font-size:13px;font-family:Consolas,"Cascadia Code",monospace}
+pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0;font-size:13px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+th{background:#f8fafc}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--acc)}
+</style><link rel="stylesheet" href="../assets/katex/katex.min.css"></head><body><div class="w"><nav><a href="../路线.html#l181">← 学习路线</a> <a href="class180.html">← 上一集</a> <a href="class182.html">下一集 →</a></nav><div class="content">
+<h2>181【挺难】线段树的合并与分裂-上</h2>
+<blockquote><p>视频：<a href="https://www.bilibili.com/video/BV1zRspz3EMF">算法讲解181（B站 · 左程云）</a></p></blockquote>
+<blockquote><p><strong>适用范围</strong>：B · 蓝桥 A 组省赛·国赛 / 研究生组 — 动态开点线段树的「合并」：把若干棵同值域的权值线段树按位合并成一棵，以及「在树上自底向上合并」的整套套路</p></blockquote>
+<p><strong>本集解决什么</strong>：一堆各自独立、但值域相同的小线段树（每个点一棵、每个连通块一棵），要反复查询「某个集合里第 k 小 / 某个区间有多少数 / 哪个数出现最多」。如果每次查询都扫一遍集合就是 O(n)，本集用「合并」把两棵线段树在 O(重合节点数) 内并成一棵：<code>t1</code> 空返回 <code>t2</code>，<code>t2</code> 空返回 <code>t1</code>，都不空就递归合左右孩子。配合树上自底向上合并，就能在 <code>O((n+m) log n)</code> 内处理子树权值统计、路径上的差分计数、交换子树最小化逆序对这类题。分裂与合并加速 dp 转移是下一集。</p>
+<p><strong>先学什么</strong>：PPT 第 1 页原话：「讲解110 - 线段树基础；讲解114 - 开点线段树；讲解157 - 可持久化线段树；讲解056 - 并查集-上　本节课题目2需要；讲解118 - 树上倍增和LCA & 树上dfs改迭代　本节课题目3、题目4需要；讲解122 - 树上差分　本节课题目3、题目4需要」。对应 <a href="../notes/class110.html">110 线段树基础</a>、<a href="../notes/class114.html">114 开点线段树</a>、<a href="../notes/class157.html">157 可持久化线段树</a>、<a href="../notes/class056.html">056 并查集-上</a>、<a href="../notes/class118.html">118 树上倍增和LCA-上</a>、<a href="../notes/class122.html">122 树上差分</a>。本集是「线段树合并」两讲的上篇：本集讲合并 + 五道经典题，下集讲分裂与合并加速 dp。</p>
+<h3>题目目录</h3>
+<ul><li><a href="#p1">线段树合并的骨架</a></li><li>[Code01：P3605 [USACO17JAN] Promotion Counting 晋升者计数](#p2)</li><li>[Code02：P3224 [HNOI2012] 永无乡](#p3)</li><li>[Code03：P4556 [Vani有约会] 雨天的尾巴](#p4)</li><li>[Code04：P1600 [NOIP2016] 天天爱跑步](#p5)</li><li>[Code05：P3521 [POI2011] ROT-Tree Rotations](#p6)</li></ul>
+<p><strong>文件索引</strong></p>
+<table><thead><tr><th>文件</th><th>原题</th><th>模式</th></tr></thead><tbody><tr><td>Code01_PromotionCounting1.cpp / Code01_PromotionCounting2.cpp</td><td><a href="https://www.luogu.com.cn/problem/P3605">P3605</a></td><td>ACM；java 版 / 作者课上 C++ 版</td></tr><tr><td>Code02_NeverLand1.cpp / Code02_NeverLand2.cpp</td><td><a href="https://www.luogu.com.cn/problem/P3224">P3224</a></td><td>ACM；并查集 + 合并</td></tr><tr><td>Code03_RainyDayTail1.cpp / Code03_RainyDayTail2.cpp</td><td><a href="https://www.luogu.com.cn/problem/P4556">P4556</a></td><td>ACM；树上差分 + 合并</td></tr><tr><td>Code04_LoveRunning1.cpp / Code04_LoveRunning2.cpp</td><td><a href="https://www.luogu.com.cn/problem/P1600">P1600</a></td><td>ACM；相向差分 + 两棵树</td></tr><tr><td>Code05_MinimizeInversion1.cpp / Code05_MinimizeInversion2.cpp</td><td><a href="https://www.luogu.com.cn/problem/P3521">P3521</a></td><td>ACM；按先序建树后自底向上合并累加</td></tr><tr><td>tests.cpp</td><td>—</td><td><code>#define NO_MAIN</code> 后 include 全部 10 个实现，5 题随机对拍 + 题面样例</td></tr></tbody></table>
+<hr>
+<h3 id="p1">一、线段树合并的骨架</h3>
+<p><strong>为什么需要它</strong>：树上每个点都有自己的「东西」（子树里的权值、路径上的差分标记），单独查询是 O(子树大小)。若每个点开一棵<strong>动态开点权值线段树</strong>，父亲的信息 = 自己 + 所有孩子，那就自底向上把孩子的树<strong>合并</strong>进父亲，合并总代价只与「两棵树重合的节点数」有关。</p>
+<p><strong>合并过程（PPT 第 2 页图示，按经典实现复述）</strong>：</p>
+<ol><li>若 <code>t1 == 0</code>，返回 <code>t2</code>；若 <code>t2 == 0</code>，返回 <code>t1</code>（一棵空树直接嫁接，不新建节点）；</li><li>两棵都非空：以 <code>t1</code> 为根，把 <code>t2</code> 的信息并上来（本集全是求和 → <code>siz[t1] += siz[t2]</code>）；</li><li>递归 <code>ls[t1] = merge(ls[t1], ls[t2])</code>；</li><li>递归 <code>rs[t1] = merge(rs[t1], rs[t2])</code>；</li><li>返回 <code>t1</code>。</li></ol>
+<p><strong>为什么总复杂度是 <code>O(总点数 · log 值域)</code></strong>：合并时只要两棵树在某位置都有节点，就有一个节点被「吸收」掉（<code>t2</code> 的这个节点此后再不会被单独用到）。全过程中被吸收的节点数不超过所有树建出来的节点总数 <code>O(n log 值域)</code>，所以<strong>均摊</strong>下来每次合并是 O(1) 级别，全部合完仍是 <code>O(n log 值域)</code>。这就是「势能分析」在这里的用法：不要按单次最坏估复杂度。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li>空树必须直接返回另一棵，<strong>不能</strong>习惯性地 <code>newNode()</code> 造个空节点，否则节点数会被空合并撑爆；</li><li>合并会<strong>破坏</strong> <code>t2</code>（它的节点被挂进 <code>t1</code> 或丢弃），所以同一棵树只能被合并一次，不能既合并进父亲、又留着单独查询；</li><li>建树用 <code>add(位置, 次数, l, r, 0)</code> 动态开点，值域大小决定树高，别用 <code>n</code> 当值域。</li></ol>
+<hr>
+<span id="problem-code01_promotioncounting1" aria-hidden="true"></span><h3 id="p2">二、Code01：P3605 [USACO17JAN] Promotion Counting 晋升者计数</h3>
+<p><strong>题目</strong>：n 头奶牛构成一棵以 1 为根的树（输入给出每头牛的父亲），每头牛有能力值 <code>p[i]</code>。对每头牛 i，数出<strong>它的子树里</strong>能力值<strong>严格大于</strong> <code>p[i]</code> 的牛有多少头。<code>n ≤ 10⁵</code>，<code>p[i] ≤ 10⁹</code>。</p>
+<p><strong>关键观察</strong>：问题是「子树内权值大于某值的个数」——子树是树上的连续区间，但这里不用 dfs 序，而是让每个点带一棵<strong>权值线段树</strong>，然后自底向上把孩子的树合并进父亲；合并完，<code>root[u]</code> 里就是 u 整棵子树的权值分布。答案 = 在 <code>root[u]</code> 里查 <code>(rank(p[u]) + 1) .. 值域</code> 的计数。</p>
+<p><strong>为什么按这几版演进</strong>：两版只差读入与建树风格（java 版用 <code>FastReader</code>，作者 C++ 版用 <code>cin</code>），合并、查询逻辑完全一致，转写也一一对应。</p>
+<p><strong>状态与不变量</strong>：<code>root[u]</code> 是 u 子树的权值线段树根；<code>siz[i]</code> 是该节点区间内的个数。合并后每个权值位置的计数 = 子树内该权值出现次数。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>// 先离散化，把 1e9 压到 cntv 个名次
+root[u] = add(arr[u], 1, 1, cntv, root[u]);          // 自己的权值进树
+for (int v : children[u]) {
+    dfs(v);                                           // 先合并所有孩子
+    root[u] = merge(1, cntv, root[u], root[v]);
+}
+query(arr[u] + 1, cntv, 1, cntv, root[u]);            // 子树里比自己大的</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ol><li>权值是 1e9，<strong>必须离散化</strong>；<code>sort</code> 后要去重，<code>cntv</code> 是名次上界；</li><li>查询区间是 <code>arr[u] + 1</code> 到 <code>cntv</code>，不是 <code>arr[u]</code>——题目要严格大于；</li><li>合并必须在「所有孩子都算完、答案已取」之后，别在合并前查（那时子树还不全）；</li><li>答案按节点编号 1..n 依次输出，每个一行。</li></ol>
+<p><strong>自测</strong>（8 个点的树，权值 1 5 4 1 3 7 2 6，父亲依次 1 1 2 2 3 3 4）：</p>
+<pre><code>8
+1 5 4 1 3 7 2 6
+1 1 2 2 3 3 4</code></pre>
+<p>应输出 <code>6 1 1 1 0 0 0 0</code>（每个一行）。（本次已运行，两版同上）</p>
+<p><strong>复杂度</strong>：建树 <code>O(n log n)</code>，每棵树 <code>log n</code> 个节点，合并总均摊 <code>O(n log n)</code>，单次查询 <code>O(log n)</code>；空间 <code>O(n log n)</code>。</p>
+<hr>
+<span id="problem-code02_neverland1" aria-hidden="true"></span><h3 id="p3">三、Code02：P3224 [HNOI2012] 永无乡</h3>
+<p><strong>题目</strong>：n 座岛各有重要度 <code>p[i]</code>，m 条已有桥，q 次操作：<code>B x y</code> 建桥使两岛连通，<code>Q x k</code> 问与 x 连通的岛里重要度第 k 小的是哪座岛（不存在输出 -1）。<code>n ≤ 10⁵</code>，<code>m, q ≤ 3×10⁵</code>。</p>
+<p><strong>关键观察</strong>：连通块在合并——这正是<strong>并查集 + 线段树合并</strong>：每个连通块维护一棵权值线段树，建桥时若两块不连通，就把两棵线段树 <code>merge</code> 成一棵，并查集合并代表元。查询第 k 小在合并后的线段树上二分：<code>siz[左孩子] &gt;= k</code> 走左，否则 <code>k -= siz[左孩子]</code> 走右。</p>
+<p><strong>为什么按这几版演进</strong>：两版逻辑一致，差别是 java 用 <code>FastReader</code>、C++ 版用 <code>cin</code>；另外 java 的 <code>union</code> 是关键字，C++ 里方法名改成 <code>Union</code>，其余逐行对应。</p>
+<p><strong>状态与不变量</strong>：<code>root[代表元]</code> 是该连通块的权值线段树；<code>siz</code> 是块内某权值的出现次数；<code>ff(ind)</code> 是并查集找根。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>void Union(int x, int y) {
+    int xfa = ff(x), yfa = ff(y);
+    if (xfa != yfa) {                       // 已经连通就什么都不做
+        f[xfa] = yfa;
+        root[yfa] = merge(1, n, root[yfa], root[xfa]);   // 树并到新代表元上
+    }
+}
+
+// Q x k：在 root[ff(x)] 上二分找第 k 小
+int kth = query(k, 1, n, root[ff(x)]);
+// 权值名次 -&gt; 岛屿编号（需要一张 名次-&gt;编号 的反表，或直接在叶子上存编号）</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ol><li>建桥后<strong>不能</strong>再查旧代表元的树——它已经被合并破坏，必须 <code>ff(x)</code> 找当前的根；</li><li><code>k</code> 大于块大小要输出 -1，二分到底会越界；</li><li>第 k 小返回的是<strong>权值名次</strong>，题目要的是<strong>岛屿编号</strong>，中间要映射（本集实现用名次表 + 反表，别只输出名次）；</li><li>并查集合并时树的归属要跟着代表元走，否则 <code>root</code> 会指向被拆掉的树。</li></ol>
+<p><strong>自测</strong>（6 座岛、2 条已有桥，4 次操作）：</p>
+<pre><code>6 2
+2 4 1 6 3 5
+1 2
+3 5
+6
+Q 1 1
+B 4 6
+Q 6 1
+B 2 5
+Q 1 4
+Q 3 2</code></pre>
+<p>应输出 <code>1 6 2 1</code>（每个一行）。（本次已运行，两版同上）</p>
+<p><strong>复杂度</strong>：建树 <code>O(n log n)</code>；每次建桥的合并均摊 <code>O(log n)</code>；每次查询 <code>O(log n)</code>；空间 <code>O(n log n + n)</code>。</p>
+<hr>
+<span id="problem-code03_rainydaytail1" aria-hidden="true"></span><h3 id="p4">四、Code03：P4556 [Vani有约会] 雨天的尾巴</h3>
+<p><strong>题目</strong>：n 个点的树，m 次操作，每次在 <code>x</code> 到 <code>y</code> 的路径上每个点放一个种类为 <code>z</code> 的救济粮。最后对每个点，输出它身上<strong>数量最多</strong>的救济粮种类（并列取种类编号最小），没有输出 0。<code>n, m ≤ 10⁵</code>，<code>z ≤ 10⁵</code>。</p>
+<p><strong>关键观察</strong>：路径加、单点查 → <strong>树上差分</strong>：<code>x</code> 处 <code>+1</code>、<code>y</code> 处 <code>+1</code>、<code>lca</code> 处 <code>-1</code>、<code>lca 的父亲</code> 处 <code>-1</code>。把每个点上的差分标记存成<strong>一棵权值线段树</strong>（值域就是种类 1..1e5），然后自底向上把所有孩子的树合并进父亲；合并完 <code>root[u]</code> 里就是 u 身上的完整分布，答案是这棵树里<strong>计数最大的位置</strong>（并列取最小位置）。</p>
+<p><strong>为什么按这几版演进</strong>：java 版用迭代 dfs（<code>ufe</code> 三元组模拟栈）避免递归深度过大；作者 C++ 版直接递归。两版的差分标记、合并、取最大值逻辑一致，转写时保留了各自的 dfs 风格。</p>
+<p><strong>状态与不变量</strong>：<code>root[u]</code> 是 u 处差分标记合并后的权值线段树；<code>maxCnt[i]</code> / <code>maxIdx[i]</code> 维护区间最大计数与对应位置，合并时一起更新；<code>ans[u]</code> 是 <code>root[u]</code> 的最大值位置。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>// 树上差分：路径 x-y 加 z
+int lca = t.lca(x, y);
+root[x] = add(z, 1, root[x]);
+root[y] = add(z, 1, root[y]);
+root[lca] = add(z, -1, root[lca]);
+if (fa[lca]) root[fa[lca]] = add(z, -1, root[fa[lca]]);
+
+// 自底向上合并，边合并边取最大值
+for (int v : children[u]) {
+    dfs(v);
+    root[u] = merge(1, MAXV, root[u], root[v]);
+}
+ans[u] = query(1, MAXV, root[u]);       // 返回计数最大、并列最小的位置</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ol><li><code>lca</code> 的父亲可能是 0（根），必须判 <code>if (fa[lca])</code> 再减，否则越界；</li><li>减标记会出现在同一位置，<code>add</code> 要把计数减到 0 也要能处理，别写 <code>if (cnt == 0) return</code> 提前退出；</li><li>并列取<strong>编号最小</strong>：合并/查询时 <code>&gt;</code> 才更新，<code>==</code> 时保留更小的位置；</li><li>没有任何救济粮的点输出 0（此时树为空，<code>query</code> 要返回 0）。</li></ol>
+<p><strong>自测</strong>（6 个点的树，4 条路径）：</p>
+<pre><code>6 4
+1 2
+1 3
+2 4
+2 5
+3 6
+4 5 1
+6 6 2
+3 4 2
+1 1 1</code></pre>
+<p>应输出 <code>1 1 2 1 1 2</code>（一行）。（本次已运行，两版同上）</p>
+<p><strong>复杂度</strong>：每次操作 <code>O(log n)</code>（LCA + 两次开点），合并总均摊 <code>O((n + m) log MAXV)</code>；空间 <code>O((n + m) log MAXV)</code>。</p>
+<hr>
+<span id="problem-code04_loverunning1" aria-hidden="true"></span><h3 id="p5">五、Code04：P1600 [NOIP2016] 天天爱跑步</h3>
+<p><strong>题目</strong>：n 个点的树，第 i 个点上有观察员，在时刻 <code>w[i]</code> 观察一次；m 个玩家从 <code>s</code> 跑到 <code>t</code>（每秒走一条边，路径唯一）。问每个观察员能看到多少玩家。<code>n, m ≤ 3×10⁵</code>。</p>
+<p><strong>关键观察</strong>：把路径拆成 <strong>s → lca（上行）</strong> 和 <strong>lca → t（下行）</strong> 两段。玩家 x 在时刻 <code>dep[x] - dep[s]</code> 到达点 x：</p>
+<ul><li>上行段：观察员 u 能看到它 ⟺ <code>dep[u] + w[u] == dep[s]</code>——和自己无关的量是 <code>dep[s]</code>，按它计数；</li><li>下行段：<code>dist(s,t) - (dep[t] - dep[x]) = w[u]</code>，整理得 <code>dep[u] - w[u] == 2·dep[lca] - dep[s]</code>——按右端这个常数计数。</li></ul>
+<p>于是开<strong>两棵</strong>权值线段树：<code>rtUp</code> 存上行段在 <code>dep[s]</code> 上的差分，<code>rtDown</code> 存下行段在 <code>2·dep[lca] - dep[s]</code> 上的差分；树上差分后自底向上合并，最后每个点查自己对应的那个位置。</p>
+<p><strong>为什么按这几版演进</strong>：同上，<code>*1</code> 用迭代 dfs + <code>FastReader</code>，<code>*2</code> 用作者递归版 + <code>cin</code>；两棵树的差分与合并逻辑逐行对应。</p>
+<p><strong>状态与不变量</strong>：<code>rtUp[u]</code> 按 <code>dep[s]</code> 计数，<code>rtDown[u]</code> 按 <code>2·dep[lca]-dep[s]</code> 计数（可能为负，所以 <code>rtDown</code> 值域取 <code>[-n, n]</code>）；合并后两者都是 u 子树的全量差分。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>// 上行段：s 处 +1，lca 的父亲处 -1
+rtUp[s] = add(dep[s], 1, rtUp[s]);
+if (fa[lca]) rtUp[fa[lca]] = add(dep[s], -1, rtUp[fa[lca]]);
+
+// 下行段：t 处 +1，lca 处 -1（注意是 lca 不是父亲）
+int key = 2 * dep[lca] - dep[s];
+rtDown[t] = add(key, 1, rtDown[t]);
+rtDown[lca] = add(key, -1, rtDown[lca]);
+
+// 合并后，u 能看到的 = 上行里 dep[u]+w[u] 的个数 + 下行里 dep[u]-w[u] 的个数
+ans[u] = query(dep[u] + w[u], 1, n, rtUp[u]) +
+         query(dep[u] - w[u], -n, n, rtDown[u]);</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ol><li>上行段减在 <code>lca</code> 的<strong>父亲</strong>，下行段减在 <code>lca</code> <strong>自己</strong>——两段在 lca 处正好各算一次、不重不漏，写反是最常见的错；</li><li><code>dep[u] + w[u]</code> 可能超过 n，<code>dep[u] - w[u]</code> 可能为负，查询前要判断在值域内，否则越界；</li><li><code>rtDown</code> 的值域必须覆盖负数，本集用 <code>[-n, n]</code>，偏移或负下标要统一；</li><li>观察员时刻 <code>w[i]</code> 可以为 0（玩家起点就在自己身上），别当成无效；</li><li>玩家路径的 lca 用倍增求，<code>n = 3×10⁵</code> 时 dfs 要迭代或开大栈（转写时 <code>*2</code> 保留递归，跑测加 <code>-Wl,--stack,268435456</code>）。</li></ol>
+<p><strong>自测</strong>（6 个点的树，3 个玩家，w = 0 1 0 2 1 1）：</p>
+<pre><code>6 3
+1 2
+1 3
+2 4
+2 5
+3 6
+0 1 0 2 1 1
+4 5
+6 1
+1 4</code></pre>
+<p>应输出 <code>1 2 0 1 0 0</code>（一行，空格分隔）。（本次已运行，两版同上）</p>
+<p><strong>复杂度</strong>：每次玩家 <code>O(log n)</code> 次开点 + 一次 LCA；合并总均摊 <code>O((n + m) log n)</code>；空间 <code>O((n + m) log n)</code>（两棵树）。</p>
+<hr>
+<span id="problem-code05_minimizeinversion1" aria-hidden="true"></span><h3 id="p6">六、Code05：P3521 [POI2011] ROT-Tree Rotations</h3>
+<p><strong>题目</strong>：给一棵二叉树的中序遍历对应的<strong>先序</strong>输入（0 表示空节点，正数表示叶子权值），你可以在任意内部节点<strong>交换左右子树</strong>，问整棵树最少有多少对逆序对（<code>i &lt; j</code> 且 <code>a[i] &gt; a[j]</code>）。叶子数 <code>n ≤ 2×10⁵</code>。</p>
+<p><strong>关键观察</strong>：交换某个内部节点的左右子树，只改变「跨左右子树」的逆序对数，<strong>子树内部</strong>的逆序对不受影响。所以自底向上，对每个内部节点只需比较两种选择：不交换时跨树逆序对数 <code>no</code>，交换后 <code>yes</code>，取 <code>min(no, yes)</code> 累加。跨树逆序对数在<strong>合并两棵权值线段树</strong>时顺便统计：递归合并时，<code>t1</code> 左孩子里的数都在 <code>t2</code> 右孩子里的数之前（先序），所以</p>
+<ul><li><code>no += siz[rs[t1]] * siz[ls[t2]]</code>（t1 右 × t2 左，构成逆序）</li><li><code>yes += siz[rs[t2]] * siz[ls[t1]]</code>（交换后 t2 右跑到前面）</li></ul>
+<p><strong>为什么按这几版演进</strong>：<code>*1</code> 是 java 版逐行转写（<code>no</code>、<code>yes</code> 用成员变量，每次合并前清 0）；<code>*2</code> 是作者课上 C++ 版（<code>no</code>、<code>yes</code> 用引用参数随递归走，天然不串味）。语义相同，后者更适合直接背。</p>
+<p><strong>状态与不变量</strong>：每个叶子建一棵只有自己权值的线段树；内部节点 = 左右子树合并的结果；合并过程中累加的 <code>no / yes</code> 就是该节点两种选择的跨树逆序对数。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>int merge(int l, int r, int t1, int t2, long long&amp; no, long long&amp; yes) {
+    if (!t1 || !t2) return t1 + t2;                 // 空树直接嫁接，不参与跨树统计
+    if (l == r) { siz[t1] += siz[t2]; return t1; }  // 叶子：同权值相加
+    no  += (long long)siz[rs[t1]] * siz[ls[t2]];
+    yes += (long long)siz[rs[t2]] * siz[ls[t1]];
+    ls[t1] = merge(l, mid, ls[t1], ls[t2], no, yes);
+    rs[t1] = merge(mid + 1, r, rs[t1], rs[t2], no, yes);
+    siz[t1] = siz[ls[t1]] + siz[rs[t1]];
+    return t1;
+}
+// 自底向上：每个内部节点 merge 后 ans += min(no, yes)</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ol><li><code>no / yes</code> 必须<strong>每个内部节点各自清 0</strong>（<code>*2</code> 的引用参数天然满足），否则上一题的计数会污染下一题；</li><li>乘法要开 <code>long long</code>：<code>siz</code> 到 2e5，乘积到 4e10；</li><li>空树 <code>if (!t1 || !t2) return t1 + t2;</code> 要放在统计之前——空树不产生跨树对；</li><li>输入是<strong>先序 + 0 表示空</strong>，递归建树时左右孩子的读取顺序不能反（先左后右），否则整棵树结构错位；</li><li>值域是叶子权值，可以直接用 <code>1..n</code> 或离散化；本集实现按值域建，权值范围要与线段树边界一致。</li></ol>
+<p><strong>自测</strong>（先序 <code>0 0 3 0 1 5 0 2 4</code>，即根左右各一棵子树）：</p>
+<pre><code>5
+0
+0
+3
+0
+1
+5
+0
+2
+4</code></pre>
+<p>应输出 <code>4</code>。（本次已运行，两版同上）</p>
+<p><strong>复杂度</strong>：建树 <code>O(n log n)</code> 个节点；合并总均摊 <code>O(n log n)</code>；空间 <code>O(n log n)</code>。</p>
+<hr>
+<h3>Java 与 C++ 的差异（只列会影响写错的）</h3>
+<table><thead><tr><th>点</th><th>说明</th></tr></thead><tbody><tr><td>类内静态数组</td><td>java 的 <code>public static int[] ls = new int[MAXT]</code> 在 C++ 里写成 <code>inline static int ls[MAXT]</code>（C++17），不要放栈上——<code>MAXT</code> 到 <code>MAXN*50</code> 就是百万级</td></tr><tr><td>类名与入口</td><td>原 java 的 <code>public class Solution_xxx { main }</code> 在 C++ 里保留同名 <code>struct</code>，把 <code>main</code> 放进去或提到外面；两版都保留 <code>#ifndef NO_MAIN</code> 方便 tests 复用（本集 <code>tests.cpp</code> 就是这么 include 的）</td></tr><tr><td>方法名冲突</td><td><code>union</code> 是 C++ 关键字，java 里的 <code>union(int x, int y)</code> 必须改名（本集改 <code>Union</code>）；<code>merge</code>、<code>add</code>、<code>query</code> 不冲突</td></tr><tr><td>快读</td><td>java <code>StreamTokenizer</code> 把所有 token 当 <code>double</code> 再 <code>(int)</code>，值超过 2^53 会丢精度；C++ 版手写逐字符整数读，注意负数与 EOF</td></tr><tr><td>大数组清零</td><td>java 每次 <code>new</code> 都是零；C++ 静态数组只初始化一次，多组数据或多轮测试要<strong>只清上一轮用到的前缀</strong>（<code>for (i = 1; i &lt;= cntt; i++)</code>），全量 <code>memset</code> 会超时</td></tr><tr><td>递归深度</td><td>作者 C++ 版保留递归，<code>n = 3×10⁵</code> 的链会爆默认 1MB 栈，编译时加 <code>&quot;-Wl,--stack,268435456&quot;</code>（PowerShell 里整体加引号）；<code>*1</code> 版用迭代栈绕开</td></tr><tr><td>随机数</td><td>本集实现不用随机；测试生成器里 java 的 <code>Math.random()</code> 在 C++ 换成 <code>std::mt19937</code> + <code>uniform_int_distribution</code>，别用 <code>rand()</code>（Windows 上 RAND_MAX 只有 32767）</td></tr><tr><td>输出格式</td><td>P3605 / P3224 / P4556 每行一个，P1600 / P3521 一行空格分隔；本集 C++ 版按原题格式输出，P1600 末尾带一个空格（洛谷接受）</td></tr></tbody></table>
+<details>
+<summary>编译、自测与验证记录（点开）</summary>
+<ul><li>编译（全部 0 error / 0 warning）：</li></ul>
+<pre><code>$env:TMP=&quot;$PWD\tmpdir\tmp&quot;; $env:TEMP=$env:TMP
+../toolchain/w64devkit/bin/g++.exe -std=c++17 -O2 -Wall &quot;-Wl,--stack,268435456&quot; cpp/class181/CodeXX.cpp -o cpp/class181/CodeXX.exe</code></pre>
+<p>10 个实现单独编译均通过；<code>tests.cpp</code> 同命令编译通过。</p>
+<ul><li>tests.cpp（<code>#define NO_MAIN</code> include 全部 10 个实现，<code>DIR = tmpdir/tmp/c181</code>）：小样例随机对拍 + 3000 节点级中样例对拍，输出原文：</li></ul>
+<pre><code>tests.exe 01 → SUMMARY PASS=12828 FAIL=0
+tests.exe 02 → SUMMARY PASS=400 FAIL=0
+tests.exe 03 → SUMMARY PASS=9776 FAIL=0
+tests.exe 04 → SUMMARY PASS=10270 FAIL=0
+tests.exe 05 → SUMMARY PASS=240 FAIL=0
+tests.exe big → SUMMARY PASS=3250 FAIL=0</code></pre>
+<ul><li>定位过程中修掉的三处都是<strong>测试脚本自身的问题</strong>，实现文件未改：① 暴力建树时用 <code>val != 0</code> 判断叶子，但叶子权值在 <code>build</code> 里才赋，导致 <code>collectLeaves</code> 递归进 <code>id = 0</code> 死循环（用 gdb attach 查看栈发现的）；改成结构判断 <code>l == 0 &amp;&amp; r == 0</code>。② P3224 暴力返回了权值名次，题目要岛屿编号，补了一张名次 → 编号的反表。③ P3605 暴力把条件写成「子树大小更大」，题目是「权值更大」，改成 <code>w[v] &gt; w[u]</code>。</li></ul>
+<ul><li>各题 main 本次实跑（输入 → 输出，与上面自测一致）：</li></ul>
+<pre><code>m01.in → 6 1 1 1 0 0 0 0        （Code01 两版 MATCH）
+m02.in → 1 6 2 1                （Code02 两版 MATCH）
+m03.in → 1 1 2 1 1 2            （Code03 两版 MATCH）
+m04.in → 1 2 0 1 0 0            （Code04 两版 MATCH）
+m05.in → 4                      （Code05 两版 MATCH）</code></pre>
+<ul><li>待核实：</li></ul>
+<p>  1. 洛谷题号链接（P3605 / P3224 / P4556 / P1600 / P3521）按题号拼的，本次没有网络，未逐页打开核对题目名与数据范围；</p>
+<p>  2. <code>MAXT</code> 上限（Code01/02 取 <code>MAXN*40</code>，Code03/04/05 取 <code>MAXN*50</code>）在 n 取满时的开点数未做极限实测，本集对拍只到 3000 节点、200 次操作；</p>
+<p>  3. P4556 的 <code>z</code> 上界按题面 <code>≤ 1e5</code> 直接当值域、没做离散化，若 OJ 数据越界需要加离散化；</p>
+<p>  4. PPT 只取了第 1 页「前置知识」原话，第 2 页合并过程是图示、无文字，上面「合并过程」按经典实现补写（编号 1~5 与 PPT 图一致，但措辞非原话）。</p>
+</details>
+</div></div></body></html>

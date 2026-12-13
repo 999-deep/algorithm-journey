@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>071【必备】子数组最大累加和问题与扩展-下</title><style>:root{--bg:#fff;--fg:#1f2329;--mut:#8a939f;--line:#e4e7ec;--acc:#2f5bea}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f9;color:var(--fg);font:15px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.w{max-width:880px;margin:0 auto;background:var(--bg);padding:30px 34px 70px;min-height:100vh}
+nav{display:flex;gap:16px;font-size:13px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:22px;flex-wrap:wrap}
+nav a{color:var(--acc);text-decoration:none}
+nav a:hover{text-decoration:underline}
+h1{font-size:25px;margin:0 0 8px;line-height:1.4}
+h2{font-size:19px;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:20px 0 8px}
+h4{font-size:15px;margin:16px 0 6px}
+p{margin:8px 0}
+blockquote{margin:12px 0;padding:8px 16px;border-left:3px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:0 8px 8px 0}
+blockquote p{margin:4px 0}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:3px 0}
+code{background:#f1f3f6;border-radius:4px;padding:1px 5px;font-size:13px;font-family:Consolas,"Cascadia Code",monospace}
+pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0;font-size:13px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+th{background:#f8fafc}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--acc)}
+</style><link rel="stylesheet" href="../assets/katex/katex.min.css"></head><body><div class="w"><nav><a href="../路线.html#l071">← 学习路线</a> <a href="class070.html">← 上一集</a> <a href="class072.html">下一集 →</a></nav><div class="content">
+<h2>071【必备】子数组最大累加和问题与扩展-下</h2>
+<blockquote><p>视频：<a href="https://www.bilibili.com/video/BV1qu4y187Xn">算法讲解071（B站 · 左程云）</a></p></blockquote>
+<blockquote><p><strong>适用范围</strong>：A · 考研机试 / 蓝桥 B 组省赛 — 一维到三维 DP、子数组累加和、LIS、背包，机试核心</p></blockquote>
+<p><strong>本集解决什么</strong>：接 070 继续给「累加和」加花样，六道题每题一个不同的变形：乘积版（符号会翻转）、被 7 整除版（按余数分状态）、两个「清零卷轴」版（前缀/后缀各算一遍再拼）、三个不重叠子数组（前缀最优 + 后缀最优夹出中间）、必须翻转一次（把两段拼成一段）、删一个数后取长度 k（滑动窗口 + 单调队列）。其中 Code02/03/05/06 是真实大厂笔试题，题面没有 OJ，全部靠对数器保证正确。</p>
+<p><strong>先学什么</strong>：PPT 第 1 页原话是</p>
+<ul><li>「讲解005-对数器」</li><li>「讲解046-构建前缀信息的技巧」</li><li>「讲解054-单调队列」，「一定要掌握，本节课题目6需要，后续讲『多重背包的单调队列优化』也需要」</li><li>「讲解070-子数组最大累加和问题与扩展-上」</li><li>「【必备】课程的动态规划大专题从讲解066开始，建议从头开始学习会比较系统」</li></ul>
+<p>对应笔记：<a href="../notes/class005.html">005 对数器</a>、<a href="../notes/class046.html">046 构建前缀信息的技巧</a>、<a href="../notes/class054.html">054 单调队列</a>、<a href="../notes/class070.html">070 子数组最大累加和问题与扩展-上</a>。054 是硬依赖，Code06 没有它就写不出来；046 与 Code03/04/05 的「前缀最优 / 后缀最优」直接对应。</p>
+<h3>题目目录</h3>
+<ul><li><a href="#p1">乘积最大子数组（LeetCode 152）</a></li><li><a href="#p2">子序列累加和必须被 7 整除的最大累加和</a></li><li><a href="#p3">魔法卷轴（两个清零区间）</a></li><li><a href="#p4">三个无重叠子数组的最大和（LeetCode 689）</a></li><li><a href="#p5">可以翻转 1 次的子数组最大累加和</a></li><li><a href="#p6">删掉 1 个数字后长度为 k 的子数组最大累加和</a></li></ul>
+<p><strong>文件</strong>：Code01_MaximumProductSubarray.cpp、Code02_MaxSumDividedBy7.cpp、Code03_MagicScrollProbelm.cpp、Code04_MaximumSum3UnoverlappingSubarrays.cpp、Code05_ReverseArraySubarrayMaxSum.cpp、Code06_DeleteOneNumberLengthKMaxSum.cpp，对拍在 tests.cpp。</p>
+<hr>
+<span id="problem-code01_maximumproductsubarray" aria-hidden="true"></span><h3 id="p1">一、Code01：乘积最大子数组（LeetCode 152）</h3>
+<p><strong>关键观察</strong>：加法里「接上前面」只会让和变大或变小，取 max 就够；乘法里<strong>负数会翻转符号</strong>——当前最小的那个负数乘上负数，反而变成最大的。所以「以 i 结尾」要同时记两个值：</p>
+<pre><code>mx = max(nums[i], max(mn*nums[i], mx*nums[i]))
+mn = min(nums[i], min(mn*nums[i], mx*nums[i]))
+ans = max(ans, mx)</code></pre>
+<p>三个候选分别是：自己单开、接上以 i-1 结尾的最大积、接上以 i-1 结尾的最小积。</p>
+<p><strong>为什么 C++ 版用 <code>double</code> 存中间结果</strong>：<code>int</code> 版在 <code>2^31</code> 附近会先溢出再拿来比较，结果不可信；<code>double</code> 的精确整数范围到 2^53，够覆盖乘积的中间量。最后 <code>toInt()</code> 再把 <code>double</code> 饱和回 <code>int</code>（超界截到 <code>INT_MAX</code> / <code>INT_MIN</code>），保证与 Java 原实现输出一致。</p>
+<p><strong>为什么不乘 <code>nums[i]</code> 之外还留「自己单开」</strong>：<code>mx*nums[i]</code> 在 <code>mx</code> 为负且 <code>nums[i]</code> 为正时会更小，单开这一项保证答案不丢。</p>
+<p><strong>关键一步</strong>：每一步同时算出 <code>mx</code> 和 <code>mn</code>，三个候选（自己单开、接上最大积、接上最小积）一起比——只留 <code>mx</code> 就会丢掉「最小负积乘负数变最大」这条路。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>只维护 <code>mx</code>：<code>[-2,3,-4]</code> 这类会算错（正确 24）。</li><li>用 <code>%</code> 判奇偶来决定符号：0 和负数混在一起时容易漏。</li><li>忘了饱和：<code>double</code> 转 <code>int</code> 直接 <code>(int)</code> 强转在超界时是未定义行为（实践上出 <code>INT_MIN</code>），要显式夹。</li></ul>
+<p><strong>自测</strong>：<code>[2,3,-2]</code> → <code>6</code>；<code>[-2]</code> → <code>-2</code>；<code>[-2,0,-1]</code> → <code>0</code>。</p>
+<p><strong>复杂度</strong>：时间 O(n)，空间 O(1)。</p>
+<hr>
+<span id="problem-code02_maxsumdividedby7" aria-hidden="true"></span><h3 id="p2">二、Code02：子序列累加和必须被 7 整除的最大累加和</h3>
+<p><strong>关键观察</strong>：这里是<strong>子序列</strong>（可以不连续），所以不存在「以 i 结尾」的约束，dp 直接按「前 i 个数的子序列」定义：</p>
+<pre><code>dp[i][j] = nums[0..i-1] 的子序列里，累加和 % 7 == j 的最大累加和（-1 表示不存在）
+dp[0][0] = 0，dp[0][j&gt;0] = -1</code></pre>
+<p>转移只有「选/不选第 i 个数」：</p>
+<pre><code>dp[i][j] = max(dp[i-1][j],                    // 不选
+               dp[i-1][need] + x)             // 选，need 是让 (need + x) % 7 == j 的余数</code></pre>
+<p><strong>关键一步</strong>：<code>need</code> 怎么求——要 <code>(need + x) % 7 == j</code>，即 <code>need = (j - x) mod 7</code>。实现里不用 <code>%</code> 而用比较：</p>
+<pre><code>need = x % 7 &lt;= j ? (j - x % 7) : (j - x % 7 + 7)</code></pre>
+<p><strong>为什么不用 <code>(j - cur) % 7</code></strong>：C++/Java 的 <code>%</code> 对负数返回负值，<code>cur</code> 为负时 <code>(j - cur) % 7</code> 会掉到 <code>-6</code>，当数组下标用就越界。用上面的三分支写法或 <code>(7 + j - cur) % 7</code> 才是安全的。这条在「值域含负数」的对拍数组里立刻暴露。</p>
+<p><strong>为什么答案取 <code>dp[n][0]</code></strong>：余数 0 就是被 7 整除。<code>dp[n][0] = 0</code> 天然对应「一个都不选」，而这个和本身合法（空子序列和为 0，0 % 7 == 0），所以不用特判。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li><code>dp</code> 初值全 0：不存在的状态被当成「和为 0」，转移会把非法状态也带进来，答案可能偏大。</li><li>把 <code>need</code> 写成 <code>(j - cur) % 7</code>：负数数组上崩。</li><li>把「子序列」当「子数组」做：漏解但可能恰好过小数据。</li></ul>
+<p><strong>自测</strong>：文件自带对数器 <code>mainTest</code>（<code>n=15, v=30, 20000</code> 轮），与 <code>f()</code> 的全部 2^n 子序列暴力对拍；本次实跑只输出 <code>测试开始</code> / <code>测试结束</code>，无 FAIL。</p>
+<p><strong>复杂度</strong>：时间 O(7n)，空间 O(7n)，可压成两行。</p>
+<hr>
+<span id="problem-code03_magicscrollprobelm" aria-hidden="true"></span><h3 id="p3">三、Code03：魔法卷轴（两个清零区间）</h3>
+<p><strong>题意</strong>：给一个可能有正负的数组，手上有 <strong>2 个</strong>卷轴，每个能把连续一段全变成 0，用不用、用几个随意，求数组总和能到多大。</p>
+<p><strong>关键观察</strong>：卷轴只会「删掉」一段的和，所以按用几个分三种情况，分别用一遍前缀/后缀信息答出来：</p>
+<ol><li>一个都不用：<code>p1 = 总和</code>。</li><li>用 1 个：<code>prefix[n-1]</code>。</li><li>用 2 个：枚举两个清零区间的分界点 i，<code>max(prefix[i-1] + suffix[i])</code>。</li></ol>
+<p><strong><code>prefix[i]</code> 的确切含义（本集最容易写糊的地方）</strong>：<code>0..i</code> 上<strong>一定要用一次卷轴</strong>时，整段累加和的最大值。两种可能：</p>
+<ul><li>卷轴不清掉 i：<code>prefix[i-1] + nums[i]</code>；</li><li>卷轴清掉的是 <code>[a, i]</code>（右端就落在 i）：剩下的是 <code>0..a-1</code> 的和，最大化它就是<strong>之前出现过的最大前缀和</strong> <code>maxPresum</code>（含「清零到最左端」对应的 0）。</li></ul>
+<p>所以 <code>prefix[i] = max(prefix[i-1] + nums[i], maxPresum)</code>，其中 <code>maxPresum = max(0, P[0..i-1])</code> 跟着扫一遍维护。<code>suffix</code> 完全对称，从右往左做。</p>
+<p><strong>为什么 p3 是 <code>prefix[i-1] + suffix[i]</code></strong>：两个卷轴清零的两段必须不重叠，取一个分界点 i 把数组切成两半，左边那半用掉一个卷轴（<code>prefix</code>），右边那半用掉另一个（<code>suffix</code>），最优解总能这样切开（两段清零区间之间的空隙随便划给哪边）。</p>
+<p><strong>版本演进</strong>：<code>maxSum1</code> 是暴力——枚举清零区间（<code>mustOneScroll</code>）再枚举分界点拼两个，O(n³) 级别，只作对数器的对手；<code>maxSum2</code> 是上面的三情况 O(n)。</p>
+<p><strong>关键一步</strong>：按「用几个卷轴」分 0/1/2 三档——0 档取总和、1 档取 <code>prefix[n-1]</code>、2 档枚举分界点取 <code>max(prefix[i-1] + suffix[i])</code>，<code>prefix</code> / <code>suffix</code> 各扫一趟。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li><code>maxPresum</code> 漏了 0：会漏掉「把 0..i 整段清空」这个解。</li><li><code>p3</code> 的循环从 1 开始：<code>i=0</code> 时 <code>prefix[-1]</code> 越界，且「左边为空」等价于只用 1 个卷轴，已被 <code>p2</code> 覆盖。</li><li>零长度卷轴：清一个空区间等于不用，「用不用随意」已经覆盖，不用特判。</li></ul>
+<p><strong>自测</strong>：文件自带对数器 <code>mainTest</code>（<code>n=50, v=100, 10000</code> 轮）与暴力对拍；本次实跑输出 <code>测试开始</code> / <code>测试结束</code>，无 FAIL。</p>
+<p><strong>复杂度</strong>：时间 O(n)，空间 O(n)。</p>
+<hr>
+<span id="problem-code04_maximumsum3unoverlappingsubarrays" aria-hidden="true"></span><h3 id="p4">四、Code04：三个无重叠子数组的最大和（LeetCode 689）</h3>
+<p><strong>关键观察</strong>：三个长度为 k 的块不能重叠，「中间那块」一旦定在 <code>[i, i+k-1]</code>，左边那块的搜索范围就缩成 <code>0..i-1</code>、右边缩成 <code>i+k..n-1</code>，两块互相独立——所以只要预处理好：</p>
+<pre><code>sums[l]   : 以 l 开头、长度 k 的块和
+prefix[r] : 0..r 内所有长度 k 的块里，和最大那块的开头位置
+suffix[l] : l..n-1 内所有长度 k 的块里，和最大那块的开头位置</code></pre>
+<p>主循环枚举中间块，答案就是 <code>sums[prefix[i-1]] + sums[i] + sums[suffix[i+k]]</code>。这就是 <a href="../notes/class046.html">046 前缀信息</a> 的典型用法。</p>
+<p><strong>关键一步</strong>：字典序最小怎么保证——题目要求和相同时返回字典序最小的下标三元组，等价于<strong>左边能多靠左就多靠左</strong>。实现靠三个不等号方向：</p>
+<ul><li><code>prefix</code> 里用<strong>严格大于</strong> <code>sums[l] &gt; sums[prefix[r-1]]</code> 才替换 → 和相等时保留靠前的；</li><li><code>suffix</code> 里用<strong>大于等于</strong> <code>sums[l] &gt;= sums[suffix[l+1]]</code> 才替换 → 和相等时保留靠前的；</li><li>主循环里用<strong>严格大于</strong> <code>sum &gt; mx</code> 才更新 → 和相等时保留先枚举到的（也就是 <code>b</code> 更小、<code>a</code> 更小的那组）。</li></ul>
+<p><code>suffix</code> 那个 <code>&gt;=</code> 尤其反直觉：从右往左扫，用 <code>&gt;=</code> 才能把更靠左的位置抢过来。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li><code>prefix</code> / <code>suffix</code> 用错方向：<code>prefix</code> 用 <code>&gt;=</code> 会返回字典序更大的解，LC 判错。</li><li>循环上界：中间块 <code>i</code> 从 <code>k</code> 到 <code>n-2k</code>，写成 <code>j &lt; n-k</code> 更省事（第三块至少留 k 个）。</li><li><code>mx</code> 初值：本题数据保证 <code>nums[i] &gt; 0</code>，<code>mx = 0</code> 安全；若数据含负数，<code>mx</code> 得给 <code>INT_MIN</code>，否则全负数组会返回 <code>{0,0,0}</code>。<strong>这一条是数据范围的假设，扩展时要改</strong>。</li></ul>
+<p><strong>自测</strong>：<code>n=8, k=2, nums=1 2 1 2 6 7 5 1</code> → <code>0 3 5</code>（和 <code>3+8+12=23</code>）。</p>
+<p><strong>复杂度</strong>：时间 O(n)，空间 O(n)。</p>
+<hr>
+<span id="problem-code05_reversearraysubarraymaxsum" aria-hidden="true"></span><h3 id="p5">五、Code05：可以翻转 1 次的子数组最大累加和</h3>
+<p><strong>题意</strong>：必须把数组的某一段连续区间翻转（逆序）一次，之后求子数组的最大累加和。</p>
+<p><strong>关键观察</strong>：翻转 <code>[l,r]</code> 的效果是<strong>把 <code>[l,r]</code> 内部顺序倒过来，但它仍然是一段</strong>。反过来用：想让「左边某段 + 右边某段」首尾相接，只要把两段中间的部分翻转，就粘到一起了。于是问题变成——在原数组上取一个切点 i，左边取「以某处结尾的最大累加和」，右边取「以 i 开头的最大累加和」，两者相加：</p>
+<pre><code>start[i]  : 所有必须以 i 开头的子数组里，最大累加和（从右往左推）
+maxEnd    : 0..i-1 范围内，所有「必须以某点结尾」的最大累加和的最大值
+ans       = max over i of (maxEnd + start[i])</code></pre>
+<p><strong>为什么 <code>maxEnd</code> 可以「不以 i-1 结尾」</strong>：如果左段结束在 <code>j &lt; i-1</code>，那就把 <code>[j+1, i-1]</code> 也一起翻转，左段的尾部照样和 <code>start[i]</code> 的头部相接。所以左边只需要「0..i-1 里最优的结尾段」。</p>
+<p><strong>为什么最后还要 <code>ans = max(ans, maxEnd)</code></strong>：翻转一个长度为 1 的区间等于没翻，所以「完全不跨接缝」的普通最大子数组也是合法答案，不能漏。</p>
+<p><strong>版本演进</strong>：<code>maxSumReverse1</code> 真枚举 <code>(l,r)</code> 并真的调用 <code>reverse</code> 翻转再跑 Kadane，O(n³)，做对数器的对手；<code>maxSumReverse2</code> 是上面的 O(n)。</p>
+<p><strong>关键一步</strong>：从右往左预处理 <code>start[i]</code>（必须以 i 开头的最大累加和），同时从左往右维护 <code>maxEnd</code>（0..i-1 里最优的结尾段），每个切点取 <code>maxEnd + start[i]</code>。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>把「翻转」当成「删除」：翻转不改变元素集合，只是换顺序。</li><li><code>ans</code> 初值给 0：全负数组会返回 0，而翻转后仍然是全负，答案应为最大单元素。</li><li>忘记「长度为 1 的翻转」这条退路：某些数组上会偏小。</li></ul>
+<p><strong>自测</strong>：文件自带对数器 <code>mainTest</code>（<code>n=50, v=200, 20000</code> 轮）与真翻转暴力对拍；本次实跑输出 <code>测试开始</code> / <code>测试结束</code>，无 FAIL。</p>
+<p><strong>复杂度</strong>：时间 O(n)，空间 O(n)。</p>
+<hr>
+<span id="problem-code06_deleteonenumberlengthkmaxsum" aria-hidden="true"></span><h3 id="p6">六、Code06：删掉 1 个数字后长度为 k 的子数组最大累加和</h3>
+<p><strong>题意</strong>：允许删掉数组里 1 个数字，然后在剩下的数组里取长度为 k 的连续段，求最大累加和；<code>n &lt;= k</code> 时删完不够 k 个，返回 0。</p>
+<p><strong>关键观察</strong>：删掉一个数之后，「连续」是<strong>在删后的数组里</strong>连续。回到原数组看，删后的一个长度 k 的连续段，恰好对应原数组的一个<strong>长度 k+1 的窗口</strong>，里面删掉了 1 个数。所以要最大化「窗口和 − 窗口内被删的那个数」，被删的当然取<strong>窗口最小值</strong>。</p>
+<p>于是滑动长度为 <code>k+1</code> 的窗口，用 <a href="../notes/class054.html">054 单调队列</a> 维护窗口最小值：</p>
+<pre><code>while (l&lt;r &amp;&amp; nums[window[r-1]] &gt;= nums[i]) r--;   // 队尾弹掉比新元素大的
+window[r++] = i;                                   // 下标入队，队头永远是最小值的位置
+sum += nums[i];
+if (i &gt;= k) {
+    ans = max(ans, sum - nums[window[l]]);         // 减掉窗口最小值 = 删掉它
+    if (window[l] == i - k) l++;                   // 队头过期（滑出窗口左端）
+    sum -= nums[i - k];
+}</code></pre>
+<p><strong>为什么队列里存下标而不是值</strong>：要判过期（<code>window[l] == i - k</code>），还得回头取 <code>nums[window[l]]</code>，存下标两件事一起做。</p>
+<p><strong>为什么用 <code>&gt;=</code> 而不是 <code>&gt;</code></strong>：相等时弹掉旧的、留新的。留旧的在「和相等但新元素更靠右」时会提前过期，结果不变（因为值相同），但 <code>&gt;=</code> 让队列更短、更好推。这一处是可选的优化，两种都正确。</p>
+<p><strong>关键一步</strong>：把答案改写成「长度 k+1 的窗口和 − 窗口最小值」，滑动窗口用单调队列维护最小值，一趟 O(n) 扫完。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li><code>n == k</code>：删完只剩 k-1 个，取不到长度 k，返回 0；<code>n &lt; k</code> 同理。</li><li>窗口和用 <code>int</code>：<code>n=1e5</code>、<code>|nums[i]|≤1e4</code> 时窗口和最多 1e9，贴着 <code>INT_MAX</code>，实现里用 <code>long long</code> 累加再截回。</li><li>忘记 <code>sum -= nums[i-k]</code>：窗口越滚越大。</li><li>队头不是最小值就减：等于随机删，答案偏小。</li></ul>
+<p><strong>自测</strong>：文件自带对数器 <code>mainTest</code>（<code>n=200, v=1000, 10000</code> 轮）与「枚举删哪个 + 枚举起点」的暴力对拍；本次实跑输出 <code>测试开始</code> / <code>测试结束</code>，无 FAIL。</p>
+<p><strong>复杂度</strong>：时间 O(n)，空间 O(n)（队列）。</p>
+<hr>
+<h3>Java 与 C++ 的差异（只列会影响写错的）</h3>
+<table><thead><tr><th>点</th><th>说明</th></tr></thead><tbody><tr><td><code>delete</code> 方法名</td><td>Java 里 <code>delete</code> 不是关键字，原名就叫 <code>delete</code>；C++ 是关键字，改名 <code>deleteOne</code></td></tr><tr><td>类名拼写</td><td>原 Java 把 <code>Problem</code> 拼成了 <code>Probelm</code>，C++ 保留原样，别顺手「修正」导致和 Java 对不上</td></tr><tr><td><code>Integer.MAX_VALUE</code></td><td>用 <code>INT_MIN</code> / <code>INT_MAX</code>；<code>INT_MIN</code> 参与 <code>+ nums[i]</code> 前先确认不会溢出</td></tr><tr><td>取模</td><td>两边 <code>%</code> 对负数都返回负值，Code02 的 <code>need</code> 不能裸用 <code>%</code></td></tr><tr><td>乘积溢出</td><td>Java 原实现课后改成 <code>double</code> 防中间溢出，C++ 同样用 <code>double</code> + 饱和转 <code>int</code></td></tr><tr><td>成员函数同名</td><td><code>Code05</code> 的 <code>reverse</code> 与 <code>std::reverse</code> 同名，结构体内调用成员优先，无歧义；但也别在类外直接调 <code>reverse</code></td></tr><tr><td>提交改名</td><td>文件里是 <code>struct Code0x_...</code>，提交 LeetCode 时改成 <code>class Solution</code>（689、152）</td></tr></tbody></table>
+<p>数据范围：152 的 <code>n ≤ 2*10^4</code>、<code>|nums[i]| ≤ 10</code>；689 的 <code>n ≤ 2*10^4</code>、<code>1 ≤ nums[i] ≤ 65535</code>、<code>3k ≤ n</code>；02/03/05/06 是大厂笔试原题，对数器按 <code>n ≤ 200</code>、值域 <code>±1000</code> 压测，正式方法本身是 O(n)。</p>
+<details>
+<summary>编译、自测与验证记录（点开）</summary>
+<ul><li>编译：<code>g++ -std=c++17 -O2 -Wall</code>，六个实现文件 + <code>tests.cpp</code> 全部 <code>exit=0</code>，0 error、0 warning。</li><li>demo main 本次实跑：</li></ul>
+<p>  - <code>Code01</code>：<code>[2,3,-2]</code> → <code>6</code>；<code>[-2]</code> → <code>-2</code>；<code>[-2,0,-1]</code> → <code>0</code>。</p>
+<p>  - <code>Code04</code>：<code>8 2 / 1 2 1 2 6 7 5 1</code> → <code>0 3 5</code>。</p>
+<p>  - <code>Code02</code>：对数器输出 <code>测试开始</code> → <code>测试结束</code>（20000 轮，无 FAIL）。</p>
+<p>  - <code>Code03</code>：对数器输出 <code>测试开始</code> → <code>测试结束</code>（10000 轮，无 FAIL）。</p>
+<p>  - <code>Code05</code>：对数器输出 <code>测试开始</code> → <code>测试结束</code>（20000 轮，无 FAIL）。</p>
+<p>  - <code>Code06</code>：对数器输出 <code>测试开始</code> → <code>测试结束</code>（10000 轮，无 FAIL）。</p>
+<ul><li><code>tests.cpp</code> 本次实跑：<code>Code01 ok</code> … <code>Code06 ok</code>，<code>all pass</code>，<code>exit=0</code>。覆盖：乘积最大子数组与 O(n²) 暴力对拍、被 7 整除与全部子序列枚举对拍、魔法卷轴与枚举清零区间对拍、689 与三重枚举对拍并额外校验字典序最小 + <code>n=20000</code> 边界 + 全等值 + 尾段有值三种构造、翻转一次与真翻转暴力对拍、删一数与「枚举删谁」暴力对拍 + <code>n&lt;=k</code> 与 <code>k+1</code> 边界。</li><li>待核实：<code>Code04</code> 的 <code>mx = 0</code> 初值依赖题目「<code>nums[i] &gt; 0</code>」这一约束，本仓库对拍也只用了非负数据；若要支持负数输入，需要改成 <code>INT_MIN</code> 并重跑一遍字典序校验。</li></ul>
+</details>
+</div></div></body></html>

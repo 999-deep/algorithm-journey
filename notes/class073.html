@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>073【必备】背包dp-01背包、有依赖的背包</title><style>:root{--bg:#fff;--fg:#1f2329;--mut:#8a939f;--line:#e4e7ec;--acc:#2f5bea}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f9;color:var(--fg);font:15px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.w{max-width:880px;margin:0 auto;background:var(--bg);padding:30px 34px 70px;min-height:100vh}
+nav{display:flex;gap:16px;font-size:13px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:22px;flex-wrap:wrap}
+nav a{color:var(--acc);text-decoration:none}
+nav a:hover{text-decoration:underline}
+h1{font-size:25px;margin:0 0 8px;line-height:1.4}
+h2{font-size:19px;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:20px 0 8px}
+h4{font-size:15px;margin:16px 0 6px}
+p{margin:8px 0}
+blockquote{margin:12px 0;padding:8px 16px;border-left:3px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:0 8px 8px 0}
+blockquote p{margin:4px 0}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:3px 0}
+code{background:#f1f3f6;border-radius:4px;padding:1px 5px;font-size:13px;font-family:Consolas,"Cascadia Code",monospace}
+pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0;font-size:13px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+th{background:#f8fafc}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--acc)}
+</style><link rel="stylesheet" href="../assets/katex/katex.min.css"></head><body><div class="w"><nav><a href="../路线.html#l073">← 学习路线</a> <a href="class072.html">← 上一集</a> <a href="class074.html">下一集 →</a></nav><div class="content">
+<h2>073【必备】背包dp-01背包、有依赖的背包</h2>
+<blockquote><p>视频：<a href="https://www.bilibili.com/video/BV1NN41137jF">算法讲解073（B站 · 左程云）</a></p></blockquote>
+<blockquote><p><strong>适用范围</strong>：A · 考研机试 / 蓝桥 B 组省赛 — 一维到三维 DP、子数组累加和、LIS、背包，机试核心</p></blockquote>
+<p><strong>本集解决什么</strong>：把 01 背包的「每个物品展开要/不要」写透，再用它对付三道变形题（夏季特惠、目标和、最后一块石头的重量 II），然后处理「主件带附件」的有依赖背包，最后用一道与背包无关的题说明：<strong>不能用 01 背包硬解的时候，堆才是正解</strong>。</p>
+<p><strong>先学什么</strong>：PPT 写得明确——「讲解067、讲解068 - 二维动态规划及其空间压缩技巧」；「【必备】课程的动态规划大专题从讲解066开始，建议从头开始学习会比较系统」。本集所有题都是「二维 DP 拍成一维」这一条线的延伸，先看 <a href="../notes/class068.html">068【必备】动态规划-空间压缩</a> 再来。</p>
+<h3>题目目录</h3>
+<ul><li><a href="#p1">Code01 01背包（P1048 采药）</a></li><li><a href="#p2">Code02 夏季特惠（LeetCode tJau2o）</a></li><li><a href="#p3">Code03 目标和（LeetCode 494）</a></li><li><a href="#p4">Code04 最后一块石头的重量 II（LeetCode 1049）</a></li><li><a href="#p5">Code05 有依赖的背包（P1064 金明的预算方案）</a></li><li><a href="#p6">Code06 非负数组前 k 个最小的子序列和</a></li><li><a href="#p7">Code07 找出数组的第 K 大和（LeetCode 2386）</a></li></ul>
+<p><strong>文件</strong>：Code01_01Knapsack.cpp、Code02_BuyGoodsHaveDiscount.cpp、Code03_TargetSum.cpp、Code04_LastStoneWeightII.cpp、Code05_DependentKnapsack.cpp、Code06_TopKMinimumSubsequenceSum.cpp、Code07_FindKthSum.cpp、tests.cpp</p>
+<hr>
+<span id="problem-code01_01knapsack" aria-hidden="true"></span><h3 id="p1">一、Code01：01背包（P1048 采药）</h3>
+<p><strong>关键观察</strong>：每件物品只有「拿」和「不拿」两种可能，<code>dp[i][j]</code> 只依赖第 <code>i-1</code> 行，所以第一维可以拍掉；拍掉以后，只要保证「读到的还是上一行」，内层 <code>j</code> 就必须倒序——<code>j - cost[i]</code> 比 <code>j</code> 小，倒着走时它尚未被本行更新，正好是旧值。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>for (int j = t; j &gt;= cost[i]; j--) {
+    dp[j] = max(dp[j], dp[j - cost[i]] + val[i]);
+}</code></pre>
+<p><strong>边界与易错</strong>：<code>j</code> 写成正序就静默退化为完全背包（答案偏大，不报错）；二维版 <code>compute1</code> 里用 <code>if (j - cost[i] &gt;= 0)</code> 挡负下标，一维版靠 <code>j &gt;= cost[i]</code> 当前提；<code>compute2</code> 开头 <code>fill(dp, dp + t + 1, 0)</code> 不能省，<code>dp</code> 是复用的静态数组；价值是 <code>int</code>，原题（<code>t ≤ 1000</code>、价值 ≤ 100）不会溢出，换大数据要改 <code>long long</code>。</p>
+<p><strong>自测</strong>：P1048 样例 <code>70 3 / 71 100 / 69 1 / 1 2</code>，前两件都装不下（71 > 70），答案是 <code>3</code>（69 + 1 恰好 70）。本次已运行，输出 <code>3</code>；能抓出「<code>j</code> 正序」「<code>cost/val</code> 读反」两类错。</p>
+<p><strong>复杂度</strong>：时间 <code>O(n·t)</code>，空间 <code>O(t)</code>（二维版 <code>O(n·t)</code>）。</p>
+<hr>
+<span id="problem-code02_buygoodshavediscount" aria-hidden="true"></span><h3 id="p2">二、Code02：夏季特惠（LeetCode tJau2o）</h3>
+<p><strong>关键观察</strong>：把「心理上不吃亏」翻译成钱。买一件商品，实际支出是现价 <code>cur</code>，得到的优惠是 <code>pre - cur</code>，所以它的净收益（好处）是 <code>well = (pre - cur) - cur = pre - 2·cur</code>。<code>well ≥ 0</code> 的商品<strong>一定买</strong>，等价于把预算 <code>x</code> 增加 <code>well</code>、快乐值直接累加；<code>well &lt; 0</code> 的商品才是真背包物品，花费 <code>-well</code>、价值为快乐值。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>long long well = pre - cur - cur;
+if (well &gt;= 0) { x += (int)well; ans += happy; }
+else { cost[m] = (int)(-well); val[m++] = happy; }</code></pre>
+<p><strong>边界与易错</strong>：<code>well</code> 是 <code>pre - cur - cur</code>，少减一次 <code>cur</code> 就会把「需要花钱」的商品误判成「一定买」；<code>x</code> 会被必买商品抬大，所以 <code>dp</code> 必须按当前 <code>x + 1</code> 动态开（原版固定长度 <code>MAXX</code> 数组有越界隐患，C++ 版已改成 <code>vector&lt;long long&gt; dp(x + 1, 0)</code>）；商品下标是 <code>1..m-1</code>，背包循环要写 <code>i &lt; m</code>——原 Java 写的是 <code>i &lt;= m</code>，首组数据 <code>cost[m]</code> 恰好为 0 所以看不出来，多组数据会把上一组残留当成一件便宜商品，C++ 版已改为 <code>i &lt; m</code> 并在源码里标了【修正原版 bug】。</p>
+<p><strong>自测</strong>：<code>3 100 / 10 3 5 / 10 8 10 / 100 80 100</code> → <code>115</code>（第一件必买：<code>x</code> 变 104、快乐 5；剩两件花费 6 和 60，装得下，快乐 110）。边界单测 <code>1 5 / 10 9 3</code> → <code>0</code>：优惠只有 1 元、超预算 4 元，不该买；若把 <code>well</code> 写成 <code>pre - cur</code> 会错输出 <code>3</code>。两组本次都已运行。</p>
+<p><strong>复杂度</strong>：时间 <code>O(n·x')</code>（<code>x'</code> 是抬高后的预算），空间 <code>O(x')</code>。</p>
+<hr>
+<span id="problem-code03_targetsum" aria-hidden="true"></span><h3 id="p3">三、Code03：目标和（LeetCode 494）</h3>
+<p><strong>关键观察</strong>：每个位置填 <code>+</code> 或 <code>-</code>，等价于把数组分成正集合 <code>A</code> 和负集合 <code>B</code>，要求 <code>sum(A) - sum(B) = target</code>。两边同时加上 <code>sum(A) + sum(B)</code>（也就是总和 <code>sum</code>），得到 <code>2·sum(A) = target + sum</code>——于是「凑出 target 的表达式个数」= 「子集累加和恰好是 <code>(target+sum)/2</code> 的子集个数」，成了一道士气的 01 背包<strong>计数</strong>题。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>if (sum &lt; target || ((target &amp; 1) ^ (sum &amp; 1)) == 1) return 0;
+return subsets(nums, (target + sum) &gt;&gt; 1);
+// subsets 里：
+dp[0] = 1;
+for (int num : nums) for (int j = t; j &gt;= num; j--) dp[j] += dp[j - num];</code></pre>
+<p><strong>边界与易错</strong>：两个前置判断缺一不可——<code>sum &lt; target</code> 直接 0，奇偶不同也直接 0（<code>(target&amp;1) ^ (sum&amp;1)</code> 为 1）；<code>subsets</code> 里 <code>t &lt; 0</code> 要返回 0（<code>target</code> 为负时 <code>&gt;&gt; 1</code> 可能落到负数）；这是计数不是最大值，<code>dp[0] = 1</code>、其余初值 0，且 <code>j</code> 必须倒序（否则同一元素被重复计数）；四版是递进的——<code>findTargetSumWays1</code> 纯递归 <code>O(2^n)</code>、<code>2</code> 记忆化（<code>i</code> 与 <code>sum</code> 打包成一个 <code>long long</code> 当 key）、<code>3</code> 把 <code>sum</code> 平移成下标做二维 DP、<code>4</code> 就是上面的背包转化。</p>
+<p><strong>自测</strong>：<code>nums = [1,1,1,1,1]</code>、<code>target = 3</code>，四版各输出 <code>5</code>（本次已运行，main 连打四行 <code>5</code>）；这个样例同时校验「计数不重不漏」和「奇偶剪枝不误杀」。</p>
+<p><strong>复杂度</strong>：暴力 <code>O(2^n)</code>；记忆化与二维 DP <code>O(n·sum)</code>；背包版 <code>O(n·sum/2)</code> 时间、<code>O(sum/2)</code> 空间。</p>
+<hr>
+<span id="problem-code04_laststoneweightii" aria-hidden="true"></span><h3 id="p4">四、Code04：最后一块石头的重量 II（LeetCode 1049）</h3>
+<p><strong>关键观察</strong>：每次粉碎 <code>x ≤ y</code> 剩 <code>y - x</code>，整个过程等价于把石头分成两堆、用大减小，最后剩的就是 <code>|sum(A) - sum(B)|</code>。要它最小，就让一堆尽量贴近 <code>sum/2</code> 但不超过——于是是「子集累加和不超过 <code>sum/2</code> 且尽量大」的 01 背包。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>int best = near(nums, sum / 2);
+return sum - best - best;
+// near：dp[j] = max(dp[j], dp[j - num] + num)，j 从 t 倒序</code></pre>
+<p><strong>边界与易错</strong>：返回 <code>sum - 2*best</code>，不是 <code>sum - best</code>；<code>dp[j]</code> 存的是「不超过 <code>j</code> 的最大子集和」（初值全 0），和 01 背包的「最大价值」写法同形但初值/转移里的项都换成 <code>num</code>；原 Java 写 <code>int near = near(nums, sum / 2);</code> 在 C++ 里初始化式中的 <code>near</code> 会解析成刚声明的变量，编译不过，所以 C++ 版把局部变量改名 <code>best</code>、方法名 <code>near</code> 保留；空数组时 <code>sum = 0</code>、<code>t = 0</code>，返回 0。</p>
+<p><strong>自测</strong>：<code>stones = [2,7,4,1,8,1]</code> → <code>1</code>（本次已运行）。这个样例能抓「返回 <code>sum - best</code>」「<code>dp</code> 初值写成负无穷」两类错。</p>
+<p><strong>复杂度</strong>：时间 <code>O(n·sum/2)</code>，空间 <code>O(sum/2)</code>。</p>
+<hr>
+<span id="problem-code05_dependentknapsack" aria-hidden="true"></span><h3 id="p5">五、Code05：有依赖的背包（P1064 金明的预算方案）</h3>
+<p><strong>关键观察</strong>：每个主件最多带 2 个附件、附件不能单独买，所以「主件 + 它的附件」必须整体决策。一个复合物品只有 5 种买法：不买 / 只主 / 主+附1 / 主+附2 / 主+附1+附2。对<strong>复合物品</strong>做 01 背包，枚举这 5 种可能，复杂度仍是 <code>O(件数 × 容量)</code>，不会因为附件升阶。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>dp2[i][j] = dp2[p][j];                                  // p = 上一个主件所在行
+if (j - cost[i] &gt;= 0) ...                               // 只要主件
+if (fan1 != -1 &amp;&amp; j - cost[i] - cost[fan1] &gt;= 0) ...    // 主 + 附1
+if (fan2 != -1 &amp;&amp; j - cost[i] - cost[fan2] &gt;= 0) ...    // 主 + 附2
+if (fan1 != -1 &amp;&amp; fan2 != -1 &amp;&amp; 三者都装得下) ...        // 主 + 附1 + 附2</code></pre>
+<p><strong>边界与易错</strong>：<code>p</code> 记录上一个主件的行号，附件行不写表（<code>king[i]</code> 为假直接跳过），所以第 <code>i</code> 行只在它是主件时有意义；收益是 <code>价格 × 重要度</code>（<code>v*p</code>），不是重要度本身；每种组合的<strong>总花费要连附件一起算</strong>，任一组合下标为负就整支跳过；<code>fan1/fan2</code> 用 <code>-1</code> 表示不存在，判断顺序别写成 <code>fans[i] &gt;= 1 &amp;&amp; ...</code> 之外的花样；空间压缩版开头 <code>fill(dp, dp + n + 1, 0)</code>，主件循环里 <code>j</code> 从 <code>n</code> 递减（组内 5 种是互斥的，都从旧行取值）。</p>
+<p><strong>自测</strong>：P1064 样例 <code>1000 5 / 800 2 0 / 400 5 1 / 300 5 1 / 400 3 0 / 500 2 0</code> → <code>2200</code>（本次已运行）。这一组主件带两个附件，能抓「附件当主件单独买」「组合花费漏加附件」两类错。</p>
+<p><strong>复杂度</strong>：时间 <code>O(m·n)</code>（常数 5），空间压缩后 <code>O(n)</code>。</p>
+<hr>
+<span id="problem-code06_topkminimumsubsequencesum" aria-hidden="true"></span><h3 id="p6">六、Code06：非负数组前 k 个最小的子序列和</h3>
+<p><strong>关键观察</strong>：<code>n</code> 和 <code>k</code> 都到 <code>10^5</code>、<code>nums[i]</code> 到 <code>10^6</code>，累加和能到 <code>10^11</code>——按「和」开数组的 01 背包解法直接出局（原注释就写「用 01 背包的解法是不行的」）。正解是堆：数组排序后，一个子序列由「最右下标 <code>right</code> + 累加和 <code>sum</code>」唯一确定，从最小的状态出发，每次扩展出两个新状态即可不重不漏地按和递增枚举。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>heap.push({(long long)nums[0], 0});
+for (int i = 1; i &lt; k; i++) {
+    auto [sum, right] = heap.top(); heap.pop();
+    ans[i] = sum;
+    if (right + 1 &lt; n) {
+        heap.push({sum - nums[right] + nums[right + 1], right + 1});  // 换掉最右元素
+        heap.push({sum + nums[right + 1], right + 1});                // 再加上下一个
+    }
+}</code></pre>
+<p><strong>边界与易错</strong>：<code>ans[0] = 0</code> 是空集，堆里第一项是 <code>nums[0]</code>（第 2 小）；<code>k = 1</code> 时循环不进，直接返回全 0；两个扩展缺一不可——只推「加」会漏掉「换」，只推「换」会漏掉「连续取」；原 Java 用 <code>int</code> 存累加和（<code>10^5 × 10^6</code> 会溢出），C++ 版 <code>topKSum3</code> 改成 <code>long long</code>、<code>equals</code> 也补了 <code>long long</code> 重载；<code>topKSum1</code>（<code>2^n</code> 全枚举排序）和 <code>topKSum2</code>（按和开数组的 01 背包计数）都只配当对数器。</p>
+<p><strong>自测</strong>：main 自带 5000 轮对数器（<code>len ≤ 15</code>、值 ≤ 40，三份实现互拍），本次已运行，输出「测试开始 / 测试结束」、无「出错了！」；<code>tests.cpp</code> 里另做了 <code>k = 100000</code> 的边界，第 100000 小 = <code>554</code>。</p>
+<p><strong>复杂度</strong>：时间 <code>O(n log n + k log k)</code>，空间 <code>O(n + k)</code>。</p>
+<hr>
+<span id="problem-code07_findkthsum" aria-hidden="true"></span><h3 id="p7">七、Code07：找出数组的第 K 大和（LeetCode 2386）</h3>
+<p><strong>关键观察</strong>：第 k 大不好直接求，转成第 k 小。先把所有正数加起来得 <code>sum</code>，这就是最大子序列和（对应「绝对值数组取空集」）；再把每个数取绝对值记为 <code>a</code>，则 <strong>nums 的第 k 大子序列和 = <code>sum</code> 减去 a 的第 k 小子序列和</strong>。于是问题变成 Code06 同款的「第 k 小子序列和」，堆结构一模一样。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>if (nums[i] &gt; 0) sum += nums[i]; else nums[i] = -nums[i];
+sort(nums.begin(), nums.end());
+heap.push(Node(-1, 0LL));                 // 空集 = a 的第 1 小
+for (int i = 1; i &lt; k; i++) { /* 弹最小，推 idx+1 与「换掉最右」 */ }
+return sum - heap.top().val;</code></pre>
+<p><strong>边界与易错</strong>：负数必须先取绝对值再排序，否则堆的扩展顺序不再单调，答案会乱；空集的下标记 <code>-1</code>，所以「换掉最右」那支要判 <code>idx &gt;= 0</code>；<code>k = 1</code> 时循环不进，答案就是 <code>sum</code>；<code>Node</code> 比较器必须按 <code>val</code> 升序（<code>greater</code> 语义）；<code>sum</code> 与堆里的 <code>val</code> 用 <code>long long</code>；这是「允许重复的子序列和」题，不要和「不同子序列」混淆。</p>
+<p><strong>自测</strong>：<code>nums = [2,4,-2]</code>、<code>k = 5</code> → <code>2</code>（本次已运行）。手算：全部子序列和降序为 6、4、4、2、2…，第 5 个是 2，正好卡在「取绝对值后转第 k 小」这条链路上。</p>
+<p><strong>复杂度</strong>：时间 <code>O(n log n + k log k)</code>，空间 <code>O(k)</code>。</p>
+<hr>
+<h3>Java 与 C++ 的差异（只列会影响写错的）</h3>
+<table><thead><tr><th>点</th><th>说明</th></tr></thead><tbody><tr><td>类名</td><td>原 Java 类名保留成同名 <code>struct</code>；LeetCode 模式提交时改 <code>Solution</code>，洛谷改 <code>Main</code></td></tr><tr><td>静态成员</td><td><code>public static int[] cost = new int[MAXM]</code> → <code>inline static int cost[MAXM]</code>，C++17 类内初始化即可</td></tr><tr><td><code>int near = near(...)</code></td><td>C++ 里初始化式会解析成刚声明的变量，编译不过；Code04 把局部变量改名 <code>best</code></td></tr><tr><td>局部 <code>dp</code> 遮蔽静态 <code>dp</code></td><td>Code05 的二维表改名 <code>dp2</code>（Java 允许遮蔽，C++ 也能编，但很容易读错）</td></tr><tr><td>累加和溢出</td><td>Code06 原版 <code>int</code> 存累加和会溢出（<code>1e5 × 1e6</code>），C++ 版 <code>topKSum3</code> 改 <code>long long</code></td></tr><tr><td>动态开表</td><td>Code02 的 <code>dp</code> 依赖被抬高后的 <code>x</code>，C++ 用 <code>vector&lt;long long&gt; dp(x + 1, 0)</code>，不再用固定 <code>MAXX</code></td></tr><tr><td>记忆化 key</td><td>Code03 把 <code>(i, sum)</code> 打包成一个 <code>long long</code> 放进 <code>unordered_map</code>，替代 Java 的 <code>HashMap&lt;Long,Integer&gt;</code></td></tr><tr><td>读入</td><td><code>StreamTokenizer</code> 读到 EOF → <code>while (cin &gt;&gt; t &gt;&gt; n)</code>；LeetCode 模式的题在 cpp 里补了最小 <code>main</code></td></tr><tr><td>输出</td><td><code>PrintWriter.println</code> → <code>cout &lt;&lt; x &lt;&lt; '\n'</code>，关同步后足够快</td></tr></tbody></table>
+<details><summary>编译、自测与验证记录（点开）</summary>
+<ul><li>编译：8 个 cpp（7 题 + tests）逐个 <code>g++ -std=c++17 -O2 -Wall</code>，<strong>0 error、0 warning</strong>。</li><li>各题 main 自测（本次实跑）：Code01 P1048 样例 → <code>3</code>；Code02 → <code>115</code>，边界 <code>1 5 / 10 9 3</code> → <code>0</code>，两组数据 <code>2 100 / ...</code> → <code>15</code>；Code03 四版 → <code>5 5 5 5</code>；Code04 → <code>1</code>；Code05 → <code>2200</code>；Code06 对数器 → <code>测试开始 / 测试结束</code>；Code07 → <code>2</code>。</li><li><code>tests.cpp</code>（<code>-DNO_MAIN</code> 后 include 七个 cpp）实跑输出：</li></ul>
+<pre><code>Code01 ok, 边界答案 = 34224
+Code02 ok, 边界答案 = 2428978
+Code03 ok
+Code04 ok, 边界答案 = 1
+Code05 ok, 边界答案 = 99305
+Code06 中等数据 sum = 51561
+Code06 ok, 第 100000 小 = 554
+Code07 ok
+all pass</code></pre>
+<ul><li>对拍方式（逐个题）：</li></ul>
+<p>  - Code01：300 组随机（<code>t ≤ 40</code>、<code>n ≤ 8</code>）与 <code>2^n</code> 枚举互拍；再在 <code>n = 100、t = 1000</code>（P1048 上限）上让 <code>compute1</code> 与 <code>compute2</code> 互相验证。</p>
+<p>  - Code02：400 组随机与「枚举子集、判 <code>优惠和 + x ≥ 支出</code>」暴力互拍；再在 <code>n = 500、x = 100000</code> 上与测试里独立写的二维背包交叉验证。</p>
+<p>  - Code03：250 组随机让四版互拍；边界 <code>n = 20</code> 全 1000（<code>sum = 20000</code>）用平移 DP 与背包版互证，并检查非法 target 必须为 0；全 0 数组答案 = <code>2^10</code>。</p>
+<p>  - Code04：300 组随机与 <code>2^n</code> 枚举（<code>|s - 2·part|</code> 最小）互拍；<code>n = 30</code> 用独立的可达性布尔数组交叉验证。</p>
+<p>  - Code05：300 组随机（<code>m ≤ 9</code>）与「枚举子集、附件必须带主件」暴力互拍（<code>run</code> 和 <code>compute1</code> 都比）；边界 <code>m = 60、n = 33000</code> 上二维与压缩版互证。</p>
+<p>  - Code06：400 组小数据三方互拍（暴力 <code>2^n</code> / 01 背包计数版 / 堆版），<code>n = 100</code> 时背包版与堆版互证，<code>n = k = 100000</code> 只查不变量（首项为 0、单调、不超总和）。</p>
+<p>  - Code07：300 组（<code>n ≤ 8</code>、含负数）与「枚举全部子序列和降序排序」互拍；<code>n = 100000</code> 检查 <code>k = 1..10</code> 单调不增且第 1 大 = 正数之和；另测全 0（第 32 大 = 0）、全负（第 1 大 = 0、第 8 大 = -6）。</p>
+</details>
+</div></div></body></html>

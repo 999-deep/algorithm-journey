@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>132【扩展】动态规划优化专题6-预处理数组优化</title><style>:root{--bg:#fff;--fg:#1f2329;--mut:#8a939f;--line:#e4e7ec;--acc:#2f5bea}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f9;color:var(--fg);font:15px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.w{max-width:880px;margin:0 auto;background:var(--bg);padding:30px 34px 70px;min-height:100vh}
+nav{display:flex;gap:16px;font-size:13px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:22px;flex-wrap:wrap}
+nav a{color:var(--acc);text-decoration:none}
+nav a:hover{text-decoration:underline}
+h1{font-size:25px;margin:0 0 8px;line-height:1.4}
+h2{font-size:19px;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:20px 0 8px}
+h4{font-size:15px;margin:16px 0 6px}
+p{margin:8px 0}
+blockquote{margin:12px 0;padding:8px 16px;border-left:3px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:0 8px 8px 0}
+blockquote p{margin:4px 0}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:3px 0}
+code{background:#f1f3f6;border-radius:4px;padding:1px 5px;font-size:13px;font-family:Consolas,"Cascadia Code",monospace}
+pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0;font-size:13px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+th{background:#f8fafc}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--acc)}
+</style><link rel="stylesheet" href="../assets/katex/katex.min.css"></head><body><div class="w"><nav><a href="../路线.html#l132">← 学习路线</a> <a href="class131.html">← 上一集</a> <a href="class133.html">下一集 →</a></nav><div class="content">
+<h2>132【扩展】动态规划优化专题6-预处理数组优化</h2>
+<blockquote><p>视频：<a href="https://www.bilibili.com/video/BV1B4421D77S">算法讲解132（B站 · 左程云）</a></p></blockquote>
+<blockquote><p><strong>适用范围</strong>：C · ACM 省选 / 金牌 — 状压 dp、记忆化搜索、前后缀预处理，省选和 ACM 才考</p></blockquote>
+<p><strong>本集解决什么</strong>：本集只讲一招——转移里出现「对某个连续下标区间取 max / min / 求和」的内层循环时，先把这些区间答案算成一张表，让单次转移从 O(m) 降到 O(1)。五道题（8 个文件）都是这一招的不同外衣，另外还带了一套配套动作：状态预处理（把 2^m 种行状态筛成几十种）、记忆化 → 严格 dp → 空间压缩。</p>
+<p>五题对照：</p>
+<table><thead><tr><th>题</th><th>预处理出来的数组</th><th>压掉的枚举</th><th>复杂度</th></tr></thead><tbody><tr><td>Code01</td><td><code>jump[i]</code>：参加 i 后第一个还能参加的会议</td><td>往后数够 k 分钟</td><td>O(n²) → O(n)</td></tr><tr><td>Code02</td><td><code>sta[]</code>：一行内所有合法摆法（m=10 时 60 种）</td><td>2^m 种行状态 → 60 种</td><td>O(n·2^3m) → O(n·k³)</td></tr><tr><td>Code03</td><td><code>suf0[]</code> / <code>pre1[]</code>：<code>memo[v][0]</code> 的后缀和、<code>memo[v][1]</code> 的前缀和</td><td>枚举 <code>cur &gt; v</code> / <code>cur &lt; v</code></td><td>O(n·m²) → O(n·m)</td></tr><tr><td>Code04</td><td><code>pre[]</code> / <code>suf[]</code>：上一行 <code>+cost</code> 的前后缀最小值</td><td>枚举另外 c-1 种颜色</td><td>O(n·t·c²) → O(n·t·c)</td></tr><tr><td>Code05</td><td><code>max[row][col]</code>：<code>dp[p][col]</code> 对 p 的后缀最大值</td><td>枚举上一行取了几块</td><td>O(n³·m) → O(n²·m)</td></tr></tbody></table>
+<p>判断能不能这么压，只看两件事：<strong>被枚举的下标是不是连续的一段</strong>，以及<strong>区间端点是不是只由外层状态决定、跟别的状态无关</strong>。两个都成立就能提前建表；端点跟着状态跑，就只能换单调队列 / 线段树 / 斜率优化（129~131 与后续【挺难】阶段）。</p>
+<p><strong>先学什么</strong>：PPT 第 1 页原话是「前置知识：讲解066 ~ 讲解088 - 【必备】阶段动态规划专题，整个专题都需要」。所以硬前置是 <a href="../notes/class066.html">066</a> ~ <a href="../notes/class088.html">088</a> 那一整套 dp。专题内部的顺序是：<a href="../notes/class127.html">127 优化尝试和状态设计-上</a>、<a href="../notes/class128.html">128 优化尝试和状态设计-下</a>、<a href="../notes/class129.html">129 倍增优化</a>、<a href="../notes/class130.html">130 单调队列/单调栈优化</a>、<a href="../notes/class131.html">131 树状数组/线段树优化</a>、<strong>132 预处理数组优化（本节）</strong>。PPT 同时注明：单调性优化的更多内容（斜率优化、四边形不等式）留到【挺难】阶段。</p>
+<h3>题目目录</h3>
+<ul><li><a href="#p1">休息 k 分钟最大会议和</a></li><li><a href="#p2">炮兵阵地（P2704）</a></li><li><a href="#p3">还原数组的方法数（牛客）</a></li><li><a href="#p4">粉刷房子 III（LeetCode 1473）</a></li><li><a href="#p5">从上到下挖砖块（P1437）</a></li></ul>
+<p><strong>文件</strong>：</p>
+<table><thead><tr><th>文件</th><th>原题</th><th>说明</th></tr></thead><tbody><tr><td>Code01_MeetingRestK.cpp</td><td>无（大厂笔试，对数器验证）</td><td>无输入，main 是 10000 轮 <code>best1</code> vs <code>best2</code> 对数器</td></tr><tr><td>Code02_SoldierPosition1.cpp</td><td><a href="https://www.luogu.com.cn/problem/P2704">P2704</a></td><td>三维 <code>dp[行][本行][上行]</code></td></tr><tr><td>Code02_SoldierPosition2.cpp</td><td><a href="https://www.luogu.com.cn/problem/P2704">P2704</a> / <a href="http://poj.org/problem?id=1185">POJ 1185</a></td><td>只滚两行状态</td></tr><tr><td>Code03_WaysOfRevert1.cpp</td><td><a href="https://www.nowcoder.com/practice/49c5284278974cbda474ec13d8bd86a9">牛客</a></td><td>记忆化 / 严格 dp / 空间压缩，未优化枚举</td></tr><tr><td>Code03_WaysOfRevert2.cpp</td><td><a href="https://www.nowcoder.com/practice/49c5284278974cbda474ec13d8bd86a9">牛客</a></td><td>优化枚举 + 空间压缩，正式版</td></tr><tr><td>Code04_PaintHouseIII.cpp</td><td><a href="https://leetcode.cn/problems/paint-house-iii/">LeetCode 1473</a></td><td><code>minCost1~4</code> 四个台阶，本地 main 读 <code>n c t</code></td></tr><tr><td>Code05_DiggingBricks1.cpp</td><td><a href="https://www.luogu.com.cn/problem/P1437">P1437</a></td><td>不优化、不压缩</td></tr><tr><td>Code05_DiggingBricks2.cpp</td><td><a href="https://www.luogu.com.cn/problem/P1437">P1437</a></td><td>优化枚举 + 空间压缩</td></tr><tr><td>tests.cpp</td><td>—</td><td><code>#define NO_MAIN</code> 后 include 全部，五个题各配暴力对拍</td></tr></tbody></table>
+<hr>
+<span id="problem-code01_meetingrestk" aria-hidden="true"></span><h3 id="p1">一、Code01：休息 k 分钟最大会议和</h3>
+<p><strong>关键观察</strong>：会议从早到晚排列，参加一场后必须「累计错过 ≥ k 分钟」才能再参加，而<strong>跳过一场会议是免费的</strong>——不参加不需要任何代价。所以从右往左填 <code>dp[i]</code>（从 i 开始能拿到的最大时长）时只有两支：不参加 i 交给 <code>dp[i+1]</code>，参加 i 就收下 <code>arr[i]</code> 并从「第一个还能参加的会议」继续。</p>
+<p><strong>为什么只需要跳到最早那个会议</strong>：<code>dp</code> 单调不增（<code>dp[i] = max(dp[i+1], ...) &gt;= dp[i+1]</code>，多一场可选绝不会更差），所以能更早开始一定不亏，<code>jump[i]</code> 之外的位置不用再试。这是本集第一次出现「靠单调性把枚举砍成一个点」。</p>
+<p><strong>关键一步</strong>：<code>jump[i]</code> 用双指针一次扫出来，窗口 <code>[l, r)</code> 里装的就是「i 之后被错过的那几场」，<code>sum</code> 是它们的时长和。</p>
+<pre><code>for (int i = 0, l = 1, r = 1, sum = 0; i &lt; n - 1; i++, l++) {
+    while (r &lt; n &amp;&amp; sum &lt; k) sum += arr[r++];   // 攒够 k 分钟就停
+    jump[i] = r;                                 // 第一个还能参加的会议
+    sum -= arr[l];                               // i 前进一格，arr[l] 不再算「被错过」
+}
+jump[n - 1] = n;</code></pre>
+<p><code>i</code> 变大时窗口左端 <code>l = i+1</code> 只增、右端 <code>r</code> 只进不退，所以 <code>while</code> 总共只跑 O(n) 次。</p>
+<p><strong>状态与不变量</strong>：<code>dp[i]</code>=从第 i 场开始的最大时长和，<code>dp[n]=0</code>；<code>jump[i]</code>=参加 i 后第一场能参加的会议下标。循环不变量是「<code>arr[l..r-1]</code> 的累计和 = 参加 i 之后被错过的总时长，且它是满足 ≥ k 的最短前缀」。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li><code>jump[i] = r</code> 是<strong>右开端点</strong>，也就是「下一个能参加的会议下标」，不是 <code>r - 1</code>。</li><li>循环只跑到 <code>n-2</code>，<code>jump[n-1] = n</code> 必须单独补，否则最后一格是 0，会指向自己。</li><li><code>dp</code> 必须 <code>long long</code>：<code>n</code> 和 <code>arr[i]</code> 都能到 10⁶，答案上界 10¹²，<code>int</code> 直接溢出。</li><li><code>sum</code> 用 <code>int</code> 够（<code>k ≤ 10⁶</code>，最多再加一个 ≤ 10⁶ 的元素），别跟着 <code>dp</code> 一起换 <code>long long</code> 也无害。</li><li>「不参加」那一支不能省：省掉就变成「必须参加每场能参加的会议」，k 稍大就错。</li></ul>
+<p><strong>自测</strong>：用原题例子 <code>arr = {200,5,6,14,7,300}</code> 跑三种 k，两个版本必须一致（本次已运行）：</p>
+<pre><code>k=15   → 500 500      // 200 + 300
+k=1    → 514 514      // 200 + 14 + 300（跳过是免费的，这才是最优）
+k=1000 → 300 300      // 只能选最大的那一场
+n=1,k=5→ 7 7</code></pre>
+<p><code>k=1</code> 那一组最有用：它专门抓「以为参加了 200 就必须参加 14 之后的所有会议」的错解（那样会得到 200+14+7+300=521？不是，是 514 之外的另一组），也能抓「把跳过当成有代价」。</p>
+<p><strong>复杂度</strong>：<code>best1</code> 时间 O(n²)（每格往后数）、空间 O(n)；<code>best2</code> 双指针 O(n) + dp O(n)，空间 O(n)。</p>
+<hr>
+<span id="problem-code02_soldierposition1" aria-hidden="true"></span><h3 id="p2">二、Code02：炮兵阵地（P2704）</h3>
+<p><strong>题目</strong>：<code>n × m</code> 的 01 网格（<code>P</code> 可摆、<code>H</code> 是山不可摆），炮兵攻击上下左右各 2 格，求最多能摆几个互不攻击的炮兵。<code>1 ≤ n ≤ 100</code>，<code>1 ≤ m ≤ 10</code>。</p>
+<p><strong>关键观察</strong>：<code>m ≤ 10</code> 是本集最响的信号——一行的摆法就是一个 m 位整数。而且攻击只沿行列，所以一行内部只需保证「任意两个 1 的列距 ≥ 3」，行与行之间只需检查前两行（跨 3 行永远打不到）。这两条一起把状态空间从 <code>2^m</code> 砍到几十。</p>
+<p><strong>关键一步</strong>：合法行状态不用筛 1024 个，而是递归生成——放完 <code>j</code> 号位直接跳到 <code>j+3</code>，天然满足列距 ≥ 3，且不重不漏：</p>
+<pre><code>static void prepare(int j, int s) {
+    if (j &gt;= m) { sta[k++] = s; }
+    else { prepare(j + 1, s); prepare(j + 3, s | (1 &lt;&lt; j)); }
+}</code></pre>
+<p><strong>状态与不变量</strong>：<code>dp[i][a][b]</code>=摆完第 0..i 行、第 i 行用 <code>sta[a]</code>、第 i-1 行用 <code>sta[b]</code> 时的最大炮兵数。转移枚举行 i-2 的状态 c，要求 <code>sta[a]&amp;sta[b]</code>、<code>sta[b]&amp;sta[c]</code>、<code>sta[a]&amp;sta[c]</code> 三个全为 0，加上 <code>cnt(i, sta[a])</code>。</p>
+<p><strong>为什么 <code>cnt</code> 只数 <code>grid==1</code> 的格子就够</strong>：状态生成完全不看 <code>H</code>，所以可能出现「1 落在 H 上」的状态。但那样这一位 <code>cnt</code> 不给分；把这个兵删掉仍然是合法摆法、且分数不变，所以最优解里一定存在「每个 1 都落在 P 上」的摆法被完整计数。反过来被计数的摆法本身互不攻击，是合法摆法。两边夹起来，最大值相等——这也是 tests 里用「只允许摆 P」的暴力能对上它的原因。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li><code>dp[0][a][0]</code> 的第三维必须是 0（空行），写成 <code>a</code> 就从「上一行和自己同状态」起手。</li><li><code>MAXS = 60</code> 不是随手写的上界：<code>m = 10</code> 时合法状态恰好 <strong>60 个</strong>（递推 <code>f(m)=f(m-1)+f(m-3)</code>：2,3,4,6,9,13,19,28,41,60）。一个都不多，<code>prepare</code> 里只要把 <code>j+3</code> 写成 <code>j+2</code>，<code>sta[]</code> 立刻越界。</li><li>所有循环用运行期算出的 <code>k</code>，不能写死 60。</li><li>局部变量 <code>cnt</code> 会<strong>遮蔽</strong>同名成员函数 <code>cnt()</code>，C++ 里必须写 <code>Code02_SoldierPosition1::cnt(...)</code>（Java 方法名和变量名是两套命名空间，原版没这问题）。</li><li>空间压缩版 <code>swap(memo, dp)</code> 交换的是两个 C 数组，是<strong>逐元素</strong>搬 60×60 个数，不是换指针；别以为它 O(1)。</li><li>多组数据要 <code>memset</code> 掉 <code>dp</code> / <code>memo</code>，否则上一组残留会顶掉 <code>max</code>。</li></ul>
+<p><strong>自测</strong>：洛谷样例 <code>5 4</code> + <code>PHPP/PPHH/PPPP/PHPP/PHHP</code>，两版都应输出 <code>6</code>（本次已运行）；<code>3 3</code> 全 <code>P</code> 输出 <code>3</code>（对角摆三个，十字攻击打不到）；<code>m=10</code> 的 <code>k</code> 实测 60，可用一行的 <code>printBinary</code> 注释块核对。</p>
+<p><strong>复杂度</strong>：<code>O(n · k³)</code>，<code>k = 60</code>（m=10），约 2×10⁷ 次；空间第一版 <code>O(n·k²)</code>，压缩版 <code>O(k²)</code>。</p>
+<hr>
+<span id="problem-code03_waysofrevert1" aria-hidden="true"></span><h3 id="p3">三、Code03：还原数组的方法数（牛客）</h3>
+<p><strong>题目</strong>：长度 n（1 开始，元素 ≤ 200）的数组满足 <code>arr[i] ≤ max(arr[i-1], arr[i+1])</code>，边界另有 <code>arr[1] ≤ arr[2]</code>、<code>arr[n] ≤ arr[n-1]</code>；输入里 0 表示该位丢失，求还原方案数 mod 998244353。<code>3 ≤ n ≤ 10⁴</code>。</p>
+<p><strong>关键观察</strong>：这个条件说的是「<strong>不允许出现严格峰</strong>」——任何局部最高点都必须至少两块并排。它只牵扯相邻三个位置，所以能从右往左一位一位定。状态带「右边那位的值 v」和「v 与再右边那位的大小关系 s」：</p>
+<ul><li><code>f(i, v, s)</code>：<code>1..i</code> 待定，<code>i+1</code> 已经是 <code>v</code>；<code>s = 0</code> 表示 <code>v &gt; arr[i+2]</code>，<code>s = 1</code> 表示 <code>v ≤ arr[i+2]</code>。</li></ul>
+<p><strong>为什么一比特就够</strong>：判 <code>i+1</code> 合不合法，要看 <code>v</code> 和左右邻居比。左邻居 <code>arr[i]</code> 正在枚举，右邻居 <code>arr[i+2]</code> 只需要知道「比 v 大还是不大」，不需要具体值。</p>
+<p><strong>关键一步</strong>：三条分支（<code>cur</code> 是这一位要填的数）——</p>
+<pre><code>cur &gt; v  → 恒合法，新关系 s'=0，走 dp[i-1][cur][0]
+cur == v → 恒合法，s'=1，走 dp[i-1][v][1]
+cur &lt; v  → v 成了「比左邻大」，必须有 s==1，走 dp[i-1][cur][1]</code></pre>
+<p><code>arr[i] != 0</code> 时 <code>cur</code> 唯一，同样要判 <code>arr[i] &gt;= v || s == 1</code>，否则 <code>i+1</code> 变孤峰。</p>
+<p><strong>怎么从 O(m²) 降到 O(m)</strong>：<code>cur &gt; v</code> 是「对 <code>v+1..m</code> 求和」，<code>cur &lt; v</code> 是「对 <code>1..v-1</code> 求和」，两段端点只由 v 决定，于是每个 i 开头先建两张表：</p>
+<pre><code>suf0[v] = Σ_{u=v..m} memo[u][0];    pre1[v] = Σ_{u=1..v} memo[u][1];</code></pre>
+<p>之后一段 O(1) 查表。注意表必须用<strong>上一行</strong>的 <code>memo</code> 建，所以 <code>prepare()</code> 放在每个 i 的开头。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li><code>pre1[0]</code> <strong>从头到尾没有被赋值</strong>，靠静态数组初值 0 兜底（<code>v=1</code> 时 <code>cur&lt;v</code> 是空区间，和就是 0）。把 <code>pre1</code> 改成局部数组就是读垃圾——这是全篇最脆的一处。</li><li><code>s</code> 的方向别反：<code>s==1</code> 才是「v 不大于右边」的通行证。</li><li>入口是 <code>f(n, 0, 1)</code>：把 <code>n+1</code> 位置当成虚拟的 0。这个 0 顺手解决右边界——<code>i=n</code> 层 <code>cur = arr[n] &gt; 0</code> 必然成立，于是 <code>i=n-1</code> 层会走「<code>cur &lt; v</code> 必须 <code>s==1</code>」，等价于 <code>arr[n] ≤ arr[n-1]</code>。</li><li>边界 <code>i==0</code> 返回 <code>s</code>：<code>s==1</code> 才是 1 种（对应 <code>arr[1] ≤ arr[2]</code>）。</li><li>取模只在加法处做，<code>ans</code> 最多累到 2×998244353 < 2³¹，<code>int</code> 装得下，不用开 <code>long long</code>。</li><li><code>m = 200</code> 是<strong>元素上界</strong>，不是 n；把 <code>m</code> 改小（如 2、3）就得到可暴力的小规模。</li></ul>
+<p><strong>自测</strong>（本次已运行，两个文件四个实现全部一致）：</p>
+<pre><code>4 / 1 2 2 1   → 1        // 唯一的合法还原
+3 / 1 3 1     → 0        // 3 是孤峰
+5 / 0 0 0 0 0 → 541320000
+n=1e4 全 0    → 589596818</code></pre>
+<p>第 2 组能抓「忘了 s 的通行证」；第 3、4 组只是同规模互相对拍的一致性检查。</p>
+<p><strong>复杂度</strong>：<code>compute1/2/3</code> 都是 O(n·m²)=4×10⁸，过不了（原 java 注释也写明本文件无法通过全部用例）；<code>Code03_2</code> 是 O(n·m)=2×10⁶，空间 O(m)。</p>
+<hr>
+<span id="problem-code04_painthouseiii" aria-hidden="true"></span><h3 id="p4">四、Code04：粉刷房子 III（LeetCode 1473）</h3>
+<p><strong>题目</strong>：n 个房子、c 种颜色，<code>house[i]=0</code> 表示待涂、否则固定；<code>cost[i][v]</code> 是涂成 v 的花费。相邻同色算一个街区，要求正好 t 个街区，求最小花费，做不到返回 -1。<code>t ≤ n ≤ 100</code>，<code>c ≤ 20</code>。</p>
+<p><strong>关键观察</strong>：街区数 = 「颜色发生变化的位置数 + 1」。所以从左往右填时，只要知道「右边那位的颜色」，就能判断这一位是「同色不增街区」还是「异色多一个街区」。</p>
+<p><strong>为什么要 <code>t++</code></strong>：状态 <code>f(i, j, v)</code> 定义成「<code>1..i</code> 待定、<code>i+1</code> 已是颜色 v，<code>1..i+1</code> 要凑 j 个街区」。入口给 <code>n+1</code> 号房一个颜色 0 的虚拟房子，它自成一个街区，于是真正的 t 个街区对应状态里的 <code>t+1</code>。边界 <code>f(0, j, v) = (j==1 ? 0 : NA)</code>：只剩 1 号房自己，正好一个街区。</p>
+<p><strong>关键一步</strong>：<code>house[i]==0</code> 时要枚举 c 种颜色，除了 <code>color==v</code> 那一项，其余全是「<code>memo[j-1][color] + cost[i][color]</code> 在 <code>color != v</code> 上的最小值」——两个前后缀最小值表，每个 <code>(i, j)</code> 重算一次：</p>
+<pre><code>pre[v] = min(pre[v-1], memo[j-1][v] + cost[i][v]);   // v 从小到大
+suf[v] = min(suf[v+1], memo[j-1][v] + cost[i][v]);   // v 从大到小
+ans    = min(pre[v-1], suf[v+1], memo[j][v] + cost[i][v]);</code></pre>
+<p>表依赖 <code>memo[j-1][*]</code>，所以是「按 j 分组」的预处理，不是全表一次。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li><code>NA = INT_MAX</code>，<code>NA + cost</code> 是<strong>未定义行为</strong>（不是温和地回绕）。所有加法前先判 <code>!= NA</code>，原 java 就是这么写的，移植时别「顺手简化」。</li><li>空间压缩版必须 <code>memo[0][v] = dp[0][v] = NA</code>：只有两份表时 <code>j==0</code> 不会被单独初始化，靠这句保证任何 i 下 <code>j==0</code> 都是 NA。</li><li><code>t++</code> 后 t 最大 101，表第二维要开到 <code>t+1</code>。</li><li><code>pre[0] = suf[c+1] = NA</code> 是哨兵；<code>v=1</code> 时只能用 <code>suf[2]</code>，<code>pre[0]</code> 绝不能参与 min。</li><li><code>v == 0</code>（右边是虚拟房）只能用 <code>suf[1]</code>，不能套用普通公式。</li><li>提交 LeetCode 时参数是 <code>(houses, cost, m, n, target)</code>，那里的 <code>m</code> 是房子数、<code>n</code> 是颜色数，和课上的 <code>n/c</code> 正好反过来。</li></ul>
+<p><strong>自测</strong>（本次已运行，<code>minCost1~4</code> 四个方法输出全同）：</p>
+<pre><code>例1 [0,0,0,0,0] t=3 → 9 9 9 9
+例2 [0,2,1,2,0] t=3 → 11 11 11 11
+例3 [3,1,2,3]   t=3 → -1 -1 -1 -1</code></pre>
+<p>例3 抓的是「4 个房子已经固定成 3 个街区，凑不出 t=3? 」——它是固定颜色 3,1,2,3 恰好 4 个街区，怎么涂都凑不出 3，所以必须返回 -1 而不是 0。</p>
+<p><strong>复杂度</strong>：<code>minCost1/2/3</code> 时间 O(n·t·c²)，空间 O(n·t·c) / O(t·c)；<code>minCost4</code> 时间 O(n·t·c)=2×10⁵。</p>
+<hr>
+<span id="problem-code05_diggingbricks1" aria-hidden="true"></span><h3 id="p5">五、Code05：从上到下挖砖块（P1437）</h3>
+<p><strong>题目</strong>：倒三角 n 层，第 1 层 n 块、每层递减一块。第 1 层随意挖；想挖第 i 层第 j 块，必须先挖开第 i-1 层的第 j、j+1 块。最多挖 m 块，求最大收益。<code>n ≤ 50</code>，<code>m ≤ 1300</code>，砖值 ≤ 100。</p>
+<p><strong>关键观察</strong>：输入是按「显示的行」给的，代码却按 <code>grid[i][j] = 第 j 列第 i 行</code> 倒着填，于是第 i 行恰好 i 块——倒三角被<strong>转置</strong>成正三角。转置后依赖关系变成一句话：本行取的是前 j 块（前缀），且上一行至少要取到 <code>j-1</code> 块。</p>
+<p><strong>为什么「取前缀」是必然</strong>：想挖第 j 块就要上一行的 j、j+1；要 j+1 又要 j+1、j+2……依赖一路向右展开，能挖的集合只能是某行的左边一段。所以收益就是 <code>grid[i][1..j]</code> 的前缀和 <code>cur</code>。</p>
+<p><strong>关键一步</strong>：<code>p</code> 的枚举是「<code>dp[i-1][p][k-j]</code> 在 <code>p ≥ max(0, j-1)</code> 上的后缀最大值」，端点只由 j 决定，于是每行开头建一次表：</p>
+<pre><code>prepare(i - 1);                                    // max[row][col] = max_{row'&gt;=row} dp[row'][col]
+for (int j = 0; j &lt;= i; j++) {
+    cur += grid[i][j];
+    for (int k = (j + 1) * j / 2; k &lt;= m; k++)
+        dp[j][k] = max[std::max(0, j - 1)][k - j] + cur;
+}</code></pre>
+<p><strong>状态与不变量</strong>：<code>dp[i][j][k]</code>=前 i 行、第 i 行取前 j 块、共 k 块的最大收益（压缩版只剩 <code>dp[j][k]</code>）。<code>k</code> 的下界 <code>j(j+1)/2</code> 是「要取到第 j 块，至少得铺满每一层的前缀」的等差数列和。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>答案要在循环里滚动取 max，因为「最多 m 块」允许少挖、也允许中途停；只读最后一行的 dp 会漏。</li><li><code>prepare(i-1)</code> 必须用<strong>上一行</strong>的 dp、且在算第 i 行<strong>之前</strong>；放到行末就晚一拍。</li><li>成员数组名 <code>max</code> 会遮蔽 <code>std::max</code>，所有取最大值的调用都要显式写 <code>std::max</code>（<code>Code05_1</code> 里还有个同名局部变量 <code>max</code>，同理）。</li><li><code>grid[i][j]</code> 只在 <code>i ≥ j</code> 有效，<code>grid[i][0] = 0</code> 是哨兵，<code>cur</code> 从 j=0 开始累加正好用上。</li><li>多组数据要 <code>memset</code> 掉 <code>dp</code> 和 <code>max</code> 两张表。</li></ul>
+<p><strong>自测</strong>：题目自带的倒三角 <code>4 2 9 5 / 3 1 7 / 2 4 / 8</code>，<code>m=5</code>，两版都输出 <code>27</code>（本次已运行）——手算：第 1 层取 1 块得 5、第 2 层取 2 块得 9+7、第 3 层 1 块得 2、第 4 层 1 块得 4，共 5 块 27 分。规模压测 <code>n=50, m=1300</code> 两版一致（本次 tests 实跑其中一组 64937）。</p>
+<p><strong>复杂度</strong>：不优化 O(n³·m)；压缩后 O(n²·m)=3.25×10⁶，空间 O(n·m)。</p>
+<hr>
+<h3>Java 与 C++ 的差异（只列会影响写错的）</h3>
+<table><thead><tr><th>点</th><th>说明</th></tr></thead><tbody><tr><td><code>long</code></td><td>Windows/mingw 的 <code>long</code> 只有 4 字节，java 的 <code>long</code> 一律换 <code>long long</code>（Code01 的 <code>dp</code>）</td></tr><tr><td>静态数组</td><td><code>public static int[] arr = new int[MAXN]</code> → <code>inline static int arr[MAXN]</code>（C++17 类内定义，不用再写类外定义）</td></tr><tr><td>变量遮蔽方法</td><td>java 方法名与变量名是两套命名空间，<code>int cnt = cnt(...)</code> 合法；C++ 里必须写 <code>Code02_SoldierPosition1::cnt(...)</code></td></tr><tr><td>变量遮蔽 <code>std::max</code></td><td>成员数组 <code>max</code>、局部变量 <code>max</code> 都会遮蔽；调用处一律写 <code>std::max</code></td></tr><tr><td>交换两张表</td><td>java 换引用（O(1)）；C++ 里 <code>std::swap</code> 对 C 数组是逐元素搬（O(k²)），Code03 干脆手写逐元素拷回</td></tr><tr><td><code>INT_MAX</code> 哨兵</td><td><code>INT_MAX + x</code> 是 UB，所有 <code>NA</code> 参与的加法先判 <code>!= NA</code>（Code04）</td></tr><tr><td>递归深度</td><td>Code03 的 <code>compute1</code> 深度 = n（10⁴），编译 tests 要加 <code>-Wl,--stack,268435456</code></td></tr><tr><td>读入</td><td><code>StreamTokenizer</code> / <code>Kattio</code> → <code>ios::sync_with_stdio(false)</code> + <code>cin/cout</code>；多组数据的 <code>while (in.nextToken() != TT_EOF)</code> → <code>while (cin &gt;&gt; n)</code></td></tr><tr><td>LeetCode 两题</td><td>Code04 的形参名在题面上是 <code>(houses, cost, m, n, target)</code>，<code>m</code> 是房子数、<code>n</code> 是颜色数，别接反</td></tr></tbody></table>
+<details>
+<summary>编译、自测与验证记录（点开）</summary>
+<ul><li>编译：<code>cpp/class132/</code> 下 9 个 cpp 全部用 <code>g++ -std=c++17 -O2 -Wall</code> 单独编译，<strong>0 error、0 warning</strong>；<code>tests.cpp</code> 另加 <code>-Wl,--stack,268435456</code>。</li><li>demo main 本次实跑：</li></ul>
+<p>  - <code>Code01</code>（自带对数器 10000 轮）：输出 <code>测试开始</code> / <code>测试结束</code>，无「出错了!」。</p>
+<p>  - <code>Code02</code> 两版，输入洛谷 P2704 样例 <code>5 4</code> + <code>PHPP/PPHH/PPPP/PHPP/PHHP</code>：都输出 <code>6</code>；另测 <code>3 3</code> 全 <code>P</code> → <code>3</code>。</p>
+<p>  - <code>Code03_1</code> / <code>Code03_2</code> 同一输入 <code>4 / 1 2 2 1 / 3 / 1 3 1 / 5 / 0 0 0 0 0</code>：都输出 <code>1 / 0 / 541320000</code>。</p>
+<p>  - <code>Code04</code>：<code>9 9 9 9</code>、<code>11 11 11 11</code>、<code>-1 -1 -1 -1</code>。</p>
+<p>  - <code>Code05</code> 两版，输入 <code>4 5</code> + 倒三角 <code>4 2 9 5 / 3 1 7 / 2 4 / 8</code>：都输出 <code>27</code>。</p>
+<ul><li><code>tests.cpp</code> 本次实跑（约 4.1 s）：</li></ul>
+<pre><code>==== class132 tests ====
+Code01 对拍 ... ok
+Code02 对拍 ... ok
+Code03 对拍 ... (n=1e4 全0 答案 589596818) ok
+Code04 对拍 ... ok
+Code05 对拍 ... (n=50 答案 64937) ok
+all pass</code></pre>
+<p>  分组覆盖：Code01 子集枚举 300 组 + <code>k&gt;总和</code> 边界 + n=2×10⁴ 双版对拍 + n=10⁶ 边界；Code02 全格子子集枚举 150 组 + 4×3/4×4/4×5 全 P + 100×10 全 P + 单列 34 个；Code03 全赋值枚举 200 组（四个实现同时对比）+ 两条确定性用例 + n=3000/m=200 三版一致 + n=10⁴ 全 0；Code04 全涂色枚举 200 组 + LeetCode 三例 + n=100/c=20/t=100 与 t=1；Code05 「每行取几块」序列枚举 120 组 + n=50/m=1300 五组。</p>
+<ul><li>另跑了一个只 include Code01 的小程序核对手算值：<code>k=15 → 500</code>、<code>k=1 → 514</code>、<code>k=1000 → 300</code>、<code>n=1 → 7</code>，两版一致。</li><li>另跑 <code>prepare</code> 统计各 m 的合法行状态数：m=1..10 分别是 <code>2,3,4,6,9,13,19,28,41,60</code>。<strong>m=10 恰好 60 个</strong>，所以 <code>MAXS = 60</code> 是紧的、没有余量（旧稿把 28 记成 m=10 的答案，那是 m=8 的值，本次已更正）。</li><li>待核实：Code01 无公开原题（原 java 注释写「来自真实大厂笔试，对数器验证」），所以不给链接；牛客/洛谷/LeetCode 链接均取自原 java 注释，未逐个打开核对题面。</li><li>本集的 cpp 实现本次未改动。</li></ul>
+</details>
+</div></div></body></html>

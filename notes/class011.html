@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>011【入门】链表入门题目-两个链表相加</title><style>:root{--bg:#fff;--fg:#1f2329;--mut:#8a939f;--line:#e4e7ec;--acc:#2f5bea}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f9;color:var(--fg);font:15px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.w{max-width:880px;margin:0 auto;background:var(--bg);padding:30px 34px 70px;min-height:100vh}
+nav{display:flex;gap:16px;font-size:13px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:22px;flex-wrap:wrap}
+nav a{color:var(--acc);text-decoration:none}
+nav a:hover{text-decoration:underline}
+h1{font-size:25px;margin:0 0 8px;line-height:1.4}
+h2{font-size:19px;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:20px 0 8px}
+h4{font-size:15px;margin:16px 0 6px}
+p{margin:8px 0}
+blockquote{margin:12px 0;padding:8px 16px;border-left:3px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:0 8px 8px 0}
+blockquote p{margin:4px 0}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:3px 0}
+code{background:#f1f3f6;border-radius:4px;padding:1px 5px;font-size:13px;font-family:Consolas,"Cascadia Code",monospace}
+pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0;font-size:13px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+th{background:#f8fafc}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--acc)}
+</style><link rel="stylesheet" href="../assets/katex/katex.min.css"></head><body><div class="w"><nav><a href="../路线.html#l011">← 学习路线</a> <a href="class010.html">← 上一集</a> <a href="class012.html">下一集 →</a></nav><div class="content">
+<h2>011【入门】链表入门题目-两个链表相加</h2>
+<blockquote><p>视频：<a href="https://www.bilibili.com/video/BV1bh4y1r75d">算法讲解011（B站 · 左程云）</a></p></blockquote>
+<blockquote><p><strong>适用范围</strong>：A · 考研机试 / 蓝桥 B 组省赛 — 语言、链表、栈队列、二叉树、排序、位运算、递归、前缀和一类的基础课，机试和蓝桥 B 组都直接考</p></blockquote>
+<p><strong>本集解决什么</strong>：只有一道 LeetCode 2。它把小学竖式加法搬到两条单链表上：顺着 <code>next</code> 扫一遍，把每一位的和与进位算清楚。难点不在算法，而在三条边界——两链不等长、某一条先走空、最高位还能再进一位。</p>
+<p><strong>先学什么</strong>：PPT 第 1 页原话是「前置知识：理解链表及其基本调整」，后面还跟了一句「建议：做过这个题的同学跳过」。链表指针怎么改看 <a href="../notes/class009.html">009 单双链表及其反转-堆栈诠释</a>；同类的「两条链一起走」是上一集 <a href="../notes/class010.html">010 链表入门题目-合并两个有序链表</a>。本集不依赖后续课程。</p>
+<h3>题目目录</h3>
+<ul><li><a href="#p1">两数相加（LeetCode 2）</a></li></ul>
+<p><strong>文件</strong>：AddTwoNumbers.cpp，对拍在 tests.cpp。</p>
+<hr>
+<span id="problem-addtwonumbers" aria-hidden="true"></span><h3 id="p1">一、Code01：两数相加（LeetCode 2）</h3>
+<p><strong>关键观察</strong>：题面把数字<strong>逆序</strong>存储——个位在表头。竖式加法本来就从个位往高位算，于是<strong>进位方向和 <code>next</code> 方向一致</strong>，一遍扫描就够：不用反转链表、不用先求长度、也不用递归回溯。如果改成正序存（LeetCode 445），就得先反转或用栈，那是另一道题。</p>
+<p><strong>为什么只有这一版</strong>：原 java 只有一份实现，没用哑结点，也没有复用老链表。作者在注释里写得很直白：「也可以复用老链表，不过这个实现没有这么做，都是生成的新节点（为了教学好懂）」。复用能省掉结果链表的 O(n) 空间，代价是要把结果写回入参、还要接管较长那条的剩余段并维护尾指针，代码长一截；教学版选最干净的写法，面试被追问空间优化再答复用。</p>
+<p><strong>状态与不变量</strong>：</p>
+<table><thead><tr><th>变量</th><th>含义</th></tr></thead><tbody><tr><td><code>h1</code>、<code>h2</code></td><td>两条加数链当前指向的节点；走到空表示这一位起全是 0</td></tr><tr><td><code>carry</code></td><td>上一位传下来的进位，只会是 0 或 1（9+9+1=19）</td></tr><tr><td><code>ans</code></td><td>结果链头，第一次建节点时定下，之后不再变</td></tr><tr><td><code>cur</code></td><td>结果链尾，新节点挂在它后面</td></tr></tbody></table>
+<p>循环每轮开始时的不变量：<code>ans .. cur</code> 是已经算好的低位前缀，且 <code>cur-&gt;next == nullptr</code>；<code>h1</code>、<code>h2</code> 指向尚未处理的部分（可以为空）。<code>ans</code> 和 <code>cur</code> 必须分开——一个负责返回，一个负责 O(1) 尾插；只留一个，要么返回时丢了头，要么每次尾插都从头走一遍变成 O(n²)。</p>
+<p><strong>关键一步</strong>：声明、终止、跳转三段全塞进 for 头，读法就是「只要还有一条没走完，就继续」。</p>
+<pre><code>for (int sum, val;
+     h1 != nullptr || h2 != nullptr;              // ① 用 ||，不是 &amp;&amp;
+     h1 = h1 == nullptr ? nullptr : h1-&gt;next,     // ② 空指针不再前进
+     h2 = h2 == nullptr ? nullptr : h2-&gt;next) {
+    sum = (h1 == nullptr ? 0 : h1-&gt;val)
+        + (h2 == nullptr ? 0 : h2-&gt;val)
+        + carry;                                  // ③ 短链自动补 0
+    val = sum % 10;
+    carry = sum / 10;
+    // 建节点、挂到 cur 后面
+}
+if (carry == 1) cur-&gt;next = new ListNode(1);      // ④ 最高位补 1</code></pre>
+<p>③ 的判空补齐让「两条链不等长」这个分支彻底消失：短链走空后一直按 0 参与加法，长链自己继续往前进位。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li><strong>漏掉最后进位</strong>：<code>[9,9] + [1]</code> 是 100，不补节点只会返回 <code>[0,0]</code>。本次实跑 <code>99 + 1</code> 得到 <code>0 0 1</code>，靠的就是 ④。</li><li><strong>循环条件写 <code>&amp;&amp;</code></strong>：长链剩下的高位直接不算，<code>[1] + [9,9,9]</code> 会错。</li><li><strong>对空指针取 <code>-&gt;next</code></strong>：跳转必须像 ② 那样先判空，不能直接 <code>h1 = h1-&gt;next</code>。</li><li><strong>返回 <code>cur</code></strong>：循环结束时 <code>cur</code> 停在尾巴上，新头是 <code>ans</code>。</li><li><strong>以为 <code>carry</code> 能到 2</strong>：两个个位数加一个进位最大 19，所以 <code>if (carry == 1)</code> 是安全的；写成 <code>carry &gt; 0</code> 也不错，但要知道上界。</li><li><strong>复用老链表</strong>：省空间但破坏入参，两条链不等长时还要处理剩余段，别在没想清楚所有权时用。</li></ul>
+<p><strong>自测</strong>：</p>
+<ul><li><code>3 2 4 3</code> / <code>3 5 6 4</code>（342 + 465）→ <code>7 0 8</code>（本次已运行）。</li><li><code>2 9 9</code> / <code>1 1</code>（99 + 1）→ <code>0 0 1</code>（本次已运行）。这条专抓「漏补最高位进位」——漏了会输出 <code>0 0</code>。</li><li><code>tests.cpp</code> 本次实跑 <code>all pass  (5014 checks)</code>：3000 组小数对 <code>long long</code> 加法、8 组定点（<code>0+0</code>、<code>5+5</code>、<code>999+1</code>、<code>1+999</code>…）、2000 组 1~100 位长数对<strong>独立写的字符串大数加法</strong>，再加 100 位全 9 + 1 必须得到 101 位。</li></ul>
+<p><strong>复杂度</strong>：时间 <code>O(max(m,n))</code>，每个节点访问一次；返回链表占 <code>O(max(m,n)+1)</code>，<strong>除返回值外</strong>的额外空间 <code>O(1)</code>（两个游标 + 一个进位）。</p>
+<h3>Java 与 C++ 的差异（只列会影响写错的）</h3>
+<table><thead><tr><th>点</th><th>说明</th></tr></thead><tbody><tr><td><code>null</code></td><td>C++ 用 <code>nullptr</code>，判空写 <code>h1 == nullptr</code></td></tr><tr><td>成员访问</td><td><code>h1.val</code> → <code>h1-&gt;val</code>，<code>cur.next</code> → <code>cur-&gt;next</code></td></tr><tr><td>类结构</td><td>Java 的内部类 <code>ListNode</code> / <code>Solution</code> 原样嵌套进 <code>struct AddTwoNumbers</code>，调用路径 <code>AddTwoNumbers::Solution::addTwoNumbers</code></td></tr><tr><td><code>for</code> 头声明</td><td><code>for (int sum, val; ...)</code> 两种语言都合法，逐字保留</td></tr><tr><td>内存</td><td>Java 有 GC；C++ 的 <code>new</code> 节点由 <code>tests.cpp</code> 逐个 <code>delete</code>，实现函数本身不释放（与 LeetCode 一致）</td></tr><tr><td>提交形态</td><td>LeetCode 只认全局 <code>Solution</code> + 全局 <code>ListNode</code>，提交时把嵌套结构挪出去改名</td></tr></tbody></table>
+<p>数据范围（已核对 LeetCode 2 题面）：每条链节点数 <code>[1, 100]</code>，<code>0 ≤ Node.val ≤ 9</code>，除数字 0 外无前导零；<code>int</code> 足够。</p>
+<details>
+<summary>编译、自测与验证记录（点开）</summary>
+<ul><li>编译：<code>g++.exe (GCC) 16.2.0</code>，<code>-std=c++17 -O2 -Wall</code> 分别编译 <code>AddTwoNumbers.cpp</code>、<code>tests.cpp</code>，均 exit 0、0 warning。</li><li>demo main 本次实跑（输入格式是「n 位数字… m 位数字…」）：</li></ul>
+<p>  - <code>3 2 4 3</code> / <code>3 5 6 4</code> → <code>7 0 8</code></p>
+<p>  - <code>2 9 9</code> / <code>1 1</code> → <code>0 0 1</code></p>
+<p>  - <code>1 9</code> / <code>1 9</code> → <code>8 1</code></p>
+<p>  - <code>1 0</code> / <code>1 0</code> → <code>0</code></p>
+<ul><li><code>tests.cpp</code> 本次实跑 → <code>all pass  (5014 checks)</code>。</li><li>题面数据范围已打开 leetcode.cn 题目页核对（节点数、值域、无前导零三条）。</li></ul>
+</details>
+</div></div></body></html>

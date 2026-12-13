@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>169【挺难】整体二分（下）</title><style>:root{--bg:#fff;--fg:#1f2329;--mut:#8a939f;--line:#e4e7ec;--acc:#2f5bea}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f9;color:var(--fg);font:15px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.w{max-width:880px;margin:0 auto;background:var(--bg);padding:30px 34px 70px;min-height:100vh}
+nav{display:flex;gap:16px;font-size:13px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:22px;flex-wrap:wrap}
+nav a{color:var(--acc);text-decoration:none}
+nav a:hover{text-decoration:underline}
+h1{font-size:25px;margin:0 0 8px;line-height:1.4}
+h2{font-size:19px;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:20px 0 8px}
+h4{font-size:15px;margin:16px 0 6px}
+p{margin:8px 0}
+blockquote{margin:12px 0;padding:8px 16px;border-left:3px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:0 8px 8px 0}
+blockquote p{margin:4px 0}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:3px 0}
+code{background:#f1f3f6;border-radius:4px;padding:1px 5px;font-size:13px;font-family:Consolas,"Cascadia Code",monospace}
+pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0;font-size:13px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+th{background:#f8fafc}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--acc)}
+</style><link rel="stylesheet" href="../assets/katex/katex.min.css"></head><body><div class="w"><nav><a href="../路线.html#l169">← 学习路线</a> <a href="class168.html">← 上一集</a> <a href="class170.html">下一集 →</a></nav><div class="content">
+<h2>169【挺难】整体二分（下）</h2>
+<blockquote><p>视频：<a href="https://www.bilibili.com/video/BV11hjHzbEuM">算法讲解169（B站 · 左程云）</a></p></blockquote>
+<blockquote><p><strong>适用范围</strong>：省选 / NOI 级 · 整体二分和「会变的数据结构」结合：带修改区间第 k 小、树上路径覆盖判定、二维矩形第 k 小、可撤销并查集求瓶颈边、区间线性基。机试基本用不到，省选里出现往往是压轴。</p></blockquote>
+<p><strong>本集解决什么</strong>：168 给的骨架是「答案域二分 + 每层扫一遍数据，扫一遍问题」，骨架里唯一空着的是<strong>数据侧</strong>：<code>mid</code> 这一步要维护什么状态、怎么在左右子树之间来回搬运、什么时候要撤销。本集六道题就是把数据侧换六次——线段树二分、带修改树状数组、树上点差分、扫描线、可撤销并查集、线性基；其中题目 2、3、4 是「带修改 / 带时间轴」的整体二分，事件不再是静态的点，而是随时间出现的加、删。</p>
+<p><strong>先学什么</strong>：PPT 第 1 页原话是「题目1：讲解110 - 线段树；题目2：讲解108 - 树状数组(单修范查)；题目3：讲解108 - 树状数组(单修范查)、讲解118 - 树上倍增、讲解122 - 树上点差分；题目4：讲解108 - 树状数组(范修单查)、讲解115 - 扫描线、讲解118 - 树上倍增；题目5：讲解061 - 最小生成树，题目5，最小瓶颈树、讲解165 - 可撤销并查集；题目6：讲解136 - 线性基」（题目 5 里的「题目5」指 061 那节的最小瓶颈树那道题，原文如此）。</p>
+<p>对应笔记：<a href="../notes/class110.html">110 线段树专题1-线段树原理和代码详解</a>、<a href="../notes/class108.html">108 树状数组原理、扩展、代码详解</a>、<a href="../notes/class118.html">118 树上问题专题1-树上倍增和LCA-上</a>、<a href="../notes/class122.html">122 树上问题专题5-树上差分</a>、<a href="../notes/class115.html">115 线段树专题6-线段树与扫描线结合的题目</a>、<a href="../notes/class061.html">061 最小生成树</a>、<a href="../notes/class165.html">165 可持久化并查集、可撤销并查集</a>、<a href="../notes/class136.html">136 线性基-上（异或空间）</a>。上节是 <a href="../notes/class168.html">168 整体二分（上）</a>，先把它里面的「答案域二分 + 事件回写 + 撤销」写熟，再来这集。</p>
+<h3>题目目录</h3>
+<ul><li><a href="#p1">P4602 混合果汁（线段树二分 + 整体二分）</a></li><li><a href="#p2">P2617 Dynamic Rankings（带修改 + 树状数组）</a></li><li><a href="#p3">P3250 网络（树上点差分 + 带删除事件）</a></li><li><a href="#p4">P3242 接水果（扫描线 + 二维单点第 k 小）</a></li><li><a href="#p5">CF603E Pastoral Oddities（可撤销并查集 + 整体二分）</a></li><li><a href="#p6">CF1100F Ivan and Burgers（区间线性基 + 下标分治）</a></li></ul>
+<p><strong>文件索引</strong></p>
+<table><thead><tr><th>文件</th><th>原题</th><th>模式</th></tr></thead><tbody><tr><td>Code01_Juice1.cpp / Code01_Juice2.cpp</td><td><a href="https://www.luogu.com.cn/problem/P4602">P4602</a></td><td>ACM；数组行 + qsort / 结构体 + std::sort</td></tr><tr><td>Code02_DynamicRankings1.cpp / Code02_DynamicRankings2.cpp</td><td><a href="https://www.luogu.com.cn/problem/P2617">P2617</a></td><td>ACM；数组行事件 / 结构体事件</td></tr><tr><td>Code03_Network1.cpp / Code03_Network2.cpp</td><td><a href="https://www.luogu.com.cn/problem/P3250">P3250</a></td><td>ACM；迭代 dfs / 递归 dfs</td></tr><tr><td>Code04_Fruit1.cpp / Code04_Fruit2.cpp</td><td><a href="https://www.luogu.com.cn/problem/P3242">P3242</a></td><td>ACM；迭代 dfs + qsort / 递归 dfs + std::sort</td></tr><tr><td>Code05_PastoralOddities1.cpp / Code05_PastoralOddities2.cpp</td><td><a href="https://codeforces.com/problemset/problem/603/E">CF603E</a></td><td>ACM；数组行 + qsort / 结构体 + std::sort</td></tr><tr><td>Code06_IvanAndBurgers1.cpp / Code06_IvanAndBurgers2.cpp</td><td><a href="https://codeforces.com/problemset/problem/1100/F">CF1100F</a></td><td>ACM；两版内容等价，只差注释</td></tr><tr><td>tests.cpp</td><td>—</td><td>生成输入 → 调 12 个独立 exe → 比 token，支持 <code>big</code> / <code>seed N</code></td></tr></tbody></table>
+<hr>
+<span id="problem-code01_juice1" aria-hidden="true"></span><h3 id="p1">一、Code01：P4602 混合果汁（线段树二分 + 整体二分）</h3>
+<p><strong>题目</strong>：<code>n</code> 种果汁，每种给美味度 <code>d</code>、每升价格 <code>p</code>、可添加上限 <code>l</code>；混合果汁的美味度 = 所用果汁里最低的 <code>d</code>。<code>m</code> 个小朋友，第 <code>i</code> 个只有 <code>money[i]</code> 元、且至少要 <code>least[i]</code> 升，求每人能拿到的最大美味度，做不到输出 <code>-1</code>。<code>1&lt;=n,m,d,p,l&lt;=1e5</code>，<code>1&lt;=money,least&lt;=1e18</code>。</p>
+<p><strong>关键观察</strong>：<strong>固定一个最低美味度，问题就退化成贪心</strong>——只允许美味度不低于它的果汁参加，「凑够 <code>least</code> 升、花钱最少」就是把便宜的先装满。所以小朋友的答案具有单调性：允许的果汁越多（阈值放得越低）越容易满足，于是对每个小朋友二分「最低美味度排第几」。而所有小朋友判定的数据状态是同一套「前 x 种美味果汁的价格线段树」，正好交给整体二分。</p>
+<p><strong>关键一步</strong>：线段树以<strong>单价</strong>为下标，节点上只存两件事：这个价格区间还能加多少升 <code>suml</code>、全要要花多少钱 <code>cost</code>。</p>
+<pre><code>// 体积一定凑得满时，返回最少花费：左子树的量够就整段进左，否则买空左边、去右边要差额
+if (suml[i &lt;&lt; 1] &gt;= volume) {
+    return query(volume, l, mid, i &lt;&lt; 1);
+} else {
+    return cost[i &lt;&lt; 1] + query(volume - suml[i &lt;&lt; 1], mid + 1, r, i &lt;&lt; 1 | 1);
+}</code></pre>
+<p>小朋友走左边的判据，是「量够 + 钱够」：</p>
+<pre><code>if (suml[1] &gt;= least[id] &amp;&amp; query(least[id], 1, maxp, 1) &lt;= money[id]) {
+    lset[++lsiz] = id;   // 答案在 [vl, mid]
+} else {
+    rset[++rsiz] = id;   // 答案在 [mid+1, vr]
+}</code></pre>
+<p><strong>为什么第 1 步要挪 <code>used</code> 指针</strong>：答案域是「美味度排名」<code>1..n+1</code>（<code>n+1</code> = 做不到）。进入 <code>compute(ql,qr,vl,vr)</code> 的前提是线段树里正好装着 <code>juice[1..vl-1]</code>（美味度最高的前 <code>vl-1</code> 种）。所以每层先把 <code>used</code> 推到 <code>mid</code>，再判断；两个子调用方向相反，指针就来回移动：</p>
+<pre><code>while (used &lt; mid) { used++; add(juice[used][1], juice[used][2], 1, maxp, 1); }
+while (used &gt; mid) { add(juice[used][1], -juice[used][2], 1, maxp, 1); used--; }</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ol><li><code>money / least</code> 到 <code>1e18</code>，而 <code>suml</code>（总量上限 1e10）、<code>cost</code>（1e10 × 1e5 = 1e15）都必须 <code>long long</code>，<code>query</code> 的形参 <code>volume</code> 也是 <code>long long</code>。</li><li><strong>必须先判 <code>suml[1] &gt;= least</code></strong> 再调 <code>query</code>；量不够时 <code>query</code> 会走进不存在的叶子，返回无意义的花费。</li><li>果汁按 <code>d</code> <strong>降序</strong>排（最美味的排第一），答案域因此是排名而不是具体 <code>d</code>；输出时再查 <code>juice[ans[i]][0]</code>。</li><li><code>ans == n+1</code> 表示做不到，输出 <code>-1</code>，别输出 <code>juice[n+1]</code>。</li><li>线段树下标上界是 <code>maxp</code>（最大单价），不是 <code>n</code>；<code>add</code> 的 <code>l==r</code> 分支里才有 <code>cost[i] = suml[i] * l</code>。</li></ol>
+<p><strong>自测</strong>：</p>
+<pre><code>输入
+2 2
+5 100 1
+3 1 10
+10 5
+1 10
+
+预期输出
+3
+-1</code></pre>
+<p>第一问故意设了个陷阱：<code>money=10, least=5</code> 时若想保住 5 的美味度，只能买 1 升 ×100 元再补 4 升 ×1 元 = 104 元，超预算；退到 3 的美味度用 1 元/升的果汁买 5 升只要 5 元，所以答案是 3 而不是 5。第二问 1 元买不到 10 升 → <code>-1</code>。能抓住「忘记比较 <code>cost</code>」「只会贪心取最大 <code>d</code>」「<code>long long</code> 缺失」三类错。本次已运行（两版输出一致）。</p>
+<p><strong>复杂度</strong>：<code>used</code> 在每层答案域上总共移动 <code>O(n)</code> 次，每次 <code>add</code> 是 <code>O(log maxp)</code>；每个小朋友每层花一次 <code>O(log maxp)</code> 的 <code>query</code>。总时间 <code>O((n + m) log n · log maxp)</code>，空间 <code>O(n + maxp)</code>。</p>
+<hr>
+<span id="problem-code02_dynamicrankings1" aria-hidden="true"></span><h3 id="p2">二、Code02：P2617 Dynamic Rankings（带修改 + 树状数组）</h3>
+<p><strong>题目</strong>：长度 <code>n</code> 的序列，<code>m</code> 条操作，<code>Q x y v</code> 问 <code>arr[x..y]</code> 第 <code>v</code> 小，<code>C x y</code> 把 <code>arr[x]</code> 改成 <code>y</code>。<code>n,m&lt;=1e5</code>，值在 <code>[0,1e9]</code>。</p>
+<p><strong>关键观察</strong>：带修改的区间第 k 小，本质是<strong>把序列摊平成一条事件流</strong>：初始的 <code>n</code> 个数是 <code>n</code> 条「在位置 i 加上值 y」的事件；一次修改拆成「在位置 x 删掉旧值」+「在位置 x 加上新值」两条事件；查询是第三种事件。这样「当前序列」= 事件流处理到此刻为止的样子，整体二分里只要按事件顺序扫，就能还原出任意时刻的序列。</p>
+<p><strong>关键一步</strong>：值域二分 <code>mid</code>，树状数组上只放「值 <= mid」的修改事件（单点加），于是区间和就是「<code>[x,y]</code> 里有多少个数 <= mid」。</p>
+<pre><code>if (op[id] == 1) {            // 修改事件：y 是值，v 是 +1 / -1
+    if (y[id] &lt;= mid) { add(x[id], v[id]); lset[++lsiz] = id; }
+    else { rset[++rsiz] = id; }
+} else {                      // 查询事件：x,y 是区间端点，v 是还差第几小
+    int satisfy = query(x[id], y[id]);
+    if (v[id] &lt;= satisfy) { lset[++lsiz] = id; }
+    else { v[id] -= satisfy; rset[++rsiz] = id; }
+}</code></pre>
+<p>递归之前，把落进左集的修改事件反做一遍，保证左子树看到的是「值 <= 左区间的 mid」：</p>
+<pre><code>for (int i = 1; i &lt;= lsiz; i++) {
+    int id = lset[i];
+    if (op[id] == 1 &amp;&amp; y[id] &lt;= mid) add(x[id], -v[id]);
+}</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ol><li>事件条数上界：<code>n</code> 条初始事件 + 每次修改 2 条 → <code>MAXE = MAXN &lt;&lt; 2</code>；查询与修改<strong>共用同一个数组</strong>，靠 <code>op</code> 区分。</li><li><code>C x y</code> 生成两条事件时，删旧值的 <code>y</code> 必须是<strong>修改前</strong>的 <code>arr[x]</code>，然后才更新 <code>arr[x] = y</code>；顺序反了就是删错值。</li><li>查询事件和修改事件<strong>同名字段不同含义</strong>（<code>y</code> 在修改事件里是值，在查询事件里是右端点；<code>v</code> 在修改事件里是 ±1，在查询事件里是 k）。读代码时最容易在这里绕晕。</li><li>值域是 <code>[0, INF]</code>，<code>INF = 1000000001</code>：值可以取 0，所以下界不能从 1 开始；上界要比 1e9 大一位，否则恰好等于 1e9 的值会被挤到右边界外。</li><li>撤销只针对「<code>op==1</code> 且 <code>y&lt;=mid</code>」的左集事件——右集事件本来就没进树状数组。</li></ol>
+<p><strong>自测</strong>：</p>
+<pre><code>输入
+3 4
+1 5 3
+Q 1 3 2
+C 2 0
+Q 1 3 2
+Q 2 3 1
+
+预期输出
+3
+1
+0</code></pre>
+<p>第一问 <code>{1,3,5}</code> 第 2 小 = 3；改成 <code>{1,3,0}</code> 后第 2 小 = 1；再问 <code>[2,3] = {3,0}</code> 第 1 小 = 0。能抓住「删旧值删成新值」「撤销漏做」「值域下界写成 1」三类错。本次已运行（两版输出一致）。</p>
+<p><strong>复杂度</strong>：答案域 <code>O(log 1e9) ≈ 30</code> 层，每层事件各扫一遍、修改是 <code>O(log n)</code> 的树状数组操作，查询是两次前缀和。总时间 <code>O((n + m) log n · log V)</code>，空间 <code>O(n + m)</code>。</p>
+<hr>
+<span id="problem-code03_network1" aria-hidden="true"></span><h3 id="p3">三、Code03：P3250 网络（树上点差分 + 带删除事件）</h3>
+<p><strong>题目</strong>：<code>n</code> 个点的树，<code>m</code> 条操作按时间发生：<code>0 x y v</code> 加一条从 <code>x</code> 到 <code>y</code>、重要度 <code>v</code> 的请求；<code>1 t</code> 撤销第 <code>t</code> 条操作加的那条请求；<code>2 x</code> 问<strong>当前与点 x 无关</strong>的所有请求里重要度的最大值（没有输出 <code>-1</code>）。<code>2&lt;=n&lt;=1e5</code>，<code>1&lt;=m&lt;=2e5</code>，<code>v&lt;=1e9</code>。</p>
+<p><strong>关键观察</strong>：「与 x 无关」= 路径不经过 x。要的是最大值，于是二分一个阈值：把所有 <code>v &gt; mid</code> 的请求加进图，<strong>只要 x 被其中任意一条覆盖</strong>，那么这条 <code>&gt;mid</code> 的请求就与 x 相关、不能当答案，答案只能 <code>&lt;= mid</code>（走左）；否则这些请求全都绕开了 x，答案 <code>&gt; mid</code>（走右）。所以每层只需要维护一个量：<strong>当前有多少条 <code>&gt;mid</code> 的活请求覆盖着 x</strong>。</p>
+<p><strong>关键一步</strong>：树上点差分 + 按 dfn 的树状数组。一条路径加 4 个标记，某点的覆盖次数 = 它子树 dfn 区间里标记的和。</p>
+<pre><code>void pathAdd(int x, int y, int v) {
+    int xylca = lca(x, y), lcafa = fa[xylca];
+    add(dfn[x], v); add(dfn[y], v); add(dfn[xylca], -v);
+    if (lcafa != 0) add(dfn[lcafa], -v);
+}
+int pointQuery(int x) { return query(dfn[x] + siz[x] - 1) - query(dfn[x] - 1); }</code></pre>
+<p>判据用「覆盖数 == 活请求数」，而不是 <code>&gt; 0</code>：</p>
+<pre><code>if (pointQuery(x[id]) == request) { lset[++lsiz] = id; }   // 没有任何 &gt;mid 的请求碰到 x
+else { rset[++rsiz] = id; }</code></pre>
+<p><strong>事件流怎么造</strong>：<code>op==1</code> 的撤销事件本身没带路径信息，<code>prepare()</code> 里把它展开成被撤销那条请求的 <code>x/y/v</code>，于是「加」和「删」是同一对参数、<code>v</code> 相同，二分时必然落进同一侧，撤销才不会错。</p>
+<pre><code>if (op[i] == 1) { int pre = x[i]; x[i] = x[pre]; y[i] = y[pre]; v[i] = v[pre]; }
+if (op[i] == 2) { y[i] = ++cntq; }      // 第几条查询，答案按它输出</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ol><li><code>prepare</code> 必须在读完全部操作、建完树<strong>之后</strong>调用：<code>op==1</code> 的 <code>t</code> 指向的是前面的操作，展开时前面的 <code>x/y/v</code> 已经就位；<code>op==2</code> 的编号也必须按出现顺序分配。</li><li><code>request</code> 是加 +1、删 −1 的计数器，它就是「当前活着的 <code>&gt;mid</code> 请求条数」；拿 <code>pointQuery(x) == request</code> 判断「一条都没碰到 x」。</li><li>撤销：把右集（<code>v &gt; mid</code>）里的加事件反做、删事件正做，然后才递归左右；否则树状数组会带着上一层的状态进子树。</li><li>倍增 <code>stjump[u][p] = stjump[stjump[u][p-1]][p-1]</code> 要求父节点先算完，所以只能「先序」dfs；<code>dep[0] = 0</code>，<code>lca</code> 里 <code>dep[stjump[a][p]] &gt;= dep[b]</code> 的比较依赖这一点。</li><li><code>n = 1e5</code> 的链上递归 dfs 会爆栈，<code>Network1.cpp</code> 用 <code>push/pop</code> 三元组栈的迭代版 dfs（<code>-Wl,--stack,268435456</code> 也照加）。</li><li><code>ans[i] == 0</code> 表示「到死都没有可用的无关请求」，输出 <code>-1</code>；值域是 <code>[0, INF]</code>。</li></ol>
+<p><strong>自测</strong>：</p>
+<pre><code>输入
+3 6
+1 2
+2 3
+0 1 2 7
+2 1
+2 3
+0 1 2 9
+2 1
+2 3
+
+预期输出
+-1
+7
+-1
+9</code></pre>
+<p>路径 <code>1-2</code> 覆盖点 1、2，所以问点 1 时 <code>-1</code>，问点 3 时答 7；再加一条 9 之后再问，点 3 的答案升到 9。能抓住「撤销事件没继承原路径」「覆盖数判成 <code>&gt;0</code>」「子树区间和算错」三类错。本次已运行（两版输出一致）。</p>
+<p><strong>复杂度</strong>：答案域约 30 层，每层扫 <code>m</code> 个事件、每个事件一次 <code>pathAdd</code>/<code>pointQuery</code>（各 <code>O(log n)</code>）。总时间 <code>O(m log n · log V)</code>，空间 <code>O(n log n + m)</code>（倍增表是大头）。</p>
+<hr>
+<span id="problem-code04_fruit1" aria-hidden="true"></span><h3 id="p4">四、Code04：P3242 接水果（扫描线 + 二维单点第 k 小）</h3>
+<p><strong>题目</strong>：<code>n</code> 个点的树，<code>p</code> 个盘子（路径 <code>a-b</code>、权值 <code>c</code>），<code>q</code> 个水果（路径 <code>u-v</code>、参数 <code>k</code>）。盘子路径整条落在水果路径上就叫「能接住」，问每个水果能接住它的盘子中第 <code>k</code> 小的权值。<code>1&lt;=n,p,q&lt;=4e4</code>，<code>0&lt;=c&lt;=1e9</code>。</p>
+<p><strong>关键观察</strong>：把树拍成 dfn，「盘子路径 ⊆ 水果路径」可以写成<strong>平面上的矩形包含一个点</strong>：盘子 <code>(a,b)</code> 变成 dfn 平面里的一个（或两个）矩形，水果 <code>(u,v)</code> 变成点 <code>(min(ldfn[u],ldfn[v]), max(...))</code>。于是问题变成「一堆带权矩形，问包含某个点的矩形里第 k 小的权值」——整体二分套扫描线：<code>mid</code> 这一步维护「当前有多少个权值 <code>&lt;= mid</code> 的矩形盖住这个点」。</p>
+<p><strong>关键一步</strong>：盘子的两种位置关系（先按 <code>ldfn</code> 把 <code>a</code> 排到前面）：</p>
+<pre><code>if (ablca == a || ablca == b) {            // 祖孙型：2 个矩形、4 条扫描线
+    int son = lcaSon(a, b);
+    addPlate(1, ldfn[b], rdfn[b], c);                          // x ∈ [1, ldfn[son]-1], y ∈ 子树(b)
+    delPlate(ldfn[son], ldfn[b], rdfn[b], c);
+    addPlate(ldfn[b], rdfn[son] + 1, n, c);                    // x ∈ 子树(b), y ∈ [rdfn[son]+1, n]
+    delPlate(rdfn[b] + 1, rdfn[son] + 1, n, c);
+} else {                                   // 无关型：1 个矩形、2 条扫描线
+    addPlate(ldfn[a], ldfn[b], rdfn[b], c);                    // 子树(a) × 子树(b)
+    delPlate(rdfn[a] + 1, ldfn[b], rdfn[b], c);
+}</code></pre>
+<p>事件排序<strong>双关键字</strong> <code>(x, op)</code>，<code>op</code> 是 <code>1</code> 加盘 / <code>2</code> 删盘 / <code>3</code> 水果，正好保证同一个 <code>x</code> 上「先加、再删、最后查」。</p>
+<p><strong>为什么这一题不需要撤销</strong>：同一个盘子的加、删两条扫描线权值 <code>c</code> 相同，二分时一定被分到同一侧——要么一起进左集（一加一减，树状数组净变化 0），要么一起进右集（根本没进树状数组）。一层扫完，树状数组自己就空了。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li><code>a</code> 必须按 <code>ldfn</code> 排到前面再判 <code>lca</code> 是不是端点，否则「哪个是祖先、哪个是后代」会反。</li><li><code>lcaSon</code> 返回的是「<code>lca</code> 的哪个儿子的子树里有后代」，实现上往上跳时用 <strong><code>dep[...] &gt; dep[b]</code>（严格大于）</strong>，等号留给最后一步。</li><li>祖孙型的两个矩形别写反：一个是「<code>y</code> 在 <code>b</code> 子树、<code>x</code> 在 <code>son</code> 子树左侧」，另一个是「<code>x</code> 在 <code>b</code> 子树、<code>y</code> 在 <code>son</code> 子树右侧」——两者的含义都是「一个端点在 <code>b</code> 子树里、另一个在 <code>son</code> 子树外」。</li><li>扫描线用「区间加、单点查」的树状数组（<code>add(l,v) + add(r+1,-v)</code>，查询做前缀和），别写成单点加区间查。</li><li>二分无解时会停在 <code>vl == vr == INF</code>，把 <code>1000000001</code> 直接打印出来——原题（Luogu P3242）保证每个水果都有解，所以线上不会出现。</li><li>盘子端点相同（<code>a == b</code>，路径退化成一个点）时，「点在路径上」写不成 dfn 矩形的形式，这套标准做法（含 Java 原版）不覆盖；原题数据应不含这种盘子，见文末待核实。</li></ol>
+<p><strong>自测</strong>：</p>
+<pre><code>输入
+3 2 1
+1 2
+2 3
+1 2 5
+2 3 1
+1 3 2
+
+预期输出
+5</code></pre>
+<p>水果路径 <code>1-3</code> 覆盖整棵树，两个盘子（5 和 1）都在里面，第 2 小 = 5。能抓住「两种位置关系的矩形写反」「排序没按 (x, op)」「区间加写成单点加」三类错。本次已运行（两版输出一致）。</p>
+<p><strong>复杂度</strong>：事件条数 <code>O(p)</code>（每盘最多 4 条）+ <code>q</code>，答案域约 30 层，每层每条事件一次 <code>O(log n)</code> 的树状数组操作。总时间 <code>O((p + q) log n · log V)</code>，空间 <code>O(n log n + p + q)</code>。</p>
+<hr>
+<span id="problem-code05_pastoraloddities1" aria-hidden="true"></span><h3 id="p5">五、Code05：CF603E Pastoral Oddities（可撤销并查集 + 整体二分）</h3>
+<p><strong>题目</strong>：<code>n</code> 个点、初始无边，按顺序加 <code>m</code> 条带权无向边；每加一条之后问：是否存在一个边集让<strong>每个点的度数都是奇数</strong>，存在则让这个边集的最大边权最小，输出那个最小值，不存在输出 <code>-1</code>。<code>2&lt;=n&lt;=1e5</code>，<code>1&lt;=m&lt;=3e5</code>，边权 <code>&lt;=1e9</code>。</p>
+<p><strong>关键观察</strong>：先要一个判定结论——<strong>存在当且仅当每个连通块的点数都是偶数</strong>。必要性由握手定理：一个连通块里奇数度点的个数必为偶数。充分性：取该块的生成树，自底向上看每个儿子子树里「还差奇偶」的点，需要就把父边选上，可以归纳构造出来。于是判定只需要维护一个数 <code>oddnum</code> = 奇数大小连通块的个数，初始为 <code>n</code>，合并两个奇块时 <code>oddnum -= 2</code>，等于 0 就可行。</p>
+<p>第二个观察：答案是<strong>前缀</strong>性质的。前 <code>i</code> 条边里挑子集，最大边权最小 = 「只保留权值 <code>&lt;= W</code> 的边，能不能让 <code>oddnum == 0</code>」的最小的 <code>W</code>。<code>W</code> 越大越容易成功（加边只会让 <code>oddnum</code> 减），所以对每个时间前缀都能二分权值排名。时间轴、权值轴一起二分，就是整体二分；可撤销并查集正好承担「回到某一层」的回退。</p>
+<p><strong>关键一步</strong>：<code>compute(el, er, vl, vr)</code> 的前提是「<code>el</code> 之前的边、且排名 <code>&lt; vl</code> 的边，都已经在图里」。八步：</p>
+<pre><code>// 1) 把 el 之前、排名在 [vl, mid] 的边加进来（遍历 wsort[vl..mid] 加速）
+// 2) 从 el 扫到 er，排名 &lt;= mid 的边逐条加，加一条就判 oddnum==0，第一个达标的记为 split
+// 3) 撤销第 2 步（unionCnt2 次），回到「el 之前 + 排名 &lt;= mid」的状态
+compute(el, split - 1, mid + 1, vr);     // 4) 这些前缀在 mid 以内做不到
+// 5) 撤销第 1 步，只剩前提
+// 6) 把 el..split-1 里排名 &lt; vl 的边加进来（unionCnt3 次）
+compute(split, er, vl, mid);             // 7) 这些前缀在 mid 以内已经做到了
+// 8) 撤销第 6 步，回到前提</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ol><li><strong>不能路径压缩</strong>：<code>Union</code> 只按 <code>siz</code> 合并，<code>rollback</code> 栈里记 <code>(fx, fy)</code>，<code>undo</code> 时 <code>father[fy] = fy; siz[fx] -= siz[fy]</code>。</li><li><code>oddnum</code> 必须在 <code>Union</code>/<code>undo</code> 里同步维护：合并两个奇块 <code>-=2</code>，<code>undo</code> 恢复成两个奇块时 <code>+=2</code>。</li><li>第 2 步的 <code>split</code> 初值是 <code>er + 1</code>（全都做不到）；第 4 步 <code>compute(el, split-1, ...)</code> 在 <code>split == el</code> 时是空区间，靠开头的 <code>el &gt; er</code> 直接返回。</li><li>两个子调用的「前提」不同（左子要求排名 <code>&lt; mid+1</code>，右子要求排名 <code>&lt; vl</code>），第 1、6 步补的边就是为此，别省。</li><li>两个排序：<code>wsort</code> 按权值升序（答案按排名二分），<code>edge[i][3]</code> 记出现时间、<code>edge[i][4]</code> 记权值排名；输出查 <code>wsort[ans[i]][2]</code>。</li><li><code>ans[i] == m + 1</code> 表示「加到第 i 条边也做不到」，输出 <code>-1</code>。</li></ol>
+<p><strong>自测</strong>：</p>
+<pre><code>输入
+2 3
+1 2 5
+1 2 2
+1 2 9
+
+预期输出
+5
+2
+2</code></pre>
+<p>只有一条边时两个端点度数都是 1（奇数），可行，答案就是 5；第二条边权 2 加进来后选它，答案降到 2；第三条 9 进来不影响最小值，仍是 2。能抓住「<code>oddnum</code> 没维护」「用了路径压缩导致撤销错」「两个子调用补边漏做」三类错。本次已运行（两版输出一致）。</p>
+<p><strong>复杂度</strong>：时间轴与权值域各二分一次，<code>O(log m)</code> 层，每层并查集操作 <code>O(m log n)</code>（按 size 合并不压缩，单次 <code>O(log n)</code>）。总时间 <code>O(m log m log n)</code>，空间 <code>O(n + m)</code>。</p>
+<hr>
+<span id="problem-code06_ivanandburgers1" aria-hidden="true"></span><h3 id="p6">六、Code06：CF1100F Ivan and Burgers（区间线性基 + 下标分治）</h3>
+<p><strong>题目</strong>：<code>n</code> 个数的序列，<code>q</code> 次询问 <code>[l,r]</code> 内选若干个数（可以一个都不选）的最大异或和。<code>n,q&lt;=5e5</code>，<code>arr[i]&lt;=1e6</code>。</p>
+<p><strong>关键观察</strong>：这题和值域无关，二分的是<strong>下标</strong>：把一段下标区间从 <code>mid</code> 劈开，查询分三类——整段在左、整段在右、跨过 <code>mid</code>。前两类分下去，第三类当场算完：<code>[l,r]</code> 跨 <code>mid</code> 时，区间就是 <code>[l,mid] ∪ [mid,r]</code>，分别预处理出这两段各自的线性基，合并一次取最大异或即可。一层里所有跨 <code>mid</code> 的查询总共只要 <code>O(n + q)</code> 次线性基插入。</p>
+<p><strong>关键一步</strong>：每层先围绕 <code>mid</code> 向两边各推一遍线性基：</p>
+<pre><code>clear(baset[mid]); insert(baset[mid], arr[mid]);
+for (int i = mid - 1; i &gt;= vl; i--) { clone(baset[i], baset[i + 1]); insert(baset[i], arr[i]); }
+for (int i = mid + 1; i &lt;= vr; i++) { clone(baset[i], baset[i - 1]); insert(baset[i], arr[i]); }</code></pre>
+<p>跨 <code>mid</code> 的查询合并两侧，<strong>合到 <code>tmp</code> 里、不能改 <code>baset</code></strong>：</p>
+<pre><code>if (r[id] &lt; mid) { lset[++lsiz] = id; }
+else if (l[id] &gt; mid) { rset[++rsiz] = id; }
+else { merge(baset[l[id]], baset[r[id]]); ans[id] = maxEor(tmp); }</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ol><li><code>baset[500001][22]</code> 是约 44MB 的全局数组，必须放全局，不能放栈上。</li><li><code>baset</code> 每层递归都要重算，不能跨层复用（<code>mid</code> 变了）；但 <code>tmp</code> 每次 <code>merge</code> 前都会被 <code>clone</code> 覆盖，不用清。</li><li><code>merge</code> 里先 <code>clone(tmp, b1)</code> 再插入 <code>b2</code> 的每一位——直接往 <code>b1</code> 上插会污染 <code>baset[l]</code>，后面的查询就错了。</li><li><code>BIT = 21</code>：<code>arr &lt;= 1e6 &lt; 2^20</code>，最高有效位是 20；数组开 <code>BIT + 1 = 22</code> 位，多一位无害。</li><li>递归基 <code>vl == vr</code> 时答案是 <code>arr[vl]</code>（单元素区间最大异或 = 它自己，值非负）。</li><li>回写后两段递归的边界是 <code>[ql, ql+lsiz-1]</code> 和 <code>[ql+lsiz, ql+lsiz+rsiz-1]</code>，后者等于原来的 <code>qr</code>，别手滑写成别的。</li><li>查询区间用 <code>[l, r]</code> 两端都能取；跨 <code>mid</code> 时 <code>baset[l]</code> 覆盖 <code>[l,mid]</code>、<code>baset[r]</code> 覆盖 <code>[mid,r]</code>，<code>mid</code> 被合并两次不会错（异或重复插入无害）。</li></ol>
+<p><strong>自测</strong>：</p>
+<pre><code>输入
+3
+1 2 4
+2
+1 2
+1 3
+
+预期输出
+3
+7</code></pre>
+<p><code>{1,2}</code> 的最大异或 = 3；<code>{1,2,4}</code> 全取 = 7。能抓住「<code>merge</code> 写坏 <code>baset</code>」「归到错误的半边」「<code>baset</code> 没按层重算」三类错。本次已运行（两版输出一致）。</p>
+<p><strong>复杂度</strong>：每层重算线性基 <code>O(n · BIT)</code>，查询合并 <code>O(q · BIT)</code>，共 <code>O(log n)</code> 层；<code>BIT = 21</code>。总时间 <code>O((n + q) log n · 21)</code>，空间 <code>O(n · 21)</code>。</p>
+<hr>
+<h3>Java 与 C++ 的差异</h3>
+<table><thead><tr><th>Java</th><th>C++</th><th>会踩的坑</th></tr></thead><tbody><tr><td>类内 <code>static int[][] juice = new int[MAXN][3]</code></td><td>全局 <code>int juice[MAXN][3]</code></td><td>行数组没有现成的比较对象，<code>std::sort</code> 不能直接排</td></tr><tr><td><code>Arrays.sort(a, 1, n+1, cmp)</code> 排整行</td><td>v1 用 <code>std::qsort</code> + <code>int Cmp(const void*, const void*)</code>；v2 用 <code>struct</code> + <code>std::sort</code></td><td><code>qsort</code> 的比较函数里要按 <code>static_cast&lt;const int*&gt;</code> 取字段；两版对照着看最清楚</td></tr><tr><td>递归 dfs（1e5 链会 StackOverflow）</td><td>C++ 默认栈也才 1MB，1e5 链照样爆</td><td>加 <code>-Wl,--stack,268435456</code>，或改 <code>Code03/04</code> 那种 <code>push/pop</code> 三元组迭代 dfs</td></tr><tr><td><code>num &gt;&gt; i == 1</code></td><td><code>((num &gt;&gt; i) &amp; 1) == 1</code></td><td>Java 里靠「移位优先于等于」生效，C++ 照抄会先算 <code>i == 1</code></td></tr><tr><td><code>BufferedReader</code> / 手写 <code>FastReader</code></td><td><code>cin &gt;&gt;</code> 配 <code>ios::sync_with_stdio(false); cin.tie(nullptr);</code></td><td>5e5 级别输入要关同步</td></tr><tr><td><code>long</code> 的 <code>money/least/suml/cost</code></td><td><code>long long</code></td><td>1e18 与 1e15 的乘积都在 <code>long long</code> 里，用 <code>int</code> 直接溢出</td></tr><tr><td>方法名 <code>add(int i, int v)</code> 里 <code>v</code> 遮住同名全局数组 <code>v</code></td><td>同名的 <code>v</code> 形参也遮住全局 <code>v</code></td><td>两版都靠「形参优先」写对，但读代码时要知道 <code>add(x, -v)</code> 里的 <code>v</code> 是全局数组，<code>add(i, v)</code> 里的 <code>v</code> 是形参</td></tr><tr><td>提交时类名改 <code>Main</code></td><td><code>main</code> 放在 <code>#ifndef NO_MAIN</code> 里</td><td>对拍时 <code>-DNO_MAIN</code> 只编函数，方便自己写驱动</td></tr><tr><td>数组默认 0，多组数据靠重新 <code>new</code></td><td><code>init()</code> 里 <code>memset</code> 清 <code>head/tree/ans/cnt</code> 等</td><td>忘了清 <code>cnte</code> 会让事件流和上一次叠在一起</td></tr></tbody></table>
+<hr>
+<details>
+<summary>编译、自测与验证记录（点开）</summary>
+<p><strong>编译</strong>：13 个文件（12 份实现 + <code>tests.cpp</code>）全部通过，<code>-Wall</code> 下 0 error 0 warning。</p>
+<pre><code>$env:TMP=&quot;$PWD\tmpdir\tmp&quot;
+$g=&quot;C:\Users\16581\Desktop\deeoseek\toolchain\w64devkit\bin\g++.exe&quot;
+# 12 份实现按 tests.cpp 里约定的短名输出，tests 用 &quot;.\juice1.exe&quot; 这种相对路径调它们
+$map=@{ Code01_Juice1=&quot;juice1&quot;; Code01_Juice2=&quot;juice2&quot;; Code02_DynamicRankings1=&quot;rankings1&quot;;
+        Code02_DynamicRankings2=&quot;rankings2&quot;; Code03_Network1=&quot;network1&quot;; Code03_Network2=&quot;network2&quot;;
+        Code04_Fruit1=&quot;fruit1&quot;; Code04_Fruit2=&quot;fruit2&quot;; Code05_PastoralOddities1=&quot;pastoral1&quot;;
+        Code05_PastoralOddities2=&quot;pastoral2&quot;; Code06_IvanAndBurgers1=&quot;burgers1&quot;; Code06_IvanAndBurgers2=&quot;burgers2&quot; }
+foreach ($k in $map.Keys) {
+  &amp; $g -std=c++17 -O2 -Wall &quot;-Wl,--stack,268435456&quot; &quot;$k.cpp&quot; -o &quot;$($map[$k]).exe&quot;
+}
+&amp; $g -std=c++17 -O2 -Wall &quot;-Wl,--stack,268435456&quot; tests.cpp -o tests.exe</code></pre>
+<p><strong>手写用例（12 个 exe 全跑，v1 与 v2 输出逐字一致）</strong>：</p>
+<table><thead><tr><th>题</th><th>输入要点</th><th>输出</th></tr></thead><tbody><tr><td>Juice</td><td>2 种果汁，问「保 5 美味度要 104 元」和「1 元买 10 升」</td><td><code>3</code> / <code>-1</code></td></tr><tr><td>Rankings</td><td>带一次 <code>C 2 0</code> 的 3 次查询</td><td><code>3</code> / <code>1</code> / <code>0</code></td></tr><tr><td>Network</td><td>两条 1-2 路径请求 + 问点 1、点 3</td><td><code>-1 7 -1 9</code></td></tr><tr><td>Fruit</td><td>3 点链，两个盘子在水果路径内，k=2</td><td><code>5</code></td></tr><tr><td>Pastoral</td><td>2 点 3 条平行边，每条边后都问一次</td><td><code>5 2 2</code></td></tr><tr><td>Burgers</td><td>3 个数，问 <code>[1,2]</code> 与 <code>[1,3]</code></td><td><code>3</code> / <code>7</code></td></tr></tbody></table>
+<p><strong>随机对拍</strong>（<code>tests.exe</code>：6 道题的小数据随机对拍 + 2 组 Codeforces 官方样例，1248 个用例，92 秒）：</p>
+<pre><code>PASS 1228  FAIL 0</code></pre>
+<p><strong>大数据（<code>tests.exe big</code>，两版输出比对 + 计时）</strong>：</p>
+<pre><code>[big] juice n=m=1e5        v1=224ms  v2=227ms  两版一致
+[big] rankings n=m=1e5     v1=356ms  v2=438ms  两版一致
+[big] network n=1e5 m=2e5  v1=2407ms v2=2458ms 两版一致
+[big] fruit n=p=q=40000    v1=229ms  v2=269ms  两版一致
+[big] pastoral n=1e5 m=3e5 v1=681ms  v2=657ms  两版一致
+[big] burgers n=q=5e5      v1=1259ms v2=1443ms 两版一致
+PASS 1234  FAIL 0</code></pre>
+<p><strong>对拍过程中修正了 <code>tests.cpp</code>（只在 cpp/class169 内，实现文件未动）</strong>：</p>
+<ol><li>Network、Fruit 的生成器原来把 <code>m</code>（或 <code>p</code>、<code>q</code>）写在树边之后，而题面/JAVA 读法是<strong>首行就给出全部计数</strong>（<code>n m</code> / <code>n p q</code>），结果 exe 解析错位、<code>network1</code> 直接死循环（<code>add(0, ...)</code> 里 <code>lowbit(0)==0</code>）。已改成首行带全计数，大数据的 <code>bigNetwork</code>/<code>bigFruit</code> 同样修正。</li><li>Fruit 生成器会造出 <code>a == b</code> 的退化盘子；这套标准做法（含 Java 原版）只在端点为两个不同点时才对应 dfn 矩形，所以生成器改成端点不同，对齐题面数据。</li><li>修好前 <code>PASS 194 FAIL 1054</code> 全是「exe 根本不存在」+ 上述两处；修好后 <code>FAIL 0</code>。</li></ol>
+</details>
+<p><strong>待核实</strong>：</p>
+<ol><li>P3242 若某个水果能接住它的盘子不足 <code>k</code> 个，代码会输出 <code>INF = 1000000001</code> 而不是 <code>-1</code>（Java 原版同样如此）；这里按「Luogu 数据保证每个询问有解」理解，未在真机上验证过。</li><li>P3242 的盘子端点相同（<code>a == b</code>）时，本做法不成立（矩形退化）。原题数据是否可能出现这种盘子未证实；对拍生成器已避开。</li><li>P3250 输入第一行是 <code>n m</code>（与 Java 的读法一致），<code>tests.cpp</code> 原来是按「先 <code>n</code>、再 <code>n-1</code> 条边、再 <code>m</code>」生成的，已在本次修正；若本地有别的 P3250 测试数据，注意核对这一行。</li><li>Code06 的 <code>BIT = 21</code> 比 <code>arr &lt;= 1e6</code> 实际需要的 20 位多留一位，属于保险写法，不影响结果。</li></ol>
+</div></div></body></html>

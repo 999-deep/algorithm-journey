@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>107【扩展】大厂面试中经常漫聊的有趣算法问题</title><style>:root{--bg:#fff;--fg:#1f2329;--mut:#8a939f;--line:#e4e7ec;--acc:#2f5bea}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f9;color:var(--fg);font:15px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.w{max-width:880px;margin:0 auto;background:var(--bg);padding:30px 34px 70px;min-height:100vh}
+nav{display:flex;gap:16px;font-size:13px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:22px;flex-wrap:wrap}
+nav a{color:var(--acc);text-decoration:none}
+nav a:hover{text-decoration:underline}
+h1{font-size:25px;margin:0 0 8px;line-height:1.4}
+h2{font-size:19px;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:20px 0 8px}
+h4{font-size:15px;margin:16px 0 6px}
+p{margin:8px 0}
+blockquote{margin:12px 0;padding:8px 16px;border-left:3px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:0 8px 8px 0}
+blockquote p{margin:4px 0}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:3px 0}
+code{background:#f1f3f6;border-radius:4px;padding:1px 5px;font-size:13px;font-family:Consolas,"Cascadia Code",monospace}
+pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0;font-size:13px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+th{background:#f8fafc}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--acc)}
+</style><link rel="stylesheet" href="../assets/katex/katex.min.css"></head><body><div class="w"><nav><a href="../路线.html#l107">← 学习路线</a> <a href="class106.html">← 上一集</a> <a href="class108.html">下一集 →</a></nav><div class="content">
+<h2>107【扩展】大厂面试中经常漫聊的有趣算法问题</h2>
+<blockquote><p>视频：<a href="https://www.bilibili.com/video/BV1bK421b789">算法讲解107（B站 · 左程云）</a></p></blockquote>
+<blockquote><p><strong>适用范围</strong>：B · 蓝桥 A 组省赛·国赛 / 研究生组 — 面试向杂题：蓄水池采样、海量数据找数、外部排序、热词 Top100、多线程词频、UUID 设计、囚徒生存问题</p></blockquote>
+<p><strong>本集解决什么</strong>：课件 8 页列了 7 个问题，只有 2 个落代码——蓄水池采样（流式等概率）和囚徒生存（沿置换环走）。另外 5 个是口述题，考的是「候选值域 × 每值 bit 数 ≤ 可用内存」和「唯一性靠结构、不靠协调」这两条思路，不是代码量。</p>
+<p><strong>先学什么</strong>：PPT 第 1 页原话：「讲解025、讲解026、讲解027 - 堆结构」「讲解031、讲解032 - 位运算、位图」「讲解016 - 哈希函数」。内存受限那一组还能对照 <a href="../notes/class106.html">106 内存限制</a>（40 亿数找众数）；堆在 <a href="../notes/class025.html">025</a>、<a href="../notes/class026.html">026</a>、<a href="../notes/class027.html">027</a>，位图在 <a href="../notes/class031.html">031</a>、<a href="../notes/class032.html">032</a>，哈希在 <a href="../notes/class016.html">016</a>。</p>
+<h3>题目目录</h3>
+<ul><li><a href="#p1">Code01 蓄水池采样</a></li><li><a href="#p2">内存受限类问题（纯聊）</a></li><li><a href="#p3">文件排序与热词 Top100（纯聊）</a></li><li><a href="#p4">多线程任务分配与 UUID（纯聊）</a></li><li><a href="#p5">Code07 囚徒生存问题</a></li></ul>
+<p><strong>文件</strong></p>
+<table><thead><tr><th>题目</th><th>文件</th><th>平台</th></tr></thead><tbody><tr><td>蓄水池采样</td><td>Code01_ReservoirSampling.cpp</td><td>无判题链接（面试题），演示型</td></tr><tr><td>囚徒生存问题</td><td>Code07_PrisonersEscapeGame.cpp</td><td>无判题链接（源自论文），演示型</td></tr><tr><td>对拍与边界</td><td>tests.cpp</td><td><code>#define NO_MAIN</code> 后 include 两个实现</td></tr></tbody></table>
+<hr>
+<span id="problem-code01_reservoirsampling" aria-hidden="true"></span><h3 id="p1">一、Code01：蓄水池采样</h3>
+<p><strong>关键观察</strong>：要证的不是「每轮独立」，而是<strong>边际概率</strong>——处理完前 i 个球后，任意一个已出现的球在袋里的概率都恰好是 <code>size/i</code>。这是一个随 i 推进的不变式，归纳证明只需要盯住「老球这一轮被换掉」的那一步。</p>
+<p><strong>关键一步</strong>：第 i 个球到达时只做两件事，且<strong>两次随机互相独立</strong>。</p>
+<pre><code>if (i &lt;= size) bag[i - 1] = i;          // 袋子没满，直接放
+else if (randInt(i) &lt; size)             // 以 size/i 的概率「要」
+    bag[randInt(size)] = i;             // 再均匀挑一个位置覆盖</code></pre>
+<p>归纳的算式只有一行：老球活下来的概率 = <code>size/i × (1 - size/(i+1) × 1/size) = size/i × i/(i+1) = size/(i+1)</code>。分母正好被推到 i+1，和新球 <code>size/(i+1)</code> 对齐。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li><code>i &lt;= size</code> 分支不能省。若从 i=1 就走 <code>size/i</code>，i < size 时这个概率大于 1，语义就崩了；省掉后前几个球反而可能不进袋。</li><li><code>size/i</code> 必须是实数语义。写成整数除法再比较，<code>i &gt; size</code> 时恒为 0，袋子被前 size 个球永久霸占。C++ 版用 <code>randInt(i) &lt; size</code>（整数比较）天然避开。</li><li><code>where()</code> 必须<strong>另取一次</strong>随机数；复用 <code>pick()</code> 的那个数，就破坏了 1/size 的独立性，概率不再均匀。</li><li>「要 i 号球」和「扔哪个球」不能反序——先挑位置再决定要不要，等价于多消耗一次随机，但语义上必须先决定收不收。</li></ol>
+<p><strong>自测</strong>：<code>n = 41</code>、袋子 <code>m = 10</code>、跑 10000 次，理论入选率 <code>10/41 ≈ 0.2439</code>。本次已运行：1 号球 0.2492、2 号 0.2428、40 号 0.2413。这条能抓「前 size 个球霸占袋子」——那种错实现里 1 号球会接近 1.0。</p>
+<p><strong>复杂度</strong>：时间 <code>O(n)</code>（每个球 O(1) 决策），空间 <code>O(size)</code>。与 n 无关，这才是它能用在百亿级流上的原因。</p>
+<hr>
+<h3 id="p2">二、内存受限类问题（纯聊）</h3>
+<p><strong>关键观察</strong>：背景固定为「32 位无符号整数、文件里 40 亿个」。<code>40 亿 &lt; 2^32 = 42.9 亿</code> 这个「小于」是所有解法的支点：位图/计数型方案只要覆盖 <code>2^32</code> 就够，且「每段计数 < 段长」的分段法必有空段。</p>
+<p>手的公式：<strong>候选值域长度 × 每值所需 bit ≤ 可用 bit</strong>，不够就「分段 → 只保留一段 → 重扫文件」。</p>
+<p><strong>关键一步</strong>：3KB 内存找一个缺失数（3KB = 3072 字节）分三遍：</p>
+<ol><li><code>2^32</code> 均分 512 段，每段 <code>2^32/512 = 8,388,608</code> 个数，512 个 <code>unsigned int</code> 计数器正好 2KB。因为总数 40 亿 <code>&lt; 512 × 8,388,608</code>，<strong>必存在一段计数 < 段长</strong>，缺失必在这段里。</li><li>锁定的这段再分 512 份、每份 16384 个数，还是那 2KB 计数器，同理锁定一份。</li><li>这 16384 个数用位图：<code>16384 bit = 2048 字节 ≤ 3KB</code>，扫全文件打点，第一个 0 就是答案。</li></ol>
+<p><strong>边界与易错</strong>：</p>
+<ol><li><strong>每一遍都要重扫整个文件</strong>。上一遍只留下「是哪一段」这个结论，段内谁出现过必须回头看原始数据，不能只扫上一遍筛出的数。</li><li>找<strong>上中位数</strong>（第 20 亿小）不能在某一步换位图：位图只知道「出没出现」，定位第 k 小必须要「出现几次」，四步全程都得是计数桶。</li><li>1GB 找「出现两次的数」需要 2 bit/值，共 <code>2^33 bit = 1 GiB</code>——按 GiB 刚好卡住，按 10^9 字节就不够；稳妥做法是两个 512MB 位图（出现过 / 出现≥2 次）。</li><li>1GB 找众数用 <code>key % 64</code> 分桶，每桶约 6250 万个不同值，哈希表约 0.5GB 才放得下；直接 <code>unordered_map</code> 存 42.9 亿个 key 要几十 GB。</li></ol>
+<table><thead><tr><th>内存</th><th>手段</th><th>扫描遍数</th></tr></thead><tbody><tr><td>512MB 级</td><td>一张位图</td><td>1</td></tr><tr><td>1GB 级</td><td>两张位图 / 哈希分桶</td><td>1~多遍</td></tr><tr><td>3KB 级</td><td>512 桶分段计数逐级缩小</td><td>3~4</td></tr><tr><td>几个变量</td><td>值域二分</td><td>32</td></tr></tbody></table>
+<p><strong>自测</strong>：建议自测（本集无判题，纯手推）。验算两处：<code>512 × 8,388,608 = 2^32</code>，所以总次数 40 亿必小于它；<code>16384 bit = 2KB</code>，仍小于 3KB。若把第三遍写成 <code>16384</code> 个 <code>int</code> 计数（64KB），就会超内存——这是最常见的算错。</p>
+<p><strong>复杂度</strong>：3KB 方案 3 遍全文件扫描、常数级空间；值域二分 32 遍扫描、O(1) 空间。都是「拿 I/O 换内存」。</p>
+<hr>
+<h3 id="p3">三、文件排序与热词 Top100（纯聊）</h3>
+<p><strong>关键观察</strong>：10GB 文件、每行一个 32 位无符号整数、内存只有 5GB。计数排序直接出局：<code>2^32</code> 个 4 字节计数器 = 16GB；位图只能去重，处理不了重复值。所以只能<strong>外部排序</strong>：分块排 + 多路归并。</p>
+<p><strong>关键一步</strong>：切 4 块 × 2.5GB 各自 <code>std::sort</code> 落盘，再 4 路归并——4 个读缓冲各 1GB + 1 个写缓冲 1GB = 5GB，缓冲配比要先把内存算清再切块，而不是切完发现放不下。</p>
+<p>热词（100 亿条/天、每词 ≤ 64 字节 ≈ 640GB/天）同样是「分」：按 <code>hash(word) % N</code> 分片，每片进内存统计、取片内 Top100；全局 Top100 必在「各片 Top100 的并集」里，最后只归并 <code>N × 100</code> 个候选。要「当天任意时刻可查」，就再叠一层：历史快照 + 内存里的实时哈希表 + 未合并的落盘小文件，查询时三部分各取 Top100 归并。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li>分片数 N 必须让<strong>每片能进内存</strong>；640GB / 1000 片 ≈ 640MB，这才可行。</li><li>「只在每片取 Top1 再合并」会漏——某片的前 100 名可能全是全局前 100，所以每片必须留 100 个。</li><li>归并输出的 10GB 是边读边写，不能先攒在内存里再写。</li><li>允许随机写的话还有一条路：按高 16 位分 65536 个桶统计计数（256KB），算出每个桶起始偏移后第二遍直接写到位置——约 2 遍 I/O，但要求 10GB 随机写，工程上不如归并稳。</li></ol>
+<p><strong>自测</strong>：建议自测。手推一个反例：两个分片，A 片 <code>[9,8,7]</code>、B 片 <code>[6,5,4]</code>，全局 Top2 是 <code>9,8</code> 全在 A 片——只取片内 Top1 会得到 <code>9,6</code>，错。这条专抓「候选集取少了」。</p>
+<p><strong>复杂度</strong>：外部排序读写各约两遍数据，<code>O(n log(n/M))</code> 比较、<code>O(n)</code> I/O；热词离线 <code>O(总字节数)</code> 扫描 + <code>O(N × 100)</code> 归并。</p>
+<hr>
+<h3 id="p4">四、多线程任务分配与 UUID（纯聊）</h3>
+<p><strong>关键观察</strong>：20 亿个字符串、每个 1~1000 字节，总共约 128GB，统计每个单词的总频次，最多 100 个线程。瓶颈在<strong>磁盘 I/O 和锁竞争</strong>，不在 CPU——所以设计的重点不是「怎么并行算」，而是「怎么让 100 个线程几乎不碰同一块内存」。</p>
+<p><strong>关键一步</strong>：<strong>线程私有 map + 两阶段 reduce</strong>。每个 worker 全程只写自己的 <code>unordered_map</code>，无锁；全部跑完后按 <code>hash(key) % 100</code> 把 key 分成 100 个分区，每个线程只负责合并自己那个分区（读 100 个局部 map、只挑属于本分区的 key）。直接把 100 个线程怼进一张全局 <code>ConcurrentHashMap</code>，缓存行争用会把收益吃光。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li>切词手写按 <code>,</code> 扫，别用正则——<code>split</code> 的开销在这里要乘 20 亿。</li><li>计数用 <code>long long</code>：20 亿条 × 每串多个词，<code>int</code> 会溢出。</li><li>投喂块要切小（如 10 万条/块），否则长尾（有的串 1 个词、有的 1000 字节只有 1 个词）会让最后几个线程拖尾。</li><li>合并完的局部 map 要及时释放，128GB 数据下内存比 CPU 先见底。</li></ol>
+<p><strong>UUID/系统设计</strong>：要求全球、每秒数百万亿级、绝不重复。思维定式是「中心化发号器 + 生成后查重」，这个量级下网络往返都不够。正确做法是让<strong>唯一性由结构保证</strong>：128 位切成时间戳（48 bit，同机单调）、机器/进程标识（预分配唯一）、同毫秒序列号三段，各自不重复，拼起来就不重复。前提只有「机器 ID 全局唯一」这一条，剩下的全是本地自增，零网络、零锁。</p>
+<p><strong>自测</strong>：建议自测（无代码）。词频题可用「单线程哈希表结果 == 多线程分区合并结果」作基准；UUID 题可以反问一句「哪一段保证跨机器不重复」，答不出机器 ID 就说明没抓住要点。</p>
+<p><strong>复杂度</strong>：词频 <code>O(总字符数)</code> 时间、<code>O(不同单词数)</code> 空间（按线程分摊）；UUID 生成 <code>O(1)</code>，无协调开销。</p>
+<hr>
+<span id="problem-code07_prisonersescapegame" aria-hidden="true"></span><h3 id="p5">五、Code07：囚徒生存问题</h3>
+<p><strong>关键观察</strong>：把盒内编号看成置换 <code>p</code>（<code>p[i]</code> = 盒子 i 里的编号），它分解成若干不相交的环。犯人 i 从盒子 i 出发，沿 <code>i → p[i] → p[p[i]] → …</code> 走，走的正是包含 i 的那个环——所以「i 能在 50 步内找到自己」等价于「i 所在的环长 ≤ 50」。这句话对所有人都一样，于是 100 个独立事件塌缩成<strong>一个</strong>条件：置换的最大环长 ≤ 50。</p>
+<p><strong>关键一步</strong>：数环用原地交换，每次把 i 变成不动点、把环长记下来。</p>
+<pre><code>int curCircle = 1;
+while (i != arr[i]) {      // 顺着置换走，直到回到 i
+    swap(arr, i, arr[i]);
+    curCircle++;           // 交换次数 = 环长 - 1
+}
+maxCircle = max(maxCircle, curCircle);</code></pre>
+<p>存活概率的计数：死亡 ⟺ 存在长度 <code>r ∈ [51,100]</code> 的环，且 <code>r &gt; 100/2</code> 保证这种长环<strong>至多一个</strong>，事件互斥可直接相加。含一个 r 长环的置换数是 <code>C(100,r) · (r-1)! · (100-r)!</code>，除以 <code>100!</code> 化简后每项恰为 <code>1/r</code>：</p>
+<pre><code>P(活) = 1 - Σ_{r=51}^{100} 1/r ≈ 1 - 0.688172 = 0.3118278</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ol><li>公式版要求 <code>tryTimes ≥ people/2</code>。小于一半时可能出现两个长环，事件重叠，<code>Σ 1/r</code> 不再精确——原注释专门写了这一条。</li><li>r 的范围是 <code>tryTimes+1 .. people</code>，不是 <code>1..people</code>；把 <code>C(100,r)</code> 写成 <code>C(r,100)</code> 是常见笔误。</li><li><code>maxCircle</code> 会<strong>原地打散置换</strong>（跑完 arr 变成恒等置换），第二次调用必返回 1。要保留原数组得自己拷贝，<code>tests.cpp</code> 把这条性质单独写成了断言。</li><li>模拟版依赖随机置换生成器（Fisher-Yates 从后往前），写成「每个位置随机挑一个数」会生成有偏分布。</li></ol>
+<p><strong>自测</strong>：本次已运行 <code>escape1(100,50,100000) = 0.31222</code>、<code>escape2(100,50) = 0.311828</code>，差 0.0004，在 <code>σ ≈ 0.0015</code> 的抽样误差内。小例子更好抓错：<code>(2,1)</code> 应为 <code>0.5</code>、<code>(4,2)</code> 应为 <code>5/12</code>——若公式写成从 r=1 累加，<code>(4,2)</code> 会算成负数。</p>
+<p><strong>复杂度</strong>：模拟 <code>O(testTimes × n)</code>；公式 <code>O(n - tryTimes)</code>；数环单次 <code>O(n)</code>（每个元素至多被交换常数次）。</p>
+<hr>
+<h3>Java 与 C++ 的差异（只列会影响写错的）</h3>
+<table><thead><tr><th>点</th><th>说明</th></tr></thead><tbody><tr><td>随机源</td><td><code>Math.random()</code> → 可设种子的 <code>inline static mt19937</code>，语义都是 <code>[0,bound)</code> 均匀整数；<code>rng() % bound</code> 有极小模偏差，概率断言在 10σ 内不受影响</td></tr><tr><td>数组</td><td><code>int[]</code> → <code>vector&lt;int&gt;</code>；<code>new int[s]</code> 的零初始化用 <code>vector&lt;int&gt; bag(s, 0)</code> 对应；<code>getBag()</code> 返回引用（与 Java 返回数组引用同样可写）</td></tr><tr><td>嵌套类</td><td>Java 的 <code>public static class Pool</code> 在 C++ 写成 <code>struct Pool</code>——<code>static</code> 不能修饰嵌套类型</td></tr><tr><td>同名隐藏</td><td>本类内的 <code>swap(vector&lt;int&gt;&amp;,int,int)</code> 会隐藏 <code>std::swap</code>，类内调用不歧义，外部调用要写全名</td></tr><tr><td>浮点打印</td><td>Java 输出最短往返表示，C++ <code>cout</code> 默认 6 位有效数字（<code>0.311828</code>）。本集无判题输出，不为对齐去调 <code>setprecision</code></td></tr><tr><td>入口</td><td>两个实现都用 <code>#ifndef NO_MAIN</code> 包住 <code>main</code>，演示入口收进 <code>runDemo()</code>；<code>tests.cpp</code> 靠 <code>#define NO_MAIN</code> include 进来</td></tr><tr><td>破坏性方法</td><td><code>maxCircle</code> 会改入参，两语言一致，属原作者设计，未改</td></tr></tbody></table>
+<details>
+<summary>编译、自测与验证记录（点开）</summary>
+<ul><li>编译：<code>g++ -std=c++17 -O2 -Wall</code>，三个产物 0 error、0 warning（Code01 / Code07 / tests）。</li><li><code>Code01_ReservoirSampling.exe</code> 本次实跑（节选）：</li></ul>
+<p>  <code>机器吐出到41号球, 袋子大小为10</code> / <code>每个球被选中的概率应该接近0.243902</code> / <code>一共测试10000次</code> /</p>
+<p>  <code>1被选中次数 : 2492, 被选中概率 : 0.2492</code> … <code>40被选中次数 : 2413, 被选中概率 : 0.2413</code> /</p>
+<p>  <code>测试结束</code>。</p>
+<ul><li><code>Code07_PrisonersEscapeGame.exe</code> 本次实跑：</li></ul>
+<p>  <code>参与游戏的人数 : 100</code> / <code>每人的尝试次数 : 50</code> / <code>模拟实验的次数 : 100000</code> /</p>
+<p>  <code>通过模拟实验得到的概率为 : 0.31222</code> / <code>通过公式计算得到的概率为 : 0.311828</code>。</p>
+<ul><li><code>tests.exe</code> 本次实跑：<code>all pass</code>。覆盖：袋容量/互不重复/装满三类不变量；41 球 20 万轮每球频率偏差 < 0.01 且 1 号 < 0.30；n=1..60 各 300 个置换与染色数环对拍；恒等/单环/两环定值；<code>maxCircle</code> 原地破坏性；置换生成器 100 次排序校验；<code>(100,50)</code>、<code>(2,1)</code>、<code>(4,2)</code>、<code>(1,1)</code>、<code>t≥n</code> 交叉验证；<code>escape2(1e6,5e5) ≈ 0.3068535</code> 与单调性。</li><li>待核实：旧稿「适用范围」行末写的是「快速幂、逆元容斥、KMP、AC 自动机、Manacher、字符串哈希」，与本集内容不符（疑似从别的集复制），本次按实际 7 个问题改写，档位 <code>B · 蓝桥 A 组省赛·国赛 / 研究生组</code> 未动。</li><li>本集 5 个纯聊题无代码可跑，自测只做手推验算，已标「建议自测」。</li></ul>
+</details>
+</div></div></body></html>

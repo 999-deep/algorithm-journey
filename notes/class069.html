@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>069【必备】从递归入手三维动态规划</title><style>:root{--bg:#fff;--fg:#1f2329;--mut:#8a939f;--line:#e4e7ec;--acc:#2f5bea}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f9;color:var(--fg);font:15px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.w{max-width:880px;margin:0 auto;background:var(--bg);padding:30px 34px 70px;min-height:100vh}
+nav{display:flex;gap:16px;font-size:13px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:22px;flex-wrap:wrap}
+nav a{color:var(--acc);text-decoration:none}
+nav a:hover{text-decoration:underline}
+h1{font-size:25px;margin:0 0 8px;line-height:1.4}
+h2{font-size:19px;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:20px 0 8px}
+h4{font-size:15px;margin:16px 0 6px}
+p{margin:8px 0}
+blockquote{margin:12px 0;padding:8px 16px;border-left:3px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:0 8px 8px 0}
+blockquote p{margin:4px 0}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:3px 0}
+code{background:#f1f3f6;border-radius:4px;padding:1px 5px;font-size:13px;font-family:Consolas,"Cascadia Code",monospace}
+pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0;font-size:13px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+th{background:#f8fafc}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--acc)}
+</style><link rel="stylesheet" href="../assets/katex/katex.min.css"></head><body><div class="w"><nav><a href="../路线.html#l069">← 学习路线</a> <a href="class068.html">← 上一集</a> <a href="class070.html">下一集 →</a></nav><div class="content">
+<h2>069【必备】从递归入手三维动态规划</h2>
+<blockquote><p>视频：<a href="https://www.bilibili.com/video/BV1gM41197rM">算法讲解069（B站 · 左程云）</a></p></blockquote>
+<blockquote><p><strong>适用范围</strong>：A · 考研机试 / 蓝桥 B 组省赛 — 一维到三维 DP、子数组累加和、LIS、背包，机试核心</p></blockquote>
+<p><strong>本集解决什么</strong>：三维状态从哪来、又怎么压回二维。三条常见来源各给一题：① 两个费用维度 + 物品维度（多维费用背包）；② 棋盘位置 <code>(i, j)</code> + 剩余步数 <code>k</code>；③ 两个串上的起点 + 长度（扰乱字符串，四个参数砍成三个）。</p>
+<p><strong>先学什么</strong>：PPT 第 1 页原话：「讲解068-从递归入手二维动态规划」，对应 <a href="../notes/class068.html">068 见识更多二维动态规划题目</a>。同页写的三条线：「从递归到三维动态规划，包含多维费用背包」「严格位置依赖的三维动态规划」「三维动态规划的空间压缩」，末尾提醒「多维费用背包问题就是很普通的动态规划」，以及背包 dp 会在后面的课程里专门汇总。</p>
+<h3>题目目录</h3>
+<ul><li><a href="#p1">一和零（LeetCode 474，多维费用背包）</a></li><li><a href="#p2">盈利计划（LeetCode 879，多维费用背包）</a></li><li><a href="#p3">骑士在棋盘上的概率（LeetCode 688）</a></li><li><a href="#p4">矩阵中和能被 K 整除的路径（LeetCode 2435）</a></li><li><a href="#p5">扰乱字符串（LeetCode 87）</a></li></ul>
+<p><strong>文件索引</strong></p>
+<table><thead><tr><th>文件</th><th>原题</th><th>模式</th></tr></thead><tbody><tr><td>Code01_OnesAndZeroes.cpp</td><td><a href="https://leetcode.cn/problems/ones-and-zeroes/">LeetCode 474</a></td><td>LeetCode 接口，<code>findMaxForm1..4</code></td></tr><tr><td>Code02_ProfitableSchemes.cpp</td><td><a href="https://leetcode.cn/problems/profitable-schemes/">LeetCode 879</a></td><td>LeetCode 接口，<code>profitableSchemes1..3</code></td></tr><tr><td>Code03_KnightProbabilityInChessboard.cpp</td><td><a href="https://leetcode.cn/problems/knight-probability-in-chessboard/">LeetCode 688</a></td><td>LeetCode 接口，<code>knightProbability</code></td></tr><tr><td>Code04_PathsDivisibleByK.cpp</td><td><a href="https://leetcode.cn/problems/paths-in-matrix-whose-sum-is-divisible-by-k/">LeetCode 2435</a></td><td>LeetCode 接口，<code>numberOfPaths1..3</code></td></tr><tr><td>Code05_ScrambleString.cpp</td><td><a href="https://leetcode.cn/problems/scramble-string/">LeetCode 87</a></td><td>LeetCode 接口，<code>isScramble1..4</code></td></tr><tr><td>tests.cpp</td><td>—</td><td><code>#define NO_MAIN</code> 后 include 全部</td></tr></tbody></table>
+<hr>
+<span id="problem-code01_onesandzeroes" aria-hidden="true"></span><h3 id="p1">一、Code01：一和零（多维费用背包）</h3>
+<p><strong>关键观察</strong>：每个字符串是一件物品，费用是二维的（0 的个数、1 的个数），价值恒为 1。所以它就是 0/1 背包多一个费用维，没有新东西；三维表里的 <code>i</code> 也只是「物品进度」这一维。</p>
+<p><strong>递归定义</strong>：<code>f(i, z, o)</code> = 从 <code>strs[i..]</code> 里自由选，0 的额度还剩 <code>z</code>、1 的额度还剩 <code>o</code>，最多能选几个。<code>i == len</code> 返回 0；每个字符串二选一：不要（<code>f(i+1, z, o)</code>）、要（<code>strs[i]</code> 的 0/1 计数放得下时 <code>1 + f(i+1, z-zeros, o-ones)</code>）。</p>
+<p><strong>三维表</strong>：<code>dp[i][z][o]</code> 从 <code>i = len-1</code> 倒着填，<code>dp[i]</code> 只用 <code>dp[i+1]</code>，于是：</p>
+<pre><code>dp[i][z][o] = max(dp[i+1][z][o],
+                  (zeros &lt;= z &amp;&amp; ones &lt;= o) ? 1 + dp[i+1][z-zeros][o-ones] : 0);</code></pre>
+<p><strong>关键一步</strong>（把物品维压掉）：表只依赖下一层，<code>dp[i]</code> 可以原地当 <code>dp[i+1]</code> 用，二维表 <code>(z, o)</code> 逐字符串更新。<strong>两层循环都必须倒序</strong>：</p>
+<pre><code>for (const string&amp; s : strs) {
+    zerosAndOnes(s);
+    for (int z = m; z &gt;= zeros; z--)
+        for (int o = n; o &gt;= ones; o--)
+            dp[z][o] = max(dp[z][o], 1 + dp[z - zeros][o - ones]);
+}</code></pre>
+<p>倒序是因为要用 <code>(z-zeros, o-ones)</code> 这个<strong>同一字符串还没被选中过</strong>的旧值。改成正序就成了完全背包——同一个字符串能被反复选，答案偏大。</p>
+<p><strong>为什么叫「多维费用背包」</strong>：每个字符串是一件物品，费用是二维的（0 的个数、1 的个数），价值恒为 1，求「费用不超过 <code>(m, n)</code> 时最多装几件」。它就是 0/1 背包多一个费用维度，没有新东西。</p>
+<p><strong>四个版本的关系</strong>：<code>findMaxForm1</code> 纯递归（指数级，只用来验）、<code>findMaxForm2</code> 加记忆化、<code>findMaxForm3</code> 严格表（<code>len+1</code> 层）、<code>findMaxForm4</code> 压缩成二维。四版结果必须一致，tests 就是这么对的。</p>
+<p><strong>边界与易错</strong>：<code>strs</code> 为空时 Java 能开 <code>int[0][m+1][n+1]</code> 直接进递归，C++ 用 <code>vector</code> 同样安全（源码里补了 <code>len == 0</code> 的短路，省掉空表构造）；<code>zeros &gt; z</code> 时内层循环直接不跑，不用特判。</p>
+<p><strong>自测</strong>：LeetCode 样例 <code>[&quot;10&quot;,&quot;0001&quot;,&quot;111001&quot;,&quot;1&quot;,&quot;0&quot;]</code>、<code>m=5,n=3</code> → <code>4</code>（本次已运行，输出 4）；<code>[&quot;10&quot;,&quot;0&quot;,&quot;1&quot;]</code>、<code>1,1</code> → <code>2</code>（tests 断言）。tests 另有 400 组随机对拍 + 600 个 <code>&quot;1&quot;</code> + 600 个 <code>&quot;0&quot;</code> + 600 个长 100 随机串（<code>m=n=100</code>，LeetCode 上限）四版互验。</p>
+<p><strong>复杂度</strong>：<code>O(len·m·n)</code> 时间；空间 <code>O(len·m·n)</code> → <code>O(m·n)</code>。</p>
+<hr>
+<span id="problem-code02_profitableschemes" aria-hidden="true"></span><h3 id="p2">二、Code02：盈利计划（多维费用背包）</h3>
+<p><strong>关键观察</strong>：要求是「至少 <code>minProfit</code>」，直接记累计利润维度会无限大；改成记「<strong>还差多少</strong>」之后，一旦 <code>s ≤ 0</code> 就说明达标、超额利润可以扔掉，<code>s</code> 的取值域就被夹进 <code>[0, minProfit]</code>。</p>
+<p><strong>递归定义</strong>：<code>f(i, r, s)</code> = 从 <code>i</code> 号工作往后选，员工额度还剩 <code>r</code>、利润<strong>还差</strong> <code>s</code> 才达标，有多少种方案。</p>
+<p><strong>关键设计：把「至少」变成「还差」</strong>。要求是「至少 <code>minProfit</code>」，直接记累计利润会让维度无限大；记「还差多少」以后，一旦 <code>s ≤ 0</code> 就说明已达标，超额利润可以扔掉——递归里写成 <code>f(i+1, r-g[i], s-p[i])</code> 会让 <code>s</code> 变负，记忆化版本用 <code>max(0, s - profit[i])</code> 把它夹回 <code>[0, minProfit]</code>，于是终点的判断从 <code>s &lt;= 0</code> 变成 <code>s == 0</code>。</p>
+<p><strong>递归收尾</strong>：<code>r &lt;= 0</code> 或 <code>i == len</code> 都直接返回 <code>s == 0 ? 1 : 0</code>——注意这里的收尾依赖 <strong><code>group[i] ≥ 1</code></strong>（题意：每名员工只能做一项工作，不存在 0 人的工作），否则 <code>r</code> 递减不到 0。</p>
+<p><strong>三维表 → 二维滚动</strong>：</p>
+<pre><code>vector&lt;vector&lt;int&gt;&gt; dp(n + 1, vector&lt;int&gt;(minProfit + 1, 0));
+for (int r = 0; r &lt;= n; r++) dp[r][0] = 1;   // 用 0 项工作就达标：只有空计划 1 种
+
+for (int i = m - 1; i &gt;= 0; i--)
+    for (int r = n; r &gt;= 0; r--)
+        for (int s = minProfit; s &gt;= 0; s--) {
+            int p1 = dp[r][s];                                        // 不要工作 i
+            int p2 = group[i] &lt;= r ? dp[r - group[i]][max(0, s - profit[i])] : 0;
+            dp[r][s] = (p1 + p2) % mod;
+        }</code></pre>
+<p><code>r</code>、<code>s</code> 都倒序：<code>dp[r-g][s']</code> 必须是<strong>上一层</strong>（<code>i+1</code>）的值。正序会让同一份工作被重复计入。</p>
+<p><strong>关键一步</strong>：三维压二维靠「<code>i</code> 只依赖 <code>i+1</code>」，于是 <code>r</code> 和 <code>s</code> 两层循环都从大到小；取用 <code>dp[r-group[i]][max(0, s-profit[i])]</code> 时读到的仍是上一层，这一格就是「要这份工作」的那一支。</p>
+<p><strong>初始化为什么每行都是 1</strong>：<code>dp[r][0] = 1</code> 表示「利润额度 0、还差 0，什么都不做也算 1 种计划」。它同时是「所有计划都会经过这个底」的种子——<code>minProfit == 0</code> 时答案就是 <code>2^m</code>。</p>
+<p><strong>边界与易错</strong>：<code>p1 + p2</code> 先加再取模，别只给一半取模；<code>max(0, ...)</code> 不能省，否则 <code>s</code> 可能为负而越界；<code>n = 0</code> 时 <code>dp[0][0] = 1</code> 仍然正确（只能空计划，<code>minProfit &gt; 0</code> 时为 0）。</p>
+<p><strong>自测</strong>：<code>n=10, minProfit=5, group=[2,3,5], profit=[6,7,8]</code> → <code>7</code>（本次已运行，输出 7）；<code>n=5, minProfit=3, group=[2,2], profit=[2,3]</code> → <code>2</code>（tests 断言）。tests 用 300 组 <code>2^m</code> 枚举（<code>m ≤ 12</code>）三版对拍。</p>
+<p><strong>复杂度</strong>：<code>O(m·n·minProfit)</code> 时间、<code>O(n·minProfit)</code> 空间。</p>
+<hr>
+<span id="problem-code03_knightprobabilityinchessboard" aria-hidden="true"></span><h3 id="p3">三、Code03：骑士在棋盘上的概率（LeetCode 688）</h3>
+<p><strong>关键观察</strong>：这是本集唯一一道用 <code>double</code> 当 DP 值的题，也是唯一一道「标记值」要挑的题——概率恒 <code>≥ 0</code>，所以拿 <code>-1.0</code> 当「没算过」不会和真实值撞车。</p>
+<p><strong>定义</strong>：<code>f(i, j, k)</code> = 从 <code>(i, j)</code> 出发、还要走 <code>k</code> 步，最后仍留在棋盘上的概率。</p>
+<p><strong>边界</strong>：<code>(i, j)</code> 越界直接返回 <code>0</code>；<code>k == 0</code> 返回 <code>1</code>——两步顺序不能反，先判越界再判 <code>k</code>。</p>
+<p><strong>转移</strong>：8 个方向各占 <code>1/8</code>，所有方向都往下递归 <code>k-1</code>：</p>
+<pre><code>ans = 0;
+ans += f(i-2, j+1, k-1) / 8;
+ans += f(i-1, j+2, k-1) / 8;
+ans += f(i+1, j+2, k-1) / 8;
+ans += f(i+2, j+1, k-1) / 8;
+ans += f(i+2, j-1, k-1) / 8;
+ans += f(i+1, j-2, k-1) / 8;
+ans += f(i-1, j-2, k-1) / 8;
+ans += f(i-2, j-1, k-1) / 8;</code></pre>
+<p><strong>关键一步</strong>：8 个方向各占 <code>1/8</code>，每个方向都往下递归 <code>k-1</code>、概率累加；而两个终止条件的<strong>判断顺序不能反</strong>——先判越界返回 <code>0</code>，再判 <code>k == 0</code> 返回 <code>1</code>，写在源码里就是这两行的先后。</p>
+<p><strong>记忆化</strong>：<code>dp[i][j][k]</code> 用 <code>double</code>，初值 <code>-1.0</code> 当「没算过」的标记——概率恒 <code>≥ 0</code>，所以 <code>-1</code> 不会和真实值撞车。这是本集唯一一个用浮点数当 DP 值的题，也是唯一一个「标记值」需要挑的题。</p>
+<p><strong>三维能不能压</strong>：<code>k</code> 只依赖 <code>k-1</code>，理论上前滚成两层 <code>n × n</code> 就够。源码没压（课程这里只给记忆化），但同层内 <code>k</code> 是严格递减的，所以连「严格位置依赖」都算不上——它其实是「层数依赖」。</p>
+<p><strong>正向写法为什么也行</strong>：把 <code>dp[k][i][j]</code> 定义成「走 <code>k</code> 步后落在 <code>(i,j)</code> 的概率」，从起点 1 开始往外推，每步除以 8。tests 里的 <code>forwardKnight</code> 就是拿来做独立对拍的第二个实现；两种写法方向相反、结果一致。</p>
+<p><strong>边界与易错</strong>：越界返回 0 而不是提前 return 掉整个状态；<code>n = 1, k ≥ 1</code> 必为 0（第一步就出界）；<code>k = 0</code> 任何起点都是 1。</p>
+<p><strong>自测</strong>：<code>(n=3, k=2, row=0, col=0)</code> → <code>0.0625</code>（本次已运行，输出 <code>0.0625000000</code>）；<code>(1,0,0,0)</code> → <code>1</code>、<code>(1,1,0,0)</code> → <code>0</code>（tests 断言）。tests 另有 120 组枚举 <code>8^k</code> 暴力对拍 + <code>n=25,k=100</code>（LeetCode 上限）与正向 DP 互验 + <code>n=8,k=0</code> 全格检查。</p>
+<p><strong>复杂度</strong>：<code>O(n²·k·8)</code> 时间、<code>O(n²·k)</code> 空间。</p>
+<hr>
+<span id="problem-code04_pathsdivisiblebyk" aria-hidden="true"></span><h3 id="p4">四、Code04：矩阵中和能被 K 整除的路径（LeetCode 2435）</h3>
+<p><strong>关键观察</strong>：这题的状态是 <code>(行, 列, 余数)</code> 三维——路径和本身不进状态，进状态的只有它 <code>% k</code> 的余数，于是「整除计数」变成「余数能不能一路凑下去」；<code>r</code> 取的是「还差多少」的口径，所以转移是减法。</p>
+<p><strong>定义</strong>：<code>dp[i][j][r]</code> = 从 <code>(i,j)</code> 走到右下角、路径和（<strong>含当前格</strong>）<code>% k == r</code> 的路径数。<code>r</code> 是「还需要凑出来的余数」——把取模的余数直接做成状态维，是把「整除」类计数问题标准化的做法。</p>
+<p><strong>转移</strong>：当前格贡献 <code>grid[i][j]</code>，往下要凑的余数就变成 <code>need = (r - grid[i][j]) mod k</code>：</p>
+<pre><code>need = (k + r - grid[i][j] % k) % k;
+dp[i][j][r] = dp[i+1][j][need] + dp[i][j+1][need];</code></pre>
+<p><strong>关键一步</strong>：填表从右下角往回退——先钉死终点那一格，再单独填最后一行和最后一列（这两趟互不依赖、顺序随意），最后双层倒序填中间。顺序错了就会读到还没算的格子。</p>
+<p><strong>表的方向</strong>：从右下角往回填。先 <code>dp[n-1][m-1][grid[n-1][m-1] % k] = 1</code>，再单独填最后一列（<code>i</code> 从 <code>n-2</code> 往上）和最后一行（<code>j</code> 从 <code>m-2</code> 往左）——这两趟互不依赖，顺序随意——最后双层倒序填中间。顺序错了会读到还没算的格子。</p>
+<p><strong>为什么这维 <code>r</code> 压不掉</strong>：<code>k</code> 维和位置无关，但每格都要按 <code>r</code> 查表，<code>O(n·m·k)</code> 的空间里 <code>r</code> 是「有效载荷」，只能压 <code>i</code> 或 <code>j</code>（滚动行），源码没压。</p>
+<p><strong>边界与易错</strong>：<code>(k + r - grid[i][j] % k) % k</code> 里的 <code>+k</code> 是防负数的（本题 <code>grid</code> 非负，但公式要按通用写）；<code>k = 1</code> 时所有路径都算，答案就是组合数 <code>C(n+m-2, n-1)</code>；单行/单列时只有一条路径。</p>
+<p><strong>自测</strong>：例 1 <code>[[5,2,4],[3,0,5],[0,7,2]]</code>、<code>k=3</code> → <code>2</code>（本次已运行，输出 2）；<code>[[0,0]]</code>、<code>k=5</code> → <code>1</code>。tests 用 300 组小棋盘 DFS 枚举全路径对拍，另加 200×100 全 1（和恒为 299 = 13×23，<code>k=13</code> 时答案须等于 <code>C(298,199) mod 1e9+7</code>，<code>k=2</code> 时为 0）与 1×500 单行。</p>
+<p><strong>复杂度</strong>：<code>O(n·m·k)</code> 时间、空间同阶。</p>
+<hr>
+<span id="problem-code05_scramblestring" aria-hidden="true"></span><h3 id="p5">五、Code05：扰乱字符串（LeetCode 87）</h3>
+<p><strong>关键观察</strong>：<code>f(l1, r1, l2, r2)</code> 四个参数里有一份冗余——两段长度必须相等，<code>r1-l1 == r2-l2</code>，所以砍成 <code>f(l1, l2, len)</code> 就够；三维状态 <code>dp[l1][l2][len]</code> 正是这么来的。</p>
+<p><strong>先把参数砍掉一个</strong>：<code>f(l1, r1, l2, r2)</code> 有四个参数，但两段长度必须相等，<code>r1-l1 == r2-l2</code>，于是换成 <code>f(l1, l2, len)</code>——只看起点和长度。这是本集「参数冗余」的第一刀，也是三维状态 <code>dp[l1][l2][len]</code> 能成立的原因。</p>
+<p><strong>递归</strong>：在 <code>k = 1..len-1</code> 处切开，<code>s1</code> 的左段长度 <code>k</code>：</p>
+<ul><li><strong>不交换</strong>：<code>s2</code> 也取前 <code>k</code> 个与后 <code>len-k</code> 个，两段分别判；</li><li><strong>交换</strong>：<code>s1</code> 的 <code>k</code> 个对上 <code>s2</code> 的<strong>后</strong> <code>k</code> 个（<code>l2+len-k</code> 起），<code>s1</code> 的后 <code>len-k</code> 个对上 <code>s2</code> 的前 <code>len-k</code> 个。</li></ul>
+<p>任一种切法两段都成立就返回 <code>true</code>；<code>len == 1</code> 比字符。</p>
+<p><strong>记忆化的三态坑</strong>：<code>dp[l1][l2][len]</code> 用 <code>int</code>，<code>0</code> = 没算过、<code>1</code> = true、<code>-1</code> = false。如果直接用 <code>bool</code> 数组，就分不清「没算过」和「算过、结果是 false」，记忆化会退化成无限递归（或把 <code>false</code> 当成未访问反复重算）。</p>
+<p><strong>关键一步</strong>：记忆化表必须用 <code>int</code> 存<strong>三态</strong>——<code>0</code> 没算过、<code>1</code> true、<code>-1</code> false。判断「这个状态算过没有」看的是 <code>!= 0</code>，而不是真值本身；这一条要是写成 <code>bool</code>，记忆化就整个失效。</p>
+<p><strong>严格表</strong>：<code>len</code> 从 1 递推到 <code>n</code>。<code>len = 1</code> 层先把所有 <code>l1, l2</code> 填成字符相等；之后每层的下标范围是 <code>l1, l2 ≤ n - len</code>——<strong>这个边界是严格表最容易写错的地方</strong>，<code>dp[l1+k][...]</code> 必须落在已填好的短长度层里。</p>
+<p><strong>边界与易错</strong>：交换分支的下标是 <code>j = l2 + len - 1</code> 往左走，别写成 <code>l2 + len - k</code>；两段长度加起来必须正好 <code>len</code>；字符数不同的两个串必然 <code>false</code>（tests 用它构造反例）；严格表里每层的下标范围是 <code>l1, l2 ≤ n - len</code>，越界就会读到还没填的层。</p>
+<p><strong>自测</strong>：<code>great</code> / <code>rgeat</code> → <code>true</code>（本次已运行，输出 true）；<code>abcde</code> / <code>caebd</code> → <code>false</code>（本次已运行，输出 false）；<code>a</code>/<code>a</code> → true、<code>a</code>/<code>b</code> → false。tests 另有 200 组与「枚举全部扰乱串」对拍 + 100 组随机扰乱必 true + <code>n=30</code>（上限）随机扰乱与字符集反例。</p>
+<p><strong>复杂度</strong>：记忆化约 <code>O(n⁴)</code>（<code>O(n³)</code> 状态 × <code>O(n)</code> 切点），<code>n ≤ 30</code> 完全够用。</p>
+<hr>
+<h3>Java 与 C++ 的差异（只列会影响写错的）</h3>
+<table><thead><tr><th>点</th><th>说明</th></tr></thead><tbody><tr><td>类内静态变量</td><td>Java 的 <code>public static int zeros, ones;</code> → <code>inline static int zeros, ones;</code>（C++17 起结构体内静态成员可以直接内联定义，不用类外再写一遍）</td></tr><tr><td>三维表的构造</td><td>Java <code>new int[len][m+1][n+1]</code> 在 <code>len == 0</code> 时也合法；C++ 的 <code>vector&lt;vector&lt;vector&lt;int&gt;&gt;&gt;</code> 同样能造空表，但 <code>Code01</code> 里补了 <code>len == 0</code> 短路，避免白造表；<code>Code02</code> 对 <code>m == 0</code> 直接返回 <code>minProfit == 0</code>，因为 <code>f2</code> 在 <code>i == 0 == size</code> 时返回 1</td></tr><tr><td><code>double</code> 记忆化</td><td>用 <code>-1.0</code> 当「未算」标记（概率恒 ≥ 0）；Java 里 <code>dp[i][j][k] != -1</code> 同一个套路，别改成 <code>-1</code> 与真实值比较的浮点写法</td></tr><tr><td>二维 bool 表</td><td><code>Code05</code> 用 <code>vector&lt;vector&lt;vector&lt;bool&gt;&gt;&gt;</code>；<code>vector&lt;bool&gt;</code> 是按位存储的特化，本集没有取 <code>&amp;</code>、也没有用 <code>auto</code> 接元素，所以没踩坑</td></tr><tr><td>字符数组</td><td>Java 的 <code>char[]</code> → <code>vector&lt;char&gt;</code>（<code>isScramble</code> 系列要频繁改下标，<code>string</code> 也能用，源码选用 <code>vector&lt;char&gt;</code> 保持与原版一致）</td></tr><tr><td>取模</td><td>本集只有 <code>Code02</code>、<code>Code04</code> 取模，<code>grid</code> 与 <code>profit</code> 都非负，<code>%</code> 不会出负数；<code>(k + r - x % k) % k</code> 是通用写法</td></tr><tr><td>输出格式</td><td>概率题用 <code>fixed &lt;&lt; setprecision(10)</code>；<code>bool</code> 题按题目要求打印 <code>true</code> / <code>false</code>，别直接 <code>cout &lt;&lt; bool</code> 打成 <code>1</code> / <code>0</code></td></tr><tr><td>递归深度</td><td><code>Code05</code> 递归深度 <code>O(n)</code>、<code>n ≤ 30</code>；<code>Code03</code> 深度 <code>k ≤ 100</code>。都不需要大栈，<code>tests.cpp</code> 加 <code>-Wl,--stack,268435456</code> 只是统一习惯</td></tr></tbody></table>
+<details>
+<summary>编译、自测与验证记录（点开）</summary>
+<ul><li>编译：5 个实现文件 + <code>tests.cpp</code>，<code>g++ -std=c++17 -O2 -Wall</code>，全部 0 error、0 warning；<code>tests.cpp</code> 额外加 <code>-Wl,--stack,268435456</code>。</li><li>demo main 本次实跑（<code>cmd /c &quot;exe &lt; in.txt&quot;</code>）：</li></ul>
+<p>  - Code01 输入 <code>5 / 10 0001 111001 1 0 / 5 3</code> → <code>4</code></p>
+<p>  - Code02 输入 <code>10 5 3 / 2 3 5 / 6 7 8</code> → <code>7</code></p>
+<p>  - Code03 输入 <code>3 2 0 0</code> → <code>0.0625000000</code></p>
+<p>  - Code04 输入 <code>3 3 3</code> 加样例矩阵 → <code>2</code></p>
+<p>  - Code05 输入 <code>great rgeat</code> → <code>true</code>；<code>abcde caebd</code> → <code>false</code></p>
+<ul><li><code>tests.cpp</code> 本次实跑：五个 <code>testCodeXX()</code> 全过，最后输出 <code>all pass</code>，退出码 0。注意 tests 的失败方式是 <code>std::exit(1)</code> 并打印 <code>Code0X ... fail</code>，跑完只打一行 <code>all pass</code>，不打断言条数。分组：</li></ul>
+<p>  - Code01：LeetCode 两个样例 + 400 组随机（<code>len ≤ 10, m,n ≤ 6</code>）四版 + 暴力对拍；600 个 <code>&quot;1&quot;</code>、600 个 <code>&quot;0&quot;</code>（<code>m=n=100</code> 期望 100）；600 个长 100 随机串互验；</p>
+<p>  - Code02：两个样例 + 300 组 <code>2^m</code> 枚举（<code>m ≤ 12</code>，<code>group[i] ∈ [1,6]</code>，<code>profit[i] ∈ [0,6]</code>）三版对拍；</p>
+<p>  - Code03：三个样例 + 120 组 <code>8^k</code> 枚举暴力对拍 + <code>n=25,k=100</code> 与正向 DP 互验 + <code>n=8,k=0</code> 全格为 1；</p>
+<p>  - Code04：两个样例 + 300 组 DFS 枚举对拍 + <code>200×100</code> 全 1 与 <code>C(298,199)</code> 对拍（<code>k=13</code>）/<code>k=2</code> 为 0 + 1×500 单行；</p>
+<p>  - Code05：三个样例 + 200 组与「枚举全部扰乱串」对拍 + 100 组随机扰乱必 true + <code>n=30</code> 上限随机扰乱 + 字符数量不同必 false。</p>
+<ul><li>待核实：<code>Code02</code> 的 <code>r &lt;= 0</code> 收尾依赖题面约束 <code>group[i] ≥ 1</code>（tests 里专门注释了这一点并只生成 <code>group[i] ∈ [1,6]</code>）；若将来遇到 <code>group[i] == 0</code> 的数据，<code>f1/f2</code> 的收尾会漏计，需要改判 <code>i == len</code> 优先。</li><li>待核实：<code>Code03</code> 只给了记忆化（三维 <code>n²·(k+1)</code> 的 <code>double</code>），按 <code>k</code> 分层可以滚成两层 <code>n × n</code>，源码与课程都没做，属于可留的优化点。</li><li>待核实：LeetCode 题号沿用源码注释（474 / 879 / 688 / 2435 / 87），本次没有逐个打开页面核对题面。</li></ul>
+</details>
+</div></div></body></html>

@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>206【挺难】K-D 树的删除操作、树套树、优化建图</title><style>:root{--bg:#fff;--fg:#1f2329;--mut:#8a939f;--line:#e4e7ec;--acc:#2f5bea}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f9;color:var(--fg);font:15px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.w{max-width:880px;margin:0 auto;background:var(--bg);padding:30px 34px 70px;min-height:100vh}
+nav{display:flex;gap:16px;font-size:13px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:22px;flex-wrap:wrap}
+nav a{color:var(--acc);text-decoration:none}
+nav a:hover{text-decoration:underline}
+h1{font-size:25px;margin:0 0 8px;line-height:1.4}
+h2{font-size:19px;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:20px 0 8px}
+h4{font-size:15px;margin:16px 0 6px}
+p{margin:8px 0}
+blockquote{margin:12px 0;padding:8px 16px;border-left:3px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:0 8px 8px 0}
+blockquote p{margin:4px 0}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:3px 0}
+code{background:#f1f3f6;border-radius:4px;padding:1px 5px;font-size:13px;font-family:Consolas,"Cascadia Code",monospace}
+pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0;font-size:13px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+th{background:#f8fafc}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--acc)}
+</style><link rel="stylesheet" href="../assets/katex/katex.min.css"></head><body><div class="w"><nav><a href="../路线.html#l206">← 学习路线</a> <a href="class205.html">← 上一集</a> <a href="class207.html">下一集 →</a></nav><div class="content">
+<h2>206【挺难】K-D 树的删除操作、树套树、优化建图</h2>
+<blockquote><p>视频：<a href="https://www.bilibili.com/video/BV1TXeu6tEtW">算法讲解206（B站 · 左程云）</a></p></blockquote>
+<blockquote><p><strong>适用范围</strong>：C · ACM 省选 / 金牌 —— 算法竞赛高级专题，ACM 金牌/省选，对机试和蓝桥没有加成</p></blockquote>
+<p><strong>本集解决什么</strong>：把 K-D 树从「离线建树 + 矩形查询」推到实战里最难的四种形态——<strong>带删除</strong>（射击场）、<strong>带修改</strong>（摄像头）、<strong>当树状数组 / 线段树的内层树</strong>（四维偏序、矩形第 k 大），以及一个完全不同的用法：<strong>借 K-D 树的树形结构优化建图</strong>（弹跳）。套路是统一的：每个子树维护包围盒和一份聚合信息（编号最小值 / 最大 dp / 点数），查询靠包围盒剪枝，整块被包含时直接取聚合值。</p>
+<p><strong>先学什么</strong>：PPT 前置知识原话：<code>讲解064 - dijkstra算法</code>、<code>讲解109 - 树状数组</code>、<code>讲解114 - 开点线段树</code>、<code>讲解150 - 替罪羊树</code>、<code>讲解160 - 树套树</code>、<code>讲解195 - 优化建图</code>、<code>讲解205 - K-D树的原理、代码、常见题目</code>。</p>
+<p>对应前置课：<a href="../notes/class064.html">064 Dijkstra</a>、<a href="../notes/class109.html">109 树状数组</a>、<a href="../notes/class114.html">114 开点线段树</a>、<a href="../notes/class150.html">150 替罪羊树</a>、<a href="../notes/class160.html">160 树套树</a>、<a href="../notes/class195.html">195 优化建图</a>、<a href="../notes/class205.html">205 K-D 树</a>。</p>
+<h3>题目目录</h3>
+<ul><li><a href="#p1">Code01：射击场（CF44G）</a></li><li><a href="#p2">Code02：摄像头的修改和查询（P11716）</a></li><li><a href="#p3">Code03：四维偏序最长链（P3769）</a></li><li><a href="#p4">Code04：崂山白花蛇草水（LOJ 6016 / P4848）</a></li><li><a href="#p5">Code05：弹跳（P5471）</a></li></ul>
+<p><strong>文件</strong>：</p>
+<table><thead><tr><th>题目</th><th>平台 / 题号</th><th>C++ 文件</th><th>输入输出</th></tr></thead><tbody><tr><td>射击场</td><td>CF44G（洛谷）</td><td>Code01_ShootingGallery1.cpp、Code01_ShootingGallery2.cpp</td><td><code>n</code>；<code>n</code> 行 <code>l r d u z</code>；<code>m</code>；<code>m</code> 行 <code>x y</code>；输出每发子弹命中的靶号，没中输出 0</td></tr><tr><td>摄像头</td><td>洛谷 P11716</td><td>Code02_CameraRelocationAndQueries1.cpp、Code02_CameraRelocationAndQueries2.cpp</td><td><code>n m a b</code>；<code>n</code> 行坐标；<code>m</code> 行操作，参数用上一问答案加密</td></tr><tr><td>四维偏序</td><td>洛谷 P3769</td><td>Code03_4DPartialOrder1.cpp、Code03_4DPartialOrder2.cpp</td><td><code>n</code>；<code>n</code> 行 <code>a b c d</code>；输出最长链长度</td></tr><tr><td>崂山白花蛇草水</td><td>LOJ 6016 / 洛谷 P4848</td><td>Code04_LaoshanBaihua1.cpp、Code04_LaoshanBaihua2.cpp</td><td><code>n q</code>；<code>1 a b v</code> 加点、<code>2 a b c d k</code> 查矩形第 k 大；参数全 <code>^ lastAns</code></td></tr><tr><td>弹跳</td><td>洛谷 P5471</td><td>Code05_Jump1.cpp、Code05_Jump2.cpp</td><td><code>n m w h</code>；<code>n</code> 行坐标；<code>m</code> 行 <code>p t l r d u</code></td></tr></tbody></table>
+<p>另有 tests.cpp：把五个 <code>_1</code> 实现和暴力对拍，<code>all pass</code>。</p>
+<hr>
+<span id="problem-code01_shootinggallery1" aria-hidden="true"></span><h3 id="p1">一、Code01：射击场（CF44G）</h3>
+<p><strong>题目</strong>：有 <code>n</code> 个靶子，第 i 个是矩形 <code>[l,r]×[d,u]</code>、深度 <code>z</code>；有 <code>m</code> 发子弹，每发是一个坐标 <code>(x,y)</code>。子弹沿深度方向飞，<strong>命中 z 最小（离镜头最近）的、还活着的、包含它的靶子</strong>，命中后该靶子消失。按输入顺序输出每发子弹命中的靶号，没命中输出 <code>0</code>。</p>
+<p><strong>关键观察</strong>：这题最自然的想法是「把子弹挂到靶子上」，但靶子是矩形，子弹是点，只能反过来做——<strong>在子弹集合上建 K-D 树</strong>，按 <code>z</code> 从小到大处理靶子，每次问「这个矩形里编号最小的活子弹是谁」。编号最小很重要：靶子先被处理，就说明它更近，谁先抢到子弹谁赢。于是问题变成二维矩形里的<strong>动态最小值 + 删除</strong>。</p>
+<p><strong>状态与不变量</strong>：</p>
+<ul><li><code>alive[i]</code> 标记子弹是否还在；<code>aliveSiz[i]</code> 是子树里活子弹个数（<strong>不是</strong>总结点数）。</li><li><code>idmin[i]</code> 是子树里活子弹的最小编号，空树为 <code>INF</code>。</li><li>删除只在叶子路径上把 <code>alive</code> 置 false，再 <code>maintain</code> 上去；不真正摘除节点。</li><li>平衡判据用 <code>aliveSiz</code>：<code>ALPHA * aliveSiz[i] &gt;= max(aliveSiz[ls], aliveSiz[rs])</code>，<code>ALPHA = 0.7</code>。失衡时从 <code>top</code> 子树收集<strong>活节点</strong>重建，死节点直接丢弃。</li></ul>
+<p><strong>关键一步</strong>：查询时先看聚合值再决定走不走：</p>
+<pre><code>if (i == 0 || aliveSiz[i] == 0 || idmin[i] &gt;= bullet) return;   // 已有更小答案，整棵剪掉
+if (xmax[i] &lt; ql || qr &lt; xmin[i] || ymax[i] &lt; qd || qu &lt; ymin[i]) return;
+if (ql &lt;= xmin[i] &amp;&amp; xmax[i] &lt;= qr &amp;&amp; qd &lt;= ymin[i] &amp;&amp; ymax[i] &lt;= qu) {
+    bullet = min(bullet, idmin[i]);   // 整块被包含，一次拿完
+    return;
+}
+if (alive[i] &amp;&amp; ql &lt;= x[i] &amp;&amp; x[i] &lt;= qr &amp;&amp; qd &lt;= y[i] &amp;&amp; y[i] &lt;= qu)
+    bullet = min(bullet, i);</code></pre>
+<p><strong>为什么按这几版演进</strong>：</p>
+<ul><li><code>Code01_ShootingGallery1</code>：手写 <code>partition + randSelect</code> 选中间点建树，靶子用 <code>qsort</code> 按 <code>(z, 编号)</code> 排，等价于 Java 的「按 z 稳定排序」。</li><li><code>Code01_ShootingGallery2</code>：建树换成 <code>std::nth_element</code>，代码短一截，平均复杂度同样是线性选择；但 <code>std::sort</code> 的比较器 <code>ZCmp</code> <strong>只比 z</strong>，<code>z</code> 相同的靶子先后顺序不再有保证，见下面的待核实。</li></ul>
+<p><strong>边界与易错</strong>：</p>
+<ul><li><code>idmin[0]</code> 必须置 <code>INF</code>，<code>aliveSiz[0] = 0</code>，否则空树的聚合值会把答案压成 0。</li><li>查询里的 <code>idmin[i] &gt;= bullet</code> 是<strong>必要剪枝</strong>，去掉它答案仍对，但会被卡成暴力。</li><li><code>maintain</code> 里先算 <code>siz/aliveSiz</code> 再算包围盒，包围盒要用 <code>min(x[i], min(xmin[l], xmin[r]))</code> 的写法；<code>x[0] = y[0] = 0</code> 不能参与。</li><li>删除后必须 <code>rebuild()</code>，否则反复删同一侧会让树退化成链。</li><li>输出按<strong>子弹</strong>顺序，不是命中顺序；<code>ans</code> 数组初值 0。</li><li><code>z</code> 相同的两个靶子若矩形有交，谁先处理会改变某发子弹的归属；题面是否保证 <code>z</code> 互不相同待核实。<code>_1</code> 用 <code>(z,编号)</code> 保证稳定，<code>_2</code> 不保证，两版在这种数据上可能给出不同答案（两者各自都符合「同一深度谁先打」的未定义约定）。</li></ul>
+<p><strong>自测</strong>：两个靶子矩形完全相同 <code>[0,2]×[0,2]</code>，<code>z</code> 分别为 5、1，一发子弹 <code>(1,1)</code>：</p>
+<pre><code>2
+0 2 0 2 5
+0 2 0 2 1
+1
+1 1</code></pre>
+<p>预期 <code>2</code>。本次已运行，两版都输出 <code>2</code>；如果按 <code>z</code> 从大到小处理会输出 <code>1</code>，这条能抓住深度顺序写反。</p>
+<p><strong>复杂度</strong>：建树 O(m log m)（随机选择第 k 小是期望线性，但逐层是 O(m log m)）；每个靶子一次矩形最小值查询，期望 O(√m)；每次删除后的重构均摊 O(log m)。总 O(n√m + m log m)，空间 O(m)。</p>
+<hr>
+<span id="problem-code02_camerarelocationandqueries1" aria-hidden="true"></span><h3 id="p2">二、Code02：摄像头的修改和查询（P11716）</h3>
+<p><strong>题目</strong>：三维空间里有 <code>n</code> 个摄像头，<code>m</code> 次操作：<code>0 id x y z</code> 把 <code>id</code> 号摄像头挪到 <code>(x,y,z)</code>；<code>1 x y z r</code> 查询<strong>到 <code>(x,y,z)</code> 距离恰为 <code>r</code> 的球面</strong>上的那个摄像头，输出编号。所有参数都按上一问答案 <code>lastAns</code> 加密，<code>lastAns</code> 初值 <code>0.1</code>，加密函数 <code>f(x)=a*x-b*sin(x)</code>。</p>
+<p><strong>关键观察</strong>：球面查询不是「半径 r 的球内」，而是<strong>距离落在 <code>[r-ε, r+ε]</code> 的一层壳</strong>。K-D 树剪枝要同时用两个量：球心到包围盒的<strong>最近距离</strong>和<strong>最远距离</strong>，<code>mindist &gt; high</code> 或 <code>maxdist &lt; low</code> 才整棵剪掉。因为题目保证答案唯一，找到一个就可以一路返回，不用把整棵树搜完。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>double low = max(0.0, qr - EPS); low = low * low;
+double high = qr + EPS;          high = high * high;
+// 剪枝：整个包围盒都在壳外
+if (mindist(qx,qy,qz,i) &gt; high || maxdist(qx,qy,qz,i) &lt; low) return 0;
+// 命中就返回，不再看另一侧
+int ans = query(..., ls[i]);
+return ans != 0 ? ans : query(..., rs[i]);</code></pre>
+<p>解密也不能省：<code>decode</code> 在 <code>[lastAns*l+1, lastAns*r+1]</code> 上二分 60 次，<code>f(mid) &lt;= encrypt</code> 就往右收；坐标范围 <code>[-100,100]</code>、编号 <code>[1,n]</code>、半径 <code>[0,400]</code>（三维每维差最多 200，欧氏距离 < 347）。</p>
+<p><strong>为什么按这几版演进</strong>：<code>_1</code> 用随机选择第 k 小建树；<code>_2</code> 换 <code>nth_element</code>，其余一字不差。改动只影响建树，不影响查询。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li><code>EPS = 1e-8</code>：太小会被浮点误差骗，太大可能把壳外的点也框进来。</li><li><code>low</code> 要 <code>max(0, r-EPS)</code> 再平方；不取 0 的话负半径平方又变正，逻辑就错了。</li><li><code>Math.round(x)</code> 在 Java 是 <code>floor(x+0.5)</code>，C++ 里写 <code>(int)floor(x + 0.5)</code>，直接 <code>round</code> 对负数语义不同。</li><li>移动操作是<strong>先删后加</strong>：<code>remove(cameraToKdt[camera])</code> 之后 <code>add(...)</code> 新节点，<code>cameraToKdt</code> 要同步更新；<code>kdtToCamera</code> 是反查表，两个名字别写反。</li><li>逐维轮换用 <code>(d + 1) % 3</code>，三维不能写成 <code>d ^ 1</code>。</li><li>查询的 <code>aliveSiz[i] == 0</code> 也要剪，删除后的空壳子树不该再进。</li><li>递归深度：替罪羊重构保证 O(log n)，不会爆栈。</li></ul>
+<p><strong>自测</strong>：两个摄像头 <code>(0,0,0)</code>、<code>(1,0,0)</code>，从 <code>(0,0,0)</code> 查半径 1 的球面：</p>
+<pre><code>2 1 1 0
+0 0 0
+1 0 0
+1 1 1 1 1.1</code></pre>
+<p>预期 <code>2</code>（密文 1.1 解出半径 1，壳上是 2 号）。本次已运行，两版都输出 <code>2</code>；如果把球面退化成「球内」，会输出 1，这条能抓住 <code>low</code> 没用上。</p>
+<p><strong>复杂度</strong>：建树 O(n log n)；每次操作期望 O(√n)（三维 K-D 树矩形/球壳查询的实际访问量），加 60 次二分；总 O(m√n)，空间 O(n)。</p>
+<hr>
+<span id="problem-code03_4dpartialorder1" aria-hidden="true"></span><h3 id="p3">三、Code03：四维偏序最长链（P3769）</h3>
+<p><strong>题目</strong>：给 <code>n</code> 个四元组 <code>(a,b,c,d)</code>，求最长的链，链上相邻两个满足四个维度都<strong>不超过</strong>（<code>&lt;=</code>，允许相等）。<code>n ≤ 5×10⁴</code>。</p>
+<p><strong>关键观察</strong>：四维没法直接上 K-D 树，先把第一维「拍平」：按 <code>(a,b,c,d)</code> 字典序排序，则 <code>a</code> 天然有序，且 <code>a</code> 相同的点里 <code>b</code> 也非降。剩下的三维里，<code>b</code> 用<strong>树状数组</strong>做前缀，<code>(c,d)</code> 两维交给<strong>每个树状数组节点挂一棵 K-D 树</strong>。查询「<code>b</code> 排名 ≤ rank、<code>c ≤ qc、d ≤ qd 的最大 dp」，就是树状数组的 </code>i -= lowbit` 链上每棵 K-D 树各查一次，取 max。</p>
+<p><strong>关键一步</strong>：<code>(c,d)</code> 的二维前缀最大值，靠 <code>maxdp</code> 剪枝 + 整块取用：</p>
+<pre><code>if (cmin[i] &gt; qc || dmin[i] &gt; qd) return;          // 整块在查询区域外
+if (maxdp[i] &lt;= queryAns) return;                  // 不可能更优
+if (cmax[i] &lt;= qc &amp;&amp; dmax[i] &lt;= qd) {              // 整块被包含
+    queryAns = max(queryAns, maxdp[i]); return;
+}
+if (c[i] &lt;= qc &amp;&amp; d[i] &lt;= qd) queryAns = max(queryAns, dp[i]);</code></pre>
+<p>主循环是 <code>cur = query(ranking[i], c, d) + 1; add(ranking[i], c, d, cur);</code>——<strong>先查后插</strong>，保证不会用自己更新自己。</p>
+<p><strong>为什么按这几版演进</strong>：<code>_1</code> 手写随机选择建树；<code>_2</code> 用 <code>nth_element</code>。两版的 <code>prepare()</code> 完全一样：<code>qsort</code> 四维字典序 → 取 <code>b</code> 做离散化排名，<code>b</code> 相同则按排序后的下标给不同排名（因为允许 <code>&lt;=</code>，相同 <code>b</code> 要能互相接）。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li><code>cmin[0] = dmin[0] = INF</code>、<code>cmax[0] = dmax[0] = -INF</code>、<code>maxdp[0] = 0</code>，三个哨兵缺一不可。</li><li>排序必须<strong>四维全比</strong>，只比 <code>a</code> 会让 <code>a</code> 相同、<code>b</code> 更大的点排到前面，链就接反了。</li><li><code>b</code> 的排名要在排序后按数组下标离散化，不能直接拿 <code>b</code> 的值当下标（<code>b</code> 可能是 1e9）。</li><li><code>MAXT = 500001</code> 是按 <code>n log n / 2</code> 估的节点上限，必须开全局；开在栈上直接崩。</li><li>相等元素的处理：<code>a</code> 相同也能接（题目允许 <code>&lt;=</code>），但字典序排序后同 <code>a</code> 的点按 <code>b,c,d</code> 递增，配合 <code>b</code> 的同值排名，刚好不漏。若题目改成严格小于，这套写法要重排/去重。</li><li><code>qsort</code> 比较函数返回值必须是负数/0/正数，别写 <code>bool</code>。</li></ul>
+<p><strong>自测</strong>：两个点，第二个 <code>d</code> 更小，不构成链：</p>
+<pre><code>2
+1 1 1 5
+2 1 1 1</code></pre>
+<p>预期 <code>1</code>。本次已运行，两版都输出 <code>1</code>；若查询时漏掉 <code>d</code> 维，会误判成 <code>2</code>，这条正好抓这个错。</p>
+<p><strong>复杂度</strong>：排序 O(n log n)；每个点做 O(log n) 次树状数组查询，每次在 K-D 树上期望 O(√n)，总 O(n log n √n) 的上界、实际远小于它；节点数 O(n log n)，空间 O(n log n)。</p>
+<hr>
+<span id="problem-code04_laoshanbaihua1" aria-hidden="true"></span><h3 id="p4">四、Code04：崂山白花蛇草水（LOJ 6016 / P4848）</h3>
+<p><strong>题目</strong>：<code>n×n</code> 网格，<code>q</code> 次操作：<code>1 a b v</code> 在 <code>(a,b)</code> 加一个权值 <code>v</code> 的点；<code>2 a b c d k</code> 问左下 <code>(a,b)</code>、右上 <code>(c,d)</code> 矩形内第 <code>k</code> 大的权值。点数不足 <code>k</code> 输出 <code>NAIVE!ORZzyz.</code>。<strong>强制在线</strong>：所有参数（包括 <code>k</code>）先和 <code>lastAns</code> 异或；输出 NAIVE 时 <code>lastAns = 0</code>，否则 <code>lastAns</code> 是答案。</p>
+<p><strong>关键观察</strong>：第 k 大可以二分权值，但那样每次查询多一个 log 且要可持久化；正解是<strong>值域线段树套 K-D 树</strong>：外层线段树按权值 <code>[1,10⁹]</code> 动态开点，每个节点挂一棵 K-D 树，存「权值落在这一段里的所有点」的坐标。查询第 k 大时从根往下走：先数右半边（大权值）矩形里的点数 <code>cnt</code>，<code>cnt &gt;= k</code> 就往右，否则 <code>k -= cnt</code> 往左。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>int cnt = queryCount(a, b, c, d, rootkdt[rseg[i]]);
+if (cnt &gt;= k) return query(a, b, c, d, k, mid + 1, r, rseg[i]);
+else          return query(a, b, c, d, k - cnt, l, mid, lseg[i]);</code></pre>
+<p>插入时沿值域边走边 <code>addKdt</code>，每个外层节点里的 K-D 树都要插这个点；<code>queryCount</code> 用包围盒：完全在外返回 0、完全在内返回 <code>siz[i]</code>、否则看自己再递归两侧。</p>
+<p><strong>为什么按这几版演进</strong>：<code>_1</code> 手写随机选择建树；<code>_2</code> 用 <code>nth_element</code>（并通过 <code>Cmp</code> 比较 <code>(x,y)</code>），两版查询/插入逻辑完全一样。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>所有参数都要 <code>^ lastAns</code>，<strong><code>k</code> 也要</strong>；漏掉 <code>k</code> 是最常见 WA。</li><li>查询前先判 <code>queryCount(rect, rootkdt[rootseg]) &gt;= k</code>，不足直接输出 <code>NAIVE!ORZzyz.</code> 并把 <code>lastAns</code> 置 0；直接进 <code>query</code> 会走到空分支或返回错值。</li><li>输出串必须精确：<code>NAIVE!ORZzyz.</code> 结尾有英文句点。</li><li><code>MAXT = 3100001</code>，12 个 <code>int</code> 数组一起约 <strong>150MB</strong>，必须全局/静态；开在函数里必爆栈。</li><li><code>xmin[0]=ymin[0]=INF</code>、<code>xmax[0]=ymax[0]=-INF</code>、<code>siz[0]=0</code>；K-D 树的 <code>rootkdt[0]=0</code>。</li><li>权值范围固定 <code>1..10⁹</code>，不要按读入的最大值开线段树。</li><li>删除操作没有，但重构（<code>top</code>/<code>topFather</code>/<code>topSide</code>/<code>topDimension</code>）在插入时仍要清零，否则会拿上一次的脏 <code>top</code> 去重建。</li><li>坐标范围：代码只把 <code>n</code> 读进来没有使用，点的坐标由数据保证在网格内；<code>n</code> 的具体上限待核实。</li></ul>
+<p><strong>自测</strong>：先加 <code>(1,1,7)</code>、查 <code>(1,1)-(1,1)</code> 第 1 大得 7；再用 <code>lastAns=7</code> 加密加点 <code>(2,2,10)</code>、加密查询得 10；最后用 <code>lastAns=10</code> 加密查第 5 大，点数不足：</p>
+<pre><code>5 5
+1 1 1 7
+2 1 1 1 1 1
+1 5 5 13
+2 6 6 5 5 6
+2 11 11 8 8 15</code></pre>
+<p>本次已运行，两版输出都是：</p>
+<pre><code>7
+10
+NAIVE!ORZzyz.</code></pre>
+<p>这条同时抓「忘异或 k」和「NAIVE 后没把 lastAns 清 0」。</p>
+<p><strong>复杂度</strong>：每次插入沿值域 O(log 10⁹) 个节点、每个节点 K-D 插入均摊 O(log q)，共 O(log V log q)；每次查询 O(log V) 个外层节点，每个节点矩形计数期望 O(√q)，总 O(log V √q)；空间 O(q log V)，卡在 <code>MAXT</code> 附近。</p>
+<hr>
+<span id="problem-code05_jump1" aria-hidden="true"></span><h3 id="p5">五、Code05：弹跳（P5471）</h3>
+<p><strong>题目</strong>：<code>n</code> 个点（坐标 <code>(x,y)</code>）、<code>m</code> 个弹跳装置，装置 <code>j</code> 在 <code>p</code> 号点，花 <code>t</code> 时间能跳到矩形 <code>[l,r]×[d,u]</code> 内任意点。从 1 号点出发，装置可重复用、起点可重复当落点，保证能到所有点，求到 2..n 的最短时间。</p>
+<p><strong>关键观察</strong>：直接建图是「每个装置向矩形内所有点连边」，边数 O(nm)。利用<strong>静态 K-D 树的子树就是若干个矩形块</strong>这一性质做优化建图：为每个 K-D 树节点 <code>i</code> 建一个虚点 <code>n+i</code>，虚点向「自己这个真实点」和「左右儿子虚点」连 0 权边。于是「跳到矩形内所有点」只需向 O(√n) 个<strong>被矩形完整包含的子树虚点</strong>连 <code>t</code> 权边，再在这 2n 个点上跑 Dijkstra。真实点没有出边（只有挂着的装置），虚点没有装置（只有树边），天然分层。</p>
+<p><strong>关键一步</strong>：边递归边收紧 <code>dist</code>，三个剪枝缺一不可：</p>
+<pre><code>if (dist[n + i] &lt;= jdist) return;                       // 这个整块已经有更优到达方式
+if (xmax[i] &lt; jl || jr &lt; xmin[i] || ymax[i] &lt; jd || ju &lt; ymin[i]) return;  // 整块在矩形外
+if (jl &lt;= xmin[i] &amp;&amp; xmax[i] &lt;= jr &amp;&amp; jd &lt;= ymin[i] &amp;&amp; ymax[i] &lt;= ju) {
+    heapAdd(jdist, n + i);                              // 整块被包含，连虚点
+    return;
+}
+if (jl &lt;= x[i] &amp;&amp; x[i] &lt;= jr &amp;&amp; jd &lt;= y[i] &amp;&amp; y[i] &lt;= ju) heapAdd(jdist, i);  // 单点命中</code></pre>
+<p><code>heapAdd</code> 里 <code>!vis[i] &amp;&amp; dist[i] &gt; d</code> 才入堆；Dijkstra 弹出真实点时枚举它的装置、弹出虚点时沿建好的树边松弛。</p>
+<p><strong>为什么按这几版演进</strong>：<code>_1</code> 手写 <code>randSelect</code> 建树，<code>_2</code> 用 <code>nth_element</code>；两版都保留「虚点 n+i」和三个剪枝。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>虚点编号是 <code>n+i</code>，数组要开到 <code>2n</code>；<code>dist</code> 初始化到 <code>2n</code>，只初始化 <code>n</code> 会读到脏值。</li><li><code>xmin[0]=ymin[0]=INF</code>、<code>xmax[0]=ymax[0]=-INF</code>，建树前设好。</li><li><code>dist[n+i] &lt;= jdist</code> 这个剪枝依赖「虚点的 dist 只会被更小的 jdist 刷新」，必须在 <code>heapAdd</code> 之前判。</li><li>装置列表用链式前向星挂在真实点上，<code>headj</code> 要给 0；<code>headg</code> 同理。</li><li>同一装置可以被同一真实点多次触发，靠 <code>vis</code> 和 <code>dist</code> 去重，不要额外加「装置用过」标记。</li><li>两版的 <code>dist</code> 都是 <code>int</code>（<code>INF = 1&lt;&lt;30</code>），C++ 版<strong>没有</strong>用 <code>long long</code> 存距离；路径和可能逼近 <code>2³⁰</code>，若题目数据更大要换成 <code>long long</code> 并同步改 <code>heapAdd</code>。旧稿说 <code>_2</code> 用 <code>long long</code> 累计，与代码不符，已按代码改正。</li><li><code>m</code> 的上限与 <code>t</code> 的范围待核实（代码只按 <code>MAXN=200001</code> 开）。</li></ul>
+<p><strong>自测</strong>：两点 <code>(1,1)</code>、<code>(2,2)</code>，1 号点的装置花 3 能跳到 <code>[1,2]×[1,2]</code>：</p>
+<pre><code>2 1 10 10
+1 1
+2 2
+1 3 1 2 1 2</code></pre>
+<p>预期 <code>3</code>。本次已运行，两版都输出 <code>3</code>；若把「整块包含」的 <code>heapAdd(n+i)</code> 误写成 <code>heapAdd(i)</code>，会少掉子树里其他点，大数据才炸，小数据仍过——所以这条只能验证主路径。</p>
+<p><strong>复杂度</strong>：建树 O(n log n)、虚边 O(n)；每个装置查询摊到 O(√n) 个块，Dijkstra 的堆操作 O((n+m) log n) 次，总上界 O(m√n + (n+m) log n)，空间 O(n+m)。</p>
+<hr>
+<h3>Java 与 C++ 的差异（只列会影响写错的）</h3>
+<table><thead><tr><th>点</th><th>说明</th></tr></thead><tbody><tr><td>选第 k 小</td><td>Java 用 <code>Random</code> 手写 <code>partition/randSelect</code>；C++ <code>_1</code> 用 <code>mt19937</code> 复刻，<code>_2</code> 直接用 <code>nth_element</code>（平均线性，但相同元素的分组不保证和随机版一致）</td></tr><tr><td>排靶子</td><td>Java 按 <code>z</code> 稳定排序；C++ <code>_1</code> 用 <code>qsort</code> 按 <code>(z,编号)</code> 手动补稳定，<code>_2</code> 的 <code>std::sort</code> 只比 <code>z</code>，<code>z</code> 相同不保证顺序</td></tr><tr><td>排数组行</td><td>Java 比较器排 <code>int[]</code>；C++ 里 <code>int[4]/int[6]</code> 不可赋值，不能 <code>std::sort</code>，要用 <code>qsort</code> 整行搬</td></tr><tr><td>大数组</td><td>Java 都在堆上；C++ 必须全局/静态，Code04 约 150MB，Code03 节点数 5×10⁵</td></tr><tr><td>三维轮换</td><td>Java <code>d == 0 ? 1 : d == 1 ? 2 : 0</code>；C++ 写 <code>(d + 1) % 3</code></td></tr><tr><td>四舍五入</td><td>Java <code>Math.round</code> = <code>floor(x+0.5)</code>；C++ 要显式 <code>floor(x+0.5)</code>，<code>round</code> 对负数不同</td></tr><tr><td>输入</td><td>Java <code>FastReader</code>；C++ 关同步 <code>cin</code>，输出 <code>'\n'</code> 不用 <code>endl</code></td></tr><tr><td>递归深度</td><td>替罪羊重构保证 O(log n)，两种语言都不用担心爆栈；但 K-D 树的 <code>build</code> 是递归的，节点数大时要确认栈够</td></tr></tbody></table>
+<details>
+<summary>编译、自测与验证记录（点开）</summary>
+<ul><li>编译命令：<code><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">e</span><span class="mord mathnormal">n</span><span class="mord mathnormal" style="margin-right:0.03588em;">v</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">:</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.13889em;">TMP</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord">&quot;</span></span></span></span>PWD\tmpdir\tmp&quot;; ../toolchain/w64devkit/bin/g++.exe -std=c++17 -O2 -Wall &quot;-Wl,--stack,268435456&quot; &lt;file&gt;.cpp -o &lt;exe&gt;</code>（本集数组全是静态/全局，栈参数只是保险）。</li><li>编译结果：本集 10 个实现 + <code>tests.cpp</code> 共 11 个文件，<strong>0 error、0 warning</strong>（GCC 16.2）。</li><li><code>tests.cpp</code> 实跑（1.66s）：</li></ul>
+<pre><code>===== class206 暴力对拍 =====
+Code01_ShootingGallery1 : 300 组随机小数据 对拍通过
+Code02_CameraRelocationAndQueries1 : 1541 次合法球面查询 对拍通过
+Code03_4DPartialOrder1 : 300 组随机小数据 对拍通过
+Code04_LaoshanBaihua1 : 60 组随机小数据（含加密）对拍通过
+Code05_Jump1 : 200 组随机小数据 对拍通过
+===== 全部通过 =====</code></pre>
+<ul><li>手算用例实跑（每题的 <code>_1</code> 与 <code>_2</code> 输出逐字节一致）：</li></ul>
+<p>  - Code01：<code>1 / 0</code>（一个靶矩形覆盖 <code>(1,1)</code> 那一发、另一个只覆盖 <code>x=0,y=10</code>）；另跑 <code>2</code>（两靶同矩形、深度 5 与 1）。</p>
+<p>  - Code02：<code>1</code>（单个摄像头，半径 0 的壳）；另跑 <code>2</code>（两摄像头、半径 1 的壳）。</p>
+<p>  - Code03：<code>4</code>（四点链）；另跑 <code>1</code>（<code>d</code> 维断链）。</p>
+<p>  - Code04：<code>7 / 10 / NAIVE!ORZzyz.</code>。</p>
+<p>  - Code05：<code>3</code>。</p>
+<ul><li>待核实：<code>z</code> 相同靶子的处理约定；Code02 的 <code>n,m</code> 上限；Code04 的 <code>n</code> 上限与内存限制；P3769 相等元素能否成链；P5471 的 <code>m</code>、<code>t</code> 范围；两版在 <code>z</code> 并列的射击场数据上是否真的一致。</li></ul>
+</details>
+</div></div></body></html>

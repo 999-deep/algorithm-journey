@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>117【扩展】倍增算法和ST表</title><style>:root{--bg:#fff;--fg:#1f2329;--mut:#8a939f;--line:#e4e7ec;--acc:#2f5bea}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f9;color:var(--fg);font:15px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.w{max-width:880px;margin:0 auto;background:var(--bg);padding:30px 34px 70px;min-height:100vh}
+nav{display:flex;gap:16px;font-size:13px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:22px;flex-wrap:wrap}
+nav a{color:var(--acc);text-decoration:none}
+nav a:hover{text-decoration:underline}
+h1{font-size:25px;margin:0 0 8px;line-height:1.4}
+h2{font-size:19px;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:20px 0 8px}
+h4{font-size:15px;margin:16px 0 6px}
+p{margin:8px 0}
+blockquote{margin:12px 0;padding:8px 16px;border-left:3px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:0 8px 8px 0}
+blockquote p{margin:4px 0}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:3px 0}
+code{background:#f1f3f6;border-radius:4px;padding:1px 5px;font-size:13px;font-family:Consolas,"Cascadia Code",monospace}
+pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0;font-size:13px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+th{background:#f8fafc}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--acc)}
+</style><link rel="stylesheet" href="../assets/katex/katex.min.css"></head><body><div class="w"><nav><a href="../路线.html#l117">← 学习路线</a> <a href="class116.html">← 上一集</a> <a href="class118.html">下一集 →</a></nav><div class="content">
+<h2>117【扩展】倍增算法和ST表</h2>
+<blockquote><p>视频：<a href="https://www.bilibili.com/video/BV1At421A7UP">算法讲解117（B站 · 左程云）</a></p></blockquote>
+<blockquote><p><strong>适用范围</strong>：B · 蓝桥 A 组省赛·国赛 / 研究生组 — 树状数组、线段树、倍增 ST 表，A 组国赛用得上，机试基本不考</p></blockquote>
+<p><strong>本集解决什么</strong>：把「跳 <code>2^p</code> 步」这一条递推 <code>st[i][p] = st[st[i][p-1]][p-1]</code> 用到三个地方——环上线段覆盖的最少条数（国旗计划）、可重复贡献的区间查询（最值 / gcd）、把相等元素压桶后的区间众数（Frequent Values）。下一集 118 把这套「往右跳」原样搬到树上「往上跳」，就是树上倍增和 LCA。</p>
+<p><strong>先学什么</strong>：PPT 第 1 页原话是「前置知识 讲解003、讲解006 - 二进制基础、二分搜索基础；讲解041 - 辗转相除法求最大公约数，本节课题目3需要；讲解066、讲解067、讲解068、讲解069 - 动态规划基础，想系统学习动态规划看讲解066~讲解088」。对应 <a href="../notes/class003.html">003</a>、<a href="../notes/class006.html">006 二分搜索</a>、<a href="../notes/class041.html">041 辗转相除法求最大公约数</a>；动态规划那几讲与本集代码无直接依赖。PPT 末页注明「从下节课讲解118开始，会安排树上问题的专题」。</p>
+<h3>题目目录</h3>
+<ul><li><a href="#p1">原理：二进制热身与倍增 / ST 表模型</a></li><li><a href="#p2">Code01：国旗计划（洛谷 P4155）</a></li><li><a href="#p3">Code02：ST 表维护最大最小值（洛谷 P2880）</a></li><li><a href="#p4">Code03：ST 表维护区间 gcd（洛谷 P1890）</a></li><li><a href="#p5">Code04：出现次数最多的数（UVA 11235，两版）</a></li></ul>
+<p><strong>文件</strong>：TwoSmallQuestions.cpp、Code01_FlagPlan.cpp、Code02_SparseTableMaximumMinimum.cpp、Code03_SparseTableGCD.cpp、Code04_FrequentValues1.cpp、Code04_FrequentValues2.cpp；对拍在 tests.cpp。</p>
+<hr>
+<span id="problem-twosmallquestions" aria-hidden="true"></span><h3 id="p1">一、原理：二进制热身与倍增 / ST 表模型</h3>
+<p><strong>关键观察</strong>：倍增的全部下标都是 2 的幂，而「高位权重大于所有低位之和」这条性质同时支撑两件事——按位拆分一个数、以及查询时从最大步长往下试。课件先用两个小问题把这一点钉死，再给出「单调查找结构上的跳跃」。</p>
+<p><strong>二进制两个热身问题</strong>（<code>TwoSmallQuestions.cpp</code>）：</p>
+<pre><code>// show1：从 m-1 位到 0 位，能装就装
+for (int p = m - 1, t = x; p &gt;= 0; p--)
+    if ((1 &lt;&lt; p) &lt;= t) { t -= 1 &lt;&lt; p; /* 第 p 位是 1 */ }
+
+// show2：&lt;= x 最大的 2 的幂是 2 的几次方，防溢出写法
+while ((1 &lt;&lt; power) &lt;= (x &gt;&gt; 1)) power++;</code></pre>
+<p><code>x &gt;&gt; 1</code> 等价于判断 <code>2^(power+1) &lt;= x</code>，但左边永远不会算出 <code>1 &lt;&lt; 31</code> 这个负数。原 java 特意把 <code>while ((1 &lt;&lt; power) &lt;= x) power++;</code> 的错误写法注释保留，就是提醒 <code>x</code> 到 <code>2×10⁹</code> 时它会在 <code>power = 31</code> 处翻车。</p>
+<p><strong>ST 表模型</strong>：线段上 <code>n</code> 个点，<code>jump[i]</code> 是 i 往右跳一步能到的最右点，且 <code>i &lt; j ⇒ jump[i] &lt;= jump[j]</code>（单调）。要支持「任意点跳 <code>2^p</code> 步到哪」：</p>
+<pre><code>st[i][0] = jump[i]
+st[i][p] = st[ st[i][p-1] ][p-1]        // p &gt;= 1</code></pre>
+<p>查询最少跳几步时<strong>从最大的 p 往下试</strong>，能跳（跳完还没到目标）就跳、否则减半步长——任何整数都能拆成二进制，所以最多 <code>log n</code> 次。</p>
+<p><strong>关键一步</strong>：<code>st[i][p] = st[st[i][p-1]][p-1]</code> 这一行是全篇唯一的递推。它把「跳 <code>2^p</code> 步」拆成「先跳 <code>2^(p-1)</code>、再跳 <code>2^(p-1)</code>」，于是建表 <code>O(n log n)</code>。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li>移位必须加括号：<code>(1 &lt;&lt; p) &lt;= t</code>，<code>&lt;&lt;</code> 优先级低于 <code>&lt;=</code>。</li><li>求 <code>floor(log2 n)</code> 别用浮点 <code>log2</code>（<code>log2(8)</code> 可能算出 2.9999），一律位运算。</li><li><code>st[i][p]</code> 的第二维要开到 <code>log2(n) + 1</code>，<code>n = 5×10⁴</code> 时 16 列，<code>n = 10⁵</code> 时 17 列。</li><li>查询循环从 <code>power</code> 开始而不是 <code>31</code>；表没建到的高位是 0，跳过去会直接落到空节点。</li></ol>
+<p><strong>自测</strong>：直接跑 <code>TwoSmallQuestions</code> 的 main，应输出 101 的第 9~0 位（<code>0001100101</code>）、以及 <code>&lt;=13 / 16 / 2000000000</code> 分别是 2 的 3 / 4 / 30 次方（本次已运行）。第二条专抓溢出写法：用错版在 <code>2×10⁹</code> 上会得到 31 或死循环。</p>
+<p><strong>复杂度</strong>：建表 <code>O(n log n)</code>，单次查询 <code>O(log n)</code>；空间 <code>O(n log n)</code>。</p>
+<hr>
+<span id="problem-code01_flagplan" aria-hidden="true"></span><h3 id="p2">二、Code01：国旗计划</h3>
+<p><strong>关键观察</strong>：先破环成链——左端点 > 右端点的线段把右端点 <code>+m</code> 拉直，排完序再整体复制一份（左、右都 <code>+m</code>），于是「从 i 出发绕一圈」变成「从 <code>left[i]</code> 走到 <code>left[i] + m</code>」。题面保证线段<strong>互不包含</strong>，所以按左端点排序后右端点也单调，贪心「跳到左端点 ≤ 当前右端点的最远线段」就是最优的一步。</p>
+<p><strong>关键一步</strong>：<code>stjump[i][0]</code> 不是 i+1，而是「左端点 ≤ <code>right[i]</code> 的所有线段里编号最大的那条」，用不回退的 <code>arrive</code> 指针一遍扫出；之后照常平方：</p>
+<pre><code>for (int i = 1, arrive = 1; i &lt;= e; i++) {
+    while (arrive + 1 &lt;= e &amp;&amp; line[arrive + 1][1] &lt;= line[i][2]) arrive++;
+    stjump[i][0] = arrive;
+}
+stjump[i][p] = stjump[stjump[i][p-1]][p-1];</code></pre>
+<p>查询 <code>jump(i)</code>：<code>aim = left[i] + m</code>，从 <code>p = power</code> 往下，只有「跳完右端点仍 <code>&lt; aim</code>」才真跳；循环结束时还差最后一跳，返回 <code>ans + 1 + 1</code>——后一个 <code>+1</code> 是 i 自己，它从没被计入 <code>ans</code>。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li>返回 <code>ans + 2</code> 不是 <code>ans + 1</code>：<code>ans</code> 只统计了「落脚点」，起点线段要单独算一条。</li><li>判据是 <code>line[next][2] &lt; aim</code>（严格小于）。写成 <code>&lt;=</code> 会把已经覆盖到终点的那条也跳过去，答案偏大。</li><li><code>power = floor(log2(n))</code> 而不是 <code>log2(2n)</code>：答案最多 n 条，n 的二进制位就够。</li><li>复制段下标是 <code>i + n</code>，数组必须开到 <code>2n</code>（<code>MAXN &lt;&lt; 1</code>）。</li><li>这套写法默认「单条线段不能独自盖满整环」——互不包含保证了这一点（否则它会包含所有其它线段），此时 <code>ans = 0</code> 返回 2 就错了。</li><li>排序要带着原编号 <code>line[i][0]</code> 一起走，否则 <code>ans</code> 对不上人。</li></ol>
+<p><strong>自测</strong>：<code>m = 4</code>，四条边 <code>(1,2) (2,3) (3,4) (4,1)</code>，应输出 <code>4 4 4 4</code>（本次已运行）。每条只盖一格，绕一圈必须四条全选。把返回改成 <code>ans + 1</code> 会输出 <code>3 3 3 3</code>，把 <code>&lt;</code> 改成 <code>&lt;=</code> 会输出 <code>5 5 5 5</code>。</p>
+<p><strong>复杂度</strong>：排序 <code>O(n log n)</code>；建表 <code>O(n log n)</code>；每个 <code>ans[i]</code> 一次 <code>O(log n)</code> 跳跃，总计 <code>O(n log n)</code> 时间、<code>O(n log n)</code> 空间。</p>
+<hr>
+<span id="problem-code02_sparsetablemaximumminimum" aria-hidden="true"></span><h3 id="p3">三、Code02：ST 表维护最大最小值</h3>
+<p><strong>关键观察</strong>：<code>max/min</code> 是<strong>可重复贡献</strong>的——<code>op(a, a) = a</code>，所以查询 <code>[l, r]</code> 只要用两块长度 <code>2^p</code> 的区间盖住它，重叠部分重复算也不影响答案。</p>
+<p><strong>关键一步</strong>：预处理 <code>log2</code> 表，查询时 <code>p = log2[len]</code>，左块从 <code>l</code> 起、右块贴着 <code>r</code> 结束：</p>
+<pre><code>int p = log2[r - l + 1];
+int a = max(stmax[l][p], stmax[r - (1 &lt;&lt; p) + 1][p]);
+int b = min(stmin[l][p], stmin[r - (1 &lt;&lt; p) + 1][p]);
+return a - b;</code></pre>
+<p><code>log2[i] = log2[i &gt;&gt; 1] + 1</code> 且 <code>log2[0] = -1</code>，等价于 <code>floor(log2 i)</code> 且没有浮点误差。建表循环边界是 <code>i + (1 &lt;&lt; p) - 1 &lt;= n</code>。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li>右块起点是 <code>r - (1 &lt;&lt; p) + 1</code>，少写 <code>+1</code> 会整体左移一格。</li><li>建表上界写 <code>i + (1 &lt;&lt; p) - 1 &lt;= n</code>，写成 <code>i + (1 &lt;&lt; p) &lt;= n</code> 会漏掉右端恰好贴 n 的区间。</li><li><code>p</code> 最大 15（<code>n ≤ 5×10⁴</code>），<code>1 &lt;&lt; p</code> 不会溢出；写通用模板时用 <code>1LL &lt;&lt; p</code>。</li><li>本题只输出 <code>max - min</code>，不输出两个值本身。</li></ol>
+<p><strong>自测</strong>：<code>n = 6</code>，数组 <code>1 7 3 4 2 5</code>，查询 <code>(1,5) (4,6) (2,2)</code>，应输出 <code>6 / 3 / 0</code>（本次已运行）。第三问抓 <code>l == r</code> 边界：<code>p = log2[1] = 0</code>，两块是同一个元素，答案必须是 0。</p>
+<p><strong>复杂度</strong>：建表 <code>O(n log n)</code>，单次查询 <code>O(1)</code>，空间 <code>O(n log n)</code>。</p>
+<hr>
+<span id="problem-code03_sparsetablegcd" aria-hidden="true"></span><h3 id="p4">四、Code03：ST 表维护区间 gcd</h3>
+<p><strong>关键观察</strong>：<code>gcd</code> 同样可重复贡献（<code>gcd(a, a) = a</code>），所以 ST 表照用，只是把 <code>max</code> 换成 <code>gcd</code> 合成。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>stgcd[i][p] = gcd(stgcd[i][p-1], stgcd[i + (1 &lt;&lt; (p-1))][p-1]);
+int p = log2[r - l + 1];
+return gcd(stgcd[l][p], stgcd[r - (1 &lt;&lt; p) + 1][p]);</code></pre>
+<p><code>gcd</code> 用辗转相除（前置 041）：<code>return b == 0 ? a : gcd(b, a % b);</code></p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li><code>n ≤ 1000</code>，<code>LIMIT = 10</code> 够用（<code>2^9 = 512 ≤ 1000 &lt; 1024</code>），别照抄成 16 也无妨但没必要。</li><li><code>log2[0] = -1</code> 是哨兵，查询长度至少 1，所以 <code>p ≥ 0</code>。</li><li>负数取 gcd 会得负数，本题数据非负；通用写法末尾取 <code>abs</code>。</li><li>gcd 递归深度 <code>O(log max)</code>，<code>int</code> 范围内安全。</li></ol>
+<p><strong>自测</strong>：<code>n = 3</code>，数组 <code>6 4 9</code>，查询 <code>(1,3) (2,2)</code>，应输出 <code>1 / 4</code>（本次已运行）。第一问 gcd(6,4,9) = 1，专抓「只合并两段忘了第二块」——错解会得 3。</p>
+<p><strong>复杂度</strong>：建表 <code>O(n log n)</code>（每次合并一次 gcd），单次查询 <code>O(1)</code>（两次 gcd），空间 <code>O(n log n)</code>。</p>
+<hr>
+<span id="problem-code04_frequentvalues1" aria-hidden="true"></span><h3 id="p5">五、Code04：出现次数最多的数</h3>
+<p><strong>关键观察</strong>：数组有序，相等的数必然连续，所以先切「桶」：每个桶是一段相同的值，<code>left[c] / right[c]</code> 是桶的左右端点，<code>bucket[i]</code> 是元素 i 的桶号。一个桶的出现次数就是桶长，把桶长数组建 ST 表求 max，「若干完整桶里的最大出现次数」就能 <code>O(1)</code> 查到。</p>
+<p><strong>关键一步</strong>：查询 <code>[l, r]</code> 拆三块——同桶直接 <code>r - l + 1</code>；否则左半截 <code>a = right[lb] - l + 1</code>、右半截 <code>b = r - left[rb] + 1</code>、中间完整桶 <code>c = stmax(lb+1, rb-1)</code>，答案 <code>max(a, b, c)</code>。</p>
+<pre><code>int a = right[lbucket] - l + 1, b = r - left[rbucket] + 1, c = 0;
+if (lbucket + 1 &lt; rbucket) {
+    int from = lbucket + 1, to = rbucket - 1, p = log2[to - from + 1];
+    c = max(stmax[from][p], stmax[to - (1 &lt;&lt; p) + 1][p]);
+}
+return max(max(a, b), c);</code></pre>
+<p><strong>两个版本</strong>：<code>Code04_FrequentValues1.cpp</code> 是<strong>对数器</strong>（随机数组 + <code>map</code> 暴力，打印「测试开始 / 测试结束」）；<code>Code04_FrequentValues2.cpp</code> 是<strong>正式提交版</strong>（多组输入，<code>n = 0</code> 结束）。算法完全一致，后者链接是洛谷 UVA11235（远程评测要绑 UVA 账号）。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li><code>l &gt; r</code> 先交换，输入不保证有序。</li><li>中间块查询必须判 <code>lb + 1 &lt; rb</code>，否则区间 <code>[lb+1, rb-1]</code> 为空甚至倒挂，<code>log2</code> 取到负下标。</li><li>分桶前 <code>arr[0]</code> 要放一个到不了的哨兵（<code>-23333333</code>），保证 1 号元素一定「和左边不同」，桶从 1 开始编号。</li><li>多组数据时 <code>cnt</code> 是 <code>build</code> 里重新置 0 的局部量，哨兵 <code>arr[0]</code> 每组都要重设。</li><li>同桶分支返回的是 <code>r - l + 1</code>，不是桶长——查询可能只取桶的一段。</li></ol>
+<p><strong>自测</strong>：UVA 样例</p>
+<pre><code>10 3
+-1 -1 1 1 1 1 3 10 10 10
+2 3
+1 10
+5 10
+0</code></pre>
+<p>应输出 <code>1 / 4 / 3</code>（本次已运行）。第三问 <code>[5,10]</code> 里 1 出现 2 次、10 出现 3 次，专抓「忘了算右半截」——只查完整桶会得 2。</p>
+<p><strong>复杂度</strong>：分桶 <code>O(n)</code>，ST 表 <code>O(n log n)</code>；单次查询 <code>O(1)</code>；空间 <code>O(n log n)</code>。</p>
+<hr>
+<h3>Java 与 C++ 的差异（只列会影响写错的）</h3>
+<table><thead><tr><th>点</th><th>说明</th></tr></thead><tbody><tr><td>行排序</td><td><code>Arrays.sort(line, 1, n+1, (a,b)-&gt;a[1]-b[1])</code> 排的是「行」，C++ 的 <code>int[3]</code> 不可赋值、<code>std::sort</code> 挪不动；改成排下标 <code>idx</code> 再用 <code>buf</code> 按序写回</td></tr><tr><td>比较器溢出</td><td><code>a[1] - b[1]</code> 在值域大时会溢出，C++ 统一写 <code>a[1] &lt; b[1]</code></td></tr><tr><td>类内静态数组</td><td><code>inline static</code>，<code>MAXN</code> 用 <code>static const int</code> 直接给初值</td></tr><tr><td><code>log2</code> 被隐藏</td><td>类里定义了 <code>static int log2(int)</code>，类作用域内会盖住 <code>std::log2</code>；main 里用 <code>using S = Code01_FlagPlan;</code> 再 <code>S::</code> 访问</td></tr><tr><td><code>Math.random()</code></td><td>对数器里换成 <code>rand()</code>，语义一致（随机 + 排序）</td></tr><tr><td><code>HashMap</code></td><td>对数器的暴力统计改成 <code>std::map</code></td></tr><tr><td><code>StreamTokenizer</code></td><td>改成 <code>cin/cout</code> + <code>ios::sync_with_stdio(false)</code>，输入格式不变</td></tr><tr><td><code>Arrays.sort(arr,1,n+1)</code></td><td>改成 <code>sort(arr + 1, arr + n + 1)</code>，注意是左闭右开</td></tr><tr><td>多组输入</td><td>UVA11235 读到 <code>n == 0</code> 直接 <code>break</code> 整组，不是跳过</td></tr></tbody></table>
+<p>数据范围：P4155 <code>n ≤ 2×10⁵, m ≤ 10⁹</code>；P2880 <code>n ≤ 5×10⁴</code>；P1890 <code>n ≤ 1000</code>；UVA11235 <code>n ≤ 10⁵</code>。<code>int</code> 够用（答案最大 n，不超 2×10⁵）。</p>
+<details>
+<summary>编译、自测与验证记录（点开）</summary>
+<ul><li>编译：六个实现与 <code>tests.cpp</code> 统一 <code>g++ -std=c++17 -O2 -Wall</code>，均 0 error、0 warning（本次实跑）。</li><li>demo main 本次实跑：</li></ul>
+<p>  - <code>TwoSmallQuestions</code>：101 的第 9~0 位 = <code>0 0 0 1 1 0 0 1 0 1</code>；<code>&lt;=13 → 2^3</code>、<code>&lt;=16 → 2^4</code>、<code>&lt;=2e9 → 2^30</code>。</p>
+<p>  - 国旗计划 <code>m=4</code> 四条边 → <code>4 4 4 4</code>。</p>
+<p>  - P2880 <code>1 7 3 4 2 5</code> 查询 <code>(1,5)(4,6)(2,2)</code> → <code>6 / 3 / 0</code>。</p>
+<p>  - P1890 <code>6 4 9</code> 查询 <code>(1,3)(2,2)</code> → <code>1 / 4</code>。</p>
+<p>  - UVA11235 样例三问 → <code>1 / 4 / 3</code>。</p>
+<ul><li><code>tests.cpp</code> 本次实跑输出：</li></ul>
+<p>  ```</p>
+<p>  测试开始</p>
+<p>    国旗计划 小数据对拍: 400 组</p>
+<p>    国旗计划 最大边界: n=200000 m=1e9 ans=200000~200000</p>
+<p>    ST最值: 小数据 300 组 + n=50000 边界</p>
+<p>    ST-GCD: 小数据 300 组 + n=1000 边界</p>
+<p>    FrequentValues1: 小数据 300 组 + 全相同 + n=100000 边界</p>
+<p>    FrequentValues2: 小数据 300 组 + 全相同 + n=100000 边界</p>
+<p>    TwoSmallQuestions: show1/show2 全位核对 + x=2e9 边界</p>
+<p>  all pass</p>
+<p>  ```</p>
+<ul><li>待核实：课件只写了前置知识与专题顺序，四道题的数据范围（<code>n ≤ 2×10⁵ / 5×10⁴ / 1000 / 10⁵</code>）取自洛谷、UVA 题面，不是 PPT 原文。</li><li>国旗计划的暴力口径：把圆按半格放大 2 倍（<code>2m</code> 个整数坐标），线段覆盖 <code>[2a, 2a+2·dist]</code>，这样「边」也被算进覆盖范围。用离散点当标准会把「(1,3) 和 (3,5) 盖住 5 个点」误判成覆盖整环。</li></ul>
+</details>
+</div></div></body></html>

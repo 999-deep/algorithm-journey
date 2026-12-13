@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>135【扩展】高斯消元专题3-解决同余方程组</title><style>:root{--bg:#fff;--fg:#1f2329;--mut:#8a939f;--line:#e4e7ec;--acc:#2f5bea}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f9;color:var(--fg);font:15px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.w{max-width:880px;margin:0 auto;background:var(--bg);padding:30px 34px 70px;min-height:100vh}
+nav{display:flex;gap:16px;font-size:13px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:22px;flex-wrap:wrap}
+nav a{color:var(--acc);text-decoration:none}
+nav a:hover{text-decoration:underline}
+h1{font-size:25px;margin:0 0 8px;line-height:1.4}
+h2{font-size:19px;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:20px 0 8px}
+h4{font-size:15px;margin:16px 0 6px}
+p{margin:8px 0}
+blockquote{margin:12px 0;padding:8px 16px;border-left:3px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:0 8px 8px 0}
+blockquote p{margin:4px 0}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:3px 0}
+code{background:#f1f3f6;border-radius:4px;padding:1px 5px;font-size:13px;font-family:Consolas,"Cascadia Code",monospace}
+pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0;font-size:13px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+th{background:#f8fafc}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--acc)}
+</style><link rel="stylesheet" href="../assets/katex/katex.min.css"></head><body><div class="w"><nav><a href="../路线.html#l135">← 学习路线</a> <a href="class134.html">← 上一集</a> <a href="class136.html">下一集 →</a></nav><div class="content">
+<h2>135【扩展】高斯消元专题3-解决同余方程组</h2>
+<blockquote><p>视频：<a href="https://www.bilibili.com/video/BV12H4y1c7HH">算法讲解135（B站 · 左程云）</a></p></blockquote>
+<blockquote><p><strong>适用范围</strong>：C · ACM 省选 / 金牌 — 轮廓线 DP、三进制状压、高斯消元、线性基，省选和 ACM 才考</p></blockquote>
+<p><strong>本集解决什么</strong>：把 133 的「加法方程组高斯消元」搬到模意义下——每一处「除以主元」换成「乘逆元」，消元时用 <code>gcd</code> 让两行主元系数对齐再相减；再补一个几乎所有模版都漏掉的细节：多解时<strong>主元与自由元的依赖关系</strong>要随消元一起维护。学完能一次拿下「模质数的一次同余方程组」：判矛盾 / 判多解 / 求唯一解。</p>
+<p><strong>先学什么</strong>：PPT 第 1 页「前置知识」原话是「讲解041 - 同余原理(加法、减法、乘法)，一定要掌握」「讲解099 - 逆元和除法同余，其中还讲了逆元的线性递推，一定要掌握」「讲解133 - 高斯消元基本过程解析，专题第1节，视频前65分钟的内容，一定要掌握」。对应 <a href="../notes/class041.html">041 同余原理</a>、<a href="../notes/class099.html">099 逆元与除法同余</a>、<a href="../notes/class133.html">133 高斯消元基本过程</a>。本集是「高斯消元」专题第 3 节：133 加法、134 异或、<strong>135 同余（本节）</strong>。</p>
+<h3>题目目录</h3>
+<ul><li><a href="#p1">同余高斯消元模版本体（ShowDetails）</a></li><li><a href="#p2">Gambler Bo：格子全变成 0 的操作方案</a></li><li><a href="#p3">Widget Factory：工具工厂</a></li></ul>
+<p><strong>文件</strong>：ShowDetails.cpp、Code01_GamblerBo.cpp、Code02_WidgetFactory.cpp、tests.cpp</p>
+<hr>
+<span id="problem-showdetails" aria-hidden="true"></span><h3 id="p1">一、同余高斯消元模版本体（ShowDetails）</h3>
+<p><strong>关键观察</strong>：同余方程组和实数方程组在结构上完全一样——只要模数 <code>MOD</code> 是质数，<code>1..MOD-1</code> 全都有逆元，那么「除以主元」就有唯一合法替代：乘它的逆元。于是整个模版只比 133 多三件事：建逆元表、消元不做除法、归一化前要判断主元能不能定值。课堂用 <code>MOD = 7</code> 跑同一个模版四遍，覆盖唯一解 / 矛盾 / 多解 / 主元依赖自由元四种形态。</p>
+<p><strong>关键一步</strong>：</p>
+<p>1）逆元表线性递推（讲解 099），<code>O(MOD)</code>：</p>
+<pre><code>inv[1] = 1;
+for (int i = 2; i &lt; MOD; i++)
+    inv[i] = (int)(MOD - (long long)inv[MOD % i] * (MOD / i) % MOD);</code></pre>
+<p><code>MOD = 7</code> 时得到 <code>1,4,5,2,3,6</code>（<code>inv[2]=4</code>，<code>2*4=8≡1</code>）。</p>
+<p>2）消元<strong>不求逆元</strong>，用 <code>gcd</code> 把两行主元系数化到互质，再「两边同乘、相减」：</p>
+<pre><code>int g = gcd(mat[j][i], mat[i][i]);
+int a = mat[i][i] / g;   // 第 i 行乘 a
+int b = mat[j][i] / g;   // 第 j 行乘 b
+mat[j][k] = ((mat[j][k] * a - mat[i][k] * b) % MOD + MOD) % MOD;</code></pre>
+<p>乘完两行第 <code>i</code> 列都是 <code>mat[i][i]/g * mat[j][i]</code>，相减为 0。只做乘减、不查逆元表，常数更小；<code>a</code> 是主元除以其因子，仍与质数 <code>MOD</code> 互质，所以行变换可逆、方程组同解。</p>
+<p>3）<strong>本集的重点</strong>：<code>j &lt; i</code> 且第 <code>j</code> 行已有主元时，第 <code>j</code> 行整体乘了 <code>a</code>，那么 <code>j..i-1</code> 列（主元自己的系数 + 更早的自由元的系数）也必须乘 <code>a</code>：</p>
+<pre><code>if (j &lt; i &amp;&amp; mat[j][j] != 0) {
+    for (int k = j; k &lt; i; k++) mat[j][k] = (mat[j][k] * a) % MOD;
+}
+for (int k = i; k &lt;= n + 1; k++)   // 正常消元
+    mat[j][k] = ((mat[j][k] * a - mat[i][k] * b) % MOD + MOD) % MOD;</code></pre>
+<p>少了第一个循环，多解时矩阵里「主元 = 自由元的线性组合」这个关系就被破坏，只能勉强算出不受自由元影响的那部分主元。</p>
+<p>4）归一化前判断主元是否被自由元影响：只有 <code>i+1..n</code> 列全零才允许定值。</p>
+<pre><code>if (!flag) { mat[i][n+1] = mat[i][n+1] * inv[mat[i][i]] % MOD; mat[i][i] = 1; }</code></pre>
+<p><strong>状态与不变量</strong>：<code>mat[1..n][1..n+1]</code>，前 <code>n</code> 列系数、第 <code>n+1</code> 列右端。消元后：<code>mat[i][i] != 0</code> 是主元行，<code>i+1..n</code> 列的非零系数就是它依赖的自由元；<code>mat[i][i] == 0</code> 说明第 <code>i</code> 列是自由元列；某行系数全零而右端非零就是 <code>0 = 非零</code> 的矛盾行。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>消元过程不限「主元是不是 1」，所以<strong>不要</strong>在消元中途乘逆元归一化，只在最后能定值的行上做一次。</li><li><code>mat[i][i] == 0</code> 时不能乘 <code>inv[0]</code>（<code>inv[0]</code> 根本不存在，数组里是 0）。本模版靠外层 <code>if (mat[i][i] != 0)</code> 与「<code>i+1..n</code> 全零」两个判断避开，改写时顺序不能乱。</li><li>系数保证初始非负；中途 <code>mat[j][k]*a - mat[i][k]*b</code> 会出负数，必须 <code>(% MOD + MOD) % MOD</code>。</li><li>四个例子里第三例和第四例都是多解，区别只在第四例的 <code>x2</code> 还挂着 <code>x3</code> 的系数——这正是「关系是否维护」的判别样例。</li><li><code>swap</code> 在 <code>ShowDetails</code> 里换的是 <code>1..MAXN-1</code> 整行（<code>MAXN=101</code>），本题 <code>n=3</code>，多换的列是零，无所谓；在 <code>Code01</code> 里就必须只换 <code>1..s+1</code>。</li></ul>
+<p><strong>自测</strong>：无输入，直接跑 <code>ShowDetails.exe</code>，四段矩阵分别是</p>
+<pre><code>1 0 0 | 4      3 0 1 | 2      3 0 1 | 2      1 0 0 | 2
+0 1 0 | 1      0 3 4 | 2      0 3 4 | 2      0 6 6 | 6
+0 0 1 | 5      0 0 0 | 1      0 0 0 | 0      0 0 0 | 0</code></pre>
+<p>（本次已运行，四段矩阵的系数部分与上面一致；课上讲解的说明行从略，完整输出见文末 details。）第 2 段的 <code>0 0 0 | 1</code> 就是矛盾行；第 4 段的 <code>0 6 6 | 6</code> 精确复现了课上说的「<code>6*x2 + 6*x3 ≡ 6</code>，<code>x3</code> 不定则 <code>x2</code> 不定」。<code>tests.cpp</code> 里还用 <code>7^3 = 343</code> 全枚举核对了：例 1 恰好 1 组解且等于 <code>(4,1,5)</code>、例 2 无解、例 3 解个数为 7。</p>
+<p><strong>复杂度</strong>：<code>O(n^3)</code> 次乘加，空间 <code>O(n^2)</code>；本题 <code>n = 3</code>，可忽略。</p>
+<hr>
+<span id="problem-code01_gamblerbo" aria-hidden="true"></span><h3 id="p2">二、Code01：Gambler Bo（格子全变成 0 的操作方案）</h3>
+<p><strong>关键观察</strong>：每个格子要变 0，而每次「刷」对格子的影响是线性的、且只作用在自己和四邻上，模 3。把「在 <code>(i,j)</code> 上刷几下」设成未知数 <code>x[i][j]</code>，每个格子写一条方程，就是一个 <code>s = n*m</code> 元、<code>s</code> 条方程的<strong>方阵同余方程组，模 3</strong>：</p>
+<pre><code>2*x[i][j] + Σ_{四邻} x ≡ -a[i][j]  (mod 3)   即右端 (3 - a[i][j]) % 3</code></pre>
+<p>因为刷 3 下等于没刷，答案只需在 <code>{0,1,2}</code> 里取，总次数就是 <code>Σ x</code>。题目保证有解、允许任意方案——<strong>这句话正是可以砍掉「主元-自由元关系维护」的依据</strong>：自由元全部按 0 处理，主元就不可能被自由元影响。</p>
+<p><strong>关键一步</strong>：<code>prepare()</code> 按几何填系数（对角线 2、四邻 1），消元里把上一节第 3 步简化成<strong>只乘主元自己那一格</strong>：</p>
+<pre><code>if (j &lt; i &amp;&amp; mat[j][j] != 0) {
+    // 只调整 j 行主元的系数，不管 j 行对自由元的系数 —— 自由元默认不操作
+    mat[j][j] = (mat[j][j] * a) % MOD;
+}</code></pre>
+<p>最后也不判断「是否被自由元影响」，直接统一归一：</p>
+<pre><code>for (int i = 1; i &lt;= n; i++)
+    if (mat[i][i] != 0) mat[i][n+1] = mat[i][n+1] * inv[mat[i][i]] % MOD;</code></pre>
+<p>输出时总次数先累加，再按行优先打印坐标：<code>while (mat[id][s+1]-- &gt; 0) cout &lt;&lt; i &lt;&lt; &quot; &quot; &lt;&lt; j &lt;&lt; &quot;\n&quot;;</code>（顺带把值改成 -1，打印完别再读这一列）。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>右端写 <code>(3 - v) % MOD</code>：<code>v ∈ {0,1,2}</code>，<code>3-v ∈ {1,2,3}</code> 非负，直接取模就对；换成别的模数必须 <code>((MOD - v) % MOD + MOD) % MOD</code>。</li><li><code>prepare()</code> 只清 <code>1..s</code> 行、<code>1..s+1</code> 列——多组数据时上一组的残留恰好全在这块区域；<code>s</code> 变小后更靠后的行列不会被读到。</li><li>输入顺序是「先 <code>n m</code>、再 <code>n*m</code> 个格子值」，行优先；<code>cur = i*m + j + 1</code> 一旦搞反，<code>prepare</code> 与打印就对不上。</li><li>必须用 <code>-Wl,--stack,268435456</code>：<code>mat[1001][1001]</code> 是 4 MB 的类内静态数组，放静态区没事，但 <code>tests.cpp</code> 里还有大数组；HDU 上 <code>s=900</code> 时消元 <code>O(s^3)</code> 是主要耗时。</li><li>题面保证有解，所以不需要写「无解」分支；真出现 <code>mat[i][i] == 0</code> 的行就说明数据不合法。</li></ul>
+<p><strong>自测</strong>：（本次已运行）</p>
+<ul><li><code>1×1</code>，格子值 <code>1</code>：输入 <code>1 / 1 1 / 1</code>，输出 <code>1</code> 与 <code>1 1</code>（刷一次，<code>1+2=3≡0</code>）；</li><li><code>2×2</code> 全 <code>0</code>：输出 <code>0</code>，无坐标行；</li><li><code>tests.cpp</code>：<code>1×1 / 2×2 / 2×3 / 3×3</code> 各 3 组随机可解网格，<code>3^s</code> 全枚举对拍；<code>30×30</code>（900 元）边界解代回 900 条方程全部成立。</li></ul>
+<p><strong>复杂度</strong>：<code>s = n*m ≤ 900</code>，消元 <code>O(s^3) ≈ 7.3×10^8</code> 次「乘 + 减 + 取模」，空间 <code>1001×1001</code> 的 <code>int</code> 约 3.8 MB；本题测试点少，<code>-O2</code> 够用（本次 <code>30×30</code> 单组在同一进程里跑完，整套 tests 1.02 s）。</p>
+<hr>
+<span id="problem-code02_widgetfactory" aria-hidden="true"></span><h3 id="p3">三、Code02：Widget Factory（工具工厂）</h3>
+<p><strong>关键观察</strong>：<code>n</code> 种工具各有一个固定天数 <code>x_t ∈ [3,9]</code>，但记录只给「起始星期、结束星期」，能拿到的信息只有<strong>总天数模 7</strong>——这就是模数取 7 的原因。一条记录是一个方程：工具 <code>t</code> 出现几次就是几倍系数，右端是 <code>day(et) - day(st) + 1</code>。记录数 <code>m</code> 与工具数 <code>n</code> 不一定相等，所以取 <code>s = max(n, m)</code> 补成方阵（缺行补零行、缺列补零列），多出来的方程正好用来判矛盾，多出来的列就是纯自由元。</p>
+<p><strong>关键一步</strong>：把一条记录写进一行，然后照搬第一节的<strong>完整模版</strong>（含 <code>j..i-1</code> 列修正），最后用三态判定：</p>
+<pre><code>for (int i = 1; i &lt;= s; i++) {
+    if (mat[i][i] == 0 &amp;&amp; mat[i][s+1] != 0) { sign = -1; break; } // 矛盾
+    if (i &lt;= n &amp;&amp; mat[i][i] == 0) sign = 0;                        // 多解
+}</code></pre>
+<p>判多解必须是 <code>i &lt;= n</code>：<code>i &gt; n</code> 的列是补出来的空列，没主元是正常的。唯一解时把 <code>0..6</code> 映射回 <code>3..9</code>：<code>if (mat[i][s+1] &lt; 3) mat[i][s+1] += 7;</code>（<code>3..9</code> 与 <code>Z7</code> 是双射，模 7 唯一等价于 <code>3..9</code> 内唯一）。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>右端 <code>endDay - startDay + 1</code> 可能为负（WED 开始、MON 结束），必须 <code>((x % 7) + 7) % 7</code>。</li><li><code>s = max(n, m)</code> 不能写成 <code>n</code>：<code>m &gt; n</code> 时丢弃多余方程，矛盾就被漏判成「假多解」。</li><li>工具编号是 <code>1..n</code>，直接当下标用；<code>s</code> 可能大于 <code>n</code>，但 <code>addRecord</code> 写的列不会越界。</li><li>输出格式：<code>n = 1</code> 时不要多打空格（先打前 <code>n-1</code> 个加空格，最后一个单独打）；多组间不要空行。</li><li>输入以 <code>0 0</code> 结束。如果数据写坏（例如 <code>k</code> 声明的工具数多于实际给的），<code>cin</code> 会失败而 <code>n,m</code> 保持旧值，主循环会一直重复——自己造样例时注意 <code>k</code> 与后面工具个数必须一致。</li><li>每条记录里同一工具可能出现多次（如样例里 <code>1 1 2</code>），系数要 <code>(cnt + 1) % MOD</code> 累加，不能直接赋值。</li></ul>
+<p><strong>自测</strong>：（本次已运行，输入用文件重定向）</p>
+<ul><li>POJ 题面样例 <code>2 3 / 2 MON THU 1 2 / 3 MON FRI 1 1 2 / 3 MON SUN 1 2 2 / 0 0</code> → <code>8 3</code>；</li><li>多解 <code>2 1 / 1 MON TUE 1 / 0 0</code>（两个未知数一条方程）→ <code>Multiple solutions.</code>；</li><li>矛盾 <code>1 2 / 2 MON TUE 1 2 / 2 WED FRI 1 2 / 0 0</code>（同一工具 <code>2x1≡2</code> 与 <code>2x1≡1</code>）→ <code>Inconsistent data.</code>；</li><li><code>tests.cpp</code>：300 组随机会出现与 <code>7^n</code> 全枚举三态比对，另 100 组用 <code>addRecord</code> 真实建行（含跨周 <code>et &lt; st</code>）核对系数与右端。</li></ul>
+<p><strong>复杂度</strong>：<code>s ≤ 300</code>，消元 <code>O(s^3) ≈ 2.7×10^7</code>，空间 <code>302×302</code> 的 <code>int</code> 约 0.36 MB；多组数据也很轻松。</p>
+<hr>
+<h3>Java 与 C++ 的差异（只列会影响写错的）</h3>
+<table><thead><tr><th>点</th><th>说明</th></tr></thead><tbody><tr><td>静态二维数组</td><td><code>static int[][] mat = new int[MAXS][MAXS]</code> → 类内 <code>inline static int mat[MAXS][MAXS]</code>（C++17），<code>MAXS=1001</code> 约 3.8 MB，落静态区</td></tr><tr><td>行交换</td><td>Java 换的是行引用 <code>O(1)</code>；C++ 数组换不了引用，改成逐列 <code>std::swap(mat[a][k], mat[b][k])</code>，<code>Code01</code> 换到 <code>s+1</code> 列</td></tr><tr><td>字段与方法重名</td><td>Java 里字段 <code>inv[]</code> 和方法 <code>inv()</code> 可同名；C++ 不行，方法改名 <code>initInv()</code>，字段名保留</td></tr><tr><td>局部变量遮蔽函数</td><td><code>int gcd = gcd(a, b);</code> 在 Java 合法；C++ 里局部变量在自身初始化式中已可见，报 <code>gcd cannot be used as a function</code>，故改名 <code>g</code>（三个文件都有）</td></tr><tr><td>逆元递推溢出</td><td>必须 <code>(long long)</code> 再乘；<code>MOD</code> 小时不溢出，但保留强转</td></tr><tr><td>负数取模</td><td>两边都会为负，统一 <code>((x % MOD) + MOD) % MOD</code></td></tr><tr><td>输入</td><td>题目 1 用 <code>StreamTokenizer</code>、题目 2 用 <code>Kattio</code>；C++ 一律 <code>cin &gt;&gt;</code>，星期字符串按空白切分天然等价，<code>Kattio</code> 未移植</td></tr><tr><td>输出</td><td><code>PrintWriter</code> → <code>cout</code> + <code>ios::sync_with_stdio(false)</code>；<code>Code01</code> 最多 1800 行坐标，别用 <code>endl</code></td></tr><tr><td>类名</td><td><code>public class Code01_GamblerBo</code> → <code>struct Code01_GamblerBo</code>，<code>main</code> 里 <code>using T = ...</code>；提交时改成 <code>Main</code></td></tr><tr><td>演示类</td><td><code>ShowDetails</code> 被 <code>#ifndef NO_MAIN</code> 包住，<code>tests.cpp</code> 定义 <code>NO_MAIN</code> 后可直接调 <code>gauss</code> / 读 <code>mat</code></td></tr><tr><td>复用提取</td><td><code>Code02</code> 把 <code>main</code> 循环体的两段提成 <code>addRecord(row,k,tools,startDay,endDay)</code> 与 <code>classify()</code>，逻辑未改</td></tr></tbody></table>
+<details>
+<summary>编译、自测与验证记录（点开）</summary>
+<ul><li>编译（本次重跑，<code>g++ -std=c++17 -O2 -Wall</code>）：<code>ShowDetails.cpp</code> 0 error 0 warning；<code>Code01_GamblerBo.cpp</code> 0 error 0 warning；<code>Code02_WidgetFactory.cpp</code> 0 error 0 warning；<code>tests.cpp</code> 加 <code>-Wl,--stack,268435456</code>，0 error 0 warning。</li><li><code>ShowDetails.exe</code> 实跑（无输入）原样输出（每行行尾有一个空格，此处保留）：</li></ul>
+<pre><code>课上图解的例子，唯一解
+1 0 0 4 
+0 1 0 1 
+0 0 1 5 
+========================
+表达式存在矛盾的例子
+3 0 1 2 
+0 3 4 2 
+0 0 0 1 
+========================
+课上图解的例子，多解
+只有确定了自由元，才能确定主元的值
+如果是多解的情况，那么在消元结束后
+二维矩阵中主元和自由元的关系是正确的
+课上也进行了验证
+3 0 1 2 
+0 3 4 2 
+0 0 0 0 
+========================
+注意下面这个多解的例子
+1 0 0 2 
+0 6 6 6 
+0 0 0 0 
+========================
+最后一个例子里
+主元x1，不受其他自由元影响，值可以直接确定
+但是主元x2，受到自由元x3的影响，6*x2 + 6*x3 同余 6
+只有自由元x3确定了值，主元x2的值才能确定
+本节课提供的模版，对于能求出的主元可以得到正确结果
+对于不能求出的主元，该模版也能给出，主元和自由元的正确关系
+有些题目需要这种多解情况下，主元和自由元之间的正确关系
+绝大多数模版和讲解都没有考虑这个，但值得引起重视
+如果有些题目不需要这种正确关系
+那么逻辑可以化简，让常数时间更快，比如本节课的题目1</code></pre>
+<ul><li><code>Code02_WidgetFactory.exe</code>：POJ 样例 → <code>8 3</code>；多解样例 → <code>Multiple solutions.</code>；矛盾样例 → <code>Inconsistent data.</code>。</li><li><code>Code01_GamblerBo.exe</code>：<code>1×1</code> 值 1 → <code>1</code> / <code>1 1</code>；<code>2×2</code> 全 0 → <code>0</code>。</li><li><code>tests.exe</code> 全量输出（本次耗时 1.02 s）：</li></ul>
+<pre><code>=== class135 tests ===
+ShowDetails 例1（唯一解）x = 4 1 5
+ShowDetails 例2（矛盾）消元后留下矛盾行：ok
+ShowDetails 例3（多解）解个数 = 7，主元关系：ok
+ShowDetails 例4（主元受自由元影响）6*x2+6*x3=6 的关系保留：ok
+GamblerBo 随机小网格（1*1 / 2*2 / 2*3 / 3*3，各 3 组）全枚举对拍：ok
+GamblerBo 30*30 最大边界（900 元方程组）：ok
+WidgetFactory 300 组随机方程组（7^n 全枚举对拍）：ok
+WidgetFactory addRecord 建行 + 100 组对拍：ok
+POJ 2947 样例：x1 = 8, x2 = 3
+checks = 2656
+all pass</code></pre>
+<ul><li>待核实：无。<code>Code02</code> 主循环在「输入提前结束且最后读到的不是 <code>0 0</code>」时会因 <code>cin</code> 失败而重复处理上一组，属于造样例时的输入问题，OJ 数据格式固定，不影响提交。</li></ul>
+</details>
+</div></div></body></html>

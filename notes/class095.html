@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>095【必备】博弈类问题必备内容详解-上</title><style>:root{--bg:#fff;--fg:#1f2329;--mut:#8a939f;--line:#e4e7ec;--acc:#2f5bea}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f9;color:var(--fg);font:15px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.w{max-width:880px;margin:0 auto;background:var(--bg);padding:30px 34px 70px;min-height:100vh}
+nav{display:flex;gap:16px;font-size:13px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:22px;flex-wrap:wrap}
+nav a{color:var(--acc);text-decoration:none}
+nav a:hover{text-decoration:underline}
+h1{font-size:25px;margin:0 0 8px;line-height:1.4}
+h2{font-size:19px;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:20px 0 8px}
+h4{font-size:15px;margin:16px 0 6px}
+p{margin:8px 0}
+blockquote{margin:12px 0;padding:8px 16px;border-left:3px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:0 8px 8px 0}
+blockquote p{margin:4px 0}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:3px 0}
+code{background:#f1f3f6;border-radius:4px;padding:1px 5px;font-size:13px;font-family:Consolas,"Cascadia Code",monospace}
+pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0;font-size:13px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+th{background:#f8fafc}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--acc)}
+</style><link rel="stylesheet" href="../assets/katex/katex.min.css"></head><body><div class="w"><nav><a href="../路线.html#l095">← 学习路线</a> <a href="class094.html">← 上一集</a> <a href="class096.html">下一集 →</a></nav><div class="content">
+<h2>095【必备】博弈类问题必备内容详解-上</h2>
+<blockquote><p>视频：<a href="https://www.bilibili.com/video/BV1T5411i7Gg">算法讲解095（B站 · 左程云）</a></p></blockquote>
+<blockquote><p><strong>适用范围</strong>：B · 蓝桥 A 组省赛·国赛 / 研究生组 — 贪心六讲和博弈论，蓝桥爱出，机试偶有</p></blockquote>
+<p><strong>本集解决什么</strong>：把六种经典取石子博弈的胜负判据一次讲完——巴什、质数次方版、尼姆、反尼姆、斐波那契、威佐夫。它们全部属于<strong>公平组合游戏</strong>：两人轮流走、可走动作只由局面决定、信息完全、有限步内结束、以「无法行动」结束。这类游戏里局面一旦确定结果就注定，只剩<strong>必胜态（N）</strong>和<strong>必败态（P）</strong>两种；判定骨架也只有一句：<strong>P 态走不到 P 态，非 P 态一定能一步走到 P 态</strong>。六道题就是这句话在六种不同动作集合上的落地，所以真正的通用解法（SG 函数/SG 定理）在下一集 096。</p>
+<p><strong>先学什么</strong>：PPT 第 1 页原话是「前置知识：讲解005、042 - 对数器、对数器打表找规律，一定要看；讲解030 - 异或运算；讲解066、067、068、069 - 动态规划基础」。对应 <a href="../notes/class005.html">005 对数器</a>、<a href="../notes/class042.html">042 对数器打表找规律</a>、<a href="../notes/class030.html">030 异或运算</a>、<a href="../notes/class066.html">066 动态规划-上</a> 起步的 066~069。本集每个结论都是「先打表看出结构，再两方向证明」，042 那套手法是硬依赖。</p>
+<h3>题目目录</h3>
+<ul><li><a href="#p1">巴什博弈（Bash）</a></li><li><a href="#p2">质数次方取石子（P4018）</a></li><li><a href="#p3">尼姆博弈（P2197）</a></li><li><a href="#p4">反尼姆博弈（P4279）</a></li><li><a href="#p5">斐波那契博弈（P6487）</a></li><li><a href="#p6">威佐夫博弈（P2252）</a></li></ul>
+<p><strong>文件</strong>：Code01_BashGame.cpp、Code02_PrimePowerStones.cpp、Code03_NimGame.cpp、Code04_AntiNimGame.cpp、Code05_FibonacciGame.cpp、Code06_WythoffGame.cpp；对拍在 tests.cpp。</p>
+<hr>
+<span id="problem-code01_bashgame" aria-hidden="true"></span><h3 id="p1">一、Code01：巴什博弈（Bash Game）</h3>
+<p><strong>关键观察</strong>：只记住一个结论——<code>n % (m + 1) == 0</code> 是 P 态，其余全是 N 态。作者的 <code>bashGame1</code> 是把「枚举所有取法」的暴力写成记忆化搜索，专门用来打表验证 <code>bashGame2</code> 的 O(1) 公式；这也是 042 那套「先暴力、再看规律」的标准样板。</p>
+<p><strong>关键一步</strong>：暴力里的三行就是 P/N 定义的直译，公式版本则是它的闭式解。</p>
+<pre><code>string ans = &quot;后手&quot;;                     // 先假设当前是 P 态
+for (int pick = 1; pick &lt;= m; pick++) {
+    if (bashGame1(n - pick, m) == &quot;后手&quot;) { // 后继是 P 态
+        ans = &quot;先手&quot;; break;                // 当前就是 N 态
+    }
+}
+// 公式：n % (m + 1) != 0 ? &quot;先手&quot; : &quot;后手&quot;</code></pre>
+<p><strong>证明</strong>（两方向，缺一不可）：设 <code>n ≡ 0 (mod m+1)</code>，任取 <code>pick ∈ [1, m]</code>，剩余 <code>≡ -pick ≢ 0</code>，必离开 P 态；设 <code>n ≢ 0</code>，取 <code>pick = n mod (m+1) ∈ [1, m]</code>，剩余变成 <code>m+1</code> 的倍数，必回到 P 态。边界 <code>n = 0</code> 无法行动，是 P 态，与公式一致。</p>
+<p><strong>边界与易错</strong>：暴力里 <code>pick</code> 看上去可能超过 <code>n</code>（当 <code>m &gt; n</code>），但 <code>pick</code> 从小到大枚举，<code>pick == n</code> 时后继为 <code>0</code> 直接返回「后手」并 break，所以<strong>永远走不到 <code>pick &gt; n</code></strong>——这一点在 C++ 里很关键，负下标是 UB 而不是异常。另外 <code>m ≥ 1</code>，不存在 <code>m = 0</code> 的除零问题。</p>
+<p><strong>自测</strong>：跑 <code>Code01</code> 的 main（无输入，5000 组随机对数器），本次实跑输出 <code>测试开始 / 测试结束</code>，无「出错了!」。公式手算核对（未单独跑，<code>tests</code> 里 <code>n ≤ 40</code> 已实跑覆盖）：<code>n=5, m=2</code> → <code>5 % 3 = 2</code> → 先手；<code>n=6, m=2</code> → 后手。能抓到「周期写成 <code>m</code> 而不是 <code>m+1</code>」这类错——那会把 <code>n=m+1</code> 判成先手。</p>
+<p><strong>复杂度</strong>：暴力 <code>O(n·m)</code> 时间（记忆化后每个 <code>(n,m)</code> 只算一次）；公式 <code>O(1)</code> 时间、<code>O(1)</code> 空间；<code>dp</code> 表是 <code>1001×1001</code> 的 <code>string</code>，约 32 MB 静态内存。</p>
+<hr>
+<span id="problem-code02_primepowerstones" aria-hidden="true"></span><h3 id="p2">二、Code02：质数次方取石子（P4018）</h3>
+<p><strong>关键观察</strong>：动作集合换成 <code>{p^k}</code>（<code>p</code> 质数、<code>k</code> 自然数，含 <code>k=0</code> 的 <code>1</code>）后，结论只把巴什的模数从 <code>m+1</code> 换成 <code>6</code>：<code>n % 6 != 0</code> 先手（<code>October wins!</code>），否则后手（<code>Roy wins!</code>）。</p>
+<p><strong>关键一步</strong>：证明靠「模 6 的余数集合恰好是 1~5」。</p>
+<ul><li>任一质数幂 <code>p^k</code> 都不可能是 6 的倍数：<code>p=2</code> 时是 2 的幂（模 6 只在 2、4 间跳），<code>p=3</code> 时模 6 恒为 3，<code>p≥5</code> 时是奇数且不被 3 整除，模 6 只能 1 或 5。所以从 6 的倍数出发，走一步必离开。</li><li>反过来 <code>r ∈ {1,2,3,4,5}</code> 全都是合法取法：<code>1 = 2^0</code>、<code>2</code>、<code>3</code>、<code>4 = 2^2</code>、<code>5</code>。所以从 <code>n mod 6 = r</code> 出发，拿 <code>r</code> 颗就能回到 6 的倍数。</li></ul>
+<p><strong>边界与易错</strong>：</p>
+<ul><li><code>k</code> 是<strong>自然数</strong>，包含 <code>0</code>，所以 <code>1</code> 是合法取法。误以为 <code>k ≥ 1</code> 会把 <code>1</code> 排除，<code>n=1</code> 直接变必败，整条结论错位——这是本题唯一的理论坑。</li><li>输入是「先给 <code>T</code>，再 <code>T</code> 行每行一个 <code>n</code>」，<code>T ≤ 10⁵</code>、<code>n ≤ 5×10⁷</code>，输出字符串的大小写和感叹号必须一字不差。</li><li>多组数据必须关同步或换快速读入，<code>cin</code>/<code>cout</code> 逐行 flush 会 TLE。</li></ul>
+<p><strong>自测</strong>：本次实跑 <code>2 / 3 6</code> → <code>October wins! / Roy wins!</code>；<code>3 / 1 6 12</code> → <code>October wins! / Roy wins! / Roy wins!</code>。<code>n=6</code> 这条专抓「模数写成别的值」和「忘了 <code>k=0</code>」。<code>tests.cpp</code> 里另用枚举质数幂的暴力对 <code>n ∈ [0,300]</code> 逐点核过（本次 <code>all pass</code>）。</p>
+<p><strong>复杂度</strong>：每组 <code>O(1)</code>；总 <code>O(T)</code> 时间、<code>O(1)</code> 空间。</p>
+<hr>
+<span id="problem-code03_nimgame" aria-hidden="true"></span><h3 id="p3">三、Code03：尼姆博弈（P2197）</h3>
+<p><strong>关键观察</strong>：局面值就是异或和 <code>eor = a1 ^ a2 ^ ... ^ an</code>，<code>eor != 0</code> 先手胜（<code>Yes</code>），<code>eor == 0</code> 后手胜（<code>No</code>）。它跟堆数奇偶、堆的顺序都无关。</p>
+<p><strong>关键一步</strong>：证明的两步都必须成立。</p>
+<ol><li><strong><code>eor == 0</code> 时任何一手都会破坏它</strong>：从第 <code>i</code> 堆拿走 <code>x &gt; 0</code>，若异或和仍为 0，则 <code>eor ^ ai ^ (ai - x) = 0</code> 推出 <code>ai = ai - x</code>，与 <code>x &gt; 0</code> 矛盾。</li><li><strong><code>eor != 0</code> 时一定存在一手把它变成 0</strong>：取 <code>eor</code> 最高位的 1，必有一堆 <code>ai</code> 该位也是 1；令 <code>ai' = ai ^ eor</code>。因为 <code>ai</code> 与 <code>eor</code> 最高位同为 1，异或后该位归零、更高位不变，所以 <code>ai' &lt; ai</code>，拿走的 <code>ai - ai'</code> 是正数且不超堆；新异或和 <code>eor ^ ai ^ ai' = 0</code>。</li></ol>
+<p>再由归纳边界「全 0 局面无法行动、是 P 态」把「异或和为 0」与「P 态」完全对上。</p>
+<p><strong>边界与易错</strong>：全 0 局面输出 <code>No</code>（先手无路可走），这是正确行为不是漏判。每堆可达 <code>2³¹-1</code>，用 <code>int</code> 做异或不溢出（按位运算不会进位）。<code>T ≤ 10</code>、<code>n ≤ 10⁴</code>，输入量大，务必关同步。</p>
+<p><strong>自测</strong>：本次实跑 <code>1 / 2 / 2 3</code> → <code>Yes</code>（<code>2^3 = 1 ≠ 0</code>）；<code>2 / 2 / 1 1 / 3 / 1 1 1</code> → <code>No / Yes</code>。<code>[1,1]</code> 这条专抓「只看堆数奇偶」的错解——两堆各 1 时先手必输，但堆数是偶数，用错判据会反过来。</p>
+<p><strong>复杂度</strong>：每组 <code>O(n)</code> 时间、<code>O(1)</code> 额外空间（实现里用 <code>vector</code> 存堆只是为了接口统一，边读边异或也行）。</p>
+<hr>
+<span id="problem-code04_antinimgame" aria-hidden="true"></span><h3 id="p4">四、Code04：反尼姆博弈（P4279）</h3>
+<p><strong>关键观察</strong>：规则只改了一句——「拿走最后一颗的人<strong>输</strong>」，结论就分成两支，且<strong>只有全 1 的局面才和正常 Nim 相反</strong>：</p>
+<ul><li>全为 1（<code>sum == n</code>）：堆数是奇数 → <code>Brother</code>（先手输），偶数 → <code>John</code>；</li><li>否则（存在大于 1 的堆）：<code>eor != 0</code> → <code>John</code>，<code>eor == 0</code> → <code>Brother</code>。</li></ul>
+<p><strong>关键一步</strong>：为什么只有全 1 特殊——全是 1 时每步只能拿掉一整堆，等于「谁拿最后一堆谁拿最后一颗」，胜负完全由堆数奇偶定，与正常 Nim 的判据（<code>n</code> 为奇数则 <code>eor = 1 ≠ 0</code> 先手胜）正好相反。只要还有一堆大于 1，先手就有调节空间：把局面往「全 1 且堆数为偶数、轮到对手」送，反常规则不改变结果，判据与正常 Nim 一致。</p>
+<pre><code>if (sum == n) return (n &amp; 1) == 1 ? &quot;Brother&quot; : &quot;John&quot;;
+else          return eor != 0 ? &quot;John&quot; : &quot;Brother&quot;;</code></pre>
+<p><strong>边界与易错</strong>：<code>sum</code> 必须统计「值为 1 的堆数」而不是「值 ≤ 1」；<code>n = 1</code> 且堆为 <code>[1]</code> 时先手只能拿最后一颗 → 输 → <code>Brother</code>（<code>sum == n</code>、<code>n</code> 奇，判据对上）。这一支最容易记反，<code>tests.cpp</code> 里用「拿最后一颗者输」的 minimax 暴力把三堆 1~5、两堆 1~30 全穷举对拍。</p>
+<p><strong>自测</strong>：本次实跑 <code>3 / 1 / 1 / 1 1 / 1 5</code> → <code>Brother / John / John</code>。三条分别卡住：单堆 1（奇、全 1 → 输）、两堆 1（偶、全 1 → 赢）、单堆 5（先手拿 4 留 1，对手拿最后一颗输）。若把「全 1」分支的奇偶写反，前两条会同时错。</p>
+<p><strong>复杂度</strong>：每组 <code>O(n)</code> 时间、<code>O(1)</code> 空间（<code>n ≤ 50</code>，<code>stones</code> 数组开 51 够）。</p>
+<hr>
+<span id="problem-code05_fibonaccigame" aria-hidden="true"></span><h3 id="p5">五、Code05：斐波那契博弈（P6487）</h3>
+<p><strong>关键观察</strong>：先手第一轮可拿任意颗，之后每轮「至少 1 颗、至多上一次的 2 倍」。判据是 <strong>Zeckendorf（齐肯多夫）定理</strong>：任何正整数都能唯一拆成若干个<strong>互不相邻</strong>的斐波那契数之和；把 <code>n</code> 这样拆开，记最小项为 <code>z</code>，则剩余 <code>n</code>、上限 <code>limit</code> 的局面是 P 态 ⟺ <code>z &gt; limit</code>。</p>
+<p><strong>关键一步</strong>：由此得到答案——<code>n</code> 本身是斐波那契数时第一轮直接全拿（<code>ans = n</code>）；否则拿 <code>z</code> 颗即可。因为拿掉最小项后，剩下的部分最小项一定 <code>&gt; z</code>，对手上限只有 <code>z</code>，拿不动，之后每一步都被卡住，最后他无解。</p>
+<pre><code>while (n != 1 &amp;&amp; n != 2) {
+    find = bs(n);              // 不超过 n 的最大斐波那契数
+    if (n == find) { ans = find; break; }  // n 本身是斐波那契数 → 全拿
+    else n -= find;            // 否则贪心拆下去，最后剩下的就是最小项
+}
+return ans != -1 ? ans : n;</code></pre>
+<p><code>bs</code> 是手写二分找「不超过 <code>n</code> 的最大项」；因为表很短（<code>n ≤ 10¹⁵</code> 只要约 71 项），二分比直接推更省事。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>数列是 <code>f[0]=1, f[1]=2</code>，即 <code>1, 2, 3, 5, 8...</code>，<strong>不是</strong> <code>1, 1, 2, 3, 5</code>——重复的 1 会破坏 Zeckendorf 表示的唯一性，答案会错。</li><li><code>n ≤ 10¹⁵</code>，C++ 的 <code>long</code> 在 Windows 上只有 32 位，必须全线 <code>long long</code>。</li><li>循环条件 <code>n != 1 &amp;&amp; n != 2</code> 假设 <code>n ≥ 1</code>；题面保证 <code>2 ≤ n</code>，喂 <code>n = 1</code> 也能返回 <code>1</code>（不进循环），但那是题面外的输入。</li><li>贪心拆分最多做 <code>O(log n)</code> 轮，别写成递归枚举。</li></ul>
+<p><strong>自测</strong>：本次实跑 <code>4 / 2 / 3</code> → <code>1 / 2 / 3</code>；<code>11 / 1 / 10¹⁵</code> → <code>3 / 1 / 3</code>。<code>n=4</code> 是洛谷样例解释里的例子：拿 1 颗后对手只能拿 1~2 颗，先手下一手清场，所以答案是 1 而不是 4——这条专抓「以为先手越拿多越稳」和「斐波那契数列起点写错」。<code>tests.cpp</code> 里 <code>n ∈ [1,45]</code> 与枚举第一手 + 记忆化 minimax 的暴力逐一比过（本次 <code>all pass</code>）。</p>
+<p><strong>复杂度</strong>：打表 <code>O(log n)</code> 项；每次询问 <code>O(log n)</code> 轮 × 每轮二分 <code>O(log log n)</code>，整体 <code>O(log² n)</code>，<code>O(1)</code> 空间。</p>
+<hr>
+<span id="problem-code06_wythoffgame" aria-hidden="true"></span><h3 id="p6">六、Code06：威佐夫博弈（P2252）</h3>
+<p><strong>关键观察</strong>：两堆 <code>(a, b)</code>，每轮可「单堆取任意多」或「两堆同时取相同数量」。P 态（奇异局势）恰好是 <code>(⌊kφ⌋, ⌊kφ⌋ + k)</code>，<code>k = 0,1,2,...</code>，<code>φ = (1+√5)/2</code>。前几对：<code>(0,0)、(1,2)、(3,5)、(4,7)、(6,10)、(8,13)、(9,15)</code>。</p>
+<p><strong>关键一步</strong>：差值 <code>k = mx - mn</code> 决定一切——同一个差值下 P 态只有一个，所以只需判断小堆是否等于 <code>⌊kφ⌋</code>。</p>
+<pre><code>return mn != floorMulPhi(mx - mn) ? 1 : 0;   // 不等 → 先手胜；相等 → 后手胜</code></pre>
+<p><strong>精度</strong>：<code>kφ</code> 可以任意接近整数，浮点会算错 floor（洛谷 2024 年 5 月加过针对数据，原作者也注明「有刻意为难的嫌疑」）。精确算法利用 <code>√5</code> 是无理数、<code>5k²</code> 永远不是完全平方数：</p>
+<pre><code>floor(kφ) = floor((k + √(5k²)) / 2) = (k + ⌊√(5k²)⌋) / 2</code></pre>
+<p><code>⌊√(5k²)⌋</code> 用 <code>unsigned __int128</code> 存 <code>5k²</code>（<code>k ≤ 10⁹</code> 时最大 <code>5×10¹⁸</code>，超 <code>long long</code> 安全区附近）+ <code>sqrtl</code> 取初值再上下各微调一步，全程不碰浮点。文件里 <code>compute()</code> 保留原浮点版做对照，<code>main</code> 提交用 <code>computeExact()</code>。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>必须先 <code>min/max</code> 归一化，题面不保证 <code>a ≤ b</code>。</li><li>是<strong>向下取整</strong>，不是四舍五入：<code>(k + s) &gt;&gt; 1</code> 正好实现向下取整（<code>k+s</code> 为奇数时舍掉那半个）。</li><li><code>(0,0)</code> 无路可走 → 后手胜，输出 <code>0</code>；<code>(0,x)</code> 先手一次拿完 → <code>1</code>。这两个边界都不用特判。</li><li>题面 <code>a, b ≤ 10⁹</code>，<code>5k²</code> 必须用 128 位；只写 <code>long long</code> 会在 <code>k</code> 接近 <code>1.4×10⁹</code> 时溢出（本题范围内 <code>5e18 &lt; 9.22e18</code> 其实没超，但留 128 位更稳，换更大范围也不用改）。</li></ul>
+<p><strong>自测</strong>：本次实跑 <code>1 2 / 1 3 / 3 3</code> → <code>0 / 1 / 1</code>；<code>2 1 / 0 0</code> → <code>0 / 0</code>。<code>(1,2)</code> 是最小的非平凡 P 态，专抓「忘了先归一化」（<code>2 1</code> 必须也判 <code>0</code>）和「取整方向写错」。<code>tests.cpp</code> 里 <code>[0,16]²</code> 共 289 组与二维暴力（三种走法全枚举）对拍，并要求浮点版与精确版在这批小数据上一致（本次 <code>all pass</code>）。</p>
+<p><strong>复杂度</strong>：每组 <code>O(1)</code> 时间（一次整数开方）、<code>O(1)</code> 空间。</p>
+<hr>
+<h3>Java 与 C++ 的差异（只列会影响写错的）</h3>
+<table><thead><tr><th>点</th><th>说明</th></tr></thead><tbody><tr><td>类名</td><td>保留 <code>struct Code01_BashGame</code> 等原名；洛谷提交时改成 <code>Main</code></td></tr><tr><td><code>long</code> 宽度</td><td>Java <code>long</code> 恒 64 位；Windows/MinGW 的 <code>long</code> 是 32 位，Code05 的 <code>MAXN/f[]/compute/bs</code> 全部换成 <code>long long</code></td></tr><tr><td><code>String[][]</code> 的 null</td><td>Java 用 <code>dp[n][m] != null</code> 表示没算过；C++ 的 <code>string</code> 没有 null，改用<strong>空串</strong>当哨兵（答案只可能是「先手/后手」，不会冲突）</td></tr><tr><td><code>BigDecimal</code></td><td>C++ 无对应物；威佐夫改成 <code>unsigned __int128</code> + 整数开方，<code>long double</code> 只留作对照</td></tr><tr><td>快速输入</td><td>原 Java 是 <code>BufferedReader + StreamTokenizer + PrintWriter</code>；C++ 关同步 + <code>cin.tie(nullptr)</code> 即可，Code05/06 的「读到文件尾」用 <code>while (cin &gt;&gt; n)</code> 对应 <code>nextToken() != TT_EOF</code></td></tr><tr><td>局部名 <code>find</code></td><td>Code05 里有变量叫 <code>find</code>，会遮蔽 <code>std::find</code>；本题不调用 <code>std::find</code>，原样保留不冲突</td></tr><tr><td>中文输出</td><td>六个 main 都直接输出中文/英文原串，源文件为 UTF-8；本机 g++ 默认按 UTF-8 读，实测输出正常</td></tr></tbody></table>
+<p>数据范围（按洛谷题面核对）：P4018 <code>T ≤ 10⁵, n ≤ 5×10⁷</code>；P2197 <code>T ≤ 10, n ≤ 10⁴</code>，每堆 <code>≤ 2³¹-1</code>；P4279 <code>T ≤ 500, N ≤ 50</code>，每堆 <code>≤ 5000</code>；P6487 <code>2 ≤ n ≤ 10¹⁵</code>；P2252 <code>a, b ≤ 10⁹</code>。Code01 是无外链的理论题，数据范围由 <code>MAXN = 1001</code> 和随机对数器的 <code>V = 500</code> 决定。</p>
+<details>
+<summary>编译、自测与验证记录（点开）</summary>
+<ul><li>编译：<code>g++ -std=c++17 -O2 -Wall</code> 逐个编 6 个实现 + <code>tests.cpp</code>，全部 0 error、0 warning。</li><li><code>tests.cpp</code> 本次实跑输出：</li></ul>
+<p>  ```</p>
+<p>  === class095 tests ===</p>
+<p>  all pass</p>
+<p>  ```</p>
+<p>  覆盖：巴什 <code>n ∈ [0,40] × m ∈ [1,12]</code> 与反推暴力对拍（含 <code>bashGame1</code> 记忆化版）；质数幂暴力（含 <code>1</code>）对 <code>n ∈ [0,300]</code> 逐点；Nim 三堆各 <code>0..5</code> 与 minimax；反 Nim 三堆 <code>1..5</code>、两堆 <code>1..30</code>（全 0 判当前玩家赢）；Fibonacci <code>n ∈ [1,45]</code> 与枚举第一手 + 记忆化；Wythoff <code>[0,16]²</code> 与二维暴力，且浮点版/精确版交叉一致。</p>
+<ul><li>demo main 本次实跑：</li></ul>
+<p>  - Code01（无输入）：<code>测试开始</code> / <code>测试结束</code>（5000 组随机对数器，无「出错了!」）；</p>
+<p>  - Code02 <code>2 / 3 6</code> → <code>October wins!</code> / <code>Roy wins!</code>；<code>3 / 1 6 12</code> → <code>October wins!</code> / <code>Roy wins!</code> / <code>Roy wins!</code>；</p>
+<p>  - Code03 <code>2 / 1 1 / 1 1 1</code> → <code>No</code> / <code>Yes</code>；<code>2 / 2 3</code> → <code>Yes</code>；</p>
+<p>  - Code04 <code>3 / 1 / 1 / 1 1 / 1 5</code> → <code>Brother</code> / <code>John</code> / <code>John</code>；</p>
+<p>  - Code05 <code>4 / 2 / 3</code> → <code>1 / 2 / 3</code>；<code>11 / 1 / 1000000000000000</code> → <code>3 / 1 / 3</code>；</p>
+<p>  - Code06 <code>1 2 / 1 3 / 3 3</code> → <code>0 / 1 / 1</code>；<code>2 1 / 0 0</code> → <code>0 / 0</code>。</p>
+<ul><li>威佐夫精确版 <code>floorMulPhi</code> 在 <code>k</code> 到 <code>3×10⁵</code> 范围内由 tests 的 <code>(⌊kφ⌋, ⌊kφ⌋+k)</code> 判定与两种扰动反向验证。</li></ul>
+</details>
+</div></div></body></html>

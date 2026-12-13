@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>199【必备】基环树</title><style>:root{--bg:#fff;--fg:#1f2329;--mut:#8a939f;--line:#e4e7ec;--acc:#2f5bea}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f9;color:var(--fg);font:15px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.w{max-width:880px;margin:0 auto;background:var(--bg);padding:30px 34px 70px;min-height:100vh}
+nav{display:flex;gap:16px;font-size:13px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:22px;flex-wrap:wrap}
+nav a{color:var(--acc);text-decoration:none}
+nav a:hover{text-decoration:underline}
+h1{font-size:25px;margin:0 0 8px;line-height:1.4}
+h2{font-size:19px;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:20px 0 8px}
+h4{font-size:15px;margin:16px 0 6px}
+p{margin:8px 0}
+blockquote{margin:12px 0;padding:8px 16px;border-left:3px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:0 8px 8px 0}
+blockquote p{margin:4px 0}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:3px 0}
+code{background:#f1f3f6;border-radius:4px;padding:1px 5px;font-size:13px;font-family:Consolas,"Cascadia Code",monospace}
+pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0;font-size:13px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+th{background:#f8fafc}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--acc)}
+</style><link rel="stylesheet" href="../assets/katex/katex.min.css"></head><body><div class="w"><nav><a href="../路线.html#l199">← 学习路线</a> <a href="class198.html">← 上一集</a> <a href="class200.html">下一集 →</a></nav><div class="content">
+<h2>199【必备】基环树</h2>
+<blockquote><p>视频：<a href="https://www.bilibili.com/video/BV1tdVP6tEwZ">算法讲解199（B站 · 左程云）</a></p></blockquote>
+<blockquote><p><strong>适用范围</strong>：C · ACM 省选 / 金牌 — 算法竞赛高级专题，ACM 金牌/省选，对机试和蓝桥没有加成</p></blockquote>
+<p><strong>本集解决什么</strong>：基环树就是「n 个点 n 条边、每个连通块恰好一个环」的图。所有题都绕两步：先把环找出来，再决定是「断一条环边变成树」还是「把环单独摊成一条链」。这一集用八个题把这两条路走全：定向计数、路径计数、树上 dp、环上直径最值、环上路径 + 树剖、字典序遍历；最后一节补一个真正有向图的找环。</p>
+<p><strong>先学什么</strong>：本集 PPT 前置知识原话——「讲解059 ~ 讲解065 - 图的基础内容」「讲解118 ~ 讲解123 - 树的专题内容」「讲解054 - 单调队列」「讲解078 - 树型dp」「讲解108 - 树状数组」「讲解161 - 树链剖分」。对应 <a href="../notes/class059.html">059</a>～<a href="../notes/class065.html">065</a>（图基础）、<a href="../notes/class118.html">118</a>～<a href="../notes/class123.html">123</a>（树的专题）、<a href="../notes/class054.html">054</a>（单调队列）、<a href="../notes/class078.html">078</a>（树型 dp）、<a href="../notes/class108.html">108</a>（树状数组）、<a href="../notes/class161.html">161</a>（树链剖分）。</p>
+<h3>题目目录</h3>
+<ul><li><a href="#p1">Code01 定向道路（CF711D）</a></li><li><a href="#p2">Code02 简单路径数量（CF1454E）</a></li><li><a href="#p3">Code03 骑士（P2607）</a></li><li><a href="#p4">Code04 城市环路（P1453）</a></li><li><a href="#p5">Code05 王国道路 / 快餐店（CF835F / P1399）</a></li><li><a href="#p6">Code06 岛屿（P4381）</a></li><li><a href="#p7">Code07 最短距离（P4949）</a></li><li><a href="#p8">Code08 旅行（P5022 / P5049）</a></li><li><a href="#p9">FollowUp 有向图找环</a></li></ul>
+<p><strong>文件</strong>：</p>
+<ul><li>Code01_DirectedRoads1.cpp · -2</li><li>Code02_NumberOfSimplePaths1.cpp · -2</li><li>Code03_Knight1.cpp · -2</li><li>Code04_RingRoad1.cpp · -2</li><li>Code05_DiameterMinimize1.cpp · -2</li><li>Code06_Island1.cpp · -2</li><li>Code07_ShortestDistance_java_1.cpp · -java_2 · -cpp_1 · -cpp_2</li><li>Code08_Journey1.cpp · -2</li><li>FollowUp1.cpp · -2</li></ul>
+<p>本集没有 <code>tests.cpp</code>，对拍脚本放在工作区外的 <code>tmpdir/check199.cpp</code>，只用来验证，不进 <code>cpp/</code>。</p>
+<hr>
+<span id="problem-code01_directedroads1" aria-hidden="true"></span><h3 id="p1">一、Code01：定向道路（CF711D）</h3>
+<p><strong>关键观察</strong>：先想「什么样的定向会让图出现环」。环外的树边随便指都不会成环——树边构成的图没有环，把树边方向改掉也只可能让某些点走不到，不会绕回来。唯一能成环的是原来那个环：只有环上每条边都顺着同一个方向绕一圈，才出现有向环；环上边一旦有两条方向相反，环就断了，整个块再也绕不回来。</p>
+<p>所以设一个块有 <code>all</code> 个点（也就是 <code>all</code> 条边），环上有 <code>cycle</code> 个点，则</p>
+<ul><li>全部定向：<code>2^all</code> 种；</li><li>会成环的：环只有顺/逆两种绕法，环外每条树边仍随便指，共 <code>2 * 2^(all - cycle) = 2^(all - cycle + 1)</code> 种。</li></ul>
+<p>答案就是各块 <code>2^all - 2^(all-cycle+1)</code> 的乘积，对 1e9+7 取模。</p>
+<p><strong>关键一步</strong>：找环只靠 dfs 的 <code>dfn</code> 和 <code>from</code>，遇到一条「指向已访问且 dfn 更大」的边就闭了一个环。注意只在 <code>dfn[u] &lt; dfn[v]</code> 的那一端认，否则同一条边会在两端各认一次，环被数两遍。</p>
+<pre><code>static void dfs(int u) {
+    dfn[u] = ++cntd;
+    all[cntb]++;
+    for (int e = head[u]; e &gt; 0; e = nxt[e]) {
+        int v = to[e];
+        if (dfn[v] == 0) {
+            from[v] = u;
+            dfs(v);
+        } else if (dfn[u] &lt; dfn[v]) {   // 只在一端认这条回边
+            cycle[cntb]++;              // 回边本身算一条环边
+            for (int i = v; i != u; i = from[i]) {
+                cycle[cntb]++;          // v 沿 from 走回 u 的路径，点数=边数
+            }
+        }
+    }
+}
+// compute 里
+long long a = power(2, all[cntb]);
+long long b = power(2, all[cntb] - cycle[cntb] + 1);
+ans = ans * ((a - b + MOD) % MOD) % MOD;</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>回边必须只认一次（<code>dfn[u] &lt; dfn[v]</code>）；写成 <code>dfn[v] != 0</code> 会把环点数翻倍，<code>cycle</code> 直接错。</li><li><code>cycle</code> 统计的是「环上点数」，它和环上边数相等，所以 <code>all - cycle</code> 正好是环外的树边数。</li><li>多连通块要把每块的答案乘起来，别只算第一块。</li><li><code>a - b</code> 可能为负，<code>(a - b + MOD) % MOD</code> 之后再乘。</li><li>dfs 深度最坏是一条 2e5 的链，判题机上会爆栈；本地跑要 <code>-Wl,--stack,268435456</code>，真要稳就改成 <a href="#p5">Code05</a> 里那种手写栈（<code>dfs2</code>）。</li></ul>
+<p><strong>自测</strong>：本次已运行，两份实现输出一致。</p>
+<pre><code>输入 1：  4 / 2 3 1 1        → 12   （1-2-3 三角 + 4 挂在 1 上，2^4 - 2^(4-3+1) = 12）
+输入 2：  2 / 2 1            → 2    （二元环，顺/逆两种成环要扣掉）</code></pre>
+<p>输入 1 能抓到「把 <code>cycle</code> 当环边数、少算一个点」的错；输入 2 是最小的基环树，能抓到「只在 dfn 大的一端认回边导致环数不出来」的错。</p>
+<p><strong>复杂度</strong>：每块 dfs 一遍，时间 O(n)，空间 O(n)。</p>
+<hr>
+<span id="problem-code02_numberofsimplepaths1" aria-hidden="true"></span><h3 id="p2">二、Code02：简单路径数量（CF1454E）</h3>
+<p><strong>关键观察</strong>：基环树上的简单路径按两端位置分两类。</p>
+<ol><li>两端在同一个「分树」里（把环上每个点当根，删掉环边后挂着的那棵树，根也算在分树里）：路径唯一，就是树上那条。</li><li>两端分属两棵不同的分树：路径有两条，沿环顺时针走一条、逆时针走一条。</li></ol>
+<p>于是把环上每个点 i 的分树大小算成 <code>siz[i]</code>，按 i 汇总：</p>
+<ul><li><code>C(siz[i], 2)</code>：两端都在 i 这棵分树里的路径，每条唯一，被 i 统计一次；</li><li><code>siz[i] * (n - siz[i])</code>：一端在 i 的分树、一端在外面的路径。对每个「另一端所在的分树 j」来说有两条路径，一条被 i 统计、另一条被 j 统计——两条不同的路径各被数一次。</li></ul>
+<p>两者相加，每条简单路径恰好被数一次，答案就是 <code>Σ (siz*(siz-1)/2 + siz*(n-siz))</code>。</p>
+<p><strong>关键一步</strong>：<code>dpOnTree</code> 里必须跳过环上的点（<code>!cycle[v]</code>），否则会顺着环边跑到别的分树里去；环边的判定和 Code01 完全一样。</p>
+<pre><code>static void dpOnTree(int u, int fa) {   // 只在自己的分树里递归
+    siz[u] = 1;
+    for (int e = head[u]; e &gt; 0; e = nxt[e]) {
+        int v = to[e];
+        if (v != fa &amp;&amp; !cycle[v]) {
+            dpOnTree(v, u);
+            siz[u] += siz[v];
+        }
+    }
+}
+// compute 里对每个环点
+dpOnTree(i, 0);
+ans += siz[i] * (siz[i] - 1) / 2 + siz[i] * (n - siz[i]);</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>多组数据（t 组）必须清空 <code>head/dfn/cycle/siz</code> 和 <code>cntg/cntd</code>，<code>prepare()</code> 就是干这个的；漏清会让上一组的环标记留在下一组。</li><li>环上相邻的两点属于两棵不同分树，别把它们当同一棵。</li><li><code>siz*(n-siz)</code> 在 n=2e5 时到 2e10，必须 <code>long long</code>，<code>int</code> 直接爆。</li><li><code>dfs(1)</code> 只跑一次就够，本题保证整张图连通（t 组各自连通）。</li></ul>
+<p><strong>自测</strong>：本次已运行，两份实现一致。</p>
+<pre><code>输入 1：  1 / 4 / 1 2 / 2 3 / 3 1 / 1 4   → 11  （三角 + 1 上挂一个点；siz = 2,1,1 → 5+3+3）
+输入 2：  1 / 4 / 1 2 / 2 3 / 3 4 / 4 1   → 12  （纯四元环，四点各 1*3 = 3）</code></pre>
+<p>输入 1 能抓到「分树大小把环点算重」；输入 2 能抓到「只统计同一分树内的路径、忘了两条环路」。</p>
+<p><strong>复杂度</strong>：O(n) 时间、O(n) 空间。</p>
+<hr>
+<span id="problem-code03_knight1" aria-hidden="true"></span><h3 id="p3">三、Code03：骑士（P2607）</h3>
+<p><strong>关键观察</strong>：每个骑士恨一个人，边是「恨」的关系，n 点 n 边且每个连通块是一棵基环树。要求相邻两点不能同时选、最大化点权和——这就是<strong>基环树上的最大权独立集</strong>。</p>
+<p>套路是断环成树：找到环上一条边 <code>x - y</code>，把它标记为 <code>skip</code> 不再走，整张图就变成森林（每块一棵树）。但直接对删边后的树跑树形 dp 会允许 <code>x</code> 和 <code>y</code> 同时被选，而它们在原图里相邻、非法。所以分两种情况覆盖：</p>
+<ul><li>强制 <code>x</code> 不选：以 <code>x</code> 为根跑 dp，答案是 <code>dp[x][0]</code>。此时 <code>y</code> 选不选由它的子树自己决定，不会和 <code>x</code> 冲突。</li><li>强制 <code>y</code> 不选：以 <code>y</code> 为根跑 dp，答案是 <code>dp[y][0]</code>。</li></ul>
+<p>任何合法方案至少有一个端点不选，所以 <code>max(dp[x][0], dp[y][0])</code> 就是这块的答案。</p>
+<p><strong>关键一步</strong>：无向边是成对存的，编号 <code>(e+1)&gt;&gt;1</code> 才是「第几条边」；<code>skip</code> 存这个编号，dp 时跳过它。</p>
+<pre><code>static void dfs(int u) {                 // 只负责找出一条环边
+    dfn[u] = ++cntd;
+    for (int e = head[u]; e &gt; 0; e = nxt[e]) {
+        int v = to[e];
+        if (dfn[v] == 0) dfs(v);
+        else if (dfn[u] &lt; dfn[v]) { x = u; y = v; skip = (e + 1) &gt;&gt; 1; }
+    }
+}
+static void dpOnTree(int u, int fa) {
+    dp[u][0] = 0; dp[u][1] = arr[u];
+    for (int e = head[u]; e &gt; 0; e = nxt[e]) {
+        int v = to[e];
+        if (v != fa &amp;&amp; (e + 1) &gt;&gt; 1 != skip) {
+            dpOnTree(v, u);
+            dp[u][0] += max(dp[v][0], dp[v][1]);
+            dp[u][1] += dp[v][0];
+        }
+    }
+}
+// compute 里，每块先 x = y = 0，再 dfs(i)
+dpOnTree(x, 0);
+long long cur = dp[x][0];
+dpOnTree(y, 0);
+cur = max(cur, dp[y][0]);
+ans += cur;</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ul><li><code>skip</code> 用 <code>(e+1)&gt;&gt;1</code>，写成 <code>e/2</code> 会因为边下标从 1 开始而错位，跳过错误的边——这是本题最容易翻车的地方。</li><li>每个连通块进来先 <code>x = y = 0</code>，否则上一块的环边会残留。</li><li>点权 1e6、n 1e6，累加必须 <code>long long</code>（最坏 1e12）。</li><li>n=1e6 的长链：<code>dfs</code> / <code>dpOnTree</code> 递归深度可能是 1e6，Windows 默认 1MB 栈必爆。课程按要求保留递归，本地跑加 <code>-Wl,--stack,268435456</code>；真交到 OJ 得换手写栈（照 <a href="#p5">Code05</a> 的 <code>dfs2</code> 和 <code>dpOnTree</code> 改）。</li><li><code>y</code> 所在的环边在 <code>dpOnTree(y, 0)</code> 里也会被 <code>skip</code> 跳过，所以第二遍不会又走回 <code>x</code>。</li></ul>
+<p><strong>自测</strong>：本次已运行，两份实现一致。</p>
+<pre><code>输入 1：  3 / 10 2 / 20 3 / 30 1      → 30   （三元环 10-20-30，只能选一个）
+输入 2：  4 / 1 2 / 2 3 / 3 4 / 4 1   → 6    （四元环 1-2-3-4，最大独立集 1+3 或 2+4 = 6）</code></pre>
+<p>输入 2 是专门用来验「断边后两遍 dp 取 max」的：只跑一遍 <code>dp[x][0]</code> 会漏掉选 <code>x</code>、不选 <code>y</code> 的最优解。</p>
+<p><strong>复杂度</strong>：每块 O(块大小)，总 O(n)，空间 O(n)。</p>
+<hr>
+<span id="problem-code04_ringroad1" aria-hidden="true"></span><h3 id="p4">四、Code04：城市环路（P1453）</h3>
+<p><strong>关键观察</strong>：和 Code03 是同一个模型——每个点有权值（住客数），相邻不能同时选，求最大权独立集。区别只有三点：整张图保证是一棵基环树（单组数据、单块）；答案要乘 <code>k</code>（每单位收益 k 元）；输出一位小数。</p>
+<p><code>Code04_RingRoad1.cpp</code> 是原 Java 版移植（里面带手写栈的迭代 dfs），<code>Code04_RingRoad2.cpp</code> 是课程给的 C++ 版（只有递归），两者逻辑一致，做题看第二份就够。</p>
+<p><strong>关键一步</strong>：dp 公式和断边方式与 Code03 一字不差，只是最后 <code>printf(&quot;%.1f\n&quot;, k * ans)</code>；另外本题的边是 <strong>0 基</strong>编号，读入后要 <code>u++; v++;</code> 才能和 1 基的数组对上。</p>
+<pre><code>ll compute() {
+    x = y = 0;
+    dfs(1);
+    dpOnTree(x, 0);
+    ll ans = dp[x][0];
+    dpOnTree(y, 0);
+    ans = max(ans, 1LL * dp[y][0]);
+    return ans;
+}
+// main
+for (int i = 1, u, v; i &lt;= n; i++) { scanf(&quot;%d%d&quot;, &amp;u, &amp;v); u++; v++; addEdge(u, v); addEdge(v, u); }
+scanf(&quot;%lf&quot;, &amp;k);
+ll ans = compute();
+printf(&quot;%.1f\n&quot;, k * ans);</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>边是 0 基，必须 <code>u++/v++</code>；漏了会从 0 号点开始跑，<code>head[0]</code> 里全是垃圾。</li><li><code>k</code> 是 <code>double</code>，<code>k * ans</code> 会先转 double，别写成 <code>(ll)(k*ans)</code> 再输出，小数位会丢。</li><li><code>dp</code> 数组在这份实现里是 <code>int</code>，<code>1LL * dp[y][0]</code> 才转成 long long。P1453 的数据规模下没出问题，但如果点权上限很大、n 也很大，<code>dp</code> 里累加会溢出——<strong>待核实</strong>：点权上限按原题面以 1e6 级别估算时，理论上要换成 <code>long long</code>，课程原实现没改。</li><li>输入量大，用 <code>scanf</code>。</li><li>单组数据，<code>x = y = 0</code> 仍要在 <code>dfs</code> 前设一次。</li></ul>
+<p><strong>自测</strong>：本次已运行（两份实现一致）。</p>
+<pre><code>输入：4 / 1 2 3 4 / 0 1 / 1 2 / 2 3 / 3 0 / 1
+输出：6.0        （四元环选 1 和 3，或 2 和 4，都是 6；k=1）</code></pre>
+<p><strong>复杂度</strong>：O(n) 时间、O(n) 空间。</p>
+<hr>
+<span id="problem-code05_diameterminimize1" aria-hidden="true"></span><h3 id="p5">五、Code05：王国道路 / 快餐店（CF835F / P1399）</h3>
+<p><strong>关键观察</strong>：删掉环上一条边，基环树变成一棵树，要求剩下的树直径最小。删完之后图长这样：环变成一条路径 <code>arr[1] - arr[2] - … - arr[cnta]</code>，每个 <code>arr[i]</code> 上挂着一棵分树。于是直径只可能来自两处：</p>
+<ol><li>某棵分树内部的直径（跟删哪条边无关），记 <code>ans1</code>；</li><li>跨环的路径：两端在分树 a、b 里，长度为 <code>h[a] + h[b] + 环上 a→b 沿未删边的距离</code>。</li></ol>
+<p>枚举删第 i 条环边（也就是把路径从 i 和 i+1 之间切开），跨环最长路要能从左右两段拼出来。做法是前后缀各扫一遍：</p>
+<ul><li><code>preMax[i]</code> = 从 <code>arr[1]</code> 顺时针走到 ≤ i 的某个点、再接一段往下伸的分树链，最大长度；</li><li><code>preDiameter[i]</code> = 两端都在 ≤ i 范围内的跨环最长路；</li><li><code>sufMax[i]</code> / <code>sufDiameter[i]</code> 是镜像，距离从 <code>arr[cnta]</code> 经 <code>val[cnta]</code> 那条边往回量。</li></ul>
+<p>断第 i 条边时，跨环最长路 = <code>max(preMax[i] + sufMax[i+1], preDiameter[i], sufDiameter[i+1])</code>，对所有 i 取最小。</p>
+<p><strong>关键一步</strong>：注意环上 <code>cnta</code> 个点有 <code>cnta</code> 条边（<code>val[i]</code> 是 <code>arr[i] → arr[i+1]</code>，<code>val[cnta]</code> 是 <code>arr[cnta] → arr[1]</code>），所以枚举切点是 <code>1..cnta-1</code>，最后再补一刀 <code>preDiameter[cnta]</code>（不跨环的情形）。</p>
+<pre><code>for (int i = 1; i &lt;= cnta; i++) {
+    preMax[i] = max(preMax[i - 1], height[i] + sum);
+    preDiameter[i] = max(preDiameter[i - 1], sum + height[i] + best);
+    best = max(best, height[i] - sum);
+    sum += val[i];
+}
+sufMax[cnta] = height[cnta] + val[cnta];
+sufDiameter[cnta] = height[cnta];
+best = height[cnta] - val[cnta];
+sum = val[cnta] + val[cnta - 1];
+for (int i = cnta - 1; i &gt;= 1; i--) {
+    sufMax[i] = max(sufMax[i + 1], height[i] + sum);
+    sufDiameter[i] = max(sufDiameter[i + 1], sum + height[i] + best);
+    best = max(best, height[i] - sum);
+    sum += val[i - 1];
+}
+for (int i = 1; i &lt; cnta; i++)
+    ans = min(ans, max(preMax[i] + sufMax[i + 1], max(preDiameter[i], sufDiameter[i + 1])));
+ans = min(ans, preDiameter[cnta]);</code></pre>
+<p><strong>状态与不变量</strong>：</p>
+<ul><li><code>sum</code> 在前缀循环里始终是「<code>arr[1]</code> 到 <code>arr[i]</code> 的距离」；<code>best</code> 是 <code>max(height[j] - sum_j)</code>（j < i），所以 <code>sum + height[i] + best</code> 正好是「j 和 i 两端都在左段的跨环最长路」。</li><li>后缀循环里 <code>sum</code> 是「<code>arr[i]</code> 经 <code>arr[cnta]</code> 绕到 <code>arr[1]</code> 的距离」，<code>best</code> 同构地维护 <code>height[j] - 距离_j</code>。<code>sufMax[cnta] = height[cnta] + val[cnta]</code> 里的 <code>val[cnta]</code> 就是 <code>arr[cnta] → arr[1]</code> 那一段，别漏。</li><li><code>dpOnTree</code> 里 <code>dist[u]</code> 是 u 往下伸的最长距离，<code>diameter</code> 是分树内直径；每个环点算完后 <code>height[i] = dist[arr[i]]</code>。</li></ul>
+<p><strong>边界与易错</strong>：</p>
+<ul><li><code>cnta</code> 个点对应 <code>cnta</code> 条环边；枚举切点的循环只到 <code>cnta-1</code>，<code>val[cnta]</code> 那条边靠 <code>preDiameter[cnta]</code> 或补的 <code>ans = min(ans, preDiameter[cnta])</code> 兜住。</li><li>后缀初始 <code>sum = val[cnta] + val[cnta-1]</code>，写少一项后面全错。</li><li><code>ans</code> 初值 <code>LLONG_MAX</code>，别真的拿它去加东西。</li><li>CF835F（王国道路）直接输出 <code>ans</code>；P1399（快餐店）要求输出 <code>ans / 2.0</code> 一位小数（连锁店修在直径中点，两段各一半），代码里注释给了 <code>printf(&quot;%.1f\n&quot;, (double)ans / 2.0)</code>，别混。</li><li><code>_1</code> 里同时有递归 <code>dfs1</code> 和手写栈 <code>dfs2</code>，<code>compute</code> 调的是 <code>dfs2</code>（n=2e5 链递归会爆栈）；<code>_2</code> 是纯递归版，只在小数据上用。</li></ul>
+<p><strong>自测</strong>：本次已运行（两份一致）。</p>
+<pre><code>输入 1：  4 / 1 2 1 / 2 3 1 / 3 4 1 / 4 1 1   → 3   （四边形删一边成 3 条边的链，直径 3）
+输入 2：  3 / 1 2 1 / 2 3 1 / 3 1 1           → 2   （三角形删一边成 2 条边路径，直径 2）</code></pre>
+<p>输入 2 能验「删边后枚举的是环上 <code>cnta</code> 条边、切点只有 <code>cnta-1</code> 个」：三角形删任意一条都变成 2 条边的路径，直径 2；如果切点循环写成 <code>1..cnta</code> 会用到不存在的 <code>val[cnta+1]</code>。输入 1 能验前后缀拼接是否对。</p>
+<p><strong>复杂度</strong>：O(n) 时间（前后缀各扫一遍）、O(n) 空间。</p>
+<hr>
+<span id="problem-code06_island1" aria-hidden="true"></span><h3 id="p6">六、Code06：岛屿（P4381）</h3>
+<p><strong>关键观察</strong>：整张图是森林，每块基环树，块与块之间不连通，所以这块里能走的最长路（直径）独立，答案就是各块直径之和。</p>
+<p>块内和 Code05 同构，但这里<strong>不是枚举删边</strong>，而是问「走一段简单路径最长能多长」——跨环的路径可以从环上任意两点出发，两个方向哪边长走哪边，所以要求的其实是「环上带权最长简单路径」。把环复制一遍接在后面，令 <code>sum[]</code> 是环上距离的前缀和，则跨环最长路是</p>
+<pre><code>max over i, j (j 在 i 之前一圈内) of  height[i] + height[j] + sum[i] - sum[j]</code></pre>
+<p>固定 i 时，<code>sum[i] + height[i]</code> 是常数，只要在窗口 <code>[i-cnta+1, i-1]</code> 里维护 <code>height[j] - sum[j]</code> 的最大值——单调队列。</p>
+<p><strong>关键一步</strong>：<code>sum</code> 的复制方式有点绕：<code>val[1..cnta]</code> 先放到 <code>sum[2..cnta+1]</code>，<code>sum[1] = 0</code>；再把 <code>sum[cnta+2..2*cnta]</code> 从 <code>sum[2..cnta]</code> 抄一遍，最后统一做前缀和。这样 <code>sum[i]</code> 就是「从 <code>arr[1]</code> 沿环正着走到第 i 个（可能已经绕了一圈）的距离」。</p>
+<pre><code>sum[1] = 0;
+for (int i = 2, j = 1; j &lt;= cnta; i++, j++) sum[i] = val[j];
+for (int i = cnta + 2; i &lt;= cnta * 2; i++) sum[i] = sum[i - cnta];
+for (int i = 1; i &lt;= cnta * 2; i++) sum[i] += sum[i - 1];
+
+for (int i = 1; i &lt;= cnta * 2; i++) {
+    while (ql &lt;= qr &amp;&amp; que[ql] &lt;= i - cnta) ql++;          // 窗口是一个整环
+    if (ql &lt;= qr) ans2 = max(ans2, height[i] + height[que[ql]] + sum[i] - sum[que[ql]]);
+    while (ql &lt;= qr &amp;&amp; height[que[qr]] - sum[que[qr]] &lt;= height[i] - sum[i]) qr--;
+    que[++qr] = i;
+}</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ul><li><code>val[i]</code> 和 <code>sum[]</code> 差一位（<code>val[1]</code> 落在 <code>sum[2]</code>），改环起点或改存法时最容易错位。</li><li><code>height</code> 要复制成两倍（<code>height[i + cnta] = height[i]</code>），否则窗口扫到后半圈时取不到值。</li><li>每块进来先 <code>cnta = 0</code>，否则上一块的环会接着往里写。</li><li>窗口条件 <code>que[ql] &lt;= i - cnta</code>：一圈里最多 <code>cnta-1</code> 条边，所以 j 不能等于 <code>i-cnta</code>。</li><li>边权 1e9、n 1e6，<code>sum</code> / <code>height</code> / <code>dist</code> / <code>diameter</code> 都必须是 <code>long long</code>（代码里已是），<code>weight</code> 用 int 没问题。</li><li>n=1e6，递归 <code>dfs</code> / <code>dpOnTree</code> 会爆栈，本地加 <code>-Wl,--stack,268435456</code>；<code>_1</code> 的 <code>compute</code> 调的是手写栈 <code>dfs2</code>。</li></ul>
+<p><strong>自测</strong>：本次已运行（两份一致）。</p>
+<pre><code>输入 1：  4 / 2 3 / 3 3 / 4 3 / 1 3     → 9    （四元环，每边权 3，最长简单路径 3 条边 = 9）
+输入 2：  3 / 2 1 / 3 1 / 1 1           → 2    （三元环，每边权 1）</code></pre>
+<p>输入 1 能验「整个环要用满」：四元环每条边权 3，最长简单路径要走 3 条边 = 9；如果窗口长度按 <code>cnta-1</code> 一刀切、或者把环边也当成 <code>cnta-1</code> 条，会少走一条边算成 6。</p>
+<p><strong>复杂度</strong>：O(n) 时间（每块找环 + 单调队列各一遍）、O(n) 空间。</p>
+<hr>
+<span id="problem-code07_shortestdistance_cpp_1" aria-hidden="true"></span><h3 id="p7">七、Code07：最短距离（P4949）</h3>
+<p><strong>关键观察</strong>：基环树上要支持「改一条边权」和「查两点最短路」。树剖能处理树上的路径和，但基环树上环边不属于任何一棵子树——没法挂到「父边」上。办法是把环单独摊成一条链：</p>
+<ol><li>先找环，得到环上点 <code>arr[1..cnta]</code>；</li><li>以每个环点为根，把它的分树剖成重链，dfn 排在 <code>1..n</code>；</li><li>环上的点再按环序依次给 dfn <code>n+1, n+2, …</code>（<code>cycleId[]</code> 存这个位置）；</li><li>每条边的权值挂到一个「代表点」上：非环边挂 dfn 较大的那个端点；环边挂它指向的那个环点位置。这样「点权」= 挂在这个点上的边权和，路径和 = 一段 dfn 区间和，树状数组维护即可。</li></ol>
+<p>查询分两种：同属一棵分树（<code>belong[x] == belong[y]</code>）→ 树剖 <code>jump</code>；不同分树 → 各自 <code>jump</code> 到自己的环根，再加上环上两段里较短的一段（<code>min(一段, 总长 - 一段)</code>）。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>static int edgeToNode(int i) {          // 边 i 的权值挂到哪个点
+    if (cycle[u[i]] &amp;&amp; cycle[v[i]]) return cycleId[cycleEdgeTo[i]];
+    else return max(dfn[u[i]], dfn[v[i]]);
+}
+static int getDistance(int x, int y) {
+    if (belong[x] == belong[y]) return jump(x, y);
+    int a = min(cycleId[belong[x]], cycleId[belong[y]]);
+    int b = max(cycleId[belong[x]], cycleId[belong[y]]);
+    int p1 = sum(a, b - 1);                       // 环上一段
+    int p2 = sum(n + 1, cntd) - p1;               // 环总长 - 这一段
+    return jump(x, belong[x]) + jump(y, belong[y]) + min(p1, p2);
+}
+static void setEdge(int edge, int val) {          // 改边权 = 在代表点上加增量
+    add(edgeToNode(edge), val - w[edge]);
+    w[edge] = val;
+}</code></pre>
+<p><code>jump</code> 是标准树剖：不在同一条重链上就跳链头，最后一段是 <code>sum(dfn[浅]+1, dfn[深])</code>——注意要 <code>+1</code>，因为点权存的是「父边」，LCA 自己的那条边不在路径上。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>dfn 分两段：树上点 <code>1..n</code>，环上点 <code>n+1..cntd</code>。<code>sum(n + 1, cntd)</code> 就是环的总长，别写成 <code>n</code>。</li><li>同一分树查询时最后一段是 <code>sum(dfn[x] + 1, dfn[y])</code> 或反过来，少这个 <code>+1</code> 会把 LCA 的父边算进去。</li><li>环边编号 <code>(e+1)&gt;&gt;1</code>，<code>cycleEdgeTo[edgeId]</code> 记的是「这条环边指向的端点」；无向边会被赋值两次，后一次覆盖前一次，所以两份实现都是同一个约定。</li><li>改边权只加增量 <code>val - w[edge]</code>，然后把 <code>w[edge]</code> 更新掉；重复改同一条边不会叠加错。</li><li>树状数组上界是 <code>cntd</code>（= n + cnta），<code>add(i, v)</code> 里 <code>while (i &lt;= cntd)</code>。</li></ul>
+<p><strong>自测</strong>：本次已运行，四份实现（java_1、java_2、cpp_1、cpp_2）输出完全一致。</p>
+<pre><code>输入：4 4 / 1 2 1 / 2 3 2 / 3 4 3 / 4 1 4          （四元环，边权 1,2,3,4）
+      2 1 3      → 3      （1-2-3 = 3，比 1-4-3 = 7 短）
+      1 1 10    （把 1-2 改成 10）
+      2 1 3      → 7      （10+2 = 12 走环另一边 4+3 = 7）
+      2 2 4      → 5      （2-3-4 = 5）
+输出：3 / 7 / 5</code></pre>
+<p>再加一组「同分树 + 改完再查」的：<code>5 2 / 1 2 4 / 2 3 5 / 3 1 6 / 1 4 7 / 2 5 8 / 2 4 5 / 2 3 5</code> → <code>19 / 13</code>（4-1-2-5 = 19，3-2-5 = 13），本次已运行。</p>
+<p><strong>复杂度</strong>：预处理 O(n)，每次修改 O(log n)、查询 O(log² n)；空间 O(n)。</p>
+<hr>
+<span id="problem-code08_journey1" aria-hidden="true"></span><h3 id="p8">八、Code08：旅行（P5022 / P5049）</h3>
+<p><strong>关键观察</strong>：要求从 1 出发、「每次走没走过的点」的字典序最小遍历序。</p>
+<ul><li>树（m = n-1）：只有一个走法约束——每到一个点，按邻居编号从小到大走就是字典序最小。没有回头的余地。</li><li>基环树（m = n）：唯一的自由在环上。走到环上某点 u 时，如果它还有两个没访问的环上儿子 a < b，可以选择先走 b，把 a 留给「以后从环的另一侧绕回来再访问」——这一步能显著改善字典序。是否值得回头，看「对面接下来会访问到的点」和当前最大儿子的编号比大小。</li></ul>
+<p>代码用一个 <code>turn</code> 标记「已经回头过了」：回头之后环就断了，剩下的部分按树处理。</p>
+<p><strong>关键一步</strong>：<code>path(u, back)</code> 里，<code>back</code> 是「如果继续往下走，对面那一侧期望先到的点」。在环上、还没回头时，取最后一个未访问儿子 <code>end</code>（邻接表按升序访问，最后一个是最大的），若 <code>end</code> 是环上点且 <code>end &gt; back</code>，说明「现在回头去对面」能换来更小的下一个点，就跳过 <code>end</code>（以后从另一侧到达）。</p>
+<pre><code>static void path(int u, int back) {
+    vis[u] = true;
+    ans[++cnta] = u;
+    if (!cycle[u] || turn) {                      // 不在环上，或已经回头：当树遍历
+        for (int e = head[u]; e &gt; 0; e = nxt[e]) {
+            int v = to[e];
+            if (!vis[v]) path(v, n + 1);
+        }
+        return;
+    }
+    int end = 0;
+    for (int e = head[u]; e &gt; 0; e = nxt[e]) { int v = to[e]; if (!vis[v]) end = v; }
+    turn = cycle[end] &amp;&amp; end &gt; back;              // 回头是否更优
+    if (turn) {
+        for (int e = head[u]; e &gt; 0; e = nxt[e]) { int v = to[e]; if (!vis[v] &amp;&amp; v != end) path(v, n + 1); }
+        return;
+    }
+    for (int e = head[u]; e &gt; 0; e = nxt[e]) { /* …遇到环上儿子时设置下一个 back… */ }
+}</code></pre>
+<p><strong>状态与不变量</strong>：</p>
+<ul><li>邻接表必须按「邻居编号升序」访问：无向边先按 <code>(u, v 降序)</code> 排序再头插（<code>edgeCmp</code> 里 <code>a.v &gt; b.v</code>），这样头插之后遍历顺序正好升序。写反了整题就变成字典序最大。</li><li><code>back = n + 1</code> 表示「不需要回头」，因为所有点编号都 ≤ n。</li><li><code>turn</code> 一旦变 true 就再不改回 false，表示环已经断开了。</li></ul>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>排序方向是最隐蔽的坑：头插是逆序插入，所以比较函数里第二个键要写 <code>&gt;</code>，不是 <code>&lt;</code>。</li><li><code>end</code> 取的是「最后一个未访问儿子」，它一定是当前最大的邻居——依赖邻接表升序，前面写错这里就全错。</li><li>P5022（n ≤ 5000）可以暴力枚举删环上每条边再贪心；本代码是 P5049（n ≤ 5e5）的 O(n) 贪心回头写法，直接交 P5022 也对。</li><li><code>path</code> 递归深度最大 n = 5e5，要 <code>-Wl,--stack,268435456</code>。</li><li>输出末尾带空格（<code>cout &lt;&lt; ans[i] &lt;&lt; &quot; &quot;</code>），OJ 忽略行末空格，不影响判题。</li></ul>
+<p><strong>自测</strong>：本次已运行，两份实现一致，且 200 轮随机小数据对拍 0 失败。</p>
+<pre><code>输入 1：  4 3 / 1 2 / 1 3 / 2 4                          → 1 2 4 3   （纯树，邻居升序）
+输入 2：  5 5 / 1 2 / 2 3 / 3 1 / 2 4 / 3 5              → 1 2 3 5 4 （环 1-2-3 + 叶 4@2、5@3）</code></pre>
+<p>输入 2 是「回头」的典型：删 2-3 会得到 <code>1 2 4 3 5</code>，删 1-2 得到 <code>1 3 2 4 5</code>，都不如先走 3 再回头补 2 的 <code>1 2 3 5 4</code>。能抓到「只做邻居升序、没有回头判断」的错。</p>
+<p><strong>复杂度</strong>：排序 O(n log n)，遍历 O(n)。</p>
+<hr>
+<span id="problem-followup1" aria-hidden="true"></span><h3 id="p9">九、FollowUp：有向图找环</h3>
+<p><strong>关键观察</strong>：前面所有题都是无向图，用「dfn 大小认回边」就够了。有向图不行：一条无向边两个方向都可能成为回边，而且有向图里 <code>dfn</code> 的大小关系不能判断「v 是不是祖先」。标准做法是三色标记：</p>
+<ul><li><code>state = 0</code>：没访问过；</li><li><code>state = 1</code>：在<strong>当前递归路径</strong>上（还没回溯完）；</li><li><code>state = 2</code>：子树已经处理完。</li></ul>
+<p>dfs 时遇到 <code>state[v] == 1</code> 的边 <code>u → v</code>，说明 v 是 u 的祖先，<code>v … u → v</code> 就是一个环；顺着 <code>from[]</code> 从 u 回溯到 v 就是环上所有点。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>static bool dfs(int u) {
+    state[u] = 1;
+    bool find = false;
+    for (int e = head[u]; e &gt; 0; e = nxt[e]) {
+        int v = to[e];
+        if (state[v] == 0) {
+            from[v] = u;
+            if (dfs(v)) find = true;
+        } else if (state[v] == 1) {          // v 在当前路径上 → 找到环
+            cycle[v] = true;
+            for (int i = u; i != v; i = from[i]) cycle[i] = true;
+            find = true;
+        }
+        if (find) break;                     // 找到一个环就够
+    }
+    state[u] = 2;
+    return find;
+}</code></pre>
+<p>外层对每个 <code>state == 0</code> 的点都调一次 <code>dfs</code>，因为图可能不连通。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li><code>state[v] == 2</code> 的边要直接忽略：那是「已经处理完的分支」，不是环。</li><li>回溯标记环时从 <code>u</code> 沿 <code>from</code> 走到 <code>v</code>，<code>v</code> 自己单独标（循环条件是 <code>i != v</code>），漏了会少一个点。</li><li><code>from[]</code> 只在树边上有效；环上的边不会更新 <code>from</code>，所以回溯路径一定干净。</li><li>有向图和「每个点出度 1」是两个不同假设：本题代码对任意有向图都对，只是每条边最多被扫一次。</li><li>原 Java 文件只有 <code>dfs</code>，建图和 <code>main</code> 是补的（<code>addEdge</code>），所以两份 cpp 的差异只在自测入口。</li></ul>
+<p><strong>自测</strong>：本次已运行（两份一致）。</p>
+<pre><code>输入：3 3 / 1 2 / 2 3 / 3 1   → 1 2 3</code></pre>
+<p><strong>复杂度</strong>：O(n + m) 时间、O(n) 空间。</p>
+<hr>
+<h3>找环的两套 dfs 为什么都留着</h3>
+<ul><li><strong>无向基环树</strong>（Code01～04、08）：<code>dfn[] + from[]</code>，遇到已访问且 <code>dfn[u] &lt; dfn[v]</code> 的边就是环，沿 <code>from</code> 从 v 走回 u。优点是不用额外状态，缺点是有向图用不了。</li><li><strong>有向图</strong>（FollowUp）：三色 <code>state[]</code>，靠「回到还在栈上的点」判环。</li><li><strong>递归 vs 手写栈</strong>：Code05/Code06 的 <code>dfs1</code> 是递归（保留原样对照），<code>dfs2</code> 是等价的手写栈版：<code>push(u, status, e)</code> 把「点、走到哪一步、下一条边」压进三个平行数组，<code>status == -1</code> 表示刚进点（打 dfn、取 <code>head[u]</code>），<code>status == 1</code> 表示从某条边回溯回来（判回边、推进 <code>e = nxt[e]</code>）。n 到 1e6 时递归必爆，实际跑的是 <code>dfs2</code>。</li></ul>
+<h3>Java 与 C++ 的差异（只列会影响写错的）</h3>
+<table><thead><tr><th>点</th><th>说明</th></tr></thead><tbody><tr><td>递归深度</td><td>Code03 到 1e6、Code06 到 1e6、Code08 到 5e5；Windows 默认 1MB 栈必爆，本地加 <code>-Wl,--stack,268435456</code>，提交要换成 <code>dfs2</code> 那种手写栈</td></tr><tr><td>无向边编号</td><td>边下标从 1 开始，<code>skip = (e+1)&gt;&gt;1</code>、<code>cycleEdgeTo[(e+1)&gt;&gt;1]</code>；写成 <code>e/2</code> 会错位</td></tr><tr><td>多组数据</td><td>Java 靠 new 数组自动干净，C++ 全局数组会留脏值：Code02 有 <code>prepare()</code>；其他题单组数据，改造成多组时要照抄清空逻辑</td></tr><tr><td>数值范围</td><td>Code02 答案到 2e10、Code05/06 权值和到 1e15，必须 <code>long long</code>；Code04 的 <code>dp</code> 是 <code>int</code>，见待核实</td></tr><tr><td>输出格式</td><td>Code04 <code>printf(&quot;%.1f\n&quot;, k*ans)</code>（k 是 double）；Code08 每个数后跟空格</td></tr><tr><td>输入方式</td><td>Code04 用 <code>scanf</code>（原题输入量大、且边是 0 基要 <code>++</code>），其余 <code>cin</code> + <code>ios::sync_with_stdio(false)</code></td></tr></tbody></table>
+<details>
+<summary>编译、自测与验证记录（点开）</summary>
+<ul><li>编译：<code>cpp/class199</code> 下 20 个 cpp 全部用</li></ul>
+<p>  <code>..\toolchain\w64devkit\bin\g++.exe -std=c++17 -O2 -Wall &quot;-Wl,--stack,268435456&quot;</code> 通过，0 error、0 warning。</p>
+<p>  （本集没有 <code>tests.cpp</code>；对拍脚本 <code>tmpdir/check199.cpp</code> 只用于验证，不进 <code>cpp/</code>。）</p>
+<ul><li>随机对拍：<code>check199.exe 200</code> 实际输出</li></ul>
+<p>  ```</p>
+<p>  pass = 1600, fail = 0</p>
+<p>  all pass</p>
+<p>  ```</p>
+<p>  每轮生成 8 道题的随机小数据（Code01~08，每题所有版本都跑），与暴力对照：基环树随机生成 + 枚举/DP/全排列级别的暴力。200 轮 × 8 题 = 1600 次比较，0 失败。</p>
+<ul><li>对拍器修正记录（08 号题暴力最初错了两次，已改）：第一版把「路径栈」当成 dfs 序输出（回溯时把已输出的点 pop 掉）；第二版用 n! 排列 + 栈模拟判合法 dfs 序，但那判的是<strong>原图（含环）</strong>上能否走出该序，基环树必须先删一条环边，导致程序的合法解反而比「暴力」小，被误判 FAIL。现在：树 → 邻居升序贪心 dfs；基环树 → 枚举删环上每条边、删后仍连通则贪心 dfs、取字典序最小。</li><li>手样例实跑（两份/多份实现逐字一致）：</li></ul>
+<p>  ```</p>
+<p>  Code01  4 / 2 3 1 1                              → 12</p>
+<p>  Code01  2 / 2 1                                  → 2</p>
+<p>  Code02  1 / 4 / 1 2 / 2 3 / 3 1 / 1 4            → 11</p>
+<p>  Code02  1 / 4 / 1 2 / 2 3 / 3 4 / 4 1            → 12</p>
+<p>  Code03  3 / 10 2 / 20 3 / 30 1                   → 30</p>
+<p>  Code03  4 / 1 2 / 2 3 / 3 4 / 4 1                → 6</p>
+<p>  Code04  4 / 1 2 3 4 / 0 1 / 1 2 / 2 3 / 3 0 / 1  → 6.0</p>
+<p>  Code05  4 / 1 2 1 / 2 3 1 / 3 4 1 / 4 1 1        → 3</p>
+<p>  Code05  3 / 1 2 1 / 2 3 1 / 3 1 1                → 2</p>
+<p>  Code06  4 / 2 3 / 3 3 / 4 3 / 1 3                → 9</p>
+<p>  Code06  3 / 2 1 / 3 1 / 1 1                      → 2</p>
+<p>  Code07  4 4 / 1 2 1 / 2 3 2 / 3 4 3 / 4 1 4</p>
+<p>          / 2 1 3 / 1 1 10 / 2 1 3 / 2 2 4        → 3 / 7 / 5（java_1、java_2、cpp_1、cpp_2 全部一致）</p>
+<p>  Code07  5 2 / 1 2 4 / 2 3 5 / 3 1 6 / 1 4 7 / 2 5 8</p>
+<p>          / 2 4 5 / 2 3 5                          → 19 / 13</p>
+<p>  Code08  4 3 / 1 2 / 1 3 / 2 4                    → 1 2 4 3</p>
+<p>  Code08  5 5 / 1 2 / 2 3 / 3 1 / 2 4 / 3 5        → 1 2 3 5 4</p>
+<p>  FollowUp 3 3 / 1 2 / 2 3 / 3 1                   → 1 2 3</p>
+<p>  ```</p>
+<ul><li>待核实：</li></ul>
+<p>  1. Code04 的 <code>dp</code> 数组是 <code>int</code>（课程原实现如此）。若 P1453 的点权上限确为 1e6 且 n 到 1e5，最大独立集可能到 1e11，理论上溢出；本集没改代码，只在这里标注。需要的话应把 <code>dp</code> 改 <code>long long</code>。</p>
+<p>  2. Code06 的 <code>sum</code> 存法与 <code>val</code> 下标差一位（<code>val[1]</code> 落在 <code>sum[2]</code>），改环起点或改复制段时极易错位，本集按原实现保留。</p>
+<p>  3. Code07 的 <code>cycleEdgeTo[]</code> 对无向环边会被两个方向各赋一次，实际取「后写入的那个端点」；四份实现输出一致，但这条约定依赖 <code>addEdge</code> 的调用顺序，换写法要对齐。</p>
+<p>  4. Code02 的计数证明（每条路径恰好被数一次）是按「同一分树/不同分树」两类推的，没有做额外的几何验证；对拍只在 n ≤ 10 的随机基环树上做过。</p>
+</details>
+</div></div></body></html>

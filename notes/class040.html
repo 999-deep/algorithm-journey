@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>040【必备】N皇后问题-重点是位运算的版本</title><style>:root{--bg:#fff;--fg:#1f2329;--mut:#8a939f;--line:#e4e7ec;--acc:#2f5bea}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f9;color:var(--fg);font:15px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.w{max-width:880px;margin:0 auto;background:var(--bg);padding:30px 34px 70px;min-height:100vh}
+nav{display:flex;gap:16px;font-size:13px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:22px;flex-wrap:wrap}
+nav a{color:var(--acc);text-decoration:none}
+nav a:hover{text-decoration:underline}
+h1{font-size:25px;margin:0 0 8px;line-height:1.4}
+h2{font-size:19px;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:20px 0 8px}
+h4{font-size:15px;margin:16px 0 6px}
+p{margin:8px 0}
+blockquote{margin:12px 0;padding:8px 16px;border-left:3px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:0 8px 8px 0}
+blockquote p{margin:4px 0}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:3px 0}
+code{background:#f1f3f6;border-radius:4px;padding:1px 5px;font-size:13px;font-family:Consolas,"Cascadia Code",monospace}
+pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0;font-size:13px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+th{background:#f8fafc}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--acc)}
+</style><link rel="stylesheet" href="../assets/katex/katex.min.css"></head><body><div class="w"><nav><a href="../路线.html#l040">← 学习路线</a> <a href="class039.html">← 上一集</a> <a href="class041.html">下一集 →</a></nav><div class="content">
+<h2>040【必备】N皇后问题-重点是位运算的版本</h2>
+<blockquote><p>视频：<a href="https://www.bilibili.com/video/BV1gr4y1R79Z">算法讲解040（B站 · 左程云）</a></p></blockquote>
+<blockquote><p><strong>适用范围</strong>：A · 考研机试 / 蓝桥 B 组省赛 — 语言、链表、栈队列、二叉树、排序、位运算、递归、前缀和一类的基础课，机试和蓝桥 B 组都直接考</p></blockquote>
+<p><strong>本集解决什么</strong>：N 皇后只讲一件事——同一道题两种建模。经典版用 <code>path[i] = 第 i 行皇后放的列</code> 记录路径，每放一个候选要和前面每一行比一次；位运算版把「上面所有行留下的限制」压进三个 <code>int</code>（同列、左下斜线、右下斜线），每层只剩移位和按位运算。前者思路直白但常数大，后者常数小一个量级，n 上到 16 都能几秒内数完。</p>
+<p><strong>先学什么</strong>：PPT 第 1 页「前置知识」写的是「递归相关：讲解038」「位运算相关：讲解003、030、031、032、033」。对应课程：<a href="../notes/class003.html">003 二进制和位运算</a>、<a href="../notes/class030.html">030 异或运算的骚操作</a>、<a href="../notes/class031.html">031 位运算的骚操作</a>、<a href="../notes/class032.html">032 位图</a>、<a href="../notes/class033.html">033 位运算实现加减乘除</a>、<a href="../notes/class038.html">038 常见经典递归过程解析</a>。真正用到的只有 003 的「第 j 位表示第 j 列」这一套表示法，和 038 的「递归函数定义 + 返回值含义」；030~033 是同一批位运算底子，本集没直接用到。</p>
+<h3>题目目录</h3>
+<ul><li><a href="#p1">NQueens：N 皇后 II（LeetCode 52，数组版 → 位运算版）</a></li></ul>
+<p><strong>文件</strong>：NQueens.cpp、tests.cpp。</p>
+<hr>
+<span id="problem-nqueens" aria-hidden="true"></span><h3 id="p1">一、NQueens：N 皇后 II（LeetCode 52，数组版 → 位运算版）</h3>
+<p><strong>关键观察</strong>：同一棵搜索树，两种记法。数组版把「前面每一行皇后在哪一列」原样存下来，每放一个候选要 <code>O(n)</code> 逐行回查；位运算版把「同列 + 两条斜线」压进三个 <code>int</code>，每层只剩移位和按位运算。剪枝出来的树形一模一样，差的只是每个节点花多少——这就是 n=14 上实测 3665 ms 与 183 ms、约 20 倍常数差的来源。</p>
+<p><strong>题目</strong>：n 个皇后放 n×n 棋盘，任意两个不同行、不同列、不同斜线，返回方案数。LeetCode 52 的硬性范围是 <code>1 ≤ n ≤ 9</code>。文件里的 main 把 n 推到 14、16，只为看两种写法的常数差。要输出所有方案那是 LeetCode 51，本文件只做计数版。C++ 文件里两个实现都不包 <code>Solution</code>，提交时把选中的那个包成 <code>Solution::totalNQueens</code> 即可。</p>
+<p><strong>第一步：按行摆，解就是一个列号数组</strong>。一行恰好一个皇后，所以「行」天然不冲突，递归只需往下一行走。<code>path[i]</code> 记第 i 行皇后放在哪一列，摆到第 n 行就是一个完整解。</p>
+<p><strong>第二步：<code>check</code> 只判两件事</strong>：</p>
+<table><thead><tr><th>冲突</th><th>条件</th><th>为什么</th></tr></thead><tbody><tr><td>同列</td><td><code>path[k] == j</code></td><td>两个皇后列号相同</td></tr><tr><td>同斜线</td><td><code>abs(i - k) == abs(j - path[k])</code></td><td>同一斜线上行距恒等于列距</td></tr></tbody></table>
+<p>行不用判，因为递归保证一行只放一个。这两条判断是<strong>逐行比较</strong>的：每试一个候选列，都要和 0..i-1 行挨个比一遍，单节点 <code>O(n)</code>。</p>
+<p><strong>第三步：数组版的递归函数</strong>。<code>f1(i, path, n)</code>：处理第 i 行，返回从第 i 行往下能摆出的方案数；<code>i == n</code> 时返回 1（正好摆满）。这就是 038 那套「先定返回值含义，再让每层只做一件事」。</p>
+<p><strong>第四步：把「前几行的限制」压进三个 <code>int</code></strong>。第 j 位为 1 表示「这一列（或这条斜线延伸到这一列）已经有皇后挡着了」，按 PPT 的方向说法：</p>
+<table><thead><tr><th>变量</th><th>第 j 位为 1 的含义</th><th>每往下一行怎么变</th></tr></thead><tbody><tr><td><code>col</code></td><td>正下方向：第 j 列已有皇后</td><td>不变（列不会移动）</td></tr><tr><td><code>left</code></td><td>左下方向（等价说法是「右上→左下」这条斜线）已延伸到第 j 列</td><td><code>&gt;&gt; 1</code>，因为下一行它挡的列比本行小 1</td></tr><tr><td><code>right</code></td><td>右下方向（等价说法是「左上→右下」这条斜线）已延伸到第 j 列</td><td><code>&lt;&lt; 1</code>，因为下一行它挡的列比本行大 1</td></tr></tbody></table>
+<p>这里是本集最容易想反的地方：<code>left</code> 和 <code>right</code> 的移位方向由<strong>斜线本身往哪边走</strong>决定，不由变量名叫什么决定。想知道对不对，画一个 n=4 的棋盘，把某个皇后挡住的下两行的格子标出来，跟 <code>(1 &lt;&lt; j) &gt;&gt; 1</code>、<code>(1 &lt;&lt; j) &lt;&lt; 1</code> 对一遍即可。</p>
+<p><strong>第五步：<code>limit</code>、<code>ban</code>、<code>candidate</code></strong>。棋盘只有 n 列，但 <code>int</code> 有 32 位，所以：</p>
+<ul><li><code>limit = (1 &lt;&lt; n) - 1</code>：低 n 位全 1，用它把高位挡在棋盘外；</li><li><code>ban = col | left | right</code>：这一行的所有禁区；</li><li><code>candidate = limit &amp; ~ban</code>：这一行能放的列。<code>~</code> 是 32 位取反，高位会变 1，所以必须再 <code>&amp; limit</code>。</li></ul>
+<p>顺手说清楚一处容易误读的注释：原代码里 <code>limit</code> 旁边写着「当前是几皇后问题」，其实它不是「几」，而是<strong>低 n 位全 1 的掩码</strong>；n 的信息只是被编码在里面。</p>
+<p><strong>第六步：取最低位、删最低位</strong>。<code>place = candidate &amp; (-candidate)</code> 取出最低的 1（lowbit），<code>candidate ^= place</code> 把它删掉，循环直到 <code>candidate == 0</code>。这样只枚举「能放的列」，不用 <code>for (j = 0; j &lt; n; j++)</code> 空转。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>int ban = col | left | right;                       // 本行禁区
+int candidate = limit &amp; (~ban);                     // 本行可放
+while (candidate != 0) {
+    int place = candidate &amp; (-candidate);           // 取出最低位的 1
+    candidate ^= place;                             // 删掉这一列
+    ans += f2(limit, col | place, (left | place) &gt;&gt; 1, (right | place) &lt;&lt; 1);
+}</code></pre>
+<p><code>(left | place) &gt;&gt; 1</code> 里的 <code>| place</code> 不能省：<strong>本行刚放下的这个皇后，也会往下一行的左下、右下伸两条斜线</strong>。先并进去再移位，下一行才挡得对。</p>
+<p><strong>状态与不变量</strong>：</p>
+<table><thead><tr><th>名字</th><th>含义</th></tr></thead><tbody><tr><td><code>i</code></td><td>数组版才有：当前处理第 i 行，同时也是递归深度</td></tr><tr><td><code>path</code></td><td>数组版才有：<code>path[k]</code> 是第 k 行皇后的列号</td></tr><tr><td><code>col</code></td><td>位版：已占列；恰好有「已处理行数」个 1，因为每行只加一个此前没有的位</td></tr><tr><td><code>left</code> / <code>right</code></td><td>位版：两条斜线延伸到当前行的禁区</td></tr><tr><td><code>limit</code></td><td>位版：低 n 位掩码，整个递归不变</td></tr><tr><td><code>candidate</code></td><td>本行剩余可放的位置，每轮消掉一个最低位</td></tr></tbody></table>
+<p>由此得一个简洁的终止判据：<code>col</code> 里的 1 的个数就是已摆的行数，所以 <strong><code>col == limit</code> 等价于「已经摆满 n 行」</strong>，这时返回 1。位版不需要行号参数，行的信息已经编码在 <code>col</code> 里了。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li><code>n &lt; 1</code> 的守卫不能删。<code>totalNQueens1/2</code> 开头都有 <code>if (n &lt; 1) return 0;</code>；删掉后 n=0 时 <code>limit = 0</code>，<code>col == limit</code> 立刻成立，会把「一个都不放」当成 1 个方案返回。</li><li><code>1 &lt;&lt; n</code> 在 n ≥ 32 时没有定义（n=31 时 <code>1 &lt;&lt; 31</code> 已经是负的最小 int）。所以位版实用范围就是 n ≤ 30 出头，测试只做到 16。</li><li>移位和按位或的顺序不能反：<code>(left &gt;&gt; 1) | place</code> 写法不同、结果不同，它等于把本行的列直接当成下一行的禁区，答案会明显偏大。</li><li><code>place = candidate &amp; (-candidate)</code> 依赖补码，且要求 <code>candidate</code> 为正——<code>candidate</code> 是 <code>limit</code> 的子集，恒为正，安全。<code>candidate &amp;= candidate - 1</code> 是清最低位的等价写法。</li><li>数组版的 <code>path</code> 必须传引用（C++ <code>vector&lt;int&gt;&amp;</code>，Java 数组天然是引用）。写成传值拷贝仍然对，但每层多一次 <code>O(n)</code> 拷贝，比较就没意义了。</li><li>下面这几种写错，本集都用临时程序实测过（n = 4/5/6，正确值是 2/10/4）：</li></ul>
+<table><thead><tr><th>写错方式</th><th>n=4/5/6 的结果</th><th>说明</th></tr></thead><tbody><tr><td>只判 <code>col</code>，漏掉一条斜线</td><td>7 / 23 / 83</td><td>约束不够，多算</td></tr><tr><td><code>left</code>、<code>right</code> 都往同一个方向移（都 <code>&gt;&gt;1</code>）</td><td>7 / 23 / 83</td><td>两条斜线退化成同一条</td></tr><tr><td>索性不把 <code>place</code> 并进 <code>left</code>、<code>right</code></td><td>24 / 120 / 720</td><td>斜线完全不判，退化成「全排列数 n!」</td></tr><tr><td>把 <code>left</code> 和 <code>right</code> 互换、但各自移位方向不动</td><td>2 / 10 / 4（<strong>正确</strong>）</td><td>左右镜像对称，计数不变</td></tr></tbody></table>
+<p>最后一行值得记住：<strong>别指望「left/right 搞反」被测试抓出来</strong>，计数版对这种左右对换不敏感。真正会错的是漏一条线、两条线同向、忘了并 <code>place</code>。</p>
+<p><strong>自测</strong>（本次已运行）：<code>tests.cpp</code> 用四种口径对答案——全排列独立实现、数组版、位版、一张手工核对过的已知答案表：</p>
+<table><thead><tr><th>n</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>8</th><th>10</th><th>12</th><th>14</th><th>16</th></tr></thead><tbody><tr><td>方案数</td><td>1</td><td>0</td><td>0</td><td>2</td><td>10</td><td>4</td><td>92</td><td>724</td><td>14200</td><td>365596</td><td>14772512</td></tr></tbody></table>
+<p><code>NQueens.exe</code> 本次实跑（n=14 两版、n=16 只跑位版）：</p>
+<table><thead><tr><th>版本</th><th>n=14 答案</th><th>耗时</th></tr></thead><tbody><tr><td><code>totalNQueens1</code>（路径数组）</td><td>365596</td><td>3665 毫秒</td></tr><tr><td><code>totalNQueens2</code>（位运算）</td><td>365596</td><td>183 毫秒</td></tr></tbody></table>
+<p>n=16 位版答案 14772512，耗时 8273 毫秒；数组版在 n=16 上按 14 皇后那 20 倍的常数差外推是三分钟量级（未实测），所以文件里只留位版去碰 16。</p>
+<p><strong>复杂度</strong>：PPT 直接给的上界是 <code>O(n!)</code>；真实搜索树被 <code>check</code> / <code>ban</code> 剪掉大部分，所以谈 n 皇后主要谈「同一棵树上每个节点花多少」——位版每节点只做移位和按位运算，数组版每节点多一次 <code>O(n)</code> 的逐行比较，这正是实测 3665 ms 和 183 ms 的差距来源（常数差约 20 倍）。空间 <code>O(递归深度)</code>，位版不存路径，就是 <code>O(n)</code> 的栈。</p>
+<hr>
+<h3>Java 与 C++ 的差异</h3>
+<table><thead><tr><th>点</th><th>说明</th></tr></thead><tbody><tr><td>数组传参</td><td>Java 数组是引用，<code>f1(i, path, n)</code> 直接改；C++ 必须显式写 <code>vector&lt;int&gt;&amp; path</code>，漏了 <code>&amp;</code> 就是每层拷贝、改不动外层</td></tr><tr><td><code>~</code> 取反</td><td>两语言都是 32 位取反，高位变 1，必须 <code>&amp; limit</code> 收回棋盘范围</td></tr><tr><td><code>1 &lt;&lt; n</code></td><td>Java 的移位量会按 31 取模（<code>1 &lt;&lt; 32</code> 等于 <code>1 &lt;&lt; 0</code>，不报错但错），C++ 直接不定义；两语言都别越过 31</td></tr><tr><td>计时</td><td>Java 用 <code>System.currentTimeMillis()</code>；C++ 用 <code>steady_clock</code> 取到毫秒（<code>duration_cast&lt;milliseconds&gt;</code>），别用 <code>clock()</code>，那个算的是 CPU 时间且分辨率低</td></tr><tr><td>递归深度</td><td>深度就是 n（≤ 16 时无所谓），n 上千才需要 <code>-Wl,--stack</code></td></tr><tr><td>主函数守卫</td><td><code>n &lt; 1</code> 的返回 0 两语言都要写，别依赖题目范围替你挡</td></tr></tbody></table>
+<details>
+<summary>编译、自测与验证记录（点开）</summary>
+<p><strong>编译</strong>（本次实跑，<code>g++ -std=c++17 -O2 -Wall</code>，0 error 0 warning）：<code>NQueens.cpp</code>、<code>tests.cpp</code> 各自编译通过。</p>
+<p><strong>NQueens.exe 本次逐行输出</strong>：</p>
+<pre><code>测试开始
+解决14皇后问题
+方法1答案 : 365596
+方法1运行时间 : 3665 毫秒
+方法2答案 : 365596
+方法2运行时间 : 183 毫秒
+测试结束
+=======
+只有位运算的版本，才能10秒内跑完16皇后问题的求解过程
+16皇后问题的答案 : 14772512
+运行时间 : 8273 毫秒</code></pre>
+<p>（另一台机器的实测值会不同，旧稿的 2880/194/10098 ms 就是别的机器上的数，本页统一用本次的。）</p>
+<p><strong>tests.cpp 本次逐行输出</strong>：</p>
+<pre><code>退化输入 ok
+三方对拍 1..9 ok
+互相对拍 10..12 ok
+已知答案表 1..16 ok（16 皇后 = 14772512）
+all pass</code></pre>
+<p>总耗时约 12.5 秒（大头是 16 皇后和 12 皇后的数组版）。覆盖内容：退化输入 -3..0；1..9 用全排列独立实现 + 数组版 + 位版三方对拍；10..12 两版互拍；1..16 对已知答案表。</p>
+<p><strong>临时对照实验</strong>（放在 <code>tmpdir/</code> 的临时文件里跑，没动 <code>cpp/</code>）：把位版分别改坏成四种写法再跑 n=4/5/6，得到正文表格里的 7/23/83、7/23/83、24/120/720，以及「左右互换仍然正确」这四组数据。这批数据纠正了旧稿的一处结论——旧稿写「把 <code>left</code>/<code>right</code> 的移位方向写反，答案会明显偏大」，实测左右对换不影响计数（镜像对称），真正会炸的是「两边同向移位」或「漏一条斜线」。</p>
+<p><strong>待核实</strong>：LeetCode 52 的题面范围 <code>1 ≤ n ≤ 9</code> 是按题面常见表述写的，本集实现和测试都不依赖这个上界，n 上到 16 照样跑。<code>n = 0</code> 那条是按代码推的——去掉守卫后 <code>limit = (1 &lt;&lt; 0) - 1 = 0</code>，<code>col == limit</code> 立即成立，所以会误返回 1；本次没有单独编译「去掉守卫」的版本去跑，属推理结论。</p>
+</details>
+</div></div></body></html>

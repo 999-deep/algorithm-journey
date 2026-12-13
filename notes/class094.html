@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>094【必备】贪心经典题目专题6</title><style>:root{--bg:#fff;--fg:#1f2329;--mut:#8a939f;--line:#e4e7ec;--acc:#2f5bea}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f9;color:var(--fg);font:15px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.w{max-width:880px;margin:0 auto;background:var(--bg);padding:30px 34px 70px;min-height:100vh}
+nav{display:flex;gap:16px;font-size:13px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:22px;flex-wrap:wrap}
+nav a{color:var(--acc);text-decoration:none}
+nav a:hover{text-decoration:underline}
+h1{font-size:25px;margin:0 0 8px;line-height:1.4}
+h2{font-size:19px;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:20px 0 8px}
+h4{font-size:15px;margin:16px 0 6px}
+p{margin:8px 0}
+blockquote{margin:12px 0;padding:8px 16px;border-left:3px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:0 8px 8px 0}
+blockquote p{margin:4px 0}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:3px 0}
+code{background:#f1f3f6;border-radius:4px;padding:1px 5px;font-size:13px;font-family:Consolas,"Cascadia Code",monospace}
+pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0;font-size:13px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+th{background:#f8fafc}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--acc)}
+</style><link rel="stylesheet" href="../assets/katex/katex.min.css"></head><body><div class="w"><nav><a href="../路线.html#l094">← 学习路线</a> <a href="class093.html">← 上一集</a> <a href="class095.html">下一集 →</a></nav><div class="content">
+<h2>094【必备】贪心经典题目专题6</h2>
+<blockquote><p>视频：<a href="https://www.bilibili.com/video/BV1r5411q7UV">算法讲解094（B站 · 左程云）</a></p></blockquote>
+<blockquote><p><strong>适用范围</strong>：B · 蓝桥 A 组省赛·国赛 / 研究生组 — 贪心六讲和博弈论，蓝桥爱出，机试偶有</p></blockquote>
+<p><strong>本集解决什么</strong>：贪心专题的收官，重点不再是「怎么排」，而是<strong>「贪心 + 一个数据结构 / 一层 dp」拼起来</strong>：Code02 是计数 + 拼接，Code03、Code04 是堆维护边际收益，Code05、Code06 是「先贪心排序，再按顺序做 01 背包」。最后两题证明顺序的推法（交换论证）值得反复看，这是贪心题唯一能硬碰硬的武器。</p>
+<p><strong>先学什么</strong>：PPT 第 1 页原话：「讲解005、042 - 对数器」「讲解025、026、027 - 基础排序、有序表、比较器、堆结构」。对照笔记：<a href="../notes/class005.html">005 对数器-验证的重要手段</a>、<a href="../notes/class042.html">042 对数器打表找规律的技巧</a>、<a href="../notes/class025.html">025 堆结构和堆排序</a>、<a href="../notes/class026.html">026 哈希表、有序表和比较器的用法</a>、<a href="../notes/class027.html">027 堆结构常见题</a>。Code05、Code06 的背包部分见 <a href="../notes/class073.html">073 01背包</a>。</p>
+<h3>题目目录</h3>
+<ul><li><a href="#p1">Code01：消灭怪物的最大数量</a></li><li><a href="#p2">Code02：最大回文数字</a></li><li><a href="#p3">Code03：最大平均通过率</a></li><li><a href="#p4">Code04：雇佣 K 名工人的最低成本</a></li><li><a href="#p5">Code05：砍树</a></li><li><a href="#p6">Code06：烹调方案（砍树的平替）</a></li></ul>
+<p><strong>文件</strong>：Code01_EliminateMaximumMonsters.cpp、Code02_LargestPalindromicNumber.cpp、Code03_MaximumAveragePassRatio.cpp、Code04_MinimumCostToHireWorkers.cpp、Code05_CuttingTree.cpp、Code06_CookingPlan.cpp、tests.cpp</p>
+<hr>
+<span id="problem-code01_eliminatemaximummonsters" aria-hidden="true"></span><h3 id="p1">一、Code01：消灭怪物的最大数量</h3>
+<p><strong>题目</strong>：<code>dist[i]</code> 是第 i 个怪物的初始距离，<code>speed[i]</code> 是速度；武器每 1 分钟充一次电，开局满电，一次杀一个。第 0 分钟就能开第一枪，怪物只要到达城市就输。求最多能杀几个。LeetCode 1921，<code>n ≤ 10⁵</code>。链接：https://leetcode.cn/problems/eliminate-maximum-number-of-monsters/</p>
+<p><strong>关键观察</strong>：每个怪物都有确定的<strong>到达时间</strong> <code>ceil(dist/speed)</code>，与杀谁无关。所以这题跟「调度」一样：<strong>越早到的越要先杀</strong>，排序后就固定了顺序。</p>
+<p><strong>关键一步</strong>：排序到达时间，扫描时「第 i 个怪物必须在不晚于第 i 分钟被打死」——因为第 i 分钟才开始杀它（前面 i 分钟已经杀了 i 个）：</p>
+<pre><code>time[i] = (dist[i] + speed[i] - 1) / speed[i];
+sort(time);
+for (i = 0; i &lt; n; i++)
+    if (time[i] &lt;= i) return i;   // 它在第 i 分钟前就到了
+return n;</code></pre>
+<p><strong>为什么排序贪心对</strong>：如果某个顺序能活到第 k 分钟，把它换成「按到达时间升序」不会更差——早到的往前挪，晚到的往后挪，任何一个怪物被杀的回合都不晚于原先，这是标准的相邻交换论证。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>判定是 <code>time[i] &lt;= i</code>（含等于）：怪物<strong>正好在第 i 分钟开始时到达</strong>也算输。</li><li>向上取整用 <code>(a + b − 1) / b</code>，<code>dist + speed − 1</code> 最大 2×10⁵，不会溢出 <code>int</code>。</li><li><code>return i</code> 是返回已经杀掉的数量，不是返回 0。</li><li>第 0 分钟就能杀第一个，所以下标 0 对应「第 0 分钟」。</li></ul>
+<p><strong>自测</strong>：<code>3 / 1 3 4 / 1 1 1</code> → 期望 <code>3</code>——本次已运行。<code>4 / 1 1 2 3 / 1 1 1 1</code> → 期望 <code>1</code>（到达时间 1,1,2,3，第 0 分钟杀一个后，第 1 分钟两个已到）——本次已运行。能抓到「<code>&lt;</code> 写成 <code>&lt;=</code> 的反面」和「没向上取整」。</p>
+<p><strong>复杂度</strong>：<code>O(n log n)</code> 时间，<code>O(n)</code> 空间。</p>
+<span id="problem-code02_largestpalindromicnumber" aria-hidden="true"></span><h3 id="p2">二、Code02：最大回文数字</h3>
+<p><strong>题目</strong>：给一串数字字符，重新排列其中若干位，组成<strong>最大的回文数</strong>（无前导零，除非就是 "0"）。LeetCode 2384，位数 ≤ 10⁵。链接：https://leetcode.cn/problems/largest-palindromic-number/</p>
+<p><strong>关键观察</strong>：回文 = 「左半边 + 可选的一位中点 + 左半边的逆序」，所以只要最大化左半边。左半边要最大 → 位权最高处放最大的数字 → 从 9 往下贪心取。注意 <strong>0 不能出现在左半边的开头</strong>，所以 0 不能跟 9~1 混在一起排。</p>
+<p><strong>关键一步</strong>：分三段拼——① 左半边只拼 9 到 1（每种取 <code>cnt[d]/2</code> 对）；② 左半边为空就直接收工（返回最大的奇数位，或 <code>&quot;0&quot;</code>）；③ 确认左半边非空后，才把 0 的对子补到左半边<strong>末尾</strong>（让它落在最低位，天然不构成前导零）：</p>
+<pre><code>for (d = '9'; d &gt;= '1'; d--) {
+    if (cnt[d] &amp; 1 &amp;&amp; mid == 0) mid = d;        // 顺便记最大的奇数位
+    左半边 += string(cnt[d] / 2, d);
+}
+if (左半边为空) return mid ? string(1, mid) : &quot;0&quot;;
+左半边 += string(cnt['0'] / 2, '0');            // 0 只能接在后面
+if (mid == 0 &amp;&amp; (cnt['0'] &amp; 1)) mid = '0';      // 0 当中点也要考虑
+答案 = 左半边 + 中位（若有） + reverse(左半边)</code></pre>
+<p><strong>为什么把 0 放最后</strong>：左半边是「高位在前」的顺序，0 若参与第一轮拼装，只要 9~1 一个对子都没有，就会拼出 <code>&quot;00&quot;</code> 这种前导零；把 0 单独放在第二轮，靠「左半边非空」这个前置条件一次性解决，不用事后特判字符串。</p>
+<p><strong>为什么中位只取一个</strong>：中位放两个相同数字等于把它挪进左半边，收益完全相同但会破坏回文；所以奇数个的数字只能贡献一个中位，其余多出来的（每种最多剩 1 个）全部丢弃。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>全 0 输入（如 <code>&quot;00&quot;</code>）必须返回 <code>&quot;0&quot;</code>，不能返回 <code>&quot;00&quot;</code>——靠「左半边为空」那条提前返回兜住。</li><li><code>&quot;00009&quot;</code> 这类：9 只有一个，左半边为空 → 直接返回中位 <code>&quot;9&quot;</code>，别把 0 拼进去。</li><li>中位要取<strong>最大的</strong>奇数位：代码在 9→1 的循环里用 <code>mid == 0</code> 只记第一次，扫到 <code>'1'</code> 时若还没有就说明没有更大的了。</li><li>0 也可以当中点，但只在「左半边已经有非零数字」时才允许：先把 0 的对子补完，再看 <code>cnt['0']</code> 剩不剩一个奇数，<code>mid</code> 为空才拿它顶上。</li></ul>
+<p><strong>自测</strong>：<code>444947137</code> → 期望 <code>7449447</code>——本次已运行。<code>00009</code> → 期望 <code>9</code>——本次已运行。<code>00001105</code> → 期望 <code>1005001</code>——本次已运行。能抓到「0 拼进左半边产生前导零」和「中位没取最大」。</p>
+<p><strong>自测</strong>：<code>444947137</code> → 期望 <code>7449447</code>——本次已运行。<code>00009</code> → 期望 <code>9</code>——本次已运行。<code>00001105</code> → 期望 <code>1005001</code>——本次已运行。能抓到「前导零没清」和「中位没取最大」。</p>
+<p><strong>复杂度</strong>：<code>O(n + 10)</code> 时间，<code>O(n)</code> 空间。</p>
+<span id="problem-code03_maximumaveragepassratio" aria-hidden="true"></span><h3 id="p3">三、Code03：最大平均通过率</h3>
+<p><strong>题目</strong>：有若干班 <code>(通过人数, 总人数)</code>，额外有 <code>extraStudents</code> 个「必过」的学生，可以任意分配。求分配后所有班<strong>平均通过率</strong>的最大值。LeetCode 1792，班级数、<code>extra ≤ 10⁵</code>。链接：https://leetcode.cn/problems/maximum-average-pass-ratio/</p>
+<p><strong>关键观察</strong>：每给一个学生，班级通过率的变化量是 <code>(p+1)/(t+1) − p/t = (t−p)/(t(t+1))</code>，<strong>随 p 增大而递减</strong>——同一个班越塞越不划算。所以每来一个学生，都该塞给「当前边际收益最大」的班。</p>
+<p><strong>关键一步</strong>：大根堆存每个班 <code>(p, t, 收益)</code>，每次弹收益最大的、更新、塞回：</p>
+<pre><code>struct Cmp { bool operator()(c1, c2) const { return c1[2] &lt; c2[2]; } };  // 大根堆
+heap.push({p, t, (p+1.0)/(t+1) - (double)p/t});
+while (extra-- &gt; 0) {
+    auto cur = heap.top(); heap.pop();
+    double p = cur[0] + 1, t = cur[1] + 1;
+    heap.push({p, t, (p+1.0)/(t+1) - p/t});
+}
+最后把堆里所有 p/t 累加，除以 n</code></pre>
+<p>收益递减的数学形式：<code>(p+1)/(t+1) − p/t = (t−p) / (t(t+1))</code>，分母随 <code>t</code> 增大、分子随 <code>p</code> 增大而减小，所以同一个班越塞收益越小，堆每次都把学生塞给当前收益最大的班是对的。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>收益必须用 <code>double</code>：<code>(t−p)</code> 整除 <code>t(t+1)</code> 会直接变 0，堆就失效了。</li><li><code>priority_queue</code> 的第三个模板参数是<strong>比较器</strong>：<code>c1[2] &lt; c2[2]</code> 得到的是<strong>大根堆</strong>（堆顶收益最大），别误以为 <code>&lt;</code> 就是小根堆。</li><li>收益就是两个 <code>double</code> 除法相减 <code>(p+1.0)/(t+1) − p/t</code>，别去手写通分形式——通分的分母 <code>t(t+1)</code> 在 <code>t=10⁵</code> 时是 10¹⁰，<code>int</code> 会爆。</li><li>最后求平均要除以班级数 <code>n</code>，不是除以 <code>n+extra</code>。</li></ul>
+<p><strong>自测</strong>：<code>3 2 / 1 2 / 3 5 / 2 2</code> → 期望 <code>0.78333</code>——本次已运行。能抓到「整除当除法」和「除以错的个数」。</p>
+<p><strong>复杂度</strong>：<code>O((n + extra) log n)</code> 时间，<code>O(n)</code> 空间。</p>
+<span id="problem-code04_minimumcosttohireworkers" aria-hidden="true"></span><h3 id="p4">四、Code04：雇佣 K 名工人的最低成本</h3>
+<p><strong>题目</strong>：每个工人有 <code>quality[i]</code> 和最低期望工资 <code>wage[i]</code>。雇佣 k 人时，必须按<strong>统一的单位质量工资</strong> <code>r</code> 付薪（<code>r ≥ wage[i]/quality[i]</code> 对每个被雇的人都成立），总成本 <code>r × 质量之和</code>。求最小总成本。LeetCode 857，<code>n ≤ 10⁴</code>。链接：https://leetcode.cn/problems/minimum-cost-to-hire-k-workers/</p>
+<p><strong>关键观察</strong>：一组人的 <code>r</code> 必须取<strong>组内最大的</strong> <code>wage/quality</code>（否则有人不满意）。所以枚举「谁是那个比值最大的人」，其余 k−1 人从比值比它小的人里挑<strong>质量最小</strong>的。</p>
+<p><strong>关键一步</strong>：按比值升序排序，扫描时用大根堆维护「当前已见的人里质量最小的 k 个」：</p>
+<pre><code>sort by ratio asc;
+for each worker w:
+    heap.push(w.quality); sumQ += w.quality;
+    if (heap.size() == k) {
+        ans = min(ans, w.ratio * sumQ);
+        sumQ -= heap.top(); heap.pop();   // 挤掉质量最大的，保持 k 个最小
+    }</code></pre>
+<p>注意 <code>heap</code> 是<strong>大根堆</strong>，弹的是质量最大的那个——因为要保留 k 个质量最小的。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li><code>sumQ</code> 用 <code>int</code> 够（10⁴×10⁴），但 <code>ratio × sumQ</code> 要用 <code>double</code>，最终和标准答案误差在 1e−5 内即可。</li><li>排序比较器里，比值相等时必须 <code>return false</code>（严格弱序），否则 <code>std::sort</code> 在部分实现下会越界崩溃。</li><li>先 <code>push</code> 再判断 <code>size == k</code>，不要写成 <code>size &gt; k</code> 再弹——那会多算一次错误的成本。</li><li><code>k = 1</code> 时答案是 <code>min(quality[i] * ratio[i]) = min(wage[i])</code>，可以顺手验一下。</li></ul>
+<p><strong>自测</strong>：<code>3 2 / q:10 20 5 / w:70 50 30</code> → 期望 <code>105.00000</code>——本次已运行。能抓到「堆方向反了（留下质量最大的）」和「比较器不严格弱序」。</p>
+<p><strong>复杂度</strong>：<code>O(n log n)</code> 时间，<code>O(k)</code> 空间。</p>
+<span id="problem-code05_cuttingtree" aria-hidden="true"></span><h3 id="p5">五、Code05：砍树</h3>
+<p><strong>题目</strong>：n 棵树，第 i 棵「第 1 天重量 <code>w[i]</code>、每天增重 <code>g[i]</code>」。从第 1 天起共 m 天，每天<strong>最多砍 1 棵</strong>，砍下时收益 = <code>w[i] + g[i] × (已经过去的天数)</code>。求 m 天内最大总收益。<code>n, m ≤ 250</code>（原题已收费，链接见下）。链接：https://pintia.cn/problem-sets/91827364500/exam/problems/type/7?problemSetProblemId=91827367873</p>
+<p><strong>关键观察</strong>：初始重量 <code>w[i]</code> 和砍的顺序<strong>无关</strong>——砍哪棵都拿到固定的那份；真正随顺序变的是 <code>g[i] × 已过天数</code>，所以<strong>增重快的树越该晚砍</strong>。按 <code>g</code> 升序排好，顺序就被唯一确定了。</p>
+<p><strong>关键一步</strong>：排序后变成 01 背包，<code>dp[i][j]</code> = 前 i 棵树里选若干棵、用 j 天砍完的最大收益：</p>
+<pre><code>sort by g asc;
+dp[i][j] = max(dp[i-1][j],                                  // 不砍第 i 棵
+               dp[i-1][j-1] + w[i] + g[i] * (j - 1));       // 第 i 棵在第 j 天砍</code></pre>
+<p><code>(j−1)</code> 是「前面 j−1 天砍了别人」，也就是第 j 天砍下它时已经过去的天数。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>不是每天必须砍——<code>dp[i][j]</code> 的「不砍」分支必须留着，允许空着某些天。</li><li><code>dp[i][0] = dp[0][j] = 0</code> 的边界要在每次 <code>compute()</code> 开头显式清零（C++ 版就是这么写的），否则多次调用会串数据。</li><li>排序用 <code>std::array&lt;int,2&gt;</code> + <code>std::sort</code>，<code>int[2]</code> 不能直接排序也不能赋值。</li><li>二维 dp 是 250×250，内存 250KB 级别，不用滚动数组也够。</li></ul>
+<p><strong>自测</strong>：<code>1 组 / n=2 m=2 / w=5 1 / g=1 10</code> → 期望 <code>16</code>（第 1 天砍第一棵 5，第 2 天砍第二棵 1+10）——本次已运行，且 tests 里用「逐天枚举砍/不砍」的暴力对拍过。</p>
+<p><strong>复杂度</strong>：<code>O(n log n + n·m)</code> 时间，<code>O(n·m)</code> 空间。</p>
+<span id="problem-code06_cookingplan" aria-hidden="true"></span><h3 id="p6">六、Code06：烹调方案（砍树的平替）</h3>
+<p><strong>题目</strong>：n 样食材、m 秒总工时，只能串行加工。第 i 样食材初始美味 <code>a[i]</code>、每秒衰减 <code>b[i]</code>、耗时 <code>c[i]</code>，在 <code>t</code> 时刻<strong>开始</strong>加工它得到的味道是 <code>a[i] − t·b[i]</code>。求 m 秒内的最大总美味。<code>n ≤ 50</code>，其余 ≤ 10⁵。链接：https://www.luogu.com.cn/problem/P1417</p>
+<p><strong>关键观察</strong>：和砍树同构——「先做谁」只影响后面的衰减，<strong>衰减快的越该早做</strong>。这个顺序不用猜，用交换论证直接推出来。</p>
+<p><strong>关键一步</strong>：推排序 → 排序后做 01 背包（按时间容量、可不满）：</p>
+<pre><code>交换两样 x、y（当前时刻 s）：
+  先 x 后 y = a[x] − s·b[x] + a[y] − (s + c[x])·b[y]
+            = common − c[x]·b[y]
+  先 y 后 x = common − c[y]·b[x]
+所以 c[x]·b[y] &lt;= c[y]·b[x] 时，先做 x；否则先做 y</code></pre>
+<p>比较器两边的乘法是 <code>c[x]*b[y]</code>，最大 10⁵×10⁵ = 10¹⁰，<strong>必须 <code>long long</code></strong>。排序后：</p>
+<pre><code>dp[j] = max(dp[j], dp[j-c[i]] + a[i] - j*b[i]);   // j 从 m 倒序到 c[i]
+dp[j] = −1 表示「凑不出恰好 j 秒」</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ul><li><code>-1</code> 表示不可达，转移前要判 <code>dp[p] != -1</code>；<code>dp[0] = 0</code>。</li><li>答案取 <code>max(dp[0..m])</code>——<strong>时间可以不排满</strong>，不是 <code>dp[m]</code>。</li><li>比较器必须严格弱序，用 <code>&lt;</code> 而不是 <code>&lt;=</code>。</li><li>口径：洛谷写的是「在 t 时刻<strong>完成</strong>」，所以代码里 <code>a − j·b</code> 的 <code>j</code> 是完成时刻；上面交换论证用的是「开始时刻」，两者差 <code>−c[x]·b[x] − c[y]·b[y]</code> 这个与顺序无关的常数，排序结论一致。</li></ul>
+<p><strong>自测</strong>：<code>3 2 / a=10 10 / b=0 5 / c=1 2</code> → 期望 <code>10</code>（先做衰减快的第 2 样：第 2 秒完成得 10−10=0，再做第 1 样第 3 秒完成得 10；反过来只有 5）——本次已运行，tests 里也用全排列暴力对拍过。</p>
+<p><strong>复杂度</strong>：<code>O(n log n + n·m)</code> 时间，<code>O(m)</code> 空间。</p>
+<h3>Java 与 C++ 的差异（只列会影响写错的）</h3>
+<table><thead><tr><th>点</th><th>说明</th></tr></thead><tbody><tr><td><code>PriorityQueue&lt;double[]&gt;</code></td><td>C++ 用 <code>priority_queue&lt;array&lt;double,3&gt;, ..., cmp&gt;</code>，<code>cmp</code> 返回 <code>c1[2] &lt; c2[2]</code> 才是「大顶」</td></tr><tr><td><code>Arrays.sort(int[][], cmp)</code></td><td>C++ 的 <code>int[2]</code> 不能直接 sort/赋值，一律换 <code>std::array&lt;int,2&gt;</code></td></tr><tr><td>乘法溢出</td><td>Code06 比较器 <code>c*b</code> 到 10¹⁰，两侧都要 <code>long long</code></td></tr><tr><td>隐式 0 初始化</td><td>Java 静态数组默认 0 顺带给全了 dp 边界；C++ 要显式清零（Code05 已处理）</td></tr><tr><td>字符串拼接</td><td>Code02 用 <code>string(cnt/2, ch)</code> 直接生成重复串，比逐字符 <code>+=</code> 干净</td></tr><tr><td>输出</td><td>Code04 用 <code>printf(&quot;%.5f&quot;)</code>，和 Java 的 <code>String.format</code> 不同，注意别丢精度位</td></tr></tbody></table>
+<details>
+<summary>编译、自测与验证记录（点开）</summary>
+<ul><li>编译（GCC 16.2，<code>-std=c++17 -O2 -Wall -Wl,--stack,268435456</code>）：Code01~Code06 与 tests.cpp 全部 <strong>0 error / 0 warning</strong>。</li><li>自测实跑（原样输出）：</li></ul>
+<pre><code>--Mon [1,3,4]/[1,1,1]        3
+--Mon [1,1,2,3]/[1,1,1,1]    1
+--Pal 444947137              7449447
+--Pal 00009                  9
+--Pal 00001105               1005001
+--Ratio 1 2 / 3 5 / 2 2 extra2   0.78333
+--Hire q10 20 5 w70 50 30 k2     105.00000
+--Tree n2 m2 (w 5 1 / g 1 10)    16
+--Cooking m3 n2 (a 10 10 / b 0 5 / c 1 2)  10</code></pre>
+<ul><li><code>tests.exe</code>（6 题全排列 / 隔板法暴力对拍 + 独立实现交叉验证）：</li></ul>
+<pre><code>checks = 10047
+all pass</code></pre>
+<ul><li>待核实：Code05 的 PTA 链接来自 cpp 头注释，原题已收费、无法在线复验数据范围和官方样例，因此本题自测用的是手推小样例 + tests 暴力对拍；Code06 洛谷 P1417 的题面口径（开始时刻 vs 完成时刻）按代码注释里的说明处理。</li></ul>
+</details>
+</div></div></body></html>

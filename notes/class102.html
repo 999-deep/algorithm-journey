@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>102【扩展】AC自动机原理、优化、代码详解</title><style>:root{--bg:#fff;--fg:#1f2329;--mut:#8a939f;--line:#e4e7ec;--acc:#2f5bea}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f9;color:var(--fg);font:15px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.w{max-width:880px;margin:0 auto;background:var(--bg);padding:30px 34px 70px;min-height:100vh}
+nav{display:flex;gap:16px;font-size:13px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:22px;flex-wrap:wrap}
+nav a{color:var(--acc);text-decoration:none}
+nav a:hover{text-decoration:underline}
+h1{font-size:25px;margin:0 0 8px;line-height:1.4}
+h2{font-size:19px;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:20px 0 8px}
+h4{font-size:15px;margin:16px 0 6px}
+p{margin:8px 0}
+blockquote{margin:12px 0;padding:8px 16px;border-left:3px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:0 8px 8px 0}
+blockquote p{margin:4px 0}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:3px 0}
+code{background:#f1f3f6;border-radius:4px;padding:1px 5px;font-size:13px;font-family:Consolas,"Cascadia Code",monospace}
+pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0;font-size:13px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+th{background:#f8fafc}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--acc)}
+</style><link rel="stylesheet" href="../assets/katex/katex.min.css"></head><body><div class="w"><nav><a href="../路线.html#l102">← 学习路线</a> <a href="class101.html">← 上一集</a> <a href="class103.html">下一集 →</a></nav><div class="content">
+<h2>102【扩展】AC自动机原理、优化、代码详解</h2>
+<blockquote><p>视频：<a href="https://www.bilibili.com/video/BV1Sy421a78C">算法讲解102（B站 · 左程云）</a></p></blockquote>
+<blockquote><p><strong>适用范围</strong>：B · 蓝桥 A 组省赛·国赛 / 研究生组 — 快速幂、逆元容斥、KMP、AC 自动机、Manacher、字符串哈希，蓝桥 A 组国赛和研究生组常见</p></blockquote>
+<p><strong>本集解决什么</strong>：把「一堆模式串在一篇文章里各自出现了几次」从"每个串跑一遍 KMP"降到一遍扫描。AC 自动机 = <strong>前缀树 + fail 指针</strong>，fail 的递推和 KMP 的 next 是同一件事，只是从一条串推广到一棵树。本集的重点不是建树，而是<strong>三个"沿 fail 跳会绕圈"的场景各怎么优化</strong>——优化之后，建自动机 + 扫一遍文章的总复杂度是 O(Σ|目标串| + |文章|)。</p>
+<p><strong>先学什么</strong>：课件第 1 页原话「<strong>前置知识：讲解044、讲解045 前缀树；讲解059 链式前向星建图、图的遍历（本节课题目1需要）；讲解084、讲解085 数位dp（本节课题目2需要）；讲解100、讲解101 KMP算法</strong>」。对应的笔记：<a href="../notes/class044.html">044 前缀树原理和代码详解</a>、<a href="../notes/class045.html">045 前缀树的相关题目</a>、<a href="../notes/class059.html">059 建图、链式前向星、拓扑排序</a>、<a href="../notes/class084.html">084 数位 dp - 上</a>、<a href="../notes/class085.html">085 数位 dp - 下</a>、<a href="../notes/class100.html">100 KMP算法原理和代码详解</a>、<a href="../notes/class101.html">101 KMP算法相关题目</a>。题 1 用 059 的知识建 fail 反图；题 2 是 084/085 的数位 dp 把"位置"换成"自动机节点"。</p>
+<h3>题目目录</h3>
+<ul><li><a href="#p1">一、Code01：AC 自动机模版（洛谷 P5357）</a></li><li><a href="#p2">二、Code02：数数（洛谷 P3311）</a></li><li><a href="#java-与-c-的差异">Java 与 C++ 的差异</a></li></ul>
+<p><strong>文件</strong>：Code01_ACAM.cpp · Code02_Counting.cpp · 对拍 tests.cpp（<code>#define NO_MAIN</code> 后把两个实现同时 include）</p>
+<hr>
+<span id="problem-code01_acam" aria-hidden="true"></span><h3 id="p1">一、Code01：AC 自动机模版（洛谷 P5357）</h3>
+<p>给 <code>n</code> 个目标串和一篇大文章（<code>Σ|s| ≤ 2e5</code>，<code>|文章| ≤ 2e6</code>），输出每个目标串在文章中出现的次数（可重叠）。</p>
+<p><strong>关键观察</strong>：先按课件的三句话记 fail 的定义——节点 <code>a</code> 对应某个目标串的<strong>前缀</strong> <code>s</code>；在所有目标串的前缀里找和 <strong><code>s</code> 的真后缀</strong>完全相同、且<strong>最长</strong>的那个 <code>t</code>；<code>a.fail</code> 就指向 <code>t</code> 的终止节点。翻译成 KMP 的话：<code>t</code> 是 <code>s</code> 的最长 border。fail 的意义只有一句话：<strong>保留所有匹配成功的可能性</strong>——文章扫到某个位置时，以这里结尾的模式串恰好是"当前节点 + 沿 fail 链向上的所有祖先"，不跳 fail 会漏短的，每次重扫又会变慢。</p>
+<p>经典实现慢在同一个动作被重复做：<strong>沿 fail 一跳一跳往上找</strong>。三个场景、三种优化，全在代码里：</p>
+<ol><li><strong>找支路 / 建 fail 时跳 fail</strong> → <strong>补直通表</strong>：<code>tree[u][i] == 0</code> 的格子直接填 <code>tree[fail[u]][i]</code>，于是任何一次转移 O(1)，匹配阶段再也不用碰 fail。BFS 按深度递增，算 <code>u</code> 时 <code>fail[u]</code> 的 26 个转移一定已补全。</li><li><strong>匹配时把词频往 fail 祖先传递</strong> → <strong>fail 反树离线汇总</strong>：每个节点只有一个 fail，所以"<code>fail[i] → i</code>"建出来的图是一棵<strong>树</strong>。文章扫完在树上后序遍历一次，<code>times[u] += Σ times[儿子]</code>，每个节点只加一次。</li><li><strong>命中就报警（题 2）</strong> → <strong>命中标记前移</strong>：<code>alert[u] |= alert[fail[u]]</code>，一个 bool 搞定，详见题 2。</li></ol>
+<p><strong>关键一步</strong>：<code>setFail</code> 的 BFS 里两件事必须按顺序写：</p>
+<pre><code>if (tree[u][i] == 0) {
+    tree[u][i] = tree[fail[u]][i];        // 空转移 → 补直通
+} else {
+    fail[tree[u][i]] = tree[fail[u]][i];  // 真儿子 → 算 fail，入队
+    box[r++] = tree[u][i];
+}</code></pre>
+<p>补完之后，<code>tree</code> 里"真儿子"和"补出来的转移"混在同一张表里，这张表就是 trie 图，<code>cnt</code> 仍然只数真节点。汇总阶段用<strong>非递归</strong>的 <code>f2</code>：<code>box</code> 当栈，<code>visited</code> 区分"第一次见（压儿子）"和"第二次见（弹栈并汇总儿子的词频）"，把递归的进出两个时刻手工摊平——因为 20 万层的 fail 链上递归必爆栈（见文末实测）。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>根的儿子入队时<strong>不要给它们设 fail</strong>，保持 0；否则 fail 数组被写成非 0，整棵树错位。</li><li><code>tree[u][i] == 0</code> 的判断必须在补直通<strong>之前</strong>，顺序写反会把真儿子当空转移。</li><li>目标串可重复（<code>a</code> 出现两次），它们的 <code>end</code> 指向同一节点，答案自然相同，不用去重。</li><li><code>times</code> 按<strong>节点</strong>开（≤ 2e5），不要按文章长度开。</li><li>多测必须手动清 <code>tree / fail / times / end / head / next / to / visited / box / cnt / edge</code>——Java 一个进程只跑一次躲得过去，C++ 的 tests.cpp 跑几百组，不清就是上一组的残留。</li><li><code>end[i]</code> 记的是第 i 个串的结尾节点，答案回查 <code>times[end[i]]</code>，别直接输出 <code>times[u]</code>。</li></ul>
+<p><strong>自测</strong>：</p>
+<pre><code>3
+a
+ab
+aba
+ababa
+-&gt; 3
+-&gt; 2
+-&gt; 2</code></pre>
+<p><code>a</code> 在 <code>ababa</code> 中出现 3 次，<code>ab</code> 两次，<code>aba</code> 两次（位置 0 和 2，重叠）。换成 <code>a</code>/<code>aa</code>/<code>aaa</code> 配文章 <code>aaa</code> 应是 <code>3 / 2 / 1</code>——这两组都能抓"忘了在 fail 祖先上累加词频"（会全变 0 或只出 1 次）。本次两组都跑过，输出与手算一致。</p>
+<p><strong>复杂度</strong>：建 trie O(Σ|s|)；<code>setFail</code> O(26 × 节点数)；扫文章 O(|文章|)，每字符一次 O(1) 转移；汇总 O(节点数)。空间 O(26 × 节点数)，本题 <code>tree[200001][26]</code> 约 20 MB。</p>
+<hr>
+<span id="problem-code02_counting" aria-hidden="true"></span><h3 id="p2">二、Code02：数数（洛谷 P3311）</h3>
+<p>给定大整数 <code>n</code>（按字符串读，最多 1300 位）和数字串集合 <code>s</code>（可含前导 0，如 <code>0233</code>），称正整数 <code>x</code> 为幸运数字当且仅当 <code>x</code> 的十进制表示<strong>不含</strong> <code>s</code> 中任何一个元素作为子串。求 <code>≤ n</code> 的幸运数字个数，模 <code>1e9+7</code>。题面例子：<code>s = {22, 333, 0233}</code> 时 233 幸运，而 2333 / 20233 / 3223 不幸运（20233 含 <code>0233</code>）。</p>
+<p><strong>关键观察</strong>：这是<strong>数位 dp 的状态挂在 AC 自动机节点上</strong>的标准套路。"≤ n"由 <code>free</code> 位控制，"当前已选数字的后缀里有没有踩中禁用串"由自动机节点控制——因为自动机节点本身就表示"已选串的最长可匹配后缀"。一旦踩中，整条分支作废，所以只需要一个 bool：<strong>命中标记前移</strong>之后，<code>alert[u]</code> 的含义从"u 本身是某个禁用串的结尾"升级成"u 或它的 fail 祖先命中过"，dp 里判断从"沿 fail 链查"变成 O(1) 看一个格子。</p>
+<p><strong>关键一步</strong>：四个状态维度 <code>f1(i, j, free, has)</code>：</p>
+<table><thead><tr><th>符号</th><th>含义</th></tr></thead><tbody><tr><td><code>i</code></td><td>填到 <code>n</code> 的第几位（0-based，<code>i == n</code> 结束）</td></tr><tr><td><code>j</code></td><td>当前 AC 自动机节点 = 已选数字串的最长可匹配后缀</td></tr><tr><td><code>free</code></td><td><code>0</code> 表示前面每位都贴着 <code>n</code>（当前位有上界 <code>num[i]</code>）；<code>1</code> 表示已经小于（0~9 随便）</td></tr><tr><td><code>has</code></td><td><code>0</code> 表示还没选过非零数字（还在前导零里）；<code>1</code> 表示数字已经开始</td></tr></tbody></table>
+<pre><code>if (alert[j]) return 0;        // 踩中禁用串，整枝作废
+if (i == n) return has;        // has = 0 表示一个数都没选（即 0），不算</code></pre>
+<p>原码把 <code>has × free</code> 四种情况<strong>逐条展开</strong>（<code>f1</code>，一眼可查），合并版（<code>f2</code>）就三行三元：</p>
+<pre><code>int limit = free == 0 ? (num[i] - '0') : 9;
+for (int pick = 0; pick &lt;= limit; pick++)
+    ans += f2(i + 1,
+              has == 0 &amp;&amp; pick == 0 ? 0 : tree[u][pick],   // 前导零不进自动机
+              free == 0 &amp;&amp; pick == limit ? 0 : 1,          // 贴着上界就继续贴
+              has == 0 &amp;&amp; pick == 0 ? 0 : 1);              // 选了非零才算开始</code></pre>
+<p><code>setFail</code> 里那句 <code>alert[u] |= alert[fail[u]]</code> 必须写在 <code>u</code> 出队之后、且 <code>fail[u]</code> 已确定（BFS 保证），否则前移的是旧值。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li><strong>前导零</strong>：<code>has == 0 &amp;&amp; pick == 0</code> 时必须把节点强行留在 0，否则 <code>0233</code> 这种带前导 0 的禁用串会在 <code>x</code> 还没开始时被误判命中。这是本题最容易错的一点。</li><li>走完返回 <code>has</code> 而不是 <code>1</code>，否则 <code>x = 0</code> 被算成幸运数字，而题目只要正整数。</li><li>记忆化数组必须有 <code>free</code> 和 <code>has</code> 两维，少一维就会把"贴上界"的结果复用给"已放开"的分支。</li><li><code>dp</code> 初值 <code>-1</code>，<code>clear()</code> 只清 <code>[0..n][0..cnt]</code> 这段，别整块 1301×2001×2×2 去 memset。</li><li>取模：<code>ans</code> 与子问题返回值都 <code>&lt; MOD</code>，相加 <code>&lt; 2e9 &lt; INT_MAX</code>，int 不溢出（和 Java 的 int 行为一致）。</li><li>禁用串可以比 <code>n</code> 还长（题里就有 1900 位的串配 1300 位的 <code>n</code>），正确处理方式是——它永远命不中，答案自然等于 <code>10^|n| - 1</code>。</li></ul>
+<p><strong>自测</strong>：</p>
+<pre><code>1000
+1
+0
+-&gt; 819</code></pre>
+<p>1~1000 里不含数字 0 的数：1 位 9 个 + 2 位 81 个 + 3 位 729 个 = 819（1000 本身含 0，不算）。再补一组 <code>1 / 1 / 1</code> 应为 <code>0</code>（<code>x = 1</code> 含禁用串 <code>1</code>，没有幸运数字）——这组抓"返回 1 而不是 has"的错。本次两组都跑过。</p>
+<p><strong>复杂度</strong>：状态数 <code>|n| × 节点数 × 2 × 2</code>，每状态 10 次转移；上界 1300 × 2000 × 4 × 10 ≈ 1e8，但 <code>free = 0</code> 时每个 <code>(i, j, has)</code> 只有一条贴界链，实际可达状态远小于上界，实测瞬时完成。空间 O(节点数 × 10) + dp 表约 42 MB。</p>
+<hr>
+<h3 id="java-与-c-的差异">Java 与 C++ 的差异</h3>
+<table><thead><tr><th>差异点</th><th>Java 写法</th><th>C++ 写法与坑</th></tr></thead><tbody><tr><td>静态大数组</td><td><code>public static int[][] tree = new int[MAXS][26]</code> 在堆上</td><td><code>inline static int tree[MAXS][26]</code>（C++17 类内静态，免类外定义）；二维定长数组比 <code>vector&lt;vector&lt;int&gt;&gt;</code> 快且省内存</td></tr><tr><td>与 <code>std</code> 重名的成员</td><td><code>end</code> / <code>next</code> / <code>queue</code></td><td>作为<strong>类成员</strong>在类作用域内优先，编译无碍；在 <code>main</code> 里写全 <code>Code01_ACAM::end</code> 即可</td></tr><tr><td>长度比较</td><td><code>str.length()</code> 是 int</td><td><code>str.size()</code> 是 <code>size_t</code>，和 int 比会出 <code>-Wall</code> 符号告警，统一 <code>(int) str.size()</code></td></tr><tr><td><code>char[] num</code></td><td><code>in.readLine().toCharArray()</code> 存引用</td><td><code>inline static char num[MAXN]</code> 承接，main 里逐字符拷进去并设 <code>n</code></td></tr><tr><td>递归后序汇总</td><td>原注释说 Java 会爆栈，所以有 <code>f1</code>/<code>f2</code> 两版</td><td><strong>C++ 同样爆</strong>：20 万层 fail 链上 <code>f1</code> 直接 0xC00000FD，提交走 <code>f2</code>，<code>f1</code> 只留小数据对拍</td></tr><tr><td>多测清理</td><td>static 数组进程内只初始化一次</td><td>tests.cpp 里手动 <code>memset</code> 九个数组 + 重置 <code>cnt</code>/<code>edge</code></td></tr><tr><td>输入输出</td><td><code>BufferedReader</code> + <code>PrintWriter</code></td><td><code>cin &gt;&gt;</code>（token 无空格）+ <code>'\n'</code>，2e5 行别用 <code>endl</code></td></tr></tbody></table>
+<details><summary>编译、自测与验证记录（点开）</summary>
+<p>编译（w64devkit 自带 g++ 16.2.0，<code>-std=c++17 -O2 -Wall</code>）：<code>Code01_ACAM.cpp</code>、<code>Code02_Counting.cpp</code>、<code>tests.cpp</code> 全部 <strong>0 error、0 warning</strong>。</p>
+<pre><code>$env:TMP=&quot;$PWD\tmpdir\tmp&quot;
+../toolchain/w64devkit/bin/g++.exe -std=c++17 -O2 -Wall cpp/class102/tests.cpp -o tmpdir/c102_tests.exe</code></pre>
+<p><code>tests.cpp</code> 本次实跑输出：</p>
+<pre><code>Code01_ACAM    : 3082 checks done
+Code02_Counting: 3452 checks done
+all pass</code></pre>
+<p>覆盖内容：</p>
+<ul><li><strong>题 1</strong>：400 组随机小数据（字母表 2~3、目标串 1~8 个、文章 ≤ 60）与逐位置 <code>string::compare</code> 暴力对拍，<code>f2</code> 和 <code>f1</code> 两条汇总路径都要过；固定例 <code>{a, aa, aaa, ab, abc, z, a}</code> 配 <code>aaaaabcab</code>（覆盖重复目标串、互为前后缀、完全不出现）；目标串比文章长的边界（必须 0）；最大数据 631 个 <code>&quot;a&quot;*k</code>（总字符 199396）+ 文章 <code>&quot;a&quot;*2000000</code>，用解析解 <code>L-k+1</code> 校验，并断言 trie 只占 631 个节点（前缀共享）、不越 <code>MAXS</code>。</li><li><strong>题 2</strong>：120 组随机 <code>n ≤ 3000</code>、1~4 个禁用串（<strong>故意允许前导 0</strong>）与逐个 <code>to_string + find</code> 暴力对拍，<code>f1</code>/<code>f2</code> 都要等于暴力且互相相等；固定例 <code>300 / {22,333,0233}</code>、<code>1000 / {0} -&gt; 819</code>、<code>5 / {6} -&gt; 5</code>、<code>9 / {10} -&gt; 9</code>、<code>1 / {1} -&gt; 0</code>；最大数据 1300 位随机 <code>n</code> + 总长 2000 的禁用串（<code>f1</code>/<code>f2</code> 一致、落在 <code>[0, MOD)</code>、节点数不越界）；可解析边界 <code>n = 1300</code> 个 <code>9</code> + 一个 1900 位的禁用串，答案必须等于 <code>10^1300 - 1 mod 1e9+7</code>。</li><li><strong>递归爆栈实测</strong>：单独构造单个 <code>&quot;a&quot;*200000</code> 模式串（fail 反树是一条 20 万层的链）喂给 <code>f1</code>，进程以 <code>0xC00000FD</code>（Windows 退出码 <code>-1073741571</code>）退出；同一份数据走 <code>f2</code> 正常输出。所以提交版必须用 <code>f2</code>——<strong>cpp 里 <code>f1</code> 上面那句"C++这道题不会爆栈"的注释是错的</strong>（只报告，未改 cpp）。</li></ul>
+<p><code>main</code> 单独跑的真实输出：</p>
+<pre><code>a / ab / aba 配 ababa -&gt; 3 / 2 / 2
+a / aa / aaa 配 aaa   -&gt; 3 / 2 / 1
+1000 / 1 / 0          -&gt; 819
+1 / 1 / 1             -&gt; 0</code></pre>
+</details>
+</div></div></body></html>

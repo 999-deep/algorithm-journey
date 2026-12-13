@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>124【扩展】Morris遍历</title><style>:root{--bg:#fff;--fg:#1f2329;--mut:#8a939f;--line:#e4e7ec;--acc:#2f5bea}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f9;color:var(--fg);font:15px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.w{max-width:880px;margin:0 auto;background:var(--bg);padding:30px 34px 70px;min-height:100vh}
+nav{display:flex;gap:16px;font-size:13px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:22px;flex-wrap:wrap}
+nav a{color:var(--acc);text-decoration:none}
+nav a:hover{text-decoration:underline}
+h1{font-size:25px;margin:0 0 8px;line-height:1.4}
+h2{font-size:19px;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:20px 0 8px}
+h4{font-size:15px;margin:16px 0 6px}
+p{margin:8px 0}
+blockquote{margin:12px 0;padding:8px 16px;border-left:3px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:0 8px 8px 0}
+blockquote p{margin:4px 0}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:3px 0}
+code{background:#f1f3f6;border-radius:4px;padding:1px 5px;font-size:13px;font-family:Consolas,"Cascadia Code",monospace}
+pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0;font-size:13px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+th{background:#f8fafc}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--acc)}
+</style><link rel="stylesheet" href="../assets/katex/katex.min.css"></head><body><div class="w"><nav><a href="../路线.html#l124">← 学习路线</a> <a href="class123.html">← 上一集</a> <a href="class125.html">下一集 →</a></nav><div class="content">
+<h2>124【扩展】Morris遍历</h2>
+<blockquote><p>视频：<a href="https://www.bilibili.com/video/BV1Yt421K7Yu">算法讲解124（B站 · 左程云）</a></p></blockquote>
+<blockquote><p>适用范围：B · 蓝桥 A 组省赛·国赛 / 研究生组 — 树上差分、LCA、Morris 遍历等进阶树问题</p></blockquote>
+<h3>本集解决什么</h3>
+<p><code>O(1)</code> 额外空间遍历二叉树：把叶子节点的空右指针改成回到祖先的"回边"，走完再把指针恢复。</p>
+<h3>先学什么</h3>
+<ul><li>第 122 集：二叉树递归序、前中后序遍历。</li><li>指针：知道"改一条指针再改回来"的代价。</li></ul>
+<h3>题目目录</h3>
+<ol><li><a href="#p1">前序遍历：first arrival 收集</a></li><li><a href="#p2">中序遍历：second arrival 收集</a></li><li><a href="#p3">后序遍历：逆序收集右边界</a></li><li><a href="#p4">验证 BST：Morris 中序必须严格递增</a></li><li><a href="#p5">最小深度：Morris 顺带记层数</a></li><li><a href="#p6">最近公共祖先：Morris 下的 LCA</a></li></ol>
+<h3>文件索引</h3>
+<table><thead><tr><th>题</th><th>C++ 文件</th></tr></thead><tbody><tr><td>前序 + 中序（LeetCode 144 / 94）</td><td><code>Code01_MorrisPreorderInorder.cpp</code></td></tr><tr><td>后序（LeetCode 145）</td><td><code>Code02_MorrisPostorder.cpp</code></td></tr><tr><td>验证 BST（LeetCode 98）</td><td><code>Code03_MorrisCheckBST.cpp</code></td></tr><tr><td>最小深度（LeetCode 111）</td><td><code>Code04_MorrisMinimumDepth.cpp</code></td></tr><tr><td>最近公共祖先（LeetCode 236）</td><td><code>Code05_MorrisLCS.cpp</code></td></tr><tr><td>验证（暴力对拍 + 大题压力）</td><td><code>tests.cpp</code></td></tr></tbody></table>
+<p>五个实现文件都是 LeetCode 提交格式：没有 <code>main</code>，编译时用 <code>-c</code> 只做语法检查，正确性交给 <code>tests.cpp</code>。</p>
+<span id="problem-code01_morrispreorderinorder" aria-hidden="true"></span><h3 id="p1">一、前序遍历（first arrival 收集）</h3>
+<p><strong>题目</strong>：返回二叉树先序序列，不允许用栈/队列/递归（要求 <code>O(1)</code> 额外空间）。</p>
+<p><strong>为什么有两版</strong>：<code>morrisPreorder</code> 和 <code>morrisInorder</code> 是同一套骨架，区别只在"什么时候收集"。把两个版本放在一起对照，能看出 Morris 的核心是"到达次数"而不是"遍历顺序"。</p>
+<p><strong>关键观察</strong>：</p>
+<ul><li>有左树的节点会被访问<strong>两次</strong>：第一次是从上往下经过它，第二次是从左子树最右节点沿回边回来。</li><li>没有左树的节点只被访问<strong>一次</strong>，而且这次访问就相当于"左子树为空、可以结算"。</li><li>先序 = 第一次到达就收集；中序 = 第二次到达才收集。</li></ul>
+<p><strong>关键一步</strong>：在第一次到达 <code>cur</code> 时，找到左树最右节点 <code>mostRight</code>，把 <code>mostRight-&gt;right</code> 指向 <code>cur</code>（造回边），然后 <code>cur = cur-&gt;left</code> 继续往下。这一步就是 Morris 全部的空间来源——回边借的是本来就为空的右指针。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>找 <code>mostRight</code> 的循环条件必须是 <code>while (mostRight-&gt;right != nullptr &amp;&amp; mostRight-&gt;right != cur)</code>：第二次到达时右指针已经指向 <code>cur</code>，不加第二个条件会绕圈死循环。</li><li>第二次到达必须把 <code>mostRight-&gt;right</code> 恢复成 <code>nullptr</code>，否则树被改坏，后续遍历/判题都会错。</li><li>先序里没有左树的分支也要收集（<code>else</code> 里的 <code>push_back</code>），漏掉就少一半节点。</li><li>空树直接返回空数组，<code>while (cur != nullptr)</code> 天然处理。</li></ul>
+<p><strong>自测</strong>：拿同一棵树分别跑递归先序和 <code>morrisPreorder</code> 比对，再单独构造一条全右链（所有节点都没有左树，只被访问一次）和一条左偏链（回边最密集）。</p>
+<p><strong>复杂度</strong>：每次沿右链找 <code>mostRight</code> 的步数与树高有关，但每条边在整趟遍历里最多被走两遍，总时间 <code>O(n)</code>；额外空间 <code>O(1)</code>（只用了两个指针），返回数组不算。代价是常数约为递归的 2 倍。</p>
+<h3 id="p2">二、中序遍历（second arrival 收集）</h3>
+<p><strong>题目</strong>：返回二叉树中序序列，同样要求 <code>O(1)</code> 额外空间。</p>
+<p><strong>为什么有两版</strong>：和先序共用骨架，正是为了说明"先序 = 第一次到达收、中序 = 第二次到达收"这个二分法。</p>
+<p><strong>关键观察</strong>：</p>
+<ul><li>有左树的节点，第二次到达时左子树已经全部走完，此时 <code>cur</code> 才是中序该输出的位置。</li><li>没有左树的节点，第一次到达就等于中序位置（左边没东西可走）。</li><li>所以中序的收集点在 <code>if</code> 的两个分支之外、<code>cur = cur-&gt;right</code> 之前。</li></ul>
+<p><strong>关键一步</strong>：把收集动作放在"左树已处理完"之后——即 <code>mostRight-&gt;right != nullptr</code> 的第二次到达分支之后、向右走之前。代码里就是 <code>mostRight-&gt;right = nullptr;</code> 之后统一 <code>ans.push_back(cur-&gt;val)</code>。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>中序不能在第一次到达时收集（那是先序），位置放错整棵树顺序就变了。</li><li>有左树的分支里 <code>continue</code> 之后才轮到收集，别把 <code>push_back</code> 写在 <code>if</code> 里面。</li><li>恢复回边和收集的先后无所谓，但都要在 <code>cur = cur-&gt;right</code> 之前完成。</li></ul>
+<p><strong>自测</strong>：同一棵树跑递归中序对比；再测单节点、空树、全左链、全右链四种形状。</p>
+<p><strong>复杂度</strong>：<code>O(n)</code> 时间、<code>O(1)</code> 额外空间，同先序。</p>
+<span id="problem-code02_morrispostorder" aria-hidden="true"></span><h3 id="p3">三、后序遍历（逆序收集右边界）</h3>
+<p><strong>题目</strong>：返回二叉树后序序列，要求 <code>O(1)</code> 额外空间。</p>
+<p><strong>为什么有两版</strong>：后序比前/中序多一层结构——要用到"右边界逆序"这个技巧，所以单独成文。</p>
+<p><strong>关键观察</strong>：</p>
+<ul><li>后序 = 左、右、根。Morris 里每个能二次到达的 <code>cur</code>，它的左子树已经走完，但 <code>cur</code> 自己还没到输出时机。</li><li>把 <code>cur</code> 左子树的<strong>右边界</strong>（从 <code>cur-&gt;left</code> 一路沿 right 走到底）逆序输出，恰好就是这批节点的后序。</li><li>循环结束后，整棵树的右边界还没输出，要再补一次。</li></ul>
+<p><strong>关键一步</strong>：第二次到达 <code>cur</code> 时调用 <code>collect(cur-&gt;left, ans)</code>：先用 <code>reverse</code> 把这条右边界像单链表一样翻过来，顺序输出，再翻回去。收尾时 <code>collect(head, ans)</code>。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li><code>collect</code> 里必须"翻过去再翻回来"，只翻不回会让树的右指针全断。</li><li>收尾的 <code>collect(head, ans)</code> 不能省，否则最右那条链上的节点全丢。</li><li>空树时 <code>collect(nullptr, ans)</code> 安全（<code>reverse(nullptr)</code> 返回 <code>nullptr</code>，循环不执行）。</li><li><code>collect</code> 和 <code>reverse</code> 都只动 right 指针，别顺手改 left。</li></ul>
+<p><strong>自测</strong>：递归后序对比，重点构造"根只有右孩子"的链（收尾全靠 <code>collect(head)</code>）和"根只有左孩子"的树。</p>
+<p><strong>复杂度</strong>：<code>O(n)</code> 时间（每条右边界翻两次，总长仍是 <code>O(n)</code>），<code>O(1)</code> 额外空间。</p>
+<span id="problem-code03_morrischeckbst" aria-hidden="true"></span><h3 id="p4">四、验证 BST（Morris 中序必须严格递增）</h3>
+<p><strong>题目</strong>：判断一棵二叉树是否二叉搜索树。</p>
+<p><strong>为什么有两版</strong>：BST 的判定天然依赖中序，而 Morris 中序不用栈，正好把空间再压到 <code>O(1)</code>，这一版是对"中序"的直接应用。</p>
+<p><strong>关键观察</strong>：</p>
+<ul><li>BST 等价于中序序列<strong>严格单调递增</strong>。</li><li>只拿相邻两个节点比就行：中序里 <code>pre</code> 和 <code>cur</code> 相邻，<code>pre-&gt;val &gt;= cur-&gt;val</code> 即不合法。</li><li>严格：相等也不行，所以是 <code>&gt;=</code> 而不是 <code>&gt;</code>。</li></ul>
+<p><strong>关键一步</strong>：在 Morris 中序的收集位置（第二次到达之后 / 无左树时）做 <code>if (pre != nullptr &amp;&amp; pre-&gt;val &gt;= cur-&gt;val) ans = false;</code>，然后 <code>pre = cur</code>。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>不能只在"第一次到达的节点"上比较，必须用中序位置。</li><li>不要用 <code>INT_MIN</code> 当初始 <code>pre</code>：节点值可能正好等于 <code>INT_MIN</code>，用 <code>pre</code> 指针 + null 判断最稳。</li><li>早退不安全：就算已经 <code>ans = false</code>，指针仍要全部恢复，否则树坏掉；代码里是继续走完。</li><li>单节点、空树返回 <code>true</code>。</li></ul>
+<p><strong>自测</strong>：构造合法 BST、左大（<code>[2,1,3]</code> 变 <code>[2,3,1]</code>）、右小、左右相等四种；再测纯链（BST 链合法、非 BST 链非法）。</p>
+<p><strong>复杂度</strong>：<code>O(n)</code> 时间、<code>O(1)</code> 额外空间。</p>
+<span id="problem-code04_morrisminimumdepth" aria-hidden="true"></span><h3 id="p5">五、最小深度（Morris 顺带记层数）</h3>
+<p><strong>题目</strong>：求根到最近叶子的节点数，要求 <code>O(1)</code> 额外空间。</p>
+<p><strong>为什么有两版</strong>：这题说明 Morris 遍历不只拿来数顺序——只要在遍历中维护"当前层数"，就能顺带算深度，是 Morris 的进阶用法。</p>
+<p><strong>关键观察</strong>：</p>
+<ul><li>Morris 的"层数"没有递归栈可依，只能自己维护：往下走（第一次到达 + 进左树，或无左树往右）<code>preLevel++</code>，第二次回到 <code>cur</code> 时层数要退回 <code>preLevel - rightLen</code>。</li><li>一棵子树的最右节点如果是叶子，它的深度就是候选答案；<strong>叶子判定是 <code>mostRight-&gt;left == nullptr</code></strong>，不是看 right（right 是回边）。</li><li>只有能二次到达的 <code>cur</code> 才会触发这个检查，因为只有它的左树最深节点可能被回到。</li><li>整棵树最右的那条链永远不会被"二次到达"，循环结束后要单独再数一遍。</li></ul>
+<p><strong>关键一步</strong>：第二次到达 <code>cur</code> 时，<code>if (mostRight-&gt;left == nullptr) ans = min(ans, preLevel);</code> 然后 <code>preLevel -= rightLen;</code> 并把回边恢复。循环结束再沿 <code>head</code> 的 right 走到底得 <code>rightLen</code>，若终点无左孩子则 <code>ans = min(ans, rightLen)</code>。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>叶子判定写成 <code>mostRight-&gt;right == nullptr</code> 就全错——第二次到达时 right 正指向 <code>cur</code>。</li><li><code>rightLen</code> 每次进左树分支都要重置为 1，漏了层数会漂。</li><li>收尾的整树右边界不补，只有右孩子的树会返回 <code>INT_MAX</code>。</li><li>空树返回 0；单节点返回 1。</li><li><code>INT_MAX</code> 在 C++ 里来自 <code>&lt;climits&gt;</code>（<code>bits/stdc++.h</code> 已包含）。</li></ul>
+<p><strong>自测</strong>：链（答案 = 节点数）、完全二叉树、只有左孩子/只有右孩子的树、单节点、空树，全部和递归 <code>minDepth</code> 对拍。</p>
+<p><strong>复杂度</strong>：<code>O(n)</code> 时间、<code>O(1)</code> 额外空间；<code>rightLen</code> 的累加与每层退出相互抵消，总量仍是 <code>O(n)</code>。</p>
+<span id="problem-code05_morrislcs" aria-hidden="true"></span><h3 id="p6">六、最近公共祖先（Morris 下的 LCA）</h3>
+<p><strong>题目</strong>：给定二叉树和树中两个不同节点 <code>o1</code>、<code>o2</code>，求它们的最近公共祖先，要求 <code>O(1)</code> 额外空间。</p>
+<p><strong>为什么有两版</strong>：Morris 版 LCA 是本集最难的一题，涉及"回边还没恢复时不能检查右树"的时序陷阱，需要单独展开。</p>
+<p><strong>关键观察</strong>：</p>
+<ul><li>如果 <code>o2</code> 在 <code>o1</code> 的左/右子树里，答案就是 <code>o1</code>；对称地 <code>o1</code> 在 <code>o2</code> 子树里则答案是 <code>o2</code>。这两条先用一趟先序判掉。</li><li>否则两者分居某条"从 root 往下的路径"两侧，答案在 Morris 中序遍历的某个"需要二次到达"的位置上。</li><li>用 <code>left = preOrder(head, o1, o2)</code> 先找到先序里更早出现的那个（记为 <code>left</code>），它和答案在同一侧。</li><li>当某次第二次到达 <code>cur</code> 时，如果 <code>left</code> 落在 <code>cur</code> 左树的右边界上（<code>rightCheck(cur-&gt;left, left)</code>），且 <code>preOrder(left-&gt;right)</code> 能在 <code>left</code> 右树里找到另一个节点，那么 <code>left</code> 就是答案。</li></ul>
+<p><strong>关键一步</strong>：时序——第二次到达 <code>cur</code> 时，<code>cur</code> <strong>右树</strong>的回边还没恢复，所以此时只能检查 <code>left</code>，不能检查 <code>cur</code>；代码里 <code>if (preOrder(left-&gt;right, o1, o2) != nullptr) lca = left;</code> 然后 <code>left = cur;</code> 把待检查点交给 <code>cur</code>，等后续第二次到达时 <code>cur</code> 的右树已经干净了。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>千万别在第二次到达 <code>cur</code> 时直接检查 <code>cur-&gt;right</code>：那条链上可能还有指向别处的回边，<code>preOrder</code> 会把错误节点当成目标。</li><li>循环结束时若 <code>lca</code> 仍为空，最后一个 <code>left</code> 一定是答案，<code>return lca != nullptr ? lca : left;</code> 不能少。</li><li><code>preOrder</code> 只在 <code>ans == nullptr</code> 时收集，找到第一个就停（但 Morris 仍要走完以恢复指针）。</li><li><code>o1 == o2</code> 题目保证不会出现；若出现需另行约定。</li><li>输入节点是树上真实节点，不要用值比较，用指针比较。</li></ul>
+<p><strong>自测</strong>：两节点在同一子树（答案 = 祖先）、分居左右子树（答案 = 根）、<code>o1</code> 是 <code>o2</code> 祖先、整棵树是一条链，四类各构造几棵，和递归 LCA 全量对拍（<code>tests.cpp</code> 里用 400~500 棵小随机树 + <code>n = 1..12</code> 全形状 + 长度为 200000 的链、100000 齿的梳子做压力）。</p>
+<p><strong>复杂度</strong>：<code>preOrder</code> 每次 <code>O(n)</code>，最多调用 3 次；主遍历 <code>O(n)</code>；总时间 <code>O(n)</code>，额外空间 <code>O(1)</code>。</p>
+<h3 id="p7">七、Java 与 C++ 差异</h3>
+<ul><li><code>TreeNode</code> 做成嵌套 <code>struct</code>（<code>Code01_MorrisPreorderInorder::TreeNode</code>）。C++ 没有包隔离，多个 cpp 同时 include 进 <code>tests.cpp</code> 时，顶层同名 <code>TreeNode</code> 会重定义。</li><li><code>Integer.MAX_VALUE</code> → <code>INT_MAX</code>；<code>null</code> → <code>nullptr</code>；<code>ArrayList&lt;Integer&gt;</code> → <code>vector&lt;int&gt;</code>。</li><li>方法全部 <code>static</code>；LeetCode 提交时把外层 <code>struct CodeNN_xxx</code> 改名为 <code>Solution</code> 即可。</li><li>都是 LeetCode 模式无 <code>main</code>：用 <code>g++ -c</code> 做编译检查，用 <code>tests.cpp</code> 做正确性验证。</li></ul>
+<h3>验证记录</h3>
+<p>见文末 details。</p>
+<details>
+<summary>编译与测试输出（真实运行，2026 年，桌面 cxx-notes 目录）</summary>
+<p>环境：Windows + <code>w64devkit</code> 自带 <code>g++</code>（C++17），<code>-Wall</code> 全开。</p>
+<p><strong>五个实现文件只做编译检查</strong>（LeetCode 模式，无 <code>main</code>）：</p>
+<pre><code>$env:TMP=&quot;$PWD\tmpdir\tmp&quot;
+foreach ($f in Get-ChildItem cpp\class124\*.cpp) {
+  if ($f.BaseName -eq &quot;tests&quot;) { continue }
+  ..\toolchain\w64devkit\bin\g++.exe -std=c++17 -O2 -Wall -c $f.FullName -o &quot;tmpdir\$($f.BaseName).o&quot;
+}</code></pre>
+<p>结果：5 个文件全部 0 error、0 warning。</p>
+<p><strong>验证程序</strong>：</p>
+<pre><code>..\toolchain\w64devkit\bin\g++.exe -std=c++17 -O2 -Wall cpp\class124\tests.cpp -o tmpdir\class124_tests.exe
+tmpdir\class124_tests.exe</code></pre>
+<p>输出：</p>
+<pre><code>all pass (5719 checks)</code></pre>
+<p><code>exit=0</code>，耗时 0.48 秒。没有大数组/无递归栈，不需要 <code>--stack</code> 参数。</p>
+<p><strong><code>tests.cpp</code> 覆盖了什么</strong>（5719 个断言）：</p>
+<ul><li>400 棵随机小树对拍：先序 / 中序与递归遍历逐项比对；400 棵对拍后序。</li><li>500 棵树对拍 BST 判定、100 棵树对拍最小深度、500 棵树对拍 LCA。</li><li><code>n = 1..12</code> 的链、梳子、完全树穷举形状，覆盖"只有左孩子 / 只有右孩子 / 单节点"。</li><li>200000 长右链、200000 长左链、100000 齿梳子：跑完每个算法后都用 <code>checkNoCycle</code> 走一遍全树，确认 200000/200000/200000 个节点都在、<strong>右指针全部恢复成 <code>nullptr</code></strong>（Morris 没留下回边、没破坏树）。</li></ul>
+</details>
+</div></div></body></html>

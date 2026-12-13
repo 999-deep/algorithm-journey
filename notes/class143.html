@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>143【扩展】同余最短路</title><style>:root{--bg:#fff;--fg:#1f2329;--mut:#8a939f;--line:#e4e7ec;--acc:#2f5bea}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f9;color:var(--fg);font:15px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.w{max-width:880px;margin:0 auto;background:var(--bg);padding:30px 34px 70px;min-height:100vh}
+nav{display:flex;gap:16px;font-size:13px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:22px;flex-wrap:wrap}
+nav a{color:var(--acc);text-decoration:none}
+nav a:hover{text-decoration:underline}
+h1{font-size:25px;margin:0 0 8px;line-height:1.4}
+h2{font-size:19px;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:20px 0 8px}
+h4{font-size:15px;margin:16px 0 6px}
+p{margin:8px 0}
+blockquote{margin:12px 0;padding:8px 16px;border-left:3px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:0 8px 8px 0}
+blockquote p{margin:4px 0}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:3px 0}
+code{background:#f1f3f6;border-radius:4px;padding:1px 5px;font-size:13px;font-family:Consolas,"Cascadia Code",monospace}
+pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0;font-size:13px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+th{background:#f8fafc}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--acc)}
+</style><link rel="stylesheet" href="../assets/katex/katex.min.css"></head><body><div class="w"><nav><a href="../路线.html#l143">← 学习路线</a> <a href="class142.html">← 上一集</a> <a href="class144.html">下一集 →</a></nav><div class="content">
+<h2>143【扩展】同余最短路</h2>
+<blockquote><p>视频：<a href="https://www.bilibili.com/video/BV18htge6EuU">算法讲解143（B站 · 左程云）</a></p></blockquote>
+<blockquote><p><strong>适用范围</strong>：C · ACM 省选 / 金牌 — 数论 + 图论（同余最短路 / 完全背包压缩），省选级，蓝桥和机试都用不到</p></blockquote>
+<p><strong>本集解决什么</strong>：一类「总体积特别大、单件体积很小」的完全背包，按体积开数组必死，但按<strong>余数</strong>开数组只有 <code>x</code> 个点。把「加一件物品」看成余数图上的一条边，最短路求出的 <code>dist[r]</code> 就是余数 <code>r</code> 这一类里最小的可达值，同一余数类剩下的数全是 <code>dist[r] + kx</code>。本集用这道模型解决四件事：数可达楼层、求最大不可表示数、数区间内可达个数、求大体积下的最大价值。</p>
+<p><strong>先学什么</strong>：PPT 第 1 页原话是四条——「讲解059 - 链式前向星建图」「讲解062 - 01bfs」「讲解064 - Dijkstra算法」「讲解074 - 完全背包」；正文另标注「讲解075 - 题目4多重背包单调队列优化，题目5混合背包」「讲解105 - 题目5串联所有单词的子串」。059、062、064、074 的笔记页目前尚未生成，只能按 PPT 标注理解，<strong>待核实</strong>具体页面是否另行补建；链式前向星和 Dijkstra 的写法在本集代码里也要用到，不熟会直接卡在建图那一步。</p>
+<h3>题目目录</h3>
+<ul><li><a href="#p1">跳楼机（P3403）</a></li><li><a href="#p2">牛场围栏（P2662）</a></li><li><a href="#p3">正整数倍的最小数位和（ARC084 B）</a></li><li><a href="#p4">墨墨的等式（P2371）—— 三个版本</a></li><li><a href="#p5">背包（P9140）</a></li></ul>
+<p><strong>文件</strong>：本集 7 个实现文件 + 1 个对拍——Code01_Elevator.cpp、Code02_CattleFence.cpp、Code03_SmallMultiple.cpp、Code04_MomoEquation1.cpp / Code04_MomoEquation2.cpp / Code04_MomoEquation3.cpp（同题三版）、Code05_Knapsack.cpp、tests.cpp。</p>
+<hr>
+<span id="problem-code01_elevator" aria-hidden="true"></span><h3 id="p1">一、Code01：跳楼机（P3403）</h3>
+<p><strong>关键观察</strong>：把楼层 <code>1~h</code> 平移到「上升量 <code>0~h-1</code>」，<code>+x/+y/+z</code> 就是三个可无限使用的正数，「回到 1 层」等价于上升量归零，而 0 本来就能得到，所以这个操作可以忽略。问题变成：用 <code>x, y, z</code> 非负相加，能得到多少个 <code>&lt;= h-1</code> 的数。<code>h</code> 到 <code>2^63</code>，不能按楼层 DP；但 <code>x, y, z &lt;= 10^5</code>，可以只保留「上升量模 <code>x</code> 的余数」这一维。</p>
+<p><strong>状态与不变量</strong>：<code>dist[r]</code> 是「模 <code>x</code> 余 <code>r</code> 的最小可达上升量」。一旦它被求出，这一余数类里的可达数就是 <code>dist[r], dist[r]+x, dist[r]+2x, ...</code>——因为可以反复加基准 <code>x</code>，而且加 <code>x</code> 不会改变余数。基准 <code>x</code> 自己的边 <code>u -&gt; u</code> 权 <code>x</code> 对最短路没有意义，不建。</p>
+<p><strong>关键一步</strong>：只建 <code>y</code> 和 <code>z</code> 两种边，然后按「每个余数类里有多少个数 <code>&lt;= h</code>」计数：</p>
+<pre><code>for (int i = 0; i &lt; x; i++) {
+    addEdge(i, (i + y) % x, y);
+    addEdge(i, (i + z) % x, z);
+}
+...
+for (int i = 0; i &lt; x; i++)
+    if (distance[i] &lt;= h)                       // h 已先减 1
+        ans += (h - distance[i]) / x + 1;</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ol><li>读入后先 <code>h--</code>，后面一切按「上升量」算；最后不要再 <code>+1</code>，否则第 1 层被算两次。</li><li><code>h</code> 和答案都要 <code>long long</code>：<code>h</code> 本身可到 <code>9.2×10^18</code>，答案同量级。</li><li><code>dist[r] &gt; h</code> 时整类都超出大楼，不能计数；只判 <code>dist[r] != INF</code> 会把楼外的数算进来。</li><li>边权 <code>y, z &gt;= 1</code>，Dijkstra 的「出堆即定型」才成立；基准取 <code>x</code> 是原课写法，取 <code>min(x,y,z)</code> 点数更少但没必要。</li><li><code>x = 1</code> 时图只有一个点，所有楼层都可达，计数公式自动给出 <code>h + 1</code>（平移后），不用特判。</li><li>多组数据不存在，但 <code>prepare()</code> 按 <code>x</code> 清 <code>head/distance/visited</code>，不能按 <code>MAXN</code> 全清——会 TLE。</li></ol>
+<p><strong>自测</strong>：</p>
+<pre><code>15 4 7 9</code></pre>
+<p>应输出 <code>9</code>（本次已运行）。手推：从 1 出发能到 <code>1,5,9,13,8,12,10,14,15</code> 共 9 层；<code>11</code> 到不了（<code>11-1=10</code> 不是 4/7/9 的非负组合）。这条能抓到「忘了 <code>h--</code>」——会多算一层。</p>
+<p><strong>复杂度</strong>：点 <code>x &lt;= 10^5</code>，边 <code>2x</code>，<code>O(x log x)</code> 时间、<code>O(x)</code> 空间。</p>
+<span id="problem-code02_cattlefence" aria-hidden="true"></span><h3 id="p2">二、Code02：牛场围栏（P2662）</h3>
+<p><strong>关键观察</strong>：每根长度为 <code>arr[i]</code> 的木棍最多消去 <code>m</code>，所以它能提供的长度是区间 <code>[max(1, arr[i]-m), arr[i]]</code> 里的<strong>每一个</strong>整数。把所有区间并起来得到集合 <code>S</code>，问题变成「用 <code>S</code> 无限次相加，最大凑不出的数是多少」。取 <code>x = min(S)</code> 作基准，<code>dist[r]</code> 是模 <code>x</code> 余 <code>r</code> 的最小可拼长度；余数类 <code>r</code> 里最大的凑不出的数就是 <code>dist[r] - x</code>。</p>
+<p><strong>为什么答案取 <code>max(dist[r] - x)</code></strong>：余数类 <code>r</code> 内可拼的数是 <code>dist[r], dist[r]+x, ...</code>，<code>dist[r]</code> 是第一个可拼的，它前面那个 <code>dist[r]-x</code> 就是本类最后一个凑不出的。<code>r = 0</code> 这一类从 0 开始，没有凑不出的数，所以循环从 <code>i = 1</code> 开始。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>for (int i = 1; i &lt;= n; i++)
+    for (int j = max(1, arr[i] - m); j &lt;= arr[i]; j++)
+        if (!set[j]) { set[j] = true; for (int k = 0; k &lt; x; k++) addEdge(k, (k + j) % x, j); }
+...
+for (int i = 1; i &lt; x; i++) {
+    if (distance[i] == inf) { ans = -1; break; }   // 有同余类永远到不了
+    ans = max(ans, distance[i] - x);
+}</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ol><li>区间下界必须 <code>max(1, ...)</code>：<code>arr[i] - m</code> 可能 <code>&lt;= 0</code>，长度不能是 0 或负数。</li><li><code>x == 1</code> 时能拼出所有长度，直接 <code>-1</code>；不特判的话循环从 <code>i = 1</code> 开始、一次都不走，会错答 0。</li><li><code>inf</code> 不能用 <code>INT_MAX</code>：<code>w + weight</code> 溢出成负数会误更新。C++ 版用 <code>0x3f3f3f3f</code>，并保留 <code>== inf</code> 判不可达。</li><li>原 Java 的 <code>MAXM = 30001</code> 在极端数据下越界：边数是 <code>x × |S|</code>，每个长度都 <code>&gt;= x</code>，上界 <code>max x(3001-x) ≈ 2.25×10^6</code>。C++ 版把 <code>MAXM</code> 放大到 <code>2251501</code>，算法没改。</li><li><code>set[]</code> 既用于区间去重，也保证同一长度只建一遍边；不去重会重复建边，答案不变但常数翻倍。</li><li>本题 <code>m &gt;= 1</code> 使每个 <code>arr[i] &gt;= 2</code> 的区间至少含两个连续整数，<code>gcd(S)</code> 恒为 1，所以「凑不出的数无穷多」实际不会发生；<code>distance[i] == inf</code> 只是防御性判断。</li></ol>
+<p><strong>自测</strong>：</p>
+<pre><code>1 1
+4</code></pre>
+<p>应输出 <code>5</code>（本次已运行）：可用长度 <code>{3,4}</code>，Frobenius 数 <code>3×4-3-4 = 5</code>。</p>
+<pre><code>3 1
+4 6 8</code></pre>
+<p>应输出 <code>2</code>（本次已运行）：可用长度覆盖 <code>3..8</code>，2 是最后一个凑不出的。这条能抓到「把区间下界写成 <code>arr[i]-m</code> 且没 <code>max(1,...)</code>」和「答案取 <code>dist[r]</code> 而不是 <code>dist[r]-x</code>」。</p>
+<p><strong>复杂度</strong>：<code>|S| &lt;= 3000</code>、<code>x &lt;= 3000</code>，边数最坏约 <code>2.25×10^6</code>；<code>O(x|S| log x)</code> 时间、<code>O(x|S|)</code> 空间。</p>
+<span id="problem-code03_smallmultiple" aria-hidden="true"></span><h3 id="p3">三、Code03：正整数倍的最小数位和（ARC084 B）</h3>
+<p><strong>关键观察</strong>：一个数的数位和，等于「把它拆成若干个 10 的幂之和」所需的最少项数（进位只会让项数不增）。于是问题变成：用 10 的幂（可重复）拼出一个 <code>k</code> 的正整数倍，最少用几项。在余数上从数字 1 出发，只有两种操作：整体乘 10（<code>r -&gt; 10r mod k</code>，项数不变，代价 0）和加一个 1（<code>r -&gt; r+1 mod k</code>，项数 +1，代价 1）。走到余数 0 的最小代价就是答案。</p>
+<p><strong>状态与不变量</strong>：<code>visit[mod]</code> 表示余数 <code>mod</code> 是否已以最小代价出队；队列元素是 <code>{余数, 代价}</code>。01bfs 的双端队列始终按代价单调，所以一个点第一次出队就是最短路；<code>mod == 0</code> 第一次出队时立即返回代价。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>dq.push_front({1, 1});                 // 数字 1，本身就是一个 10^0
+...
+dq.push_front({(mod * 10) % k, cost});      // 权 0：放队头
+dq.push_back ({ (mod + 1) % k, cost + 1});  // 权 1：放队尾</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ol><li>起点是 <code>(1, 1)</code> 而不是 <code>(0, 0)</code>：0 不是正整数倍，且数位和为 0 会直接返回错误答案。</li><li><code>mod * 10</code> 在 <code>mod &lt; 10^5</code> 时最大 <code>10^6</code>，<code>int</code> 安全。</li><li><code>visit</code> 只在<strong>出队</strong>时置位，同一余数可能重复入队；这是 01bfs 的标准写法，不重复入队反而会漏掉更短路径。</li><li>答案一定存在（<code>k</code> 自己就是倍数），返回 <code>-1</code> 的分支只是防御。</li><li>单组输入，<code>visit</code> 全数组清零一次即可；多组必须每次清 <code>k</code> 位。</li></ol>
+<p><strong>自测</strong>：</p>
+<pre><code>6</code></pre>
+<p>应输出 <code>3</code>（本次已运行）：<code>6 × 2 = 12</code>，数位和 <code>1+2 = 3</code>。</p>
+<pre><code>7</code></pre>
+<p>应输出 <code>2</code>（本次已运行）：<code>7 × 143 = 1001</code>，数位和 2。这条能抓到「起点写成 0」——会输出 0。</p>
+<p><strong>复杂度</strong>：<code>k</code> 个点、<code>2k</code> 条边，每个点常数次入队，<code>O(k)</code> 时间、<code>O(k)</code> 空间。</p>
+<span id="problem-code04_momoequation1" aria-hidden="true"></span><h3 id="p4">四、Code04：墨墨的等式（P2371）—— 三个版本</h3>
+<p><strong>关键观察</strong>：和跳楼机同一个模型，只是问法从「有多少层」变成「区间 <code>[l, r]</code> 里有多少个数可达」。取一个非零数为基准 <code>x</code>，<code>dist[r]</code> 是模 <code>x</code> 余 <code>r</code> 的最小可达值，则</p>
+<pre><code>count(T) = Σ_{r=0}^{x-1} (T &gt;= dist[r] ? (T - dist[r]) / x + 1 : 0)
+ans      = count(r) - count(l-1)</code></pre>
+<p>读入时先把 <code>l</code> 减 1，最后减一次 <code>count(l-1)</code> 即可，不用特判 0。</p>
+<p><strong>三个版本共用状态</strong>：<code>dist[r]</code> = 模 <code>x</code> 余 <code>r</code> 的最小可达数值，<code>dist[0] = 0</code>，其余 <code>+∞</code>。区别只在「怎么把 <code>dist</code> 求出来」：</p>
+<ul><li><strong>版本 1（Dijkstra + 链式前向星）</strong>：每个非基准数 <code>v</code> 建 <code>x</code> 条边 <code>j -&gt; (j+v)%x</code>、权 <code>v</code>，跑堆优化 Dijkstra。最直白，点 <code>x</code>、边最多 <code>11x</code>。</li><li><strong>版本 2（排序 + 两次转圈法）</strong>：不建图。按 <code>d = gcd(v, x)</code> 把 <code>0..x-1</code> 分成 <code>d</code> 个子环，每个子环从 <code>j</code> 出发原地松弛两圈。排序是为了让基准取到最小数，<code>x</code> 更小、数组更小。</li><li><strong>版本 3（不排序 + 两次转圈法）</strong>：基准取输入里第一个非零数，去掉排序，答案一致，只影响常数。</li></ul>
+<p><strong>关键一步</strong>（两次转圈法）：</p>
+<pre><code>for (int j = 0; j &lt; d; j++)                       // d = gcd(v[i], x)，j 是子环起点
+    for (int cur = j, next, circle = 0; circle &lt; 2; circle += cur == j ? 1 : 0) {
+        next = (cur + v[i]) % x;
+        if (dist[cur] != inf)
+            dist[next] = min(dist[next], dist[cur] + v[i]);
+        cur = next;
+    }</code></pre>
+<p><strong>为什么转两圈</strong>：一圈能把「已知的最优值」沿环推一遍，但子环起点 <code>j</code> 是人为定的，不一定是环上 <code>dist</code> 最小的点；从别处起步时，最优点可能在你走过它之后才被更新，需要第二圈再把改进推满。总步数仍是每环 <code>2×环长</code>，合计 <code>O(x)</code>。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li>全 0 或 <code>n = 0</code>：版本 2 排序压缩后 <code>size == 0</code>，返回 0；版本 3 的 <code>compute</code> 会读 <code>v[1]</code>，测试里必须保证它是 0（原 Java 靠数组默认值）。版本 1 的 <code>x</code> 一直是 0，<code>compute</code> 自然返回 0。</li><li><code>dist</code> 是 <code>long long</code>，<code>inf = LLONG_MAX</code>；松弛前必须判 <code>dist[cur] != inf</code>，否则 <code>inf + v</code> 溢出。</li><li>版本 2 排序后要原地压掉 0：<code>v[++size] = v[i]</code>。</li><li>版本 1 的边数上界是 <code>(非零个数-1) × x &lt;= 11 × 5×10^5 = 5.5×10^6</code>，原 Java 的 <code>MAXM = 5000001</code> 差一点；C++ 版放到 <code>5500005</code>（数组大小修正，算法不变）。</li><li>基准取哪个非零数都正确，只影响 <code>x</code> 的大小和常数；不要为了「最小」额外做无谓的排序开销（版本 3 就是证明）。</li><li><code>l-1</code> 可能为 0，<code>count(0)</code> 只统计 <code>dist[0] = 0</code> 这一类的一个 0，正好被减掉，答案不受影响。</li></ol>
+<p><strong>自测</strong>：</p>
+<pre><code>2 5 15
+4 6</code></pre>
+<p>三个版本都应输出 <code>5</code>（本次已运行）：区间内可达的是 <code>6, 8, 10, 12, 14</code>。这条能抓到「count 公式里漏掉 <code>+1</code>」——会少算 <code>dist[r]</code> 本身。</p>
+<pre><code>0 1 10</code></pre>
+<p>应输出 <code>0</code>（本次已运行，没有任何数可选）。</p>
+<p><strong>复杂度</strong>：版本 1 <code>O(nx log(nx))</code>、空间 <code>O(nx)</code>；版本 2/3 每个数、每个子环合计 <code>2x</code> 步，<code>O(nx)</code>、空间 <code>O(x)</code>。</p>
+<span id="problem-code05_knapsack" aria-hidden="true"></span><h3 id="p5">五、Code05：背包（P9140）</h3>
+<p><strong>关键观察</strong>：体积到 <code>10^12</code>，按体积做完全背包不可能。但查询体积<strong>很大</strong>、单件体积<strong>很小</strong>，最优解里绝大多数物品一定来自「性价比最高」的那一种。令 <code>c[i]/v[i]</code> 最大的物品为基准，体积 <code>x</code>、价值 <code>y</code>；任何最优解都可以看成「若干基准物品 + 少量其他物品」，因为把非基准物品换成同体积的基准物品不会让价值变小。</p>
+<p><strong>状态与不变量</strong>：<code>dp[r]</code> 是「补偿」的最大值。一个非基准物品的多重集总体积 <code>W</code>、总价值 <code>C</code>，它相对「全用基准物品」的补偿是 <code>C - (W/x)·y</code>——多占的 <code>W</code> 体积要靠少放 <code>W/x</code> 个基准物品腾出来。<code>dp[r]</code> 就是所有 <code>W ≡ r (mod x)</code> 的多重集里这个补偿的最大值，<code>dp[0] = 0</code>，其余 <code>LLONG_MIN</code>。</p>
+<p><strong>关键一步</strong>：加入体积 <code>v[i]</code> 的物品，余数 <code>cur -&gt; (cur+v[i])%x</code>，补偿变化 <code>c[i] - ((cur+v[i])/x)·y</code>；仍然按 <code>gcd(v[i], x)</code> 分子环、每环转两圈做<strong>最长路</strong>更新：</p>
+<pre><code>next = (cur + v[i]) % x;
+if (dp[cur] != inf)
+    dp[next] = max(dp[next], dp[cur] - (long long)((cur + v[i]) / x) * y + c[i]);</code></pre>
+<p>查询 <code>jobv = q·x + r</code> 时答案是 <code>q·y + dp[r]</code>；<code>dp[r] == LLONG_MIN</code> 输出 <code>-1</code>。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li><code>inf</code> 用 <code>LLONG_MIN</code>（求最大值），判断用 <code>== inf</code>，不要写成 <code>&lt; 0</code>——补偿本身可以是负数。</li><li><code>((cur + v[i]) / x) * y</code> 必须先整除再乘，且整体转 <code>long long</code>；先乘会溢出。</li><li>基准物品自身 <code>v[i] == x</code> 要跳过，否则 <code>d = x</code>，白跑一整圈。</li><li>答案最大约 <code>10^12 × 10^6 = 10^18</code>，必须 64 位。</li><li>比值用 <code>double</code> 比较，和原 Java 一致；比值相同取先遇到的，不影响最优性。</li><li><strong>公式只对「体积足够大」成立</strong>：补偿用到的非基准物品总体积必须不超过 <code>jobv</code>，否则会算出「倒欠基准物品」的假答案。题目保证 <code>jobv &gt;= 10^11</code>，而 <code>x, v[i] &lt;= 10^5</code>，补偿路径远小于它；小体积查询不在本题范围，<code>tests.cpp</code> 也只在 <code>V &gt;= 2000</code> 的有效段对拍。</li></ol>
+<p><strong>自测</strong>：</p>
+<pre><code>1 3
+3 7
+12
+13
+3</code></pre>
+<p>应输出 <code>28</code>、<code>-1</code>、<code>7</code>（本次已运行）：<code>12 = 4×3</code>，价值 <code>4×7 = 28</code>；13 不是 3 的倍数，凑不满。</p>
+<p>再测「全等比例」：4 种物品 <code>(2,1) (4,2) (6,3) (8,4)</code>，查询 <code>10^12</code> 应得 <code>5×10^11</code>，查 <code>999999999999</code> 应得 <code>-1</code>（奇数体积凑不出）。这组在 <code>tests.cpp</code> 里已跑过，能抓到「查询公式里 <code>q·y</code> 写反」。</p>
+<p><strong>复杂度</strong>：<code>O(nx + m)</code>，<code>x &lt;= 10^5</code>、<code>n &lt;= 50</code>，约 <code>5×10^6</code> 次转移；每次查询 <code>O(1)</code>。</p>
+<h3>Java 与 C++ 的差异（只列会影响写错的）</h3>
+<table><thead><tr><th>点</th><th>说明</th></tr></thead><tbody><tr><td>类名</td><td><code>public class CodeXX</code> 改 <code>struct CodeXX</code>，提交时统一改 <code>Main</code></td></tr><tr><td>静态成员</td><td><code>inline static</code> 数组/变量，C++17 免类外定义；<code>static const int MAXN</code> 可直接当数组长度</td></tr><tr><td>优先队列</td><td><code>PriorityQueue&lt;long[]&gt;</code> 换 <code>priority_queue&lt;pair&lt;距离, 节点&gt;, ..., greater&lt;&gt;&gt;</code>，<code>first</code> 是距离、<code>second</code> 是节点</td></tr><tr><td>双向队列</td><td><code>ArrayDeque&lt;int[]&gt;</code> 换 <code>deque&lt;pair&lt;int,int&gt;&gt;</code>，<code>addFirst/addLast</code> 换 <code>push_front/push_back</code></td></tr><tr><td>哨兵</td><td><code>Integer.MAX_VALUE</code> → <code>0x3f3f3f3f</code>（避免 <code>w + weight</code> 溢出）；<code>Long.MAX_VALUE</code> → <code>LLONG_MAX</code>；求最大值用 <code>LLONG_MIN</code></td></tr><tr><td>填充/排序</td><td><code>Arrays.fill(a, 0, x, v)</code> → <code>fill(a, a + x, v)</code>；<code>Arrays.sort(v, 1, n+1)</code> → <code>sort(v + 1, v + n + 1)</code></td></tr><tr><td>数组大小</td><td>Code02 的 <code>MAXM</code> 30001→2251501；Code04_1 的 <code>MAXM</code> 5000001→5500005，都是按边数上界放大的移植修正</td></tr><tr><td>变量名 <code>next</code></td><td>链式前向星的 <code>next</code> 与 <code>std::next</code> 同名，但在结构体作用域内成员查找优先，保留原名</td></tr><tr><td>输入输出</td><td><code>StreamTokenizer</code>/<code>Kattio</code> 换 <code>cin/cout</code> + 关同步；P9140 最多 <code>10^5</code> 行输出，不能加 <code>endl</code></td></tr><tr><td>64 位</td><td><code>h</code>、<code>l/r</code>、<code>dist</code>、答案全用 <code>long long</code>；Code01 读入后先 <code>h--</code></td></tr></tbody></table>
+<p>数据范围：P3403 <code>h &lt;= 2^63-1</code>、<code>x,y,z &lt;= 10^5</code>；P2662 <code>n &lt;= 100</code>、<code>arr[i] &lt;= 3000</code>、<code>m &lt;= 3000</code>；ARC084 B <code>k &lt;= 10^5</code>；P2371 <code>n &lt;= 12</code>、数值 <code>&lt;= 5×10^5</code>、<code>l,r &lt;= 10^12</code>；P9140 <code>n &lt;= 50</code>、<code>m &lt;= 10^5</code>、<code>v[i] &lt;= 10^5</code>、<code>c[i] &lt;= 10^6</code>、<code>10^11 &lt;= jobv &lt;= 10^12</code>。</p>
+<details>
+<summary>编译、自测与验证记录（点开）</summary>
+<ul><li>编译：7 个实现文件逐个 <code>g++ -std=c++17 -O2 -Wall</code>，全部 0 error、0 warning；<code>tests.cpp</code> 加 <code>-Wl,--stack,268435456</code> 后同样 0 error、0 warning。</li><li>demo main 本次实跑：</li></ul>
+<p>  - Code01 输入 <code>15 4 7 9</code> → <code>9</code>；</p>
+<p>  - Code02 输入 <code>1 1 / 4</code> → <code>5</code>；输入 <code>3 1 / 4 6 8</code> → <code>2</code>；</p>
+<p>  - Code03 输入 <code>6</code> → <code>3</code>；<code>7</code> → <code>2</code>；<code>2</code> → <code>1</code>；</p>
+<p>  - Code04 三版输入 <code>2 5 15 / 4 6</code> → 都是 <code>5</code>；输入 <code>0 1 10</code> → <code>0</code>；</p>
+<p>  - Code05 输入 <code>1 3 / 3 7 / 12 / 13 / 3</code> → <code>28</code>、<code>-1</code>、<code>7</code>。</p>
+<ul><li><code>tests.cpp</code> 本次实跑输出（耗时 2784 ms）：</li></ul>
+<pre><code>all pass</code></pre>
+<p>  其 stderr 依次打印 <code>test elevator...</code>、<code>test cattle fence...</code>、<code>test small multiple...</code>、<code>test momo equation...</code>、<code>test knapsack...</code>。</p>
+<ul><li>对拍覆盖：跳楼机 300 组小数据 + 10 组 <code>h &lt;= 2×10^5</code> 与楼层 BFS 暴力对拍，<code>h = 2^63-1</code>、<code>x=y=z</code> 用闭式校验；牛场围栏 400 组小数据与「区间标记 + 完全背包」暴力对拍，20 组随机大数据与隐式边 Dijkstra 独立实现交叉验证，5 组 <code>x ≈ 1500</code> 压边数上界，Frobenius 闭式校验；最小数位和 <code>k = 2..2000</code> 全量与独立 Dijkstra 对拍，另测 20 组随机 <code>k &lt;= 10^5</code>；墨墨的等式 250 组小数据（含 0、空集）三版本同时与暴力 DP 对拍，40 组中等数据，6 组全等值闭式，2 组 <code>n=12</code> 最大规模三版本一致；背包 300 组 <code>V &gt;= 2000</code> 的有效区间对拍，单物品、全等比例、<code>v=1</code>、<code>n=50</code> 的 <code>10^5</code> 次查询闭式校验。</li><li>待核实：PPT 前置 059、062、064、074 的笔记页不存在；旧稿提到「PPT 第 7 页专门提醒 spfa 会被卡」，本次只核对了 slide1，该页未复核。</li></ul>
+</details>
+</div></div></body></html>

@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>120【扩展】树上问题专题3-树的重心</title><style>:root{--bg:#fff;--fg:#1f2329;--mut:#8a939f;--line:#e4e7ec;--acc:#2f5bea}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f9;color:var(--fg);font:15px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.w{max-width:880px;margin:0 auto;background:var(--bg);padding:30px 34px 70px;min-height:100vh}
+nav{display:flex;gap:16px;font-size:13px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:22px;flex-wrap:wrap}
+nav a{color:var(--acc);text-decoration:none}
+nav a:hover{text-decoration:underline}
+h1{font-size:25px;margin:0 0 8px;line-height:1.4}
+h2{font-size:19px;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:20px 0 8px}
+h4{font-size:15px;margin:16px 0 6px}
+p{margin:8px 0}
+blockquote{margin:12px 0;padding:8px 16px;border-left:3px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:0 8px 8px 0}
+blockquote p{margin:4px 0}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:3px 0}
+code{background:#f1f3f6;border-radius:4px;padding:1px 5px;font-size:13px;font-family:Consolas,"Cascadia Code",monospace}
+pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0;font-size:13px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+th{background:#f8fafc}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--acc)}
+</style><link rel="stylesheet" href="../assets/katex/katex.min.css"></head><body><div class="w"><nav><a href="../路线.html#l120">← 学习路线</a> <a href="class119.html">← 上一集</a> <a href="class121.html">下一集 →</a></nav><div class="content">
+<h2>120【扩展】树上问题专题3-树的重心</h2>
+<blockquote><p>视频：<a href="https://www.bilibili.com/video/BV1Pf421m7Ts">算法讲解120（B站 · 左程云）</a></p></blockquote>
+<blockquote><p><strong>适用范围</strong>：B · 蓝桥 A 组省赛·国赛 / 研究生组 — 树上差分、LCA、Morris 遍历，A 组国赛偏难部分</p></blockquote>
+<p><strong>本集解决什么</strong>：树的重心有两条等价判据——「以它为根时最大子树最小」和「删掉它之后每块都不超过 n/2」。本集先用第一种求定点重心，再用第二种一次收全所有重心；然后把「节点数」换成「牛的总数」得到<strong>加权重心</strong>，用它解 P2986；最后反过来玩：重心不唯一时，用一次删边加边把它变成唯一（CF 1406C）。四道题全部 <code>O(n)</code>，真正的收获是记住重心那几条性质。</p>
+<p><strong>先学什么</strong>：PPT 第 1 页原话是「讲解059 - 链式前向星建图；讲解078、讲解079 - 树型dp，系统学习动态规划看讲解066~讲解088；讲解118 - 专题1：树上倍增和LCA-上，树上倍增和tarjan解决LCA问题，递归函数改成迭代函数的技巧」。对应 <a href="../notes/class059.html">059 链式前向星</a>、<a href="../notes/class078.html">078 树型dp-上</a>、<a href="../notes/class079.html">079 树型dp-下</a>、<a href="../notes/class118.html">118 树上倍增和LCA-上</a>。本集是「树上问题专题」第 3 讲，前一讲 <a href="../notes/class119.html">119 倍增和LCA-下</a>，后一讲 <a href="../notes/class121.html">121 树的直径</a>。</p>
+<h3>题目目录</h3>
+<ul><li><a href="#p1">平衡行为（POJ 1655）</a></li><li><a href="#p2">教父（POJ 3107）</a></li><li><a href="#p3">牛群聚集（洛谷 P2986）</a></li><li><a href="#p4">删增边使其重心唯一（CF 1406C）</a></li></ul>
+<p><strong>文件索引</strong></p>
+<table><thead><tr><th>文件</th><th>原题</th><th>说明</th></tr></thead><tbody><tr><td>Code01_BalancingAct.cpp</td><td><a href="http://poj.org/problem?id=1655">POJ 1655</a></td><td>第一种求法，多组数据，<code>MAXN = 20001</code></td></tr><tr><td>Code02_Godfather.cpp</td><td><a href="http://poj.org/problem?id=3107">POJ 3107</a></td><td>第二种求法，输出全部重心，<code>MAXN = 50001</code></td></tr><tr><td>Code03_GreatCowGathering1.cpp</td><td><a href="https://www.luogu.com.cn/problem/P2986">P2986</a></td><td>加权重心，递归版；Java 会爆栈，C++ 能过</td></tr><tr><td>Code03_GreatCowGathering2.cpp</td><td><a href="https://www.luogu.com.cn/problem/P2986">P2986</a></td><td>同一题的<strong>迭代版</strong>，<code>ufe[MAXN][3]</code> 手写栈</td></tr><tr><td>Code04_LinkCutCentroids.cpp</td><td><a href="https://codeforces.com/problemset/problem/1406/C">CF 1406C</a></td><td>删一条边 + 加一条边让重心唯一</td></tr><tr><td>tests.cpp</td><td>—</td><td><code>#define NO_MAIN</code> 后 include 全部，4 组、共 4050 次检查</td></tr></tbody></table>
+<p>提交时把 <code>struct</code> 名改成 <code>Main</code> 即可，<code>MAXN</code> 这些静态常量本来就是仿 Java 写的。</p>
+<hr>
+<span id="problem-code01_balancingact" aria-hidden="true"></span><h3 id="p1">一、Code01：平衡行为（POJ 1655）</h3>
+<p><strong>题目</strong>：t 组数据，每组一棵 n 点的树，求重心（以它为根时最大子树节点数最少），输出重心编号和它的最大子树大小；多重心取编号最小的。<code>n ≤ 20000</code>。</p>
+<p><strong>关键观察</strong>：以 1 为根做一次后序 dfs 就能同时拿到 <code>size[u]</code> 和「u 作整棵树根时的最大子树」——<strong>子树侧</strong>取 <code>max(size[v])</code>，<strong>父亲侧</strong>整整一块是 <code>n - size[u]</code>。两者取 max 就是 <code>maxsub</code>，全局最小就是重心。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>int maxsub = 0;
+for (int e = head[u], v; e != 0; e = next[e]) {
+    v = to[e];
+    if (v != f) { dfs(v, u); size[u] += size[v]; maxsub = max(maxsub, size[v]); }
+}
+maxsub = max(maxsub, n - size[u]);          // 父亲那一侧
+if (maxsub &lt; best || (maxsub == best &amp;&amp; u &lt; center)) { best = maxsub; center = u; }</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ol><li><strong>tie-break 必须显式比较编号</strong>。dfs 是从 1 号点出发按邻接表顺序走的，先被访问到的不一定编号更小（链 <code>1-2-…-n</code> 里重心是 <code>n/2</code> 和 <code>n/2+1</code>，先访问的是小的；但换成别的边序就不一定了）。少了 <code>u &lt; center</code> 这半句，多重心时会输出 dfs 后到的那个。</li><li><code>build()</code> 要把 <code>center</code> 显式清零。Java 静态字段靠默认值 0，C++ 多组数据复用同一块静态区，不清就是上一组的残留（不过 <code>best = INT_MAX</code> 保证第一个点必然覆盖，所以这只是一个防御性写法）。</li><li>n = 1 没有边，<code>dfs(1, 0)</code> 里 <code>maxsub = max(0, 1-1) = 0</code>，输出 <code>1 0</code>。</li><li>数组按 1-based 清：<code>fill(head + 1, head + n + 1, 0)</code>，对应 Java 的 <code>Arrays.fill(head, 1, n+1, 0)</code>。</li></ol>
+<p><strong>自测</strong>：输入 <code>2 / 1 / 2 / 1 2</code> 的第一组是 n=1，第二组是 2 个点，应输出 <code>1 0</code> 和 <code>1 1</code>（本次已运行）。能抓到「<code>n - size[u]</code> 那项忘了加」（两点树会输出 <code>1 1</code> 和 <code>2 0</code> 之类明显错位）和「多组数据没清 head」。</p>
+<p><strong>复杂度</strong>：每组一次 dfs，<code>O(n)</code> 时间、<code>O(n)</code> 空间。</p>
+<hr>
+<span id="problem-code02_godfather" aria-hidden="true"></span><h3 id="p2">二、Code02：教父（POJ 3107）</h3>
+<p><strong>题目</strong>：一棵 n 点的树，按升序输出<strong>所有</strong>重心。<code>n ≤ 50000</code>。</p>
+<p><strong>关键观察</strong>：换判据——u 是重心 ⟺ <code>maxsub[u] ≤ n/2</code>。这条判据和「最大子树最小」完全等价：若某个点删掉后有一块 > n/2，那么往那块里走一步，新的最大块一定严格变小，所以最小者必然每块都 ≤ n/2；反之若所有块都 ≤ n/2，它就已经是最小了。</p>
+<p><strong>关键一步</strong>：dfs 时把 <code>maxsub</code> 存成数组，最后扫一遍收答案。</p>
+<pre><code>maxsub[u] = max(maxsub[u], n - size[u]);
+...
+for (int i = 1; i &lt;= n; i++) if (maxsub[i] &lt;= n / 2) centers[m++] = i;</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ol><li><strong>重心最多两个</strong>，所以 <code>centers[2]</code> 就够；两个重心必然相邻，且此时 n 为偶数、那条边两边各 n/2。测试里 <code>check(got.size() &lt;= 2)</code> 就是这个性质。</li><li>输出格式按重心个数分支：1 个打一个数，2 个打一行两个数，中间一个空格。POJ 是严格比对。</li><li>用 <code>n / 2</code> 而不是 <code>n / 2.0</code>：整数除法本身就是 <code>floor(n/2)</code>，判据要的正是它。</li><li>和 Code01 一样别忘 <code>fill(head + 1, head + n + 1, 0)</code>。</li></ol>
+<p><strong>自测</strong>：<code>6 / 1 2 / 2 3 / 2 4 / 4 5 / 4 6</code> 应输出 <code>2 4</code>（本次已运行）：删 2 或 4 都得到 3 和 1+1+... 的最大块 3 = 6/2。能抓到「只收一个重心」（漏 <code>&lt;=</code> 的等号会把双重心变单重心）和「升序」问题。</p>
+<p><strong>复杂度</strong>：一次 dfs + 一次扫描，<code>O(n)</code>。</p>
+<hr>
+<span id="problem-code03_greatcowgathering1" aria-hidden="true"></span><h3 id="p3">三、Code03：牛群聚集（P2986）</h3>
+<p><strong>题目</strong>：n 个农场编号 1~n，<code>cow[i]</code> 是 i 号农场的牛数，n-1 条带权边成树；把所有牛赶到同一个点，走过总距离最小。返回最小值。<code>n ≤ 10⁵</code>。</p>
+<p><strong>关键观察</strong>：边权都 ≥ 0 时，<strong>所有节点（带牛数加权）走向重心，总距离最小</strong>。证明只需一行：从 u 走到邻居 v（那条边权 w），总距离变化 <code>= (S - 2·size[v]) · w</code>，其中 S 是牛总数、<code>size[v]</code> 是 v 那一侧的牛数。只要 v 那侧不超过一半，变化就 ≥ 0；重心正是「每侧都 ≤ S/2」的点，所以停在那儿就是最优。</p>
+<p>因此本集把 Code01 的模板改两处：<code>size</code> 统计<strong>牛的总数</strong>、判据用 <code>cowSum</code> 代替 <code>n</code>。</p>
+<p><strong>关键一步</strong>：先求加权重心，再从重心出发求距离，最后按牛数加权求和。</p>
+<pre><code>size[u] = cow[u];                       // 不是 1
+...
+maxsub = max(maxsub, cowSum - size[u]); // 不是 n - size[u]
+...
+path[center] = 0; setPath(center, 0);
+long long ans = 0;
+for (int i = 1; i &lt;= n; i++) ans += (long long) cow[i] * path[i];</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ol><li><strong><code>size[u] = 1</code> 写成节点数就全错</strong>。这题是点权图，重心按牛数定义；节点数重心会让大农场那侧越界。</li><li><code>(long long) cow[i] * path[i]</code>：路径长可到 <code>10⁵ × 10⁵ = 10¹⁰</code>，乘上牛数远超 int。Java 里 <code>long</code> 是 64 位，C++（Windows/mingw）的 <code>long</code> 是 <strong>32 位</strong>，必须 <code>long long</code>。</li><li><code>best</code> 初值 <code>INT_MAX</code>，<code>build()</code> 每次重置；<code>cowSum</code> 也要清零（<code>compute()</code> 里累加）。</li><li><strong>递归版会爆栈</strong>。n = 10⁵ 的链在 Java 上直接 StackOverflowError（原注释写明「C++ 这么写能通过，Java 会爆栈」）；在 Windows 上 g++ 默认 8MB 栈大约 7 万层就要出事，所以同一个题给了迭代版。</li><li>最优解<strong>可能不止一个点</strong>：若某条边的两侧牛数正好各占一半，跨过去增益为 0，cost 不变。程序返回 dfs 里先找到的那个重心，值仍然最优。</li></ol>
+<p><strong>迭代版怎么改</strong>：<code>findCenter</code> 里先把「往下递归」和「回来后统计」拆成两段（原注释专门解释了为什么拆：为了改迭代方便），然后用手写栈 <code>ufe[stackSize][3] = {u, f, e}</code>：</p>
+<pre><code>push(root, 0, -1);
+while (stackSize &gt; 0) {
+    pop();                                  // 取 u, f, e
+    if (e == -1) { size[u] = cow[u]; e = head[u]; }   // 第一次来
+    else e = next[e];                                 // 回退一格
+    if (e != 0) { push(u, f, e); if (to[e] != f) push(to[e], u, -1); }
+    else { /* 没有后续边了：做后序统计 */ }
+}</code></pre>
+<p><code>e == -1</code> 当「第一次进入」的哨兵是讲解 118 的标准写法，任何一个用「结点 + 父 + 边游标」三元组入栈的 dfs 都可以这样搬。</p>
+<p><strong>自测</strong>：</p>
+<pre><code>5
+1
+1
+0
+0
+2
+1 2 3
+2 3 4
+2 4 1
+4 5 2</code></pre>
+<p>正解是 <code>9</code>（本次已运行，递归版与迭代版一致）：手工枚举 5 个汇聚点，最小在 2 号（3 + 6 = 9）或 4 号（4 + 1 + 4 = 9），二者并列——正好是第 5 条说的「增益为 0 的并列」。能抓到「用节点数当 size」（会算成 15）和「ans 用 int」（大权值溢出）。</p>
+<p><strong>复杂度</strong>：两次 dfs，<code>O(n)</code> 时间、<code>O(n)</code> 空间；迭代版多一个 <code>3n</code> 的手写栈。</p>
+<hr>
+<span id="problem-code04_linkcutcentroids" aria-hidden="true"></span><h3 id="p4">四、Code04：删增边使其重心唯一（CF 1406C）</h3>
+<p><strong>题目</strong>：t 组，每组一棵树；先删一条边、再加一条边（结果必须还是树），使重心唯一，输出这两条边（先删的、后加的）。</p>
+<p><strong>关键观察</strong>：<strong>重心唯一时</strong>，删掉任意一条与重心相连的边再加回去，重心仍是它——因为形变前后完全一样。<strong>有两个重心时</strong>，它们相邻；把「另一个重心那一侧」的某个叶子摘下来，挂到 <code>centers[0]</code> 上，那一侧就少了一个点，两边从 <code>n/2 : n/2</code> 变成 <code>n/2+1 : n/2-1</code>，重心只剩 <code>centers[0]</code>。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>if (centerCnt() == 1) {
+    printf(&quot;%d %d\n&quot;, centers[0], to[head[centers[0]]]);   // 删一条连重心的边
+    printf(&quot;%d %d\n&quot;, centers[0], to[head[centers[0]]]);   // 原样加回来
+} else {
+    find(centers[1], centers[0]);                          // 在 centers[1] 那侧找叶子
+    printf(&quot;%d %d\n&quot;, leafFather, leaf);                   // 删 (leafFather, leaf)
+    printf(&quot;%d %d\n&quot;, centers[0], leaf);                   // 把 leaf 挂到 centers[0]
+}</code></pre>
+<p><code>find</code> 就是「沿着第一个非父亲的邻居一路走到底」，走到叶子就记下它和它的父亲：</p>
+<pre><code>static void find(int u, int f) {
+    for (int e = head[u]; e != 0; e = next[e]) {
+        if (to[e] != f) { find(to[e], u); return; }   // 有路就往下，回来直接 return
+    }
+    leaf = u; leafFather = f;                          // 走不动了，u 是叶子
+}</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ol><li><code>find</code> 的入口是 <code>find(centers[1], centers[0])</code>，把 <code>centers[0]</code> 当父亲挡住，否则立刻又走回另一个重心，摘下来的「叶子」就不是叶子了——这一步是本题最容易写错的地方。</li><li><strong>单重心也必须输出两行</strong>（删什么就加什么），题目要求「必须做一次删+加」。只输出空或只输出一行会 WA，原注释里那句「否则无法通过已经实测」说的就是这个。</li><li><code>to[head[centers[0]]]</code> 用的是邻接头指针，取到的就是「某一条与重心相连的边」的另一端，不用管具体是谁；前提是 n ≥ 2。</li><li>n = 2 时本题无解（删掉唯一的边再加回去还是双重心），原题数据不含这种规模，测试从 n = 3 起。</li><li><code>centerCnt()</code> 复用 Code02 的判据 <code>maxsub[i] &lt;= n/2</code>，扫一遍即可，<code>centers</code> 开 2 个就够。</li></ol>
+<p><strong>自测</strong>：输入 <code>2</code> 组：</p>
+<pre><code>4 / 1 2 / 2 3 / 3 4      →  3 4 / 2 4
+3 / 1 2 / 1 3            →  1 3 / 1 3</code></pre>
+<p>第一组是链，双重心 2、3，摘掉 4 挂到 2 → 新树 <code>4-2,2-1,2-3</code>，重心只剩 2；第二组是三星形，单重心 1，删一条连 1 的边再加回来（head[1] 指向最后插入的 <code>1-3</code>）。本次已运行，输出与 <code>tests.cpp</code> 的 <code>verifyLinkCut</code>（删边存在、加边不重复、连通性、重心数 == 1）独立校验一致。</p>
+<p><strong>复杂度</strong>：dfs 一次 + 扫一遍 + 找叶子 <code>O(n)</code>，<code>O(n)</code> 空间。</p>
+<hr>
+<h3>Java 与 C++ 的差异（只列会影响写错的）</h3>
+<table><thead><tr><th>点</th><th>说明</th></tr></thead><tbody><tr><td><code>(long)</code> → <code>long long</code></td><td>Code03 的 <code>ans</code> 是「牛数 × 距离」，Windows 上 <code>long</code> 32 位会溢出</td></tr><tr><td><code>Arrays.fill(head, 1, n+1, 0)</code></td><td>C++ 写 <code>fill(head + 1, head + n + 1, 0)</code></td></tr><tr><td>静态字段</td><td>收进 <code>struct</code>，用 <code>inline static</code>（C++17）；<code>MAXN</code> 写成 <code>static const int</code>，<code>tests.cpp</code> 才能重复 include</td></tr><tr><td>递归爆栈</td><td>Code03 v1 在 Java 上过不了 10⁵ 链；C++ 默认 8MB 栈约 7 万层，要么用 v2 迭代版，要么 <code>-Wl,--stack,268435456</code></td></tr><tr><td><code>Integer.MAX_VALUE</code> → <code>INT_MAX</code></td><td><code>best</code> 初值</td></tr><tr><td>类名</td><td><code>public class X</code> → <code>struct X</code>，提交时再改成 <code>Main</code></td></tr><tr><td>输入</td><td><code>StreamTokenizer</code> + <code>in.nval</code> → <code>scanf</code>（POJ 的题输入格式固定，scanf 够用）</td></tr><tr><td><code>Math.max</code></td><td>→ <code>max</code>（<code>using namespace std</code> 之后）</td></tr></tbody></table>
+<details>
+<summary>编译、自测与验证记录（点开）</summary>
+<ul><li>编译：5 个实现文件 + <code>tests.cpp</code>，全部 <code>g++ -std=c++17 -O2 -Wall</code>，<strong>0 error、0 warning</strong>。</li><li>demo 本次实跑：</li></ul>
+<p>  - POJ 1655 两组数据（n=1；n=2）→ <code>1 0</code> / <code>1 1</code>；</p>
+<p>  - POJ 3107 <code>6</code> 点样例 → <code>2 4</code>；</p>
+<p>  - P2986 → 递归版 <code>9</code>、迭代版 <code>9</code>（与手工枚举 5 个汇聚点的最小值一致；2 号、4 号并列最优）；</p>
+<p>  - CF 1406C 两组（4 点链 / 3 点星）→ <code>3 4 / 2 4</code> 和 <code>1 3 / 1 3</code>。</p>
+<ul><li><code>tests.cpp</code> 本次实跑输出 <code>all pass</code>，<code>total checks: 4050</code>，0.26 秒（未加 <code>--stack</code> 参数，链长上限 60000 在 8MB 栈下没出事）：</li></ul>
+<p>  - [Code01] 400 棵 n ≤ 12 随机树（随机重标号，避免结构偏好）与暴力枚举重心对拍 + n=1 + n=20000 链（重心 10000）/ 星形（重心 1）；</p>
+<p>  - [Code02] 400 棵小树比对<strong>重心集合</strong>（不是单点）+ n=50000 链（25000 25001）/ 星形（只有 1，<code>maxsub[1] = 1</code>、<code>maxsub[叶子] = n-1</code>）；</p>
+<p>  - [Code03] 300 棵小树（点权 0~5、边权 1~10）与 <code>bruteGather</code>（每个点当汇聚点 O(n²)）对拍，递归版和迭代版<strong>各自</strong>都查；n=1；3000 点两版互查；n=100000 链用闭式解 <code>Σ|i - n/2|</code>；n=60000 链两版互查；</p>
+<p>  - [Code04] 300 棵 n=3~11 随机树 + 星形/3 点链/完全二叉树/n=100000 随机树/60000 链/100000 星形，全部经 <code>verifyLinkCut</code> 校验「删边存在、加边不重复、调整后连通且仍是 n-1 条边、重心数恰为 1」。</p>
+<ul><li>待核实：P2986 这组 demo 是我按题意手工枚举核对的最小值，不是抄的官方样例；POJ 3107 / CF 1406C 的 demo 同样是手工核算，未联网比对原题样例。</li><li>是否需要改 <code>cpp/</code>：<strong>不需要</strong>，6 个目标全部零告警、4050 项检查全过，未发现实现问题。</li></ul>
+</details>
+</div></div></body></html>

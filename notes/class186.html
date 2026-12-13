@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>186【挺难】欧拉序与 dfn 序求 LCA</title><style>:root{--bg:#fff;--fg:#1f2329;--mut:#8a939f;--line:#e4e7ec;--acc:#2f5bea}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f9;color:var(--fg);font:15px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.w{max-width:880px;margin:0 auto;background:var(--bg);padding:30px 34px 70px;min-height:100vh}
+nav{display:flex;gap:16px;font-size:13px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:22px;flex-wrap:wrap}
+nav a{color:var(--acc);text-decoration:none}
+nav a:hover{text-decoration:underline}
+h1{font-size:25px;margin:0 0 8px;line-height:1.4}
+h2{font-size:19px;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:20px 0 8px}
+h4{font-size:15px;margin:16px 0 6px}
+p{margin:8px 0}
+blockquote{margin:12px 0;padding:8px 16px;border-left:3px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:0 8px 8px 0}
+blockquote p{margin:4px 0}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:3px 0}
+code{background:#f1f3f6;border-radius:4px;padding:1px 5px;font-size:13px;font-family:Consolas,"Cascadia Code",monospace}
+pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0;font-size:13px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+th{background:#f8fafc}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--acc)}
+</style><link rel="stylesheet" href="../assets/katex/katex.min.css"></head><body><div class="w"><nav><a href="../路线.html#l186">← 学习路线</a> <a href="class185.html">← 上一集</a> <a href="class187.html">下一集 →</a></nav><div class="content">
+<h2>186【挺难】欧拉序与 dfn 序求 LCA</h2>
+<blockquote><p>视频：<a href="https://www.bilibili.com/video/BV1P3iGBcEPQ">算法讲解186（B站 · 左程云）</a></p></blockquote>
+<blockquote><p><strong>适用范围</strong>：C · ACM 省选 / 金牌 — 算法竞赛高级专题，ACM 金牌/省选，对机试和蓝桥没有加成</p></blockquote>
+<p><strong>本集解决什么</strong>：把「树上 LCA」从「一次一次往上跳」换成「一次 RMQ」。做法是先把树拍成一个序列，使得任意两点的 LCA 变成序列里某段区间的最小值；然后这段区间的最值用倍增表（ST 表）O(1) 拿到。于是预处理 O(n log n)、每次询问 O(1)，比倍增的 O(log n) 和树剖的 O(log n) 都快，代价是准备一张常驻的稀疏表。</p>
+<p><strong>先学什么</strong>：PPT 第 1 页原话是「讲解117 - 倍增表；讲解118 - 树上倍增求LCA；讲解118 - tarjan算法求LCA；讲解161 - 重链剖分求LCA」（117、118 两次标的是同一集的两个知识点）。对应 <a href="../notes/class117.html">117 倍增表</a>、<a href="../notes/class118.html">118 树上倍增和 LCA</a>、<a href="../notes/class161.html">161 重链剖分求 LCA</a>。这三样是同一件事的三种解法：倍增 O(log n) 在线、tarjan 近 O(1) 但离线、树剖 O(log n) 且能顺手查路径。本节这两份是第四种——<strong>把 LCA 化成 RMQ</strong>，ST 表本身在 117 就学过了，这里只是换了「序列怎么造」。</p>
+<h3>题目目录</h3>
+<ul><li><a href="#p1">欧拉序 + ST 表（每从孩子回来记一次父亲）</a></li><li><a href="#p2">dfn 序 + ST 表（区间里 dfn 最小的点，它的父亲是 LCA）</a></li></ul>
+<p><strong>文件索引</strong></p>
+<table><thead><tr><th>文件</th><th>原题</th><th>模式</th></tr></thead><tbody><tr><td>Code01_EulerLCA1.cpp</td><td><a href="https://www.luogu.com.cn/problem/P3379">P3379</a></td><td>ACM；struct 封装 + FastReader + 手写栈迭代 dfs（main 用这份）</td></tr><tr><td>Code01_EulerLCA2.cpp</td><td><a href="https://www.luogu.com.cn/problem/P3379">P3379</a></td><td>ACM；全局数组 + cin/cout + 递归 dfs</td></tr><tr><td>Code02_DfnLCA1.cpp</td><td><a href="https://www.luogu.com.cn/problem/P3379">P3379</a></td><td>ACM；struct 封装 + FastReader + 手写栈迭代 dfs（main 用这份）</td></tr><tr><td>Code02_DfnLCA2.cpp</td><td><a href="https://www.luogu.com.cn/problem/P3379">P3379</a></td><td>ACM；全局数组 + cin/cout + 递归 dfs</td></tr></tbody></table>
+<p>四份都是 <code>n, m ≤ 5×10⁵</code> 的 P3379：先 <code>n m root</code>，再 <code>n-1</code> 条无向边，最后 <code>m</code> 行询问，每行输出 LCA。两份 <code>*1</code> 与两份 <code>*2</code> 的算法完全一样，差别只在「类里放静态数组 + 手写输入 + 手写栈」还是「全局数组 + cin + 递归」。</p>
+<hr>
+<span id="problem-code01_eulerlca1" aria-hidden="true"></span><h3 id="p1">一、欧拉序 + ST 表</h3>
+<p><strong>关键观察</strong>：从根出发做一遍 dfs，<strong>每进一个点往序列尾巴上记一次这个点，每从一个孩子回到它身上再记一次</strong>。n 个点进 n 次、n-1 条边回 n-1 次，序列长度正好 <code>2n-1</code>。在这条序列上，<code>first[u]</code> 是 u 第一次出现的位置，那么：</p>
+<ul><li>区间 <code>[first[x], first[y]]</code> 里出现的点，恰好是「x 到 y 的路径」加上一些绕下去又回来的旁支；</li><li>旁支上的点在序列里会被夹在路径点的两次出现之间，而<strong>路径上最靠上的那个点（LCA）在区间里只出现一次</strong>，位置比区间里其他所有点都靠前；</li><li>于是「区间里 <code>first</code> 最小的点」就是 LCA。</li></ul>
+<p>用 <code>first</code> 比大小而不是用深度，是因为这条性质直接给的是「谁先出现谁在上」，连深度数组都省了。</p>
+<p><strong>状态与不变量</strong>：<code>rmq[i][0]</code> 存序列第 i 个位置上的点；ST 表的每一格 <code>rmq[i][p]</code> 存的是「第 i 位起 2^p 个点里 <code>first</code> 最小的那个点」。这个不变量对 p=0 显然成立，往上合并就看左右两半各自的赢家，所以 <code>getUp(x, y)</code> 只要比较 <code>first</code> 就够：</p>
+<pre><code>static int getUp(int x, int y) { return first[x] &lt; first[y] ? x : y; }</code></pre>
+<p><strong>关键一步</strong>：询问把区间切成两块，两块的重叠无所谓，因为 <code>getUp</code> 是幂等的（同一个点取两次还是它）：</p>
+<pre><code>x = first[x]; y = first[y];
+if (x &gt; y) swap(x, y);
+int k = lg2[y - x + 1];
+return getUp(rmq[x][k], rmq[y - (1 &lt;&lt; k) + 1][k]);</code></pre>
+<p><code>lg2</code> 表按 <code>lg2[i] = lg2[i &gt;&gt; 1] + 1</code> 从 2 递推到 <code>2n-1</code> 就够，不用 <code>__lg</code>，也不用 double 取对数。</p>
+<p><strong>为什么按这几版演进</strong>：序列长度是 <code>2n-1</code>，<code>n = 5×10⁵</code> 时 dfs 深度最坏也是 5×10⁵（退化成链）。Java 递归必爆，所以 <code>Code01_EulerLCA1</code> 把 dfs 改成手写栈：栈帧存 <code>(u, fa, e)</code>，<code>e == -1</code> 表示「刚进这个点、边还没开始遍历」，这样「进点记一次」「从孩子回来再记一次」两个动作能落在同一个循环里：</p>
+<pre><code>while (stacksize &gt; 0) {
+    pop();                       // 取出 (u, f, e)
+    if (e == -1) {               // 刚进 u
+        first[u] = ++cntEuler;
+        rmq[first[u]][0] = u;
+        e = headg[u];
+    } else {                     // 刚从 tog[e] 那个孩子回来
+        if (tog[e] != f) rmq[++cntEuler][0] = u;
+        e = nextg[e];
+    }
+    if (e != 0) {
+        push(u, f, e);           // 记住「下一条边还没走」
+        int v = tog[e];
+        if (v != f) push(v, u, -1);
+    }
+}</code></pre>
+<p>注意「回来时再记一次 u」这一步是在<strong>父节点那一帧恢复时</strong>做的：孩子帧走完（<code>e == 0</code>）之后什么都不 push，于是下一次 pop 拿到的就是父节点的 <code>(u, f, 指向孩子的边 e)</code>，走 <code>else</code> 分支正好补记一次 u。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li><code>rmq</code> 开成 <code>int rmq[MAXN &lt;&lt; 1][MAXP]</code>，<code>MAXN = 500001</code>、<code>MAXP = 20</code>，静态占 2×5×10⁵×20×4B ≈ 80MB。开小一位（<code>MAXP = 19</code>）在 <code>2n-1 ≈ 10⁶</code> 时 <code>k</code> 会取到 19 越界。</li><li>建表时第二维上限是 <code>lg2[cntEuler]</code> 而不是 <code>lg2[n]</code>——欧拉序长度是 2n-1，按 n 建表会少一层。</li><li><code>lg2</code> 递推到 <code>cntEuler</code>，否则询问里 <code>lg2[y-x+1]</code> 会读到 0，<code>k = 0</code> 直接退化成只比两个点。</li><li>递归版 <code>dfs1</code> 留着只作对照，链数据上会爆栈（Windows 默认 1MB）；跑满数据就加 <code>-Wl,--stack,268435456</code>，或者直接用 <code>dfs2</code>。</li><li>询问里 <code>x &gt; y</code> 要交换，别默认 x 在前。</li></ol>
+<p><strong>自测</strong>：P3379 样例 <code>5 5 4 / 3 1 / 2 4 / 5 1 / 1 4 / 2 4 / 3 2 / 3 5 / 1 2 / 4 5</code> 应输出 <code>4 4 1 4 4</code>（本次两份都实跑确认）。再构造「链 1-2-…-n」和「星形」两种极端：前者考栈深和 <code>first</code> 单调性，后者考旁支多得离谱时区间里 <code>first</code> 最小的仍是根。</p>
+<p><strong>复杂度</strong>：dfs <code>O(n)</code>；ST 建表 <code>O(n log n)</code>（序列长 2n-1）；单次询问 <code>O(1)</code>；空间 <code>O(n log n)</code>，约 80MB 的 int。</p>
+<hr>
+<span id="problem-code02_dfnlca1" aria-hidden="true"></span><h3 id="p2">二、dfn 序 + ST 表</h3>
+<p><strong>关键观察</strong>：换个更省的序列——只要 dfn（先序遍历的时间戳），长度就是 <code>n</code>，不用 2n-1。dfs 时对每个点 u 记 <code>dfn[u]</code>，并且<strong>在 dfn 位上存它的父亲</strong> <code>rmq[dfn[u]][0] = fa</code>。这样：</p>
+<blockquote><p>在 dfs 序里，<code>(dfn[u], dfn[v]]</code>（左端点掐掉）这半开区间里 <strong>dfn 最小的点</strong>，一定是「u 和 v 分叉处的那个孩子」，它的父亲就是 LCA。</p></blockquote>
+<p>道理是：dfn 区间 <code>(dfn[u], dfn[v]]</code> 覆盖的正好是「u 已经遍历完、正在往 v 那边走」这段时间里进过的点，其中最早进的那个点挂在 LCA 下面、指向 v 的那一支上。所以不需要深度、也不需要比较 <code>first</code> 的先后，直接拿区间最小值，<strong>这个最小值本身</strong>就是「LCA 的儿子」，再取它的父亲。</p>
+<p><strong>状态与不变量</strong>：<code>rmq[i][p]</code> 存「第 i 位起 2^p 个位置里 dfn 最小的那个点的<strong>父亲</strong>」。注意存的是父亲，不是点自己，所以最后一步不用再套一次 <code>father[]</code>；<code>getUp</code> 仍然是 <code>dfn[x] &lt; dfn[y] ? x : y</code> 那种比法（比的是 <code>dfn</code>，比较的对象是父亲们）。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>static int getLCA(int x, int y) {
+    if (x == y) return x;             // 自己和自己
+    x = dfn[x]; y = dfn[y];
+    if (x &gt; y) swap(x, y);
+    x++;                              // 左端点掐掉，只留 (dfn[u], dfn[v]]
+    int k = lg2[y - x + 1];
+    return getUp(rmq[x][k], rmq[y - (1 &lt;&lt; k) + 1][k]);
+}</code></pre>
+<p><code>x++</code> 必须在算 <code>k</code> <strong>之前</strong>做，因为区间长度也变了；写反了在 u、v 相邻时会取空区间。</p>
+<p><strong>为什么按这几版演进</strong>：和上面同因——<code>n = 5×10⁵</code> 的链上递归爆栈，所以 <code>Code02_DfnLCA1</code> 也是手写栈。这一版迭代比欧拉序那份简单：dfs 只做「进点记 dfn 和父亲」一件事，没有「从孩子回来再记一次」，所以 <code>pop</code> 之后只有 <code>e == -1</code>（进点）和 <code>e != -1</code>（换下一条边）两种情况：</p>
+<pre><code>pop();
+if (e == -1) { dfn[u] = ++cntDfn; rmq[dfn[u]][0] = f; e = headg[u]; }
+else         { e = nextg[e]; }</code></pre>
+<p><code>Code02_DfnLCA2</code> 是全局数组 + 递归的直译版，方便对照读。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li><code>n = 5×10⁵</code> 是上限，<code>MAXN = 500001</code>；<code>rmq</code> 是 <code>MAXN × MAXP = 500001 × 20</code>，约 40MB，比欧拉序版省一半。</li><li><strong><code>rmq[dfn[u]][0] = fa</code> 存父亲</strong>，不是存 u。存错了会得到「LCA 的儿子」，答案整体往下偏一层；只有 <code>lca(根, x) = 根</code> 那种情形会碰巧对。</li><li><code>x == y</code> 必须先判：不判的话 <code>x++</code> 之后 <code>y - x + 1 = 0</code>，<code>lg2[0] = 0</code>，ST 取到的是 <code>rmq[x][0]</code> 这种越界值。</li><li><code>lg2</code> 递推到 <code>n</code>（dfn 最大就是 n），不是 <code>2n-1</code>。</li><li>建表第二维到 <code>lg2[n]</code>；第一维到 <code>i + (1 &lt;&lt; cur) - 1 &lt;= n</code>。</li><li>根的父亲是 0，<code>rmq</code> 里会出现 0 号点。<code>getUp</code> 比较 <code>dfn[0] = 0</code> 会让 0 号「看起来最小」，但因为区间是掐掉左端点的 <code>(dfn[u], dfn[v]]</code>，根只会作为 u 本人被掐掉，不会进区间——只要不把 <code>x++</code> 忘了就没事。</li></ol>
+<p><strong>自测</strong>：同一份 P3379 样例应输出 <code>4 4 1 4 4</code>（本次实跑确认）。专门试三种形状：<code>lca = u</code>（u 是 v 的祖先）、<code>u</code> 和 <code>v</code> 是兄弟、<code>u = v</code>；前两种考「区间最小值的父」这一层，第三种考 <code>x == y</code> 的短路。</p>
+<p><strong>复杂度</strong>：dfs <code>O(n)</code>；ST 建表 <code>O(n log n)</code>；单次询问 <code>O(1)</code>；空间 <code>O(n log n)</code>，约 40MB 的 int——比欧拉序版省一半空间能换来同样的 O(1) 查询，实际比赛里优先用这个。</p>
+<hr>
+<h3>Java 与 C++ 的差异（只列会影响写错的）</h3>
+<table><thead><tr><th>点</th><th>说明</th></tr></thead><tbody><tr><td>静态数组</td><td>C++ 用 <code>inline static int</code>，每个 struct 各自一份；两份 <code>*1</code>、<code>*2</code> 能同时链进一个 tests</td></tr><tr><td>栈深</td><td>Java 递归在 5×10⁵ 链上必爆，原码就写了手写栈 <code>dfs2</code>；C++ 递归能过但 Windows 默认 1MB 栈也会爆，满数据加 <code>-Wl,--stack,268435456</code></td></tr><tr><td>输入</td><td><code>*1</code> 是手写 <code>FastReader</code>（<code>fread</code> 缓冲区），<code>*2</code> 是 <code>cin</code> 关同步；实测两者在这题上没有明显差距（见下方记录），瓶颈在建表和输出</td></tr><tr><td>2D 数组布局</td><td><code>rmq[MAXN &lt;&lt; 1][MAXP]</code> 是行优先，第二维小（20）所以缓存友好；别反过来写成 <code>[MAXP][MAXN&lt;&lt;1]</code>，那样每次查表都跨 4MB</td></tr><tr><td>局部变量遮蔽</td><td>原 Java 里字段 <code>e/u/f</code> 与方法参数同名，C++ 版把这些提取成 <code>struct</code> 的静态字段，<code>pop()</code> 负责赋值</td></tr><tr><td>输出量</td><td>每次询问一行，5×10⁵ 行建议 <code>'\n'</code> 不用 <code>endl</code>，或者攒成 <code>printf</code></td></tr></tbody></table>
+<details>
+<summary>编译、自测与验证记录（点开）</summary>
+<ul><li>编译：4 个 .cpp 均 <code>g++ -std=c++17 -O2 -Wall -Wl,--stack,268435456</code>，<strong>0 error、0 warning</strong>。</li><li>样例实跑：P3379 官方样例（5 点 5 问，根 4）→ 四份输出都是 <code>4 4 1 4 4</code>。</li><li>随机对拍：自写生成器造 <code>n ≤ 11</code> 的随机树，暴力「两点各爬到根、对齐深度后同步上移」求 LCA，300 组，四份实现全部一致（bad = 0）。</li><li>极限数据：n = m = 5×10⁵ 的链，输入 14.5MB。耗时（同一台机器，含读入）：</li></ul>
+<p>  - <code>Code01_EulerLCA1</code>（迭代 + FastReader）5106ms</p>
+<p>  - <code>Code01_EulerLCA2</code>（递归 + cin）3911ms</p>
+<p>  - <code>Code02_DfnLCA1</code>（迭代 + FastReader）4179ms</p>
+<p>  - <code>Code02_DfnLCA2</code>（递归 + cin）3226ms</p>
+<p>  - 四份输出文件哈希完全相同，500000 行全部一致。这里 <code>*2</code> 反而更快，是因为它少记约一半序列点、ST 建表只到 n 而不是 2n-1。</p>
+<ul><li>爆栈验证：递归版在 5×10⁵ 链上不加 <code>-Wl,--stack</code> 时退出码 <code>0xC00000FD</code>（<code>STATUS_STACK_OVERFLOW</code>），证实本集讲解里「Java 必须改迭代、C++ 也要开栈」这句话的原因。</li><li>待核实：PPT 第 1 页把「倍增表」和「树上倍增求 LCA」分别标成 117 和 118，又把「tarjan 算法求 LCA」也标成 118——按现有 notes 的标题，118 是「树上倍增和 LCA-上」、tarjan 在 118/119 里讲，117 是倍增表。这里按 notes 现有编号给的链接。</li></ul>
+</details>
+</div></div></body></html>

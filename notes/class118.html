@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>118【扩展】树上问题专题1-树上倍增和LCA-上</title><style>:root{--bg:#fff;--fg:#1f2329;--mut:#8a939f;--line:#e4e7ec;--acc:#2f5bea}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f9;color:var(--fg);font:15px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.w{max-width:880px;margin:0 auto;background:var(--bg);padding:30px 34px 70px;min-height:100vh}
+nav{display:flex;gap:16px;font-size:13px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:22px;flex-wrap:wrap}
+nav a{color:var(--acc);text-decoration:none}
+nav a:hover{text-decoration:underline}
+h1{font-size:25px;margin:0 0 8px;line-height:1.4}
+h2{font-size:19px;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:20px 0 8px}
+h4{font-size:15px;margin:16px 0 6px}
+p{margin:8px 0}
+blockquote{margin:12px 0;padding:8px 16px;border-left:3px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:0 8px 8px 0}
+blockquote p{margin:4px 0}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:3px 0}
+code{background:#f1f3f6;border-radius:4px;padding:1px 5px;font-size:13px;font-family:Consolas,"Cascadia Code",monospace}
+pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0;font-size:13px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+th{background:#f8fafc}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--acc)}
+</style><link rel="stylesheet" href="../assets/katex/katex.min.css"></head><body><div class="w"><nav><a href="../路线.html#l118">← 学习路线</a> <a href="class117.html">← 上一集</a> <a href="class119.html">下一集 →</a></nav><div class="content">
+<h2>118【扩展】树上问题专题1-树上倍增和LCA-上</h2>
+<blockquote><p>视频：<a href="https://www.bilibili.com/video/BV1DZ421J7Uc">算法讲解118（B站 · 左程云）</a></p></blockquote>
+<blockquote><p><strong>适用范围</strong>：B · 蓝桥 A 组省赛·国赛 / 研究生组 — 树上差分、LCA、Morris 遍历，A 组国赛偏难部分</p></blockquote>
+<p><strong>本集解决什么</strong>：把 117 那套「跳 <code>2^p</code> 步」从线段搬到树上，一次解决两个问题——任意节点的第 k 个祖先（<code>O(log n)</code> 一次），以及任意两点的最近公共祖先 LCA（倍增在线版、tarjan 离线版各一套）。树上必须先有 <code>deep</code>（根在第几层）和父亲链，跳的方向从「往右」变成「往上」，其余递推一字不改。</p>
+<p><strong>先学什么</strong>：PPT 第 1 页原话是「前置知识 讲解056、讲解057 - 并查集；讲解059 - 链式前向星建图；讲解078、讲解079 - 树型dp，想系统学习动态规划看讲解066~讲解088；讲解117 - 倍增算法和ST表」。对应 <a href="../notes/class056.html">056 并查集</a>、<a href="../notes/class057.html">057 并查集</a>、<a href="../notes/class059.html">059 链式前向星建图</a>、<a href="../notes/class078.html">078 树型dp</a>、<a href="../notes/class079.html">079 树型dp</a>、<a href="../notes/class117.html">117 倍增算法和ST表</a>。同页还写明树上问题专题的顺序：专题1 树上倍增和 LCA-上（118，本节）→ 专题2（119）→ 专题3 树的重心（120）→ 专题4 树的直径（121）→ 专题5 树上差分（122）→ 专题6 换根 dp（123 及以后）。</p>
+<h3>题目目录</h3>
+<ul><li><a href="#p1">原理：deep、父亲链与往上跳的倍增表</a></li><li><a href="#p2">Code01：树节点的第 K 个祖先（LeetCode 1483）</a></li><li><a href="#p3">Code02：树上倍增求 LCA（两版）</a></li><li><a href="#p4">Code03：tarjan 求 LCA（两版）</a></li></ul>
+<p><strong>文件</strong>：Code01_KthAncestor.cpp、Code02_Multiply1.cpp、Code02_Multiply2.cpp、Code03_Tarjan1.cpp、Code03_Tarjan2.cpp；对拍在 tests.cpp。</p>
+<hr>
+<h3 id="p1">一、原理：deep、父亲链与往上跳的倍增表</h3>
+<p><strong>关键观察</strong>：树上每个点只有一条通到根的父亲链，长度最多 n。把「父亲」看成 0 号节点，并令 <code>deep[0] = 0</code>（其余点从 1 开始数），这一条哨兵同时干掉了两件麻烦事：根的父节点是 0 而不是空，以及「跳过头」时自然跳不动——因为 0 的深度比任何目标的深度都小。整棵树只用 <code>deep[]</code> 和 <code>stjump[][]</code> 两张表就够本集所有题，父亲链本身已经存在 <code>stjump[u][0]</code> 里。</p>
+<p><strong>关键一步</strong>：树上版本和 117 的线段版本是同一条递推：</p>
+<pre><code>stjump[u][0] = f;                                  // 往上跳 1 步 = 父节点
+for (int p = 1; p &lt;= power; p++)
+    stjump[u][p] = stjump[stjump[u][p-1]][p-1];    // 往上跳 2^p 步</code></pre>
+<p>建表必须<strong>从上往下</strong>做 dfs（父先算完，子才能引用父的整行），这正好是「dfs 入口处填表」的自然位置。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li><code>power = log2(n)</code>，<code>log2</code> 用位运算 <code>while ((1 &lt;&lt; ans) &lt;= (n &gt;&gt; 1)) ans++;</code>，别用浮点。</li><li><code>n = 5×10⁵</code> 时 <code>power = 18</code>，表要开到 20 列，<code>stjump</code> 静态数组 <code>500001 × 20 × 4B ≈ 40MB</code>。</li><li>链式前向星下标从 1 开始（0 当链尾），<code>cnt</code> 置 1。</li><li>无向边存两遍，数组开 <code>MAXN &lt;&lt; 1</code>；Code01 那种只往下走的树边存一遍就够。</li><li>递归 dfs 在 50 万点的长链上会爆栈（w64devkit 默认线程栈 2MB），要迭代版或 <code>-Wl,--stack,268435456</code>。</li><li><code>deep[0] = 0</code> 是全局零初始化给的，别手写 <code>deep[root] = deep[0] + 1</code> 之外的花样。</li></ol>
+<p><strong>自测</strong>：本集 <code>tests.cpp</code> 里每条路径都先用 BFS 暴力建出 <code>par / dep</code>，再与倍增表的 <code>deep / stjump</code> 对拍（300 组随机树），建表这一层已经全绿（本次已运行）。</p>
+<p><strong>复杂度</strong>：建表 <code>O(n log n)</code> 时间、<code>O(n log n)</code> 空间；此后一次「爬 <code>2^p</code> 步」是 <code>O(log n)</code>。</p>
+<hr>
+<span id="problem-code01_kthancestor" aria-hidden="true"></span><h3 id="p2">二、Code01：树节点的第 K 个祖先</h3>
+<p><strong>关键观察</strong>：<code>getKthAncestor(i, k)</code> 就是「从 i 往上走 k 步」。k 拆成二进制，正好对上预处理的 <code>2^p</code> 步表——<strong>目标不是「走 k 步」，而是「走到第 <code>deep[i] - k</code> 层」</strong>，用层号当判据省掉一次减法。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>if (deep[i] &lt;= k) return -1;          // k 步会走出根，直接判死
+int s = deep[i] - k;                  // 目标层数
+for (int p = power; p &gt;= 0; p--) {
+    if (deep[stjump[i][p]] &gt;= s) i = stjump[i][p];
+}
+return i;</code></pre>
+<p><code>&gt;= s</code> 而不是 <code>&gt; s</code>：跳到 s 层就停，再往上就过了。<code>stjump[i][p]</code> 若已经是 0，<code>deep[0] = 0 &lt; s</code>（s ≥ 1），条件不成立，所以永远跳不出根。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li>先判 <code>deep[i] &lt;= k</code> 返回 -1，而不是靠循环兜底：k 可能比 <code>2^power</code> 还大，循环里根本走不到。</li><li><code>k = 0</code> 时 <code>s = deep[i]</code>，没有任何跳能让 <code>deep</code> 变大，返回 i 本身。</li><li>LeetCode 会<strong>反复 new TreeAncestor</strong>（一堆测试共用静态数组），所以 <code>fill(head, head + n, 0)</code> 必须按当前 <code>n</code> 清，不能只清一次。</li><li>节点编号 0-based，<code>head</code> 要从 0 开始清、<code>for (i = 1; i &lt; n; i++) addEdge(parent[i], i)</code>，根 0 没有入边。</li><li><code>deep[0] = 0</code> 保证了「目标层」判断不会误伤 0 号哨兵。</li><li>这份实现是 <code>static</code> 成员 + 内层类，Java 里内层类带静态成员要 Java 16+，LeetCode 现在默认够；C++ 无此限制。</li></ol>
+<p><strong>自测</strong>：树上 0-1、0-2、1-3、1-4、2-5、2-6（<code>parent = [-1,0,0,1,1,2,2]</code>），查 <code>(3,1) (5,2) (6,3) (2,0)</code> 应得 <code>1 / 0 / -1 / 2</code>（本次已运行）。第三问专抓「跳出头没判 -1」：6 的深度是 3，往上 3 步正好出根。<code>tests.cpp</code> 另有 200 组随机树逐点暴力对拍、10000 点链的 k=0 / k=deep-1 / k=deep 三连、50000 点菊花与随机树边界。</p>
+<p><strong>复杂度</strong>：建表 <code>O(n log n)</code>；单次查询 <code>O(log n)</code>；空间 <code>O(n log n)</code>。</p>
+<hr>
+<span id="problem-code02_multiply1" aria-hidden="true"></span><h3 id="p3">三、Code02：树上倍增求 LCA（两版）</h3>
+<p><strong>关键观察</strong>：LCA 的两步都靠「深度」和「<code>2^p</code> 跳」。第一步把深的那个提到与浅的同深，第二步<strong>不看深度、只看「跳完是否还不同」</strong>：从大往小试，只要 <code>stjump[a][p] != stjump[b][p]</code> 就同时跳，跳到最后停在 LCA 的两个不同儿子上，再往上一步就是答案。</p>
+<p><strong>为什么按这几版演进</strong>：逻辑上只有一份（<code>Multiply1</code> 的递归 dfs）；<code>Multiply2</code> 把 dfs 改成显式栈 <code>ufe[][]</code> 存 <code>(u, f, e)</code> 三元组。原因在注释里写得很直白——洛谷这道题的数据很毒，50 万点长链会让 Java 递归爆栈，C++ 虽然常能过，但本地 w64devkit 的 2MB 线程栈同样会爆。两版<strong>倍增部分一字不差</strong>，只换了 dfs 的写法。</p>
+<p><strong>状态与不变量</strong>：<code>deep[u]</code> 是 u 在第几层（根为 1，<code>deep[0] = 0</code>）；<code>stjump[u][p]</code> 是 u 往上 <code>2^p</code> 步的点（越过根就是 0）。不变量是「表在 dfs 入口就填满，任何时刻查询都只读已经填好的行」。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>// 1) 提到同深
+for (int p = power; p &gt;= 0; p--)
+    if (deep[stjump[a][p]] &gt;= deep[b]) a = stjump[a][p];
+if (a == b) return a;
+// 2) 一起往上跳，停在 LCA 的两个儿子
+for (int p = power; p &gt;= 0; p--)
+    if (stjump[a][p] != stjump[b][p]) { a = stjump[a][p]; b = stjump[b][p]; }
+return stjump[a][0];</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ol><li>第一步判据是 <code>deep[...] &gt;= deep[b]</code>；写成 <code>&gt;</code> 会永远差一层。第二步判据是「不相等」，写反就跳过头。</li><li>a、b 一开始就相同时（一个是另一个的祖先）必须提前返回，否则第二步会把两者一起推到根以上。</li><li><code>stjump[a][p] = 0</code> 时 <code>deep[0] = 0</code>，第一步自然不跳；第二步里两者都为 0 时相等，也不跳——这两处都靠 0 号哨兵兜住，<strong>不需要额外判空</strong>。</li><li>邻接表要 <code>MAXN &lt;&lt; 1</code>：无向边双存，<code>n = 5×10⁵</code> 时 100 万条。</li><li>dfs 里 <code>if (to[e] != f)</code> 防回头；不能只判「没访问过」，树上有环时会漏。</li><li><code>power</code> 用 <code>log2(n)</code>（n=500000 时 18），不要拍到 20 跑满，多出来的高位会白跳。</li><li>迭代版 <code>ufe</code> 栈大小 <code>MAXN</code> 够用：每点最多一帧；<code>e == -1</code> 表示首次进入，<code>e == 0</code> 表示边处理完。</li></ol>
+<p><strong>自测</strong>：洛谷 P3379 样例 <code>5 5 4</code>，边 <code>3-1 2-4 5-1 1-4</code>，询问 <code>(2,4) (3,2) (3,5) (1,2) (4,5)</code>，两版都应输出 <code>4 / 4 / 1 / 4 / 4</code>（本次已运行，两版输出逐个一致）。第一问专抓「提到同深后忘了再判相等」：2 的父就是 4，第一步结束 a 已等于 4。<code>tests.cpp</code> 里 300 组随机树 × 100 次询问与 BFS 暴力对拍，500000 点菊花（递归版）与 500000 点长链（迭代版）跑边界。</p>
+<p><strong>复杂度</strong>：建表 <code>O(n log n)</code>；单次查询 <code>O(log n)</code>（两段扫 <code>power</code>）；空间 <code>O(n log n)</code>。</p>
+<hr>
+<span id="problem-code03_tarjan1" aria-hidden="true"></span><h3 id="p4">四、Code03：tarjan 求 LCA（两版）</h3>
+<p><strong>关键观察</strong>：询问可以离线。把每条询问挂到<strong>两个端点</strong>上，一次 dfs：进入 u 时 <code>visited[u] = true</code>；u 的子树全部处理完、从子节点回溯上来时，把子节点的并查集头并到 u 上。<strong>当 u 处理自己的询问 <code>(u, v)</code> 时，若 v 已访问，则 <code>find(v)</code> 就是 LCA</strong>——因为 v 所在集合已经并到了「v 与 u 的 LCA」那一层，而 u 自己还没并上去。</p>
+<p><strong>为什么按这几版演进</strong>：<code>Tarjan1</code> 是标准递归版（<code>find</code> + <code>tarjan</code> 两个递归）；<code>Tarjan2</code> 为了改迭代版，先对递归版做了一次等价变形——注释掉子节点回溯后的 <code>father[v] = u</code>，改在 u 自己处理完询问之后写 <code>father[u] = f</code>，然后照着这个形状摊平成显式栈，<code>find</code> 也改成用数组当栈的两段式（先一路压，再统一挂到根）。两版的<strong>答案与询问顺序完全一致</strong>，只是谁在什么时候合并父亲。</p>
+<p><strong>状态与不变量</strong>：<code>visited[u]</code> = u 已进 dfs；<code>father[u]</code> 是并查集代表（初始 <code>father[i] = i</code>）。不变量：任一时刻，<strong>已访问点的集合里，每个并查集恰好是一片已经回溯完的子树</strong>，其代表是该子树在 dfs 树上的最高点。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>// 递归版：子节点回溯后才并上来
+tarjan(v, u); father[v] = u;
+
+// 迭代版必须换写法：u 的询问先答，再并给父亲
+for (q = headQuery[u]; q != 0; q = queryNext[q])
+    if (visited[queryTo[q]]) ans[queryIndex[q]] = find(queryTo[q]);
+father[u] = f;</code></pre>
+<p>顺序是命门：<code>find(v)</code> 必须在 <code>father[u] = f</code> <strong>之前</strong>。反过来的话 u 已经被并进父亲，<code>find(v)</code> 会把 LCA 抬到 u 的祖先，答案整体偏上。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li>询问要<strong>双挂</strong>（<code>addQuery(u,v,i)</code> 和 <code>addQuery(v,u,i)</code>），否则从后处理的那端点看不到对方，答案空缺为 0。</li><li><code>visited[v]</code> 判的是对方<strong>是否已进 dfs</strong>，不是「是否回溯完」——回溯完的点仍在集合里，照样是有效信息。</li><li>递归版 <code>father[v] = u</code> 的位置在递归调用返回之后；迭代版对应的是 <code>e == 0</code> 分支——<strong>两个位置其实等价</strong>，因为迭代栈在子帧结束时才轮到 u 帧继续。</li><li><code>qcnt</code> 和 <code>tcnt</code> 都从 1 开始，<code>head</code> 数组 1~n 清零，<code>visited</code> 也要（多组数据时必需）。</li><li><code>find</code> 的迭代版只用 <code>father</code> 一个数组，第二段循环就是在做路径压缩，别写成只挂第一层。</li><li><code>ans</code> 按 <code>queryIndex</code> 回填，所以同一对点问两次也能各答各的。</li><li>根节点的 <code>f = 0</code>，会把 <code>father[root]</code> 写成 0；<code>0</code> 号从未 <code>visited</code>，不影响判断。</li></ol>
+<p><strong>自测</strong>：同一份 P3379 样例，两版都应输出 <code>4 / 4 / 1 / 4 / 4</code>（本次已运行）。第三问 <code>(3,5)</code> 的答案是 1，专抓「询问只挂一头」——只挂一头时这条会输出 0。<code>tests.cpp</code> 里 300 组随机树 × 60 询问对拍，500000 点菊花 + 200000 询问、500000 点长链 + 200000 询问跑边界。</p>
+<p><strong>复杂度</strong>：<code>O((n + m) · α(n))</code> 时间（并查集近 O(1)），空间 <code>O(n + m)</code>。</p>
+<hr>
+<h3>Java 与 C++ 的差异（只列会影响写错的）</h3>
+<table><thead><tr><th>点</th><th>说明</th></tr></thead><tbody><tr><td>内层类带 <code>static</code></td><td>Java 里 inner class 有静态成员要 Java 16+，LeetCode 默认满足；C++ 内层 <code>struct</code> 随便写，统一用 <code>inline static</code> 省掉定义</td></tr><tr><td>数组叫 <code>next</code> / <code>stack</code></td><td>Java 写在类里无所谓；C++ 若挪成全局会跟 <code>std::next</code>、<code>std::stack</code> 撞名，所以全部留在 <code>struct</code> 里当静态成员</td></tr><tr><td><code>Arrays.fill(arr, lo, hi, v)</code></td><td>C++ 是左闭右开 <code>fill(arr + lo, arr + hi, v)</code>，<strong><code>hi</code> 也要照抄</strong>：Code01 清 <code>0..n-1</code>，Code02/03 清 <code>1..n</code></td></tr><tr><td><code>new int[MAXN]</code> 静态</td><td><code>inline static int arr[MAXN]</code>；40MB 的 <code>stjump</code> 必须放静态区，别放函数栈</td></tr><tr><td><code>StreamTokenizer</code> + <code>PrintWriter</code></td><td><code>cin</code> / <code>cout</code> 加 <code>ios::sync_with_stdio(false)</code>，<code>endl</code> 一律 <code>'\n'</code></td></tr><tr><td>递归的栈</td><td>Java 默认栈深约几千，50 万链直接 <code>StackOverflowError</code>；C++ 本地 w64devkit 默认线程栈 2MB 同样爆，测试时加 <code>-Wl,--stack,268435456</code>，或用 <code>Multiply2</code> / <code>Tarjan2</code> 的迭代版</td></tr><tr><td><code>boolean[]</code></td><td><code>bool visited[MAXN]</code>，<code>fill(visited + 1, visited + n + 1, false)</code></td></tr><tr><td><code>Objects</code> 比较</td><td>全是 <code>int</code>，无装箱；C++ 直接用 <code>==</code>，别手滑写 <code>strcmp</code> 之类</td></tr><tr><td><code>TreeAncestor(int n, int[] parent)</code></td><td>C++ 用 <code>const vector&lt;int&gt;&amp;</code>，<code>parent.size()</code> 取长度；LeetCode 提交时把内层 <code>struct</code> 提出来改名即可</td></tr></tbody></table>
+<p>数据范围：Code01（LeetCode 1483）<code>n ≤ 5×10⁴</code>，<code>MAXN = 50001</code>、<code>LIMIT = 16</code>；Code02/Code03（P3379）<code>n, m ≤ 5×10⁵</code>，<code>MAXN = 500001</code>、<code>LIMIT = 20</code>。全部用 <code>int</code> 足够。</p>
+<details>
+<summary>编译、自测与验证记录（点开）</summary>
+<ul><li>编译：5 个实现 + <code>tests.cpp</code>，统一</li></ul>
+<p>  <code>g++ -std=c++17 -O2 -Wall -Wl,--stack,268435456</code>，6 个目标全部 0 error、0 warning（本次实跑）。</p>
+<p>  加栈参数是因为 <code>tests.cpp</code> 会在 50000 点链上跑递归，默认 2MB 线程栈不够。</p>
+<ul><li>Code01 本次实跑（输入 <code>7 / -1 0 0 1 1 2 2 / 4 / (3,1) (5,2) (6,3) (2,0)</code>）：</li></ul>
+<p>  ```</p>
+<p>  1</p>
+<p>  0</p>
+<p>  -1</p>
+<p>  2</p>
+<p>  ```</p>
+<ul><li>四个 LCA 实现跑同一份 P3379 样例（<code>5 5 4</code>，边 <code>3 1 / 2 4 / 5 1 / 1 4</code>，询问 <code>2 4 / 3 2 / 3 5 / 1 2 / 4 5</code>），<code>Multiply1 / Multiply2 / Tarjan1 / Tarjan2</code> 输出全为：</li></ul>
+<p>  ```</p>
+<p>  4</p>
+<p>  4</p>
+<p>  1</p>
+<p>  4</p>
+<p>  4</p>
+<p>  ```</p>
+<ul><li><code>tests.cpp</code> 本次实跑输出：</li></ul>
+<p>  ```</p>
+<p>  Code01_KthAncestor ok</p>
+<p>  Code02 小数据对拍 ok</p>
+<p>  Code02 最大边界 ok</p>
+<p>  Code03 小数据对拍 ok</p>
+<p>  Code03 最大边界 ok</p>
+<p>  耗时 421 ms</p>
+<p>  all pass</p>
+<p>  ```</p>
+<ul><li>对拍口径：<code>BruteTree</code> 用 BFS 求 <code>par / dep</code>，再逐层爬到同深、一起爬到相等；随机树按 <code>节点 i 随机挂到 [1, i-1]</code> 生成，根随机、询问随机（可重复）。最大边界里递归版跑菊花图（深度 2）验证 <code>MAXN</code> 边界，50 万长链交给迭代版验证栈与正确性（长链 LCA = <code>min(a,b)</code>，可闭式核对）。</li><li>待核实：课件第 1 页只写了专题顺序与前置，未给出 P3379 的数据范围数字；本文 <code>n, m ≤ 5×10⁵</code> 来自洛谷题面，非 PPT。</li></ul>
+</details>
+</div></div></body></html>

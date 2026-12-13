@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>049【必备】滑动窗口技巧与相关题目</title><style>:root{--bg:#fff;--fg:#1f2329;--mut:#8a939f;--line:#e4e7ec;--acc:#2f5bea}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f9;color:var(--fg);font:15px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.w{max-width:880px;margin:0 auto;background:var(--bg);padding:30px 34px 70px;min-height:100vh}
+nav{display:flex;gap:16px;font-size:13px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:22px;flex-wrap:wrap}
+nav a{color:var(--acc);text-decoration:none}
+nav a:hover{text-decoration:underline}
+h1{font-size:25px;margin:0 0 8px;line-height:1.4}
+h2{font-size:19px;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:20px 0 8px}
+h4{font-size:15px;margin:16px 0 6px}
+p{margin:8px 0}
+blockquote{margin:12px 0;padding:8px 16px;border-left:3px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:0 8px 8px 0}
+blockquote p{margin:4px 0}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:3px 0}
+code{background:#f1f3f6;border-radius:4px;padding:1px 5px;font-size:13px;font-family:Consolas,"Cascadia Code",monospace}
+pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0;font-size:13px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+th{background:#f8fafc}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--acc)}
+</style><link rel="stylesheet" href="../assets/katex/katex.min.css"></head><body><div class="w"><nav><a href="../路线.html#l049">← 学习路线</a> <a href="class048.html">← 上一集</a> <a href="class050.html">下一集 →</a></nav><div class="content">
+<h2>049【必备】滑动窗口技巧与相关题目</h2>
+<blockquote><p>视频：<a href="https://www.bilibili.com/video/BV1DG411d7fh">算法讲解049（B站 · 左程云）</a></p></blockquote>
+<blockquote><p><strong>适用范围</strong>：A · 考研机试 / 蓝桥 B 组省赛 — 语言、链表、栈队列、二叉树、排序、位运算、递归、前缀和一类的基础课，机试和蓝桥 B 组都直接考</p></blockquote>
+<p><strong>本集解决什么</strong>：七道题共用一条前提——右边界 <code>r</code> 只右移、左边界 <code>l</code> 也只右移，于是每个位置最多进窗口一次、出窗口一次，<code>O(n²)</code> 的枚举被摊还成 <code>O(n)</code>。按目标分三组：最短达标窗口（和、覆盖、缺口）、最长合法窗口（无重复、种类数、每种至少 k 次）、环形窗口（加油站）。其中两道「恰好/至少」类目标本身不单调，各用一招把它变单调：差分、枚举种类数。</p>
+<p><strong>先学什么</strong>：PPT 第 1 页原话是「前置知识 : 无」。它只补了一句：需要<strong>维持最大/最小值的更新结构</strong>时，那部分放在【单调队列】<a href="../notes/class054.html">054</a>、<a href="../notes/class055.html">055</a> 讲，本集七题都不需要。</p>
+<h3>题目目录</h3>
+<ul><li><a href="#p1">Code01：长度最小的子数组（LeetCode 209）</a></li><li><a href="#p2">Code02：无重复字符的最长子串（LeetCode 3）</a></li><li><a href="#p3">Code03：最小覆盖子串（LeetCode 76）</a></li><li><a href="#p4">Code04：加油站（LeetCode 134）</a></li><li><a href="#p5">Code05：替换子串得到平衡字符串（LeetCode 1234）</a></li><li><a href="#p6">Code06：K 个不同整数的子数组（LeetCode 992）</a></li><li><a href="#p7">Code07：至少有 K 个重复字符的最长子串（LeetCode 395）</a></li></ul>
+<p><strong>文件</strong></p>
+<table><thead><tr><th>题</th><th>文件</th><th>本地 <code>main</code> 读什么</th></tr></thead><tbody><tr><td>209</td><td>Code01_MinimumSizeSubarraySum.cpp</td><td><code>target n</code> + <code>n</code> 个数</td></tr><tr><td>3</td><td>Code02_LongestSubstringWithoutRepeatingCharacters.cpp</td><td>一个串</td></tr><tr><td>76</td><td>Code03_MinimumWindowSubstring.cpp</td><td><code>s t</code></td></tr><tr><td>134</td><td>Code04_GasStation.cpp</td><td><code>n</code> + <code>n</code> 个 gas + <code>n</code> 个 cost</td></tr><tr><td>1234</td><td>Code05_ReplaceTheSubstringForBalancedString.cpp</td><td>一个只含 <code>QWER</code> 的串</td></tr><tr><td>992</td><td>Code06_SubarraysWithKDifferentIntegers.cpp</td><td><code>n k</code> + <code>n</code> 个数</td></tr><tr><td>395</td><td>Code07_LongestSubstringWithAtLeastKRepeating.cpp</td><td><code>s k</code></td></tr></tbody></table>
+<p>对拍在 tests.cpp：<code>#define NO_MAIN</code> 后 include 七个文件，七题各一组随机对拍 + 最大数据边界。</p>
+<hr>
+<span id="problem-code01_minimumsizesubarraysum" aria-hidden="true"></span><h3 id="p1">一、Code01：长度最小的子数组</h3>
+<p><strong>题目</strong>：<code>nums</code> 全是正整数，求和 <code>&gt;= target</code> 的最短连续子数组长度，不存在返回 0。<a href="https://leetcode.cn/problems/minimum-size-subarray-sum/">LeetCode 209</a></p>
+<p><strong>关键观察</strong>：全正数 ⇒ <code>r</code> 右移和只增、<code>l</code> 右移和只减，两个边界都不回退。固定 <code>r</code> 时，「以 <code>r</code> 结尾且和 <code>&gt;= target</code>」的左端点是一个后缀区间，最优解是最靠右的那个 <code>l</code>，所以每个 <code>r</code> 只需要算一次。</p>
+<p><strong>状态与不变量</strong>：窗口 <code>[l, r]</code>，<code>sum</code> 是区间和。<code>while</code> 结束时 <code>[l, r]</code> 是<strong>以 <code>r</code> 结尾的最短达标窗口</strong>；<code>sum &lt; target</code> 时不存在这样的窗口，不更新答案。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>sum += nums[r];
+while (sum - nums[l] &gt;= target) sum -= nums[l++];  // 踢掉 nums[l] 仍达标，就踢
+if (sum &gt;= target) ans = min(ans, r - l + 1);</code></pre>
+<p>收缩条件写 <code>sum - nums[l] &gt;= target</code> 而不是 <code>sum &gt;= target</code>：它问的是「踢完还达标吗」，所以循环一停，窗口就已经缩到最短，答案只更新一次。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li><code>if (sum &gt;= target)</code> 不能省。省掉后不达标的窗口也会按 <code>r - l + 1</code> 记账，<code>target = 7</code>、<code>2 3 1 2 4 3</code> 会输出 <code>1</code>（本次实测），正确是 <code>2</code>。</li><li><code>ans</code> 初值 <code>INT_MAX</code>，返回前判 <code>== INT_MAX</code> 换成 0，别把哨兵当答案返回。</li><li>依赖「全是正整数」：有负数时「踢掉还达标」不再成立，滑窗直接失效。</li></ol>
+<p><strong>自测</strong>：<code>7 / 2 3 1 2 4 3</code> → <code>2</code>（本次已运行）。同一条样例顺手能抓上面第 1 条。</p>
+<p><strong>复杂度</strong>：<code>O(n)</code> 时间（<code>r</code> 走 n 步、<code>l</code> 最多走 n 步），<code>O(1)</code> 额外空间。</p>
+<hr>
+<span id="problem-code02_longestsubstringwithoutrepeatingcharacters" aria-hidden="true"></span><h3 id="p2">二、Code02：无重复字符的最长子串</h3>
+<p><strong>题目</strong>：求不含重复字符的最长连续子串长度。<a href="https://leetcode.cn/problems/longest-substring-without-repeating-characters/">LeetCode 3</a></p>
+<p><strong>关键观察</strong>：窗口内无重复时，每种字符最多一个，所以新进来的 <code>s[r]</code> 若和窗口内某处冲突，冲突点只能是它上一次出现的位置 <code>last[s[r]]</code>。左边界可以<strong>一步跳</strong>到 <code>last + 1</code>，不用一格一格吐。</p>
+<p><strong>状态与不变量</strong>：<code>last[c]</code> = 字符 <code>c</code> 上次出现的下标（<code>-1</code> 表示没出现过）；不变量：<code>[l, r]</code> 始终无重复，且 <code>l</code> 只会变大。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>l = max(l, last[c] + 1);   // 上次出现在窗口左边时，l 不能回退
+ans = max(ans, r - l + 1);
+last[c] = r;</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ol><li>必须取 <code>max</code>。<code>last[c] + 1</code> 可能比当前 <code>l</code> 小，直接赋值会让 <code>l</code> 回退、窗口里冒出重复。<code>abba</code> 的裸赋值变体本次实测输出 <code>3</code>，正确是 <code>2</code>。</li><li><code>last</code> 要初始化 <code>-1</code>。默认 0 会把没出现过的字符当成出现在 0 号位，<code>l</code> 被错误推到 1。</li><li>空串返回 0；C++ 里下标要转 <code>unsigned char</code>，否则高位字节成负下标（见差异表）。</li></ol>
+<p><strong>自测</strong>：<code>abcabcbb</code> → <code>3</code>，<code>bbbbb</code> → <code>1</code>，<code>abba</code> → <code>2</code>（本次已运行）。<code>abba</code> 专抓「忘取 max」。</p>
+<p><strong>复杂度</strong>：<code>O(n)</code> 时间、<code>O(256)</code> 空间。</p>
+<hr>
+<span id="problem-code03_minimumwindowsubstring" aria-hidden="true"></span><h3 id="p3">三、Code03：最小覆盖子串</h3>
+<p><strong>题目</strong>：返回 <code>s</code> 中涵盖 <code>t</code> 全部字符（重复字符个数也要够）的最短子串，不存在返回空串。<a href="https://leetcode.cn/problems/minimum-window-substring/">LeetCode 76</a></p>
+<p><strong>关键观察</strong>：把「窗口是否覆盖 <code>t</code>」压成一个整数 <code>debt</code>——<code>t</code> 里每个字符先记一笔债（<code>cnts</code> 变负），右边界每进一个字符就还一笔；<code>debt == 0</code> 就说明覆盖了。此时再让左边界吐掉所有「盈余」字符，剩下就是以 <code>r</code> 结尾的最短覆盖窗口。</p>
+<p><strong>状态与不变量</strong>：<code>cnts[c]</code> 负 = 还欠、正 = 盈余、0 = 刚好；<code>debt</code> = 还欠的字符个数（带重复）。不变量：<code>debt == 0</code> ⟺ 当前窗口覆盖 <code>t</code>。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>if (cnts[s[r]]++ &lt; 0) debt--;        // 自增之前是负数，才叫还上一笔
+if (debt == 0) {
+    while (cnts[s[l]] &gt; 0) cnts[s[l++]]--;   // 只吐盈余的
+    if (r - l + 1 &lt; len) { len = r - l + 1; start = l; }
+}</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ol><li>判定用的是自增前的值：<code>cnts[s[r]]++ &lt; 0</code>。写成 <code>&lt;= 0</code> 会在本来刚好为 0 的字符上多减一笔债。</li><li>吐的条件是 <code>&gt; 0</code>（有盈余）；写 <code>&gt;= 0</code> 会把「刚好用完」的字符也吐掉，窗口立刻不覆盖。</li><li>无解时 <code>len</code> 仍是 <code>INT_MAX</code>，要返回 <code>&quot;&quot;</code>；<code>substr</code> 只在有解时调用。</li><li>答案存 <code>(start, len)</code> 而不是现取 <code>l</code>：<code>l</code> 在后面的循环里还会动。</li></ol>
+<p><strong>自测</strong>：<code>ADOBECODEBANC ABC</code> → <code>BANC</code>；<code>a aa</code> → 空行（本次已运行）。后者抓「无解时没判哨兵」。</p>
+<p><strong>复杂度</strong>：<code>O(|s| + |t|)</code> 时间、<code>O(256)</code> 空间。</p>
+<hr>
+<span id="problem-code04_gasstation" aria-hidden="true"></span><h3 id="p4">四、Code04：加油站</h3>
+<p><strong>题目</strong>：环路上 n 个站，<code>gas[i]</code> 是油、<code>cost[i]</code> 是到下一站的耗油；空箱从某站出发能否绕一周，能则返回编号，否则 -1（有解唯一）。<a href="https://leetcode.cn/problems/gas-station/">LeetCode 134</a></p>
+<p><strong>关键观察</strong>：从 <code>l</code> 出发能连续开到 <code>r-1</code>，说明 <code>d[l..r-1]</code> 的每个前缀和都非负（<code>d[i] = gas[i] - cost[i]</code>）。那么 <code>l..r-1</code> 之间任何起点都开不到 <code>r+1</code>——换起点等于丢掉 <code>l..k-1</code> 这段正贡献，只会更早断油。所以失败时 <code>l</code> 可以整段跳到 <code>r+1</code>。</p>
+<p><strong>状态与不变量</strong>：数组逻辑上接到 <code>2n</code>，窗口 <code>[l, r)</code> 左闭右开，<code>sum = d[l..r-1]</code> 之和。不变量：窗口内所有前缀和 <code>&gt;= 0</code>（从 <code>l</code> 出发不断油），<code>r</code> 是第一个开不到的位置。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>for (int l = 0, r = 0, sum; l &lt; n; l = r + 1, r = l) {
+    sum = 0;
+    while (sum + gas[r % n] - cost[r % n] &gt;= 0) {
+        if (r - l + 1 == n) return l;   // 再进这一站就凑满 n 站，绕完了
+        sum += gas[r % n] - cost[r % n];
+        r++;
+    }
+}</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ol><li>转完一周的判定必须在累加、自增<strong>之前</strong>：<code>r - l + 1 == n</code> 说的是「把 <code>r</code> 这一站也算上正好 n 站」。放到后面会多算一站、多耗一格油。</li><li>取模只用在 <code>gas/cost</code> 的下标上，<code>r</code> 本身不能取模，否则 <code>r - l + 1 == n</code> 失真。</li><li><code>for</code> 第三段是逗号表达式：先 <code>l = r + 1</code>，再 <code>r = l</code>。想成「两个都加一」在本例恰好也对，但换写法就会错。</li><li>总油量不足时自然走到返回 -1，不用特判；<strong>总油量相等也不能直接返回 0</strong>——本次自测 <code>gas = 1 2 3 4 5</code>、<code>cost = 3 4 5 1 2</code> 两边总和都是 15，答案却是 3。</li></ol>
+<p><strong>自测</strong>：上面那组 → <code>3</code>；<code>3 / 2 3 4 / 3 4 3</code> → <code>-1</code>（本次已运行）。</p>
+<p><strong>复杂度</strong>：<code>O(n)</code> 时间（<code>r</code> 单调增，最多到 <code>2n</code>）、<code>O(1)</code> 空间。</p>
+<hr>
+<span id="problem-code05_replacethesubstringforbalancedstring" aria-hidden="true"></span><h3 id="p5">五、Code05：替换子串得到平衡字符串</h3>
+<p><strong>题目</strong>：长度 n 的 <code>QWER</code> 串，四种字符各出现 <code>n/4</code> 次即平衡；可替换任意一个子串（换成长度相同的任意字符），求最短替换长度，本身平衡返回 0。<a href="https://leetcode.cn/problems/replace-the-substring-for-balanced-string/">LeetCode 1234</a></p>
+<p><strong>关键观察</strong>：反着想——没被替换的部分一个字符都改不了，所以<strong>窗口外</strong>每种字符的个数必须 <code>&lt;= n/4</code>，缺的由窗口内补。于是问题变成：找最短窗口，使窗口外不超标。</p>
+<p><strong>状态与不变量</strong>：字符映射成 <code>0..3</code>；<code>cnts[4]</code> 记「窗口还要吃掉多少」：总量超标的字符记成负缺口，没超标的置 0（它不是约束）；<code>debt</code> = 总缺口。<code>debt == 0</code> 时窗口外已合法。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>if (cnts[i] &lt; n / 4) cnts[i] = 0;
+else { cnts[i] = n / 4 - cnts[i]; debt -= cnts[i]; }   // 负数缺口，debt 累加
+if (debt == 0) return 0;
+// 之后完全是 Code03 的欠债表模板
+if (cnts[s[r]]++ &lt; 0) debt--;
+if (debt == 0) { while (cnts[s[l]] &gt; 0) cnts[s[l++]]--; ans = min(ans, r - l + 1); }</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ol><li>没超标的字符必须置 0，不能留负值——它不该被窗口吃掉，留着就把债务算多了。</li><li><code>debt == 0</code> 要先判并直接返回 0，否则会去找一个非零长度的窗口。</li><li>n 一定是 4 的倍数，<code>n/4</code> 是整除，别写浮点。</li><li>替换整串一定可行（窗口外为空，全 0），所以 <code>ans</code> 不会停在 <code>INT_MAX</code>，不必特判无解。</li></ol>
+<p><strong>自测</strong>：<code>QWER</code> → <code>0</code>、<code>QQWE</code> → <code>1</code>、<code>QQQQ</code> → <code>3</code>（本次已运行）。<code>QWER</code> 抓「忘了先判本身平衡」。</p>
+<p><strong>复杂度</strong>：<code>O(n)</code> 时间、<code>O(n)</code> 空间（存映射后的数组；也可每次现查 <code>str</code>，降到 <code>O(1)</code>）。</p>
+<hr>
+<span id="problem-code06_subarrayswithkdifferentintegers" aria-hidden="true"></span><h3 id="p6">六、Code06：K 个不同整数的子数组</h3>
+<p><strong>题目</strong>：统计「不同整数个数恰好为 k」的连续子数组个数；<code>1 &lt;= nums[i] &lt;= nums.length</code>，<code>1 &lt;= k &lt;= nums.length</code>，<code>n &lt;= 2×10⁴</code>。<a href="https://leetcode.cn/problems/subarrays-with-k-different-integers/">LeetCode 992</a></p>
+<p><strong>关键观察</strong>：「恰好 k 种」不单调——扩窗种类只增，但一越过 k 就断；缩窗又可能掉到 k-1，左右都反复。改成两个「至多」做差分：<strong>恰好 k = 至多 k − 至多 k−1</strong>。</p>
+<p><strong>状态与不变量</strong>：<code>numsOfMostKinds(arr, k)</code> 里 <code>cnts[v]</code> 是窗口内 v 的次数、<code>collect</code> 是种类数；<code>while</code> 把 <code>collect</code> 压到 <code>&lt;= k</code>。固定 <code>r</code> 时合法的左端点是一个后缀 <code>[l, r]</code>，共 <code>r - l + 1</code> 个，直接累加。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>return numsOfMostKinds(arr, k) - numsOfMostKinds(arr, k - 1);
+// 里面：
+if (++cnts[arr[r]] == 1) collect++;
+while (collect &gt; k) { if (--cnts[arr[l++]] == 0) collect--; }
+ans += r - l + 1;</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ol><li><code>k = 1</code> 时第二次调用传 0：窗口被缩成空、返回 0，差分正好剩下「恰好 1 种」。</li><li><code>cnts</code> 是静态数组，每次调用只清 <code>1..n</code>（对应原 java 的 <code>Arrays.fill(cnts, 1, n+1, 0)</code>）。值域保证 <code>1..n</code>，0 号和 <code>n</code> 以后的槽读不到。</li><li><code>ans</code> 用 <code>int</code>：<code>n = 2×10⁴</code> 时最大 <code>n(n+1)/2 = 200010000</code>，不溢出；n 再放大就得换 <code>long long</code>。</li><li>两次调用共用 <code>cnts</code>，第二次会重新清表，别假设它保留上次状态。</li></ol>
+<p><strong>自测</strong>：<code>5 2 / 1 2 1 2 3</code> → <code>7</code>；<code>5 1 / 1 2 1 2 3</code> → <code>5</code>（本次已运行）。<code>k=1</code> 这条能抓「第二次调用少传 k-1」。</p>
+<p><strong>复杂度</strong>：<code>O(n)</code>（两次滑动）、空间 <code>O(MAXN)</code>，<code>MAXN = 20001</code>。</p>
+<hr>
+<span id="problem-code07_longestsubstringwithatleastkrepeating" aria-hidden="true"></span><h3 id="p7">七、Code07：至少有 K 个重复字符的最长子串</h3>
+<p><strong>题目</strong>：求 <code>s</code> 的最长子串，使其中每个出现过的字符都至少出现 k 次；不存在返回 0。<a href="https://leetcode.cn/problems/longest-substring-with-at-least-k-repeating-characters/">LeetCode 395</a></p>
+<p><strong>关键观察</strong>：「每种字符 >= k 次」不单调：某字符从 <code>k-1</code> 次变 <code>k</code> 次是变好，缩窗又变坏。破局点是<strong>外层枚举窗口的种类数</strong> <code>require</code>（1..26）。固定 <code>require</code> 后，伸缩依据只剩 <code>collect &lt;= require</code>，单调性回来了。</p>
+<p><strong>状态与不变量</strong>：<code>collect</code> = 窗口内种类数（被压在 <code>&lt;= require</code>），<code>satisfy</code> = 其中出现次数 <code>&gt;= k</code> 的种类数。因为 <code>satisfy &lt;= collect &lt;= require</code>，所以 <code>satisfy == require</code> 就等价于「窗口恰好 <code>require</code> 种、每种都够 k 次」。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>cnts[c]++;
+if (cnts[c] == 1) collect++;     // 0 -&gt; 1，多了一种
+if (cnts[c] == k) satisfy++;     // k-1 -&gt; k，这种刚达标
+while (collect &gt; require) {
+    if (cnts[d] == 1) collect--;  // 吐掉就消失
+    if (cnts[d] == k) satisfy--;  // 吐掉就不达标
+    cnts[d]--; l++;
+}
+if (satisfy == require) ans = max(ans, r - l + 1);</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ol><li>吐左边界时两个判定都要用<strong>吐之前</strong>的计数：<code>== 1</code> 才会让种类消失，<code>== k</code> 才会让达标数减少；顺序颠倒就漏减。</li><li>只判 <code>satisfy == require</code> 是安全的，不用再判 <code>collect == require</code>（理由见上）。</li><li>26 是小写字母的假设；字符集更大时要把上限改成实际种类数，否则漏解。</li><li><code>k &gt; n</code> 时没有任何合法子串，代码自然返回 0，不用特判。</li></ol>
+<p><strong>自测</strong>：<code>aaabb 3</code> → <code>3</code>；<code>ababbc 2</code> → <code>5</code>；<code>aaabb 4</code> → <code>0</code>（本次已运行）。最后一条抓 <code>k &gt; n</code> 的边界。</p>
+<p><strong>复杂度</strong>：<code>O(26n) = O(n)</code> 时间（26 是常数）、<code>O(256)</code> 空间。</p>
+<hr>
+<h3>Java 与 C++ 的差异（只列会影响写错的）</h3>
+<table><thead><tr><th>点</th><th>说明</th></tr></thead><tbody><tr><td><code>char</code> 下标</td><td>原 java 的 <code>char</code> 无符号，<code>int[256]</code> 按 <code>0..255</code> 取槽；C++ 的 <code>char</code> 带符号，统一写 <code>(unsigned char)s[r]</code>，否则高位字节变负下标（UB）</td></tr><tr><td><code>length</code> vs <code>size()</code></td><td><code>size()</code> 是 <code>size_t</code>，先 <code>int n = (int)nums.size();</code>，否则 <code>int</code>/<code>size_t</code> 混比警告、减法还会无符号回绕</td></tr><tr><td><code>Arrays.fill</code></td><td>区间版 <code>Arrays.fill(cnts, 1, n+1, 0)</code> → <code>fill(cnts + 1, cnts + n + 1, 0)</code>；整表 <code>Arrays.fill(cnts, 0)</code> → <code>fill(cnts, cnts + 256, 0)</code>；<code>Arrays.fill(last, -1)</code> → <code>memset(last, -1, sizeof(last))</code></td></tr><tr><td>类内静态字段</td><td><code>Code06</code> 的 <code>MAXN</code>、<code>cnts</code> 换成 <code>static const int MAXN = 20001;</code> + <code>inline static int cnts[MAXN];</code>（C++17 免类外定义）</td></tr><tr><td><code>substring</code></td><td>java 的 <code>substring(start, start + len)</code> 在 C++ 是 <code>substr(start, len)</code>，第二个参数是<strong>长度</strong>，别顺手多写 <code>start +</code></td></tr><tr><td>哨兵</td><td><code>Integer.MAX_VALUE</code> → <code>INT_MAX</code>，返回前判等换 0 / 空串，别把哨兵当答案</td></tr><tr><td>环形下标</td><td><code>Code04</code> 只对 <code>gas/cost</code> 取模，<code>r</code> 跑到 <code>2n</code> 但本身不取模</td></tr><tr><td>提交方式</td><td>七题都是 LeetCode 模式，结构体名改 <code>Solution</code>；文件里的 <code>main</code> 被 <code>#ifndef NO_MAIN</code> 包住，<code>tests.cpp</code> 用 <code>#define NO_MAIN</code> 全部 include</td></tr></tbody></table>
+<details>
+<summary>编译、自测与验证记录（点开）</summary>
+<ul><li>编译：七个 <code>Code0X*.cpp</code> 逐个 <code>g++ -std=c++17 -O2 -Wall</code>，全部 0 error、0 warning；<code>tests.cpp</code> 同样 0 error、0 warning。</li><li><code>tests.cpp</code> 本次实跑（74 ms）输出：</li></ul>
+<pre><code>Code01 ok
+Code02 ok
+Code03 ok
+Code04 ok
+Code05 ok
+Code06 ok
+Code07 ok
+all pass</code></pre>
+<ul><li>覆盖内容：七题各 400~600 组随机小数据暴力对拍；边界含 209 的 <code>n=1e5</code> 全 1 / 全 1e4、3 的 5e4 同字符、76 的 1e5 个 <code>a</code> 配 5e4 个 <code>a</code>、134 的 <code>n=1e5</code> 四种构造、1234 的 1e5 全 <code>Q</code>（75000）、992 的 <code>n=2e4</code> 全不同与全相同（<code>200010000</code>）、395 的 1e4 同字符与分治版交叉验证。</li><li>各题 <code>main</code> 本次实跑：<code>7 / 2 3 1 2 4 3</code> → <code>2</code>；<code>abcabcbb</code> → <code>3</code>、<code>bbbbb</code> → <code>1</code>、<code>abba</code> → <code>2</code>；<code>ADOBECODEBANC ABC</code> → <code>BANC</code>、<code>a aa</code> → 空行；<code>gas 1 2 3 4 5 / cost 3 4 5 1 2</code> → <code>3</code>、<code>2 3 4 / 3 4 3</code> → <code>-1</code>；<code>QWER</code> → <code>0</code>、<code>QQWE</code> → <code>1</code>、<code>QQQQ</code> → <code>3</code>；<code>1 2 1 2 3</code> 取 <code>k=2</code> → <code>7</code>、<code>k=1</code> → <code>5</code>；<code>aaabb 3</code> → <code>3</code>、<code>ababbc 2</code> → <code>5</code>、<code>aaabb 4</code> → <code>0</code>。</li><li>两个错误变体在 <code>tmpdir</code> 里单独编译验证（未进 <code>cpp/</code>）：Code01 漏 <code>if (sum &gt;= target)</code> 时 <code>target=7</code> 输出 <code>1</code>；Code02 的 <code>l = last[c] + 1</code> 不取 <code>max</code> 时 <code>abba</code> 输出 <code>3</code>。笔记里「能抓到什么错」就是按这两个实测写的。</li><li>待核实：无。七题链接均取自原 java 注释里的测试链接，已逐个核对为 LeetCode 中文站同一题。</li></ul>
+</details>
+</div></div></body></html>

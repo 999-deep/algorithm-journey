@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>012【入门】链表入门题目-划分链表</title><style>:root{--bg:#fff;--fg:#1f2329;--mut:#8a939f;--line:#e4e7ec;--acc:#2f5bea}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f9;color:var(--fg);font:15px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.w{max-width:880px;margin:0 auto;background:var(--bg);padding:30px 34px 70px;min-height:100vh}
+nav{display:flex;gap:16px;font-size:13px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:22px;flex-wrap:wrap}
+nav a{color:var(--acc);text-decoration:none}
+nav a:hover{text-decoration:underline}
+h1{font-size:25px;margin:0 0 8px;line-height:1.4}
+h2{font-size:19px;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:20px 0 8px}
+h4{font-size:15px;margin:16px 0 6px}
+p{margin:8px 0}
+blockquote{margin:12px 0;padding:8px 16px;border-left:3px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:0 8px 8px 0}
+blockquote p{margin:4px 0}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:3px 0}
+code{background:#f1f3f6;border-radius:4px;padding:1px 5px;font-size:13px;font-family:Consolas,"Cascadia Code",monospace}
+pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0;font-size:13px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+th{background:#f8fafc}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--acc)}
+</style><link rel="stylesheet" href="../assets/katex/katex.min.css"></head><body><div class="w"><nav><a href="../路线.html#l012">← 学习路线</a> <a href="class011.html">← 上一集</a> <a href="class013.html">下一集 →</a></nav><div class="content">
+<h2>012【入门】链表入门题目-划分链表</h2>
+<blockquote><p>视频：<a href="https://www.bilibili.com/video/BV1SV4y1i76r">算法讲解012（B站 · 左程云）</a></p></blockquote>
+<blockquote><p><strong>适用范围</strong>：A · 考研机试 / 蓝桥 B 组省赛 — 语言、链表、栈队列、二叉树、排序、位运算、递归、前缀和一类的基础课，机试和蓝桥 B 组都直接考</p></blockquote>
+<p><strong>本集解决什么</strong>：LeetCode 86。把一条链表按 <code>x</code> 分成「小于 x」和「大于等于 x」两段，<strong>段内保持原来的相对顺序</strong>，只改 <code>next</code>、不新建节点。练的是链表重排的通用骨架：两条临时链 + 各自头尾指针 + 边遍历边摘。</p>
+<p><strong>先学什么</strong>：PPT 第 1 页原话是「前置知识：理解链表及其基本调整」，后面跟着「建议：做过这个题的同学跳过」。链表指针怎么改看 <a href="../notes/class009.html">009 单双链表及其反转-堆栈诠释</a>；上一集 <a href="../notes/class010.html">010 链表入门题目-合并两个有序链表</a> 是两条链归并，本集是「一条链拆成两条、再拼回去」。不依赖后续课程。</p>
+<h3>题目目录</h3>
+<ul><li><a href="#p1">分隔链表（LeetCode 86）</a></li></ul>
+<p><strong>文件</strong>：PartitionList.cpp，对拍在 tests.cpp。</p>
+<hr>
+<span id="problem-partitionlist" aria-hidden="true"></span><h3 id="p1">一、Code01：分隔链表（LeetCode 86）</h3>
+<p><strong>关键观察</strong>：答案的形状是固定的——<code>（&lt;x 的节点，按原序）+（&gt;=x 的节点，按原序）</code>。所以既不用排序，也不用比较除 <code>&lt;x</code> 以外的任何东西：扫一遍，把每个节点从原链上摘下来挂到两条临时链的尾部，最后首尾相接。<strong>相对顺序靠尾插保证，不是靠排序保证</strong>——tail 指针往哪挪，节点就按什么顺序排队。</p>
+<p><strong>为什么这么写而不是转数组</strong>：转数组 + <code>stable_partition</code> + 重建是 O(n) 额外空间，而且违背题目「调整指针」的本意；四个头尾指针的写法额外空间 O(1)，每个节点只碰常数次。唯一代价是「摘干净」这个细节不能省，见下面的易错。</p>
+<p><strong>状态与不变量</strong>：</p>
+<table><thead><tr><th>变量</th><th>含义</th></tr></thead><tbody><tr><td><code>leftHead</code> / <code>leftTail</code></td><td><code>&lt;x</code> 这一段的头 / 尾</td></tr><tr><td><code>rightHead</code> / <code>rightTail</code></td><td><code>&gt;=x</code> 这一段的头 / 尾</td></tr><tr><td><code>next</code></td><td>当前节点的后继，摘链之前先存下来</td></tr><tr><td><code>head</code></td><td>当前正在分类的原链节点</td></tr></tbody></table>
+<p>每轮开始时的两条不变量：left 链和 right 链<strong>各自内部保持原相对顺序</strong>；两链的尾节点 <code>next</code> 都是 <code>nullptr</code>（每摘一个就置空）。<code>head</code> 起是尚未分类的原链剩余段。第二条件就是最后拼接不成环的关键。</p>
+<p><strong>关键一步</strong>：先存后路、先摘干净、再挂。</p>
+<pre><code>while (head != nullptr) {
+    next = head-&gt;next;       // ① 先记住剩下的
+    head-&gt;next = nullptr;    // ② 把当前节点摘成孤立节点
+    if (head-&gt;val &lt; x) {
+        if (leftHead == nullptr) leftHead = head; else leftTail-&gt;next = head;
+        leftTail = head;
+    } else {
+        if (rightHead == nullptr) rightHead = head; else rightTail-&gt;next = head;
+        rightTail = head;
+    }
+    head = next;             // ③ 继续
+}
+if (leftHead == nullptr) return rightHead;   // ④ 左段空，直接返回右段
+leftTail-&gt;next = rightHead;                  // ⑤ 右段空时这里正好是结尾
+return leftHead;</code></pre>
+<p>② 不是可选项。反例 <code>1 → 3 → 2</code>、<code>x = 3</code>：处理 3 时它的 <code>next</code> 还指着 2，等 2 被挂进左段后，右段的 3 仍然指着 2，拼接后会得到 <code>1 → 2 → 3 → 2 …</code> 的环。先置空再挂，每条链的尾永远是干净的。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li><strong>左段为空</strong>（所有节点都 <code>&gt;= x</code>）时不能碰 <code>leftTail</code>，必须用 ④ 提前返回；否则是往空指针上写 <code>next</code>。</li><li><strong>右段为空</strong>时 ⑤ 把 <code>leftTail-&gt;next</code> 赋成 <code>nullptr</code>，合法，不用特判。</li><li><strong>用尾插，别头插</strong>：<code>head-&gt;next = leftHead</code> 会让顺序整体反过来，等于不满足「保持相对顺序」。</li><li><strong>空链表</strong>：循环一次不执行，<code>leftHead == nullptr</code>，返回 <code>rightHead</code>（也是 <code>nullptr</code>）。</li><li><strong>不 new 不 delete</strong>：函数只改指针，节点所有权仍在调用方；<code>tests.cpp</code> 里逐条释放。别在函数里 delete，那是双重释放。</li><li><strong><code>x</code> 落在值域外</strong>：比所有值大都全部进左段，比所有值小都全部进右段，两条退化路径都要过。</li></ul>
+<p><strong>自测</strong>：</p>
+<ul><li><code>6 3</code> + <code>1 4 3 2 5 2</code> → <code>1 2 2 4 3 5</code>（本次已运行，题面样例 1）。</li><li><code>2 2</code> + <code>2 1</code> → <code>1 2</code>（本次已运行，样例 2：x 正好等于所有值，全进右段）。</li><li><code>4 100</code> + <code>4 1 2 3</code> → <code>4 1 2 3</code>（本次已运行：x 大于所有值，全进左段，左链整条直接返回）。</li><li><code>tests.cpp</code> 本次实跑 <code>all pass</code>：20 万组随机（n≤30、值域 [-100,100] 大量重复值、x∈[-200,200]）与 <code>std::stable_partition</code> 对拍，并逐组验四条不变量（节点数、多重集合、分区正确、稳定序）；另有 2 万组 n≤200 和 100 万节点压力（含「全部 <x」的收尾路径）。</li></ul>
+<p><strong>复杂度</strong>：时间 <code>O(n)</code>，每个节点访问一次；额外空间 <code>O(1)</code>（四个头尾指针 + 一个 <code>next</code>），结果复用原节点。</p>
+<h3>Java 与 C++ 的差异（只列会影响写错的）</h3>
+<table><thead><tr><th>点</th><th>说明</th></tr></thead><tbody><tr><td><code>null</code></td><td>C++ 用 <code>nullptr</code>，<code>head != nullptr</code> 判空</td></tr><tr><td>成员访问</td><td><code>head.val</code> → <code>head-&gt;val</code>，<code>head.next</code> → <code>head-&gt;next</code></td></tr><tr><td>类结构</td><td>Java 里 <code>Solution.partition</code> 是静态方法；C++ 提升为 <code>PartitionList::partition</code>，提交时 <code>struct PartitionList</code> 改名 <code>Solution</code></td></tr><tr><td>不分配内存</td><td>函数里没有 <code>new</code> / <code>delete</code>，纯改指针；释放交给 <code>tests.cpp</code></td></tr><tr><td>输入</td><td>原题是 LeetCode 模式无 IO；cpp 的 <code>main</code> 读 <code>n x</code> + n 个数，仅本地演示，用 <code>#ifndef NO_MAIN</code> 包住</td></tr><tr><td><code>stable_partition</code></td><td>只在测试里当参考实现，解法本身不许用</td></tr></tbody></table>
+<p>数据范围（已核对 LeetCode 86 题面）：节点数 <code>[0, 200]</code>，<code>-100 ≤ Node.val ≤ 100</code>，<code>-200 ≤ x ≤ 200</code>。</p>
+<details>
+<summary>编译、自测与验证记录（点开）</summary>
+<ul><li>编译：<code>g++.exe (GCC) 16.2.0</code>，<code>-std=c++17 -O2 -Wall</code> 分别编译 <code>PartitionList.cpp</code>、<code>tests.cpp</code>，均 exit 0、0 warning。</li><li>demo main 本次实跑（输入 <code>n x</code> 后跟 n 个节点值）：</li></ul>
+<p>  - <code>6 3</code> / <code>1 4 3 2 5 2</code> → <code>1 2 2 4 3 5</code></p>
+<p>  - <code>2 2</code> / <code>2 1</code> → <code>1 2</code></p>
+<p>  - <code>4 100</code> / <code>4 1 2 3</code> → <code>4 1 2 3</code></p>
+<ul><li><code>tests.cpp</code> 本次实跑 → <code>all pass</code>（对拍 <code>stable_partition</code> + 四条不变量逐项检查）。</li><li>题面数据范围已打开 leetcode.cn 题目页核对。</li></ul>
+</details>
+</div></div></body></html>

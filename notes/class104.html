@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>104【扩展】 Manacher算法相关题目</title><style>:root{--bg:#fff;--fg:#1f2329;--mut:#8a939f;--line:#e4e7ec;--acc:#2f5bea}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f9;color:var(--fg);font:15px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.w{max-width:880px;margin:0 auto;background:var(--bg);padding:30px 34px 70px;min-height:100vh}
+nav{display:flex;gap:16px;font-size:13px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:22px;flex-wrap:wrap}
+nav a{color:var(--acc);text-decoration:none}
+nav a:hover{text-decoration:underline}
+h1{font-size:25px;margin:0 0 8px;line-height:1.4}
+h2{font-size:19px;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:20px 0 8px}
+h4{font-size:15px;margin:16px 0 6px}
+p{margin:8px 0}
+blockquote{margin:12px 0;padding:8px 16px;border-left:3px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:0 8px 8px 0}
+blockquote p{margin:4px 0}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:3px 0}
+code{background:#f1f3f6;border-radius:4px;padding:1px 5px;font-size:13px;font-family:Consolas,"Cascadia Code",monospace}
+pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0;font-size:13px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+th{background:#f8fafc}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--acc)}
+</style><link rel="stylesheet" href="../assets/katex/katex.min.css"></head><body><div class="w"><nav><a href="../路线.html#l104">← 学习路线</a> <a href="class103.html">← 上一集</a> <a href="class105.html">下一集 →</a></nav><div class="content">
+<h2>104【扩展】 Manacher算法相关题目</h2>
+<blockquote><p>视频：<a href="https://www.bilibili.com/video/BV1LC41147Lh">算法讲解104（B站 · 左程云）</a></p></blockquote>
+<blockquote><p><strong>适用范围</strong>：B · 蓝桥 A 组省赛·国赛 / 研究生组 — 快速幂、逆元容斥、KMP、AC 自动机、Manacher、字符串哈希，蓝桥 A 组国赛和研究生组常见</p></blockquote>
+<p><strong>本集解决什么</strong>：103 集把 Manacher 的<strong>回文半径数组 <code>p</code></strong> 算出来就结束了，本集全部是「拿 <code>p</code> 去解题」。五个题目对应 <code>p</code> 的五种读法：长度（题 1）、中心数（题 2）、贪心切段（题 3）、按长度做后缀和再快速幂（题 4）、把半径摊到断点上拼两段（题 5）。一条主线要建立起来：<strong><code>p[i]</code> 一个数同时携带了长度、中心个数、覆盖范围三种信息，题目不同只是把它换个方向读一遍</strong>。</p>
+<p><strong>先学什么</strong>：PPT 第 1 页原话：「前置知识：讲解098 - 乘法快速幂，本节课题目4需要；讲解103 - Manacher算法」，对应 <a href="../notes/class098.html">098 快速幂、矩阵快速幂与两类问题</a>、<a href="../notes/class103.html">103 Manacher算法、扩展KMP</a>。同页还写明本集定位：「上期视频讲了Manacher算法、扩展KMP，本期视频讲述Manacher算法相关题目，利用回文半径数组来解决问题」。所以题 4 的 <code>len^k mod 19930726</code> 必须会写快速幂，其余四题只要 103 的 <code>manacherss</code> + <code>manacher</code> 模版就够了。</p>
+<h3>题目目录</h3>
+<ul><li><a href="#p1">最长回文子串（LeetCode 5）</a></li><li><a href="#p2">回文子串数量（LeetCode 647）</a></li><li><a href="#p3">不重叠回文子串的最大数目（LeetCode 2472）</a></li><li><a href="#p4">拉拉队排练（洛谷 P1659，快速幂）</a></li><li><a href="#p5">最长双回文串（洛谷 P4555）</a></li></ul>
+<p><strong>文件</strong></p>
+<table><thead><tr><th>文件</th><th>原题</th><th>模式</th></tr></thead><tbody><tr><td>Code01_LongestPalindromeSubstring.cpp</td><td><a href="https://leetcode.cn/problems/longest-palindromic-substring/">LeetCode 5</a></td><td>LeetCode 接口 <code>longestPalindrome</code> + 手测 main（循环读串）</td></tr><tr><td>Code02_NumberOfPalindromeSubstrings.cpp</td><td><a href="https://leetcode.cn/problems/palindromic-substrings/">LeetCode 647</a></td><td>LeetCode 接口 <code>countSubstrings</code> + 手测 main</td></tr><tr><td>Code03_SplitMaximumPalindromes.cpp</td><td><a href="https://leetcode.cn/problems/maximum-number-of-non-overlapping-palindrome-substrings/">LeetCode 2472</a></td><td>LeetCode 接口 <code>maxPalindromes</code> + 手测 main（读 <code>s k</code>）</td></tr><tr><td>Code04_TopKOddLengthProduct.cpp</td><td><a href="https://www.luogu.com.cn/problem/P1659">洛谷 P1659</a></td><td>ACM，<code>n k</code> + 一行字符串</td></tr><tr><td>Code05_LongestDoublePalindrome.cpp</td><td><a href="https://www.luogu.com.cn/problem/P4555">洛谷 P4555</a></td><td>ACM，一行字符串</td></tr><tr><td>tests.cpp</td><td>—</td><td><code>#define NO_MAIN</code> 后 include 全部，五题各自对拍</td></tr></tbody></table>
+<p>五个实现共用一个模版：<code>manacherss</code> 造扩展串（偶数位 <code>'#'</code>、奇数位原字符），<code>manacher</code> 里 <code>len = r &gt; i ? min(p[2*c-i], r-i) : 1</code> 起步、<code>while</code> 往两边扩、<code>if (i+len &gt; r) { r = i+len; c = i; }</code>、<code>p[i] = len</code>。<code>r</code> 是<strong>开区间</strong>右端点，所以 <code>i+len &gt; r</code> 和 <code>i-len &gt;= 0</code> 这两处界都不能写 <code>&gt;=</code> / <code>&gt;</code> 搞混。</p>
+<hr>
+<span id="problem-code01_longestpalindromesubstring" aria-hidden="true"></span><h3 id="p1">一、Code01：最长回文子串（LeetCode 5）</h3>
+<p><strong>关键观察</strong>：<code>p[i] - 1</code> 就是以 <code>i</code> 为中心的真实回文长度（<code>p</code> 是在带 <code>#</code> 的 <code>ss</code> 上含中心算的半径）。但 <code>substr</code> 要的是<strong>起点和长度</strong>，所以除了长度还得记住「这个最长回文串的右端点在原串的哪里」。第二个公式：真实回文右端点 <code>= (i + p[i] - 1) / 2</code>。</p>
+<p><strong>关键一步</strong>：在 Manacher 的循环里顺手把两个量一起更新，别返回长度而是让成员变量记状态：</p>
+<pre><code>if (len &gt; max) {
+    max = len - 1;                 // 真实长度
+    end = (i + len - 1) / 2;       // 真实回文串的右端点（含）
+}</code></pre>
+<p>然后 <code>longestPalindrome</code> 里 <code>return s.substr(end - max, max);</code>。<code>end - max</code> 是起点，<code>max</code> 是长度——<strong>这两者都是从 <code>p</code> 换出来的，不能直接拿 <code>i</code> 当中心用</strong>，因为中心对应的是 <code>ss</code> 坐标，映射回原串要除以 2。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li><code>max</code>、<code>end</code> 是成员变量，正好和 <code>std::max</code>、<code>std::end</code> <strong>撞名</strong>，函数体里凡是调用标准库都要写 <code>std::max</code> 全名，本文件就是这么处理的。</li><li>只在 <code>len &gt; max</code> 时更新，<strong>等长不换</strong>。所以 <code>babad</code> 输出 <code>aba</code> 而不是 <code>bab</code>——取的是先遇到的；想改并列规则就改这一行。</li><li>空串 <code>m = 0</code> 时 <code>manacherss</code> 造出长度 1 的 <code>&quot;#&quot;</code>，<code>max</code> 停在 0，<code>substr(0,0)</code> 返回空串，不用特判。</li><li><code>end</code> 不是右开边界，是含在内的右端点；写成 <code>substr(end - max + 1, max)</code> 就整体右移一位。</li></ul>
+<p><strong>自测</strong>：<code>babad</code> → <code>aba</code>，<code>cbbd</code> → <code>bb</code>，<code>a</code> → <code>a</code>（本次已运行，输出与 LeetCode 样例一致；三组都验过）。<code>cbbd</code> 专抓偶数长度回文——只处理奇中心会输出 <code>b</code>。</p>
+<p><strong>复杂度</strong>：Manacher <code>O(n)</code> 时间、<code>O(n)</code> 空间（<code>ss</code> 和 <code>p</code> 都是 <code>2n+1</code>）；取子串 <code>O(n)</code>，可忽略。</p>
+<hr>
+<span id="problem-code02_numberofpalindromesubstrings" aria-hidden="true"></span><h3 id="p2">二、Code02：回文子串数量（LeetCode 647）</h3>
+<p><strong>关键观察</strong>：以 <code>i</code> 为中心、<strong>互不相同</strong>的回文串个数恰好是 <code>p[i] / 2</code>。因为以 <code>i</code> 为中心能取到的长度是 <code>1, 3, 5, …, 2p[i]-1</code> 这些「在 <code>ss</code> 上的奇数长度」，映射回原串就是一系列「以同一点为一侧中心的偶数长度」或「以同一字符为中心的奇数长度」，个数正好一半半径。</p>
+<p><strong>关键一步</strong>：整个函数就是一行累加，<code>i</code> 从 0 走到 <code>n-1</code>（<code>n = 2m+1</code>，<code>i</code> 为偶是 <code>'#'</code> 中心出偶数长度，<code>i</code> 为奇是字符中心出奇数长度，两种中心一个不漏）：</p>
+<pre><code>for (int i = 0; i &lt; n; i++) {
+    ans += p[i] / 2;
+}</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>别写成 <code>(p[i] - 1) / 2</code> 或直接 <code>p[i] - 1</code>：<code>p[i]/2</code> 是<strong>个数</strong>，<code>p[i]-1</code> 是长度，两者只在 <code>p[i] = 2</code> 时巧合相等。</li><li><code>i</code> 必须扫满 0..n-1，包括首尾两个 <code>'#'</code>（它们各自 <code>p = 1</code>，除法后贡献 0，无害）。</li><li>答案规模：<code>n=1000</code> 最多 <code>500500</code>，<code>int</code> 够；但 1e5 长度的全 a 串约 5e9，<strong>必须用 <code>long long</code></strong>，本实现返回 <code>int</code>，是照抄 LeetCode 的原签名（力扣约束 <code>n ≤ 1000</code>），拿去打 1e5 的题要先改返回类型。</li></ul>
+<p><strong>自测</strong>：<code>aaa</code> → <code>6</code>，<code>abc</code> → <code>3</code>，<code>abba</code> → <code>6</code>（本次已运行）。<code>abba</code> 专抓偶数回文：只看奇中心会得 4。</p>
+<p><strong>复杂度</strong>：<code>O(n)</code> 时间、<code>O(n)</code> 空间，<code>n = 2m+1</code>。</p>
+<hr>
+<span id="problem-code03_splitmaximumpalindromes" aria-hidden="true"></span><h3 id="p3">三、Code03：不重叠回文子串的最大数目（LeetCode 2472）</h3>
+<p><strong>关键观察</strong>：这是一道贪心题，贪心点在于「<strong>在某个左端点 <code>l</code> 上，只要存在长度 ≥ k 的回文，就一定取其中最短的那一个</strong>」。因为取更短的只会给后面留更多空间，不会减少答案数。于是问题变成：从当前 <code>l</code> 出发，找<strong>最短</strong>的、长度 ≥ k 的回文，答案 +1，然后把 <code>l</code> 移到这个回文的后面继续。</p>
+<p><strong>关键一步</strong>：把 Manacher 的左边界从 <code>0</code> 换成 <code>l</code>，一次 <code>find(l, k)</code> 就能找全「起点 ≥ l」的所有回文里最短的那个：</p>
+<pre><code>int find(int l, int k) {
+    for (int i = l, c = l, r = l, len; i &lt; n; i++) {
+        len = r &gt; i ? min(p[2 * c - i], r - i) : 1;
+        while (i + len &lt; n &amp;&amp; i - len &gt;= l &amp;&amp; ss[i + len] == ss[i - len]) len++;
+        if (i + len &gt; r) { r = i + len; c = i; }
+        p[i] = len;
+        if (++len &gt; k) return i + k + (ss[i + k] != '#' ? 1 : 0);
+    }
+    return -1;
+}</code></pre>
+<p>三个细节：</p>
+<ol><li><code>i - len &gt;= l</code> 是核心，它保证算出的 <code>p[i]</code> 是「在 <code>[l, n)</code> 内」的长度下界。</li><li><code>if (++len &gt; k)</code> 里的 <code>++len</code> 是<strong>真实长度</strong>（<code>len</code> 本身是半径，半径 -1 = 真实长度，所以先加 1 再比 <code>k</code>）。</li><li>返回值是<strong>下一次的起点在 <code>ss</code> 上的坐标</strong>：<code>k</code> 为偶数时 <code>i+k</code> 是 <code>'#'</code> 位，直接可用；<code>k</code> 为奇数时 <code>i+k</code> 是字符位，要 <code>+1</code> 跳到后面的 <code>'#'</code>，这就是 <code>(ss[i+k] != '#')</code> 那个三元的作用。</li></ol>
+<p><strong>边界与易错</strong>：</p>
+<ul><li><code>p</code> 数组<strong>跨多次 <code>find</code> 复用、不用清空</strong>：<code>l</code> 单调右移，同一个 <code>i</code> 在更小的左界下算出的 <code>p[i]</code> 只可能偏小，绝不会比真实值大，所以是安全下界。这一点是整套贪心能跑到 <code>O(n)</code> 的关键。</li><li><code>k == 1</code> 时答案就是 <code>|s|</code>，因为每个单字符都是回文；可以当作 sanity check。</li><li><code>find</code> 返回 <code>-1</code> 表示后面再也找不到，主循环立刻结束（<code>while ((next = find(next, k)) != -1) ans++;</code>）。</li><li><code>next</code> 的初值是 0，也就是从原串开头找；<code>l</code> 传的是 <code>ss</code> 坐标而不是原串下标，混用会整体错位。</li></ul>
+<p><strong>自测</strong>：<code>abaccdbbd 3</code> → <code>2</code>，<code>adbcda 2</code> → <code>0</code>，<code>aab 1</code> → <code>3</code>（本次已运行，与 LeetCode 样例一致）。<code>adbcda 2</code> 专抓「误以为 <code>ad</code>、<code>bc</code> 之类算回文」；<code>aab 1</code> 专抓 <code>k=1</code> 的退化。</p>
+<p><strong>复杂度</strong>：<code>find</code> 里的 <code>i</code> 从 <code>l</code> 单调前进，各次 <code>find</code> 的扫描区间不重叠，<code>while</code> 因 <code>p</code> 复用而摊还 <code>O(1)</code>，所以整体 <code>O(n)</code> 时间、<code>O(n)</code> 空间（旧稿写的「<code>O(n^2/k)</code> 量级」是按「每轮都从 <code>l</code> 重扫」估计的上界，实际这个实现是摊还线性的）。</p>
+<hr>
+<span id="problem-code04_topkoddlengthproduct" aria-hidden="true"></span><h3 id="p4">四、Code04：拉拉队排练（洛谷 P1659，快速幂）</h3>
+<p><strong>关键观察</strong>：题目要的是「长度前 <code>k</code> 大的奇数回文子串长度之积」，而 Manacher 给的是<strong>每个中心的最长半径</strong>。<code>cnt[L]++</code>（<code>i</code> 取奇数位、<code>L = p[i]-1</code>）统计的是「最长奇数回文长度恰好为 <code>L</code> 的中心有几个」。但「长度 ≥ L 的奇数回文有多少个」还要<strong>后缀和</strong>：一个长度 <code>L+2</code> 的回文，内部天然含一个同中心的长度 <code>L</code> 的回文。所以 <code>cnt</code> 必须从长到短累加成 <code>sum</code>。</p>
+<p><strong>关键一步</strong>：从最长奇数长度往下，每层用 <code>min(k, sum)</code> 次要这个长度，然后扣掉 <code>sum</code>：</p>
+<pre><code>long long sum = 0, ans = 1;
+for (int len = (m &amp; 1) ? m : m - 1; len &gt;= 1 &amp;&amp; k &gt; 0; len -= 2) {
+    sum += cnt[len];                 // 长度 &gt;= len 的奇数回文个数
+    ans = ans * power(len, min(k, sum)) % MOD;
+    k -= sum;
+}
+return k &gt; 0 ? -1 : (int)ans;</code></pre>
+<p><code>min(k, sum)</code> 是必须的：同长度的 <code>sum</code> 个回文可能用不完（<code>k</code> 更小），只取 <code>k</code> 个。而 <code>k -= sum</code> 而不是 <code>k -= min(k,sum)</code>——<code>k</code> 是 <code>long long</code>，被扣成负数正好当退出条件用，语义更清楚。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li><code>k</code>、<code>sum</code>、<code>ans</code> 都是 <code>long long</code>：P1659 的 <code>K</code> 能到 <code>1e12</code>，<code>sum</code> 最坏是全部中心数。</li><li>起点必须是<strong>奇数</strong>长度：<code>(m &amp; 1) ? m : m - 1</code>。串长是偶数时没有长度等于 <code>m</code> 的奇回文。</li><li>只统计 <code>i</code> 为奇数的位置（字符中心），<code>i</code> 偶数是 <code>'#'</code> 中心，只出偶数长度回文，本题不要。</li><li>静态表约 140MB（<code>p</code> 80MB + <code>cnt</code> 40MB + <code>ss</code> 20MB）。洛谷上 P1659 内存卡 128MB，<strong>要把 <code>MAXN</code> 改成 <code>1000002</code></strong>，逻辑完全不变；本机按原 Java 的 <code>10000001</code> 保留。</li><li><strong><code>compute</code> 不清 <code>cnt</code></strong>：同一进程里连调两次，<code>cnt</code> 会叠加，答案必错。<code>tests.cpp</code> 里专门包了一层 <code>compute04</code> 每次 <code>fill(cnt, cnt + |s| + 2, 0)</code>；ACM 单次运行不受影响。</li><li>快速幂的指数最大 <code>1e12</code>，循环里 <code>e &gt;&gt;= 1</code>，别写成 <code>int</code> 指数。</li><li><code>power</code> 底数用 <code>long long</code> 传（<code>power(len, take)</code>），<code>len*len</code> 在 <code>int</code> 里会溢出。</li></ul>
+<p><strong>自测</strong>：<code>5 3</code> + <code>ababa</code> → <code>45</code>（本次已运行）。手验：<code>ababa</code> 的奇数回文长度是 5、3、3、1、1、1，取前三大 <code>5×3×3 = 45</code>。tests 里还验了 1e6 全 a 的 <code>k=1 → 999999</code>、<code>k=总数+1 → -1</code>。</p>
+<p><strong>复杂度</strong>：Manacher <code>O(n)</code>，后缀和 <code>O(n)</code>，每个长度一次快速幂 <code>O(log K)</code>，共 <code>O(n/2)</code> 次，整体 <code>O(n log K)</code> 时间、<code>O(n)</code> 空间。</p>
+<hr>
+<span id="problem-code05_longestdoublepalindrome" aria-hidden="true"></span><h3 id="p5">五、Code05：最长双回文串（洛谷 P4555）</h3>
+<p><strong>关键观察</strong>：双回文串 = 在某两个字符之间切一刀，左边那段以切点为终点且是回文、右边那段以切点为起点且是回文。所以对<strong>每个可能的切点</strong>求两个量——「以它结尾的最长回文长度」<code>left[j]</code> 和「以它开头的最长回文长度」<code>right[j]</code>——答案就是 <code>max(left[j] + right[j])</code>。</p>
+<p><strong>关键一步</strong>：Manacher 之后不做逐点暴力，而是用「区间覆盖」把每个中心的半径摊到它的端点上。<code>j</code> 只朝一个方向走，遇到更长就覆盖、否则跳过，整体线性：</p>
+<pre><code>// left[j]：以 ss[j] 结尾的最长回文长度（j 为 '#' 位，即真实字符之间的断点）
+for (int i = 0, j = 0; i &lt; n; i++)
+    while (i + p[i] &gt; j) { left[j] = j - i; j += 2; }
+
+// right[j]：以 ss[j] 开头的最长回文长度
+for (int i = n - 1, j = n - 1; i &gt;= 0; i--)
+    while (i - p[i] &lt; j) { right[j] = i - j; j -= 2; }</code></pre>
+<p><code>left[j] = j - i</code> 的含义：中心在 <code>i</code>、右端点在 <code>j</code>，半径就是 <code>j - i</code>，而半径 -1 是真实长度——这里存的是 <code>ss</code> 上的半径，跟答案的求和单位一致，所以后面直接相加不用换算。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li><code>j</code> 只能取<strong>偶数位</strong>（<code>'#'</code>），因为断点必须落在两个真实字符之间；<code>left</code>/<code>right</code> 的循环步长是 <code>2</code>。</li><li>左右断点不能重合，所以求和范围是 <code>i = 2</code> 到 <code>i &lt;= n - 3</code>，两端各留至少一个真实字符。</li><li><strong>整串是回文不算双回文串</strong>：<code>abcba</code> 的两段必须都非空，答案 <code>4</code>（<code>bcb + a</code> 或 <code>a + bcb</code> 一类），不是 5。这是本题最容易写成 5 的地方。</li><li><code>left</code>、<code>right</code> 是成员名，和 <code>std::left</code>、<code>std::right</code> 撞名，调用标准库要写全名；本文件只在 <code>std::max</code> 处需要。</li><li>答案一定 <code>≤ |s|</code>，测试里有这条断言兜底。</li></ul>
+<p><strong>自测</strong>：<code>aacaabbacabb</code> → <code>12</code>（本次已运行，与洛谷样例一致）。tests 里另有 <code>aabb → 4</code>、<code>abb → 3</code>、<code>a → 0</code>、<code>aa → 2</code>、<code>ab → 2</code>、<code>abcd → 2</code>、<code>abcba → 4</code>、<code>aabbaa → 5</code>；<code>abcba</code> 专抓「整串回文当双回文」的错误。</p>
+<p><strong>复杂度</strong>：Manacher <code>O(n)</code> + 两趟线性覆盖 <code>O(n)</code>，总 <code>O(n)</code> 时间、<code>O(n)</code> 空间。</p>
+<hr>
+<h3>Java 与 C++ 的差异（只列会影响写错的）</h3>
+<table><thead><tr><th>点</th><th>Java 写法</th><th>C++ 写法</th><th>写错的后果</th></tr></thead><tbody><tr><td>参数类型</td><td><code>char[] s</code> + <code>s.length</code></td><td><code>const string&amp; s</code> + <code>s.size()</code></td><td>忘了 <code>+ sizeof(char)</code> 之类的思维惯性，长度算错</td></tr><tr><td>全局表</td><td><code>char[] ss = new char[MAXN]</code> 堆上开</td><td><code>inline static char ss[MAXN &lt;&lt; 1]</code> 在 BSS</td><td>局部开 1e7 的 <code>int[2e7]</code> 直接爆栈</td></tr><tr><td><code>max</code>/<code>end</code>/<code>left</code>/<code>right</code></td><td>与 <code>Math.max</code> 不冲突</td><td>成员变量遮蔽 <code>std::max</code> 等同名</td><td>编译不过，或误调到成员</td></tr><tr><td>多组数据</td><td><code>new</code> 自动清零</td><td>静态数组只清一次</td><td>Code04 的 <code>cnt</code> 不 <code>fill</code> 会叠加</td></tr><tr><td>取子串</td><td><code>s.substring(l, r)</code> 左闭右开</td><td><code>s.substr(l, len)</code> 第二参数是<strong>长度</strong></td><td>把右端点当长度传</td></tr><tr><td>大数乘法</td><td><code>long</code> 溢出回绕（有定义）</td><td>有符号溢出是 UB，必须先转 <code>long long</code></td><td><code>power</code> 里 <code>len*len</code> 用 <code>int</code> 得负数</td></tr></tbody></table>
+<hr>
+<details>
+<summary>编译、自测与验证记录（点开）</summary>
+<p>编译环境：<code>w64devkit g++ (GCC 13/14) -std=c++17 -O2 -Wall</code>，<code>TMP</code> 指向本地 <code>tmpdir/tmp</code>。</p>
+<p>单题编译：</p>
+<pre><code>Code01_LongestPalindromeSubstring.cpp        exit=0
+Code02_NumberOfPalindromeSubstrings.cpp      exit=0
+Code03_SplitMaximumPalindromes.cpp           exit=0
+Code04_TopKOddLengthProduct.cpp              exit=0
+Code05_LongestDoublePalindrome.cpp           exit=0</code></pre>
+<p>无 warning（<code>-Wall</code> 全开，五个文件都没有输出）。</p>
+<p>单题手测（真实输出）：</p>
+<pre><code># Code01
+输入: babad / cbbd / a
+输出: aba / bb / a
+
+# Code02
+输入: aaa / abc / abba
+输出: 6 / 3 / 6
+
+# Code03
+输入: abaccdbbd 3 / adbcda 2 / aab 1
+输出: 2 / 0 / 3
+
+# Code04
+输入: 5 3  然后  ababa
+输出: 45
+
+# Code05
+输入: aacaabbacabb
+输出: 12</code></pre>
+<p><code>Code05</code> 的 main 只读<strong>一个</strong>字符串（与洛谷 P4555 的输入格式一致），所以一行里喂多个串只有第一个会被处理。</p>
+<p>对拍 <code>tests.cpp</code>（<code>#define NO_MAIN</code> 后 include 五个实现）：</p>
+<pre><code>题目1 最长回文子串 ok
+题目2 回文子串数量 ok
+题目3 不重叠回文最多数目 ok
+题目4 前 k 奇数回文长度乘积 ok
+题目5 最长双回文串 ok
+all pass</code></pre>
+<p>运行 <code>exit=0</code>，耗时约 5.4s。覆盖：</p>
+<ul><li>题 1：8 个样例 + 3000 组随机（长度 0~39，字母表 2~3）只比长度并<strong>验证结果是回文子串</strong> + 长度 1000 随机 5 组 + 全 a 1000。</li><li>题 2：6 个样例 + 3000 组随机 + 全 a 1000 应为 <code>500500</code> + 长度 1000 随机 5 组。</li><li>题 3：6 个样例 + 2000 组随机与 <code>O(n^2)</code> 区间 DP 暴力比 + 长度 2000 随机 6 组 + 全 a 2000 且 <code>k=1</code> 应 <code>2000</code>。</li><li>题 4：官方样例 + 800 组随机与「枚举全部奇数回文长度排序取前 k」比 + 1e6 全 a 的 <code>k=1</code>、<code>k=3</code>、<code>k=1e12</code>、<code>k=总数</code>、<code>k=总数+1</code> 五个边界。</li><li>题 5：8 个固定样例 + 官方样例 + 3000 组随机（长度 1~16）与 <code>O(n^3)</code> 暴力比 + 1e5 全 a 应 <code>100000</code> + 1e5 交替串应 <code>100000</code> + 随机 1e5 只检查 <code>0 ≤ ans ≤ n</code>。</li></ul>
+<p><strong>待核实</strong>：Code03 的 <code>find</code> 复用 <code>p[]</code>，本实现是摊还线性；旧稿「<code>O(n^2/k)</code>」是按上界估的，两者不矛盾，文档里已注明口径。Code04 的 <code>MAXN=10000001</code> 在洛谷 128MB 限制下会超，提交前需改 <code>1000002</code>（文档已提示，代码未改）。</p>
+</details>
+</div></div></body></html>

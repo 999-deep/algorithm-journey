@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>056【必备】并查集-上</title><style>:root{--bg:#fff;--fg:#1f2329;--mut:#8a939f;--line:#e4e7ec;--acc:#2f5bea}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f9;color:var(--fg);font:15px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.w{max-width:880px;margin:0 auto;background:var(--bg);padding:30px 34px 70px;min-height:100vh}
+nav{display:flex;gap:16px;font-size:13px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:22px;flex-wrap:wrap}
+nav a{color:var(--acc);text-decoration:none}
+nav a:hover{text-decoration:underline}
+h1{font-size:25px;margin:0 0 8px;line-height:1.4}
+h2{font-size:19px;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:20px 0 8px}
+h4{font-size:15px;margin:16px 0 6px}
+p{margin:8px 0}
+blockquote{margin:12px 0;padding:8px 16px;border-left:3px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:0 8px 8px 0}
+blockquote p{margin:4px 0}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:3px 0}
+code{background:#f1f3f6;border-radius:4px;padding:1px 5px;font-size:13px;font-family:Consolas,"Cascadia Code",monospace}
+pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0;font-size:13px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+th{background:#f8fafc}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--acc)}
+</style><link rel="stylesheet" href="../assets/katex/katex.min.css"></head><body><div class="w"><nav><a href="../路线.html#l056">← 学习路线</a> <a href="class055.html">← 上一集</a> <a href="class057.html">下一集 →</a></nav><div class="content">
+<h2>056【必备】并查集-上</h2>
+<blockquote><p>视频：<a href="https://www.bilibili.com/video/BV1894y1W7Sb">算法讲解056（B站 · 左程云）</a></p></blockquote>
+<blockquote><p><strong>适用范围</strong>：A · 考研机试 / 蓝桥 B 组省赛 — 并查集、洪水填充，机试基本必考。</p></blockquote>
+<p><strong>本集解决什么</strong>：并查集的本体小得惊人——一个 <code>father[]</code> 数组、一个 <code>find</code> 找代表、一个 <code>union</code> 合并。难的不是代码，而是<strong>把题目翻译成「哪些东西该并到同一个集合」</strong>。这一集先用牛客、洛谷两道模板题把两种写法（迭代路径压缩 + 按大小合并 / 递归路径压缩、不按秩）敲死，再拿情侣牵手、相似字符串组、岛屿数量三题练「建模」。</p>
+<p><strong>先学什么</strong>：PPT 第 1 页原话：「前置知识 : 无」。这一集从零开始，不需要任何前置。PPT 里给的使用场景就五条：每个元素各自成集合、<code>find</code> 找代表、判两个元素是否同集合、<code>union</code> 合并、单次操作均摊 <code>O(1)</code>。带权并查集、可持久化、可撤销并查集都放到【挺难】阶段，这里先别碰。</p>
+<p><strong>手感先建立</strong>：并查集是<strong>只合并、不拆分</strong>的集合结构，能回答「你俩是不是一伙的」，回答不了「你俩之间隔了几个人」。<code>find</code> 的路径压缩让树越来越扁，实测单次操作用时接近常数；<code>n = 10^80</code>（超过可观测宇宙原子数）时反阿克曼函数也不超过 6，所以 <code>O(α(n))</code> 直接当 <code>O(1)</code> 用。发明人 Bernard A. Galler 和 Michael J. Fischer 1964 年提出结构，1989 年才把证明补完——结论记住就行，证明别看。</p>
+<h3>题目目录</h3>
+<ul><li><a href="#p1">并查集模版题（牛客）</a></li><li><a href="#p2">并查集模版题（洛谷 P3367）</a></li><li><a href="#p3">情侣牵手</a></li><li><a href="#p4">相似字符串组</a></li><li><a href="#p5">岛屿数量</a></li></ul>
+<p><strong>文件</strong>：</p>
+<ul><li>Code01_UnionFindNowCoder.cpp</li><li>Code02_UnionFindLuogu.cpp</li><li>Code03_CouplesHoldingHands.cpp</li><li>Code04_SimilarStringGroups.cpp</li><li>Code05_NumberOfIslands.cpp</li><li>tests.cpp</li></ul>
+<hr>
+<span id="problem-code01_unionfindnowcoder" aria-hidden="true"></span><h3 id="p1">一、Code01：并查集模版题（牛客）</h3>
+<p>原题：<a href="https://www.nowcoder.com/practice/e7ed657974934a30b2010046536a5372">并查集模版题（牛客）</a></p>
+<p><strong>关键观察</strong>：题目只要求两件事——问 <code>x</code>、<code>y</code> 是否同集合（<code>op = 1</code>），把两者所在集合合并（<code>op = 2</code>）。正解就是最朴素的两个优化叠在一起：</p>
+<ul><li><strong>路径压缩</strong>：<code>find</code> 时把沿途每个点直接挂到代表上，下次一步到位；</li><li><strong>按大小合并</strong>：<code>union</code> 时小集合的根挂到大集合的根上，避免长链。</li></ul>
+<p>这两条一起用，单次均摊 <code>O(α(n))</code>。</p>
+<p><strong>为什么 <code>find</code> 写成迭代</strong>：练习栈帧。递归版在纯链形输入上会随着树高一路压栈，<code>n = 10^6</code> 时直接爆掉；迭代版用显式 <code>stack[]</code> 收集路径，再统一回挂，路径存在堆上，稳。成员数组叫 <code>stack</code>，和 <code>std::stack</code> 撞名，但类成员作用域优先，<code>stack[size++]</code> 解析成成员数组，能编过——读的时候别把它当成容器。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>static int find(int i) {
+    int size = 0;
+    while (i != father[i]) { stack[size++] = i; i = father[i]; }
+    while (size &gt; 0) father[stack[--size]] = i;
+    return i;
+}
+
+static void union_(int x, int y) {   // Java 里叫 union，C++ 是关键字
+    int fx = find(x), fy = find(y);
+    if (fx == fy) return;
+    if (size[fx] &gt;= size[fy]) { father[fy] = fx; size[fx] += size[fy]; }
+    else                      { father[fx] = fy; size[fy] += size[fx]; }
+}</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ol><li><strong>多组输入</strong>：<code>while (cin &gt;&gt; n)</code> 之间必须 <code>build()</code> 重置 <code>father</code>、<code>size</code>，否则上一组的关系会污染这一组。</li><li><strong><code>union</code> 是 C++ 关键字</strong>，函数名改成 <code>union_</code>；同理别把成员命名成 <code>stack</code>、<code>size</code> 后又用标准库同名符号。</li><li><code>n &lt;= 10^6</code>，<code>MAXN = 1000001</code>；三个 <code>int</code> 数组各 4MB，静态区放得下（Java 里 <code>int[10^6]</code> 也是 4MB，没问题）。</li><li>合并前先 <code>find</code>，拿根比较，别拿原下标比。</li></ol>
+<p><strong>自测</strong>（本次已运行，输出取自实跑）：</p>
+<ul><li>输入 <code>4 5</code> / <code>1 1 2</code> / <code>2 1 2</code> / <code>1 1 2</code> / <code>2 3 4</code> / <code>1 3 4</code> → <code>No</code>、<code>Yes</code>、<code>Yes</code></li><li>紧接着第二组 <code>2 1</code> / <code>1 1 2</code> → <code>No</code>：验证多组输入的重置没写漏</li><li>tests 覆盖：300 组 <code>n &lt;= 8</code>、<code>m &lt;= 40</code> 的随机操作，逐条和手写暴力 DSU 对拍；<code>n = 10^6</code> 先做 30 万次合并再抽查 2000 对</li></ul>
+<p><strong>复杂度</strong>：单次操作均摊 <code>O(α(n))</code>，全部操作 <code>O((n + m)·α(n))</code>；空间 <code>O(n)</code>。</p>
+<hr>
+<span id="problem-code02_unionfindluogu" aria-hidden="true"></span><h3 id="p2">二、Code02：并查集模版题（洛谷 P3367）</h3>
+<p>原题：<a href="https://www.luogu.com.cn/problem/P3367">并查集模版题（洛谷 P3367）</a></p>
+<p><strong>关键观察</strong>：和上一题几乎一样，差别在于<strong>输入里 <code>z = 1</code> 是合并、<code>z = 2</code> 是询问</strong>（<code>Y</code>/<code>N</code>），而且这版实现只做路径压缩，不做按秩合并。</p>
+<p><strong>关键一步</strong>：<code>find</code> 递归把沿途点挂到代表上，<code>union_</code> 直接把 <code>x</code> 的根挂到 <code>y</code> 的根上：</p>
+<pre><code>inline static int find(int i) {
+    if (i != father[i]) father[i] = find(father[i]);
+    return i;
+}
+inline static void union_(int x, int y) { father[find(x)] = find(y); }</code></pre>
+<p><strong>为什么这版也够用</strong>：路径压缩本身就能把树压平，<code>n &lt;= 2×10^5</code> 的随机数据实测没压力。但要注意这是「可用的写法」而不是「最优写法」——不按大小合并时，某些构造输入能造出长链，递归 <code>find</code> 会爆栈。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li><strong>递归深度</strong>：纯链形输入（<code>union(1,2), union(2,3), …</code>）会让树高达到 <code>n</code>，<code>find(1)</code> 就要递归 <code>n</code> 层。C++ 默认栈约 1MB、Java 约 512KB，<code>10^5</code> 量级就会崩。这是原实现的固有代价（原作者明确选了递归），本集按原样保留，tests 里把链形压力控制在 5000 深；真上极限数据时把 <code>find</code> 换成上一题的迭代版即可。</li><li><code>z</code> 的含义是反的（<code>1</code> 合并、<code>2</code> 询问），别记成牛客那题的 <code>op = 1</code> 询问。</li><li>询问输出大写 <code>Y</code>/<code>N</code>。</li><li><code>MAXN = 200001</code> 对应 <code>n &lt;= 2×10^5</code>。</li></ol>
+<p><strong>自测</strong>（本次已运行，输出取自实跑）：</p>
+<ul><li>输入 <code>4 5</code> / <code>2 1 2</code> / <code>1 1 2</code> / <code>2 1 3</code> / <code>1 2 3</code> / <code>2 1 3</code> → <code>N</code>、<code>Y</code></li><li>第二组 <code>3 1</code> / <code>2 1 2</code> → <code>N</code></li><li>tests 覆盖：300 组随机对拍；<code>n = 2×10^5</code> 星形合并 + 5000 长链（长链是 <code>find</code> 递归深度测试，不是正确性测试）</li></ul>
+<p><strong>复杂度</strong>：均摊 <code>O(α(n))</code> 每次；空间 <code>O(n)</code>。</p>
+<hr>
+<span id="problem-code03_couplesholdinghands" aria-hidden="true"></span><h3 id="p3">三、Code03：情侣牵手</h3>
+<p>原题：<a href="https://leetcode.cn/problems/couples-holding-hands/">情侣牵手</a></p>
+<p><strong>关键观察</strong>：<code>row</code> 里每两个相邻座位是一对位置，人用 <code>0..n-1</code> 编号，情侣是 <code>(2k, 2k+1)</code>。把「座位对」看成点：第 <code>i</code> 对座位（<code>i</code> 从 0 数）上坐着两个人 <code>row[2i]</code>、<code>row[2i+1]</code>，它们各自属于情侣编号 <code>row[2i]/2</code>、<code>row[2i+1]/2</code>。<strong>把同一张长椅上出现的两个情侣编号 union 起来</strong>——最后每个连通块就是一堆被搅在一起的情侣。</p>
+<p>一个块里有 <code>k</code> 对情侣，至少要 <code>k - 1</code> 次交换才能把每对都凑齐（一次换座位最多让一对情侣归位）。所以总答案 = <code>n/2 - 连通块数</code>。</p>
+<p><strong>关键一步</strong>：每张长椅上的两个情侣编号 <code>union</code> 一次，最后用 <code>n/2 - sets</code> 结算：</p>
+<pre><code>int minSwapsCouples(vector&lt;int&gt;&amp; row) {
+    int m = row.size();
+    build(m / 2);
+    for (int i = 0; i &lt; m; i += 2) union_(row[i] / 2, row[i + 1] / 2);
+    return m / 2 - sets;
+}</code></pre>
+<p><strong>为什么不是每次找该来的人换过去</strong>：贪心当然也能做（从左往右，位置 <code>i</code> 上的人的情侣若在 <code>j</code>，就把 <code>j</code> 换到 <code>i+1</code>），而且能证明最优。并查集版本不是更短，而是换了个视角——「纠缠程度」直接等于集合减少量，将来遇到需要维护块内信息的变种（比如每块人数）更好扩展。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li><code>build(m / 2)</code> 的点数是<strong>座位对数</strong>，不是人数，<code>sets</code> 初值也是 <code>m/2</code>。</li><li>编号用 <code>row[i] / 2</code>，别写成 <code>row[i] % 2</code>。</li><li>每次调用前必须 <code>build</code> 重置 <code>father</code> 和 <code>sets</code>（<code>sets</code> 在 <code>union_</code> 里递减，不重置就漏）。</li><li>答案恒为 <code>&gt;= 0</code>，已排好序时每个块只有一对情侣，<code>sets = n/2</code>，答案 0。</li></ol>
+<p><strong>自测</strong>（本次已运行）：</p>
+<ul><li>已按情侣顺序排好的 60 人 → <code>0</code></li><li>完全逆序的 60 人 → <code>0</code>（逆序时 <code>(2k+1, 2k)</code> 仍在同一张长椅上）</li><li>整体错一位 <code>(i + 1) % 60</code> → <code>29</code></li><li>tests 覆盖：2000 组 <code>1..30</code> 对情侣随机打乱，和「从左找情侣换过来」的贪心对拍</li></ul>
+<p><strong>复杂度</strong>：<code>n/2</code> 次合并，<code>O(n·α(n))</code>；空间 <code>O(n)</code>。</p>
+<hr>
+<span id="problem-code04_similarstringgroups" aria-hidden="true"></span><h3 id="p4">四、Code04：相似字符串组</h3>
+<p>原题：<a href="https://leetcode.cn/problems/similar-string-groups/">相似字符串组</a></p>
+<p><strong>关键观察</strong>：两串「相似」当且仅当它们<strong>恰好有两个位置不同</strong>（或完全相同）。相似关系用并查集合并，最后集合数就是组数。<code>n &lt;= 300</code>，两两比较 <code>O(n²·m)</code> 可以接受，真正的优化点在字符比较的提前退出。</p>
+<p><strong>关键一步</strong>：两两只数「不同位置」的个数，<code>diff</code> 到 3 就提前停，<code>diff</code> 为 0 或 2 才 <code>union</code>：</p>
+<pre><code>int diff = 0;
+for (int k = 0; k &lt; m &amp;&amp; diff &lt; 3; k++) diff += (strs[i][k] != strs[j][k]);
+if (diff == 0 || diff == 2) union_(i, j);</code></pre>
+<p>先判 <code>find(i) != find(j)</code> 再比字符，能省掉大量已经同组的重复比较。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li><strong>相似的定义是「恰好两个位置不同」</strong>，不是「至多两个」。<code>diff == 0</code>（完全相同）也算同组；<code>diff == 1</code> 不可能出现（两串互为排列，差一个字符意味着另一个也必不同，所以只会是偶数），但代码仍按 <code>diff == 2</code> 判，<code>diff == 3</code> 直接提前退出。</li><li>先 <code>union</code> 再比下一对；<code>find</code> 相同的直接跳过，省时间。</li><li><code>MAXN = 301</code>，<code>build(n)</code> 后 <code>sets = n</code>，答案返回 <code>sets</code>。</li></ol>
+<p><strong>自测</strong>（本次已运行）：</p>
+<ul><li>300 个相同串 → <code>1</code>（全部 <code>diff = 0</code> 合并）</li><li>300 个「只差一次交换」的串 → <code>1</code></li><li>300×300 随机打乱后与建图 DFS 数连通块对拍一致</li><li>tests 覆盖：500 组 <code>n &lt;= 8</code>、<code>m = 5</code>、字母表 3 个的随机用例，和 <code>dfs04</code>（建图 DFS 数块）对拍</li></ul>
+<p><strong>复杂度</strong>：比较 <code>O(n²·m)</code>（有 <code>diff &lt; 3</code> 剪枝，实际远小于 <code>300³</code>），合并 <code>O(n²·α(n))</code>；<code>n = 300</code> 时最多 44850 次比较，秒过；空间 <code>O(n)</code>。</p>
+<hr>
+<span id="problem-code05_numberofislands" aria-hidden="true"></span><h3 id="p5">五、Code05：岛屿数量</h3>
+<p>原题：<a href="https://leetcode.cn/problems/number-of-islands/">岛屿数量</a></p>
+<p><strong>关键观察</strong>：把每个 <code>'1'</code> 建成一个集合（<code>sets</code> 自增），<strong>只和左、上两个邻居合并</strong>——每个格子只被处理一次，右侧和下侧邻居会在它自己那一轮处理到，所以不会漏也不会重。最后 <code>sets</code> 就是岛屿数。</p>
+<p><strong>关键一步</strong>：遍历每个 <code>'1'</code>，只在左、上邻居也是 <code>'1'</code> 时调 <code>union_</code>，最后返回 <code>sets</code>：</p>
+<pre><code>for (int i = 0; i &lt; n; i++)
+    for (int j = 0; j &lt; m; j++)
+        if (board[i][j] == '1') {
+            if (j &gt; 0 &amp;&amp; board[i][j - 1] == '1') union_(i, j, i, j - 1);
+            if (i &gt; 0 &amp;&amp; board[i - 1][j] == '1') union_(i, j, i - 1, j);
+        }
+return sets;</code></pre>
+<p><code>union_</code> 本身不判边界、也不判字符，只有「左、上邻居是 <code>'1'</code>」才被调用；<code>build</code> 里只给 <code>'1'</code> 建集合、<code>sets</code> 从 0 数起。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li><strong>只并左、上</strong>：并四个方向会重复计数 <code>sets--</code>，结果偏小。</li><li>边界与字符判断在调用处做（<code>j &gt; 0 &amp;&amp; board[i][j-1] == '1'</code>），<code>union_</code> 里只做合并；漏掉任一个条件都会把水并进陆地。</li><li>一维化下标 <code>index(a, b) = a * cols + b</code>；C++ 实现里局部变量 <code>index</code> 会遮蔽同名成员函数（编译能过但读起来误导），已改名 <code>idx</code>。</li><li><code>MAXSIZE = 100001</code> 按最大格子数开；<code>build</code> 只给 <code>'1'</code> 建集合，<code>sets</code> 初值 0。</li><li>全水返回 0，全陆地返回 1。</li></ol>
+<p><strong>自测</strong>（本次已运行）：</p>
+<ul><li>30×40 全水 → <code>0</code></li><li>300×300 全陆地 → <code>1</code></li><li>棋盘格 → <code>45000</code></li><li>竖条纹（每隔一列陆地）→ <code>150</code></li><li>tests 覆盖：500 组 <code>n, m &lt;= 8</code> 与 BFS 数块对拍</li></ul>
+<p><strong>复杂度</strong>：<code>O(n·m·α(nm))</code>，实际线性；空间 <code>O(n·m)</code>。</p>
+<hr>
+<h3>Java 与 C++ 的差异（只列会影响写错的）</h3>
+<table><thead><tr><th>点</th><th>Java 原实现</th><th>C++ 写法</th><th>影响</th></tr></thead><tbody><tr><td>方法名 <code>union</code></td><td>合法</td><td><strong><code>union</code> 是关键字</strong>，必须改 <code>union_</code></td><td>直接抄会编译失败</td></tr><tr><td>数组</td><td><code>int[] father = new int[MAXN]</code></td><td><code>inline static int father[MAXN]</code></td><td>LeetCode 类里用静态成员，<code>build</code> 重置</td></tr><tr><td>二维格子</td><td><code>char[][] grid</code></td><td><code>vector&lt;vector&lt;char&gt;&gt;&amp;</code></td><td>传参用引用，别拷贝</td></tr><tr><td>成员名冲突</td><td><code>int[] stack</code> 没问题</td><td><code>stack</code> 与 <code>std::stack</code> 同名，靠成员遮蔽</td><td>能编过，但建议改 <code>path</code> 之类</td></tr><tr><td><code>index</code></td><td>方法名 <code>index(a,b)</code></td><td>局部变量 <code>index</code> 遮蔽同名成员函数</td><td>本集 C++ 已改名 <code>idx</code></td></tr><tr><td>递归 <code>find</code></td><td>递归深度受 JVM 栈限制</td><td>受 C++ 栈限制（约 1MB）</td><td>Code02 的链形输入两边都会爆，tests 控深度</td></tr><tr><td>输入</td><td><code>Scanner</code> / <code>BufferedReader</code></td><td><code>cin</code> 关闭同步</td><td>Code01/02 多组输入，关同步后够快</td></tr><tr><td>输出</td><td><code>System.out.println</code></td><td><code>cout &lt;&lt; ... &lt;&lt; '\n'</code></td><td>询问输出 <code>Yes/No</code>（牛客）与 <code>Y/N</code>（洛谷）别混</td></tr></tbody></table>
+<h3>编译、自测与验证记录（点开）</h3>
+<details>
+<summary>编译、自测与验证记录（点开）</summary>
+<p>编译环境：<code>../toolchain/w64devkit/bin/g++.exe</code>（GCC 16.2，<code>-std=c++17 -O2 -Wall</code>），<code>TMP</code> 指向 <code>tmpdir\tmp</code>。</p>
+<pre><code>Code01_UnionFindNowCoder.cpp  exit=0（无警告，可执行）
+Code02_UnionFindLuogu.cpp     exit=0（无警告，可执行）
+Code03_CouplesHoldingHands.cpp  compile-only exit=0（LeetCode 模式，无 main，-c 编译通过）
+Code04_SimilarStringGroups.cpp  compile-only exit=0（同上）
+Code05_NumberOfIslands.cpp      compile-only exit=0（同上）
+tests.cpp                     exit=0（无警告，可执行）</code></pre>
+<p><code>tests.exe</code> 实跑：</p>
+<pre><code>Code01 ok
+Code02 ok
+Code03 ok
+Code04 ok
+Code05 ok
+all pass
+exit=0  1.15s</code></pre>
+<p>main 实跑（输入 → 输出，均为本次真实运行）：</p>
+<pre><code>4 5 / 1 1 2 / 2 1 2 / 1 1 2 / 2 3 4 / 1 3 4   -&gt; No  Yes  Yes
+再跟一组 2 1 / 1 1 2                            -&gt; No
+4 5 / 2 1 2 / 1 1 2 / 2 1 3 / 1 2 3 / 2 1 3     -&gt; N  Y
+再跟一组 3 1 / 2 1 2                            -&gt; N</code></pre>
+<p>结论：五个实现全部编译通过、tests 全绿，无需修改 <code>cpp/</code>。唯一需要留意的固有风险是 Code02 的递归 <code>find</code> 在长链输入上会爆栈（原实现如此，本集未改，tests 已把深度控在 5000）。</p>
+</details>
+</div></div></body></html>

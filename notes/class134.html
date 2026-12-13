@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>134【扩展】高斯消元专题2-解决异或方程组</title><style>:root{--bg:#fff;--fg:#1f2329;--mut:#8a939f;--line:#e4e7ec;--acc:#2f5bea}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f9;color:var(--fg);font:15px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.w{max-width:880px;margin:0 auto;background:var(--bg);padding:30px 34px 70px;min-height:100vh}
+nav{display:flex;gap:16px;font-size:13px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:22px;flex-wrap:wrap}
+nav a{color:var(--acc);text-decoration:none}
+nav a:hover{text-decoration:underline}
+h1{font-size:25px;margin:0 0 8px;line-height:1.4}
+h2{font-size:19px;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:20px 0 8px}
+h4{font-size:15px;margin:16px 0 6px}
+p{margin:8px 0}
+blockquote{margin:12px 0;padding:8px 16px;border-left:3px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:0 8px 8px 0}
+blockquote p{margin:4px 0}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:3px 0}
+code{background:#f1f3f6;border-radius:4px;padding:1px 5px;font-size:13px;font-family:Consolas,"Cascadia Code",monospace}
+pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0;font-size:13px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+th{background:#f8fafc}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--acc)}
+</style><link rel="stylesheet" href="../assets/katex/katex.min.css"></head><body><div class="w"><nav><a href="../路线.html#l134">← 学习路线</a> <a href="class133.html">← 上一集</a> <a href="class135.html">下一集 →</a></nav><div class="content">
+<h2>134【扩展】高斯消元专题2-解决异或方程组</h2>
+<blockquote><p>视频：<a href="https://www.bilibili.com/video/BV1Bb421J7sN">算法讲解134（B站 · 左程云）</a></p></blockquote>
+<blockquote><p><strong>适用范围</strong>：C · ACM 省选 / 金牌 — 高斯消元、线性基，省选和 ACM 才考</p></blockquote>
+<p><strong>本集解决什么</strong>：133 解的是加法方程组，本节把每个方程换成「若干未知数的异或 = 右端」。异或就是 GF(2) 上的加法，而且每个元素自己是自己的逆元（<code>a ^ a = 0</code>），所以消元里那句 <code>mat[j][k] -= mat[i][k] * rate</code> 直接变成 <code>mat[j][k] ^= mat[i][k]</code>，骨架一行都不用改。要练的只有三件事：<strong>建模</strong>（把「选/不选」「奇偶」写成异或）、<strong>解的结构</strong>（主元由自由元决定、自由元互相独立 → <code>2^自由元</code> 种解）、<strong>规模</strong>（变量到 1000 时一行用位图压起来，整行异或从 1000 次降到 32 次）。</p>
+<p>本集三道题（3 个实现 + 1 个演示 + 1 个对拍）：</p>
+<table><thead><tr><th>题</th><th>要输出什么</th><th>分类判据</th></tr></thead><tbody><tr><td>Code01</td><td>子集乘积是完全平方数的选法数（模 1e9+7）</td><td>齐次方程组，答案只靠秩：<code>2^(n-秩) - 1</code></td></tr><tr><td>Code02</td><td>全变成 1 的最少操作次数</td><td>对角全 1 是唯一解，直接数右端；有自由元就枚举自由元求最小</td></tr><tr><td>Code03</td><td>最少用几条记录能定解（k）+ 每只虫的属性</td><td>消元中途主元消失就 <code>Cannot Determine</code></td></tr></tbody></table>
+<p><strong>先学什么</strong>：PPT 第 1 页原话是「前置知识：讲解030 - 异或运算 / 讲解032 - 位图 / 讲解133 - 高斯消元基本过程解析，专题第1节，视频前65分钟的内容，一定要掌握」。专题顺序 PPT 也写死了：<strong>133 加法方程组 → 134 异或方程组（本节）→ 135 同余方程组</strong>，所以 <a href="../notes/class133.html">133 高斯消元专题1</a> 的消元流程是这一节的地基，尤其「主元和自由元的依赖关系」。</p>
+<h3>题目目录</h3>
+<ul><li><a href="#p1">完全平方数（HDU 5833）</a></li><li><a href="#p2">全变成 1 的最少操作次数（P2962）</a></li><li><a href="#p3">外星千足虫（P2447）</a></li></ul>
+<p><strong>文件</strong>：</p>
+<table><thead><tr><th>文件</th><th>原题</th><th>说明</th></tr></thead><tbody><tr><td>Code01_GaussEor.cpp</td><td><a href="https://acm.hdu.edu.cn/showproblem.php?pid=5833">HDU 5833</a></td><td>质因子奇偶 → 303 行异或方程，答案只靠秩</td></tr><tr><td>Code02_MinimumOperations.cpp</td><td><a href="https://www.luogu.com.cn/problem/P2962">P2962</a></td><td>邻接矩阵 + 单位阵；唯一解直接数，多解倒序 dfs</td></tr><tr><td>Code03_AlienInsectLegs.cpp</td><td><a href="https://www.luogu.com.cn/problem/P2447">P2447</a></td><td>位图压行，<code>need</code> 记录用到的最靠后的记录</td></tr><tr><td>ShowDetails.cpp</td><td>—</td><td>课上 4 个方程组的消元快照（无输入）</td></tr><tr><td>tests.cpp</td><td>—</td><td><code>#define NO_MAIN</code> 后 include 全部，暴力 + 独立实现对拍</td></tr></tbody></table>
+<hr>
+<span id="problem-code01_gausseor" aria-hidden="true"></span><h3 id="p1">一、Code01：完全平方数（HDU 5833）</h3>
+<p><strong>关键观察</strong>：乘积是完全平方数 ⟺ <strong>每个质因子的总指数都是偶数</strong>。指数只关心奇偶，就是一个比特。于是「第 i 个数选不选」是 0/1 变量，每个质因子给一条方程：被选中的数里含这个质因子的个数是偶数。这是<strong>齐次</strong>方程组（右端全 0），2000 以内一共 303 个质数，所以是 303 行、n ≤ 300 列。</p>
+<p><strong>关键一步</strong>：建列、消元、数秩。</p>
+<pre><code>// 列 i 是第 i 个数，质因子的指数奇偶翻进 mat[j][i]
+for (int i = 1; i &lt;= n; i++) {
+    long long cur = arr[i];
+    for (int j = 1; j &lt;= cnt &amp;&amp; cur != 0; j++)
+        while (cur % prime[j] == 0) { mat[j][i] ^= 1; cur /= prime[j]; }
+}
+gauss(cnt);                                  // 骨架同 133，只把 `-= *rate` 换成 `^=`
+int main = 0;
+for (int i = 1; i &lt;= cnt; i++) if (mat[i][i] == 1) main++;   // 秩
+return pow2[n - main] - 1;                   // 2^(n-秩) 组解，减去「一个都不选」</code></pre>
+<p>与 133 的模板对照（只差这几个符号）：</p>
+<pre><code>for (int i = 1; i &lt;= n; i++) {
+    for (int j = 1; j &lt;= n; j++) {
+        if (j &lt; i &amp;&amp; mat[j][j] == 1) continue;              // 已定格的主元行不许动
+        if (mat[j][i] == 1) { swap(i, j); break; }          // 找第 i 列的主元
+    }
+    if (mat[i][i] == 1)
+        for (int j = 1; j &lt;= n; j++)
+            if (i != j &amp;&amp; mat[j][i] == 1)
+                for (int k = i; k &lt;= n + 1; k++) mat[j][k] ^= mat[i][k];
+}</code></pre>
+<p><strong>为什么减 1</strong>：齐次方程组有 <code>2^(n-秩)</code> 组解，其中「自由元全取 0」那一组会把所有主元也压成 0，也就是<strong>一个数都没选</strong>；题面要求至少选一个，所以减掉。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>读入上限 1e18：Java 原版必须用 <code>Kattio</code>（<code>StreamTokenizer</code> 会先转 double 丢精度），C++ 直接 <code>cin &gt;&gt; long long</code> 就精确。这是本节最容易踩的输入坑。</li><li><code>while (cur % prime[j] == 0) { mat[j][i] ^= 1; cur /= prime[j]; }</code> 是「指数累加取奇偶」，不是「有一个因子就翻一次」：<code>arr = 8</code> 要翻 3 次（奇偶仍是 1）。</li><li>303 > n ≥ 1，所以一定有自由元，<code>n - 秩 ≥ 1</code>；<code>arr = {1}</code> 时整列全 0、秩 0，答案 <code>2^1 - 1 = 1</code>，也自洽。</li><li><code>mat</code> 至少要 305：303 个质数加 1 列右端。列号超过 n 的列全 0，<code>gauss(303)</code> 跑到那里找不到主元，正好不多算秩。</li><li>多测：<code>compute()</code> 开头把 <code>mat[1..cnt][1..cnt+1]</code> 清零，漏了上一组的残留会直接算错。</li><li>题面保证「质因子不超过 2000」，试除到 2000 以内就够，<code>cur</code> 最后一定是 1。</li></ul>
+<p><strong>自测</strong>（本次已运行）：</p>
+<pre><code>4 / 1 / 4 / 3 / 2 3 6 / 2 / 2 2 / 3 / 2 2 2
+→ Case #1: 1    Case #2: 1    Case #3: 1    Case #4: 3
+1 / 1 / 1
+→ Case #1: 1</code></pre>
+<p>四组依次是 <code>{4}</code>、<code>{2,3,6}</code>、<code>{2,2}</code>、<code>{2,2,2}</code>：<code>{4}</code> 选它本身；<code>{2,3,6}</code> 三个全选（<code>2·3·6 = 36</code>）；<code>{2,2}</code> 两个都选；<code>{2,2,2}</code> 是三个里任取两个，所以 3 种。最后一组 <code>arr = {1}</code> 说明 1 是平方数（不含任何质因子，那一列全 0，纯自由元）。</p>
+<p><strong>复杂度</strong>：分解 O(n·303)；消元 O(303³) ≈ 2.8×10⁷ 次异或；空间 O(303²)，约 370 KB。</p>
+<hr>
+<span id="problem-code02_minimumoperations" aria-hidden="true"></span><h3 id="p2">二、Code02：全变成 1 的最少操作次数（P2962）</h3>
+<p><strong>关键观察</strong>：每个点操作两次等于没操作，所以 <code>x_i ∈ {0,1}</code> 表示「操作奇数次还是偶数次」，答案就是 <code>x</code> 里 1 的最少个数。能改变第 i 个点状态的操作 = 操作它自己 + 操作它的每个邻居，于是每个点一条方程 <code>x_i ^ (⊕_{j~i} x_j) = 1</code>。系数矩阵就是「邻接矩阵 + 单位阵」，右端全 1。</p>
+<p><strong>关键一步</strong>：先判唯一解，多解时倒序 dfs。</p>
+<pre><code>int sign = 1;
+for (int i = 1; i &lt;= n; i++) if (mat[i][i] == 0) { sign = 0; break; }
+if (sign == 1) {
+    ans = 0;
+    for (int i = 1; i &lt;= n; i++) ans += mat[i][n + 1];   // 唯一解：右端就是解向量
+} else {
+    ans = n;                                              // 上界：全操作一遍
+    dfs(n, 0);
+}
+
+void dfs(int i, int num) {
+    if (num &gt;= ans) return;                               // 剪枝（含等号）
+    if (i == 0) { ans = num; return; }
+    if (mat[i][i] == 0) {                                 // 自由元：自己决定
+        op[i] = 0; dfs(i - 1, num);
+        op[i] = 1; dfs(i - 1, num + 1);
+    } else {                                              // 主元：由更大的自由元决定
+        int cur = mat[i][n + 1];
+        for (int j = i + 1; j &lt;= n; j++) if (mat[i][j] == 1) cur ^= op[j];
+        dfs(i - 1, num + cur);
+    }
+}</code></pre>
+<p><strong>为什么必须倒序</strong>：消元是从左往右做的，主元 i 所在行只可能在<strong>编号比 i 大</strong>的列上还有 1（编号小的列要么成了主元列、要么已经清空），而剩下有 1 的列都是自由元。所以从 n 开始往下走，影响当前主元的自由元都已经定好值。这条不变量是整套 dfs 的地基，也是 133 讲的「主元 / 自由元依赖关系」。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li><code>prepare()</code> 里三件事缺一不可：<code>mat[i][i] = 1</code>（操作自己也算）、<code>mat[i][n+1] = 1</code>（目标全 1）、读边时 <code>mat[u][v] = mat[v][u] = 1</code>。</li><li>唯一解分支的 <code>ans</code> 要显式置 0 再累加；多解分支的 <code>ans</code> 必须先给 <code>n</code> 当上界。</li><li>剪枝写 <code>num &gt;= ans</code>；写成 <code>&gt;</code> 只是少剪一点不会错，但 <code>ans</code> 初值给 <code>n</code> 保证「全选」这条合法解一定被搜到。</li><li><code>op[]</code> 不用回溯清零：倒序遍历保证读到的 <code>op[j]</code>（<code>j &gt; i</code>）都已经赋过值。</li><li>本题保证有解，所以不用判「系数全 0、右端为 1」的矛盾行；tests 里的随机图会跳过无解情形。</li><li>题面保证无自环、无重边，<code>prepare</code> 已经把对角线置 1，读边时只动 <code>u != v</code> 的格子，别把对角覆盖掉。</li></ul>
+<p><strong>自测</strong>（本次已运行）：</p>
+<pre><code>2 1 / 1 2                 → 1     （一条边：操作任一端）
+3 2 / 1 2 / 2 3           → 1     （链：操作中间点）
+3 3 / 1 2 / 2 3 / 1 3     → 1     （三角形：操作任一点）</code></pre>
+<span id="problem-showdetails" aria-hidden="true"></span><h4>课堂演示：异或方程组的消元快照</h4>
+<p><code>ShowDetails</code> 把「主元依赖自由元」的形态直接打出来了：最后一个例子消元后是</p>
+<pre><code>1 0 0 0  1
+0 1 0 0  1
+0 0 1 1  1
+0 0 0 0  0</code></pre>
+<p>即 <code>x1 = x2 = 1</code> 能直接定值，但第三行是 <code>x3 ^ x4 = 1</code>，<code>x3</code> 必须等自由元 <code>x4</code> 定了才知道 —— 正是上面 dfs 里 <code>cur</code> 那三行在干的事。</p>
+<p><strong>复杂度</strong>：建矩阵 O(n² + m)；消元 O(n³)（n ≤ 35，约 4×10⁴）；多解时搜索 O(2^f · n)（f 是自由元个数，本题 f 很小，加剪枝实际很快）；空间 O(n²)。</p>
+<hr>
+<span id="problem-code03_alieninsectlegs" aria-hidden="true"></span><h3 id="p3">三、Code03：外星千足虫（P2447）</h3>
+<p><strong>关键观察</strong>：<code>x_i = 1</code> 表示 i 号是外星虫（奇数腿）。第 e 条记录就是一条方程 <code>⊕_{j ∈ 第 e 条记录} x_j = 该条总腿数的奇偶</code>。n ≤ 1000、m ≤ 2000，行比列多、方程冗余；题目要的是「最少用前 k 条」，也就是「前 k 条组成的方程组的秩第一次达到 n 的那个 k」。逐条加、每加一条求一次秩太慢，所以用位图压行：一行 32 个 <code>long long</code>，整行异或只花 32 次运算。</p>
+<p><strong>关键一步</strong>：位图 + 模板的两处小改。</p>
+<pre><code>const int BIT = 64, MAXN = 2002, MAXM = MAXN / BIT + 1;   // MAXM = 32
+long long mat[MAXN][MAXM];
+// 第 row 行第 col 列 = mat[row][col / 64] 的第 col % 64 位
+
+void gauss(int n) {
+    need = 0;
+    for (int i = 1; i &lt;= n; i++) {
+        for (int j = i; j &lt;= n; j++)
+            if (get(j, i) == 1) { swap(i, j); need = max(need, j); break; }
+        if (get(i, i) == 0) return;              // 定不了，直接停
+        for (int j = 1; j &lt;= n; j++)
+            if (i != j &amp;&amp; get(j, i) == 1) eor(i, j, n + 2);
+    }
+}</code></pre>
+<p>改动①<code>j</code> 从 <code>i</code> 开始扫，所以不需要「跳过已定格行」那行 <code>continue</code>；改动②找不到主元就 <code>return</code>；改动③加 <code>need = max(need, j)</code>。</p>
+<p><strong>为什么 <code>need</code> 就是最小的 k</strong>：按行号从小到大取「还没当过主元、第 i 列为 1」的第一行，等于在记录序列上贪心取极大无关组；线性无关是拟阵，贪心取到的这组基的最大行号，就是「前 k 条第一次秩满 n」的那个 k。tests 用「逐个前缀 2^n 暴力数解」把这一点对拍过。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li><code>MAXM</code> 必须是 32：最大列号 <code>s + 1 = 2001</code>，<code>2001 / 64 = 31</code>，写成 <code>MAXN / 64 = 31</code> 就少一格、直接越界。</li><li>位运算必须写 <code>1LL &lt;&lt; (col % 64)</code>：C++ 的 <code>1L</code> 在 Windows 上是 32 位，<code>1 &lt;&lt; 63</code> 是未定义行为；Java 的 <code>1L</code> 天生 64 位。</li><li><code>eor(i, j, n + 2)</code> 里的 <code>n</code> 是<strong>形参</strong>（实际传的是 <code>s = max(n, m)</code>），传小了会漏掉右端列。列编号从 1 开始，第 0 位永远空着，所以列 <code>1..s+1</code> 要占 <code>s+2</code> 位。</li><li><code>s = max(n, m)</code>：行是记录、列是变量，<code>gauss</code> 按列推进，形参得覆盖所有列；列号超过 n 之后整列全 0，会立刻 <code>return</code>，不会白跑。</li><li>判「能不能确定」扫 <code>i = 1..n</code>（不是 <code>1..s</code>）；本题矛盾和「定不了」都输出 <code>Cannot Determine</code>，所以不用区分。</li><li>位图右移对负数取 <code>&amp; 1</code> 仍然正确：第 63 位右移 63 位得到的就是符号位本身，取最低位就是原来那一位。</li><li>输出字符串一个字符都不能错：<code>Cannot Determine</code>、<code>?y7M#</code>、<code>Earth</code>。</li></ul>
+<p><strong>自测</strong>（本次已运行）：</p>
+<pre><code>3 5 / 011 1 / 110 1 / 101 0 / 111 1 / 010 1
+→ 4 / Earth / ?y7M# / Earth
+2 1 / 01 1
+→ Cannot Determine
+1 1 / 1 1
+→ 1 / ?y7M#</code></pre>
+<p>第一组的推理：方程是 <code>x2^x3=1</code>、<code>x1^x2=1</code>、<code>x1^x3=0</code>、<code>x1^x2^x3=1</code>、<code>x2=1</code>。前 3 条秩只有 2（第三条是前两条的异或），加上第 4 条秩到 3，所以 k = 4；解是 <code>x = (0,1,0)</code>，只有 2 号是外星虫。</p>
+<p><strong>复杂度</strong>：位图消元 O(s³/64)（s = 2000 时约 1.25×10⁸ 次 64 位异或）；空间 O(MAXN × MAXM) ≈ 2002 × 32 × 8B ≈ 512 KB。</p>
+<hr>
+<h3>Java 与 C++ 的差异（只列会影响写错的）</h3>
+<table><thead><tr><th>点</th><th>说明</th></tr></thead><tbody><tr><td>交换两行</td><td>Java 换 <code>int[]</code>/<code>long[]</code> <strong>引用</strong>是 O(1)；C++ 写 <code>std::swap(mat[a], mat[b])</code> 对二维数组的行是<strong>逐元素</strong>搬（Code03 一行 32 个 <code>long long</code>）。结果一样，代价可忽略，但语义不同，别以为也是 O(1)</td></tr><tr><td><code>1L &lt;&lt; x</code></td><td>Java 的 <code>1L</code> 是 64 位；Windows 上 C++ 的 <code>long</code> 是 4 字节，必须写 <code>1LL &lt;&lt; x</code>，<code>1 &lt;&lt; 63</code> 是未定义行为</td></tr><tr><td><code>long</code></td><td>Java 的 <code>long</code> 一律换 <code>long long</code>（Code01 的 <code>arr</code>、Code03 的 <code>mat</code>）</td></tr><tr><td>大整数读入</td><td>Code01 读 1e18，Java 必须用 <code>Kattio</code>（<code>StreamTokenizer</code> 先转 double）；C++ <code>cin &gt;&gt; long long</code> 精确</td></tr><tr><td>静态二维数组</td><td><code>static int[][] mat = new int[MAXN][MAXN]</code> → <code>inline static int mat[MAXN][MAXN]</code>（C++17 免类外定义）</td></tr><tr><td>形参遮蔽成员</td><td><code>gauss(int n)</code> 的 <code>n</code> 遮住成员 <code>n</code>，和 Java 一致；Code03 写 <code>eor(i, j, n + 2)</code> 用的是形参 <code>s</code>，别「顺手」改成成员变量，否则位图少异或一半</td></tr><tr><td>取模乘法</td><td><code>pow2[i-1] * 2</code> 用 <code>(long long)</code> 中间量再取模，改模数时不会踩坑</td></tr><tr><td>输出</td><td>Java 的 <code>printf(&quot;Case #&quot; + t + &quot;:&quot;)</code> 是字符串拼接；C 里必须写 <code>printf(&quot;Case #%d:\n&quot;, t)</code></td></tr><tr><td><code>NO_MAIN</code></td><td>每个 cpp 都有 <code>#ifndef NO_MAIN</code> 包住 main，<code>tests.cpp</code> 用它 include 全部实现</td></tr></tbody></table>
+<details>
+<summary>编译、自测与验证记录（点开）</summary>
+<ul><li>编译：<code>cpp/class134/</code> 下 5 个 cpp 全部用 <code>g++ -std=c++17 -O2 -Wall</code> 单独编译（<code>tests.cpp</code> 另加 <code>-Wl,--stack,268435456</code>），<strong>0 error、0 warning</strong>。</li><li>demo main 本次实跑（<code>Get-Content 输入 | exe</code>）：</li></ul>
+<pre><code>Code01  4 组：{4} / {2,3,6} / {2,2} / {2,2,2}   → 1 / 1 / 1 / 3
+Code01  n=1, arr=1                              → 1
+Code02  n=2 一条边                              → 1
+Code02  n=3 链 / 三角形                          → 1 / 1
+Code03  n=3, m=5 样例                            → 4 / Earth / ?y7M# / Earth
+Code03  2 1 / 01 1                              → Cannot Determine
+Code03  1 1 / 1 1                               → 1 / ?y7M#</code></pre>
+<ul><li><code>ShowDetails</code> 本次实跑（4 组形态全部打印）：</li></ul>
+<pre><code>唯一解例
+1 0 0 0 1
+0 1 0 0 1
+0 0 1 0 0
+0 0 0 1 0
+========================
+矛盾例
+1 0 1 1
+0 1 1 0
+0 0 0 1
+========================
+多解例
+1 0 1 1
+0 1 1 1
+0 0 0 0
+========================
+主元依赖自由元的例子
+1 0 0 0 1
+0 1 0 0 1
+0 0 1 1 1
+0 0 0 0 0</code></pre>
+<ul><li><code>tests.cpp</code> 本次实跑（2.06 s）：</li></ul>
+<pre><code>[Code01] ...
+[Code02] ...
+[Code03] ...
+[ShowDetails] ...
+all pass</code></pre>
+<p>  覆盖：Code01 小数据 <code>2^n</code> 子集暴力 + 秩公式独立实现（随机 n ≤ 12 共 300 组、中规模 30 组、最大 n = 300 共 5 组，另查 2000 内质数恰 303 个、多测是否正确清零）；Code02 <code>2^n</code> 枚举操作集合的暴力 + 标记法独立实现（随机 n ≤ 14 共 400 组、n = 18 共 3 组、n = 35 的 K35「595 条边」/ 无边 / 链环星 / 10 组随机跨验证）；Code03 逐个前缀暴力数解对拍（n ≤ 6 共 400 组）+ 冗余方程 <code>need = 3</code> + 最大数据 n = 1000、m = 2000 与独立实现交叉并把解回代全部 2000 条方程；ShowDetails 课上 4 例 + 300 组随机小方程组的解数（0 / 唯一 / 多解）对拍。</p>
+<ul><li>待核实：HDU 5833 与 P2962、P2447 的题面细节取自原 java 注释，未打开页面逐条核对；Code02 的 dfs 依赖「主元只会被编号更大的自由元影响」这条课上不变量，本文只用 tests 的暴力对拍验证过它，没有形式证明。</li><li>本集的 cpp 实现本次未改动。</li></ul>
+</details>
+</div></div></body></html>

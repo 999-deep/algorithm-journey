@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>133【扩展】高斯消元专题1-解决加法方程组</title><style>:root{--bg:#fff;--fg:#1f2329;--mut:#8a939f;--line:#e4e7ec;--acc:#2f5bea}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f9;color:var(--fg);font:15px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.w{max-width:880px;margin:0 auto;background:var(--bg);padding:30px 34px 70px;min-height:100vh}
+nav{display:flex;gap:16px;font-size:13px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:22px;flex-wrap:wrap}
+nav a{color:var(--acc);text-decoration:none}
+nav a:hover{text-decoration:underline}
+h1{font-size:25px;margin:0 0 8px;line-height:1.4}
+h2{font-size:19px;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:20px 0 8px}
+h4{font-size:15px;margin:16px 0 6px}
+p{margin:8px 0}
+blockquote{margin:12px 0;padding:8px 16px;border-left:3px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:0 8px 8px 0}
+blockquote p{margin:4px 0}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:3px 0}
+code{background:#f1f3f6;border-radius:4px;padding:1px 5px;font-size:13px;font-family:Consolas,"Cascadia Code",monospace}
+pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0;font-size:13px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+th{background:#f8fafc}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--acc)}
+</style><link rel="stylesheet" href="../assets/katex/katex.min.css"></head><body><div class="w"><nav><a href="../路线.html#l133">← 学习路线</a> <a href="class132.html">← 上一集</a> <a href="class134.html">下一集 →</a></nav><div class="content">
+<h2>133【扩展】高斯消元专题1-解决加法方程组</h2>
+<blockquote><p>视频：<a href="https://www.bilibili.com/video/BV1gT421k728">算法讲解133（B站 · 左程云）</a></p></blockquote>
+<blockquote><p><strong>适用范围</strong>：C · ACM 省选 / 金牌 — 高斯消元、线性基，省选和 ACM 才考</p></blockquote>
+<p><strong>本集解决什么</strong>：每个方程都是若干个未知数的加法（线性组合），变量个数和方程个数都是 n。用高斯消元把增广矩阵化成「左边单位阵、右边解向量」，再按主元是否有零、右端是否为零分出<strong>唯一解 / 多解 / 矛盾</strong>三种形态。全套只有两件事要练熟：<strong>列主元</strong>（换行压精度）和<strong>全消元</strong>（一次消掉整列，消完直接读答案，不回代）。</p>
+<p>本集四道题（5 个实现 + 1 个演示 + 1 个对拍）：</p>
+<table><thead><tr><th>题</th><th>要输出什么</th><th>分类判据</th></tr></thead><tbody><tr><td>Code01</td><td>唯一解则逐个输出变量值，否则 <code>No Solution</code></td><td>消元中途主元取到 0 就是「没有唯一解」，直接停</td></tr><tr><td>Code02</td><td><code>-1</code> 矛盾 / <code>0</code> 多解 / 唯一解则逐个输出</td><td>消完再扫对角：零对角 + 非零右端是矛盾，零对角 + 零右端是多解</td></tr><tr><td>Code03</td><td>球心坐标（三位小数）</td><td>两两作差消掉二次项，本来就该有唯一解</td></tr><tr><td>Code04</td><td>最重物品编号或 <code>illegal</code></td><td>枚举删掉哪条称重，恰好一种删除后得到合法方案</td></tr></tbody></table>
+<p><strong>先学什么</strong>：PPT 第 1 页原话是「前置知识：小学阶段学过解三元一次方程」——加减消元、代入消元就够，不需要线代。专题内部顺序是：<strong>133 加法方程组（本节）→ <a href="../notes/class134.html">134 异或方程组</a> → 135 同余方程组</strong>。</p>
+<h3>题目目录</h3>
+<ul><li><a href="#p1">高斯消元模板（判是否有唯一解，P3389）</a></li><li><a href="#p2">高斯消元模板（严格区分矛盾 / 多解 / 唯一解，P2455）</a></li><li><a href="#p3">球形空间的中心点（P4035）</a></li><li><a href="#p4">有一次错误称重求最重物品（P5027）</a></li></ul>
+<p><strong>文件</strong>：</p>
+<table><thead><tr><th>文件</th><th>原题</th><th>说明</th></tr></thead><tbody><tr><td>Code01_GaussAdd.cpp</td><td><a href="https://www.luogu.com.cn/problem/P3389">P3389</a></td><td>判「是否有唯一解」，中途一发现主元为零就返回</td></tr><tr><td>Code02_GaussAdd.cpp</td><td><a href="https://www.luogu.com.cn/problem/P2455">P2455</a></td><td>严格三分，主元选法比 Code01 多一行 <code>continue</code></td></tr><tr><td>Code03_SphereCenter.cpp</td><td><a href="https://www.luogu.com.cn/problem/P4035">P4035</a></td><td>几何建模 + 模板</td></tr><tr><td>Code04_FindMaxWeighing.cpp</td><td><a href="https://www.luogu.com.cn/problem/P5027">P5027</a></td><td>double 版，新数据卡精度已过不了</td></tr><tr><td>Code04_FindMaxWeighing2.cpp</td><td><a href="https://www.luogu.com.cn/problem/P5027">P5027</a></td><td>整数辗转消元版，能过</td></tr><tr><td>ShowDetails.cpp</td><td>—</td><td>课上 10 种矩阵形态的快照打印（无输入）</td></tr><tr><td>tests.cpp</td><td>—</td><td><code>#define NO_MAIN</code> 后 include 全部，独立秩判定 + 完全枚举对拍</td></tr></tbody></table>
+<hr>
+<span id="problem-code01_gaussadd" aria-hidden="true"></span><h3 id="p1">一、Code01：高斯消元模板（P3389，只判有没有唯一解）</h3>
+<p><strong>关键观察</strong>：本题只有两种输出——有唯一解、没有唯一解。于是「什么时候能确定没唯一解」这件事可以在消元过程中<strong>立刻</strong>判定：某一列找不到非零主元，秩就不满，直接返回。不用管剩下的是多解还是矛盾，反正都输出 <code>No Solution</code>。</p>
+<p><strong>关键一步</strong>：每一列做三件事，做完一行就彻底定死：</p>
+<pre><code>int max = i;                                   // 列主元：本列绝对值最大的行
+for (int j = i + 1; j &lt;= n; j++)
+    if (fabs(mat[j][i]) &gt; fabs(mat[max][i])) max = j;
+swap(i, max);
+if (fabs(mat[i][i]) &lt; sml) return 0;           // 主元没了 → 没有唯一解
+double tmp = mat[i][i];
+for (int j = i; j &lt;= n + 1; j++) mat[i][j] /= tmp;   // 主元行归一化
+for (int j = 1; j &lt;= n; j++) {                       // 全消元：其他所有行
+    if (i == j) continue;
+    double rate = mat[j][i] / mat[i][i];
+    for (int k = i; k &lt;= n + 1; k++) mat[j][k] -= mat[i][k] * rate;
+}</code></pre>
+<p>选主元只在 <code>i+1..n</code> 里找就够，因为 <code>1..i-1</code> 行已经被消成单位行，第 i 列本来就是 0。</p>
+<p><strong>为什么用列主元</strong>：单纯按 <code>mat[i][i]</code> 当主元，遇到小主元会把误差放大到整行；换绝对值最大的行上来，除法分母尽量大，误差才压得住。<code>sml = 1e-7</code> 就是「绝对值小于它视作 0」的阈值。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>归一化的范围是 <code>j = i .. n+1</code>，<strong>必须带上增广列</strong>；漏掉它，<code>mat[i][n+1]</code> 就不是解。</li><li>消元范围 <code>k = i .. n+1</code>，不用从 1 开始：第 i 列左边已经是单位阵，改它只会制造误差。</li><li>归一化之后 <code>mat[i][i] == 1</code>，所以 <code>rate</code> 其实等于 <code>mat[j][i]</code>；照着写 <code>/mat[i][i]</code> 更稳，改分母逻辑时不用重推。</li><li><code>max</code> 必须初始化为 <code>i</code>，否则平局时可能取到没初始化的行号。</li><li>输出是每个变量一行、<code>%.2f</code>；负零会打成 <code>-0.00</code>（本题样例不易触发，但对拍时要用绝对值比较）。</li><li>本题的「返回 0」只表示「不是唯一解」，不区分矛盾和多解——需要区分就换 Code02。</li></ul>
+<p><strong>自测</strong>（本次已运行）：</p>
+<pre><code>2 / 1 2 8 / 3 -1 3   → 2.00 / 3.00     （x1=2, x2=3）
+2 / 1 1 3 / 2 2 7    → No Solution     （矛盾：两式左边成比例，右边不是）
+2 / 1 1 3 / 2 2 6    → No Solution     （多解：其实无穷多组）</code></pre>
+<p>第二组和第三组必须都输出 <code>No Solution</code>——这正是「本题不需要区分」的证据。</p>
+<p><strong>复杂度</strong>：时间 O(n³)（n ≤ 100 → 约 10⁶ 次浮点乘加），空间 O(n²)。</p>
+<hr>
+<span id="problem-code02_gaussadd" aria-hidden="true"></span><h3 id="p2">二、Code02：高斯消元模板（P2455，严格区分矛盾 / 多解 / 唯一解）</h3>
+<p><strong>关键观察</strong>：一旦要区分「矛盾」和「多解」，就<strong>不能</strong>在中途返回。必须把整列能消的都消完，让矩阵自己把结论摆出来：</p>
+<ul><li>某行变成 <code>0 = 非0</code> → 矛盾（无解）；</li><li>某行变成 <code>0 = 0</code> → 这一行没提供约束，秩 < n → 多解（自由元存在）；</li><li>每个对角都非零 → 唯一解。</li></ul>
+<p><strong>关键一步——主元选法变了</strong>：与 Code01 相比，找主元的循环多了一行 <code>continue</code>，并且扫的是<strong>全部 n 行</strong>，不是 <code>i+1..n</code>：</p>
+<pre><code>int max = i;
+for (int j = 1; j &lt;= n; j++) {
+    if (j &lt; i &amp;&amp; fabs(mat[j][j]) &gt;= sml) continue;   // 上方已定格的单位行，不许再动
+    if (fabs(mat[j][i]) &gt; fabs(mat[max][i])) max = j;
+}
+swap(i, max);
+if (fabs(mat[i][i]) &gt;= sml) { /* 归一化 + 全消元，同 Code01 */ }</code></pre>
+<p><strong>这行 <code>continue</code> 为什么必要</strong>：全程做的是全消元，前 i-1 行里「对角非零」的那些行已经是单位行，它们在其他列上可能还有非零值，一旦被选成主元行换下来，前面定好的列就被破坏了。而前 i-1 行里「对角为零」的行，是之前某一步主元退化留下的<strong>遗留行</strong>——它还有非零列，必须继续参与候选。所以判据是「上方 + 对角非零」而不是「上方」。<strong>这个等价性依赖全消元</strong>：只有全消元才保证行 j 的第 j 列非零等价于「这一行已定格」。若改成上三角 + 回代，这套判断就不成立。</p>
+<p><strong>关键一步——分类</strong>（gauss 返回后扫一遍）：</p>
+<pre><code>int sign = 1;
+for (int i = 1; i &lt;= n; i++) {
+    if (fabs(mat[i][i]) &lt; sml &amp;&amp; fabs(mat[i][n + 1]) &gt;= sml) { sign = -1; break; }  // 0 = 非0
+    if (fabs(mat[i][i]) &lt; sml) sign = 0;                                            // 0 = 0
+}</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>顺序不能反：同一行先判「零对角 + 非零右端 = 矛盾」，再判「零对角 = 多解」。反了会把矛盾判成多解。</li><li>判出多解时<strong>不能 break</strong>，要继续往后扫：完全可能出现「第 1 行是 0=0、第 3 行是 0=7」的矩阵，答案是 <code>-1</code> 而不是 <code>0</code>。判出矛盾才能 break。</li><li>退化步（主元为 0）时<strong>整行什么都不做</strong>，不归一化、不消元，直接进下一列；这时行 i 的「自己的列」编号已经不是 i 意义上的主元了，所以分类一定要看 <code>mat[i][i]</code> 而不是看「第几个主元」。</li><li>输出格式是 <code>x1=%.2f</code> 一行一个，不是裸数字。</li></ul>
+<p><strong>自测</strong>（本次已运行，与 tests 里 20000 组随机矩阵的独立秩判定对拍一致）：</p>
+<pre><code>2 / 1 1 3 / 2 2 6    → 0          （多解：第 2 行变成 0=0）
+2 / 1 1 3 / 2 2 7    → -1         （矛盾：第 2 行变成 0=1）
+2 / 1 2 8 / 3 -1 3   → x1=2.00 / x2=3.00</code></pre>
+<span id="problem-showdetails" aria-hidden="true"></span><h4>课堂演示：加法方程组的消元快照</h4>
+<p>最该拿来跑的是 <code>ShowDetails</code>（同一套 gauss 的打印版），它把 10 种退化形态全打了一遍。比如「有些主元可以确定值」那组 <code>a+b+c=5</code>、<code>2a+b+c=7</code>、<code>0=0</code>：</p>
+<pre><code>1.00  0.00  0.00  0.00  5.00
+0.00  1.00  1.00  0.00  3.00
+0.00  0.00  0.00  0.00  0.00</code></pre>
+<p>即 <code>a = 5</code>、<code>b + c = 3</code>、<code>c</code> 自由——「主元确定但含自由元」的形态，判多解是对的，但别指望 <code>mat[i][n+1]</code> 全是答案。</p>
+<p><strong>复杂度</strong>：时间 O(n³)（n ≤ 50），空间 O(n²)。</p>
+<hr>
+<span id="problem-code03_spherecenter" aria-hidden="true"></span><h3 id="p3">三、Code03：球形空间的中心点（P4035）</h3>
+<p><strong>关键观察</strong>：球心 <code>c</code> 到每个球面点的距离都等于半径，<code>|p_i - c|² = r²</code> 里带 <code>Σ c_j²</code>，直接列出来是<strong>非线性</strong>的，没法高斯消元。但把相邻两个点的方程相减，<code>|c|²</code> 和 <code>r²</code> 一起消掉，剩下的全是 <code>c</code> 的一次项。</p>
+<p><strong>关键一步</strong>：推导与建矩阵。</p>
+<pre><code>|p_i - c|² = |p_{i+1} - c|²
+⟹ |p_i|² - 2 p_i·c + |c|² = |p_{i+1}|² - 2 p_{i+1}·c + |c|²
+⟹ 2 (p_i - p_{i+1})·c = |p_i|² - |p_{i+1}|²</code></pre>
+<pre><code>for (int i = 1; i &lt;= n; i++)
+    for (int j = 1; j &lt;= n; j++) {
+        mat[i][j]    = 2 * (data[i][j] - data[i + 1][j]);           // 左边系数
+        mat[i][n + 1] += data[i][j] * data[i][j]
+                       - data[i + 1][j] * data[i + 1][j];           // 右边：平方差，逐维累加
+    }</code></pre>
+<p>n+1 个点两两相邻作差，正好得到 n 个方程、n 个未知数（球心 n 个坐标），球心唯一。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>增广列是<strong>累加</strong> <code>+=</code>，所以建矩阵前必须保证 <code>mat[i][n+1]</code> 是 0。本题只跑一组数据、数组全局零初始化，所以代码里没写清零；改成多组数据就必须先 <code>memset</code>。</li><li>n = 1 时「球面」只有两个点（一维空间里到球心等距的两个点），必须取对称的一对；两个点重合会让这一行全零。</li><li>坐标绝对值上限 20000，平方到 4×10⁸，右端累加 n ≤ 10 维到 4×10⁹；double 的 53 位尾数（约 16 位十进制）够用，实测误差在 1e-13 量级，输出三位小数安全。</li><li>输出格式是 <code>%.3f </code>——每个坐标后面带一个空格，最后再换行。</li><li>建完矩阵直接调用与 Code02 相同的 gauss；这道题不需要判多解（题面保证有解），所以 <code>check</code> 都不用写。</li></ul>
+<p><strong>自测</strong>（本次已运行）：</p>
+<pre><code>2 / 6 2 / 1 7 / -4 2   → 1.000 2.000      （球心 (1,2)，半径 5 的三个轴端点）
+1 / 0 / 10             → 5.000            （一维，两点中点）</code></pre>
+<p>tests 里还有一组 3 维手算用例（球心 (1,2,3)、半径 5，取 (6,2,3)、(1,7,3)、(1,2,8)、(1,2,-2)）和 400 组随机 1~10 维「造球 → 反推球心」，本次全过。</p>
+<p><strong>复杂度</strong>：时间 O(n³)（n ≤ 10，可忽略），空间 O(n²)。</p>
+<hr>
+<span id="problem-code04_findmaxweighing" aria-hidden="true"></span><h3 id="p4">四、Code04：有一次错误称重求最重物品（P5027）</h3>
+<p><strong>题目</strong>：n 个物品，重量都是确定的正整数，最重物品唯一。给 n+1 条称重记录，格式 <code>m 编号… 总重量</code>，其中有且仅有一条是错的，删掉它之后能唯一确定方案。求最重物品编号；数据无效（合法删除方案不是恰好一种）输出 <code>illegal</code>。</p>
+<p><strong>关键观察</strong>：错几条是已知的——<strong>恰好一条</strong>，且总数只有 n+1 条。于是「哪一条错」只有 n+1 种可能，直接枚举：删第 k 条，用剩下 n 条解出 n 个重量，再检查这组解是否满足题面的三条定义（正整数、最重唯一）。合法方案恰好一个才算数据有效。</p>
+<p><strong>关键一步</strong>：<code>swapData</code> 把第 k 条挪到末尾，就等价于「删掉第 k 条」，还不必真的拷一份数据：</p>
+<pre><code>for (int k = 1; k &lt;= n + 1; k++) {
+    swapData(k, n + 1);                        // 第 k 条 → 末尾，前 n 行就是「删掉 k 之后」的方程组
+    for (int i = 1; i &lt;= n; i++)
+        for (int j = 1; j &lt;= n + 1; j++) mat[i][j] = data[i][j];
+    swapData(k, n + 1);                        // 换回去，下一次才能接着用
+    int cur = check();
+    if (cur != 0) { times++; ans = cur; }      // cur 非 0 就是「删 k 之后的最重物品」
+}
+if (times != 1) printf(&quot;illegal\n&quot;);
+else            printf(&quot;%d\n&quot;, ans);</code></pre>
+<p><code>check()</code> 四道关卡，任何一道不过都返回 0：</p>
+<pre><code>gauss(n);
+if (mat[i][i] == 0) return 0;                                  // ① 定不出唯一解（含矛盾）
+if (mat[i][n+1] &lt;= 0 || mat[i][n+1] != (int) mat[i][n+1]) return 0;  // ② 必须是正整数
+if (max 出现次数 &gt; 1) return 0;                                 // ③ 最重必须唯一</code></pre>
+<p><strong>为什么不用单独判矛盾</strong>：矛盾时消元结果必然出现「对角为 0」，第 ① 关就拦下了；第 ① 关同样拦下多解。对本题而言「矛盾」和「多解」都不是合法方案，不需要分开。</p>
+<p><strong>整数版（Code04_FindMaxWeighing2）改了什么</strong>：题目后来加了数据，double 版会因 <code>mat[i][n+1] != (int)mat[i][n+1]</code> 的舍入误差判错。整数版把 <code>double</code> 换 <code>long long</code>，<strong>不做除法归一化</strong>（整数除法会截断），改用辗转相除式消元，只消成上三角后回代：</p>
+<pre><code>for (int j = i + 1; j &lt;= n; j++)
+    while (mat[j][i] != 0) {                    // 反复「相减 + 换行」，像 gcd
+        long long rate = mat[i][i] / mat[j][i];
+        if (rate != 0)
+            for (int k = i; k &lt;= n + 1; k++) mat[i][k] -= mat[j][k] * rate;
+        swap(i, j);
+    }</code></pre>
+<p>第 i 列两个数 <code>a</code>、<code>b</code> 相减再交换，就变成 <code>b</code>、<code>a % b</code>——和辗转相除完全同构，最终下方元素归零，且中间量不爆炸（每次都减掉恰好 <code>rate</code> 倍，不会像普通整数消元那样越乘越大）。回代时用 <code>%</code> 判断能否整除，整数性就精确了。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li><code>Double.MIN_VALUE</code> 是<strong>最小正数</strong> 4.9e-324，不是「负的最大值」。原版用它当初始最大值（物品重量都是正数，所以能用），C++ 对应写 <code>numeric_limits&lt;double&gt;::min()</code>；写成 <code>-DBL_MAX</code> 也对，但语义要写清，别照抄字面意思。</li><li><code>swapData(k, n+1)</code> 之后必须再 swap 回来，漏了就让下一轮枚举拿到错行。</li><li><code>mat</code> 每轮都要整体重拷：gauss 会就地改 <code>mat</code>。</li><li>题面约束 <code>1 ≤ m ≤ n</code>，但代码里 <code>m</code> 是「本次称重涉及的物品数」，和「方程个数 n」不是一个东西，读题时别混。</li><li>输出常量是 <code>illegal</code>（小写），不是 <code>No Solution</code>。</li><li>枚举 n+1 次、每次 O(n³)，总 O(n⁴)，n ≤ 100 时约 10⁸ 量级，本题实测能过。</li></ul>
+<p><strong>自测</strong>（本次已运行，两版一致）：</p>
+<pre><code>3 / 1 3 4 / 1 1 1 / 1 2 2 / 3 1 2 3 3   → 3       （真值 w=(1,2,4)，第 4 条错）
+2 / 1 1 3 / 1 2 5 / 2 1 2 7             → illegal （删第 1 条得 w=(2,5)、删第 3 条得 w=(3,5)，都合法 → 不唯一）</code></pre>
+<p>第一组的推理：删掉第 4 条后 w3=4、w1=1、w2=2，合法且最重唯一（3 号）；删其它任何一条都会推出非正整数或并列最大，所以恰好一种 → 输出 3。tests 里还有「重量向量完全枚举」的暴力对拍（小规模 300 例）和 n=100 手工构造用例。</p>
+<p><strong>复杂度</strong>：枚举 O(n) 次、每次 gauss O(n³)，总 O(n⁴)；空间 O(n²)。</p>
+<hr>
+<h3>Java 与 C++ 的差异（只列会影响写错的）</h3>
+<table><thead><tr><th>点</th><th>说明</th></tr></thead><tbody><tr><td>交换两行</td><td>Java 换 <code>double[]</code> <strong>引用</strong>是 O(1)；C++ 用 <code>std::swap(mat[a], mat[b])</code>，对 <code>double[MAXN]</code> 是<strong>逐元素</strong>搬（长度是编译期常量，编译器会内联成循环）。两版结果一样，但别以为 C++ 也是 O(1)</td></tr><tr><td>静态二维数组</td><td><code>public static double[][] mat = new double[MAXN][MAXN]</code> → <code>inline static double mat[MAXN][MAXN]</code></td></tr><tr><td><code>Math.abs</code></td><td><code>double</code> 用 <code>fabs</code>；<code>long long</code> 用 <code>abs</code>（<code>&lt;bits/stdc++.h&gt;</code> 带 <code>std::abs(long long)</code> 重载），别用 <code>fabs</code> 对整数</td></tr><tr><td><code>Double.MIN_VALUE</code></td><td>语义是「最小正数」，不是负最大值；C++ 写 <code>numeric_limits&lt;double&gt;::min()</code>，注释写明</td></tr><tr><td><code>long</code></td><td>Windows/mingw 的 <code>long</code> 是 4 字节，Java 的 <code>long</code> 一律换 <code>long long</code>（Code04b 的 <code>mat</code>）</td></tr><tr><td>输入</td><td><code>StreamTokenizer</code>/<code>BufferedReader</code> → <code>scanf</code> 或 <code>cin</code>；Code04b 的 <code>FastReader</code> 用 <code>FILE*</code> + <code>fread</code> 手写</td></tr><tr><td>输出</td><td>Java 的 <code>printf(&quot;x&quot; + i + &quot;=%.2f\n&quot;)</code> 是字符串拼接；C 里必须写 <code>printf(&quot;x%d=%.2f\n&quot;, i, ...)</code></td></tr><tr><td>类名当命名空间</td><td>所有静态成员都要写 <code>Code01_GaussAdd::mat</code>；<code>using namespace</code> 之后 <code>n</code> 与成员 <code>n</code> 同名，别用全局变量顶替</td></tr><tr><td><code>NO_MAIN</code></td><td>每个 cpp 都有 <code>#ifndef NO_MAIN</code> 包住 main，<code>tests.cpp</code> 用它 include 全部文件</td></tr></tbody></table>
+<details>
+<summary>编译、自测与验证记录（点开）</summary>
+<ul><li>编译：<code>cpp/class133/</code> 下 7 个 cpp 全部用 <code>g++ -std=c++17 -O2 -Wall</code> 单独编译（<code>tests.cpp</code> 另加 <code>-Wl,--stack,268435456</code>），<strong>0 error、0 warning</strong>。</li><li>demo main 本次实跑（<code>Get-Content 输入 | exe</code>）：</li></ul>
+<pre><code>Code01  唯一解 2 / 1 2 8 / 3 -1 3  → 2.00 / 3.00
+Code01  矛盾   2 / 1 1 3 / 2 2 7   → No Solution
+Code01  多解   2 / 1 1 3 / 2 2 6   → No Solution
+Code02  唯一解                       → x1=2.00 / x2=3.00
+Code02  矛盾                         → -1
+Code02  多解                         → 0
+Code03  n=2 (6,2)(1,7)(-4,2)        → 1.000 2.000
+Code03  n=1 (0)(10)                 → 5.000
+Code04  n=3 真值 (1,2,4) 第4条错     → 3         （double 版与整数版一致）
+Code04  n=2 两条删除都合法           → illegal   （两版一致）</code></pre>
+<ul><li><code>ShowDetails</code> 本次实跑（10 组形态全部打印，摘录前两组）：</li></ul>
+<pre><code>唯一解
+1.00  0.00  0.00  4.00
+0.00  1.00  0.00  3.00
+0.00  0.00  1.00  1.00
+========================
+矛盾
+1.00  1.00  3.50
+0.00  0.00  -0.50
+========================
+多解
+1.00  1.00  3.00
+0.00  0.00  0.00
+========================</code></pre>
+<ul><li><code>tests.cpp</code> 本次实跑（0.40 s）：</li></ul>
+<pre><code>class133 tests start
+  Code01  n=100 用时 0.59 ms，最大误差 1.599e-14
+  Code04  枚举暴力对拍通过 72 例（唯一解 72，illegal 0，多解/退化跳过 228，double 版因精度丢解 47 例）
+  Code04  中规模对拍 115 例通过（double 版与精确解不同 105 例，属已知精度局限）
+  Code04  n=100 整数版用时 1.91 ms（times=1 ans=100，期望 1/100）
+  Code04  n=100 double版用时 30.51 ms（times=1 ans=100，仅查范围）
+checks = 25602
+all pass</code></pre>
+<p>  覆盖：Code01 随机唯一解 2000 组（n=1..6）+ 独立秩判定对拍 + n=100 误差；Code02 随机小整数方程组 20000 组与独立秩判定对拍（n=1..5）+ 2000 组对角占优验解 + 4 个人工用例（多解 / 矛盾 / 自由元 + 可定主元 / 全零系数非零右端）；Code03 3 维手算 + 400 组 1~10 维随机造球反推；Code04 完全枚举重量向量对拍 300 例 + 中规模 115 例 + n=100 手工构造。</p>
+<ul><li>待核实：P5027 的题面补充数据「卡 double 精度」只在原 java 注释里说明，未打开洛谷页面核对；<code>Double.MIN_VALUE</code> 用法已按语义在 C++ 里改写（<code>numeric_limits&lt;double&gt;::min()</code>），与 Java 行为一致。</li><li>本集的 cpp 实现本次未改动。</li></ul>
+</details>
+</div></div></body></html>

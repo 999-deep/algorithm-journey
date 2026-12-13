@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>129【扩展】动态规划优化专题3-倍增优化</title><style>:root{--bg:#fff;--fg:#1f2329;--mut:#8a939f;--line:#e4e7ec;--acc:#2f5bea}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f9;color:var(--fg);font:15px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.w{max-width:880px;margin:0 auto;background:var(--bg);padding:30px 34px 70px;min-height:100vh}
+nav{display:flex;gap:16px;font-size:13px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:22px;flex-wrap:wrap}
+nav a{color:var(--acc);text-decoration:none}
+nav a:hover{text-decoration:underline}
+h1{font-size:25px;margin:0 0 8px;line-height:1.4}
+h2{font-size:19px;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:20px 0 8px}
+h4{font-size:15px;margin:16px 0 6px}
+p{margin:8px 0}
+blockquote{margin:12px 0;padding:8px 16px;border-left:3px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:0 8px 8px 0}
+blockquote p{margin:4px 0}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:3px 0}
+code{background:#f1f3f6;border-radius:4px;padding:1px 5px;font-size:13px;font-family:Consolas,"Cascadia Code",monospace}
+pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0;font-size:13px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+th{background:#f8fafc}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--acc)}
+</style><link rel="stylesheet" href="../assets/katex/katex.min.css"></head><body><div class="w"><nav><a href="../路线.html#l129">← 学习路线</a> <a href="class128.html">← 上一集</a> <a href="class130.html">下一集 →</a></nav><div class="content">
+<h2>129【扩展】动态规划优化专题3-倍增优化</h2>
+<blockquote><p>视频：<a href="https://www.bilibili.com/video/BV1Z6421f7jN">算法讲解129（B站 · 左程云）</a></p></blockquote>
+<blockquote><p><strong>适用范围</strong>：C · ACM 省选 / 金牌 — 轮廓线 DP、三进制状压、高斯消元、线性基，省选和 ACM 才考</p></blockquote>
+<p><strong>本集解决什么</strong>：把「一次走一步」的结果预计算成 <code>2^p</code> 步的表，让「最多能走多少 / 最少几步」这类问题从 <code>O(答案)</code> 降到 <code>O(log 答案)</code>。本集五道题只有 Code01 不是倍增（它是有序前缀上二分找前驱），Code04 是 Code05 的 near 表，Code02/03/05 才是同一套「<code>p=0</code> 手算 + <code>2^p = 2^(p-1) + 2^(p-1)</code> 合并 + 高位往低位贪心」的三板斧。</p>
+<p><strong>先学什么</strong>：PPT 第 1 页原话是「前置知识：讲解065 - Floyd算法，本节课题目2需要；讲解066 ~ 讲解088 - 【必备】阶段动态规划专题，整个专题都需要；讲解117 - 倍增算法和ST表，本节课需要」。对应 <a href="../notes/class065.html">065 A星、Floyd、Bellman-Ford与SPFA</a>、<a href="../notes/class117.html">117 倍增算法和ST表</a>，以及 <a href="../notes/class066.html">066 从递归入手一维动态规划</a> ~ <a href="../notes/class088.html">088 动态规划专题总结与预告</a> 这一整段。本专题顺序：127 优化尝试与状态设计-上、128 下、<strong>129 倍增（本节）</strong>、130 单调队列/栈、131 树状数组/线段树、132 预处理数组。</p>
+<h3>题目目录</h3>
+<ul><li><a href="#p1">LeetCode 1751 参加会议 II（排序 + 二分 + dp）</a></li><li><a href="#p2">P1613 跑路（布尔倍增 + Floyd）</a></li><li><a href="#p3">LeetCode 466 统计重复个数（倍增 + 二进制贪心）</a></li><li><a href="#p4">寻找最近和次近（有序表 / 双向链表，两版）</a></li><li><a href="#p5">P1081 开车旅行（near 表 + 倍增）</a></li></ul>
+<p><strong>文件</strong></p>
+<table><thead><tr><th>文件</th><th>原题</th><th>模式</th></tr></thead><tbody><tr><td>Code01_MaximumNumberOfEvents.cpp</td><td><a href="https://leetcode.cn/problems/maximum-number-of-events-that-can-be-attended-ii/">LeetCode 1751</a></td><td>LeetCode 接口；本地 main 读 <code>n k</code> + n 行 <code>s e v</code></td></tr><tr><td>Code02_RanAway.cpp</td><td><a href="https://www.luogu.com.cn/problem/P1613">P1613</a></td><td>ACM</td></tr><tr><td>Code03_CountRepetitions.cpp</td><td><a href="https://leetcode.cn/problems/count-the-repetitions/">LeetCode 466</a></td><td>LeetCode 接口；本地 main 读 <code>s1 a s2 b</code></td></tr><tr><td>Code04_FindNear.cpp</td><td>无（双解法 + 对数器）</td><td>main 就是 n=100 的 10000 轮对数器</td></tr><tr><td>Code05_RoadTrip.cpp</td><td><a href="https://www.luogu.com.cn/problem/P1081">P1081</a></td><td>ACM</td></tr><tr><td>tests.cpp</td><td>—</td><td><code>#define NO_MAIN</code> 后 include 全部，五题各自对拍</td></tr></tbody></table>
+<hr>
+<span id="problem-code01_maximumnumberofevents" aria-hidden="true"></span><h3 id="p1">一、Code01：LeetCode 1751 参加会议 II</h3>
+<p><strong>题目</strong>：<code>n</code> 个会议各带 <code>(开始, 结束, 收益)</code>，同一时间只能参加一个且必须完整参加完，<strong>结束日算在会议内</strong>（<code>end == start</code> 冲突），最多参加 <code>k</code> 个，求最大收益。<code>1 ≤ n*k ≤ 10^6</code>，时间到 <code>10^9</code>，收益到 <code>10^6</code>。</p>
+<p><strong>关键观察</strong>：按结束时间升序排完，<code>0..i</code> 就成了「结束时间不超过第 i 个会议」的前缀；能接在第 i 个会议前面的，一定是「结束时间 < <code>events[i][0]</code>」的那段前缀的最右一个，二分即可定位。于是 dp 只需要额外一维「用掉几个名额」。</p>
+<p><strong>关键一步</strong>：转移只有两支，接或不接。</p>
+<pre><code>pre = find(events, i - 1, events[i][0]);       // 0..i-1 里最后一个 end &lt; start
+dp[i][j] = max(dp[i - 1][j],                    // 不选 i
+               (pre == -1 ? 0 : dp[pre][j - 1]) + events[i][2]);  // 选 i</code></pre>
+<p><code>find</code> 找的是 <code>events[mid][1] &lt; s</code>（严格小于）的最右位置，不存在返回 <code>-1</code>；<code>pre &lt; i</code> 保证 <code>dp[pre][j-1]</code> 已经是最终值，所以外层 <code>i</code>、内层 <code>j</code> 的顺序是安全的。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li><code>find</code> 里写 <code>&lt;=</code> 就把「结束 == 开始」的会议接上了，与题意冲突（用下面的自测 2 能抓出来）。</li><li><code>dp[0][j]</code>（<code>j ≥ 1</code>）要单独初始化成 <code>events[0][2]</code>，否则 <code>i = 1</code> 时读 <code>dp[0][j-1]</code> 全是 0。</li><li><code>find</code> 的上界传 <code>i - 1</code> 而不是 <code>n - 1</code>：只有排在前面的会议才可能接上，且这样 <code>pre &lt; i</code> 恒成立。</li><li><code>dp</code> 值上界 <code>min(n,k) × 10^6</code>，由 <code>n*k ≤ 10^6</code> 得 <code>min(n,k) ≤ 1000</code>，所以最大 <code>10^9</code>，<code>int</code> 装得下。</li></ol>
+<p><strong>自测</strong>：</p>
+<ol><li>LeetCode 样例 <code>3 2 / (1,2,4) (3,4,3) (2,3,1)</code> 应输出 <code>7</code>（本次已运行）。</li><li>专抓「<code>&lt;=</code> 与 <code>&lt;</code>」：<code>2 2 / (1,5,10) (5,6,10)</code> 应输出 <code>10</code>（本次已运行）。两个会议 <code>5</code> 和 <code>5</code> 相撞只能选一个；写成 <code>&lt;=</code> 会接上，输出 <code>20</code>。</li></ol>
+<p><strong>复杂度</strong>：排序 <code>O(n log n)</code>，每个 <code>i</code> 一次二分，内层 <code>k</code>，总 <code>O(n log n + n·k)</code>；空间 <code>O(n·k)</code>，最大 <code>10^6</code> 个 <code>int</code>。</p>
+<hr>
+<span id="problem-code02_ranaway" aria-hidden="true"></span><h3 id="p2">二、Code02：P1613 跑路</h3>
+<p><strong>题目</strong>：<code>n</code> 个点、<code>m</code> 条<strong>有向</strong>边，边长 1 公里。跑路器每秒可直接移动 <code>2^k</code> 公里（<code>k</code> 每秒随便定），保证 1 到 n 可达，求最少几秒。<code>2 ≤ n ≤ 50</code>，<code>m ≤ 10^4</code>。</p>
+<p><strong>关键观察</strong>：把「公里」翻译成「边数」——一秒走 <code>2^k</code> 公里，就是沿有向边连续走<strong>恰好</strong> <code>2^k</code> 步。于是 <code>i</code> 到 <code>j</code> 一秒可达 ⟺ 存在 <code>p</code> 使「长度恰为 <code>2^p</code> 的路径存在」。这一句翻译把几何题变成了布尔可达性 + 最短路。</p>
+<p><strong>关键一步</strong>：布尔矩阵的倍增，以及「能一秒到就把时间记成 1」。</p>
+<pre><code>for (int p = 1; p &lt;= MAXP; p++)
+  for (int jump = 1; jump &lt;= n; jump++)
+    for (int i = 1; i &lt;= n; i++)
+      for (int j = 1; j &lt;= n; j++)
+        if (st[i][jump][p-1] &amp;&amp; st[jump][j][p-1]) { st[i][j][p] = true; time_[i][j] = 1; }</code></pre>
+<p>之后 <code>time_</code> 上跑一遍 Floyd（<code>time_[i][j] = min(time_[i][j], time_[i][jump] + time_[jump][j])</code>）就是答案；<code>time_[1][n] == 1</code> 时跳过 Floyd 是常数优化，不影响正确性。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li><code>p</code> 必须放最外层：<code>st[..][p]</code> 只依赖 <code>p-1</code> 层，顺序对了就不会读到本层半成品。</li><li>多组/多次调用要整表清零。<code>build()</code> 只清 <code>p = 0</code> 层，<code>p ≥ 1</code> 靠静态零初始化；<code>tests.cpp</code> 每次调用前 <code>memset</code> 整个 <code>st</code>。</li><li><code>NA = INT_MAX</code> 做无穷时必须<strong>先判 <code>!= NA</code> 再相加</strong>，否则有符号溢出是 UB。</li><li>有向边，别当无向图加两次；自环是有用的（见自测 1）。</li><li><code>MAXP = 64</code> 对 <code>n ≤ 50</code> 是远远够的：答案最多 49 秒，表中多出来的高层全是「走不到」。</li></ol>
+<p><strong>自测</strong>：</p>
+<ol><li>洛谷样例 <code>4 4 / 1 1 / 1 2 / 2 3 / 3 4</code> 应输出 <code>1</code>（本次已运行）。<strong>这条专抓「忘记自环也能当跳板」</strong>：靠 <code>1→1</code> 空转一步，<code>1→1→2→3→4</code> 恰好 4 = <code>2^2</code> 步，一秒到；漏掉自环这条路径就会输出更大的秒数。</li><li>链 <code>4 3 / 1 2 / 2 3 / 3 4</code> 应输出 <code>2</code>（本次已运行）。抓「只做了倍增忘了 Floyd」：<code>1→2</code> 一秒、<code>2→4</code> 一秒，两秒拼起来；不跑 Floyd 时 <code>time_[1][4]</code> 还是 <code>NA</code>。</li></ol>
+<p><strong>复杂度</strong>：倍增 <code>O(MAXP · n³) ≈ 64 × 1.25×10^5</code>，Floyd <code>O(n³)</code>；空间 <code>st</code> 是 <code>61×61×65</code> 个 <code>bool</code>，约 240 KB。</p>
+<hr>
+<span id="problem-code03_countrepetitions" aria-hidden="true"></span><h3 id="p3">三、Code03：LeetCode 466 统计重复个数</h3>
+<p><strong>题目</strong>：<code>x = s1</code> 拼 <code>a</code> 次，<code>y = s2</code> 拼 <code>b</code> 次；<code>y</code> 再拼 <code>m</code> 次后仍是 <code>x</code> 的子序列，求最大 <code>m</code>。<code>|s1|,|s2| ≤ 100</code>，<code>a,b ≤ 10^6</code>。</p>
+<p><strong>关键观察</strong>：<code>a</code>、<code>b</code> 到 <code>10^6</code>，任何「一圈一圈模拟」的做法都会被卡，必须做到<strong>与 a、b 无关</strong>。办法是：先算「从 <code>s1</code> 的 <code>i</code> 位置出发，匹配一个字符 / 一个 <code>s2</code> 要花多长」，再用倍增把「<code>2^p</code> 个 <code>s2</code>」的表建出来，最后按二进制位贪心塞满 <code>n·a</code> 的预算。</p>
+<p><strong>关键一步</strong>：两个表的构造。</p>
+<p>第一张 <code>next[i][c]</code>（从 <code>i</code> 出发含 <code>i</code>，至少多少长度能找到字符 <code>c</code>）用两遍反向扫描处理绕圈：第一遍先把每个字符的位置记成 <code>i + n</code>（假装都在下一圈），第二遍从右往左把本圈的真实位置覆盖上去。</p>
+<pre><code>for (int i = n-1; i &gt;= 0; i--) right[s1[i]-'a'] = i + n;   // 先假装在下一圈
+for (int i = n-1; i &gt;= 0; i--) {
+    right[s1[i]-'a'] = i;                                  // 本圈真实位置
+    for (int j = 0; j &lt; 26; j++)
+        next[i][j] = right[j] == -1 ? -1 : right[j] - i + 1;
+}</code></pre>
+<p>第二张 <code>st[i][p]</code> = 从 <code>i</code> 出发吃掉 <code>2^p</code> 个 <code>s2</code> 需要的长度，合并时落点要折回一圈：<code>st[i][p] = st[i][p-1] + st[(i + st[i][p-1]) % n][p-1]</code>。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li><code>len += next[cur][c-'a']; cur = (cur + next[cur][c-'a']) % n;</code> 两句用的是<strong>同一个</strong> <code>next[cur][c]</code>，<code>cur</code> 必须先参与第一句再更新，顺序写反就错位。</li><li>贪心判断是 <code>st[start % n][p] + start &lt;= n·a</code>：<code>start</code> 可能远大于 <code>n</code>，查表前必须 <code>% n</code>。</li><li>返回的是 <code>ans / b</code>（<code>ans</code> 是能塞下的 <code>s2</code> 个数），不是 <code>ans</code>。</li><li><code>st</code> 用 <code>long long</code>：最坏 <code>n·a = 10^8</code> 虽在 <code>int</code> 内，但合并式有中间加法，没有理由冒险。</li><li>若 <code>s2</code> 里含 <code>s1</code> 中根本不出现的字符，<code>next[0][c] == -1</code>，直接返回 0；因为该字符在 <code>s1</code> 的任何位置都找不到。</li></ol>
+<p><strong>自测</strong>：</p>
+<ol><li>LeetCode 样例 <code>acb 4 ab 2</code> 应输出 <code>2</code>（本次已运行）：<code>x</code> 里能按序取到 4 个 <code>ab</code>，除以 <code>b = 2</code> 得 2。</li><li><code>acb 1 acb 1</code> 应输出 <code>1</code>（本次已运行）。抓「最后忘除 b」或「<code>next</code> 构造时漏了绕圈」：漏绕圈时 <code>b</code> 位置之后的字符会取不到，答案偏小。</li></ol>
+<p><strong>复杂度</strong>：<code>next</code> 表 <code>O(n + |s2|)</code>，<code>st[..][0]</code> 是 <code>O(|s1|·|s2|)</code>，倍增 <code>O(30·|s1|)</code>，贪心 <code>O(1)</code>。总 <code>O(|s1|·|s2|)</code>，与 <code>a</code>、<code>b</code> 无关——这正是原注释强调的「数据苛刻一点也能过」。</p>
+<hr>
+<span id="problem-code04_findnear" aria-hidden="true"></span><h3 id="p4">四、Code04：寻找最近和次近</h3>
+<p><strong>题目</strong>：<code>arr</code>（下标 1~n，<strong>无重复值</strong>）。对每个 <code>i</code> <strong>只看右侧</strong>，差值绝对值越小越近，距离相同则数值小的更近；求第一近、第二近的位置和距离（<code>to1/dist1/to2/dist2</code>，0 表示不存在）。无公开原题，文件里两个实现 + 对数器互拍。</p>
+<p><strong>关键观察</strong>：把「右侧的点」按值排成一条有序链，设 x 在链中的邻居是 <code>... L2 L1 | x | R1 R2 ...</code>。不在 <code>{L1,L2,R1,R2}</code> 里的点，到 x 的差必然同时大于 <code>L1</code> 或 <code>R1</code>，而第一近、第二近只有两个名额——所以<strong>候选只需要四个</strong>。整题的 <code>O(n log n)</code> 全靠这一条。</p>
+<p><strong>为什么有两版</strong>：两版只是「怎么拿到这四个候选」不同，<code>update</code> 完全共用。</p>
+<ul><li><code>near1</code>：从右往左扫，<code>i</code> 之前先把右侧的点都放进按值排序的表（C++ 用 <code>map&lt;值,下标&gt;</code>），<code>lower_bound</code> 拿到 <code>ceiling</code>（<code>&gt; arr[i]</code>），<code>prev</code> 才是 <code>floor</code>；再各外扩一格得到 <code>p2/p4</code>。</li><li><code>near2</code>：先按值排序串成双向链表（此时链表里是 <code>1..n</code> 全部点），从左往右扫：链表里恰好只剩 <code>i..n</code>，<code>i</code> 的左右邻居就是四个候选；算完 <code>i</code> 立刻从链表里删掉——因为 <code>i+1</code> 不再关心 <code>i</code>。</li></ul>
+<p><strong>关键一步</strong>：<code>update</code> 里有「降级」，新的第一近产生时旧的第一近要落到第二位，不能丢。</p>
+<pre><code>if (to1[i] == 0 || dist &lt; dist1[i] || (dist == dist1[i] &amp;&amp; arr[j] &lt; arr[to1[i]])) {
+    to2[i] = to1[i]; dist2[i] = dist1[i];    // 旧的最近被挤成次近
+    to1[i] = j;      dist1[i] = dist;
+} else if (to2[i] == 0 || dist &lt; dist2[i] || (dist == dist2[i] &amp;&amp; arr[j] &lt; arr[to2[i]])) {
+    to2[i] = j; dist2[i] = dist;
+}</code></pre>
+<p>链表版还有一个顺序要求：先 <code>update</code> 四个候选，再 <code>del(i)</code>。删早了就拿不到自己的邻居。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li><code>to1[i] == 0</code> 必须单独判，不能只比 <code>dist</code>：<code>dist1[i]</code> 初值是 0，直接比会把「不存在」当成「距离 0」。</li><li>平局规则是 <code>(距离相同) → 数值更小</code>，两个条件缺一不可；只比距离会让平局位置的第二近选错。</li><li>链表版要处理哨兵 <code>rank[0][0] = rank[n+1][0] = 0</code>，否则首尾元素的 <code>last/next</code> 读到 0 号垃圾。</li><li><code>near1</code> 的 <code>lower_bound</code> 是<strong>严格大于</strong>的语义（<code>arr[i]</code> 还没入表且无重复值），所以 <code>it</code> 本身就是 ceiling，<code>prev(it)</code> 才是 floor；写成 <code>upper_bound</code> 就错一格。</li><li>无重复值是「候选只有四个」的前提；有重复值时平局会超过两个名额，这个结论不成立。</li></ol>
+<p><strong>自测</strong>：PPT 的例子 <code>arr = 3 5 7 1</code>（本次已运行，临时 harness 直接调两个实现）：</p>
+<pre><code>near1 i=1 to1=4 d1=2 to2=2 d2=2
+near2 i=1 to1=4 d1=2 to2=2 d2=2</code></pre>
+<p><code>i=1</code>（值 3）的第一近是 4 位置（值 1，距离 2）、第二近是 2 位置（值 5，距离 2）——<strong>两个候选距离相同</strong>，靠「数值小优先」才排对。只比距离会把 <code>to1/to2</code> 排反，这条自测就是抓它的。另外 <code>Code04</code> 的 main 是对数器（n=100、v=500、10000 轮 <code>near1</code> vs <code>near2</code>），本次已运行输出「测试开始 / 测试结束」，没有「出错了」。</p>
+<p><strong>复杂度</strong>：<code>near1</code> 是 <code>n</code> 次 <code>map</code> 操作 <code>O(n log n)</code>；<code>near2</code> 是排序 <code>O(n log n)</code> + 线性扫 + <code>O(1)</code> 删点。两版空间都是 <code>O(n)</code>。</p>
+<hr>
+<span id="problem-code05_roadtrip" aria-hidden="true"></span><h3 id="p5">五、Code05：P1081 开车旅行</h3>
+<p><strong>题目</strong>：<code>n</code> 个城市在数轴上（<code>arr</code> 无重复值），近的定义同 Code04。a、b 同车从 <code>s</code> 向右走，<strong>a 先开</strong>，每到一点换人：a 开时去右侧<strong>第二近</strong>，b 开时去右侧<strong>第一近</strong>。总距离超过 <code>x</code> 或轮到的人右侧无点可选就停。问题 1 给定 <code>x0</code>，在 <code>1..n-1</code> 里挑起点使 <code>a距离 / b距离</code> 最小（并列取 <code>arr</code> 值最大），输出起点；问题 2 问 <code>m</code> 组 <code>(s,x)</code> 的 <code>(a,b)</code>。<code>n,m ≤ 10^5</code>，<code>|arr| ≤ 10^9</code>，<code>x ≤ 10^9</code>。</p>
+<p><strong>关键观察</strong>：<code>near()</code> 就是 Code04 的 <code>near2</code>（<code>O(n log n)</code>，<code>n = 10^5</code> 必须这么快）。真正的新东西是：把「a 开一次 + b 开一次」打包成<strong>一轮</strong>，轮与轮之间状态完全同质，于是可以倍增；单步走的话还得在状态里带「现在轮到谁」。</p>
+<p><strong>关键一步</strong>：<code>p = 0</code> 的四行 + 查询末尾补 a 的半步。</p>
+<pre><code>stto[i][0]   = to1[to2[i]];                    // 一轮后的落点
+stdist[i][0] = dist2[i] + dist1[to2[i]];       // 一轮总距离
+sta[i][0]    = dist2[i];                       // 一轮里 a 走的
+stb[i][0]    = dist1[to2[i]];                  // 一轮里 b 走的</code></pre>
+<pre><code>for (int p = MAXP; p &gt;= 0; p--)
+    if (stto[s][p] != 0 &amp;&amp; x &gt;= stdist[s][p]) { x -= stdist[s][p]; a += sta[s][p]; b += stb[s][p]; s = stto[s][p]; }
+if (dist2[s] &lt;= x) a += dist2[s];   // 最后补 a 的半步</code></pre>
+<p>补半步的理由：旅行可能停在「a 还能走、b 走不了」的时刻，这一轮凑不齐，<code>stto</code> 里没有它。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li>距离用 <code>long long</code>。一轮就可能 <code>2×10^9</code>，<code>2^20</code> 轮累到 <code>2×10^15</code>；原 Java 用 <code>int</code>，C++ 版已统一改 <code>long long</code> 并在文件头注明。</li><li><code>travel</code> 的两个条件都要：<code>stto[s][p] != 0</code> 且 <code>x &gt;= stdist[s][p]</code>。少第一个会走到 0 号点，少第二个会超预算。</li><li>末尾只补 a，不补 b，补完就结束。</li><li><code>best</code> 里 <code>b == 0</code> 的比值记为 <code>DBL_MAX</code>，不能写 0，否则「a 走了、b 没走」会被当成最优。</li><li><code>MAXP = 20</code> 够用：轮数不超过 <code>n/2</code> 量级，<code>2^20 &gt; 10^5</code>；数组第二维开 <code>MAXP + 1</code>。</li><li>起点只枚举 <code>1..n-1</code>（题面要求），<code>i = n</code> 没有右侧点。</li></ol>
+<p><strong>自测</strong>：<code>n = 5</code>、<code>arr = 1 3 6 10 15</code>、<code>x0 = 100</code>，查询 <code>(1,100) (2,6) (3,12)</code>，应输出（本次已运行，手算一致）：</p>
+<pre><code>1
+5 4
+0 0
+9 0</code></pre>
+<p>手算：<code>i=1</code> 的 <code>to1=2/to2=3</code>。从 1 出发 a 先去 3（距离 5），b 从 3 去 4（距离 4），a 在 4 无第二近 → <code>5 4</code>，比值 1.25 最小，起点取 1。<code>(2,6)</code> 时 a 要走的 <code>dist2[2] = 7 &gt; 6</code>，一步都走不了 → <code>0 0</code>。<code>(3,12)</code> 时 a 到 5 要 9 且 b 从 5 无点可选 → <code>9 0</code>（<strong>这条专抓「末尾漏补 a 的半步」</strong>，漏了会输出 <code>0 0</code>）。</p>
+<p><strong>复杂度</strong>：<code>near</code> <code>O(n log n)</code>，建表 <code>O(n·MAXP)</code>，每次询问 <code>O(MAXP)</code>；总 <code>O((n + m) log n)</code>。静态数组约 50 MB（三张 <code>long long</code> 表），必须放静态区。</p>
+<hr>
+<h3>Java 与 C++ 的差异（只列会影响写错的）</h3>
+<table><thead><tr><th>点</th><th>说明</th></tr></thead><tbody><tr><td>关键字/同名</td><td><code>delete</code> → <code>del</code>（Code04/05）；<code>time</code> → <code>time_</code>（Code02，撞 <code>&lt;ctime&gt;</code>）；<code>next</code>/<code>rank</code> → <code>next_</code>/<code>rank_</code>（撞迭代器与 <code>std::rank</code>）</td></tr><tr><td>类内大数组</td><td>全部 <code>inline static</code>（C++17），<code>#define NO_MAIN</code> 后 include 不会重复定义；Code05 的 51 MB 必须在静态区</td></tr><tr><td>有序表</td><td>Java <code>TreeSet&lt;int[]&gt;</code> → C++ <code>map&lt;值,下标&gt;</code> + <code>lower_bound/prev/next</code>；值唯一所以 key 不冲突</td></tr><tr><td>排序区间</td><td>Java <code>Arrays.sort(rank, 1, n+1, cmp)</code> 只排 <code>1..n</code> → C++ 先 <code>iota</code> 出下标序列再 <code>sort</code> 回填</td></tr><tr><td>溢出</td><td>Code05 的倍增距离必须 <code>long long</code>；Code01 的 dp 上界 <code>10^9</code>、Code02 秒数 ≤ 50、Code03 长度 ≤ <code>10^8</code> 都还在 <code>int</code> 内（Code03 仍用 <code>long long</code> 保守）</td></tr><tr><td>输入输出</td><td>Code02/05 是 ACM，main 完整保留；Code01/03 原本是 LeetCode 接口，补 <code>#ifndef NO_MAIN</code> 包的本地 main；提交时删 main、结构体改 <code>Solution</code>/<code>Main</code></td></tr><tr><td>递归</td><td>本集无递归，不需要 <code>-Wl,--stack</code></td></tr></tbody></table>
+<details>
+<summary>编译、自测与验证记录（点开）</summary>
+<ul><li>编译：五个实现 + <code>tests.cpp</code> 全部 <code>g++ -std=c++17 -O2 -Wall</code>，0 error、0 warning。</li><li><code>tests.cpp</code> 本次实跑输出 <code>all pass</code>，耗时 0.91 s。分组：Code01 1500 组子集暴力对拍 + n=k=1000 边界 + n=1 边界；Code02 1200 组随机小图对拍（独立实现：布尔矩阵乘方 + BFS）+ n=50、m=10^4 交叉验证；Code03 2000 组真拼字符串暴力对拍 + 全 <code>a</code> 的 <code>a=b=10^6</code> 边界 + 缺字符返回 0；Code04 1500 组 <code>O(n²)</code> 暴力对拍（<code>near1</code>、<code>near2</code> 各自都拍）+ n=10000 边界；Code05 800 组对拍（near 逐位、<code>sta+stb==stdist</code>、<code>travel</code> 对逐步模拟、<code>best</code> 对枚举）+ n=10^5 建表 124 ms。</li><li>demo main 本次实跑：Code01 样例 <code>7</code>、<code>end==start</code> 专门样例 <code>10</code>；Code02 洛谷样例（带自环）<code>1</code>、链 <code>2</code>；Code03 <code>acb 4 ab 2 → 2</code>、<code>acb 1 acb 1 → 1</code>；Code04 PPT 例子 <code>arr=3 5 7 1</code> 两版输出一致（<code>i=1</code> 第一近 4、第二近 2，距离都是 2）；Code05 自造样例输出 <code>1 / 5 4 / 0 0 / 9 0</code>。</li><li>待核实：无原题可对 Code04（旧稿也标「无」）；Code05 只用了自造样例 + 暴力对拍，未逐字比对洛谷题面样例。</li></ul>
+</details>
+</div></div></body></html>

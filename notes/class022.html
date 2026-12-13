@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>022【必备】归并分治</title><style>:root{--bg:#fff;--fg:#1f2329;--mut:#8a939f;--line:#e4e7ec;--acc:#2f5bea}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f9;color:var(--fg);font:15px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.w{max-width:880px;margin:0 auto;background:var(--bg);padding:30px 34px 70px;min-height:100vh}
+nav{display:flex;gap:16px;font-size:13px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:22px;flex-wrap:wrap}
+nav a{color:var(--acc);text-decoration:none}
+nav a:hover{text-decoration:underline}
+h1{font-size:25px;margin:0 0 8px;line-height:1.4}
+h2{font-size:19px;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:20px 0 8px}
+h4{font-size:15px;margin:16px 0 6px}
+p{margin:8px 0}
+blockquote{margin:12px 0;padding:8px 16px;border-left:3px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:0 8px 8px 0}
+blockquote p{margin:4px 0}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:3px 0}
+code{background:#f1f3f6;border-radius:4px;padding:1px 5px;font-size:13px;font-family:Consolas,"Cascadia Code",monospace}
+pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0;font-size:13px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+th{background:#f8fafc}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--acc)}
+</style><link rel="stylesheet" href="../assets/katex/katex.min.css"></head><body><div class="w"><nav><a href="../路线.html#l022">← 学习路线</a> <a href="class021.html">← 上一集</a> <a href="class023.html">下一集 →</a></nav><div class="content">
+<h2>022【必备】归并分治</h2>
+<blockquote><p>视频：<a href="https://www.bilibili.com/video/BV1L14y1B7ef">算法讲解022（B站 · 左程云）</a></p></blockquote>
+<blockquote><p><strong>适用范围</strong>：A · 考研机试 / 蓝桥 B 组省赛 — 语言、链表、栈队列、二叉树、排序、位运算、递归、前缀和一类的基础课，机试和蓝桥 B 组都直接考</p></blockquote>
+<p><strong>本集解决什么</strong>：归并分治不是一种新排序，而是「把统计信息塞进归并那一趟」的组织方式：一个问题拆成左半 + 右半 + 跨左右，而跨左右那部分在「左右各自有序」下能用双指针 <code>O(n)</code> 数完，总复杂度就和归并排序同阶。两题都是数对统计——小和数 <code>arr[i] &lt;= arr[j]</code>（<code>i&lt;j</code>）的对，翻转对数 <code>arr[i] &gt; 2·arr[j]</code>（<code>i&lt;j</code>）的对。</p>
+<p><strong>先学什么</strong>：PPT 第 1 页原话是「前置知识：讲解021-归并排序」，对应 <a href="../notes/class021.html">021 归并排序</a>。本集只用它的两个结论：递归把区间对半分、合并时左右两段各自有序。</p>
+<h3>题目目录</h3>
+<ul><li><a href="#p1">归并分治的判定模板（原理，不对应 Code）</a></li><li><a href="#p2">小和问题（牛客，两版实现）</a></li><li><a href="#p3">翻转对（LeetCode 493）</a></li></ul>
+<p><strong>文件</strong>：Code01_SmallSum1.cpp（Java 原版逻辑）、Code01_SmallSum2.cpp（原文件正文是被注释掉的 C++ 对照版）、Code02_ReversePairs.cpp；对拍在 tests.cpp。</p>
+<hr>
+<h3 id="p1">一、归并分治的判定模板</h3>
+<p><strong>关键观察</strong>：PPT 把这套思想写成四句话，顺序就是可以照抄的判定流程：</p>
+<ol><li>思考一个问题在大范围上的答案，是否等于，左部分的答案 + 右部分的答案 + 跨越左右产生的答案；</li><li>计算「跨越左右产生的答案」时，如果加上左、右各自有序这个设定，会不会获得计算的便利性；</li><li>如果以上两点都成立，那么该问题很可能被归并分治解决（话不说满，因为总有很毒的出题人）；</li><li>求解答案的过程中只需要加入归并排序的过程即可，因为要让左、右各自有序，来获得计算的便利性。</li></ol>
+<p><strong>第 4 句是这一集的全部技术含量</strong>：不需要额外排一次序，要让左右有序，本来就是归并排序在做的事，顺手。</p>
+<p><strong>关键一步</strong>：把「第 2 条成立」翻译成一句能验算的话——<strong>跨左右的部分必须是 <code>O(n)</code>，不能是 <code>O(n²)</code></strong>。归并一层合并 <code>O(n)</code>、共 <code>O(log n)</code> 层，统计搭车仍是 <code>O(n log n)</code>；如果跨左右只能逐个枚举，总代价退化成 <code>O(n² log n)</code>，还不如直接暴力，这条就是「这题该不该这么做」的实操标准。</p>
+<p><strong>两题的对照</strong>（同一副骨架，只换比较函数和统计对象）：</p>
+<table><thead><tr><th></th><th>小和</th><th>翻转对</th></tr></thead><tbody><tr><td>统计对象</td><td><code>arr[i] &lt;= arr[j]</code> 时累加 <code>arr[i]</code></td><td><code>arr[i] &gt; 2·arr[j]</code> 时计数 <code>+1</code></td></tr><tr><td>跨左右怎么扫</td><td>固定右端 <code>j</code>，左半前缀和随身带</td><td>固定左端 <code>i</code>，右半前缀长度直接算</td></tr><tr><td>指针单调的理由</td><td>右半升序 ⇒ 阈值 <code>arr[j]</code> 只增 ⇒ 左指针只右移</td><td>左半升序 ⇒ 阈值 <code>arr[i]</code> 只增 ⇒ 右指针只右移</td></tr></tbody></table>
+<p><strong>边界与易错</strong>（顺序不能换）：统计必须在归并<strong>之前</strong>做。归并一执行，左右两段的身份就没了，「跨左右」这个概念随之消失。这是两题共用的硬约束。</p>
+<p><strong>PPT 补充的三句</strong>（知道边界在哪就行，不展开）：</p>
+<ul><li>这类题往往也能用线段树、树状数组做，复杂度同样最优，这些数据结构在【必备】/【扩展】阶段讲——本集 <code>tests.cpp</code> 里那两份树状数组实现就是这条的实证。</li><li>本节两题都是常规题；归并分治也能解较难的题，比如二维空间里任意两点间的最短距离（最近点对，来自《算法导论》原题），在【挺难】阶段讲。</li><li>还有一个常考分支叫「整块分治」，在【必备】阶段讲。</li></ul>
+<hr>
+<span id="problem-code01_smallsum1" aria-hidden="true"></span><h3 id="p2">二、Code01：小和问题</h3>
+<p><strong>题目</strong>：对每个位置 <code>i</code>，求它左边所有 <code>&lt;= arr[i]</code> 的元素之和，再把这些和全部累加。PPT 例子 <code>s = [1,3,5,2,4,6]</code>：<code>0 + 1 + 4 + 1 + 6 + 15 = 27</code>。</p>
+<p><strong>关键观察</strong>：按位置求和没有任何可拆的结构（第 <code>i</code> 位依赖整段前缀）。但换个说法——左边每个 <code>arr[j] &lt;= arr[i]</code> 的 <code>j</code> 都把自己的值贡献一次，于是</p>
+<pre><code>小和 = Σ over 所有 i &lt; j 且 arr[i] &lt;= arr[j] 的 (i, j) : arr[i]</code></pre>
+<p>这就成了<strong>数对统计</strong>。一对 <code>(i,j)</code> 要么同在左半、要么同在右半、要么跨中点，三者互斥且穷尽——正好接上第 1 条。</p>
+<p><strong>状态与不变量</strong>：<code>smallSum(l, r)</code> 一次交付两件事（原作者注释的原话就是两条）：</p>
+<table><thead><tr><th>项</th><th>含义</th></tr></thead><tbody><tr><td>返回值</td><td><code>[l,r]</code> 内所有 <code>i&lt;j</code> 且 <code>arr[i] &lt;= arr[j]</code> 的 <code>arr[i]</code> 之和</td></tr><tr><td>副作用</td><td>返回时 <code>arr[l..r]</code> 升序</td></tr></tbody></table>
+<p>进入 <code>merge(l, m, r)</code> 前的不变量：<code>arr[l..m]</code>、<code>arr[m+1..r]</code> 各自升序（归纳假设）。这条不变量同时是「统计能双指针」和「归并能写」的前提。</p>
+<p><strong>关键一步</strong>（统计部分，<code>merge</code> 里、归并之前）：</p>
+<pre><code>long long ans = 0, sum = 0;
+int i = l;
+for (int j = m + 1; j &lt;= r; j++) {
+    while (i &lt;= m &amp;&amp; arr[i] &lt;= arr[j]) sum += arr[i++];
+    ans += sum;
+}</code></pre>
+<p>右半升序 ⇒ <code>arr[j]</code> 随 <code>j</code> 只增不减 ⇒ 左半里满足 <code>arr[i] &lt;= arr[j]</code> 的恰好是一段<strong>只增不减的前缀</strong> ⇒ <code>i</code> 只往右走、<code>sum</code> 只加不减，两个指针各走一遍，<code>O(n)</code>。</p>
+<p><strong>为什么有两版文件</strong>：<code>Code01_SmallSum1.java</code> 是正常 Java 实现；<code>Code01_SmallSum2.java</code> 的正文其实是一整段<strong>被注释掉的 C++</strong>（作者用来对照两门语言）。C++ 侧照规范把注释逐字保留，再把同一份代码落成可编译的 <code>struct</code> + <code>main</code>。两版逻辑一字不差，实质差异只有一处：原版 <code>sum</code> 是 <code>int</code>，两版 C++ 都升成了 <code>long long</code>（小规模结果完全一致，大值下才见差别）。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li><strong><code>ans</code> / <code>sum</code> 必须 64 位</strong>。<code>n = 10⁵</code>、元素全 <code>10⁷</code> 时答案是 <code>10⁷ × n(n-1)/2 = 4.99995×10¹⁶</code>，<code>int</code> 必爆；连 <code>sum</code> 自己累加左半都可能超 <code>int</code>（<code>10⁵ × 2³¹</code> 量级）。</li><li><strong><code>sum</code> 要跨 <code>j</code> 保留</strong>。原 Java 把它写在 <code>for</code> 的初始化列表里（<code>for (int j = m+1, i = l, sum = 0; ...)</code>），效果一样；要是图省事写进循环体每轮清零、而 <code>i</code> 却不会回退，先前累加过的左半元素就白丢了。</li><li><strong>比较是 <code>&lt;=</code></strong>，题目定义含等号。写 <code>&lt;</code> 时 <code>[2,2]</code> 会得 0（正确是 2）。</li><li><strong>统计在归并之前</strong>，见上一节的硬约束。</li><li><code>l == r</code> 返回 0（区间内没有数对），单元素天然有序。原版没处理 <code>n = 0</code>，<code>smallSum(0,-1)</code> 会死递归；C++ 的 <code>main</code> 里加了保护，注释已标明是新增的。</li><li><strong>负数照常算</strong>：题目按数值比较，不要求非负。<code>[-5,-5]</code> 的小和是 <code>-5</code>，不是 0。</li></ol>
+<p><strong>自测</strong>（本次三组都已运行，两版输出一致）：</p>
+<ul><li><code>6 / 1 3 5 2 4 6</code> → <code>27</code>。</li><li><code>[1,2,3,4]</code> → <code>10</code>。<strong>专抓 <code>sum</code> 作用域</strong>：跨左右那层 <code>merge([1,2],[3,4])</code> 该贡献 6（<code>j=3</code> 加 3、<code>j=4</code> 再加 3）；若每轮清零 <code>sum</code> 而 <code>i</code> 不回退，<code>j=4</code> 贡献 0，跨左右只剩 3，总数变成 <code>1+3+3=7</code>。</li><li><code>[2,2]</code> → <code>2</code>。专抓 <code>&lt;=</code> 写成 <code>&lt;</code>。</li></ul>
+<p><strong>复杂度</strong>：<code>O(n log n)</code> 时间（与归并排序同阶，PPT 原话「课上解法和归并排序的时间复杂度一样 O(n * logn)」），<code>O(n)</code> 的 <code>help</code> 缓冲 + <code>O(log n)</code> 递归栈。</p>
+<hr>
+<span id="problem-code02_reversepairs" aria-hidden="true"></span><h3 id="p3">三、Code02：翻转对</h3>
+<p><strong>题目</strong>：<code>i &lt; j</code> 且 <code>nums[i] &gt; 2·nums[j]</code> 称一个翻转对，返回总数。LeetCode 493，长度不超过 50000，数字都在 32 位整数范围内（已核对题面）。</p>
+<p><strong>关键观察</strong>：还是数对统计，只是条件从「<code>&lt;=</code> 且求和」换成「<code>&gt; 2×</code> 且计数」。跨左右时<strong>固定左端</strong> <code>i</code>，要数的是右半里满足 <code>2·arr[j] &lt; arr[i]</code> 的 <code>j</code>——右半升序时这是一段<strong>前缀</strong>，个数直接是下标差。</p>
+<p><strong>状态与不变量</strong>：<code>counts(arr,l,r)</code> 返回 <code>[l,r]</code> 内的翻转对数，副作用是返回时 <code>arr[l..r]</code> 升序。不变量与上一题完全相同，所以归并那半段代码可以照抄。</p>
+<p><strong>关键一步</strong>（统计部分）：</p>
+<pre><code>int ans = 0;
+for (int i = l, j = m + 1; i &lt;= m; i++) {
+    while (j &lt;= r &amp;&amp; (long long)arr[i] &gt; (long long)arr[j] * 2) j++;
+    ans += j - m - 1;
+}</code></pre>
+<p>左半升序 ⇒ <code>arr[i]</code> 递增 ⇒ 阈值递增 ⇒ 满足条件的右半前缀只会变长 ⇒ <code>j</code> 单调右移。<code>j</code> 停在第一个<strong>不满足</strong>的位置上，它前面 <code>[m+1, j-1]</code> 全部满足，所以贡献是 <code>j - m - 1</code>：<code>j</code> 一步没动时是 0，<code>j</code> 走到 <code>r+1</code> 时是 <code>r - m</code>。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li><strong><code>2·arr[j]</code> 必须先升位再乘</strong>：<code>(long long)arr[j] * 2</code>。若写成 <code>arr[j] * 2</code>（<code>int</code> 运算），<code>arr[j] = INT_MIN</code> 时 <code>2·INT_MIN</code> 溢出成 0，<code>INT_MIN &gt; 0</code> 为假，整组全 <code>INT_MIN</code> 的数组会返回 0 而不是 <code>n(n-1)/2</code>。题面明说「数字都在 32 位整数范围内」，所以这个用例是合法输入，不是抬杠。</li><li><strong>比较是严格 <code>&gt;</code></strong>：<code>[2,1]</code> 不是翻转对（<code>2 &gt; 2</code> 为假），答案是 0；写成 <code>&gt;=</code> 就会多数。</li><li><strong>返回 <code>int</code> 是「刚好够」，不是「安全」</strong>：<code>n ≤ 50000</code> 时上界 <code>n(n-1)/2 = 1249975000 &lt; 2³¹-1</code>；临界点是 <code>n = 65536</code>（<code>2147450880</code>）仍然安全，<code>n = 65537</code> 就越界了。小和那题必须 <code>long long</code>、这题 <code>int</code> 够用，两题正好相反，容易记混。</li><li><code>MAXN = 50001</code> 只够 <code>n ≤ 50000</code>，测试就是按这个上限压的。</li><li>别对每个 <code>i</code> 重新二分右半（<code>O(n log²n)</code>，也能过但不是本集练的写法）；本写法靠 <code>j</code> 单调拿到 <code>O(n)</code>。</li></ol>
+<p><strong>自测</strong>（本次均已运行）：</p>
+<ul><li><code>[1,3,2,3,1]</code> → <code>2</code>（LeetCode 示例 1）。</li><li><code>[2,1]</code> → <code>0</code>。专抓 <code>&gt;</code> 写成 <code>&gt;=</code>（会得 1）。</li><li><code>[INT_MIN, INT_MIN]</code> → <code>1</code>。专抓 <code>2·arr[j]</code> 的 <code>int</code> 溢出（会得 0）。</li></ul>
+<p><strong>复杂度</strong>：<code>O(n log n)</code> 时间、<code>O(n)</code> 空间（<code>help</code>）+ <code>O(log n)</code> 递归栈。</p>
+<hr>
+<h3>Java 与 C++ 的差异（只列会影响写错的）</h3>
+<table><thead><tr><th>点</th><th>说明</th></tr></thead><tbody><tr><td><code>long</code></td><td>Java 的 <code>long</code> 是 64 位；Windows 上 C++ 的 <code>long</code> 只有 32 位，本集一律写 <code>long long</code></td></tr><tr><td><code>sum</code> 的声明位置</td><td>原 Java 把 <code>sum</code> 塞在 <code>for</code> 初始化列表里（<code>int sum = 0</code>）；C++ 提出来单独声明，否则没法改类型</td></tr><tr><td>强转顺序</td><td><code>(long long)arr[j] * 2</code>（先转再乘）；写成 <code>(long long)(arr[j] * 2)</code> 时 <code>int</code> 乘法已经溢出</td></tr><tr><td>类内静态数组</td><td><code>inline static int arr[MAXN]</code>（C++17），两个 <code>struct</code> 各持一份，同一次编译里互不干扰</td></tr><tr><td>LeetCode 接口</td><td><code>int reversePairs(vector&lt;int&gt;&amp; arr)</code> 必须传引用（要原地排序），提交时 <code>struct</code> 名改 <code>Solution</code></td></tr><tr><td><code>main</code></td><td>用 <code>#ifndef NO_MAIN</code> 包住；<code>tests.cpp</code> 先 <code>#define NO_MAIN</code> 再 include 三个 cpp，否则符号重定义</td></tr><tr><td>输入</td><td>原 <code>StreamTokenizer</code> 读到 <code>TT_EOF</code> → <code>while (cin &gt;&gt; n)</code>；<code>10⁵</code> 级输入要 <code>sync_with_stdio(false)</code></td></tr><tr><td><code>n = 0</code></td><td>原版 <code>smallSum(0,-1)</code> 死递归，C++ <code>main</code> 里补了保护，注释写明是新增</td></tr></tbody></table>
+<details>
+<summary>编译、自测与验证记录（点开）</summary>
+<ul><li>编译：<code>g++ 16.2.0</code>，<code>-std=c++17 -O2 -Wall</code>，三个实现文件与 <code>tests.cpp</code> 全部 0 error、0 warning。</li><li>demo main 本次实跑：<code>Code01_SmallSum1</code> 输入 <code>6 / 1 3 5 2 4 6</code> → <code>27</code>；<code>Code01_SmallSum2</code> 同输入 → <code>27</code>；<code>Code02_ReversePairs</code> 示例 <code>[1,3,2,3,1]</code> → <code>2</code>。</li><li>补充小样例（临时程序 include 三个 cpp 后逐条打印，本次实跑）：</li></ul>
+<pre><code>smallsum [1,2,3,4]      = 10 / 10 (expect 10)
+smallsum [2,2]          = 2 / 2 (expect 2)
+smallsum [1,3,5,2,4,6]  = 27 / 27 (expect 27)
+smallsum [1]            = 0 / 0 (expect 0)
+smallsum [-5,-5]        = -5 / -5 (expect -5)
+reversepairs [1,3,2,3,1] = 2 (expect 2)
+reversepairs [2,1]       = 0 (expect 0)
+reversepairs [3,1]       = 1 (expect 1)
+reversepairs [MIN,MIN]   = 1 (expect 1)
+reversepairs [MAX,MIN]   = 1 (expect 1)
+reversepairs [1]         = 0 (expect 0)</code></pre>
+<ul><li><code>tests.cpp</code> 本次实跑输出（原样）：</li></ul>
+<pre><code>1) 小和 小数据暴力对拍：3000 组 OK
+2) 小和 中等规模 vs 树状数组（值域 ±1e9）：200 组 OK
+3a) 小和 n=100000 全 1e7：49999500000000000（int 溢出、long long 正确）OK
+3b) 小和 n=100000 随机 [0,1e6] vs 树状数组：832383073437552 OK
+4) 翻转对 小数据暴力对拍（含 INT_MIN/INT_MAX）：3000 组 OK
+5a) 翻转对 n=50000 递增：0 OK
+5b) 翻转对 n=50000 递减：1249975000（约 1.25e9，int 内）OK
+5c) 翻转对 全相等 / 全 INT_MAX：0；全 INT_MIN：1249975000 OK
+5d) 翻转对 n=50000 随机 ±1e9 vs 树状数组：626279511 OK
+all pass</code></pre>
+<ul><li>检查方式：小数据与 <code>O(n²)</code> 暴力对拍并校验「调用后数组整体有序」这个副作用；中等/大规模换成「离散化 + 树状数组」独立实现交叉验证（思路与归并分治完全不同，不是同一段代码抄两遍）；大边界用公式核对（<code>10⁷ × n(n-1)/2</code>、<code>n(n-1)/2</code>）。</li><li>数据范围：LeetCode 493 题面为「长度不超过 50000、数字在 32 位整数范围内」（已核对）。牛客小和题的数据范围在页面上是公式图片，抓不到数字，<code>MAXN = 100001</code> ⇒ <code>n ≤ 10⁵</code> 只能算实现假设，<strong>待核实</strong>。</li><li>本集未改动 <code>cpp/</code> 下任何文件，也未新建实现文件。</li></ul>
+</details>
+</div></div></body></html>

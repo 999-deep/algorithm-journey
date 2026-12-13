@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>185【挺难】点分树和动态点分治</title><style>:root{--bg:#fff;--fg:#1f2329;--mut:#8a939f;--line:#e4e7ec;--acc:#2f5bea}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f9;color:var(--fg);font:15px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.w{max-width:880px;margin:0 auto;background:var(--bg);padding:30px 34px 70px;min-height:100vh}
+nav{display:flex;gap:16px;font-size:13px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:22px;flex-wrap:wrap}
+nav a{color:var(--acc);text-decoration:none}
+nav a:hover{text-decoration:underline}
+h1{font-size:25px;margin:0 0 8px;line-height:1.4}
+h2{font-size:19px;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:20px 0 8px}
+h4{font-size:15px;margin:16px 0 6px}
+p{margin:8px 0}
+blockquote{margin:12px 0;padding:8px 16px;border-left:3px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:0 8px 8px 0}
+blockquote p{margin:4px 0}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:3px 0}
+code{background:#f1f3f6;border-radius:4px;padding:1px 5px;font-size:13px;font-family:Consolas,"Cascadia Code",monospace}
+pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0;font-size:13px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+th{background:#f8fafc}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--acc)}
+</style><link rel="stylesheet" href="../assets/katex/katex.min.css"></head><body><div class="w"><nav><a href="../路线.html#l185">← 学习路线</a> <a href="class184.html">← 上一集</a> <a href="class186.html">下一集 →</a></nav><div class="content">
+<h2>185【挺难】点分树和动态点分治</h2>
+<blockquote><p>视频：<a href="https://www.bilibili.com/video/BV1VmmsB5Ezz">算法讲解185（B站 · 左程云）</a></p></blockquote>
+<blockquote><p><strong>适用范围</strong>：省选 / NOI 级树上动态问题，蓝桥 A 组国赛压轴 — 点分树、动态点分治、树上带修距离与计数，都是本集的直接下游</p></blockquote>
+<p><strong>本集解决什么</strong>：静态点分治每换一次数据就得把整棵树重新分治一遍，点权一改、询问一来就只能重算。本集把点分治的「重心递归」本身做成一棵新树（点分树），之后每次修改 / 查询只沿 x 在点分树上的 O(log n) 个祖先处理；再配上「同一分支被重复统计」的容斥数组，以及按距离、按年龄离散化的前缀和（开点线段树、树状数组或排好序的数组），把七道题都压到 O(log²n)（P5311 没有修改，是点分治每层离线统一处理）。</p>
+<p><strong>先学什么</strong>：PPT 第 1 页原话：「讲解110、讲解114 - 线段树基础、开点线段树」「讲解118、讲解161 - 树上倍增求LCA、重链剖分求LCA」「讲解183、讲解184 - 静态点分治基础课、静态点分治习题课」→ <a href="../notes/class110.html">110 线段树</a>、<a href="../notes/class114.html">114 开点线段树</a>、<a href="../notes/class118.html">118 树上倍增求LCA</a>、<a href="../notes/class161.html">161 重链剖分求LCA</a>、<a href="../notes/class183.html">183 静态点分治基础</a>、<a href="../notes/class184.html">184 静态点分治习题</a>。<strong>183、184 没吃透别往下看</strong>：点分树就是点分治的递归结构原样保存下来，没有任何新东西。</p>
+<h3>题目目录</h3>
+<ul><li><a href="#p1">P6329 震波（点分树 + 开点线段树）</a></li><li><a href="#p2">P10603 烁烁的游戏（点分树 + 距离差分）</a></li><li><a href="#p3">P10604 Atm的树（点分树 + 距离二分）</a></li><li><a href="#p4">P3345 幻想乡战略游戏（点分树 + 带权重心下潜）</a></li><li><a href="#p5">P3241 开店（点分树 + 按年龄前缀和）</a></li><li><a href="#p6">P5311 成都七中（点分治每层离线 + BIT）</a></li><li><a href="#p7">P2056 捉迷藏（点分树+可删堆 / 括号序线段树）</a></li></ul>
+<p><strong>文件索引</strong></p>
+<table><thead><tr><th>文件</th><th>原题</th><th>模式</th></tr></thead><tbody><tr><td>Code01_Wave1.cpp</td><td><a href="https://www.luogu.com.cn/problem/P6329">P6329</a></td><td>ACM；点分树 + 动态开点线段树</td></tr><tr><td>Code02_Game1.cpp / Code02_Game2.cpp</td><td><a href="https://www.luogu.com.cn/problem/P10603">P10603</a></td><td>ACM；java 原稿直译 / 原作者 C++ 版</td></tr><tr><td>Code03_AtmTree1.cpp / Code03_AtmTree2.cpp</td><td><a href="https://www.luogu.com.cn/problem/P10604">P10604</a></td><td>ACM；前缀和+二分 / 排序数组+upper_bound</td></tr><tr><td>Code04_Fantasy1.cpp / Code04_Fantasy2.cpp</td><td><a href="https://www.luogu.com.cn/problem/P3345">P3345</a></td><td>ACM；java 原稿直译 / 原作者 C++ 版</td></tr><tr><td>Code05_OpenStore1.cpp / Code05_OpenStore2.cpp</td><td><a href="https://www.luogu.com.cn/problem/P3241">P3241</a></td><td>ACM；强制在线</td></tr><tr><td>Code06_ChengDu1.cpp / Code06_ChengDu2.cpp</td><td><a href="https://www.luogu.com.cn/problem/P5311">P5311</a></td><td>ACM；点分治+离线</td></tr><tr><td>Code07_HideSeek1.cpp / Code07_HideSeek2.cpp / Code07_HideSeek3.cpp / Code07_HideSeek4.cpp</td><td><a href="https://www.luogu.com.cn/problem/P2056">P2056</a></td><td>ACM；1/2 点分树+可删堆，3/4 括号序线段树</td></tr><tr><td>tests.cpp</td><td>—</td><td>本地对拍器，内部 include 头文件方式不冲突</td></tr></tbody></table>
+<blockquote><p><code>*1</code> 是原 java 稿逐行转写，<code>*2</code> 是原作者自带的 C++ 版（仓库里同样放在 <code>src/class185/*.java</code>，只是内容是 C++）。两版对拍逐行一致，读哪版都行。</p></blockquote>
+<hr>
+<span id="problem-code01_wave1" aria-hidden="true"></span><h3 id="p1">一、Code01：P6329 震波</h3>
+<p><strong>题目</strong>：n 个点，边权为 1，点权 <code>arr[i] ∈ [1,10⁴]</code>。操作 <code>0 x y</code> 打印「到 x 距离 ≤ y 的点权和」，<code>1 x y</code> 把 x 点权<strong>改成</strong> y。<code>n, m ≤ 10⁵</code>，<strong>强制在线</strong>：读入的 <code>x、y</code> 都要先 <code>x ^= lastAns; y ^= lastAns</code>。</p>
+<p><strong>关键观察</strong>：查询要求「距离 ≤ k 的点权和」，距离是点分树上每层的天然下标。对每个点 x，它在点分树上有 O(log n) 个祖先；设祖先 a 且 <code>dist(x,a) = d</code>，那么「到 x 距离 ≤ k」里，能被 a 这一层统计到的就是「到 a 距离 ≤ k-d」的点。把每个点分树节点 a 的子树内「到 a 的距离」做成下标、点权和做值，就能在这一层 O(log n) 求出贡献。</p>
+<p><strong>状态与不变量</strong>：每个点分树节点挂两棵动态开点线段树 ——</p>
+<ul><li><code>addTree[a]</code>：a 的点分子树里所有点，按「到 a 的距离」分布的点权和；</li><li><code>minusTree[cur]</code>：cur 这棵点分子树里的所有点，按「到 cur 的点分树父亲 fa 的距离」分布的点权和。</li></ul>
+<p>修改 x 加 v：对 a = x 及所有祖先，<code>addTree[a]</code> 在 <code>dist(x,a)</code> 处 +v；同时 <code>minusTree[cur]</code> 在 <code>dist(x,fa)</code> 处 +v（cur 是 x 到 fa 这一段往下的起点）。后者就是容斥：a 统计「整棵子树」时，x 所在那支的点会被 a 和它的子节点重复算，减掉。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>query(x,k): ans = addTree[x] 的 [0,k];  for (cur=x, fa=centfa[cur]; fa&gt;0; cur=fa, fa=centfa[cur]) {
+    d = dist(x,fa);
+    if (k-d &gt;= 0) ans += addTree[fa] 的 [0, k-d] - minusTree[cur] 的 [0, k-d];
+}</code></pre>
+<p><code>if (k - d &gt;= 0)</code> 那一下不能省：k 比 d 小的时候「到 a 距离 ≤ 负数」无意义，线段树会越界。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li>编码是 <code>x ^= lastAns</code>（异或），不是取模；update 操作不改变 lastAns，只有打印查询才更新。</li><li>点权是「改成 y」，所以 <code>add(x, y - arr[x])</code> 之后再 <code>arr[x] = y</code>，别直接加 y。</li><li>动态开点线段树下标范围 <code>[0, n-1]</code>（树上两点距离最大 n-1），空节点返回 0，<code>ls/rs</code> 为 0 表示没建。</li><li>主流程用迭代 <code>dfs3/dfs4</code>（原 java 的选择）：10⁵ 的链上递归求重心必爆栈。</li></ol>
+<p><strong>自测</strong>：5 点链、点权全 1，输入点权在边之前（P6329 的真实格式是「第二行 n 个点权」，这点和很多题的边在前不同，我第一次就写错了）：</p>
+<pre><code>5 4
+1 1 1 1 1
+1 2
+2 3
+3 4
+4 5
+0 1 2
+0 2 2
+1 1 7
+0 1 3</code></pre>
+<p>应输出 <code>3</code>、<code>2</code>、<code>7</code>（本次已运行）。第一次 <code>0 1 2</code> 得 3 → lastAns=3；<code>0 2 2</code> 解码成 <code>(1,1)</code> 得 2；<code>1 1 7</code> 解码成「把 3 改成 5」；最后 <code>0 1 3</code> 解码成 <code>(3,1)</code> = 1+5+1 = 7。<strong>这条专抓编码方向写反</strong>（写成 <code>lastAns ^= x</code> 时第二行就对不上）。</p>
+<p><strong>复杂度</strong>：每次修改 / 查询沿点分树 O(log n) 层，每层线段树 O(log n) → O(log²n)；动态开点线段树总共 O(n log n) 个节点。空间 O(n log n)。</p>
+<hr>
+<span id="problem-code02_game1" aria-hidden="true"></span><h3 id="p2">二、Code02：P10603 烁烁的游戏</h3>
+<p><strong>题目</strong>：n 个点的树，边权 1，点权初始 0。<code>M x k v</code>：把「到 x 距离 ≤ k」的所有点点权加 v（v 可为负，|v| ≤ 10⁴）；<code>Q x</code>：打印 x 的点权。<code>n, m ≤ 10⁵</code>。</p>
+<p><strong>关键观察</strong>：这是 P6329 的「区间加、单点查」对偶。修改一个半径 k 的球，在 a 这一层就是「到 a 距离 ∈ [0, k-d]」的一整段前缀 +v；查询 x 只关心自己的点权，于是沿祖先链把这些前缀加全部累加即可。前缀加 + 单点查 → 用差分：<code>BIT.add(0, v); BIT.add(lim+1, -v)</code> 或者直接在「距离」上做树上差分一样的标记，查询时前缀和。</p>
+<p><strong>为什么按两版演进</strong>：<code>Code02_Game1</code> 是 java 原稿的直译（点分树 + 每层距离 BIt，<code>FastReader</code> 快读）；<code>Code02_Game2</code> 是原作者同一题的 C++ 写法，结构更贴 C++（全局数组 + cin）。两版对拍逐行一致，<code>Game2</code> 更适合当模板抄。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>M x k v:  for (cur = x, fa = centfa[cur]; ; cur = fa, fa = centfa[cur]) {
+      lim = k - dist(x, cur);
+      if (lim &gt;= 0) addTree[cur] 的 [0, min(lim, maxd[cur])] += v;
+      if (fa == 0) break;
+      lim2 = k - dist(x, fa);
+      if (lim2 &gt;= 0) minusTree[cur] 的 [0, min(lim2, maxd2[cur])] += v;
+  }</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ol><li><code>k</code> 可能远大于这一层的最大距离，必须 clip 到 <code>[0, maxd]</code>，否则差分数组下标越界。</li><li>v 可以是负数，用 <code>long long</code> 存和；点权本身也在 long long 范围（虽然题面只保证 |v|≤1e4、m≤1e5，和最大 1e9，int 勉强够，但别赌）。</li><li>容斥数组的方向和 P6329 一样是「到 fa 的距离」，别抄成「到 cur 的距离」。</li><li>只有 <code>M</code> 修改、<code>Q</code> 查询，没有强制在线，所以不用异或解码。</li></ol>
+<p><strong>自测</strong>：4 点链 1-2-3-4：</p>
+<pre><code>4 4
+1 2
+2 3
+3 4
+M 2 1 5
+Q 1
+M 3 0 -5
+Q 3</code></pre>
+<p>应输出 <code>5</code>、<code>0</code>（本次已运行）。第一次把 {1,2,3} 各 +5，<code>Q 1</code> = 5；第二次只给 3 自己 -5，<code>Q 3</code> = 5-5 = 0。<strong>专抓「按距离算错、把 x 自己也漏掉」</strong>：<code>M 3 0</code> 只该动 3 自己。</p>
+<p><strong>复杂度</strong>：每次操作 O(log²n)（点分树 log 层 × 树状数组 log），空间 O(n log n) 个 int/long long（按层深度开）。</p>
+<hr>
+<span id="problem-code03_atmtree1" aria-hidden="true"></span><h3 id="p3">三、Code03：P10604 Atm的树</h3>
+<p><strong>题目</strong>：n 个点的树，边权 <code>1..10</code>。对每个点 x，输出「x 到其它点的第 k 小距离」（自己到自己的 0 <strong>不算</strong>）。<code>n ≤ 15000</code>，<code>k ≤ 5000</code>，共 n 行输出。</p>
+<p><strong>关键观察</strong>：还是「第 k 小」→ 二分答案。判定「距离 ≤ mid 的点数 ≥ k+1」（把自己那个 0 算进去就是从 1 数起）能在点分树上 O(log n) 层 × 层内二分完成，于是每个点 O(log³n) 左右；n 只有 15000，完全跑得动。</p>
+<p><strong>关键一步</strong>：<code>count(x, mid) = 沿祖先 a：if (mid ≥ dist(x,a)) 累加 (a 层里到 a 距离 ≤ mid-dist 的个数) - (cur 层里到 fa 距离 ≤ mid-dist 的个数)</code>，然后在 <code>[1, MAXD]</code> 上二分最小的 mid 使 count ≥ k+1。</p>
+<p><strong>为什么按两版演进</strong>：<code>Code03_AtmTree1</code> 每层存「排序后的距离数组 + 前缀出现次数」再二分位置；<code>Code03_AtmTree2</code> 直接存排序数组 + <code>upper_bound</code> 求个数。前者快一点点，后者短。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li>自己到自己是 0 不算，等价于「把 0 当第 1 小」，所以实现里 k 读入后 +1。</li><li>二分上界用这几层里出现过的最大距离（或直接 MAXD = 所有边权和 ≈ n×10），别用 n。</li><li>点分树上「某一层没有点」的节点要能返回 0 个，数组区间别越界（<code>curl/curr</code> 空区间）。</li><li>输出 n 行，n=15000 用 <code>printf</code> 或关同步的 cout。</li></ol>
+<p><strong>自测</strong>：4 点链，边权全 1，<code>k = 2</code>：</p>
+<pre><code>4 2
+1 2 1
+2 3 1
+3 4 1</code></pre>
+<p>应输出 <code>2 1 1 2</code>（本次已运行）。x=1 的到别人距离是 {1,2,3}，第 2 小 = 2；x=2 的是 {1,1,2}，第 2 小 = 1。<strong>专抓「把 0 也算进去导致整体偏一位」</strong>：漏掉 +1 时会输出 <code>1 1 1 2</code> 这种。</p>
+<p><strong>复杂度</strong>：每个点 O(log³n)（二分答案 log × 祖先链 log × 层内二分 log），总计 O(n log³n)；空间 O(n log n)。</p>
+<hr>
+<span id="problem-code04_fantasy1" aria-hidden="true"></span><h3 id="p4">四、Code04：P3345 幻想乡战略游戏</h3>
+<p><strong>题目</strong>：n 个点带边权（1..1000）的树，每个点有权值 <code>val</code>。操作 <code>x v</code>：给 x 的点权 += v（-1000 ≤ v ≤ 1000，题面保证<strong>任意时刻点权 ≥ 0</strong>），然后打印「全局最小指挥花费」= <code>min over p 的 Σ val[y] × dist(p, y)</code>。<code>n, m ≤ 10⁵</code>。</p>
+<p><strong>关键观察</strong>：这是「带权重心」问题：使 Σ val[y]·dist(p,y) 最小的 p 就是带权重心，而且沿任意一条边从 p 移到邻居 v 时，花费的变化只取决于 v 那一侧的点权和——所以花费关于「往哪边走」是凸的，<strong>沿着能减小花费的方向一路下潜，一定到达全局最优</strong>。点分树让「下潜」从 O(路径长) 变成 O(log n)：在点分树上每一层比较原始树上的邻居，若某个方向更优就跳到「那条边所在分支的点分树重心」。</p>
+<p><strong>状态与不变量</strong>：每个点分树节点 a 维护两支信息，修改某点 x 时沿祖先链 O(log n) 更新：<code>sum[a]</code> = a 管辖子的点权和；<code>sumd[a]</code> = a 管辖子内 <code>Σ val[y]·dist(y,a)</code>。再配一个 <code>minusSum[a] / minusSumd[a]</code> 做同支容斥。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>int compute(int u) {                      // u 是点分树节点，从全树重心开始
+    int ans = 以 u 为指挥点的总花费;
+    for (原始树上 u 的每条边 e: u→v，且 v 属于 u 的点分子树)
+        if (以 v 一侧为指挥点更优) return compute(cent[e]);   // cent[e] = 该分支的点分树重心
+    return ans;
+}</code></pre>
+<p><code>cent[e]</code> 在 <code>centroidTree</code> 建树时对 <code>!vis[v]</code> 的邻居设好；指向点分树父亲的那条边不设，因为那是「来路」，已经证明不会更优。</p>
+<p><strong>为什么按两版演进</strong>：<code>Code04_Fantasy1</code> 是 java 原稿直译（迭代 dfs + array 版），<code>Code04_Fantasy2</code> 是原作者 C++ 版（cin/cout）。两版 1e5 规模对拍逐行一致。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li><strong>点权必须非负</strong>，凸性靠这个。我第一次造对拍数据时用 <code>rnd(-5,5)</code> 减出负数，14 组结果和暴力对不上，改数据生成器才全绿 —— 这不是代码 bug（见文末记录）。</li><li>花费用 <code>long long</code>：2e5 × 1e5 × 1e3 级别。</li><li>下潜判定要算「移到 v 一侧后」的花费，用 <code>sum/sumd</code> 容斥 O(log n) 求出，别真去遍历。</li><li>每个 <code>x v</code> 都是「先改再查」，输出 m 行。</li></ol>
+<p><strong>自测</strong>：3 点链，边权 1，两次操作：</p>
+<pre><code>3 2
+1 2 1
+2 3 1
+2 5
+1 3</code></pre>
+<p>应输出 <code>0</code>、<code>3</code>（本次已运行）。第一次只有 2 有权 5，指挥点选 2 → 0；第二次 1 权 3、2 权 5，p=2 时 3+0=3、p=1 时 0+5=5、p=3 时 6+5=11，最小 3。<strong>专抓「只下潜一层就返回」</strong>：漏了下潜循环时会停在 1e5 链的中途。</p>
+<p><strong>复杂度</strong>：修改 O(log n)（沿祖先链），查询 O(log²n)（下潜 O(log n) 层 × 每层算方向花费 O(log n)）；空间 O(n)。</p>
+<hr>
+<span id="problem-code05_openstore1" aria-hidden="true"></span><h3 id="p5">五、Code05：P3241 开店</h3>
+<p><strong>题目</strong>：n 个点带边权（1..1000），第 i 个点有年龄 <code>age[i]</code>。<code>m</code> 次询问 <code>u l r</code>：求「年龄 ∈ [l,r] 的点到 u 的距离和」。<code>n ≤ 1.5e5</code>，<code>m ≤ 2e5</code>，年龄 <code>&lt; A</code>，<strong>强制在线</strong>：<code>l = (lastAns + l) % A; r = (lastAns + r) % A</code>，算完若 <code>l &gt; r</code> 交换。</p>
+<p><strong>关键观察</strong>：把「年龄」当成查询条件，就是 P6329 的「按年龄排序 + 前缀和」版。对每个点分树节点 a，把它管辖子的点按年龄排序，存「到 a 的距离」的前缀和；再存一份同样这批点「到 fa 的距离」前缀和做容斥。查询 (u,l,r) 时沿祖先链二分年龄区间，O(log n) 拿到「区间内点数、距离和」，容斥后相加。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>compute(u,l,r): ans = 0
+for (cur=u, fa=centfa[cur]; ; cur=fa, fa=centfa[cur]) {
+    // curArr[cur] 里按 age 排好，找 [l,r] 的下标区间
+    ans += curArr[cur] 在 [l,r] 的 (点数 × dist(u,cur) + 距离和);
+    if (fa == 0) break;
+    ans -= faArr[cur] 在 [l,r] 的 (点数 × dist(u,fa) + 距离和);   // 容斥
+}</code></pre>
+<p><code>点数 × dist(u,cur)</code> 是「这些点到 u 的距离 = 到 cur 的距离 + dist(u,cur)」这一拆解；两个前缀和分别对应「到 cur」和「到 fa」。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li>读入第一行是 <code>n m A</code>，三个数（A 是模数），别只读两个。</li><li>解码后 <code>l &gt; r</code> 要 <code>swap</code>，且是「先解码再交换」。</li><li>前缀和是 long long（距离和可到 1e5×1e5×1e3 ≈ 1e13）。</li><li>空间别抠：<code>curArr/faArr</code> 共 4M 个元素，静态约 96MB，开小会 RE。</li></ol>
+<p><strong>自测</strong>：3 点链，边权 1，年龄 1/5/8，<code>A = 10</code>：</p>
+<pre><code>3 2 10
+1 5 8
+1 2 1
+2 3 1
+2 0 9
+1 2 3</code></pre>
+<p>应输出 <code>2</code>、<code>1</code>（本次已运行）。第一次解码 <code>l=0,r=9</code> → 三个点都算，到 2 的距离和 1+0+1=2；lastAns=2，第二次 <code>l=(2+2)%10=4, r=(3+2)%10=5</code> → 只剩年龄 5 的点 2，到 1 的距离 1。<strong>专抓「忘了取模 / 忘了交换」</strong>：不取模时第二次区间是 [2,3]，会得 0 或直接越界。</p>
+<p><strong>复杂度</strong>：预处理 O(n log²n)（点分树每层排序）；每次查询 O(log²n)（log 层 × 层内二分 log）；空间 O(n log n)。</p>
+<hr>
+<span id="problem-code06_chengdu1" aria-hidden="true"></span><h3 id="p6">六、Code06：P5311 成都七中</h3>
+<p><strong>题目</strong>：n 个点，每点一种颜色。<code>m</code> 次询问 <code>l r x</code>：只保留编号 ∈ [l,r] 的点，问 x 所在连通块里有几种颜色。<code>n, m ≤ 10⁵</code>。</p>
+<p><strong>关键观察</strong>：<strong>这题没有修改，所以不用点分树</strong>，用点分治「每层离线统一处理」：对一个重心 u，把它管辖的连通块里的点收集成 <code>(nl, nr, color)</code> —— <code>nl/nr</code> 是「这个点到 u 的路径上编号的最小/最大值」。一个询问 (l,r,x) 能在 u 这层被回答，当且仅当 <code>l ≤ nl 且 nr ≤ r</code>（整条 x→u 路径都在保留区间内）；此时 x 的连通块里颜色数 = 「这层所有满足 <code>l ≤ nl ≤ nr ≤ r</code> 的点的颜色数」。</p>
+<p><strong>关键一步</strong>：把「解锁的点」和「本层要讨论的询问」都按右端点 <code>nr / r</code> 排序，一遍扫描：扫到一个点就把 <code>BIT</code> 里该颜色的「最右可行左边界 nl」更新（同色只留 nl 最大的那个，因为 nl 越大越容易被 l 满足）；扫到询问就查「nl ≥ l 的颜色个数」。答案取所有层的最大值。</p>
+<p><strong>为什么按两版演进</strong>：<code>Code06_ChengDu1</code> 是 java 原稿直译（<code>struct</code> 封装、<code>FastReader</code>、三数组手写快排，为避开 <code>std::sort</code> 名字冲突改名 <code>sortList</code>）；<code>Code06_ChengDu2</code> 是原作者 C++ 版（全局数组 + <code>Node/Ques</code> 结构体 + <code>std::sort</code>）。两版 1e5 对拍逐行一致。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li>询问只挂到「x 所在的那一层」，否则会统计到别的连通块。</li><li>同色只留「最右 nl」是正确性关键：留最左会让 <code>nl ≥ l</code> 的判定漏计。</li><li><code>nr</code> 排序时点与询问混排的先后（点数在前还是询问在前）只影响同 <code>nr</code> 的边界，但必须固定一种并两边一致。</li><li>每层的 <code>pos[]/tree[]</code> 要清干净（按本层出现的颜色清，不要 memset 整块 1e5×层数）。</li></ol>
+<p><strong>自测</strong>：4 点链，颜色 <code>1 2 2 3</code>：</p>
+<pre><code>4 2
+1 2 2 3
+1 2
+2 3
+3 4
+1 4 1
+2 3 2</code></pre>
+<p>应输出 <code>3</code>、<code>1</code>（本次已运行）。第一次全保留，1 的连通块是整棵树，颜色 {1,2,3} = 3；第二次只留 2、3 两点，颜色都是 2 = 1。<strong>专抓「取各层最大值写成最小值/直接覆盖」</strong>：同一询问会在多层出现，答案必须取 max。</p>
+<p><strong>复杂度</strong>：每层排序 + BIT 扫描 O((s + q) log s)，点分治 O(log n) 层 → 总 O((n + m) log²n)；空间 O(n)。</p>
+<hr>
+<span id="problem-code07_hideseek1" aria-hidden="true"></span><h3 id="p7">七、Code07：P2056 捉迷藏</h3>
+<p><strong>题目</strong>：n 个点的树，边权 1，点一开始全是黑色。<code>C x</code> 翻转 x 的颜色，<code>G</code> 打印「最远的两个黑点之间的距离」；黑点不足 2 个时输出「黑点数 - 1」（1 个点输出 0，0 个输出 -1）。<code>n ≤ 10⁵</code>，<code>m ≤ 5×10⁵</code>。</p>
+<p><strong>关键观察</strong>：两套做法。</p>
+<ul><li><strong>点分树 + 可删堆</strong>（HideSeek1/2）：每个点分树节点 a 维护「自己这棵点分子树里所有黑点到 a 的距离」的最大堆，以及「每个分支各自的最大值」的分支堆；全局再一个堆存「每个 a 的最大 + 次大」。修改只影响 x 的 O(log n) 个祖先，每个祖先堆里删/加一次是惰性删除 O(log n) → 每次 O(log²n)。缺点是堆多、空间 O(n log n) 常数极大，原作者注明「一个测试用例空间超标」。</li><li><strong>括号序 + 线段树</strong>（HideSeek3/4）：dfs 时进点记 <code>(</code>、出点记 <code>)</code>，边上带权；线段树每个区间维护 <code>a/b/lmax/rmax/dmax</code> 之类量合并，答案 = 根节点的 <code>dmax</code>，一次修改 O(log n)，不用 LCA、不用堆，是本题最优解。</li></ul>
+<p><strong>关键一步</strong>（括号序版）：合并两个相邻区间 <code>L, R</code> 时</p>
+<pre><code>lmax = max(L.lmax, L.sum + R.lmax)
+rmax = max(R.rmax, R.sum + L.rmax)
+dmax = max(L.dmax, R.dmax, L.rmax + R.lmax)   // 跨区间的黑点对</code></pre>
+<p><code>( </code> 记 <code>+w</code>、<code>)</code> 记 <code>-w</code>（或 0/+权），黑点处 <code>lmax=rmax=dmax=0</code>，白点置负无穷。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li>输出「黑点数 - 1」是题面要求的特殊规则，<code>blackCnt</code> 要单独维护（<code>C x</code> 时 +1/-1）。</li><li>可删堆用「两个堆 + 惰性删除」时，<code>top()</code> 前必须把两个堆顶相同的都弹掉，否则删掉的元素还在。</li><li>括号序线段树的 <code>sum</code> 是这一段括号的权值和，合并 <code>lmax/rmax</code> 时符号别写反。</li><li>1e5 的链递归建树必爆栈：<code>-Wl,--stack,268435456</code> 或写成迭代。</li></ol>
+<p><strong>自测</strong>：4 点链 1-2-3-4，交替翻转：</p>
+<pre><code>4
+1 2
+2 3
+3 4
+9
+G
+C 2
+G
+C 1
+G
+C 3
+G
+C 4
+G</code></pre>
+<p>应输出 <code>3</code>、<code>3</code>、<code>1</code>、<code>0</code>、<code>-1</code>（本次已运行，用的是 HideSeek3 括号序版）。全黑时直径 1-4 = 3；去掉 2 后最远 1-4 还是 3；去掉 1 后剩 {3,4} = 1；再去 3 只剩 {4} → 0；再翻 4 → 0 个黑点 → -1。<strong>专抓「blackCnt ≤ 1 的特殊输出」</strong>：漏了这条，0 个黑点时线段树会给出负无穷或者乱值。</p>
+<p><strong>复杂度</strong>：点分树 + 堆版每次 O(log²n)、空间 O(n log n)；括号序线段树版每次 O(log n)、空间 O(n)。四版 1e5 规模输出逐行一致（本次已跑）。</p>
+<hr>
+<h3>Java 与 C++ 的差异（只列会影响写错的）</h3>
+<table><thead><tr><th>点</th><th>说明</th></tr></thead><tbody><tr><td>类与类内静态量</td><td>原 java 的 <code>static int[]</code> 全部改成 <code>inline static int arr[MAXN]</code>，包在 <code>struct Code0X_XXX</code> 里；15 个文件能一起 include 而不冲突</td></tr><tr><td>递归深度</td><td>10⁵~1.5e5 的链上 dfs 递归必爆 1MB 栈：统一 <code>-Wl,--stack,268435456</code>，主流程按原 java 改成 <code>dfs3/dfs4</code> 迭代版</td></tr><tr><td>输入</td><td>java 用 <code>BufferedReader</code>/<code>StreamTokenizer</code> 的，C++ 保留原作的 1MB <code>fread</code> FastReader；原作者 C++ 版就是 <code>cin</code> 关同步</td></tr><tr><td>输入顺序</td><td>P6329 是「n m → n 个点权 → n-1 条边」，P3241 是「n m A → 年龄 → 边」，别照抄别的题的「边在前」</td></tr><tr><td>long long</td><td>距离和 / 花费 / 答案统一 <code>long long</code>；P6329 的点权和最多 1e5×1e4=1e9 是 int 边界，别赌</td></tr><tr><td>名字冲突</td><td>原 java 的 <code>sort(int[],int,int)</code> 与 <code>std::sort</code> 冲突 → 改 <code>sortList</code>（Code06 即此）；<code>min/max</code> 作为字段名也要避开 <code>std::min/max</code></td></tr><tr><td>栈内大数组</td><td><code>struct</code> 内 <code>inline static</code> 大数组放静态区（P3241 约 96MB），不要在 <code>main</code> 里开栈上数组</td></tr><tr><td>多版共存</td><td>一个 <code>struct</code> 一套静态量，同名函数（<code>add/query/compute</code>）互不冲突，这是 15 个实现能塞进同一目录的前提</td></tr></tbody></table>
+<details>
+<summary>编译、自测与验证记录（点开）</summary>
+<ul><li>编译：15 个 <code>.cpp</code> 全部 <code>g++ -std=c++17 -O2 -Wall</code>，<strong>0 error、0 warning</strong>；exe 链接统一加 <code>-Wl,--stack,268435456</code>（PowerShell 里整体加引号）。每个实现文件都带 <code>#ifndef NO_MAIN … #endif</code>，需要本地 include 时定义 <code>NO_MAIN</code>；本集的 <code>tests.cpp</code> 不 include，而是把每个 exe 当黑盒跑。</li><li>七组手推样例实跑输出（逐题一行，均已运行）：</li></ul>
+<p>  - P6329：<code>3 2 7</code></p>
+<p>  - P10603：<code>5 0</code></p>
+<p>  - P10604：<code>2 1 1 2</code></p>
+<p>  - P3345：<code>0 3</code></p>
+<p>  - P3241：<code>2 1</code></p>
+<p>  - P5311：<code>3 1</code></p>
+<p>  - P2056：<code>3 3 1 0 -1</code></p>
+<ul><li><code>tests.exe</code> 本次实跑原文：</li></ul>
+<pre><code>problem 1 : 20 cases x 1 files, fail=0
+problem 2 : 20 cases x 2 files, fail=0
+problem 3 : 20 cases x 2 files, fail=0
+problem 4 : 20 cases x 2 files, fail=0
+problem 5 : 20 cases x 2 files, fail=0
+problem 6 : 20 cases x 2 files, fail=0
+problem 7 : 12 cases x 4 files, fail=0
+total checks=268 fail=0</code></pre>
+<p>  第一轮是 <code>total checks=268 fail=14</code>，14 个失败全在 P3345，且失败样例里都出现点权被减成负数 —— 题面保证「任意时刻点权非负」，是造数据不合题意，把生成器的下界改成 <code>-min(val[x],5)</code> 后第二轮全绿。<strong>这条记的是「对拍挂了先怀疑数据合不合法」，不是改实现</strong>。</p>
+<ul><li>大规模一致性（本次实跑，仅比对输出、未做计时）：</li></ul>
+<p>  - P10604：n=15000 链、k=5000，<code>Code03_AtmTree1</code> 与 <code>Code03_AtmTree2</code> 各 15000 行，<code>Compare-Object</code> 差异 0。</p>
+<p>  - P3345：n=m=10⁵，两版各 100000 行，差异 0。</p>
+<p>  - P5311：n=m=10⁵，两版各 100000 行，差异 0。</p>
+<p>  - P2056：n=10⁵、m=2×10⁵，四版各 133042 行，任意两版差异 0。</p>
+<ul><li>待核实：</li></ul>
+<p>  1. 洛谷官方样例拿不到（<code>?_contentOnly=1</code> 对 P6329/P10603/P10604/P3345/P3241/P5311/P2056 一律 404，直接 GET 只返回 JS 空壳），所以「自测」用的是自己手推的小样例，没有和官方样例对过。</p>
+<p>  2. P6329、P3241 是强制在线题，只做了 20 组随机小数据对拍，没在 1e5 规模上核答案（编码使外部造数据不可行）。</p>
+<p>  3. 大规模只比对「几版输出一致」，没有独立暴力校验 1e5 规模的答案。</p>
+<p>  4. P2056 的「点分树+可删堆」版作者原话是「一个测试用例空间超标」，我这里没在洛谷上实交验证，标明出处而已。</p>
+</details>
+</div></div></body></html>

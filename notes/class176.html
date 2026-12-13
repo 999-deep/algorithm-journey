@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>176【挺难】普通莫队、带修莫队</title><style>:root{--bg:#fff;--fg:#1f2329;--mut:#8a939f;--line:#e4e7ec;--acc:#2f5bea}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f9;color:var(--fg);font:15px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.w{max-width:880px;margin:0 auto;background:var(--bg);padding:30px 34px 70px;min-height:100vh}
+nav{display:flex;gap:16px;font-size:13px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:22px;flex-wrap:wrap}
+nav a{color:var(--acc);text-decoration:none}
+nav a:hover{text-decoration:underline}
+h1{font-size:25px;margin:0 0 8px;line-height:1.4}
+h2{font-size:19px;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:20px 0 8px}
+h4{font-size:15px;margin:16px 0 6px}
+p{margin:8px 0}
+blockquote{margin:12px 0;padding:8px 16px;border-left:3px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:0 8px 8px 0}
+blockquote p{margin:4px 0}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:3px 0}
+code{background:#f1f3f6;border-radius:4px;padding:1px 5px;font-size:13px;font-family:Consolas,"Cascadia Code",monospace}
+pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0;font-size:13px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+th{background:#f8fafc}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--acc)}
+</style><link rel="stylesheet" href="../assets/katex/katex.min.css"></head><body><div class="w"><nav><a href="../路线.html#l176">← 学习路线</a> <a href="class175.html">← 上一集</a> <a href="class177.html">下一集 →</a></nav><div class="content">
+<h2>176【挺难】普通莫队、带修莫队</h2>
+<blockquote><p>视频：<a href="https://www.bilibili.com/video/BV1XxYQzAEJ8">算法讲解176（B站 · 左程云）</a></p></blockquote>
+<blockquote><p><strong>适用范围</strong>：C · 省选 / NOI — 离线区间查询的莫队家族，纯 ACM 竞赛技巧</p></blockquote>
+<p><strong>本集解决什么</strong>：有一批<strong>可以离线</strong>的区间查询，答案只跟 <code>[l, r]</code> 里的元素有关，并且<strong>窗口左右端点各挪一步、答案能 O(1) 更新</strong>。朴素做法每条查询重扫 O(n)，<code>m</code> 条就 O(nm)。莫队把查询按「l 所在块」排序，让窗口在相邻查询之间只小幅度滑动：块长取 √n 时，右端点在一整块内单调右移（O(n)），共 √n 块，左端点每次移动不超过块长，总代价 O((n+m)√n)。带修莫队再把「改过几次」当成第三维，排序键变成 (l 块, r 块, 时间)，块长改成 n^(2/3)，总代价 O(n^(5/3))。</p>
+<p><strong>先学什么</strong>：PPT 第 1 页<strong>没有标注前置知识</strong>。按内容需要：前缀和 / 前缀异或（Code05）、排序与自定义比较器（全部）、离散化（Code04、Code08）、组合数 <code>C(c,2)</code>（Code05 的 k=0 分支）。本节是莫队专题第 1 讲：<strong>176 普通莫队、带修莫队（本节）</strong> → 177 回滚莫队、树上莫队 → 178 莫队二次离线 → 179 莫队综合应用。</p>
+<h3>题目目录</h3>
+<ul><li><a href="#p1">SP3267 区间不同数个数（普通莫队模版）</a></li><li><a href="#p2">P2709 小B的询问（维护出现次数平方和）</a></li><li><a href="#p3">P1494 小Z的袜子（维护同值对数 + 约分）</a></li><li><a href="#p4">P3709 大爷的字符串题（维护众数次数）</a></li><li><a href="#p5">P4462 异或序列（前缀异或 + 计数配对）</a></li><li><a href="#p6">P1903 带修莫队入门（区间不同数 + 单点改）</a></li><li><a href="#p7">SP30906 ADAUNIQ（带修：出现次数恰为 1 的种类数）</a></li><li><a href="#p8">CF940F 机器学习（带修：出现次数集合的 mex）</a></li></ul>
+<p><strong>文件索引</strong></p>
+<table><thead><tr><th>文件</th><th>原题</th><th>模式</th></tr></thead><tbody><tr><td>Code01_MoAlgorithm1.cpp / Code01_MoAlgorithm2.cpp</td><td><a href="https://www.luogu.com.cn/problem/SP3267">SP3267</a> / <a href="https://www.spoj.com/problems/DQUERY/">DQUERY</a></td><td>ACM；fread 快读 / 奇偶排序 + cin</td></tr><tr><td>Code02_QueryFromB1.cpp / Code02_QueryFromB2.cpp</td><td><a href="https://www.luogu.com.cn/problem/P2709">P2709</a></td><td>ACM；fread 快读 / cin</td></tr><tr><td>Code03_SockFromZ1.cpp / Code03_SockFromZ2.cpp</td><td><a href="https://www.luogu.com.cn/problem/P1494">P1494</a></td><td>ACM；fread 快读 / cin（Java 卡常，C++ 才过）</td></tr><tr><td>Code04_BloodyString1.cpp / Code04_BloodyString2.cpp</td><td><a href="https://www.luogu.com.cn/problem/P3709">P3709</a></td><td>ACM；fread 快读 / cin</td></tr><tr><td>Code05_XorSequence1.cpp / Code05_XorSequence2.cpp</td><td><a href="https://www.luogu.com.cn/problem/P4462">P4462</a></td><td>ACM；fread 快读 / cin</td></tr><tr><td>Code06_MoWithModify1.cpp / Code06_MoWithModify2.cpp</td><td><a href="https://www.luogu.com.cn/problem/P1903">P1903</a></td><td>ACM；fread 快读（带 nextChar）/ cin</td></tr><tr><td>Code07_UniqueNumbers1.cpp / Code07_UniqueNumbers2.cpp</td><td><a href="https://www.spoj.com/problems/ADAUNIQ/">SP30906</a></td><td>ACM；fread 快读 / cin（Java 卡常）</td></tr><tr><td>Code08_MachineLearning1.cpp / Code08_MachineLearning2.cpp</td><td><a href="https://www.luogu.com.cn/problem/CF940F">CF940F</a></td><td>ACM；fread 快读 / cin</td></tr><tr><td>tests.cpp</td><td>—</td><td><code>#define NO_MAIN</code> 后 include 全部，8 题 × 两版 × 100 组对拍</td></tr></tbody></table>
+<hr>
+<span id="problem-code01_moalgorithm1" aria-hidden="true"></span><h3 id="p1">一、Code01：SP3267 区间不同数个数</h3>
+<p><strong>题目</strong>：<code>n ≤ 3×10⁴</code>，<code>arr[i] ≤ 10⁶</code>，<code>q ≤ 2×10⁵</code>。每次问 <code>[l, r]</code> 里有几种不同的数。</p>
+<p><strong>关键观察</strong>：窗口 <code>[winl, winr]</code> 上维护 <code>cnt[值]</code> 和 <code>kind = 不同值的个数</code>。加一个数时，只有它从 0 次变成 1 次才让 <code>kind++</code>；删一个数时，只有它从 1 次变成 0 次才让 <code>kind--</code>。所以端点每挪一步都是 O(1)，瓶颈全在「挪多少步」。</p>
+<p><strong>关键一步</strong>：排序。块长 <code>blen = √n</code>，<code>bi[i] = (i-1)/blen + 1</code>，先按 <code>bi[l]</code> 升序，同一块内按 <code>r</code> 升序。于是同一块里右指针只往右走，一整块最多走 n 步，√n 块合计 <code>O(n√n)</code>；左指针在块内每次至多跳一个块长，m 次合计 <code>O(m√n)</code>。总复杂度 <code>O((n+m)√n)</code>，比 <code>O(nm)</code> 低一个量级。</p>
+<p>写第二个比较器（奇偶排序）：偶数块 r 升序、奇数块 r 降序，换块时右指针不用从 n 弹回 1，常数再砍一半。仓库里 <code>Code01_MoAlgorithm2</code> 用的就是这版，<code>QueryCmp1</code> 保留作对照。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li>答案要按原输入顺序输出：算的时候 <code>ans[query[i].id] = kind</code>，最后 <code>1..q</code> 顺序打印，别按排序后的顺序打。</li><li><code>cnt</code> 开到 <code>10⁶+1</code>——多组数据 / 自测循环里必须清掉用过的值域，只清 <code>0..maxv</code> 就够。</li><li><code>query</code> 从下标 1 开始，<code>std::sort(query + 1, query + q + 1, cmp)</code>；<code>winl = 1, winr = 0</code> 表示空窗口。</li><li><code>arr[i]</code> 到 <code>10⁶</code>，别拿 <code>n</code> 当值域。</li></ol>
+<p><strong>自测</strong>（已运行）：<code>n=5, arr=1 2 1 3 2</code>，查询 <code>(1,5) (2,3) (1,1)</code> → <code>3 / 2 / 1</code>。</p>
+<p><strong>复杂度</strong>：<code>O((n+q)√n + q)</code>，空间 <code>O(n + 值域)</code>。</p>
+<hr>
+<span id="problem-code02_queryfromb1" aria-hidden="true"></span><h3 id="p2">二、Code02：P2709 小B的询问</h3>
+<p><strong>题目</strong>：<code>n, m, k ≤ 5×10⁴</code>，<code>arr[i] ∈ [1, k]</code>。每次查询输出 <code>Σ_{v=1..k} c_v²</code>，<code>c_v</code> 是 v 在区间里的出现次数。</p>
+<p><strong>关键观察</strong>：要维护的是 <code>sum = Σ c_v²</code>，它同样能 O(1) 增量更新。加入 x（原次数 c）：<code>(c+1)² - c² = 2c+1</code>；删掉 x：<code>c² - (c-1)² = 2c-1</code>。实现里写成「先减掉旧的 <code>c²</code>，把 <code>cnt[x]</code> 加减 1，再加回新的 <code>c²</code>」，两种写法等价，但这种写法不用记 <code>2c±1</code>，也不容易抄错。</p>
+<p><strong>关键一步</strong>：还是那套排序 + 双指针滑动，<code>sum</code> 跟着窗口走。块长 √n，排序键 <code>(bi[l], r)</code>。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li><code>k</code> 是值域上界，<code>cnt</code> 只开 <code>k+1</code>；清数组清 <code>0..k</code>。</li><li>答案按 <code>query[i].id</code> 回填。</li><li><strong><code>sum</code> 用 <code>int</code></strong>（原 Java 两版都是 int）。<code>n = 5×10⁴</code> 时 <code>Σ c²</code> 的理论极值是 <code>(5×10⁴)² = 2.5×10⁹</code>，已经超 <code>int</code>；洛谷数据没卡到这个上界，所以原实现能过。自己写建议直接 <code>long long</code>——这一点在实测记录里标成待核实。</li></ol>
+<p><strong>自测</strong>（已运行）：<code>n=6, m=4, k=3, arr=1 3 2 2 1 3</code>，查询 <code>(1,6)(2,4)(3,5)(1,3)</code> → <code>12 / 5 / 5 / 3</code>。</p>
+<p><strong>复杂度</strong>：<code>O((n+m)√n)</code>。</p>
+<hr>
+<span id="problem-code03_sockfromz1" aria-hidden="true"></span><h3 id="p3">三、Code03：P1494 小Z的袜子</h3>
+<p><strong>题目</strong>：<code>n, m, arr[i] ≤ 5×10⁴</code>。区间里随机选两个<strong>不同位置</strong>的数，问数值相同的概率，输出最简分数。</p>
+<p><strong>关键观察</strong>：设区间长度 <code>len</code>，颜色 c 出现 <code>c_v</code> 次。同色<strong>有序</strong>对数是 <code>Σ c_v(c_v-1)</code>，全部有序对数是 <code>len(len-1)</code>。而 <code>Σ c_v²</code> 正好是 <code>Σ c_v(c_v-1) + len</code>，所以</p>
+<pre><code>ans1 = sum - len            // 分子，sum = Σ c_v²
+ans2 = len * (len - 1)      // 分母</code></pre>
+<p><code>sum</code> 的维护和 Code02 一模一样，只是这里必须用 <code>long long</code>（<code>len²</code> 到 <code>2.5×10⁹</code>）。</p>
+<p><strong>关键一步</strong>：每次查询算完立刻 <code>gcd(ans1, ans2)</code> 约分。<code>len == 1</code> 时没有「两个不同位置」可选，直接输出 <code>0/1</code>——这是唯一会让分母为 0 的情况。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li>分母是 <code>len(len-1)</code>，不是 <code>len(len-1)/2</code>：分子按有序对算，分母也得按有序对算，两边同时乘 2 才等价。</li><li><code>sum</code> 在 <code>del</code> 里会先减后加，中间瞬间可能为负，用 <code>long long</code> 无所谓，别用无符号。</li><li>Java 版卡常（原注释明说「本题卡常，无法通过所有测试用例」），C++ 版逻辑完全一样才过；这不是算法错。</li><li><code>gcd(0, x) = x</code>，<code>ans1 = 0</code> 时约分后是 <code>0/1</code>。</li></ol>
+<p><strong>自测</strong>（已运行）：<code>n=4, arr=1 2 1 2</code>，查询 <code>(1,4)(1,2)(2,3)</code> → <code>1/3 / 0/1 / 0/1</code>。</p>
+<p><strong>复杂度</strong>：<code>O((n+m)√n + m log n)</code>（gcd）。</p>
+<hr>
+<span id="problem-code04_bloodystring1" aria-hidden="true"></span><h3 id="p4">四、Code04：P3709 大爷的字符串题</h3>
+<p><strong>题目</strong>：<code>n, m ≤ 2×10⁵</code>，<code>arr[i] ≤ 10⁹</code>。每次查询输出「区间众数出现了几次」的<strong>相反数</strong>。</p>
+<p><strong>关键观察</strong>：维护三样东西：<code>cnt1[值]</code> = 该值出现次数；<code>cnt2[次数]</code> = 有多少种值恰好出现这么多次；<code>maxCnt</code> = 当前众数次数。加入一个数 x 时 <code>maxCnt = max(maxCnt, cnt1[x])</code> 天经地义。<strong>删除时不能无脑 <code>maxCnt--</code></strong>：只有「被删的这个值正好是唯一一个达到 maxCnt 的值」时众数次数才真的掉下来，判据是</p>
+<pre><code>cnt1[num] == maxCnt &amp;&amp; cnt2[cnt1[num]] == 1</code></pre>
+<p><strong>关键一步</strong>：值域 1e9 装不进数组，先离散化：排序去重得到 <code>sorted[]</code>，再用 <code>kth(len, num)</code>（左闭右闭二分最后一个 <code>≤ num</code> 的位置）把 <code>arr</code> 换成 rank。之后一切按 1..len 操作。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li>输出是 <code>-ans</code>（题面要求「相反数」），原两版都在打印时取负。</li><li><code>cnt2</code> 的下标是「出现次数」，上限是 n，开 <code>MAXN</code> 就够；<code>cnt1</code> 的下标是离散化后的 rank，也是 <code>MAXN</code>。</li><li><code>del</code> 里先判断再改 <code>cnt2/cnt1</code>，顺序反了会把「唯一」判错。</li><li>离散化后 <code>arr</code> 被原地覆盖，别再多测复用旧数据。</li></ol>
+<p><strong>自测</strong>（已运行）：<code>n=5, arr=1 1 2 2 3</code>，查询 <code>(1,5)(3,5)(5,5)</code> → <code>-2 / -2 / -1</code>。</p>
+<p><strong>复杂度</strong>：离散化 <code>O(n log n)</code>，莫队 <code>O((n+m)√n)</code>。</p>
+<hr>
+<span id="problem-code05_xorsequence1" aria-hidden="true"></span><h3 id="p5">五、Code05：P4462 异或序列</h3>
+<p><strong>题目</strong>：<code>n, m ≤ 10⁵</code>，<code>0 ≤ arr[i], k ≤ 10⁵</code>。每次问 <code>[l, r]</code> 里有多少个子数组异或和等于 k。</p>
+<p><strong>关键观察</strong>：子数组异或和用前缀异或表达：<code>xor(i..j) = pre[j] ^ pre[i-1]</code>。所以 <code>xor(i..j) = k</code> 等价于 <code>pre[j] ^ pre[i-1] = k</code>，也就是 <code>pre[j] = pre[i-1] ^ k</code>。问题变成：<strong>在窗口（前缀下标 <code>l-1..r</code>）里统计异或为 k 的无序对</strong>。</p>
+<p>于是窗口维护 <code>cnt[前缀异或值]</code> 和总对数 <code>num</code>。加入 x：新增 <code>cnt[x^k]</code> 对；删除 x：先扣掉 <code>cnt[x^k]</code>（此时 x 自己还在里面），再 <code>cnt[x]--</code>。</p>
+<p><strong>关键一步</strong>：<code>k = 0</code> 必须特判。此时 <code>x^k == x</code>，套上面的公式会把「x 和它自己」算成一对。正确写法是组合数 <code>C(cnt[x], 2) = cnt[x]*(cnt[x]-1)/2</code>，且增减都换成这个式子。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li>查询窗口左端点是 <code>l-1</code>，可能等于 0；<code>pre[0] = 0</code> 要参与计数，所以 <code>winl</code> 初始为 1、任务 <code>jobl = l-1</code>。</li><li><code>pre</code> 用 <code>int</code>（异或不会溢出），但 <code>cnt</code> 和 <code>num/ans</code> 用 <code>long long</code>：对数最多 <code>C(10⁵,2) ≈ 5×10⁹</code>。</li><li><code>MAXS = 1&lt;&lt;20</code>：<code>arr[i] ≤ 10⁵ &lt; 2¹⁷</code>，前缀异或和也 <code>&lt; 2¹⁷</code>，取 1<<20 是留足余量；<code>x^k</code> 同样落在这个范围，不会越界。</li><li>自测循环里 <code>cnt</code> 必须清干净（几百 KB 到 8 MB），<code>num</code> 归零。</li></ol>
+<p><strong>自测</strong>（已运行）：<code>n=5, arr=1 2 3 4 5, k=3</code>，查询 <code>(1,5)(2,4)(1,1)</code> → <code>2 / 1 / 0</code>（<code>[1,5]</code> 里命中 <code>[1,2]</code> 和 <code>[3,3]</code>）。</p>
+<p><strong>复杂度</strong>：<code>O((n+m)√n)</code>，空间 <code>O(n + 2¹⁷)</code>。</p>
+<hr>
+<span id="problem-code06_mowithmodify1" aria-hidden="true"></span><h3 id="p6">六、Code06：P1903 带修莫队入门</h3>
+<p><strong>题目</strong>：<code>n, m</code> 至 <code>1.3×10⁵</code> 量级（洛谷加强版），颜色 <code>≤ 10⁶</code>。操作 <code>Q l r</code> 问区间不同数个数，操作 <code>R pos val</code> 单点改。</p>
+<p><strong>关键观察</strong>：修改会把「历史版本」带进来，但查询仍然可以离线。把每次修改按发生顺序编号，查询建立时记下「此时已经发生过 t 次修改」。窗口从三维空间里的点 <code>(l, r, t)</code> 出发，把 <code>t</code> 也当成一个可以前后挪的指针：挪一格就是把一次修改「生效」或「撤销」。</p>
+<p><strong>关键一步</strong>：<code>moveTime(jobl, jobr, tim)</code> 里用<strong>交换</strong>实现前进和回退共用一套代码——<code>arr[pos]</code> 和 <code>update[tim].val</code> 互换。前进时把修改值换进数组，回退时换回来，不用分两个函数。只有当 <code>pos</code> 落在当前窗口 <code>[jobl, jobr]</code> 里，才需要 <code>del(arr[pos]) + add(val)</code> 更新 <code>cnt/kind</code>。</p>
+<p>排序：键是 <code>(bi[l], bi[r], t)</code>，块长 <code>blen = n^(2/3)</code>（原版 <code>(int) pow(n, 2.0/3)</code>），此时总代价 <code>O(n^(5/3))</code>。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li>查询的 <code>t</code> 是「建这条查询时已经发生的修改条数」<code>cntu</code>，不是最终修改数；<code>compute</code> 里从 0 开始推进 <code>wint</code>。</li><li>先挪 l、r，再挪时间——或者反过来也行，但<strong>必须挪完 l/r 再挪 t</strong>，因为 <code>moveTime</code> 要用当前窗口判断 <code>pos</code> 在不在里面。</li><li><code>cnt</code> 大小按颜色上限 1e6 开；多测要清 <code>cnt/kind/arr</code>。</li><li><code>kind</code> 只统计「出现至少一次的种类数」，和 Code01 完全一致。</li><li>操作符用字符读入：Java 的 <code>nextChar</code> 在 C++ 里对应 <code>FastReader::nextChar</code>。</li></ol>
+<p><strong>自测</strong>（已运行）：<code>n=5, arr=1 2 3 4 5</code>，操作 <code>Q 1 5 / R 2 1 / Q 1 5 / Q 2 3 / R 5 3 / Q 1 5</code> → <code>5 / 4 / 2 / 3</code>。</p>
+<p><strong>复杂度</strong>：<code>O(n^(5/3))</code>（n、m 同阶），空间 <code>O(n + 值域)</code>。</p>
+<hr>
+<span id="problem-code07_uniquenumbers1" aria-hidden="true"></span><h3 id="p7">七、Code07：SP30906 ADAUNIQ</h3>
+<p><strong>题目</strong>：<code>n, m, arr[i], val ≤ 2×10⁵</code>。操作 <code>1 pos val</code> 单点改，操作 <code>2 l r</code> 问区间里<strong>出现次数正好为 1 次</strong>的数有几种。<strong>输入下标是 0-based</strong>。</p>
+<p><strong>关键观察</strong>：和 Code06 是同一副带修莫队的骨架，只把「维护量」从 <code>kind</code> 换成 <code>curCnt</code>（恰好一次的种类数）。加一个数 x：<code>cnt[x]</code> 从 0→1 时 <code>curCnt++</code>（新冒出一个只出现一次的数），从 1→2 时 <code>curCnt--</code>（它不再「只出现一次」）。删一个数镜像：1→0 减一，2→1 加一。</p>
+<p><strong>关键一步</strong>：<code>add</code> / <code>del</code> 里的判断顺序——先看 <code>cnt[x]</code> 的旧值再自增，先自减再判新值。顺序写反，0↔1 和 1↔2 两个分支就会互相污染。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li>输入 <code>l r pos</code> 全是 0-based，建 <code>query/update</code> 时统一 <code>+1</code> 转成内部 1-based；输出仍按输入顺序。</li><li>块长 <code>n^(2/3)</code>，排序键 <code>(bi[l], bi[r], t)</code>，和 Code06 一致。</li><li><code>curCnt</code> 初值 0；<code>moveTime</code> 里同样用交换。</li><li>Java 版卡常，C++ 版才能过。</li></ol>
+<p><strong>自测</strong>（已运行）：<code>n=5, arr=1 2 2 3 1</code>，操作 <code>2 0 4 / 1 3 1 / 2 0 4 / 2 2 2</code> → <code>1 / 0 / 1</code>。</p>
+<p><strong>复杂度</strong>：<code>O(n^(5/3))</code>。</p>
+<hr>
+<span id="problem-code08_machinelearning1" aria-hidden="true"></span><h3 id="p8">八、Code08：CF940F 机器学习</h3>
+<p><strong>题目</strong>：<code>n, m ≤ 10⁵</code>，<code>arr[i], val ≤ 10⁹</code>。操作 <code>1 l r</code>（1-based）：看区间内每种数的出现次数，把这些次数当集合，输出<strong>集合里没出现过的最小正数</strong>（mex）；操作 <code>2 pos val</code> 单点改。</p>
+<p><strong>关键观察</strong>：需要两套计数：<code>cnt1[值]</code> = 出现次数，<code>cnt2[次数]</code> = 有多少种值恰好出现这个次数。答案就是最小的 <code>ret</code> 使 <code>cnt2[ret] == 0</code>：</p>
+<pre><code>int ret = 1;
+while (ret &lt;= n &amp;&amp; cnt2[ret] &gt; 0) ret++;
+ans[id] = ret;</code></pre>
+<p>这个 while 看着是 O(n)，但块内 <code>cnt2</code> 只会因为 O(1) 个数的增减而变化，均摊下来是 O(√n)——原作者在注释里就是这么写的。</p>
+<p><strong>关键一步</strong>：离散化<strong>必须把修改操作的 val 也收进去</strong>。只对初始 <code>arr</code> 做离散化，<code>update</code> 里的 <code>val</code> 就没有 rank，改完数组直接越界或算错。做法：<code>sorted</code> 先放 <code>arr[1..n]</code>，再放所有 <code>update[i].val</code>，排序去重后用 <code>kth</code> 把 <code>arr</code> 和 <code>update[].val</code> 都换成 rank。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li>离散化后值域是 <code>n + 修改条数</code>，所以 <code>cnt1</code> 要开 <code>2×MAXN</code>，不是 <code>MAXN</code>。</li><li><code>cnt2</code> 的下标是出现次数，上限 n，开 <code>MAXN</code>。</li><li>答案可能到 <code>n+1</code>（所有次数 1..n 都出现过），<code>ans</code> 用 <code>int</code> 够。</li><li><code>update</code> 的 <code>pos</code> 是 1-based，不用 +1；和 Code07 相反，别抄串。</li><li>排序、块长、<code>moveTime</code> 与 Code06 完全相同。</li></ol>
+<p><strong>自测</strong>（已运行）：<code>n=5, arr=1 2 2 3 3</code>，操作 <code>1 1 5 / 1 1 3 / 2 1 2 / 1 1 5</code> → <code>3 / 3 / 1</code>。</p>
+<p><strong>复杂度</strong>：带修莫队 <code>O(n^(5/3))</code>，每次查询扫 mex 均摊 <code>O(√n)</code>。</p>
+<hr>
+<h3>Java 与 C++ 的差异（只列会影响写错的）</h3>
+<table><thead><tr><th>点</th><th>说明</th></tr></thead><tbody><tr><td>类内静态字段</td><td>Java 的 <code>public static int[] cnt</code> 改成 <code>struct</code> 里的 <code>inline static int cnt[MAXN]</code>，每个 <code>struct</code> 是独立作用域，所以 16 个文件能一起 include 进 <code>tests.cpp</code></td></tr><tr><td>比较器</td><td><code>Comparator&lt;int[]&gt;</code> / 内部类 → <code>static bool QueryCmp(const Query&amp;, const Query&amp;)</code> + <code>std::sort</code>；<code>query</code> 仍从下标 1 开始</td></tr><tr><td>快读</td><td><code>BufferedReader + StringTokenizer</code> 的 <code>FastReader</code> → <code>fread</code> 手写 <code>readByte/nextInt</code>，Code06 另加 <code>nextChar</code>；<code>*2</code> 版本保留 <code>cin/cout</code> + <code>sync_with_stdio(false)</code></td></tr><tr><td>数学函数</td><td><code>Math.sqrt</code> / <code>Math.pow</code> → <code>std::sqrt</code> / <code>std::pow</code>，<strong>必须 <code>#include &lt;cmath&gt;</code></strong>；<code>Code01_MoAlgorithm1.cpp</code> 第一版漏了，编译报 <code>'sqrt' is not a member of 'std'</code>，加上即修复</td></tr><tr><td>数组默认值</td><td>静态数组零初始化，但<strong>多次调用要手动清</strong>：<code>cnt</code> 清到值域上界、<code>kind/num/maxCnt/curCnt/cntq/cntu</code> 归零</td></tr><tr><td>整数类型</td><td>Code03/Code05 的 <code>sum/cnt/ans</code> 是 <code>long long</code>，输出用 <code>%lld</code>；Code02 的 <code>sum</code> 保持 <code>int</code>（原版如此，理论会溢出，见待核实）</td></tr><tr><td>下标换算</td><td>Code07 输入 0-based 要 +1；Code08 与 Code06 是 1-based；Code05 窗口左端点是 <code>l-1</code></td></tr><tr><td>交换语义</td><td><code>moveTime</code> 里 <code>arr[pos]</code> 与 <code>update[t].val</code> 互换，Java 用临时变量，C++ 一样，别写成单向赋值</td></tr></tbody></table>
+<details>
+<summary>编译、自测与验证记录（点开）</summary>
+<ul><li>编译：16 个实现全部 <code>g++ -std=c++17 -O2 -Wall</code>，0 error、0 warning（<code>Code01_MoAlgorithm1.cpp</code> 补 <code>&lt;cmath&gt;</code> 后重编通过）。<code>tests.cpp</code> 同样 0 warning。本集无深递归、无大栈需求，未加 <code>-Wl,--stack</code>。</li><li><code>tests.cpp</code> 本次实跑输出 <code>all pass</code>，退出码 0。每个模板对 <code>*1</code>、<code>*2</code> 两版各跑 100 组随机小数据，与暴力对照：</li></ul>
+<p>  - Code01：n、m ≤ 30，值域 ≤ 5，暴力数不同值；</p>
+<p>  - Code02：n、m ≤ 30，k ≤ 6，暴力算 <code>Σ c²</code>；</p>
+<p>  - Code03：n、m ≤ 30，暴力算同色有序对数，按 <code>ans1*den == num*ans2</code> 交叉相乘比较；</p>
+<p>  - Code04：n、m ≤ 30，暴力扫众数次数；</p>
+<p>  - Code05：n、m ≤ 30，值 < 16，k 取 0..15（覆盖 k=0 特判），暴力枚举所有子数组；</p>
+<p>  - Code06：n ≤ 20，40 条混合操作，暴力按时间重放数组再数不同值；</p>
+<p>  - Code07：n ≤ 20，0-based 生成，暴力数恰好出现一次的种类；</p>
+<p>  - Code08：n ≤ 20，暴力算出现次数集合的 mex。</p>
+<ul><li>16 个 main 也各自实跑了一组样例输入（与上面「自测」逐条一致），输出全部符合预期，两条实现路径（fread 快读 / cin）结果相同。</li><li>待核实：</li></ul>
+<p>  1. Code02 的 <code>sum</code> 用 <code>int</code>：<code>n = 5×10⁴</code> 时 <code>Σ c²</code> 理论上界 <code>2.5×10⁹</code> 超出 int 范围，洛谷数据未卡；仓库按原 Java 保持 int，未改。</p>
+<p>  2. P1903 洛谷加强版题面的精确 <code>n, m</code> 上限（代码按 <code>MAXN = 200001</code> 开，足够覆盖 1.3×10⁵ 量级）。</p>
+<p>  3. Code05 的 <code>MAXS = 1&lt;&lt;20</code> 沿用原值；按 <code>arr[i] ≤ 10⁵ &lt; 2¹⁷</code> 推，前缀异或值域实际只需 <code>2¹⁷</code>，这里属于保守开大。</p>
+</details>
+</div></div></body></html>

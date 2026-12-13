@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>161【挺难】树链剖分-上：重链剖分模版 + 七道结合线段树的题</title><style>:root{--bg:#fff;--fg:#1f2329;--mut:#8a939f;--line:#e4e7ec;--acc:#2f5bea}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f9;color:var(--fg);font:15px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.w{max-width:880px;margin:0 auto;background:var(--bg);padding:30px 34px 70px;min-height:100vh}
+nav{display:flex;gap:16px;font-size:13px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:22px;flex-wrap:wrap}
+nav a{color:var(--acc);text-decoration:none}
+nav a:hover{text-decoration:underline}
+h1{font-size:25px;margin:0 0 8px;line-height:1.4}
+h2{font-size:19px;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:20px 0 8px}
+h4{font-size:15px;margin:16px 0 6px}
+p{margin:8px 0}
+blockquote{margin:12px 0;padding:8px 16px;border-left:3px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:0 8px 8px 0}
+blockquote p{margin:4px 0}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:3px 0}
+code{background:#f1f3f6;border-radius:4px;padding:1px 5px;font-size:13px;font-family:Consolas,"Cascadia Code",monospace}
+pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0;font-size:13px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+th{background:#f8fafc}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--acc)}
+</style><link rel="stylesheet" href="../assets/katex/katex.min.css"></head><body><div class="w"><nav><a href="../路线.html#l161">← 学习路线</a> <a href="class160.html">← 上一集</a> <a href="class162.html">下一集 →</a></nav><div class="content">
+<h2>161【挺难】树链剖分-上：重链剖分模版 + 七道结合线段树的题</h2>
+<blockquote><p>视频：<a href="https://www.bilibili.com/video/BV11w9nY6EKq">算法讲解161（B站 · 左程云）</a></p></blockquote>
+<blockquote><p><strong>适用范围</strong>：C · ACM 省选 / 金牌 — 可持久化、树套树、树链剖分、整体二分、CDQ、分块、莫队、点分治，纯 ACM 省选内容</p></blockquote>
+<p><strong>本集解决什么</strong>：把「树上路径」和「树上子树」两类操作，一次性翻译成线段树上的区间操作。办法只有一条——按<strong>重儿子</strong>把树剖成若干条链，再按「先重儿子」的 dfs 序重新编号（<code>dfn</code>），于是两条性质同时成立：每条重链在 <code>dfn</code> 上连续，每棵子树也在 <code>dfn</code> 上连续。路径被切成 <code>O(log n)</code> 段链、每段是一段连续区间；子树干脆就是一段连续区间。七道题都在这个骨架上，逐题只多加一样东西：加一个赋值标记、多维护两个字段、多一个方向、多一个换根判断。</p>
+<p><strong>先学什么</strong>：PPT 第 1 页原话是「讲解110 - 线段树」「讲解118 - 树上倍增和LCA、dfs递归函数改迭代的技巧」「讲解123 - 换根dp」，并注明「本节课题目7需要」。对应 <a href="../notes/class110.html">110 线段树专题1-线段树原理和代码详解</a>、<a href="../notes/class118.html">118 树上问题专题1-树上倍增和LCA-上</a>、<a href="../notes/class123.html">123 树上问题专题6-换根dp</a>。110 提供「区间加 / 区间查」这个底座；118 给两样东西——往上跳的直觉（树剖求 LCA 就是它的简化版）和<strong>把递归 dfs 改写成手写栈</strong>的通用套路（本集版本 1 的 <code>dfs3/dfs4</code> 全是这个套路）；123 是题目 7 换根查询的思想来源。</p>
+<h3>题目目录</h3>
+<ul><li><a href="#p1">Code01 重链剖分模版（P3384）</a></li><li><a href="#p2">Code02 求 LCA（P3379）</a></li><li><a href="#p3">Code03 树的统计（P2590）</a></li><li><a href="#p4">Code04 软件包管理器（P2146）</a></li><li><a href="#p5">Code05 染色（P2486）</a></li><li><a href="#p6">Code06 旅游（P3976）</a></li><li><a href="#p7">Code07 遥远的国度（P3979）</a></li></ul>
+<p><strong>文件</strong>：每题两版，<code>...1.cpp</code> 是<strong>保留手写栈</strong>的版本（<code>fse[MAXN][3]</code> 当栈、<code>dfs3/dfs4</code>，对应原 Java 版 <code>main</code> 的调用方式，递归版 <code>dfs1/dfs2</code> 留在文件里当对照）；<code>...2.cpp</code> 是<strong>只留递归</strong>的版本（C++ 的栈够深，递归版更短，逻辑与版本 1 逐行对应）。两版的线段树、路径操作、子树操作完全一致，区别只在两遍 dfs 怎么写，输出逐字节相同。对拍脚本是 tests.cpp（只测 Code01 的结构不变量 + 暴力）和 tests.py（七题全部对拍 + 大数据互拍）。</p>
+<table><thead><tr><th>题</th><th>文件</th><th>原题</th></tr></thead><tbody><tr><td>01</td><td>Code01_HLD1.cpp / Code01_HLD2.cpp</td><td><a href="https://www.luogu.com.cn/problem/P3384">P3384</a></td></tr><tr><td>02</td><td>Code02_LCA1.cpp / Code02_LCA2.cpp</td><td><a href="https://www.luogu.com.cn/problem/P3379">P3379</a></td></tr><tr><td>03</td><td>Code03_PathMaxAndSum1.cpp / ...2.cpp</td><td><a href="https://www.luogu.com.cn/problem/P2590">P2590</a></td></tr><tr><td>04</td><td>Code04_PackageManager1.cpp / ...2.cpp</td><td><a href="https://www.luogu.com.cn/problem/P2146">P2146</a></td></tr><tr><td>05</td><td>Code05_Coloring1.cpp / ...2.cpp</td><td><a href="https://www.luogu.com.cn/problem/P2486">P2486</a></td></tr><tr><td>06</td><td>Code06_Tourism1.cpp / ...2.cpp</td><td><a href="https://www.luogu.com.cn/problem/P3976">P3976</a></td></tr><tr><td>07</td><td>Code07_FarAway1.cpp / ...2.cpp</td><td><a href="https://www.luogu.com.cn/problem/P3979">P3979</a></td></tr></tbody></table>
+<hr>
+<span id="problem-code01_hld1" aria-hidden="true"></span><h3 id="p1">一、Code01：重链剖分模版（P3384）</h3>
+<p><strong>关键观察</strong>：<code>siz</code> 最大的儿子叫重儿子，重儿子接起来叫重链，链头记 <code>top</code>。按「先走重儿子」的 dfs 序给点上号，得到两条正好互补的性质：<strong>重链连续</strong>（<code>top</code> 相同的点 <code>dfn</code> 连续），<strong>子树连续</strong>（子树是 <code>[dfn[u], dfn[u]+siz[u]-1]</code>）。路径能切段，是因为每跳一次链头，所在子树的规模至少翻倍，所以最多跳 <code>O(log n)</code> 次。</p>
+<p><strong>状态与不变量</strong>：<code>dfn</code> 必须是 <code>1..n</code> 的排列；<code>seg[dfn[u]] == u</code>；<code>top[u]</code> 必须是 <code>u</code> 的祖先；<code>son[u]</code> 必须是 <code>siz</code> 最大的那个儿子；子树区间是闭区间 <code>[dfn[u], dfn[u]+siz[u]-1]</code>。这五条被 <code>tests.cpp</code> 单独当不变量测，任何一条破了后面全错。</p>
+<p><strong>关键一步</strong>：迭代版 <code>dfs4</code> 用 <code>edge == -1 / -2 / 其他</code> 三态区分「刚进节点」「重儿子回来了」「继续扫轻边」，靠 <code>push</code> 顺序保证重儿子<strong>先进先出</strong>：</p>
+<pre><code>		if (son[first] == 0) continue;
+		push(first, second, -2);       // 先压「回来处理轻儿子」
+		push(son[first], second, -1);  // 再压「立刻去重儿子」→ 它先出栈，dfn 接着排</code></pre>
+<p>路径操作的最后一段，<code>x</code>、<code>y</code> 已同链，但谁在上面取决于 <code>dep</code>，所以端点必须 <code>min/max</code>：</p>
+<pre><code>	add(std::min(dfn[x], dfn[y]), std::max(dfn[x], dfn[y]), v, 1, n, 1);</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ol><li><code>MOD</code> 从输入读（可以小到 1），所有 <code>sum</code>、<code>addTag</code> 都要 <code>% MOD</code>，<code>up</code> 也要。</li><li><code>lazy</code> 的增量和长度必须是 <code>long long</code>：<code>v * len</code> 最大到 <code>1e14</code>，C++ 版签名写的就是 <code>lazy(int i, long long v, int len)</code>，少了这个 <code>long long</code> 直接溢出。</li><li>建树叶子用 <code>arr[seg[l]]</code>，不是 <code>arr[l]</code>——<code>dfn</code> 是重排后的编号，忘了反查是最常见的错。</li><li><code>root</code> 由输入给出，不一定是 1；<code>dfs3()</code> 从 <code>root</code> 入栈、<code>dfs4()</code> 以 <code>(root, root)</code> 起手。版本 2 的递归入口同理传 <code>root</code>。</li><li><code>n = 1</code> 时没有边，<code>dfs3/dfs4</code> 仍要正确设好 <code>fa/dep/siz/top/dfn</code>；<code>pathAdd(1,1)</code>、<code>subtreeSum(1)</code> 都得对。</li><li>迭代 <code>dfs4</code> 的 <code>-2</code> 阶段要 <code>edge = head[first]</code> 重新从第一条边扫，不能接着用旧游标。</li></ol>
+<p><strong>自测</strong>：</p>
+<pre><code>5 6 1 1000
+1 2 3 4 5
+1 2
+1 3
+3 4
+3 5
+1 4 5 10
+2 4 5
+3 3 1
+4 3
+1 1 2 7
+2 1 5</code></pre>
+<p>输出 <code>42 / 45 / 38</code>（本次已运行，两版一致）。手推：路径 4-3-<strong>5 含节点 3</strong>，加 10 后 3、4、5 变 <code>13,14,15</code>，和是 42；子树 3 加 1 后为 <code>14,15,16</code>，和 45；最后 <code>1-3-5</code> 是 <code>8+14+16=38</code>。这组专抓「忘了路径中间点」和「<code>dfn</code> 没反查」——把 3 漏掉就是 32/35/28。</p>
+<p><strong>复杂度</strong>：预处理 <code>O(n)</code>；每次路径操作 <code>O(log² n)</code>（<code>O(log n)</code> 段 × 每段 <code>O(log n)</code>），每次子树操作 <code>O(log n)</code>；空间 <code>O(n)</code>。</p>
+<hr>
+<span id="problem-code02_lca1" aria-hidden="true"></span><h3 id="p2">二、Code02：求 LCA（P3379）</h3>
+<p><strong>关键观察</strong>：求 LCA 只要剖分的一半——<code>fa / dep / top</code>，<strong>根本不需要 <code>dfn</code> 和 <code>seg</code></strong>。<code>top</code> 不同时让「链头更深」的那个点上跳到 <code>fa[top]</code>；<code>top</code> 相同时 <code>dep</code> 小的就是 LCA。因为每跳一次链头规模至少翻倍，单次 <code>O(log n)</code>。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>	while (top[a] != top[b]) {
+		if (dep[top[a]] &lt;= dep[top[b]]) b = fa[top[b]];
+		else                            a = fa[top[a]];
+	}
+	return dep[a] &lt;= dep[b] ? a : b;</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ol><li>跳的是 <code>a = fa[top[a]]</code>，不是 <code>a = top[a]</code>；写完忘了把 <code>a</code> 抬到链头的父亲就会死循环。</li><li><code>n = 5×10⁵</code> 的<strong>链</strong>上递归 <code>dfs</code> 深 5e5 层：版本 1 用 <code>dfs3/dfs4</code> 手写栈，版本 2 用递归但<strong>必须</strong>带 <code>-Wl,--stack,268435456</code>（本仓库编译命令统一带了）。两个版本都别把 <code>fse</code> 开小：<code>fse[MAXN][3]</code> 约 6 MB。</li><li>头节点按输入给的 <code>root</code> 走，不要写死 1。</li><li>乘 2 的邻接数组要 <code>MAXN &lt;&lt; 1</code>，<code>cnt</code> 从 1 开始（<code>head</code> 用 0 当空）。</li></ol>
+<p><strong>自测</strong>：</p>
+<pre><code>5 4 1
+1 2
+1 3
+3 4
+3 5
+4 5
+2 3
+4 4
+5 1</code></pre>
+<p>输出 <code>3 / 1 / 4 / 1</code>（本次已运行，两版一致）。第 3 行 <code>4 4</code> 抓「同点询问」——若先跳再判会返回父节点；第 4 行抓「<code>root</code> 参与询问」。</p>
+<p><strong>复杂度</strong>：预处理 <code>O(n)</code>，单次询问 <code>O(log n)</code>，空间 <code>O(n)</code>。</p>
+<hr>
+<span id="problem-code03_pathmaxandsum1" aria-hidden="true"></span><h3 id="p3">三、Code03：树的统计（P2590）</h3>
+<p><strong>关键观察</strong>：点权是<strong>输入给的初值</strong>、只有单点改，所以线段树<strong>不需要任何懒标记</strong>；但要在同一棵树上同时维护 <code>max</code> 和 <code>sum</code> 两份信息。<code>CHANGE</code> 是「把点权改成 y」，不是加；<code>QMAX / QSUM</code> 走路径。</p>
+<p><strong>关键一步</strong>：<code>up</code> 同时合并两份，路径查询各自累加：</p>
+<pre><code>void up(int i) {
+	sumv[i] = sumv[i &lt;&lt; 1] + sumv[i &lt;&lt; 1 | 1];
+	maxv[i] = std::max(maxv[i &lt;&lt; 1], maxv[i &lt;&lt; 1 | 1]);
+}</code></pre>
+<p>路径上同链的收尾段同样要 <code>min/max</code>；<code>queryMax</code> 的初值用 <code>-INF</code>（本文件 <code>INF = 10000001</code>，点权下限 <code>-30000</code>，够）。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li>Java 里字段能叫 <code>max</code> / <code>sum</code>，C++ 里 <code>max</code> 撞 <code>std::max</code>，所以改叫 <code>maxv</code> / <code>sumv</code>；调用处别漏改。</li><li><code>m = 0</code> 是合法的：读完 <code>m</code> 直接结束，不要假设至少有一次操作。</li><li>输入顺序是「先 <code>n</code>、再 <code>n-1</code> 条边、<strong>再</strong> <code>n</code> 个点权、再 <code>m</code>」，和常见的「先点权后边」相反。</li><li><code>CHANGE x y</code> 里 <code>y</code> 可正可负，<code>update</code> 是覆盖不是累加。</li><li><code>sumv</code> 用 <code>int</code> 够（<code>3×10⁴ × 3×10⁴ = 9×10⁸ &lt; 2³¹</code>），但别把它和 Code01 的 <code>long long</code> 混着记。</li></ol>
+<p><strong>自测</strong>：</p>
+<pre><code>5
+1 2
+1 3
+3 4
+3 5
+-2 7 5 3 -4
+7
+QMAX 4 5
+QSUM 1 4
+CHANGE 3 10
+QMAX 1 4
+QSUM 2 5
+CHANGE 5 0
+QSUM 4 5</code></pre>
+<p>输出 <code>5 / 6 / 10 / 11 / 13</code>（本次已运行，两版一致）。路径 4-3-5 是 <code>3,5,-4</code> → max 5；<code>1-3-4</code> 是 <code>-2+5+3=6</code>；改 3 号点为 10 后 <code>1-3-4</code> 的 max 变 10；<code>2-1-3-5</code> 是 <code>7-2+10-4=11</code>；5 号点改 0 后 <code>4-3-5</code> 是 <code>3+10+0=13</code>。这组专抓<strong>负数点权</strong>：<code>queryMax</code> 初值若写 0，<code>QMAX 4 5</code> 不会错（有正数），但把点权全设负就会错成 0。</p>
+<p><strong>复杂度</strong>：预处理 <code>O(n)</code>；<code>CHANGE</code> <code>O(log n)</code>，<code>QMAX / QSUM</code> <code>O(log² n)</code>；空间 <code>O(n)</code>。</p>
+<hr>
+<span id="problem-code04_packagemanager1" aria-hidden="true"></span><h3 id="p4">四、Code04：软件包管理器（P2146）</h3>
+<p><strong>关键观察</strong>：依赖关系是一棵<strong>以 0 号包为根</strong>的树（每个包只依赖一个，所以是树不是图）。「安装 x」= 把<strong>根到 x 的整条路径</strong>置 1（依赖链全装上）；「卸载 x」= 把 <strong>x 的整棵子树</strong>置 0（依赖它的全卸掉）。问「改变了几个包」不需要额外统计，<strong>只要记录操作前后 <code>sum[1]</code> 的差</strong>。</p>
+<p><strong>关键一步</strong>：一次操作 = 一次区间赋值 + 一次全局读：</p>
+<pre><code>int install(int x) {
+	int pre = sum[1];
+	pathUpdate(x, 1);            // 根到 x 全置 1
+	int post = sum[1];
+	return post &gt; pre ? post - pre : pre - post;
+}</code></pre>
+<p><code>uninstall</code> 换成 <code>update(dfn[x], dfn[x] + siz[x] - 1, 0, ...)</code>。因为置 1 / 置 0 是<strong>幂等</strong>的，重复安装时 <code>pre == post</code>，自然返回 0，不用特判「已安装」。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li>输入是 <strong>0 基编号</strong>，读入后统一 <code>+1</code>（边、操作参数都要加），根固定为 1（原 0 号包）。</li><li>赋值懒标记要<strong>两个字段</strong>：<code>bool updateTag</code> 表「有没有待下推的赋值」、<code>change</code> 存赋的值。只用一个 <code>change!=0</code> 当标记不行——这里恰好值只有 0/1，用 0 当「无标记」也会把「置 0」和「没标记」混起来，所以原版才额外用 <code>updateTag</code>。</li><li>Java 里字段和方法同名 <code>update</code> 合法，C++ 不行，字段改叫 <code>updateTag</code>。</li><li>注释写「<code>n、m ≤ 10⁶</code>」但数组是 <code>MAXN = 100001</code>。P2146 题面实际是 <code>n, q ≤ 10⁵</code>（已核对官方题面数据范围表：测试点最大 <code>n = q = 100000</code>，时间 1 s、内存 128 MB），所以 100001 够用；<strong>这条注释与题面不符，按 1e5 理解</strong>。</li><li><code>install</code> 的路径更新使用 <code>y = 1</code> 固定根，别写成 <code>pathUpdate(x, x)</code>。</li></ol>
+<p><strong>自测</strong>：</p>
+<pre><code>6
+0
+0
+1
+3
+0
+6
+install 0
+install 4
+install 4
+uninstall 3
+install 4
+uninstall 0</code></pre>
+<p>输出 <code>1 / 3 / 0 / 2 / 2 / 4</code>（本次已运行，两版一致）。依赖链：<code>1←0</code>、<code>2←0</code>、<code>3←1</code>、<code>4←3</code>、<code>5←0</code>。装 0 改 1 个；装 4 要连带 0-1-3-4 里没装的 1、3、4 共 3 个；再装 4 是 0；卸 3 连子树 <code>{3,4}</code> 共 2 个；再装 4 又补 2 个；卸 0 连全树已装的 <code>{0,1,3,4}</code> 共 4 个。第 3 行专抓「重复安装返回 0」，最后一行专抓「<code>uninstall</code> 用的是子树不是路径」。</p>
+<p><strong>复杂度</strong>：预处理 <code>O(n)</code>；<code>install</code> <code>O(log² n)</code>，<code>uninstall</code> <code>O(log n)</code>；空间 <code>O(n)</code>。</p>
+<hr>
+<span id="problem-code05_coloring1" aria-hidden="true"></span><h3 id="p5">五、Code05：染色（P2486）</h3>
+<p><strong>关键观察</strong>：颜色段是<strong>可合并的信息</strong>，但合并规则不是加法：左右两段拼起来，若 <code>rcolor[左] == lcolor[右]</code>，接缝处两段并成一段，段数要 <strong>减 1</strong>。所以线段树每个节点要维护三元组 <code>(sum, lcolor, rcolor)</code>。路径查询也因此不能用「区间求和」的写法，必须按顺序一段段合并。</p>
+<p><strong>关键一步</strong>：两处 <code>ans--</code>，一处在线段树内、一处在线段树外（跨链）。线段树内：</p>
+<pre><code>	int ans = query(jobl, jobr, l, mid, i &lt;&lt; 1) + query(jobl, jobr, mid + 1, r, i &lt;&lt; 1 | 1);
+	if (rcolor[i &lt;&lt; 1] == lcolor[i &lt;&lt; 1 | 1]) ans--;</code></pre>
+<p>跨链时，当前链的<strong>链头颜色</strong>要和<strong>它父节点的颜色</strong>比：</p>
+<pre><code>	sonc = pointColor(dfn[top[x]], 1, n, 1);
+	fac  = pointColor(dfn[fa[top[x]]], 1, n, 1);
+	if (sonc == fac) ans--;</code></pre>
+<p><code>pointColor</code> 就是一路 <code>down</code> 到叶子取 <code>lcolor</code>，<code>O(log n)</code>。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li><code>change[i] == 0</code> 被当作「没有赋值标记」，依赖题面<strong>颜色 ≥ 1</strong>。这条是隐含约定，颜色为 0 的数据会直接错。</li><li><code>lazy</code> 里 <code>sum[i] = 1</code>（整段一个颜色就是一段），<code>lcolor = rcolor = v</code>，三件事一起改。</li><li><code>query</code> 里命中的是线段树节点（可能跨 <code>jobl/jobr</code> 的边界），所以返回的段数只在本节点内部有效；跨 <code>mid</code> 分支时才需要 <code>ans--</code>，写在最后。</li><li>路径查询是<strong>对称</strong>的，从 <code>x</code> 往 <code>y</code> 和从 <code>y</code> 往 <code>x</code> 段数相同，所以两个分支写法一样，不需要方向信息。</li><li><code>pathColors</code> 里 <code>fac</code> 是对 <code>fa[top[x]]</code> 取色，<code>fa[top[x]]</code> 一定存在（<code>top != root</code> 时才有跨链），不会越界到 0。</li><li>最后同链一段仍然 <code>min/max</code> 收口。</li></ol>
+<p><strong>自测</strong>：</p>
+<pre><code>5 5
+1 2 1 2 1
+1 2
+1 3
+3 4
+3 5
+Q 2 4
+Q 4 5
+C 2 4 7
+Q 2 4
+Q 4 5</code></pre>
+<p>输出 <code>3 / 2 / 1 / 2</code>（本次已运行，两版一致）。路径 2-1-3-4 颜色是 <code>2,1,1,2</code> → <code>[2][1,1][2]</code> 三段；4-3-5 是 <code>2,1,1</code> → 两段；把 2-1-3-4 全染 7 后该路径只剩 1 段；4-3-5 变 <code>7,7,1</code> → 两段。第 4 行专抓「跨链接缝没减」——漏了会得 2。</p>
+<p><strong>复杂度</strong>：预处理 <code>O(n)</code>；路径赋值 <code>O(log² n)</code>；路径查询 <code>O(log² n)</code> 再乘常数（每段一次 <code>query</code> + 最多两次 <code>pointColor</code>，所以是 <code>3 log²</code> 量级）。</p>
+<hr>
+<span id="problem-code06_tourism1" aria-hidden="true"></span><h3 id="p6">六、Code06：旅游（P3976）</h3>
+<p><strong>关键观察</strong>：一次旅途 = 路径上「先买后卖」的最大差价，卖点必须买点之后（按行进方向）。这信息<strong>可合并</strong>，但要带方向：每个节点维护四元组 <code>(max, min, lprofit, rprofit)</code>——<code>lprofit</code> 是<strong>从左往右</strong>先买后卖的最大收益，<code>rprofit</code> 是<strong>从右往左</strong>的最大收益。合并 <code>A + B</code> 时：</p>
+<pre><code>lprofit = max(A.lprofit, B.lprofit, B.max - A.min)
+rprofit = max(A.rprofit, B.rprofit, A.max - B.min)</code></pre>
+<p><strong>关键一步</strong>：路径查询<strong>不能递归返回四元组再拼</strong>，因为命中节点的访问顺序必须是 dfn 从小到大；所以用一个 <code>ans[4]</code> 当累加器，按中序把每个命中节点 <code>merge</code> 进去：</p>
+<pre><code>void merge(int* ans, int rmax, int rmin, int rlpro, int rrpro) {
+	int lmax = ans[0], lmin = ans[1], llpro = ans[2], lrpro = ans[3];
+	ans[0] = std::max(lmax, rmax);
+	ans[1] = std::min(lmin, rmin);
+	ans[2] = std::max(std::max(llpro, rlpro), rmax - lmin);
+	ans[3] = std::max(std::max(lrpro, rrpro), lmax - rmin);
+}</code></pre>
+<p>拼两条链时方向要注意：<code>xpath</code> 是 <code>lca → x</code> 方向（dfn 从小到大），但从 <code>x</code> 走到 <code>lca</code> 是<strong>逆行</strong>，所以答案是 <code>xpath</code> 的 <code>rprofit</code>；<code>ypath</code> 是 <code>lca → y</code>，用的是 <code>lprofit</code>；跨 <code>lca</code> 的一笔买卖是 <code>ypath.max - xpath.min</code>：</p>
+<pre><code>	int ans = std::max(std::max(xpath[3], ypath[2]), ypath[0] - xpath[1]);</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ol><li>累加器初值必须是 <code>(-INF, INF, 0, 0)</code>，单位元才对；<code>ans[2]/ans[3]</code> 初值写 <code>-INF</code> 会在单点路径上错。</li><li>查询完之后要<strong>再做一遍路径加</strong>，用的是最初的 <code>tmpx/tmpy</code>（循环里 <code>x</code>、<code>y</code> 已经被改成 lca 了），不恢复原点就是错路径。本文件开头 <code>int tmpx = x, tmpy = y;</code> 就是为了这个。</li><li><code>x == y</code> 时路径就一个点，<code>lprofit = rprofit = 0</code>，输出 0。</li><li><code>maxv - minv</code> 与加法都在 <code>int</code> 内：题面保证价格始终在 <code>[0, 1e9]</code>，<code>v</code> 也是有限增量，所以不用 <code>long long</code>；但别把这条当成普遍的，换题要重算。</li><li><code>max</code> / <code>min</code> 改名为 <code>maxv</code> / <code>minv</code> 避开 <code>std::max</code> / <code>std::min</code>。</li><li><code>merge</code> 里必须先存下 <code>lmax/lmin/llpro/lrpro</code>，一边算一边覆盖 <code>ans</code> 会读到新值。</li></ol>
+<p><strong>自测</strong>：</p>
+<pre><code>4
+10 20 5 30
+1 2
+2 3
+3 4
+4
+1 4 0
+2 3 0
+4 1 0
+1 2 10</code></pre>
+<p>输出 <code>25 / 0 / 15 / 10</code>（本次已运行，两版一致）。链 <code>1-2-3-4</code> 价格 <code>10,20,5,30</code>：<code>1→4</code> 在 3 号点买 5、4 号点卖 30 得 25；<code>2→3</code> 是 <code>20→5</code> 一路跌，收益 0（不是 -15）；<code>4→1</code> 逆行是 <code>30,5,20,10</code>，买 5 卖 20 得 15；最后 <code>1→2</code> 是 <code>10→20</code> 得 10，随后两点各加 10。第 2 行专抓「负收益要 clamp 到 0」，第 3 行专抓<strong>方向</strong>（<code>rprofit</code> 用错会得 10）。</p>
+<p><strong>复杂度</strong>：预处理 <code>O(n)</code>；每次 <code>O(log² n)</code>（查询 + 更新各一遍）；空间 <code>O(n)</code>。</p>
+<hr>
+<span id="problem-code07_faraway1" aria-hidden="true"></span><h3 id="p7">七、Code07：遥远的国度（P3979）</h3>
+<p><strong>关键观察</strong>：换根之后，「<code>u</code> 的子树」的定义变了，但<strong>不需要重建剖分</strong>——<code>dfn / siz / top</code> 全按 1 号点为根算好，换根只改变 <code>root</code> 这个变量。查询 <code>u</code> 的当前子树分三种情况：</p>
+<ol><li><code>root == u</code>：整棵树都是 <code>u</code> 的子树 → 全局最小值 <code>minv[1]</code>；</li><li><code>root</code> <strong>不在</strong> <code>u</code> 的原子树里（<code>dfn[root]</code> 落在 <code>[dfn[u], dfn[u]+siz[u]-1]</code> 之外）：子树没变 → 查 <code>[dfn[u], dfn[u]+siz[u]-1]</code>；</li><li><code>root</code> <strong>在</strong> <code>u</code> 的原子树里：整棵树挖掉「装着 <code>root</code> 的那个儿子」的子树，剩下两段 <code>[1, dfn[son]-1]</code> 和 <code>[dfn[son]+siz[son], n]</code>。</li></ol>
+<p><strong>关键一步</strong>：第三种情况要先找出「<code>u</code> 的哪个儿子是 <code>root</code> 的祖先」。沿重链往上跳，<code>root</code> 和 <code>u</code> 不在同一条链时，若 <code>root</code> 的链头的父亲正好是 <code>u</code>，那个链头就是答案；同链时答案就是 <code>son[u]</code>（同一条重链必然一路走重儿子）：</p>
+<pre><code>int findSon(int root, int u) {
+	while (top[root] != top[u]) {
+		if (fa[top[root]] == u) return top[root];
+		root = fa[top[root]];
+	}
+	return son[u];
+}</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ol><li>第三种情况挖掉中间那段后，<strong>右段可能为空</strong>（<code>dfn[son] + siz[son] &gt; n</code>），要判 <code>if (dfn[uson] + siz[uson] &lt;= n)</code> 再查；左段 <code>[1, dfn[son]-1]</code> 永不为空（<code>son</code> 是 <code>u</code> 的儿子，<code>dfn[son] ≥ dfn[u]+1 ≥ 2</code>）。</li><li>判定「<code>root</code> 在 <code>u</code> 原子树里」用 <code>dfn[u] &lt;= dfn[root] &lt; dfn[u] + siz[u]</code>；本文件把它写成等价的否定式 <code>dfn[root] &lt; dfn[u] || dfn[u] + siz[u] &lt;= dfn[root]</code>，注意右边是 <code>&lt;=</code> 不是 <code>&lt;</code>。</li><li><code>change[i] == 0</code> 仍被当作「无赋值标记」，依赖题面<strong>节点值恒为正</strong>。</li><li>换根只改 <code>root</code>，<strong>不要</strong>重跑 <code>dfs3/dfs4</code>（重跑就白忙了）。</li><li>路径赋值走 <code>pathUpdate</code>，它不知道 <code>root</code> 是谁——路径与根无关，所以直接可用；只有子树查询才需要 <code>root</code>。</li><li>输入顺序：<code>n m</code> → <code>n-1</code> 条边 → <code>n</code> 个点权 → <strong>初始 <code>root</code></strong> → 操作。<code>root</code> 在点权之后读，很容易漏。</li></ol>
+<p><strong>自测</strong>：</p>
+<pre><code>5 6
+1 2
+1 3
+3 4
+3 5
+5 1 9 3 7
+1
+3 3
+1 4
+3 3
+2 2 5 100
+3 4
+3 1</code></pre>
+<p>输出 <code>3 / 1 / 3 / 100</code>（本次已运行，两版一致）。链式手推：初始根 1，子树 3 = <code>{3,4,5}</code> 值 <code>9,3,7</code> → min 3；换根到 4 后查 3，4 在 3 的原子树里，挖掉「含 4 的儿子」即 4 本身，剩 <code>{1,2,3,5}</code> 值 <code>5,1,9,7</code> → min 1；<code>2 2 5 100</code> 把路径 2-1-3-5 全置 100，此时 4 号点仍是 3；查 4 —— <code>root == 4</code>，走第一种情况，全局 min 是 3；再查 1，<code>root = 4</code> 在 1 的原子树里，挖掉儿子 3 的整棵子树 <code>{3,4,5}</code>，剩 <code>{1,2}</code> 都是 100 → 100。第 5 行专抓「<code>root == u</code> 走全局」，最后一行专抓第三种情况的两段拼合。</p>
+<p><strong>复杂度</strong>：预处理 <code>O(n)</code>；<code>findSon</code> <code>O(log n)</code>；子树查询 <code>O(log n)</code>（第三种是两次 <code>O(log n)</code>）；路径赋值 <code>O(log² n)</code>；空间 <code>O(n)</code>。</p>
+<hr>
+<h3>Java 与 C++ 的差异（只列会影响写错的）</h3>
+<table><thead><tr><th>点</th><th>说明</th></tr></thead><tbody><tr><td><code>next</code> 数组</td><td>撞 <code>std::next</code>，统一改成 <code>nxt</code></td></tr><tr><td><code>max</code> / <code>min</code> 字段</td><td>撞 <code>std::max</code> / <code>std::min</code>，题 3、6、7 改叫 <code>maxv</code> / <code>minv</code>；题 1 的 <code>sum</code> 不撞，保留</td></tr><tr><td>字段与方法同名 <code>update</code></td><td>Java 允许，C++ 不允许；题 4 的字段改叫 <code>updateTag</code>，方法仍叫 <code>update</code></td></tr><tr><td>递归 dfs</td><td>Java 在 <code>1e5~5e5</code> 深链上必爆栈，所以原版写了手写栈 <code>dfs3/dfs4</code>；C++ 用 <code>-Wl,--stack,268435456</code> 就能递归，所以 <code>...2.cpp</code> 只留 <code>dfs1/dfs2</code>，<code>...1.cpp</code> 保留迭代版</td></tr><tr><td>四元组 <code>int[] ans</code></td><td>Java 的数组是引用类型，<code>merge(ans, ...)</code> 直接改；C++ 用 <code>int ans[4]</code> 按指针传，语义一致</td></tr><tr><td>输出</td><td><code>println</code> → <code>&quot;\n&quot;</code>（别用 <code>endl</code>，会强制 flush）</td></tr><tr><td>读入</td><td>Java 的 <code>StreamTokenizer</code>/<code>Scanner</code> → <code>std::cin</code> + <code>sync_with_stdio(false)</code> + <code>tie(nullptr)</code></td></tr><tr><td>0 基编号</td><td>题 4 输入是 0 基，读完全部 <code>+1</code> 转 1 基；其余题本来就是 1 基</td></tr><tr><td><code>Integer.MAX_VALUE</code></td><td>题 7 用 <code>INT_MAX</code>（<code>&lt;climits&gt;</code>）；题 3 用自定义 <code>-INF</code>，别混</td></tr></tbody></table>
+<details>
+<summary>编译、自测与验证记录（点开）</summary>
+<ul><li>编译：14 个实现 + <code>tests.cpp</code> 共 15 个，全部 <code>g++ -std=c++17 -O2 -Wall -Wl,--stack,268435456</code>，<strong>0 error、0 warning</strong>。exe 落在 <code>tmpdir\c161\</code>，没有往 <code>cpp/</code> 里写任何东西（<code>$env:TMP</code> 指到 <code>tmpdir\tmp</code>）。</li><li><code>tests.exe</code>（Code01 两版的结构不变量 + 暴力对拍，120 轮随机树 ×4 种形状 × 每轮 40 次操作，外加 <code>n = 1</code> 边界）：</li></ul>
+<p>  ```</p>
+<p>  v1(Code01_HLD1 迭代版) 失败 0</p>
+<p>  v2(Code01_HLD2 递归版) 失败 0</p>
+<p>  TESTS PASS</p>
+<p>  ```</p>
+<ul><li>**官方样例（<code>cpp/class161/samples/</code> 里 7 题的 <code>P*.json</code>）<strong>：从 <code>data.problem.samples</code> 读出 9 组输入/期望输出，两版各跑一遍，</strong>18 次运行全部与期望输出逐字一致**：</li></ul>
+<p>  ```</p>
+<p>  P3384 sample1 v1 PASS   v2 PASS</p>
+<p>  P3379 sample1 v1 PASS   v2 PASS</p>
+<p>  P2590 sample1 v1 PASS   v2 PASS</p>
+<p>  P2146 sample1/2 v1 PASS v2 PASS</p>
+<p>  P2486 sample1 v1 PASS   v2 PASS</p>
+<p>  P3976 sample1/2 v1 PASS v2 PASS</p>
+<p>  P3979 sample1 v1 PASS   v2 PASS</p>
+<p>  official samples: total=18 fail=0</p>
+<p>  ```</p>
+<p>  这一层同时验证了输入格式说明（尤其 P2590 的「边在点权之前」、P3979 的「<code>n m</code> 后先边后点权再根」）与代码读入完全对得上。</p>
+<ul><li><code>tests.py brute</code>（七题全部，每题 60 轮 × 两版，暴力用独立的父指针/路径枚举，不复用被测代码的 <code>fa/dep/siz</code>）：</li></ul>
+<p>  ```</p>
+<p>  P3384: 60 轮 x2 版本, 失败 0</p>
+<p>  P3379: 60 轮 x2 版本, 失败 0</p>
+<p>  P2590: 60 轮 x2 版本, 失败 0</p>
+<p>  P2146: 60 轮 x2 版本, 失败 0</p>
+<p>  P2486: 60 轮 x2 版本, 失败 0</p>
+<p>  P3976: 60 轮 x2 版本, 失败 0</p>
+<p>  P3979: 60 轮 x2 版本, 失败 0</p>
+<p>  对拍总计 840 次运行, 失败 0</p>
+<p>  RESULT: ALL PASS</p>
+<p>  ```</p>
+<ul><li><code>tests.py big</code>（七题满数据，两版输出逐字节比对，<strong>输出行数完全相同</strong>）：</li></ul>
+<table><thead><tr><th>题</th><th>数据</th><th>版1</th><th>版2</th><th>输出行数</th></tr></thead><tbody><tr><td>P3384</td><td><code>n=m=1e5</code> 链，MOD=2³⁰</td><td>0.12 s</td><td>0.13 s</td><td>49914</td></tr><tr><td>P3379</td><td><code>n=m=5e5</code> 链</td><td>0.41 s</td><td>0.53 s</td><td>500000</td></tr><tr><td>P2590</td><td><code>n=3e4, m=2e5</code> 随机树</td><td>0.15 s</td><td>0.16 s</td><td>140029</td></tr><tr><td>P2146</td><td><code>n=m=1e5</code> 链式依赖</td><td>0.06 s</td><td>0.07 s</td><td>100000</td></tr><tr><td>P2486</td><td><code>n=m=1e5</code> 随机树</td><td>0.30 s</td><td>0.30 s</td><td>49977</td></tr><tr><td>P3976</td><td><code>n=m=5e4</code> 链</td><td>0.06 s</td><td>0.07 s</td><td>50000</td></tr><tr><td>P3979</td><td><code>n=m=1e5</code> 随机树</td><td>0.13 s</td><td>0.14 s</td><td>49706</td></tr></tbody></table>
+<p>  七题全部 <code>OK 两版本一致</code>，<code>RESULT: ALL PASS</code>。P3379 的 5e5 长链两版都跑过（版 1 手写栈、版 2 递归 + 256 MB 栈），说明递归版在本题规模下确实不需要手写栈。</p>
+<ul><li>demo 手推样例实跑（每题各喂给 <code>...1.cpp</code> 与 <code>...2.cpp</code>，输出完全相同）：01 → <code>42 / 45 / 38</code>；02 → <code>3 / 1 / 4 / 1</code>；03 → <code>5 / 6 / 10 / 11 / 13</code>；04 → <code>1 / 3 / 0 / 2 / 2 / 4</code>；05 → <code>3 / 2 / 1 / 2</code>；06 → <code>25 / 0 / 15 / 10</code>；07 → <code>3 / 1 / 3 / 100</code>。每题的自测小节里都写了手推过程。</li><li>待核实 / 只报告不改：</li></ul>
+<p>  1. <code>Code04</code> 的文件头注释写「<code>1 &lt;= n、m &lt;= 10^6</code>」，而数组是 <code>MAXN = 100001</code>。P2146 题面实际是 <code>n, q ≤ 10^5</code>，所以代码是够的，但<strong>注释与题面的数字不一致</strong>，属文档问题，不改实现。</p>
+<p>  2. <code>Code05</code>、<code>Code07</code> 用 <code>change[i] == 0</code> 当「无标记」哨兵，依赖「颜色 ≥ 1」「节点值恒为正」这两条题面保证。若哪天真出现 0，这两题会静默出错——这是设计上的隐含约定，不是 bug，但值得记住。</p>
+<p>  3. 未改任何 <code>cpp/</code> 文件；本次只写 <code>md/class161.md</code> 并重建 <code>notes/class161.html</code>。</p>
+</details>
+</div></div></body></html>

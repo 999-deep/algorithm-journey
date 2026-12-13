@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>167【挺难】线段树分治-下</title><style>:root{--bg:#fff;--fg:#1f2329;--mut:#8a939f;--line:#e4e7ec;--acc:#2f5bea}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f9;color:var(--fg);font:15px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.w{max-width:880px;margin:0 auto;background:var(--bg);padding:30px 34px 70px;min-height:100vh}
+nav{display:flex;gap:16px;font-size:13px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:22px;flex-wrap:wrap}
+nav a{color:var(--acc);text-decoration:none}
+nav a:hover{text-decoration:underline}
+h1{font-size:25px;margin:0 0 8px;line-height:1.4}
+h2{font-size:19px;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:20px 0 8px}
+h4{font-size:15px;margin:16px 0 6px}
+p{margin:8px 0}
+blockquote{margin:12px 0;padding:8px 16px;border-left:3px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:0 8px 8px 0}
+blockquote p{margin:4px 0}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:3px 0}
+code{background:#f1f3f6;border-radius:4px;padding:1px 5px;font-size:13px;font-family:Consolas,"Cascadia Code",monospace}
+pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0;font-size:13px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+th{background:#f8fafc}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--acc)}
+</style><link rel="stylesheet" href="../assets/katex/katex.min.css"></head><body><div class="w"><nav><a href="../路线.html#l167">← 学习路线</a> <a href="class166.html">← 上一集</a> <a href="class168.html">下一集 →</a></nav><div class="content">
+<h2>167【挺难】线段树分治-下</h2>
+<blockquote><p>视频：<a href="https://www.bilibili.com/video/BV1WXVpzpEKS">算法讲解167（B站 · 左程云）</a></p></blockquote>
+<blockquote><p><strong>适用范围</strong>：本文件对应当前目录下 <code>zuo-src/algorithm-journey-main/src/class167/</code> 的 7 道题与 <code>cpp/class167/</code> 的 14 份实现（每题 2 版）。上集（<a href="../notes/class166.html">166</a>）只讲「并查集 + 线段树分治」；这集把分治当骨架，往每个线段树节点上挂不同的<strong>可回退结构</strong>：0/1 背包、位图、线性基、可持久化 trie。</p></blockquote>
+<p><strong>本集解决什么</strong>：一类「<strong>每个对象只在一段时间里有效</strong>」的问题。上集的对象是边，节点上只需要并查集；这集对象变成商品、装备、加法操作、带权边、价格——节点上要维护背包/线性基/trie。统一套路仍是：把每个对象的存活期拆成 O(log) 个区间挂到时间轴上，dfs 时进入节点就「加上」，离开节点就「撤回」，到叶子得到该时刻的完整状态。真正要学的是<strong>每种结构怎么撤回</strong>：背包靠整份备份，线性基靠插入位置栈，trie 靠每个节点重建。</p>
+<p><strong>先学什么</strong>：PPT 第 1 页原话——「前置知识：讲解073 - 01背包；讲解136、讲解137 - 线性基基础、讲解137的题目4；讲解156、讲解165 - 带权并查集、可撤销的并查集；讲解159 - 可持久化前缀树；讲解166 - 线段树分治-上」。</p>
+<p>三组搭配：</p>
+<ul><li>题目 1~3：线段树分治 + 01 背包，前置是 <a href="../notes/class073.html">073 01背包</a>。</li><li>题目 4、5：再加线性基与带权/可撤销并查集，前置是 <a href="../notes/class136.html">136 线性基</a>、<a href="../notes/class137.html">137 线性基题目</a>、<a href="../notes/class156.html">156 带权并查集</a>、<a href="../notes/class165.html">165 可撤销并查集</a>。</li><li>题目 6、7：换成可持久化 trie，前置是 <a href="../notes/class159.html">159 可持久化前缀树</a>。</li><li>分治骨架本身见 <a href="../notes/class166.html">166 线段树分治-上</a>。</li></ul>
+<p><strong>骨架四步</strong>（这集只是每步里的「结构」不同）：</p>
+<ol><li>把每个对象的<strong>有效时间</strong>写成若干闭区间 <code>[L, R]</code>；</li><li>把区间挂到时间轴的线段树上，<code>add(L, R, 对象, 1, q, 1)</code>；</li><li><code>dfs(l, r, i)</code>：先备份当前结构 → 把挂在本节点的对象逐个加进去 → <code>l == r</code> 时算答案 → 递归左右 → 用备份恢复；</li><li>每个结构都必须有「备份 + 恢复」或「插入栈 + 撤销」两种能力之一。</li></ol>
+<h3>题目目录</h3>
+<ul><li><a href="#p1">CF601E 博物馆劫案：时间轴 + 01 背包</a></li><li><a href="#p2">LOJ #6515 贪玩蓝月：双端队列 + 余数背包</a></li><li><a href="#p3">CF981E Addition on Segments：位图当背包</a></li><li><a href="#p4">CF938G Shortest Path Queries：线性基 + 可撤销带权并查集</a></li><li><a href="#p5">P3733 八纵八横：1000 位二进制线性基</a></li><li><a href="#p6">P4585 火星商店：按天分治 + 可持久化 trie</a></li><li><a href="#p7">AT_abc308_g Minimum Xor Query：trie 上维护最小异或</a></li></ul>
+<p><strong>文件索引</strong></p>
+<table><thead><tr><th>文件</th><th>原题</th><th>节点上的结构</th></tr></thead><tbody><tr><td>Code01_MuseumRobbery1.cpp / 2</td><td><a href="https://www.luogu.com.cn/problem/CF601E">CF601E</a></td><td>01 背包 + 整份 dp 备份</td></tr><tr><td>Code02_BlueMoon1.cpp / 2</td><td><a href="https://loj.ac/p/6515">LOJ #6515</a></td><td>余数背包 + 备份</td></tr><tr><td>Code03_AdditionOnSegments1.cpp / 2</td><td><a href="https://www.luogu.com.cn/problem/CF981E">CF981E</a></td><td>可达和位图</td></tr><tr><td>Code04_ShortestPathQueries1.cpp / 2</td><td><a href="https://www.luogu.com.cn/problem/CF938G">CF938G</a></td><td>可撤销带权并查集 + 可撤销线性基</td></tr><tr><td>Code05_EightVerticalHorizontal1.cpp / 2</td><td><a href="https://www.luogu.com.cn/problem/P3733">P3733</a></td><td>1000 位线性基 + 固定并查集</td></tr><tr><td>Code06_MarsStore1.cpp / 2</td><td><a href="https://www.luogu.com.cn/problem/P4585">P4585</a></td><td>可持久化 01 trie</td></tr><tr><td>Code07_MinimumXor1.cpp / 2</td><td><a href="https://www.luogu.com.cn/problem/AT_abc308_g">AT_abc308_g</a></td><td>trie 上维护子树最小异或</td></tr></tbody></table>
+<hr>
+<span id="problem-code01_museumrobbery1" aria-hidden="true"></span><h3 id="p1">一、Code01：CF601E 博物馆劫案</h3>
+<p><strong>关键观察</strong>：只有加商品、删商品、查询三种操作。查询要的是「当前商品集合」的 0/1 背包 dp，而每件商品一旦加入就霸占一段连续时间 <code>[from, to]</code>。把时间当线段树，商品挂到覆盖其生命周期的 O(log q) 个节点；dfs 进节点就把挂着的商品并进 dp，离开时把 dp 恢复。答案不是单个数，而是 <code>f = Σ_{m=1..k} a(m)·BAS^(m-1) mod 1e9+7</code>，所以在叶子上把 dp[1..k] 扫一遍算哈希。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>// 进入节点：先备份，再加本节点挂着的商品
+clone(backup[dep], dp);
+for (int j = k; j &gt;= weight; j--) {
+	dp[j] = std::max(dp[j], dp[j - weight] + value);   // 0/1 背包，倒序
+}
+// 叶子上算答案
+long long ret = 0, base = 1;
+for (int j = 1; j &lt;= k; j++) {
+	ret = (ret + dp[j] * base) % MOD;
+	base = base * BAS % MOD;
+}
+// 离开节点：整份恢复
+clone(dp, backup[dep]);</code></pre>
+<p><strong>为什么按这几版演进</strong>：逻辑完全一致，只换了 I/O。v1 用手写 <code>FastReader</code> + <code>printf</code>，适合 q 大的卡常场景；v2 用 <code>cin</code>/<code>cout</code> 关同步，代码更短、便于对照 Java。两版的备份都是 <code>memcpy(k + 1)</code> 整份拷贝——0/1 背包的覆盖不可逆，不能靠「反着再做一遍」恢复。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li>删除商品时 <code>to[x] = i - 1</code>：删除那一步它已经不在；加入当天又删掉的商品 <code>from &gt; to</code>，不要挂。</li><li>dp 是「容量<strong>不超过</strong> j」的最大价值，不是恰好 j，所以 dp 单调不降，哈希直接累加即可。</li><li>重量大于 k 的商品循环 <code>j = k ... weight</code> 会自然跳过，不需要特判。</li><li>答案用 <code>long long</code>：单件价值到 1e6，乘 BAS 后 int 会溢出。</li><li>只有 <code>op[i] == 3</code> 的叶子才算、才输出；非查询叶子 <code>ans</code> 保持 0。</li><li><code>DEEP = 20</code> 对应 q ≤ 3e4（线段树深度约 15），q 更大时要加深。</li></ol>
+<p><strong>自测</strong>：</p>
+<pre><code>2 3
+10 1
+5 2
+4
+3
+1 100 2
+3
+3</code></pre>
+<p>预期：</p>
+<pre><code>789505580
+723041326
+723041326</code></pre>
+<p>第一条查询是 <code>10 + 10·BAS + 10·BAS²</code>；加入 100/2 的商品后 dp[2]、dp[3] 变成 100。能抓到「删除后没回滚」「哈希 base 更新顺序错」两类错。本次两版均已运行，输出一致。</p>
+<p>再补一组带删除的：<code>1 2 / 5 1 / 6 / 1 100 1 / 3 / 2 1 / 3 / 2 2 / 3</code>，预期 <code>50002088</code>、<code>1993</code>、<code>0</code>（全部删完只剩空背包）。本次已运行。</p>
+<p><strong>复杂度</strong>：每件商品拆成 O(log q) 段、每段一次 O(k) 背包，时间 O((n + q) log q · k)；空间 O(k log q + (n + q) log q)。常数不小，但 k、q 是题面给的上限。</p>
+<hr>
+<span id="problem-code02_bluemoon1" aria-hidden="true"></span><h3 id="p2">二、Code02：LOJ #6515 贪玩蓝月</h3>
+<p><strong>关键观察</strong>：双端队列 + 背包 + 余数区间查询。装备只在「入队到出队」这段时间存在，把每件装备的存活区间挂到时间线段树上，dfs 时做背包。和上题的区别：重量是特征值，而答案只关心特征值和对 p 取模的余数，所以 dp 下标是 <code>0..p-1</code> 的余数，转移是 <code>(j + w) % p</code>。模意义下会「绕回」，不能像普通背包那样倒序就地更新，否则同一件装备会被重复选。</p>
+<p><strong>状态与不变量</strong>：dfs 进入节点时 dp 是「根到父节点路径上所有装备」的背包；<code>dp[0] = 0</code>，其余 <code>-1</code> 表示该余数不可达。每加一件装备，先把当前 dp 快照到 <code>pre</code>，再从 <code>pre</code> 转移写回 <code>dp</code>——保证这件装备最多用一次。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>clone(pre, dp);                       // 加这件装备之前的快照
+for (int j = 0; j &lt; p; j++) {
+	if (pre[j] != -1) {
+		dp[(j + weight) % p] = std::max(dp[(j + weight) % p], pre[j] + value);
+	}
+}
+// 叶子上查询
+long long ret = -1;
+for (int j = x[l]; j &lt;= y[l]; j++) ret = std::max(ret, dp[j]);</code></pre>
+<p><strong>为什么按这两版演进</strong>：同样是 I/O 差异（v1 <code>FastReader</code>/<code>printf</code>，v2 <code>cin</code>/<code>cout</code>）。另有一处无伤大雅的拷贝边界不同：v2 的 <code>clone</code> 写成 <code>i &lt;= p</code>，多拷 <code>dp[p]</code> 一位；<code>MAXP = 501</code> 容纳得下，且 dp[p] 永远不参与查询与转移。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li>必须用 <code>pre</code> 快照，不能就地更新——余数会绕圈，就地会把同一件装备选两次。</li><li>输入第一行的数是无用值（原题给的测试组编号），读掉再读 <code>m p</code>，别把它当 m。</li><li><code>DF</code>/<code>DG</code> 弹出的装备，右端点是 <code>i - 1</code>；收尾时还在队列里的装备挂到 <code>m</code>。</li><li>查询答案可能是 0（选了非空但战斗力和为 0），要和「无解 -1」区分开；初值设 -1。</li><li>题面保证 <code>0 ≤ x ≤ y &lt; p</code>，代码没做 clamp，喂错数据会越界。</li><li>双端队列里存 <code>(x % p, y, 入队时刻)</code>，删除时靠入队时刻确定左端点。</li></ol>
+<p><strong>自测</strong>：</p>
+<pre><code>1 6 5
+IF 3 10
+IF 2 7
+QU 0 0
+QU 2 2
+DF
+QU 3 3</code></pre>
+<p>预期：</p>
+<pre><code>17
+7
+10</code></pre>
+<p>第一问两件都选：3+2=5≡0，战斗力和 17；第二问只剩 7；<code>DF</code> 删掉队首 3 之后，余数 3 只有 10。能抓到「就地更新导致重复选」「删队首/队尾搞反」。本次两版均已运行，输出一致。</p>
+<p><strong>复杂度</strong>：装备被拆成 O(log m) 段，每段 O(p) 转移，时间 O(m log m · p)；空间 O(p log m + m log m)。</p>
+<hr>
+<span id="problem-code03_additiononsegments1" aria-hidden="true"></span><h3 id="p3">三、Code03：CF981E Addition on Segments</h3>
+<p><strong>关键观察</strong>：每条操作是「区间加 k，可选可不选」，问序列最大值能取到哪些 v。反过来对<strong>位置</strong>分治：一条操作覆盖一段位置，挂到线段树覆盖的 O(log n) 个节点上；dfs 时维护「当前能凑出的所有和」的位图，遇到挂在本节点的 k 就 <code>dp |= dp &lt;&lt; k</code>；到叶子时，这一路经过的操作的任意子集和都能在该位置实现，把 dp 并进总答案。最后 ans 里 1..n 的位就是所有可能的 v。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>// v2: std::bitset&lt;BIT + 1&gt;；v1: 手写 bitLeft / bitOr
+dp |= dp &lt;&lt; k;
+...
+if (l == r) ans |= dp;        // 该位置能凑出的和全部并入答案</code></pre>
+<p>位图第 s 位 = 「和 s 可凑出」，初始只有第 0 位是 1。注意这里不是「求最大」，而是「把所有可达和收集起来」。</p>
+<p><strong>为什么按这两版演进</strong>：v1 手写 32 位字位图（<code>BIT = 10000</code>，<code>LEN = 313</code>），可以精确控制无效高位并展示 <code>&lt;&lt;</code> 的实现；v2 直接 <code>std::bitset&lt;BIT + 1&gt;</code>，代码短、不易错，是实际提交更推荐的一版。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li>0 不是合法答案（要非空操作集合、最大值至少 1），统计从 1 开始。</li><li>位图要随 dfs 回滚：进节点前备份，出节点恢复，否则兄弟分支会带上别的操作。</li><li>v1 手写左移必须清掉超出 <code>BIT</code> 的高位（<code>rest = LEN*32 - (BIT+1)</code> 位），不然 <code>bitOr</code> 会把垃圾位带进答案。</li><li><code>k</code> 可能大于 n，左移后超出部分自然丢弃，不影响结果。</li><li>操作挂到节点上的先后顺序无所谓（加法可交换），但每条只能生效一次。</li><li>答案输出格式：第一行个数，第二行升序、每个数后跟一个空格。</li></ol>
+<p><strong>自测</strong>：</p>
+<pre><code>5 3
+1 4 2
+3 5 4
+1 1 1</code></pre>
+<p>预期：</p>
+<pre><code>4
+1 2 3 4</code></pre>
+<p>位置 1 能凑 <code>{1,2,3}</code>，位置 3、4 能凑 <code>{2,4,6}</code>，位置 5 能凑 <code>{4}</code>，并起来是 <code>{1,2,3,4,6}</code>。但答案只统计 <code>1..n</code>，n=5，所以 6 被截掉，只剩 <code>{1,2,3,4}</code> 共 4 个。这个样例正好能抓到「统计范围写成位图长度 BIT 而不是 n」的错。本次两版均已运行，输出一致。</p>
+<p><strong>复杂度</strong>：每条操作拆 O(log n) 段，每段一次 O(n/64) 的位图左移/或，时间 O(q log n · n/64)；空间 O(n/64 · log n + q log n)。</p>
+<hr>
+<span id="problem-code04_shortestpathqueries1" aria-hidden="true"></span><h3 id="p4">四、Code04：CF938G Shortest Path Queries</h3>
+<p><strong>关键观察</strong>：x→y 的所有走法异或值 = 任意一条路径的异或值 xor 当前图中若干个环的异或值。于是问题变成「动态加删边，实时维护环空间的线性基」。边有加有删 → 时间线段树：每条边的存活区间挂到树上；dfs 时用<strong>可撤销带权并查集</strong>维护每个点到集合代表元的异或距离，遇到两端已经连通的边，就把 <code>getEor(u) ^ getEor(v) ^ w</code> 插进<strong>可撤销线性基</strong>。查询时答案 = <code>minEor(getEor(x) ^ getEor(y))</code>。</p>
+<p><strong>状态与不变量</strong>：</p>
+<ul><li>并查集：<code>father[i]</code>、<code>siz[i]</code>、<code>eor[i]</code>（i 到 father[i] 这条边的异或值）。<code>getEor(i)</code> 沿 father 一路异或到根。</li><li>为了能撤销，<strong>find 不路径压缩</strong>、合并按 size、回滚栈记 <code>(fu, fv)</code>；撤销时恢复 <code>father[fv]</code>、<code>siz[fu]</code>、<code>eor[fv]</code>。</li><li>线性基：<code>basis[0..29]</code> + <code>inspos</code> 栈 + <code>basiz</code>。进 dfs 记 <code>oldsiz = basiz</code>，出 dfs 时把 <code>basiz</code> 之后新插的基向量清零。</li></ul>
+<p><strong>关键一步</strong>：</p>
+<pre><code>bool unite(int u, int v, int w) {
+	int fu = find(u), fv = find(v);
+	w = getEor(u) ^ getEor(v) ^ w;
+	if (fu == fv) { insert(w); return false; }   // 造出一个环，进线性基
+	if (siz[fu] &lt; siz[fv]) std::swap(fu, fv);
+	father[fv] = fu; siz[fu] += siz[fv]; eor[fv] = w;
+	rollback[++opsize][0] = fu; rollback[opsize][1] = fv;
+	return true;
+}
+// 叶子上
+ans[l] = minEor(getEor(x[l]) ^ getEor(y[l]));</code></pre>
+<p><strong>为什么按这两版演进</strong>：结构完全一样，只换事件存储和排序。v1 用 <code>int event[][4]</code> + <code>qsort</code>，排序函数按 (x, y, t) 三关键字比；v2 用 <code>struct Event</code> + <code>std::sort</code> + 重载 <code>&lt;</code>，可读性好，事件多时也比 qsort 少一层函数指针。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li>find 绝对不能路径压缩——压缩改了 father，撤销时还原不回来，整个分治就乱了。</li><li>初始边时刻记 0，所以线段树区间是 <code>[0, q]</code>，不是 <code>[1, q]</code>；查询只在 <code>op == 3</code> 的叶子算。</li><li>事件按 (x, y, t) 排序后<strong>两两配对</strong>：第 1 条是加入、第 2 条是删除，区间 <code>[t_add, t_del - 1]</code>；最后落单的右端点是 q。</li><li>同一对点可能被反复加删，配对靠排序保证，不要用 map 记「最后一次」。</li><li>同集合时是 <code>insert(w)</code>，不占并查集回滚次数；但线性基必须能按 <code>oldsiz</code> 回滚。</li><li><code>minEor</code> 从高位贪心：<code>num = min(num, num ^ basis[i])</code>。</li><li>权值到 2^30，int 够；<code>insert</code> 用 <code>((num &gt;&gt; i) &amp; 1) == 1</code> 比 <code>num &gt;&gt; i == 1</code> 更稳（后者只对第 0 位成立）。</li></ol>
+<p><strong>自测</strong>：</p>
+<pre><code>4 3
+1 2 3
+2 3 5
+1 3 2
+7
+3 1 2
+3 1 3
+1 2 4 8
+3 2 4
+2 1 2
+3 2 3
+3 3 1</code></pre>
+<p>预期：</p>
+<pre><code>3
+2
+8
+5
+2</code></pre>
+<p>1→2 可以直走 3，也可以 1-3-2 = 2^5=7，取 3；1→3 是 2（另一条 3^5=6）；加边 2-4 权 8 后 2→4 是 8（环权 4 异或进来只会更大）；删掉 1-2 后 2→3 只剩 5；3→1 是 2。能抓到「事件配对错位」「find 压缩了」两类错。本次两版均已运行，输出一致。</p>
+<p><strong>复杂度</strong>：每条边 O(log q) 段，每段一次并查集操作 + 至多一次 30 位线性基插入，时间 O((n + m + q) log q · (α + 30))；空间 O((n + m) log q + 30)。</p>
+<hr>
+<span id="problem-code05_eightverticalhorizontal1" aria-hidden="true"></span><h3 id="p5">五、Code05：P3733 八纵八横</h3>
+<p><strong>关键观察</strong>：从 1 出发回到 1 的闭合走法，异或值就是环空间里的任意向量；求最大值 = 线性基贪心。边权是长度 ≤1000 的 01 串，所以线性基的每个元素也是 1000 位，异或得按位做（v1 手写 32 个 int 的 <code>BitSet</code>，v2 <code>std::bitset&lt;1000&gt;</code>）。边有 Add / Cancel / Change，仍是时间线段树 + 可撤销线性基。</p>
+<p><strong>这里最容易被忽略的一点</strong>：初始 m 条边<strong>永不删除</strong>，它们构成一棵覆盖所有点的「永久生成树」。所以带权并查集只建一次、<strong>全程不撤销</strong>：后加的边用它在生成树上的路径算环权，插入线性基；dfs 回溯时只撤销线性基（<code>cancel(oldsiz)</code>），father/eor 完全不动。这也是为什么题目 5 虽然用到并查集，却不需要可撤销并查集。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>// 初始边只并一次（在 main 里，不在 dfs 里）
+unite(u, v, weight);
+ans[0] = maxEor();
+
+// dfs 中：加边 + 存答案 + 只回滚线性基
+for (挂在本节点的边) unite(x, y, w);   // 同集合 → insert(环权)
+if (l == r) ans[l] = maxEor();
+else { dfs(...); dfs(...); }
+cancel(oldsiz);</code></pre>
+<p><code>maxEor</code>：从最高位往下，若当前答案这一位是 0 且 <code>basis[i]</code> 的首位是 1，就异或上去。</p>
+<p><strong>为什么按这两版演进</strong>：v1 手写 <code>BitSet</code>（32 个 int 字，读写按位），v2 换成 <code>std::bitset&lt;1000&gt;</code>，两者逻辑相同。v2 有一处<strong>必须改的读入</strong>：不能 <code>cin &gt;&gt; bitset&lt;1000&gt;</code>——它固定吞 1000 个字符，边权串不足 1000 位时会把下一行一起读进来；正确做法是先读 <code>std::string</code> 再构造 <code>bitset</code>（等价于 Java 的 <code>new BitSet(str)</code>）。文件头已注明。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li><code>Change k z</code> 的旧权只活到 <code>i-1</code>，新权从 <code>i</code> 开始：先挂旧区间，再换 <code>w</code>、<code>last = i</code>。</li><li><code>Cancel k</code> 之后 <code>last[k] = 0</code>；收尾只给 <code>last != 0</code> 的边挂 <code>[last, q]</code>。</li><li>输出是二进制串、不能有前导零；全 0 输出 <code>&quot;0&quot;</code>；总共输出 <code>q + 1</code> 行（初始 + 每步）。</li><li><code>q = 0</code> 时不做 dfs，只输出 <code>ans[0]</code>。</li><li><code>Cancel</code> / <code>Change</code> 的 k 指的是<strong>第 k 次 Add 的那条边</strong>，不是初始边。</li><li>并查集 find 可以路径压缩（因为不撤销），但压缩时必须同步 <code>eor</code>；合并方向随意，环权会自动修正。</li><li>线性基 <code>insert</code> 按引用传入会就地异或消耗掉参数，别复用。</li><li><code>BIT = 999</code> 表示最高位下标，字符串长度 ≤1000。</li></ol>
+<p><strong>自测</strong>：</p>
+<pre><code>2 1 3
+1 2 101
+Add 1 2 010
+Change 1 011
+Cancel 1</code></pre>
+<p>预期：</p>
+<pre><code>0
+111
+110
+0</code></pre>
+<p>初始只有一条边、没有环，答案 0；加入 010 后与 101 组成环，异或 111；改成 011 后环权 110；取消后回到 0。能抓到「Change 旧权没挂」「输出前导零」两类错。本次两版均已运行，输出一致。</p>
+<p><strong>复杂度</strong>：每条动态边拆 O(log q) 段；每次并查集合并最多一次 1000 位线性基插入，时间 O((m + q) log q · B²/64)；空间 O((m + q) log q · B/8)，B = 1000。</p>
+<hr>
+<span id="problem-code06_marsstore1" aria-hidden="true"></span><h3 id="p6">六、Code06：P4585 火星商店</h3>
+<p><strong>关键观察</strong>：查询是「在商店 [l,r] 中，从初始商品或最近 d 天新增的商品里挑一个，使价格 xor x 最大」——01 trie 的经典贪心。两部分必须分开做：</p>
+<ul><li><strong>初始商品</strong>：按商店做可持久化 trie，<code>root[i]</code> 是前 i 个商店的所有价格。查询 <code>[l, r]</code> 直接 <code>query(x, root[l-1], root[r])</code>。</li><li><strong>新增商品</strong>：按「天」做线段树分治。每个新商品挂在它那一天对应的叶子到根的整条路径上；每个查询挂到覆盖 <code>[tim-d+1, tim]</code> 的 O(log t) 个节点。dfs 到某节点时，把这个节点上的商品按商店号排序，重建一棵可持久化 trie（<code>cntt</code> 每个节点清零，<code>root[0] = 0</code>），查询时二分出商店区间对应的版本，再贪心。</li></ul>
+<p><strong>为什么商品要挂在整条祖先链上</strong>：挂在叶子上，查询区间 <code>[tim-d+1, tim]</code> 会拆成 O(log t) 个节点，商品也得同时出现在这些节点的子树上；挂在祖先链上，等价于「这些节点里都有一份」，而每个查询只看自己命中的那 O(log t) 个节点。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>// 按商店排序后重建 trie
+qsort(product + 1, pcnt, sizeof(int) * 2, cmpProduct);
+cntt = 0;
+for (int k = 1; k &lt;= pcnt; k++) root[k] = insert(product[k][1], root[k - 1]);
+
+// 查询：二分出商店区间
+int pre = lower(pcnt, sl[id]) - 1;
+int post = upper(pcnt, sr[id]);
+ans[id] = std::max(ans[id], query(x[id], root[pre], root[post]));</code></pre>
+<p><strong>为什么按这两版演进</strong>：v1 用 <code>int product[][2]</code> + <code>qsort</code>，v2 用 <code>struct Product</code> + <code>std::sort</code>；v2 还换了 <code>cin</code>/<code>cout</code>。本质都是「把节点上的商品按商店号排序」。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li>trie 贪心时优先走与 x 当前位相反的分支，但前提是那个分支在这段版本里确实有数：<code>pass[tree[v][best]] &gt; pass[tree[u][best]]</code>。</li><li>每个 dfs 节点重建前 <code>cntt = 0</code>；节点 0 的 pass 必须恒为 0（<code>init</code> 里清过，之后不再写）。</li><li>查询的 d 天窗口是 <code>[tim-d+1, tim]</code>，下界 clamp 到 1；<code>tim = 0</code>（还没人进货）时窗口为空，只用初始商品。</li><li><code>lower</code> 返回第一个 <code>shop &gt;= sl</code> 的下标，<code>upper</code> 返回最后一个 <code>shop &lt;= sr</code> 的下标；它们给的是 trie 版本下标，不是商店号。</li><li>初始 trie 在 <code>prepare</code> 里用完就被 dfs 的 <code>cntt = 0</code> 覆盖，dfs 之后不能再用它。</li><li><code>MAXT = 2000001</code> 是按「单节点最多 1e5 个新商品 × 17 层」估的；题面 m ≤ 1e5 才够用。</li><li>原题的「最近 d 天」包含当天，所以右端点是 <code>tim</code> 不是 <code>tim - 1</code>。</li></ol>
+<p><strong>自测</strong>：</p>
+<pre><code>3 3
+1 2 4
+1 1 3 0 1
+0 2 8
+1 2 2 1 1</code></pre>
+<p>预期：</p>
+<pre><code>4
+9</code></pre>
+<p>初始商品里 1..3 最大是 4；第 1 天在商店 2 进货 8 之后，查商店 2 且 d=1，<code>8 ^ 1 = 9</code> 赢过 <code>2 ^ 1 = 3</code>。能抓到「初始/新增两路漏一路」「d 的窗口端点错」。本次两版均已运行，输出一致。</p>
+<p>再补一组验窗口：<code>1 4 / 0 / 0 1 8 / 0 1 6 / 1 1 1 0 1 / 1 1 1 0 2</code>，预期 <code>6</code>、<code>8</code>（d=1 只看当天 6，d=2 看到两天的 8）。本次已运行。</p>
+<p><strong>复杂度</strong>：初始 trie 建树 O(n log V)；每个新商品被复制 O(log t) 次、每次插入 O(log V)；每个查询落在 O(log t) 个节点、每个节点两次二分 + 一次 O(log V) 贪心。整体 O((n + m log t) log V + m log t log m)，V = 价格值域；空间 O(n log V + 单节点商品数 · log V + m log t)。</p>
+<hr>
+<span id="problem-code07_minimumxor1" aria-hidden="true"></span><h3 id="p7">七、Code07：AT_abc308_g Minimum Xor Query</h3>
+<p><strong>关键观察</strong>：维护一个可重集合，支持加、删、查「任意两数的最小异或」。01 trie 上每个节点维护三个量：<code>pass</code> = 子树里数的个数，<code>mineor</code> = 子树内任意两数的最小异或，<code>only</code> = 子树只剩一个数时那个数。合并时，答案只可能来自「左内部」「右内部」「跨左右」三种；跨左右的最小值不能简单取两个子树的 mineor，因为最小异或只在两个子树各剩一个数时才等于 <code>only[l] ^ only[r]</code>。</p>
+<p><strong>状态与转移</strong>：</p>
+<pre><code>// 叶子/单点
+mineor[bottom] = pass[bottom] &gt;= 2 ? 0 : INF;
+only[bottom] = pass[bottom] == 1 ? x : 0;
+// 沿父亲往上合并
+if (pass[i] &lt; 2)                                   mineor[i] = INF;
+else if (pass[l] == 1 &amp;&amp; pass[r] == 1)             mineor[i] = only[l] ^ only[r];
+else if ((pass[l] == 0) ^ (pass[r] == 0))          mineor[i] = pass[l] == 0 ? mineor[r] : mineor[l];
+else                                               mineor[i] = std::min(mineor[l], mineor[r]);
+only[i] = pass[l] + pass[r] == 1 ? (pass[l] == 1 ? only[l] : only[r]) : 0;</code></pre>
+<p><strong>关键一步</strong>：插入/删除只改一条链上的 <code>pass</code>，所以只要从叶往根重算这条链上的 <code>mineor</code>/<code>only</code>，O(30) 一次；查询直接输出 <code>mineor[1]</code>。</p>
+<p><strong>为什么按这两版演进</strong>：结构相同，只差 I/O（v1 <code>FastReader</code>/<code>printf</code>，v2 <code>cin</code>/<code>cout</code>）。本题 q 到 3e5，v1 的读入更快。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li><code>pass[i] &lt; 2</code> 时子树里凑不出两个数，<code>mineor = INF</code>，不能留旧值。</li><li>两个子树都恰好一个数时，跨子树的最小异或就是 <code>only[l] ^ only[r]</code>，<strong>必须</strong>和「各自内部」区分开。</li><li>只有一个子树非空时，<code>mineor</code> 直接继承非空子树，不能取 min（空子树的 mineor 是 INF，取 min 虽然对但语义要清楚）。</li><li>叶子的 <code>only</code> 在 <code>pass &gt;= 2</code> 时必须清 0，否则父节点可能拿它算出假答案。</li><li>题面保证查询时集合里至少两个数，不用处理 <code>mineor[1] == INF</code> 的输出。</li><li><code>MAXN = 10000001</code>：trie 节点数 ≤ 1 + 31 × 不同数值个数 ≤ 1 + 31×3e5 ≈ 9.3e6；<code>fa/tree/pass/mineor/only</code> 合计约 240MB，本地能跑，提交要看内存上限。</li><li>删除是 <code>change(x, -1)</code>，不检查存在性（题面保证删的数在集合里）。</li></ol>
+<p><strong>自测</strong>：</p>
+<pre><code>7
+1 1
+1 2
+3
+1 3
+3
+2 1
+3</code></pre>
+<p>预期：</p>
+<pre><code>3
+1
+1</code></pre>
+<p>只有 1、2 时最小是 1^2=3；加入 3 后 1^2 仍是 3，但 2^3=1 更小；删掉 1 后剩 2、3，最小是 1。能抓到「跨子树没算」「删完没清 only」。本次两版均已运行，输出一致。</p>
+<p><strong>复杂度</strong>：每次加/删沿 30 层重算，O(30)；查询 O(1)。总时间 O(30q)，空间 O(30q)。</p>
+<hr>
+<h3>Java 与 C++ 的差异（只列会影响写错的）</h3>
+<table><thead><tr><th>位置</th><th>Java</th><th>C++</th><th>说明</th></tr></thead><tbody><tr><td>方法名</td><td><code>union(u, v)</code></td><td><code>unite(u, v)</code></td><td><code>union</code> 是 C++ 关键字，改个名就行</td></tr><tr><td>位图</td><td><code>java.util.BitSet</code> 变长</td><td>手写 <code>BitSet</code> 或 <code>std::bitset&lt;N&gt;</code></td><td>定长版本更快，但长度要按题面上限取够</td></tr><tr><td>大数组</td><td>堆上 <code>new int[MAXN]</code></td><td>全局 / <code>static</code></td><td><code>int[1e7]</code> 级别放栈上必崩</td></tr><tr><td>初始化</td><td>数组默认 0</td><td><code>memset</code> / <code>std::fill</code></td><td>多测或多次 dfs 时必须显式清</td></tr><tr><td>备份</td><td><code>System.arraycopy</code></td><td><code>memcpy</code></td><td>只拷有效长度（<code>k + 1</code> / <code>p + 1</code>）</td></tr><tr><td>读入</td><td><code>BufferedReader</code> / <code>StreamTokenizer</code></td><td><code>cin</code>（关同步）或手写 <code>FastReader</code></td><td>1e5 级别以上差别明显</td></tr><tr><td>无符号右移</td><td><code>&gt;&gt;&gt;</code></td><td><code>unsigned</code> 或按位与</td><td>手写位图左移时高位要用无符号数</td></tr><tr><td>字符串转位集</td><td><code>new BitSet(str)</code></td><td>先 <code>string</code> 再 <code>bitset</code></td><td>直接 <code>cin &gt;&gt; bitset&lt;N&gt;</code> 会固定吞 N 个字符</td></tr><tr><td>64 位</td><td><code>long</code></td><td><code>long long</code></td><td>背包价值乘 BAS、乘积类答案要开</td></tr></tbody></table>
+<h3>编译、自测与验证记录（点开）</h3>
+<details>
+<summary>编译、自测与验证记录（点开）</summary>
+<ul><li>编译：<code>cpp/class167/</code> 下 14 个实现，统一用</li></ul>
+<p>  <code>g++ -std=c++17 -O2 -Wall -Wl,--stack,268435456</code>，<strong>0 error、0 warning</strong>。</p>
+<ul><li>逐题对照 Java：7 题 × 2 版全部逐行核对，未发现需要修的 bug；唯一的必要改写是 Code05 v2 的边权读入（<code>cin &gt;&gt; bitset&lt;1000&gt;</code> 会固定吃 1000 字符，改成先读 <code>string</code> 再构造），文件头已注释。</li><li>自测实跑（两版分别跑，输出逐字节一致）：</li></ul>
+<p>  - 题一：<code>2 3 / 10 1 / 5 2 / 4 / 3 / 1 100 2 / 3 / 3</code> → <code>789505580</code>、<code>723041326</code>、<code>723041326</code>；</p>
+<p>    带删除版 <code>1 2 / 5 1 / 6 / 1 100 1 / 3 / 2 1 / 3 / 2 2 / 3</code> → <code>50002088</code>、<code>1993</code>、<code>0</code>。</p>
+<p>  - 题二：<code>1 6 5 / IF 3 10 / IF 2 7 / QU 0 0 / QU 2 2 / DF / QU 3 3</code> → <code>17</code>、<code>7</code>、<code>10</code>。</p>
+<p>  - 题三：<code>5 3 / 1 4 2 / 3 5 4 / 1 1 1</code> → <code>4</code> 和 <code>1 2 3 4 </code>。</p>
+<p>  - 题四：<code>4 3 / 1 2 3 / 2 3 5 / 1 3 2 / 7 / 3 1 2 / 3 1 3 / 1 2 4 8 / 3 2 4 / 2 1 2 / 3 2 3 / 3 3 1</code> → <code>3</code>、<code>2</code>、<code>8</code>、<code>5</code>、<code>2</code>。</p>
+<p>  - 题五：<code>2 1 3 / 1 2 101 / Add 1 2 010 / Change 1 011 / Cancel 1</code> → <code>0</code>、<code>111</code>、<code>110</code>、<code>0</code>。</p>
+<p>  - 题六：<code>3 3 / 1 2 4 / 1 1 3 0 1 / 0 2 8 / 1 2 2 1 1</code> → <code>4</code>、<code>9</code>；</p>
+<p>    窗口版 <code>1 4 / 0 / 0 1 8 / 0 1 6 / 1 1 1 0 1 / 1 1 1 0 2</code> → <code>6</code>、<code>8</code>。</p>
+<p>  - 题七：<code>7 / 1 1 / 1 2 / 3 / 1 3 / 3 / 2 1 / 3</code> → <code>3</code>、<code>1</code>、<code>1</code>。</p>
+<ul><li>本题没有 <code>tests.cpp</code>，用上面的手工样例覆盖了：加入/删除、窗口边界、Change 区间、二进制输出、跨子树合并这些典型错点；没有做随机对拍。</li><li>待核实：</li></ul>
+<p>  1. 题五的并查集「全程不撤销」依赖题面「初始 m 条边永不删除」这一条件；若改成初始边也可删，必须换成可撤销并查集。</p>
+<p>  2. 题六 <code>MAXT = 2000001</code> 是按单节点最多 1e5 个新商品 × 17 层估的，Add 次数超过 1e5 会越界（题面 m ≤ 1e5 才安全）。</p>
+<p>  3. 题二输入首个数在代码里被丢弃（与原题数据格式一致），若换题号或换数据源要重新确认这一行。</p>
+<p>  4. 题七内存约 240MB，本地可跑不代表目标评测机内存足够，提交前需要确认。</p>
+</details>
+</div></div></body></html>

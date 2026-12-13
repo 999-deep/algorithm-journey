@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>072【必备】最长递增子序列问题与扩展</title><style>:root{--bg:#fff;--fg:#1f2329;--mut:#8a939f;--line:#e4e7ec;--acc:#2f5bea}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f9;color:var(--fg);font:15px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.w{max-width:880px;margin:0 auto;background:var(--bg);padding:30px 34px 70px;min-height:100vh}
+nav{display:flex;gap:16px;font-size:13px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:22px;flex-wrap:wrap}
+nav a{color:var(--acc);text-decoration:none}
+nav a:hover{text-decoration:underline}
+h1{font-size:25px;margin:0 0 8px;line-height:1.4}
+h2{font-size:19px;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:20px 0 8px}
+h4{font-size:15px;margin:16px 0 6px}
+p{margin:8px 0}
+blockquote{margin:12px 0;padding:8px 16px;border-left:3px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:0 8px 8px 0}
+blockquote p{margin:4px 0}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:3px 0}
+code{background:#f1f3f6;border-radius:4px;padding:1px 5px;font-size:13px;font-family:Consolas,"Cascadia Code",monospace}
+pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0;font-size:13px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+th{background:#f8fafc}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--acc)}
+</style><link rel="stylesheet" href="../assets/katex/katex.min.css"></head><body><div class="w"><nav><a href="../路线.html#l072">← 学习路线</a> <a href="class071.html">← 上一集</a> <a href="class073.html">下一集 →</a></nav><div class="content">
+<h2>072【必备】最长递增子序列问题与扩展</h2>
+<blockquote><p>视频：<a href="https://www.bilibili.com/video/BV1ne411D7CQ">算法讲解072（B站 · 左程云）</a></p></blockquote>
+<blockquote><p><strong>适用范围</strong>：A · 考研机试 / 蓝桥 B 组省赛 — 一维到三维 DP、子数组累加和、LIS、背包，机试核心</p></blockquote>
+<p><strong>本集解决什么</strong>：把最长递增子序列（LIS）从 O(n²) 做到 O(n log n)，然后把「ends 表 + 两种二分方向」这一套手艺用到四个变形上：二维偏序（信封）、按模分组（K 递增）、区间选点（数对链）、以及「有一次把连续 k 个数改成任意值」的 P8776。核心只有一件事——<strong><code>ends</code> 表怎么维护，以及该找「第一个 >=」还是「第一个 >」</strong>。</p>
+<p><strong>先学什么</strong>：PPT 第 1 页原话是</p>
+<ul><li>「讲解006 - 二分搜索」</li><li>「讲解066 - 一维动态规划」</li><li>「【必备】课程的动态规划大专题从讲解066开始，建议从头开始学习会比较系统」</li></ul>
+<p>对应笔记：<a href="../notes/class006.html">006 二分搜索</a>、<a href="../notes/class066.html">066 从递归入手一维动态规划</a>。本集所有实现都是 <code>ends</code> 表上的二分，006 是硬依赖；066 提供 dp 视角，用来对照 O(n²) 版本。</p>
+<h3>题目目录</h3>
+<ul><li><a href="#p1">最长递增子序列 / 最长不下降子序列（LeetCode 300）</a></li><li><a href="#p2">俄罗斯套娃信封问题（LeetCode 354）</a></li><li><a href="#p3">使数组 K 递增的最少操作次数（LeetCode 2111）</a></li><li><a href="#p4">最长数对链（LeetCode 646）</a></li><li><a href="#p5">有一次修改机会的最长不下降子序列（洛谷 P8776）</a></li></ul>
+<p><strong>文件</strong>：Code01_LongestIncreasingSubsequence.cpp、Code02_RussianDollEnvelopes.cpp、Code03_MinimumOperationsToMakeArraykIncreasing.cpp、Code04_MaximumLengthOfPairChain.cpp、Code05_LongestNoDecreaseModifyKSubarray.cpp，对拍在 tests.cpp。</p>
+<hr>
+<span id="problem-code01_longestincreasingsubsequence" aria-hidden="true"></span><h3 id="p1">一、Code01：最长递增子序列 / 最长不下降子序列（LeetCode 300）</h3>
+<p><strong>O(n²) 的定义（<code>lengthOfLIS1</code>）</strong>：<code>dp[i]</code> = <strong>以 i 结尾</strong>的 LIS 长度，<code>dp[i] = 1 + max{ dp[j] : j &lt; i 且 nums[j] &lt; nums[i] }</code>，答案取 <code>max dp[i]</code>。这一步的目的是把「以 i 结尾」这个锚点立清楚，后面 <code>ends</code> 表干的就是同一件事的加速。</p>
+<p><strong>关键观察</strong>：维护</p>
+<pre><code>ends[k] = 所有长度为 k+1 的递增子序列里，最小的结尾值</code></pre>
+<p><code>ends</code> 天然<strong>严格递增</strong>：若长度 <code>k+2</code> 的结尾比长度 <code>k+1</code> 的结尾还小，那它的前 <code>k+1</code> 项就构成一个结尾更小的长度 <code>k+1</code> 子序列，矛盾。所以 <code>ends</code> 是有序表，可以二分。</p>
+<p><strong>每一步做什么</strong>：来一个数 <code>x</code>，在 <code>ends</code> 里找<strong>第一个 <code>&gt;= x</code> 的位置</strong>：</p>
+<ul><li>找到了：<code>ends[find] = x</code>（长度不变，只把同长度的结尾压小）；</li><li>没找到：<code>ends[len++] = x</code>（说明出现了更长的子序列）。</li></ul>
+<p><strong>关键一步</strong>：为什么覆盖是对的——<code>ends</code> 里存的不是某条具体子序列，而是「每个长度下最宽松的结尾」。把结尾压小只会让后续更容易接上，不会丢掉任何长度——所以答案是 <code>len</code>，不是 <code>ends</code> 里的值。</p>
+<p><strong>不下降版本</strong>：约束从 <code>&lt;</code> 放松成 <code>&lt;=</code>，就把「第一个 <code>&gt;= x</code>」换成「第一个 <code>&gt; x</code>」（<code>bs2</code>）。这样相等元素不会被覆盖掉，能被连续接起来。</p>
+<p><strong>手推 <code>[1,1,2,2,3,3]</code></strong>：</p>
+<ul><li>严格版：<code>1</code> 追加，第二个 <code>1</code> 覆盖 <code>ends[0]</code>，<code>2</code> 追加，第二个 <code>2</code> 覆盖…最终 <code>len = 3</code>；</li><li>不下降版：每个相等的数都「找不到第一个 <code>&gt;</code>」，全部追加，<code>len = 6</code>。</li></ul>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>二分方向搞反（严格用 <code>&gt;</code>、不下降用 <code>&gt;=</code>）：<code>[1,1]</code> 这种数据立刻错。</li><li>返回 <code>ends[len-1]</code> 当答案：那是结尾值，不是长度。</li><li>认为 <code>ends</code> 里存的就是最优子序列：错，它是「每个长度的最优结尾」的拼装，可能要覆盖多次才对。</li></ul>
+<p><strong>自测</strong>：<code>8 / 10 9 2 5 3 7 101 18</code> → <code>4 4 4</code>；<code>6 / 1 1 2 2 3 3</code> → <code>3 3 6</code>（严格、不下降、再一遍严格）。</p>
+<p><strong>复杂度</strong>：时间 O(n log n)，空间 O(n)。</p>
+<hr>
+<span id="problem-code02_russiandollenvelopes" aria-hidden="true"></span><h3 id="p2">二、Code02：俄罗斯套娃信封问题（LeetCode 354）</h3>
+<p><strong>关键观察</strong>：套娃要求宽和高<strong>都严格更大</strong>，是个二维严格偏序。既然「宽」已经能排序，就把宽固定成顺序，问题降成一维——<strong>按宽排序后，对高求严格 LIS</strong>。</p>
+<p><strong>关键一步</strong>：排序策略是宽<strong>升序</strong>；宽相同时，高<strong>降序</strong>。原因是同宽的两个信封不能互相套（宽必须严格大），而按高升序排的话，同宽的两封就会在高度上构成一个「递增对」，被错误地算进 LIS。把同宽的高排成降序后，高度序列在同宽组内是递减的，任何递增子序列最多取其中一个，冲突自动消失。</p>
+<p><strong>然后就是 Code01</strong>：对 <code>h</code> 跑「第一个 <code>&gt;=</code> 覆盖」的严格 LIS，答案 <code>len</code>。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>同宽按高升序：<code>[[4,5],[4,6]]</code> 会返回 2（正确是 1）。</li><li>用 <code>&lt;</code> 而非 <code>&lt;=</code> 排宽：其实两种都行（宽相等时靠高的降序兜底），但宽升序 + 高降序是标准写法。</li><li>比较函数用 <code>a[0] - b[0]</code>：本题坐标在 1e4 量级不会溢出，但换到大值域（接近 <code>INT_MAX</code>）会溢出，稳妥写法是直接比大小。</li></ul>
+<p><strong>自测</strong>：<code>[[5,4],[6,4],[6,7],[2,3]]</code> → <code>3</code>（<code>[2,3] -&gt; [5,4] -&gt; [6,7]</code>）。</p>
+<p><strong>复杂度</strong>：时间 O(n log n)，空间 O(n)。</p>
+<hr>
+<span id="problem-code03_minimumoperationstomakearraykincreasing" aria-hidden="true"></span><h3 id="p3">三、Code03：使数组 K 递增的最少操作次数（LeetCode 2111）</h3>
+<p><strong>关键观察</strong>：题目要求 <code>arr[i] &lt;= arr[i+k]</code> 对所有 i 成立。只看下标模 k 相同的那些元素时，它们构成一条独立的链；不同链之间<strong>没有任何约束</strong>。所以按 <code>i % k</code> 把数组分成 k 组，每组内部要求非递减，各组独立求解再相加。</p>
+<p><strong>每组要改几次</strong>：一次操作能把任意元素改成任意值，所以最优策略是「留下最多的元素不动」——留下的那些必须已经构成一个非递减子序列，其余全改。于是</p>
+<pre><code>该组代价 = 组大小 - 组内最长不下降子序列长度</code></pre>
+<p><strong>为什么是不下降不是严格递增</strong>：约束是 <code>&lt;=</code>，相等合法。</p>
+<p><strong>实现</strong>：把每组元素按原顺序塞进 <code>nums</code>，跑一遍 <code>lengthOfNoDecreasing</code>（<code>bs</code> 找第一个 <code>&gt; num</code> 的位置），<code>ans += size - 该长度</code>。<code>ends</code> 复用一个全局数组，每换一组重置 <code>len = 0</code>。</p>
+<p><strong>关键一步</strong>：每组只留「不动」的那些——<code>代价 = 组大小 - 组内最长不下降子序列长度</code>，各组独立相加。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>每换一组忘记 <code>len = 0</code>：上一组的 <code>ends</code> 残留，结果偏大（LNDS 虚高）。</li><li>用严格递增：<code>[1,1,1]</code> 且 <code>k = 1</code> 时会算出需要 2 次（正确 0 次）。</li><li>组内元素顺序：必须按原下标升序取，排序会破坏「子序列」的相邻关系。</li></ul>
+<p><strong>自测</strong>：<code>n=4, k=1, [5,4,3,2]</code> → <code>3</code>；<code>n=4, k=2, [4,1,5,2]</code> → <code>0</code>（两组分别是 <code>4,5</code> 和 <code>1,2</code>，本身就不下降）。</p>
+<p><strong>复杂度</strong>：时间 O(n log n)，空间 O(n)。</p>
+<hr>
+<span id="problem-code04_maximumlengthofpairchain" aria-hidden="true"></span><h3 id="p4">四、Code04：最长数对链（LeetCode 646）</h3>
+<p><strong>关键观察</strong>：把数对看成区间，链条要求 <code>a.r &lt; b.l</code>，也就是「不重叠的最长区间链」；按一端排序后，问题就退化成另一端上的 LIS / 区间调度。</p>
+<p><strong>两个解法，值得对照</strong>：</p>
+<p><strong>版本一（<code>findLongestChain</code>）</strong>：按左端点升序，然后对右端点做「可重复位置取 min」的 LIS——二分找第一个 <code>&gt;= pair[0]</code> 的位置，找到就 <code>ends[find] = min(ends[find], pair[1])</code>，找不到就追加。<strong>为什么这里要取 min</strong>：在 LIS 里同一长度越小越好；数对链里「右端点越小」同样越不挡后面。这一步是 LIS 的变体（覆盖值不是固定的 <code>pair[1]</code>），所以单独写。</p>
+<p><strong>版本二（<code>findLongestChain2</code>，贪心）</strong>：按<strong>右端点</strong>升序，维护上一个选中的右端点 <code>pre</code>（初值 <code>INT_MIN</code>），只要 <code>pair[0] &gt; pre</code> 就选它、更新 <code>pre = pair[1]</code>。这就是经典的「区间调度：最早结束优先」。</p>
+<p><strong>贪心为什么最优</strong>：设最优解第一个选的是 <code>B</code>，而按右端点排序后第一个能选的是 <code>A</code>，有 <code>A.r &lt;= B.r</code>。把 <code>B</code> 换成 <code>A</code>：<code>A.l &gt; pre</code>（可选）且 <code>A.r &lt;= B.r</code>，所以后面能接的区间不会变少。逐位替换即证贪心不劣。</p>
+<p><strong>关键一步</strong>：版本一在覆盖时对同一长度取 <code>min(ends[find], pair[1])</code>（不是直接覆盖）；版本二只要 <code>pair[0] &gt; pre</code> 就选，选完 <code>pre = pair[1]</code>。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>版本一里左端点排序后直接用 <code>&gt;=</code> 找：对应的是「右端点严格递增」，链条要求 <code>a.r &lt; b.l</code>，两者一致。</li><li>版本二比较用 <code>&gt;</code> 不是 <code>&gt;=</code>：<code>a.r == b.l</code> 时两段接不上（题目要求严格小于）。</li><li><code>pre</code> 初值给 0：含负数坐标时错，必须 <code>INT_MIN</code>。</li></ul>
+<p><strong>自测</strong>：<code>[[1,2],[2,3],[3,4]]</code> → <code>2 2</code>（两版一致；<code>[3,4]</code> 和 <code>[1,2]</code> 可以接）。</p>
+<p><strong>复杂度</strong>：版本一 O(n log n)，版本二 O(n log n)（排序主导）。</p>
+<hr>
+<span id="problem-code05_longestnodecreasemodifyksubarray" aria-hidden="true"></span><h3 id="p5">五、Code05：有一次修改机会的最长不下降子序列（洛谷 P8776）</h3>
+<p><strong>题意</strong>：允许把数组里连续 k 个数<strong>全改成任意值</strong>（可以不用），返回最长不下降子序列长度。</p>
+<p><strong>关键观察</strong>：既然能改成任意值，只要「左边被保留的最后一个值」和「右边被保留的第一个值」满足 <code>左 &lt;= 右</code>，就能把中间 k 个全填成合适的值，一段一段接起来。</p>
+<p><strong>关键一步</strong>：枚举被改的这 k 个位置的起点 <code>j</code>：</p>
+<pre><code>ans = max over j of ( 左边能接上的最长不下降长度 + k + right[j] )</code></pre>
+<p>其中 <code>right[j]</code> = <strong>以 <code>arr[j]</code> 开头</strong>的最长不下降子序列长度；左边那项 = 在 <code>arr[0..j-1]</code> 上、以某个 <code>&lt;= arr[j]</code> 的值结尾的最长不下降长度。</p>
+<p><strong>左边那项怎么算</strong>：扫 <code>j</code> 时维护一张不下降版 <code>ends</code> 表（只含 <code>arr[0..j-1]</code>）。把 <code>arr[j]</code> 往表里插，二分「第一个 <code>&gt; arr[j]</code>」的位置 <code>find</code>，则 <code>left = (find == -1 ? len : find)</code>——正好等于「能接上 <code>arr[j]</code> 的最长长度」。<strong>先算 <code>left</code> 再插 <code>arr[j]</code></strong>，顺序反了就把 <code>j</code> 自己算进了左边。</p>
+<p><strong><code>right[j]</code> 怎么算</strong>：正向看是「以 <code>j</code> 开头的最长不下降」，反向看就是「以 <code>j</code> 结尾的最长不<strong>上升</strong>」。所以从右往左扫，<code>ends</code> 表此时是<strong>降序</strong>的，二分找「第一个 <code>&lt; num</code>」，<code>find == -1</code> 时追加并记 <code>right[i] = len</code>，否则覆盖并记 <code>right[i] = find + 1</code>。</p>
+<p><strong>为什么最后还要 <code>ans = max(ans, len + k)</code></strong>：被改的 k 个数落在数组末尾时，右边为空，没有 <code>right[j]</code> 可用，这条退路单独补。同理 <code>k &gt;= n</code> 时答案是 <code>n</code>。</p>
+<p><strong>两种二分的对照（本集最容易混的地方）</strong>：</p>
+<table><thead><tr><th>场景</th><th><code>ends</code> 方向</th><th>二分找</th><th>含义</th></tr></thead><tbody><tr><td>正向求不下降，插入/查询</td><td>升序</td><td>第一个 <code>&gt; num</code></td><td>能接在 <code>num</code> 后面的最长长度</td></tr><tr><td>反向求不下降（= 正向不上升）</td><td>降序</td><td>第一个 <code>&lt; num</code></td><td>以 <code>num</code> 结尾的最长不上升长度</td></tr></tbody></table>
+<p><strong>边界与易错</strong>：</p>
+<ul><li><code>j</code> 的循环条件是 <code>j &lt; n</code>，<code>i = j - k</code>：<code>i</code> 从 0 开始，<code>j</code> 从 <code>k</code> 开始，等价于 <code>i = 0, j = k; j &lt; n</code>。</li><li>先插后算：<code>left</code> 会把自己算进去，答案偏大 1。</li><li><code>right[]</code> 用正向表算：方向错了，<code>ends</code> 的单调性也错。</li><li>多组输入：<code>while (cin &gt;&gt; n)</code>，每组重置 <code>len</code>（<code>buildRight</code> 内部自带 <code>len = 0</code>）。</li></ul>
+<p><strong>自测</strong>：<code>5 2 / 1 2 3 4 5</code> → <code>5</code>；<code>5 1 / 5 4 3 2 1</code> → <code>2</code>。</p>
+<p><strong>复杂度</strong>：时间 O(n log n)，空间 O(n)。</p>
+<hr>
+<h3>Java 与 C++ 的差异（只列会影响写错的）</h3>
+<table><thead><tr><th>点</th><th>说明</th></tr></thead><tbody><tr><td>全局数组</td><td>Java 的 <code>static int[] arr = new int[MAXN]</code> → C++ 的 <code>inline static int arr[MAXN]</code>；<code>inline</code> 才能免掉类外定义</td></tr><tr><td>静态常量</td><td><code>static final int MAXN</code> → <code>static const int MAXN</code>；<code>MAXN</code> 用作数组长度必须是编译期常量</td></tr><tr><td>快读</td><td>Java 用 <code>StreamTokenizer</code>（比赛写法），C++ 关掉 <code>cin</code> 同步即可；两边都是「多组输入」</td></tr><tr><td>排序比较器</td><td><code>Arrays.sort</code> / lambda 里用 <code>a[0] - b[0]</code> 有溢出风险，C++ 里同样；值域大时改成直接比大小</td></tr><tr><td>二分返回 -1</td><td>Java 原实现用 <code>-1</code> 表示「没找到」，C++ 保持一致；别改成 <code>len</code>，否则和「追加」分支撞车</td></tr><tr><td>提交改名</td><td>文件里是 <code>struct Code0x_...</code>，提交 LeetCode 时改成 <code>class Solution</code>；P8776 是把主类名改成 <code>Main</code></td></tr></tbody></table>
+<p>数据范围：300 的 <code>n ≤ 2500</code>（O(n²) 也能过），但最优解是 O(n log n)；354 的 <code>n ≤ 10^5</code>、<code>w,h ≤ 10^4</code>；2111 的 <code>n ≤ 10^5</code>、<code>k ≤ n</code>；646 的 <code>n ≤ 1000</code>、坐标 <code>≤ 10^5</code>；P8776 的 <code>n ≤ 10^5</code>、<code>arr[i] ≤ 10^6</code>。全部 <code>int</code> 够用。</p>
+<details>
+<summary>编译、自测与验证记录（点开）</summary>
+<ul><li>编译：<code>g++ -std=c++17 -O2 -Wall</code>，五个实现文件 + <code>tests.cpp</code> 全部 <code>exit=0</code>，0 error、0 warning。</li><li>demo main 本次实跑：</li></ul>
+<p>  - <code>Code01</code>：<code>8 / 10 9 2 5 3 7 101 18</code> → <code>4 4 4</code>；<code>6 / 1 1 2 2 3 3</code> → <code>3 3 6</code>。</p>
+<p>  - <code>Code02</code>：<code>4 / [5,4] [6,4] [6,7] [2,3]</code> → <code>3</code>。</p>
+<p>  - <code>Code03</code>：<code>4 1 / 5 4 3 2</code> → <code>3</code>；<code>4 2 / 4 1 5 2</code> → <code>0</code>。</p>
+<p>  - <code>Code04</code>：<code>3 / [1,2] [2,3] [3,4]</code> → <code>2 2</code>。</p>
+<p>  - <code>Code05</code>：<code>5 2 / 1 2 3 4 5</code> → <code>5</code>；<code>5 1 / 5 4 3 2 1</code> → <code>2</code>。</p>
+<ul><li><code>tests.cpp</code> 本次实跑：<code>Code01_LongestIncreasingSubsequence ok</code>、<code>Code02_RussianDollEnvelopes ok</code>、<code>Code03_MinimumOperationsToMakeArraykIncreasing ok</code>、<code>Code04_MaximumLengthOfPairChain ok</code>、<code>Code05_LongestNoDecreaseModifyKSubarray ok</code>，最后 <code>all pass</code>，<code>exit=0</code>。覆盖：Code01 用 O(n²) dp 暴力对拍「严格 / 不下降」两个方向，并做两版互拍 + 全等值 / 单调数组边界；Code02 用 O(n²) DP 暴力对拍 + 1e5 规模交叉验证 + 同宽重复信封边界；Code03 用逐组 O(m²) LNDS 暴力对拍 + 1e5 边界 + <code>k == n</code> / 单调数组；Code04 用 O(n²) DP 暴力 + 两版互拍 + <code>n = 1000</code> 边界；Code05 用「枚举块起点 × 修改值」的全暴力、O(n²) 参考解、1e5 边界三重校验。</li><li>待核实：<code>Code02</code> 的排序比较器用了差值写法 <code>(a[0]-b[0]) &lt; 0</code>，本题 <code>w,h ≤ 10^4</code> 安全；若把值域换到 <code>1e9</code> 需改成直接比较。<code>Code04</code> 版本一的 <code>ends</code> 覆盖取 <code>min</code>，与标准 LIS 的「直接覆盖」不同，测试里靠两版交叉验证兜住。</li></ul>
+</details>
+</div></div></body></html>

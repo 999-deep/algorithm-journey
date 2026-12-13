@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>127【扩展】动态规划优化专题1-优化尝试和状态设计-上</title><style>:root{--bg:#fff;--fg:#1f2329;--mut:#8a939f;--line:#e4e7ec;--acc:#2f5bea}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f9;color:var(--fg);font:15px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.w{max-width:880px;margin:0 auto;background:var(--bg);padding:30px 34px 70px;min-height:100vh}
+nav{display:flex;gap:16px;font-size:13px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:22px;flex-wrap:wrap}
+nav a{color:var(--acc);text-decoration:none}
+nav a:hover{text-decoration:underline}
+h1{font-size:25px;margin:0 0 8px;line-height:1.4}
+h2{font-size:19px;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:20px 0 8px}
+h4{font-size:15px;margin:16px 0 6px}
+p{margin:8px 0}
+blockquote{margin:12px 0;padding:8px 16px;border-left:3px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:0 8px 8px 0}
+blockquote p{margin:4px 0}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:3px 0}
+code{background:#f1f3f6;border-radius:4px;padding:1px 5px;font-size:13px;font-family:Consolas,"Cascadia Code",monospace}
+pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0;font-size:13px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+th{background:#f8fafc}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--acc)}
+</style><link rel="stylesheet" href="../assets/katex/katex.min.css"></head><body><div class="w"><nav><a href="../路线.html#l127">← 学习路线</a> <a href="class126.html">← 上一集</a> <a href="class128.html">下一集 →</a></nav><div class="content">
+<h2>127【扩展】动态规划优化专题1-优化尝试和状态设计-上</h2>
+<blockquote><p>视频：<a href="https://www.bilibili.com/video/BV1VS411K7bk">算法讲解127（B站 · 左程云）</a></p></blockquote>
+<blockquote><p><strong>适用范围</strong>：C · ACM 省选 / 金牌 — 轮廓线 DP、三进制状压、高斯消元、线性基，省选和 ACM 才考</p></blockquote>
+<p><strong>本集解决什么</strong>：讲「DP 优化」的第一种路子——<strong>不动原算法，只换状态的定义</strong>。六个题里没有一个是靠加优化技巧过的：摘樱桃把两条路合成一条同时走，上学把「往返 x 次」翻译成「任意长度 y 的区间高度和 ≥ 2x」，相乘正负把乘积符号降成异或前缀，最长与和非零只记「末项哪几位是 1」，摆盘子把递推写成矩阵，过河把 1e9 的距离压成几千。共同点是：先想清楚「答案只依赖哪些信息」，状态自然就瘦了。</p>
+<p><strong>先学什么</strong>：PPT 第 1 页原话是「前置知识：讲解066 ~ 讲解088 - 【必备】阶段动态规划专题；讲解098 - 矩阵快速幂和动态规划，本节课题目5需要」。对应 <a href="../notes/class066.html">066</a> 到 <a href="../notes/class088.html">088</a> 的 DP 主线，题 5 还要 <a href="../notes/class098.html">098</a>。本专题共六讲：专题1 优化尝试和状态设计-上（本节 127）、专题2 同下（128）、专题3 倍增优化（129）、专题4 单调队列/单调栈优化（130）、专题5 树状数组/线段树优化（131）、专题6 预处理数组优化（132）；斜率优化、四边形不等式这类留给【挺难】阶段。</p>
+<h3>题目目录</h3>
+<ul><li><a href="#p1">Code01：摘樱桃（LeetCode 741）</a></li><li><a href="#p2">Code02：上学需要的最少跳跃能力（P8775）</a></li><li><a href="#p3">Code03：乘积为正/为负的子数组数量（CF 1215B）</a></li><li><a href="#p4">Code04：相邻与不为 0 的最长子序列（P4310）</a></li><li><a href="#p5">Code05：摆盘子的方案数（矩阵快速幂）</a></li><li><a href="#p6">Code06：过河最少踩石子（P1052）</a></li></ul>
+<p><strong>文件索引</strong></p>
+<table><thead><tr><th>文件</th><th>原题</th><th>模式</th></tr></thead><tbody><tr><td>Code01_CherryPickup.cpp</td><td><a href="https://leetcode.cn/problems/cherry-pickup/">LeetCode 741</a></td><td>LeetCode 接口 + 本地 main 读 <code>n</code> 与 n×n</td></tr><tr><td>Code02_FrogToSchool.cpp</td><td><a href="https://www.luogu.com.cn/problem/P8775">P8775</a></td><td>ACM，<code>n x</code> + n-1 个高度</td></tr><tr><td>Code03_MultiplyPositiveNegative1.cpp</td><td>大厂笔试（对数器版）</td><td>自带 10000 轮随机对拍</td></tr><tr><td>Code03_MultiplyPositiveNegative2.cpp</td><td><a href="https://codeforces.com/problemset/problem/1215/B">CF 1215B</a></td><td>ACM，输出「负数个数 正数个数」</td></tr><tr><td>Code04_LongestAddNotZero.cpp</td><td><a href="https://www.luogu.com.cn/problem/P4310">P4310</a></td><td>ACM</td></tr><tr><td>Code05_WaysOfArrangePlates.cpp</td><td>大厂笔试（四版本）</td><td>自带功能测试 + 性能测试</td></tr><tr><td>Code06_FrogCrossRiver.cpp</td><td><a href="https://www.luogu.com.cn/problem/P1052">P1052</a></td><td>ACM</td></tr><tr><td>tests.cpp</td><td>—</td><td><code>#define NO_MAIN</code> 后 include 全部，六题对拍</td></tr></tbody></table>
+<hr>
+<span id="problem-code01_cherrypickup" aria-hidden="true"></span><h3 id="p1">一、Code01：摘樱桃</h3>
+<p><strong>题目</strong>：n×n 网格，0 空地、1 樱桃、-1 荆棘（不能走）。从 <code>(0,0)</code> 走到 <code>(n-1,n-1)</code> 摘樱桃，再走回 <code>(0,0)</code>，同一格的樱桃只能摘一次，求最多摘几个。走不通返回 0。<code>n ≤ 50</code>。这是 LeetCode 741 的原题。</p>
+<p><strong>关键观察</strong>：一来一回 = <strong>两条路同时从左上往右下走</strong>。两条路每一步都走一格，所以第 k 步时行号+列号恒等于 k——只要知道两条路的行号 <code>a</code>、<code>c</code>，列号就分别是 <code>b</code> 和 <code>d = a + b - c</code>。于是状态从「两条路的四个坐标」压成 <code>(a,b,c)</code> 三维。</p>
+<p><strong>关键一步</strong>：每条路只有「下、右」两种走法，两条路组合出四种后继，取 max；两条路重合在同一格时樱桃只算一次：</p>
+<pre><code>int d = a + b - c;
+if (a == n || b == n || c == n || d == n ||
+    grid[a][b] == -1 || grid[c][d] == -1) return -1;      // 越界 / 荆棘 → 不通
+if (a == n - 1 &amp;&amp; b == n - 1) return grid[a][b];          // 同时到终点
+int get = (a == c &amp;&amp; b == d) ? grid[a][b] : grid[a][b] + grid[c][d];
+int next = f(a+1, b, c+1);  next = max(next, f(a+1, b, c));
+next = max(next, f(a, b+1, c+1)); next = max(next, f(a, b+1, c));
+return next == -1 ? -1 : get + next;</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ol><li><strong>先判越界再取 <code>grid</code></strong>：<code>d</code> 可能大于等于 n，先访问就是越界读。</li><li><code>-1</code> 表示「不通」，<code>-2</code> 才是「没算过」。两个哨兵混用会把自己的记忆化结果当成不通。</li><li>递归出口放在「同时到终点」——不能只判第一条路到终点，那第二条路还剩几步没走。</li><li>两条路重合时只加一份樱桃（<code>a==c &amp;&amp; b==d</code>），漏判会重复计。</li><li>外层返回时把 <code>-1</code> 映射成 0（题目要求走不通返回 0）。</li></ol>
+<p><strong>自测</strong>：LeetCode 两个样例——<code>[[0,1,-1],[1,0,-1],[1,1,1]]</code> 得 <code>5</code>，<code>[[1,1,-1],[1,-1,1],[-1,1,1]]</code> 得 <code>0</code>（本次都实跑过）。再加 50×50 全 1 得 <code>4n-4 = 196</code>（两条边界各走一趟）、全 0 得 <code>0</code>（本次都实跑过）。能抓到「d 越界」和「重合格重复计」。</p>
+<p><strong>复杂度</strong>：状态 <code>n*n*n = 12.5 万</code>，每状态 O(1)；时间 <code>O(n^3)</code>，空间 <code>O(n^3)</code>。</p>
+<hr>
+<span id="problem-code02_frogtoschool" aria-hidden="true"></span><h3 id="p2">二、Code02：上学需要的最少跳跃能力</h3>
+<p><strong>题目</strong>：家在 0，学校在 n，1~n-1 每块石头有高度 <code>arr[i]</code>；青蛙每次从某块石头起跳，该石头高度 -1，高度降到 0 后不能再落（<strong>跳完再降</strong>，所以最后一步落在 0 上是允许的）。青蛙跳力为 y（一步不超过 y），要往返 x 次（等于 2x 次单程），求最小 y。<code>n ≤ 10^5</code>，<code>arr[i] ≤ 10^4</code>，<code>x ≤ 10^9</code>。</p>
+<p><strong>关键观察</strong>：任取一段长度 y 的连续区间，2x 次单程<strong>每次都必须在这段区间里落脚至少一次</strong>——否则一步就跨过了 y+1 的距离，超过跳力。所以「y 可行」的充要条件是：任意长度 y 的区间，高度和 ≥ 2x。于是答案变成「对每个起点 l，求最短的右端点 r 使 <code>[l,r)</code> 的和 ≥ 2x，取所有 <code>r-l</code> 的最大值」。</p>
+<p><strong>关键一步</strong>：左闭右开滑窗，不满足就右扩，记录 <code>r-l</code> 的最大值，然后左端吐出一个：</p>
+<pre><code>long long sum = arr[1];
+for (int l = 1, r = 2; l &lt;= n; l++) {
+    while (sum &lt; 2LL * x) sum += arr[r++];   // 2x 用 long long
+    ans = max(ans, r - l);
+    sum -= arr[l];
+}</code></pre>
+<p><code>arr[n] = 2*x</code>：把学校当成一块高度足够（正好 2x）的石头，保证窗口右扩永远能凑够，<code>r</code> 不会越界。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li><strong>窗口是左闭右开</strong>，<code>r-l</code> 才是真实跨过的距离；写成闭区间会整体差 1。</li><li><code>2*x</code> 最大 2e9，在 int 边界上；<code>sum</code> 必须 <code>long long</code>（窗口最长 1e5 × 高度 1e4 = 1e9，接近但是单次和够用，累计还是开 long long 稳）。</li><li><code>arr[n]=2x</code> 漏了，最后一个位置没有高度，<code>while</code> 会读到数组外。</li><li><code>l</code> 要走到 n（学校本身也是一段要检查的区间）。</li><li>这题不是二分：直接滑窗一遍就是 O(n)，二分 y 再 check 是 O(n log n)，也能过但不是原解。</li></ol>
+<p><strong>自测</strong>：<code>5 1 / 2 1 2 1</code> 得 <code>2</code>（本次实跑）——注意位置 2 高度只有 1，跳力 1 时 2x=2 次经过不够用，所以答案升到 2；<code>5 2 / 1 1 1 1</code> 得 <code>4</code>。tests.cpp 另用「真模拟 2x 次单程」和 O(n²) 枚举两套独立实现对拍，并压 <code>n=10^5, x=10^9</code>。</p>
+<p><strong>复杂度</strong>：<code>l</code>、<code>r</code> 各只前进，<code>O(n)</code> 时间，<code>O(n)</code> 空间。</p>
+<hr>
+<span id="problem-code03_multiplypositivenegative1" aria-hidden="true"></span><h3 id="p3">三、Code03：乘积为正/为负的子数组数量</h3>
+<p><strong>题目</strong>：给一个<strong>不含 0</strong> 的数组，求乘积为正的连续子数组个数、乘积为负的个数。CF 1215B 要求先输出负数个数、再输出正数个数；两个文件分别是「对数器版」和「CF 提交版」。<code>n ≤ 2×10^5</code>。</p>
+<p><strong>关键观察</strong>：乘积只看符号，而符号只由「负数个数奇偶」决定——把每个数压成一位（负=1，正=0），区间乘积的符号 = 区间异或。再用异或前缀 <code>p[0]=0</code>、<code>p[i]=p[i-1]^bit[i]</code>：区间 <code>(l,r]</code> 乘积为正 ⇔ <code>p[l]==p[r]</code>，为负 ⇔ 不同。于是问题变成数「异或前缀相同的点对」和「不同的点对」。</p>
+<p><strong>关键一步</strong>：边扫边数已经出现过的两种前缀：</p>
+<pre><code>long long ans1 = 0, ans2 = 0;   // ans1 正、ans2 负
+int cnt[2] = {1, 0};            // p[0]=0 已经出现一次
+int cur = 0;
+for (int i = 1; i &lt;= n; i++) {
+    cur ^= (arr[i] &lt; 0 ? 1 : 0);
+    ans1 += cnt[cur];           // 同色 → 乘积为正
+    ans2 += cnt[cur ^ 1];       // 异色 → 乘积为负
+    cnt[cur]++;
+}</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ol><li><strong>答案要 long long</strong>：n=2e5 时全正数组的正数对约 2×10^10，int 溢出。n=1e6 时约 5×10^11。</li><li><code>cnt[0]=1</code> 是初值——空前缀必须算进去，否则以第一个元素开头的区间全丢。</li><li>CF 输出顺序是「负 正」，不是「正 负」；本地两个文件输出顺序不同，不要串。</li><li>数组含 0 时乘积为 0，既不正也不负；本题数据保证无 0，若扩展到含 0 需要分段。</li><li>两个版本共用同一套前缀逻辑，交叉对拍能抓「cnt 初值」「输出顺序」这类低级错。</li></ol>
+<p><strong>自测</strong>：<code>3 / -1 -1 -1</code> 输出 <code>4 2</code>（6 个子数组里 4 个负、2 个正，本次实跑）；<code>3 / 1 1 1</code> 输出 <code>0 6</code>。tests.cpp 里再和 O(n²) 暴力累乘对拍 500 组，并与 <code>Code03_2</code> 交叉 300 组，另用 n=2e5 全正/全负的闭式答案验边界。</p>
+<p><strong>复杂度</strong>：<code>O(n)</code> 时间，<code>O(1)</code> 额外空间（前缀只留当前值）。</p>
+<hr>
+<span id="problem-code04_longestaddnotzero" aria-hidden="true"></span><h3 id="p4">四、Code04：相邻与不为 0 的最长子序列</h3>
+<p><strong>题目</strong>：求最长子序列，使任意相邻两项按位与 <code>!= 0</code>。<code>n ≤ 10^5</code>，<code>0 ≤ a[i] ≤ 10^9</code>。P4310。</p>
+<p><strong>关键观察</strong>：一个数能不能接在前一个数后面，只取决于「两个数有没有共同的 1 位」。所以只需要记：<strong>以「第 j 位是 1 的数」结尾的最长子序列长度</strong> <code>pre[j]</code>。新来一个数，它能接在所有「它自己也为 1 的那些位」的记录后面。</p>
+<p><strong>关键一步</strong>：两遍循环，<strong>先算完 cur 再统一更新</strong>：</p>
+<pre><code>cur = 1;
+for (int j = 0; j &lt; 31; j++)
+    if ((num &gt;&gt; j) &amp; 1) cur = max(cur, pre[j] + 1);
+for (int j = 0; j &lt; 31; j++)
+    if ((num &gt;&gt; j) &amp; 1) pre[j] = max(pre[j], cur);</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ol><li><strong>不能边算边更新</strong>：「同一个数」的多个位在同一轮里更新，把 cur 写回 <code>pre[j]</code> 后，后面的位会读到刚写进去的 cur，等于自己接自己，长度虚增。所以必须两遍。</li><li>全 0 数组：原版 <code>ans</code> 初值 0、只从 <code>pre</code> 里取，结果返回 0；但长度为 1 的子序列没有「相邻两项」，一定合法，答案至少 1。C++ 版把下界改成 <code>int ans = 1</code>，这是<strong>修了原版 bug</strong>，其余逻辑一字未动。</li><li>位只到 30（<code>a[i] ≤ 1e9 &lt; 2^30</code>），循环写 <code>j &lt; 31</code> 够了；写 32 也不错，但别写 30 漏掉第 30 位。</li><li><code>pre</code> 每组数据都要清零。</li><li><code>cur</code> 从 1 起（自己单独成序列）。</li></ol>
+<p><strong>自测</strong>：<code>4 / 1 2 3 4</code> 得 <code>2</code>（1、3 相邻与为 1；本次实跑）；<code>3 / 0 0 0</code> 得 <code>1</code>（修 bug 后的正确值）。tests.cpp 用 400 组 <code>n ≤ 12</code>、值 < 16 的子集枚举暴力对拍，再压「1e5 个 1e9 应得 n」和「全 0 应得 1」。</p>
+<p><strong>复杂度</strong>：<code>O(31n)</code> 时间、<code>O(31)</code> 空间。</p>
+<hr>
+<span id="problem-code05_waysofarrangeplates" aria-hidden="true"></span><h3 id="p5">五、Code05：摆盘子的方案数</h3>
+<p><strong>题目</strong>：k 种盘子摆成 n 个一排，相邻两个不能同种，求方案数 mod <code>1e9+7</code>。n 可达 1e9（性能测试直接拿 <code>n=505060123</code> 跑），所以要能 log 级。</p>
+<p><strong>关键观察</strong>：合法序列只受「最后两个盘子是否同种」影响。设 <code>f1(i)</code> 表示长度 i 的合法前缀、且<strong>末尾再补一个与末项不同的盘子</strong>的方案数，则</p>
+<p><code>f1(i) = (k-1) * (f1(i-1) + f1(i-2))</code>，<code>f1(0)=1</code>、<code>f1(1)=k-1</code>。总答案把「第一个盘子 k 种」乘回去：</p>
+<p><code>ans = (f1(n-1) + f1(n-2)) * k</code>（n ≥ 2，n == 1 直接返回 k）。</p>
+<p><strong>关键一步</strong>：同一个递推三种实现，前两种验证逻辑、第三种压到 log：</p>
+<pre><code>// dp2：O(n) 迭代
+dp[0] = 1; dp[1] = k - 1;
+for (int i = 2; i &lt; n; i++) dp[i] = (dp[i-1] + dp[i-2]) * (k-1) % MOD;
+return (dp[n-1] + dp[n-2]) * k % MOD;
+
+// dp3：矩阵快速幂，转移 [[0, s], [1, s]]，s = k-1
+start = { {1, s} };
+ans = start * power(base, n - 2);
+return (ans[0][0] + ans[0][1]) * k % MOD;</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ol><li><code>n == 1</code>：只有一个盘子，答案是 k，套公式会把 <code>n-2</code> 变成负数。</li><li><code>(a+b)*k</code> 必须先在 <code>long long</code> 里乘再取模，<code>1e9 * 1e9</code> 早就溢出了 int。</li><li>原版 dp2 直接开 <code>n</code> 大小的数组跑 <code>n=505060123</code> 会直接 OOM；C++ 版性能测试把 dp2 的 n 换成 1e6，log 级的 dp3 才跑真正的 5 亿。</li><li><code>k == 1</code> 且 n ≥ 2 时答案是 0（<code>s=0</code>），递推自然给出 0，不用特判。</li><li>矩阵乘法的累加也要先转 long long。</li></ol>
+<p><strong>自测</strong>：main 自带功能测试——<code>n,k ≤ 8</code> 时四个版本（暴力全排列、dp1、dp2、dp3）互相对齐（本次实跑「功能测试开始 / 功能测试结束」无出错）；性能测试 <code>n=1e6</code> 时 dp2 与 dp3 都是 <code>114537665</code>，<code>dp3(505060123, 303060123) = 316413444</code>。两组 log 级结果相等，能抓到矩阵写错。</p>
+<p><strong>复杂度</strong>：dp1/dp2 <code>O(n)</code> 时间、<code>O(1)</code>（dp3 是 2×2）空间；dp3 <code>O(log n)</code> 时间。</p>
+<hr>
+<span id="problem-code06_frogcrossriver" aria-hidden="true"></span><h3 id="p6">六、Code06：过河最少踩石子</h3>
+<p><strong>题目</strong>：桥长 n（0 到 n），m 块石子位置给定，青蛙跳力在 <code>[s,t]</code> 之间（每步 s~t），求从 0 跳到 n 最少踩几块石子。<code>n ≤ 10^9</code>，<code>m ≤ 100</code>，<code>s,t ≤ 10</code>。P1052。</p>
+<p><strong>关键观察</strong>：n 有 1e9，可石子只有 100 块——<strong>距离可以压缩</strong>。因为 <code>s,t ≤ 10</code> 固定，只要两石子的间距超过某个「安全距离」<code>safe</code>，超出的部分砍掉不影响答案：一旦能跨过 <code>safe</code>，之后的每个位置都可达。<code>safe</code> 靠实验求：从 0 开始模拟 <code>[i+s, i+t]</code> 的可达区间，连续 <code>t</code> 个位置都可达时，后面就全都可达。</p>
+<p><strong>关键一步</strong>：压缩坐标后就是普通「跳 s~t」的 DP：</p>
+<pre><code>safe = reduce(s, t);
+for (int i = 1; i &lt;= m; i++)
+    where[i] = where[i - 1] + min(arr[i] - arr[i - 1], safe);
+// 压缩后长度 = 最后一颗石子 + safe
+n = where[m] + safe;
+for (int i = 1; i &lt;= n; i++)
+    for (int j = max(i - t, 0); j &lt;= i - s; j++)
+        dp[i] = min(dp[i], dp[j] + (stone[i] ? 1 : 0));
+ans = min(dp[i])，i ∈ [where[m] + 1, n];</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ol><li><strong><code>s == t</code> 必须特判</strong>：跳力固定，只能落在 s 的倍数上，答案是「位置能被 s 整除的石子个数」。这时再压缩会把不可达的位置也变成可达，答案直接错。</li><li><code>dp</code> 的 INF 用 <code>MAXN = 101</code>（石子最多 100 块），别用 <code>INT_MAX</code> 再去加 1。</li><li><code>where[0] = 0</code>、<code>arr</code> 先排序；<code>stone[]</code> 每次清零（原版靠静态区默认值只跑一组，C++ 里显式清）。</li><li>答案取 <code>i &gt; where[m]</code>：最后一颗石子之后还在跳，落在 n 之前哪一步都算过河。</li><li>石子正好在 1 或 n-1 时要能踩到，答案可能为 0（一步跳过）——压缩后 DP 仍然正确。</li></ol>
+<p><strong>自测</strong>：洛谷样例 <code>10 2 3 5 / 2 3 5 6 7</code> 得 <code>2</code>（本次实跑）。tests.cpp 再用 400 组小数据与「不压缩的 O(n·t) 直算」对拍（含 <code>s==t</code> 组），另压 <code>n=1e7</code> 三组和「石子只在 1 与 n-1」的边界。</p>
+<p><strong>复杂度</strong>：<code>O(n' · t)</code> 时间，<code>n' = where[m] + safe ≤ 100×201 + 201 ≈ 2 万</code>，<code>t ≤ 10</code>；空间 <code>O(n')</code>。</p>
+<hr>
+<h3>Java 与 C++ 的差异（只列会影响写错的）</h3>
+<table><thead><tr><th>点</th><th>说明</th></tr></thead><tbody><tr><td>大数组</td><td><code>static int[] pre</code>、<code>dp[MAXL]</code> 用 <code>inline static</code> 放结构体内；<code>tests.cpp</code> 用 <code>#define NO_MAIN</code> + <code>#include</code> 不重复定义</td></tr><tr><td><code>Arrays.fill</code></td><td>对应 <code>fill(a, a + N, v)</code>；Code06 原版靠静态区默认值只跑一组，C++ 版显式清零才能多组/对拍</td></tr><tr><td>溢出</td><td>题 3 答案、题 5 的乘法、题 2 的 <code>2*x</code> 都要 long long；题 4 的 <code>INT_MAX</code> 判等不能省</td></tr><tr><td>定长数组</td><td>题 2 的 <code>arr[n] = 2*x</code> 依赖 <code>MAXN = 100001</code> 的余量；题 6 的 <code>MAXL</code> 是按压缩后的上界开的</td></tr><tr><td>main</td><td>题 1 是 LeetCode 接口 + 本地 main；题 3 有两个文件（对数器 / CF 提交）；题 5 main 自带功能+性能测试</td></tr><tr><td>修 bug</td><td>题 4 全 0 数组原版返回 0，C++ 把 <code>ans</code> 下界改成 1；题 5 原版 dp2 用 5 亿当 n 会 OOM，C++ 改 1e6</td></tr></tbody></table>
+<details>
+<summary>编译、自测与验证记录（点开）</summary>
+<ul><li>编译（本次实跑）：七个 <code>.cpp</code> 分别 <code>g++ -std=c++17 -O2 -Wall</code>，全部 0 error、0 warning。</li><li>main 实跑（本次实跑）：</li></ul>
+<p>  - Code01：<code>3 / 0 1 -1 / 1 0 -1 / 1 1 1</code> → <code>5</code>；<code>3 / 1 1 -1 / 1 -1 1 / -1 1 1</code> → <code>0</code>；50×50 全 1 → <code>196</code>、全 0 → <code>0</code></p>
+<p>  - Code02：<code>5 1 / 2 1 2 1</code> → <code>2</code>；<code>5 2 / 1 1 1 1</code> → <code>4</code></p>
+<p>  - Code03_2：<code>3 / -1 -1 -1</code> → <code>4 2</code>；<code>3 / 1 1 1</code> → <code>0 6</code></p>
+<p>  - Code03_1：10000 轮随机对数器，输出 <code>测试开始</code> / <code>测试结束</code>，无「出错了」</p>
+<p>  - Code04：<code>4 / 1 2 3 4</code> → <code>2</code>；<code>3 / 0 0 0</code> → <code>1</code></p>
+<p>  - Code05：功能测试无出错；性能测试 <code>n=1000000</code> 时 dp2 = dp3 = <code>114537665</code>，<code>dp3(505060123, 303060123)</code> = <code>316413444</code>，全程 0.57s</p>
+<p>  - Code06：<code>10 2 3 5 / 2 3 5 6 7</code> → <code>2</code></p>
+<ul><li><code>tests.cpp</code>：<code>#define NO_MAIN</code> include 七个源文件，编译加 <code>-Wl,--stack,268435456</code>，本次实跑 1.32s，输出 <code>all pass (3157 checks)</code>。</li><li>对拍覆盖：Code01 用 bitmask 枚举所有单程路径、任取两条求并集数樱桃（真暴力）；Code02 用真模拟 2x 次单程 + O(n²) 枚举两套独立实现；Code03 与 O(n²) 暴力累乘、以及与 CF 版交叉；Code04 与子集枚举暴力；Code05 四版本互证 + 与暴力全排列；Code06 与不压缩直算对拍。</li></ul>
+</details>
+</div></div></body></html>

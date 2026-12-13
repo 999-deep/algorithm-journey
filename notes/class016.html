@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>016【入门】双端队列-双链表和固定数组实现</title><style>:root{--bg:#fff;--fg:#1f2329;--mut:#8a939f;--line:#e4e7ec;--acc:#2f5bea}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f9;color:var(--fg);font:15px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.w{max-width:880px;margin:0 auto;background:var(--bg);padding:30px 34px 70px;min-height:100vh}
+nav{display:flex;gap:16px;font-size:13px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:22px;flex-wrap:wrap}
+nav a{color:var(--acc);text-decoration:none}
+nav a:hover{text-decoration:underline}
+h1{font-size:25px;margin:0 0 8px;line-height:1.4}
+h2{font-size:19px;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:20px 0 8px}
+h4{font-size:15px;margin:16px 0 6px}
+p{margin:8px 0}
+blockquote{margin:12px 0;padding:8px 16px;border-left:3px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:0 8px 8px 0}
+blockquote p{margin:4px 0}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:3px 0}
+code{background:#f1f3f6;border-radius:4px;padding:1px 5px;font-size:13px;font-family:Consolas,"Cascadia Code",monospace}
+pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0;font-size:13px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+th{background:#f8fafc}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--acc)}
+</style><link rel="stylesheet" href="../assets/katex/katex.min.css"></head><body><div class="w"><nav><a href="../路线.html#l016">← 学习路线</a> <a href="class015.html">← 上一集</a> <a href="class017.html">下一集 →</a></nav><div class="content">
+<h2>016【入门】双端队列-双链表和固定数组实现</h2>
+<blockquote><p>视频：<a href="https://www.bilibili.com/video/BV1PM4y1p7N5">算法讲解016（B站 · 左程云）</a></p></blockquote>
+<blockquote><p><strong>适用范围</strong>：A · 考研机试 / 蓝桥 B 组省赛 — 语言、链表、栈队列、二叉树、排序、位运算、递归、前缀和一类的基础课，机试和蓝桥 B 组都直接考</p></blockquote>
+<p><strong>本集解决什么</strong>：双端队列要求"两端都能 O(1) 进出"，双链表天生满足；用固定数组实现则要自己维护一个环形空间。原 Java 给两版：一版把活交给 <code>LinkedList</code>（内部就是双向链表），一版用 <code>数组 + l/r/size</code> 手工绕环。<strong>重点在第二版</strong>：为什么不能拿 <code>l == r</code> 判空满，空插入为什么必须先归位，以及两端下标怎么绕。</p>
+<p><strong>先学什么</strong>：PPT 第 1 页原话是「<strong>前置知识：双链表</strong>」，并注明「建议：用双链表实现双端队列比较初级，会的可以跳过；但是用固定数组的实现双端队列值得听」。双链表在 <a href="../notes/class009.html">009 单双链表及其反转-堆栈诠释</a>；数组实现栈和队列的底子在 <a href="../notes/class013.html">013 队列和栈-链表、数组实现</a>；前一集 <a href="../notes/class015.html">015 栈的入门题目-最小栈</a> 给的是"开辅助结构"的套路，本集换成"不开额外结构，靠下标算"。</p>
+<h3>题目目录</h3>
+<ul><li><a href="#p1">设计循环双端队列（LeetCode 641，链表版 / 定长数组版）</a></li></ul>
+<p><strong>文件</strong>：只有一个实现文件 CircularDeque.cpp，内含 <code>CircularDeque::MyCircularDeque1</code>（双链表）与 <code>CircularDeque::MyCircularDeque2</code>（定长数组）两个嵌套 struct；对拍在 tests.cpp。</p>
+<hr>
+<span id="problem-circulardeque" aria-hidden="true"></span><h3 id="p1">一、Code01：设计循环双端队列（LeetCode 641）</h3>
+<p><strong>关键观察</strong>：双端队列是队列和栈的合体——队列是"一端进、另一端出"，栈是"同一端进出"，双端队列允许四种组合。要四种全 O(1)，底层必须<strong>两端都能 O(1) 定位</strong>：要么双向链表（有 head/tail），要么环形数组（下标算一下就绕回去）。单链表、普通顺序数组都不行，一个方向 O(n)。</p>
+<h4>版本一：交给双向链表</h4>
+<p>原文件里的注释一共只有两句，两句都把取舍说透了。链表版这句是：「其实内部就是双向链表。常数操作慢，但是 leetcode 数据量太小了，所以看不出劣势。」</p>
+<p><strong>做法</strong>：<code>std::deque&lt;int&gt;</code> + <code>size</code> + <code>limit</code>，八个接口一行一个：</p>
+<table><thead><tr><th>题目接口</th><th>C++</th></tr></thead><tbody><tr><td><code>insertFront</code> / <code>insertLast</code></td><td><code>push_front</code> / <code>push_back</code></td></tr><tr><td><code>deleteFront</code> / <code>deleteLast</code></td><td><code>pop_front</code> / <code>pop_back</code></td></tr><tr><td><code>getFront</code> / <code>getRear</code></td><td><code>front</code> / <code>back</code></td></tr><tr><td><code>isEmpty</code> / <code>isFull</code></td><td><code>size == 0</code> / <code>size == limit</code></td></tr></tbody></table>
+<p><strong>价值</strong>：这版是"接口对照表"，写数组版之前先用它把题意跑通；缺陷是每个元素多两个指针，每次插入都要分配结点。</p>
+<h4>版本二：定长数组 + l / r / size（重点）</h4>
+<p><strong>关键观察</strong>：数组长度就是容量 <code>k</code>，<strong>一个格子都不多开</strong>；<code>l</code> 指队头位置、<code>r</code> 指队尾位置、<code>size</code> 计数。下标走到头就绕回 0。原作者不写 <code>%</code>，改写 <code>r == limit - 1 ? 0 : (r + 1)</code>——一次比较换一次取模。</p>
+<p><strong>为什么必须用 <code>size</code>，不能拿 <code>l == r</code> 判空满</strong>：环上 <code>l == r</code> 既可能是空（刚删完）也可能是满（转了一整圈），从下标本身分不出来。要么多一个计数器，要么故意空一格。计数器代价最小，也顺手让 <code>isEmpty</code> / <code>isFull</code> 变成两次比较。</p>
+<p><strong>关键一步</strong>（四个方向的下标平移 + 空插入归位）：</p>
+<pre><code>// insertLast
+if (isEmpty()) { l = r = 0; deque[0] = value; }
+else { r = r == limit - 1 ? 0 : (r + 1); deque[r] = value; }
+size++;
+// insertFront
+if (isEmpty()) { l = r = 0; deque[0] = value; }
+else { l = l == 0 ? (limit - 1) : (l - 1); deque[l] = value; }
+size++;
+// deleteFront
+l = (l == limit - 1) ? 0 : (l + 1); size--;
+// deleteLast
+r = r == 0 ? (limit - 1) : (r - 1); size--;</code></pre>
+<p><strong>两个方向不对称</strong>：<code>l</code> 增是 <code>l+1</code>、<code>r</code> 减是 <code>r-1</code>，一处抄反整个结构就废，抄的时候别凭手感。</p>
+<p><strong>空插入为什么必须先 <code>l = r = 0</code></strong>：删除只移指针、不清元素，<code>l</code> 和 <code>r</code> 停在哪里全是插入删除的历史；这时若直接 <code>r+1</code> 写进去，<code>l</code> 可能还留在别处，<code>getFront()</code> 就会去读一个从没写过的格子。本次用 tmpdir 对照程序把重置分支去掉实测（构造后直接插入）：</p>
+<pre><code>NoReset insertLast(9): true getFront=0 getRear=9 size=1 l=0 r=1
+NoReset insertFront(9): true getFront=9 getRear=0 size=1 l=4 r=0</code></pre>
+<p>两条都是"插入返回 true、但另一端读到脏值"。</p>
+<p><strong>旧稿这里只说对了一半，已核对更正</strong>：从 <code>size == 1</code> 删到空，状态必然满足 <code>l == (r+1) mod k</code>，此时不重置也会自动对齐（<code>insertLast</code> 后 <code>l == r</code>，<code>insertFront</code> 后 <code>l == r</code>）。<strong>真正必错的是刚构造完的第一次插入</strong>——构造时 <code>l == r == 0</code>，<code>insertLast</code> 若走 <code>r+1</code> 就变成 <code>l=0, r=1</code>，<code>getFront()</code> 读到的是没写过的 <code>deque[0]</code>。所以这一行不是"防御性冗余"，而是覆盖构造后首插的必需分支。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li><code>l == r</code> 判空满——物理上不可能区分，必须 <code>size</code>。</li><li>空插入不归位——构造后第一次插入必错（见上），删空后靠运气。</li><li><code>insertFront</code> 与 <code>insertLast</code>、<code>deleteFront</code> 与 <code>deleteLast</code> 的下标方向抄反。</li><li>空时 <code>getFront</code> / <code>getRear</code> 返回 <code>-1</code> 是<strong>题面要求</strong>，不是"未定义"。</li><li>每条删除路径都要 <code>size--</code>，漏一条就会永远"看起来不空"。</li><li><code>vector&lt;int&gt; deque; deque.assign(k, 0)</code> 才把 k 个格子都清成 0（对应 Java <code>new int[k]</code> 的自动清零）；换成裸 <code>new int[k]</code> 就可能读到未初始化内存。</li><li><code>deque</code> 这个成员名会遮蔽 <code>std::deque</code>：在成员函数里再写 <code>deque&lt;int&gt; tmp;</code> 直接编译报错（本次实测 <code>error: expected primary-expression before 'int'</code>），要写 <code>std::deque&lt;int&gt;</code>。</li></ol>
+<p><strong>自测</strong>：LeetCode 官方样例（<code>k = 3</code>）实跑：</p>
+<pre><code>insertLast(1)=true  insertLast(2)=true  insertFront(3)=true  insertFront(4)=false
+getRear()=2  isFull()=true  deleteLast()=true  insertFront(4)=true  getFront()=4</code></pre>
+<p>（本次已运行，见折叠区）。抓错样例：<code>k = 1</code> 时 <code>insertFront(5)</code> 之后 <code>getFront()</code> 与 <code>getRear()</code> 必须都是 5，删空后 <code>getFront()</code> 必须是 <code>-1</code>（tests 第一组就是它）。</p>
+<p><strong>复杂度</strong>：八个操作全 O(1)；空间 O(k)。数组版严格 k 个 int、内存连续、无结点分配；链表版每元素多两个指针加一次 <code>new</code>。原作者的取舍原话：「自己用数组实现，常数操作快，但是 leetcode 数据量太小了，看不出优势」——数据小时两者都过，真到百万次操作数组版通常快一档。</p>
+<hr>
+<h3>Java 与 C++ 的差异（只列会影响写错的）</h3>
+<table><thead><tr><th>点</th><th>说明</th></tr></thead><tbody><tr><td>链表容器</td><td><code>Deque&lt;Integer&gt; deque = new LinkedList&lt;&gt;()</code> → <code>std::deque&lt;int&gt;</code>：<code>offerFirst/offerLast</code> → <code>push_front/push_back</code>，<code>pollFirst/pollLast</code> → <code>pop_front/pop_back</code>，<code>peekFirst/peekLast</code> → <code>front/back</code></td></tr><tr><td>定长数组</td><td><code>int[] deque = new int[k]</code>（堆，自动清零）→ <code>vector&lt;int&gt; deque</code> + <code>assign(k, 0)</code>；C++ 数组版没有长度字段可查，仍要自己存 <code>limit</code></td></tr><tr><td>命名冲突</td><td>成员名 <code>deque</code> 遮蔽 <code>std::deque</code>，成员函数里要写全 <code>std::deque&lt;int&gt;</code>（实测会编译报错）</td></tr><tr><td>返回类型</td><td><code>boolean</code> → <code>bool</code>，返回值直接写 <code>true/false</code>；<code>size</code> 与 <code>limit</code> 都是 <code>int</code>，无 <code>size_t</code> 混用</td></tr><tr><td>内部类</td><td><code>MyCircularDeque1/2</code> 原是 <code>CircularDeque</code> 的内部类，C++ 保留为嵌套 struct，访问写 <code>CircularDeque::MyCircularDeque2</code></td></tr><tr><td>入口</td><td>原 Java <strong>没有</strong> <code>main</code>，cpp 同样没有 main（纯设计题）；编译时用 <code>-c</code> 或由 tests.cpp <code>#include</code> 后一起链接。因此本文件也没有 <code>#ifndef NO_MAIN</code> 包裹</td></tr><tr><td>类名</td><td>提交 LeetCode 时把 <code>MyCircularDeque2</code> 改名 <code>MyCircularDeque</code>，构造方法同名</td></tr></tbody></table>
+<p>数据范围：LeetCode 641 的 <code>k</code> 与总操作次数都很小（作者原话"数据量太小"），<code>value</code> 为正整数；两个版本在题意内都不会溢出。</p>
+<details>
+<summary>编译、自测与验证记录（点开）</summary>
+<ul><li>编译：<code>g++ -std=c++17 -O2 -Wall -c</code> 编译 <code>cpp/class016/CircularDeque.cpp</code>，0 error、0 warning。直接 <code>-o exe</code> 会报 <code>undefined reference to WinMain</code>——本文件没有 main，属于正常，不是代码问题。</li><li>编译并运行 <code>cpp/class016/tests.cpp</code>：0 error、0 warning，输出 <code>all pass</code>，耗时 0.6 s ~ 2.4 s（随机器负载浮动）。</li><li>官方样例单独打印（tmpdir 下临时程序，不入库）：</li></ul>
+<pre><code>true true true false
+2 true true true 4</code></pre>
+<ul><li>tests 检查内容：独立的 <code>RefDeque</code> 参考实现（<code>vector</code> 头插头删 O(k)）与两个版本三方对拍，每步比返回值，并断言 <code>size &lt;= limit</code>、<code>l / r</code> 下标合法、底层容器长度仍为 <code>k</code>、三方 <code>size</code> 一致；排空后再从头取到尾比序列，再塞满 k 个从尾取到头。</li><li>对拍规模：<code>k = 1</code> 手工边界（唯一格子反复插删、空时 <code>getFront/getRear</code> 必须是 -1）；LeetCode 官方样例；<code>k = 1..8</code> 各 3000 步随机操作；20 轮随机 <code>k ∈ [1, 60]</code> 各 5000 步（值池含 0、±1、±2、7、±100、<code>INT_MAX</code>、<code>INT_MIN</code>、±123456789，专门压环边界）；<code>k = 1000</code> 且 500000 步。</li><li>陷阱对照（tmpdir 临时程序）：去掉空插入的 <code>l = r = 0</code> 重置分支后，<code>insertLast(9)</code> 得 <code>getFront=0 / getRear=9</code>，<code>insertFront(9)</code> 得 <code>getFront=9 / getRear=0</code>——插入报告成功，另一端读到脏值。</li><li>待核实：LeetCode 641 现行题面对 <code>k</code> 与总操作次数的上限（旧稿写"2000 量级"，未逐字核对题面）。这只影响评测规模，不影响本实现正确性；数组版对任意 <code>k</code> 都成立。</li></ul>
+</details>
+</div></div></body></html>
