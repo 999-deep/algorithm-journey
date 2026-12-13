@@ -36,7 +36,7 @@ a{color:var(--acc)}
 <p>七道题都是 ACM 模式、都带 <code>main</code>（<code>int main</code> 外面包 <code>#ifndef NO_MAIN</code>），方便 <a href="../cpp/class162/tests.cpp">tests.cpp</a> 用 <code>#define NO_MAIN</code> 直接调用里面的函数做对拍。</p>
 <p>两版的约定是固定的：<strong><code>...1.cpp</code> 忠实转写 Java 原始版</strong>——保留 <code>ReaderWriter</code> 手写快读，01–05 还保留 Java 那套 <code>fse[][0..2]</code> 手工栈迭代 dfs，06 的 <code>1</code> 版同样用显式栈，所以 <code>n = 10⁶</code> 的长链也不爆栈；<strong><code>...2.cpp</code> 换 <code>std::cin</code>/<code>std::cout</code> + 递归 dfs</strong>，算法、数组布局、输出一字不改（07 两版都是递归，<code>n</code> 只有 <code>10⁵</code>）。想对照「老师怎么写的」看 <code>1</code>，想抄成自己的板子看 <code>2</code>。</p>
 <h3>逐题讲解</h3>
-<h4>题目1 种草（洛谷 P3038）</h4>
+<h4 id="problem-code01_grassplanting1">题目1 种草（洛谷 P3038）</h4>
 <p><strong>问题</strong>：树边权初始全 0。<code>P u v</code> 把 <code>u→v</code> 路径上每条边 +1，<code>Q u v</code> 查 <code>u,v</code> 之间那条边的边权（题面保证 u、v 相邻）。</p>
 <p><strong>思路</strong>：边权转点权的标准做法——把边 <code>(u, fa[u])</code> 的权记在 <code>u</code> 这个点上。于是路径 <code>u→v</code> 上所有边的权 = 路径上除 LCA 之外所有点的点权。所以：</p>
 <ul><li>路径加：<code>while (top[x] != top[y])</code> 一段段加，最后 <code>x,y</code> 在同一链上时，加 <code>[min(dfn[x],dfn[y]) + 1, max(...)]</code> —— 那个 <code>+1</code> 就是跳过 LCA，因为 LCA 对应的边不在路径上。</li><li>单点查：<code>Q u v</code> 直接查 <code>max(dfn[u], dfn[v])</code> 那个点（深的那个），不用跳链。</li></ul>
@@ -64,7 +64,7 @@ int edgeQuery(int x, int y) {
 <p><strong>边界/易错点</strong>：</p>
 <ul><li>最后一段的 <code>+1</code> 最常漏。漏了就会把 LCA 的点权也加上，等于凭空给「LCA 到父亲那条边」加了权。</li><li><code>Q</code> 不用线段树区间查，直接单点查；写成 <code>query(dfn[u], dfn[v])</code> 也对但慢。</li><li><code>dep[top[x]] &lt;= dep[top[y]]</code> 用 <code>&lt;=</code>，两边深度相同时往 y 走；只要每次都让较浅的链顶那一侧上跳就不会死循环。</li></ul>
 <p><strong>复杂度</strong>：每次操作 <code>O(log²n)</code>，总 <code>O(m log²n)</code>，空间 <code>O(n)</code>。</p>
-<h4>题目2 旅游（洛谷 P1505）</h4>
+<h4 id="problem-code02_nationaltour1">题目2 旅游（洛谷 P1505）</h4>
 <p><strong>问题</strong>：边权可正可负。<code>C i w</code> 改第 i 条边，<code>N u v</code> 把路径上所有边取反，<code>SUM/MAX/MIN u v</code> 查路径和/最大/最小。</p>
 <p><strong>思路</strong>：还是边权转点权，只是线段树要多维护一个「取反」标记。取反对三个信息的作用是：</p>
 <pre><code>sum   → -sum
@@ -91,7 +91,7 @@ void down(int i) {
 <p><strong>边界/易错点</strong>：</p>
 <ul><li><strong>题面是 0 基编号</strong>：<code>main</code> 里读边端点要 <code>+1</code>，<code>C i w</code> 的 <code>i</code> 是边的输入顺序（1 基），不要 <code>+1</code>。我第一次手写样例就踩了这个坑：树只有 4 个点却查 <code>SUM 2 4</code>（0 基的 4 号点不存在），程序在 <code>query(0,0)</code> 上无限递归直接 <code>0xC0000005</code>。<strong>评测数据不会给你越界点，但自己构造样例时一定要按 0..n-1 来</strong>。</li><li>这份实现里 <code>init</code> 把 <code>maxv/minv</code> 直接清 0 是安全的：<code>prepare</code> 会把每条边的权写进它深端点那个叶子，根那一格（<code>dfn = 1</code>）永远是 0，而路径查询的最后一段从 <code>min(dfn)+1</code> 开始、永远碰不到它。但一旦你把某段查询的范围扩到包含根，就必须改成 <code>maxv = -INF</code>、<code>minv = +INF</code>。</li><li><code>lazy</code> 里三个赋值有顺序依赖，写成 <code>maxv[i] = -minv[i]; minv[i] = -maxv[i];</code> 就全错了。</li><li>C++ 里 <code>next</code> 是 <code>std::next</code>，边数组名改成 <code>nxt</code>，<code>max/min</code> 改成 <code>maxv/minv</code>。</li></ul>
 <p><strong>复杂度</strong>：<code>O((n + m) log²n)</code>。</p>
-<h4>题目3 月下“毛景树”（洛谷 P4315）</h4>
+<h4 id="problem-code03_undermoon1">题目3 月下“毛景树”（洛谷 P4315）</h4>
 <p><strong>问题</strong>：边权，四种操作：<code>Change k w</code> 单边改权、<code>Cover u v w</code> 路径赋值、<code>Add u v w</code> 路径加、<code>Max u v</code> 路径最大值。以 <code>Stop</code> 结束。</p>
 <p><strong>思路</strong>：在题目 2 的骨架上去掉「取反」，换成「赋值 + 加」两种懒标记。关键是 <code>down</code> 的发送顺序：<strong>先发重置，再发增加</strong>。因为一次重置会作废之前所有的加法，如果先加后重置，加法白做且语义错乱。<code>updateLazy</code>（重置）里要顺手把 <code>addTag[i]</code> 清零，<code>change[i]</code> 存重置的值。</p>
 <p><strong>关键代码</strong>（<a href="../cpp/class162/Code03_UnderMoon1.cpp">Code03_UnderMoon1.cpp</a>）：</p>
@@ -125,7 +125,7 @@ void down(int i) {
 <p><strong>边界/易错点</strong>：</p>
 <ul><li><code>down</code> 顺序反了（先 add 后 cover）会在「先加后覆盖」的操作序列上出错，对拍很容易抓出来。</li><li><code>Change</code> 用的是<strong>边的输入顺序</strong>，不是点编号；要找这条边更深的端点：<code>downv = dep[arr[k][0]] &gt; dep[arr[k][1]] ? arr[k][0] : arr[k][1]</code>。</li><li>只维护 <code>maxv</code>，所以 <code>up</code> 只有一个 <code>max</code>，比题目 2 轻。</li><li><code>Stop</code> 要单独判，用 <code>while (std::cin &gt;&gt; op &amp;&amp; op != &quot;Stop&quot;)</code> 或者读到 <code>Stop</code> 就 <code>break</code>。</li></ul>
 <p><strong>复杂度</strong>：<code>O((n + 操作数) log²n)</code>。</p>
-<h4>题目4 树上 k 级祖先（洛谷 P5903）</h4>
+<h4 id="problem-code04_treekthancestor1">题目4 树上 k 级祖先（洛谷 P5903）</h4>
 <p><strong>问题</strong>：<code>n ≤ 5×10⁵</code>，<code>m ≤ 5×10⁶</code>，强制在线，每次问点 <code>x</code> 的 <code>k</code> 级祖先（<code>k ≤ dep[x]</code>）。</p>
 <p><strong>思路</strong>：长链剖分的招牌应用——<strong>O(1) 单次查询</strong>。要点有三层：</p>
 <ol><li>长链剖分：重儿子取「子树深度最大」的儿子，<code>len[u] = len[son[u]] + 1</code>。每条链的链顶 <code>u</code> 额外存两份表：<code>upArr[dfn[u] + i]</code> = 沿链顶往上第 i 级祖先（顺着 <code>stjump</code> 跳），<code>downArr[dfn[u] + i]</code> = 沿重儿子往下第 i 级（顺着 <code>son</code> 走）。因为所有链的 <code>len</code> 加总是 <code>O(n)</code>，两份表合起来 <code>O(n)</code>。</li><li>树上倍增求 <code>stjump[x][j]</code>，再用 <code>high[k] = floor(log2(k))</code> 做第一步大跳。</li><li>查询 <code>query(x, k)</code>：先跳 <code>2^high[k]</code> 级，剩下 <code>k' &lt; 2^high[k]</code>；再跳到 <code>x</code> 所在链的链顶 <code>top[x]</code>，把链表转成「链顶的上表/下表偏移」查一次，<code>O(1)</code>。</li></ol>
@@ -147,7 +147,7 @@ void down(int i) {
 <p><strong>边界/易错点</strong>：</p>
 <ul><li>查询是<strong>现场生成</strong>的：<code>x = (get(s) ^ lastAns) % n + 1</code>，<code>k = (get(s) ^ lastAns) % dep[x]</code>，其中 <code>get()</code> 是 <code>x ^= x&lt;&lt;13; x ^= x&gt;&gt;17; x ^= x&lt;&lt;5;</code>。Java 用 <code>long</code> + <code>&amp; 0xffffffffL</code> 模拟无符号 32 位，C++ 直接 <code>unsigned int</code>。</li><li><code>high[]</code> 要预处理到 <code>n</code>：<code>high[i] = high[i &gt;&gt; 1] + 1</code> 或 <code>31 - __builtin_clz(i)</code>。</li><li><code>stjump</code> 的空间是 <code>n × log n</code>，<code>5×10⁵ × 19</code> 的 <code>int</code> 约 38 MB，得开静态数组。</li><li><code>getUp</code>/<code>getDown</code> 用链顶的 <code>dfn</code> 做基准，所以 <code>dfs2</code> 里必须让重儿子<strong>连续</strong>分配 <code>dfn</code>。</li><li>答案用 <code>ans ^= 1LL * i * lastAns</code> 累加，<code>long long</code>。</li></ul>
 <p><strong>复杂度</strong>：预处理 <code>O(n log n)</code>，每次查询 <code>O(1)</code>，空间 <code>O(n log n)</code>。</p>
-<h4>题目5 攻略（洛谷 P10641）</h4>
+<h4 id="problem-code05_walkthrough1">题目5 攻略（洛谷 P10641）</h4>
 <p><strong>问题</strong>：点权为正，从根 1 出发走 <code>k</code> 条到叶子的路径，求这些路径<strong>并集</strong>的最大点权和。</p>
 <p><strong>思路</strong>：贪心 + 长链剖分。关键观察：每条「根到叶」的路径可以按长链拆开，任何一条路径的权值恰好等于它覆盖的那些链的「链和」之和。于是最优解就是<strong>把链和从大到小取前 k 个</strong>——因为链和为正，取前 k 大不会亏，而且任意 k 个链顶互不相同的链都能拼出 k 条路径。</p>
 <p>实现上 <code>money[u] = money[son[u]] + arr[u]</code>（沿链往下累），选重儿子时直接比 <code>money</code> 而不是比深度。最后把所有满足 <code>top[i] == i</code> 的 <code>money[i]</code> 排序取最大的 <code>k</code> 个。</p>
@@ -180,7 +180,7 @@ money[u] = money[son[u]] + arr[u];</code></pre>
 <p><strong>边界/易错点</strong>：</p>
 <ul><li><code>k</code> 可能大于链的条数（叶子比 k 少）。老师的 Java 里这里会越界，C++ 版加了 <code>if (j &lt; 1) break;</code>，此时答案就是全树点权和——因为所有链都被取了。</li><li><code>money</code> 和答案用 <code>long long</code>（<code>2×10⁵ × 权值</code>）。</li><li>必须是<strong>正权</strong>这个贪心才成立，负数就不能取前 k 大了。</li><li>递归深度可达 <code>2×10⁵</code>，跑的时候要加大栈（<code>-Wl,--stack,268435456</code>）。</li></ul>
 <p><strong>复杂度</strong>：<code>O(n log n)</code>（排序），空间 <code>O(n)</code>。</p>
-<h4>题目6 Dominant Indices（Codeforces 1009F）</h4>
+<h4 id="problem-code06_dominantindices1">题目6 Dominant Indices（Codeforces 1009F）</h4>
 <p><strong>问题</strong>：<code>n ≤ 10⁶</code>，对每个点 <code>u</code> 求最小的 <code>d</code>，使「子树 <code>u</code> 内深度为 <code>dep[u]+d</code> 的点数」最多。</p>
 <p><strong>思路</strong>：长链剖分优化树上 dp。设 <code>dp[u][i]</code> = 子树 <code>u</code> 中深度为 <code>dep[u]+i</code> 的点数。暴力合并是 <code>O(n²)</code>（每个点都要开一层数组、还要合并）。长链剖分把 <code>dp[u]</code> 直接放在重儿子的数组上：<code>dp[u]</code> 就是 <code>dp[son[u]]</code> 前面加一格——用一个<strong>全局一维数组 + dfn 偏移</strong>实现，<code>dp[dfn[u] + i]</code>。</p>
 <p>于是：先递归重儿子（<code>dp</code> 直接继承，<code>ansx[u] = ansx[son[u]] + 1</code>），再对每个轻儿子 <code>v</code>，只把 <code>v</code> 的 <code>len[v]</code> 个位置并进来，并就地更新答案。所有轻儿子的 <code>len</code> 之和是 <code>O(n)</code>，所以总复杂度 <code>O(n)</code>。</p>
@@ -213,7 +213,7 @@ money[u] = money[son[u]] + arr[u];</code></pre>
 <p><strong>边界/易错点</strong>：</p>
 <ul><li><strong>任何循环都不能是「长链长度」规模</strong>。合并轻儿子时只能循环 <code>i ≤ len[v]</code>（轻链长），如果写成 <code>i ≤ len[u]</code> 就退化成 <code>O(n²)</code>——这题 <code>n = 10⁶</code>，正是拿这个卡人。</li><li>「最小值优先」：值相同时要取更小的 <code>i</code>，判断里那个 <code>== &amp;&amp; i &lt; ansx[u]</code> 不能少。</li><li>最后 <code>if (getdp(u, ansx[u]) == 1) ansx[u] = 0;</code>：当所有深度都只有 1 个点时（比如一条长链），答案应为 0。</li><li><code>dfs2</code> 里轻儿子的递归必须<strong>放在</strong>重儿子之后，否则数组偏移全乱。</li><li>答案要按 1..n 输出，别按 dfn 顺序。</li></ul>
 <p><strong>复杂度</strong>：<code>O(n)</code>，空间 <code>O(n)</code>。</p>
-<h4>题目7 火热旅馆（洛谷 P5904）</h4>
+<h4 id="problem-code07_hothotels1">题目7 火热旅馆（洛谷 P5904）</h4>
 <p><strong>问题</strong>：<code>n ≤ 10⁵</code>，统计三元组 <code>(x,y,z)</code>（无序）使两两距离相等。</p>
 <p><strong>思路</strong>：长链剖分 + 双数组 dp，这题的 <code>g</code> 是关键。树上三点两两等距，等价于存在中心 <code>p</code>，三点在 <code>p</code> 的三个<strong>不同</strong>子树里、到 <code>p</code> 的距离都是 <code>d</code>（或一条长臂上两点 + 另一侧一点）。做法是树上合并时一边合并一边计数：</p>
 <ul><li><code>f[u][i]</code>：子树 <code>u</code> 中到 <code>u</code> 距离为 <code>i</code> 的点数。</li><li><code>g[u][i]</code>：子树 <code>u</code> 中<strong>已经配好两个点</strong>、还需要一个点来 <code>u</code> 的方向、距离 <code>u</code> 为 <code>i</code> 的「半成品三元组」数（即这两点到 <code>u</code> 的距离差，使得第三个点取 <code>u</code> 上方距离 <code>i</code> 的位置时三点等距）。</li></ul>

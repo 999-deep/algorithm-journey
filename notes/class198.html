@@ -36,7 +36,7 @@ a{color:var(--acc)}
 <p>朴素做法一次操作 O(n) 条边，n 到 1e5 就爆。<strong>两种结构图分工</strong>：</p>
 <ul><li><strong>out 结构</strong>：管「点 → 区间」。点挂在结构图的叶子上，结构图内部往上汇，区间查询时把区间切成 O(log) 块，块头连出去。</li><li><strong>in 结构</strong>：管「区间 → 点」。结构图内部往下分，块的入口连到点上。</li></ul>
 <p>两套结构各占一批辅助点，编号不能混。cdq 思路不同：它按「时间维」分治，merge 时把满足条件的点串成前缀链，把「点对点」压成「点到链」。</p>
-<h3>二、树状数组优化建图（Code01）</h3>
+<h3 id="problem-code01_fenwick_tree_optimization">二、树状数组优化建图（Code01）</h3>
 <p><strong>题意</strong>：实现上面三种操作，建完图跑 dijkstra 验证。</p>
 <p><strong>建模</strong>：原编号 1~n 是点，辅助点从 n+1 开始。</p>
 <ul><li><code>addOut(x, xv)</code>：沿 <code>xv, xv+lowbit(xv), ...</code> 往上，每个位置挂一个辅助点 <code>curo</code>，<code>preo → curo</code>（0 权）接成链，再把 <code>x → curo</code>。</li><li><code>addIn(x, xv)</code>：同样的链，方向反过来：<code>curi → prei</code>，且 <code>curi → x</code>。</li><li><code>rangeToX(p, x, w)</code>：<code>p</code> 按 <code>p -= lowbit(p)</code> 降，每段的块头 <code>outTree[p] → x</code>，权 w。</li><li><code>xToRange(x, p, w)</code>：<code>x → inTree[p]</code>，同样切块。</li><li><code>rangeToRange(p1, p2, w)</code>：造两个中转点 <code>x, y</code>，<code>rangeToX(p1, x, 0)</code>、<code>xToRange(y, p2, 0)</code>，再 <code>x → y</code> 权 w。</li></ul>
@@ -59,7 +59,7 @@ void rangeToRange(int p1, int p2, int w) {
 }</code></pre>
 <p><strong>复杂度</strong>：每次入袋 O(log v) 个点/边，每次区间连边 O(log v) 条边。</p>
 <p><strong>易错点</strong>：<code>addIn</code> 的链是「新点指向旧点」，方向抄反整张图失效；同一个编号重复入袋要按 <code>inBag</code> 忽略。</p>
-<h3>三、主席树优化建图（Code02）</h3>
+<h3 id="problem-code02_persistent_segment_tree_optimization">三、主席树优化建图（Code02）</h3>
 <p><strong>题意</strong>：区间从「前缀 ≤ p」推广到任意 <code>[l, r]</code>，并且区间连边时要的是「当前版本」（按入袋顺序）。</p>
 <p><strong>建模</strong>：可持久化线段树，每个点入袋 = 在点权路径上新建 O(log v) 个节点，其余指针指向上一版本，<code>rootOut[0] = rootIn[0] = 0</code>。</p>
 <ul><li><code>buildOut</code>：空树，边是 <strong>子 → 父</strong>（<code>ls/rs → rt</code>），这样叶子（= 点）向上汇到根，<code>rangeToX</code> 时区间完全覆盖就 <code>addEdge(i, x, w)</code>，i 是树节点，等价于「点权落在这段里的所有点 → x」。</li><li><code>buildIn</code>：空树，边是 <strong>父 → 子</strong>（<code>rt → ls/rs</code>），<code>xToRange</code> 时覆盖就 <code>addEdge(x, i, w)</code>，走进去就散到每个点上。</li><li><code>addOut(x, xv, ...)</code> 递归复制路径；<code>rootOut[curVersion]</code> 更新。查询用 <code>rootOut[curVersion]</code> / <code>rootIn[curVersion]</code>。</li></ul>
@@ -87,7 +87,7 @@ void rangeToX(int jobl, int jobr, int jobx, int jobw, int l, int r, int i) {
 }</code></pre>
 <p><strong>复杂度</strong>：n 次入袋 O(n log v) 点/边，每次区间连边 O(log v)。</p>
 <p><strong>易错点</strong>：out 树和 in 树的边方向相反，写反查询就断成孤岛；<code>ls/rs</code> 数组开 <code>MAXT</code>（每个版本 log v 个新点）。</p>
-<h3>四、cdq 优化建图：二维偏序（Code03）</h3>
+<h3 id="problem-code03_cdq_optimization_2d">四、cdq 优化建图：二维偏序（Code03）</h3>
 <p><strong>题意</strong>：n 个点带 <code>(a, b)</code> 两个点权；m 条操作 <code>(x, w)</code>，把<strong>所有</strong> <code>a[i] &lt;= a[x]</code> 且 <code>b[i] &lt;= b[x]</code> 的点 i 连向 x、权 w（x 自己也算）。建图跑最短路。</p>
 <p><strong>建模</strong>：按 <code>(a, b)</code> 排序；相同 (a, b) 的点先合成一个辅助点 x——点 → x 权 0，x 再连回操作边（x → 操作目标，权 w）。然后 cdq 分治处理 (a, b) 的两维：</p>
 <p><code>merge(l, m, r)</code> 时左半 a 都更小（已排序），只需要在 b 维上「左半点 b <= 右半点 b」就能连边。做法是<strong>前缀链</strong>：</p>
@@ -109,7 +109,7 @@ void rangeToX(int jobl, int jobr, int jobx, int jobw, int l, int r, int i) {
 }</code></pre>
 <p><strong>复杂度</strong>：cdq 每层 O(n) 个辅助点和边，总边数 O(n log n)；cdq 本身 O(n log n)。</p>
 <p><strong>易错点</strong>：<code>p1</code> 从 <code>l-1</code> 起（单调不退）；<code>pre → cur</code> 链不能省，否则前面已连好的点进不了后面批次；merge 后必须按 b 归并排序，不然上一层条件不成立。</p>
-<h3>五、cdq 优化建图：三维偏序（Code04）</h3>
+<h3 id="problem-code04_cdq_optimization_3d">五、cdq 优化建图：三维偏序（Code04）</h3>
 <p><strong>题意</strong>：条件再加一维 <code>c[i] &lt;= c[x]</code>。</p>
 <p><strong>建模</strong>：前两维照旧 cdq，第三维交给「树状数组形态的辅助点」：左半点 b 条件满足后被 <code>add(c, 点)</code>，每层 <code>tree[i]</code> 沿 <code>i += lowbit(i)</code> 串链；右半点查询时用 <code>rangeToX(c)</code> 把 <code>c &lt;= c[p2]</code> 的块连向 cur 的操作。</p>
 <pre><code>void merge(int l, int m, int r) {
@@ -128,7 +128,7 @@ void rangeToX(int jobl, int jobr, int jobx, int jobw, int l, int r, int i) {
 }</code></pre>
 <p><strong>复杂度</strong>：O(n log² n) 边。</p>
 <p><strong>易错点</strong>：<code>clear</code> 只能清 <code>arr[l..p1]</code> 里真正加过的 c 位置，沿 <code>+= lowbit</code> 清；merge 完的 <code>sort</code> 是按 b 排，别再按 (a,b,c)。</p>
-<h3>六、洛谷 P7477 划分可重集（Code05_1 / _2 / _3）</h3>
+<h3 id="problem-code05_partition_multiset_1">六、洛谷 P7477 划分可重集（Code05_1 / _2 / _3）</h3>
 <p><strong>题意</strong>：n 个数从左到右分进集合 a、b。i 进 a 的条件：左侧没有值 <code>&lt;= v[i] - k</code> 的点进 a；i 进 b 的条件：左侧没有值 <code>&gt;= v[i] + k</code> 的点进 b。m 条关系 <code>(x, y)</code> 要求 x、y 不同集合。求最小的可行 k，无解输出 -1。本集实现按 n, m ≤ 2e4 开数组。</p>
 <p><strong>建模（2-SAT）</strong>：i 与 i+n 表示「进 a」「进 b」，<code>other(x) = x &lt;= n ? x + n : x - n</code>。</p>
 <ul><li>关系边：<code>x, y</code> 不同集合 → <code>addEdge(x, other(y))</code> 等 4 条。</li><li>值域边：i 进 a 则左侧值 ≤ v[i]-k 的点不能进 a，这是 O(n) 条 2-SAT 边，用结构图压。Code05_1 的 <code>link</code> 一次把「值 ≤ v[i]-k」和「值 ≥ v[i]+k」两类都连上，<code>add(i, other(i), rak[i], n-rak[i]+1)</code> 再补「排名前后缀」两类。</li><li>外层对 k 从 <code>[0, 最大值]</code> 二分——k 越大限制越松，<code>check(k)</code> 单调。</li></ul>
@@ -156,7 +156,7 @@ void buildGraph(int k) {
 <p><strong>三个版本</strong>：<code>_1</code> 树状数组（<code>outTree1/inTree1</code> 放「值」、<code>outTree2/inTree2</code> 放「反值」）；<code>_2</code> 主席树（<code>rootOut1/rootIn1/rootOut2/rootIn2</code> 四棵版本树，区间是任意 <code>[low, high]</code> 所以 link 里两层区间都要拆）；<code>_3</code> cdq（merge 扫两遍：第一轮 p1 从左往右、条件 <code>v[arr[p1+1]] &lt;= v[arr[p2]]-k</code>；第二轮 p1 从右往左、条件 <code>v[arr[p1-1]] &gt;= v[arr[p2]]+k</code>。每一轮都给右半点造一对 <code>curOut/curIn</code> 辅助点，用 <code>preOut → curOut</code>、<code>curIn → preIn</code> 串成前缀链，再让链去连左半的点）。</p>
 <p><strong>复杂度</strong>：<code>_1</code> 树状数组 O(n log n) 条边 + 每次 check O(n log n)，外层二分 k 再来个 log V；<code>_2</code> 主席树同样是 O(n log n) 点/边，只是常数大（MAXT 开 2e6）；<code>_3</code> cdq O(n log² n) 点/边。</p>
 <p><strong>易错点</strong>：<code>small(num)</code> 返回「值 ≤ num 的最大排名」，<code>big(num)</code> 返回「值 ≥ num 在倒序里的排名 = n - ans + 1」；<code>check</code> 结束一定 <code>clear()</code>，否则上一个 k 的边会污染；二分下界从 0 开始。</p>
-<h3>七、洛谷 P9139 喵了个喵 II（Code06_1 / _2 / _3）</h3>
+<h3 id="problem-code06_meow_ii_1">七、洛谷 P9139 喵了个喵 II（Code06_1 / _2 / _3）</h3>
 <p><strong>题意</strong>：长度 4n 的数组，1~n 每个数恰好出现 4 次。把每个位置分进序列 0、序列 1，要求两个序列完全相等；能就输出 <code>Yes</code> 和每位的 0/1，不能输出 <code>No</code>。</p>
 <p><strong>建模（2-SAT）</strong>：每个数出现位置 a<b<c<d，只有两种分法——</p>
 <ul><li>分法一：a、c 进同一个序列，b、d 进另一个；</li><li>分法二：a、b 进同一个序列，c、d 进另一个。</li></ul>
