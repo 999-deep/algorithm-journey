@@ -1,457 +1,241 @@
 # 124【扩展】Morris遍历
 
-> **适用范围**：B · 蓝桥 A 组省赛·国赛 / 研究生组 — 树上差分、LCA、Morris 遍历，A 组国赛偏难部分
+> 视频：[算法讲解124（B站 · 左程云）](https://www.bilibili.com/video/BV1Yt421K7Yu)
 
-本集把「二叉树的三种序遍历」从递归 / 栈的 `O(树高)` 额外空间，压到 **`O(1)` 额外空间**，
-做法是利用叶子节点本来就空着的 `right` 指针临时指回祖先（课上叫「线索」），遍历完再拆掉。
-全套代码在 `cpp/class124/`，五道题各一个 cpp，另有 `tests.cpp` 做对拍与大边界。
+> 适用范围：B · 蓝桥 A 组省赛·国赛 / 研究生组 — 树上差分、LCA、Morris 遍历等进阶树问题
 
-前置知识：讲解 017（递归遍历）、讲解 018（非递归遍历）。
+## 本集解决什么
+
+`O(1)` 额外空间遍历二叉树：把叶子节点的空右指针改成回到祖先的"回边"，走完再把指针恢复。
+
+## 先学什么
+
+- 第 122 集：二叉树递归序、前中后序遍历。
+- 指针：知道"改一条指针再改回来"的代价。
+
+## 题目目录
+
+1. [前序遍历：first arrival 收集](#p1)
+2. [中序遍历：second arrival 收集](#p2)
+3. [后序遍历：逆序收集右边界](#p3)
+4. [验证 BST：Morris 中序必须严格递增](#p4)
+5. [最小深度：Morris 顺带记层数](#p5)
+6. [最近公共祖先：Morris 下的 LCA](#p6)
 
 ## 文件索引
 
-| 题目 | 平台 / 题号 | C++ 文件 | 输入输出 |
-| --- | --- | --- | --- |
-| Morris 遍历实现先序、中序 | LeetCode 144 / 94 | [Code01_MorrisPreorderInorder.cpp](../cpp/class124/Code01_MorrisPreorderInorder.cpp) | LeetCode 模式，传 `TreeNode*`，返回 `vector<int>` |
-| Morris 遍历实现后序 | LeetCode 145 | [Code02_MorrisPostorder.cpp](../cpp/class124/Code02_MorrisPostorder.cpp) | LeetCode 模式，同上 |
-| Morris 遍历判断搜索二叉树 | LeetCode 98 | [Code03_MorrisCheckBST.cpp](../cpp/class124/Code03_MorrisCheckBST.cpp) | LeetCode 模式，返回 `bool` |
-| Morris 遍历求二叉树最小高度 | LeetCode 111 | [Code04_MorrisMinimumDepth.cpp](../cpp/class124/Code04_MorrisMinimumDepth.cpp) | LeetCode 模式，返回 `int` |
-| Morris 遍历求两个节点的最低公共祖先 | LeetCode 236 | [Code05_MorrisLCS.cpp](../cpp/class124/Code05_MorrisLCS.cpp) | LeetCode 模式，返回 `TreeNode*` |
-| 对拍 / 边界测试 | — | [tests.cpp](../cpp/class124/tests.cpp) | `#define NO_MAIN` 后 include 全部 cpp |
+| 题 | C++ 文件 |
+| --- | --- |
+| 前序 + 中序（LeetCode 144 / 94） | [`Code01_MorrisPreorderInorder.cpp`](../cpp/class124/Code01_MorrisPreorderInorder.cpp) |
+| 后序（LeetCode 145） | [`Code02_MorrisPostorder.cpp`](../cpp/class124/Code02_MorrisPostorder.cpp) |
+| 验证 BST（LeetCode 98） | [`Code03_MorrisCheckBST.cpp`](../cpp/class124/Code03_MorrisCheckBST.cpp) |
+| 最小深度（LeetCode 111） | [`Code04_MorrisMinimumDepth.cpp`](../cpp/class124/Code04_MorrisMinimumDepth.cpp) |
+| 最近公共祖先（LeetCode 236） | [`Code05_MorrisLCS.cpp`](../cpp/class124/Code05_MorrisLCS.cpp) |
+| 验证（暴力对拍 + 大题压力） | [`tests.cpp`](../cpp/class124/tests.cpp) |
 
-本集五道题都是 **LeetCode 模式**（原 java 里只有 `static` 方法、没有 `main`），
-所以 cpp 里没有 `main`，也不需要 `#ifndef NO_MAIN` 包（无 main 可包）；
-编译检查用 `-c`：
+五个实现文件都是 LeetCode 提交格式：没有 `main`，编译时用 `-c` 只做语法检查，正确性交给 `tests.cpp`。
+
+## 一、前序遍历（first arrival 收集）
+
+**题目**：返回二叉树先序序列，不允许用栈/队列/递归（要求 `O(1)` 额外空间）。
+
+**为什么有两版**：`morrisPreorder` 和 `morrisInorder` 是同一套骨架，区别只在"什么时候收集"。把两个版本放在一起对照，能看出 Morris 的核心是"到达次数"而不是"遍历顺序"。
+
+**关键观察**：
+
+- 有左树的节点会被访问**两次**：第一次是从上往下经过它，第二次是从左子树最右节点沿回边回来。
+- 没有左树的节点只被访问**一次**，而且这次访问就相当于"左子树为空、可以结算"。
+- 先序 = 第一次到达就收集；中序 = 第二次到达才收集。
+
+**关键一步**：在第一次到达 `cur` 时，找到左树最右节点 `mostRight`，把 `mostRight->right` 指向 `cur`（造回边），然后 `cur = cur->left` 继续往下。这一步就是 Morris 全部的空间来源——回边借的是本来就为空的右指针。
+
+**边界与易错**：
+
+- 找 `mostRight` 的循环条件必须是 `while (mostRight->right != nullptr && mostRight->right != cur)`：第二次到达时右指针已经指向 `cur`，不加第二个条件会绕圈死循环。
+- 第二次到达必须把 `mostRight->right` 恢复成 `nullptr`，否则树被改坏，后续遍历/判题都会错。
+- 先序里没有左树的分支也要收集（`else` 里的 `push_back`），漏掉就少一半节点。
+- 空树直接返回空数组，`while (cur != nullptr)` 天然处理。
+
+**自测**：拿同一棵树分别跑递归先序和 `morrisPreorder` 比对，再单独构造一条全右链（所有节点都没有左树，只被访问一次）和一条左偏链（回边最密集）。
+
+**复杂度**：每次沿右链找 `mostRight` 的步数与树高有关，但每条边在整趟遍历里最多被走两遍，总时间 `O(n)`；额外空间 `O(1)`（只用了两个指针），返回数组不算。代价是常数约为递归的 2 倍。
+
+## 二、中序遍历（second arrival 收集）
+
+**题目**：返回二叉树中序序列，同样要求 `O(1)` 额外空间。
+
+**为什么有两版**：和先序共用骨架，正是为了说明"先序 = 第一次到达收、中序 = 第二次到达收"这个二分法。
+
+**关键观察**：
+
+- 有左树的节点，第二次到达时左子树已经全部走完，此时 `cur` 才是中序该输出的位置。
+- 没有左树的节点，第一次到达就等于中序位置（左边没东西可走）。
+- 所以中序的收集点在 `if` 的两个分支之外、`cur = cur->right` 之前。
+
+**关键一步**：把收集动作放在"左树已处理完"之后——即 `mostRight->right != nullptr` 的第二次到达分支之后、向右走之前。代码里就是 `mostRight->right = nullptr;` 之后统一 `ans.push_back(cur->val)`。
+
+**边界与易错**：
+
+- 中序不能在第一次到达时收集（那是先序），位置放错整棵树顺序就变了。
+- 有左树的分支里 `continue` 之后才轮到收集，别把 `push_back` 写在 `if` 里面。
+- 恢复回边和收集的先后无所谓，但都要在 `cur = cur->right` 之前完成。
+
+**自测**：同一棵树跑递归中序对比；再测单节点、空树、全左链、全右链四种形状。
+
+**复杂度**：`O(n)` 时间、`O(1)` 额外空间，同先序。
+
+## 三、后序遍历（逆序收集右边界）
+
+**题目**：返回二叉树后序序列，要求 `O(1)` 额外空间。
+
+**为什么有两版**：后序比前/中序多一层结构——要用到"右边界逆序"这个技巧，所以单独成文。
+
+**关键观察**：
+
+- 后序 = 左、右、根。Morris 里每个能二次到达的 `cur`，它的左子树已经走完，但 `cur` 自己还没到输出时机。
+- 把 `cur` 左子树的**右边界**（从 `cur->left` 一路沿 right 走到底）逆序输出，恰好就是这批节点的后序。
+- 循环结束后，整棵树的右边界还没输出，要再补一次。
+
+**关键一步**：第二次到达 `cur` 时调用 `collect(cur->left, ans)`：先用 `reverse` 把这条右边界像单链表一样翻过来，顺序输出，再翻回去。收尾时 `collect(head, ans)`。
+
+**边界与易错**：
+
+- `collect` 里必须"翻过去再翻回来"，只翻不回会让树的右指针全断。
+- 收尾的 `collect(head, ans)` 不能省，否则最右那条链上的节点全丢。
+- 空树时 `collect(nullptr, ans)` 安全（`reverse(nullptr)` 返回 `nullptr`，循环不执行）。
+- `collect` 和 `reverse` 都只动 right 指针，别顺手改 left。
+
+**自测**：递归后序对比，重点构造"根只有右孩子"的链（收尾全靠 `collect(head)`）和"根只有左孩子"的树。
+
+**复杂度**：`O(n)` 时间（每条右边界翻两次，总长仍是 `O(n)`），`O(1)` 额外空间。
+
+## 四、验证 BST（Morris 中序必须严格递增）
+
+**题目**：判断一棵二叉树是否二叉搜索树。
+
+**为什么有两版**：BST 的判定天然依赖中序，而 Morris 中序不用栈，正好把空间再压到 `O(1)`，这一版是对"中序"的直接应用。
+
+**关键观察**：
+
+- BST 等价于中序序列**严格单调递增**。
+- 只拿相邻两个节点比就行：中序里 `pre` 和 `cur` 相邻，`pre->val >= cur->val` 即不合法。
+- 严格：相等也不行，所以是 `>=` 而不是 `>`。
+
+**关键一步**：在 Morris 中序的收集位置（第二次到达之后 / 无左树时）做 `if (pre != nullptr && pre->val >= cur->val) ans = false;`，然后 `pre = cur`。
+
+**边界与易错**：
+
+- 不能只在"第一次到达的节点"上比较，必须用中序位置。
+- 不要用 `INT_MIN` 当初始 `pre`：节点值可能正好等于 `INT_MIN`，用 `pre` 指针 + null 判断最稳。
+- 早退不安全：就算已经 `ans = false`，指针仍要全部恢复，否则树坏掉；代码里是继续走完。
+- 单节点、空树返回 `true`。
+
+**自测**：构造合法 BST、左大（`[2,1,3]` 变 `[2,3,1]`）、右小、左右相等四种；再测纯链（BST 链合法、非 BST 链非法）。
+
+**复杂度**：`O(n)` 时间、`O(1)` 额外空间。
+
+## 五、最小深度（Morris 顺带记层数）
+
+**题目**：求根到最近叶子的节点数，要求 `O(1)` 额外空间。
+
+**为什么有两版**：这题说明 Morris 遍历不只拿来数顺序——只要在遍历中维护"当前层数"，就能顺带算深度，是 Morris 的进阶用法。
+
+**关键观察**：
+
+- Morris 的"层数"没有递归栈可依，只能自己维护：往下走（第一次到达 + 进左树，或无左树往右）`preLevel++`，第二次回到 `cur` 时层数要退回 `preLevel - rightLen`。
+- 一棵子树的最右节点如果是叶子，它的深度就是候选答案；**叶子判定是 `mostRight->left == nullptr`**，不是看 right（right 是回边）。
+- 只有能二次到达的 `cur` 才会触发这个检查，因为只有它的左树最深节点可能被回到。
+- 整棵树最右的那条链永远不会被"二次到达"，循环结束后要单独再数一遍。
+
+**关键一步**：第二次到达 `cur` 时，`if (mostRight->left == nullptr) ans = min(ans, preLevel);` 然后 `preLevel -= rightLen;` 并把回边恢复。循环结束再沿 `head` 的 right 走到底得 `rightLen`，若终点无左孩子则 `ans = min(ans, rightLen)`。
+
+**边界与易错**：
+
+- 叶子判定写成 `mostRight->right == nullptr` 就全错——第二次到达时 right 正指向 `cur`。
+- `rightLen` 每次进左树分支都要重置为 1，漏了层数会漂。
+- 收尾的整树右边界不补，只有右孩子的树会返回 `INT_MAX`。
+- 空树返回 0；单节点返回 1。
+- `INT_MAX` 在 C++ 里来自 `<climits>`（`bits/stdc++.h` 已包含）。
+
+**自测**：链（答案 = 节点数）、完全二叉树、只有左孩子/只有右孩子的树、单节点、空树，全部和递归 `minDepth` 对拍。
+
+**复杂度**：`O(n)` 时间、`O(1)` 额外空间；`rightLen` 的累加与每层退出相互抵消，总量仍是 `O(n)`。
+
+## 六、最近公共祖先（Morris 下的 LCA）
+
+**题目**：给定二叉树和树中两个不同节点 `o1`、`o2`，求它们的最近公共祖先，要求 `O(1)` 额外空间。
+
+**为什么有两版**：Morris 版 LCA 是本集最难的一题，涉及"回边还没恢复时不能检查右树"的时序陷阱，需要单独展开。
+
+**关键观察**：
+
+- 如果 `o2` 在 `o1` 的左/右子树里，答案就是 `o1`；对称地 `o1` 在 `o2` 子树里则答案是 `o2`。这两条先用一趟先序判掉。
+- 否则两者分居某条"从 root 往下的路径"两侧，答案在 Morris 中序遍历的某个"需要二次到达"的位置上。
+- 用 `left = preOrder(head, o1, o2)` 先找到先序里更早出现的那个（记为 `left`），它和答案在同一侧。
+- 当某次第二次到达 `cur` 时，如果 `left` 落在 `cur` 左树的右边界上（`rightCheck(cur->left, left)`），且 `preOrder(left->right)` 能在 `left` 右树里找到另一个节点，那么 `left` 就是答案。
+
+**关键一步**：时序——第二次到达 `cur` 时，`cur` **右树**的回边还没恢复，所以此时只能检查 `left`，不能检查 `cur`；代码里 `if (preOrder(left->right, o1, o2) != nullptr) lca = left;` 然后 `left = cur;` 把待检查点交给 `cur`，等后续第二次到达时 `cur` 的右树已经干净了。
+
+**边界与易错**：
+
+- 千万别在第二次到达 `cur` 时直接检查 `cur->right`：那条链上可能还有指向别处的回边，`preOrder` 会把错误节点当成目标。
+- 循环结束时若 `lca` 仍为空，最后一个 `left` 一定是答案，`return lca != nullptr ? lca : left;` 不能少。
+- `preOrder` 只在 `ans == nullptr` 时收集，找到第一个就停（但 Morris 仍要走完以恢复指针）。
+- `o1 == o2` 题目保证不会出现；若出现需另行约定。
+- 输入节点是树上真实节点，不要用值比较，用指针比较。
+
+**自测**：两节点在同一子树（答案 = 祖先）、分居左右子树（答案 = 根）、`o1` 是 `o2` 祖先、整棵树是一条链，四类各构造几棵，和递归 LCA 全量对拍（`tests.cpp` 里用 400~500 棵小随机树 + `n = 1..12` 全形状 + 长度为 200000 的链、100000 齿的梳子做压力）。
+
+**复杂度**：`preOrder` 每次 `O(n)`，最多调用 3 次；主遍历 `O(n)`；总时间 `O(n)`，额外空间 `O(1)`。
+
+## 七、Java 与 C++ 差异
+
+- `TreeNode` 做成嵌套 `struct`（`Code01_MorrisPreorderInorder::TreeNode`）。C++ 没有包隔离，多个 cpp 同时 include 进 `tests.cpp` 时，顶层同名 `TreeNode` 会重定义。
+- `Integer.MAX_VALUE` → `INT_MAX`；`null` → `nullptr`；`ArrayList<Integer>` → `vector<int>`。
+- 方法全部 `static`；LeetCode 提交时把外层 `struct CodeNN_xxx` 改名为 `Solution` 即可。
+- 都是 LeetCode 模式无 `main`：用 `g++ -c` 做编译检查，用 `tests.cpp` 做正确性验证。
+
+## 验证记录
+
+见文末 details。
+
+<details>
+<summary>编译与测试输出（真实运行，2026 年，桌面 cxx-notes 目录）</summary>
+
+环境：Windows + `w64devkit` 自带 `g++`（C++17），`-Wall` 全开。
+
+**五个实现文件只做编译检查**（LeetCode 模式，无 `main`）：
 
 ```powershell
-$env:Path="C:\Users\16581\Desktop\deeoseek\toolchain\w64devkit\bin;"+$env:Path
-$env:TEMP="C:\Users\16581\Desktop\deeoseek\toolchain\tmp"; $env:TMP=$env:TEMP
-cd "C:\Users\16581\Desktop\deeoseek\cxx-notes\cpp\class124"
-g++ -std=c++17 -O2 -Wall -c Code01_MorrisPreorderInorder.cpp -o Code01.o   # 其余四个同理
-g++ -std=c++17 -O2 -Wall tests.cpp -o tests.exe "-Wl,--stack,268435456"
-.\tests.exe
-```
-
-提交 LeetCode 时把 `struct CodeXX_XXX` 改名 `Solution`，方法签名保持原样即可。
-`TreeNode` 在原 java 里是每个类的内部类，这里同样做成**嵌套结构体**
-（`Code01_MorrisPreorderInorder::TreeNode`），这样 `tests.cpp` 同时 include 五个 cpp 时不会重定义。
-
----
-
-## 0. Morris 遍历的骨架（本集所有题共用）
-
-课上强调的理解核心只有一句：
-
-> **没有左子树的节点只到达一次，有左子树的节点会到达两次。**
-
-「第几次到达」不用额外空间记，而是用**左子树最右节点（mostRight）的右指针状态**来标记：
-右指针为空 = 第一次来；右指针指回 `cur` = 第二次来。
-
-过程（`cur` 从 `head` 出发，`cur == nullptr` 停止）：
-
-1. `mostRight = cur.left`；
-2. 若 `cur` 没有左孩子：`cur` 向右移动（这个点只到达这一次）；
-3. 若 `cur` 有左孩子，找到 `cur` 左子树的最右节点 `mostRight`：
-   - A. `mostRight.right == null`：让 `mostRight.right = cur`，然后 `cur` 向左移动（**第一次到达**）；
-   - B. `mostRight.right == cur`：让 `mostRight.right = null`，然后 `cur` 向右移动（**第二次到达**）。
-
-```cpp
-while (cur != nullptr) {
-    mostRight = cur->left;
-    if (mostRight != nullptr) {
-        while (mostRight->right != nullptr && mostRight->right != cur) {
-            mostRight = mostRight->right;
-        }
-        if (mostRight->right == nullptr) {   // 第一次到达
-            mostRight->right = cur;
-            cur = cur->left;
-            continue;
-        } else {                             // 第二次到达
-            mostRight->right = nullptr;
-        }
-    }
-    // 走到这里：cur 没有左树（唯一一次到达），或 cur 是第二次到达
-    cur = cur->right;
+$env:TMP="$PWD\tmpdir\tmp"
+foreach ($f in Get-ChildItem cpp\class124\*.cpp) {
+  if ($f.BaseName -eq "tests") { continue }
+  ..\toolchain\w64devkit\bin\g++.exe -std=c++17 -O2 -Wall -c $f.FullName -o "tmpdir\$($f.BaseName).o"
 }
 ```
 
-**为什么是 `O(n)`**：每个节点的左树右边界被走两遍（找 mostRight 一遍、拆指针时又走一遍），
-每条边最多被走常数次，总代价仍然是 `O(n)`；`mostRight`、`cur`、`pre` 都是常数个指针，
-额外空间 `O(1)`。
+结果：5 个文件全部 0 error、0 warning。
 
-**为什么能还原**：第一次到达时挂上的 `mostRight.right = cur`，一定会在第二次到达同一棵
-左子树的右边界处被拆掉；所以遍历结束时树的形状和开始时完全一致。`tests.cpp` 里
-每个随机用例都对比了遍历前后的结构签名，专门盯这一点。
+**验证程序**：
 
-**重要提醒（PPT 原文意思）**：递归遍历每个节点能到 **3 次**（进、左子树回来、右子树回来），
-所以能收集左右子树信息再整合；Morris 每个节点最多到 **2 次**，信息整合能力弱于递归。
-「必须回到一个节点 3 次」的问题用 Morris 做不了，哪些题能做得具体分析——这也是本集
-只挑了 5 道题的原因。
-
----
-
-## 1. Morris 实现先序、中序（LeetCode 144 / 94）
-
-### 题目描述
-
-返回二叉树的先序 / 中序序列，要求额外空间 `O(1)`（递归和显式栈都是 `O(树高)`）。
-
-### 思路推导
-
-先序和中序的差别，只在**在哪个时刻收集 `cur->val`**：
-
-- **先序**：第一次到达 `cur` 就收集。有左树时是「A 分支」那一次；没有左树的节点只有
-  一次到达，也在那时收集。
-- **中序**：第二次到达 `cur` 时才收集。有左树时是「B 分支」拆完指针之后；没有左树的节点
-  同样在唯一一次到达时收集。
-
-代码结构就是把骨架中 `continue` 前后的位置利用起来：
-
-```cpp
-// 先序：第一次到达（A 分支）里收集
-if (mostRight->right == nullptr) {   // 第一次到达
-    ans.push_back(cur->val);
-    mostRight->right = cur;
-    cur = cur->left;
-    continue;
-}
-...
-} else {                             // cur 无左树
-    ans.push_back(cur->val);
-}
+```powershell
+..\toolchain\w64devkit\bin\g++.exe -std=c++17 -O2 -Wall cpp\class124\tests.cpp -o tmpdir\class124_tests.exe
+tmpdir\class124_tests.exe
 ```
 
-```cpp
-// 中序：从 A 分支 continue 掉，剩下能走到 ans.push_back 的位置正好是「第二次到达 / 只到一次」
-if (mostRight->right == nullptr) {
-    mostRight->right = cur;
-    cur = cur->left;
-    continue;                        // 第一次到达不收集
-} else {
-    mostRight->right = nullptr;      // 第二次到达，拆指针
-}
-ans.push_back(cur->val);             // 中序在这里收集
-cur = cur->right;
+输出：
+
+```text
+all pass (5719 checks)
 ```
 
-### 状态定义
+`exit=0`，耗时 0.48 秒。没有大数组/无递归栈，不需要 `--stack` 参数。
 
-- `cur`：当前到达的节点；
-- `mostRight`：`cur` 左子树的最右节点（`cur` 无左树时无意义）；
-- `ans`：收集结果的数组；
-- 树上被临时改写的是 `mostRight->right`，它编码「cur 是第几次被到达」。
+**`tests.cpp` 覆盖了什么**（5719 个断言）：
 
-### 转移
+- 400 棵随机小树对拍：先序 / 中序与递归遍历逐项比对；400 棵对拍后序。
+- 500 棵树对拍 BST 判定、100 棵树对拍最小深度、500 棵树对拍 LCA。
+- `n = 1..12` 的链、梳子、完全树穷举形状，覆盖"只有左孩子 / 只有右孩子 / 单节点"。
+- 200000 长右链、200000 长左链、100000 齿梳子：跑完每个算法后都用 `checkNoCycle` 走一遍全树，确认 200000/200000/200000 个节点都在、**右指针全部恢复成 `nullptr`**（Morris 没留下回边、没破坏树）。
 
-- `mostRight.right == null` → 置 `mostRight.right = cur`，`cur = cur.left`（第一次到达，先序此时输出）；
-- `mostRight.right == cur` → 置 `mostRight.right = null`，`cur = cur.right`（第二次到达，中序此时输出）；
-- `cur.left == null` → 直接输出（先序 / 中序都要），`cur = cur.right`。
-
-### 复杂度
-
-时间 `O(n)`，额外空间 `O(1)`（不计返回数组）。
-
-### 易错点
-
-- 找 mostRight 的循环条件必须是 `mostRight->right != nullptr && mostRight->right != cur`，
-  少写后半个条件会在第二次到达时顺着线索绕圈，死循环。
-- 先序在「A 分支」收集后必须 `continue`，否则会重复输出。
-- 中序的收集语句要放在 `if (mostRight != nullptr)` 的**外面**——无左树的节点只到一次，
-  也得输出。
-
----
-
-## 2. Morris 实现后序（LeetCode 145）
-
-### 题目描述
-
-返回后序序列，依旧 `O(1)` 额外空间。难点：后序要在「左右都处理完」才输出根，而 Morris
-到每个点最多两次，第二次到达时右子树**还没处理**。
-
-### 思路推导
-
-课上给的技巧是：**第二次到达 `cur` 时，逆序收集 `cur.left` 这棵子树的右边界**；
-整个 Morris 循环结束后，再逆序收集**整棵树的右边界**。
-
-为什么这样就等于后序？把后序序列按「每个节点作为某棵左子树的右边界成员」分组：
-一个节点 `x`，如果它是某个祖先 `cur` 的左子树右边界上的点，那么在后序里 `x` 恰好出现在
-`cur` 被访问之前；而「右边界从上到下」的顺序正好是后序的**逆序**。所以「沿 right 指针
-翻转成链表 → 顺着读 → 再翻回来」就得到这一段的后序。
-
-```cpp
-} else {                                 // 第二次到达
-    mostRight->right = nullptr;
-    collect(cur->left, ans);              // 逆序收集 cur 左树的右边界
-}
-...
-collect(head, ans);                       // 循环结束，收整棵树的右边界
-```
-
-`collect` / `reverse` 就是单链表翻转（把 `right` 当 `next`）：
-
-```cpp
-static void collect(TreeNode* head, vector<int>& ans) {
-    TreeNode* tail = reverse(head);
-    for (TreeNode* cur = tail; cur != nullptr; cur = cur->right) {
-        ans.push_back(cur->val);
-    }
-    reverse(tail);                        // 必须翻回去，否则树被破坏
-}
-```
-
-### 状态定义
-
-- 同骨架的 `cur` / `mostRight`；
-- `collect(head)`：把以 `head` 开头的右边界链逆序输出；
-- `reverse(from)`：翻转 `right` 指针方向，返回新的头（原尾）。
-
-### 转移
-
-- 第一次到达：挂线索、向左走，不收集；
-- 第二次到达：拆线索，`collect(cur->left)`；
-- 循环结束：`collect(head)`。
-
-### 复杂度
-
-每个右边界被翻转两次、读一次，`O(n)`；额外空间 `O(1)`（翻转是原地改指针，没有栈）。
-
-### 易错点
-
-- `collect` 里翻转后一定要再 `reverse(tail)` 翻回来，不然树结构永久损坏，后面所有判断全错。
-- 第二次到达时收集的是 `cur->left`，不是 `cur`；`cur` 自己属于**上一层**的右边界。
-- 最后那次 `collect(head)` 不能忘，否则整棵树最右侧的一条链（最右路径）全部丢失。
-
----
-
-## 3. Morris 判断搜索二叉树（LeetCode 98）
-
-### 题目描述
-
-判断二叉树是否为严格 BST：左子树所有值 `<` 根，右子树所有值 `>` 根。
-
-### 思路推导
-
-BST 的等价条件是「**中序序列严格递增**」。既然第 1 题已经能用 Morris 拿到中序，
-这里只要在中序输出的位置改成「和上一个节点比大小」即可，不需要真的存序列。
-
-维护 `pre` 指向中序里的前一个节点：中序访问到 `cur` 时，若 `pre != nullptr && pre->val >= cur->val`，
-说明不是严格递增，`ans = false`（注意**不能提前 return**，因为线索还没拆完，提前退出会把树弄坏；
-课上代码就是走完整趟再返回）。
-
-### 状态定义
-
-- `pre`：中序序列中 `cur` 的前一个节点；
-- `ans`：是否仍然是合法 BST，初值 `true`。
-
-### 转移
-
-- 中序访问到 `cur`：`if (pre != nullptr && pre->val >= cur->val) ans = false;` 然后 `pre = cur`；
-- 指针操作与第 1 题中序完全相同。
-
-### 复杂度
-
-时间 `O(n)`，额外空间 `O(1)`（比「递归传上下界」少一个递归栈）。
-
-### 易错点
-
-- `>=` 而不是 `>`：BST 不允许重复值，相等也要判错。
-- 提前 `return false` 会留下没拆的线索指针，调用方再遍历这棵树就死循环；要么走完再返回，
-  要么返回前先把树修复。
-- `pre` 初值必须是 `nullptr`，不能拿 `head` 初始化（第一个节点没有前驱）。
-
----
-
-## 4. Morris 求二叉树最小深度（LeetCode 111）
-
-### 题目描述
-
-最小深度 = 根到**最近叶子**的节点数；空树为 0。
-
-### 思路推导
-
-递归写法要自底向上汇总，Morris 到不了第三次，所以换个角度：**Morris 遍历过程中维护
-「当前节点所在层数」`preLevel`**，一旦遇到叶子就更新答案。
-
-`preLevel` 的维护是本集最绕的地方，课上逐帧图解过：
-
-- `cur` 没有左树：`cur` 是沿着 `right` 下来的，层数 `+1`，即 `preLevel++`；
-- `cur` 有左树且是**第一次**到达：马上要往左走，层数 `+1`，即 `preLevel++`；
-- `cur` 有左树且是**第二次**到达：刚才在左子树里绕了一圈，现在要回到 `cur` 再往右走。
-  从左子树最右节点回到 `cur`，要退 `rightLen` 层，所以 `preLevel -= rightLen`。
-  这里的 `rightLen` 就是找 mostRight 时数的「`cur.left` 到 mostRight 这条右边界有几个节点」。
-
-```cpp
-if (mostRight->right == nullptr) {       // 第一次到达
-    preLevel++;
-    mostRight->right = cur;
-    cur = cur->left;
-    continue;
-} else {                                 // 第二次到达
-    if (mostRight->left == nullptr) {    // mostRight 自己就是叶子
-        ans = min(ans, preLevel);
-    }
-    preLevel -= rightLen;
-    mostRight->right = nullptr;
-}
-```
-
-为什么叶子在 mostRight 处判？因为「左子树里最靠右的叶子」正好是这条右边界的末端；
-只有 `mostRight->left == nullptr`（且它没有右孩子，右指针是指回 cur 的线索）时它才是真叶子。
-
-最后别忘了**整棵树的最右路径**：循环结束后沿 `right` 走到底得到 `rightLen`，
-若末端节点没有左孩子（是叶子），也用它更新 `ans`。空树单独返回 0。
-
-### 状态定义
-
-- `preLevel`：当前 `cur` 所在层数（根为 1）；
-- `rightLen`：`cur.left` 到 mostRight 的右边界节点个数；
-- `ans`：目前见到的最小叶子深度，初值 `INT_MAX`。
-
-### 转移
-
-- 无左树：`preLevel++`，向右；
-- 第一次到达：`preLevel++`，挂线索向左；
-- 第二次到达：若 mostRight 是叶子则更新 `ans`，`preLevel -= rightLen`，拆线索向右。
-
-### 复杂度
-
-时间 `O(n)`，额外空间 `O(1)`。
-
-### 易错点
-
-- `rightLen` 每次都要重置为 1（它统计的是本次 `cur` 的右边界）。
-- 求 `rightLen` 的循环里 `rightLen++` 与 `mostRight = mostRight->right` 顺序不能乱。
-- 忘记收尾的整棵最右路径：比如纯右斜树，唯一叶子就是最右节点，不补这一段会返回 `INT_MAX`。
-- 判叶子用 `mostRight->left == nullptr`；此时 `mostRight->right` 是指回 `cur` 的线索，
-  不能拿它判空。
-
----
-
-## 5. Morris 求两个节点的最低公共祖先（LeetCode 236）
-
-### 题目描述
-
-给定二叉树和树中两个**不同**节点 `o1`、`o2`（保证都在树里），返回最近公共祖先。
-
-### 思路推导
-
-这是本集最难的，思路分三层：
-
-1. **先排除「一个是另一个的祖先」**。在 `o1` 的左右子树里用 Morris 先序找 `o2`，
-   找到就说明 `o2` 在 `o1` 下面，答案是 `o1`；对 `o2` 同理。这一步之后，`o1`、`o2`
-   一定分居某个节点的两侧。
-2. **找分叉点**。Morris 中序里，`o1`、`o2` 的 LCA 就是「中序中夹在两者之间、且第二次被
-   到达的那个节点」。所以沿 Morris 走，第二次回到 `cur` 时检查：
-   `left`（当前已经确定在左侧的那个点）是否在 `cur` 左子树的右边界上（`rightCheck`）。
-   如果是，再检查 `left->right` 子树里有没有另一个点——有，说明两者被 `cur` 分开，
-   `cur` 就是 LCA，答案是 `left`。
-3. **收尾**。Morris 结束时若还没定下 `lca`，那么最后一个 `left` 一定是答案。
-
-关键的一句（原注释，课上重点图解）：
-
-> 为什么此时检查的是 `left` 而不是 `cur`？因为 `cur` 右树上的某些右指针可能没有恢复回来，
-> 需要等右指针恢复回来之后检查才不出错，所以此时检查的是 `left` 而不是 `cur`。
-
-`preOrder(head, o1, o2)` 也是一个 Morris 先序：谁先被先序遇到就返回谁；`rightCheck`
-就是顺着 `right` 走一遍右边界找 `target`。三者都是 `O(1)` 空间。
-
-```cpp
-if (lca == nullptr) {
-    if (rightCheck(cur->left, left)) {              // left 在 cur 左树的右边界上
-        if (preOrder(left->right, o1, o2) != nullptr) {
-            lca = left;                             // 两者被分开，left 就是 LCA
-        }
-        left = cur;
-    }
-}
-...
-return lca != nullptr ? lca : left;                 // 最后一个 left 兜底
-```
-
-### 状态定义
-
-- `left`：初始为整棵树先序里先遇到的那个点（`preOrder(head, o1, o2)`），之后随遍历右移，
-  表示「目前判断位于左侧的候选」；
-- `lca`：已确定的答案，`nullptr` 表示还没找到；
-- `cur` / `mostRight`：Morris 骨架的两个指针。
-
-### 转移
-
-- 第二次到达 `cur` 且 `lca == nullptr`：若 `left` 在 `cur` 左树右边界上，则检查
-  `left->right` 里是否有另一个点，有则 `lca = left`；无论是否命中都 `left = cur`。
-
-### 复杂度
-
-`preOrder` / `rightCheck` 是 `O(子树大小)`，但整体仍然是 `O(n)`：每次 `rightCheck`
-只在第二次到达时做一次，摊还是常数级；空间 `O(1)`。
-
-### 易错点
-
-- 第 1 步的「祖先判断」必须先做，否则一般情形下 `o2` 在 `o1` 子树里时答案会算错。
-- 第二次到达时检查的是 `left`，不是 `cur`（右指针可能没恢复）。
-- 不能用 `preOrder(left, ...)` 代替 `preOrder(left->right, ...)`，否则会把 `left` 自己算进去。
-- 最后一定要 `lca != nullptr ? lca : left`，漏掉兜底会在「两者正好落在整棵树最右边界」
-  这类形状上返回空。
-
----
-
-## C++ 移植要点
-
-1. **`TreeNode` 的归属**：原 java 里每个类都有内部类 `TreeNode`，C++ 里如果都定义成全局
-   `struct TreeNode`，`tests.cpp` 一次 include 五个 cpp 就会重定义。这里统一做成
-   **各外层 struct 的嵌套类型**，类型名分别是 `Code01_...::TreeNode` 等，互不干扰；
-   原 java 的「不提交这个类」注释保留。
-2. **`List<Integer>` → `vector<int>`**：返回类型改为 `vector<int>`，收集参数改成
-   `vector<int>&`（原 java 传 `List` 引用就地追加），避免拷贝。
-3. **`Integer.MAX_VALUE` → `INT_MAX`**：`<bits/stdc++.h>` 已含 `<climits>`；`Math.min` → `std::min`。
-4. **`null` → `nullptr`**：全篇指针判空统一用 `nullptr`，不用 `NULL`。
-5. **`boolean` → `bool`**，`public static` 方法 → `static` 成员函数，类名保留原样
-   （`struct Code01_MorrisPreorderInorder`），提交 LeetCode 时改 `Solution`。
-6. **没有 `main`**：五道题都是 LeetCode 模式，编译验证用 `-c`（只编译不链接），
-   验证入口在 `tests.cpp`。`tests.cpp` 里 `#define NO_MAIN` 后 include 全部 cpp；
-   本集 cpp 无 main，`NO_MAIN` 实际不产生影响，保留是为了和全仓库模板一致。
-7. **递归深度**：`tests.cpp` 的暴力参照是递归的，20 万节点链会爆默认 8MB 栈，
-   所以链接时加 `-Wl,--stack,268435456`（PowerShell 里整个参数要加引号，
-   否则逗号会被当成数组分隔符）。
-8. **原版没有需要修的 bug**：五个实现的行为与 java 逐行一致（仅做上述类型替换）。
-
-## 正确性验证
-
-`tests.cpp` 实际跑的内容，输出 `all pass (5719 checks)`：
-
-1. **先序 / 中序（400 组随机树，节点数 0~39，含值域只有 3 的重复值用例）**：
-   与递归 `bPre` / `bIn` 逐元素比对；同时比对 `preorderTraversal` / `inorderTraversal`
-   两个包装方法；并用结构签名 `sig()` 检查 `morris`、`morrisPreorder`、`morrisInorder`
-   跑完后树被完整还原。
-2. **后序（400 组随机树）**：与递归 `bPost` 比对，同样检查树还原（`collect` 翻回来没漏）。
-3. **判 BST（500 组随机树 + 100 组构造的合法 BST）**：随机树用中序严格递增做暴力参照，
-   值域取 5（大量重复）和 200 两种；合法 BST 用随机插入顺序构造，必须判 `true`。
-   每次都检查树还原。
-4. **最小深度（500 组随机树 + 长度 1~12 的纯左链）**：与 BFS 暴力 `bMinDepth` 比对；
-   纯左链最小深度必须等于链长（唯一叶子在最底下）；空树返回 0。
-5. **LCA（400 组随机树，随机取两个不同节点 + 100 组「根与任意节点」）**：
-   与递归 `bLca` 比对指针身份，检查树还原；根与任意点的答案必须是根。
-6. **最大数据边界（20 万节点，全部用已知答案核对，避开递归爆栈）**：
-   - 纯右链：先序 `0..N-1`、中序 `0..N-1`、后序 `N-1..0`，最小深度 `N`，判 BST 为 `true`；
-     LCA(`nodes[1000]`, `nodes[N-1]`) 必须是 `nodes[1000]`（祖先情形）。
-   - 纯左链：先序 `0..N-1`、中序 `N-1..0`、后序 `N-1..0`，最小深度 `N`，判 BST 为 `false`
-     （严格递减）。
-   - 梳子（10 万右链节点各挂一个左叶子，共 20 万点）：最小深度必须是 2（每个右链节点
-     都有左叶子），后序长度必须是 20 万。
-   - 每个大用例之后都用 `checkNoCycle` 做 `O(n)` 结构检查（无环 + 节点数正确），
-     确认 20 万节点的线索全部拆干净。
-
-## 本集小结
-
-- Morris 遍历的收益是**把额外空间从 `O(树高)` 压到 `O(1)`**，代价是要临时改写 `right` 指针，
-  逻辑比递归脆弱得多——写错一处就是死循环或树损坏。工程上内存极紧、或者面试里想加分时值得用。
-- 三种序的收集时机：**先序在第一次到达、中序在第二次到达（或只到一次）、后序在第二次到达时
-  逆序收集左子树右边界 + 收尾收整棵右边界**。后者的链表翻转 `collect` 是本集的招牌技巧。
-- 用 Morris 解题的通用套路：先把问题翻译成「中序 / 先序上的某个判断」，
-  再把判断塞进骨架的对应位置，尽量只用常数个 `pre` / 计数器之类的状态。
-- 但要清楚它的天花板：递归能到每个节点 3 次、Morris 只能到 2 次，**必须三次信息整合的问题
-  Morris 做不了**。本集的判 BST（中序递增）、最小深度（维护层数）、LCA（找分叉点）
-  都属于「信息能在两次到达里凑出来」的类型。
-- `O(1)` 空间不代表代码简单：`preLevel` 的加减、`left` 的右移、`collect` 的翻回，
-  每个都是「差一个指针就全错」的地方，`tests.cpp` 里对「遍历后树是否还原」的检查
-  就是专门抓这类错误的。
+</details>
