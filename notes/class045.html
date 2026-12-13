@@ -33,7 +33,7 @@ a{color:var(--acc)}
 <table><thead><tr><th>题目</th><th>平台/题号</th><th>C++ 文件</th><th>输入输出</th></tr></thead><tbody><tr><td>接头密匙（一致的密匙对数）</td><td>牛客 c552d3b4</td><td><a href="../cpp/class045/Code01_CountConsistentKeys.cpp">Code01_CountConsistentKeys.cpp</a></td><td>牛客核心代码模式 <code>countConsistentKeys(b, a)</code>，无输入输出；cpp 补了演示 main</td></tr><tr><td>数组中两个数的最大异或值</td><td>LeetCode 421</td><td><a href="../cpp/class045/Code02_TwoNumbersMaximumXor.cpp">Code02_TwoNumbersMaximumXor.cpp</a></td><td>LeetCode 接口，两个版本 <code>findMaximumXOR1/2</code>；cpp 补了演示 main</td></tr><tr><td>单词搜索 II</td><td>LeetCode 212</td><td><a href="../cpp/class045/Code03_WordSearchII.cpp">Code03_WordSearchII.cpp</a></td><td>LeetCode 接口（返回 <code>vector&lt;string&gt;</code>）；cpp 补了演示 main</td></tr><tr><td>本集对拍/边界测试</td><td>—</td><td><a href="../cpp/class045/tests.cpp">tests.cpp</a></td><td>暴力对拍 + 最大数据边界，输出 <code>all pass</code></td></tr></tbody></table>
 <p>三个文件都是<strong>核心代码模式</strong>：外层类名保留原 java 名（<code>Code01_CountConsistentKeys</code> 等），文件头注释写明「提交时把类名改成 Solution」。C++ 侧把 Trie 的静态数组写成类内 <code>inline static</code>（C++17），所以 <code>tests.cpp</code> 一次 include 三个 cpp 不会撞名。</p>
 <hr>
-<h3>一、Code01：接头密匙</h3>
+<h3 id="p1">一、Code01：接头密匙</h3>
 <h4>题目描述</h4>
 <p>给 <code>m</code> 个密匙 <code>b</code> 和 <code>n</code> 个密匙 <code>a</code>（每个密匙是一个整数数组）。称 <code>b</code> 与 <code>a</code> 一致，当且仅当：</p>
 <ol><li><code>len(b) &lt;= len(a)</code>；</li><li>对任意 <code>0 &lt;= i &lt; len(b)</code>，有 <code>b[i+1] - b[i] == a[i+1] - a[i]</code>。</li></ol>
@@ -66,7 +66,7 @@ static int path(char cha) {
 <h4>易错点</h4>
 <ol><li><strong><code>len(b) == 1</code> 时差分串是空串</strong>，<code>count</code> 一次循环都不进，直接返回 <code>pass[1]</code>，也就是 <code>n</code>。这要求 <code>insert</code> 一开始就给根记一次 <code>pass[1]++</code>，漏了这一步长度 1 的密匙会全部答 0。</li><li><strong>分隔符不能省</strong>，否则 <code>[1,2]</code> 的 <code>&quot;1&quot;</code> 和 <code>[12]</code> 的 <code>&quot;12&quot;</code> 互为前缀，答案直接错。</li><li><code>MAXN = 2000001</code> 是原作者按数据量估的实验值，注释里也写了「如果将来增加了数据量，就改大这个值」。</li><li>多测必须 <code>clear()</code>：只清 <code>1..cnt</code> 的 <code>tree</code> 行和 <code>pass</code>，<code>cnt</code> 归 1 由 <code>build()</code> 负责。</li></ol>
 <hr>
-<h3>二、Code02：数组中两个数的最大异或值</h3>
+<h3 id="p2">二、Code02：数组中两个数的最大异或值</h3>
 <h4>题目描述</h4>
 <p>给整数数组 <code>nums</code>，返回 <code>nums[i] XOR nums[j]</code> 的最大值（<code>0 &lt;= i &lt;= j &lt; n</code>）。<code>1 &lt;= n &lt;= 2*10^5</code>，<code>0 &lt;= nums[i] &lt;= 2^31 - 1</code>。</p>
 <h4>思路推导（保留原作者顺序）</h4>
@@ -93,7 +93,7 @@ static int path(char cha) {
 <h4>易错点</h4>
 <ol><li><strong><code>max == 0</code> 的退化情况</strong>：<code>numberOfLeadingZeros(0) = 32</code>，<code>high = -1</code>，两个循环都不进，答案 0。C++ 里 <code>__builtin_clz(0)</code> 是未定义行为，所以 cpp 里单独写了 <code>if (x == 0) return 32;</code>，这是从 Java 语义直接映射过来的必要补丁。</li><li><strong>哈希版 <code>set.insert(num)</code> 在检查之前</strong>：这允许 <code>i == j</code>（自己异或自己 = 0），题目本来就允许 <code>i &lt;= j</code>，顺序别改。</li><li>移位 <code>(num &gt;&gt; i) &lt;&lt; i</code> 只对非负数安全；本题 <code>nums[i] &gt;= 0</code>，<code>2^31-1 = INT_MAX</code> 用 <code>int</code> 刚好不溢出。</li><li><code>MAXN = 3000001</code> 是按 LeetCode 现有数据实验出来的：<code>n = 2*10^5</code> 个满 31 位数的<strong>构造性最坏情况</strong>，各层节点数约为 <code>Σ min(2^d, n)</code> ≈ 3.06×10^6，会略超这个上限。真遇到满值域的大数据要把 <code>MAXN</code> 提到 3.1×10^6 以上——本集代码保持原值不动，tests 里用 <code>cnt &lt; MAXN</code> 断言把实际节点数盯住（30 位数规模下 2,700,391，安全）。</li><li>多测之间 <code>clear()</code> 要把两个儿子都清掉（<code>tree[i][0] = tree[i][1] = 0</code>）。</li></ol>
 <hr>
-<h3>三、Code03：单词搜索 II</h3>
+<h3 id="p3">三、Code03：单词搜索 II</h3>
 <h4>题目描述</h4>
 <p>给 <code>m x n</code> 字符网格 <code>board</code> 和字符串列表 <code>words</code>，返回所有能在网格中拼出的单词。单词必须按字母顺序由<strong>水平或垂直相邻</strong>的格子组成，同一个格子在同一个单词里不能重复使用。<code>1 &lt;= m, n &lt;= 12</code>，<code>1 &lt;= words.length &lt;= 3*10^4</code>，<code>1 &lt;= words[i].length &lt;= 10</code>。</p>
 <h4>思路推导（保留原作者顺序）</h4>
