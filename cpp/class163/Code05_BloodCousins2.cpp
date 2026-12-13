@@ -1,4 +1,4 @@
-// 表亲数量
+﻿// 表亲数量，C++版
 // 一共有n个节点，编号1~n，给定每个节点的父亲节点编号，父亲节点为0，说明当前节点是某棵树的头
 // 注意，n个节点组成的是森林结构，可能有若干棵树
 // 一共有m条查询，每条查询 x k，含义如下
@@ -8,186 +8,184 @@
 // 1 <= n、m <= 10^5
 // 测试链接 : https://www.luogu.com.cn/problem/CF208E
 // 测试链接 : https://codeforces.com/problemset/problem/208/E
+// 如下实现是C++的版本，C++版本和java版本逻辑完全一样
 //
-// 对应 Java 文件 : class163/Code05_BloodCousins2.java（源码注释里的 C++ 版）
-// 和 Code05_BloodCousins1.cpp 逻辑完全一样，只换了读入和输出方式。
-// 复盘一下「为什么这题放到 dsu on tree 这一集」：
-//   查询的是「子树里某一层有多少点」，层是全局概念，但子树是局部的；
-//   把查询挂到祖先 a 上之后，dfs 到 a 时需要的表正好是「a 子树的按层计数」，
-//   这正是 dsu on tree 维护的那张表，于是每个查询 O(1) 结算
-
-/*<tests>
-case 1:
-6
-0
-1
-1
-2
-2
-3
-5
-4 1
-4 2
-4 3
-6 1
-5 1
-----
-1 2 0 0 1
-</tests>*/
+// 移植说明：
+// 1）本文件是原 Java 里整段注释掉的 C++ 版本，原样放开，只补了一个 init() 供 tests.cpp 复用
+// 2）保留 <bits/stdc++.h> + using namespace std，因为它是作者原文
+// 3）倍增数组 stjump[u][p] 的下标运算照原样：(1 << p) 只在 p < 20 时用，不会溢出
 
 #include <bits/stdc++.h>
+
 using namespace std;
 
+const int MAXN = 100001;
 const int MAXP = 20;
+int n, m;
+bool root[MAXN];
 
-struct Code05_BloodCousins2 {
+int headg[MAXN];
+int nextg[MAXN];
+int tog[MAXN];
+int cntg;
 
-	int n = 0, m = 0;
+int headq[MAXN];
+int nextq[MAXN];
+int ansiq[MAXN];
+int kq[MAXN];
+int cntq;
 
-	vector<char> root;
-	vector<vector<int>> g;
-	vector<vector<pair<int, int>>> qs;
+int siz[MAXN];
+int dep[MAXN];
+int son[MAXN];
+int stjump[MAXN][MAXP];
 
-	vector<int> siz, dep, son;
-	vector<array<int, MAXP>> stjump;
+int depCnt[MAXN];
+int ans[MAXN];
 
-	vector<int> depCnt;
-	vector<int> ans;
+void addEdge(int u, int v) {
+    nextg[++cntg] = headg[u];
+    tog[cntg] = v;
+    headg[u] = cntg;
+}
 
-	void init(int n_, int m_) {
-		n = n_;
-		m = m_;
-		root.assign(n + 1, 0);
-		g.assign(n + 1, vector<int>());
-		qs.assign(n + 1, vector<pair<int, int>>());
-		siz.assign(n + 1, 0);
-		dep.assign(n + 1, 0);
-		son.assign(n + 1, 0);
-		stjump.assign(n + 1, array<int, MAXP>());
-		for (int i = 0; i <= n; i++) {
-			stjump[i].fill(0);
-		}
-		depCnt.assign(n + 2, 0);
-		ans.assign(m + 1, 0);
-	}
+void addQuestion(int u, int i, int k) {
+    nextq[++cntq] = headq[u];
+    ansiq[cntq] = i;
+    kq[cntq] = k;
+    headq[u] = cntq;
+}
 
-	void addEdge(int u, int v) {
-		g[u].push_back(v);
-	}
+void dfs1(int u, int fa) {
+    siz[u] = 1;
+    dep[u] = dep[fa] + 1;
+    stjump[u][0] = fa;
+    for (int p = 1; p < MAXP; p++) {
+        stjump[u][p] = stjump[stjump[u][p - 1]][p - 1];
+    }
+    for (int e = headg[u]; e > 0; e = nextg[e]) {
+        dfs1(tog[e], u);
+    }
+    for (int e = headg[u], v; e > 0; e = nextg[e]) {
+        v = tog[e];
+        siz[u] += siz[v];
+        if (son[u] == 0 || siz[son[u]] < siz[v]) {
+            son[u] = v;
+        }
+    }
+}
 
-	void addQuestion(int u, int i, int k) {
-		qs[u].push_back({i, k});
-	}
+int kAncestor(int u, int k) {
+    for (int p = MAXP - 1; p >= 0; p--) {
+        if (k >= (1 << p)) {
+            k -= (1 << p);
+            u = stjump[u][p];
+        }
+    }
+    return u;
+}
 
-	void dfs1(int u, int fa) {
-		siz[u] = 1;
-		dep[u] = dep[fa] + 1;
-		stjump[u][0] = fa;
-		for (int p = 1; p < MAXP; p++) {
-			stjump[u][p] = stjump[stjump[u][p - 1]][p - 1];
-		}
-		for (int v : g[u]) {
-			dfs1(v, u);
-		}
-		for (int v : g[u]) {
-			siz[u] += siz[v];
-			if (son[u] == 0 || siz[son[u]] < siz[v]) {
-				son[u] = v;
-			}
-		}
-	}
+void effect(int u) {
+    depCnt[dep[u]]++;
+    for (int e = headg[u]; e > 0; e = nextg[e]) {
+        effect(tog[e]);
+    }
+}
 
-	int kAncestor(int u, int k) {
-		for (int p = MAXP - 1; p >= 0; p--) {
-			if (k >= (1 << p)) {
-				k -= (1 << p);
-				u = stjump[u][p];
-			}
-		}
-		return u;
-	}
+void cancel(int u) {
+    depCnt[dep[u]]--;
+    for (int e = headg[u]; e > 0; e = nextg[e]) {
+        cancel(tog[e]);
+    }
+}
 
-	void effect(int u) {
-		depCnt[dep[u]]++;
-		for (int v : g[u]) {
-			effect(v);
-		}
-	}
+void dfs2(int u, int keep) {
+    for (int e = headg[u], v; e > 0; e = nextg[e]) {
+        v = tog[e];
+        if (v != son[u]) {
+            dfs2(v, 0);
+        }
+    }
+    if (son[u] != 0) {
+        dfs2(son[u], 1);
+    }
+    depCnt[dep[u]]++;
+    for (int e = headg[u], v; e > 0; e = nextg[e]) {
+        v = tog[e];
+        if (v != son[u]) {
+            effect(v);
+        }
+    }
+    for (int i = headq[u]; i > 0; i = nextq[i]) {
+        ans[ansiq[i]] = depCnt[dep[u] + kq[i]];
+    }
+    if (keep == 0) {
+        cancel(u);
+    }
+}
 
-	void cancel(int u) {
-		depCnt[dep[u]]--;
-		for (int v : g[u]) {
-			cancel(v);
-		}
-	}
+// 多组复用：把上一组留下的状态清干净
+void init() {
+    cntg = 0;
+    cntq = 0;
+    memset(root, 0, sizeof(root));
+    memset(headg, 0, sizeof(headg));
+    memset(nextg, 0, sizeof(nextg));
+    memset(tog, 0, sizeof(tog));
+    memset(headq, 0, sizeof(headq));
+    memset(nextq, 0, sizeof(nextq));
+    memset(ansiq, 0, sizeof(ansiq));
+    memset(kq, 0, sizeof(kq));
+    memset(siz, 0, sizeof(siz));
+    memset(dep, 0, sizeof(dep));
+    memset(son, 0, sizeof(son));
+    memset(stjump, 0, sizeof(stjump));
+    memset(depCnt, 0, sizeof(depCnt));
+    memset(ans, 0, sizeof(ans));
+}
 
-	void dfs2(int u, int keep) {
-		for (int v : g[u]) {
-			if (v != son[u]) {
-				dfs2(v, 0);
-			}
-		}
-		if (son[u] != 0) {
-			dfs2(son[u], 1);
-		}
-		depCnt[dep[u]]++;
-		for (int v : g[u]) {
-			if (v != son[u]) {
-				effect(v);
-			}
-		}
-		for (auto &q : qs[u]) {
-			ans[q.first] = depCnt[dep[u] + q.second];
-		}
-		if (keep == 0) {
-			cancel(u);
-		}
-	}
-
-	void solve() {
-		cin >> n;
-		init(n, 0);
-		for (int i = 1, father; i <= n; i++) {
-			cin >> father;
-			if (father == 0) {
-				root[i] = 1;
-			} else {
-				addEdge(father, i);
-			}
-		}
-		for (int i = 1; i <= n; i++) {
-			if (root[i]) {
-				dfs1(i, 0);
-			}
-		}
-		cin >> m;
-		ans.assign(m + 1, 0);
-		for (int i = 1, u, k, kfather; i <= m; i++) {
-			cin >> u >> k;
-			kfather = kAncestor(u, k);
-			if (kfather != 0) {
-				addQuestion(kfather, i, k);
-			}
-		}
-		for (int i = 1; i <= n; i++) {
-			if (root[i]) {
-				dfs2(i, 0);
-			}
-		}
-		for (int i = 1; i <= m; i++) {
-			if (ans[i] == 0) {
-				cout << "0 ";
-			} else {
-				cout << (ans[i] - 1) << " ";
-			}
-		}
-		cout << "\n";
-	}
-};
+#ifndef NO_MAIN
 
 int main() {
-	ios::sync_with_stdio(false);
-	cin.tie(nullptr);
-	Code05_BloodCousins2().solve();
-	return 0;
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    cin >> n;
+    init();
+    for (int i = 1, father; i <= n; i++) {
+        cin >> father;
+        if (father == 0) {
+            root[i] = true;
+        } else {
+            addEdge(father, i);
+        }
+    }
+    for (int i = 1; i <= n; i++) {
+        if (root[i]) {
+            dfs1(i, 0);
+        }
+    }
+    cin >> m;
+    for (int i = 1, u, k, kfather; i <= m; i++) {
+        cin >> u >> k;
+        kfather = kAncestor(u, k);
+        if (kfather != 0) {
+            addQuestion(kfather, i, k);
+        }
+    }
+    for (int i = 1; i <= n; i++) {
+        if (root[i]) {
+            dfs2(i, 0);
+        }
+    }
+    for (int i = 1; i <= m; i++) {
+        if (ans[i] == 0) {
+            cout << "0 ";
+        } else {
+            cout << ans[i] - 1 << " ";
+        }
+    }
+    cout << "\n";
+    return 0;
 }
+
+#endif
