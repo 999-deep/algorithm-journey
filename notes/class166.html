@@ -23,7 +23,7 @@ th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
 th{background:#f8fafc}
 hr{border:0;border-top:1px solid var(--line);margin:20px 0}
 a{color:var(--acc)}
-</style></head><body><div class="w"><nav><a href="../路线.html#l166">← 学习路线</a> <a href="class165.html">← 上一集</a> <a href="class167.html">下一集 →</a></nav><div class="content">
+</style><link rel="stylesheet" href="../assets/katex/katex.min.css"></head><body><div class="w"><nav><a href="../路线.html#l166">← 学习路线</a> <a href="class165.html">← 上一集</a> <a href="class167.html">下一集 →</a></nav><div class="content">
 <h2>166【挺难】线段树分治-上</h2>
 <blockquote><p>视频：<a href="https://www.bilibili.com/video/BV1RPL3zVEdo">算法讲解166（B站 · 左程云）</a></p></blockquote>
 <blockquote><p><strong>适用范围</strong>：本文件是「按课重写」的笔记，对应当前目录下 <code>zuo-src/algorithm-journey-main/src/class166/</code> 的 7 道题与 <code>cpp/class166/</code> 的 14 份实现（每题 2 版）。<strong>这节默认你会线段树（110）、可撤销并查集（165）</strong>，讲的是它们的组合用法：把「一条边/一个操作只在某段时间里有效」翻译成「线段树上的若干个节点」，然后一边 dfs 一边加边、回溯时撤销，到叶子就得到那个时刻的完整图。</p></blockquote>
@@ -39,7 +39,7 @@ a{color:var(--acc)}
 <p><strong>文件索引</strong></p>
 <table><thead><tr><th>文件</th><th>原题</th><th>模式</th></tr></thead><tbody><tr><td><a href="../cpp/class166/Code01_SegmentTreeDivideConquer1.cpp">Code01_SegmentTreeDivideConquer1.cpp</a> / <a href="../cpp/class166/Code01_SegmentTreeDivideConquer2.cpp">2</a></td><td>LOJ #121 动态图连通性</td><td>边生命周期 + 并查集</td></tr><tr><td><a href="../cpp/class166/Code02_CheckBipartiteGraph1.cpp">Code02_CheckBipartiteGraph1.cpp</a> / <a href="../cpp/class166/Code02_CheckBipartiteGraph2.cpp">2</a></td><td>P5787 二分图</td><td>拆点并查集 + 剪枝</td></tr><tr><td><a href="../cpp/class166/Code03_MinimumMexTree1.cpp">Code03_MinimumMexTree1.cpp</a> / <a href="../cpp/class166/Code03_MinimumMexTree2.cpp">2</a></td><td>P5631 最小 mex 生成树</td><td>边权当时间轴</td></tr><tr><td><a href="../cpp/class166/Code04_UniqueOccurrences1.cpp">Code04_UniqueOccurrences1.cpp</a> / <a href="../cpp/class166/Code04_UniqueOccurrences2.cpp">2</a></td><td>CF1681F</td><td>按颜色删边 + 乘积</td></tr><tr><td><a href="../cpp/class166/Code05_GreatIntegration1.cpp">Code05_GreatIntegration1.cpp</a> / <a href="../cpp/class166/Code05_GreatIntegration2.cpp">2</a></td><td>P4219 大融合</td><td>加边挂后缀区间</td></tr><tr><td><a href="../cpp/class166/Code06_ConnectedGraph1.cpp">Code06_ConnectedGraph1.cpp</a> / <a href="../cpp/class166/Code06_ConnectedGraph2.cpp">2</a></td><td>P5227 连通图</td><td>删除时刻的补集</td></tr><tr><td><a href="../cpp/class166/Code07_PaintingEdges1.cpp">Code07_PaintingEdges1.cpp</a> / <a href="../cpp/class166/Code07_PaintingEdges2.cpp">2</a></td><td>CF576E</td><td>每色一套并查集</td></tr></tbody></table>
 <hr>
-<span id="problem-code01_segmenttreedivideconquer1" aria-hidden="true"></span><h3 id="p1">一、Code01：LOJ #121 动态图连通性（模板题）</h3>
+<h3 id="p1">一、Code01：LOJ #121 动态图连通性（模板题）</h3>
 <p><strong>关键观察</strong>：只有加边、删边、查连通三种操作。把「每条边存在的时间」算出来：用 <code>last[u][v]</code> 记它被加入的时刻，删掉时把 <code>[last, i-1]</code> 挂到线段树上；最后还活着的边挂 <code>[last, m]</code>。于是第 i 个时刻的图 = 根到第 i 个叶子路径上的所有边，dfs 到叶子时 <code>find(u) == find(v)</code> 就是答案。</p>
 <p><strong>关键一步</strong>：</p>
 <pre><code>void addEdge(int i, int l, int r, int L, int R, int e) {   // 区间 [L,R] 挂到线段树
@@ -68,7 +68,7 @@ void dfs(int i, int l, int r) {
 <p><strong>复杂度</strong>：每条边被拆成 O(log m) 段，每段一次 <code>unite</code> + 一次 <code>undo</code>，均摊 O(α)；总 O((n + m) log m · α)，空间 O((n + m) log m)。</p>
 <p><strong>为什么按这几版演进</strong>：一版把「边」直接存成 <code>(u,v)</code> 两个数组，一版存边号再查表；后者在 <code>last</code> 需要复用同一个边对象时更省事。</p>
 <hr>
-<span id="problem-code02_checkbipartitegraph1" aria-hidden="true"></span><h3 id="p2">二、Code02：P5787 二分图（拆点 + 整段剪枝）</h3>
+<h3 id="p2">二、Code02：P5787 二分图（拆点 + 整段剪枝）</h3>
 <p><strong>关键观察</strong>：每条边 <code>(x, y)</code> 在时刻 <code>[l, r]</code> 内存在，问每个时刻整张图是不是二分图。判二分用拆点并查集：<code>unite(x, y+n)</code>、<code>unite(y, x+n)</code>，若 <code>find(x) == find(y)</code> 就冲突。挂到线段树上 dfs，<strong>一旦在某个节点上合并失败，这个节点覆盖的整段时间都不可能是二分图</strong>，直接整段填 <code>false</code>、不再往下递归——这是本题比模板题多出来的剪枝。</p>
 <p><strong>关键一步</strong>：</p>
 <pre><code>void dfs(int i, int l, int r) {
@@ -96,7 +96,7 @@ void dfs(int i, int l, int r) {
 <p><strong>复杂度</strong>：每条边 O(log k) 段 × 每段 2 次合并，O((n + m) log k · α)。</p>
 <p><strong>为什么按这几版演进</strong>：一版用「全局 conflict 标志 + 提前返回」，一版在每个节点上单独判；前者能少递归很多层，是本题的正确姿势。</p>
 <hr>
-<span id="problem-code03_minimummextree1" aria-hidden="true"></span><h3 id="p3">三、Code03：P5631 最小 mex 生成树（把边权当时间轴）</h3>
+<h3 id="p3">三、Code03：P5631 最小 mex 生成树（把边权当时间轴）</h3>
 <p><strong>关键观察</strong>：要求「生成树的边权集合的 mex 最小」。设答案为 <code>w</code>，则权值 <code>0..w-1</code> 的边必须全在树里，而权值 <code>w</code> 的边一条都不能用——也就是「<strong>把所有权值为 w 的边删掉，剩下的图仍连通</strong>」的最小 w。这一步把「边权」变成了「时间轴」：对每个时刻 t，图 = 所有边权 ≠ t 的边。于是每条边权为 w 的边，在时间轴上覆盖 <code>[0, w-1] ∪ [w+1, V]</code>（<code>V</code> 是上界），挂线段树分治。并查集维护连通块数 <code>part</code>，到叶子时 <code>part == 1</code> 说明该 w 可行，取最小的 w。</p>
 <p><strong>关键一步</strong>：</p>
 <pre><code>// 边权 w 的边，除 w 时刻外都有效
@@ -120,7 +120,7 @@ void dfs(int i, int l, int r) {
 <p><strong>复杂度</strong>：每条边 O(log MAXV) 段，O(m log V · α)；空间 O(m log V)。</p>
 <p><strong>为什么按这几版演进</strong>：一版把 <code>part</code> 写在并查集里，一版用「<code>siz[根] == n</code>」判断连通；后者少维护一个全局量，但要求并查集根唯一。</p>
 <hr>
-<span id="problem-code04_uniqueoccurrences1" aria-hidden="true"></span><h3 id="p4">四、Code04：CF1681F Unique Occurrences（按颜色删边计数）</h3>
+<h3 id="p4">四、Code04：CF1681F Unique Occurrences（按颜色删边计数）</h3>
 <p><strong>关键观察</strong>：对每种颜色 c，把颜色为 c 的边全部删掉，图会裂成若干连通块；那么「路径上恰好出现一次颜色 c」的路径数 = 对每条 c 色边 <code>(u,v)</code>，<code>siz(块u) × siz(块v)</code> 之和。把所有颜色累加就是答案。于是又是「时间轴 = 颜色」：时刻 t 的图 = 删掉所有颜色 t 的边。每条 c 色边在时间轴上覆盖 <code>[1, c-1] ∪ [c+1, V]</code>。到叶子 t 时，当前并查集正是「删掉颜色 t 的边」的图，枚举颜色 t 的每条边算乘积。</p>
 <p><strong>关键一步</strong>：</p>
 <pre><code>void dfs(int i, int l, int r) {
@@ -143,7 +143,7 @@ void dfs(int i, int l, int r) {
 <p><strong>复杂度</strong>：O(n log n · α)，空间 O(n log n)。</p>
 <p><strong>为什么按这几版演进</strong>：一版在叶子上用 <code>find</code> 后现算 <code>siz</code>，一版在 <code>unite</code> 里维护「块内点数」；两者等价，后者少两次 find。</p>
 <hr>
-<span id="problem-code05_greatintegration1" aria-hidden="true"></span><h3 id="p5">五、Code05：P4219 大融合（加边挂后缀区间）</h3>
+<h3 id="p5">五、Code05：P4219 大融合（加边挂后缀区间）</h3>
 <p><strong>关键观察</strong>：操作只有「加边」和「查一条边的负载」，负载 = 删掉这条边后两侧连通块大小的乘积。加边是永久的，所以第 i 个时刻的图 = 前 i 个操作里加过的所有边。把每条边挂到 <code>[i, q]</code>（它出现之后的<strong>所有</strong>时刻），线段树分治到叶子 i 时，并查集里正好是「前 i 个操作加过的边」，于是查 <code>Q x y</code> 直接 <code>siz[find(x)] * siz[find(y)]</code>。</p>
 <p><strong>关键一步</strong>：</p>
 <pre><code>if (op == 'A') { addEdge(1, 1, q, i, q, u, v); }       // 第 i 个操作加的边，往后一直有效
@@ -162,7 +162,7 @@ Q 1 2</code></pre>
 <p><strong>复杂度</strong>：每次加边 O(log q) 段，O(q log q · α)；空间 O(q log q)。</p>
 <p><strong>为什么按这几版演进</strong>：一版把「查询」也当事件挂树，一版只在叶子上算；后者简单很多，因为查询不需要跨时刻。</p>
 <hr>
-<span id="problem-code06_connectedgraph1" aria-hidden="true"></span><h3 id="p6">六、Code06：P5227 连通图（删除时刻的补集）</h3>
+<h3 id="p6">六、Code06：P5227 连通图（删除时刻的补集）</h3>
 <p><strong>关键观察</strong>：k 次操作，每次删若干条边（每次操作<strong>独立</strong>：都在原图基础上删）。所以「某条边在时刻 t 是否存在」= 它不在第 t 次操作删除的集合里。把每条边被删的时刻收集起来排序，边在这些时刻<strong>之外</strong>存在，于是每条边被拆成若干区间挂线段树。到叶子 t 时并查集 = 原图去掉第 t 次删的那些边，判断是否连通。剪枝：如果某个节点的并查集根已经 <code>siz == n</code>（整张图连通），整段都必定连通，直接返回不再递归。</p>
 <p><strong>关键一步</strong>：</p>
 <pre><code>// 边 e 被删的时刻：t[1] &lt; t[2] &lt; ... &lt; t[c]
@@ -189,7 +189,7 @@ if (siz[find(1)] == n) { for (int t = l; t &lt;= r; t++) ans[t] = true; return; 
 <p><strong>复杂度</strong>：每条边 O(log k) 段，O((n + m) log k · α)。</p>
 <p><strong>为什么按这几版演进</strong>：一版把删除时刻存成 <code>vector</code>，一版存成二维数组 + 排序；后者更适合 5e5 规模。</p>
 <hr>
-<span id="problem-code07_paintingedges1" aria-hidden="true"></span><h3 id="p7">七、Code07：CF576E Painting Edges（颜色随时间变化）</h3>
+<h3 id="p7">七、Code07：CF576E Painting Edges（颜色随时间变化）</h3>
 <p><strong>关键观察</strong>：每次操作把边 e 涂成颜色 c，但如果涂完之后「该颜色的子图」不再是二分图，这个操作就<strong>作废</strong>（颜色保持原样）。每种颜色各判各的二分性，所以每种颜色一套拆点并查集（<code>k ≤ 50</code>，<code>father[51][2n]</code>）。一条边在两次「同一操作边」之间颜色不变，于是操作 i 的染色<strong>从 i+1 步开始生效，持续到这条边下一次被操作之前</strong>：把操作 i 挂到区间 <code>[i+1, post[e[i]]]</code>。区间里存的是<strong>操作编号</strong>，dfs 时才去读 <code>c[qid]</code>——这样叶子 l 上把 <code>c[l]</code> 改回旧颜色，后面那些区间读到的就自动是新颜色，不用重跑分治。</p>
 <p><strong>关键一步</strong>：</p>
 <pre><code>void prepare() {                      // post[i] = 第 i 条边下一次被操作的位置
@@ -244,6 +244,6 @@ void dfs(int l, int r, int i) {
 <p>  - 题五 <code>2 2 / A 1 2 / Q 1 2</code> → <code>1</code></p>
 <p>  - 题六 <code>3 3 / 1 2 / 2 3 / 1 3 / 2 / 2 1 2 / 1 3</code> → <code>Disconnected</code>、<code>Connected</code>（只删边 1 时仍是 <code>Connected</code>）</p>
 <p>  - 题七 <code>2 1 1 1 / 1 2 / 1 1</code> → <code>YES</code></p>
-<ul><li>环境坑（旧稿记录，本轮复现）：本机是 PowerShell 5.1，<code>Set-Content -Encoding utf8</code> 会写 BOM，导致 <code>cin &gt;&gt;</code> 读第一个数失败；生成器 <code>m = 1 + rng() % 6</code> 在 n = 2 时会死循环；<code>$pid</code>、<code>$args</code> 是 PowerShell 保留变量；跑脚本要用 <code>powershell -NoProfile -ExecutionPolicy Bypass -File</code>。</li><li>待核实：题 7 的常量是 <code>MAXK = 51</code>（即 <code>k ≤ 50</code>）、<code>father[51][2*MAXN]</code> + <code>siz[51][2*MAXN]</code>，按 <code>500001×2×51×4B</code> 算光这两组就约 200MB，实际提交要看内存上限——这是本集唯一有爆内存风险的题，本地能跑不代表洛谷能过。题六的样例输出依赖「每次操作独立」这一理解，若题面是累加删除，答案会不同。</li></ul>
+<ul><li>环境坑（旧稿记录，本轮复现）：本机是 PowerShell 5.1，<code>Set-Content -Encoding utf8</code> 会写 BOM，导致 <code>cin &gt;&gt;</code> 读第一个数失败；生成器 <code>m = 1 + rng() % 6</code> 在 n = 2 时会死循环；<code><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span><span class="mord mathnormal">i</span><span class="mord mathnormal">d</span><span class="mord">‘</span><span class="mord cjk_fallback">、</span><span class="mord">‘</span></span></span></span>args</code> 是 PowerShell 保留变量；跑脚本要用 <code>powershell -NoProfile -ExecutionPolicy Bypass -File</code>。</li><li>待核实：题 7 的常量是 <code>MAXK = 51</code>（即 <code>k ≤ 50</code>）、<code>father[51][2*MAXN]</code> + <code>siz[51][2*MAXN]</code>，按 <code>500001×2×51×4B</code> 算光这两组就约 200MB，实际提交要看内存上限——这是本集唯一有爆内存风险的题，本地能跑不代表洛谷能过。题六的样例输出依赖「每次操作独立」这一理解，若题面是累加删除，答案会不同。</li></ul>
 </details>
 </div></div></body></html>

@@ -23,7 +23,7 @@ th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
 th{background:#f8fafc}
 hr{border:0;border-top:1px solid var(--line);margin:20px 0}
 a{color:var(--acc)}
-</style></head><body><div class="w"><nav><a href="../路线.html#l102">← 学习路线</a> <a href="class101.html">← 上一集</a> <a href="class103.html">下一集 →</a></nav><div class="content">
+</style><link rel="stylesheet" href="../assets/katex/katex.min.css"></head><body><div class="w"><nav><a href="../路线.html#l102">← 学习路线</a> <a href="class101.html">← 上一集</a> <a href="class103.html">下一集 →</a></nav><div class="content">
 <h2>102【扩展】AC自动机原理、优化、代码详解</h2>
 <blockquote><p>视频：<a href="https://www.bilibili.com/video/BV1Sy421a78C">算法讲解102（B站 · 左程云）</a></p></blockquote>
 <blockquote><p><strong>适用范围</strong>：B · 蓝桥 A 组省赛·国赛 / 研究生组 — 快速幂、逆元容斥、KMP、AC 自动机、Manacher、字符串哈希，蓝桥 A 组国赛和研究生组常见</p></blockquote>
@@ -33,7 +33,7 @@ a{color:var(--acc)}
 <ul><li><a href="#p1">一、Code01：AC 自动机模版（洛谷 P5357）</a></li><li><a href="#p2">二、Code02：数数（洛谷 P3311）</a></li><li><a href="#java-与-c-的差异">Java 与 C++ 的差异</a></li></ul>
 <p><strong>文件</strong>：<a href="../cpp/class102/Code01_ACAM.cpp">Code01_ACAM.cpp</a> · <a href="../cpp/class102/Code02_Counting.cpp">Code02_Counting.cpp</a> · 对拍 <a href="../cpp/class102/tests.cpp">tests.cpp</a>（<code>#define NO_MAIN</code> 后把两个实现同时 include）</p>
 <hr>
-<span id="problem-code01_acam" aria-hidden="true"></span><h3 id="p1">一、Code01：AC 自动机模版（洛谷 P5357）</h3>
+<h3 id="p1">一、Code01：AC 自动机模版（洛谷 P5357）</h3>
 <p>给 <code>n</code> 个目标串和一篇大文章（<code>Σ|s| ≤ 2e5</code>，<code>|文章| ≤ 2e6</code>），输出每个目标串在文章中出现的次数（可重叠）。</p>
 <p><strong>关键观察</strong>：先按课件的三句话记 fail 的定义——节点 <code>a</code> 对应某个目标串的<strong>前缀</strong> <code>s</code>；在所有目标串的前缀里找和 <strong><code>s</code> 的真后缀</strong>完全相同、且<strong>最长</strong>的那个 <code>t</code>；<code>a.fail</code> 就指向 <code>t</code> 的终止节点。翻译成 KMP 的话：<code>t</code> 是 <code>s</code> 的最长 border。fail 的意义只有一句话：<strong>保留所有匹配成功的可能性</strong>——文章扫到某个位置时，以这里结尾的模式串恰好是"当前节点 + 沿 fail 链向上的所有祖先"，不跳 fail 会漏短的，每次重扫又会变慢。</p>
 <p>经典实现慢在同一个动作被重复做：<strong>沿 fail 一跳一跳往上找</strong>。三个场景、三种优化，全在代码里：</p>
@@ -60,7 +60,7 @@ ababa
 <p><code>a</code> 在 <code>ababa</code> 中出现 3 次，<code>ab</code> 两次，<code>aba</code> 两次（位置 0 和 2，重叠）。换成 <code>a</code>/<code>aa</code>/<code>aaa</code> 配文章 <code>aaa</code> 应是 <code>3 / 2 / 1</code>——这两组都能抓"忘了在 fail 祖先上累加词频"（会全变 0 或只出 1 次）。本次两组都跑过，输出与手算一致。</p>
 <p><strong>复杂度</strong>：建 trie O(Σ|s|)；<code>setFail</code> O(26 × 节点数)；扫文章 O(|文章|)，每字符一次 O(1) 转移；汇总 O(节点数)。空间 O(26 × 节点数)，本题 <code>tree[200001][26]</code> 约 20 MB。</p>
 <hr>
-<span id="problem-code02_counting" aria-hidden="true"></span><h3 id="p2">二、Code02：数数（洛谷 P3311）</h3>
+<h3 id="p2">二、Code02：数数（洛谷 P3311）</h3>
 <p>给定大整数 <code>n</code>（按字符串读，最多 1300 位）和数字串集合 <code>s</code>（可含前导 0，如 <code>0233</code>），称正整数 <code>x</code> 为幸运数字当且仅当 <code>x</code> 的十进制表示<strong>不含</strong> <code>s</code> 中任何一个元素作为子串。求 <code>≤ n</code> 的幸运数字个数，模 <code>1e9+7</code>。题面例子：<code>s = {22, 333, 0233}</code> 时 233 幸运，而 2333 / 20233 / 3223 不幸运（20233 含 <code>0233</code>）。</p>
 <p><strong>关键观察</strong>：这是<strong>数位 dp 的状态挂在 AC 自动机节点上</strong>的标准套路。"≤ n"由 <code>free</code> 位控制，"当前已选数字的后缀里有没有踩中禁用串"由自动机节点控制——因为自动机节点本身就表示"已选串的最长可匹配后缀"。一旦踩中，整条分支作废，所以只需要一个 bool：<strong>命中标记前移</strong>之后，<code>alert[u]</code> 的含义从"u 本身是某个禁用串的结尾"升级成"u 或它的 fail 祖先命中过"，dp 里判断从"沿 fail 链查"变成 O(1) 看一个格子。</p>
 <p><strong>关键一步</strong>：四个状态维度 <code>f1(i, j, free, has)</code>：</p>

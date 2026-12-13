@@ -23,7 +23,7 @@ th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
 th{background:#f8fafc}
 hr{border:0;border-top:1px solid var(--line);margin:20px 0}
 a{color:var(--acc)}
-</style></head><body><div class="w"><nav><a href="../路线.html#l112">← 学习路线</a> <a href="class111.html">← 上一集</a> <a href="class113.html">下一集 →</a></nav><div class="content">
+</style><link rel="stylesheet" href="../assets/katex/katex.min.css"></head><body><div class="w"><nav><a href="../路线.html#l112">← 学习路线</a> <a href="class111.html">← 上一集</a> <a href="class113.html">下一集 →</a></nav><div class="content">
 <h2>112【扩展】线段树专题3-线段树维护更多类型的信息</h2>
 <blockquote><p>视频：<a href="https://www.bilibili.com/video/BV1Qf421Z7uA">算法讲解112（B站 · 左程云）</a></p></blockquote>
 <blockquote><p><strong>适用范围</strong>：B · 蓝桥 A 组省赛·国赛 / 研究生组 — 树状数组、线段树、倍增 ST 表，A 组国赛用得上，机试基本不考</p></blockquote>
@@ -36,7 +36,7 @@ a{color:var(--acc)}
 <p><strong>文件</strong></p>
 <table><thead><tr><th>文件</th><th>对应题</th><th>说明</th></tr></thead><tbody><tr><td><a href="../cpp/class112/Code01_Switch.cpp">Code01_Switch.cpp</a></td><td><a href="https://www.luogu.com.cn/problem/P3870">P3870</a></td><td>操作 <code>0</code> 翻转、<code>1</code> 查询（注意和 110 的操作码不一样）</td></tr><tr><td><a href="../cpp/class112/Code02_Bombs.cpp">Code02_Bombs.cpp</a></td><td><a href="https://www.luogu.com.cn/problem/P2184">P2184</a></td><td>只有单点加，全树<strong>没有懒标记</strong></td></tr><tr><td><a href="../cpp/class112/Code03_BoringSequence.cpp">Code03_BoringSequence.cpp</a></td><td><a href="https://www.luogu.com.cn/problem/P1438">P1438</a></td><td>维护差分数组的区间和</td></tr><tr><td><a href="../cpp/class112/Code04_DoubleString.cpp">Code04_DoubleString.cpp</a></td><td>—（<a href="https://oi-wiki.org/lang/java-pro/">oi-wiki 参考</a>）</td><td>读入演示，C++ 无此坑</td></tr><tr><td><a href="../cpp/class112/Code04_MeanVariance1.cpp">Code04_MeanVariance1.cpp</a></td><td><a href="https://www.luogu.com.cn/problem/P1471">P1471</a></td><td>Java 风格 IO，洛谷上 MLE（原注释说法）</td></tr><tr><td><a href="../cpp/class112/Code04_MeanVariance2.cpp">Code04_MeanVariance2.cpp</a></td><td><a href="https://www.luogu.com.cn/problem/P1471">P1471</a></td><td>同一逻辑的 C++ 版，能全过</td></tr><tr><td><a href="../cpp/class112/ExtraQuestion.cpp">ExtraQuestion.cpp</a></td><td><a href="https://www.luogu.com.cn/problem/P1558">P1558</a></td><td>课上没讲的赠送题，位掩码</td></tr><tr><td><a href="../cpp/class112/tests.cpp">tests.cpp</a></td><td>全部</td><td><code>#define NO_MAIN</code> 后 include 全部，<code>all pass</code></td></tr></tbody></table>
 <hr>
-<span id="problem-code01_switch" aria-hidden="true"></span><h3 id="p1">一、一条通用公式：存什么、怎么合并、懒标记怎么变</h3>
+<h3 id="p1">一、一条通用公式：存什么、怎么合并、懒标记怎么变</h3>
 <p><strong>关键观察</strong>：本集六份代码的 <code>build/up/down/lazy</code> 骨架完全相同，差异全落在一两个数组上。把差异按上面三步摆出来，题就不需要"重新想一遍"。</p>
 <table><thead><tr><th>题</th><th>存了什么</th><th><code>up</code></th><th><code>lazy</code> 一次要改几个量</th></tr></thead><tbody><tr><td>Code01 开关</td><td>亮灯数 <code>light</code>、翻转标记 <code>rev</code></td><td><code>light = 左 + 右</code></td><td>1 个（<code>light</code>）+ 反转 <code>rev</code></td></tr><tr><td>Code02 贪婪大陆</td><td>左端点计数、右端点计数</td><td>各自相加</td><td><strong>无懒标记</strong>（只有单点加）</td></tr><tr><td>Code03 无聊的数列</td><td>差分数组的区间和 + 加法标记</td><td><code>sum = 左 + 右</code></td><td>1 个（<code>sum += v*n</code>）</td></tr><tr><td>Code05 平均数与方差</td><td><code>sum1</code>、<code>sum2</code>、加法标记</td><td>两个分别相加</td><td><strong>2 个</strong>（<code>sum2</code> 依赖旧 <code>sum1</code>）</td></tr><tr><td>附加 色板游戏</td><td>颜色位掩码、重置颜色、重置标记</td><td>`color = 左 \</td><td>右`</td><td>1 个（<code>color = 1&lt;&lt;v</code>）+ 标记</td></tr></tbody></table>
 <p><strong>关键一步</strong>：<code>lazy</code> 函数是对"一个标记影响多个量"这件事唯一的落点。凡是有 ≥2 个存量的题，<code>lazy</code> 里的<strong>赋值顺序</strong>就是唯一的坑（Code05 的 <code>sum2</code> 必须用旧 <code>sum1</code>）。凡是有"标记能不能叠加"的问题，就去想标记的代数结构：加法能叠加（<code>addv += v</code>），翻转能抵消（<code>rev ^= 1</code>），重置不能叠加（直接覆盖，但要把"有没有重置"单独记一个 bool）。</p>
@@ -44,7 +44,7 @@ a{color:var(--acc)}
 <ol><li>懒标记的<strong>语义必须唯一</strong>：<code>rev</code> 是"还欠一次翻转"，<code>addv</code> 是"每个数还差多少"，<code>update</code> 是"整段被重置成 <code>change[i]</code>"。混着用一定出错。</li><li><code>down(i, ln, rn)</code> 的两个长度是<strong>子节点各自的区间长</strong>（<code>mid-l+1</code>、<code>r-mid</code>），不是父区间长；<code>lazy</code> 里要用哪个长度取决于在哪调用。</li><li>命中整段时只调 <code>lazy</code>、<strong>不 <code>up</code></strong>；没命中才 <code>down → 递归 → up</code>。</li><li>单点更新的题（Code02）不要照抄 <code>down</code>，一次多余的下发就是一次错。</li></ol>
 <p><strong>自测</strong>：本节无独立程序；五种"信息组合"的实测分别在后面五节，<code>tests.cpp</code> 对每一题都配了数据生成 + 暴力 + 最大规模三档。</p>
 <p><strong>复杂度</strong>：所有题的树操作都是 O(log n)；差异只在常数（<code>lazy</code> 改几个量）。</p>
-<span id="problem-code02_bombs" aria-hidden="true"></span><h3 id="p2">二、Code01 开关：翻转标记 + 亮灯计数（洛谷 P3870）</h3>
+<h3 id="p2">二、Code01 开关：翻转标记 + 亮灯计数（洛谷 P3870）</h3>
 <p><strong>关键观察</strong>：区间翻转时，亮灯数从 <code>light</code> 变成 <code>len - light</code>——<strong>不需要知道每盏灯的开关状态</strong>，只要知道段长和亮灯数。而翻转这个动作自己可以"欠着"：欠一次和欠三次等价，欠两次等于没欠。所以标记是<strong>布尔</strong>的，叠加方式是<strong>取反</strong>，不是"置 true"。</p>
 <p><strong>关键一步</strong>：</p>
 <pre><code>static void lazy(int i, int n) {      // 把一次翻转作用到节点 i（区间长 n）
@@ -69,7 +69,7 @@ static void down(int i, int ln, int rn) {
 1 1 4</code></pre>
 <p>实跑输出 <code>3</code> / <code>2</code>（本次已运行）。第一问 <code>[1,3]</code> 全亮 → 3；再翻转 <code>[2,4]</code> 后灯是 <code>亮 灭 灭 亮</code> → 2。<code>tests.cpp</code> 用小数据随机 + 最大规模（n = m = 10⁵）两档对拍暴力。</p>
 <p><strong>复杂度</strong>：建树 O(n)，每次翻转/查询 O(log n)，总 O((n+m) log n)。</p>
-<span id="problem-code03_boringsequence" aria-hidden="true"></span><h3 id="p3">三、Code02 贪婪大陆：一个区间题，改成两种边界计数（洛谷 P2184）</h3>
+<h3 id="p3">三、Code02 贪婪大陆：一个区间题，改成两种边界计数（洛谷 P2184）</h3>
 <p><strong>关键观察</strong>：这道题根本不是"线段树维护区间"的题——每种雷是一个区间，查询 <code>[l,r]</code> 里有多少<strong>种</strong>雷。一个区间 <code>[a,b]</code> 与 <code>[l,r]</code> 有交 ⟺ <code>a ≤ r</code> 且 <code>b ≥ l</code>。所以：</p>
 <pre><code>答案 = (左端点 ≤ r 的雷数) - (右端点 &lt; l 的雷数)</code></pre>
 <p>每种雷只有一个左端点，数左端点天然不重不漏；减掉的那部分是"整个落在 <code>[l,r]</code> 左边、根本没碰到"的雷。<strong>一行公式把"有多少种"变成了两个单点计数</strong>，而单点计数只需要"单点加、区间求和"，连懒标记都不用。</p>
@@ -88,7 +88,7 @@ cout &lt;&lt; s - e &lt;&lt; '\n';</code></pre>
 2 5 6</code></pre>
 <p>实跑输出 <code>2</code> / <code>1</code>（本次已运行）：雷 A 盖 <code>[3,6]</code>、雷 B 盖 <code>[3,4]</code>；<code>[4,5]</code> 两种都有 → 2，<code>[5,6]</code> 只有 A → 1。<code>tests.cpp</code> 小数据随机 + 最大规模对拍。</p>
 <p><strong>复杂度</strong>：每次操作 O(log n)，总 O((n+m) log n)。</p>
-<span id="problem-code04_meanvariance1" aria-hidden="true"></span><h3 id="p4">四、Code03 无聊的数列：等差区间加 → 差分上的三段常量加（洛谷 P1438）</h3>
+<h3 id="p4">四、Code03 无聊的数列：等差区间加 → 差分上的三段常量加（洛谷 P1438）</h3>
 <p><strong>关键观察</strong>：区间加一个等差数列，<strong>在差分数组上看只是三个点/段上的常量加</strong>。设 <code>diff[i] = a[i] - a[i-1]</code>，对 <code>[l,r]</code> 加首项 <code>k</code>、公差 <code>d</code> 的等差（最后一项 <code>e = k + d*(r-l)</code>）：</p>
 <ul><li><code>diff[l] += k</code>（左边界突然多出 <code>k</code>）</li><li><code>diff[l+1 .. r] += d</code>（中间每步都多出一个 <code>d</code>）</li><li><code>diff[r+1] -= e</code>（右边界外突然少掉 <code>e</code>）</li></ul>
 <p>而 <code>a[p] = diff[1] + diff[2] + … + diff[p]</code>——<strong>单点查询变成前缀和查询</strong>。于是题变成"差分数组上区间加、前缀和查询"，正是 110 的模板。这就是 PPT 把 047（一维差分）列为前置的原因。</p>
@@ -122,7 +122,7 @@ if (jobr &lt; n)         add(jobr + 1, jobr + 1, -e, 1, n, 1);</code></pre>
 0.2373E-0002</code></pre>
 <p>实跑输出（本次已运行）：<code>测试StringTokenizer</code> / <code>输入 : </code> / <code>10.203</code> / <code>56.92</code> / <code>3.0888</code> / <code>40020</code> / <code>0.002373</code>。<code>tests.cpp</code> 里另有一组直接比对 <code>Kattio</code> 读数结果。</p>
 <p><strong>复杂度</strong>：O(输入字符数)。</p>
-<span id="problem-code04_doublestring" aria-hidden="true"></span><h3 id="p6">六、Code05 平均数与方差：和 + 平方和（洛谷 P1471）</h3>
+<h3 id="p6">六、Code05 平均数与方差：和 + 平方和（洛谷 P1471）</h3>
 <p><strong>关键观察</strong>：方差 <code>= E[x²] - (E[x])²</code>，所以只要维护 <code>sum1 = Σx</code> 和 <code>sum2 = Σx²</code>，平均数和方差都能从这两个量算出来。区间每个数 <code>+v</code> 时：</p>
 <pre><code>Σ(x+v)² = Σx² + 2v·Σx + v²·n</code></pre>
 <p>代入就是 <code>sum2 += 2*v*sum1 + v*v*n</code>。这就是"存两个量"的全部理由——只要能用新量表达旧量，<code>lazy</code> 就成立。</p>
@@ -144,7 +144,7 @@ if (jobr &lt; n)         add(jobr + 1, jobr + 1, -e, 1, n, 1);</code></pre>
 3 1 4</code></pre>
 <p>两个版本实跑输出都是 <code>2.5000</code> / <code>1.2500</code> / <code>4.5000</code> / <code>1.2500</code>（本次已运行）。<code>[1,2,3,4]</code> 平均 2.5、方差 <code>7.5 - 6.25 = 1.25</code>；整体 <code>+2</code> 后平均 4.5，<strong>方差仍是 1.25</strong>——"平移不改变方差"是这道题最好的自检手段，如果第二组方差变了，一定是 <code>lazy</code> 里的顺序或系数写错了。</p>
 <p><strong>复杂度</strong>：建树 O(n)，每次操作 O(log n)，总 O((n+m) log n)。</p>
-<span id="problem-extraquestion" aria-hidden="true"></span><h3 id="p7">七、附加题 色板游戏：30 种颜色压进一个 int（洛谷 P1558）</h3>
+<h3 id="p7">七、附加题 色板游戏：30 种颜色压进一个 int（洛谷 P1558）</h3>
 <p><strong>关键观察</strong>：<code>T ≤ 30</code>，颜色集合正好能塞进一个 32 位 <code>int</code> 的位掩码。于是"这段区间上有哪些颜色"就是一个整数，<code>up</code> 变成<strong>按位或</strong>（并集），查询得到掩码后数 1 的个数就是颜色种数。</p>
 <p><strong>关键一步</strong>：</p>
 <pre><code>static void up(int i)   { color[i] = color[i &lt;&lt; 1] | color[i &lt;&lt; 1 | 1]; }

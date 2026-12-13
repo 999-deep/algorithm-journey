@@ -23,7 +23,7 @@ th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
 th{background:#f8fafc}
 hr{border:0;border-top:1px solid var(--line);margin:20px 0}
 a{color:var(--acc)}
-</style></head><body><div class="w"><nav><a href="../路线.html#l107">← 学习路线</a> <a href="class106.html">← 上一集</a> <a href="class108.html">下一集 →</a></nav><div class="content">
+</style><link rel="stylesheet" href="../assets/katex/katex.min.css"></head><body><div class="w"><nav><a href="../路线.html#l107">← 学习路线</a> <a href="class106.html">← 上一集</a> <a href="class108.html">下一集 →</a></nav><div class="content">
 <h2>107【扩展】大厂面试中经常漫聊的有趣算法问题</h2>
 <blockquote><p>视频：<a href="https://www.bilibili.com/video/BV1bK421b789">算法讲解107（B站 · 左程云）</a></p></blockquote>
 <blockquote><p><strong>适用范围</strong>：B · 蓝桥 A 组省赛·国赛 / 研究生组 — 面试向杂题：蓄水池采样、海量数据找数、外部排序、热词 Top100、多线程词频、UUID 设计、囚徒生存问题</p></blockquote>
@@ -46,7 +46,7 @@ else if (randInt(i) &lt; size)             // 以 size/i 的概率「要」
 <p><strong>自测</strong>：<code>n = 41</code>、袋子 <code>m = 10</code>、跑 10000 次，理论入选率 <code>10/41 ≈ 0.2439</code>。本次已运行：1 号球 0.2492、2 号 0.2428、40 号 0.2413。这条能抓「前 size 个球霸占袋子」——那种错实现里 1 号球会接近 1.0。</p>
 <p><strong>复杂度</strong>：时间 <code>O(n)</code>（每个球 O(1) 决策），空间 <code>O(size)</code>。与 n 无关，这才是它能用在百亿级流上的原因。</p>
 <hr>
-<span id="problem-code01_reservoirsampling" aria-hidden="true"></span><h3 id="p2">二、内存受限类问题（纯聊）</h3>
+<h3 id="p2">二、内存受限类问题（纯聊）</h3>
 <p><strong>关键观察</strong>：背景固定为「32 位无符号整数、文件里 40 亿个」。<code>40 亿 &lt; 2^32 = 42.9 亿</code> 这个「小于」是所有解法的支点：位图/计数型方案只要覆盖 <code>2^32</code> 就够，且「每段计数 < 段长」的分段法必有空段。</p>
 <p>手的公式：<strong>候选值域长度 × 每值所需 bit ≤ 可用 bit</strong>，不够就「分段 → 只保留一段 → 重扫文件」。</p>
 <p><strong>关键一步</strong>：3KB 内存找一个缺失数（3KB = 3072 字节）分三遍：</p>
@@ -57,7 +57,7 @@ else if (randInt(i) &lt; size)             // 以 size/i 的概率「要」
 <p><strong>自测</strong>：建议自测（本集无判题，纯手推）。验算两处：<code>512 × 8,388,608 = 2^32</code>，所以总次数 40 亿必小于它；<code>16384 bit = 2KB</code>，仍小于 3KB。若把第三遍写成 <code>16384</code> 个 <code>int</code> 计数（64KB），就会超内存——这是最常见的算错。</p>
 <p><strong>复杂度</strong>：3KB 方案 3 遍全文件扫描、常数级空间；值域二分 32 遍扫描、O(1) 空间。都是「拿 I/O 换内存」。</p>
 <hr>
-<span id="problem-code07_prisonersescapegame" aria-hidden="true"></span><h3 id="p3">三、文件排序与热词 Top100（纯聊）</h3>
+<h3 id="p3">三、文件排序与热词 Top100（纯聊）</h3>
 <p><strong>关键观察</strong>：10GB 文件、每行一个 32 位无符号整数、内存只有 5GB。计数排序直接出局：<code>2^32</code> 个 4 字节计数器 = 16GB；位图只能去重，处理不了重复值。所以只能<strong>外部排序</strong>：分块排 + 多路归并。</p>
 <p><strong>关键一步</strong>：切 4 块 × 2.5GB 各自 <code>std::sort</code> 落盘，再 4 路归并——4 个读缓冲各 1GB + 1 个写缓冲 1GB = 5GB，缓冲配比要先把内存算清再切块，而不是切完发现放不下。</p>
 <p>热词（100 亿条/天、每词 ≤ 64 字节 ≈ 640GB/天）同样是「分」：按 <code>hash(word) % N</code> 分片，每片进内存统计、取片内 Top100；全局 Top100 必在「各片 Top100 的并集」里，最后只归并 <code>N × 100</code> 个候选。要「当天任意时刻可查」，就再叠一层：历史快照 + 内存里的实时哈希表 + 未合并的落盘小文件，查询时三部分各取 Top100 归并。</p>

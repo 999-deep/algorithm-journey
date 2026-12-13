@@ -23,7 +23,7 @@ th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
 th{background:#f8fafc}
 hr{border:0;border-top:1px solid var(--line);margin:20px 0}
 a{color:var(--acc)}
-</style></head><body><div class="w"><nav><a href="../路线.html#l114">← 学习路线</a> <a href="class113.html">← 上一集</a> <a href="class115.html">下一集 →</a></nav><div class="content">
+</style><link rel="stylesheet" href="../assets/katex/katex.min.css"></head><body><div class="w"><nav><a href="../路线.html#l114">← 学习路线</a> <a href="class113.html">← 上一集</a> <a href="class115.html">下一集 →</a></nav><div class="content">
 <h2>114【扩展】线段树专题5-开点线段树、区间最值和历史最值</h2>
 <blockquote><p>视频：<a href="https://www.bilibili.com/video/BV1HK421a75t">算法讲解114（B站 · 左程云）</a></p></blockquote>
 <blockquote><p><strong>适用范围</strong>：B · 蓝桥 A 组省赛·国赛 / 研究生组 — 树状数组、线段树、倍增 ST 表，A 组国赛用得上，机试基本不考</p></blockquote>
@@ -34,7 +34,7 @@ a{color:var(--acc)}
 <p><strong>文件索引</strong></p>
 <table><thead><tr><th>文件</th><th>原题</th><th>模式</th></tr></thead><tbody><tr><td><a href="../cpp/class114/Code01_DynamicSegmentTree.cpp">Code01_DynamicSegmentTree.cpp</a></td><td><a href="https://www.luogu.com.cn/problem/P2781">P2781 动态开点线段树</a></td><td>ACM</td></tr><tr><td><a href="../cpp/class114/Code02_CountIntervals.cpp">Code02_CountIntervals.cpp</a></td><td><a href="https://leetcode.cn/problems/count-integers-in-intervals/">LeetCode 2276 统计区间中的整数数目</a></td><td>LeetCode（类接口）</td></tr><tr><td><a href="../cpp/class114/Code03_SegmentTreeSetminQueryMaxSum1.cpp">Code03_SegmentTreeSetminQueryMaxSum1.cpp</a> / <a href="../cpp/class114/Code03_SegmentTreeSetminQueryMaxSum2.cpp">..2.cpp</a></td><td>课上题目 3 / <a href="https://acm.hdu.edu.cn/showproblem.php?pid=5306">HDU 5306 Gorgeous Sequence</a></td><td>对数器版 / ACM</td></tr><tr><td><a href="../cpp/class114/Code04_SegmentTreeAddSetminQueryMaxSum.cpp">Code04_SegmentTreeAddSetminQueryMaxSum.cpp</a></td><td>课上题目 4（无对应题号）</td><td>对数器版</td></tr><tr><td><a href="../cpp/class114/Code05_MaximumMinimumHistory1.cpp">Code05_MaximumMinimumHistory1.cpp</a> / <a href="../cpp/class114/Code05_MaximumMinimumHistory2.cpp">..2.cpp</a></td><td><a href="https://www.luogu.com.cn/problem/P6242">P6242 【模板】线段树 3</a></td><td>ACM；Java 直译版 / 原作者手写 C++ 版</td></tr><tr><td><a href="../cpp/class114/Code06_FakestPlayer1.cpp">Code06_FakestPlayer1.cpp</a> / <a href="../cpp/class114/Code06_FakestPlayer2.cpp">..2.cpp</a></td><td><a href="https://loj.ac/p/6565">LOJ #6565</a> / <a href="https://www.luogu.com.cn/problem/P10639">P10639 最假女选手</a></td><td>ACM；Java 直译版 / 原作者手写 C++ 版</td></tr><tr><td><a href="../cpp/class114/tests.cpp">tests.cpp</a></td><td>—</td><td><code>#define NO_MAIN</code> 后 include 全部 9 个，含独立暴力与两版交叉比对</td></tr></tbody></table>
 <hr>
-<span id="problem-code01_dynamicsegmenttree" aria-hidden="true"></span><h3 id="p1">一、开点线段树：不预先建满</h3>
+<h3 id="p1">一、开点线段树：不预先建满</h3>
 <p><strong>关键观察</strong>：题 1 的值域是 <code>1 ≤ n ≤ 10^9</code>，可操作次数只有 <code>m ≤ 10^3</code>。按老办法开 <code>4n</code> 个节点要 40 亿，建不起来——但<strong>真正会被碰到的区间只有 O(m log n) 个</strong>。开点线段树（动态开点）就是：一开始只有根节点（编号 1），只有「确定非要往某一边走」的时候，才 <code>left[i] = ++cnt</code> 现场申请一个编号。PPT 原话：「<strong>可以支持很大的范围，一开始不为每个范围都分配空间；当真的需要开辟左侧、右侧的空间时，再临时申请；父范围的空间编号 i，利用 cnt 自增给左右两侧申请的空间，记录在 left[i] 和 right[i] 里；除此之外和线段树再无区别</strong>」。</p>
 <p><strong>为什么按这几版演进</strong>：PPT 把适用范围说得很直白——「需要支持的范围很大，但实际操作数量并不大，此时用开点线段树试试，俗称<strong>莽一把</strong>，使用空间约等于：<strong>操作数量 × 树高 × 2</strong>」。它的劣势也在 PPT 里：「常数时间不好，相比其他方法还是比较浪费空间」「大多数情况下都可以被其他方式替代，比如离散化、有序表结构（平衡树）、堆结构等等」；真正不可替代的用法是<strong>线段树的合并与分裂</strong>（和树链剖分绑在一起，属于【挺难】）。所以本集只拿它打两枪：一道值域 1e9 的区间加，一道值域 1e9 的区间置 1 计数。</p>
 <p><strong>状态与不变量</strong>：<code>cnt</code> 是已分配的节点个数（编号 1..cnt），<code>left[i] == 0</code> 表示左孩子还没被申请过。不变量：<strong>没申请过的孩子，对应的那一段在原题里一定是「初始值」</strong>（题 1 是 0，题 2 是「没有 1」）。</p>
@@ -49,7 +49,7 @@ if (jobl &lt;= mid) {
 <p><strong>自测</strong>：见下面两题。</p>
 <p><strong>复杂度</strong>：单次操作 O(log n)，空间 O(m log n)（节点数 ≈ 操作数 × 树高 × 2）。相对地，普通线段树是 O(n) 时间建树 + O(4n) 空间。</p>
 <hr>
-<span id="problem-code02_countintervals" aria-hidden="true"></span><h3 id="p2">二、Code01：动态开点线段树（洛谷 P2781）</h3>
+<h3 id="p2">二、Code01：动态开点线段树（洛谷 P2781）</h3>
 <p><strong>关键观察</strong>：值域 <code>1 ≤ n ≤ 10^9</code>、操作 <code>1 ≤ m ≤ 10^3</code>，两种操作：区间加 <code>v</code>、查区间和。标准开点线段树 + 普通懒标记（<code>addv</code>），每个节点存 <code>sum</code>（区间和，<code>long long</code>）与 <code>addv</code>（待下发的加量）。</p>
 <p><strong>状态与不变量</strong>：<code>left_[]</code>/<code>right_[]</code> 是孩子编号，<code>0</code> 表示未申请；<code>sum[i]</code> 只统计已申请部分，未申请的段隐含全 0。<code>down</code> 只在 <code>addv[i] != 0</code> 时动作，并且<strong>先申请孩子再下发</strong>。</p>
 <p><strong>关键一步</strong>：</p>
@@ -75,7 +75,7 @@ static void down(int i, int ln, int rn) {
 <p>能抓到：<code>down</code> 里「先申请再 lazy」写反（会往 0 号节点写数据）；<code>sum</code> 用 int（大数据会错，本题不会，但移植到别的题会）。</p>
 <p><strong>复杂度</strong>：O(m log n) 时间，O(m log n) 空间。</p>
 <hr>
-<span id="problem-code03_segmenttreesetminquerymaxsum2" aria-hidden="true"></span><h3 id="p3">三、Code02：统计区间中的整数数目（LeetCode 2276）</h3>
+<h3 id="p3">三、Code02：统计区间中的整数数目（LeetCode 2276）</h3>
 <p><strong>关键观察</strong>：值域 <code>1 ~ 10^9</code>，<code>add(l, r)</code> 把区间置 1，<code>count()</code> 返回全局 1 的个数，总共 10^5 次调用。PPT 特意点出「<strong>本题特殊之处在于，无需建立懒更新机制</strong>」。两个原因：① 只有「置 1」没有「置 0」，一个位置一旦变成 1 就永远是 1；② 查询永远查整个范围，只需要根节点的 <code>sum</code>。</p>
 <p><strong>状态与不变量</strong>：<code>sum[i]</code> 表示这段里 1 的个数。不变量：<strong><code>sum[i] == r - l + 1</code> 等价于「这段已经全 1，以后不会再变」</strong>，于是它可以同时当剪枝条件和懒标记——不用另开 <code>lazy</code> 数组。</p>
 <p><strong>关键一步</strong>：</p>
@@ -136,7 +136,7 @@ static void down(int i) { lazy(i &lt;&lt; 1, maxv[i]); lazy(i &lt;&lt; 1 | 1, ma
 <p>能抓到：只维护 <code>maxv</code> 不维护 <code>sem</code>（<code>x</code> 卡在次大值和最大值之间时会整段错误地压平）；哨兵取值不匹配（换小值域数据就死循环）。</p>
 <p><strong>复杂度</strong>：势能分析给出<strong>总</strong> O((n + m) log n)，单次均摊 O(log n)；空间 O(n)。</p>
 <hr>
-<span id="problem-code04_segmenttreeaddsetminquerymaxsum" aria-hidden="true"></span><h3 id="p5">五、Code04：区间加 + 区间最值操作</h3>
+<h3 id="p5">五、Code04：区间加 + 区间最值操作</h3>
 <p><strong>关键观察</strong>：在上一题基础上加「区间加」。<code>add</code> 会让整段一起抬高，<code>chmin</code> 只削弱最大值那一批——两种修改的「作用对象」不同，所以懒标记必须拆成两个：<code>maxAdd</code>（最大值那一批要加的量）与 <code>otherAdd</code>（其他值要加的量）。为什么两个就够？因为段内的值只分「等于最大值」和「小于最大值」两类，任何一次操作都只可能对这两类分别产生一个统一增量。PPT 原话：「<strong>每个数字都增加的范围修改操作发生后，setMin 暴力执行的势能增加多少？增加幅度不超过 (log n) 平方规模，这个量很小</strong>」「<code>setMin</code> 的懒更新只会削弱最大值，需要实现 <code>setMinLazy</code> 函数；<code>add</code> 的懒更新会增加所有数字的值，需要实现 <code>addLazy</code> 函数」，并给了个代码层小优化：「可以只实现一个 <code>lazy</code> 函数，设计<strong>最大值增加幅度、其他值增加幅度</strong>两个入参即可」——C++ 版就是后者。</p>
 <p><strong>状态与不变量</strong>：<code>maxv</code>、<code>cnt</code>、<code>sem</code>、<code>sum</code> 同上一题；再加 <code>maxAdd</code>、<code>otherAdd</code>。不变量：<code>maxAdd[i]</code> 只作用于「当前最大值那一批」，<code>otherAdd[i]</code> 作用于其余；<code>sem</code> 收到 <code>otherAdd</code> 时要跟着加，而收到 <code>maxAdd</code> 时<strong>不加</strong>（次大值不属于最大值那一批）。</p>
 <p><strong>关键一步</strong>：<code>down</code> 里判断「孩子的最大值是不是父亲懒更新之前的那一批」，<strong>必须比较两个孩子的 <code>maxv</code>，不能读父亲的 <code>maxv</code></strong>：</p>
@@ -153,7 +153,7 @@ static void down(int i) { lazy(i &lt;&lt; 1, maxv[i]); lazy(i &lt;&lt; 1 | 1, ma
 <p><strong>自测</strong>：本题 <code>main</code> 是内置对数器（<code>n = 2000</code>、值域 ±5000、1e6 次随机操作），跑起来只输出两行（见文末记录，1.29 s）。真正能抓错的是 <code>tests.cpp</code> 里的 <code>[ok] Code04 small</code> 与 <code>[ok] Code04 n=500000</code> 两组：小数据抓 <code>down</code> 里 <code>tmp</code> 写错，大数据抓 64 位溢出。</p>
 <p><strong>复杂度</strong>：加了 <code>add</code> 之后均摊 O((n + m) log² n)（PPT 的「(log n) 平方」），空间 O(n)。</p>
 <hr>
-<span id="problem-code05_maximumminimumhistory1" aria-hidden="true"></span><h3 id="p6">六、Code05：区间最值和历史最值（洛谷 P6242）</h3>
+<h3 id="p6">六、Code05：区间最值和历史最值（洛谷 P6242）</h3>
 <p><strong>关键观察</strong>：操作是「区间加 / 区间 chmin / 求和 / 求最大值 / 求<strong>历史</strong>最大值」，其中历史最大值指「每个位置在<strong>所有时刻</strong>取过的最大值」。前四个量在 Code04 里都有了，历史最大值要在懒标记里再带一层：<code>maxHistory</code>（区间历史最大）、<code>maxAddTop</code>（最大值那批「增量」的历史最大前缀和）、<code>otherAddTop</code>（其他值那批增量同）。直观理解：一个位置的历史最大 = 它被施加过的所有增量的<strong>最大前缀和</strong>——所以「历史最值」本质是在懒标记上加一个「前缀和的历史最大」。</p>
 <p><strong>为什么按这几版演进</strong>：1 号是 Java 直译版，自带 <code>FastReader</code>（byte 缓冲、<code>nextInt</code> 支持负数），适合大输入；2 号是原 <code>.java</code> 文件里<strong>被整段注释掉的作者手写 C++ 版</strong>，启用后按本仓库惯例套了同名 struct，用 <code>cin/cout</code> 读入。两版逻辑完全一致，<code>tests.cpp</code> 里逐操作交叉比对（<code>[ok] Code05 cross</code>）。留着 2 号的价值是：能看到作者自己写 C++ 时的命名与风格，且它证明「两套独立实现给出同一答案」。</p>
 <p><strong>状态与不变量</strong>：<code>sum</code>、<code>maxv</code>、<code>cnt</code>、<code>sem</code>、<code>maxHistory</code> + 四个标记 <code>maxAdd</code>、<code>otherAdd</code>、<code>maxAddTop</code>、<code>otherAddTop</code>。不变量：<code>maxHistory[i] &gt;= maxv[i]</code>，且历史量只在懒更新里「被推高」，从不回退。</p>
@@ -188,7 +188,7 @@ static void down(int i) { lazy(i &lt;&lt; 1, maxv[i]); lazy(i &lt;&lt; 1 | 1, ma
 <p>能抓到：<code>lazy</code> 里历史量在当前量之后更新（<code>5 1 4</code> 会输出 5 而不是 6）；四个标记漏清一个（后续操作会重复叠加）。<strong>交叉验证</strong>：<code>Code05_MaximumMinimumHistory2</code>（作者手写 C++ 版）对同一输入输出逐行相同（本次已运行）。</p>
 <p><strong>复杂度</strong>：均摊 O((n + m) log² n)，空间 O(n)。</p>
 <hr>
-<span id="problem-code06_fakestplayer1" aria-hidden="true"></span><h3 id="p7">七、Code06：最假女选手（LOJ #6565 / 洛谷 P10639）</h3>
+<h3 id="p7">七、Code06：最假女选手（LOJ #6565 / 洛谷 P10639）</h3>
 <p><strong>关键观察</strong>：这是「区间加 + <code>chmax</code> + <code>chmin</code> + 求和 + 求最大 + 求最小」六合一，<code>n, m ≤ 5 × 10^5</code>。<code>chmin</code> 要最大侧三件套（<code>maxv</code>、<code>cntMax</code>、<code>sem</code>），<code>chmax</code> 要<strong>最小侧</strong>三件套（<code>minv</code>、<code>cntMin</code>、<code>sim</code>），两边各一套剪枝；区间加用<strong>一个</strong> <code>addTag</code> 就够。PPT 里没有这道题（课上没讲），它是同一模型的加长版：源码注释说「如果理解了题目5，完全可以看懂如下代码」。</p>
 <p><strong>为什么按这几版演进</strong>：1 号是 Java 直译（<code>max</code>/<code>min</code> 撞名 → <code>maxv</code>/<code>minv</code>，<code>INF = 1000000001</code>），2 号是注释掉的作者手写 C++ 版启用（<code>cin/cout</code>、<code>using ll = long long</code>）。同样由 <code>tests.cpp</code> 的 <code>[ok] Code06 cross</code> 交叉比对。</p>
 <p><strong>状态与不变量</strong>：<code>sum</code>（<code>long long</code>）、<code>maxv/cntMax/sem</code>、<code>minv/cntMin/sim</code>、<code>addTag</code>。不变量：<code>sem &lt; maxv</code>、<code>sim &gt; minv</code>；<code>minv &lt;= maxv</code>，只有当 <code>minv == maxv</code>（段内全相等）时两侧才共用同一批元素。</p>
@@ -225,7 +225,7 @@ if (minv[i &lt;&lt; 1] &lt; minv[i]) lazySetMax(i &lt;&lt; 1, minv[i]);
 <table><thead><tr><th>点</th><th>说明</th></tr></thead><tbody><tr><td>成员与方法同名</td><td>Java 原版字段叫 <code>max</code>/<code>min</code>/<code>add</code>/<code>left</code>/<code>right</code>，和同名方法冲突，<code>max</code>/<code>min</code> 还撞 <code>std::max</code>；C++ 版改 <code>maxv</code>/<code>minv</code>/<code>addv</code>/<code>left_</code>/<code>right_</code>，逻辑不变</td></tr><tr><td><code>long</code> 的宽度</td><td><strong>Windows 上 <code>long</code> 是 32 位</strong>，Java 的 <code>long</code> 必须换 <code>long long</code>，<code>Long.MIN_VALUE</code> → <code>LLONG_MIN</code>（<code>LLONG_MAX</code> 同理）</td></tr><tr><td>静态数组</td><td><code>static int[] a = new int[MAXN &lt;&lt; 2]</code> → struct 里 <code>inline static int a[MAXN &lt;&lt; 2]</code>；<code>static const int MAXN = 500001</code> 可直接当数组维度</td></tr><tr><td>构造器 vs 显式复位</td><td>LeetCode 那种「每次 new 一个对象」的写法在 C++ 里没有构造器帮忙清数组：Code01 提供 <code>clear()</code>，Code02 要手工把 <code>cnt</code> 复位成 1，对拍时每组都要做</td></tr><tr><td>输入效率</td><td>Java 手写 <code>FastReader</code>（byte 缓冲 + <code>nextInt</code> 支持负数）→ C++ <code>ios::sync_with_stdio(false); cin.tie(nullptr);</code> 或 <code>scanf</code>；HDU 版 <code>build</code> 直接从流里读叶子以省内存</td></tr><tr><td>对数器</td><td>Java <code>Math.random()</code> → C++ <code>mt19937_64</code> + 固定种子（本仓库固定 20251211），保证失败可复现</td></tr><tr><td>编译</td><td>需 C++17（<code>inline static</code> 成员 + <code>LLONG_MIN</code>），统一 <code>-std=c++17 -O2 -Wall</code></td></tr></tbody></table>
 <details>
 <summary>编译、自测与验证记录（点开）</summary>
-<p>编译环境：<code>..\toolchain\w64devkit\bin\g++.exe</code>（GCC 16.2），<code>-std=c++17 -O2 -Wall</code>，<code>$env:TMP=&quot;$PWD\tmpdir\tmp&quot;</code>。</p>
+<p>编译环境：<code>..\toolchain\w64devkit\bin\g++.exe</code>（GCC 16.2），<code>-std=c++17 -O2 -Wall</code>，<code><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">e</span><span class="mord mathnormal">n</span><span class="mord mathnormal" style="margin-right:0.03588em;">v</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">:</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.13889em;">TMP</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord">&quot;</span></span></span></span>PWD\tmpdir\tmp&quot;</code>。</p>
 <p>9 个实现文件逐个编译，退出码均 0，无任何 warning：</p>
 <pre><code>BUILD Code01_DynamicSegmentTree exit=0
 BUILD Code02_CountIntervals exit=0
