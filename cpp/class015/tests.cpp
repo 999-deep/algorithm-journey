@@ -1,4 +1,4 @@
-// tests.cpp —— 第 015 集【入门】栈的入门题目-最小栈
+﻿// tests.cpp —— 第 015 集【入门】栈的入门题目-最小栈
 // 对拍：MinStack1 / MinStack2 vs 暴力栈（getMin 全扫）
 // 边界：MinStack2 撑满 MAXN 个元素
 #define NO_MAIN
