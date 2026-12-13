@@ -1,4 +1,4 @@
-// 节点池实测：P1975（Code06_LineUp1.cpp）
+﻿// 节点池实测：P1975（Code06_LineUp1.cpp）
 // 编译：g++ -std=c++17 -O2 -Wall -Wextra -Wno-unused-function -o pool1975.exe pool1975.cpp
 
 #include <cstdio>
