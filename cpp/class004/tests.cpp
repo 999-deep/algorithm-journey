@@ -1,4 +1,4 @@
-// class004 对拍与边界测试：选择 / 冒泡 / 插入排序
+﻿// class004 对拍与边界测试：选择 / 冒泡 / 插入排序
 // 编译：g++ -std=c++17 -O2 -Wall tests.cpp -o tests
 #define NO_MAIN
 #include "SelectBubbleInsert.cpp"
