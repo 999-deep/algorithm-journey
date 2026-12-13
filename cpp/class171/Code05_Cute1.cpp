@@ -1,4 +1,4 @@
-// 德丽莎世界第一可爱 —— Java 版直译
+﻿// 德丽莎世界第一可爱 —— Java 版直译
 // Java 源：zuo-src/algorithm-journey-main/src/class171/Code05_Cute1.java
 // 题目：n 只怪兽，每只有 a,b,c,d 四个能力值，打败的收益 v。可以任意顺序打，
 //       每次打的四维都不得小于上一只。求最大收益（至少要打一只，收益可能全为负）。
