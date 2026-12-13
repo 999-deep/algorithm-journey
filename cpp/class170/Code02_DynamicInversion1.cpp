@@ -1,4 +1,4 @@
-// 动态逆序对，对应 Code02_DynamicInversion1.java（老师 Java 原始写法）
+﻿// 动态逆序对，对应 Code02_DynamicInversion1.java（老师 Java 原始写法）
 // 给定一个长度为n的排列，1~n所有数字都出现一次
 // 如果，前面的数 > 后面的数，那么这两个数就组成一个逆序对
 // 给定一个长度为m的数组，表示依次删除的数字
