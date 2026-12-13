@@ -1,0 +1,233 @@
+﻿// ============================================================
+// 第 204 集【挺难】LCT 动态树  ·  Code03_QTREE7_2
+// 题目：QTREE7 - Query on a tree VII · 洛谷 SP16580 / SPOJ QTREE7
+//   与 Code03_QTREE7_1 同一份算法，本文件是原作者在 java 里
+//   以注释形式给出的 C++ 版本，去注释后整理成合法代码（全局数组写法）。
+//   java 版的 TreeMap 计数在这里就是 multiset。
+// 题目链接：https://www.luogu.com.cn/problem/SP16580
+//           https://www.spoj.com/problems/QTREE7/
+// 原文件  ：src/class204/Code03_QTREE7_2.java
+// 编译    ：g++ -std=c++17 -O2 -Wall Code03_QTREE7_2.cpp -o Code03_2
+// 注意    ：dfs 递归深度 = 树高，链状数据约 1e5 层，本机测试用小 n。
+// ============================================================
+#include <bits/stdc++.h>
+using namespace std;
+
+const int MAXN = 200001;
+const int INF = 1000000001;
+int n, q;
+
+int color[MAXN];
+int weight[MAXN];
+
+int head[MAXN];
+int nxt[MAXN];
+int to[MAXN];
+int cntg;
+
+int fa[MAXN];
+int ls[MAXN];
+int rs[MAXN];
+
+int parent[MAXN];
+int val[MAXN];
+multiset<int> vir[MAXN];
+int maxv[MAXN];
+
+void addEdge(int u, int v) {
+    nxt[++cntg] = head[u];
+    to[cntg] = v;
+    head[u] = cntg;
+}
+
+int getmax(int x) {
+    if (vir[x].empty()) {
+        return -INF;
+    }
+    return *vir[x].rbegin();
+}
+
+void up(int x) {
+    maxv[x] = max(val[x], max(getmax(x), max(maxv[ls[x]], maxv[rs[x]])));
+}
+
+bool isroot(int x) {
+    return ls[fa[x]] != x && rs[fa[x]] != x;
+}
+
+int lr(int x) {
+    return ls[fa[x]] == x ? 0 : 1;
+}
+
+void rotate(int x) {
+    int f = fa[x], g = fa[f];
+    if (lr(x) == 0) {
+        ls[f] = rs[x];
+        if (ls[f] != 0) {
+            fa[ls[f]] = f;
+        }
+        rs[x] = f;
+    } else {
+        rs[f] = ls[x];
+        if (rs[f] != 0) {
+            fa[rs[f]] = f;
+        }
+        ls[x] = f;
+    }
+    if (!isroot(f)) {
+        if (lr(f) == 0) {
+            ls[g] = x;
+        } else {
+            rs[g] = x;
+        }
+    }
+    fa[f] = x;
+    fa[x] = g;
+    up(f);
+    up(x);
+}
+
+void splay(int x) {
+    while (!isroot(x)) {
+        int f = fa[x];
+        if (!isroot(f)) {
+            if (lr(x) == lr(f)) {
+                rotate(f);
+            } else {
+                rotate(x);
+            }
+        }
+        rotate(x);
+    }
+    up(x);
+}
+
+void access(int x) {
+    for (int y = 0; x != 0; y = x, x = fa[x]) {
+        splay(x);
+        if (rs[x] != 0) {
+            vir[x].insert(maxv[rs[x]]);
+        }
+        if (y != 0) {
+            vir[x].erase(vir[x].find(maxv[y]));
+        }
+        rs[x] = y;
+        up(x);
+    }
+}
+
+int findroot(int x) {
+    access(x);
+    splay(x);
+    while (ls[x] != 0) {
+        x = ls[x];
+    }
+    splay(x);
+    return x;
+}
+
+void link(int x, int f) {
+    if (f == 0) {
+        return;
+    }
+    access(f);
+    splay(f);
+    splay(x);
+    fa[x] = f;
+    vir[f].insert(maxv[x]);
+    up(f);
+}
+
+void cut(int x, int f) {
+    access(x);
+    splay(x);
+    if (f != 0) {
+        int left = ls[x];
+        fa[left] = 0;
+        ls[x] = 0;
+        up(x);
+    }
+}
+
+int query(int x) {
+    int xs = val[x] != -INF ? x : x + n;
+    int ys = findroot(xs);
+    return val[ys] != -INF ? maxv[ys] : maxv[rs[ys]];
+}
+
+void reverseColor(int x) {
+    int pre = val[x] != -INF ? x : x + n;
+    int cur = pre <= n ? pre + n : pre - n;
+    cut(pre, parent[pre]);
+    val[cur] = val[pre];
+    val[pre] = -INF;
+    link(cur, parent[cur]);
+}
+
+void updateValue(int x, int w) {
+    int cur = val[x] != -INF ? x : x + n;
+    access(cur);
+    splay(cur);
+    val[cur] = w;
+    up(cur);
+}
+
+void dfs(int u, int f) {
+    if (f != 0) {
+        parent[u] = f;
+        parent[u + n] = f + n;
+    }
+    for (int e = head[u]; e != 0; e = nxt[e]) {
+        int v = to[e];
+        if (v != f) {
+            dfs(v, u);
+            int cur = color[v] == 0 ? v : v + n;
+            link(cur, parent[cur]);
+        }
+    }
+}
+
+void prepare() {
+    maxv[0] = -INF;
+    for (int i = 1; i <= n; i++) {
+        if (color[i] == 0) {
+            val[i] = maxv[i] = weight[i];
+            val[i + n] = maxv[i + n] = -INF;
+        } else {
+            val[i] = maxv[i] = -INF;
+            val[i + n] = maxv[i + n] = weight[i];
+        }
+    }
+    dfs(1, 0);
+}
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    cin >> n;
+    for (int i = 1, u, v; i < n; i++) {
+        cin >> u >> v;
+        addEdge(u, v);
+        addEdge(v, u);
+    }
+    for (int i = 1; i <= n; i++) {
+        cin >> color[i];
+    }
+    for (int i = 1; i <= n; i++) {
+        cin >> weight[i];
+    }
+    prepare();
+    cin >> q;
+    for (int i = 1, op, x, w; i <= q; i++) {
+        cin >> op >> x;
+        if (op == 0) {
+            cout << query(x) << "\n";
+        } else if (op == 1) {
+            reverseColor(x);
+        } else {
+            cin >> w;
+            updateValue(x, w);
+        }
+    }
+    return 0;
+}

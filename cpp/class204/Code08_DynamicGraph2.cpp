@@ -1,0 +1,254 @@
+﻿// ============================================================
+// 第 204 集【挺难】LCT 动态树  ·  Code08_DynamicGraph2
+// 题目：动态图 · 洛谷 P5489（强制在线）
+//   与 Code08_DynamicGraph1 同一份算法，本文件是原作者在 java 里
+//   以注释形式给出的 C++ 版本，去注释后整理成合法代码（全局数组写法）。
+// 题目链接：https://www.luogu.com.cn/problem/P5489
+// 原文件  ：src/class204/Code08_DynamicGraph2.java
+// 编译    ：g++ -std=c++17 -O2 -Wall Code08_DynamicGraph2.cpp -o Code08_2
+// 注意    ：inOrder 是递归，路径长时递归较深，与原 java 一致。
+// ============================================================
+#include <bits/stdc++.h>
+using namespace std;
+
+const int MAXN = 100001;
+const int MAXT = 400001;
+int n, q;
+
+int father[MAXN];
+
+int fa[MAXT];
+int ls[MAXT];
+int rs[MAXT];
+bool rev[MAXT];
+int sta[MAXT];
+
+int cnt;
+
+int val[MAXT];
+int sum[MAXT];
+bool zeroTag[MAXT];
+
+int road[MAXT];
+int roadLen;
+
+int find(int x) {
+    if (father[x] != x) {
+        father[x] = find(father[x]);
+    }
+    return father[x];
+}
+
+void up(int x) {
+    sum[x] = sum[ls[x]] + sum[rs[x]] + val[x];
+}
+
+bool isroot(int x) {
+    return ls[fa[x]] != x && rs[fa[x]] != x;
+}
+
+int lr(int x) {
+    return ls[fa[x]] == x ? 0 : 1;
+}
+
+void reverse(int x) {
+    if (x != 0) {
+        swap(ls[x], rs[x]);
+        rev[x] = !rev[x];
+    }
+}
+
+void setZero(int x) {
+    if (x != 0) {
+        val[x] = 0;
+        sum[x] = 0;
+        zeroTag[x] = true;
+    }
+}
+
+void down(int x) {
+    if (rev[x]) {
+        reverse(ls[x]);
+        reverse(rs[x]);
+        rev[x] = false;
+    }
+    if (zeroTag[x]) {
+        setZero(ls[x]);
+        setZero(rs[x]);
+        zeroTag[x] = false;
+    }
+}
+
+void rotate(int x) {
+    int f = fa[x], g = fa[f];
+    if (lr(x) == 0) {
+        ls[f] = rs[x];
+        if (ls[f] != 0) {
+            fa[ls[f]] = f;
+        }
+        rs[x] = f;
+    } else {
+        rs[f] = ls[x];
+        if (rs[f] != 0) {
+            fa[rs[f]] = f;
+        }
+        ls[x] = f;
+    }
+    if (!isroot(f)) {
+        if (lr(f) == 0) {
+            ls[g] = x;
+        } else {
+            rs[g] = x;
+        }
+    }
+    fa[f] = x;
+    fa[x] = g;
+    up(f);
+    up(x);
+}
+
+void splay(int x) {
+    int size = 0;
+    sta[++size] = x;
+    for (int y = x; !isroot(y); y = fa[y]) {
+        sta[++size] = fa[y];
+    }
+    while (size != 0) {
+        down(sta[size--]);
+    }
+    while (!isroot(x)) {
+        int f = fa[x];
+        if (!isroot(f)) {
+            if (lr(x) == lr(f)) {
+                rotate(f);
+            } else {
+                rotate(x);
+            }
+        }
+        rotate(x);
+    }
+    up(x);
+}
+
+void access(int x) {
+    for (int y = 0; x != 0; y = x, x = fa[x]) {
+        splay(x);
+        rs[x] = y;
+        up(x);
+    }
+}
+
+void makeroot(int x) {
+    access(x);
+    splay(x);
+    reverse(x);
+}
+
+void split(int x, int y) {
+    makeroot(x);
+    access(y);
+    splay(y);
+}
+
+void link(int x, int y) {
+    makeroot(x);
+    fa[x] = y;
+}
+
+void cut(int x, int y) {
+    split(x, y);
+    fa[x] = 0;
+    ls[y] = 0;
+    up(y);
+}
+
+void inOrder(int x) {
+    if (x != 0) {
+        down(x);
+        inOrder(ls[x]);
+        road[++roadLen] = x;
+        inOrder(rs[x]);
+    }
+}
+
+void addEdge(int x, int y) {
+    int fx = find(x);
+    int fy = find(y);
+    if (fx != fy) {
+        father[fy] = fx;
+        int edge = ++cnt;
+        val[edge] = 1;
+        sum[edge] = 1;
+        link(x, edge);
+        link(y, edge);
+        link(x + n, y + n);
+    } else {
+        split(x, y);
+        setZero(y);
+        x = x + n;
+        y = y + n;
+        split(x, y);
+        if (sum[y] > 2) {
+            roadLen = 0;
+            inOrder(y);
+            for (int i = 2; i <= roadLen; i++) {
+                cut(road[i - 1], road[i]);
+            }
+            int square = ++cnt;
+            for (int i = 1; i <= roadLen; i++) {
+                link(road[i], square);
+            }
+        }
+    }
+}
+
+int queryCute(int x, int y) {
+    if (find(x) != find(y)) {
+        return -1;
+    }
+    split(x, y);
+    return sum[y];
+}
+
+int queryCutv(int x, int y) {
+    if (find(x) != find(y)) {
+        return -1;
+    }
+    x = x + n;
+    y = y + n;
+    split(x, y);
+    return sum[y];
+}
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    cin >> n >> q;
+    cnt = n << 1;
+    for (int i = 1; i <= n; i++) {
+        father[i] = i;
+        val[i + n] = 1;
+        sum[i + n] = 1;
+    }
+    for (int i = 1, lastAns = 0, curAns, op, x, y; i <= q; i++) {
+        cin >> op;
+        cin >> x;
+        cin >> y;
+        x ^= lastAns;
+        y ^= lastAns;
+        if (op == 1) {
+            addEdge(x, y);
+        } else {
+            if (op == 2) {
+                curAns = queryCute(x, y);
+            } else {
+                curAns = queryCutv(x, y);
+            }
+            cout << curAns << "\n";
+            if (curAns != -1) {
+                lastAns = curAns;
+            }
+        }
+    }
+    return 0;
+}
