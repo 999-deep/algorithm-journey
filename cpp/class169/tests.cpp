@@ -253,7 +253,9 @@ static std::vector<Case> genNetwork(std::mt19937& rng, int cnt) {
 		std::vector<std::vector<int>> g(n + 1);
 		std::vector<int> dep(n + 1, 0), fa(n + 1, 0);
 		std::ostringstream in;
-		in << n << '\n';
+		int m = 2 * n + (int) (rng() % 4);
+		// 题面输入：第一行 n m，再 n-1 条边，再 m 条操作
+		in << n << ' ' << m << '\n';
 		for (int i = 2; i <= n; i++) {
 			int f = (int) (rng() % (unsigned) (i - 1)) + 1;
 			fa[i] = f;
@@ -262,8 +264,6 @@ static std::vector<Case> genNetwork(std::mt19937& rng, int cnt) {
 			g[i].push_back(f);
 			in << f << ' ' << i << '\n';
 		}
-		int m = 2 * n + (int) (rng() % 4);
-		in << m << '\n';
 		struct Req {
 			int x, y, v;
 		};
@@ -321,19 +321,24 @@ static std::vector<Case> genFruit(std::mt19937& rng, int cnt) {
 		int n = dN(rng);
 		std::vector<std::vector<int>> g(n + 1);
 		std::ostringstream in;
-		in << n << '\n';
+		int p = (int) (rng() % 5) + 1;
+		// 题面输入：第一行 n p q，再 n-1 条边，再 p 个盘子，再 q 个水果（这里 q 固定为 1）
+		in << n << ' ' << p << ' ' << 1 << '\n';
 		for (int i = 2; i <= n; i++) {
 			int f = (int) (rng() % (unsigned) (i - 1)) + 1;
 			g[f].push_back(i);
 			g[i].push_back(f);
 			in << f << ' ' << i << '\n';
 		}
-		int p = (int) (rng() % 5) + 1;
-		in << p << '\n';
 		std::vector<int> pa(p), pb(p), pc(p);
 		for (int i = 0; i < p; i++) {
 			pa[i] = (int) (rng() % (unsigned) n) + 1;
 			pb[i] = (int) (rng() % (unsigned) n) + 1;
+			// 原题盘子端点不同；端点相同时「路径恰好是一个点」不会退化成 dfn 平面上的矩形，
+			// 整体二分的标准做法（含 java 原版）不覆盖这种输入，这里对齐数据范围不生成
+			while (pb[i] == pa[i] && n > 1) {
+				pb[i] = (int) (rng() % (unsigned) n) + 1;
+			}
 			pc[i] = dW(rng);
 			in << pa[i] << ' ' << pb[i] << ' ' << pc[i] << '\n';
 		}
@@ -360,7 +365,7 @@ static std::vector<Case> genFruit(std::mt19937& rng, int cnt) {
 		}
 		std::sort(inside.begin(), inside.end());
 		int k = (int) (rng() % (unsigned) inside.size()) + 1;
-		in << "1\n" << u << ' ' << v << ' ' << k << '\n';
+		in << u << ' ' << v << ' ' << k << '\n';
 		std::ostringstream out;
 		out << inside[k - 1] << '\n';
 		cs.push_back({in.str(), out.str()});
@@ -566,12 +571,11 @@ static std::string bigRankings(int n, int m) {
 static std::string bigNetwork(int n, int m) {
 	std::mt19937 rng(20250603);
 	std::ostringstream in;
-	in << n << '\n';
+	in << n << ' ' << m << '\n';
 	for (int i = 2; i <= n; i++) {
 		int f = (int) (rng() % (unsigned) (i - 1)) + 1;
 		in << f << ' ' << i << '\n';
 	}
-	in << m << '\n';
 	int made = 0;
 	std::vector<int> starts;
 	for (int k = 0; k < m; k++) {
@@ -594,16 +598,18 @@ static std::string bigNetwork(int n, int m) {
 static std::string bigFruit(int n, int p, int q) {
 	std::mt19937 rng(20250604);
 	std::ostringstream in;
-	in << n << '\n';
+	in << n << ' ' << p << ' ' << q << '\n';
 	for (int i = 2; i <= n; i++) {
 		int f = (int) (rng() % (unsigned) (i - 1)) + 1;
 		in << f << ' ' << i << '\n';
 	}
-	in << p << '\n';
 	for (int i = 0; i < p; i++) {
-		in << (int) (rng() % (unsigned) n) + 1 << ' ' << (int) (rng() % (unsigned) n) + 1 << ' ' << (int) (rng() % 1000000000) << '\n';
+		int a = (int) (rng() % (unsigned) n) + 1, b = (int) (rng() % (unsigned) n) + 1;
+		while (b == a && n > 1) {
+			b = (int) (rng() % (unsigned) n) + 1;
+		}
+		in << a << ' ' << b << ' ' << (int) (rng() % 1000000000) << '\n';
 	}
-	in << q << '\n';
 	for (int i = 0; i < q; i++) {
 		in << (int) (rng() % (unsigned) n) + 1 << ' ' << (int) (rng() % (unsigned) n) + 1 << ' ' << 1 << '\n';
 	}

@@ -25,152 +25,170 @@ hr{border:0;border-top:1px solid var(--line);margin:20px 0}
 a{color:var(--acc)}
 </style></head><body><div class="w"><nav><a href="../路线.html#l038">← 学习路线</a> <a href="class037.html">← 上一集</a> <a href="class039.html">下一集 →</a></nav><div class="content">
 <h2>038【必备】常见经典递归过程解析</h2>
+<blockquote><p>视频：<a href="https://www.bilibili.com/video/BV19m4y1n7mo">算法讲解038（B站 · 左程云）</a></p></blockquote>
 <blockquote><p><strong>适用范围</strong>：A · 考研机试 / 蓝桥 B 组省赛 — 语言、链表、栈队列、二叉树、排序、位运算、递归、前缀和一类的基础课，机试和蓝桥 B 组都直接考</p></blockquote>
-<p>这一集是「递归」这一个工具在七种不同形状上的手感训练。PPT 开篇就把它们分成两类：<strong>带路径的递归</strong> 和 <strong>不带路径的递归</strong>，并且给了一句很关键的话——「任何递归都是 dfs，非常灵活，回溯这个术语并不重要」。</p>
-<p>七道题按形状可以这样排：</p>
-<ul><li><strong>枚举型（带路径）</strong>：全部子序列 → 全部组合 → 全排列 → 去重全排列。四道题是同一个骨架的四种约束：<strong>每层做一次决定，决定沿着 <code>path</code> 往下传，走到叶子收答案</strong>；约束（重复元素）只是改变了「这一层允许做哪些决定」。</li><li><strong>结构型（不带路径，只在栈/柱子上动手）</strong>：递归逆序栈 → 递归排序栈 → 汉诺塔。它们的共同点是递归函数<strong>把中间结果暂存在递归栈帧里</strong>（<code>int num = pop(); ...; push(num)</code>），不额外开容器。</li></ul>
-<p>PPT 给的时间复杂度：题目 1、2 是 <code>O(2^n * n)</code>，题目 3、4 是 <code>O(n! * n)</code>，题目 5、6 是 <code>O(n^2)</code>，题目 7 是 <code>O(2^n)</code>。本文每一节都会把这些复杂度对上号。</p>
-<h3>文件索引</h3>
-<table><thead><tr><th>题目</th><th>平台/题号</th><th>C++ 文件</th><th>输入输出</th></tr></thead><tbody><tr><td>字符串的全部子序列（去重）</td><td>牛客 <code>92e6247998294f2c933906fdedbc6e6a</code></td><td><a href="../source.html?file=cpp/class038/Code01_Subsequences.cpp">Code01_Subsequences.cpp</a></td><td>接口：<code>generatePermutation1/2(string)</code> 返回 <code>vector&lt;string&gt;</code>；本地 main 读一行字符串</td></tr><tr><td>子集 II（含重复元素的组合）</td><td>LeetCode 90</td><td><a href="../source.html?file=cpp/class038/Code02_Combinations.cpp">Code02_Combinations.cpp</a></td><td>接口：<code>subsetsWithDup(vector&lt;int&gt;&amp;)</code>；本地 main 读 <code>n</code> + 数组</td></tr><tr><td>全排列</td><td>LeetCode 46</td><td><a href="../source.html?file=cpp/class038/Code03_Permutations.cpp">Code03_Permutations.cpp</a></td><td>接口：<code>permute(vector&lt;int&gt;&amp;)</code>；main 固定 <code>{1,2,3}</code> 打印</td></tr><tr><td>全排列 II（去重）</td><td>LeetCode 47</td><td><a href="../source.html?file=cpp/class038/Code04_PermutationWithoutRepetition.cpp">Code04_PermutationWithoutRepetition.cpp</a></td><td>接口：<code>permuteUnique(vector&lt;int&gt;&amp;)</code>；本地 main 读 <code>n</code> + 数组</td></tr><tr><td>用递归逆序一个栈</td><td>课上例题</td><td><a href="../source.html?file=cpp/class038/Code05_ReverseStackWithRecursive.cpp">Code05_ReverseStackWithRecursive.cpp</a></td><td>接口：<code>reverse(stack&lt;int&gt;&amp;)</code>；main 压 1..5 打印</td></tr><tr><td>用递归排序一个栈</td><td>课上例题</td><td><a href="../source.html?file=cpp/class038/Code06_SortStackWithRecursive.cpp">Code06_SortStackWithRecursive.cpp</a></td><td>接口：<code>sort(stack&lt;int&gt;&amp;)</code>；main 手造栈 + 20000 次随机自测</td></tr><tr><td>汉诺塔最优移动轨迹</td><td>课上例题</td><td><a href="../source.html?file=cpp/class038/Code07_TowerOfHanoi.cpp">Code07_TowerOfHanoi.cpp</a></td><td>接口：<code>hanoi(int)</code> 直接打印；main <code>n = 3</code></td></tr></tbody></table>
-<p>对拍与边界测试：<a href="../source.html?file=cpp/class038/tests.cpp">tests.cpp</a></p>
-<hr>
-<h3>〇、先把这个骨架说清楚：带路径的递归</h3>
-<p>四道枚举题的代码几乎逐字相同，差别只在「这一层允许做哪些决定」。骨架长这样：</p>
-<pre><code>void f(输入, int i, 路径 path, int size, 答案集 ans) {
-    if (i == n) { 收 path[0..size) 进答案; return; }
-    // 这一层的若干种决定，每种决定修改 path，递归，再撤销
-}</code></pre>
-<p>三个必须想明白的点：</p>
-<ol><li><strong><code>i</code> 是「处理到输入的第几个位置」，<code>size</code> 是「路径里已经装了几个」</strong>。这两个下标一定要分开：Code02 里取 2 个相同数时，<code>i</code> 会往前跳（跳过一整组），<code>size</code> 只加 1，两者不再同步。</li><li><strong>「加进去 / 不加进去」和「交换 / 换回来」本质是一回事</strong>：都是在某个位置临时改状态、递归、再还原。这就是课上说的「回溯这个术语并不重要」——它只是「撤销上一次修改」。</li><li><strong>去重不是最后去重，而是在每层限制「同样的决定只做一次」</strong>。Code01 因为要求「去重后的子序列集合」，原作者选了最省事的做法：叶子处丢进 <code>set</code>。Code02/Code04 才是真正的「按层剪枝去重」，效率更高。</li></ol>
+<p><strong>本集解决什么</strong>：这一集不教新结构，只练「递归长什么样」。7 道题覆盖两种形状：<strong>带路径的递归</strong>（子序列、组合、全排列、去重全排列）和<strong>不带路径的递归</strong>（逆序栈、排序栈、汉诺塔）。前四题是同一个骨架套四种约束，后三题是「把中间结果暂存在递归栈帧里，不额外开容器」。</p>
+<p><strong>先学什么</strong>：PPT 第 1 页标注的前置是「讲解017、020、021、023、036、037」，并且补了一句「这些章节都分析过递归，不熟悉的同学可以先熟悉一下」。对应 <a href="../notes/class017.html">017 二叉树及其三种序的递归实现</a>、<a href="../notes/class020.html">020 递归和master公式</a>、<a href="../notes/class021.html">021 归并排序</a>、<a href="../notes/class023.html">023 随机快速排序</a>、<a href="../notes/class036.html">036 二叉树高频题目-上-不含树型dp</a>、<a href="../notes/class037.html">037 二叉树高频题目-下-不含树型dp</a>。</p>
+<p><strong>PPT 压成的四句话</strong>：</p>
+<table><thead><tr><th>原话要点</th><th>本集对应</th></tr></thead><tbody><tr><td>带路径的递归 vs 不带路径的递归（dp、状压 dp 可以认为把路径简化了结构，dp 专题后续讲）</td><td>Code01~04 带 <code>path</code>；Code05~07 不带</td></tr><tr><td><strong>任何递归都是 dfs，且非常灵活。回溯这个术语并不重要。</strong></td><td>全 7 题：所谓回溯只是「离开时把状态改回去」，没有额外机制</td></tr><tr><td>每层做一次决定，走到叶子收答案</td><td>Code01~04 的统一骨架</td></tr><tr><td>递归函数返回值最多是单个整数时，也能靠「暂存再放回」干活</td><td>Code05、Code06 全部只用 <code>push/pop/isEmpty</code></td></tr></tbody></table>
+<h3>题目目录</h3>
+<ul><li><a href="#p1">字符串的全部子序列（去重，两版）</a></li><li><a href="#p2">数组的所有组合（含重复元素，LeetCode 90）</a></li><li><a href="#p3">没有重复项数字的全排列（LeetCode 46）</a></li><li><a href="#p4">有重复项数组的去重全排列（LeetCode 47）</a></li><li><a href="#p5">用递归逆序一个栈</a></li><li><a href="#p6">用递归排序一个栈</a></li><li><a href="#p7">打印 n 层汉诺塔的最优移动轨迹</a></li></ul>
+<p><strong>文件索引</strong></p>
+<table><thead><tr><th>文件</th><th>原题</th><th>模式</th></tr></thead><tbody><tr><td><a href="../cpp/class038/Code01_Subsequences.cpp">Code01_Subsequences.cpp</a></td><td><a href="https://www.nowcoder.com/practice/92e6247998294f2c933906fdedbc6e6a">牛客：字符串的全部子序列</a></td><td><code>generatePermutation1/2</code>，提交改名 <code>Solution</code></td></tr><tr><td><a href="../cpp/class038/Code02_Combinations.cpp">Code02_Combinations.cpp</a></td><td><a href="https://leetcode.cn/problems/subsets-ii/">LeetCode 90. 子集 II</a></td><td><code>subsetsWithDup(nums)</code></td></tr><tr><td><a href="../cpp/class038/Code03_Permutations.cpp">Code03_Permutations.cpp</a></td><td><a href="https://leetcode.cn/problems/permutations/">LeetCode 46. 全排列</a></td><td><code>permute(nums)</code></td></tr><tr><td><a href="../cpp/class038/Code04_PermutationWithoutRepetition.cpp">Code04_PermutationWithoutRepetition.cpp</a></td><td><a href="https://leetcode.cn/problems/permutations-ii/">LeetCode 47. 全排列 II</a></td><td><code>permuteUnique(nums)</code></td></tr><tr><td><a href="../cpp/class038/Code05_ReverseStackWithRecursive.cpp">Code05_ReverseStackWithRecursive.cpp</a></td><td>课上例题，无外链</td><td><code>reverse(st)</code> + <code>bottomOut(st)</code></td></tr><tr><td><a href="../cpp/class038/Code06_SortStackWithRecursive.cpp">Code06_SortStackWithRecursive.cpp</a></td><td>课上例题，无外链</td><td><code>sort(st)</code>，四个递归辅助函数</td></tr><tr><td><a href="../cpp/class038/Code07_TowerOfHanoi.cpp">Code07_TowerOfHanoi.cpp</a></td><td>课上例题，无外链</td><td><code>hanoi(n)</code></td></tr><tr><td><a href="../cpp/class038/tests.cpp">tests.cpp</a></td><td>—</td><td><code>#define NO_MAIN</code> 后 include 全部，7 组对拍</td></tr></tbody></table>
 <hr>
 <h3 id="p1">一、Code01：字符串的全部子序列（去重）</h3>
-<p><strong>题目</strong>：给字符串 <code>str</code>，返回它的全部子序列。子序列本身允许重复，但这道题要求结果不能有重复项（比如 <code>&quot;aa&quot;</code> 只有 <code>&quot;&quot;</code>、<code>&quot;a&quot;</code>、<code>&quot;aa&quot;</code> 三个）。</p>
-<p><strong>思路推导（沿用原作者的注释顺序）</strong>：</p>
-<ol><li>「<code>s[i...]</code>，之前决定的路径 <code>path</code>，<code>set</code> 收集结果时去重」——这是 <code>f1</code> 的注释，一句话把三个参数说清了：<code>i</code> 是还没决定的后缀起点，<code>path</code> 是已经决定的字符，<code>set</code> 是去重容器。</li><li>每层只有两个决定：<strong>要 <code>s[i]</code>，或者不要</strong>。要就 <code>append</code>、递归、<code>deleteCharAt</code> 撤销；不要就直接递归。</li><li>走到 <code>i == s.length()</code> 时路径就是一个完整子序列，<code>set.add(path.toString())</code>。用 <code>set</code> 而不是 <code>list</code> 的原因就一个：<code>&quot;aa&quot;</code> 这种输入会在不同分支生成同一个 <code>&quot;a&quot;</code>，靠 <code>set</code> 兜住。</li><li>版本二 <code>f2</code> 是同一个思路换存储方式：<code>path</code> 改成预先开好的 <code>char[]</code>，用 <code>size</code> 记录「填到第几格」。这样撤销不用 <code>deleteCharAt</code>（那是 <code>O(n)</code> 的搬移），只要不认 <code>size</code> 那一位就行，叶子处 <code>String.valueOf(path, 0, size)</code> 一次性构造。<strong>两个版本答案集合相同，只是常数不同。</strong></li></ol>
-<p><strong>状态定义</strong>：</p>
-<ul><li><code>i</code>：当前在决定 <code>s[i]</code> 要不要；</li><li><code>path</code>：已选字符序列（<code>f1</code> 用 <code>StringBuilder</code>/<code>std::string</code>，<code>f2</code> 用定长数组 + <code>size</code>）；</li><li><code>set</code>：叶子收集器，天然去重。</li></ul>
-<p><strong>转移</strong>：</p>
-<pre><code>f1(i, path):
-  i == n  -&gt; set.add(path)
-  else    -&gt; path += s[i]; f1(i+1, path); path.pop_back();  f1(i+1, path)</code></pre>
-<p><strong>复杂度</strong>：递归树有 <code>2^n</code> 个叶子（每个位置两种决定），每个叶子构造字符串 <code>O(n)</code>，所以 <code>O(2^n * n)</code>，与 PPT 给的完全一致。空间是 <code>O(n)</code> 的递归栈 + <code>O(n)</code> 的路径 + 答案集本身。</p>
-<p><strong>易错点</strong>：</p>
-<ul><li><code>f1</code> 的撤销必须是 <code>pop_back()</code> 一次，且位置在「第一次递归返回、第二次递归之前」——放错位置就会把两种决定混成一个。</li><li><code>f2</code> 的 <code>path</code> 大小：原 Java 是 <code>new char[s.length]</code>，空串时数组长度为 0；C++ 里 <code>string(nullptr, 0)</code> 属于未定义行为，所以这里开了 <code>s.size() + 1</code> 个字节（注释已标明），逻辑不变。</li><li>返回的是「不重复集合」，用 <code>std::set</code> 顺带把顺序也定死了，<code>main</code> 输出稳定、方便对拍；Java 的 <code>HashSet</code> 顺序是随机的，这是两种语言在这里唯一的可观差异。</li></ul>
-<h3 id="p2">二、Code02：LeetCode 90 子集 II（含重复元素的组合）</h3>
-<p><strong>题目</strong>：<code>nums</code> 可能有重复元素，返回所有<strong>不重复的组合</strong>。<code>[1,2,2]</code> 的答案是 <code>[]、[1]、[1,2]、[1,2,2]、[2]、[2,2]</code>。注意原注释特意强调「要求返回的不是子集，因为子集一定是不包含相同元素的」——是<strong>组合</strong>（可含重复值，但不能有两个一模一样的组合）。</p>
-<p><strong>思路推导（沿用原作者的注释顺序）</strong>：</p>
-<ol><li><code>Arrays.sort(nums)</code> 是整套去重的前提：排序后<strong>相同的数一定挨在一起</strong>，于是「值相同的那些数」天然构成一段连续区间 <code>[i, j)</code>。</li><li>「下一组的第一个数的位置」——<code>j</code> 从 <code>i+1</code> 往后扫，扫到第一个不等于 <code>nums[i]</code> 的位置。此后这一整组 <code>nums[i..j-1]</code> 全部相等。</li><li>「当前数 x，要 0 个」——直接 <code>f(nums, j, path, size, ans)</code>，跳过整组。</li><li>「当前数 x，要 1 个、要 2 个、要 3 个…都尝试」——<code>for (; i &lt; j; i++) { path[size++] = nums[i]; f(nums, j, ...); }</code>。这里 <code>i</code> 直接从组内往后走，每走一步就多要一个相同的值，然后跳到下一组 <code>j</code>。<strong>「要 k 个」这件事被展开成了 k 次递归，天然不会产生 <code>[2,2]</code> 与 <code>[2,2]</code> 的重复</strong>——这正是排序 + 分组带来的去重：同一组里只能「从左往右连续取」，取法唯一。</li></ol>
-<p><strong>状态定义</strong>：</p>
-<ul><li><code>i</code>：当前处理到哪一组（组首下标）；</li><li><code>j</code>：这一组的哨兵（第一个不同值的下标）；</li><li><code>path[0..size)</code>：已选出的组合；</li><li><code>ans</code>：结果，走到 <code>i == n</code> 才收，保证每组都做过决定。</li></ul>
-<p><strong>转移</strong>：</p>
-<pre><code>f(i):
-  i == n -&gt; ans += path[0..size)
-  j = first index &gt; i with nums[j] != nums[i]   (或 n)
-  取 0 个: f(j)
-  取 1..(j-i) 个: 对 t = i..j-1: path[size++] = nums[t]; f(j)</code></pre>
-<p><strong>复杂度</strong>：本质还是枚举「每种值取几个」，叶子数是去重后的组合数 ≤ <code>2^n</code>，每个叶子拷 <code>O(n)</code> 的路径，<code>O(2^n * n)</code>，和 PPT 一致。</p>
-<p><strong>易错点</strong>：</p>
-<ul><li><code>for (; i &lt; j; i++)</code> 复用 <code>i</code> 做循环变量，循环结束后 <code>i == j</code>，刚好等于下一组起点；如果另开一个变量又忘了同步，会漏掉或重复组。</li><li><code>path</code> 只在 <code>size</code> 位置上写，回退靠 <code>size</code> 传值（不是共享可变变量），所以<strong>不需要显式撤销</strong>——这是「<code>size</code> 按值传」的小便宜，和 Code01 的 <code>path.pop_back()</code> 是两种等价写法。</li><li>输入的 <code>nums</code> 会被原地排序（Java 的 <code>Arrays.sort</code> 就是原地），调用方如果还要用原顺序需要自己先拷一份。</li></ul>
-<h3 id="p3">三、Code03：LeetCode 46 全排列</h3>
-<p><strong>题目</strong>：数组无重复元素，返回全部 <code>n!</code> 个排列。</p>
-<p><strong>思路推导（沿用原作者的注释顺序）</strong>：</p>
-<ol><li>全排列的「决定」不是「要/不要」，而是「<strong>这一位放谁</strong>」。所以下标语义变成：<code>nums[0..i)</code> 是已经定死的前缀，<code>nums[i..]</code> 是还没定的候选池。</li><li>每层 <code>for (j = i; j &lt; n; j++)</code>：把 <code>nums[j]</code> 换到 <code>i</code> 位置，等价于「第 <code>i</code> 位选定 <code>nums[j]</code>」，然后递归 <code>i+1</code>。</li><li>「<code>swap(nums, i, j)</code>，特别重要，课上进行了详细的图解」——递归回来必须再换一次，把 <code>nums[i]</code> 和 <code>nums[j]</code> 还原。不还原的话，上一层看到的是一个被改烂的数组，后面的分支全错。这一行就是本集「回溯」二字的实体。</li><li>因为是在<strong>原数组上原地交换</strong>，叶子处直接拷贝整个 <code>nums</code> 就是一个排列，不需要额外的 <code>path</code> 数组。</li></ol>
-<p><strong>状态定义</strong>：</p>
-<ul><li><code>i</code>：前缀长度（第 <code>i</code> 位待定）；</li><li><code>nums</code>：既是输入也是路径（前缀已定、后缀是候选池）。</li></ul>
-<p><strong>转移</strong>：</p>
-<pre><code>f(i):
-  i == n -&gt; ans += nums 的拷贝
-  else   -&gt; for j in [i, n): swap(i, j); f(i+1); swap(i, j)</code></pre>
-<p><strong>复杂度</strong>：<code>n!</code> 个叶子，每个叶子拷 <code>O(n)</code>，<code>O(n! * n)</code>；递归深度 <code>n</code>，栈空间 <code>O(n)</code>。</p>
-<p><strong>易错点</strong>：</p>
-<ul><li>忘记第二次 <code>swap</code>：这是全排列最经典的错误，表现是答案数量对、内容错乱。</li><li>输出的顺序<strong>不是字典序</strong>。本地跑 <code>{1,2,3}</code> 得到的是 <code>123、132、213、231、321、312</code>（<code>3</code> 开头的两组顺序与字典序相反），因为交换式枚举的顺序由「谁被换到 <code>i</code>」决定。对拍时只能比集合，不能比序列。</li><li>C++ 里成员函数 <code>swap</code> 会遮蔽 <code>std::swap</code>，本文件里所有 <code>swap</code> 调用都指向自己的实现，不会和标准库打架（同理 <code>sort</code>）。</li></ul>
-<h3 id="p4">四、Code04：LeetCode 47 全排列 II（去重）</h3>
-<p><strong>题目</strong>：<code>nums</code> 可能含重复值，返回<strong>不重复</strong>的全排列。</p>
-<p><strong>思路推导（沿用原作者的注释顺序）</strong>：</p>
-<ol><li>骨架和 Code03 一模一样，只在「这一层选谁」上加一条限制。</li><li>「<code>nums[j]</code> 没有来到过 <code>i</code> 位置，才会去尝试」——每层开一个 <code>HashSet</code>，记住<strong>这一层已经用过哪些值</strong>。同一个值在一层里只允许被放到 <code>i</code> 位置一次。</li><li>为什么这样就够？因为「排列」只看每个位置上放的是什么值。如果两个不同的 <code>j</code> 位置上值相同，把它们换到 <code>i</code> 得到的后续子树是<strong>同构</strong>的，只需要走一次。这个 <code>set</code> 是<strong>每层新建</strong>的（在 <code>else</code> 分支里 <code>new HashSet&lt;&gt;()</code>），不能提到外层复用——它记录的是「本层」的历史。</li><li>注意 <code>set</code> 里存的是<strong>值</strong>不是下标，<code>unordered_set&lt;int&gt;</code> 就够（Java 用 <code>HashSet&lt;Integer&gt;</code>）。</li></ol>
-<p><strong>状态定义</strong>：</p>
-<ul><li><code>i</code>：前缀长度；</li><li><code>nums</code>：原地交换的路径；</li><li>每层的 <code>set</code>：本层已尝试过的值，剪枝用。</li></ul>
-<p><strong>转移</strong>：</p>
-<pre><code>f(i):
-  i == n -&gt; ans += nums
-  else:
-    set = {}
-    for j in [i, n):
-      if nums[j] in set: continue      // 本层用过这个值，剪掉
-      set += nums[j]
-      swap(i, j); f(i+1); swap(i, j)</code></pre>
-<p><strong>复杂度</strong>：最坏 <code>O(n! * n)</code>（全不相同时退化成 Code03），有重复时大幅剪枝；每层一个 <code>set</code>，额外空间 <code>O(n^2)</code> 最坏，但都是小常数。</p>
-<p><strong>易错点</strong>：</p>
-<ul><li><code>set</code> 写成成员变量/传引用复用 → 上层用过的值会把下层合法分支也剪掉，答案变少。</li><li>把 <code>set</code> 的插入放在 <code>if</code> 外面（或者放在 swap 之后）→ 语义就变成「按位置去重」，起不到剪枝作用。</li><li>先 <code>swap</code> 再判重也不行：判断必须在交换之前，看的是「值」。</li></ul>
-<h3 id="p5">五、Code05：用递归逆序一个栈</h3>
-<p><strong>题目</strong>：不申请额外容器，只用递归把栈整个颠倒（原来栈底的在栈顶）。</p>
-<p><strong>思路推导（沿用原作者的注释顺序）</strong>：</p>
-<ol><li>主函数 <code>reverse</code> 的想法只有三步：<strong>把栈底元素抽出来 → 把剩下的栈逆序 → 把抽出来的元素压回栈顶</strong>。「抽出来的那个压到最上面」，正好完成一次「栈底变栈顶」。</li><li>抽栈底靠 <code>bottomOut</code>：<code>pop</code> 出栈顶 <code>ans</code>，如果栈空了说明 <code>ans</code> 就是栈底，返回它；否则递归抽更深一层的栈底 <code>last</code>，回来时把 <code>ans</code> 原样压回去（「栈底元素移除掉，上面的元素盖下来」），最后返回 <code>last</code>。</li><li>关键在于 <code>bottomOut</code> <strong>把除了栈底以外的所有元素原位盖回去</strong>，所以抽完之后栈只是少了一个底，形状没变；<code>reverse</code> 才有资格递归处理剩下的栈。</li><li>递归深度：<code>reverse</code> 每次抽一个底，深度为栈大小 <code>n</code>；<code>bottomOut</code> 单次深度也是 <code>n</code>。所以总时间 <code>n * n = O(n^2)</code>（PPT 的复杂度），栈空间 <code>O(n)</code>，且<strong>没有用任何额外容器</strong>，元素全在递归栈帧的局部变量 <code>num</code> / <code>ans</code> / <code>last</code> 里暂存。</li></ol>
-<p><strong>状态定义</strong>：</p>
-<ul><li><code>reverse(st)</code>：把 <code>st</code> 原地颠倒；</li><li><code>bottomOut(st)</code>：删掉并返回栈底，其余元素相对顺序不变。</li></ul>
-<p><strong>转移</strong>：</p>
-<pre><code>reverse(st):                bottomOut(st):
-  st 空 -&gt; return             ans = pop()
-  num = bottomOut(st)         if st 空: return ans
-  reverse(st)                 last = bottomOut(st)
-  push(num)                   push(ans); return last</code></pre>
-<p><strong>易错点</strong>：</p>
-<ul><li><code>bottomOut</code> 里 <code>push(ans)</code> 的位置在递归<strong>之后</strong>、<code>return</code> 之前；提前 push 会把顺序搅乱。</li><li><code>reverse</code> 里 <code>push(num)</code> 必须在 <code>reverse</code> 之后，先压就变成「原样不动」。</li><li>C++ 的 <code>stack</code> 只有 <code>top()</code> / <code>pop()</code> / <code>push()</code> / <code>empty()</code> / <code>size()</code>，Java 的 <code>Stack</code> 还有 <code>peek()</code>、<code>add()</code>，一一对应要自己换算。</li><li>空栈、单元素必须能安全返回（<code>bottomOut</code> 在空栈上调用是非法操作，<code>reverse</code> 靠最外层的 <code>isEmpty</code> 拦住）。</li></ul>
-<h3 id="p6">六、Code06：用递归排序一个栈</h3>
-<p><strong>题目</strong>：只能用 <code>push</code> / <code>pop</code> / <code>isEmpty</code> 和递归函数（返回值最多一个整数），把栈从「顶到底」排成从小到大。不能开任何容器。</p>
-<p><strong>思路推导（沿用原作者的注释顺序）</strong>：</p>
-<ol><li>想法是<strong>选择排序的递归版</strong>：每一轮找出当前栈里最大的值，把它（们）沉到栈底。</li><li><code>deep(st)</code>：「返回栈的深度，不改变栈的数据状况」——<code>pop</code> 一个、递归数剩下的、再 <code>push</code> 回来。这是本集反复出现的模式：<strong>用递归栈帧暂存被弹出的元素</strong>。</li><li><code>max(st, deep)</code>：「从栈当前的顶部开始，往下数 <code>deep</code> 层，返回这 <code>deep</code> 层里的最大值」。同样边弹边递归边压回，<code>deep == 0</code> 时返回 <code>INT_MIN</code> 当哨兵。</li><li><code>times(st, deep, max)</code>：已知最大值了，数它在这 <code>deep</code> 层里出现几次——重复值必须一批处理，否则每轮只能沉一个，循环退化成 <code>O(n^3)</code>。</li><li><code>down(st, deep, max, k)</code>：把这 <code>k</code> 个最大值<strong>沉到 <code>deep</code> 层的底部</strong>，其余元素保持原顺序。实现方式很巧：先一路弹到底（<code>deep == 0</code>），在空出来的位置 <code>push</code> <code>k</code> 个 <code>max</code>；然后回溯时，非 <code>max</code> 的元素依次 <code>push</code> 回去。因为「最深的先 push、最浅的最后 push」，非最大值之间的相对顺序被完整保留，而 <code>max</code> 被留在了它们下面。</li><li>主循环 <code>while (deep &gt; 0) { max → k → down → deep -= k; }</code>：一次处理掉所有最大值，<code>deep</code> 按 <code>k</code> 收缩。外层最多 <code>n</code> 轮、每轮 <code>O(n)</code>，总 <code>O(n^2)</code>，与 PPT 一致。</li></ol>
-<p><strong>状态定义</strong>：</p>
-<ul><li><code>deep</code>：当前还要管的层数（栈顶往下数 <code>deep</code> 层已排好，剩下的在更深处）；</li><li><code>max</code>：这 <code>deep</code> 层里的最大值；</li><li><code>k</code>：最大值出现次数；</li><li>不变式：每次 <code>down</code> 之后，栈的<strong>最底下 <code>deep</code> 层里已有 <code>k</code> 个最大值</strong>，且非最大值相对顺序不变。</li></ul>
-<p><strong>转移</strong>：</p>
-<pre><code>sort(st):
-  dep = deep(st)
-  while dep &gt; 0:
-    mx = max(st, dep); k = times(st, dep, mx)
-    down(st, dep, mx, k); dep -= k</code></pre>
-<p><strong>易错点</strong>：</p>
-<ul><li><strong>C++ 与 Java 唯一的实质差异</strong>：原 Java 写 <code>int deep = deep(stack) + 1;</code>、<code>int max = max(stack, deep);</code>，C++ 里局部变量在初始化器里就已经遮蔽同名函数，会直接编译报错。本移植把这两个局部量改名成 <code>d</code> / <code>dep</code> / <code>mx</code>，逻辑一字未动（文件头注释列了三处）。</li><li><code>max</code> 函数里要写 <code>std::max(num, restMax)</code>：成员函数 <code>max</code> 已经遮蔽了 <code>std::max</code>，不限定命名空间会递归调到自己（参数类型对不上会报错，属于「能编译过但语义错」的更危险版本要小心）。</li><li><code>down</code> 里 <code>if (num != max)</code> 才 <code>push</code> 回去：最大值已经在 <code>deep == 0</code> 处补了 <code>k</code> 个，回溯时再压回去就会多出来。</li><li><code>times</code> 里局部变量 <code>times</code> 遮蔽了函数名，但初始化器不引用函数，所以合法；读代码时别被绕进去。</li></ul>
-<h3 id="p7">七、Code07：打印 n 层汉诺塔的最优移动轨迹</h3>
-<p><strong>题目</strong>：三根柱子记 <code>左 / 中 / 右</code>，打印把 <code>n</code> 个盘从 <code>左</code> 搬到 <code>右</code> 的最优步骤，共 <code>2^n - 1</code> 步。</p>
-<p><strong>思路推导（沿用原作者的注释顺序）</strong>：</p>
-<ol><li><code>hanoi(n)</code> 只做一件事：<code>if (n &gt; 0) f(n, &quot;左&quot;, &quot;右&quot;, &quot;中&quot;)</code>。参数顺序是 <strong><code>f(个数, 从哪, 到哪, 中转)</code></strong>。</li><li><code>f</code> 的递推就三行，对应汉诺塔唯一的合法最优策略：</li></ol>
-<p>   - <code>f(i-1, from, other, to)</code>：把上面 <code>i-1</code> 个盘先搬到中转柱；</p>
-<p>   - 打印「移动圆盘 <code>i</code> 从 <code>from</code> 到 <code>to</code>」：最大的那个盘一次性到位；</p>
-<p>   - <code>f(i-1, other, to, from)</code>：把 <code>i-1</code> 个盘从中转柱搬到目标柱。</p>
-<ol><li>为什么这是最优？最大盘 <code>i</code> 必须至少动一次，而它动之前上面 <code>i-1</code> 个必须全在中转柱、动之后又必须全在目标柱，所以 <code>T(i) = 2T(i-1) + 1</code>、<code>T(1) = 1</code>，解得 <code>T(n) = 2^n - 1</code>。递归式本身就是最优性证明。</li><li><code>i == 1</code> 是叶子：「移动圆盘 1 从 from 到 to」。注意<strong>递归树有 <code>2^n - 1</code> 个结点，但只有 <code>2^{n-1}</code> 个叶子</strong>，因为 <code>i &gt; 1</code> 的结点各自打印一次「移动圆盘 i」。</li></ol>
-<p><strong>状态定义</strong>：</p>
-<ul><li><code>i</code>：当前要搬的盘数（<code>1..i</code> 号盘，<code>1</code> 最小）；</li><li><code>from / to / other</code>：这三根柱在这一子问题里的角色。</li></ul>
-<p><strong>转移</strong>：</p>
-<pre><code>f(i, from, to, other):
-  i == 1 -&gt; print(1, from, to)
-  else   -&gt; f(i-1, from, other, to); print(i, from, to); f(i-1, other, to, from)</code></pre>
-<p><strong>复杂度</strong>：时间 <code>O(2^n)</code>（输出本身就 <code>2^n - 1</code> 行，输出量是下界），空间 <code>O(n)</code> 递归深度。</p>
-<p><strong>易错点</strong>：</p>
-<ul><li>第一次递归的参数顺序写成 <code>f(i-1, from, to, other)</code>：那是「把 <code>i-1</code> 个搬到目标柱」，之后最大盘就没地方放了。</li><li>打印的盘号：<code>i == 1</code> 打 <code>1</code>，其余打 <code>i</code>，两者不要混。</li><li><code>n = 0</code> 不能打印任何东西，<code>hanoi</code> 的 <code>if (n &gt; 0)</code> 就是为它准备的。</li></ul>
+<p><strong>关键观察</strong>：每个字符只有「要」和「不要」两个决定，<code>n</code> 个字符就是 <code>2^n</code> 个叶子。题目要求结果去重——<strong>不是每层剪枝，而是把整条路径收进 <code>set</code> 时自然去重</strong>（"aba" 的 <code>a</code>+<code>b</code> 和 <code>a</code>+<code>b</code> 会产生同样的串）。</p>
+<p><strong>为什么有两版</strong>：</p>
+<ol><li><strong><code>string</code> 版</strong>：<code>path</code> 用 <code>string</code>，加入 <code>push_back(s[i])</code>、撤销 <code>pop_back()</code>，到叶子处 <code>st.insert(path)</code>。写法最直白，对应 Java 的 <code>StringBuilder</code>。</li><li><strong>定长数组版</strong>：预先开 <code>char path[n+1]</code>，用 <code>size</code> 记录「已填到哪」，到叶子处 <code>string(path, size)</code> 现场拼。省掉了反复搬移字符串，也避免 <code>substr</code> 的拷贝。</li></ol>
+<p><strong>关键一步</strong>（决定 + 撤销，两行顺序不能反）：</p>
+<pre><code>path.push_back(s[i]);          // 要
+f1(s, i + 1, path, st);
+path.pop_back();               // 撤销，回到&quot;不要&quot;的状态
+f1(s, i + 1, path, st);        // 不要</code></pre>
+<p><strong>状态与不变量</strong>：<code>f(s, i, path)</code> 进入时，<code>path</code> 里正好是「<code>s[0..i-1]</code> 里已经决定要的字符」，<code>i</code> 之后一个都没碰。所以 <code>i == n</code> 时 <code>path</code> 就是一条完整子序列。</p>
+<p><strong>边界与易错</strong>：① <strong>空串也是一条子序列</strong>，答案里必须有它（<code>set</code> 里自然包含 <code>&quot;&quot;</code>）；② C++ 里 <code>string(path, 0)</code> 传空指针是未定义行为，所以数组版多开 1 字节；③ 去重只能靠 <code>set</code>，同一层不要试图预判重复——子序列的重复取决于整条路径，不是某个位置。</p>
+<p><strong>自测</strong>：输入 <code>&quot;abc&quot;</code> 应输出 8 行（个数 8 + 空串 + <code>a</code>、<code>ab</code>、<code>abc</code>、<code>ac</code>、<code>b</code>、<code>bc</code>、<code>c</code>）。本次实跑输出正是 <code>8</code> 打头、第二行是空行（空串）、再依次 <code>a / ab / abc / ac / b / bc / c</code>。再输入 <code>&quot;aaa&quot;</code> 应输出 4（空串、<code>a</code>、<code>aa</code>、<code>aaa</code>）——<strong>抓「忘了去重」</strong>。</p>
+<p><strong>复杂度</strong>：叶子 <code>2^n</code> 个，每条路径构造字符串 <code>O(n)</code>，所以 <code>O(2^n · n)</code> 时间、<code>O(n)</code> 递归深度（<code>set</code> 空间另算）。</p>
 <hr>
-<h3>八、C++ 移植要点</h3>
-<table><thead><tr><th>Java 写法</th><th>C++17 写法</th><th>原因</th></tr></thead><tbody><tr><td><code>StringBuilder</code> + <code>append</code> / <code>deleteCharAt</code></td><td><code>std::string</code> + <code>push_back</code> / <code>pop_back</code></td><td>尾插尾删都是均摊 <code>O(1)</code>，语义一一对应</td></tr><tr><td><code>String.valueOf(char[], 0, size)</code></td><td><code>string(path, size)</code></td><td>从 <code>char*</code> + 长度构造，不要求 <code>'\0'</code> 结尾</td></tr><tr><td><code>HashSet&lt;String&gt;</code> / <code>HashSet&lt;Integer&gt;</code></td><td><code>set&lt;string&gt;</code> / <code>set&lt;int&gt;</code>（要哈希就 <code>unordered_set</code>）</td><td>Code01 需要稳定输出，用有序 <code>set</code>；Code04 只判存在，<code>unordered_set</code> 更快</td></tr><tr><td><code>ArrayList&lt;List&lt;Integer&gt;&gt;</code></td><td><code>vector&lt;vector&lt;int&gt;&gt;</code></td><td>值语义，<code>push_back</code> 即拷贝</td></tr><tr><td><code>new int[n]</code> 当路径</td><td><code>vector&lt;int&gt; path(n + 1)</code></td><td>免手动 <code>new/delete</code>；<code>+1</code> 是为了空输入时不传空指针</td></tr><tr><td><code>Stack&lt;Integer&gt;</code></td><td><code>stack&lt;int&gt;</code></td><td><code>peek()</code> → <code>top()</code>，<code>add()</code> → <code>push()</code>，<code>isEmpty()</code> → <code>empty()</code></td></tr><tr><td><code>Math.max / Math.min</code></td><td><code>std::max / std::min</code></td><td><strong>必须写 <code>std::</code></strong>：Code06 的成员函数 <code>max</code> 会遮蔽它</td></tr><tr><td><code>Math.random()</code></td><td><code>rand()</code> / <code>mt19937</code></td><td>仅测试用</td></tr><tr><td><code>for (String cur : set)</code></td><td><code>for (const string&amp; cur : st)</code></td><td>避免每个元素拷一次</td></tr><tr><td><code>int deep = deep(stack)</code></td><td>改名 <code>int d = deep(stack)</code></td><td>C++ 局部变量在初始化器内已遮蔽同名函数 → 编译错误</td></tr><tr><td><code>arr.length</code></td><td><code>(int) arr.size()</code></td><td><code>size_t</code> 无符号，与 <code>int</code> 混用会触发 <code>-Wall</code> 的符号比较警告</td></tr></tbody></table>
-<p>另外两点：</p>
-<ul><li>原 Java 的 <code>List&lt;List&lt;Integer&gt;&gt;</code> 是引用容器，C++ 的 <code>vector&lt;vector&lt;int&gt;&gt;</code> 是值容器，所以「往 <code>ans</code> 里加一个排列」在 C++ 里天然是一次拷贝，不需要担心后面被 <code>swap</code> 改掉——这反而让 Code03/Code04 少了一个 Java 里必须小心的坑（Java 里若复用同一个 <code>ArrayList</code> 就会全变成最后一份）。</li><li>递归深度：Code05/Code06 在 <code>n = 1500</code> 时递归深度约 1500 层，w64devkit 默认 8MB 栈够用；但这类写法在生产代码里要留意栈上限，<code>n</code> 到 <code>10^5</code> 级别就得改成显式栈。</li></ul>
-<h3>九、正确性验证</h3>
-<p><a href="../source.html?file=cpp/class038/tests.cpp">tests.cpp</a> 用 <code>#define NO_MAIN</code> 把七个实现文件全部 include 进来（顺便验证了「每个 cpp 都能单独编译、且不会互相冲突」），做的检查：</p>
-<ol><li><strong>Code01（两个版本都比）</strong>：</li></ol>
-<p>   - 特例：空串、单字符、<code>&quot;aa&quot;</code>、<code>&quot;ab&quot;</code>、<code>&quot;aaa&quot;</code>；</p>
-<p>   - 随机：300 组 <code>|s| ≤ 8</code>、字母表只有 <code>{a,b}</code>（重复极多），200 组 <code>|s| ≤ 6</code>、字母表 <code>{a,b,c}</code>；</p>
-<p>   - 边界：12 个相同字符（答案 13 个）、16 个互不相同字符（答案 65536 个）、18 个 <code>a/b</code> 字符（<code>2^18</code> 个叶子）。</p>
-<p>   - 参考实现：<code>2^n</code> 个位掩码枚举全部子序列再丢进 <code>set</code>；同时检查「输出本身无重复」（<code>set(got).size() == got.size()</code>）。</p>
-<ol><li><strong>Code02</strong>：特例空数组、单元素、<code>[2,2]</code>、<code>[1,2,2]</code>、<code>[0,0,0]</code>、含负数；随机 400 组 <code>n ≤ 8</code>、值域 <code>{0,1,2}</code>（重复极多）+ 100 组 <code>n ≤ 10</code>、值域 <code>[-10,10]</code>；边界 <code>n = 10</code> 只有两种值。参考实现：排序 + 位掩码枚举 + <code>set&lt;vector&lt;int&gt;&gt;</code> 去重。</li><li><strong>Code03</strong>：特例空数组、单元素、2 个、<code>{1,2,3}</code>；随机 100 组 <code>n ≤ 7</code>；边界 <code>n = 8</code>（40320 个排列）。参考实现：<code>sort</code> + <code>next_permutation</code>。</li><li><strong>Code04</strong>：特例空数组、<code>[1,1]</code>、<code>[1,1,2]</code>、<code>[2,2,1,1]</code>；随机 300 组 <code>n ≤ 7</code>、值域 <code>{0,1,2}</code> + 60 组含负数；边界 8 个全相同（只能有 1 个排列）。参考实现同上。</li><li><strong>Code05</strong>：空栈、单元素、两个、<code>1..5</code>（原 main 用例）、全相同、<code>INT_MIN/0/INT_MAX</code>；随机 200 组 <code>n ≤ 40</code>；边界 <code>n = 2000</code>。判据是「逆序后栈顶到栈底 == 原来的栈底到栈顶」，逐位比较。</li><li><strong>Code06</strong>：空栈、单元素、原 main 的 10 个元素、全相同、严格递减、已升序、极值；随机 3000 组 <code>n ≤ 20</code>（与原 Java 的 20000 次同规模）；边界 <code>n = 300</code> 随机、<code>n = 1000</code> 只有三个值（<code>k</code> 很大，考验 <code>down</code> 的批量沉底）、<code>n = 1500</code> 严格递增（<code>k = 1</code>，外层循环跑满 1500 轮）。判据：弹空后与 <code>std::sort</code> 结果逐位相同，且元素个数不变。</li><li><strong>Code07</strong>：<code>n = 0..12</code> 全部跑一遍。把 <code>cout</code> 重定向到 <code>ostringstream</code> 捕获输出，按空格切词（<code>移动圆盘 / 盘号 / 从 / 柱 / 到 / 柱</code>），先校验行数 <code>== 2^n - 1</code>，再用三根柱子模拟每一步：<strong>盘必须在源柱顶、目标柱顶必须比它大</strong>，最后校验所有盘按 <code>n..1</code> 落在「右」柱、其余两柱为空。这比「数一下行数」强得多，能抓出参数顺序写错这类 bug。</li></ol>
-<p>实际编译与运行结果（w64devkit，<code>g++ 16.2.0</code>，<code>-std=c++17 -O2 -Wall</code>）：</p>
-<pre><code>Code01_Subsequences.cpp                     -&gt; 0 error 0 warning
-Code02_Combinations.cpp                     -&gt; 0 error 0 warning
-Code03_Permutations.cpp                     -&gt; 0 error 0 warning
-Code04_PermutationWithoutRepetition.cpp     -&gt; 0 error 0 warning
-Code05_ReverseStackWithRecursive.cpp        -&gt; 0 error 0 warning
-Code06_SortStackWithRecursive.cpp           -&gt; 0 error 0 warning
-Code07_TowerOfHanoi.cpp                     -&gt; 0 error 0 warning
-tests.cpp -o tests.exe                      -&gt; 0 error 0 warning
-.\tests.exe                                 -&gt; all pass</code></pre>
-<p>各 <code>main</code> 也做了冒烟：<code>Code01</code> 输入 <code>&quot;abc&quot;</code> 输出 8 个（含空串）；<code>Code02</code> 输入 <code>1 2 2</code> 输出 6 个；<code>Code03</code> 打印 6 个排列；<code>Code04</code> 输入 <code>1 1 2</code> 输出 3 个；<code>Code05</code> 打印 <code>1..5</code>；<code>Code06</code> 打印排好序的栈并输出「测试开始 / 测试结束」（内部 20000 次随机自测没报错）；<code>Code07</code> 打印 7 步、<code>左→右</code>。</p>
-<h3>十、本集小结</h3>
-<ul><li>四道枚举题是同一个骨架：<strong>每层做决定 → 改状态 → 递归 → 撤销</strong>。<code>i</code>（处理到哪）和 <code>size</code>（路径多长）要分开，撤销有两种写法：<code>pop_back</code> / 换回来。</li><li>去重有两种粒度：<strong>叶子去重</strong>（Code01，简单但浪费）和<strong>按层剪枝</strong>（Code02 靠排序分组「连续取」，Code04 靠每层一个 <code>set</code> 记住用过的值）。后者才是能上规模的写法。</li><li>栈上的两道题展示了「递归栈帧当容器」：<code>pop</code> 出来存局部变量、递归处理剩下、回来再 <code>push</code>。<code>bottomOut</code> 抽底、<code>deep/max/times/down</code> 数数沉底，全是这一招的变体。</li><li>汉诺塔的三行递推 <code>T(n) = 2T(n-1) + 1</code> 同时给出了算法和最优性证明，输出量 <code>2^n - 1</code> 就是时间下界。</li><li>移植到 C++ 真正要小心的只有两处：<strong>局部变量遮蔽同名成员函数</strong>（<code>deep</code>、<code>max</code>，编译期就会暴露）和 <strong><code>std::max</code> 必须限定命名空间</strong>（否则语义错）；其余都是容器 API 的机械替换。</li></ul>
+<h3 id="p2">二、Code02：数组的所有组合（含重复元素，LeetCode 90）</h3>
+<p><strong>关键观察</strong>：题目要的不是「子集」而是「不重复的组合」。做法是<strong>先排序，再按「值」分组</strong>：相同的值必然连在一起，枚举「这一组取 0 个、1 个、…、k 个」，就不会产生重复组合。</p>
+<p><strong>关键一步</strong>（先找下一组的起点 <code>j</code>，再枚举取几个）：</p>
+<pre><code>int j = i + 1;
+while (j &lt; (int) nums.size() &amp;&amp; nums[i] == nums[j]) j++;   // nums[i..j-1] 全是同一个值
+f(nums, j, path, size, ans);                               // 这个值取 0 个
+for (; i &lt; j; i++) {                                       // 取 1 个、2 个、…
+    path[size++] = nums[i];
+    f(nums, j, path, size, ans);
+}</code></pre>
+<p><strong>状态与不变量</strong>：<code>f(nums, i, ...)</code> 表示「<code>nums[i..]</code> 还没决定，<code>nums[0..i-1]</code> 已经处理完」，<code>path[0, size)</code> 是已选出的组合。排序保证同一个值的所有出现都在一段连续区间里，所以跳过整段就是跳过整个值。</p>
+<p><strong>边界与易错</strong>：① <strong>必须先排序</strong>，否则相同的值不连续，「按组枚举」就退化成普通枚举；② 取 0 个的那次递归不能放进循环里，否则会重复；③ 空数组返回一个空组合（<code>[[]]</code>），不是空答案。</p>
+<p><strong>自测</strong>：输入 <code>3</code> 和 <code>1 2 2</code>，应输出 6（<code>[]</code>、<code>[2]</code>、<code>[2,2]</code>、<code>[1]</code>、<code>[1,2]</code>、<code>[1,2,2]</code>）。本次实跑输出为 <code>6</code>，随后依次 <code>2</code>、<code>2 2</code>、<code>1</code>、<code>1 2</code>、<code>1 2 2</code>，其中那个空行就是空组合。能抓到「没排序」和「取 0 个放进循环」两种错，它们都会让答案数量变多。</p>
+<p><strong>复杂度</strong>：<code>O(2^n · n)</code>（PPT 原话），<code>n</code> 为去重后的答案条数乘每条长度；递归深度 <code>O(n)</code>。</p>
+<hr>
+<h3 id="p3">三、Code03：没有重复项数字的全排列（LeetCode 46）</h3>
+<p><strong>关键观察</strong>：全排列可以写成「<strong>位置 <code>i</code> 上放谁</strong>」：把 <code>nums[i]</code> 和 <code>nums[j]</code>（<code>j ≥ i</code>）交换，就相当于「让 <code>j</code> 那个数坐到 <code>i</code> 这个位置」，然后递归决定 <code>i+1</code> 位置。这比开 <code>used</code> 数组更省空间。</p>
+<p><strong>关键一步</strong>（交换 → 递归 → 换回来）：</p>
+<pre><code>for (int j = i; j &lt; (int) nums.size(); j++) {
+    swap(nums, i, j);
+    f(nums, i + 1, ans);
+    swap(nums, i, j);      // 关键：必须换回来
+}</code></pre>
+<p><strong>状态与不变量</strong>：进入 <code>f(nums, i)</code> 时，<code>nums[0..i-1]</code> 是已经定下来的前缀，<code>nums[i..]</code> 是剩余可用的数——<strong>每个还没定位置的数都在 <code>nums[i..]</code> 里且只出现一次</strong>。</p>
+<p><strong>边界与易错</strong>：① 换回来这一步漏了，后面的分支会拿到被污染的数组，答案条数和内容都会错；② 必须自己写 <code>swap</code>（Java 里没有引用，<code>int</code> 传值改不了），写成临时变量交换；③ 这题的前提是「没有重复项」，有重复时见下一题。</p>
+<p><strong>自测</strong>：<code>{1,2,3}</code> 应输出 6 行（本次实跑）：</p>
+<pre><code>1 2 3
+1 3 2
+2 1 3
+2 3 1
+3 2 1
+3 1 2</code></pre>
+<p>注意最后两行的顺序是 <code>3 2 1</code> 再 <code>3 1 2</code>——这是交换法特有的顺序：<code>i=0</code> 和 <code>j=2</code> 换完之后，剩余 <code>[2,1]</code> 先原样、再交换。能抓到「没换回来」和「循环从 <code>i+1</code> 开始」（会漏掉 <code>i</code> 自己坐这个位置的情况）。</p>
+<p><strong>复杂度</strong>：<code>O(n! · n)</code> 时间（<code>n!</code> 个答案 × 每个复制 <code>n</code> 个数），空间 <code>O(n)</code> 递归深度。</p>
+<hr>
+<h3 id="p4">四、Code04：有重复项数组的去重全排列（LeetCode 47）</h3>
+<p><strong>关键观察</strong>：在 Code03 的交换法上加一条剪枝：<strong>位置 <code>i</code> 上，同一种值只允许坐一次</strong>。用一个本层的 <code>set</code> 记录「哪些值已经来 <code>i</code> 位置试过了」，试过的直接跳过。</p>
+<p><strong>为什么这一条就够</strong>：全排列的重复只可能来自「相同值互换位置」，而在 <code>i</code> 位置只让每种值出现一次，等价于给相同值规定了唯一的先后顺序，重复分支在源头就被砍掉。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>unordered_set&lt;int&gt; set;                    // 每层新建，只作用本层
+for (int j = i; j &lt; (int) nums.size(); j++) {
+    if (!set.count(nums[j])) {             // nums[j] 还没在 i 位置试过
+        set.insert(nums[j]);
+        swap(nums, i, j);
+        f(nums, i + 1, ans);
+        swap(nums, i, j);
+    }
+}</code></pre>
+<p><strong>状态与不变量</strong>：<code>set</code> 必须在 <code>f</code> 内定义（每层独立），不能做成全局/成员——它记录的是「这一层 <code>i</code> 位置上试过哪些值」，跨层共享会错误地砍掉合法分支。</p>
+<p><strong>边界与易错</strong>：① <code>set</code> 的生命周期是<strong>一层</strong>，这是最容易写错的地方；② 这题<strong>不需要排序</strong>（靠 <code>set</code> 判重），和 Code02 的「按组跳跃」是两种不同思路，别混着写；③ 全相同的数组只应有 1 个排列。</p>
+<p><strong>自测</strong>：输入 <code>3</code> 和 <code>1 1 2</code>，应输出 3：<code>1 1 2</code>、<code>1 2 1</code>、<code>2 1 1</code>（本次实跑，顺序一致）。能抓到「<code>set</code> 做成全局」（答案会少）和「完全没判重」（答案变成 6）。</p>
+<p><strong>复杂度</strong>：<code>O(n! · n)</code> 时间（判重后实际远小于 <code>n!</code>），空间 <code>O(n)</code> 递归深度 + 每层一个 <code>set</code>。</p>
+<hr>
+<h3 id="p5">五、Code05：用递归逆序一个栈</h3>
+<p><strong>关键观察</strong>：不准开额外容器，又要颠倒顺序，只能靠递归栈自己当容器。核心动作是 <code>bottomOut</code>：<strong>把栈底元素抽出来返回，同时让上面的元素原样盖回去</strong>。</p>
+<p><strong>关键一步</strong>（<code>bottomOut</code> 的「暂存 → 递归 → 放回」）：</p>
+<pre><code>static int bottomOut(stack&lt;int&gt;&amp; st) {
+    int ans = st.top(); st.pop();
+    if (st.empty()) return ans;      // 自己就是栈底
+    int last = bottomOut(st);        // 先把更下面的栈底抽走
+    st.push(ans);                    // 再把上面的元素盖回来
+    return last;
+}</code></pre>
+<p>然后 <code>reverse</code> 就是：抽出栈底 → 递归逆序剩下的栈 → 把抽出来的元素压到<strong>新栈顶</strong>（此时它自然成了整个栈的栈顶，也就是原来的最底下）。</p>
+<pre><code>int num = bottomOut(st);
+reverse(st);
+st.push(num);</code></pre>
+<p><strong>状态与不变量</strong>：<code>bottomOut(st)</code> 返回后，<code>st</code> 的内容和调用前<strong>完全一样</strong>（只是栈底元素被换到了返回值里）。<code>reverse(st)</code> 返回后，栈从底到顶的顺序被整体颠倒。</p>
+<p><strong>边界与易错</strong>：① <code>bottomOut</code> 里 <code>push(ans)</code> 必须在递归<strong>之后</strong>，放到前面顺序就乱了；② 空栈直接 <code>return</code>，不许调 <code>top</code>；③ 全程只用了 <code>top/pop/push/isEmpty</code>，没有开辟数组。</p>
+<p><strong>自测</strong>：压入 <code>1 2 3 4 5</code>（栈顶是 5），逆序后从栈顶依次弹出应输出 <code>1 2 3 4 5</code>（本次实跑，正是这 5 行）。能抓到「<code>push</code> 放在递归前」和「忘了先判空」两种错。</p>
+<p><strong>复杂度</strong>：<code>bottomOut</code> 每次 <code>O(n)</code>、<code>reverse</code> 调用 <code>n</code> 次，<code>O(n²)</code> 时间；空间 <code>O(n)</code> 递归栈（PPT 原话 <code>O(n²)</code>）。</p>
+<hr>
+<h3 id="p6">六、Code06：用递归排序一个栈</h3>
+<p><strong>关键观察</strong>：只能用 <code>push/pop/isEmpty</code>，返回值最多一个整数。思路是<strong>从底往上逐层稳定</strong>：每一轮找出「当前这 <code>deep</code> 层里的最大值 <code>max</code> 以及它出现次数 <code>k</code>」，把这 <code>k</code> 个最大值<strong>沉到当前层的底部</strong>，然后 <code>deep -= k</code> 继续。</p>
+<p><strong>四个递归辅助函数各干一件事</strong>：</p>
+<table><thead><tr><th>函数</th><th>作用</th><th>是否改变栈</th></tr></thead><tbody><tr><td><code>deep(st)</code></td><td>数当前栈深度</td><td>不改</td></tr><tr><td><code>max(st, deep)</code></td><td>在顶部 <code>deep</code> 层里找最大值</td><td>不改</td></tr><tr><td><code>times(st, deep, max)</code></td><td>数最大值出现了几次</td><td>不改</td></tr><tr><td><code>down(st, deep, max, k)</code></td><td>把这 <code>k</code> 个最大值沉到底，其余保持原序</td><td>改</td></tr></tbody></table>
+<p><strong>关键一步</strong>（<code>down</code> 的「先沉下去，再按原序盖回来」）：</p>
+<pre><code>if (deep == 0) {                       // 到了这一段的底部
+    for (int i = 0; i &lt; k; i++) st.push(max);   // 把 k 个最大值垫在最下面
+} else {
+    int num = st.top(); st.pop();
+    down(st, deep - 1, max, k);
+    if (num != max) st.push(num);      // 最大值已经在底部了，不再盖回去
+}</code></pre>
+<p><strong>状态与不变量</strong>：<code>down(st, deep, max, k)</code> 返回后，顶部 <code>deep</code> 层里所有等于 <code>max</code> 的元素被移到这段的底部，其余元素的相对顺序不变。主体循环：</p>
+<pre><code>int dep = deep(st);
+while (dep &gt; 0) {
+    int mx = max(st, dep);
+    int k  = times(st, dep, mx);
+    down(st, dep, mx, k);
+    dep -= k;
+}</code></pre>
+<p><strong>边界与易错</strong>：① <strong>C++ 里 <code>int deep = deep(st)</code> 编译不过</strong>——局部变量把函数名遮蔽了，源码里因此改名 <code>d</code>/<code>dep</code>、<code>mx</code>（Java 不会，这是移植时唯一要动的逻辑外的东西）；② <code>max</code> 在 <code>deep == 0</code> 时返回 <code>INT_MIN</code>；③ <code>down</code> 里 <code>if (num != max)</code> 不能省，否则最大值会被重复盖回去；④ 全程没有容器。</p>
+<p><strong>自测</strong>：原 Java 的 main 先排 <code>{1,5,4,5,3,2,3,1,4,2}</code>，从栈顶到栈底应输出 <code>1 1 2 2 3 3 4 4 5 5</code>（本次实跑，输出正是这 10 行），再随机测 20000 次并打印「测试开始 / 测试结束」（本次实跑同样输出这两行）。能抓到「<code>down</code> 里忘判 <code>!= max</code>」和「<code>dep</code> 没减 <code>k</code>」（死循环）。</p>
+<p><strong>复杂度</strong>：每轮对 <code>deep</code> 层扫常数遍，总 <code>O(n²)</code>；空间 <code>O(n)</code> 递归栈。</p>
+<hr>
+<h3 id="p7">七、Code07：打印 n 层汉诺塔的最优移动轨迹</h3>
+<p><strong>关键观察</strong>：要移动 <code>i</code> 个圆盘从 <code>from</code> 到 <code>to</code>，只需三步：把上面 <code>i-1</code> 个挪到 <code>other</code> → 把第 <code>i</code> 个（最大）挪到 <code>to</code> → 把 <code>i-1</code> 个从 <code>other</code> 挪到 <code>to</code>。<strong>第 <code>i</code> 个盘子只在中间动一次</strong>。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>if (i == 1) {
+    cout &lt;&lt; &quot;移动圆盘 1 从 &quot; &lt;&lt; from &lt;&lt; &quot; 到 &quot; &lt;&lt; to &lt;&lt; '\n';
+} else {
+    f(i - 1, from, other, to);
+    cout &lt;&lt; &quot;移动圆盘 &quot; &lt;&lt; i &lt;&lt; &quot; 从 &quot; &lt;&lt; from &lt;&lt; &quot; 到 &quot; &lt;&lt; to &lt;&lt; '\n';
+    f(i - 1, other, to, from);
+}</code></pre>
+<p><strong>状态与不变量</strong>：<code>f(i, from, to, other)</code> 的语义是「把 <code>i</code> 个圆盘从 <code>from</code> 整摞搬到 <code>to</code>，<code>other</code> 作中转」，<code>i</code> 个盘子始终在 <code>from</code> 上、从小到大编号。三个参数的<strong>位置不能写错</strong>：第二次递归的中转柱是 <code>from</code>。</p>
+<p><strong>边界与易错</strong>：① <code>n = 0</code> 时一步都不该有（<code>hanoi</code> 里判 <code>n &gt; 0</code>）；② 步数恒为 <code>2^n - 1</code>，写错参数会得到「把盘子搬到中转柱」这类看似能跑但终局错误的轨迹；③ 这题只打印，不需要真的维护三根柱子。</p>
+<p><strong>自测</strong>：<code>n = 3</code> 应输出 7 步（本次实跑）：</p>
+<pre><code>移动圆盘 1 从 左 到 右
+移动圆盘 2 从 左 到 中
+移动圆盘 1 从 右 到 中
+移动圆盘 3 从 左 到 右
+移动圆盘 1 从 中 到 左
+移动圆盘 2 从 中 到 右
+移动圆盘 1 从 左 到 右</code></pre>
+<p>能抓到「中转柱参数写错」——第 2 步就会变成把圆盘 2 搬到右柱，直接违规。</p>
+<p><strong>复杂度</strong>：时间与步数同阶 <code>O(2^n)</code>，空间 <code>O(n)</code> 递归深度。</p>
+<hr>
+<h3>Java 与 C++ 的差异（只列会影响写错的）</h3>
+<table><thead><tr><th>点</th><th>说明</th></tr></thead><tbody><tr><td><code>StringBuilder</code></td><td>→ <code>std::string</code>：加用 <code>push_back</code>，删用 <code>pop_back</code>（没有 <code>deleteCharAt</code>）</td></tr><tr><td>字符路径</td><td>Java <code>char[] path = new char[s.length]</code> + <code>size</code>；C++ 多开一字节 <code>vector&lt;char&gt;(n + 1, '\0')</code>，否则空串时 <code>string(path, 0)</code> 传空指针是 UB</td></tr><tr><td>去重集合</td><td><code>HashSet&lt;String&gt;</code> → <code>set&lt;string&gt;</code>；<code>HashSet&lt;Integer&gt;</code> → <code>unordered_set&lt;int&gt;</code>；<code>HashSet&lt;List&lt;Integer&gt;&gt;</code> 不存在对应物，统一 <code>set&lt;vector&lt;int&gt;&gt;</code>（<code>vector</code> 有比较运算符）</td></tr><tr><td><code>Stack&lt;Integer&gt;</code></td><td>→ <code>std::stack&lt;int&gt;</code>，<code>isEmpty()</code> 写作 <code>empty()</code>，<code>pop()</code> 不返回值（要自己先 <code>top()</code>）</td></tr><tr><td>函数名被局部变量遮蔽</td><td><code>int deep = deep(stack) + 1;</code> 在 GCC 下编译失败，必须改名（源码用 <code>d</code>/<code>dep</code>、<code>mx</code>）；Java 允许，移植时容易漏</td></tr><tr><td>返回集合</td><td><code>List&lt;List&lt;Integer&gt;&gt;</code> → <code>vector&lt;vector&lt;int&gt;&gt;</code>；<code>ans.add(new ArrayList&lt;&gt;(path))</code> → <code>ans.push_back(path)</code></td></tr><tr><td>哨兵值</td><td>求最大值时的「没有值」用 <code>INT_MIN</code>，对应 Java 的 <code>Integer.MIN_VALUE</code></td></tr><tr><td>递归深度</td><td>Code06 测试含 1500 节点的升序栈（每轮 <code>k = 1</code>，递归最深），编译要加 <code>&quot;-Wl,--stack,268435456&quot;</code></td></tr><tr><td>演示入口</td><td>七题都包在 <code>#ifndef NO_MAIN</code> 里；<code>tests.cpp</code> 直接 <code>#define NO_MAIN</code> 后逐个 include</td></tr></tbody></table>
+<details>
+<summary>编译、自测与验证记录（点开）</summary>
+<ul><li>编译：7 个 cpp 逐个 <code>g++ -std=c++17 -O2 -Wall &quot;-Wl,--stack,268435456&quot;</code>，全部 exit 0，<strong>0 error、0 warning</strong>；<code>tests.cpp</code> 同参数编译同样 0 error、0 warning。</li><li>demo main 本次实跑（真实输出，原样抄录）：</li></ul>
+<p>  - Code01 输入 <code>&quot;abc&quot;</code> → <code>8</code>，随后空行（空串）、<code>a</code>、<code>ab</code>、<code>abc</code>、<code>ac</code>、<code>b</code>、<code>bc</code>、<code>c</code>；输入 <code>&quot;aaa&quot;</code> → <code>4</code>（空串、<code>a</code>、<code>aa</code>、<code>aaa</code>）</p>
+<p>  - Code02 输入 <code>3</code> / <code>1 2 2</code> → <code>6</code>，随后空行、<code>2</code>、<code>2 2</code>、<code>1</code>、<code>1 2</code>、<code>1 2 2</code></p>
+<p>  - Code03 → 6 行 <code>1 2 3 / 1 3 2 / 2 1 3 / 2 3 1 / 3 2 1 / 3 1 2</code></p>
+<p>  - Code04 输入 <code>3</code> / <code>1 1 2</code> → <code>3</code>，随后 <code>1 1 2 / 1 2 1 / 2 1 1</code></p>
+<p>  - Code05 → 从栈顶弹出 <code>1 2 3 4 5</code></p>
+<p>  - Code06 → 先输出 <code>1 1 2 2 3 3 4 4 5 5</code>，再输出 <code>测试开始</code>、<code>测试结束</code></p>
+<p>  - Code07（n = 3）→ 上面那 7 行移动轨迹</p>
+<ul><li><code>tests.cpp</code> 本次实跑输出只有一行：<code>all pass</code>（失败才会打印 <code>FAIL ...</code>）。它实际跑的检查：</li></ul>
+<p>  - Code01：两版都比。特例 <code>&quot;&quot;</code>、<code>&quot;a&quot;</code>、<code>&quot;aa&quot;</code>、<code>&quot;ab&quot;</code>、<code>&quot;aaa&quot;</code>；302 组 2 字母随机串（<code>n ≤ 8</code>，重复多）；200 组 3 字母随机串（<code>n ≤ 6</code>）；边界 12 个 <code>x</code>（13 个答案）、16 个互异字符（65536 个答案）、18 个随机 <code>a/b</code>（最多 2^18 个叶子）。暴力是 <code>2^n</code> 位掩码 + <code>set</code>。</p>
+<p>  - Code02：特例 <code>[]</code>、<code>[1]</code>、<code>[2,2]</code>、<code>[1,2,2]</code>、<code>[0,0,0]</code>、<code>[-1,-1,2]</code>；400 组 <code>n ≤ 8</code> 且只有 0/1/2 的随机数组；100 组 <code>n ≤ 10</code>、值域 <code>[-10,10]</code>；边界 <code>n = 10</code> 只有两种值。</p>
+<p>  - Code03：特例 <code>[]</code>、<code>[7]</code>、<code>[1,2]</code>、<code>[1,2,3]</code>；100 组 <code>n ≤ 7</code> 随机打乱；边界 <code>n = 8</code>（40320 个排列）。</p>
+<p>  - Code04：特例 <code>[]</code>、<code>[1]</code>、<code>[1,1]</code>、<code>[1,1,2]</code>、<code>[2,2,1,1]</code>；300 组 <code>n ≤ 7</code> 值域 <code>[0,2]</code>；60 组含负数；边界 8 个全相同（只 1 个排列）。</p>
+<p>  - Code05：特例 <code>[]</code>、<code>[42]</code>、<code>[1,2]</code>、<code>[1..5]</code>、<code>[5,5,5,5]</code>、<code>{INT_MIN,0,INT_MAX}</code>；200 组 <code>n &lt; 40</code> 随机；边界 <code>n = 2000</code>。</p>
+<p>  - Code06：特例 <code>[]</code>、<code>[7]</code>、原 main 的 10 个数、4 个相同、纯逆序、纯升序、含 <code>INT_MIN/INT_MAX</code>；3000 组 <code>n ≤ 20</code> 随机；边界 <code>n = 300</code>、<code>n = 1000</code> 只有三个值、<code>n = 1500</code> 严格递增。</p>
+<p>  - Code07：<code>n = 0..12</code>。做法是把 <code>hanoi</code> 的输出抓成字符串，逐行解析「圆盘号 / 从 / 到」，用三根柱子的 <code>vector</code> 模拟，验证每步盘子都在柱顶、不压大盘，最后右侧柱正好是 <code>n..1</code>、左中两柱为空。</p>
+<ul><li>待核实：牛客原题链接与题面数据范围（原 Java 只给了链接，未回原站逐项核对）；Code01 在牛客上的返回值类型/是否要求空串也算，需按 <code>92e6247998294f2c933906fdedbc6e6a</code> 题面确认。</li><li>没有改 <code>cpp/</code> 下任何文件。</li></ul>
+</details>
 </div></div></body></html>

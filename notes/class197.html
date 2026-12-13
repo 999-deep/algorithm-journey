@@ -25,17 +25,26 @@ hr{border:0;border-top:1px solid var(--line);margin:20px 0}
 a{color:var(--acc)}
 </style></head><body><div class="w"><nav><a href="../路线.html#l197">← 学习路线</a> <a href="class196.html">← 上一集</a> <a href="class198.html">下一集 →</a></nav><div class="content">
 <h2>197【挺难】2-SAT与优化建图的更多题目</h2>
+<blockquote><p>视频：<a href="https://www.bilibili.com/video/BV18bRcB9EH4">算法讲解197（B站 · 左程云）</a></p></blockquote>
 <blockquote><p><strong>适用范围</strong>：C · ACM 省选 / 金牌 — 算法竞赛高级专题，ACM 金牌/省选，对机试和蓝桥没有加成</p></blockquote>
-<p>左程云《算法通关》第 197 集。这一集是 2-SAT 的"收尾专场"：五道题都不再是裸 2-SAT，而是先想办法把条件翻译成"选了 a 就必须选 b"，再解决"边太多"的问题——<code>前后缀优化建图</code>、<code>线段树优化建图</code>、<code>Trie 优化建图</code> 三种压边手段各来一遍，最后一题换成"带撤销并查集 + 整体二分"判可行性。</p>
-<p>2-SAT 的标准框架没变：每个变量拆成 <code>i</code>（真）和 <code>i+n</code>（假），<code>a -&gt; b</code> 表示"a 成立则 b 必须成立"，跑 tarjan 求 SCC，同一变量的两个点同 SCC 就无解，否则按 <code>belong[i] &lt; belong[i+n]</code> 取一组解（tarjan 的 SCC 编号是逆拓扑序，编号小的在拓扑序后面，取它更安全）。本集真正的难点全在<strong>建图规模</strong>上：条件本身是"一堆点里至多选一个""点能到一段区间"，朴素连边是平方级，必须用辅助点压成线性或 log。</p>
-<h3>文件索引</h3>
-<table><thead><tr><th>题目</th><th>平台 / 题号</th><th>C++ 文件</th><th>输入输出</th></tr></thead><tbody><tr><td>Duff in Mafia</td><td>Codeforces 587D</td><td><a href="../source.html?file=cpp/class197/Code01_Mafia1.cpp">Code01_Mafia1.cpp</a> / <a href="../source.html?file=cpp/class197/Code01_Mafia2.cpp">Code01_Mafia2.cpp</a></td><td>读 n,m 与 m 条边；输出 Yes/No、最小耗时、方案</td></tr><tr><td>Flags</td><td>AtCoder ARC069 D</td><td><a href="../source.html?file=cpp/class197/Code02_Flags1.cpp">Code02_Flags1.cpp</a> / <a href="../source.html?file=cpp/class197/Code02_Flags2.cpp">Code02_Flags2.cpp</a></td><td>读 n 与 n 对坐标；输出最大化的最小距离</td></tr><tr><td>Binary Code</td><td>洛谷 P6965（NEERC2016）</td><td><a href="../source.html?file=cpp/class197/Code03_BinaryCode1.cpp">Code03_BinaryCode1.cpp</a> / <a href="../source.html?file=cpp/class197/Code03_BinaryCode2.cpp">Code03_BinaryCode2.cpp</a></td><td>读 n 与 n 个带 <code>?</code> 的串；输出 YES+方案 或 NO</td></tr><tr><td>游戏</td><td>洛谷 P3825（NOI2017）</td><td><a href="../source.html?file=cpp/class197/Code04_Game1.cpp">Code04_Game1.cpp</a> / <a href="../source.html?file=cpp/class197/Code04_Game2.cpp">Code04_Game2.cpp</a></td><td>读 n,d、地面串、m 条限制；输出方案串或 -1</td></tr><tr><td>Boolean</td><td>洛谷 P7843</td><td><a href="../source.html?file=cpp/class197/Code05_Boolean1.cpp">Code05_Boolean1.cpp</a> / <a href="../source.html?file=cpp/class197/Code05_Boolean2.cpp">Code05_Boolean2.cpp</a></td><td>读 n,m,q 与 m 条等价限制、q 个区间；每行一个答案</td></tr></tbody></table>
-<blockquote><p>命名说明：原目录里 <code>Code0X_Xxx1.java</code> 是 Java 版（带 FastReader），<code>Code0X_Xxx2.java</code> 是<strong>整段注释掉的官方 C++ 版</strong>，两边逻辑一一对应，所以每道题都产出了两个 cpp。<code>*1</code> 保留"递归 tarjan1 + 迭代 tarjan2"两份实现（main 里按注释切换），<code>*2</code> 只留递归版，方便对比；文件名沿用原 Java 名，只把后缀换成 <code>.cpp</code>。</p></blockquote>
-<h3 id="problem-code01_mafia1">一、Duff in Mafia（CF587D）</h3>
-<p><strong>题意</strong>：n 个点 m 条无向边，每条边有颜色 c 和摧毁耗时 t。选一个边集当"摧毁边"，它必须是匹配（任意两条没有公共端点）；剩下的边要构成 proper coloring（同色的边不能有公共端点）。摧毁并行进行，总耗时是被摧毁边里最大的 t。求最小耗时，并输出任意一组方案；无解输出 No。</p>
-<p><strong>核心思想</strong>：把"第 i 条边被摧毁"当成布尔变量 x[i]。二分 limit，把"t[i] > limit 的边不许摧毁"写成 <code>x[i] -&gt; !x[i]</code>。剩下两类"至多选一个"的约束：</p>
-<ul><li>同一个点上所有边：匹配约束 ⇒ 摧毁边至多一条 ⇒ <code>在 {x[e]} 里至多选一个</code>；</li><li>同一个点上同色的所有边：这些边不能同时"幸存" ⇒ 其中至多一条<strong>不被摧毁</strong> ⇒ 对 <code>{!x[e]}</code> 做同样的"至多选一个"。</li></ul>
-<p>"一组点里至多选一个"如果暴力两两连边是 O(siz²)。用<strong>前后缀优化建图</strong>：新建两条链，<code>x[i] -&gt; 后缀辅助点 j</code> 表示"选了 x[i] 后，j 之后的所有点都必须取反"，于是每组的边数从平方降到线性，总边数 O(m)。</p>
+<p><strong>本集解决什么</strong>：上一集把 2-SAT 的框架搭好，这一集专治"条件不干净"——条件本身可能是"一堆点里至多选一个""选了一个位置、一段区间都不能选""两个字符串不能互为前缀"，直接连边是平方级，必须换辅助点把边数压到线性或 log 级。五道题分别用前后缀链、线段树、Trie 压边，最后一道干脆不建图，改用可撤销并查集 + 整体二分判可解性。</p>
+<p>主线只有一句：<strong>先把条件翻译成"选了 a 就必须选 b"，再想办法不建平方条边。</strong></p>
+<p><strong>先学什么</strong>：PPT 第 1 页原话是「前置知识：讲解195 - 优化建图的技巧和题目；讲解196 - 2-SAT与前缀优化建图，其中的题目4要重点掌握，规避错误假设的技巧」，同一页还按题标了更细的前置：讲解051 二分答案（题目 1、2）、讲解044 前缀树（题目 3，前缀树优化建图 + 前后缀优化建图）、讲解117 倍增表（题目 5）、讲解165 可撤销并查集（题目 5）、讲解168 整体二分（题目 5）。对应笔记：<a href="../notes/class195.html">195 优化建图的技巧和题目</a>（前后缀/线段树/Trie 三种辅助点，本集各用一遍）、<a href="../notes/class196.html">196 2-SAT 与前缀优化建图</a>（变量拆点、蕴含边、tarjan 取解，本集 2-SAT 部分全靠它打底）、<a href="../notes/class051.html">051 二分答案</a>、<a href="../notes/class044.html">044 前缀树</a>、<a href="../notes/class117.html">117 倍增表</a>、<a href="../notes/class165.html">165 可撤销并查集</a>、<a href="../notes/class168.html">168 整体二分</a>。</p>
+<h3>题目目录</h3>
+<ul><li><a href="#p1">黑手党：CF587D，二分 + 2-SAT + 前后缀优化建图</a></li><li><a href="#p2">旗帜：ARC069D，二分 + 线段树优化建图</a></li><li><a href="#p3">编码：P6965，前缀树优化建图</a></li><li><a href="#p4">游戏：P3825，2^d 枚举 + 2-SAT</a></li><li><a href="#p5">布尔：P7843，可撤销并查集 + 整体二分 + 倍增</a></li></ul>
+<p><strong>文件</strong>（每题两份：<code>*1</code> 是 Java 移植版，<code>*2</code> 是原目录里被注释掉的官方 C++ 版整理稿）：</p>
+<table><thead><tr><th>题目</th><th>平台 / 题号</th><th>C++ 文件</th><th>输入输出</th></tr></thead><tbody><tr><td>黑手党</td><td>CF587D</td><td><a href="../cpp/class197/Code01_Mafia1.cpp">Code01_Mafia1.cpp</a> / <a href="../cpp/class197/Code01_Mafia2.cpp">Code01_Mafia2.cpp</a></td><td>读 n,m 与 m 条边；有解输出 <code>Yes</code> + 耗时 + 边数 + 边号，无解 <code>No</code></td></tr><tr><td>旗帜</td><td>ARC069D</td><td><a href="../cpp/class197/Code02_Flags1.cpp">Code02_Flags1.cpp</a> / <a href="../cpp/class197/Code02_Flags2.cpp">Code02_Flags2.cpp</a></td><td>读 n 与 n 对位置；输出最大的"最小距离"</td></tr><tr><td>编码</td><td>P6965</td><td><a href="../cpp/class197/Code03_BinaryCode1.cpp">Code03_BinaryCode1.cpp</a> / <a href="../cpp/class197/Code03_BinaryCode2.cpp">Code03_BinaryCode2.cpp</a></td><td>读 n 与 n 个串；输出 <code>YES</code> + 答案串，或 <code>NO</code></td></tr><tr><td>游戏</td><td>P3825</td><td><a href="../cpp/class197/Code04_Game1.cpp">Code04_Game1.cpp</a> / <a href="../cpp/class197/Code04_Game2.cpp">Code04_Game2.cpp</a></td><td>读 n,d、每个地点的地面类型、m 条限制；输出车型串或 <code>-1</code></td></tr><tr><td>布尔</td><td>P7843</td><td><a href="../cpp/class197/Code05_Boolean1.cpp">Code05_Boolean1.cpp</a> / <a href="../cpp/class197/Code05_Boolean2.cpp">Code05_Boolean2.cpp</a></td><td>读 n,m,q、m 条限制、q 个区间；每行一个最少段数或 <code>-1</code></td></tr></tbody></table>
+<blockquote><p>命名说明：原目录 <code>Code0X_Xxx1.java</code> 是 Java 版（带 FastReader），<code>Code0X_Xxx2.java</code> 是<strong>整段注释的官方 C++ 版</strong>，两边逻辑一一对应，所以每题产出两个 <code>.cpp</code>。<code>*1</code> 里同时保留递归 tarjan1 和迭代 tarjan2（main 里注释切换），<code>*2</code> 只留递归版，方便对照。</p></blockquote>
+<span id="problem-code01_mafia1" aria-hidden="true"></span><h3 id="p1">一、Code01：CF587D 黑手党（二分 + 2-SAT + 前后缀优化建图）</h3>
+<p><strong>题目</strong></p>
+<p><code>n</code> 个点、<code>m</code> 条无向边（无自环），每条边给出端点 <code>x y</code>、颜色 <code>c</code>、破坏时间 <code>t</code>。选一部分边当<strong>摧毁边</strong>，其余是<strong>幸存边</strong>，要求：</p>
+<ol><li>任意两条摧毁边不能有公共端点（摧毁边构成匹配）；</li><li>任意两条同色的幸存边不能有公共端点。</li></ol>
+<p>摧毁并行进行，总耗时 = 被摧毁边里最大的 <code>t</code>。在满足条件的前提下最小化总耗时，输出 <code>Yes</code>、耗时、摧毁边数、每条摧毁边编号（任意方案）；无解输出 <code>No</code>。</p>
+<p>数据：<code>1 ≤ n,m ≤ 5×10^4</code>，<code>1 ≤ c,t ≤ 10^9</code>。</p>
+<p><strong>关键观察</strong></p>
+<ol><li>令布尔变量 <code>x[e]</code> 表示"第 <code>e</code> 条边被摧毁"。二分猜测耗时 <code>limit</code>：<code>t[e] &gt; limit</code> 的边<strong>不许</strong>被摧毁，写成单条蕴含 <code>x[e] → ¬x[e]</code>。</li><li>条件 1 说的是：在<strong>每个点</strong>上，所有入射边里至多一条被摧毁 ⇒ 对集合 <code>{x[e] : e 入射 v}</code> 做"至多选一个"。</li><li>条件 2 说的是：在<strong>每个点</strong>上，同色边里至多一条<strong>幸存</strong> ⇒ 同色边里至多一条<strong>不被摧毁</strong> ⇒ 对集合 <code>{¬x[e] : e 入射 v 且同色}</code> 做"至多选一个"。注意这里是取反后的点，老稿就是这里最容易写反。</li><li>可行性对 <code>limit</code> 单调（<code>limit</code> 变大，禁摧毁的边变少，条件只会更松），所以二分答案。</li><li>"一组点里至多选一个"的朴素连边是 <code>O(siz²)</code>；用前后缀两条辅助链能压成 <code>O(siz)</code>。</li></ol>
+<p><strong>关键一步</strong></p>
+<p><code>groupLink()</code>：给定组 <code>group[1..gsiz]</code>，让"选其中任意一个"都推出"其余全部取反"。</p>
 <pre><code>// 一组点里「至多选一个」：x -&gt; 其它所有点取反，用前后缀链把 O(siz^2) 条边压成 O(siz) 条
 static void groupLink() {
     if (gsiz &gt; 1) {
@@ -44,7 +53,7 @@ static void groupLink() {
         for (int i = 2; i &lt;= gsiz; i++) {
             cntt++;
             addEdge(cntt, other(group[i]));
-            addEdge(group[i], cntt - 1);
+            addEdge(group[i], cntt - 1);   // 选第 i 个 ⇒ 前面全取反
             addEdge(cntt, cntt - 1);
         }
         cntt++;
@@ -52,44 +61,45 @@ static void groupLink() {
         for (int i = gsiz - 1; i &gt;= 1; i--) {
             cntt++;
             addEdge(cntt, other(group[i]));
-            addEdge(group[i], cntt - 1);
+            addEdge(group[i], cntt - 1);   // 选第 i 个 ⇒ 后面全取反
             addEdge(cntt, cntt - 1);
         }
     }
 }</code></pre>
-<p>建图时用排序后的 <code>(点, 颜色, 边号)</code> 数组滑窗分组：</p>
-<pre><code>// 同一个点上同色的所有边：幸存边两两不相邻 =&gt; 同色里最多留一条幸存 =&gt; 最多一条不被摧毁
+<p>链语义：链上第 <code>i</code> 个辅助点能走到 <code>other(group[1..i])</code>（右侧链是对称的 <code>other(group[i..gsiz])</code>）。于是 <code>group[i]</code> 只要连到"左边链的第 <code>i-1</code> 个点"和"右边链的第 <code>i+1</code> 个点"，就等价于向其它所有成员连了取反边，而每个成员只花常数条边。</p>
+<p>建图时先用 <code>(点, 颜色, 边号)</code> 排序，再滑窗分组：</p>
+<pre><code>// 同一个点上连着的所有边：摧毁边两两不相邻 =&gt; 选了一条，同点的其它边都不能选
 for (int l = 1, r = 1; l &lt;= k; l = ++r) {
     int curx = arr[l].nid;
-    int curc = arr[l].color;
-    while (r + 1 &lt;= k &amp;&amp; curx == arr[r + 1].nid &amp;&amp; curc == arr[r + 1].color) {
-        r++;
-    }
+    while (r + 1 &lt;= k &amp;&amp; curx == arr[r + 1].nid) { r++; }
     gsiz = 0;
-    for (int i = l; i &lt;= r; i++) {
-        group[++gsiz] = other(arr[i].eid);   // 注意是取反后的点
-    }
+    for (int i = l; i &lt;= r; i++) { group[++gsiz] = arr[i].eid; }
     groupLink();
 }</code></pre>
-<p><strong>复杂度</strong>：建图 O(m)，tarjan O(m)，外层二分 log(1e9) ≈ 30，总计 O(m log maxT)，m ≤ 5×10⁴。</p>
-<p><strong>易错点</strong>：</p>
-<ul><li>第二类约束差点写错：不是"同色边至多选一条摧毁"，而是"同色边至多一条<strong>幸存</strong>"，所以 group 里放的是 <code>other(eid)</code>。</li><li>tarjan 得到的 SCC 编号是逆拓扑序，取解用 <code>belong[i] &lt; belong[i+m]</code>（编号小 = 拓扑序靠后 = 可以选真）。</li><li>作者二分的区间是 <code>l = 1, r = maxt</code>，<strong>不从 0 开始</strong>：如果原图本来就是 proper coloring，"一条都不炸"的耗时 0 不在搜索范围内，个别数据下会输出偏大。这是原代码的取舍，转写时照抄没改（对拍时把这类退化用例单独跳过了）。</li><li>边只有 5×10⁴ 条但点对是 2m 个，<code>arr</code> 要开 2m；<code>head/nxt/to</code> 按优化后的总边数开到 5×10⁵ 级别。</li></ul>
-<h3 id="problem-code02_flags1">二、Flags（ARC069 D）</h3>
-<p><strong>题意</strong>：n 面旗，第 i 面要立在 a[i] 或 b[i] 中的一个位置（1..1e9 的数轴上）。求所有合法摆法里"最近两面旗距离"的最大值。</p>
-<p><strong>核心思想</strong>：最大值二分。判定 <code>距离 &gt;= d</code> 是否可行：变量 x[i] 表示"第 i 面旗放在 a[i]"，<code>!x[i]</code> 表示放 b[i]。把所有 2n 个候选位置排序，若某个候选位置 p（属于决定 xid）被选中，则所有与它距离 < d 的位置都不能被选，也就是一段<strong>连续区间</strong>里的决定全部为假：<code>xid -&gt; (区间内每个决定取反)</code>。</p>
-<p>点向区间连边是线段树优化建图的标准场景：</p>
-<ul><li><code>build(l, r)</code> 建树，内部节点 <code>i -&gt; ls[i]、i -&gt; rs[i]</code>。<strong>叶子节点的编号不是新建的，而是 <code>other(arr[l].xid)</code></strong>——它代表"这个位置对应的决定为假"。</li><li><code>xToRange(xid, jobl, jobr, ...)</code> 把 xid 连到覆盖 [jobl, jobr] 的 O(log n) 个树节点。</li><li>每个决定 x 找"距离 < d"的左右边界：<code>l = kth(pos - d + 1)</code>，<code>r = kth(pos + d) - 1</code>，再把 <code>[l, i-1]</code> 和 <code>[i+1, r]</code> 两段连边（要排除它自己）。</li></ul>
+<p>同点同色的组把 <code>group[]</code> 里的元素换成 <code>other(arr[i].eid)</code> 再调一次 <code>groupLink()</code>，就是"至多一条幸存"。</p>
+<p><strong>边界与易错</strong></p>
+<ul><li>第二类约束的组里必须放<strong>取反后的点</strong>（<code>other(eid)</code>），含义是"幸存边至多一条"；放成 <code>eid</code> 就变成"摧毁边至多一条"，和条件 1 重复、条件 2 丢了。</li><li><code>other(i)</code> 的定义域是 <code>1..2m</code>：<code>i ≤ m</code> 时返回 <code>i + m</code>，否则返回 <code>i - m</code>。tarjan 的 SCC 编号是逆拓扑序，取解时 <code>belong[i] &lt; belong[i+m]</code> 才选真。</li><li><strong>二分的下界是缺陷点</strong>：<code>compute()</code> 写的是 <code>l = 1, r = maxt</code>，而从题意看"一条都不摧毁"（耗时 0）是完全合法的答案。下界从 1 开始会让程序在真实最优为 0 时，把 <code>getAns(1)</code> 里那组<strong>恰好包含 <code>t=1</code> 边</strong>的解当成最终答案，输出 <code>1</code>。用三色三角形、三条边 <code>t</code> 全为 1 可以稳定复现（正确是 0，程序输出 <code>1 1 / 1</code>）。改成 <code>l = 0</code> 并在 <code>getAns(0)</code> 里只允许空摧毁集即可修好，但本轮按任务要求<strong>只记录、不改 cpp</strong>。</li><li>点集分组要分两遍：一遍按 <code>点</code> 分（匹配约束），一遍按 <code>点 + 颜色</code> 分（同色幸存约束）。只分一遍会漏条件。</li><li>数组规模：<code>arr</code> 存 <code>2m</code> 个 <code>(边, 点, 颜色)</code> 三元组；优化建图后总点数约 <code>2m + 2·(入射关系数) = O(m)</code>，边也是 <code>O(m)</code>，按 5×10⁵ 量级开。</li></ul>
+<p><strong>自测</strong></p>
+<ul><li>官方样例：<code>3 3 / 1 2 1 5 / 2 3 1 7 / 1 3 2 9</code> → <code>Yes</code>、<code>5 1</code>、<code>1</code>（本轮重跑一致）。</li><li>退化：<code>2 1 / 1 2 1 5</code> → <code>Yes 0 0</code>（一条边、<code>t=5&gt;1</code>，不许摧毁，答案 0，碰巧正确）。</li><li>缺陷复现：三色三角形 <code>3 3 / 1 2 1 1 / 2 3 2 1 / 1 3 3 1</code> → 输出 <code>Yes / 1 1 / 1</code>，而 0 才是最优（什么都不摧毁，三种颜色本来就合法）。</li><li>随机对拍：60 组小图（<code>n ≤ 6, m ≤ 6</code>）与暴力枚举摧毁边集比最优值 + 验方案，54 组一致；剩下 6 组真实最优为 0，其中 3 组输出 1（即上述缺陷）、3 组恰好输出 0。</li></ul>
+<p><strong>复杂度</strong></p>
+<p>建图 <code>O(m)</code>、tarjan <code>O(m)</code>，一次判定 <code>O(m)</code>；外层二分 <code>O(log maxt) ≈ 30</code> 次。总时间 <code>O(m log maxt)</code>，空间 <code>O(m)</code>。</p>
+<span id="problem-code02_flags1" aria-hidden="true"></span><h3 id="p2">二、Code02：ARC069D 旗帜（二分 + 线段树优化建图）</h3>
+<p><strong>题目</strong></p>
+<p><code>n</code> 面旗，第 <code>i</code> 面必须立在 <code>a[i]</code> 或 <code>b[i]</code> 中的一个位置（数轴上 <code>1..10^9</code>）。求所有合法摆法中"任意两面旗的最小距离"的最大值。<code>2 ≤ n ≤ 10^4</code>。</p>
+<p><strong>关键观察</strong></p>
+<ol><li>二分答案 <code>d</code>，判定"能不能让任意两面旗距离 ≥ d"。</li><li>变量 <code>x[i]</code> = "第 <code>i</code> 面旗放在 <code>a[i]</code>"；<code>x[i+n]</code> 就是"放在 <code>b[i]</code>"。2-SAT 的赋值天然二选一，不会出现同一面旗两个位置都占。</li><li>把 <code>2n</code> 个候选位置排序。位置 <code>p</code> 一旦被选中，所有与它距离 <code>&lt; d</code> 的位置都不能被选中——这些位置在排序数组里是<strong>连续一段</strong>。于是每条决定 <code>xid</code> 要向左右两段区间里的每个决定连"取反"边。</li><li>"点向区间连边"正是线段树优化建图的场景：给区间集合建树，一条 <code>x → 覆盖区间的 O(log n) 个树节点</code> 就够了。</li></ol>
+<p><strong>关键一步</strong></p>
+<p>线段树的叶子<strong>不新建节点</strong>，直接用"这个位置对应的决定取反"那个编号——因为区间连边想要的正是"这些位置的决定为假"：</p>
 <pre><code>static int build(int l, int r) {
     int rt;
     if (l == r) {
-        // 叶子是「某个位置被选中」这个决定的反面
-        rt = other(arr[l].xid);
+        rt = other(arr[l].xid);     // 叶子 = 「这个位置不被选」
     } else {
         rt = ++cntt;
         int mid = (l + r) &gt;&gt; 1;
         ls[rt] = build(l, mid);
         rs[rt] = build(mid + 1, r);
-        addEdge(rt, ls[rt]);
+        addEdge(rt, ls[rt]);        // 走到内部点 ⇒ 走到两个儿子
         addEdge(rt, rs[rt]);
     }
     return rt;
@@ -99,45 +109,36 @@ for (int l = 1, r = 1; l &lt;= k; l = ++r) {
     root = build(1, k);
     for (int i = 1; i &lt;= k; i++) {
         int pos = arr[i].pos;
-        // 距离 &lt; d 的左边界：pos - d + 1，右边界：pos + d - 1
-        int l = kth(pos - d + 1);
-        int r = kth(pos + d) - 1;
+        int l = kth(pos - d + 1);   // 第一个 ≥ pos-d+1 的位置
+        int r = kth(pos + d) - 1;   // 最后一个 &lt; pos+d 的位置
         int x = arr[i].xid;
-        xToRange(x, l, i - 1, 1, k, root);
-        xToRange(x, i + 1, r, 1, k, root);
+        xToRange(x, l, i - 1, 1, k, root);   // 左段排除自己
+        xToRange(x, i + 1, r, 1, k, root);   // 右段排除自己
     }
 }</code></pre>
-<p><strong>复杂度</strong>：判定一次点数 O(n)、边数 O(n log n)，二分 O(log 1e9)，总计 O(n log n log V)，n ≤ 10⁴。</p>
-<p><strong>易错点</strong>：</p>
-<ul><li>叶子返回 <code>other(xid)</code> 而不是 <code>xid</code>：我们要连的是"区间内这些位置<strong>不能出现</strong>"，即决定取假。</li><li><code>kth(num)</code> 是 <code>{pos &gt;= num}</code> 的升序位置，右边界要用 <code>kth(pos + d) - 1</code>，不能写成 <code>kth(pos + d - 1)</code>。</li><li>左右两段都要排除自己（<code>i-1</code> 和 <code>i+1</code>），否则同一面旗的两个决定被自己连死。</li><li>树节点是<strong>新建编号</strong>，<code>cntt</code> 从 <code>k</code> 开始，<code>MAXT</code> 要按 2n + 4 * 2n 预留；tarjan 只从 <code>1..2n</code> 出发就够了，辅助点没有别的入边、只能被决定点走到，走不到的辅助点本来也构不成回路。</li><li>递归 tarjan 会走很深：n = 10⁴ 时实测最深 <strong>29227 层</strong>（决定点 → 线段树 → 叶子 = 另一个决定点，一路串下去）。Linux 评测机 8MB 栈够；Windows 默认栈 1MB 会崩在 <code>0xC00000FD</code>，本地压测要加 <code>-Wl,--stack,268435456</code>。两个版本代码一样，Flags2 的栈帧略大，所以只有它先炸——不是逻辑错。</li></ul>
-<h3 id="problem-code03_binarycode1">三、Binary Code（P6965）</h3>
-<p><strong>题意</strong>：n 个只含 0/1/? 的串，每个 <code>?</code> 填 0 或 1。要求填完后任意两个串互不为前缀（前缀无关）。输出方案或 NO。</p>
-<p><strong>核心思想</strong>：变量 x[i] 表示"第 i 个串的第一个 <code>?</code> 填 1"（没有 <code>?</code> 的串强制选一个方向）。把每个变量对应的两个决定串都插进 Trie。前缀无关要求：某个串被选中，则它在 Trie 上的<strong>所有祖先节点上的其它串都必须被替换</strong>，且它自己所在的这个节点不能再选别的串。</p>
-<p>Trie 优化建图的三板斧：</p>
-<ul><li><code>up[u]</code>：从 u 往根的方向"祖先上的串都要取反"，<code>up[child] -&gt; up[fa]</code>；</li><li><code>down[u]</code>：从根往 u 的方向，<code>down[fa] -&gt; down[child]</code>；</li><li>每个 Trie 节点上挂一个决定串集合，用 groupLink 保证"至多选一个"。</li></ul>
-<p><code>insert(x)</code> 里的四条边是本题最浓缩的地方；<code>addString</code> 处理无 <code>?</code> 的强制边（首字符是 <code>'0'</code> 则 <code>i+n -&gt; i</code>，即只能取"填 1"那份）。</p>
-<pre><code>static void insert(int x) {
-    string str = arr[x];
-    int cur = 1;
-    for (int si = 0; si &lt; (int)str.length(); si++) {
-        int path = str[si] == '0' ? 0 : 1;
-        if (tree[cur][path] == 0) {
-            tree[cur][path] = ++cntp;
-            fa[cntp] = cur;
-            up[cntp] = ++cntt;
-            down[cntp] = ++cntt;
-            addEdge(up[cntp], up[cur]);     // 祖先链：向根方向
-            addEdge(down[cur], down[cntp]); // 前缀链：向叶子方向
-        }
-        cur = tree[cur][path];
-    }
-    // 若 x 成立：祖先链上的串都必须被替换掉（取反），自己这一支也不能再留别的串
-    addEdge(x, up[fa[cur]]);
-    addEdge(up[cur], other(x));
-    addEdge(x, down[cur]);
-    addEdge(down[fa[cur]], other(x));
-    addGroup(cur, x);
-}</code></pre>
+<p><code>kth(num)</code> 返回 <code>{pos ≥ num}</code> 的最小下标。拿到 <code>O(log n)</code> 个树节点后连 <code>x → 节点</code>，内部点再沿树边下传到叶子，效果就是"选了 <code>p</code>，区间里所有决定都不能选"。</p>
+<p><strong>边界与易错</strong></p>
+<ul><li>叶子必须是 <code>other(xid)</code>。如果写成 <code>xid</code>，语义变成"区间里的位置必须被选中"，正好反了。</li><li>右边界是 <code>kth(pos + d) - 1</code>，不是 <code>kth(pos + d - 1)</code>：距离 <code>&lt; d</code> 的位置要严格小于 <code>pos+d</code>。</li><li>左右两段都要把 <code>i</code> 本身排除：<code>x → other(x)</code> 会直接把变量连死，整组无解。</li><li>树节点编号从 <code>k</code> 之后开始分配，数组按"<code>2n</code> 个变量点 + <code>4n</code> 个树点"预留；tarjan 只需从 <code>1..2n</code> 出发（辅助点没有别的入边，走不到也不会形成新环）。</li><li>递归 tarjan 会走很深：决定点 → 树 → 叶子 = 另一个决定点，一路串下去，<code>n = 10^4</code> 时实测能到近 3 万层。Linux 评测机栈够用，Windows 默认 1MB 栈会 <code>0xC00000FD</code>，本地必须加 <code>-Wl,--stack,268435456</code>。这是栈的问题，不是逻辑问题。</li><li>二分区间是 <code>[0, max位置]</code>，<code>d = 0</code> 一定要允许：<code>n</code> 面旗挤在两个位置时最优可能就是 0。</li></ul>
+<p><strong>自测</strong></p>
+<ul><li><code>2 / 1 2 / 10 20</code> → <code>19</code>（选 1 和 20，本轮重跑一致）。</li><li><code>n = 10^4</code> 随机数据（位置在 <code>1..10^9</code>）：<code>*1</code> 输出 <code>24811</code> 用时 0.32s，<code>*2</code> 输出 <code>24811</code> 用时 0.62s，两版一致，256MB 栈下都不崩。</li><li>随机对拍 70 组（<code>n ≤ 8</code>）与 <code>2^n</code> 暴力比答案，全部一致。</li></ul>
+<p><strong>复杂度</strong></p>
+<p>一次判定：点 <code>O(n)</code>、边 <code>O(n log n)</code>；二分 <code>O(log 1e9) ≈ 30</code> 次。总时间 <code>O(n log n log V)</code>，空间 <code>O(n log n)</code>。</p>
+<span id="problem-code03_binarycode1" aria-hidden="true"></span><h3 id="p3">三、Code03：P6965 编码（前缀树优化建图）</h3>
+<p><strong>题目</strong></p>
+<p><code>n</code> 个只含 <code>0</code>、<code>1</code>、<code>?</code> 的串，每个串<strong>最多一个</strong> <code>?</code>；把每个 <code>?</code> 换成 <code>0</code> 或 <code>1</code>，要求换完后任意一个串都不是另一个串的前缀。输出任一方案（<code>YES</code> + 每个串）或 <code>NO</code>。<code>n</code>、总字符数 <code>≤ 5×10^5</code>。</p>
+<p><strong>关键观察</strong></p>
+<ol><li>变量 <code>i</code> 表示"第 <code>i</code> 个串的 <code>?</code> 填 <code>0</code>"，<code>i+n</code> 表示"填 <code>1</code>"。没有 <code>?</code> 的串也要占一对变量，其中一份是"假串"（只用来占位），必须靠一条强制边保证不被选中。</li><li>"互为前缀"发生在 Trie 的祖先—后代关系上：选了一个串，它<strong>所有祖先节点上结束的串</strong>都必须被替换掉，它<strong>子树里结束的串</strong>也都不能选，同一节点上还不能有第二个串被选。</li><li>如果逐个串连边，祖先链和子树都可能很长，又是平方级。做法是给每个 Trie 节点配两条辅助链：</li></ol>
+<p>   - <code>up[u]</code>：<code>up[子] → up[父]</code>，表示"以 <code>u</code> 为根的子树里有人被选中"这件事向根传播；</p>
+<p>   - <code>down[u]</code>：<code>down[父] → down[子]</code>，表示" <code>u</code> 的祖先里有人被选中"这件事向叶子传播。</p>
+<ol><li>每个 Trie 节点上挂一个"在此结束的串"集合，用第 1 题的 <code>groupLink</code> 保证至多选一个。</li></ol>
+<p><strong>关键一步</strong></p>
+<p><code>insert(x)</code> 的四条边把上面四件事一次说清：</p>
+<pre><code>// 若 x 成立：祖先链上的串都必须被替换掉（取反），自己这一支也不能再留别的串
+addEdge(x, up[fa[cur]]);      // 选了自己 ⇒ 子树&quot;有人选&quot;的标记交给父亲
+addEdge(up[cur], other(x));   // 子树里（不含自己）有人选 ⇒ 自己只能是假
+addEdge(x, down[cur]);        // 选了自己 ⇒ 后代都不许选
+addEdge(down[fa[cur]], other(x));  // 祖先有人选 ⇒ 自己不许选
+addGroup(cur, x);             // 同一节点至多一个</code></pre>
 <pre><code>static void addString(int i, string s) {
     int mark = -1;
     for (int si = 0; si &lt; (int)s.length(); si++) {
@@ -154,44 +155,54 @@ for (int l = 1, r = 1; l &lt;= k; l = ++r) {
     s[mark] = '1';
     arr[i + n] = s;
 }</code></pre>
-<p><strong>复杂度</strong>：设总字符数 L，Trie 点数 O(L)，辅助点数 O(L)，总边数 O(L)，tarjan O(L)，整体 O(L α)，L ≤ 5×10⁵（点上限开 5×10⁶）。</p>
-<p><strong>易错点</strong>：</p>
-<ul><li>无 <code>?</code> 的串把 <code>mark</code> 强制设 0，生成的两份决定串只在<strong>首字符</strong>上不同：必须靠一条强制边保证取到真正那一份（首字符 '0' 取 i，'1' 取 i+n）。</li><li>四条边缺一条都会漏解：<code>x -&gt; up[fa]</code> 管祖先，<code>up[cur] -&gt; !x</code> 管"自己这条路径上重复的串"，<code>x -&gt; down[cur]</code> 与 <code>down[fa] -&gt; !x</code> 管后代。</li><li>结点数到 5×10⁶，递归 tarjan 会爆栈，所以 main 用<strong>迭代版 tarjan2</strong>（自己压栈模拟），<code>*1</code> 里两份实现都留着，注释一行即可切换。</li><li><code>arr</code> 只存 2n 个字符串（每个变量两份），不要按 Trie 结点数开。</li></ul>
-<h3 id="problem-code04_game1">四、游戏（P3825）</h3>
-<p><strong>题意</strong>：n 个点要办比赛，每块地能用的车型由地面类型决定：a 不能用 A、b 不能用 B、c 不能用 C、x 三辆都行（x 地不超过 8 块）。给 m 条限制 <code>pos1 car1 pos2 car2</code>，含义是"若 pos1 用 car1，则 pos2 必须用 car2"。求一组可行指派，或 -1。</p>
-<p><strong>核心思想</strong>：x 地只有 8 块，枚举每块 x 当 'a' 还是 'b'（当 'a' 就等价于"禁 A"，当 'b' 等价于"禁 B"，两者合起来覆盖三辆车，所以 2^d 种枚举就够，不必枚举 'c'）。每种枚举下建 2-SAT：</p>
-<ul><li>变量 <code>p</code> = "p 用这种地面的第一辆车（first[ground]）"，<code>p+n</code> = 第二辆（second）。</li><li>限制 <code>pos1 car1 -&gt; pos2 car2</code>：<code>ban[g1] == car1</code> 时前提永假，直接跳过；<code>ban[g2] == car2</code> 时结论永假，加 <code>id1 -&gt; !id1</code>；否则加蕴含和它的逆否 <code>!id2 -&gt; !id1</code>。</li></ul>
+<p>没有 <code>?</code> 时把 <code>mark</code> 强行设为 0，于是 <code>arr[i]</code> 和 <code>arr[i+n]</code> 只在<strong>首字符</strong>上不同：一份是真串，一份是假串。用 <code>i+n → i</code>（首字符是 <code>'0'</code> 时）或 <code>i → i+n</code> 把假的那份钉死。</p>
+<p><strong>边界与易错</strong></p>
+<ul><li>强制边的方向要按首字符判断：首字符 <code>'0'</code> 说明真串对应 <code>i</code>，于是要禁掉 <code>i+n</code>（<code>i+n → i</code> 的含义是"若选假串则必须选真串"，等价于假串不可选）。</li><li>四条边缺一条就漏解：缺 <code>x → up[fa]</code> 漏"祖先"；缺 <code>up[cur] → ¬x</code> 漏"后代"；缺 <code>x → down[cur]</code> 漏"祖先到后代"的传播；缺 <code>down[fa] → ¬x</code> 漏"节点自身的祖先"。</li><li><code>up/down</code> 的建链方向不能反：<code>up[cntp] → up[cur]</code>（深 → 浅），<code>down[cur] → down[cntp]</code>（浅 → 深）。</li><li>同一节点上的串靠 <code>addGroup</code> + <code>groupLink</code> 互斥，别指望 <code>up/down</code> 能处理"同节点"——它们只管严格祖先/后代。</li><li>总字符数 <code>5×10^5</code>，Trie 点、辅助点、边都是 <code>O(L)</code>，数组按 <code>5×10^6</code> 量级预留；递归 tarjan 在这么深的图上会爆栈，<code>*1</code> 里用的是迭代版 <code>tarjan2</code>。</li><li><code>arr</code> 只存 <code>2n</code> 个串（每个变量的两份），不要按 Trie 节点数开。</li></ul>
+<p><strong>自测</strong></p>
+<ul><li><code>2 / 0? / 1</code> → <code>YES</code>、<code>00</code>、<code>1</code>（本轮重跑一致；<code>00</code> 与 <code>1</code> 前缀无关）。</li><li>只有一个串 <code>?</code>：可输出 <code>0</code> 或 <code>1</code>，都合法（题目只要求前缀无关）。</li><li>两串 <code>0?</code> 和 <code>0</code>：<code>0?</code> 不管填 <code>00</code> 还是 <code>01</code>，<code>0</code> 都是前缀 → <code>NO</code>（本轮已运行，输出 <code>NO</code>）。</li><li>随机对拍 40 组（<code>n ≤ 5</code>，串长 ≤ 3）与暴力枚举每个 <code>?</code> 比 <code>YES/NO</code>，有解时验前缀无关，全部一致。</li></ul>
+<p><strong>复杂度</strong></p>
+<p>设总字符数 <code>L</code>：Trie 点 <code>O(L)</code>、辅助点 <code>O(L)</code>、边 <code>O(L)</code>，tarjan <code>O(L)</code>。总时间 <code>O(L)</code>，空间 <code>O(L)</code>。</p>
+<span id="problem-code04_game1" aria-hidden="true"></span><h3 id="p4">四、Code04：P3825 游戏（2^d 枚举 + 2-SAT）</h3>
+<p><strong>题目</strong></p>
+<p><code>n</code> 个地点，地面有 <code>x/a/b/c</code> 四种：<code>a</code> 不能跑 A 车，<code>b</code> 不能跑 B 车，<code>c</code> 不能跑 C 车，<code>x</code> 三种车都能跑。<code>x</code> 类型地点一共 <code>d</code> 个（<code>d ≤ 8</code>）。<code>m</code> 条限制 <code>pos1 car1 pos2 car2</code>，含义"若 <code>pos1</code> 用 <code>car1</code>，则 <code>pos2</code> 必须用 <code>car2</code>"。求一组安排，输出每个地点的车（A/B/C），无解输出 <code>-1</code>。<code>n ≤ 5×10^4</code>，<code>m ≤ 10^5</code>。</p>
+<p><strong>关键观察</strong></p>
+<ol><li>普通地面只剩两种车可选：<code>a</code> 是 <code>{B,C}</code>，<code>b</code> 是 <code>{A,C}</code>，<code>c</code> 是 <code>{A,B}</code>——正好 2-SAT 的"二选一"。</li><li><code>x</code> 地面有三种可选车，不是二选一。但 <code>d ≤ 8</code>，可以枚举每个 <code>x</code> <strong>当成 <code>a</code> 还是 <code>b</code></strong>：当成 <code>a</code> 时禁 A（可选 B/C），当成 <code>b</code> 时禁 B（可选 A/C）。两种情形合起来覆盖了 A/B/C 三个车，不需要枚举成 <code>c</code>，所以 <code>2^d</code> 就够。</li><li>每种枚举下，变量 <code>p</code> = "地点 <code>p</code> 用这种地面的第一辆车"，<code>p+n</code> = "第二辆车"。限制 <code>car1 → car2</code> 翻译成蕴含边 + 逆否边。</li><li>前提不可能成立（<code>car1</code> 正好是这地面禁的车）时整条限制自动满足，跳过；结论不可能成立时，前提必须为假，加 <code>id1 → ¬id1</code>。</li></ol>
+<p><strong>关键一步</strong></p>
 <pre><code>for (int i = 1; i &lt;= m; i++) {
     int p1 = pos1[i];
     char g1 = groundType[p1];
     char c1 = car1[i];
-    // 前提本身就不可能成立，这条限制自动满足
-    if (ban[(int)g1] == c1) continue;
+    if (ban[(int)g1] == c1) continue;          // 前提永假，限制自动成立
     int id1 = c1 == first[(int)g1] ? p1 : p1 + n;
     int p2 = pos2[i];
     char g2 = groundType[p2];
     char c2 = car2[i];
     if (ban[(int)g2] == c2) {
-        // 结论不可能成立 =&gt; 前提也不能成立
-        addEdge(id1, other(id1));
+        addEdge(id1, other(id1));              // 结论永假 ⇒ 前提不能成立
     } else {
         int id2 = c2 == first[(int)g2] ? p2 : p2 + n;
         addEdge(id1, id2);
-        addEdge(other(id2), other(id1));   // 逆否边不能省
+        addEdge(other(id2), other(id1));       // 逆否边不能省
     }
 }</code></pre>
-<p><strong>复杂度</strong>：2^d 次建图 + tarjan，每次 O(n + m)，总计 O(2^d (n+m))，d ≤ 8。</p>
-<p><strong>易错点</strong>：</p>
-<ul><li>只加 <code>id1 -&gt; id2</code> 不加逆否边，2-SAT 会漏判——蕴含在 2-SAT 里是双向的对称边。</li><li>枚举 <code>stax</code> 时用地 <code>posx[idx]</code> 的映射每次重设 <code>groundType</code>，最后输出方案要用<strong>当前这轮</strong>的 <code>groundType</code>（代码里就是直接 return，不要再被后续 clear 弄乱）。</li><li><code>ban/first/second</code> 用 <code>char</code> 当下标会触发 <code>-Wchar-subscripts</code>，转写时统一写 <code>ban[(int)g1]</code>，12 处警告全清掉。</li><li>孤立点直接单独分配 SCC 是 Java 版的常数优化，C++ 里可有可无，保留但注明。</li></ul>
-<h3 id="problem-code05_boolean1">五、Boolean（P7843）</h3>
-<p><strong>题意</strong>：n 个布尔变量，m 条限制，每条形如 <code>(u = x) &lt;=&gt; (v = y)</code> 的等价关系（两边同真同假）。一个区间 [l, r] 合法指存在一组变量赋值同时满足这 r-l+1 条限制。q 次询问，每次给 [l, r]，求把区间切成最少几段使每段都合法；若某单条限制自己就自相矛盾则输出 -1。</p>
-<p><strong>核心思想</strong>：两条完全相反的结论——"整体二分 + 带撤销并查集"求每个位置 i 的 <code>first[i]</code>（以 i 开头往右最多能延伸到哪），再"倍增"跳段。</p>
-<ul><li>并查集维护 <code>u 与 v 同真同假</code>：加一条限制就是 <code>Union(u, v)</code> 和 <code>Union(!u, !v)</code>；新限制和已有集合冲突当且仅当 <code>find(u) == find(!u)</code>。</li><li>整体二分：<code>compute(ql, qr, vl, vr)</code> 表示 <code>first[ql..qr]</code> 落在 <code>[vl, vr]</code> 里。先一口气把 <code>[qr+1, mid]</code> 加进去，不爆就直接收窄右半；爆了就从右往左加，找到分界点 <code>split</code>，再递归左半。每次递归用 <code>rollback</code> 数组撤销，复杂度 O((m log m) α)。</li><li><code>st[i][p]</code>：从 i 走 2^p 段能到的最远位置，<code>st[i][p] = st[st[i][p-1]][p-1]</code>，<code>st[m+1][*] = m+1</code>。</li><li>询问时先查 <code>error</code> 前缀和（单条自相矛盾），再从大到小按二进制跳。</li></ul>
+<p><code>ban[地面]</code> 是这地面禁掉的车，<code>first/second</code> 是它允许的两辆车（顺序固定，输出时按 <code>belong</code> 大小选 <code>first</code> 还是 <code>second</code>）。</p>
+<p><strong>边界与易错</strong></p>
+<ul><li>2-SAT 里"<code>a → b</code>"在图上必须同时体现"<code>¬b → ¬a</code>"：少写逆否边，判定就会漏掉矛盾。</li><li><code>ban/first/second</code> 用 <code>char</code> 当下标会触发 <code>-Wchar-subscripts</code>，转写时统一 <code>(int)g1</code> 强转，12 处警告清零。</li><li>枚举时每轮都要重设 <code>groundType[posx[k]]</code>，并在成功后<strong>用当前这轮的 <code>groundType</code> 输出</strong>；先 <code>clear()</code> 再输出会把答案冲掉。</li><li>孤立点（没有任何边的点）可以单独分配 SCC 加速，这是 Java 版的常数优化，C++ 里保留但影响不大。</li><li><code>x</code> 位置个数是 <code>d</code>，不是"地面串里 <code>x</code> 的个数统计错"：<code>posx</code> 要在 <code>compute()</code> 开头按当前 <code>groundType == 'x'</code> 收集——因为枚举会改写 <code>groundType</code>，收集必须只做一次。</li><li>输入里地面类型是 <code>n</code> 个字符（可能折行），<code>cin &gt;&gt; char</code> 会自动跳过空白，不用自己处理换行。</li></ul>
+<p><strong>自测</strong></p>
+<ul><li><code>3 0 / abc / 3 / 1 A 2 B / 2 B 3 C / 1 A 3 C</code> → <code>BAA</code>（本轮重跑；<code>a</code> 地跑 B、<code>b</code> 地跑 A、<code>c</code> 地跑 A，均不违禁，三条限制全满足）。</li><li>无解：<code>2 0 / aa / 2 / 1 B 1 A / 1 C 1 A</code> → <code>-1</code>（两地点都是 <code>a</code> 地、只能跑 B 或 C；第一条限制把"地点 1 用 B"否掉，第二条把"用 C"否掉，地点 1 无车可跑）。</li><li>随机对拍 40 组（<code>n ≤ 5, d ≤ 2, m ≤ 6</code>）与 <code>3^n</code> 暴力比存在性，有解时验地面约束与每条限制，无解的组也逐条核对过，全部一致。</li></ul>
+<p><strong>复杂度</strong></p>
+<p><code>2^d</code> 次建图 + tarjan，每次 <code>O(n + m)</code>，总计 <code>O(2^d (n+m))</code>，<code>d ≤ 8</code>。</p>
+<span id="problem-code05_boolean1" aria-hidden="true"></span><h3 id="p5">五、Code05：P7843 布尔（可撤销并查集 + 整体二分 + 倍增）</h3>
+<p><strong>题目</strong></p>
+<p><code>n</code> 个 <code>0/1</code> 变量，<code>m</code> 条限制 <code>u x v y</code>，含义是"<code>u</code> 取 <code>x</code>"与"<code>v</code> 取 <code>y</code>"<strong>等价</strong>（互为蕴含）。区间 <code>[l,r]</code> 合法 = 区间内所有限制同时成立有解。<code>q</code> 次询问 <code>[l,r]</code>：把这段限制最少切成几段连续区间、每段都合法；做不到输出 <code>-1</code>。<code>n ≤ 10^5</code>，<code>m ≤ 6×10^5</code>，<code>q ≤ 10^6</code>。</p>
+<p><strong>关键观察</strong></p>
+<ol><li>每条限制是"两文字等价"，等价关系可以直接用<strong>并查集</strong>合并：<code>Union(l1, l2)</code> 与 <code>Union(¬l1, ¬l2)</code>。出现矛盾当且仅当 <code>find(l1) == find(¬l1)</code>。</li><li>固定左端点 <code>i</code>，随着右端点 <code>r</code> 增大，限制越来越多，合法性<strong>单调变差</strong>。所以对每个 <code>i</code> 存在 <code>first[i]</code>：<code>[i, first[i]-1]</code> 合法、再加一条就矛盾（<code>first[i] = m+1</code> 表示到末尾都合法）。</li><li>求 <code>first[]</code> 要"反复在某个区间上临时加限制、再撤销"，用<strong>可撤销并查集</strong>（按大小合并、记录栈）配<strong>整体二分</strong>，一次把 <code>m</code> 个位置一起算完。</li><li>询问要"从 <code>l</code> 开始尽量跳大段"，对 <code>first[]</code> 建倍增表 <code>st[i][p]</code>：从 <code>i</code> 起允许切 <code>2^p</code> 段能到的最右位置。</li></ol>
+<p><strong>关键一步</strong></p>
 <pre><code>static void undo(int oldsiz) {
     while (opsize &gt; oldsiz) {
         int fx = rollback[opsize][0];
         int fy = rollback[opsize--][1];
-        fa[fy] = fy;
+        fa[fy] = fy;            // 只撤「按大小合并」的那一步
         siz[fx] -= siz[fy];
     }
 }</code></pre>
@@ -205,36 +216,49 @@ for (int i = max(qr + 1, vl); i &lt;= mid; i++) {   // 先把 [qr+1, mid] 全加
 }
 if (bad) {
     undo(backup1);
-    compute(ql, qr, vl, mid);
+    compute(ql, qr, vl, mid);                    // 答案在左半
 } else {
     int backup2 = opsize;
     int split = min(qr, mid);
-    for (; split &gt;= ql; split--) {              // 从右往左找第一个矛盾点
+    for (; split &gt;= ql; split--) {               // 从右往左找第一个矛盾点
         Union(u[split], v[split]);
         Union(other(u[split]), other(v[split]));
         if (conflict(u[split])) break;
     }
-    ...
+    undo(backup2);
+    compute(split + 1, qr, mid + 1, vr);
+    undo(backup1);
+    for (int i = split + 1; i &lt;= qr &amp;&amp; i &lt; vl; i++) {  // 把左半要继续用的前缀补回来
+        Union(u[i], v[i]);
+        Union(other(u[i]), other(v[i]));
+    }
+    compute(ql, split, vl, mid);
 }</code></pre>
-<p><strong>复杂度</strong>：整体二分 O((m log m) α(n))，建倍增表 O(m log m)，每次询问 O(log m)，m ≤ 6×10⁵，q ≤ 10⁶。</p>
-<p><strong>易错点</strong>：</p>
-<ul><li>Java 的方法名 <code>union</code> 在 C++ 是关键字，只能改名 <code>Union</code>（原作者 C++ 版也是这么改的），调用点全跟着改。</li><li><code>other(x)</code> = <code>x &lt;= n ? x + n : x - n</code>，加限制时<strong>两条</strong>都要并（<code>u,v</code> 和 <code>!u,!v</code>），只并一条等于只加单向蕴含。</li><li>整体二分里撤销必须精确到每一次 <code>Union</code> 的栈位置，<code>backup1/backup2</code> 位置算错就会把上一层的数据撤掉。</li><li>倍增表初值 <code>st[m+1][p] = m+1</code>，<code>first[i]</code> 的哨兵是 <code>m+1</code>（表示"整段都不矛盾"），所以 <code>MAXP</code> 取 20（2^20 > 6×10⁵）。</li><li>题目输入里 <code>u v x y</code> 的顺序是 <code>(变量, 取值, 变量, 取值)</code>，<code>x==0</code> 表示"取假"，代码把点编号转成 <code>u + n</code> 表示"u 取真"。转写时这个映射最容易写反。</li></ul>
+<p>这里 <code>compute(ql, qr, vl, vr)</code> 表示 <code>first[ql..qr]</code> 落在 <code>[vl, vr]</code>。先把 <code>[qr+1, mid]</code> 整段加上：一爆就说明答案在左半；没爆就从右往左找分界 <code>split</code>，右半答案至少 <code>mid+1</code>，左半在 <code>[vl, mid]</code> 里继续二分。全程靠 <code>backup1/backup2</code> 定位撤销到哪一步。</p>
+<p><strong>边界与易错</strong></p>
+<ul><li>Java 的方法名 <code>union</code> 在 C++ 里是关键字，只能改成 <code>Union</code>，所有调用点跟着改；原作者 C++ 版也是这么改的。</li><li>每条限制要并<strong>两组</strong>：<code>(u, v)</code> 与 <code>(¬u, ¬v)</code>。只并一组等于只加单向蕴含，会漏矛盾。</li><li>单条限制自己就矛盾的情形（<code>u == v</code> 且 <code>x != y</code>，同一个变量被要求同时取 0 和 1）在并查集里表现为"自己和自己取反"，代码用 <code>error[]</code> 前缀和单独判掉；否则 <code>first[]</code> 的语义会被这类"单点违规"搅乱。</li><li>文字编号：<code>x == 0</code> 取点 <code>u</code>，<code>x == 1</code> 取点 <code>u+n</code>；<code>other(i)</code> 在 <code>[1, 2n]</code> 上成对交换。这个映射写反，整题答案全错。</li><li>撤销只能撤"按大小合并"的 <code>fa[fy] = fx</code> 这一步：路径压缩会破坏可撤销性，所以 <code>find</code> 里<strong>不能</strong>压缩（代码就是纯循环往上走）。</li><li>倍增初值：<code>st[m+1][p] = m+1</code>，<code>first[i]</code> 的哨兵也是 <code>m+1</code>；<code>MAXP = 20</code>（<code>2^20 &gt; 6×10^5</code>）。询问时从高位往低位跳，<code>st[l][p] &lt;= r</code> 就跳，最后 <code>ans+1</code>。</li></ul>
+<p><strong>自测</strong></p>
+<ul><li><code>2 1 1 / 1 1 2 1 / 1 1</code> → <code>1</code>（一条限制本身可满足，一段就够）。</li><li><code>1 2 1 / 1 0 1 1 / 1 1 1 0 / 1 2</code> → <code>-1</code>（第一条就要求"取 0 ⟺ 取 1"，区间里只要有它就无解）。</li><li>两段：<code>2 2 1 / 1 0 2 0 / 1 0 2 1 / 1 2</code> → <code>2</code>（两条限制各自可满足，放一起就"<code>u=0</code> 同时等价于 <code>v=0</code> 和 <code>v=1</code>"，必须切成两段；本轮已运行）。</li><li>随机对拍 40 组（<code>n ≤ 5, m ≤ 8</code>）与"枚举赋值 + 贪心分段"暴力比每个询问的最少段数，全部一致。</li></ul>
+<p><strong>复杂度</strong></p>
+<p>整体二分 <code>O((m log m) α(n))</code>，建倍增表 <code>O(m log m)</code>，每次询问 <code>O(log m)</code>；总时间 <code>O(m log m + q log m)</code>，空间 <code>O(m log m + n)</code>。</p>
+<h3>Java 与 C++ 的差异</h3>
+<table><thead><tr><th>点</th><th>Java</th><th>C++</th></tr></thead><tbody><tr><td>类 / 结构</td><td><code>public class Code0X_Xxx1</code> + <code>static</code> 成员</td><td><code>struct Code0X_Xxx1</code> + <code>inline static</code> 成员</td></tr><tr><td><code>union</code> 方法</td><td>允许</td><td><code>union</code> 是关键字，必须改名 <code>Union</code></td></tr><tr><td>二维三元组</td><td><code>int[][] arr</code></td><td><code>struct Node { int eid, nid, color; }</code> + <code>NodeCmp</code>（C 数组做 <code>swap</code> 不安全）</td></tr><tr><td>递归 tarjan</td><td>默认栈 1MB 不够</td><td>同样不够；本地加 <code>-Wl,--stack,268435456</code>，或换迭代版</td></tr><tr><td>字符下标</td><td>无警告</td><td><code>-Wchar-subscripts</code>，统一 <code>(int)c</code></td></tr><tr><td>容器</td><td><code>LinkedList</code>/<code>HashSet</code></td><td>手写邻接表 / 数组，减少常数</td></tr><tr><td>大数组</td><td>堆上 new</td><td><code>inline static</code>（不占栈），按题目上限一次开好</td></tr></tbody></table>
 <h3>C++ 移植要点</h3>
-<ul><li>所有文件都是"原类名 = 结构体名"，静态成员 + 静态方法，<code>#ifndef NO_MAIN</code> 包住 main，方便拼在一个编译单元里。</li><li>Java 的 <code>int[][] arr</code>（存 <code>[边号, 点号, 颜色]</code> 这类三元组）不能照搬成 <code>int[][3]</code> 的裸数组：<code>std::sort</code> 对 C 数组元素做 <code>swap</code> 是不安全的，统一改成 <code>struct Node</code> + <code>NodeCmp</code> 比较函数，字段名沿用作者 C++ 版（<code>eid/nid/color</code>、<code>pos/xid</code>）。</li><li>大数组全部放 <code>inline static</code>（不占栈），只有 <code>first[][]</code> 这种小表放成员也行；本集 N 最大 6×10⁵，别在栈上开。</li><li>迭代 tarjan（<code>tarjan2</code>）用 <code>stau/stas/stae</code> 三元组显式栈模拟，递归版保留但不用；<code>*1</code> 的 main 里用注释标明哪个是当前启用版本。</li><li>本集无 <code>&gt;&gt;&gt;</code>，无需 <code>unsigned</code> 处理；<code>(l + r) &gt;&gt; 1</code> 在 a[i] ≤ 1e9 时不会溢出，照抄即可。</li><li>无 <code>LinkedList/HashSet/StringBuilder</code> 之类的容器用法，主要是数组 + 手写邻接表，移植时不用换容器。</li></ul>
-<h3>正确性验证</h3>
-<ul><li>编译：<code>w64devkit</code> 的 g++，<code>-std=c++17 -Wall -O2</code>，10 个文件逐个单独编译 <strong>全部 0 warning 0 error</strong>。</li><li>CF587D 官方样例（出自课程配套数据，本轮<strong>未</strong>重新跑）：样例 1 输出 <code>Yes / 3 2 / 4 5</code>，样例 2 输出 <code>No</code>。</li><li>随机对拍（<code>*1</code>、<code>*2</code> 两种写法各自都跑一遍，加起来 10 个可执行文件，程序输出还做合法性校验）：</li></ul>
-<p>  - Mafia：每个版本 60 组随机小图，与暴力枚举摧毁边集（n ≤ 6, m ≤ 6）比最小耗时，方案逐条验"匹配 + 同色不共点 + 耗时 = max t + 最优性"；</p>
-<p>  - Flags：每个版本 60 组随机（n ≤ 8），与 2^n 暴力比答案；</p>
-<p>  - Binary Code：每个版本 50 组随机（n ≤ 5, 串长 ≤ 3），与暴力枚举 <code>?</code> 比 YES/NO，YES 时验前缀无关；</p>
-<p>  - 游戏：每个版本 40 组随机（n ≤ 5, d ≤ 2, m ≤ 6），与 3^n 暴力比存在性，有解时验地面约束与每条限制；</p>
-<p>  - Boolean：每个版本 50 组随机（n ≤ 5, m ≤ 8），与"枚举赋值 + 贪心分段"暴力比每个询问的最少段数；</p>
-<p>  - 结论：<code>ALL PASS</code>，0 失败。</p>
-<ul><li>满数据冒烟（验不崩、不越界、两种写法答案一致）：</li></ul>
-<p>  - Flags n = 10⁴：两版都输出 <code>24706</code>。注意 Flags2 在 Windows 默认 1MB 栈下会 <code>0xC00000FD</code>，加 <code>-Wl,--stack,268435456</code> 后正常（见上面易错点）；</p>
-<p>  - Boolean n = 10⁵, m = 6×10⁵, q = 10⁶：1.6s 出 10⁶ 行，两版逐行完全相同；</p>
-<p>  - Mafia m = 5×10⁴：0.3s 左右，两版答案与方案完全一致；</p>
-<p>  - 游戏 n = 5×10⁴, d = 8, m = 10⁵：2.3s / 2.5s，两版都是 <code>-1</code>（随机数据大概率无解，属预期）。</p>
-<ul><li>手写小样例：n=1 的 Flags 退化、<code>0?</code> 与 <code>1</code>、单串 <code>?</code>、<code>a</code> 地面的 2-循环矛盾、<code>x</code> 地面强制 -1、自相矛盾限制 → -1、2-循环矛盾只能切两段 → 2，全部与手算一致。</li></ul>
+<ul><li>每题都是"原类名 = 结构体名"，成员全 <code>inline static</code>，<code>main</code> 用 <code>#ifndef NO_MAIN</code> 包住，方便把多题拼进一个编译单元做对拍。</li><li><code>input</code> 统一 <code>ios::sync_with_stdio(false); cin.tie(nullptr);</code>，<code>n = 5×10^4</code> 以上也够快。</li><li>递归 tarjan 保留但慎用：<code>Flags</code>、<code>Mafia</code> 本地必须带 256MB 栈参数；<code>编码</code>、<code>游戏</code> 这类点数可能到百万级的，用迭代版 <code>tarjan2</code>（显式栈模拟 <code>(点, 边, 状态)</code>）。</li><li><code>other(i)</code> 的成对规则在各题里定义域不同（<code>Mafia</code> 是 <code>m</code>，<code>Flags</code>/<code>Game</code>/<code>BinaryCode</code> 是 <code>n</code>），移植时别复制错。</li><li>取解规则统一：<code>belong[i] &lt; belong[i+n]</code> 时选"真"分支（tarjan 编号是逆拓扑序）。</li><li>二分答案的区间要包含 0（<code>Flags</code> 就是对 <code>[0, max]</code> 二分），<code>Mafia</code> 的实现是个例外，见它的"边界与易错"。</li></ul>
+<h3>编译与自测验证记录</h3>
+<details>
+<summary>展开：编译命令、样例输出、压力与对拍</summary>
+<p>本目录下 197 的 10 个 cpp 全部单独编译（可执行文件放在 <code>tmpdir/b197/</code>）：</p>
+<pre><code>g++ -std=c++17 -O2 -Wall Code0X_XxxY.cpp -o Code0X_XxxY.exe -Wl,--stack,268435456</code></pre>
+<p>结果：10/10 编译通过，<code>0 warning</code>、<code>0 error</code>。</p>
+<p>样例（全部本轮重跑）：</p>
+<table><thead><tr><th>题目</th><th>输入</th><th>输出</th></tr></thead><tbody><tr><td>黑手党</td><td><code>3 3</code> / <code>1 2 1 5</code> / <code>2 3 1 7</code> / <code>1 3 2 9</code></td><td><code>Yes</code> / <code>5 1</code> / <code>1</code></td></tr><tr><td>黑手党（退化）</td><td><code>2 1</code> / <code>1 2 1 5</code></td><td><code>Yes</code> / <code>0 0</code></td></tr><tr><td>旗帜</td><td><code>2</code> / <code>1 2</code> / <code>10 20</code></td><td><code>19</code></td></tr><tr><td>编码</td><td><code>2</code> / <code>0?</code> / <code>1</code></td><td><code>YES</code> / <code>00</code> / <code>1</code></td></tr><tr><td>游戏</td><td><code>3 0</code> / <code>abc</code> / <code>3</code> / <code>1 A 2 B</code> / <code>2 B 3 C</code> / <code>1 A 3 C</code></td><td><code>BAA</code></td></tr><tr><td>布尔</td><td><code>2 1 1</code> / <code>1 1 2 1</code> / <code>1 1</code></td><td><code>1</code></td></tr><tr><td>布尔（自相矛盾）</td><td><code>1 2 1</code> / <code>1 0 1 1</code> / <code>1 1 1 0</code> / <code>1 2</code></td><td><code>-1</code></td></tr></tbody></table>
+<p>压力与对拍：</p>
+<ul><li>旗帜 <code>n = 10^4</code> 随机：<code>*1</code> 与 <code>*2</code> 都输出 <code>24811</code>，0.32s / 0.62s，256MB 栈下无崩溃。</li><li>黑手党缺陷复现：三色三角形、三条边 <code>t</code> 全 1 → 程序输出 <code>Yes / 1 1 / 1</code>，正确最优是 0。这是"二分下界取 1"造成的，已在第一节记录，按要求未改 cpp。</li><li>随机小数据与暴力对拍：黑手党 60 组（54 组一致，另 6 组最优为 0，其中 3 组命中上述缺陷）、旗帜 70 组、编码 40 组、游戏 40 组、布尔 40 组，除黑手党退化外全部一致。</li><li>本轮未重跑整题满数据（如 <code>m = 6×10^5</code> 的布尔、<code>m = 5×10^4</code> 的黑手党）；需要的话按上面的编译命令直接压测即可。</li></ul>
+</details>
 <h3>本集小结</h3>
-<p>2-SAT 的题面千变万化，套路只有三步：<strong>找布尔变量、把条件翻成蕴含、把边数压下去</strong>。压边三件套要背下来——"组内至多选一个"用前后缀链，"点能到一段区间"用线段树，"前缀关系/共同前缀"用 Trie 加 up/down 双链。什么时候该用哪种，看条件里出现的是"集合"、"区间"还是"字符串前缀"。最后一题反过来提醒一件事：判可解不一定要建图，带撤销的并查集 + 整体二分能在"离线区间询问"里替代 2-SAT，而且常数小得多。</p>
+<p>2-SAT 的题面千变万化，套路只有三步：<strong>找布尔变量、把条件翻成蕴含、把边数压下去</strong>。压边三件套要对号入座——"组内至多选一个"用前后缀链，"点能到一段区间"用线段树，"前缀/祖先关系"用 Trie 加 up/down 双链。</p>
+<p>两个容易忽略的细节：一是"至多一条幸存"要换成"至多一条不被摧毁"，组里放的是取反点；二是二分答案的搜索区间必须把 0 包含进去，否则"什么都不做"的最优解会被系统性抬高——黑手党这题的实现正好踩中，值得当成反面教材记住。</p>
+<p>第五题换了个思路：当限制都是"两文字等价"时，可解性用带撤销的并查集就能判，不必真的建 2-SAT 图；再配整体二分求"每个左端点最多延伸到哪"、倍增表回答询问，复杂度立刻降到 <code>O((m log m) α + q log m)</code>。<strong>判定工具和统计工具分开用</strong>，这是从这一题里最该带走的东西。</p>
+<p><strong>待核实点</strong>：黑手党的二分下界是否需要按题意改成 0（建议改，但本轮不动 cpp）；<code>Code0X_Xxx2</code> 系列是原目录注释稿的整理版，与 <code>*1</code> 的差异仅在 tarjan 实现与个别常数优化，题解按 <code>*1</code> 描述。</p>
 </div></div></body></html>

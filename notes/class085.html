@@ -25,185 +25,145 @@ hr{border:0;border-top:1px solid var(--line);margin:20px 0}
 a{color:var(--acc)}
 </style></head><body><div class="w"><nav><a href="../路线.html#l085">← 学习路线</a> <a href="class084.html">← 上一集</a> <a href="class086.html">下一集 →</a></nav><div class="content">
 <h2>085【必备】数位 dp - 下</h2>
+<blockquote><p>视频：<a href="https://www.bilibili.com/video/BV1uC4y1Q72c">算法讲解085（B站 · 左程云）</a></p></blockquote>
 <blockquote><p><strong>适用范围</strong>：B · 蓝桥 A 组省赛·国赛 / 研究生组 — 区间 DP、树形 DP、状压 DP、数位 DP、DP 优化枚举，是蓝桥 A 组国赛的门槛，机试很少考这么深</p></blockquote>
-<blockquote><p>对应视频：左程云《算法通关》第 085 集（数位 dp 下）</p><p>原始 Java 源码：<code>src/class085/</code>（7 个文件）</p><p>本篇是讲解笔记，<strong>每个题目都有独立的 C++ 文件</strong>，见下面的索引表。</p></blockquote>
-<h3>文件索引</h3>
-<table><thead><tr><th>题目</th><th>平台 / 题号</th><th>C++ 文件</th><th>输入输出</th></tr></thead><tbody><tr><td>windy 数</td><td>洛谷 P2657</td><td><a href="../source.html?file=cpp/class085/Code01_WindyNumber.cpp">Code01_WindyNumber.cpp</a></td><td>ACM，读 <code>a b</code></td></tr><tr><td>萌数</td><td>洛谷 P3413</td><td><a href="../source.html?file=cpp/class085/Code02_MengNumber.cpp">Code02_MengNumber.cpp</a></td><td>ACM，读 <code>l r</code>（可达 1e1000）</td></tr><tr><td>不含连续 1 的非负整数</td><td>LeetCode 600</td><td><a href="../source.html?file=cpp/class085/Code03_IntegersWithoutConsecutiveOnes.cpp">Code03_IntegersWithoutConsecutiveOnes.cpp</a></td><td>LeetCode，<code>findIntegers(n)</code></td></tr><tr><td>范围内的数字计数</td><td>LeetCode 1067</td><td><a href="../source.html?file=cpp/class085/Code04_DigitCount1.cpp">Code04_DigitCount1.cpp</a></td><td>LeetCode，<code>digitsCount(d,a,b)</code></td></tr><tr><td>每个数码各出现了多少次</td><td>洛谷 P2602</td><td><a href="../source.html?file=cpp/class085/Code04_DigitCount2.cpp">Code04_DigitCount2.cpp</a></td><td>ACM，读 <code>a b</code>，输出 10 个数</td></tr><tr><td>数字 1 的个数</td><td>LeetCode 233</td><td><a href="../source.html?file=cpp/class085/Code04_DigitCount3.cpp">Code04_DigitCount3.cpp</a></td><td>LeetCode，<code>countDigitOne(n)</code></td></tr><tr><td>windy 数加强版</td><td>洛谷 P13085</td><td><a href="../source.html?file=cpp/class085/FollowUpWindy.cpp">FollowUpWindy.cpp</a></td><td>ACM，读 <code>a b</code>（可达 1e18）</td></tr></tbody></table>
-<p>对拍与边界测试单独放在 <a href="../source.html?file=cpp/class085/tests.cpp">tests.cpp</a>，用 <code>#define NO_MAIN</code> 把各题的 <code>main</code> 屏蔽掉再逐个 include。</p>
-<h3>编译</h3>
-<pre><code># 单题
-g++ -std=c++17 -O2 -Wall Code01_WindyNumber.cpp -o Code01
-# 全部对拍（含 1e9 / 1e12 / 1e18 边界）
-g++ -std=c++17 -O2 -Wall tests.cpp -o tests &amp;&amp; ./tests</code></pre>
+<p><strong>本集解决什么</strong>：上集把「贴边链 + 自由位批量算」的骨架立起来了，这一集往骨架上挂<strong>约束</strong>。挂法只有三种：windy 数要记住「前一位是谁」（多一个 pre 维，还得处理前导零）；萌数要记住「前前一位和前一位」（约束变成「不许和这两位相等」，顺手学到「数反面」）；LC600 把数域搬到二进制，约束只剩「上一位是不是 1」，于是能压成 Fibonacci。最后三节换个思路——不挂状态，逐位算贡献，这是数位计数最省事的一招。</p>
+<p><strong>先学什么</strong>：PPT 第 1 页原话是「前置知识：位运算系列：003、030、031、032、033；动态规划系列：066、067、068、069；讲解084 - 数位dp-上」。位运算这里只用到 <code>1 &lt;&lt; i</code> 和「取出第 i 位」这类基本操作（<a href="../notes/class030.html">030</a> 位图、<a href="../notes/class033.html">033</a> <code>1 &lt;&lt; i</code>）；dp 那条线见 <a href="../notes/class066.html">066</a> 记忆化搜索和 <a href="../notes/class069.html">069</a> 状态设计。上集 <a href="../notes/class084.html">084</a> 是硬前置，本集的 <code>free</code> / <code>pre</code> 语义全从那里来。</p>
+<h3>题目目录</h3>
+<ul><li><a href="#p1">windy 数（洛谷 P2657）</a></li><li><a href="#p2">萌数（洛谷 P3413）</a></li><li><a href="#p3">不含连续 1 的非负整数（LeetCode 600）</a></li><li><a href="#p4">范围内的数字计数（LeetCode 1067）</a></li><li><a href="#p5">每个数码各出现了多少次（洛谷 P2602）</a></li><li><a href="#p6">数字 1 的个数（LeetCode 233）</a></li><li><a href="#p7">windy 数加强版（洛谷 P13085）</a></li></ul>
+<p><strong>文件</strong>：七个实现文件 <a href="../cpp/class085/Code01_WindyNumber.cpp">Code01_WindyNumber.cpp</a>、<a href="../cpp/class085/Code02_MengNumber.cpp">Code02_MengNumber.cpp</a>、<a href="../cpp/class085/Code03_IntegersWithoutConsecutiveOnes.cpp">Code03_IntegersWithoutConsecutiveOnes.cpp</a>、<a href="../cpp/class085/Code04_DigitCount1.cpp">Code04_DigitCount1.cpp</a>、<a href="../cpp/class085/Code04_DigitCount2.cpp">Code04_DigitCount2.cpp</a>、<a href="../cpp/class085/Code04_DigitCount3.cpp">Code04_DigitCount3.cpp</a>、<a href="../cpp/class085/FollowUpWindy.cpp">FollowUpWindy.cpp</a>；对拍在 <a href="../cpp/class085/tests.cpp">tests.cpp</a>。</p>
 <hr>
-<h3>0. 上节回顾：数位 dp 的两个核心变量</h3>
-<p>上一集（084）讲的是「数位 dp 入门」，把问题抽象成：</p>
-<ul><li><strong><code>free</code></strong>：之前的位是否已经小于上界 <code>num</code> 的对应位。<code>free = 1</code> 表示后面的位可以随便填；<code>free = 0</code> 表示还贴着上界，当前位不能超过 <code>num</code> 这一位。</li><li><strong><code>len</code> / <code>i</code></strong>：还剩几位没决定 / 当前处理到第几位。</li></ul>
-<p>这一集把它用到更复杂的计数上：<strong>约束不再是单个数字，而是相邻数字之间的关系</strong>。于是状态里必须再加「已经选过哪些数字」的信息（前一位、前两位，甚至更长的后缀）。</p>
+<span id="problem-code01_windynumber" aria-hidden="true"></span><h3 id="p1">一、windy 数（洛谷 P2657）</h3>
+<p><strong>关键观察</strong>：约束只看相邻两位，所以状态就三样：还剩几位、<strong>前一位是谁</strong>、是否已经松绑。麻烦的是前导零——最高位前面那几位「没放数字」的位置不能当成 0 参与 <code>Δ ≥ 2</code> 的判断，否则 <code>07</code> 就被当成 <code>0</code> 和 <code>7</code> 相邻了。解法是用哨兵 10 表示「还没放过数字」。</p>
+<p><strong>关键一步</strong>：哨兵把「一个数字也不放」和「真的放了 0」拆成两条完全不相交的路径，顺带解决了「最高位不能取 0」。它最后走到 <code>len == 0</code> 的那一条，代表的就是数字 0 本身——所以 <code>cnt(0)</code> 返回 1，<code>cnt(num)</code> 把 0 也算了一个，靠区间相减抵消。</p>
+<pre><code>static int f(int num, int offset, int len, int pre, int free) {
+    if (len == 0) return 1;
+    if (dp[len][pre][free] != -1) return dp[len][pre][free];
+    int cur = num / offset % 10, ans = 0;
+    if (free == 0 &amp;&amp; pre == 10) {                 // 正在 num 的最高位
+        ans += f(num, offset / 10, len - 1, 10, 1);      // 一个数字也不放
+        for (int i = 1; i &lt; cur; i++) ans += f(num, offset / 10, len - 1, i, 1);
+        ans += f(num, offset / 10, len - 1, cur, 0);     // 贴住最高位
+    }
+    // free == 0 &amp;&amp; pre != 10：i 满足 i &lt;= pre-2 || i &gt;= pre+2 才走
+    // free == 1：同上，但不用和 cur 比大小
+    return dp[len][pre][free] = ans;
+}</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>最高位那一支从 <code>i = 1</code> 起，0 不能当首位。</li><li>相邻判断写 <code>i &lt;= pre - 2 || i &gt;= pre + 2</code>，改成「差 ≤ 2」就反了。</li><li><code>build(len)</code> 要清 <code>[0, len] × [0, 10]</code>，pre 的 10 这一格别漏。</li><li><code>[1, 10]</code> 的答案是 9：1~9 都是，<strong>10 不是</strong>（|1-0| = 1）。旧笔记把这个例子写错了。</li><li><code>num == 0</code> 提前 return 1，否则 len 算出来是 1、offset 是 1，也能跑但别绕这个弯。</li></ul>
+<p><strong>自测</strong>：<code>[1,10]</code> → 9，<code>[25,50]</code> → 20，<code>[1,1]</code> → 1，<code>[10,10]</code> → 0。</p>
+<p><strong>复杂度</strong>：状态 <code>len × 11 × 2</code>，每状态 10 次转移 → O(len × 11 × 2 × 10)，<code>len ≤ 10</code>，常数级。</p>
 <hr>
-<h3 id="problem-code01_windynumber">1. windy 数（洛谷 P2657）</h3>
-<h4>题目</h4>
-<blockquote><p>不含前导零且相邻两个数字之差至少为 2 的正整数，称为 windy 数。</p><p>求 <code>[a, b]</code> 中 windy 数的个数。<code>1 &lt;= a &lt;= b &lt;= 2e9</code>。</p></blockquote>
-<p>例：<code>[1, 10]</code> 的 windy 数是 1..9 和 10，共 9 个（10 里 1 和 0 差 1，不算）。</p>
-<h4>思路：区间转前缀</h4>
-<p>和前两集一样：</p>
-<pre><code>ans(a, b) = cnt(b) - cnt(a - 1)</code></pre>
-<p>其中 <code>cnt(x)</code> 表示 <code>0..x</code> 里 windy 数的个数。<strong>注意是 0 开头</strong>，这是后面所有坑的源头。</p>
-<h4>状态定义</h4>
-<p>从 <code>num</code> 的最高位开始填，还剩下 <code>len</code> 位没决定：</p>
-<pre><code>f(num, offset, len, pre, free)
-  num    : 上界（不变）
-  offset : 10^(len-1)，用来取 num 的当前位：num / offset % 10
-  len    : 还剩下几位没有决定
-  pre    : 前一位填的数字；pre == 10 表示「从来没有填过数字」
-  free   : 0 = 前面的位和 num 完全一样；1 = 前面已经比 num 小</code></pre>
-<p>返回 <code>&lt;= num</code> 且满足「相邻差 >= 2」的数有多少个。</p>
-<h4>转移</h4>
-<p><strong>情形 A：<code>free == 0</code>（贴着上界）</strong></p>
-<ul><li>若 <code>pre == 10</code>：说明现在填的是 <code>num</code> 的最高位。</li></ul>
-<p>  - 这一位可以不填（继续前导零）：<code>f(..., 10, 1)</code></p>
-<p>  - 填一个比 <code>cur</code> 小的非零数字 <code>i</code>（1..cur-1）：<code>f(..., i, 1)</code></p>
-<p>  - 填 <code>cur</code> 本身（继续贴住）：<code>f(..., cur, 0)</code></p>
-<ul><li>若 <code>pre != 10</code>：前面填过数字，当前位填 <code>i</code> 必须满足 <code>|i - pre| &gt;= 2</code>。</li></ul>
-<p>  - <code>i &lt; cur</code>：填完就自由了 → <code>f(..., i, 1)</code></p>
-<p>  - <code>i == cur</code>：继续贴住 → <code>f(..., cur, 0)</code></p>
-<p><strong>情形 B：<code>free == 1</code>（已经小于上界，随便填）</strong></p>
-<ul><li><code>pre == 10</code>：还是不填，或者填 1..9。</li><li><code>pre != 10</code>：填 0..9 中满足 <code>|i - pre| &gt;= 2</code> 的。</li></ul>
-<p>边界：<code>len == 0</code> 时返回 1（这是一种合法的填法）。</p>
-<h4>前导零到底在防什么（这里以前写错过，特此更正）</h4>
-<p>一个常见但<strong>不准确</strong>的说法是：</p>
-<blockquote><p>「补前导零之后，025 和 25 会被当成两条不同的路径，最后再合并。」</p></blockquote>
-<p>这是错的。<strong>固定枚举 <code>len</code> 位时，数字 25 只有 <code>025</code> 这一条路径</strong>，不会出现两条路径。前缀 <code>cnt(b) - cnt(a-1)</code> 也不是为了合并路径。</p>
-<p>真正需要哨兵 <code>pre == 10</code> 的原因有两个：</p>
-<ol><li><strong>补出来的前导 0 不能参与相邻数字的判断。</strong></li></ol>
-<p>   比如 14 补成三位是 <code>014</code>：如果让这个补出来的 0 参与判断，<code>0</code> 和 <code>1</code> 差 1 < 2，14 就会被误判成非 windy 数。但 14 本身是 windy 数（1 和 4 差 3）。所以「还没开始填」必须和「填了一个 0」区分开，这就是 <code>pre = 10</code> 的意义。</p>
-<ol><li><strong>全零路径恰好对应数字 0。</strong></li></ol>
-<p>   枚举时所有位都「不填」，这条路径代表数字 0，只算一次。所以 <code>cnt(0) = 1</code>。</p>
-<p>一句话：<strong>前导零处理的作用是「让补位不污染相邻判断」，不是「合并等价路径」。</strong></p>
-<h4>一个具体例子：<code>num = 25</code>，<code>len = 2</code></h4>
-<pre><code>最高位:
-  不填           -&gt; 剩下一位任意，得到 0..9 里的 windy 数
-  填 1           -&gt; 第二位填 &gt;= 3 的：13, 14, ..., 19
-  ...
-  填 2 (cur=2)   -&gt; 第二位受约束 |x-2|&gt;=2 且 &lt;= 5：
-                    20, 21 不行；22 不行；23 不行；
-                    24 差 2 可以；25 差 3 可以</code></pre>
-<h4>复杂度</h4>
-<p>状态数 <code>len × 11 × 2</code>，每位枚举 10 个数字，总体 <code>O(log(num) × 10)</code>。</p>
-<h4>文件</h4>
-<p><a href="../source.html?file=cpp/class085/Code01_WindyNumber.cpp">Code01_WindyNumber.cpp</a>。ACM 模式，<code>main</code> 读 <code>a b</code> 输出 <code>cnt(b) - cnt(a-1)</code>。</p>
+<span id="problem-code02_mengnumber" aria-hidden="true"></span><h3 id="p2">二、萌数（洛谷 P3413）</h3>
+<p><strong>关键观察</strong>：回文长度 ≥ 4 一定内含长度 2 或 3 的回文（一层层剥中心），所以「有没有回文子串」等价于「有没有相邻两位相等，或隔一位相等」。于是状态只要记前一位 p 和前前一位 pp，判断 <code>cur != pp &amp;&amp; cur != p</code>。</p>
+<p><strong>关键一步</strong>：正面数「萌数」要处理「第一次变萌」的分支，很别扭；反过来数<strong>非萌数</strong>（一路都不踩相等），然后拿总数减掉。非萌数正好等于 <code>f(...)</code> 的结果，它在 <code>len == 0</code> 时返回 1（这个数本身不萌）——这 1 就是干净的那一截。</p>
+<pre><code>int all = 0;                                  // 这里放的是 num 本身，不是 num+1
+for (int i = n - 1, base = 1; i &gt;= 0; i--) { all = (all + base * (num[i]-'0')) % MOD; base = base*10 % MOD; }
+build(n);
+return (all - f(num, 0, 10, 10, 0) + MOD) % MOD;   // f 数的是非萌数
+
+// f 里唯一的新条件
+if (pp != cur &amp;&amp; p != cur) ans = (ans + f(num, i+1, p, cur, 1)) % MOD;</code></pre>
+<p><strong>关键一步里的坑</strong>：<code>all</code> 用的是 <code>num</code> 而不是 <code>num + 1</code>，所以 <code>cnt(num)</code> 实际数的是 <strong>[0, num) 的萌数</strong>，差一个端点。区间答案靠 <code>cnt(r) - cnt(l) + check(l)</code> 把这个端点补回来——<code>check(l)</code> 单独判断 l 自己萌不萌。这不是笔误，<code>cntFixed</code> 就是把它改成从 1 起算的对照版，单看 <code>cnt</code> 时用 <code>cntFixed</code>。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li><code>l</code> 可能写成 <code>&quot;0&quot;</code> 这种带前导零的形式，<code>num[0] == '0'</code> 直接返回 0。</li><li><code>all</code> 的累乘、减法都要先 <code>+ MOD</code> 再取模。</li><li><code>build(n)</code> 里的 n 是字符串长度，dp 只清到 <code>n-1</code>。</li><li><code>check</code> 既查「隔一位」也查「相邻」，两处都要，别只扫一种。</li><li>l、r 长度到 1000，只能读成 string，别想把它们转成整数。</li></ul>
+<p><strong>自测</strong>：<code>[1,10]</code> → 0，<code>[1,9]</code> → 0（全是单个数字），<code>[1,20]</code> → 1（只有 11），<code>[1,100]</code> → 10（11~99 九个 + 100 里的 <code>00</code>）。</p>
+<p><strong>复杂度</strong>：状态 <code>n × 11 × 11 × 2</code>，每状态 10 次转移 → O(n × 11 × 11 × 2 × 10)，n ≤ 1001，记忆化后很快。</p>
 <hr>
-<h3 id="problem-code02_mengnumber">2. 萌数（洛谷 P3413）</h3>
-<h4>题目</h4>
-<blockquote><p>一个数字如果存在<strong>长度至少为 2 的回文子串</strong>，就叫萌数。比如 101、110、111、1234321、45568。</p><p>求 <code>[l, r]</code> 中萌数个数，对 <code>1e9+7</code> 取模。<code>l, r</code> 可达 <code>10^1000</code>。</p></blockquote>
-<h4>关键观察：只需要看前两位</h4>
-<p>「存在长度 ≥ 2 的回文子串」可以等价化简：</p>
-<ul><li>长度 2 的回文 = 相邻两位相同；</li><li>长度 3 的回文 = 隔一位相同（<code>aba</code>）；</li><li>长度 ≥ 4 的回文，一定包含一个长度 2 或 3 的回文子串（把回文两头剥掉即可）。</li></ul>
-<p>所以：<strong>一个数不是萌数 ⟺ 任意相邻两位不同，且任意隔一位也不同。</strong></p>
-<p>于是判断一个数是不是萌数，只需要记住<strong>前一位和前前一位</strong>。</p>
-<h4>反向计数</h4>
-<p>直接数萌数不好数，数「不是萌数」好数：</p>
-<pre><code>[0, num] 中萌数个数 = (num + 1) − [0, num] 中非萌数个数</code></pre>
-<p>非萌数的 dp：</p>
-<pre><code>f(num, i, pp, p, free)
-  i  : 当前填到第 i 位
-  pp : 前前一位（10 表示还没填过）
-  p  : 前一位（10 表示还没填过）
-  free: 是否已经小于 num</code></pre>
-<p>转移时，当前位填 <code>cur</code> 必须满足 <code>cur != p &amp;&amp; cur != pp</code>。</p>
-<h4>原来的 <code>cnt</code> 有一个 off-by-one</h4>
-<p>原作者代码里：</p>
-<pre><code>long all = 0;
-for (i = n-1; i &gt;= 0; i--) {
-    all = (all + base * (num[i] - '0')) % MOD;   // 算出来是 num 本身，不是 num+1
-    base = base * 10 % MOD;
-}
-return (all - f(num, 0, 10, 10, 0) + MOD) % MOD;</code></pre>
-<p><code>f</code> 统计的是「<code>0..num</code> 里非萌数的个数」（包含数字 0），而 <code>all</code> 只等于 <code>num</code>，少 1。所以单看 <code>cnt(num)</code> 会比真实值少 1。</p>
-<p>为什么原版还能过？因为 <code>compute</code> 用的是 <code>cnt(r) - cnt(l)</code>，上下各少 1，差值抵消；再把 <code>l</code> 本身是不是萌数补回来（<code>check(l)</code>）。</p>
-<p><strong>修正版</strong>把 <code>all</code> 初始化为 <code>1</code>（<code>0..num</code> 一共 <code>num+1</code> 个数），于是 <code>cnt</code> 单独就正确。文件里两个版本都保留了：<code>cnt</code> 保留原样（配 <code>compute</code> 使用），<code>cntFixed</code> 是修正版。<code>tests.cpp</code> 里验证了：</p>
-<ul><li><code>cntFixed(num)</code> 与真实前缀计数完全一致；</li><li>原版 <code>cnt</code> 恰好比真实值少 1。</li></ul>
-<h4>文件</h4>
-<p><a href="../source.html?file=cpp/class085/Code02_MengNumber.cpp">Code02_MengNumber.cpp</a>。输入是两个<strong>字符串</strong>（<code>l</code> 最多 1000 位），所以实现用 <code>string</code> 而不是整数。</p>
+<span id="problem-code03_integerswithoutconsecutiveones" aria-hidden="true"></span><h3 id="p3">三、不含连续 1 的非负整数（LeetCode 600）</h3>
+<p><strong>关键观察</strong>：把数域搬到二进制，约束只剩「不能出现相邻的两个 1」。于是「剩下的 len 位随便填、不许连续 1」的种类数只跟 len 有关，而且是 Fibonacci：<code>cnt[len] = cnt[len-1] + cnt[len-2]</code>（这一位填 0、或者填 1 则下一位必须 0）。</p>
+<p><strong>关键一步</strong>：贴着 num 的二进制从高位往下走。遇到 num 第 i 位是 1，就说明「这一位取 0、后面自由」的那些数全部 ≤ num，一口气记上 <code>cnt[i]</code>；然后还要检查 num 自己的上一位是不是也是 1——是的话，贴着走的路立刻断，直接返回；不是就继续往下。</p>
+<pre><code>int f(int cnt[], int num, int i) {
+    if (i == -1) return 1;                        // num 自身合法
+    int ans = 0;
+    if ((num &gt;&gt; i) &amp; 1) {
+        ans += cnt[i];                            // 这一位取 0，后面 i 位自由
+        if (((unsigned)num &gt;&gt; (i + 1)) &amp; 1) return ans;   // 贴着走已经 11，断了
+    }
+    return ans + f(cnt, num, i - 1);
+}</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>原 Java 写 <code>1 &lt;&lt; (i+1)</code>，i 到 30 时 <code>1 &lt;&lt; 31</code> 在 C++17 是未定义行为，统一改成右移取位。</li><li><code>cnt[0] = 1</code>（没有位可填，算 1 种）、<code>cnt[1] = 2</code>（填 0 或 1）。</li><li>n = 0 要返回 1（0 自己合法），别让 i 从 -2 起。</li><li>从第 30 位开始扫，1e9 只用到 30 位，多扫几位不影响。</li><li>迭代版 <code>findIntegers2</code> 是同一件事：<code>i == -1</code> 时 <code>ans++</code> 再 break——那个 <code>++</code> 就是递归里的 <code>return 1</code>。</li></ul>
+<p><strong>自测</strong>：5 → 5（0,1,2,4,5），3 → 3（0,1,2），0 → 1，1 → 2，1e9 → 2178309。</p>
+<p><strong>复杂度</strong>：O(31) 时间、O(31) 空间，与 n 的大小无关。</p>
 <hr>
-<h3 id="problem-code03_integerswithoutconsecutiveones">3. 不含连续 1 的非负整数（LeetCode 600）</h3>
-<h4>题目</h4>
-<blockquote><p>给定正整数 <code>n</code>，统计 <code>[0, n]</code> 中有多少个整数的二进制表示不含连续的 1。<code>n &lt;= 1e9</code>。</p></blockquote>
-<h4>思路：二进制数位 dp</h4>
-<p><code>cnt[len]</code>：二进制恰好 <code>len</code> 位时，不含连续 1 的串有多少个。这是斐波那契：</p>
-<pre><code>cnt[0] = 1
-cnt[1] = 2        （可以放 0 或 1）
-cnt[len] = cnt[len-1] + cnt[len-2]</code></pre>
-<p>从 <code>n</code> 的最高位（第 30 位）往下走。走到第 <code>i</code> 位时，如果 <code>n</code> 这一位是 1：</p>
-<ol><li>这一位放 0，后面 <code>i</code> 位随便（只要不连续 1），贡献 <code>cnt[i]</code>；</li><li>这一位放 1，就得看前一位：如果 <code>n</code> 的前一位也是 1，那「前缀和 n 一样」这条路已经不合法了，直接返回；否则继续往下走。</li></ol>
-<p>走到 <code>i == -1</code> 说明 n 自身也合法，再算 1 个。</p>
-<h4>两版实现</h4>
-<ul><li><code>findIntegers1</code>：递归版，就是上面的推导；</li><li><code>findIntegers2</code>：改成迭代，完全等义。</li></ul>
-<h4>C++ 移植的坑：<code>1 &lt;&lt; 31</code></h4>
-<p>原 Java 写的是：</p>
-<pre><code>if ((num &amp; (1 &lt;&lt; i)) != 0) { ... }
-if ((num &amp; (1 &lt;&lt; (i + 1))) != 0) { ... }</code></pre>
-<p><code>i</code> 从 30 开始，所以会算出 <code>1 &lt;&lt; 31</code>。</p>
-<ul><li><strong>Java</strong>：<code>int</code> 左移 31 位是定义好的，结果是 <code>Integer.MIN_VALUE</code>。</li><li><strong>C++17</strong>：<code>1 &lt;&lt; 31</code> 是<strong>未定义行为</strong>。规则是「有符号非负整数左移，若结果不能用该类型表示，则 UB」，<code>1 &lt;&lt; 31 = 2^31 &gt; INT_MAX</code>，所以 UB。（GCC 实际上会给出 <code>INT_MIN</code>，但不能依赖。）</li><li><strong>C++20</strong>：这条规则改成了「按 2^N 取模」，<code>1 &lt;&lt; 31</code> 变成定义行为，结果就是 <code>INT_MIN</code>。</li></ul>
-<p>本文件为了避免这个坑，统一改成<strong>右移取位</strong>：<code>(num &gt;&gt; i) &amp; 1</code> 和 <code>((unsigned)num &gt;&gt; (i + 1)) &amp; 1</code>，语义等价且没有 UB 风险。</p>
-<blockquote><p>说明：之前笔记里把「C++17 下 <code>1 &lt;&lt; 31</code> 是 UB」写成了结论，这是对的；但如果把它说成「C++17 可以产生 INT_MIN」，就不准确了——那是 C++20 才正式规定的行为。这里区分清楚。</p></blockquote>
-<h4>文件</h4>
-<p><a href="../source.html?file=cpp/class085/Code03_IntegersWithoutConsecutiveOnes.cpp">Code03_IntegersWithoutConsecutiveOnes.cpp</a>。主类保留原 Java 类名，提交 LeetCode 时把类名改成 <code>Solution</code> 即可（文件里有说明）。</p>
+<span id="problem-code04_digitcount1" aria-hidden="true"></span><h3 id="p4">四、范围内的数字计数（LeetCode 1067）</h3>
+<p><strong>关键观察</strong>：这一问完全不用挂状态，逐位算贡献更快：把 num 拆成 <code>left | cur | right</code> 三段，这一位上数码 d 出现 <code>left × right</code> 次，再根据 cur 和 d 的大小补一截尾巴。</p>
+<p><strong>关键一步</strong>：三种情况一次说清——<code>cur &gt; d</code> 时高位可以取满，额外加 <code>right</code>；<code>cur == d</code> 时高位只有一部分能取到 d，额外加 <code>num % right + 1</code>；<code>cur &lt; d</code> 时这一位根本到不了 d，不加。<code>d == 0</code> 时左边不能全取（前导零不算数），<code>left--</code> 一下。</p>
+<pre><code>for (long long right = 1, tmp = num, left, cur; tmp != 0; right *= 10, tmp /= 10) {
+    left = tmp / 10;
+    cur = tmp % 10;
+    if (d == 0) left--;                       // 扣掉前导零
+    ans += left * right;
+    if (cur &gt; d)        ans += right;
+    else if (cur == d)  ans += num % right + 1;
+}</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>全部用 long long：<code>left × right</code> 在 1e9 量级就出 int 范围。</li><li><code>count</code> 数的是 <code>[1, num]</code>，区间靠 <code>count(b) - count(a-1)</code>；<code>a - 1</code> 可能是 0，<code>count(0, d)</code> 自然返回 0。</li><li><code>d == 0</code> 时 <code>left</code> 会减到 -1（num 只有一位时），后面靠 <code>cur &gt; d</code> 那支补回来，别看成 bug。</li><li>前导零的处理只在这一处：<code>d == 0</code> 才减，<code>d != 0</code> 千万别减。</li><li><code>d</code> 可以取 0~9 任意值，别默认非零。</li></ul>
+<p><strong>自测</strong>：<code>d=1, a=1, b=13</code> → 6（1,10,11,12,13 里的 1 共 6 个）；<code>d=0, a=1, b=10</code> → 1（只有 10 里那个 0）。</p>
+<p><strong>复杂度</strong>：O(log num) 时间、O(1) 空间。</p>
 <hr>
-<h3>4. 统计数字出现次数（三题一起讲）</h3>
-<p>这三个题的算法是同一个，只是数据范围和输入方式不同。</p>
-<h4>4.1 逐位统计法（核心）</h4>
-<p>要统计 <code>1..num</code> 里数字 <code>d</code> 出现了多少次。固定看<strong>当前这一位</strong>：</p>
-<p>设当前位置右边有 <code>right</code> 个数（<code>right = 10^k</code>），位上的数字是 <code>cur</code>，左边是 <code>left</code>：</p>
-<pre><code>left   = tmp / 10
-cur    = tmp % 10
-ans   += left * right                 // 左边取 0..left-1，右边任意
-if (cur &gt; d)  ans += right            // 左边取 left，右边任意
-if (cur == d) ans += num % right + 1  // 左边取 left，右边取 0..num%right</code></pre>
-<p><code>d == 0</code> 时要额外 <code>left--</code>，因为「左边全 0」对应的是前导零，不是真正的 0。</p>
-<p>举例：<code>1..30583</code>，<code>d = 5</code></p>
-<ul><li>个位 <code>cur=3 &lt; 5</code>：<code>0000~3057</code> 后面跟 5，共 3058 个；</li><li>十位 <code>cur=8 &gt; 5</code>：<code>000~304 5 0~9</code> 再加 <code>305 5 0~9</code>；</li><li>百位 <code>cur=5 == 5</code>：<code>00~29 5 00~99</code> 再加 <code>30 5 00~83</code>。</li></ul>
-<h4 id="problem-code04_digitcount1">4.2 LeetCode 1067（<code>[a,b]</code> 内数码 d 的出现次数）</h4>
-<p><code>digitsCount(d, a, b) = count(b, d) - count(a-1, d)</code>，<code>count</code> 就是上面的逐位统计。</p>
-<p><strong>C++ 移植的坑</strong>：<code>a, b &lt;= 1e9</code>，原 Java 用 <code>int right</code>，<code>right *= 10</code> 在最高位会到 <code>1e10</code>，Java 是定义好的 int 回绕，C++ 是有符号溢出（UB）。所以本文件把 <code>right / tmp / ans</code> 全部改成 <code>long long</code>，最后收窄回 <code>int</code>。</p>
-<h4 id="problem-code04_digitcount2">4.3 洛谷 P2602（<code>[a,b]</code> 内 0~9 各出现多少次）</h4>
-<p>同样的 <code>count</code>，只是参数换成 <code>long long</code>，并且 <code>main</code> 里对 <code>d = 0..9</code> 各跑一遍。</p>
-<p><strong>数据范围修正</strong>：P2602 的 <code>a, b</code> 上限是 <strong><code>10^12</code></strong>，不是 <code>10^9</code>。所以实现必须用 <code>long long</code>；<code>tests.cpp</code> 里的边界测试也是按 <code>1e12</code> 做的。</p>
-<h4 id="problem-code04_digitcount3">4.4 LeetCode 233（数字 1 的个数）</h4>
-<p><code>countDigitOne(n) = count(n, 1)</code>。</p>
-<p><strong>C++ 移植的坑</strong>：原 Java 的循环变量 <code>right</code> 是 <code>int</code>。当 <code>n = 1e9</code> 时，最高位那一轮 <code>right = 1e9</code>，循环最后一步 <code>right *= 10</code> 得到 <code>1e10</code>，超出 int。Java 会回绕（恰好不影响结果），<strong>C++ 是 UB</strong>。本文件把 <code>right</code> 改成 <code>long long</code>。</p>
-<p>边界验证（<code>tests.cpp</code> 里）：</p>
-<pre><code>LC233 n=1e9 = 900000001</code></pre>
-<p>这个值和独立实现（<code>Code04_DigitCount2</code> 的逐位统计）完全一致。</p>
-<h4>4.5 三个文件的关系</h4>
-<ul><li><code>Code04_DigitCount1</code>：LeetCode 1067，<code>int</code> 参数 + <code>long long</code> 内部；</li><li><code>Code04_DigitCount2</code>：洛谷 P2602，全程 <code>long long</code>；</li><li><code>Code04_DigitCount3</code>：LeetCode 233，<code>long long</code> 内部，修掉了原版 int 溢出。</li></ul>
-<p><code>tests.cpp</code> 里做了交叉验证：<code>Code04_1</code> 与 <code>Code04_2</code> 在同范围结果一致，<code>Code04_3</code> 与 <code>Code04_2(d=1)</code> 在 1e9 边界一致。</p>
+<span id="problem-code04_digitcount2" aria-hidden="true"></span><h3 id="p5">五、每个数码各出现了多少次（洛谷 P2602）</h3>
+<p><strong>关键观察</strong>：和上一题是同一套逐位贡献，区别只有两个：要 0~9 各跑一遍，以及 <code>a, b</code> 上到 1e12。</p>
+<p><strong>关键一步</strong>：把参数一路提到 long long：<code>count(long long num, int d)</code>，主程序 <code>for d = 0..9</code> 输出 <code>count(b, d) - count(a - 1, d)</code>。逻辑一个字不改。</p>
+<pre><code>static long long count(long long num, int d) {
+    long long ans = 0;
+    for (long long right = 1, tmp = num, left, cur; tmp != 0; right *= 10, tmp /= 10) {
+        left = tmp / 10;
+        cur = tmp % 10;
+        if (d == 0) left--;
+        ans += left * right;
+        if (cur &gt; d)       ans += right;
+        else if (cur == d) ans += num % right + 1;
+    }
+    return ans;
+}</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>1e12 时 <code>left × right</code> 到 1e11，<code>ans</code> 累计到 1e12 量级，全程 long long。</li><li><code>a = 1</code> 时 <code>a - 1 = 0</code>，<code>count(0, d)</code> 返回 0，别特判。</li><li>输出十个数字，空格分隔、末尾别多一个空格。</li><li>数码 0 的那一路仍然要 <code>left--</code>，减了才对。</li></ul>
+<p><strong>自测</strong>：<code>[1,1000]</code> → <code>192 301 300 300 300 300 300 300 300 300</code>（0 出现 192 次，1 出现 301 次，2~9 各 300 次）。</p>
+<p><strong>复杂度</strong>：O(10 log b) 时间、O(1) 空间。</p>
 <hr>
-<h3 id="problem-followupwindy">5. windy 数加强版（洛谷 P13085）</h3>
-<h4>题目</h4>
-<blockquote><p><code>a, b &lt;= 10^18</code> 的 windy 数计数。</p></blockquote>
-<h4>变化</h4>
-<p>和 Code01 完全一样，只是把所有 <code>int</code> 换成 <code>long long</code>：</p>
-<ul><li><code>dp[MAXLEN][11][2]</code> 存 <code>long long</code>；</li><li><code>offset</code>、<code>tmp</code>、<code>num</code> 是 <code>long long</code>；</li><li><code>MAXLEN = 21</code>（<code>10^18</code> 有 19 位）。</li></ul>
-<h4>为什么单独成一个文件</h4>
-<p>原作者把它作为「加强版测试」放出来，课上没细讲。它的意义是：<strong>同一套模板，数据范围一变，只需要改类型</strong>。<code>tests.cpp</code> 里验证了 int 版和 long 版在 int 范围内完全一致，以及 1e18 附近的单点正确性。</p>
+<span id="problem-code04_digitcount3" aria-hidden="true"></span><h3 id="p6">六、数字 1 的个数（LeetCode 233）</h3>
+<p><strong>关键观察</strong>：d 固定为 1，是上一题的退化版，一行就调通。</p>
+<p><strong>关键一步</strong>：<code>countDigitOne(n) = count(n, 1)</code>。唯一要改的是类型：原 Java 用 int 的 <code>right</code>，循环最后一步 <code>right *= 10</code> 在 1e9 时会越界（Java 靠回绕碰巧对，C++ 是 UB），所以 right 也提成 long long。</p>
+<pre><code>int countDigitOne(int n) {
+    return (int)count(n, 1);        // count 内部全 long long
+}</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>n = 0 → 0（<code>count</code> 的循环一次都不进）。</li><li><code>right *= 10</code> 必须 long long，否则 1e9 那一轮就炸。</li><li>返回值收窄回 int 是安全的：1e9 以内的答案 ≤ 9e8。</li><li>别把 <code>num % right + 1</code> 写成 <code>num % right</code>，差 1。</li></ul>
+<p><strong>自测</strong>：13 → 6，0 → 0，1e9 → 900000001。</p>
+<p><strong>复杂度</strong>：O(log n) 时间、O(1) 空间。</p>
 <hr>
-<h3>6. 易错点清单（这一集的 C++ 坑）</h3>
-<table><thead><tr><th>坑</th><th>说明</th><th>处理</th></tr></thead><tbody><tr><td>前导零语义</td><td>前导零不是「合并路径」，而是「不让补位参与相邻判断」</td><td><code>pre = 10</code> 哨兵</td></tr><tr><td><code>1 &lt;&lt; 31</code></td><td>C++17 是 UB，C++20 才定义</td><td>改右移取位</td></tr><tr><td><code>int right *= 10</code></td><td>1e9/1e12 时溢出，C++ 是 UB 不是回绕</td><td>改 <code>long long</code></td></tr><tr><td>P2602 范围</td><td>实际是 <code>1e12</code>，不是 <code>1e9</code></td><td>用 <code>long long</code></td></tr><tr><td>萌数 off-by-one</td><td>原版 <code>cnt</code> 比真实值少 1，靠区间差抵消</td><td>保留原版 + 提供 <code>cntFixed</code></td></tr><tr><td>函数声明</td><td>类内定义顺序无关，但不要「声明一次 + 定义一次」</td><td>直接定义即可</td></tr></tbody></table>
+<span id="problem-followupwindy" aria-hidden="true"></span><h3 id="p7">七、windy 数加强版（洛谷 P13085）</h3>
+<p><strong>关键观察</strong>：约束一个字都没变，只是范围从 1e9 抬到 1e18。这种题就考一件事——<strong>你上一题的类型选对没有</strong>。</p>
+<p><strong>关键一步</strong>：<code>num</code>、<code>offset</code>、<code>dp</code> 的值、<code>ans</code> 全换 long long，<code>MAXLEN</code> 从 11 提到 21，逻辑逐行照抄。</p>
+<pre><code>static const int MAXLEN = 21;
+inline static long long dp[MAXLEN][11][2];
+
+static long long cnt(long long num) {
+    if (num == 0) return 1;
+    long long len = 1, offset = 1, tmp = num / 10;
+    while (tmp &gt; 0) { len++; offset *= 10; tmp /= 10; }
+    build((int)len);
+    return f(num, offset, (int)len, 10, 0);
+}</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>1e18 是 19 位，MAXLEN = 21 才有余量；照抄 11 会越界。</li><li>计数结果可能接近 1e18，<code>int</code> 直接崩，<code>long long</code> 够（windy 数个数不超过总数）。</li><li><code>build(len)</code> 里的 int / long long 混用不报错，但别再拿 len 当 int 用去乘 offset。</li><li>别顺手改 <code>i &lt;= pre - 2 || i &gt;= pre + 2</code>，改了答案就变。</li></ul>
+<p><strong>自测</strong>：<code>[1,10]</code> → 9，<code>[1,1]</code> → 1，和大范围版对同一区间答案必须一致。</p>
+<p><strong>复杂度</strong>：同 windy，O(19 × 11 × 2 × 10)。</p>
 <hr>
-<h3>7. 正确性验证</h3>
-<p><code>tests.cpp</code> 跑了这些检查，全部通过：</p>
-<ul><li><strong>windy</strong>：<code>0..3000</code> 暴力对拍 + 300 组随机区间；</li><li><strong>萌数</strong>：200 组随机区间暴力对拍 + <code>cntFixed</code> 与真实前缀计数逐点一致 + 原版少 1 的说明；</li><li><strong>LC600</strong>：<code>0..6000</code> 对拍 + 两版一致 + 200 组 <code>1e9</code> 内随机数；</li><li><strong>LC1067</strong>：随机区间对拍 + <code>1e9</code> 边界；</li><li><strong>P2602</strong>：随机区间对拍 + <code>1e12</code> 下「各数码次数之和 == 位数之和」的强校验；</li><li><strong>LC233</strong>：<code>0..3000</code> 对拍 + <code>1e9</code> 与独立实现一致；</li><li><strong>P13085</strong>：<code>0..3000</code> 对拍 + <code>1e18</code> 附近 300 组 <code>compute(a,a)</code> 单点校验 + <code>cnt(1e18)</code> 溢出检查。</li></ul>
-<pre><code>Code01 windy OK
-Code02 meng OK
-Code03 noConsecutive OK
-Code04_1 digitCount OK (含 1e9 边界)
-Code04_2 digitCount OK (含 1e12 边界)
-Code04_3 digitCount OK (含 1e9 边界)
-FollowUpWindy OK (含 1e18 边界)
-all pass</code></pre>
-<hr>
-<h3>8. 本集小结</h3>
-<p>数位 dp 的通用套路：</p>
-<ol><li>区间 <code>[a,b]</code> 转成 <code>cnt(b) - cnt(a-1)</code>；</li><li>从高位到低位填数，状态里带「还剩几位」「已填信息」「是否贴上界」；</li><li>已填信息 = 影响后续判断的<strong>最小摘要</strong>：windy 只需要前一位，萌数只需要前两位；</li><li>前导零用哨兵表示「还没开始填」，避免污染判断；</li><li>C++ 移植时盯紧三件事：<strong>移位、溢出、题目真实数据范围</strong>。</li></ol>
+<h3>Java 与 C++ 的差异（只列会影响写错的）</h3>
+<table><thead><tr><th>点</th><th>说明</th></tr></thead><tbody><tr><td>int 溢出</td><td>Java 的 int 乘法是定义好的回绕，C++ 有符号溢出是 UB。LC233 的 <code>right *= 10</code>、数码计数的 <code>left * right</code> 必须 long long</td></tr><tr><td><code>1 &lt;&lt; 31</code></td><td>Java 里是负数（有符号），C++17 里直接未定义；二进制那题统一用 <code>(num &gt;&gt; i) &amp; 1</code> 取位</td></tr><tr><td>大数</td><td>P3413 的 l、r 长度到 1000，只能 string；long long 顶到 1e18 就不够了</td></tr><tr><td>全局静态 dp</td><td><code>inline static</code>（C++17）才有定义，否则多处引用 undefined reference</td></tr><tr><td>字符串取字符</td><td>Java <code>num.charAt(i)</code> ↔ C++ <code>num[i]</code></td></tr><tr><td>main</td><td>Java 无 main，C++ 用 <code>#ifndef NO_MAIN</code> 包住，提交 LeetCode 时整段删掉</td></tr></tbody></table>
+<details>
+<summary>编译、自测与验证记录（点开）</summary>
+<ul><li>编译：七个实现文件 + <code>tests.cpp</code> 逐个 <code>g++ -std=c++17 -O2 -Wall</code>，全部 0 error、0 warning。</li><li>main 本次实跑输出：</li></ul>
+<p>  - Code01 windy：<code>1 10</code> → <code>9</code>；<code>25 50</code> → <code>20</code>；<code>1 1</code> → <code>1</code>；<code>10 10</code> → <code>0</code>。</p>
+<p>  - Code02 萌数：<code>1 10</code> → <code>0</code>；<code>1 9</code> → <code>0</code>；<code>1 20</code> → <code>1</code>；<code>1 100</code> → <code>10</code>。</p>
+<p>  - Code03 LC600：<code>5</code> → <code>5</code>；<code>3</code> → <code>3</code>；<code>0</code> → <code>1</code>；<code>1</code> → <code>2</code>；<code>1000000000</code> → <code>2178309</code>。</p>
+<p>  - Code04_1 LC1067：<code>1 1 13</code> → <code>6</code>；<code>0 1 10</code> → <code>1</code>。</p>
+<p>  - Code04_2 P2602：<code>1 1000</code> → <code>192 301 300 300 300 300 300 300 300 300</code>。</p>
+<p>  - Code04_3 LC233：<code>13</code> → <code>6</code>；<code>0</code> → <code>0</code>；<code>1000000000</code> → <code>900000001</code>。</p>
+<p>  - FollowUpWindy：<code>1 10</code> → <code>9</code>；<code>1 1</code> → <code>1</code>。</p>
+<ul><li><code>tests.cpp</code> 本次实跑：七项全部 OK（含 LC233 的 1e9 边界、P2602 的 1e12 边界、FollowUp 的 1e18 边界），末尾 <code>all pass</code>。</li><li>待核实：P13085 的 a、b 上界按代码注释取 1e18；若题面上界更大，<code>MAXLEN</code> 还要跟着加。</li></ul>
+</details>
 </div></div></body></html>

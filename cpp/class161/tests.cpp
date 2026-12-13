@@ -1,4 +1,4 @@
-// class161 内部单测：两版重链剖分模版（P3384）的结构不变量 + 与独立暴力对拍
+﻿// class161 内部单测：两版重链剖分模版（P3384）的结构不变量 + 与独立暴力对拍
 // 编译：g++ -std=c++17 -O2 -Wall -Wextra -o tests.exe tests.cpp
 // 做法：先把标准头全部包含一遍（它们都有 include guard），再把 .cpp 包进 namespace 里
 //       用 NO_MAIN 关掉各自的 main，这样两版可以同进程共存、复用 init() 反复造数据。

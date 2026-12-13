@@ -1,4 +1,4 @@
-// youyou 的军训，对应 Code02_Training1.java（Java 版转写）
+﻿// youyou 的军训，对应 Code02_Training1.java（Java 版转写）
 // 图里有 n 个点，m 条无向边，每条边给定不同的边权，图里可能有若干个连通的部分
 // 一开始 limit = 0，接下来有 q 条操作，每种操作的格式如下
 // 操作 1 x   : 所有修改操作生效，然后 limit 设置成 x

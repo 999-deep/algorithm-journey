@@ -25,178 +25,108 @@ hr{border:0;border-top:1px solid var(--line);margin:20px 0}
 a{color:var(--acc)}
 </style></head><body><div class="w"><nav><a href="../路线.html#l084">← 学习路线</a> <a href="class083.html">← 上一集</a> <a href="class085.html">下一集 →</a></nav><div class="content">
 <h2>084【必备】数位 dp - 上</h2>
+<blockquote><p>视频：<a href="https://www.bilibili.com/video/BV1cC4y1Q7r3">算法讲解084（B站 · 左程云）</a></p></blockquote>
 <blockquote><p><strong>适用范围</strong>：B · 蓝桥 A 组省赛·国赛 / 研究生组 — 区间 DP、树形 DP、状压 DP、数位 DP、DP 优化枚举，是蓝桥 A 组国赛的门槛，机试很少考这么深</p></blockquote>
-<blockquote><p>对应视频：左程云《算法通关》第 084 集（数位 dp 上，PPT：<code>算法讲解084【必备】数位dp-上.pptx</code>）</p><p>原始 Java 源码：<code>src/class084/</code>（5 个文件）</p><p>本篇是讲解笔记，<strong>每题一个独立 C++ 文件</strong>，见下面的索引表；代码不整段贴，只引用关键片段。</p></blockquote>
-<h3>文件索引</h3>
-<table><thead><tr><th>题目</th><th>平台 / 题号</th><th>C++ 文件</th><th>输入输出</th></tr></thead><tbody><tr><td>统计各位数字都不同的数字个数</td><td>LeetCode 357</td><td><a href="../source.html?file=cpp/class084/Code01_CountNumbersWithUniqueDigits.cpp">Code01_CountNumbersWithUniqueDigits.cpp</a></td><td>LeetCode，<code>countNumbersWithUniqueDigits(n)</code></td></tr><tr><td>最大为 N 的数字组合</td><td>LeetCode 902</td><td><a href="../source.html?file=cpp/class084/Code02_NumbersAtMostGivenDigitSet.cpp">Code02_NumbersAtMostGivenDigitSet.cpp</a></td><td>LeetCode，<code>atMostNGivenDigitSet(digits, n)</code>，两个版本</td></tr><tr><td>统计整数数目</td><td>LeetCode 2719</td><td><a href="../source.html?file=cpp/class084/Code03_CountOfIntegers.cpp">Code03_CountOfIntegers.cpp</a></td><td>LeetCode，<code>count(num1, num2, min_sum, max_sum)</code></td></tr><tr><td>完全没有重复的数字个数</td><td>LeetCode 2376</td><td><a href="../source.html?file=cpp/class084/Code04_CountSpecialIntegers.cpp">Code04_CountSpecialIntegers.cpp</a></td><td>LeetCode，<code>countSpecialNumbers(n)</code></td></tr><tr><td>至少有 1 位重复的数字个数</td><td>LeetCode 1012</td><td><a href="../source.html?file=cpp/class084/Code04_NumbersWithRepeatedDigits.cpp">Code04_NumbersWithRepeatedDigits.cpp</a></td><td>LeetCode，<code>numDupDigitsAtMostN(n)</code></td></tr></tbody></table>
-<p>对拍与边界测试单独放在 <a href="../source.html?file=cpp/class084/tests.cpp">tests.cpp</a>，用 <code>#define NO_MAIN</code> 把各题的 demo <code>main</code> 屏蔽掉再逐个 include。</p>
-<h3>编译</h3>
-<pre><code># 单题（每题的类名在文件头注释里写明了，提交 LeetCode 时改成 Solution）
-g++ -std=c++17 -O2 -Wall Code01_CountNumbersWithUniqueDigits.cpp -o Code01
-# 全部对拍
-g++ -std=c++17 -O2 -Wall tests.cpp -o tests &amp;&amp; ./tests</code></pre>
+<p><strong>本集解决什么</strong>：数位 dp 这一套，说白了就两件事——<strong>贴着 num 走的那条前缀链</strong>，和<strong>松绑之后自由位的批量算</strong>。PPT 第 2 页的原话是「尝试的方式就是线性展开，在每一位上，可能性的整理、排列组合」，第 3 页又说「推荐记忆化搜索的方式，位数一多就挂缓存」。这一集四道题，前两题把「自由位怎么批量算」讲透（一个是纯排列组合，一个是把「前导零」这一维摘掉），后两题上「贴着走」的链，其中第 4 题顺带把「用了哪些数字」做成位图状态。</p>
+<p><strong>先学什么</strong>：PPT 第 1 页原话是「前置知识：讲解003、030、031、032、033 - 位运算基础；讲解066、067、068、069 - 动态规划基础」。位运算那条线只用到最基础的三样：<a href="../notes/class003.html">003</a> 的二进制、<a href="../notes/class030.html">030</a> 的位图表示集合、<a href="../notes/class033.html">033</a> 的 <code>1 &lt;&lt; i</code>；dp 那条线看 <a href="../notes/class066.html">066</a> 记忆化搜索、<a href="../notes/class069.html">069</a> 状态设计。数位 dp 只是把 dp 的「位置」换成了「第几位」。</p>
+<h3>题目目录</h3>
+<ul><li><a href="#p1">统计各位数字都不同的数字个数（LeetCode 357）</a></li><li><a href="#p2">最大为 N 的数字组合（LeetCode 902）</a></li><li><a href="#p3">统计整数数目（LeetCode 2719）</a></li><li><a href="#p4">完全没有重复的数字个数（LeetCode 2376）</a></li><li><a href="#p5">至少有 1 位重复的数字（LeetCode 1012）</a></li></ul>
+<p><strong>文件</strong>：前四节各一文件 <a href="../cpp/class084/Code01_CountNumbersWithUniqueDigits.cpp">Code01_CountNumbersWithUniqueDigits.cpp</a>、<a href="../cpp/class084/Code02_NumbersAtMostGivenDigitSet.cpp">Code02_NumbersAtMostGivenDigitSet.cpp</a>、<a href="../cpp/class084/Code03_CountOfIntegers.cpp">Code03_CountOfIntegers.cpp</a>、<a href="../cpp/class084/Code04_CountSpecialIntegers.cpp">Code04_CountSpecialIntegers.cpp</a>；第 4 题的补集版另存 <a href="../cpp/class084/Code04_NumbersWithRepeatedDigits.cpp">Code04_NumbersWithRepeatedDigits.cpp</a>（对应 LeetCode 1012，逻辑是同一份）；对拍在 <a href="../cpp/class084/tests.cpp">tests.cpp</a>。</p>
 <hr>
-<h3>0. 本集主线：数位 dp 到底在数什么</h3>
-<p>数位 dp 解决的是「<strong>统计 <code>[1, n]</code> 里满足某种按位条件的数有多少个</strong>」。它不枚举数字，而是<strong>从左到右一位一位地决定</strong>，把整棵决策树压成很少的几个状态。整套东西只有三个部件：</p>
-<ol><li><strong><code>free</code>（是否已经小于上界）</strong>。前缀和 <code>n</code> 完全一样时 <code>free = 0</code>，当前位最大只能取到 <code>n</code> 的这一位；一旦某一位取小了，<code>free = 1</code>，后面所有位可以随便填。这是数位 dp 唯一真正「必须记住」的信息。</li><li><strong><code>fix</code> / 前导零标记</strong>。<code>digits</code> 里没有 <code>'0'</code>、或者题目统计的是「正整数」时，要区分「还没开始写数字」和「写了但值是 0」。本集 Code02 用 <code>fix</code>，Code04 用「最高位单独拎出来算」绕开它。</li><li><strong>剩余位自由时的批量计算</strong>。<code>free = 1</code> 之后，方案数只和「还剩几位、还有哪些数字能用」有关，可以直接用幂、连乘（排列数）或记忆化搜索一次性算出来，不再往下递归枚举。第 1、2、4 题用前两种，第 3 题用记忆化。</li></ol>
-<p>一句话：<strong>贴着上界的那一条链（长度 = 位数）单独走，走岔了的部分批量算。</strong></p>
-<hr>
-<h3 id="problem-code01_countnumberswithuniquedigits">1. 统计各位数字都不同的数字个数（LeetCode 357）</h3>
-<h4>题目</h4>
-<p>给你整数 <code>n</code>，代表十进制数最多有 <code>n</code> 位；每一位都不同的数叫有效数字，返回 <code>[0, 10^n - 1]</code> 内有效数字的个数（不统计负数）。<code>0 &lt;= n &lt;= 8</code>。</p>
-<h4>思路：按位数分类直接组合计数</h4>
-<p>这是本集唯一不用 dp 表的题，但它把「按长度分类」这个动作演示得最干净：</p>
-<ul><li><code>n = 0</code> 只有数字 0，返回 1（题目把 0 也算作有效）。</li><li>1 位数：0..9 共 <strong>10</strong> 个。</li><li>2 位数：首位 1..9 有 9 种，第二位剩下 9 种（含 0），<code>9 * 9</code>。</li><li>3 位数：<code>9 * 9 * 8</code>（首位 9，第二位 9，第三位只剩 8 个没用过）。</li><li>4 位数：<code>9 * 9 * 8 * 7</code>，以此类推，<strong>每多一位乘的数就少 1</strong>。</li></ul>
-<p>原注释把这个序列直接写在循环上方：</p>
-<pre><code>// 1 : 10
-// 2 : 9 * 9
-// 3 : 9 * 9 * 8
-// 4 : 9 * 9 * 8 * 7
-// ...都累加起来...
+<span id="problem-code01_countnumberswithuniquedigits" aria-hidden="true"></span><h3 id="p1">一、统计各位数字都不同的数字个数（LeetCode 357）</h3>
+<p><strong>关键观察</strong>：这题不用数位 dp，因为「≤ n 位」这个条件比「≤ 某个数」松得多，答案只跟位数有关。长度 k 的合法数 = 首位 9 种（1~9）× 第二位 9 种（0~9 去掉首位）× 第三位 8 种 × ……，是标准的<strong>排列组合批量算</strong>。</p>
+<p><strong>关键一步</strong>：从 k = 2 起，第 k 位能选的数字个数是 11 - k，所以用一个滚动变量 <code>s</code> 记录「长度恰为 k 的个数」，边乘边累加。</p>
+<pre><code>int ans = 10;                                   // 1 位：0~9 共 10 个
 for (int s = 9, i = 9, k = 2; k &lt;= n; i--, k++) {
-    s *= i;
+    s *= i;                                     // 第 k 位剩 i 个可选
     ans += s;
 }</code></pre>
-<h4>状态定义</h4>
-<p>没有显式状态——<code>s</code> 是「当前这一位长度的方案数」，<code>i</code> 是「这一位还能乘几」，<code>k</code> 是位数。可以看成最朴素的「按长度递推」。</p>
-<h4>转移</h4>
-<p><code>s_k = s_{k-1} * (11 - k)</code>（<code>k &gt;= 2</code>），<code>ans = 10 + Σ s_k</code>。</p>
-<h4>复杂度</h4>
-<p>时间 <code>O(n)</code>，空间 <code>O(1)</code>。<code>n &lt;= 8</code> 时答案最大 2345851，<code>int</code> 完全够。</p>
-<h4>易错点</h4>
-<ul><li><code>n = 0</code> 要单独返回 1，否则循环不进去会返回 10。</li><li>题目上限是 8，但公式在 <code>n = 10</code> 时会乘到 1（10 位数用满 0..9 十个数字），<code>n &gt; 10</code> 才变成乘 0；不要以为 <code>n = 10</code> 就废了。</li><li>这里统计的是「<strong>最多 n 位</strong>」，所以是累加而不是只算第 n 位。</li></ul>
+<p><strong>边界与易错</strong>：</p>
+<ul><li><code>n == 0</code> 要单独返回 1（0 这个数本身），别落进循环。</li><li>首位不能是 0，所以 1 位是 10 种，2 位是 9×9 而不是 10×9。</li><li>n 很大时 s 会一路乘到 0，再加就都是 0，自然收敛——不用特判。</li><li>题目 n ≤ 8，<code>int</code> 够；n 若是 10 以上，答案早就到 8877691 封顶了。</li></ul>
+<p><strong>自测</strong>：n = 0 → 1，n = 1 → 10，n = 2 → 91，n = 3 → 739，n = 8 → 2345851。</p>
+<p><strong>复杂度</strong>：O(n) 时间、O(1) 空间。</p>
 <hr>
-<h3 id="problem-code02_numbersatmostgivendigitset">2. 最大为 N 的数字组合（LeetCode 902）</h3>
-<h4>题目</h4>
-<p>给定<strong>非递减</strong>排列、<strong>不含 <code>'0'</code></strong>、<strong>无重复</strong>的数字字符数组 <code>digits</code>，可以用其中字符任意次拼数字（如 <code>['1','3','5']</code> 可以拼 <code>13</code>、<code>551</code>、<code>1351315</code>），返回 <code>&lt;= n</code> 的正整数个数。<code>1 &lt;= n &lt;= 1e9</code>，<code>digits.length &lt;= 9</code>。</p>
-<h4>思路推导（保留原作者的推导顺序）</h4>
-<p>作者先写了<strong>通用数位 dp</strong> 版本 <code>atMostNGivenDigitSet1</code>，再写<strong>拆分优化</strong>版本 <code>atMostNGivenDigitSet2</code>，两版答案相同，正好对照「状态怎么省」。</p>
-<p><strong>版本一：<code>free</code> + <code>fix</code> 两维标记。</strong> 原注释：</p>
-<pre><code>// offset是辅助变量，完全由len决定，只是为了方便提取num中某一位数字，不是关键变量
-// 还剩下len位没有决定
-// 如果之前的位已经确定比num小，那么free == 1，表示接下的数字可以自由选择
-// 如果之前的位和num一样，那么free == 0，表示接下的数字不能大于num当前位的数字
-// 如果之前的位没有使用过数字，fix == 0
-// 如果之前的位已经使用过数字，fix == 1
-// 返回最终&lt;=num的可能性有多少种</code></pre>
-<p><code>digits</code> 不含 <code>0</code> 带来了两个直接好处：<strong>不会产生前导零问题</strong>（没有 0 可填），以及<strong>数组有序所以 <code>i &gt; cur</code> 可以立刻 <code>break</code></strong>。</p>
-<p><strong>版本二：把「位数不足」和「位数相同」拆开。</strong> 位数比 <code>n</code> 少的数一定 <code>&lt; n</code>，它们的个数是纯幂次，根本不需要搜索：</p>
-<pre><code>// cnt[i] : 已知前缀比num小，剩下i位没有确定，请问前缀确定的情况下，一共有多少种数字排列
-// cnt[0] = 1，表示后续已经没有了，前缀的状况都已确定，那么就是1种
-// cnt[1] = m
-// cnt[2] = m * m
-// ...</code></pre>
-<p>于是先把 <code>Σ_{k=1}^{len-1} m^k</code> 累进 <code>ans</code>，剩下的 <code>f2</code> 只处理「和 <code>n</code> 等长、且前缀一直贴着 <code>n</code>」这一条链：每一位枚举 <code>digits</code>，小于当前位就加 <code>cnt[len-1]</code>，等于就继续递归，大于就 <code>break</code>。递归到底（<code>len == 0</code>）返回 1，代表 <code>n</code> 自己。</p>
-<h4>状态定义</h4>
-<ul><li><code>f1(len, free, fix)</code>：还剩 <code>len</code> 位没定，前缀与 <code>n</code> 的关系是 <code>free</code>，前缀是否已经填过数字是 <code>fix</code>。</li><li><code>f2(len)</code>：还剩 <code>len</code> 位没定，前缀与 <code>n</code> 完全相同（隐含 <code>free = 0</code>、已填过数字）。</li></ul>
-<h4>转移</h4>
-<p><code>f1</code>：</p>
-<ul><li><code>fix == 0</code> 时可以继续「不填」，<code>ans += f1(len-1, 1, 0)</code>（跳过一位等价于这个数位数更少）；</li><li><code>free == 0</code> 时按 <code>digits</code> 枚举：<code>i &lt; cur</code> → <code>f1(len-1, 1, 1)</code>；<code>i == cur</code> → <code>f1(len-1, 0, 1)</code>；<code>i &gt; cur</code> → <code>break</code>；</li><li><code>free == 1</code> 时 <code>ans += m * f1(len-1, 1, 1)</code>（<strong>一次递归乘 m，不是循环 m 次</strong>，这是不爆复杂度的关键）。</li></ul>
-<p><code>f1</code> 的出口 <code>len == 0</code> 返回 <code>fix == 1 ? 1 : 0</code>，即排掉「一位都没填」的空串（数字 0，不在正整数范围内）。</p>
-<p><code>f2</code>：<code>i &lt; cur</code> → <code>ans += cnt[len-1]</code>；<code>i == cur</code> → 递归；<code>i &gt; cur</code> → <code>break</code>；<code>len == 0</code> → 返回 1（<code>n</code> 自己）。</p>
-<h4>复杂度</h4>
-<ul><li><code>f1</code>：每层只有一个 <code>free = 1</code> 的子问题和一个 <code>free = 0</code> 的链，<code>O(len * m)</code>；</li><li><code>f2</code>：<code>O(len * m)</code>；预处理 <code>cnt</code> 是 <code>O(len)</code>。</li><li>空间 <code>O(len)</code>（递归栈 + <code>cnt</code> 数组）。<code>len &lt;= 10</code>、<code>m &lt;= 9</code>，随便过。</li></ul>
-<h4>易错点</h4>
-<ul><li><code>fix == 0</code> 的那一支必须传 <code>free = 1</code>：跳过最高位之后，后面的位当然比 <code>n</code> 小。</li><li>版本一里 <code>free == 1</code> 分支如果写成循环 <code>m</code> 次递归，复杂度会退化成 <code>O(m^len)</code>，<code>m = 9, len = 10</code> 直接 3.5e9。</li><li>版本二的 <code>cnt</code> 只开到 <code>len</code>，<code>cnt[len-1]</code> 是「还剩 len-1 位」的排列数；<code>len = 1</code> 时循环不执行，只有 <code>cnt[0] = 1</code>。</li><li><code>num</code> 的位数用 <code>tmp = num / 10</code> 循环数出来，<code>offset = 10^(len-1)</code> 只由位数决定。</li></ul>
-<hr>
-<h3 id="problem-code03_countofintegers">3. 统计整数数目（LeetCode 2719）</h3>
-<h4>题目</h4>
-<p>给两个数字字符串 <code>num1</code>、<code>num2</code> 和 <code>min_sum</code>、<code>max_sum</code>。若 <code>num1 &lt;= x &lt;= num2</code> 且 <code>min_sum &lt;= digit_sum(x) &lt;= max_sum</code>，称 <code>x</code> 为好整数，返回好整数个数对 <code>1e9+7</code> 取模。<code>num2</code> 最多 22 位，<code>max_sum &lt;= 400</code>。</p>
-<h4>思路：区间转前缀，区间减要小心端点</h4>
-<pre><code>count(num1, num2) = f(num2) - f(num1) + (num1 自己是否合法)</code></pre>
-<p><code>f</code> 统计的是 <strong><code>0..num</code></strong>（允许前导零，所以等于统计 <code>0..num</code> 的所有定长 <code>len</code> 位串），直接相减会把 <code>num1</code> 本身减掉，所以要 <code>check()</code> 把它加回来。这也是原注释里「num 自己」那一步的由来。</p>
-<h4>状态定义</h4>
-<p>原注释把四个全局静态变量交代得很清楚：</p>
-<pre><code>// 数字，char[] num
-// 数字长度，int len
-// 累加和最小要求，int min
-// 累加和最大要求，int max
-// 这四个变量都是全局静态变量，所以不用带参数，直接访问即可
-// 递归含义：
-// 从num的高位出发，当前来到i位上
-// 之前决定的数字累加和是sum
-// 之前的决定已经比num小，后续可以自由选择数字，那么free == 1
-// 之前的决定和num一样，后续不可以自由选择数字，那么free == 0
-// 返回有多少种可能性</code></pre>
-<p><code>f(i, sum, free)</code>：处理到第 <code>i</code> 位、已选数字和为 <code>sum</code>、前缀是否已经小于 <code>num</code>。</p>
-<h4>转移</h4>
-<pre><code>free == 0: pick ∈ [0, cur)  → f(i+1, sum+pick, 1)
-           pick == cur      → f(i+1, sum+cur, 0)
-free == 1: pick ∈ [0, 9]    → f(i+1, sum+pick, 1)</code></pre>
-<p>两个出口剪枝（写在记忆化之前，所以不会污染 <code>dp</code>）：</p>
-<pre><code>if (sum &gt; max) return 0;                        // 已经超了，后面怎么填都不行
-if (sum + (len - i) * 9 &lt; min) return 0;        // 剩下全填 9 都不够
-if (i == len) return 1;</code></pre>
-<p><code>i == len</code> 返回 1 表示整条链走完、<code>sum</code> 落在 <code>[min, max]</code> 内（因为上面两个剪枝已经把不合格的挡掉了）。</p>
-<h4>复杂度</h4>
-<p>状态数 <code>len * (max+1) * 2 &lt;= 23 * 401 * 2</code>，每个状态 10 次转移，<code>O(len * maxSum * 10)</code>；空间是一个 <code>int[23][401][2]</code>（约 74 KB）。</p>
-<h4>易错点</h4>
-<ul><li><code>build()</code> 只清 <code>i &lt; len &amp;&amp; j &lt;= max</code> 的部分，所以 <code>num1</code>、<code>num2</code> 长度不同时必须各自 <code>build()</code> 一次（原代码正是这么做的，<code>len</code> 和 <code>num</code> 都换了）。</li><li>减法那步 <code>(ans - f(...) + MOD) % MOD</code>，<code>+MOD</code> 不能省。</li><li>相加时 <code>ans + f(...)</code> 两项都 <code>&lt; MOD</code>，和 <code>&lt; 2e9 + 14 &lt; 2^31</code>，<code>int</code> 不会溢出；但如果先乘后加就必须换 <code>long long</code>。</li><li><code>MAXM = 401</code> 是<strong>贴着题目约束 <code>max_sum &lt;= 400</code></strong> 定的，<code>build()</code> 的循环上界是 <code>j &lt;= max</code>，<code>max_sum</code> 一旦超过 400 就会越界写。改题目约束时必须同步改这个常量。</li><li><code>check()</code> 用的是全局 <code>num</code>，调用时它已经是 <code>num1</code> 了，顺序不能反。</li></ul>
-<hr>
-<h3 id="problem-code04_countspecialintegers">4. 完全没有重复的数字个数（LeetCode 2376）</h3>
-<h4>题目</h4>
-<p>给定正整数 <code>n</code>，返回 <code>[1, n]</code> 内每一位都互不相同的正整数个数。<code>1 &lt;= n &lt;= 2e9</code>。</p>
-<h4>思路推导（保留原作者的推导顺序）</h4>
-<p>作者分三段算，思路是「位数少的 + 同长度但最高位小的 + 同长度且最高位也相同的」。</p>
-<p><strong>第一段：位数比 <code>len</code> 少的。</strong> 就是第 1 题那个序列，<code>9</code>、<code>9*9</code>、<code>9*9*8</code>……</p>
-<p><strong>第二段：同长度、最高位小于 <code>n</code> 最高位的。</strong> 最高位可取 <code>1..first-1</code> 共 <code>first-1</code> 种，剩下 <code>len-1</code> 位从剩下 9 个数字里排列，方案数 <code>cnt[len-1]</code>。</p>
-<p><strong>第三段：最高位等于 <code>first</code>，往后逐位确定。</strong> 这里用 <code>status</code> 位图记录「哪些数字已经被用过」。原注释对 <code>cnt</code> 的解释（<code>len = 4</code> 与 <code>len = 6</code> 两个例子）是理解这段的钥匙：</p>
-<pre><code>// cnt[i] :
-// 一共长度为len，还剩i位没有确定，确定的前缀为len-i位，且确定的前缀不为空
-// 0~9一共10个数字，没有选择的数字剩下10-(len-i)个
-// 那么在后续的i位上，有多少种排列
-// 比如：len = 4
-// cnt[4]不计算
-// cnt[3] = 9 * 8 * 7
-// cnt[2] = 8 * 7
-// cnt[1] = 7
-// cnt[0] = 1</code></pre>
-<p>对应的代码只有三行，<code>k</code> 从 <code>10 - len + 1</code> 开始递增：</p>
-<pre><code>for (int i = 1, k = 10 - len + 1; i &lt; len; i++, k++) {
-    cnt[i] = cnt[i - 1] * k;
-}</code></pre>
-<p><code>len = 4</code> 时 <code>k = 7,8,9</code>，<code>cnt = {1, 7, 56, 504}</code>，正好是 <code>7</code>、<code>8*7</code>、<code>9*8*7</code>。</p>
-<h4>状态定义</h4>
-<p><code>f(len, offset, status)</code>：前缀已经和 <code>n</code> 相同（且非空），还剩 <code>len</code> 位，已用数字集合是 <code>status</code>（<code>int</code> 低 10 位）。返回 <code>&lt;= n</code> 且各位互异的方案数。</p>
-<h4>转移</h4>
-<pre><code>for (int cur = 0; cur &lt; first; cur++) {          // first = n 当前位的数字
-    if ((status &amp; (1 &lt;&lt; cur)) == 0) {
-        ans += cnt[len - 1];                      // 这一位取小 → 后面批量算
+<span id="problem-code02_numbersatmostgivendigitset" aria-hidden="true"></span><h3 id="p2">二、最大为 N 的数字组合（LeetCode 902）</h3>
+<p><strong>关键观察</strong>：标准数位 dp 只讲「贴着 num 走 / 已松绑」两态不够——还得知道<strong>前面到底有没有真的放过数字</strong>，否则前导零会被当成一个用过的 0 参与判断。这就是 <code>fix</code> 这一维的来历。原始版 f1 三个状态 <code>free</code>、<code>fix</code>、<code>len</code> 一起上，正确但重复。</p>
+<p><strong>关键一步</strong>：把 f1 拆成两半——「位数不足的全靠批量算」+「位数相等的只沿一条链走」。位数不足的：<code>cnt[k] = m^k</code>（m 是可选数字个数），k = 1..len-1 全累加；等长的用 f2，只保留「前面和 num 完全一样」这一种状态，遇到 <code>i &lt; cur</code> 就直接加 <code>cnt[len-1]</code>，遇到 <code>i == cur</code> 才递归，<code>i &gt; cur</code> 直接断。</p>
+<pre><code>int ans = 0;
+for (int i = m, k = 1; k &lt; len; k++, i *= m) { ans += i; }   // 位数不足的
+return ans + f2(digits, cnt, num, offset, len);              // 等长的贴着走
+
+static int f2(...) {
+    if (len == 0) return 1;                    // num 自己
+    int cur = (num / offset) % 10;
+    int ans = 0;
+    for (int i : digits) {
+        if (i &lt; cur)       ans += cnt[len - 1];
+        else if (i == cur) ans += f2(...);
+        else               break;
     }
-}
-if ((status &amp; (1 &lt;&lt; first)) == 0) {               // 这一位取等 → 继续贴着走
-    ans += f(cnt, num, len - 1, offset / 10, status | (1 &lt;&lt; first));
 }</code></pre>
-<p>注意「取小」的分支<strong>不是递归</strong>，而是直接加 <code>cnt[len-1]</code>——因为前缀一旦比 <code>n</code> 小，后面的位只受「还剩几个数字可用」约束，而 <code>cnt</code> 已经把这个数算好了。如果 <code>first</code> 这个数字已经被用过，整条「贴着走」的链就断了，直接结束（这正是「互不相同」在剪枝）。</p>
-<h4>复杂度</h4>
-<p><code>cnt</code> 预处理 <code>O(len)</code>；<code>f</code> 每层最多循环 10 次，且只有一条递归链，<code>O(len * 10)</code>。空间 <code>O(len)</code>。<code>n &lt;= 2e9</code> 时 <code>len &lt;= 10</code>。</p>
-<h4>易错点</h4>
-<ul><li>最高位不能是 0，所以第二段是 <code>(first - 1) * cnt[len - 1]</code>，第三段的 <code>status</code> 初始值是 <code>1 &lt;&lt; first</code>（最高位已经用掉）。</li><li><code>cnt[0] = 1</code> 表示「前缀定了、后面没有了」就是 1 种（前缀本身），<code>f</code> 的 <code>len == 0</code> 也返回 1，两者必须一致。</li><li>10 位数（<code>n</code> 到 <code>2e9</code>）时 <code>cnt[9] = 9! = 362880</code>，<code>cnt</code> 数组要开到 <code>len</code>。</li><li>全 9 位以内互异数字总数是 5611770，<code>int</code> 绰绰有余；但「总数字个数」到 2e9，别拿 <code>int</code> 去存 <code>n</code> 的平方之类。</li></ul>
+<p><code>cnt[0] = 1</code> 和 f2 的 <code>len == 0 → 1</code> 必须是同一个含义（前缀定了、后面没了，算 1 种），两处对不上就少 1 或多 1。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>原题的 <code>num</code> 自己也要算进去，f2 里靠 <code>len == 0 → 1</code> 兜住。</li><li>不能有前导零：digits 里没有 <code>0</code>，所以位数不足的部分只能用「m^k」算，不能从 nums 里挑。</li><li><code>cnt[len-1]</code> 的下标：这一位确定了、剩 len-1 位自由，正好是 cnt[len-1]。</li><li><code>i &gt; cur</code> 必须 <code>break</code>（digits 升序），别 continue。</li><li>num 可以是 1e9，<code>offset</code> 用 int 够。</li></ul>
+<p><strong>自测</strong>：<code>digits = {1,3,5,7}, num = 100</code> → 20（1 位 4 个 + 2 位 16 个，3 位最小 111 已超）。<code>num = 1</code> → 1，<code>num = 9</code> → 4。<code>digits = {9}, num = 1e9</code> → 9（9, 99, …, 999999999）。</p>
+<p><strong>复杂度</strong>：位数不足部分 O(len)，链上每层 O(m) → O(m·len) 时间，O(len) 空间。</p>
 <hr>
-<h3 id="problem-code04_numberswithrepeateddigits">5. 至少有 1 位重复的数字个数（LeetCode 1012）</h3>
-<h4>题目</h4>
-<p>给定正整数 <code>n</code>，返回 <code>[1, n]</code> 内至少有 1 位重复数字的正整数个数。<code>1 &lt;= n &lt;= 1e9</code>（原题实际到 <code>2e9</code> 以内都可）。</p>
-<h4>思路：补集</h4>
-<p><code>[1, n]</code> 里的数只有两类且互斥：<strong>各位互不相同</strong>、<strong>至少有 1 位重复</strong>。所以</p>
-<pre><code>return n - countSpecialNumbers(n);</code></pre>
-<p><code>countSpecialNumbers</code> 与第 4 题<strong>逐行相同</strong>（原作者就是复制过去的），本集按原样保留成两个文件：两道题在 LeetCode 上是两个独立提交，各自要能单独编译，合并反而破坏「一 java 一 cpp」。</p>
-<h4>状态 / 转移 / 复杂度</h4>
-<p>与第 4 题完全一致，见上一节。补充一句直观检查：<code>special(n)</code> 随 <code>n</code> 单调不减、增长速度远小于 <code>n</code>，所以 <code>n - special(n)</code> 也是单调不减的，符合「重复数字越来越多」的直觉。</p>
-<h4>易错点</h4>
-<ul><li>别把 <code>n</code> 自己也漏掉/多算：<code>n</code> 若各位互异，它属于 <code>special</code>，则不属于 <code>dup</code>，<code>n - special</code> 自动处理正确（例如 <code>n = 1</code> 返回 0）。</li><li>两题的 <code>n</code> 上限不同（2376 是 <code>2e9</code>，1012 是 <code>1e9</code>），移植时别把一个的边界测试套到另一个上。</li><li><code>n - special</code> 用 <code>int</code> 就够：<code>special &lt;= 5611770</code>，差值不会负。</li></ul>
+<span id="problem-code03_countofintegers" aria-hidden="true"></span><h3 id="p3">三、统计整数数目（LeetCode 2719）</h3>
+<p><strong>关键观察</strong>：<code>[num1, num2]</code> 转成 <code>f(num2) - f(num1) + check(num1)</code>——f(x) 数的是「所有位数 ≤ len(x) 且数位和达标」的串，前导零把它自动扩展成了「0 ~ x 全体」。剩下就是 <code>f(i, sum, free)</code> 的标准三层：走到第 i 位、已累加 sum、是否已松绑。</p>
+<p><strong>关键一步</strong>：两条剪枝，没有它们记忆化等于白挂。一条向上：<code>sum &gt; max</code> 直接 0；一条向下：<code>sum + (len-i)*9 &lt; min</code> 也直接 0（后面全填 9 都追不上）。有了这两条，<code>dp[i][sum][free]</code> 的 sum 永远落在 <code>[0, max]</code>，所以 <code>build()</code> 清表也只清这一段。</p>
+<pre><code>static int f(int i, int sum, int free) {
+    if (sum &gt; max) return 0;
+    if (sum + (len - i) * 9 &lt; min) return 0;
+    if (i == len) return 1;
+    if (dp[i][sum][free] != -1) return dp[i][sum][free];
+    int cur = num[i] - '0', ans = 0;
+    if (free == 0) {
+        for (int pick = 0; pick &lt; cur; pick++) ans = (ans + f(i+1, sum+pick, 1)) % MOD;
+        ans = (ans + f(i+1, sum+cur, 0)) % MOD;
+    } else {
+        for (int pick = 0; pick &lt;= 9; pick++) ans = (ans + f(i+1, sum+pick, 1)) % MOD;
+    }
+    return dp[i][sum][free] = ans;
+}</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>换 <code>num</code> 之后必须重新 <code>build()</code>，否则上一轮的缓存串味（这是最容易漏的一句）。</li><li><code>min</code> / <code>max</code> 这两个全局变量会和 <code>std::min</code> / <code>std::max</code> 重名，函数里别再用 <code>min(...)</code>。</li><li>反正要减，先 <code>+ MOD</code> 再取模。</li><li><code>num1</code> 本身要单独 <code>check()</code> 加回来，不然 <code>[num1, num2]</code> 少一头。</li><li>0 这个数会被 f 算进「全前导零」那条路，但它同时出现在 f(num2) 和 f(num1) 里，相减就抵掉了，不用特判。</li></ul>
+<p><strong>自测</strong>：<code>num1 = &quot;1&quot;, num2 = &quot;12&quot;, min = 1, max = 8</code> → 11。<code>&quot;1&quot;,&quot;5&quot;,1,5</code> → 5。<code>&quot;1&quot;,&quot;1&quot;,1,1</code> → 1。<code>&quot;1&quot;,&quot;1000&quot;,1,9</code> → 220。</p>
+<p><strong>复杂度</strong>：状态 <code>len × max_sum × 2</code> ≤ 23×401×2，每状态 10 次转移 → 常数级；空间同阶。</p>
 <hr>
-<h3>C++ 移植要点</h3>
-<ol><li><strong>类内静态成员一律 <code>inline static</code>（C++17）</strong>。这是本集唯一踩到的真坑：<code>Code03</code> 最初写成 <code>static int min, max, len;</code>，能编译成 <code>.o</code>，但链接时报</li></ol>
-<p>   <code>undefined reference to 'Code03_CountOfIntegers::min'</code>（三个变量全中），加 <code>inline</code> 后通过。Java 的 <code>static</code> 字段自带定义，C++ 的类内声明不是定义。</p>
-<ol><li><strong><code>char[]</code> → <code>std::string</code></strong>。<code>num[i] - '0'</code> 写法不变；<code>num.length()</code> → <code>num.size()</code>（返回 <code>size_t</code>，赋给 <code>int</code> 时显式 <code>(int)</code> 转换，避免 <code>-Wall</code> 的收窄告警）。</li><li><strong><code>String[]</code> → <code>vector&lt;string&gt;</code></strong>，<code>Integer.valueOf(strs[i])</code> → <code>stoi(strs[i])</code>；<code>digits.length</code> → <code>(int)digits.size()</code>。</li><li><strong>成员名 <code>min</code> / <code>max</code> 会遮蔽 <code>std::min</code> / <code>std::max</code></strong>（因为文件里有 <code>using namespace std;</code>）。本集 <code>Code03</code> 的成员函数体内没有调用 <code>std::min/max</code>，所以安全；以后要改这个文件，得写 <code>::std::min</code> 或给成员改名。</li><li><strong>取模的中间量</strong>：<code>ans = (ans + f(...)) % MOD</code>，两项都 <code>&lt; 1e9+7</code>，和 <code>&lt; 2^31</code>，<code>int</code> 安全；<code>(first - 1) * cnt[len-1]</code> 这类乘法最大 <code>9 * 362880</code>，也安全。真正需要 <code>long long</code> 的是「<code>10^22</code> 这种数量级」，测试里用 <code>long long</code> 算 <code>10^22 mod p</code>。</li><li><strong>LeetCode 题也保留 <code>main</code></strong>：都放在 <code>#ifndef NO_MAIN</code> 里，<code>tests.cpp</code> 用 <code>#define NO_MAIN</code> 屏蔽，这样单文件可以 <code>./Code01</code> 直接跑样例，<code>tests.cpp</code> 又不会出现多个 <code>main</code>。</li><li><strong>无原版 bug</strong>：5 个 Java 文件的逻辑本身正确，本集没有改算法，只做了语言层的等价改写（<code>inline static</code>、容器、<code>int</code> 转换）。</li><li>递归深度最大 23（22 位数字 + 1），不必担心爆栈；<code>Code03</code> 的 <code>dp</code> 是 <code>int</code>，<code>74 KB</code>，可以放心做全局。</li></ol>
-<h3>正确性验证</h3>
-<p><code>tests.cpp</code> 实跑内容（结果 <code>all pass</code>，约 0.6 s）：</p>
-<table><thead><tr><th>题</th><th>检查</th></tr></thead><tbody><tr><td>Code01</td><td><code>n = 0..7</code> 与「枚举 <code>0..10^n-1</code> 逐个判重」暴力对拍（累计约 1.1e7 次枚举）；<code>n = 8</code> 用已知答案 2345851；<code>n = 10</code> 用 8877691 验证公式在乘到 1 时仍正确</td></tr><tr><td>Code02</td><td>5 组 <code>digits</code>（<code>{1}</code>、<code>{1,3,5,7}</code>、<code>{1,4,9}</code>、<code>{2,5,6,8}</code>、<code>{7,9}</code>）× <code>num = 1..2000</code> 与「逐数检查每一位是否属于集合」暴力对拍；13 个大 <code>num</code>（含 1e9、999999999、987654321）两个版本互相交叉；已知答案 <code>[1,3,5,7] &amp; 100 = 20</code>、<code>[1,4,9] &amp; 1e9 = 29523</code></td></tr><tr><td>Code03</td><td>300 组随机区间（长度 ≤ 2000，<code>min/max</code> 随机）× 逐数求数位和暴力对拍；单点区间命中/不命中；数字和 = 1 时 <code>[1,1000]</code> 应得 4（1,10,100,1000）；数字和 = 0 应为 0；<code>[1,9999]</code> 全区间应得 9999；<code>1..10^22-1</code> 全区间应得 <code>10^22-1 mod (1e9+7)</code>；<code>max_sum = 400</code> 上限；<code>min &gt; max</code> 返回 0；结果非负</td></tr><tr><td>Code04 (2376)</td><td><code>n = 1..30000</code> 增量暴力逐个对拍；<code>999999999</code> 用闭式 Σ(9·9·8···) = 5611770 验证；<code>1e9</code>、<code>2e9</code>、<code>INT_MAX</code> 边界不溢出、单调不降</td></tr><tr><td>Code04 (1012)</td><td>与 2376 的互补恒等式 <code>special + dup == n</code>（8 个 n）；两个文件里重复实现的 <code>countSpecialNumbers</code> 结果一致；小值 <code>n=1,11,100</code> 手工核对</td></tr></tbody></table>
-<p>边界说明：<code>Code03</code> 的 22 位、<code>max_sum = 400</code> 是题目允许的最大规模；<code>Code04</code> 的 <code>2e9</code>/<code>INT_MAX</code> 是「<code>int</code> 参数不溢出」的上限检查，都跑通了。</p>
-<h3>本集小结</h3>
-<ul><li>数位 dp 的骨架固定：<strong>贴边链 + 自由段批量算</strong>。<code>free</code> 是唯一必须带下去的状态，其余都是按题目加的（<code>fix</code> 前导零、<code>status</code> 用过的数字、<code>sum</code> 数位和）。</li><li>本集出现了三种「批量算」的手法，正好对应三种难度：</li></ul>
-<p>  1. <strong>纯计数</strong>（Code01）：按长度分类直接乘，连 dp 都不需要；</p>
-<p>  2. <strong>幂 / 排列数预处理</strong>（Code02 版本二、Code04）：<code>m^k</code> 与「从 9 个数字里取 i 个排列」，把自由段做成 <code>O(1)</code> 查表；</p>
-<p>  3. <strong>记忆化搜索</strong>（Code03）：约束是数位和这种「会累积的量」，只能用 <code>dp[i][sum][free]</code> 记。</p>
-<ul><li>两个「区间减」的套路要分清：Code03 是 <code>f(num2) - f(num1) + check(num1)</code>（因为 <code>f</code> 统计的是 <code>0..n</code>）；Code04/1012 是 <code>n - 补集</code>（补集更容易算）。</li><li>复杂度都很低（<code>len &lt;= 23</code>，常数 ≤ 10），真正容易错的是<strong>边界与端点</strong>：<code>n = 0</code>、最高位不能取 0、<code>first - 1</code>、<code>+MOD</code>、数组上界贴着题目约束。</li><li>下一集（085）把这些状态再加一维：约束从「单个数字」变成「相邻数字之间的关系」（windy 数、萌数、连续 1 等），批量算的部分也要往前两位看。</li></ul>
+<span id="problem-code04_countspecialintegers" aria-hidden="true"></span><h3 id="p4">四、完全没有重复的数字个数（LeetCode 2376）</h3>
+<p><strong>关键观察</strong>：要求和 357、902 一样，「位数少的」批量算，「等长的」贴一条链。多了个 <code>status</code> 位图（10 个数字），记哪些数字已经被用过——这是「每一位不同」这个约束唯一需要的额外状态。</p>
+<p><strong>关键一步</strong>：<code>cnt[i]</code> 的含义要抠准：<strong>前缀非空、一共 len 位、还剩 i 位没定</strong>，可填的数字从 <code>10 - (len - i)</code> 起连乘。所以 len = 4 时 <code>cnt[3] = 9*8*7</code>、<code>cnt[1] = 7</code>、<code>cnt[0] = 1</code>。等长部分最高位单独处理：<code>first - 1</code> 是因为首位不能取 0，<code>1 &lt;&lt; first</code> 是最高位已占用。</p>
+<pre><code>vector&lt;int&gt; cnt(len); cnt[0] = 1;
+for (int i = 1, k = 10 - len + 1; i &lt; len; i++, k++) cnt[i] = cnt[i-1] * k;
+int ans = 0;
+if (len &gt;= 2) { ans = 9; for (int i = 2, a = 9, b = 9; i &lt; len; i++, b--) { a *= b; ans += a; } }
+int first = n / offset;
+ans += (first - 1) * cnt[len - 1];              // 最高位取 1..first-1
+ans += f(cnt, n, len - 1, offset / 10, 1 &lt;&lt; first);   // 最高位取 first，继续贴</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>最高位那段是 <code>first - 1</code>，写成 <code>first</code> 就把 0 开头的数算进来了。</li><li><code>cnt</code> 的下标从 <code>len-1</code> 起，<code>cnt[len]</code> 不参与计算。</li><li>f 里 <code>len == 0</code> 返回 1 代表 n 自己；n 的各位不同它才该被加，靠链上「status 已占用就断」自动保证。</li><li>位图用 <code>1 &lt;&lt; cur</code>，cur ≤ 9，int 够；别写成 <code>1 &lt;&lt; status</code>。</li><li>1012 是它的补集：<code>n - countSpecialNumbers(n)</code>，实现文件里那份复制逻辑就是为了单独提交。</li></ul>
+<p><strong>自测</strong>：n = 1 → 1，n = 9 → 9，n = 10 → 10，n = 20 → 19（排除 11），n = 999999999 → 5611770。补集版：n = 1 → 0，n = 11 → 1，n = 100 → 10（11~99 九个 + 100）。</p>
+<p><strong>复杂度</strong>：链长 len ≤ 10，每层最多 10 个分支、状态含 2^10 位图 → 时间 O(len × 2^10)，空间 O(len × 2^10)（本实现是纯递归，没挂缓存，常数极小）。</p>
+<hr>
+<span id="problem-code04_numberswithrepeateddigits" aria-hidden="true"></span><h3 id="p5">五、至少有 1 位重复的数字（LeetCode 1012）</h3>
+<p><strong>关键观察</strong>：正面数「至少一位重复」要追「重复是从哪一位开始出现的」，多出一大堆没用的状态；它的补集恰恰是上一题的「每一位都不同」。所以 <code>答案 = n - countSpecialNumbers(n)</code>，一行都不新想。</p>
+<p><strong>关键一步</strong>：原 Java 就是在 LeetCode 提交时把上一题的实现整段复制过来、返回值改成 <code>n - 结果</code>。本仓库保留了这个形态：<a href="../cpp/class084/Code04_NumbersWithRepeatedDigits.cpp">Code04_NumbersWithRepeatedDigits.cpp</a> 里是同一份 <code>cnt</code> / <code>first</code> / <code>f</code> 的复制，只换了最后一行。</p>
+<pre><code>int numbersWithRepeatedDigits(int n) {
+    return n - countSpecialNumbers(n);      // 补集，其余逻辑原样复制
+}</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>区间是 <code>[1, n]</code>，不含 0；<code>countSpecialNumbers</code> 数的就是 1~n，别把 0 当成一位数加进去。</li><li>n = 1 时答案是 0（单个数字不会重复），别指望代码抛异常。</li><li>因为 <code>countSpecialNumbers(n) ≤ n</code>，减法不会为负，不用 <code>+MOD</code>。</li><li>两份逻辑必须是同一份——改其中一份忘了另一份，两个题就对不上了。</li><li>提交 LeetCode 1012 时类名要改 <code>Solution</code>，方法名是 <code>numDupDigitsAtMostN</code>（本仓库保留原名便于对拍）。</li></ul>
+<p><strong>自测</strong>：n = 100 → 10（11~99 九个 + 100 里的两个 0），n = 11 → 1，n = 1 → 0。</p>
+<p><strong>复杂度</strong>：同上一题，O(len × 2^10)。</p>
+<hr>
+<h3>Java 与 C++ 的差异（只列会影响写错的）</h3>
+<table><thead><tr><th>点</th><th>说明</th></tr></thead><tbody><tr><td>全局静态变量</td><td>原 Java 的 <code>static int min, max, len;</code> 在 C++ 里必须写 <code>inline static</code>（C++17），否则多处引用报 undefined reference</td></tr><tr><td>字符串按下标取字符</td><td>Java <code>num.charAt(i) - '0'</code> ↔ C++ <code>num[i] - '0'</code>，<code>string</code> 别混成 <code>char[]</code></td></tr><tr><td>变量名遮蔽</td><td><code>min</code> / <code>max</code> 当变量名会挡住 <code>std::min</code> / <code>std::max</code>，本文件里没调用所以编译过</td></tr><tr><td>位图</td><td>两边都是 int + <code>1 &lt;&lt; i</code>；Java 的 <code>1 &lt;&lt; 31</code> 是负数，C++ 里同样别越界</td></tr><tr><td>main</td><td>原 Java 没有 main，C++ 版加了 <code>#ifndef NO_MAIN</code> 包住的 main，提交 LeetCode 时用 <code>-DNO_MAIN</code> 或删掉</td></tr></tbody></table>
+<details>
+<summary>编译、自测与验证记录（点开）</summary>
+<ul><li>编译：五个实现文件 + <code>tests.cpp</code> 逐个 <code>g++ -std=c++17 -O2 -Wall</code>，全部 0 error、0 warning。</li><li>main 本次实跑输出：</li></ul>
+<p>  - Code01：<code>0,1,2,3,8</code> → <code>1 / 10 / 91 / 739 / 2345851</code>。</p>
+<p>  - Code02：<code>{1,3,5,7}, 100</code> → <code>20</code>；<code>num=1</code> → <code>1</code>；<code>num=9</code> → <code>4</code>；<code>{9}, 1e9</code> → <code>9</code>。</p>
+<p>  - Code03：<code>&quot;1&quot;,&quot;12&quot;,1,8</code> → <code>11</code>；<code>&quot;1&quot;,&quot;5&quot;,1,5</code> → <code>5</code>；<code>&quot;1&quot;,&quot;1&quot;,1,1</code> → <code>1</code>；<code>&quot;1&quot;,&quot;1000&quot;,1,9</code> → <code>220</code>。</p>
+<p>  - Code04（2376）：<code>1 / 9 / 10 / 20 / 999999999</code> → <code>1 / 9 / 10 / 19 / 5611770</code>。</p>
+<p>  - Code04（1012）：<code>100 / 11 / 1</code> → <code>10 / 1 / 0</code>。</p>
+<ul><li><code>tests.cpp</code> 本次实跑：<code>all pass</code>（小数据穷举对数位 dp 的每个状态，含 1e9 量级边界）。</li><li>待核实：无。LC 2719 的 <code>max_sum ≤ 400</code>、LC 2376 的 <code>n ≤ 1e9</code>（10 位）都按题面复核过，数组开够了。</li></ul>
+</details>
 </div></div></body></html>

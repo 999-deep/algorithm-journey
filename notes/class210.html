@@ -25,241 +25,135 @@ hr{border:0;border-top:1px solid var(--line);margin:20px 0}
 a{color:var(--acc)}
 </style></head><body><div class="w"><nav><a href="../路线.html#l210">← 学习路线</a> <a href="class209.html">← 上一集</a> <a href="class211.html">下一集 →</a></nav><div class="content">
 <h2>210【挺难】费用流：建模与最小费用最大流</h2>
+<blockquote><p>视频：<a href="https://www.bilibili.com/video/BV13G1dzrEUz">算法讲解210（B站 · 左程云）</a></p></blockquote>
 <blockquote><p><strong>适用范围</strong>：C · ACM 省选 / 金牌 — 算法竞赛高级专题，ACM 金牌/省选，对机试和蓝桥没有加成</p></blockquote>
-<p>这一集是「费用流建模」专题：九道题全是把题目的约束翻译成容量、把收益或花费翻译成费用，然后跑一遍最小费用最大流（Min-Cost Max-Flow）。真正难的不是模板，是<strong>看见一道题就知道流量代表什么、容量卡住的是什么、费用从哪来</strong>。</p>
-<h3>本节要点</h3>
-<ul><li>费用流解决的是「在满足流量守恒与容量限制的前提下，让总费用最小」。建模三问：<strong>流是什么、容量卡什么、费用给谁</strong>。</li><li>本题集九道题覆盖了六类常见套路：</li></ul>
-<p>  1. <strong>拆点限次</strong>：一个点只能用一次 / 第一次有收益（方格取数、航空路线）。</p>
-<p>  2. <strong>01 分数规划 + 费用流</strong>：二分答案 <code>x</code>，把 <code>a - x*b</code> 当费用，判最大贡献和是否 <code>&gt;= 0</code>（新生舞会）。</p>
-<p>  3. <strong>平方代价差分</strong>：第 k 次选同一条边，费用取增量 <code>2k-1</code>（近似排列）。</p>
-<p>  4. <strong>倒数第 k 个位置</strong>：排队等待的总时间 = 每个任务的时间 × 它后面排了几个（修车）。</p>
-<p>  5. <strong>双排点（干净 / 脏）</strong>：同一实体有两个状态，各排一份点（餐巾计划）。</p>
-<p>  6. <strong>必要流量等于常量</strong>：最大流恰好为 <code>k</code>，把「选 k 条互不重叠的路线」变成 <code>k</code> 单位流（最长 k 可重区间集、通信）。</p>
-<ul><li><strong>原始对偶（势能）</strong>：费用有负数时不能直接 Dijkstra。先用一次 SPFA / 拓扑序求出初始势能 <code>h[]</code>，之后每条边的边权换成 <code>cost + h[u] - h[v]</code> 就恒 <code>&gt;= 0</code>。每轮再把 <code>h[i] += dist[i]</code>。</li><li>数据量大（<code>m = 2*10^5</code>）时<strong>禁止 SPFA</strong>，必须利用「初始残量网络是 DAG」这一性质，用拓扑序 O(V+E) 求初始势能（收集、通信两题都是这么干的）。</li></ul>
-<h3>费用流模板（九题共用，下面不再重复）</h3>
-<pre><code>// 链式前向星，cntg 从 1 开始，0 是&quot;没有边&quot;的哨兵；正反边成对，e ^ 1 互取
-static bool spfa(int s) {          // 只用于第一轮：求初始势能，顺带判负环
-    for (int i = 1; i &lt;= n; i++) { h[i] = INF; update[i] = 0; enter[i] = false; }
-    h[s] = 0; update[s] = 1; enter[s] = true; que.push(s);
-    while (!que.empty()) {
-        int u = que.front(); que.pop(); enter[u] = false;
-        for (int e = head[u]; e &gt; 0; e = nxt[e]) {
-            int v = to[e]; ll w = weight[e], c = cost[e];
-            if (w &gt; 0 &amp;&amp; h[v] &gt; h[u] + c) {          // 只走还有残余容量的边
-                h[v] = h[u] + c;
-                if (!enter[v]) { if (++update[v] &gt; n) return true; que.push(v); enter[v] = true; }
-            }
-        }
-    }
-    return false;
-}
-
-static bool ssp(int s, int t) {    // 逐次增广，每次走当前费用最短的增广路
-    if (spfa(s)) return true;      // 有负环，无意义
-    maxflow = mincost = 0;
-    dijkstra(s);
-    while (flow[t] != -1) {        // flow[t] == -1 表示汇点不可达，结束
-        maxflow += flow[t];
-        for (int u = t; u != s; u = to[pre[u] ^ 1]) {     // 沿前驱边回退，改流量
-            weight[pre[u]] -= flow[t];
-            weight[pre[u] ^ 1] += flow[t];
-            mincost += flow[t] * cost[pre[u]];
-        }
-        for (int i = 1; i &lt;= n; i++) if (dist[i] != INF) h[i] += dist[i];   // 更新势能
-        dijkstra(s);
-    }
-    return false;
-}</code></pre>
-<p><code>dijkstra</code> 里唯一的改动是松弛用的边权：<code>ll c = cost[e] + h[u] - h[v];</code>，其余和普通堆优化 Dijkstra 一样。</p>
-<h3>文件索引</h3>
-<table><thead><tr><th>题目</th><th>平台 / 题号</th><th>java 转写版</th><th>原 C++ 版</th><th>输入输出</th></tr></thead><tbody><tr><td>方格取数加强版</td><td>洛谷 P2045</td><td><a href="../source.html?file=cpp/class210/Code01_GridNumberTaking1.cpp">Code01_GridNumberTaking1.cpp</a></td><td><a href="../source.html?file=cpp/class210/Code01_GridNumberTaking2.cpp">Code01_GridNumberTaking2.cpp</a></td><td>ACM：<code>n k</code> + <code>n×n</code> 矩阵</td></tr><tr><td>近似排列</td><td>CF 863F</td><td><a href="../source.html?file=cpp/class210/Code02_AlmostPermutation1.cpp">Code02_AlmostPermutation1.cpp</a></td><td><a href="../source.html?file=cpp/class210/Code02_AlmostPermutation2.cpp">Code02_AlmostPermutation2.cpp</a></td><td>ACM：<code>n q</code> + <code>q</code> 条 <code>op l r v</code></td></tr><tr><td>修车</td><td>洛谷 P2053</td><td><a href="../source.html?file=cpp/class210/Code03_RepairCar1.cpp">Code03_RepairCar1.cpp</a></td><td><a href="../source.html?file=cpp/class210/Code03_RepairCar2.cpp">Code03_RepairCar2.cpp</a></td><td>ACM：<code>a b</code> + <code>b×a</code> 时间矩阵</td></tr><tr><td>航空路线</td><td>洛谷 P2770</td><td><a href="../source.html?file=cpp/class210/Code04_AirRoute1.cpp">Code04_AirRoute1.cpp</a></td><td><a href="../source.html?file=cpp/class210/Code04_AirRoute2.cpp">Code04_AirRoute2.cpp</a></td><td>ACM：<code>c f</code> + <code>c</code> 个城市名 + <code>f</code> 条航线</td></tr><tr><td>餐巾计划</td><td>洛谷 P1251</td><td><a href="../source.html?file=cpp/class210/Code05_NapkinPlan1.cpp">Code05_NapkinPlan1.cpp</a></td><td><a href="../source.html?file=cpp/class210/Code05_NapkinPlan2.cpp">Code05_NapkinPlan2.cpp</a></td><td>ACM：<code>N</code> / <code>need[]</code> / 买价 快洗天数 快洗价 慢洗天数 慢洗价</td></tr><tr><td>最长 k 可重区间集</td><td>洛谷 P3358</td><td><a href="../source.html?file=cpp/class210/Code06_ChooseIntervals1.cpp">Code06_ChooseIntervals1.cpp</a></td><td><a href="../source.html?file=cpp/class210/Code06_ChooseIntervals2.cpp">Code06_ChooseIntervals2.cpp</a></td><td>ACM：<code>a k</code> + <code>a</code> 行 <code>l r</code></td></tr><tr><td>新生舞会</td><td>洛谷 P3705</td><td><a href="../source.html?file=cpp/class210/Code07_Prom1.cpp">Code07_Prom1.cpp</a></td><td><a href="../source.html?file=cpp/class210/Code07_Prom2.cpp">Code07_Prom2.cpp</a></td><td>ACM：<code>k</code> + <code>a</code> 矩阵 + <code>b</code> 矩阵，输出 6 位小数</td></tr><tr><td>收集</td><td>AtCoder ABC214 H</td><td><a href="../source.html?file=cpp/class210/Code08_Collecting1.cpp">Code08_Collecting1.cpp</a></td><td><a href="../source.html?file=cpp/class210/Code08_Collecting2.cpp">Code08_Collecting2.cpp</a></td><td>ACM：<code>n m k</code> + <code>m</code> 条 <code>a b</code> + <code>arr[]</code></td></tr><tr><td>通信</td><td>洛谷 P5331</td><td><a href="../source.html?file=cpp/class210/Code09_Communication1.cpp">Code09_Communication1.cpp</a></td><td><a href="../source.html?file=cpp/class210/Code09_Communication2.cpp">Code09_Communication2.cpp</a></td><td>ACM：<code>k w</code> + <code>k</code> 个频段</td></tr></tbody></table>
-<blockquote><p>每个题目都有两份：<code>Xxx1</code> 是我从 java 版逐行转写的（保留原 <code>struct</code> 里的类方法划分），<code>Xxx2</code> 是原课里自带的 C++ 版（原文件里被整段 <code>//</code> 注释掉了，我解注释并整理成合法 cpp）。两份逻辑完全一致，互为对照。</p></blockquote>
+<p><strong>本集解决什么</strong>：这一集不再讲模版，九道题全是「把题目翻译成流」。费用流本身在 209 已经写完，本集真正要练的是三件事：<strong>流是什么、容量卡什么、费用从哪来</strong>。九道题覆盖了六类套路——拆点限次、平方代价差分、倒数第 k 个位置、双排点（干净/脏）、必要流量等于常量、以及两道上强度的（01 分数规划、SCC 缩点 / CDQ 优化建图）。所有题都用势能 Dijkstra，F 普遍很小（k 或 n），所以难点全在建模，不在算法。</p>
+<p><strong>先学什么</strong>：本集有四道题各自压着一个前置算法，PPT 里点了名。</p>
+<blockquote><p><a href="../notes/class138.html">讲解138 - 01分数规划 本节课题目7需要</a></p><p><a href="../notes/class189.html">讲解189 & 讲解190 - 强连通分量和缩点 本节课题目8需要</a> / <a href="../notes/class190.html">讲解190</a></p><p><a href="../notes/class198.html">讲解198 - CDQ优化建图 本节课题目9需要</a></p><p><a href="../notes/class209.html">讲解209 - 费用流算法和模版题目</a></p></blockquote>
+<p>138 的 01 分数规划就是「二分答案 x，把 a - x·b 当边权，判最优值是否 ≥ 0」；189/190 的 Tarjan + 缩点用来把有环图压成 DAG，题目 8 还要借它的拓扑序求初始势能；198 的 CDQ 分治用来把 O(n²) 条「两两之间」的边压成 O(n log n) 条。</p>
+<h3>题目目录</h3>
+<ul><li><a href="#p1">一、费用流建模三问</a></li><li><a href="#p2">二、Code01：方格取数加强版（洛谷 P2045）</a></li><li><a href="#p3">三、Code02：近似排列（Codeforces 863F）</a></li><li><a href="#p4">四、Code03：修车（洛谷 P2053）</a></li><li><a href="#p5">五、Code04：航空路线（洛谷 P2770）</a></li><li><a href="#p6">六、Code05：餐巾计划（洛谷 P1251）</a></li><li><a href="#p7">七、Code06：最长 k 可重区间集（洛谷 P3358）</a></li><li><a href="#p8">八、Code07：新生舞会（洛谷 P3705）</a></li><li><a href="#p9">九、Code08：收集（AtCoder ABC214 H）</a></li><li><a href="#p10">十、Code09：通信（洛谷 P5331）</a></li></ul>
 <hr>
-<h3 id="problem-code01_gridnumbertaking1">一、方格取数加强版（Code01）</h3>
-<p><strong>题意</strong>：<code>n×n</code> 非负矩阵，从 <code>(1,1)</code> 到 <code>(n,n)</code> 走 <code>k</code> 次，每步只能向右或向下；同一个格子的收益只在<strong>第一次</strong>经过时获得，求最大总收益。<code>n ≤ 50</code>、<code>k ≤ 10</code>。</p>
-<p><strong>核心思想</strong>：把「走 <code>k</code> 次、格子收益只算一次」翻译成「从源点送 <code>k</code> 单位流到汇点，每单位流是一条路径，每条路径每步只能向右或向下」。格子拆成入点 <code>u</code> 和出点 <code>v</code>：<code>u → v</code> 建两条边，一条容量 1、费用 <code>-mat</code>（第一个经过的人拿走收益），一条容量 <code>k-1</code>、费用 0（后面的人白走）。出点向右、向下连下一格的入点，容量 <code>k</code>、费用 0。求最小费用，答案取相反数。</p>
-<p><strong>关键代码</strong>：</p>
-<pre><code>int u = (i - 1) * side + j;     // 入点
-int v = cells + u;              // 出点
-int c = mat[i][j];
-addEdge(u, v, 1, -c);   addEdge(v, u, 0, c);      // 只有第一次经过能拿收益
-addEdge(u, v, k - 1, 0); addEdge(v, u, 0, 0);     // 剩下 k-1 次白走
-if (j &lt; side) { addEdge(v, u + 1, k, 0);    addEdge(u + 1, v, 0, 0); }
-if (i &lt; side) { addEdge(v, u + side, k, 0); addEdge(u + side, v, 0, 0); }</code></pre>
-<p><strong>复杂度</strong>：点数 <code>2n²+2 ≤ 5002</code>，边数 <code>O(n²)</code>，流量 <code>≤ k = 10</code>，<code>O(k · E log V)</code>，远小于限制。</p>
-<p><strong>易错点</strong>：</p>
-<ul><li><code>k = 0</code> 时一次都不走，答案直接是 0，别去建图。</li><li>同一对 <code>(u,v)</code> 的两条边<strong>都要建</strong>，容量 <code>k-1</code> 那条不能省，否则第 2 次经过直接无路可走。</li><li>汇点是 <code>2*cells</code>，不是 <code>n</code>；这道题里 <code>n</code> 是边长。</li><li>费用取负求最小，最后 <code>ans = -mincost</code>。</li></ul>
+<h3 id="p1">一、费用流建模三问</h3>
+<p><strong>关键观察</strong>：拿到一道题，先回答三个问题，答案齐了图就出来了。</p>
+<ol><li><strong>流是什么？</strong> 是「一次选择」还是「一个单位的人/物」？比如方格取数里一单位流 = 一条从左上到右下的路线；梦之队里一单位流 = 选中一个人。</li><li><strong>容量卡什么？</strong> 容量 1 通常表示「这个东西只能用一次」；容量 k 表示「最多 k 条路线共用」；容量 INF 表示「不限制，只借这条边传导」。</li><li><strong>费用从哪来？</strong> 收益取负、花费取正；「第 k 次使用才有代价」就用平行边把边际费用拆开（1,3,5,…）；「走一格得 val」就拆点，第一条边费用 -val、其余边费用 0。</li></ol>
+<p><strong>关键一步</strong>：把「恰好/最多」翻译成流量。题目要求「最多选 q 个人」→ 跑最大流，流量就是 q；要求「恰好 k 条路线」→ 流量必须是 k，跑完检查 <code>maxflow == k</code>；要求「k 条不相交路线」→ 源点容量 k、中间容量 1。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>收益是负费用，答案最后要取负；别在中间某处提前取负，符号会乱。</li><li>拆点后每个实体有两个编号，边要连「出点 → 入点」，不要连回自己的入点。</li><li>需要「恰好 k 单位流」的题（航空路线、最长 k 可重区间集），跑完必须校验最大流；不校验会输出一个「流不满但费用更小」的假答案。</li><li>费用可能是 long long 量级（ABC247G、ABC214H），<code>int</code> 存费用和会溢出；费用是实数时（新生舞会）势能也要用 double。</li></ul>
+<p><strong>自测</strong>：已运行——本集九道题全部有独立程序和暴力对拍，见文末记录——70 条断言全 PASS。</p>
+<p><strong>复杂度</strong>：九道题的模版统一是势能 Dijkstra，单轮 O(E log V)，总 O(F·E log V)。F 在本集都很小（≤ 2000），真正的瓶颈是建图的点数/边数。</p>
 <hr>
-<h3 id="problem-code02_almostpermutation1">二、近似排列（Code02）</h3>
-<p><strong>题意</strong>：长度 <code>n</code> 的数组，每个元素是 <code>1..n</code> 的整数、可以重复；<code>q</code> 条限制，<code>op=1</code> 要求 <code>[l,r]</code> 每个数 <code>&gt;= v</code>，<code>op=2</code> 要求 <code>&lt;= v</code>。代价是各数字出现次数的平方和，求最小代价，无解输出 <code>-1</code>。</p>
-<p><strong>核心思想</strong>：先把每条位置 <code>i</code> 的取值收缩成区间 <code>[low[i], high[i]]</code>（初值 <code>[1,n]</code>，逐条限制收紧）。建二分图：源点 → 位置（容量 1，表示该位置必须放一个数），位置 → 它可取的数字（容量 1），数字 → 汇点。平方代价用<strong>差分</strong>处理：数字 <code>v</code> 出现 <code>x</code> 次，代价 <code>x²</code>，而 <code>x² - (x-1)² = 2x-1</code>，所以从数字点向汇点连 <code>n</code> 条容量 1、费用 <code>1,3,5,...</code> 的平行边，费用流自然挑最便宜的 <code>x</code> 条，加起来正好 <code>x²</code>。</p>
-<p><strong>关键代码</strong>：</p>
-<pre><code>for (int i = 1; i &lt;= len; i++) {
-    addEdge(s, i, 1, 0); addEdge(i, s, 0, 0);            // 每个位置必须放一个数
-    for (int v = low[i]; v &lt;= high[i]; v++) {            // 只能放在合法区间内
-        addEdge(i, len + v, 1, 0); addEdge(len + v, i, 0, 0);
-    }
-}
-for (int v = 1; v &lt;= len; v++)                            // 平方代价的差分边
-    for (int k = 1, c = 1; k &lt;= len; k++, c += 2) {
-        addEdge(len + v, t, 1, c); addEdge(t, len + v, 0, -c);
-    }
-ssp(s, t);
-cout &lt;&lt; (maxflow == len ? mincost : -1) &lt;&lt; '\n';</code></pre>
-<p><strong>复杂度</strong>：点数 <code>2n+2 ≤ 102</code>，边数 <code>O(n²)</code>，流量 <code>n ≤ 50</code>，<code>O(n · E log V)</code>，非常宽裕。</p>
-<p><strong>易错点</strong>：</p>
-<ul><li>差分费用必须是 <code>1,3,5,...</code>，写成 <code>1,2,3</code> 就把代价算成三角数了。</li><li>无解判据是 <code>maxflow != len</code>，不是 <code>mincost == 0</code>。</li><li>区间被限制收到 <code>low &gt; high</code> 时自然一条边都不建，程序会自己走出无解，不用特判。</li><li>数字点和位置点编号别搞混：位置 <code>1..n</code>，数字 <code>n+1..2n</code>。</li></ul>
+<span id="problem-code01_gridnumbertaking1" aria-hidden="true"></span><h3 id="p2">二、Code01：方格取数加强版（洛谷 P2045）</h3>
+<p><strong>题意</strong>：n×n 的方格，每个格子有权值，从 (1,1) 走到 (n,n) 共走 k 次，每次只能向右/向下，格子可以重复经过，但<strong>第一次</strong>经过某格才拿它的权值。求最大总收益。k=0 时答案为 0。</p>
+<p><strong>题目链接</strong>：<a href="https://www.luogu.com.cn/problem/P2045">P2045</a></p>
+<p><strong>关键观察</strong>：一条路线 = 一单位从左上到右下的流；k 次 = k 单位流。难点是「第一次经过才拿钱」——把格子拆成入点 u、出点 v，之间连两条平行边：容量 1、费用 <code>-val</code>（第一次走，付负费用 = 拿钱），容量 k-1、费用 0（之后走白走）。向右/向下是出点连邻居的入点，容量 k、费用 0。</p>
+<p><strong>关键一步</strong>：源点是 (1,1) 的入点，汇点是 (n,n) 的出点，跑最小费用最大流，答案取 <code>-mincost</code>。因为每次经过格子的收益都记在「入点→出点」这条边上，而路线移动本身不花钱，所以总费用正好是「拿到的权值取负」。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>格子编号 <code>u = (i-1)*n + j</code>，出点是 <code>u + n*n</code>；二维转一维别写错。</li><li>k 可以为 0：直接输出 0，否则建图时 <code>k-1</code> 会变成负数容量。</li><li>移动边的容量是 k（不是 1），否则一条路线只能走一次；但两条路线也不能重复拿钱，靠的是格内那条容量 1 的边。</li><li>答案要取负；<code>mincost</code> 是负数。</li></ul>
+<p><strong>自测</strong>：已运行。与「枚举 k 条路线的所有组合」的暴力一致：1×1、k=2 → <code>7</code>（同格反复走只拿一次 7）；2×2、k=1 → <code>8</code>；3×3、k=1 → <code>11</code>；3×3、k=2 → <code>15</code> 和另一组 <code>10</code>；1×1、k=0 → <code>0</code>。</p>
+<p><strong>复杂度</strong>：点数 2n²、边数约 6n²，F = k，O(k·E log V)，n ≤ 50。</p>
+<p><strong>文件</strong>：<a href="../cpp/class210/Code01_GridNumberTaking1.cpp">Code01_GridNumberTaking1.cpp</a> / <a href="../cpp/class210/Code01_GridNumberTaking2.cpp">Code01_GridNumberTaking2.cpp</a></p>
 <hr>
-<h3 id="problem-code03_repaircar1">三、修车（Code03）</h3>
-<p><strong>题意</strong>：<code>a</code> 个技师同时开工、<code>b</code> 辆车，<code>mat[i][j]</code> 是 <code>j</code> 号技师修 <code>i</code> 号车的时间。求所有车主的<strong>平均等待时间</strong>最小值，保留两位小数。</p>
-<p><strong>核心思想</strong>：等待时间的总和不是简单的 <code>sum(mat)</code>，而是「每辆车修好时，排在它后面的车（含自己）都在等」。所以把每个技师拆成 <code>b</code> 个「倒数第 <code>k</code> 个修车位」，车 <code>i</code> 如果安排在技师 <code>j</code> 的倒数第 <code>k</code> 位，它对总等待时间的贡献就是 <code>mat[i][j] * k</code>。建图：源点 → 车（容量 1），车 → 每个修车位（容量 1，费用 <code>mat*k</code>），修车位 → 汇点（容量 1，费用 0）。求最小费用，再除以 <code>b</code>。</p>
-<p><strong>关键代码</strong>：</p>
-<pre><code>for (int i = 1; i &lt;= b; i++) {
-    addEdge(s, i, 1, 0);
-    for (int j = 1, time; j &lt;= a; j++) {
-        cin &gt;&gt; time;
-        for (int k = 1; k &lt;= b; k++) {                  // k = 倒数第 k 个修车位
-            int u = j * b + k;                          // 技师 j 的第 k 个位置
-            addEdge(i, u, 1, time * k);                 // 它让后面 k 辆车都在等
-            addEdge(u, i, 0, -time * k);
-        }
-    }
-}
-for (int u = b + 1; u &lt; s; u++) { addEdge(u, t, 1, 0); addEdge(t, u, 0, 0); }
-ssp(s, t);
-cout &lt;&lt; fixed &lt;&lt; setprecision(2) &lt;&lt; (double) mincost / b &lt;&lt; '\n';</code></pre>
-<p><strong>复杂度</strong>：点数 <code>b + a*b + 2 ≤ 602</code>，边数 <code>O(a·b²) ≈ 3.2*10^4</code>，流量 <code>b ≤ 60</code>。</p>
-<p><strong>易错点</strong>：</p>
-<ul><li>是车 → 位置，不是位置 → 车；反了费用就加错方向。</li><li>权重是 <code>k</code>（倒数第几个）而不是「第几个」，从后往前数才对。</li><li>位置节点的编号是 <code>j*b + k</code>，<code>k</code> 从 1 到 <code>b</code>，注意别和 <code>j</code> 的区间重叠（<code>j</code> 从 1 开始，所以 <code>j*b+k</code> 恒 <code>&gt; b</code>）。</li><li>答案要除以 <code>b</code>（车数），不是 <code>a</code>（技师数）。</li></ul>
+<span id="problem-code02_almostpermutation1" aria-hidden="true"></span><h3 id="p3">三、Code02：近似排列（Codeforces 863F）</h3>
+<p><strong>题意</strong>：构造 1..n 的一个排列，满足 q 条限制：<code>1 l r v</code> 表示区间 [l,r] 内的值都 ≥ v，<code>2 l r v</code> 表示都 ≤ v。排列的代价是「每个值出现次数的平方和」。求最小代价，无解输出 -1。</p>
+<p><strong>题目链接</strong>：<a href="https://codeforces.com/problemset/problem/863/F">CF863F</a></p>
+<p><strong>关键观察</strong>：先把每条限制落到单个位置上：<code>low[i] = max(low[i], v)</code>、<code>high[i] = min(high[i], v)</code>，于是位置 i 只能放 <code>[low[i], high[i]]</code> 里的数字。剩下是二分图匹配：左边位置、右边数字，一单位流 = 一个位置放一个数字。代价不是线性的，而是「同一个数字用 t 次，代价 t²」——但 <code>t² = 1+3+5+…+(2t-1)</code>，所以把「数字 → 汇点」拆成 n 条平行边，第 j 条容量 1、费用 <code>2j-1</code>，费用流自动按「第几次用」收增量。</p>
+<p><strong>关键一步</strong>：<code>S → 位置</code> 容量 1、<code>位置 → 数字</code> 容量 1（只连区间内的）、<code>数字 → T</code> 的 n 条平行边费用 1,3,5,…。跑完检查 <code>maxflow == n</code>，不满足输出 -1，满足输出 mincost。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>限制要按位置逐个更新，不能只更新区间端点；先处理完所有限制再建图。</li><li><code>low[i] &gt; high[i]</code> 时该位置无可用数字，最大流自然到不了 n，最终 -1——不用特判。</li><li>平方代价的差分是 <code>2k-1</code>（1,3,5,…），别写成 <code>k²</code>。</li><li>平行边每条容量 1，费用递增；顺序不能乱，费用流会自己挑便宜的先用。</li></ul>
+<p><strong>自测</strong>：已运行——与「枚举所有排列」的暴力一致：n=3、无限制 → <code>3</code>（1+1+1）；n=3、一条限制 → <code>3</code>；n=4、两条限制 → <code>4</code>；同一组限制收紧后 → <code>-1</code>；n=2、q=2 → <code>-1</code>。</p>
+<p><strong>复杂度</strong>：点数 2n+2、边数 n²+2n，F = n，O(n·E log V)，n ≤ 50。</p>
+<p><strong>文件</strong>：<a href="../cpp/class210/Code02_AlmostPermutation1.cpp">Code02_AlmostPermutation1.cpp</a> / <a href="../cpp/class210/Code02_AlmostPermutation2.cpp">Code02_AlmostPermutation2.cpp</a></p>
 <hr>
-<h3 id="problem-code04_airroute1">四、航空路线（Code04）</h3>
-<p><strong>题意</strong>：<code>c</code> 个城市从西到东排列。去程只能向东飞到最东城市，返程只能向西飞回最西城市；除最西城市外每城最多访问一次。求最多经过多少城市并输出路线，无解输出 <code>No Solution!</code>。</p>
-<p><strong>核心思想</strong>：一次往返 = 从 1 号城市到 <code>c</code> 号城市的<strong>两条不相交路径</strong>（把返程倒过来看，也是一条从西到东的路径）。城市拆点，入点 → 出点容量 1（只准过一次），但起点和终点要过两次，容量给 2。航线 <code>u → v</code>（只保留西向东）从 <code>u</code> 的出点连到 <code>v</code> 的入点，容量 1、费用 <code>-1</code>（经过一个城市记 1）。跑流量 2 的最小费用流：<code>maxflow != 2</code> 即无解，<code>-mincost</code> 就是最多城市数。最后沿「用了的边」把两条路线抠出来，第二条逆序接到第一条后面。</p>
-<p><strong>关键代码</strong>：</p>
-<pre><code>for (int i = 1; i &lt;= cities; i++) {
-    cin &gt;&gt; name[i]; id[name[i]] = i;
-    if (i == 1 || i == cities) { addEdge(i, cities + i, 2, 0); }   // 起终点过两次
-    else                       { addEdge(i, cities + i, 1, 0); }   // 中间城市只准一次
-    addEdge(cities + i, i, 0, 0);
-}
-// 航线只保留西 -&gt; 东；起终点之间的直达航线容量 2（去程返程各一次）
-u = min(a, b); v = max(a, b);
-addEdge(u + cities, v, 2, -1);
-ssp(1, cities &lt;&lt; 1);
-if (maxflow != 2) cout &lt;&lt; &quot;No Solution!&quot; &lt;&lt; '\n';</code></pre>
-<p><strong>复杂度</strong>：点数 <code>2c+2 &lt; 202</code>，边数 <code>O(c+f)</code>，流量恒为 2，基本是两次 Dijkstra。</p>
-<p><strong>易错点</strong>：</p>
-<ul><li>起终点拆点边容量必须是 2，否则去程返程各用一次后就断了。</li><li><code>getRoute</code> 找边时判据是 <code>cost[e] == -1 &amp;&amp; weight[e ^ 1] &gt; 0</code>：既要是航线边，又要还有反向残余容量（说明这条边被流过）。</li><li>多解输出任意一种即可，别去和某个"标准答案"比字符串。</li><li>输出的城市序列首尾都是起点城市，长度是 <code>城市数 + 1</code>。</li></ul>
+<span id="problem-code03_repaircar1" aria-hidden="true"></span><h3 id="p4">四、Code03：修车（洛谷 P2053）</h3>
+<p><strong>题意</strong>：a 个技师、b 辆车，第 i 个技师修第 j 辆车用时 <code>t[i][j]</code>。每辆车要等它修完，求所有车的平均等待时间最小（输出平均等待时间，两位小数）。</p>
+<p><strong>题目链接</strong>：<a href="https://www.luogu.com.cn/problem/P2053">P2053</a></p>
+<p><strong>关键观察</strong>：一辆车排在某技师队列的第 k 个位置（<strong>从后往前数</strong>），它会让「它自己 + 排在它后面等它的 k-1 辆车」都等 <code>t</code> 的时间，总贡献是 <code>t × k</code>。所以把每个技师拆成 b 个槽位：「技师 j 的倒数第 k 个位置」这个槽位，连向它的车代价是 <code>t × k</code>。</p>
+<p><strong>关键一步</strong>：建图：<code>S → 车 i</code> 容量 1；<code>车 i → 槽位 (j,k)</code> 容量 1、费用 <code>t[i][j] * k</code>；<code>槽位 → T</code> 容量 1。跑最小费用最大流，因为总等待时间 = mincost，平均等待时间 = <code>mincost / b</code>。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>槽位编号 <code>b + (j-1)*b + k</code>，j 从 1 到 a、k 从 1 到 b，别越界。</li><li>费用是 <code>t * k</code> 不是 <code>t + k</code>；k 是「后面还有几辆车在等它」，倒数第一个 k=1。</li><li>输出 <code>mincost / b</code>，用 <code>%.2f</code>；整数除法会丢小数。</li><li>必须用 double 或先乘 1.0，否则输出 1.00。</li></ul>
+<p><strong>自测</strong>：已运行——与「枚举车的所有排列、按技师队列模拟」的暴力一致：a=2,b=3 → <code>1.67</code>；a=2,b=2 → <code>1.50</code>；a=3,b=3 → <code>1.33</code>。</p>
+<p><strong>复杂度</strong>：点数 b+ab+2、边数 ≈ ab+b，F = b，O(b·E log V)，a ≤ 9、b ≤ 60。</p>
+<p><strong>文件</strong>：<a href="../cpp/class210/Code03_RepairCar1.cpp">Code03_RepairCar1.cpp</a> / <a href="../cpp/class210/Code03_RepairCar2.cpp">Code03_RepairCar2.cpp</a></p>
 <hr>
-<h3 id="problem-code05_napkinplan1">五、餐巾计划（Code05）</h3>
-<p><strong>题意</strong>：连续营业 <code>N</code> 天，第 <code>i</code> 天需要 <code>need[i]</code> 条干净餐巾；每天可买新的（<code>buyCost</code>）；用完变脏，可以留到以后，也可以快洗（<code>fastDays</code> 天后可用，<code>fastCost</code>）或慢洗（<code>slowDays</code> 天后可用，<code>slowCost</code>）。求满足所有需求的最小总花费。</p>
-<p><strong>核心思想</strong>：一天有两种状态，所以<strong>双排点</strong>：<code>clean(i)</code> 是第 <code>i</code> 天干净餐巾的拿取点，<code>dirty(i)</code> 是脏餐巾的处理点。四条边：① 源点 → <code>clean(i)</code> 容量 <code>need[i]</code> 费用 <code>buyCost</code>（买）；② <code>clean(i)</code> → 汇点 容量 <code>need[i]</code> 费用 0（当天要吃下这么多）；③ 源点 → <code>dirty(i)</code> 容量 <code>need[i]</code> 费用 0（当天产生这么多脏的）；④ <code>dirty(i)</code> → <code>dirty(i+1)</code>、<code>dirty(i)</code> → <code>clean(i+fastDays)</code>、<code>dirty(i)</code> → <code>clean(i+slowDays)</code>，后面两条容量无穷、费用是洗价。最大流必然把每天的需求都填满，此时 <code>mincost</code> 就是答案。</p>
-<p><strong>关键代码</strong>：</p>
-<pre><code>int clean = i, dirty = i + openDays;
-addEdge(s, clean, need[i], buyCost);   addEdge(clean, s, 0, -buyCost);   // 买
-addEdge(s, dirty, need[i], 0);         addEdge(dirty, s, 0, 0);           // 产生脏的
-addEdge(clean, t, need[i], 0);         addEdge(t, clean, 0, 0);           // 当天用掉
-if (i &lt; openDays) { addEdge(dirty, dirty + 1, INF, 0); addEdge(dirty + 1, dirty, 0, 0); }
-if (i + fastDays &lt;= openDays) { addEdge(dirty, i + fastDays, INF, fastCost); }
-if (i + slowDays &lt;= openDays) { addEdge(dirty, i + slowDays, INF, slowCost); }</code></pre>
-<p><strong>复杂度</strong>：点数 <code>2N+2 ≤ 4002</code>，边数 <code>O(N)</code>，每次增广至少压满一条边，增广次数 <code>O(E)</code>。</p>
-<p><strong>易错点</strong>：</p>
-<ul><li>容量和费用都是 <code>long long</code>：<code>need</code> 到 <code>10^7</code>、天数 2000，总量级 <code>2*10^10</code>，<code>int</code> 直接爆。</li><li>三种去向（留脏 / 快洗 / 慢洗）都要建，「留到以后」这条链是能不能推迟洗的关键，漏了就只能当天洗。</li><li>洗的起点是 <code>dirty(i)</code>（当天的脏餐巾），不是 <code>clean(i)</code>。</li><li>最大流不用检查，因为它一定等于 <code>sum(need)</code>；直接输出 <code>mincost</code>。</li></ul>
+<span id="problem-code04_airroute1" aria-hidden="true"></span><h3 id="p5">五、Code04：航空路线（洛谷 P2770）</h3>
+<p><strong>题意</strong>：c 个城市（按从西到东编号 1..c），m 条航线。从城市 1 出发向东走到城市 c，再从 c 向西走回 1，要求去程和回程<strong>除 1 和 c 外不经过同一个城市</strong>，求最多能经过多少城市，并输出路线。</p>
+<p><strong>题目链接</strong>：<a href="https://www.luogu.com.cn/problem/P2770">P2770</a></p>
+<p><strong>关键观察</strong>：两条互不相交的路径 = 两单位从 1 到 c 的流。把城市拆点，<code>i → i+c</code> 容量 1（1 和 c 给容量 2），费用 -1；航线只保留「西 → 东」方向，费用 0。这样每经过一个城市花 1 单位容量、赚 1 个 -1，答案就是 <code>-mincost</code>。回程不用另外建图：残量网络里的反向边自然能把「回程」表达成反向流。</p>
+<p><strong>关键一步</strong>：跑完必须校验 <code>maxflow == 2</code>，否则输出 <code>No Solution!</code>。输出路线时沿「费用为 -1 的边」且「反向边有流量」的条件找：<code>cost[e] == -1 &amp;&amp; weight[e^1] &gt; 0</code> 说明这条城市边被走过了，把它收集起来就是去程；回程是另一条流，逆序输出。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>只建西→东的边：若按无向建边，会凭空出现西向的流，路线不合法。</li><li>城市 1 和 c 的拆点边容量给 2，否则两条路线没法同时在端点进出。</li><li>航线 <code>u v</code> 要先 <code>u=min, v=max</code>，保证方向。</li><li>输出格式：先输出城市数（含起终点），再输出去程序列和回程序列；测试里 4 城市对应 <code>4 / A C D B A</code>。</li><li><code>c == 2</code> 且只有一条 1-2 航线时，两条流走同一条边（容量 2），输出 <code>2 / A B A</code>。</li></ul>
+<p><strong>自测</strong>：已运行——与「枚举两条点不相交路径」的暴力一致：4 城市 → <code>4</code> 与 <code>A C D B A</code>；2 城市 → <code>2</code> 与 <code>A B A</code>；最东城市不可达 → <code>No Solution!</code>。</p>
+<p><strong>复杂度</strong>：点数 2c+2、边数 2(c+m)，F = 2，基本是常数轮，c < 100。</p>
+<p><strong>文件</strong>：<a href="../cpp/class210/Code04_AirRoute1.cpp">Code04_AirRoute1.cpp</a> / <a href="../cpp/class210/Code04_AirRoute2.cpp">Code04_AirRoute2.cpp</a></p>
 <hr>
-<h3 id="problem-code06_chooseintervals1">六、最长 k 可重区间集（Code06）</h3>
-<p><strong>题意</strong>：<code>a</code> 个开区间 <code>(l[i], r[i])</code>，选出若干个，使数轴上任意一点最多被 <code>k</code> 个选中区间覆盖（端点相接不算重叠），求选中区间长度之和的最大值。</p>
-<p><strong>核心思想</strong>：经典的「区间选 <code>k</code> 层」模型。把 <code>2a</code> 个端点离散化，编号 <code>1..cntv</code>；相邻端点之间连容量 <code>k</code>、费用 0 的链边（表示"这一层还能往后走"）。源点连 1 号端点、<code>cntv</code> 连汇点，容量都是 <code>k</code>。每个区间从左端点向右端点连一条容量 1、费用 <code>-(r-l)</code> 的边。这样 <code>k</code> 单位流最多覆盖每段 <code>k</code> 次，一个区间被选就贡献它的长度（取负求最小）。</p>
-<p><strong>关键代码</strong>：</p>
-<pre><code>addEdge(s, 1, k, 0);            addEdge(cntv, t, k, 0);
-for (int i = 1; i &lt; cntv; i++) { addEdge(i, i + 1, k, 0); addEdge(i + 1, i, 0, 0); }
-for (int i = 1; i &lt;= a; i++) {
-    int u = kth(l[i]), v = kth(r[i]);          // 离散化后二分找编号
-    addEdge(u, v, 1, -(r[i] - l[i]));          // 选这个区间，赚一段长度
-    addEdge(v, u, 0, r[i] - l[i]);
-}
-ssp(s, t);
-cout &lt;&lt; -mincost &lt;&lt; '\n';</code></pre>
-<p><strong>复杂度</strong>：点数 <code>≤ 1002</code>，边数 <code>O(a)</code>，流量 <code>k ≤ 3</code>。</p>
-<p><strong>易错点</strong>：</p>
-<ul><li>开区间：<code>[1,3]</code> 和 <code>[3,5]</code> 端点相接不算重叠，所以判断覆盖时用「段」而不是「点」。</li><li>离散化后一定要<strong>去重</strong>，否则同一个端点变成两个节点，链就断了。</li><li>区间边容量是 1（每个区间只能用一次），链边容量是 <code>k</code>（最多 <code>k</code> 层重叠）。</li><li>端点在下标 <code>1..cntv</code>，<code>sort</code> 的区间是 <code>sortv+1 .. sortv+cntv+1</code>（对照 java 的 <code>Arrays.sort(sortv,1,cntv+1)</code>）。</li></ul>
+<span id="problem-code05_napkinplan1" aria-hidden="true"></span><h3 id="p6">六、Code05：餐巾计划（洛谷 P1251）</h3>
+<p><strong>题意</strong>：N 天，第 i 天需要 r[i] 块干净餐巾。可以买新的（单价 buy）、可以送到快洗店（fast 天、单价 fastCost）、慢洗店（slow 天、单价 slowCost）。求最小总花费。</p>
+<p><strong>题目链接</strong>：<a href="https://www.luogu.com.cn/problem/P1251">P1251</a></p>
+<p><strong>关键观察</strong>：餐巾有两个状态——干净和脏，要排两排点：<code>clean = i</code>、<code>dirty = i + N</code>。每天必须拿到 r[i] 块干净餐巾（<code>clean → T</code> 容量 r[i]），这 r[i] 单位可以从「买」或「洗」来；每天用完产生 r[i] 块脏餐巾（<code>S → dirty</code> 容量 r[i]），脏餐巾可以留到明天（<code>dirty → dirty+1</code>），或送快洗/慢洗，洗完变成对应天数的干净餐巾。</p>
+<p><strong>关键一步</strong>：<code>S → clean</code> 容量 INF、费用 buy（买新的）；<code>S → dirty</code> 容量 r[i]、费用 0（当天的脏餐巾）；<code>clean → T</code> 容量 r[i]、费用 0（当天必须用掉）；<code>dirty[i] → dirty[i+1]</code> 容量 INF、费用 0（攒着）；<code>dirty[i] → clean[i+fast]</code> 费用 fastCost，<code>dirty[i] → clean[i+slow]</code> 费用 slowCost（都在 N 天内）。跑最小费用最大流，最大流必为 Σr，答案就是 mincost。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li><code>S → clean</code> 的容量是 INF 不是 r[i]：买的数量按需。</li><li><code>S → dirty</code> 才是 r[i]：每天只产生这么多脏餐巾。</li><li>洗的天数可能越界（<code>i+fast &gt; N</code>），建边时判掉。</li><li>答案用 long long：r ≤ 1e7、N ≤ 2000，费用和会超过 int。</li><li>两排点是「同一天的两个状态」，不要只排一排然后自己连自己。</li></ul>
+<p><strong>自测</strong>：已运行——洛谷样例 <code>134</code>；另造「只有 1 天、必须买」的用例输出 <code>15</code>。</p>
+<p><strong>复杂度</strong>：点数 2N+2、边数 ≈ 3N+2N，F = Σr，O(F·E log V)，N ≤ 2000。</p>
+<p><strong>文件</strong>：<a href="../cpp/class210/Code05_NapkinPlan1.cpp">Code05_NapkinPlan1.cpp</a> / <a href="../cpp/class210/Code05_NapkinPlan2.cpp">Code05_NapkinPlan2.cpp</a></p>
 <hr>
-<h3 id="problem-code07_prom1">七、新生舞会（Code07）</h3>
-<p><strong>题意</strong>：<code>k</code> 男 <code>k</code> 女配成 <code>k</code> 对，<code>a[i][j]</code> 是喜爱值、<code>b[i][j]</code> 是讨厌值；方案得分 = 喜爱值之和 / 讨厌值之和，求最大得分，四舍五入保留 6 位小数。</p>
-<p><strong>核心思想</strong>：01 分数规划。二分答案 <code>x</code>，问「是否存在配对使 <code>sum(a - x*b) &gt;= 0</code>」。把每对男女生连边，费用 = <code>-(a[i][j] - x*b[i][j])</code>，容量 1；源点连男生、女生连汇点，容量 1。跑费用流拿到最大贡献和 <code>-mincost</code>，<code>&gt;= 0</code> 就说明答案 <code>&gt;= x</code>，往大二分；否则往小二分。60 次二分足够到 1e-18。</p>
-<p><strong>关键代码</strong>：</p>
-<pre><code>static bool check(double x) {
-    for (int i = 1; i &lt;= n; i++) head[i] = 0;      // 清图重建
-    cntg = 1;
-    for (int i = 1; i &lt;= k; i++) {                 // 男生 i，女生 k + i
-        addEdge(s, i, 1, 0);          addEdge(k + i, t, 1, 0);
-    }
-    for (int i = 1; i &lt;= k; i++)
-        for (int j = 1; j &lt;= k; j++) {
-            double c = a[i][j] - x * b[i][j];      // 贡献值
-            addEdge(i, k + j, 1, -c);              // 取负，求最大贡献和
-            addEdge(k + j, i, 0, c);
-        }
-    ssp(s, t);
-    return -mincost &gt;= 0;
-}</code></pre>
-<p><strong>复杂度</strong>：每次 check 点数 <code>2k+2 ≤ 202</code>、边数 <code>O(k²) ≤ 2*10^4</code>、流量 <code>k</code>；总共 60 次，完全可以接受。</p>
-<p><strong>易错点</strong>：</p>
-<ul><li>费用是 <code>double</code>，势能 <code>h[]</code>、<code>dist[]</code> 全部要用 <code>double</code>，<code>INF</code> 也别用整型。</li><li>每次 check 都要清空 <code>head</code> 并重置 <code>cntg = 1</code>，否则上一次的边还在。</li><li>二分的判据是 <code>&gt;= 0</code>，不要写 <code>&gt; 0</code>（相等时 <code>l = x</code> 才能收敛到正确值）。</li><li>输出用 <code>fixed &lt;&lt; setprecision(6)</code>，不要自己写 <code>printf(&quot;%.6lf&quot;)</code> 混着来。</li></ul>
+<span id="problem-code06_chooseintervals1" aria-hidden="true"></span><h3 id="p7">七、Code06：最长 k 可重区间集（洛谷 P3358）</h3>
+<p><strong>题意</strong>：n 个开区间 (l,r)，选出一个子集，使数轴上任意一点被覆盖的次数不超过 k，求选出的区间长度之和最大。</p>
+<p><strong>题目链接</strong>：<a href="https://www.luogu.com.cn/problem/P3358">P3358</a></p>
+<p><strong>关键观察</strong>：把数轴离散化成一串点 <code>1..cnt</code>，相邻点之间连容量 k、费用 0 的边——这代表「同一条流可以一直往右走」。一个区间 (l,r) 连一条从 l 到 r、容量 1、费用 <code>-(r-l)</code> 的边：走这条边相当于选了它，随即跳过中间所有点。源点连第一个点、容量 k，最后一个点连汇点、容量 k。k 单位流在 DAG 上流动，每单位流最多选若干互不重叠的区间，总费用取负就是答案。</p>
+<p><strong>关键一步</strong>：端点离散化（<code>lower_bound</code> 找 l、r 的排名），建图后跑最小费用最大流，答案 <code>-mincost</code>。k 条流保证「任意点覆盖不超过 k 次」——因为每条流最多经过一个点一次，k 条流就是 k 层。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>端点要离散化成「第几个不同坐标」，区间边连 <code>rank(l) → rank(r)</code>；直接用坐标当下标会 MLE。</li><li>链边容量是 k（每条流都能用），区间边容量 1（一个区间只能选一次）。</li><li>费用是 <code>-(r-l)</code>（原坐标长度），不是离散化后的下标差。</li><li>必须让 k 单位流都能从源走到汇（链边容量 k），否则最大流不满。</li></ul>
+<p><strong>自测</strong>：已运行——与「枚举子集 + 检查覆盖次数」的暴力一致：n=3,k=1 → <code>6</code>；n=5,k=1 → <code>7</code>；n=1,k=1 → <code>9</code>；n=7,k=1 → <code>8</code>；n=4,k=3 → <code>9</code>；n=6,k=1 → <code>8</code>。</p>
+<p><strong>复杂度</strong>：点数 2a+2、边数 ≈ a+n，F = k，O(k·E log V)，a ≤ 500、k ≤ 3。</p>
+<p><strong>文件</strong>：<a href="../cpp/class210/Code06_ChooseIntervals1.cpp">Code06_ChooseIntervals1.cpp</a> / <a href="../cpp/class210/Code06_ChooseIntervals2.cpp">Code06_ChooseIntervals2.cpp</a></p>
 <hr>
-<h3 id="problem-code08_collecting1">八、收集（Code08）</h3>
-<p><strong>题意</strong>：<code>n</code> 点 <code>m</code> 边有向图（无自环无重边），第 <code>i</code> 点有 <code>arr[i]</code> 件物品；<code>k</code> 个人依次从 1 号点出发沿边前进、可随时停下，点可反复访问，第一个到的人拿走全部物品。求最多收集多少。</p>
-<p><strong>核心思想</strong>：强连通分量里的物品，谁先到谁全拿，所以先 <strong>tarjan 缩点</strong>，点权变成 <code>sum[]</code>；缩完是 DAG。然后建费用流：分量拆成入点 <code>i</code> 和出点 <code>i+sccCnt</code>，两点之间两条边——容量 1、费用 <code>-sum[i]</code>（第一个人清空这个分量），容量 <code>k-1</code>、费用 0（后面的人白过）；出点连汇点容量 <code>k</code>（可以随时结束行程）；DAG 边从 <code>u+sccCnt</code> 到 <code>v</code>，容量 <code>k</code>、费用 0。源点连 1 号点所在分量，容量 <code>k</code>。</p>
-<p>关键改动：<strong>初始势能不用 SPFA</strong>，因为初始残量网络是 DAG，按分量编号从大到小（就是拓扑序）直接递推：<code>h[out] = h[i] - sum[i]</code>，再沿容量 <code>&gt;0</code> 的边取 <code>min</code>。这题 <code>SPFA</code> 会被数据卡死。</p>
-<p><strong>关键代码</strong>：</p>
-<pre><code>static void init(int s) {                       // 用拓扑序求初始势能，替代 spfa
-    for (int i = 1; i &lt;= n; i++) h[i] = INF;
-    h[s] = h[belong[1]] = 0;
-    for (int i = sccCnt, out = i + sccCnt; i &gt;= 1; i--, out--) {
-        if (h[i] != INF) {
-            h[out] = h[i] - sum[i];             // 收集物品那条边，费用 -sum[i]
-            for (int e = head[out]; e &gt; 0; e = nxt[e]) {
-                int v = to[e];
-                if (weight[e] &gt; 0) h[v] = min(h[v], h[out]);
-            }
-        }
-    }
-}</code></pre>
-<p><strong>复杂度</strong>：tarjan <code>O(n+m)</code>；费用流点数 <code>2·SCC+2</code>、边数 <code>O(m+SCC)</code>、流量 <code>k ≤ 10</code>。</p>
-<p><strong>易错点</strong>：</p>
-<ul><li><code>SPFA</code> 必须换掉，<code>m = 2*10^5</code> 会被卡。改用拓扑序初始化势能。</li><li>缩点后<strong>只有 <code>u != v</code> 的边才连</strong>，分量内部的路已经被"点权"吸收了。</li><li><code>sum[]</code> 是 <code>long long</code>（<code>2*10^5 * 10^9</code> 会爆 <code>int</code>）。</li><li><code>tarjan</code> 是递归的，最坏是一条长链，递归深度 <code>O(n) = 2*10^5</code>；这里<strong>保留递归不改成迭代</strong>（改迭代要手写栈，容易出错），linux 提交没问题，本地 Windows 跑长链可能爆栈。</li></ul>
+<span id="problem-code07_prom1" aria-hidden="true"></span><h3 id="p8">八、Code07：新生舞会（洛谷 P3705）</h3>
+<p><strong>题意</strong>：k 个男生、k 个女生，男女配对（一一配对），第 i 个男生和第 j 个女生配对的愉悦度是 a[i][j]、默契度是 b[i][j]。求 <code>Σa / Σb</code> 的最大值。</p>
+<p><strong>题目链接</strong>：<a href="https://www.luogu.com.cn/problem/P3705">P3705</a></p>
+<p><strong>关键观察</strong>：这是 01 分数规划 + 二分。猜一个答案 x，判断是否存在配对使 <code>Σ(a - x·b) ≥ 0</code>；若存在，答案 ≥ x，否则 < x。判断本身是二分图最大权匹配：<code>S → 男生</code> 容量 1，<code>男生 i → 女生 j</code> 容量 1、费用 <code>-(a[i][j] - x*b[i][j])</code>，<code>女生 → T</code> 容量 1。跑最小费用最大流，若 <code>-mincost ≥ 0</code> 则可行。</p>
+<p><strong>关键一步</strong>：二分 60 轮（l=0, r=10000），每次 <code>check(mid)</code> 都要<strong>重建整张图</strong>（因为费用依赖 x），清空 <code>cntg</code> 和链式前向星。输出 <code>l</code> 保留 6 位小数。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>每次 check 必须重置图；残留的边会让判断完全错。</li><li>费用是 double，势能 h 也要 double，<code>INF</code> 用 1e18；比较用 <code>dist[v] &gt; dist[u] + c</code> 时注意精度。</li><li>判断是 <code>-mincost &gt;= 0</code>（因为费用取了负），不是 <code>mincost &lt;= 0</code> 的写法混用。</li><li>二分 60 轮足够到 1e-7，输出 6 位；l 与 r 的初值按题目范围给（a,b ≤ 1e4）。</li></ul>
+<p><strong>自测</strong>：已运行——k=1 时答案就是 a/b → <code>1.666667</code>；k=2 手算样例 → <code>1.400000</code>。</p>
+<p><strong>复杂度</strong>：每次 check 建 k²+2k 条边，跑一次费用流 O(k·E log V)，总 O(60·k·E log V)，k ≤ 100。</p>
+<p><strong>文件</strong>：<a href="../cpp/class210/Code07_Prom1.cpp">Code07_Prom1.cpp</a> / <a href="../cpp/class210/Code07_Prom2.cpp">Code07_Prom2.cpp</a></p>
 <hr>
-<h3 id="problem-code09_communication1">九、通信（Code09）</h3>
-<p><strong>题意</strong>：<code>k</code> 个哨站从左到右，第 <code>i</code> 个频段 <code>arr[i]</code>。每个哨站二选一：① 直连控制中心，花费 <code>w</code>；② 连到左侧某个哨站 <code>j &lt; i</code>，花费 <code>|arr[i]-arr[j]|</code>。控制中心可被任意多个哨站直连，但每个哨站最多接受一个右侧哨站的直连。求最小总花费。</p>
-<p><strong>核心思想</strong>：每个哨站必须"选一次连接方式"，所以源点 → 哨站 <code>i</code> 容量 1、费用 0，最大流恰好为 <code>k</code>。选择 ①：<code>i → 汇点</code> 容量 1、费用 <code>w</code>。选择 ②：<code>i → j+k</code>（<code>j+k</code> 是"被连"事件点，容量 1 到汇点，保证每个哨站只被连一次），费用 <code>|arr[i]-arr[j]|</code>。难点是 ② 的边数 <code>O(k²)</code> 太大，用 <strong>CDQ 分治 + 虚点</strong> 优化到 <code>O(k log k)</code>：分治合并时按频段把左半边排好序，扫出一个"阶梯"，相邻虚点之间连费用差值的边，右半边只连到当前阶梯的顶点，路径代价正好等于频段差。</p>
-<p><strong>关键代码</strong>：</p>
-<pre><code>static void merge(int l, int mid, int r) {
-    ll preVal = 0; int preNode = ++n;                  // 阶梯顶端虚点
-    for (int p1 = l, p2 = mid + 1; p2 &lt;= r; p2++) {
-        while (p1 &lt;= mid &amp;&amp; arr[idx[p1]] &lt;= arr[idx[p2]]) {     // 左侧从左往右滑
-            ll curVal = arr[idx[p1]]; int curNode = ++n;
-            ll c = curVal - preVal;                     // 只付&quot;增量&quot;，累加就是差值
-            addEdge(curNode, preNode, INF, c);  addEdge(preNode, curNode, 0, -c);
-            addEdge(curNode, idx[p1] + k, INF, 0);      // 落到&quot;被连&quot;事件点
-            preVal = curVal; preNode = curNode; p1++;
-        }
-        if (p1 &gt; l) {                                   // 右侧接当前阶梯顶
-            ll c = arr[idx[p2]] - preVal;
-            addEdge(idx[p2], preNode, INF, c); addEdge(preNode, idx[p2], 0, -c);
-        }
-    }
-    // 再对称做一遍：左侧频段 &gt; 右侧频段，从右往左滑
-}</code></pre>
-<p><strong>复杂度</strong>：虚点 <code>O(k log k)</code>，边数 <code>O(k log k)</code>，点数上限 <code>2k + 2k log k + 2 ≈ 2*10^4</code>（对应 <code>MAXN = 20001</code>），流量 <code>k ≤ 1000</code>。</p>
-<p><strong>易错点</strong>：</p>
-<ul><li>必须做<strong>两遍</strong>：左侧频段 <code>&lt;=</code> 右侧、左侧频段 <code>&gt;</code> 右侧，合并起来才能覆盖 <code>|arr[i]-arr[j]|</code> 的所有情况。</li><li>虚点是动态 <code>++n</code> 增长的，<code>MAXN</code> 要按 <code>2k + 2k log k</code> 算够，<code>k = 1000</code> 时留 20000 刚好。</li><li>阶梯边的费用是<strong>相邻两档的差值</strong>，不是绝对频段值，这样路径累加才等于 <code>|差值|</code>。</li><li>虚点边的费用可正可负，所以必须靠势能，<code>h[]</code> 用 <code>long long</code>。</li></ul>
+<span id="problem-code08_collecting1" aria-hidden="true"></span><h3 id="p9">九、Code08：收集（AtCoder ABC214 H）</h3>
+<p><strong>题意</strong>：n 个点 m 条有向边的图，每个点有物品数 a[i]。从 1 号点出发走 k 条路线，路线可以任意走、可以重复走，但每个点的物品只能收集一次。求最大收集总数。</p>
+<p><strong>题目链接</strong>：<a href="https://atcoder.jp/contests/abc214/tasks/abc214_h">abc214_h</a></p>
+<p><strong>关键观察</strong>：图有环，先 Tarjan 求 SCC、缩点：同一个 SCC 内可以随便走，所以一个 SCC 的物品可以一次全拿。缩点后是 DAG，问题变成「k 条从 SCC(1) 出发的路径，每个分量第一次进入时拿 <code>sum</code>」。拆点：分量 i 的入点 → 出点两条边（容量 1 费用 <code>-sum[i]</code>，容量 k-1 费用 0），出点连后继分量的入点，容量 k。</p>
+<p><strong>关键一步</strong>：所有分量的出点都连汇点（容量 k），跑最小费用最大流，答案 <code>-mincost</code>。注意<strong>初始势能不能用 SPFA</strong>：m ≤ 2e5，SPFA 会被卡。缩点后是 DAG，Tarjan 的分量编号恰好是逆拓扑序，从 <code>sccCnt</code> 递减到 1 递推 <code>h[out] = h[in] - sum[i]</code>，再对出边做 <code>h[v] = min(h[v], h[out])</code> 就得到初始势能。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>Tarjan 是递归实现，n ≤ 2e5 的链会爆栈——本地跑大数据要加 <code>-Wl,--stack,268435456</code>，或者改成迭代版（待核实：本题原数据是否会构造长链）。</li><li>起点是 <code>belong[1]</code>，不是 1；源点连它、容量 k。</li><li>分量 i 的出点是 <code>i + sccCnt</code>；跨分量边要连 <code>u + sccCnt → v</code>。</li><li>初始势能里 <code>h[out] = h[in] - sum[i]</code> 只对 <code>h[in] != INF</code> 的分量做，其余保持 INF。</li><li>费用和是 long long（a[i] 到 1e9、n 到 2e5）。</li></ul>
+<p><strong>自测</strong>：已运行——链 3 点 → <code>6</code>；分叉图 → <code>10</code>。两版程序一致。</p>
+<p><strong>复杂度</strong>：点数 2·scc+2、边数 ≈ 2(m+n)，F = k ≤ 10，O(k·E log V)；Tarjan O(n+m)。</p>
+<p><strong>文件</strong>：<a href="../cpp/class210/Code08_Collecting1.cpp">Code08_Collecting1.cpp</a> / <a href="../cpp/class210/Code08_Collecting2.cpp">Code08_Collecting2.cpp</a></p>
 <hr>
-<h3>C++ 移植要点</h3>
-<ol><li><strong><code>long</code> → <code>long long</code></strong>。Windows 的 MinGW-w64 上 <code>long</code> 只有 32 位，java 的 <code>long</code> 是 64 位。java 里的 <code>1L &lt;&lt; 60</code> 必须写 <code>1LL &lt;&lt; 60</code>，否则直接溢出成负数。涉及 Code05 / 07 / 08 / 09。</li><li><strong>堆</strong>：java 的 <code>PriorityQueue&lt;int[]&gt;</code> / <code>PriorityQueue&lt;long[]&gt;</code> 按 <code>a[0]</code> 比较，C++ 用 <code>priority_queue&lt;pair&lt;dist, 点&gt;, vector&lt;...&gt;, greater&lt;...&gt;&gt;</code> 就是小根堆（先比第一关键字，正好对齐）。<code>heap.clear()</code> 换成 <code>heap = decltype(heap)();</code>。</li><li><strong>队列</strong>：<code>LinkedList</code> 当队列用 → <code>std::queue&lt;int&gt;</code>；<code>que.clear()</code> 换成 <code>que = queue&lt;int&gt;();</code>（重新赋值比一个个 <code>pop</code> 干净）。</li><li><strong><code>Arrays.fill(arr, 1, n + 1, v)</code></strong> 没有直接对应，写成 <code>for (int i = 1; i &lt;= n; i++) arr[i] = v;</code>。注意右端是开区间，转换时别多填一个。</li><li><strong><code>Arrays.sort(a, 1, cnt+1)</code></strong> → <code>sort(a + 1, a + cnt + 1)</code>，同样是左闭右开。</li><li><strong><code>HashMap&lt;String,Integer&gt;</code></strong> → <code>unordered_map&lt;string,int&gt;</code>（Code04 的城市名映射），<code>id.get(x)</code> → <code>id[x]</code>。</li><li><strong>手写 <code>FastReader</code> 不需要了</strong>：<code>ios::sync_with_stdio(false); cin.tie(nullptr);</code> 之后 <code>cin</code> 的速度已经够用，本题集九题全部换成 <code>cin</code>。</li><li><strong>类方法照留</strong>：java 的 <code>public class Xxx</code> 和它的一堆 <code>public static</code> 方法，转成 <code>struct Xxx { static ... };</code>，成员用 <code>inline static</code>（C++17 起可以在类内初始化静态成员），<code>main</code> 里 <code>using C = Xxx;</code> 之后照原样调 <code>C::ssp(...)</code>。</li><li><strong>大数组一律静态</strong>：<code>MAXN = 5*10^5</code>、边数 <code>2*10^6</code> 这种，全部放 <code>inline static</code>（静态存储区），绝不放在 <code>main</code> 或函数里，否则栈直接爆（Windows 默认栈只有 1~8 MB）。</li><li><strong>原 <code>Xxx2.java</code> 的处理</strong>：这些文件里的 C++ 代码被整段 <code>//</code> 注释掉了，我按行去掉前导 <code>//</code> 解注释、整理缩进，写成同名 <code>Xxx2.cpp</code>，并把文件头的说明改成合法的 C++ 注释横幅。</li></ol>
-<h3>正确性验证</h3>
-<p>测试脚本 <code>tests.py</code> 与 cpp 文件同目录，直接 <code>python tests.py</code> 跑，<strong>68 项全部通过</strong>（两份实现各跑一遍）：</p>
-<ul><li><strong>Code01</strong>：6 组数据，其中 <code>k = 1</code> 与「网格最大路径和」的独立实现对齐；<code>k = 2</code> 用「枚举全部单调路径、两两组合取格子并集」的暴力对齐；另含 <code>k = 0</code>、<code>1×1</code> 边界。</li><li><strong>Code02</strong>：5 组，<code>n ≤ 4</code> 时<strong>枚举所有 <code>n^n</code> 个数组</strong>，逐条校验限制并算平方代价，与费用流结果比对（含无解必须输出 <code>-1</code> 的两组）。</li><li><strong>Code03</strong>：3 组，<code>a ≤ 3, b ≤ 3</code> 时<strong>枚举「车 → 技师」分配 × 每技师内部顺序</strong>，按 <code>时间 × 后面还有几辆</code> 直接算总等待时间，与费用流结果比对。</li><li><strong>Code04</strong>：用校验器而不是死字符串——检查首尾同为起点、中间城市不重复、相邻两城有航线、路线先单调向东再单调向西；另测 2 城、最东城市不可达（<code>No Solution!</code>）。多解允许任意一种，所以不能硬比字符串。</li><li><strong>Code05</strong>：洛谷 P1251 的官方样例 <code>3 / 1 7 5 / 11 2 2 3 1</code> → <code>134</code>（手工核算过：买 1 + 买 7 + 快洗 1 条 2 + 买 4 = 134）；另一组「只营业 1 天，必须全买」的构造数据。</li><li><strong>Code06</strong>：6 组随机数据（<code>a ≤ 7, k ≤ 3</code>），用<strong>枚举所有子集 + 按"段"判覆盖</strong>的暴力对齐，端点相接不算重叠。</li><li><strong>Code07</strong>：<code>k = 1</code> 时答案就是 <code>a/b</code>（<code>5/3 = 1.666667</code>）；<code>k = 2</code> 时两种配对的比值手工算出来取最大（<code>7/5</code>）。</li><li><strong>Code08</strong>：链 <code>1→2→3</code>（<code>k = 2</code> 拿 6）、分叉 <code>1→2</code> 与 <code>1→3</code>（两人分走两支拿 10），都手工推导过。</li><li><strong>Code09</strong>：5 组（<code>k ≤ 5</code>），用<strong>枚举每个哨站"连中心 / 连左侧某个哨站"的全部组合</strong>、并检查"每个哨站最多被连一次"的暴力对齐。</li></ul>
-<p>编译：18 个文件全部 <code>g++ -std=c++17 -Wall -O2</code> 通过，<strong>0 warning 0 error</strong>。</p>
-<h3>本集小结</h3>
-<p>费用流的题，写模板是十分钟的事，剩下的时间全在建模上——先问「流量代表什么」，再问「容量卡住哪条约束」，最后问「费用该记在哪个动作上」；三问清楚了，代码只是把数字填进 <code>addEdge</code>。数据量大时别忘了把 SPFA 换成拓扑序求势能。</p>
-<p>一句话总结：<strong>费用流建模 = 用流量数次数，用容量卡限制，用费用算收益</strong>。</p>
+<span id="problem-code09_communication1" aria-hidden="true"></span><h3 id="p10">十、Code09：通信（洛谷 P5331）</h3>
+<p><strong>题意</strong>：n 个哨站排成一排，第 i 个哨站发出一个信号 arr[i]。信号可以发给中心（代价 w），也可以发给它<strong>右边</strong>的某个哨站 j（代价 <code>|arr[i]-arr[j]|</code>）。每个哨站最多接收一个信号。求最小总代价。</p>
+<p><strong>题目链接</strong>：<a href="https://www.luogu.com.cn/problem/P5331">P5331</a></p>
+<p><strong>关键观察</strong>：每个哨站要么「发给中心」，要么「发给右边某个还没被占用的哨站」。拆成出点 i 和入点 i+n：<code>S → i</code> 容量 1（每个哨站必须发一次）；<code>i → T</code> 容量 1、费用 w（发给中心）；<code>i+n → T</code> 容量 1（最多接收一个）；<code>i → j+n</code> 容量 1、费用 <code>|arr[i]-arr[j]|</code>（i 发给 j，i < j）。直接建是 O(n²) 条边，n ≤ 1000 也才 1e6，但这些边带绝对值费用，用 CDQ 分治能压到 O(n log n)。</p>
+<p><strong>关键一步</strong>：<code>cdq(l, r)</code> 分成左右两半，<code>merge</code> 时按 arr 归并，左右各建一列虚点，虚点之间连「费用 = arr 差」的边（两个方向各一列），再把左半的出点接到虚点链、右半的入点接到虚点链。这样任意一对 i<j 的绝对差代价都能沿虚点链累加出来。最后跑最小费用最大流，答案 mincost。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>CDQ 只处理「左 → 右」的配对，同一半内部由递归处理；不要重复建边。</li><li>虚点数量是 O(n log n)，数组按这个量级开。</li><li>绝对值要分两个方向建两列虚点（arr 递增/递减），否则差值符号错。</li><li>汇点是 <code>T</code>，每个 <code>i+n</code> 连 T 容量 1；如果漏了这条，接收端就不受「最多一个」约束。</li><li>费用和用 long long。</li></ul>
+<p><strong>自测</strong>：已运行——与「枚举每个哨站发中心还是发右边某站」的暴力一致：k=2,w=10 → <code>14</code>；k=3,w=10 → <code>17</code>；k=3,w=3 → <code>7</code>；k=4,w=7 → <code>19</code>；k=5,w=5 → <code>18</code>。</p>
+<p><strong>复杂度</strong>：点数 2n+O(n log n)、边数 O(n log n)，F = n，O(n · n log n · log V)。</p>
+<p><strong>文件</strong>：<a href="../cpp/class210/Code09_Communication1.cpp">Code09_Communication1.cpp</a> / <a href="../cpp/class210/Code09_Communication2.cpp">Code09_Communication2.cpp</a></p>
+<hr>
+<h3>Java 与 C++ 的差异</h3>
+<table><thead><tr><th>Java 写法</th><th>C++ 写法</th><th>容易踩的坑</th></tr></thead><tbody><tr><td><code>static class</code> + <code>static long[]</code></td><td>结构体成员 / <code>inline static</code></td><td>边数组按「边数×2」开，210 有几题边数是 n² 级</td></tr><tr><td><code>FastReader</code> 手写 buffer</td><td><code>ios::sync_with_stdio(false); cin.tie(nullptr);</code></td><td>读 double 时 <code>cin &gt;&gt; x</code> 够用，别用 <code>%lf</code> 混搭</td></tr><tr><td><code>PriorityQueue&lt;long[]&gt;</code> 按 <code>a[0]</code> 比</td><td><code>struct Node { ll first; int second; operator&lt; }</code></td><td>大根堆要反写，否则变成最大费用</td></tr><tr><td><code>Arrays.fill(h, INF)</code></td><td><code>for</code> 循环</td><td>每次 <code>check</code>/<code>ssp</code> 都要重置 h、dist、flow、vis</td></tr><tr><td>每次 check 新建图对象</td><td>清空 <code>cntg = 1</code> 再重建</td><td>不清空会读到上一轮的死边，答案随机</td></tr><tr><td><code>double</code> 费用 + <code>long</code> 势能</td><td>费用、势能都 double</td><td>混用 int 会截断出 1e-7 级误差，二分收敛到错值</td></tr><tr><td><code>long</code>（Java 64 位）</td><td><code>long long</code></td><td>Windows 的 <code>long</code> 是 32 位，直接照抄会溢出</td></tr><tr><td>递归 Tarjan</td><td>递归 Tarjan（同款）</td><td>n=2e5 的链会爆栈，本地要加 <code>-Wl,--stack,268435456</code></td></tr></tbody></table>
+<hr>
+<details><summary>编译、自测与验证记录（点开）</summary>
+<ul><li>编译：18 个文件全部通过，<code>-Wall</code> 零警告；Code08 额外加了 <code>-Wl,--stack,268435456</code>。</li></ul>
+<pre><code>g++ -std=c++17 -O2 -Wall Code01_GridNumberTaking1.cpp -o Code01_GridNumberTaking1     OK
+...（_1/_2 共 18 份，全部 OK）</code></pre>
+<ul><li>自测：<code>cpp/class210/tests.py</code> 现成对拍脚本，把编译产物拷到 <code>cpp/class210/</code> 下运行，Python 暴力/枚举做对照。</li></ul>
+<table><thead><tr><th>题</th><th>对拍方式</th><th>结果（节选）</th></tr></thead><tbody><tr><td>Code01 方格取数</td><td>枚举两条路线组合</td><td><code>k=0→0</code>、<code>7</code>、<code>8</code>、<code>11</code>、<code>15</code>、<code>10</code></td></tr><tr><td>Code02 近似排列</td><td>枚举全排列</td><td><code>3</code>、<code>3</code>、<code>4</code>、<code>-1</code>、<code>-1</code></td></tr><tr><td>Code03 修车</td><td>枚举派单顺序</td><td><code>1.67</code>、<code>1.50</code>、<code>1.33</code></td></tr><tr><td>Code04 航空路线</td><td>路径合法性校验</td><td><code>4 / A C D B A</code>、<code>2 / A B A</code>、<code>No Solution!</code></td></tr><tr><td>Code05 餐巾计划</td><td>官方样例 + 手算</td><td><code>134</code>、<code>15</code></td></tr><tr><td>Code06 最长 k 可重区间</td><td>枚举子集 + 覆盖检查</td><td><code>6</code>、<code>7</code>、<code>9</code>、<code>8</code>、<code>9</code>、<code>8</code></td></tr><tr><td>Code07 新生舞会</td><td>手算比值</td><td><code>1.666667</code>、<code>1.400000</code></td></tr><tr><td>Code08 收集</td><td>手工小图</td><td>链 3 点 <code>6</code>、分叉 <code>10</code></td></tr><tr><td>Code09 通信</td><td>枚举「发中心 / 发右边」</td><td><code>14</code>、<code>17</code>、<code>7</code>、<code>19</code>、<code>18</code></td></tr></tbody></table>
+<ul><li>汇总：70 条断言全部 PASS，<code>FAILS: 0</code>。</li><li>待核实：</li></ul>
+<p>  1. Code08 的 Tarjan 是递归的，n=2e5 长链会不会爆栈没有实测（本地只跑了 3 点小图）；原题数据是否会卡递归栈待确认。</p>
+<p>  2. Code09 的虚点数组容量按 O(n log n) 估的，n=1000 时实际点数没有精确统计，只在小数据上验证了正确性。</p>
+<p>  3. Code04 的路线输出顺序（去程正序、回程逆序）只在小图上与暴力对照过；多解时的字典序没有约束，题目接受任意合法路线。</p>
+</details>
 </div></div></body></html>

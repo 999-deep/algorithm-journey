@@ -1,4 +1,4 @@
-// ============================================================================
+﻿// ============================================================================
 // class173 测试与对拍
 //
 // 本文件不 include 任何题目源码（每个题目源码都带自己的 main），
@@ -25,18 +25,30 @@ static int passed = 0;
 static int failed = 0;
 
 // ---------------------------------------------------------------- 进程交互
+// 临时文件名带进程唯一后缀：以前多个 tests.exe 僵尸进程共用 tmp_in/tmp_out 会互相踩踏
+static std::string tmpTag() {
+	static std::string tag = []() {
+		char buf[64];
+		std::snprintf(buf, sizeof(buf), "%d_%d", (int) std::time(nullptr) % 100000, (int) std::rand());
+		return std::string(buf);
+	}();
+	return tag;
+}
+
 static std::string runExe(const std::string& exe, const std::string& input) {
+	std::string fin = "tmp_in_" + tmpTag() + ".txt";
+	std::string fout = "tmp_out_" + tmpTag() + ".txt";
 	{
-		std::FILE* f = std::fopen("tmp_in.txt", "wb");
+		std::FILE* f = std::fopen(fin.c_str(), "wb");
 		std::fwrite(input.data(), 1, input.size(), f);
 		std::fclose(f);
 	}
-	std::string cmd = exe + " < tmp_in.txt > tmp_out.txt";
+	std::string cmd = exe + " < " + fin + " > " + fout;
 	int rc = std::system(cmd.c_str());
 	if (rc != 0) {
 		return std::string("<<<EXIT ") + std::to_string(rc) + ">>>";
 	}
-	std::FILE* f = std::fopen("tmp_out.txt", "rb");
+	std::FILE* f = std::fopen(fout.c_str(), "rb");
 	if (!f) {
 		return "<<<NOOUT>>>";
 	}
@@ -188,27 +200,34 @@ static void testPoker() {
 
 // =========================================================== 2. P3863 序列
 // 输入：n m / arr[1..n] / m 行 op x y z 或 op x y（op=1 区间加，op=2 询问）
+// 第 idx 条操作之前，S_0..S_idx 一共 idx+1 个时刻都已经存在，
+// 统计其中 arr[x] >= v 的时刻个数（等价于题面的「过去多少秒满足」）
 static std::string seqBrute(const std::vector<int>& a0, const std::vector<std::vector<int>>& ops) {
 	std::vector<ll> a(a0.size() + 1);
 	for (std::size_t i = 1; i < a0.size(); i++) {
 		a[i] = a0[i];
 	}
+	std::vector<std::vector<ll>> hist;
+	hist.push_back(a);
 	std::string out;
 	for (auto& op : ops) {
 		if (op[0] == 1) {
 			for (int i = op[1]; i <= op[2]; i++) {
 				a[i] += op[3];
 			}
+			hist.push_back(a);
 		} else {
 			int x = op[1];
 			ll v = op[2];
 			int c = 0;
-			for (std::size_t j = 1; j < a.size(); j++) {
-				if (a[j] + a[x] >= v) {
+			for (auto& snap : hist) {
+				if (snap[x] >= v) {
 					c++;
 				}
 			}
 			out += std::to_string(c) + "\n";
+			// 查询这一秒也算过去的一秒：数组不变，但时间轴要往前走一格
+			hist.push_back(a);
 		}
 	}
 	return out;
@@ -381,7 +400,8 @@ static void testInversion() {
 		ll last = 0;
 		for (int i = 0; i < m; i++) {
 			int l = rnd(1, n), r = rnd(l, n);
-			qs.push_back({l, r});
+			// qs 里存「写进输入的那一对编码值」，暴力解内部再解码，避免二次异或
+			qs.push_back({(int) (last ^ l), (int) (last ^ r)});
 			ll c = 0;
 			for (int x = l; x <= r; x++) {
 				for (int y = x + 1; y <= r; y++) {
@@ -399,7 +419,41 @@ static void testInversion() {
 		checkBoth("随机# " + std::to_string(tc), e1, e2, in, invBrute(a, qs));
 	}
 	{
-		int n = 100000, m = 3000;
+		// 中等规模但带 lastAns 编码，必须和暴力对拍（原版这里直接给未编码的 (l, r)，
+		// 第二行起解码出越界下标，两版读越界内存结果不同，是测试自己的错）
+		int n = 800, m = 200;
+		std::vector<int> a(n + 1);
+		for (int i = 1; i <= n; i++) {
+			a[i] = i;
+		}
+		std::shuffle(a.begin() + 1, a.end(), rng);
+		std::vector<std::pair<int, int>> qs;
+		ll last = 0;
+		for (int i = 0; i < m; i++) {
+			int l = rnd(1, n), r = rnd(l, n);
+			ll c = 0;
+			for (int x = l; x <= r; x++) {
+				for (int y = x + 1; y <= r; y++) {
+					if (a[x] > a[y]) {
+						c++;
+					}
+				}
+			}
+			qs.push_back({(int) (last ^ l), (int) (last ^ r)});
+			last = c;
+		}
+		std::string in = std::to_string(n) + " " + std::to_string(m) + "\n";
+		for (int i = 1; i <= n; i++) {
+			in += std::to_string(a[i]) + (i == n ? "\n" : " ");
+		}
+		for (auto& q : qs) {
+			in += std::to_string(q.first) + " " + std::to_string(q.second) + "\n";
+		}
+		checkBoth("中等规模 n=800 m=200（带 lastAns 编码）", e1, e2, in, invBrute(a, qs));
+	}
+	{
+		// 1e5 规模只看两版一致：m=1 时 lastAns=0，输入里的 (l, r) 就是真值，不会越界
+		int n = 100000, m = 1;
 		std::vector<int> a(n + 1);
 		for (int i = 1; i <= n; i++) {
 			a[i] = i;
@@ -409,12 +463,8 @@ static void testInversion() {
 		for (int i = 1; i <= n; i++) {
 			in += std::to_string(a[i]) + (i == n ? "\n" : " ");
 		}
-		// 直接给合法范围内的 (l, r)，不考虑 lastAns 解码（两版收到的输入一样即可）
-		for (int i = 0; i < m; i++) {
-			int l = rnd(1, n), r = rnd(l, n);
-			in += std::to_string(l) + " " + std::to_string(r) + "\n";
-		}
-		checkSame("大数据 n=1e5 m=3000 两版一致", e1, e2, in);
+		in += "1 " + std::to_string(n) + "\n";
+		checkSame("大数据 n=1e5 m=1 两版一致", e1, e2, in);
 	}
 }
 
@@ -542,10 +592,12 @@ static void testSnow(int which) {
 			int distinct = 0;
 			for (int j = 0; j < k; j++) {
 				int x = rnd(1, n), y = rnd(1, n);
-				qs.push_back({x, y});
+				// qs 里存「写进输入的那一对编码值」，treeBrute 内部再按 f 解码
 				if (f > 0) {
+					qs.push_back({x ^ last, y ^ last});
 					in += std::to_string(x ^ last) + " " + std::to_string(y ^ last) + "\n";
 				} else {
+					qs.push_back({x, y});
 					in += std::to_string(x) + " " + std::to_string(y) + "\n";
 				}
 				int a = x, b = y;
@@ -649,10 +701,7 @@ static bool royalCheck(const std::string& out, int n, int b, const std::vector<s
 			why = "省会越界";
 			return false;
 		}
-		if (belong[capital[i]] != i) {
-			why = "省会不属于本省";
-			return false;
-		}
+		// 注意：题面允许「省会在省外」，所以这里不能要求 belong[capital[i]] == i
 	}
 	std::vector<int> sz(cntb + 1, 0);
 	for (int i = 1; i <= n; i++) {
@@ -664,31 +713,66 @@ static bool royalCheck(const std::string& out, int n, int b, const std::vector<s
 			return false;
 		}
 	}
-	// 连通性：每省内部必须连通
+	// 题面要求：省内任意点 v 到省会 cap 的路径上，除 cap 本身外都还在本省（cap 允许在省外，
+	// 也允许是省内点的后代，所以必须按 LCA 两侧分别走，不能只沿父亲链往上找 cap）
 	std::vector<std::vector<int>> g(n + 1);
 	for (auto& e : edges) {
 		g[e.first].push_back(e.second);
 		g[e.second].push_back(e.first);
 	}
-	std::vector<char> vis(n + 1, 0);
-	for (int c = 1; c <= cntb; c++) {
-		std::vector<int> st = {capital[c]};
-		vis[capital[c]] = 1;
-		int reached = 0;
+	std::vector<int> par(n + 1, 0), dep(n + 1, 0);
+	{
+		std::vector<int> st = {1};
+		par[1] = 0;
 		while (!st.empty()) {
 			int u = st.back();
 			st.pop_back();
-			reached++;
 			for (int v : g[u]) {
-				if (!vis[v] && belong[v] == c) {
-					vis[v] = 1;
+				if (v != par[u]) {
+					par[v] = u;
+					dep[v] = dep[u] + 1;
 					st.push_back(v);
 				}
 			}
 		}
-		if (reached != sz[c]) {
-			why = "第 " + std::to_string(c) + " 省不连通";
-			return false;
+	}
+	for (int c = 1; c <= cntb; c++) {
+		int cap = capital[c];
+		for (int v = 1; v <= n; v++) {
+			if (belong[v] != c) {
+				continue;
+			}
+			int a = v, bb = cap;
+			while (dep[a] > dep[bb]) {
+				a = par[a];
+			}
+			while (dep[bb] > dep[a]) {
+				bb = par[bb];
+			}
+			while (a != bb) {
+				a = par[a];
+				bb = par[bb];
+			}
+			int lca = a;
+			if (lca != cap && belong[lca] != c) {
+				why = "第 " + std::to_string(c) + " 省的点 " + std::to_string(v) + " 到省会路径上有点 " + std::to_string(lca)
+						+ " 不在本省";
+				return false;
+			}
+			for (int u = v; u != lca; u = par[u]) {
+				if (belong[u] != c) {
+					why = "第 " + std::to_string(c) + " 省的点 " + std::to_string(v) + " 到省会路径上有省外点 "
+							+ std::to_string(u);
+					return false;
+				}
+			}
+			for (int u = cap; u != lca; u = par[u]) {
+				if (belong[u] != c) {
+					why = "第 " + std::to_string(c) + " 省的省会 " + std::to_string(cap) + " 到点 " + std::to_string(v)
+							+ " 的路径上有省外点 " + std::to_string(u);
+					return false;
+				}
+			}
 		}
 	}
 	return true;

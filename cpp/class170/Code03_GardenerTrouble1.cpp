@@ -1,4 +1,4 @@
-// 园丁的烦恼，对应 Code03_GardenerTrouble1.java（老师 Java 原始写法）
+﻿// 园丁的烦恼，对应 Code03_GardenerTrouble1.java（老师 Java 原始写法）
 // 有n棵树，每棵树给定位置坐标(x, y)，接下来有m条查询，格式如下
 // 查询 a b c d : 打印左上角(a, b)、右下角(c, d)的区域里有几棵树
 // 0 <= n <= 5 * 10^5

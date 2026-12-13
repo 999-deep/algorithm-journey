@@ -1,4 +1,4 @@
-// 拦截导弹 —— Java 版直译
+﻿// 拦截导弹 —— Java 版直译
 // Java 源：zuo-src/algorithm-journey-main/src/class171/Code04_Interceptor1.java
 // 题目：n 个导弹按时间到达，每个有高度 h、速度 v。第一次可拦截任意导弹，之后拦截的
 //       高度和速度都不能比前一次大。求最多拦截几个，以及（最优方案等概率随机的）每个导弹被拦的概率。

@@ -25,105 +25,256 @@ hr{border:0;border-top:1px solid var(--line);margin:20px 0}
 a{color:var(--acc)}
 </style></head><body><div class="w"><nav><a href="../路线.html#l077">← 学习路线</a> <a href="class076.html">← 上一集</a> <a href="class078.html">下一集 →</a></nav><div class="content">
 <h2>077【必备】区间dp-下</h2>
+<blockquote><p>视频：<a href="https://www.bilibili.com/video/BV1du4y1L7gy">算法讲解077（B站 · 左程云）</a></p></blockquote>
 <blockquote><p><strong>适用范围</strong>：B · 蓝桥 A 组省赛·国赛 / 研究生组 — 区间 DP、树形 DP、状压 DP、数位 DP、DP 优化枚举，是蓝桥 A 组国赛的门槛，机试很少考这么深</p></blockquote>
-<p>区间 dp 的套路只有一句话：<strong>大范围的问题拆成若干小范围的问题</strong>。PPT 里给了两种展开方式——「基于两侧端点讨论」和「基于范围上划分点枚举」，本集的 6 道题正好把这两种方式各用了一遍，还多出两个新东西：题目 4 在区间状态上又挂了一个「前面还跟着几个同色盒子」的维度，题目 5 则靠一个观察（区间最终能合成几份是注定的）把划分点的步长从 1 改成 <code>k-1</code>。</p>
-<p>前置知识是讲解 067 / 068（从递归入手二维 dp、空间压缩）和讲解 076（区间 dp-上）。区间 dp 的填表顺序永远是「短区间先算」：要么按长度从小到大，要么写成 <code>l</code> 从大到小、<code>r</code> 从小到大，因为 <code>[l, r]</code> 只依赖 <code>[l+1, r]</code>、<code>[l, r-1]</code>、<code>[l+1, r-1]</code> 这些更短的区间。</p>
-<p>配套 PPT：<code>算法讲解077【必备】区间dp-下.pptx</code>。</p>
-<h3>文件索引</h3>
-<table><thead><tr><th>题目</th><th>平台 / 题号</th><th>C++ 文件</th><th>输入输出</th></tr></thead><tbody><tr><td>完成配对需要的最少字符数量</td><td>牛客（e391767d…）</td><td><a href="../source.html?file=cpp/class077/Code01_MinimumInsertionsToMatch.cpp">Code01_MinimumInsertionsToMatch.cpp</a></td><td>ACM：读一行括号串，输出最少插入数；提交时类名改 <code>Main</code></td></tr><tr><td>涂色 & 奇怪打印机</td><td>洛谷 P4170 / LeetCode 664</td><td><a href="../source.html?file=cpp/class077/Code02_Coloring.cpp">Code02_Coloring.cpp</a></td><td>ACM（洛谷）：读一行目标串，输出最少涂色次数；LeetCode 用 <code>strangePrinter</code></td></tr><tr><td>合唱队</td><td>洛谷 P3205</td><td><a href="../source.html?file=cpp/class077/Code03_HeightAndChoir.cpp">Code03_HeightAndChoir.cpp</a></td><td>ACM：多组 <code>n</code> + n 个身高，读到 EOF，每组输出方案数 mod 19650827</td></tr><tr><td>移除盒子</td><td>LeetCode 546</td><td><a href="../source.html?file=cpp/class077/Code04_RemoveBoxes.cpp">Code04_RemoveBoxes.cpp</a></td><td>LeetCode 函数 <code>removeBoxes(boxes)</code>；demo main 读 <code>n</code> + n 个颜色</td></tr><tr><td>合并石头的最低成本</td><td>LeetCode 1000</td><td><a href="../source.html?file=cpp/class077/Code05_MinimumCostToMergeStones.cpp">Code05_MinimumCostToMergeStones.cpp</a></td><td>LeetCode 函数 <code>mergeStones(stones, k)</code>；demo main 读 <code>n k</code> + n 堆</td></tr><tr><td>统计不同回文子序列</td><td>LeetCode 730</td><td><a href="../source.html?file=cpp/class077/Code06_CountDifferentPalindromicSubsequences.cpp">Code06_CountDifferentPalindromicSubsequences.cpp</a></td><td>LeetCode 函数 <code>countPalindromicSubsequences(s)</code>；demo main 读一行串</td></tr><tr><td>对拍 / 边界测试</td><td>—</td><td><a href="../source.html?file=cpp/class077/tests.cpp">tests.cpp</a></td><td><code>#define NO_MAIN</code> 后 include 本集全部 cpp，跑暴力对拍 + 最大规模</td></tr></tbody></table>
-<p>约定：原 Java 类名一律保留成同名 <code>struct</code>；LeetCode 题的注释里写明「提交时把 struct 名改成 <code>Solution</code>」；每个 cpp 的 <code>main</code> 都包在 <code>#ifndef NO_MAIN</code> 里，既能单独编译成 exe 自测，又能在 <code>tests.cpp</code> 里被屏蔽。</p>
+<p><strong>本集解决什么</strong>：上一集的六道区间 dp 全靠一张 <code>dp[l][r]</code> 吃饭，本集的六道题仍然围着 <code>[l, r]</code> 转，但每一题都在上一集的骨架上多拧了一颗螺丝：有的往状态里再挂一维（「哪一端是最后进的」「前面已经跟着几个同色盒子」），有的靠观察把枚举范围从整段砍到带步长的稀疏点，还有的是计数题——两个方向的答案减起来会重复，得用「同字符最近位置」判三种情况。这六道题刷完，区间 dp 这个模型基本就摸到边界了。</p>
+<p><strong>先学什么</strong>：PPT 第 1 页原话是「前置知识: 讲解067、讲解068、讲解076 - 区间dp-上」。也就是说 <a href="../notes/class067.html">067 从递归入手二维动态规划</a>、<a href="../notes/class068.html">068 见识更多二维动态规划题目</a> 里的「暴力递归 → 记忆化 → 严格位置依赖」这套动作，<a href="../notes/class076.html">076 区间dp-上</a> 里的「<code>dp[l][r]</code> 依赖更短区间、<code>l</code> 从大到小、<code>r</code> 从小到大」的填表顺序，本集全都直接复用。</p>
+<h3>题目目录</h3>
+<ul><li><a href="#p1">完成配对需要的最少字符数量（牛客网）</a></li><li><a href="#p2">涂色 / 奇怪打印机（洛谷 P4170 / LeetCode 664）</a></li><li><a href="#p3">合唱队（洛谷 P3205）</a></li><li><a href="#p4">移除盒子（LeetCode 546）</a></li><li><a href="#p5">合并石头的最低成本（LeetCode 1000）</a></li><li><a href="#p6">统计不同回文子序列（LeetCode 730）</a></li></ul>
+<p><strong>文件</strong>：六道题各一个实现文件，另有对拍文件 <a href="../cpp/class077/tests.cpp">tests.cpp</a>：</p>
+<table><thead><tr><th>题目</th><th>文件</th></tr></thead><tbody><tr><td>括号配对最少插入</td><td><a href="../cpp/class077/Code01_MinimumInsertionsToMatch.cpp">Code01_MinimumInsertionsToMatch.cpp</a></td></tr><tr><td>涂色</td><td><a href="../cpp/class077/Code02_Coloring.cpp">Code02_Coloring.cpp</a></td></tr><tr><td>合唱队</td><td><a href="../cpp/class077/Code03_HeightAndChoir.cpp">Code03_HeightAndChoir.cpp</a></td></tr><tr><td>移除盒子</td><td><a href="../cpp/class077/Code04_RemoveBoxes.cpp">Code04_RemoveBoxes.cpp</a></td></tr><tr><td>合并石头</td><td><a href="../cpp/class077/Code05_MinimumCostToMergeStones.cpp">Code05_MinimumCostToMergeStones.cpp</a></td></tr><tr><td>不同回文子序列</td><td><a href="../cpp/class077/Code06_CountDifferentPalindromicSubsequences.cpp">Code06_CountDifferentPalindromicSubsequences.cpp</a></td></tr></tbody></table>
+<p><strong>编译</strong>（在 <code>cpp/class077</code> 目录下，单文件建 main）：</p>
+<pre><code>$env:TMP=&quot;C:\Users\16581\Desktop\deeoseek\toolchain\tmp&quot;
+..\..\..\toolchain\w64devkit\bin\g++.exe -std=c++17 -O2 -Wall Code01_MinimumInsertionsToMatch.cpp -o Code01_MinimumInsertionsToMatch.exe</code></pre>
 <hr>
-<h3 id="problem-code01_minimuminsertionstomatch">题目1 完成配对需要的最少字符数量（牛客）</h3>
-<p><strong>题目</strong>：给一个只由 <code>[</code> <code>]</code> <code>(</code> <code>)</code> 组成的串，最少插入几个字符能让所有括号正确配对。例：<code>([[])</code> 插入一个 <code>]</code> 即可。</p>
-<p><strong>思路推导（按原作者代码顺序）</strong>：</p>
-<ol><li>定义 <code>f(l, r)</code>：让 <code>s[l..r]</code> 配对<strong>至少</strong>要插入几个字符。答案就是 <code>f(0, n-1)</code>。</li><li>两个必须硬编码的边界：<code>l == r</code> 时只剩一个括号，无论它是什么都得补一个，返回 <code>1</code>；<code>l == r-1</code> 时看这两个是不是正好一对（<code>()</code> 或 <code>[]</code>），是就 <code>0</code>，不是就 <code>2</code>（比如 <code>(]</code> 两个都得各补一个）。</li><li>长度 ≥ 3 时只有两大类可能性：</li></ol>
-<p>   - <strong>可能性 1</strong>：<code>s[l]</code> 和 <code>s[r]</code> 本来就是一对 → <code>p1 = f(l+1, r-1)</code>。</p>
-<p>   - <strong>可能性 2</strong>：枚举划分点 <code>m</code>（<code>l &lt;= m &lt; r</code>），左右两段各自配好再拼起来 → <code>p2 = min(f(l,m) + f(m+1,r))</code>。</p>
-<ol><li>取 <code>min(p1, p2)</code> 记忆化进 <code>dp[l][r]</code>，初值填 <code>-1</code> 表示没算过。</li></ol>
-<p><strong>为什么这两类就够</strong>：拿着最优方案看最左边的 <code>s[l]</code>，它补完之后要么和 <code>s[r]</code> 配上（可能性 1），要么它的搭档是内部某个位置 <code>m</code>，此时 <code>l..m</code> 和 <code>m+1..r</code> 两部分互不干扰，代价可加（可能性 2）。划分枚举里 <code>m</code> 从 <code>l</code> 开始，正好覆盖「<code>l</code> 自己单独解决」这种情形。</p>
-<p><strong>状态定义</strong>：<code>dp[l][r]</code> = 让 <code>s[l..r]</code> 正确配对的最少插入字符数。</p>
-<p><strong>转移</strong>：<code>dp[l][r] = min( s[l]、s[r] 配对 ? dp[l+1][r-1] : INF, min_{m=l}^{r-1}(dp[l][m] + dp[m+1][r]) )</code>。</p>
-<p><strong>复杂度</strong>：状态 O(n²)，每个状态枚举 O(n) 个划分点，时间 O(n³)，空间 O(n²)。</p>
-<p><strong>易错点</strong>：</p>
-<ul><li><code>l == r</code>、<code>l == r-1</code> 这两个边界必须在查 <code>dp</code> 之前返回，否则会把 <code>dp[l][r]</code> 的「未计算」当成答案，或者访问到 <code>dp[l][l-1]</code> 这类非法下标。</li><li>配对判断必须区分括号种类，写成「左右都是括号就算配对」会把 <code>(]</code> 判成 0。</li><li>可能性 2 的 <code>m</code> 必须能取到 <code>l</code>，这不是冗余分支——<code>s[l]</code> 独自补一个字符的情形全靠它。</li></ul>
+<h3>本集在上一集基础上多了什么</h3>
+<table><thead><tr><th>增量</th><th>题目</th><th>具体是什么</th></tr></thead><tbody><tr><td>状态再挂一维</td><td>3、4</td><td>3 用 0/1 记「区间两端谁是最后进队的」；4 用 <code>k</code> 记「左边已经挂了几个同色盒子」</td></tr><tr><td>靠观察砍枚举</td><td>1、5</td><td>1 端点天然成对时省掉一侧；5 枚举 <code>m</code> 时步长固定 <code>k-1</code></td></tr><tr><td>计数要容斥去重</td><td>6</td><td>同字符两端之间可能还有同字符，按三种情况加/减</td></tr></tbody></table>
+<p>还有两个上一集没强调的细节：</p>
+<ul><li><strong>基例要单独铺</strong>。上一集很多题 <code>l &gt; r</code> 或 <code>l == r</code> 就能返回，本集第 2、3 题的长度 2 区间答案依赖字符是否相同，必须先把长度 2 的格子铺好，再让 <code>l</code> 从 <code>n - 3</code> 开始循环。</li><li><strong>记忆化的「未访问」标记不能随手用 0</strong>。第 4 题的答案恒大于 0，用 0 表示未算是安全的；第 1 题的答案可能是 0，就得用 <code>-1</code> 占位（原 Java 就是这么写的）。</li></ul>
 <hr>
-<h3 id="problem-code02_coloring">题目2 涂色 & 奇怪打印机（洛谷 P4170 / LeetCode 664）</h3>
-<p><strong>题目</strong>：长度 n 的木板初始无色，每次可以把一段连续区间涂成一种颜色，后涂的覆盖先涂的，求涂成目标串的最少次数。<code>RGBGR</code> 的答案是 3：先 <code>RRRRR</code>，再 <code>RGGGR</code>，最后 <code>RGBGR</code>。</p>
-<p><strong>思路推导（按原作者代码顺序）</strong>：</p>
-<ol><li><code>dp[l][r]</code> 表示涂好 <code>s[l..r]</code> 的最少次数。长度 1 的区间一次就够（<code>dp[i][i] = 1</code>）；长度 2 的区间看两个字符是否相同，相同 1 次、不同 2 次。原代码把 <code>dp[n-1][n-1]</code> 单独赋 1，是为了让后面 <code>l</code> 从 <code>n-3</code> 开始的循环不会漏掉 <code>n == 1</code> 的情况。</li><li>长度 ≥ 3 的区间分两种：</li></ol>
-<p>   - <code>s[l] == s[r]</code>：直接 <code>dp[l][r] = dp[l][r-1]</code>（原作者注释里还留了对称写法 <code>dp[l][r] = dp[l+1][r]</code>，两者等价）。</p>
-<p>   - <code>s[l] != s[r]</code>：枚举划分点 <code>m</code>，<code>dp[l][r] = min(dp[l][m] + dp[m+1][r])</code>。</p>
-<ol><li>填表顺序：<code>l</code> 从 <code>n-3</code> 递减到 0，<code>r</code> 从 <code>l+2</code> 递增到 <code>n-1</code>，保证用到的 <code>dp[l][m]</code>、<code>dp[m+1][r]</code>、<code>dp[l][r-1]</code> 都算过了。</li></ol>
-<p><strong>为什么两端同色时不用再枚举</strong>（原代码没写理由，这里补一句）：任意一个涂好 <code>l..r</code> 的方案，把「只涂到 <code>r</code> 的那些笔」删掉，剩下的笔仍然把 <code>l..r-1</code> 涂对，所以 <code>dp[l][r-1] &lt;= dp[l][r]</code>；反过来当 <code>s[l] == s[r]</code> 时，可以把涂 <code>r</code> 的那一笔和涂 <code>l</code> 的那一笔并成一笔（同色、连续区间可以一次刷过去），于是 <code>dp[l][r] &lt;= dp[l][r-1]</code>。两个方向夹住就是相等。</p>
-<p><strong>状态定义</strong>：<code>dp[l][r]</code> = 涂好区间 <code>l..r</code> 的最少次数。</p>
-<p><strong>转移</strong>：<code>s[l]==s[r]</code> 时 <code>dp[l][r] = dp[l][r-1]</code>；否则 <code>dp[l][r] = min_{m=l}^{r-1}(dp[l][m] + dp[m+1][r])</code>。</p>
-<p><strong>复杂度</strong>：时间 O(n³)，空间 O(n²)。</p>
-<p><strong>易错点</strong>：</p>
-<ul><li><code>dp[n-1][n-1] = 1</code> 那行单独写不能省，否则 <code>n == 1</code> 时 <code>l</code> 循环从 <code>-2</code> 开始、初值全 0，答案错成 0。</li><li>两端相等时是<strong>直接赋值</strong>而不是 <code>min</code>，写成 <code>min(dp[l][r], dp[l][r-1])</code> 也不会错，但若顺手写成 <code>dp[l][r-1] + 1</code> 就必错。</li><li>划分点必须枚举到 <code>m = r-1</code>，否则 <code>s[r]</code> 单独成段的情形丢了。</li></ul>
+<span id="problem-code01_minimuminsertionstomatch" aria-hidden="true"></span><h3 id="p1">一、Code01：完成配对需要的最少字符数量</h3>
+<p><strong>关键观察</strong>：这就是 <a href="../notes/class076.html#p1">076 的 1312 回文最少插入</a> 换了层皮，但配对条件从「字符相等」变成了「<code>[</code> 配 <code>]</code>、<code>(</code> 配 <code>)</code>」——<code>s[l] == '['</code> 而 <code>s[r] == '['</code> 不叫配对。看区间两端：</p>
+<ul><li>两端恰好凑成一对（<code>s[l]</code> 与 <code>s[r]</code> 是 <code>()</code> 或 <code>[]</code>）：它们可以白赚，问题缩成 <code>[l+1, r-1]</code>，不花字符；</li><li>否则（或即使能配对也不一定最优时）：在某个 <code>m</code> 处切成 <code>[l, m]</code> 与 <code>[m+1, r]</code>，两边各自配好，代价相加。</li></ul>
+<p>所以 <code>f(l, r)</code> 取「端点配对」和「枚举分割点」两个可能性的较小值。手推 <code>([[])</code>：<code>s[0] = '('</code>、<code>s[4] = ')'</code> 配对，缩成 <code>[[]]</code>，<code>s[1] = '['</code>、<code>s[3] = ']'</code> 又配对，缩成 <code>[[]</code> 中间那个 <code>[</code>，单字符返回 1 → 答案 1。</p>
+<p><strong>关键一步</strong>：基例 + 两个可能性。</p>
+<pre><code>static int f(const string&amp; s, int l, int r, vector&lt;vector&lt;int&gt;&gt;&amp; dp) {
+    if (l == r) return 1;                                  // 单个括号必须再补一个
+    if (l == r - 1) {                                      // 长度 2
+        if ((s[l] == '(' &amp;&amp; s[r] == ')') || (s[l] == '[' &amp;&amp; s[r] == ']')) return 0;
+        return 2;
+    }
+    if (dp[l][r] != -1) return dp[l][r];
+    int p1 = INT_MAX;
+    if ((s[l] == '(' &amp;&amp; s[r] == ')') || (s[l] == '[' &amp;&amp; s[r] == ']')) {
+        p1 = f(s, l + 1, r - 1, dp);                       // 可能性1：端点本来就配对
+    }
+    int p2 = INT_MAX;
+    for (int m = l; m &lt; r; m++) {                          // 可能性2：枚举划分点
+        p2 = min(p2, f(s, l, m, dp) + f(s, m + 1, r, dp));
+    }
+    int ans = min(p1, p2);
+    dp[l][r] = ans;
+    return ans;
+}</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ul><li><code>p1</code> 的初值是 <code>INT_MAX</code>，没配对就一直是无穷大；<code>p2</code> 在 <code>m</code> 循环里至少跑一次（<code>l &lt; r</code> 时必然），所以 <code>min</code> 不会落到无穷大。</li><li><strong>空串</strong>：原 Java 的 <code>compute</code> 直接 <code>f(0, -1)</code> 会越界，cpp 版补了 <code>if (n == 0) return 0;</code>。「最少插入数」对空串来说是 0，补这一行不改变题意。</li><li>用 <code>getline</code> 读串要清掉 Windows 的 <code>\r</code>，否则 <code>s[r]</code> 可能拿到 <code>'\r'</code>，配对判断全错，最后一位永远配不上。</li><li>插入数量的奇偶性有天然限制：配好之后总长必须是偶数，所以原串长度奇数时插入数就是奇数——用这个可以快速怀疑答案。</li></ul>
+<p><strong>自测</strong>：</p>
+<table><thead><tr><th>输入</th><th>输出</th><th>说明</th></tr></thead><tbody><tr><td><code>([[])</code></td><td>1</td><td>PPT 里的例子，补一个 <code>]</code></td></tr><tr><td><code>))((</code></td><td>4</td><td>4 个字符全反，长度偶数只能补 4 个</td></tr><tr><td><code>[]</code></td><td>0</td><td>本来就配对</td></tr></tbody></table>
+<p><strong>复杂度</strong>：时间 <code>O(n^3)</code>（每个区间再枚举一个划分点），空间 <code>O(n^2)</code>。</p>
 <hr>
-<h3 id="problem-code03_heightandchoir">题目3 合唱队（洛谷 P3205）</h3>
-<p><strong>题目</strong>：n 个人身高互不相同。先把他们按某个初始队形站好，然后从左到右依次插入最终队形：第一个人直接放；之后每个人若比初始队形里的<strong>前一个人</strong>高就插到最右边，矮就插到最左边。给定理想队形，求有多少种初始队形能得到它，答案 mod 19650827。</p>
-<p><strong>思路推导（按原作者代码顺序）</strong>：</p>
-<ol><li>正着模拟「插入」很难做，倒过来看：最终队形里，<strong>最后被插入的那个人一定在最左端或最右端</strong>（因为他插的时候去了队首或队尾，之后没人再动他）。</li><li>于是区间状态要带一个信息：这个区间里谁是最后插入的。<code>dp[l][r][0]</code>：形成 <code>l..r</code> 且 <code>l</code> 位置的人是最后插入的方案数；<code>dp[l][r][1]</code>：<code>r</code> 位置的人是最后插入的方案数。</li><li>边界：长度 2 的区间 <code>[i, i+1]</code>，若 <code>nums[i] &lt; nums[i+1]</code>，两种「谁是最后插入」都成立（先插矮的再插高的、先插高的再插矮的都能得到这个顺序），各记 1；否则 0。<code>n == 1</code> 单独输出 1。</li><li>长度 ≥ 3：<code>dp[l][r][0]</code> 的两个来源是「<code>l+1..r</code> 最后插入的是 <code>l+1</code>」和「<code>l+1..r</code> 最后插入的是 <code>r</code>」，条件分别是 <code>nums[l] &lt; nums[l+1]</code> 和 <code>nums[l] &lt; nums[r]</code>——因为 <code>l</code> 是最后插的、而且插在了最左边，说明他比「前一个插入的人」矮。<code>dp[l][r][1]</code> 完全对称：来源是 <code>dp[l][r-1][0]</code>（条件 <code>nums[r] &gt; nums[l]</code>）和 <code>dp[l][r-1][1]</code>（条件 <code>nums[r] &gt; nums[r-1]</code>）。</li><li>答案 <code>(dp[1][n][0] + dp[1][n][1]) % MOD</code>。</li></ol>
-<p><strong>状态定义</strong>：<code>dp[l][r][0/1]</code> = 形成区间 <code>l..r</code>、且左端点（右端点）是最后插入的人时的方案数。</p>
-<p><strong>转移</strong>（<code>nums</code> 为 1-index）：</p>
-<pre><code>dp[l][r][0] += nums[l] &lt; nums[l+1] ? dp[l+1][r][0] : 0
-dp[l][r][0] += nums[l] &lt; nums[r]   ? dp[l+1][r][1] : 0
-dp[l][r][1] += nums[r] &gt; nums[l]   ? dp[l][r-1][0] : 0
-dp[l][r][1] += nums[r] &gt; nums[r-1] ? dp[l][r-1][1] : 0</code></pre>
-<p><strong>复杂度</strong>：时间 O(n²)，空间 O(n²)；<code>compute2</code> 是滚动数组版，空间 O(n)。</p>
-<p><strong>易错点</strong>：</p>
-<ul><li>模数是 <code>19650827</code>，不是 <code>1e9+7</code>。</li><li><code>n == 1</code> 时答案为 1，<code>compute1/compute2</code> 的循环都从长度 2 起，必须特判（原 Java 的 main 里就是这么处理的）。</li><li>空队列/<code>n == 2</code> 这两个规模的初始化容易漏：长度 2 的两个状态是<strong>同时</strong>赋值的，只赋一边会丢一半方案。</li><li>空间压缩版里，<code>dp[l+1][*]</code> 这个「长度 2 的边界」是在 <code>l</code> 循环内部<strong>每轮重新写</strong>的，别以为它只初始化一次。</li></ul>
+<span id="problem-code02_coloring" aria-hidden="true"></span><h3 id="p2">二、Code02：涂色 / 奇怪打印机</h3>
+<p><strong>关键观察</strong>：把涂色顺序倒过来看——<strong>最后一次涂的一定是一段连续的、同色的区间</strong>。于是 <code>dp[l][r]</code> 记「把 <code>[l, r]</code> 涂成目标花色最少几步」，看两端：</p>
+<ul><li><code>s[l] == s[r]</code>：涂左端点的那一次，可以把右端点顺手一起覆盖掉（因为它们是同一种颜色，涂的时候横跨整段不会多花钱），所以 <code>dp[l][r] = dp[l][r-1]</code>。这一步是本集第一个「省掉枚举」的关键：<strong>两端同色时不用为右端额外付一次涂抹</strong>。</li><li><code>s[l] != s[r]</code>：两端不可能被同一次涂色覆盖，枚举分割点 <code>m</code>，左边 <code>[l, m]</code> 和右边 <code>[m+1, r]</code> 各涂各的，代价相加取最小。</li></ul>
+<p>长度 1 的区间答案是 1；长度 2 的区间，同色是 1、不同色是 2。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>dp[n - 1][n - 1] = 1;
+for (int i = 0; i &lt; n - 1; i++) {
+    dp[i][i] = 1;
+    dp[i][i + 1] = str[i] == str[i + 1] ? 1 : 2;
+}
+for (int l = n - 3, ans; l &gt;= 0; l--) {
+    for (int r = l + 2; r &lt; n; r++) {
+        if (str[l] == str[r]) {
+            dp[l][r] = dp[l][r - 1];       // 也能写 dp[l + 1][r]，两者相等
+        } else {
+            ans = INT_MAX;
+            for (int m = l; m &lt; r; m++) {
+                ans = min(ans, dp[l][m] + dp[m + 1][r]);
+            }
+            dp[l][r] = ans;
+        }
+    }
+}</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>长度 2 的格子必须在循环外单独铺，循环从 <code>l = n - 3</code> 起、<code>r = l + 2</code> 起，否则会覆盖掉基例。</li><li><code>n == 1</code> 时只设 <code>dp[0][0] = 1</code> 就够，但代码里 <code>dp[n-1][n-1] = 1</code> 之后再进 <code>i &lt; n-1</code> 循环不会执行，<code>dp[0][0]</code> 于是等于 1，路径是通的。</li><li>原 Java 在 <code>n == 0</code> 时会写 <code>dp[-1][-1]</code> 越界，cpp 补了 <code>if (n == 0) return 0;</code>。</li><li><code>s[l] == s[r]</code> 为什么能只取 <code>dp[l][r-1]</code>？因为把「涂右端那次」和「涂左端那次」合并时，覆盖下来的代价就是少一次，<code>dp[l][r-1]</code> 恰好是「右端跟着左端一起被覆盖」的最小值。用 <code>dp[l+1][r]</code> 结果一样，但不要把两个再 <code>min</code> 一遍——那是同一个值，纯属多写。</li></ul>
+<p><strong>自测</strong>：</p>
+<table><thead><tr><th>输入</th><th>输出</th><th>说明</th></tr></thead><tbody><tr><td><code>RGBGR</code></td><td>3</td><td>PPT 例子：<code>RRRRR</code> → <code>RGGGR</code> → <code>RGBGR</code></td></tr><tr><td><code>abac</code></td><td>3</td><td><code>aaa</code> → <code>aba</code> → <code>abac</code>，不能靠合并两端省步数</td></tr><tr><td><code>aaabbb</code></td><td>2</td><td>两段同色，各涂一次</td></tr></tbody></table>
+<p><strong>复杂度</strong>：时间 <code>O(n^3)</code>，空间 <code>O(n^2)</code>。</p>
 <hr>
-<h3 id="problem-code04_removeboxes">题目4 移除盒子（LeetCode 546）</h3>
-<p><strong>题目</strong>：一排盒子有颜色，每轮可以移除连续的同色 k 个，得 <code>k*k</code> 分，直到全部移除，求最大总分。</p>
-<p><strong>思路推导（按原作者代码顺序）</strong>：</p>
-<ol><li>只记区间不够：<code>[l, r]</code> 的最优解取决于「<code>l</code> 左边还挂着几个和 <code>boxes[l]</code> 同色的盒子」，因为这些盒子可以和 <code>l</code> 一起消掉换更大的平方。所以状态是 <code>f(l, r, k)</code>，<code>k</code> 是前面跟着的同色盒子数。</li><li>进函数先做一件事：从 <code>l</code> 往右把同色的一段全部吃掉，得到同色段 <code>l..s</code>。这么做是为了让后续枚举只在「颜色块的边界」上发生，不会对同一段反复切分。</li><li><code>cnt = k + (s - l + 1)</code> 是「前缀总共多少个同色」。</li><li><strong>可能性 1</strong>：前缀现在就消，得 <code>cnt*cnt</code>，再递归 <code>f(s+1, r, 0)</code>。</li><li><strong>可能性 2</strong>：前缀先留着，等后面某个同色块 <code>m</code> 再一起消。枚举 <code>m</code> 从 <code>s+2</code> 到 <code>r</code>，要求 <code>boxes[l] == boxes[m]</code> 且 <code>boxes[m-1] != boxes[m]</code>（后者保证 <code>m</code> 是一段同色的开头，是剪枝条件，跳过同色段内部的位置）。此时先消掉 <code>s+1..m-1</code>，再把 <code>cnt</code> 个前缀带到 <code>m..r</code> 上：<code>f(s+1, m-1, 0) + f(m, r, cnt)</code>。</li><li>取最大值缓存到 <code>dp[l][r][k]</code>。</li></ol>
-<p><strong>状态定义</strong>：<code>f(l, r, k)</code> = <code>boxes[l..r]</code> 全部消掉的最大得分，其中 <code>boxes[l]</code> 前面已经积累了 <code>k</code> 个同色盒子。</p>
-<p><strong>转移</strong>：</p>
-<pre><code>f(l,r,k) = max( cnt*cnt + f(s+1, r, 0),
-                max_{m in [s+2, r], boxes[m]==boxes[l], boxes[m-1]!=boxes[m]}
-                    f(s+1, m-1, 0) + f(m, r, cnt) )</code></pre>
-<p><strong>复杂度</strong>：状态 O(n³)（区间 × 前缀个数），转移 O(n)，时间 O(n⁴)，空间 O(n³)。n ≤ 100 时 <code>100³</code> 个 int 约 4 MB，可以开。</p>
-<p><strong>易错点</strong>：</p>
-<ul><li><code>l &gt; r</code> 必须返回 0，这是「消完了」的出口，也是可能性 2 里 <code>s+1 &gt; m-1</code> 时的正常路径。</li><li>缓存判断用 <code>dp[l][r][k] &gt; 0</code>，因为得分最小也是 1，0 只代表没算过。</li><li>剪枝条件 <code>boxes[m-1] != boxes[m]</code> 去掉不影响正确性，但会把同色段内部的位置全部枚举一遍，复杂度直接翻 n 倍。</li><li>可能性 1 里的 <code>f(s+1, r, 0)</code> 传的是 0，不是 <code>k</code>——前缀已经消掉了。</li></ul>
+<span id="problem-code03_heightandchoir" aria-hidden="true"></span><h3 id="p3">三、Code03：合唱队（洛谷 P3205）</h3>
+<p><strong>关键观察</strong>：这题的重点不是「怎么进队」，而是「进队规则是死的」。题面：<code>n</code> 个人按某个顺序进队，第一个人随便站；之后每个人，<strong>比上一个进队的人高就站队尾，比上一个矮就站队首</strong>（注意比较对象是「上一个进队的人」，不是队首或队尾）。给定最终队列的身高序列 <code>nums[1..n]</code>，问有多少种进队顺序能拼出它。</p>
+<p>倒着推：<strong>最后进队的人一定站在队伍的两端</strong>，因为后面没人再进队了。所以只要给 <code>[l, r]</code> 加一维「哪一端是最后进队的」：</p>
+<ul><li><code>dp[l][r][0]</code>：拼出 <code>nums[l..r]</code> 这段，且 <code>l</code> 位置的人是最后一个进队的；</li><li><code>dp[l][r][1]</code>：同上，但 <code>r</code> 位置的人是最后一个进队的。</li></ul>
+<p>以 <code>dp[l][r][0]</code> 为例：最后进队的是 <code>l</code>，它站在队首，所以它比上一个进队的人<strong>矮</strong>。上一个进队的人只能是 <code>[l+1, r]</code> 这段的两端之一：</p>
+<ul><li>若它是 <code>l+1</code>（对应 <code>dp[l+1][r][0]</code>），要 <code>nums[l] &lt; nums[l+1]</code>；</li><li>若它是 <code>r</code>（对应 <code>dp[l+1][r][1]</code>），要 <code>nums[l] &lt; nums[r]</code>。</li></ul>
+<p><code>dp[l][r][1]</code> 对称：最后进队的是 <code>r</code>，站在队尾，所以要<strong>高</strong>于上一个进队的人，于是累加 <code>nums[r] &gt; nums[l]</code> 时的 <code>dp[l][r-1][0]</code>、<code>nums[r] &gt; nums[r-1]</code> 时的 <code>dp[l][r-1][1]</code>。</p>
+<p>长度 2 的基例：只有 <code>nums[i] &lt; nums[i+1]</code> 才合法（先 <code>i+1</code> 再 <code>i</code> 站队首，或先 <code>i</code> 再 <code>i+1</code> 站队尾，两种都得到 <code>i, i+1</code>），此时两个状态都是 1；<code>nums[i] &gt; nums[i+1]</code> 时两种顺序都拼不出 <code>i, i+1</code>，都是 0。</p>
+<p><strong>关键一步</strong>：两版代码，公式一样，一版存二维、一版压成一维。</p>
+<pre><code>// compute1：二维，O(n^2) 空间
+for (int i = 1; i &lt; n; i++)
+    if (nums[i] &lt; nums[i + 1]) { dp[i][i + 1][0] = 1; dp[i][i + 1][1] = 1; }
+
+for (int l = n - 2; l &gt;= 1; l--)
+    for (int r = l + 2; r &lt;= n; r++) {
+        if (nums[l] &lt; nums[l + 1]) dp[l][r][0] = (dp[l][r][0] + dp[l + 1][r][0]) % MOD;
+        if (nums[l] &lt; nums[r])     dp[l][r][0] = (dp[l][r][0] + dp[l + 1][r][1]) % MOD;
+        if (nums[r] &gt; nums[l])     dp[l][r][1] = (dp[l][r][1] + dp[l][r - 1][0]) % MOD;
+        if (nums[r] &gt; nums[r - 1]) dp[l][r][1] = (dp[l][r][1] + dp[l][r - 1][1]) % MOD;
+    }
+return (dp[1][n][0] + dp[1][n][1]) % MOD;</code></pre>
+<pre><code>// compute2：一维 dp[r][2]，把 l 这一维滚掉
+// 每轮 l：先把 dp[l+1] 两格设成「长度 2 的基例」，再让 r 从 l+2 往上冲
+int a = 0, b = 0;
+if (nums[l] &lt; nums[l + 1]) a = (a + dp[r][0]) % MOD;
+if (nums[l] &lt; nums[r])     a = (a + dp[r][1]) % MOD;
+if (nums[r] &gt; nums[l])     b = (b + dp[r - 1][0]) % MOD;
+if (nums[r] &gt; nums[r - 1]) b = (b + dp[r - 1][1]) % MOD;
+dp[r][0] = a; dp[r][1] = b;</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ul><li><strong>模数是 19650827</strong>，不是 <code>1e9+7</code>，抄错直接 <code>WA</code>。</li><li><code>n == 1</code> 时答案是 1（只有一种队形），主函数里单独输出，不能让它掉进 <code>dp[1][1]</code> 的未初始化格子。</li><li>空间压缩版的 <code>dp</code> 是静态数组，<strong>同一进程里反复调用会读到上一组数据的残留</strong>。原 Java 没有清零 <code>dp[n]</code>，单组数据看不出来；cpp 版补了 <code>else { dp[n][0] = 0; dp[n][1] = 0; }</code>，对拍才能过。这是本题唯一需要动原逻辑的地方。</li><li>两版结论必须一致：<code>compute1()</code> 和 <code>compute2()</code> 都要在对拍里跑，一版错一版对说明滚动方向写反了。</li></ul>
+<p><strong>自测</strong>：</p>
+<table><thead><tr><th>输入</th><th>输出</th><th>说明</th></tr></thead><tbody><tr><td><code>4</code> + <code>1 2 3 4</code></td><td>8</td><td>严格递增，每步都能从两侧进，<code>2^(n-1) = 8</code></td></tr><tr><td><code>1</code> + <code>5</code></td><td>1</td><td>只有一个人</td></tr><tr><td><code>5</code> + <code>1 2 3 4 5</code></td><td>16</td><td>同理 <code>2^4 = 16</code></td></tr></tbody></table>
+<p><strong>复杂度</strong>：时间 <code>O(n^2)</code>，空间从 <code>O(n^2)</code> 压到 <code>O(n)</code>。<code>n ≤ 1000</code> 时两版都能过，压空间只为练手。</p>
 <hr>
-<h3 id="problem-code05_minimumcosttomergestones">题目5 合并石头的最低成本（LeetCode 1000）</h3>
-<p><strong>题目</strong>：n 堆石头排成一排，每次必须把<strong>连续 k 堆</strong>合并成一堆，成本是这 k 堆的总数，求合成一堆的最低成本；合不成返回 -1。</p>
-<p><strong>思路推导（按原作者代码顺序）</strong>：</p>
-<ol><li>每次合并让堆数减少 <code>k-1</code>，从 n 堆到 1 堆要减少 <code>n-1</code>，所以 <code>(n-1) % (k-1) != 0</code> 时直接返回 -1。</li><li>核心观察（原注释）：<strong><code>l..r</code> 最终会合并成几份是注定的</strong>，和怎么合并无关——份数 = <code>(len-1) % (k-1) + 1</code>。所以 <code>0..n-1</code> 在 <code>(n-1) % (k-1) == 0</code> 时必然合成 1 份。</li><li>由此推出划分的形状：若 <code>l..r</code> 最终是 1 份，那么左半 <code>l..m</code> 必须是 1 份、右半 <code>m+1..r</code> 必须是 <code>k-1</code> 份；若 <code>l..r</code> 最终是 p 份（p > 1），则左半 1 份、右半 <code>p-1</code> 份。两种情况下左半都是 1 份。</li><li>「左半是 1 份」等价于 <code>(m - l) % (k-1) == 0</code>，所以枚举 <code>m</code> 时<strong>每次跳 <code>k-1</code></strong>，从 <code>l</code> 开始。这就是原注释里反复强调的 <code>m += k - 1</code>。</li><li><code>dp[l][r]</code> 记「合并到不能再合并」的最小代价：先 <code>min(dp[l][m] + dp[m+1][r])</code>；再看 <code>(r-l) % (k-1) == 0</code> 是否成立，成立说明这一段还能再合成 1 份，加上整段的和（前缀和 <code>presum[r+1] - presum[l]</code>）。</li><li>答案 <code>dp[0][n-1]</code>。</li></ol>
-<p><strong>状态定义</strong>：<code>dp[l][r]</code> = 把 <code>l..r</code> 合并到「不能再合并」的最小代价（剩下几份由长度决定）。</p>
-<p><strong>转移</strong>：</p>
-<pre><code>dp[l][r] = min_{m = l, l+k-1, l+2(k-1), ... &lt; r} (dp[l][m] + dp[m+1][r])
-         + ( (r-l) % (k-1) == 0 ? sum(l, r) : 0 )</code></pre>
-<p><strong>复杂度</strong>：状态 O(n²)，每段划分点约 <code>len/(k-1)</code> 个，时间 O(n³/(k-1))，空间 O(n²)。</p>
-<p><strong>易错点</strong>：</p>
-<ul><li><code>k == 1</code> 时 <code>(k-1)</code> 是 0，取模直接崩。原 Java 没有保护（LeetCode 保证 k ≥ 2），C++ 版加了 <code>if (k == 1) return 0;</code>。</li><li><code>-1</code> 的判断必须放在建前缀和之前，否则白算。</li><li>前缀和多开一位（<code>presum[0] = 0</code>），<code>sum(l, r) = presum[r+1] - presum[l]</code>。</li><li>划分步长是 <code>k-1</code> 不是 1；写成 1 在 <code>k = 2</code> 时看起来碰巧对，<code>k &gt; 2</code> 立刻错。</li><li><code>ans</code> 初值 <code>INT_MAX</code>，因为 <code>m = l</code> 一定能取到，不会出现「没更新就加区间和」的溢出。</li></ul>
+<span id="problem-code04_removeboxes" aria-hidden="true"></span><h3 id="p4">四、Code04：移除盒子（LeetCode 546）</h3>
+<p><strong>关键观察</strong>：这题的反直觉之处在于——<strong>不能只按「先消哪一段」来划区间</strong>。消掉中间一段之后，左右两段会接上，原来不相邻的同色盒子可能连成一串，得分是 <code>k * k</code>，串越长越赚。所以「左边已经挂了几个同色盒子」必须是状态的一部分：</p>
+<p><code>f(l, r, k)</code>：把 <code>boxes[l..r]</code> 全消掉，同时 <code>boxes[l]</code> 左边已经贴着 <code>k</code> 个和它同色的盒子，返回能拿到的最大分。</p>
+<p>先让 <code>s</code> 一路往右吞掉 <code>boxes[l]</code> 的同色连续段，总前缀数 <code>cnt = k + s - l + 1</code>。然后两种选择：</p>
+<ul><li><strong>就地消掉前缀</strong>：得 <code>cnt * cnt</code> 分，剩下 <code>f(s+1, r, 0)</code>；</li><li><strong>让前缀留着，跟后面某个同色块一起消</strong>：枚举 <code>m</code>，<code>boxes[l] == boxes[m]</code> 且 <code>boxes[m-1] != boxes[m]</code>（保证 <code>m</code> 是该同色块的第一个），先把 <code>[s+1, m-1]</code> 单独消干净，再去消 <code>[m, r]</code> 并让前缀挂上 <code>cnt</code> 个。</li></ul>
+<p><strong>关键一步</strong>：</p>
+<pre><code>int s = l;
+while (s + 1 &lt;= r &amp;&amp; boxes[l] == boxes[s + 1]) s++;
+int cnt = k + s - l + 1;
+int ans = cnt * cnt + f(boxes, s + 1, r, 0, dp);        // 可能性1：前缀先消
+for (int m = s + 2; m &lt;= r; m++) {                      // 可能性2：前缀并到后面同色块
+    if (boxes[l] == boxes[m] &amp;&amp; boxes[m - 1] != boxes[m]) {
+        ans = max(ans, f(boxes, s + 1, m - 1, 0, dp) + f(boxes, m, r, cnt, dp));
+    }
+}
+dp[l][r][k] = ans;</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ul><li><code>l &gt; r</code> 返回 0；<code>dp[l][r][k] &gt; 0</code> 才当「算过」（答案恒 ≥ 1，所以 0 安全）。</li><li><code>m</code> 从 <code>s + 2</code> 开始而不是 <code>s + 1</code>：<code>boxes[s+1]</code> 和 <code>boxes[l]</code> 必然不同色，从它开始枚举毫无意义。</li><li>剪枝 <code>boxes[m - 1] != boxes[m]</code> 是为了让每个同色块只在它的第一个位置被考虑一次；去掉它答案不错，但会多做大量重复枚举。</li><li>三维表 <code>dp[n][n][n]</code>，<code>n = 100</code> 时是 1e6 个 <code>int</code>（4MB），够用；再大就得另想办法。</li></ul>
+<p><strong>自测</strong>：</p>
+<table><thead><tr><th>输入</th><th>输出</th><th>说明</th></tr></thead><tbody><tr><td><code>9</code> + <code>1 3 2 2 2 3 4 3 1</code></td><td>23</td><td>LeetCode 官方例子</td></tr><tr><td><code>3</code> + <code>1 1 1</code></td><td>9</td><td>三个同色一次消，<code>3 * 3</code></td></tr></tbody></table>
+<p><strong>复杂度</strong>：时间 <code>O(n^4)</code>（三层状态再乘一个 <code>m</code> 循环，剪枝让它远跑不满），空间 <code>O(n^3)</code>。</p>
 <hr>
-<h3 id="problem-code06_countdifferentpalindromicsubsequences">题目6 统计不同回文子序列（LeetCode 730）</h3>
-<p><strong>题目</strong>：给字符串 s，返回不同非空回文子序列的个数，答案 mod 1e9+7。</p>
-<p><strong>思路推导（按原作者代码顺序）</strong>：</p>
-<ol><li>先预处理两个数组：<code>left[i]</code> = <code>i</code> 左边最近的与 <code>s[i]</code> 相同的下标（没有就是 -1）；<code>right[i]</code> = <code>i</code> 右边最近的同字符下标（没有就是 n）。用 256 大小的 <code>last</code> 数组正扫一遍得 <code>left</code>、倒扫一遍得 <code>right</code>。</li><li><code>dp[i][j]</code> 表示 <code>s[i..j]</code> 上不同回文子序列的个数，<code>dp[i][i] = 1</code>，<code>i &gt; j</code> 视为 0。</li><li><code>s[i] != s[j]</code>：<code>i..j</code> 的回文串 = <code>i..j-1</code> 的 ∪ <code>i+1..j</code> 的，容斥减掉重复的 <code>i+1..j-1</code>：<code>dp[i][j] = dp[i][j-1] + dp[i+1][j] - dp[i+1][j-1]</code>。</li><li><code>s[i] == s[j]</code>：以 <code>s[i]</code> 为两端的回文串可以套在内部的任何回文串上，多出来的是 <code>2 * dp[i+1][j-1]</code> 再加 <code>a</code>、<code>aa</code> 两个短串，但要按内部还有没有 <code>a</code> 分三种情况：</li></ol>
-<p>   - <code>l = right[i]</code>、<code>r = left[j]</code>，若 <code>l &gt; r</code>：内部没有 <code>a</code> → <code>dp[i][j] = dp[i+1][j-1] * 2 + 2</code>；</p>
-<p>   - 若 <code>l == r</code>：内部恰好一个 <code>a</code> → <code>dp[i][j] = dp[i+1][j-1] * 2 + 1</code>（<code>aa</code> 已经被内部那个 <code>a</code> 贡献过）；</p>
-<p>   - 若 <code>l &lt; r</code>：内部至少两个 <code>a</code> → <code>dp[i][j] = dp[i+1][j-1] * 2 - dp[l+1][r-1]</code>（把 <code>a...a</code> 两端之间已经数过的部分扣掉，避免重复）。</p>
-<ol><li>每算完一格就 <code>% mod</code>；因为过程中会出现减法，原注释强调「只要发生减操作就 +mod」（讲解 041 同余原理），这样结果始终非负。</li></ol>
-<p><strong>状态定义</strong>：<code>dp[i][j]</code> = 区间 <code>i..j</code> 上不同回文子序列的个数。</p>
-<p><strong>转移</strong>：见上面第 3、4 条，三种 <code>s[i]==s[j]</code> 的分支由 <code>right[i]</code> 与 <code>left[j]</code> 的大小关系决定。</p>
-<p><strong>复杂度</strong>：预处理 O(n)，dp O(n²)，空间 O(n²)。</p>
-<p><strong>易错点</strong>：</p>
-<ul><li>减法之后必须 <code>+mod</code> 再 <code>%mod</code>，C++ 的 <code>%</code> 对负数取余是负的，会得到负答案。</li><li><code>dp[i+1][j-1] * 2</code> 用 <code>long long</code>；虽然每格都取模，但 <code>2 * (mod-1) + 2</code> 已经超过 int 上限一点点。</li><li><code>left</code>/<code>right</code> 用 <code>char</code> 当下标时要转 <code>unsigned char</code>，否则遇到高位字符会越界成负下标。</li><li><code>l == r</code> 与 <code>l &gt; r</code> 的分界不能写反，写反了 <code>aa</code> 会被多数或者少数一次。</li><li>循环顺序 <code>i</code> 从 <code>n-2</code> 递减、<code>j</code> 从 <code>i+1</code> 递增，保证 <code>dp[i+1][j-1]</code>、<code>dp[i][j-1]</code>、<code>dp[i+1][j]</code>、<code>dp[l+1][r-1]</code> 都算过。</li></ul>
+<span id="problem-code05_minimumcosttomergestones" aria-hidden="true"></span><h3 id="p5">五、Code05：合并石头的最低成本（LeetCode 1000）</h3>
+<p><strong>关键观察</strong>：正着看是「每次合并连续 <code>k</code> 堆」，倒着看就是「把一堆拆成 <code>k</code> 堆」。而 <code>[l, r]</code> 这段最终能变成几份，<strong>是由长度决定的，改不了</strong>：每次合并让堆数减少 <code>k - 1</code>，所以 <code>(len - 1) % (k - 1) == 0</code> 时最终是 1 份，否则是 <code>(len - 1) % (k - 1) + 1</code> 份。</p>
+<p>既然份数固定，那就能倒推出切分方式：若 <code>[l, r]</code> 最终是 1 份，那么「最后一次合并」的左半边 <code>[l, m]</code> 必然是 1 份、右半边 <code>[m+1, r]</code> 必然是 <code>k - 1</code> 份；若 <code>[l, r]</code> 最终是 <code>p</code> 份（<code>p &gt; 1</code>），左边 1 份、右边 <code>p - 1</code> 份。而「左边 1 份」这个条件，恰好把 <code>m</code> 的取值锁成了从 <code>l</code> 起、每步跳 <code>k - 1</code>：<code>m = l, l + (k-1), l + 2(k-1), ...</code>。</p>
+<p>于是 <code>dp[l][r]</code> = 把 <code>[l, r]</code> 合并到不能再合并的最小代价；枚举 <code>m</code> 时步长 <code>k - 1</code>，并且只有 <code>(r - l) % (k - 1) == 0</code> 时（这段最终就是 1 份）才要额外加上「把整段合成 1 份」的代价，也就是这段的和（前缀和 <code>O(1)</code> 求）。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>if ((n - 1) % (k - 1) != 0) return -1;          // 整体都合不成一堆
+for (int l = n - 2, ans; l &gt;= 0; l--) {
+    for (int r = l + 1; r &lt; n; r++) {
+        ans = INT_MAX;
+        for (int m = l; m &lt; r; m += k - 1) {     // 步长 k-1 是本题的灵魂
+            ans = min(ans, dp[l][m] + dp[m + 1][r]);
+        }
+        if ((r - l) % (k - 1) == 0) {            // 最终还能合成 1 份，再加合并代价
+            ans += presum[r + 1] - presum[l];
+        }
+        dp[l][r] = ans;
+    }
+}
+return dp[0][n - 1];</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ul><li><code>k == 1</code>：原 Java 直接算 <code>(k - 1)</code> 的模，除零异常。题目保证 <code>k ≥ 2</code>，cpp 版给了 <code>if (k == 1) return 0;</code> 的安全出口（不合并，代价本来就是 0）。</li><li><code>(n - 1) % (k - 1) != 0</code> 时整段合成 1 堆不可能，直接返回 -1，不进入填表。</li><li>前缀和 <code>presum</code> 多开一位、从下标 1 开始存，<code>[l, r]</code> 的和是 <code>presum[r + 1] - presum[l]</code>；写成 <code>presum[r] - presum[l]</code> 就少算了 <code>stones[l]</code>。</li><li>别把「加合并代价」放到 <code>m</code> 循环里面——整段合成 1 份只发生一次，放在循环外、按 <code>(r - l)</code> 判断一次就够。</li></ul>
+<p><strong>自测</strong>：</p>
+<table><thead><tr><th>输入</th><th>输出</th><th>说明</th></tr></thead><tbody><tr><td><code>4 2</code> + <code>3 2 4 1</code></td><td>20</td><td><code>k = 2</code>，官方例子</td></tr><tr><td><code>4 3</code> + <code>3 2 4 1</code></td><td>-1</td><td><code>(4-1) % 2 = 1</code>，合不成一堆</td></tr></tbody></table>
+<p><strong>复杂度</strong>：时间 <code>O(n^3)</code>（<code>m</code> 循环步长 <code>k-1</code>，实际约 <code>n^2 * n/(k-1)</code>），空间 <code>O(n^2)</code>。</p>
 <hr>
-<h3>C++ 移植要点</h3>
-<ul><li><strong>类名与结构</strong>：原 Java 类全部保留成同名 <code>struct</code>；<code>static</code> 成员数组用 C++17 的 <code>inline static</code>（<code>Code03</code> 的 <code>nums</code>、<code>dp</code>），<code>MAXN</code>、<code>MOD</code> 用 <code>static const int</code>。</li><li><strong>二维/三维表</strong>：Java 的 <code>int[][]</code> 换成 <code>vector&lt;vector&lt;int&gt;&gt;</code>，<code>int[][][]</code> 换成三层 <code>vector</code>（<code>Code04</code> 的 n = 100 时约 4 MB，堆上分配没问题）。记忆化用的「未计算」标记依旧是 <code>-1</code>，所以 <code>compute</code> 里要先整体填 -1。</li><li><strong>数据范围与溢出</strong>：<code>Code06</code> 的 dp 在 Java 里是 <code>long[][]</code>，C++ 换成 <code>long long</code>，并且每格 <code>% mod</code>；<code>Code01</code> 的 <code>p1/p2</code> 用 <code>INT_MAX</code> 当无穷，注意不要拿它直接参与加法（原代码只在能配对时赋值）。</li><li><strong>输入方式</strong>：<code>Code03</code> 原 Java 用 <code>StreamTokenizer</code> 循环读到 EOF，C++ 用 <code>while (cin &gt;&gt; n)</code> 完全等价；<code>Code01</code>/<code>Code02</code>/<code>Code06</code> 是读一行字符串，用 <code>getline</code> 并去掉 Windows 遗留的 <code>'\r'</code>。</li><li><strong>递归 vs 迭代</strong>：<code>Code01</code>、<code>Code04</code> 保留原作者的递归+记忆化；<code>Code02</code>、<code>Code05</code>、<code>Code06</code> 保留原作者的迭代填表顺序。<code>Code04</code> 的递归深度最多 100 层，安全。</li><li><strong>对原 Java 的三处补丁</strong>（都写在对应 cpp 的注释里）：</li></ul>
-<p>  1. <code>Code03::compute2</code> 的 <code>dp[n][0..1]</code> 在 <code>nums[n-1] &gt;= nums[n]</code> 时没有清零。原 Java 的 <code>dp</code> 是 static 数组，单组数据时初始为 0 所以看不出来，但多次调用会读到上一组的残留值，C++ 版补了 <code>else { dp[n][0] = dp[n][1] = 0; }</code>。</p>
-<p>  2. <code>Code05::mergeStones</code> 在 <code>k == 1</code> 时会对 <code>(k - 1)</code> 取模除零（原 Java 抛异常，LeetCode 保证 k ≥ 2），C++ 版加了安全出口。</p>
-<p>  3. <code>Code01</code>/<code>Code02</code>/<code>Code06</code> 在原 Java 里遇到空串会访问非法下标，C++ 版在入口补了空串保护（题目保证非空，不影响正常路径）。</p>
-<ul><li><strong>输出</strong>：统一用 <code>'\n'</code> 而不是 <code>endl</code>，避免 flush 开销。</li></ul>
-<h3>正确性验证</h3>
-<p><code>tests.cpp</code> 用 <code>#define NO_MAIN</code> include 本集全部 6 个 cpp，实际跑了 <strong>2091 条断言，全部通过</strong>（输出 <code>all pass</code>，耗时约 1.1 s）：</p>
-<ul><li><strong>Code01</strong>：长度 1~4 的括号串<strong>全部枚举</strong>（4 + 16 + 64 + 256 = 340 个），逐个与「暴力逐层枚举插入 0、1、2… 个字符直到出现合法串」的结果对拍；再随机 200 个长度 ≤ 60 的串，与数学不变量「最少插入数 = n − 2 × 最大非交叉配对数」交叉验证；边界 n = 200 随机串，以及全 <code>'('</code> 的串必须返回 n。</li><li><strong>Code02</strong>：n ≤ 5 时枚举所有由 3 种颜色组成的目标串（3+9+27+81+243 = 363 个），与「BFS 遍历所有部分涂色状态」求出的真实最少次数对拍；n = 100 的长串验证三个不变量——答案落在 <code>[1, 颜色段数]</code>、与压缩连续同色后的串答案相同、与翻转后的串答案相同；全同色串必须返回 1。</li><li><strong>Code03</strong>：n ≤ 7 时每个 n 随机 40 个排列，与「枚举全部 n! 个初始队形、按题面规则真实模拟入队」的暴力计数对拍，<strong><code>compute1</code> 和 <code>compute2</code> 都参与对拍</strong>；n = 1000 的两组数据（随机排列、递增序列）要求两版答案完全一致；n = 2 时答案必须是 2。</li><li><strong>Code04</strong>：n ≤ 8 时每个 n 随机 25 组、8 种颜色组合，与「枚举任意一段同色连续段先消」的暴力（带记忆化）对拍；边界 n = 100 全同色必须是 10000，随机 n = 100 验证答案关于左右翻转对称。</li><li><strong>Code05</strong>：n ≤ 7、k ∈ {2, 3} 时每个组合随机 15 组，与「暴力枚举任意一次 k 连合并」对拍（不可合并时两边都必须是 -1）；n = 30、k = 2 与朴素 O(n³) 区间 dp 互验；n = 30、k = 3 必须返回 -1；n = 1 必须返回 0。</li><li><strong>Code06</strong>：n ≤ 12 时每个 n 随机 12 个串，与「枚举全部 2^n 个子序列、回文去重」的暴力对拍；边界 n = 1000 全 <code>'a'</code> 必须返回 1000（<code>a, aa, …, a^1000</code>），n = 1000 随机串答案必须在 <code>[0, mod)</code> 内。</li></ul>
-<p>另外每个 cpp 都用 <code>g++ -std=c++17 -O2 -Wall</code> 单独编译过，<strong>0 error、0 warning</strong>；各自 <code>main</code> 也用样例跑过：<code>([[])</code>→1、<code>RGBGR</code>→3、<code>1 2 3 4</code>→8、<code>[1,3,2,2,2,3,4,3,1]</code>→23、<code>stones=[3,2,4,1], k=2</code>→20、<code>bccb</code>→6。</p>
-<h3>本集小结</h3>
-<ul><li>区间 dp 的两把斧：<strong>端点讨论</strong>（题目 1、2、3、6）和<strong>划分点枚举</strong>（题目 5，题目 1、2 也用它兜底）。写之前先问一句「最左/最右这个元素，它的归宿有几种」，通常答案就出来了。</li><li>状态维度不够时，就往状态上挂「额外携带的信息」：题目 4 挂了「前缀还带几个同色」，题目 3 挂了「哪一端是最后插入的」，题目 6 则先预处理出 <code>left/right</code> 把「内部还有没有同字符」变成 O(1) 查询。</li><li>题目 5 是「观察优化枚举」的典型：先证明「区间最终几份是注定的」，再推出 <code>m += k-1</code>，把划分点从 O(n) 压到 O(n/(k-1))。这类「先想清楚枚举的东西到底有没有用」的思路，后面讲解 082、087 还会反复出现。</li><li>六个题的填表顺序都是「短区间先算」，注意长度 1、长度 2 这两个初始化台阶，以及 <code>s[l] == s[r]</code> 时可以直接搬运 <code>dp[l][r-1]</code>（题目 2）这类省掉一层枚举的结论。</li></ul>
+<span id="problem-code06_countdifferentpalindromicsubsequences" aria-hidden="true"></span><h3 id="p6">六、Code06：统计不同回文子序列（LeetCode 730）</h3>
+<p><strong>关键观察</strong>：计数题的麻烦在<strong>去重</strong>。<code>dp[i][j]</code> 记 <code>s[i..j]</code> 里不同非空回文子序列的个数。分两种：</p>
+<ul><li><code>s[i] != s[j]</code>：容斥。<code>dp[i][j] = dp[i][j-1] + dp[i+1][j] - dp[i+1][j-1]</code>，中间那段被算了两次。</li><li><code>s[i] == s[j]</code>：以 <code>s[i]</code> 包住中间所有回文串（再多两个、一个、零个 <code>s[i]</code>）。但中间可能本来就出现过 <code>s[i]</code>，重复的必须减掉——于是要预处理：</li></ul>
+<p>  - <code>right[i]</code>：<code>i</code> 右边最近的、和 <code>s[i]</code> 相同的位置（没有就是 <code>n</code>）；</p>
+<p>  - <code>left[j]</code>：<code>j</code> 左边最近的、和 <code>s[j]</code> 相同的位置（没有就是 <code>-1</code>）。</p>
+<p>  设 <code>l = right[i]</code>、<code>r = left[j]</code>：</p>
+<p>  - <code>l &gt; r</code>：<code>(i, j)</code> 内部没有 <code>s[i]</code>，<code>dp = dp[i+1][j-1] * 2 + 2</code>（内部每个回文串包上一层，再加单个字符和两个字符）；</p>
+<p>  - <code>l == r</code>：内部只有一个 <code>s[i]</code>，<code>dp = dp[i+1][j-1] * 2 + 1</code>（<code>aa</code> 这种情况被包一层重复了，少加一个）；</p>
+<p>  - <code>l &lt; r</code>：内部至少两个 <code>s[i]</code>，<code>dp = dp[i+1][j-1] * 2 - dp[l+1][r-1]</code>（最外层那批和之前出现过的重了，减掉中间那段）。</p>
+<p><strong>关键一步</strong>：正反扫两遍求 <code>left</code> / <code>right</code>，再按三种情况填表。</p>
+<pre><code>vector&lt;int&gt; last(256, -1);
+for (int i = 0; i &lt; n; i++) { left[i] = last[(unsigned char)str[i]]; last[(unsigned char)str[i]] = i; }
+fill(last.begin(), last.end(), n);
+for (int i = n - 1; i &gt;= 0; i--) { right[i] = last[(unsigned char)str[i]]; last[(unsigned char)str[i]] = i; }
+
+for (int i = n - 2, l, r; i &gt;= 0; i--)
+    for (int j = i + 1; j &lt; n; j++) {
+        if (str[i] != str[j]) {
+            dp[i][j] = dp[i][j - 1] + dp[i + 1][j] - dp[i + 1][j - 1] + mod;
+        } else {
+            l = right[i]; r = left[j];
+            if (l &gt; r)      dp[i][j] = dp[i + 1][j - 1] * 2 + 2;
+            else if (l == r) dp[i][j] = dp[i + 1][j - 1] * 2 + 1;
+            else             dp[i][j] = dp[i + 1][j - 1] * 2 - dp[l + 1][r - 1] + mod;
+        }
+        dp[i][j] %= mod;
+    }</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ul><li><strong>每个减号后面都要 <code>+ mod</code> 再取模</strong>，否则负数取模在 C++ 里还是负数。这就是 <a href="../notes/class041.html">041 同余原理</a> 那句「只要发生减操作就 + mod」。</li><li><code>dp</code> 用 <code>long long</code>：<code>* 2</code> 之后有 <code>1e9+7</code> 量级，<code>int</code> 会溢出，虽然每次 <code>% mod</code> 后结果不大，但 <code>* 2 + 2</code> 的中间值会越过 <code>int</code> 上限。</li><li><code>left</code> / <code>right</code> 的初值必须分清楚：<code>left</code> 用 <code>-1</code> 表示「左边没有」，<code>right</code> 用 <code>n</code> 表示「右边没有」，两者对称，别混用。</li><li><code>dp[i][i] = 1</code>：单字符本身就是一个回文子序列。</li><li>空串：原 Java 会访问 <code>dp[0][-1]</code> 越界，cpp 补了 <code>if (str.empty()) return 0;</code>。</li></ul>
+<p><strong>自测</strong>：</p>
+<table><thead><tr><th>输入</th><th>输出</th><th>说明</th></tr></thead><tbody><tr><td><code>bccb</code></td><td>6</td><td>官方例子：<code>b</code> <code>c</code> <code>bb</code> <code>cc</code> <code>bcb</code> <code>bccb</code></td></tr><tr><td><code>aaa</code></td><td>3</td><td><code>a</code> <code>aa</code> <code>aaa</code>，不能算成 7 个</td></tr><tr><td><code>abcd</code></td><td>4</td><td>四个单字符</td></tr><tr><td><code>a</code></td><td>1</td><td>单字符</td></tr></tbody></table>
+<p><strong>复杂度</strong>：时间 <code>O(n^2)</code>，空间 <code>O(n^2)</code>。</p>
+<hr>
+<h3>自测汇总</h3>
+<p>在 <code>cpp/class077</code> 下逐个编译单文件、逐个喂样例，再编 <code>tests.cpp</code> 跑穷举对拍：</p>
+<table><thead><tr><th>题目</th><th>样例（输入 → 输出）</th><th>对拍</th></tr></thead><tbody><tr><td>Code01</td><td><code>([[])</code> → 1；<code>))((</code> → 4；<code>[]</code> → 0</td><td>全区间枚举</td></tr><tr><td>Code02</td><td><code>RGBGR</code> → 3；<code>abac</code> → 3；<code>aaabbb</code> → 2</td><td>枚举涂色序列</td></tr><tr><td>Code03</td><td><code>4/1 2 3 4</code> → 8；<code>1/5</code> → 1；<code>5/1 2 3 4 5</code> → 16</td><td>全排列模拟进队，两版代码都对</td></tr><tr><td>Code04</td><td><code>1 3 2 2 2 3 4 3 1</code> → 23；<code>1 1 1</code> → 9</td><td>记忆化枚举先消哪段</td></tr><tr><td>Code05</td><td><code>4 2/3 2 4 1</code> → 20；<code>4 3/3 2 4 1</code> → -1</td><td>小规模区间 dp 直接算</td></tr><tr><td>Code06</td><td><code>bccb</code> → 6；<code>aaa</code> → 3；<code>abcd</code> → 4；<code>a</code> → 1</td><td>枚举所有子序列去重</td></tr></tbody></table>
+<p><strong>待核实</strong>：</p>
+<ul><li>第 3 题的题面规则以 <code>tests.cpp</code> 里的暴力为准——「比上一个人高就站队尾、矮就站队首」，比较对象是<strong>上一个进队的人</strong>，不是队首/队尾。博客和题解里有把它讲成「和队首队尾比」的版本，那样推出来的递推式不一样，别混。</li><li>第 1 题的测试链接已失效与否没验证，代码按「插入最少括号使整串正确配对」实现，样例能对上。</li></ul>
+<hr>
+<details>
+<summary>编译与对拍真实输出</summary>
+<pre><code>$ g++.exe -std=c++17 -O2 -Wall Code01_MinimumInsertionsToMatch.cpp -o Code01_MinimumInsertionsToMatch.exe
+$ g++.exe -std=c++17 -O2 -Wall Code02_Coloring.cpp -o Code02_Coloring.exe
+$ g++.exe -std=c++17 -O2 -Wall Code03_HeightAndChoir.cpp -o Code03_HeightAndChoir.exe
+$ g++.exe -std=c++17 -O2 -Wall Code04_RemoveBoxes.cpp -o Code04_RemoveBoxes.exe
+$ g++.exe -std=c++17 -O2 -Wall Code05_MinimumCostToMergeStones.cpp -o Code05_MinimumCostToMergeStones.exe
+$ g++.exe -std=c++17 -O2 -Wall Code06_CountDifferentPalindromicSubsequences.cpp -o Code06_CountDifferentPalindromicSubsequences.exe
+# 六个文件全部 exit=0，无 warning
+
+$ &quot;([[])&quot; | Code01_MinimumInsertionsToMatch.exe
+1
+$ &quot;))((&quot; | Code01_MinimumInsertionsToMatch.exe
+4
+$ &quot;[]&quot; | Code01_MinimumInsertionsToMatch.exe
+0
+
+$ &quot;RGBGR&quot; | Code02_Coloring.exe
+3
+$ &quot;abac&quot; | Code02_Coloring.exe
+3
+$ &quot;aaabbb&quot; | Code02_Coloring.exe
+2
+
+$ &quot;4`n1 2 3 4&quot; | Code03_HeightAndChoir.exe
+8
+$ &quot;1`n5&quot; | Code03_HeightAndChoir.exe
+1
+$ &quot;5`n1 2 3 4 5&quot; | Code03_HeightAndChoir.exe
+16
+
+$ &quot;9`n1 3 2 2 2 3 4 3 1&quot; | Code04_RemoveBoxes.exe
+23
+$ &quot;3`n1 1 1&quot; | Code04_RemoveBoxes.exe
+9
+
+$ &quot;4 2`n3 2 4 1&quot; | Code05_MinimumCostToMergeStones.exe
+20
+$ &quot;4 3`n3 2 4 1&quot; | Code05_MinimumCostToMergeStones.exe
+-1
+
+$ &quot;bccb&quot; | Code06_CountDifferentPalindromicSubsequences.exe
+6
+$ &quot;aaa&quot; | Code06_CountDifferentPalindromicSubsequences.exe
+3
+$ &quot;abcd&quot; | Code06_CountDifferentPalindromicSubsequences.exe
+4
+$ &quot;a&quot; | Code06_CountDifferentPalindromicSubsequences.exe
+1
+
+$ g++.exe -std=c++17 -O2 -Wall -o tests.exe tests.cpp   # compile-exit=0
+$ ./tests.exe
+checked 2091 assertions
+all pass</code></pre>
+</details>
 </div></div></body></html>

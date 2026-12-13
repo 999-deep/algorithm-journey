@@ -1,4 +1,4 @@
-// Kruskal 重构树模版题，对应 Code01_KruskalRebuild1.java（Java 版转写）
+﻿// Kruskal 重构树模版题，对应 Code01_KruskalRebuild1.java（Java 版转写）
 // 图里有 n 个点，m 条无向边，每条边给定边权，图里可能有若干个连通的部分
 // 一共有 q 条查询，每条查询都是如下的格式
 // 查询 x y : 点 x 和点 y 希望连通起来，其中的最大边权希望尽量小，打印这个值

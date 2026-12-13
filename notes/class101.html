@@ -25,110 +25,122 @@ hr{border:0;border-top:1px solid var(--line);margin:20px 0}
 a{color:var(--acc)}
 </style></head><body><div class="w"><nav><a href="../路线.html#l101">← 学习路线</a> <a href="class100.html">← 上一集</a> <a href="class102.html">下一集 →</a></nav><div class="content">
 <h2>101【扩展】KMP算法相关题目</h2>
+<blockquote><p>视频：<a href="https://www.bilibili.com/video/BV13m41197tS">算法讲解101（B站 · 左程云）</a></p></blockquote>
 <blockquote><p><strong>适用范围</strong>：B · 蓝桥 A 组省赛·国赛 / 研究生组 — 快速幂、逆元容斥、KMP、AC 自动机、Manacher、字符串哈希，蓝桥 A 组国赛和研究生组常见</p></blockquote>
-<blockquote><p>对应视频：左程云《算法通关》第 101 集（KMP 算法相关题目）</p><p>原始 Java 源码：<code>src/class101/</code>（4 个文件）</p><p>课件：<code>算法讲解101【扩展】 KMP算法相关题目.pptx</code></p><p>前置：100（KMP 原理与代码详解）、084 / 085（数位 dp，题目 4 用到）</p><p>本篇是讲解笔记，<strong>每个题目都有独立的 C++ 文件</strong>，见下面的索引表。</p></blockquote>
-<h3>文件索引</h3>
-<table><thead><tr><th>题目</th><th>平台 / 题号</th><th>C++ 文件</th><th>输入输出</th></tr></thead><tbody><tr><td>题目 1：最短循环节的长度</td><td>洛谷 <a href="https://www.luogu.com.cn/problem/P4391">P4391</a></td><td><a href="../source.html?file=cpp/class101/Code01_RepeatMinimumLength.cpp">Code01_RepeatMinimumLength.cpp</a></td><td>ACM：第一行 <code>n</code>，第二行字符串 <code>s</code>，输出一个整数</td></tr><tr><td>题目 2：不停删除之后剩下的字符串</td><td>洛谷 <a href="https://www.luogu.com.cn/problem/P4824">P4824</a></td><td><a href="../source.html?file=cpp/class101/Code02_DeleteAgainAndAgain.cpp">Code02_DeleteAgainAndAgain.cpp</a></td><td>ACM：两行，<code>s1</code>、<code>s2</code>，输出删完剩下的串</td></tr><tr><td>题目 3：二叉树中的链表</td><td>力扣 <a href="https://leetcode.cn/problems/linked-list-in-binary-tree/">1367</a></td><td><a href="../source.html?file=cpp/class101/Code03_LinkedListInBinaryTree.cpp">Code03_LinkedListInBinaryTree.cpp</a></td><td>函数 <code>isSubPath(head, root)</code>；文件里带手测 main</td></tr><tr><td>题目 4：找到所有好字符串</td><td>力扣 <a href="https://leetcode.cn/problems/find-all-good-strings/">1397</a></td><td><a href="../source.html?file=cpp/class101/Code04_FindAllGoodStrings.cpp">Code04_FindAllGoodStrings.cpp</a></td><td>函数 <code>findGoodStrings(n, s1, s2, evil)</code>；文件里带手测 main</td></tr></tbody></table>
-<p>对拍与边界测试单独放在 <a href="../source.html?file=cpp/class101/tests.cpp">tests.cpp</a>，用 <code>#define NO_MAIN</code> 把各文件的 <code>main</code> 屏蔽掉再逐个 include。</p>
-<h3>编译</h3>
-<pre><code># 单题
-g++ -std=c++17 -O2 -Wall Code01_RepeatMinimumLength.cpp -o Code01
-# 全部对拍（4 个实现 + 独立暴力，跑完打印 all pass）
-g++ -std=c++17 -O2 -Wall tests.cpp -o tests &amp;&amp; ./tests</code></pre>
+<p><strong>本集解决什么</strong>：上一集（100）把 KMP 讲完了，这一集不推新算法，只练一件事——<strong>把"已经匹配了 j 个字符，再来一个字符 c 能匹配到多长"这个查询塞进别的过程里</strong>：塞进一条扫描线（题 1、2）、塞进树的 DFS（题 3）、塞进数位 dp 的状态（题 4）。把这件事抽出来就是题 4 里的 <code>jump(c, j)</code>，它靠 next 数组在均摊 O(1) 内回答。</p>
+<p><strong>先学什么</strong>：课件第 1 页原话「<strong>前置知识：讲解084、讲解085 - 数位dp，本节课题目4需要；讲解100 - KMP算法原理和代码详解</strong>」，并强调「求 s2 的 next 数组 O(m)，均摊 1 个位置 O(1)；匹配主流程 O(n)，均摊 s1 中 1 个位置的比对/跳转 O(1)」。对应笔记：<a href="../notes/class100.html">100 KMP算法原理和代码详解</a>、<a href="../notes/class084.html">084 数位 dp - 上</a>、<a href="../notes/class085.html">085 数位 dp - 下</a>。题 4 的 dp 骨架就是 084/085 那套「贴着上界 / 已放开」的双状态。</p>
+<h3>题目目录</h3>
+<ul><li><a href="#p1">一、Code01：最短循环节的长度（洛谷 P4391）</a></li><li><a href="#p2">二、Code02：不停删除之后剩下的字符串（洛谷 P4824）</a></li><li><a href="#p3">三、Code03：二叉树中的链表（力扣 1367）</a></li><li><a href="#p4">四、Code04：找到所有好字符串（力扣 1397）</a></li><li><a href="#java-与-c-的差异">Java 与 C++ 的差异</a></li></ul>
+<p><strong>文件</strong>：<a href="../cpp/class101/Code01_RepeatMinimumLength.cpp">Code01_RepeatMinimumLength.cpp</a> · <a href="../cpp/class101/Code02_DeleteAgainAndAgain.cpp">Code02_DeleteAgainAndAgain.cpp</a> · <a href="../cpp/class101/Code03_LinkedListInBinaryTree.cpp">Code03_LinkedListInBinaryTree.cpp</a> · <a href="../cpp/class101/Code04_FindAllGoodStrings.cpp">Code04_FindAllGoodStrings.cpp</a> · 对拍 <a href="../cpp/class101/tests.cpp">tests.cpp</a>（<code>#define NO_MAIN</code> 后逐个 include）</p>
 <hr>
-<h3>0. 本集定位：next 数组是「复用已经匹配过的信息」</h3>
-<p>课件第一页把两层关系说清楚了：</p>
-<ul><li>KMP 上期（100）解决的是「怎么快速求 next 数组、怎么在 s1 里找 s2」。两个结论要记牢：求 s2 的 next 数组整体 <code>O(m)</code>，<strong>均摊到每个位置是 O(1)</strong>；匹配主流程整体 <code>O(n)</code>，<strong>s1 里每个位置的比对与跳转均摊也是 O(1)</strong>。</li><li>本期的四道题都不是「标准匹配」，但都在用同一件事：<strong>next 数组能在 O(1) 均摊代价内回答「已经匹配了 j 个字符，再来一个字符 c，能匹配到多长」</strong>。把这个问题抽出来，就是题目 4 里的 <code>jump(c, j)</code>。</li></ul>
-<p>所以本集不重新推 KMP，只反复练「把匹配状态塞进别的过程里」：塞进一条扫描线（题目 1、2）、塞进树的 DFS（题目 3）、塞进数位 dp 的状态（题目 4）。</p>
-<p>记 <code>next[i]</code> 为 <code>s[0..i-1]</code> 的<strong>最长真前缀 = 后缀</strong>的长度（<code>next[0] = -1</code>、<code>next[1] = 0</code>），本集所有推导都基于这一条定义。</p>
-<hr>
-<h3 id="problem-code01_repeatminimumlength">1. 题目 1：最短循环节的长度（洛谷 P4391）</h3>
-<p><strong>题意</strong>：<code>s</code> 一定由某个循环节不断自我连接而成，至少重复 2 次，<strong>但最后一个循环节不一定完整</strong>。求最短循环节长度。</p>
-<p><strong>推导（这一题一行代码，但要能说出为什么）</strong>：</p>
-<p>设 <code>p</code> 是一个「周期」，含义是 <code>s[i] == s[i+p]</code> 对所有合法的 <code>i</code> 都成立。<code>s</code> 由长度 <code>p</code> 的循环节自我连接而成，等价于 <code>p</code> 是 <code>s</code> 的周期。</p>
-<p>第一步，<code>n - next[n]</code> 一定是周期。设 <code>next[n] = k</code>，按定义 <code>s[0..k-1] == s[n-k..n-1]</code>，也就是把 <code>s</code> 左移 <code>p = n-k</code> 位后，前 <code>k</code> 个字符与原来的后 <code>k</code> 个字符完全重合，即 <code>s[i] == s[i+p]</code> 对 <code>i ∈ [0, k-1]</code> 成立。而 <code>i + p = i + n - k</code>，当 <code>i &gt;= k</code> 时 <code>i + p &gt;= n</code> 越界，不需要验证。所以 <code>p = n - k</code> 是周期。</p>
-<p>第二步，它是最短的。若 <code>p</code> 是周期，则 <code>s[0..n-p-1] == s[p..n-1]</code>，即长度为 <code>n-p</code> 的前缀等于后缀，<code>n-p</code> 是一个 border（真前缀 = 后缀的长度）。<code>next[n]</code> 是<strong>最长</strong> border，所以 <code>n-p &lt;= next[n]</code>，即 <code>p &gt;= n - next[n]</code>。结合第一步，<code>n - next[n]</code> 就是最小周期。</p>
-<p><strong>为什么「最后一个循环节不完整」不影响</strong>：上面的证明只用到 <code>s[i] == s[i+p]</code> 这个偏移性质，不要求 <code>n</code> 是 <code>p</code> 的整数倍。截断只会让最后一个循环节短一截，偏移关系依然成立。反过来说，如果 <code>n % p == 0</code>，这题就退化成「循环节整除长度」，可以直接枚举因子做了。</p>
-<p><strong>状态定义</strong>：<code>next[i]</code> = <code>s[0..i-1]</code> 的最长 border 长度。</p>
-<p><strong>转移</strong>：标准 KMP 求 next。<code>cn</code> 是当前候选 border 长度：</p>
-<pre><code>while (i &lt;= n) {
-    if (s[i-1] == s[cn]) next[i++] = ++cn;
-    else if (cn &gt; 0)     cn = next[cn];
-    else                 next[i++] = 0;
+<span id="problem-code01_repeatminimumlength" aria-hidden="true"></span><h3 id="p1">一、Code01：最短循环节的长度（洛谷 P4391）</h3>
+<p>给定串 <code>s</code>（<code>|s| ≤ 1e6</code>），它一定由某个循环节不断自我拼接而成、至少重复两次，但<strong>最后一节可以不完整</strong>。求最短循环节长度。</p>
+<p><strong>关键观察</strong>：循环节长度 <code>p</code> 意味着 <code>s[i] == s[i-p]</code> 对所有 <code>i ≥ p</code> 成立，也就是 <code>s</code> 只由前 <code>p</code> 个字符决定。KMP 的 <code>next[n]</code> 是 <code>s</code> 的最长 border（真前缀 = 真后缀）长度，而"最长 border"和"最小周期"是一对反义词：<code>p = n - next[n]</code>。直觉是——<code>next[n]</code> 越长，说明"后面能白拿的前缀"越多，要新造的东西就越少。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>static int compute() {
+    nextArray();          // 求到 next[n]
+    return n - next[n];
 }</code></pre>
-<p><strong>复杂度</strong>：时间 <code>O(n)</code>，空间 <code>O(n)</code>。<code>cn = next[cn]</code> 每次至少让 <code>cn</code> 减 1，而 <code>cn</code> 总共只增加 <code>n</code> 次，所以 while 的总跳转次数不超过 <code>n</code>。</p>
-<p><strong>易错点</strong>：</p>
-<ul><li><code>next[1] = 0</code> 要求 <code>n &gt;= 1</code>；<code>n == 1</code> 时答案是 1。</li><li>下标是 <code>s[i-1] == s[cn]</code>，不是 <code>s[i] == s[cn]</code>——这里 <code>i</code> 表示「正在求 <code>next[i]</code>」，比较的是第 <code>i</code> 个字符（0 基）和第 <code>cn</code> 个字符。</li><li>答案直接 <code>n - next[n]</code>，不要写成 <code>n - next[n-1]</code>。</li></ul>
+<p><code>nextArray</code> 用最朴素的两参数写法，<code>next[0] = -1; next[1] = 0; i = 2, cn = 0;</code>，循环条件是 <strong><code>i &lt;= n</code></strong>——一定要算到 <code>next[n]</code> 这一项，这是本题的答案来源，只算到 <code>n-1</code> 就白算了。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>循环 <code>while (i &lt;= n)</code> 而不是 <code>i &lt; n</code>；<code>next</code> 数组至少要开 <code>n + 1</code>（代码里 <code>MAXN = 1000001</code> 刚好）。</li><li><code>n = 1</code> 时 <code>next[1] = 0</code>，返回 <code>1</code>，正确（它自己就是循环节）。</li><li>最后一节不完整<strong>不影响</strong>公式：<code>abcdabcdabc</code> 的 <code>next[11] = 7</code>（border 是 <code>abcdabc</code>），<code>11 - 7 = 4</code> 照样对。不要试图用 <code>n % p == 0</code> 之类的整除判断去修正。</li><li><code>s[i-1]</code> 和 <code>s[cn]</code> 的下标差一位是 KMP 的标准写法，别写成 <code>s[i]</code>（会越界读）。</li><li>题面保证至少重复两次，所以 <code>next[n] &gt; 0</code>；如果拿到不重复的串，<code>n - next[n]</code> 会退化成 <code>n</code>，答案仍然"自洽"但不是本题语义。</li></ul>
+<p><strong>自测</strong>：</p>
+<pre><code>3
+aba
+-&gt; 2        next[3] = 1，3-1 = 2
+11
+abcdabcdabc
+-&gt; 4        next[11] = 7，11-7 = 4（末节只有 3 个字符）</code></pre>
+<p>本次两组都跑过。第二组专抓"用长度 % 循环节 是否整除来判断"的错——<code>11 % 4 != 0</code>，但答案就是 4。</p>
+<p><strong>复杂度</strong>：<code>nextArray</code> 均摊 O(n)（<code>cn</code> 每次只增 1、失配时严格下降），空间 O(n)。</p>
 <hr>
-<h3 id="problem-code02_deleteagainandagain">2. 题目 2：不停删除之后剩下的字符串（洛谷 P4824）</h3>
-<p><strong>题意</strong>：<code>s1</code> 里只要有 <code>s2</code>，就删掉<strong>最左</strong>出现的那一段，拼起来继续删，直到不含 <code>s2</code>。输出最终串。</p>
-<p><strong>推导</strong>：</p>
-<p>朴素做法是每轮 <code>find</code> + <code>erase</code>，最坏 <code>O(n^2)</code>（<code>n = 10^6</code> 直接 TLE）。要一次扫描解决，关键观察有两条：</p>
-<ol><li><strong>「最左出现」= 「扫描时最先被完整匹配出来的那一段」</strong>。左端点最靠左的那次出现，右端点也最靠左，所以在从左往右的扫描中它必然最先凑满 <code>m</code> 个字符。因此不需要真的回头找「最左」，<strong>边扫边删</strong>就等价。</li><li>删掉一段之后，剩下的字符会拼接，新的匹配可能<strong>跨越拼接缝</strong>。这正是需要栈的原因：栈里保存着「删除点之前已经匹配了多少」。</li></ol>
-<p>于是维护两个栈（同一深度）：</p>
-<ul><li><code>stack1[t]</code>：第 <code>t</code> 个字符在<strong>原串</strong>里的下标（最后按下标输出，天然完成拼接）。</li><li><code>stack2[t]</code>：这个字符<strong>匹配上了 <code>s2</code> 的第几个位置</strong>；<code>-1</code> 表示它谁也没匹配上、是重新开始的位置。</li></ul>
-<p>扫描 <code>s1[x]</code>，<code>y</code> 是当前已匹配长度：</p>
-<ul><li><code>s1[x] == s2[y]</code>：入栈 <code>(x, y)</code>，<code>x++</code>、<code>y++</code>。</li><li>否则 <code>y == 0</code>：这个字符永远配不上，入栈 <code>(x, -1)</code>，<code>x++</code>。</li><li>否则：<code>y = next[y]</code> 回退，<strong>注意这一轮不推进 <code>x</code></strong>，回退后重新比同一个字符。</li></ul>
-<p>当 <code>y == m</code> 时匹配满：直接 <code>size -= m</code>，相当于一次性弹出 <code>m</code> 条记录；新的 <code>y</code> 要恢复成「栈顶那个字符匹配位置 + 1」，即 <code>y = size &gt; 0 ? stack2[size-1] + 1 : 0</code>。这就是拼接缝的匹配从哪继续。</p>
-<pre><code>if (y == m) {
-    size -= m;                                  // 相当于栈直接弹出了m条记录
-    y = size &gt; 0 ? (stack2[size - 1] + 1) : 0;
+<span id="problem-code02_deleteagainandagain" aria-hidden="true"></span><h3 id="p2">二、Code02：不停删除之后剩下的字符串（洛谷 P4824）</h3>
+<p>给定 <code>s1</code>、<code>s2</code>，反复"删掉 <code>s1</code> 中最左出现的 <code>s2</code>"，删完拼接再继续，输出最终剩下的串（<code>|s1| ≤ 1e6</code>）。</p>
+<p><strong>关键观察</strong>：删除会让后面的字符"接"到前面，接缝处可能立刻又凑出一个 <code>s2</code>，所以不能删一次重扫一遍（那是 O(n²)）。要的是一种<strong>能回退的匹配过程</strong>：把字符一个一个往栈里放，匹配满 <code>m</code> 个就把这 <code>m</code> 个一起弹掉。关键是弹掉之后，接下来的匹配状态从哪恢复——<strong>从被删段之前那个字符的匹配位置 +1 恢复</strong>，而不是从 0 重来。栈顶恰好就存着那个字符匹配到了 <code>s2</code> 的第几位，于是恢复是 O(1)。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>if (s1[x] == s2[y]) { stack1[size] = x; stack2[size] = y; size++; x++; y++; }
+else if (y == 0)    { stack1[size] = x; stack2[size] = -1; size++; x++; }
+else                  y = next[y];                  // 只退 y，不推进 x
+
+if (y == m) {                                       // 匹配满，整段弹出
+    size -= m;
+    y = size &gt; 0 ? (stack2[size - 1] + 1) : 0;      // 从栈顶的匹配位置接上
 }</code></pre>
-<p><strong>状态定义</strong>：栈内每条记录 <code>(原下标, 匹配到的 s2 位置)</code>，<code>y</code> = 当前匹配长度。</p>
-<p><strong>转移</strong>：如上三分支 + 满 <code>m</code> 弹栈。每个字符最多入栈一次、出栈一次。</p>
-<p><strong>复杂度</strong>：时间 <code>O(n + m)</code>，空间 <code>O(n + m)</code>。</p>
-<p><strong>易错点</strong>：</p>
-<ul><li>弹出后 <code>y</code> 必须从栈顶恢复，不能直接置 0——否则拼接缝上的匹配会漏掉（例如 <code>s1 = &quot;aabbaa&quot;</code>、<code>s2 = &quot;abba&quot;</code>，删完是 <code>&quot;aa&quot;</code>；若 <code>y</code> 置 0 再往后没字符了，答案恰好对，但 <code>s1 = &quot;aaXbbaa&quot;</code> 这类就会错）。</li><li><code>stack2</code> 里 <code>-1</code> 的语义要和「<code>+1</code> 之后变成 0」对上：<code>-1 + 1 = 0</code>，正好表示「从 <code>s2[0]</code> 开始比」。</li><li>输入要用整行读（<code>getline</code>），<code>cin &gt;&gt;</code> 遇到空格会截断。</li></ul>
+<p><code>stack1</code> 存"这个字符在原串里的下标"（最后输出就靠它），<code>stack2</code> 存"这个字符匹配到 <code>s2</code> 的第几位"，<code>-1</code> 表示"这个字符连 <code>s2[0]</code> 都对不上"。注意失配分支 <code>y = next[y]</code> <strong>不推进 <code>x</code></strong>——这个字符还要拿新的 <code>y</code> 再比一次。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li><code>y == m</code> 的判断要放在 <code>if/else if/else</code> <strong>之后</strong>，不能塞进第一个分支里，否则 <code>size -= m</code> 时的栈状态不对。</li><li>恢复 <code>y</code> 用 <code>stack2[size-1] + 1</code>，写成 <code>stack2[size-1]</code> 就少了 1，接缝处会漏配一次。</li><li><code>size == 0</code> 时恢复成 0（<code>size &gt; 0 ? ... : 0</code>），少了这个三元判断会读 <code>stack2[-1]</code>。</li><li><code>s2</code> 长度 1 时 <code>nextArray(m)</code> 里 <code>i = 2 &lt; 1</code> 不进循环，只要 <code>next[0]/next[1]</code> 对就不会出事；别把 <code>nextArray</code> 写成 <code>while (i &lt;= m)</code>（<code>m=1</code> 时会写 <code>next[1]</code> 之外的东西）。</li><li>读入用 <code>getline</code> 两行（<code>cin &gt;&gt;</code> 在本机文本模式下也等价，但题面按行给，<code>getline</code> 更稳）。</li><li>输出时遍历的是<strong>栈里的下标</strong>，不是原串——直接 <code>cout &lt;&lt; s1</code> 会把删掉的字符也打出来。</li></ul>
+<p><strong>自测</strong>：</p>
+<pre><code>whatthemomooofun
+moo
+-&gt; whatthefun</code></pre>
+<p>要删两次（第一次删掉中间的 <code>moo</code>，拼出来的 <code>moo</code> 再删一次），专抓"删一次就收工"的错。再来一组 <code>aabbaa</code> / <code>abba</code> → <code>aa</code>：删除发生在中间、两侧都要拼接，专抓"删完不检查接缝"的错。本次两组都跑过。</p>
+<p><strong>复杂度</strong>：每个字符最多进栈一次、出栈一次，<code>x</code> 单调，<code>y</code> 只沿 next 下降，均摊 O(|s1|)；空间 O(|s1|) 两个栈。</p>
 <hr>
-<h3 id="problem-code03_linkedlistinbinarytree">3. 题目 3：二叉树中的链表（力扣 1367）</h3>
-<p><strong>题意</strong>：给二叉树 <code>root</code> 和链表 <code>head</code>，问树上是否存在一条<strong>一直向下</strong>的路径，数值序列恰好等于整个链表。</p>
-<p><strong>推导</strong>：</p>
-<p>暴力是「枚举每个节点当起点，然后往下逐层比」，最坏 <code>O(n * m)</code>（链状树 + 长链表的退化情况会到 <code>10^8</code> 量级）。加速的办法还是 next 数组，但用法和标准 KMP 不同：<strong>被匹配的文本不是一条线，而是一棵树</strong>。</p>
-<p>观察：DFS 往下走时，「已经匹配了链表的多少个字符」这个信息是<strong>沿着路径继承</strong>的，分叉的两个孩子拿到的是同一个 <code>i</code>。所以把 <code>i</code> 作为 DFS 的参数往下传即可，不需要额外状态。</p>
-<pre><code>while (i &gt;= 0 &amp;&amp; cur-&gt;val != s2[i]) i = nxt[i];   // 修正到能配上的位置
-return find(left, i + 1) || find(right, i + 1);</code></pre>
-<p><code>i</code> 的语义是「下一个该和 <code>s2[i]</code> 比的字符下标」，也等于「已经匹配的长度」。<code>cur</code> 和 <code>s2[i]</code> 配上之后长度变成 <code>i+1</code>；配不上就沿 <code>nxt</code> 回退，退到 <code>-1</code> 说明连 <code>s2[0]</code> 都不匹配，<code>-1+1 = 0</code> 正好表示「这个节点不算进匹配」。</p>
-<p>返回值：<code>i == m</code> 立刻 <code>true</code>（整条链表配完了）；<code>cur == nullptr</code> 还满不了 <code>m</code> 就 <code>false</code>。</p>
-<p><strong>复杂度</strong>：原作者标的 <code>O(n + m)</code>，依据是「<code>while</code> 回退均摊 <code>O(1)</code>」。严格说每个节点最坏可以退 <code>O(m)</code> 次，但沿任意一条根到叶的路径，<code>i</code> 每往下走一步最多 <code>+1</code>，回退总量被增量 <code>n</code> 顶住，所以均摊下来仍是 <code>O(n + m)</code>。</p>
-<p><strong>易错点</strong>：</p>
-<ul><li><code>m == 1</code> 时 <code>nextArray</code> 直接返回 <code>{-1}</code>，不能写 <code>nxt[1] = 0</code>（越界）。</li><li>递归传递的是 <code>i + 1</code>，不是 <code>i</code>；<code>i</code> 在 while 之后可能是 <code>-1</code>。</li><li>匹配必须「一直向下」且「连续」，不能跳过节点，所以 DFS 里没有「不选 <code>cur</code> 直接往下」的分支——每个节点都必须参与匹配。</li><li>力扣提交时要删掉自己写的 <code>ListNode</code> / <code>TreeNode</code>，只留 <code>isSubPath</code>。</li></ul>
+<span id="problem-code03_linkedlistinbinarytree" aria-hidden="true"></span><h3 id="p3">三、Code03：二叉树中的链表（力扣 1367）</h3>
+<p>给一棵二叉树和一个链表，问树中是否存在一条<strong>一直向下</strong>的路径，其节点值序列恰好等于整个链表。</p>
+<p><strong>关键观察</strong>：树里每条向下路径都要试，但"每条都从链表头重头比"是 O(树节点 × 链表长)。正确的做法是把链表当成"模式串"、把树当成"文本"，把 KMP 往前推进：走到某个节点时，<code>i</code> 表示"链表的第 <code>i</code> 位还等着被匹配"，父子之间直接把这个 <code>i</code> 传下去，只在当前节点做一次"修正"，修正的均摊代价是 O(1)。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>if (i == (int) s2.size()) return true;   // 整条链表配完了
+if (cur == nullptr) return false;
+while (i &gt;= 0 &amp;&amp; cur-&gt;val != s2[i]) i = nxt[i];   // 失配沿 next 回退
+return find(s2, nxt, cur-&gt;left,  i + 1)
+    || find(s2, nxt, cur-&gt;right, i + 1);          // 递归两个孩子</code></pre>
+<p><code>while</code> 出来时 <code>i</code> 要么是 -1（当前字符连 <code>s2[0]</code> 都不匹配，下一个节点从 0 重来），要么是 <code>s2[i] == cur-&gt;val</code> 的位置，所以给孩子的下标是 <code>i + 1</code>。这里不需要"成功也要跳 next"的复杂逻辑——因为目标是"存在一条完整路径"，任何一次配满就直接 <code>true</code> 返回了。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li><code>i == s2.size()</code> 的判断要放在 <code>cur == nullptr</code> <strong>之前</strong>：路径结束在叶子时 <code>cur</code> 还是非空，但配满的那一刻必须立刻返回 true。</li><li>链表长度 1 时 <code>nextArray</code> 直接返回 <code>{-1}</code>（<code>int m == 1</code> 分支），别让它去写 <code>nxt[1]</code>。</li><li><code>i + 1</code> 可能等于 <code>m</code>，正好是上一条的出口，不需要额外截断。</li><li>空树（<code>root == nullptr</code>）返回 false；链表非空时不会误判 true。</li><li>递归深度 = 树高，LeetCode 这题树节点 ≤ 2500，递归没问题；但如果自己在 OJ 上遇到 1e5 深的链，就得改显式栈。</li><li>提交 LeetCode 时删掉文件里的 <code>ListNode</code> / <code>TreeNode</code> 定义、类名改 <code>Solution</code>，只留 <code>isSubPath</code>。</li></ul>
+<p><strong>自测</strong>：</p>
+<pre><code>树 [1,4,4,null,2,2,null,1,null,6,8,null,null,null,null,1,3]
+链表 4-&gt;2-&gt;8   -&gt; true      文件里手测 main 就是这个
+同一棵树，链表 4-&gt;2-&gt;9 -&gt; false</code></pre>
+<p>两个都跑过。第二个专抓"只比对了前缀、没要求整条链表"的错（<code>4-&gt;2</code> 是能对上的，但 <code>9</code> 对不上，答案必须是 false）。</p>
+<p><strong>复杂度</strong>：每个树节点访问一次，<code>while</code> 的均摊代价 O(1)（<code>i</code> 每层最多加 1，回退总量受限于增量），总 O(树节点数 + 链表长)，空间 O(树高) 递归栈。</p>
 <hr>
-<h3 id="problem-code04_findallgoodstrings">4. 题目 4：找到所有好字符串（力扣 1397）</h3>
-<p><strong>题意</strong>：长度 <code>n</code>、字典序 <code>&gt;= s1</code> 且 <code>&lt;= s2</code>、且不含子串 <code>evil</code> 的字符串有多少个，答案模 <code>1e9+7</code>。</p>
-<p><strong>推导</strong>：这是「数位 dp」套「KMP 自动机」，即本集唯一一题真正的组合计数。</p>
-<p>先做差集转化。设 <code>F(s)</code> = 长度 <code>n</code>、字典序 <code>&lt;= s</code> 且不含 <code>evil</code> 的串数。答案是：</p>
-<pre><code>F(s2) - F(s1) + (s1 本身不含 evil ? 1 : 0)</code></pre>
-<p>因为 <code>[s1, s2]</code> 的计数 = <code>&lt;= s2</code> 的计数减去 <code>&lt; s1</code> 的计数，而 <code>F(s1)</code> 里含 <code>s1</code> 自己，所以要把它补回来（用一次 KMP 判 <code>s1</code> 是否含 <code>evil</code>）。</p>
-<p>再设计 <code>F</code> 的 dp。填第 <code>i</code> 位时，我们只关心两件事：<strong>前面填的串是不是已经严格小于 <code>s</code> 的前缀</strong>（决定这一位能不能超过 <code>s[i]</code>），以及<strong>当前匹配到 <code>evil</code> 的第几个字符</strong>（决定继续填会不会凑出 <code>evil</code>）。</p>
-<p><strong>状态定义</strong>：<code>f(i, j, free)</code></p>
-<ul><li><code>0..i-1</code> 已经填完；</li><li>已经匹配了 <code>evil[0..j-1]</code>，下一个该考察 <code>evil[j]</code>；</li><li><code>free == 0</code>：前 <code>i</code> 位与 <code>s[0..i-1]</code> 完全相同；<code>free == 1</code>：前 <code>i</code> 位已经严格小于 <code>s</code>。</li></ul>
-<p><strong>转移</strong>：</p>
-<pre><code>if (j == m) return 0;              // 已经配出整个 evil，之前的决策违规
-if (i == n) return 1;              // 填完且没配出 evil，这一条链是一个合法串
-if (free == 0) {
-    for (pick = 'a'; pick &lt;  s[i]; pick++) ans += f(i+1, jump(pick, j) + 1, 1);
-    ans += f(i+1, jump(s[i], j) + 1, 0);      // 这一位取等号
-} else {
-    for (pick = 'a'; pick &lt;= 'z'; pick++) ans += f(i+1, jump(pick, j) + 1, 1);
-}</code></pre>
-<p><code>jump(c, j)</code> 就是「已匹配 <code>j</code> 个字符，来一个 <code>c</code>，能匹配到多长」，用 <code>next</code> 数组回退实现：</p>
-<pre><code>static int jump(char pick, const char *e, int j) {
+<span id="problem-code04_findallgoodstrings" aria-hidden="true"></span><h3 id="p4">四、Code04：找到所有好字符串（力扣 1397）</h3>
+<p>给长度都为 <code>n</code> 的 <code>s1</code>、<code>s2</code> 和串 <code>evil</code>，好字符串 = 长度为 <code>n</code>、字典序 <code>∈ [s1, s2]</code>、且<strong>不含</strong> <code>evil</code> 作为子串。返回好字符串个数，模 <code>1e9+7</code>。</p>
+<p><strong>关键观察</strong>：两个正交的约束——"范围"用数位 dp 的 <code>free</code> 位管（贴着上界 / 已放开），"不含 <code>evil</code>"用 KMP 的匹配位置 <code>j</code> 管。<code>j</code> 的含义是"当前已选出的串，其最长后缀恰好是 <code>evil</code> 的前 <code>j</code> 个字符"。范围是闭区间，用前缀和相减：<code>f(s2) - f(s1)</code>，再<strong>把 <code>s1</code> 自己补回来</strong>（如果 <code>s1</code> 本身不含 <code>evil</code>）。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>static int jump(char pick, const char *e, int j) {   // 均摊 O(1)
     while (j &gt;= 0 &amp;&amp; pick != e[j]) j = next[j];
-    return j;                   // -1 表示一个都没配上
-}</code></pre>
-<p>返回值 <code>-1</code> 时 <code>jump + 1 = 0</code>，正好是「匹配长度 0」——和题目 3 的写法是同一个技巧。</p>
-<p><strong>边界为什么这样写</strong>：<code>j == m</code> 必须<strong>先</strong>判、<code>i == n</code> 后判。因为「填完了」和「刚好填出 <code>evil</code>」可能同时发生，那种情况必须判 0（例如 <code>n = 2</code>、<code>evil = &quot;ab&quot;</code>、串就是 <code>&quot;ab&quot;</code>）。</p>
-<p><strong>复杂度</strong>：状态 <code>n * m * 2</code>，每状态最多 26 次转移，<code>O(26 * n * m)</code>；<code>n &lt;= 500</code>、<code>m &lt;= 50</code>，约 130 万，很快。</p>
-<p><strong>易错点</strong>：</p>
-<ul><li>减法要 <code>(ans - F(s1) + MOD) % MOD</code>，C++ 的 <code>%</code> 对负数取负，不能直接减。</li><li>每个 <code>F(s)</code> 调用前都要 <code>clear</code> 一次 dp（<code>dp</code> 用 <code>-1</code> 表示没算过，两个 <code>s</code> 不能共用一份缓存）。</li><li><code>dp</code> 的 <code>j</code> 维只开到 <code>m</code>，<code>j == m</code> 在函数入口就返回了，不会越界访问。</li><li><code>evil</code> 长度 <code>m == 1</code> 时 <code>nextArray</code> 会写 <code>next[1]</code>，靠数组容量 <code>MAXM = 51</code> 兜住（原版如此，不是逻辑错误；语义上 <code>m == 1</code> 只用 <code>next[0] = -1</code>）。</li></ul>
+    return j;
+}
+// f 的转移
+ans += f(i + 1, jump(pick, e, j) + 1, free == 0 &amp;&amp; pick == cur ? 0 : 1);</code></pre>
+<p><code>jump</code> 返回"接上 <code>pick</code> 之后，与原 <code>evil</code> 前缀匹配到第几位"（-1 表示一位都不匹配），所以下一层传给 dp 的是 <code>jump(...) + 1</code>——<code>+1</code> 是因为"当前字符也已经匹配上了"。出口两个：<code>j == m</code> 说明整条 <code>evil</code> 已经出现，返回 0；<code>i == n</code> 且没出现，返回 1（一种合法决策）。</p>
+<pre><code>int ans = f(s2, ...);        // &lt;= s2 的好串
+clear(n, m);                 // 必须重清，两次 f 的 dp 不能混用
+ans = (ans - f(s1, ...) + MOD) % MOD;
+if (kmp(s1, e, n, m) == -1) ans = (ans + 1) % MOD;   // 把 s1 自己补回来</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ul><li><strong>两次 <code>f</code> 之间必须 <code>clear</code></strong>：<code>f(s2)</code> 的记忆化结果依赖"上界是 <code>s2</code>"，直接复用给 <code>f(s1)</code> 会给出错误答案，而且错得很隐蔽。</li><li><strong><code>+1</code> 补回 <code>s1</code></strong>：<code>f(s2) - f(s1)</code> 把 <code>s1</code> 减掉了，<code>s1</code> 是闭区间端点；忘了这一步，本题样例 1 会输出 50 而不是 51。</li><li><code>m = 1</code> 时 <code>next[1] = 0</code> 需要数组开到 2 以上（代码 <code>MAXM = 51</code> 够）；<code>jump</code> 里 <code>j</code> 从 0 开始，<code>e[0]</code> 一定合法。</li><li><code>free</code> 维度不能省：贴着上界的分支和已放开的分支答案不同，合并成一维就串答案。</li><li>取模：<code>ans + 子</code> 都 <code>&lt; MOD</code>，相加 <code>&lt; 2e9</code> 不溢出 int；相减后 <code>+ MOD</code> 再取模，防止负数。</li><li><code>j == m</code> 必须查在 <code>i == n</code> <strong>之前</strong>（虽然 dp 记录时已经拦住了，但入口第一次调用时 <code>j</code> 可能是 0 而已）。</li></ul>
+<p><strong>自测</strong>：</p>
+<pre><code>n=2, s1=&quot;aa&quot;, s2=&quot;da&quot;, evil=&quot;b&quot;      -&gt; 51
+n=8, s1=&quot;leetcode&quot;, s2=&quot;leetgoes&quot;, evil=&quot;leet&quot; -&gt; 0
+n=1, s1=&quot;a&quot;, s2=&quot;c&quot;, evil=&quot;b&quot;        -&gt; 2</code></pre>
+<p>第一组可以手算核对：<code>aa..da</code> 共 26+26+26+1 = 79 个，含 <code>b</code> 的有 26（首位 <code>b</code>）+ 1（<code>ab</code>）+ 1（<code>cb</code>）= 28 个，79-28 = 51——<strong>顺便验证了 <code>+1</code> 那一步</strong>（<code>aa</code> 本身是好串）。第二组 <code>s1</code> 自己就含 <code>evil</code>（<code>leet</code>），全长范围里一个都不剩。第三组 <code>a/b/c</code> 去掉 <code>b</code> 剩 2 个。三组本次都跑过；另测 <code>evil=&quot;ab&quot;</code> 时第一组给 78。</p>
+<p><strong>复杂度</strong>：状态数 <code>n × m × 2</code>，每状态最多 26 次转移，总 O(26 n m)；<code>next</code> 与两个 <code>kmp</code> 检查 O(n + m)；空间 O(n m)（本题 <code>dp[501][51][2]</code>，很小）。</p>
 <hr>
-<h3>C++ 移植要点</h3>
-<ol><li><strong><code>next</code> 用结构体静态成员</strong>。全局写 <code>int next[...]</code> 在 <code>using namespace std</code> 下会和 <code>std::next</code> 撞名，放进 <code>struct</code> 里就完全安全（<code>Code01::next</code>），也正好对应 Java 里「类的静态字段」。</li><li><strong>类内静态数组用 <code>inline static</code></strong>（C++17），省掉类外定义。<code>MAXN = 1000001</code> 的 int 数组约 4 MB，题目 2 有三个这样的数组，静态区放得下。</li><li><strong><code>char[]</code> → <code>std::string</code></strong>。题目 4 里为了不改 <code>f</code> / <code>jump</code> 的形参语义，用 <code>c_str()</code> 传 <code>const char *</code>，内部按 <code>char</code> 读，和 Java 的 <code>char[]</code> 一一对应。</li><li><strong><code>String.toCharArray()</code> 的长度语义</strong>：Java 里 <code>s1.length</code> 是字符数；C++ <code>std::string::size()</code> 同样是字节数。本题全是 ASCII 小写字母，两者一致，不涉及中文。</li><li><strong>输入输出</strong>。题目 1 用 <code>cin &gt;&gt;</code>（<code>n</code> 和串之间是空白），题目 2 必须 <code>getline</code>（串里可能有空格）。两者都关了 <code>sync_with_stdio</code>。Java 用 <code>PrintWriter</code> 一次性输出，C++ 直接 <code>cout</code>，题目 2 最后统一输出、不要边删边输出。</li><li><strong>递归深度</strong>。题目 4 的 <code>f</code> 递归深度是 <code>n &lt;= 500</code>，题目 3 是树高，都远小于默认栈，不需要改写成迭代。</li><li><strong>取模溢出</strong>。题目 4 里 <code>ans &lt; MOD</code>，加上一个 <code>&lt; MOD</code> 的项仍 <code>&lt; 2^31</code>，用 <code>int</code> 存没问题；但 <code>ans - f(...)</code> 可能为负，必须 <code>+ MOD</code> 再取模。</li></ol>
-<h3>正确性验证</h3>
-<p><a href="../source.html?file=cpp/class101/tests.cpp">tests.cpp</a> 里跑了四组检查（全部通过，输出 <code>all pass</code>）：</p>
-<ol><li><strong>题目 1</strong>：3000 组「随机循环节 + 随机重复次数 + 随机截断」构造串，对拍暴力（枚举最小 <code>p</code> 并验证 <code>s[i] == s[i-p]</code>）；2000 组完全随机串（答案可能等于 <code>n</code>）；<code>n = 10^6</code> 用 <strong>Z 函数另写一份最小周期</strong>交叉验证，并回验 <code>s[i] == s[i-p]</code>；补 <code>n = 1</code>、<code>&quot;ab&quot;</code>、<code>&quot;aa&quot;</code> 的边界。</li><li><strong>题目 2</strong>：4000 组小数据（<code>n &lt;= 40</code>，字母表 1~3）与 <code>find + erase</code> 暴力对拍；200 组 <code>n = 2000</code> 中等数据覆盖级联删除；<code>n = 10^6</code> 只查不变量（结果不再含 <code>s2</code>、且是原串的子序列）；另测 <code>m = 1</code>、<code>s2</code> 比 <code>s1</code> 长、拼接缝删除（<code>&quot;aabbaa&quot;</code> / <code>&quot;abba&quot;</code>）。</li><li><strong>题目 3</strong>：3000 组随机树（<code>n &lt;= 12</code>，值域 1~3）+ 随机链表（长度 1~4），对拍「枚举起点往下逐层比」的暴力；测空树、单节点、力扣官方三个例子（<code>true / true / false</code>）。</li><li><strong>题目 4</strong>：3000 组小数据（<code>n &lt;= 4</code>，字母表 <code>a~d</code>，且 <code>s1</code>、<code>s2</code> 只在末位不同——这样 <code>[s1, s2]</code> 内所有串都不出字母表，枚举才完整）对拍全枚举；500 组 <code>s1 == s2</code>（答案只能是 0 或 1）；力扣三个官方例子（51 / 0 / 2）；<code>n = 500</code>、<code>evil</code> 长 50 的大边界只查值域与非零。</li></ol>
-<h3>本集小结</h3>
-<p>四道题一条主线：<strong>next 数组 = 「已匹配长度」的状态机</strong>。</p>
-<ul><li>题目 1 只用一次 <code>n - next[n]</code>：把 border 和「周期」这两件事互相翻译。</li><li>题目 2 把状态机压在栈上，用「栈顶记录 + 1」恢复拼接缝的匹配位置，把 <code>O(n^2)</code> 的反复 <code>erase</code> 降成一次扫描。</li><li>题目 3 把状态机当 DFS 的参数往下传，树的分叉天然共享同一个 <code>i</code>，不用回退字符。</li><li>题目 4 把状态机塞进数位 dp 的第三维，<code>jump</code> 就是状态转移函数；「大于等于 / 小于等于」用 <code>free</code> 标志位处理，区间计数用 <code>F(s2) - F(s1) + 修正</code> 的老套路。</li></ul>
-<p>真正需要背的只有 <code>next</code> 数组的求法和 <code>jump</code> 这 5 行；剩下全是「把它接到哪个过程里」的建模问题。做题时先问自己：<strong>这个过程中「已经匹配了多少」能不能用一个 0..m 的整数表示？</strong> 能，就往 next 上靠。</p>
+<h3>Java 与 C++ 的差异</h3>
+<table><thead><tr><th>差异点</th><th>Java 写法</th><th>C++ 写法与坑</th></tr></thead><tbody><tr><td>类内静态数组</td><td><code>static int[] next = new int[MAXN]</code></td><td><code>inline static int next[MAXN]</code>（C++17 类内静态，免类外定义）</td></tr><tr><td>传串给算法</td><td>直接用 <code>String</code> / <code>char[]</code> 下标</td><td>题 4 为了逐字符快，<code>c_str()</code> 存成 <code>const char *s1/s2/e</code> 再传；题 1、2 直接用 <code>string</code> 下标</td></tr><tr><td>返回数组</td><td><code>int[] nextArray(...)</code></td><td>题 3 返回 <code>vector&lt;int&gt;</code>，长度 1 时 <code>return {-1}</code>；别返回局部数组指针</td></tr><tr><td>自带结构体</td><td><code>ListNode</code> / <code>TreeNode</code> 由平台提供</td><td>题 3 自己写两个 <code>struct</code>，<strong>提交 LeetCode 时删掉</strong>，只留 <code>isSubPath</code></td></tr><tr><td>递归深度</td><td>题 3 递归 = 树高（≤ 2500），安全</td><td>同样安全；若换成 1e5 深的链要改显式栈</td></tr><tr><td>读入</td><td><code>BufferedReader.readLine()</code></td><td>题 2 用 <code>getline</code> 两行；题 1 用 <code>cin &gt;&gt; n &gt;&gt; s</code>（第二行串内无空格）</td></tr><tr><td>取模减法</td><td><code>(ans - x + MOD) % MOD</code></td><td>一样，别写成 <code>(ans - x) % MOD</code>（C++ 负数取模仍为负）</td></tr></tbody></table>
+<details><summary>编译、自测与验证记录（点开）</summary>
+<p>编译（w64devkit 自带 g++ 16.2.0，<code>-std=c++17 -O2 -Wall</code>）：四个实现 + <code>tests.cpp</code> 共 5 个文件全部 <strong>0 error、0 warning</strong>。</p>
+<pre><code>$env:TMP=&quot;$PWD\tmpdir\tmp&quot;
+../toolchain/w64devkit/bin/g++.exe -std=c++17 -O2 -Wall cpp/class101/tests.cpp -o tmpdir/c101_tests.exe</code></pre>
+<p><code>tests.cpp</code> 本次实跑输出：</p>
+<pre><code>[1] Code01_RepeatMinimumLength  pass
+[2] Code02_DeleteAgainAndAgain   pass
+[3] Code03_LinkedListInBinaryTree  pass
+[4] Code04_FindAllGoodStrings    pass
+all pass</code></pre>
+<p>覆盖内容：</p>
+<ul><li><strong>题 1</strong>：3000 组"构造一个周期串再随机截断"的数据与暴力最小周期对拍；2000 组随机串；<code>n = 1e6</code> 与独立 Z 函数实现交叉验证；<code>n = 1</code>、<code>n = 2</code> 边界。</li><li><strong>题 2</strong>：4000 组 <code>|s1| ≤ 40</code> 与"反复 <code>find</code> + <code>erase</code> 最左匹配"的暴力对拍；200 组 <code>|s1| = 2000</code>；<code>|s1| = 1e6</code> 查栈内不变量（<code>size</code> 与栈内下标严格递增等）；<code>|s2| = 1</code>、<code>|s2|</code> 比 <code>s1</code> 长、接缝例 <code>aabbaa</code>/<code>abba</code>。</li><li><strong>题 3</strong>：3000 组随机二叉树（<code>n ≤ 12</code>）+ 随机链表（长 1~4）与"枚举每个节点当起点逐层比对"的暴力对拍；空树、单节点、官方 3 个样例。</li><li><strong>题 4</strong>：3000 组 <code>n ≤ 4</code>、字母表 <code>a~d</code> 的全枚举对拍；500 组 <code>s1 == s2</code>；官方样例 51 / 0 / 2；<code>n = 500</code>、<code>|evil| = 50</code> 的大边界。</li></ul>
+<p><code>main</code> / 额外检查的真实输出：</p>
+<pre><code>3 / aba              -&gt; 2
+11 / abcdabcdabc     -&gt; 4
+whatthemomooofun/moo -&gt; whatthefun
+aabbaa/abba          -&gt; aa
+1367 手测树 + 4-&gt;2-&gt;8 -&gt; true
+1397 (2,&quot;aa&quot;,&quot;da&quot;,&quot;b&quot;) -&gt; 51      (8,&quot;leetcode&quot;,&quot;leetgoes&quot;,&quot;leet&quot;) -&gt; 0
+额外：1367 同树 4-&gt;2-&gt;9 -&gt; false；1397 n=1 [a,c] evil=b -&gt; 2；1397 (2,&quot;aa&quot;,&quot;da&quot;,&quot;ab&quot;) -&gt; 78</code></pre>
+<p>待核实：<code>Code04_FindAllGoodStrings.cpp</code> 文件头注释把题号写作「LeetCode 1392. Find All Good Strings」，而题名与链接（<code>find-all-good-strings</code>）对应的是 <strong>1397</strong>（1392 是 Longest Happy Prefix）；<code>jishi/zuo-data2.json</code> 与旧稿也都记 1397。本文按 1397 写，cpp 未改。</p>
+</details>
 </div></div></body></html>

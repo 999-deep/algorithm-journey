@@ -1,4 +1,4 @@
-// 德丽莎世界第一可爱 —— C++ 版（把 Java 文件里被注释掉的 C++ 放开后整理）
+﻿// 德丽莎世界第一可爱 —— C++ 版（把 Java 文件里被注释掉的 C++ 放开后整理）
 // Java 源：zuo-src/algorithm-journey-main/src/class171/Code05_Cute2.java
 // 题目：四维偏序上的最大权链，n <= 5e4，坐标 |1e5|，收益 |1e9|
 // 测试链接：https://www.luogu.com.cn/problem/P5621

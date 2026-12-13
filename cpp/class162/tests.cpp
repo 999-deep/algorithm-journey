@@ -1,4 +1,4 @@
-// class162 随机对拍 & 边界测试
+﻿// class162 随机对拍 & 边界测试
 // 编译：g++ -std=c++17 -O2 -Wall -Wextra -Wl,--stack,268435456 tests.cpp -o tests
 //
 // 说明：

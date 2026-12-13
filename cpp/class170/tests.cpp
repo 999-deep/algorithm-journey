@@ -1,4 +1,4 @@
-// tests.cpp —— class170（CDQ分治-上）的测试与对拍
+﻿// tests.cpp —— class170（CDQ分治-上）的测试与对拍
 //
 // 用法：在 class170 目录下先编出 12 个实现（bin\*.exe），再编本文件并运行：
 //   g++ -std=c++17 -O2 -Wall -Wextra -o bin\tests.exe tests.cpp

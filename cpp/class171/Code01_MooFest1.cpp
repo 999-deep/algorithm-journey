@@ -1,4 +1,4 @@
-// 奶牛音量和 —— Java 版直译
+﻿// 奶牛音量和 —— Java 版直译
 // Java 源：zuo-src/algorithm-journey-main/src/class171/Code01_MooFest1.java
 // 题目：n 只奶牛，每只给定听力 v、坐标 x；任意一对的贡献 = max(vi,vj) * |xi-xj|，
 //       求所有 n*(n-1)/2 对的和。1 <= n,v,x <= 5*10^4

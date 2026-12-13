@@ -1,4 +1,4 @@
-// class171 的测试工具：暴力对拍 + 随机数据生成
+﻿// class171 的测试工具：暴力对拍 + 随机数据生成
 // 用法：
 //   tests.exe gen <moo|robots|seq|mis|cute|treasure> <n> <seed>   > in.txt
 //   tests.exe brute <moo|robots|seq|mis|cute|treasure>            < in.txt

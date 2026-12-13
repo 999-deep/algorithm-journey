@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>177【挺难】莫队专题2-回滚莫队、树上莫队</title><style>:root{--bg:#fff;--fg:#1f2329;--mut:#8a939f;--line:#e4e7ec;--acc:#2f5bea}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f9;color:var(--fg);font:15px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.w{max-width:880px;margin:0 auto;background:var(--bg);padding:30px 34px 70px;min-height:100vh}
+nav{display:flex;gap:16px;font-size:13px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:22px;flex-wrap:wrap}
+nav a{color:var(--acc);text-decoration:none}
+nav a:hover{text-decoration:underline}
+h1{font-size:25px;margin:0 0 8px;line-height:1.4}
+h2{font-size:19px;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:20px 0 8px}
+h4{font-size:15px;margin:16px 0 6px}
+p{margin:8px 0}
+blockquote{margin:12px 0;padding:8px 16px;border-left:3px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:0 8px 8px 0}
+blockquote p{margin:4px 0}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:3px 0}
+code{background:#f1f3f6;border-radius:4px;padding:1px 5px;font-size:13px;font-family:Consolas,"Cascadia Code",monospace}
+pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0;font-size:13px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+th{background:#f8fafc}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--acc)}
+</style></head><body><div class="w"><nav><a href="../路线.html#l177">← 学习路线</a> <a href="class176.html">← 上一集</a> <a href="class178.html">下一集 →</a></nav><div class="content">
+<h2>177【挺难】莫队专题2-回滚莫队、树上莫队</h2>
+<blockquote><p>视频：<a href="https://www.bilibili.com/video/BV1Kvapz6EdZ">算法讲解177（B站 · 左程云）</a></p></blockquote>
+<blockquote><p><strong>适用范围</strong>：B · 蓝桥 A 组省赛·国赛 / 研究生组 — 回滚莫队（只增 / 只删）、树上莫队、树上带修莫队，A 组国赛偏难部分</p></blockquote>
+<p><strong>本集解决什么</strong>：普通莫队在「加减都能 O(1) 更新答案」时才成立。但有些题的答案<strong>只能加、不能减</strong>（如最大重要度、最远距离），有些<strong>只能减、不能加</strong>（如 mex、有序双链表上的相邻距离和）。回滚莫队用「把窗口拆成不动的右段 + 临时左段，临时段整段撤销」绕开难删的一侧；树上莫队再把「路径」变成括号序上的一段连续区间，交给莫队。题目 8 把两者叠加成「树上带修莫队」。</p>
+<p><strong>先学什么</strong>：PPT 第 2 页原话：「讲解176 - 普通莫队　本节课所有内容都需要；讲解118 - 树上倍增和LCA、树上dfs递归改迭代　本节课讲解树上莫队需要；讲解161 - 树链剖分中的重链剖分　本节课讲解树上莫队需要；讲解176 - 带修莫队　本节课题目8需要」。对应 <a href="../notes/class176.html">176 普通莫队、带修莫队</a>、<a href="../notes/class118.html">118 树上倍增和 LCA-上</a>、<a href="../notes/class161.html">161 树链剖分-重链剖分</a>。本集是莫队专题第 2 讲：176 普通莫队·带修莫队 → <strong>177 回滚莫队·树上莫队（本节）</strong> → 178 莫队二次离线 → 179 莫队综合应用。</p>
+<h3>题目目录</h3>
+<ul><li><a href="#p1">回滚莫队与树上莫队的骨架</a></li><li><a href="#p2">Code01：最大重要度（JOISC2014 C）</a></li><li><a href="#p3">Code02：LeetCode 3636 达到阈值的最小众数</a></li><li><a href="#p4">Code03：P5906 相同数的最远距离</a></li><li><a href="#p5">Code04：SP20644 累加和为 0 的最长子数组</a></li><li><a href="#p6">Code05：P4137 区间 mex（只删回滚）</a></li><li><a href="#p7">Code06：P8078 秃子酋长</a></li><li><a href="#p8">Code07：SP10707 树上路径不同颜色数</a></li><li><a href="#p9">Code08：P4074 糖果公园（树上带修莫队）</a></li></ul>
+<p><strong>文件索引</strong></p>
+<table><thead><tr><th>文件</th><th>原题</th><th>模式</th></tr></thead><tbody><tr><td><a href="../cpp/class177/Code01_MoAddUndo1.cpp">Code01_MoAddUndo1.cpp</a> / <a href="../cpp/class177/Code01_MoAddUndo2.cpp">Code01_MoAddUndo2.cpp</a></td><td><a href="https://atcoder.jp/contests/joisc2014/tasks/joisc2014_c">AT_joisc2014_c</a></td><td>ACM；java 版 / 作者课上 C++ 版</td></tr><tr><td><a href="../cpp/class177/Code02_ThresholdMajority1.cpp">Code02_ThresholdMajority1.cpp</a> / <a href="../cpp/class177/Code02_ThresholdMajority2.cpp">Code02_ThresholdMajority2.cpp</a></td><td><a href="https://leetcode.cn/problems/threshold-majority-queries/">LeetCode 3636</a></td><td>LeetCode；无 main</td></tr><tr><td><a href="../cpp/class177/Code03_SameNumberMaxDist1.cpp">Code03_SameNumberMaxDist1.cpp</a> / <a href="../cpp/class177/Code03_SameNumberMaxDist2.cpp">Code03_SameNumberMaxDist2.cpp</a></td><td><a href="https://www.luogu.com.cn/problem/P5906">P5906</a></td><td>ACM</td></tr><tr><td><a href="../cpp/class177/Code04_ZeroQuery1.cpp">Code04_ZeroQuery1.cpp</a> / <a href="../cpp/class177/Code04_ZeroQuery2.cpp">Code04_ZeroQuery2.cpp</a></td><td><a href="https://www.luogu.com.cn/problem/SP20644">SP20644</a>（<a href="https://www.spoj.com/problems/ZQUERY/">SPOJ ZQUERY</a>）</td><td>ACM</td></tr><tr><td><a href="../cpp/class177/Code05_MoDelUndo1.cpp">Code05_MoDelUndo1.cpp</a> / <a href="../cpp/class177/Code05_MoDelUndo2.cpp">Code05_MoDelUndo2.cpp</a></td><td><a href="https://www.luogu.com.cn/problem/P4137">P4137</a></td><td>ACM</td></tr><tr><td><a href="../cpp/class177/Code06_BaldChief1.cpp">Code06_BaldChief1.cpp</a> / <a href="../cpp/class177/Code06_BaldChief2.cpp">Code06_BaldChief2.cpp</a></td><td><a href="https://www.luogu.com.cn/problem/P8078">P8078</a></td><td>ACM</td></tr><tr><td><a href="../cpp/class177/Code07_MoOnTree1.cpp">Code07_MoOnTree1.cpp</a> / <a href="../cpp/class177/Code07_MoOnTree2.cpp">Code07_MoOnTree2.cpp</a></td><td><a href="https://www.luogu.com.cn/problem/SP10707">SP10707</a></td><td>ACM</td></tr><tr><td><a href="../cpp/class177/Code08_CandyPark1.cpp">Code08_CandyPark1.cpp</a> / <a href="../cpp/class177/Code08_CandyPark2.cpp">Code08_CandyPark2.cpp</a></td><td><a href="https://www.luogu.com.cn/problem/P4074">P4074</a></td><td>ACM</td></tr><tr><td><a href="../cpp/class177/tests.cpp">tests.cpp</a></td><td>—</td><td><code>#define NO_MAIN</code> 后 include 全部 16 个实现，8 题随机对拍 + 题面样例</td></tr></tbody></table>
+<hr>
+<h3 id="p1">一、回滚莫队与树上莫队的骨架</h3>
+<p><strong>为什么需要回滚</strong>：莫队窗口是靠「增删两端」滑动的。若只有「加」能更新答案、删不好更新，就在同一组里让右端只增、左端临时伸出再整段撤销；若只有「删」好更新，就反过来。撤销期间<strong>只还原计数，不还原答案</strong>——答案在伸出前备份，撤销后直接写回备份。</p>
+<p><strong>只增回滚（PPT 第 3 页）</strong>：</p>
+<ol><li>排序：先按 <code>jobl</code> 所在块号升序，再按 <code>jobr</code> 升序。</li><li>每组开始：清空计数与答案。设本组 <code>jobl</code> 所在块的右边界 <code>br</code>。</li><li>组内 <code>jobr &lt;= br</code> 的任务：直接暴力扫 <code>jobl..jobr</code> 求答案。</li><li>组内 <code>jobr &gt; br</code> 的任务：窗口初始 <code>winl = br + 1, winr = br</code>。</li></ol>
+<p>   - <code>jobr</code> 组内不降：先把 <code>winr</code> 推到 <code>jobr</code>（只加），此时备份 <code>backup</code>；</p>
+<p>   - 再把 <code>winl</code> 推到 <code>jobl</code>（只加），记录答案；</p>
+<p>   - 最后把 <code>winl</code> 退回 <code>br + 1</code>（只删，不更新答案），<code>答案 = backup</code>。</p>
+<ol><li>一组完成进入下一组，重复 2。</li></ol>
+<p><strong>只删回滚（PPT 第 8 页）</strong>：</p>
+<ol><li>排序：块号升序，<code>jobr</code> <strong>降序</strong>。</li><li>初始窗口 <code>winl = 1, winr = n</code>；每组的 <code>winl</code> 只会向右挪，<code>winr</code> 恒为 <code>n</code>。</li><li>进组先把 <code>winl</code> 挪到块的左边界 <code>bl</code>（只删），备份 <code>beforeJob</code>。</li><li>组内 <code>jobr</code> 不升：先 <code>winr</code> 退到 <code>jobr</code>（只删），备份 <code>backup</code>；再 <code>winl</code> 退到 <code>jobl</code>（只删）记录答案；然后 <code>winl</code> 加回 <code>bl</code>（只加，不更新答案），<code>答案 = backup</code>。</li><li>一组结束，<code>winr</code> 加回 <code>n</code>（只加），<code>答案 = beforeJob</code>。</li></ol>
+<p><strong>树上莫队（PPT 第 11 页）</strong>：生成<strong>括号序</strong> <code>seg</code>（不是欧拉序），每个节点 x 在 <code>seg</code> 里出现两次，位置 <code>st[x]</code>、<code>ed[x]</code>。设 <code>st[u] &lt; st[v]</code>，<code>lca = LCA(u,v)</code>：</p>
+<ul><li><code>u</code> 是 <code>lca</code>：路径 = <code>seg[st[u] .. st[v]]</code>；</li><li>否则：路径 = <code>seg[ed[u] .. st[v]]</code>，再加回 <code>lca</code> 这个点。</li></ul>
+<p>序列里某节点<strong>出现一次算生效、出现两次算失效</strong>，莫队滑动时对每个位置做一次 <code>invert</code> 即可。路径问题（数颜色、树上带修）就这样变成区间问题。</p>
+<p><strong>复杂度</strong>：只增 / 只删都是右端每组单向移动 O(n)、左端每次 O(√n)，合计 <code>O((n + m)√n)</code>；树上莫队 <code>O((2n + m)√(2n))</code>。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li>备份的是<strong>答案</strong>，计数靠「撤销操作」自己还回去；撤销用的 <code>del</code> 里绝不能顺手更新答案。</li><li><code>jobr &lt;= br</code> 的暴力段与主窗口共用同一个计数数组，暴力结束必须清干净（本集用「加多少就减多少」配对还原）。</li><li>块长取 <code>sqrt(n)</code>；<code>n = 1</code> 时 <code>blen = 1</code>，别让 <code>blen = 0</code> 出现除零。</li></ol>
+<hr>
+<h3 id="p2">二、Code01：最大重要度（JOISC2014 C）</h3>
+<p><strong>题目</strong>：长度 n 的数组，m 条查询 <code>l r</code>。区间里数字 x 出现 c 次，重要度为 <code>x * c</code>，求区间最大重要度。<code>n, m ≤ 10⁵</code>，<code>arr[i] ≤ 10⁹</code>。</p>
+<p><strong>关键观察</strong>：加入一个数只会让它的重要度变大，删掉一个数却可能让「刚才的最大值」失效（因为别的数次数没变）。这正是「只加好更新、只减难更新」，用只增回滚。</p>
+<p><strong>关键一步</strong>：离散化后值域只有 O(n) 个，<code>cnt[rank]</code> 记词频，<code>curAns = max(curAns, 1LL * cnt[num] * sorted[num])</code>；回滚时只 <code>cnt--</code>：</p>
+<pre><code>while (winr &lt; jobr) add(arr[++winr]);   // 右段只加
+long long backup = curAns;
+while (winl &gt; jobl) add(arr[--winl]);   // 左段临时加
+ans[id] = curAns;
+curAns = backup;                        // 答案回滚
+while (winl &lt;= br[block]) del(arr[winl++]); // 只还原计数</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ol><li>重要度要 <code>long long</code>：<code>10⁹ × 10⁵ = 10¹⁴</code>，<code>int</code> 必爆。</li><li><code>sorted[]</code> 存的是离散化前的原值，算重要度要乘它，不是乘 rank。</li><li><code>force</code> 里 <code>cnt</code> 要按「加进来多少、减回去多少」清空，不能只 <code>memset</code> 区间（会把主窗口的计数一并抹掉）。</li></ol>
+<p><strong>自测</strong>：</p>
+<pre><code>6 3
+1 2 3 3 2 1
+1 6
+2 5
+3 3</code></pre>
+<p>应输出 <code>6 6 3</code>：<code>[1..6]</code> 中 3 出现 2 次 → 6；<code>[2..5]</code> 中 3 两次 → 6；<code>[3,3]</code> → 3（本次已运行）。</p>
+<p><strong>复杂度</strong>：<code>O((n + m)√n)</code> 时间，<code>O(n)</code> 空间。</p>
+<hr>
+<h3 id="p3">三、Code02：LeetCode 3636 达到阈值的最小众数</h3>
+<p><strong>题目</strong>：<code>n</code> 长度数组，查询 <code>[l, r, k]</code>：在 <code>nums[l..r]</code> 中出现<strong>至少</strong> k 次的元素里，取<strong>出现次数最多</strong>的；次数相同取<strong>数值最小</strong>的；没有返回 <code>-1</code>。<code>n ≤ 10⁴</code>，<code>m ≤ 5×10⁴</code>。</p>
+<p><strong>关键观察</strong>：答案就是「整个区间的众数（并列取小）」，前提是它的次数 <code>&gt;= k</code>；否则无解。所以只需维护 <code>(maxCnt, minMode)</code> 两个量，加数字时 O(1) 更新，回滚时备份 / 恢复这两个量。</p>
+<p><strong>关键一步</strong>：<code>add</code> 只在「次数超过 maxCnt」或「追平 maxCnt 且数值更小」时改：</p>
+<pre><code>cnt[num]++;
+if (cnt[num] &gt; maxCnt || (cnt[num] == maxCnt &amp;&amp; num &lt; minMode)) {
+    maxCnt = cnt[num];
+    minMode = num;
+}</code></pre>
+<p>查询时 <code>maxCnt &gt;= k ? sorted[minMode] : -1</code>；<code>jobr &lt;= br</code> 的暴力段用 O(len²) 的 <code>force</code> 直接统计。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li><strong>题意不是「≥k 里数值最小的」</strong>。PPT 写「打印其中的最小众数」，容易被读成「满足阈值的数值最小值」；3636 原文是「频率最高、并列取最小」，两者在 <code>{2:3, 9:5}, k=3</code> 这类输入上答案不同（应为 9 不是 2）。笔记按 3636 原文核对。</li><li><code>force</code> 复用 <code>cnt</code>，统计完要把这段的 <code>cnt</code> 清零，否则污染右段计数。</li><li>LeetCode 输入 0-based，转 1-based 时 <code>l+1、r+1</code>；<code>k</code> 原样。</li><li>值域 <code>10⁹</code>，必须先离散化再用 <code>cnt[rank]</code>。</li></ol>
+<p><strong>自测</strong>：题面样例 1 <code>nums=[1,1,2,2,1,1]</code>、<code>queries=[[0,5,4],[0,3,3],[2,3,2]]</code> → <code>[1,-1,2]</code>；样例 2 <code>nums=[3,2,3,2,3,2,3]</code>、<code>queries=[[0,6,4],[1,5,2],[2,4,1],[3,3,1]]</code> → <code>[3,2,3,2]</code>（本次由 tests 内部验证通过）。</p>
+<p><strong>复杂度</strong>：<code>O((n + m)√n + n²/B)</code> 量级，按作者实现取块长 <code>sqrt(n)</code>；空间 <code>O(n)</code>。</p>
+<hr>
+<h3 id="p4">四、Code03：P5906 相同数的最远距离</h3>
+<p><strong>题目</strong>：长度 n 的数组，m 条查询 <code>l r</code>，求区间内相同数字的最远下标距离（<code>|i - j|</code>），没有相同数字输出 <code>0</code>。<code>n, m ≤ 2×10⁵</code>，<code>arr[i] ≤ 2×10⁹</code>。</p>
+<p><strong>关键观察</strong>：距离 = 同一数字「最右出现位置 − 最左出现位置」。窗口右扩时新加入的 idx 一定是该数字当前最右，用 <code>first[x]</code>（右扩阶段首次出现位置）就能算增量；左扩时新加入的 idx 一定是当前最左，用 <code>mostRight[x]</code> 算增量。两个方向各自有「现成的另一端」，所以左右扩都能 O(1)。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>static void addRight(int idx) { mostRight[num]=idx; if(first[num]==0) first[num]=idx; maxDist=max(maxDist, idx-first[num]); }
+static void addLeft (int idx) { if(mostRight[num]==0) mostRight[num]=idx; else maxDist=max(maxDist, mostRight[num]-idx); }
+static void delLeft (int idx) { if(mostRight[num]==idx) mostRight[num]=0; }</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ol><li><code>addLeft</code> 不改 <code>first</code>，<code>delLeft</code> 只清「退到最左的那个」<code>mostRight</code>；顺序错了会把右段的 <code>mostRight</code> 抹掉。</li><li><code>force</code> 直接复用 <code>first</code>，结束时必须清零。</li><li>回滚只恢复 <code>maxDist = backup</code>，<code>delLeft</code> 里不许再动答案。</li><li><strong>输入格式是 <code>n</code>、<code>n</code> 个数、<code>m</code>、<code>m</code> 行查询</strong>（不是第一行 <code>n m</code>）；喂错格式会读串（本次实测喂成 <code>n m</code> 时输出 <code>3</code>，改成正确格式后 <code>2 2</code>）。</li></ol>
+<p><strong>自测</strong>：</p>
+<pre><code>4
+2 1 2 1
+2
+1 4
+2 4</code></pre>
+<p>应输出 <code>2 2</code>：<code>[1..4]</code> 两个 2 相距 2、两个 1 相距 2；<code>[2..4]</code> 的两个 1 相距 2（本次已运行）。</p>
+<p><strong>复杂度</strong>：<code>O((n + m)√n)</code>，空间 <code>O(n)</code>。</p>
+<hr>
+<h3 id="p5">五、Code04：SP20644 累加和为 0 的最长子数组</h3>
+<p><strong>题目</strong>：长度 n 的数组只含 <code>1</code> / <code>-1</code>，m 条查询 <code>l r</code>，求 <code>arr[l..r]</code> 内累加和为 0 的最长子数组长度。<code>n, m ≤ 5×10⁴</code>。</p>
+<p><strong>关键观察</strong>：前缀和 <code>p[0]=0, p[i]=p[i-1]+arr[i]</code>，子数组 <code>(i, j]</code> 和为 0 ⇔ <code>p[i] == p[j]</code>，长度 <code>j - i</code>。于是「和为 0 的最长子数组」= 「前缀和数组里相同数字的最远距离」——和上一题一模一样。</p>
+<p><strong>关键一步</strong>：先求前缀和，再整体<strong>右移一位</strong>变成 1-based 的「前缀数组」，把查询区间从 <code>[l, r]</code> 换成 <code>[l, r+1]</code>，就能原封不动复用语题目 3 的 <code>first / mostRight / maxDist</code>：</p>
+<pre><code>for (int i = 1; i &lt;= n; i++) arr[i] += arr[i-1];
+for (int i = n; i &gt;= 0; i--) arr[i+1] = arr[i];
+n++;
+for (int i = 1; i &lt;= m; i++) query[i].r++;</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ol><li>平移后 <code>0</code> 号位是「空前缀」，<code>arr[1] = 0</code> 必须保留，否则单元素 <code>[1,-1]</code> 这类区间算错。</li><li>查询右端统一 <code>+1</code> 后再离散化、排序；<code>n++</code> 之后的 <code>sqrt(n)</code> 才是真实块长。</li><li>答案是最长<strong>长度</strong>，不是下标差——平移已经让两者相等，别再 <code>+1</code>。</li></ol>
+<p><strong>自测</strong>：</p>
+<pre><code>4 2
+1 -1 1 -1
+1 4
+2 3</code></pre>
+<p>应输出 <code>4 2</code>：<code>[1..4]</code> 全取和为 0；<code>[2..3]</code> 为 <code>-1,1</code> 长 2（本次已运行）。</p>
+<p><strong>复杂度</strong>：<code>O((n + m)√n)</code>，空间 <code>O(n)</code>。</p>
+<hr>
+<h3 id="p6">六、Code05：P4137 区间 mex（只删回滚）</h3>
+<p><strong>题目</strong>：长度 n 的数组，m 条查询 <code>l r</code>，求 <code>arr[l..r]</code> 里没出现过的最小自然数（0 算自然数）。<code>n, m ≤ 2×10⁵</code>。</p>
+<p><strong>关键观察</strong>：mex 只会因为「某个数被删到 0 次」而<strong>变小</strong>。初始窗口取 <code>1..n</code>（全数组），之后只删不加：删到 <code>cnt[x]</code> 归零时 <code>mex = min(mex, x)</code>，这个更新是单调的、可备份的。</p>
+<p><strong>关键一步</strong>：每组先把 <code>winl</code> 挪到块左边界 <code>bl</code> 并备份 <code>beforeJob</code>；组内 <code>jobr</code> 降序，先退 <code>winr</code>、备份 <code>backup</code>，再退 <code>winl</code> 出答案，然后 <code>winl</code> 加回 <code>bl</code>、答案写回 <code>backup</code>；整组结束 <code>winr</code> 加回 <code>n</code>、答案写回 <code>beforeJob</code>：</p>
+<pre><code>static void del(int num) { if (--cnt[num] == 0) mex = min(mex, num); }
+static void add(int num) { cnt[num]++; }   // 只还原计数，不动 mex</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ol><li><code>mex</code> 初始从 0 起扫全数组得到，不是 1。</li><li>回滚用的 <code>add</code> 绝不重算 mex；答案靠备份。</li><li>题面 PPT 写 <code>0 &lt;= n</code>，但 <code>prepare</code> 里 <code>blen = sqrt(n)</code> 在 <code>n = 0</code> 时会为 0 并除零；洛谷题面实际 <code>n ≥ 1</code>，真遇到 <code>n = 0</code> 要特判（待核实：洛谷是否允许 n=0）。</li><li>值域是 <code>arr[i] ≤ 2×10⁵</code>，<code>cnt</code> 直接开 2×10⁵ 即可，不用离散化。</li></ol>
+<p><strong>自测</strong>：</p>
+<pre><code>5 3
+0 1 2 0 3
+1 3
+2 5
+1 5</code></pre>
+<p>应输出 <code>3 4 4</code>：<code>[0,1,2]</code> 缺 3；<code>[1,2,0,3]</code> 缺 4；全数组缺 4（本次已运行）。</p>
+<p><strong>复杂度</strong>：<code>O((n + m)√n)</code>，空间 <code>O(n)</code>。</p>
+<hr>
+<h3 id="p7">七、Code06：P8078 秃子酋长</h3>
+<p><strong>题目</strong>：<code>arr</code> 是 1..n 的排列，m 条查询 <code>l r</code>：把 <code>arr[l..r]</code> 里的数排序，求相邻两数在<strong>原序列中下标的差的绝对值之和</strong>。<code>n, m ≤ 5×10⁵</code>。</p>
+<p><strong>关键观察</strong>：值域 1..n 每个数只出现一次，所以可以把「值」组织成一个有序双向链表：<code>last[v]</code> / <code>next_[v]</code> 是值域上的前驱后继。删掉值 x 时，<code>sum</code> 变化只涉及 x 与前后两个邻居：</p>
+<pre><code>sum -= |pos[x] - pos[less]|      (less != 0)
+sum -= |pos[more] - pos[x]|      (more != n+1)
+sum += |pos[more] - pos[less]|   (两边都在)</code></pre>
+<p>而加回 x 时<strong>不需要重算 sum</strong>——因为只删回滚的加入顺序正好是删除的逆序，把 x 挂回 <code>last[x]</code> / <code>next_[x]</code> 之间即可。</p>
+<p><strong>关键一步</strong>：<code>add(int num)</code> 只挂链、不改 <code>sum</code>：</p>
+<pre><code>static void add(int num) {
+    next_[last[num]] = num;
+    last[next_[num]] = num;
+}</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ol><li>元素 <code>next</code> 与 <code>std::next</code> 同名冲突，C++ 版改名 <code>next_</code>。</li><li>删除是「从窗口里删值」，判定邻居要用 <code>last[num]</code> / <code>next_[num]</code>，不是原序列相邻。</li><li><code>sum</code> 用 <code>long long</code>：最坏相邻距离总和可到 <code>n²</code> 量级（n = 5×10⁵ → 2.5×10¹¹）。</li><li>本题即使只删，<code>add</code> 的挂链顺序也必须严格逆序；<code>compute</code> 里 <code>winl</code> 回退与 <code>winr</code> 回退的先后不能换。</li><li>Java 版逻辑正确但过不了题（作者原话），C++ 版是同一套逻辑换语言。</li></ol>
+<p><strong>自测</strong>：</p>
+<pre><code>5 2
+3 1 5 2 4
+1 5
+2 4</code></pre>
+<p>应输出 <code>11 3</code>：全排列排序后 1..5 位置为 <code>2,4,1,5,3</code>，相邻距离 <code>2+3+4+2 = 11</code>；<code>[2..4] = 1,5,2</code> 排序 1,2,5 距离 <code>2+1 = 3</code>（本次已运行）。</p>
+<p><strong>复杂度</strong>：<code>O((n + m)√n)</code>，空间 <code>O(n)</code>。</p>
+<hr>
+<h3 id="p8">八、Code07：SP10707 树上路径不同颜色数</h3>
+<p><strong>题目</strong>：n 个节点的树，每点一个颜色；m 条查询 <code>u v</code>，求 u 到 v 简单路径上有几种不同颜色。<code>n ≤ 4×10⁴</code>，<code>m ≤ 10⁵</code>，颜色值 <code>≤ 2×10⁹</code>。</p>
+<p><strong>关键观察</strong>：路径信息不适合树链剖分 + 线段树直接合并，但路径可以转成括号序上连续一段：<code>u == lca</code> 时取 <code>st[u]..st[v]</code>，否则取 <code>ed[u]..st[v]</code> 再补 <code>lca</code>。序列里每个点出现两次，出现一次表示「在路径上」，两次表示「不在」，于是滑窗时对每个位置 <code>invert</code> 一次就能维护颜色种类数 <code>kind</code>。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>static void invert(int node) {
+    if (++cnt[color[node]] == 1) kind++;
+    else if (cnt[color[node]] == 2) kind--, cnt[color[node]] = 0;
+    // 生效/失效交替
+}</code></pre>
+<p>查询时若 <code>lca</code> 非空，<code>invert(lca)</code> 计入答案、记录后再 <code>invert(lca)</code> 撤掉。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li>颜色值 <code>2×10⁹</code> 必须先离散化，<code>cnt</code> 大小按不同颜色数开。</li><li>路径转换前要保证 <code>st[u] &lt; st[v]</code>，交换的是节点不是位置。</li><li><code>ed[u]</code> 的语义是「u 第二次出现的位置」，不是子树右端点。</li><li><code>dfs</code> 递归深度可达 <code>4×10⁴</code>，Windows 1MB 栈可能爆，编译加 <code>-Wl,--stack,268435456</code>。</li><li><code>lca</code> 单独补点时，答案取完必须撤销，否则污染下一个查询的窗口。</li></ol>
+<p><strong>自测</strong>：5 个点的链，颜色 <code>1 2 1 3 2</code>，边 <code>1-2-3-4-5</code>：</p>
+<pre><code>5 3
+1 2 1 3 2
+1 2
+2 3
+3 4
+4 5
+1 3
+2 5
+1 5</code></pre>
+<p>应输出 <code>2 3 3</code>：<code>1→3</code> 颜色 {1,2}；<code>2→5</code> 颜色 {2,1,3}；<code>1→5</code> 颜色 {1,2,3}（本次已运行）。</p>
+<p><strong>复杂度</strong>：<code>O((2n + m)√(2n) log n)</code>（离散化与 LCA 预处理另算），空间 <code>O(n log n)</code>。</p>
+<hr>
+<h3 id="p9">九、Code08：P4074 糖果公园（树上带修莫队）</h3>
+<p><strong>题目</strong>：n 个公园连成树，<code>c[i]</code> 是 i 号公园的糖果型号；m 种糖果，<code>v[y]</code> 美味指数，<code>w[x]</code> 是「第 x 次遇到同种糖果」的权值，第 x 次遇到 y 号糖果时愉悦值 <code>+ v[y] * w[x]</code>。q 条操作：<code>0 x y</code> 把 x 的糖果改成 y；<code>1 x y</code> 问从 x 走到 y 的愉悦值。<code>n, m, q ≤ 10⁵</code>，<code>v, w ≤ 10⁶</code>。</p>
+<p><strong>关键观察</strong>：路径 → 括号序区间（题目 7），再加上「时间维」：把修改操作按下标当第三维，块长取 <code>cntd^(2/3)</code>，三维莫队。<code>invert(node)</code> 同时负责「节点进出集合」和「糖果次数变化」：进入时 <code>happy += v[c]*w[++cnt[c]]</code>，退出时 <code>happy -= v[c]*w[cnt[c]--]</code>。</p>
+<p><strong>关键一步</strong>：<code>moveTime(tim)</code> 用「把 <code>update[tim].val</code> 换成旧值」实现可逆的修改——节点在窗口内就先 <code>invert</code> 掉旧糖果、换型号、再 <code>invert</code> 加回新糖果；不在窗口内只换型号：</p>
+<pre><code>if (vis[pos]) { invert(pos); c[pos] = newVal; update[tim].val = oldVal; invert(pos); }
+else          { c[pos] = newVal; update[tim].val = oldVal; }</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ol><li><code>happy</code> 用 <code>long long</code>：<code>v·w ≤ 10¹²</code>，次数累加后更大。</li><li><code>inv</code> 里的 <code>cnt[candy]</code> 是「第几次遇到」，减到 0 之前取 <code>w[cnt]</code>，顺序写反会串味。</li><li>修改的 <code>val</code> 被交换过，后续撤销靠这个「反向值」，所以 <code>update[tim]</code> 会被原地改，不能再拿它当原始输入。</li><li><code>prapare</code>（作者原拼写）里块长 <code>pow(cntd, 2.0/3.0)</code>，<code>cntd = 2n</code>。</li><li>树上 dfs 用迭代版 <code>dfs2</code>（java 会爆栈），C++ 虽可递归也保留了迭代写法。</li><li>初始 <code>c[]</code> 要在建图之后、处理操作之前读入，<code>cnt</code> 全 0。</li></ol>
+<p><strong>自测</strong>：</p>
+<pre><code>2 3 5
+2 5 2
+6 3
+1 2
+3 1
+0 2 3
+0 1 1
+1 1 2
+1 2 2
+1 1 2</code></pre>
+<p>应输出 <code>24 12 24</code>：两次改色后 1 号公园糖 1、2 号公园糖 3，路径 {1,2} 各一次 → <code>2×6 + 2×6 = 24</code>；第三次查询前 2 号改回 3 前的状态？按操作序列，<code>1 2 2</code> 时 2 号糖仍为 3，输出 12 后再查又是 24（本次已运行，输出与手算一致）。</p>
+<p><strong>复杂度</strong>：<code>O(n^(5/3))</code> 量级（带修莫队），空间 <code>O(n log n)</code>。</p>
+<hr>
+<h3>Java 与 C++ 的差异（只列会影响写错的）</h3>
+<table><thead><tr><th>点</th><th>说明</th></tr></thead><tbody><tr><td>类内静态数组</td><td>一律 <code>inline static int cnt[MAXN]</code>；每个实现包在独立 <code>struct</code> 里，16 个文件才能一起 include 进 tests</td></tr><tr><td>查询排序</td><td>Java 的 <code>int[][] query</code> 不能直接 <code>Arrays.sort</code>（比较器要按 <code>a[0]</code> 取值），C++ 改 <code>struct Query{l,r,id}</code> + <code>QueryCmp</code>，四道题各一套字段</td></tr><tr><td>类名与入口</td><td><code>class Xxx</code> → <code>struct Xxx</code>；ACM 题补 <code>int main()</code>，LeetCode 题不补 main，提交时把 struct 名改成 <code>Solution</code></td></tr><tr><td>快读</td><td>Java <code>FastReader</code> 手写 <code>readByte/nextInt</code>，C++ 原样翻译成 <code>fread</code> 的 64KB 缓冲版，<code>static</code> 方法变成员方法</td></tr><tr><td>同名冲突</td><td>题 6/7 的数组字段 <code>next</code> 与 <code>std::next</code> 冲突，统一改 <code>next_</code></td></tr><tr><td>递归栈</td><td>题 7 的 <code>dfs</code>、题 8 的 <code>dfs1/dfs2</code> 深链会爆 1MB 栈，编译加 <code>&quot;-Wl,--stack,268435456&quot;</code>（PowerShell 里整体加引号）</td></tr><tr><td>Math.random</td><td>本集实现里没有随机；<code>tests.cpp</code> 造数据用 <code>std::mt19937</code> + 固定种子复现</td></tr><tr><td>输入格式</td><td>题 3 是「n、n 个数、m、查询」，题 1/4/5/6/7/8 是「首行 n m（题 8 是 n m q）」，抄样例前先看 main 的读入顺序</td></tr></tbody></table>
+<details>
+<summary>编译、自测与验证记录（点开）</summary>
+<ul><li>编译：16 个实现统一 <code>g++ -std=c++17 -O2 -Wall</code>，14 个带 main 的 0 error、0 warning 并产出 exe；<code>Code02_ThresholdMajority1/2</code> 是 LeetCode 模式（无 main），直接链接会报 <code>undefined reference to 'WinMain'</code>，改用 <code>-c</code> 编译目标文件通过（预期行为）。</li><li><code>tests.cpp</code>：<code>#define NO_MAIN</code> + 16 个 namespace 各 include 一个实现；题 1~8 全部随机小数据与暴力对拍（题 1/2/3/4/5 各 200 轮、题 6/7/8 各 100 轮，且每题同时比对 <code>*1</code> 与 <code>*2</code> 两版），另加 LeetCode 3636 两组题面样例。本次实跑输出：</li></ul>
+<p>  ```</p>
+<p>  =================================</p>
+<p>  PASS=2604  FAIL=0</p>
+<p>  all pass</p>
+<p>  ```</p>
+<ul><li>定位过程中修的三处都是<strong>测试脚本自身</strong>的问题，实现未改：题 2 的暴力一开始按「≥k 里数值最小」写（3636 实为「频率最高、并列最小」，对照题面后改正）；题 5/6/8 的静态数组与 <code>sum</code> 跨轮未清空。</li><li>各题 main 本次实跑（手算样例，输出与预期一致）：</li></ul>
+<p>  ```</p>
+<p>  Code01  6 3 / 1 2 3 3 2 1 / 1 6 2 5 3 3        => 6 6 3</p>
+<p>  Code03  4 / 2 1 2 1 / 2 / 1 4 2 4               => 2 2</p>
+<p>  Code04  4 2 / 1 -1 1 -1 / 1 4 2 3               => 4 2</p>
+<p>  Code05  5 3 / 0 1 2 0 3 / 1 3 2 5 1 5           => 3 4 4</p>
+<p>  Code06  5 2 / 3 1 5 2 4 / 1 5 2 4               => 11 3</p>
+<p>  Code07  5 3 / 1 2 1 3 2 / 1-2 2-3 3-4 4-5 / 1 3 2 5 1 5 => 2 3 3</p>
+<p>  Code08  2 3 5 / v 2 5 2 / w 6 3 / 1-2 / c 3 1 / 5 条操作 => 24 12 24</p>
+<p>  ```</p>
+<ul><li>待核实：题 5 题面 PPT 标 <code>0 &lt;= n</code>，但实现 <code>prepare</code> 在 <code>n = 0</code> 时 <code>sqrt(n) = 0</code> 会除零；洛谷题面按 <code>n ≥ 1</code> 处理。</li></ul>
+</details>
+</div></div></body></html>

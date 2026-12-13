@@ -1,4 +1,4 @@
-// 三维偏序，对应 Code01_3DPartialOrder1.java（老师 Java 原始写法）
+﻿// 三维偏序，对应 Code01_3DPartialOrder1.java（老师 Java 原始写法）
 // 一共有n个对象，每个对象有a、b、c三个属性，每个属性值的范围都是[1, k]
 // f(i)表示，aj <= ai 且 bj <= bi 且 cj <= ci 且 j != i 的j的数量
 // ans(d)表示，f(i) == d 的i的数量

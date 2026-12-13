@@ -1,4 +1,4 @@
-// 节点池实测：P2617（Code05_DynamicRankings1.cpp）
+﻿// 节点池实测：P2617（Code05_DynamicRankings1.cpp）
 // 编译：g++ -std=c++17 -O2 -Wall -Wextra -Wno-unused-function -o pool2617.exe pool2617.cpp
 
 #include <cstdio>

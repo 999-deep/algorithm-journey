@@ -1,4 +1,4 @@
-// 寻找宝藏 —— C++ 版（把 Java 文件里被注释掉的 C++ 放开后整理）
+﻿// 寻找宝藏 —— C++ 版（把 Java 文件里被注释掉的 C++ 放开后整理）
 // Java 源：zuo-src/algorithm-journey-main/src/class171/Code06_Treasure2.java
 // 题目：四维偏序最大权链 + 方案数，n <= 8e4，模 998244353
 // 测试链接：https://www.luogu.com.cn/problem/P4849

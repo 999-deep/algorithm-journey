@@ -1,4 +1,4 @@
-// 动态逆序对，C++版，对应 Code02_DynamicInversion2.java
+﻿// 动态逆序对，C++版，对应 Code02_DynamicInversion2.java
 // 即原 Java 注释里那段 C++ 代码放开整理后的版本
 // 给定一个长度为n的排列，1~n所有数字都出现一次
 // 如果，前面的数 > 后面的数，那么这两个数就组成一个逆序对

@@ -1,4 +1,4 @@
-// 三维偏序，C++版，对应 Code01_3DPartialOrder2.java
+﻿// 三维偏序，C++版，对应 Code01_3DPartialOrder2.java
 // 即原 Java 注释里那段 C++ 代码放开整理后的版本
 // 一共有n个对象，每个对象有a、b、c三个属性，每个属性值的范围都是[1, k]
 // f(i)表示，aj <= ai 且 bj <= bi 且 cj <= ci 且 j != i 的j的数量

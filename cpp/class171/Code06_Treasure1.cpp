@@ -1,4 +1,4 @@
-// 寻找宝藏 —— Java 版直译
+﻿// 寻找宝藏 —— Java 版直译
 // Java 源：zuo-src/algorithm-journey-main/src/class171/Code06_Treasure1.java
 // 题目：n 个宝藏，每个有 a,b,c,d 四个属性值和收益 v。任意顺序拿，每次拿的四维都不得小于上一次。
 //       求最大收益，以及有多少种最佳拿取方法（对 998244353 取余）。1 <= n <= 8*10^4，全为正数

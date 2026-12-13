@@ -25,171 +25,187 @@ hr{border:0;border-top:1px solid var(--line);margin:20px 0}
 a{color:var(--acc)}
 </style></head><body><div class="w"><nav><a href="../路线.html#l160">← 学习路线</a> <a href="class159.html">← 上一集</a> <a href="class161.html">下一集 →</a></nav><div class="content">
 <h2>160【挺难】树套树的原理、优化、相关题目</h2>
+<blockquote><p>视频：<a href="https://www.bilibili.com/video/BV1ZuPAeME8n">算法讲解160（B站 · 左程云）</a></p></blockquote>
 <blockquote><p><strong>适用范围</strong>：C · ACM 省选 / 金牌 — 可持久化、树套树、树链剖分、整体二分、CDQ、分块、莫队、点分治，纯 ACM 省选内容</p></blockquote>
-<p>树套树不是一种数据结构，而是「<strong>一种数据结构里再塞一种数据结构</strong>」的通用套路。这一集左程云用七道题把这个套路拆成两半讲：</p>
-<p><strong>外层管一个维度、内层管另一个维度</strong>。外层是位置（集合编号 / 数组下标 / dfn 序）时，内层就管值域；外层是值域（离散化后的数字排名）时，内层就管位置。</p>
-<p>七道题按「内层是什么」排成了三组：题目 1、2 是<strong>线段树套线段树</strong>（外层位置、内层权值，题目 1 只要最大值所以内层可以不带标记，题目 2 要区间加区间求和所以内层必须带惰性标记）；</p>
-<p>题目 3 是<strong>线段树套平衡树</strong>（外层位置、内层替罪羊树）；题目 4、5、6、7 是<strong>树状数组套权值线段树</strong>（外层换成 BIT，靠「前缀和相减」白拿区间）。</p>
-<p>为什么把 4~7 放后面？因为树状数组套权值线段树是这一族里<strong>最好写、常数最小、最能打</strong>的形态：</p>
-<p>外层 BIT 的前缀天然可减，于是「区间 [l, r]」就是 <code>root[r] - root[l-1]</code>，一下省掉了外层线段树的区间分解。题目 3 的线段树套替罪羊之所以是「非正解」，就是因为外层不能减、内层还得再做一次顺序统计，复杂度掉到 <code>O(log^3 n)</code>。</p>
-<p>和前后集的关系：前面 157、158 讲可持久化线段树（版本轴、标记永久化），那边是<strong>离线 + 只加不改</strong>的「版本相减」；</p>
-<p>这一集是<strong>在线 + 带修改</strong>的对应物——不能靠建版本了，只能把两层结构叠起来。PPT 里列的前置是 108 树状数组、110 线段树、111 权值线段树与离散化、114 开点线段树、150 替罪羊树，题目 7 还要 047/079/118/122 的差分、dfn 序、树上倍增 LCA 与树上差分。</p>
-<h3>文件索引</h3>
-<table><thead><tr><th>题目</th><th>平台</th><th>C++ 文件</th><th>输入输出</th></tr></thead><tbody><tr><td>题目1 二维区间最大缘分（线段树套线段树）</td><td>HDU 1823</td><td><a href="../source.html?file=cpp/class160/Code01_SegmentWithSegment1.cpp">Code01_SegmentWithSegment1.cpp</a>、<a href="../source.html?file=cpp/class160/Code01_SegmentWithSegment2.cpp">Code01_SegmentWithSegment2.cpp</a></td><td>多组，每组第一行 <code>q</code>，随后 <code>q</code> 行：<code>I a b c</code>（插入，身高 a、活泼度 b、缘分 c）或 <code>Q a b c d</code>（查询身高 ∈[a,b]、活泼度 ∈[c,d] 的最大缘分）；<code>q = 0</code> 结束。每个 <code>Q</code> 输出一行，无答案为 <code>-1</code>，有答案保留一位小数</td></tr><tr><td>题目2 区间加 + 区间第 k 大</td><td>洛谷 P3332</td><td><a href="../source.html?file=cpp/class160/Code02_QueryKthMaximum1.cpp">Code02_QueryKthMaximum1.cpp</a>、<a href="../source.html?file=cpp/class160/Code02_QueryKthMaximum2.cpp">Code02_QueryKthMaximum2.cpp</a></td><td>单组：<code>n m</code>，随后 m 行 <code>1 l r c</code>（把 c 加进 [l,r] 每个集合）或 <code>2 l r c</code>（并集第 c 大）；每个 <code>2</code> 输出一行</td></tr><tr><td>题目3 二逼平衡树（线段树套替罪羊树，非正解）</td><td>洛谷 P3380</td><td><a href="../source.html?file=cpp/class160/Code03_SegmentWithBalanced1.cpp">Code03_SegmentWithBalanced1.cpp</a>、<a href="../source.html?file=cpp/class160/Code03_SegmentWithBalanced2.cpp">Code03_SegmentWithBalanced2.cpp</a></td><td>单组：<code>n m</code> + n 个数 + m 行五类操作（见下）；按操作输出</td></tr><tr><td>题目4 二逼平衡树（树状数组套权值线段树，正解）</td><td>洛谷 P3380</td><td><a href="../source.html?file=cpp/class160/Code04_IndexWithSegment1.cpp">Code04_IndexWithSegment1.cpp</a>、<a href="../source.html?file=cpp/class160/Code04_IndexWithSegment2.cpp">Code04_IndexWithSegment2.cpp</a></td><td>同上</td></tr><tr><td>题目5 动态排名</td><td>洛谷 P2617</td><td><a href="../source.html?file=cpp/class160/Code05_DynamicRankings1.cpp">Code05_DynamicRankings1.cpp</a>、<a href="../source.html?file=cpp/class160/Code05_DynamicRankings2.cpp">Code05_DynamicRankings2.cpp</a></td><td>单组：<code>n m</code> + n 个数 + m 行 <code>Q x y z</code>（[x,y] 第 z 小）或 <code>C x y</code>（把第 x 个数改成 y）；每个 <code>Q</code> 输出一行</td></tr><tr><td>题目6 排队</td><td>洛谷 P1975</td><td><a href="../source.html?file=cpp/class160/Code06_LineUp1.cpp">Code06_LineUp1.cpp</a>、<a href="../source.html?file=cpp/class160/Code06_LineUp2.cpp">Code06_LineUp2.cpp</a></td><td>单组：<code>n</code> + n 个数 + <code>m</code> + m 行 <code>a b</code>；先输出初始逆序对数，之后每次交换输出一行</td></tr><tr><td>题目7 网络管理</td><td>洛谷 P4175</td><td><a href="../source.html?file=cpp/class160/Code07_NetworkManagement1.cpp">Code07_NetworkManagement1.cpp</a>、<a href="../source.html?file=cpp/class160/Code07_NetworkManagement2.cpp">Code07_NetworkManagement2.cpp</a></td><td>单组：<code>n m</code> + n 个点权 + n-1 行边 + m 行 <code>0 x y</code>（x 点权改成 y）或 <code>k x y</code>（路径上第 k 大）；路径点数不足 k 个时输出 <code>invalid request!</code></td></tr></tbody></table>
-<p>七个题全部是 ACM 模式，14 个文件都带 <code>main</code>（用 <code>#ifndef NO_MAIN</code> 包住，方便测试程序按需引入）。</p>
-<p>每题的 <code>...1.cpp</code> 是<strong>忠实翻译 Java 原版</strong>（手写 <code>fread</code> 读入器、数组版本），<code>...2.cpp</code> 是把原 Java 里被注释掉的 C++ 段放开、按 C++ 习惯整理的版本（<code>cin</code>/<code>cout</code>、<code>vector</code>），两版逻辑一致。</p>
-<h3>逐题讲解</h3>
-<h4 id="problem-code01_segmentwithsegment1">题目1 线段树套线段树：二维区间最大值（HDU 1823）</h4>
-<p><strong>问题</strong>：每个人有三个属性——身高（整数 100~200）、活泼度、缘分（都用一位小数表示）。<code>I a b c</code> 插入，<code>Q a b c d</code> 问「身高在 [a,b]、活泼度在 [c,d] 里所有人的最大缘分」，没有人则输出 <code>-1</code>。注意 <code>Q</code> 的 <code>a &gt; b</code>、<code>c &gt; d</code> 都要先交换。</p>
-<p><strong>思路</strong>：两位小数不好办，先把活泼度乘 10 变成 <code>0..1000</code> 的整数。外层线段树按<strong>身高</strong> <code>[100, 200]</code> 分，每个外层节点挂一棵按<strong>活泼度</strong> <code>[0, 1000]</code> 的线段树，节点里只存「这段里的最大缘分」。插入就是沿身高路径的每个外层节点做一次内层单点 max；查询就是外层区间分解，每段做一次内层区间 max。</p>
-<p><strong>关键代码行</strong>：</p>
-<pre><code>// 内层全部置 -1：BSS 静态数组是 0，而「缘分 0」是合法值，必须用 -1 表示&quot;没人&quot;
-void innerBuild(int yl, int yr, int xi, int yi) {
-	tree[xi][yi] = -1;
-	if (yl &lt; yr) { ... }
+<p><strong>本集解决什么</strong>：157/158 的可持久化线段树是「离线 + 只加不改」，靠建版本做差。这一集处理它的在线带修改版本：<strong>不能建版本了，只能把两层结构叠起来</strong>——一个维度交给外层结构，另一个维度交给内层结构。七道题按「外层是谁」排成三组：题 1、2 是线段树套线段树（外层位置、内层值域，题 1 只求最大值所以内层不用标记，题 2 要区间加区间求和所以内层必须带惰性标记）；题 3 是线段树套替罪羊树；题 4~7 换成树状数组套权值线段树。<strong>为什么 4~7 放最后</strong>：外层 BIT 的前缀天然可减，<code>[l, r]</code> 就是 <code>root[r] - root[l-1]</code>，白省掉外层的区间分解，是这一族里最好写、常数最小的形态。</p>
+<p><strong>先学什么</strong>：PPT 第 1 页原话是「讲解108 - 树状数组」「讲解110 - 线段树」「讲解111 - 权值线段树、线段树的离散化」「讲解114 - 开点线段树」「讲解150 - 替罪羊树」，并注明「讲解047、讲解079、讲解118、讲解122 - 数组差分、dfn序、树上倍增和LCA、树上差分  题目7需要」。对应 <a href="../notes/class108.html">108</a>、<a href="../notes/class110.html">110</a>、<a href="../notes/class111.html">111</a>、<a href="../notes/class114.html">114</a>、<a href="../notes/class150.html">150</a>、<a href="../notes/class047.html">047</a>、<a href="../notes/class079.html">079</a>、<a href="../notes/class118.html">118</a>、<a href="../notes/class122.html">122</a>。缺哪块都会卡：没有 114 就不会写「节点为空时新建」，题 2、3、7 的内层全是开点结构；没有 111 就不会把值离散化成排名，题 2、4~7 的外层全建在排名上。</p>
+<h3>题目目录</h3>
+<ul><li><a href="#p1">Code01 二维区间最大缘分·线段树套线段树（HDU 1823）</a></li><li><a href="#p2">Code02 区间加 + 区间第 k 大·线段树套开点线段树（P3332）</a></li><li><a href="#p3">Code03 二逼平衡树·线段树套替罪羊树（P3380，非正解）</a></li><li><a href="#p4">Code04 二逼平衡树·树状数组套权值线段树（P3380，正解）</a></li><li><a href="#p5">Code05 动态排名（P2617）</a></li><li><a href="#p6">Code06 排队·动态逆序对（P1975）</a></li><li><a href="#p7">Code07 网络管理·路径第 k 大（P4175）</a></li></ul>
+<p><strong>文件</strong>：每题两版，<code>...1.cpp</code> 是原 Java 的直译（自带 <code>fread</code> 版 <code>Kattio</code>/<code>StreamTokenizer</code>），<code>...2.cpp</code> 是把原 Java 注释里的 C++ 段放开、按本仓库规范整理的写法（<code>cin</code>/<code>cout</code> 或 <code>scanf</code>）。逻辑完全一致，输出逐字节相同。</p>
+<table><thead><tr><th>题</th><th>文件</th><th>原题</th></tr></thead><tbody><tr><td>01</td><td><a href="../cpp/class160/Code01_SegmentWithSegment1.cpp">Code01_SegmentWithSegment1.cpp</a> / <a href="../cpp/class160/Code01_SegmentWithSegment2.cpp">...2.cpp</a></td><td><a href="https://acm.hdu.edu.cn/showproblem.php?pid=1823">HDU 1823</a></td></tr><tr><td>02</td><td><a href="../cpp/class160/Code02_QueryKthMaximum1.cpp">Code02_QueryKthMaximum1.cpp</a> / <a href="../cpp/class160/Code02_QueryKthMaximum2.cpp">...2.cpp</a></td><td><a href="https://www.luogu.com.cn/problem/P3332">P3332</a></td></tr><tr><td>03</td><td><a href="../cpp/class160/Code03_SegmentWithBalanced1.cpp">Code03_SegmentWithBalanced1.cpp</a> / <a href="../cpp/class160/Code03_SegmentWithBalanced2.cpp">...2.cpp</a></td><td><a href="https://www.luogu.com.cn/problem/P3380">P3380</a></td></tr><tr><td>04</td><td><a href="../cpp/class160/Code04_IndexWithSegment1.cpp">Code04_IndexWithSegment1.cpp</a> / <a href="../cpp/class160/Code04_IndexWithSegment2.cpp">...2.cpp</a></td><td><a href="https://www.luogu.com.cn/problem/P3380">P3380</a></td></tr><tr><td>05</td><td><a href="../cpp/class160/Code05_DynamicRankings1.cpp">Code05_DynamicRankings1.cpp</a> / <a href="../cpp/class160/Code05_DynamicRankings2.cpp">...2.cpp</a></td><td><a href="https://www.luogu.com.cn/problem/P2617">P2617</a></td></tr><tr><td>06</td><td><a href="../cpp/class160/Code06_LineUp1.cpp">Code06_LineUp1.cpp</a> / <a href="../cpp/class160/Code06_LineUp2.cpp">...2.cpp</a></td><td><a href="https://www.luogu.com.cn/problem/P1975">P1975</a></td></tr><tr><td>07</td><td><a href="../cpp/class160/Code07_NetworkManagement1.cpp">Code07_NetworkManagement1.cpp</a> / <a href="../cpp/class160/Code07_NetworkManagement2.cpp">...2.cpp</a></td><td><a href="https://www.luogu.com.cn/problem/P4175">P4175</a></td></tr></tbody></table>
+<p>对拍在 <a href="../cpp/class160/tests.cpp">tests.cpp</a>，另有 6 个节点池探针 <a href="../cpp/class160/pool3332.cpp">pool3332.cpp</a>、<a href="../cpp/class160/pool2617.cpp">pool2617.cpp</a>、<a href="../cpp/class160/pool1975.cpp">pool1975.cpp</a>、<a href="../cpp/class160/pool3380b.cpp">pool3380b.cpp</a>、<a href="../cpp/class160/pool3380i.cpp">pool3380i.cpp</a>、<a href="../cpp/class160/pool4175.cpp">pool4175.cpp</a>：每个 <code>#define NO_MAIN</code> 后只 include 一个实现，跑满数据报出 <code>cnt / MAXT</code>。</p>
+<p><strong>注意 tests.cpp 为什么不用 <code>#include</code> 那一招</strong>：14 份静态数组的 BSS 加起来超过 2GB，合成一个 exe 后 Windows 直接加载失败（<code>Access is denied</code> / <code>不是有效的 Win32 程序</code>）。所以它改成<strong>黑盒</strong>：把数据写进 <code>t_in.txt</code>，用 <code>system()</code> 拉起对应 exe，再比对 <code>t_out.txt</code>。</p>
+<hr>
+<span id="problem-code01_segmentwithsegment1" aria-hidden="true"></span><h3 id="p1">一、Code01：二维区间最大缘分（HDU 1823）</h3>
+<p><strong>关键观察</strong>：一次查询是「身高 ∈ [a,b] 且 活泼度 ∈ [c,d] 的所有人里，缘分值最大」——一个二维矩形上的最大值。身高只有 101 个整数点（100~200），活泼度只有 1001 个（0.0~100.0，一位小数 → ×10 变整数），两维都很小、且都不带修改删除，于是直接开一颗「外层身高线段树 + 每个节点挂一颗活泼度线段树」的<strong>二维静态线段树</strong>，内层只存最大值。</p>
+<p><strong>关键一步</strong>：外层节点 <code>xi</code> 的整棵内层树都能复用，所以查询是「外层区间分解 → 命中节点就查它的内层区间最大值」，两层求 max 拼起来：</p>
+<pre><code>if (jobxl &lt;= xl &amp;&amp; xr &lt;= jobxr) {
+    return innerQuery(jobyl, jobyr, MINY, MAXY, xi, 1);   // 整个外层节点，交给内层
 }
-void outerUpdate(int jobx, int joby, int jobv, int xl, int xr, int xi) {
-	innerUpdate(joby, jobv, MINY, MAXY, xi, 1);
-	if (xl &lt; xr) { ... 递归左右儿子 ... }
+if (jobxl &lt;= mid) ans = outerQuery(jobxl, jobxr, jobyl, jobyr, xl, mid, xi &lt;&lt; 1);
+if (jobxr &gt; mid)  ans = max(ans, outerQuery(..., mid + 1, xr, xi &lt;&lt; 1 | 1));</code></pre>
+<p>内层因为只做「单点更新 + 区间求 max」且<strong>没有删除</strong>，用不着惰性标记，<code>innerUpdate</code> 一路递归到叶子取 max 再回溯合并即可。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li>题面明说 <code>a &gt; b</code> 要交换、<code>c &gt; d</code> 要交换，两个都要换，漏一个就是 WA。<code>c/d</code> 是 double，交换前要转成 <code>×10</code> 的整数。</li><li>浮点转整数只写 <code>(int)(x * 10)</code>，别写成 <code>(int)(x * 10 + 0.5)</code>：输入保证最多一位小数，两种写法结果一样，但<strong>多组数据 + 一位小数</strong>在 <code>+0.5</code> 下有进位风险，原版没加就不要加。</li><li>答案用整数（缘分 ×10）存，输出时才 <code>ans / 10.0</code> 配 <code>%.1f</code>；无解返回哨兵 <code>-1</code> 并直接打印 <code>-1</code>，不能过 <code>%.1f</code>，否则会变成 <code>-0.1</code>。</li><li>多组数据（<code>q = 0</code> 结束），每组的 <code>outerBuild</code> 不能省。静态数组在 BSS 里虽然天然是 0，但题目的「无解」状态必须全置 <code>-1</code>，不重建就会把上一组的缘分值当成答案读到。</li><li>身高坐标是 <code>[MINX, MAXX] = [100, 200]</code>，直接当线段树下标，不要减偏移。</li></ol>
+<p><strong>自测</strong>：</p>
+<pre><code>4
+I 160 50.5 60.0
+I 170 50.5 70.0
+Q 160 170 50.0 51.0
+Q 100 160 0.0 100.0
+3
+Q 180 140 90.0 10.0
+I 180 0.3 0.4
+Q 140 180 0.0 100.0
+3
+I 150 0.0 0.0
+Q 150 150 0.0 0.0
+Q 150 150 100.0 100.0
+0</code></pre>
+<p>输出 <code>70.0 / 60.0 / -1 / 0.4 / 0.0 / -1</code>（本次已运行，两版一致）。第三组最后一行专抓「无解仍走 <code>%.1f</code>」：活泼度 0.0 不在 <code>[100.0, 100.0]</code> 里，必须打 <code>-1</code> 而不是 <code>-0.1</code>。第二组第一行专抓「<code>a &gt; b</code> 不交换」：身高 180/140 反过来传，不交换会一个点都覆盖不到。</p>
+<p><strong>复杂度</strong>：插入 <code>O(log 101 · log 1001)</code>，查询 <code>O(log 101 · log 1001)</code>；空间 <code>O(101 · 1001)</code> 常数级别（<code>tree[404][4004]</code> 约 6.5 MB）。</p>
+<hr>
+<span id="problem-code02_querykthmaximum1" aria-hidden="true"></span><h3 id="p2">二、Code02：区间加 + 区间第 k 大（P3332）</h3>
+<p><strong>关键观察</strong>：操作 1 是「数字 v 进 <code>[l, r]</code> 每个集合」，操作 2 是「<code>[l, r]</code> 所有集合的并集第 k 大」。所以<strong>外层建在值域（离散化后的数字排名）上、内层建在集合编号上</strong>：外层某个排名区间就代表「这些数值」，内层记「这个数值出现在哪些集合里、出现了几次」。这样第 k 大可以从外层根一路往右子树（值大的那边）找。</p>
+<p><strong>关键一步</strong>：外层往下走时，先用内层的区间求和拿到右子树的总个数，再决定去右还是去左：</p>
+<pre><code>long long rightsum = innerQuery(jobl, jobr, 1, n, root[i &lt;&lt; 1 | 1]);
+if (jobk &gt; rightsum) return outerQuery(jobl, jobr, jobk - rightsum, l, mid, i &lt;&lt; 1);
+else                 return outerQuery(jobl, jobr, jobk, mid + 1, r, i &lt;&lt; 1 | 1);</code></pre>
+<p>内层是「区间加 + 区间求和」的开点线段树，<code>innerAdd</code> 递归时顺手 <code>down()</code> 把标记推下去；一次操作 1 会让外层 <code>log</code> 个节点各做一次内层区间加。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li><strong><code>innerQuery</code> 里的 <code>down()</code> 也会新建节点</strong>（<code>down</code> 里 <code>ls[i] = ++cnt</code>），所以查询同样吃节点池。这是这题最容易崩的地方：<code>MAXM * 210</code> 根本不够，实测满数据约 <code>9.15×10⁶</code> 个，<code>MAXM * 230 = 1.15×10⁷</code> 在别的加减比例下也会顶到（原视频注释记的是 <code>1.46×10⁷</code>），现在放大到 <code>MAXM * 400 = 2.0×10⁷</code>，约 400 MB。</li><li>操作 2 的 <code>k</code> 上限是 <code>2⁶³ - 1</code>。原 Java 版存成 <code>int</code> 会截断（总个数能到 <code>m × n = 2.5×10⁹</code>），C++ 版把 <code>ques[][3]</code> 整体改成 <code>long long</code>、<code>sum</code> 也是 <code>long long</code>，两边才对得上。</li><li><code>v</code> 可以是负数（<code>-n ≤ v ≤ n</code>），离散化要按 <code>long long</code> 读、<code>sort</code>，<code>kth()</code> 二分返回排名。</li><li><code>prepare()</code> 只把<strong>操作 1 的数字</strong>收进 <code>sorted</code>；操作 2 的 <code>c</code> 是排名不是值，不能一起扔进去。</li><li><code>s = 0</code> 时（全是查询、没有插入）题面不允许，但如果遇到要防 <code>outerQuery(1, 0, ...)</code>。</li></ol>
+<p><strong>自测</strong>：</p>
+<pre><code>3 7
+1 1 3 5
+1 2 3 -1
+2 1 3 1
+2 1 3 4
+2 2 2 1
+1 1 2 5
+2 1 3 1</code></pre>
+<p>输出 <code>5 / -1 / 5 / 5</code>（本次已运行，两版一致）。前两行插入后 <code>[1,3]</code> 的并集是 <code>5,5,5,-1,-1,-1</code>：第 1 大 5、第 4 大 -1。这组专抓<strong>负数离散化</strong>和 <strong>k 递减</strong>：把 <code>jobk - rightsum</code> 写成 <code>jobk</code> 时第 4 大会错成 5。</p>
+<p><strong>复杂度</strong>：操作 1 是 <code>O(log m · log n)</code>，操作 2 是 <code>O(log m · log n)</code>；空间是节点池大小，实测 <code>9.15×10⁶</code> 节点。</p>
+<hr>
+<span id="problem-code03_segmentwithbalanced1" aria-hidden="true"></span><h3 id="p3">三、Code03：二逼平衡树·线段树套替罪羊树（P3380，非正解）</h3>
+<p><strong>关键观察</strong>：五种操作全是「区间 + 值域」的组合。外层建在<strong>下标</strong>上（线段树），每个节点挂一颗<strong>替罪羊树</strong>维护该下标区间的值域——于是「<code>arr[x..y]</code> 里比 z 小的个数」就是外层区间分解到 <code>O(log n)</code> 个节点、每个节点在替罪羊树上查一次 <code>treeSmall</code>。</p>
+<p><strong>关键一步</strong>：操作 2（第 z 名）在这套结构里没有直接走法，只能<strong>带二分</strong>：值域是 <code>[0, 10⁸]</code>，二分最小的 <code>mid</code> 使得「小于等于 <code>mid</code> 的个数 ≥ z」：</p>
+<pre><code>while (l &lt;= r) {
+    mid = (l + r) &gt;&gt; 1;
+    if (small(jobl, jobr, mid + 1, 1, n, 1) + 1 &gt; jobk) { ans = mid; r = mid - 1; }
+    else l = mid + 1;
 }</code></pre>
-<p><strong>边界</strong>：</p>
-<ul><li><code>-1</code> 是「没人」的哨兵，所以查询结果 <code>== -1</code> 时直接输出 <code>-1</code>；而缘分真的是 0 时输出 <code>0.0</code>，两者不能混。</li><li>浮点一位小数用 <code>(int)(nextDouble() * 10)</code> 转整数，全程整数比较，最后 <code>printf(&quot;%.1f&quot;, ans / 10.0)</code>，避免浮点相等判断。</li><li>多组数据：每组都要重新 <code>outerBuild(MINX, MAXX, 1)</code>（<code>innerBuild</code> 会把 <code>404 × 4004 ≈ 162 万</code> 个格子重新写成 -1）。</li></ul>
-<p><strong>易错点</strong>：内层忘记 <code>innerBuild</code> 就会出现「答案 0 被当成有效缘分」；外层按身高建树但查询区间可能越界（题目保证 100~200），所以不用写越界剪枝。</p>
-<p><strong>复杂度</strong>：每次操作 <code>O(log 101 · log 1001)</code> ≈ 70 次访问，<code>q</code> 次操作总共 <code>O(q log C log V)</code>。</p>
-<h4 id="problem-code02_querykthmaximum1">题目2 线段树套线段树：区间加 + 区间第 k 大（洛谷 P3332）</h4>
-<p><strong>问题</strong>：n 个初始为空的集合，<code>1 l r c</code> 把 c 加进 [l,r] 的每个集合，<code>2 l r c</code> 问 [l,r] 这些集合的<strong>可重并集</strong>里第 c 大是多少（<code>c &lt; 2^63</code>，所以 <code>c</code> 必须 <code>long long</code>）。</p>
-<p><strong>思路</strong>：这是「权值线段树（外层）套位置线段树（内层）」。外层按<strong>离散化后的数字排名</strong>建树，每个外层节点挂一棵按<strong>集合编号</strong>的开点线段树，内层支持区间加、区间求和（带惰性标记）。查第 k 大时从外层根出发，先问右子树（更大的那半边）在 [l,r] 里的总数，够就往右走，不够就 <code>k -= 右半边总数</code> 往左走。</p>
-<p><strong>关键代码行</strong>：</p>
-<pre><code>int outerQuery(int jobl, int jobr, long long jobk, int l, int r, int i) {
-	int mid = (l + r) &gt;&gt; 1;
-	long long rightsum = innerQuery(jobl, jobr, mid + 1, r, rs[i]); // 只查右边
-	if (jobk &lt;= rightsum) {
-		return outerQuery(jobl, jobr, jobk, mid + 1, r, rs[i]);
-	} else {
-		return outerQuery(jobl, jobr, jobk - rightsum, l, mid, ls[i]);
-	}
-}</code></pre>
-<p><strong>边界</strong>：</p>
-<ul><li><code>k</code> 用 <code>long long</code>：题面 <code>c &lt; 2^63</code>，实际能到 <code>2.5e9</code> 量级（测试里 <code>maxK = 384465907</code>，满数据 <code>n = m = 5e4</code> 时更大），<code>int</code> 直接挂。</li><li>值域是 <code>-n..n</code>，离散化后只有 <code>O(m)</code> 个不同数字，<code>prepare()</code> 要把所有 <code>1</code> 操作的 <code>c</code> 都收集进去再去重。</li><li>题面保证第 k 大一定存在，所以 <code>outerQuery</code> 走到叶子就能返回，不用写「查不到」。</li></ul>
-<p><strong>易错点</strong>：</p>
-<ul><li><strong>外层按值建、内层按位置建</strong>，写反了第 k 大就没法单侧下降。</li><li>节点池：<code>innerQuery</code> 里的 <code>down()</code> 会把惰性标记推下去并<strong>新建两个儿子</strong>，也就是说「查询」同样消耗节点。原版 <code>MAXT = MAXM * 230</code> 实测不够（见文末「节点池实测」），这里放大到 <code>MAXM * 400</code> 并在源码里注释了依据——这是本集唯一改动了原版常量的地方，逻辑一行没动。</li></ul>
-<p><strong>复杂度</strong>：每次操作 <code>O(log^2 m)</code>，节点数也是 <code>O(m log^2 m)</code>，满数据 <code>n = m = 5e4</code> 实测 2.2 s。</p>
-<h4 id="problem-code03_segmentwithbalanced1">题目3 线段树套替罪羊树（洛谷 P3380，非正解）</h4>
-<p><strong>问题</strong>：单点修改 + 五个查询：<code>1 x y z</code> 求 z 在 [x,y] 中的排名；<code>2 x y z</code> 求 [x,y] 中第 z 小；<code>3 x y</code> 把 x 位置改成 y；<code>4 x y z</code> 求前驱；<code>5 x y z</code> 求后继。</p>
-<p><strong>思路</strong>：外层按<strong>位置</strong>建线段树，每个节点挂一棵<strong>替罪羊树</strong>（有序集合，带子树 size）。区间拆成 <code>O(log n)</code> 段后：</p>
-<ul><li>排名 = 每段里「<code>&lt; z</code> 的个数」求和，再 <code>+1</code>；</li><li>第 z 小 = 在<strong>值域上二分答案</strong>，每次用排名判断；</li><li>前驱 = 每段各自求 <code>&lt; z</code> 的最大值，取 max；后继同理取 min；</li><li>修改 = 删旧值、插新值。</li></ul>
-<p><strong>关键代码行</strong>：</p>
-<pre><code>// 替罪羊：拍平中序 → 重建，失衡比例控制在 4 倍以内
-void rebuild(int version) { ... inorder(head[version]); ... build(...); }
-int small(int jobl, int jobr, int jobv, int l, int r, int i) {   // 区间内 &lt; jobv 的个数
-	int ans = 0;
-	if (jobl &lt;= l &amp;&amp; r &lt;= jobr) {
-		ans = innerRank(i, jobv);
-	} else { ... 左右递归 ... }
-	return ans;
-}
-int number(int jobl, int jobr, int jobk) { /* 值域二分 + small */ }</code></pre>
-<p><strong>边界</strong>：前驱不存在返回 <code>-2147483647</code>，后继不存在返回 <code>2147483647</code>（题面要求）；<code>number</code> 的二分上下界是离散化后的值域，不是 <code>[0, 1e8]</code>。</p>
-<p><strong>易错点</strong>：这是<strong>非正解</strong>。操作 2 的复杂度是 <code>O(log^3 n)</code>（二分 × 线段树分解 × 树内 rank），Java 版常数大过不了；C++ 版（<code>...2.cpp</code>）能跑到 16 s 左右（<code>n = m = 2e5</code>，本机），洛谷上能否过时限<strong>未验证</strong>。另外替罪羊的节点池 <code>MAXT = MAXN * 40</code> 靠「删除的节点进回收栈、rebuild 时复用」，<code>init()</code> 里要清干净。</p>
-<h4 id="problem-code04_indexwithsegment1">题目4 树状数组套权值线段树（洛谷 P3380，正解）</h4>
-<p><strong>问题</strong>：和题目 3 同一道题、同样五种操作。</p>
-<p><strong>思路</strong>：外层换成<strong>树状数组</strong>（下标是数组位置），每个 BIT 节点挂一棵<strong>动态开点的权值线段树</strong>（下标是离散化后的数字排名）。因为 BIT 的前缀和天然可减，「位置区间 [l, r]」就等于同时拿 <code>r</code> 和 <code>l-1</code> 两条 BIT 路径上的根做差——代码里用全局的 <code>addTree[]</code> / <code>minusTree[]</code> 两组指针实现。</p>
-<p><strong>关键代码行</strong>：</p>
-<pre><code>// 两组根一起往下走，一边累加「减」那边、一边累加「加」那边
-int innerSmall(int jobi, int l, int r) {
-	int mid = (l + r) &gt;&gt; 1;
-	if (jobi &lt;= mid) {
-		... addTree/minusTree 换成 ls ...
-	} else {
-		int ans = addTree[ls[i]] - minusTree[ls[i]];   // 左半边整段都 &lt; jobi
-		... 换 rs 继续 ...
-	}
-}
-void add(int i, int cnt) {          // 沿 BIT 往上
-	for (; i &lt;= n; i += lowbit(i)) { innerAdd(kth(v), cnt, 1, s, root[i]); }
-}
-int small(int l, int r, int v) {    // &lt; v 的个数：位置前缀相减
-	// 先沿 r 和 l-1 两条 BIT 路径灌好 addTree / minusTree，再调 innerSmall
-}</code></pre>
-<p><strong>边界</strong>：</p>
-<ul><li><code>innerSmall</code> 是<strong>破坏性的</strong>：它会把全局的 <code>addTree</code> / <code>minusTree</code> 指针往下挪，所以每次调用前必须重新灌好两组根（<code>add</code> 与 <code>minus</code> 各走一遍 BIT 路径）。这是这一族最容易被写错的地方。</li><li>前驱/后继不存在时返回 <code>±INF</code>；值域离散化后 <code>[1, s]</code>，<code>small</code> 的结果是严格小于。</li></ul>
-<p><strong>易错点</strong>：外层是 BIT 不是线段树，所以第 z 小不需要外层递归，直接 <code>innerQuery</code> 在权值树上一路二分；两版区别只在 I/O 与风格（<code>...1.cpp</code> 手写 <code>fread</code>，<code>...2.cpp</code> 用 <code>cin/cout</code>）。</p>
-<p><strong>复杂度</strong>：每次操作 <code>O(log^2 n)</code>。满数据 <code>n = m = 2e5</code> 实测 4.3 s / 5.2 s，比题目 3 的替罪羊快 3~4 倍。</p>
-<h4 id="problem-code05_dynamicrankings1">题目5 动态排名（洛谷 P2617）</h4>
-<p><strong>问题</strong>：单点修改 + 区间第 z 小，只有两种操作。</p>
-<p><strong>思路</strong>：就是题目 4 去掉排名/前驱/后继，只留 <code>number(l, r, k)</code>。骨架完全相同：BIT 按位置、权值线段树按离散化数字，<code>prepare()</code> 收集初始数组 + 所有修改的新值再离散化。</p>
-<p><strong>关键代码行</strong>：</p>
-<pre><code>int number(int l, int r, int k) {   // 位置上 [l,r] 的第 k 小
-	// 灌好 addTree(r) / minusTree(l-1)，然后在权值树上单侧下降
-}</code></pre>
-<p><strong>边界</strong>：<code>Q</code> / <code>C</code> 是<strong>字母</strong>操作符，<code>nextToken()</code> 取到 token 后看首字符；<code>C x y</code> 的 <code>y</code> 也要进离散化。</p>
-<p><strong>易错点</strong>：节点池 <code>MAXT = MAXN * 130</code> 的余量只有 2.6%（实测 <code>12665088 / 13000130</code>），是全集中最紧的。想稳妥可以自己放大到 150 倍，多花约 30 MB。</p>
-<p><strong>复杂度</strong>：<code>O((n + m) log^2 n)</code>，<code>n = m = 1e5</code> 实测 2.2 s。</p>
-<h4 id="problem-code06_lineup1">题目6 排队（洛谷 P1975）</h4>
-<p><strong>问题</strong>：给定序列，先输出逆序对数；之后 m 次交换两个位置，每次交换后输出新的逆序对数。</p>
-<p><strong>思路</strong>：逆序对可以「一次算好、之后增量维护」。交换 <code>a &lt; b</code> 两个位置时，只有「a 与中间元素」「b 与中间元素」的贡献会变，中间元素之间的相对顺序不变。所以只需要一个能回答「位置区间 [al, ar] 里值落在 [numl, numr] 的个数」的结构——还是 BIT 套权值线段树，只是这次内层要做<strong>区间求和</strong>（<code>innerQuery</code> 带 <code>jobl</code> / <code>jobr</code> 两个参数做区间分解）。</p>
-<p><strong>关键代码行</strong>：</p>
-<pre><code>int innerQuery(int jobl, int jobr, int l, int r, int i) {   // 值域 [jobl,jobr] 的个数
-	if (jobl &lt;= l &amp;&amp; r &lt;= jobr) {
-		return sum[i];
-	}
-	int mid = (l + r) &gt;&gt; 1, ans = 0;
-	if (jobl &lt;= mid) { ans += innerQuery(jobl, jobr, l, mid, ls[i]); }
-	if (jobr &gt; mid) { ans += innerQuery(jobl, jobr, mid + 1, r, rs[i]); }
-	return ans;
-}
-int query(int al, int ar, int numl, int numr) {             // = 前缀(ar) - 前缀(al-1)
-	if (al &gt; ar || numl &gt; numr) { return 0; }
-	return prefix(ar, numl, numr) - prefix(al - 1, numl, numr);
-}</code></pre>
-<p><strong>边界</strong>：</p>
-<ul><li>值域要额外补两个哨兵 <code>-INF</code> 和 <code>+INF</code>（构造 <code>sorted</code> 时手动塞进去），否则 <code>numl &gt; numr</code> 的空区间会递归到叶子之外。</li><li><code>a &gt; b</code> 先交换；<code>a == b</code> 时答案不变；<code>b == a + 1</code> 时中间区间为空，<code>query</code> 返回 0，四个加减正好抵消。</li><li>答案最大约 <code>n(n-1)/2 = 2e8</code>，<code>int</code> 装得下（<code>n ≤ 2e4</code>），不需要 <code>long long</code>。</li></ul>
-<p><strong>易错点</strong>：先把 a、b 与中间元素的贡献 <code>-1</code> 掉，<strong>再</strong>交换 <code>arr[a]</code> / <code>arr[b]</code> 并做 BIT 上的删旧插新，<strong>最后</strong>把新贡献 <code>+1</code> 回来；顺序写反会出现「自己和自己比」导致答案漂移。</p>
-<p><strong>复杂度</strong>：初始逆序对 <code>O(n log n)</code>，每次交换 <code>O(log^2 n)</code>。<code>n = 2e4, m = 2e3</code> 实测 0.3 s。</p>
-<h4 id="problem-code07_networkmanagement1">题目7 网络管理（洛谷 P4175）</h4>
-<p><strong>问题</strong>：n 个点的树，每点有权值。<code>0 x y</code> 改点权，<code>k x y</code> 问 x 到 y 路径上第 k 大的权值；路径点数不足 k 个输出 <code>invalid request!</code>。</p>
-<p><strong>思路</strong>：先用 dfn 序把「子树」变成连续区间，再套树上差分。「x 到 y 路径上的点权」可以写成四个 BIT 前缀的差：</p>
-<pre><code>dfn[x] + dfn[y] - dfn[lca(x,y)] - dfn[father(lca(x,y))]</code></pre>
-<p>每个 BIT 节点挂一棵权值线段树，于是路径第 k 大就是这四个根一起下降。点权修改不能真的在树上做差分，而是在 dfn 上做<strong>区间加</strong>：<code>add(dfn[x], 旧值, -1)</code> + <code>add(dfn[x] + siz[x], 旧值, +1)</code>，这样「某个点的当前权值」正好是覆盖它的那些位置的 BIT 前缀和。</p>
-<p><strong>关键代码行</strong>：</p>
-<pre><code>int query(int x, int y, int k) {
-	int xylca = lca(x, y), lcafa = stjump[xylca][0];
-	int num = deep[x] + deep[y] - deep[xylca] - deep[lcafa];   // 路径点数
-	if (num &lt; k) { return -1; }
-	// 四个根灌进 addTree(两正) / minusTree(两负)，查第 (num - k + 1) 小 == 第 k 大
-	return innerQuery(num - k + 1, 1, s);
-}
-void update(int i, int v) {          // 点 i 的权值改成 v
-	add(dfn[i], arr[i], -1);
-	add(dfn[i] + siz[i], arr[i], +1);
-	arr[i] = v;
-	add(dfn[i], v, 1);
-	add(dfn[i] + siz[i], v, -1);
-}</code></pre>
-<p><strong>边界</strong>：</p>
-<ul><li>第 k 大换成第 <code>num - k + 1</code> 小，别写反。</li><li><code>num &lt; k</code> 时返回 -1，主函数打印 <code>invalid request!</code>。</li><li><code>MAXP = 18</code>：<code>2^18 &gt; 8e4</code>，倍增表够用；<code>deep</code> 从 1 开始（<code>dfn[fa[lca]]</code> 在 <code>lca</code> 是根时是 0，前缀和正好为 0）。</li></ul>
-<p><strong>易错点</strong>：dfs 深度能到 8e4，递归版在 C++ 里会爆栈，所以 <code>prepare()</code> 用的是<strong>手写栈的迭代版</strong>（<code>push</code>/<code>pop</code> + <code>ufe</code> 栈帧），递归版 <code>dfs1</code>/<code>dfs2</code> 留着做对照。另外 <code>update</code> 里「先减旧值、再改 <code>arr[i]</code>、再加新值」的顺序不能动。</p>
-<p><strong>复杂度</strong>：<code>O((n + m) log^2 n)</code>，<code>n = m = 8e4</code> 实测 2.6 s / 2.8 s。</p>
-<h3>C++ 移植要点</h3>
-<ol><li><strong>改名避开 <code>std</code></strong>：<code>left</code> / <code>right</code> → <code>ls</code> / <code>rs</code>（<code>std::left</code>、<code>std::right</code> 是 <code>&lt;ios&gt;</code> 里的操纵符，<code>using namespace std</code> 之后会撞名），<code>next</code> → <code>nxt</code>，<code>size</code> → <code>siz</code>。全部在源码注释里写明「这是移植改名、不是逻辑改动」。</li><li><strong>类写成 <code>struct</code></strong>，字段全 <code>public</code>，类名 / 方法名 / 变量名 / 中文注释 / 题目链接 / 多版本实现照原样保留。</li><li><strong>静态数组靠 BSS 零初始化，不写 <code>memset</code></strong>；但题目 1 必须 <code>innerBuild</code> 把内层全置 <code>-1</code>，因为「缘分 0」是合法值——这正是「零初始化」最典型的坑。</li><li><strong>不用万能头</strong>，显式 <code>#include &lt;cstdio&gt; / &lt;iostream&gt; / &lt;algorithm&gt; / &lt;cstdlib&gt; / &lt;climits&gt;</code>；Java 的 <code>long</code> 一律 <code>long long</code>（P3332 的 <code>k</code>、答案与节点 <code>sum</code>）。</li><li><strong>两版 I/O</strong>：<code>...1.cpp</code> 全部照原版手写 <code>fread</code> 读入器（<code>rbuf</code> / <code>rtoken</code> / <code>readByte</code> / <code>nextToken</code> / <code>nextInt</code> / <code>nextLong</code> / <code>nextDouble</code>）；<code>...2.cpp</code> 用 <code>cin</code> / <code>cout</code>。功能等价，随机对拍下两版输出逐字节相同。</li><li><strong>两处「原版常量估小」按实测放大</strong>（逻辑一行没改，都在源码里写了依据）：</li></ol>
-<p>   - P3332：<code>MAXT</code> 从 <code>MAXM * 230</code> 放大到 <code>MAXM * 400</code>。原因是 <code>innerQuery</code> 里的 <code>down()</code> 会新建节点，查询也吃节点池；实测满数据要 <code>14580667</code> 个，<code>230</code> 倍只有 <code>11500230</code>。</p>
-<p>   - P4175：<code>MAXT</code> 从 <code>MAXN * 110</code> 放大到 <code>MAXN * 200</code>，实测要 <code>12275860</code> 个，<code>110</code> 倍只有 <code>8800110</code>。</p>
-<ol><li><strong>判题器层面的两个坑</strong>（写测试时才暴露）：mingw 的 stdout 是文本模式，<code>printf(&quot;\n&quot;)</code> 实际输出 <code>\r\n</code>，比对前必须剔掉 <code>\r</code>；把 14 个源文件 <code>#include</code> 进同一个 exe 会让 BSS 涨到 2.1 GB，Windows 直接拒绝加载（<code>not a valid Win32 application</code> / <code>Access is denied</code>），所以测试程序改成「生成数据 → 起子进程 → 读输出比对」的黑盒判题器。</li></ol>
-<h3>完整测试与对拍</h3>
-<p><strong>编译</strong>：14 个实现文件逐个用</p>
-<pre><code>g++ -std=c++17 -O2 -Wall -Wextra -o &lt;名字&gt;.exe &lt;名字&gt;.cpp</code></pre>
-<p>全部 <strong>0 error、0 warning</strong>（GCC 16.2.0，w64devkit；编译前把 <code>TEMP</code>/<code>TMP</code> 指到 <code>toolchain\tmp</code>，本机 <code>%TEMP%</code> 不可写）。</p>
-<p><strong>样例（手写用例 + 暴力算期望）</strong>：<a href="../source.html?file=cpp/class160/tests.cpp">tests.cpp</a> 的 <code>sample</code> 模式，七道题各一组可手工核对的小用例，期望答案由测试程序里的暴力解算出，然后两个版本各跑一遍：</p>
-<table><thead><tr><th>用例</th><th>覆盖点</th><th>结果</th></tr></thead><tbody><tr><td>1823</td><td>3 组 test case：有答案 / 无答案输出 <code>-1</code> / <code>a&gt;b</code>、<code>c&gt;d</code> 要交换</td><td>两版都过</td></tr><tr><td>3332</td><td>重复数字、负数、k 取到 1 和最大值</td><td>两版都过</td></tr><tr><td>3380</td><td>五种操作全打一遍（含前驱/后继不存在）</td><td>四个版本都过</td></tr><tr><td>2617</td><td><code>Q</code> / <code>C</code> 交替、改到相同值</td><td>两版都过</td></tr><tr><td>1975</td><td>相邻交换、自己和自己交换</td><td>两版都过</td></tr><tr><td>4175</td><td>链 1-2-3-4、改一次点权、<code>k</code> 超过路径点数</td><td>两版都过</td></tr></tbody></table>
-<p><code>sample: pass=14 fail=0</code>。</p>
-<p><strong>P3332 题面样例</strong>：从题面「样例说明」反推的输入（<code>3 5</code> + 两次 <code>1 1 2 x</code> + 三次查询）跑两个版本，输出都是 <code>1 / 2 / 1</code>，与说明里的答案一致。<strong>洛谷官方样例未能取到</strong>（本机 <code>curl</code> 拿题面只返回反爬页，取不到样例数据块），所以其余各题只跑了上述手写用例，这一项记作「官方样例未跑」。</p>
-<p><strong>随机对拍</strong>：<code>rand</code> 模式 60 轮，每轮七道题各生成一组小规模随机数据（1823 是 1~3 个 test case × 40 次操作；3332/3380/2617 是 <code>n ≤ 10</code>、<code>m ≤ 30</code>；1975 是 <code>n ≤ 12</code>、<code>m ≤ 8</code>；4175 是 <code>n ≤ 12</code>、<code>m ≤ 30</code>），用暴力解算期望，<code>14</code> 个 exe × <code>60</code> 轮 = <strong>840 组全部一致</strong>（日志里 <code>rand: pass=854</code> 是计数器没清零、把前一段 sample 的 14 组累加进去了）。</p>
-<p><strong>大数据</strong>：<code>big</code> 模式只验证「两版输出一致 + 不崩」（正确性已由随机对拍保证）：</p>
-<table><thead><tr><th>题目</th><th>数据</th><th>结果</th></tr></thead><tbody><tr><td>1823</td><td><code>q = 1e5</code>，混合 I/Q，最后 <code>0</code></td><td>0.42 s / 0.93 s，191613 字节相同</td></tr><tr><td>3332</td><td><code>n = m = 5e4</code>，<code>maxK = 384465907</code>（验 <code>long long</code>）</td><td>2.17 s / 2.25 s，157419 字节相同</td></tr><tr><td>3380</td><td><code>n = m = 2e5</code>，五类操作混合</td><td>16.72 s / 16.22 s（替罪羊）、4.28 s / 5.16 s（BIT 版），1297195 字节相同</td></tr><tr><td>2617</td><td><code>n = m = 1e5</code></td><td>2.24 s / 2.33 s，493541 字节相同</td></tr><tr><td>1975</td><td><code>n = 2e4, m = 2e3</code></td><td>0.31 s / 0.46 s，18684 字节相同</td></tr><tr><td>4175</td><td><code>n = m = 8e4</code> 随机树</td><td>2.58 s / 2.79 s，414441 字节相同</td></tr></tbody></table>
-<p><code>big: fail=0</code>。</p>
-<p><strong>节点池实测</strong>（只 include 单个源文件的独立小驱动，满数据跑完打印 <code>cnt</code> 与 <code>MAXT</code>）：</p>
-<table><thead><tr><th>题目</th><th>实测节点数 / MAXT</th><th>占用</th></tr></thead><tbody><tr><td>3380 替罪羊版</td><td>4670198 / 8000040</td><td>58%</td></tr><tr><td>3380 BIT 版</td><td>23824814 / 32000160</td><td>74%</td></tr><tr><td>2617</td><td>12665088 / 13000130</td><td><strong>97.4%</strong></td></tr><tr><td>1975</td><td>1498681 / 1600080</td><td>94%</td></tr><tr><td>3332</td><td>14580667 / 20000400（放大后）</td><td>73%</td></tr><tr><td>4175</td><td>12275860 / 16000200（放大后）</td><td>77%</td></tr></tbody></table>
-<p>3332 和 4175 最初就是<strong>在这里崩的</strong>：<code>exit=-1073741819</code>（<code>0xC0000005</code>），跑 7~8 s 后挂掉。根因不是移植错，而是原版节点池估小（查询路径上 <code>down()</code> 也会建节点），实测数据如上表，放大后 <code>big</code> 全过。</p>
-<h3>本集小结</h3>
-<ul><li>树套树的核心是「<strong>外层管一个维度、内层管另一个维度</strong>」，七个题只有三种组合：位置 × 权值（1、2）、位置 × 有序集合（3）、位置 × 权值 + 树上差分（7）。</li><li>树状数组套权值线段树是这一族里<strong>性价比最高</strong>的形态：BIT 前缀天然可减，「区间」不用再分解，所以题目 4/5/6/7 都是同一套骨架，只换「问什么」。</li><li>复杂度差一档就是生死线：题目 3 的替罪羊版因为要「二分 + 分解 + 树内 rank」掉到 <code>O(log^3 n)</code>，2e5 实测 16 s；换 BIT 版立刻变 4~5 s。</li><li>节点池是树套树的隐形主角：<strong>查询也会建节点</strong>，原版两个 <code>MAXT</code> 都估小了（P3332 差 27%、P4175 差 39%），这是本集唯一动过原版常量的地方。</li><li>移植细节里最值钱的两条：<code>left/right</code> 必须改名 <code>ls/rs</code>；BSS 零初始化不等于「语义上的空」，题目 1 必须 <code>innerBuild</code> 置 <code>-1</code>，否则「缘分 0」会被当成没人。</li><li>下一集 161 换赛道讲<strong>树链剖分（上）</strong>：这集的题目 7 用 dfn + 树上差分把「路径第 k 大」压成四个 BIT 前缀，而树链剖分是处理路径问题的另一条主线，两套东西正好对照看。</li></ul>
+<p><code>small(..., mid+1, ...)</code> 数的是 <code>&lt; mid+1</code> 也就是 <code>≤ mid</code> 的个数，加 1 是转成排名。一步 <code>small</code> 是 <code>O(log n)</code> 个节点 × 替罪羊树 <code>O(log n)</code>，外面再套 <code>log 10⁸ ≈ 27</code> 层二分，于是单次操作 2 是 <code>O(log³)</code> ——<strong>这就是它非正解的原因</strong>，跟实现好坏无关。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li>改值（操作 3）要「先删旧值、再插新值」，两件事都得走完整个外层路径。<code>innerRemove</code> 靠 <code>innerRank(num)</code> 与 <code>innerRank(num + 1)</code> 判断该值在不在，<code>num + 1</code> 不要溢出（值域 <code>[0, 10⁸]</code>，安全）。</li><li>替罪羊树的删除只打 <code>alive = false</code>、不真摘节点，所以 <code>aliveSiz</code> 才是「有效个数」，<code>treeIndex</code> 里 <code>less = aliveSiz[ls] + (alive ? 1 : 0)</code>。</li><li>前驱 / 后继的哨兵值就是题面要求的 <code>-2147483647</code> / <code>+2147483647</code>（<code>-INT_MAX</code> / <code>INT_MAX</code>），别用 <code>INT_MIN</code>，那会输出 <code>-2147483648</code>。</li><li>节点池是 <code>MAXN * 40</code>，每次插入一个值最多消耗替罪羊树的一层路径 + 重构复用，实测满数据 <code>4,670,198 / 8,000,040</code>。</li><li>外层线段树和替罪羊树都是递归，最坏 <code>O(log n) × O(log n)</code> 层，不用改迭代。</li></ol>
+<p><strong>自测</strong>：</p>
+<pre><code>5 8
+1 5 3 3 9
+1 1 5 3
+2 1 5 2
+3 3 7
+4 1 5 5
+5 1 5 3
+4 1 2 1
+5 4 5 9
+2 3 3 1</code></pre>
+<p>输出 <code>2 / 3 / 3 / 5 / -2147483647 / 2147483647 / 7</code>（本次已运行，与 Code04 输出逐行相同）。第 6、7 行专抓哨兵值：<code>[1,2]</code> 里没有比 1 小的数，<code>[4,5]</code> 里没有比 9 大的数。</p>
+<p><strong>复杂度</strong>：操作 1、4、5 是 <code>O(log² n)</code>，操作 3 是 <code>O(log² n)</code>，<strong>操作 2 是 <code>O(log 10⁸ · log² n)</code></strong>。</p>
+<hr>
+<span id="problem-code04_indexwithsegment1" aria-hidden="true"></span><h3 id="p4">四、Code04：二逼平衡树·树状数组套权值线段树（P3380，正解）</h3>
+<p><strong>关键观察</strong>：同样五种操作，把外层从线段树换成<strong>树状数组</strong>、内层换成<strong>权值线段树</strong>（下标是离散化后的排名）。外层换成 BIT 的意义是：区间 <code>[l, r]</code> 不用再分解，直接拿 <code>root[r]</code> 的 <code>O(log n)</code> 个根减去 <code>root[l-1]</code> 的 <code>O(log n)</code> 个根。</p>
+<p><strong>关键一步</strong>：把两边的前缀根记进两个数组，然后<strong>所有根一起往下走、边减边累加</strong>，于是内层函数连「头节点」参数都不需要：</p>
+<pre><code>for (int i = r; i &gt; 0; i -= lowbit(i)) addTree[++cntadd] = root[i];
+for (int i = l - 1; i &gt; 0; i -= lowbit(i)) minusTree[++cntminus] = root[i];
+return innerSmall(v, 1, s);      // 内部自己维护 addTree / minusTree</code></pre>
+<p><code>innerSmall</code> 每层把 <code>sum[ls[addTree[i]]]</code> 加上、<code>sum[ls[minusTree[i]]]</code> 减掉，再一起往同一侧走。这一步是树状数组套权值线段树相对于线段树套线段树的<strong>关键优化：少一个 log</strong>。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li><code>addTree</code> / <code>minusTree</code> 在递归里会被<strong>原地改写</strong>（<code>addTree[i] = ls[addTree[i]]</code>），所以一次查询里只能走一条路径；<code>small()</code> 和 <code>number()</code> 各自重新初始化，不要跨调用复用。</li><li><code>post(l, r, v)</code> 里 <code>if (v == s) return INF;</code> 判的是<strong>排名</strong>（<code>v</code> 已经是 <code>kth(z)</code>），不是在和原值比。</li><li>离散化要把 <code>arr</code> 的初值、操作 3 的新值、操作 1/4/5 的 <code>z</code> 全收进去（<code>prepare()</code> 里靠 <code>ques[i][0] != 2</code> 过滤），少收一类就会 <code>kth()</code> 返回 -1，于是 <code>innerAdd(-1, ...)</code> 死循环。</li><li>节点池 <code>MAXN * 160</code>，实测 <code>23,824,814 / 32,000,160</code>（74%）。</li><li><code>update</code> 必须先 <code>add(i, -1)</code> 用<strong>旧值</strong>减，再改 <code>arr[i]</code>，再 <code>add(i, 1)</code>。</li></ol>
+<p><strong>自测</strong>：同一组样例，输出与 Code03 完全一致 <code>2 / 3 / 3 / 5 / -2147483647 / 2147483647 / 7</code>（本次已运行）。这组数据的价值在于<strong>两条完全不同的实现给出同一个答案</strong>——如果哪边偏，一眼就能看出是哪一边。</p>
+<p><strong>复杂度</strong>：除操作 2 外都是 <code>O(log² n)</code>；操作 2 是 <code>O(log s · log n)</code>，比题 3 少一个 log（内层求和本来就是 <code>O(log n)</code>，不用再乘替罪羊树的 <code>log</code>）。</p>
+<hr>
+<span id="problem-code05_dynamicrankings1" aria-hidden="true"></span><h3 id="p5">五、Code05：动态排名（P2617）</h3>
+<p><strong>关键观察</strong>：就是题 4 砍掉排名/前驱/后继，只留「单点改 + 区间第 k 小」。骨架一模一样：BIT 建在下标上、权值线段树建在离散化排名上，一次 <code>number(l, r, k)</code> 收两个前缀共 <code>O(log n)</code> 个根，一起往第 k 小的方向走。</p>
+<p><strong>关键一步</strong>：<code>innerQuery</code> 每层算左子树的个数和，决定往哪边走：</p>
+<pre><code>int leftsum = 0;
+for (int i = 1; i &lt;= cntadd; i++)   leftsum += sum[ls[addTree[i]]];
+for (int i = 1; i &lt;= cntminus; i++) leftsum -= sum[ls[minusTree[i]]];
+if (jobk &lt;= leftsum) { /* 两边都跳 ls，jobk 不变 */ }
+else                 { /* 两边都跳 rs，jobk -= leftsum */ }</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ol><li>输入是字母 <code>Q</code> / <code>C</code>，<code>fread</code> 版按 <code>nextToken()[0] == 'Q'</code> 判，别写成读整数。</li><li><code>C</code> 的新值必须进离散化（<code>prepare()</code> 里 <code>ques[i][0] == 2</code> 那段），否则新值找不到排名。</li><li>节点池 <code>MAXN * 130</code>，<strong>实测已经用到 12,665,088 / 13,000,130，只剩 2.6%</strong>。这是本集最紧的一处，换更强的数据很容易越界（见文末「待核实」）。</li><li><code>arr[i]</code> 在 <code>prepare()</code> 里就被换成排名了，之后 <code>update(x, y)</code> 也要用 <code>kth(y)</code> 换成排名再调用。</li></ol>
+<p><strong>自测</strong>：</p>
+<pre><code>4 5
+3 1 4 1
+Q 1 4 2
+C 1 7
+Q 1 4 1
+C 3 0
+Q 1 3 3</code></pre>
+<p>输出 <code>1 / 1 / 7</code>（本次已运行，两版一致）。第一问 <code>sorted(3,1,4,1) = 1,1,3,4</code> 的第 2 小是 1；第三问改完是 <code>7,1,0,1</code>，取前三个 <code>0,1,7</code> 的第 3 小是 7。这组专抓「<code>C</code> 的新值没进离散化」：7 和 0 都只在 <code>C</code> 里出现过。</p>
+<p><strong>复杂度</strong>：单次修改 <code>O(log n · log s)</code>，单次查询 <code>O(log n · log s)</code>。</p>
+<hr>
+<span id="problem-code06_lineup1" aria-hidden="true"></span><h3 id="p6">六、Code06：排队·动态逆序对（P1975）</h3>
+<p><strong>关键观察</strong>：交换 <code>a</code>、<code>b</code> 两个位置的数，逆序对的变化<strong>只跟 <code>(a, b)</code> 之间的那些数有关</strong>：中间每个数都会和 <code>arr[a]</code>、<code>arr[b]</code> 各比一次，而中间的内部逆序对、以及两端与区间外的逆序对全都不变。所以只要能在「区间 × 值域」上数个数，就能 <code>O(log²)</code> 增量维护答案。</p>
+<p><strong>关键一步</strong>：四笔一加一减 + 最后补上 <code>arr[a]</code> 与 <code>arr[b]</code> 这一对：</p>
+<pre><code>ans -= query(a + 1, b - 1, 1, arr[a] - 1);        // 中间比 arr[a] 小的，交换后不再是逆序
+ans += query(a + 1, b - 1, arr[a] + 1, s);        // 中间比 arr[a] 大的，交换后变成逆序
+ans -= query(a + 1, b - 1, arr[b] + 1, s);
+ans += query(a + 1, b - 1, 1, arr[b] - 1);
+if (arr[a] &lt; arr[b]) ans++;
+else if (arr[a] &gt; arr[b]) ans--;</code></pre>
+<p><code>query(al, ar, numl, numr)</code> 是「下标区间 <code>[al, ar]</code> 里值落在 <code>[numl, numr]</code> 的个数」：外层 BIT 走 <code>al-1</code> 和 <code>ar</code> 两个前缀，内层权值线段树做<strong>区间</strong>求和（所以 <code>innerQuery</code> 带 <code>jobl/jobr</code>）。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li><strong>离散化要额外塞 <code>-INF</code> 和 <code>+INF</code> 两个哨兵</strong>。没有它们，<code>query(a+1, b-1, arr[a]+1, s)</code> 会出现 <code>jobl &gt; jobr</code> 的非法区间，<code>innerQuery</code> 会一直往不存在的区间递归。有了哨兵，真实数字的排名恒在 <code>[2, s-1]</code>，四笔查询的左端点永远 ≤ 右端点。本文件把 <code>INF</code> 取成 <code>1000000001</code>（比 <code>10⁹</code> 大 1），<code>-INF</code> 对应 <code>-1000000001</code>。</li><li><code>a &gt; b</code> 时先交换，<code>compute(a, b)</code> 里假设 <code>a</code> 在前。</li><li>初始逆序对不要用 BIT 单独写一遍：先把所有数插进结构，再 <code>for i = 2..n: ans += query(1, i-1, arr[i]+1, s)</code> 复用现成的 <code>query</code>。</li><li><code>n ≤ 2×10⁴</code>，逆序对最多约 <code>2×10⁸</code>，<code>int</code> 装得下（<code>&lt; 2³¹-1</code>）。</li><li>节点池 <code>MAXN * 80</code>，实测 <code>1,498,681 / 1,600,080</code>（94%），也比较紧。</li></ol>
+<p><strong>自测</strong>：</p>
+<pre><code>5
+5 1 4 2 3
+4
+1 5
+2 3
+4 4
+3 1</code></pre>
+<p>输出 <code>6 / 3 / 4 / 4 / 3</code>（本次已运行，两版一致）。初始 <code>5,1,4,2,3</code> 有 6 个逆序对；交换 1、5 后变 <code>3,1,4,2,5</code> 剩 3 个；再换 2、3 得 <code>3,4,1,2,5</code> 是 4 个；<code>4 4</code> 自己和自己换，答案不动（这条专抓「<code>a == b</code> 时四笔查询区间为负」）；最后 <code>3 1</code> 会被交换成 <code>(1,3)</code>，得 <code>1,4,3,2,5</code> 共 3 个。</p>
+<p><strong>复杂度</strong>：初始化 <code>O(n log² n)</code>，每次交换 4 次 <code>O(log² n)</code> 查询 + 2 次修改。</p>
+<hr>
+<span id="problem-code07_networkmanagement1" aria-hidden="true"></span><h3 id="p7">七、Code07：网络管理·路径第 k 大（P4175）</h3>
+<p><strong>关键观察</strong>：点权会改，路径第 k 大。若直接建「根到 u 的版本」就没法改了，所以改用<strong>树上差分</strong>：让每个点 <code>i</code> 在 dfn 序上贡献两笔 <code>+1</code>（在 <code>dfn[i]</code>）和 <code>-1</code>（在 <code>dfn[i] + siz[i]</code>），那么「BIT 在 <code>dfn[u]</code> 处的前缀和」恰好等于<strong>根到 u 这条链上的权值分布</strong>——因为 <code>i</code> 的贡献能盖到 <code>dfn[u]</code> 当且仅当 <code>i</code> 是 <code>u</code> 的祖先。</p>
+<p><strong>关键一步</strong>：路径上四个前缀一拼，再转成「第几小」：</p>
+<pre><code>int num = deep[x] + deep[y] - deep[xylca] - deep[lcafa];   // 路径点数
+if (num &lt; k) return -1;                                     // 不够 k 个点
+// addTree: dfn[x] + dfn[y]   minusTree: dfn[lca] + dfn[fa[lca]]
+return sorted[innerQuery(num - k + 1, 1, s)];               // 第 k 大 = 第 num-k+1 小</code></pre>
+<p>改点权也是两笔：<code>add(dfn[i], 旧值, -1)</code>、<code>add(dfn[i]+siz[i], 旧值, +1)</code>，再对新值反着来一次。这样单点修改只影响<strong>子树区间</strong> <code>[dfn[i], dfn[i]+siz[i]-1]</code>，正好是「所有以 i 为祖先的点」。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li><code>add(dfn[i] + siz[i], ...)</code> 的下标可能等于 <code>n+1</code>，<code>for (; i &lt;= n; i += lowbit(i))</code> 会自动跳过，不用特判。</li><li>路径点数公式用的是 <code>deep</code>（根的 <code>deep = 1</code>），不是 <code>deep</code> 的边数；<code>lcafa = stjump[lca][0]</code> 要提前存下来，公式里用两次。</li><li>四个前缀必须分别 <code>i -= lowbit(i)</code> 累加，<code>x + y - lca - fa[lca]</code> 与点权和公式同形，写反一个符号就整片错。</li><li>点权修改后 <code>arr[i]</code> 要同步换成新排名，否则下一次 <code>update</code> 减的是错的旧值。</li><li><code>dfs1</code> 递归版在 C++ 里不爆栈（原 Java 版会），<code>prepare()</code> 用的是迭代版 <code>dfs2</code>；<code>...2.cpp</code> 只保留递归版。</li><li>节点池 <code>MAXN * 200</code>，实测 <code>12,294,700 / 16,000,200</code>（77%）。</li></ol>
+<p><strong>自测</strong>：</p>
+<pre><code>4 7
+10 20 30 40
+1 2
+2 3
+3 4
+1 1 4
+2 1 4
+4 1 4
+0 2 100
+1 1 4
+2 4 4
+1 2 3</code></pre>
+<p>输出 <code>40 / 30 / 10 / 100 / invalid request! / 100</code>（本次已运行，两版一致）。链上点权 <code>10,20,30,40</code>：第 1 大 40、第 2 大 30、第 4 大 10；把 2 号点改成 100 后第 1 大是 100；<code>2 4 4</code> 只有 1 个点却要第 2 大，必须打 <code>invalid request!</code>（注意感叹号是半角）；最后 <code>1 2 3</code> 的路径是 <code>{100, 30}</code>，第 1 大 100。</p>
+<p><strong>复杂度</strong>：<code>O((n + m) log n · log s)</code>；建树时 <code>n</code> 次修改、每次 <code>O(log n · log s)</code>。</p>
+<hr>
+<h3>Java 与 C++ 的差异（只列会影响写错的）</h3>
+<table><thead><tr><th>点</th><th>说明</th></tr></thead><tbody><tr><td><code>left</code>/<code>right</code>/<code>next</code>/<code>size</code></td><td>撞 <code>std::left</code>/<code>std::right</code>/<code>std::next</code>/<code>std::size</code>，统一改 <code>ls</code>/<code>rs</code>/<code>nxt</code>/<code>siz</code>，纯改名</td></tr><tr><td>操作 2 的 <code>k</code></td><td>原 Java 用 <code>int</code> 存，<code>2⁶³</code> 级别的 <code>k</code> 会被截断；C++ 版把 <code>ques[][3]</code> 与 <code>sum</code> 都用 <code>long long</code></td></tr><tr><td>静态数组体积</td><td>14 份 BSS 合起来超 2GB，<strong>不能</strong>用 <code>#include</code> 合一个 exe（Windows 加载失败），tests.cpp 改走 <code>system()</code> 黑盒</td></tr><tr><td>读入</td><td>题 1、5 用 <code>Kattio</code>（按空白切 token），题 2、3、4、6、7 用 <code>StreamTokenizer</code>（数字 + 符号）；都直译成 <code>fread</code> 版，<code>Q</code>/<code>C</code> 这类字母另走 <code>nextToken()</code> 取首字符</td></tr><tr><td><code>qsort</code>/<code>sort</code></td><td>题 6 的 <code>int arr[n][2]</code> 那种二维排序在 C++ 里排不了，本题只排一维 <code>sorted</code>，直接用 <code>std::sort</code></td></tr><tr><td>递归深度</td><td>题 7 的 <code>1e5</code> 级链在 Java 会爆栈、C++ 不会；<code>prepare()</code> 仍保留迭代版 <code>dfs2</code> 与 Java 版对齐</td></tr><tr><td>浮点转整数</td><td>题 1 的 <code>(int)(x * 10)</code> 在 IEEE double 下与 Java 行为一致（同一个乘积、同一个向零截断）</td></tr></tbody></table>
+<details>
+<summary>编译、自测与验证记录（点开）</summary>
+<ul><li>编译：14 个实现 + <code>tests.cpp</code> 全部 <code>g++ -std=c++17 -O2 -Wall -Wl,--stack,268435456</code>，<strong>0 error、0 warning</strong>（编译前把 <code>$env:TMP</code>/<code>$env:TEMP</code> 指到 <code>tmpdir\tmp</code>；exe 都落在 <code>tmpdir\c160\</code>，没往 <code>cpp/</code> 里写东西）。</li><li><code>tests.exe sample</code> → <code>sample: pass=14 fail=0</code>（7 题 × 两版，期望值由 tests.cpp 里的暴力解独立算出）。</li><li><code>tests.exe rand</code> → <code>rand: pass=840 fail=0</code>（每题 60 轮随机小数据 × 14 个 exe，与暴力逐行比对）。</li><li><code>tests.exe big</code> → <code>big: fail=0 / TOTAL pass=8 fail=0</code>，两版输出<strong>逐字节相同</strong>，耗时：</li></ul>
+<table><thead><tr><th>exe</th><th>用时</th><th>输出</th><th>exe</th><th>用时</th><th>输出</th></tr></thead><tbody><tr><td>01 版1</td><td>0.20 s</td><td>191613 B</td><td>01 版2</td><td>0.50 s</td><td>191613 B</td></tr><tr><td>02 版1</td><td>1.13 s</td><td>157419 B</td><td>02 版2</td><td>1.41 s</td><td>157419 B</td></tr><tr><td>03 版1</td><td>13.11 s</td><td>1297195 B</td><td>03 版2</td><td>12.26 s</td><td>1297195 B</td></tr><tr><td>04 版1</td><td>2.94 s</td><td>1297195 B</td><td>04 版2</td><td>3.25 s</td><td>1297195 B</td></tr><tr><td>05 版1</td><td>1.42 s</td><td>493541 B</td><td>05 版2</td><td>1.26 s</td><td>493541 B</td></tr><tr><td>06 版1</td><td>0.13 s</td><td>18684 B</td><td>06 版2</td><td>0.15 s</td><td>18684 B</td></tr><tr><td>07 版1</td><td>1.54 s</td><td>414441 B</td><td>07 版2</td><td>1.54 s</td><td>414441 B</td></tr></tbody></table>
+<p>  题 3 的 13 s 正好印证「操作 2 是 <code>O(log³)</code>」；题 4 同一份数据 2.94 s，是同一算法少一个 log 的代价差。题 3 与题 4 的 big 输出大小完全相同（1297195 B），因为两者答的就是同一组询问。</p>
+<ul><li>节点池实测（<code>pool*.exe</code>，满数据，<code>cnt / MAXT</code>）：</li></ul>
+<table><thead><tr><th>探针</th><th>数据规模</th><th>用掉 / 上限</th><th>占比</th></tr></thead><tbody><tr><td>pool3332</td><td><code>n=m=5×10⁴</code></td><td>9,152,967 / 20,000,400</td><td>45.8%</td></tr><tr><td>pool2617</td><td><code>n=m=10⁵</code></td><td>12,665,088 / 13,000,130</td><td><strong>97.4%</strong></td></tr><tr><td>pool1975</td><td><code>n=2×10⁴, m=2×10³</code></td><td>1,498,681 / 1,600,080</td><td>93.7%</td></tr><tr><td>pool3380i</td><td><code>n=m=2×10⁵</code></td><td>23,824,814 / 32,000,160</td><td>74.5%</td></tr><tr><td>pool3380b</td><td><code>n=m=2×10⁵</code></td><td>4,670,198 / 8,000,040</td><td>58.4%</td></tr><tr><td>pool4175</td><td><code>n=m=8×10⁴</code></td><td>12,294,700 / 16,000,200</td><td>76.8%</td></tr></tbody></table>
+<ul><li>demo main 本次实跑（各题手算样例，输入分别喂给 <code>...1.cpp</code>，题 4 顺手用 <code>...2.cpp</code> 交叉验）：01 → <code>70.0 / 60.0 / -1 / 0.4 / 0.0 / -1</code>；02 → <code>5 / -1 / 5 / 5</code>；03 → <code>2 / 3 / 3 / 5 / -2147483647 / 2147483647 / 7</code>；04 → 同上七行；05 → <code>1 / 1 / 7</code>；06 → <code>6 / 3 / 4 / 4 / 3</code>；07 → <code>40 / 30 / 10 / 100 / invalid request! / 100</code>。</li><li>待核实 / 只报告不改：</li></ul>
+<p>  1. 洛谷 P3332、P3380、P2617、P1975、P4175 与 HDU 1823 的<strong>官方样例未取到</strong>，上面用的是自造手算样例 + 随机对拍 + 满数据双版本一致；正确性靠对拍那一层保证。</p>
+<p>  2. <strong><code>pool2617</code> 只剩 2.6% 余量</strong>（12,665,088 / 13,000,130），<code>MAXT = MAXN * 130</code> 偏紧。若评测机给的数据比探针更「稠密」（修改更少、查询更多不会涨，但修改更多会），有越界风险，建议后续把 <code>MAXN * 130</code> 抬到 <code>MAXN * 150</code>——这需要改 <code>Code05_*</code> 两个文件，本次按约定只报告不改。</p>
+<p>  3. <code>pool1975</code> 的 93.7% 同理，<code>MAXN * 80</code> 可以抬到 <code>* 90</code>。</p>
+<p>  4. 题 2 的节点消耗强烈依赖「加/查」比例（<code>innerQuery</code> 也建点），本次实测 45.8%，原注释记的 1.46e7 对应另一种比例，两者不矛盾；<code>MAXM * 400</code> 覆盖得住。</p>
+</details>
 </div></div></body></html>

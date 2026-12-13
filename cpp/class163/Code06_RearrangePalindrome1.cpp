@@ -1,4 +1,4 @@
-// 最长重排回文路径
+﻿// 最长重排回文路径，java版
 // 一共有n个节点，编号1~n，给定n-1条边，所有节点连成一棵树，1号节点为树头
 // 每条边上都有一个字符，字符范围[a~v]，字符一共22种，重排回文路径的定义如下
 // 节点a到节点b的路径，如果所有边的字符收集起来，能重新排列成回文串，该路径是重排回文路径
@@ -7,169 +7,230 @@
 // 测试链接 : https://www.luogu.com.cn/problem/CF741D
 // 测试链接 : https://codeforces.com/problemset/problem/741/D
 //
-// 对应 Java 文件 : class163/Code06_RearrangePalindrome1.java
-//
-// 三条主线，缺一条就错：
-// 1）路径能不能重排成回文 <-> 路径上每种字符出现次数里最多一个奇数
-//    所以用 22 位掩码 eor[u] 表示「根到 u 每条边字符的奇偶性」，异或就是路径
-//    路径 u~v 合法 <-> eor[u] ^ eor[v] 的 popcount <= 1
-// 2）最长重排回文路径 = 深度差最大的一对合法点
-//    于是 maxdep[mask] = 「当前统计表里，掩码为 mask 的点里最深深度」
-//    dfs2 里先继承重儿子，再按「u 自己 + 重儿子里任意点」「已经遍历过的部分 + 新并入的轻儿子点」
-//    两种组合去更新 ans[u]
-// 3）轻儿子的点要先用 answerFromLight 结算（此时表里只有 u、重儿子、之前处理过的轻儿子），
-//    再用 effect 并进表里 —— 顺序反了就把「同一棵子树内部的点对」当成答案了
-// maxdep 大小是 1 << 22 = 4194304，16MB，掩码就是下标，不需要 map
+// C++ 移植说明：
+// 1）next 与 std::next 同名，改名为 nxt
+// 2）Java 的 FastReader（1<<16 字节缓冲）照搬成 C++ 的 FastReader 结构体，
+//    nextInt / nextChar 的语义保持一致（nextChar 取一个 token 的最后一个字节）
+// 3）清空动作集中到 init()，main 和 tests.cpp 显式调用
+// 4）maxdep 是 1 << 22 = 4194304 个 int（16MB），eor 的每一位对应一种字符；
+//    不需要每次 memset，cancel 会把整棵子树碰过的位置全部清 0，dfs2(1,0) 结束时自然干净
+// 5）dfs1 / dfs2 / effect / cancel / answerFromLight 都是递归，
+//    n = 5e5 的链上递归深度 5e5，必须 -Wl,--stack,268435456 才能跑
 
-/*<tests>
-case 1:
-4
-1 a
-2 b
-2 a
-----
-2 1 0 0
-</tests>*/
+#include <cstdio>
+#include <cstring>
+#include <algorithm>
 
-#include <bits/stdc++.h>
-using namespace std;
-
+const int MAXN = 500001;
+// 字符种类最多22种
 const int MAXV = 22;
-const int MAXMASK = 1 << MAXV;
+int n;
 
-struct Code06_RearrangePalindrome1 {
+// 链式前向星
+int head[MAXN];
+int nxt[MAXN];
+int to[MAXN];
+int weight[MAXN];
+int cnt = 0;
 
-	int n = 0;
+// 树链剖分
+int siz[MAXN];
+int dep[MAXN];
+int eor[MAXN];
+int son[MAXN];
 
-	vector<vector<int>> g;
-	vector<vector<int>> w;   // w[u][i] 是 g[u][i] 这条边的字符编号
+// 树上启发式合并
+int maxdep[1 << MAXV];
+int ans[MAXN];
 
-	vector<int> siz, dep, eor, son;
+void addEdge(int u, int v, int w) {
+	nxt[++cnt] = head[u];
+	to[cnt] = v;
+	weight[cnt] = w;
+	head[u] = cnt;
+}
 
-	// maxdep[mask] = 当前统计表里，根到点异或值等于 mask 的点中最大的深度
-	vector<int> maxdep;
-	vector<int> ans;
-
-	void init(int n_) {
-		n = n_;
-		g.assign(n + 1, vector<int>());
-		w.assign(n + 1, vector<int>());
-		siz.assign(n + 1, 0);
-		dep.assign(n + 1, 0);
-		eor.assign(n + 1, 0);
-		son.assign(n + 1, 0);
-		maxdep.assign(MAXMASK, 0);
-		ans.assign(n + 1, 0);
+void dfs1(int u, int d, int x) {
+	siz[u] = 1;
+	dep[u] = d;
+	eor[u] = x;
+	for (int e = head[u]; e > 0; e = nxt[e]) {
+		dfs1(to[e], d + 1, x ^ (1 << weight[e]));
 	}
-
-	void addEdge(int u, int v, int weight) {
-		g[u].push_back(v);
-		w[u].push_back(weight);
-	}
-
-	// dep 从 1 开始，eor[1] = 0
-	void dfs1(int u, int d, int x) {
-		siz[u] = 1;
-		dep[u] = d;
-		eor[u] = x;
-		for (int i = 0; i < (int)g[u].size(); i++) {
-			dfs1(g[u][i], d + 1, x ^ (1 << w[u][i]));
-		}
-		for (int i = 0; i < (int)g[u].size(); i++) {
-			int v = g[u][i];
-			siz[u] += siz[v];
-			if (son[u] == 0 || siz[son[u]] < siz[v]) {
-				son[u] = v;
-			}
+	for (int e = head[u], v; e > 0; e = nxt[e]) {
+		v = to[e];
+		siz[u] += siz[v];
+		if (son[u] == 0 || siz[son[u]] < siz[v]) {
+			son[u] = v;
 		}
 	}
+}
 
-	void effect(int u) {
-		maxdep[eor[u]] = max(maxdep[eor[u]], dep[u]);
-		for (int v : g[u]) {
+void effect(int u) {
+	maxdep[eor[u]] = std::max(maxdep[eor[u]], dep[u]);
+	for (int e = head[u]; e > 0; e = nxt[e]) {
+		effect(to[e]);
+	}
+}
+
+void cancel(int u) {
+	maxdep[eor[u]] = 0;
+	for (int e = head[u]; e > 0; e = nxt[e]) {
+		cancel(to[e]);
+	}
+}
+
+void answerFromLight(int light, int u) {
+	if (maxdep[eor[light]] != 0) {
+		ans[u] = std::max(ans[u], maxdep[eor[light]] + dep[light] - dep[u] * 2);
+	}
+	for (int i = 0; i < MAXV; i++) {
+		if (maxdep[eor[light] ^ (1 << i)] != 0) {
+			ans[u] = std::max(ans[u], maxdep[eor[light] ^ (1 << i)] + dep[light] - dep[u] * 2);
+		}
+	}
+	for (int e = head[light]; e > 0; e = nxt[e]) {
+		answerFromLight(to[e], u);
+	}
+}
+
+void dfs2(int u, int keep) {
+	for (int e = head[u], v; e > 0; e = nxt[e]) {
+		v = to[e];
+		if (v != son[u]) {
+			dfs2(v, 0);
+		}
+	}
+	if (son[u] != 0) {
+		dfs2(son[u], 1);
+	}
+	// 每一个儿子的子树，里得到的答案
+	for (int e = head[u]; e > 0; e = nxt[e]) {
+		ans[u] = std::max(ans[u], ans[to[e]]);
+	}
+	// 选择当前节点，再选择重儿子树上的任意一点，得到的答案
+	// 枚举所有可能得到的异或值
+	if (maxdep[eor[u]] != 0) {
+		ans[u] = std::max(ans[u], maxdep[eor[u]] - dep[u]);
+	}
+	for (int i = 0; i < MAXV; i++) {
+		if (maxdep[eor[u] ^ (1 << i)] != 0) {
+			ans[u] = std::max(ans[u], maxdep[eor[u] ^ (1 << i)] - dep[u]);
+		}
+	}
+	// 当前点的异或值，更新最大深度信息
+	maxdep[eor[u]] = std::max(maxdep[eor[u]], dep[u]);
+	// 选择遍历过的部分里的任意一点，再选择当前遍历到的子树里的任意一点，得到的答案
+	for (int e = head[u], v; e > 0; e = nxt[e]) {
+		v = to[e];
+		if (v != son[u]) {
+			answerFromLight(v, u);
 			effect(v);
 		}
 	}
+	if (keep == 0) {
+		cancel(u);
+	}
+}
 
-	void cancel(int u) {
-		maxdep[eor[u]] = 0;
-		for (int v : g[u]) {
-			cancel(v);
+// 多组复用：把上一组留下的状态清干净
+// 注意 maxdep 这里也一起清：虽然 cancel 会把它清空，但 tests.cpp 里可能中途换题，
+// 一次性 memset 只有 16MB，代价可以接受
+void init() {
+	cnt = 0;
+	std::memset(head, 0, sizeof(head));
+	std::memset(nxt, 0, sizeof(nxt));
+	std::memset(to, 0, sizeof(to));
+	std::memset(weight, 0, sizeof(weight));
+	std::memset(siz, 0, sizeof(siz));
+	std::memset(dep, 0, sizeof(dep));
+	std::memset(eor, 0, sizeof(eor));
+	std::memset(son, 0, sizeof(son));
+	std::memset(maxdep, 0, sizeof(maxdep));
+	std::memset(ans, 0, sizeof(ans));
+}
+
+// 读写工具类，照搬 Java 的 FastReader
+struct FastReader {
+	static const int BUFFER_SIZE = 1 << 16;
+	char buffer[BUFFER_SIZE];
+	int ptr, len;
+
+	FastReader() : ptr(0), len(0) {}
+
+	bool hasNextByte() {
+		if (ptr < len) {
+			return true;
 		}
+		ptr = 0;
+		len = (int) std::fread(buffer, 1, BUFFER_SIZE, stdin);
+		return len > 0;
 	}
 
-	// 拿轻儿子 light 里的每个点，去和「表里已有的点」配对，更新子树 u 的答案
-	void answerFromLight(int light, int u) {
-		if (maxdep[eor[light]] != 0) {
-			ans[u] = max(ans[u], maxdep[eor[light]] + dep[light] - dep[u] * 2);
+	char readByte() {
+		if (!hasNextByte()) {
+			return -1;
 		}
-		for (int i = 0; i < MAXV; i++) {
-			if (maxdep[eor[light] ^ (1 << i)] != 0) {
-				ans[u] = max(ans[u], maxdep[eor[light] ^ (1 << i)] + dep[light] - dep[u] * 2);
-			}
-		}
-		for (int v : g[light]) {
-			answerFromLight(v, u);
-		}
+		return buffer[ptr++];
 	}
 
-	void dfs2(int u, int keep) {
-		for (int v : g[u]) {
-			if (v != son[u]) {
-				dfs2(v, 0);
+	char nextChar() {
+		char c;
+		do {
+			c = readByte();
+			if (c == -1) {
+				return 0;
 			}
+		} while (c <= ' ');
+		char res = 0;
+		while (c > ' ') {
+			res = c;
+			c = readByte();
 		}
-		if (son[u] != 0) {
-			dfs2(son[u], 1);
-		}
-		// 每一个儿子的子树，里得到的答案
-		for (int v : g[u]) {
-			ans[u] = max(ans[u], ans[v]);
-		}
-		// 选择当前节点，再选择重儿子树上的任意一点，得到的答案
-		// 枚举所有可能得到的异或值
-		if (maxdep[eor[u]] != 0) {
-			ans[u] = max(ans[u], maxdep[eor[u]] - dep[u]);
-		}
-		for (int i = 0; i < MAXV; i++) {
-			if (maxdep[eor[u] ^ (1 << i)] != 0) {
-				ans[u] = max(ans[u], maxdep[eor[u] ^ (1 << i)] - dep[u]);
-			}
-		}
-		// 当前点的异或值，更新最大深度信息
-		maxdep[eor[u]] = max(maxdep[eor[u]], dep[u]);
-		// 选择遍历过的部分里的任意一点，再选择当前遍历到的子树里的任意一点，得到的答案
-		for (int v : g[u]) {
-			if (v != son[u]) {
-				answerFromLight(v, u);
-				effect(v);
-			}
-		}
-		if (keep == 0) {
-			cancel(u);
-		}
+		return res;
 	}
 
-	void solve() {
-		cin >> n;
-		init(n);
-		for (int i = 2, fth; i <= n; i++) {
-			char c;
-			cin >> fth >> c;
-			addEdge(fth, i, c - 'a');
+	int nextInt() {
+		int num = 0;
+		char b = readByte();
+		while (isWhitespace(b)) {
+			b = readByte();
 		}
-		dfs1(1, 1, 0);
-		dfs2(1, 0);
-		for (int i = 1; i <= n; i++) {
-			cout << ans[i] << " ";
+		bool minus = false;
+		if (b == '-') {
+			minus = true;
+			b = readByte();
 		}
-		cout << "\n";
+		while (!isWhitespace(b) && b != -1) {
+			num = num * 10 + (b - '0');
+			b = readByte();
+		}
+		return minus ? -num : num;
+	}
+
+	static bool isWhitespace(char b) {
+		return b == ' ' || b == '\n' || b == '\r' || b == '\t';
 	}
 };
 
+#ifndef NO_MAIN
+
 int main() {
-	ios::sync_with_stdio(false);
-	cin.tie(nullptr);
-	Code06_RearrangePalindrome1().solve();
+	FastReader in;
+	n = in.nextInt();
+	init();
+	for (int i = 2, fth, edg; i <= n; i++) {
+		fth = in.nextInt();
+		edg = in.nextChar() - 'a';
+		addEdge(fth, i, edg);
+	}
+	dfs1(1, 1, 0);
+	dfs2(1, 0);
+	for (int i = 1; i <= n; i++) {
+		std::printf("%d ", ans[i]);
+	}
+	std::printf("\n");
 	return 0;
 }
+
+#endif

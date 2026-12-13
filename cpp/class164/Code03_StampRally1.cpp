@@ -1,4 +1,4 @@
-// 边的最大编号的最小值（Stamp Rally），对应 Code03_StampRally1.java（Java 版转写）
+﻿// 边的最大编号的最小值（Stamp Rally），对应 Code03_StampRally1.java（Java 版转写）
 // 图里有 n 个点，m 条无向边，边的编号 1~m，没有边权，所有点都连通
 // 查询 x y z : 从两个点 x 和 y 出发，希望经过的点数量等于 z
 //              每个点可以重复经过，但是重复经过只计算一次

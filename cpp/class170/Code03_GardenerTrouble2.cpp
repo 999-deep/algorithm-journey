@@ -1,4 +1,4 @@
-// 园丁的烦恼，C++版，对应 Code03_GardenerTrouble2.java
+﻿// 园丁的烦恼，C++版，对应 Code03_GardenerTrouble2.java
 // 即原 Java 注释里那段 C++ 代码放开整理后的版本
 // 有n棵树，每棵树给定位置坐标(x, y)，接下来有m条查询，格式如下
 // 查询 a b c d : 打印左上角(a, b)、右下角(c, d)的区域里有几棵树

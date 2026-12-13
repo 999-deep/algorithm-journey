@@ -1,4 +1,4 @@
-// 异或最短路，C++版 -> C++17版（二版：struct Event + std::sort，cin/cout，逻辑同 java 版）
+﻿// 异或最短路，C++版 -> C++17版（二版：struct Event + std::sort，cin/cout，逻辑同 java 版）
 // 一共有n个节点，m条边，每条边有边权
 // 接下来有q条操作，每种操作是如下三种类型中的一种
 // 操作 1 x y d : 原图中加入，点x到点y，权值为d的边

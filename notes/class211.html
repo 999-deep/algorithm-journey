@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>211【挺难】网络流经典模型（Dinic 最大流）</title><style>:root{--bg:#fff;--fg:#1f2329;--mut:#8a939f;--line:#e4e7ec;--acc:#2f5bea}
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>211【挺难】最大流建模的常见题型-上</title><style>:root{--bg:#fff;--fg:#1f2329;--mut:#8a939f;--line:#e4e7ec;--acc:#2f5bea}
 *{box-sizing:border-box}
 body{margin:0;background:#f6f7f9;color:var(--fg);font:15px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
 .w{max-width:880px;margin:0 auto;background:var(--bg);padding:30px 34px 70px;min-height:100vh}
@@ -24,220 +24,241 @@ th{background:#f8fafc}
 hr{border:0;border-top:1px solid var(--line);margin:20px 0}
 a{color:var(--acc)}
 </style></head><body><div class="w"><nav><a href="../路线.html#l211">← 学习路线</a> <a href="class210.html">← 上一集</a> <a href="class212.html">下一集 →</a></nav><div class="content">
-<h2>211【挺难】网络流经典模型（Dinic 最大流）</h2>
+<h2>211【挺难】最大流建模的常见题型-上</h2>
+<blockquote><p>视频：<a href="https://www.bilibili.com/video/BV1PGCczKEe2">算法讲解211（B站 · 左程云）</a></p></blockquote>
 <blockquote><p><strong>适用范围</strong>：C · ACM 省选 / 金牌 — 算法竞赛高级专题，ACM 金牌/省选，对机试和蓝桥没有加成</p></blockquote>
-<p>这一集是「建图七连」：七道题全部归约到拆点 + 最大流，求解器只有一个——手写 Dinic。难点不在模板，而在每道题「点上的限制怎么变成边上的容量」：士兵不动、题目只能选一次、奶牛只满足一次、石柱只能起跳几次、路由器吞吐量、序列位置只用一次、飞船每天运一批人，全是同一个套路的不同皮肤。</p>
-<h3>文件索引</h3>
-<table><thead><tr><th>题目</th><th>平台 / 题号</th><th>C++ 文件</th><th>输入输出</th></tr></thead><tbody><tr><td>士兵旅行</td><td>Codeforces 546E</td><td><a href="../source.html?file=cpp/class211/Code01_SoldierTraveling1.cpp">Code01_SoldierTraveling1.cpp</a> / <a href="../source.html?file=cpp/class211/Code01_SoldierTraveling2.cpp">2</a></td><td><code>k m</code> / <code>a</code> / <code>b</code> / m 行 <code>u v</code>；输出 <code>YES</code> + k×k 矩阵，或 <code>NO</code></td></tr><tr><td>试题库</td><td>洛谷 P2763</td><td><a href="../source.html?file=cpp/class211/Code02_QuestionBank1.cpp">Code02_QuestionBank1.cpp</a> / <a href="../source.html?file=cpp/class211/Code02_QuestionBank2.cpp">2</a></td><td><code>k q</code> / 每题 <code>p</code> + p 个题型；输出每题型的题目编号，或 <code>No Solution!</code></td></tr><tr><td>晚餐</td><td>洛谷 P2891</td><td><a href="../source.html?file=cpp/class211/Code03_Dining1.cpp">Code03_Dining1.cpp</a> / <a href="../source.html?file=cpp/class211/Code03_Dining2.cpp">2</a></td><td><code>k f d</code> / 每头牛 <code>f d</code> + 食物列表 + 饮料列表</td></tr><tr><td>蜥蜴</td><td>洛谷 P2472</td><td><a href="../source.html?file=cpp/class211/Code04_Lizard1.cpp">Code04_Lizard1.cpp</a> / <a href="../source.html?file=cpp/class211/Code04_Lizard2.cpp">2</a></td><td><code>r c d</code> + r 行柱高 + r 行蜥蜴图</td></tr><tr><td>网络吞吐量</td><td>洛谷 P3171</td><td><a href="../source.html?file=cpp/class211/Code05_NetworkThroughput1.cpp">Code05_NetworkThroughput1.cpp</a> / <a href="../source.html?file=cpp/class211/Code05_NetworkThroughput2.cpp">2</a></td><td><code>n m</code> + m 条 <code>u v d</code> + n 个吞吐量</td></tr><tr><td>最长不下降子序列问题</td><td>洛谷 P2766</td><td><a href="../source.html?file=cpp/class211/Code06_Lnds1.cpp">Code06_Lnds1.cpp</a> / <a href="../source.html?file=cpp/class211/Code06_Lnds2.cpp">2</a></td><td><code>k</code> + k 个数；输出三行答案</td></tr><tr><td>家园</td><td>洛谷 P2754</td><td><a href="../source.html?file=cpp/class211/Code07_Home1.cpp">Code07_Home1.cpp</a> / <a href="../source.html?file=cpp/class211/Code07_Home2.cpp">2</a></td><td><code>p m k</code> + m 条 <code>cap siz</code> + 航线</td></tr></tbody></table>
-<p>两版区别：<code>1</code> 号文件是 <code>struct</code> + <code>inline static</code> 数组、方法挂在类里，镜像 Java 类；<code>2</code> 号文件是同一套逻辑的全局数组版。两版对拍，输出必须完全一致。</p>
-<p><strong>公共 Dinic 模板</strong>（所有题共用，只是建图不同）：</p>
-<pre><code>static void bfs(int s) {
-    for (int i = 1; i &lt;= n; i++) {
-        dis[i] = n;
-        cur[i] = head[i];
-    }
+<p><strong>本集解决什么</strong>：本集是「建图七连」——七道题全部归约成拆点 + 最大流，求解器一共只有一个手写 Dinic。难的从来不是模板，而是每道题「点上的限制怎么变成边上的容量」：士兵只动一步、题目只能选一次、奶牛只被满足一次、石柱只能起跳几次、路由器每秒只能转发几个包、序列的每个位置只用一次、飞船每天只能运一批人。七种皮肤，七种把「点约束」翻译成「边容量」的办法，全部做完以后再看 212 的三道题，就只是换个二分外壳。</p>
+<p><strong>先学什么</strong>：PPT 第 1 页原话是「前置知识：讲解064 - Dijkstra算法 本节课题目5需要；讲解208 - 最大流之Dinic算法」。所以硬依赖只有两个：<a href="../notes/class208.html">208 最大流之Dinic算法</a> 是本集的求解器（链式前向星 + 分层 + 当前弧 + 多路增广），<a href="../notes/class064.html">064 Dijkstra算法</a> 只在第五题「网络吞吐量」里用来筛出最短路 DAG。PPT 同页还写了「下节课讲述 最大流建模的常见题型-下……最小割模型和相关题目，会单独安排专题进行讲述」，也就是最小割不在本集。</p>
+<h3>题目目录</h3>
+<ul><li><a href="#p1">士兵旅行（Codeforces 546E）</a></li><li><a href="#p2">试题库（洛谷 P2763）</a></li><li><a href="#p3">晚餐（洛谷 P2891）</a></li><li><a href="#p4">蜥蜴（洛谷 P2472）</a></li><li><a href="#p5">网络吞吐量（洛谷 P3171）</a></li><li><a href="#p6">最长不下降子序列问题（洛谷 P2766）</a></li><li><a href="#p7">家园（洛谷 P2754）</a></li></ul>
+<p><strong>文件</strong>：七题各两版，共 14 个文件。<code>1</code> 号是 <code>struct</code> + <code>inline static</code> 数组、方法挂在类里的写法（逐行镜像 Java 类），<code>2</code> 号是同一套逻辑的全局数组写法。两版只是外壳不同，建图、Dinic、输入输出必须逐字节一致，本页每个自测都两版各跑了一遍。</p>
+<table><thead><tr><th>题目</th><th>C++ 文件</th><th>输入</th></tr></thead><tbody><tr><td>士兵旅行</td><td><a href="../cpp/class211/Code01_SoldierTraveling1.cpp">1</a> / <a href="../cpp/class211/Code01_SoldierTraveling2.cpp">2</a></td><td><code>k m</code>，<code>a[k]</code>，<code>b[k]</code>，m 行 <code>u v</code></td></tr><tr><td>试题库</td><td><a href="../cpp/class211/Code02_QuestionBank1.cpp">1</a> / <a href="../cpp/class211/Code02_QuestionBank2.cpp">2</a></td><td><code>k q</code>，<code>need[k]</code>，每题 <code>p</code> + p 个题型</td></tr><tr><td>晚餐</td><td><a href="../cpp/class211/Code03_Dining1.cpp">1</a> / <a href="../cpp/class211/Code03_Dining2.cpp">2</a></td><td><code>k f d</code>，每牛 <code>f d</code> + 食物表 + 饮料表</td></tr><tr><td>蜥蜴</td><td><a href="../cpp/class211/Code04_Lizard1.cpp">1</a> / <a href="../cpp/class211/Code04_Lizard2.cpp">2</a></td><td><code>r c d</code>，r 行柱高，r 行蜥蜴图</td></tr><tr><td>网络吞吐量</td><td><a href="../cpp/class211/Code05_NetworkThroughput1.cpp">1</a> / <a href="../cpp/class211/Code05_NetworkThroughput2.cpp">2</a></td><td><code>k m</code>，m 条 <code>u v d</code>，k 个吞吐量</td></tr><tr><td>LNDS</td><td><a href="../cpp/class211/Code06_Lnds1.cpp">1</a> / <a href="../cpp/class211/Code06_Lnds2.cpp">2</a></td><td><code>k</code>，k 个数</td></tr><tr><td>家园</td><td><a href="../cpp/class211/Code07_Home1.cpp">1</a> / <a href="../cpp/class211/Code07_Home2.cpp">2</a></td><td><code>p m k</code>，m 条 <code>cap siz</code> + 航线</td></tr></tbody></table>
+<p><strong>公共 Dinic</strong>：七题共用同一份模板，只是点编号和边不同。</p>
+<pre><code>static void addEdge(int u, int v, int w) {   // 每次只加一条有向弧，调用方配一条 cap 0 的反向弧
+    nxt[++cntg] = head[u]; to[cntg] = v; limit[cntg] = w; head[u] = cntg;
+}
+static void bfs(int s) {
+    for (int i = 1; i &lt;= n; i++) { dis[i] = n; cur[i] = head[i]; }
     dis[s] = 0;
     int l = 1, r = 0;
     que[++r] = s;
     while (l &lt;= r) {
         int u = que[l++];
-        for (int e = head[u]; e &gt; 0; e = nxt[e]) {
-            int v = to[e];
-            if (dis[v] == n &amp;&amp; limit[e] &gt; 0) {
-                dis[v] = dis[u] + 1;
-                que[++r] = v;
-            }
-        }
+        for (int e = head[u]; e &gt; 0; e = nxt[e])
+            if (dis[to[e]] == n &amp;&amp; limit[e] &gt; 0) { dis[to[e]] = dis[u] + 1; que[++r] = to[e]; }
     }
 }
-
+static int dfs(int u, int rest, int t) {
+    if (u == t) return rest;
+    int flow = 0;
+    for (int e = cur[u]; e &gt; 0 &amp;&amp; rest &gt; 0; e = nxt[e]) {
+        cur[u] = e;
+        if (dis[u] + 1 == dis[to[e]] &amp;&amp; limit[e] &gt; 0) {
+            int k = dfs(to[e], min(rest, limit[e]), t);
+            flow += k; rest -= k;
+            limit[e] -= k; limit[e ^ 1] += k;
+        }
+    }
+    return flow;
+}
 static int maxflow(int s, int t) {
     int flow = 0;
     bfs(s);
-    while (dis[t] != n) {
-        flow += dfs(s, INF, t);
-        bfs(s);
-    }
+    while (dis[t] != n) { flow += dfs(s, INF, t); bfs(s); }
     return flow;
 }</code></pre>
-<p>每条逻辑边调两次 <code>addEdge</code>：正向容量 <code>w</code>、反向容量 <code>0</code>；<code>cntg</code> 从 1 开始，所以正向边一定是奇数下标，<code>e ^ 1</code> 正好是它的反向边。</p>
+<p>两个不能动的细节：<code>cntg</code> 从 1 起、正向弧一定是奇数下标，所以 <code>e ^ 1</code> 永远是它的反向弧；<code>dis[t] != n</code> 是「汇点还没被分层」的哨兵，因此 <code>n</code> 既是点数又是无穷大，<code>dis</code> 初始化统一写 <code>n</code>。</p>
 <hr>
-<h3 id="problem-code01_soldiertraveling1">一、士兵旅行（Code01_SoldierTraveling1）</h3>
-<p><strong>题意</strong>：k 个城市，<code>a[i]</code> 是当前驻扎士兵数，<code>b[i]</code> 是目标驻扎数。每个士兵可以原地不动，也可以沿一条道路移动到相邻城市。问能否达成，能则输出任意方案：<code>ans[i][j]</code> 表示从 i 城调到 j 城的士兵数，i=j 表示留守。</p>
-<p><strong>思路推导（保留原作者思路）</strong>：每个人只有「移动前」和「移动后」两个状态，天然拆点——城市 i 拆成 i（移动前）和 i+k（移动后）。源点连 i、容量 <code>a[i]</code>，表示该城最多送出这么多人；i 连 i+k、容量 <code>a[i]</code>，表示原地不动；i+k 连汇点、容量 <code>b[i]</code>，表示最终要收这么多人；道路 u—v 建两条有向边 u → v+k 和 v → u+k，容量分别是 <code>a[u]</code>、<code>a[v]</code>。跑最大流，只有「总和相等且满流」才是 YES。</p>
-<pre><code>C::addEdge(s, i, C::arr[i]);        // 源点 → 移动前，城里原有这么多人
-C::addEdge(i, i + k, C::arr[i]);    // 移动前 → 移动后，表示不动的士兵
-C::addEdge(i + k, t, b);            // 移动后 → 汇点，表示目标人数
-C::addEdge(u, v + k, C::arr[u]);    // u 的士兵可以移动到 v
-C::addEdge(v, u + k, C::arr[v]);    // v 的士兵可以移动到 u
-if (suma != sumb || C::maxflow(s, t) != suma) {
-    cout &lt;&lt; &quot;NO&quot; &lt;&lt; '\n';
+<span id="problem-code01_soldiertraveling1" aria-hidden="true"></span><h3 id="p1">一、士兵旅行（Codeforces 546E）</h3>
+<p><strong>题意</strong>：<code>k</code> 个城市、<code>m</code> 条双向道路（无自环无重边），第 <code>i</code> 城初始 <code>a[i]</code> 名士兵。每名士兵<strong>最多移动一次</strong>（留原地或走一条路），求一种动法让第 <code>i</code> 城恰好 <code>b[i]</code> 人，输出 <code>k×k</code> 矩阵，第 <code>i</code> 行第 <code>j</code> 列 = 从 <code>i</code> 城来、最后留在 <code>j</code> 城的人数。</p>
+<p><strong>关键观察</strong>：只有一步，所以这不是多轮调度，而是一次「出发地 → 到达地」的运输问题：<code>i</code> 城的 <code>a[i]</code> 人是供给，<code>j</code> 城的 <code>b[j]</code> 人是需求，可走的通道只有「原地」和「相邻」两种。于是最大流的骨架是标准的：源 → 供给点 → 需求点 → 汇。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>// 供给：源 → 出发城，容量 a[i]
+addEdge(s, i, a[i]); addEdge(i, s, 0);
+// 原地不动也是一条容量有限的通道，容量就是 a[i]
+addEdge(i, i + k, a[i]); addEdge(i + k, i, 0);
+// 需求：到达城 → 汇，容量 b[i]
+addEdge(i + k, t, b[i]); addEdge(t, i + k, 0);
+// 道路 u-v：u 的人能去 v，v 的人也能去 u，容量各为出发城的 a
+addEdge(u, v + k, a[u]); addEdge(v + k, u, 0);
+addEdge(v, u + k, a[v]); addEdge(u + k, v, 0);</code></pre>
+<p><code>i → i+k</code> 的容量写成 <code>a[i]</code> 而不是 <code>INF</code>，是本题唯一真正的坑：写 <code>INF</code> 就等于允许「人凭空出现在自己城里」，答案会偏乐观。</p>
+<p>判定与恢复方案：</p>
+<pre><code>if (suma != sumb || maxflow(s, t) != suma) { cout &lt;&lt; &quot;NO\n&quot;; return; }
+for (int e = head[i]; e &gt; 0; e = nxt[e]) {      // 出发城 i 的出边
+    int j = to[e] - k;
+    if (j &gt;= 1 &amp;&amp; j &lt;= k) ans[i][j] = limit[e ^ 1];   // 反向弧上剩下的容量就是流量
 }</code></pre>
-<p><strong>取答案</strong>：满流后，遍历「移动前」节点 i 的出边，指向 <code>j + k</code> 的边就是 i → j 的通道，它的<strong>反向边剩余容量</strong>正好等于实际流量，也就是人数：</p>
-<pre><code>ans[source][target] = limit[e ^ 1];   // 反向边剩余量 = 正向边流量</code></pre>
-<p><strong>复杂度</strong>：Dinic 在单位/小容量网络上很快，<code>k ≤ 100</code>、<code>m ≤ k(k-1)/2</code>，节点 <code>2k+2</code>，远低于上限。</p>
-<p><strong>易错点</strong>：</p>
-<ul><li><code>suma != sumb</code> 必须提前判 NO，否则会白跑一遍最大流；两个总和相等但流不满时同样 NO。</li><li>道路是双向各算一次，两边的容量分别取两端的 <code>a</code>；只加一条会漏解。</li><li>答案是读反向边 <code>limit[e ^ 1]</code>，不是读正向边的剩余容量——正向边剩余量表示「还能走多少」，两者差得远。</li><li>输出矩阵每行末尾会多一个空格；洛谷判定忽略行末空格，本地对拍按 <code>split</code> 比较。</li></ul>
-<hr>
-<h3 id="problem-code02_questionbank1">二、试题库（Code02_QuestionBank1）</h3>
-<p><strong>题意</strong>：k 种题型，题型 i 需要 <code>need[i]</code> 道题；题库共 q 道题，每道题属于若干题型之一。每道题只能选一次，为每个题型选出恰好 <code>need[i]</code> 道题，无解输出 <code>No Solution!</code>。</p>
-<p><strong>思路推导（保留原作者思路）</strong>：源点 → 题型 i、容量 <code>need[i]</code>（这个题型要收几道）；题型 → 题、容量 1（题型 u 可以选这道属于它的题）；题 → 汇点、容量 1（每道题只能被选一次）。满流则每个题型都恰好收齐；然后按题型遍历出边，反向边有流量的题就是被选中的题。</p>
-<pre><code>for (int i = 1; i &lt;= k; i++) {
-    int need;
-    cin &gt;&gt; need;
-    C::addEdge(s, i, need);              // 源点 → 题型，容量 need
-}
-for (int i = 1, p; i &lt;= q; i++) {
-    C::addEdge(i + k, t, 1);             // 题目 → 汇点，容量 1
-    cin &gt;&gt; p;
-    for (int j = 1; j &lt;= p; j++) {
-        int u;
-        cin &gt;&gt; u;
-        C::addEdge(u, i + k, 1);         // 题型 → 题目，容量 1
-    }
-}
-if (C::maxflow(s, t) != sum) {
-    cout &lt;&lt; &quot;No Solution!&quot; &lt;&lt; '\n';
+<p><strong>边界与易错</strong>：</p>
+<ul><li><code>Σa ≠ Σb</code> 必须先判。只让 <code>maxflow != Σa</code> 兜底是错的：当 <code>Σb &gt; Σa</code> 时网络可能「满流」（供给全用完了）但需求没填满，单看流量会误判 <code>YES</code>。</li><li>恢复方案时从 <code>head[i]</code> 出发遍历，<code>to[e] - k ∈ [1,k]</code> 的才是「到达城」，会顺带过滤掉 <code>i → s</code> 的反向弧。</li><li>矩阵对角线是留守人数，别把它当异常值丢掉；题面保证无自环，如果自己补自环会重复计数。</li><li>输出 <code>YES</code> 之后是 <code>k</code> 行、每行 <code>k</code> 个数，行尾空格不影响比对。</li></ul>
+<p><strong>自测</strong>：三城、一城 1 人（城 1），城 2 需要 1 人。两版一致输出：</p>
+<pre><code>$ printf '3 1\n1 0 0\n0 1 0\n1 2\n' | ./Code01_SoldierTraveling1
+YES
+0 1 0 
+0 0 0 
+0 0 0 </code></pre>
+<p>只给两条「交叉需求」却不给路时，输出 <code>NO</code>（<code>2 0 / 1 0 / 0 1</code>）。另外和暴力（枚举每城的人怎么分到原地和邻城）随机对拍了 150 组、<code>k≤3</code>、<code>a,b≤2</code>，逐组校验矩阵的行和、列和、以及「只走给定的路」，全部一致。注意我第一版自测把 <code>m</code> 写成 2 却只给了 1 条边，读入拿到 EOF 后矩阵全 0 而判 <code>YES</code>——这正好演示了第 1 条边界：手写输入别写错 <code>m</code>。</p>
+<p><strong>复杂度</strong>：点数 <code>2k+2</code>（代码上限 <code>MAXN = 501</code>），弧数 <code>O(k + m)</code>（<code>MAXM = 1001</code>）。Dinic 的保守界是 <code>O(V²E)</code>，但这张图是「源-供给-需求-汇」四层单位网络，实际近 <code>O(E√V)</code>，本题规模是毫秒级。</p>
+<span id="problem-code02_questionbank1" aria-hidden="true"></span><h3 id="p2">二、试题库（洛谷 P2763）</h3>
+<p><strong>题意</strong>：<code>k</code> 种题型，第 <code>i</code> 种要凑 <code>need[i]</code> 道题；<code>q</code> 道题，每道题属于若干题型，道题只能用一次、只能算进一种题型。凑不齐输出 <code>No Solution!</code>，凑得齐就按题型输出分到的题号。</p>
+<p><strong>关键观察</strong>：这是「一对多」的度约束匹配：题型侧要的是<strong>数量</strong>（<code>need[i]</code>），题目侧要的是<strong>唯一性</strong>（1）。两边都是容量，所以一块二分图就够了，不需要拆点——拆点只在「同一个点既要限入又要限出」时才需要。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>for (int i = 1; i &lt;= k; i++) { addEdge(s, i, need[i]); sum += need[i]; }  // 题型的需求量
+for (int i = 1; i &lt;= q; i++) { addEdge(k + i, t, 1); }                   // 每道题只能用一次
+for (int i = 1; i &lt;= q; i++)
+    for (题型 u : 属于) addEdge(u, k + i, 1);                            // 题型 → 题目
+if (maxflow(s, t) != sum) { cout &lt;&lt; &quot;No Solution!\n&quot;; return; }</code></pre>
+<p>输出时同样用反向弧上的流量判断这道题被分给了谁：</p>
+<pre><code>for (int e = head[i]; e &gt; 0; e = nxt[e]) {
+    int p = to[e] - k;
+    if (p &gt;= 1 &amp;&amp; p &lt;= q &amp;&amp; limit[e ^ 1] &gt; 0) cout &lt;&lt; p &lt;&lt; &quot; &quot;;
 }</code></pre>
-<p><strong>输出方案</strong>：</p>
-<pre><code>for (int i = 1; i &lt;= k; i++) {
-    cout &lt;&lt; i &lt;&lt; &quot;: &quot;;
-    for (int e = C::head[i]; e &gt; 0; e = C::nxt[e]) {
-        int problem = C::to[e] - k;
-        if (problem &gt;= 1 &amp;&amp; problem &lt;= q &amp;&amp; C::limit[e ^ 1] &gt; 0) {
-            cout &lt;&lt; problem &lt;&lt; ' ';
-        }
-    }
-    cout &lt;&lt; '\n';
-}</code></pre>
-<p><strong>复杂度</strong>：节点 <code>k+q+2</code>、边约 <code>sum + q + 总归属数</code>；Dinic 秒过 P2763 的数据范围。</p>
-<p><strong>易错点</strong>：</p>
-<ul><li>题目到汇点的容量是 1（一道题只能选一次），题型到题的容量也是 1（一道题对一个题型只能贡献一次）。</li><li>输出时只认 <code>limit[e ^ 1] &gt; 0</code>，反向边有流量；顺着 <code>head[i]</code> 遍历会得到倒序的题号，题目不要求顺序。</li><li>每个题型行以 <code>i: </code> 开头，冒号后有空格，最后一行也要换行。</li><li>判定条件是「满流」而不是「有流」；<code>sum</code> 是所有 <code>need</code> 之和。</li></ul>
-<hr>
-<h3 id="problem-code03_dining1">三、晚餐（Code03_Dining1）</h3>
-<p><strong>题意</strong>：k 头奶牛，f 种食物，d 种饮料；每头牛只吃一种食物、一种饮料，且都必须是它喜欢的；每种食物/饮料只有一份。求最多能满足几头牛。</p>
-<p><strong>思路推导（保留原作者思路）</strong>：食物 → 牛 → 饮料 → 汇点，奶牛必须拆点，否则一头牛可以被「食物进、饮料出」重复利用。牛 i 的入点 i、出点 k+i，入 → 出容量 1，保证最多满足一次；源点 → 食物容量 1，饮料 → 汇点容量 1；食物 → 牛入容量 1，牛出 → 饮料容量 1。答案就是最大流。</p>
-<pre><code>for (int i = 1; i &lt;= f; i++) {
-    C::addEdge(s, food + i, 1);            // 每种食物只有一份
-}
-for (int i = 1; i &lt;= d; i++) {
-    C::addEdge(drink + i, t, 1);           // 每种饮料只有一份
-}
-for (int i = 1, fsiz, dsiz; i &lt;= k; i++) {
-    cin &gt;&gt; fsiz &gt;&gt; dsiz;
-    C::addEdge(i, k + i, 1);               // 奶牛拆点：只满足一次
-    for (int j = 1, u; j &lt;= fsiz; j++) {
-        cin &gt;&gt; u;
-        C::addEdge(food + u, i, 1);
-    }
-    for (int j = 1, v; j &lt;= dsiz; j++) {
-        cin &gt;&gt; v;
-        C::addEdge(k + i, drink + v, 1);
-    }
-}
-cout &lt;&lt; C::maxflow(s, t) &lt;&lt; '\n';</code></pre>
-<p><strong>复杂度</strong>：节点 <code>2k + f + d + 2</code>，边约 <code>k*2 + f + d + 喜好总数</code>；每份流量 1，Dinic 很快。</p>
-<p><strong>易错点</strong>：</p>
-<ul><li>不拆点的话，同一头牛可以被多条路径穿过去，答案会偏大。</li><li>食物只连牛入点、牛出点只连饮料；连反了（食物连出点）等于没拆点。</li><li>食物和饮料容量都是 1，别写成 INF。</li></ul>
-<hr>
-<h3 id="problem-code04_lizard1">四、蜥蜴（Code04_Lizard1）</h3>
-<p><strong>题意</strong>：r×c 地图，数字是石柱高度（0 表示没柱子），蜥蜴每次可以跳到平面距离不超过 d 的柱子上；起跳的柱子高度减 1，落点不减；能跳出地图就算逃走。求最少有几只逃不掉。</p>
-<p><strong>思路推导（保留原作者思路）</strong>：一只蜥蜴从 s 出发，经过一串柱子，最后从某个能一步出界的柱子跳出去——这就是一条流。每根柱子能「起跳」的次数 = 高度，于是把格子拆成入点 u、出点 k+u，拆点边容量 = 高度；能一步出界的柱子，出点 → 汇点容量 INF；源点 → 有 L 的入点容量 1；出点 → 其他柱子的入点容量 INF（落点不消耗）。答案 = 总蜥蜴数 − 最大流。</p>
-<pre><code>if (height[i][j] &gt; 0) {
-    C::addEdge(u, k + u, C::height[i][j]);        // 最多起跳 height 次
-    if (i &lt;= d || i + d &gt; r || j &lt;= d || j + d &gt; c) {
-        C::addEdge(k + u, t, C::INF);            // 一步出界，直接连汇点
-    }
-}
-for (int x = 1; x &lt;= r; x++) {
-    for (int y = 1; y &lt;= c; y++) {
-        int v = (x - 1) * c + y;
-        int dist = (x - i) * (x - i) + (y - j) * (y - j);
-        if (u != v &amp;&amp; C::height[x][y] &gt; 0 &amp;&amp; dist &lt;= d * d) {
-            C::addEdge(k + u, v, C::INF);        // 从 u 起跳可以落到 v
-        }
-    }
-}</code></pre>
-<p><strong>复杂度</strong>：最坏 20×20、d=4 时有序落点约 1.6 万，加边 3.5 万，<code>MAXM=20001</code> 的槽位够用；Dinic 跑得动。</p>
-<p><strong>易错点</strong>：</p>
-<ul><li>容量在<strong>起跳</strong>，不在落点：连的是出点 → 落点入点，别连成入点。</li><li>起跳点不能是原地下落：<code>u != v</code>。</li><li>落点必须还有柱子（高度 > 0），否则算跳进空气。</li><li>答案用 <code>total - maxflow</code>；逃不掉的才是答案。</li><li>边界判定用 <code>i &lt;= d || i + d &gt; r || j &lt;= d || j + d &gt; c</code>，四个方向都要，差一个就少一条逃路。</li></ul>
-<hr>
-<h3 id="problem-code05_networkthroughput1">五、网络吞吐量（Code05_NetworkThroughput1）</h3>
-<p><strong>题意</strong>：n 个路由器、m 条双向链路，每条链路有个长度；求从 1 到 n、<strong>只走最短路</strong>的最大吞吐量。路由器 i 的吞吐量是 <code>w[i]</code>（1 号和 n 号视为无穷），链路不限容量。</p>
-<p><strong>思路推导（保留原作者思路）</strong>：先 Dijkstra 求出 1 到每个点的最短路，只保留满足 <code>dist[u] + w(u,v) == dist[v]</code> 的边，这些边组成最短路 DAG；然后点吞吐量变成拆点边容量：i → n+i 容量 <code>w[i]</code>（1 和 n 是 INF），DAG 上的边出点 → 入点容量 INF。最大流就是答案。</p>
-<pre><code>C::dijkstra(1, k);
-C::n = k &lt;&lt; 1;
+<p><strong>边界与易错</strong>：</p>
+<ul><li>判据是「最大流 == <code>Σ need</code>」，不是「最大流 > 0」。总需求凑不齐就整题无解，哪怕能发出几道题。</li><li>一道题属于多个题型，但 <code>题 → 汇</code> 只有 1 的容量，所以它最多被一个题型认领，不会重复输出。</li><li>输出格式是 <code>题型号 + &quot;: &quot; + 题号...</code>，行尾多一个空格没问题，题号之间顺序任意（本题是特殊评测）。</li><li>输入里每道题先给 <code>p</code>（属于几个题型）再给 <code>p</code> 个编号，读入的循环边界别写成题型数。</li></ul>
+<p><strong>自测</strong>：</p>
+<pre><code>$ printf '2 3\n1 1\n1 1\n2 1 2\n1 2\n' | ./Code02_QuestionBank1
+1: 2 
+2: 3 </code></pre>
+<p>（2 种题型各要 1 道；题 1 属于题型 1，题 2 属于题型 1 和 2，题 3 属于题型 2 — 于是题 2 归题型 1、题 3 归题型 2。）需求凑不齐时直接输出 <code>No Solution!</code>：输入 <code>1 1 / 2 / 1 1</code>（一种题型要 2 道题，但只有 1 道题属于它），输出就是那一行。无解分支还用随机对拍覆盖：120 组 <code>k≤3, q≤6</code>，用「枚举每类题型选哪几道题」的暴力判有解，再校验输出里的数量、归属、不重复，全部一致（有解、无解各占一部分）。</p>
+<p><strong>复杂度</strong>：点数 <code>k + q + 2</code>（<code>MAXN = 2001</code>），弧数 <code>2(k + q + Σp)</code>。同样是四层单位网络，跑满也就 <code>2000</code> 点、<code>30000</code> 条弧的量级。</p>
+<span id="problem-code03_dining1" aria-hidden="true"></span><h3 id="p3">三、晚餐（洛谷 P2891）</h3>
+<p><strong>题意</strong>：<code>k</code> 头奶牛、<code>f</code> 种食物、<code>d</code> 种饮料，每种食物和饮料各只有一份；每头牛给出自己喜欢的食物表和饮料表，同时拿到一份喜欢的食物和一份喜欢的饮料才算被满足。求最多满足几头。</p>
+<p><strong>关键观察</strong>：三层资源（食物一份、牛一次、饮料一份）串成一条链：<code>源 → 食物 → 牛 → 饮料 → 汇</code>。但牛必须是<strong>拆开的两个点</strong>：若不拆，一头牛能被一条流入路径和另一条流出路径「借道」，同时又吃掉两份食物、两份饮料——链上的中间点天然只限「总量」，不限「一次」。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>int food = k &lt;&lt; 1, drink = food + f, n = k + k + f + d, s = ++n, t = ++n;
+for (int i = 1; i &lt;= f; i++) { addEdge(s, food + i, 1); }   // 每种食物一份
+for (int i = 1; i &lt;= d; i++) { addEdge(drink + i, t, 1); }  // 每种饮料一份
 for (int i = 1; i &lt;= k; i++) {
-    C::addEdge(i, k + i, (i == 1 || i == k) ? C::INF : w);   // 点吞吐量
+    addEdge(i, k + i, 1);                                   // 一头牛只满足一次 ← 核心
+    for (食物 u) addEdge(food + u, i, 1);
+    for (饮料 v) addEdge(k + i, drink + v, 1);
 }
-for (int u = 1; u &lt;= k; u++) {
-    for (int v = 1; v &lt;= k; v++) {
-        if (C::graph[u][v] != C::INF
-            &amp;&amp; C::dist[u] + C::graph[u][v] == C::dist[v]) {
-            C::addEdge(k + u, v, C::INF);    // 只保留最短路上的边
-        }
-    }
+cout &lt;&lt; maxflow(s, t) &lt;&lt; '\n';</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ul><li><code>牛 in → 牛 out</code> 的容量 1 是这道题的全部意义；漏掉拆点，答案会偏大（一头牛能串起多份食物）。</li><li>编号偏移容易写混：牛 in 是 <code>1..k</code>，牛 out 是 <code>k+1..2k</code>，食物是 <code>2k+1..2k+f</code>，饮料是 <code>2k+f+1..2k+f+d</code>。</li><li>只有「同时拿到」才计数，所以食物和饮料都必须挂在同一头牛的 in/out 两侧，不能分别直连源汇。</li><li>最大流值就是答案，不需要恢复方案。</li></ul>
+<p><strong>自测</strong>：三组，两版一致。</p>
+<pre><code>$ printf '1 1 1\n1 1 1 1\n' | ./Code03_Dining1
+1                       # 一头牛、一份食物、一份饮料
+$ printf '2 1 1\n1 1 1 1\n1 1 1 1\n' | ./Code03_Dining1
+1                       # 两头牛都只喜欢食物 1 和饮料 1，只能满足一头
+$ printf '2 2 1\n1 1 1 1\n1 1 2 1\n' | ./Code03_Dining1
+1                       # 食物够但饮料只有一份，瓶颈在饮料</code></pre>
+<p>另和暴力（每头牛枚举「不满足 / 选哪对食物饮料」）随机对拍 150 组，<code>k,f,d ≤ 3</code>，全部一致。</p>
+<p><strong>复杂度</strong>：点数 <code>2k + f + d + 2</code>（<code>MAXN = 501</code>），弧数 <code>O(k + f + d + Σ(喜欢数))</code>（<code>MAXM = 30001</code>）。四层单位网络，Dinic 实际近似 <code>O(E√V)</code>。</p>
+<span id="problem-code04_lizard1" aria-hidden="true"></span><h3 id="p4">四、蜥蜴（洛谷 P2472）</h3>
+<p><strong>题意</strong>：<code>r×c</code> 网格，数字是石柱高度（0 表示没柱子），蜥蜴每次可以跳到平面距离 <code>≤ d</code> 的任何柱子上，<strong>起跳的柱子高度减 1</strong>；一步跳出地图就算逃走。求最少有几只蜥蜴逃不掉。</p>
+<p><strong>关键观察</strong>：这题的容量不在「落点」，只在「起跳」——蜥蜴落到一根柱子上不消耗它的高度，只有从这根柱子跳出去时才消耗一次。所以点容量要拆点，但连边方向必须体现「到达免费、离开付费」：别的柱子的<strong>出点</strong>连到我的<strong>入点</strong>（<code>INF</code>），我自己必须穿过 <code>in → out</code> 那条容量为高度的边才能再跳走。也正因为「跳出地图」也是一次起跳，逃路边同样从<strong>出点</strong>引出，和「跳到别的柱子」共用同一份起跳次数。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>addEdge(u, k + u, height);                       // 这根柱子上最多起跳 height 次
+if (能一步跳出) addEdge(k + u, t, INF);           // 逃走也算一次起跳，从出点走
+if (dist2(u, v) &lt;= d * d) addEdge(k + u, v, INF); // 落到 v 免费：出点 → v 的入点
+if (g == 'L') { addEdge(s, u, 1); total++; }      // 每只蜥蜴一份供给
+cout &lt;&lt; total - maxflow(s, t) &lt;&lt; '\n';            // 逃掉的 = 流；剩下的就是逃不掉的</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>距离用平方比较 <code>dx*dx + dy*dy &lt;= d*d</code>，别用 <code>sqrt</code> 比浮点。</li><li>逃逸判定按「一步能出界」写：<code>i &lt;= d || i + d &gt; r || j &lt;= d || j + d &gt; c</code>（行列从 1 起）。<code>r = 1</code> 或 <code>c = 1</code> 时这个条件对<strong>所有</strong>格子恒真——所有蜥蜴都能直接逃，这种图测不出「抢起跳次数」，我第一版就踩了：<code>1×3</code>、高度全 1、三只蜥蜴，答案 0，看着合理其实是被退化情形骗了。换成 <code>3×3</code>、全高度 1、九只蜥蜴才等于 1（中间那只抢不到任何一次起跳）。</li><li>高度 0 的格子既不能站也不能落，建点和跳边都要跳过它。</li><li>落到柱子后高度<strong>不变</strong>，消耗只发生在它下一次起跳——这就是「出点 → 入点」和「到达边给 INF」的分工。</li></ul>
+<p><strong>自测</strong>：三组，两版一致。</p>
+<pre><code>$ printf '3 3 1\n111\n111\n111\nLLL\nLLL\nLLL\n' | ./Code04_Lizard1
+1                       # 9 只里 8 只边柱各用自己的起跳逃走，中间那只借不到
+$ printf '3 3 1\n000\n010\n000\n000\n0L0\n000\n' | ./Code04_Lizard1
+1                       # 只有中心一根高度 1 的柱子、一只蜥蜴，d=1 时它离边界不够近，跳不出去
+$ printf '4 5 2\n11111\n11111\n11111\n11111\nL0000\n00000\n00000\n00000\n' | ./Code04_Lizard1
+0                       # d=2 时角上离边界只有 2 以内，一步就走（且起跳次数够）</code></pre>
+<p>三组分别是「抢起跳次数」「离边界太远」「d 够大」。本题没有暴力对拍（暴力要枚举蜥蜴的路径顺序，代价高），只做了手算，结论按题意逐条核对过上表三条边界。</p>
+<p><strong>复杂度</strong>：点数 <code>2rc + 2</code>（<code>MAXG = 21</code>、<code>MAXN = 1001</code>），弧数 <code>rc</code>（拆点）+ 逃路 + <code>O((rc)²)</code> 条跳边（<code>MAXM = 20001</code> 是弧表上限）。最坏 <code>r = c = 20</code> 时约 16 万条双向弧，Dinic 在单位容量网络上依旧很快。</p>
+<span id="problem-code05_networkthroughput1" aria-hidden="true"></span><h3 id="p5">五、网络吞吐量（洛谷 P3171）</h3>
+<p><strong>题意</strong>：<code>k</code> 个路由器、<code>m</code> 条双向链路（带长度），第 <code>i</code> 个路由器每秒最多转发若干个包（<code>1</code> 号和 <code>k</code> 号不限）；数据包只沿 <code>1</code> 到 <code>k</code> 的<strong>最短路径</strong>走，链路带宽无限。求每秒最多能发多少包。</p>
+<p><strong>关键观察</strong>：两件事叠在一起——「只走最短路」把原图裁成一个 DAG（只保留满足 <code>dist[u] + w(u,v) == dist[v]</code> 的边），「路由器吞吐」是点容量。点容量拆点，<code>1</code> 和 <code>k</code> 不限所以它们的拆分边给 <code>INF</code>；链路带宽无限，所以 DAG 上的边也全给 <code>INF</code>。于是整张图只剩一条类边有真实容量：中间路由器的拆分边。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>// ① 邻接矩阵存长度，重边取最短（k ≤ 500，矩阵够用）
+if (d &lt; graph[u][v]) { graph[u][v] = graph[v][u] = d; }
+// ② 从 1 号跑堆 Dijkstra 得 dist[]
+// ③ 拆点：i 是入点，k + i 是出点
+for (int i = 1; i &lt;= k; i++)
+    addEdge(i, k + i, (i == 1 || i == k) ? INF : w);
+// ④ 只保留最短路 DAG 上的边
+for (int u = 1; u &lt;= k; u++)
+    if (dist[u] != INF)
+        for (int v = 1; v &lt;= k; v++)
+            if (graph[u][v] != INF &amp;&amp; dist[u] + graph[u][v] == dist[v])
+                addEdge(k + u, v, INF);
+cout &lt;&lt; maxflow(1, k + k) &lt;&lt; '\n';</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>距离必须用 <code>long long</code>：源码里是 <code>static constexpr ll INF = 1LL &lt;&lt; 60</code>，<code>m</code> 很大时最短路累加会超 <code>int</code>，而 <code>1&lt;&lt;30</code> 当距离哨兵也不够。</li><li>输入顺序是「<code>k m</code> → <code>m</code> 条链路 → <code>k</code> 个吞吐量」，吞吐量在链路<strong>之后</strong>才读，建图前要把它存进数组。</li><li>不可达的点（<code>dist == INF</code>）不要连 DAG 边；<code>1</code> 到不了 <code>k</code> 时最大流自然是 0。</li><li>源点是 <code>1</code>（入点），汇点是 <code>k + k</code>（<code>k</code> 的出点）——不是 <code>k</code>。</li><li>DAG 边方向必须是「<code>u</code> 的出点 → <code>v</code> 的入点」，反过来就绕过了 <code>v</code> 的吞吐限制。</li></ul>
+<p><strong>自测</strong>：三条手算用例，两版一致。</p>
+<pre><code>$ printf '3 2\n1 2 1\n2 3 1\n100 1 100\n' | ./Code05_NetworkThroughput1
+1                       # 最短路是 1-2-3，瓶颈是 2 号路由器的吞吐 1
+$ printf '4 4\n1 2 1\n2 4 1\n1 3 1\n3 4 1\n1 1 1 1\n' | ./Code05_NetworkThroughput1
+2                       # 两条等长最短路，各由 2、3 号各出 1</code></pre>
+<p>（第二组的意思是 <code>1-2-4</code> 与 <code>1-3-4</code> 都是长度 2 的最短路，中间两个路由器的吞吐各 1，所以 2。）本题没做暴力对拍（暴力要枚举所有最短路上的割），只做了手算 + 与两版互拍。</p>
+<p><strong>复杂度</strong>：Dijkstra 用邻接矩阵是 <code>O(k²)</code>（<code>k ≤ 500</code>）；最大流点数 <code>2k + 2 ≤ 1002</code>、弧数 <code>O(k + m)</code> 的两倍（<code>MAXM = 200001</code>）。分层图深度只有最短路长度，Dinic 实际很快。</p>
+<span id="problem-code06_lnds1" aria-hidden="true"></span><h3 id="p6">六、最长不下降子序列问题（洛谷 P2766）</h3>
+<p><strong>题意</strong>：三问。① 序列的最长不下降子序列（LNDS）长度 <code>x</code>；② 每个位置最多用一次，最多能取多少个长度为 <code>x</code> 的 LNDS；③ 若位置 <code>1</code> 和位置 <code>k</code> 允许被不同子序列重复使用，其他位置仍最多一次，答案是多少。</p>
+<p><strong>关键观察</strong>：把 <code>dp</code> 理解成「层号」：<code>dp[i] = 以 i 结尾的 LNDS 长度</code>。任何一个长度为 <code>x</code> 的 LNDS 都必然走 <code>1 → 2 → … → x</code> 这几层，且相邻两层的两个位置满足「前一个值 <code>≤</code> 后一个值」和「<code>dp</code> 恰好加一」。于是三问共用一张图：每个位置拆成 <code>in</code>、<code>out</code> 两点、中间一条容量 1 的边（这就是「位置只用一次」）；层间连 <code>INF</code> 边；<code>dp = 1</code> 的位置从源入、<code>dp = x</code> 的位置连到汇。三问的区别只在于「哪些拆分边还是 1」。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>// ② 分层图
+for (int i = 1; i &lt;= k; i++) addEdge(i, k + i, 1);              // 位置只用一次
+for (int i = 1; i &lt;= k; i++) if (dp[i] == 1) addEdge(s, i, INF);
+for (int i = 1; i &lt;= k; i++) if (dp[i] == x) addEdge(k + i, t, INF);
+for (int i = 1; i &lt;= k; i++)
+    for (int j = 1; j &lt; i; j++)
+        if (arr[j] &lt;= arr[i] &amp;&amp; dp[j] + 1 == dp[i]) addEdge(k + j, i, INF);
+ans2 = maxflow(s, t);
+// ③ 复用残量网络：首尾的拆分边改成无穷，再求一次「增量」
+if (x == 2 &amp;&amp; arr[1] &lt;= arr[k]) ans3 = k - 1;
+else {
+    addEdge(1, k + 1, INF); addEdge(k, k + k, INF);   // 平行加边 = 放开首尾容量
+    ans3 = ans2 + maxflow(s, t);
 }
-cout &lt;&lt; C::maxflow(1, C::n) &lt;&lt; '\n';</code></pre>
-<p><strong>复杂度</strong>：Dijkstra 用邻接矩阵 <code>O(n^2)</code>，Dinic 在 <code>2n+2</code> 个点、<code>O(n^2)</code> 条边上跑，n ≤ 500 没问题。</p>
-<p><strong>易错点</strong>：</p>
-<ul><li>边容量是 INF 不是 1：题目只给长度，没给容量；写成 1 的话答案会变成「最短路条数」。</li><li>有重边时只保留最短的一条（<code>if (d &lt; graph[u][v])</code>）。</li><li>距离用 <code>long long</code>，<code>INF = 1LL &lt;&lt; 60</code>；<code>dist[u] + graph[u][v]</code> 不能溢出。</li><li>堆的比较器要只比 <code>dist</code>；<code>std::array</code> 的 <code>greater</code> 是字典序，会先比端点编号，答案就错了。</li><li>直连边如果不在最短路上（<code>dist[u] + d != dist[v]</code>），不能加进去。</li></ul>
-<hr>
-<h3 id="problem-code06_lnds1">六、最长不下降子序列问题（Code06_Lnds1）</h3>
-<p><strong>题意</strong>：给 k 个数，三问：① 最长不下降子序列长度 x；② 每个位置最多用一次时，能取出多少个长度为 x 的不下降子序列；③ 位置 1 和位置 k 可以用无限次时，又能取出多少个。</p>
-<p><strong>思路推导（保留原作者思路）</strong>：第一问朴素的 O(k²) dp，<code>dp[i]</code> 表示以 i 结尾的最长不下降子序列长度。第二问把「每个位置用一次」变成拆点边 i → k+i 容量 1；<code>dp[i] == 1</code> 的位置源点连入点 INF，<code>dp[i] == x</code> 的位置出点连汇点 INF；能接在 j 后面（<code>j &lt; i</code>、<code>arr[j] &lt;= arr[i]</code>、<code>dp[j] + 1 == dp[i]</code>）就建出点 k+j → 入点 i、容量 INF。跑最大流就是第二问。第三问在第二问的残量网络上，把 1 和 k 的拆点边再加一条 INF（等价于放开这两个位置），再跑一次最大流，增量加上第二问的答案。</p>
-<pre><code>C::addEdge(i, k + i, 1);                       // 每个位置最多用一次
-if (dp[i] == 1) C::addEdge(s, i, C::INF);      // 可以作为子序列开头
-if (dp[i] == x) C::addEdge(k + i, t, C::INF);  // 可以作为结尾
-for (int j = 1; j &lt; i; j++) {
-    if (arr[j] &lt;= arr[i] &amp;&amp; dp[j] + 1 == dp[i]) {
-        C::addEdge(k + j, i, C::INF);          // j 后面能接 i
-    }
-}</code></pre>
-<p><strong>第三问的特判</strong>：x == 2 且 <code>arr[1] &lt;= arr[k]</code> 时，任意中间位置 i 都满足 <code>arr[1] &lt;= arr[i] &lt;= arr[k]</code>，所以 (1,i) 和 (i,k) 两种配对把每个中间位置用满，合计 k−2 个，再加 (1,k) 本身一次，答案固定 k−1；此时不能直接放开首尾再跑流，否则会多算。</p>
-<pre><code>if (x == 2 &amp;&amp; arr[1] &lt;= arr[k]) {
-    return k - 1;      // 首尾这条只能贡献一次，别被残量网络重复统计
-}
-C::addEdge(1, k + 1, C::INF);      // 放开位置 1
-C::addEdge(k, k + k, C::INF);      // 放开位置 k
-return ans2 + C::maxflow(s, t);    // 在残量网络上求增量</code></pre>
-<p><strong>复杂度</strong>：第一问 <code>O(k²)</code>；建图 <code>O(k²)</code> 条边，Dinic 在 <code>2k+2</code> 点、<code>O(k²)</code> 边上跑，k ≤ 500 量级没问题。</p>
-<p><strong>易错点</strong>：</p>
-<ul><li>x == 1 时，每个数单独就是一个长度 1 的子序列，第二、三问答案都是 k。</li><li>第三问必须在第二问<strong>跑完流之后</strong>的残量网络上加边再跑，重新建图会少算。</li><li>特判只对 <code>x == 2 &amp;&amp; arr[1] &lt;= arr[k]</code>，<code>arr[1] &gt; arr[k]</code> 时首尾不能同时用，不触发特判。</li><li>接边条件是 <code>dp[j] + 1 == dp[i]</code>，不是 <code>&lt;=</code>，否则会把更长的路径也连上，流会重复计数。</li></ul>
-<hr>
-<h3 id="problem-code07_home1">七、家园（Code07_Home1）</h3>
-<p><strong>题意</strong>：p 个太空站（1..p），地球编号 0、月球编号 −1；m 艘飞船按固定航线循环飞（第 d 天从航线第 (d−1)%siz+1 站飞到第 d%siz+1 站），每艘每天运 <code>cap</code> 人。k 个人从地球出发去月球，求最少要几天；永远到不了输出 0。</p>
-<p><strong>思路推导（保留原作者思路）</strong>：先用并查集把「运力 > 0」的航线连起来，判断地球和月球是否连通，不连通直接 0。能到就按天分层建图：第 d 天的太空站 i 有独立节点，前一天到当天有 INF 的等待边（人可以留在站里）；第 d 天飞船飞一条边，容量 <code>cap[i]</code>；每天在图上跑一次最大流，累加到 k 就停，天数就是答案。地球和月球不分层，始终用固定编号——人可以在那里无限等待。</p>
+// ① 长度 1 时每个位置自己就是一条（代码在输出前把 ans2、ans3 一起置成 k）
+if (x == 1) ans2 = ans3 = k;</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>「不下降」是 <code>arr[j] &lt;= arr[i]</code>，写成 <code>&lt;</code> 就变成严格上升，第二问会偏小。</li><li>传递边要同时满足<strong>值</strong>和<strong>层</strong>两个条件；只判 <code>dp[j] + 1 == dp[i]</code> 会连出 <code>arr[j] &gt; arr[i]</code> 的非法边。</li><li>第三问必须在<strong>同一张残量网络</strong>上继续跑增量，重建图会丢掉第二问已用的流量，答案偏大。代码里「加一条 <code>INF</code> 平行边」等价于把那条 1 的拆分边放开，不用改原边的剩余容量。</li><li><code>x == 2 &amp;&amp; arr[1] &lt;= arr[k]</code> 必须特判：此时 <code>源 → 1 → k → 汇</code> 整条链全是 <code>INF</code>，残量网络会把这对首尾反复用、算成无穷多，所以直接取上界 <code>k - 1</code>（首尾可重复用，中间 <code>k-2</code> 个位置最多各贡献一份，再加首尾自己那一份）。</li><li><code>x == 1</code>（序列整体不上升）时三问答案都是 <code>k</code>，别忘了这个分支。</li></ul>
+<p><strong>自测</strong>：三组，两版一致。</p>
+<pre><code>$ printf '4\n3 6 2 5\n' | ./Code06_Lnds1
+2
+2
+3
+$ printf '3\n1 3 2\n' | ./Code06_Lnds1
+2
+1
+2                       # x=2 且 arr[1] &lt;= arr[k]，走 k-1 特判
+$ printf '3\n3 2 1\n' | ./Code06_Lnds1
+1
+3
+3                       # x=1，三问同值</code></pre>
+<p>另外和暴力对拍 120 组（<code>k ≤ 7</code>、值域 1..4）：暴力先用 <code>O(k²)</code> 求 <code>x</code>，再枚举所有长度 <code>x</code> 的下标组合、暴力找最大不相交集合（首尾放开单独算一版），三问全部一致。</p>
+<p><strong>复杂度</strong>：点数 <code>2k + 2 ≤ 1002</code>（<code>MAXN = 2001</code>），层间边最坏 <code>O(k²)</code>（<code>MAXM = 100001</code>）。<code>k = 500</code> 时约 12 万条弧，Dinic 可过。</p>
+<span id="problem-code07_home1" aria-hidden="true"></span><h3 id="p7">七、家园（洛谷 P2754）</h3>
+<p><strong>题意</strong>：地球编号 0、月球编号 -1、<code>p</code> 个太空站编号 1..p。<code>m</code> 艘飞船，每艘给出载客上限 <code>cap</code> 和它按环形航线依次停靠的站点。0 时刻每艘船都在自己航线的首站，每过 1 个单位时间前进一站（到末站后回到首站）。站点容量无限，人可以等候、上下船、换船。<code>k</code> 个人初始都在地球，求全部送到月球的最短用时，无解输出 0。</p>
+<p><strong>关键观察</strong>：时间轴上的「人的守恒」就是流量守恒：把「站点 <code>v</code> 在第 <code>t</code> 天的状态」当成节点，<code>t-1</code> 时刻的 <code>v</code> 连到 <code>t</code> 时刻的 <code>v</code>（容量 <code>INF</code>，表示在站里等一天），飞船在第 <code>t</code> 天从 <code>u</code> 飞到 <code>v</code> 就连「<code>t-1</code> 的 <code>u</code> → <code>t</code> 的 <code>v</code>」（容量 <code>cap</code>）。天数从 1 往上试，<strong>每天只加一层、复用旧残量网络再求一次增量最大流</strong>，流量第一次达到 <code>k</code> 的那天就是答案——因为流量随天数单调不减。</p>
+<p><strong>关键一步</strong>：</p>
 <pre><code>while (flow != k) {
     day++;
-    for (int i = 1; i &lt;= p; i++) preNode[i] = curNode[i];   // 时间推移
-    for (int i = 1; i &lt;= p; i++) {                          // 新的一天，新节点
+    for (int i = 1; i &lt;= p; i++) preNode[i] = curNode[i];        // 昨天的状态
+    for (int i = 1; i &lt;= p; i++) {
         curNode[i] = ++n;
-        C::addEdge(preNode[i], curNode[i], C::INF);         // 留在站里
+        addEdge(preNode[i], curNode[i], INF);                    // 在太空站等一天
     }
-    for (int i = 1; i &lt;= m; i++) {                          // 每艘飞船飞一段
-        int source = C::route[i][(day - 1) % C::siz[i] + 1];
-        int target = C::route[i][day % C::siz[i] + 1];
-        C::addEdge(C::preNode[source], C::curNode[target], C::cap[i]);
+    for (int i = 1; i &lt;= m; i++) {
+        int u = route[i][(day - 1) % siz[i] + 1];                // 今天从哪站出发
+        int v = route[i][day % siz[i] + 1];                      // 今天到哪站
+        addEdge(preNode[u], curNode[v], cap[i]);                  // 飞船容量
     }
-    flow += C::maxflow(s, t);
-}
-return day;</code></pre>
-<p><strong>复杂度</strong>：天数最多约 <code>(p+2)·k</code> 量级；每天新增 <code>p+2m</code> 个点左右，总节点 <code>MAXN=20001</code> 够用。</p>
-<p><strong>易错点</strong>：</p>
-<ul><li>站点编号要先把 0 改成 <code>p+1</code>、−1 改成 <code>p+2</code>，再谈分层。</li><li>飞船下标：出发站是 <code>(day-1)%siz+1</code>，到达站是 <code>day%siz+1</code>，差一天要小心。</li><li>等待边容量 INF，飞船边容量 <code>cap[i]</code>（可以是 0，表示这艘船这天不运人）。</li><li>不连通必须提前判并输出 0，否则 <code>while (flow != k)</code> 会死循环。</li><li>地球/月球节点不参与分层，等待边只给太空站建。</li></ul>
-<hr>
-<h3>C++ 移植要点</h3>
-<ol><li><strong>类内静态数组</strong>：原 Java 的 <code>public static int[] head = new int[MAXN]</code> 一律写成 <code>inline static int head[MAXN];</code>（C++17 inline 变量），类外不用再定义，也不会多重定义。</li><li><strong>Dinic 的反向边配对</strong>：<code>cntg = 1</code> 起步，<code>nxt[++cntg]</code> 让第一条边落在下标 2（偶数），于是正向边下标必为奇，<code>e ^ 1</code> 就是反向边。所有 <code>addEdge</code> 必须成对调用，漏一条整张图就错位。</li><li><strong>手写队列</strong>：原 Java 用 <code>que[++r]</code>、<code>que[l++]</code>，C++ 照抄；别混用 <code>std::queue</code>，否则题意里的 <code>dis[v] == n</code> 哨兵对不上。</li><li><strong>快读</strong>：<code>StreamTokenizer</code> 改成关同步的 <code>cin</code>；读字符图用 <code>cin &gt;&gt; cha</code>，会自动跳过空白，读 <code>'0'</code>~<code>'3'</code> 和 <code>'.'</code>/<code>'L'</code> 都没问题。</li><li><strong><code>_1</code> / <code>_2</code> 两版</strong>：<code>_1</code> 用 <code>struct</code> + <code>inline static</code> 镜像原 Java 类；<code>_2</code> 用全局数组的 C++ 写法（原文件正文就是注释掉的 C++，剥掉行首 <code>//</code> 即得）。两版逻辑一致，用对拍保证不抄错。</li><li><strong><code>Math.min</code> → <code>min</code>，<code>Integer.MAX_VALUE</code> → <code>INF</code></strong>：INF 统一取 <code>1 &lt;&lt; 30</code> 或 <code>1LL &lt;&lt; 60</code>；C++ 里 <code>INF + w</code> 是有符号溢出，必须先判 <code>!= INF</code> 再相加。</li><li><strong>类名与 main</strong>：保留原类名（写成 <code>struct</code> 同名），<code>main</code> 用 <code>#ifndef NO_MAIN</code> 包住，方便测试文件 <code>#define NO_MAIN</code> 引入；提交洛谷时改 <code>Main</code>。</li><li><strong>大数组放全局</strong>：<code>head/nxt/to/limit</code> 都是十几万级，全部 <code>inline static</code> 或全局数组，不要放 <code>main</code> 栈上。</li></ol>
-<h3>正确性验证</h3>
-<p><code>toolchain/tmp/verify211.py</code> 对 7 道题逐个编译好的 exe 跑数据，规则是：两版输出必须一致，能用暴力的题和暴力对拍。结果 <code>ALL PASS</code>。</p>
-<p><strong>Code01</strong>：400 组随机小数据（k ≤ 4、a/b ≤ 2），自写暴力枚举「每个城市把士兵分给谁」判断 YES/NO；YES 时校验矩阵行和 = a、列和 = b、只在 i=j 或道路上转移。</p>
-<p><strong>Code02</strong>：300 组随机数据（k ≤ 4、q ≤ 6），暴力枚举「每题给哪个题型 / 不用」判断是否有解；有解时校验每个题型数量 = need、题目只属于该题型、无重复题。</p>
-<p><strong>Code03</strong>：300 组随机数据（k ≤ 4、f,d ≤ 3），暴力枚举「每头牛不满足 / 用哪对食物饮料」，答案与最大流逐一对拍。</p>
-<p><strong>Code04</strong>：7 组手算样例——没柱子、起跳格高度 0、中心孤立、全 1 全逃、走廊单只、走廊两只抢瓶颈、瓶颈放宽；两版输出一致。</p>
-<p><strong>Code05</strong>：5 组手算样例（含直连不是最短路、重边取最短）+ 150 组随机小图，两版输出一致；手算值覆盖「1000 5 5 1000 → 10」「1000 1 100 1000 → 101」这类单位流量。</p>
-<p><strong>Code06</strong>：400 组随机数组（k ≤ 7、值 ≤ 4），暴力列出所有长度 x 的不下降子序列，再暴力做「两两不相交」的最大匹配，三问逐一对拍。</p>
-<p><strong>Code07</strong>：5 组手算样例（单船 3 人第 5 天到齐、等待边、不连通输出 0）+ 200 组随机航线，两版输出一致。</p>
-<h3>本集小结</h3>
-<ul><li>网络流题的起手式：先看限制在<strong>点</strong>上还是<strong>边</strong>上。点在限制上，一律拆点：入点 → 出点，容量 = 该点能用几次。</li><li>七道题的拆点边分别是：士兵「动/不动」、题目「选一次」、奶牛「满足一次」、石柱「起跳几次」、路由器「吞吐量」、序列位置「用一次」、飞船「每天运一批」。</li><li>判定类（士兵旅行、试题库）用「最大流 == 总量」判定；计数类（晚餐、蜥蜴、LNDS）直接读流值。</li><li>输出方案看残量网络：正向边剩余容量 = 容量 − 流量，反向边剩余容量 = 流量；<code>limit[e ^ 1]</code> 就是实际流量。</li><li>时间会流动的题（家园）用「按天分层 + 每天跑一次最大流」：等待边 INF，运力边给容量，跑到人齐为止。</li><li>最短路上的流（网络吞吐量）先 Dijkstra 筛边再建图；DAG 上的边容量是 INF，容量只在拆点边上。</li></ul>
+    flow += maxflow(s, t);                                        // 增量，不重建
+}</code></pre>
+<p>无解先判：</p>
+<pre><code>// 并查集只并「cap &gt; 0」的航线里的站点：载客 0 的飞船永远不运人
+for (int i = 1; i &lt;= m; i++)
+    if (cap[i] &gt; 0)
+        for (int j = 2; j &lt;= siz[i]; j++) fa[find(route[i][1])] = find(route[i][j]);
+return find(p + 1) == find(p + 2);   // 地球和月球连通才有解</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>编号转换：地球 <code>0 → p + 1</code>，月球 <code>-1 → p + 2</code>，别让 0 和 -1 混进 <code>route</code> 数组当下标。</li><li>地球和月球<strong>不分层</strong>，用固定编号当地一个状态节点：地球永远能作为「上一时刻」，所以源直接连地球、月亮直接连汇，不需要给它们建等待边。</li><li><code>day</code> 从 1 开始：第 1 天飞船从<strong>首站</strong>飞到第二站，所以取站用 <code>(day - 1) % siz + 1</code>，<code>day</code> 本身别从 0 起。</li><li>增量后再跑 <code>maxflow</code> 是「在旧残量网络上继续增广」，不能清空边表重跑；重跑会得到「第 <code>day</code> 天从零开始」的流量，加总就错了。</li><li>判断无解必须看「<code>cap &gt; 0</code> 的航线」，载客为 0 的飞船只是不运人，不是不存在；漏掉 <code>cap &gt; 0</code> 会把无解判成有解然后死循环。</li><li>输出 0 表示无解，不是「0 秒」。</li></ul>
+<p><strong>自测</strong>：</p>
+<pre><code>$ printf '2 2 1\n1 3 0 1 2\n1 3 1 2 -1\n' | ./Code07_Home1
+5
+$ printf '1 1 1\n0 2 1 1\n' | ./Code07_Home1
+0                       # 飞船只在 1 号站循环，地球月球不连通</code></pre>
+<p>第一组与洛谷样例一致（两艘船各载 1 人，航线绕地球-1-2 和 1-2-月球，5 天送完）。本题没做暴力对拍（暴力要按「每天每船」枚举装载），只做了样例 + 手推 + 无解用例 + 两版互拍。</p>
+<p><strong>复杂度</strong>：每天新增 <code>p</code> 个太空站节点、<code>p + m</code> 条边（含反向弧），每加一层跑一次 Dinic。总点数与天数成正比（<code>MAXN = 20001</code> 给了上千天的余量，<code>p ≤ 13</code>、<code>k ≤ 50</code> 时实际只需几百天）；每次增广的规模随层数线性增长，整体远小于 <code>O(day × V²E)</code> 的悲观上界。</p>
 </div></div></body></html>

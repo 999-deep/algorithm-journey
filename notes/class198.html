@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>198【挺难】树状数组、主席树、cdq分治优化建图</title><style>:root{--bg:#fff;--fg:#1f2329;--mut:#8a939f;--line:#e4e7ec;--acc:#2f5bea}
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>198【挺难】树状数组 / 主席树 / cdq 分治优化建图</title><style>:root{--bg:#fff;--fg:#1f2329;--mut:#8a939f;--line:#e4e7ec;--acc:#2f5bea}
 *{box-sizing:border-box}
 body{margin:0;background:#f6f7f9;color:var(--fg);font:15px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
 .w{max-width:880px;margin:0 auto;background:var(--bg);padding:30px 34px 70px;min-height:100vh}
@@ -24,194 +24,290 @@ th{background:#f8fafc}
 hr{border:0;border-top:1px solid var(--line);margin:20px 0}
 a{color:var(--acc)}
 </style></head><body><div class="w"><nav><a href="../路线.html#l198">← 学习路线</a> <a href="class197.html">← 上一集</a> <a href="class199.html">下一集 →</a></nav><div class="content">
-<h2>198【挺难】树状数组、主席树、cdq分治优化建图</h2>
+<h2>198【挺难】树状数组 / 主席树 / cdq 分治优化建图</h2>
+<blockquote><p>视频：<a href="https://www.bilibili.com/video/BV15U5x6iECd">算法讲解198（B站 · 左程云）</a></p></blockquote>
 <blockquote><p><strong>适用范围</strong>：C · ACM 省选 / 金牌 — 算法竞赛高级专题，ACM 金牌/省选，对机试和蓝桥没有加成</p></blockquote>
-<p>这一集解决一个模型级问题：<strong>点权图里「一个点连向值域区间里所有点」的边太多</strong>，要压成 O(log) 条。四集结构（树状数组 / 主席树 / cdq 二维 / cdq 三维）是同一招的不同容器，最后落地到两道洛谷题 P7477、P9139 的 2-SAT 上。</p>
-<h3>文件索引</h3>
-<table><thead><tr><th>原文件</th><th>题目</th><th>方法</th><th>C++</th></tr></thead><tbody><tr><td>Code01_java / Code01_cpp</td><td>袋子 + 点权前缀连边</td><td>树状数组优化建图</td><td><a href="../source.html?file=cpp/class198/Code01_Fenwick_Tree_Optimization.cpp">Code01_Fenwick_Tree_Optimization.cpp</a></td></tr><tr><td>Code02_java / Code02_cpp</td><td>袋子 + 任意区间连边</td><td>主席树优化建图</td><td><a href="../source.html?file=cpp/class198/Code02_Persistent_Segment_Tree_Optimization.cpp">Code02_Persistent_Segment_Tree_Optimization.cpp</a></td></tr><tr><td>Code03_java / Code03_cpp</td><td>二维偏序连边</td><td>cdq 二维</td><td><a href="../source.html?file=cpp/class198/Code03_Cdq_Optimization_2D.cpp">Code03_Cdq_Optimization_2D.cpp</a></td></tr><tr><td>Code04_java / Code04_cpp</td><td>三维偏序连边</td><td>cdq 三维</td><td><a href="../source.html?file=cpp/class198/Code04_Cdq_Optimization_3D.cpp">Code04_Cdq_Optimization_3D.cpp</a></td></tr><tr><td>Code05_1/2/3</td><td>洛谷 P7477 划分可重集</td><td>树状数组 / 主席树 / cdq + 2-SAT</td><td><a href="../source.html?file=cpp/class198/Code05_Partition_Multiset_1.cpp">Code05_Partition_Multiset_1.cpp</a> · <a href="../source.html?file=cpp/class198/Code05_Partition_Multiset_2.cpp">-2</a> · <a href="../source.html?file=cpp/class198/Code05_Partition_Multiset_3.cpp">-3</a></td></tr><tr><td>Code06_1/2/3</td><td>洛谷 P9139 喵了个喵 II</td><td>树状数组 / 主席树 / cdq + 2-SAT</td><td><a href="../source.html?file=cpp/class198/Code06_Meow_II_1.cpp">Code06_Meow_II_1.cpp</a> · <a href="../source.html?file=cpp/class198/Code06_Meow_II_2.cpp">-2</a> · <a href="../source.html?file=cpp/class198/Code06_Meow_II_3.cpp">-3</a></td></tr></tbody></table>
-<p>原目录每个题都有 <code>XXX_java.java</code>（Java 实现）和 <code>XXX_cpp.java</code>（同题 C++ 参考）两份；两份合成一个 <code>XXX.cpp</code>，不留 java 副本。P7477、P9139 各三套解法（树状数组 / 主席树 / cdq）全部单独成文件。</p>
-<h3>一、模型：袋子 + 点权区间连边</h3>
-<p>一个「袋子」，往里面扔「编号 x、点权 xv」的点（编号 1~n 不重复，点权 1~v），要支持三种操作：</p>
-<ul><li><code>add(x, xv)</code>：入袋；</li><li><code>rangeToX(p, x, w)</code> / <code>xToRange(x, p, w)</code>：点权 ≤ p 的所有点 ↔ 点 x，权 w；</li><li><code>rangeToRange(p1, p2, w)</code>（Code02 起推广成任意区间 <code>[l, r]</code>）：一个点权区间 ↔ 另一个点权区间。</li></ul>
-<p>朴素做法一次操作 O(n) 条边，n 到 1e5 就爆。<strong>两种结构图分工</strong>：</p>
-<ul><li><strong>out 结构</strong>：管「点 → 区间」。点挂在结构图的叶子上，结构图内部往上汇，区间查询时把区间切成 O(log) 块，块头连出去。</li><li><strong>in 结构</strong>：管「区间 → 点」。结构图内部往下分，块的入口连到点上。</li></ul>
-<p>两套结构各占一批辅助点，编号不能混。cdq 思路不同：它按「时间维」分治，merge 时把满足条件的点串成前缀链，把「点对点」压成「点到链」。</p>
-<h3 id="problem-code01_fenwick_tree_optimization">二、树状数组优化建图（Code01）</h3>
-<p><strong>题意</strong>：实现上面三种操作，建完图跑 dijkstra 验证。</p>
-<p><strong>建模</strong>：原编号 1~n 是点，辅助点从 n+1 开始。</p>
-<ul><li><code>addOut(x, xv)</code>：沿 <code>xv, xv+lowbit(xv), ...</code> 往上，每个位置挂一个辅助点 <code>curo</code>，<code>preo → curo</code>（0 权）接成链，再把 <code>x → curo</code>。</li><li><code>addIn(x, xv)</code>：同样的链，方向反过来：<code>curi → prei</code>，且 <code>curi → x</code>。</li><li><code>rangeToX(p, x, w)</code>：<code>p</code> 按 <code>p -= lowbit(p)</code> 降，每段的块头 <code>outTree[p] → x</code>，权 w。</li><li><code>xToRange(x, p, w)</code>：<code>x → inTree[p]</code>，同样切块。</li><li><code>rangeToRange(p1, p2, w)</code>：造两个中转点 <code>x, y</code>，<code>rangeToX(p1, x, 0)</code>、<code>xToRange(y, p2, 0)</code>，再 <code>x → y</code> 权 w。</li></ul>
-<p><strong>关键代码</strong>：</p>
-<pre><code>void addOut(int x, int xv) {
+<p><strong>本集解决什么</strong>：点权图里「一个点连向值域区间里的所有点」这种边一共 n² 条，直接建图必然爆。这一集用四种容器把边压成 O(n log)：树状数组管前缀、主席树管任意区间和版本、cdq 管二维/三维偏序。最后两题把它接到 2-SAT 上，边数从 1e10 量级降到 1e7。</p>
+<p><strong>先学什么</strong>：本集 PPT 前置知识原话——「讲解108 - 树状数组」「讲解157 - 可持久化线段树，就是主席树」「讲解170 - CDQ分治」「讲解195 - 优化建图的技巧和题目」「讲解196 - 2-SAT与前缀优化建图」。对应 <a href="../notes/class108.html">108 树状数组</a>、<a href="../notes/class157.html">157 可持久化线段树</a>、<a href="../notes/class170.html">170 CDQ分治</a>、<a href="../notes/class195.html">195 优化建图技巧</a>、<a href="../notes/class196.html">196 2-SAT 与前缀优化建图</a>。</p>
+<h3>题目目录</h3>
+<ul><li><a href="#p1">Code01 树状数组优化建图</a></li><li><a href="#p2">Code02 主席树优化建图</a></li><li><a href="#p3">Code03 cdq 优化建图（二维偏序）</a></li><li><a href="#p4">Code04 cdq 优化建图（三维偏序）</a></li><li><a href="#p5">Code05 洛谷 P7477 划分可重集</a></li><li><a href="#p6">Code06 洛谷 P9139 喵了个喵 II</a></li></ul>
+<p><strong>文件</strong>：</p>
+<ul><li><a href="../cpp/class198/Code01_Fenwick_Tree_Optimization.cpp">Code01_Fenwick_Tree_Optimization.cpp</a></li><li><a href="../cpp/class198/Code02_Persistent_Segment_Tree_Optimization.cpp">Code02_Persistent_Segment_Tree_Optimization.cpp</a></li><li><a href="../cpp/class198/Code03_Cdq_Optimization_2D.cpp">Code03_Cdq_Optimization_2D.cpp</a></li><li><a href="../cpp/class198/Code04_Cdq_Optimization_3D.cpp">Code04_Cdq_Optimization_3D.cpp</a></li><li><a href="../cpp/class198/Code05_Partition_Multiset_1.cpp">Code05_Partition_Multiset_1.cpp</a> · <a href="../cpp/class198/Code05_Partition_Multiset_2.cpp">-2</a> · <a href="../cpp/class198/Code05_Partition_Multiset_3.cpp">-3</a></li><li><a href="../cpp/class198/Code06_Meow_II_1.cpp">Code06_Meow_II_1.cpp</a> · <a href="../cpp/class198/Code06_Meow_II_2.cpp">-2</a> · <a href="../cpp/class198/Code06_Meow_II_3.cpp">-3</a></li><li><a href="../cpp/class198/tests.cpp">tests.cpp</a></li></ul>
+<hr>
+<span id="problem-code01_fenwick_tree_optimization" aria-hidden="true"></span><h3 id="p1">一、Code01：树状数组优化建图</h3>
+<p><strong>关键观察</strong>：先想清楚要支持什么。一个「袋子」，往里丢「编号 x、点权 xv」的点（编号 1~n 不重复，点权 1~v），然后要能：</p>
+<p><code>add(x, xv)</code> 入袋；<code>rangeToX(p, x, w)</code> 让<strong>袋中所有点权 ≤ p 的点</strong>连向 x；<code>xToRange(x, p, w)</code> 反过来；<code>rangeToRange(p1, p2, w)</code> 两个区间互相连。朴素一次操作 O(n) 条边，n=2e4、操作 2e4 就直接 4e8 条边。</p>
+<p>关键是把「点权」和「操作」分开建两棵形状像树状数组的辅助点树：</p>
+<ul><li><strong>out 树</strong>（管「点 → 查询」）：点 x 入袋时，沿 <code>i = xv, xv+lowbit(xv), …</code> 每条链尾部接一个新节点 <code>curo</code>，并且 <code>x → curo</code>、老尾 <code>preo → curo</code>。这样 <code>outTree[i]</code> 的整条链能「从」所有点权落在 i 管辖范围内的点到达。</li><li><strong>in 树</strong>（管「查询 → 点」）：入袋时同样沿 lowbit 链造新节点，但边反向：<code>curi → prei</code>、<code>curi → x</code>。这样从「查询」出发能顺着链走到该范围内的每个点。</li></ul>
+<p>两棵树的边权都是 0，真正的权 w 挂在查询到端点的最后一步。</p>
+<p><strong>状态与不变量</strong>：每个 <code>outTree[i]</code> 指向的是一条「只往后追加」的单链，链尾是最新加入的点。链上每加一个点就多一个辅助节点，所以入袋总共 O(log v) 个节点；查询时只要从当前链尾出发，就自动覆盖了历史上所有落在该范围的点——这正是树状数组「i 管辖 i-lowbit(i)+1..i」的性质。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>void addOut(int x, int xv) {          // out：点 x 顺着 lowbit 链往上挂
     while (xv &lt;= v) {
-        int preo = outTree[xv], curo = ++cntt;
+        int preo = outTree[xv];
+        int curo = ++cntt;
         if (preo &gt; 0) addEdge(preo, curo, 0);
         addEdge(x, curo, 0);
         outTree[xv] = curo;
         xv += lowbit(xv);
     }
 }
-
-void rangeToRange(int p1, int p2, int w) {
+void rangeToX(int p, int x, int w) {  // 前缀 ≤ p：拆成 O(log) 段，每段尾连 x
+    while (p &gt; 0) {
+        if (outTree[p] &gt; 0) addEdge(outTree[p], x, w);
+        p -= lowbit(p);
+    }
+}
+void rangeToRange(int p1, int p2, int w) { // 区间→区间：借两个中转点
     int x = ++cntt, y = ++cntt;
     rangeToX(p1, x, 0);
     xToRange(y, p2, 0);
     addEdge(x, y, w);
 }</code></pre>
-<p><strong>复杂度</strong>：每次入袋 O(log v) 个点/边，每次区间连边 O(log v) 条边。</p>
-<p><strong>易错点</strong>：<code>addIn</code> 的链是「新点指向旧点」，方向抄反整张图失效；同一个编号重复入袋要按 <code>inBag</code> 忽略。</p>
-<h3 id="problem-code02_persistent_segment_tree_optimization">三、主席树优化建图（Code02）</h3>
-<p><strong>题意</strong>：区间从「前缀 ≤ p」推广到任意 <code>[l, r]</code>，并且区间连边时要的是「当前版本」（按入袋顺序）。</p>
-<p><strong>建模</strong>：可持久化线段树，每个点入袋 = 在点权路径上新建 O(log v) 个节点，其余指针指向上一版本，<code>rootOut[0] = rootIn[0] = 0</code>。</p>
-<ul><li><code>buildOut</code>：空树，边是 <strong>子 → 父</strong>（<code>ls/rs → rt</code>），这样叶子（= 点）向上汇到根，<code>rangeToX</code> 时区间完全覆盖就 <code>addEdge(i, x, w)</code>，i 是树节点，等价于「点权落在这段里的所有点 → x」。</li><li><code>buildIn</code>：空树，边是 <strong>父 → 子</strong>（<code>rt → ls/rs</code>），<code>xToRange</code> 时覆盖就 <code>addEdge(x, i, w)</code>，走进去就散到每个点上。</li><li><code>addOut(x, xv, ...)</code> 递归复制路径；<code>rootOut[curVersion]</code> 更新。查询用 <code>rootOut[curVersion]</code> / <code>rootIn[curVersion]</code>。</li></ul>
-<p><strong>关键代码</strong>：</p>
-<pre><code>int buildOut(int l, int r) {
+<p><strong>边界与易错</strong>：①<code>add</code> 里要先判重（同一编号重复入袋直接忽略），否则点会被挂两遍；②辅助点的上界是 <code>MAXT</code>，n=100、操作 200 时远够，但真实题里要按 <code>(n+操作数)·log</code> 估；③<code>rangeToRange</code> 的中转点权重必须挂在中转边上，不能摊到两端；④树状数组只能做<strong>前缀</strong> ≤ p，<code>[l, r]</code> 必须靠两棵前缀树做差，或者干脆换主席树。</p>
+<p><strong>自测</strong>：模板模式，无输入。<code>main</code> 固定 n=100、v=200、每轮 200 次随机操作，共 20 轮，每轮用优化图跑全源 dijkstra、用暴力 O(n) 建图再跑一遍，逐个 (x,y) 比。预期：20 组「第t轮 / 测试开始 / 测试结束」标题，<strong>一行「出错了!」都不出现</strong>。本次已运行（并入 tests.cpp 汇总 <code>pass = 1528, fail = 0</code>）。</p>
+<p><strong>复杂度</strong>：入袋建图 O(log v)、单次范围查询 O(log v) 条边（每条边权 0 或 w），图规模 O((n + 操作数) log v)；跑 dijkstra 是 O(E log V)。</p>
+<hr>
+<span id="problem-code02_persistent_segment_tree_optimization" aria-hidden="true"></span><h3 id="p2">二、Code02：主席树优化建图</h3>
+<p><strong>关键观察</strong>：树状数组那套有两个硬伤——只能前缀、没有版本。把辅助结构换成<strong>可持久化线段树</strong>，两个问题一起解决：</p>
+<ul><li>out 树：<code>buildOut</code> 建一棵满线段树，边是「孩子 → 父亲」（叶子在底，根在顶），查询区间 <code>[l,r]</code> 拆成 O(log v) 个线段树节点，把这些节点连向目标 x。</li><li>in 树：<code>buildIn</code> 边反向，「父亲 → 孩子」，从 x 连向这些节点。</li><li>入袋 = <strong>新版本</strong>：<code>addOut</code> 复制根到叶的那一条路径，每个新节点 <code>i → rt</code>（旧节点指向新节点，保证老版本还能走），叶子上再 <code>jobx → rt</code>；<code>addIn</code> 全部反向。</li></ul>
+<p><strong>为什么按这几版演进</strong>：Code01 的树状数组版本是「前缀 + 追加链」，本质上就是一棵只会往右长的偏序结构；Code02 换成持久化线段树后，既支持任意 <code>[l, r]</code>（Code02 的接口就从 <code>p</code> 变成了 <code>l, r</code>），又能用「第几个版本」表示「此刻袋子里有哪些点」——后面 P7477 的 k 二分就是靠这个版本号反复重建的。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>int addOut(int jobx, int jobv, int l, int r, int i) {
     int rt = ++cntt;
-    if (l &lt; r) {
+    ls[rt] = ls[i]; rs[rt] = rs[i];
+    addEdge(i, rt, 0);                    // 旧版本自己能走到新版本
+    if (l == r) {
+        addEdge(jobx, rt, 0);             // 叶子上挂真正的点
+    } else {
         int mid = (l + r) &gt;&gt; 1;
-        ls[rt] = buildOut(l, mid);
-        rs[rt] = buildOut(mid + 1, r);
-        addEdge(ls[rt], rt, 0);
-        addEdge(rs[rt], rt, 0);
+        if (jobv &lt;= mid) {
+            ls[rt] = addOut(jobx, jobv, l, mid, ls[rt]);
+            addEdge(ls[rt], rt, 0);       // 新孩子 → 新父亲
+        } else { /* 对称 */ }
     }
     return rt;
 }
-
-void rangeToX(int jobl, int jobr, int jobx, int jobw, int l, int r, int i) {
-    if (jobl &lt;= l &amp;&amp; r &lt;= jobr) {
-        addEdge(i, jobx, jobw);
-    } else {
-        int mid = (l + r) &gt;&gt; 1;
-        if (jobl &lt;= mid) rangeToX(jobl, jobr, jobx, jobw, l, mid, ls[i]);
-        if (jobr &gt; mid) rangeToX(jobl, jobr, jobx, jobw, mid + 1, r, rs[i]);
+void add(int x, int xv) {
+    if (!inBag[x]) {
+        inBag[x] = true;
+        curVersion++;                     // 一个点一个版本
+        rootOut[curVersion] = addOut(x, xv, 1, v, rootOut[curVersion - 1]);
+        rootIn[curVersion]  = addIn (x, xv, 1, v, rootIn [curVersion - 1]);
     }
 }</code></pre>
-<p><strong>复杂度</strong>：n 次入袋 O(n log v) 点/边，每次区间连边 O(log v)。</p>
-<p><strong>易错点</strong>：out 树和 in 树的边方向相反，写反查询就断成孤岛；<code>ls/rs</code> 数组开 <code>MAXT</code>（每个版本 log v 个新点）。</p>
-<h3 id="problem-code03_cdq_optimization_2d">四、cdq 优化建图：二维偏序（Code03）</h3>
-<p><strong>题意</strong>：n 个点带 <code>(a, b)</code> 两个点权；m 条操作 <code>(x, w)</code>，把<strong>所有</strong> <code>a[i] &lt;= a[x]</code> 且 <code>b[i] &lt;= b[x]</code> 的点 i 连向 x、权 w（x 自己也算）。建图跑最短路。</p>
-<p><strong>建模</strong>：按 <code>(a, b)</code> 排序；相同 (a, b) 的点先合成一个辅助点 x——点 → x 权 0，x 再连回操作边（x → 操作目标，权 w）。然后 cdq 分治处理 (a, b) 的两维：</p>
-<p><code>merge(l, m, r)</code> 时左半 a 都更小（已排序），只需要在 b 维上「左半点 b <= 右半点 b」就能连边。做法是<strong>前缀链</strong>：</p>
+<p><strong>边界与易错</strong>：①<code>i</code> 为 0 时（空版本）不能连边，<code>ls/rs[0]</code> 本来就是 0，靠 <code>buildOut(1, v)</code> 先建出 <code>root[0]</code> 兜住；②查询必须用<strong>当前版本</strong>的根 <code>rootOut[curVersion]</code>，用 0 号根等于袋子空了；③每个版本只改 O(log v) 个点，别整棵重建；④主函数对拍要清版本号 <code>curVersion = 0</code>，否则上一轮的 root 数组会串。</p>
+<p><strong>自测</strong>：模板模式，<code>main</code> 与 Code01 同构（n=100、v=200、20 轮 × 200 操作），区别是接口带 <code>[l, r]</code> 和版本。预期同样一行「出错了!」都没有。本次已运行（tests.cpp 汇总通过）。</p>
+<p><strong>复杂度</strong>：单版本 O(log v) 节点、O(log v) 条边；建图 O((n + 操作数) log v)，内存同量级。</p>
+<hr>
+<span id="problem-code03_cdq_optimization_2d" aria-hidden="true"></span><h3 id="p3">三、Code03：cdq 优化建图（二维偏序）</h3>
+<p><strong>关键观察</strong>：这一版换个问法——有 n 个点，每个点带两个属性 <code>(a, b)</code>，还有 m 个「操作」挂在某些点上，要连的边是：若 <code>a_i ≤ a_j</code> 且 <code>b_i ≤ b_j</code>，则 i 能走到 j 上挂的操作（边权是操作自己的 w）。这是<strong>二维偏序</strong>连边，条件是「两个维度都不大于」。</p>
+<p>离线做：所有点按 <code>(a, b)</code> 排序，那么「a 小」变成了「下标小」，只剩 b 这一维需要比较。接着 cdq 分治：递归左右两半，<strong>只在合并时连「左半 → 右半」的边</strong>（同半内部的边由更下层的递归负责），合并时把左半按 b 扫一遍、右半按 b 扫一遍，用前缀链把「b 也满足」的左半点串起来。</p>
+<p><strong>状态与不变量</strong>：<code>merge(l, mid, r)</code> 前的约定是——<code>arr[l..mid]</code>、<code>arr[mid+1..r]</code> 各自已经按 b 有序（子树合并完就排好了）。合并时 <code>p1</code> 在左半从左到右推进，每推进一个点就造一个新节点 <code>cur</code>：<code>arr[p1] → cur</code>、上一个 <code>pre → cur</code>（单链前缀），然后把右半点 p2 上挂的操作从 <code>cur</code> 连出去。</p>
+<p><strong>关键一步</strong>：</p>
 <pre><code>void merge(int l, int mid, int r) {
     int pre = 0, cur = 0;
     for (int p1 = l - 1, p2 = mid + 1; p2 &lt;= r; p2++) {
         cur = ++cntt;
         while (p1 + 1 &lt;= mid &amp;&amp; arr[p1 + 1].b &lt;= arr[p2].b) {
             p1++;
-            addEdge(arr[p1].i, cur, 0);       // 左半满足的点 → cur
+            addEdge(arr[p1].i, cur, 0);     // 左半点 → 前缀链
         }
-        if (pre &gt; 0) addEdge(pre, cur, 0);    // cur 串成链，前一批的点也通
-        for (int e = headp[arr[p2].i]; e &gt; 0; e = nextp[e]) {
-            addEdge(cur, top[e], weightp[e]); // cur → 右半点的操作
-        }
+        if (pre &gt; 0) addEdge(pre, cur, 0);  // 前缀链串起来
+        for (int e = headp[arr[p2].i]; e &gt; 0; e = nextp[e])
+            addEdge(cur, top[e], weightp[e]);   // 链 → 右半挂的操作
         pre = cur;
     }
-    // 按 b 归并，保持 arr 有序
+    /* 再按 b 归并 arr[l..r]，保证上一层拿到的是有序的两半 */
 }</code></pre>
-<p><strong>复杂度</strong>：cdq 每层 O(n) 个辅助点和边，总边数 O(n log n)；cdq 本身 O(n log n)。</p>
-<p><strong>易错点</strong>：<code>p1</code> 从 <code>l-1</code> 起（单调不退）；<code>pre → cur</code> 链不能省，否则前面已连好的点进不了后面批次；merge 后必须按 b 归并排序，不然上一层条件不成立。</p>
-<h3 id="problem-code04_cdq_optimization_3d">五、cdq 优化建图：三维偏序（Code04）</h3>
-<p><strong>题意</strong>：条件再加一维 <code>c[i] &lt;= c[x]</code>。</p>
-<p><strong>建模</strong>：前两维照旧 cdq，第三维交给「树状数组形态的辅助点」：左半点 b 条件满足后被 <code>add(c, 点)</code>，每层 <code>tree[i]</code> 沿 <code>i += lowbit(i)</code> 串链；右半点查询时用 <code>rangeToX(c)</code> 把 <code>c &lt;= c[p2]</code> 的块连向 cur 的操作。</p>
-<pre><code>void merge(int l, int m, int r) {
+<p><strong>边界与易错</strong>：①<code>(a, b)</code> 完全相同的点先并成一个辅助点（<code>buildGraph</code> 里那段去重），否则自己连自己会建出自环；②辅助点并入时，边要从每个原点连到辅助点，操作也要挂到辅助点上，两边都别漏；③归并排序必须写对，<code>merge</code> 结束时 <code>arr[l..r]</code> 要按 b 有序，否则上一层的前缀链会断；④建图是「离线一次性」的，别指望边加完还能再插点。</p>
+<p><strong>自测</strong>：模板模式，n=100、m=1000、值域 1..10，20 轮随机，每轮对拍优化图 dijkstra 与暴力 O(n) 建图。预期无「出错了!」。本次已运行（tests.cpp 汇总通过）。</p>
+<p><strong>复杂度</strong>：cdq 每层 O(n) 建边、共 O(log n) 层 → 建图 O(n log n + m)，节点数同量级。</p>
+<hr>
+<span id="problem-code04_cdq_optimization_3d" aria-hidden="true"></span><h3 id="p4">四、Code04：cdq 优化建图（三维偏序）</h3>
+<p><strong>关键观察</strong>：维度加到三个 <code>(a, b, c)</code>，条件变成 <code>a_i ≤ a_j 且 b_i ≤ b_j 且 c_i ≤ c_j</code>。一个 cdq 只能消掉一维，所以：先按 a 排序（消掉 a 的「≤」，变成下标关系），cdq 分治再按 b 扫（合并时左半 b ≤ 右半 b），剩下 c 这一维交给<strong>树状数组</strong>（值域 c 上的前缀）。</p>
+<p>于是合并的写法变成：左半点按 b 推进时，把它的 c 插进树状数组（<code>add(c, i)</code>，同样是 lowbit 链式辅助点），右半点查询时从 c 往前缀查（<code>rangeToX(c, …)</code>），查完把左半用过的树状数组位置清空。</p>
+<p><strong>状态与不变量</strong>：每次 <code>merge</code> 结束时 <code>arr[l..r]</code> 按 b 有序（这里是直接 <code>sort(arr + l, arr + r + 1, CmpB)</code>，不是归并）；树状数组只在一次 merge 内有效，用完必须 <code>clear(arr[i].c)</code> 把链尾置回 0，否则下一层会连到上层的残骸。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>void add(int i, int x) {                 // 把点 x 插到值域 c 的位置 i（lowbit 链）
+    while (i &lt;= maxc) {
+        int pre = tree[i], cur = ++cntt;
+        if (pre != 0) addEdge(pre, cur, 0);
+        addEdge(x, cur, 0);
+        tree[i] = cur;
+        i += lowbit(i);
+    }
+}
+void merge(int l, int m, int r) {
     int p1, p2;
     for (p1 = l - 1, p2 = m + 1; p2 &lt;= r; p2++) {
         while (p1 + 1 &lt;= m &amp;&amp; arr[p1 + 1].b &lt;= arr[p2].b) {
             p1++;
-            add(arr[p1].c, arr[p1].i);          // 左半点进树
+            add(arr[p1].c, arr[p1].i);   // 左半：b 满足，按 c 插树状数组
         }
-        for (int e = headp[arr[p2].i]; e &gt; 0; e = nextp[e]) {
-            rangeToX(arr[p2].c, top[e], weightp[e]); // 右半点查 c 前缀
-        }
+        for (int e = headp[arr[p2].i]; e &gt; 0; e = nextp[e])
+            rangeToX(arr[p2].c, top[e], weightp[e]);  // 右半：c 前缀 ≤ 它
     }
-    for (int i = l; i &lt;= p1; i++) clear(arr[i].c); // 每层用完清空
-    sort(arr + l, arr + r + 1, CmpB);
+    for (int i = l; i &lt;= p1; i++) clear(arr[i].c);    // 只清真正插入过的
+    sort(arr + l, arr + r + 1, CmpB);                 // 给上一层留 b 有序
 }</code></pre>
-<p><strong>复杂度</strong>：O(n log² n) 边。</p>
-<p><strong>易错点</strong>：<code>clear</code> 只能清 <code>arr[l..p1]</code> 里真正加过的 c 位置，沿 <code>+= lowbit</code> 清；merge 完的 <code>sort</code> 是按 b 排，别再按 (a,b,c)。</p>
-<h3 id="problem-code05_partition_multiset_1">六、洛谷 P7477 划分可重集（Code05_1 / _2 / _3）</h3>
-<p><strong>题意</strong>：n 个数从左到右分进集合 a、b。i 进 a 的条件：左侧没有值 <code>&lt;= v[i] - k</code> 的点进 a；i 进 b 的条件：左侧没有值 <code>&gt;= v[i] + k</code> 的点进 b。m 条关系 <code>(x, y)</code> 要求 x、y 不同集合。求最小的可行 k，无解输出 -1。本集实现按 n, m ≤ 2e4 开数组。</p>
-<p><strong>建模（2-SAT）</strong>：i 与 i+n 表示「进 a」「进 b」，<code>other(x) = x &lt;= n ? x + n : x - n</code>。</p>
-<ul><li>关系边：<code>x, y</code> 不同集合 → <code>addEdge(x, other(y))</code> 等 4 条。</li><li>值域边：i 进 a 则左侧值 ≤ v[i]-k 的点不能进 a，这是 O(n) 条 2-SAT 边，用结构图压。Code05_1 的 <code>link</code> 一次把「值 ≤ v[i]-k」和「值 ≥ v[i]+k」两类都连上，<code>add(i, other(i), rak[i], n-rak[i]+1)</code> 再补「排名前后缀」两类。</li><li>外层对 k 从 <code>[0, 最大值]</code> 二分——k 越大限制越松，<code>check(k)</code> 单调。</li></ul>
-<p><strong>check 流程</strong>：<code>buildGraph(k)</code> → 对 2n 个点跑 <code>tarjan2</code> → 若某 <code>belong[i] == belong[i+n]</code> 不可行 → <code>clear()</code> 后返回。</p>
-<pre><code>void link(int x, int otherx, int lowCnt, int highCnt) {
-    xToRange(inTree1, x, lowCnt);
-    rangeToX(outTree1, lowCnt, otherx);
+<p><strong>边界与易错</strong>：①<code>clear</code> 的循环上界是 <code>p1</code>（真正插入过的那些），写成 <code>r</code> 会把没插过的位置也清掉，虽然不出错但纯浪费；②<code>maxc</code> 是 c 的最大值，树状数组开 <code>MAXV</code>，c 从 1 起；③三维去重要按 <code>(a,b,c)</code> 三元组判；④<code>rangeToX</code> 里 <code>tree[i]</code> 可能是 0（这一层还没点落进来），要判空。</p>
+<p><strong>自测</strong>：模板模式，n=100、m=1000、值域 1..10，20 轮随机对拍。预期无「出错了!」。本次已运行（tests.cpp 汇总通过）。</p>
+<p><strong>复杂度</strong>：建图 O(n log² n + m log n)，节点 O(n log n)；这一版是四题里常数最大的。</p>
+<hr>
+<span id="problem-code05_partition_multiset_1" aria-hidden="true"></span><h3 id="p5">五、Code05：洛谷 P7477 划分可重集</h3>
+<p>题目：<a href="https://www.luogu.com.cn/problem/P7477">P7477</a>。n 个数从左到右分别进可重集 a、b（每个数<strong>至少</strong>进一个），条件：</p>
+<p><code>arr[i]</code> 能进 a ⟺ i 左边任何 <code>≤ arr[i] - k</code> 的数都没进 a；能进 b ⟺ 左边任何 <code>≥ arr[i] + k</code> 的数都没进 b。</p>
+<p>另外给 m 组 <code>x y</code>，表示这两个位置的数不能进同一个集合。求最小的 k，做不到输出 -1。n、m ≤ 2e4。</p>
+<p><strong>关键观察</strong>：每个位置只有「进 a / 进 b」两种状态，再配上 m 组「不能同集」，这是标准的 2-SAT：位置 i 的字面量 <code>i</code> 表示「i 进 a」，<code>i + n</code> 表示「i 进 b」，<code>other(x)</code> 取反。</p>
+<p>约束有两类：</p>
+<ul><li>m 组关系：<code>x</code> 与 <code>y</code> 不同集 → 加 <code>x→other(y)</code>、<code>y→other(x)</code>、<code>other(x)→y</code>、<code>other(y)→x</code> 四条。</li><li>前缀条件：若存在 <code>j &lt; i</code>、<code>v[j] ≤ v[i] - k</code> 且 j 进 a，则 i 不能进 a。也就是对所有这样的 j，加 <code>j → other(i)</code>；同理「i 进 a」也要能推出「这些 j 进 b」，两个方向都要。</li></ul>
+<p>朴素做法是每个 i 检查和它冲突的所有 j（O(n²) 条边）。<strong>这里是优化建图的主场</strong>：按值排序得到 rank，条件 <code>v[j] ≤ v[i] - k</code> 就是 rank 落在前缀 <code>[1, lowCnt]</code>，<code>v[j] ≥ v[i] + k</code> 就是后缀 <code>[n-highCnt+1, n]</code>。用「out 树管点→区间、in 树管区间→点」的模板连接这四族边，边数变成 O(n log n)。</p>
+<p><strong>为什么按这几版演进</strong>：三份实现对应三种容器——</p>
+<p><code>_1</code> 用树状数组（前缀天然合适，<code>small</code>/<code>big</code> 二分出前缀长度）；</p>
+<p><code>_2</code> 用主席树（区间 <code>[1, lowCnt]</code> 也走线段树查询，代码更统一，常数更大）；</p>
+<p><code>_3</code> 用 cdq（把点按值排序后 cdq，合并时用两条方向相反的前缀链一次性连出「小值 → 大值」和「大值 → 小值」两组边）。</p>
+<p>三份都是先二分的 k（k 越大条件越松，可行性单调），每次 <code>check(k)</code> 重建图跑一次 tarjan。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>int small(int num) { /* 值 ≤ num 的个数 = 前缀长度 */ }
+int big(int num)   { /* 值 ≥ num 的个数，取后缀长度 */ }
+
+void add(int x, int otherx, int si, int bi) {  // 入袋：两套树都挂一遍
+    addOut(outTree1, si, x);          // out 树 1：按 rank si 挂「i 进 a」
+    addIn (inTree1,  si, otherx);
+    addOut(outTree2, bi, otherx);     // out 树 2：按后缀序 bi 挂「i 进 b」
+    addIn (inTree2,  bi, x);
+}
+void link(int x, int otherx, int lowCnt, int highCnt) {
+    xToRange(inTree1, x, lowCnt);       // i 进 a → 前 lowCnt 个 j 进 b
+    rangeToX(outTree1, lowCnt, otherx); // 那些 j 进 a → i 进 b
     xToRange(inTree2, otherx, highCnt);
     rangeToX(outTree2, highCnt, x);
 }
-
 void buildGraph(int k) {
     cntt = n &lt;&lt; 1;
-    for (int i = 1; i &lt;= m; i++) {
-        addEdge(x[i], other(y[i]));
-        addEdge(y[i], other(x[i]));
-        addEdge(other(x[i]), y[i]);
-        addEdge(other(y[i]), x[i]);
-    }
+    for (int i = 1; i &lt;= m; i++) { addEdge(x[i], other(y[i])); addEdge(y[i], other(x[i]));
+                                   addEdge(other(x[i]), y[i]); addEdge(other(y[i]), x[i]); }
     for (int i = 1; i &lt;= n; i++) {
         link(i, other(i), small(v[i] - k), big(v[i] + k));
-        add(i, other(i), rak[i], n - rak[i] + 1);
+        add (i, other(i), rak[i], n - rak[i] + 1);
     }
+}
+bool check(int k) {
+    buildGraph(k);
+    for (int i = 1; i &lt;= (n &lt;&lt; 1); i++) if (dfn[i] == 0) tarjan2(i);
+    for (int i = 1; i &lt;= n; i++) if (belong[i] == belong[i + n]) return false;
+    return true;
 }</code></pre>
-<p><strong>三个版本</strong>：<code>_1</code> 树状数组（<code>outTree1/inTree1</code> 放「值」、<code>outTree2/inTree2</code> 放「反值」）；<code>_2</code> 主席树（<code>rootOut1/rootIn1/rootOut2/rootIn2</code> 四棵版本树，区间是任意 <code>[low, high]</code> 所以 link 里两层区间都要拆）；<code>_3</code> cdq（merge 扫两遍：第一轮 p1 从左往右、条件 <code>v[arr[p1+1]] &lt;= v[arr[p2]]-k</code>；第二轮 p1 从右往左、条件 <code>v[arr[p1-1]] &gt;= v[arr[p2]]+k</code>。每一轮都给右半点造一对 <code>curOut/curIn</code> 辅助点，用 <code>preOut → curOut</code>、<code>curIn → preIn</code> 串成前缀链，再让链去连左半的点）。</p>
-<p><strong>复杂度</strong>：<code>_1</code> 树状数组 O(n log n) 条边 + 每次 check O(n log n)，外层二分 k 再来个 log V；<code>_2</code> 主席树同样是 O(n log n) 点/边，只是常数大（MAXT 开 2e6）；<code>_3</code> cdq O(n log² n) 点/边。</p>
-<p><strong>易错点</strong>：<code>small(num)</code> 返回「值 ≤ num 的最大排名」，<code>big(num)</code> 返回「值 ≥ num 在倒序里的排名 = n - ans + 1」；<code>check</code> 结束一定 <code>clear()</code>，否则上一个 k 的边会污染；二分下界从 0 开始。</p>
-<h3 id="problem-code06_meow_ii_1">七、洛谷 P9139 喵了个喵 II（Code06_1 / _2 / _3）</h3>
-<p><strong>题意</strong>：长度 4n 的数组，1~n 每个数恰好出现 4 次。把每个位置分进序列 0、序列 1，要求两个序列完全相等；能就输出 <code>Yes</code> 和每位的 0/1，不能输出 <code>No</code>。</p>
-<p><strong>建模（2-SAT）</strong>：每个数出现位置 a<b<c<d，只有两种分法——</p>
-<ul><li>分法一：a、c 进同一个序列，b、d 进另一个；</li><li>分法二：a、b 进同一个序列，c、d 进另一个。</li></ul>
-<p>给每个数开两个点：<code>x</code> 表示分法一，<code>x+v</code> 表示分法二。每个分法写成一个「片段」<code>(l, r, x)</code>：位置区间 <code>[l, r]</code> 里那两次出现属于 x 代表的那个序列。</p>
-<p>接着把「两个序列完全相同」翻译成片段之间的约束：两个片段的区间怎么交叠，决定它们必须同序列、还是必须不同序列，在 2-SAT 里就是 <code>x → other(y)</code> 或 <code>x → y</code> 一条边。片段一共 4n 个，两两比较 O(n²)，所以按 r 排序后，用树状数组一波压掉「与当前片段有约束」的一整批片段：<code>xToRange(x, p)</code> 和 <code>rangeToX(p, other(x))</code> 各管一个方向，<code>p = n - l + 1</code> 把后缀查询化成前缀。同一套骨架换主席树、换 cdq，就是 <code>_2</code>、<code>_3</code>。</p>
-<pre><code>void buildGraph() {
+<p><strong>边界与易错</strong>：①<code>v[i] - k</code>、<code>v[i] + k</code> 可能越界，<code>small</code> / <code>big</code> 必须能返回 0（没有满足的 j）和 n（全满足）——<code>big</code> 的初值 <code>ans = n + 1</code> 就是为了「一个都没有」；②<code>link</code> 的四条边两两配对：<code>xToRange</code> 和 <code>rangeToX</code> 必须成对，只写一半 2-SAT 就漏了逆否；③<code>check</code> 里 <code>belong</code> 大小上界是 <code>cntt</code>（辅助点可能到百万），但只需检查前 <code>2n</code> 个真实点；④每次 <code>check</code> 之后 <code>clear()</code> 要把四棵树的链尾、<code>cntg/cntt/cntd/top/sccCnt</code> 全清干净；⑤二分区间 <code>[0, max(v)]</code>，答案是 -1 时打印 -1。</p>
+<p><strong>自测</strong>（本次已运行，三份实现输出完全一致，并与暴力枚举对照 120 组无差异）：</p>
+<pre><code>输入 1：
+3 1
+1 2 3
+1 3
+输出 1：0            // 1→b、2→a、3→b，k=0 就合法
+
+输入 2：
+4 2
+5 5 5 5
+1 2
+3 4
+输出 2：1
+
+输入 3：
+2 1
+7 7
+1 2
+输出 3：0
+
+输入 4：
+5 2
+10 20 30 40 50
+1 5
+2 4
+输出 4：11</code></pre>
+<p>第一组是「最小 k 可以是 0」的样例；第二组所有数相等，k=0 时同集必冲突、只能靠 k=1 把关系拉开；第四组能同时检验 <code>small</code> 与 <code>big</code> 的边界。</p>
+<p><strong>复杂度</strong>：单次建图 O((n + m) log n)，SCC O(n log n)，二分 O(log V) 次 → 总 O((n + m) log n log V)，辅助点 O((n + m) log n)。</p>
+<hr>
+<span id="problem-code06_meow_ii_1" aria-hidden="true"></span><h3 id="p6">六、Code06：洛谷 P9139 喵了个喵 II</h3>
+<p>题目：<a href="https://www.luogu.com.cn/problem/P9139">P9139</a>。长度 4n 的数组，1..n 每个数字都恰好出现 4 次。把每个位置分进序列 0 或序列 1，要求分出来的两个序列<strong>完全相同</strong>。输出 <code>Yes</code> 加每个位置进了哪个序列，不行输出 <code>No</code>。n ≤ 5e4。</p>
+<p><strong>关键观察</strong>：先看一个值的四次出现位置 <code>a &lt; b &lt; c &lt; d</code>。两个序列要一模一样，这个值在两边都得出现两次，而且相对顺序要一致，实质只有两种合法切法：</p>
+<ul><li><code>a, c</code> 给序列 0、<code>b, d</code> 给序列 1（交错型）；</li><li><code>a, b</code> 给序列 0、<code>c, d</code> 给序列 1（嵌套型），以及它们整体取反。</li></ul>
+<p>所以每个值一个布尔变量：<code>x</code> = 走第一种，<code>x + v</code> = 走第二种。接下来是「哪些变量互斥」：把每种切法看成一个区间——<code>[a,c]</code>、<code>[b,d]</code>、<code>[a,b]</code>、<code>[c,d]</code>，两个切法的区间不能「交叉」（交叉意味着两个序列里的顺序对不上）。于是每个位置产生 4 个 group，每个 group = (l, r, 字面量)，互斥条件就是「与它相交的 group 不能同时取」。</p>
+<p>到这里又回到优化建图：按 r 升序扫，前面的 group 全部满足 <code>r' ≤ r</code>，还要 <code>l' ≥ l</code> —— 这是一维后缀条件，用树状数组/主席树/cdq 任选其一，把「与当前 group 冲突的所有字面量」压成 O(log) 条边。</p>
+<p><strong>为什么按这几版演进</strong>：<code>_1</code> 树状数组（把 <code>l</code> 反过来记成 <code>p = n - l + 1</code>，后缀变前缀）；<code>_2</code> 主席树（直接对 <code>[l, r]</code> 查询，<code>rootIn[i-1]</code> 第 i 个版本）；<code>_3</code> cdq（按 r 排序后 cdq，合并时从右往左扫左半、按 l 递减连边）。最后统一跑 tarjan 判同一个值的两个字面量是否同属一个 SCC。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>// 每个值 x 的四次出现 a&lt;b&lt;c&lt;d，四种切法各成一个 group
+group[++cntp] = { a, c, x };        // 交错型：a,c 进 0
+group[++cntp] = { b, d, x };
+group[++cntp] = { a, b, x + v };    // 嵌套型：a,b 进 0
+group[++cntp] = { c, d, x + v };
+
+void buildGraph() {                 // 树状数组版：按 r 升序，l 翻转成前缀
     sort(group + 1, group + cntp + 1, GroupCmp);
     cntt = v &lt;&lt; 1;
     for (int i = 1; i &lt;= cntp; i++) {
         int l = group[i].l, p = n - l + 1, x = group[i].x;
-        xToRange(x, p);
-        rangeToX(p, other(x));
-        addIn(p, other(x));
+        xToRange(x, p);              // 当前字面量 → 已扫过且 l' ≥ l 的反面
+        rangeToX(p, other(x));       // 已扫过的那些 → 当前的反面
+        addIn(p, other(x));          // 再把自己挂进结构，供后面用
         addOut(p, x);
     }
-}</code></pre>
-<p><strong>答案还原</strong>：<code>belong[x] &lt; belong[x+v]</code> 取 <code>(a,c)+(b,d)</code>：输出 <code>ans[a]=0, ans[b]=0, ans[c]=1, ans[d]=1</code>；否则 <code>0,1,0,1</code>。最后按位置顺序打印 n = 4v 个 0/1。</p>
-<p><strong>复杂度</strong>：O(v log v) 建图，tarjan 同阶。</p>
-<p><strong>易错点</strong>：<code>group</code> 一共 4v 个，别漏「同数四个位置的配对」；排序用左端点/右端点都要一致（作者按 <code>(l, r)</code> 升序）；输出是<strong>一整串</strong> 0/1，不是空格分隔。</p>
-<h3>八、递归改迭代：tarjan2</h3>
-<p>原 Java 每个 2-SAT 文件都写了 <code>tarjan1</code>（递归）和 <code>tarjan2</code>（迭代），<code>check()</code> 调 <code>tarjan2</code>——注释写「讲解 118 递归改迭代的技巧」。P9139 点数 1e7 级，递归必爆栈。</p>
-<p>C++ 版保留 <code>tarjan1</code>（加 <code>[[maybe_unused]]</code>），实际跑 <code>tarjan2</code>：用一个显式栈存 <code>(u, 状态, 边号)</code>，状态 -1 = 刚进点、0 = 子过程刚返回、1 = 一条边扫完。</p>
-<pre><code>void push(int u, int status, int e) { stacku[ss] = u; stacks[ss] = status; stacke[ss] = e; ss++; }
-void pop() { ss--; u = stacku[ss]; status = stacks[ss]; e = stacke[ss]; }
+}
+// 判完 SCC 后输出方案
+if (belong[x] &lt; belong[x + v]) { ans[a] = ans[b] = 0; ans[c] = ans[d] = 1; }
+else                          { ans[a] = ans[c] = 0; ans[b] = ans[d] = 1; }</code></pre>
+<p><strong>边界与易错</strong>：①<code>v</code> 是值的种类数，<code>n = 4v</code> 是位置数，两个变量别混（数组上界 <code>MAXV = 5e4+1</code>、<code>MAXN = 2e5+1</code>）；②每个值的 4 个 group 里，同一个字面量出现两次（<code>x</code> 两次、<code>x+v</code> 两次），这是正常的，两对区间；③<code>p = n - l + 1</code> 的翻转只对「后缀 → 前缀」有效，cdq 版就别翻，直接按 l 降序；④图规模：树状数组 / cdq 版上界 5e6 点、2e7 边，主席树版 1e7 点、5e7 边，开小了会越界写坏内存；⑤tarjan 递归深度可能到百万，必须用迭代版 <code>tarjan2</code>。</p>
+<p><strong>自测</strong>（本次已运行，三份实现输出一致，并与 2^(4v) 暴力对照 120 组无差异）：</p>
+<pre><code>输入 1：  1 / 1 1 1 1
+输出 1：  Yes
+          0011
 
-void tarjan2(int node) {
-    ss = 0; push(node, -1, -1);
-    while (ss &gt; 0) {
-        pop();
-        if (status == -1) { dfn[u] = low[u] = ++cntd; sta[++top] = u; e = head[u]; }
-        else {
-            int v = to[e];
-            if (status == 0) low[u] = min(low[u], low[v]);
-            if (status == 1 &amp;&amp; belong[v] == 0) low[u] = min(low[u], dfn[v]);
-            e = nxt[e];
-        }
-        if (e != 0) {
-            int v = to[e];
-            if (dfn[v] == 0) { push(u, 0, e); push(v, -1, -1); }
-            else push(u, 1, e);
-        } else {
-            if (dfn[u] == low[u]) {          // 弹栈染色
-                sccCnt++;
-                int p;
-                do { p = sta[top--]; belong[p] = sccCnt; } while (p != u);
-            }
-        }
-    }
-}</code></pre>
-<p>实测：本机 g++ 默认 2MB 栈，递归版在 P7477 n=2e4、P9139 v=5e3 就 <code>STATUS_STACK_OVERFLOW</code>（rc = -1073741571）；换迭代版全部正常出答案。</p>
-<h3>九、C++ 移植要点</h3>
-<ol><li><code>LinkedList/HashSet/HashMap</code> → <code>deque/unordered_set/unordered_map</code>；本集用不到，全是静态数组。</li><li><code>int[]</code> 按作者原样开全局静态数组（MAXT 到 1e7），<strong>不能放栈上</strong>。</li><li>Java 类方法 → 全局变量 + 自由函数；<code>this.</code> 去掉，重载保留（<code>rangeToX(l,r,x,w)</code> 与递归版同名不同参）。</li><li>原码没有 <code>&gt;&gt;&gt;</code> 运算，不涉及符号位补 1 的坑；<code>&gt;&gt; 1</code> 只用于正数。</li><li>递归深度：cdq 深 O(log n) 没问题；tarjan 改迭代（见第八节）。P9139 的 <code>buildGraph</code> 里没有递归。</li><li>图用链式前向星（<code>head/nxt/to/weight</code>，1-based），不用 <code>vector&lt;vector&lt;int&gt;&gt;</code>，省内存也快。</li><li>多测要 <code>clear()</code>：数组按 <code>cntt/cntg/cntd/top/sccCnt</code> 清，别整片 memset 1e7 个 int。</li><li>输出统一 <code>'\n'</code>，<code>ios::sync_with_stdio(false); cin.tie(nullptr);</code>。</li></ol>
-<h3>十、正确性验证</h3>
-<p><code>tests.cpp</code>（<code>-std=c++17 -O2 -Wall</code> 0 warning）。它按裸文件名 <code>Code05_xxx.exe</code> 之类调 solver，所以<strong>必须在 exe 同目录下跑</strong>，否则每个用例都报 FAIL（<code>fail=1522</code> 那种，不是代码错）。</p>
-<ul><li><strong>手写样例</strong>：P7477 <code>n=1</code> → <code>0</code>；<code>{3,3}</code> + 关系 (1,2) → <code>0</code>；<code>{1,1,1}</code> + 三角关系 → <code>-1</code>；<code>{1,1,1}</code> + 链关系 → <code>1</code>。P9139 <code>1 1 1 1</code> → <code>Yes</code> + <code>0011</code>；<code>1 2 1 2 2 1 2 1</code> → <code>Yes</code> + <code>00101011</code>。</li><li><strong>随机对拍</strong>：P7477 2^n 枚举 300 组 × 3 版本；P9139 2^(4v) 枚举 200 组 × 3 版本，全部一致。</li><li><strong>Code01~04</strong>：原 java 自带随机对拍 main 直接跑，各约 5 / 5 / 9 / 3 秒，输出无「出错了!」。</li><li><strong>汇总</strong>：<code>tests.exe --all</code> → <code>pass = 1528, fail = 0</code>，约 76 秒。</li><li><strong>规模</strong>（迭代版 tarjan，均 rc=0）：P7477 n=2e4 随机数据 → <code>-1</code>（0.3~1.7 秒），单调权值可达数据 → <code>0</code>；P9139 v=3000（12000 位）有序四份 → <code>Yes</code>，0/1 各 6000、两子序列相等；v=5000（20000 位）随机 → <code>No</code>。</li></ul>
-<h3>本集小结</h3>
-<p>区间连边不要一条条建：树状数组管前缀、主席树管任意区间、cdq 管「偏序点对」，都是造 O(log) 个辅助点把边压下来；条件是「同集合/不同集合」就套 2-SAT；点数上 1e7 时，递归 tarjan 必须改成显式栈的 <code>tarjan2</code>。</p>
+输入 2：  2 / 1 1 2 2 1 1 2 2
+输出 2：  Yes
+          00001111
+
+输入 3：  2 / 1 2 2 1 2 1 1 2
+输出 3：  No</code></pre>
+<p>输入 1 只能「两个 1 进 0、两个 1 进 1」；输入 3 是本次跑出来的反例，用来确认程序真的会判 <code>No</code>，而不是永远输出 Yes。</p>
+<p><strong>复杂度</strong>：group 数 4n，建图 O(n log n)（树状数组/主席树）或 O(n log n)（cdq），SCC O(n log n)；空间 O(n log n)。</p>
+<hr>
+<h3>tarjan 为什么全部写成迭代版</h3>
+<p>Code05/Code06 的辅助点能到百万级，<code>tarjan</code> 的递归深度最坏等于点数，Windows 默认 1MB 栈直接爆。所以两份实现里的强连通分量都是手写栈：</p>
+<p><code>push(u, status, e)</code> 把「当前点是 u、走到哪一步 status、下一条边 e」压进三个平行数组，<code>pop()</code> 再写回全局的 <code>u/status/e</code>；<code>status == -1</code> 表示刚进点（打 dfn、low、入栈），<code>status == 1</code> 表示从某条边回溯回来（更新 low）。这样栈空间是显式数组，跟递归深度脱钩——代价是状态机得自己写对，<code>status</code> 的取值和 <code>e</code> 的推进顺序不能错。</p>
+<p>Code05/Code06 的六份实现里 <code>tarjan2</code> 就是这么来的（<code>tarjan1</code> 是递归版，只留作对照，别用）。</p>
+<h3>Java 与 C++ 的差异（只列会影响写错的）</h3>
+<table><thead><tr><th>点</th><th>说明</th></tr></thead><tbody><tr><td>辅助点规模</td><td>树状数组版 O((n+操作) log v)、cdq 版每层都造新点，<code>MAXT</code> 按 log 因子估；Java 里 <code>int[]</code> 数组开 5e6 已接近上限，C++ 全局数组更省</td></tr><tr><td>距离与权值</td><td>边权可到 1e9、20 轮叠加会超 int，<code>dist</code> 与 <code>d + w</code> 一律 <code>long long</code>；<code>INF</code> 用 <code>1000000001</code> 时要注意别溢出</td></tr><tr><td>递归</td><td>Java 栈也有限，<code>tarjan</code> 必须写成迭代；<code>cdq</code> 深度 O(log n) 可以递归</td></tr><tr><td>输入</td><td>两题都是单组数据，<code>cin &gt;&gt; </code> 配 <code>ios::sync_with_stdio(false)</code> 够；n=5e4、4n 个位置读入不要用 <code>getline</code></td></tr><tr><td>取模</td><td>本集没有取模，别把 199 的 <code>+MOD</code> 习惯带过来</td></tr></tbody></table>
+<details>
+<summary>编译、自测与验证记录（点开）</summary>
+<ul><li>编译：<code>cpp/class198</code> 下 11 个 cpp（Code01~04 各 1、Code05 三份、Code06 三份、tests.cpp）全部用</li></ul>
+<p>  <code>g++ -std=c++17 -O2 -Wall &quot;-Wl,--stack,268435456&quot;</code> 通过，0 error、0 warning。</p>
+<ul><li>tests.cpp：<code>t198tests.exe --all</code> 实际输出</li></ul>
+<p>  ```</p>
+<p>  Code01..04 自带对拍跑完</p>
+<p>  pass = 1528, fail = 0</p>
+<p>  all pass</p>
+<p>  ```</p>
+<p>  说明 Code01~04 的「优化建图 dijkstra vs 暴力建图 dijkstra」在 20 轮 × 全点对下没有出现分歧。</p>
+<ul><li>Code05（P7477）实跑手样例，三份实现一致：</li></ul>
+<p>  ```</p>
+<p>  case1: v1=0  v2=0  v3=0      （3 1 / 1 2 3 / 1 3）</p>
+<p>  case2: v1=1  v2=1  v3=1      （4 2 / 5 5 5 5 / 1 2 / 3 4）</p>
+<p>  case3: v1=0  v2=0  v3=0      （2 1 / 7 7 / 1 2）</p>
+<p>  case4: v1=11 v2=11 v3=11     （5 2 / 10 20 30 40 50 / 1 5 / 2 4）</p>
+<p>  case5: v1=2  v2=2  v3=2      （6 3 / 5 3 8 1 9 2 / 1 6 / 2 5 / 3 4）</p>
+<p>  ```</p>
+<ul><li>Code06（P9139）实跑手样例，三份实现一致：</li></ul>
+<p>  ```</p>
+<p>  case1: Yes/0011        （1 / 1 1 1 1）</p>
+<p>  case2: Yes/00001111    （2 / 1 1 2 2 1 1 2 2）</p>
+<p>  case3: Yes/00001111    （2 / 1 2 1 2 1 2 1 2）</p>
+<p>  case4: No              （2 / 1 2 2 1 2 1 1 2）</p>
+<p>  ```</p>
+<ul><li>随机对拍（<code>tmpdir/brute198.py</code>，Python 暴力，不进 cpp/）：</li></ul>
+<p>  P7477 暴力按题面枚举每个位置进 a / 进 b / 两个都进（3^n），对 k 从 0 递增试；</p>
+<p>  P9139 暴力枚举 2^(4v) 种划分判两个子序列是否相等。</p>
+<p>  各 120 组随机小数据，三份实现全对，输出 <code>p7477 rounds done, bad = 0</code> / <code>p9139 rounds done, bad = 0</code>。</p>
+<ul><li>待核实：Code02 的 <code>MAXT</code> 按 n=100、v=200 的对拍上限取 10001，若是原题更大数据需下调 log 因子重估（课程示例数据，不影响对拍结论）。</li></ul>
+</details>
 </div></div></body></html>

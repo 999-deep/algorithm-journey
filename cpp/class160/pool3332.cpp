@@ -1,4 +1,4 @@
-// 节点池实测：P3332（Code02_QueryKthMaximum1.cpp）用掉多少线段树节点
+﻿// 节点池实测：P3332（Code02_QueryKthMaximum1.cpp）用掉多少线段树节点
 // 用法：pool3332.exe <n> <m>
 // 数据：50% 区间加、50% 区间第 k 大，区间和 k 都随机合法（贴近真实数据）
 //

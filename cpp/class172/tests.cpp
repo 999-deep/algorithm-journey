@@ -1,4 +1,4 @@
-// tests.cpp —— class172 分块专题：暴力对拍 + 大数据生成
+﻿// tests.cpp —— class172 分块专题：暴力对拍 + 大数据生成
 // 编译（在 cpp/class172 目录下）：
 //   g++ -std=c++17 -O2 -Wall -Wextra tests.cpp -o tests.exe
 // 用法：

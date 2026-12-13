@@ -1,4 +1,4 @@
-// ============================================================
+﻿// ============================================================
 // 第 198 集【挺难】树状数组 / 主席树 / cdq 分治优化建图
 // 小题：Code02_Persistent_Segment_Tree_Optimization —— 主席树优化建图（对数器验证）
 // 原文件  ：src/class198/Code02_Persistent_Segment_Tree_Optimization_cpp.java

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>103【扩展】 Manacher算法、扩展KMP</title><style>:root{--bg:#fff;--fg:#1f2329;--mut:#8a939f;--line:#e4e7ec;--acc:#2f5bea}
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>103【扩展】Manacher算法、扩展KMP</title><style>:root{--bg:#fff;--fg:#1f2329;--mut:#8a939f;--line:#e4e7ec;--acc:#2f5bea}
 *{box-sizing:border-box}
 body{margin:0;background:#f6f7f9;color:var(--fg);font:15px/1.8 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
 .w{max-width:880px;margin:0 auto;background:var(--bg);padding:30px 34px 70px;min-height:100vh}
@@ -24,124 +24,94 @@ th{background:#f8fafc}
 hr{border:0;border-top:1px solid var(--line);margin:20px 0}
 a{color:var(--acc)}
 </style></head><body><div class="w"><nav><a href="../路线.html#l103">← 学习路线</a> <a href="class102.html">← 上一集</a> <a href="class104.html">下一集 →</a></nav><div class="content">
-<h2>103【扩展】 Manacher算法、扩展KMP</h2>
+<h2>103【扩展】Manacher算法、扩展KMP</h2>
+<blockquote><p>视频：<a href="https://www.bilibili.com/video/BV1YH4y1h7MU">算法讲解103（B站 · 左程云）</a></p></blockquote>
 <blockquote><p><strong>适用范围</strong>：B · 蓝桥 A 组省赛·国赛 / 研究生组 — 快速幂、逆元容斥、KMP、AC 自动机、Manacher、字符串哈希，蓝桥 A 组国赛和研究生组常见</p></blockquote>
-<blockquote><p>对应视频：左程云《算法通关》第 103 集（Manacher 算法、扩展 KMP）</p><p>原始 Java 源码：<code>src/class103/</code>（3 个文件）</p><p>课件：<code>算法讲解103【扩展】 Manacher算法、扩展KMP.pptx</code></p><p>前置：无（课件明说「前置知识：无」）</p><p>后续：104 集用回文半径数组做 Manacher 相关题目；105 集讲字符串哈希，是子串比对的另一件利器</p><p>本篇是讲解笔记，<strong>每个题目都有独立的 C++ 文件</strong>，见下面的索引表。</p></blockquote>
-<h3>文件索引</h3>
-<table><thead><tr><th>题目</th><th>平台 / 题号</th><th>C++ 文件</th><th>输入输出</th></tr></thead><tbody><tr><td>题目 1：Manacher 算法模版（最长回文子串长度）</td><td>洛谷 <a href="https://www.luogu.com.cn/problem/P3805">P3805</a></td><td><a href="../source.html?file=cpp/class103/Code01_Manacher.cpp">Code01_Manacher.cpp</a></td><td>ACM，一行字符串，输出最长回文子串长度</td></tr><tr><td>题目 2：扩展 KMP 模版（z 数组 + e 数组的异或权值）</td><td>洛谷 <a href="https://www.luogu.com.cn/problem/P5410">P5410</a></td><td><a href="../source.html?file=cpp/class103/Code02_ExpandKMP.cpp">Code02_ExpandKMP.cpp</a></td><td>ACM，两行 <code>a</code>、<code>b</code>，输出两行权值</td></tr><tr><td>题目 3：将单词恢复初始状态所需的最短时间 II</td><td>力扣 <a href="https://leetcode.cn/problems/minimum-time-to-revert-word-to-initial-state-ii/">3031</a></td><td><a href="../source.html?file=cpp/class103/Code03_MinimumTimeToInitialStateII.cpp">Code03_MinimumTimeToInitialStateII.cpp</a></td><td>LeetCode 方法；C++ 补了手测 main（读 <code>word</code>、<code>k</code>）</td></tr></tbody></table>
-<p>对拍与边界测试单独放在 <a href="../source.html?file=cpp/class103/tests.cpp">tests.cpp</a>，用 <code>#define NO_MAIN</code> 把各文件的 <code>main</code> 屏蔽掉再逐个 include。</p>
-<h3>编译</h3>
-<pre><code># 单题
-g++ -std=c++17 -O2 -Wall Code01_Manacher.cpp -o Code01
-# 全部对拍（3 个实现 + 独立暴力，跑完打印 all pass）
-g++ -std=c++17 -O2 -Wall tests.cpp -o tests &amp;&amp; ./tests</code></pre>
+<p><strong>本集解决什么</strong>：两个线性字符串算法。Manacher 求「以每个位置为中心的最长回文半径」，顺手拿到整串的最长回文子串；扩展 KMP（Z 算法）求 <code>z[i]</code>（<code>b</code> 的 <code>i</code> 号后缀与 <code>b</code> 的最长公共前缀）和 <code>e[i]</code>（<code>a</code> 的 <code>i</code> 号后缀与 <code>b</code> 的最长公共前缀）。两者是<strong>同一个套路</strong>的两个实例：维护一个最靠右的已知匹配区间，区间内直接抄答案，区间外才暴力扩，所以都是 O(n)。</p>
+<p><strong>先学什么</strong>：课件第 1 页原话是「<strong>前置知识：无</strong>」。真正要带进来的是 KMP 的直觉——"已经匹配上的那一段可以复用"；没学过 <a href="../notes/class100.html">100 KMP 算法原理和代码详解</a> 也能看懂本集，因为 Manacher 的复用是几何对称、Z 函数的复用是前缀传递，都不需要 next 数组。本集之后，<a href="../notes/class104.html">104 Manacher 算法相关题目</a> 会高频用回文半径数组，<a href="../notes/class105.html">105 字符串哈希</a> 是子串比对另一条路（课件也这么预告）。</p>
+<h3>题目目录</h3>
+<ul><li><a href="#p1">一、Code01：Manacher 模版（洛谷 P3805）</a></li><li><a href="#p2">二、Code02：扩展 KMP / Z 函数模版（洛谷 P5410）</a></li><li><a href="#p3">三、Code03：将单词恢复初始状态所需的最短时间 II（力扣 3031）</a></li><li><a href="#java-与-c-的差异">Java 与 C++ 的差异</a></li></ul>
+<p><strong>文件</strong>：<a href="../cpp/class103/Code01_Manacher.cpp">Code01_Manacher.cpp</a> · <a href="../cpp/class103/Code02_ExpandKMP.cpp">Code02_ExpandKMP.cpp</a> · <a href="../cpp/class103/Code03_MinimumTimeToInitialStateII.cpp">Code03_MinimumTimeToInitialStateII.cpp</a> · 对拍 <a href="../cpp/class103/tests.cpp">tests.cpp</a>（<code>#define NO_MAIN</code> 后逐个 include）</p>
 <hr>
-<h3>0. 本集定位：Manacher 的价值不在「最长回文」</h3>
-<p>课件第 2 页先把话说清楚：<strong>求解「最长回文子串长度」只是 Manacher 最微不足道的应用，真正值钱的是回文半径数组 <code>p</code></strong>，104 集会非常高频地用它（回文划分、回文串计数一类的题）。所以本集的目标不是背一个「求最长回文」的模版，而是把 <code>p</code> 数组的产生过程吃透。</p>
-<p>扩展 KMP（Z 算法）与 Manacher 是同一套思想的两个实例：<strong>利用一段已经算出来的、最靠右的匹配区间，把当前位置的答案先「抄」过来一截，再从边界外继续暴力扩</strong>。课件原话是「如果理解了 Manacher 算法，理解扩展 KMP 是非常容易的」。代码也确实高度同构：都有 <code>c</code>（中心）、<code>r</code>（最右边界）、都有一个 <code>min(...)</code> 定初值，剩下的交给 <code>while</code>。</p>
-<p>两条主线：</p>
-<pre><code>Manacher : 回文串的对称性   -&gt; p[i] 用 p[2c-i] 抄
-扩展 KMP : 前缀匹配的传递性 -&gt; z[i] 用 z[i-c] 抄</code></pre>
-<p>第 3 题是 Z 函数的一个直接应用，本质是问「哪些后缀等于同长度的前缀」，也就是 <code>z[i] == n - i</code>。</p>
+<span id="problem-code01_manacher" aria-hidden="true"></span><h3 id="p1">一、Code01：Manacher 模版（洛谷 P3805）</h3>
+<p>给定只含小写字母的串 <code>s</code>（<code>|s| ≤ 1.1e7</code>），输出最长回文子串的长度。</p>
+<p><strong>关键观察</strong>：奇回文和偶回文本来是两套中心（字符 / 空隙），统一的办法是插分隔符，把 <code>abc</code> 加工成 <code>#a#b#c#</code>。加工串长度 <code>n = 2m+1</code>，<strong>所有</strong>回文都变成奇数长度，中心落在某个位置上，于是只写一套循环。加工串里以 <code>i</code> 为中心的回文半径记 <code>p[i]</code>（含中心本身），它和原串里那个回文的长度差一个：<strong>原串长度 = p[i] - 1</strong>。原因很简单——加工串每两个真字符之间必有一个 <code>#</code>，半径每多 1，原串只多 1 个真字符。</p>
+<p><strong>关键一步</strong>：维护 <code>c</code>（当前最靠右回文的中心）和 <code>r</code>（那个回文右边界<strong>开区间</strong>），于是：</p>
+<pre><code>len = r &gt; i ? min(p[2 * c - i], r - i) : 1;   // 界内先抄，界外从 1 开始
+while (i + len &lt; n &amp;&amp; i - len &gt;= 0 &amp;&amp; ss[i + len] == ss[i - len]) len++;
+if (i + len &gt; r) { r = i + len; c = i; }
+p[i] = len;</code></pre>
+<p>两个 <code>min</code> 项缺一不可：<code>p[2c-i]</code> 是 <code>i</code> 关于 <code>c</code> 的镜像点已经算好的半径（对称性给的下界），<code>r-i</code> 是"镜像那段可能伸出了当前右边界、伸出去的部分没有任何信息"（只能保证到 <code>r</code>）。取小值之后，后面的 <code>while</code> 一律从边界外继续暴力扩，<strong>这正是全程 O(n) 的来源</strong>：<code>r</code> 只增不减，<code>while</code> 里成功比较的总次数不超过 <code>2n</code>。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li><code>r</code> 是<strong>开区间</strong>右端（<code>r = i + len</code>，不是 <code>i + len - 1</code>），所以抄的幅度是 <code>r - i</code> 而不是 <code>r - i + 1</code>。写错一格答案会偶尔偏大，很难 debug。</li><li>返回值是 <code>max(p) - 1</code>，不是 <code>max(p)</code>；<code>p</code> 是"含中心的半径"，不是"直径"。</li><li>两套数组要开 <code>2m+1</code>：<code>ss[MAXN &lt;&lt; 1]</code>、<code>p[MAXN &lt;&lt; 1]</code>，<code>MAXN</code> 按原串长度 +1 给。</li><li><code>while</code> 的两个越界条件顺序无所谓，但必须都有；漏掉 <code>i - len &gt;= 0</code> 会在左边界外读野内存。</li><li>空串 / 单字符：<code>n = 1</code> 时 <code>p = [1]</code>，返回 <code>1-1 = 0</code>，符合"最长回文长度 0"；单字符返回 1。</li><li>加工串必须真的写出来（这里用 <code>ss</code> 数组），不要试图在原串上原地双指针——<code>#</code> 的占位让下标计算复杂十倍。</li></ul>
+<p><strong>自测</strong>：</p>
+<pre><code>babad   -&gt; 3      奇回文中心在 b(ab)a，抓&quot;只处理奇数中心&quot;的错
+abba    -&gt; 4      偶回文，抓&quot;忘了插 # 、偶回文只能数到 3&quot;的错
+aaaa    -&gt; 4      全等串，抓 r 更新写错导致的提前截断</code></pre>
+<p>本次三个都跑过，输出 <code>3 / 4 / 4</code>（另测 <code>abacaba -&gt; 7</code>）。</p>
+<p><strong>复杂度</strong>：加工 O(n)，主循环均摊 O(n)（<code>r</code> 单调），空间 O(n) 两个数组。<code>|s| = 1.1e7</code> 时 <code>ss</code>（2200 万字节）+ <code>p</code>（2200 万个 int）约 110 MB，放静态区（BSS）而不是函数栈。</p>
 <hr>
-<h3 id="problem-code01_manacher">1. 题目 1：Manacher 算法模版</h3>
-<p><strong>题意</strong>：给定字符串 <code>s</code>（P3805 中 <code>|s| &lt;= 1.1e7</code>，只含小写字母），输出最长回文子串的长度。</p>
-<h4>1.1 从暴力开始</h4>
-<p>回文串按中心分两类：奇数长度以某个字符为中心，偶数长度以「两个字符之间的空隙」为中心。暴力就是枚举所有中心，向两边扩：</p>
-<pre><code>for 每个中心 c:
-    l = r = c（或 r = c+1）
-    while l &gt;= 0 &amp;&amp; r &lt; n &amp;&amp; s[l] == s[r]: l--, r++
-    长度 = r - l - 1，更新答案</code></pre>
-<p>中心有 <code>2n-1</code> 个，每个中心最坏扩 <code>O(n)</code>，总 <code>O(n^2)</code>。<code>n = 1.1e7</code> 时必死。</p>
-<h4>1.2 第一步改造：扩展串，把奇偶统一</h4>
-<p>在每两个字符之间、以及首尾，插入一个原串里绝不会出现的字符（代码里用 <code>'#'</code>）：</p>
-<pre><code>s   = a b a c a b a
-ss  = # a # b # a # c # a # b # a #</code></pre>
-<p>课件第 3 页的要点 2：<strong>这样任何回文在 <code>ss</code> 里都变成奇数长度、都以某个字符为中心</strong>，奇偶两种情况就合并成了一种。扩展字符可以随便设（<code>'#'</code>、<code>'$'</code>、<code>'|'</code> 都行），只要不和原字符集冲突，<strong>不会影响计算结果</strong>。</p>
-<p>课件要点 3、4 是两个必须记牢的换算（原串下标从 0 开始，<code>ss</code> 长度 <code>n = 2m+1</code>）：</p>
-<ul><li>真实回文长度 <code>= p[i] - 1</code>。<code>p[i]</code> 是以 <code>i</code> 为中心、在 <code>ss</code> 上的回文半径（含中心那个字符），<code>ss</code> 里长度是 <code>2p[i]-1</code>，其中一半是 <code>#</code>，原串长度就是 <code>p[i]-1</code>。</li><li>真实回文串的终止位置 <code>= (i + p[i] - 1) / 2</code>，即「扩展串回文右端点下标 / 2」向下取整。</li></ul>
-<p>所以 <code>manacher</code> 最后返回的是 <code>max(p) - 1</code>，而不是 <code>max(p)</code>。</p>
-<h4>1.3 第二步改造：回文半径数组 <code>p</code>、最右边界 <code>r</code>、中心 <code>c</code></h4>
-<p><strong>状态定义</strong>：</p>
-<ul><li><code>p[i]</code>：以 <code>i</code> 为中心的回文半径（<code>ss[i-p[i]+1 .. i+p[i]-1]</code> 是回文，半径含中心）。</li><li><code>r</code>：目前为止所有回文中心能覆盖到的最右位置（<strong>开区间右端点</strong>，代码里 <code>r = i + len</code>，<code>ss[r]</code> 已经不保证在回文内）。</li><li><code>c</code>：取得这个 <code>r</code> 的那个回文中心，<code>r = c + p[c]</code>。</li></ul>
-<p><strong>关键性质</strong>：若 <code>i &lt; r</code>，则 <code>i</code> 关于 <code>c</code> 的对称点 <code>j = 2c - i</code> 一定落在 <code>[c-p[c]+1, r-1]</code> 内（因为 <code>i</code> 在大回文里，对称点也在），而大回文 <code>[c-p[c]+1, c+p[c]-1]</code> 左右对称，所以 <strong><code>i</code> 处的回文至少能「照抄」<code>j</code> 处的一部分</strong>。</p>
-<h4>1.4 四种情况（课件第 3 页要点 6）</h4>
-<p>设 <code>j = 2c - i</code>，<code>lim = r - i</code>（<code>i</code> 到大回文右边界的距离）。</p>
-<table><thead><tr><th>情况</th><th>条件</th><th>处理</th></tr></thead><tbody><tr><td>a</td><td><code>i &gt;= r</code>（没被覆盖）</td><td>无从抄起，<code>p[i]</code> 从 1 开始直接扩</td></tr><tr><td>b</td><td><code>i &lt; r</code> 且 <code>p[j] &lt; lim</code></td><td>对称点整个回文都在大回文内 → <code>p[i] = p[j]</code>，<strong>不用扩</strong></td></tr><tr><td>c</td><td><code>i &lt; r</code> 且 <code>p[j] &gt; lim</code></td><td>对称点回文超出大回文 → 只能确定 <code>p[i] = lim</code>，边界外必须停</td></tr><tr><td>d</td><td><code>i &lt; r</code> 且 <code>p[j] == lim</code></td><td>先确定 <code>p[i] &gt;= lim</code>，然后从 <code>r</code> 之外继续扩</td></tr></tbody></table>
-<p>情况 b、c 是「已经确定答案」，d 是「确定一截再扩」，a 是「完全靠自己扩」。</p>
-<p><strong>代码的巧妙之处</strong>（课件要点 8：<code>while</code> 兼顾四种情况，代码里不写四个分支）：</p>
-<pre><code>len = r &gt; i ? min(p[2 * c - i], r - i) : 1;
-while (i + len &lt; n &amp;&amp; i - len &gt;= 0 &amp;&amp; ss[i + len] == ss[i - len]) len++;</code></pre>
-<ul><li><code>i &gt;= r</code> 时 <code>len = 1</code>，等价于情况 a。</li><li><code>i &lt; r</code> 时 <code>len = min(p[j], lim)</code>：</li></ul>
-<p>  - b 里 <code>p[j] &lt; lim</code>，取到 <code>p[j]</code>，下一次比较必然失配（否则 <code>p[j]</code> 还能更长，矛盾），<code>while</code> 一次都不进，白拿；</p>
-<p>  - c 里 <code>p[j] &gt; lim</code>，取到 <code>lim</code>，下一次比较落在 <code>r</code> 外且必然失配（否则大回文能更长，矛盾），白拿；</p>
-<p>  - d 里两者相等，取到 <code>lim</code>，<code>while</code> 从 <code>r</code> 之外继续扩。</p>
-<p>所以<strong>四合一</strong>：那个 <code>while</code> 在 b、c 里一次都不执行，只在 a、d 里真正干活。</p>
-<h4>1.5 复杂度：为什么是 O(n)</h4>
-<p><code>while</code> 里每成功一次，<code>len</code> 加一，于是 <code>i + len</code>（新的 <code>r</code>）就变大。<code>r</code> 只增不减，上界是 <code>n</code>，所以所有 <code>while</code> 的成功次数加起来不超过 <code>n</code>。每次失败比较每个 <code>i</code> 至多一次，也是 <code>O(n)</code>。总计 <strong>时间 <code>O(n)</code>，空间 <code>O(n)</code></strong>（<code>ss</code> 和 <code>p</code> 各 <code>2m+1</code>）。</p>
-<h4>1.6 C++ 移植要点</h4>
-<ul><li>原 Java 的 <code>char[] ss = new char[MAXN &lt;&lt; 1]</code>、<code>int[] p</code> 是堆数组；C++ 用类内 <code>inline static</code> 数组（C++17），落在 BSS 段。<code>MAXN = 11000001</code> 时 <code>ss</code> 约 22MB、<code>p</code> 约 88MB，<strong>合计 110MB</strong>，洛谷 512MB 限制内没问题。</li><li>原方法里有个局部变量叫 <code>max</code>，和 <code>std::max</code> 同名。C++ 里必须写 <code>std::max(max, len)</code>，不能写裸 <code>max(...)</code>，否则会被局部变量遮蔽而编译失败。</li><li><code>str.toCharArray()</code> → 直接传 <code>const string&amp;</code>，<code>a.size()</code> 转 <code>int</code>（<code>-Wall</code> 下 <code>int</code> 和 <code>size_t</code> 比较会告警）。</li><li>读入：原 java 用 <code>readLine()</code>。C++ 用 <code>cin &gt;&gt; str</code> 等价（串内无空格），还顺带避开 Windows 行尾 <code>\r</code> 的坑。</li><li><code>main</code> 用 <code>#ifndef NO_MAIN</code> 包住，<code>tests.cpp</code> 里 <code>#define NO_MAIN</code> 后 include 本文件。</li></ul>
-<h4>1.7 正确性验证</h4>
-<p>见 <a href="../source.html?file=cpp/class103/tests.cpp">tests.cpp</a>：</p>
-<ul><li>已知样例 <code>a / aa / ab / babad / cbbd / abacaba / abcd / aaaa / abab / ababa</code> 逐个核对。</li><li>600 个随机小串（长度 ≤ 60，字母表 3 个字符）+ 150 个稍长串（长度 ≤ 300，字母表 2 个）与 <code>O(n^2)</code> 中心扩展暴力逐一对拍。</li><li>大边界：<code>1e6</code> 个 <code>'a'</code> → <code>1000000</code>；<code>a^5e5 + 'b' + a^5e5</code> → <code>1000001</code>；<code>(ab)^5e5</code> → <code>999999</code>（因为 <code>ababa</code> 本身是回文，最长就是去掉末尾一个字符），并用 <code>(ab)^500</code> 与暴力交叉验证；<code>1.1e7</code> 个 <code>'a'</code>（P3805 上限）→ <code>11000000</code>，实测总耗时约 11 秒（含 <code>tests</code> 里全部其他用例）。</li><li><code>main</code> 的输入输出用 <code>cin/cout</code> 重定向实测，<code>babad</code> 输出 <code>3</code>。</li></ul>
+<span id="problem-code02_expandkmp" aria-hidden="true"></span><h3 id="p2">二、Code02：扩展 KMP / Z 函数模版（洛谷 P5410）</h3>
+<p>给定两个串 <code>a</code>、<code>b</code>，求</p>
+<ul><li><code>z[i] = LCP(b, b[i..])</code>，<code>i = 0..m-1</code>；</li><li><code>e[i] = LCP(b, a[i..])</code>（即 <code>a</code> 的 <code>i</code> 号后缀与 <code>b</code> 的最长公共前缀），<code>i = 0..n-1</code>。</li></ul>
+<p>输出两个数组的"权值"：<code>XOR_{i} (i+1) * (x[i] + 1)</code>，<code>i</code> 从 0 开始（所以 <code>i+1</code> 就是 1-based 下标）。</p>
+<p><strong>关键观察</strong>：Z 函数和 Manacher 是同一张图。Manacher 维护"最靠右的回文"，Z 函数维护"最靠右的、从 <code>b[0]</code> 起匹配上的段"。落到下标上，就是 <code>c</code>（这段的起点）和 <code>r</code>（开区间右端）。当 <code>i &lt; r</code> 时，<code>b[i..r)</code> 等于 <code>b[i-c..r-c)</code>，而后者正是 <code>b</code> 的一个前缀匹配，长度由 <code>z[i-c]</code> 给出——所以 <code>z[i] ≥ min(z[i-c], r-i)</code>，界内先抄，界外暴力扩。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>z[0] = n;                                  // 只对 z 数组有这一句
+len = r &gt; i ? min(r - i, z[i - c]) : 0;    // 注意初值是 0，不是 1
+while (i + len &lt; n &amp;&amp; s[i + len] == s[len]) len++;
+if (i + len &gt; r) { r = i + len; c = i; }
+z[i] = len;</code></pre>
+<p><code>eArray</code> 和 <code>zArray</code> 只差两处：比较的是两个<strong>不同</strong>的串（<code>a[i+len]</code> vs <code>b[len]</code>），以及多一个 <code>len &lt; m</code> 的截断（<code>b</code> 比 <code>a</code> 短时 <code>e[i]</code> 不可能超过 <code>m</code>）。因为 <code>e</code> 的模板永远是 <code>b</code>，所以它复用的正是 <code>z</code> 表——<strong>先算 <code>z</code>，再用 <code>z</code> 算 <code>e</code>，这就是"扩展 KMP"名字的来源</strong>。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li><code>z[0]</code> 必须手动置 <code>n</code>。不置的话 <code>i = 0</code> 进循环，<code>r &gt; i</code> 为假，<code>while</code> 从 0 开始，会拿自己和自己比、得 <code>n</code> 没错，但 <code>c</code>/<code>r</code> 的初值（1, 1）和后续 <code>z[i-c]</code> 的下标会错位。</li><li><code>len</code> 的初值是 <code>0</code> 不是 <code>1</code>（Manacher 用 1，因为半径至少含中心；这里 LCP 可以真为 0）。</li><li><code>eArray</code> 的 <code>while</code> 里 <code>len &lt; m</code> 不能漏，<code>a</code> 比 <code>b</code> 长时否则越界。</li><li><strong>权值必须 64 位</strong>：<code>(long long)(i+1) * (arr[i]+1)</code>，<code>i</code> 到 2e7、<code>arr[i]</code> 也到 2e7，乘起来 4e14，<code>int</code> 直接溢出（Java 原文也特意写了 <code>(long)</code>）。这是本题唯一"看着对、结果不对"的坑。</li><li>两个数组各开 <code>2e7+1</code>：<code>z</code>、<code>e</code> 共 160 MB，静态区。</li><li><code>z[0] = n</code> 会参与权值，别漏算也别多算一位。</li></ul>
+<p><strong>自测</strong>：</p>
+<pre><code>aaa
+aa
+-&gt; 7
+-&gt; 3</code></pre>
+<p><code>z = [2, 1]</code>，权值 <code>1*3 ^ 2*2 = 3 ^ 4 = 7</code>；<code>e = [2, 2, 1]</code>，权值 <code>1*3 ^ 2*3 ^ 3*2 = 3 ^ 6 ^ 6 = 3</code>。这是洛谷 P5410 的样例，本次跑出 <code>7 / 3</code>。再补一组 <code>a = &quot;ababab&quot;</code>, <code>b = &quot;ab&quot;</code> 时 <code>e = [2,0,2,0,2,0]</code>，可以抓"改了 <code>c</code> 却没改 <code>r</code>"的错。</p>
+<p><strong>复杂度</strong>：<code>zArray</code> O(m)，<code>eArray</code> O(n)，权值 O(n+m)；<code>r</code> 单调所以 <code>while</code> 均摊 O(1)。空间 O(n+m)。</p>
 <hr>
-<h3 id="problem-code02_expandkmp">2. 题目 2：扩展 KMP（Z 算法）模版</h3>
-<p><strong>题意</strong>：给定字符串 <code>a</code>、<code>b</code>（P5410 中 <code>|a|, |b| &lt;= 2e7</code>），求</p>
-<ul><li><code>z[i]</code>：<code>b</code> 与 <code>b[i..]</code> 的最长公共前缀长度（<code>z[0] = |b|</code>）；</li><li><code>e[i]</code>：<code>b</code> 与 <code>a[i..]</code> 的最长公共前缀长度，且不能超过 <code>|b|</code>。</li></ul>
-<p>然后按定义算权值：<code>i</code> 位置权值为 <code>(i+1) * (x[i] + 1)</code>（<code>i</code> 从 0 开始，所以是「第 i+1 个位置」），数组权值是所有位置权值的<strong>异或和</strong>。输出 <code>z</code> 的权值、<code>e</code> 的权值各一行。</p>
-<h4>2.1 暴力与它的浪费</h4>
-<p><code>z[i]</code> 暴力就是拿 <code>s[i..]</code> 和 <code>s[0..]</code> 逐位比，最坏 <code>O(n^2)</code>（比如全 <code>'a'</code>：每个 <code>i</code> 都要比到结尾）。但注意全 <code>'a'</code> 时 <code>z[i] = n-i</code>，相邻位置的答案之间有极强的关联——这正是可以「抄」的地方。</p>
-<h4>2.2 状态定义</h4>
-<ul><li><code>z[i]</code>：从 <code>i</code> 出发与整串前缀的最长公共前缀长度。</li><li><code>r</code>：目前所有出发点能匹配到的<strong>最右位置（开区间）</strong>，即已知 <code>a[c..r-1] == b[0..r-c-1]</code>。</li><li><code>c</code>：取得这个 <code>r</code> 的出发点。</li></ul>
-<p><strong>关键性质</strong>：<code>a[c..r-1]</code> 与 <code>b[0..r-c-1]</code> 完全相同。若 <code>i &lt; r</code>，则 <code>a[i..r-1]</code> 对应 <code>b[i-c .. r-c-1]</code>，所以「<code>a[i..]</code> 与 <code>b</code> 的最长公共前缀」至少在 <code>b[i-c..]</code> 与 <code>b</code> 的最长公共前缀（就是 <code>z[i-c]</code>）和剩余长度 <code>r-i</code> 之间取小。</p>
-<h4>2.3 四种情况与转移（课件第 5 页要点 2）</h4>
-<p>设 <code>lim = r - i</code>：</p>
-<table><thead><tr><th>情况</th><th>条件</th><th>处理</th></tr></thead><tbody><tr><td>a</td><td><code>i &gt;= r</code></td><td>从 0 开始暴力扩</td></tr><tr><td>b</td><td><code>i &lt; r</code> 且 <code>z[i-c] &lt; lim</code></td><td><code>z[i] = z[i-c]</code>，直接定</td></tr><tr><td>c</td><td><code>i &lt; r</code> 且 <code>z[i-c] &gt; lim</code></td><td><code>z[i] = lim</code>，直接定</td></tr><tr><td>d</td><td><code>i &lt; r</code> 且 <code>z[i-c] == lim</code></td><td>从 <code>lim</code> 起继续扩</td></tr></tbody></table>
-<p>代码同样四合一：</p>
-<pre><code>len = r &gt; i ? min(r - i, z[i - c]) : 0;
-while (i + len &lt; n &amp;&amp; s[i + len] == s[len]) len++;</code></pre>
-<p>注意这里初值是 <code>0</code> 而不是 <code>1</code>——因为比的是「后缀 vs 前缀」，<code>len</code> 表示已经匹配上的字符数，不是半径。</p>
-<h4>2.4 e 数组：把「文本」换成 a</h4>
-<p><code>zArray</code> 求的是 <code>b</code> 与自己的后缀；<code>eArray</code> 求的是 <code>b</code> 与 <code>a</code> 的后缀。结构完全一样，只有两处不同：</p>
-<pre><code>len = r &gt; i ? min(r - i, z[i - c]) : 0;   // 镜像仍然查 z（前缀是 b）
-while (i + len &lt; n &amp;&amp; len &lt; m &amp;&amp; a[i + len] == b[len]) len++;  // 多一个 len &lt; m 的截断</code></pre>
-<p>为什么镜像还查 <code>z</code>？因为「大匹配区间」的语义是 <code>a[c..r-1] == b[0..r-c-1]</code>，<code>a[i..r-1]</code> 对应的正是 <code>b[i-c .. r-c-1]</code>，它和 <code>b</code> 的最长公共前缀就是 <code>z[i-c]</code>。<code>len &lt; m</code> 不能省：<code>b</code> 只有 <code>m</code> 个字符，匹配长度天然被 <code>|b|</code> 截断（<code>tests.cpp</code> 专门用 <code>|a| = 1e6, |b| = 3e5</code> 的用例检查这个截断）。</p>
-<h4>2.5 复杂度</h4>
-<p>与 Manacher 同理：<code>r</code> 单调不减、上界 <code>n</code>，<code>while</code> 成功次数总和 <code>O(n)</code>；<code>eArray</code> 里 <code>r</code> 的上界是 <code>n</code>。所以 <strong><code>O(|a| + |b|)</code> 时间，<code>O(|a| + |b|)</code> 空间</strong>。</p>
-<h4>2.6 权值与溢出</h4>
-<p><code>eor</code> 的定义是 <code>ans ^= (i+1) * (x[i] + 1)</code>。<code>i+1</code> 最大 2e7，<code>x[i]+1</code> 最大 2e7，乘起来约 <code>4e14</code>，<strong>必须用 64 位</strong>。原 Java 写的是 <code>(long)(i + 1) * (arr[i] + 1)</code>，C++ 对应 <code>(long long)(i + 1) * (arr[i] + 1)</code>——强制转换只加在第一个因子上就够了（后面会自动提升），但<strong>不能两个 <code>int</code> 直接相乘</strong>，那是 <code>int</code> 溢出后再转 <code>long long</code>，结果错。</p>
-<h4>2.7 C++ 移植要点</h4>
-<ul><li><code>MAXN = 20000001</code>，两个 <code>int</code> 数组共约 <strong>160MB</strong>，BSS 段，注意别在栈上开。</li><li><code>eor(int[] arr, int n)</code> → <code>eor(const int* arr, int n)</code>，这样 <code>z</code>、<code>e</code> 都能传。</li><li>读入两行用两次 <code>cin &gt;&gt;</code>（原 java 是两次 <code>readLine</code>，题目串内无空格）。</li><li>输出用 <code>cout &lt;&lt; ... &lt;&lt; &quot;\n&quot;</code>；原 java 是 <code>PrintWriter.println</code>，不混用 <code>printf</code> 就不必操心刷新。</li></ul>
-<h4>2.8 正确性验证</h4>
-<ul><li><code>zArray</code>：500 个随机串（长度 ≤ 40）与 <code>O(n^2)</code> 暴力逐位对拍。</li><li><code>eArray</code>：500 组随机 <code>(a, b)</code>（<code>|a| &lt;= 40</code>，<code>|b| &lt;= 12</code>）与暴力逐位对拍，覆盖所有截断情况。</li><li><code>eor</code>：与「按定义循环异或」的独立实现比对。</li><li>解析解交叉验证：<code>b</code> 为 <code>2e6</code> 个 <code>'a'</code> 时 <code>z[i] = m-i</code>，<code>eor(z)</code> 与手算公式一致；<code>|a| = |b| = 2e6</code> 全 <code>'a'</code> 时 <code>e[i] = n-i</code>，一致；<code>|a| = 1e6, |b| = 3e5</code> 时 <code>e[i] = min(n-i, m)</code>，逐位一致。</li><li><code>main</code> 重定向实测：<code>a = &quot;aaa&quot;</code>、<code>b = &quot;aa&quot;</code> 输出 <code>7</code> 和 <code>3</code>（<code>z = [2,1]</code> → <code>1*3 ^ 2*2 = 7</code>；<code>e = [2,2,1]</code> → <code>3 ^ 6 ^ 6 = 3</code>）。</li></ul>
+<span id="problem-code03_minimumtimetoinitialstateii" aria-hidden="true"></span><h3 id="p3">三、Code03：将单词恢复初始状态所需的最短时间 II（力扣 3031）</h3>
+<p>每秒必须移走 <code>word</code> 的前 <code>k</code> 个字符、并在末尾补 <code>k</code> 个任意字符（补什么无所谓），问最少几秒后 <code>word</code> 能<strong>恢复初始状态</strong>，答案必须 > 0。<code>n ≤ 1e6</code>。</p>
+<p><strong>关键观察</strong>：第 <code>t</code> 秒之后，留在原位置上的是 <code>word[t*k .. n-1]</code>，前面 <code>t*k</code> 个字符是从别处补来的、可以随便填。所以"能恢复初始状态"等价于：**这段后缀本身就等于 <code>word</code> 的前 <code>n - t*k</code> 个字符**（后面缺的部分再补上同样的字符即可）。用 Z 函数一句话：<code>z[t*k] == n - t*k</code>，即"从 <code>t*k</code> 开始的整个后缀，正好是整串前缀"。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>zArray(word, n);
+for (int i = k; i &lt; n; i += k)          // i 从 k 开始，保证答案 &gt; 0
+    if (z[i] == n - i) return i / k;    // 第 i/k 秒就对上了
+return (n + k - 1) / k;                 // 一次都没对上，只能等整串被换光</code></pre>
+<p>注意 <code>z[i] == n - i</code>（等号），不是 <code>&gt;=</code>：<code>z[i]</code> 是 LCP，它对上了<strong>整个剩下的后缀</strong>才算恢复；后半句 <code>(n+k-1)/k</code> 是向上取整，因为 <code>n</code> 不一定是 <code>k</code> 的倍数。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>循环从 <code>i = k</code> 起，不能从 <code>i = 0</code> 起（<code>z[0] = n</code> 恒成立，会直接返回 0，违反"时间必须大于零"）。</li><li><code>k ≥ n</code>：循环体一次都不进，返回 <code>(n+k-1)/k = 1</code>，正确（一秒就把整串换掉了）。</li><li>周期串要能一秒命中：<code>aaaa</code> 配 <code>k = 2</code>，<code>z[2] = 2 == n-2</code> → 返回 1。</li><li><code>MAXN</code> 要 <code>1e6+1</code>——这是 LeetCode II 相对 I 加大数据量的地方，按 I 的 <code>1e5</code> 开就崩。</li><li>本题文件是 LeetCode 模式，提交时类名改 <code>Solution</code>、删掉 <code>main</code>；本地手测 <code>main</code> 用 <code>#ifndef NO_MAIN</code> 包住即可。</li></ul>
+<p><strong>自测</strong>：</p>
+<pre><code>abacaba 3 -&gt; 2     LeetCode 样例1
+abacaba 4 -&gt; 1     LeetCode 样例2（一秒就对上）
+abcbabcd 2 -&gt; 4    LeetCode 样例3（换到整串都被换掉）
+abcd 1 -&gt; 4        无任何周期、k=1，答案必须是 n</code></pre>
+<p>本次四条都跑过，输出 <code>2 / 1 / 4 / 4</code>。</p>
+<p><strong>复杂度</strong>：Z 数组 O(n)，检查至多 <code>n/k</code> 个位置，总 O(n) 时间、O(n) 空间。</p>
 <hr>
-<h3 id="problem-code03_minimumtimetoinitialstateii">3. 题目 3：将单词恢复初始状态所需的最短时间 II</h3>
-<p><strong>题意</strong>：<code>word</code> 下标从 0 开始，每秒必须「删掉前 <code>k</code> 个字符，在末尾补 <code>k</code> 个任意字符」（补的字符随意）。返回把 <code>word</code> 恢复成初始状态的最短时间，时间必须 > 0。</p>
-<p>例：<code>word = &quot;abacaba&quot;</code>，<code>k = 3</code> → 2；<code>k = 4</code> → 1；<code>word = &quot;abcbabcd&quot;</code>，<code>k = 2</code> → 4。</p>
-<h4>3.1 推导：把「补齐」看成不需要条件</h4>
-<p>第 <code>t</code> 秒之后，原串只剩下 <code>word[t*k .. n-1]</code> 这一段还留在前缀位置（后面 <code>t*k</code> 个字符是随便补的）。要「恢复初始状态」，需要**这 <code>n - t*k</code> 个字符恰好等于 <code>word</code> 的前缀**（补出来的部分随便填，所以只要已经存在的部分对上就行）。</p>
-<p>于是：</p>
-<pre><code>第 t 秒可行  &lt;=&gt;  word[t*k .. n-1] == word[0 .. n-t*k-1]
-            &lt;=&gt;  z[t*k] == n - t*k</code></pre>
-<p><code>z[t*k] &gt;= n - t*k</code> 只有两种可能：等于（后缀比完就到头了）或更大（不可能，因为后缀本身只有 <code>n-t*k</code> 个字符），所以判等就够了。</p>
-<p>若某个 <code>t</code> 满足 <code>t*k &gt;= n</code>，说明原串已经被整个换掉，补什么都行，<strong>必然可行</strong>。最小的这样的 <code>t</code> 是 <code>ceil(n/k)</code>。所以答案：</p>
-<pre><code>ans = min{ t &gt;= 1 : t*k &lt; n 且 z[t*k] == n - t*k }，找不到就 ceil(n/k)</code></pre>
-<p>代码直接照抄这个式子：</p>
-<pre><code>for (int i = k; i &lt; n; i += k) if (z[i] == n - i) return i / k;
-return (n + k - 1) / k;</code></pre>
-<p>注意循环从 <code>i = k</code> 开始：<code>t</code> 必须 ≥ 1，<code>t = 0</code> 时字符串本来就没变，不算。</p>
-<h4>3.2 几个边界</h4>
-<ul><li><code>n = 1</code>：循环不进，返回 <code>ceil(1/k) = 1</code>。正确（必须做一次操作）。</li><li><code>k &gt;= n</code>：一次就把整个串换掉，<code>ceil(n/k) = 1</code>。</li><li>周期串 <code>&quot;ababab...&quot;</code>、<code>k = 2</code>：<code>z[2] = n-2</code>，第 1 秒就对上，返回 1。<code>k = 3</code> 时 <code>z[3] = 0</code>（<code>s[3] = 'b'</code> 对不上 <code>s[0] = 'a'</code>），<code>z[6] = n-6</code>，返回 2。</li><li>上界：答案不超过 <code>ceil(n/k)</code>，循环次数是 <code>n/k</code>，所以每个 <code>k</code> 只花 <code>O(n/k)</code> 次判断，加上一次 <code>O(n)</code> 的 Z 函数。</li></ul>
-<h4>3.3 复杂度</h4>
-<p><strong>时间 <code>O(n)</code></strong>，空间 <code>O(n)</code>（<code>z</code> 数组）。<code>n &lt;= 1e6</code>（LeetCode 加过数据量，<code>MAXN = 1000001</code>）。</p>
-<h4>3.4 C++ 移植要点</h4>
-<ul><li>原 java 的 <code>zArray</code> 和题目 2 的一份是<strong>重复实现</strong>。按规范「一个 java 一个 cpp」，这里保留它自己的类内副本，不与 <code>Code02</code> 合并；<code>tests.cpp</code> 两个都测。</li><li>原 java 用 <code>word.toCharArray()</code>，<code>z</code> 是 <code>int[MAXN]</code>；C++ 直接传 <code>const string&amp;</code>，<code>z</code> 用 <code>inline static</code>。</li><li><strong>LeetCode 模式</strong>：类名保留 <code>Code03_MinimumTimeToInitialStateII</code>，提交时改成 <code>Solution</code>（文件头注释已写）。为了能单独编译，C++ 版补了一个手测 <code>main</code>（读 <code>word</code> 和 <code>k</code>），同样用 <code>#ifndef NO_MAIN</code> 包住。</li><li><code>(n + k - 1) / k</code> 在 <code>n + k - 1</code> 上不会溢出（<code>n, k &lt;= 1e6</code>），但写 <code>int</code> 就够，不必升 <code>long long</code>。</li></ul>
-<h4>3.5 正确性验证</h4>
-<ul><li>力扣三个样例：<code>abacaba/3 → 2</code>、<code>abacaba/4 → 1</code>、<code>abcbabcd/2 → 4</code>。</li><li>边界：<code>n=1</code>、<code>k&gt;n</code>、<code>aaaa/2</code>、<code>abcd/1</code>。</li><li>400 个随机串（长度 1..60，字母表 2~3 个字符）× 每个串的<strong>所有</strong> <code>k = 1..n+2</code>，与直接模拟（逐位比较后缀和前缀，找不到就向上取整）对拍。</li><li>周期串 <code>(ab)^5e5</code>：<code>k=2 → 1</code>、<code>k=4 → 1</code>、<code>k=3 → 2</code>，其中 <code>k=3</code> 与模拟暴力一致。</li><li>1e6 级：全 <code>'a'</code> 的 <code>k=7 / k=1</code> 都是 1；全 <code>'b'</code> 但末位是 <code>'a'</code>、<code>k=3</code> 时任何真后缀都对不上，答案为 <code>ceil(1e6/3) = 333334</code>（这个用例故意不用暴力，因为模拟是 <code>O(n^2/k)</code>）。</li></ul>
-<hr>
-<h3>4. C++ 移植要点汇总（与 Java 的差异）</h3>
-<table><thead><tr><th>差异点</th><th>Java 写法</th><th>C++ 写法</th><th>注意</th></tr></thead><tbody><tr><td>大数组</td><td><code>new char[MAXN &lt;&lt; 1]</code> 堆分配</td><td>类内 <code>inline static</code> 数组（C++17）</td><td>不能放栈上；<code>MAXN</code> 附近的 <code>int</code> 数组动辄几十上百 MB</td></tr><tr><td>字符串</td><td><code>String</code> / <code>char[]</code></td><td><code>const string&amp;</code></td><td><code>size()</code> 是 <code>size_t</code>，与 <code>int</code> 比较要显式转</td></tr><tr><td>位运算</td><td><code>(i &amp; 1) == 0 ? '#' : a[j++]</code></td><td>同</td><td>注意 <code>j</code> 的自增顺序，<code>ss</code> 的偶位是 <code>#</code>、奇位才是原串</td></tr><tr><td>最大值</td><td><code>Math.max(a, b)</code></td><td><code>std::max(a, b)</code></td><td>本题有局部变量叫 <code>max</code>，必须写全限定名</td></tr><tr><td>64 位乘法</td><td><code>(long)(i+1) * (arr[i]+1)</code></td><td><code>(long long)(i+1) * (arr[i]+1)</code></td><td>两个 <code>int</code> 先乘会溢出（4e14 远超 2^31）</td></tr><tr><td>输入</td><td><code>BufferedReader.readLine()</code></td><td><code>cin &gt;&gt; s</code></td><td>串内无空格时等价，且不怕 <code>\r</code></td></tr><tr><td>输出</td><td><code>PrintWriter.println</code></td><td><code>cout &lt;&lt; x &lt;&lt; &quot;\n&quot;</code></td><td>大量输出时加 <code>ios::sync_with_stdio(false)</code></td></tr><tr><td>main</td><td>每个类一个</td><td><code>#ifndef NO_MAIN</code> 包住</td><td>方便 <code>tests.cpp</code> 一次 include 全部</td></tr></tbody></table>
-<hr>
-<h3>5. 本集小结</h3>
-<ol><li><strong>Manacher 的核心是回文半径数组 <code>p</code>，不是「最长回文长度」</strong>。求长度只是 <code>max(p) - 1</code> 的一行收尾；104 集会高频使用 <code>p</code> 本身。</li><li><strong>扩展串 <code>#a#b#</code> 把奇偶回文统一成奇数长度</strong>，扩展字符随便设不影响结果。两个换算要背牢：真实长度 <code>= p[i]-1</code>，真实回文右端点 <code>= (i+p[i]-1)/2</code>。</li><li><strong>「抄 + 扩」是这个专题的统一套路</strong>：用最右覆盖边界 <code>r</code> 和中心 <code>c</code>，把当前位置的答案先在对称位置（Manacher 的 <code>2c-i</code>）或镜像偏移（Z 算法的 <code>i-c</code>）抄一截，再从 <code>r</code> 之外暴力扩。<code>while</code> 一次都不进就是「白拿」，进了也只是把 <code>r</code> 往右推。</li><li><strong><code>min(...)</code> 的初值统一了四种情况</strong>：Manacher 用 <code>min(p[2c-i], r-i)</code>，Z 用 <code>min(z[i-c], r-i)</code>，<code>e</code> 数组多一个 <code>len &lt; m</code> 的截断。代码里没有四分支判断，但心里要清楚 b、c 两种情况是「已经定死」的。</li><li><strong>复杂度 <code>O(n)</code> 的证明套路</strong>：<code>r</code> 单调不减且上界 <code>n</code>，每次成功的扩展都让 <code>r</code> 前进，所以扩展总次数 <code>O(n)</code>。</li><li><strong>第 3 题是 Z 函数的直接应用</strong>：<code>z[t*k] == n - t*k</code> 说明「后缀等于同长度前缀」，于是第 <code>t</code> 秒就能恢复；找不到就 <code>ceil(n/k)</code>。这类「后缀 vs 前缀」的判定，用 Z 函数比 KMP 的 <code>next</code> 更直观。</li><li>与 105 集的关系：子串比对还有字符串哈希这条路，课件说它比 KMP + <code>next</code> 更灵活。本集第 3 题也可以用哈希 + 二分做，但 Z 函数是线性且更好写。</li></ol>
+<h3>Java 与 C++ 的差异</h3>
+<table><thead><tr><th>差异点</th><th>Java 写法</th><th>C++ 写法与坑</th></tr></thead><tbody><tr><td>大数组</td><td><code>new char[MAXN &lt;&lt; 1]</code> 在堆上</td><td><code>inline static char ss[MAXN &lt;&lt; 1]</code>（C++17 类内静态，无需类外定义）；<strong>放函数里当局部变量就是栈溢出</strong></td></tr><tr><td>长度比较</td><td><code>s.length()</code> 本来就是 <code>int</code></td><td><code>str.size()</code> 是 <code>size_t</code>，直接和 <code>int i</code> 比会出 <code>-Wall</code> 符号告警，统一写 <code>(int) str.size()</code></td></tr><tr><td>读入</td><td><code>BufferedReader.readLine()</code> 读整行</td><td><code>cin &gt;&gt; str</code>（本题串内无空格，等价，还省掉 Windows 下 <code>\r</code> 的麻烦）</td></tr><tr><td>数组权值乘法</td><td><code>(long)(i + 1) * (arr[i] + 1)</code></td><td>必须 <code>(long long)(i + 1) * (arr[i] + 1)</code>，先转再乘，顺序反了就是 int 溢出</td></tr><tr><td>无 main 的 LeetCode 文件</td><td>原 Java 只有方法</td><td>C++ 文件补一个真 <code>main</code> 用 <code>#ifndef NO_MAIN</code> 包住，既方便本地跑也能被 tests.cpp include</td></tr><tr><td>输出换行</td><td><code>println</code></td><td><code>'\n'</code>，别 <code>endl</code>（1e6 行反复 flush 会超时）</td></tr></tbody></table>
+<details><summary>编译、自测与验证记录（点开）</summary>
+<p>编译（w64devkit 自带 g++ 16.2.0，<code>-std=c++17 -O2 -Wall</code>）：三个文件和 <code>tests.cpp</code> 全部 <strong>0 error、0 warning</strong>。</p>
+<pre><code>$env:TMP=&quot;$PWD\tmpdir\tmp&quot;
+../toolchain/w64devkit/bin/g++.exe -std=c++17 -O2 -Wall cpp/class103/Code01_Manacher.cpp -o tmpdir/c103_Code01_Manacher.exe
+../toolchain/w64devkit/bin/g++.exe -std=c++17 -O2 -Wall cpp/class103/tests.cpp -o tmpdir/c103_tests.exe</code></pre>
+<p><code>tests.cpp</code> 本次实跑输出：</p>
+<pre><code>  Code01 Manacher done
+  Code02 ExpandKMP done
+  Code03 MinimumTimeToInitialStateII done
+
+total checks: 46, failed: 0
+all pass</code></pre>
+<p>覆盖内容：</p>
+<ul><li><strong>Manacher</strong>：8 个已知小例；750 个随机串（<code>n ≤ 60</code> / <code>n ≤ 300</code>，二字符表）与 O(n²) 中心扩展暴力逐位对拍；<code>main</code> 的读入输出重定向实测；<code>1e6</code> 全 <code>a</code>、<code>a^5e5 b a^5e5</code>、<code>(ab)^5e5</code> 三个 1e6 级边界；<strong><code>1.1e7</code> 全 <code>a</code>（P3805 上限）</strong>。</li><li><strong>扩展 KMP</strong>：<code>z</code> 数组 500 个随机串与暴力对拍；<code>e</code> 数组 500 组随机 <code>(a,b)</code>（含 <code>|a| != |b|</code> 的 <code>m</code> 截断）与暴力对拍；<code>eor</code> 权值与暴力定义一致；全 <code>a</code> 串用解析解 <code>z[i] = m-i</code>、<code>e[i] = n-i</code> 在 <strong>2e6</strong> 规模上校验权值；<code>main</code> 实测 <code>&quot;aaa&quot;/&quot;aa&quot; -&gt; 7, 3</code>。</li><li><strong>LeetCode 3031</strong>：官方 3 个样例；<code>n=1</code>、<code>k&gt;n</code>、<code>k=1</code> 边界；400 个随机串 × 全部 <code>k ∈ [1, n+2]</code> 与"逐秒模拟腾挪"的暴力对拍；<code>(ab)^5e5</code> 周期串；<code>1e6</code> 全 <code>a</code>；以及一个<strong>任何真后缀都匹配不上</strong>的 1e6 串（<code>b</code> 的末尾一个 <code>a</code>）验证向上取整 <code>333334</code>。</li></ul>
+<p><code>main</code> 单独跑的真实输出：</p>
+<pre><code>babad -&gt; 3     abba -&gt; 4     aaaa -&gt; 4     abacaba -&gt; 7
+aaa / aa -&gt; 7 / 3
+abacaba 3 -&gt; 2    abacaba 4 -&gt; 1    abcbabcd 2 -&gt; 4    abcd 1 -&gt; 4</code></pre>
+<p>待核实：<code>Code01_Manacher.cpp</code> 头注释把题号写作「洛谷 P3805」，<code>main</code> 用 <code>cin &gt;&gt; str</code> 读一个 token——若某天课件版输入带空格需改成 <code>getline</code>；本题题面保证串内无空格，暂无影响。</p>
+</details>
 </div></div></body></html>

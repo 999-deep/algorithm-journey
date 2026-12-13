@@ -25,170 +25,125 @@ hr{border:0;border-top:1px solid var(--line);margin:20px 0}
 a{color:var(--acc)}
 </style></head><body><div class="w"><nav><a href="../路线.html#l145">← 学习路线</a> <a href="class144.html">← 上一集</a> <a href="class146.html">下一集 →</a></nav><div class="content">
 <h2>145【扩展】二项式反演的四种形式、证明、相关题目</h2>
-<blockquote><p><strong>适用范围</strong>：C · ACM 省选 / 金牌 — 有序表全家（AVL、跳表、替罪羊、Treap、Splay），省选级，蓝桥和机试都用不到</p></blockquote>
-<p>本集是「二项式反演」专题。本集 PPT 在仓库里只有 PDF 版（<code>算法讲解145【扩展】二项式反演的四种形式、证明、相关题目.pdf</code>，没有 pptx），</p>
-<p>讲的是一条主线：<strong>"恰好"与"至少"互为二项式反演</strong>，先把好算的那个（通常是"至少"/"钦定"）求出来，再 O(n²) 反演回"恰好"。</p>
-<p>共 5 道题（6 个实现），全部是 ACM 模式，没有 LeetCode 模式题：</p>
-<ol><li>信封问题：错排，容斥的直接应用，直接用公式；</li><li>集合计数：求"交集恰好 <code>k</code>"，反演前先解决 <code>2^{2^{n-i}}</code> 的平方算法；</li><li>分特产：插板 + 反演求"恰好 0 个同学空手"；</li><li>已经没有什么好害怕的了：排序 + 计数 DP 求钦定 <code>j</code> 对，再反演；</li><li>游戏：树上配对，树形背包求钦定 <code>i</code> 对，再反演，给递归与迭代两版。</li></ol>
-<h3>文件索引</h3>
-<table><thead><tr><th>题目</th><th>平台/题号</th><th>C++ 文件</th><th>输入输出</th></tr></thead><tbody><tr><td>信封问题（错排）</td><td><a href="https://www.luogu.com.cn/problem/P1595">洛谷 P1595</a></td><td><a href="../source.html?file=cpp/class145/Code01_Derangement.cpp">Code01_Derangement.cpp</a></td><td>ACM：一个整数 <code>n</code>（<code>1 ≤ n ≤ 20</code>）；输出错排数</td></tr><tr><td>集合计数</td><td><a href="https://www.luogu.com.cn/problem/P10596">洛谷 P10596</a></td><td><a href="../source.html?file=cpp/class145/Code02_SetCounting.cpp">Code02_SetCounting.cpp</a></td><td>ACM：<code>n k</code>（<code>1 ≤ k ≤ n ≤ 10^6</code>）；输出交集恰好 <code>k</code> 个元素的方案数</td></tr><tr><td>分特产</td><td><a href="https://www.luogu.com.cn/problem/P5505">洛谷 P5505</a></td><td><a href="../source.html?file=cpp/class145/Code03_DistributeSpecialties.cpp">Code03_DistributeSpecialties.cpp</a></td><td>ACM：<code>n m</code>，第二行 <code>m</code> 个数；输出每人至少分到一个的分法数</td></tr><tr><td>已经没有什么好害怕的了</td><td><a href="https://www.luogu.com.cn/problem/P4859">洛谷 P4859</a></td><td><a href="../source.html?file=cpp/class145/Code04_NothingFear.cpp">Code04_NothingFear.cpp</a></td><td>ACM：<code>n k</code>，两行各 <code>n</code> 个数；输出方案数</td></tr><tr><td>游戏（递归版）</td><td><a href="https://www.luogu.com.cn/problem/P6478">洛谷 P6478</a></td><td><a href="../source.html?file=cpp/class145/Code05_Game1.cpp">Code05_Game1.cpp</a></td><td>ACM：<code>n</code>，长度 <code>n</code> 的 01 串，<code>n-1</code> 条边；输出 <code>k=0..n/2</code> 的方案数</td></tr><tr><td>游戏（迭代版）</td><td>同上</td><td><a href="../source.html?file=cpp/class145/Code05_Game2.cpp">Code05_Game2.cpp</a></td><td>同上</td></tr><tr><td>全题对拍 / 边界</td><td>—</td><td><a href="../source.html?file=cpp/class145/tests.cpp">tests.cpp</a></td><td>暴力对拍 + 最大数据检查，输出 <code>all pass</code></td></tr></tbody></table>
+<blockquote><p>视频：<a href="https://www.bilibili.com/video/BV1bcx1ecEvK">算法讲解145（B站 · 左程云）</a></p></blockquote>
+<blockquote><p><strong>适用范围</strong>：C · ACM 省选 / 金牌 — 二项式反演、容斥与「恰好 / 至少」计数，省选级，蓝桥和机试很少直接考到</p></blockquote>
+<p><strong>本集解决什么</strong>：有一类计数，「恰好 <code>k</code> 个」几乎没法直接数，但「至少 <code>i</code> 个」很好数——比如「恰好 <code>k</code> 个人拿到自己的信」难，「指定 <code>i</code> 个人拿到自己的信」就是 <code>(n-i)!</code>。二项式反演就是把后者翻回前者的那台机器。四种形式只差「求和方向」和「谁已知」，本质是同一个矩阵的逆。五道题全部落在同一条式子上。</p>
+<p><strong>先学什么</strong>：PPT 在仓库里只有 PDF、没有 pptx，第 1 页原话是「讲解066 ~ 讲解069 - 动态规划基础内容，本节课题目涉及动态规划」「讲解078 ~ 讲解079 - 树型dp，本节课题目5需要」「讲解118 - 树上问题专题1，递归函数改成迭代函数，防止系统栈溢出，本节课题目5需要」「讲解144 - 二项式定理」。对应 <a href="../notes/class066.html">066</a>~<a href="../notes/class069.html">069</a>、<a href="../notes/class078.html">078</a>、<a href="../notes/class079.html">079</a>、<a href="../notes/class118.html">118</a>、<a href="../notes/class144.html">144</a>。上一集 144 是「二项式定理」，本集是它的反用。</p>
+<h3>题目目录</h3>
+<ul><li><a href="#p1">原理：四种反演形式与证明</a></li><li><a href="#p2">P1595 信封问题（错排）</a></li><li><a href="#p3">P10596 集合计数</a></li><li><a href="#p4">P5505 分特产</a></li><li><a href="#p5">P4859 已经没有什么好害怕的了</a></li><li><a href="#p6">P6478 游戏</a></li></ul>
+<p><strong>文件索引</strong></p>
+<table><thead><tr><th>文件</th><th>原题</th><th>模式</th></tr></thead><tbody><tr><td><a href="../cpp/class145/Code01_Derangement.cpp">Code01_Derangement.cpp</a></td><td><a href="https://www.luogu.com.cn/problem/P1595">P1595</a></td><td>ACM；DP + 反演两版</td></tr><tr><td><a href="../cpp/class145/Code02_SetCounting.cpp">Code02_SetCounting.cpp</a></td><td><a href="https://www.luogu.com.cn/problem/P10596">P10596</a></td><td>ACM</td></tr><tr><td><a href="../cpp/class145/Code03_DistributeSpecialties.cpp">Code03_DistributeSpecialties.cpp</a></td><td><a href="https://www.luogu.com.cn/problem/P5505">P5505</a></td><td>ACM</td></tr><tr><td><a href="../cpp/class145/Code04_NothingFear.cpp">Code04_NothingFear.cpp</a></td><td><a href="https://www.luogu.com.cn/problem/P4859">P4859</a></td><td>ACM</td></tr><tr><td><a href="../cpp/class145/Code05_Game1.cpp">Code05_Game1.cpp</a> / <a href="../cpp/class145/Code05_Game2.cpp">Code05_Game2.cpp</a></td><td><a href="https://www.luogu.com.cn/problem/P6478">P6478</a></td><td>ACM；递归 / 迭代</td></tr><tr><td><a href="../cpp/class145/tests.cpp">tests.cpp</a></td><td>—</td><td><code>#define NO_MAIN</code> 后 include 全部，5 组对拍</td></tr></tbody></table>
 <hr>
-<h3>0. 四种形式与统一套路</h3>
-<p>设 <code>f(n)</code> / <code>f(k)</code> 是"恰好"，<code>g(n)</code> / <code>g(k)</code> 是"至少（钦定）"。</p>
-<p><strong>形式一（大往下，最常用）</strong></p>
-<p>$$f(n)=\sum_{i=0}^{n}\binom{n}{i}g(i) \iff g(n)=\sum_{i=0}^{n}(-1)^{n-i}\binom{n}{i}f(i)$$</p>
-<p><strong>形式二（自带符号，自反）</strong></p>
-<p>$$f(n)=\sum_{i=0}^{n}(-1)^{i}\binom{n}{i}g(i) \iff g(n)=\sum_{i=0}^{n}(-1)^{i}\binom{n}{i}f(i)$$</p>
-<p>两个方向长得一模一样，容斥/错排直接用这条。</p>
-<p><strong>形式三（上指标，钦定 <code>i</code> 个 → 恰好 <code>k</code> 个，本集代码用的就是它）</strong></p>
-<p>$$g(k)=\sum_{i\ge k}\binom{i}{k}f(i) \iff f(k)=\sum_{i\ge k}(-1)^{i-k}\binom{i}{k}g(i)$$</p>
-<p>这里的"钦定"指：钦定 <code>k</code> 个位置一定满足，其余位置随便。于是方案数 <code>g(k) = Σ_{i≥k} C(i,k) f(i)</code>（恰好 <code>i</code> 个满足的方案被钦定方案数了 <code>C(i,k)</code> 次），反过来就解出 <code>f(k)</code>。</p>
-<p><strong>形式四（子集反演）</strong></p>
-<p>$$f(S)=\sum_{T\subseteq S}g(T) \iff g(S)=\sum_{T\subseteq S}(-1)^{|S|-|T|}f(T)$$</p>
-<p>证明思路：把 <code>g</code> 代进 <code>f</code> 的表达式，系数是</p>
-<p><code>Σ_{T: k⊆T⊆i} (-1)^{|i|-|T|} C(|T|,k) · ...</code>，二项式展开后 <code>(1-1)^{i-k}</code> 只剩 <code>i=k</code> 项。</p>
-<p>代数上就是：<code>g = C_mat · f</code>，其中 <code>C_mat</code> 是上三角、对角元为 1 的"组合数矩阵"，所以一定可逆，逆矩阵的元是 <code>(-1)^{i-k}C(i,k)</code>。</p>
-<p><strong>做题三步法</strong></p>
-<ol><li>定义"恰好 <code>k</code>"为 <code>f(k)</code>，题目要的通常就是它；</li><li>定义"钦定 <code>k</code> 个"为 <code>g(k)</code>：<strong>钦定的部分强制满足，剩余的部分随便填</strong>（剩余往往是一个阶乘、或者一次插板/背包）；</li><li>写出 <code>g(k)=ΣC(i,k)f(i)</code>，套形式三反演。</li></ol>
+<span id="problem-code01_derangement" aria-hidden="true"></span><h3 id="p1">一、原理：四种反演形式与证明</h3>
+<p><strong>关键观察</strong>：设 <code>f[j]</code> 是「恰好 <code>j</code> 个」的方案数，<code>g[i]</code> 是「指定 <code>i</code> 个位置必须满足、其余随便」的方案数。那么一个恰好 <code>j</code> 的方案，会被 <code>g[i]</code> 数 <code>C(j,i)</code> 次（从它的 <code>j</code> 个里挑 <code>i</code> 个当“指定的”），于是</p>
+<pre><code>g[i] = Σ_{j=i}^{N} C(j,i) · f[j]</code></pre>
+<p>反过来解出 <code>f</code>，就是本集五道题共用的那条：</p>
+<pre><code>f[k] = Σ_{i=k}^{N} (-1)^{i-k} · C(i,k) · g[i]</code></pre>
+<p><strong>为什么对</strong>：把 <code>g[i]</code> 代进去、交换求和：</p>
+<pre><code>f[k] = Σ_{j≥k} f[j] · Σ_{i=k}^{j} (-1)^{i-k} C(i,k) C(j,i)
+     = Σ_{j≥k} f[j] · C(j,k) · Σ_{i=k}^{j} (-1)^{i-k} C(j-k,i-k)</code></pre>
+<p>内层是 <code>(1-1)^{j-k}</code>：<code>j = k</code> 时为 1，<code>j &gt; k</code> 时为 0。所以右边只剩 <code>f[k]</code>。</p>
+<p><strong>四种形式</strong>：把「<code>i ≤ n</code> 还是 <code>i ≥ n</code>」和「谁是已知」各选一次，就得到四种，矩阵互逆的本质不变：</p>
+<table><thead><tr><th>已知</th><th>反演</th><th>用在哪</th></tr></thead><tbody><tr><td><code>g[i] = Σ_{j≥i} C(j,i) f[j]</code></td><td><code>f[k] = Σ_{i≥k} (-1)^{i-k} C(i,k) g[i]</code></td><td><strong>本集五题全是这条</strong></td></tr><tr><td><code>g[i] = Σ_{j≤i} C(i,j) f[j]</code></td><td><code>f[k] = Σ_{i≤k} (-1)^{k-i} C(k,i) g[i]</code></td><td>「恰好 k 个都满足」类</td></tr><tr><td><code>f[n] = Σ_{i≤n} C(n,i) g[i]</code></td><td><code>g[n] = Σ_{i≤n} (-1)^{n-i} C(n,i) f[i]</code></td><td>卷积型，常配合 NTT</td></tr><tr><td><code>f[n] = Σ_{i≥n} C(i,n) g[i]</code></td><td><code>g[n] = Σ_{i≥n} (-1)^{i-n} C(i,n) f[i]</code></td><td>上一条的镜像</td></tr></tbody></table>
+<p><strong>关键一步</strong>：做题时先问「哪个量是“指定 i 个，剩下随便”」，那个就是 <code>g</code>；答案要的是「恰好」，就是 <code>f</code>。别一上来就硬推容斥。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li>反演是 <code>O(N²)</code>（本题 <code>N ≤ 5000</code> 可过）；<code>N</code> 再大要 NTT，本集不做。</li><li>模数必须是质数：<code>1e9+7</code>、<code>1e9+9</code>、<code>998244353</code> 都是，才能用阶乘逆元。</li><li><code>(-1)^{i-k}</code> 用 <code>if ((i-k) &amp; 1)</code> 判，别用 <code>pow(-1, …)</code>。</li><li><code>C(i,k)</code> 的 <code>i</code> 是外层循环变量，别和 <code>C(n,i)</code> 混。</li></ol>
+<p><strong>自测</strong>：错排 <code>n = 4</code>，容斥式 <code>4!(1 - 1 + 1/2 - 1/6 + 1/24) = 24 - 24 + 12 - 4 + 1 = 9</code>，与 DP 的 <code>D₄ = 9</code> 一致。</p>
+<p><strong>复杂度</strong>：预处理 <code>O(N)</code>，反演 <code>O(N²)</code>，空间 <code>O(N²)</code>（组合数表）或 <code>O(N)</code>（滚动）。</p>
 <hr>
-<h3 id="problem-code01_derangement">1. 信封问题（P1595）</h3>
-<h4>题目</h4>
-<p>某人写了 <code>n</code> 封信和 <code>n</code> 个信封，若所有信都装错信封，有多少种情况？<code>1 ≤ n ≤ 20</code>。</p>
-<p>来源：错排问题（伯努利-欧拉错排 / Problème des rencontres）。</p>
-<h4>思路推导</h4>
-<p>设 <code>A_i</code> 表示"第 <code>i</code> 封信装进了第 <code>i</code> 个信封"。要求 <code>|A_1 ∪ A_2 ∪ ... ∪ A_n|</code> 的补集。</p>
-<p>按"至少哪些装对"分组：钦定 <code>i</code> 封信装对，方案 <code>C(n,i)·(n-i)!</code>（剩余 <code>n-i</code> 封随便），</p>
-<p>所以 <code>g(i)=C(n,i)(n-i)!</code>，而 <code>g(i)=Σ_{j≥i}C(j,i)f(j)</code>，套形式三的容斥版直接得到：</p>
-<p>$$D(n)=\sum_{i=0}^{n}(-1)^{i}\binom{n}{i}(n-i)! = n!\sum_{i=0}^{n}\frac{(-1)^i}{i!}$$</p>
-<p>也可以用递推（另一个角度，两种都保留在代码里）：<code>dp[1]=0, dp[2]=1</code>，</p>
-<p><code>dp[i]=(i-1)(dp[i-1]+dp[i-2])</code>。</p>
-<p>直觉：第 <code>i</code> 个人寄给第 <code>j</code> 个人（<code>n-1</code> 种选法），若 <code>j</code> 回寄给 <code>i</code>，剩下的 <code>n-2</code> 个人任意错排；</p>
-<p>若 <code>j</code> 不回寄给 <code>i</code>，就把 <code>i</code> 和 <code>j</code> 看成"互相不能收信"的一对，等价于 <code>n-1</code> 个人的错排（把 <code>j</code> 当成新的第 <code>i</code> 个位置）。</p>
-<h4>状态定义</h4>
-<ul><li>递推版：<code>dp[i]</code> = 前 <code>i</code> 个人的错排方案数；</li><li>公式版：不需要状态，直接 <code>D(n)=n!·Σ(-1)^i/i!</code>。</li></ul>
-<h4>转移</h4>
-<ul><li>递推：<code>dp[i]=(i-1)*(dp[i-1]+dp[i-2])</code>；</li><li>公式：<code>facn/faci</code> 是精确整除，<code>ans = ans ∓ facn/faci</code>，<code>i</code> 从 <code>0</code> 到 <code>n</code>。</li></ul>
-<h4>复杂度</h4>
-<p>两种都是时间 <code>O(n)</code>、额外空间 <code>O(n)</code>（<code>fac</code> 数组可以省成 O(1)，代码为了和作者写法一致保留）。</p>
-<h4>易错点</h4>
-<ul><li><code>n=1</code> 时答案是 <code>0</code>，别把 <code>dp[1]</code> 写成 1；</li><li><code>20! ≈ 2.4×10^18</code>，在 <code>long long</code> 内（<code>9.2×10^18</code>），不会溢出；但绝不能中途转 <code>double</code>，<code>facn/faci</code> 必须整数除（能整除，因为 <code>i | n!</code>）；</li><li>原版 main 中 <code>ways1(n)</code> 那句是注释掉的，C++ 里同样保留为注释；输出用 <code>ways2</code>（公式版）。</li></ul>
+<span id="problem-code02_setcounting" aria-hidden="true"></span><h3 id="p2">二、Code01：P1595 信封问题（错排）</h3>
+<p><strong>关键观察</strong>：<code>f[k]</code> = 恰好 <code>k</code> 个人拿到自己的信，答案是 <code>f[0]</code>。<code>g[i]</code> = 指定 <code>i</code> 个人拿到自己的信，其余 <code>n-i</code> 个人随便寄：<code>g[i] = C(n,i)·(n-i)! = n!/i!</code>。于是</p>
+<pre><code>f[0] = Σ_{i=0}^{n} (-1)^i · n!/i!</code></pre>
+<p><strong>为什么按这两版演进</strong>：<code>ways1</code> 是错排的经典递推，<code>ways2</code> 是反演式，两版互为对数器。</p>
+<ul><li><code>ways1</code>：<code>D₁ = 0</code>，<code>D₂ = 1</code>，<code>D_i = (i-1)(D_{i-1} + D_{i-2})</code>。含义：第 <code>i</code> 个人要么和前 <code>i-1</code> 个人里某个互换（<code>i-1</code> 种，剩下 <code>D_{i-2}</code>），要么插进一个原本成环的错排（<code>i-1</code> 种，<code>D_{i-1}</code>）。</li><li><code>ways2</code>：<code>ans</code> 从 <code>n!</code> 起，<code>faci</code> 一路乘到 <code>i!</code>，第 <code>i</code> 项就是 <code>n!/i!</code>，按奇偶加减。</li></ul>
+<p><strong>关键一步</strong>：<code>ways2</code> 里 <code>n!/i!</code> 不要真的算两个阶乘再除（模意义下要逆元），而是让一个变量边循环边乘：</p>
+<pre><code>long long ans = facn, faci = 1;
+for (int i = 1; i &lt;= n; i++) {
+    faci *= i;
+    if ((i &amp; 1) == 1) ans -= facn / faci;
+    else              ans += facn / faci;
+}</code></pre>
+<p><code>n ≤ 20</code>，<code>n!</code> 还在 <code>long long</code> 内，直接整除即可，连逆元都不用。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li><code>n = 1</code> → <code>0</code>（只能自己寄给自己）；<code>n = 2</code> → <code>1</code>。<code>ways1</code> 的 <code>dp[1] = 0</code> 别漏。</li><li><code>n = 20</code> 时 <code>D₂₀ = 895014631192902121</code>，<code>long long</code> 刚好装下；用 <code>int</code> 必错。</li><li><code>ways2</code> 的 <code>ans</code> 从 <code>i = 0</code> 的 <code>n!</code> 开始，循环从 <code>i = 1</code> 起，别重复加 <code>n!</code>。</li><li>两版都返回 <code>long long</code>，输出格式 <code>%lld</code>。</li></ol>
+<p><strong>自测</strong>：输入 <code>4</code>，本次已运行输出 <code>9</code>。手算：<code>4! - 4!/1! + 4!/2! - 4!/3! + 4!/4! = 24-24+12-4+1 = 9</code>。能抓到「符号从 <code>i=1</code> 开始就错」和「<code>n=1</code> 没特判」。</p>
+<p><strong>复杂度</strong>：<code>O(n)</code> 时间，<code>O(1)</code> 空间（<code>ways1</code> 的 <code>vector</code> 是 <code>O(n)</code>）。</p>
 <hr>
-<h3 id="problem-code02_setcounting">2. 集合计数（P10596）</h3>
-<h4>题目</h4>
-<p>给定 <code>n</code> 个元素，共有 <code>2^n</code> 个集合（即所有子集）。从这些集合中挑若干（至少一个），问：交集的元素个数<strong>恰好</strong>为 <code>k</code> 的选择方案数，对 <code>10^9+7</code> 取模。<code>1 ≤ k ≤ n ≤ 10^6</code>。</p>
-<h4>思路推导</h4>
-<p>"交集恰好 <code>k</code>"直接数很麻烦（交集里还可能有更多元素）。</p>
-<p>改算"交集<strong>钦定包含</strong>一个固定的 <code>i</code> 元集 <code>I</code>"：所选的每个集合都必须包含 <code>I</code>。</p>
-<p>含 <code>I</code> 的子集共有 <code>2^{n-i}</code> 个，从中挑一个非空子集族，方案 <code>2^{2^{n-i}}-1</code>；</p>
-<p>而 <code>I</code> 自身有 <code>C(n,i)</code> 种选法，所以</p>
-<p>$$g(i)=\binom{n}{i}\left(2^{2^{n-i}}-1\right)$$</p>
-<p>由 <code>g(i)=Σ_{j≥i}C(j,i)f(j)</code>，套形式三：</p>
-<p>$$f(k)=\sum_{i=k}^{n}(-1)^{i-k}\binom{i}{k}g(i)$$</p>
-<h4>状态定义</h4>
-<ul><li><code>g[i]</code>：钦定 <code>i</code> 个元素都在交集里的方案数；</li><li><code>fac[i], inv[i]</code>：阶乘与阶乘逆元，用来 O(1) 取 <code>C</code>；</li><li><code>tmp</code>：滚动变量，<code>tmp = 2^{2^{n-i}}</code>。</li></ul>
-<h4>转移</h4>
-<p>从 <code>i=n</code> 往 <code>0</code> 枚举，<code>tmp</code> 初值 <code>2 = 2^{2^0}</code>，每往左走一步 <code>tmp = tmp^2 (mod MOD)</code>，</p>
-<p>于是 <code>tmp</code> 依次是 <code>2^{2^0}, 2^{2^1}, 2^{2^2}, ...</code>；<code>g[i]=(tmp-1)*C(n,i)</code> 后照公式累加答案。</p>
-<p>代码里 <code>k</code> 也当循环变量复用（和原版一致）。</p>
-<h4>复杂度</h4>
-<p>时间：预处理阶乘逆元 <code>O(n)</code> + 反演 <code>O(n)</code>，共 <code>O(n)</code>；空间 <code>O(n)</code>。<code>n=10^6</code> 实测 1s 内很轻松。</p>
-<h4>易错点</h4>
-<ul><li><code>2^{2^{n-i}}</code> 只能<strong>反复平方</strong>（<code>O(log n)</code> 次取幂），绝不可以先把指数 <code>2^{n-i}</code> 算出来——那个数有 <code>10^6</code> 位；</li><li><code>(tmp + MOD - 1) * C(n,i) % MOD</code>，直接 <code>tmp-1</code> 遇到 <code>tmp=0</code> 会变负数；</li><li>阶乘逆元常规写法：<code>inv[MAXN-1]=power(fac[MAXN-1], MOD-2)</code>，再 <code>inv[i-1]=inv[i]*i</code>；</li><li><code>n=1,k=1</code> 时答案是 1（唯一那个集合）；<code>k=n</code> 且只有一个元素时也是 1。</li></ul>
+<span id="problem-code03_distributespecialties" aria-hidden="true"></span><h3 id="p3">三、Code02：P10596 集合计数</h3>
+<p><strong>关键观察</strong>：<code>n</code> 个不同元素能组成 <code>2^n</code> 个集合。从中挑若干个集合（至少一个）组成一个“族”，要求族里所有集合的<strong>交集恰好</strong>有 <code>k</code> 个元素。</p>
+<ul><li><code>f[k]</code> = 交集恰好 <code>k</code> 个的族数（答案）。</li><li><code>g[i]</code> = 指定 <code>i</code> 个元素必须出现在族里<strong>每个</strong>集合中（交集至少含这 <code>i</code> 个）的族数：<code>g[i] = C(n,i)·(2^{2^{n-i}} - 1)</code>。剩下 <code>n-i</code> 个元素能组成 <code>2^{n-i}</code> 个集合，每个集合选或不选进族，共 <code>2^{2^{n-i}}</code> 种，减掉空族。</li></ul>
+<p><strong>关键一步</strong>：<code>2^{2^{n-i}}</code> 的指数大得没法取模，但相邻两项是平方关系：</p>
+<pre><code>long long tmp = 2;                 // i = n 时：2^{2^0}
+for (int i = n; i &gt;= 0; i--) {
+    g[i] = c(n, i) * (tmp - 1 + MOD) % MOD;
+    tmp = tmp * tmp % MOD;         // 下一轮 i-1：2^{2^{n-i+1}} = (2^{2^{n-i}})^2
+}</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ol><li>指数<strong>不能</strong>对 <code>MOD-1</code> 取模来降——费马只对「底数的指数」成立，这里底数是 2、指数是 <code>2^{n-i}</code>，直接平方递推最稳。</li><li><code>g[i]</code> 是「交集至少含这 <code>i</code> 个」，反演后才是「恰好 <code>k</code> 个」。</li><li><code>n = 10⁶</code>，<code>fac/inv/g</code> 三个 <code>long long</code> 数组约 24 MB，够用；建表 <code>O(n)</code>。</li><li><code>k = n</code> 时只剩 <code>i = n</code> 一项，<code>g[n] = C(n,n)(2^1-1) = 1</code>，答案 1（只有“所有集合都含全部元素”这一族？实际是 <code>{全集}</code> 单独成族，交集为全集）。</li></ol>
+<p><strong>自测</strong>：输入 <code>3 0</code>，本次已运行输出 <code>218</code>（洛谷样例）。再跑 <code>1 0</code> → <code>2</code>：全集只有一个元素时，交集为空 ⇔ 族里含空集，非空族有 <code>{∅}</code>、<code>{∅,{1}}</code> 两种。能抓到「忘了减空族」和「平方递推写反」。</p>
+<p><strong>复杂度</strong>：<code>O(n + log MOD)</code> 时间，<code>O(n)</code> 空间。</p>
 <hr>
-<h3 id="problem-code03_distributespecialties">3. 分特产（P5505）</h3>
-<h4>题目</h4>
-<p><code>n</code> 个同学、<code>m</code> 种特产，第 <code>j</code> 种有 <code>arr[j]</code> 个（同种物品完全相同），把所有特产全部分给同学，</p>
-<p>每个同学拿到的特产必须是同一种，<strong>每个同学至少分到一个</strong>，求方案数，对 <code>10^9+7</code> 取模。</p>
-<p><code>1 ≤ n ≤ 1000</code>，<code>1 ≤ m ≤ 1000</code>，<code>0 ≤ arr[j] ≤ 1000</code>。</p>
-<h4>思路推导</h4>
-<p>"每个同学都至少有一个"是"恰好 0 个同学空手"。同样改算钦定：</p>
-<p>钦定 <code>i</code> 个同学空手（其余 <code>n-i</code> 个随意），剩下的 <code>n-i</code> 个同学分第 <code>j</code> 种特产的方案数是一次插板：</p>
-<p><code>C(arr[j]+n-i-1, n-i-1)</code>（把 <code>arr[j]</code> 个相同球放进 <code>n-i</code> 个盒子，可空盒）。所以</p>
-<p>$$g(i)=\binom{n}{i}\prod_{j=1}^{m}\binom{arr[j]+n-i-1}{n-i-1}$$</p>
-<p><code>g(i)=Σ_{j≥i}C(j,i)f(j)</code>，反演求 <code>f(0)=Σ_{i=0}^{n}(-1)^i g(i)</code>，就是答案。</p>
-<h4>状态定义</h4>
-<ul><li><code>g[i]</code>：钦定 <code>i</code> 个同学空手的方案数；</li><li><code>c[i][j]</code>：杨辉三角组合数表；</li><li><code>fac[i]</code>：阶乘，用来算 <code>C(n,i) = fac[n]/(fac[i]fac[n-i])</code>。</li></ul>
-<h4>转移</h4>
-<p><code>g[i] = C(n,i)</code> 乘上每个 <code>j</code> 的插板值；最后对 <code>i</code> 从 <code>0..n</code> 按 <code>i</code> 奇偶加减 <code>g[i]</code>。</p>
-<h4>复杂度</h4>
-<p>建表 <code>O(K²)</code>，其中 <code>K = max(2n, maxArr+n-1) ≤ 2000</code>；求 <code>g</code> 为 <code>O(nm) ≤ 10^6</code>；空间 <code>O(K²)</code>。</p>
-<h4>易错点（<strong>原版两处 bug，已在代码注释中标注</strong>）</h4>
-<ul><li>原版把杨辉三角的建表上界写成 <code>k = n*2</code>。但插板要用的行号是 <code>arr[j]+n-i-1</code>，可以取 <code>arr[j]+n-1</code>。</li></ul>
-<p>  当 <code>n</code> 小、某类特产特别多时（例：<code>n=1, arr=[3]</code>，需要行号 <code>3</code>，而 <code>k=2</code>），<code>c[...]</code> 会越界取到 0，答案直接错。</p>
-<p>  **本集改成 <code>k = max(2*n, maxArr + n - 1)</code>**（<code>maxArr</code> 是 <code>max arr[j]</code>）；题面上界 <code>n≤1000, arr[j]≤1000</code>，所以 <code>k ≤ 2000 &lt; MAXK</code>。</p>
-<ul><li>原版直接写 <code>g[n] = 0</code>。但"0 个物品分给 0 个人"应当算 1 种方案；<code>m=0</code> 或所有 <code>arr[j]=0</code> 时答案是"每个同学都至少一个"→ 不可能（除非 <code>n=0</code>），</li></ul>
-<p>  而按反演公式必须让 <code>g[n]</code> 参与才能得到正确结果。<strong>本集改成 <code>allZero ? 1 : 0</code></strong>（即所有特产都为 0 时 <code>g[n]=1</code>）。</p>
-<ul><li>插板公式的行号 <code>x+y-1</code> 要整除，<code>c[...][0]=1</code> 由杨辉三角保底，不需要特判。</li></ul>
+<span id="problem-code04_nothingfear" aria-hidden="true"></span><h3 id="p4">四、Code03：P5505 分特产</h3>
+<p><strong>关键观察</strong>：<code>m</code> 种特产，第 <code>j</code> 种 <code>arr[j]</code> 个（同种不可区分），分给 <code>n</code> 个同学，每人至少一个。<code>f[k]</code> = 恰好 <code>k</code> 个同学空手，答案是 <code>f[0]</code>。</p>
+<p><code>g[i]</code> = 指定 <code>i</code> 个同学空手，其余随便：</p>
+<pre><code>g[i] = C(n,i) · Π_{j=1}^{m} C(arr[j] + (n-i) - 1, (n-i) - 1)</code></pre>
+<p>后面那坨是插板：<code>arr[j]</code> 个相同物品分给 <code>n-i</code> 个人、允许 0，方案 <code>C(arr[j]+n-i-1, n-i-1)</code>。各特产品种独立，乘起来。</p>
+<p><strong>关键一步</strong>：<code>i = n</code> 要单独处理——剩下 0 个人，只有所有 <code>arr[j] = 0</code> 时才有一种“空分配”，否则 0。原 Java 直接写 <code>g[n] = 0</code>，在全零数据上会少算，C++ 版改成 <code>g[n] = allZero ? 1 : 0</code>。另一个修正是建表上界：</p>
+<pre><code>int k = max(2 * n, maxArr + n - 1);  // 原 Java 只用 2n，会访问到没建出来的 c 位置</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ol><li>插板的上标是 <code>arr[j] + n - i - 1</code>，最大到 <code>maxArr + n - 1</code>，杨辉三角必须建这么高。</li><li><code>i = n</code> 的 <code>C(-1, -1)</code> 没有定义，必须特判，不能套公式。</li><li>答案 <code>f[0] = Σ_{i=0}^{n} (-1)^i g[i]</code>，<code>C(i,0) = 1</code> 省掉了。</li><li><code>n = 1</code>、<code>arr = [3]</code> → <code>1</code>（全给这一个人）；<code>n = 3</code>、<code>arr = [1]</code> → <code>0</code>（一个特产不够三人分）。</li></ol>
+<p><strong>自测</strong>：输入 <code>2 2 / 2 1</code>，本次已运行输出 <code>4</code>（洛谷样例）。再跑 <code>3 1 / 1</code> → <code>0</code>、<code>1 1 / 3</code> → <code>1</code>。<code>1 1 / 3</code> 能抓到「建表只到 <code>2n</code>」的错误。此时需要 <code>C(3,0)</code>，旧版只建到第 2 行。</p>
+<p><strong>复杂度</strong>：建表 <code>O(k²)</code>，实际代码取 <code>k = max(2n, maxArr + n − 1) ≤ 2000</code>。计算 <code>g</code> 要枚举 <code>n</code> 种人数和 <code>m</code> 种特产，总时间 <code>O(k² + n(m+1))</code>，表和辅助数组空间为 <code>O(k² + n + m)</code>。</p>
 <hr>
-<h3 id="problem-code04_nothingfear">4. 已经没有什么好害怕的了（P4859）</h3>
-<h4>题目</h4>
-<p>给 <code>n</code> 个糖果和 <code>n</code> 个药片，各有能量值。把糖果和药片两两配对，</p>
-<p>求"糖果能量 > 药片能量的配对数" 减去 "药片能量 > 糖果能量的配对数" 恰好为 <code>k</code> 的配对方案数，对 <code>10^9+9</code> 取模。<code>n ≤ 2000</code>。</p>
-<h4>思路推导</h4>
-<p>设"糖果大"的配对数为 <code>x</code>，"药片大"的配对数为 <code>y</code>，则 <code>x+y=n</code>、<code>x-y=k</code>，</p>
-<p>解得 <code>x=(n+k)/2</code>。所以 <code>n+k</code> 为奇数或 <code>x&gt;n</code> 时直接无解，输出 0。问题化为：<strong>恰好 <code>x</code> 对糖果大</strong>。</p>
-<p>排序并不改变答案（配对是集合意义上的），排完序后"比 <code>a[i]</code> 小的药片个数" <code>small[i]</code> 单调。</p>
-<p><code>dp[i][j]</code>：考虑前 <code>i</code> 个糖果，<strong>钦定</strong>了 <code>j</code> 对"糖果大"（每个都配一个更小的药片、且药片不重复用）的方案数。</p>
-<p>转移：要么第 <code>i</code> 个糖果不参与钦定 <code>dp[i-1][j]</code>；要么参与，它能挑的药片是 <code>small[i]</code> 个中除去已被前 <code>j-1</code> 对用掉的，共 <code>small[i]-j+1</code> 个：</p>
-<p>$$dp[i][j]=dp[i-1][j]+dp[i-1][j-1]\left(small[i]-j+1\right)$$</p>
-<p>钦定完 <code>j</code> 对后，剩余 <code>n-j</code> 对随便配，所以 <code>g(j)=dp[n][j]·(n-j)!</code>。</p>
-<p><code>g(j)=Σ_{i≥j}C(i,j)f(i)</code>，反演 <code>f(x)=Σ_{j≥x}(-1)^{j-x}C(j,x)g(j)</code>。</p>
-<h4>状态定义</h4>
-<ul><li><code>dp[i][j]</code>：见上；</li><li><code>small[i]</code>：排序后比 <code>a[i]</code> 小的药片个数（双指针/二分）；</li><li><code>g[j]</code>：钦定 <code>j</code> 对糖果大的方案数。</li></ul>
-<h4>转移</h4>
-<p><code>dp(i,j) = dp(i-1,j) + dp(i-1,j-1)*(small[i]-j+1)</code>；<code>g(j)=dp(n,j)*fac[n-j]</code>；最后按形式三反演。</p>
-<h4>复杂度</h4>
-<p>时间 <code>O(n²)</code>（<code>dp</code> 的 <code>j</code> 只到 <code>min(i, small[i])</code> 也行，但全枚举就 <code>n²=4×10^6</code>），空间 <code>O(n²)</code>。</p>
-<h4>易错点</h4>
-<ul><li><code>MOD = 10^9+9</code>，不是 <code>10^9+7</code>；</li><li><code>k</code> 的换算必须先判奇偶再除 2，<code>n+k</code> 是奇数时输出 0；</li><li><code>small[i]-j+1</code> 可能为负，但此时 <code>dp[i-1][j-1]=0</code>，乘积为 0，天然安全；</li><li>原版把 <code>i</code> 从 1 到 <code>n</code>、<code>j</code> 从 0 到 <code>i</code> 全枚举，正确但可以只枚举到 <code>min(i, small[i])</code>，这里保留原写法。</li></ul>
+<span id="problem-code05_game1" aria-hidden="true"></span><h3 id="p5">五、Code04：P4859 已经没有什么好害怕的了</h3>
+<p><strong>关键观察</strong>：每个糖果配一个药片。设「糖果 > 药片」的配对数 <code>x</code>，「药片 > 糖果」的是 <code>n-x</code>（能量互不相同，没有相等）。要求 <code>x - (n-x) = k</code>，即</p>
+<pre><code>x = (n + k) / 2</code></pre>
+<p><code>(n+k)</code> 为奇数直接输出 0。问题变成：数「恰好 <code>x</code> 对糖果大于药片」的完美匹配数。</p>
+<p><code>g[i]</code> = 指定 <code>i</code> 对「糖果 > 药片」的匹配数：先选出这 <code>i</code> 对，剩下 <code>n-i</code> 个糖果和药片任意配对，乘 <code>(n-i)!</code>。<code>dp[n][i]</code> 就是选 <code>i</code> 对的方案数。</p>
+<p><strong>关键一步</strong>：把 <code>a</code>、<code>b</code> 都排序，<code>small[i]</code> = 比 <code>a[i]</code> 小的药片个数。按糖果从左到右决策：</p>
+<pre><code>dp[i][j] = dp[i-1][j] + dp[i-1][j-1] * (small[i] - (j-1));</code></pre>
+<p>新增第 <code>i</code> 个糖果不配（第一项），或者配一个比它小的药片（第二项）。前面 <code>j-1</code> 对已经占用的药片都小于各自的糖果 <code>≤ a[i]</code>，所以一定都在这 <code>small[i]</code> 个里，减掉就得到剩余可选数。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li>模数是 <strong><code>1000000009</code></strong>（<code>1e9+9</code>），不是常见的 <code>1e9+7</code>；抄错模数会全 WA。</li><li>先做 <code>x = (n+k)/2</code> 的转换，反演里的 <code>k</code> 已经变成 <code>x</code>，别拿原始 <code>k</code> 去反演。</li><li><code>(n+k)</code> 奇数时无解（<code>x</code> 不是整数），输出 0。</li><li><code>dp[i][0] = 1</code>，<code>dp[i][j]</code> 当 <code>j &gt; i</code> 时是 0；<code>small[i] - (j-1)</code> 可能为负，循环上界取 <code>min(i, small[i])</code> 更稳。</li><li><code>n = 2000</code>，<code>dp[2001][2001]</code> 的 <code>long long</code> 约 32 MB，注意内存。</li></ol>
+<p><strong>自测</strong>：洛谷样例 <code>4 2 / 5 35 15 45 / 40 20 10 30</code>，本次已运行输出 <code>4</code>。<code>n = 1</code> 时：若 <code>a &gt; b</code>，<code>k = 1</code> → <code>x = 1</code> → 1；<code>k = 0</code> → <code>(1+0)</code> 奇数 → 0（确实不可能“糖果大配对数 = 0”当 <code>a &gt; b</code>）。能抓到「模数写成 1e9+7」和「忘了除 2」。</p>
+<p><strong>复杂度</strong>：<code>O(n²)</code> 时间，<code>O(n²)</code> 空间。</p>
 <hr>
-<h3 id="problem-code05_game1">5. 游戏（P6478）</h3>
-<h4>题目</h4>
-<p><code>n=2m</code> 个点的有根树（根为 1）。<code>m</code> 个点归小 A、<code>m</code> 个点归小 B，输入用 01 串给（0 是 A，1 是 B）。</p>
-<p>每回合双方各选一个自己未选过的点：若对手的点在自己的点的子树内，则本回合自己获胜；反过来失败；否则平局。</p>
-<p>求"非平局回合数恰好为 <code>k</code>"的情况数（<code>k=0..m</code>），对 <code>998244353</code> 取模。</p>
-<p><strong>两种情况不同 ⟺ 存在小 A 拥有的点 <code>x</code>，小 B 在 <code>x</code> 被小 A 选择的那个回合选的点不同</strong> —— 也就是一局游戏就是一个 A→B 的双射（回合顺序不算区别），总共 <code>m!</code> 种。</p>
-<h4>思路推导</h4>
-<p>设 <code>f(k)</code> = 恰好 <code>k</code> 对"非平局"，<code>g(i)</code> = 钦定 <code>i</code> 对非平局（不区分方向：A 的点 ⊂ B 的子树 或 B 的点 ⊂ A 的子树都算），其余随便配。于是 <code>g(i)=Σ_{j≥i}C(j,i)f(j)</code>。</p>
-<p>树上数"钦定 <code>i</code> 对互不相交的祖先-后代对"用树形背包：</p>
-<p><code>dp[u][j]</code> = 在 <code>u</code> 的子树内选出 <code>j</code> 组互不相交的 <code>(小A点, 小B点)</code> 配对、且小 B 点在小 A 点的子树内的方案数。</p>
-<p>合并孩子时做背包卷积：<code>dp[u][j+l] += dp[u][j]*dp[child][l]</code>；</p>
-<p>合并完所有孩子后，把 <code>u</code> 自己也算进去：若 <code>u</code> 属小 A，则它还能和子树里某个小 B 的点配，可选数是"子树内小 B 点数"减去已被前面 <code>i-1</code> 组用掉的那些：</p>
-<p><code>dp[u][i] += dp[u][i-1] * (num - (i-1))</code></p>
-<p>（<code>num</code> 是子树内对手阵营的点数；<code>u</code> 属于 B 时同理。）最后 <code>g(i)=dp[1][i]*(m-i)!</code>：钦定的 <code>i</code> 对配好之后，剩余 <code>m-i</code> 个 A 点和 <code>m-i</code> 个 B 点随便配。</p>
-<h4>状态定义</h4>
-<ul><li><code>dp[u][j]</code>：见上；</li><li><code>size[u]</code>：子树点数（用来确定 <code>j</code> 的上界）；</li><li><code>ufe</code>（迭代版）：手写栈，<code>ufe[top][0]=push标记, [1]=u, [2]=父节点, [3]=子节点指针</code>。</li></ul>
-<h4>转移</h4>
-<ol><li>递归/迭代后序：先处理所有孩子，再合并；</li><li>合并：<code>for j in 0..min(size[u]/2, m)</code> × <code>for l in 0..min(size[v]/2, m)</code>：<code>dp[u][j+l] += dp[u][j]*dp[v][l]</code>；</li><li>自身项：<code>dp[u][i] += dp[u][i-1]*(num-(i-1))</code>；</li><li>反演：<code>f[k] = Σ_{i≥k} (-1)^{i-k} C(i,k) g(i)</code>，<code>C(i,k)</code> 由杨辉三角/阶乘给。</li></ol>
-<p><code>j</code> 的上界取 <code>min(size[u]/2, m)</code> 是复杂度关键：<code>i</code> 组配对至少要用 <code>2i</code> 个点，所以不超过 <code>size[u]/2</code>，这保证了树背包是 <code>O(n·m)</code> 而不是 <code>O(n³)</code>。</p>
-<h4>复杂度</h4>
-<p>树背包 <code>O(n·m) ≈ 1.2×10^7</code> 次合并（每对点只在它们的 LCA 处合并一次），反演 <code>O(m²) ≈ 6×10^6</code>。</p>
-<p>空间：<code>dp[5001][5001]</code> 与 <code>c[5001][5001]</code> 各 <code>5001²</code> 个 <code>long long ≈ 200MB</code>，两份共约 <code>400MB</code>，洛谷 512MB 内存限制刚好够。</p>
-<h4>易错点</h4>
-<ul><li><strong>递归深度</strong>：<code>n=5000</code> 的链，递归版 <code>dfs</code> 会爆栈（Windows 默认 1MB，Linux 2MB），必须 <code>-Wl,--stack,268435456</code>；</li></ul>
-<p>  正式提交若不想依赖编译选项，用 <code>Code05_Game2</code> 的迭代版（手写 <code>ufe</code> 栈）。</p>
-<ul><li>合并孩子前 <code>son[u]=head[u]</code> 每个点只初始化一次，合并时遍历完指针直接把孩子接回数组，不会重复合并；</li></ul>
-<p>  <code>son</code> 数组<strong>每层调用都要重置</strong>（迭代版里是 <code>son[u]=head[u]</code> 显式重置），否则同一孩子会被合并两次。</p>
-<ul><li>反演里 <code>(-1)^{i-k}</code> 用 <code>(MOD-1)</code> 乘，不要 <code>-1</code> 直接取模；</li><li><code>num-(i-1)</code> 在 <code>i &gt; num</code> 时是负数，但此时 <code>dp[u][i-1]=0</code>，乘积为 0，不影响；</li><li>两个 <code>Code05_*.cpp</code> 不能同时链接（重复符号 + 内存爆），tests 里用命名空间隔离且只跑到 <code>n=8</code>。</li></ul>
+<h3 id="p6">六、Code05：P6478 游戏</h3>
+<p><strong>关键观察</strong>：<code>n = 2m</code>，树上每个点归小 A 或小 B，各 <code>m</code> 个。<code>m</code> 回合，每回合两人各选一个没选过的点；一个点是另一个的祖先时该回合<strong>非平局</strong>（谁在上谁赢）。求恰好 <code>k</code> 个非平局回合的配对方案数，<code>k = 0..m</code>。</p>
+<p><code>g[i]</code> = 选出 <code>i</code> 对「祖先—后代」配对的方案数（其余 <code>m-i</code> 对随便配）：<code>g[i] = dp[1][i] · (m-i)!</code>。再反演：</p>
+<pre><code>f[k] = Σ_{i=k}^{m} (-1)^{i-k} C(i,k) g[i]</code></pre>
+<p><strong>关键一步</strong>：<code>dp</code> 数的是<strong>不分胜负方向</strong>的「祖先—后代」对，这正是关键。处理点 <code>u</code> 时：</p>
+<pre><code>int num = belong[u][arr[u] ^ 1];       // 子树里与 u 异色的点数
+for (int i = 1; i &lt;= min(num, m); i++)
+    dp[u][i] += dp[u][i-1] * (num - i + 1);</code></pre>
+<p><code>u</code> 自己一定在配对的上方，和子树里任意一个异色点配成一对——小 A 在上、小 B 在上都算，所以数出来的就是「非平局」而不是「小 A 获胜」。先合并孩子的背包，再用 <code>u</code> 自己配，保证每个点只用一次。</p>
+<p><code>dp[u][i]</code> 的合并是标准树上背包：<code>dp[u][i+j] += dp[u][i] * dp[v][j]</code>，按 <code>size</code> 限制上界，总复杂度 <code>O(n²)</code>。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li>字符串里 <code>'0'</code> 表示小 A，<code>'1'</code> 表示小 B；<code>arr[u] ^ 1</code> 取异色。</li><li><code>n = 2</code> 时 <code>m = 1</code>，答案只有 <code>f[0]</code>、<code>f[1]</code> 两项。</li><li><code>n = 5000</code> 的链递归会爆栈：编译加 <code>&quot;-Wl,--stack,268435456&quot;</code>，或者直接用 <code>Game2</code> 的迭代版（手工栈 <code>ufe[MAXN][3]</code> 存 <code>u / 父 / 孩子迭代器</code>）。</li><li><code>(m-i)!</code> 的 <code>i</code> 到 <code>m</code>，<code>fac[0] = 1</code>。</li><li><code>dp</code> 的第二维只开到 <code>m</code>（<code>n/2</code>），开 <code>n</code> 会多一倍内存。</li></ol>
+<p><strong>自测</strong>：洛谷样例</p>
+<pre><code>4
+0011
+1 2
+2 3
+2 4</code></pre>
+<p>本次已运行输出 <code>0</code>、<code>0</code>、<code>2</code>。再跑 <code>2 / 01 / 1 2</code> → <code>0</code>、<code>1</code>。<strong>专抓方向错</strong>：链 <code>1-2-3-4</code>、归属 <code>0101</code> 时，正确答案是 <code>0 0 2</code>（两对都是非平局，但一场是小 A 赢、一场是小 B 赢）；如果只数「小 A 在上」，会得到 <code>1 1 0</code>。</p>
+<p><strong>复杂度</strong>：<code>O(n²)</code> 时间，<code>O(n·m)</code> 空间；<code>Game2</code> 额外 <code>O(n)</code> 栈空间。</p>
 <hr>
-<h3>C++ 移植要点</h3>
-<ul><li><strong>取模乘法</strong>：Java 里 <code>long</code> 直乘，C++ 要保证先提升成 <code>long long</code>。凡是 <code>a*b%MOD</code> 的两个因子都可能到 <code>10^9</code>，就写成 <code>(long long)</code> 或变量本身声明为 <code>long long</code>；</li><li><strong>负数取模</strong>：Java 的 <code>%</code> 与 C++ 一致（都朝零截断），但本集统一把 <code>-1</code> 换成 <code>MOD-1</code> 或 <code>(MOD-1)%MOD</code>，避免依赖符号语义；</li><li><strong>排序</strong>：<code>Arrays.sort(a, 1, n + 1)</code> → <code>std::sort(a + 1, a + n + 1)</code>（右端点是开区间）；<code>Arrays.sort(a)</code> → <code>std::sort(a.begin(), a.end())</code>；</li><li><strong>输入</strong>：<code>StreamTokenizer</code> → <code>scanf</code>；Kattio（<code>StringTokenizer</code>）保留成同名小结构体，方法名 <code>next/nextInt/nextLong/nextDouble/println/flush/close</code> 全保留，内部用 <code>cin</code> 实现，方便与原版逐行对照；</li><li><strong>静态成员</strong>：类内 <code>public static</code> 数组/变量 → <code>inline static</code>（C++17 起可在类内直接定义），类外不用再写定义；这样 <code>using G = Code0x_Xxx; G::n</code> 就和 Java 的 <code>Code0x_Xxx.n</code> 一模一样；</li><li><strong><code>Math.min</code> → <code>std::min</code>，<code>Integer.MIN_VALUE</code> → <code>INT_MIN</code>，<code>Arrays.fill</code> → <code>std::fill</code></strong>；</li><li><strong>方法名 <code>next</code></strong> 与 <code>std::next</code> 同名没问题（类作用域优先查找），不要为了避让而改名，会违背"保留方法名"；</li><li><strong>内存</strong>：静态二维数组按原 <code>MAXN</code> 开；<code>Code05_Game1/2</code> 单个文件约 400MB，测试里不要同时实例化两份大数组；</li><li><strong>完整 main</strong>：本集 5 题都是 ACM 模式，全部带完整 <code>main</code>，且都用 <code>#ifndef NO_MAIN</code> 包住，方便 <code>tests.cpp</code> <code>#include</code>；</li><li><strong>栈</strong>：<code>g++ -std=c++17 -O2 -Wall &quot;-Wl,--stack,268435456&quot;</code>（PowerShell 里 <code>-Wl</code> 参数必须整体加引号，否则 PowerShell 会把逗号当分隔符，报 <code>Missing argument</code>）。</li></ul>
-<h3>正确性验证</h3>
-<p>编译命令（每个文件都真跑过，<code>0 error / 0 warning</code>）：</p>
-<pre><code>g++ -std=c++17 -O2 -Wall Code01_Derangement.cpp -o Code01_Derangement.exe
-... （其余 5 个同理）
-g++ -std=c++17 -O2 -Wall &quot;-Wl,--stack,268435456&quot; tests.cpp -o tests.exe</code></pre>
-<p><code>tests.cpp</code> 用 <code>#define NO_MAIN</code> 后 <code>#include</code> 本集全部 6 个 cpp，再用命名空间隔离同名类，5 组测试：</p>
-<table><thead><tr><th>测试</th><th>方式</th><th>结果</th></tr></thead><tbody><tr><td>① 错排</td><td><code>ways1</code> 递推 vs <code>ways2</code> 容斥，<code>n=1..20</code>；<code>n≤9</code> 与"全排列暴力统计"对拍；<code>long long</code> 范围打印 <code>n=20</code></td><td>ok</td></tr><tr><td>② 集合计数</td><td><code>n≤4</code> 枚举全部 <code>2^{2^n}</code> 个非空集合族暴力统计交集；<code>n≤120</code> 检查 <code>Σ_k ans_k = 2^{2^n}-1</code>；<code>n=10^6</code> 跑 <code>k=0</code> 与 <code>k=n</code> 两个边界</td><td>ok（<code>k=0 → 652816389</code>，<code>k=n-1 → 2000000</code>）</td></tr><tr><td>③ 分特产</td><td><code>n≤4, m≤3, arr∈[0,3]</code> 全枚举每种特产的分配方式暴力；单种特产 <code>C(v-1,n-1)</code> 对比；<code>n=m=1000</code> 与 <code>m=0</code> 边界</td><td>ok（<code>n=2000, k=0 → 845463311</code> 为 ④ 的输出，见下）</td></tr><tr><td>④ 已经不害怕</td><td><code>n≤7</code> 随机 10 组对全部 <code>k</code> 与 <code>n!</code> 全排列暴力对拍；题面样例；<code>Σ_{x=0..n}f(x)=n!</code> 不变量（<code>n=40,100,200</code>）；<code>n=2000</code> 边界</td><td>ok（<code>n=2000, k=0 → 845463311</code>）</td></tr><tr><td>⑤ 游戏</td><td><code>n=2,4,6,8</code> 各 8 棵随机树，与枚举 <code>m!</code> 种双射的暴力对拍（共 32 组）；<code>n=5000</code> 链：递归版 vs 迭代版 逐 <code>k</code> 比较，并验 <code>Σ f(k) = m!</code></td><td>ok（链上 <code>Σ f(k) = 91057667</code>，等于 <code>2500! mod 998244353</code>）</td></tr></tbody></table>
-<p>最终输出 <code>all pass</code>。另外用题面小样例直接跑 <code>main</code> 验证过输入输出：错排 <code>n=4 → 9</code>、<code>n=3 → 2</code>；分特产 <code>2 2 / 2 1 → 4</code>（与题面例子一致）；</p>
-<p>已经没有什么好害怕的了，题面例子 → <code>4</code>；游戏 <code>n=2, &quot;01&quot;, 1 2 → 0 / 1</code>；集合计数 <code>3 0 → 218</code>。</p>
-<p>调试过程中修掉的两处<strong>原版实现 bug</strong>（只在 <code>Code03</code>）：</p>
-<ol><li>杨辉三角建表上界 <code>k = n*2</code> 不够（<code>n</code> 小、<code>arr</code> 大时行号越界），改成 <code>k = max(2*n, maxArr+n-1)</code>；</li><li><code>g[n]</code> 硬写成 0，全部特产数量为 0 时应为 1，改成 <code>allZero ? 1 : 0</code>。</li></ol>
-<p>（<code>tests.cpp</code> 里还有两处<strong>测试判据本身</strong>的修正，与题目实现无关：游戏按题面"情况"的定义是 <code>m!</code> 局而不是 <code>(m!)²</code> 局；</p>
-<p><code>Code04</code> 的 <code>main</code> 只覆盖 <code>k=2x-n≥0</code> 的一半，所以验 <code>Σf=n!</code> 时直接按内部语义传 <code>k=x</code>。）</p>
-<h3>本集小结</h3>
-<p>二项式反演本质是同一件事的四种写法，做题时只需要问两个问题：<strong>① "恰好"和"至少"哪个好算？② 钦定之后"剩下的随便"怎么补（阶乘 / 插板 / 背包）？</strong></p>
-<p>本集 5 题正好把"补"的方式走了一遍：</p>
-<ul><li>错排：补 <code>(n-i)!</code>，容斥直接出公式，O(n)；</li><li>集合计数：补 <code>2^{2^{n-i}}</code>，靠反复平方在 O(n) 内算完；</li><li>分特产：补"把 <code>arr[j]</code> 个球分给 <code>n-i</code> 个人"的插板数，组合数是重点；</li><li>已经没有什么好害怕的了：先用排序把"比它小"变成 <code>small[i]</code>，再用 DP 数钦定的对数；</li><li>游戏：最复杂的一题，"钦定 i 对"变成树形背包，<code>j ≤ size[u]/2</code> 是复杂度不被卡住的命门，反演只占最后几行。</li></ul>
-<p>共同点：<strong>反演代码永远只有那一个 for 循环</strong>，难的是它前面"钦定"那一步。</p>
+<h3>Java 与 C++ 的差异（只列会影响写错的）</h3>
+<table><thead><tr><th>点</th><th>说明</th></tr></thead><tbody><tr><td>模数</td><td>Code02/03 是 <code>1e9+7</code>，Code04 是 <strong><code>1e9+9</code></strong>，Code05 是 <code>998244353</code>；三个都别抄混</td></tr><tr><td>原 Java 的 bug</td><td>Code02 <code>fac[0]</code> 未置 1；Code03 建表上界只到 <code>2n</code>、且 <code>g[n]</code> 写死 0。C++ 版都已修，文件头有注释</td></tr><tr><td>静态数组</td><td><code>inline static</code> + 结构体，<code>tests.cpp</code> 能 include 所有版本</td></tr><tr><td>大数组</td><td>Code02 <code>n = 10⁶</code> 三个 <code>long long</code> 表；Code05 <code>dp[5001][2501]</code>，都别开在栈上</td></tr><tr><td>递归爆栈</td><td>Code05 <code>Game1</code> 递归深度可达 5000，Windows 1MB 栈会崩 → 加 <code>-Wl,--stack,268435456</code> 或换 <code>Game2</code></td></tr><tr><td>输入</td><td>Code05 读 <code>n</code>、字符串、<code>n-1</code> 条边；<code>1e6</code> 级输入用 <code>scanf</code> 或关同步</td></tr><tr><td>类型</td><td>组合数中间乘法一律 <code>long long</code>；<code>1e9+9</code> 下 <code>int*int</code> 溢出</td></tr></tbody></table>
+<details>
+<summary>编译、自测与验证记录（点开）</summary>
+<ul><li>编译：<code>class145</code> 下 6 个实现 + <code>tests.cpp</code> 用 <code>g++ -std=c++17 -O2 -Wall</code>，全部 0 error、0 warning；<code>tests.cpp</code> 链接加 <code>&quot;-Wl,--stack,268435456&quot;</code>。</li><li><code>tests.cpp</code> 本次实跑输出 <code>all pass</code>，分组：<code>[1/5]</code> 错排、<code>[2/5]</code> 集合计数、<code>[3/5]</code> 分特产、<code>[4/5]</code> 糖果、<code>[5/5]</code> 游戏。</li></ul>
+<p>  - 集合计数 <code>n = 10⁶</code>：<code>k = 0</code> → <code>652816389</code>，<code>k = n-1</code> → <code>2000000</code>；</p>
+<p>  - 糖果 <code>n = 2000, k = 0</code> → <code>845463311</code>；</p>
+<p>  - 游戏 <code>n = 5000</code> 链：<code>Σ f[k] = 91057667</code>，等于 <code>m! mod 998244353</code>（配对总数守恒）；</p>
+<p>  - 游戏另有 32 组 <code>n ≤ 8</code> 随机树与 <code>m!</code> 暴力枚举对拍。</p>
+<ul><li>demo 本次实跑：</li></ul>
+<p>  - 错排 <code>4</code> → <code>9</code>；</p>
+<p>  - 集合计数 <code>3 0</code> → <code>218</code>；<code>1 0</code> → <code>2</code>；</p>
+<p>  - 分特产 <code>2 2 / 2 1</code> → <code>4</code>；<code>3 2 / 1 2</code> → <code>3</code>；<code>3 1 / 1</code> → <code>0</code>；<code>1 1 / 3</code> → <code>1</code>；</p>
+<p>  - 糖果 <code>4 2 / 5 35 15 45 / 40 20 10 30</code> → <code>4</code>；</p>
+<p>  - 游戏 <code>4 / 0011 / 1-2 2-3 2-4</code> → <code>0 0 2</code>；<code>2 / 01 / 1 2</code> → <code>0 1</code>。</p>
+<ul><li>待核实：集合计数 <code>n = 1, k = 0</code> 的 <code>2</code> 是手推 + 实跑一致，但洛谷题面没有这个小样例；P5505 公开题面只写出 <code>n</code>、<code>m</code> 和各类数量的上限 <code>1000</code>，未明写下限。对零值，现有代码仅在接收人数大于 0 时用插板。<code>n = 0</code> 时直接由空分配的分支得到结果：全空为 <code>1</code>，还有特产为 <code>0</code>。</li></ul>
+</details>
 </div></div></body></html>
