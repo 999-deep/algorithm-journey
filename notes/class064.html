@@ -33,7 +33,7 @@ a{color:var(--acc)}
 <ul><li><a href="#p1">Dijkstra 骨架：网络延迟时间（LeetCode 743）</a></li><li><a href="#p2">模版搬到 ACM：单源最短路（P4779）</a></li><li><a href="#p3">把加法换成 max：最小体力消耗路径（1631）</a></li><li><a href="#p4">同款瓶颈最短路：水位上升的泳池（778）</a></li><li><a href="#p5">状态 BFS：获取所有钥匙（864）</a></li><li><a href="#p6">分层图：电动车游城市</a></li><li><a href="#p7">分层图：飞行路线（P4568）的两版堆</a></li></ul>
 <p><strong>文件</strong>：<a href="../source.html?file=cpp/class064/Code01_DijkstraLeetcode.cpp">Code01_DijkstraLeetcode.cpp</a>、<a href="../source.html?file=cpp/class064/Code01_DijkstraLuogu.cpp">Code01_DijkstraLuogu.cpp</a>、<a href="../source.html?file=cpp/class064/Code02_PathWithMinimumEffort.cpp">Code02_PathWithMinimumEffort.cpp</a>、<a href="../source.html?file=cpp/class064/Code03_SwimInRisingWater.cpp">Code03_SwimInRisingWater.cpp</a>、<a href="../source.html?file=cpp/class064/Code04_ShortestPathToGetAllKeys.cpp">Code04_ShortestPathToGetAllKeys.cpp</a>、<a href="../source.html?file=cpp/class064/Code05_VisitCityMinCost.cpp">Code05_VisitCityMinCost.cpp</a>、<a href="../source.html?file=cpp/class064/Code06_FlightPath1.cpp">Code06_FlightPath1.cpp</a>、<a href="../source.html?file=cpp/class064/Code06_FlightPath2.cpp">Code06_FlightPath2.cpp</a>；对拍在 <a href="../source.html?file=cpp/class064/tests.cpp">tests.cpp</a>。</p>
 <hr>
-<h3 id="p1">一、Code01：Dijkstra 骨架——网络延迟时间（LeetCode 743）</h3>
+<span id="problem-code01_dijkstraleetcode" aria-hidden="true"></span><h3 id="p1">一、Code01：Dijkstra 骨架——网络延迟时间（LeetCode 743）</h3>
 <p><strong>题目</strong>：<code>n</code> 个节点标 1..n，<code>times[i] = (u, v, w)</code> 是有向边；从 <code>s</code> 发信号，求所有节点都收到信号的最短时间，有节点收不到返回 <code>-1</code>。<code>n ≤ 100</code>，边数 ≤ 6000，<code>w ≤ 100</code>。</p>
 <p><strong>关键观察</strong>：同一份算法给了两版，差别只在「图怎么存、堆怎么写」，而 Dijkstra 本体一行没变：每次从堆里弹出当前距离最小的点，它的距离就已定局，然后拿它松弛出边。两版的取舍是：</p>
 <ul><li><code>networkDelayTime1</code>：现场建 <code>vector&lt;vector&lt;array&lt;int,2&gt;&gt;&gt;</code>，用 <code>priority_queue</code>，堆里存 <code>{点, 距离}</code>。<strong>同一个点会反复入堆</strong>，靠 <code>visited</code> 在第一次弹出时定终局。</li><li><code>networkDelayTime2</code>：链式前向星 + <strong>反向索引堆</strong>，堆里只存点编号。<code>where[v]</code> 三态——<code>-1</code> 从没进过堆、<code>-2</code> 已弹出（定局）、<code>&gt;= 0</code> 此刻在堆上的下标。<strong>堆里永远没有重复点</strong>。</li></ul>
@@ -52,7 +52,7 @@ a{color:var(--acc)}
 <p><strong>自测</strong>：<code>n=4, m=4, s=2</code>，边 <code>2→1(1) 2→3(1) 3→4(1) 2→4(4)</code>，两版都应输出 <code>2</code>（本次已运行）。这条能抓到「答案取最后一个点」和「忘了跳过重复入堆」。再补 <code>n=2, m=1, s=1</code>，边 <code>1→2(1)</code>：输出 <code>1</code>；若把不可达判断写成 <code>visited</code> 就会漏掉真正的孤点。</p>
 <p><strong>复杂度</strong>：<code>O((n + m) log n)</code> 时间；反向索引堆版额外 <code>O(n)</code> 的 <code>where</code>/<code>heap</code>，普通堆版堆里最多 <code>m</code> 条记录。</p>
 <hr>
-<h3 id="p2">二、Code01：模版搬到 ACM——单源最短路（洛谷 P4779）</h3>
+<span id="problem-code01_dijkstraluogu" aria-hidden="true"></span><h3 id="p2">二、Code01：模版搬到 ACM——单源最短路（洛谷 P4779）</h3>
 <p><strong>题目</strong>：<code>n</code> 个点、<code>m</code> 条<strong>有向</strong>非负边、源点 <code>s</code>，输出 <code>s</code> 到每个点的距离。<code>n ≤ 10⁵</code>，<code>m ≤ 2×10⁵</code>，<code>0 ≤ w_i ≤ 10⁹</code>，且 <code>Σw_i ≤ 10⁹</code>、保证 <code>s</code> 可达所有点。</p>
 <p><strong>关键观察</strong>：这就是上一节 <code>networkDelayTime2</code> 的静态数组版，一行算法没改，只把「一次调用」扩成「多组数据读到 EOF」。</p>
 <p><strong>为什么 <code>int</code> 够用</strong>：题面给的是 <code>0 ≤ Σw_i ≤ 10⁹</code>，任何一条最短路的长度都不超过全体边权和，所以不会越过 <code>INT_MAX = 2147483647</code>。换成只给 <code>w_i ≤ 10⁹</code> 的题（比如某些加强版），就得把 <code>distance</code> 换 <code>long long</code>。<strong>待核实：若题目数据更新后放宽了 Σw，本实现会溢出。</strong></p>
@@ -66,7 +66,7 @@ for (int ei = head[v]; ei &gt; 0; ei = next[ei]) { ... }</code></pre>
 <p><strong>自测</strong>：<code>4 6 1</code> + 边 <code>1 2 2 / 2 3 2 / 2 4 1 / 1 3 5 / 3 4 3 / 1 4 4</code>，应输出 <code>0 2 4 3</code>（本次已运行）。这条能抓到「忘了 <code>build</code> 清零」——第二组数据会带上一组的残留距离。</p>
 <p><strong>复杂度</strong>：<code>O((n + m) log n)</code>；<code>n=10⁵, m=2×10⁵</code> 在 2s 内很宽裕。</p>
 <hr>
-<h3 id="p3">三、Code02：把加法换成 max——最小体力消耗路径（LeetCode 1631）</h3>
+<span id="problem-code02_pathwithminimumeffort" aria-hidden="true"></span><h3 id="p3">三、Code02：把加法换成 max——最小体力消耗路径（LeetCode 1631）</h3>
 <p><strong>题目</strong>：<code>rows × columns</code> 的高度表，四方向移动，路径代价是「相邻格子高度差绝对值的最大值」，求左上到右下的最小代价。尺寸 ≤ 100×100。</p>
 <p><strong>关键观察</strong>：代价不是求和而是取 <code>max</code>，但 Dijkstra 依然成立。原因有两条：每条边权（高度差）非负；<code>max</code> 对「取更小」是单调的——把前缀代价换小，往后接任何边得到的 <code>max</code> 只会更小或不变。所以「弹出的第一个值就是最终值」这个论证一字不改。</p>
 <p><strong>转移</strong>：<code>nc = max(c, |heights[x][y] - heights[nx][ny]|)</code>，<code>nc &lt; distance[nx][ny]</code> 才更新入堆。</p>
@@ -79,7 +79,7 @@ visited[x][y] = true;</code></pre>
 <p><strong>自测</strong>：样例 <code>[[1,2,2],[3,8,2],[5,3,5]]</code> 应输出 <code>2</code>；<code>1×1</code> 高度 5 应输出 <code>0</code>；<code>100×100</code> 全平应输出 <code>0</code>（三条本次都跑过，见文末）。样例那条能抓到「取了差值的和」或「没按 <code>max</code> 松弛」。</p>
 <p><strong>复杂度</strong>：<code>O(nm log(nm))</code>；每格最多入堆 4 次。</p>
 <hr>
-<h3 id="p4">四、Code03：同款瓶颈最短路——水位上升的泳池（LeetCode 778）</h3>
+<span id="problem-code03_swiminrisingwater" aria-hidden="true"></span><h3 id="p4">四、Code03：同款瓶颈最短路——水位上升的泳池（LeetCode 778）</h3>
 <p><strong>题目</strong>：<code>n × n</code> 的 <code>grid[i][j]</code> 是平台高度，<code>t</code> 时刻水位为 <code>t</code>；水位要<strong>同时淹没两个平台</strong>才能通过，从 <code>(0,0)</code> 游到 <code>(n-1,n-1)</code>，求最少时间。<code>n ≤ 50</code>，高度是 <code>0..n²-1</code> 的一个排列。</p>
 <p><strong>关键观察</strong>：边权定义成 <code>max(grid[x][y], grid[nx][ny])</code>，就是「过这条边至少要等到的水位」，于是又是瓶颈最短路。</p>
 <p><strong>为什么转移只写 <code>max(c, grid[nx][ny])</code></strong>：<code>c</code> 是能站在 <code>(x,y)</code> 上的最小水位，必然已有 <code>c ≥ grid[x][y]</code>，所以 <code>max(c, grid[x][y], grid[nx][ny])</code> 里的 <code>grid[x][y]</code> 是多余的。</p>
@@ -91,7 +91,7 @@ heap.push({0, 0, grid[0][0]});</code></pre>
 <p><strong>自测</strong>：<code>[[0,2],[1,3]]</code> 应输出 <code>3</code>（本次已运行）；<code>[[0]]</code> 应输出 <code>0</code>（本次已运行）。前者能抓到「起点高度没算进去」（会输出 2）。</p>
 <p><strong>复杂度</strong>：<code>O(n² log n²)</code>。</p>
 <hr>
-<h3 id="p5">五、Code04：状态 BFS——获取所有钥匙（LeetCode 864）</h3>
+<span id="problem-code04_shortestpathtogetallkeys" aria-hidden="true"></span><h3 id="p5">五、Code04：状态 BFS——获取所有钥匙（LeetCode 864）</h3>
 <p><strong>题目</strong>：网格里 <code>.</code> 空、<code>#</code> 墙、<code>@</code> 起点、小写是钥匙、大写是对应的锁；没钥匙不能过锁，求拿齐前 <code>k</code> 把钥匙（<code>1 ≤ k ≤ 6</code>）的最少步数，拿不到返回 <code>-1</code>。</p>
 <p><strong>关键观察</strong>：每步代价都是 1，本该是 BFS；但<strong>不能只用 <code>(x,y)</code> 标访问</strong>——拿着 1 把钥匙和拿着 3 把钥匙，同一格能走的路完全不同。所以状态是 <code>(x, y, 掩码)</code>，等于把图分成 <code>2^k</code> 层，层内走、捡钥匙时往上跳一层。</p>
 <p><strong>掩码怎么算</strong>：扫全图，遇到 <code>a..f</code> 就 <code>key |= 1 &lt;&lt; (c - 'a')</code>；题面保证钥匙恰好是字母表前 <code>k</code> 个，所以 <code>key</code> 就是全集，<code>ns == key</code> 即通关。</p>
@@ -107,7 +107,7 @@ if (ns == key) return level;</code></pre>
 <p><strong>自测</strong>：样例 <code>[&quot;@.a..&quot;,&quot;###.#&quot;,&quot;b.A.B&quot;]</code> 应输出 <code>8</code>；<code>[&quot;@..aA&quot;,&quot;..B#.&quot;,&quot;....b&quot;]</code> 应输出 <code>6</code>；<code>[&quot;@#&quot;,&quot;#a&quot;]</code>（墙围死）应输出 <code>-1</code>（三个本次都跑过）。第三条专抓「拿不到钥匙时返回 0」。</p>
 <p><strong>复杂度</strong>：<code>O(nm·2^k)</code>，<code>k ≤ 6</code> 时状态数 ≤ 5.8 万。</p>
 <hr>
-<h3 id="p6">六、Code05：分层图——电动车游城市</h3>
+<span id="problem-code05_visitcitymincost" aria-hidden="true"></span><h3 id="p6">六、Code05：分层图——电动车游城市</h3>
 <p><strong>题目</strong>：<code>N</code> 个城市 0..N-1，<code>paths[i] = {A,B,距离}</code> 是双向路；满电跑 <code>cnt</code>，每走 1 单位耗 1 电、花 1 时间；初始电量 0，每城可充电，<code>charge[i]</code> 是每充 1 单位电的时间。求 <code>start → end</code> 的最少时间。</p>
 <p><strong>关键观察</strong>：只看城市不够——同样在城市 <code>u</code>，电量 2 和电量 5 能走的路不同。所以<strong>把 <code>(城市, 电量)</code> 当成图上的一个点</strong>，<code>cnt+1</code> 层，每层是一张原图。</p>
 <p><strong>两类边</strong>：</p>
@@ -120,7 +120,7 @@ if (cur == end) return cost;</code></pre>
 <p><strong>自测</strong>：<code>n=3, cnt=2, start=0, end=2</code>，<code>charge = 1 1 1</code>，两条路 <code>0-1(1)</code>、<code>1-2(1)</code>：应输出 <code>4</code>（在 0 号城充满 2 格电花 2 时间，再走两段花 2）——本次已运行；<code>start == end</code> 输出 <code>0</code>。第一条能抓到「充电边写成 <code>power+1 ≤ cnt</code> 但代价用了 <code>charge[next]</code>」。</p>
 <p><strong>复杂度</strong>：<code>O((n(c+1) + m(c+1)) log(n(c+1)))</code>，<code>c = cnt</code>。</p>
 <hr>
-<h3 id="p7">七、Code06：分层图——飞行路线（洛谷 P4568）的两版堆</h3>
+<span id="problem-code06_flightpath1" aria-hidden="true"></span><h3 id="p7">七、Code06：分层图——飞行路线（洛谷 P4568）的两版堆</h3>
 <p><strong>题目</strong>：<code>n</code> 个城市 0..n-1，<code>m</code> 条<strong>双向</strong>航线带价格，最多免费坐 <code>k</code> 条，求 <code>s → t</code> 最小花费。<code>n ≤ 10⁴</code>，<code>m ≤ 5×10⁴</code>，<code>0 ≤ k ≤ 10</code>，<code>0 ≤ c ≤ 10³</code>（价格可以为 0）。</p>
 <p><strong>关键观察</strong>：和上一题同构，状态换成 <code>(城市, 已用免费次数)</code>，<code>use ∈ [0,k]</code>，共 <code>k+1</code> 层。两条转移：</p>
 <p><strong>关键一步</strong>：免费的那次跨层、代价 <code>+0</code>；照付的那次留在本层、代价 <code>+w</code>，其余交给堆里的 Dijkstra：</p>

@@ -34,7 +34,7 @@ a{color:var(--acc)}
 <p><strong>文件</strong>：每题两版，<code>...1.cpp</code> 是<strong>保留手写栈</strong>的版本（<code>fse[MAXN][3]</code> 当栈、<code>dfs3/dfs4</code>，对应原 Java 版 <code>main</code> 的调用方式，递归版 <code>dfs1/dfs2</code> 留在文件里当对照）；<code>...2.cpp</code> 是<strong>只留递归</strong>的版本（C++ 的栈够深，递归版更短，逻辑与版本 1 逐行对应）。两版的线段树、路径操作、子树操作完全一致，区别只在两遍 dfs 怎么写，输出逐字节相同。对拍脚本是 <a href="../source.html?file=cpp/class161/tests.cpp">tests.cpp</a>（只测 Code01 的结构不变量 + 暴力）和 <a href="../cpp/class161/tests.py">tests.py</a>（七题全部对拍 + 大数据互拍）。</p>
 <table><thead><tr><th>题</th><th>文件</th><th>原题</th></tr></thead><tbody><tr><td>01</td><td><a href="../source.html?file=cpp/class161/Code01_HLD1.cpp">Code01_HLD1.cpp</a> / <a href="../source.html?file=cpp/class161/Code01_HLD2.cpp">Code01_HLD2.cpp</a></td><td><a href="https://www.luogu.com.cn/problem/P3384">P3384</a></td></tr><tr><td>02</td><td><a href="../source.html?file=cpp/class161/Code02_LCA1.cpp">Code02_LCA1.cpp</a> / <a href="../source.html?file=cpp/class161/Code02_LCA2.cpp">Code02_LCA2.cpp</a></td><td><a href="https://www.luogu.com.cn/problem/P3379">P3379</a></td></tr><tr><td>03</td><td><a href="../source.html?file=cpp/class161/Code03_PathMaxAndSum1.cpp">Code03_PathMaxAndSum1.cpp</a> / <a href="../source.html?file=cpp/class161/Code03_PathMaxAndSum2.cpp">...2.cpp</a></td><td><a href="https://www.luogu.com.cn/problem/P2590">P2590</a></td></tr><tr><td>04</td><td><a href="../source.html?file=cpp/class161/Code04_PackageManager1.cpp">Code04_PackageManager1.cpp</a> / <a href="../source.html?file=cpp/class161/Code04_PackageManager2.cpp">...2.cpp</a></td><td><a href="https://www.luogu.com.cn/problem/P2146">P2146</a></td></tr><tr><td>05</td><td><a href="../source.html?file=cpp/class161/Code05_Coloring1.cpp">Code05_Coloring1.cpp</a> / <a href="../source.html?file=cpp/class161/Code05_Coloring2.cpp">...2.cpp</a></td><td><a href="https://www.luogu.com.cn/problem/P2486">P2486</a></td></tr><tr><td>06</td><td><a href="../source.html?file=cpp/class161/Code06_Tourism1.cpp">Code06_Tourism1.cpp</a> / <a href="../source.html?file=cpp/class161/Code06_Tourism2.cpp">...2.cpp</a></td><td><a href="https://www.luogu.com.cn/problem/P3976">P3976</a></td></tr><tr><td>07</td><td><a href="../source.html?file=cpp/class161/Code07_FarAway1.cpp">Code07_FarAway1.cpp</a> / <a href="../source.html?file=cpp/class161/Code07_FarAway2.cpp">...2.cpp</a></td><td><a href="https://www.luogu.com.cn/problem/P3979">P3979</a></td></tr></tbody></table>
 <hr>
-<h3 id="p1">一、Code01：重链剖分模版（P3384）</h3>
+<span id="problem-code01_hld1" aria-hidden="true"></span><h3 id="p1">一、Code01：重链剖分模版（P3384）</h3>
 <p><strong>关键观察</strong>：<code>siz</code> 最大的儿子叫重儿子，重儿子接起来叫重链，链头记 <code>top</code>。按「先走重儿子」的 dfs 序给点上号，得到两条正好互补的性质：<strong>重链连续</strong>（<code>top</code> 相同的点 <code>dfn</code> 连续），<strong>子树连续</strong>（子树是 <code>[dfn[u], dfn[u]+siz[u]-1]</code>）。路径能切段，是因为每跳一次链头，所在子树的规模至少翻倍，所以最多跳 <code>O(log n)</code> 次。</p>
 <p><strong>状态与不变量</strong>：<code>dfn</code> 必须是 <code>1..n</code> 的排列；<code>seg[dfn[u]] == u</code>；<code>top[u]</code> 必须是 <code>u</code> 的祖先；<code>son[u]</code> 必须是 <code>siz</code> 最大的那个儿子；子树区间是闭区间 <code>[dfn[u], dfn[u]+siz[u]-1]</code>。这五条被 <code>tests.cpp</code> 单独当不变量测，任何一条破了后面全错。</p>
 <p><strong>关键一步</strong>：迭代版 <code>dfs4</code> 用 <code>edge == -1 / -2 / 其他</code> 三态区分「刚进节点」「重儿子回来了」「继续扫轻边」，靠 <code>push</code> 顺序保证重儿子<strong>先进先出</strong>：</p>
@@ -61,7 +61,7 @@ a{color:var(--acc)}
 <p>输出 <code>42 / 45 / 38</code>（本次已运行，两版一致）。手推：路径 4-3-<strong>5 含节点 3</strong>，加 10 后 3、4、5 变 <code>13,14,15</code>，和是 42；子树 3 加 1 后为 <code>14,15,16</code>，和 45；最后 <code>1-3-5</code> 是 <code>8+14+16=38</code>。这组专抓「忘了路径中间点」和「<code>dfn</code> 没反查」——把 3 漏掉就是 32/35/28。</p>
 <p><strong>复杂度</strong>：预处理 <code>O(n)</code>；每次路径操作 <code>O(log² n)</code>（<code>O(log n)</code> 段 × 每段 <code>O(log n)</code>），每次子树操作 <code>O(log n)</code>；空间 <code>O(n)</code>。</p>
 <hr>
-<h3 id="p2">二、Code02：求 LCA（P3379）</h3>
+<span id="problem-code02_lca1" aria-hidden="true"></span><h3 id="p2">二、Code02：求 LCA（P3379）</h3>
 <p><strong>关键观察</strong>：求 LCA 只要剖分的一半——<code>fa / dep / top</code>，<strong>根本不需要 <code>dfn</code> 和 <code>seg</code></strong>。<code>top</code> 不同时让「链头更深」的那个点上跳到 <code>fa[top]</code>；<code>top</code> 相同时 <code>dep</code> 小的就是 LCA。因为每跳一次链头规模至少翻倍，单次 <code>O(log n)</code>。</p>
 <p><strong>关键一步</strong>：</p>
 <pre><code>	while (top[a] != top[b]) {
@@ -84,7 +84,7 @@ a{color:var(--acc)}
 <p>输出 <code>3 / 1 / 4 / 1</code>（本次已运行，两版一致）。第 3 行 <code>4 4</code> 抓「同点询问」——若先跳再判会返回父节点；第 4 行抓「<code>root</code> 参与询问」。</p>
 <p><strong>复杂度</strong>：预处理 <code>O(n)</code>，单次询问 <code>O(log n)</code>，空间 <code>O(n)</code>。</p>
 <hr>
-<h3 id="p3">三、Code03：树的统计（P2590）</h3>
+<span id="problem-code03_pathmaxandsum1" aria-hidden="true"></span><h3 id="p3">三、Code03：树的统计（P2590）</h3>
 <p><strong>关键观察</strong>：点权是<strong>输入给的初值</strong>、只有单点改，所以线段树<strong>不需要任何懒标记</strong>；但要在同一棵树上同时维护 <code>max</code> 和 <code>sum</code> 两份信息。<code>CHANGE</code> 是「把点权改成 y」，不是加；<code>QMAX / QSUM</code> 走路径。</p>
 <p><strong>关键一步</strong>：<code>up</code> 同时合并两份，路径查询各自累加：</p>
 <pre><code>void up(int i) {
@@ -112,7 +112,7 @@ QSUM 4 5</code></pre>
 <p>输出 <code>5 / 6 / 10 / 11 / 13</code>（本次已运行，两版一致）。路径 4-3-5 是 <code>3,5,-4</code> → max 5；<code>1-3-4</code> 是 <code>-2+5+3=6</code>；改 3 号点为 10 后 <code>1-3-4</code> 的 max 变 10；<code>2-1-3-5</code> 是 <code>7-2+10-4=11</code>；5 号点改 0 后 <code>4-3-5</code> 是 <code>3+10+0=13</code>。这组专抓<strong>负数点权</strong>：<code>queryMax</code> 初值若写 0，<code>QMAX 4 5</code> 不会错（有正数），但把点权全设负就会错成 0。</p>
 <p><strong>复杂度</strong>：预处理 <code>O(n)</code>；<code>CHANGE</code> <code>O(log n)</code>，<code>QMAX / QSUM</code> <code>O(log² n)</code>；空间 <code>O(n)</code>。</p>
 <hr>
-<h3 id="p4">四、Code04：软件包管理器（P2146）</h3>
+<span id="problem-code04_packagemanager1" aria-hidden="true"></span><h3 id="p4">四、Code04：软件包管理器（P2146）</h3>
 <p><strong>关键观察</strong>：依赖关系是一棵<strong>以 0 号包为根</strong>的树（每个包只依赖一个，所以是树不是图）。「安装 x」= 把<strong>根到 x 的整条路径</strong>置 1（依赖链全装上）；「卸载 x」= 把 <strong>x 的整棵子树</strong>置 0（依赖它的全卸掉）。问「改变了几个包」不需要额外统计，<strong>只要记录操作前后 <code>sum[1]</code> 的差</strong>。</p>
 <p><strong>关键一步</strong>：一次操作 = 一次区间赋值 + 一次全局读：</p>
 <pre><code>int install(int x) {
@@ -141,7 +141,7 @@ uninstall 0</code></pre>
 <p>输出 <code>1 / 3 / 0 / 2 / 2 / 4</code>（本次已运行，两版一致）。依赖链：<code>1←0</code>、<code>2←0</code>、<code>3←1</code>、<code>4←3</code>、<code>5←0</code>。装 0 改 1 个；装 4 要连带 0-1-3-4 里没装的 1、3、4 共 3 个；再装 4 是 0；卸 3 连子树 <code>{3,4}</code> 共 2 个；再装 4 又补 2 个；卸 0 连全树已装的 <code>{0,1,3,4}</code> 共 4 个。第 3 行专抓「重复安装返回 0」，最后一行专抓「<code>uninstall</code> 用的是子树不是路径」。</p>
 <p><strong>复杂度</strong>：预处理 <code>O(n)</code>；<code>install</code> <code>O(log² n)</code>，<code>uninstall</code> <code>O(log n)</code>；空间 <code>O(n)</code>。</p>
 <hr>
-<h3 id="p5">五、Code05：染色（P2486）</h3>
+<span id="problem-code05_coloring1" aria-hidden="true"></span><h3 id="p5">五、Code05：染色（P2486）</h3>
 <p><strong>关键观察</strong>：颜色段是<strong>可合并的信息</strong>，但合并规则不是加法：左右两段拼起来，若 <code>rcolor[左] == lcolor[右]</code>，接缝处两段并成一段，段数要 <strong>减 1</strong>。所以线段树每个节点要维护三元组 <code>(sum, lcolor, rcolor)</code>。路径查询也因此不能用「区间求和」的写法，必须按顺序一段段合并。</p>
 <p><strong>关键一步</strong>：两处 <code>ans--</code>，一处在线段树内、一处在线段树外（跨链）。线段树内：</p>
 <pre><code>	int ans = query(jobl, jobr, l, mid, i &lt;&lt; 1) + query(jobl, jobr, mid + 1, r, i &lt;&lt; 1 | 1);
@@ -168,7 +168,7 @@ Q 4 5</code></pre>
 <p>输出 <code>3 / 2 / 1 / 2</code>（本次已运行，两版一致）。路径 2-1-3-4 颜色是 <code>2,1,1,2</code> → <code>[2][1,1][2]</code> 三段；4-3-5 是 <code>2,1,1</code> → 两段；把 2-1-3-4 全染 7 后该路径只剩 1 段；4-3-5 变 <code>7,7,1</code> → 两段。第 4 行专抓「跨链接缝没减」——漏了会得 2。</p>
 <p><strong>复杂度</strong>：预处理 <code>O(n)</code>；路径赋值 <code>O(log² n)</code>；路径查询 <code>O(log² n)</code> 再乘常数（每段一次 <code>query</code> + 最多两次 <code>pointColor</code>，所以是 <code>3 log²</code> 量级）。</p>
 <hr>
-<h3 id="p6">六、Code06：旅游（P3976）</h3>
+<span id="problem-code06_tourism1" aria-hidden="true"></span><h3 id="p6">六、Code06：旅游（P3976）</h3>
 <p><strong>关键观察</strong>：一次旅途 = 路径上「先买后卖」的最大差价，卖点必须买点之后（按行进方向）。这信息<strong>可合并</strong>，但要带方向：每个节点维护四元组 <code>(max, min, lprofit, rprofit)</code>——<code>lprofit</code> 是<strong>从左往右</strong>先买后卖的最大收益，<code>rprofit</code> 是<strong>从右往左</strong>的最大收益。合并 <code>A + B</code> 时：</p>
 <pre><code>lprofit = max(A.lprofit, B.lprofit, B.max - A.min)
 rprofit = max(A.rprofit, B.rprofit, A.max - B.min)</code></pre>
@@ -198,7 +198,7 @@ rprofit = max(A.rprofit, B.rprofit, A.max - B.min)</code></pre>
 <p>输出 <code>25 / 0 / 15 / 10</code>（本次已运行，两版一致）。链 <code>1-2-3-4</code> 价格 <code>10,20,5,30</code>：<code>1→4</code> 在 3 号点买 5、4 号点卖 30 得 25；<code>2→3</code> 是 <code>20→5</code> 一路跌，收益 0（不是 -15）；<code>4→1</code> 逆行是 <code>30,5,20,10</code>，买 5 卖 20 得 15；最后 <code>1→2</code> 是 <code>10→20</code> 得 10，随后两点各加 10。第 2 行专抓「负收益要 clamp 到 0」，第 3 行专抓<strong>方向</strong>（<code>rprofit</code> 用错会得 10）。</p>
 <p><strong>复杂度</strong>：预处理 <code>O(n)</code>；每次 <code>O(log² n)</code>（查询 + 更新各一遍）；空间 <code>O(n)</code>。</p>
 <hr>
-<h3 id="p7">七、Code07：遥远的国度（P3979）</h3>
+<span id="problem-code07_faraway1" aria-hidden="true"></span><h3 id="p7">七、Code07：遥远的国度（P3979）</h3>
 <p><strong>关键观察</strong>：换根之后，「<code>u</code> 的子树」的定义变了，但<strong>不需要重建剖分</strong>——<code>dfn / siz / top</code> 全按 1 号点为根算好，换根只改变 <code>root</code> 这个变量。查询 <code>u</code> 的当前子树分三种情况：</p>
 <ol><li><code>root == u</code>：整棵树都是 <code>u</code> 的子树 → 全局最小值 <code>minv[1]</code>；</li><li><code>root</code> <strong>不在</strong> <code>u</code> 的原子树里（<code>dfn[root]</code> 落在 <code>[dfn[u], dfn[u]+siz[u]-1]</code> 之外）：子树没变 → 查 <code>[dfn[u], dfn[u]+siz[u]-1]</code>；</li><li><code>root</code> <strong>在</strong> <code>u</code> 的原子树里：整棵树挖掉「装着 <code>root</code> 的那个儿子」的子树，剩下两段 <code>[1, dfn[son]-1]</code> 和 <code>[dfn[son]+siz[son], n]</code>。</li></ol>
 <p><strong>关键一步</strong>：第三种情况要先找出「<code>u</code> 的哪个儿子是 <code>root</code> 的祖先」。沿重链往上跳，<code>root</code> 和 <code>u</code> 不在同一条链时，若 <code>root</code> 的链头的父亲正好是 <code>u</code>，那个链头就是答案；同链时答案就是 <code>son[u]</code>（同一条重链必然一路走重儿子）：</p>

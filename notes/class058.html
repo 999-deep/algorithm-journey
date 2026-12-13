@@ -33,7 +33,7 @@ a{color:var(--acc)}
 <ul><li><a href="#p1">岛屿数量（LeetCode 200）</a></li><li><a href="#p2">被围绕的区域（LeetCode 130）</a></li><li><a href="#p3">最大人工岛（LeetCode 827）</a></li><li><a href="#p4">打砖块（LeetCode 803）</a></li></ul>
 <p><strong>文件</strong>：四题各一个实现文件 <a href="../source.html?file=cpp/class058/Code01_NumberOfIslands.cpp">Code01_NumberOfIslands.cpp</a>、<a href="../source.html?file=cpp/class058/Code02_SurroundedRegions.cpp">Code02_SurroundedRegions.cpp</a>、<a href="../source.html?file=cpp/class058/Code03_MakingLargeIsland.cpp">Code03_MakingLargeIsland.cpp</a>、<a href="../source.html?file=cpp/class058/Code04_BricksFallingWhenHit.cpp">Code04_BricksFallingWhenHit.cpp</a>；对拍在 <a href="../source.html?file=cpp/class058/tests.cpp">tests.cpp</a>。四题都是 LeetCode 函数模式，没有 <code>main</code>，单独编译只能出 <code>.o</code>。</p>
 <hr>
-<h3 id="p1">一、Code01：岛屿数量（LeetCode 200）</h3>
+<span id="problem-code01_numberofislands" aria-hidden="true"></span><h3 id="p1">一、Code01：岛屿数量（LeetCode 200）</h3>
 <p><strong>关键观察</strong>：外层双循环扫全图，扫到一个还等于 <code>'1'</code> 的格子就说明发现了一座新岛，计数加一，然后从它开始把整座岛全部染掉。之后再扫到这座岛上的格子，<code>board[i][j] == '1'</code> 已经不成立，自然跳过——<strong>染色本身就是 visited 数组</strong>。</p>
 <p><strong>状态与不变量</strong>：<code>board[i][j] == '1'</code> ⟺ 这块陆地还没被任何一次泛洪碰过。染成 <code>0</code>（字符 <code>'\0'</code>）之后它既不是水也不是陆地入口，只承担「来过」这一个语义。循环不变量：每次进入 <code>dfs</code> 时，只要没被出口挡回去，<code>(i,j)</code> 一定是未访问的陆地，且进入后立刻变成已访问。</p>
 <p><strong>关键一步</strong>：出口条件一句写完，但<strong>越界判断必须在取 <code>board[i][j]</code> 之前</strong>：</p>
@@ -46,7 +46,7 @@ dfs(...四个方向...);</code></pre>
 <p><strong>自测</strong>：经典 4×5 样例（<code>11110 / 11010 / 11000 / 00000</code>）应输出 <code>1</code>（本次已运行）。能抓到「出口条件写反导致少算/多算」「染色后忘了继续扩散」。</p>
 <p><strong>复杂度</strong>：时间 O(n·m)，每格最多被染一次；额外空间 O(1)，递归栈最坏 O(n·m)。</p>
 <hr>
-<h3 id="p2">二、Code02：被围绕的区域（LeetCode 130）</h3>
+<span id="problem-code02_surroundedregions" aria-hidden="true"></span><h3 id="p2">二、Code02：被围绕的区域（LeetCode 130）</h3>
 <p><strong>关键观察</strong>：正着判「一片 O 是不是被围住」很别扭，反过来判很容易——<strong>能从四条边上的 O 灌到的 O 一定没被围住</strong>，剩下的 O 才是被围住的。所以先只从边界泛洪，把灌到的 O 染成 <code>'F'</code>（free），最后统一做一次二值重映射。</p>
 <p><strong>为什么用 <code>'F'</code> 而不是直接改 <code>'X'</code></strong>：泛洪阶段还不能确定谁被围住，必须留一个和原始 <code>'O'</code> 不同的第三态，收尾时才能区分「边界能到的」和「边界到不了的」。</p>
 <p><strong>状态与不变量</strong>：<code>'O'</code> = 原样、未判定；<code>'F'</code> = 已确认与边界连通；<code>'X'</code> = 墙。<code>dfs</code> 的出口是 <code>board[i][j] != 'O'</code>，所以墙和 <code>'F'</code> 都会被挡住，不会二次进入。</p>
@@ -59,7 +59,7 @@ if (board[i][j] == 'F') board[i][j] = 'O';   // 边界能到 → 还原</code></
 <p><strong>自测</strong>：LeetCode 样例 <code>XXXX / XOOX / XXOX / XOXX</code> 应变成 <code>XXXX / XXXX / XXXX / XOXX</code>（本次已运行）；<code>1×1</code> 的 <code>O</code> 必须保留（tests 覆盖）。</p>
 <p><strong>复杂度</strong>：时间 O(n·m)（每格最多染一次 + 一次收尾全扫）；额外空间 O(1)，递归栈最坏 O(n·m)。</p>
 <hr>
-<h3 id="p3">三、Code03：最大人工岛（LeetCode 827）</h3>
+<span id="problem-code03_makinglargeisland" aria-hidden="true"></span><h3 id="p3">三、Code03：最大人工岛（LeetCode 827）</h3>
 <p><strong>关键观察</strong>：对每个 0 都翻一次再求最大岛是 O((nm)²)，必超时。正确做法是<strong>每座岛只泛洪一次，泛洪时顺手把它染成编号 <code>id</code> 并存下编号对应的面积</strong>；第二遍枚举 0 时，只查它四邻的编号，去重后把面积加起来再加 1。</p>
 <p><strong>为什么编号从 2 开始</strong>：<code>0</code> 表示水、<code>1</code> 表示"还没被访问的陆地"，这两个值都不能当岛的编号，所以 <code>id</code> 从 2 开始、每发现一座岛 <code>id++</code>。</p>
 <p><strong>状态与不变量</strong>：<code>grid[i][j]</code> ∈ {0 水, 1 未访问陆地, ≥2 岛的编号}；<code>sizes[k]</code> = 编号 k 的岛面积（<code>sizes[0]</code>、<code>sizes[1]</code> 恒为 0，正好当"这儿没有岛"用）；<code>visited[k]</code> = 本轮这个编号是否已被算进 <code>merge</code>。</p>
@@ -75,7 +75,7 @@ if (!visited[down]) { merge += sizes[down]; visited[down] = true; }
 <p><strong>自测</strong>：<code>{{1,0},{0,1}}</code> 翻任意一个 0 都能连通成 3，应输出 <code>3</code>（本次已运行）。能抓到"四邻同岛被加两次"（会输出 4）。</p>
 <p><strong>复杂度</strong>：时间 O(n·m)；空间 O(id) = O(n·m) 两个数组，外加递归栈。</p>
 <hr>
-<h3 id="p4">四、Code04：打砖块（LeetCode 803）</h3>
+<span id="problem-code04_bricksfallingwhenhit" aria-hidden="true"></span><h3 id="p4">四、Code04：打砖块（LeetCode 803）</h3>
 <p><strong>关键观察</strong>：正向做，每敲一次都要重算稳定集合；反过来做就变成"加砖"，加砖只会让连通性变好，稳定集合<strong>单调变大</strong>，于是每加一块只需从它泛洪一次。</p>
 <p><strong>五步</strong>：</p>
 <ol><li>备份网格，<code>n == 1</code> 直接返回全 0（所有砖都直接连顶部，敲谁都不掉）。</li><li>先把所有 hits 一次性挖掉：<code>grid[hit[0]][hit[1]]--</code>。用减法而非赋值 0，是为了同一个位置被敲多次——敲 k 次值变成 <code>1-k</code>，倒着加回来正好 k 次。</li><li>从第一行泛洪，把所有"最终还稳定"的砖染成 2。</li><li>倒着加回来：<code>grid[row][col]++</code>，再用 <code>worth</code> 判断这块砖现在能不能接上稳定区。</li><li>能接上就 <code>dfs</code> 泛洪，<code>dfs</code> 返回<strong>这次新染了几个 2</strong>，减去刚加回来的这一块，就是第 i 次敲击掉落的砖数。</li></ol>

@@ -17,7 +17,7 @@ using namespace std;
 // 点对(a, b)的距离 = a到x的路径权值和 + b到x的路径权值和
 // 一共有m个点对，你需要选择中心点x，使得点对距离的最大值尽量小
 // 打印这个最小的点对距离最大值
-// 1 <= n、m <= 10^5
+// 1 <= n、m <= 10^5，1 <= 边权 <= 1000，两个距离之和可用 int
 // 测试链接 : https://www.luogu.com.cn/problem/P4886
 
 struct Code03_Courier2 {

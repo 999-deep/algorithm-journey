@@ -35,7 +35,7 @@ a{color:var(--acc)}
 <ul><li>Code01（实验）：<a href="../source.html?file=cpp/class150/Code01_ShowDetails.cpp">Code01_ShowDetails.cpp</a></li><li>Code02（P3369）：<a href="../source.html?file=cpp/class150/Code02_ScapeGoat1.cpp">Code02_ScapeGoat1.cpp</a>（Java 转写）、<a href="../source.html?file=cpp/class150/Code02_ScapeGoat2.cpp">Code02_ScapeGoat2.cpp</a>（原 C++ 注释稿启用）</li><li>Better（P6136）：<a href="../source.html?file=cpp/class150/Better1.cpp">Better1.cpp</a>（Java 转写 + FastReader）、<a href="../source.html?file=cpp/class150/Better2.cpp">Better2.cpp</a>（原注释稿启用 + cin）</li><li>对拍：<a href="../source.html?file=cpp/class150/tests.cpp">tests.cpp</a></li></ul>
 <p>六个操作（四个实现文件顶部注释的原文）：增加 <code>x</code>（重复算多个词频）、删除一个 <code>x</code>、查 <code>x</code> 的排名（比 <code>x</code> 小的个数 + 1）、查排名为 <code>x</code> 的数、查前驱（小于 <code>x</code> 的最大数，不存在返回 <code>INT_MIN</code>）、查后继（大于 <code>x</code> 的最小数，不存在返回 <code>INT_MAX</code>）。P3369 操作数 <code>≤ 10^5</code>，<code>|x| ≤ 10^7</code>；P6136 强制在线 <code>x ^= lastAns</code>，最后输出所有询问答案的异或和。</p>
 <hr>
-<h3 id="p1">一、Code01：平衡因子实验</h3>
+<span id="problem-code01_showdetails" aria-hidden="true"></span><h3 id="p1">一、Code01：平衡因子实验</h3>
 <p><strong>关键观察</strong>：替罪羊树上只有两笔账——<strong>查询代价看树高</strong>，<strong>维护代价看重构节点总数</strong>。平衡因子 <code>α</code> 就是这两笔账的旋钮：<code>α</code> 越接近 0.5，树越矮但重构越勤；越接近 1.0，重构越少但树可能退化成链。实验把 1~10000 顺序插入，直接打印「树高」和「累计重构节点数」，让这个取舍变成可看的数字。</p>
 <p><strong>关键一步</strong>：<code>rebuild()</code> 里中序收集完加一行 <code>cost += ci</code>，<code>balance</code> 用 <code>diff</code> 而不是 <code>size</code>：</p>
 <pre><code>static bool balance(int i) {
@@ -47,7 +47,7 @@ a{color:var(--acc)}
 <p><strong>自测</strong>：直接运行，无输入，应输出 <code>树的高度 : 19</code>、<code>重构节点 : 181368</code>（本次已运行）。10000 个节点的完美平衡树高是 14，实际 19 说明 0.7 确实允许「胖瘦差」；181368 是<strong>总量</strong>，除以 10000 就是均摊到每次插入的重构成本。若把 <code>α</code> 写成 0.5，重构总量会明显变大；写成 1.0 则树高接近 10000。</p>
 <p><strong>复杂度</strong>：单次插入均摊 <code>O(log n)</code>；整个实验 <code>O(n log n)</code> 时间、<code>O(n)</code> 空间（<code>MAXN = 100001</code>）。</p>
 <hr>
-<h3 id="p2">二、Code02：词频压缩版（P3369）</h3>
+<span id="problem-code02_scapegoat1" aria-hidden="true"></span><h3 id="p2">二、Code02：词频压缩版（P3369）</h3>
 <p><strong>关键观察</strong>：平衡树上最好没有重复 key，所以重复出现不新开节点，而是记在 <code>count[i]</code> 上；这样一来一棵树要同时维护三个量——<code>count</code> 记词频，<code>size</code> 记子树里的<strong>数字总数</strong>（排名、第 k 小要用，重复算多个），<code>diff</code> 记子树里<strong>不同 key 的个数</strong>（平衡判据用它，重复只算一个）。删除只是 <code>count--</code>，减到 0 的节点变「死亡节点」留在树上，等下一次重构时被 <code>inorder</code> 过滤掉。</p>
 <p><strong>为什么死亡节点可以不管</strong>：<code>up</code> 里 <code>diff</code> 按 <code>count[i] &gt; 0 ? 1 : 0</code> 算，<code>inorder</code> 里也只收 <code>count &gt; 0</code> 的节点——所有逻辑都已经把死节点当空气，它只占着左右指针的位置。这样省掉了「摘除节点、接孩子」这类最容易写错的代码，代价只是空间 <code>cnt</code> 只增不减。</p>
 <p><strong>为什么只重构最上方一次</strong>：本次插入让路径上所有祖先都可能失衡，但祖先的子树包含 <code>top</code> 的子树；把 <code>top</code> 整棵重构平衡后，祖先那侧的胖孩子只会变瘦，而祖先自己的 <code>diff</code> 没变，所以祖先一定重新平衡。回溯是从下往上走的，后写入的 <code>top</code> 覆盖先写入的，最后留下的自然是最靠上的那个。</p>
@@ -60,7 +60,7 @@ if (!balance(i)) { top = i; father = f; side = s; }</code></pre>
 <p><strong>自测</strong>：P3369 官方样例（10 次操作）应输出三行 <code>106465 / 84185 / 492737</code>（本次已运行，两个版本都跑了）。能抓到「后继用了 <code>rank(num)</code>」和「<code>index</code> 少减 <code>count</code>」这两类错。</p>
 <p><strong>复杂度</strong>：单次均摊 <code>O(log n)</code>，空间 <code>O(MAXN) = 100001</code>。递归深度是树高 <code>O(log n)</code>，很浅，不需要调大栈。</p>
 <hr>
-<h3 id="p3">三、Better：不压缩版（P6136）</h3>
+<span id="problem-better1" aria-hidden="true"></span><h3 id="p3">三、Better：不压缩版（P6136）</h3>
 <p><strong>关键观察</strong>：这一版不做词频压缩，同一个值插几次就占几个节点，删除只把 <code>alive[i] = false</code>，一个都不摘。PPT 把「经典替罪羊」和「我设计的替罪羊」并排列了 5 条对照，真正影响写代码的是三点：</p>
 <ol><li>只维护 <code>aliveSiz</code>（子树存活节点数），<strong>不维护 <code>allSiz</code></strong>；增删时顺手更新，重构后不用再沿祖先链修正尺寸。</li><li>增删之后都可能触发重构，重构顺手把死节点全扔掉，所以「失衡」同时承担「清理」的职责。</li><li>重要剪枝：某棵子树的存活节点数是 0，就把它当空树——查询直接无视，插入时新节点直接替换整棵死子树。</li></ol>
 <p><strong>死节点为什么不会堆成链</strong>：一个死节点要活得久，必须左右两侧都挂着活节点，否则它自己的 <code>aliveSiz</code> 就等于某一侧而触发失衡、下一次回溯就被重构掉。所以死节点只能起「连接」作用；<code>k</code> 个活节点之间最多 <code>k-1</code> 条连接，死节点总量 <code>O(k)</code>。连接方式也必须近乎平衡，否则同样先触发重构。于是路径上「活 <code>O(log k)</code>、死 <code>O(log k)</code>」，总复杂度与经典版一致。</p>

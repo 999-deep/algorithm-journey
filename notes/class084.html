@@ -33,7 +33,7 @@ a{color:var(--acc)}
 <ul><li><a href="#p1">统计各位数字都不同的数字个数（LeetCode 357）</a></li><li><a href="#p2">最大为 N 的数字组合（LeetCode 902）</a></li><li><a href="#p3">统计整数数目（LeetCode 2719）</a></li><li><a href="#p4">完全没有重复的数字个数（LeetCode 2376）</a></li><li><a href="#p5">至少有 1 位重复的数字（LeetCode 1012）</a></li></ul>
 <p><strong>文件</strong>：前四节各一文件 <a href="../source.html?file=cpp/class084/Code01_CountNumbersWithUniqueDigits.cpp">Code01_CountNumbersWithUniqueDigits.cpp</a>、<a href="../source.html?file=cpp/class084/Code02_NumbersAtMostGivenDigitSet.cpp">Code02_NumbersAtMostGivenDigitSet.cpp</a>、<a href="../source.html?file=cpp/class084/Code03_CountOfIntegers.cpp">Code03_CountOfIntegers.cpp</a>、<a href="../source.html?file=cpp/class084/Code04_CountSpecialIntegers.cpp">Code04_CountSpecialIntegers.cpp</a>；第 4 题的补集版另存 <a href="../source.html?file=cpp/class084/Code04_NumbersWithRepeatedDigits.cpp">Code04_NumbersWithRepeatedDigits.cpp</a>（对应 LeetCode 1012，逻辑是同一份）；对拍在 <a href="../source.html?file=cpp/class084/tests.cpp">tests.cpp</a>。</p>
 <hr>
-<h3 id="p1">一、统计各位数字都不同的数字个数（LeetCode 357）</h3>
+<span id="problem-code01_countnumberswithuniquedigits" aria-hidden="true"></span><h3 id="p1">一、统计各位数字都不同的数字个数（LeetCode 357）</h3>
 <p><strong>关键观察</strong>：这题不用数位 dp，因为「≤ n 位」这个条件比「≤ 某个数」松得多，答案只跟位数有关。长度 k 的合法数 = 首位 9 种（1~9）× 第二位 9 种（0~9 去掉首位）× 第三位 8 种 × ……，是标准的<strong>排列组合批量算</strong>。</p>
 <p><strong>关键一步</strong>：从 k = 2 起，第 k 位能选的数字个数是 11 - k，所以用一个滚动变量 <code>s</code> 记录「长度恰为 k 的个数」，边乘边累加。</p>
 <pre><code>int ans = 10;                                   // 1 位：0~9 共 10 个
@@ -46,7 +46,7 @@ for (int s = 9, i = 9, k = 2; k &lt;= n; i--, k++) {
 <p><strong>自测</strong>：n = 0 → 1，n = 1 → 10，n = 2 → 91，n = 3 → 739，n = 8 → 2345851。</p>
 <p><strong>复杂度</strong>：O(n) 时间、O(1) 空间。</p>
 <hr>
-<h3 id="p2">二、最大为 N 的数字组合（LeetCode 902）</h3>
+<span id="problem-code02_numbersatmostgivendigitset" aria-hidden="true"></span><h3 id="p2">二、最大为 N 的数字组合（LeetCode 902）</h3>
 <p><strong>关键观察</strong>：标准数位 dp 只讲「贴着 num 走 / 已松绑」两态不够——还得知道<strong>前面到底有没有真的放过数字</strong>，否则前导零会被当成一个用过的 0 参与判断。这就是 <code>fix</code> 这一维的来历。原始版 f1 三个状态 <code>free</code>、<code>fix</code>、<code>len</code> 一起上，正确但重复。</p>
 <p><strong>关键一步</strong>：把 f1 拆成两半——「位数不足的全靠批量算」+「位数相等的只沿一条链走」。位数不足的：<code>cnt[k] = m^k</code>（m 是可选数字个数），k = 1..len-1 全累加；等长的用 f2，只保留「前面和 num 完全一样」这一种状态，遇到 <code>i &lt; cur</code> 就直接加 <code>cnt[len-1]</code>，遇到 <code>i == cur</code> 才递归，<code>i &gt; cur</code> 直接断。</p>
 <pre><code>int ans = 0;
@@ -69,7 +69,7 @@ static int f2(...) {
 <p><strong>自测</strong>：<code>digits = {1,3,5,7}, num = 100</code> → 20（1 位 4 个 + 2 位 16 个，3 位最小 111 已超）。<code>num = 1</code> → 1，<code>num = 9</code> → 4。<code>digits = {9}, num = 1e9</code> → 9（9, 99, …, 999999999）。</p>
 <p><strong>复杂度</strong>：位数不足部分 O(len)，链上每层 O(m) → O(m·len) 时间，O(len) 空间。</p>
 <hr>
-<h3 id="p3">三、统计整数数目（LeetCode 2719）</h3>
+<span id="problem-code03_countofintegers" aria-hidden="true"></span><h3 id="p3">三、统计整数数目（LeetCode 2719）</h3>
 <p><strong>关键观察</strong>：<code>[num1, num2]</code> 转成 <code>f(num2) - f(num1) + check(num1)</code>——f(x) 数的是「所有位数 ≤ len(x) 且数位和达标」的串，前导零把它自动扩展成了「0 ~ x 全体」。剩下就是 <code>f(i, sum, free)</code> 的标准三层：走到第 i 位、已累加 sum、是否已松绑。</p>
 <p><strong>关键一步</strong>：两条剪枝，没有它们记忆化等于白挂。一条向上：<code>sum &gt; max</code> 直接 0；一条向下：<code>sum + (len-i)*9 &lt; min</code> 也直接 0（后面全填 9 都追不上）。有了这两条，<code>dp[i][sum][free]</code> 的 sum 永远落在 <code>[0, max]</code>，所以 <code>build()</code> 清表也只清这一段。</p>
 <pre><code>static int f(int i, int sum, int free) {
@@ -91,7 +91,7 @@ static int f2(...) {
 <p><strong>自测</strong>：<code>num1 = &quot;1&quot;, num2 = &quot;12&quot;, min = 1, max = 8</code> → 11。<code>&quot;1&quot;,&quot;5&quot;,1,5</code> → 5。<code>&quot;1&quot;,&quot;1&quot;,1,1</code> → 1。<code>&quot;1&quot;,&quot;1000&quot;,1,9</code> → 220。</p>
 <p><strong>复杂度</strong>：状态 <code>len × max_sum × 2</code> ≤ 23×401×2，每状态 10 次转移 → 常数级；空间同阶。</p>
 <hr>
-<h3 id="p4">四、完全没有重复的数字个数（LeetCode 2376）</h3>
+<span id="problem-code04_countspecialintegers" aria-hidden="true"></span><h3 id="p4">四、完全没有重复的数字个数（LeetCode 2376）</h3>
 <p><strong>关键观察</strong>：要求和 357、902 一样，「位数少的」批量算，「等长的」贴一条链。多了个 <code>status</code> 位图（10 个数字），记哪些数字已经被用过——这是「每一位不同」这个约束唯一需要的额外状态。</p>
 <p><strong>关键一步</strong>：<code>cnt[i]</code> 的含义要抠准：<strong>前缀非空、一共 len 位、还剩 i 位没定</strong>，可填的数字从 <code>10 - (len - i)</code> 起连乘。所以 len = 4 时 <code>cnt[3] = 9*8*7</code>、<code>cnt[1] = 7</code>、<code>cnt[0] = 1</code>。等长部分最高位单独处理：<code>first - 1</code> 是因为首位不能取 0，<code>1 &lt;&lt; first</code> 是最高位已占用。</p>
 <pre><code>vector&lt;int&gt; cnt(len); cnt[0] = 1;
@@ -106,7 +106,7 @@ ans += f(cnt, n, len - 1, offset / 10, 1 &lt;&lt; first);   // 最高位取 firs
 <p><strong>自测</strong>：n = 1 → 1，n = 9 → 9，n = 10 → 10，n = 20 → 19（排除 11），n = 999999999 → 5611770。补集版：n = 1 → 0，n = 11 → 1，n = 100 → 10（11~99 九个 + 100）。</p>
 <p><strong>复杂度</strong>：链长 len ≤ 10，每层最多 10 个分支、状态含 2^10 位图 → 时间 O(len × 2^10)，空间 O(len × 2^10)（本实现是纯递归，没挂缓存，常数极小）。</p>
 <hr>
-<h3 id="p5">五、至少有 1 位重复的数字（LeetCode 1012）</h3>
+<span id="problem-code04_numberswithrepeateddigits" aria-hidden="true"></span><h3 id="p5">五、至少有 1 位重复的数字（LeetCode 1012）</h3>
 <p><strong>关键观察</strong>：正面数「至少一位重复」要追「重复是从哪一位开始出现的」，多出一大堆没用的状态；它的补集恰恰是上一题的「每一位都不同」。所以 <code>答案 = n - countSpecialNumbers(n)</code>，一行都不新想。</p>
 <p><strong>关键一步</strong>：原 Java 就是在 LeetCode 提交时把上一题的实现整段复制过来、返回值改成 <code>n - 结果</code>。本仓库保留了这个形态：<a href="../source.html?file=cpp/class084/Code04_NumbersWithRepeatedDigits.cpp">Code04_NumbersWithRepeatedDigits.cpp</a> 里是同一份 <code>cnt</code> / <code>first</code> / <code>f</code> 的复制，只换了最后一行。</p>
 <pre><code>int numbersWithRepeatedDigits(int n) {

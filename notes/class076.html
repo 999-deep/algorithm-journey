@@ -41,7 +41,7 @@ a{color:var(--acc)}
 <table><thead><tr><th>展开方式</th><th>长什么样</th><th>本集题目</th></tr></thead><tbody><tr><td>讨论两侧端点</td><td>只看 <code>s[l]</code> 和 <code>s[r]</code> 是否相同 / 先拿左还是先拿右</td><td>1、2</td></tr><tr><td>枚举范围内划分点</td><td>枚举最后一刀、最后一个三角形、最后一次运算、最后戳破的气球</td><td>3、4、5、6</td></tr></tbody></table>
 <p><strong>一个通用的坑：记忆化用 <code>-1</code> 当「没算过」。</strong> 区间 dp 的答案经常是 0（空区间、长度不足的区间都返回 0），所以不能用 0 表示未访问。第 6 题更麻烦——答案是 <code>(false 个数, true 个数)</code> 一对数，<code>array&lt;int,2&gt;</code> 没有「空」这个值，于是另开一张 <code>seen</code> 布尔表；原 Java 用 <code>int[][][]</code> 的 <code>null</code> 就天然没这个问题。</p>
 <hr>
-<h3 id="p1">一、Code01：让字符串成为回文串的最少插入次数</h3>
+<span id="problem-code01_minimuminsertiontopalindrome" aria-hidden="true"></span><h3 id="p1">一、Code01：让字符串成为回文串的最少插入次数</h3>
 <p><strong>关键观察</strong>：看区间两端的字符。</p>
 <ul><li><code>s[l] == s[r]</code>：它们自己就能凑成最外层的一对回文，<strong>不用为它们插入任何字符</strong>，问题直接缩成 <code>[l+1, r-1]</code>；</li><li><code>s[l] != s[r]</code>：至少有一端要配一个「外来字符」才能对称。这额外的一个字符，会让问题变成 <code>[l, r-1]</code> 或 <code>[l+1, r]</code> 中的一个，取较小的那个。</li></ul>
 <p>所以 <code>f(l, r)</code> 只依赖三个更短的区间，是标准的区间 dp。手推 <code>abca</code>：<code>s[0] == s[3]</code>，看 <code>bc</code>，两字符不等，答案是 1（插成 <code>acbca</code>）。<code>abcd</code> 四个全不同，<code>f(0,3) = min(f(0,2), f(1,3)) + 1 = 2 + 1 = 3</code>。</p>
@@ -79,7 +79,7 @@ return dp[n - 1];</code></pre>
 <p><strong>自测</strong>：<code>abcd</code> 应得 <code>3</code>，<code>leetcode</code> 应得 <code>5</code>（都对拍了 1~10 长度二进制串的全部情况）。这两条分别能抓到「两端相同时也加了 1」和「压缩时旧值没存住」——后者在小串上常常看起来对，长度一大就错。</p>
 <p><strong>复杂度</strong>：暴力递归 <code>O(2^n)</code>；记忆化与表都是时间 <code>O(n^2)</code>、空间 <code>O(n^2)</code>；压缩版时间 <code>O(n^2)</code>、空间 <code>O(n)</code>，<code>n &lt;= 500</code> 时一维表绰绰有余。</p>
 <hr>
-<h3 id="p2">二、Code02：预测赢家</h3>
+<span id="problem-code02_predictthewinner" aria-hidden="true"></span><h3 id="p2">二、Code02：预测赢家</h3>
 <p><strong>关键观察</strong>：不必同时维护两个人的分数。先手拿走的分数是 <code>first</code>，后手自然拿到 <code>total - first</code>，判断 <code>first &gt;= total - first</code> 即可（平局算先手赢）。于是问题变成：<strong>只求先手能从 <code>[l, r]</code> 里拿到的最大总分</strong>。</p>
 <p><code>f(l, r)</code> 的含义是「轮到我时，区间是 <code>[l, r]</code>，我往后能拿到的最大分数」。我拿左端 <code>nums[l]</code>，对手接着在 <code>[l+1, r]</code> 上按同样的规则博弈——他会挑一个让我未来得分<strong>最少</strong>的走法，所以我能剩下的部分是 <code>min(f(l+2, r), f(l+1, r-1))</code>：</p>
 <pre><code>f(l,r) = max( nums[l] + min(f(l+2,r), f(l+1,r-1)),     // 拿左端
@@ -107,7 +107,7 @@ for (int l = n - 3; l &gt;= 0; l--)
 <p><strong>自测</strong>：<code>4 / 1 5 233 7</code> 应输出 <code>true</code>（先手 240，后手 6），<code>3 / 1 5 2</code> 应输出 <code>false</code>（先手 3，后手 5）。对拍用的是「分差」独立实现 <code>diff(l,r) = max(a[l] - diff(l+1,r), a[r] - diff(l,r-1))</code>，两条路都能抓「拿左端后 min 的两个子问题写错」。</p>
 <p><strong>复杂度</strong>：记忆化/表都是时间 <code>O(n^2)</code>、空间 <code>O(n^2)</code>，<code>n &lt;= 20</code>；暴力递归是指数级，但 <code>n</code> 小也能过，只是本集的目的是练升级路线。</p>
 <hr>
-<h3 id="p3">三、Code03：多边形三角剖分的最低得分</h3>
+<span id="problem-code03_minimumscoretriangulationofpolygon" aria-hidden="true"></span><h3 id="p3">三、Code03：多边形三角剖分的最低得分</h3>
 <p><strong>关键观察</strong>：任意一个三角剖分里，边 <code>(l, r)</code> 一定属于某个三角形，设它的第三个顶点是 <code>m</code>（<code>l &lt; m &lt; r</code>）。这个三角形把多边形切成两个子多边形 <code>[l, m]</code> 和 <code>[m, r]</code>，而两边的剖分互不影响。所以：</p>
 <pre><code>dp[l][r] = min over m in (l, r): dp[l][m] + dp[m][r] + arr[l] * arr[m] * arr[r]</code></pre>
 <p>区间长度不足 3（<code>r - l &lt; 2</code>）时构不成三角形，返回 0——这就是基例。<code>n = 3</code> 时只有 <code>m = 1</code> 一种选择，答案就是 <code>arr[0] * arr[1] * arr[2]</code>。</p>
@@ -130,7 +130,7 @@ for (int l = n - 3; l &gt;= 0; l--)
 <p><strong>自测</strong>：<code>3 / 1 2 3</code> 应得 <code>6</code>，<code>4 / 3 7 4 5</code> 应得 <code>144</code>（唯一剖分：<code>3*7*4 + 3*4*5 = 84 + 60</code>）。对拍是把所有三角剖分真枚举一遍（<code>n &lt;= 6</code> 时已知 <code>Catalan(n-2)</code> 种），能抓到「m 取到端点」和「漏乘顶点」两类错。</p>
 <p><strong>复杂度</strong>：时间 <code>O(n^3)</code>（<code>n^2</code> 个状态 × 枚举 <code>m</code>），空间 <code>O(n^2)</code>。</p>
 <hr>
-<h3 id="p4">四、Code04：切棍子的最小成本</h3>
+<span id="problem-code04_minimumcosttocutastick" aria-hidden="true"></span><h3 id="p4">四、Code04：切棍子的最小成本</h3>
 <p><strong>关键观察</strong>：切点集合是固定的，变的只是<strong>顺序</strong>。一旦在某处切了一刀，左右两段就彻底独立——后面每一刀都只落在其中一段里。所以状态不是「棍子长度」，而是「这一刀管的是哪一段切点区间」。</p>
 <p>把 <code>cuts</code> 排序，再补上 <code>0</code> 和 <code>n</code> 两个哨兵，得到 <code>arr[0..m+1]</code>。定义 <code>f(l, r)</code>：把下标 <code>l..r</code> 这些切点全部切完的最小总代价，此时这些切点所在的整段长度是 <code>arr[r+1] - arr[l-1]</code>（左边界的右邻是 <code>l-1</code>，右边界的左邻是 <code>r+1</code>，哨兵保证了不越界）。</p>
 <pre><code>f(l, r) = (arr[r+1] - arr[l-1]) + min over k in [l, r]: f(l, k-1) + f(k+1, r)</code></pre>
@@ -157,7 +157,7 @@ for (int l = m - 1; l &gt;= 1; l--)
 <p><strong>自测</strong>：<code>7 4 / 1 3 4 5</code> 应得 <code>16</code>。对拍是把切点全排列、逐个模拟（<code>n &lt;= 8</code>），另有一个 <code>set</code> 版独立实现；能抓到「基例 <code>l == r</code> 写成 0」和「排序放错位置」。</p>
 <p><strong>复杂度</strong>：时间 <code>O(m^3)</code>，空间 <code>O(m^2)</code>，<code>m &lt;= 100</code>。</p>
 <hr>
-<h3 id="p5">五、Code05：戳气球</h3>
+<span id="problem-code05_burstballoons" aria-hidden="true"></span><h3 id="p5">五、Code05：戳气球</h3>
 <p><strong>关键观察</strong>：正向想「第一个戳哪个」会把问题想死——气球一消失，左右邻居就变了，状态没法用区间描述。反过来想「<strong>最后</strong>戳哪个」：设区间 <code>(l, r)</code> 里的气球全被戳完、只剩 <code>l-1</code> 和 <code>r+1</code> 两个边界时，若 <code>k</code> 是最后一个被戳的，那它戳的时候左右邻居就是固定的 <code>l-1</code> 和 <code>r+1</code>，收益 <code>arr[l-1] * arr[k] * arr[r+1]</code>，而它左右两边的气球早就各自独立戳完了。</p>
 <p>给 <code>nums</code> 两端各补一个 <code>1</code> 当哨兵，定义 <code>dp[l][r]</code>：把 <code>(l, r)</code> 内部全部戳完的最大收益（<code>1 &lt;= l &lt;= r &lt;= n</code>，边界是哨兵）。转移就是枚举「最后一个戳谁」：</p>
 <pre><code>dp[l][r] = max over k in [l, r]:
@@ -185,7 +185,7 @@ for (int l = n; l &gt;= 1; l--)
 <p><strong>自测</strong>：<code>4 / 3 1 5 8</code> 应得 <code>167</code>（顺序 1、5、3、8 这类）。对拍是全排列枚举戳破顺序（<code>n &lt;= 7</code>），能抓到「乘法取错边界」和「子问题端点差一」。</p>
 <p><strong>复杂度</strong>：时间 <code>O(n^3)</code>，空间 <code>O(n^2)</code>，<code>n &lt;= 300</code>。</p>
 <hr>
-<h3 id="p6">六、Code06：布尔运算</h3>
+<span id="problem-code06_booleanevaluation" aria-hidden="true"></span><h3 id="p6">六、Code06：布尔运算</h3>
 <p><strong>关键观察</strong>：表达式是「数字、运算符、数字……」交替的。给表达式随便加括号，等价于选一个运算符作为<strong>最后一次运算</strong>——它左边的子表达式和右边的子表达式各自再递归。所以枚举 <code>k</code> 的位置必须是运算符所在的下标：从 <code>l + 1</code> 开始，步长 2。</p>
 <p>关键在于函数返回什么：不能只返回「true 有几种」，因为 <code>&amp;</code>、<code>|</code>、<code>^</code> 都同时需要左右两边的 true 数和 false 数。返回一对 <code>(false 数, true 数)</code>。</p>
 <pre><code>左 (a, b)  右 (c, d)   a/c 是 false 数，b/d 是 true 数

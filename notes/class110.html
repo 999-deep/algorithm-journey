@@ -46,7 +46,7 @@ up(i);                       // 父 = 左右合并</code></pre>
 <ul><li><strong>4n 是宽松上界，不是紧的</strong>。<code>HowManySpace.cpp</code> 逐个 <code>n</code> 递归求出真正用到的最大下标：实测最大倍数出现在 <strong><code>n = 8256</code>，需要 32513 个位置，倍数 3.93811</strong>；<code>n = 10000</code> 只要 32753 个位置（3.2753 倍）。下限是 <code>2n-1</code>（满二叉树取到）。所以 <code>MAXN &lt;&lt; 2</code> 一定够，但别以为"刚好 4n"。</li><li>信息数组按 <code>i &lt;&lt; 2</code> 开（<code>4 * MAXN</code>），<code>i</code> 最大能到 <code>4n</code> 量级，开成 <code>MAXN</code> 会越界。</li><li><code>n = 1</code> 时整棵树只有一个下标 1，<code>build(1,1,1)</code> 不进入分叉，所有 <code>down</code> 都不会被触发。</li></ul>
 <p><strong>自测</strong>：直接跑 <code>HowManySpace.exe</code>，末尾三行应为 <code>范围[1~9999]，需要空间32753，倍数=3.27563</code> / <code>范围[1~10000]，需要空间32753，倍数=3.2753</code> / <code>其中的最大倍数，范围[1~8256]，需要空间32513，倍数=3.93811</code>（本次已运行）。另外 <code>tests.cpp</code> 用一份 BFS 逐层展开的独立实现把 <code>n = 1..10000</code> 全部交叉验证了一遍，并断言 <code>2n-1 ≤ maxi ≤ 4n</code>、<code>2^k</code> 时正好 <code>2n-1</code>——能把"4n 够不够"从背结论变成可验证的事实。</p>
 <p><strong>复杂度</strong>：建树 O(n)，单次修改/查询 O(log n)，空间 4n。</p>
-<h3 id="p2">二、Code01：范围加 + 范围求和（洛谷 P3372）</h3>
+<span id="problem-code01_segmenttreeaddquerysum" aria-hidden="true"></span><h3 id="p2">二、Code01：范围加 + 范围求和（洛谷 P3372）</h3>
 <p><strong>关键观察</strong>：维护累加和时，"整段每个数加 v"可以直接算出新和——<code>sum += v * 区间长度</code>；同时记下"这一段整体还欠 v"的懒标记 <code>addTag</code>，留给以后再下发。这就是懒标记的全部含义：<strong>我已经替你把整段改对了，但没往下改；等我需要走进去的时候，再把欠的补给你的孩子。</strong></p>
 <p><strong>状态与不变量</strong>：</p>
 <table><thead><tr><th>数组</th><th>含义</th></tr></thead><tbody><tr><td><code>sum[i]</code></td><td>节点 <code>i</code> 区间的<strong>真实</strong>和（已经把 <code>addTag[i]</code> 的贡献算进去了）</td></tr><tr><td><code>addTag[i]</code></td><td>节点 <code>i</code> 整段待下发给子节点的加量；<code>0</code> 表示没有欠账</td></tr></tbody></table>
@@ -73,7 +73,7 @@ static void down(int i, int ln, int rn) {
 2 1 4</code></pre>
 <p>应输出 <code>11 / 8 / 20</code>（本次已运行）。这条能抓到"查询没 down"（第二问会输出 6 而不是 8）和"<code>ln/rn</code> 用错"（第三问对不上）。</p>
 <p><strong>复杂度</strong>：建树 O(n)，单次操作 O(log n)，总 O((n+m) log n)；空间 O(n)（常数 4）。</p>
-<h3 id="p3">三、Code02：范围重置 + 范围求和</h3>
+<span id="problem-code02_segmenttreeupdatequerysum" aria-hidden="true"></span><h3 id="p3">三、Code02：范围重置 + 范围求和</h3>
 <p><strong>关键观察</strong>：重置不是加法的特例——把一段全改成 <code>v</code> 之后，这一段<strong>之前的所有加量都作废</strong>，所以不能靠"加一个补偿值"实现，必须整段赋值：<code>sum = v * 长度</code>。</p>
 <p><strong>状态与不变量</strong>：需要一对标记——<code>change[i]</code>（要重置成的值）和 <code>hasUpdate[i]</code>（这段到底有没有待下发的重置）。<strong>不能拿 <code>change[i] == 0</code> 当"没有重置"</strong>，因为 0 是合法的重置值。</p>
 <p><strong>关键一步</strong>：</p>
@@ -87,7 +87,7 @@ static void down(int i, int ln, int rn) {
 <ol><li><code>hasUpdate</code> 必须和 <code>change</code> 成对设置、成对清除；只清一个，下一次 <code>down</code> 会把过期值再发一遍。</li><li><code>build</code> 里那段清零不能省（原 java 也是这么写的）——它是唯一保证"未访问节点无标记"的地方。</li><li>只有重置没有加，所以 <code>down</code> 里不需要长度之外的任何信息；但 <code>lazy</code> 仍要长度算 <code>sum</code>。</li><li>本题无提交链接，靠对数器验证，不要把 <code>main</code> 当成题目输入格式。</li></ol>
 <p><strong>自测</strong>：<code>main</code> 是原 java 的对数器（<code>n=1000</code>、<code>v=2000</code>、<code>t=5×10⁶</code> 次随机"重置/查询"，<code>srand(110)</code> 固定种子），输出 <code>测试开始</code> / <code>测试结束</code>，中间一旦不一致就打印 <code>出错了!</code>（本次已运行，无 <code>出错了!</code>）。<code>tests.cpp</code> 另外用暴力数组和分块两份独立实现，在 <code>n ∈ {1,2,3,5,8,17,60}</code> 上各跑 200 轮、再加 <code>n = 10⁵</code> 跑 3000 轮对拍。能抓到"<code>hasUpdate</code> 与 <code>change</code> 不同步"和"<code>build</code> 忘了清标记"。</p>
 <p><strong>复杂度</strong>：单次 O(log n)，空间 O(n)。</p>
-<h3 id="p4">四、Code03：范围加 + 查询最大值</h3>
+<span id="problem-code03_segmenttreeaddquerymax" aria-hidden="true"></span><h3 id="p4">四、Code03：范围加 + 查询最大值</h3>
 <p><strong>关键观察</strong>：整段加 <code>v</code> 之后，"这一段的最大值"就是"原来的最大值 + v"——不需要长度，也不关心里面谁最大。这是最大值比累加和更好写的地方：<code>lazy</code> 连区间长度都不用传。</p>
 <p><strong>关键一步</strong>：</p>
 <pre><code>static void lazy(int i, long long v) { max[i] += v; addTag[i] += v; }
@@ -96,7 +96,7 @@ static void down(int i) { if (addTag[i] != 0) { lazy(i&lt;&lt;1, addTag[i]); laz
 <ol><li><code>query</code> 里合并答案是取 max，初值必须是 <code>LLONG_MIN</code>，<strong>不能写 0</strong>：数组全负时 0 会冒充答案。</li><li>C++ 里成员数组叫 <code>max</code> 会遮蔽 <code>std::max</code>，类内调用必须写 <code>std::max(...)</code>（本实现就是这么处理的）；否则编译期报"no matching function"。</li><li>两个分支是"取 max"，不是"相加"，别从 Code01 复制过来忘了改。</li></ol>
 <p><strong>自测</strong>：对数器 <code>main</code>（<code>n=1000</code>、<code>5×10⁶</code> 次随机加/查最大）输出 <code>测试开始</code> / <code>测试结束</code>，无 <code>出错了!</code>（本次已运行）。能抓到"查询初值写成 0"（全负数据立刻暴露）和"加完忘了 <code>up</code>"。</p>
 <p><strong>复杂度</strong>：单次 O(log n)，空间 O(n)。</p>
-<h3 id="p5">五、Code04：范围重置 + 查询最大值</h3>
+<span id="problem-code04_segmenttreeupdatequerymax" aria-hidden="true"></span><h3 id="p5">五、Code04：范围重置 + 查询最大值</h3>
 <p><strong>关键观察</strong>：整段重置成 <code>v</code> 后，这一段的最大值<strong>就是 v</strong>——连 <code>up</code> 都不用算，直接赋值。这是四种基础组合里 <code>lazy</code> 最短的一个。</p>
 <p><strong>关键一步</strong>：</p>
 <pre><code>static void lazy(int i, long long v) { max[i] = v; change[i] = v; hasUpdate[i] = true; }</code></pre>
@@ -104,7 +104,7 @@ static void down(int i) { if (addTag[i] != 0) { lazy(i&lt;&lt;1, addTag[i]); laz
 <ol><li>仍然必须用 <code>hasUpdate</code> 区分"没重置"和"重置成 0"——重置值可以为负、可以为 0。</li><li><code>max[i] = v</code> 是赋值；写成 <code>+=</code> 就是把重置当加，逻辑全错。</li><li><code>down</code> 里发的是 <code>change[i]</code>（目标值），不是 <code>max[i] - 旧值</code> 之类的差值。</li></ol>
 <p><strong>自测</strong>：对数器 <code>main</code>（重置/查最大，<code>5×10⁶</code> 次）输出 <code>测试开始</code> / <code>测试结束</code>，无 <code>出错了!</code>（本次已运行）。这条专抓"把重置写成加"：连续两次重置同一段后，加法的写法会把两次的值叠起来。</p>
 <p><strong>复杂度</strong>：单次 O(log n)，空间 O(n)。</p>
-<h3 id="p6">六、Code05：重置 + 增加 + 求和（两种修改并存）</h3>
+<span id="problem-code05_segmenttreeupdateaddquerysum" aria-hidden="true"></span><h3 id="p6">六、Code05：重置 + 增加 + 求和（两种修改并存）</h3>
 <p><strong>关键观察</strong>：一旦两种懒标记同时存在，就出现了<strong>顺序问题</strong>。节点上可能同时欠着"重置成 c"和"加 a"两笔账，它们不满足交换律：先重置再加 = <code>c + a</code>，先加再重置 = <code>c</code>。所以必须约定一个固定顺序，并且所有函数都遵守它——本实现约定：<strong>节点状态 = 先把整段重置成 <code>change</code>（若 <code>hasUpdate</code>），再整段加 <code>addTag</code></strong>。</p>
 <p><strong>状态与不变量</strong>：</p>
 <table><thead><tr><th>标记</th><th>含义</th></tr></thead><tbody><tr><td><code>hasUpdate[i]</code> + <code>change[i]</code></td><td>这段最早欠的一笔"重置成 change"</td></tr><tr><td><code>addTag[i]</code></td><td>在重置之后叠加的加量</td></tr></tbody></table>
@@ -121,7 +121,7 @@ static void addLazy(int i, long long v, int n) { sum[i] += v*n; addTag[i] += v; 
 <ol><li>这是本集最容易写错的一道：单测"只有加"或"只有重置"都对，混着跑几轮就崩。必须用对数器。</li><li><code>MAXN = 1000001</code>，<code>arr / sum / addTag / change</code> 四个 <code>long long</code> 数组 + 一个 <code>bool</code>，约 <strong>108 MB</strong>；洛谷内存限制<strong>待核实</strong>。空间紧的话可以把 <code>hasUpdate</code> 换成 <code>change</code> 的哨兵值（但要想清楚哨兵是否合法）。</li><li><code>build</code> 里三个标记都要清（<code>addTag/change/hasUpdate</code>）。</li></ol>
 <p><strong>自测</strong>：对数器 <code>main</code>（<code>n=1000</code>，<code>5×10⁶</code> 次随机"加/重置/查询"，<code>op = rand()%3</code>）输出 <code>测试开始</code> / <code>测试结束</code>，无 <code>出错了!</code>（本次已运行，2.75 s）。<code>tests.cpp</code> 再用分块结构对拍：<code>n ∈ {1,2,3,5,8,17,60}</code> 各 300 轮 + <code>n = 10⁶</code> 跑 2000 轮，最后加整段不变量——全段重置 3 后整段和 = <code>3×10⁶</code>，再全段加 4 后 = <code>7×10⁶</code>，单点重置成 -5 后该点为 -5。</p>
 <p><strong>复杂度</strong>：单次 O(log n)；建树 O(n)。</p>
-<h3 id="p7">七、Code06：重置 + 增加 + 查询最大值（洛谷 P1253）</h3>
+<span id="problem-code06_segmenttreeupdateaddquerymax" aria-hidden="true"></span><h3 id="p7">七、Code06：重置 + 增加 + 查询最大值（洛谷 P1253）</h3>
 <p><strong>关键观察</strong>：双标记协议与 Code05 完全同构，只把 <code>up</code> 换成取 max、<code>lazy</code> 去掉长度参数。<strong>协议（先 reset 后 add）不变</strong>——这是它能同时支持两种修改的根本。</p>
 <p><strong>关键一步</strong>：</p>
 <pre><code>static void updateLazy(int i, long long v) { max[i] = v; addTag[i] = 0; change[i] = v; hasUpdate[i] = true; }

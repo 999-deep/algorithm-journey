@@ -92,6 +92,8 @@ zero2 = len != n;
 
 **关键一步**：
 
+### 最大异或和（P3812）
+
 1）最大异或和（[Code01_MaximumXor.cpp:36](../cpp/class136/Code01_MaximumXor.cpp#L36)，P3812）：从高到低，能变大就异或。
 
 ```cpp
@@ -100,6 +102,8 @@ for (int i = BIT; i >= 0; i--) ans = max(ans, ans ^ basis[i]);
 ```
 
 正确性：`basis[i]` 的最高位是 `i`，处理到 `i` 时 `ans` 中高于 `i` 的位已经定死、不会变；异或后若第 `i` 位由 0 变 1 就一定变大，否则一定变小，取 `max` 就是这一位的最优选择。
+
+### 第 k 小的异或和（LOJ 114）
 
 2）第 k 小（[Code02_KthXor.cpp:71](../cpp/class136/Code02_KthXor.cpp#L71)，LOJ 114）：`k` 的二进制位直接选基元，`k-1` 只是「从 0 开始数」的偏移。
 
@@ -116,6 +120,8 @@ static long long query(long long k) {
 ```
 
 下标方向是这套写法最容易错的地方：`compute` 从高位往低位摆行，所以 `arr[1]` 主元最高、`arr[len]` 主元最低；而 `k` 的最低位 `j=0` 该配主元最低的行，因此循环是 `i` 从 `len` 往下、`j` 从 0 往上，两者反着走。
+
+### XOR（HDU 3949）
 
 3）HDU 3949（[Code02_XOR.cpp:92](../cpp/class136/Code02_XOR.cpp#L92)）只是同一份代码套多组：
 
@@ -154,6 +160,8 @@ cout << "Case #" << c << ":\n";
 
 **关键一步**：
 
+### 元素（P4570）
+
 1）`Code03_Elements`（P4570，[Code03_Elements.cpp:58](../cpp/class136/Code03_Elements.cpp#L58)）：按下标排序 + 插入判独立。
 
 ```cpp
@@ -164,6 +172,8 @@ for (int i = 1; i <= n; i++) {
     if (insert(arr[id][0])) ans += arr[id][1];   // 能扩基才收它的魔力
 }
 ```
+
+### 彩灯（P3857）
 
 2）`Code04_Lanterns`（P3857，[Code04_Lanterns.cpp:43](../cpp/class136/Code04_Lanterns.cpp#L43)）：字符串 `O` = 这一位能翻转，直接当二进制向量的位；统计秩即可。
 

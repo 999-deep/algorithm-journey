@@ -34,7 +34,7 @@ a{color:var(--acc)}
 <p><strong>文件索引</strong></p>
 <table><thead><tr><th>文件</th><th>原题</th><th>说明</th></tr></thead><tbody><tr><td><a href="../source.html?file=cpp/class153/Code01_Splay1.cpp">Code01_Splay1.cpp</a> / <a href="../source.html?file=cpp/class153/Code01_Splay2.cpp">Code01_Splay2.cpp</a></td><td><a href="https://www.luogu.com.cn/problem/P3369">P3369</a></td><td>六种操作模版；两版逻辑完全相同（2 版是原作者的 C++ 版）</td></tr><tr><td><a href="../source.html?file=cpp/class153/Code02_FrustratedCashier1.cpp">Code02_FrustratedCashier1.cpp</a> / <a href="../source.html?file=cpp/class153/Code02_FrustratedCashier2.cpp">Code02_FrustratedCashier2.cpp</a></td><td><a href="https://www.luogu.com.cn/problem/P1486">P1486</a></td><td>全局懒偏移 + 一次砍掉一整棵左子树</td></tr><tr><td><a href="../source.html?file=cpp/class153/Code03_LiteraryTree1.cpp">Code03_LiteraryTree1.cpp</a> / <a href="../source.html?file=cpp/class153/Code03_LiteraryTree2.cpp">Code03_LiteraryTree2.cpp</a></td><td><a href="https://www.luogu.com.cn/problem/P3391">P3391</a></td><td>区间翻转，两个哨兵定区间</td></tr><tr><td><a href="../source.html?file=cpp/class153/Code04_Bookcase1.cpp">Code04_Bookcase1.cpp</a> / <a href="../source.html?file=cpp/class153/Code04_Bookcase2.cpp">Code04_Bookcase2.cpp</a></td><td><a href="https://www.luogu.com.cn/problem/P2596">P2596</a></td><td><code>pos[]</code> 直接定位节点，摘下再插入</td></tr><tr><td><a href="../source.html?file=cpp/class153/Code05_MaintainSequence1.cpp">Code05_MaintainSequence1.cpp</a> / <a href="../source.html?file=cpp/class153/Code05_MaintainSequence2.cpp">Code05_MaintainSequence2.cpp</a></td><td><a href="https://www.luogu.com.cn/problem/P2042">P2042</a></td><td>赋值/翻转/区间和/最大子段和，回收站复用节点</td></tr><tr><td><a href="../source.html?file=cpp/class153/FollowUp1.cpp">FollowUp1.cpp</a> / <a href="../source.html?file=cpp/class153/FollowUp2.cpp">FollowUp2.cpp</a></td><td><a href="https://www.luogu.com.cn/problem/P6136">P6136</a></td><td>参数异或上次答案，强制在线</td></tr><tr><td><a href="../source.html?file=cpp/class153/ShowDetail.cpp">ShowDetail.cpp</a></td><td>无（自测）</td><td>一字型/之字型长链提根前后高度</td></tr><tr><td><a href="../source.html?file=cpp/class153/tests.cpp">tests.cpp</a></td><td>—</td><td><code>#define NO_MAIN</code> 后 include 全部实现，7 组对拍</td></tr></tbody></table>
 <hr>
-<h3 id="p1">一、Code01：Splay 模版——六种操作（P3369）</h3>
+<span id="problem-code01_splay1" aria-hidden="true"></span><h3 id="p1">一、Code01：Splay 模版——六种操作（P3369）</h3>
 <p><strong>关键观察</strong>：Splay 树没有任何平衡因子，<strong>平衡性完全靠「每次操作后提根」这个动作一点点造出来</strong>。所以模版里唯一需要写对的是 <code>rotate</code> 和 <code>splay</code>，其余操作都是普通 BST 查找 + 收尾时提根。旋转本身只是改几个父子指针再更新 <code>size</code>，<code>up(i) = size[left[i]] + size[right[i]] + 1</code>。</p>
 <p><strong>为什么 <code>splay</code> 要带 <code>goal</code> 参数</strong>：<code>splay(i, 0)</code> 是提根；<code>splay(i, goal)</code> 是把 <code>i</code> 顶到 <code>goal</code> 的直接儿子位置。现在看起来只是模版里多一个参数，但<strong>后面所有区间题（三、四、五）和 LCT 全靠它</strong>——「把 <code>l-1</code> 提到根、把 <code>r+1</code> 提到 <code>l-1</code> 下面」这个套路没有 <code>goal</code> 参数根本写不出来。</p>
 <p><strong>关键一步</strong>：三种情况用「爷爷是否已到目标」统一判断，不用分三种写：</p>
@@ -64,7 +64,7 @@ if (goal == 0) head = i;</code></pre>
 <p>预期 <code>2 5 3 5</code>：<code>rank(5)=2</code>；第 2 小是 5；4 的前驱 3；4 的后继 5。<strong>本次已运行，输出 <code>2 5 3 5</code>，两版一致。</strong> 这组能抓到「相等往左走」的错误（排名会算成 1）和「<code>splay(last,0)</code> 写成 <code>splay(i,0)</code>」的错误（前驱后继退化成 0）。</p>
 <p><strong>复杂度</strong>：单次操作均摊 O(log n)（势能分析，不是最坏 O(log n)），空间 O(n)。</p>
 <hr>
-<h3 id="p2">二、Code02：郁闷的出纳员（P1486）</h3>
+<span id="problem-code02_frustratedcashier1" aria-hidden="true"></span><h3 id="p2">二、Code02：郁闷的出纳员（P1486）</h3>
 <p><strong>关键观察</strong>：全局加/减<strong>不进树</strong>。用一个 <code>change</code> 变量当懒偏移，树里存<strong>相对工资</strong> <code>工资 - change</code>；判断「谁该走」也用相对值：<code>limit - change - 1</code>，所有相对值 ≤ 它的员工一起离职。</p>
 <p><strong>关键一步</strong>：一次 splay 就能砍掉一整棵子树——因为「离职的人」在有序表里恰好是一段前缀：</p>
 <pre><code>static void departure() {
@@ -89,7 +89,7 @@ F 2</code></pre>
 <p>预期 <code>30</code>、<code>-1</code>、<code>1</code>：30 入表→40 入表→降 10 后 30 变成相对值 20 但实际 20，低于下限被踢→第 1 大是 30→第 2 大不存在→共入职 2 人、剩 1 人。<strong>本次已运行，输出 <code>30 -1 1</code>，两版一致。</strong></p>
 <p><strong>复杂度</strong>：每次操作 O(log n)，<code>departure</code> 一次也是 O(log n)（不管踢掉多少人），总计 O(m log n)。</p>
 <hr>
-<h3 id="p3">三、Code03：文艺平衡树——区间翻转（P3391）</h3>
+<span id="problem-code03_literarytree1" aria-hidden="true"></span><h3 id="p3">三、Code03：文艺平衡树——区间翻转（P3391）</h3>
 <p><strong>关键观察</strong>：把序列按下标建成平衡树（中序 = 数组），一个区间的操作就能变成「<strong>子树操作</strong>」。关键是<strong>两个哨兵</strong>：<code>add(0)</code> 放一个 0 在头上、<code>add(0)</code> 再放一个在尾上（值任意，只用它的位置）。有了哨兵，<code>[l, r]</code> 永远对应 <code>(l-1, r+1)</code> 这一段中序。</p>
 <p><strong>关键一步</strong>：三步把区间隔离成一棵子树，然后在根上打翻转标记：</p>
 <pre><code>static void reverse(int l, int r) {          // 序列里的 l..r
@@ -109,7 +109,7 @@ F 2</code></pre>
 <p>手推：<code>12345</code> → 翻[1,3] <code>32145</code> → 翻[2,4] <code>34125</code> → 翻[1,5] <code>52143</code>。预期 <code>5 2 1 4 3</code>。<strong>本次已运行，输出 <code>5 2 1 4 3</code>，两版一致。</strong></p>
 <p><strong>复杂度</strong>：建树 O(n)（右链 + 提根），每次翻转 O(log n)，总计 O((n+m) log n)，空间 O(n)。</p>
 <hr>
-<h3 id="p4">四、Code04：书架——按下标搬运（P2596）</h3>
+<span id="problem-code04_bookcase1" aria-hidden="true"></span><h3 id="p4">四、Code04：书架——按下标搬运（P2596）</h3>
 <p><strong>关键观察</strong>：这题要在「按值/按编号」和「按位置」两种视角之间来回跳。<code>pos[s]</code> 存<strong>数字 s 对应的节点编号</strong>（只在 <code>add</code> 时写一次，之后永不失效，因为搬动只改指针不改节点编号），于是查询排名变成「拿节点编号 → <code>splay</code> 到根 → <code>size[left[i]]</code>」。</p>
 <p><strong>关键一步</strong>：<code>move(a, b)</code> 就是「先摘下第 a 个，再插到第 b 个位置前」，两次 splay 各做完一件事：</p>
 <pre><code>// 摘：l=第 a-1 名，r=第 a+1 名，中间那棵就是第 a 个
@@ -131,7 +131,7 @@ Query 3</code></pre>
 <p>手推：<code>[1,2,3]</code> → 2 前面有 1 个数 → 把 3 提到最前 <code>[3,1,2]</code> → 第 1 个是 3 → 1 前面有 1 个数 → 第 3 个是 2。预期 <code>1 3 1 2</code>。<strong>本次已运行，输出 <code>1 3 1 2</code>，两版一致。</strong></p>
 <p><strong>复杂度</strong>：每次操作两次 splay，均摊 O(log n)，总计 O((n+m) log n)。</p>
 <hr>
-<h3 id="p5">五、Code05：维护数列——全套懒更新（P2042）</h3>
+<span id="problem-code05_maintainsequence1" aria-hidden="true"></span><h3 id="p5">五、Code05：维护数列——全套懒更新（P2042）</h3>
 <p><strong>关键观察</strong>：这是 Splay 当区间结构的「满配」形态——一个节点同时维护 <strong>5 个聚合量</strong>和 <strong>2 个懒标记</strong>：</p>
 <table><thead><tr><th>量</th><th>含义</th><th>合并（<code>up</code>）</th></tr></thead><tbody><tr><td><code>size</code></td><td>子树大小</td><td><code>size[l]+size[r]+1</code></td></tr><tr><td><code>sum</code></td><td>子树和</td><td><code>sum[l]+sum[r]+num[i]</code></td></tr><tr><td><code>pre</code></td><td>最大前缀和（可为空）</td><td><code>max(pre[l], sum[l]+num[i]+pre[r])</code></td></tr><tr><td><code>suf</code></td><td>最大后缀和（可为空）</td><td><code>max(suf[r], suf[l]+num[i]+sum[r])</code></td></tr><tr><td><code>all</code></td><td>最大子段和（不可空）</td><td><code>max({all[l], all[r], suf[l]+num[i]+pre[r]})</code></td></tr></tbody></table>
 <p><code>pre/suf</code> 允许空所以和 0 取 max，<code>all</code> 不允许空所以 <code>all[0] = -INF</code>。<strong>最大子段和 = 左儿子 / 右儿子 / 跨根</strong> 三选一，这就是全部。</p>
@@ -163,7 +163,7 @@ MAX-SUM</code></pre>
 <p><strong>本次已运行，输出 <code>-1 / 10 / 1 / 10</code>，两版一致</strong>，与官方答案相同。这组样例同时压到赋值（<code>MAKE-SAME</code> 后全段变 2）、翻转、以及全负数段的最大子段和。</p>
 <p><strong>复杂度</strong>：单次 O(log n)，<code>INSERT</code> 的 <code>build</code> 是 O(tot)，<code>MAX-SUM</code> 是 O(1)；空间与「当前序列长度 + 池子」有关，题目要求用总空间与该数量有关，因此必须回收。</p>
 <hr>
-<h3 id="p6">六、FollowUp：强制在线的平衡树（P6136）</h3>
+<span id="problem-followup1" aria-hidden="true"></span><h3 id="p6">六、FollowUp：强制在线的平衡树（P6136）</h3>
 <p><strong>关键观察</strong>：和 Code01 是同一棵 Splay，差别只在输入被加密：<strong>只有会产生答案的四种操作</strong>（排名、第 k 小、前驱、后继）把参数按 <code>^ lastAns</code> 解密，插入和删除的参数仍然以加密形式给出——也就是说加解密规则是「每个参数都有自己的含义」，不能一刀切。</p>
 <p><strong>关键一步</strong>：</p>
 <pre><code>int lastAns = 0, ans = 0;
@@ -175,7 +175,7 @@ MAX-SUM</code></pre>
 <p><strong>自测</strong>：<code>n=1, m=2</code>，数组 <code>{5}</code>，两次 <code>3 5</code>：第一次 <code>rank(5)=1</code> → <code>lastAns=1, ans=1</code>；第二次输入解密成 <code>5^1=4</code> → <code>rank(4)=1</code> → <code>lastAns=1, ans=1^1=0</code>。预期 <code>0</code>。<strong>本次已运行，输出 <code>0</code>，两版一致。</strong></p>
 <p><strong>复杂度</strong>：O((n+m) log n)。</p>
 <hr>
-<h3 id="p7">七、ShowDetail：提根到底把长链缩短了多少</h3>
+<span id="problem-showdetail" aria-hidden="true"></span><h3 id="p7">七、ShowDetail：提根到底把长链缩短了多少</h3>
 <p><strong>关键观察</strong>：这是课上那个实验，回答「<strong>为什么每次操作都要 splay</strong>」。造两条 1000 个节点的病态树——<strong>一字型</strong>（纯左链 / 纯右链）和<strong>之字型</strong>（一路锯齿），把最底下的节点提根，量提根前后的高度。</p>
 <p><strong>关键一步</strong>：<code>build1(l, r)</code> 造一字型（顺便手写 <code>size[cnt] = r - i + 1</code>，因为链的子树大小可以直接算）；<code>build2(l, r, fa)</code> 造之字型（以 <code>l</code> 为根、<code>r</code> 为它的右儿子，递归 <code>[l+1, r-1]</code> 挂到右儿子的左儿子上，递归回来 <code>up</code> 两次）。</p>
 <p><strong>边界与易错</strong>：</p>

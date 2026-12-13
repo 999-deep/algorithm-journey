@@ -35,7 +35,7 @@ a{color:var(--acc)}
 <ul><li>Code01：<a href="../source.html?file=cpp/class151/Code01_DescartesTree1.cpp">Code01_DescartesTree1.cpp</a>（Java 转写）、<a href="../source.html?file=cpp/class151/Code01_DescartesTree2.cpp">Code01_DescartesTree2.cpp</a>（原 C++ 参考稿启用）</li><li>Code02：<a href="../source.html?file=cpp/class151/Code02_Treap1.cpp">Code02_Treap1.cpp</a>（Java 转写）、<a href="../source.html?file=cpp/class151/Code02_Treap2.cpp">Code02_Treap2.cpp</a>（原 C++ 参考稿启用）</li><li>Code03：<a href="../source.html?file=cpp/class151/Code03_TreeOrder.cpp">Code03_TreeOrder.cpp</a></li><li>Code04：<a href="../source.html?file=cpp/class151/Code04_CountingProblem.cpp">Code04_CountingProblem.cpp</a></li><li>Code05：<a href="../source.html?file=cpp/class151/Code05_Periodni.cpp">Code05_Periodni.cpp</a></li><li>Code06：<a href="../source.html?file=cpp/class151/Code06_RemovingBlocks.cpp">Code06_RemovingBlocks.cpp</a></li><li>FollowUp：<a href="../source.html?file=cpp/class151/FollowUp1.cpp">FollowUp1.cpp</a>（Java 转写）、<a href="../source.html?file=cpp/class151/FollowUp2.cpp">FollowUp2.cpp</a>（原 C++ 参考稿启用）</li><li>对拍：<a href="../source.html?file=cpp/class151/tests.cpp">tests.cpp</a></li></ul>
 <p><code>Code01_DescartesTree2</code>、<code>Code02_Treap2</code>、<code>FollowUp2</code> 三个文件顶部保留了作者原稿（整段 <code>//</code> 注释），下面再把同一套逻辑写成可编译的 <code>struct</code>，所以每个文件既能对着原稿看，也能直接跑。</p>
 <hr>
-<h3 id="p1">一、Code01：笛卡尔树模版（P5854）</h3>
+<span id="problem-code01_descartestree1" aria-hidden="true"></span><h3 id="p1">一、Code01：笛卡尔树模版（P5854）</h3>
 <p><strong>关键观察</strong>：笛卡尔树要同时满足两件事——<strong>中序遍历是 <code>1..n</code> 的下标顺序</strong>，<strong>每个节点的值 ≤ 两个孩子的值</strong>（小根）。只要数组确定，这棵树唯一：根是全局最小值，左右递归。但递归建树是 <code>O(n log n)</code> 甚至 <code>O(n^2)</code>，而单调栈可以一次扫描完成，因为<strong>栈里存的恰好是当前「右链」</strong>——从根一路往右走的那条链，它们的下标递增、值也单调不减。</p>
 <p><strong>关键一步</strong>：新来下标 <code>i</code>，从栈顶往下弹掉所有 <code>arr[stack[pos]] &gt; arr[i]</code> 的节点，弹完得到 <code>pos</code>：</p>
 <pre><code>if (pos &gt; 0) right[stack[pos]] = i;   // i 成为栈顶的右孩子
@@ -49,7 +49,7 @@ top = pos;</code></pre>
 <p><strong>自测</strong>：<code>5</code> + <code>3 1 4 5 2</code>，两个版本都应输出 <code>22 3</code>（本次已运行）。这个例子同时含「弹两个」「挂左孩子」「覆盖右孩子」三种动作。<code>tests.cpp</code> 另外用 300 组随机小数组和「区间最左最小值递归建树」逐节点对拍，并检查 <code>1e6</code>、<code>1e7</code> 规模下的中序与堆性质。</p>
 <p><strong>复杂度</strong>：建树 <code>O(n)</code>（每个下标入栈、出栈各一次），空间 <code>O(n)</code>。</p>
 <hr>
-<h3 id="p2">二、Code02：Treap 实现普通平衡树（P3369）</h3>
+<span id="problem-code02_treap1" aria-hidden="true"></span><h3 id="p2">二、Code02：Treap 实现普通平衡树（P3369）</h3>
 <p><strong>关键观察</strong>：Treap = BST + 堆。<code>key</code> 按搜索树组织，<code>priority</code> 按大根堆组织，而 <code>priority</code> 是插入时随机给的，所以树形等价于「按随机优先级建的笛卡尔树」，期望高度 <code>O(log n)</code>。它和替罪羊树的区别是：替罪羊树失衡后拍平重建，Treap 用<strong>旋转</strong>在回溯路上把优先级不满足的地方就地修好。</p>
 <p><strong>关键一步</strong>：插入和删除都写成「返回新子树根」的递归。插入在回溯时最多转一次（新节点只会让一条边的堆序坏掉，转完即好）；删除更巧——要删的节点有两个孩子时，<strong>把优先级大的孩子转上来</strong>，再递归到那一侧删自己：</p>
 <pre><code>if (priority[left[i]] &gt;= priority[right[i]]) {
@@ -66,7 +66,7 @@ top = pos;</code></pre>
 <p><strong>自测</strong>：P3369 官方样例（10 次操作）两个版本都输出 <code>106465 / 84185 / 492737</code>（本次已运行）。<code>tests.cpp</code> 用 <code>multiset</code> 对拍六种操作各 4000 步小值域 + 各 10 万步大值域，并检查「BST 中序有序、堆序成立、<code>size</code> 自洽」。</p>
 <p><strong>复杂度</strong>：单次操作期望 <code>O(log n)</code>，最坏 <code>O(n)</code> 但概率极低；空间 <code>O(n)</code>，<code>MAXN = 100001</code>。</p>
 <hr>
-<h3 id="p3">三、Code03：树的序（P1377）</h3>
+<span id="problem-code03_treeorder" aria-hidden="true"></span><h3 id="p3">三、Code03：树的序（P1377）</h3>
 <p><strong>关键观察</strong>：同一棵 BST 可以对应很多插入序列，但<strong>根必须先于所有节点插入</strong>，且左子树的插入顺序和右子树互不干扰。所以「字典序最小」就是：根取能当根的最小值，然后递归左、右——也就是这棵树的<strong>先序遍历</strong>。问题转成「不知道树，怎么拿到先序」。</p>
 <p><strong>关键一步</strong>：输入是 <code>1..n</code> 的排列，令 <code>arr[值] = 插入时刻</code>。<strong>按「值」当下标</strong>建小根笛卡尔树（堆序 = 插入时刻）：根是插入最早的值，也就是原 BST 的根；左段是比它小的值、右段是比它大的值，递归正好还原 BST 的形状。建完先序遍历，输出的值序列就是答案：</p>
 <pre><code>cin &gt;&gt; v; arr[v] = i;   // 下标是值，存的是时刻
@@ -80,7 +80,7 @@ for (int i = 1; i &lt;= n; i++) cout &lt;&lt; arr[i] &lt;&lt; &quot; &quot;;</co
 <p><strong>自测</strong>：输入 <code>5</code> + <code>5 4 3 2 1</code>（降序插入，树是一条左链），输出 <code>5 4 3 2 1</code>（本次已运行）——最小合法序就是按值从大到小，因为根是 5。<code>tests.cpp</code> 会按输出的序列重建 BST，和原树比对形状结构，并用小规模枚举确认字典序最小。</p>
 <p><strong>复杂度</strong>：建树、先序都 <code>O(n)</code>，空间 <code>O(n)</code>。</p>
 <hr>
-<h3 id="p4">四、Code04：序列计数（CF1748E）</h3>
+<span id="problem-code04_countingproblem" aria-hidden="true"></span><h3 id="p4">四、Code04：序列计数（CF1748E）</h3>
 <p><strong>关键观察</strong>：「任意子范围的最左端最大值位置都相同」这句话等价于：<strong>A 和 B 的最左最大笛卡尔树完全相同</strong>。因为树根就是整段的最左最大值位置，递归到左右子段又是同样的问题。于是问题变成：给每个位置选一个 <code>1..m</code> 的值，使得按「最左最大」建的树形状不变，问方案数。</p>
 <p><strong>关键一步</strong>：对 A 建<strong>大根</strong>笛卡尔树，弹栈条件用 <code>&lt;</code>（相等不弹），这样相同最大值里靠左的那个留在栈里当祖先，正好是「最左」。然后树形 DP：</p>
 <ul><li><code>dp[u][j]</code>：子树 <code>u</code> 内所有位置取值都 <code>≤ j</code>、且保持这棵树形状的方案数。</li><li>空节点 <code>dp[0][j] = 1</code>（没有位置，怎么限制都是 1 种）。</li><li><code>u</code> 自己取 <code>j</code> 时，左子树必须 <code>&lt; j</code>（否则左孩子会和 <code>u</code> 抢「最左最大」），右子树可以 <code>≤ j</code>（相等最大值仍在 <code>u</code>，因为 <code>u</code> 在左边）：</li></ul>
@@ -92,7 +92,7 @@ for (int i = 1; i &lt;= n; i++) cout &lt;&lt; arr[i] &lt;&lt; &quot; &quot;;</co
 <p><strong>自测</strong>：<code>3 2</code> + <code>1 2 1</code> 输出 <code>2</code>（本次已运行）：B 可为 <code>[1,2,1]</code> 或 <code>[1,2,2]</code>，右孩子允许等于根。<code>tests.cpp</code> 枚举所有 B、逐子区间比较「最左最大值位置」，对拍随机小数据；大样例 <code>n = 2*10^5, m = 5</code> 实跑得 <code>30416619</code>（与对拍程序一致）。</p>
 <p><strong>复杂度</strong>：建树 <code>O(n)</code>；DP 每节点 <code>O(m)</code>，共 <code>O(nm)</code>；空间 <code>O(nm + n)</code>。</p>
 <hr>
-<h3 id="p5">五、Code05：表格填数（P6453）</h3>
+<span id="problem-code05_periodni" aria-hidden="true"></span><h3 id="p5">五、Code05：表格填数（P6453）</h3>
 <p><strong>关键观察</strong>：柱状图区域按「最矮的柱子」切成三块：整段最低的若干整行（横跨整个区间）、它左边的子柱状图、右边的子柱状图——这正是<strong>小根笛卡尔树</strong>。每个节点 <code>u</code> 负责高度区间 <code>(arr[fa], arr[u]]</code> 上、宽度为 <code>size[u]</code> 的那一片；这一片里任意两行都连通、任意两列也都连通，所以在这里放数字只需满足「不同行、不同列」。</p>
 <p><strong>关键一步</strong>：先合并左右子树的方案 <code>tmp[p]</code>（在子树区域内放 <code>p</code> 个数的方案），再在节点 <code>u</code> 新负责的 <code>arr[u] - arr[fa]</code> 整行 × <code>size[u]</code> 列里放 <code>i - p</code> 个数：</p>
 <pre><code>dp[u][i] += C(size[u] - p, i - p)      // 选列：要避开子树已用掉的 p 列
@@ -105,7 +105,7 @@ for (int i = 1; i &lt;= n; i++) cout &lt;&lt; arr[i] &lt;&lt; &quot; &quot;;</co
 <p><strong>自测</strong>：<code>5 2</code> + <code>2 3 2 1 2</code> 输出 <code>26</code>（本次已运行，与 <code>tests.cpp</code> 的暴力枚举一致）。<code>tests.cpp</code> 对 <code>n, k ≤ 6</code> 随机柱状图枚举所有放法、按「行连通」判违规对拍；大样例 <code>200 200</code> 实跑得 <code>721877639</code>（与对拍程序一致）。</p>
 <p><strong>复杂度</strong>：合并左右 <code>O(nk^2)</code>；第二层枚举 <code>O(n k^2)</code>；空间 <code>O(nk + MAXH)</code>。</p>
 <hr>
-<h3 id="p6">六、Code06：砖块消除（AGC028B）</h3>
+<span id="problem-code06_removingblocks" aria-hidden="true"></span><h3 id="p6">六、Code06：砖块消除（AGC028B）</h3>
 <p><strong>关键观察</strong>：<code>n!</code> 种消除顺序不可能枚举，但<strong>总和可以按砖块拆</strong>：一块砖 <code>i</code> 只会在「它还没被消掉」的那些时刻被算进收益。于是把「所有方案的收益和」换成「每块砖在多少种（方案，时刻）组合里被算到」，再乘重量。</p>
 <p><strong>关键一步</strong>：固定砖 <code>i</code>，看它左右两边各有多少块还活着。在随机消除顺序里，<code>i</code> 左边连续存活长度 <code>L</code>、右边 <code>R</code> 的分布是对称的；把「<code>i</code> 被算进某次收益」按「这次消的是左边第几块/右边第几块」分类，可得 <code>i</code> 对总和的系数是</p>
 <pre><code>H_i + H_{n-i+1} - 1,    H_k = 1 + 1/2 + ... + 1/k</code></pre>
@@ -118,7 +118,7 @@ for (int i = 1; i &lt;= n; i++) cout &lt;&lt; arr[i] &lt;&lt; &quot; &quot;;</co
 <p><strong>自测</strong>：<code>2</code> + <code>1 2</code> 输出 <code>9</code>（本次已运行）。手算：系数对两块都是 <code>H_1 + H_2 - 1 = 1.5</code>，<code>(1+2)*1.5 = 4.5</code>，乘 <code>2! = 9</code>。<code>tests.cpp</code> 对 <code>n ≤ 8</code> 枚举全排列模拟消除，逐方案累加收益对拍；<code>n = 10^5</code> 随机重量实跑得 <code>147341599</code>（与对拍程序一致）。</p>
 <p><strong>复杂度</strong>：<code>O(n)</code> 预处理逆元 + <code>O(n)</code> 求和，空间 <code>O(n)</code>。</p>
 <hr>
-<h3 id="p7">七、FollowUp：Treap 加强版（P6136）</h3>
+<span id="problem-followup1" aria-hidden="true"></span><h3 id="p7">七、FollowUp：Treap 加强版（P6136）</h3>
 <p><strong>关键观察</strong>：六种操作与 Code02 完全一样，唯一的区别是<strong>强制在线</strong>——输入的 <code>x</code> 要先异或上一次询问的答案才能用。因此必须真正维护一棵动态结构，不能离线离散化、不能读完全部操作再统一处理。Treap 天然满足：每次操作都立刻生效，查询立刻给答案。</p>
 <p><strong>关键一步</strong>：主函数里维护 <code>lastAns</code>，每次读入 <code>op, x</code> 后先 <code>x ^= lastAns</code>，查询类操作把答案记进 <code>lastAns</code> 并异或进 <code>ans</code>，增删不更新 <code>lastAns</code>：</p>
 <pre><code>x ^= lastAns;

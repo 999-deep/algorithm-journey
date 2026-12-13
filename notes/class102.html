@@ -33,7 +33,7 @@ a{color:var(--acc)}
 <ul><li><a href="#p1">一、Code01：AC 自动机模版（洛谷 P5357）</a></li><li><a href="#p2">二、Code02：数数（洛谷 P3311）</a></li><li><a href="#java-与-c-的差异">Java 与 C++ 的差异</a></li></ul>
 <p><strong>文件</strong>：<a href="../source.html?file=cpp/class102/Code01_ACAM.cpp">Code01_ACAM.cpp</a> · <a href="../source.html?file=cpp/class102/Code02_Counting.cpp">Code02_Counting.cpp</a> · 对拍 <a href="../source.html?file=cpp/class102/tests.cpp">tests.cpp</a>（<code>#define NO_MAIN</code> 后把两个实现同时 include）</p>
 <hr>
-<h3 id="p1">一、Code01：AC 自动机模版（洛谷 P5357）</h3>
+<span id="problem-code01_acam" aria-hidden="true"></span><h3 id="p1">一、Code01：AC 自动机模版（洛谷 P5357）</h3>
 <p>给 <code>n</code> 个目标串和一篇大文章（<code>Σ|s| ≤ 2e5</code>，<code>|文章| ≤ 2e6</code>），输出每个目标串在文章中出现的次数（可重叠）。</p>
 <p><strong>关键观察</strong>：先按课件的三句话记 fail 的定义——节点 <code>a</code> 对应某个目标串的<strong>前缀</strong> <code>s</code>；在所有目标串的前缀里找和 <strong><code>s</code> 的真后缀</strong>完全相同、且<strong>最长</strong>的那个 <code>t</code>；<code>a.fail</code> 就指向 <code>t</code> 的终止节点。翻译成 KMP 的话：<code>t</code> 是 <code>s</code> 的最长 border。fail 的意义只有一句话：<strong>保留所有匹配成功的可能性</strong>——文章扫到某个位置时，以这里结尾的模式串恰好是"当前节点 + 沿 fail 链向上的所有祖先"，不跳 fail 会漏短的，每次重扫又会变慢。</p>
 <p>经典实现慢在同一个动作被重复做：<strong>沿 fail 一跳一跳往上找</strong>。三个场景、三种优化，全在代码里：</p>
@@ -60,7 +60,7 @@ ababa
 <p><code>a</code> 在 <code>ababa</code> 中出现 3 次，<code>ab</code> 两次，<code>aba</code> 两次（位置 0 和 2，重叠）。换成 <code>a</code>/<code>aa</code>/<code>aaa</code> 配文章 <code>aaa</code> 应是 <code>3 / 2 / 1</code>——这两组都能抓"忘了在 fail 祖先上累加词频"（会全变 0 或只出 1 次）。本次两组都跑过，输出与手算一致。</p>
 <p><strong>复杂度</strong>：建 trie O(Σ|s|)；<code>setFail</code> O(26 × 节点数)；扫文章 O(|文章|)，每字符一次 O(1) 转移；汇总 O(节点数)。空间 O(26 × 节点数)，本题 <code>tree[200001][26]</code> 约 20 MB。</p>
 <hr>
-<h3 id="p2">二、Code02：数数（洛谷 P3311）</h3>
+<span id="problem-code02_counting" aria-hidden="true"></span><h3 id="p2">二、Code02：数数（洛谷 P3311）</h3>
 <p>给定大整数 <code>n</code>（按字符串读，最多 1300 位）和数字串集合 <code>s</code>（可含前导 0，如 <code>0233</code>），称正整数 <code>x</code> 为幸运数字当且仅当 <code>x</code> 的十进制表示<strong>不含</strong> <code>s</code> 中任何一个元素作为子串。求 <code>≤ n</code> 的幸运数字个数，模 <code>1e9+7</code>。题面例子：<code>s = {22, 333, 0233}</code> 时 233 幸运，而 2333 / 20233 / 3223 不幸运（20233 含 <code>0233</code>）。</p>
 <p><strong>关键观察</strong>：这是<strong>数位 dp 的状态挂在 AC 自动机节点上</strong>的标准套路。"≤ n"由 <code>free</code> 位控制，"当前已选数字的后缀里有没有踩中禁用串"由自动机节点控制——因为自动机节点本身就表示"已选串的最长可匹配后缀"。一旦踩中，整条分支作废，所以只需要一个 bool：<strong>命中标记前移</strong>之后，<code>alert[u]</code> 的含义从"u 本身是某个禁用串的结尾"升级成"u 或它的 fail 祖先命中过"，dp 里判断从"沿 fail 链查"变成 O(1) 看一个格子。</p>
 <p><strong>关键一步</strong>：四个状态维度 <code>f1(i, j, free, has)</code>：</p>
@@ -85,7 +85,7 @@ for (int pick = 0; pick &lt;= limit; pick++)
 <p>1~1000 里不含数字 0 的数：1 位 9 个 + 2 位 81 个 + 3 位 729 个 = 819（1000 本身含 0，不算）。再补一组 <code>1 / 1 / 1</code> 应为 <code>0</code>（<code>x = 1</code> 含禁用串 <code>1</code>，没有幸运数字）——这组抓"返回 1 而不是 has"的错。本次两组都跑过。</p>
 <p><strong>复杂度</strong>：状态数 <code>|n| × 节点数 × 2 × 2</code>，每状态 10 次转移；上界 1300 × 2000 × 4 × 10 ≈ 1e8，但 <code>free = 0</code> 时每个 <code>(i, j, has)</code> 只有一条贴界链，实际可达状态远小于上界，实测瞬时完成。空间 O(节点数 × 10) + dp 表约 42 MB。</p>
 <hr>
-<h3>Java 与 C++ 的差异</h3>
+<h3 id="java-与-c-的差异">Java 与 C++ 的差异</h3>
 <table><thead><tr><th>差异点</th><th>Java 写法</th><th>C++ 写法与坑</th></tr></thead><tbody><tr><td>静态大数组</td><td><code>public static int[][] tree = new int[MAXS][26]</code> 在堆上</td><td><code>inline static int tree[MAXS][26]</code>（C++17 类内静态，免类外定义）；二维定长数组比 <code>vector&lt;vector&lt;int&gt;&gt;</code> 快且省内存</td></tr><tr><td>与 <code>std</code> 重名的成员</td><td><code>end</code> / <code>next</code> / <code>queue</code></td><td>作为<strong>类成员</strong>在类作用域内优先，编译无碍；在 <code>main</code> 里写全 <code>Code01_ACAM::end</code> 即可</td></tr><tr><td>长度比较</td><td><code>str.length()</code> 是 int</td><td><code>str.size()</code> 是 <code>size_t</code>，和 int 比会出 <code>-Wall</code> 符号告警，统一 <code>(int) str.size()</code></td></tr><tr><td><code>char[] num</code></td><td><code>in.readLine().toCharArray()</code> 存引用</td><td><code>inline static char num[MAXN]</code> 承接，main 里逐字符拷进去并设 <code>n</code></td></tr><tr><td>递归后序汇总</td><td>原注释说 Java 会爆栈，所以有 <code>f1</code>/<code>f2</code> 两版</td><td><strong>C++ 同样爆</strong>：20 万层 fail 链上 <code>f1</code> 直接 0xC00000FD，提交走 <code>f2</code>，<code>f1</code> 只留小数据对拍</td></tr><tr><td>多测清理</td><td>static 数组进程内只初始化一次</td><td>tests.cpp 里手动 <code>memset</code> 九个数组 + 重置 <code>cnt</code>/<code>edge</code></td></tr><tr><td>输入输出</td><td><code>BufferedReader</code> + <code>PrintWriter</code></td><td><code>cin &gt;&gt;</code>（token 无空格）+ <code>'\n'</code>，2e5 行别用 <code>endl</code></td></tr></tbody></table>
 <details><summary>编译、自测与验证记录（点开）</summary>
 <p>编译（w64devkit 自带 g++ 16.2.0，<code>-std=c++17 -O2 -Wall</code>）：<code>Code01_ACAM.cpp</code>、<code>Code02_Counting.cpp</code>、<code>tests.cpp</code> 全部 <strong>0 error、0 warning</strong>。</p>

@@ -35,7 +35,7 @@ a{color:var(--acc)}
 <table><thead><tr><th>文件</th><th>内容</th><th>输出</th></tr></thead><tbody><tr><td><a href="../source.html?file=cpp/class026/Code01_HashSetAndHashMap.cpp">Code01_HashSetAndHashMap.cpp</a></td><td>哈希表四段演示</td><td>21 行固定输出</td></tr><tr><td><a href="../source.html?file=cpp/class026/Code02_TreeSetAndTreeMap.cpp">Code02_TreeSetAndTreeMap.cpp</a></td><td>有序表 + 堆演示</td><td>23 行固定输出</td></tr><tr><td><a href="../source.html?file=cpp/class026/Code03_Comparator.cpp">Code03_Comparator.cpp</a></td><td>比较器演示</td><td>28 行固定输出</td></tr><tr><td><a href="../source.html?file=cpp/class026/tests.cpp">tests.cpp</a></td><td>三段输出的逐字节比对 + 随机对拍</td><td><code>all pass</code></td></tr></tbody></table>
 <p>三个实现都把原 <code>main</code> 里的一段段演示拆成了带 <code>ostream&amp;</code> 的静态函数（<code>demo(os)</code> 按原顺序拼回来），这样 <code>tests.cpp</code> 能 <code>#define NO_MAIN</code> 后 include 进来，把输出重定向到字符串比对。</p>
 <hr>
-<h3 id="p1">一、Code01：哈希表（HashSet / HashMap）</h3>
+<span id="problem-code01_hashsetandhashmap" aria-hidden="true"></span><h3 id="p1">一、Code01：哈希表（HashSet / HashMap）</h3>
 <p><strong>关键观察</strong>：四段演示其实只回答一个问题——<strong>key 的「相等」由谁定义</strong>。<code>==</code> 只比引用，<code>equals</code>/<code>hashCode</code> 才比值；而 <code>HashMap</code> 的整个行为（去重、<code>contains</code>、<code>size</code>）都由这两者决定。自定义类不重写它们，就自动退化成「按对象身份判等」，这是本集最容易被忽略的一句。</p>
 <p><strong>为什么先讲 <code>==</code> 和 <code>equals</code></strong>：<code>new</code> 两个内容相同的 <code>String</code>，<code>str1 == str2</code> 是 <code>false</code>（两块内存），<code>str1.equals(str2)</code> 是 <code>true</code>（内容一样）。作者用这一对先立规矩，后面所有容器行为都是它的推论：<code>set.add(str1)</code> 之后 <code>contains(&quot;Hello&quot;)</code>、<code>contains(str2)</code> 都是 <code>true</code>，再 <code>add(str2)</code> 不会变大——<code>size</code> 数的是<strong>不同 key 的个数</strong>，不是插入次数。</p>
 <p><strong>关键一步</strong>：C++ 里有两处语义是反的，必须手写还原。</p>
@@ -60,7 +60,7 @@ true</code></pre>
 <p>第 5 行那个 <code>1</code> 是关键：它证明 <code>add(str2)</code> 没加进去。这条能抓两类错——把 <code>equals</code> 写成 <code>==</code>（第 3、4 行会变 <code>false</code>），以及拿 <code>operator[]</code> 当 <code>get</code> 用（第 12 行的 <code>0</code> 会变 <code>1</code>）。</p>
 <p><strong>复杂度</strong>：哈希表增删改查平均 O(1)、最坏 O(n)（全部冲突）；数组替代是 O(1) 寻址但空间必须等于 key 值域（这里是 <code>int[100]</code>）。本演示数据量是常数级。</p>
 <hr>
-<h3 id="p2">二、Code02：有序表（TreeMap / TreeSet）与堆</h3>
+<span id="problem-code02_treesetandtreemap" aria-hidden="true"></span><h3 id="p2">二、Code02：有序表（TreeMap / TreeSet）与堆</h3>
 <p><strong>关键观察</strong>：有序表 = 哈希表 + <strong>顺序</strong>。增删改查的用法完全一样，多出来的全是「和序有关」的操作：<code>firstKey</code>/<code>lastKey</code>/<code>floorKey</code>/<code>ceilingKey</code>。而它的判等规则换成了<strong>比较器</strong>——比较结果为 0 就视为同一个元素，所以有序表天然去重；堆则只保证堆顶最优，既不去重也不保证遍历有序。</p>
 <p><strong>状态与不变量</strong>：</p>
 <table><thead><tr><th>结构</th><th>不变式</th></tr></thead><tbody><tr><td><code>map</code> / <code>set</code></td><td>中序遍历严格升序，key 唯一</td></tr><tr><td><code>priority_queue</code></td><td>完全二叉树，任意父节点在比较器意义下不劣于子节点</td></tr></tbody></table>
@@ -84,7 +84,7 @@ struct DescComparator {                                 // 对应 Java 的 (a,b)
 <p><strong>自测</strong>：跑 main 应输出 23 行（本次已运行）。两个关键位置：<code>4</code> 删掉之后 <code>floorKey(4)</code> 打印 <code>3</code>、<code>ceilingKey(4)</code> 打印 <code>5</code>；两段堆分别打印 <code>3 3 4 4</code> 和 <code>4 4 3 3</code>。前者抓 <code>floor</code> 写错，后者抓堆方向反了。</p>
 <p><strong>复杂度</strong>：有序表单次 O(log n)，完整遍历 O(n) 且天然升序；堆 <code>push</code>/<code>pop</code> O(log n)、<code>top</code> O(1)、建堆 O(n)。</p>
 <hr>
-<h3 id="p3">三、Code03：比较器（Comparator）</h3>
+<span id="problem-code03_comparator" aria-hidden="true"></span><h3 id="p3">三、Code03：比较器（Comparator）</h3>
 <p><strong>关键观察</strong>：比较器定义的不是「大小」，是<strong>谁排在前面</strong>。Java 的比较器返回 <code>int</code>：负数 → <code>o1</code> 优先级更高，正数 → <code>o2</code> 更高，0 → 视为相等。C++ 里 <code>sort</code>/<code>set</code> 要的是 <code>&lt;</code> 谓词，返回 <code>bool</code>，<code>true</code> 表示 <code>a</code> 排在 <code>b</code> 前面。<strong>同一个「降序」，Java 写 <code>b - a</code>，C++ 写 <code>a &gt; b</code>（或 <code>return b &lt; a;</code>）</strong>——注意 <code>priority_queue</code> 又是反的：<code>comp(a,b) == true</code> 表示 <code>a</code> 排在 <code>b</code> 后面（往下沉）。</p>
 <table><thead><tr><th>用在哪儿</th><th>Java 的写法</th><th>C++ 的写法</th><th>「a 在前」的条件</th></tr></thead><tbody><tr><td>排序</td><td><code>compare(a,b) &lt; 0</code></td><td><code>comp(a,b)</code> 为 <code>true</code></td><td>谓词为真</td></tr><tr><td>有序表</td><td><code>compare(a,b) &lt; 0</code> 表示 a 更小</td><td><code>comp(a,b)</code> 为 <code>true</code></td><td>谓词为真</td></tr><tr><td>堆顶</td><td><code>compare(a,b) &lt; 0</code> 表示 a 先出</td><td><code>comp(a,b)</code> 为 <code>true</code> 表示 a 更靠后</td><td><strong>反过来</strong></td></tr></tbody></table>
 <p><strong>三段排序演示在讲同一件事</strong>：具名比较器（年龄升序）、lambda（年龄降序）、多关键字（公司升序，公司相同再看年龄）。第三段就是「先第一关键字，相等再看第二关键字」的标准写法：</p>

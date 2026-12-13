@@ -36,7 +36,7 @@ a{color:var(--acc)}
 <p><strong>文件索引</strong></p>
 <table><thead><tr><th>文件</th><th>原题</th><th>模式</th></tr></thead><tbody><tr><td><a href="../source.html?file=cpp/class165/Code01_PersistentUnionFind1.cpp">Code01_PersistentUnionFind1.cpp</a> / <a href="../source.html?file=cpp/class165/Code01_PersistentUnionFind2.cpp">2</a></td><td>P3402 可持久化并查集</td><td>可持久化数组 + 按 size 合并</td></tr><tr><td><a href="../source.html?file=cpp/class165/Code02_UndoUnionFind1.cpp">Code02_UndoUnionFind1.cpp</a> / <a href="../source.html?file=cpp/class165/Code02_UndoUnionFind2.cpp">2</a></td><td>ABC302 Ex Ball Collector</td><td>可撤销并查集 + 树上 dfs</td></tr><tr><td><a href="../source.html?file=cpp/class165/Code03_Envy1.cpp">Code03_Envy1.cpp</a> / <a href="../source.html?file=cpp/class165/Code03_Envy2.cpp">2</a></td><td>CF891C Envy</td><td>同权边 + 回滚</td></tr><tr><td><a href="../source.html?file=cpp/class165/Code04_TeamBuilding1.cpp">Code04_TeamBuilding1.cpp</a> / <a href="../source.html?file=cpp/class165/Code04_TeamBuilding2.cpp">2</a></td><td>CF1444C Team-Building</td><td>拆点并查集 + 分组回滚</td></tr></tbody></table>
 <hr>
-<h3 id="p1">一、Code01：P3402 可持久化并查集（模板）</h3>
+<span id="problem-code01_persistentunionfind1" aria-hidden="true"></span><h3 id="p1">一、Code01：P3402 可持久化并查集（模板）</h3>
 <p><strong>关键观察</strong>：并查集的全部状态就是 <code>father[1..n]</code> 这一个数组（<code>siz</code> 是为了按 size 合并才有的第二个数组）。可持久化数组用可持久化线段树实现：每次修改只新建 O(log n) 个节点，旧版本原封不动。于是「可持久化并查集 = 可持久化数组 × 2 + 普通并查集逻辑」。</p>
 <p>两个数组各有一棵线段树，但它们<strong>共用同一份 <code>ls/rs/val</code> 节点池</strong>，因为节点编号是全局自增的，不会冲突；只需要两组根：<code>rootfa[v]</code>、<code>rootsiz[v]</code>，分别指向第 v 版的 father 树和 siz 树。</p>
 <p><strong>关键一步</strong>：</p>
@@ -76,7 +76,7 @@ rootsiz[i] = rootsiz[i - 1];</code></pre>
 <p><strong>复杂度</strong>：时间 O((n + m) log² n)（每次 find 是 O(log n) 次单点查，每次 O(log n)）；空间 O(n + m log n)。</p>
 <p><strong>为什么按这几版演进</strong>：一版直接抄 157 题目 1 的 <code>update/query</code>，一版把「当前版本的根」收进结构体里；后者少两组全局数组，但两棵树的根一定要分开存，混用就是灾难。</p>
 <hr>
-<h3 id="p2">二、Code02：ABC302 Ex Ball Collector（可撤销并查集 + 树上路径）</h3>
+<span id="problem-code02_undounionfind1" aria-hidden="true"></span><h3 id="p2">二、Code02：ABC302 Ex Ball Collector（可撤销并查集 + 树上路径）</h3>
 <p><strong>关键观察</strong>：每个树点 u 有两个球号 <code>(a_u, b_u)</code>，每个点只能拿一个球，问 1→i 路径上最多拿到几个不同球号。换个视角：<strong>球号是图的点，每个树点是一条连接 <code>a_u</code> 和 <code>b_u</code> 的边</strong>，选球 = 给每条边选一个端点、每个端点最多被选一次 = 求这个图的<strong>最大匹配</strong>。在一个连通块里，最大匹配 = <code>min(点数, 边数)</code>。</p>
 <p>所以沿 1→i 的路径「边走边加边」，答案就是当前所有连通块的 <code>min(点数, 边数)</code> 之和。每进入一个树点，就加入它那条边：<code>find(a_u) != find(b_u)</code> 就合并（匹配数不变）；否则这条边落在同一个块内，若该块<strong>还没饱和</strong>（<code>edgeCnt &lt; siz</code>），匹配数 +1。dfs 回溯时撤销，就能 O(n) 地把所有路径答案一次算完。</p>
 <p><strong>关键一步</strong>：</p>
@@ -108,7 +108,7 @@ rootsiz[i] = rootsiz[i - 1];</code></pre>
 <p><strong>复杂度</strong>：O(n α(n))（不压缩但按 size 合并，均摊极快）；空间 O(n)。</p>
 <p><strong>为什么按这几版演进</strong>：一版用结构体存 rollback，一版用二维数组；一版把「加边」拆成 <code>added/unioned</code> 两个 bool，一版用 <code>undo</code> 计数 <code>opsize</code> 一次弹干净。核心都是「进 dfs 记、出 dfs 退」。</p>
 <hr>
-<h3 id="p3">三、Code03：CF891C Envy（同权边成环判定）</h3>
+<span id="problem-code03_envy1" aria-hidden="true"></span><h3 id="p3">三、Code03：CF891C Envy（同权边成环判定）</h3>
 <p><strong>关键观察</strong>：一组边能否<strong>同时</strong>出现在某棵 MST 里？Kruskal 按权值从小到大加边，<strong>同权的边之间可以互相替换</strong>，不同权的边各自独立。所以只需要按权值分组：对每个查询，把它给的边按权值排序，先把「权值严格小于当前权值」的所有图边并进并查集（这些是任何 MST 都绕不开的前缀），再在同权段内逐条试并——<strong>成环就说明这一组必须有一条被换成更大权的边，答案是 NO</strong>。</p>
 <p>多条查询一起处理时，把边拆成 <code>(u, v, w, 查询号)</code> 按 <code>(w, 查询号)</code> 排序，<code>ei</code> 指针单调前进做「前缀并」，同权段内用可撤销并查集、处理完立刻回滚，绝不污染下一次查询。</p>
 <p><strong>关键一步</strong>：</p>
@@ -144,7 +144,7 @@ for (int k = 1; k &lt;= unionCnt; k++) undo();</code></pre>
 <p><strong>复杂度</strong>：排序 O((m + Σk) log)；并查集 O((m + Σk) α)；空间 O(n + Σk)。</p>
 <p><strong>为什么按这几版演进</strong>：一版把查询边存成 <code>(w, u, v, id)</code> 四元组直接排序，一版保留 Java 的二维数组 <code>queries[MAXN][4]</code> 结构再排序；后者更贴原题转写，前者更省内存。</p>
 <hr>
-<h3 id="p4">四、Code04：CF1444C Team-Building（拆点判二分 + 跨组可撤销）</h3>
+<span id="problem-code04_teambuilding1" aria-hidden="true"></span><h3 id="p4">四、Code04：CF1444C Team-Building（拆点判二分 + 跨组可撤销）</h3>
 <p><strong>关键观察</strong>：问「选两个组，这两组的人能不能分成两个集团、集团内部没有矛盾」——本质是「由这两组人诱导出的子图能否二分」。判二分用<strong>拆点并查集</strong>：把每个人拆成 <code>u</code> 和 <code>u+n</code>，一条矛盾边 <code>(u,v)</code> 就 <code>unite(u, v+n)</code>、<code>unite(v, u+n)</code>；如果 <code>find(u) == find(v)</code>，说明这个人所在的组内部已经矛盾。</p>
 <p>所以分两步做：</p>
 <ol><li><strong>只处理组内边</strong>：把每条两端同组的边并进去，一旦矛盾就把这个组标成 <code>conflict</code>，并从候选组里删掉。剩下的组两两组合都是「初看合法」的，答案基数 = <code>C(cnt, 2)</code>。</li><li><strong>处理跨组边</strong>：把跨组边按 <code>(组a, 组b)</code> 排序，同一个组对的边连续成段；每段用<strong>可撤销</strong>并查集加上去，中途矛盾就说明这一对非法，答案 −1 并回滚。</li></ol>

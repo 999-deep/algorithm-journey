@@ -34,7 +34,7 @@ a{color:var(--acc)}
 <ul><li><a href="#p1">普通消元 vs 高斯消元：两种线性基（ShowDetails）</a></li><li><a href="#p2">最大异或和与第 k 小异或和（Code01 / Code02_KthXor / Code02_XOR）</a></li><li><a href="#p3">按权贪心与方案计数（Code03_Elements / Code04_Lanterns）</a></li></ul>
 <p><strong>文件</strong>：<a href="../source.html?file=cpp/class136/ShowDetails.cpp">ShowDetails.cpp</a>、<a href="../source.html?file=cpp/class136/Code01_MaximumXor.cpp">Code01_MaximumXor.cpp</a>、<a href="../source.html?file=cpp/class136/Code02_KthXor.cpp">Code02_KthXor.cpp</a>、<a href="../source.html?file=cpp/class136/Code02_XOR.cpp">Code02_XOR.cpp</a>、<a href="../source.html?file=cpp/class136/Code03_Elements.cpp">Code03_Elements.cpp</a>、<a href="../source.html?file=cpp/class136/Code04_Lanterns.cpp">Code04_Lanterns.cpp</a>、<a href="../source.html?file=cpp/class136/tests.cpp">tests.cpp</a></p>
 <hr>
-<h3 id="p1">一、普通消元 vs 高斯消元：两种线性基（ShowDetails）</h3>
+<span id="problem-showdetails" aria-hidden="true"></span><h3 id="p1">一、普通消元 vs 高斯消元：两种线性基（ShowDetails）</h3>
 <p><strong>关键观察</strong>：异或运算把 <code>long long</code> 变成 <code>F2</code> 上的 64 维向量（每位一个坐标），「若干个数的异或和」就是这些向量的线性组合，「线性基」就是这个向量组的一组极大无关组，大小 = 秩。课上用两套写法各造一次基，再用 <code>dfs</code> 把「至少选一个数」的所有异或和全枚举出来对比：<strong>两个基张成同一个空间</strong>（见 examples 1/2/3 的集合完全相同，只是约化基那套少了个 0）。</p>
 <p><strong>关键一步</strong>：</p>
 <p>1）普通消元（<code>insert</code>，<a href="../cpp/class136/ShowDetails.cpp#L42">ShowDetails.cpp:42</a>）——数自己往下消，最高位没被占就落座：</p>
@@ -74,10 +74,12 @@ zero2 = len != n;</code></pre>
 <h3 id="p2">二、最大异或和与第 k 小异或和</h3>
 <p><strong>关键观察</strong>：有了基，<strong>任何可达结论都能只靠基算</strong>——最大值贪心、第 k 小靠计数。两题的差别只有两点：<code>BIT</code> 取多大（<code>2^50</code> 用 50，<code>10^18</code> 用 60），以及是单组还是多组。而 <code>Code01</code> 用普通消元就够，<code>Code02</code> 两个版本<strong>必须</strong>用高斯消元的约化基。</p>
 <p><strong>关键一步</strong>：</p>
+<span id="problem-code01_maximumxor" aria-hidden="true"></span><h4>最大异或和（P3812）</h4>
 <p>1）最大异或和（<a href="../cpp/class136/Code01_MaximumXor.cpp#L36">Code01_MaximumXor.cpp:36</a>，P3812）：从高到低，能变大就异或。</p>
 <pre><code>long long ans = 0;
 for (int i = BIT; i &gt;= 0; i--) ans = max(ans, ans ^ basis[i]);</code></pre>
 <p>正确性：<code>basis[i]</code> 的最高位是 <code>i</code>，处理到 <code>i</code> 时 <code>ans</code> 中高于 <code>i</code> 的位已经定死、不会变；异或后若第 <code>i</code> 位由 0 变 1 就一定变大，否则一定变小，取 <code>max</code> 就是这一位的最优选择。</p>
+<span id="problem-code02_kthxor" aria-hidden="true"></span><h4>第 k 小的异或和（LOJ 114）</h4>
 <p>2）第 k 小（<a href="../cpp/class136/Code02_KthXor.cpp#L71">Code02_KthXor.cpp:71</a>，LOJ 114）：<code>k</code> 的二进制位直接选基元，<code>k-1</code> 只是「从 0 开始数」的偏移。</p>
 <pre><code>static long long query(long long k) {
     if (zero &amp;&amp; k == 1) return 0;      // 0 是第 1 小
@@ -89,6 +91,7 @@ for (int i = BIT; i &gt;= 0; i--) ans = max(ans, ans ^ basis[i]);</code></pre>
     return ans;
 }</code></pre>
 <p>下标方向是这套写法最容易错的地方：<code>compute</code> 从高位往低位摆行，所以 <code>arr[1]</code> 主元最高、<code>arr[len]</code> 主元最低；而 <code>k</code> 的最低位 <code>j=0</code> 该配主元最低的行，因此循环是 <code>i</code> 从 <code>len</code> 往下、<code>j</code> 从 0 往上，两者反着走。</p>
+<span id="problem-code02_xor" aria-hidden="true"></span><h4>XOR（HDU 3949）</h4>
 <p>3）HDU 3949（<a href="../cpp/class136/Code02_XOR.cpp#L92">Code02_XOR.cpp:92</a>）只是同一份代码套多组：</p>
 <pre><code>arr[n + 1] = 0;                    // 哨兵：len 可能走到 n+1
 compute();
@@ -103,6 +106,7 @@ cout &lt;&lt; &quot;Case #&quot; &lt;&lt; c &lt;&lt; &quot;:\n&quot;;</code></pr
 <h3 id="p3">三、按权贪心与方案计数</h3>
 <p><strong>关键观察</strong>：两道题都只用「秩 + 插入」，但用法不同。<code>Code03</code> 要在「线性无关」的约束下让<strong>权和最大</strong>——异或无关组构成<strong>拟阵</strong>，所以按权降序、能插就插就是最优（交换论证：任何一个最优解都能被换成贪心解且不降权）。<code>Code04</code> 要数「能凑出多少个不同的亮灯状态」——不同开关组合到状态是线性的，像空间大小 = <code>2^秩</code>，含全灭。</p>
 <p><strong>关键一步</strong>：</p>
+<span id="problem-code03_elements" aria-hidden="true"></span><h4>元素（P4570）</h4>
 <p>1）<code>Code03_Elements</code>（P4570，<a href="../cpp/class136/Code03_Elements.cpp#L58">Code03_Elements.cpp:58</a>）：按下标排序 + 插入判独立。</p>
 <pre><code>for (int i = 1; i &lt;= n; i++) order[i] = i;
 sort(order + 1, order + n + 1, cmpIdx);          // 魔力降序
@@ -110,6 +114,7 @@ for (int i = 1; i &lt;= n; i++) {
     int id = order[i];
     if (insert(arr[id][0])) ans += arr[id][1];   // 能扩基才收它的魔力
 }</code></pre>
+<span id="problem-code04_lanterns" aria-hidden="true"></span><h4>彩灯（P3857）</h4>
 <p>2）<code>Code04_Lanterns</code>（P3857，<a href="../cpp/class136/Code04_Lanterns.cpp#L43">Code04_Lanterns.cpp:43</a>）：字符串 <code>O</code> = 这一位能翻转，直接当二进制向量的位；统计秩即可。</p>
 <pre><code>for (int j = 0; j &lt;= T::n &amp;&amp; j &lt; (int) s.size(); j++)
     if (s[j] == 'O') num |= 1LL &lt;&lt; j;

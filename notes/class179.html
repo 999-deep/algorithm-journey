@@ -39,7 +39,7 @@ a{color:var(--acc)}
 <p>莫队的骨架只有一句：按 <code>(块号, r 奇偶交替排序)</code> 重排查询，左右指针总移动 O((n+m)√n)，每次移动调用 <code>add / del</code> 做增量更新，到位的查询直接读答案。本集八题的差别全在「一次查询怎么读出答案」：</p>
 <table><thead><tr><th>题型</th><th>增量维护</th><th>读出一次查询</th></tr></thead><tbody><tr><td>数对 / 同值对（题 1、2、3）</td><td><code>cnt[值]</code> 数组</td><td>滑动时顺手累加，O(1)</td></tr><tr><td>区间最大匹配（题 4）</td><td>线段树 (match, resta, overb)</td><td>根节点，O(1)</td></tr><tr><td>值在 [a,b] 的个数 / 种数（题 5）</td><td><code>numCnt</code> + 值域分块计数</td><td>两端暴力 + 整块累加，O(√V)</td></tr><tr><td>出现次数的加权和（题 6）</td><td><code>sum[次数]</code> + 双向链表串非空桶</td><td>遍历非空桶，O(√len)</td></tr><tr><td>多重集交集（题 7、8）</td><td><code>bitset</code> 置 1 / 清 0</td><td>位运算，O(n/64)</td></tr></tbody></table>
 <p>反过来看，题 5 的「值域分块」和题 6 的「链表串桶」是同一个思路的两种形态：<strong>不要每次查询都把整个数组扫一遍，只扫「可能非零」的部分</strong>——题 5 是块内计数打包，题 6 是链表跳空桶，复杂度都是 O(√n)。</p>
-<h3 id="p2">二、Code01：P3604 美好的每一天</h3>
+<span id="problem-code01_niceday1" aria-hidden="true"></span><h3 id="p2">二、Code01：P3604 美好的每一天</h3>
 <p><strong>题目</strong>：长度 n 的小写字符串，m 次查询 <code>l r</code>，问 str[l..r] 里有多少个子串，其字符重排后能成回文串。<code>1 ≤ n,m ≤ 6*10^4</code>。</p>
 <p><strong>关键观察</strong>：一个串能重排成回文 ⇔ 至多一个字符出现奇数次 ⇔ 各字符出现次数的奇偶性用 26 位掩码表示时，<code>popcount(mask) ≤ 1</code>。于是给每个字符 <code>1 &lt;&lt; (c-'a')</code>，前缀异或得到 n+1 个掩码；子串 <code>[i+1..j]</code> 达标 ⇔ <code>pre[i] ^ pre[j]</code> 的 popcount ≤ 1。问题变成「区间里有多少对前缀掩码距离 ≤ 1」。</p>
 <p><strong>状态与不变量</strong>：把 n+1 个前缀掩码整体右移一位（<code>arr[i]</code> 表示前缀 <code>[1..i-1]</code>），查询 <code>[l,r]</code> 对应窗口 <code>[l, r+1]</code>；窗口里放的全是掩码，<code>curAns</code> 就是这些掩码两两「达标」的对数。</p>
@@ -51,7 +51,7 @@ for (int i = 0; i &lt; 26; i++) curAns += cnt[s ^ (1 &lt;&lt; i)];</code></pre>
 <p><strong>边界与易错</strong>：<code>n,m</code> 上限是 6×10^4（不是 1e5），<code>MAXN</code> 取 60002；掩码表 2^26 必须开静态区，栈上必爆；<code>curAns</code> 用 <code>long long</code>（最多约 1.8e9 对，int 会溢出）。java 版逻辑正确但卡常，过题看 <code>Code01_NiceDay2</code>。</p>
 <p><strong>自测</strong>（本次已运行，两版一致）：<code>4 2 / abba / 1 2 / 1 4</code> → <code>2</code>、<code>8</code>。[1,2]="ab" 里达标的是 <code>a</code>、<code>b</code> 两个单字符子串（<code>ab</code> 有 a、b 两个奇数字符，不达标）；[1,4] 的 5 个前缀掩码 <code>0, a, ab, ab, b</code> 两两 10 对里，只有 <code>0-ab</code>、<code>0-ab</code>、<code>a-b</code> 这 3 对不达标，故 8 对。</p>
 <p><strong>复杂度</strong>：O((n+m)√n × 26)，常数 26 来自扫 26 位邻居；空间 O(n + 2^26)。</p>
-<h3 id="p3">三、Code02：P5268 简单的询问</h3>
+<span id="problem-code02_simplequery1" aria-hidden="true"></span><h3 id="p3">三、Code02：P5268 简单的询问</h3>
 <p><strong>题目</strong>：数组 arr（1..n），<code>get(l,r,x)</code> 是 x 在 arr[l..r] 里的出现次数。q 次查询 <code>l1 r1 l2 r2</code>，求 <code>Σ_x get(l1,r1,x) * get(l2,r2,x)</code>。<code>1 ≤ n,q ≤ 5*10^4</code>。</p>
 <p><strong>关键观察</strong>：二维前缀容斥。把 <code>F(a,b) = Σ_x get(1,a,x) * get(1,b,x)</code>（两个前缀区间的同值对数），答案就是</p>
 <p><code>F(r1,r2) - F(l1-1,r2) - F(r1,l2-1) + F(l1-1,l2-1)</code>。一条查询拆成 4 个「两前缀」任务，符号记在 <code>op</code> 里。</p>
@@ -62,7 +62,7 @@ static void addR(int v) { curAns += cntL[v]; cntR[v]++; }</code></pre>
 <p><strong>边界与易错</strong>：<code>op</code> 取 ±1，累加时直接乘；答案 <code>long long</code>（单条最大约 5e4 × 5e4 = 2.5e9）；<code>l1-1 = 0</code> 时窗口为空，莫队要能处理空窗口（<code>winl=1, winr=0</code> 起步）。</p>
 <p><strong>自测</strong>（本次已运行）：<code>4 / 1 2 1 2 / 2 / 1 2 3 4 / 1 3 2 4</code> → <code>2</code>、<code>4</code>。</p>
 <p><strong>复杂度</strong>：O((n+4q)√n)，空间 O(n)。</p>
-<h3 id="p4">四、Code03：P5112 区间 lcp 达标对</h3>
+<span id="problem-code03_lcp1" aria-hidden="true"></span><h3 id="p4">四、Code03：P5112 区间 lcp 达标对</h3>
 <p><strong>题目</strong>：长度 n（≤3×10⁶）的字符串，字符集 <code>f z o u t s y</code>，参数 k。位置 a、b 开头的最长公共前缀 ≥ k 时称 <code>(a,b)</code> 是 lcp 达标对（a≠b，<code>(a,b)</code> 与 <code>(b,a)</code> 只算一个）。m 次查询 <code>l r</code>，问在 str[l..r] 上任选开头位置能得到多少个 lcp 达标对。<code>1 ≤ n,k ≤ 3*10^6</code>，<code>1 ≤ m ≤ 10^5</code>，<code>n²m ≤ 10^15</code>。</p>
 <p><strong>关键观察</strong>：两段长度 ≥ k 的前缀共享前 k 个字符 ⇔ 长度为 k 的<strong>滚动哈希</strong>相等。于是把每个起点 i 的 k 长哈希算出来，得到 <code>len = n-k+1</code> 个数；区间 [l,r] 上的达标对数就是「这 len 个数在截断后的区间里，有多少对相等」——数同值对，莫队 O(1) 增量。</p>
 <p><strong>状态与不变量</strong>：<code>arr[i]</code> 是起点 i 的 k 长哈希的<strong>离散化排名</strong>（64 位哈希直接当 long long 排），<code>cnt[rank]</code> 是窗口里该哈希出现次数，<code>curAns += cnt[x]</code> 就是新增的对数。</p>
@@ -73,7 +73,7 @@ val[l] = hashValue[r] - hashValue[l-1] * basePower[r - l + 1];   // r = l + k - 
 <p><strong>边界与易错</strong>：查询右端点要截到 <code>len</code>，左端点 <code>l &gt; len</code> 时直接输出 0（本次实现里 <code>l &gt; len</code> 的查询不进莫队，<code>ans</code> 保持 0）；<code>len</code> 可能小于 n，<code>blen</code> 按 <code>n / sqrt(m)</code> 取（题 3 的块长不是 √n，而是让左右指针移动量均衡的经验式）；64 位哈希有理论碰撞，<code>n²m ≤ 1e15</code> 保证答案在 long long 内；本题数组约 130MB，Windows 下加 <code>-Wl,--stack,268435456</code>。</p>
 <p><strong>自测</strong>（本次已运行）：<code>4 2 2 / aaaa / 1 1 / 1 4</code> → <code>0</code>、<code>3</code>（k=2 时 len=3，[1,1] 只有一个起点没得配；[1,4] 截成 [1,3]，三个哈希全等 → C(3,2)=3）。</p>
 <p><strong>复杂度</strong>：O(n + (len+m)√len) 时间，空间 O(n)。</p>
-<h3 id="p5">五、Code04：P4477 区间最大匹配</h3>
+<span id="problem-code04_maximummatch1" aria-hidden="true"></span><h3 id="p5">五、Code04：P4477 区间最大匹配</h3>
 <p><strong>题目</strong>：数组 a（n ≤ 152501）、数组 b（m ≤ 52501）、正数 z。<code>x + y ≤ z</code> 即可配对，每个数只能用一次。q 次查询 <code>l r</code>，只能用 b[l..r] 里的数配 a 里的数，求最多配对数。</p>
 <p><strong>关键观察</strong>：a 排序后，「每个 b 值都去配能配上的<strong>最小</strong> a」是贪心最优（经典区间匹配）。查询区间在 b 上滑动，于是问题变成「支持插入/删除一个 b 值，维护当前最大匹配数」——这个用线段树维护。</p>
 <p><strong>状态与不变量</strong>：线段树建在<strong>排序后的 a</strong> 上，每个叶子对应一个 a 值，维护三元组：</p>
@@ -86,7 +86,7 @@ else if (jobv + a[l] &lt;= z) add(jobv, l, mid, i &lt;&lt; 1);</code></pre>
 <p><strong>边界与易错</strong>：<code>query</code> 的块长按 <code>sqrt(m)</code>（查询区间在 b 上）。<strong>已知缺陷</strong>：<code>n == 1</code> 时叶子直接 <code>match = 1</code>，完全没校验 <code>a[1] + b ≤ z</code>，所以 <code>n=1</code> 且配不上时答案会错报 1（本次实测：<code>1 1 39 / 20 / 20 / 1 1</code> 两版都输出 1，正确应为 0）；<code>n ≥ 2</code> 时下潜过程会顺带完成校验，结果正确。这是原题解的写法，不是转写错误。</p>
 <p><strong>自测</strong>（本次已运行）：<code>4 3 5 / 1 2 3 4 / 1 2 3 / 3 / 1 3 / 2 2 / 3 3</code> → <code>3</code>、<code>1</code>、<code>1</code>（z=5，a={1,2,3,4}：b[1..3]={1,2,3} 三个都能配 1 号 a → 3；b={2} 配 1+2=3 → 1；b={3} 配 1+3=4 → 1）。</p>
 <p><strong>复杂度</strong>：O(n log n + (m+q)√m log n)，空间 O(n)。</p>
-<h3 id="p6">六、Code05：P4396 作业</h3>
+<span id="problem-code05_homework1" aria-hidden="true"></span><h3 id="p6">六、Code05：P4396 作业</h3>
 <p><strong>题目</strong>：数组 arr，m 次查询 <code>l r a b</code>：</p>
 <p>答案 1 = arr[l..r] 里数值落在 [a,b] 的<strong>个数</strong>（计重数）；答案 2 = 落在 [a,b] 的<strong>种数</strong>。所有数据 ≤ 1e5。</p>
 <p><strong>关键观察</strong>：这是两个不同的问题混在一起：个数可以靠滑块时 O(1) 维护总量，但 [a,b] 这个<strong>值域区间</strong>又要单独回答。解法是把值域也分块：整块用块内汇总，两端零散位置暴力扫。</p>
@@ -98,7 +98,7 @@ else if (jobv + a[l] &lt;= z) add(jobv, l, mid, i &lt;&lt; 1);</code></pre>
 <p><strong>边界与易错</strong>：两个答案都要 <code>long long</code>（个数最大 1e5，但习惯写法统一）；<code>a &gt; b</code> 时两个答案都是 0，不要让循环倒挂；<code>numCnt[x] == 1</code> 才加种数，顺序不能先加后判。</p>
 <p><strong>自测</strong>（本次已运行）：<code>5 2 / 1 3 2 3 4 / 2 4 2 3 / 1 5 1 4</code> → <code>3 2</code>、<code>5 4</code>。</p>
 <p><strong>复杂度</strong>：O((n+m)√n + m√V)，空间 O(n + V)。</p>
-<h3 id="p7">七、Code06：P5072 盼君勿忘</h3>
+<span id="problem-code06_notforget1" aria-hidden="true"></span><h3 id="p7">七、Code06：P5072 盼君勿忘</h3>
 <p><strong>题目</strong>：m 次查询 <code>l r p</code>，把 arr[l..r] 的每个子序列的去重累加和都加起来，% p 输出。<code>1 ≤ n,m,arr[i] ≤ 1e5</code>，<code>1 ≤ p ≤ 1e9</code>。java 版卡常。</p>
 <p><strong>关键观察</strong>：按「出现次数 t」把数分组。窗口长度 len，出现 t 次的数 v 被计入多少个子序列？含至少一个 v、其余任选：<code>(2^t - 1) * 2^(len-t) = 2^len - 2^(len-t)</code>。所以答案 = <code>Σ_t (2^len - 2^(len-t)) * sum[t]</code>，其中 <code>sum[t]</code> 是出现次数恰好 t 的<strong>所有数之和</strong>。</p>
 <p><strong>状态与不变量</strong>：<code>cnt[v]</code> 出现次数，<code>sum[t]</code> 按次数汇总；再拿一条<strong>双向链表串起所有 sum[t] ≠ 0 的 t</strong>，这样一次查询只需遍历非空桶（桶数 ≤ √(2n) 量级），而不是扫满 len。</p>
@@ -109,7 +109,7 @@ tmp = (p1 - p2) * sum[t] % p;</code></pre>
 <p><strong>边界与易错</strong>：<code>p</code> 任意（不是质数、可能是 1），所以只能用光速幂不能预计算；<code>(p1-p2)</code> 可能为负，取模要 <code>((res+tmp)%p+p)%p</code>；<code>cnt[v]</code> 从 1 变 0 时不要往 <code>sum[0]</code> 里塞；链表头 <code>head</code> 表示最小的非空次数。</p>
 <p><strong>自测</strong>（本次已运行）：<code>3 2 / 1 1 2 / 1 3 100 / 2 2 100</code> → <code>14</code>、<code>1</code>（[1,3]：7 个非空子序列逐个算 1+1+2+1+3+3+3 = 14；[2,2] 只有 {1} → 1）。</p>
 <p><strong>复杂度</strong>：O((n+m)√n + m√n) ≈ O((n+m)√n)，空间 O(n)。</p>
-<h3 id="p8">八、Code07：P4688 掉进兔子洞</h3>
+<span id="problem-code07_rabbithole1" aria-hidden="true"></span><h3 id="p8">八、Code07：P4688 掉进兔子洞</h3>
 <p><strong>题目</strong>：三个区间同时删数：每个值三个区间各取一个、一起删掉，直到某值凑不齐；剩下的数字总个数叫「剩余个数」。m 次查询 <code>l1 r1 l2 r2 l3 r3</code>。<code>1 ≤ n,m ≤ 1e5</code>，<code>arr[i] ≤ 1e9</code>。</p>
 <p><strong>关键观察</strong>：能一起删掉多少个值 v，取决于 v 在三个区间里出现次数的<strong>最小值</strong>。所以三个区间的「多重集」取交集，交集大小 k 就是删掉的组数，答案 = <code>(len1+len2+len3) - 3k</code>。</p>
 <p><strong>状态与不变量</strong>：离散化后把多重集压成位图——值 v（名次）出现 c 次，就占 <code>bit v .. v+c-1</code>。窗口里 <code>curSet</code> 正好是这个位图：<code>add(x)</code> 置 <code>x + cnt[x] - 1</code>，<code>del(x)</code> 清 <code>x + cnt[x]</code>（先 <code>cnt--</code> 后清）。</p>
@@ -120,7 +120,7 @@ ans[id] = len1 + len2 + len3 - 3 * (int) bitSet[id].count();</code></pre>
 <p><strong>边界与易错</strong>：<code>1e5</code> 个 <code>bitset&lt;100001&gt;</code> 是 1.25GB，装不下——必须<strong>分批</strong>，每批 <code>MAXT = 30000</code> 条查询（9 万个区间任务），批内跑完立即算答案并清空；<code>arr[i] ≤ 1e9</code> 必须先离散化；<code>hasSet</code> 不能省（第一条区间要赋值不是与）；<code>kth</code> 必须返回该值在排序数组里<strong>第一次出现</strong>的下标（<code>sorted[mid] &gt;= num</code> 的二分），这样每个值的 bit 段 <code>[起点, 起点+全局次数-1]</code> 互不重叠，<code>popcount(交集)</code> 才等于 <code>Σ min</code>；若返回的是「不同值里的第几名」，段会互相压住、交集虚高。答案用 int 就够但要注意 <code>3 * k</code> 不溢出。</p>
 <p><strong>自测</strong>（本次已运行）：<code>5 1 / 1 2 2 3 3 / 1 3 2 5 1 5</code> → <code>6</code>。三个区间是 [1,3]={1,2,2}、[2,5]={2,2,3,3}、[1,5]={1,2,2,3,3}，长度和 3+4+5=12；各值在三个区间的最少次数：1 → min(1,0,1)=0，2 → min(2,2,2)=2，3 → min(0,2,2)=0，k=2，故 12-3×2=6。</p>
 <p><strong>复杂度</strong>：O(⌈m/30000⌉ × (n√n + m·n/64))，空间 O(30000 × n/8)。</p>
-<h3 id="p9">九、Code08：P5355 由乃的玉米田</h3>
+<span id="problem-code08_ynoicornfield1" aria-hidden="true"></span><h3 id="p9">九、Code08：P5355 由乃的玉米田</h3>
 <p><strong>题目</strong>：m 次查询，四种运算：<code>1 l r x</code> 能否选出两数差为 x；<code>2</code> 和为 x；<code>3</code> 积为 x；<code>4</code> 商为 x 且整除。两个数可以是同一位置。能则 <code>yuno</code>，否则 <code>yumi</code>。所有数据 ≤ 1e5。</p>
 <p><strong>关键观察</strong>：差、和是<strong>位图位移</strong>：<code>bitSet1</code> 记「值出现过」，<code>bitSet2</code> 记「MAXV - 值出现过」。差为 x ⇔ <code>(S &amp; (S &gt;&gt; x)).any()</code>；和为 x ⇔ <code>(S &amp; (S2 &gt;&gt; (MAXV - x))).any()</code>。积为 x 枚举因子 O(√x)，商为 x 枚举倍数 O(MAXV/x)。</p>
 <p><strong>状态与不变量</strong>：<code>cnt[v]</code> 保证位图只在 0↔1 时翻转（出现一次置位，删到 0 清位）；商查询按 <code>x</code> 分桶挂成离线任务。</p>

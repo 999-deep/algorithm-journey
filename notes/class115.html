@@ -49,7 +49,7 @@ a{color:var(--acc)}
 <p><strong>自测</strong>：拿「单栋楼 <code>[0, 2, 3]</code>」走一遍流程——x=0 加入高度 3，x=2 时该楼到期（覆盖到 1 为止）弹出、堆空、高度落回 0，输出 <code>[0,3] [2,0]</code>。如果忘了把右边界减 1，就会输出 <code>[0,3] [3,0]</code>，能一眼看出来。</p>
 <p><strong>复杂度</strong>：设边界 m 个（<code>m ≤ 2n</code>）。排序 <code>O(m log m)</code>，每个边界一次堆操作或一次线段树修改，总 <code>O(n log n)</code>，空间 <code>O(n)</code>。真正的好处是<strong>与坐标值域无关</strong>。</p>
 <hr>
-<h3 id="p2">二、题目1：包含每个查询的最小区间</h3>
+<span id="problem-code01_minimumintervalquery1" aria-hidden="true"></span><h3 id="p2">二、题目1：包含每个查询的最小区间</h3>
 <p><strong>题目</strong>：<code>intervals[i] = [l, r]</code>，长度 <code>r-l+1</code>；<code>queries[i]</code> 是查询位置。对每个查询，求「所有包含该位置的区间里的最小长度」，没有则 <code>-1</code>。</p>
 <p><strong>关键观察</strong>：这是扫描线最朴素的一题，<strong>连线段树都不需要</strong>——因为查询本身也可以排成有序的扫描。把区间按 <code>l</code> 排序、查询按位置排序后，随着位置增大，「<code>l ≤ 当前位置</code> 的区间集合」只增不减，一个指针 <code>j</code> 单调往后推就能维护。</p>
 <p><strong>关键一步</strong>：堆里存 <code>{长度, 右端点}</code> 的小顶堆；每步先把 <code>l ≤ q</code> 的区间压进去，再 <code>while 堆顶右端点 &lt; q 就弹</code>，然后堆顶长度就是答案。<strong>删除条件写 <code>&lt;</code>，不是 <code>&lt;=</code></strong>——区间 <code>[1,4]</code> 是包含 4 的。</p>
@@ -59,7 +59,7 @@ a{color:var(--acc)}
 <ul><li>LeetCode 样例1 <code>intervals=[[1,4],[2,4],[3,6],[4,4]], queries=[2,3,4,5]</code> → <code>3 3 1 4</code>（手算：q=4 时 <code>[4,4]</code> 长度 1 最小）。</li><li>样例2 <code>intervals=[[2,3],[2,5],[1,8],[20,25]], queries=[2,19,5,22]</code> → <code>2 -1 4 6</code>（19 无人覆盖）。</li><li>两个版本输出逐位相同，且 tests.cpp 里还与 <code>O(nm)</code> 暴力在随机大数据上核对过。</li></ul>
 <p><strong>复杂度</strong>：排序 <code>O((n+m) log(n+m))</code>，每个区间进出堆各一次 <code>O(log n)</code>；总 <code>O((n+m) log(n+m))</code>，空间 <code>O(n+m)</code>。</p>
 <hr>
-<h3 id="p3">三、题目2：天际线</h3>
+<span id="problem-code02_skylineleetcode1" aria-hidden="true"></span><h3 id="p3">三、题目2：天际线</h3>
 <p><strong>题目</strong>：给若干大楼 <code>[left, right, height]</code>，返回轮廓的转折点 <code>{x, height}</code>（相邻高度不同的点，最后一定落回 0）。两个评测：<a href="https://leetcode.cn/problems/the-skyline-problem/">LeetCode 218</a> 返回列表，<a href="https://www.luogu.com.cn/problem/P1904">P1904</a> 输入每行 <code>left height right</code> 读到 EOF、输出空格分隔的 <code>x h</code> 序列。</p>
 <p><strong>关键观察</strong>：x 处的高度 = 「所有 <code>l ≤ x</code> 且 <code>r &gt; x</code> 的大楼里的最大高度」。所以是<strong>大根堆 + 延迟删除</strong>，和题目1 结构一模一样，只是比较方向反了、删除条件换成 <code>结束位置 &lt; x</code>。</p>
 <p><strong>关键一步</strong>：<strong>大楼覆盖的是整点 <code>[l, r-1]</code>，所以离散化时要把右边界减 1</strong>。<code>prepare</code> 里收三个值（<code>l</code>、<code>r-1</code>、<code>r</code>）排序去重，然后 <code>arr[i][1] = rank(m, arr[i][1] - 1)</code>。这一步是 PPT 重点讲的内容，少了它 x=r 处还会多留一段高度。收 <code>r</code> 本身是为了让最后一个边界之后能落回 0。</p>
@@ -69,7 +69,7 @@ a{color:var(--acc)}
 <ul><li>LeetCode 官方样例 <code>[[2,9,10],[3,7,15],[5,12,12],[15,20,10],[19,24,8]]</code> → <code>[2,10] [3,15] [7,12] [12,0] [15,10] [20,8] [24,0]</code>；两个堆版本一致。</li><li>把同一组楼喂给洛谷版（输入 <code>2 10 9</code> / <code>3 15 7</code> / <code>5 12 12</code> / <code>15 10 20</code> / <code>19 8 24</code>）输出 <code>2 10 3 15 7 12 12 0 15 10 20 8 24 0</code>，与上面逐点对应。</li><li>单楼 <code>[0,2,3]</code> → <code>[0,3] [2,0]</code>；把 <code>r-1</code> 那行删掉会变成 <code>[0,3] [3,0]</code>，可用来抓这个坑。</li></ul>
 <p><strong>复杂度</strong>：离散化排序 <code>O(n log n)</code>；扫描 m 个离散点、每点一次堆操作，<code>O(m log n)</code>；总 <code>O(n log n)</code>，空间 <code>O(n)</code>。</p>
 <hr>
-<h3 id="p4">四、题目3：矩形面积并</h3>
+<span id="problem-code03_areasum" aria-hidden="true"></span><h3 id="p4">四、题目3：矩形面积并</h3>
 <p><strong>题目</strong>：<a href="https://www.luogu.com.cn/problem/P5490">P5490</a>，给 n 个矩形的左下角、右上角，求并集面积。</p>
 <p><strong>关键观察</strong>：面积 = <code>∫ (该 x 处被覆盖的 y 总长度) dx</code>。把每个矩形拆成两条竖线（<code>x1</code> 处 +1、<code>x2</code> 处 −1，作用在 y 区间 <code>[y1, y2]</code> 上），按 x 排序扫描；每走到下一条线，先把<strong>上一段</strong>的宽度结算掉：<code>ans += cover[1] * (x - pre)</code>，再 <code>add</code>。</p>
 <p>线段树只维护三个量：<code>length[i]</code>（该节点代表区间的<strong>总</strong>长度 = <code>ysort[r+1] - ysort[l]</code>）、<code>cover[i]</code>（被覆盖长度）、<code>times[i]</code>（整段被覆盖的次数）。<code>up</code> 三分支：<code>times&gt;0</code> → <code>cover = length</code>；叶节点 → <code>0</code>；否则 → 左右之和。</p>
@@ -82,7 +82,7 @@ a{color:var(--acc)}
 <ul><li>两个矩形 <code>100 100 200 200</code> 与 <code>150 150 180 210</code> → <code>10300</code>（手算 10000 + 1800 − 1500）。</li><li>单矩形 <code>0 0 3 4</code> → <code>12</code>。</li><li>tests.cpp 另测了 <code>1e18</code> 上界、1e5 个 y 两两不同（同时验证了 MAXN 没越界）、1e5 个矩形全重合。</li></ul>
 <p><strong>复杂度</strong>：把 2n 条线排序 <code>O(n log n)</code>，每条线一次线段树修改 <code>O(log n)</code>；总 <code>O(n log n)</code>，空间 <code>O(n)</code>（树数组开 4m，m ≤ 2n）。</p>
 <hr>
-<h3 id="p5">五、题目4：矩形周长并</h3>
+<span id="problem-code04_perimetersum1" aria-hidden="true"></span><h3 id="p5">五、题目4：矩形周长并</h3>
 <p><strong>题目</strong>：<a href="https://www.luogu.com.cn/problem/P1856">P1856</a> / <a href="http://poj.org/problem?id=1177">POJ 1177</a>，给 n 个矩形，求并集<strong>周长</strong>。</p>
 <p><strong>关键观察</strong>：轮廓的周长可以拆成竖边和横边两块，<strong>两维各扫一遍</strong>：<code>compute = scanY(n) + scanX(n)</code>，<code>scanY</code> 用 x 排序、y 离散化，<code>scanX</code> 把两个方向交换。这样同一套 <code>add/up/cover</code> 代码复用两次，不用写「维护段数」那种更麻烦的写法。</p>
 <p><strong>关键一步</strong>：某一维的贡献 = 每次修改后 <code>cover[1]</code> 的<strong>变化量</strong>：<code>pre = cover[1]</code> 先存，<code>add</code> 之后 <code>ans += |cover[1] - pre|</code>。直觉上，轮廓在这一条竖线上的总长度就是「投影长度跳了多少」，跳多少就长出多少米边。</p>
