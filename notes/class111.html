@@ -25,132 +25,155 @@ hr{border:0;border-top:1px solid var(--line);margin:20px 0}
 a{color:var(--acc)}
 </style></head><body><div class="w"><nav><a href="../路线.html#l111">← 学习路线</a> <a href="class110.html">← 上一集</a> <a href="class112.html">下一集 →</a></nav><div class="content">
 <h2>111【扩展】线段树专题2-线段树的离散化、二分搜索、特别修改</h2>
+<blockquote><p>视频：<a href="https://www.bilibili.com/video/BV1qm411k7yX">算法讲解111（B站 · 左程云）</a></p></blockquote>
 <blockquote><p><strong>适用范围</strong>：B · 蓝桥 A 组省赛·国赛 / 研究生组 — 树状数组、线段树、倍增 ST 表，A 组国赛用得上，机试基本不考</p></blockquote>
-<blockquote><p>对应视频：左程云《算法通关》第 111 集（线段树专题2-线段树的离散化、二分搜索、特别修改）</p><p>原始 Java 源码：<code>src/class111/</code>（6 个文件）</p><p>课件：<code>算法讲解111【扩展】线段树专题2-线段树的离散化、二分搜索、特别修改.pptx</code>（6 页）</p><p>前置：110（线段树原理和代码详解）。本集是「专题2」，课件第 1 页明确给了专题路线：111 离散化/二分/特别修改 → 112 维护更多类型信息 → 113 区间合并 → 114 开点线段树与区间最值 → 115 扫描线；线段树二分另见 146 题2、169 题1。</p><p></p><p>本集六道题的主线只有一句：<strong>线段树不是只有「区间加、区间求和」这一种用法</strong>。值域太大就先离散化（题 1、5），信息不好直接维护就换一种能维护的信息（题 5），单次修改没有懒标记可打就靠剪枝 + 势能分析（题 3、4），要定位「第 k 个空位」就在线段树上做二分（题 2）。</p></blockquote>
-<h3>文件索引</h3>
-<table><thead><tr><th>题目</th><th>平台 / 题号</th><th>C++ 文件</th><th>输入输出</th></tr></thead><tbody><tr><td>题目 1：掉落的方块</td><td>力扣 <a href="https://leetcode.cn/problems/falling-squares">699. Falling Squares</a></td><td><a href="../source.html?file=cpp/class111/Code01_FallingSquares.cpp">Code01_FallingSquares.cpp</a></td><td>LeetCode 模式：<code>fallingSquares(pos)</code> 返回 <code>vector&lt;int&gt;</code>；补了手测 main（先读 n，再读 n 行 <code>left len</code>）</td></tr><tr><td>题目 2：瓶子里的花朵</td><td>HDU <a href="https://acm.hdu.edu.cn/showproblem.php?pid=4614">4614 Vases and Flowers</a></td><td><a href="../source.html?file=cpp/class111/Code02_VasesAndFlowers.cpp">Code02_VasesAndFlowers.cpp</a></td><td>ACM：<code>t</code> 组；每组 <code>n m</code>，之后 m 行操作；每组输出后跟一个空行</td></tr><tr><td>题目 3：范围上开平方并求累加和</td><td>洛谷 <a href="https://www.luogu.com.cn/problem/P4145">P4145</a></td><td><a href="../source.html?file=cpp/class111/Code03_SquareRoot.cpp">Code03_SquareRoot.cpp</a></td><td>ACM：<code>n</code>，<code>n</code> 个数，<code>m</code>，之后 m 行 <code>op l r</code>（<code>op=0</code> 开方，<code>op=1</code> 求和）</td></tr><tr><td>题目 4：包含取模操作的线段树</td><td>洛谷 <a href="https://www.luogu.com.cn/problem/CF438D">CF438D</a> / <a href="https://codeforces.com/problemset/problem/438/D">Codeforces 438D</a></td><td><a href="../source.html?file=cpp/class111/Code04_QueryModUpdate.cpp">Code04_QueryModUpdate.cpp</a></td><td>ACM：<code>n m</code>，<code>n</code> 个数，之后 m 行（1 求和 / 2 区间取模 / 3 单点改）</td></tr><tr><td>题目 5a：贴海报</td><td>洛谷 [P3740 [HAOI2014]](https://www.luogu.com.cn/problem/P3740)</td><td><a href="../source.html?file=cpp/class111/Code05_Posters1.cpp">Code05_Posters1.cpp</a></td><td>ACM：<code>n m</code>，之后 m 行 <code>x y</code>；输出可见海报数</td></tr><tr><td>题目 5b：贴海报（加强版）</td><td><a href="http://poj.org/problem?id=2528">POJ 2528</a></td><td><a href="../source.html?file=cpp/class111/Code05_Posters2.cpp">Code05_Posters2.cpp</a></td><td>ACM：多组数据，<code>cases</code> 组；每组 <code>n</code> + n 行 <code>x y</code>；每组输出一行</td></tr></tbody></table>
-<p>对拍与边界测试单独放在 <a href="../source.html?file=cpp/class111/tests.cpp">tests.cpp</a>，用 <code>#define NO_MAIN</code> 把 6 个文件的 <code>main</code> 屏蔽掉后逐个 <code>#include</code>。</p>
-<h3>编译</h3>
-<pre><code># 单题
-g++ -std=c++17 -O2 -Wall Code01_FallingSquares.cpp -o Code01
-# 全量对拍（6 题 + 独立暴力，跑完打印 all pass）
-g++ -std=c++17 -O2 -Wall tests.cpp -o tests &amp;&amp; ./tests</code></pre>
+<p><strong>本集解决什么</strong>：110 只给了「区间加/重置 + 求和/求最值」这一种模板。真实题目里线段树经常不这么用：坐标大得开不下数组（离散化）、要问「第 k 个空位在哪」（线段树上二分）、修改操作没法写成懒标记（sqrt、取模，只能靠剪枝 + 均摊分析）。本集六道题就是这三类各来两遍。</p>
+<p><strong>先学什么</strong>：PPT 第 1 页原话是「讲解110 - 线段树原理和代码详解」，即 <a href="../notes/class110.html">110 线段树原理和代码详解</a>。PPT 同一页还给了整个专题的路线：专题1 = 110（原理）→ 专题2 = 111（本节，离散化/二分/特别修改）→ <a href="../notes/class112.html">112 维护更多类型的信息</a> → 113 区间合并 → 114 开点线段树、区间最值与历史最值 → 115 扫描线；而「线段树二分」本身另有专讲——讲解 146 的题目2、讲解 169 的题目1。本集 Code02 用的还是「外层二分 + 内层 query」的 O(log²n) 写法，真正的 O(log n) 树上二分要看那两讲。</p>
+<h3>题目目录</h3>
+<ul><li><a href="#p1">这一集的三把新工具（离散化、树上二分、势能剪枝）</a></li><li><a href="#p2">Code01 掉落的方块：离散化 + 区间最大值覆盖（力扣 699）</a></li><li><a href="#p3">Code02 瓶子里的花朵：在树上找第 k 个空位（HDU 4614）</a></li><li><a href="#p4">Code03 范围开平方：没有懒标记，靠剪枝（洛谷 P4145）</a></li><li><a href="#p5">Code04 区间取模：剪枝 + 均摊分析（CF 438D）</a></li><li><a href="#p6">Code05a 贴海报：离散化的「补点」（洛谷 P3740）</a></li><li><a href="#p7">Code05b 贴海报加强版：多组数据（POJ 2528）</a></li></ul>
+<p><strong>文件</strong></p>
+<table><thead><tr><th>文件</th><th>对应题</th><th>模式</th></tr></thead><tbody><tr><td><a href="../cpp/class111/Code01_FallingSquares.cpp">Code01_FallingSquares.cpp</a></td><td><a href="https://leetcode.cn/problems/falling-squares">力扣 699</a></td><td>函数式，补了手测 main</td></tr><tr><td><a href="../cpp/class111/Code02_VasesAndFlowers.cpp">Code02_VasesAndFlowers.cpp</a></td><td><a href="https://acm.hdu.edu.cn/showproblem.php?pid=4614">HDU 4614</a></td><td>ACM·多组，每组输出后有空行</td></tr><tr><td><a href="../cpp/class111/Code03_SquareRoot.cpp">Code03_SquareRoot.cpp</a></td><td><a href="https://www.luogu.com.cn/problem/P4145">P4145</a></td><td>ACM</td></tr><tr><td><a href="../cpp/class111/Code04_QueryModUpdate.cpp">Code04_QueryModUpdate.cpp</a></td><td><a href="https://www.luogu.com.cn/problem/CF438D">CF438D</a> / <a href="https://codeforces.com/problemset/problem/438/D">Codeforces 438D</a></td><td>ACM</td></tr><tr><td><a href="../cpp/class111/Code05_Posters1.cpp">Code05_Posters1.cpp</a></td><td><a href="https://www.luogu.com.cn/problem/P3740">P3740</a></td><td>ACM</td></tr><tr><td><a href="../cpp/class111/Code05_Posters2.cpp">Code05_Posters2.cpp</a></td><td><a href="http://poj.org/problem?id=2528">POJ 2528</a></td><td>ACM·多组</td></tr><tr><td><a href="../cpp/class111/tests.cpp">tests.cpp</a></td><td>六道全部对拍</td><td><code>#define NO_MAIN</code> 后 include 全部</td></tr></tbody></table>
 <hr>
-<h3 id="problem-code01_fallingsquares">1. 掉落的方块（值域线段树的离散化）</h3>
-<h4>题目</h4>
-<p><code>pos[i] = [lefti, leni]</code>，正方形从左边缘 <code>lefti</code> 垂直落下，碰到已落方块顶边或 x 轴就停；只擦过侧边不停。返回每落一块之后的整体最大高度。<code>n ≤ 1000</code>，<code>lefti ≤ 1e8</code>，<code>leni ≤ 1e6</code>。</p>
-<h4>思路推导（按原作者顺序）</h4>
-<ol><li>先想「暴力」：每块新方块，去和前面所有已落方块比一遍，取与之相交者的最大顶边，<code>h = 那个最大顶边 + leni</code>。这是 <code>O(n²)</code>，<code>n = 1000</code> 也就 1e6，但课件这一页的真正目的是讲<strong>值域线段树的离散化</strong>，所以用线段树把「查区间最大值 + 区间整体赋值」做到 <code>O(log n)</code>。</li><li>值域是 <code>[1, 1e8]</code>，开不下。但真正会变的位置只有每块方块的<strong>左边界</strong>和<strong>右边界</strong> <code>lefti + leni - 1</code>，一共 <code>2n</code> 个。把这两类坐标收集起来排序去重，得到 <code>n' ≤ 2n</code> 个「关键坐标」，用它们的下标当线段树下标 —— 这就是离散化。</li><li>为什么只留边界就够：方块落在某个坐标上的高度，只会在「某块方块的边界」处发生变化；两个相邻关键坐标之间是一整段「同高」的区间，压缩成一个叶子不丢信息。</li><li>每次落方块：<code>l = rank(lefti)</code>、<code>r = rank(lefti + leni - 1)</code>，<code>h = query(l, r) + leni</code>，然后 <code>update(l, r, h)</code> 把这段区间的高度整体赋成 <code>h</code>（新方块盖住了这段的顶面）。答案取「到目前为止的最大高度」，注意不是当前方块的 <code>h</code>，因为老方块可能更高。</li></ol>
-<p>课件在第 2 页只写了 8 个字：<strong>值域线段树的离散化</strong>，上面 4 步就是把这句话展开。</p>
-<h4>状态定义</h4>
-<ul><li><code>arr[1..n']</code>：离散化后的坐标值（有序、去重）。</li><li><code>max[i]</code>：线段树节点 <code>i</code> 对应区间内的最大高度。</li><li><code>change[i]</code> + <code>updateFlag[i]</code>：懒标记，表示「整段被统一赋值成 <code>change[i]</code>」。</li></ul>
-<h4>转移</h4>
-<pre><code>query(l, r) = max{ max[叶子] : 叶子 ∈ [l, r] }
-h = query(l, r) + len
-update(l, r, h)   // 区间赋值
-ans[i] = max(ans[i-1], h)</code></pre>
-<p><code>down</code> 时把父亲的 <code>change</code> 推给两个孩子，<code>up</code> 时 <code>max[i] = max(左, 右)</code>。</p>
-<h4>复杂度</h4>
-<p>离散化 <code>O(n log n)</code>；每次操作 <code>O(log n)</code>；总计 <code>O(n log n)</code>，空间 <code>O(n)</code>。</p>
-<h4>易错点</h4>
-<ul><li>右边界是 <code>lefti + leni - 1</code>，不是 <code>lefti + leni</code>。用闭区间就统一成 <code>-1</code>，和「擦过不停」的语义一致：两块方块只在端点相接时，它们的离散化下标区间没有公共叶子，自然不会互相支撑。</li><li><code>ans[i]</code> 是<strong>历史最大</strong>，不是当次的 <code>h</code>。<code>[[1,2],[2,3],[6,1]]</code> 的答案是 <code>2 5 5</code>，最后一块只落了 1 高，但整体最大高度还是 5。</li><li>高度上限 1000 × 1e6 = 1e9，没超 <code>int</code>，但别再乘东西。</li></ul>
-<hr>
-<h3 id="problem-code02_vasesandflowers">2. 瓶子里的花朵（线段树 + 二分搜索）</h3>
-<h4>题目</h4>
-<p><code>n</code> 个瓶子（编号 0~n-1）初始全空，每瓶最多一朵：</p>
-<ul><li><code>1 from flower</code>：从 <code>from</code> 开始依次往空瓶里插，有花的跳过，花多了丢掉；返回本次插到的<strong>首、末</strong>空瓶下标；一个空瓶都没有则输出 <code>Can not put any one.</code></li><li><code>2 left right</code>：把这段瓶子清空，返回清掉几朵。</li></ul>
-<h4>思路推导（按原作者顺序）</h4>
-<ol><li>线段树维护 <code>sum</code>：区间里「有花」的瓶子数。于是「区间里还有几个空瓶」= <code>区间长度 - sum</code>，这是这道题一切定位的基础。</li><li>操作 1 分两步。先算 <code>[from, n]</code> 里还剩几个空瓶：<code>zeros = n - from + 1 - query(from, n)</code>。<code>zeros == 0</code> 直接输出提示语。</li><li>再定位「第 1 个空瓶」和「第 <code>min(zeros, flower)</code> 个空瓶」。这一步<strong>不是在叶子上逐个走</strong>，而是在线段树上二分：在 <code>[s, n]</code> 上二分答案 <code>mid</code>，判据是「<code>[s, mid]</code> 里的空瓶数 ≥ k」，满足就记下 <code>ans = mid</code> 并往左收缩。每次判据是一次 <code>query</code>，二分 <code>O(log n)</code> 次，所以定位一个位置是 <code>O(log² n)</code>。课件第 3 页的标题就是这句话：<strong>线段树 + 二分搜索的结合</strong>。</li><li>定位到 <code>start</code>、<code>end</code> 之后直接 <code>update(start, end, 1)</code> 整段插满，<code>sum</code> 变成区间长度。操作 2 先 <code>query</code> 再 <code>update(..., 0)</code>，一趟就完。</li></ol>
-<p>作者在代码里把「题目下标 0 起、线段树下标 1 起」的转换放在 <code>insert</code> / <code>clear</code> 的入口各 <code>+1</code>、出口 <code>-1</code>，中间全部用线段树下标，读起来不容易乱。</p>
-<h4>状态定义</h4>
-<ul><li><code>sum[i]</code>：节点 <code>i</code> 区间内有花的瓶子数。</li><li><code>change[i]</code> + <code>updateFlag[i]</code>：整段赋值（0 清空 / 1 插满）的懒标记。</li></ul>
-<h4>转移</h4>
-<pre><code>zeros = (n - from + 1) - query(from, n)
-k1 = 1, k2 = min(zeros, flower)
-start = findZero(from, k1)      // 最小的 mid 使 [from, mid] 的空瓶数 &gt;= k
-end   = findZero(from, k2)
-update(start, end, 1)</code></pre>
-<p><code>lazy(i, v, len)</code>：<code>sum[i] = v * len</code>。<code>down</code> 时把父亲标记推给孩子，注意传的两个长度是 <code>mid - l + 1</code> 和 <code>r - mid</code>。</p>
-<h4>复杂度</h4>
-<p>建树 <code>O(n)</code>；<code>clear</code> 与 <code>query</code> 是 <code>O(log n)</code>；<code>insert</code> 里两次二分，每次 <code>O(log n)</code> 次查询，共 <code>O(log² n)</code>。总 <code>O(m log² n)</code>。</p>
-<h4>易错点</h4>
-<ul><li><code>findZero</code> 的判据是「<code>[s, mid]</code> 的空瓶数 ≥ k」，不是「<code>mid</code> 这一位是空的」。前者才能二分。</li><li><code>flower</code> 可能比剩余空瓶多，<code>k2</code> 必须取 <code>min</code>，否则会去找一个不存在的第 k 个空瓶（<code>findZero</code> 返回 0，<code>update(0, ...)</code> 直接越界/错乱）。</li><li>一个空瓶都没有时返回 <code>{-1, -1}</code>，是 <code>start--</code>、<code>end--</code> 从 0 变来的，判 <code>ans[0] == -1</code> 即可。</li><li>输出格式：Java 每组数据末尾有一句 <code>out.println()</code>（空行），C++ 版保留了。</li></ul>
-<hr>
-<h3 id="problem-code03_squareroot">3. 范围上开平方并求累加和（势能分析 + 剪枝）</h3>
-<h4>题目</h4>
-<p><code>n</code> 个数，<code>m</code> 次操作：<code>0 l r</code> 把区间内每个数开平方向下取整；<code>1 l r</code> 求和。<code>n, m ≤ 1e5</code>，<code>arr[i] ≤ 1e12</code>，数据里可能有 <code>l &gt; r</code>。</p>
-<h4>思路推导（按原作者顺序）</h4>
-<ol><li>关键一句（课件第 4 页）：<strong>一段范围上，每个数字开方之后，范围的累加和信息并不能够快速得到</strong>。也就是说，这题不满足经典线段树「能打懒标记」的要求 —— 你没法用 <code>O(1)</code> 从一个区间的 <code>sum</code> 推出它开方后的 <code>sum</code>。</li><li>换个角度：开方是个<strong>让数迅速变小</strong>的操作。哪怕是 <code>10^12</code>，开 6 次也到 1 了：<code>1e12 → 1e6 → 1e3 → 31 → 5 → 2 → 1</code>。1 再开方还是 1，永远不用再动它。</li><li>于是线段树不存懒标记，只多存一个 <code>max</code>。递归时剪枝：<strong>只有 <code>max &gt; 1</code> 的子树才需要进去开方</strong>。这就是课件说的「剪枝的重要性，一般的剪枝只是优化常数时间，这里要重要的多」。</li><li>复杂度用<strong>势能分析</strong>：把「所有数还要开几次方才能全变 1」当成总势能，初值 <code>O(n log log V)</code>；每次真正落到叶子上的开方都让势能至少减 1，而落叶子一次只花 <code>O(log n)</code>。所以即便调用很多次 <code>sqrt</code>，<strong>总</strong>复杂度是 <code>O(n · 6 · log n)</code>，不用纠结单次调用多贵。课件还预告了 114 集区间最值操作会再用一次势能分析。</li></ol>
-<h4>状态定义</h4>
-<ul><li><code>sum[i]</code>：区间和（<code>long long</code>）。</li><li><code>max[i]</code>：区间最大值，唯一用途是剪枝。</li></ul>
-<h4>转移</h4>
-<pre><code>sqrt(jobl, jobr, l, r, i):
-    叶子: sum[i] = max[i] = floor(sqrt(max[i]))
-    否则:
-        if (jobl &lt;= mid &amp;&amp; max[左] &gt; 1) 递归左
-        if (jobr &gt; mid &amp;&amp; max[右] &gt; 1) 递归右
-        up(i)</code></pre>
-<p>没有 <code>down</code>，因为根本没有懒标记 —— 这是和常规线段树最大的结构差别。</p>
-<h4>复杂度</h4>
-<p>单次 <code>sqrt</code> 最坏 <code>O(n)</code>，但总量 <code>O(n · 6 · log n)</code>；<code>query</code> 是标准 <code>O(log n)</code>；空间 <code>O(n)</code>。</p>
-<h4>易错点</h4>
-<ul><li>剪枝条件是 <code>max &gt; 1</code>，不是 <code>max &gt; 0</code>。<code>0</code> 开方还是 0，但本题 <code>arr[i] ≥ 1</code>；写 <code>&gt; 1</code> 对 1 也是安全的（1 不用再开）。</li><li>叶子更新时 <code>sum</code> 和 <code>max</code> 要一起改，只改 <code>sum</code> 会让上层剪枝失效。</li><li><code>l &gt; r</code> 要交换，题目明说了。</li><li>区间和最大 <code>1e5 × 1e12 = 1e17</code>，必须 <code>long long</code>；Java 的 <code>long</code> 在 C++ 里对应 <code>long long</code>（Windows 上 <code>long</code> 还是 32 位，这是个真坑）。</li></ul>
-<hr>
-<h3 id="problem-code04_querymodupdate">4. 包含取模操作的线段树（势能分析 + 单点修改）</h3>
-<h4>题目</h4>
-<p><code>n</code> 个数，<code>m</code> 次操作：<code>1 l r</code> 求和、<code>2 l r x</code> 区间对 <code>x</code> 取模、<code>3 k x</code> 单点改成 <code>x</code>。<code>n, m ≤ 1e5</code>，答案可能超 <code>int</code>。</p>
-<h4>思路推导（按原作者顺序）</h4>
-<ol><li>同样先承认困难：<strong>一段范围整体取模后，区间和没法快速得到</strong>，懒标记这条路不通。</li><li>但取模有个性质：<code>v % x</code> 之后，只要 <code>v ≥ x</code>，新值一定<strong>小于 <code>v/2</code></strong>（因为 <code>v % x &lt; x ≤ v</code>，且 <code>v % x = v - ⌊v/x⌋x ≤ v/2</code>）。所以每个数被「真正取模」的次数上限是 <code>O(log v)</code>。</li><li>线段树维护 <code>max</code>，递归时剪枝：<strong><code>x &gt; max[i]</code> 就整段返回</strong> —— 这段里没有数会变。只有 <code>max ≥ x</code> 才往下走，走到叶子才真的取模。</li><li>课件特别补了一句容易被忽略的话：<strong>操作 3（单点改）会让势能回升</strong>，把一个数改大等于给它「续命」。好在是单点操作，一次只回升 <code>O(log v)</code> 的势能，摊到 <code>m</code> 次操作上仍然可接受，总复杂度 <code>O((n + m) log n log V)</code>。</li><li>课件同样预告 114 集还会用势能分析。</li></ol>
-<h4>状态定义</h4>
-<ul><li><code>sum[i]</code>：<code>long long</code> 区间和。</li><li><code>max[i]</code>：<code>int</code> 区间最大值，用于剪枝。</li></ul>
-<h4>转移</h4>
-<pre><code>mod(jobl, jobr, x, l, r, i):
-    if (x &gt; max[i]) return          // 整段都不会变
-    叶子: sum[i] %= x; max[i] %= x
-    否则: 递归左右重叠部分, up(i)
-
-update(k, x): 单点赋值, 回溯 up
-query(l, r): 标准区间和</code></pre>
-<h4>复杂度</h4>
-<p>均摊 <code>O((n + m) log n log V)</code>，每次单点改会带来 <code>O(log V log n)</code> 的势能回升；空间 <code>O(n)</code>。</p>
-<h4>易错点</h4>
-<ul><li>剪枝写在最前面，且必须在叶子判断之前；写成 <code>if (x &gt; max[i] &amp;&amp; l != r)</code> 就白剪了。</li><li>叶子处 <code>sum</code> 和 <code>max</code> 都要 <code>%=</code>。</li><li><code>sum</code> 用 <code>long long</code>（原注释：「操作1得到的结果，有可能超过int范围」）；<code>max</code> 保持 <code>int</code> 就够，因为单值 <code>≤ 1e9</code>。</li><li>取模的剪枝和开方那题的剪枝是一个套路，但判据不同：这里是拿 <code>x</code> 跟 <code>max</code> 比，那里是看 <code>max</code> 是否 <code>&gt; 1</code>。</li></ul>
-<hr>
-<h3 id="problem-code05_posters1">5. 贴海报（离散化 + 特殊处理 + 换一种可维护的信息）</h3>
-<h4>题目</h4>
-<p>墙高固定、长度 <code>n</code>，<code>m</code> 张等高的海报依次贴上，第 <code>i</code> 张覆盖 <code>[xi, yi]</code>，后来的完全盖住前面的。求最终还能看到几张（露一点也算）。</p>
-<ul><li>5a（P3740）：<code>n ≤ 1e7</code>，<code>m ≤ 1e3</code>。</li><li>5b（POJ 2528）：<code>n ≤ 1e5</code> 的说法，但原码 <code>MAXN = 10001</code>，实际按 <code>n ≤ 1e4</code> 开的空间；多组数据。</li></ul>
-<h4>思路推导（按原作者顺序）</h4>
-<ol><li>课件第 6 页把这题的方法拆成四段，正好是四步：</li></ol>
-<p>   <strong>值域线段树离散化 → 离散化特殊处理（增加中间点）→ 维护信息的设计 → 针对题目的线段树改动。</strong></p>
-<ol><li><strong>维护信息的设计</strong>：最直觉的是让每个叶子存「这张海报的编号」，但「一段范围上能看到几种海报」这个信息线段树维护不了（两个孩子各有 3 种，父亲不是 6 种也不是 3 种）。所以改维护另一件事：<strong>这段范围是否被同一张海报完整覆盖</strong>。</li></ol>
-<p>   - <code>poster[i] != 0</code>：节点 <code>i</code> 整段都被编号为 <code>poster[i]</code> 的海报盖住。</p>
-<p>   - <code>poster[i] == 0</code>：这段没有海报，或者被不同海报分割（编号不统一）。</p>
-<p>   这就把「区间赋值」变成了唯一需要的修改操作，不用 <code>up</code>，只需要 <code>down</code>。</p>
-<ol><li><strong>针对题目的线段树改动</strong>：因为只有最后一次查询，查询时干脆<strong>整体遍历所有叶子</strong>，用 <code>visited[编号]</code> 去重，数出不同编号的个数。查询只有一次，<code>O(节点数)</code> 完全付得起。课件原话：「最终想得到可见海报的数量，需要整体遍历线段树，但查询只有一次」。</li><li><strong>离散化的特殊处理（增加中间点）</strong>：只把端点离散化会丢「相邻但不相连」的信息。经典反例：海报 <code>[1,2]</code>、<code>[3,4]</code>、<code>[1,4]</code>，如果只留 <code>{1,2,3,4}</code> 倒还好；但 <code>[1,1]</code>、<code>[3,3]</code> 这种单点海报，或者 <code>[1,2]</code> 与 <code>[4,5]</code> 中间隔着 <code>3</code>，压缩后两者会变成「相邻」，把本该保留的缝隙挤没了。做法是：排序去重之后，若 <code>num[i-1] + 1 &lt; num[i]</code>，补一个 <code>num[i-1] + 1</code> 进去，再整体排一次序。这样「隔了至少一格」就永远能体现出来。</li><li>5a 与 5b 的代码结构完全一样，只是 5a 的坐标集合里额外塞了 <code>n</code>（墙的右端），最后查询 <code>[1, rank(n)]</code>；5b 的坐标集合只有 2n 个端点，查询整个 <code>[1, m]</code>，且要处理多组数据、每组之后清空 <code>visited</code>。</li></ol>
-<h4>状态定义</h4>
-<ul><li><code>num[1..size]</code>：离散化后的坐标（含补出来的中间点）。</li><li><code>poster[i]</code>：<code>0</code> 表示「本段无海报或编号不统一」，非 0 表示整段被这张海报覆盖。</li><li><code>visited[编号]</code>：最后统计阶段用，避免同一张海报被数多次。</li></ul>
-<h4>转移</h4>
-<pre><code>update(jobl, jobr, v, l, r, i):
-    全覆盖: poster[i] = v
-    否则:   down(i)  // poster[i] != 0 时先推给孩子并清 0
-            递归重叠的孩子（注意这里没有 up）
-
-query(jobl, jobr, l, r, i):
-    叶子: poster[i] != 0 &amp;&amp; !visited[poster[i]] ? 计数 1 : 0
-    否则: down(i); 递归; 累加</code></pre>
-<h4>复杂度</h4>
-<p>离散化 <code>O(m log m)</code>；<code>m</code> 次区间赋值 <code>O(m log m)</code>；最后一次整体遍历 <code>O(m)</code>。空间 <code>O(m)</code>。</p>
-<h4>易错点</h4>
-<ul><li><strong>不能 <code>up</code></strong>：<code>poster</code> 不是可合并的信息。父亲被 <code>down</code> 清成 0 以后就该保持 0。</li><li>补中间点的条件是 <code>num[i-1] + 1 &lt; num[i]</code>，不是 <code>num[i-1] + 1 != num[i]</code>（后者会把本来就相邻的也补，虽然不影响正确性但浪费空间）。</li><li>补完点必须重新排序，因为补出来的值可能落在已排序序列的中间。</li><li><code>visited</code> 的大小按「海报编号上限」开，不是按坐标数开。</li><li>5a 只有一组数据，<code>visited</code> 不用清；5b 多组，必须每组 <code>fill(visited + 1, visited + n + 1, false)</code>，否则第二组开始答案偏小。</li><li>5b 的 <code>MAXN = 10001</code> 是原作者按 <code>n ≤ 1e4</code> 开的，题面写 <code>1e5</code> 时要自己把 <code>MAXN</code>、<code>num</code>、<code>poster</code> 一起放大。</li></ul>
-<hr>
-<h3>C++ 移植要点</h3>
-<ol><li><strong>字段与方法重名</strong>：Java 里 <code>Code01</code> / <code>Code02</code> 都有 <code>public static boolean[] update</code> 和 <code>public static void update(...)</code>。Java 允许字段和方法同名，C++ 同一个类里不允许，会直接报错。两处都把布尔数组改名为 <code>updateFlag</code>，方法名 <code>update</code> 保持不动（调用点全在原码里），语义不变，已在文件注释里标注。</li><li><strong><code>long</code> 不是 64 位</strong>：Java 的 <code>long</code> 一律换成 <code>long long</code>。题 3 的区间和上限 <code>1e17</code>、题 4 的 <code>1e14</code>，都靠这个。Windows 上 <code>long</code> 仍是 32 位，照抄会溢出。</li><li><strong><code>Arrays.sort(a, l, r)</code> 是左闭右开</strong>：C++ 写成 <code>sort(a + l, a + r)</code>。题 1、题 5 的 <code>collect</code> 都用到，右端点差一位就会把最后一个坐标漏掉。</li><li><strong><code>ArrayList&lt;Integer&gt;</code> → <code>vector&lt;int&gt;</code></strong>，<code>int[] {a,b}</code> → <code>array&lt;int, 2&gt;</code>（题 2 的 <code>insert</code>）。</li><li><strong><code>Math.max</code> / <code>Integer.MIN_VALUE</code> → <code>std::max</code> / <code>INT_MIN</code></strong>。</li><li><strong><code>Math.sqrt</code> → <code>std::sqrt</code> + 强转 <code>long long</code></strong>：<code>arr[i] ≤ 1e12</code> 时 <code>sqrt</code> 结果 <code>≤ 1e6</code>，IEEE 双精度在这里是精确的，向下取整不会差 1；<code>tests.cpp</code> 里用精确整数 <code>isqrtExact</code> 对拍了 200 组随机数据来确认这一点。</li><li><strong><code>StreamTokenizer</code> → <code>cin</code> + <code>ios::sync_with_stdio(false)</code></strong>：输入量是 <code>1e5</code> 级整数，够快，不用手写快读。</li><li><strong>类内静态数组用 <code>inline static</code></strong>（C++17），省掉类外定义；数组长度直接用原来的 <code>MAXN &lt;&lt; 2</code> 这类常量表达式。</li><li><strong><code>#ifndef NO_MAIN</code> 包住 main</strong>，<code>tests.cpp</code> 里 <code>#define NO_MAIN</code> 后 include 六个文件。题 1 是 LeetCode 模式，原 java 没有 main，这里补了一个手测 main（读 n + n 行 <code>left len</code>），提交时把类名改成 <code>Solution</code> 并把 main 去掉。</li></ol>
-<h3>正确性验证</h3>
-<p><code>tests.cpp</code> 实际跑了下面这些检查，全部通过后打印 <code>all pass</code>：</p>
-<ol><li><strong>掉落的方块</strong>：400 组 <code>n ≤ 8</code>、60 组 <code>n ≤ 60</code> 的小数据，与「每块都和之前所有方块比一遍」的 <code>O(n²)</code> 暴力对拍；5 组 <code>n = 1000</code>、<code>left ≤ 1e8</code>、<code>len ≤ 1e6</code> 的满规模对拍；外加 1000 块全部叠在同一位置的构造用例，答案必须等于 <code>len</code> 的前缀和（检验「历史最大高度」的语义）。</li><li><strong>瓶子里的花朵</strong>：300 组 <code>n ≤ 15</code>、每组 40 次随机操作，与「用一个 <code>bool</code> 数组模拟」的暴力对拍（插花取前 k 个空瓶、清空数 1 的个数），插入返回值 <code>{-1,-1}</code> 也一并比对；外加 <code>n = 50000</code> 的插满 / 再插 / 全清 / 只插最后一瓶的边界。</li><li><strong>范围开平方</strong>：200 组 <code>n ≤ 40</code>、值到 <code>1e12</code>，与「精确整数开方 + 直接求和」对拍，每一步都校验；<code>n = 1e5</code> 且初值全 <code>1e12</code>，验证初始和 <code>1e17</code>，再连续 9 轮整体开方，每轮的和都等于「把 <code>1e12</code> 开 k 次方」的精确值，最后收敛到全 1（和 = <code>n</code>）。</li><li><strong>区间取模</strong>：200 组 <code>n ≤ 40</code>、50 次随机三类操作，与数组暴力对拍；<code>n = 1e5</code> 全 <code>1e9</code> 验证 <code>sum = 1e14</code>（超 <code>int</code>）、整体 <code>% 7</code> 后每个数都是 <code>1e9 % 7</code>、单点改回 <code>1e9</code> 后和恢复。</li><li><strong>贴海报 5a</strong>：300 组 <code>n ≤ 30</code>、<code>m ≤ 12</code>，<strong>三套</strong>独立暴力互相印证 —— (a) 逐张海报对后面的海报做区间差，看是否被完全盖住；(b) 在 <code>1..n</code> 每个格子上直接染色数颜色；(c) 只保留端点 + 每段空隙一个代表点后染色。三套结果必须一致，再和线段树比。<code>n = 1e7</code>、<code>m = 1000</code> 的满规模用 (c) 对拍。</li><li><strong>贴海报 5b</strong>：200 组小数据（坐标范围 2~12，故意制造大量重复端点）与 (b)(c) 两套暴力对拍，并在每组之后模拟 <code>visited</code> 重置；<code>n = 3000</code>、坐标到 <code>1e7</code> 与 (c) 对拍；<code>n = 10000</code>（<code>MAXN = 10001</code> 的容量上限）只做「不崩、答案落在 <code>[1, n]</code>」的边界检查 —— 这一步是容量/越界验证，不是正确性验证。</li></ol>
-<p>另外 6 个文件都用 <code>g++ -std=c++17 -O2 -Wall</code> 单独编译过，0 error、0 warning；手算样例也逐个跑过：<code>[[1,2],[2,3],[6,1]] → 2 5 5</code>、P4145 样例 <code>19 / 7 / 6</code>、POJ 2528 样例 <code>4</code>。</p>
-<h3>本集小结</h3>
-<ul><li><strong>离散化</strong>（题 1、5）：值域开不下就只留「会改变信息的坐标」。题 1 只需要左右边界；题 5 除了端点还要补中间点，因为海报是「格子」而不是「连续线段」，压缩后相邻关系会骗人。</li><li><strong>线段树上二分</strong>（题 2）：当你要找「第 k 个满足条件的位置」时，不要下到叶子上一个个走，用「<code>[s, mid]</code> 的计数 ≥ k」做判据在树上二分，<code>O(log² n)</code>。</li><li><strong>换一种可维护的信息</strong>（题 5）：当「答案本身」不可合并（可见海报种数）时，改维护一个可合并/可赋值的中间量（这段是否被同一张海报全覆盖），最后一次性遍历还原答案。</li><li><strong>势能分析 + 剪枝</strong>（题 3、4）：开方和取模都不能打懒标记，但它们都让数值快速变小，于是「总变化次数」有上界。剪枝在这里不是常数优化，而是复杂度保证的一部分；势能还能被单点修改抬回去，但抬升有限。</li><li>一句话记住这一集：<strong>线段树的三种「非典型」用法 —— 压缩值域、树上二分、靠势能兜底。</strong></li></ul>
-<p>下一集（112）转向「维护更多类型的信息」，会把「区间赋值 + 区间最大子段和」这类需要自定义合并规则的题摆出来。</p>
+<h3 id="p1">一、这一集的三把新工具</h3>
+<p><strong>关键观察</strong>：六道题看着散，其实只换了三件事，而树本身一点没动——还是 <code>[l,r]</code> 二分、<code>i&lt;&lt;1</code>/<code>i&lt;&lt;1|1</code>、<code>up/down/lazy</code>。</p>
+<p><strong>工具一：离散化</strong>。值域开不下数组时，把「题目里会出现的所有坐标」收集、排序、去重，用<strong>排名</strong>当下标建树。这要求一个问题：排名之间的相对次序能不能等价代替原坐标？能——只要所有修改/查询的端点都在集合里，<code>[x,y]</code> 映射到 <code>[rank(x), rank(y)]</code> 后，"谁盖住谁"的关系完全不变。</p>
+<p><strong>工具二：线段树上二分</strong>。要找「<code>from</code> 之后第 k 个空位」，直接在树上二分答案：谓词「<code>[from, mid]</code> 的空位数 ≥ k」关于 <code>mid</code> 单调，二分找到最小的 <code>mid</code>。这就是外层二分套内层 <code>query</code>，O(log²n)。（真正的 O(log n) 树上二分见 146 题2、169 题1。）</p>
+<p><strong>工具三：势能剪枝</strong>。有些修改天生没有懒标记——<code>sqrt(a+b) ≠ sqrt(a)+sqrt(b)</code>，取模同理。这时放弃懒更新，改成「只往真正会变的子树走」，再用<strong>每个元素一辈子只会被改 O(log V) 次</strong>来证总复杂度。单次可能是 O(n)，但总的是 O((n+m)log n log V)。</p>
+<p><strong>关键一步</strong>：补点。离散化最容易被忽略的一步，是「两个相邻端点之间可能还夹着必须区分的点」。判断标准只有一个：<strong>这些点会不会被单独访问</strong>。</p>
+<ul><li>不会（Code01）：每块方块对自己的 <code>[l,r]</code> 永远是整段赋值 / 整段查询，空隙点跟着整段走，缺了也没人问它 → <strong>不用补</strong>。</li><li>会（Code05）：海报 A=[1,3]、B=[1,1]、C=[3,3]，墙上的点 2 属于 A 却不属于 B、C。若只保留 {1,3} 两个坐标，点 2 会被并进 rank(3) 那一格，A 就"被完全盖住"了，答案从 3 变 2 → <strong>必须补</strong>。</li></ul>
+<p><strong>边界与易错</strong>：</p>
+<ol><li>补点补几个？<strong>每个空隙补一个就够</strong>。空隙内部没有任何海报端点，任何海报对空隙要么整段盖住、要么完全不碰，所以空隙里所有点的"覆盖史"完全一样，一个代表点等价于整段（<code>tests.cpp</code> 里 <code>brutePostersReps</code> 就是拿这个结论做的暴力）。</li><li>空隙为空时（<code>b == a+1</code>，中间没有整数点）不要补，否则凭空多出一个点。</li><li>补点会让离散化后长度最多翻到 ~4m，所以 <code>poster</code> 数组要开 <code>MAXM &lt;&lt; 4</code>，不是 <code>&lt;&lt; 2</code>。</li><li>排名用「第一个 ≥ v 的位置」二分求，因为 <code>v</code> 一定在集合里，<code>ans</code> 一定取到。</li></ol>
+<p><strong>自测</strong>：本节无独立程序；工具一、二、三的实测分别见 Code01、Code02、Code03/04。补点到底补出了什么差别，<code>tests.cpp</code> 用两套独立暴力（逐格染色 <code>brutePostersPoints</code>、代表点染色 <code>brutePostersReps</code>、区间差 <code>brutePostersDiff</code>）三方交叉验证，只要有一处补错就会立刻对不上。</p>
+<p><strong>复杂度</strong>：离散化 O(m log m)（排序）；建树 O(size)；此后每次操作 O(log size)。</p>
+<span id="problem-code01_fallingsquares" aria-hidden="true"></span><h3 id="p2">二、Code01 掉落的方块：离散化 + 区间最大值覆盖（力扣 699）</h3>
+<p><strong>关键观察</strong>：方块落在哪，取决于它脚下的 <code>[l, r]</code> 范围内<strong>已经落下的方块的最高顶</strong>——区间最大值查询。落定后，它自己把 <code>[l, r]</code> 整段的高度统一刷成 <code>base + len</code>——区间覆盖赋值。所以这题是 110 里 Code04（范围重置 + 查询最大值）的直接应用，再套一层离散化。</p>
+<p><strong>状态与不变量</strong>：</p>
+<table><thead><tr><th>数组</th><th>含义</th></tr></thead><tbody><tr><td><code>arr[]</code></td><td>所有方块的 <code>left</code> 和 <code>left+len-1</code> 排序去重后的坐标</td></tr><tr><td><code>max[i]</code></td><td>节点区间内「已经落定的方块顶」的最大值</td></tr><tr><td><code>change[i]</code> + <code>updateFlag[i]</code></td><td>整段统一赋值的懒标记（C++ 里改名，见下）</td></tr></tbody></table>
+<p>闭区间语义：方块占 <code>[left, left+len-1]</code> 共 <code>len</code> 个整数格。两块"只是擦边"不算压住，所以相交判定是 <code>max(l1,l2) &lt;= min(r1,r2)</code>。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>l = rank(n, square[0]);
+r = rank(n, square[0] + square[1] - 1);
+h = query(l, r, 1, n, 1) + square[1];   // 脚下最高处 + 自己的边长
+max = std::max(max, h);                 // 答案要的是&quot;整体最高&quot;，不是这块的顶
+ans.push_back(max);
+update(l, r, h, 1, n, 1);               // 整段刷成 h</code></pre>
+<p><code>ans[i]</code> 是<strong>前缀最大值</strong>而不是 <code>h</code>：比它矮的方块落下去时，之前更高的方块还立着，整体最大高度不降。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li>右端点用 <code>left + len - 1</code>；写成 <code>left + len</code> 会把格子数多算一格，和"擦边不算相交"那条规则直接冲突。</li><li>C++ 里成员数组叫 <code>max</code>，函数内又有一个局部 <code>int max</code>，<strong>两个都遮蔽 <code>std::max</code></strong>，所以类里每次取最大值都必须写 <code>std::max(a, b)</code>，否则编译期找不到函数。</li><li>原 Java 字段 <code>update</code> 与函数 <code>update</code> 同名，C++ 不允许，已改名 <code>updateFlag</code>；<code>build</code> 里三个量（<code>max/change/updateFlag</code>）都要清。</li><li>离散化<strong>不用补点</strong>：整段赋值 + 整段查询，空隙点从来不被单独访问（见第一节）。</li><li><code>query</code> 初值用 <code>INT_MIN</code>（方块顶可能为 0，用 <code>INT_MIN</code> 更稳），两个分支各自取最大。</li><li><code>left ≤ 10⁸</code>、<code>len ≤ 10⁶</code>，方块数 ≤ 1000 → 高度和最大 ~10⁹，<code>int</code> 放得下；但 <code>pos[i][0]+pos[i][1]-1</code> 别用 <code>int</code> 溢出成负数（本实现里 <code>left+len-1</code> 最大 1e8+1e6，仍在 <code>int</code> 内）。</li></ol>
+<p><strong>自测</strong>：力扣 699 官方样例 <code>[[1,2],[2,3],[6,1]]</code>，按手测 main 的格式输入 <code>3</code> / <code>1 2</code> / <code>2 3</code> / <code>6 1</code>，输出 <code>2 5 5</code>（本次已运行）。第三块落在空地上（左边界 6，前两块只到 3），高度 1，整体仍是 5。<code>tests.cpp</code> 另有 400 组小数据 + 60 组中数据 + 5 组满规模（1000 块、left 到 1e8）与暴力对拍，外加"1000 块全叠在同一个位置 → 答案必须是 len 的前缀和"。</p>
+<p><strong>复杂度</strong>：离散化 O(n log n)，建树 O(n)，每次查询+赋值 O(log n)，总 O(n log n)。</p>
+<span id="problem-code02_vasesandflowers" aria-hidden="true"></span><h3 id="p3">三、Code02 瓶子里的花朵：在树上找第 k 个空位（HDU 4614）</h3>
+<p><strong>关键观察</strong>：插花 = 「从 <code>from</code> 起，把前 <code>min(空位数, flowers)</code> 个空瓶置 1」；清空 = 「区间置 0 并数 1 的个数」。真正的新东西是<strong>定位</strong>：第 k 个空瓶在哪，不能靠遍历，只能二分。</p>
+<p><strong>状态与不变量</strong>：<code>sum[i]</code> = 区间里有花的瓶子数，<code>change/updateFlag</code> = 整段置 0/1 的懒标记。<code>zeros(from) = (n - from + 1) - query(from, n)</code> 就是从 <code>from</code> 到末尾的空位数。</p>
+<p><strong>关键一步</strong>：<code>findZero(s, k)</code> 二分「最小的 <code>mid</code>，使得 <code>[s, mid]</code> 里的 0 的个数 ≥ k」。</p>
+<pre><code>static int findZero(int s, int k) {
+    int l = s, r = n, mid, ans = 0;
+    while (l &lt;= r) {
+        mid = (l + r) &gt;&gt; 1;
+        if (mid - s + 1 - query(s, mid, 1, n, 1) &gt;= k) { ans = mid; r = mid - 1; }
+        else { l = mid + 1; }
+    }
+    return ans;
+}</code></pre>
+<p>谓词单调：<code>mid</code> 越大，<code>[s,mid]</code> 里 0 的个数只增不减。所以二分找的是"第一次凑够 k 个 0 的位置"，它就是第 k 个空瓶。插入区间是 <code>[findZero(from,1), findZero(from,min(zeros,flowers))]</code>，用 <code>min</code> 卡住"花太多"的情况。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li><strong>下标换算</strong>：题目 0 起，线段树 1 起，<code>insert</code>/<code>clear</code> 进来先 <code>++</code>，<code>insert</code> 返回前再 <code>--</code>。</li><li>没有空位时 <code>start = end = 0</code>，再减一变成 <code>-1</code>，主函数据此打印 <code>Can not put any one.</code>。这是一条<strong>哨兵链路</strong>，任何一环漏掉就会打印 <code>-1 -1</code>。</li><li><code>clear</code> 必须先 <code>query</code> 再 <code>update</code>（先数后清），顺序反了永远是 0。</li><li><code>findZero</code> 里 <code>mid - s + 1 - query(s, mid)</code> 三个量都是段长/计数，别把 <code>mid - s + 1</code> 写成 <code>mid - s</code>。</li><li>多组数据要对每组重新 <code>build</code>（<code>build</code> 只清 <code>sum/updateFlag</code>，对每组是干净的）。</li><li>每组输出后有一个空行，原 java 就是 <code>out.println()</code>，C++ 照抄。</li><li><code>MAXN = 50001</code>（n ≤ 5×10⁴），数组是 <code>&lt;&lt; 2</code>。</li></ol>
+<p><strong>自测</strong>：手算样例——</p>
+<pre><code>1
+5 4
+1 0 3
+2 1 3
+1 0 3
+1 4 1</code></pre>
+<p>实跑输出 <code>0 2</code> / <code>2</code> / <code>1 3</code> / <code>4 4</code> 加一个空行（本次已运行）。第二行那次插花是关键：瓶子 0 上一轮已经插了花，所以"首个空瓶"是 1，输出 <code>1 3</code> 而不是 <code>0 2</code>。<code>tests.cpp</code> 用 300 组随机 + 暴力数组对拍，最后一次插 <code>n=50000</code> 个：全插满返回 <code>0 .. n-1</code>，再插返回 <code>-1 -1</code>，全清返回 <code>n</code>，末尾单插返回 <code>n-1 n-1</code>。</p>
+<p><strong>复杂度</strong>：每次插入 O(log²n)（二分 × query），清空 O(log n)，建树 O(n)。</p>
+<span id="problem-code03_squareroot" aria-hidden="true"></span><h3 id="p4">四、Code03 范围开平方：没有懒标记，靠剪枝（洛谷 P4145）</h3>
+<p><strong>关键观察</strong>：开方<strong>没有懒标记</strong>——<code>sqrt(a+b) ≠ sqrt(a)+sqrt(b)</code>，你没法"整段开方"再记一笔。只能老老实实下到叶子改，但可以剪枝：<strong>区间最大值 ≤ 1 就不用进去</strong>，因为 1 开方还是 1。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>static void sqrt(int jobl, int jobr, int l, int r, int i) {
+    if (l == r) { long long t = (long long)std::sqrt((double)max[i]); sum[i] = max[i] = t; }
+    else {
+        int mid = (l + r) &gt;&gt; 1;
+        if (jobl &lt;= mid &amp;&amp; max[i &lt;&lt; 1] &gt; 1)          sqrt(jobl, jobr, l, mid, i &lt;&lt; 1);
+        if (jobr &gt; mid &amp;&amp; max[i &lt;&lt; 1 | 1] &gt; 1)       sqrt(jobl, jobr, mid + 1, r, i &lt;&lt; 1 | 1);
+        up(i);
+    }
+}</code></pre>
+<p>注意它连 <code>query</code> 的"整段命中就直接返回"都没有——因为 <code>sqrt</code> 不是可合并的操作，命中整段也得继续往下。它省下的开销全靠 <code>max &gt; 1</code> 这道闸门。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li>叶子上不判 <code>jobl/jobr</code>：能进来就说明与任务相交（父层已经用 <code>jobl &lt;= mid</code> / <code>jobr &gt; mid</code> 卡过），到叶子必然是那个点。</li><li><code>std::sqrt</code> 返回 <code>double</code>，必须转 <code>long long</code>（截断即向下取整）。<code>arr ≤ 10¹²</code>，平方根 ≤ 10⁶，<code>double</code> 在 2⁵³ 内精确，不会出现 <code>sqrt(4)=1.9999</code> 这种坑；但如果数据到 10¹⁸ 就得手写整数开方。</li><li>题目明确可能出现 <code>l &gt; r</code>，<strong>两边都要交换</strong>再传，否则递归区间非法。</li><li>没有懒标记就<strong>不要调 <code>down</code></strong>，别从 110 的模板里顺手复制一行。</li><li>叶子 <code>l == r</code> 时 <code>mid</code> 根本没算，别写成先算 <code>mid</code> 再判叶子。</li><li><code>arr/sum/max</code> 全用 <code>long long</code>（和 ≤ 10¹²×10⁵ = 10¹⁷）。</li></ol>
+<p><strong>自测</strong>：洛谷 P4145 样例</p>
+<pre><code>10
+1 2 3 4 5 6 7 8 9 10
+5
+0 1 10
+1 1 10
+1 1 5
+0 5 8
+1 4 8</code></pre>
+<p>实跑输出 <code>19</code> / <code>7</code> / <code>6</code>（本次已运行）。第一次全段开方后 1..10 变成 <code>1 1 1 2 2 2 2 2 3 3</code>，和 = 19；第三次把第 5~8 位（都是 2）开成 1，所以 <code>[4,8]</code> = <code>2+1+1+1+1 = 6</code>。<code>tests.cpp</code> 用精确整数开方 <code>isqrtExact</code> 对拍 200 组随机，再跑 <code>n=10⁵</code> 全 <code>10¹²</code> 连续开方 9 轮核对每轮总和，最后断言全变 1 时总和 = 10⁵。</p>
+<p><strong>复杂度</strong>：每个数从 10¹² 开方到 1 至多 6 次（10¹²→10⁶→10³→31→5→2→1），所以全部"有效修改"总量 O(6n)，每次 O(log n)：总 O(6n log n + m log n)，均摊看是 O(log n)。这就是课上说的<strong>势能分析</strong>——单次 <code>sqrt</code> 调用可能很快也可能很慢，别纠结单次。</p>
+<span id="problem-code04_querymodupdate" aria-hidden="true"></span><h3 id="p5">五、Code04 区间取模：剪枝 + 均摊分析（CF 438D）</h3>
+<p><strong>关键观察</strong>：取模同样没有懒标记，但有一个更强的剪枝：<strong>区间最大值 <code>&lt; x</code> 时，整段取模什么都不变</strong>，直接 <code>return</code>。而一次"有效"的取模（<code>a ≥ x</code>）一定让 <code>a</code> 至少减半——所以每个数一生只会被有效取模 O(log V) 次。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>static void mod(int jobl, int jobr, int jobv, int l, int r, int i) {
+    if (jobv &gt; max[i]) return;                       // 整段都不变，剪掉
+    if (l == r) { sum[i] %= jobv; max[i] %= jobv; }  // 叶子才算
+    else { /* mid; 两个 if 递归; up(i) */ }
+}</code></pre>
+<p>减半的证明分两段：若 <code>x &gt; a/2</code>，则 <code>a mod x = a - x &lt; a/2</code>；若 <code>x ≤ a/2</code>，则 <code>a mod x &lt; x ≤ a/2</code>。合起来每次有效取模至少减半，<code>a ≤ 10⁹</code> 时最多 30 次。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li><code>max</code> 可以是 <code>int</code>（值 ≤ 10⁹），但 <code>sum</code> <strong>必须 <code>long long</code></strong>：<code>10⁵ × 10⁹ = 10¹⁴</code>。题面专门提醒了这一点。</li><li>剪枝条件是 <code>jobv &gt; max[i]</code>，不是 <code>&gt;=</code>；相等时 <code>max % x = 0</code>，整段会变，不能剪。</li><li>第三个操作是<strong>单点赋值</strong>，只走一边：<code>if (jobi &lt;= mid) ... else ...</code>，别写成两个独立的 <code>if</code>（那样会重复走）。</li><li>剪枝放在最前面，先于"整段命中"判断——因为这里根本没有整段命中的分支，取模只能落到叶子。</li><li>叶子处 <code>sum[i] %= jobv</code> 和 <code>max[i] %= jobv</code> 都要做，只改一个会让 <code>up</code> 之后父子不一致。</li></ol>
+<p><strong>自测</strong>：CF 438D 样例</p>
+<pre><code>5 5
+1 2 3 4 5
+2 3 5 4
+3 3 5
+1 2 5
+2 1 3 3
+1 1 3</code></pre>
+<p>实跑输出 <code>8</code> / <code>5</code>（本次已运行）。第一问 <code>[2,5]</code> 此时是 <code>2 5 0 1</code>，和 8；第二问 <code>[1,3]</code> 是 <code>1 2 2</code>，和 5。<code>tests.cpp</code> 200 组随机三操作对拍 + <code>n=10⁵</code> 全 <code>10⁹</code> 的暴力核对（含"和超 int"、整段取模 7、单点改回 10⁹）。</p>
+<p><strong>复杂度</strong>：总 O((n + m) log n log V)，<code>V ≤ 10⁹</code> 时 <code>log V ≈ 30</code>；建树 O(n)。</p>
+<span id="problem-code05_posters1" aria-hidden="true"></span><h3 id="p6">六、Code05a 贴海报：离散化的「补点」（洛谷 P3740）</h3>
+<p><strong>关键观察</strong>：要回答"最后还能看到几张"，只需知道墙上<strong>每个位置最终被哪张海报盖住</strong>，再用 <code>visited</code> 去重。而"每张海报"可能只露出一个点，所以离散化必须让"点"这个概念成立——这就是补点。</p>
+<p><strong>状态与不变量</strong>：</p>
+<table><thead><tr><th>数组</th><th>含义</th></tr></thead><tbody><tr><td><code>poster[i]</code></td><td><code>!= 0</code>：整段统一是这张海报；<code>== 0</code>：没有海报，或者段内海报不统一</td></tr><tr><td><code>visited[id]</code></td><td>只在最后一次查询、到叶子统计时用</td></tr></tbody></table>
+<p>不变量：<code>poster[i] != 0</code> 时子树里的值一律以它为真（子节点可能还是旧值，<code>down</code> 会补）。</p>
+<p><strong>关键一步</strong>：<code>update</code> 命中整段就 <code>poster[i] = jobv</code>，<strong>不往子节点写、也不 <code>up</code> 父</strong>——因为父的"统一"信息已经足够代表整段，子节点在下次 <code>down</code> 时自然被覆盖。</p>
+<pre><code>static int collect(int m) {
+    sort(num + 1, num + m + 1);
+    int size = 1;
+    for (int i = 2; i &lt;= m; i++) if (num[size] != num[i]) num[++size] = num[i];
+    int cnt = size;
+    for (int i = 2; i &lt;= size; i++) if (num[i - 1] + 1 &lt; num[i]) num[++cnt] = num[i - 1] + 1;
+    sort(num + 1, num + cnt + 1);
+    return cnt;
+}</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ol><li>补点条件是 <code>num[i-1] + 1 &lt; num[i]</code>（空隙里至少有一个整数点），写成 <code>&lt;=</code> 会给相邻端点凭空塞点。</li><li>补完要<strong>再排一次序</strong>（新加的点可能落在别处），然后 <code>size</code> 换成 <code>cnt</code>。</li><li>墙长 <code>n</code> 也要塞进坐标集合（<code>num[++size] = n</code>），因为最后查询的上界是 <code>rank(n)</code>；不塞的话最后一张海报右侧若没到 <code>n</code>，<code>n</code> 不在集合里，<code>rank</code> 返回 0。</li><li><code>poster</code> 开 <code>MAXM &lt;&lt; 4</code>：补点后 <code>size ≤ 4m</code>，<code>&lt;&lt; 2</code> 会越界。</li><li>查询必须下到叶子才统计（<code>l == r</code> 分支），因为只有叶子上的 <code>poster</code> 是单点的最终颜色。</li><li><code>down</code> 只在 <code>poster[i] != 0</code> 时下发，发完清 0；<code>0</code> 同时表示"空"和"未统一"，靠 <code>down</code> 的及时下发保证不会误读。</li></ol>
+<p><strong>自测</strong>：手算样例 <code>10 3</code> / <code>1 5</code> / <code>6 10</code> / <code>3 8</code>，输出 <code>3</code>（本次已运行）——第三张 <code>[3,8]</code> 盖住前两张的中间，第一张剩 <code>[1,2]</code>、第二张剩 <code>[9,10]</code>，三张全可见。<code>tests.cpp</code> 用三套独立暴力互相印证（逐格染色、代表点染色、区间差），300 组随机 + <code>n=10⁷ / m=1000</code> 满规模。</p>
+<p><strong>复杂度</strong>：离散化 O(m log m)，建树 O(size)，每次贴海报 O(log size)，最后统计 O(size)。<code>m ≤ 1000</code>，怎么都够。</p>
+<h3 id="p7">七、Code05b 贴海报加强版：多组数据（POJ 2528）</h3>
+<p><strong>关键观察</strong>：算法与 Code05a <strong>完全一样</strong>，只差三处：墙无限宽（坐标集合里没有 <code>n</code>）、多组数据、<code>MAXN = 10001</code>。它存在的意义是提醒你——同一套离散化 + 覆盖，数据规模一变就要重新算数组上限。</p>
+<p><strong>关键一步</strong>：每组数据贴着走，最后 <code>query(1, m, 1, m, 1)</code>（直接查满离散化区间，不查 <code>rank(n)</code>），然后<strong>清 <code>visited</code></strong>：</p>
+<pre><code>cout &lt;&lt; query(1, m, 1, m, 1) &lt;&lt; '\n';
+fill(visited + 1, visited + n + 1, false);</code></pre>
+<p><strong>边界与易错</strong>：</p>
+<ol><li><code>visited</code> 是静态数组，多组不清就会把上一组的海报编号当成"已统计"，答案偏小。原 java 用 <code>Arrays.fill</code>，C++ 用 <code>std::fill</code>。</li><li><code>num</code> 的下标从 1 开始，<code>fill</code> 也从 <code>+1</code> 开始（<code>visited[0]</code> 永远不用）。</li><li>每组 <code>collect(2n)</code> 只喂 <code>2n</code> 个端点，别把上一组的残留算进去。</li><li><code>MAXN = 10001</code> 是按 <code>n ≤ 10⁴</code> 配的；原 java 注释写 <code>1 ≤ n ≤ 10⁵</code>，但数组只开 1e4——<strong>实现和注释不一致</strong>，提交前必须按题目真实数据确认（见待核实）。</li><li><code>poster</code> 同样要 <code>MAXN &lt;&lt; 4</code>。</li></ol>
+<p><strong>自测</strong>：POJ 2528 样例</p>
+<pre><code>1
+5
+1 4
+2 6
+8 10
+3 4
+7 10</code></pre>
+<p>实跑输出 <code>4</code>（本次已运行）：<code>[8,10]</code> 被 <code>[7,10]</code> 完全盖掉看不见，其余四张各露一段。<code>tests.cpp</code> 200 组多组数据随机（坐标只有 2~12，逼出大量重复端点）+ <code>n=3000</code> 大坐标 + <code>n=10000</code> 满容量，全部与代表点暴力对拍。</p>
+<p><strong>复杂度</strong>：单组 O(n log n)；<code>n = 10⁴</code> 时轻松通过。</p>
+<h3>Java 与 C++ 的差异（只列会影响写错的）</h3>
+<table><thead><tr><th>点</th><th>说明</th></tr></thead><tbody><tr><td>字段与方法同名</td><td>Java 允许 <code>boolean[] update</code> 和 <code>void update(...)</code> 并存，C++ 不允许 → 布尔数组改名 <code>updateFlag</code></td></tr><tr><td><code>max</code> 遮蔽</td><td>成员数组叫 <code>max</code> 会挡住 <code>std::max</code>，类内一律写 <code>std::max(a, b)</code></td></tr><tr><td>数学函数</td><td><code>Math.sqrt</code> → <code>std::sqrt</code>，返回 <code>double</code> 要强转 <code>long long</code>（向下取整）</td></tr><tr><td>静态数组</td><td>Java 的 <code>static long[] arr</code> 跨实例共享；C++ 用 <code>inline static</code> 保证 <code>tests.cpp</code> 把 6 个实现 include 进一个程序时不冲突</td></tr><tr><td>排序/填充</td><td><code>Arrays.sort(a, from, to)</code> → <code>std::sort(a+from, a+to)</code>（左闭右开）；<code>Arrays.fill</code> → <code>std::fill</code></td></tr><tr><td>字符串输出</td><td><code>out.println()</code> 输出空行 → <code>cout &lt;&lt; '\n'</code></td></tr><tr><td>整数宽度</td><td>Java <code>long</code> → C++ <code>long long</code>（Windows 上 <code>long</code> 只有 32 位）</td></tr></tbody></table>
+<details>
+<summary>编译、自测与验证记录（点开）</summary>
+<ul><li>编译：<code>g++ -std=c++17 -O2 -Wall</code> 逐个编译 <code>cpp/class111</code> 下 6 个 <code>.cpp</code> 与 <code>tests.cpp</code>，全部 0 error、0 warning。</li><li><code>Code01</code> 跑力扣 699 官方样例（<code>3 / 1 2 / 2 3 / 6 1</code>），本次实跑输出：<code>2 5 5</code>。</li><li><code>Code02</code> 跑手算样例（<code>1 / 5 4 / 1 0 3 / 2 1 3 / 1 0 3 / 1 4 1</code>），本次实跑输出：<code>0 2</code>、<code>2</code>、<code>1 3</code>、<code>4 4</code>，末尾一个空行。</li><li><code>Code03</code> 跑洛谷 P4145 样例（10 个数 1..10，5 次操作），本次实跑输出：<code>19</code>、<code>7</code>、<code>6</code>。</li><li><code>Code04</code> 跑 CF 438D 样例（5 5 / 1 2 3 4 5 / ...），本次实跑输出：<code>8</code>、<code>5</code>。</li><li><code>Code05a</code> 跑手算样例（<code>10 3 / 1 5 / 6 10 / 3 8</code>），本次实跑输出：<code>3</code>。</li><li><code>Code05b</code> 跑 POJ 2528 样例（1 组 5 张海报），本次实跑输出：<code>4</code>。</li><li><code>tests.cpp</code> 本次实跑输出 <code>all pass</code>：<code>[1] FallingSquares</code> / <code>[2] VasesAndFlowers</code> / <code>[3] SquareRoot</code> / <code>[4] QueryModUpdate</code> / <code>[5] Posters1</code> / <code>[6] Posters2</code> 六行 ok，全部与暴力对拍通过。</li><li>待核实：① <code>Code05_Posters2</code> 的 <code>MAXN = 10001</code> 对应 <code>n ≤ 10⁴</code>，而原 java 注释写 <code>1 ≤ n ≤ 10⁵</code>，POJ 2528 的真实数据范围未逐条核对；② 洛谷 P3740 的官方样例未在本地比对（用自造手算样例代替）；③ HDU 4614 的官方样例未在本地比对（用手算样例 + 对拍代替）。</li><li>未改 <code>cpp/</code> 下任何实现。</li></ul>
+</details>
 </div></div></body></html>
