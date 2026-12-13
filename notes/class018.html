@@ -23,110 +23,55 @@ th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
 th{background:#f8fafc}
 hr{border:0;border-top:1px solid var(--line);margin:20px 0}
 a{color:var(--acc)}
-</style></head><body><div class="w"><nav><a href="../路线.html">← 学习路线</a> <a href="class017.html">← 上一集</a> <a href="class019.html">下一集 →</a></nav><div class="content"><h2>018【入门】二叉树遍历的非递归实现和复杂度分析</h2>
-<blockquote><strong>适用范围</strong>：A · 考研机试 / 蓝桥 B 组省赛 — 语言、链表、栈队列、二叉树、排序、位运算、递归、前缀和一类的基础课，机试和蓝桥 B 组都直接考</blockquote>
+</style></head><body><div class="w"><nav><a href="../路线.html#l018">← 学习路线</a> <a href="class017.html">← 上一集</a> <a href="class019.html">下一集 →</a></nav><div class="content">
+<h2>018【入门】二叉树遍历的非递归实现和复杂度分析</h2>
+<blockquote><p><strong>适用范围</strong>：A · 考研机试 / 蓝桥 B 组省赛 — 语言、链表、栈队列、二叉树、排序、位运算、递归、前缀和一类的基础课，机试和蓝桥 B 组都直接考</p></blockquote>
 <h3>文件索引</h3>
-<table><thead><tr><th>题目</th><th>平台 / 题号</th><th>C++ 文件</th><th>输入输出</th></tr></thead><tbody>
-<tr><td>先序遍历（打印版 + 返回数组版）</td><td>LeetCode 144</td><td><a href="../cpp/class018/BinaryTreeTraversalIteration.cpp" target="_blank" rel="noopener">BinaryTreeTraversalIteration.cpp</a></td><td>函数接口，返回 <code>vector&lt;int&gt;</code></td></tr>
-<tr><td>中序遍历（打印版 + 返回数组版）</td><td>LeetCode 94</td><td>同上</td><td>函数接口，返回 <code>vector&lt;int&gt;</code></td></tr>
-<tr><td>后序遍历·两个栈实现</td><td>LeetCode 145（改名 postorderTraversal）</td><td>同上</td><td>函数接口，返回 <code>vector&lt;int&gt;</code></td></tr>
-<tr><td>后序遍历·一个栈实现</td><td>LeetCode 145（改名 postorderTraversal）</td><td>同上</td><td>函数接口，返回 <code>vector&lt;int&gt;</code></td></tr>
-<tr><td>集内对拍与边界测试</td><td>—</td><td><a href="../cpp/class018/tests.cpp" target="_blank" rel="noopener">tests.cpp</a></td><td>自测，打印 <code>all pass</code></td></tr>
-</tbody></table>
+<table><thead><tr><th>题目</th><th>平台 / 题号</th><th>C++ 文件</th><th>输入输出</th></tr></thead><tbody><tr><td>先序遍历（打印版 + 返回数组版）</td><td>LeetCode 144</td><td><a href="../cpp/class018/BinaryTreeTraversalIteration.cpp">BinaryTreeTraversalIteration.cpp</a></td><td>函数接口，返回 <code>vector&lt;int&gt;</code></td></tr><tr><td>中序遍历（打印版 + 返回数组版）</td><td>LeetCode 94</td><td>同上</td><td>函数接口，返回 <code>vector&lt;int&gt;</code></td></tr><tr><td>后序遍历·两个栈实现</td><td>LeetCode 145（改名 postorderTraversal）</td><td>同上</td><td>函数接口，返回 <code>vector&lt;int&gt;</code></td></tr><tr><td>后序遍历·一个栈实现</td><td>LeetCode 145（改名 postorderTraversal）</td><td>同上</td><td>函数接口，返回 <code>vector&lt;int&gt;</code></td></tr><tr><td>集内对拍与边界测试</td><td>—</td><td><a href="../cpp/class018/tests.cpp">tests.cpp</a></td><td>自测，打印 <code>all pass</code></td></tr></tbody></table>
 <p>本集只有这一个 Java 文件，四组实现（先序 / 中序 / 后序两栈 / 后序一栈）都放在同一个类里，因此对应一个 cpp。每种遍历都给了两份：<code>xxx</code> 是往标准输出打印的演示版，<code>xxxTraversal</code> 是 LeetCode 要的收集返回值版。两版循环体完全一样，只是输出目的地不同。</p>
 <h3>一、为什么非递归值得单独讲</h3>
 <p>递归写三序遍历，三行代码就完事，但它把「栈」藏在了函数调用栈里。面试和工程里两个问题绕不开：</p>
-<ol>
-<li>树退化成链时递归深度 = 节点数，10^5 的链就能把系统栈打爆（Java 抛 <code>StackOverflowError</code>，C++ 直接段错误）。迭代版把调用栈换成显式的 <code>std::stack</code>，深度只受堆内存限制。</li>
-<li>递归版看不出「到底什么时候访问根」，而迭代版必须把这件事说清楚——先序遍历是「入栈前就打印」，中序是「左子树走到底、弹出时打印」，后序是「左右都处理完、第二次回到自己时才打印」。这个「第几次回到节点」的视角，是后面 Moris 遍历、线索二叉树的基础。</li>
-</ol>
+<ol><li>树退化成链时递归深度 = 节点数，10^5 的链就能把系统栈打爆（Java 抛 <code>StackOverflowError</code>，C++ 直接段错误）。迭代版把调用栈换成显式的 <code>std::stack</code>，深度只受堆内存限制。</li><li>递归版看不出「到底什么时候访问根」，而迭代版必须把这件事说清楚——先序遍历是「入栈前就打印」，中序是「左子树走到底、弹出时打印」，后序是「左右都处理完、第二次回到自己时才打印」。这个「第几次回到节点」的视角，是后面 Moris 遍历、线索二叉树的基础。</li></ol>
 <p>所以本集的真正内容不是背四段模板，而是搞清楚：栈里存的是什么、指针往哪走、什么时候输出。</p>
 <h3>二、先序遍历：栈 + 逆序压入</h3>
 <p>思路推导（与原 Java 一致的顺序）：</p>
-<ul>
-<li>准备一个栈，先把 <code>head</code> 压进去。</li>
-<li>循环：弹出一个节点就<strong>立刻打印</strong>它——因为先序是「根、左、右」，谁先出栈谁就先被访问。</li>
-<li>打印完把 <strong>右孩子先压、左孩子后压</strong>。栈是后进先出，于是左孩子会先弹出来，顺序正好是「根 → 左子树 → 右子树」。</li>
-</ul>
+<ul><li>准备一个栈，先把 <code>head</code> 压进去。</li><li>循环：弹出一个节点就<strong>立刻打印</strong>它——因为先序是「根、左、右」，谁先出栈谁就先被访问。</li><li>打印完把 <strong>右孩子先压、左孩子后压</strong>。栈是后进先出，于是左孩子会先弹出来，顺序正好是「根 → 左子树 → 右子树」。</li></ul>
 <p>关键细节：两个 <code>if</code> 的顺序不能反。写反了得到的是「根、右、左」，是另一道题（镜像先序）。</p>
 <p>状态定义：栈中保存「还没被访问、但父节点已经访问过」的节点；<code>head</code> 只是当前弹出的节点，没有额外语义。</p>
 <p>复杂度：每个节点入栈一次、出栈一次，时间 O(n)。栈里最多同时压着「当前路径上每一层的右兄弟」，数量不超过树高，额外空间 O(h)；平衡树 h = O(log n)，链 h = O(n) 但此时栈里实际只有一个元素，所以是「最坏 O(h)、实际很省」。</p>
 <p>易错点：</p>
-<ul>
-<li>原 Java 用 <code>Stack&lt;TreeNode&gt;</code>，C++ 里换 <code>std::stack&lt;TreeNode*&gt;</code>，<code>isEmpty()</code> → <code>empty()</code>，<code>pop()</code> 不返回值，必须 <code>top()</code> 再 <code>pop()</code>。</li>
-<li>空树要单独判，否则 <code>stack.top()</code> 在空栈上未定义。</li>
-</ul>
+<ul><li>原 Java 用 <code>Stack&lt;TreeNode&gt;</code>，C++ 里换 <code>std::stack&lt;TreeNode*&gt;</code>，<code>isEmpty()</code> → <code>empty()</code>，<code>pop()</code> 不返回值，必须 <code>top()</code> 再 <code>pop()</code>。</li><li>空树要单独判，否则 <code>stack.top()</code> 在空栈上未定义。</li></ul>
 <h3>三、中序遍历：一路向左，弹一个、转右</h3>
 <p>思路推导：</p>
-<ul>
-<li>外层循环条件是 <code>!stack.empty() || head != null</code>——两个条件缺一不可。栈空但 <code>head</code> 不空，说明还有右子树没走；<code>head</code> 空但栈不空，说明该回头弹栈了。</li>
-<li><code>head != null</code> 时，把 <code>head</code> 压栈然后 <code>head = head.left</code>，一路扎到最左。</li>
-<li><code>head == null</code> 时，弹出栈顶，<strong>这时才打印</strong>，然后 <code>head = head.right</code> 去处理右子树。</li>
-</ul>
+<ul><li>外层循环条件是 <code>!stack.empty() || head != null</code>——两个条件缺一不可。栈空但 <code>head</code> 不空，说明还有右子树没走；<code>head</code> 空但栈不空，说明该回头弹栈了。</li><li><code>head != null</code> 时，把 <code>head</code> 压栈然后 <code>head = head.left</code>，一路扎到最左。</li><li><code>head == null</code> 时，弹出栈顶，<strong>这时才打印</strong>，然后 <code>head = head.right</code> 去处理右子树。</li></ul>
 <p>为什么弹出时才打印？因为栈里保存的正是「自己还没访问、但左子树已经处理完」的节点。压栈的动作等于「记下我，等我左边回来」，弹栈等于「左边回来了，轮到我」。</p>
 <p>状态定义：栈中自底向上是「从根到当前节点路径上所有等待访问的祖先」；<code>head</code> 是正在下探的位置，可能为空。</p>
 <p>复杂度：每个节点压一次弹一次，每条边最多走两次（下去一次、上来一次），时间 O(n)；栈深度等于当前路径长度，空间 O(h)。</p>
 <p>易错点：<code>else</code> 分支里必须写 <code>head = head.right</code>，漏了就是死循环；另外这个模板对空树天然安全（循环条件直接不成立），但仍然可以保留外层 <code>if (head != null)</code> 与原文一致。</p>
 <h3>四、后序遍历·两个栈：先序的镜像 + 收集栈</h3>
 <p>思路推导：</p>
-<ul>
-<li>栈 1 的流程照抄先序，但压入顺序改成 <strong>先左后右</strong>。这样出栈顺序是「根、右、左」。</li>
-<li>每弹出一个节点，不打印，而是压进栈 2（<code>collect</code>）。</li>
-<li>全部走完后，把栈 2 依次弹出打印，顺序就翻成「左、右、根」——正是后序。</li>
-</ul>
+<ul><li>栈 1 的流程照抄先序，但压入顺序改成 <strong>先左后右</strong>。这样出栈顺序是「根、右、左」。</li><li>每弹出一个节点，不打印，而是压进栈 2（<code>collect</code>）。</li><li>全部走完后，把栈 2 依次弹出打印，顺序就翻成「左、右、根」——正是后序。</li></ul>
 <p>本质：栈 2 起到「把序列整个逆序」的作用。可以理解成「根右左」的逆序 = 「左右根」。</p>
 <p>状态定义：栈 1 是待处理节点，栈 2 是「已经按根右左排好、等着倒出来」的序列。<code>collect</code> 的栈顶是最后压入的，也就是整棵树最左下的节点，正好是后序第一个。</p>
 <p>复杂度：时间 O(n)（每个节点进两个栈各一次，出两个栈各一次）；空间 O(n)，因为 <code>collect</code> 要装下全部节点——这是它相对一栈版的唯一劣势。</p>
 <p>易错点：两处压栈顺序都与先序相反（先左后右）；<code>collect</code> 的弹出循环要在栈 1 空了之后单独跑，不能混在一起。</p>
 <h3>五、后序遍历·一个栈：用「上一次打印的节点」判断进度</h3>
 <p>这是本集最需要理解的版本，原文注释已经把语义写清楚了，逐句对应：</p>
-<ul>
-<li><code>h</code> 一开始是头节点，含义是「还没打印过任何节点」。</li>
-<li>一旦打印了节点，<code>h</code> 就变成「上一次打印的节点」。</li>
-<li>循环里 <code>cur = stack.top()</code> 只看不弹，分三种情况：</li>
-</ul>
-<ol>
-<li><code>cur.left != null &amp;&amp; h != cur.left &amp;&amp; h != cur.right</code>：有左树，且左树没处理过 → 压左孩子。</li>
-<li>否则若 <code>cur.right != null &amp;&amp; h != cur.right</code>：左树处理完（或没有），右树没处理过 → 压右孩子。</li>
-<li>否则：左右都没有或都处理过了 → 打印 <code>cur</code>，弹出，<code>h</code> 记成它。</li>
-</ol>
+<ul><li><code>h</code> 一开始是头节点，含义是「还没打印过任何节点」。</li><li>一旦打印了节点，<code>h</code> 就变成「上一次打印的节点」。</li><li>循环里 <code>cur = stack.top()</code> 只看不弹，分三种情况：</li></ul>
+<p>  1. <code>cur.left != null &amp;&amp; h != cur.left &amp;&amp; h != cur.right</code>：有左树，且左树没处理过 → 压左孩子。</p>
+<p>  2. 否则若 <code>cur.right != null &amp;&amp; h != cur.right</code>：左树处理完（或没有），右树没处理过 → 压右孩子。</p>
+<p>  3. 否则：左右都没有或都处理过了 → 打印 <code>cur</code>，弹出，<code>h</code> 记成它。</p>
 <p>为什么判断条件是 <code>h != cur.left &amp;&amp; h != cur.right</code>？因为栈顶的 <code>cur</code> 只可能从三个来源「回来」：刚从父节点下来（<code>h</code> 是父节点）、刚从左子树回来（<code>h == cur.left</code>）、刚从右子树回来（<code>h == cur.right</code>）。用 <code>h</code> 一比对就知道自己处在哪一步，等价于递归里的「第几次进入函数」。</p>
 <p>状态定义：栈中自底向上是「当前路径上的祖先链」，栈顶是正在判定进度的节点；<code>h</code> 是上一个被打印的节点，充当「进度游标」。</p>
 <p>复杂度：每个节点被压一次、弹一次，每次 <code>top()</code> 的判定是 O(1)，总共 O(n)；栈里只有祖先链，空间 O(h)，比两栈版省掉整个 <code>collect</code>。</p>
 <p>易错点：</p>
-<ul>
-<li>三个分支的顺序不能调换，<code>else if</code> 必须链式，否则右孩子会被重复压栈。</li>
-<li>打印后一定要 <code>h = stack.pop()</code> 的旧栈顶，而不是 <code>h = cur</code> 之后才弹——两者等价但原文是先赋值再弹，C++ 里 <code>pop()</code> 无返回值，必须写成 <code>h = st.top(); st.pop();</code>。</li>
-<li>这个模板对 <code>h</code> 的初值敏感：<code>h</code> 必须初始化为 <code>head</code>（即「比任何节点都特殊」的值），不能初始化成 <code>nullptr</code>，否则根节点会被误判为「从右子树回来」。</li>
-</ul>
+<ul><li>三个分支的顺序不能调换，<code>else if</code> 必须链式，否则右孩子会被重复压栈。</li><li>打印后一定要 <code>h = stack.pop()</code> 的旧栈顶，而不是 <code>h = cur</code> 之后才弹——两者等价但原文是先赋值再弹，C++ 里 <code>pop()</code> 无返回值，必须写成 <code>h = st.top(); st.pop();</code>。</li><li>这个模板对 <code>h</code> 的初值敏感：<code>h</code> 必须初始化为 <code>head</code>（即「比任何节点都特殊」的值），不能初始化成 <code>nullptr</code>，否则根节点会被误判为「从右子树回来」。</li></ul>
 <h3>六、C++ 移植要点</h3>
-<ol>
-<li><strong>空指针一律用 <code>nullptr</code></strong>，不用 <code>NULL</code>。原 Java 的 <code>TreeNode left, right</code> 默认就是 null，C++ 构造时必须在初始化列表里写 <code>left(nullptr), right(nullptr)</code>，否则是野指针。</li>
-<li>**<code>Stack</code> → <code>std::stack&lt;TreeNode*&gt;</code>**：<code>push</code> / <code>top</code> / <code>pop</code> / <code>empty</code>。Java 的 <code>pop()</code> 返回元素，C++ 的 <code>pop()</code> 返回 <code>void</code>，所以所有 <code>head = stack.pop()</code> 都要改写成两行；<code>posOrderOneStack</code> 里 <code>h = stack.pop()</code> 同理。</li>
-<li><strong><code>List&lt;Integer&gt;</code> → <code>std::vector&lt;int&gt;</code></strong>，<code>ans.add(x)</code> → <code>ans.push_back(x)</code>。</li>
-<li><strong>打印格式保持不变</strong>：每个值后面一个空格，一行结束换行；空树不输出任何字符。原 Java 的 <code>System.out.print(head.val + &quot; &quot;)</code> 在 C++ 里是 <code>cout &lt;&lt; head-&gt;val &lt;&lt; &quot; &quot;</code>。</li>
-<li><strong>类型嵌套</strong>：Java 的 <code>static class TreeNode</code> 是静态内部类，C++ 写成结构体内的 <code>struct TreeNode</code>，外部引用要写全 <code>BinaryTreeTraversalIteration::TreeNode</code>；测试里用 <code>using BT = BinaryTreeTraversalIteration;</code> 简化。</li>
-<li><strong>提交 LeetCode 时</strong>类名改成 <code>Solution</code>，并删掉打印版函数与 <code>main</code>；三个返回数组的函数名分别保持 <code>preorderTraversal</code> / <code>inorderTraversal</code> / <code>postorderTraversal</code>（后序两个版本二选一，函数名都要改成 <code>postorderTraversal</code>，原文注释里已注明）。</li>
-<li>本集没有 ACM 输入，<code>main</code> 里手工搭的是原 Java 那棵 7 节点满二叉树，只用于演示输出。</li>
-</ol>
+<ol><li><strong>空指针一律用 <code>nullptr</code></strong>，不用 <code>NULL</code>。原 Java 的 <code>TreeNode left, right</code> 默认就是 null，C++ 构造时必须在初始化列表里写 <code>left(nullptr), right(nullptr)</code>，否则是野指针。</li><li>**<code>Stack</code> → <code>std::stack&lt;TreeNode*&gt;</code>**：<code>push</code> / <code>top</code> / <code>pop</code> / <code>empty</code>。Java 的 <code>pop()</code> 返回元素，C++ 的 <code>pop()</code> 返回 <code>void</code>，所以所有 <code>head = stack.pop()</code> 都要改写成两行；<code>posOrderOneStack</code> 里 <code>h = stack.pop()</code> 同理。</li><li><strong><code>List&lt;Integer&gt;</code> → <code>std::vector&lt;int&gt;</code></strong>，<code>ans.add(x)</code> → <code>ans.push_back(x)</code>。</li><li><strong>打印格式保持不变</strong>：每个值后面一个空格，一行结束换行；空树不输出任何字符。原 Java 的 <code>System.out.print(head.val + &quot; &quot;)</code> 在 C++ 里是 <code>cout &lt;&lt; head-&gt;val &lt;&lt; &quot; &quot;</code>。</li><li><strong>类型嵌套</strong>：Java 的 <code>static class TreeNode</code> 是静态内部类，C++ 写成结构体内的 <code>struct TreeNode</code>，外部引用要写全 <code>BinaryTreeTraversalIteration::TreeNode</code>；测试里用 <code>using BT = BinaryTreeTraversalIteration;</code> 简化。</li><li><strong>提交 LeetCode 时</strong>类名改成 <code>Solution</code>，并删掉打印版函数与 <code>main</code>；三个返回数组的函数名分别保持 <code>preorderTraversal</code> / <code>inorderTraversal</code> / <code>postorderTraversal</code>（后序两个版本二选一，函数名都要改成 <code>postorderTraversal</code>，原文注释里已注明）。</li><li>本集没有 ACM 输入，<code>main</code> 里手工搭的是原 Java 那棵 7 节点满二叉树，只用于演示输出。</li></ol>
 <h3>七、正确性验证</h3>
-<p><a href="../cpp/class018/tests.cpp" target="_blank" rel="noopener">tests.cpp</a> 用 <code>#define NO_MAIN</code> 直接 include 实现文件，共 24032 条断言，实际运行输出 <code>all pass</code>。覆盖的检查：</p>
-<ol>
-<li><strong>空树</strong>：四个打印函数都不输出任何字符，四个返回版都返回空数组（<code>join</code> 对空序列返回空串，专门对齐「空树不打印换行」这一行为）。</li>
-<li><strong>单节点</strong>：四种遍历结果都是 <code>{42}</code>。</li>
-<li><strong>原 main 的样例树</strong>：先序 <code>1 2 4 5 3 6 7</code>、中序 <code>4 2 5 1 6 3 7</code>、后序 <code>4 5 2 6 7 3 1</code>，两栈版与一栈版必须都给后序这一组。</li>
-<li><strong>随机对拍 3000 轮</strong>：每轮随机造 0~12 个节点、权值在 <code>[-1000,1000]</code> 的二叉树（随机挂到已有节点的空左/空右位置），用独立的递归实现 <code>refPre/refIn/refPos</code> 作参考，同时对四个打印函数做<strong>输出字符串捕获比对</strong>（重定向 <code>cout.rdbuf</code>），确认打印顺序和末尾格式都一致。</li>
-<li><strong>最大边界·左链 200000 节点</strong>：先序应为 <code>1..n</code>，中序与后序应为 <code>n..1</code>。这条同时验证迭代版不会像递归那样爆栈。</li>
-<li><strong>最大边界·右链 200000 节点</strong>：先序与中序为 <code>1..n</code>，后序为 <code>n..1</code>。右链会把 <code>posOrderOneStack</code> 的 <code>h</code> 判定逼到最典型的场景。</li>
-<li><strong>200000 节点随机大树</strong>：检查四种遍历长度都等于 n、两栈版与一栈版后序完全相等、中序与后序的多重集合相同（同一棵树的节点集合不变量）。</li>
-</ol>
+<p><a href="../cpp/class018/tests.cpp">tests.cpp</a> 用 <code>#define NO_MAIN</code> 直接 include 实现文件，共 24032 条断言，实际运行输出 <code>all pass</code>。覆盖的检查：</p>
+<ol><li><strong>空树</strong>：四个打印函数都不输出任何字符，四个返回版都返回空数组（<code>join</code> 对空序列返回空串，专门对齐「空树不打印换行」这一行为）。</li><li><strong>单节点</strong>：四种遍历结果都是 <code>{42}</code>。</li><li><strong>原 main 的样例树</strong>：先序 <code>1 2 4 5 3 6 7</code>、中序 <code>4 2 5 1 6 3 7</code>、后序 <code>4 5 2 6 7 3 1</code>，两栈版与一栈版必须都给后序这一组。</li><li><strong>随机对拍 3000 轮</strong>：每轮随机造 0~12 个节点、权值在 <code>[-1000,1000]</code> 的二叉树（随机挂到已有节点的空左/空右位置），用独立的递归实现 <code>refPre/refIn/refPos</code> 作参考，同时对四个打印函数做<strong>输出字符串捕获比对</strong>（重定向 <code>cout.rdbuf</code>），确认打印顺序和末尾格式都一致。</li><li><strong>最大边界·左链 200000 节点</strong>：先序应为 <code>1..n</code>，中序与后序应为 <code>n..1</code>。这条同时验证迭代版不会像递归那样爆栈。</li><li><strong>最大边界·右链 200000 节点</strong>：先序与中序为 <code>1..n</code>，后序为 <code>n..1</code>。右链会把 <code>posOrderOneStack</code> 的 <code>h</code> 判定逼到最典型的场景。</li><li><strong>200000 节点随机大树</strong>：检查四种遍历长度都等于 n、两栈版与一栈版后序完全相等、中序与后序的多重集合相同（同一棵树的节点集合不变量）。</li></ol>
 <p>测试里的树用 <code>new</code> 建、用显式栈迭代 <code>delete</code>（<code>freeTree</code>），避免用递归析构深树时再次爆栈——这本身就是本集主题的一个小注脚。</p>
 <h3>八、本集小结</h3>
-<ul>
-<li>先序：弹即打印，压栈顺序「右、左」。栈顶永远是下一个要访问的节点。</li>
-<li>中序：一路向左压栈，弹栈时打印，然后转右。栈里存的是「左子树已处理、自己还没访问」的祖先。</li>
-<li>后序两栈：先序的镜像（先左后右）得到「根右左」，用收集栈倒序成「左右根」。时间 O(n)、空间 O(n)。</li>
-<li>后序一栈：用 <code>h</code>（上次打印的节点）当进度游标，判断栈顶节点是「刚下来」「从左回来」还是「从右回来」。时间 O(n)、空间 O(h)。</li>
-<li>四个版本的共同点：每个节点恰好入栈一次、出栈一次，所以时间都是 O(n)；差别只在额外空间和代码可读性。</li>
-<li>三种遍历的递归版空间是 O(h) 的系统栈，迭代版把这部分搬到堆上，这是「非递归」在工程上的真正价值。</li>
-</ul></div><nav style="margin-top:34px;padding-top:14px;border-top:1px solid var(--line)"><a href="../路线.html">← 学习路线</a> <a href="class017.html">← 上一集</a> <a href="class019.html">下一集 →</a></nav></div></body></html>
+<ul><li>先序：弹即打印，压栈顺序「右、左」。栈顶永远是下一个要访问的节点。</li><li>中序：一路向左压栈，弹栈时打印，然后转右。栈里存的是「左子树已处理、自己还没访问」的祖先。</li><li>后序两栈：先序的镜像（先左后右）得到「根右左」，用收集栈倒序成「左右根」。时间 O(n)、空间 O(n)。</li><li>后序一栈：用 <code>h</code>（上次打印的节点）当进度游标，判断栈顶节点是「刚下来」「从左回来」还是「从右回来」。时间 O(n)、空间 O(h)。</li><li>四个版本的共同点：每个节点恰好入栈一次、出栈一次，所以时间都是 O(n)；差别只在额外空间和代码可读性。</li><li>三种遍历的递归版空间是 O(h) 的系统栈，迭代版把这部分搬到堆上，这是「非递归」在工程上的真正价值。</li></ul>
+</div></div></body></html>
