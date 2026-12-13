@@ -25,160 +25,104 @@ hr{border:0;border-top:1px solid var(--line);margin:20px 0}
 a{color:var(--acc)}
 </style></head><body><div class="w"><nav><a href="../路线.html#l060">← 学习路线</a> <a href="class059.html">← 上一集</a> <a href="class061.html">下一集 →</a></nav><div class="content">
 <h2>060【必备】拓扑排序的扩展技巧</h2>
-<blockquote><p><strong>适用范围</strong>：A · 考研机试 / 蓝桥 B 组省赛 — 建图、拓扑、最小生成树、BFS/最短路，机试和蓝桥都考</p></blockquote>
-<p>第 059 集把「建图、链式前向星、拓扑排序」这套骨架立起来了，这一集是它的<strong>四个延伸用法</strong>——拓扑序不再只是「输出一个合法顺序」，而是变成一条<strong>递推的传送带</strong>：只要点是按拓扑序出队的，那么「所有前驱都算完了」这个前提就自动成立，于是可以沿边把关信息从 <code>u</code> 推到 <code>v</code>。</p>
-<p>题目标题取自 PPT 文件名 <code>算法讲解060【必备】拓扑排序的扩展技巧.pptx</code>。</p>
-<p>本集四个 java 文件分别对应四类扩展：</p>
-<ul><li><strong>Code01 最大食物链计数</strong>：拓扑排序 + <strong>路径计数</strong>（每个源点算 1 条空链，沿边相加，到汇点计入答案）。</li><li><strong>Code02 喧闹和富有</strong>：拓扑排序 + <strong>最值信息沿边传播</strong>（<code>ans[v]</code> 继承 <code>ans[u]</code> 里更安静的那个）。</li><li><strong>Code03 并行课程 III</strong>：拓扑排序 + <strong>最长路 / 最早开工时刻</strong>（<code>cost[v] = max(cost[v], cost[u])</code>，最后加上自己的耗时）。</li><li><strong>Code04 参加会议的最多员工数</strong>：<strong>反向用拓扑排序删点</strong>——把不在环上的点一层层剥掉，剩下的就是环；再按「小环可拼接、大环独占」分类统计。</li></ul>
-<p>目录里 4 个 <code>.java</code> 全部有对应 <code>.cpp</code>，一 Java 一 CPP，类名（改成 <code>struct</code> 同名）、方法名、变量名、中文注释、题目链接全部保留。</p>
-<h3>文件索引</h3>
-<table><thead><tr><th>题目</th><th>平台/题号</th><th>C++ 文件</th><th>输入输出</th></tr></thead><tbody><tr><td>最大食物链计数</td><td>洛谷 P4017</td><td><a href="../source.html?file=cpp/class060/Code01_FoodLines.cpp">Code01_FoodLines.cpp</a></td><td><strong>ACM 模式</strong>；读 <code>n m</code> 与 <code>m</code> 行 <code>u v</code>，输出食物链条数（模 80112002）；支持多组数据直到 EOF</td></tr><tr><td>喧闹和富有</td><td>LeetCode 851</td><td><a href="../source.html?file=cpp/class060/Code02_LoudAndRich.cpp">Code02_LoudAndRich.cpp</a></td><td>函数题；本地 <code>main</code> 读 <code>n m</code>、<code>m</code> 行 <code>a b</code>、<code>n</code> 个 <code>quiet</code> 值，输出 <code>answer</code> 数组</td></tr><tr><td>并行课程 III</td><td>LeetCode 2050</td><td><a href="../source.html?file=cpp/class060/Code03_ParallelCoursesIII.cpp">Code03_ParallelCoursesIII.cpp</a></td><td>函数题；本地 <code>main</code> 读 <code>n m</code>、<code>m</code> 行 <code>p q</code>、<code>n</code> 个 <code>time</code> 值，输出最少月份数</td></tr><tr><td>参加会议的最多员工数</td><td>LeetCode 2127</td><td><a href="../source.html?file=cpp/class060/Code04_MaximumEmployeesToBeInvitedToAMeeting.cpp">Code04_MaximumEmployeesToBeInvitedToAMeeting.cpp</a></td><td>函数题；本地 <code>main</code> 读 <code>n</code> 与 <code>n</code> 个 <code>favorite</code> 值，输出最多参会人数</td></tr><tr><td>本集对拍/边界测试</td><td>—</td><td><a href="../source.html?file=cpp/class060/tests.cpp">tests.cpp</a></td><td>四题暴力对拍 + 最大数据边界，输出 <code>all pass</code></td></tr></tbody></table>
-<p><strong>模式说明</strong>：Code01 是洛谷题，原 java 用 <code>BufferedReader + StreamTokenizer</code> 多组读入，cpp 保留完整 <code>main</code>，提交时把 <code>Code01_FoodLines</code> 改成 <code>Main</code>。Code02 ~ Code04 是 LeetCode 模式（原 java 只有方法、没有 <code>main</code>），提交时把结构体名改成 <code>Solution</code>；cpp 里额外补的 <code>main</code> 只是本地自测，全部用 <code>#ifndef NO_MAIN</code> 包住。</p>
+<blockquote><p>视频：<a href="https://www.bilibili.com/video/BV12y4y1F79q">算法讲解060（B站 · 左程云）</a></p></blockquote>
+<blockquote><p><strong>适用范围</strong>：A · 考研机试 / 蓝桥 B 组省赛 — 拓扑排序的进阶用法，图论大题常见</p></blockquote>
+<p><strong>本集解决什么</strong>：拓扑排序不只是"排出一种先后顺序"。真正有用的用法是把它当成<strong>沿 DAG 推送消息的过程</strong>：一个点入度减到 0 的那一刻，说明它所有的上游都已经算完，于是可以把上游的结果传给它。四道题分别推送"路径条数""最小安静值""最早完成时刻""往环里挂的最长尾巴"。</p>
+<p><strong>先学什么</strong>：PPT 第 1 页原话是「前置知识 : 讲解041-同余原理」，另外还写了一句「讲解059~讲解065都是【必备】课程有关图的内容，建议从头开始学习」。前者对应 <a href="../notes/class041.html">041 同余原理</a>（Code01 里每一步都要取模，靠的就是这一节），后者对应 <a href="../notes/class059.html">059 建图、链式前向星、拓扑排序</a>——本集的 <code>head / next / to / indegree / queue</code> 全是那集的模板，没看懂先回去补。</p>
+<h3>题目目录</h3>
+<ul><li><a href="#p1">一、Code01：最大食物链计数（洛谷 P4017）</a></li><li><a href="#p2">二、Code02：喧闹和富有（LeetCode 851）</a></li><li><a href="#p3">三、Code03：并行课程 III（LeetCode 2050）</a></li><li><a href="#p4">四、Code04：参加会议的最多员工数（LeetCode 2127）</a></li></ul>
+<p><strong>文件</strong>：<a href="../cpp/class060/Code01_FoodLines.cpp">Code01_FoodLines.cpp</a>、<a href="../cpp/class060/Code02_LoudAndRich.cpp">Code02_LoudAndRich.cpp</a>、<a href="../cpp/class060/Code03_ParallelCoursesIII.cpp">Code03_ParallelCoursesIII.cpp</a>、<a href="../cpp/class060/Code04_MaximumEmployeesToBeInvitedToAMeeting.cpp">Code04_MaximumEmployeesToBeInvitedToAMeeting.cpp</a>；对拍在 <a href="../cpp/class060/tests.cpp">tests.cpp</a>。</p>
 <hr>
-<h3 id="problem-code01_foodlines">一、最大食物链计数：<code>Code01_FoodLines</code></h3>
-<h4>题目描述</h4>
-<p>有向边 <code>a -&gt; b</code> 表示 <code>a</code> 在食物链中被 <code>b</code> 捕食。给定一个 DAG（<code>n ≤ 5000</code>，<code>m ≤ 500000</code>），返回<strong>从最初级动物（入度 0）到最顶级捕食者（出度 0）的食物链条数</strong>，对 <code>80112002</code> 取模。洛谷 P4017 允许多组数据，读到 EOF 为止。</p>
-<h4>思路推导（保留原作者的顺序）</h4>
-<p>原 java 的注释把建图和状态一口气摆了出来：</p>
-<pre><code>// 链式前向星建图
-public static int[] head = new int[MAXN];
-public static int[] next = new int[MAXM];
-public static int[] to = new int[MAXM];
+<span id="problem-code01_foodlines" aria-hidden="true"></span><h3 id="p1">一、Code01：最大食物链计数（洛谷 P4017）</h3>
+<p><strong>关键观察</strong>：一条食物链从"入度为 0 的最初级动物"出发，沿有向边走到"出度为 0 的最顶级捕食者"结束。在 DAG 上数路径用 DP：<code>lines[u]</code> = 从任意源点走到 u 的路径条数，源的初值是 1（一条长度为 0 的"空链"），沿边把 <code>lines[u]</code> 累加给每个后继。</p>
+<p><strong>为什么必须拓扑着推</strong>：<code>lines[v]</code> 要等 v 的<strong>所有</strong>前驱都推完才是终值。拓扑排序恰好保证 v 入队时入度已减到 0，也就是所有前驱都处理过了——所以出队的点可以放心往下推，不需要记忆化搜索。</p>
+<p><strong>状态与不变量</strong>：<code>lines[i]</code> = 抵达 i 的链数（对 MOD 取模）；<code>indegree[i]</code> = 还没处理的前驱个数。不变量：所有入度为 0 的点在初始化时 <code>lines = 1</code>；<code>ans</code> 只在 <code>head[u] == 0</code>（没有后继）时累加，因为只有最顶级捕食者才是链的终点。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>lines[v] = (lines[v] + lines[u]) % MOD;
+if (--indegree[v] == 0) queue[r++] = v;</code></pre>
+<p>每加一次就取一次模。<code>lines</code> 累加后最大值 < 2×MOD ≈ 1.6×10⁸，仍在 <code>int</code> 内；但<strong>不取模</strong>时 3²⁰ 就溢出 <code>int</code> 了（tests 里专门有这一组）。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>汇点判断只能用 <code>head[u] == 0</code>，不能用"出度为 0 的数组"另存一份——链式前向星里 <code>head[u] == 0</code> 就是这个意思。</li><li>孤立点（入度 0 且出度 0）会被算作一条长度 0 的链、给答案加 1。题面数据没有这种点；真遇到要先判断 n 个点是否都有边（见文末待核实）。</li><li>输入读不全时直接 <code>return</code>，避免用到未初始化的 <code>u, v</code>（原 java 版靠 <code>nextToken</code> 判 EOF，C++ 靠 <code>cin &gt;&gt;</code> 的返回值）。</li><li>多组输入用 <code>while (cin &gt;&gt; n &gt;&gt; m)</code>，每组开头 <code>build(n)</code> 把 <code>head / indegree / lines</code> 清到 <code>0..n</code>。</li></ul>
+<p><strong>自测</strong>：<code>1→2, 1→3, 2→4, 3→4</code> 应输出 <code>2</code>（本次已运行）。tests 另有 2000 组小数据与"从每个源点递归枚举所有路径"对拍、n = 5000 的爬楼梯链（答案满足斐波那契递推）、m = 5·10⁵ 塞满边、20 层 3 叉完全二分（答案 3²⁰ 需取模）。</p>
+<p><strong>复杂度</strong>：时间 O(n + m)；空间 O(n + m)，全部静态数组。</p>
+<hr>
+<span id="problem-code02_loudandrich" aria-hidden="true"></span><h3 id="p2">二、Code02：喧闹和富有（LeetCode 851）</h3>
+<p><strong>关键观察</strong>：<code>richer[i] = [a, b]</code> 建边 <code>a → b</code>，方向是"更有钱指向更穷"。对每个人 x，答案是在"钱不少于 x"的人里找安静值最小的。于是沿边的方向把最优值往下推：<code>ans[cur]</code> 是 cur 及其所有祖先里最安静的人，顺着边传给 next——<strong>本质是在 DAG 上求"前缀 min"，只不过每个点是把自己的答案推给后继</strong>。</p>
+<p><strong>状态与不变量</strong>：<code>ans[i]</code> 初值 <code>i</code>（至少包含自己）；处理完 cur 后 <code>ans[cur]</code> 已经吸收了所有比 cur 有钱的人；当 next 的入度减到 0 时，它的所有祖先都推过了，<code>ans[next]</code> 定型。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>if (quiet[ans[cur]] &lt; quiet[ans[next]]) ans[next] = ans[cur];
+if (--indegree[next] == 0) queue[r++] = next;</code></pre>
+<p>两句的顺序无所谓（都在同一次循环里），但<strong>推送必须发生在 next 出队之前</strong>，否则 next 定型时还漏着某个祖先。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>图的边方向别建反：建反了等于从穷往富推，答案全错。</li><li>入度为 0 的点（最有钱的那批）<code>ans</code> 保持自己，因为确实没人比他们更有钱。</li><li>输入保证关系自洽（无环），不用判环；但 <code>ans</code> 的初值必须给，否则未定义。</li><li><code>richer</code> 里没有重复边也不需要去重：重复边只是让入度多算一次、出队时多减一次，结果不变。</li></ul>
+<p><strong>自测</strong>：用 <code>1&gt;0, 2&gt;1, 3&gt;1, 3&gt;0</code>、<code>quiet = {3,2,5,4}</code> 实跑，输出 <code>1 1 2 3</code>（本次已运行）。手算核对：0 的候选是 {0,1,2,3}，安静值 3/2/5/4，最小是 1；1 的候选 {1,2,3}，最小仍是 1；2、3 都只有自己。tests 另有 1000 组与"对每个人反向 DFS 求祖先集合取 min"对拍、n = 500 的纯链与完全 DAG（并验证"前缀最安静"这条独立不变量）。</p>
+<p><strong>复杂度</strong>：时间 O(n + m)；空间 O(n + m)。</p>
+<hr>
+<span id="problem-code03_parallelcoursesiii" aria-hidden="true"></span><h3 id="p3">三、Code03：并行课程 III（LeetCode 2050）</h3>
+<p><strong>关键观察</strong>：课程可以无限并行，所以一门课的最早完成时间 = <strong>所有先修课完成时间的最大值</strong> + 自己的耗时（不是求和：先修课之间可以同时上）。答案 = 所有课完成时间的最大值。这又是一次沿 DAG 的推送：cur 出队时 <code>cost[cur]</code> 已定型，把 <code>cost[cur]</code> 往每个后继上取 max。</p>
+<p><strong>状态与不变量</strong>：<code>cost[u]</code> = u 的最早完成月份（含自己的耗时）；出队时定型。初始 <code>cost</code> 全 0，出队第一件事就是 <code>cost[cur] += time[cur-1]</code>，所以"先修的完成时间"和"自己耗时"在同一个点里合并。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>cost[cur] += time[cur - 1];          // 编号 1..n 对应 time[0..n-1]
+ans = max(ans, cost[cur]);
+for (int next : graph[cur]) {
+    cost[next] = max(cost[next], cost[cur]);   // 等多条先修里最晚的那条
+    if (--indegree[next] == 0) queue[r++] = next;
+}</code></pre>
+<p><code>max</code> 而不是 <code>+=</code> 是这道题唯一的坑。写成加法，两条并行的先修链会被串成一条，答案偏大。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>编号从 1 开始、<code>time</code> 从 0 开始，<code>time[cur - 1]</code> 的偏移必须记牢。</li><li>n = 1 且没有先修时答案就是 <code>time[0]</code>。</li><li>输入保证 DAG，不判环；时间总和按题面规模仍在 <code>int</code> 内（tests 用 5·10⁴ 门 × 10⁴ 个月 = 5·10⁸ 验过），但自己写的时候别用 <code>long long</code> 混着 <code>int</code> 接返回值。</li><li>有多个先修的点入队前会收到多次 <code>cost</code> 更新，<code>max</code> 保证只留最大的。</li></ul>
+<p><strong>自测</strong>：<code>n=3, relations=[[1,3],[2,3]], time=[3,2,5]</code> 应输出 <code>8</code>（1、2 并行 3 个月后 3 再花 5 个月；本次已运行）。tests 另有 2000 组与"枚举所有链取耗时和最大"对拍、n = 1、5 万长链（答案 5·10⁸）、三层扇形验证取 max 而不是求和。</p>
+<p><strong>复杂度</strong>：时间 O(n + m)；空间 O(n + m)。</p>
+<hr>
+<span id="problem-code04_maximumemployeestobeinvitedtoameeting" aria-hidden="true"></span><h3 id="p4">四、Code04：参加会议的最多员工数（LeetCode 2127）</h3>
+<p><strong>关键观察</strong>：每人恰好喜欢一个人、且不喜欢自己，所以每个点出度都是 1——这张图是<strong>基环树森林</strong>：每个连通块恰好一个环，环上挂着若干棵"指向环"的树。一个人能参会，等价于他的邻座里有他喜欢的人，于是座位安排只有两种形态：</p>
+<ol><li><strong>环长 = 2</strong>（a、b 互相喜欢）：a 和 b 相邻坐着，a 的另一侧可以挂一条"尽头是 a 的最长链"，b 的另一侧同理。这样的二人环可以<strong>全部拼进同一张大圆桌</strong>，所以它们的贡献直接相加。</li><li><strong>环长 ≥ 3</strong>：环上每个人只能挨着自己喜欢的那个人，整张桌子只能是这个环本身，<strong>取最大的那个环</strong>。</li></ol>
+<p><strong>为什么先剥叶子</strong>：拓扑排序把入度为 0 的点逐层删掉，同时 <code>deep[next] = max(deep[next], deep[cur] + 1)</code> 就算出了"从环上某点往外伸出去、最长的反向链有多长"。剥完之后 <code>indegree[i] &gt; 0</code> 的点就恰好是环上的点。</p>
+<p><strong>状态与不变量</strong>：<code>deep[i]</code> = 不含 i 自身的、以 i 为根部的最长链长度（挂在环点上的"尾巴"）；剥完叶子后 <code>indegree &gt; 0</code> ⟺ 在环上。环的遍历把 <code>indegree</code> 置 0 当"已访问"，防止同一个环被数两次。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>if (ringSize == 2) sumOfSmallRings += 2 + deep[i] + deep[favorite[i]];
+else bigRings = max(bigRings, ringSize);
 ...
-// 拓扑排序需要的队列
-public static int[] queue = new int[MAXN];
-// 拓扑排序需要的入度表
-public static int[] indegree = new int[MAXN];
-// 拓扑排序需要的推送信息
-public static int[] lines = new int[MAXN];</code></pre>
-<p>四个数组各司其职：<code>head/next/to</code> 是链式前向星（<code>head[u]</code> 存 <code>u</code> 的第一条边下标，<code>next[ei]</code> 存同起点的下一条边，下标从 1 开始，0 表示空）；<code>indegree</code> 是拓扑排序的入度表；<code>queue</code> 是手写队列；<code>lines[i]</code> 是<strong>从某个源点走到 <code>i</code> 的路径条数</strong>。</p>
-<p>推导分三步：</p>
-<p><strong>第一步：源点初始化。</strong> 入度为 0 的点是最初级动物，它是所有以它为起点的链的「第 0 段」。<code>.lines[i] = 1</code> 的含义是「到这里为止有 1 条空链」，也就是从它出发的路径计数初值为 1。这一步对应原代码：</p>
-<pre><code>for (int i = 1; i &lt;= n; i++) {
-    if (indegree[i] == 0) {
-        queue[r++] = i;
-        lines[i] = 1;
-    }
-}</code></pre>
-<p><strong>第二步：沿边累加。</strong> 出队 <code>u</code> 时，<code>lines[u]</code> 已经是「以它为终点的（从源点出发的）路径条数」。它每一条出边 <code>u -&gt; v</code> 都把这份计数原封不动地送给 <code>v</code>：<code>lines[v] = (lines[v] + lines[u]) % MOD</code>。为什么可以加？因为 <code>v</code> 的每一条入边都对应一族互不相同的路径（它们在上一条边上就分岔了），加法原理直接适用。同时 <code>--indegree[v]</code>，减到 0 说明 <code>v</code> 的<strong>所有前驱</strong>都已经把信息推完了，<code>v</code> 才能入队——这正是拓扑排序保证的「不重不漏」：入队时 <code>lines[v]</code> 已经终值，后面不会再被改。</p>
-<p><strong>第三步：汇点结算。</strong> 出度为 0 的点是顶级捕食者，在这里一条链结束。原代码用 <code>head[u] == 0</code> 判断（链式前向星里「没有出边」就等价于 <code>head[u] == 0</code>）：</p>
-<pre><code>if (head[u] == 0) {
-    // 当前的u节点不再有后续邻居了
-    ans = (ans + lines[u]) % MOD;
-} else { ... }</code></pre>
-<p><code>ans</code> 把所有汇点的计数加起来，就是「源 → 汇」的路径总条数。注意这里是<strong>每条链在它的汇点结算一次</strong>，所以不会重复计数。</p>
-<h4>状态定义</h4>
-<table><thead><tr><th>符号</th><th>含义</th></tr></thead><tbody><tr><td><code>head[u]</code></td><td><code>u</code> 的第一条出边下标，0 表示没有出边</td></tr><tr><td><code>next[ei]</code> / <code>to[ei]</code></td><td>同起点的下一条边 / 这条边的终点</td></tr><tr><td><code>indegree[i]</code></td><td><code>i</code> 当前剩余的入度（拓扑排序中被递减）</td></tr><tr><td><code>lines[i]</code></td><td>从任意源点走到 <code>i</code> 的路径条数（模 MOD）</td></tr><tr><td><code>queue[l..r-1]</code></td><td>手写队列，存待处理的点</td></tr><tr><td><code>ans</code></td><td>所有「源 → 汇」路径条数之和（模 MOD）</td></tr></tbody></table>
-<h4>转移</h4>
-<ol><li>扫描 <code>1..n</code>，<code>indegree[i] == 0</code> → <code>queue[r++] = i; lines[i] = 1;</code></li><li>循环 <code>u = queue[l++]</code>：</li></ol>
-<p>   - <code>head[u] == 0</code> → <code>ans = (ans + lines[u]) % MOD;</code></p>
-<p>   - 否则遍历 <code>u</code> 的出边 <code>u -&gt; v</code>：<code>lines[v] = (lines[v] + lines[u]) % MOD;</code>，<code>if (--indegree[v] == 0) queue[r++] = v;</code></p>
-<ol><li>返回 <code>ans</code>。</li></ol>
-<h4>复杂度</h4>
-<p>时间 <code>O(n + m)</code>（每个点入队一次、每条边扫一次），空间 <code>O(n + m)</code>——<code>MAXN = 5001</code>、<code>MAXM = 500001</code> 的静态数组。多组数据时 <code>build(n)</code> 只清 <code>0..n</code> 这一段（对应 Java 的 <code>Arrays.fill(arr, 0, n + 1, 0)</code>），不清整个 500001，省时间。</p>
-<h4>易错点</h4>
-<ul><li><strong>取模的位置</strong>：<code>lines[v]</code> 相加要取模，<code>ans</code> 累加也要取模。<code>3^20 ≈ 3.5e9</code> 就已经超 <code>int</code> 了，漏一处就错。</li><li><strong><code>cnt</code> 从 1 开始</strong>：链式前向星用 0 表示「空」，<code>build</code> 里写的是 <code>cnt = 1</code>。写成 0 会让所有边凭空指向 0 号点。</li><li><strong>多组数据必须重置</strong>：<code>head</code>、<code>indegree</code>、<code>lines</code> 三个数组都要清，漏一个就串组。</li><li><strong><code>head[u] == 0</code> 才是汇点</strong>，不是 <code>to[u] == 0</code>；汇点的 <code>lines[u]</code> 要计入 <code>ans</code>，不能只统计「有出边的点」。</li><li>题目保证 DAG，所以 <code>while</code> 结束时所有点都出队；若有环，环上的点永远入不了队，<code>ans</code> 会漏——这属于题目不保证的情况。</li></ul>
+return max(sumOfSmallRings, bigRings);</code></pre>
+<p>两个人环每条尾巴只能取<strong>最长的那一条</strong>（圆桌上绕一圈只能从一边过来），所以是 <code>deep</code> 的加和而不是所有尾巴之和。所有二人环互不干扰，可以首尾相接拼成一圈，故用 <code>sum</code>；大环之间则不能共存。</p>
+<p><strong>边界与易错</strong>：</p>
+<ul><li>环长判断用 <code>ringSize == 2</code>，不是 <code>&lt;= 2</code>（自环被题面排除）。</li><li>遍历环时先把 <code>indegree[i] = 0</code> 再往后走，走到回到 i 为止；否则循环不终止。</li><li>两种答案取 <code>max</code>：全是二人环时 <code>bigRings = 0</code>，全是大环时 <code>sumOfSmallRings = 0</code>，不用特判空集。</li><li>大环与小环同时存在时不能相加——一张圆桌只能对应一个环（或一串二人环）。</li></ul>
+<p><strong>自测</strong>：<code>favorite = {2,2,1,2}</code> 实跑输出 <code>3</code>（本次已运行）：0 喜欢 2、1 和 3 互相喜欢、2 喜欢 1，1—2 是二人环，0 挂在 2 上，能坐 1、2、0 三人。tests 另有 300 组 n ≤ 6 与"枚举子集 + 圆桌全排列"暴力对拍、10 万人大环、5 万个二人环、二人环 + 99998 点长尾、大环/小环混合取 max。</p>
+<p><strong>复杂度</strong>：时间 O(n)，每个点至多被剥一次、环上点被访问一次；空间 O(n)。</p>
 <hr>
-<h3 id="problem-code02_loudandrich">二、喧闹和富有：<code>Code02_LoudAndRich</code></h3>
-<h4>题目描述</h4>
-<p><code>n</code> 个人，<code>richer[i] = [a, b]</code> 表示 <code>a</code> 比 <code>b</code> 有钱，数据逻辑自洽（不会有环）。<code>quiet[i]</code> 是 <code>i</code> 的安静值。对每个人 <code>x</code>，在<strong>所有钱不少于 <code>x</code> 的人</strong>中找安静值最小的那个 <code>y</code>，令 <code>answer[x] = y</code>。</p>
-<h4>思路推导（保留原作者的顺序）</h4>
-<p>原 java 注释先明确题意，然后直接建图：</p>
-<pre><code>// richer[i] = [ai, bi] 表示 person ai 比 person bi 更有钱
-graph.get(r[0]).add(r[1]);   // a -&gt; b：a 比 b 有钱
-indegree[r[1]]++;</code></pre>
-<p><strong>边的方向决定了解法。</strong> <code>a -&gt; b</code> 表示「<code>a</code> 比 <code>b</code> 有钱」，于是「比 <code>x</code> 有钱或一样有钱的人」= <strong>所有能到达 <code>x</code> 的点 + <code>x</code> 自己</strong>。如果沿正方向做 DP，一个点的答案只能从<strong>它的前驱（更有钱的人）</strong>那里继承——这正是拓扑序的方向：<code>a</code> 比 <code>b</code> 有钱，<code>a</code> 在拓扑序里更靠前。</p>
-<p><strong>初值：每个人都先选自己。</strong> <code>ans[i] = i</code>，因为「钱不少于自己」的人至少包含自己。</p>
-<p><strong>转移：谁更安静就继承谁。</strong> 出队 <code>cur</code> 时，<code>ans[cur]</code> 已经是「所有比 <code>cur</code> 有钱的人里最安静的那个」的终值。对每条边 <code>cur -&gt; next</code>，<code>cur</code> 比 <code>next</code> 有钱，所以 <code>ans[cur]</code> 这个候选也属于 <code>next</code> 的候选集：</p>
-<pre><code>if (quiet[ans[cur]] &lt; quiet[ans[next]]) {
-    ans[next] = ans[cur];
-}
-if (--indegree[next] == 0) {
-    queue[r++] = next;
-}</code></pre>
-<p>比较的是 <strong><code>quiet</code> 值</strong>，不是人；相等时保留原来的（题目保证安静值互不相同，所以不存在并列）。<code>next</code> 的所有前驱都在它入队前把候选推完了，所以取「沿路做过的最优」就是正确答案——<strong>最值信息在树上/图上沿边传播时，只要传播顺序是拓扑序（或后序），父节点汇总子节点的结果就成立</strong>。</p>
-<h4>状态定义</h4>
-<table><thead><tr><th>符号</th><th>含义</th></tr></thead><tbody><tr><td><code>graph[u]</code></td><td><code>u</code> 的所有「比 <code>u</code> 穷」的直接后继</td></tr><tr><td><code>indegree[i]</code></td><td>剩余入度，用来控制拓扑序</td></tr><tr><td><code>ans[i]</code></td><td><code>i</code> 的候选集里安静值最小的那个人（候选集 = 能到达 <code>i</code> 的点 ∪ <code>{i}</code>）</td></tr><tr><td><code>queue[l..r-1]</code></td><td>拓扑序队列</td></tr></tbody></table>
-<h4>转移</h4>
-<ol><li>建图：对每条 <code>[a, b]</code>，<code>graph[a].push_back(b); indegree[b]++;</code></li><li>初值 <code>ans[i] = i</code>，入度 0 的点入队。</li><li>出队 <code>cur</code>，对每个 <code>next ∈ graph[cur]</code>：</li></ol>
-<p>   - <code>if (quiet[ans[cur]] &lt; quiet[ans[next]]) ans[next] = ans[cur];</code></p>
-<p>   - <code>if (--indegree[next] == 0) queue[r++] = next;</code></p>
-<ol><li>返回 <code>ans</code>。</li></ol>
-<h4>复杂度</h4>
-<p><code>O(n + m)</code> 时间，<code>O(n + m)</code> 空间。<code>n ≤ 500</code>，<code>richer</code> 最多约 <code>5e3</code> 条边，非常宽裕。</p>
-<h4>易错点</h4>
-<ul><li><strong>边方向</strong>：想成「<code>b -&gt; a</code>（穷指向富）」也能做，但那就得改成出队时把答案往回推、或者用反向图；两种写法不能混，混了就会拿错候选。</li><li><strong>初值是 <code>ans[i] = i</code></strong>，不是 <code>-1</code>、不是 <code>INT_MAX</code>。因为「不少于自己」的集合非空，答案一定存在。</li><li>比较必须是 <code>quiet[ans[cur]] &lt; quiet[ans[next]]</code>——比较的是<strong>人对应的安静值</strong>，写 <code>ans[cur] &lt; ans[next]</code> 是比编号，完全错。</li><li><code>indegree</code> 被原地递减，不能再当「原图入度」用；需要多次调用时得重建。</li></ul>
-<hr>
-<h3 id="problem-code03_parallelcoursesiii">三、并行课程 III：<code>Code03_ParallelCoursesIII</code></h3>
-<h4>题目描述</h4>
-<p><code>n</code> 门课（编号 <code>1..n</code>），<code>relations[j] = [p, q]</code> 表示 <code>p</code> 是 <code>q</code> 的先修课，<code>time[i]</code> 是第 <code>i+1</code> 门课要花的月份数。可以同时上任意多门课，求上完所有课的<strong>最少月份数</strong>（先修关系保证是 DAG）。</p>
-<h4>思路推导（保留原作者的顺序）</h4>
-<p>原 java 注释先把编号映射钉死，这个细节很容易错：</p>
-<pre><code>// 点 : 1....n
-...
-// 1 : time[0]
-// x : time[x-1]
-cost[cur] += time[cur - 1];</code></pre>
-<p><strong>为什么是「最少月份」而不是「关键路径长度」？</strong> 因为可以无限并行：一门课的最早开工时刻 = <strong>它所有先修课的最晚完成时刻</strong>，加上自己的耗时就是它的完成时刻。所有课都能在「先修课一完成」就立刻开工（没有资源限制），所以总完工时刻 = 所有课完成时刻的最大值，也就等于<strong>所有先修链上 <code>time</code> 之和的最大值</strong>（最长路）。</p>
-<p><strong>转移：取 max 而不是求和。</strong> <code>cost[v]</code> 在 <code>v</code> 入队前被它的每一个前驱更新：</p>
-<pre><code>cost[next] = Math.max(cost[next], cost[cur]);</code></pre>
-<p>注意这里<strong>不加 <code>time</code></strong>：<code>cost[next]</code> 的含义是「<code>next</code> 最早什么时候能开工」，它只取决于最晚完成的那个前驱。等到 <code>next</code> 自己出队时才 <code>cost[cur] += time[cur - 1]</code> 加上自己的耗时，然后拿它更新 <code>ans</code>：</p>
-<pre><code>cost[cur] += time[cur - 1];
-ans = Math.max(ans, cost[cur]);</code></pre>
-<p>这个「先攒 max、出队时再加自己」的顺序是关键：如果入队前就加 <code>time</code>，同一个点被多个前驱更新时会把不同前驱的耗时混进来。</p>
-<p><strong>为什么这样就是答案？</strong> 出队顺序是拓扑序，<code>cur</code> 出队时它的所有前驱都已出队并把 <code>cost[cur]</code> 推到了「最晚前驱的完成时刻」，加上 <code>time</code> 就是它自己的完成时刻，这是它的最早完成时刻，也是最优。<code>ans</code> 取所有完成时刻的最大值，就是整个工程的最短工期。</p>
-<h4>状态定义</h4>
-<table><thead><tr><th>符号</th><th>含义</th></tr></thead><tbody><tr><td><code>graph[u]</code></td><td>以 <code>u</code> 为先修课的后继课程</td></tr><tr><td><code>indegree[i]</code></td><td>剩余入度（剩余未完成先修课数）</td></tr><tr><td><code>cost[i]</code></td><td><code>i</code> 的最早开工时刻（出队前）/ 最早完成时刻（出队后）</td></tr><tr><td><code>ans</code></td><td>所有课程完成时刻的最大值 = 最短总工期</td></tr><tr><td><code>queue[l..r-1]</code></td><td>拓扑序队列，长度 <code>n</code> 足够（每个点入队一次）</td></tr></tbody></table>
-<h4>转移</h4>
-<ol><li>建图，<code>time</code> 下标是 <code>i-1</code>（课程 <code>i</code> ↔ <code>time[i-1]</code>）。</li><li>入度 0 的课入队，<code>cost</code> 全 0。</li><li>出队 <code>cur</code>：<code>cost[cur] += time[cur-1]; ans = max(ans, cost[cur]);</code></li><li>对每条 <code>cur -&gt; next</code>：<code>cost[next] = max(cost[next], cost[cur]);</code>，<code>if (--indegree[next] == 0) queue[r++] = next;</code></li><li>返回 <code>ans</code>。</li></ol>
-<h4>复杂度</h4>
-<p><code>O(n + m)</code> 时间、<code>O(n + m)</code> 空间。<code>n ≤ 5e4</code>、<code>time[i] ≤ 1e4</code>，最长链 <code>5e4 × 1e4 = 5e8</code>，<strong>仍在 <code>int</code> 范围内</strong>（<code>2.1e9</code>），这也是 LeetCode 官方题解直接用 <code>int</code> 的原因；但换个数据范围就要换 <code>long long</code>。</p>
-<h4>易错点</h4>
-<ul><li><strong>下标映射</strong>：课程 <code>1..n</code> 对应 <code>time[0..n-1]</code>，写 <code>time[cur]</code> 会越界（<code>cur = n</code> 时）。</li><li><strong><code>cost[cur] += time[...]</code> 必须在出队时做</strong>，不能在推给 <code>next</code> 的时候做；否则一个点被多个前驱更新时会重复加时间。</li><li>更新 <code>next</code> 用的是 <code>max</code> 而不是 <code>+=</code>：并行不是累加，是「等最慢的那个」。</li><li><code>queue</code> 开 <code>n</code> 就够（点 <code>1..n</code>），但别写成 <code>n+1</code> 之外还从 0 开始遍历——<code>0</code> 号点不存在。</li></ul>
-<hr>
-<h3 id="problem-code04_maximumemployeestobeinvitedtoameeting">四、参加会议的最多员工数：<code>Code04_MaximumEmployeesToBeInvitedToAMeeting</code></h3>
-<h4>题目描述</h4>
-<p><code>n</code> 个人围圆桌坐，<code>favorite[i]</code> 是 <code>i</code> 喜欢的人（<code>≠ i</code>）。一个人参会<strong>当且仅当</strong>他的某个邻座是他喜欢的人。求最多能坐多少人。</p>
-<h4>思路推导（保留原作者的顺序）</h4>
-<p><strong>第一步：看清图的结构。</strong> 每人恰好一条出边（出度恒为 1），所以这是<strong>基环树森林</strong>：每个连通块恰好一个环，环上挂着若干棵「向内长」的树。原注释直接点明：</p>
-<pre><code>// 图 : favorite[a] = b : a -&gt; b</code></pre>
-<p><strong>第二步：拓扑排序删点，把环剥出来。</strong> 这是本集标题里的「扩展技巧」：拓扑排序不仅能排 DAG，还能<strong>反向用来找环</strong>。做法是把入度为 0 的点入队，逐个删除并递减后继的入度；删完一圈后，<strong>剩下的点 <code>indegree[i] &gt; 0</code> 恰好就是所有环上的点</strong>：</p>
-<pre><code>// 目前图中的点，不在环上的点，都删除了！ indegree[i] == 0</code></pre>
-<p>删点的同时顺手做一件有用的事——算最长链。<code>deep[i]</code> 的定义（原注释）：</p>
-<pre><code>// deep[i] : 不包括i在内，i之前的最长链的长度</code></pre>
-<p><code>deep[next] = max(deep[next], deep[cur] + 1)</code> 表示「<code>cur</code> 挂到 <code>next</code> 底下，链长加一」。因为删点顺序是「从叶子往环」的拓扑序，等 <code>next</code> 变成入度 0 时，它的所有外部子树都已经把最长深度推完了。</p>
-<p><strong>第三步：分类讨论两种圆桌。</strong> 这是本题最漂亮的一步。</p>
-<ul><li><strong>大环（环长 > 2）</strong>：环上一共 <code>k</code> 个人，他们两两相邻成一个圈，每人喜欢的人恰好是环上的下一个。<strong>一个连通块里只能选这个环本身</strong>——如果把环外某个点也拉进来，它必须坐在自己喜欢的那个环上点的旁边，就挤掉了环上另一个位置，环就断了。所以大环只能独占，答案取 <code>max(ringSize)</code>。</li><li><strong>小环（环长 == 2）</strong>：<code>i</code> 喜欢 <code>j</code>、<code>j</code> 喜欢 <code>i</code>，两个人面对面坐，<code>i</code> 的旁边是 <code>j</code>、<code>j</code> 的旁边是 <code>i</code>，<strong>两边各还空着一个位置</strong>，可以各接一条链进去：<code>i</code> 一侧接 <code>deep[i]</code> 长的链，<code>j</code> 一侧接 <code>deep[j]</code>。这种「二人环 + 两侧长链」的结构可以<strong>并排拼任意多组</strong>（每组占一段圆弧），所以小环的贡献是<strong>全部相加</strong>。</li></ul>
-<pre><code>if (ringSize == 2) {
-    sumOfSmallRings += 2 + deep[i] + deep[favorite[i]];
-} else {
-    bigRings = Math.max(bigRings, ringSize);
-}</code></pre>
-<p><strong>第四步：取 max。</strong> 两种方案不能混（一个大环就占满整张桌子，拼不上小环），所以 <code>return max(sumOfSmallRings, bigRings)</code>。</p>
-<p>环的枚举用「走一圈把 <code>indegree</code> 清零」：从环上一点 <code>i</code> 出发，沿 <code>favorite</code> 走回 <code>i</code> 即一圈，走过的点 <code>indegree</code> 置 0，避免重复统计。</p>
-<h4>状态定义</h4>
-<table><thead><tr><th>符号</th><th>含义</th></tr></thead><tbody><tr><td><code>indegree[i]</code></td><td>删点过程中剩余入度；结束时 <code>&gt; 0</code> ⟺ <code>i</code> 在环上</td></tr><tr><td><code>deep[i]</code></td><td>挂在 <code>i</code> 底下（不含 <code>i</code>）的最长链长度</td></tr><tr><td><code>queue[l..r-1]</code></td><td>删点队列（入度 0 的点）</td></tr><tr><td><code>ringSize</code></td><td>当前环的长度</td></tr><tr><td><code>sumOfSmallRings</code></td><td>所有二人环「2 + 两侧链长」之和</td></tr><tr><td><code>bigRings</code></td><td>所有大环长度的最大值</td></tr></tbody></table>
-<h4>转移</h4>
-<ol><li>统计入度，入度 0 的点入队。</li><li>删点：<code>cur = queue[l++]</code>，<code>next = favorite[cur]</code>，<code>deep[next] = max(deep[next], deep[cur] + 1)</code>，<code>if (--indegree[next] == 0) queue[r++] = next;</code></li><li>扫 <code>0..n-1</code>，对每个 <code>indegree[i] &gt; 0</code> 的 <code>i</code>：<code>ringSize = 1</code>，<code>indegree[i] = 0</code>，<code>j = favorite[i]</code> 一路走到 <code>j == i</code>（每步 <code>ringSize++, indegree[j] = 0</code>）。</li><li><code>ringSize == 2</code> → <code>sumOfSmallRings += 2 + deep[i] + deep[favorite[i]]</code>；否则 <code>bigRings = max(bigRings, ringSize)</code>。</li><li>返回 <code>max(sumOfSmallRings, bigRings)</code>。</li></ol>
-<h4>复杂度</h4>
-<p><code>O(n)</code> 时间（每个点入队一次、每个点只在环上被走一次）、<code>O(n)</code> 空间。</p>
-<h4>易错点</h4>
-<ul><li><strong><code>deep</code> 是「不含自己」</strong>，所以二人环的贡献是 <code>2 + deep[i] + deep[j]</code>，不是 <code>2 + deep[i] + deep[j] + 2</code>。</li><li>环枚举时必须把 <code>indegree[j]</code> 清 0，否则同一个环会被统计多次（从环上每个点都能走一圈）。</li><li>大环与二人环的判断阈值是 <code>ringSize == 2</code>（<strong>不是 <code>&lt;= 2</code></strong>；<code>ringSize == 1</code> 不可能，因为 <code>favorite[i] != i</code>）。</li><li>不能把 <code>sumOfSmallRings</code> 和 <code>bigRings</code> 相加：一个大环就占满整张桌子。</li><li><code>deep</code> 的更新发生在<strong>删点阶段</strong>，顺序必须是「先更新后继的 deep，再判入度是否为 0」，写反了 <code>deep</code> 会少一层。</li></ul>
-<hr>
-<h3>C++ 移植要点</h3>
-<ol><li><strong>类内静态数组改 <code>inline static</code></strong>：Code01 有 6 个 <code>public static</code> 数组（<code>head/next/to/indegree/queue/lines</code>）加 3 个标量（<code>cnt/n/m</code>），Java 里类内定义即全局唯一；C++17 用 <code>inline static</code> 才能在 <code>struct</code> 内定义且不产生多重定义，<code>tests.cpp</code> 里 include 多个 cpp 才不会冲突。</li><li><strong><code>Arrays.fill(arr, 0, n + 1, 0)</code> → <code>fill(begin, begin + n + 1, 0)</code></strong>：Java 的三参 <code>fill</code> 只清区间，C++ 要保持同样语义（不能顺手 <code>memset</code> 整个数组，多组数据时白扫 500 万次）。</li><li><strong><code>next</code> 这个名字</strong>：Code01 的成员数组和 Code02 的循环变量都叫 <code>next</code>，会遮蔽 <code>std::next</code>。C++ 允许（局部/成员名优先），<strong>编译通过且 <code>-Wall</code> 无警告</strong>，为了保留原变量名故意不改。</li><li><strong><code>ArrayList&lt;ArrayList&lt;Integer&gt;&gt;</code> → <code>vector&lt;vector&lt;int&gt;&gt;</code></strong>：Code02/Code03 的 <code>graph</code> 一一对应，<code>graph.get(x).add(y)</code> 写成 <code>graph[x].push_back(y)</code>。</li><li><strong><code>StreamTokenizer</code> → 关同步的 <code>cin</code></strong>：Code01 原 java 是 <code>BufferedReader + StreamTokenizer</code>（作者注释强调「输入输出处理效率很高的写法」），C++ 用 <code>ios::sync_with_stdio(false); cin.tie(nullptr);</code> 后 <code>cin &gt;&gt;</code> 速度足够跑 50 万条边，语义上 <code>while (cin &gt;&gt; n &gt;&gt; m)</code> 对应 <code>while (in.nextToken() != TT_EOF)</code>。</li><li><strong><code>out.println(ways())</code> → <code>cout &lt;&lt; ways() &lt;&lt; '\n'</code></strong>：原 java 用 <code>PrintWriter</code> 多组输出，cpp 直接 <code>'\n'</code>，不 <code>endl</code>（避免每组刷缓冲）。</li><li><strong><code>Math.max</code> → <code>std::max</code></strong>；<code>int[]</code> → <code>vector&lt;int&gt;</code>；<code>int[][]</code> → <code>vector&lt;vector&lt;int&gt;&gt;</code>。Code03 的 <code>time</code> 是 <code>0</code> 基、课程是 <code>1</code> 基，移植时<strong>没有改</strong>这个错位，原样保留 <code>time[cur - 1]</code>，因为改了下标反而会和注释不一致。</li><li><strong><code>#ifndef NO_MAIN</code> 包 main</strong>：四个 cpp 都能单独 <code>g++</code> 编译运行（Code01 跑洛谷多组输入，其余三个跑本地自测格式）；<code>tests.cpp</code> 里 <code>#define NO_MAIN</code> 后 include，不会撞 <code>main</code>。</li><li><strong>原版无 bug，未做逻辑改动</strong>：唯一的行为差异是 Code01 的 <code>main</code> 里加了「读边失败就 <code>return 0</code>」的保护（原文没检查），避免输入截断时用到未初始化的 <code>u/v</code>；正常输入下结果完全一致。</li></ol>
-<h3>正确性验证</h3>
-<p><code>tests.cpp</code> 真编译、真运行，输出 <code>all pass</code>（<code>g++ -std=c++17 -O2 -Wall</code>，0 error、0 warning）：</p>
-<p><strong>Code01（最大食物链计数，洛谷 P4017）</strong></p>
-<ul><li>2000 组随机小 DAG（<code>n ∈ [2,7]</code>，每对 <code>i&lt;j</code> 以 40% 概率连边），与<strong>递归枚举路径</strong>的暴力对拍：从每个入度 0 的点出发 DFS，走到出度 0 的点计 1 条链。</li><li>边界 <code>n = 5000</code> 的「走 1 步 / 2 步」DAG（边 <code>i-&gt;i+1</code>、<code>i-&gt;i+2</code>）：答案等于 <code>f[d]=f[d-1]+f[d-2]</code> 的递推值再取模，验证计数与取模。</li><li>边界 <code>m = 500000</code>（顶到 <code>MAXM-1</code>）：500 个源点 × 1000 个汇点，答案 <code>500000</code>，验证链式前向星容量、<code>cnt</code> 从 1 开始、以及 50 万条边的性能。</li><li>边界「答案超 <code>int</code>」：20 层 × 3 点的完全二分 DAG，答案 <code>3^20 = 3486784401</code>，与快速取模结果比对，验证每处 <code>% MOD</code> 都没漏。</li></ul>
-<p><strong>Code02（喧闹和富有，LeetCode 851）</strong></p>
-<ul><li>1000 组随机小数据（<code>n ∈ [1,7]</code>，<code>quiet</code> 是随机排列保证互不相同，DAG 边随机），与<strong>反向图可达性暴力</strong>对拍：对每个 <code>x</code> 沿反向边 BFS 出「所有钱不少于 <code>x</code> 的人」，取 <code>quiet</code> 最小者。</li><li>边界 <code>n = 500</code> 的纯链，与暴力对拍，并检查链首答案必为自己（它是全场最有钱的）。</li><li>边界 <code>n = 500</code> 的完全 DAG（<code>0</code> 最有钱），与暴力对拍，并检查独立不变量：<code>i</code> 的候选集恰为前缀 <code>0..i</code>，所以 <code>answer[i]</code> 必须是前缀最小值。</li></ul>
-<p><strong>Code03（并行课程 III，LeetCode 2050）</strong></p>
-<ul><li>2000 组随机小 DAG（<code>n ∈ [1,7]</code>，<code>time ∈ [1,12]</code>），与<strong>枚举所有先修链、取链上 <code>time</code> 之和最大</strong>的暴力对拍（另一种独立视角：最短工期 = 最长加权链）。</li><li>边界 <code>n = 1</code>、无先修 → 答案 <code>time[0]</code>。</li><li>边界 <code>n = 50000</code> 单链、每门课 <code>10000</code> 月 → 答案 <code>5e8</code>（验证 <code>int</code> 不溢出、<code>queue</code> 容量够、<code>time[cur-1]</code> 下标不越界）。</li><li>边界 <code>n = 50000</code> 三层扇形，验证「多条并行链取 max 而不是求和」。</li></ul>
-<p><strong>Code04（参加会议的最多员工数，LeetCode 2127）</strong></p>
-<ul><li>300 组随机小数据（<code>n ∈ [2,6]</code>，<code>favorite[i] != i</code>），与<strong>子集 + 圆桌全排列</strong>的暴力对拍：枚举所有邀请集合与所有就座顺序，逐一检查「每个被邀请者的喜欢的人坐在邻座且也被邀请」。</li><li>边界 <code>n = 100000</code> 大环 → 答案 <code>100000</code>（大环独占）。</li><li>边界 50000 个互不相干的二人环 → 答案 <code>100000</code>（小环全部相加）。</li><li>边界 二人环 + <code>99998</code> 个点的长尾全挂在一端 → 答案 <code>100000</code>（验证 <code>deep</code> 的两侧链各算一次）。</li><li>边界 大环与小环混合：5 环 + 两组二人环 → 答案 <code>5</code>（取 max 不相加）；12 环 + 六组二人环（两边都是 12）→ 答案 <code>12</code>。</li></ul>
-<h3>本集小结</h3>
-<p>四题共用一个骨架：<strong>拓扑序 = 一条保证「前驱都已算完」的传送带</strong>。区别只在于传送带上运的是什么：</p>
-<ul><li><strong>Code01</strong> 运的是<strong>计数</strong>，逢边就加，汇点结算——路径计数的标准写法，关键是源点置 1、取模别漏。</li><li><strong>Code02</strong> 运的是<strong>最优候选</strong>（最安静的人），逢边就比——所有「树上/图上把子树最优汇总到父节点」的 DP 都是这个形状，区别只在汇总函数是 <code>min/max/sum/count</code>。</li><li><strong>Code03</strong> 运的是<strong>时刻</strong>，但入队时只推 <code>max</code>（等最慢的前驱），出队时才加自己的耗时——这个「先攒后加」的顺序是最长路 DP 的核心，写成入队前加就会重复计时间。</li><li><strong>Code04</strong> 把拓扑排序<strong>反过来用</strong>：不是生成顺序，而是当剥洋葱的刀，一层层剥掉入度 0 的点，剩下的就是环。剥的同时顺手算了 <code>deep</code>（挂在环上的最长链），最后一分为二：二人环可以「环 + 两侧长链」任意拼接、全部相加；大环只能独占、取最大。</li></ul>
-<p>一句话记住这集：<strong>拓扑排序的价值，一半在「顺序」，另一半在「删完剩下的东西」</strong> —— 前半句给出 Code01~03 的递推合法性，后半句给出 Code04 的找环手段。想清楚「出队时这个值是不是终值」，代码都只有二三十行。</p>
+<h3>Java 与 C++ 的差异（只列会影响写错的）</h3>
+<table><thead><tr><th>点</th><th>说明</th></tr></thead><tbody><tr><td>静态数组</td><td>全部用 <code>inline static int arr[MAXN];</code>（C++17 类内定义），对应 Java 的 <code>public static int[]</code>；<strong>多组数据必须自己清</strong>，<code>Arrays.fill(arr, 0, n + 1, 0)</code> → <code>fill(arr, arr + n + 1, 0)</code>，右端是开区间</td></tr><tr><td>成员名 <code>queue</code></td><td>Code01 有 <code>inline static int queue[MAXN]</code>，它是成员名，和 <code>std::queue</code> 无关；类作用域优先，不会冲突，但别在类里 <code>using namespace std;</code> 之后又写 <code>queue&lt;int&gt; q</code> 混着用</td></tr><tr><td><code>ArrayList</code></td><td><code>ArrayList&lt;ArrayList&lt;Integer&gt;&gt;</code> → <code>vector&lt;vector&lt;int&gt;&gt;</code>；Code02/03 按引用接收以对上 LeetCode 签名，<code>richer</code>、<code>relations</code>、<code>quiet</code> 都别加 <code>const</code>（题面签名是可变引用）</td></tr><tr><td>取模</td><td>Java <code>int</code> 与 C++ <code>int</code> 都是 32 位有符号，<code>(a + b) % MOD</code> 在两边行为一致；但 C++ 里 <code>%</code> 遇负数结果为负，别对可能为负的值取模</td></tr><tr><td>输入</td><td><code>BufferedReader + StreamTokenizer</code> → <code>ios::sync_with_stdio(false); cin.tie(nullptr);</code>；<code>while (in.nextToken() != TT_EOF)</code> → <code>while (cin &gt;&gt; n &gt;&gt; m)</code></td></tr><tr><td>整数溢出</td><td>3²⁰ 这类答案用 <code>int</code> 累加不加模会溢出，Java 一样会溢出（不是 Java 的锅）；Java 侧 <code>lines</code> 用 <code>int</code> 就要每步取模，和 C++ 对齐</td></tr><tr><td>输出格式</td><td>洛谷/牛客要求"行末不多空格"，C++ 里常用 <code>cout &lt;&lt; ans[i] &lt;&lt; &quot; \n&quot;[i + 1 == n]</code>（Code02 的主程序就是这样）</td></tr><tr><td>数据范围</td><td>Code01 按 n ≤ 5000、m ≤ 5·10⁵ 开静态数组；Code02/03/04 都是 LeetCode 题，用 <code>vector</code> 按 n 分配即可</td></tr></tbody></table>
+<details>
+<summary>编译、自测与验证记录（点开）</summary>
+<ul><li>编译（本次实跑）：4 个实现 + tests 全部 <code>g++ -std=c++17 -O2 -Wall</code>，exit=0、0 warning。</li><li><code>tests.exe</code> 本次实跑输出：</li></ul>
+<p>  ```</p>
+<p>  Code01 小数据对拍 ok</p>
+<p>  Code01 边界 n=5000 取模 ok</p>
+<p>  Code01 边界 m=500000 ok</p>
+<p>  Code01 边界 3^20 取模 ok</p>
+<p>  Code01 ok</p>
+<p>  Code02 小数据对拍 ok</p>
+<p>  Code02 边界 n=500 ok</p>
+<p>  Code02 边界 完全图 ok</p>
+<p>  Code02 ok</p>
+<p>  Code03 小数据对拍 ok</p>
+<p>  Code03 边界 50000 长链 ok</p>
+<p>  Code03 边界 扇形取 max ok</p>
+<p>  Code03 ok</p>
+<p>  Code04 小数据对拍 ok</p>
+<p>  Code04 边界 10 万人大环 ok</p>
+<p>  Code04 边界 5 万个二人环 ok</p>
+<p>  Code04 边界 二人环+长尾 ok</p>
+<p>  Code04 边界 大环/小环混合 ok</p>
+<p>  Code04 ok</p>
+<p>  all pass</p>
+<p>  ```</p>
+<p>  exit=0，用时约 0.81s。</p>
+<ul><li>演示运行（四个 cpp 都自带 <code>main</code>，读标准输入）：</li></ul>
+<p>  - Code01：<code>4 4 / 1 2 / 1 3 / 2 4 / 3 4</code> → <code>2</code>。</p>
+<p>  - Code02：<code>4 4 / 1 0 / 2 1 / 3 1 / 3 0 / 3 2 5 4</code> → <code>1 1 2 3</code>（手算核对过，见上）。</p>
+<p>  - Code03：<code>3 2 / 1 3 / 2 3 / 3 2 5</code> → <code>8</code>。</p>
+<p>  - Code04：<code>4 / 2 2 1 2</code> → <code>3</code>。</p>
+<ul><li>待核实：Code01 的题面数据里是否存在"入度 0 且出度 0"的孤立点（本实现会把它算成一条链，题解普遍不做特判）；Code03 的 <code>time</code> 单值上限、Code04 的 n 上限我只按 tests 里的规模（10⁴、10⁵）压过，没逐字核对题面。</li></ul>
+</details>
 </div></div></body></html>
