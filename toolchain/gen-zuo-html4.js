@@ -1,4 +1,4 @@
-﻿const fs = require('fs');
+const fs = require('fs');
 const OUT = 'C:/Users/16581/Desktop/deeoseek/cxx-notes/jishi/';
 const DATA = JSON.parse(fs.readFileSync(OUT + 'zuo-data2.json', 'utf8'));
 const LESSON = {}, CHAP = {};
@@ -203,10 +203,10 @@ function render(){
          + '<span class="n"><span>' + range + '</span><span>' + ls.length + ' 集 · ' + total + ' 题</span></span></div><div class="cb">';
       ls.forEach(function(no){
         var list = byLesson[no];
-        h += '<div class="lh" id="l-' + no + '"><span class="lno">第 ' + no + ' 集</span>'
+        h += '<details class="ls"><summary class="lh" id="l-' + no + '"><span class="lno">第 ' + no + ' 集</span>'
            + '<b><a href="../notes/class' + String(no).padStart(3,'0') + '.html" target="_blank">' + esc(LESSON[no] || '') + '</a></b>'
-           + '<span style="margin-left:auto">' + list.length + ' 题</span></div>';
-        h += list.map(rowHTML).join('');
+           + '<span class="n">' + list.length + ' 题</span></summary>'
+           + list.map(rowHTML).join('') + '</details>';
       });
       h += '</div></div>';
     });
@@ -248,6 +248,7 @@ function goCat(idx){
   var q = document.getElementById('q'); if (q) q.value = '';
   chips(); setMode('cat');
   setTimeout(function(){
+    document.querySelectorAll('.chap').forEach(function(c){ c.classList.remove('open'); });
     var el = document.getElementById('sec' + idx);
     if (el) { el.classList.add('open'); el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
   }, 60);
@@ -260,6 +261,7 @@ function goLesson(no){
     var el = document.getElementById('l-' + no);
     if (!el) return;
     var c = el.closest('.chap'); if (c) c.classList.add('open');
+    var d = el.closest('details.ls'); if (d) d.open = true;
     el.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }, 60);
 }
