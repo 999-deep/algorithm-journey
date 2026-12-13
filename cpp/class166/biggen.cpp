@@ -1,4 +1,4 @@
-// class166 大数据生成器：生成接近题目上限的随机输入，用于测时和稳定性
+﻿// class166 大数据生成器：生成接近题目上限的随机输入，用于测时和稳定性
 // 用法：biggen.exe <pid> <seed> <outfile>
 #include <cstdio>
 #include <cstdlib>
