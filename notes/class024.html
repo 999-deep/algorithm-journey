@@ -23,14 +23,12 @@ th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
 th{background:#f8fafc}
 hr{border:0;border-top:1px solid var(--line);margin:20px 0}
 a{color:var(--acc)}
-</style></head><body><div class="w"><nav><a href="../路线.html">← 学习路线</a> <a href="class023.html">← 上一集</a> <a href="class025.html">下一集 →</a></nav><div class="content"><h2>024【必备】随机选择算法</h2>
-<blockquote><strong>适用范围</strong>：A · 考研机试 / 蓝桥 B 组省赛 — 语言、链表、栈队列、二叉树、排序、位运算、递归、前缀和一类的基础课，机试和蓝桥 B 组都直接考</blockquote>
-<blockquote>本集只有一道题：无序数组中第 K 大的元素。核心不是&quot;求第 K 大&quot;，而是<strong>随机选择算法</strong>（randomized select）——它把快速排序的划分过程只走一侧，把期望复杂度压到 O(n)，是&quot;TopK / 第 K 小&quot;这一类问题的标准 O(n) 解法，也是理解 BFPRT 的前置。</blockquote>
+</style></head><body><div class="w"><nav><a href="../路线.html#l024">← 学习路线</a> <a href="class023.html">← 上一集</a> <a href="class025.html">下一集 →</a></nav><div class="content">
+<h2>024【必备】随机选择算法</h2>
+<blockquote><p><strong>适用范围</strong>：A · 考研机试 / 蓝桥 B 组省赛 — 语言、链表、栈队列、二叉树、排序、位运算、递归、前缀和一类的基础课，机试和蓝桥 B 组都直接考</p></blockquote>
+<blockquote><p>本集只有一道题：无序数组中第 K 大的元素。核心不是"求第 K 大"，而是<strong>随机选择算法</strong>（randomized select）——它把快速排序的划分过程只走一侧，把期望复杂度压到 O(n)，是"TopK / 第 K 小"这一类问题的标准 O(n) 解法，也是理解 BFPRT 的前置。</p></blockquote>
 <h3>文件索引</h3>
-<table><thead><tr><th>题目</th><th>平台/题号</th><th>C++ 文件</th><th>输入输出</th></tr></thead><tbody>
-<tr><td>无序数组中第K大的元素</td><td>LeetCode 215</td><td><a href="../cpp/class024/RandomizedSelect.cpp" target="_blank" rel="noopener">RandomizedSelect.cpp</a></td><td>LeetCode 模式：<code>int findKthLargest(vector&lt;int&gt;&amp; nums, int k)</code>；文件内附 ACM 风格 main 便于本地跑（<code>n k</code> + 数组）</td></tr>
-<tr><td>对拍 / 边界测试</td><td>—</td><td><a href="../cpp/class024/tests.cpp" target="_blank" rel="noopener">tests.cpp</a></td><td>无输入，通过打印 <code>all pass</code></td></tr>
-</tbody></table>
+<table><thead><tr><th>题目</th><th>平台/题号</th><th>C++ 文件</th><th>输入输出</th></tr></thead><tbody><tr><td>无序数组中第K大的元素</td><td>LeetCode 215</td><td><a href="../cpp/class024/RandomizedSelect.cpp">RandomizedSelect.cpp</a></td><td>LeetCode 模式：<code>int findKthLargest(vector&lt;int&gt;&amp; nums, int k)</code>；文件内附 ACM 风格 main 便于本地跑（<code>n k</code> + 数组）</td></tr><tr><td>对拍 / 边界测试</td><td>—</td><td><a href="../cpp/class024/tests.cpp">tests.cpp</a></td><td>无输入，通过打印 <code>all pass</code></td></tr></tbody></table>
 <hr>
 <h3>1. 题目描述</h3>
 <p>给定整数数组 <code>nums</code> 和整数 <code>k</code>，请返回数组中第 <code>k</code> 个最大的元素。</p>
@@ -38,45 +36,32 @@ a{color:var(--acc)}
 <p>例如 <code>nums = [3,2,1,5,6,4], k = 2</code>，排序后为 <code>[1,2,3,4,5,6]</code>，第 2 大是 <code>5</code>。</p>
 <p>朴素做法是排序后取 <code>nums[n-k]</code>，O(n log n)。本集要的是<strong>期望 O(n)</strong>。</p>
 <h3>2. 思路推导（保留原作者推导顺序）</h3>
-<p><strong>第一步：把&quot;第 K 大&quot;翻译成&quot;下标&quot;。</strong></p>
+<p><strong>第一步：把"第 K 大"翻译成"下标"。</strong></p>
 <p>如果数组已经升序排好，第 <code>k</code> 大的元素就在下标 <code>n - k</code> 处。所以 <code>findKthLargest</code> 只做一次翻译：</p>
 <pre><code>return randomizedSelect(nums, nums.length - k);   // 原 Java</code></pre>
-<p>真正的活是 <code>randomizedSelect(arr, i)</code>：<strong>如果 arr 排好序，i 位置上的数字是什么</strong>。把问题从&quot;第几大&quot;抽象成&quot;第 i 个顺序统计量&quot;，后面就不用再管 k 了。</p>
+<p>真正的活是 <code>randomizedSelect(arr, i)</code>：<strong>如果 arr 排好序，i 位置上的数字是什么</strong>。把问题从"第几大"抽象成"第 i 个顺序统计量"，后面就不用再管 k 了。</p>
 <p><strong>第二步：借用快排的划分，但只递归一侧。</strong></p>
-<p>快排的 <code>partition</code> 能把数组分成&quot;小于基准 / 等于基准 / 大于基准&quot;三段。设划分后有 <code>[l, first-1] &lt; x</code>、<code>[first, last] == x</code>、<code>[last+1, r] &gt; x</code>。</p>
+<p>快排的 <code>partition</code> 能把数组分成"小于基准 / 等于基准 / 大于基准"三段。设划分后有 <code>[l, first-1] &lt; x</code>、<code>[first, last] == x</code>、<code>[last+1, r] &gt; x</code>。</p>
 <p>此时只有三种可能：</p>
-<ul>
-<li><code>i &lt; first</code>：目标在左段，<code>r = first - 1</code>，右段整段扔掉；</li>
-<li><code>i &gt; last</code>：目标在右段，<code>l = last + 1</code>，左段整段扔掉；</li>
-<li><code>first &lt;= i &lt;= last</code>：<code>arr[i]</code> 就是答案，直接返回（这一段全等于 x，取哪个下标都一样）。</li>
-</ul>
+<ul><li><code>i &lt; first</code>：目标在左段，<code>r = first - 1</code>，右段整段扔掉；</li><li><code>i &gt; last</code>：目标在右段，<code>l = last + 1</code>，左段整段扔掉；</li><li><code>first &lt;= i &lt;= last</code>：<code>arr[i]</code> 就是答案，直接返回（这一段全等于 x，取哪个下标都一样）。</li></ul>
 <p>快排要递归两侧，这里<strong>只走一侧</strong>——这就是它能从 O(n log n) 降到 O(n) 的原因。</p>
 <p><strong>第三步：为什么必须随机。</strong></p>
 <p>如果固定取 <code>arr[l]</code> 当基准，遇到已排序数组时每次划分都极不均衡（一边 0 个、一边 n-1 个），区间长度只减少 1，退化成 O(n²)。</p>
 <p>原作者的做法是<strong>每一轮划分都现场随机一个基准</strong>：</p>
 <pre><code>partition(arr, l, r, arr[l + (int) (Math.random() * (r - l + 1))]);</code></pre>
-<p>随机之后，基准的&quot;秩&quot;在 <code>[l, r]</code> 上均匀分布，期望落在中间区域，每次划分期望能扔掉一个常数比例的元素。于是</p>
+<p>随机之后，基准的"秩"在 <code>[l, r]</code> 上均匀分布，期望落在中间区域，每次划分期望能扔掉一个常数比例的元素。于是</p>
 <pre><code>T(n) = T(αn) + O(n)   （α 是期望 &lt; 1 的常数）
      = O(n)</code></pre>
 <p>等比级数收敛，总期望 O(n)。最坏情况仍是 O(n²)（每轮都抽到极值），但概率随 n 指数衰减，工程上可忽略。</p>
-<p>原作者在注释里特意强调：&quot;随机这一下，常数时间比较大，但只有这一下随机，才能在概率上把时间复杂度收敛到 O(n)&quot;——注意这里的&quot;一下&quot;指<strong>每轮只调一次随机</strong>，不是全程只随机一次；每轮独立随机才保证每轮的秩都是均匀的。</p>
+<p>原作者在注释里特意强调："随机这一下，常数时间比较大，但只有这一下随机，才能在概率上把时间复杂度收敛到 O(n)"——注意这里的"一下"指<strong>每轮只调一次随机</strong>，不是全程只随机一次；每轮独立随机才保证每轮的秩都是均匀的。</p>
 <p><strong>第四步：用荷兰国旗而不是两路划分。</strong></p>
 <p>为什么不用经典快排的两路 partition？因为数组里可能有<strong>大量重复元素</strong>。两路划分遇到全是相同值的数组时，每次只能切掉基准那一个，照样退化。</p>
-<p>荷兰国旗三路划分把所有 <code>== x</code> 的元素一次归位到 <code>[first, last]</code>，重复元素一次全部排除，<code>i</code> 落在其中就直接命中。这是对&quot;值重复&quot;这一退化情况的免疫。</p>
+<p>荷兰国旗三路划分把所有 <code>== x</code> 的元素一次归位到 <code>[first, last]</code>，重复元素一次全部排除，<code>i</code> 落在其中就直接命中。这是对"值重复"这一退化情况的免疫。</p>
 <h3>3. 状态定义</h3>
 <p><code>partition</code> 用三个指针描述当前区间的处理状态（<code>first</code>/<code>last</code> 是原 Java 的类静态字段，划分结果要带出函数）：</p>
-<table><thead><tr><th>变量</th><th>含义</th></tr></thead><tbody>
-<tr><td><code>first</code></td><td><code>&lt; x</code> 区域的下一个待填位置；初始为 <code>l</code></td></tr>
-<tr><td><code>last</code></td><td><code>&gt; x</code> 区域的守门位置（该位置及右边都已确定大于 x）；初始为 <code>r</code></td></tr>
-<tr><td><code>i</code></td><td>当前正在判定的元素下标；初始为 <code>l</code></td></tr>
-</tbody></table>
+<table><thead><tr><th>变量</th><th>含义</th></tr></thead><tbody><tr><td><code>first</code></td><td><code>&lt; x</code> 区域的下一个待填位置；初始为 <code>l</code></td></tr><tr><td><code>last</code></td><td><code>&gt; x</code> 区域的守门位置（该位置及右边都已确定大于 x）；初始为 <code>r</code></td></tr><tr><td><code>i</code></td><td>当前正在判定的元素下标；初始为 <code>l</code></td></tr></tbody></table>
 <p>不变式（循环每轮结束时都成立）：</p>
-<ul>
-<li><code>[l, first-1]</code> 全部 <code>&lt; x</code></li>
-<li><code>[first, i-1]</code> 全部 <code>== x</code></li>
-<li><code>[i, last]</code> 尚未判定</li>
-<li><code>[last+1, r]</code> 全部 <code>&gt; x</code></li>
-</ul>
+<ul><li><code>[l, first-1]</code> 全部 <code>&lt; x</code></li><li><code>[first, i-1]</code> 全部 <code>== x</code></li><li><code>[i, last]</code> 尚未判定</li><li><code>[last+1, r]</code> 全部 <code>&gt; x</code></li></ul>
 <p>循环在 <code>i &gt; last</code> 时结束，此时 <code>[first, last]</code> 就是全部等于 x 的元素，<code>first</code>/<code>last</code> 即最终边界。</p>
 <p><code>randomizedSelect</code> 的状态只有区间 <code>[l, r]</code> 和目标下标 <code>i</code>，用迭代而非递归维护——因为只走一侧，不需要递归栈，省掉 O(log n) 的空间（期望）甚至 O(n)（最坏）。</p>
 <h3>4. 转移</h3>
@@ -97,49 +82,16 @@ a{color:var(--acc)}
 else if (i &gt; last)   l = last + 1;    // 砍掉 [l, last]
 else                 ans = arr[i]; break;</code></pre>
 <h3>5. 复杂度</h3>
-<table><thead><tr><th>项</th><th>值</th><th>说明</th></tr></thead><tbody>
-<tr><td>时间（期望）</td><td>O(n)</td><td>每轮期望砍掉常数比例，等比级数求和</td></tr>
-<tr><td>时间（最坏）</td><td>O(n²)</td><td>每轮都抽到极值，概率极低</td></tr>
-<tr><td>空间</td><td>O(1) 额外</td><td>迭代写法，无递归栈；只用了 <code>first/last/i</code> 三个变量</td></tr>
-<tr><td>划分一趟</td><td>O(区间长度)</td><td>每个元素被判定常数次</td></tr>
-</tbody></table>
-<p>对比：排序 O(n log n)、堆 O(n log k)。随机选择在&quot;只要第 k 个、不要全序&quot;时是最优选择。</p>
+<table><thead><tr><th>项</th><th>值</th><th>说明</th></tr></thead><tbody><tr><td>时间（期望）</td><td>O(n)</td><td>每轮期望砍掉常数比例，等比级数求和</td></tr><tr><td>时间（最坏）</td><td>O(n²)</td><td>每轮都抽到极值，概率极低</td></tr><tr><td>空间</td><td>O(1) 额外</td><td>迭代写法，无递归栈；只用了 <code>first/last/i</code> 三个变量</td></tr><tr><td>划分一趟</td><td>O(区间长度)</td><td>每个元素被判定常数次</td></tr></tbody></table>
+<p>对比：排序 O(n log n)、堆 O(n log k)。随机选择在"只要第 k 个、不要全序"时是最优选择。</p>
 <h3>6. 易错点</h3>
-<ol>
-<li><strong><code>swap(arr, i, last--)</code> 后面写了 <code>i++</code></strong> —— 最经典的错，会漏判右侧换过来的元素。</li>
-<li><strong>下标换算搞反</strong>：第 k 大对应升序下标 <code>n - k</code>，不是 <code>k - 1</code>（那是第 k 小）。</li>
-<li><strong><code>=</code> 的分支必须存在</strong>：三路划分里 <code>== x</code> 只让 <code>i++</code>，不能和 <code>&lt;</code> 合并，否则重复元素会把中段撑爆、区间不收缩。</li>
-<li><strong><code>first</code>/<code>last</code> 用了全局临时变量却不重置</strong>：本实现每次 <code>partition</code> 开头都 <code>first = l; last = r;</code>，漏了就会读到上一轮的脏值。</li>
-<li><strong>随机范围写错</strong>：<code>l + rand() % (r - l + 1)</code>，长度是 <code>r-l+1</code> 不是 <code>r-l</code>；漏了 <code>+1</code> 永远取不到 <code>r</code>。</li>
-<li><strong>用 <code>-1</code> 之类哨兵</strong>：本题值域含负数甚至 <code>INT_MIN</code>，任何&quot;把边界设成 -1&quot;的写法都会炸，必须用真实区间边界 <code>l</code>/<code>r</code>。</li>
-</ol>
+<ol><li><strong><code>swap(arr, i, last--)</code> 后面写了 <code>i++</code></strong> —— 最经典的错，会漏判右侧换过来的元素。</li><li><strong>下标换算搞反</strong>：第 k 大对应升序下标 <code>n - k</code>，不是 <code>k - 1</code>（那是第 k 小）。</li><li><strong><code>=</code> 的分支必须存在</strong>：三路划分里 <code>== x</code> 只让 <code>i++</code>，不能和 <code>&lt;</code> 合并，否则重复元素会把中段撑爆、区间不收缩。</li><li><strong><code>first</code>/<code>last</code> 用了全局临时变量却不重置</strong>：本实现每次 <code>partition</code> 开头都 <code>first = l; last = r;</code>，漏了就会读到上一轮的脏值。</li><li><strong>随机范围写错</strong>：<code>l + rand() % (r - l + 1)</code>，长度是 <code>r-l+1</code> 不是 <code>r-l</code>；漏了 <code>+1</code> 永远取不到 <code>r</code>。</li><li><strong>用 <code>-1</code> 之类哨兵</strong>：本题值域含负数甚至 <code>INT_MIN</code>，任何"把边界设成 -1"的写法都会炸，必须用真实区间边界 <code>l</code>/<code>r</code>。</li></ol>
 <h3>7. C++ 移植要点</h3>
-<ul>
-<li><strong>静态字段</strong>：Java 的 <code>public static int first, last;</code> 在 C++17 用 <code>inline static int first = 0, last = 0;</code>，类内直接定义，不需要类外再写一遍。</li>
-<li><strong><code>Math.random()</code> → <code>mt19937</code></strong>：<code>(int)(Math.random() * (r - l + 1))</code> 对应 <code>rng() % (unsigned)(r - l + 1)</code>。注意先取模再参与加法，保证结果非负；模运算的微小偏差对本算法无影响（只要求各位置近似等概率）。</li>
-<li><strong>数组参数</strong>：Java 数组是引用语义，C++ 必须写 <code>vector&lt;int&gt;&amp;</code>，<code>partition</code>/<code>swap</code>/<code>randomizedSelect</code> 三处都要带 <code>&amp;</code>，否则划分结果传不回去。</li>
-<li><strong>成员函数名 <code>swap</code></strong>：类内 <code>swap</code> 与 <code>std::swap</code> 同名，但类作用域优先于命名空间，无歧义；保留原名是为了对齐 Java。</li>
-<li><strong>类内调用后定义的成员</strong>：<code>randomizedSelect</code> 里调用了写在后面的 <code>partition</code>，C++ 的 complete-class context 允许这样写，<strong>不要</strong>再加一遍前置声明（会报 cannot be overloaded）。</li>
-<li><strong>LeetCode 提交</strong>：把 <code>struct RandomizedSelect</code> 改名成 <code>Solution</code>，签名保持 <code>int findKthLargest(vector&lt;int&gt;&amp; nums, int k)</code>；<code>partition</code>/<code>swap</code> 作为 <code>Solution</code> 的静态成员一起提交即可（LeetCode 允许成员函数）。</li>
-<li><strong>main 的隔离</strong>：<code>#ifndef NO_MAIN</code> 包住 main，<code>tests.cpp</code> 里 <code>#define NO_MAIN</code> 后 include 本文件，避免多个 main 冲突。</li>
-</ul>
+<ul><li><strong>静态字段</strong>：Java 的 <code>public static int first, last;</code> 在 C++17 用 <code>inline static int first = 0, last = 0;</code>，类内直接定义，不需要类外再写一遍。</li><li><strong><code>Math.random()</code> → <code>mt19937</code></strong>：<code>(int)(Math.random() * (r - l + 1))</code> 对应 <code>rng() % (unsigned)(r - l + 1)</code>。注意先取模再参与加法，保证结果非负；模运算的微小偏差对本算法无影响（只要求各位置近似等概率）。</li><li><strong>数组参数</strong>：Java 数组是引用语义，C++ 必须写 <code>vector&lt;int&gt;&amp;</code>，<code>partition</code>/<code>swap</code>/<code>randomizedSelect</code> 三处都要带 <code>&amp;</code>，否则划分结果传不回去。</li><li><strong>成员函数名 <code>swap</code></strong>：类内 <code>swap</code> 与 <code>std::swap</code> 同名，但类作用域优先于命名空间，无歧义；保留原名是为了对齐 Java。</li><li><strong>类内调用后定义的成员</strong>：<code>randomizedSelect</code> 里调用了写在后面的 <code>partition</code>，C++ 的 complete-class context 允许这样写，<strong>不要</strong>再加一遍前置声明（会报 cannot be overloaded）。</li><li><strong>LeetCode 提交</strong>：把 <code>struct RandomizedSelect</code> 改名成 <code>Solution</code>，签名保持 <code>int findKthLargest(vector&lt;int&gt;&amp; nums, int k)</code>；<code>partition</code>/<code>swap</code> 作为 <code>Solution</code> 的静态成员一起提交即可（LeetCode 允许成员函数）。</li><li><strong>main 的隔离</strong>：<code>#ifndef NO_MAIN</code> 包住 main，<code>tests.cpp</code> 里 <code>#define NO_MAIN</code> 后 include 本文件，避免多个 main 冲突。</li></ul>
 <h3>8. 正确性验证</h3>
 <p><code>tests.cpp</code> 实际跑了这些检查（编译 <code>-Wall</code> 零 warning，运行输出 <code>all pass</code>）：</p>
-<ol>
-<li><strong>小数据暴力对拍</strong>：300 组随机用例，<code>n ∈ [1,30]</code>、值域 <code>[-50,50]</code>，对每个合法的 <code>k</code> 都与 <code>std::sort</code> 后取 <code>arr[n-k]</code> 的结果逐一比对。</li>
-<li><strong>重复元素极多</strong>：300 组，值只取 5 种（<code>[-2,2]</code>），<code>n ∈ [1,40]</code>，专门压荷兰国旗的 <code>==x</code> 分支和&quot;全同值&quot;退化。</li>
-<li><strong>全相同数组</strong>：<code>n = 5000</code> 全为 7，抽查多个 k；确认三路划分不会退化成 O(n²) 语义错误。</li>
-<li><strong>已排序 / 逆序数组</strong>：<code>n = 5000</code> 递增与递减，各抽查多个 k；这是固定基准快排的经典退化输入，用来验证随机化的鲁棒性。</li>
-<li><strong>极值</strong>：数组含 <code>INT_MIN</code>、<code>INT_MAX</code>、0、±1，所有 k 全测；确认比较和交换不溢出、不用 <code>-1</code> 哨兵。</li>
-<li><strong>大边界</strong>：<code>n = 100000</code>，随机值域 <code>±1e9</code>，抽查 <code>k = 1, 2, n/3, n/2, n-1, n</code>；另有全相同 <code>n=100000</code> 与递增 <code>n=100000</code>，用来确认大区间下不越界、不栈溢出（迭代实现）。</li>
-<li><strong>单元素</strong>：<code>n = 1, k = 1</code>。</li>
-</ol>
-<p>对拍的正确性依据：第 k 大与&quot;排序后 <code>arr[n-k]</code>&quot;是等价的定义，暴力解无歧义，因此只要随机化实现的输出与之一致即认为正确（随机算法用大量随机轮次覆盖不同的划分路径）。</p>
+<ol><li><strong>小数据暴力对拍</strong>：300 组随机用例，<code>n ∈ [1,30]</code>、值域 <code>[-50,50]</code>，对每个合法的 <code>k</code> 都与 <code>std::sort</code> 后取 <code>arr[n-k]</code> 的结果逐一比对。</li><li><strong>重复元素极多</strong>：300 组，值只取 5 种（<code>[-2,2]</code>），<code>n ∈ [1,40]</code>，专门压荷兰国旗的 <code>==x</code> 分支和"全同值"退化。</li><li><strong>全相同数组</strong>：<code>n = 5000</code> 全为 7，抽查多个 k；确认三路划分不会退化成 O(n²) 语义错误。</li><li><strong>已排序 / 逆序数组</strong>：<code>n = 5000</code> 递增与递减，各抽查多个 k；这是固定基准快排的经典退化输入，用来验证随机化的鲁棒性。</li><li><strong>极值</strong>：数组含 <code>INT_MIN</code>、<code>INT_MAX</code>、0、±1，所有 k 全测；确认比较和交换不溢出、不用 <code>-1</code> 哨兵。</li><li><strong>大边界</strong>：<code>n = 100000</code>，随机值域 <code>±1e9</code>，抽查 <code>k = 1, 2, n/3, n/2, n-1, n</code>；另有全相同 <code>n=100000</code> 与递增 <code>n=100000</code>，用来确认大区间下不越界、不栈溢出（迭代实现）。</li><li><strong>单元素</strong>：<code>n = 1, k = 1</code>。</li></ol>
+<p>对拍的正确性依据：第 k 大与"排序后 <code>arr[n-k]</code>"是等价的定义，暴力解无歧义，因此只要随机化实现的输出与之一致即认为正确（随机算法用大量随机轮次覆盖不同的划分路径）。</p>
 <h3>9. 本集小结</h3>
-<ul>
-<li>随机选择的骨架就是<strong>快排划分 + 只走一侧</strong>，<code>i &lt; first</code> 走左、<code>i &gt; last</code> 走右、落在中段即命中。</li>
-<li>期望 O(n) 的来源是<strong>每轮都随机基准</strong>，让每轮的秩均匀、期望砍掉常数比例；只随机一次是不够的。</li>
-<li>三路（荷兰国旗）划分让算法对<strong>大量重复元素</strong>免疫，这是它比两路快排划分更强的地方。</li>
-<li>迭代写法省掉递归栈，额外空间 O(1)。</li>
-<li>移植到 C++ 的坑集中在三处：静态字段要 <code>inline static</code>、数组要传引用、<code>swap(i, last--)</code> 后 <code>i</code> 绝不能自增。</li>
-</ul></div><nav style="margin-top:34px;padding-top:14px;border-top:1px solid var(--line)"><a href="../路线.html">← 学习路线</a> <a href="class023.html">← 上一集</a> <a href="class025.html">下一集 →</a></nav></div></body></html>
+<ul><li>随机选择的骨架就是<strong>快排划分 + 只走一侧</strong>，<code>i &lt; first</code> 走左、<code>i &gt; last</code> 走右、落在中段即命中。</li><li>期望 O(n) 的来源是<strong>每轮都随机基准</strong>，让每轮的秩均匀、期望砍掉常数比例；只随机一次是不够的。</li><li>三路（荷兰国旗）划分让算法对<strong>大量重复元素</strong>免疫，这是它比两路快排划分更强的地方。</li><li>迭代写法省掉递归栈，额外空间 O(1)。</li><li>移植到 C++ 的坑集中在三处：静态字段要 <code>inline static</code>、数组要传引用、<code>swap(i, last--)</code> 后 <code>i</code> 绝不能自增。</li></ul>
+</div></div></body></html>
