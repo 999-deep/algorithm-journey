@@ -1,377 +1,319 @@
 # 105【扩展】字符串哈希原理、代码、题目详解
 
+> 视频：[算法讲解105（B站 · 左程云）](https://www.bilibili.com/video/BV1hu4m1A7AF)
+
 > **适用范围**：B · 蓝桥 A 组省赛·国赛 / 研究生组 — 快速幂、逆元容斥、KMP、AC 自动机、Manacher、字符串哈希，蓝桥 A 组国赛和研究生组常见
 
-> 对应视频：左程云《算法通关》第 105 集（字符串哈希原理、代码、题目详解）
-> 原始 Java 源码：`src/class105/`（6 个文件）
-> 课件：`算法讲解105【扩展】字符串哈希原理、代码、题目详解.pptx`（10 页）
-> 前置：003（二进制与位运算）、041（同余原理）；本集的所有题都建立在「用一个 64 位整数代表一个字符串」这一件事上。
+**本集解决什么**：把「用一个 64 位整数代表一个字符串」这件事讲透，后面六题全是这条公式的应用。三条要背下来的式子：
 
-## 文件索引
+```cpp
+// 1) 整串哈希：从左往右，每次乘 base 再加当前字符值
+h[0] = v(s[0]);
+h[i] = h[i-1] * base + v(s[i]);
 
-| 题目 | 平台 / 题号 | C++ 文件 | 输入输出 |
-|---|---|---|---|
-| 题目 1：统计有多少个不同的字符串 | 洛谷 [P3370](https://www.luogu.com.cn/problem/P3370) | [Code01_DifferentStrings.cpp](../cpp/class105/Code01_DifferentStrings.cpp) | ACM：第一行 `n`，之后 `n` 行每行一个串，输出不同串个数 |
-| 题目 2：独特子串的数量 | 力扣 [2168](https://leetcode.cn/problems/unique-substrings-with-equal-digit-frequency/) | [Code02_NumberOfUniqueString.cpp](../cpp/class105/Code02_NumberOfUniqueString.cpp) | `equalDigitFrequency(s)` 返回计数；补了手测 main（读一个数字串） |
-| 题目 3：子串哈希替代 KMP（`strStr`） | 力扣 [28. 找出字符串中第一个匹配项的下标](https://leetcode.cn/problems/find-the-index-of-the-first-occurrence-in-a-string/) | [Code03_SubstringHash.cpp](../cpp/class105/Code03_SubstringHash.cpp) | `strStr(haystack, needle)` 返回下标或 -1；补了手测 main |
-| 题目 4：重复叠加字符串匹配 | 力扣 [686](https://leetcode.cn/problems/repeated-string-match/) | [Code04_RepeatedStringMatch.cpp](../cpp/class105/Code04_RepeatedStringMatch.cpp) | `repeatedStringMatch(a, b)` 返回最小次数或 -1；补了手测 main |
-| 题目 5：串联所有单词的子串 | 力扣 [30](https://leetcode.cn/problems/substring-with-concatenation-of-all-words/) | [Code05_ConcatenationAllWords.cpp](../cpp/class105/Code05_ConcatenationAllWords.cpp) | `findSubstring(s, words)` 返回所有起始下标；补了手测 main |
-| 题目 6：根据匹配定义求匹配子串数量（DNA） | 洛谷 [P3763](https://www.luogu.com.cn/problem/P3763) | [Code06_DNA.cpp](../cpp/class105/Code06_DNA.cpp) | ACM：第一行组数，之后每组两行 `s`、`p`，固定 `k = 3`，每组输出一行答案 |
-
-对拍与边界测试单独放在 [tests.cpp](../cpp/class105/tests.cpp)，用 `#define NO_MAIN` 把 6 个文件的 `main` 屏蔽掉后逐个 include。
-
-## 编译
-
-```bash
-# 单题
-g++ -std=c++17 -O2 -Wall Code06_DNA.cpp -o Code06
-# 全量对拍（6 题 + 独立暴力，跑完打印 all pass）
-g++ -std=c++17 -O2 -Wall tests.cpp -o tests && ./tests
+// 2) 前缀哈希与幂：pow[0] = 1，pow[i] = pow[i-1] * base
+// 3) 任意子串哈希（闭区间 s[l..r]）：O(1)
+hash(l, r) = h[r] - (l == 0 ? 0 : h[l-1] * pow[r-l+1]);
 ```
+
+为什么这能成立：`h[r]` 是 `s[0..r]` 的哈希，`h[l-1] * pow[r-l+1]` 恰好是把前缀 `s[0..l-1]` 右移到与 `s[l..r]` 对齐后的值，两者相减，高位部分全被消掉，剩下的正好是 `s[l..r]`。减法用 `unsigned long long` 做，**溢出回绕等价于模 2^64**，这是白拿的取模，不需要写 `%`。碰撞概率约 `比较次数² / 2^65`，实际比赛放心用。
+
+本集的接口不统一，要注意：`Code03`、`Code04`、`Code06` 的 `hash(l, r)` 是**闭区间**（上面这条式子），只有 `Code05` 写成了**左闭右开** `hash(l, r) = h[r-1] - h[l-1]*pow[r-l]`。抄公式前先看那一行函数签名，差一位就是整体错位。
+
+**先学什么**：PPT 第 1 页原话：「前置知识：讲解003 - 二进制基础；讲解041 - 同余原理」，对应 [003 二进制与位运算](../notes/class003.html)、[041 同余原理](../notes/class041.html)。同页列出本集四块内容：哈希函数特征、如何得到整个字符串的哈希值、如何快速得到任意子串的哈希值、字符串哈希实战题目。041 的同余运算律（加、乘、幂都能先取模）是「溢出即取模」的理论依据；003 的位运算会在 `base` 选值、`pow` 倍增时反复用到。哈希函数本身的四条性质（一定散、不可逆、抗碰撞、均匀）留到 106 集展开。
+
+## 题目目录
+
+- [统计有多少个不同的字符串（洛谷 P3370）](#p1)
+- [每个数字的频率都相同的不同子字符串数量（LeetCode 2168，Plus 会员题）](#p2)
+- [找出字符串中第一个匹配项的下标（LeetCode 28，哈希替代 KMP）](#p3)
+- [重复叠加字符串匹配（LeetCode 686）](#p4)
+- [串联所有单词的子串（LeetCode 30）](#p5)
+- [DNA（洛谷 P3763 [TJOI2017]）](#p6)
+
+**文件**
+
+| 文件 | 原题 | 模式 |
+| --- | --- | --- |
+| [Code01_DifferentStrings.cpp](../cpp/class105/Code01_DifferentStrings.cpp) | [洛谷 P3370](https://www.luogu.com.cn/problem/P3370) | ACM，`n` + n 行字符串 |
+| [Code02_NumberOfUniqueString.cpp](../cpp/class105/Code02_NumberOfUniqueString.cpp) | [LeetCode 2168](https://leetcode.cn/problems/unique-substrings-with-equal-digit-frequency/) | LeetCode 接口 `equalDigitFrequency` + 手测 main |
+| [Code03_SubstringHash.cpp](../cpp/class105/Code03_SubstringHash.cpp) | [LeetCode 28](https://leetcode.cn/problems/find-the-index-of-the-first-occurrence-in-a-string/) | LeetCode 接口 `strStr` + 手测 main |
+| [Code04_RepeatedStringMatch.cpp](../cpp/class105/Code04_RepeatedStringMatch.cpp) | [LeetCode 686](https://leetcode.cn/problems/repeated-string-match/) | LeetCode 接口 `repeatedStringMatch` + 手测 main |
+| [Code05_ConcatenationAllWords.cpp](../cpp/class105/Code05_ConcatenationAllWords.cpp) | [LeetCode 30](https://leetcode.cn/problems/substring-with-concatenation-of-all-words/) | LeetCode 接口 `findSubstring` + 手测 main |
+| [Code06_DNA.cpp](../cpp/class105/Code06_DNA.cpp) | [洛谷 P3763](https://www.luogu.com.cn/problem/P3763) | ACM，组数 + 每组 `s p`，固定 `k = 3` |
+| [tests.cpp](../cpp/class105/tests.cpp) | — | `#define NO_MAIN` 后 include 全部，六题各自对拍 |
 
 ---
 
-## 0. 哈希函数与字符串哈希（课件第 1~4 页）
+## 一、Code01：统计有多少个不同的字符串（洛谷 P3370）
 
-这一集是**工具专题**，6 道题本身不难，难的是先把「字符串 → 数字」这一步想透。课件的顺序是：先讲哈希函数该有什么性质，再讲字符串哈希怎么算一整个串，最后讲怎么 O(1) 拿任意子串。
+**关键观察**：题目只要「不同串的个数」，不需要字典树——把每个串压成一个 64 位整数，**排序后数相邻不同**即可。前提是哈希把不同串映射得够散：桶的个数是 2^64，n 只有 1e4，冲突概率可以忽略。
 
-### 0.1 哈希函数的用处与四条性质
+**关键一步**：字符值映射从 **1** 开始排（`0-9→1..10`、`A-Z→11..36`、`a-z→37..62`），然后递推求和、排序、扫一遍：
 
-课件的原话是：**把复杂样本变成数字，以后复杂样本之间的对比，就变成了数字之间的对比。**
-
-哈希函数的基本性质（课件逐条列出）：
-
-1. 输入参数的可能性是无限的，输出的值范围相对有限；
-2. 输入同样的样本一定得到同样的输出值，也就是哈希函数没有任何随机机制；
-3. 输入不同的样本也可能得到同样的输出值，此时叫**哈希碰撞**；
-4. 输入大量不同的样本，得到的大量输出值，会几乎均匀地分布在整个输出域上。
-
-课件特别强调**性质 4 是最重要的**：碰撞理论上无法避免，但好的哈希函数会让碰撞几率变得很低。性质 4 的直观理解是——不管输入有没有规律、彼此多么相似，一堆不同输入得到的输出，从分布上看「熵最大」。
-
-对做题的人来说，性质 2 保证了「同串同哈希」，于是可以拿哈希值当字符串的身份证去排序、去重、进哈希表；性质 3 就是本集所有代码头顶悬着的那把刀，后面每题都要单独交代。
-
-### 0.2 整个字符串的哈希值怎么算
-
-课件给的路线是三步：
-
-1. **理解 long 类型自然溢出**：计算加、减、乘时，自然溢出后的状态等同于对 2 的 64 次方取模的值状态；
-2. 把字符串转化成 **base 进制**的数字，并让它自然溢出；
-3. base 可以选择一些质数，比如 `433`、`499`、`599`、`1000000007`，也可以选已经被证实很好用的值 `31`、`131`、`1313`、`13131`、`131313`……
-
-**建议选质数，不要选经典值**，因为经典值会被出题人刻意构造碰撞。
-
-还有两个细节课件点了名：
-
-- 转化时**让每一位的值从 1 开始，不从 0 开始**，这样就得到一个 long 类型的数字代表字符串；
-- 用数字的比较替代字符串的比较，可以大大减少复杂度。
-
-为什么必须从 1 开始？如果 `a` 映射成 0，那么 `"a"`、`"aa"`、`"aaa"` 的哈希全是 0（前导 0 在进制表示里不占位），直接撞死。本集代码里统一是 `字符 - 'a' + 1`（题目 1 因为字母表有 62 个字符，改用了分段映射，见下文）。
-
-课件对碰撞的态度很实在：字符串哈希理论上会碰撞导致出错，但现实中的算法考察样本量太小，出错概率非常低；即便出错，也可以换一个 base 再去赌，一定能赌赢。「是玄学，但是好用，堪称赌狗的胜利。」
-
-### 0.3 子串哈希：本集的核心公式
-
-课件第 4 页给出的四步：
-
-1. 选择一个质数做进制数 `base`；
-2. 得到 `base` 的各种次方在自然溢出下的结果，用 `pow` 数组记录；
-3. 得到每个位置的 `hash[i]`，`hash[i] = hash[i-1] * base + s[i] - 'a' + 1`；
-4. 子串 `s[l...r]` 的哈希值 `= hash[r] - hash[l-1] * base 的 (r-l+1) 次方`。
-
-第 4 步的推导，原 Java 在 `Code03_SubstringHash` 里用 `"c a b e f"` 完整写了一遍（这份推导原样保留在 cpp 注释里），这里复述它的顺序：
-
-```
-" c a b e f "
-  0 1 2 3 4
-hash[0] = 3 * base的0次方
-hash[1] = 3 * base的1次方 + 1 * base的0次方
-hash[2] = 3 * base的2次方 + 1 * base的1次方 + 2 * base的0次方
-hash[3] = 3 * base的3次方 + 1 * base的2次方 + 2 * base的1次方 + 5 * base的0次方
-hash[4] = 3 * base的4次方 + ... + 6 * base的0次方
+```cpp
+for (int j = 0; j < m; j++) {
+    ans = ans * base + v(c[j]);
+}
 ```
 
-想算子串 `"be"` 的哈希（`2 * base^1 + 5 * base^0`）：把 `hash[3]` 减去 `hash[1] * base^2`（2 就是子串长度），前两项刚好被削掉，剩下的正是 `"be"`。
+```cpp
+sort(nums, nums + n);
+int ans = 1;
+for (int i = 1; i < n; i++) {
+    if (nums[i] != nums[i - 1]) ans++;
+}
+```
 
-所以 `hash(l, r) = hash[r] - hash[l-1] * pow[r-l+1]`，`l = 0` 时没有要减的前缀。这一条把「子串比较」的代价从 O(长度) 压到 O(1)，是本集后面所有题的地基：**字符串哈希能替代 KMP，也能替代 Manacher（但回文半径数组是 O(n log n)，不如 Manacher 的 O(n)），很多较难的算法都能被它替代，原因就是子串对比变成了 O(1)。**
+**边界与易错**：
 
-> 关于自然溢出：Java 的 `long` 溢出是语言规定好的「按 2^64 取模」，可以放心依赖；C++ 的有符号整数溢出是未定义行为（UB），必须换成 `unsigned long long` 才有同样的回绕语义。这条是本集移植的第一号坑，见「C++ 移植要点」。
+- **字符值不能从 0 开始**。若 `'a'` 映射成 0，则 `h("a") = 0`、`h("aa") = 0*base+0 = 0`，两个不同串撞成一个——这是字符串哈希最经典的低级错。
+- 三组字符的映射区间不能重叠，否则 `"1"` 和某个字母会撞。
+- `base` 取 499 这类「大于字符种类数、且和 2^64 无明显结构关系」的值；取 2 的幂（如 256）会让高位信息在模 2^64 下直接丢失。
+- `cnt()` 里 `ans = 1` 的初值假设 `n ≥ 1`；`n = 0` 时它返回 1。这是照抄原 Java 的行为，题目保证 `n ≥ 1`，没改。
+- 排序用 `unsigned long long` 数组，不要用 `long long`（负数排序顺序不影响正确性，但比较语义容易看懵）。
+
+**自测**：洛谷样例 `5 / abc / aaaa / abc / abcc / 12345` → `4`（本次已运行；5 个串里 `abc` 出现两次，故不同串 4 个）。
+
+**复杂度**：`O(总字符数 + n log n)` 时间、`O(n)` 空间（只存 n 个 64 位哈希）。
 
 ---
 
-## 1. 题目 1：统计有多少个不同的字符串（洛谷 P3370）
+## 二、Code02：每个数字的频率都相同的不同子串数量（LeetCode 2168）
 
-**题意**：给 `n` 个字符串（只含数字、大写、小写字母），问其中有多少个互不相同的串。数据范围：`1 ≤ n ≤ 10000`，每个串长度不超过 `1500`。
+**关键观察**：判定「子串里每个出现的数字频率都相同」不需要比较 10 个计数，只要维护三个量——`maxCnt`（最大频率）、`maxCntKinds`（频率等于 `maxCnt` 的数字种数）、`allKinds`（出现过的数字种数）。判定条件就是 `maxCntKinds == allKinds`：所有出现过的数字都达到了最大频率。
 
-**思路推导**：最直白的做法是把 `n` 个串塞进 `set<string>`，但每个串最长 1500，插入比较的代价是 O(长度)，最坏 10000 × 1500 × log 10000，常数很难看。课上要的是把「串」压成「一个 64 位整数」：先把每个串按 499 进制转成一个数，再对这 `n` 个数排序，相同的数挨在一起，数一遍有多少段就行。
+**关键一步**：枚举左端点，右端点边走边**递推**算哈希（不用重算子串），命中就把哈希塞进 `set` 去重：
 
-**状态定义**：`nums[i]` 是第 `i` 个字符串的哈希值（`unsigned long long`，自然溢出等价于 mod 2^64）；`n` 是串的个数。
-
-**转移**：`value(s)` 从左往右滚动：
-
+```cpp
+for (int i = 0; i < n; i++) {
+    memset(cnt, 0, sizeof cnt);
+    int maxCnt = 0, maxCntKinds = 0, allKinds = 0;
+    unsigned long long hashCode = 0;
+    for (int j = i; j < n; j++) {
+        int curVal = s[j] - '0';
+        hashCode = hashCode * base + (curVal + 1);   // +1：给「空」留出 0
+        // 维护 cnt / maxCnt / maxCntKinds / allKinds ...
+        if (maxCntKinds == allKinds) {
+            set.insert(hashCode);
+        }
+    }
+}
 ```
-ans = v(s[0])
-ans = ans * base + v(s[i])   (i = 1..len-1)
-```
 
-**字符映射**：这题字母表有 62 个字符，原版用分段映射，注释写得很清楚，逐条保留：
+**边界与易错**：
 
-```
-'0' -> 1 ... '9' -> 10
-'A' -> 11 ... 'Z' -> 36
-'a' -> 37 ... 'z' -> 62
-```
+- 字符值同样要 `+1`，理由和题 1 一样：`"0"` 和 `"00"` 在 0 映射下会撞。
+- 答案是**不同**子串的个数，所以用 `set` 存哈希去重；换成累加计数会把重复子串算多次。
+- `cnt` 每换一个左端点必须清零（`memset`），否则频率是上一轮的残留。
+- 两个循环变量都从 0 起，`i` 换轮时 `hashCode` 也要重置为 0，不能沿用。
+- 复杂度是 `O(n²)`，力扣这题 `n` 很小；别把这个写法拿去打 `n = 1e5`。
 
-映射到 1~62 全部非 0，避开了 0.2 节说的前导 0 问题。
+**自测**：`1212` → `5`（本次已运行，与官方样例一致）。手验：合法子串只有 `"1"`、`"2"`、`"12"`、`"21"`、`"1212"` 这 5 个不同串；`"121"`、`"212"` 否决，因为 1 出现 2 次、2 只出现 1 次。
 
-**统计**：`sort(nums, nums + n)` 之后，`ans` 从 1 开始，遇到 `nums[i] != nums[i-1]` 就加一。
-
-**复杂度**：时间 O(总字符数 + n log n)，空间 O(n)。总字符数最坏 1.5×10^7。
-
-**易错点**：
-- 映射不能从 0 开始，`'0'` 必须映射成 1；
-- 必须用无符号 64 位，见移植要点；
-- 原版 `cnt()` 在 `n = 0` 时会返回 1（`ans` 初值就是 1），题目保证 `n ≥ 1`，这里保持原样不改，属于「沿用原版语义」而不是 bug；
-- 理论上 10000 个串、62^1500 的空间被压到 2^64，存在碰撞可能；课上接受这个风险，真挂了换 base。
+**复杂度**：`O(n²)` 时间（每个左端点扫到底）、`O(n²)` 空间（`set` 最坏存 `n²` 个哈希）。
 
 ---
 
-## 2. 题目 2：独特子串的数量（力扣 2168）
+## 三、Code03：找出字符串中第一个匹配项的下标（LeetCode 28）
 
-**题意**：给一个只由数字组成的串 `s`，统计有多少个**不同**的子串，满足「子串里每个出现过的数字，出现次数都相同」。
+**关键观察**：有了子串哈希，`strStr` 就退化成「长度固定为 m 的窗口逐个比哈希」，`O(n + m)`，而且代码比 KMP 短一半。哈希能替代 KMP 的根本原因：KMP 花大力气算 `next`，就是为了避免重复比较字符；哈希直接把「比较 m 个字符」压成「比较 1 个整数」。
 
-**思路推导**：这题的关键不是哈希，而是「怎么在右端点往右扩的时候，O(1) 判断当前窗口是否合法」，哈希只负责最后去重。
+**关键一步**：先算模式的整串哈希，再滚窗口比：
 
-枚举左端点 `i`，右端点 `j` 从 `i` 一路往右扩，扩的过程中维护：
-
-- `cnt[0..9]`：当前窗口内每个数字出现的次数；
-- `allKinds`：窗口内出现过的数字种类数（某数字第一次出现时 +1）；
-- `maxCnt`：当前窗口内的最大频次；
-- `maxCntKinds`：频次**恰好等于** `maxCnt` 的数字种类数。
-
-**状态定义**：上面四个量 + 窗口哈希 `hashCode`。
-
-**转移**（每加入一个数字 `curVal`）：
-
-```
-hashCode = hashCode * base + curVal + 1
-cnt[curVal]++
-if cnt[curVal] == 1: allKinds++
-if cnt[curVal] > maxCnt: maxCnt = cnt[curVal]; maxCntKinds = 1
-else if cnt[curVal] == maxCnt: maxCntKinds++
+```cpp
+unsigned long long h2 = 0;
+for (char c : s2) h2 = h2 * base + (c - 'a' + 1);
+for (int i = 0; i + m <= n; i++) {
+    if (hash(i, i + m - 1) == h2) return i;
+}
+return -1;
 ```
 
-最后一句判断是本题的灵魂：`maxCntKinds == allKinds` 当且仅当「所有出现过的数字频次都等于最大值」，也就是频次全相同。原因很直接——`maxCntKinds ≤ allKinds` 恒成立，取等意味着没有任何一个种类掉在最大值下面。
+**边界与易错**：
 
-合法时把 `hashCode` 丢进 `unordered_set`，最后集合大小就是答案。注意这里**不需要前缀哈希**：子串是一个字符一个字符扩出来的，`hashCode` 天然就是「当前这个子串」的哈希，滚动更新即可。
+- **成员变量与成员函数不能同名**：Java 里可以同时有 `long[] hash` 和 `int hash(int,int)`，C++ 不行。本实现把数组改名 `hashv`，函数 `hash(int,int)` 保留原名——这是移植时唯一必须动的地方。
+- 减法必须用 `unsigned long long`：`h[r-1] - h[l-1]*pow[...]` 在 `unsigned` 下自然回绕成正确的模值；换成 `long long` 会得到负数，比较永远不等。
+- `needle` 为空返回 0；`needle` 比 `haystack` 长时循环一次都不进，返回 -1，不用特判。
+- `pow` 要预计算到 `n` 以上（本实现一次算到 `MAXN`），不要在窗口循环里现乘。
+- 本文件的 `hash(l, r)` 是**闭区间** `s[l..r]`，窗口右端写 `i + m - 1`；同一集的 `Code05` 却用**左闭右开**。两套接口并存，抄之前先看函数签名。
 
-**复杂度**：时间 O(n^2)（枚举所有子串），空间 O(n^2) 最坏（不同子串个数）。这题的数据量在 10^3 量级，O(n^2) 足够（原版就是按这个量级写的，没有再优化）。
+**自测**：`sadbutsad sad` → `0`（本次已运行，官方样例）。tests 里另验了「模式串更长 → -1」「完全相等 → 0」「n=100000 全 a 末尾命中 99900」等。
 
-**易错点**：
-- `maxCntKinds` 在「最大值被刷新」时必须重置成 1，不能累加；
-- 每位映射是 `curVal + 1`（`0` → 1，…，`9` → 10），同样不能从 0 开始；
-- 去重靠哈希，所以理论上不同子串可能撞成同一个数，这是本集统一接受的赌；
-- 题目给的 `s` 只含数字，`cnt` 开 10 就够，不要开 26。
+**复杂度**：`O(n + m)` 时间、`O(n)` 空间（`hashv` 与 `pow`）。
 
 ---
 
-## 3. 题目 3：子串哈希替代 KMP（力扣 28）
+## 四、Code04：重复叠加字符串匹配（LeetCode 686）
 
-**题意**：实现 `strStr(haystack, needle)`，返回 `needle` 在 `haystack` 中第一次出现的下标，找不到返回 -1。
+**关键观察**：设 `a` 长 `n`、`b` 长 `m`，令 `k = ceil(m/n)`。只需拼 `k+1` 份 `a`：任何能出现的 `b`，起点一定落在前 `k` 份的范围内（再往右就是同一套循环节，重复了），而 `b` 可能从第 `k` 份尾部跨进第 `k+1` 份，所以要多拼一份兜住跨界的尾巴。
 
-**思路推导**：KMP 要维护 `next` 数组、要在失配时回跳，写起来容易错。用字符串哈希就三步：先把 `haystack` 的前缀哈希建好；把 `needle` 整个算成一个数 `h2`；然后用一个长度固定为 `m` 的窗口在 `haystack` 上滑，每次 O(1) 取窗口哈希和 `h2` 比，第一个相等的窗口左端点就是答案。
+**关键一步**：拼一次、算一次哈希、扫一遍窗口，靠命中位置判断该报 `k` 还是 `k+1`：
 
-课上还顺带对比了 Manacher：字符串哈希同样能替代 Manacher 求回文，但生成回文半径数组是 O(n log n)，不如 Manacher 的 O(n)，所以回文类问题仍用 Manacher。
-
-**状态定义**：
-- `pow[i] = base^i`（自然溢出下）；
-- `hashv[i]` = 前缀 `s[0..i]` 的哈希；
-- `h2` = 模式串整体的哈希。
-
-**转移**：
-
-```
-hashv[0] = s[0] - 'a' + 1
-hashv[i] = hashv[i-1] * base + s[i] - 'a' + 1
-
-hash(l, r) = hashv[r] - (l > 0 ? hashv[l-1] * pow[r-l+1] : 0)
+```cpp
+int k = (m + n - 1) / n;            // ceil(m / n)
+// 把 k+1 份 a 拼进静态 buffer，总长 len = (k+1) * n
+for (int i = 0; i + m <= len; i++) {
+    if (hash(i, i + m - 1) == h2) {
+        return i < n * k ? k : k + 1;
+    }
+}
+return -1;
 ```
 
-**复杂度**：建表 O(n)，匹配 O(n-m+1)，总计 O(n + m)；空间 O(n)。
+`i < n*k`：起点还在「前 k 份」的范围内，k 份就够；否则必须再补一份。
 
-**易错点**：
-- `pow` 在原版里只算到 `n-1`（`for (i = 1; i < n; i++)`）。这是够用的：`l ≥ 1` 时 `r ≤ n-1`，所以 `r-l+1 ≤ n-1`；`l = 0` 时压根不乘 `pow`。移植时不要「顺手」改成 `i <= n`，虽然结果一样，但会和原版不一致；
-- `hash(l, r)` 里 `l == 0` 必须特判，否则 `hashv[-1]` 越界；
-- 原版没有处理 `haystack` 为空的情况（`build` 里会读 `s[0]`），力扣保证两个串都非空，这里保持原样；
-- 类里数组不能叫 `hash`（和成员函数同名），C++ 侧改成了 `hashv`，见移植要点。
+**边界与易错**：
+
+- **必须拼 `k+1` 份**，只拼 `k` 份是本题最常见的错——`a = "abcd"`、`b = "cdabcdab"` 时 `b` 正是跨在边界上的。
+- `m <= n` 且 `b` 是 `a` 的子串时应返回 1：上式 `k = 1`，命中位置 `i < n` 成立，自然得 1，不用特判。
+- `MAXN = 30001` 是这个题的量级（`a`、`b` ≤ 1e4）；换成更大的输入要同步改 `MAXN`。
+- `k+1` 份拼完后 `len` 可能超过 `MAXN`，越界是静默的灾难，改表时要一起算。
+
+**自测**：`abcd cdabcdab` → `3`（本次已运行，官方样例）；`abc abc` → `1`；`a 10个a` → `10`。
+
+**复杂度**：`O(n + m)` 时间（拼接 + 一次窗口扫描）、`O(n·k + m)` 空间（拼出来的 buffer）。
 
 ---
 
-## 4. 题目 4：重复叠加字符串匹配（力扣 686）
+## 五、Code05：串联所有单词的子串（LeetCode 30）
 
-**题意**：给 `a`、`b`，求最小的 `k`，使 `b` 是 `a` 重复 `k` 次后的子串；不存在返回 -1。`"abc"` 叠加 0 次是 `""`，1 次是 `"abc"`，2 次是 `"abcabc"`。
+**关键观察**：所有单词等长 `L`，所以任何串联子串的起点必然落在「模 `L` 同余」的某一类里——一共只有 `L` 类。对每一类，把 `s` 按 `L` 切成词块，问题立刻退化成「**定长数组上找长度 wordNum 的连续段，其多重集恰好等于 words**」，标准滑动窗口 + 词频表。
 
-**思路推导**：直觉上「叠到比 `b` 长就够了」，但 `b` 的起点可以偏移，所以要留一份余量。设 `n = |a|`、`m = |b|`，令 `k = ceil(m / n)`，则 `k` 份 `a` 的长度已经 ≥ `m`，再叠一份就一定能覆盖所有可能的起点。所以**只需要把 `a` 叠 `k+1` 份**，在这条长串上找 `b`。
+**关键一步**：不要每次滑动都去比两个 map（那是 `O(词数)` 的），而是维护一个「欠账数」`debt`：
 
-找的过程直接复用题目 3 的窗口哈希。找到窗口 `[l, r]` 后怎么定次数？窗口完全落在前 `k` 份（`r < n*k`）里，说明 `k` 份就够，返回 `k`；否则说明必须借到第 `k+1` 份，返回 `k+1`。
+```cpp
+// 窗口进一个词 v
+window[v]++;
+if (window[v] <= map[v]) debt--;
+// 窗口出一个词 v
+window[v]--;
+if (window[v] < map[v]) debt++;
+// debt == 0 时，窗口里的多重集正好等于 words
+```
 
-**状态定义**：`s` 是叠好的长串（`char[MAXN]`），`len` 是它的长度，`pow` / `hashv` 是它的前缀哈希，`h2` 是 `b` 的哈希。
+`debt` 的初值是 `wordNum`（全欠）；每进一个「还没被满足的词」就抵掉一笔账，每出一个「本来已经被满足的词」就重新欠一笔。`debt == 0` 即命中。
 
-**转移**：与题目 3 完全相同，只是窗口扫的是长串。
+**边界与易错**：
 
-**复杂度**：`len = (k+1)·n`。因为 `k = ceil(m/n)`，有 `(k+1)·n < m + 2n ≤ 2×10^4`（`a`、`b` 都 ≤ 10^4），所以建表 + 扫描是 O(m + n)，空间 O(m + n)。
+- 两个不等号方向相反：**进**词判 `<=`，**出**词判 `<`。写反就是把「恰好满足」当成「超额」或者反过来，答案会多算/漏算。
+- 每个同余类跑完必须 `window.clear()`，否则上一类的词频污染下一类。
+- 外层循环条件 `init + allLen <= n`：剩余长度不足一个串联串时直接跳过，省掉大量无用类。
+- 空 `s`、空 `words` 都直接返回空数组。
+- `hash(l, r)` 是左闭右开，窗口 `l..r` 的边界靠 `r = l + wordLen` 推进，别写成闭区间。
 
-**易错点**：
-- 必须叠 `k+1` 份而不是 `k` 份，`"abc"` 找 `"cabcab"` 就是例子：2 份 `"abcabc"` 里没有，3 份才有；
-- 返回值的判定是 `r < n * k`，注意 `r` 是窗口右端点（不是长度），别写成 `l < n*k`；
-- 原版 `s1`、`s2` 是 `toCharArray()` 出来的，C++ 直接用 `const char*` 指到 `string` 上即可（`c_str()` 生命周期由参数 `const string&` 保证）；
-- 用 `char s[MAXN]` 静态数组当拼接缓冲区，`MAXN = 30001`，刚好够 `2×10^4` 出头。
+**自测**：`barfoothefoobarman` + `["foo","bar"]` → `0 9`（本次已运行，官方样例）。tests 里另验了重复单词、n=10000 的两组、以及 400 组随机与「逐段 map 计数」的暴力对拍。
+
+**复杂度**：外层 `L` 类、每类 `O(n/L)`，合计 `O(n)`；建词频表 `O(wordNum·L)`。作者注释称整体 `O(n + m)`，**与单词个数、单词长度无关**——这就是「按同余分组」带来的收益。
 
 ---
 
-## 5. 题目 5：串联所有单词的子串（力扣 30）
+## 六、Code06：DNA（洛谷 P3763 [TJOI2017]）
 
-**题意**：给 `s` 和单词数组 `words`（所有单词等长），`s` 的「串联子串」是指包含 `words` 全部单词、按某个顺序首尾相接形成的子串。返回所有串联子串的起始下标。
+**关键观察**：允许最多 `k` 个位置不同，而 `k ≤ 3` 极小。于是可以贪心：每次用哈希**二分出当前能匹配的最长相同前缀**，整段跳过，然后容忍一个失配、指针一起 `+1`，重复到失配数超过 `k` 为止。跳过的段越长，比较次数越少。
 
-例：`words = {"ab","cd","ef"}`，则 `"abcdef"`、`"abefcd"`、`"cdabef"`、`"cdefab"`、`"efabcd"`、`"efcdab"` 都是串联子串，`"acdbef"` 不是。
+**关键一步**：二分最长公共前缀 + 失配计数：
 
-**思路推导**：朴素做法是枚举起点、切段、比多重集，O(n · wordNum · wordLen)。课上给的解法号称**时间 O(n + m)**（`m` 是 `words` 所有单词总长），「与单词个数、单词长度无关」，靠的是两件事：**同余分组** + **字符串哈希**。
-
-先说分组。设单词长 `wordLen`，总长 `allLen = wordLen × wordNum`。如果起点是 `init`，那么切出来的每一段是 `[init, init+wordLen)`、`[init+wordLen, init+2·wordLen)`……所有段的左端点模 `wordLen` 都等于 `init`。所以把起点按 `init % wordLen` 分成 `wordLen` 组：**同一组内的所有起点，它们切出的段边界是同一套网格**，于是「窗口整体右移一个单词」就等价于「左边掉一个段、右边进一个段」，可以 O(1) 维护，不用重新切段。
-
-再说哈希。每个段的边界都是网格点，`hash(l, r)` 是 O(1) 的，所以「掉一个段」「进一个段」都是 O(1)。词频表用哈希值当 key，于是每个组只需要线性扫一遍。
-
-**状态定义**：
-- `map`：`words` 的词频表，key 是单词哈希，value 是次数；
-- `window`：当前窗口（恰好 `wordNum` 个段）的词频表；
-- `debt`：还欠多少个单词没被满足。初值 `wordNum`，每进一个段如果它的次数 `≤ map` 里的次数就 `debt--`（说明这个段补上了一个缺口），每出一个段如果出完之后次数 `< map` 里的次数就 `debt++`（说明刚才那个段是有效供给，现在缺了）。
-
-`debt == 0` 就是窗口恰好是 `words` 的一个排列。
-
-**转移**：
-
-```
-# 每组 init：
-debt = wordNum
-# 建窗：窗口 = [init, init+allLen)
-for part in 0..wordNum-1:
-    cur = hash(l, r); window[cur]++
-    if window[cur] <= map[cur]: debt--
-if debt == 0: ans.add(init)
-# 滑窗：每次左掉一段、右进一段
-for (l1,r1,l2,r2) 同步右移一个 wordLen，直到 r2 > n:
-    out = hash(l1, r1); in = hash(l2, r2)
-    window[out]--; if window[out] < map[out]: debt++
-    window[in]++;  if window[in]  <= map[in]: debt--
-    if debt == 0: ans.add(r1)
-window.clear()
+```cpp
+int len = 0, low = 0, high = r1 - l1 + 1;
+while (low <= high) {
+    int mid = (low + high) / 2;
+    if (same(l1, l2, mid)) { len = mid; low = mid + 1; }
+    else high = mid - 1;
+}
+if (l1 + len <= r1) diff++;   // 还剩下字符没比完 → 这里算一个失配
+l1 += len + 1;
+l2 += len + 1;
 ```
 
-**复杂度**：`words` 建表 O(m)；每个组线性扫一遍，`wordLen` 个组总共扫过 O(n) 个位置；每次操作 O(1)（哈希表均摊）。总计 **O(n + m)**，空间 O(m + 不同段数)。
+`same(l1, l2, len)` 就是 `hash(hashs, l1, l1+len-1) == hash(hashp, l2, l2+len-1)`，一次整数比较。
 
-**易错点**：
-- 外层循环条件是 `init < wordLen && init + allLen <= n`，两个条件缺一不可；
-- `ans.add(r1)`：滑动窗口命中时，窗口左端点是 `r1`（因为 `r1` 一开始是 `init + wordLen`，正好是滑动后窗口的起点），不要写成 `init`；
-- 每组结束必须 `window.clear()`，否则上一组的计数会污染下一组；
-- `out` 减完之后可能变成 0，留在表里没关系，但 `getOrDefault` 的语义要写对（C++ 里不能用 `map[k]` 去「读」，那会插一个 0 进去；本集加了一个小函数 `getOrDefault` 专门做只读查询）；
-- 单词长度都相同是题目保证的，代码直接取 `words[0].size()`；
-- 理论上不同单词的哈希可能相同，一旦相同会把两个词当成一个，跟本集其他题一个性质的赌。
+**边界与易错**：
+
+- `l1 + len <= r1` 不能省：整段都相同时（`len` 等于剩余长度）不加 `diff`，否则会把「完全匹配」误判成「多一个失配」。
+- `+ (len + 1)` 跳过的是「len 个相同字符 + 1 个被容忍的失配」；整段相同时会越界，靠 `l1 <= r1` 退出，别自己加额外判断。
+- 每组数据都要重建 `hashs`、`hashp`（本实现每次 `build`），跨组残留会直接错。
+- `hash` 用 `c - 'a' + 1`，只支持小写字母；DNA 只有 ACGT，落在这个范围内没问题。
+- 复杂度 `O(n·k·log m)`，`n = 1e5`、`k = 3` 时约 7e6 次比较，够快；把 `k` 加大到 `n` 量级就会退化。
+
+**自测**：本次输入两组 `ATCGATACGA/ATCG`、`ATCGATACGA/ATCA`，输出 `4` 和 `6`（本次已运行）。这两组是我自己的构造，**不是**洛谷官方样例；tests 里另有 400 组随机与逐字符暴力对拍，以及 `p` 比 `s` 长应得 0。
+
+**复杂度**：`O(n · k · log m)` 时间、`O(n + m)` 空间。
 
 ---
 
-## 6. 题目 6：根据匹配定义求匹配子串的数量（洛谷 P3763 DNA）
+## Java 与 C++ 的差异（只列会影响写错的）
 
-**题意**：给长 `n` 的源串 `s`、长 `m` 的模式串 `p`，以及 `k = 3`。若两个等长串最多有 `k` 个位置字符不同就称为匹配，问 `s` 有多少个长度为 `m` 的子串与 `p` 匹配。`s`、`p` 只含 `A/C/G/T`。
-
-**思路推导**：朴素的逐字符比较是 O(n·m)，`10^5 × 10^5` 直接爆。这里用哈希做**「跳跃式」比较**：从当前对齐位置开始，二分出「最长的一段完全相同的长度 `len`」，然后一次性跳过这 `len` 个字符，再跳过一个必然不同的字符，`diff++`，继续。因为最多允许 `k` 个不同，所以最多跳 `k+1` 次就结束。
-
-二分为什么成立？「前 `len` 个字符是否完全相同」这个谓词对 `len` 是**单调**的：如果前 `len` 个相同，那前 `len-1` 个必然也相同；反之如果前 `len` 个不同，更长的也不会相同。所以可以二分最长公共前缀（LCP）。
-
-**状态定义**：`hashs[i]` 是 `s[0..i]` 的哈希，`hashp[i]` 是 `p[0..i]` 的哈希，`pow[i] = base^i`；`check(l1, r1, k)` 判断 `s[l1..r1]` 与 `p[0..m-1]` 的不同位置数是否 ≤ `k`。
-
-**转移**（`check` 内）：
-
-```
-diff = 0; l2 = 0
-while l1 <= r1 && diff <= k:
-    # 二分最长相同前缀 len ∈ [0, r1-l1+1]
-    l = 1; r = r1 - l1 + 1; len = 0
-    while l <= r:
-        mid = (l + r) / 2
-        if same(l1, l2, mid): len = mid; l = mid + 1
-        else: r = mid - 1
-    if l1 + len <= r1: diff++      # len 之后那个位置一定不同
-    l1 += len + 1; l2 += len + 1
-return diff <= k
-```
-
-`same(l1, l2, len)` 就是 `hash(hashs, l1, l1+len-1) == hash(hashp, l2, l2+len-1)`。
-
-外层对每个起点 `i ∈ [0, n-m]` 调一次 `check`。
-
-**复杂度**：每个起点最多 `k+1` 次二分，每次二分 O(log m)，所以 O(n · k · log m)。`k = 3`、`n = 10^5`、`m = 10^5` 时约 5×10^6 次哈希查询，很快。
-
-**易错点**：
-- `while (l1 <= r1 && diff <= k)`：注意是 `<= k`，多一个不同就退出（最后统一 `return diff <= k`）；
-- 二分上界是 `r1 - l1 + 1`（剩余长度），不是 `m`；
-- `len = 0` 时也要 `l1 += 1`（`len + 1`），否则死循环；
-- `same` 里两段长度必须相等，`hash` 的 `l..r` 是闭区间；
-- `pow` 在原版 `build` 里每次都从 1 算到 `MAXN-1`，是 O(MAXN) 的固定开销，多组数据时没关系（组数很小），但如果要极致优化可以只在第一次算；
-- `p` 比 `s` 长时直接返回 0（原版有这个判断，保留）。
+| 点 | Java 写法 | C++ 写法 | 写错的后果 |
+| --- | --- | --- | --- |
+| 溢出取模 | `long` 溢出回绕**有定义**，直接当模 2^64 用 | 有符号溢出是 UB，必须换 `unsigned long long` | `-O2` 下优化器可能删掉或算错减法 |
+| 同名成员 | `long[] hash` 与 `int hash(int,int)` 可以共存 | 成员变量与成员函数不能同名 | 编译不过，得把数组改 `hashv` |
+| 字符取值 | `s.charAt(i)` | `s[i]` | 无 |
+| 词频表 | `HashMap<Long,Integer>`，`getOrDefault` 现成 | `unordered_map<ull,int>` + 自写 `getOrDefault` | 直接用 `mp[v]` 读会插入 0、污染 `size()` |
+| 数组位置 | `new int[MAXN]` 在堆上 | 静态/全局数组进 BSS | 在函数里开 `int[1e5]` 反复调用会爆栈 |
+| 数组清零 | `new` 天然清零 | 静态数组只清一次 | `cnt`/`window` 忘记重置，跨轮污染 |
 
 ---
 
-## C++ 移植要点
+<details>
+<summary>编译、自测与验证记录（点开）</summary>
 
-1. **自然溢出必须用 `unsigned long long`**。Java 的 `long` 溢出是语言规定的「mod 2^64」，C++ 的 `long long` 溢出是 UB，编译器可以随便优化。本集所有哈希数组、`pow`、`hashCode` 全部改成 `unsigned long long`，加 `(unsigned long long)` 强转是为了消掉 `-Wall` 下 `int` 与无符号混算的隐式转换噪音（不会改变结果，因为从第一次乘法开始就已经在 64 位无符号里滚了）。
+编译：`w64devkit g++ -std=c++17 -O2 -Wall`，`TMP` 指向本地 `tmpdir/tmp`。
 
-2. **`hash` 数组改名 `hashv`**。Java 允许字段和方法同名（`long[] hash` 和 `long hash(int,int)`），C++ 不允许——同一个类里 `hash` 既是数据成员又是成员函数会直接编译失败（`declaration of 'hash' as member function conflicts with field`）。为了保住方法名 `hash(l, r)`（这是题目的核心 API），只把数据成员改名成 `hashv`，并在三个文件的头注释里写明「注释里的 `hash[i]` 对应 `hashv[i]`」。题目 6 的 `hashs` / `hashp` 本来就不冲突，原样保留；它的 `hash(const unsigned long long hash[], ...)` 形参名与函数同名是合法的（形参在函数作用域内遮蔽函数名）。
+单题编译（`-Wall` 无任何输出）：
 
-3. **`char[]` → `const string&` / `const char*`**。原版到处 `toCharArray()`，C++ 侧统一用 `const string&` 收参，需要下标的地方取 `c_str()`，避免无谓拷贝。`Code04` 里的 `char[] s` 是拼接缓冲区，改成 `inline static char s[MAXN]` 成员数组。
+```text
+Code01_DifferentStrings.cpp        exit=0
+Code02_NumberOfUniqueString.cpp    exit=0
+Code03_SubstringHash.cpp           exit=0
+Code04_RepeatedStringMatch.cpp     exit=0
+Code05_ConcatenationAllWords.cpp   exit=0
+Code06_DNA.cpp                     exit=0
+```
 
-4. **`Arrays.sort(nums, 0, n)` → `sort(nums, nums + n)`**，`Arrays.fill(cnt, 0)` → `memset`，`HashSet<Long>` / `HashMap<Long,Integer>` → `unordered_set<unsigned long long>` / `unordered_map<unsigned long long,int>`。`getOrDefault` 在 C++ 里没有，`map[k]` 会插入默认值，所以题目 5 加了一个只读的 `getOrDefault` 小函数。
+对拍 `tests.cpp`：
 
-5. **`List<Integer>` → `vector<int>`**，`ans.add` → `push_back`，`set.size()` → `(int) set.size()`（消 `-Wall` 的窄化）。
+```text
+[1] DifferentStrings ok
+[2] NumberOfUniqueString ok
+[3] SubstringHash ok
+[4] RepeatedStringMatch ok
+[5] ConcatenationAllWords ok
+[6] DNA ok
+all pass
+```
 
-6. **类内静态数组用 `inline static`**（C++17），省掉类外定义；`static const int MAXN` 直接在类内初始化。
+`exit=0`，耗时约 0.8s。覆盖范围：
 
-7. **输入输出**：两个 ACM 题（P3370、P3763）原版用 `BufferedReader` + `PrintWriter` 手动处理，C++ 侧用 `ios::sync_with_stdio(false)` + `cin/cout`。P3370 的串里没有空格，直接 `cin >> s` 比 `getline` 更快也更省事；DNA 的 `s`、`p` 同样不含空格。
+- 题 1：400 组随机与 `set<string>` 对拍 + 全相同串 + 只差末位 + `n=10000`、串长 1500 的最大边界。
+- 题 2：300 组随机与「直接比子串字符频率」暴力对拍 + 1000 个 `'1'` 应得 1000 + 长度 300 随机串。
+- 题 3：500 组随机与 `find` 对拍 + 模式串更长 → -1 + 完全相等 → 0 + `n=100000` 全 a / 末尾 b / 长模式串末尾命中 99900。
+- 题 4：500 组随机与暴力重复对拍 + `abc/abc → 1` + `cabcab → 3` + `abcd → -1` + a 重复两次得 2。
+- 题 5：400 组随机与逐段 map 计数暴力对拍 + 官方样例 + 重复单词 + n=10000 两组。
+- 题 6：400 组随机与逐字符对拍 + `p` 比 `s` 长 → 0 + `ACGT/ACGT`、`k=0` → 2 + `n=1e5` 随机 + `n=m=1e5` 改 3 个位置 `k=3 → 1`、`k=2 → 0`。
 
-8. **每个 cpp 的 `main` 都用 `#ifndef NO_MAIN` 包住**，这样 `tests.cpp` 可以 `#define NO_MAIN` 后把 6 个实现文件全部 include 进来。
+单题手测（真实输出）：
 
-9. **原版没有任何 bug 需要修**，因此本集没有「原版有 X 问题」的标注；唯一的结构性改动就是第 2 条的字段改名，属于语言差异而非逻辑修正。
+```text
+# Code01  P3370 样例
+5 abc aaaa abc abcc 12345   ->  4
+# Code02
+1212                        ->  5
+# Code03
+sadbutsad sad               ->  0
+# Code04
+abcd cdabcdab               ->  3
+# Code05
+barfoothefoobarman 2 foo bar ->  0 9
+# Code06
+2 组 ATCGATACGA/ATCG、ATCGATACGA/ATCA  ->  4 / 6
+```
 
-## 正确性验证
+注意每个 `main` 都是单次读取（题 6 除外，它按组数循环），一行里喂多组只有第一组生效。
 
-[tests.cpp](../cpp/class105/tests.cpp) 里用固定种子 `20261211` 的 `mt19937_64` 跑对拍，全部通过后打印 `all pass`。实际做的检查：
+**待核实**：
 
-- **题目 1**：400 组随机（`n ∈ [1,40]`、串长 `[1,8]`、62 字符表，短串必然大量重复）与 `set<string>` 的答案对拍；两组特殊形状（50 个全同串 → 答案 1；只差最后一位的 50 个串）；一组**最大边界** `n = 10000`、每个串长 1500，与 `set<string>` 对拍。
-- **题目 2**：300 组随机数字串（长 `[1,14]`）与「枚举子串 + `set<string>` 去重」的暴力对拍；`1000` 个 `'1'` 的不变量检查（答案必须是 1000，即 `"1".."1"×1000`）；长 300 随机串与暴力对拍；递增串 `"112123123412345"` 与暴力对拍。
-- **题目 3**：500 组随机 `haystack`/`needle` 与 `std::string::find` 对拍；`needle` 比 `haystack` 长 → -1；完全相等 → 0；最大边界 `n = 100000`（全 `'a'`、末尾改成 `'b'`、长模式串末尾命中）；10 万随机串与 `find` 对拍。
-- **题目 4**：500 组随机 `a`（长 `[1,4]`）、`b`（长 `[1,10]`）与「逐次拼接 + `find`」的暴力对拍；相等 / 跨边界（`"abc"` 找 `"cabcab"` → 3） / 不存在 / 单字符叠 10 次；最大边界 `a = "a"`、`b` 长 10000（→ 10000）与不存在的情况；`a` 长 10000、`b = a + a`（→ 2）。
-- **题目 5**：400 组随机 `s`（长 `[1,30]`）、单词长 `[1,3]`、单词数 `[1,3]`，与「逐起点切段 + 多重集比较」的暴力对拍（两边都排序后比较）；力扣样例 1（`"barfoothefoobarman"` + `{"foo","bar"}` → `{0,9}`）；含重复单词的样例；两组 `n = 10000` 的最大边界（单词长 2、三个词）与暴力对拍。
-- **题目 6**：400 组随机 `s`/`p`（长 `[1,25]`，字母表 `ACGT`，`k ∈ [0,3]`）与逐字符比较的暴力对拍；`p` 更长 → 0；完全匹配；`k = 3` 的特例；最大边界 `n = 100000`、`m = 100` 与 O(n·m) 暴力对拍（10^7 次比较，可跑）；`n = m = 100000` 且恰好改 3 个位置（`k = 3` → 1，`k = 2` → 0）。
+1. `Code02_NumberOfUniqueString.cpp` 头注释写「LeetCode 2981 会员题」，但题目 slug `unique-substrings-with-equal-digit-frequency` 实际对应 **2168**（已核对力扣页面标题为「2168. 每个数字的频率都相同的不同子字符串的数量」）。属注释笔误，本文按 2168 写，cpp 未改。
+2. 题 6 的两个输出是本次构造输入的实测值，未与洛谷官方样例比对（没有官方样例数据在手）。
 
-另外 6 个文件逐个用 `g++ -std=c++17 -O2 -Wall` 单独编译，**0 error、0 warning**；每个 `main` 也用输入跑过一遍：题目 1 手测 `5` 个串 `a b a ab ab` → 3，`strStr("sadbutsad","sad")` → 0，`repeatedStringMatch("abcd","cdabcdab")` → 3，`findSubstring("barfoothefoobarman",{"foo","bar"})` → `0 9`，DNA 的 `"ACGTACGT"/"TTTT"` → 5（5 个长度 4 的窗口每个恰好 3 处不同，都算匹配）。
-
-## 本集小结
-
-这一集只有**一个工具**和**六种用法**。
-
-工具是：`hash[i] = hash[i-1] * base + s[i] - 'a' + 1`，配一张 `pow` 表，于是任意子串哈希 `hash(l,r) = hash[r] - hash[l-1] * pow[r-l+1]` 是 O(1)。它把「字符串比较」这件事从 O(长度) 变成 O(1)，这是后面所有题能变简单的唯一原因。
-
-六种用法按难度排：
-
-1. **整串哈希 + 排序**（题 1）：把「串去重」变成「整数去重」；
-2. **滚动子串哈希 + 集合**（题 2）：边扩窗口边更新哈希，省掉前缀表；
-3. **前缀哈希 + 定长窗口**（题 3）：KMP 的替代品，代码短一半；
-4. **拼接长串 + 定长窗口**（题 4）：先想清楚「叠几次够」，再用 3 的模板；
-5. **同余分组 + 滑动窗口 + 词频表**（题 5）：本集唯一的「设计题」，分组是为了让窗口移动的代价变成 O(1)，`debt` 是为了让「窗口是否是排列」变成 O(1) 判断；
-6. **二分 LCP + 跳跃**（题 6）：把「逐字符比」换成「跳着比」，`k` 个不同最多跳 `k+1` 次。
-
-要记住的三个前提：
-
-- **自然溢出在 C++ 里只能靠 `unsigned long long`**，写 `long long` 是 UB，不是「差不多」；
-- **每位映射从 1 开始**，0 会制造前导零碰撞；
-- **哈希是赌**：碰撞概率极低但不是 0，真被卡就换 base（本集全部用 499，课件推荐的质数之一）。
-
-最后一句是课件的态度，也是最实用的态度：字符串哈希「易于理解且使用灵活」，很多较难的算法都能被它替代——代价是你要接受那一点点碰撞概率，换来的是代码量和思维难度的双重下降。
+</details>
