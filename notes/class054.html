@@ -25,139 +25,113 @@ hr{border:0;border-top:1px solid var(--line);margin:20px 0}
 a{color:var(--acc)}
 </style></head><body><div class="w"><nav><a href="../路线.html#l054">← 学习路线</a> <a href="class053.html">← 上一集</a> <a href="class055.html">下一集 →</a></nav><div class="content">
 <h2>054【必备】单调队列-上</h2>
+<blockquote><p>视频：<a href="https://www.bilibili.com/video/BV11h4y1w7Bu">算法讲解054（B站 · 左程云）</a></p></blockquote>
 <blockquote><p><strong>适用范围</strong>：A · 考研机试 / 蓝桥 B 组省赛 — 单调栈、单调队列，机试常出，蓝桥 B 组也考</p></blockquote>
-<p>这一集只讲单调队列的<strong>第一种用法</strong>：滑动窗口在滑动的过程中，随时拿到窗口内的最大值 / 最小值。PPT（<code>算法讲解054【必备】单调队列-上.pptx</code>）里写得很明确：</p>
-<ul><li>前置知识是「讲解013-用数组方式实现队列」和「讲解049-滑动窗口」；</li><li><code>r++</code> 表示右侧数字进窗口，<code>l++</code> 表示左侧数字出窗口，整个过程想随时得到窗口的<strong>最大值或最小值</strong>；</li><li>窗口滑动的过程中，单调队列所有调整的总代价是 <code>O(n)</code>，<strong>单次操作的均摊代价是 <code>O(1)</code></strong>；</li><li>这是最经典的用法，下节课继续讲别的用法；单调队列还能和很多技巧交叉（比如「动态规划 + 单调队列优化」）。</li></ul>
-<p>本集的三个 java 文件正好是这条主线的三级台阶：</p>
-<table><thead><tr><th>题</th><th>窗口形态</th><th>要的东西</th></tr></thead><tbody><tr><td><code>Code01_SlidingWindowMaximum</code></td><td>定长 <code>k</code>，每步「进一个、出一个」</td><td>窗口最大值</td></tr><tr><td><code>Code02_LongestSubarrayAbsoluteLimit</code></td><td>不定长，<code>r</code> 只进不退、<code>l</code> 逐步右移</td><td>窗口<strong>极差</strong>（max − min）</td></tr><tr><td><code>Code03_FallingWaterSmallestFlowerPot</code></td><td>不定长，条件反过来（极差 ≥ D）</td><td>满足条件的<strong>最窄</strong>窗口</td></tr></tbody></table>
-<p>三题的骨架完全一样：<strong>两个单调队列（一个大→小、一个小→大）维护窗口的 max 和 min</strong>。区别只在「窗口怎么动」和「ok 的条件写成什么」。</p>
-<h3>文件索引</h3>
-<table><thead><tr><th>题目</th><th>平台/题号</th><th>C++ 文件</th><th>输入输出</th></tr></thead><tbody><tr><td>滑动窗口最大值</td><td>LeetCode 239</td><td><a href="../source.html?file=cpp/class054/Code01_SlidingWindowMaximum.cpp">Code01_SlidingWindowMaximum.cpp</a></td><td>函数题（<code>maxSlidingWindow</code>）；本地 <code>main</code> 自测：<code>n k</code>，然后 <code>n</code> 个数，输出 <code>n-k+1</code> 个窗口最大值</td></tr><tr><td>绝对差不超过限制的最长连续子数组</td><td>LeetCode 1438</td><td><a href="../source.html?file=cpp/class054/Code02_LongestSubarrayAbsoluteLimit.cpp">Code02_LongestSubarrayAbsoluteLimit.cpp</a></td><td>函数题（<code>longestSubarray</code>）；本地 <code>main</code> 自测：<code>n limit</code>，然后 <code>n</code> 个数，输出最长长度</td></tr><tr><td>接取落水的最小花盆</td><td>洛谷 P2698</td><td><a href="../source.html?file=cpp/class054/Code03_FallingWaterSmallestFlowerPot.cpp">Code03_FallingWaterSmallestFlowerPot.cpp</a></td><td>ACM：<code>n d</code>，然后 <code>n</code> 行 <code>x y</code>，多组读到 EOF；每行输出最小宽度，无解输出 <code>-1</code></td></tr><tr><td>本集对拍/边界测试</td><td>—</td><td><a href="../source.html?file=cpp/class054/tests.cpp">tests.cpp</a></td><td>三题暴力对拍 + 独立实现交叉验证 + 最大数据边界，输出 <code>all pass</code></td></tr></tbody></table>
-<p>类名（<code>Code01_SlidingWindowMaximum</code> / <code>Code02_LongestSubarrayAbsoluteLimit</code> / <code>Code03_FallingWaterSmallestFlowerPot</code>）、方法名（<code>maxSlidingWindow</code> / <code>longestSubarray</code> / <code>ok</code> / <code>push</code> / <code>pop</code> / <code>compute</code>）、变量名（<code>deque</code>、<code>h</code>、<code>t</code>、<code>maxDeque</code>、<code>minDeque</code>、<code>maxh</code>、<code>maxt</code>、<code>minh</code>、<code>mint</code>、<code>arr</code>、<code>n</code>、<code>d</code>）以及<strong>全部中文注释、题目链接</strong>都按原 java 保留。</p>
-<p><strong>模式</strong>：<code>Code01</code> / <code>Code02</code> 是 LeetCode 模式，提交时把结构体名改成 <code>Solution</code>；<code>Code03</code> 是 ACM 模式，提交时把类名改成 <code>Main</code>（原 java 注释里也这么写）。三个 <code>main</code> 都被 <code>#ifndef NO_MAIN</code> 包住，<code>tests.cpp</code> 用 <code>#define NO_MAIN</code> 把它们一起 include 进来。</p>
+<p><strong>本集解决什么</strong>：单调队列最经典的用法——<strong>滑动窗口滑动时随时拿到窗口内的最大值 / 最小值</strong>。PPT 原话：「r++ 代表右侧数字进窗口，l++ 代表左侧数字出窗口」「窗口滑动的过程中，单调队列所有调整的总代价为 O(n)，单次操作的均摊代价为 O(1)」。三题就是这条主线的三级台阶：定长窗口求最大 → 不定长窗口求极差 → 反过来「极差够大」求最窄窗口。</p>
+<p><strong>先学什么</strong>：PPT 第 1 页列了两条前置——「讲解013-用数组方式实现队列(常数时间比语言自己提供的好)」和「讲解049-滑动窗口」，即 <a href="../notes/class013.html">013 用数组实现队列</a> 与 <a href="../notes/class049.html">049 滑动窗口</a>。本集所有队列都是「数组 + 两个指针 <code>h</code>、<code>t</code>」，不用 <code>std::deque</code>。</p>
+<blockquote><p>PPT 同页还提示：这是最经典的用法，<strong>下节课继续介绍其他用法</strong>；单调队列也能和别的技巧交叉，比如「动态规划 + 单调队列优化」，在【扩展】课程讲。</p></blockquote>
+<h3>题目目录</h3>
+<ul><li><a href="#p1">滑动窗口最大值（LeetCode 239）</a></li><li><a href="#p2">绝对差不超过限制的最长连续子数组（LeetCode 1438）</a></li><li><a href="#p3">接取落水的最小花盆（洛谷 P2698）</a></li></ul>
+<p><strong>文件</strong>：每题一个实现文件，另有 <a href="../cpp/class054/tests.cpp">tests.cpp</a> 做三题对拍。</p>
+<table><thead><tr><th>题</th><th>平台/题号</th><th>文件</th></tr></thead><tbody><tr><td>Code01 滑动窗口最大值</td><td>LeetCode 239</td><td><a href="../cpp/class054/Code01_SlidingWindowMaximum.cpp">Code01_SlidingWindowMaximum.cpp</a></td></tr><tr><td>Code02 绝对差不超过限制的最长连续子数组</td><td>LeetCode 1438</td><td><a href="../cpp/class054/Code02_LongestSubarrayAbsoluteLimit.cpp">Code02_LongestSubarrayAbsoluteLimit.cpp</a></td></tr><tr><td>Code03 接取落水的最小花盆</td><td>洛谷 P2698</td><td><a href="../cpp/class054/Code03_FallingWaterSmallestFlowerPot.cpp">Code03_FallingWaterSmallestFlowerPot.cpp</a></td></tr></tbody></table>
 <hr>
-<h3 id="problem-code01_slidingwindowmaximum">一、滑动窗口最大值：<code>Code01_SlidingWindowMaximum</code></h3>
-<h4>题目描述</h4>
-<p>给你一个整数数组 <code>nums</code> 和一个大小为 <code>k</code> 的滑动窗口，窗口从最左侧移到最右侧，每次只向右移动一位。返回每个窗口中的最大值。</p>
-<h4>思路推导（保留原作者顺序）</h4>
-<p>原 java 的 <code>maxSlidingWindow</code> 分成两段，这个切分是本集最值得学的地方：</p>
-<p><strong>第一段：先形成长度为 <code>k-1</code> 的窗口</strong></p>
-<pre><code>for (int i = 0; i &lt; k - 1; i++) {
-    // 大 -&gt; 小
-    while (h &lt; t &amp;&amp; arr[deque[t - 1]] &lt;= arr[i]) {
-        t--;
-    }
+<span id="problem-code01_slidingwindowmaximum" aria-hidden="true"></span><h3 id="p1">一、Code01：滑动窗口最大值</h3>
+<p><strong>题目</strong>：整数数组 <code>nums</code> 和窗口大小 <code>k</code>，窗口从左往右每次移一位，返回每个窗口里的最大值。</p>
+<p><strong>关键观察</strong>：队列里存的是<strong>下标</strong>，对应的值从队头到队尾<strong>大 → 小</strong>，所以队头永远是当前窗口的最大值。原注释一行：<code>// 大 -&gt; 小</code>。</p>
+<p><strong>进窗口时为什么要弹队尾</strong>：新来的 <code>i</code> 比队尾元素大（或相等）时，队尾元素<strong>永远不可能再成为任何窗口的最大值</strong>了——<code>i</code> 更靠右、值还不小，等队尾元素过期时 <code>i</code> 一定还在窗口里。所以直接 <code>t--</code> 丢掉。相等也丢，因为新下标更晚过期，旧的没有留存价值。</p>
+<p><strong>为什么先收集答案、再弹 <code>l</code></strong>：当前窗口是 <code>[l, r]</code>，第 <code>l</code> 个还在窗口内。先 <code>ans[l] = arr[deque[h]]</code>，再把 <code>l</code> 位置吐出去，这样下一次循环的窗口就是 <code>[l+1, r+1]</code>，正好。</p>
+<p><strong>为什么出队只看队头</strong>：队列里的下标是递增的，<code>l</code> 每次只增 1，所以只要判 <code>deque[h] == l</code> 就够——所有 <code>&lt; l</code> 的下标在更早的轮次里就已经被移除了，不会攒着。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>// 先形成长度为 k-1 的窗口
+for (int i = 0; i &lt; k - 1; i++) {
+    while (h &lt; t &amp;&amp; arr[deque[t - 1]] &lt;= arr[i]) t--;
     deque[t++] = i;
-}</code></pre>
-<p>为什么是 <code>k-1</code> 而不是 <code>k</code>？因为第二段的循环体是「<strong>r 位置的数进来 → 收集答案 → l 位置的数出去</strong>」这三件事的固定顺序。要让它第一次执行时就刚好是一个满窗口，进入循环前窗口里必须已经有 <code>k-1</code> 个数，然后 <code>r = k-1</code> 正好补上第 <code>k</code> 个。如果这里先塞满 <code>k</code> 个，第二段第一次就会变成"第 <code>k+1</code> 个数进窗"，答案整体错位一格。</p>
-<p><strong>第二段：一步一进一出</strong></p>
-<pre><code>for (int l = 0, r = k - 1; l &lt; m; l++, r++) {
-    // 少一个，要让r位置的数进来
-    while (h &lt; t &amp;&amp; arr[deque[t - 1]] &lt;= arr[r]) { t--; }
-    deque[t++] = r;
-    // 收集答案
-    ans[l] = arr[deque[h]];
-    // l位置的数出去
-    if (deque[h] == l) { h++; }
-}</code></pre>
-<p>循环变量 <code>l</code> 同时是「答案下标」和「要出窗口的左边界」，<code>r</code> 是「要进窗口的右边界」，两者同步 <code>++</code>。<code>m = n - k + 1</code> 就是答案个数，所以 <code>l &lt; m</code> 也顺便保证了 <code>r &lt; n</code>，不需要再加 <code>r &lt; n</code> 的判断。</p>
-<p><strong>为什么队头弹的是「<code>&lt;=</code>」</strong>：队列要维持<strong>严格递减</strong>（大→小）。遇到和队尾相等的元素时，旧的那个下标更小、会更早过期，值又一样，留着它没有任何好处，所以直接弹掉。这样队头永远是这个窗口里「最新鲜的最大值」。用 <code>&lt;=</code> 还有一个隐性好处：同一个值在队列里不会堆积，队列长度 ≤ <code>k</code>，<code>MAXN = 100001</code> 的静态数组一定够。</p>
-<p><strong>为什么出窗口只要判断队头</strong>：如果 <code>l</code> 位置的数还在队列里，它一定是队头吗？不一定——它可能早就被后面更大的数弹掉了。但<strong>只要它还在，就一定是队头</strong>，因为队列存的是下标、下标严格递增，<code>l</code> 是最小的那个还没过期的下标。所以 <code>if (deque[h] == l) h++;</code> 一句就够，不需要在队列里找。</p>
-<h4>状态定义</h4>
-<ul><li><code>deque[0..t-1]</code>：窗口内元素的下标，按<strong>值严格递减</strong>排列（<code>arr[deque[h]] &gt; arr[deque[h+1]] &gt; ...</code>），下标同时严格递增；</li><li><code>h</code>（head）：队头指针，指向当前窗口最大值的下标；<code>t</code>（tail）：队尾后一位，<code>[h, t)</code> 是有效区间；</li><li>队空用 <code>h == t</code> 表示，出队只移 <code>h</code>、不搬数据，所以是「数组实现的双端队列」。</li></ul>
-<h4>转移</h4>
-<ol><li>进：<code>r</code> 进队前，把所有 <code>arr[队尾] &lt;= arr[r]</code> 的队尾弹掉，再 <code>deque[t++] = r</code>；</li><li>答：此刻 <code>arr[deque[h]]</code> 就是窗口最大值；</li><li>出：若 <code>deque[h] == l</code>，<code>h++</code>。</li></ol>
-<h4>复杂度</h4>
-<p>每个下标最多进队一次、出队一次，<code>while</code> 里 <code>t--</code> 的总次数 ≤ 进队总次数，所以整个数组扫完是 <code>O(n)</code>；单次操作均摊 <code>O(1)</code>。空间 <code>O(k)</code>（<code>deque</code> 的长度上限就是窗口长度），静态数组算 <code>O(MAXN)</code>。</p>
-<h4>易错点</h4>
-<ul><li>预处理只做 <code>k-1</code> 个，不是 <code>k</code> 个；</li><li>队尾比较用 <code>&lt;=</code>（严格递减），写成 <code>&lt;</code> 也能过，但队列里会留相等的旧值，不必要；</li><li><code>ans[l] = arr[deque[h]]</code> 要写在「出窗口」<strong>之前</strong>——先收集再弹出，否则 <code>k=1</code> 时会把唯一元素弹掉再取值；</li><li>答案下标用 <code>l</code>，不是 <code>r</code>；</li><li><code>k == n</code> 时循环只跑一次，预处理 <code>n-1</code> 个正好。</li></ul>
-<hr>
-<h3 id="problem-code02_longestsubarrayabsolutelimit">二、绝对差不超过限制的最长连续子数组：<code>Code02_LongestSubarrayAbsoluteLimit</code></h3>
-<h4>题目描述</h4>
-<p>给你整数数组 <code>nums</code> 和整数 <code>limit</code>，返回最长连续子数组的长度，要求子数组中<strong>任意两个元素</strong>的绝对差 ≤ <code>limit</code>。不存在则返回 0。</p>
-<h4>思路推导（保留原作者顺序）</h4>
-<p>关键观察：<strong>「任意两元素之差 ≤ limit」等价于「最大值 − 最小值 ≤ limit」</strong>。因为极差是差的最大值，其他任意一对的差都不会超过它。所以问题变成「窗口极差 ≤ limit 的最长窗口」。</p>
-<p>原 java 用一个 <code>for (l)</code> 循环 + 一个只进不退的 <code>r</code>：</p>
-<pre><code>for (int l = 0, r = 0; l &lt; n; l++) {
-    // [l,r)，r永远是没有进入窗口的、下一个数所在的位置
-    while (r &lt; n &amp;&amp; ok(limit, nums[r])) {
-        push(r++);
-    }
-    // 从while出来的时候，[l,r)是l开头的子数组能向右延伸的最大范围
-    ans = Math.max(ans, r - l);
-    pop(l);
-}</code></pre>
-<p>这里作者特意用了<strong>左闭右开</strong> <code>[l, r)</code>，注释也写清楚了：「<code>r</code> 永远是没有进入窗口的、下一个数所在的位置」。这个约定让 <code>r - l</code> 直接就是窗口长度，不用 <code>+1</code>，也避免了下标越界。</p>
-<p><code>ok(limit, number)</code> 判断的是「<strong>如果</strong>把 <code>number</code> 加进来，新窗口的极差还 ≤ limit 吗」：</p>
-<pre><code>int max = maxh &lt; maxt ? Math.max(arr[maxDeque[maxh]], number) : number;
-int min = minh &lt; mint ? Math.min(arr[minDeque[minh]], number) : number;
-return max - min &lt;= limit;</code></pre>
-<p>注意这里<strong>没有真的把 <code>number</code> 塞进去</strong>，而是「预演」：新窗口的最大值 = max(旧最大值, number)，最小值 = min(旧最小值, number)。先判断再决定要不要 <code>push</code>，这样窗口状态永远只包含「已经确认合法」的元素。若等 <code>push</code> 之后再判断再回滚，就得支持「撤销」，很麻烦。</p>
-<p><strong>为什么 <code>r</code> 不用回退</strong>：固定 <code>l</code> 时，能延伸到的最大 <code>r</code> 记为 <code>f(l)</code>；<code>l</code> 增大后窗口少了一个元素，条件只会更容易满足，所以 <code>f(l)</code> 单调不减。于是 <code>r</code> 一路向右就够了，<code>l</code> 走 <code>n</code> 步、<code>r</code> 走 <code>n</code> 步，总共 <code>O(n)</code>。</p>
-<p><strong>为什么 <code>pop(l)</code> 是「懒删除」</strong>：出窗口时只检查两个队列的<strong>队头</strong>是不是 <code>l</code>，是就 <code>h++</code>，否则什么都不做。因为如果 <code>l</code> 早就被后面更大（或更小）的数挤掉了，它已经不在队列里，不需要处理。</p>
-<h4>状态定义</h4>
-<ul><li><code>maxDeque[0..maxt-1]</code> 按值<strong>递减</strong>存下标，队头是窗口最大值；</li><li><code>minDeque[0..mint-1]</code> 按值<strong>递增</strong>存下标，队头是窗口最小值；</li><li><code>maxh/maxt</code>、<code>minh/mint</code> 是两队的头尾指针；</li><li><code>arr</code> 是「当前处理的数组」的指针，因为 <code>ok/push/pop</code> 是静态方法，得像原 java 一样把数组挂在类上；</li><li>窗口本身不存，<code>[l, r)</code> 由循环变量隐式表示。</li></ul>
-<h4>转移</h4>
-<ol><li><code>ok(limit, nums[r])</code>：预演加入后的极差，成立则 <code>push(r++)</code>，不成立就停；</li><li><code>ans = max(ans, r - l)</code>；</li><li><code>pop(l)</code>：两队队头若等于 <code>l</code> 就前移。</li></ol>
-<h4>复杂度</h4>
-<p><code>l</code>、<code>r</code> 各走 <code>n</code> 步，每个下标每队进一次、出一次 → 时间 <code>O(n)</code>，空间 <code>O(n)</code>（两个静态数组）。</p>
-<h4>易错点</h4>
-<ul><li><code>ok</code> 判断的是「加入 <code>number</code> <strong>之后</strong>」的极差，不是当前窗口的极差——少考虑这一步，窗口会多进一个不合法的数；</li><li><code>limit</code> 可能为 0，此时答案是最长<strong>等值</strong>段，<code>ok</code> 用 <code>&lt;=</code> 才对；</li><li><code>pop</code> 必须先判 <code>maxh &lt; maxt</code> 再访问 <code>maxDeque[maxh]</code>，空队列时越界；</li><li><code>arr</code> 指向调用方传进来的数组，调用结束后不能再用（C++ 里记住这个生命周期）；</li><li>返回值是长度，<code>[l, r)</code> 的 <code>r - l</code> 不要写成 <code>r - l + 1</code>。</li></ul>
-<hr>
-<h3 id="problem-code03_fallingwatersmallestflowerpot">三、接取落水的最小花盆：<code>Code03_FallingWaterSmallestFlowerPot</code></h3>
-<h4>题目描述</h4>
-<p><code>n</code> 滴水，每滴给出落点 <code>x</code> 和高度 <code>y</code>；水滴以每秒 1 单位下落。把花盆放在 <code>x</code> 轴上，要求被接住的<strong>第一滴到最后一滴</strong>的时间差至少为 <code>D</code>（与盆沿对齐也算接住），求最小盆宽 <code>W</code>；无解输出 <code>-1</code>。</p>
-<h4>建模（这题的一半难度在建模）</h4>
-<ol><li>水滴从高度 <code>y</code> 自由下落，速度 1，落到 <code>x</code> 轴用时就是 <code>y</code>。所以「时间差」=「被接住的水滴里 <strong>max y − min y</strong>」。</li><li>花盆是 <code>x</code> 轴上一段长度为 <code>W</code> 的区间，被它接住的水滴 = 落点 <code>x</code> 落在该区间内的水滴。把水滴<strong>按 <code>x</code> 排序</strong>后，这些水滴恰好是<strong>连续的一段</strong> <code>[l, r]</code>。</li><li>于是盆宽就是 <code>x[r] - x[l]</code>（左边界对齐 <code>x[l]</code>、右边界对齐 <code>x[r]</code> 最省），题目变成：</li></ol>
-<blockquote><p>在按 <code>x</code> 排序的序列上，找一个<strong>最窄</strong>的连续段，使段内 <code>max y − min y &gt;= D</code>。</p></blockquote>
-<p>这和 <code>Code02</code> 是同一个骨架，只是 <code>ok</code> 的条件从 <code>&lt;= limit</code> 变成了 <code>&gt;= d</code>，并且窗口是「越宽越容易满足」。</p>
-<h4>思路推导（保留原作者顺序）</h4>
-<p>原 java 先排序再双指针：</p>
-<pre><code>Arrays.sort(arr, 0, n, (a, b) -&gt; a[0] - b[0]);
-for (int l = 0, r = 0; l &lt; n; l++) {
-    // [l,r) : 水滴的编号
-    // l : 当前花盘的左边界，arr[l][0]
-    while (!ok() &amp;&amp; r &lt; n) {
-        push(r++);
-    }
-    if (ok()) {
-        ans = Math.min(ans, arr[r - 1][0] - arr[l][0]);
-    }
-    pop(l);
-}</code></pre>
-<p>注意两个和 <code>Code02</code> 不同的小地方：</p>
-<ul><li><code>while (!ok() &amp;&amp; ...)</code>：条件是「<strong>不满足就继续扩</strong>」，因为这里要的是 <code>&gt;= d</code>，窗口越宽越容易成立；</li><li><code>arr[r - 1][0] - arr[l][0]</code>：因为 <code>[l, r)</code> 是左闭右开，真正进窗口的最后一个下标是 <code>r - 1</code>，盆宽要用它。</li></ul>
-<p><code>ok()</code> 里的空窗口处理是原版的一个隐患，这里做了修正（见下）：</p>
-<pre><code>// 空窗口没有水滴，谈不上时间差（原 java 这里会返回 0&gt;=d）
-if (maxh == maxt || minh == mint) {
-    return false;
 }
-int max = arr[maxDeque[maxh]][1];
-int min = arr[minDeque[minh]][1];
-return max - min &gt;= d;</code></pre>
-<p><strong>原版的问题</strong>：java 里 <code>ok()</code> 对空窗口返回 <code>0 - 0 &gt;= d</code>。<code>d &gt;= 1</code> 时是 <code>false</code>，没事；但 <code>d == 0</code> 时会返回 <code>true</code>，于是 <code>while</code> 一次都不进，接着 <code>if (ok())</code> 又成立，<code>arr[r - 1][0]</code> 在 <code>r == 0</code> 时就是 <code>arr[-1][0]</code>，数组越界。加上空窗口判 <code>false</code> 之后，<code>d == 0</code> 也能正确得到 <code>0</code>（任意一滴自己就满足「时间差 ≥ 0」），而 <code>d &gt;= 1</code> 的正式数据行为<strong>完全不变</strong>。</p>
-<p><strong>为什么排序按 <code>x</code> 而不是 <code>y</code></strong>：<code>[l, r]</code> 是「x 上连续的一段」，排序键必须是 <code>x</code>；按 <code>y</code> 排序后连续段在 x 上不连续，盆就接不住中间漏掉的水滴。</p>
-<h4>状态定义</h4>
-<ul><li><code>arr[0..n-1][2]</code>：<code>arr[i][0] = x</code>、<code>arr[i][1] = y</code>，按 <code>x</code> 升序；</li><li><code>maxDeque</code> / <code>minDeque</code>：同 <code>Code02</code>，一个按 <code>y</code> 递减、一个按 <code>y</code> 递增，存的是排序后的<strong>下标</strong>；</li><li>窗口 <code>[l, r)</code>，<code>l</code>、<code>r</code> 都是排序后的下标，不是坐标；</li><li><code>ans</code> 记录最小宽度，初值 <code>INT_MAX</code> 表示无解。</li></ul>
-<h4>转移</h4>
-<ol><li>只要窗口还不满足 <code>ok()</code> 且 <code>r &lt; n</code>，就 <code>push(r++)</code>（扩窗口）；</li><li>扩到满足时，用 <code>x[r-1] - x[l]</code> 更新 <code>ans</code>；</li><li><code>pop(l)</code> 然后 <code>l++</code>，尝试更窄的窗口。</li></ol>
-<p>正确性依赖「固定 <code>l</code> 时，最小可行 <code>r</code> 就给出该 <code>l</code> 的最优宽度」：<code>x</code> 升序，<code>r</code> 越大 <code>x[r] - x[l]</code> 越大，所以第一个满足条件的 <code>r</code> 就是最优的；而 <code>f(l)</code> 随 <code>l</code> 增大单调不减，<code>r</code> 不用回退。</p>
-<h4>复杂度</h4>
-<p>排序 <code>O(n log n)</code>，双指针部分 <code>O(n)</code>（每滴最多进队/出队各一次），总 <code>O(n log n)</code>，空间 <code>O(n)</code>。</p>
-<h4>易错点</h4>
-<ul><li>时间差是<strong>高度差</strong>，不是坐标差（速度 1 是题目的隐含条件，别漏）；</li><li>排序键是 <code>x</code>；<code>sort</code> 的比较器必须严格弱序（<code>a[0] &lt; b[0]</code>，不能写 <code>a[0] - b[0]</code> 再强转 bool 以外的东西）；</li><li>输出 <code>-1</code> 对应 <code>ans == INT_MAX</code>，别直接输出 <code>INT_MAX</code>；</li><li><code>d == 0</code> 的边界（上面的修正）；</li><li>有多组数据，每组都要重置 <code>h/t</code>，<code>compute()</code> 开头已经做了；</li><li>宽度 <code>x[r-1] - x[l]</code> 在 int 内（洛谷数据 <code>x ≤ 10^6</code>），但这题换成 <code>long long</code> 也不亏。</li></ul>
+int m = n - k + 1;
+for (int l = 0, r = k - 1; l &lt; m; l++, r++) {
+    while (h &lt; t &amp;&amp; arr[deque[t - 1]] &lt;= arr[r]) t--;   // 少一个，要让 r 进来
+    deque[t++] = r;
+    ans[l] = arr[deque[h]];                            // 收集答案
+    if (deque[h] == l) h++;                            // l 位置的数出去
+}</code></pre>
+<p><strong>状态与不变量</strong>：<code>deque[h..t-1]</code> 存下标，从 <code>h</code> 到 <code>t-1</code> 下标递增、值递减；<code>h</code> 是队头（最大值位置），<code>t</code> 是队尾后一位。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li>先建 <code>k-1</code> 长度的窗口，主循环里每步只补一个 <code>r</code>，别一步进 <code>k</code> 个。</li><li>弹队尾条件是 <code>&lt;=</code>。写 <code>&lt;</code> 会让相等值堆积，队列变长（答案仍对，但失去了「新的一定不比旧的差」这个性质）。</li><li><strong>顺序不能换</strong>：先收答案再弹 <code>l</code>。反过来会把本窗口的最大值提前丢掉。</li><li><code>m = n - k + 1</code>，<code>ans</code> 长度就是它。</li><li>每轮入口 <code>h = t = 0</code>，否则多组数据会串。</li></ol>
+<p><strong>自测</strong>：</p>
+<ul><li><code>8 3</code> / <code>1 3 -1 -3 5 3 6 7</code> → <code>3 3 5 5 6 7</code>（LeetCode 官方样例，本次已运行）。</li><li><code>1 1</code> / <code>1</code> → <code>1</code>（本次已运行）。</li><li><code>5 5</code> / <code>1 5 2 9 3</code> → <code>9</code>（<code>k = n</code>，只有一个窗口，本次已运行）。</li></ul>
+<p><strong>复杂度</strong>：每个下标进队一次、出队一次，<code>O(n)</code> 时间、<code>O(n)</code> 空间，<code>n ≤ 1e5</code>。</p>
 <hr>
-<h3>C++ 移植要点</h3>
-<ol><li><strong><code>Arrays.sort(int[][], cmp)</code></strong>：C++ 不能直接对 <code>int[N][2]</code> 的行排序（数组不是可赋值对象）。把字段改成 <code>inline static array&lt;int, 2&gt; arr[MAXN];</code>，就能 <code>std::sort(arr, arr + n, lambda)</code>，而且 <code>arr[i][0]</code>、<code>arr[i][1]</code> 的写法与原 java 一模一样，注释不用改。等价的 <code>pair&lt;int,int&gt;</code> 也行，但要改所有下标访问。</li><li><strong>LeetCode 模式的签名</strong>：<code>int[] maxSlidingWindow(int[] arr, int k)</code> → <code>static vector&lt;int&gt; maxSlidingWindow(const vector&lt;int&gt;&amp; arr, int k)</code>；<code>int longestSubarray(int[] nums, int limit)</code> → <code>static int longestSubarray(const vector&lt;int&gt;&amp; nums, int limit)</code>。参数名保持 <code>arr</code> / <code>nums</code> 不变（原作者在这两个方法里就是混着用的）。</li><li><strong>类内静态数组</strong>：java 的 <code>public static int[] deque = new int[MAXN];</code> 改成 <code>inline static int deque[MAXN];</code>（C++17 免类外定义）；<code>MAXN</code> 用 <code>static const int</code>。</li><li><strong><code>static int[] arr</code> 字段</strong>：java 里是引用，C++ 用 <code>inline static const int* arr = nullptr;</code>，在 <code>longestSubarray</code> 里 <code>arr = nums.data();</code>。要点是<strong>不能存 <code>vector</code> 的迭代器/引用到调用之后</strong>。</li><li><strong>名字遮蔽</strong>：<code>Code02</code> 的 <code>ok()</code> 里局部变量就叫 <code>max</code> / <code>min</code>，而文件里有 <code>using namespace std;</code>，此时 <code>max(...)</code> 会解析成变量而不是函数，必须写 <code>std::max</code> / <code>std::min</code>。这是最容易踩的一个坑。</li><li><strong>成员名 <code>deque</code></strong>：<code>Code01</code> 的静态数组叫 <code>deque</code>，和 <code>std::deque</code> 同名。类作用域优先于 <code>using namespace std</code> 引入的名字，成员函数里 <code>deque[t++]</code> 解析成成员数组，编译通过——但读代码时要知道它不是 STL 的双端队列。</li><li><strong>输入输出</strong>：<code>Code03</code> 原 java 用 <code>BufferedReader + StreamTokenizer</code>，C++ 用 <code>ios::sync_with_stdio(false); cin.tie(nullptr);</code> 就够了；多组数据写成 <code>while (cin &gt;&gt; n &gt;&gt; d)</code>，等价于原来的 <code>while (in.nextToken() != TT_EOF)</code>。</li><li><strong>溢出</strong>：239 的 <code>nums[i]</code> 在 <code>±10^4</code>；1438 的 <code>nums[i] ≤ 10^9</code>，<code>max - min</code> 仍在 int 内（≤ 2×10^9 < 2^31−1）；P2698 的 <code>x, y ≤ 10^6</code>。三题都用 int 安全，但 <code>max - min</code> 这种减法要确认两个数同号段，不要拿 <code>INT_MIN</code> 参与。</li><li><strong><code>#ifndef NO_MAIN</code></strong>：三个文件的 <code>main</code> 都包在里面，<code>tests.cpp</code> 用 <code>#define NO_MAIN</code> 后 include 全部三个，不会出现重复 <code>main</code>。</li></ol>
-<h3>正确性验证</h3>
-<p><code>tests.cpp</code> 实跑内容（<code>g++ -std=c++17 -O2 -Wall</code>，0 error 0 warning，输出 <code>all pass</code>）：</p>
-<p><strong><code>Code01</code>（滑动窗口最大值）</strong></p>
-<ul><li>1000 组随机小数据（<code>n ≤ 60</code>，一半用 <code>±3</code> 的小值域制造大量相等元素）与 <code>O(nk)</code> 暴力逐窗口取 max 对拍；</li><li>最大数据 <code>n = 100000</code>，<code>k = 1 / 50000 / 100000</code> 三个点，用<strong>稀疏表 RMQ</strong>（另一份独立实现）逐窗口交叉验证，同时检查返回长度 <code>= n-k+1</code>；</li><li>全等值数组（<code>n = 100000</code>、<code>k = 99999</code>）、严格递增数组、<code>n = k = 1</code>。</li></ul>
-<p><strong><code>Code02</code>（绝对差不超过限制）</strong></p>
-<ul><li>1000 组随机小数据（<code>n ≤ 40</code>，<code>limit ∈ [0,8]</code>，含大量重复值）与 <code>O(n^2)</code> 暴力对拍；</li><li>同一批数据再和「双指针 + <code>multiset</code> 维护极差」的独立实现对拍（顺带验证参考实现本身）；</li><li><code>n = 100000</code> 全等值、<code>limit = 0</code> → 答案必须是 <code>n</code>；</li><li><code>n = 100000</code> 随机大值（<code>0..10^9</code>）、<code>limit = 10^8</code>，与 <code>multiset</code> 版本交叉验证；<code>limit</code> 放大到 <code>10^9</code> 时答案必须是 <code>n</code>；</li><li>严格递增且相邻差 > limit → 答案只能是 1；<code>n = 1</code>。</li></ul>
-<p><strong><code>Code03</code>（最小花盆）</strong></p>
-<ul><li>800 组随机小数据（<code>n ≤ 50</code>，<code>d ∈ [0,25]</code>，四分之一的用例把 <code>x</code> 压到 <code>0..5</code> 制造重复坐标）与 <code>O(n^2)</code> 暴力（排序后枚举 <code>l</code> 和第一个可行 <code>r</code>）对拍；</li><li>同一批数据再和「排序 + 稀疏表 + 二分找最小可行 <code>r</code>」的独立实现对拍；</li><li><code>n = 100000</code> 随机点（<code>x, y ∈ [0,10^6]</code>），<code>d = 0 / 5×10^5 / 10^6</code> 三档，与二分版本交叉验证；</li><li>高度全同（<code>y ≡ 42</code>）：<code>d = 1</code> 必须 <code>-1</code>、<code>d = 0</code> 必须 <code>0</code>（正是原版 <code>ok()</code> 越界的那个边界）；</li><li><code>d</code> 大于任何高度差 → <code>-1</code>；<code>n = 1</code> 的 <code>d = 0 / d = 1</code>；</li><li>坐标跨度到 <code>10^9</code>（<code>x = 0</code> 与 <code>x = 10^9</code>），确认宽度差值不溢出。</li></ul>
-<p>另外手工核对过的题面样例：LeetCode 239 的 <code>[1,3,-1,-3,5,3,6,7], k=3</code> → <code>3 3 5 5 6 7</code>；LeetCode 1438 的 <code>[10,1,2,4,7,2], limit=5</code> → <code>4</code>，<code>[4,2,2,4,4,2,2], limit=0</code> → <code>2</code>；洛谷 P2698 的 <code>3 3 / 1 5 / 5 3 / 4 4</code> → <code>-1</code>（三滴高度 5/3/4，极差只有 2，凑不出 3）。</p>
-<h3>本集小结</h3>
-<ul><li>单调队列的核心只有两句话：<strong>进队时把「不如新的」队尾全部弹掉</strong>（求最大就弹 <code>&lt;=</code> 的，求最小就弹 <code>&gt;=</code> 的），<strong>出队时只在队头等于过期下标时才前移</strong>（懒删除）。</li><li>均摊 <code>O(1)</code> 的论证是「每个下标最多进队一次、出队一次」，所以一整轮扫描是 <code>O(n)</code>——PPT 里说的「所有调整的总代价 <code>O(n)</code>」就是这个意思。</li><li>定长窗口（239）用「预处理 <code>k-1</code> 个 + 一步一进一出」；不定长窗口（1438、P2698）用「<code>r</code> 只进不退 + <code>l</code> 逐步右移」，两者都是双指针，只是前者的 <code>r</code> 被 <code>l</code> 绑死。</li><li>1438 和 P2698 是<strong>同一道题的两面</strong>：都在求「极差满足条件的窗口」，一个要最长（条件 <code>≤ limit</code>，窗口越宽越难）、一个要最窄（条件 <code>≥ D</code>，窗口越宽越易）。把 <code>ok()</code> 的条件和「扩/缩」的方向想清楚，代码几乎是同一份。</li><li>建模往往比数据结构难：P2698 里「时间差 = 高度差」「按 x 排序后被接住的是连续段」「盆宽 = <code>x[r]-x[l]</code>」这三步推完，剩下的才是套模板。</li><li>下一集（055）会讲单调队列的其它用法；这集先把「滑动窗口求最值」这个模板肌肉记忆化，后面 DP 优化（<code>dp[i]</code> 只依赖窗口内最小值/最大值）才有地方落。</li></ul>
+<span id="problem-code02_longestsubarrayabsolutelimit" aria-hidden="true"></span><h3 id="p2">二、Code02：绝对差不超过限制的最长连续子数组</h3>
+<p><strong>题目</strong>：数组 <code>nums</code> 和整数 <code>limit</code>，求最长连续子数组，使得其中任意两元素差的绝对值 <code>&lt;= limit</code>；不存在返回 0。</p>
+<p><strong>关键观察</strong>：「任意两元素差 <code>&lt;= limit</code>」等价于「<strong>最大值 − 最小值 <code>&lt;= limit</code></strong>」——差最大的那一对一定是极值对。于是问题变成：滑动窗口里维持 <code>max</code> 和 <code>min</code>，两个单调队列一人负责一个。原注释：</p>
+<pre><code>// 窗口内最大值的更新结构（单调队列）
+public static int[] maxDeque
+// 窗口内最小值的更新结构（单调队列）
+public static int[] minDeque</code></pre>
+<p><strong>窗口怎么动</strong>：窗口是 <code>[l, r)</code>，<code>r</code> 永远指向「还没进窗口的下一个数」。</p>
+<blockquote><p><code>// [l,r)，r永远是没有进入窗口的、下一个数所在的位置</code></p></blockquote>
+<p>每个 <code>l</code> 都尽量把 <code>r</code> 往右推，推不动了就记一次答案 <code>r - l</code>，然后让 <code>l</code> 往右一格。因为 <code>l</code> 增加时最优 <code>r</code> 不会回退（窗口变窄后条件更容易满足），所以双指针一遍扫完。</p>
+<p><strong>为什么用 <code>ok()</code> 预判而不是「先加再回滚」</strong>：<code>ok(limit, nums[r])</code> 先算「假如 <code>r</code> 进来，新的 max/min 是多少」，满足才真 <code>push</code>。这样队列只增不撤，代码短且不会写错。原注释把这个语义写得很清楚：</p>
+<blockquote><p>判断如果加入数字number，窗口最大值 - 窗口最小值是否依然 <= limit</p></blockquote>
+<p><strong>关键一步</strong>：</p>
+<pre><code>for (int l = 0, r = 0; l &lt; n; l++) {
+    while (r &lt; n &amp;&amp; ok(limit, nums[r])) push(r++);
+    ans = max(ans, r - l);      // [l,r) 是 l 开头能延伸的最大范围
+    pop(l);
+}</code></pre>
+<p><code>push</code> 里两个队列各弹一次队尾（max 弹 <code>&lt;=</code>，min 弹 <code>&gt;=</code>）；<code>pop(l)</code> 里两个队列各看一眼队头是不是 <code>l</code>，是就 <code>h++</code>。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li><code>ans</code> 用 <code>r - l</code>（区间 <code>[l,r)</code> 的长度），不是 <code>r - l + 1</code>。</li><li><code>pop(l)</code> 要在<strong>记完答案之后</strong>，否则窗口少算一个。</li><li><code>ok()</code> 里空窗口时 <code>max = min = number</code>（不能拿 0 当初始值，数组里可能有负数）。</li><li><strong>C++ 坑</strong>：<code>ok()</code> 里局部变量叫 <code>max</code> / <code>min</code> 会遮住 <code>std::max</code> / <code>std::min</code>，必须写 <code>std::max(...)</code>，否则编译不过。原 Java 没这个问题。</li><li><code>arr</code> 在 C++ 里是 <code>inline static const int* arr</code>，指向调用方传进来的 <code>vector</code>，别让它悬空。</li></ol>
+<p><strong>自测</strong>：</p>
+<ul><li><code>4 4</code> / <code>8 2 4 7</code> → <code>2</code>（LeetCode 官方样例，<code>[2,4]</code> 或 <code>[4,7]</code>，本次已运行）。</li><li><code>6 4</code> / <code>8 2 4 7 5 8</code> → <code>4</code>（手算：<code>l=2</code> 起窗口 <code>[4,7,5,8]</code> 极差恰为 4，本次已运行）。</li><li><code>4 0</code> / <code>7 7 7 7</code> → <code>4</code>（<code>limit = 0</code> 时只留相等元素，本次已运行）。</li></ul>
+<p><strong>复杂度</strong>：<code>r</code> 只增不减、<code>l</code> 也只增，每处下标进队出队各一次，<code>O(n)</code> 时间、<code>O(n)</code> 空间。</p>
+<hr>
+<span id="problem-code03_fallingwatersmallestflowerpot" aria-hidden="true"></span><h3 id="p3">三、Code03：接取落水的最小花盆</h3>
+<p><strong>题目</strong>（洛谷 P2698 / USACO12MAR Flowerpot）：<code>N</code> 滴水，坐标 <code>(x, y)</code>，以每秒 1 单位下落。把花盆放在 x 轴上某处，要求「被接住的第一滴」到「被接住的最后一滴」的时间差至少为 <code>D</code>，求最小盆宽 <code>W</code>；无解输出 <code>-1</code>。</p>
+<p><strong>关键观察</strong>：下落速度是 1，所以落到 x 轴用时就是 <code>y</code>，时间差就是被接住水滴的 <strong><code>max y − min y</code></strong>。花盆 <code>[pos, pos+W]</code> 接住的是 x 落在区间内的所有水滴，于是问题变成：</p>
+<blockquote><p>按 <code>x</code> 排序后，找一个<strong>最短的子数组</strong> <code>[l..r]</code>，使其中 <code>y</code> 的极差 <code>&gt;= D</code>，答案取 <code>min(x[r] - x[l])</code>。</p></blockquote>
+<p>这就是把 Code02 的 <code>ok</code> 条件反过来（<code>&gt;= D</code> 而不是 <code>&lt;= limit</code>），再改成求最短而不是最长。原注释：</p>
+<pre><code>// [l,r) : 水滴的编号
+// l : 当前花盘的左边界，arr[l][0]
+while (!ok() &amp;&amp; r &lt; n) push(r++);
+if (ok()) ans = min(ans, arr[r - 1][0] - arr[l][0]);
+pop(l);</code></pre>
+<p><strong>为什么右端点是 <code>r - 1</code></strong>：循环退出时 <code>r</code> 是「第一个没进窗口的位置」，窗口是 <code>[l, r)</code>，真实右端点就是 <code>r - 1</code>。写成 <code>arr[r][0]</code> 是本题最常见的错。</p>
+<p><strong>为什么排序只需按 x</strong>：花盆是一段连续区间，接住的水滴就是排序后 x 连续的一段；同 x 的多滴水滴落在同一位置，盆宽 0 也接得住，不影响结论。</p>
+<p><strong>关键一步</strong>：</p>
+<pre><code>static bool ok() {
+    if (maxh == maxt || minh == mint) return false;   // 空窗口没有时间差
+    int max = arr[maxDeque[maxh]][1];
+    int min = arr[minDeque[minh]][1];
+    return max - min &gt;= d;
+}</code></pre>
+<p><strong>原 Java 的一个边界问题（C++ 版已修）</strong>：原 <code>ok()</code> 在窗口为空时取到的 <code>max</code>、<code>min</code> 都是 0，于是 <code>0 - 0 &gt;= d</code> 在 <code>d == 0</code> 时成立，<code>while</code> 一步都不走、<code>r</code> 还是 0，接着 <code>arr[r - 1][0]</code> 就越界了。C++ 版在 <code>ok()</code> 开头加了空窗口返回 <code>false</code>：<code>d &gt;= 1</code> 时行为与原版完全一致，<code>d == 0</code> 时正确得到 0（单滴水滴时间差就是 0）。tests 里专门放了 <code>d = 0</code> 的用例。<strong>待核实</strong>：原题数据范围给了 <code>1 &lt;= D</code>，这个分支在正式数据上走不到。</p>
+<p><strong>边界与易错</strong>：</p>
+<ol><li>右端点 <code>r - 1</code>，不是 <code>r</code>。</li><li>无解时 <code>ans</code> 保持 <code>INT_MAX</code>，输出 <code>-1</code>（Java 是 <code>Integer.MAX_VALUE</code>）。</li><li><code>ok()</code> 的空窗口判断不能省（见上）。</li><li>排序用 <code>Arrays.sort(arr, 0, n, (a,b) -&gt; a[0] - b[0])</code>，只排前 <code>n</code> 个；C++ 对应 <code>std::sort(arr, arr + n, lambda)</code>，两端保持一致即可（多组数据时 <code>arr[n..]</code> 还留着上一组的脏数据，排进去没有意义）。</li><li>x 跨度可到 <code>1e6</code>、答案可能到 <code>1e6</code>，<code>int</code> 够。</li></ol>
+<p><strong>自测</strong>：</p>
+<ul><li><code>4 5</code> / <code>(6,3) (2,4) (4,10) (12,15)</code> → <code>2</code>（洛谷官方样例，本次已运行）。样例解释原话：把花盆放在 <code>x = 4…6</code> 的位置，接到 <code>(4,10)</code> 和 <code>(6,3)</code>，时间差 <code>10-3 = 7 &gt;= 5</code>，宽度 2。</li><li><code>2 100</code> / <code>(1,1) (2,2)</code> → <code>-1</code>（高度差只有 1，接不满 100 秒，本次已运行）。</li><li>高度全相等时 <code>d &gt; 0</code> 必须 <code>-1</code>、<code>d = 0</code> 必须 <code>0</code>；单点同理（tests 覆盖）。</li></ul>
+<p><strong>复杂度</strong>：排序 <code>O(n log n)</code>，双指针 <code>O(n)</code>；空间 <code>O(n)</code>。</p>
+<hr>
+<h3>Java 与 C++ 的差异（只列会影响写错的）</h3>
+<table><thead><tr><th>点</th><th>说明</th></tr></thead><tbody><tr><td>类内大数组</td><td><code>public static int[] deque = new int[MAXN]</code> → <code>inline static int deque[MAXN]</code>；<code>MAXN</code> → <code>static const int MAXN</code></td></tr><tr><td>二维点集</td><td><code>int[][] arr</code> → <code>array&lt;int, 2&gt; arr[MAXN]</code>，因为 <code>std::sort</code> 要能比较；Java 用 <code>Arrays.sort(arr, 0, n, (a,b)-&gt;a[0]-b[0])</code>，C++ 用 <code>std::sort(arr, arr + n, lambda)</code></td></tr><tr><td><strong>局部变量遮蔽 <code>std::max</code></strong></td><td><code>int max = ...; int min = ...;</code> 之后的 <code>max(...)</code> / <code>min(...)</code> 会解析失败，必须写 <code>std::max</code> / <code>std::min</code>（Code02、Code03 都踩这个）</td></tr><tr><td>static 数组当参数</td><td>原 Java <code>arr = nums;</code> 直接存引用；C++ 存 <code>inline static const int* arr = nums.data();</code>，注意别让它指向已销毁的 <code>vector</code></td></tr><tr><td>返回值</td><td><code>int[]</code> → <code>vector&lt;int&gt;</code>（Code01 的 <code>maxSlidingWindow</code>）</td></tr><tr><td>哨兵值</td><td><code>Integer.MAX_VALUE</code> → <code>INT_MAX</code></td></tr><tr><td>输入</td><td><code>StreamTokenizer</code> + <code>in.nval</code> → 关同步的 <code>cin</code>；<code>TT_EOF</code> 循环 → <code>while (cin &gt;&gt; ...)</code></td></tr><tr><td>类名</td><td>提交 LeetCode 时改成 <code>Solution</code>，提交洛谷时改成 <code>Main</code>（原 Java 注释里已写明）</td></tr></tbody></table>
+<p>数据范围：<code>MAXN = 100001</code>（Code01、Code02）、<code>100005</code>（Code03），全部沿用原值。</p>
+<details>
+<summary>编译、自测与验证记录（点开）</summary>
+<ul><li>编译：三个实现分别 <code>g++ -std=c++17 -O2 -Wall</code>，全部 0 error、0 warning。</li><li><code>tests.cpp</code> 编译同样 0 error 0 warning，本次实跑输出（耗时约 0.75 s）：</li></ul>
+<p>  ```</p>
+<p>  Code01 ok</p>
+<p>  Code02 ok</p>
+<p>  Code03 ok</p>
+<p>  all pass</p>
+<p>  ```</p>
+<ul><li>demo 本次实跑（输入 → 输出）：</li></ul>
+<p>  - Code01 <code>8 3</code> + <code>1 3 -1 -3 5 3 6 7</code> → <code>3 3 5 5 6 7</code>；<code>1 1</code> + <code>1</code> → <code>1</code>；<code>5 5</code> + <code>1 5 2 9 3</code> → <code>9</code></p>
+<p>  - Code02 <code>4 4</code> + <code>8 2 4 7</code> → <code>2</code>；<code>6 4</code> + <code>8 2 4 7 5 8</code> → <code>4</code>；<code>4 0</code> + <code>7 7 7 7</code> → <code>4</code></p>
+<p>  - Code03 <code>4 5</code> + <code>(6,3) (2,4) (4,10) (12,15)</code> → <code>2</code>；<code>2 100</code> + <code>(1,1) (2,2)</code> → <code>-1</code></p>
+<ul><li>对拍方式：</li></ul>
+<p>  - Code01 1000 组 <code>n ≤ 60</code> 对 <code>O(nk)</code> 暴力，其中一半把值域压到 <code>[-3,3]</code> 故意制造大量相等，卡「弹队尾用 <code>&lt;=</code> 还是 <code>&lt;</code>」；<code>n = 100000</code> 且 <code>k = 1 / 50000 / 100000</code> 与<strong>稀疏表</strong>（<code>O(1)</code> 查询的区间 max）交叉验证；全等值 <code>k = 99999</code>、严格递增 <code>k = 3</code>、<code>n = 1</code> 单点特判。</p>
+<p>  - Code02 1000 组 <code>n ≤ 40</code> 对 <code>O(n²)</code> 暴力（<code>l</code> 固定时向右扩、极差超限即断）；同时在<strong>同一批数据</strong>上与 <code>multiset</code> 版独立实现（另一套「双指针 + 有序集合」写法）互相验证；<code>n = 100000</code> 全等值 <code>limit = 0</code> 必须得 <code>n</code>；<code>n = 100000</code> 随机值与 <code>multiset</code> 版交叉；<code>limit</code> 放到 <code>1e9</code> 必须得 <code>n</code>；严格递增且相邻差大于 <code>limit</code> 时必须得 <code>1</code>。</p>
+<p>  - Code03 800 组 <code>n ≤ 50</code>、<code>d</code> 取 <code>[0,25]</code> 对 <code>O(n²)</code> 暴力（排序后每个 <code>l</code> 向右找第一个极差 <code>&gt;= d</code> 的 <code>r</code>），其中四分之一把 x 压到 <code>[0,5]</code> 制造大量重复 x；同一批数据再与<strong>二分 + 稀疏表</strong>的独立实现交叉；<code>n = 100000</code> 随机点 <code>d = 0 / 500000 / 1000000</code> 三档交叉验证；高度全同 <code>d = 1</code> 必须 <code>-1</code>、<code>d = 0</code> 必须 <code>0</code>；单点 <code>d = 0 / 1</code>；x 跨度到 <code>1e9</code> 验差值不溢出。</p>
+<ul><li>待核实：Code03 的 <code>ok()</code> 空窗口判断是 C++ 版新增的（原 Java 在 <code>d == 0</code> 时会访问 <code>arr[-1]</code>），原题数据范围 <code>1 &lt;= D</code>，因此在正式数据上走不到这条分支；<code>d = 0</code> 的行为是本集唯一与原 Java 不同的地方。</li></ul>
+</details>
 </div></div></body></html>
