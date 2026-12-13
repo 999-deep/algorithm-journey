@@ -1,4 +1,4 @@
-// Give Away，java版
+﻿// Give Away，java版
 // 给定一个长度为n的数组arr，接下来有m条操作，每条操作是如下两种类型中的一种
 // 操作 0 a b c : 打印arr[a..b]范围上>=c的数字个数
 // 操作 1 a b   : 把arr[a]的值改成b
