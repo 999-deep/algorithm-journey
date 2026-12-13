@@ -23,108 +23,46 @@ th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
 th{background:#f8fafc}
 hr{border:0;border-top:1px solid var(--line);margin:20px 0}
 a{color:var(--acc)}
-</style></head><body><div class="w"><nav><a href="../路线.html">← 学习路线</a> <a href="class015.html">← 上一集</a> <a href="class017.html">下一集 →</a></nav><div class="content"><h2>016【入门】双端队列-双链表和固定数组实现</h2>
-<blockquote><strong>适用范围</strong>：A · 考研机试 / 蓝桥 B 组省赛 — 语言、链表、栈队列、二叉树、排序、位运算、递归、前缀和一类的基础课，机试和蓝桥 B 组都直接考</blockquote>
+</style></head><body><div class="w"><nav><a href="../路线.html#l016">← 学习路线</a> <a href="class015.html">← 上一集</a> <a href="class017.html">下一集 →</a></nav><div class="content">
+<h2>016【入门】双端队列-双链表和固定数组实现</h2>
+<blockquote><p><strong>适用范围</strong>：A · 考研机试 / 蓝桥 B 组省赛 — 语言、链表、栈队列、二叉树、排序、位运算、递归、前缀和一类的基础课，机试和蓝桥 B 组都直接考</p></blockquote>
 <p>本集只有一道设计题：用两种底层结构实现容量固定的循环双端队列。原作者给的是「双向链表版」和「环形数组版」两份实现，用来体会同一组接口在不同常数下的差别。</p>
 <h3>文件索引</h3>
-<table><thead><tr><th>题目</th><th>平台/题号</th><th>C++ 文件</th><th>输入输出</th></tr></thead><tbody>
-<tr><td>设计循环双端队列</td><td>LeetCode 641</td><td><a href="../cpp/class016/CircularDeque.cpp" target="_blank" rel="noopener">CircularDeque.cpp</a></td><td>无 main，LeetCode 接口题（构造函数 + 8 个方法）</td></tr>
-<tr><td>本集对拍/边界测试</td><td>—</td><td><a href="../cpp/class016/tests.cpp" target="_blank" rel="noopener">tests.cpp</a></td><td>随机操作对拍，输出 <code>all pass</code></td></tr>
-</tbody></table>
+<table><thead><tr><th>题目</th><th>平台/题号</th><th>C++ 文件</th><th>输入输出</th></tr></thead><tbody><tr><td>设计循环双端队列</td><td>LeetCode 641</td><td><a href="../cpp/class016/CircularDeque.cpp">CircularDeque.cpp</a></td><td>无 main，LeetCode 接口题（构造函数 + 8 个方法）</td></tr><tr><td>本集对拍/边界测试</td><td>—</td><td><a href="../cpp/class016/tests.cpp">tests.cpp</a></td><td>随机操作对拍，输出 <code>all pass</code></td></tr></tbody></table>
 <hr>
 <h3>一、设计循环双端队列（LeetCode 641）</h3>
 <h4>题目描述</h4>
 <p>设计一个容量为 <code>k</code> 的循环双端队列，支持以下操作：</p>
-<ul>
-<li><code>insertFront(value)</code>：向队头插入，成功返回 <code>true</code></li>
-<li><code>insertLast(value)</code>：向队尾插入，成功返回 <code>true</code></li>
-<li><code>deleteFront()</code>：删除队头元素，成功返回 <code>true</code></li>
-<li><code>deleteLast()</code>：删除队尾元素，成功返回 <code>true</code></li>
-<li><code>getFront()</code> / <code>getRear()</code>：取队头 / 队尾元素，空时返回 <code>-1</code></li>
-<li><code>isEmpty()</code> / <code>isFull()</code>：判空 / 判满</li>
-</ul>
+<ul><li><code>insertFront(value)</code>：向队头插入，成功返回 <code>true</code></li><li><code>insertLast(value)</code>：向队尾插入，成功返回 <code>true</code></li><li><code>deleteFront()</code>：删除队头元素，成功返回 <code>true</code></li><li><code>deleteLast()</code>：删除队尾元素，成功返回 <code>true</code></li><li><code>getFront()</code> / <code>getRear()</code>：取队头 / 队尾元素，空时返回 <code>-1</code></li><li><code>isEmpty()</code> / <code>isFull()</code>：判空 / 判满</li></ul>
 <p>队列满时插入返回 <code>false</code>，队列空时删除返回 <code>false</code>。</p>
 <h4>思路推导（保留原作者顺序）</h4>
 <p>原作者在同一个类里写了两版，并明确说了取舍：</p>
-<blockquote>其实内部就是双向链表。常数操作慢，但是 leetcode 数据量太小了，所以看不出劣势。</blockquote>
-<blockquote>自己用数组实现，常数操作快，但是 leetcode 数据量太小了，看不出优势。</blockquote>
+<blockquote><p>其实内部就是双向链表。常数操作慢，但是 leetcode 数据量太小了，所以看不出劣势。</p></blockquote>
+<blockquote><p>自己用数组实现，常数操作快，但是 leetcode 数据量太小了，看不出优势。</p></blockquote>
 <p>这里「双端队列」和「双向链表」不是巧合：双端队列要求两端都能 O(1) 进、O(1) 出，而单链表只能在一端 O(1)；双向链表（带 head/tail 两个指针，或者干脆用现成的 <code>std::deque</code>）刚好满足。所以第一版直接把活交给语言标准库的 deque —— 它的典型实现就是一串固定大小的块 + 中控数组，本质仍然是「双向」。</p>
 <p>第二版是重点，作者用<strong>固定长度数组 + 两个下标 l、r</strong> 手工模拟环形空间：</p>
-<ul>
-<li>数组长度就是容量 <code>k</code>，不开额外空间；</li>
-<li><code>l</code> 指向当前队头元素所在下标，<code>r</code> 指向当前队尾元素所在下标；</li>
-<li>下标超过 <code>k-1</code> 就绕回 0，也就是取模。作者没有写 <code>%</code>，而是写成 <code>r == limit - 1 ? 0 : r + 1</code>，因为对 2 的幂之外的数取模比一次比较慢，而这里比较的代价是常数且可预测；</li>
-<li>再用一个 <code>size</code> 记录元素个数。<strong>没有用 <code>l == r</code> 判空或判满</strong> —— 这是环形队列的经典坑：<code>l == r</code> 既可能是空也可能是满，必须额外一个计数器（或者刻意空一格）才能区分。作者选的是计数器，代价最小。</li>
-</ul>
+<ul><li>数组长度就是容量 <code>k</code>，不开额外空间；</li><li><code>l</code> 指向当前队头元素所在下标，<code>r</code> 指向当前队尾元素所在下标；</li><li>下标超过 <code>k-1</code> 就绕回 0，也就是取模。作者没有写 <code>%</code>，而是写成 <code>r == limit - 1 ? 0 : r + 1</code>，因为对 2 的幂之外的数取模比一次比较慢，而这里比较的代价是常数且可预测；</li><li>再用一个 <code>size</code> 记录元素个数。<strong>没有用 <code>l == r</code> 判空或判满</strong> —— 这是环形队列的经典坑：<code>l == r</code> 既可能是空也可能是满，必须额外一个计数器（或者刻意空一格）才能区分。作者选的是计数器，代价最小。</li></ul>
 <p>有了 <code>size</code>，判空判满就退化成两个比较，插入删除只需要维护 <code>l</code>、<code>r</code>、<code>size</code> 三个量：</p>
-<ul>
-<li><code>insertFront</code>：<code>l</code> 往前挪一格（<code>0</code> 绕到 <code>k-1</code>），写入；</li>
-<li><code>insertLast</code>：<code>r</code> 往后挪一格（<code>k-1</code> 绕到 <code>0</code>），写入；</li>
-<li><code>deleteFront</code>：<code>l</code> 往后挪一格，<code>size--</code>；</li>
-<li><code>deleteLast</code>：<code>r</code> 往前挪一格，<code>size--</code>。</li>
-</ul>
+<ul><li><code>insertFront</code>：<code>l</code> 往前挪一格（<code>0</code> 绕到 <code>k-1</code>），写入；</li><li><code>insertLast</code>：<code>r</code> 往后挪一格（<code>k-1</code> 绕到 <code>0</code>），写入；</li><li><code>deleteFront</code>：<code>l</code> 往后挪一格，<code>size--</code>；</li><li><code>deleteLast</code>：<code>r</code> 往前挪一格，<code>size--</code>。</li></ul>
 <p>还有一个容易漏的分支：<strong>在空队列里插入</strong>。此时 <code>l</code> 和 <code>r</code> 可能因为之前的删除操作停在任何位置（删除只动指针不清元素），必须先 <code>l = r = 0</code> 把两个指针拉回同一点，再写 <code>deque[0]</code>。原作者在 <code>insertFront</code> 和 <code>insertLast</code> 里都显式写了这个分支，不能省 —— 省了就会出现「空队列插入后 getFront 拿到旧值」的 bug。</p>
 <h4>状态定义</h4>
 <p>数组版的状态是四元组 <code>(deque, l, r, size)</code>：</p>
-<table><thead><tr><th>变量</th><th>含义</th></tr></thead><tbody>
-<tr><td><code>deque[0..k-1]</code></td><td>环形缓冲区，有效元素只在 <code>[l..r]</code> 沿环走 <code>size</code> 步的范围内</td></tr>
-<tr><td><code>l</code></td><td>队头下标</td></tr>
-<tr><td><code>r</code></td><td>队尾下标</td></tr>
-<tr><td><code>size</code></td><td>当前元素个数，<code>0 &lt;= size &lt;= k</code></td></tr>
-<tr><td><code>limit</code></td><td>容量 <code>k</code></td></tr>
-</tbody></table>
+<table><thead><tr><th>变量</th><th>含义</th></tr></thead><tbody><tr><td><code>deque[0..k-1]</code></td><td>环形缓冲区，有效元素只在 <code>[l..r]</code> 沿环走 <code>size</code> 步的范围内</td></tr><tr><td><code>l</code></td><td>队头下标</td></tr><tr><td><code>r</code></td><td>队尾下标</td></tr><tr><td><code>size</code></td><td>当前元素个数，<code>0 &lt;= size &lt;= k</code></td></tr><tr><td><code>limit</code></td><td>容量 <code>k</code></td></tr></tbody></table>
 <p>不变量：<code>size == 0</code> 时 <code>l</code>、<code>r</code> 无意义（下次插入时重置为 0）；<code>size &gt; 0</code> 时，从 <code>l</code> 沿正方向走 <code>size-1</code> 步恰好到 <code>r</code>，且 <code>0 &lt;= l, r &lt; k</code>。</p>
 <p>链表版的状态更简单：<code>deque</code>（双端队列本身） + <code>size</code> + <code>limit</code>，容器自己管头尾。</p>
 <h4>状态转移</h4>
-<table><thead><tr><th>操作</th><th>链表版</th><th>数组版</th></tr></thead><tbody>
-<tr><td><code>insertFront(x)</code></td><td>满则 false；否则 <code>push_front(x)</code>，<code>size++</code></td><td>满则 false；空则 <code>l=r=0, deque[0]=x</code>；否则 <code>l = (l==0 ? k-1 : l-1), deque[l]=x</code>；<code>size++</code></td></tr>
-<tr><td><code>insertLast(x)</code></td><td>满则 false；否则 <code>push_back(x)</code>，<code>size++</code></td><td>满则 false；空则 <code>l=r=0, deque[0]=x</code>；否则 <code>r = (r==k-1 ? 0 : r+1), deque[r]=x</code>；<code>size++</code></td></tr>
-<tr><td><code>deleteFront()</code></td><td>空则 false；否则 <code>pop_front()</code>，<code>size--</code></td><td>空则 false；否则 <code>l = (l==k-1 ? 0 : l+1)</code>，<code>size--</code></td></tr>
-<tr><td><code>deleteLast()</code></td><td>空则 false；否则 <code>pop_back()</code>，<code>size--</code></td><td>空则 false；否则 <code>r = (r==0 ? k-1 : r-1)</code>，<code>size--</code></td></tr>
-<tr><td><code>getFront()</code></td><td>空返 -1，否则 <code>front()</code></td><td>空返 -1，否则 <code>deque[l]</code></td></tr>
-<tr><td><code>getRear()</code></td><td>空返 -1，否则 <code>back()</code></td><td>空返 -1，否则 <code>deque[r]</code></td></tr>
-<tr><td><code>isEmpty()</code></td><td><code>size == 0</code></td><td><code>size == 0</code></td></tr>
-<tr><td><code>isFull()</code></td><td><code>size == limit</code></td><td><code>size == limit</code></td></tr>
-</tbody></table>
+<table><thead><tr><th>操作</th><th>链表版</th><th>数组版</th></tr></thead><tbody><tr><td><code>insertFront(x)</code></td><td>满则 false；否则 <code>push_front(x)</code>，<code>size++</code></td><td>满则 false；空则 <code>l=r=0, deque[0]=x</code>；否则 <code>l = (l==0 ? k-1 : l-1), deque[l]=x</code>；<code>size++</code></td></tr><tr><td><code>insertLast(x)</code></td><td>满则 false；否则 <code>push_back(x)</code>，<code>size++</code></td><td>满则 false；空则 <code>l=r=0, deque[0]=x</code>；否则 <code>r = (r==k-1 ? 0 : r+1), deque[r]=x</code>；<code>size++</code></td></tr><tr><td><code>deleteFront()</code></td><td>空则 false；否则 <code>pop_front()</code>，<code>size--</code></td><td>空则 false；否则 <code>l = (l==k-1 ? 0 : l+1)</code>，<code>size--</code></td></tr><tr><td><code>deleteLast()</code></td><td>空则 false；否则 <code>pop_back()</code>，<code>size--</code></td><td>空则 false；否则 <code>r = (r==0 ? k-1 : r-1)</code>，<code>size--</code></td></tr><tr><td><code>getFront()</code></td><td>空返 -1，否则 <code>front()</code></td><td>空返 -1，否则 <code>deque[l]</code></td></tr><tr><td><code>getRear()</code></td><td>空返 -1，否则 <code>back()</code></td><td>空返 -1，否则 <code>deque[r]</code></td></tr><tr><td><code>isEmpty()</code></td><td><code>size == 0</code></td><td><code>size == 0</code></td></tr><tr><td><code>isFull()</code></td><td><code>size == limit</code></td><td><code>size == limit</code></td></tr></tbody></table>
 <h4>复杂度</h4>
-<ul>
-<li>时间：8 个操作全部 O(1)。链表版是若干次指针操作；数组版每次只是几次比较 + 一次下标赋值。</li>
-<li>空间：O(k)。链表版除 k 个元素外还有每个结点的指针开销（实际常数更大），数组版严格 <code>k</code> 个 int。</li>
-</ul>
+<ul><li>时间：8 个操作全部 O(1)。链表版是若干次指针操作；数组版每次只是几次比较 + 一次下标赋值。</li><li>空间：O(k)。链表版除 k 个元素外还有每个结点的指针开销（实际常数更大），数组版严格 <code>k</code> 个 int。</li></ul>
 <p>原作者强调「数据量太小看不出差别」，指的是 LeetCode 641 的操作次数上限只有 2000 量级、k 也很小，链表多出来的常数被完全稀释。真到百万次操作的场景，数组版因为内存连续、无结点分配，通常会快一个档次。</p>
 <h4>易错点</h4>
-<ol>
-<li><strong>用 <code>l == r</code> 判空/判满</strong>。环形缓冲区里两者无法区分，必须额外维护 <code>size</code>（本题采用）或故意留一个空位。</li>
-<li><strong>空队列插入不重置指针</strong>。<code>l</code>、<code>r</code> 在删空后是「脏」的，直接 <code>l-1</code> 写入会让 <code>getFront</code>/<code>getRear</code> 读到错误位置；必须先 <code>l = r = 0</code>。</li>
-<li><strong>取模写错方向</strong>。<code>insertFront</code> 是 <code>l</code> 减一绕回 <code>k-1</code>，<code>insertLast</code> 是 <code>r</code> 加一绕回 <code>0</code>，两者不对称，很容易抄反。</li>
-<li><strong>删除后没有把 <code>size</code> 减到 0 就继续删</strong>。判空只看 <code>size</code>，所以 <code>size</code> 必须先减、且每一路都要减到，漏一处就会让空队列「看起来不空」。</li>
-<li><strong>Java 的 <code>new int[k]</code> 默认全 0</strong>：C++ 用 <code>vector&lt;int&gt;(k)</code> 也是全 0，这点一致；但如果换成 <code>new int[k]</code> 裸数组就要注意别读未初始化内存。</li>
-</ol>
+<ol><li><strong>用 <code>l == r</code> 判空/判满</strong>。环形缓冲区里两者无法区分，必须额外维护 <code>size</code>（本题采用）或故意留一个空位。</li><li><strong>空队列插入不重置指针</strong>。<code>l</code>、<code>r</code> 在删空后是「脏」的，直接 <code>l-1</code> 写入会让 <code>getFront</code>/<code>getRear</code> 读到错误位置；必须先 <code>l = r = 0</code>。</li><li><strong>取模写错方向</strong>。<code>insertFront</code> 是 <code>l</code> 减一绕回 <code>k-1</code>，<code>insertLast</code> 是 <code>r</code> 加一绕回 <code>0</code>，两者不对称，很容易抄反。</li><li><strong>删除后没有把 <code>size</code> 减到 0 就继续删</strong>。判空只看 <code>size</code>，所以 <code>size</code> 必须先减、且每一路都要减到，漏一处就会让空队列「看起来不空」。</li><li><strong>Java 的 <code>new int[k]</code> 默认全 0</strong>：C++ 用 <code>vector&lt;int&gt;(k)</code> 也是全 0，这点一致；但如果换成 <code>new int[k]</code> 裸数组就要注意别读未初始化内存。</li></ol>
 <hr>
 <h3>C++ 移植要点</h3>
-<ol>
-<li><strong>内部类 → 嵌套 struct</strong>。原 Java 是 <code>public class CircularDeque</code> 里套两个 <code>class MyCircularDeque1/2</code>，C++ 里写成 <code>struct CircularDeque { struct MyCircularDeque1 {...}; struct MyCircularDeque2 {...}; };</code>，类名、方法名、字段名（<code>size</code>、<code>limit</code>、<code>l</code>、<code>r</code>、<code>deque</code>）逐一保留。</li>
-<li><strong><code>Deque&lt;Integer&gt;</code> → <code>std::deque&lt;int&gt;</code></strong>。<code>offerFirst/offerLast/pollFirst/pollLast/peekFirst/peekLast</code> 分别对应 <code>push_front/push_back/pop_front/pop_back/front/back</code>。Java 的 <code>pollFirst</code> 空时返 null、<code>peekFirst</code> 空时返 null，这里因为外层已经用 <code>size</code> 判过空，语义等价。</li>
-<li><strong><code>int[] deque = new int[k]</code> → <code>vector&lt;int&gt; deque</code> + <code>assign(k, 0)</code></strong>。<code>assign</code> 保证长度恰为 k 且元素为 0，和 Java 默认值一致；不写成 <code>resize</code>，避免容器被复用后残留旧长度。</li>
-<li><strong>没有 <code>null</code></strong>，所以空队列的「取不到」只能用 <code>-1</code> 表达 —— 这正是题面要求，和 Java 版一致。</li>
-<li><strong>无需 <code>#ifndef NO_MAIN</code> 之外的输入输出</strong>：本题是 LeetCode 接口题，原 java 没有 main，C++ 也不写 main，只留 <code>#ifndef NO_MAIN</code> 兼容 tests.cpp 的 include。</li>
-<li><strong>提交方式</strong>：LeetCode 只认 <code>MyCircularDeque</code> 这一个类。提交时把 <code>MyCircularDeque2</code>（或 1）从 <code>CircularDeque</code> 里摘出来、改名 <code>Solution</code>（或按题目要求 <code>MyCircularDeque</code>），构造函数同名即可。文件头注释已写明。</li>
-<li><strong>常量折叠</strong>：<code>limit</code> 是运行期构造参数，不能写 <code>constexpr</code>；<code>deque</code> 长度固定后不再变化，所以数组版不需要扩容逻辑，也就没有 <code>vector</code> 的 reallocation 风险。</li>
-</ol>
+<ol><li><strong>内部类 → 嵌套 struct</strong>。原 Java 是 <code>public class CircularDeque</code> 里套两个 <code>class MyCircularDeque1/2</code>，C++ 里写成 <code>struct CircularDeque { struct MyCircularDeque1 {...}; struct MyCircularDeque2 {...}; };</code>，类名、方法名、字段名（<code>size</code>、<code>limit</code>、<code>l</code>、<code>r</code>、<code>deque</code>）逐一保留。</li><li><strong><code>Deque&lt;Integer&gt;</code> → <code>std::deque&lt;int&gt;</code></strong>。<code>offerFirst/offerLast/pollFirst/pollLast/peekFirst/peekLast</code> 分别对应 <code>push_front/push_back/pop_front/pop_back/front/back</code>。Java 的 <code>pollFirst</code> 空时返 null、<code>peekFirst</code> 空时返 null，这里因为外层已经用 <code>size</code> 判过空，语义等价。</li><li><strong><code>int[] deque = new int[k]</code> → <code>vector&lt;int&gt; deque</code> + <code>assign(k, 0)</code></strong>。<code>assign</code> 保证长度恰为 k 且元素为 0，和 Java 默认值一致；不写成 <code>resize</code>，避免容器被复用后残留旧长度。</li><li><strong>没有 <code>null</code></strong>，所以空队列的「取不到」只能用 <code>-1</code> 表达 —— 这正是题面要求，和 Java 版一致。</li><li><strong>无需 <code>#ifndef NO_MAIN</code> 之外的输入输出</strong>：本题是 LeetCode 接口题，原 java 没有 main，C++ 也不写 main，只留 <code>#ifndef NO_MAIN</code> 兼容 tests.cpp 的 include。</li><li><strong>提交方式</strong>：LeetCode 只认 <code>MyCircularDeque</code> 这一个类。提交时把 <code>MyCircularDeque2</code>（或 1）从 <code>CircularDeque</code> 里摘出来、改名 <code>Solution</code>（或按题目要求 <code>MyCircularDeque</code>），构造函数同名即可。文件头注释已写明。</li><li><strong>常量折叠</strong>：<code>limit</code> 是运行期构造参数，不能写 <code>constexpr</code>；<code>deque</code> 长度固定后不再变化，所以数组版不需要扩容逻辑，也就没有 <code>vector</code> 的 reallocation 风险。</li></ol>
 <h3>正确性验证</h3>
-<p><a href="../cpp/class016/tests.cpp" target="_blank" rel="noopener">tests.cpp</a> 实际执行了以下检查，运行输出 <code>all pass</code>：</p>
-<ol>
-<li><strong>手工边界</strong>：<code>k = 1</code> 时判空、判满、空取头尾（<code>-1</code>）、空删除（<code>false</code>）、插满后两端插入都失败、删空再插的顺序全过。</li>
-<li><strong>LeetCode 官方样例</strong>：<code>k = 3</code>，依次 <code>insertLast(1) / insertLast(2) / insertFront(3) / insertFront(4)=false / getRear()==2 / isFull / deleteLast / insertFront(4) / getFront()==4</code>。</li>
-<li><strong>随机对拍</strong>：<code>MyCircularDeque1</code>、<code>MyCircularDeque2</code> 与一份独立实现 <code>RefDeque</code>（用 <code>vector</code> 头插头删，O(k)，和两版写法都不同）三方比对。每次操作比对返回值，并断言 <code>size&lt;=limit</code>、<code>l/r</code> 下标合法、<code>b.deque.size()==k</code>、<code>a.size==b.size==c.v.size()</code>。</li>
-<li><strong>排空比对</strong>：对拍结束后从头反复 <code>getFront + deleteFront</code> 直到空，检查三份实现取出的序列完全相同；再塞满、确认 <code>isFull</code> 与插入失败，然后从尾取到头，检查反向序列也相同。</li>
-<li><strong>规模覆盖</strong>：<code>k = 1..8</code> 各 3000 次操作；随机容量 1..60 共 20 轮、每轮 5000 次；<strong>大边界 <code>k = 1000</code>、500000 次操作</strong>，值域覆盖 <code>0, ±1, ±2, 7, ±100, INT_MAX, INT_MIN, ±123456789</code>。</li>
-<li><strong>编译</strong>：<code>g++ -std=c++17 -O2 -Wall</code> 编译 <code>CircularDeque.cpp</code>（<code>-c</code>）与 <code>tests.cpp</code> 均 0 error 0 warning。</li>
-</ol>
+<p><a href="../cpp/class016/tests.cpp">tests.cpp</a> 实际执行了以下检查，运行输出 <code>all pass</code>：</p>
+<ol><li><strong>手工边界</strong>：<code>k = 1</code> 时判空、判满、空取头尾（<code>-1</code>）、空删除（<code>false</code>）、插满后两端插入都失败、删空再插的顺序全过。</li><li><strong>LeetCode 官方样例</strong>：<code>k = 3</code>，依次 <code>insertLast(1) / insertLast(2) / insertFront(3) / insertFront(4)=false / getRear()==2 / isFull / deleteLast / insertFront(4) / getFront()==4</code>。</li><li><strong>随机对拍</strong>：<code>MyCircularDeque1</code>、<code>MyCircularDeque2</code> 与一份独立实现 <code>RefDeque</code>（用 <code>vector</code> 头插头删，O(k)，和两版写法都不同）三方比对。每次操作比对返回值，并断言 <code>size&lt;=limit</code>、<code>l/r</code> 下标合法、<code>b.deque.size()==k</code>、<code>a.size==b.size==c.v.size()</code>。</li><li><strong>排空比对</strong>：对拍结束后从头反复 <code>getFront + deleteFront</code> 直到空，检查三份实现取出的序列完全相同；再塞满、确认 <code>isFull</code> 与插入失败，然后从尾取到头，检查反向序列也相同。</li><li><strong>规模覆盖</strong>：<code>k = 1..8</code> 各 3000 次操作；随机容量 1..60 共 20 轮、每轮 5000 次；<strong>大边界 <code>k = 1000</code>、500000 次操作</strong>，值域覆盖 <code>0, ±1, ±2, 7, ±100, INT_MAX, INT_MIN, ±123456789</code>。</li><li><strong>编译</strong>：<code>g++ -std=c++17 -O2 -Wall</code> 编译 <code>CircularDeque.cpp</code>（<code>-c</code>）与 <code>tests.cpp</code> 均 0 error 0 warning。</li></ol>
 <h3>本集小结</h3>
-<ul>
-<li>双端队列的本质要求是「两端都能 O(1) 进出」，双向链表天然满足；<code>std::deque</code> 是它的工程版实现。</li>
-<li>环形数组版的关键三件套：<strong>固定长度数组 + 取模绕回 + 独立 size 计数器</strong>。<code>size</code> 是区分「空」和「满」的唯一可靠依据。</li>
-<li>空队列插入必须先 <code>l = r = 0</code>，这是本题数组版唯一真正需要「想一下」的地方，其余都是机械的下标平移。</li>
-<li>两版接口完全一致，性能差异只在常数；原作者特意保留两版，是为了让人看清「接口相同、底层不同」时该怎么选 —— 数据量小选好写的，数据量大选数组。</li>
-</ul></div><nav style="margin-top:34px;padding-top:14px;border-top:1px solid var(--line)"><a href="../路线.html">← 学习路线</a> <a href="class015.html">← 上一集</a> <a href="class017.html">下一集 →</a></nav></div></body></html>
+<ul><li>双端队列的本质要求是「两端都能 O(1) 进出」，双向链表天然满足；<code>std::deque</code> 是它的工程版实现。</li><li>环形数组版的关键三件套：<strong>固定长度数组 + 取模绕回 + 独立 size 计数器</strong>。<code>size</code> 是区分「空」和「满」的唯一可靠依据。</li><li>空队列插入必须先 <code>l = r = 0</code>，这是本题数组版唯一真正需要「想一下」的地方，其余都是机械的下标平移。</li><li>两版接口完全一致，性能差异只在常数；原作者特意保留两版，是为了让人看清「接口相同、底层不同」时该怎么选 —— 数据量小选好写的，数据量大选数组。</li></ul>
+</div></div></body></html>
