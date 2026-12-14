@@ -30,8 +30,12 @@ async function main() {
   const markdown = [...changed].filter(file => /^md\/class\d{3}\.md$/.test(file));
   const cpp = [...changed].filter(file => /^cpp\/class\d{3}\/[\w.-]+\.cpp$/.test(file));
   const notes = markdown.map(file => file.replace(/^md\//, 'notes/').replace(/\.md$/, '.html'));
-  const files = [...markdown, ...cpp, ...notes];
-  const deleted = [...markdown, ...cpp].filter(file => !fs.existsSync(file));
+  // 工具脚本、路线锚点配置、根目录页面也一起同步，否则线上/他人重建会与本地不一致。
+  const tools = [...changed].filter(file => /^tools\/[\w.-]+\.(js|py|json)$/.test(file));
+  const jishi = [...changed].filter(file => /^jishi\/[\w.-]+\.json$/.test(file));
+  const pages = [...changed].filter(file => !file.includes('/') && file.endsWith('.html'));
+  const files = [...new Set([...markdown, ...cpp, ...notes, ...tools, ...jishi, ...pages])];
+  const deleted = [...markdown, ...cpp, ...tools, ...jishi, ...pages].filter(file => !fs.existsSync(file));
   if (deleted.length) throw new Error('这些源文件已被删除或改名，请先核对对应的网页入口。\n' + deleted.join('\n'));
 
   if (markdown.length) {
@@ -42,7 +46,7 @@ async function main() {
 
   const ahead = git(['log', '--oneline', 'origin/main..HEAD']).trim();
   if (files.length === 0 && !ahead) {
-    console.log('没有需要同步的笔记或 C++ 文件。');
+    console.log('没有需要同步的笔记、源码、工具或页面。');
     return;
   }
   if (files.length) console.log('本次同步的文件\n' + files.join('\n'));
@@ -54,7 +58,7 @@ async function main() {
 
   if (files.length) {
     git(['add', '--', ...files], true);
-    git(['commit', '--only', '-m', '更新课程笔记与 C++ 源码', '--', ...files], true);
+    git(['commit', '--only', '-m', '同步笔记、源码、工具与页面', '--', ...files], true);
   }
   git(['push', 'origin', 'HEAD:main'], true);
   console.log('已同步到 GitHub。');
