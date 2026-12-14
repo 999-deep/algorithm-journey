@@ -9,14 +9,20 @@ const CS = [];
 
 function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
 
+// 视频（B 站）链接一律新开一页，别把讲解页顶掉。
+function link(href, text) {
+  const blank = /^https?:\/\/([\w-]+\.)*bilibili\.com(\/|$)/i.test(href);
+  return '<a href="' + href + '"' + (blank ? ' target="_blank" rel="noopener"' : '') + '>' + text + '</a>';
+}
+
 function inline(s) {
   // 行内代码先抽走，避免其中的 $ 被当成公式、** 被当成加粗。
   s = s.replace(/`([^`]+)`/g, (m, c) => { CS.push('<code>' + esc(c) + '</code>'); return '\u0001' + (CS.length - 1) + '\u0002'; });
   s = s.replace(/\$\$([^$]+?)\$\$/g, (m, tex) => { KS.push(katex.renderToString(tex.trim(), { displayMode: true, throwOnError: false, output: 'html' })); return '\u0003' + (KS.length - 1) + '\u0004'; });
   s = s.replace(/\$([^$\n]+?)\$/g, (m, tex) => { KS.push(katex.renderToString(tex.trim(), { displayMode: false, throwOnError: false, output: 'html' })); return '\u0003' + (KS.length - 1) + '\u0004'; });
   s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
-  s = s.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (m, t, u) => '<a href="' + u + '">' + t + '</a>');
-  s = s.replace(/&lt;(https?:\/\/[^&]+)&gt;/g, (m, u) => '<a href="' + u + '">' + u + '</a>');
+  s = s.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (m, t, u) => link(u, t));
+  s = s.replace(/&lt;(https?:\/\/[^&]+)&gt;/g, (m, u) => link(u, u));
   s = s.replace(/\u0001(\d+)\u0002/g, (m, i) => CS[+i] || '');
   return s;
 }
