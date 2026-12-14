@@ -406,7 +406,11 @@ if (root[x] != 0) { father[root[x]] = root[x]; up[root[x]] = 0; }
 <details>
 <summary>编译、自测与验证记录（点开）</summary>
 
-- 编译：`$env:TMP="$PWD\tmpdir\tmp"; ../toolchain/w64devkit/bin/g++.exe -std=c++17 -O2 -Wall <file> -o tmpdir\b154\<name>.exe`
+- 编译（先设临时目录）：
+
+```powershell
+$env:TMP="$PWD\tmpdir\tmp"; ../toolchain/w64devkit/bin/g++.exe -std=c++17 -O2 -Wall <file> -o tmpdir\b154\<name>.exe
+```
   - 本集 14 个实现文件全部 **0 error、0 warning**。
   - `tests.cpp` 加 `"-Wl,--stack,268435456"` 编译，0 error、0 warning。
 - `tests.cpp` 本次实跑（2.8 s）原样输出：

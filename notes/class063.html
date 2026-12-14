@@ -44,12 +44,12 @@ if (bigLevel.count(word)) return len;      // 和对面这一层撞上了，接�
 if (dict.count(word)) { dict.erase(word); nextLevel.insert(word); }</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ul><li><strong>顺序不能换</strong>。先 <code>dict.erase</code> 再查 <code>bigLevel</code>，那个「两侧都可达」的交点词就被吃进 <code>nextLevel</code> 了，<code>bigLevel.count</code> 永远查不到——答案直接变 0。</li><li><code>change != old</code> 要跳过自己；否则会把原词塞进 dict 查询，虽然被 <code>dict.count</code> 挡住，但等于白跑。</li><li><code>word[j] = old</code> 必须在 <code>for change</code> 循环<strong>外</strong>回退，写在里面会让后续换位从被改过的字符出发。</li><li>换侧逻辑别抄错：</li></ul>
-<p>  ```cpp</p>
-<p>  if (nextLevel.size() <= bigLevel.size()) { smallLevel = nextLevel; /* bigLevel 不动 */ }</p>
-<p>  else { /* smallLevel ↔ bigLevel，再把 nextLevel 指回旧 smallLevel */ }</p>
-<p>  nextLevel.clear();</p>
-<p>  ```</p>
-<p>  只有「新一层比对面还小」时才只换小侧；否则小侧要整体让位。</p>
+<p>```cpp</p>
+<p>if (nextLevel.size() <= bigLevel.size()) { smallLevel = nextLevel; /* bigLevel 不动 */ }</p>
+<p>else { /* smallLevel ↔ bigLevel，再把 nextLevel 指回旧 smallLevel */ }</p>
+<p>nextLevel.clear();</p>
+<p>```</p>
+<p>只有「新一层比对面还小」时才只换小侧；否则小侧要整体让位。</p>
 <ul><li>返回的是<strong>单词数</strong>（<code>hit → hot → dot → dog → cog</code> 是 5），不是边数；无解返回 0。</li><li><code>endWord</code> 不在字典里直接返回 0。</li></ul>
 <p><strong>自测</strong>：<code>hit / cog / [&quot;hot&quot;,&quot;dot&quot;,&quot;dog&quot;,&quot;lot&quot;,&quot;log&quot;,&quot;cog&quot;]</code> 应输出 <code>5</code>；去掉 <code>cog</code> 的字典应输出 <code>0</code>。（本次均已运行。）</p>
 <p><strong>复杂度</strong>：时间 <code>O(26 · L · (b^(d/2)))</code> 量级（分支被小侧压住），空间 <code>O(b^(d/2))</code>。</p>
@@ -112,16 +112,6 @@ for (int i = 0, j = rsize - 1; i &lt; lsize; i++) {
 <table><thead><tr><th>点</th><th>说明</th></tr></thead><tbody><tr><td><code>Math.abs(long)</code></td><td>→ <code>llabs</code>（<code>&lt;cmath&gt;</code> 里的 <code>abs</code> 重载也能用，但混合 <code>int/long long</code> 时容易悄悄截断，统一写 <code>llabs</code>）</td></tr><tr><td><code>Arrays.sort(a, 0, len)</code></td><td>→ <code>std::sort(a, a + len)</code>，<strong>终点是 <code>a+len</code> 不是 <code>a+len-1</code></strong></td></tr><tr><td><code>int[] lsum</code> 作参数 / <code>int[][] sum</code></td><td>→ <code>long long* ans</code> 与 <code>int sum[][MAXS]</code>；二维数组按行传参要写全列宽，否则编译器推不出步长</td></tr><tr><td><code>long</code> 与 <code>int</code></td><td>Java <code>long</code> 组数据在 C++ 里要显式 <code>long long</code>（Code02 的 <code>s/w/arr/lsum/rsum</code>），少一个就是溢出</td></tr><tr><td><code>StreamTokenizer</code> 读 EOF</td><td>→ <code>ios::sync_with_stdio(false)</code> + <code>while (cin &gt;&gt; n)</code></td></tr><tr><td><code>Arrays.sort(nums)</code> 原地改</td><td>→ C++ 按值传 <code>vector&lt;int&gt;</code>，不污染调用方；但 <code>tests.cpp</code> 里如果按引用传就要自己备份</td></tr><tr><td><code>HashSet&lt;String&gt;</code></td><td>→ <code>unordered_set&lt;string&gt;</code>；<code>contains</code> → <code>count</code>，<code>removeAll</code> → 逐个 <code>erase</code></td></tr><tr><td>交换两侧集合</td><td>Java 直接换引用；C++ 里 <code>smallLevel = bigLevel</code> 是<strong>深拷贝</strong>，想省拷贝得用 <code>swap</code>，注意换完 <code>nextLevel</code> 指向谁（本实现用临时 <code>tmp</code> 三次赋值，语义与 Java 完全一致）</td></tr><tr><td>内嵌 <code>class Solution</code></td><td>Code04 原 Java 是 <code>Code04_PartitionMinimizeDifference</code> 里再嵌 <code>Solution</code>，C++ 平铺成一个同名 <code>struct</code>，提交时改名 <code>Solution</code></td></tr><tr><td><code>main</code></td><td>四个文件都带本地手测 <code>main</code>（Code01/03/04 是 LeetCode 模式原本没有的），用 <code>#ifndef NO_MAIN</code> 包住，<code>tests.cpp</code> 定义 <code>NO_MAIN</code> 后同时 include 四个 cpp</td></tr></tbody></table>
 <details>
 <summary>编译、自测与验证记录（点开）</summary>
-<ul><li>编译：<code>g++ -std=c++17 -O2 -Wall</code>，4 个实现 + <code>tests.cpp</code> 全部 0 error、0 warning。</li><li><code>tests.cpp</code> 本次实跑：只打印一行 <code>all pass</code>（此文件不做分模块打印）。对拍口径：</li></ul>
-<p>  1. Code01 vs <strong>单向 BFS</strong> 独立实现（双向广搜最直观的正确性来源）；</p>
-<p>  2. Code02 vs 小 <code>n</code> 的 <code>2^n</code> 子集枚举；</p>
-<p>  3. Code03 vs 两套独立实现——小 <code>n</code> 枚举 <code>2^n</code>、大 <code>n</code> 左右各朴素展开 + <strong>二分</strong>（不带相同数字压缩，路径与正式实现不同）；</p>
-<p>  4. Code04 vs 三套独立实现——小 <code>m</code> 枚举「选 <code>m/2</code> 个」、<code>m=30</code> 的 bitset DP（<code>dp[k][s]</code>）、折半枚举 + 二分整合。</p>
-<ul><li>手工实跑（真输出）：</li></ul>
-<p>  - LC127 <code>hit/cog/[&quot;hot&quot;,&quot;dot&quot;,&quot;dog&quot;,&quot;lot&quot;,&quot;log&quot;,&quot;cog&quot;]</code> → <code>5</code>；字典缺 <code>cog</code> → <code>0</code>；</p>
-<p>  - P4799 样例 <code>5 1000 / 100 1500 500 500 1000</code> → <code>8</code>；<code>2 10 / 5 6</code> → <code>3</code>；</p>
-<p>  - LC1755 三组样例 → <code>0</code>、<code>1</code>、<code>7</code>；</p>
-<p>  - LC2035 <code>[3,9,7,3]</code> → <code>2</code>；<code>[-36,36]</code> → <code>72</code>；<code>[2,-1,0,4,-2,-9]</code> → <code>0</code>。</p>
-<ul><li>未改 <code>cpp/</code>，四题移植无阻塞问题；<strong>不需要改 cpp</strong>。</li><li>待核实：Code02 两版题面参数（牛客 <code>n ≤ 30</code> / 洛谷 <code>n ≤ 40</code>）按文件头注释与洛谷题面记录，本次未联网复核洛谷当前的时空限制。</li></ul>
+<ul><li>编译：<code>g++ -std=c++17 -O2 -Wall</code>，4 个实现 + <code>tests.cpp</code> 全部 0 error、0 warning。</li><li><code>tests.cpp</code> 本次实跑：只打印一行 <code>all pass</code>（此文件不做分模块打印）。对拍口径：<ol><li>Code01 vs <strong>单向 BFS</strong> 独立实现（双向广搜最直观的正确性来源）；</li><li>Code02 vs 小 <code>n</code> 的 <code>2^n</code> 子集枚举；</li><li>Code03 vs 两套独立实现——小 <code>n</code> 枚举 <code>2^n</code>、大 <code>n</code> 左右各朴素展开 + <strong>二分</strong>（不带相同数字压缩，路径与正式实现不同）；</li><li>Code04 vs 三套独立实现——小 <code>m</code> 枚举「选 <code>m/2</code> 个」、<code>m=30</code> 的 bitset DP（<code>dp[k][s]</code>）、折半枚举 + 二分整合。</li></ol></li><li>手工实跑（真输出）：<ul><li>LC127 <code>hit/cog/[&quot;hot&quot;,&quot;dot&quot;,&quot;dog&quot;,&quot;lot&quot;,&quot;log&quot;,&quot;cog&quot;]</code> → <code>5</code>；字典缺 <code>cog</code> → <code>0</code>；</li><li>P4799 样例 <code>5 1000 / 100 1500 500 500 1000</code> → <code>8</code>；<code>2 10 / 5 6</code> → <code>3</code>；</li><li>LC1755 三组样例 → <code>0</code>、<code>1</code>、<code>7</code>；</li><li>LC2035 <code>[3,9,7,3]</code> → <code>2</code>；<code>[-36,36]</code> → <code>72</code>；<code>[2,-1,0,4,-2,-9]</code> → <code>0</code>。</li></ul></li><li>未改 <code>cpp/</code>，四题移植无阻塞问题；<strong>不需要改 cpp</strong>。</li><li>待核实：Code02 两版题面参数（牛客 <code>n ≤ 30</code> / 洛谷 <code>n ≤ 40</code>）按文件头注释与洛谷题面记录，本次未联网复核洛谷当前的时空限制。</li></ul>
 </details>
 </div></div></body></html>

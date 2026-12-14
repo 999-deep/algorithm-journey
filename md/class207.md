@@ -388,7 +388,11 @@ B<A
 <details>
 <summary>编译、自测与验证记录（点开）</summary>
 
-- 编译命令：`$env:TMP="$PWD\tmpdir\tmp"; ../toolchain/w64devkit/bin/g++.exe -std=c++17 -O2 -Wall "-Wl,--stack,268435456" <file>.cpp -o <exe>`。
+- 编译命令（先设临时目录）：
+
+```powershell
+$env:TMP="$PWD\tmpdir\tmp"; ../toolchain/w64devkit/bin/g++.exe -std=c++17 -O2 -Wall "-Wl,--stack,268435456" <file>.cpp -o <exe>
+```
 - 编译结果：本集 14 个实现 + `tests.cpp` 共 15 个文件，**0 error、0 warning**（GCC 16.2）。
 - `tests.cpp` 实跑（0.52s）：`all pass (24223 checks)`。
 - 手算用例实跑（每题 `_1` 与 `_2` 输出逐字节一致）：

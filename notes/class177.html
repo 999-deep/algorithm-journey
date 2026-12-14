@@ -37,11 +37,7 @@ a{color:var(--acc)}
 <h3 id="p1">一、回滚莫队与树上莫队的骨架</h3>
 <p><strong>为什么需要回滚</strong>：莫队窗口是靠「增删两端」滑动的。若只有「加」能更新答案、删不好更新，就在同一组里让右端只增、左端临时伸出再整段撤销；若只有「删」好更新，就反过来。撤销期间<strong>只还原计数，不还原答案</strong>——答案在伸出前备份，撤销后直接写回备份。</p>
 <p><strong>只增回滚（PPT 第 3 页）</strong>：</p>
-<ol><li>排序：先按 <code>jobl</code> 所在块号升序，再按 <code>jobr</code> 升序。</li><li>每组开始：清空计数与答案。设本组 <code>jobl</code> 所在块的右边界 <code>br</code>。</li><li>组内 <code>jobr &lt;= br</code> 的任务：直接暴力扫 <code>jobl..jobr</code> 求答案。</li><li>组内 <code>jobr &gt; br</code> 的任务：窗口初始 <code>winl = br + 1, winr = br</code>。</li></ol>
-<p>   - <code>jobr</code> 组内不降：先把 <code>winr</code> 推到 <code>jobr</code>（只加），此时备份 <code>backup</code>；</p>
-<p>   - 再把 <code>winl</code> 推到 <code>jobl</code>（只加），记录答案；</p>
-<p>   - 最后把 <code>winl</code> 退回 <code>br + 1</code>（只删，不更新答案），<code>答案 = backup</code>。</p>
-<ol><li>一组完成进入下一组，重复 2。</li></ol>
+<ol><li>排序：先按 <code>jobl</code> 所在块号升序，再按 <code>jobr</code> 升序。</li><li>每组开始：清空计数与答案。设本组 <code>jobl</code> 所在块的右边界 <code>br</code>。</li><li>组内 <code>jobr &lt;= br</code> 的任务：直接暴力扫 <code>jobl..jobr</code> 求答案。</li><li>组内 <code>jobr &gt; br</code> 的任务：窗口初始 <code>winl = br + 1, winr = br</code>。<ul><li><code>jobr</code> 组内不降：先把 <code>winr</code> 推到 <code>jobr</code>（只加），此时备份 <code>backup</code>；</li><li>再把 <code>winl</code> 推到 <code>jobl</code>（只加），记录答案；</li><li>最后把 <code>winl</code> 退回 <code>br + 1</code>（只删，不更新答案），<code>答案 = backup</code>。</li></ul></li><li>一组完成进入下一组，重复 2。</li></ol>
 <p><strong>只删回滚（PPT 第 8 页）</strong>：</p>
 <ol><li>排序：块号升序，<code>jobr</code> <strong>降序</strong>。</li><li>初始窗口 <code>winl = 1, winr = n</code>；每组的 <code>winl</code> 只会向右挪，<code>winr</code> 恒为 <code>n</code>。</li><li>进组先把 <code>winl</code> 挪到块的左边界 <code>bl</code>（只删），备份 <code>beforeJob</code>。</li><li>组内 <code>jobr</code> 不升：先 <code>winr</code> 退到 <code>jobr</code>（只删），备份 <code>backup</code>；再 <code>winl</code> 退到 <code>jobl</code>（只删）记录答案；然后 <code>winl</code> 加回 <code>bl</code>（只加，不更新答案），<code>答案 = backup</code>。</li><li>一组结束，<code>winr</code> 加回 <code>n</code>（只加），<code>答案 = beforeJob</code>。</li></ol>
 <p><strong>树上莫队（PPT 第 11 页）</strong>：生成<strong>括号序</strong> <code>seg</code>（不是欧拉序），每个节点 x 在 <code>seg</code> 里出现两次，位置 <code>st[x]</code>、<code>ed[x]</code>。设 <code>st[u] &lt; st[v]</code>，<code>lca = LCA(u,v)</code>：</p>
@@ -214,21 +210,21 @@ else          { c[pos] = newVal; update[tim].val = oldVal; }</code></pre>
 <details>
 <summary>编译、自测与验证记录（点开）</summary>
 <ul><li>编译：16 个实现统一 <code>g++ -std=c++17 -O2 -Wall</code>，14 个带 main 的 0 error、0 warning 并产出 exe；<code>Code02_ThresholdMajority1/2</code> 是 LeetCode 模式（无 main），直接链接会报 <code>undefined reference to 'WinMain'</code>，改用 <code>-c</code> 编译目标文件通过（预期行为）。</li><li><code>tests.cpp</code>：<code>#define NO_MAIN</code> + 16 个 namespace 各 include 一个实现；题 1~8 全部随机小数据与暴力对拍（题 1/2/3/4/5 各 200 轮、题 6/7/8 各 100 轮，且每题同时比对 <code>*1</code> 与 <code>*2</code> 两版），另加 LeetCode 3636 两组题面样例。本次实跑输出：</li></ul>
-<p>  ```</p>
-<p>  =================================</p>
-<p>  PASS=2604  FAIL=0</p>
-<p>  all pass</p>
-<p>  ```</p>
+<p>```</p>
+<p>=================================</p>
+<p>PASS=2604  FAIL=0</p>
+<p>all pass</p>
+<p>```</p>
 <ul><li>定位过程中修的三处都是<strong>测试脚本自身</strong>的问题，实现未改：题 2 的暴力一开始按「≥k 里数值最小」写（3636 实为「频率最高、并列最小」，对照题面后改正）；题 5/6/8 的静态数组与 <code>sum</code> 跨轮未清空。</li><li>各题 main 本次实跑（手算样例，输出与预期一致）：</li></ul>
-<p>  ```</p>
-<p>  Code01  6 3 / 1 2 3 3 2 1 / 1 6 2 5 3 3        => 6 6 3</p>
-<p>  Code03  4 / 2 1 2 1 / 2 / 1 4 2 4               => 2 2</p>
-<p>  Code04  4 2 / 1 -1 1 -1 / 1 4 2 3               => 4 2</p>
-<p>  Code05  5 3 / 0 1 2 0 3 / 1 3 2 5 1 5           => 3 4 4</p>
-<p>  Code06  5 2 / 3 1 5 2 4 / 1 5 2 4               => 11 3</p>
-<p>  Code07  5 3 / 1 2 1 3 2 / 1-2 2-3 3-4 4-5 / 1 3 2 5 1 5 => 2 3 3</p>
-<p>  Code08  2 3 5 / v 2 5 2 / w 6 3 / 1-2 / c 3 1 / 5 条操作 => 24 12 24</p>
-<p>  ```</p>
+<p>```</p>
+<p>Code01  6 3 / 1 2 3 3 2 1 / 1 6 2 5 3 3        => 6 6 3</p>
+<p>Code03  4 / 2 1 2 1 / 2 / 1 4 2 4               => 2 2</p>
+<p>Code04  4 2 / 1 -1 1 -1 / 1 4 2 3               => 4 2</p>
+<p>Code05  5 3 / 0 1 2 0 3 / 1 3 2 5 1 5           => 3 4 4</p>
+<p>Code06  5 2 / 3 1 5 2 4 / 1 5 2 4               => 11 3</p>
+<p>Code07  5 3 / 1 2 1 3 2 / 1-2 2-3 3-4 4-5 / 1 3 2 5 1 5 => 2 3 3</p>
+<p>Code08  2 3 5 / v 2 5 2 / w 6 3 / 1-2 / c 3 1 / 5 条操作 => 24 12 24</p>
+<p>```</p>
 <ul><li>待核实：题 5 题面 PPT 标 <code>0 &lt;= n</code>，但实现 <code>prepare</code> 在 <code>n = 0</code> 时 <code>sqrt(n) = 0</code> 会除零；洛谷题面按 <code>n ≥ 1</code> 处理。</li></ul>
 </details>
 </div></div></body></html>

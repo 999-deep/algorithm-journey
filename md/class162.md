@@ -350,7 +350,11 @@ void dfs3(int u) {
 <details>
 <summary>编译、自测与验证记录（点开）</summary>
 
-- 编译：14 个 cpp 全部用 `-std=c++17 -O2 -Wall` 编过，0 warning；05/06/07 另加 `-Wl,--stack,268435456`（1e5~1e6 深链）。命令：`$env:TMP="$PWD\tmpdir\tmp"; ..\toolchain\w64devkit\bin\g++.exe -std=c++17 -O2 -Wall xxx.cpp -o xxx.exe`。
+- 编译：14 个 cpp 全部用 `-std=c++17 -O2 -Wall` 编过，0 warning；05/06/07 另加 `-Wl,--stack,268435456`（1e5~1e6 深链）。命令：
+
+```powershell
+$env:TMP="$PWD\tmpdir\tmp"; ..\toolchain\w64devkit\bin\g++.exe -std=c++17 -O2 -Wall xxx.cpp -o xxx.exe
+```
 - 对拍与压力测试（`cpp/class162/tests.cpp`，本机实跑）：`======== cases=15 fail=0 ========`，15 项全 `[ok]`——01 随机 300 组；02 随机 300 组 + 20 万点长链整树取反；03 随机 300 组 + 10 万点长链交替 Cover/Add；04 随机 300 组 + 10 万点 1 万次查询；05 随机 300 组（含 k 大于链数）+ 菊花 10 万 k=1 与 k=n；06 随机 200 组 + 10^6 长链；07 随机 200 组 + 菊花 10 万（C(n-1,3) 超 int）+ 10 万长链 + n=1。
 - 手搓样例（两版输出一致）：
   - 题一 `4 4 / 1 2 / 2 3 / 3 4 / P 1 4 / Q 2 3 / P 1 2 / Q 1 2` → `1`、`2`

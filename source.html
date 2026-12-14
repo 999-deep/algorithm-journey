@@ -14,8 +14,9 @@
     a { color: #214fa9; }
     button, .download { border: 1px solid #becbe0; border-radius: 6px; background: #fff; color: #1e3d71; padding: 6px 13px; font: inherit; text-decoration: none; cursor: pointer; }
     button:disabled { opacity: .55; cursor: default; }
-    pre { margin: 0; padding: 18px; overflow: auto; min-height: 160px; max-height: 78vh; border: 1px solid #dce1e8; border-radius: 8px; background: #fff; tab-size: 4; }
-    code { font: 14px/1.65 Consolas, "Courier Prime", monospace; }
+    #editor { display: block; width: 100%; height: 78vh; min-height: 160px; margin: 0; padding: 18px; resize: vertical; overflow: auto; border: 1px solid #dce1e8; border-radius: 8px; background: #fff; color: #1b2330; tab-size: 4; white-space: pre; font: 14px/1.65 Consolas, "Courier Prime", monospace; }
+    #editor:focus { outline: 2px solid #8da9d4; outline-offset: 1px; }
+    .hint { margin: 8px 0 10px; color: #41516a; font-size: 13px; }
     #status { color: #41516a; }
     [hidden] { display: none !important; }
   </style>
@@ -27,11 +28,13 @@
       <h1 id="file-name">C++ 源码</h1>
       <div class="actions">
         <button id="copy" type="button" disabled>复制代码</button>
+        <button id="reset" type="button" disabled>恢复原码</button>
         <a id="download" class="download" hidden>下载 .cpp</a>
         <span id="status" role="status">正在读取源码…</span>
       </div>
+      <p class="hint">可直接在下方编写，Tab 键缩进；修改会自动保存到当前浏览器，复制和下载均使用修改后的代码。</p>
     </header>
-    <pre id="viewer" tabindex="0" aria-label="C++ 源码" hidden><code id="code"></code></pre>
+    <textarea id="editor" aria-label="可编辑的 C++ 源码" spellcheck="false" wrap="off" hidden></textarea>
   </main>
   <script>
     async function showSource() {
@@ -54,37 +57,95 @@
       document.title = match[2] + ' · 算法通关之路';
       document.getElementById('back').href = '路线.html#l' + match[1];
       const download = document.getElementById('download');
-      const viewer = document.getElementById('viewer');
-      const code = document.getElementById('code');
+      const editor = document.getElementById('editor');
       const copy = document.getElementById('copy');
+      const reset = document.getElementById('reset');
+      const storageKey = 'algorithm-cpp-editor:' + path;
+      let originalSource = '';
+      let saveTimer;
 
       try {
         const response = await fetch(source, { mode: 'same-origin' });
         if (!response.ok) throw new Error('Source HTTP ' + response.status);
-        code.textContent = new TextDecoder('utf-8', { fatal: true }).decode(await response.arrayBuffer());
+        originalSource = new TextDecoder('utf-8', { fatal: true }).decode(await response.arrayBuffer()).replace(/\r\n?/g, '\n');
       } catch {
         status.textContent = '暂时读不到源码，请刷新或从学习路线重试。';
         return;
       }
 
+      let savedSource = null;
+      try {
+        savedSource = localStorage.getItem(storageKey);
+      } catch {
+        status.textContent = '当前浏览器无法保存草稿，请及时下载修改后的代码。';
+      }
+      editor.value = savedSource === null ? originalSource : savedSource;
+
+      function saveDraft() {
+        clearTimeout(saveTimer);
+        try {
+          if (editor.value === originalSource) {
+            localStorage.removeItem(storageKey);
+            status.textContent = '内容与原始源码一致';
+          } else {
+            localStorage.setItem(storageKey, editor.value);
+            status.textContent = '已自动保存到当前浏览器';
+          }
+        } catch {
+          status.textContent = '草稿保存失败，请下载修改后的代码。';
+        }
+      }
+
       download.href = source.href;
       download.download = match[2];
       download.hidden = false;
-      viewer.hidden = false;
+      editor.hidden = false;
       copy.disabled = false;
-      status.textContent = '';
+      reset.disabled = false;
+      if (savedSource !== null && savedSource !== originalSource) {
+        status.textContent = '已恢复当前浏览器中保存的修改';
+      } else if (!status.textContent.includes('无法保存')) {
+        status.textContent = '可直接编辑';
+      }
+
+      editor.addEventListener('input', () => {
+        status.textContent = '正在编辑…';
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(saveDraft, 400);
+      });
+      editor.addEventListener('keydown', event => {
+        if (event.key === 'Tab') {
+          event.preventDefault();
+          editor.setRangeText('    ', editor.selectionStart, editor.selectionEnd, 'end');
+          editor.dispatchEvent(new Event('input'));
+        }
+        if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's') {
+          event.preventDefault();
+          saveDraft();
+        }
+      });
+      window.addEventListener('pagehide', saveDraft);
+
       copy.addEventListener('click', async () => {
         try {
-          await navigator.clipboard.writeText(code.textContent);
-          status.textContent = '已复制';
+          await navigator.clipboard.writeText(editor.value);
+          status.textContent = '已复制修改后的代码';
         } catch {
-          const selection = window.getSelection();
-          const range = document.createRange();
-          range.selectNodeContents(code);
-          selection.removeAllRanges();
-          selection.addRange(range);
+          editor.focus();
+          editor.select();
           status.textContent = '已选中源码，按 Ctrl+C 复制。';
         }
+      });
+      reset.addEventListener('click', () => {
+        editor.value = originalSource;
+        saveDraft();
+        editor.focus();
+      });
+      download.addEventListener('click', () => {
+        const blob = new Blob([editor.value], { type: 'text/x-c++;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        download.href = url;
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
       });
     }
     showSource();

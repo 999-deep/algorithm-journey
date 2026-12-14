@@ -344,7 +344,11 @@ if (minv[i << 1] < minv[i]) lazySetMax(i << 1, minv[i]);
 <details>
 <summary>编译、自测与验证记录（点开）</summary>
 
-编译环境：`..\toolchain\w64devkit\bin\g++.exe`（GCC 16.2），`-std=c++17 -O2 -Wall`，`$env:TMP="$PWD\tmpdir\tmp"`。
+编译环境：`..\toolchain\w64devkit\bin\g++.exe`（GCC 16.2），`-std=c++17 -O2 -Wall`。编译前先设临时目录：
+
+```powershell
+$env:TMP="$PWD\tmpdir\tmp"
+```
 
 9 个实现文件逐个编译，退出码均 0，无任何 warning：
 

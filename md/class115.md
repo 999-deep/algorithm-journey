@@ -201,7 +201,11 @@ PPT 第 6 页把流程拆成三句原话：
 <details>
 <summary>编译、自测与验证记录（点开）</summary>
 
-- 编译命令统一：`$env:TMP="$PWD\tmpdir\tmp"; ../toolchain/w64devkit/bin/g++.exe -std=c++17 -O2 -Wall xxx.cpp -o xxx.exe`。
+- 编译命令统一（先设临时目录，再编译）：
+
+```powershell
+$env:TMP="$PWD\tmpdir\tmp"; ../toolchain/w64devkit/bin/g++.exe -std=c++17 -O2 -Wall xxx.cpp -o xxx.exe
+```
 - ACM 版 5 个（Code02_SkylineLuogu、Code03_AreaSum、Code04_PerimeterSum1、Code04_PerimeterSum2、tests）编译 **exit 0，0 warning**。
 - LeetCode 模式的 4 个（Code01 两版、Code02_SkylineLeetcode 两版）**本来就没有 main**，直接链接会报 `undefined reference to 'WinMain'`，这是预期行为；改用 `-c` 只编译不链接，4 个全部 **exit 0、0 warning**。
 - `tests.cpp` 编译 exit 0，运行 exit 0，耗时约 0.96 s，完整输出逐行：

@@ -203,15 +203,7 @@ G</code></pre>
 <table><thead><tr><th>点</th><th>说明</th></tr></thead><tbody><tr><td>类与类内静态量</td><td>原 java 的 <code>static int[]</code> 全部改成 <code>inline static int arr[MAXN]</code>，包在 <code>struct Code0X_XXX</code> 里；15 个文件能一起 include 而不冲突</td></tr><tr><td>递归深度</td><td>10⁵~1.5e5 的链上 dfs 递归必爆 1MB 栈：统一 <code>-Wl,--stack,268435456</code>，主流程按原 java 改成 <code>dfs3/dfs4</code> 迭代版</td></tr><tr><td>输入</td><td>java 用 <code>BufferedReader</code>/<code>StreamTokenizer</code> 的，C++ 保留原作的 1MB <code>fread</code> FastReader；原作者 C++ 版就是 <code>cin</code> 关同步</td></tr><tr><td>输入顺序</td><td>P6329 是「n m → n 个点权 → n-1 条边」，P3241 是「n m A → 年龄 → 边」，别照抄别的题的「边在前」</td></tr><tr><td>long long</td><td>距离和 / 花费 / 答案统一 <code>long long</code>；P6329 的点权和最多 1e5×1e4=1e9 是 int 边界，别赌</td></tr><tr><td>名字冲突</td><td>原 java 的 <code>sort(int[],int,int)</code> 与 <code>std::sort</code> 冲突 → 改 <code>sortList</code>（Code06 即此）；<code>min/max</code> 作为字段名也要避开 <code>std::min/max</code></td></tr><tr><td>栈内大数组</td><td><code>struct</code> 内 <code>inline static</code> 大数组放静态区（P3241 约 96MB），不要在 <code>main</code> 里开栈上数组</td></tr><tr><td>多版共存</td><td>一个 <code>struct</code> 一套静态量，同名函数（<code>add/query/compute</code>）互不冲突，这是 15 个实现能塞进同一目录的前提</td></tr></tbody></table>
 <details>
 <summary>编译、自测与验证记录（点开）</summary>
-<ul><li>编译：15 个 <code>.cpp</code> 全部 <code>g++ -std=c++17 -O2 -Wall</code>，<strong>0 error、0 warning</strong>；exe 链接统一加 <code>-Wl,--stack,268435456</code>（PowerShell 里整体加引号）。每个实现文件都带 <code>#ifndef NO_MAIN … #endif</code>，需要本地 include 时定义 <code>NO_MAIN</code>；本集的 <code>tests.cpp</code> 不 include，而是把每个 exe 当黑盒跑。</li><li>七组手推样例实跑输出（逐题一行，均已运行）：</li></ul>
-<p>  - P6329：<code>3 2 7</code></p>
-<p>  - P10603：<code>5 0</code></p>
-<p>  - P10604：<code>2 1 1 2</code></p>
-<p>  - P3345：<code>0 3</code></p>
-<p>  - P3241：<code>2 1</code></p>
-<p>  - P5311：<code>3 1</code></p>
-<p>  - P2056：<code>3 3 1 0 -1</code></p>
-<ul><li><code>tests.exe</code> 本次实跑原文：</li></ul>
+<ul><li>编译：15 个 <code>.cpp</code> 全部 <code>g++ -std=c++17 -O2 -Wall</code>，<strong>0 error、0 warning</strong>；exe 链接统一加 <code>-Wl,--stack,268435456</code>（PowerShell 里整体加引号）。每个实现文件都带 <code>#ifndef NO_MAIN … #endif</code>，需要本地 include 时定义 <code>NO_MAIN</code>；本集的 <code>tests.cpp</code> 不 include，而是把每个 exe 当黑盒跑。</li><li>七组手推样例实跑输出（逐题一行，均已运行）：<ul><li>P6329：<code>3 2 7</code></li><li>P10603：<code>5 0</code></li><li>P10604：<code>2 1 1 2</code></li><li>P3345：<code>0 3</code></li><li>P3241：<code>2 1</code></li><li>P5311：<code>3 1</code></li><li>P2056：<code>3 3 1 0 -1</code></li></ul></li><li><code>tests.exe</code> 本次实跑原文：</li></ul>
 <pre><code>problem 1 : 20 cases x 1 files, fail=0
 problem 2 : 20 cases x 2 files, fail=0
 problem 3 : 20 cases x 2 files, fail=0
@@ -220,16 +212,7 @@ problem 5 : 20 cases x 2 files, fail=0
 problem 6 : 20 cases x 2 files, fail=0
 problem 7 : 12 cases x 4 files, fail=0
 total checks=268 fail=0</code></pre>
-<p>  第一轮是 <code>total checks=268 fail=14</code>，14 个失败全在 P3345，且失败样例里都出现点权被减成负数 —— 题面保证「任意时刻点权非负」，是造数据不合题意，把生成器的下界改成 <code>-min(val[x],5)</code> 后第二轮全绿。<strong>这条记的是「对拍挂了先怀疑数据合不合法」，不是改实现</strong>。</p>
-<ul><li>大规模一致性（本次实跑，仅比对输出、未做计时）：</li></ul>
-<p>  - P10604：n=15000 链、k=5000，<code>Code03_AtmTree1</code> 与 <code>Code03_AtmTree2</code> 各 15000 行，<code>Compare-Object</code> 差异 0。</p>
-<p>  - P3345：n=m=10⁵，两版各 100000 行，差异 0。</p>
-<p>  - P5311：n=m=10⁵，两版各 100000 行，差异 0。</p>
-<p>  - P2056：n=10⁵、m=2×10⁵，四版各 133042 行，任意两版差异 0。</p>
-<ul><li>待核实：</li></ul>
-<p>  1. 洛谷官方样例拿不到（<code>?_contentOnly=1</code> 对 P6329/P10603/P10604/P3345/P3241/P5311/P2056 一律 404，直接 GET 只返回 JS 空壳），所以「自测」用的是自己手推的小样例，没有和官方样例对过。</p>
-<p>  2. P6329、P3241 是强制在线题，只做了 20 组随机小数据对拍，没在 1e5 规模上核答案（编码使外部造数据不可行）。</p>
-<p>  3. 大规模只比对「几版输出一致」，没有独立暴力校验 1e5 规模的答案。</p>
-<p>  4. P2056 的「点分树+可删堆」版作者原话是「一个测试用例空间超标」，我这里没在洛谷上实交验证，标明出处而已。</p>
+<p>第一轮是 <code>total checks=268 fail=14</code>，14 个失败全在 P3345，且失败样例里都出现点权被减成负数 —— 题面保证「任意时刻点权非负」，是造数据不合题意，把生成器的下界改成 <code>-min(val[x],5)</code> 后第二轮全绿。<strong>这条记的是「对拍挂了先怀疑数据合不合法」，不是改实现</strong>。</p>
+<ul><li>大规模一致性（本次实跑，仅比对输出、未做计时）：<ul><li>P10604：n=15000 链、k=5000，<code>Code03_AtmTree1</code> 与 <code>Code03_AtmTree2</code> 各 15000 行，<code>Compare-Object</code> 差异 0。</li><li>P3345：n=m=10⁵，两版各 100000 行，差异 0。</li><li>P5311：n=m=10⁵，两版各 100000 行，差异 0。</li><li>P2056：n=10⁵、m=2×10⁵，四版各 133042 行，任意两版差异 0。</li></ul></li><li>待核实：<ol><li>洛谷官方样例拿不到（<code>?_contentOnly=1</code> 对 P6329/P10603/P10604/P3345/P3241/P5311/P2056 一律 404，直接 GET 只返回 JS 空壳），所以「自测」用的是自己手推的小样例，没有和官方样例对过。</li><li>P6329、P3241 是强制在线题，只做了 20 组随机小数据对拍，没在 1e5 规模上核答案（编码使外部造数据不可行）。</li><li>大规模只比对「几版输出一致」，没有独立暴力校验 1e5 规模的答案。</li><li>P2056 的「点分树+可删堆」版作者原话是「一个测试用例空间超标」，我这里没在洛谷上实交验证，标明出处而已。</li></ol></li></ul>
 </details>
 </div></div></body></html>

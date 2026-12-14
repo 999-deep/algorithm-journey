@@ -35,14 +35,11 @@ a{color:var(--acc)}
 <p><strong>文件索引</strong></p>
 <table><thead><tr><th>#</th><th>题目</th><th>平台</th><th>文件</th><th>要点</th></tr></thead><tbody><tr><td>1</td><td>普通平衡树</td><td>洛谷 P3369</td><td><a href="../source.html?file=cpp/class148/Code01_AVL1.cpp">Code01_AVL1.cpp</a></td><td>AVL 六操作，<code>x ≤ 10^7</code>，操作 ≤ 10^5</td></tr><tr><td>2</td><td>普通平衡树（参考版）</td><td>洛谷 P3369</td><td><a href="../source.html?file=cpp/class148/Code01_AVL2.cpp">Code01_AVL2.cpp</a></td><td>同算法另一套命名（<code>siz/ls/rs/key_count/getRank</code>），可交叉对拍</td></tr><tr><td>3</td><td>普通平衡树（加强 + 强制在线）</td><td>洛谷 P6136</td><td><a href="../source.html?file=cpp/class148/FollowUp1.cpp">FollowUp1.cpp</a></td><td><code>x</code> 要与 <code>lastAns</code> 异或，答案压成一个异或和</td></tr><tr><td>4</td><td>同上（参考版）</td><td>洛谷 P6136</td><td><a href="../source.html?file=cpp/class148/FollowUp2.cpp">FollowUp2.cpp</a></td><td>同上</td></tr><tr><td>5</td><td>重建队列</td><td>LeetCode 406</td><td><a href="../source.html?file=cpp/class148/Code02_ReconstructionQueue.cpp">Code02_ReconstructionQueue.cpp</a></td><td>名次树「按位置插入」，无删除</td></tr></tbody></table>
 <span id="problem-code01_avl1" aria-hidden="true"></span><h3 id="p1">一、AVL 有序表（Code01_AVL1 / Code01_AVL2）</h3>
-<h4>题目</h4>
-<p>可重集合，六种操作：加 <code>x</code>（重复算多个）、删 <code>x</code>（只删一个）、查 <code>x</code> 排名（比 <code>x</code> 小的个数 + 1）、查第 <code>k</code> 小、查前驱（小于 <code>x</code> 的最大数，不存在返回 <code>INT_MIN</code>）、查后继（大于 <code>x</code> 的最小数，不存在返回 <code>INT_MAX</code>）。</p>
-<h4>关键观察</h4>
-<p><strong>普通 BST 会被有序数据打穿。</strong> 插入 1,2,…,10^5 时 BST 退化成链，单次 <code>O(n)</code>。所有六种操作本质上都是「沿一条根到叶的路径走」，所以只要树高是 <code>O(log n)</code>，六种操作就同时是 <code>O(log n)</code> —— 问题被压缩成一句话：<strong>怎么让树高恒为 O(log n)</strong>。</p>
+<p><strong>题目</strong>：可重集合，六种操作：加 <code>x</code>（重复算多个）、删 <code>x</code>（只删一个）、查 <code>x</code> 排名（比 <code>x</code> 小的个数 + 1）、查第 <code>k</code> 小、查前驱（小于 <code>x</code> 的最大数，不存在返回 <code>INT_MIN</code>）、查后继（大于 <code>x</code> 的最小数，不存在返回 <code>INT_MAX</code>）。</p>
+<p><strong>关键观察</strong>：<strong>普通 BST 会被有序数据打穿。</strong> 插入 1,2,…,10^5 时 BST 退化成链，单次 <code>O(n)</code>。所有六种操作本质上都是「沿一条根到叶的路径走」，所以只要树高是 <code>O(log n)</code>，六种操作就同时是 <code>O(log n)</code> —— 问题被压缩成一句话：<strong>怎么让树高恒为 O(log n)</strong>。</p>
 <p>AVL 的答案是不变量：任一节点左右子树高度差 ≤ 1。带这条约束的树高上界是 <code>1.44·log₂(n+2)</code>，n 到 10^5 时也就 25 层左右，递归深度完全无害。</p>
 <p><strong>节点用数组池，不用指针。</strong> <code>key/height/left/right/count/size</code> 六个 <code>int</code> 数组，<code>cnt</code> 是分配计数，<code>head</code> 是根，编号 0 是空节点。好处是常量小、不需要 <code>new</code>，坏处是所有「空节点」的域必须永远保持 0 —— 尤其 <code>height[0] = 0</code>。如果把 0 号当叶子给 1，所有叶子的高度都会虚高一格，整棵树的失衡判定全部平移。</p>
-<h4>关键一步</h4>
-<p>三个动作撑起整个结构：</p>
+<p><strong>关键一步</strong>：三个动作撑起整个结构：</p>
 <ol><li><code>up(i)</code>：<code>size[i] = size[left[i]] + size[right[i]] + count[i]</code>，<code>height[i] = max(height[left[i]], height[right[i]]) + 1</code>。旋转内部必须先 <code>up(旧根)</code> 再 <code>up(新根)</code>，否则新根读到的是旧根的过时高度。</li><li>左右旋只改三条指针，返回新根。<strong>调用处必须用返回值接孩子</strong>（<code>left[i] = add(left[i], num)</code>），旋转换头后父节点认的是返回值，不是原来那个编号。</li><li><code>maintain(i)</code> 修失衡。设 <code>lh = height[left[i]]</code>、<code>rh = height[right[i]]</code>：<code>lh - rh &gt; 1</code> 时，若 <code>height[left[left[i]]] &gt;= height[right[left[i]]]</code> 是 LL，右旋一次；否则是 LR，先 <code>left[i] = leftRotate(left[i])</code> 把左孩子转成 LL 再右旋。右边对称。用 <code>&gt;=</code> 把等高归给单旋，双旋只在真需要时发生。</li></ol>
 <p>插入：递归到空位 <code>key[++cnt] = num</code>、三个域置 1；命中同 key 就 <code>count[i]++</code>（词频，不新建节点）；回溯 <code>up(i)</code> 后 <code>return maintain(i)</code>。</p>
 <p>删除前先判存在，原作者的小技巧：</p>
@@ -53,21 +50,17 @@ rank(num + 1)  // ≤ num 的个数 + 1    →  num 在表里时比 rank(num) �
 <p>排名/第 k 小是同一件事的两个方向，都靠 <code>size[left]</code> 做二分：</p>
 <ul><li><code>small(i, num)</code>：<code>key[i] &gt;= num</code> 往左（本节点和右子树都不算）；否则 <code>size[left[i]] + count[i]</code> 计入再往右。排名 = 返回值 + 1。</li><li><code>index(i, k)</code>：<code>size[left[i]] &gt;= k</code> 往左；<code>size[left[i]] + count[i] &lt; k</code> 往右且 <code>k -= size[left[i]] + count[i]</code>；否则命中 <code>key[i]</code>（落在词频区间里）。</li></ul>
 <p>前驱后继是 <code>max/min</code> 在递归返回值上收口：<code>key[i] &gt;= num</code> 往左，否则 <code>max(key[i], pre(right[i], num))</code>；空节点返回 <code>INT_MIN</code>。这个哨兵正好就是题目要求的「不存在返回整数最小值」，不需要额外特判。后继对称，<code>INT_MAX</code>。</p>
-<h4>边界与易错</h4>
+<p><strong>边界与易错</strong>：</p>
 <ul><li><code>height[0]</code> 必须是 0；所有 <code>clear()</code> 只清 <code>[1, cnt]</code>，0 号永远不碰。</li><li>双孩子删除的两步顺序（先摘后继、再接管）是这题最容易写反的地方。</li><li><code>remove(num)</code> 里 <code>rank(num + 1)</code> 在 <code>num == INT_MAX</code> 时溢出。P3369 保证 <code>|x| ≤ 10^7</code>，安全；换成任意 int 值域就得改成「先 <code>index</code> 命中再删」或词频判存在。</li><li>哨兵值参与运算：<code>pre</code> 在空表返回 <code>INT_MIN</code>、<code>post</code> 返回 <code>INT_MAX</code>、空表 <code>rank</code> 恒为 1，这些不是错误值，是协议的一部分（P6136 还会把它们异或进答案）。</li><li><code>MAXN = 100001</code>：最多 10^5 次插入 ⇒ 最多 10^5 个节点，编号最大 100000，正好用满 0..100000。少开一格就是越界。</li></ul>
-<h4>自测</h4>
+<p><strong>自测</strong>：</p>
 <ul><li>P3369 官方样例（10 条操作，含一次 <code>6 81968</code> 和一次 <code>5 493598</code>）：<code>AVL1</code> 与 <code>AVL2</code> 两份独立转写都输出 <code>106465 / 84185 / 492737</code>，与手算一致。</li><li><code>tests.cpp</code> 的固定样例：<code>-2..2</code> 每个插两次（10 个词频），逐项核对 <code>rank(-3)=1</code>、<code>rank(-1)=3</code>、<code>rank(3)=11</code>、<code>index(k)</code> 的 10 个答案、<code>pre(-2)=INT_MIN</code>、<code>post(2)=INT_MAX</code>；删不存在的 100 后规模不变；逐个删空后 <code>pre/post</code> 回到哨兵。</li><li>随机对拍：AVL1/AVL2 各 30000 次随机操作，参考实现是值域 <code>[0,4095]</code> 的树状数组（<code>rank</code> = 前缀和 + 1，<code>kth</code> 用二进制 lifting，<code>pre/post</code> 用前缀和定位），每次都比对返回值与表内总数；跑完再做一次全量第 k 小扫描，并用 <code>N(h) = N(h-1) + N(h-2) + 1</code> 反推的高度上界检查树的平衡是否真被维持。</li><li>最大规模：顺序插入 1..100000 后检查 <code>size = 10^5</code>、<code>rank(1) = 1</code>、<code>rank(10^5) = 10^5</code>、<code>index(1)/(10^5)</code>、<code>pre(1) = INT_MIN</code>、<code>post(10^5) = INT_MAX</code>，再全部删除确认 <code>head</code> 回到 0；另外单测题面值域边界 <code>-10^7 / 0 / +10^7</code> 的前驱后继。</li></ul>
-<h4>复杂度</h4>
-<p>单次操作 <code>O(log n)</code>（树高 <code>O(log n)</code>），空间 <code>O(MAXN)</code>；<code>n = 10^5</code> 的混合操作（含 6 种全部）实测 0.13 秒（<code>-O2</code>，含读入和输出 66410 行答案）。</p>
+<p><strong>复杂度</strong>：单次操作 <code>O(log n)</code>（树高 <code>O(log n)</code>），空间 <code>O(MAXN)</code>；<code>n = 10^5</code> 的混合操作（含 6 种全部）实测 0.13 秒（<code>-O2</code>，含读入和输出 66410 行答案）。</p>
 <span id="problem-followup1" aria-hidden="true"></span><h3 id="p2">二、AVL 强化 + 强制在线（FollowUp1 / FollowUp2）</h3>
-<h4>题目</h4>
-<p>结构、六种操作与第一节完全相同，差别有两处：数据加强（<code>n, m</code> 到 10^5 以上），以及<strong>强制在线</strong> —— 每次给出的 <code>x</code> 要先 <code>x ^= lastAns</code> 才是真参数，所有查询答案做异或和，最后只输出一个数。</p>
-<h4>关键观察</h4>
-<p><strong>强制在线杀掉了所有离线手段。</strong> 不能先读完所有操作做离散化，不能建静态 Treap，也不能把值域压到 <code>[1, n]</code>；必须读一条、立刻在树上执行、立刻把答案回灌进解码器。这正是 AVL 这种「真在线」结构的用武之地 —— 它的形态只依赖插入顺序，不依赖未来的数据。</p>
+<p><strong>题目</strong>：结构、六种操作与第一节完全相同，差别有两处：数据加强（<code>n, m</code> 到 10^5 以上），以及<strong>强制在线</strong> —— 每次给出的 <code>x</code> 要先 <code>x ^= lastAns</code> 才是真参数，所有查询答案做异或和，最后只输出一个数。</p>
+<p><strong>关键观察</strong>：<strong>强制在线杀掉了所有离线手段。</strong> 不能先读完所有操作做离散化，不能建静态 Treap，也不能把值域压到 <code>[1, n]</code>；必须读一条、立刻在树上执行、立刻把答案回灌进解码器。这正是 AVL 这种「真在线」结构的用武之地 —— 它的形态只依赖插入顺序，不依赖未来的数据。</p>
 <p><strong>答案被压成异或和是刻意的。</strong> 既减少输出量（10^6 行 <code>cout</code> 本身就是瓶颈），又把评测重心压在数据结构上；而 <code>INT_MIN/INT_MAX</code> 这种哨兵返回值照样参与异或，正好顺手验证了哨兵没写错。</p>
 <p><strong>空间账决定了两份实现长得一模一样。</strong> <code>MAXN = 2000001</code>，六个 <code>int</code> 数组约 48 MB，压得进 256 MB；如果用 <code>new</code> 节点，光分配器开销和指针就翻倍。</p>
-<h4>关键一步</h4>
-<p>结构一行不改，全部改动都在 <code>main</code> 的解码协议里：</p>
+<p><strong>关键一步</strong>：结构一行不改，全部改动都在 <code>main</code> 的解码协议里：</p>
 <pre><code>cin &gt;&gt; n &gt;&gt; m;
 for (int i = 1; i &lt;= n; i++) { cin &gt;&gt; num; FollowUp1::add(num); }
 int lastAns = 0, ans = 0;
@@ -80,31 +73,26 @@ for (int i = 1; i &lt;= m; i++) {
 }
 cout &lt;&lt; ans &lt;&lt; '\n';</code></pre>
 <p>关键是那句 <code>x ^= lastAns</code> 对<strong>所有</strong>操作都生效（包括 <code>op = 4</code> 的 <code>k</code>，它是排名不是值），而 <code>lastAns</code> 只在查询类操作后被更新，增删不更新。任何一支漏掉异或、或者误在增删后更新，后面的解码会连锁错位，最后只差一个数但全盘皆错。</p>
-<h4>边界与易错</h4>
+<p><strong>边界与易错</strong>：</p>
 <ul><li><code>lastAns</code> 的更新时机：只有 3/4/5/6 更新，1/2 不动。</li><li>所有 <code>op</code> 的 <code>x</code> 都要异或，别只对查询类做。</li><li>读入量到 10^6 级，必须 <code>ios::sync_with_stdio(false); cin.tie(nullptr);</code> 关同步。</li><li><code>x ^ lastAns</code> 用 <code>int</code> 存是对的（解码后的真参数保证在 int 范围），但不要拿它再做 <code>+1</code> 之外的算术 —— <code>rank(num + 1)</code> 遇上 <code>INT_MAX</code> 就溢出。</li><li>输出是异或和，不能中途 <code>cout</code> 答案，也不能把 <code>ans</code> 写成 <code>long long</code>（位运算语义不同，题目要的是 32 位异或）。</li></ul>
-<h4>自测</h4>
+<p><strong>自测</strong>：</p>
 <ul><li>用 Python 的 <code>sorted list</code> 做参考，先生成合法的强制在线数据（先随机出真参数，再 <code>x = real ^ lastAns</code> 编回去），40 次操作里混有增、删、排名、第 k 小、前驱、后继。两份独立转写 <code>FollowUp1</code> / <code>FollowUp2</code> 输出同一个异或和 <code>-7413629</code>，与参考实现一致。</li><li><code>tests.cpp</code> 边界：<code>FollowUp1</code>/<code>FollowUp2</code> 各逆序插入 200000 个数（最坏插入顺序），检查规模、AVL 高度上界、<code>rank(n)</code>/<code>index(n)</code>，再全部删空到 <code>head == 0</code>。</li><li>两个版本交叉对拍：同时插 10 万个数（值域 ±10^7），比规模；再 2 万次 <code>rank/pre/post</code> + 5 千次第 k 小逐项比。两套命名不同、代码独立的实现能对上，说明转写没有引入偏差。</li></ul>
-<h4>复杂度</h4>
-<p><code>O((n + m) log n)</code> 时间，<code>O(MAXN)</code> 空间（48 MB 节点池）。</p>
+<p><strong>复杂度</strong>：<code>O((n + m) log n)</code> 时间，<code>O(MAXN)</code> 空间（48 MB 节点池）。</p>
 <span id="problem-code02_reconstructionqueue" aria-hidden="true"></span><h3 id="p3">三、重建队列（Code02_ReconstructionQueue）</h3>
-<h4>题目</h4>
-<p><code>n</code> 个人，每人 <code>(a, b)</code>：<code>a</code> 是身高，<code>b</code> 是要求 —— 排好后自己左边身高 <strong>≥</strong> 自己的人正好 <code>b</code> 个。返回任意一种满足所有人的排列（数据保证有解），要求 <code>O(n log n)</code>。</p>
-<h4>关键观察</h4>
-<p><strong>排序之后，问题只剩下「位置」。</strong> 把所有人按身高<strong>降序</strong>排，同身高按 <code>b</code> <strong>升序</strong>；然后依次把每个人插到当前序列的第 <code>b</code> 个位置（0 起）。</p>
+<p><strong>题目</strong>：<code>n</code> 个人，每人 <code>(a, b)</code>：<code>a</code> 是身高，<code>b</code> 是要求 —— 排好后自己左边身高 <strong>≥</strong> 自己的人正好 <code>b</code> 个。返回任意一种满足所有人的排列（数据保证有解），要求 <code>O(n log n)</code>。</p>
+<p><strong>关键观察</strong>：<strong>排序之后，问题只剩下「位置」。</strong> 把所有人按身高<strong>降序</strong>排，同身高按 <code>b</code> <strong>升序</strong>；然后依次把每个人插到当前序列的第 <code>b</code> 个位置（0 起）。</p>
 <p>为什么成立：处理到某人时，已经入列的人身高都 ≥ 他，所以「左边 ≥ 自己身高的人数」只由插入位置决定 —— 插在第 <code>b</code> 位，左边正好 <code>b</code> 个人，且都比他不矮。后面再入列的人身高 ≤ 他，插到他左边也不会让这个计数变大。</p>
 <p><strong>同身高为什么必须 b 升序。</strong> 同身高的人互相之间也计入「≥ 自己」。先处理 <code>b</code> 小的（要求更靠左），后处理的 <code>b</code> 大的必然插在更右边，不会把先处理者顶偏；若同高按 <code>b</code> 降序，后来者会挤到前面，把前面那位的 <code>b</code> 改掉。</p>
 <p><strong>瓶颈在「按位置插入」。</strong> 数组插入是 <code>O(n)</code>，总 <code>O(n²)</code> —— 这就是网上绝大多数题解的复杂度。要做 <code>O(n log n)</code>，需要一个支持「在第 rank 个位置插入」的名次树。</p>
-<h4>关键一步</h4>
-<p>复用同一套 AVL，只改两处：</p>
+<p><strong>关键一步</strong>：复用同一套 AVL，只改两处：</p>
 <ol><li><strong>没有词频。</strong> 每人一个节点，<code>up</code> 写成 <code>size[i] = size[left[i]] + size[right[i]] + 1</code>，<code>value[i]</code> 存这个人的 <code>b</code>（<code>key</code> 存身高）。</li><li><strong><code>add</code> 变成「按名次下降」。</strong> <code>add(i, rank, num, index)</code>：<code>size[left[i]] &gt;= rank</code> 说明第 <code>rank</code> 个位置还在左子树，<code>rank</code> 不变往左；否则往右，且 <code>rank -= size[left[i]] + 1</code>（左边的人 + 当前节点都排在目标位之前）。落到空位就新建节点，回溯 <code>up</code> + <code>maintain</code>。</li></ol>
 <p>插完一次中序遍历，把 <code>(key, value)</code> 依次写回数组就是答案 —— 因为人就是由 <code>(身高, b)</code> 唯一标识的，同二元组的人可交换，不影响正确性。</p>
 <p>全程只有插入和一次中序，没有删除，所以这套结构比 P3369 简单：<code>clear()</code> 只在最后回收节点池。</p>
-<h4>边界与易错</h4>
+<p><strong>边界与易错</strong>：</p>
 <ul><li><code>rank</code> 是 <strong>0 起</strong>的插入位置；往右走减的是 <code>size[left] + 1</code>，减成 <code>size[left]</code> 就整体错一位。</li><li>同身高必须按 <code>b</code> 升序排序，这是最容易漏的一步。</li><li>这里的 <code>size</code> 不含词频，别照抄 P3369 的 <code>+ count[i]</code>。</li><li><code>MAXN = 2001</code>（LeetCode 上限 <code>n ≤ 2000</code>），六个 <code>int</code> 数组才 48 KB；要挪去做 <code>n = 10^5</code> 得同步放大。</li><li>LeetCode 是函数模式，提交时把 <code>struct Code02_ReconstructionQueue</code> 改名 <code>Solution</code>；本地编译时它没有 <code>main</code>，只能编成 <code>.o</code> 或用驱动 include 进来跑。</li></ul>
-<h4>自测</h4>
+<p><strong>自测</strong>：</p>
 <ul><li>官方样例 1：<code>[[7,0],[4,4],[7,1],[5,0],[6,1],[5,2]]</code> → <code>[[5,0],[7,0],[5,2],[6,1],[4,4],[7,1]]</code>，与官方期望序列逐元素相等（<code>tests.cpp</code> 用的是 <code>==</code> 比对，不是「只校验合法」）。</li><li>官方样例 2 → <code>[[4,0],[5,0],[2,2],[3,2],[1,4],[6,0]]</code>，同样精确相等。</li><li>同身高 <code>{5,0},{5,1},{5,2},{5,3}</code> 必须原序输出；单人 <code>{5,0}</code> 原样返回。</li><li>300 组随机用例：先随机造一个答案排列、再反推每个人的 <code>b</code>（保证有解），打乱后喂进去，用 <code>multiset</code> 检查「输出是输入的一个排列」且逐人满足「左边 ≥ 自己身高的人数 = b」。</li><li><code>n = 2000</code> 最大规模（身高只有 50 种，大量重复）；500 个严格递减且 <code>b</code> 全 0 的极端输入。</li></ul>
-<h4>复杂度</h4>
-<p>排序 <code>O(n log n)</code>，<code>n</code> 次名次插入各 <code>O(log n)</code>，中序 <code>O(n)</code> ⇒ 总 <code>O(n log n)</code>，空间 <code>O(n)</code>。</p>
+<p><strong>复杂度</strong>：排序 <code>O(n log n)</code>，<code>n</code> 次名次插入各 <code>O(log n)</code>，中序 <code>O(n)</code> ⇒ 总 <code>O(n log n)</code>，空间 <code>O(n)</code>。</p>
 <h3>编译与自测记录</h3>
 <details>
 <summary>编译命令、运行输出、覆盖范围（点开）</summary>

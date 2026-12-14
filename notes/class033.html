@@ -56,13 +56,13 @@ a   = ans;</code></pre>
 <p><code>i</code> 从 30 而不是 31 起：<code>1 &lt;&lt; 31</code> 落进符号位，会把 <code>ans</code> 直接变成负数。<code>i</code> 的递减也写成 <code>minus(i, 1)</code>，因为连 <code>--</code> 都不许出现。</p>
 <p><strong>边界与易错</strong>：</p>
 <ol><li><strong><code>INT_MIN</code> 不能取绝对值</strong>。<code>-INT_MIN</code> 在 Java 里静默回绕成它自己，在 C++ 里是未定义行为，所以 <code>div</code> 的前置条件必须由 <code>divide</code> 用特判守住。</li><li><code>divide</code> 的四类特判里，最容易漏的是最后一支——<code>a == MIN</code> 且 <code>b</code> 既不是 <code>MIN</code> 也不是 <code>-1</code>。这一支把 <code>a</code> 先抬出危险区：<code>a += |b|</code>，这样 <code>a</code> 不再溢出；但截断方向会偏，所以要补一个 <code>offset</code>：</li></ol>
-<p>   ```cpp</p>
-<p>   a = add(a, b > 0 ? b : neg(b));   // a += |b|</p>
-<p>   int32_t ans = div(a, b);</p>
-<p>   int32_t offset = b > 0 ? neg(1) : 1;</p>
-<p>   return add(ans, offset);</p>
-<p>   ```</p>
-<p>   例：<code>MIN / 3</code>，<code>MIN + 3 = -2147483645</code>，<code>div</code> 得 <code>-715827881</code>，再减 1 就是硬件答案 <code>-715827882</code>。<code>b &lt; 0</code> 时截断偏向另一侧，所以补 <code>+1</code>。</p>
+<p>```cpp</p>
+<p>a = add(a, b > 0 ? b : neg(b));   // a += |b|</p>
+<p>int32_t ans = div(a, b);</p>
+<p>int32_t offset = b > 0 ? neg(1) : 1;</p>
+<p>return add(ans, offset);</p>
+<p>```</p>
+<p>例：<code>MIN / 3</code>，<code>MIN + 3 = -2147483645</code>，<code>div</code> 得 <code>-715827881</code>，再减 1 就是硬件答案 <code>-715827882</code>。<code>b &lt; 0</code> 时截断偏向另一侧，所以补 <code>+1</code>。</p>
 <ol><li>判断符号写 <code>(a &lt; 0) != (b &lt; 0)</code>，不能写 <code>a * b &lt; 0</code>——那就用上乘法了。</li><li><code>b == MIN</code> 时（<code>a</code> 不是 <code>MIN</code>）商必为 0，别让它掉到偏移分支里去。</li><li>有符号溢出在 C++ 是 UB，本实现把所有回绕位运算显式转成 <code>uint32_t</code> 再做，再转回 <code>int32_t</code>，才和 Java 的 32 位补码逐位一致。</li></ol>
 <p><strong>自测</strong>：本次已运行单文件 main，输入输出如下（<code>c033.exe</code> 逐行读 <code>a b</code>）：</p>
 <pre><code>10 3                    -&gt; 3

@@ -80,7 +80,7 @@ static int query(int jobl, int jobr, int m) {
 }</code></pre>
 <p><strong>为什么合并是对的</strong>：<code>basis</code> 里装的是「已经收下的节点」的基，把新节点每个基元再 <code>insert</code> 一遍，等于把它的张成空间并进来；线性基对「加法/并」封闭，所以最终 <code>basis</code> 就是整个区间所有数字的基，最大异或和用 136 的老贪心即可。</p>
 <p><strong>边界与易错</strong>：</p>
-<ul><li><code>BIT = 30</code>：<code>v ≤ 2^31 - 1</code>，最高位是 30。写成 <code>31</code> 会多扫一位（不影响正确性但慢），写成 <code>29</code> 会漏位。</li><li>节点数 <code>4m</code>，每个节点 <code>BIT+1 = 31</code> 个 <code>int</code>：<code>4×5×10^4×31×4B ≈ 24.8 MB</code>。Java 写成 <code>int[][] treeBasis = new int[MAXN&lt;&lt;2][BIT+1]</code> 是 20 万个独立数组对象，内存和 GC 都很难看；C++ 是一整块连续内存，没有这个问题。</li><li><code>insert(int* basis, int num)</code> 传的是「某一个节点的基」，C++ 用指针区分「哪个基」，Java 靠传引用，语义一样。</li><li><code>merge</code> 的递归条件：<code>jobl &lt;= mid</code> 走左、<code>jobr &gt; mid</code> 走右，两个 <code>if</code> 不是互斥的。</li><li><code>query</code> 里 <code>fill</code> 不能省：<code>basis</code> 是全局的，不清空会把上次查询的空间带进来（会变大，答案错）。</li><li>插入时把 <code>jobv</code> 插到 <code>O(log m)</code> 个节点上，一个数字被存了多份——这是空间换时间，别忘了它是「每个节点都插」，不是只插叶子。</li></ul>
+<ul><li><code>BIT = 30</code>：<code>v ≤ 2^31 - 1</code>，最高位是 30。写成 <code>31</code> 会多扫一位（不影响正确性但慢），写成 <code>29</code> 会漏位。</li><li>节点数 <code>4m</code>，每个节点 <code>BIT+1 = 31</code> 个 <code>int</code>：<code>4×5×10^4×31×4B ≈ 24.8 MB</code>。Java 写成 <code>int[][] treeBasis = new int[MAXN&lt;&lt;2][BIT+1]</code> 是 20 万个独立数组对象，内存和 GC 都很难看；C++ 是一整块连续内存，没有这个问题。</li><li><code>insert(int* basis, int num)</code> 传的是「某一个节点的基」，C++ 用指针区分「哪个基」，Java 靠对象变量（引用）传参，语义一样。</li><li><code>merge</code> 的递归条件：<code>jobl &lt;= mid</code> 走左、<code>jobr &gt; mid</code> 走右，两个 <code>if</code> 不是互斥的。</li><li><code>query</code> 里 <code>fill</code> 不能省：<code>basis</code> 是全局的，不清空会把上次查询的空间带进来（会变大，答案错）。</li><li>插入时把 <code>jobv</code> 插到 <code>O(log m)</code> 个节点上，一个数字被存了多份——这是空间换时间，别忘了它是「每个节点都插」，不是只插叶子。</li></ul>
 <p><strong>自测</strong>（本次已运行）：<code>4 3</code>（4 次操作、3 个桶）/ <code>1 1 5</code> / <code>1 2 3</code> / <code>2 1 2</code> / <code>2 2 2</code> → <strong><code>6</code></strong>、<strong><code>3</code></strong>。查询 <code>[1,2]</code> 拿到 <code>{5,3}</code>，<code>5^3=6</code>；查询桶 2 只有 <code>{3}</code>，答案 3。<code>tests.cpp</code> 用「区间数字 2^k 全枚举」对拍，并跑到 <code>n = m = 5×10^4</code> 边界（2417 checks）。</p>
 <p><strong>复杂度</strong>：单次插入 <code>O(B log m)</code>，<code>B = 31</code>；单次查询同样量级（<code>O(B · log m)</code> 次插入 + <code>O(B)</code> 贪心）；总操作数约 <code>5×10^4 × 31 × 16 ≈ 2.5×10^7</code>，空间 <code>O(mB)</code>。</p>
 <hr>
@@ -170,11 +170,7 @@ cout &lt;&lt; query(path[n]) &lt;&lt; &quot;\n&quot;;</code></pre>
   [3/4] Code03 幸运数字 ok (4849 checks)
   [4/4] Code04 路径最大异或和 ok (5272 checks)
 all pass (5272 checks)</code></pre>
-<p>  <code>tests.cpp</code> 覆盖：装备购买「子集全枚举 + 独立秩判定」对拍；P哥的桶「区间数字 2^k 全枚举」对拍 + <code>5×10^4</code> 桶边界；幸运数字「路径点权全枚举」对拍 + 递归/迭代互拍 + 2 万层深链；路径最大异或和「(点, 异或值) 状态全搜索」对拍 + 两版互拍 + <code>5×10^4</code> 点 <code>10^5</code> 边边界。</p>
-<ul><li>待核实：</li></ul>
-<p>  1. 手边无网络，四道题（P3265 / P4839 / P3292 / P4151）的 OJ 官方样例未逐一对跑，正确性以 <code>tests.cpp</code> 的暴力对拍为准；提交前最好再贴一遍官方样例。</p>
-<p>  2. <code>Code04</code> 的 DFS 用 <code>v != f</code> 判父，<strong>平行边形成的 2-环会漏</strong>（P4151 无重边，不影响）；若推广到有重边的题需按边编号判父——属原题假设，cpp 未改动。</p>
-<p>  3. <code>Code01</code> 的 <code>1e-5</code> 容差是经验值，极端数据（属性值 1000、消元产生接近 0 的主元）下的稳定性取决于测试数据；本地对拍用的是小数据 + 独立秩实现。</p>
-<p>  4. <code>Code03</code> 的 <code>LIMIT = 16</code>：<code>power = log2(20000) = 14</code>（<code>2^13 = 8192 ≤ 10000 &lt; 16384</code>），倍增表用到下标 14，<code>LIMIT = 16</code> 有余量，安全。</p>
+<p><code>tests.cpp</code> 覆盖：装备购买「子集全枚举 + 独立秩判定」对拍；P哥的桶「区间数字 2^k 全枚举」对拍 + <code>5×10^4</code> 桶边界；幸运数字「路径点权全枚举」对拍 + 递归/迭代互拍 + 2 万层深链；路径最大异或和「(点, 异或值) 状态全搜索」对拍 + 两版互拍 + <code>5×10^4</code> 点 <code>10^5</code> 边边界。</p>
+<ul><li>待核实：<ol><li>手边无网络，四道题（P3265 / P4839 / P3292 / P4151）的 OJ 官方样例未逐一对跑，正确性以 <code>tests.cpp</code> 的暴力对拍为准；提交前最好再贴一遍官方样例。</li><li><code>Code04</code> 的 DFS 用 <code>v != f</code> 判父，<strong>平行边形成的 2-环会漏</strong>（P4151 无重边，不影响）；若推广到有重边的题需按边编号判父——属原题假设，cpp 未改动。</li><li><code>Code01</code> 的 <code>1e-5</code> 容差是经验值，极端数据（属性值 1000、消元产生接近 0 的主元）下的稳定性取决于测试数据；本地对拍用的是小数据 + 独立秩实现。</li><li><code>Code03</code> 的 <code>LIMIT = 16</code>：<code>power = log2(20000) = 14</code>（<code>2^13 = 8192 ≤ 10000 &lt; 16384</code>），倍增表用到下标 14，<code>LIMIT = 16</code> 有余量，安全。</li></ol></li></ul>
 </details>
 </div></div></body></html>

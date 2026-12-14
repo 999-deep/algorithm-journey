@@ -5,22 +5,56 @@ const P = require('path');
 const katex = require('katex');
 process.chdir(P.resolve(__dirname, '..'));
 const KS = [];
+const CS = [];
 
 function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
 
 function inline(s) {
+  // 行内代码先抽走，避免其中的 $ 被当成公式、** 被当成加粗。
+  s = s.replace(/`([^`]+)`/g, (m, c) => { CS.push('<code>' + esc(c) + '</code>'); return '\u0001' + (CS.length - 1) + '\u0002'; });
   s = s.replace(/\$\$([^$]+?)\$\$/g, (m, tex) => { KS.push(katex.renderToString(tex.trim(), { displayMode: true, throwOnError: false, output: 'html' })); return '\u0003' + (KS.length - 1) + '\u0004'; });
   s = s.replace(/\$([^$\n]+?)\$/g, (m, tex) => { KS.push(katex.renderToString(tex.trim(), { displayMode: false, throwOnError: false, output: 'html' })); return '\u0003' + (KS.length - 1) + '\u0004'; });
-  s = s.replace(/`([^`]+)`/g, (m, c) => '\u0001' + esc(c) + '\u0002');
   s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
   s = s.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (m, t, u) => '<a href="' + u + '">' + t + '</a>');
   s = s.replace(/&lt;(https?:\/\/[^&]+)&gt;/g, (m, u) => '<a href="' + u + '">' + u + '</a>');
-  s = s.replace(/\u0001([^\u0002]*)\u0002/g, (m, c) => '<code>' + c + '</code>');
+  s = s.replace(/\u0001(\d+)\u0002/g, (m, i) => CS[+i] || '');
   return s;
+}
+
+// 支持两级以上缩进的列表：按缩进宽度建树，再渲染成嵌套 ul/ol。
+function renderList(lines) {
+  const items = [];
+  for (const line of lines) {
+    const m = line.match(/^(\s*)([-*]|\d+\.)\s+(.*)$/);
+    items.push({
+      indent: m[1].replace(/\t/g, '    ').length,
+      ordered: /^\d+\.$/.test(m[2]),
+      text: m[3],
+    });
+  }
+  const root = { children: [], indent: -1 };
+  const stack = [root];
+  for (const it of items) {
+    while (stack.length > 1 && it.indent <= stack[stack.length - 1].indent) stack.pop();
+    const node = { text: it.text, ordered: it.ordered, indent: it.indent, children: [] };
+    stack[stack.length - 1].children.push(node);
+    stack.push(node);
+  }
+  const renderNode = (node) => {
+    let html = inline(node.text);
+    if (node.children.length) {
+      const tag = node.children[0].ordered ? 'ol' : 'ul';
+      html += '<' + tag + '>' + node.children.map(c => '<li>' + renderNode(c) + '</li>').join('') + '</' + tag + '>';
+    }
+    return html;
+  };
+  const tag = root.children[0].ordered ? 'ol' : 'ul';
+  return '<' + tag + '>' + root.children.map(c => '<li>' + renderNode(c) + '</li>').join('') + '</' + tag + '>';
 }
 
 function render(md) {
   KS.length = 0;
+  CS.length = 0;
   const lines = md.split('\n').map(line => line.replace(/\r$/, ''));
   const out = [];
   let i = 0;
@@ -61,19 +95,15 @@ function render(md) {
       out.push('<blockquote>' + bq.map(x => '<p>' + x + '</p>').join('') + '</blockquote>');
       continue;
     }
-    if (/^[-*]\s+/.test(ln) || /^\d+\.\s+/.test(ln)) {
-      const ordered = /^\d+\.\s+/.test(ln);
-      const tag = ordered ? 'ol' : 'ul';
-      const items = [];
-      while (i < lines.length && (/^[-*]\s+/.test(lines[i]) || /^\d+\.\s+/.test(lines[i]))) {
-        items.push('<li>' + inline(lines[i].replace(/^([-*]|\d+\.)\s+/, '')) + '</li>'); i++;
-      }
-      out.push('<' + tag + '>' + items.join('') + '</' + tag + '>');
+    if (/^(\s*)([-*]|\d+\.)\s+/.test(ln)) {
+      const buf = [];
+      while (i < lines.length && /^(\s*)([-*]|\d+\.)\s+/.test(lines[i])) { buf.push(lines[i]); i++; }
+      out.push(renderList(buf));
       continue;
     }
     if (/^---+$/.test(ln.trim())) { out.push('<hr>'); i++; continue; }
     if (ln.trim() === '') { i++; continue; }
-    out.push('<p>' + inline(ln) + '</p>'); i++;
+    out.push('<p>' + inline(ln.trim()) + '</p>'); i++;
   }
   return out.join('\n').replace(/\u0003(\d+)\u0004/g, (m, i) => KS[+i] || '');
 }

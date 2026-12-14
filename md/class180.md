@@ -29,8 +29,8 @@
 | [Code05_TreelandAndViruses1.cpp](../cpp/class180/Code05_TreelandAndViruses1.cpp) / [Code05_TreelandAndViruses2.cpp](../cpp/class180/Code05_TreelandAndViruses2.cpp) | [CF1320E](https://www.luogu.com.cn/problem/CF1320E) | ACM |
 | [Code06_TreasureHunt1.cpp](../cpp/class180/Code06_TreasureHunt1.cpp) / [Code06_TreasureHunt2.cpp](../cpp/class180/Code06_TreasureHunt2.cpp) | [P3320](https://www.luogu.com.cn/problem/P3320) | ACM |
 | [tests.cpp](../cpp/class180/tests.cpp) | — | `#define NO_MAIN` 后 include 6 个 java 翻译版，6 题随机小树暴力对拍 + 手算样例 |
-| [tests-v2.ps1](../cpp/class180/tests-v2.ps1) / [gen.cpp](../cpp/class180/gen.cpp) | — | 同一份输入喂 `*1.exe` / `*2.exe` 再 diff（两版都有 main、全局同名常量，不能同时 include） |
-| [samples.ps1](../cpp/class180/samples.ps1) | — | 内嵌 6 题手算样例的输入，直接打印输出 |
+| `tests-v2.ps1`（脚本未随仓库保留） / [gen.cpp](../cpp/class180/gen.cpp) | — | 同一份输入喂 `*1.exe` / `*2.exe` 再 diff（两版都有 main、全局同名常量，不能同时 include） |
+| `samples.ps1`（脚本未随仓库保留） | — | 内嵌 6 题手算样例的输入，直接打印输出 |
 
 ---
 

@@ -239,7 +239,11 @@ static int queryLeft(int x, int l, int r, int i) {
 <details>
 <summary>编译、自测与验证记录（点开）</summary>
 
-编译环境：`..\toolchain\w64devkit\bin\g++.exe`（GCC 16.2），`-std=c++17 -O2 -Wall`，`$env:TMP="$PWD\tmpdir\tmp"`。
+编译环境：`..\toolchain\w64devkit\bin\g++.exe`（GCC 16.2），`-std=c++17 -O2 -Wall`。编译前先设临时目录：
+
+```powershell
+$env:TMP="$PWD\tmpdir\tmp"
+```
 
 单题编译（4 个文件，退出码均 0，0 error 0 warning）：
 

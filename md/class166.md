@@ -413,6 +413,13 @@ void dfs(int l, int r, int i) {
   - 题五 `2 2 / A 1 2 / Q 1 2` → `1`
   - 题六 `3 3 / 1 2 / 2 3 / 1 3 / 2 / 2 1 2 / 1 3` → `Disconnected`、`Connected`（只删边 1 时仍是 `Connected`）
   - 题七 `2 1 1 1 / 1 2 / 1 1` → `YES`
-- 环境坑（旧稿记录，本轮复现）：本机是 PowerShell 5.1，`Set-Content -Encoding utf8` 会写 BOM，导致 `cin >>` 读第一个数失败；生成器 `m = 1 + rng() % 6` 在 n = 2 时会死循环；`$pid`、`$args` 是 PowerShell 保留变量；跑脚本要用 `powershell -NoProfile -ExecutionPolicy Bypass -File`。
+- 环境坑（旧稿记录，本轮复现）：本机是 PowerShell 5.1，`Set-Content -Encoding utf8` 会写 BOM，导致 `cin >>` 读第一个数失败；生成器 `m = 1 + rng() % 6` 在 n = 2 时会死循环；下面两个是 PowerShell 保留变量，不能拿来当普通变量名：
+
+```text
+$pid
+$args
+```
+
+  跑脚本要用 `powershell -NoProfile -ExecutionPolicy Bypass -File`。
 - 待核实：题 7 的常量是 `MAXK = 51`（即 `k ≤ 50`）、`father[51][2*MAXN]` + `siz[51][2*MAXN]`，按 `500001×2×51×4B` 算光这两组就约 200MB，实际提交要看内存上限——这是本集唯一有爆内存风险的题，本地能跑不代表洛谷能过。题六的样例输出依赖「每次操作独立」这一理解，若题面是累加删除，答案会不同。
 </details>

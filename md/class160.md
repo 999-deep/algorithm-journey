@@ -343,7 +343,12 @@ return sorted[innerQuery(num - k + 1, 1, s)];               // 第 k 大 = 第 n
 <details>
 <summary>编译、自测与验证记录（点开）</summary>
 
-- 编译：14 个实现 + `tests.cpp` 全部 `g++ -std=c++17 -O2 -Wall -Wl,--stack,268435456`，**0 error、0 warning**（编译前把 `$env:TMP`/`$env:TEMP` 指到 `tmpdir\tmp`；exe 都落在 `tmpdir\c160\`，没往 `cpp/` 里写东西）。
+- 编译：14 个实现 + `tests.cpp` 全部 `g++ -std=c++17 -O2 -Wall -Wl,--stack,268435456`，**0 error、0 warning**（编译前把下面两个变量指到 `tmpdir\tmp`；exe 都落在 `tmpdir\c160\`，没往 `cpp/` 里写东西）：
+
+```text
+$env:TMP
+$env:TEMP
+```
 - `tests.exe sample` → `sample: pass=14 fail=0`（7 题 × 两版，期望值由 tests.cpp 里的暴力解独立算出）。
 - `tests.exe rand` → `rand: pass=840 fail=0`（每题 60 轮随机小数据 × 14 个 exe，与暴力逐行比对）。
 - `tests.exe big` → `big: fail=0 / TOTAL pass=8 fail=0`，两版输出**逐字节相同**，耗时：

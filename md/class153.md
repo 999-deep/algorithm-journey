@@ -318,7 +318,11 @@ int lastAns = 0, ans = 0;
 <details>
 <summary>编译、自测与验证记录（点开）</summary>
 
-- 编译：`$env:TMP="$PWD\tmpdir\tmp"; ../toolchain/w64devkit/bin/g++.exe -std=c++17 -O2 -Wall <file> -o tmpdir\b153\<name>.exe`
+- 编译（先设临时目录）：
+
+```powershell
+$env:TMP="$PWD\tmpdir\tmp"; ../toolchain/w64devkit/bin/g++.exe -std=c++17 -O2 -Wall <file> -o tmpdir\b153\<name>.exe
+```
   - 本集 13 个实现文件全部 **0 error、0 warning**（`Code01_Splay1/2`、`Code02_FrustratedCashier1/2`、`Code03_LiteraryTree1/2`、`Code04_Bookcase1/2`、`Code05_MaintainSequence1/2`、`FollowUp1/2`、`ShowDetail`）。
   - `tests.cpp` 需要 `"-Wl,--stack,268435456"` 才能跑（里面 include 了递归版 `inorder`/`height`），编译 0 error、0 warning。
 - `tests.cpp` 本次实跑（3.2 s）原样输出：

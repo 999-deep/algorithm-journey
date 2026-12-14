@@ -36,16 +36,13 @@ a{color:var(--acc)}
 <table><thead><tr><th>文件</th><th>原题</th><th>模式</th></tr></thead><tbody><tr><td><a href="../source.html?file=cpp/class149/SkipList1.cpp">SkipList1.cpp</a></td><td>洛谷 P3369</td><td>ACM，<code>n</code> 行 <code>op x</code>，查询类逐行输出</td></tr><tr><td><a href="../source.html?file=cpp/class149/SkipList2.cpp">SkipList2.cpp</a></td><td>洛谷 P3369</td><td>同上（数组名 <code>key_count / next_node</code>，函数 <code>getRank / randomLevel</code>）</td></tr><tr><td><a href="../source.html?file=cpp/class149/tests.cpp">tests.cpp</a></td><td>—</td><td><code>#define NO_MAIN</code> 后 include 两份实现，multiset + 树状数组双参照、不变量检查</td></tr></tbody></table>
 <p>六种操作：增 <code>x</code>（重复算多个词频）、删 <code>x</code>（只删一个）、查 <code>x</code> 排名（比 <code>x</code> 小的个数 + 1）、查第 <code>k</code> 小、查前驱（不存在返回 <code>INT_MIN</code>）、查后继（不存在返回 <code>INT_MAX</code>）。操作 ≤ 10^5，<code>|x| ≤ 10^7</code>。</p>
 <h3 id="p1">一、跳表为什么能 O(log n)：结构与六种操作</h3>
-<h4>题目</h4>
-<p>维护可重集合，支持上面六种操作，单次期望 <code>O(log n)</code>。</p>
-<h4>关键观察</h4>
-<p><strong>结构三层意思。</strong> 所有 key 按升序挂在第 1 层（最底层）的链表上，一个 key 只占一个节点，重复靠 <code>count</code> 记词频；每个节点额外向上长若干层指针，第 <code>h</code> 层链表是第 <code>h-1</code> 层的子集，等于给下层做稀疏索引；节点长几层由掷骰子决定 —— 从第 1 层开始每层以 1/2 概率继续长，封顶 <code>MAXL = 20</code>。</p>
+<p><strong>题目</strong>：维护可重集合，支持上面六种操作，单次期望 <code>O(log n)</code>。</p>
+<p><strong>关键观察</strong>：<strong>结构三层意思。</strong> 所有 key 按升序挂在第 1 层（最底层）的链表上，一个 key 只占一个节点，重复靠 <code>count</code> 记词频；每个节点额外向上长若干层指针，第 <code>h</code> 层链表是第 <code>h-1</code> 层的子集，等于给下层做稀疏索引；节点长几层由掷骰子决定 —— 从第 1 层开始每层以 1/2 概率继续长，封顶 <code>MAXL = 20</code>。</p>
 <p>于是第 <code>h</code> 层期望剩 <code>n / 2^(h-1)</code> 个节点，最高层期望 <code>O(log n)</code>，而 <code>log2(10^5) ≈ 16.6 &lt; 20</code>，<code>MAXL = 20</code> 够用。</p>
 <p><strong>头节点是哨兵。</strong> 空间编号恒为 1，<code>key = INT_MIN</code>，层数直接给满 <code>MAXL</code>。所有查找从「(1, MAXL)」出发，这样每层都有一个确定的起点，不用特判空链表。</p>
 <p><strong>所有操作是同一个动作的变体。</strong> 从 <code>(1, MAXL)</code> 开始：右边还有节点且右边 key 更小就往右，否则下降一层，重复到第 1 层。每个函数只是在这条路径上「顺手记什么」不同：</p>
 <table><thead><tr><th>函数</th><th>顺手记什么</th></tr></thead><tbody><tr><td><code>find</code></td><td>到底层看右边的 key 是否等于目标</td></tr><tr><td><code>small</code></td><td>往右走时累加 <code>len</code>，得到「比 num 小的元素个数」</td></tr><tr><td><code>index</code></td><td>记已跨过的名次 <code>c</code>，<code>c + len[i][h] &lt; x</code> 就跳；下降时传 <code>x - c</code></td></tr><tr><td><code>pre</code></td><td>走到「小于 num 的最后一个节点」，停在头节点就返回 <code>INT_MIN</code></td></tr><tr><td><code>post</code></td><td>底层右边若 key 已 > num 直接返回；若相等再右移一格，没有就是 <code>INT_MAX</code></td></tr></tbody></table>
-<h4>关键一步</h4>
-<p><strong>光有 <code>next</code> 只能做前驱后继，「排名 / 第 k 小」必须再加一个字段。</strong> 这就是 <code>len[i][h]</code>（跨度）：</p>
+<p><strong>关键一步</strong>：<strong>光有 <code>next</code> 只能做前驱后继，「排名 / 第 k 小」必须再加一个字段。</strong> 这就是 <code>len[i][h]</code>（跨度）：</p>
 <pre><code>len[i][h] = 底层上落在区间 (i, next[i][h]] 里的元素个数（含重复）</code></pre>
 <p>左开右闭。由此直接得到两条：底层 <code>len[i][1] = count[next[i][1]]</code>（区间里只有下一个 key 的若干副本），以及「往右走一步就 <code>rightCnt += len[i][h]</code>」，这正是排名能算出来的原因。</p>
 <p>有了跨度，六种操作全部落地：</p>
@@ -63,23 +60,19 @@ int index(int i, int h, int x) {
     return h == 1 ? key[next[i][h]] : index(i, h - 1, x - c);
 }</code></pre>
 <p>插入分两段：先 <code>find</code> 判在不在。在 → <code>addCount</code>，沿路径每层 <code>len++</code>、底层 <code>count++</code>；不在 → 新节点 <code>j</code>（<code>key = num, count = 1, level = random()</code>），再 <code>addNode</code> 接进各层。删除对称：<code>count &gt; 1</code> 走 <code>removeCount</code>（每层 <code>len--</code>、底层 <code>count--</code>），<code>count == 1</code> 走 <code>removeNode</code>（逐层绕过 <code>j</code>）。</p>
-<h4>边界与易错</h4>
+<p><strong>边界与易错</strong>：</p>
 <ul><li><code>clear()</code> 只负责把 <code>[1, cnt]</code> 清干净并把 <code>cnt</code> 归 0，<strong>之后必须再 <code>build()</code></strong> 才有头节点。测试里 <code>reset()</code> 就是 <code>clear() + build()</code> 两步；少了 <code>build()</code> 直接查会读到 <code>key[0]</code>。</li><li><code>MAXL</code> 的语义是「最大层数」，数组开 <code>MAXL + 1</code> 是为了用下标 <code>1..MAXL</code>，别把 <code>next[i][0]</code> 当成第 0 层。</li><li><code>index(x)</code> 要求 <code>1 ≤ x ≤ 元素总个数</code>；越界会读到 <code>key[0]</code> 或空指针。题目保证合法，自己造数据时别乱传。</li><li>哨兵协议：空表 <code>rank</code> = 1、<code>pre</code> = <code>INT_MIN</code>、<code>post</code> = <code>INT_MAX</code>，三条都要和题面一致（<code>post</code> 的实现是「底层停位右边若 key 相等，再右移一格」，写错了容易在「等于表尾」时返回 <code>INT_MAX</code> 而不是下一个）。</li><li>头节点 <code>key = INT_MIN</code>，所以任何 <code>≥ INT_MIN</code> 的值都插得进去；<code>x</code> 在 <code>±10^7</code>，不会撞哨兵。</li></ul>
-<h4>自测</h4>
+<p><strong>自测</strong>：</p>
 <ul><li>手算小样例（<code>tests.cpp</code> 第 2 节）：<code>add(7)</code> 后 <code>rank(7)=1 / index(1)=7 / pre(7)=INT_MIN / post(7)=INT_MAX</code>；再 <code>add(7)</code> 后 <code>index(2)=7</code> 而 <code>rank(7)</code> 仍为 1；连删两次回到空表。这条用例专门压「词频」与「跨度」的交互。</li><li>空表边界：<code>rank(0)=1</code>、<code>pre(0)=INT_MIN</code>、<code>post(0)=INT_MAX</code>，两份实现都查。</li><li>小值域随机对拍：12 组 × 3000 次操作，值域 <code>[-8, 8]</code>（大量重复），与 <code>multiset</code> 暴力逐条比对四种查询。</li><li>中等值域：5 组 × 6000 次，<code>[-2000, 2000]</code>。</li><li>大规模：10^5 次操作、值域 <code>±10^7</code>，与树状数组（值域压缩 + 倍增第 k 小）对拍 —— 数据结构完全不同，属于真交叉验证。</li></ul>
-<h4>复杂度</h4>
-<p>单次期望 <code>O(log n)</code>：每层节点数期望减半，下降层数期望 <code>O(1)</code>，最高层 <code>O(log n)</code>。两份实现各占 2 个 <code>int[MAXN][MAXL+1]</code>（<code>next</code> 与 <code>len</code>），<code>100005 × 21 × 4 × 2 ≈ 16.8 MB</code>，加一维数组约 17.6 MB。递归深度最多 <code>MAXL = 20</code>，不会爆栈。</p>
+<p><strong>复杂度</strong>：单次期望 <code>O(log n)</code>：每层节点数期望减半，下降层数期望 <code>O(1)</code>，最高层 <code>O(log n)</code>。两份实现各占 2 个 <code>int[MAXN][MAXL+1]</code>（<code>next</code> 与 <code>len</code>），<code>100005 × 21 × 4 × 2 ≈ 16.8 MB</code>，加一维数组约 17.6 MB。递归深度最多 <code>MAXL = 20</code>，不会爆栈。</p>
 <h3 id="p2">二、跨度 len：addNode / removeNode 的维护</h3>
-<h4>题目</h4>
-<p>把「新节点插进各层」「删掉一个节点」这两个修改动作写对，并且保证所有受影响的 <code>len</code> 都跟着变 —— 这是整集唯一真正难的地方。</p>
-<h4>关键观察</h4>
-<p><strong>上层需要下层的信息。</strong> 新节点 <code>j</code> 要插进第 <code>h</code> 层时，得知道「<code>(i, j]</code> 里底层有多少个元素」，而这个数只有在底层插完之后才确定。所以 <code>addNode</code> 让<strong>下层把答案 return 上来</strong>：</p>
+<p><strong>题目</strong>：把「新节点插进各层」「删掉一个节点」这两个修改动作写对，并且保证所有受影响的 <code>len</code> 都跟着变 —— 这是整集唯一真正难的地方。</p>
+<p><strong>关键观察</strong>：<strong>上层需要下层的信息。</strong> 新节点 <code>j</code> 要插进第 <code>h</code> 层时，得知道「<code>(i, j]</code> 里底层有多少个元素」，而这个数只有在底层插完之后才确定。所以 <code>addNode</code> 让<strong>下层把答案 return 上来</strong>：</p>
 <blockquote><p>返回值：从 <code>i</code> 号节点出发，把 <code>j</code> 插入之后，底层一共有多少个数字比 <code>key[j]</code> 小。</p></blockquote>
 <p>这个数就是上层要的 <code>downCnt</code>。</p>
 <p><strong>为什么必须是「比 key[j] 小的个数」而不是「跳过的跨度之和」。</strong> 因为上层指针的区间是「左开右闭」，<code>(i, j]</code> 里除了 <code>j</code> 自己还有它的 <code>count</code> 个副本（新节点 <code>count</code> 恒为 1，但公式写通用形式更稳），所以 <code>(i, j] = downCnt + count[j]</code>。</p>
 <p><strong>同一层指针不需要「重算」，只需要「挪」。</strong> 旧指针 <code>i → oldNext</code> 的跨度覆盖 <code>(i, oldNext]</code>；插入 <code>j</code> 后它断开成 <code>i → j</code> 和 <code>j → oldNext</code> 两段，两段的元素个数之和比原来多 1（多了 <code>j</code> 自己这一个元素）。于是旧跨度 + 1 = 新两段之和，这就是 <code>len[j][h] = len[i][h] + 1 - downCnt - count[j]</code> 里那个 <code>+1</code> 的来源。</p>
-<h4>关键一步</h4>
-<p>底层单独算，高层统一用 <code>downCnt</code>：</p>
+<p><strong>关键一步</strong>：底层单独算，高层统一用 <code>downCnt</code>：</p>
 <pre><code>int addNode(int i, int h, int j) {
     int rightCnt = 0;
     while (next[i][h] &amp;&amp; key[next[i][h]] &lt; key[j]) { rightCnt += len[i][h]; i = next[i][h]; }
@@ -116,20 +109,14 @@ int index(int i, int h, int x) {
 }</code></pre>
 <ol><li><strong>每层都要重新 <code>while</code> 找 <code>i</code>。</strong> 上层绕过 <code>j</code> 之后，下层路径上 <code>j</code> 前面的节点可能已经不是同一个了，不能沿用上层的 <code>i</code>。</li><li><strong><code>+ len[j][h] - 1</code> 的那个 <code>-1</code></strong> 是 <code>j</code> 自己的一个副本随节点消失；若 <code>j</code> 在这一层只有它自己（<code>len[j][h] == 1</code>），合并后跨度不变，逻辑自洽。</li></ol>
 <p><code>removeCount</code> 更简单：沿路径每层 <code>len--</code>，底层 <code>count--</code>，因为「词频减一」只影响计数不影响指针。</p>
-<h4>边界与易错</h4>
+<p><strong>边界与易错</strong>：</p>
 <ul><li><code>len[j][h] = len[i][h] + 1 - downCnt - count[j]</code> 与 <code>len[i][h] = downCnt + count[j]</code> 的赋值顺序（先写 <code>j</code>）。</li><li><code>addCount</code> / <code>removeCount</code> 要在<strong>每一层</strong>都改 <code>len</code>，包括那些「词频变了但指针没变」的层 —— 多出来的那个元素落在所有这些层的区间里。</li><li><code>removeNode</code> 每层重新找 <code>i</code>，别图省事把上层的 <code>i</code> 传下来直接用。</li><li><code>addNode</code> 的返回值必须是 <code>rightCnt + downCnt</code>，只返回 <code>downCnt</code> 会把本层往右走的跨度漏掉，上层跨度就偏小。</li><li>自检口子：底层 <code>len[i][1] == count[next[i][1]]</code>。<code>tests.cpp</code> 里每次大规模测试后都查这一条，加「底层 key 严格递增」和「底层 <code>len</code> 之和 = 元素总数」。</li></ul>
-<h4>自测</h4>
-<ul><li><code>tests.cpp</code> 第 7 节：「反复横跳」—— 只对一个值 <code>add/remove/add</code> 循环 2000 轮（6000 次操作），专门压词频在 1 附近来回时 <code>len</code> 有没有漂移。</li><li>第 8 节：边界值混插 <code>-10^7 / 0 / +10^7</code>，查询值故意取 <code>±(10^7+1)</code>，把前驱后继的哨兵分支全部走到。</li><li>不变量检查（两份实现各查一遍、全插入与全删空后各一次）：</li></ul>
-<p>  - 底层 <code>len[i][1] == count[next[i][1]]</code>；</p>
-<p>  - 底层链上 key 严格递增；</p>
-<p>  - 底层所有 <code>len</code> 之和 == 元素总个数，<code>count</code> 之和 == 元素总个数。</p>
-<h4>复杂度</h4>
-<p><code>addNode</code> / <code>removeNode</code> 各层一次下降、<code>MAXL</code> 次递归 ⇒ <code>O(MAXL) = O(log n)</code> 期望；每次操作不改动其它节点的任何字段。</p>
+<p><strong>自测</strong>：</p>
+<ul><li><code>tests.cpp</code> 第 7 节：「反复横跳」—— 只对一个值 <code>add/remove/add</code> 循环 2000 轮（6000 次操作），专门压词频在 1 附近来回时 <code>len</code> 有没有漂移。</li><li>第 8 节：边界值混插 <code>-10^7 / 0 / +10^7</code>，查询值故意取 <code>±(10^7+1)</code>，把前驱后继的哨兵分支全部走到。</li><li>不变量检查（两份实现各查一遍、全插入与全删空后各一次）：<ul><li>底层 <code>len[i][1] == count[next[i][1]]</code>；</li><li>底层链上 key 严格递增；</li><li>底层所有 <code>len</code> 之和 == 元素总个数，<code>count</code> 之和 == 元素总个数。</li></ul></li></ul>
+<p><strong>复杂度</strong>：<code>addNode</code> / <code>removeNode</code> 各层一次下降、<code>MAXL</code> 次递归 ⇒ <code>O(MAXL) = O(log n)</code> 期望；每次操作不改动其它节点的任何字段。</p>
 <span id="problem-skiplist1" aria-hidden="true"></span><h3 id="p3">三、P3369 的两份实现与两处修正</h3>
-<h4>题目</h4>
-<p>把上面这套结构落成可提交的代码，跑 P3369。两份实现：<code>SkipList1</code>（主推，命名 <code>key/count/level/next/len</code>）与 <code>SkipList2</code>（原 C++ 参考版，命名 <code>key/key_count/level/next_node/len</code>，函数 <code>getRank/randomLevel</code>）。</p>
-<h4>关键观察</h4>
-<p><strong>两份实现逻辑逐行对应，只差命名。</strong> <code>SkipList2</code> 的原 java 文件里除开头注释外整段都是被 <code>//</code> 注释掉的 C++ 代码，转写时取消注释收进 <code>struct</code>，一行逻辑没改。这让两份可以互为对照：同一串操作喂进去，答案必须完全一样。</p>
+<p><strong>题目</strong>：把上面这套结构落成可提交的代码，跑 P3369。两份实现：<code>SkipList1</code>（主推，命名 <code>key/count/level/next/len</code>）与 <code>SkipList2</code>（原 C++ 参考版，命名 <code>key/key_count/level/next_node/len</code>，函数 <code>getRank/randomLevel</code>）。</p>
+<p><strong>关键观察</strong>：<strong>两份实现逻辑逐行对应，只差命名。</strong> <code>SkipList2</code> 的原 java 文件里除开头注释外整段都是被 <code>//</code> 注释掉的 C++ 代码，转写时取消注释收进 <code>struct</code>，一行逻辑没改。这让两份可以互为对照：同一串操作喂进去，答案必须完全一样。</p>
 <p><strong>原版有两处必须修，不然是定时炸弹。</strong></p>
 <ol><li><strong><code>MAXN</code> off-by-one。</strong> 原版 <code>MAXN = 100001</code>，合法下标 <code>0..100000</code>，而头节点占了 1 号槽，每插入一个新 key 就 <code>++cnt</code>。当 10^5 次操作<strong>全是插入互不相同的数</strong>时，<code>cnt</code> 会走到 <code>100001</code> —— Java 里 <code>key[100001]</code> 直接 <code>ArrayIndexOutOfBoundsException</code>，C++ 里直接越界写。洛谷数据里既有删除又未必卡满，所以原版侥幸能过。这里两份都改成 <code>MAXN = 100005</code>，并在 <code>tests.cpp</code> 第 6 节用「10^5 次全插入 1..10^5」专门回归它。</li><li><strong>随机源不可复现。</strong> 原 java 用 <code>Math.random()</code>、原 C++ 注释版用 <code>srand(time(0)) + rand()</code>，对拍时每次运行层数分布不同，失败用例无法复现。换成固定种子的移位版 xorshift：</li></ol>
 <pre><code>inline static uint64_t seed = 0x9E3779B97F4A7C15ULL;
@@ -140,8 +127,7 @@ static int random() {
     return ans;
 }</code></pre>
 <p>分布和原版一致（每层 1/2 概率上升），但有两点好处：可复现，而且比 <code>rand() % 2</code> 快。两份实现各用了不同种子（<code>0x9E37...</code> / <code>0x2545...</code>），层数分布不同，<code>tests.cpp</code> 用「两份都能过同一批数据」来保证正确性不依赖某一条随机序列。</p>
-<h4>关键一步</h4>
-<p><code>add</code> 的两段式判断就一句：</p>
+<p><strong>关键一步</strong>：<code>add</code> 的两段式判断就一句：</p>
 <pre><code>void add(int num) {
     if (find(1, MAXL, num) != 0) {
         addCount(1, MAXL, num);          // 已存在：词频 +1，每层 len++
@@ -154,12 +140,11 @@ static int random() {
 }</code></pre>
 <p><code>find</code> 必须从最高层开始，否则复杂度退化成 <code>O(n)</code>。<code>remove</code> 同样先用 <code>find</code> 拿到节点编号，再看 <code>count[j] &gt; 1</code> 决定走 <code>removeCount</code> 还是 <code>removeNode</code> —— 这样删除不存在的值时整棵树不动。</p>
 <p><code>main</code> 就是六路 <code>if</code>。<code>ios::sync_with_stdio(false)</code> 关同步，查询类逐行 <code>cout &lt;&lt; ... &lt;&lt; '\n'</code>（不要 <code>endl</code>）。</p>
-<h4>边界与易错</h4>
+<p><strong>边界与易错</strong>：</p>
 <ul><li><code>MAXN</code> 要留出头节点那 1 个槽：<code>n</code> 次全插入需要 <code>1 + n</code> 个编号。改成 <code>100005</code> 是照着 <code>10^5</code> 留的余量，换成 <code>2×10^5</code> 的操作数要同步放大。</li><li><code>build()</code> 之后再 <code>add</code>，<code>clear()</code> 之后必须重新 <code>build()</code>（见第一节）。</li><li><code>level[cnt]</code> 要在 <code>addNode</code> 之前设好，因为 <code>addNode</code> 里用 <code>h &gt; level[j]</code> 判断这一层要不要插指针。</li><li>两份实现的种子不同，但 <code>tests.cpp</code> 对两份都做全量比对；换成自己的随机源时要保证「每层 1/2」这个分布，否则期望复杂度会变（比如每层 3/4 概率上升，最高层期望就变成 <code>O(log_{4/3} n)</code>，<code>MAXL = 20</code> 可能不够）。</li><li><code>len</code> 与 <code>count</code> 都是 <code>int</code>：<code>len</code> 最大就是元素总数 10^5，<code>rank</code> 最大 10^5 + 1，不会溢出。</li></ul>
-<h4>自测</h4>
+<p><strong>自测</strong>：</p>
 <ul><li>P3369 官方样例（10 条操作）：<code>SkipList1</code> 与 <code>SkipList2</code> 都输出 <code>106465 / 84185 / 492737</code>，与手算一致。</li><li><code>tests.cpp</code> 全量：空表边界、单元素/词频/删空、12 组小值域 + 5 组中值域 multiset 对拍、10^5 次操作对树状数组、10^5 次全插入（回归 <code>MAXN</code>）后全删空、反复横跳、边界值 —— 输出 <code>all pass</code>。</li><li>跨集交叉验证：同一份 10^5 次混合操作（66410 行答案）分别喂 <code>SkipList1</code> 和 148 集的 AVL <code>Code01_AVL1</code>，输出逐行相同 —— 两种完全不同的结构互相印证。</li><li>单次运行耗时（含读入、输出 66410 行，<code>-O2</code>，只作量级参考）：<code>SkipList1</code> 0.166 秒，<code>SkipList2</code> 0.100 秒，AVL <code>Code01_AVL1</code> 0.129 秒。</li></ul>
-<h4>复杂度</h4>
-<p>期望 <code>O(log n)</code> 单次、<code>O(n·MAXL)</code> 空间。跳表的常数比 AVL 略大（每层都要走指针、<code>len</code> 也要读），但代码量和「不会因为写错旋转而整棵树崩掉」的收益更大 —— 这也正是它在笔试里性价比高的原因。</p>
+<p><strong>复杂度</strong>：期望 <code>O(log n)</code> 单次、<code>O(n·MAXL)</code> 空间。跳表的常数比 AVL 略大（每层都要走指针、<code>len</code> 也要读），但代码量和「不会因为写错旋转而整棵树崩掉」的收益更大 —— 这也正是它在笔试里性价比高的原因。</p>
 <h3>编译与自测记录</h3>
 <details>
 <summary>编译命令、运行输出、覆盖范围（点开）</summary>

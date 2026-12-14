@@ -78,11 +78,11 @@ int leftSize  = k - rightSize - (need % range == 0 ? 0 : 1);</code></pre>
 <ul><li><strong><code>int</code> 溢出</strong>：<code>(n+1)*n</code> 在 <code>n = 10^6</code> 时约 <code>10^12</code>。原 Java 写的是 <code>long sum = (n + 1) * n / 2</code>，右边先按 <code>int</code> 乘再赋给 <code>long</code>，早就回绕了；C++ 版已改成 <code>(long long)(n+1)*n/2</code>，<code>pass</code> 与 <code>canSplit</code> 里的 <code>sum</code> 也一并改成 <code>long long</code>。这是本集唯一一处对原实现的修正（cpp 里已有注释）。</li><li><strong><code>range == 0</code> 除零</strong>：<code>k == n</code> 时 <code>range = n - k = 0</code>，<code>need / range</code> 直接崩。C++ 版补了 <code>range == 0</code> 直接返回 <code>1..k</code> 的分支（只有全选这一种方案）。</li><li>先试 <code>sum/2</code> 再试 <code>sum/2+1</code>：总和为奇数时一半取整可能刚好踩不到区间里，两次都要试。</li><li>判「真做不到」不能靠构造法自己：用记忆化 <code>f(i, k, s)</code> 穷举确认（对数器里 <code>n ≤ 60</code> 才敢跑）。</li><li>返回空 <code>vector</code> 表示无解，长度 0 与「有解但方案为空」不会混淆（<code>k &gt;= 1</code>）。</li></ul>
 <p><strong>自测</strong>：</p>
 <ul><li><code>main</code> 本身就是对数器：5000 轮随机 <code>n ≤ 61</code>，每轮用 <code>pass()</code> 校验（有解则校验长度与 <code>|sumA-sumB| ≤ 1</code>，无解则用 <code>canSplit</code> 确认真的不行）。本次已运行，输出</li></ul>
-<p>  ```</p>
-<p>  测试开始</p>
-<p>  测试结束</p>
-<p>  ```</p>
-<p>  没有「出错了!」。</p>
+<p>```</p>
+<p>测试开始</p>
+<p>测试结束</p>
+<p>```</p>
+<p>没有「出错了!」。</p>
 <ul><li><code>tests.cpp</code> 里另有「枚举所有 k 元子集求最小差」的对拍和 <code>n = 10^6</code> 的边界用例，能抓「<code>range</code> 算成 <code>n-k+1</code>」「<code>leftSize</code> 少减了 1」这两类下标错位。</li></ul>
 <p><strong>复杂度</strong>：时间 <code>O(k)</code>，空间 <code>O(k)</code>（只有答案数组）。</p>
 <hr>
@@ -131,25 +131,17 @@ for (int j = i, k = 0, next; j &lt;= n; j++, k++) {
 <table><thead><tr><th>点</th><th>说明</th></tr></thead><tbody><tr><td><code>long sum = (n+1)*n/2</code></td><td>右边先按 <code>int</code> 算再赋给 <code>long</code>，<code>n = 10^6</code> 时早已溢出；C++ 要写 <code>(long long)(n+1)*n/2</code>（Code02）</td></tr><tr><td>类内静态数组</td><td>Java <code>static int[] a = new int[MAXN]</code>；C++ 用 <code>inline static int a[MAXN]</code>（C++17）</td></tr><tr><td>大表分配</td><td>Java <code>new int[n+1][m+1]</code> 在堆上；C++ 用 <code>vector&lt;vector&lt;int&gt;&gt;</code>，别写成语义相同的局部裸数组（爆栈）</td></tr><tr><td><code>Integer.MIN_VALUE/MAX_VALUE</code></td><td>换成 <code>INT_MIN/INT_MAX</code>，两边都不能参与加法，必须先判哨兵</td></tr><tr><td><code>Arrays.sort</code> + 双指针去重</td><td>C++ 是 <code>sort</code> + 原地压 <code>arr2[m++] = arr2[i]</code></td></tr><tr><td>返回 <code>int[]</code> / <code>null</code></td><td>Java 里「无解」可能返回 <code>null</code>；C++ 用 <code>vector&lt;int&gt;()</code>（空）表示，调用处判 <code>empty()</code></td></tr><tr><td><code>String.compareTo</code>（086 对照）</td><td>与 <code>std::string::operator&lt;</code> 同义，都是字典序</td></tr></tbody></table>
 <details>
 <summary>编译、自测与验证记录（点开）</summary>
-<ul><li>编译（<code>toolchain/w64devkit/bin/g++.exe</code>，GCC 16.2，<code>$env:TMP</code> 指向 <code>cxx-notes/tmpdir/tmp</code>）：4 个实现文件与 <code>tests.cpp</code> 全部 <code>-std=c++17 -O2 -Wall</code> 通过，0 error 0 warning（<code>tests.cpp</code> 另加 <code>&quot;-Wl,--stack,268435456&quot;</code>）。</li><li>自测实跑：</li></ul>
-<p>  - <code>Code01_BuyMonster</code>：<code>3</code> + <code>0 2</code>/<code>1 3</code>/<code>2 1</code> → <code>4</code>；<code>1</code> + <code>0 5</code> → <code>0</code>。</p>
-<p>  - <code>Code02_PickNumbersClosedSum</code>：<code>测试开始</code> / <code>测试结束</code>（5000 轮对数器无失败）。</p>
-<p>  - <code>Code03_PermutationLCS</code>：<code>5</code> + <code>3 2 1 4 5</code>/<code>1 2 3 4 5</code> → <code>3</code>；<code>3</code> + <code>1 2 3</code>/<code>3 2 1</code> → <code>1</code>。</p>
-<p>  - <code>Code04_MakeArrayStrictlyIncreasing</code>：<code>1 5 3 6 7</code> + <code>1 3 2 4</code> → <code>1 1</code>；<code>1 5 3 6 7</code> + <code>4 3 1</code> → <code>2 2</code>。</p>
-<p>  - <code>tests.exe</code>：输出</p>
-<p>    ```</p>
-<p>    测试开始</p>
-<p>      [1/4] BuyMonster ok</p>
-<p>      [2/4] PickNumbersClosedSum ok</p>
-<p>      [3/4] PermutationLCS ok</p>
-<p>      [4/4] MakeArrayStrictlyIncreasing ok</p>
-<p>    测试结束，共 5037 项检查，用时 145.207 ms</p>
-<p>    all pass</p>
-<p>    ```</p>
-<p>    进程总用时约 0.76s（含 10^5 / 2000 / 10^6 边界用例）。</p>
-<ul><li>待核实：</li></ul>
-<p>  - 牛客「贿赂怪兽」题面里 <code>a[i]</code>、<code>b[i]</code> 的具体范围未逐条核对；本实现把两种状态设计都写了（<code>compute1/2</code> 按 <code>Σb</code>，<code>compute3/4</code> 按 <code>Σa</code>），但 <code>main</code> 只输出 <code>compute1</code>。若评测数据的 <code>Σb</code> 偏大而 <code>Σa</code> 偏小，提交时应换 <code>compute3</code>。</p>
-<p>  - 洛谷 P1439 的 <code>n</code> 上限按 cpp 头注释写的 <code>10^5</code> 处理，题面原文未核对。</p>
-<p>  - Code02 的构造法依赖「<code>k</code> 个数的和能取遍 <code>[minKSum, maxKSum]</code>」，<code>tests.cpp</code> 在小规模上用子集枚举验证过，<code>n = 10^6</code> 只校验了输出合法性（长度、和差 ≤ 1），没有独立求最优反例。</p>
+<ul><li>编译（<code>toolchain/w64devkit/bin/g++.exe</code>，GCC 16.2，<code>$env:TMP</code> 指向 <code>cxx-notes/tmpdir/tmp</code>）：4 个实现文件与 <code>tests.cpp</code> 全部 <code>-std=c++17 -O2 -Wall</code> 通过，0 error 0 warning（<code>tests.cpp</code> 另加 <code>&quot;-Wl,--stack,268435456&quot;</code>）。</li><li>自测实跑：<ul><li><code>Code01_BuyMonster</code>：<code>3</code> + <code>0 2</code>/<code>1 3</code>/<code>2 1</code> → <code>4</code>；<code>1</code> + <code>0 5</code> → <code>0</code>。</li><li><code>Code02_PickNumbersClosedSum</code>：<code>测试开始</code> / <code>测试结束</code>（5000 轮对数器无失败）。</li><li><code>Code03_PermutationLCS</code>：<code>5</code> + <code>3 2 1 4 5</code>/<code>1 2 3 4 5</code> → <code>3</code>；<code>3</code> + <code>1 2 3</code>/<code>3 2 1</code> → <code>1</code>。</li><li><code>Code04_MakeArrayStrictlyIncreasing</code>：<code>1 5 3 6 7</code> + <code>1 3 2 4</code> → <code>1 1</code>；<code>1 5 3 6 7</code> + <code>4 3 1</code> → <code>2 2</code>。</li><li><code>tests.exe</code>：输出</li></ul></li></ul>
+<p>```</p>
+<p>测试开始</p>
+<p>[1/4] BuyMonster ok</p>
+<p>[2/4] PickNumbersClosedSum ok</p>
+<p>[3/4] PermutationLCS ok</p>
+<p>[4/4] MakeArrayStrictlyIncreasing ok</p>
+<p>测试结束，共 5037 项检查，用时 145.207 ms</p>
+<p>all pass</p>
+<p>```</p>
+<p>进程总用时约 0.76s（含 10^5 / 2000 / 10^6 边界用例）。</p>
+<ul><li>待核实：<ul><li>牛客「贿赂怪兽」题面里 <code>a[i]</code>、<code>b[i]</code> 的具体范围未逐条核对；本实现把两种状态设计都写了（<code>compute1/2</code> 按 <code>Σb</code>，<code>compute3/4</code> 按 <code>Σa</code>），但 <code>main</code> 只输出 <code>compute1</code>。若评测数据的 <code>Σb</code> 偏大而 <code>Σa</code> 偏小，提交时应换 <code>compute3</code>。</li><li>洛谷 P1439 的 <code>n</code> 上限按 cpp 头注释写的 <code>10^5</code> 处理，题面原文未核对。</li><li>Code02 的构造法依赖「<code>k</code> 个数的和能取遍 <code>[minKSum, maxKSum]</code>」，<code>tests.cpp</code> 在小规模上用子集枚举验证过，<code>n = 10^6</code> 只校验了输出合法性（长度、和差 ≤ 1），没有独立求最优反例。</li></ul></li></ul>
 </details>
 </div></div></body></html>

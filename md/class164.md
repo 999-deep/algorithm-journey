@@ -351,7 +351,11 @@ int kthMax(int u, int x, int k) {
 <details>
 <summary>编译、自测与验证记录（点开）</summary>
 
-- 编译：14 个实现全部 `-std=c++17 -O2 -Wall` 编过，0 warning，命令 `$env:TMP="$PWD\tmpdir\tmp"; ..\toolchain\w64devkit\bin\g++.exe -std=c++17 -O2 -Wall xxx.cpp -o xxx.exe`。
+- 编译：14 个实现全部 `-std=c++17 -O2 -Wall` 编过，0 warning，命令：
+
+```powershell
+$env:TMP="$PWD\tmpdir\tmp"; ..\toolchain\w64devkit\bin\g++.exe -std=c++17 -O2 -Wall xxx.cpp -o xxx.exe
+```
 - 对拍与压力（`cpp/class164/tests.cpp`，本机实跑）：
   - `== 官方样例（内置） ==`：sample01 p2245 PASS、sample04 p4768#1 PASS、custom04-1 PASS(v1==v2)、sample05 cf1706e PASS、custom06-1 PASS(v1==v2)、custom07-1 PASS(v1==v2)
   - `== 正式样例逐题 ==`：01-sample、02-sample、03-sample、06-sample 全 PASS

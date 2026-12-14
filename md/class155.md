@@ -271,7 +271,11 @@ if (to[h] != 0 && rt[to[h]] != 0) heapAdd(rt[to[h]], w + cost[rt[to[h]]]);  // �
 <details>
 <summary>编译、自测与验证记录（点开）</summary>
 
-- 编译：`$env:TMP="$PWD\tmpdir\tmp"; ../toolchain/w64devkit/bin/g++.exe -std=c++17 -O2 -Wall <file> -o tmpdir\b155\<name>.exe`
+- 编译（先设临时目录）：
+
+```powershell
+$env:TMP="$PWD\tmpdir\tmp"; ../toolchain/w64devkit/bin/g++.exe -std=c++17 -O2 -Wall <file> -o tmpdir\b155\<name>.exe
+```
   - 本集 10 个实现文件全部 **0 error、0 warning**。
   - `tests.cpp` 加 `"-Wl,--stack,268435456"` 编译，0 error、0 warning。
 - `tests.cpp` 本次实跑（4.2 s）原样输出：
