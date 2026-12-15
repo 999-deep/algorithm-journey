@@ -8,4 +8,10 @@
 
 外部工具重新生成 `路线.html`、`notes/` 或 `jishi/` 网页后，从仓库根目录运行 `python tools/update-source-links.py`，再运行 `python tools/update-source-links.py --check`。C++ 网页链接统一打开 UTF-8 预览，读者可以复制或下载 `.cpp`。Markdown 里保留相对的源码文件路径。
 
-左神题单以 `路线.html` 为唯一数据源（集号、题名、平台题号、阶段/专题归属都取自它，同一题的多个 C++ 版本已合并成一行）。`node tools/build-zuo-data.js` 解析路线页生成 `jishi/zuo-data.json`、`jishi/zuo-data2.json`，并从 `jishi/zuo-probs-curated.json` 按「集号 + 题目代号」回填人工整理的真实难度和题面；随后 `node toolchain/gen-zuo-html4.js` 生成页面，两步合起来是 `npm run build:zuo:html`。改了 `路线.html` 或新增课程后再跑一次，题单才会同步。
+左神题单以 `路线.html` 为唯一数据源（集号、题名、平台题号、阶段/专题归属都取自它，同一题的多个 C++ 版本已合并成一行）。`npm run build:zuo:html` 解析路线页生成 `jishi/zuo-data.json`、`jishi/zuo-data2.json`，并从 `jishi/zuo-probs-curated.json` 按「集号 + 题目代号」回填人工整理的真实难度和题面，再生成页面。改了 `路线.html` 或新增课程后再跑一次，题单才会同步。
+
+题库页（`题库.html`）上三个卡片的题数由 `npm run build:bank` 从数据算出，不要手改；`tools/build-bank-index.js` 只重写 `<!-- banks:start -->` 到 `<!-- banks:end -->` 之间的内容。
+
+`路线.html` 是手写的，`npm run fix:route` 会把每集/每专题/每阶段的题数文案改成实际行数，并列出「cpp 里有、路线页没挂成例题」的文件供人工判断（不自动加行，题名和讲解锚点是人工校对过的）。
+
+**改完东西、提交之前，跑一次 `npm run check`。** 它会检查路线页计数与 C++ 链接、题库页数字、题单条数与路线页是否一致、每条题目的 md 笔记是否存在、以及全站 1154 条外链。检查不过就不要提交。
