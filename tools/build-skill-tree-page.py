@@ -1,0 +1,385 @@
+#!/usr/bin/env python3
+"""把合并后的 74 节点技能树渲染成一张带连线的静态图。"""
+import json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+DATA = ROOT / "assets" / "lanqiao-skill-tree-merged.json"
+OUT = ROOT / "技能树.html"
+
+payload = json.loads(DATA.read_text(encoding="utf-8"))
+domains = sorted(payload["domains"], key=lambda d: d.get("order", 0))
+domain_order = {d["id"]: i for i, d in enumerate(domains)}
+domain_name = {d["id"]: (d["name"] if isinstance(d["name"], str) else d["name"]["zh"]) for d in domains}
+nodes = sorted(payload["nodes"], key=lambda n: (domain_order[n["domain"]], n.get("order", 0)))
+
+COLORS = {
+    "intro": "#2f5bea",
+    "basics": "#3b82f6",
+    "linear": "#0ea5e9",
+    "trees": "#0f7b3f",
+    "dp": "#b7791f",
+    "graph": "#7c3aed",
+    "strings": "#db2777",
+    "math": "#ea580c",
+    "ds-adv": "#0f766e",
+    "geo": "#64748b",
+}
+LEVEL_LABEL = {"province": "省赛基础", "national": "国赛进阶", "extra": "补充专题"}
+
+NODE_W, NODE_H = 188, 62
+X0, Y0, XGAP, YGAP = 44, 78, 252, 84
+
+positions = {}
+domain_rows = {}
+for d in domains:
+    xs = X0 + domain_order[d["id"]] * XGAP
+    group = [n for n in nodes if n["domain"] == d["id"]]
+    domain_rows[d["id"]] = (xs, group)
+    for i, n in enumerate(group):
+        positions[n["id"]] = (xs, Y0 + i * YGAP)
+
+max_bottom = max(y + NODE_H for _, y in positions.values())
+canvas_w = X0 + len(domains) * XGAP + 4
+canvas_h = max_bottom + 46
+
+
+def esc(s):
+    return (str(s or "").replace("&", "&amp;").replace("<", "&lt;")
+            .replace(">", "&gt;").replace('"', "&quot;").replace("'", "&#39;"))
+
+
+def node_html(n):
+    x, y = positions[n["id"]]
+    color = COLORS.get(n["domain"], "#2f5bea")
+    level = LEVEL_LABEL.get(n["level"], "")
+    eps = n.get("episodes") or []
+    ep = f"第 {eps[0]} 集" if len(eps) == 1 else (f"第 {eps[0]}–{eps[-1]} 集" if eps else ("补充专题" if n["level"] == "extra" else "知识铺垫"))
+    req = [p for p in n.get("problems", []) if p.get("required")]
+    primer = n.get("primer") or {}
+    search = " ".join([n["name"], " ".join(n.get("tags", [])), n.get("key", ""),
+                       primer.get("why", ""), " ".join(primer.get("how", [])), primer.get("pitfall", ""),
+                       " ".join(p.get("title", "") for p in n.get("problems", []))]).lower()
+    return (
+        f'<button class="node lv-{n["level"]}" data-id="{esc(n["id"])}" '
+        f'data-search="{esc(search)}" style="left:{x}px;top:{y}px;--nc:{color}">'
+        f'<span class="nk">{level}</span><span class="nt">{esc(n["name"])}</span>'
+        f'<span class="nm"><b class="nprog">0/{len(req)}</b> · {esc(ep)}</span>'
+        f'<span class="nbar"><i></i></span></button>'
+    )
+
+
+def edge_html(n):
+    x1, y1 = positions[n["id"]]
+    paths = []
+    for pid in n.get("prereqs", []):
+        if pid not in positions:
+            continue
+        x2, y2 = positions[pid]
+        sy = y2 + NODE_H // 2
+        ty = y1 + NODE_H // 2
+        if x1 > x2:
+            sx = x2 + NODE_W
+            tx = x1
+            c1, c2 = sx + 48, tx - 48
+        elif x1 < x2:
+            sx = x2
+            tx = x1 + NODE_W
+            c1, c2 = sx - 48, tx + 48
+        else:
+            sx = x2 + NODE_W
+            tx = x1 + NODE_W
+            c1, c2 = sx + 44, tx + 44
+        color = COLORS.get(next(m["domain"] for m in nodes if m["id"] == pid), "#94a3b8")
+        paths.append(
+            f'<path class="edge" data-from="{esc(pid)}" data-to="{esc(n["id"])}" '
+            f'stroke="{color}" d="M {sx} {sy} C {c1} {sy}, {c2} {ty}, {tx} {ty}"/>'
+        )
+    return "".join(paths)
+
+
+col_html = []
+for d in domains:
+    x, group = domain_rows[d["id"]]
+    col_html.append(
+        f'<div class="colhead" style="left:{x}px"><span class="cnum">{domain_order[d["id"]] + 1:02d}</span>'
+        f'<span class="cname">{esc(d["name"] if isinstance(d["name"], str) else d["name"]["zh"])}</span><span class="cprog" data-colprog="{d["id"]}">0/0</span></div>'
+    )
+
+nodes_html = "".join(node_html(n) for n in nodes)
+edges_html = "".join(edge_html(n) for n in nodes)
+data_json = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+primer_count = sum(1 for n in nodes if n.get("primer"))
+
+HTML = r'''<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>蓝桥技能树 · 省赛到国赛</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--line:#e4e7ec;--fg:#1f2329;--mut:#8a939f;--acc:#2f5bea;--soft:#eef2ff;--ok:#0f7b3f}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.7 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.w{max-width:1220px;margin:0 auto;padding:24px 20px 44px}
+.topnav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:20px;font-size:13.5px}
+.topnav a{padding:6px 12px;border-radius:8px;color:#444;text-decoration:none}
+.topnav a:hover{background:var(--soft);color:var(--acc)}
+.topnav a.cur{background:var(--acc);color:#fff}
+.hero{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:16px}
+.eyebrow{font-size:11px;letter-spacing:1.8px;color:var(--acc);font-weight:700;margin:0 0 4px}
+h1{font-size:30px;line-height:1.25;margin:0 0 6px;letter-spacing:-.4px}
+.sub{color:var(--mut);font-size:13.5px;margin:0;max-width:850px}
+.hero-stat{flex:none;text-align:right}
+.hero-stat b{display:block;font-size:35px;line-height:1.1;color:var(--acc);font-variant-numeric:tabular-nums}
+.hero-stat span{font-size:12px;color:var(--mut)}
+.toolbar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:10px;min-width:0}
+.progress{display:flex;align-items:center;gap:10px;min-width:0;overflow:hidden}
+.track{flex:1 1 90px;height:7px;background:#edf0f5;border-radius:99px;overflow:hidden;min-width:90px}
+.fill{height:100%;background:var(--acc);width:0}
+.ptext{flex:none;font-size:12.5px;color:var(--mut);white-space:nowrap;font-variant-numeric:tabular-nums}
+.tools{display:flex;gap:7px;align-items:center;min-width:0}
+#q{width:224px;max-width:30vw;min-width:0;padding:8px 10px;border:1px solid var(--line);border-radius:9px;font:inherit;font-size:13px;background:#fff;color:var(--fg);outline:none}
+#q:focus{border-color:#9fb4f7;box-shadow:0 0 0 3px #eef2ff}
+.tbtn{border:1px solid var(--line);background:#fff;color:#5b6470;padding:8px 10px;border-radius:9px;font:inherit;font-size:12.5px;cursor:pointer;white-space:nowrap}
+.tbtn:hover{border-color:#b9c8f5;color:var(--acc)}
+.tbtn.danger:hover{border-color:#e0b4b4;color:#a33}
+.legend{display:flex;gap:14px;flex-wrap:wrap;align-items:center;font-size:11.5px;color:var(--mut);margin:0 2px 9px}
+.lg{display:inline-flex;align-items:center;gap:5px}
+.dot{width:8px;height:8px;border-radius:99px;background:#0f7b3f}
+.dot.n{background:#a15c00}.dot.e{background:#7c3aed}
+.legend .hint{margin-left:auto;color:#a0a8b4}
+.graph{position:relative;overflow:auto;border:1px solid var(--line);border-radius:16px;background:#fbfcfe;min-height:540px;max-height:calc(100vh - 292px);cursor:grab}
+.graph.dragging{cursor:grabbing;user-select:none}
+.canvas{position:relative;background-image:radial-gradient(#e7ebf3 1px,transparent 1px);background-size:18px 18px}
+.edges{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.edge{fill:none;stroke-width:1.35;opacity:.2}
+.edge.hot{opacity:.9;stroke-width:2.1}
+.edge.fade{opacity:.05}
+.colhead{position:absolute;top:18px;display:flex;align-items:center;gap:6px;font-size:12px;color:#5b6470;white-space:nowrap;transform:translateX(-1px)}
+.cnum{font:10px/1.6 ui-monospace,Consolas,monospace;color:var(--acc);background:var(--soft);padding:1px 5px;border-radius:5px}
+.cname{font-weight:600;font-size:12.5px}
+.cprog{font-size:10.5px;color:var(--mut);font-variant-numeric:tabular-nums}
+.node{position:absolute;width:188px;height:62px;text-align:left;padding:6px 8px 7px;border:1px solid #e0e4ec;border-left:3px solid var(--nc);border-radius:9px;background:#fff;cursor:pointer;font:inherit;overflow:hidden;z-index:2}
+.node:hover{border-color:#b9c8f5;box-shadow:0 3px 10px rgba(28,45,80,.09)}
+.node.active{box-shadow:0 0 0 3px #dfe7ff;border-color:#8aa6fc}
+.node.dim{opacity:.25}
+.node.hit{box-shadow:0 0 0 2px #ffd58a}
+.node.done{background:#fbfefc}
+.nk{display:block;font-size:9px;line-height:1.4;color:#0f7b3f;letter-spacing:.2px}
+.lv-national .nk{color:#a15c00}.lv-extra .nk{color:#7c3aed}
+.nt{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:12.5px;font-weight:600;line-height:1.32;padding-right:30px;max-height:34px}
+.nm{position:absolute;right:7px;bottom:6px;font-size:9.5px;color:var(--mut);white-space:nowrap}
+.nm b{font-weight:500;color:#5b6470}
+.nbar{position:absolute;left:0;right:0;bottom:0;height:3px;background:#f1f3f7}
+.nbar i{display:block;height:100%;background:#c8d5fb;width:0}
+.node.done .nbar i{background:#7bc096}
+.panel{position:fixed;top:0;right:0;width:min(420px,100vw);height:100vh;overflow:auto;background:#fff;border-left:1px solid var(--line);box-shadow:-16px 0 46px rgba(20,30,50,.14);z-index:22;padding:20px 20px 40px}
+.panel[hidden]{display:none}
+.panel-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.pk{font-size:11px;color:var(--mut);margin:0 0 3px}
+.close{border:0;background:#f2f4f8;color:#5b6470;width:30px;height:30px;border-radius:50%;font-size:20px;line-height:1;cursor:pointer;flex:none}
+.close:hover{background:#e7ebf3;color:#111}
+.panel h2{font-size:21px;line-height:1.35;margin:2px 0 8px}
+.p-summary{font-size:13px;color:#5b6470;margin:0 0 11px;line-height:1.7}
+.p-key{border:1px solid #f0dfb8;background:#fffaf0;border-radius:10px;padding:9px 11px;margin:0 0 12px;font-size:12.5px;line-height:1.7;color:#6f5316}
+.p-key b{display:block;font-size:11px;color:#a15c00;margin-bottom:2px;letter-spacing:.3px}
+.p-meta{display:grid;gap:6px;font-size:12.5px;color:#5b6470;margin-bottom:10px}
+.p-meta .lbl{color:var(--mut);margin-right:6px}
+.chip{display:inline-flex;border:0;background:var(--soft);color:var(--acc);padding:2px 7px;border-radius:6px;font:inherit;font-size:11.5px;cursor:pointer;margin:2px 4px 2px 0}
+.chip:hover{background:#dfe8ff}
+.p-meta a{color:var(--acc);text-decoration:none;border-bottom:1px dashed #b9c8f5}
+.p-prog{font-size:12px;color:var(--mut);border-top:1px solid #edf0f5;border-bottom:1px solid #edf0f5;padding:7px 0;margin:0 0 4px;font-variant-numeric:tabular-nums}
+.prob{display:grid;grid-template-columns:19px minmax(0,1fr);gap:8px;align-items:start;padding:8px 0;border-bottom:1px dashed #edf0f5}
+.prob input{width:15px;height:15px;margin:3px 0 0;accent-color:var(--acc);cursor:pointer}
+.pt{font-size:12.5px;line-height:1.55;overflow-wrap:anywhere}
+.pt a{color:#2b3440;text-decoration:none}
+.pt a:hover{color:var(--acc);text-decoration:underline}
+.badge{display:inline-block;font-size:9.5px;line-height:1.6;padding:0 5px;border-radius:99px;white-space:nowrap;margin-right:3px;vertical-align:1px}
+.b-luogu{background:#eaf7ef;color:#0f7b3f}.b-leetcode{background:#fff4e8;color:#a15c00}.b-lanqiao{background:var(--soft);color:var(--acc)}
+.pn{font-size:10.5px;color:var(--mut);margin-top:1px}
+.phint{font-size:11px;line-height:1.65;color:#47618f;background:#f4f7ff;border-radius:5px;padding:4px 6px;margin-top:4px}
+.scrim{position:fixed;inset:0;background:rgba(18,30,52,.16);z-index:21}
+footer{color:var(--mut);font-size:11.5px;line-height:1.8;margin-top:16px}
+footer a{color:var(--acc);text-decoration:none}
+@media(max-width:760px){
+  .w{padding:16px 10px 30px}.hero{align-items:flex-start}.hero-stat{display:none}h1{font-size:25px}
+  .toolbar{grid-template-columns:1fr}.progress{width:100%}.tools{width:100%;flex-wrap:wrap}
+  #q{width:0;flex:1 1 150px;max-width:none}.graph{max-height:70vh;min-height:420px}
+  .panel{width:100vw;padding:16px}.legend .hint{display:none}
+}
+</style><link rel="stylesheet" href="assets/skill-tree.css"><script src="site-home.js" defer></script></head><body><div class="w">
+<header class="masthead"><div class="masthead-inner">
+  <a class="brand" href="./" data-local-home="index.html"><span class="brand-mark" aria-hidden="true">C++</span>算法通关之路</a>
+  <nav class="topnav" aria-label="站点导航"><a href="./" data-local-home="index.html">首页</a><a href="路线.html">学习路线</a><a class="cur" href="技能树.html" aria-current="page">技能树</a><a href="题库.html">题库</a></nav>
+</div></header>
+<header class="hero">
+  <div><p class="eyebrow">ZUOSHEN × LANQIAO</p><h1>蓝桥技能树</h1>
+  <p class="sub">省赛（初赛）打底，国赛加练，合并成一张图：先点亮前置，再做章节题。标“知识铺垫”的节点，是课件没有单独成节、或需要先补基础的内容，由本页按“解决什么—怎么做—易错”补讲；标“补充专题”的，是国赛加练。</p></div>
+  <div class="hero-stat"><b id="heroPct">0%</b><span id="heroMeta">0 / 0 必做</span></div>
+</header>
+<div class="toolbar">
+  <div class="progress"><div class="track"><div class="fill" id="barFill"></div></div><span class="ptext" id="barText">0 / 0 必做</span></div>
+  <div class="tools"><input id="q" placeholder="搜节点、知识点或题目" autocomplete="off" aria-label="搜索技能树"><button class="tbtn" id="locate" type="button">定位未完成</button><button class="tbtn danger" id="reset" type="button">重置</button></div>
+</div>
+<div class="legend"><span class="lg"><i class="dot"></i>省赛基础</span><span class="lg"><i class="dot n"></i>国赛进阶</span><span class="lg"><i class="dot e"></i>补充专题</span><span class="hint"><b>__PRIMER_COUNT__</b> 个知识铺垫 · 横向滚动 / 按住空白拖动查看完整树</span></div>
+<div class="graph" id="graph"><div class="canvas" style="width:__CANVAS_W__px;height:__CANVAS_H__px">
+<svg class="edges" viewBox="0 0 __CANVAS_W__ __CANVAS_H__" preserveAspectRatio="none">__EDGES__</svg>
+__COLS__
+__NODES__
+</div></div>
+<footer>数据来自左程云《算法通关之路》前 135 集、蓝桥真题与洛谷题单。标“知识铺垫”的节点，是课件没有单独成节、或需要先补基础的内容，由本页按“解决什么—怎么做—易错”补讲，不冒充左神原课。进度只保存在本机浏览器。可回 <a href="路线.html">学习路线</a> 看课程与笔记。</footer>
+</div>
+<div class="scrim" id="scrim" hidden></div>
+<aside class="panel" id="panel" hidden aria-label="节点详情"></aside>
+<script id="tree-data" type="application/json">__DATA__</script>
+<script>
+(function(){
+  "use strict";
+  var DATA=JSON.parse(document.getElementById("tree-data").textContent);
+  var NODES=DATA.nodes, BY={}, DOMAIN={};
+  NODES.forEach(function(n){BY[n.id]=n;});
+  DATA.domains.forEach(function(d){DOMAIN[d.id]=typeof d.name==="string"?d.name:(d.name.zh||d.name.en);});
+  var STORE="lanqiao-skill-progress-merged-v1";
+  var LEVEL={province:"省赛基础",national:"国赛进阶",extra:"补充专题"};
+  var done=new Set();
+  try{var raw=JSON.parse(localStorage.getItem(STORE)||"[]");if(Array.isArray(raw))done=new Set(raw);}catch(e){}
+  var graph=document.getElementById("graph"), panel=document.getElementById("panel"), scrim=document.getElementById("scrim");
+  var q=document.getElementById("q"), panelNode=null, active=null;
+  var barFill=document.getElementById("barFill"), barText=document.getElementById("barText");
+  var heroPct=document.getElementById("heroPct"), heroMeta=document.getElementById("heroMeta");
+
+  function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c];});}
+  function req(n){return n.problems.filter(function(p){return p.required;});}
+  function stat(n){var r=req(n), d=r.filter(function(p){return done.has(p.url);}).length;return {total:r.length,done:d,ok:r.length>0&&d===r.length};}
+  function save(){try{localStorage.setItem(STORE,JSON.stringify(Array.from(done)));}catch(e){}}
+  function elOf(id){return graph.querySelector('.node[data-id="'+id+'"]');}
+  function updateCard(n){
+    var s=stat(n), el=elOf(n.id); if(!el) return;
+    el.classList.toggle("done",s.ok);
+    var p=el.querySelector(".nprog"); if(p) p.textContent=s.total?s.done+"/"+s.total:"—";
+    var bar=el.querySelector(".nbar i"); if(bar) bar.style.width=s.total?(s.done*100/s.total)+"%":"0";
+  }
+  function updateAll(){
+    var all=new Set(), ds=new Set();
+    NODES.forEach(function(n){req(n).forEach(function(p){all.add(p.url);if(done.has(p.url))ds.add(p.url);}); updateCard(n);});
+    var pct=all.size?Math.round(ds.size*100/all.size):0;
+    barFill.style.width=pct+"%"; barText.textContent=ds.size+" / "+all.size+" 必做";
+    heroPct.textContent=pct+"%"; heroMeta.textContent=ds.size+" / "+all.size+" 必做";
+    DATA.domains.forEach(function(d){
+      var ns=NODES.filter(function(n){return n.domain===d.id;}), a=new Set(), dd=new Set();
+      ns.forEach(function(n){req(n).forEach(function(p){a.add(p.url);if(done.has(p.url))dd.add(p.url);});});
+      var e=graph.querySelector('[data-colprog="'+d.id+'"]');
+      if(e) e.textContent=dd.size+"/"+a.size;
+    });
+  }
+  function course(n){
+    if(!n.episodes||!n.episodes.length) return n.level==="extra"
+      ? '<span class="pn">补充专题：左神课未单独成章；先读下方“知识铺垫”，再用题单检验</span>'
+      : '<span class="pn">这个节点没有绑定具体集数；先读下方“知识铺垫”，再到学习路线按节点名查找</span>';
+    return n.episodes.map(function(e){var s=String(e);while(s.length<3)s="0"+s;return '<a href="路线.html#l'+s+'">第 '+e+' 集</a>';}).join('<span class="pn"> · </span>');
+  }
+  function primerHTML(n){
+    var p=n.primer; if(!p) return "";
+    var steps=(p.how||[]).map(function(x){return '<li>'+esc(x)+'</li>';}).join("");
+    return '<div class="p-primer"><div class="p-primer-head">知识铺垫<span>先看懂，再做题</span></div>'+
+      (p.why?'<p>'+esc(p.why)+'</p>':'')+
+      (steps?'<ol>'+steps+'</ol>':'')+
+      (p.pitfall?'<div class="p-pitfall"><b>易错</b>'+esc(p.pitfall)+'</div>':'')+
+      '</div>';
+  }
+  function problemHTML(p){
+    var badge=p.platform==="lanqiao"?'<span class="badge b-lanqiao">蓝桥</span>':(p.platform==="leetcode"?'<span class="badge b-leetcode">LeetCode</span>':'<span class="badge b-luogu">洛谷</span>');
+    var checked=done.has(p.url)?" checked":"";
+    return '<div class="prob"><input type="checkbox" data-url="'+esc(p.url)+'"'+checked+' aria-label="标记完成：'+esc(p.title)+'">'+
+      '<div><div class="pt">'+badge+'<a href="'+esc(p.url)+'" target="_blank" rel="noopener">'+esc(p.title)+'</a></div>'+
+      '<div class="pn">'+esc(p.note||"")+(p.required?"":" · 选做")+'</div>'+
+      (p.hint?'<div class="phint">提示：'+esc(p.hint)+'</div>':'')+'</div></div>';
+  }
+  function renderPanel(n){
+    var s=stat(n), ps=n.prereqs.map(function(id){var p=BY[id];return p?'<button class="chip" data-goto="'+esc(id)+'">'+esc(p.name)+'</button>':"";}).join("");
+    panel.innerHTML='<div class="panel-top"><div><p class="pk">'+esc(DOMAIN[n.domain]||"")+' · '+LEVEL[n.level]+'</p><h2>'+esc(n.name)+'</h2></div><button class="close" id="closePanel" type="button" aria-label="关闭">×</button></div>'+
+      (n.summary?'<p class="p-summary">'+esc(n.summary)+'</p>':"")+
+      primerHTML(n)+
+      '<div class="p-key"><b>题眼 / 易错点</b>'+esc(n.key||"")+'</div>'+
+      '<div class="p-meta"><div><span class="lbl">前置</span>'+(ps||'<span class="pn">无</span>')+'</div><div><span class="lbl">课程</span>'+course(n)+'</div><div><span class="lbl">标签</span>'+n.tags.map(function(t){return '<span class="badge" style="background:#f4f6f9;color:#6b7480">'+esc(t)+'</span>';}).join("")+'</div></div>'+
+      '<div class="p-prog" id="panelProg">必做 '+s.total+' · 已完成 '+s.done+'</div>'+
+      '<div class="p-list">'+n.problems.map(problemHTML).join("")+'</div>';
+    panel.hidden=false; scrim.hidden=false;
+    var c=panel.querySelector("#closePanel"); if(c)c.addEventListener("click",close);
+  }
+  function close(){
+    panel.hidden=true; scrim.hidden=true; active=null; panelNode=null;
+    document.querySelectorAll(".node.active").forEach(function(e){e.classList.remove("active");});
+    document.querySelectorAll(".edge.hot").forEach(function(e){e.classList.remove("hot");});
+    document.querySelectorAll(".edge.fade").forEach(function(e){e.classList.remove("fade");});
+  }
+  function openNode(id){
+    var n=BY[id], el=elOf(id); if(!n||!el) return;
+    if(active) close();
+    active=id; panelNode=n; el.classList.add("active");
+    document.querySelectorAll(".edge").forEach(function(e){if(e.dataset.from===id||e.dataset.to===id)e.classList.add("hot");else e.classList.add("fade");});
+    renderPanel(n);
+  }
+  function reveal(el){
+    if(!el)return; var gr=graph.getBoundingClientRect(), r=el.getBoundingClientRect();
+    if(r.left<gr.left||r.right>gr.right) graph.scrollLeft+=r.left-gr.left-30;
+    if(r.top<gr.top||r.bottom>gr.bottom) graph.scrollTop+=r.top-gr.top-30;
+  }
+  graph.addEventListener("click",function(e){var n=e.target.closest(".node");if(n){openNode(n.dataset.id);}});
+  panel.addEventListener("click",function(e){
+    var b=e.target.closest("[data-goto]"); if(!b)return;
+    var id=b.dataset.goto, target=elOf(id); if(!target)return;
+    close(); target.classList.add("active"); reveal(target); openNode(id);
+  });
+  panel.addEventListener("change",function(e){
+    var cb=e.target.closest('input[type="checkbox"][data-url]'); if(!cb)return;
+    if(cb.checked)done.add(cb.dataset.url);else done.delete(cb.dataset.url);
+    save(); updateAll();
+    if(panelNode){var s=stat(panelNode), p=document.getElementById("panelProg");if(p)p.textContent="必做 "+s.total+" · 已完成 "+s.done;}
+  });
+  scrim.addEventListener("click",close);
+  document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!panel.hidden)close();});
+  q.addEventListener("input",function(){
+    var v=q.value.trim().toLowerCase(), first=null, count=0;
+    document.querySelectorAll(".node").forEach(function(el){
+      var hit=!v||el.dataset.search.indexOf(v)!==-1;
+      el.classList.toggle("dim",!!v&&!hit); el.classList.toggle("hit",!!v&&hit);
+      if(hit&&!first)first=el; if(!!v&&hit)count++;
+    });
+    q.dataset.count=v?String(count):"";
+  });
+  q.addEventListener("keydown",function(e){if(e.key==="Enter"){var el=graph.querySelector(".node.hit");if(el){reveal(el);openNode(el.dataset.id);}}});
+  document.getElementById("locate").addEventListener("click",function(){
+    var el=graph.querySelector(".node:not(.done)"); if(!el){alert("全部节点都已完成。");return;} reveal(el); openNode(el.dataset.id);
+  });
+  document.getElementById("reset").addEventListener("click",function(){
+    if(!confirm("确定清空这张技能树的所有做题进度？"))return;
+    done.clear(); save(); updateAll(); close();
+  });
+  // 空白处拖动平移，避免只能拖滚动条
+  var down=false,sx=0,sy=0,sl=0,st=0;
+  graph.addEventListener("pointerdown",function(e){
+    if(e.target.closest(".node"))return;
+    down=true;sx=e.clientX;sy=e.clientY;sl=graph.scrollLeft;st=graph.scrollTop;graph.classList.add("dragging");
+    try{graph.setPointerCapture(e.pointerId);}catch(err){}
+  });
+  graph.addEventListener("pointermove",function(e){
+    if(!down)return;graph.scrollLeft=sl-(e.clientX-sx);graph.scrollTop=st-(e.clientY-sy);
+  });
+  function up(){down=false;graph.classList.remove("dragging");}
+  graph.addEventListener("pointerup",up);graph.addEventListener("pointercancel",up);
+  updateAll();
+})();
+</script>
+</body></html>
+'''
+
+html = (HTML.replace("__CANVAS_W__", str(canvas_w))
+        .replace("__CANVAS_H__", str(canvas_h))
+        .replace("__PRIMER_COUNT__", str(primer_count))
+        .replace("__EDGES__", edges_html)
+        .replace("__COLS__", "".join(col_html))
+        .replace("__NODES__", nodes_html)
+        .replace("__DATA__", data_json))
+OUT.write_text(html, encoding="utf-8")
+print(f"wrote {OUT} ({OUT.stat().st_size} bytes), canvas {canvas_w}x{canvas_h}, nodes {len(nodes)}")

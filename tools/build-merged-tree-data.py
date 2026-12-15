@@ -1,0 +1,395 @@
+#!/usr/bin/env python3
+"""合并省赛/国赛为一张技能树，并补充左神 135 集内未系统覆盖的国赛专题。"""
+import json
+from pathlib import Path
+
+from tree_primers import PRIMERS
+
+ROOT = Path(__file__).resolve().parents[1]
+BASE = ROOT / "assets" / "lanqiao-skill-tree.json"
+OUT = ROOT / "assets" / "lanqiao-skill-tree-merged.json"
+
+
+def problem(title, url, required=True, note="", hint=""):
+    platform = "luogu"
+    if "leetcode" in url:
+        platform = "leetcode"
+    elif "lanqiao" in url:
+        platform = "lanqiao"
+    key = ""
+    if platform == "luogu":
+        key = url.rstrip("/").rsplit("/", 1)[-1]
+    elif platform == "lanqiao":
+        key = url.rstrip("/").split("/")[-2] if "/learning" in url else ""
+    elif platform == "leetcode":
+        key = url.rstrip("/").split("/")[-1]
+    return {
+        "title": title,
+        "url": url,
+        "platform": platform,
+        "key": key,
+        "required": required,
+        "note": note,
+        "hint": hint,
+    }
+
+
+def lp(pid):
+    return f"https://www.luogu.com.cn/problem/{pid}"
+
+
+NEW_NODES = [
+    {
+        "id": "zs-stl",
+        "domain": "intro",
+        "name": "STL 容器与常用接口",
+        "prereqs": ["zs-prep"],
+        "tags": ["stl", "vector", "map", "set", "priority_queue", "容器"],
+        "summary": "系统补齐 vector、string、map、set、queue、priority_queue 的常用接口、复杂度与迭代器失效场景。左神课默认你会用，蓝桥国赛却几乎每题都用得到。",
+        "key": "先选容器再写代码：要有序用 map/set，要堆用 priority_queue，要频繁插删用 list；别在循环里反复拷贝大容器。",
+        "problems": [
+            problem("【模板】堆", lp("P3378"), note="补充专题 · 优先队列", hint="priority_queue 默认大根堆；小根堆写 greater<int>。"),
+            problem("LRU 缓存", "https://leetcode.cn/problems/lru-cache/", note="补充专题 · 哈希+双向链表", hint="map 存 key 到链表迭代器，get/put 都要把节点移到头部。"),
+            problem("合并 K 个升序链表", "https://leetcode.cn/problems/merge-k-sorted-lists/", note="补充专题 · 优先队列", hint="堆里放每个链表当前头节点，弹出后补下一个。"),
+            problem("合并果子", lp("P1090"), note="补充专题 · 优先队列", hint="每次取最小的两堆合并，堆维护。"),
+        ],
+    },
+    {
+        "id": "zs-discretization",
+        "domain": "basics",
+        "name": "离散化与区间合并",
+        "prereqs": ["zs-sort"],
+        "tags": ["discretization", "interval-merge", "离散化", "区间合并"],
+        "summary": "把 1e9 的值域压到 n 级别；按左端点排序合并重叠/相邻区间。扫描线、树状数组、并查集题的前置。",
+        "key": "先排序去重再 lower_bound；区间合并按左端点排序，维护当前右端点，注意包含和相邻。",
+        "problems": [
+            problem("程序自动分析", lp("P1955"), note="补充专题 · 离散化+并查集", hint="先按相等合并，再检查不等是否矛盾；下标要离散化。"),
+            problem("火烧赤壁", lp("P1496"), note="补充专题 · 区间合并", hint="按左端点排序，右端点取 max；相邻区间可合并。"),
+            problem("合并区间", "https://leetcode.cn/problems/merge-intervals/", note="补充专题 · 区间合并", hint="排序后比较当前左端点和上一段右端点。"),
+        ],
+    },
+    {
+        "id": "zs-scanline",
+        "domain": "ds-adv",
+        "name": "扫描线",
+        "prereqs": ["zs-segtree", "zs-prefix-sum"],
+        "tags": ["scanline", "rectangle-union", "扫描线", "矩形面积并"],
+        "summary": "用一条扫描线从左到右扫矩形，线段树维护 y 方向被覆盖的长度；求面积并、周长并。",
+        "key": "进边 +1、出边 -1；线段树维护 cover 次数和有效长度，统计答案用相邻 x 的差乘当前覆盖长度。",
+        "problems": [
+            problem("【模板】扫描线 & 矩形面积并", lp("P5490"), note="补充专题 · 面积并", hint="y 坐标离散化；线段树区间是离散化后的段，不是点。"),
+            problem("矩形周长 Picture", lp("P1856"), note="补充专题 · 周长并", hint="周长 = 每次覆盖长度变化 + 竖直边段数变化 × 高度差。"),
+            problem("矩形面积 II", "https://leetcode.cn/problems/rectangle-area-ii/", note="补充专题 · 面积并", hint="坐标压缩后逐格判断覆盖，适合小数据；大数据用扫描线。"),
+        ],
+    },
+    {
+        "id": "zs-scc",
+        "domain": "graph",
+        "name": "强连通分量与割点桥",
+        "prereqs": ["zs-graph-basic", "zs-toposort"],
+        "tags": ["scc", "tarjan", "cut-vertex", "bridge", "强连通", "割点", "桥"],
+        "summary": "Tarjan 求强连通分量、割点、桥；缩点后把有环图转成 DAG，再做拓扑/DP。",
+        "key": "dfn/low 时间戳 + 栈内标记；割点条件 low[v] >= dfn[u]，桥条件 low[v] > dfn[u]，注意根节点特判。",
+        "problems": [
+            problem("【模板】缩点", lp("P3387"), note="补充专题 · SCC+拓扑DP", hint="Tarjan 缩点后建 DAG，点权合并，按拓扑序求最大路径。"),
+            problem("【模板】割点（割顶）", lp("P3388"), note="补充专题 · 割点", hint="根节点需有两个及以上子树才是割点。"),
+            problem("炸铁路", lp("P1656"), note="补充专题 · 桥", hint="按编号顺序输出桥；判 low[v] > dfn[u]。"),
+        ],
+    },
+    {
+        "id": "zs-bipartite",
+        "domain": "graph",
+        "name": "二分图与匈牙利算法",
+        "prereqs": ["zs-graph-basic"],
+        "tags": ["bipartite", "hungarian", "matching", "二分图", "最大匹配"],
+        "summary": "二分图染色判奇环、最大匹配（匈牙利）、最小点覆盖与最大独立集。",
+        "key": "染色冲突说明有奇环；匈牙利每次 DFS 要清空 vis，匹配失败时尝试让原配改配。",
+        "problems": [
+            problem("【模板】二分图最大匹配", lp("P3386"), note="补充专题 · 匈牙利", hint="左部每个点跑一次增广；vis 标记右部点。"),
+            problem("矩阵游戏", lp("P1129"), note="补充专题 · 匹配建模", hint="把行和列看成二分图，黑点连边，判断是否有完美匹配。"),
+            problem("判断二分图", "https://leetcode.cn/problems/is-graph-bipartite/", note="补充专题 · 染色", hint="BFS/DFS 给相邻点染相反颜色。"),
+        ],
+    },
+    {
+        "id": "zs-flow",
+        "domain": "graph",
+        "name": "网络流基础",
+        "prereqs": ["zs-bipartite"],
+        "tags": ["network-flow", "dinic", "min-cut", "网络流", "最大流", "最小割"],
+        "summary": "最大流 Dinic、最小割、二分图匹配的网络流建模；蓝桥国赛偶有建图题。",
+        "key": "BFS 分层，DFS 只走 level+1；反向边容量要加对，当前弧优化别漏。",
+        "problems": [
+            problem("【模板】网络最大流", lp("P3376"), note="补充专题 · Dinic", hint="先 BFS 建层次图，再 DFS 多路增广。"),
+            problem("飞行员配对方案问题", lp("P2756"), note="补充专题 · 二分图建流", hint="源点连左部、左连右、右连汇点，容量 1。"),
+            problem("奶牛的电信", lp("P1345"), note="补充专题 · 最小割", hint="拆点：入点连出点容量 1，原边容量 INF，求最小割。"),
+        ],
+    },
+    {
+        "id": "zs-euler",
+        "domain": "graph",
+        "name": "欧拉路径",
+        "prereqs": ["zs-graph-basic"],
+        "tags": ["euler-path", "hierholzer", "欧拉路径", "欧拉回路"],
+        "summary": "欧拉回路/路径的度数判定与 Hierholzer 算法，按字典序输出路径。",
+        "key": "无向图奇度点只能 0 或 2 个；有向图入度出度差满足起点/终点条件；DFS 回退时入栈，最后倒序输出。",
+        "problems": [
+            problem("【模板】欧拉路径", lp("P7771"), note="补充专题 · 有向图", hint="先判连通和度数，再贪心走最小出边，回退入栈。"),
+            problem("骑马修栅栏", lp("P2731"), note="补充专题 · 无向图", hint="边按编号排序，Hierholzer 输出字典序最小路径。"),
+        ],
+    },
+    {
+        "id": "zs-hld",
+        "domain": "ds-adv",
+        "name": "树链剖分",
+        "prereqs": ["zs-tree-problem", "zs-segtree"],
+        "tags": ["hld", "heavy-light", "树链剖分", "重链剖分"],
+        "summary": "重链剖分把树上路径拆成 O(log n) 段，配合线段树维护路径/子树信息。",
+        "key": "两遍 DFS 求 size/heavy/top/dfn；路径操作时比较 top 深度往上跳，子树区间是 dfn[u]..dfn[u]+size[u]-1。",
+        "problems": [
+            problem("【模板】轻重链剖分/树链剖分", lp("P3384"), note="补充专题 · 路径+子树", hint="路径跳链，子树连续区间；取模别漏。"),
+            problem("树的统计", lp("P2590"), note="补充专题 · 路径查询", hint="线段树维护区间和/最大值，路径查询拆成多条重链。"),
+        ],
+    },
+    {
+        "id": "zs-sqrt",
+        "domain": "ds-adv",
+        "name": "分块与莫队",
+        "prereqs": ["zs-prefix-sum", "zs-binary-search"],
+        "tags": ["sqrt-decomposition", "mo", "分块", "莫队"],
+        "summary": "分块、莫队、根号分治；用 O(sqrt n) 的代价平衡修改与查询。",
+        "key": "块大小取 sqrt(n)；莫队按左端点块、右端点奇偶排序，减少指针移动。",
+        "problems": [
+            problem("教主的魔法", lp("P2801"), note="补充专题 · 分块", hint="整块打 tag + 块内排序，边角暴力。"),
+            problem("HH的项链", lp("P1972"), note="补充专题 · 莫队/树状数组", hint="离线按右端点排序，树状数组维护每种颜色最后出现位置。"),
+            problem("小Z的袜子", lp("P1494"), note="补充专题 · 莫队", hint="维护区间内每种颜色数量，答案用组合数化简。"),
+        ],
+    },
+    {
+        "id": "zs-persistent",
+        "domain": "ds-adv",
+        "name": "可持久化线段树",
+        "prereqs": ["zs-segtree"],
+        "tags": ["persistent", "chairman-tree", "可持久化", "主席树"],
+        "summary": "可持久化线段树（主席树）维护历史版本、静态区间第 k 小。",
+        "key": "只复制修改路径上的节点；区间第 k 小用 root[r]-root[l-1] 的左右子树大小判断。",
+        "problems": [
+            problem("【模板】可持久化线段树 2", lp("P3834"), note="补充专题 · 区间第k小", hint="先离散化，按前缀建版本，查询时两版本相减。"),
+            problem("【模板】可持久化线段树 1", lp("P3919"), note="补充专题 · 历史版本", hint="单点修改复制路径；查询从对应 root 往下走。"),
+        ],
+    },
+    {
+        "id": "zs-geo-basic",
+        "domain": "geo",
+        "name": "计算几何基础",
+        "prereqs": ["zs-prep"],
+        "tags": ["geometry", "cross-product", "计算几何", "向量", "线段相交"],
+        "summary": "向量点积/叉积、线段相交、多边形面积、最近点对；凸包之前的必备基础。",
+        "key": "点积判垂直/夹角，叉积判方向/面积；浮点比较用 eps，面积用鞋带公式。",
+        "problems": [
+            problem("多边形的面积", lp("P1183"), note="补充专题 · 鞋带公式", hint="按顶点顺序叉积求和取绝对值再除以 2。"),
+            problem("平面最近点对", lp("P1429"), note="补充专题 · 分治", hint="按 x 分治，合并时只检查中线附近带状区域。"),
+            problem("矩形重叠", "https://leetcode.cn/problems/rectangle-overlap/", note="补充专题 · 区间判交", hint="两个矩形投影到 x/y 轴都相交才重叠。"),
+        ],
+    },
+    {
+        "id": "zs-sg",
+        "domain": "math",
+        "name": "博弈 SG 函数",
+        "prereqs": ["zs-game"],
+        "tags": ["sg", "nim", "game-theory", "SG", "Nim"],
+        "summary": "公平组合游戏、SG 函数、Nim 与 anti-Nim；把复杂游戏拆成独立子游戏。",
+        "key": "SG = mex(后继 SG)；多堆异或非零先手赢；anti-Nim 要特判每堆都为 1。",
+        "problems": [
+            problem("【模板】Nim 游戏", lp("P2197"), note="补充专题 · Nim", hint="所有堆石子数异或和不为 0 先手必胜。"),
+            problem("高手过招", lp("P2575"), note="补充专题 · 阶梯博弈", hint="按行拆成独立阶梯博弈，求每行 SG 再异或。"),
+        ],
+    },
+    {
+        "id": "zs-suffix",
+        "domain": "strings",
+        "name": "后缀数组",
+        "prereqs": ["zs-string-algo"],
+        "tags": ["suffix-array", "lcp", "后缀数组", "height"],
+        "summary": "后缀数组、height 数组、LCP；处理子串排名、不同子串数、最长重复子串。",
+        "key": "倍增排序 sa；height[i]=LCP(sa[i],sa[i-1])；不同子串数 = n(n+1)/2 - sum(height)。",
+        "problems": [
+            problem("【模板】后缀排序", lp("P3809"), note="补充专题 · SA", hint="倍增 + 基数排序，注意第二关键字为空补 0。"),
+            problem("字符加密", lp("P4051"), note="补充专题 · 循环同构", hint="把串复制一遍接在后面，跑 SA 后取前 n 个后缀。"),
+        ],
+    },
+    {
+        "id": "zs-dp-opt",
+        "domain": "dp",
+        "name": "DP 优化：单调队列与斜率",
+        "prereqs": ["zs-dp-knapsack", "zs-monotonic"],
+        "tags": ["dp-optimization", "monotonic-queue", "slope-trick", "DP优化", "斜率优化"],
+        "summary": "单调队列优化、斜率优化、决策单调性；把 O(n^2) 转移压到 O(n) 或 O(n log n)。",
+        "key": "先写朴素转移，再整理成只依赖 j 的项；单调队列维护候选下标，斜率优化维护下/上凸壳。",
+        "problems": [
+            problem("宝物筛选", lp("P1776"), note="补充专题 · 单调队列多重背包", hint="按重量余数分组，队列维护 dp[j]-k*v 的最大值。"),
+            problem("玩具装箱", lp("P3195"), note="补充专题 · 斜率优化", hint="展开平方项，把 j 相关量看成点，维护下凸壳。"),
+            problem("滑动窗口", lp("P1886"), note="补充专题 · 单调队列复习", hint="队列存下标，保证值单调和窗口范围。"),
+        ],
+    },
+]
+
+
+NODE_KEYS = {
+    "zs-prep": "先固定 C++17 编译命令、对拍脚本和调试输出，后面所有题都靠这套流程。",
+    "zs-intro-warmup": "试机题只练输入输出和边界，先把 scanf/printf 或 cin 加速写顺。",
+    "zs-intro-basics": "循环、判断、数组、函数四件事写熟，别在语法上耗时间。",
+    "zs-intro-arrays": "一维/二维数组的下标范围和边界是主要失分点。",
+    "zs-intro-strings": "char 数组与 std::string 的读入方式不同，注意空格和换行。",
+    "zs-io": "数据大时用 scanf/printf 或关闭同步；读整行用 getline。",
+    "zs-complexity": "先估数据范围再选算法，1e8 是 C++ 的常见上限。",
+    "zs-metaprogram": "打表适合状态少、预处理贵的题；先算清表的大小。",
+    "zs-recursion": "递归先写终止条件，再写本层；深度大时改迭代或扩栈。",
+    "zs-simulation": "把题意拆成状态和操作，按时间顺序模拟，别漏边界。",
+    "zs-bigint": "高精度按低位到高位存，注意进位、借位和前导零。",
+    "zs-constructive": "构造题先找不变量，再用小数据试规律。",
+    "zs-sort": "排序题常考稳定性、比较函数和归并求逆序对。",
+    "zs-greedy": "贪心要能说明交换论证；不确定时先对拍。",
+    "zs-binary-search": "二分看单调性，边界用左闭右开或统一模板。",
+    "zs-binary-answer": "答案二分要写可验证的 check，注意最大最小值的取整。",
+    "zs-bit": "位运算优先级低，记得加括号；lowbit 用于树状数组。",
+    "zs-linked-list": "链表题先画指针，改指针前保存 next。",
+    "zs-stack-queue": "括号匹配、表达式求值、BFS 都靠这两种结构。",
+    "zs-heap-hash": "堆维护极值，哈希做 O(1) 查找；注意哈希冲突和清空。",
+    "zs-linked-adv": "快慢指针找环/中点，反转链表要保存后继。",
+    "zs-ds-design": "先列操作和复杂度，再决定用数组、哈希还是双向链表。",
+    "zs-prefix-sum": "前缀和做区间查询，差分做区间修改；二维同理。",
+    "zs-sliding-window": "窗口扩展/收缩条件写清楚，别漏重复元素计数。",
+    "zs-monotonic": "单调栈找左右第一个更大/更小，单调队列维护窗口最值。",
+    "zs-tree-traverse": "前中后序与层序的递归/迭代写法都要熟。",
+    "zs-tree-adv": "树形题先想子树信息能否合并，再想是否需要换根。",
+    "zs-backtracking": "回溯先画决策树，剪枝条件要保证不丢解。",
+    "zs-morris": "Morris 用线索指针省空间，改指针后要恢复。",
+    "zs-tree-problem": "LCA、树的直径、树上差分是树上问题的三件套。",
+    "zs-dp-intro": "先定义状态，再写转移，最后确定遍历顺序和初值。",
+    "zs-dp-sequence": "子数组/子序列要区分连续与否，LIS 有 O(n log n) 写法。",
+    "zs-dp-knapsack": "01 背包倒序，完全背包正序，多重背包可二进制拆分。",
+    "zs-dp-interval": "区间 DP 按长度从小到大枚举，注意断点范围。",
+    "zs-dp-tree": "树形 DP 先算儿子再合并到父亲，注意选/不选的状态。",
+    "zs-dp-bitmask": "状压先看 n≤20，用二进制位表示集合，预处理合法转移。",
+    "zs-dp-digit": "数位 DP 记位置、限制、前导零和题目需要的状态。",
+    "zs-dp-opt-observe": "先写朴素 DP，再观察决策单调性或可用数据结构优化。",
+    "zs-dp-summary": "把 DP 按状态维度分类，总结常见优化套路。",
+    "zs-dsu": "路径压缩+按秩合并；带权并查集要维护到根的距离。",
+    "zs-graph-basic": "邻接表存图，DFS/BFS 标记访问，注意重边和自环。",
+    "zs-toposort": "拓扑排序判 DAG，队列为空时还有环。",
+    "zs-mst": "Kruskal 按边权排序+并查集；Prim 适合稠密图。",
+    "zs-shortest-path": "Dijkstra 不能有负边，SPFA 可判负环，Floyd 多源。",
+    "zs-graph-search": "连通块、二分图染色、割点桥都从 DFS 时间戳出发。",
+    "zs-trie": "前缀树按字符建节点，查询和插入同路走。",
+    "zs-hash": "字符串哈希用双模数或自然溢出，注意子串区间公式。",
+    "zs-string-algo": "KMP 的 next 是前缀函数，Manacher 处理回文半径。",
+    "zs-math-basic": "快速幂、gcd、质数筛是数论题的地基。",
+    "zs-number-theory": "质因子分解、约数个数、同余方程按题型选工具。",
+    "zs-comb": "组合数预处理阶乘和逆元，容斥先画韦恩图。",
+    "zs-prob-ev": "期望按定义列式，常用全期望公式和线性性。",
+    "zs-mat": "矩阵快速幂优化线性递推，注意单位矩阵和取模。",
+    "zs-game": "公平组合游戏看 SG；先手必败当且仅当异或和为 0。",
+    "zs-gauss": "高斯消元化成上三角，注意无解/无穷解判断。",
+    "zs-bit-index": "树状数组支持单点改/前缀查，区间改要差分。",
+    "zs-segtree": "线段树把区间信息合并，懒标记下传顺序不能错。",
+    "zs-sparse-table": "ST 表 O(1) 查静态区间最值，倍增预处理。",
+    "zs-majority": "多数投票只能找候选，是否过半还要再验一次。",
+    "zs-convex": "凸包用 Andrew 或 Graham，注意共线点和重复点。",
+}
+
+LEVEL_LABEL = {
+    "province": "省赛基础",
+    "national": "国赛进阶",
+    "extra": "补充专题",
+}
+
+
+def main():
+    base = json.loads(BASE.read_text(encoding="utf-8"))
+    national = base["presets"]["national"]
+    province_ids = {n["id"] for n in base["presets"]["province"]["nodes"]}
+    merged = []
+    for i, n in enumerate(national["nodes"]):
+        merged.append({
+            "id": n["id"],
+            "domain": n["domain"],
+            "name": n["name"],
+            "prereqs": n.get("prereqs", []),
+            "tags": n.get("tags", []),
+            "episodes": n.get("episodes", []),
+            "problems": n.get("problems", []),
+            "level": "province" if n["id"] in province_ids else "national",
+            "summary": "",
+            "key": NODE_KEYS.get(n["id"], "先理解模型，再用题单检验；注意边界和复杂度。"),
+            "order": i,
+        })
+    existing = {n["id"] for n in merged}
+    for j, n in enumerate(NEW_NODES):
+        assert n["id"] not in existing, n["id"]
+        item = dict(n)
+        item["level"] = "extra"
+        item["episodes"] = []
+        item["order"] = 100 + j
+        if n["id"] == "zs-stl":
+            item["order"] = 1.5
+        elif n["id"] == "zs-discretization":
+            item["order"] = 12.5
+        elif n["id"] == "zs-geo-basic":
+            item["order"] = 58.5
+        merged.append(item)
+
+    ids = {n["id"] for n in merged}
+    for n in merged:
+        for p in n["prereqs"]:
+            assert p in ids, (n["id"], p)
+        assert n["domain"] in {d["id"] for d in national["domains"]}, n["id"]
+        for p in n["problems"]:
+            p.setdefault("hint", "")
+        if n["id"] in PRIMERS:
+            n["primer"] = PRIMERS[n["id"]]
+        if not n.get("episodes") and "primer" not in n:
+            raise RuntimeError(f"缺少知识铺垫：{n['id']} {n['name']}")
+
+    # 拓扑校验 + 最长前置链深度
+    depth = {}
+    indeg = {n["id"]: len(n["prereqs"]) for n in merged}
+    children = {n["id"]: [] for n in merged}
+    by_id = {n["id"]: n for n in merged}
+    for n in merged:
+        for p in n["prereqs"]:
+            children[p].append(n["id"])
+    queue = [n["id"] for n in merged if indeg[n["id"]] == 0]
+    for nid in queue:
+        depth[nid] = 0
+    head = 0
+    while head < len(queue):
+        u = queue[head]
+        head += 1
+        for v in children[u]:
+            depth[v] = max(depth.get(v, 0), depth[u] + 1)
+            indeg[v] -= 1
+            if indeg[v] == 0:
+                queue.append(v)
+    if len(queue) != len(merged):
+        raise RuntimeError("技能树存在环")
+    for n in merged:
+        n["depth"] = depth[n["id"]]
+
+    out = {
+        "meta": {
+            "title": "蓝桥技能树",
+            "merged": True,
+            "base": "左神《算法通关之路》前 135 集 + 蓝桥真题 + 补充国赛专题",
+            "count": len(merged),
+        },
+        "domains": national["domains"],
+        "nodes": merged,
+    }
+    OUT.write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
+    counts = {k: sum(1 for n in merged if n["level"] == k) for k in LEVEL_LABEL}
+    print(f"wrote {OUT} ({OUT.stat().st_size} bytes)")
+    print("nodes", len(merged), counts, "max depth", max(depth.values()))
+
+
+if __name__ == "__main__":
+    main()
