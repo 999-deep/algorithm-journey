@@ -7,3 +7,5 @@
 - 修改题目的小标题时，同步更新 `jishi/route-guides.json` 里该题对应的标题。生成器会检查标题和跳转，避免链接落到另一道题。
 
 外部工具重新生成 `路线.html`、`notes/` 或 `jishi/` 网页后，从仓库根目录运行 `python tools/update-source-links.py`，再运行 `python tools/update-source-links.py --check`。C++ 网页链接统一打开 UTF-8 预览，读者可以复制或下载 `.cpp`。Markdown 里保留相对的源码文件路径。
+
+左神题单的数据来自 `md/` 和 `cpp/`：`node tools/build-zuo-data.js` 会把人工基线 `jishi/zuo-probs-curated.json` 与「基线没覆盖的集」合并成 `jishi/zuo-data.json`、`jishi/zuo-data2.json`，再跑 `node toolchain/gen-zuo-html4.js` 生成页面；两步合起来是 `npm run build:zuo:html`。新写完一集笔记、加了 `cpp/classNNN/` 源码后再跑一次，题单才会出现这一集。

@@ -1,5 +1,5 @@
 const fs = require('fs');
-const OUT = 'C:/Users/16581/Desktop/deeoseek/cxx-notes/jishi/';
+const OUT = 'C:/Users/16581/Desktop/算法通关之路/jishi/';
 const DATA = JSON.parse(fs.readFileSync(OUT + 'zuo-data2.json', 'utf8'));
 const LESSON = {}, CHAP = {};
 DATA.probs.forEach(p => {
@@ -138,6 +138,7 @@ a.pt:hover{text-decoration:underline}
 var DATA = __DATA__;
 var LESSON = __LESSON__;
 var CHAP = __CHAP__;
+var TOTAL = DATA.totalLessons || 212;
 var state = { mode: 'cat', level: '', q: '' };
 var DIFFS = ['简单','中等','困难'];
 function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
@@ -216,7 +217,7 @@ function render(){
   var c = {}; arr.forEach(function(p){ c[p.level] = (c[p.level]||0)+1; });
   document.getElementById('sum').innerHTML = '<span><b>' + arr.length + '</b> 题</span>'
     + DIFFS.filter(function(d){ return c[d]; }).map(function(d){ return '<span>' + d + ' <b>' + c[d] + '</b></span>'; }).join('')
-    + '<span><b>' + Object.keys(byLessonCount(arr)).length + '</b> 集</span>';
+    + '<span>课程 <b>' + TOTAL + '</b> 集 · 有题 <b>' + Object.keys(byLessonCount(arr)).length + '</b> 集</span>';
 }
 function byLessonCount(arr){ var m = {}; arr.forEach(function(p){ m[p.lesson] = 1; }); return m; }
 function tg(btn){
