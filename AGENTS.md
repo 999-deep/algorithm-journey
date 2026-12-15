@@ -10,8 +10,12 @@
 
 左神题单以 `路线.html` 为唯一数据源（集号、题名、平台题号、阶段/专题归属都取自它，同一题的多个 C++ 版本已合并成一行）。`npm run build:zuo:html` 解析路线页生成 `jishi/zuo-data.json`、`jishi/zuo-data2.json`，并从 `jishi/zuo-probs-curated.json` 按「集号 + 题目代号」回填人工整理的真实难度和题面，再生成页面。改了 `路线.html` 或新增课程后再跑一次，题单才会同步。
 
+笔记页（`notes/classNNN.html`）是**生成**出来的，不要手改：`npm run build:notes` 把 `md/classNNN.md` 渲染成 HTML，数学公式走 KaTeX，标题锚点 `p1/p2…` 和题目锚点 `problem-…` 由 `jishi/route-guides.json` 注入。只重建改过的那几集可以写 `node tools/build-notes.js md/class006.md`。
+
+`npm run build:all` 依次跑笔记、题单数据与页面、题库页三段，改完 md 或路线页后用这一条就够。
+
 题库页（`题库.html`）上三个卡片的题数由 `npm run build:bank` 从数据算出，不要手改；`tools/build-bank-index.js` 只重写 `<!-- banks:start -->` 到 `<!-- banks:end -->` 之间的内容。
 
 `路线.html` 是手写的，`npm run fix:route` 会把每集/每专题/每阶段的题数文案改成实际行数，并列出「cpp 里有、路线页没挂成例题」的文件供人工判断（不自动加行，题名和讲解锚点是人工校对过的）。
 
-**改完东西、提交之前，跑一次 `npm run check`。** 它会检查路线页计数与 C++ 链接、题库页数字、题单条数与路线页是否一致、每条题目的 md 笔记是否存在、以及全站每条题目的外链。检查不过就不要提交。CI（`.github/workflows/check.yml`）在每次 push 和 PR 时会跑同一个命令，所以忘了本地跑也会被拦下来。
+**改完东西、提交之前，跑一次 `npm run check`。** 它会检查路线页计数与 C++ 链接、题库页数字、题单条数与路线页是否一致、每条题目的 md 笔记是否存在、全站每条题目的外链，以及 212 篇笔记是否还等于 md 的渲染结果（改了 md 忘了重新生成会被这条抓住）。检查不过就不要提交。CI（`.github/workflows/check.yml`）在每次 push 和 PR 时会跑同一个命令，所以忘了本地跑也会被拦下来。

@@ -1,9 +1,12 @@
 // 把 md/classNNN.md 渲染成 notes/classNNN.html。
 const fs = require('fs');
-const { execFileSync } = require('node:child_process');
+const { execFileSync, spawnSync } = require('node:child_process');
 const P = require('path');
 const katex = require('katex');
 process.chdir(P.resolve(__dirname, '..'));
+
+// Windows 上叫 python，Linux/CI 上可能只有 python3
+const PY = ['python', 'python3'].find(c => spawnSync(c, ['--version']).status === 0) || 'python';
 const KS = [];
 const CS = [];
 
@@ -148,6 +151,7 @@ const requested = check ? args.slice(1) : args;
 const files = requested.length ? requested : noteFiles;
 const ALL = noteFiles.map(f => parseInt(f.slice(5, 8), 10));
 let n = 0;
+const drifted = [];
 for (const f of files) {
   const name = P.basename(f);
   if (!noteFiles.includes(name)) throw new Error('Unknown lesson file: ' + f);
@@ -164,11 +168,21 @@ for (const f of files) {
   if (prev != null) nav += ' <a href="class' + String(prev).padStart(3, '0') + '.html">← 上一集</a>';
   if (next != null) nav += ' <a href="class' + String(next).padStart(3, '0') + '.html">下一集 →</a>';
   const rendered = HEAD.replace('__T__', esc(title)).replace('__NAV__', nav) + '\n<h2>' + esc(title) + '</h2>\n' + render(body) + '\n</div></div></body></html>';
-  const html = execFileSync('python', ['-B', P.join('tools', 'update-source-links.py'), '--render-note', no], {
+  const html = execFileSync(PY, ['-B', P.join('tools', 'update-source-links.py'), '--render-note', no], {
     input: rendered, encoding: 'utf8', maxBuffer: 16 * 1024 * 1024,
   });
   const output = P.join('notes', 'class' + no + '.html');
-  if (!check) fs.writeFileSync(output, html);
+  if (check) {
+    const prev = fs.existsSync(output) ? fs.readFileSync(output, 'utf8') : null;
+    if (prev !== html) drifted.push('class' + no + '.html');
+  } else {
+    fs.writeFileSync(output, html);
+  }
   n++;
 }
 console.log(check ? 'checked rendering for' : 'rendered', n, 'notes');
+if (check && drifted.length) {
+  console.log(`与仓库里的 HTML 不一致 ${drifted.length} 页：${drifted.slice(0, 12).join(', ')}${drifted.length > 12 ? ' …' : ''}`);
+  console.log('跑一次 node tools/build-notes.js 重新生成，再提交。');
+  process.exitCode = 1;
+}
