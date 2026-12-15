@@ -32,6 +32,15 @@ function run(label, cmd, args) {
   return r.status === 0;
 }
 
+// Windows 上叫 python，Linux/CI 上可能只有 python3
+function pythonCmd() {
+  for (const c of ['python', 'python3']) {
+    if (spawnSync(c, ['--version'], { encoding: 'utf8' }).status === 0) return c;
+  }
+  return 'python';
+}
+const PY = pythonCmd();
+
 console.log('全站一致性检查\n');
 
 console.log('[1] 路线页');
@@ -56,7 +65,7 @@ if (!noTopic.length) ok('每个题目都归属到阶段与专题');
 else bad(`${noTopic.length} 条题目缺少阶段/专题归属`);
 
 console.log('[4] 站内链接');
-run('外链与页面引用检查', 'python', ['tools/update-source-links.py', '--check']);
+run('外链与页面引用检查', PY, ['tools/update-source-links.py', '--check']);
 
 console.log('');
 if (failed) {
