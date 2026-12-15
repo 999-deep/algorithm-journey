@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>后缀数组 · 蓝桥技能树补充讲义</title>
+<link rel="stylesheet" href="../../assets/topic.css">
+</head><body><div class="w">
+<header class="masthead"><div class="masthead-inner">
+<a class="brand" href="../../技能树.html"><span class="brand-mark">C++</span>算法通关之路</a>
+<nav class="nav"><a href="../../技能树.html">技能树</a><a href="../../路线.html">学习路线</a><a href="../../题库.html">题库</a></nav>
+</div></header>
+<section class="hero"><p class="eyebrow">补充专题 · 无对应课程集数</p><h1>后缀数组</h1><p>把所有后缀按字典序排好，再用 height 数组把“子串问题”变成“相邻后缀的 LCP”。</p></section>
+<article>
+<h2>一句话本质</h2>
+<p>后缀数组 <code>sa[i]</code> 表示“排名第 i 的后缀从哪个位置开始”；<code>rank[i]</code> 表示“从 i 开始的后缀排第几”。它们是反函数。配合 <code>height[i]=LCP(sa[i],sa[i-1])</code>，可以处理重复子串、不同子串数、最长公共子串等问题。</p>
+
+<h2>一、倍增排序</h2>
+<p>先按首字符排序；再假设已经知道长度为 <code>k</code> 的排名，用“前一半排名 + 后一半排名”作为二元组，排序得到长度 <code>2k</code> 的排名。重复直到排名互不相同。用基数排序可以做到 O(n log n)。</p>
+<pre><code>// s 为 0-indexed，末尾补一个最小哨兵；n 为原串长度
+vector&lt;int&gt; buildSA(const string&amp; s) {
+    int n = s.size();
+    vector&lt;int&gt; sa(n), rk(n), tmp(n), cnt(max(256, n) + 1);
+    for (int i = 0; i &lt; n; i++) { sa[i] = i; rk[i] = (unsigned char)s[i]; }
+    for (int k = 1; k &lt; n; k &lt;&lt;= 1) {
+        auto cmp = [&amp](int a, int b) {
+            if (rk[a] != rk[b]) return rk[a] &lt; rk[b];
+            int ra = a + k &lt; n ? rk[a + k] : -1;
+            int rb = b + k &lt; n ? rk[b + k] : -1;
+            return ra &lt; rb;
+        };
+        sort(sa.begin(), sa.end(), cmp);
+        tmp[sa[0]] = 0;
+        for (int i = 1; i &lt; n; i++)
+            tmp[sa[i]] = tmp[sa[i - 1]] + (cmp(sa[i - 1], sa[i]) ? 1 : 0);
+        rk = tmp;
+        if (rk[sa[n - 1]] == n - 1) break;
+    }
+    return sa; // 这是 O(n log^2 n) 的写法，先保证正确
+}</code></pre>
+
+<h2>二、height 数组</h2>
+<p>令 <code>rank[sa[i]]=i</code>，按 <code>i=0..n-1</code> 求 <code>height[rank[i]]</code>。利用性质：<code>height[rank[i]] &gt;= height[rank[i-1]] - 1</code>，总复杂度 O(n)。</p>
+<pre><code>vector&lt;int&gt; buildHeight(const string&amp; s, const vector&lt;int&gt;&amp; sa) {
+    int n = s.size();
+    vector&lt;int&gt; rank(n), h(n);
+    for (int i = 0; i &lt; n; i++) rank[sa[i]] = i;
+    int k = 0;
+    for (int i = 0; i &lt; n; i++) {
+        if (rank[i] == 0) { k = 0; continue; }
+        int j = sa[rank[i] - 1];
+        while (i + k &lt; n &amp;&amp; j + k &lt; n &amp;&amp; s[i + k] == s[j + k]) k++;
+        h[rank[i]] = k;
+        if (k) k--;
+    }
+    return h;
+}</code></pre>
+
+<h2>三、常见用法</h2>
+<ul>
+<li><strong>不同子串数：</strong><code>n(n+1)/2 - sum(height)</code>。每个后缀贡献的新子串，要减去和前一名的公共前缀。</li>
+<li><strong>最长重复子串：</strong><code>max(height)</code>。</li>
+<li><strong>两个串的最长公共子串：</strong>拼成一个串，中间加不在字符集里的分隔符，求 height 时只统计来自不同串的相邻后缀。</li>
+<li><strong>循环同构：</strong>把串复制一遍接在后面，跑 SA 后取前 n 个后缀。</li>
+</ul>
+
+<div class="note warn"><strong>易错：</strong>末尾哨兵要唯一且最小；倍增时第二关键字为空要补 -1；height 的下标从 1 开始；不同子串数用 long long。</div>
+
+<div class="links"><a href="../../技能树.html">← 回技能树</a><a href="https://www.luogu.com.cn/problem/P3809" target="_blank" rel="noopener">配套题：P3809 后缀排序</a><a href="https://www.luogu.com.cn/problem/P4051" target="_blank" rel="noopener">P4051 字符加密</a></div>
+</article>
+<footer>这份讲义是技能树补充材料，不冒充左神原课；先把倍增 SA 写对，再学 O(n) 的 SA-IS。</footer>
+</div></body></html>

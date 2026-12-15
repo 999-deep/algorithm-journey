@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>二分图与匈牙利算法 · 蓝桥技能树补充讲义</title>
+<link rel="stylesheet" href="../../assets/topic.css">
+</head><body><div class="w">
+<header class="masthead"><div class="masthead-inner">
+<a class="brand" href="../../技能树.html"><span class="brand-mark">C++</span>算法通关之路</a>
+<nav class="nav"><a href="../../技能树.html">技能树</a><a href="../../路线.html">学习路线</a><a href="../../题库.html">题库</a></nav>
+</div></header>
+<section class="hero"><p class="eyebrow">补充专题 · 无对应课程集数</p><h1>二分图与匈牙利算法</h1><p>把点分成左右两半，把“配对”问题变成增广路问题。</p></section>
+<article>
+<h2>一句话本质</h2>
+<p>二分图是“能把所有点染成黑白两色，并且每条边的两端颜色不同”的图。它等价于<strong>图中没有奇环</strong>。很多“行和列”“人和任务”“男和女”的配对题，都是二分图匹配。</p>
+
+<h2>一、判断二分图：染色</h2>
+<p>从任意未染色的点开始 BFS/DFS，起点染 0，相邻点染 1。如果遇到一个已经染色、颜色却相同的邻居，就说明存在奇环，不是二分图。</p>
+<pre><code>bool isBipartite(vector&lt;vector&lt;int&gt;&gt;&amp; g) {
+    int n = g.size();
+    vector&lt;int&gt; color(n, -1);
+    queue&lt;int&gt; q;
+    for (int s = 0; s &lt; n; s++) {
+        if (color[s] != -1) continue;
+        color[s] = 0; q.push(s);
+        while (!q.empty()) {
+            int u = q.front(); q.pop();
+            for (int v : g[u]) {
+                if (color[v] == -1) {
+                    color[v] = color[u] ^ 1;
+                    q.push(v);
+                } else if (color[v] == color[u]) {
+                    return false;
+                }
+            }
+        }
+    }
+    return true;
+}</code></pre>
+
+<h2>二、最大匹配：匈牙利</h2>
+<p>把左边每个点依次尝试匹配。对左点 <code>u</code> 做 DFS：沿边找右点 <code>v</code>；如果 <code>v</code> 还没被匹配，或者 <code>v</code> 原来的左配可以换一个右点，就让 <code>u</code> 和 <code>v</code> 配对。</p>
+<pre><code>int n, m;                       // 左部 1..n，右部 1..m
+vector&lt;vector&lt;int&gt;&gt; g;          // 左 -&gt; 右
+vector&lt;int&gt; matchR;             // 右部当前配对的左点
+vector&lt;int&gt; vis;                // 时间戳，避免每次清空
+
+bool dfs(int u, int stamp) {
+    for (int v : g[u]) {
+        if (vis[v] == stamp) continue;
+        vis[v] = stamp;
+        if (matchR[v] == 0 || dfs(matchR[v], stamp)) {
+            matchR[v] = u;
+            return true;
+        }
+    }
+    return false;
+}
+
+int maxMatching() {
+    matchR.assign(m + 1, 0);
+    vis.assign(m + 1, 0);
+    int ans = 0;
+    for (int u = 1; u &lt;= n; u++)
+        if (dfs(u, u)) ans++;
+    return ans;
+}</code></pre>
+
+<h2>三、常用结论</h2>
+<ul>
+<li>最大匹配 = 最小点覆盖（König 定理）。</li>
+<li>最大独立集 = 总点数 − 最大匹配。</li>
+<li>最小路径覆盖（DAG）= 原图点数 − 拆点后二分图最大匹配。</li>
+<li>如果题目问“能不能全部配对”，就看最大匹配是否等于左部点数。</li>
+</ul>
+
+<h2>四、怎么建模</h2>
+<p>以“矩阵游戏”为例：把每一行看成左部点，每一列看成右部点；如果格子 <code>(i,j)</code> 是黑点，就建边 <code>i -&gt; j</code>。一次操作可以交换两行/两列，本质是让某个黑点移动到主对角线；问题转成“是否存在完美匹配”。</p>
+
+<div class="note warn"><strong>易错：</strong>每次增广前要清空/更新时间戳 <code>vis</code>；只染一个连通块会漏判；左部和右部的编号不要混。</div>
+
+<div class="links"><a href="../../技能树.html">← 回技能树</a><a href="https://www.luogu.com.cn/problem/P3386" target="_blank" rel="noopener">配套题：P3386 最大匹配</a><a href="https://www.luogu.com.cn/problem/P1129" target="_blank" rel="noopener">P1129 矩阵游戏</a></div>
+</article>
+<footer>这份讲义是技能树补充材料，不冒充左神原课；建议先手推一个小图，再写匈牙利模板。</footer>
+</div></body></html>

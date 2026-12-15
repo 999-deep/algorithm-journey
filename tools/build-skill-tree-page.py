@@ -25,7 +25,7 @@ COLORS = {
     "ds-adv": "#0f766e",
     "geo": "#64748b",
 }
-LEVEL_LABEL = {"province": "省赛基础", "national": "国赛进阶", "extra": "补充专题"}
+LEVEL_LABEL = {"province": "省赛基础", "national": "国赛进阶", "course": "课程专题", "extra": "补充专题"}
 
 NODE_W, NODE_H = 188, 62
 X0, Y0, XGAP, YGAP = 44, 78, 252, 84
@@ -49,12 +49,22 @@ def esc(s):
             .replace(">", "&gt;").replace('"', "&quot;").replace("'", "&#39;"))
 
 
+def ep_label(eps):
+    if not eps:
+        return ""
+    if len(eps) == 1:
+        return f"第 {eps[0]} 集"
+    if eps == list(range(eps[0], eps[-1] + 1)):
+        return f"第 {eps[0]}–{eps[-1]} 集"
+    return f"第 {'/'.join(str(e) for e in eps)} 集"
+
+
 def node_html(n):
     x, y = positions[n["id"]]
     color = COLORS.get(n["domain"], "#2f5bea")
     level = LEVEL_LABEL.get(n["level"], "")
     eps = n.get("episodes") or []
-    ep = f"第 {eps[0]} 集" if len(eps) == 1 else (f"第 {eps[0]}–{eps[-1]} 集" if eps else ("补充专题" if n["level"] == "extra" else "知识铺垫"))
+    ep = ep_label(eps) if eps else ("补充专题" if n["level"] == "extra" else "知识铺垫")
     req = [p for p in n.get("problems", []) if p.get("required")]
     primer = n.get("primer") or {}
     search = " ".join([n["name"], " ".join(n.get("tags", [])), n.get("key", ""),
@@ -62,6 +72,7 @@ def node_html(n):
                        " ".join(p.get("title", "") for p in n.get("problems", []))]).lower()
     return (
         f'<button class="node lv-{n["level"]}" data-id="{esc(n["id"])}" '
+        f'data-domain="{esc(n["domain"])}" data-order="{n.get("order", 0)}" '
         f'data-search="{esc(search)}" style="left:{x}px;top:{y}px;--nc:{color}">'
         f'<span class="nk">{level}</span><span class="nt">{esc(n["name"])}</span>'
         f'<span class="nm"><b class="nprog">0/{len(req)}</b> · {esc(ep)}</span>'
@@ -102,8 +113,8 @@ col_html = []
 for d in domains:
     x, group = domain_rows[d["id"]]
     col_html.append(
-        f'<div class="colhead" style="left:{x}px"><span class="cnum">{domain_order[d["id"]] + 1:02d}</span>'
-        f'<span class="cname">{esc(d["name"] if isinstance(d["name"], str) else d["name"]["zh"])}</span><span class="cprog" data-colprog="{d["id"]}">0/0</span></div>'
+        f'<div class="colhead" data-col="{esc(d["id"])}" role="button" tabindex="0" title="点击折叠 / 展开这一列" style="left:{x}px"><span class="cnum">{domain_order[d["id"]] + 1:02d}</span>'
+        f'<span class="cname">{esc(d["name"] if isinstance(d["name"], str) else d["name"]["zh"])}</span><span class="cprog" data-colprog="{d["id"]}">0/0</span><span class="cfold" aria-hidden="true">−</span></div>'
     )
 
 nodes_html = "".join(node_html(n) for n in nodes)
@@ -155,7 +166,14 @@ h1{font-size:30px;line-height:1.25;margin:0 0 6px;letter-spacing:-.4px}
 .edge{fill:none;stroke-width:1.35;opacity:.2}
 .edge.hot{opacity:.9;stroke-width:2.1}
 .edge.fade{opacity:.05}
-.colhead{position:absolute;top:18px;display:flex;align-items:center;gap:6px;font-size:12px;color:#5b6470;white-space:nowrap;transform:translateX(-1px)}
+.colhead{position:absolute;top:18px;display:flex;align-items:center;gap:6px;font-size:12px;color:#5b6470;white-space:nowrap;transform:translateX(-1px);cursor:pointer;border:0;background:transparent;padding:2px 4px;border-radius:6px;z-index:3}
+.colhead:hover{background:#eef2ff;color:var(--acc)}
+.colhead:focus-visible{outline:2px solid #9fb4f7;outline-offset:2px}
+.colhead.folded{width:56px;align-items:flex-start;flex-direction:column;gap:5px;background:#f3f6ff;border:1px solid #dce4ff;padding:6px 5px}
+.colhead.folded .cname{writing-mode:vertical-rl;text-orientation:upright;letter-spacing:2px;line-height:1.2;white-space:nowrap;font-size:12px}
+.colhead.folded .cprog{display:none}
+.cfold{display:inline-grid;place-items:center;width:15px;height:15px;border-radius:4px;background:#eef2ff;color:#6d83d9;font:700 12px/1 ui-monospace,Consolas,monospace;flex:none}
+.colhead.folded .cfold{background:#dfe7ff;color:#3859c9}
 .cnum{font:10px/1.6 ui-monospace,Consolas,monospace;color:var(--acc);background:var(--soft);padding:1px 5px;border-radius:5px}
 .cname{font-weight:600;font-size:12.5px}
 .cprog{font-size:10.5px;color:var(--mut);font-variant-numeric:tabular-nums}
@@ -219,9 +237,9 @@ footer a{color:var(--acc);text-decoration:none}
 </header>
 <div class="toolbar">
   <div class="progress"><div class="track"><div class="fill" id="barFill"></div></div><span class="ptext" id="barText">0 / 0 必做</span></div>
-  <div class="tools"><input id="q" placeholder="搜节点、知识点或题目" autocomplete="off" aria-label="搜索技能树"><button class="tbtn" id="locate" type="button">定位未完成</button><button class="tbtn danger" id="reset" type="button">重置</button></div>
+  <div class="tools"><input id="q" placeholder="搜节点、知识点或题目" autocomplete="off" aria-label="搜索技能树"><button class="tbtn" id="foldAll" type="button">折叠全部</button><button class="tbtn" id="locate" type="button">定位未完成</button><button class="tbtn danger" id="reset" type="button">重置</button></div>
 </div>
-<div class="legend"><span class="lg"><i class="dot"></i>省赛基础</span><span class="lg"><i class="dot n"></i>国赛进阶</span><span class="lg"><i class="dot e"></i>补充专题</span><span class="hint"><b>__PRIMER_COUNT__</b> 个知识铺垫 · 横向滚动 / 按住空白拖动查看完整树</span></div>
+<div class="legend"><span class="lg"><i class="dot"></i>省赛基础</span><span class="lg"><i class="dot n"></i>国赛进阶</span><span class="lg"><i class="dot c"></i>课程专题</span><span class="lg"><i class="dot e"></i>补充专题</span><span class="hint"><b>__PRIMER_COUNT__</b> 个知识铺垫 · 点列标题可折叠整列 · 横向滚动 / 按住空白拖动查看完整树</span></div>
 <div class="graph" id="graph"><div class="canvas" style="width:__CANVAS_W__px;height:__CANVAS_H__px">
 <svg class="edges" viewBox="0 0 __CANVAS_W__ __CANVAS_H__" preserveAspectRatio="none">__EDGES__</svg>
 __COLS__
@@ -240,13 +258,58 @@ __NODES__
   NODES.forEach(function(n){BY[n.id]=n;});
   DATA.domains.forEach(function(d){DOMAIN[d.id]=typeof d.name==="string"?d.name:(d.name.zh||d.name.en);});
   var STORE="lanqiao-skill-progress-merged-v1";
-  var LEVEL={province:"省赛基础",national:"国赛进阶",extra:"补充专题"};
+  var LEVEL={province:"省赛基础",national:"国赛进阶",course:"课程专题",extra:"补充专题"};
   var done=new Set();
   try{var raw=JSON.parse(localStorage.getItem(STORE)||"[]");if(Array.isArray(raw))done=new Set(raw);}catch(e){}
   var graph=document.getElementById("graph"), panel=document.getElementById("panel"), scrim=document.getElementById("scrim");
+  var canvas=graph.querySelector(".canvas"), svg=graph.querySelector(".edges");
   var q=document.getElementById("q"), panelNode=null, active=null;
   var barFill=document.getElementById("barFill"), barText=document.getElementById("barText");
   var heroPct=document.getElementById("heroPct"), heroMeta=document.getElementById("heroMeta");
+  var FOLD_STORE="lanqiao-skill-fold-v1";
+  var folded=new Set();
+  try{var fraw=JSON.parse(localStorage.getItem(FOLD_STORE)||"[]");if(Array.isArray(fraw))folded=new Set(fraw);}catch(e){}
+  var NW=188, NH=62, LX=44, LY=78, XGAP=252, YGAP=84, FOLDW=78;
+  function groupOf(id){return NODES.filter(function(n){return n.domain===id;}).sort(function(a,b){return (a.order||0)-(b.order||0);});}
+  function saveFold(){try{localStorage.setItem(FOLD_STORE,JSON.stringify(Array.from(folded)));}catch(e){}}
+  function posOf(id){var el=elOf(id);if(!el||el.hidden)return null;return [parseFloat(el.style.left)||0,parseFloat(el.style.top)||0];}
+  function edgePath(a,b){
+    var x1=a[0],y1=a[1],x2=b[0],y2=b[1],sx,tx,c1,c2,sy=y2+NH/2,ty=y1+NH/2;
+    if(x1>x2){sx=x2+NW;tx=x1;c1=sx+48;c2=tx-48;}
+    else if(x1<x2){sx=x2;tx=x1+NW;c1=sx-48;c2=tx+48;}
+    else {sx=x2+NW;tx=x1+NW;c1=sx+44;c2=tx+44;}
+    return "M "+sx+" "+sy+" C "+c1+" "+sy+", "+c2+" "+ty+", "+tx+" "+ty;
+  }
+  function drawEdges(){
+    graph.querySelectorAll(".edge").forEach(function(path){
+      var a=posOf(path.dataset.from),b=posOf(path.dataset.to);
+      if(!a||!b){path.style.display="none";return;}
+      path.style.display="";path.setAttribute("d",edgePath(a,b));
+    });
+  }
+  function reflow(){
+    var x=LX,maxBottom=0;
+    var ds=DATA.domains.slice().sort(function(a,b){return (a.order||0)-(b.order||0);});
+    ds.forEach(function(d){
+      var isFolded=folded.has(d.id),col=graph.querySelector('[data-col="'+d.id+'"]');
+      if(col){col.style.left=x+"px";col.classList.toggle("folded",isFolded);var f=col.querySelector(".cfold");if(f)f.textContent=isFolded?"+":"−";}
+      groupOf(d.id).forEach(function(n,i){
+        var el=elOf(n.id);if(!el)return;
+        if(isFolded){el.hidden=true;return;}
+        el.hidden=false;el.style.left=x+"px";el.style.top=(LY+i*YGAP)+"px";
+        maxBottom=Math.max(maxBottom,LY+i*YGAP+NH);
+      });
+      x+=isFolded?FOLDW:XGAP;
+    });
+    var cw=Math.max(x+24,700),ch=Math.max(maxBottom+46,560);
+    canvas.style.width=cw+"px";canvas.style.height=ch+"px";
+    svg.setAttribute("viewBox","0 0 "+cw+" "+ch);svg.setAttribute("width",cw);svg.setAttribute("height",ch);
+    drawEdges();
+  }
+  function toggleFold(id){
+    if(folded.has(id))folded.delete(id);else folded.add(id);
+    saveFold();reflow();if(!panel.hidden)close();
+  }
 
   function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c];});}
   function req(n){return n.problems.filter(function(p){return p.required;});}
@@ -274,9 +337,14 @@ __NODES__
   }
   function course(n){
     if(!n.episodes||!n.episodes.length) return n.level==="extra"
-      ? '<span class="pn">补充专题：左神课未单独成章；先读下方“知识铺垫”，再用题单检验</span>'
-      : '<span class="pn">这个节点没有绑定具体集数；先读下方“知识铺垫”，再到学习路线按节点名查找</span>';
+      ? '<span class="pn">左神课没有单独成章；先看下面的知识铺垫。</span>'
+      : '<span class="pn">这个节点没有绑定具体集数；先看下面的知识铺垫。</span>';
     return n.episodes.map(function(e){var s=String(e);while(s.length<3)s="0"+s;return '<a href="路线.html#l'+s+'">第 '+e+' 集</a>';}).join('<span class="pn"> · </span>');
+  }
+  function courseHTML(n){
+    var detail=n.detail?'<a class="p-detail" href="'+esc(n.detail)+'">详细讲义 ↗</a>':"";
+    var label=(n.episodes&&n.episodes.length)?'对应课程':'补充专题';
+    return '<div class="p-course"><span class="lbl">'+label+'</span>'+course(n)+detail+'</div>';
   }
   function primerHTML(n){
     var p=n.primer; if(!p) return "";
@@ -299,9 +367,10 @@ __NODES__
     var s=stat(n), ps=n.prereqs.map(function(id){var p=BY[id];return p?'<button class="chip" data-goto="'+esc(id)+'">'+esc(p.name)+'</button>':"";}).join("");
     panel.innerHTML='<div class="panel-top"><div><p class="pk">'+esc(DOMAIN[n.domain]||"")+' · '+LEVEL[n.level]+'</p><h2>'+esc(n.name)+'</h2></div><button class="close" id="closePanel" type="button" aria-label="关闭">×</button></div>'+
       (n.summary?'<p class="p-summary">'+esc(n.summary)+'</p>':"")+
+      courseHTML(n)+
       primerHTML(n)+
       '<div class="p-key"><b>题眼 / 易错点</b>'+esc(n.key||"")+'</div>'+
-      '<div class="p-meta"><div><span class="lbl">前置</span>'+(ps||'<span class="pn">无</span>')+'</div><div><span class="lbl">课程</span>'+course(n)+'</div><div><span class="lbl">标签</span>'+n.tags.map(function(t){return '<span class="badge" style="background:#f4f6f9;color:#6b7480">'+esc(t)+'</span>';}).join("")+'</div></div>'+
+      '<div class="p-meta"><div><span class="lbl">前置</span>'+(ps||'<span class="pn">无</span>')+'</div><div><span class="lbl">标签</span>'+n.tags.map(function(t){return '<span class="badge" style="background:#f4f6f9;color:#6b7480">'+esc(t)+'</span>';}).join("")+'</div></div>'+
       '<div class="p-prog" id="panelProg">必做 '+s.total+' · 已完成 '+s.done+'</div>'+
       '<div class="p-list">'+n.problems.map(problemHTML).join("")+'</div>';
     panel.hidden=false; scrim.hidden=false;
@@ -325,7 +394,15 @@ __NODES__
     if(r.left<gr.left||r.right>gr.right) graph.scrollLeft+=r.left-gr.left-30;
     if(r.top<gr.top||r.bottom>gr.bottom) graph.scrollTop+=r.top-gr.top-30;
   }
-  graph.addEventListener("click",function(e){var n=e.target.closest(".node");if(n){openNode(n.dataset.id);}});
+  graph.addEventListener("click",function(e){
+    var col=e.target.closest(".colhead");
+    if(col){toggleFold(col.dataset.col);return;}
+    var n=e.target.closest(".node");if(n){openNode(n.dataset.id);}
+  });
+  graph.addEventListener("keydown",function(e){
+    var col=e.target.closest(".colhead");
+    if(col&&(e.key==="Enter"||e.key===" ")){e.preventDefault();toggleFold(col.dataset.col);}
+  });
   panel.addEventListener("click",function(e){
     var b=e.target.closest("[data-goto]"); if(!b)return;
     var id=b.dataset.goto, target=elOf(id); if(!target)return;
@@ -349,6 +426,16 @@ __NODES__
     q.dataset.count=v?String(count):"";
   });
   q.addEventListener("keydown",function(e){if(e.key==="Enter"){var el=graph.querySelector(".node.hit");if(el){reveal(el);openNode(el.dataset.id);}}});
+  var foldAll=document.getElementById("foldAll");
+  foldAll.addEventListener("click",function(){
+    if(folded.size>=DATA.domains.length){
+      folded.clear();foldAll.textContent="折叠全部";
+    }else{
+      DATA.domains.forEach(function(d){folded.add(d.id);});foldAll.textContent="展开全部";
+    }
+    saveFold();reflow();if(!panel.hidden)close();
+  });
+  if(folded.size>=DATA.domains.length)foldAll.textContent="展开全部";
   document.getElementById("locate").addEventListener("click",function(){
     var el=graph.querySelector(".node:not(.done)"); if(!el){alert("全部节点都已完成。");return;} reveal(el); openNode(el.dataset.id);
   });
@@ -359,7 +446,7 @@ __NODES__
   // 空白处拖动平移，避免只能拖滚动条
   var down=false,sx=0,sy=0,sl=0,st=0;
   graph.addEventListener("pointerdown",function(e){
-    if(e.target.closest(".node"))return;
+    if(e.target.closest(".node")||e.target.closest(".colhead"))return;
     down=true;sx=e.clientX;sy=e.clientY;sl=graph.scrollLeft;st=graph.scrollTop;graph.classList.add("dragging");
     try{graph.setPointerCapture(e.pointerId);}catch(err){}
   });
@@ -368,6 +455,7 @@ __NODES__
   });
   function up(){down=false;graph.classList.remove("dragging");}
   graph.addEventListener("pointerup",up);graph.addEventListener("pointercancel",up);
+  reflow();
   updateAll();
 })();
 </script>

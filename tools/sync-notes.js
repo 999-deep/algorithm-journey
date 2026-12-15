@@ -34,9 +34,10 @@ async function main() {
   const tools = [...changed].filter(file => /^tools\/[\w.-]+\.(js|py|json)$/.test(file));
   const jishi = [...changed].filter(file => /^jishi\/[\w.-]+\.json$/.test(file));
   const pages = [...changed].filter(file => !file.includes('/') && file.endsWith('.html'));
+  const topics = [...changed].filter(file => /^notes\/topics\/[\w.-]+\.html$/.test(file));
   const assets = [...changed].filter(file => /^assets\/[\w.-]+\.(json|css)$/.test(file));
-  const files = [...new Set([...markdown, ...cpp, ...notes, ...tools, ...jishi, ...assets, ...pages])];
-  const deleted = [...markdown, ...cpp, ...tools, ...jishi, ...assets, ...pages].filter(file => !fs.existsSync(file));
+  const files = [...new Set([...markdown, ...cpp, ...notes, ...topics, ...tools, ...jishi, ...assets, ...pages])];
+  const deleted = [...markdown, ...cpp, ...tools, ...jishi, ...assets, ...pages, ...topics].filter(file => !fs.existsSync(file));
   if (deleted.length) throw new Error('这些源文件已被删除或改名，请先核对对应的网页入口。\n' + deleted.join('\n'));
 
   if (markdown.length) {

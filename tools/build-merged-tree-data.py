@@ -234,6 +234,28 @@ NEW_NODES = [
 ]
 
 
+# 补充专题里，左神课真正讲到的，优先挂课程集数；没有对应集数的，才保留“补充专题”并提供详细讲义。
+EXTRA_EPISODES = {
+    "zs-discretization": [48],
+    "zs-scanline": [115],
+    "zs-scc": [189, 190, 193],
+    "zs-flow": [208, 209, 210, 211, 212],
+    "zs-euler": [188],
+    "zs-hld": [161, 162],
+    "zs-sqrt": [172, 173, 174, 175, 176, 177, 178, 179],
+    "zs-persistent": [157, 158],
+    "zs-sg": [95, 96],
+    "zs-dp-opt": [127, 128, 129, 130, 131, 132],
+}
+
+EXTRA_DETAILS = {
+    "zs-stl": "notes/topics/stl.html",
+    "zs-bipartite": "notes/topics/bipartite.html",
+    "zs-suffix": "notes/topics/suffix-array.html",
+    "zs-geo-basic": "notes/topics/geometry.html",
+}
+
+
 NODE_KEYS = {
     "zs-prep": "先固定 C++17 编译命令、对拍脚本和调试输出，后面所有题都靠这套流程。",
     "zs-intro-warmup": "试机题只练输入输出和边界，先把 scanf/printf 或 cin 加速写顺。",
@@ -300,6 +322,7 @@ NODE_KEYS = {
 LEVEL_LABEL = {
     "province": "省赛基础",
     "national": "国赛进阶",
+    "course": "课程专题",
     "extra": "补充专题",
 }
 
@@ -327,8 +350,10 @@ def main():
     for j, n in enumerate(NEW_NODES):
         assert n["id"] not in existing, n["id"]
         item = dict(n)
-        item["level"] = "extra"
-        item["episodes"] = []
+        item["episodes"] = EXTRA_EPISODES.get(n["id"], [])
+        item["level"] = "course" if item["episodes"] else "extra"
+        if n["id"] in EXTRA_DETAILS:
+            item["detail"] = EXTRA_DETAILS[n["id"]]
         item["order"] = 100 + j
         if n["id"] == "zs-stl":
             item["order"] = 1.5

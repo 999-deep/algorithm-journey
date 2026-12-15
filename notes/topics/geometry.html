@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>计算几何基础 · 蓝桥技能树补充讲义</title>
+<link rel="stylesheet" href="../../assets/topic.css">
+</head><body><div class="w">
+<header class="masthead"><div class="masthead-inner">
+<a class="brand" href="../../技能树.html"><span class="brand-mark">C++</span>算法通关之路</a>
+<nav class="nav"><a href="../../技能树.html">技能树</a><a href="../../路线.html">学习路线</a><a href="../../题库.html">题库</a></nav>
+</div></header>
+<section class="hero"><p class="eyebrow">补充专题 · 无对应课程集数</p><h1>计算几何基础</h1><p>把图形变成向量，用点积和叉积判断方向、面积和相交。</p></section>
+<article>
+<h2>一句话本质</h2>
+<p>计算几何的核心不是“画图”，而是<strong>用整数/浮点运算表示方向和位置</strong>。点积管角度，叉积管左右转和有向面积；能不用浮点就不用，能整数叉积就不开根号。</p>
+
+<h2>一、向量与基本运算</h2>
+<pre><code>struct Point {
+    double x, y;
+    Point operator+(Point b) const { return {x + b.x, y + b.y}; }
+    Point operator-(Point b) const { return {x - b.x, y - b.y}; }
+    Point operator*(double k) const { return {x * k, y * k}; }
+};
+double dot(Point a, Point b)   { return a.x * b.x + a.y * b.y; }
+double cross(Point a, Point b) { return a.x * b.y - a.y * b.x; }
+double len2(Point a)           { return dot(a, a); }
+double dist(Point a, Point b)  { return sqrt(len2(a - b)); }</code></pre>
+<ul>
+<li><code>dot(a,b) &gt; 0</code>：夹角锐角；<code>=0</code> 垂直；<code>&lt;0</code> 钝角。</li>
+<li><code>cross(a,b) &gt; 0</code>：b 在 a 的逆时针方向；<code>&lt;0</code> 顺时针；<code>=0</code> 共线。</li>
+<li>三角形面积 = <code>fabs(cross(b-a, c-a)) / 2</code>。</li>
+</ul>
+
+<h2>二、线段相交</h2>
+<p>先做快速排斥：两条线段的包围盒不相交，一定不相交。再做跨立试验：<code>A、B</code> 在直线 <code>CD</code> 两侧，且 <code>C、D</code> 在直线 <code>AB</code> 两侧。</p>
+<pre><code>double sgn(double x) { return fabs(x) &lt; 1e-9 ? 0 : (x &gt; 0 ? 1 : -1); }
+bool onSeg(Point p, Point a, Point b) {
+    return sgn(cross(a - p, b - p)) == 0 &amp;&amp;
+           min(a.x,b.x) &lt;= p.x &amp;&amp; p.x &lt;= max(a.x,b.x) &amp;&amp;
+           min(a.y,b.y) &lt;= p.y &amp;&amp; p.y &lt;= max(a.y,b.y);
+}
+bool intersect(Point a, Point b, Point c, Point d) {
+    double c1 = cross(b-a, c-a), c2 = cross(b-a, d-a);
+    double c3 = cross(d-c, a-c), c4 = cross(d-c, b-c);
+    if (sgn(c1)*sgn(c2) &lt; 0 &amp;&amp; sgn(c3)*sgn(c4) &lt; 0) return true;
+    return onSeg(c,a,b) || onSeg(d,a,b) || onSeg(a,c,d) || onSeg(b,c,d);
+}</code></pre>
+
+<h2>三、多边形面积：鞋带公式</h2>
+<p>顶点按逆时针（或顺时针）顺序给出，面积等于相邻点叉积和的一半，取绝对值。</p>
+<pre><code>double polygonArea(const vector&lt;Point&gt;&amp; p) {
+    double s = 0;
+    int n = p.size();
+    for (int i = 0; i &lt; n; i++)
+        s += cross(p[i], p[(i+1)%n]);
+    return fabs(s) / 2;
+}</code></pre>
+
+<h2>四、凸包（Andrew）</h2>
+<p>点按 x 再按 y 排序去重；从左到右维护下凸壳，再从右到左维护上凸壳。新点如果让最后两个点“右转”，就弹掉栈顶。所有点共线时会得到两个端点，按题意处理。</p>
+
+<div class="note warn"><strong>易错：</strong>浮点比较用 <code>eps=1e-9</code>；判断线段相交不要漏端点/共线；多边形顶点顺序不能乱；面积和叉积用 <code>long long</code> 时注意溢出。</div>
+
+<div class="links"><a href="../../技能树.html">← 回技能树</a><a href="https://www.luogu.com.cn/problem/P1183" target="_blank" rel="noopener">配套题：P1183 多边形面积</a><a href="https://www.luogu.com.cn/problem/P1429" target="_blank" rel="noopener">P1429 最近点对</a></div>
+</article>
+<footer>这份讲义是技能树补充材料，不冒充左神原课；先把向量运算写熟，再练凸包和旋转卡壳。</footer>
+</div></body></html>
