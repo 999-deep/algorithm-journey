@@ -104,6 +104,7 @@ for (const f of fs.readdirSync(path.join(ROOT, 'md')).sort()) {
   const urlRe = /\((https?:\/\/[^)\s]+)\)/g;
 
   let lastUrl = '';
+  const noProblem = new Set();
   for (const line of text.split('\n')) {
     if (!/^\s*\|/.test(line)) continue;
     const fileM = line.match(/\[([^\]]+\.cpp)\]\(([^)]+)\)/);
@@ -117,6 +118,9 @@ for (const f of fs.readdirSync(path.join(ROOT, 'md')).sort()) {
     // 一行可以同时挂多个平台（LOJ + 洛谷），都当候选
     const rowUrls = judgeUrls.length ? judgeUrls : (/同上/.test(line) && lastUrl ? [lastUrl] : []);
     if (rowUrls.length) table.set(code, rowUrls);
+    // 「原题」那一格写「无」的，是课上笔试题/对数器演示，本来就没有评测入口
+    const cells = line.split('|').map(s => s.trim());
+    if (!judgeUrls.length && cells.some(c => /^无($|（|\()/.test(c) && c.length < 40)) noProblem.add(code);
   }
 
   let cur = null;
@@ -150,7 +154,7 @@ for (const f of fs.readdirSync(path.join(ROOT, 'md')).sort()) {
   }
   const sole = judgeKeys.size === 1 ? [...judgeKeys][0] : null;
 
-  md.set(no, { table, byCode, sole, allKeys: judgeKeys, allUrlKeys, sections });
+  md.set(no, { table, byCode, sole, allKeys: judgeKeys, allUrlKeys, sections, noProblem });
 }
 
 // ---------- 比对 ----------
@@ -160,11 +164,19 @@ const docVsJudge = [];
 const uncovered = [];
 const mdNoLink = [];
 const noRouteLink = [];
+const bogusHref = [];
 
 for (const it of items) {
   if (!it.href) { noRouteLink.push(it); continue; }
   const info = md.get(it.lesson);
   if (!info) { uncovered.push({ ...it, why: '整集 md 未解析' }); continue; }
+
+  // md 文件表里「原题」写的是「无」（课上笔试、对数器演示），路线页却挂了评测链接
+  // —— 这是把邻题的链接复制过来了。
+  if (info.noProblem && info.noProblem.has(it.code) && isJudge(problemKey(it.href))) {
+    bogusHref.push(it);
+    continue;
+  }
 
   const exact = info.table.get(it.code);
   let mdUrl = exact ? exact.join(' | ') : '';
@@ -229,6 +241,10 @@ if (docVsJudge.length) {
     console.log(`        md   ${d.mdUrl.slice(0, 100)}`);
   }
 }
+if (bogusHref.length) {
+  console.log(`\n  md 写明「原题：无」但路线页挂了链接 ${bogusHref.length} 处（多半是借了邻题的链接）：`);
+  for (const d of bogusHref) console.log(`    ${pad(d.lesson)} ${d.code}  「${d.title}」  ${d.href}`);
+}
 if (noRouteLink.length) console.log(`\n  路线页没有「原题」入口 ${noRouteLink.length} 题`);
 if (mdNoLink.length) {
   console.log(`\n  md 有这一节但没写原题链接 ${mdNoLink.length} 题（路线页有，补 md 即可）：`);
@@ -244,8 +260,8 @@ if (lessonMiss.size) {
 }
 if (stillUncovered.length) console.log(`  md 里没有可比的链接，跳过 ${stillUncovered.length} 题`);
 
-if (docVsJudge.length) {
-  console.log('\n结论：有资料页/评测站混挂，请先修。');
+if (docVsJudge.length || bogusHref.length) {
+  console.log('\n结论：有资料页/评测站混挂或凭空挂链接，请先修。');
   process.exitCode = 1;
 } else {
   console.log('\n结论：没有错挂。');
