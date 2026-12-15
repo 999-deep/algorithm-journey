@@ -101,6 +101,8 @@ Impossible
 
 ## 三、Code03：格点上的点对（LightOJ 1018 风格）
 
+**原题**：[LightOJ · How Many Points?](https://lightoj.com/problem/how-many-points)
+
 **题目**：给两个整点，问以它们为端点的线段上（含两端）一共有多少个整点。
 
 **关键观察**：答案只由横纵坐标之差决定：`gcd(|dx|, |dy|) + 1`。因为从一端到另一端，每走一步最小的「整格」是 `(dx/g, dy/g)`，一共要走 `g` 步，加上起点所以 `g + 1` 个点。

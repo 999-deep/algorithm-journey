@@ -131,6 +131,8 @@ for (int i = 1; i <= n; i++) {          // 洛谷版：0 是虚拟水源
 
 ## 四、Code04：检查边长度限制的路径是否存在（LC 1697）
 
+**原题**：[LeetCode 1697](https://leetcode.cn/problems/checking-existence-of-edge-length-limited-paths/)
+
 **题目**：`n` 点无向图，`edges[i] = {u, v, dis}`（两点间可能有多条边）；`queries[j] = {p, q, limit}`，问是否存在 `p → q` 的路径使**每条边都严格小于 `limit`**。返回布尔数组，顺序与输入一致。`n ≤ 10^5`，边数与查询数都是 `10^5` 级。
 
 **关键观察**：固定 `limit` 时，「只走 `w < limit` 的边能到谁」完全由这些边构成的并查集决定；而 `limit` 变大时，并查集只增不减——**单调**。所以把查询按 `limit` 升序排，边也按 `w` 升序排，双指针扫一遍：`j` 只前进，总代价摊还成线性。

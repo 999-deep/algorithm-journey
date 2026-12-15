@@ -57,12 +57,25 @@ function problemKey(url) {
   if ((m = u.match(/poj\.org\/problem\?id=(\d+)/i))) return 'poj:' + m[1];
   if ((m = u.match(/hdu\.edu\.cn\/showproblem\.php\?pid=(\d+)/i))) return 'hdu:' + m[1];
   if ((m = u.match(/loj\.ac\/p\/(\d+)/i))) return 'loj:' + m[1];
+  if ((m = u.match(/spoj\.com\/problems\/([A-Za-z0-9_]+)/i))) return 'spoj:' + m[1].toUpperCase();
+  if ((m = u.match(/uoj\.ac\/problem\/(\d+)/i))) return 'uoj:' + m[1];
+  if ((m = u.match(/lightoj\.com\/problem\/([a-z0-9-]+)/i))) return 'lightoj:' + m[1].toLowerCase();
 
   return 'url:' + u.toLowerCase().replace(/^http:/, 'https:').replace(/^https:\/\/www\./, 'https://').replace(/\/+$/, '');
 }
 
-const JUDGE = /^(nowcoder|nowcoder-contest|leetcode|luogu|cf|atcoder|poj|hdu|loj|vjudge):/;
+const JUDGE = /^(nowcoder|nowcoder-contest|leetcode|luogu|cf|atcoder|poj|hdu|loj|spoj|uoj|lightoj|vjudge):/;
 const isJudge = key => !!key && JUDGE.test(key);
+
+// 同题不同平台的等价表（人工核对过的才写进去）
+const ALIAS = new Map();
+try {
+  const raw = JSON.parse(read(path.join(ROOT, 'jishi/link-aliases.json')));
+  for (const group of raw.aliases || []) {
+    for (const k of group) ALIAS.set(k, group[0]);
+  }
+} catch { /* 没有这张表就跳过 */ }
+const canon = k => (k && ALIAS.get(k)) || k;
 
 // ---------- 路线页 ----------
 const route = read(path.join(ROOT, '路线.html'));
@@ -96,19 +109,24 @@ for (const f of fs.readdirSync(path.join(ROOT, 'md')).sort()) {
     const fileM = line.match(/\[([^\]]+\.cpp)\]\(([^)]+)\)/);
     if (!fileM) continue;
     const code = path.basename(fileM[1], '.cpp');
-    const cells = line.trim().replace(/^\||\|$/g, '').split('|');
-    const linkM = (cells[1] || '').match(/\((https?:\/\/[^)\s]+)\)/);
-    if (linkM) lastUrl = linkM[1];
-    const url = linkM ? linkM[1] : (/同上/.test(cells[1] || '') ? lastUrl : '');
-    if (url) table.set(code, url);
+    // 表头列序各家不一样（文件 | 原题 | 说明 或 模块 | 原题 | 文件），
+    // 所以整行扫 http 链接，不在固定列上找。
+    const urls = [...line.matchAll(/\((https?:\/\/[^)\s]+)\)/g)].map(m2 => m2[1]);
+    const judgeUrls = urls.filter(u => isJudge(problemKey(u)));
+    if (judgeUrls.length) lastUrl = judgeUrls[0];
+    // 一行可以同时挂多个平台（LOJ + 洛谷），都当候选
+    const rowUrls = judgeUrls.length ? judgeUrls : (/同上/.test(line) && lastUrl ? [lastUrl] : []);
+    if (rowUrls.length) table.set(code, rowUrls);
   }
 
   let cur = null;
+  const sections = new Set();
   for (const line of text.split('\n')) {
     const h = line.match(/^#{2,4}\s+(.*)$/);
     if (h) {
       const c = h[1].match(/Code\s*(\d+)/i);
       cur = c ? 'Code' + c[1] : null;
+      if (cur) sections.add(cur);
     }
     if (!cur) continue;
     urlRe.lastIndex = 0;
@@ -122,15 +140,17 @@ for (const f of fs.readdirSync(path.join(ROOT, 'md')).sort()) {
   // 早期课程的 md 常常通篇只挂一个评测链接，这时候用它兜底是安全的；
   // 挂多个就说明是不同题的入口，不做猜测。
   const judgeKeys = new Set();
+  const allUrlKeys = new Set();
   let um;
   const anyUrl = /\((https?:\/\/[^)\s]+)\)/g;
   while ((um = anyUrl.exec(text))) {
     const k = problemKey(um[1]);
+    allUrlKeys.add(k);
     if (isJudge(k)) judgeKeys.add(k);
   }
   const sole = judgeKeys.size === 1 ? [...judgeKeys][0] : null;
 
-  md.set(no, { table, byCode, sole, allKeys: judgeKeys });
+  md.set(no, { table, byCode, sole, allKeys: judgeKeys, allUrlKeys, sections });
 }
 
 // ---------- 比对 ----------
@@ -138,6 +158,7 @@ const ok = [];
 const otherPlatform = [];
 const docVsJudge = [];
 const uncovered = [];
+const mdNoLink = [];
 const noRouteLink = [];
 
 for (const it of items) {
@@ -146,18 +167,26 @@ for (const it of items) {
   if (!info) { uncovered.push({ ...it, why: '整集 md 未解析' }); continue; }
 
   const exact = info.table.get(it.code);
-  let mdUrl = exact || '';
+  let mdUrl = exact ? exact.join(' | ') : '';
   let source = '文件表';
-  if (!mdUrl) {
-    const prefix = (it.code.match(/^Code\d+/i) || [''])[0];
-    const set = prefix ? info.byCode.get(prefix) : null;
-    if (set && set.size) { mdUrl = [...set].join(' | '); source = '小节'; }
+  let exactCandidates = exact || null;
+  const prefix = (it.code.match(/^Code\d+/i) || [''])[0];
+  const section = prefix ? info.byCode.get(prefix) : null;
+  if (!mdUrl && section && section.size) { mdUrl = [...section].join(' | '); source = '小节'; exactCandidates = null; }
+  if (!mdUrl && info.sole) { mdUrl = info.sole; source = '整篇唯一链接'; exactCandidates = null; }
+  // md 里有这一题的独立小节，但那一节一个链接都没写 —— 不是错挂，只是 md 还没收录原题
+  if (!mdUrl && info.sections && prefix && info.sections.has(prefix)) {
+    mdNoLink.push({ ...it });
+    continue;
   }
-  if (!mdUrl && info.sole) { mdUrl = info.sole; source = '整篇唯一链接'; }
   if (!mdUrl) { uncovered.push({ ...it, why: 'md 无链接' }); continue; }
 
-  const a = problemKey(it.href);
-  const candidates = source === '整篇唯一链接' ? [mdUrl] : mdUrl.split(' | ').map(problemKey).filter(Boolean);
+  const a = canon(problemKey(it.href));
+  const candidates = exactCandidates
+    ? exactCandidates.map(u => canon(problemKey(u))).filter(Boolean)
+    : source === '整篇唯一链接'
+      ? [canon(mdUrl)]
+      : mdUrl.split(' | ').map(u => canon(problemKey(u))).filter(Boolean);
   if (candidates.includes(a)) { ok.push(it); continue; }
 
   const b = candidates[0];
@@ -170,9 +199,13 @@ for (const it of items) {
 const lessonMiss = new Map();
 const stillUncovered = [];
 for (const u of uncovered) {
-  const keys = md.get(u.lesson) && md.get(u.lesson).allKeys;
-  if (!keys || !keys.size) { stillUncovered.push(u); continue; }   // md 本来就没有链接，没法核
-  if (keys.has(problemKey(u.href))) { ok.push(u); continue; }        // 整集里出现过，算一致
+  const info = md.get(u.lesson);
+  if (!info) { stillUncovered.push(u); continue; }
+  const k = canon(problemKey(u.href));
+  // 路线挂评测站就只和 md 的评测站链接比；挂的是资料页才放宽到所有链接
+  const pool = isJudge(k) ? info.allKeys : info.allUrlKeys;
+  if (!pool || !pool.size) { stillUncovered.push(u); continue; }
+  if (pool.has(k)) { ok.push(u); continue; }
   if (!lessonMiss.has(u.lesson)) lessonMiss.set(u.lesson, []);
   lessonMiss.get(u.lesson).push(u);
 }
@@ -197,6 +230,10 @@ if (docVsJudge.length) {
   }
 }
 if (noRouteLink.length) console.log(`\n  路线页没有「原题」入口 ${noRouteLink.length} 题`);
+if (mdNoLink.length) {
+  console.log(`\n  md 有这一节但没写原题链接 ${mdNoLink.length} 题（路线页有，补 md 即可）：`);
+  for (const d of mdNoLink) console.log(`    ${pad(d.lesson)} ${d.code}  「${d.title}」  ${d.href}`);
+}
 if (lessonMiss.size) {
   let count = 0;
   for (const arr of lessonMiss.values()) count += arr.length;
