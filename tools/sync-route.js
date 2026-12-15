@@ -141,7 +141,10 @@ for (const st of stages) {
   }
 }
 
-// cpp 里有、路线页没挂的
+// cpp 里有、路线页没挂的。区分两种：
+//   真的漏了一题 —— md 里这道题有独立小节（## 五、Code04：xxx），却不在路线页
+//   辅助文件 —— 造数据/节点池探针/同题另解/Java 副本，本来就不该挂成例题
+const gaps = [];
 for (let no = 1; no <= 212; no++) {
   const dir = path.join(ROOT, 'cpp', 'class' + pad(no));
   if (!fs.existsSync(dir)) continue;
@@ -149,7 +152,19 @@ for (let no = 1; no <= 212; no++) {
   const hung = new Set();
   for (const st of stages) for (const tp of st.topics) for (const les of tp.lessons) if (les.no === no) les.codes.forEach(c => hung.add(groupKey(c)));
   const left = [...files].filter(f => !hung.has(f));
-  if (left.length) notes.push(`第 ${pad(no)} 集：${left.join(', ')} 未挂成例题`);
+  if (!left.length) continue;
+
+  const mdPath = path.join(ROOT, 'md', 'class' + pad(no) + '.md');
+  const md = fs.existsSync(mdPath) ? fs.readFileSync(mdPath, 'utf8') : '';
+  for (const f of left) {
+    const code = (f.match(/^code\d+/i) || [])[0];
+    const isCopy = /java/i.test(f);
+    // md 里有没有这道题的独立小节标题
+    const hasSection = code ? new RegExp('^#{2,4}[^\\n]*\\b' + code + '\\s*[:：]', 'mi').test(md) : false;
+    if (hasSection && !isCopy) {
+      gaps.push(`第 ${pad(no)} 集 ${f}：md 里有独立小节，路线页没挂成例题`);
+    }
+  }
 }
 
 // ---------- 输出 ----------
@@ -166,6 +181,10 @@ if (notes.length) {
   console.log(`\n需要人工看 ${notes.length} 条：`);
   notes.slice(0, 15).forEach(p => console.log('  ' + p));
   if (notes.length > 15) console.log(`  ……还有 ${notes.length - 15} 条`);
+}
+if (gaps.length) {
+  console.log(`\n疑似漏挂 ${gaps.length} 条：`);
+  gaps.forEach(p => console.log('  ' + p));
 }
 
 if (FIX && repl.length) {
