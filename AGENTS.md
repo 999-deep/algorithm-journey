@@ -8,4 +8,4 @@
 
 外部工具重新生成 `路线.html`、`notes/` 或 `jishi/` 网页后，从仓库根目录运行 `python tools/update-source-links.py`，再运行 `python tools/update-source-links.py --check`。C++ 网页链接统一打开 UTF-8 预览，读者可以复制或下载 `.cpp`。Markdown 里保留相对的源码文件路径。
 
-左神题单的数据来自 `md/` 和 `cpp/`：`node tools/build-zuo-data.js` 会把人工基线 `jishi/zuo-probs-curated.json` 与「基线没覆盖的集」合并成 `jishi/zuo-data.json`、`jishi/zuo-data2.json`，再跑 `node toolchain/gen-zuo-html4.js` 生成页面；两步合起来是 `npm run build:zuo:html`。新写完一集笔记、加了 `cpp/classNNN/` 源码后再跑一次，题单才会出现这一集。
+左神题单以 `路线.html` 为唯一数据源（集号、题名、平台题号、阶段/专题归属都取自它，同一题的多个 C++ 版本已合并成一行）。`node tools/build-zuo-data.js` 解析路线页生成 `jishi/zuo-data.json`、`jishi/zuo-data2.json`，并从 `jishi/zuo-probs-curated.json` 按「集号 + 题目代号」回填人工整理的真实难度和题面；随后 `node toolchain/gen-zuo-html4.js` 生成页面，两步合起来是 `npm run build:zuo:html`。改了 `路线.html` 或新增课程后再跑一次，题单才会同步。

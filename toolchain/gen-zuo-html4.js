@@ -1,10 +1,12 @@
 const fs = require('fs');
 const OUT = 'C:/Users/16581/Desktop/算法通关之路/jishi/';
 const DATA = JSON.parse(fs.readFileSync(OUT + 'zuo-data2.json', 'utf8'));
-const LESSON = {}, CHAP = {};
+const LESSON = {}, CHAP = {}, STAGE = {}, TSTAGE = {};
 DATA.probs.forEach(p => {
   if (p.lessonName && !LESSON[p.lesson]) LESSON[p.lesson] = p.lessonName;
   if (p.cat && !CHAP[p.lesson]) CHAP[p.lesson] = p.cat;
+  if (p.stage && !STAGE[p.lesson]) STAGE[p.lesson] = p.stage;
+  if (p.cat && p.stage && !TSTAGE[p.cat]) TSTAGE[p.cat] = p.stage;
 });
 
 const html = `<!DOCTYPE html>
@@ -32,6 +34,9 @@ body{margin:0;padding:26px 20px 70px;background:var(--bg);color:var(--tx);
 .side a.l:hover{color:var(--ac)}
 .side details.st>summary{padding-left:24px;font-size:12px;color:#6e6e73}
 .side details.st a.l{padding-left:38px;font-size:12px}
+.side details.sg>summary{font-weight:700;color:#1d1d1f}
+.side details.sg{margin:6px 0}
+.side details.sg .n{font-weight:500}
 .w{flex:1;min-width:0;max-width:980px}
 h1{font-size:26px;letter-spacing:-.4px;margin:0 0 4px;font-weight:600}
 .sub{color:var(--sub);font-size:13.5px;margin-bottom:14px}
@@ -74,6 +79,7 @@ h1{font-size:26px;letter-spacing:-.4px;margin:0 0 4px;font-weight:600}
 .sec{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:12px;overflow:hidden}
 .sh{display:flex;align-items:center;gap:10px;padding:13px 18px;cursor:pointer;user-select:none;font-size:15.5px;font-weight:600}
 .sh:hover{background:#fafafa}
+.sh .stg{font-size:11.5px;color:#6e6e73;background:#f2f2f7;border-radius:6px;padding:2px 8px;font-weight:500;white-space:nowrap}
 .sh .ar{width:8px;height:8px;border-right:2px solid #b0b0b6;border-bottom:2px solid #b0b0b6;transform:rotate(-45deg);transition:.18s}
 .sec.open .sh .ar{transform:rotate(45deg)}
 .sh .n{margin-left:auto;font-size:12.5px;color:var(--sub);font-weight:500}
@@ -138,6 +144,8 @@ a.pt:hover{text-decoration:underline}
 var DATA = __DATA__;
 var LESSON = __LESSON__;
 var CHAP = __CHAP__;
+var STAGE = __STAGE__;
+var TSTAGE = __TSTAGE__;
 var TOTAL = DATA.totalLessons || 212;
 var state = { mode: 'cat', level: '', q: '' };
 var DIFFS = ['简单','中等','困难'];
@@ -148,7 +156,7 @@ function pass(p){
   if (state.q) {
     var q = state.q.toLowerCase();
     var hay = (p.title + ' ' + p.code + ' ' + p.lesson + ' ' + (p.cat||'') + ' '
-      + (p.lessonName||'') + ' ' + (CHAP[p.lesson]||'') + ' ' + (p.plat||'')).toLowerCase();
+      + (p.stage||'') + ' ' + (p.lessonName||'') + ' ' + (CHAP[p.lesson]||'') + ' ' + (p.plat||'')).toLowerCase();
     if (hay.indexOf(q) < 0) return false;
   }
   return true;
@@ -178,7 +186,9 @@ function render(){
       var c = {}; list.forEach(function(p){ c[p.level] = (c[p.level]||0)+1; });
       var parts = DIFFS.filter(function(d){ return c[d]; }).map(function(d){ return d + ' ' + c[d]; }).join(' · ');
       h += '<div class="sec" id="sec' + idx + '"><div class="sh" onclick="this.parentNode.classList.toggle(\\'open\\')">'
-         + '<span class="ar"></span><span>' + esc(k) + '</span><span class="n">' + list.length + ' 题 · ' + parts + '</span></div>'
+         + '<span class="ar"></span>'
+         + (TSTAGE[k] ? '<span class="stg">' + esc(TSTAGE[k]) + '</span>' : '')
+         + '<span>' + esc(k) + '</span><span class="n">' + list.length + ' 题 · ' + parts + '</span></div>'
          + '<div class="rows">' + (function(){ var byL = {}, ln = []; list.forEach(function(p){ if (!byL[p.lesson]) { byL[p.lesson] = []; ln.push(p.lesson); } byL[p.lesson].push(p); }); ln.sort(function(a,b){ return a - b; }); var b2 = ''; ln.forEach(function(no){ var ls = byL[no]; b2 += '<details class="ls"><summary><span class="lno">第 ' + no + ' 集</span> ' + esc(LESSON[no] || '') + '<span class="n">' + ls.length + ' 题</span></summary>' + ls.map(rowHTML).join('') + '</details>'; }); return b2; })() + '</div></div>';
     });
   } else {
@@ -217,7 +227,8 @@ function render(){
   var c = {}; arr.forEach(function(p){ c[p.level] = (c[p.level]||0)+1; });
   document.getElementById('sum').innerHTML = '<span><b>' + arr.length + '</b> 题</span>'
     + DIFFS.filter(function(d){ return c[d]; }).map(function(d){ return '<span>' + d + ' <b>' + c[d] + '</b></span>'; }).join('')
-    + '<span>课程 <b>' + TOTAL + '</b> 集 · 有题 <b>' + Object.keys(byLessonCount(arr)).length + '</b> 集</span>';
+    + '<span>课程 <b>' + TOTAL + '</b> 集 · 有题 <b>' + Object.keys(byLessonCount(arr)).length + '</b> 集</span>'
+    + '<span><b>' + new Set(arr.map(function(p){ return p.cat; })).size + '</b> 个专题</span>';
 }
 function byLessonCount(arr){ var m = {}; arr.forEach(function(p){ m[p.lesson] = 1; }); return m; }
 function tg(btn){
@@ -267,23 +278,27 @@ function goLesson(no){
   }, 60);
 }
 function renderSide(){
-  var byCat = {}, order = [];
-  DATA.probs.forEach(function(p){ var k = p.cat || '其他'; if (!byCat[k]) { byCat[k] = []; order.push(k); } byCat[k].push(p); });
-  order.sort(function(a,b){ var ma = Math.min.apply(null, byCat[a].map(function(p){ return p.lesson; })); var mb = Math.min.apply(null, byCat[b].map(function(p){ return p.lesson; })); return ma - mb; });
-  var h = '<div class="sd">专题 · 点集跳到该章</div>';
-  order.forEach(function(k, idx){
-    var list = byCat[k];
-    var byT = {}, tags = [];
-    list.forEach(function(p){ var t = p.tag || '必备'; if (!byT[t]) { byT[t] = []; tags.push(t); } byT[t].push(p); });
-    var T = ['入门','必备','扩展','挺难'];
-    tags.sort(function(a,b){ return T.indexOf(a) - T.indexOf(b); });
-    h += '<details><summary onclick="goCat(' + idx + ')">' + esc(k) + '<span class="n">' + list.length + '</span></summary>';
-    tags.forEach(function(t){
-      var sub = byT[t];
+  var byTopic = {}, topicOrder = [];
+  DATA.probs.forEach(function(p){ var k = p.cat || '其他'; if (!byTopic[k]) { byTopic[k] = []; topicOrder.push(k); } byTopic[k].push(p); });
+  topicOrder.sort(function(a,b){ return Math.min.apply(null, byTopic[a].map(function(p){ return p.lesson; })) - Math.min.apply(null, byTopic[b].map(function(p){ return p.lesson; })); });
+  var stageOrder = [], byStage = {};
+  topicOrder.forEach(function(k){
+    var s = TSTAGE[k] || '其他';
+    if (!byStage[s]) { byStage[s] = []; stageOrder.push(s); }
+    byStage[s].push(k);
+  });
+  var h = '<div class="sd">阶段 / 专题 · 点专题跳到该章</div>';
+  stageOrder.forEach(function(s){
+    var tps = byStage[s], cnt = 0;
+    tps.forEach(function(k){ cnt += byTopic[k].length; });
+    h += '<details class="sg" open><summary>' + esc(s) + '<span class="n">' + tps.length + ' 专题 · ' + cnt + ' 题</span></summary>';
+    tps.forEach(function(k){
+      var idx = topicOrder.indexOf(k);
+      var list = byTopic[k];
       var seen = {}, nos = [];
-      sub.forEach(function(p){ if (!seen[p.lesson]) { seen[p.lesson] = 1; nos.push(p.lesson); } });
+      list.forEach(function(p){ if (!seen[p.lesson]) { seen[p.lesson] = 1; nos.push(p.lesson); } });
       nos.sort(function(a,b){ return a - b; });
-      h += '<details class="st"><summary>' + esc(t) + '<span class="n">' + sub.length + '</span></summary>';
+      h += '<details class="st"><summary onclick="goCat(' + idx + ')">' + esc(k) + '<span class="n">' + list.length + ' 题</span></summary>';
       nos.forEach(function(no){
         h += '<a class="l" href="#l-' + no + '" onclick="goLesson(' + no + ');return false;">第 ' + no + ' 集 · ' + esc(LESSON[no] || '') + '</a>';
       });
@@ -300,7 +315,10 @@ chips(); renderSide(); render();
 const json = JSON.stringify(DATA);
 const lj = JSON.stringify(LESSON);
 const cj = JSON.stringify(CHAP);
-const out = html.replace('__DATA__', () => json).replace('__LESSON__', () => lj).replace('__CHAP__', () => cj);
+const sg = JSON.stringify(STAGE);
+const ts = JSON.stringify(TSTAGE);
+const out = html.replace('__DATA__', () => json).replace('__LESSON__', () => lj)
+  .replace('__CHAP__', () => cj).replace('__STAGE__', () => sg).replace('__TSTAGE__', () => ts);
 fs.writeFileSync(OUT + '左神题单.html', out, 'utf8');
 console.log('wrote 左神题单.html', (fs.statSync(OUT + '左神题单.html').size / 1024).toFixed(0), 'KB');
 console.log('chapters', Object.keys(CHAP).length, 'lessons mapped', Object.keys(LESSON).length);
