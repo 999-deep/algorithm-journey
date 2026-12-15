@@ -438,6 +438,7 @@ __NODES__
   }
   function close(){
     panel.hidden=true; scrim.hidden=true; active=null; panelNode=null;
+    if(location.hash&&history.replaceState) history.replaceState(null,"",location.pathname+location.search);
     document.querySelectorAll(".node.active").forEach(function(e){e.classList.remove("active");});
     document.querySelectorAll(".node.focus").forEach(function(e){e.classList.remove("focus");});
     document.querySelectorAll(".node.focus-dim").forEach(function(e){e.classList.remove("focus-dim");});
@@ -462,6 +463,7 @@ __NODES__
       e.classList.toggle("focus-dim",!on);
     });
     renderPanel(n);
+    if(history.replaceState) history.replaceState(null,"","#"+id);
   }
   function reveal(el){
     if(!el)return; var gr=graph.getBoundingClientRect(), r=el.getBoundingClientRect();
