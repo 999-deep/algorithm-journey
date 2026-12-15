@@ -14,16 +14,16 @@ domain_name = {d["id"]: (d["name"] if isinstance(d["name"], str) else d["name"][
 nodes = sorted(payload["nodes"], key=lambda n: (domain_order[n["domain"]], n.get("order", 0)))
 
 COLORS = {
-    "intro": "#2f5bea",
-    "basics": "#3b82f6",
-    "linear": "#0ea5e9",
-    "trees": "#0f7b3f",
-    "dp": "#b7791f",
-    "graph": "#7c3aed",
-    "strings": "#db2777",
-    "math": "#ea580c",
-    "ds-adv": "#0f766e",
-    "geo": "#64748b",
+    "intro": "#2f6f57",
+    "basics": "#3f8a68",
+    "linear": "#5c8f7a",
+    "trees": "#2f7d63",
+    "dp": "#a15c00",
+    "graph": "#6d5a9a",
+    "strings": "#a34d6b",
+    "math": "#b7791f",
+    "ds-adv": "#2f6f8f",
+    "geo": "#7d8d84",
 }
 LEVEL_LABEL = {"province": "省赛基础", "national": "国赛进阶", "course": "课程专题", "extra": "补充专题"}
 
@@ -166,6 +166,8 @@ h1{font-size:30px;line-height:1.25;margin:0 0 6px;letter-spacing:-.4px}
 .edge{fill:none;stroke-width:1.35;opacity:.2}
 .edge.hot{opacity:.9;stroke-width:2.1}
 .edge.fade{opacity:.05}
+.edge.focus-edge{opacity:.95;stroke-width:2.2}
+.edge.focus-dim{opacity:.035}
 .colhead{position:absolute;top:18px;display:flex;align-items:center;gap:6px;font-size:12px;color:#5b6470;white-space:nowrap;transform:translateX(-1px);cursor:pointer;border:0;background:transparent;padding:2px 4px;border-radius:6px;z-index:3}
 .colhead:hover{background:#eef2ff;color:var(--acc)}
 .colhead:focus-visible{outline:2px solid #9fb4f7;outline-offset:2px}
@@ -180,6 +182,8 @@ h1{font-size:30px;line-height:1.25;margin:0 0 6px;letter-spacing:-.4px}
 .node{position:absolute;width:188px;height:62px;text-align:left;padding:6px 8px 7px;border:1px solid #e0e4ec;border-left:3px solid var(--nc);border-radius:9px;background:#fff;cursor:pointer;font:inherit;overflow:hidden;z-index:2}
 .node:hover{border-color:#b9c8f5;box-shadow:0 3px 10px rgba(28,45,80,.09)}
 .node.active{box-shadow:0 0 0 3px #dfe7ff;border-color:#8aa6fc}
+.node.focus{box-shadow:0 0 0 3px #dce7ff,0 7px 18px rgba(47,91,234,.16);border-color:#6f8df0;z-index:5}
+.node.focus-dim{opacity:.13;filter:grayscale(.55)}
 .node.dim{opacity:.25}
 .node.hit{box-shadow:0 0 0 2px #ffd58a}
 .node.done{background:#fbfefc}
@@ -191,9 +195,9 @@ h1{font-size:30px;line-height:1.25;margin:0 0 6px;letter-spacing:-.4px}
 .nbar{position:absolute;left:0;right:0;bottom:0;height:3px;background:#f1f3f7}
 .nbar i{display:block;height:100%;background:#c8d5fb;width:0}
 .node.done .nbar i{background:#7bc096}
-.panel{position:fixed;top:0;right:0;width:min(420px,100vw);height:100vh;overflow:auto;background:#fff;border-left:1px solid var(--line);box-shadow:-16px 0 46px rgba(20,30,50,.14);z-index:22;padding:20px 20px 40px}
+.panel{position:fixed;top:0;right:0;width:min(980px,100vw);height:100vh;overflow:auto;background:#fff;border-left:1px solid var(--line);box-shadow:-16px 0 46px rgba(20,30,50,.14);z-index:22;padding:0}
 .panel[hidden]{display:none}
-.panel-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.panel-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;position:sticky;top:0;z-index:3;padding:18px 24px 12px;border-bottom:1px solid var(--line);background:#fffdf8}
 .pk{font-size:11px;color:var(--mut);margin:0 0 3px}
 .close{border:0;background:#f2f4f8;color:#5b6470;width:30px;height:30px;border-radius:50%;font-size:20px;line-height:1;cursor:pointer;flex:none}
 .close:hover{background:#e7ebf3;color:#111}
@@ -223,12 +227,12 @@ footer a{color:var(--acc);text-decoration:none}
   .w{padding:16px 10px 30px}.hero{align-items:flex-start}.hero-stat{display:none}h1{font-size:25px}
   .toolbar{grid-template-columns:1fr}.progress{width:100%}.tools{width:100%;flex-wrap:wrap}
   #q{width:0;flex:1 1 150px;max-width:none}.graph{max-height:70vh;min-height:420px}
-  .panel{width:100vw;padding:16px}.legend .hint{display:none}
+  .panel{width:100vw;padding:0}.panel-top{padding:14px 16px 10px}.legend .hint{display:none}
 }
 </style><link rel="stylesheet" href="assets/skill-tree.css"><script src="site-home.js" defer></script></head><body><div class="w">
 <header class="masthead"><div class="masthead-inner">
   <a class="brand" href="./" data-local-home="index.html"><span class="brand-mark" aria-hidden="true">C++</span>算法通关之路</a>
-  <nav class="topnav" aria-label="站点导航"><a href="./" data-local-home="index.html">首页</a><a href="路线.html">学习路线</a><a class="cur" href="技能树.html" aria-current="page">技能树</a><a href="题库.html">题库</a></nav>
+  <nav class="topnav" aria-label="站点导航"><a href="./" data-local-home="index.html">首页</a><a href="路线.html">学习路线</a><a class="cur" href="技能树.html" aria-current="page">技能树</a><a href="考试范围.html">考试范围</a><a href="题库.html">题库</a></nav>
 </div></header>
 <header class="hero">
   <div><p class="eyebrow">ZUOSHEN × LANQIAO</p><h1>蓝桥技能树</h1>
@@ -239,7 +243,7 @@ footer a{color:var(--acc);text-decoration:none}
   <div class="progress"><div class="track"><div class="fill" id="barFill"></div></div><span class="ptext" id="barText">0 / 0 必做</span></div>
   <div class="tools"><input id="q" placeholder="搜节点、知识点或题目" autocomplete="off" aria-label="搜索技能树"><button class="tbtn" id="foldAll" type="button">折叠全部</button><button class="tbtn" id="locate" type="button">定位未完成</button><button class="tbtn danger" id="reset" type="button">重置</button></div>
 </div>
-<div class="legend"><span class="lg"><i class="dot"></i>省赛基础</span><span class="lg"><i class="dot n"></i>国赛进阶</span><span class="lg"><i class="dot c"></i>课程专题</span><span class="lg"><i class="dot e"></i>补充专题</span><span class="hint"><b>__PRIMER_COUNT__</b> 个知识铺垫 · 点列标题可折叠整列 · 横向滚动 / 按住空白拖动查看完整树</span></div>
+<div class="legend"><span class="lg"><i class="dot"></i>省赛基础</span><span class="lg"><i class="dot n"></i>国赛进阶</span><span class="lg"><i class="dot c"></i>课程专题</span><span class="lg"><i class="dot e"></i>补充专题</span><span class="hint"><b>__PRIMER_COUNT__</b> 个知识铺垫 · 点节点打开完整技能页 · 点列标题可折叠整列 · 按住空白拖动</span></div>
 <div class="graph" id="graph"><div class="canvas" style="width:__CANVAS_W__px;height:__CANVAS_H__px">
 <svg class="edges" viewBox="0 0 __CANVAS_W__ __CANVAS_H__" preserveAspectRatio="none">__EDGES__</svg>
 __COLS__
@@ -271,6 +275,36 @@ __NODES__
   try{var fraw=JSON.parse(localStorage.getItem(FOLD_STORE)||"[]");if(Array.isArray(fraw))folded=new Set(fraw);}catch(e){}
   var NW=188, NH=62, LX=44, LY=78, XGAP=252, YGAP=84, FOLDW=78;
   function groupOf(id){return NODES.filter(function(n){return n.domain===id;}).sort(function(a,b){return (a.order||0)-(b.order||0);});}
+  function ancestorIds(id){
+    var seen={},out=[];
+    function dfs(u){
+      if(!BY[u]||seen[u])return;
+      seen[u]=1;
+      (BY[u].prereqs||[]).forEach(dfs);
+      out.push(u);
+    }
+    dfs(id);
+    return out;
+  }
+  function chainOf(id){return new Set(ancestorIds(id));}
+  function childIds(id){
+    return NODES.filter(function(n){return (n.prereqs||[]).indexOf(id)!==-1;}).map(function(n){return n.id;});
+  }
+  function relatedOf(id){
+    var s=chainOf(id);
+    childIds(id).forEach(function(x){s.add(x);});
+    return s;
+  }
+  function chainLevels(id){
+    var levels={};
+    ancestorIds(id).filter(function(x){return x!==id;}).forEach(function(x){
+      var d=BY[x].depth||0;
+      (levels[d]=levels[d]||[]).push(x);
+    });
+    return Object.keys(levels).map(Number).sort(function(a,b){return a-b;}).map(function(d){
+      return {depth:d,ids:levels[d]};
+    });
+  }
   function saveFold(){try{localStorage.setItem(FOLD_STORE,JSON.stringify(Array.from(folded)));}catch(e){}}
   function posOf(id){var el=elOf(id);if(!el||el.hidden)return null;return [parseFloat(el.style.left)||0,parseFloat(el.style.top)||0];}
   function edgePath(a,b){
@@ -336,14 +370,12 @@ __NODES__
     });
   }
   function course(n){
-    if(!n.episodes||!n.episodes.length) return n.level==="extra"
-      ? '<span class="pn">左神课没有单独成章；先看下面的知识铺垫。</span>'
-      : '<span class="pn">这个节点没有绑定具体集数；先看下面的知识铺垫。</span>';
+    if(!n.episodes||!n.episodes.length) return '<span class="pn">左神课没有单独成章；先看知识铺垫，再点“详细讲义”补课。</span>';
     return n.episodes.map(function(e){var s=String(e);while(s.length<3)s="0"+s;return '<a href="路线.html#l'+s+'">第 '+e+' 集</a>';}).join('<span class="pn"> · </span>');
   }
   function courseHTML(n){
-    var detail=n.detail?'<a class="p-detail" href="'+esc(n.detail)+'">详细讲义 ↗</a>':"";
-    var label=(n.episodes&&n.episodes.length)?'对应课程':'补充专题';
+    var detail=n.detail?'<a class="p-detail" href="'+esc(n.detail)+'" target="_blank" rel="noopener">详细讲义 ↗</a>':"";
+    var label=(n.episodes&&n.episodes.length)?'对应课程':'无对应课程';
     return '<div class="p-course"><span class="lbl">'+label+'</span>'+course(n)+detail+'</div>';
   }
   function primerHTML(n){
@@ -363,30 +395,72 @@ __NODES__
       '<div class="pn">'+esc(p.note||"")+(p.required?"":" · 选做")+'</div>'+
       (p.hint?'<div class="phint">提示：'+esc(p.hint)+'</div>':'')+'</div></div>';
   }
+  function chipHTML(id){
+    var p=BY[id];
+    return p?'<button class="chip" data-goto="'+esc(id)+'">'+esc(p.name)+'</button>':"";
+  }
+  function chainHTML(n){
+    var levels=chainLevels(n.id), anc=ancestorIds(n.id).filter(function(x){return x!==n.id;});
+    var out='<div class="p-chain"><div class="p-chain-head"><b>完整技能链</b><span>前置 → 当前 → 后继</span></div>';
+    if(!levels.length){
+      out+='<p class="chain-empty">这是起点，没有前置知识。</p>';
+    }else{
+      levels.forEach(function(g){
+        out+='<div class="chain-level"><span class="chain-depth">L'+(g.depth+1)+'</span><div class="chain-chips">'+
+          g.ids.map(chipHTML).join("")+'</div></div>';
+      });
+    }
+    out+='<div class="chain-level current"><span class="chain-depth">NOW</span><div class="chain-chips"><span class="chain-current">'+esc(n.name)+'</span></div></div>';
+    var kids=childIds(n.id);
+    out+='<div class="p-next"><div class="p-next-head">学完接着学</div>'+
+      (kids.length?kids.map(chipHTML).join(""):'<span class="pn">当前是末端节点，回到前置链复习或直接做章节题。</span>')+'</div>';
+    out+='</div>';
+    return out;
+  }
   function renderPanel(n){
-    var s=stat(n), ps=n.prereqs.map(function(id){var p=BY[id];return p?'<button class="chip" data-goto="'+esc(id)+'">'+esc(p.name)+'</button>':"";}).join("");
-    panel.innerHTML='<div class="panel-top"><div><p class="pk">'+esc(DOMAIN[n.domain]||"")+' · '+LEVEL[n.level]+'</p><h2>'+esc(n.name)+'</h2></div><button class="close" id="closePanel" type="button" aria-label="关闭">×</button></div>'+
-      (n.summary?'<p class="p-summary">'+esc(n.summary)+'</p>':"")+
-      courseHTML(n)+
-      primerHTML(n)+
-      '<div class="p-key"><b>题眼 / 易错点</b>'+esc(n.key||"")+'</div>'+
-      '<div class="p-meta"><div><span class="lbl">前置</span>'+(ps||'<span class="pn">无</span>')+'</div><div><span class="lbl">标签</span>'+n.tags.map(function(t){return '<span class="badge" style="background:#f4f6f9;color:#6b7480">'+esc(t)+'</span>';}).join("")+'</div></div>'+
-      '<div class="p-prog" id="panelProg">必做 '+s.total+' · 已完成 '+s.done+'</div>'+
-      '<div class="p-list">'+n.problems.map(problemHTML).join("")+'</div>';
+    var s=stat(n);
+    var tags=n.tags.map(function(t){return '<span class="badge" style="background:#f4f6f9;color:#6b7480">'+esc(t)+'</span>';}).join("");
+    panel.innerHTML='<div class="panel-top"><div><p class="pk">'+esc(DOMAIN[n.domain]||"")+' · '+LEVEL[n.level]+' · 完整技能页</p><h2>'+esc(n.name)+'</h2></div><button class="close" id="closePanel" type="button" aria-label="关闭">×</button></div>'+
+      '<div class="skill-layout"><aside class="skill-side">'+
+        chainHTML(n)+
+        '<div class="p-meta"><div><span class="lbl">所属</span>'+esc(DOMAIN[n.domain]||"")+'</div><div><span class="lbl">标签</span>'+tags+'</div></div>'+
+      '</aside><div class="skill-main">'+
+        (n.summary?'<p class="p-summary">'+esc(n.summary)+'</p>':"")+
+        courseHTML(n)+
+        (n.detail&&n.detail.indexOf("foundation-")!==-1?'<div class="p-gap">这页是补课桥，只保证“理解模型 + 写出模板”；题单里的国赛/压轴题需要再补进阶专题，讲义末尾有“学完到哪一步”。</div>':"")+
+        primerHTML(n)+
+        '<div class="p-key"><b>题眼 / 易错点</b>'+esc(n.key||"")+'</div>'+
+        '<div class="p-prog" id="panelProg">必做 '+s.total+' · 已完成 '+s.done+'</div>'+
+        '<div class="p-list">'+n.problems.map(problemHTML).join("")+'</div>'+
+      '</div></div>';
     panel.hidden=false; scrim.hidden=false;
     var c=panel.querySelector("#closePanel"); if(c)c.addEventListener("click",close);
   }
   function close(){
     panel.hidden=true; scrim.hidden=true; active=null; panelNode=null;
     document.querySelectorAll(".node.active").forEach(function(e){e.classList.remove("active");});
+    document.querySelectorAll(".node.focus").forEach(function(e){e.classList.remove("focus");});
+    document.querySelectorAll(".node.focus-dim").forEach(function(e){e.classList.remove("focus-dim");});
     document.querySelectorAll(".edge.hot").forEach(function(e){e.classList.remove("hot");});
     document.querySelectorAll(".edge.fade").forEach(function(e){e.classList.remove("fade");});
+    document.querySelectorAll(".edge.focus-edge").forEach(function(e){e.classList.remove("focus-edge");});
+    document.querySelectorAll(".edge.focus-dim").forEach(function(e){e.classList.remove("focus-dim");});
   }
   function openNode(id){
     var n=BY[id], el=elOf(id); if(!n||!el) return;
     if(active) close();
     active=id; panelNode=n; el.classList.add("active");
-    document.querySelectorAll(".edge").forEach(function(e){if(e.dataset.from===id||e.dataset.to===id)e.classList.add("hot");else e.classList.add("fade");});
+    var chain=relatedOf(id);
+    document.querySelectorAll(".node").forEach(function(e){
+      var on=chain.has(e.dataset.id);
+      e.classList.toggle("focus",on);
+      e.classList.toggle("focus-dim",!on);
+    });
+    document.querySelectorAll(".edge").forEach(function(e){
+      var on=chain.has(e.dataset.from)&&chain.has(e.dataset.to);
+      e.classList.toggle("focus-edge",on);
+      e.classList.toggle("focus-dim",!on);
+    });
     renderPanel(n);
   }
   function reveal(el){
@@ -457,6 +531,8 @@ __NODES__
   graph.addEventListener("pointerup",up);graph.addEventListener("pointercancel",up);
   reflow();
   updateAll();
+  var deep=decodeURIComponent(location.hash.slice(1));
+  if(deep&&BY[deep]){openNode(deep);reveal(elOf(deep));}
 })();
 </script>
 </body></html>

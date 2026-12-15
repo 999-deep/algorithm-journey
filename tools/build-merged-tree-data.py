@@ -372,6 +372,10 @@ def main():
             p.setdefault("hint", "")
         if n["id"] in PRIMERS:
             n["primer"] = PRIMERS[n["id"]]
+        if not n.get("episodes") and "detail" not in n:
+            page = ROOT / "notes" / "topics" / f"foundation-{n['id']}.html"
+            if page.exists():
+                n["detail"] = f"notes/topics/{page.name}"
         if not n.get("episodes") and "primer" not in n:
             raise RuntimeError(f"缺少知识铺垫：{n['id']} {n['name']}")
 
