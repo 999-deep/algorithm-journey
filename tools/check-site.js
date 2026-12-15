@@ -70,6 +70,9 @@ run('外链与页面引用检查', PY, ['tools/update-source-links.py', '--check
 console.log('[5] 笔记');
 run('212 篇笔记与 md 渲染结果一致', process.execPath, ['tools/build-notes.js', '--check']);
 
+console.log('[6] 原题链接');
+run('路线页与 md 挂的是同一道题', process.execPath, ['tools/check-problem-links.js']);
+
 console.log('');
 if (failed) {
   console.log(`检查未通过：${failed} 项`);
