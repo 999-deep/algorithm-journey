@@ -158,7 +158,7 @@ def main():
         badges = "".join(f'<span class="scope {SCOPE[x][1]}">{SCOPE[x][0]}</span>' for x in stage_scopes)
         sections.append(
             f'<section class="stage" data-stage="{STAGE_NUM[stage]}">'
-            f'<details class="stage-box"{" open" if stage == "算法入门" else ""}>'
+            f'<details class="stage-box">'
             f'<summary class="stage-head"><span class="stage-num">0{STAGE_NUM[stage]}</span>'
             f'<span class="stage-name">{esc(stage)}</span><span class="stage-desc">{esc(STAGE_DESC[stage])}</span>'
             f'<span class="stage-count">{stage_lessons} 集 · {len(topics)} 专题</span>'
@@ -286,15 +286,10 @@ def main():
       topics.forEach(function(t) {{
         var n = t.querySelectorAll('.lesson:not([hidden])').length;
         t.hidden = n === 0;
-        if ((scope !== 'all' || q) && n > 0) t.open = true;
       }});
       stages.forEach(function(s) {{
         var n = s.querySelectorAll('.topic:not([hidden])').length;
         s.hidden = n === 0;
-        if ((scope !== 'all' || q) && n > 0) {{
-          var d = s.querySelector('details');
-          if (d) d.open = true;
-        }}
       }});
       result.textContent = '共 ' + shown + ' 集';
     }}
@@ -322,8 +317,6 @@ def main():
     }});
     document.getElementById('collapseAll').addEventListener('click', function() {{
       document.querySelectorAll('details').forEach(function(d) {{ d.open = false; }});
-      var first = document.querySelector('.stage details');
-      if (first) first.open = true;
     }});
     apply();
   }})();
