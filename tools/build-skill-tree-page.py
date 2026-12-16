@@ -167,6 +167,7 @@ h1{font-size:30px;line-height:1.25;margin:0 0 6px;letter-spacing:-.4px}
 .edge.hot{opacity:.9;stroke-width:2.1}
 .edge.fade{opacity:.05}
 .edge.focus-edge{opacity:.95;stroke-width:2.2}
+.edge.next-edge{opacity:.55;stroke-width:1.7;stroke-dasharray:5 4}
 .edge.focus-dim{opacity:.035}
 .colhead{position:absolute;top:18px;display:flex;align-items:center;gap:6px;font-size:12px;color:#5b6470;white-space:nowrap;transform:translateX(-1px);cursor:pointer;border:0;background:transparent;padding:2px 4px;border-radius:6px;z-index:3}
 .colhead:hover{background:#eef2ff;color:var(--acc)}
@@ -183,7 +184,14 @@ h1{font-size:30px;line-height:1.25;margin:0 0 6px;letter-spacing:-.4px}
 .node:hover{border-color:#b9c8f5;box-shadow:0 3px 10px rgba(28,45,80,.09)}
 .node.active{box-shadow:0 0 0 3px #dfe7ff;border-color:#8aa6fc}
 .node.focus{box-shadow:0 0 0 3px #dce7ff,0 7px 18px rgba(47,91,234,.16);border-color:#6f8df0;z-index:5}
-.node.focus-dim{opacity:.13;filter:grayscale(.55)}
+.node.current{background:#122921;border-color:#122921;box-shadow:0 0 0 4px #bdecc9,0 10px 24px rgba(18,41,33,.24);z-index:6}
+.node.current .nt{color:#f6fcf7}
+.node.current .nk{color:#bdecc9}
+.node.current .nm,.node.current .nm b{color:#b9cabe}
+.node.current .nbar{background:#28453a}
+.node.next{border-style:dashed;border-color:#9ab8a5;background:#f7fbf8;opacity:.82;z-index:4}
+.node.next .nk{opacity:.75}
+.node.focus-dim{opacity:.12;filter:grayscale(.7) blur(.2px)}
 .node.dim{opacity:.25}
 .node.hit{box-shadow:0 0 0 2px #ffd58a}
 .node.done{background:#fbfefc}
@@ -195,9 +203,15 @@ h1{font-size:30px;line-height:1.25;margin:0 0 6px;letter-spacing:-.4px}
 .nbar{position:absolute;left:0;right:0;bottom:0;height:3px;background:#f1f3f7}
 .nbar i{display:block;height:100%;background:#c8d5fb;width:0}
 .node.done .nbar i{background:#7bc096}
-.panel{position:fixed;top:0;right:0;width:min(980px,100vw);height:100vh;overflow:auto;background:#fff;border-left:1px solid var(--line);box-shadow:-16px 0 46px rgba(20,30,50,.14);z-index:22;padding:0}
+.focusbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 10px;padding:8px 12px;border:1px solid #cfe0d4;border-radius:10px;background:#f1f8f2;color:#2f493b;font-size:12px;line-height:1.6}
+.focusbar b{color:#1e5a42}
+.focusbar button{border:1px solid #cfe0d4;background:#fff;color:#1e5a42;border-radius:7px;padding:4px 9px;font:inherit;font-size:11.5px;cursor:pointer;white-space:nowrap}
+.focusbar button:hover{background:#e3f1e7}
+.workbench{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start}
+.workbench.has-panel{grid-template-columns:minmax(0,1fr) 390px}
+.panel{position:sticky;top:84px;width:auto;height:auto;max-height:calc(100vh - 100px);overflow:auto;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 10px 30px rgba(18,41,33,.08);z-index:2;padding:0}
 .panel[hidden]{display:none}
-.panel-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;position:sticky;top:0;z-index:3;padding:18px 24px 12px;border-bottom:1px solid var(--line);background:#fffdf8}
+.panel-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;position:sticky;top:0;z-index:3;padding:14px 16px 10px;border-bottom:1px solid var(--line);background:#fffdf8}
 .pk{font-size:11px;color:var(--mut);margin:0 0 3px}
 .close{border:0;background:#f2f4f8;color:#5b6470;width:30px;height:30px;border-radius:50%;font-size:20px;line-height:1;cursor:pointer;flex:none}
 .close:hover{background:#e7ebf3;color:#111}
@@ -227,7 +241,10 @@ footer a{color:var(--acc);text-decoration:none}
   .w{padding:16px 10px 30px}.hero{align-items:flex-start}.hero-stat{display:none}h1{font-size:25px}
   .toolbar{grid-template-columns:1fr}.progress{width:100%}.tools{width:100%;flex-wrap:wrap}
   #q{width:0;flex:1 1 150px;max-width:none}.graph{max-height:70vh;min-height:420px}
-  .panel{width:100vw;padding:0}.panel-top{padding:14px 16px 10px}.legend .hint{display:none}
+  .workbench.has-panel{grid-template-columns:1fr}
+  .panel{position:fixed;left:8px;right:8px;bottom:8px;top:auto;max-height:58vh;z-index:30;border-radius:16px;box-shadow:0 -10px 38px rgba(18,41,33,.2)}
+  .panel-top{padding:12px 14px 9px}.legend .hint{display:none}
+  .focusbar{font-size:11.5px;padding:7px 10px}
 }
 </style><link rel="stylesheet" href="assets/skill-tree.css"><script src="site-home.js" defer></script></head><body><div class="w">
 <header class="masthead"><div class="masthead-inner">
@@ -243,16 +260,18 @@ footer a{color:var(--acc);text-decoration:none}
   <div class="progress"><div class="track"><div class="fill" id="barFill"></div></div><span class="ptext" id="barText">0 / 0 必做</span></div>
   <div class="tools"><input id="q" placeholder="搜节点、知识点或题目" autocomplete="off" aria-label="搜索技能树"><button class="tbtn" id="foldAll" type="button">折叠全部</button><button class="tbtn" id="locate" type="button">定位未完成</button><button class="tbtn danger" id="reset" type="button">重置</button></div>
 </div>
-<div class="legend"><span class="lg"><i class="dot"></i>省赛基础</span><span class="lg"><i class="dot n"></i>国赛进阶</span><span class="lg"><i class="dot c"></i>课程专题</span><span class="lg"><i class="dot e"></i>补充专题</span><span class="hint"><b>__PRIMER_COUNT__</b> 个知识铺垫 · 点节点打开完整技能页 · 点列标题可折叠整列 · 按住空白拖动</span></div>
+<div class="legend"><span class="lg"><i class="dot"></i>省赛基础</span><span class="lg"><i class="dot n"></i>国赛进阶</span><span class="lg"><i class="dot c"></i>课程专题</span><span class="lg"><i class="dot e"></i>补充专题</span><span class="hint"><b>__PRIMER_COUNT__</b> 个知识铺垫 · 点节点在原图点亮前置子图 · 点列标题可折叠整列 · 按住空白拖动</span></div>
+<div class="focusbar" id="focusBar" hidden><span id="focusText"></span><button id="clearFocus" type="button">清除点亮</button></div>
+<div class="workbench" id="workbench">
 <div class="graph" id="graph"><div class="canvas" style="width:__CANVAS_W__px;height:__CANVAS_H__px">
 <svg class="edges" viewBox="0 0 __CANVAS_W__ __CANVAS_H__" preserveAspectRatio="none">__EDGES__</svg>
 __COLS__
 __NODES__
 </div></div>
+<aside class="panel" id="panel" hidden aria-label="节点详情"></aside>
+</div>
 <footer>数据来自左程云《算法通关之路》前 135 集、蓝桥真题与洛谷题单。标“知识铺垫”的节点，是课件没有单独成节、或需要先补基础的内容，由本页按“解决什么—怎么做—易错”补讲，不冒充左神原课。进度只保存在本机浏览器。可回 <a href="路线.html">学习路线</a> 看课程与笔记。</footer>
 </div>
-<div class="scrim" id="scrim" hidden></div>
-<aside class="panel" id="panel" hidden aria-label="节点详情"></aside>
 <script id="tree-data" type="application/json">__DATA__</script>
 <script>
 (function(){
@@ -265,7 +284,8 @@ __NODES__
   var LEVEL={province:"省赛基础",national:"国赛进阶",course:"课程专题",extra:"补充专题"};
   var done=new Set();
   try{var raw=JSON.parse(localStorage.getItem(STORE)||"[]");if(Array.isArray(raw))done=new Set(raw);}catch(e){}
-  var graph=document.getElementById("graph"), panel=document.getElementById("panel"), scrim=document.getElementById("scrim");
+  var graph=document.getElementById("graph"), panel=document.getElementById("panel");
+  var workbench=document.getElementById("workbench"), focusBar=document.getElementById("focusBar"), focusText=document.getElementById("focusText");
   var canvas=graph.querySelector(".canvas"), svg=graph.querySelector(".edges");
   var q=document.getElementById("q"), panelNode=null, active=null;
   var barFill=document.getElementById("barFill"), barText=document.getElementById("barText");
@@ -290,20 +310,10 @@ __NODES__
   function childIds(id){
     return NODES.filter(function(n){return (n.prereqs||[]).indexOf(id)!==-1;}).map(function(n){return n.id;});
   }
-  function relatedOf(id){
-    var s=chainOf(id);
-    childIds(id).forEach(function(x){s.add(x);});
-    return s;
-  }
-  function chainLevels(id){
-    var levels={};
-    ancestorIds(id).filter(function(x){return x!==id;}).forEach(function(x){
-      var d=BY[x].depth||0;
-      (levels[d]=levels[d]||[]).push(x);
-    });
-    return Object.keys(levels).map(Number).sort(function(a,b){return a-b;}).map(function(d){
-      return {depth:d,ids:levels[d]};
-    });
+  function branchCount(ids, target){
+    // 当前节点的直接前置分支数：从各直接前置到当前节点的并行入口
+    var p=(BY[target].prereqs||[]).filter(function(x){return ids.has(x);});
+    return p.length;
   }
   function saveFold(){try{localStorage.setItem(FOLD_STORE,JSON.stringify(Array.from(folded)));}catch(e){}}
   function posOf(id){var el=elOf(id);if(!el||el.hidden)return null;return [parseFloat(el.style.left)||0,parseFloat(el.style.top)||0];}
@@ -395,36 +405,13 @@ __NODES__
       '<div class="pn">'+esc(p.note||"")+(p.required?"":" · 选做")+'</div>'+
       (p.hint?'<div class="phint">提示：'+esc(p.hint)+'</div>':'')+'</div></div>';
   }
-  function chipHTML(id){
-    var p=BY[id];
-    return p?'<button class="chip" data-goto="'+esc(id)+'">'+esc(p.name)+'</button>':"";
-  }
-  function chainHTML(n){
-    var levels=chainLevels(n.id), anc=ancestorIds(n.id).filter(function(x){return x!==n.id;});
-    var out='<div class="p-chain"><div class="p-chain-head"><b>完整技能链</b><span>前置 → 当前 → 后继</span></div>';
-    if(!levels.length){
-      out+='<p class="chain-empty">这是起点，没有前置知识。</p>';
-    }else{
-      levels.forEach(function(g){
-        out+='<div class="chain-level"><span class="chain-depth">L'+(g.depth+1)+'</span><div class="chain-chips">'+
-          g.ids.map(chipHTML).join("")+'</div></div>';
-      });
-    }
-    out+='<div class="chain-level current"><span class="chain-depth">NOW</span><div class="chain-chips"><span class="chain-current">'+esc(n.name)+'</span></div></div>';
-    var kids=childIds(n.id);
-    out+='<div class="p-next"><div class="p-next-head">学完接着学</div>'+
-      (kids.length?kids.map(chipHTML).join(""):'<span class="pn">当前是末端节点，回到前置链复习或直接做章节题。</span>')+'</div>';
-    out+='</div>';
-    return out;
-  }
   function renderPanel(n){
     var s=stat(n);
+    var anc=chainOf(n.id), pre=anc.size-1, kids=childIds(n.id);
     var tags=n.tags.map(function(t){return '<span class="badge" style="background:#f4f6f9;color:#6b7480">'+esc(t)+'</span>';}).join("");
-    panel.innerHTML='<div class="panel-top"><div><p class="pk">'+esc(DOMAIN[n.domain]||"")+' · '+LEVEL[n.level]+' · 完整技能页</p><h2>'+esc(n.name)+'</h2></div><button class="close" id="closePanel" type="button" aria-label="关闭">×</button></div>'+
-      '<div class="skill-layout"><aside class="skill-side">'+
-        chainHTML(n)+
-        '<div class="p-meta"><div><span class="lbl">所属</span>'+esc(DOMAIN[n.domain]||"")+'</div><div><span class="lbl">标签</span>'+tags+'</div></div>'+
-      '</aside><div class="skill-main">'+
+    panel.innerHTML='<div class="panel-top"><div><p class="pk">'+esc(DOMAIN[n.domain]||"")+' · '+LEVEL[n.level]+'</p><h2>'+esc(n.name)+'</h2></div><button class="close" id="closePanel" type="button" aria-label="关闭">×</button></div>'+
+      '<div class="panel-body">'+
+        '<div class="p-focusnote"><b>左侧原图已点亮</b><span>'+pre+' 个前置节点（'+branchCount(anc,n.id)+' 条并行入口）+ 当前节点；'+kids.length+' 个后继用虚线描边。并行的前置分支都留在原位置，其余节点已变暗。</span></div>'+
         (n.summary?'<p class="p-summary">'+esc(n.summary)+'</p>':"")+
         courseHTML(n)+
         (n.detail&&n.detail.indexOf("foundation-")!==-1?'<div class="p-gap">这页是补课桥，只保证“理解模型 + 写出模板”；题单里的国赛/压轴题需要再补进阶专题，讲义末尾有“学完到哪一步”。</div>':"")+
@@ -432,38 +419,45 @@ __NODES__
         '<div class="p-key"><b>题眼 / 易错点</b>'+esc(n.key||"")+'</div>'+
         '<div class="p-prog" id="panelProg">必做 '+s.total+' · 已完成 '+s.done+'</div>'+
         '<div class="p-list">'+n.problems.map(problemHTML).join("")+'</div>'+
-      '</div></div>';
-    panel.hidden=false; scrim.hidden=false;
+        '<div class="p-meta"><div><span class="lbl">标签</span>'+tags+'</div></div>'+
+      '</div>';
     var c=panel.querySelector("#closePanel"); if(c)c.addEventListener("click",close);
   }
+  function clearFocusClasses(){
+    document.querySelectorAll(".node").forEach(function(e){e.classList.remove("focus","current","next","focus-dim","active");});
+    document.querySelectorAll(".edge").forEach(function(e){e.classList.remove("focus-edge","next-edge","focus-dim","hot","fade");});
+  }
   function close(){
-    panel.hidden=true; scrim.hidden=true; active=null; panelNode=null;
+    panel.hidden=true; workbench.classList.remove("has-panel"); focusBar.hidden=true; active=null; panelNode=null;
     if(location.hash&&history.replaceState) history.replaceState(null,"",location.pathname+location.search);
-    document.querySelectorAll(".node.active").forEach(function(e){e.classList.remove("active");});
-    document.querySelectorAll(".node.focus").forEach(function(e){e.classList.remove("focus");});
-    document.querySelectorAll(".node.focus-dim").forEach(function(e){e.classList.remove("focus-dim");});
-    document.querySelectorAll(".edge.hot").forEach(function(e){e.classList.remove("hot");});
-    document.querySelectorAll(".edge.fade").forEach(function(e){e.classList.remove("fade");});
-    document.querySelectorAll(".edge.focus-edge").forEach(function(e){e.classList.remove("focus-edge");});
-    document.querySelectorAll(".edge.focus-dim").forEach(function(e){e.classList.remove("focus-dim");});
+    clearFocusClasses();
   }
   function openNode(id){
     var n=BY[id], el=elOf(id); if(!n||!el) return;
-    if(active) close();
-    active=id; panelNode=n; el.classList.add("active");
-    var chain=relatedOf(id);
+    active=id; panelNode=n;
+    var anc=chainOf(id), kids=new Set(childIds(id)), pre=anc.size-1;
     document.querySelectorAll(".node").forEach(function(e){
-      var on=chain.has(e.dataset.id);
-      e.classList.toggle("focus",on);
-      e.classList.toggle("focus-dim",!on);
+      var isCur=e.dataset.id===id, on=anc.has(e.dataset.id), isNext=!on&&kids.has(e.dataset.id);
+      e.classList.toggle("current",isCur);
+      e.classList.toggle("focus",on&&!isCur);
+      e.classList.toggle("next",isNext);
+      e.classList.toggle("focus-dim",!on&&!isNext);
+      e.classList.remove("active");
     });
     document.querySelectorAll(".edge").forEach(function(e){
-      var on=chain.has(e.dataset.from)&&chain.has(e.dataset.to);
-      e.classList.toggle("focus-edge",on);
-      e.classList.toggle("focus-dim",!on);
+      var a=e.dataset.from,b=e.dataset.to;
+      var path=anc.has(a)&&anc.has(b);
+      var nxt=(a===id&&kids.has(b));
+      e.classList.toggle("focus-edge",path);
+      e.classList.toggle("next-edge",nxt);
+      e.classList.toggle("focus-dim",!path&&!nxt);
     });
     renderPanel(n);
+    panel.hidden=false; workbench.classList.add("has-panel");
+    focusText.innerHTML='<b>'+esc(n.name)+'</b>：点亮 '+pre+' 个前置（'+branchCount(anc,id)+' 条直接前置入口，并行分支在原位）+ 虚线后继 '+kids.size+' 个，其余变暗。';
+    focusBar.hidden=false;
     if(history.replaceState) history.replaceState(null,"","#"+id);
+    requestAnimationFrame(function(){reveal(el);});
   }
   function reveal(el){
     if(!el)return; var gr=graph.getBoundingClientRect(), r=el.getBoundingClientRect();
@@ -490,7 +484,7 @@ __NODES__
     save(); updateAll();
     if(panelNode){var s=stat(panelNode), p=document.getElementById("panelProg");if(p)p.textContent="必做 "+s.total+" · 已完成 "+s.done;}
   });
-  scrim.addEventListener("click",close);
+  document.getElementById("clearFocus").addEventListener("click",close);
   document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!panel.hidden)close();});
   q.addEventListener("input",function(){
     var v=q.value.trim().toLowerCase(), first=null, count=0;
