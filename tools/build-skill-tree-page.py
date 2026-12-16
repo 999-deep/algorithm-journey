@@ -25,7 +25,7 @@ COLORS = {
     "ds-adv": "#2f6f8f",
     "geo": "#7d8d84",
 }
-LEVEL_LABEL = {"province": "省赛基础", "national": "国赛进阶", "course": "课程专题", "extra": "补充专题"}
+LEVEL_LABEL = {"province": "省赛核心", "national": "国赛核心", "course": "国赛选学", "extra": "复试/拔高"}
 
 NODE_W, NODE_H = 188, 62
 X0, Y0, XGAP, YGAP = 44, 78, 252, 84
@@ -64,7 +64,7 @@ def node_html(n):
     color = COLORS.get(n["domain"], "#2f5bea")
     level = LEVEL_LABEL.get(n["level"], "")
     eps = n.get("episodes") or []
-    ep = ep_label(eps) if eps else ("补充专题" if n["level"] == "extra" else "知识铺垫")
+    ep = ep_label(eps) if eps else ("专题讲义" if n["level"] == "extra" else "知识铺垫")
     req = [p for p in n.get("problems", []) if p.get("required")]
     primer = n.get("primer") or {}
     search = " ".join([n["name"], " ".join(n.get("tags", [])), n.get("key", ""),
@@ -261,7 +261,7 @@ footer a{color:var(--acc);text-decoration:none}
 </div></header>
 <header class="hero">
   <div><p class="eyebrow">ZUOSHEN × LANQIAO</p><h1>蓝桥技能树</h1>
-  <p class="sub">省赛（初赛）打底，国赛加练，合并成一张图：先点亮前置，再做章节题。标“知识铺垫”的节点，是课件没有单独成节、或需要先补基础的内容，由本页按“解决什么—怎么做—易错”补讲；标“补充专题”的，是国赛加练。</p></div>
+  <p class="sub">省赛（初赛）打底，国赛加练，合并成一张图：先点亮前置，再做章节题。范围按第十五届蓝桥 B 组知识点大纲 + 2020–2026 省赛 / 2022–2025 国赛 B 组真题归为四级：<b>省赛核心</b>（省一必须，含省赛压轴已考的 LCA/树上差分/组合计数/期望）、<b>国赛核心</b>（国赛高频进阶）、<b>国赛选学</b>（B 组大纲内低频/压轴）、<b>复试/拔高</b>（A 组/研究生大纲或院校复试）。官方大纲不按省赛/国赛硬拆范围，这里按真题频次与先修顺序归类。标“知识铺垫”的节点是课件没单独展开、先补模型；无课程节点可点“详细讲义”系统学。</p></div>
   <div class="hero-stat"><b id="heroPct">0%</b><span id="heroMeta">0 / 0 必做</span></div>
 </header>
 <div class="toolbar">
@@ -269,7 +269,7 @@ footer a{color:var(--acc);text-decoration:none}
   <div class="tools"><input id="q" placeholder="搜节点、知识点或题目" autocomplete="off" aria-label="搜索技能树"><button class="tbtn" id="foldAll" type="button">折叠全部</button><button class="tbtn" id="locate" type="button">定位未完成</button><button class="tbtn danger" id="reset" type="button">重置</button><span class="zoombox" role="group" aria-label="缩放画布"><button id="zoomOut" type="button" title="缩小 (Ctrl + 滚轮)">−</button><button id="zoomPct" type="button" title="恢复 100%">100%</button><button id="zoomIn" type="button" title="放大 (Ctrl + 滚轮)">+</button><button id="zoomFit" type="button" title="整张技能树缩进窗口">适应</button></span></div>
 </div>
 <div class="domnav" id="domnav" role="navigation" aria-label="领域快速跳转"></div>
-<div class="legend"><span class="lg"><i class="dot"></i>省赛基础</span><span class="lg"><i class="dot n"></i>国赛进阶</span><span class="lg"><i class="dot c"></i>课程专题</span><span class="lg"><i class="dot e"></i>补充专题</span><span class="hint"><b>__PRIMER_COUNT__</b> 个知识铺垫 · 顶部领域条快速跳转 · 拖动任意空白/节点平移 · 滚轮/双指缩放 · 双击空白适应全图</span></div>
+<div class="legend"><span class="lg"><i class="dot"></i>省赛核心</span><span class="lg"><i class="dot n"></i>国赛核心</span><span class="lg"><i class="dot c"></i>国赛选学</span><span class="lg"><i class="dot e"></i>复试/拔高</span><span class="hint"><b>__PRIMER_COUNT__</b> 个知识铺垫 · 顶部领域条快速跳转 · 拖动任意空白/节点平移 · 滚轮/双指缩放 · 双击空白适应全图</span></div>
 <div class="focusbar" id="focusBar" hidden><span id="focusText"></span><button id="clearFocus" type="button">清除点亮</button></div>
 <div class="workbench" id="workbench">
 <div class="graph-wrap">
@@ -281,7 +281,7 @@ __NODES__
 </div>
 <aside class="panel" id="panel" hidden aria-label="节点详情"></aside>
 </div>
-<footer>数据来自左程云《算法通关之路》前 135 集、蓝桥真题与洛谷题单。标“知识铺垫”的节点，是课件没有单独成节、或需要先补基础的内容，由本页按“解决什么—怎么做—易错”补讲，不冒充左神原课。进度只保存在本机浏览器。可回 <a href="路线.html">学习路线</a> 看课程与笔记。</footer>
+<footer>数据来自左程云《算法通关之路》、蓝桥真题与洛谷题单；范围按第十五届 B 组大纲 + 历年省赛/国赛 B 组真题归类，不冒充官方对省赛/国赛的硬切分。标“知识铺垫”的节点，是课件没有单独成节、或需要先补基础的内容，由本页按“解决什么—怎么做—易错”补讲；无课程节点可点“详细讲义”。进度只保存在本机浏览器。可回 <a href="路线.html">学习路线</a> 看课程与笔记。</footer>
 </div>
 <script id="tree-data" type="application/json">__DATA__</script>
 <script>
@@ -292,7 +292,7 @@ __NODES__
   NODES.forEach(function(n){BY[n.id]=n;});
   DATA.domains.forEach(function(d){DOMAIN[d.id]=typeof d.name==="string"?d.name:(d.name.zh||d.name.en);});
   var STORE="lanqiao-skill-progress-merged-v1";
-  var LEVEL={province:"省赛基础",national:"国赛进阶",course:"课程专题",extra:"补充专题"};
+  var LEVEL={province:"省赛核心",national:"国赛核心",course:"国赛选学",extra:"复试/拔高"};
   var done=new Set();
   try{var raw=JSON.parse(localStorage.getItem(STORE)||"[]");if(Array.isArray(raw))done=new Set(raw);}catch(e){}
   var graph=document.getElementById("graph"), panel=document.getElementById("panel");

@@ -231,6 +231,34 @@ NEW_NODES = [
             problem("滑动窗口", lp("P1886"), note="补充专题 · 单调队列复习", hint="队列存下标，保证值单调和窗口范围。"),
         ],
     },
+    {
+        "id": "zs-date-time",
+        "domain": "basics",
+        "name": "日期与时间计算",
+        "prereqs": ["zs-intro-basics", "zs-simulation"],
+        "tags": ["date", "time", "leap-year", "日期", "时间", "闰年"],
+        "summary": "蓝桥 B 组省赛高频：闰年判定、年月日合法性、日期差、星期推算、24 小时制时间换算。真题里常和枚举、回文、模拟结合。左神课没有单独成节，这里补齐。",
+        "key": "先把“每个月多少天”和闰年规则写死；日期加减统一转成“从某天起第几天”或逐日枚举，时间统一转成秒再换算。",
+        "problems": [
+            problem("顺子日期", "https://www.lanqiao.cn/problems/2096/learning/", note="2022 省赛 B · 枚举/日期", hint="平年 365 天逐日枚举；月日补两位，检查相邻两位差 1。"),
+            problem("日期统计", "https://www.lanqiao.cn/problems/3492/learning/", note="2023 省赛 B · 日期枚举", hint="先枚举 19000101–19001231 的合法日期，再在 100 个数里按位匹配 8 位子序列。"),
+            problem("回文日期", lp("P2010"), note="日期+回文 · 枚举", hint="枚举年份构造回文日期，再检查是否合法且落在区间内。"),
+        ],
+    },
+    {
+        "id": "zs-radix",
+        "domain": "basics",
+        "name": "进制转换",
+        "prereqs": ["zs-intro-basics"],
+        "tags": ["radix", "base", "binary", "进制", "九进制", "转换"],
+        "summary": "蓝桥 B 组省赛的送分/中档题常客：十进制与任意进制互转、按权展开、短除法取余、字符与数值映射。常和枚举、贪心、回文结合。左神课没有单独成节，这里补齐。",
+        "key": "k 进制转十进制用按权展开；十进制转 k 进制用短除法倒着取余；超过 10 的位用 A–F 映射，输出前检查前导零。",
+        "problems": [
+            problem("九进制转十进制", "https://www.lanqiao.cn/problems/2095/learning/", note="2022 省赛 B · 按权展开", hint="从高位到低位：ans = ans * 9 + digit。"),
+            problem("穿越时空之门", "https://www.lanqiao.cn/problems/19701/learning/", note="2024 省赛 B · 枚举/进制", hint="把数转成不同进制后统计各位数字和；注意 1 不是质数、进制至少为 2。"),
+            problem("X 进制减法", "https://www.lanqiao.cn/problems/2108/learning/", note="2022 省赛 B · 贪心/进制", hint="每一位的进制取 max(该位两数数字+1, 2)，再从高位向低位做带权减法。"),
+        ],
+    },
 ]
 
 
@@ -253,6 +281,8 @@ EXTRA_DETAILS = {
     "zs-bipartite": "notes/topics/bipartite.html",
     "zs-suffix": "notes/topics/suffix-array.html",
     "zs-geo-basic": "notes/topics/geometry.html",
+    "zs-date-time": "notes/topics/foundation-zs-date-time.html",
+    "zs-radix": "notes/topics/foundation-zs-radix.html",
 }
 
 
@@ -317,13 +347,51 @@ NODE_KEYS = {
     "zs-sparse-table": "ST 表 O(1) 查静态区间最值，倍增预处理。",
     "zs-majority": "多数投票只能找候选，是否过半还要再验一次。",
     "zs-convex": "凸包用 Andrew 或 Graham，注意共线点和重复点。",
+    "zs-date-time": "先写每个月的天数和闰年函数；日期比较转成 YYYYMMDD 或“第几天”，别硬算跨月。",
+    "zs-radix": "k 进制转十进制按权展开，十进制转 k 进制短除取余后倒序；超过 9 的位用字母。",
 }
 
+# 统一成首页同一套四级范围：省赛核心 / 国赛核心 / 国赛选学 / 复试·拔高。
+# 分类依据：第十五届蓝桥杯软件赛知识点大纲（B 组 = C 组 + B 组中级）
+# + 2020–2026 省赛 B 组 / 2022–2025 国赛 B 组真题；不是官方对省赛/国赛的硬切分。
 LEVEL_LABEL = {
-    "province": "省赛基础",
-    "national": "国赛进阶",
-    "course": "课程专题",
-    "extra": "补充专题",
+    "province": "省赛核心",
+    "national": "国赛核心",
+    "course": "国赛选学",
+    "extra": "复试/拔高",
+}
+
+SCOPE_OVERRIDE = {
+    # 入门 / 基础：省赛高频或必备
+    "zs-prep": "province", "zs-intro-warmup": "province", "zs-intro-basics": "province",
+    "zs-intro-arrays": "province", "zs-intro-strings": "province", "zs-stl": "province",
+    "zs-io": "province", "zs-complexity": "province", "zs-metaprogram": "province",
+    "zs-recursion": "province", "zs-simulation": "province", "zs-bigint": "province",
+    "zs-constructive": "province", "zs-sort": "province", "zs-greedy": "province",
+    "zs-binary-search": "province", "zs-binary-answer": "province", "zs-bit": "province",
+    "zs-date-time": "province", "zs-radix": "province",
+    # 数据结构与经典算法
+    "zs-linked-list": "province", "zs-stack-queue": "province", "zs-heap-hash": "province",
+    "zs-linked-adv": "province", "zs-ds-design": "course", "zs-prefix-sum": "province",
+    "zs-sliding-window": "province", "zs-monotonic": "province", "zs-tree-traverse": "province",
+    "zs-tree-adv": "province", "zs-backtracking": "province", "zs-morris": "course",
+    "zs-tree-problem": "province", "zs-dp-intro": "province", "zs-dp-sequence": "province",
+    "zs-dp-knapsack": "province", "zs-dp-interval": "province", "zs-dp-tree": "national",
+    "zs-dp-bitmask": "province", "zs-dp-digit": "national", "zs-dp-opt-observe": "province",
+    "zs-dp-summary": "national", "zs-dsu": "province", "zs-graph-basic": "province",
+    "zs-toposort": "province", "zs-mst": "province", "zs-shortest-path": "province",
+    "zs-graph-search": "province", "zs-discretization": "province",
+    # 字符串 / 数学 / 进阶数据结构
+    "zs-trie": "national", "zs-hash": "national", "zs-string-algo": "national",
+    "zs-math-basic": "province", "zs-number-theory": "province", "zs-comb": "province",
+    "zs-prob-ev": "province", "zs-mat": "course", "zs-game": "course", "zs-gauss": "course",
+    "zs-bit-index": "national", "zs-segtree": "national", "zs-sparse-table": "province",
+    "zs-majority": "course", "zs-convex": "course", "zs-geo-basic": "province",
+    "zs-dp-opt": "course", "zs-scanline": "course", "zs-scc": "course",
+    "zs-bipartite": "course", "zs-euler": "course", "zs-sg": "course",
+    # A 组 / 研究生大纲或院校复试向
+    "zs-flow": "extra", "zs-hld": "extra", "zs-sqrt": "extra",
+    "zs-persistent": "extra", "zs-suffix": "extra",
 }
 
 
@@ -361,7 +429,16 @@ def main():
             item["order"] = 12.5
         elif n["id"] == "zs-geo-basic":
             item["order"] = 58.5
+        elif n["id"] == "zs-date-time":
+            item["order"] = 9.5
+        elif n["id"] == "zs-radix":
+            item["order"] = 16.5
         merged.append(item)
+
+    for n in merged:
+        assert n["id"] in SCOPE_OVERRIDE, f"缺少范围覆盖：{n['id']} {n['name']}"
+        n["level"] = SCOPE_OVERRIDE[n["id"]]
+        assert n["level"] in LEVEL_LABEL, (n["id"], n["level"])
 
     ids = {n["id"] for n in merged}
     for n in merged:

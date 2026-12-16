@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>进制转换：按权展开与短除法的完整模板 · 蓝桥技能树补充讲义</title>
+<link rel="stylesheet" href="../../assets/topic.css">
+</head><body><div class="w">
+<header class="masthead"><div class="masthead-inner">
+<a class="brand" href="../../技能树.html"><span class="brand-mark">C++</span>算法通关之路</a>
+<nav class="nav"><a href="../../技能树.html">技能树</a><a href="../../考试范围.html">考试范围</a><a href="../../路线.html">学习路线</a><a href="../../题库.html">题库</a></nav>
+</div></header>
+<section class="hero"><p class="eyebrow">知识铺垫 · 省赛高频真题补讲</p>
+<h1>进制转换：按权展开与短除法的完整模板</h1><p>蓝桥 B 组省赛常把进制当外壳：九进制转十进制、穿越时空之门、X 进制减法。掌握“按权展开”和“短除取余”两个方向，再处理字母位、前导零和 0 的特例，就能稳定拿分。</p></section>
+<article>
+<nav class="toc"><b>本篇目录</b><ol><li><a href="#s1">一、进制到底是什么</a></li><li><a href="#s2">二、k 进制转十进制：按权展开</a></li><li><a href="#s3">三、十进制转 k 进制：短除取余</a></li><li><a href="#s4">四、任意进制之间互转</a></li><li><a href="#s5">五、按位枚举：穿越时空之门这类题</a></li><li><a href="#s6">六、X 进制减法：不是普通十进制借位</a></li><li><a href="#s7">七、取模与溢出</a></li><li><a href="#s8">八、考场检查清单</a></li></ol></nav>
+<section id="s1"><h2>一、进制到底是什么</h2>
+<p>k 进制表示一个数时，每一位的权重是 k 的幂。例如十进制 123 = 1×10² + 2×10¹ + 3×10⁰；二进制 1011 = 1×2³ + 0×2² + 1×2¹ + 1×2⁰ = 11。</p><p>每一位上的数字必须在 0 到 k-1 之间。二进制只有 0/1，八进制 0–7，十六进制 0–9 再加 A–F（A 表示 10，F 表示 15）。超过 10 的位必须用字母，否则会有歧义。</p>
+<div class="tbl"><table><thead><tr><th>进制</th><th>合法数字</th><th>例子</th><th>十进制值</th></tr></thead><tbody><tr><td>2</td><td>0,1</td><td>1011</td><td>11</td></tr><tr><td>8</td><td>0–7</td><td>17</td><td>1×8+7=15</td></tr><tr><td>9</td><td>0–8</td><td>2022</td><td>2×9³+0×9²+2×9+2=1475</td></tr><tr><td>16</td><td>0–9,A–F</td><td>2F</td><td>2×16+15=47</td></tr></tbody></table></div></section>
+<section id="s2"><h2>二、k 进制转十进制：按权展开</h2>
+<p>给定 k 进制数，从最高位开始扫，每次把当前答案乘 k，再加上当前位的数字。这等价于按权展开，但不需要提前算 k 的幂，也不容易把位数搞错。</p><p>如果输入是字符串，需要先把字符转成数字：&#x27;0&#x27;–&#x27;9&#x27; 直接减 &#x27;0&#x27;，&#x27;A&#x27;–&#x27;F&#x27; 减 &#x27;A&#x27; 再加 10。如果是小写也同理。</p>
+<pre><code>int digitValue(char c) {
+    if (c &gt;= &#x27;0&#x27; &amp;&amp; c &lt;= &#x27;9&#x27;) return c - &#x27;0&#x27;;
+    if (c &gt;= &#x27;A&#x27; &amp;&amp; c &lt;= &#x27;F&#x27;) return c - &#x27;A&#x27; + 10;
+    return c - &#x27;a&#x27; + 10;
+}
+
+long long toDecimal(const string &amp;s, int k) {
+    long long ans = 0;
+    for (char c : s) {
+        ans = ans * k + digitValue(c);
+    }
+    return ans;
+}
+
+// 例：toDecimal(&quot;2022&quot;, 9) = 2*9^3 + 0 + 2*9 + 2 = 1475</code></pre>
+<div class="note warn">如果 k 很大或位数很多，long long 也会溢出；比赛里先看数据范围，必要时用高精度或取模。</div></section>
+<section id="s3"><h2>三、十进制转 k 进制：短除取余</h2>
+<p>十进制整数 n 转成 k 进制：不断做 n % k 得到当前最低位，再 n /= k，直到 n 为 0，最后把余数倒序排列。</p><p>必须特判 n=0，直接返回 &quot;0&quot;；否则循环一次都不会进，输出空串。</p>
+<pre><code>string fromDecimal(long long n, int k) {
+    if (n == 0) return &quot;0&quot;;
+    string s;
+    while (n &gt; 0) {
+        int r = int(n % k);
+        s.push_back(r &lt; 10 ? char(&#x27;0&#x27; + r) : char(&#x27;A&#x27; + r - 10));
+        n /= k;
+    }
+    reverse(s.begin(), s.end());
+    return s;
+}
+
+// 例：fromDecimal(1475, 9) 返回 &quot;2022\&quot;</code></pre></section>
+<section id="s4"><h2>四、任意进制之间互转</h2>
+<p>如果是 k1 进制转 k2 进制，通用路线是：先用按权展开转成十进制（或用 long long 存），再用短除法转成 k2 进制。如果数据很大超过 64 位，就需要高精度除，但省赛常考的数值范围通常用 long long 足够。</p><p>常见坑是以为可以“每 3 位二进制换 1 位八进制”就直接处理任意长度；那条捷径只适用于 2/8/16 之间的 2 的幂转换，且要记得从低位开始分组、高位不足补零。</p>
+<pre><code>string convert(const string &amp;s, int k1, int k2) {
+    long long val = toDecimal(s, k1);
+    return fromDecimal(val, k2);
+}</code></pre></section>
+<section id="s5"><h2>五、按位枚举：穿越时空之门这类题</h2>
+<p>有一类题不要求你把整个数转成字符串，而是枚举 n 的每一位或每个进制表示下的数字和。例如题面问：在多少种进制下，n 的各位数字之和等于某个值，或者 n 在不同进制下都是回文。</p><p>做法：对每个可能的进制 k（通常从 2 枚举到 n 或 n+1），用 n 不断 %k 取出每一位，累加或记录到数组里，再判断条件。由于 n 每次至少除以 2，一个数的位数是 O(log n)，整体枚举到 n 是 O(n log n)，在 n≤10^5 或 10^6 时可接受。</p>
+<pre><code>int digitSumInBase(int n, int k) {
+    int sum = 0;
+    while (n &gt; 0) {
+        sum += n % k;
+        n /= k;
+    }
+    return sum;
+}
+
+// 注意：n=0 时任何进制下数字和都是 0，要单独处理</code></pre>
+<div class="note warn">枚举进制时下界通常是 2（1 进制没有意义）；如果题面允许 n 本身作为一位，进制上界可能要取到 n+1，按题面走。</div></section>
+<section id="s6"><h2>六、X 进制减法：不是普通十进制借位</h2>
+<p>2022 省赛 B 组的 X 进制减法里，每一位有自己的进制上限，每一位的权值是前面所有位进制的乘积。题目通常给两个数在 X 进制下的表示，要求它们相减后的最小正数（或按规则取合法进制）。</p><p>关键思路分两步：第一步，确定每一位允许的最小进制。若该位两个数字分别为 a、b，则进制至少是 max(a,b)+1，且不能小于 2。第二步，从低位到高位做减法，某一位不够减时向高位借 1，借来的 1 在当前位等于“当前位的进制”。最后把结果按权展开对 MOD 取模即可。</p><p>不要直接把它当成十进制减法再转字符串；每一位的借位值都不同，这是这类题的核心。</p>
+<pre><code>// 只有每一位的“进制”不同：base[i] 是第 i 位的进制
+// 从低位 i=0 开始做减法，不够减就向 i+1 借 1
+// 第 i 位借来的 1 相当于 base[i]
+long long ans = 0, pw = 1;
+for (int i = 0; i &lt; n; ++i) {
+    int cur = a[i] - b[i] - borrow;
+    if (cur &lt; 0) { cur += base[i]; borrow = 1; }
+    else borrow = 0;
+    ans = (ans + pw * cur) % MOD;
+    pw = pw * base[i] % MOD;
+}</code></pre>
+<div class="note">具体数组下标方向按题面来：题面通常从最高位给到最低位，代码里要倒着处理。</div></section>
+<section id="s7"><h2>七、取模与溢出</h2>
+<p>进制转换经常和 MOD 取模一起考。按权展开时可以在每一步都取模：ans = (ans * k + digit) % MOD；短除法转字符串不能在中途取模，因为取余需要原数；如果原数超过 long long，就要用高精度或边转换边处理。</p><p>遇到“不同进制下数字和”这类题，答案本身通常不大，但中间枚举的 k 或 n 可能较大，先用复杂度估算再写。</p>
+<pre><code>const long long MOD = 1e9 + 7;
+long long toMod(const string &amp;s, int k) {
+    long long ans = 0;
+    for (char c : s) ans = (ans * k + digitValue(c)) % MOD;
+    return ans;
+}</code></pre></section>
+<section id="s8"><h2>八、考场检查清单</h2>
+<ol><li>输入是字符串还是整数？有没有空格、换行、前导零？</li><li>进制 k 是否可能为 1？通常从 2 开始枚举。</li><li>超过 9 的位有没有用 A–F？大小写是否都处理？</li><li>n=0 的特例有没有返回 &quot;0&quot;？</li><li>按权展开会不会溢出？需要取模还是高精度？</li><li>短除后的余数有没有倒序？</li><li>X 进制减法有没有按位确定合法进制，而不是统一按 10 借位？</li></ol></section>
+<h2 class="big">典型题拆解</h2><div class="problems">
+<div class="prob"><h3>例 1：九进制转十进制（2022 省赛 B） <a class="src" href="https://www.lanqiao.cn/problems/2095/learning/" target="_blank" rel="noopener">题目链接</a></h3>
+<p>题面给出九进制数 2022，要求转成十进制。按权展开：2×9³ + 0×9² + 2×9 + 2 = 1458 + 0 + 18 + 2 = 1478。</p>
+<p>也可以用循环：ans=0; ans=ans*9+2=2; ans=2*9+0=18; ans=18*9+2=164; ans=164*9+2=1478。</p>
+<p>这道题属于填空题，手算和代码都要能对上；关键是位权别从 1 开始乘。</p>
+</div>
+<div class="prob"><h3>例 2：穿越时空之门（2024 省赛 B） <a class="src" href="https://www.lanqiao.cn/problems/19701/learning/" target="_blank" rel="noopener">题目链接</a></h3>
+<p>题目会给出一个范围或条件，要求统计若干个数/进制满足“不同进制下各位数字之和相等”之类的性质。核心工具就是 digitSumInBase(n,k)：不断取余并除。</p>
+<p>实现时枚举所有可能的进制 k（至少从 2 开始），对每个数计算数字和并比较；注意 k 大于 n 时，n 在 k 进制下只有一位，数字和就是 n，可以直接按公式处理以优化。</p>
+<p>先写暴力验证小范围，再用前缀或按进制分组优化大数据范围。</p>
+</div>
+<div class="prob"><h3>例 3：X 进制减法（2022 省赛 B） <a class="src" href="https://www.lanqiao.cn/problems/2108/learning/" target="_blank" rel="noopener">题目链接</a></h3>
+<p>先确定每一位的合法进制：该位两个数字为 a、b 时，最小进制是 max({a,b})+1，且至少为 2。然后从最低位开始做带借位的减法。</p>
+<p>每一位借位时，借来的 1 等于该位的进制，不是 10；最后按权展开对 MOD 取模。注意题面可能要求输出“最小正值”或“按规则的最小进制”，一定按原文判定。</p>
+</div>
+</div>
+<h2>易错点清单（症状 → 原因 → 检查）</h2><ul class="pitfalls"><li>字符转数字只写了 &#x27;0&#x27;–&#x27;9&#x27;，忘记 A–F → 检查 digitValue。</li><li>短除后余数正序拼 → 必须 reverse 或从后往前输出。</li><li>忘记 n=0 → 直接返回 &quot;0&quot;。</li><li>枚举进制从 1 开始 → 1 进制无意义，从 2 开始。</li><li>按权展开 long long 溢出 → 先看数据范围，必要时取模或高精度。</li><li>X 进制减法按十进制借位 → 每一位借位值等于该位进制。</li></ul>
+<h2>自测题：先自己答，再展开答案</h2><div class="qa">
+<details><summary>1. 把十进制 1478 转成九进制，并验证 2022（九进制）的值。</summary><p>1478 ÷ 9 = 164 余 2，164 ÷ 9 = 18 余 2，18 ÷ 9 = 2 余 0，2 ÷ 9 = 0 余 2；倒序得 2022。按权展开 2×729 + 2×9 + 2 = 1478。</p></details>
+<details><summary>2. 十六进制字符串 &quot;2F&quot; 的十进制值是多少？</summary><p>2×16 + 15 = 47。</p></details>
+<details><summary>3. 对 n=5，进制 2 到 6 各位数字和分别是什么？</summary><p>2 进制 101 和为 2；3 进制 12 和为 3；4 进制 11 和为 2；5 进制 10 和为 1；6 进制 5 和为 5。</p></details>
+<details><summary>4. 为什么 X 进制减法不能统一按 10 借位？</summary><p>因为每一位的权值/进制不同，借来的 1 在当前位代表该位进制，而不是 10。</p></details>
+</div>
+<div class="links"><a href="../../技能树.html">← 回技能树</a><a href="../../考试范围.html">看省赛/国赛/复试范围</a><a href="../../jishi/蓝桥题单.html" target="_blank" rel="noopener">蓝桥真题题单</a></div>
+</article><footer>这是技能树补课讲义，不冒充左神原课；先读透推导与模板，再用节点里的题单验收。</footer>
+</div></body></html>

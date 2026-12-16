@@ -24,15 +24,58 @@ SCOPE = {
     "optional": ("国赛选学", "s-optional"),
     "beyond": ("复试/拔高", "s-beyond"),
 }
+# 分类依据：第十五届蓝桥杯软件赛知识点大纲（B 组 = C 组初级 + B 组中级）
+# + 2020–2026 省赛 B 组 / 2022–2025 国赛 B 组真题。
+# 官方大纲本身不区分省赛/国赛；这里按“哪一阶段先用到 + 真题频次/难度”归类。
 TOPIC_SCOPE = {
-    "DP 优化专题": "optional",
+    # 入门
+    "语言与准备": "province", "二进制与位运算": "province", "二分搜索": "province",
+    "复杂度与基础": "province", "链表": "province", "栈与队列": "province",
+    "二叉树遍历": "province", "机试输入输出": "province", "递归与复杂度": "province",
+    "排序、分治与选择": "province", "堆、哈希与有序表": "province",
+    # 数据结构与经典算法
+    "链表高频": "province", "数据结构设计": "optional", "二叉树高频": "province",
+    "递归与回溯": "province", "数学基础": "province", "打表与复杂度选型": "province",
+    "前缀树 Trie": "core", "前缀和与差分": "province", "滑动窗口与双指针": "province",
+    "二分答案": "province", "单调栈与单调队列": "province", "并查集": "province",
+    "图搜索与图论": "province", "DP 入门": "province", "子数组与递增子序列": "province",
+    "背包 DP": "province", "区间 DP": "province", "树形 DP": "core",
+    "状压 DP": "province", "DP 优化与观察": "province", "数位 DP": "core",
+    "DP 专项与总结": "core",
+    # 国赛进阶与压轴训练
+    "贪心": "province", "博弈": "optional", "数论与组合": "optional",
+    "字符串算法": "optional", "哈希与面试算法": "beyond", "树状数组": "core",
+    "线段树": "core", "多数投票与水王问题": "optional", "倍增与 ST 表": "province",
+    "树上问题": "core", "Morris 与特殊 DP": "optional", "DP 优化专题": "optional",
     "高斯消元": "optional",
-    "树套树与树链剖分": "optional",
-    "可持久化": "optional",
-    "分块": "optional",
-    "莫队": "optional",
-    "网络流": "optional",
-    "图论进阶": "optional",
+    # 拔高选学
+    "线性基": "beyond", "分数规划与数论进阶": "beyond", "组合数学": "optional",
+    "有序表": "beyond", "左偏树与可持久化": "beyond", "树套树与树链剖分": "beyond",
+    "树上启发式合并": "beyond", "重构树与线段树分治": "beyond", "整体二分与 CDQ": "beyond",
+    "分块": "beyond", "莫队": "beyond", "虚树": "beyond", "线段树合并与分裂": "beyond",
+    "点分治与点分树": "beyond", "欧拉序与边分治": "beyond", "图论进阶": "optional",
+    "圆方树与 2-SAT": "beyond", "动态树 LCT": "beyond", "K-D 树": "beyond",
+    "全源最短路": "beyond", "网络流": "beyond",
+}
+
+# 同一专题里难度/用途差异较大的集数，单独覆盖。
+LESSON_SCOPE = {
+    24: "optional",   # 随机选择算法（非蓝桥主力）
+    32: "optional",   # 位图
+    33: "beyond",     # 位运算实现加减乘除（面试向）
+    63: "optional",   # 双向广搜
+    69: "optional",   # 三维 DP
+    86: "core", 87: "province", 88: "core",
+    97: "province", 98: "optional", 99: "core",   # 质数筛高频；快速幂/矩阵选学；逆元与容斥国赛核心
+    100: "core", 101: "core", 102: "beyond", 103: "optional", 104: "optional", 105: "core",
+    114: "optional", 115: "optional",   # 动态开点线段树 / 线段树+扫描线，属国赛选学
+    118: "province", 119: "province", 122: "province",   # LCA/树上差分在 2023 省 B 压轴考过
+    120: "optional", 121: "core", 123: "core",
+    124: "beyond", 125: "optional", 126: "optional",
+    142: "optional",   # 差分约束属 B 组单源最短路大纲
+    144: "core", 145: "beyond", 146: "optional", 147: "optional",
+    156: "province",   # 带权并查集（省赛/国赛并查集）
+    186: "optional",   # dfn/欧拉序求 LCA
 }
 
 
@@ -128,11 +171,9 @@ def main():
             topic_scopes = []
             lesson_html = []
             for m in lessons:
-                scope = TOPIC_SCOPE.get(topic)
+                scope = LESSON_SCOPE.get(m["lesson"]) or TOPIC_SCOPE.get(topic)
                 if not scope:
-                    scope = ("province" if stage == "算法入门" else
-                             "core" if stage in ("数据结构与经典算法", "国赛进阶与压轴训练") else
-                             "beyond")
+                    raise RuntimeError(f"缺少范围分类：第 {m['lesson']} 集 / {topic}")
                 counts[scope] += 1
                 topic_scopes.append(scope)
                 note_exists = (ROOT / "notes" / f"class{m['lesson']:03d}.html").exists()
@@ -233,7 +274,7 @@ def main():
         <div>
           <p class="kicker">COURSE INDEX</p>
           <h2 id="catalog-title">全部 212 集，按范围选</h2>
-          <p class="section-sub">“国赛核心”是优先学；“国赛选学”是国赛可能出现的进阶工具；“复试/拔高”不要求国赛掌握，按目标院校和错题取舍。</p>
+          <p class="section-sub">按第十五届 B 组大纲和 2020–2026 省赛 / 2022–2025 国赛 B 组真题重分：省赛核心是省一必须（含省赛压轴出现过的 LCA、树上差分、组合计数、期望）；国赛核心是国赛高频进阶；国赛选学是 B 组大纲内低频压轴；复试/拔高不要求国赛。</p>
         </div>
         <div class="catalog-tools">
           <input id="courseSearch" type="search" placeholder="搜集数、标题、专题，如 115、扫描线" autocomplete="off" aria-label="搜索课程">
@@ -246,7 +287,7 @@ def main():
         <div class="filters" role="group" aria-label="按适用范围筛选">{filter_html}</div>
         <span class="result" id="resultCount">共 {total} 集</span>
       </div>
-      <p class="scope-note">范围是备考建议，不是官方大纲；国赛真题出现过的进阶工具标成“国赛选学”，其余放到“复试/拔高”。</p>
+      <p class="scope-note">官方知识点大纲不按省赛/国赛拆范围（B 组 = 初级 + 中级，两张卷理论上都能出）；这里按“先在哪一阶段用到 + 历年真题频次/难度”分类：省赛核心只看省一与进国赛必须，国赛核心补国赛高频进阶，国赛选学是 B 组大纲内低频/压轴，复试/拔高属于 A 组/研究生大纲或院校复试。</p>
 
       <div class="stages">{''.join(sections)}</div>
     </section>
