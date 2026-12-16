@@ -11,11 +11,17 @@ DATA = ROOT / "jishi" / "zuo-data.json"
 ROUTE = ROOT / "路线.html"
 
 STAGES = ["算法入门", "数据结构与经典算法", "国赛进阶与压轴训练", "拔高选学"]
+STAGE_TITLE = {
+    "算法入门": "语言与基础算法",
+    "数据结构与经典算法": "数据结构与算法主干",
+    "国赛进阶与压轴训练": "国赛中段与进阶专题",
+    "拔高选学": "竞赛拔高与拓展",
+}
 STAGE_DESC = {
-    "算法入门": "语言、复杂度、链表栈队列、二叉树、排序、位运算。后面所有东西都长在这上面。",
-    "数据结构与经典算法": "链表与二叉树高频、递归套路、双指针、前缀和、滑动窗口、并查集、图论基础，以及 DP 主干。",
-    "国赛进阶与压轴训练": "面向蓝桥杯 C++ B 组国赛。按专题补前置知识，结合真题练习；复试机试按目标院校真题单独验收。",
-    "拔高选学": "根据国赛真题和错题选择补强。复试机试按目标院校真题的考点取舍。",
+    "算法入门": "001–033：语言、复杂度、链表/栈/队列、二叉树、排序、位运算、STL；后面所有专题的地基。",
+    "数据结构与经典算法": "034–088：链表/二叉树高频、递归回溯、前缀和/差分、双指针、二分答案、并查集、图论基础，以及 DP 主干。",
+    "国赛进阶与压轴训练": "089–135：贪心、博弈、数论/组合、字符串、树状数组、线段树、树上问题、DP 优化、高斯消元；属于国赛范围内的中段进阶专题。",
+    "拔高选学": "136–212：主线是 A 组/研究生大纲或竞赛提高；穿插的国赛核心/选学（如二项式、图论进阶、带权并查集）按标签取舍，不是前段必学。",
 }
 STAGE_NUM = {name: i + 1 for i, name in enumerate(STAGES)}
 SCOPE = {
@@ -63,16 +69,16 @@ TOPIC_SCOPE = {
 LESSON_SCOPE = {
     24: "optional",   # 随机选择算法（非蓝桥主力）
     32: "optional",   # 位图
-    33: "beyond",     # 位运算实现加减乘除（面试向）
+    33: "optional",   # 位运算实现加减乘除（前 133 集属于国赛范围，归国赛选学）
     63: "optional",   # 双向广搜
     69: "optional",   # 三维 DP
     86: "core", 87: "province", 88: "core",
     97: "province", 98: "optional", 99: "core",   # 质数筛高频；快速幂/矩阵选学；逆元与容斥国赛核心
-    100: "core", 101: "core", 102: "beyond", 103: "optional", 104: "optional", 105: "core",
+    100: "core", 101: "core", 102: "optional", 103: "optional", 104: "optional", 105: "core",   # 前 133 集内不标竞赛拔高
     114: "optional", 115: "optional",   # 动态开点线段树 / 线段树+扫描线，属国赛选学
     118: "province", 119: "province", 122: "province",   # LCA/树上差分在 2023 省 B 压轴考过
     120: "optional", 121: "core", 123: "core",
-    124: "beyond", 125: "optional", 126: "optional",
+    124: "optional", 125: "optional", 126: "optional",   # 前 133 集内不标竞赛拔高
     142: "optional",   # 差分约束属 B 组单源最短路大纲
     144: "core", 145: "beyond", 146: "optional", 147: "optional",
     156: "province",   # 带权并查集（省赛/国赛并查集）
@@ -220,7 +226,7 @@ def main():
             f'<section class="stage" data-stage="{STAGE_NUM[stage]}">'
             f'<details class="stage-box">'
             f'<summary class="stage-head"><span class="stage-num">0{STAGE_NUM[stage]}</span>'
-            f'<span class="stage-name">{esc(stage)}</span><span class="stage-desc">{esc(STAGE_DESC[stage])}</span>'
+            f'<span class="stage-name">{esc(STAGE_TITLE[stage])}</span><span class="stage-desc">{esc(STAGE_DESC[stage])}</span>'
             f'<span class="stage-count">{stage_lessons} 集 · {len(topics)} 专题</span>'
             f'<span class="stage-badges">{badges}</span></summary>'
             f'<div class="stage-body">{"".join(topic_html)}</div></details></section>')
@@ -310,7 +316,7 @@ def main():
         <div class="filters" role="group" aria-label="按适用范围筛选">{filter_html}</div>
         <span class="result" id="resultCount">共 {total} 集</span>
       </div>
-      <p class="scope-note">分类口径：官方 B 组大纲不按省赛/国赛拆范围，这里按“先在哪一阶段用到 + 历年真题频次/难度”归类。复试是独立考试线，按 C9 复试真题范围标出建议复用集数（以模拟、数学、DP、基础算法/数据结构/图论为主），所以“复试”筛选会与省赛/国赛基础重叠，各范围计数也会有交叉；竞赛拔高只收 A 组/研究生大纲或竞赛提高，不混入复试。</p>
+      <p class="scope-note">分类口径：前 133 集都属于国赛范围，只在省赛核心/国赛核心/国赛选学/复试里分，不标竞赛拔高；竞赛拔高只从 136 集以后选。官方 B 组大纲不按省赛/国赛拆范围，这里按“先在哪一阶段用到 + 历年真题频次/难度”归类。复试是独立考试线，按 C9 复试真题范围标出建议复用集数（以模拟、数学、DP、基础算法/数据结构/图论为主），所以“复试”筛选会与省赛/国赛基础重叠，各范围计数也会有交叉；竞赛拔高只收 A 组/研究生大纲或竞赛提高，不混入复试。</p>
 
       <div class="stages">{''.join(sections)}</div>
     </section>
