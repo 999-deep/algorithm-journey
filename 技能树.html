@@ -143,7 +143,8 @@ footer a{color:var(--acc);text-decoration:none}
   <div class="progress"><div class="track"><div class="fill" id="barFill"></div></div><span class="ptext" id="barText">0 / 0 必做</span></div>
   <div class="tools"><input id="q" placeholder="搜节点、知识点或题目" autocomplete="off" aria-label="搜索技能树"><button class="tbtn" id="foldAll" type="button">折叠全部</button><button class="tbtn" id="locate" type="button">定位未完成</button><button class="tbtn danger" id="reset" type="button">重置</button><span class="zoombox" role="group" aria-label="缩放画布"><button id="zoomOut" type="button" title="缩小 (Ctrl + 滚轮)">−</button><button id="zoomPct" type="button" title="恢复 100%">100%</button><button id="zoomIn" type="button" title="放大 (Ctrl + 滚轮)">+</button><button id="zoomFit" type="button" title="整张技能树缩进窗口">适应</button></span></div>
 </div>
-<div class="legend"><span class="lg"><i class="dot"></i>省赛基础</span><span class="lg"><i class="dot n"></i>国赛进阶</span><span class="lg"><i class="dot c"></i>课程专题</span><span class="lg"><i class="dot e"></i>补充专题</span><span class="hint"><b>32</b> 个知识铺垫 · 默认收缩领域，点列标题展开/收起 · 滚轮/双指缩放 · 点节点在原图点亮前置子图 · 按住空白拖动</span></div>
+<div class="domnav" id="domnav" role="navigation" aria-label="领域快速跳转"></div>
+<div class="legend"><span class="lg"><i class="dot"></i>省赛基础</span><span class="lg"><i class="dot n"></i>国赛进阶</span><span class="lg"><i class="dot c"></i>课程专题</span><span class="lg"><i class="dot e"></i>补充专题</span><span class="hint"><b>32</b> 个知识铺垫 · 顶部领域条快速跳转 · 拖动任意空白/节点平移 · 滚轮/双指缩放 · 双击空白适应全图</span></div>
 <div class="focusbar" id="focusBar" hidden><span id="focusText"></span><button id="clearFocus" type="button">清除点亮</button></div>
 <div class="workbench" id="workbench">
 <div class="graph-wrap">
@@ -175,12 +176,14 @@ footer a{color:var(--acc);text-decoration:none}
   var ZOOM_STORE="lanqiao-skill-zoom-v1", ZMIN=.15, ZMAX=2, zoom=1, CW=0, CH=0;
   try{var zraw=Number(localStorage.getItem(ZOOM_STORE));if(zraw>=ZMIN&&zraw<=ZMAX)zoom=zraw;}catch(e){}
   var canvas=graph.querySelector(".canvas"), svg=graph.querySelector(".edges");
+  var domnav=document.getElementById("domnav");
   var q=document.getElementById("q"), panelNode=null, active=null;
+  var lastDragEnd=0;
   var barFill=document.getElementById("barFill"), barText=document.getElementById("barText");
   var heroPct=document.getElementById("heroPct"), heroMeta=document.getElementById("heroMeta");
-  var FOLD_STORE="lanqiao-skill-fold-v2";
-  // 默认全部领域收缩，点列标题再展开；用户手动展开/收起后的状态才持久化
-  var folded=new Set(DATA.domains.map(function(d){return d.id;}));
+  var FOLD_STORE="lanqiao-skill-fold-v3";
+  // 默认全部领域展开；只恢复用户后来手动收起/展开的状态
+  var folded=new Set();
   try{var fraw=JSON.parse(localStorage.getItem(FOLD_STORE)||"null");if(Array.isArray(fraw))folded=new Set(fraw.filter(function(id){return !!DOMAIN[id];}));}catch(e){}
   var NW=188, NH=62, LX=44, LY=78, XGAP=252, YGAP=84, FOLDW=78;
   function groupOf(id){return NODES.filter(function(n){return n.domain===id;}).sort(function(a,b){return (a.order||0)-(b.order||0);});}
@@ -248,6 +251,7 @@ footer a{color:var(--acc);text-decoration:none}
     svg.setAttribute("viewBox","0 0 "+cw+" "+ch);svg.setAttribute("width",cw);svg.setAttribute("height",ch);
     applyZoom();
     drawEdges();
+    syncDomNav();
   }
   function applyZoom(){
     if(!CW||!CH)return;
@@ -281,6 +285,38 @@ footer a{color:var(--acc);text-decoration:none}
     if(folded.has(id))folded.delete(id);else folded.add(id);
     saveFold();reflow();if(!panel.hidden)close();
   }
+  function buildDomNav(){
+    if(!domnav)return;
+    DATA.domains.slice().sort(function(a,b){return (a.order||0)-(b.order||0);}).forEach(function(d,i){
+      var b=document.createElement("button");b.type="button";b.className="domchip";b.dataset.dom=d.id;
+      b.title="跳到「"+(DOMAIN[d.id]||d.id)+"」列";
+      var num=document.createElement("b");num.textContent=String(i+1).padStart(2,"0");
+      var nm=document.createElement("span");nm.textContent=DOMAIN[d.id]||d.id;
+      var dp=document.createElement("span");dp.className="dp";dp.dataset.domprog=d.id;dp.textContent="0/0";
+      b.appendChild(num);b.appendChild(nm);b.appendChild(dp);
+      b.addEventListener("click",function(){jumpToDomain(d.id);});
+      domnav.appendChild(b);
+    });
+  }
+  function syncDomNav(){
+    if(!domnav||!domnav.children.length)return;
+    var threshold=graph.scrollLeft/zoom+Math.min(graph.clientWidth/zoom*.35,220)+40;
+    var best=null,bx=-1;
+    domnav.querySelectorAll(".domchip").forEach(function(b){
+      var h=graph.querySelector('.colhead[data-col="'+b.dataset.dom+'"]');if(!h)return;
+      var x=parseFloat(h.style.left)||0;
+      if(x<=threshold&&x>bx){bx=x;best=b.dataset.dom;}
+    });
+    if(!best){var f=domnav.querySelector(".domchip");if(f)best=f.dataset.dom;}
+    domnav.querySelectorAll(".domchip").forEach(function(b){b.classList.toggle("on",b.dataset.dom===best);});
+  }
+  function jumpToDomain(id){
+    if(folded.has(id)){folded.delete(id);saveFold();reflow();}
+    var h=graph.querySelector('.colhead[data-col="'+id+'"]');
+    var x=h?(parseFloat(h.style.left)||0):0;
+    graph.scrollTo({left:Math.max(0,x*zoom-20),top:0,behavior:"smooth"});
+    domnav.querySelectorAll(".domchip").forEach(function(b){b.classList.toggle("on",b.dataset.dom===id);});
+  }
 
   function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c];});}
   function req(n){return n.problems.filter(function(p){return p.required;});}
@@ -304,6 +340,8 @@ footer a{color:var(--acc);text-decoration:none}
       ns.forEach(function(n){req(n).forEach(function(p){a.add(p.url);if(done.has(p.url))dd.add(p.url);});});
       var e=graph.querySelector('[data-colprog="'+d.id+'"]');
       if(e) e.textContent=dd.size+"/"+a.size;
+      var dp=domnav.querySelector('[data-domprog="'+d.id+'"]');
+      if(dp) dp.textContent=dd.size+"/"+a.size;
     });
   }
   function course(n){
@@ -394,6 +432,7 @@ footer a{color:var(--acc);text-decoration:none}
     if(r.top<gr.top||r.bottom>gr.bottom) graph.scrollTop+=r.top-gr.top-30;
   }
   graph.addEventListener("click",function(e){
+    if(Date.now()-lastDragEnd<300)return;
     var col=e.target.closest(".colhead");
     if(col){toggleFold(col.dataset.col);return;}
     var n=e.target.closest(".node");if(n){openNode(n.dataset.id);}
@@ -447,9 +486,8 @@ footer a{color:var(--acc);text-decoration:none}
     if(!confirm("确定清空这张技能树的所有做题进度？"))return;
     done.clear(); save(); updateAll(); close();
   });
-  // 空白处单指/鼠标拖动平移；双指捏合缩放（以两指中点为中心，同时跟随移动）
-  var down=false,sx=0,sy=0,sl=0,st=0;
-  var pts=new Map(),pinch=null;
+  // 任意位置按住拖动平移（节点/列标题上按住超过 6px 也算拖动，松手不误触点击）；双指捏合缩放
+  var drag=null, pts=new Map(), pinch=null;
   graph.addEventListener("pointerdown",function(e){
     if(e.pointerType==="mouse"&&e.button!==0)return;
     pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
@@ -460,16 +498,14 @@ footer a{color:var(--acc);text-decoration:none}
       var d0=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);
       if(d0>1){
         pinch={d0:d0,z0:zoom,wx:(graph.scrollLeft+midx-gr.left)/zoom,wy:(graph.scrollTop+midy-gr.top)/zoom};
-        down=false;graph.classList.remove("dragging");
+        drag=null;graph.classList.remove("dragging");
         try{graph.setPointerCapture(e.pointerId);}catch(err){}
       }
       e.preventDefault();
       return;
     }
     if(pinch)return;
-    if(e.target.closest(".node")||e.target.closest(".colhead"))return;
-    down=true;sx=e.clientX;sy=e.clientY;sl=graph.scrollLeft;st=graph.scrollTop;graph.classList.add("dragging");
-    try{graph.setPointerCapture(e.pointerId);}catch(err){}
+    drag={id:e.pointerId,x:e.clientX,y:e.clientY,sl:graph.scrollLeft,st:graph.scrollTop,moved:false};
   },true);
   graph.addEventListener("pointermove",function(e){
     if(pts.has(e.pointerId))pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
@@ -485,13 +521,33 @@ footer a{color:var(--acc);text-decoration:none}
       graph.scrollTop=pinch.wy*zoom-(midy-gr.top);
       return;
     }
-    if(!down)return;graph.scrollLeft=sl-(e.clientX-sx);graph.scrollTop=st-(e.clientY-sy);
+    if(!drag||e.pointerId!==drag.id)return;
+    var dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+    if(!drag.moved&&Math.hypot(dx,dy)>6){
+      drag.moved=true;graph.classList.add("dragging");
+      try{graph.setPointerCapture(e.pointerId);}catch(err){}
+    }
+    if(drag.moved){graph.scrollLeft=drag.sl-dx;graph.scrollTop=drag.st-dy;e.preventDefault();}
   });
   function up(e){
     if(e&&e.pointerId!=null)pts.delete(e.pointerId);
-    if(pts.size<2){pinch=null;down=false;graph.classList.remove("dragging");}
+    if(drag&&(!e||e.pointerId===drag.id)){
+      if(drag.moved)lastDragEnd=Date.now();
+      drag=null;
+    }
+    if(pts.size<2){pinch=null;if(!drag)graph.classList.remove("dragging");}
+    else if(pinch)graph.classList.remove("dragging");
   }
   graph.addEventListener("pointerup",up);graph.addEventListener("pointercancel",up);
+  graph.addEventListener("dblclick",function(e){
+    if(e.target.closest(".node")||e.target.closest(".colhead")||e.target.closest("button"))return;
+    fitView();
+  });
+  var syncRaf=0;
+  graph.addEventListener("scroll",function(){
+    if(syncRaf)return;
+    syncRaf=requestAnimationFrame(function(){syncRaf=0;syncDomNav();});
+  },{passive:true});
   document.getElementById("zoomOut").addEventListener("click",function(){setZoom(zoom-.1);});
   document.getElementById("zoomIn").addEventListener("click",function(){setZoom(zoom+.1);});
   document.getElementById("zoomPct").addEventListener("click",function(){setZoom(1);});
@@ -500,11 +556,13 @@ footer a{color:var(--acc);text-decoration:none}
     var dy=e.deltaY;
     if(e.deltaMode===1)dy*=16;else if(e.deltaMode===2)dy*=100;
     if(dy===0)return;
+    if(e.shiftKey&&!e.ctrlKey&&!e.metaKey){e.preventDefault();graph.scrollLeft+=dy;return;}
     e.preventDefault();
     var rate=e.ctrlKey||e.metaKey?0.006:0.0012;
     var factor=Math.max(1/1.35,Math.min(1.35,Math.exp(-dy*rate)));
     setZoom(zoom*factor,e.clientX,e.clientY);
   },{passive:false});
+  buildDomNav();
   reflow();
   updateAll();
   var deep=decodeURIComponent(location.hash.slice(1));
