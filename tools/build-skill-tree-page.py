@@ -162,6 +162,7 @@ h1{font-size:30px;line-height:1.25;margin:0 0 6px;letter-spacing:-.4px}
 .graph{position:relative;overflow:auto;border:1px solid var(--line);border-radius:16px;background:#fbfcfe;min-height:540px;max-height:calc(100vh - 292px);cursor:grab;touch-action:none;overscroll-behavior:contain}
 .graph.dragging{cursor:grabbing;user-select:none}
 .canvas{position:relative;background-image:radial-gradient(#e7ebf3 1px,transparent 1px);background-size:18px 18px}
+.canvas.zooming{will-change:transform}
 .edges{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .edge{fill:none;stroke-width:1.35;opacity:.2}
 .edge.hot{opacity:.9;stroke-width:2.1}
@@ -191,7 +192,7 @@ h1{font-size:30px;line-height:1.25;margin:0 0 6px;letter-spacing:-.4px}
 .node.current .nbar{background:#28453a}
 .node.next{border-style:dashed;border-color:#9ab8a5;background:#f7fbf8;opacity:.82;z-index:4}
 .node.next .nk{opacity:.75}
-.node.focus-dim{opacity:.12;filter:grayscale(.7) blur(.2px)}
+.node.focus-dim{opacity:.12}
 .node.dim{opacity:.25}
 .node.hit{box-shadow:0 0 0 2px #ffd58a}
 .node.done{background:#fbfefc}
@@ -301,6 +302,7 @@ __NODES__
   try{var zraw=Number(localStorage.getItem(ZOOM_STORE));if(zraw>=ZMIN&&zraw<=ZMAX)zoom=zraw;}catch(e){}
   var canvas=graph.querySelector(".canvas"), svg=graph.querySelector(".edges");
   var domnav=document.getElementById("domnav");
+  var colX={}, domChips=[], activeDom=null;
   var q=document.getElementById("q"), panelNode=null, active=null;
   var lastDragEnd=0;
   var barFill=document.getElementById("barFill"), barText=document.getElementById("barText");
@@ -360,6 +362,7 @@ __NODES__
     var ds=DATA.domains.slice().sort(function(a,b){return (a.order||0)-(b.order||0);});
     ds.forEach(function(d){
       var isFolded=folded.has(d.id),col=graph.querySelector('[data-col="'+d.id+'"]');
+      colX[d.id]=x;
       if(col){col.style.left=x+"px";col.classList.toggle("folded",isFolded);var f=col.querySelector(".cfold");if(f)f.textContent=isFolded?"+":"−";}
       groupOf(d.id).forEach(function(n,i){
         var el=elOf(n.id);if(!el)return;
@@ -377,13 +380,19 @@ __NODES__
     drawEdges();
     syncDomNav();
   }
+  var zoomSaveTimer=0, zoomClassTimer=0;
   function applyZoom(){
     if(!CW||!CH)return;
     zoomStage.style.width=(CW*zoom)+"px";
     zoomStage.style.height=(CH*zoom)+"px";
     canvas.style.transform="scale("+zoom+")";
     zoomPct.textContent=Math.round(zoom*100)+"%";
-    try{localStorage.setItem(ZOOM_STORE,String(zoom));}catch(e){}
+    canvas.classList.add("zooming");
+    if(zoomClassTimer)clearTimeout(zoomClassTimer);
+    zoomClassTimer=setTimeout(function(){zoomClassTimer=0;canvas.classList.remove("zooming");},220);
+    if(!zoomSaveTimer)zoomSaveTimer=setTimeout(function(){
+      zoomSaveTimer=0;try{localStorage.setItem(ZOOM_STORE,String(zoom));}catch(e){}
+    },180);
   }
   function setZoom(z,clientX,clientY){
     z=Math.max(ZMIN,Math.min(ZMAX,Math.round(z*1000)/1000));
@@ -420,26 +429,30 @@ __NODES__
       b.appendChild(num);b.appendChild(nm);b.appendChild(dp);
       b.addEventListener("click",function(){jumpToDomain(d.id);});
       domnav.appendChild(b);
+      domChips.push({el:b,id:d.id});
     });
   }
   function syncDomNav(){
-    if(!domnav||!domnav.children.length)return;
+    if(!domChips.length)return;
     var threshold=graph.scrollLeft/zoom+Math.min(graph.clientWidth/zoom*.35,220)+40;
     var best=null,bx=-1;
-    domnav.querySelectorAll(".domchip").forEach(function(b){
-      var h=graph.querySelector('.colhead[data-col="'+b.dataset.dom+'"]');if(!h)return;
-      var x=parseFloat(h.style.left)||0;
-      if(x<=threshold&&x>bx){bx=x;best=b.dataset.dom;}
-    });
-    if(!best){var f=domnav.querySelector(".domchip");if(f)best=f.dataset.dom;}
-    domnav.querySelectorAll(".domchip").forEach(function(b){b.classList.toggle("on",b.dataset.dom===best);});
+    for(var i=0;i<domChips.length;i++){
+      var id=domChips[i].id,x=colX[id]||0;
+      if(x<=threshold&&x>bx){bx=x;best=id;}
+    }
+    if(!best)best=domChips[0].id;
+    if(best===activeDom)return;
+    activeDom=best;
+    for(var j=0;j<domChips.length;j++)domChips[j].el.classList.toggle("on",domChips[j].id===best);
   }
   function jumpToDomain(id){
     if(folded.has(id)){folded.delete(id);saveFold();reflow();}
-    var h=graph.querySelector('.colhead[data-col="'+id+'"]');
-    var x=h?(parseFloat(h.style.left)||0):0;
-    graph.scrollTo({left:Math.max(0,x*zoom-20),top:0,behavior:"smooth"});
-    domnav.querySelectorAll(".domchip").forEach(function(b){b.classList.toggle("on",b.dataset.dom===id);});
+    var x=colX[id]||0;
+    graph.scrollLeft=Math.max(0,x*zoom-20);graph.scrollTop=0;
+    if(activeDom!==id){
+      activeDom=id;
+      for(var i=0;i<domChips.length;i++)domChips[i].el.classList.toggle("on",domChips[i].id===id);
+    }
   }
 
   function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c];});}
@@ -611,7 +624,27 @@ __NODES__
     done.clear(); save(); updateAll(); close();
   });
   // 任意位置按住拖动平移（节点/列标题上按住超过 6px 也算拖动，松手不误触点击）；双指捏合缩放
-  var drag=null, pts=new Map(), pinch=null;
+  // 指针事件按帧合并：高回报率鼠标(500/1000Hz)不会每来一个事件就写一次 scrollLeft
+  var drag=null, pts=new Map(), pinch=null, moveRaf=0;
+  function flushMove(){
+    moveRaf=0;
+    if(pinch&&pts.size>=2){
+      var a=Array.from(pts.values());
+      var d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);
+      if(d<=1)return;
+      var z=Math.max(ZMIN,Math.min(ZMAX,pinch.z0*d/pinch.d0));
+      zoom=z;applyZoom();
+      var midx=(a[0].x+a[1].x)/2,midy=(a[0].y+a[1].y)/2;
+      var gr=graph.getBoundingClientRect();
+      graph.scrollLeft=pinch.wx*zoom-(midx-gr.left);
+      graph.scrollTop=pinch.wy*zoom-(midy-gr.top);
+      return;
+    }
+    if(drag&&drag.moved){
+      graph.scrollLeft=drag.sl-drag.dx;
+      graph.scrollTop=drag.st-drag.dy;
+    }
+  }
   graph.addEventListener("pointerdown",function(e){
     if(e.pointerType==="mouse"&&e.button!==0)return;
     pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
@@ -629,20 +662,13 @@ __NODES__
       return;
     }
     if(pinch)return;
-    drag={id:e.pointerId,x:e.clientX,y:e.clientY,sl:graph.scrollLeft,st:graph.scrollTop,moved:false};
+    drag={id:e.pointerId,x:e.clientX,y:e.clientY,sl:graph.scrollLeft,st:graph.scrollTop,dx:0,dy:0,moved:false};
   },true);
   graph.addEventListener("pointermove",function(e){
     if(pts.has(e.pointerId))pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
     if(pinch&&pts.size>=2){
       e.preventDefault();
-      var a=Array.from(pts.values());
-      var d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);
-      var z=Math.max(ZMIN,Math.min(ZMAX,pinch.z0*d/pinch.d0));
-      zoom=z;applyZoom();
-      var midx=(a[0].x+a[1].x)/2,midy=(a[0].y+a[1].y)/2;
-      var gr=graph.getBoundingClientRect();
-      graph.scrollLeft=pinch.wx*zoom-(midx-gr.left);
-      graph.scrollTop=pinch.wy*zoom-(midy-gr.top);
+      if(!moveRaf)moveRaf=requestAnimationFrame(flushMove);
       return;
     }
     if(!drag||e.pointerId!==drag.id)return;
@@ -651,16 +677,25 @@ __NODES__
       drag.moved=true;graph.classList.add("dragging");
       try{graph.setPointerCapture(e.pointerId);}catch(err){}
     }
-    if(drag.moved){graph.scrollLeft=drag.sl-dx;graph.scrollTop=drag.st-dy;e.preventDefault();}
+    if(drag.moved){
+      drag.dx=dx;drag.dy=dy;e.preventDefault();
+      if(!moveRaf)moveRaf=requestAnimationFrame(flushMove);
+    }
   });
   function up(e){
     if(e&&e.pointerId!=null)pts.delete(e.pointerId);
     if(drag&&(!e||e.pointerId===drag.id)){
-      if(drag.moved)lastDragEnd=Date.now();
+      if(drag.moved){
+        if(moveRaf){cancelAnimationFrame(moveRaf);moveRaf=0;}
+        graph.scrollLeft=drag.sl-drag.dx;graph.scrollTop=drag.st-drag.dy;
+        lastDragEnd=Date.now();
+      }
       drag=null;
     }
-    if(pts.size<2){pinch=null;if(!drag)graph.classList.remove("dragging");}
-    else if(pinch)graph.classList.remove("dragging");
+    if(pts.size<2){
+      if(pinch){pinch=null;if(moveRaf){cancelAnimationFrame(moveRaf);moveRaf=0;}}
+      if(!drag)graph.classList.remove("dragging");
+    } else if(pinch)graph.classList.remove("dragging");
   }
   graph.addEventListener("pointerup",up);graph.addEventListener("pointercancel",up);
   graph.addEventListener("dblclick",function(e){
@@ -676,6 +711,14 @@ __NODES__
   document.getElementById("zoomIn").addEventListener("click",function(){setZoom(zoom+.1);});
   document.getElementById("zoomPct").addEventListener("click",function(){setZoom(1);});
   document.getElementById("zoomFit").addEventListener("click",fitView);
+  // 滚轮缩放也按帧合并：一轮滚轮/触控板手势最多一帧触发一次布局与重绘
+  var wheelAcc=null, wheelRaf=0;
+  function flushWheel(){
+    wheelRaf=0;if(!wheelAcc)return;
+    var p=wheelAcc;wheelAcc=null;
+    var f=Math.max(.6,Math.min(1.6,p.factor));
+    setZoom(zoom*f,p.x,p.y);
+  }
   graph.addEventListener("wheel",function(e){
     var dy=e.deltaY;
     if(e.deltaMode===1)dy*=16;else if(e.deltaMode===2)dy*=100;
@@ -684,7 +727,9 @@ __NODES__
     e.preventDefault();
     var rate=e.ctrlKey||e.metaKey?0.006:0.0012;
     var factor=Math.max(1/1.35,Math.min(1.35,Math.exp(-dy*rate)));
-    setZoom(zoom*factor,e.clientX,e.clientY);
+    if(!wheelAcc)wheelAcc={factor:1,x:e.clientX,y:e.clientY};
+    wheelAcc.factor*=factor;wheelAcc.x=e.clientX;wheelAcc.y=e.clientY;
+    if(!wheelRaf)wheelRaf=requestAnimationFrame(flushWheel);
   },{passive:false});
   buildDomNav();
   reflow();
