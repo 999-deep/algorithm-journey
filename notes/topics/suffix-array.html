@@ -1,69 +1,94 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>后缀数组 · 蓝桥技能树补充讲义</title>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>后缀数组：把所有后缀按字典序排好 · 蓝桥技能树补充讲义</title>
 <link rel="stylesheet" href="../../assets/topic.css">
 </head><body><div class="w">
 <header class="masthead"><div class="masthead-inner">
 <a class="brand" href="../../技能树.html"><span class="brand-mark">C++</span>算法通关之路</a>
-<nav class="nav"><a href="../../技能树.html">技能树</a><a href="../../路线.html">学习路线</a><a href="../../题库.html">题库</a></nav>
+<nav class="nav"><a href="../../技能树.html">技能树</a><a href="../../考试范围.html">考试范围</a><a href="../../路线.html">学习路线</a><a href="../../题库.html">题库</a></nav>
 </div></header>
-<section class="hero"><p class="eyebrow">补充专题 · 无对应课程集数</p><h1>后缀数组</h1><p>把所有后缀按字典序排好，再用 height 数组把“子串问题”变成“相邻后缀的 LCP”。</p></section>
+<section class="hero"><p class="eyebrow">补充专题 · 无对应课程集数</p>
+<h1>后缀数组：把所有后缀按字典序排好</h1><p>后缀数组 sa[i] 表示第 i 小的后缀起点，配合 LCP 数组，可以 O(1) 查询任意两后缀的最长公共前缀，解决重复子串、不同子串数、子串比较等问题。</p></section>
 <article>
-<h2>一句话本质</h2>
-<p>后缀数组 <code>sa[i]</code> 表示“排名第 i 的后缀从哪个位置开始”；<code>rank[i]</code> 表示“从 i 开始的后缀排第几”。它们是反函数。配合 <code>height[i]=LCP(sa[i],sa[i-1])</code>，可以处理重复子串、不同子串数、最长公共子串等问题。</p>
-
-<h2>一、倍增排序</h2>
-<p>先按首字符排序；再假设已经知道长度为 <code>k</code> 的排名，用“前一半排名 + 后一半排名”作为二元组，排序得到长度 <code>2k</code> 的排名。重复直到排名互不相同。用基数排序可以做到 O(n log n)。</p>
-<pre><code>// s 为 0-indexed，末尾补一个最小哨兵；n 为原串长度
-vector&lt;int&gt; buildSA(const string&amp; s) {
+<nav class="toc"><b>本篇目录</b><ol><li><a href="#s1">一、后缀数组在解决什么</a></li><li><a href="#s2">二、倍增法的思路</a></li><li><a href="#s3">三、手推一个短串</a></li><li><a href="#s4">四、LCP 的线性求法（Kasai）</a></li><li><a href="#s5">五、后缀数组常见应用</a></li></ol></nav>
+<section id="s1"><h2>一、后缀数组在解决什么</h2>
+<p>字符串 s 的后缀 s[i..n-1] 有 n 个。后缀数组 sa 把这 n 个后缀按字典序从小到大排列，sa[i] 是排名第 i 的后缀的起始位置（0-index）。</p><p>直接给每个后缀排序要 O(n² log n)（每个比较 O(n)），n 到 2×10^5 时不够。倍增法利用“第 k 轮已经排好长度 2^k 的前缀”，用两个长度 2^k 的排名拼出 2^(k+1) 的排名，O(n log n) 完成。</p><p>LCP 数组：lcp[i] 表示 sa[i] 和 sa[i-1] 的最长公共前缀长度；配合 height 数组的 RMQ，可以求任意两后缀的 LCP（它们排名之间的最小 lcp）。</p></section>
+<section id="s2"><h2>二、倍增法的思路</h2>
+<p>先只按每个后缀的第一个字符排序，得到长度 1 的排名 rank。</p><p>假设已经知道长度 k 的排名，那么长度 2k 的字符串可以拆成“从 i 开始长度 k 的前半”和“从 i+k 开始长度 k 的后半”，用二元组 (rank[i], rank[i+k]) 排序就能得到长度 2k 的排名；i+k 越界时第二项视为 -1（比任何字符都小）。</p><p>每轮按第二关键字排序（把 i+k 越界的先放、再按上一轮 sa 顺序错位），再按第一关键字计数排序，复杂度 O(n) 每轮，总 O(n log n)。</p>
+<pre><code>// 后缀数组（0-index），s 为字符串
+vector&lt;int&gt; build_sa(const string&amp; s) {
     int n = s.size();
-    vector&lt;int&gt; sa(n), rk(n), tmp(n), cnt(max(256, n) + 1);
-    for (int i = 0; i &lt; n; i++) { sa[i] = i; rk[i] = (unsigned char)s[i]; }
+    vector&lt;int&gt; sa(n), x(n), y(n), c(max(256, n));
+    int m = 256;
+    for (int i = 0; i &lt; n; i++) c[x[i] = (unsigned char)s[i]]++;
+    for (int i = 1; i &lt; m; i++) c[i] += c[i-1];
+    for (int i = n - 1; i &gt;= 0; i--) sa[--c[x[i]]] = i;
+
     for (int k = 1; k &lt; n; k &lt;&lt;= 1) {
-        auto cmp = [&amp](int a, int b) {
-            if (rk[a] != rk[b]) return rk[a] &lt; rk[b];
-            int ra = a + k &lt; n ? rk[a + k] : -1;
-            int rb = b + k &lt; n ? rk[b + k] : -1;
-            return ra &lt; rb;
-        };
-        sort(sa.begin(), sa.end(), cmp);
-        tmp[sa[0]] = 0;
-        for (int i = 1; i &lt; n; i++)
-            tmp[sa[i]] = tmp[sa[i - 1]] + (cmp(sa[i - 1], sa[i]) ? 1 : 0);
-        rk = tmp;
-        if (rk[sa[n - 1]] == n - 1) break;
-    }
-    return sa; // 这是 O(n log^2 n) 的写法，先保证正确
-}</code></pre>
+        int p = 0;
+        for (int i = n - k; i &lt; n; i++) y[p++] = i;
+        for (int i = 0; i &lt; n; i++)
+            if (sa[i] &gt;= k) y[p++] = sa[i] - k;
 
-<h2>二、height 数组</h2>
-<p>令 <code>rank[sa[i]]=i</code>，按 <code>i=0..n-1</code> 求 <code>height[rank[i]]</code>。利用性质：<code>height[rank[i]] &gt;= height[rank[i-1]] - 1</code>，总复杂度 O(n)。</p>
-<pre><code>vector&lt;int&gt; buildHeight(const string&amp; s, const vector&lt;int&gt;&amp; sa) {
+        fill(c.begin(), c.begin() + max(m, p), 0);
+        for (int i = 0; i &lt; n; i++) c[x[y[i]]]++;
+        for (int i = 1; i &lt; max(m, p); i++) c[i] += c[i-1];
+        for (int i = n - 1; i &gt;= 0; i--) sa[--c[x[y[i]]]] = y[i];
+
+        swap(x, y); // y 变成旧 rank
+        x[sa[0]] = 0; p = 1;
+        for (int i = 1; i &lt; n; i++) {
+            int a = sa[i-1], b = sa[i];
+            int a2 = a + k &lt; n ? y[a+k] : -1;
+            int b2 = b + k &lt; n ? y[b+k] : -1;
+            if (y[a] == y[b] &amp;&amp; a2 == b2) x[b] = p - 1;
+            else x[b] = p++;
+        }
+        m = p;
+        if (p &gt;= n) break;
+    }
+    return sa;
+}</code></pre></section>
+<section id="s3"><h2>三、手推一个短串</h2>
+<p>s = &quot;abab&quot;，后缀为：0:&quot;abab&quot;, 1:&quot;bab&quot;, 2:&quot;ab&quot;, 3:&quot;b&quot;。</p><p>按字典序：&quot;ab&quot;(2) &lt; &quot;abab&quot;(0) &lt; &quot;b&quot;(3) &lt; &quot;bab&quot;(1)，所以 sa = [2,0,3,1]。</p><p>相邻 LCP：lcp[0]=0（没有前一个）；lcp[1]=LCP(&quot;ab&quot;,&quot;abab&quot;)=2；lcp[2]=LCP(&quot;abab&quot;,&quot;b&quot;)=0；lcp[3]=LCP(&quot;b&quot;,&quot;bab&quot;)=1。所以 lcp = [0,2,0,1]。</p><p>以后比较任意两个后缀 s[i..],s[j..] 的字典序，不需要逐字符比：直接比较 rank[i] 与 rank[j] 即可；求 LCP 则是两个排名区间内 lcp 的最小值。</p></section>
+<section id="s4"><h2>四、LCP 的线性求法（Kasai）</h2>
+<p>利用性质：LCP(suffix(i), suffix(j)) 若为 h，那么 LCP(suffix(i+1), suffix(j+1)) ≥ h-1。于是按原串顺序求每个后缀和排名前一个的 LCP，h 每次最多加 1、减 1，总 O(n)。</p><p>rank[i] 是后缀 i 的排名；height 通常定义为 height[rank[i]] = LCP(sa[rank[i]], sa[rank[i]-1])，height[0]=0。</p>
+<pre><code>vector&lt;int&gt; build_lcp(const string&amp; s, const vector&lt;int&gt;&amp; sa) {
     int n = s.size();
-    vector&lt;int&gt; rank(n), h(n);
+    vector&lt;int&gt; rank(n), lcp(n, 0);
     for (int i = 0; i &lt; n; i++) rank[sa[i]] = i;
-    int k = 0;
+    int h = 0;
     for (int i = 0; i &lt; n; i++) {
-        if (rank[i] == 0) { k = 0; continue; }
+        if (rank[i] == 0) { h = 0; continue; }
         int j = sa[rank[i] - 1];
-        while (i + k &lt; n &amp;&amp; j + k &lt; n &amp;&amp; s[i + k] == s[j + k]) k++;
-        h[rank[i]] = k;
-        if (k) k--;
+        while (i + h &lt; n &amp;&amp; j + h &lt; n &amp;&amp; s[i + h] == s[j + h]) h++;
+        lcp[rank[i]] = h;
+        if (h &gt; 0) h--;
     }
-    return h;
-}</code></pre>
-
-<h2>三、常见用法</h2>
-<ul>
-<li><strong>不同子串数：</strong><code>n(n+1)/2 - sum(height)</code>。每个后缀贡献的新子串，要减去和前一名的公共前缀。</li>
-<li><strong>最长重复子串：</strong><code>max(height)</code>。</li>
-<li><strong>两个串的最长公共子串：</strong>拼成一个串，中间加不在字符集里的分隔符，求 height 时只统计来自不同串的相邻后缀。</li>
-<li><strong>循环同构：</strong>把串复制一遍接在后面，跑 SA 后取前 n 个后缀。</li>
-</ul>
-
-<div class="note warn"><strong>易错：</strong>末尾哨兵要唯一且最小；倍增时第二关键字为空要补 -1；height 的下标从 1 开始；不同子串数用 long long。</div>
-
-<div class="links"><a href="../../技能树.html">← 回技能树</a><a href="https://www.luogu.com.cn/problem/P3809" target="_blank" rel="noopener">配套题：P3809 后缀排序</a><a href="https://www.luogu.com.cn/problem/P4051" target="_blank" rel="noopener">P4051 字符加密</a></div>
-</article>
-<footer>这份讲义是技能树补充材料，不冒充左神原课；先把倍增 SA 写对，再学 O(n) 的 SA-IS。</footer>
+    return lcp;
+}</code></pre></section>
+<section id="s5"><h2>五、后缀数组常见应用</h2>
+<ul><li>子串比较：s[i..i+len) 与 s[j..j+len) 是否相等，可用哈希 O(1)，也可用后缀 LCP ≥ len 判断。</li><li>不同子串个数：总数 n(n+1)/2 减去所有相邻 LCP 之和（每个后缀新贡献 n-sa[i]-lcp[i] 个）。</li><li>最长重复子串：max(lcp[i])（至少出现两次的子串）。</li><li>可重叠/不可重叠重复子串、循环节、字典序第 k 小子串等可在 LCP 上二分或单调栈处理。</li><li>如果题目只问字符串相等/回文，哈希或 Manacher 更简单，不必硬上后缀数组。</li></ul></section>
+<h2 class="big">典型题拆解</h2><div class="problems">
+<div class="prob"><h3>例 1：后缀排序 <a class="src" href="https://www.luogu.com.cn/problem/P3809" target="_blank" rel="noopener">题目链接</a></h3>
+<p>模板题：给一个长度 ≤10^6 的字符串，输出后缀数组（按题意通常要求 1-index 排名）。</p>
+<p>建模：套 build_sa，注意字符集可能包含数字/字母，用 unsigned char 作为初始排名；若 n 很大，O(n log n) 常数要小，数组开全局。</p>
+<p>坑点：n=1 时直接返回 sa=[0]；输出位置从 1 开始；不要用 O(n²) 的 string 排序。</p>
+</div>
+<div class="prob"><h3>例 2：不同子串个数 <a class="src" href="https://www.luogu.com.cn/problem/P2408" target="_blank" rel="noopener">题目链接</a></h3>
+<p>题意：求长度不超过 10^5 的字符串里不同（非空）子串个数。</p>
+<p>公式：每个后缀 sa[i] 贡献 n - sa[i] - lcp[i] 个新子串（相对前一个后缀多出来的部分），求和即为答案。</p>
+<p>坑点：答案可能到 n(n+1)/2≈5×10^9，用 long long；lcp[0]=0；字符串可能包含空格时用 getline。</p>
+</div>
+</div>
+<h2>易错点清单（症状 → 原因 → 检查）</h2><ul class="pitfalls"><li>初始排名直接用 signed char 导致负数 → 用 unsigned char 或 s[i]-&#x27;a&#x27;+1。</li><li>倍增里 k 翻倍溢出/提前结束条件错 → 用 k &lt; n 且每轮 k &lt;&lt;= 1，p==n 时 break。</li><li>计数排序的桶范围用 n 还是 256 搞混 → 初始 m=256，之后 m=p，数组 c 开 max(256,n) 并每轮清够范围。</li><li>Kasai 中 rank 0 没处理 → 直接访问 sa[-1] → rank[i]==0 时 h=0 跳过。</li><li>不同子串个数忘用 long long → n=1e5 时答案约 5e9 溢出 int。</li></ul>
+<h2>自测题：先自己答，再展开答案</h2><div class="qa">
+<details><summary>1. sa[i] 存的是后缀本身还是起始下标？</summary><p>起始下标（位置），后缀本身是 s.substr(sa[i])。</p></details>
+<details><summary>2. 为什么倍增法每轮复杂度 O(n)？</summary><p>用计数排序按第一/第二关键字排，不需要比较字符串。</p></details>
+<details><summary>3. 两个后缀的 LCP 怎么用 lcp 数组求？</summary><p>若 rank[i]&lt;rank[j]，LCP = min(lcp[rank[i]+1..rank[j]])，可用 RMQ/线段树。</p></details>
+<details><summary>4. n 个字符的不同子串数公式？</summary><p>n(n+1)/2 - Σ lcp[i]（i 从 1 到 n-1，lcp[0]=0）。</p></details>
+</div>
+<div class="links"><a href="../../技能树.html">← 回技能树</a><a href="../../考试范围.html">看省赛/国赛/复试范围</a><a href="https://www.luogu.com.cn/problem/P3809" target="_blank" rel="noopener">洛谷 P3809 后缀排序</a><a href="https://www.luogu.com.cn/problem/P2408" target="_blank" rel="noopener">洛谷 P2408 不同子串个数</a></div>
+</article><footer>这是技能树补课讲义，不冒充左神原课；先读透推导与模板，再用节点里的题单验收。</footer>
 </div></body></html>

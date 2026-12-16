@@ -1,35 +1,115 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>高精度：按位存，按位算 · 蓝桥技能树补课讲义</title>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>高精度：用数组模拟竖式 · 蓝桥技能树补充讲义</title>
 <link rel="stylesheet" href="../../assets/topic.css">
 </head><body><div class="w">
 <header class="masthead"><div class="masthead-inner">
 <a class="brand" href="../../技能树.html"><span class="brand-mark">C++</span>算法通关之路</a>
 <nav class="nav"><a href="../../技能树.html">技能树</a><a href="../../考试范围.html">考试范围</a><a href="../../路线.html">学习路线</a><a href="../../题库.html">题库</a></nav>
 </div></header>
-<section class="hero"><p class="eyebrow">无对应课程 · 自学补课</p><h1>高精度：按位存，按位算</h1><p>当结果超过 64 位（约 9e18）时，C++ 内置整数会溢出，需要自己按位存十进制。</p></section>
+<section class="hero"><p class="eyebrow">无对应课程 · 自学补课</p>
+<h1>高精度：用数组模拟竖式</h1><p>C++ 的 long long 最多约 9×10^18，超过就存不下；高精度就是开数组按十进制位存储，手写加减乘除的竖式。</p></section>
 <article>
-<h2>什么时候会用到</h2><p>题目出现 1000 位整数、大数加减乘、阶乘、斐波那契大数，且不能用 Python/Java 大整数时。</p>
-<h2>手写步骤</h2><ol><li>用 vector&lt;int&gt; 或 string 低位在前存，方便进位。</li><li>加法从低位加到高位，carry 最后可能多一位；减法先比大小，再借位。</li><li>乘法双层循环 c[i+j] += a[i]*b[j]，最后统一进位。</li><li>输出前去掉前导零；结果为 0 时保留一个 0。</li></ol>
-<h2>模板 / 代码</h2><pre><code>string add(string a, string b) {
-    reverse(a.begin(), a.end());
-    reverse(b.begin(), b.end());
-    string c;
+<nav class="toc"><b>本篇目录</b><ol><li><a href="#s1">一、为什么需要高精度</a></li><li><a href="#s2">二、加法与减法就是竖式</a></li><li><a href="#s3">三、乘法：大数乘大数 / 大数乘小数</a></li><li><a href="#s4">四、手推 123×45</a></li><li><a href="#s5">五、除法与带格式小数（R 格式）</a></li></ol></nav>
+<section id="s1"><h2>一、为什么需要高精度</h2>
+<p>阶乘 30! 就已经超过 long long；题目里出现 100 位整数相加、大数乘小数、大数阶乘时，必须把每一位存进数组。</p><p>存储约定：用 vector&lt;int&gt; 倒序存，下标 0 是个位、1 是十位……这样加法和乘法时进位可以统一往高位走。用 string 读入后反转，遇到前导零要处理。</p>
+<pre><code>// 读入一个十进制大数，倒序存入 vector（a[0] 是个位）
+vector&lt;int&gt; readBig(const string&amp; s) {
+    vector&lt;int&gt; a;
+    for (int i = (int)s.size() - 1; i &gt;= 0; i--)
+        a.push_back(s[i] - &#x27;0&#x27;);
+    while (a.size() &gt; 1 &amp;&amp; a.back() == 0) a.pop_back(); // 去前导零
+    return a;
+}
+void printBig(const vector&lt;int&gt;&amp; a) {
+    for (int i = (int)a.size() - 1; i &gt;= 0; i--) cout &lt;&lt; a[i];
+    cout &lt;&lt; &#x27;\n&#x27;;
+}</code></pre></section>
+<section id="s2"><h2>二、加法与减法就是竖式</h2>
+<p>加法：从个位开始，每一位 = a[i] + b[i] + carry，留在本位的数字是 %10，进位是 /10。循环到两个数都读完且进位为 0。</p><p>减法（保证 a≥b）：每位 = a[i] - b[i] - borrow；如果小于 0 就 +10 并向高位借 1。最后去掉高位多余的 0。</p>
+<pre><code>vector&lt;int&gt; addBig(const vector&lt;int&gt;&amp; a, const vector&lt;int&gt;&amp; b) {
+    vector&lt;int&gt; c;
     int carry = 0;
     for (int i = 0; i &lt; (int)max(a.size(), b.size()) || carry; i++) {
-        int x = i &lt; (int)a.size() ? a[i] - &#x27;0&#x27; : 0;
-        int y = i &lt; (int)b.size() ? b[i] - &#x27;0&#x27; : 0;
-        int s = x + y + carry;
-        c.push_back(char(&#x27;0&#x27; + s % 10));
-        carry = s / 10;
+        int cur = carry;
+        if (i &lt; (int)a.size()) cur += a[i];
+        if (i &lt; (int)b.size()) cur += b[i];
+        c.push_back(cur % 10);
+        carry = cur / 10;
     }
-    reverse(c.begin(), c.end());
     return c;
-}</code></pre><div class="note">先理解每一行的作用，再默写；不要只复制。</div>
-<h2>拿一道题走一遍</h2><p>两个 1000 位十进制数相加：反转成低位在前，逐位加并保留 carry，最后反转输出。</p>
-<h2>学完到哪一步</h2><p>这页够做加减和基础乘法；节点里的 R 格式是“高精度 + 格式/小数”综合，先把整数部分写对，再处理小数位。A*B 如果超时，检查是否用了 O(n²) 的双层循环和进位。</p>
-<h2>易错点</h2><ul><li>前导零没去掉，或者结果为 0 时输出空串。</li><li>减法没先比较大小，出现负数借位。</li><li>乘法进位越界，数组没开够。</li></ul>
-<div class="links"><a href="../../技能树.html">← 回技能树</a><a href="../../考试范围.html">看省赛/国赛/复试范围</a><a href="https://www.luogu.com.cn/problem/P1601" target="_blank" rel="noopener">洛谷 P1601 A+B Problem（高精）</a></div>
-</article>
-<footer>这是技能树的“无课程节点”补课讲义，不冒充左神原课；先把步骤和模板写熟，再用节点里的题单验收。</footer>
+}
+vector&lt;int&gt; subBig(vector&lt;int&gt; a, vector&lt;int&gt; b) { // 保证 a &gt;= b
+    for (int i = 0; i &lt; (int)b.size() || 0; i++) {
+        // 这里用借位循环写完整，见下方说明
+    }
+    return a;
+}</code></pre>
+<div class="note">减法标准写法：对 i 从 0 到 a.size()-1，a[i] -= (i&lt;b.size()?b[i]:0)；若 a[i]&lt;0，则 a[i]+=10, a[i+1]--。最后 pop_back 去掉高位的 0。</div></section>
+<section id="s3"><h2>三、乘法：大数乘大数 / 大数乘小数</h2>
+<p>大数乘大数：结果第 i+j 位先累加 a[i]*b[j]，最后统一处理进位。因为 a[i]*b[j] 最多 81，乘 1000 位累加最大 81000，用 int 临时数组不会溢。</p><p>大数乘小数（常见于阶乘）：res[i] * x + carry，再逐位取模，carry 可能较大，用 long long。</p>
+<pre><code>vector&lt;int&gt; mulBig(const vector&lt;int&gt;&amp; a, const vector&lt;int&gt;&amp; b) {
+    vector&lt;int&gt; c(a.size() + b.size(), 0);
+    for (int i = 0; i &lt; (int)a.size(); i++)
+        for (int j = 0; j &lt; (int)b.size(); j++)
+            c[i + j] += a[i] * b[j];
+    int carry = 0;
+    for (int i = 0; i &lt; (int)c.size(); i++) {
+        int cur = c[i] + carry;
+        c[i] = cur % 10;
+        carry = cur / 10;
+    }
+    while (c.size() &gt; 1 &amp;&amp; c.back() == 0) c.pop_back();
+    return c;
+}
+
+vector&lt;int&gt; mulSmall(const vector&lt;int&gt;&amp; a, int x) {
+    vector&lt;int&gt; c;
+    long long carry = 0;
+    for (int i = 0; i &lt; (int)a.size() || carry; i++) {
+        long long cur = carry + (i &lt; (int)a.size() ? 1LL * a[i] * x : 0);
+        c.push_back(cur % 10);
+        carry = cur / 10;
+    }
+    while (c.size() &gt; 1 &amp;&amp; c.back() == 0) c.pop_back();
+    return c;
+}</code></pre></section>
+<section id="s4"><h2>四、手推 123×45</h2>
+<p>a=[3,2,1]（123），b=[5,4]（45）。c 长度 5：</p><p>i=0,j=0: c[0]+=15；i=0,j=1: c[1]+=12；i=1,j=0: c[1]+=10；i=1,j=1: c[2]+=8；i=2,j=0: c[2]+=5；i=2,j=1: c[3]+=4。</p><p>累加后 c=[15,22,13,4,0]。进位：c[0]=5 carry1；c[1]=23→3 carry2；c[2]=15→5 carry1；c[3]=5→5 carry0；结果倒序 5535。</p><p>对照 123×45=5535，正确。这个手推说明为什么可以先不管进位统一累加，最后再收进位。</p></section>
+<section id="s5"><h2>五、除法与带格式小数（R 格式）</h2>
+<p>大数除小数：从高位到低位试商，rem*10 + digit[i]，商位 = cur/x，余数 = cur%x。大数除大数比较复杂，蓝桥很少要求，了解即可。</p><p>R 格式题本质是：把一个浮点数乘以 2 的 n 次方，保留固定小数位。库函数 double 精度不够，可以自己用字符串/整数数组模拟乘法和小数移位；或者用大数乘 2^n，再把小数点位置挪对。处理小数时先确定小数位数，最后按题意四舍五入/补 0。</p>
+<pre><code>// 大数除以 int，返回商和余数
+vector&lt;int&gt; divSmall(const vector&lt;int&gt;&amp; a, int x, int&amp; rem) {
+    vector&lt;int&gt; q(a.size(), 0);
+    rem = 0;
+    for (int i = (int)a.size() - 1; i &gt;= 0; i--) {
+        int cur = rem * 10 + a[i];
+        q[i] = cur / x;
+        rem = cur % x;
+    }
+    while (q.size() &gt; 1 &amp;&amp; q.back() == 0) q.pop_back();
+    return q;
+}</code></pre></section>
+<h2 class="big">典型题拆解</h2><div class="problems">
+<div class="prob"><h3>例 1：A+B Problem（高精） <a class="src" href="https://www.luogu.com.cn/problem/P1601" target="_blank" rel="noopener">题目链接</a></h3>
+<p>题意：两个不超过 500 位的非负整数相加。</p>
+<p>建模：readBig 倒序读入，addBig 逐位加并进位，printBig 倒序输出。</p>
+<p>坑点：长度不同时短数高位补 0；最后 carry 可能让结果多一位；前导零输入要处理。</p>
+</div>
+<div class="prob"><h3>例 2：A*B Problem <a class="src" href="https://www.luogu.com.cn/problem/P1303" target="_blank" rel="noopener">题目链接</a></h3>
+<p>题意：两个不超过 2000 位的数相乘。</p>
+<p>建模：mulBig 双重循环累加 c[i+j]，再统一进位。复杂度 O(nm)，2000×2000=4×10^6，能过。</p>
+<p>坑点：c 要开到 a.size()+b.size()；累加数组用 int 即可（最大约 2000×81=162000）；最后去高位前导零，若结果为 0 要输出一个 0。</p>
+</div>
+</div>
+<h2>易错点清单（症状 → 原因 → 检查）</h2><ul class="pitfalls"><li>输出顺序反了 → 忘了数组是倒序存 → printBig 从 size-1 往 0 输出。</li><li>加法最后少一位 → 循环条件漏了 `|| carry` → 把 carry 写进 for 条件。</li><li>乘法结果多出一串 0 或长度不对 → 进位范围处理错/没去前导零 → 用 0、1、99×99 等边界测试。</li><li>乘法进位只处理一次不够 → c 长度是 a+b，必须从低位到高位完整扫一遍。</li><li>R 格式小数位四舍五入写错 → 没按小数位对齐，或负数/补零漏处理 → 把数字拆成整数部分和小数部分单独处理。</li></ul>
+<h2>自测题：先自己答，再展开答案</h2><div class="qa">
+<details><summary>1. 为什么高精度数字要用倒序数组存？</summary><p>个位放在下标 0，进位和借位可以向数组末尾（高位）自然追加，不用预先移动整个数组。</p></details>
+<details><summary>2. 两个 1000 位大数相乘，结果最多多少位？数组要开多大？</summary><p>最多 2000 位；数组开 2005 以上。</p></details>
+<details><summary>3. 加法循环为什么必须带 `|| carry`？</summary><p>最高位相加可能产生新进位，如果只按原长度循环会丢掉这一位。</p></details>
+<details><summary>4. 大数乘小数时 carry 为什么建议用 long long？</summary><p>cur = a[i]*x + carry，x 可能很大且 carry 累积较大，int 可能溢出。</p></details>
+</div>
+<div class="links"><a href="../../技能树.html">← 回技能树</a><a href="../../考试范围.html">看省赛/国赛/复试范围</a><a href="https://www.luogu.com.cn/problem/P1601" target="_blank" rel="noopener">洛谷 P1601 A+B Problem（高精）</a><a href="https://www.luogu.com.cn/problem/P1303" target="_blank" rel="noopener">洛谷 P1303 A*B Problem</a></div>
+</article><footer>这是技能树补课讲义，不冒充左神原课；先读透推导与模板，再用节点里的题单验收。</footer>
 </div></body></html>

@@ -1,30 +1,96 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>最小生成树：用并查集选边 · 蓝桥技能树补课讲义</title>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>最小生成树：Kruskal、Prim 与严格次小生成树 · 蓝桥技能树补充讲义</title>
 <link rel="stylesheet" href="../../assets/topic.css">
 </head><body><div class="w">
 <header class="masthead"><div class="masthead-inner">
 <a class="brand" href="../../技能树.html"><span class="brand-mark">C++</span>算法通关之路</a>
 <nav class="nav"><a href="../../技能树.html">技能树</a><a href="../../考试范围.html">考试范围</a><a href="../../路线.html">学习路线</a><a href="../../题库.html">题库</a></nav>
 </div></header>
-<section class="hero"><p class="eyebrow">无对应课程 · 自学补课</p><h1>最小生成树：用并查集选边</h1><p>最小生成树用 n-1 条边把所有点连起来且总权最小；核心是每次选不会成环的最小边。</p></section>
+<section class="hero"><p class="eyebrow">无对应课程 · 自学补课</p>
+<h1>最小生成树：Kruskal、Prim 与严格次小生成树</h1><p>最小生成树是用 n-1 条边把所有点连通且总边权最小。Kruskal 按边贪心+并查集；国赛变式“严格次小生成树”需要在求 MST 后用 LCA 替换一条非树边。</p></section>
 <article>
-<h2>什么时候会用到</h2><p>修路、铺网线、连通所有点且总代价最小；或者判断图能否连通。</p>
-<h2>手写步骤</h2><ol><li>Kruskal：边按权排序，用并查集判断两端是否已连通；选够 n-1 条就停。</li><li>Prim：从任一点开始，每次把连接已选集合的最小边加入；适合稠密图。</li><li>图不连通时只能得到最小生成森林，要按题意判断无解。</li><li>边权可能相同，排序后任选顺序不影响最小总权。</li></ol>
-<h2>模板 / 代码</h2><pre><code>sort(edges.begin(), edges.end());
+<nav class="toc"><b>本篇目录</b><ol><li><a href="#s1">一、什么是最小生成树</a></li><li><a href="#s2">二、Kruskal：按边从小到大试</a></li><li><a href="#s3">三、手推 Kruskal 样例</a></li><li><a href="#s4">四、Prim：从点扩张</a></li><li><a href="#s5">五、严格次小生成树</a></li><li><a href="#s6">六、省赛/国赛怎么选</a></li></ol></nav>
+<section id="s1"><h2>一、什么是最小生成树</h2>
+<p>生成树：保留 n-1 条边，使图仍然连通且无环。最小生成树（MST）：所有生成树里边权和最小的那棵。</p><p>常见题面：修路连接所有村庄费用最少、铺水管、网络布线。看到“把所有点连通、总代价最小、图无向带权”就想到 MST。</p><p>前提：图必须连通，否则不存在生成树；不连通时只能求最小生成森林。</p></section>
+<section id="s2"><h2>二、Kruskal：按边从小到大试</h2>
+<p>把所有边按权值从小到大排序，依次尝试每条边：如果它的两个端点在当前已经选的边里已经连通（会成环），就跳过；否则选它并合并两个集合。选够 n-1 条边就结束。</p><p>为什么成立（Kruskal 正确性直觉）：当前最小的、连接两个不同连通块的边，一定可以被某棵 MST 选中；否则把它和 MST 中那条跨越两个块的边替换，权值不会更大。</p><p>并查集维护“两个点在不在同一棵树”：find 找根，路径压缩；合并时把一棵树根接到另一棵。近 O(α(n))。</p>
+<pre><code>struct DSU {
+    vector&lt;int&gt; p;
+    DSU(int n = 0) { p.resize(n + 1); iota(p.begin(), p.end(), 0); }
+    int find(int x) { return p[x] == x ? x : p[x] = find(p[x]); }
+    bool unite(int a, int b) {
+        a = find(a); b = find(b);
+        if (a == b) return false;
+        p[a] = b;
+        return true;
+    }
+};
+
+struct Edge { int u, v, w; };
+vector&lt;Edge&gt; edges;
+sort(edges.begin(), edges.end(), [](const Edge&amp; a, const Edge&amp; b) {
+    return a.w &lt; b.w;
+});
 DSU dsu(n);
-long long ans = 0; int cnt = 0;
-for (auto [w, u, v] : edges) {
-    if (dsu.find(u) == dsu.find(v)) continue;
-    dsu.merge(u, v);
-    ans += w;
-    if (++cnt == n - 1) break;
+long long sum = 0; int used = 0;
+for (auto&amp; e : edges) {
+    if (dsu.unite(e.u, e.v)) {
+        sum += e.w;
+        if (++used == n - 1) break;
+    }
 }
-if (cnt &lt; n - 1) { /* 不连通 */ }</code></pre><div class="note">先理解每一行的作用，再默写；不要只复制。</div>
-<h2>拿一道题走一遍</h2><p>n 个村庄修路，给出 m 条候选边和费用，求连通所有村庄的最小费用；排序后从小到大选，并查集判环。</p>
-<h2>学完到哪一步</h2><p>这页只到 Kruskal/Prim 和连通性判断；节点里的“严格次小生成树”需要 LCA/倍增，属于进阶，不要学完本页就硬刚。先做模板和 Building Roads，再补次小生成树。</p>
-<h2>易错点</h2><ul><li>并查集忘记初始化，或路径压缩写错。</li><li>选够 n-1 条还继续选，或者没判断不连通。</li><li>无向边只建一次，导致图不完整。</li></ul>
-<div class="links"><a href="../../技能树.html">← 回技能树</a><a href="../../考试范围.html">看省赛/国赛/复试范围</a><a href="https://www.luogu.com.cn/problem/P3366" target="_blank" rel="noopener">洛谷 P3366 最小生成树</a></div>
-</article>
-<footer>这是技能树的“无课程节点”补课讲义，不冒充左神原课；先把步骤和模板写熟，再用节点里的题单验收。</footer>
+if (used &lt; n - 1) cout &lt;&lt; -1; else cout &lt;&lt; sum;</code></pre></section>
+<section id="s3"><h2>三、手推 Kruskal 样例</h2>
+<p>点 1..4，边：(1,2,1), (2,3,2), (1,3,4), (3,4,3), (2,4,5)。</p><p>排序后：1-2(1) 选，加入；2-3(2) 选，加入；3-4(3) 选，加入，已选 3 条边结束，总权 6。</p><p>跳过检查：1-3(4) 如果试过会成环；2-4(5) 也成环。MST 为 1-2-3-4，总权 6。</p><p>注意：MST 可能不唯一，但总边权和唯一或相同（当有相同权边时总和仍最小）。如果题目问方案数，需要额外处理等权边。</p></section>
+<section id="s4"><h2>四、Prim：从点扩张</h2>
+<p>Prim 维护已选点集 S，每次找一条一端在 S、一端不在 S 的最小边，把新点加入。朴素实现 O(n²)，适合稠密图；小根堆优化 O(m log n)，适合稀疏图。蓝桥大多用 Kruskal 就够；稠密图或边数特别多才优先 Prim。</p>
+<pre><code>// Prim 朴素版 O(n^2)，dist[i] 表示 i 到已选集合的最短边
+int dist[N]; bool used[N]; memset(dist, 0x3f, sizeof(dist));
+dist[1] = 0; long long ans = 0;
+for (int i = 1; i &lt;= n; i++) {
+    int u = 0;
+    for (int j = 1; j &lt;= n; j++)
+        if (!used[j] &amp;&amp; (!u || dist[j] &lt; dist[u])) u = j;
+    if (dist[u] == 0x3f3f3f3f) { /* 不连通 */ break; }
+    used[u] = true; ans += dist[u];
+    for (int v = 1; v &lt;= n; v++)
+        if (!used[v]) dist[v] = min(dist[v], g[u][v]);
+}</code></pre></section>
+<section id="s5"><h2>五、严格次小生成树</h2>
+<p>定义：边权和严格大于 MST 的最小生成树（不能等于 MST，所以有相同权值的替换不算）。</p><p>做法：先求一棵 MST 并标记树边。枚举每条非树边 (u,v,w)，把它加入树会形成一个环，环上路径 u→v 的边中必须删掉一条来恢复树。为了让总权最小，应删掉路径上权值小于 w 的最大边；但如果最大边恰好等于 w，替换后总权不变，不符合“严格次小”，这时要删第二大的边（且它 &lt; w）。</p><p>所以需要在树上查询 u-v 路径的最大边权和严格次大边权。用倍增 LCA 预处理：`mx1[k][u]` 表示从 u 向上跳 2^k 步路径上的最大值，`mx2[k][u]` 表示严格次大值；合并两段时，最大值取大者，次大值从两段的最大/次大里取严格小于全局最大值的最大者。</p><p>枚举所有非树边，ans = min(ans, mst + w - 可删边权)，其中可删边权按上一步选（&lt;w 的最大值，若有；若等于 w 则用 &lt;w 的次大值）。无解时题目可能输出 -1 或保证存在。</p>
+<pre><code>// mx1/mx2 合并（x 为一侧信息，y 为另一侧）
+void mergeVal(int a1, int a2, int b1, int b2, int &amp;r1, int &amp;r2) {
+    r1 = max(a1, b1);
+    r2 = max(a1 == r1 ? a2 : a1, b1 == r1 ? b2 : b1);
+}
+// 初始化：mx1[0][u] = 边权, mx2[0][u] = -INF；根节点为 0
+// 倍增：mx1[k][u] = max(mx1[k-1][u], mx1[k-1][mx1? 祖先])
+// 查询路径 u-v：先跳到 LCA，合并路径上的 (mx1,mx2)
+// 选非树边 (u,v,w)：取路径上严格小于 w 的最大边权 d，答案 = min(ans, mst + w - d)</code></pre>
+<div class="note">特别易错：合并次大值时，如果某一侧的最大值等于全局最大值，那一侧的次大值才有资格成为全局次大；否则那一侧的次大值被它的最大值压住，应该用那一侧的最大值去参与。</div></section>
+<section id="s6"><h2>六、省赛/国赛怎么选</h2>
+<ul><li>省赛：Kruskal 模板、判断连通、最小生成森林、简单 Prim；掌握排序+并查集即可。</li><li>国赛：严格次小生成树、MST 上倍增、最小瓶颈路（最小化路径最大边，MST 上路径最大值）、B 费用流等更进阶主题。</li><li>复杂度：Kruskal O(m log m)；倍增预处理 O(n log n)，每条非树边查询 O(log n)。n,m 到 2×10^5 可以过。</li></ul></section>
+<h2 class="big">典型题拆解</h2><div class="problems">
+<div class="prob"><h3>例 1：最小生成树 <a class="src" href="https://www.luogu.com.cn/problem/P3366" target="_blank" rel="noopener">题目链接</a></h3>
+<p>模板题：n 个点 m 条边，求 MST 边权和；不连通输出 orz（按题目要求）。</p>
+<p>建模：直接 Kruskal；注意重边、自环（自环 unite 返回 false 自动跳过），无向边只存一次即可。</p>
+<p>坑点：long long；边数 m 到 2×10^5；判断 used == n-1。</p>
+</div>
+<div class="prob"><h3>例 2：严格次小生成树 <a class="src" href="https://www.luogu.com.cn/problem/P4180" target="_blank" rel="noopener">题目链接</a></h3>
+<p>题意：求边权和严格大于 MST 的最小生成树，保证有解。</p>
+<p>步骤：Kruskal 求 MST 并标记树边 → 建树 → 倍增预处理路径最大/次大 → 枚举非树边替换。</p>
+<p>关键：非树边权 w 必须大于可替换边权，不能等于；答案要开 long long；若路径最大值 = w，则用次大值，若没有则这条边不能替换。</p>
+</div>
+</div>
+<h2>易错点清单（症状 → 原因 → 检查）</h2><ul class="pitfalls"><li>选了自环或重边导致成环 → 用并查集判断，不要只看边数。</li><li>只遍历了部分边就 break → 需要选够 n-1 条才 break，否则说明不连通。</li><li>次小生成树忘了严格大于 → 用最大边替换后总和等于 MST 时应改用次大边或跳过。</li><li>倍增合并次大值写成取两段次大的 max → 若一侧最大值等于全局最大，另一侧的次大值可能来自那一侧最大值，合并公式要分类。</li><li>g 数组没重置/INF 用 0x3f 但 int 加法溢出 → 用 long long 存权和，INF 留足够大。</li></ul>
+<h2>自测题：先自己答，再展开答案</h2><div class="qa">
+<details><summary>1. Kruskal 为什么不会选环？</summary><p>按权从小到大尝试，并查集发现两端已连通就跳过，保证选出的边始终是森林。</p></details>
+<details><summary>2. 为什么非树边加进去要删环上最大边？</summary><p>恢复树的 n-1 条边中必须删一条，删最大的边能让新生成树总权最小。</p></details>
+<details><summary>3. 严格次小生成树中，如果环上最大边恰好等于非树边权，怎么办？</summary><p>替换后总权不变，不满足“严格大于”，应改删严格小于 w 的次大边；若不存在则这条非树边不可用。</p></details>
+<details><summary>4. m=2×10^5，Kruskal 复杂度？</summary><p>O(m log m)（排序占主导），并查集近似常数。</p></details>
+</div>
+<div class="links"><a href="../../技能树.html">← 回技能树</a><a href="../../考试范围.html">看省赛/国赛/复试范围</a><a href="https://www.luogu.com.cn/problem/P3366" target="_blank" rel="noopener">洛谷 P3366 最小生成树</a><a href="https://www.luogu.com.cn/problem/P4180" target="_blank" rel="noopener">洛谷 P4180 严格次小生成树</a></div>
+</article><footer>这是技能树补课讲义，不冒充左神原课；先读透推导与模板，再用节点里的题单验收。</footer>
 </div></body></html>

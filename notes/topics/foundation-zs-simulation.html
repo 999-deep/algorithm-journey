@@ -1,29 +1,68 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>模拟与枚举：把时间线写清楚 · 蓝桥技能树补课讲义</title>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>模拟与枚举：把规则逐条写成状态变化 · 蓝桥技能树补充讲义</title>
 <link rel="stylesheet" href="../../assets/topic.css">
 </head><body><div class="w">
 <header class="masthead"><div class="masthead-inner">
 <a class="brand" href="../../技能树.html"><span class="brand-mark">C++</span>算法通关之路</a>
 <nav class="nav"><a href="../../技能树.html">技能树</a><a href="../../考试范围.html">考试范围</a><a href="../../路线.html">学习路线</a><a href="../../题库.html">题库</a></nav>
 </div></header>
-<section class="hero"><p class="eyebrow">无对应课程 · 自学补课</p><h1>模拟与枚举：把时间线写清楚</h1><p>模拟题不考巧解，考的是把题意拆成状态、操作和时间顺序，并且不漏边界。</p></section>
+<section class="hero"><p class="eyebrow">无对应课程 · 自学补课</p>
+<h1>模拟与枚举：把规则逐条写成状态变化</h1><p>模拟题不靠巧算法，靠的是把“现在有哪些状态、每一步按什么顺序改、什么时候结束”写清楚；枚举则是把所有可能逐个试过去。</p></section>
 <article>
-<h2>什么时候会用到</h2><p>题目描述了一个过程：机器人移动、排队、开关灯、日历、游戏规则，数据范围通常不大。</p>
-<h2>手写步骤</h2><ol><li>列出所有状态变量（位置、方向、分数、剩余次数），写清每步怎么变。</li><li>按题目时间线循环，先处理操作再判终止；复杂规则先写伪代码。</li><li>用最小样例手推一遍，和代码逐步对照。</li><li>把所有边界写进代码：越界、转向、重复访问、结束条件。</li></ol>
-<h2>模板 / 代码</h2><pre><code>int x = 0, y = 0;
-int dx[4] = {1, 0, -1, 0};
-int dy[4] = {0, 1, 0, -1};
-int dir = 0;
-for (char op : ops) {
-    if (op == &#x27;R&#x27;) dir = (dir + 1) % 4;
-    else if (op == &#x27;L&#x27;) dir = (dir + 3) % 4;
-    else { x += dx[dir]; y += dy[dir]; }
-}</code></pre><div class="note">先理解每一行的作用，再默写；不要只复制。</div>
-<h2>拿一道题走一遍</h2><p>机器人按 R/L/F 指令移动：状态是坐标和方向，操作只有转向和前进；先写状态表，再写循环。</p>
-<h2>学完到哪一步</h2><p>这页够写规则清晰的时间线模拟；节点里的“劲舞团”“产值调整”细节多，建议先写状态表再写代码，做完用样例和极端数据对拍。模拟题的压力通常来自漏规则，不是算法难度。</p>
-<h2>易错点</h2><ul><li>操作顺序反了：先判终止还是先执行，要按题意。</li><li>边界只判一边，或者方向数组和题意方向不一致。</li><li>循环终止条件漏等号，导致多走/少走一步。</li></ul>
-<div class="links"><a href="../../技能树.html">← 回技能树</a><a href="../../考试范围.html">看省赛/国赛/复试范围</a><a href="https://www.luogu.com.cn/problem/P1003" target="_blank" rel="noopener">洛谷 P1003 铺地毯</a></div>
-</article>
-<footer>这是技能树的“无课程节点”补课讲义，不冒充左神原课；先把步骤和模板写熟，再用节点里的题单验收。</footer>
+<nav class="toc"><b>本篇目录</b><ol><li><a href="#s1">一、模拟题难在哪</a></li><li><a href="#s2">二、先写“一步”的函数</a></li><li><a href="#s3">三、手推样例</a></li><li><a href="#s4">四、枚举：先想“枚举谁”</a></li><li><a href="#s5">五、模拟题检查清单</a></li></ol></nav>
+<section id="s1"><h2>一、模拟题难在哪</h2>
+<p>模拟题给你一套生活规则（排队、跳舞、发牌、调产值），让你输出若干轮后的结果。它通常不需要高级算法，但规则多、边界多，最容易出现“样例对、提交错”。</p><p>写模拟题的正确顺序：先把题目里的实体和状态列成表，再画一条时间线写清每一步的先后顺序，最后才写代码。不要边读边写。</p>
+<div class="tbl"><table><thead><tr><th>问题</th><th>要确定的答案</th></tr></thead><tbody><tr><td>有哪些对象？</td><td>人/格子/队列/数组；每个对象要记录哪些属性</td></tr><tr><td>每一步做什么？</td><td>先移动还是先计数？同时改还是轮流改？</td></tr><tr><td>什么时候停？</td><td>操作 T 次、直到队列空、直到没有变化</td></tr><tr><td>答案是什么？</td><td>最后状态、累计值、第几步停止</td></tr></tbody></table></div></section>
+<section id="s2"><h2>二、先写“一步”的函数</h2>
+<p>把一轮操作抽成函数 step()，主循环只写 `for (int t = 0; t &lt; T; t++) step();`。这样调试时可以只跑一步打印状态，和手推对照。</p><p>如果同一轮里多个对象互相影响（比如相邻交换、同时移动），必须先把这一轮的结果写入副本或临时数组，全部算完再统一覆盖；如果直接在原数组上改，会读到本轮已经改过的数据，顺序一错就全错。</p>
+<pre><code>// 例子：n 个人围成一圈，从 1 开始报数，报到 m 的人出圈，求出圈顺序
+queue&lt;int&gt; q;
+for (int i = 1; i &lt;= n; i++) q.push(i);
+vector&lt;int&gt; out;
+while (!q.empty()) {
+    for (int i = 1; i &lt; m; i++) { // 前 m-1 个人移到队尾
+        q.push(q.front());
+        q.pop();
+    }
+    out.push_back(q.front());     // 第 m 个人出圈
+    q.pop();
+}</code></pre></section>
+<section id="s3"><h2>三、手推样例</h2>
+<p>n=5, m=2。初始队列 [1,2,3,4,5]。</p><p>第 1 轮：1 移到队尾 → [2,3,4,5,1]，队首 2 出圈 → 剩 [3,4,5,1]。</p><p>第 2 轮：3 移到队尾 → [4,5,1,3]，4 出圈 → 剩 [5,1,3]。</p><p>第 3 轮：5 移到队尾 → [1,3,5]，1 出圈；第 4 轮：3 移 → [5,3]，5 出圈；最后 3 出圈。出圈顺序 2 4 1 5 3。</p><p>复杂度：每轮移动 m-1 次，共约 O(nm)；n,m 都到 10^5 时这样写会超时，需要用树状数组/线段树优化。省赛小数据直接模拟即可。</p></section>
+<section id="s4"><h2>四、枚举：先想“枚举谁”</h2>
+<p>枚举题核心不是写出 for 循环，而是选对枚举对象。常见枚举对象：答案值（猜答案再校验）、区间左端点、二元组 (i,j)、子集/排列。</p><p>如果数据范围很小（n≤20），可以直接枚举所有子集 2^n；如果 n≤5000，枚举 O(n²) 对；如果 n 很大，先看能不能只枚举一边、用数据结构查另一边。</p>
+<pre><code>// 枚举子集的一种写法：mask 的第 i 位表示是否选第 i 个物品
+int n;
+for (int mask = 0; mask &lt; (1 &lt;&lt; n); mask++) {
+    int sum = 0;
+    for (int i = 0; i &lt; n; i++)
+        if (mask &gt;&gt; i &amp; 1) sum += a[i];
+    // 用 sum 更新答案
+}</code></pre>
+<div class="note">n≤20 时子集枚举 2^n 次才可行；n=25 就超过 3×10^7，数大前先估复杂度。</div></section>
+<section id="s5"><h2>五、模拟题检查清单</h2>
+<ul><li>一轮内的更新是否同时发生？需要同时就开副本数组。</li><li>初始状态和题面完全一致吗？下标 0 还是 1 一直混用是最大坑。</li><li>终止条件：是在操作前判断还是操作后判断？多跑一轮或少跑一轮都会错。</li><li>数据范围是否会溢出？累计产值、分数用 long long。</li><li>把样例手推一遍，至少打印中间一轮和手推核对。</li></ul></section>
+<h2 class="big">典型题拆解</h2><div class="problems">
+<div class="prob"><h3>例 1：劲舞团（蓝桥省赛）</h3>
+<p>题型：给出一串连续打分，统计满足条件的最长连续段/总成功次数。看似复杂，本质是读入后按规则逐项累计。</p>
+<p>做法：把每条记录拆成明确字段，维护当前连续段长度 cur 和最优值 best；一旦断开就重置 cur。不要试图一次把整串公式化。</p>
+<p>坑点：连续段的定义是否包含首尾、空数据、全合法/全不合法；用 long long 存计数，输出格式按样例。</p>
+</div>
+<div class="prob"><h3>例 2：产值调整（蓝桥省赛）</h3>
+<p>题型：按轮次调整若干数值（如取平均、增减固定量、限额截断），问 T 轮后的结果。</p>
+<p>做法：把一轮调整写成一个完整函数；如果同一轮内每个数的新值依赖旧数组，必须用新数组 b 存中间结果再统一写回。</p>
+<p>复杂度：O(T·n)，先看 T 和 n 的范围；如果 T 很大，就找周期性或矩阵加速，而不是硬模拟。</p>
+</div>
+</div>
+<h2>易错点清单（症状 → 原因 → 检查）</h2><ul class="pitfalls"><li>同一轮互相影响却直接原地改 → 读到本轮新值 → 用临时数组/先算后写。</li><li>停止条件写错，多执行一轮 → 自己手推 T=1、T=2 对照。</li><li>队列/数组没有清空，多组数据串味 → 每组数据重新定义对象或 fill 清空。</li><li>细节规则漏看（如相等时算不算、是否四舍五入）→ 把题面每条规则编号，写完逐条打勾。</li><li>输出空格/换行与样例不一致 → 先按样例严格比对。</li></ul>
+<h2>自测题：先自己答，再展开答案</h2><div class="qa">
+<details><summary>1. 一轮操作中相邻格子互相影响，应该用原数组直接改吗？</summary><p>不能。应开临时数组先算整轮结果，再统一覆盖原数组。</p></details>
+<details><summary>2. n=10^5、m=10^5 的约瑟夫问题，直接队列模拟复杂度多少？</summary><p>约 O(nm)=10^10，会超时，需要树状数组等数据结构优化。</p></details>
+<details><summary>3. 枚举子集时为什么 n≤20 才常用？</summary><p>因为 2^n 增长极快，n=20 约 100 万，n=25 约 3300 万再加内层就超时。</p></details>
+<details><summary>4. 模拟题 WA 时最先查什么？</summary><p>查状态更新顺序、边界/终止条件、初始下标，再打印中间轮次和手推对拍。</p></details>
+</div>
+<div class="links"><a href="../../技能树.html">← 回技能树</a><a href="../../考试范围.html">看省赛/国赛/复试范围</a></div>
+</article><footer>这是技能树补课讲义，不冒充左神原课；先读透推导与模板，再用节点里的题单验收。</footer>
 </div></body></html>

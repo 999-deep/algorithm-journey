@@ -1,30 +1,111 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>图的存储与遍历：先存再走 · 蓝桥技能树补课讲义</title>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>图的存储与遍历：邻接表、BFS/DFS 与基环树 · 蓝桥技能树补充讲义</title>
 <link rel="stylesheet" href="../../assets/topic.css">
 </head><body><div class="w">
 <header class="masthead"><div class="masthead-inner">
 <a class="brand" href="../../技能树.html"><span class="brand-mark">C++</span>算法通关之路</a>
 <nav class="nav"><a href="../../技能树.html">技能树</a><a href="../../考试范围.html">考试范围</a><a href="../../路线.html">学习路线</a><a href="../../题库.html">题库</a></nav>
 </div></header>
-<section class="hero"><p class="eyebrow">无对应课程 · 自学补课</p><h1>图的存储与遍历：先存再走</h1><p>图由点和边组成；先决定怎么存，再决定怎么走。</p></section>
+<section class="hero"><p class="eyebrow">无对应课程 · 自学补课</p>
+<h1>图的存储与遍历：邻接表、BFS/DFS 与基环树</h1><p>图把“对象”变成点、把“关系”变成边。会存图（邻接表）、会搜图（DFS/BFS）、会数连通块，就覆盖了省赛图论的基础题；再加一个基环树拆环，就能处理国赛常见变式。</p></section>
 <article>
-<h2>什么时候会用到</h2><p>出现“城市/车站/关系/网络”，需要从一点出发找连通块、路径、层数或依赖关系时。</p>
-<h2>手写步骤</h2><ol><li>稀疏图用邻接表 vector&lt;vector&lt;int&gt;&gt; g(n+1)；带权边存 {to,w}。</li><li>DFS 用递归/栈，BFS 用队列；访问标记在入队/进入时打，避免重复。</li><li>无向边建两次，有向边一次；1-index 还是 0-index 全文统一。</li><li>图不连通时，外层再套一个 for 遍历所有未访问点。</li></ol>
-<h2>模板 / 代码</h2><pre><code>vector&lt;vector&lt;int&gt;&gt; g(n + 1);
-vector&lt;int&gt; vis(n + 1);
+<nav class="toc"><b>本篇目录</b><ol><li><a href="#s1">一、先知道图怎么存</a></li><li><a href="#s2">二、DFS 与 BFS：同一张图的两种走法</a></li><li><a href="#s3">三、手推 BFS 层次</a></li><li><a href="#s4">四、网格图与方向数组</a></li><li><a href="#s5">五、基环树：每个点恰好一条出边</a></li></ol></nav>
+<section id="s1"><h2>一、先知道图怎么存</h2>
+<p>图的三种存法：</p><p>邻接矩阵：`g[u][v]` 表示 u 到 v 有没有边/边权，查询 O(1)，适合 n≤500 的稠密图或 Floyd。</p><p>邻接表：`vector&lt;int&gt; g[N]`，每条边只存一次，遍历所有邻居很快，适合 n,m 到 2×10^5 的稀疏图。</p><p>边集数组：`struct Edge{int u,v,w;}` 存所有边，适合 Kruskal 这类按边处理的算法。</p><p>无向图一条边要存两次：g[u].push_back(v); g[v].push_back(u); 有重边/自环时按题意处理。</p>
+<pre><code>const int N = 100005;
+vector&lt;int&gt; g[N];
+int n, m;
+cin &gt;&gt; n &gt;&gt; m;
+for (int i = 0; i &lt; m; i++) {
+    int u, v; cin &gt;&gt; u &gt;&gt; v;
+    g[u].push_back(v);
+    g[v].push_back(u); // 无向图；有向图删掉这一行
+}</code></pre></section>
+<section id="s2"><h2>二、DFS 与 BFS：同一张图的两种走法</h2>
+<p>DFS 像走迷宫：选一条路一直走到底，走不动再回头；用递归或栈实现。适合求连通块、判断能否到达、拓扑/环检测（配合状态数组）。</p><p>BFS 像水波扩散：从起点开始一层层向外扩；用队列实现，第一次到达某点时的层数就是从起点的最短步数（只适用于边权都为 1 的图）。</p><p>两者都必须标记访问 vis，否则会在环上来回死循环。</p>
+<pre><code>// BFS 求 1 号点到所有点的最短边数
+int dist[N]; // 初始化为 -1
 queue&lt;int&gt; q;
-q.push(1); vis[1] = 1;
+dist[1] = 0; q.push(1);
 while (!q.empty()) {
     int u = q.front(); q.pop();
     for (int v : g[u]) {
-        if (!vis[v]) { vis[v] = 1; q.push(v); }
+        if (dist[v] != -1) continue;
+        dist[v] = dist[u] + 1;
+        q.push(v);
     }
-}</code></pre><div class="note">先理解每一行的作用，再默写；不要只复制。</div>
-<h2>拿一道题走一遍</h2><p>给一张无向图，求 1 号点能到达多少个点：从 1 开始 BFS，访问标记在入队时打，最后数 vis=1 的个数。</p>
-<h2>学完到哪一步</h2><p>这页够做邻接表、DFS/BFS、连通块和网格遍历；节点里的 Trick or Treat 是基环树/函数图，单靠 BFS 不够，先做信息传递和扫地机器人，再补基环树。</p>
-<h2>易错点</h2><ul><li>重边/自环导致重复计数；必要时去重。</li><li>图不连通只从一个点开始，漏掉其他连通块。</li><li>递归 DFS 深度大爆栈，改 BFS/迭代。</li></ul>
-<div class="links"><a href="../../技能树.html">← 回技能树</a><a href="../../考试范围.html">看省赛/国赛/复试范围</a><a href="https://www.luogu.com.cn/problem/P5318" target="_blank" rel="noopener">洛谷 P5318 查找文献</a></div>
-</article>
-<footer>这是技能树的“无课程节点”补课讲义，不冒充左神原课；先把步骤和模板写熟，再用节点里的题单验收。</footer>
+}
+
+// DFS 求连通块大小
+bool vis[N];
+function&lt;void(int)&gt; dfs = [&amp;](int u) {
+    vis[u] = true; cnt++;
+    for (int v : g[u]) if (!vis[v]) dfs(v);
+};</code></pre></section>
+<section id="s3"><h2>三、手推 BFS 层次</h2>
+<p>图：1-2, 1-3, 2-4, 3-4, 4-5。从 1 开始：dist[1]=0，队列 [1]。</p><p>弹出 1：邻居 2、3 未访问 → dist[2]=dist[3]=1，队列 [2,3]。</p><p>弹出 2：邻居 1 已访问，4 未访问 → dist[4]=2，队列 [3,4]。</p><p>弹出 3：邻居 1 已访问，4 已访问；弹出 4：邻居 2、3 已访问，5 未访问 → dist[5]=3。</p><p>所以 1 到 5 的最短边数是 3（1-2-4-5 或 1-3-4-5）。注意 dist 初始化为 -1 既表示未访问也区分了起点 0。</p></section>
+<section id="s4"><h2>四、网格图与方向数组</h2>
+<p>很多蓝桥题把图藏在 n×m 网格里，每个格子是和上下左右相邻。不用显式建图，直接在 BFS/DFS 里用 dx、dy 尝试四个方向；越界或障碍就跳过。起点可能有多个，求最短路径从起点入队即可。</p>
+<pre><code>int n, m, sx, sy;
+char grid[1005][1005];
+int dist[1005][1005];
+const int dx[4] = {-1, 1, 0, 0};
+const int dy[4] = {0, 0, -1, 1};
+
+queue&lt;pair&lt;int,int&gt;&gt; q;
+memset(dist, -1, sizeof(dist));
+dist[sx][sy] = 0; q.push({sx, sy});
+while (!q.empty()) {
+    auto [x, y] = q.front(); q.pop();
+    for (int d = 0; d &lt; 4; d++) {
+        int nx = x + dx[d], ny = y + dy[d];
+        if (nx &lt; 1 || nx &gt; n || ny &lt; 1 || ny &gt; m) continue;
+        if (grid[nx][ny] == &#x27;#&#x27; || dist[nx][ny] != -1) continue;
+        dist[nx][ny] = dist[x][y] + 1;
+        q.push({nx, ny});
+    }
+}</code></pre></section>
+<section id="s5"><h2>五、基环树：每个点恰好一条出边</h2>
+<p>有一种国赛/蓝桥常见图：n 个点，每个点 i 有一条指向 p[i] 的边（可能指向自己）。它的每个连通块恰好有一个环，环上挂着一些树，叫基环树（或函数图）。典型题：信息传递、Trick or Treat。</p><p>处理套路：先拓扑剥叶子。统计每个点的入度，把所有入度为 0 的点入队，逐个删掉并减少其指向点的入度；最后还留在环上的点（入度&gt;0）就是环。</p><p>剥完环后，环的长度容易数；要算树部分到环的距离/贡献，就在剥叶子时从叶子向父节点做 DP/累加。</p>
+<pre><code>int p[N], indeg[N];
+queue&lt;int&gt; q;
+for (int i = 1; i &lt;= n; i++) {
+    cin &gt;&gt; p[i];
+    indeg[p[i]]++;
+}
+for (int i = 1; i &lt;= n; i++) if (indeg[i] == 0) q.push(i);
+while (!q.empty()) {
+    int u = q.front(); q.pop();
+    int v = p[u];
+    if (--indeg[v] == 0) q.push(v); // 叶子剥掉后父节点也可能变成叶子
+}
+// 结束后 indeg[i] &gt; 0 的点在环上</code></pre></section>
+<h2 class="big">典型题拆解</h2><div class="problems">
+<div class="prob"><h3>例 1：查找文献 <a class="src" href="https://www.luogu.com.cn/problem/P5318" target="_blank" rel="noopener">题目链接</a></h3>
+<p>题意：有向图，从 1 开始 DFS 和 BFS，要求按终点编号从小到大访问。</p>
+<p>建模：邻接表读入后，对每个 vector 排序；DFS 先递归访问，BFS 用队列。</p>
+<p>坑点：每个点只访问一次；若图不连通只从 1 开始；排序后才能保证访问顺序。</p>
+</div>
+<div class="prob"><h3>例 2：海战 <a class="src" href="https://www.luogu.com.cn/problem/P1331" target="_blank" rel="noopener">题目链接</a></h3>
+<p>题意：网格里用船占格，船是矩形且不会接触，判断形状是否合法。</p>
+<p>建模：DFS/BFS 找连通块，统计连通块内点数 cnt，同时记录最小/最大行列得到外接矩形面积 S；矩形合法 ⇔ S == cnt。</p>
+<p>坑点：船之间不能相邻（包括斜角），读入后标记已访问；矩形面积用 (maxx-minx+1)*(maxy-miny+1)。</p>
+</div>
+<div class="prob"><h3>例 3：信息传递 <a class="src" href="https://www.luogu.com.cn/problem/P2661" target="_blank" rel="noopener">题目链接</a></h3>
+<p>题意：每个人把信息传给一个人，求最少经过多少轮信息回到自己，就是求图上最小环长度。</p>
+<p>建模：这是每个点出度为 1 的函数图，用上面的入度剥叶法；剥完后每个环长度可以遍历环统计，取最小。</p>
+<p>也可以 DFS 染色记录访问栈深度直接找环。注意 n 到 2×10^5，递归可能爆栈，用迭代或剥叶法更稳。</p>
+</div>
+</div>
+<h2>易错点清单（症状 → 原因 → 检查）</h2><ul class="pitfalls"><li>DFS 死循环 → 忘记 vis 标记或标记位置错 → 进入函数第一行就标记。</li><li>无向边只存了一条 → 结果不对 → 检查题意是有向还是无向，无向图正反各加一次。</li><li>BFS 求最短路却没初始化为 -1 → 已访问判断失效 → 用 -1 初始化并先设起点 0。</li><li>网格下标越界 → 边界判断写成 `nx&lt;1||nx&gt;n` 漏掉 ny → 四个方向都检查。</li><li>基环树题只在环上算，漏掉挂着的树 → 用剥叶法时先处理叶子到父节点的贡献。</li></ul>
+<h2>自测题：先自己答，再展开答案</h2><div class="qa">
+<details><summary>1. n=2×10^5、m=2×10^5 的稀疏图，用邻接矩阵还是邻接表？</summary><p>邻接表，邻接矩阵要开 4×10^10 个格子存不下；Floyd/稠密图才用矩阵。</p></details>
+<details><summary>2. BFS 第一次访问某点时为什么距离就是最短？</summary><p>BFS 按层扩展，所有距离为 d 的点都先于距离 d+1 的点入队，第一次到达一定是最少边数。</p></details>
+<details><summary>3. 函数图每个点出度为 1，为什么每个连通块恰好一个环？</summary><p>点数和边数相等，连通的 n 点 n 边图恰好有一个环。</p></details>
+<details><summary>4. 剥叶法结束后哪些点在环上？</summary><p>入度仍然大于 0 的点；所有树上的点都被剥掉并让父节点入度减少。</p></details>
+</div>
+<div class="links"><a href="../../技能树.html">← 回技能树</a><a href="../../考试范围.html">看省赛/国赛/复试范围</a><a href="https://www.luogu.com.cn/problem/P5318" target="_blank" rel="noopener">洛谷 P5318 查找文献</a><a href="https://www.luogu.com.cn/problem/P1331" target="_blank" rel="noopener">洛谷 P1331 海战</a><a href="https://www.luogu.com.cn/problem/P2661" target="_blank" rel="noopener">洛谷 P2661 信息传递</a></div>
+</article><footer>这是技能树补课讲义，不冒充左神原课；先读透推导与模板，再用节点里的题单验收。</footer>
 </div></body></html>

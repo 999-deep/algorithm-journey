@@ -1,19 +1,19 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>二分图与匈牙利算法 · 蓝桥技能树补充讲义</title>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>二分图与匈牙利算法：把配对变成增广路 · 蓝桥技能树补充讲义</title>
 <link rel="stylesheet" href="../../assets/topic.css">
 </head><body><div class="w">
 <header class="masthead"><div class="masthead-inner">
 <a class="brand" href="../../技能树.html"><span class="brand-mark">C++</span>算法通关之路</a>
-<nav class="nav"><a href="../../技能树.html">技能树</a><a href="../../路线.html">学习路线</a><a href="../../题库.html">题库</a></nav>
+<nav class="nav"><a href="../../技能树.html">技能树</a><a href="../../考试范围.html">考试范围</a><a href="../../路线.html">学习路线</a><a href="../../题库.html">题库</a></nav>
 </div></header>
-<section class="hero"><p class="eyebrow">补充专题 · 无对应课程集数</p><h1>二分图与匈牙利算法</h1><p>把点分成左右两半，把“配对”问题变成增广路问题。</p></section>
+<section class="hero"><p class="eyebrow">补充专题 · 无对应课程集数</p>
+<h1>二分图与匈牙利算法：把配对变成增广路</h1><p>二分图是能把点分成左右两半、每条边都跨两边的图。最大匹配问题（尽量多配对）用匈牙利算法不断找增广路；网格/棋盘类模型也常转成二分图匹配。</p></section>
 <article>
-<h2>一句话本质</h2>
-<p>二分图是“能把所有点染成黑白两色，并且每条边的两端颜色不同”的图。它等价于<strong>图中没有奇环</strong>。很多“行和列”“人和任务”“男和女”的配对题，都是二分图匹配。</p>
-
-<h2>一、判断二分图：染色</h2>
-<p>从任意未染色的点开始 BFS/DFS，起点染 0，相邻点染 1。如果遇到一个已经染色、颜色却相同的邻居，就说明存在奇环，不是二分图。</p>
+<nav class="toc"><b>本篇目录</b><ol><li><a href="#s1">一、什么是二分图</a></li><li><a href="#s2">二、匹配与增广路</a></li><li><a href="#s3">三、手推匹配过程</a></li><li><a href="#s4">四、常见建模：把题翻译成左右配对</a></li><li><a href="#s5">五、常见变式与注意</a></li></ol></nav>
+<section id="s1"><h2>一、什么是二分图</h2>
+<p>把图的所有点分成两个集合 L 和 R，使每条边都连接一个 L 点和一个 R 点，这样的图叫二分图。典型例子：男生和女生之间的好感关系、任务和机器、行与列。</p><p>等价判定：一个图是二分图 ⇔ 它不含奇数长度的环。为什么？在二分图中沿边走颜色一定交替，走奇数步回到起点要求同色，矛盾；反之可以 BFS 二染色。</p>
 <pre><code>bool isBipartite(vector&lt;vector&lt;int&gt;&gt;&amp; g) {
     int n = g.size();
     vector&lt;int&gt; color(n, -1);
@@ -27,27 +27,24 @@
                 if (color[v] == -1) {
                     color[v] = color[u] ^ 1;
                     q.push(v);
-                } else if (color[v] == color[u]) {
-                    return false;
-                }
+                } else if (color[v] == color[u]) return false;
             }
         }
     }
     return true;
-}</code></pre>
+}</code></pre></section>
+<section id="s2"><h2>二、匹配与增广路</h2>
+<p>匹配：选出若干条边，使任意两条边没有公共端点；每个点最多连一条被选中的边。最大匹配：边数最多的匹配。</p><p>如果一条路径从一个未匹配的左点出发，经过“非匹配边—匹配边—非匹配边—…”交替出现，最后到达一个未匹配的右点，这条路径叫增广路。沿增广路把边状态取反（非匹配变匹配，匹配变非匹配），匹配数正好增加 1。</p><p>匈牙利算法（Kuhn）：对每个左点 u 尝试找增广路。DFS 搜索右点 v：若 v 还没匹配，或 v 原来的左匹配 can 可以换到别的右点，就把 v 让给 u。记录 vis[v] 防止本次搜索重复访问同一个右点。</p>
+<pre><code>int n, m, E;                // 左 n 个点，右 m 个点
+vector&lt;int&gt; g[N];           // 只存左到右的边
+int matchR[M];               // matchR[v] = 与右点 v 匹配的左点，0 表示未匹配
+bool vis[M];
 
-<h2>二、最大匹配：匈牙利</h2>
-<p>把左边每个点依次尝试匹配。对左点 <code>u</code> 做 DFS：沿边找右点 <code>v</code>；如果 <code>v</code> 还没被匹配，或者 <code>v</code> 原来的左配可以换一个右点，就让 <code>u</code> 和 <code>v</code> 配对。</p>
-<pre><code>int n, m;                       // 左部 1..n，右部 1..m
-vector&lt;vector&lt;int&gt;&gt; g;          // 左 -&gt; 右
-vector&lt;int&gt; matchR;             // 右部当前配对的左点
-vector&lt;int&gt; vis;                // 时间戳，避免每次清空
-
-bool dfs(int u, int stamp) {
+bool dfs(int u) {
     for (int v : g[u]) {
-        if (vis[v] == stamp) continue;
-        vis[v] = stamp;
-        if (matchR[v] == 0 || dfs(matchR[v], stamp)) {
+        if (vis[v]) continue;
+        vis[v] = true;
+        if (matchR[v] == 0 || dfs(matchR[v])) {
             matchR[v] = u;
             return true;
         }
@@ -55,29 +52,39 @@ bool dfs(int u, int stamp) {
     return false;
 }
 
-int maxMatching() {
-    matchR.assign(m + 1, 0);
-    vis.assign(m + 1, 0);
-    int ans = 0;
-    for (int u = 1; u &lt;= n; u++)
-        if (dfs(u, u)) ans++;
-    return ans;
-}</code></pre>
-
-<h2>三、常用结论</h2>
-<ul>
-<li>最大匹配 = 最小点覆盖（König 定理）。</li>
-<li>最大独立集 = 总点数 − 最大匹配。</li>
-<li>最小路径覆盖（DAG）= 原图点数 − 拆点后二分图最大匹配。</li>
-<li>如果题目问“能不能全部配对”，就看最大匹配是否等于左部点数。</li>
-</ul>
-
-<h2>四、怎么建模</h2>
-<p>以“矩阵游戏”为例：把每一行看成左部点，每一列看成右部点；如果格子 <code>(i,j)</code> 是黑点，就建边 <code>i -&gt; j</code>。一次操作可以交换两行/两列，本质是让某个黑点移动到主对角线；问题转成“是否存在完美匹配”。</p>
-
-<div class="note warn"><strong>易错：</strong>每次增广前要清空/更新时间戳 <code>vis</code>；只染一个连通块会漏判；左部和右部的编号不要混。</div>
-
-<div class="links"><a href="../../技能树.html">← 回技能树</a><a href="https://www.luogu.com.cn/problem/P3386" target="_blank" rel="noopener">配套题：P3386 最大匹配</a><a href="https://www.luogu.com.cn/problem/P1129" target="_blank" rel="noopener">P1129 矩阵游戏</a></div>
-</article>
-<footer>这份讲义是技能树补充材料，不冒充左神原课；建议先手推一个小图，再写匈牙利模板。</footer>
+int hungarian() {
+    int res = 0;
+    for (int u = 1; u &lt;= n; u++) {
+        fill(vis, vis + m + 1, false);
+        if (dfs(u)) res++;
+    }
+    return res;
+}</code></pre></section>
+<section id="s3"><h2>三、手推匹配过程</h2>
+<p>左点 1 连右点 a,b；左点 2 连右点 a；左点 3 连右点 b。</p><p>u=1：先看 a，未匹配 → matchR[a]=1。u=2：看 a，已匹配给 1，尝试 dfs(1)：1 的另一个右点 b 未匹配，于是 matchR[b]=1，matchR[a]=2。u=3：看 b，已匹配给 1，尝试 dfs(1)：a 已匹配给 2，dfs(2) 只有 a 且 vis[a] 已访问，失败；1 无法挪动，u=3 失败。</p><p>最终匹配数 2：1-b，2-a。u=3 不是算法错了，而是最大匹配真的只能 2。</p><p>复杂度：O(V·E)，每个左点做一次 DFS，每次最多遍历所有边。n,m 到 2000、边数几万时可能吃紧；更大的图用 Hopcroft-Karp（BFS 分层 + DFS 多路增广），复杂度 O(E√V)。</p></section>
+<section id="s4"><h2>四、常见建模：把题翻译成左右配对</h2>
+<ul><li>棋盘/矩阵类：每个格子放棋子且同行同列不能重复 → 行作为左点、列作为右点，可放位置连边，最大匹配就是最多能放几个车/棋子。</li><li>人与任务分配：一个人可做多个任务，每个任务需要一个人 → 人左、任务右，最大匹配即最多完成任务数。</li><li>网格黑白染色：障碍/格子相邻关系常按 (x+y)%2 分成两类，把网格图变成二分图，再用匹配/最小点覆盖。</li><li>如果题目问“至少删掉多少个点破坏所有边”，在二分图中等于最大匹配数（König 定理：最大匹配 = 最小点覆盖）。</li></ul></section>
+<section id="s5"><h2>五、常见变式与注意</h2>
+<p>带权匹配（每个配对有收益，求最大权）不是匈牙利算法，需要 KM 算法或费用流；蓝桥国赛偶尔出现，属于更高阶。</p><p>如果图不是二分图，不能直接套匈牙利；先二分染色检查。</p><p>多重匹配/容量限制：一侧点可以匹配多个对象时，把点拆成多个点或转网络流。</p><p>题目要求字典序或其他方案时，匈牙利只给出一种最大匹配，不一定最优；按题意调整搜索顺序或加贪心。</p></section>
+<h2 class="big">典型题拆解</h2><div class="problems">
+<div class="prob"><h3>例 1：二分图最大匹配 <a class="src" href="https://www.luogu.com.cn/problem/P3386" target="_blank" rel="noopener">题目链接</a></h3>
+<p>模板题：n 个左点，m 个右点，e 条左到右的边，求最大匹配数。</p>
+<p>建模：直接套匈牙利；邻接表只存左到右的边。</p>
+<p>坑点：每次 DFS 前清 vis；点下标从 1 开始；n,m≤500，O(VE) 足够。</p>
+</div>
+<div class="prob"><h3>例 2：矩阵游戏 <a class="src" href="https://www.luogu.com.cn/problem/P1129" target="_blank" rel="noopener">题目链接</a></h3>
+<p>题意：给 n×n 的 0/1 矩阵，每次可以交换两行，问能否通过交换使主对角线全为 1。</p>
+<p>建模：把行看作左点、列看作右点，a[i][j]=1 就连边 i→j。交换行等价于给每一行选一个不同列上的 1，即要求存在完美匹配（匹配数 = n）。</p>
+<p>坑点：多组数据要清空邻接表和 match 数组；n≤200，匈牙利 O(n^3) 可过。</p>
+</div>
+</div>
+<h2>易错点清单（症状 → 原因 → 检查）</h2><ul class="pitfalls"><li>每次 DFS 忘记清空 vis → 增广路探索不完整 → 每次调用 hungarian 循环内 fill vis。</li><li>matchR 只记录右点、忘记更新导致匹配冲突 → 在找到增广路后立即 matchR[v]=u。</li><li>对非二分图直接跑匈牙利 → 图可能不是二分结构，找增广路理论不成立 → 先二染色。</li><li>把“最小点覆盖”误当最大独立集 → 二分图中最大匹配=最小点覆盖，最大独立集=顶点数-最小点覆盖。</li><li>多组数据没有清空 g / matchR → 上一组残留 → 每组重新初始化数组。</li></ul>
+<h2>自测题：先自己答，再展开答案</h2><div class="qa">
+<details><summary>1. 二分图的等价判定是什么？</summary><p>图中不含奇环（可用 BFS/DFS 二染色判断）。</p></details>
+<details><summary>2. 增广路是指什么路径？</summary><p>从非匹配左点出发，非匹配边与匹配边交替，到非匹配右点结束的路径。</p></details>
+<details><summary>3. 匈牙利算法复杂度是多少？</summary><p>O(V·E)，每个左点做一次 DFS。</p></details>
+<details><summary>4. 二分图中最大匹配与最小点覆盖的关系？</summary><p>两者数量相等（König 定理）。</p></details>
+</div>
+<div class="links"><a href="../../技能树.html">← 回技能树</a><a href="../../考试范围.html">看省赛/国赛/复试范围</a><a href="https://www.luogu.com.cn/problem/P3386" target="_blank" rel="noopener">洛谷 P3386 二分图最大匹配</a><a href="https://www.luogu.com.cn/problem/P1129" target="_blank" rel="noopener">洛谷 P1129 矩阵游戏</a></div>
+</article><footer>这是技能树补课讲义，不冒充左神原课；先读透推导与模板，再用节点里的题单验收。</footer>
 </div></body></html>

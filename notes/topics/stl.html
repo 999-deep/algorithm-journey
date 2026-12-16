@@ -1,63 +1,108 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>STL 容器与常用接口 · 蓝桥技能树补充讲义</title>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>STL 容器与常用接口：比赛里的现成工具箱 · 蓝桥技能树补充讲义</title>
 <link rel="stylesheet" href="../../assets/topic.css">
 </head><body><div class="w">
 <header class="masthead"><div class="masthead-inner">
 <a class="brand" href="../../技能树.html"><span class="brand-mark">C++</span>算法通关之路</a>
-<nav class="nav"><a href="../../技能树.html">技能树</a><a href="../../路线.html">学习路线</a><a href="../../题库.html">题库</a></nav>
+<nav class="nav"><a href="../../技能树.html">技能树</a><a href="../../考试范围.html">考试范围</a><a href="../../路线.html">学习路线</a><a href="../../题库.html">题库</a></nav>
 </div></header>
-<section class="hero"><p class="eyebrow">补充专题 · 无对应课程集数</p><h1>STL 容器与常用接口</h1><p>先会选容器，再会写接口；蓝桥国赛几乎每题都会用到。</p></section>
+<section class="hero"><p class="eyebrow">补充专题 · 无对应课程集数</p>
+<h1>STL 容器与常用接口：比赛里的现成工具箱</h1><p>STL 不是万能模板，而是帮你省时间的标准容器与算法。会选 vector/queue/priority_queue/set/map，会用 sort、lower_bound、unique，写题速度会快一倍。</p></section>
 <article>
-<h2>一句话本质</h2>
-<p>STL 是 C++ 的标准工具箱：<strong>容器负责存，迭代器负责遍历，算法负责排序/查找</strong>。比赛里先把接口和复杂度记熟，就不用在考场上手写链表、堆和哈希表。</p>
+<nav class="toc"><b>本篇目录</b><ol><li><a href="#s1">一、STL 是什么，什么时候该用</a></li><li><a href="#s2">二、vector：最常用的动态数组</a></li><li><a href="#s3">三、栈、队列与堆</a></li><li><a href="#s4">四、有序集合 set 与映射 map</a></li><li><a href="#s5">五、算法函数：sort、二分、去重</a></li><li><a href="#s6">六、输入输出与常见坑</a></li></ol></nav>
+<section id="s1"><h2>一、STL 是什么，什么时候该用</h2>
+<p>STL 是 C++ 自带的标准模板库，里面最常用的有两块：容器（存一组数据的结构）和算法（排序、查找等函数）。它们已经处理好扩容、排序和内存，不需要你手写。</p><p>但 STL 不是越高级越好：数组能解决的就用数组，需要队列/堆/有序字典时再换容器。每个容器都有时间常数和内存开销，选错可能比手写还慢。</p>
+<div class="tbl"><table><thead><tr><th>需求</th><th>容器/函数</th><th>关键复杂度</th></tr></thead><tbody><tr><td>动态数组</td><td>vector</td><td>随机访问 O(1)，尾部插入均摊 O(1)</td></tr><tr><td>先进先出</td><td>queue / deque</td><td>push/pop O(1)</td></tr><tr><td>后进先出</td><td>stack</td><td>push/pop O(1)</td></tr><tr><td>每次取最大/最小</td><td>priority_queue（堆）</td><td>push/pop O(log n)，查看堆顶 O(1)</td></tr><tr><td>有序集合/去重</td><td>set</td><td>插入/查询 O(log n)</td></tr><tr><td>有序映射/计数</td><td>map</td><td>插入/查询 O(log n)</td></tr><tr><td>无序快速查</td><td>unordered_map / unordered_set</td><td>平均 O(1)</td></tr><tr><td>排序/去重/二分</td><td>sort/unique/lower_bound</td><td>O(n log n) / O(n)</td></tr></tbody></table></div></section>
+<section id="s2"><h2>二、vector：最常用的动态数组</h2>
+<p>vector 可以随元素数量自动扩容，适合事先不知道长度、或者需要动态加删容器。支持下标访问和范围 for 遍历。</p><p>常用操作：push_back 尾插、pop_back 尾删、size 大小、empty 判空、clear 清空、resize 改大小、begin/end 首尾迭代器。</p><p>二维 vector：`vector&lt;vector&lt;int&gt;&gt; g(n+1);` 相当于邻接表，每个 g[u] 是一个可变长数组。注意 vector&lt; vector&lt;int&gt; &gt; 开大的二维数组比静态二维数组内存开销大。</p>
+<pre><code>#include &lt;bits/stdc++.h&gt;
+using namespace std;
 
-<h2>怎么选容器</h2>
-<ul>
-<li><code>vector</code>：随机访问、尾部插入删除快；绝大多数“数组”题默认用它。</li>
-<li><code>deque</code>：需要双端插入删除时用；随机访问也支持，但常数比 vector 大。</li>
-<li><code>list</code>：频繁在中间插入删除时用；不能随机访问，题目里其实很少见。</li>
-<li><code>set / map</code>：有序、自动去重，支持 <code>lower_bound</code>，单次 O(log n)。</li>
-<li><code>unordered_set / unordered_map</code>：只查在不在/映射，平均 O(1)，但可能被卡哈希。</li>
-<li><code>stack / queue</code>：适配器，分别用于括号匹配、BFS。</li>
-<li><code>priority_queue</code>：堆，默认大根堆；小根堆写 <code>greater&lt;int&gt;</code>。</li>
-</ul>
+int main() {
+    vector&lt;int&gt; a;
+    a.push_back(3);
+    a.push_back(1);
+    a.push_back(2);
+    sort(a.begin(), a.end());            // 1 2 3
+    a.erase(unique(a.begin(), a.end()), a.end()); // 去重
+    for (int x : a) cout &lt;&lt; x &lt;&lt; &#x27; &#x27;;
+    vector&lt;vector&lt;int&gt;&gt; g(5);            // 邻接表
+    g[1].push_back(2);
+    return 0;
+}</code></pre></section>
+<section id="s3"><h2>三、栈、队列与堆</h2>
+<p>stack：后进先出，只有 push/pop/top，没有遍历。适合括号匹配、撤销、单调栈。</p><p>queue：先进先出，push/pop/front/back。适合 BFS、滑动窗口（deque 双端队列可首尾操作）。</p><p>priority_queue：每次取出最大元素（默认大根堆）；改成小根堆写 `priority_queue&lt;int, vector&lt;int&gt;, greater&lt;int&gt;&gt;`。适合 Dijkstra、合并果子、动态取最值。</p><p>注意：priority_queue 不能遍历，也不能直接删除指定元素，只能取堆顶。</p>
+<pre><code>stack&lt;int&gt; st;
+st.push(1); st.push(2);
+cout &lt;&lt; st.top() &lt;&lt; &#x27;\n&#x27;; // 2
+st.pop();
 
-<h2>最常用的几个接口</h2>
-<pre><code>vector&lt;int&gt; a = {3, 1, 2};
-sort(a.begin(), a.end());                 // 升序
-sort(a.begin(), a.end(), greater&lt;int&gt;()); // 降序
-int p = lower_bound(a.begin(), a.end(), 2) - a.begin(); // 第一个 &gt;= 2
+queue&lt;int&gt; q;
+q.push(1); q.push(2);
+cout &lt;&lt; q.front() &lt;&lt; &#x27;\n&#x27;; // 1
+q.pop();
 
-map&lt;string,int&gt; mp;
-mp["abc"]++;                              // 不存在时自动插入 0
-if (mp.count("abc")) { /* ... */ }
+priority_queue&lt;int&gt; mx; // 大根堆
+priority_queue&lt;int, vector&lt;int&gt;, greater&lt;int&gt;&gt; mn; // 小根堆
+mx.push(3); mx.push(9); mn.push(3); mn.push(9);
+cout &lt;&lt; mx.top() &lt;&lt; &#x27; &#x27; &lt;&lt; mn.top() &lt;&lt; &#x27;\n&#x27;; // 9 3</code></pre></section>
+<section id="s4"><h2>四、有序集合 set 与映射 map</h2>
+<p>set 自动去重+从小到大排序，常用操作 insert、erase、find、count、lower_bound。multiset 允许重复元素（删一个用 erase(find(x))）。</p><p>map 是键值对字典，按 key 排序。常见写法：`map&lt;string, int&gt; mp; mp[&quot;apple&quot;]++;`。访问不存在的 key 会自动插入 0；只想查询别插入用 find。</p><p>lower_bound(x) 返回第一个 ≥x 的位置；upper_bound(x) 返回第一个 &gt;x 的位置。找不到返回 end()。</p>
+<pre><code>set&lt;int&gt; s;
+s.insert(3); s.insert(1); s.insert(3); // {1,3}
+auto it = s.lower_bound(2);
+if (it != s.end()) cout &lt;&lt; *it &lt;&lt; &#x27;\n&#x27;; // 3
 
-priority_queue&lt;int, vector&lt;int&gt;, greater&lt;int&gt;&gt; q; // 小根堆
-q.push(5); q.top(); q.pop();
+map&lt;string, int&gt; mp;
+mp[&quot;b&quot;] = 2;
+mp[&quot;a&quot;]++; // 自动插入 a=0 再 +1
+for (auto&amp; [key, val] : mp) cout &lt;&lt; key &lt;&lt; &#x27;:&#x27; &lt;&lt; val &lt;&lt; &#x27;\n&#x27;;
 
-set&lt;int&gt; s;
-s.insert(3); s.erase(3);
-auto it = s.lower_bound(2);</code></pre>
+// 不想自动插入：用 find
+auto it2 = mp.find(&quot;c&quot;);
+if (it2 == mp.end()) cout &lt;&lt; &quot;not found\n&quot;;</code></pre></section>
+<section id="s5"><h2>五、算法函数：sort、二分、去重</h2>
+<p>sort(a.begin(), a.end()) 默认升序；降序用 greater&lt;int&gt;() 或自定义比较函数。比较函数返回 a 是否应排在 b 前面，严格弱序（不能写 &lt;=）。</p><p>unique 只把相邻重复元素移到末尾并返回新结尾（不改变容器大小），所以必须配合 erase 才真正删除。</p><p>二分查找：在升序数组上用 lower_bound/upper_bound；如果手写，注意循环条件是 `l &lt;= r` 还是 `l &lt; r`，统一模板。</p><p>next_permutation(a.begin(), a.end()) 生成下一个字典序排列，枚举全排列时先 sort 再 do-while。</p>
+<pre><code>vector&lt;pair&lt;int,int&gt;&gt; v;
+sort(v.begin(), v.end(), [](auto&amp; a, auto&amp; b) {
+    if (a.first != b.first) return a.first &lt; b.first;
+    return a.second &lt; b.second;
+});
 
-<h2>迭代器失效：最容易错的点</h2>
-<ul>
-<li><code>vector</code> 扩容后，之前的迭代器、指针、引用都可能失效。</li>
-<li><code>erase</code> 会让被删元素的迭代器失效，但会返回下一个有效迭代器。</li>
-<li>循环里边遍历边删除，要写 <code>it = s.erase(it)</code>，不要直接 <code>++it</code>。</li>
-<li><code>priority_queue</code> 不支持删除任意元素；需要删除时用懒删除或 <code>set</code>。</li>
-</ul>
+int pos = lower_bound(v.begin(), v.end(), make_pair(2, 0)) - v.begin();
+// 在升序数组上二分查找第一个 &gt;= x 的下标
 
-<h2>做题时的顺序</h2>
-<ol>
-<li>先问：需不需要有序？需要就 <code>map/set</code>，不需要就 <code>unordered_*</code>。</li>
-<li>再问：需不需要快速取极值？需要就 <code>priority_queue</code>。</li>
-<li>最后问：会不会边遍历边删？会就注意 <code>erase</code> 的返回值。</li>
-</ol>
-
-<div class="note warn"><strong>易错：</strong><code>priority_queue</code> 默认是大根堆；<code>unordered_map</code> 可能被构造数据卡成 O(n)；<code>vector</code> 扩容后不要继续用旧指针。</div>
-
-<div class="links"><a href="../../技能树.html">← 回技能树</a><a href="../../路线.html">看学习路线</a><a href="https://www.luogu.com.cn/problem/P3378" target="_blank" rel="noopener">配套题：P3378 堆</a></div>
-</article>
-<footer>这份讲义是技能树补充材料，不冒充左神原课；建议先读本页，再做节点里的 4 道题。</footer>
+vector&lt;int&gt; a = {3,1,1,2,2};
+sort(a.begin(), a.end());
+a.erase(unique(a.begin(), a.end()), a.end()); // 1 2 3</code></pre></section>
+<section id="s6"><h2>六、输入输出与常见坑</h2>
+<ul><li>关同步：`ios::sync_with_stdio(false); cin.tie(nullptr);` 后 cin/cout 接近 scanf/printf 速度。</li><li>按值遍历 map 时用 `for (auto&amp; [k,v] : mp)` 避免拷贝；但不要在遍历时 erase，需先记录后删除。</li><li>vector 的 size() 是无符号，倒序遍历要转 `int`。</li><li>priority_queue 默认是大根堆，求最短路/合并果子要小根堆。</li><li>clear() 对 vector 不清内存容量，但会清元素；多组数据用全新的 vector 或 clear 都行。</li></ul></section>
+<h2 class="big">典型题拆解</h2><div class="problems">
+<div class="prob"><h3>例 1：排序 <a class="src" href="https://www.luogu.com.cn/problem/P1177" target="_blank" rel="noopener">题目链接</a></h3>
+<p>模板题：给 n 个数排序，n≤10^5。</p>
+<p>建模：读入 vector&lt;int&gt;，sort 升序输出。</p>
+<p>坑点：用了 cin 就关同步；数字间留空格，末尾不要多空格；不要用冒泡 O(n²)。</p>
+</div>
+<div class="prob"><h3>例 2：合并果子 <a class="src" href="https://www.luogu.com.cn/problem/P1090" target="_blank" rel="noopener">题目链接</a></h3>
+<p>题意：每次合并两堆果子，代价是两堆重量和，求总代价最小。</p>
+<p>建模：贪心每次取最小的两堆：小根堆 priority_queue`&lt;int, vector&lt;int&gt;, greater&lt;int&gt;&gt;`；弹出两个相加，累加答案，再把新堆压回，直到只剩一堆。</p>
+<p>坑点：初始优先级队列要把所有输入都 push；答案用 long long（n 到 10^4、重量到 10^5 时总和可能超过 int）。</p>
+</div>
+<div class="prob"><h3>例 3：查找 <a class="src" href="https://www.luogu.com.cn/problem/P2249" target="_blank" rel="noopener">题目链接</a></h3>
+<p>题意：给一个升序数组和若干询问，找每个数第一次出现的下标。</p>
+<p>建模：读入后直接 lower_bound(a.begin(), a.end(), x)；若找到且等于 x 输出下标+1，否则 -1。</p>
+<p>坑点：lower_bound 返回第一个 ≥x 的位置，要检查 `it != end &amp;&amp; *it == x`。</p>
+</div>
+</div>
+<h2>易错点清单（症状 → 原因 → 检查）</h2><ul class="pitfalls"><li>sort 比较函数写了 `&lt;=` → 相等元素不满足严格弱序，可能运行错误 → 写成 `&lt;`。</li><li>unique 后没 erase → 去重没生效 → 用 erase(unique(...), end()) 一次写完。</li><li>priority_queue 想取最小值却用默认 → 默认大根堆 → 写 greater&lt;int&gt; 小根堆。</li><li>map 用 [] 查询不存在的 key → 自动插入导致答案/大小变化 → 查询用 find 或 count。</li><li>遍历容器时执行 erase → 迭代器失效 → 先收集要删的，再删或写 it = erase(it)。</li></ul>
+<h2>自测题：先自己答，再展开答案</h2><div class="qa">
+<details><summary>1. vector 去重的标准两行是什么？</summary><p>sort 后 `a.erase(unique(a.begin(), a.end()), a.end())`。</p></details>
+<details><summary>2. priority_queue 默认是大根堆还是小根堆？</summary><p>大根堆，堆顶最大；小根堆需第三个模板参数 greater&lt;int&gt;。</p></details>
+<details><summary>3. set 和 unordered_set 的区别？</summary><p>set 有序，O(log n)；unordered_set 无序，平均 O(1)，最坏可能退化。</p></details>
+<details><summary>4. lower_bound 返回的是什么？</summary><p>第一个不小于目标值的位置（迭代器）；找不到返回 end()。</p></details>
+</div>
+<div class="links"><a href="../../技能树.html">← 回技能树</a><a href="../../考试范围.html">看省赛/国赛/复试范围</a><a href="https://www.luogu.com.cn/problem/P1177" target="_blank" rel="noopener">洛谷 P1177 排序</a><a href="https://www.luogu.com.cn/problem/P1090" target="_blank" rel="noopener">洛谷 P1090 合并果子</a><a href="https://www.luogu.com.cn/problem/P2249" target="_blank" rel="noopener">洛谷 P2249 查找</a></div>
+</article><footer>这是技能树补课讲义，不冒充左神原课；先读透推导与模板，再用节点里的题单验收。</footer>
 </div></body></html>

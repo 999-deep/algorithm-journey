@@ -1,35 +1,86 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>排列组合与容斥：先分类再计数 · 蓝桥技能树补课讲义</title>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>排列组合与容斥：数清方案数，别忘了取模 · 蓝桥技能树补充讲义</title>
 <link rel="stylesheet" href="../../assets/topic.css">
 </head><body><div class="w">
 <header class="masthead"><div class="masthead-inner">
 <a class="brand" href="../../技能树.html"><span class="brand-mark">C++</span>算法通关之路</a>
 <nav class="nav"><a href="../../技能树.html">技能树</a><a href="../../考试范围.html">考试范围</a><a href="../../路线.html">学习路线</a><a href="../../题库.html">题库</a></nav>
 </div></header>
-<section class="hero"><p class="eyebrow">无对应课程 · 自学补课</p><h1>排列组合与容斥：先分类再计数</h1><p>排列组合数清“选不选、排不排”；容斥处理“至少/至多”的并集。</p></section>
+<section class="hero"><p class="eyebrow">无对应课程 · 自学补课</p>
+<h1>排列组合与容斥：数清方案数，别忘了取模</h1><p>组合计数解决“有多少种选法/排法”。小范围用杨辉三角和阶乘逆元，大 n 小模数用 Lucas 定理，重复/限制条件用容斥去重。</p></section>
 <article>
-<h2>什么时候会用到</h2><p>计数方案数、路径数、子集数，或者题目出现“至少一个”“不能同时”“全集减去不满足”。</p>
-<h2>手写步骤</h2><ol><li>先判断顺序是否重要：排列 A(n,m)，组合 C(n,m)。</li><li>组合数预处理阶乘和逆元：C(n,m)=fac[n]*ifac[m]*ifac[n-m]。</li><li>容斥先画集合，答案=全集-不满足条件的并集，注意加减交替。</li><li>模数不是质数时不能用费马逆元，改用 Pascal 或扩展欧几里得。</li></ol>
-<h2>模板 / 代码</h2><pre><code>const int MOD = 1e9 + 7;
-vector&lt;long long&gt; fac(n + 1), ifac(n + 1);
-fac[0] = 1;
-for (int i = 1; i &lt;= n; i++) fac[i] = fac[i-1] * i % MOD;
-auto qpow = [&amp;](long long a, long long b) {
+<nav class="toc"><b>本篇目录</b><ol><li><a href="#s1">一、加法原理与乘法原理</a></li><li><a href="#s2">二、模运算下的组合数：阶乘 + 逆元</a></li><li><a href="#s3">三、杨辉三角：小范围与不取模时的辅助</a></li><li><a href="#s4">四、Lucas 定理：n 很大、模数很小</a></li><li><a href="#s5">五、容斥原理：去重</a></li></ol></nav>
+<section id="s1"><h2>一、加法原理与乘法原理</h2>
+<p>做一件事有两类互斥方法，方法数分别是 a、b，总方法数 a+b（分类用加法）。</p><p>做一件事分两步，第一步有 a 种，第二步有 b 种，总方法数 a×b（分步用乘法）。</p><p>排列：从 n 个不同物品中选 k 个排成一列，顺序有关，数量 A(n,k)=n!/(n-k)!。</p><p>组合：从 n 个不同物品中选 k 个组成一组，顺序无关，数量 C(n,k)=n!/(k!(n-k)!)；也记作 binom(n,k)。</p></section>
+<section id="s2"><h2>二、模运算下的组合数：阶乘 + 逆元</h2>
+<p>比赛结果常常对 1e9+7 或 998244353 取模。组合数含除法，不能直接对分子分母取模，需要把除法变成乘逆元：a / b mod MOD = a * b^(MOD-2) mod MOD（要求 MOD 是质数且 b 不是 MOD 的倍数）。</p><p>预处理 fact[i]=i! mod MOD 和 invfact[i]=(i!)^-1 mod MOD；其中 invfact[N]=powmod(fact[N], MOD-2)，然后倒推 invfact[i-1]=invfact[i]*i。这样 C(n,k)  O(1) 查询。</p><p>前提：n &lt; MOD 且 MOD 是质数。n 大到超过 MOD 时，阶乘里会出现 MOD 因子变为 0，不能直接除，需要 Lucas 定理。</p>
+<pre><code>const long long MOD = 1e9 + 7;
+const int N = 200005;
+long long fact[N], invfact[N];
+
+long long modpow(long long a, long long b) {
     long long r = 1;
-    while (b) { if (b &amp; 1) r = r * a % MOD; a = a * a % MOD; b &gt;&gt;= 1; }
+    while (b) {
+        if (b &amp; 1) r = r * a % MOD;
+        a = a * a % MOD;
+        b &gt;&gt;= 1;
+    }
     return r;
-};
-ifac[n] = qpow(fac[n], MOD - 2);
-for (int i = n; i; i--) ifac[i-1] = ifac[i] * i % MOD;
-auto C = [&amp;](int n, int m) {
-    if (m &lt; 0 || m &gt; n) return 0LL;
-    return fac[n] * ifac[m] % MOD * ifac[n-m] % MOD;
-};</code></pre><div class="note">先理解每一行的作用，再默写；不要只复制。</div>
-<h2>拿一道题走一遍</h2><p>从 n 个数里选 m 个，问有多少种方案：直接 C(n,m)；如果要求“至少选一个特殊元素”，用 C(n,m)-C(n-1,m) 或容斥。</p>
-<h2>学完到哪一步</h2><p>这页只到阶乘逆元求组合数；节点里的卢卡斯定理用于模数较小、n 很大的情况，本页没有展开，先做组合数问题，再补 Lucas。</p>
-<h2>易错点</h2><ul><li>模数不是质数时用费马逆元，结果错。</li><li>n&lt;m 没判，或者 fac 下标越界。</li><li>容斥符号错：奇数个集合相交减，偶数个加。</li></ul>
-<div class="links"><a href="../../技能树.html">← 回技能树</a><a href="../../考试范围.html">看省赛/国赛/复试范围</a><a href="https://www.luogu.com.cn/problem/P3807" target="_blank" rel="noopener">洛谷 P3807 卢卡斯定理</a></div>
-</article>
-<footer>这是技能树的“无课程节点”补课讲义，不冒充左神原课；先把步骤和模板写熟，再用节点里的题单验收。</footer>
+}
+void initComb(int n) {
+    fact[0] = 1;
+    for (int i = 1; i &lt;= n; i++) fact[i] = fact[i-1] * i % MOD;
+    invfact[n] = modpow(fact[n], MOD - 2);
+    for (int i = n; i &gt;= 1; i--) invfact[i-1] = invfact[i] * i % MOD;
+}
+long long C(int n, int k) {
+    if (k &lt; 0 || k &gt; n) return 0;
+    return fact[n] * invfact[k] % MOD * invfact[n-k] % MOD;
+}</code></pre></section>
+<section id="s3"><h2>三、杨辉三角：小范围与不取模时的辅助</h2>
+<p>C(n,k) = C(n-1,k-1) + C(n-1,k)。这个递推不涉及除法，n≤2000 时可以直接打表，既能取模也能用于判断奇偶等性质。</p><p>手推 n=4 行：1；1 1；1 2 1；1 3 3 1；1 4 6 4 1。第 4 行第 2 个数 C(4,2)=6。</p>
+<pre><code>long long C[2005][2005];
+for (int i = 0; i &lt;= n; i++) {
+    C[i][0] = C[i][i] = 1;
+    for (int j = 1; j &lt; i; j++)
+        C[i][j] = (C[i-1][j-1] + C[i-1][j]) % MOD;
+}</code></pre></section>
+<section id="s4"><h2>四、Lucas 定理：n 很大、模数很小</h2>
+<p>适用：p 是质数，n,k 可能到 10^18，但 p 较小（如 10007、1e5）。</p><p>定理：把 n、k 写成 p 进制，C(n,k) mod p = 逐位 C(n_i, k_i) mod p 的乘积；只要某一位 k_i &gt; n_i，结果就是 0。</p><p>为什么？利用二项式定理在模 p 下的性质 (1+x)^p ≡ 1+x^p (mod p)，按 p 进制拆开即可。这里不展开严格证明，先记住：只要 p 是质数，逐位拆分后每位的 C(n_i,k_i) 都可以用 p 以内的阶乘表算。</p>
+<pre><code>long long lucas(long long n, long long k, long long p) {
+    if (k == 0) return 1;
+    if (k % p &gt; n % p) return 0;
+    return lucas(n / p, k / p, p) * Csmall(n % p, k % p, p) % p;
+}
+// Csmall(n,k,p) 用 p 以内的阶乘/逆元，或杨辉三角 O(p^2) 预处理
+// 注意 p 比较小时直接预处理 0..p-1 的阶乘；p 是质数才可用</code></pre>
+<div class="note">Lucas 只能在模数为质数时用。若模数是合数，需要中国剩余定理/扩展 Lucas，属于更进阶内容。</div></section>
+<section id="s5"><h2>五、容斥原理：去重</h2>
+<p>求“至少满足一个条件”的数量：|A∪B| = |A|+|B|-|A∩B|；三个集合：加单、减双、加三。</p><p>常见用法：求 1..n 中不被 a 或 b 整除的数 = n - n/a - n/b + n/lcm(a,b)。</p><p>有限制条件的排列/选数问题，可以先算无限制总数，减去不合法情况；不合法有多种重叠时用容斥。</p>
+<pre><code>// 1..n 中不能被 a 也不能被 b 整除的数的个数
+long long l = lcm(a, b);
+long long ans = n - n / a - n / b + n / l;</code></pre></section>
+<h2 class="big">典型题拆解</h2><div class="problems">
+<div class="prob"><h3>例 1：组合数问题 <a class="src" href="https://www.luogu.com.cn/problem/P2822" target="_blank" rel="noopener">题目链接</a></h3>
+<p>题意：多组询问，求有多少对 (i,j)（0≤j≤i≤n）满足 C(i,j) 是 k 的倍数。</p>
+<p>建模：n≤2000，直接用杨辉三角递推 C(i,j) mod k，并维护二维前缀和：sum[i][j] 表示矩阵前 i 行 j 列中满足条件的个数。每组询问 O(1)。</p>
+<p>坑点：C(0,0)=1 是否算待看题；j 只到 i，但前缀和补成方阵方便查询；k 可能是合数，递推取模不除以任何数，所以安全。</p>
+</div>
+<div class="prob"><h3>例 2：卢卡斯定理 <a class="src" href="https://www.luogu.com.cn/problem/P3807" target="_blank" rel="noopener">题目链接</a></h3>
+<p>模板题：给 n,m,p，求 C(n+m,m) mod p，p 为质数但不一定很大。</p>
+<p>建模：预处理 p 以内阶乘/逆元（p 最大约 1e5），套 lucas(n+m,m,p)。</p>
+<p>坑点：n,m 到 1e18 要用 long long；p 每次可能不同，按每组重新预处理；结果是 p 进制逐位乘，别漏 return 1 的基础情况。</p>
+</div>
+</div>
+<h2>易错点清单（症状 → 原因 → 检查）</h2><ul class="pitfalls"><li>对组合数直接 fact[n]/fact[k]*... 取模 → 除法不能直接做 → 用逆元 invfact。</li><li>n≥MOD 时仍用阶乘逆元表 → fact[n] 变 0 无法求逆 → 改用 Lucas 并确保 n 的逐位拆分。</li><li>Lucas 中 k%p&gt;n%p 仍继续算 → 结果非 0 → 这一位组合数本来就是 0，直接返回 0。</li><li>容斥符号交替写错 → 重复计数没去 → 按“加奇数个、减偶数个”的集合大小规律检查。</li><li>忘记取模或乘法溢出 → 用 long long 且每步取模。</li></ul>
+<h2>自测题：先自己答，再展开答案</h2><div class="qa">
+<details><summary>1. C(5,2) 等于多少？用阶乘表达是？</summary><p>10；5!/(2!3!)。</p></details>
+<details><summary>2. 为什么组合数取模要用逆元？</summary><p>模运算下除法不封闭，需要乘以分母的模逆元（模为质数时 b^(p-2)）。</p></details>
+<details><summary>3. Lucas 定理适用的前提是什么？</summary><p>模数 p 必须是质数；若是合数不能用简单 Lucas。</p></details>
+<details><summary>4. 从 1..n 中选 k 个数且不能同时选相邻两个，怎么想？</summary><p>常用插空法/转化：把选了 k 个看成在 n-k 个空里放，或转成组合数 C(n-k+1,k)（要求不选相邻）。</p></details>
+</div>
+<div class="links"><a href="../../技能树.html">← 回技能树</a><a href="../../考试范围.html">看省赛/国赛/复试范围</a><a href="https://www.luogu.com.cn/problem/P2822" target="_blank" rel="noopener">洛谷 P2822 组合数问题</a><a href="https://www.luogu.com.cn/problem/P3807" target="_blank" rel="noopener">洛谷 P3807 卢卡斯定理</a></div>
+</article><footer>这是技能树补课讲义，不冒充左神原课；先读透推导与模板，再用节点里的题单验收。</footer>
 </div></body></html>

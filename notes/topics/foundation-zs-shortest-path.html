@@ -1,35 +1,123 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>最短路：先看边权有没有负数 · 蓝桥技能树补课讲义</title>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>最短路：Dijkstra、Floyd、Bellman-Ford 与 Johnson · 蓝桥技能树补充讲义</title>
 <link rel="stylesheet" href="../../assets/topic.css">
 </head><body><div class="w">
 <header class="masthead"><div class="masthead-inner">
 <a class="brand" href="../../技能树.html"><span class="brand-mark">C++</span>算法通关之路</a>
 <nav class="nav"><a href="../../技能树.html">技能树</a><a href="../../考试范围.html">考试范围</a><a href="../../路线.html">学习路线</a><a href="../../题库.html">题库</a></nav>
 </div></header>
-<section class="hero"><p class="eyebrow">无对应课程 · 自学补课</p><h1>最短路：先看边权有没有负数</h1><p>最短路求两点间最小代价；选算法先看边权是否有负数、是单源还是多源。</p></section>
+<section class="hero"><p class="eyebrow">无对应课程 · 自学补课</p>
+<h1>最短路：Dijkstra、Floyd、Bellman-Ford 与 Johnson</h1><p>最短路回答“从一点到另一点的最小代价”。非负边用 Dijkstra，小图多源用 Floyd，有负边用 Bellman-Ford，全源带负边用 Johnson。</p></section>
 <article>
-<h2>什么时候会用到</h2><p>路线规划、最少花费、最少换乘、网络延迟，以及图上的“最小代价”问题。</p>
-<h2>手写步骤</h2><ol><li>非负边单源：Dijkstra + 优先队列，dist 初始 INF，松弛成功才入队。</li><li>有负边：Bellman-Ford/SPFA，还能判负环；不要用 Dijkstra。</li><li>多源小图：Floyd 三重循环，dis[i][j]=min(dis[i][j],dis[i][k]+dis[k][j])。</li><li>先确定起点、终点、边权类型，再选算法；不要背了模板就乱套。</li></ol>
-<h2>模板 / 代码</h2><pre><code>vector&lt;long long&gt; dist(n + 1, INF);
-priority_queue&lt;pair&lt;long long,int&gt;,
-               vector&lt;pair&lt;long long,int&gt;&gt;,
-               greater&lt;pair&lt;long long,int&gt;&gt;&gt; pq;
-dist[s] = 0; pq.push({0, s});
-while (!pq.empty()) {
-    auto [d, u] = pq.top(); pq.pop();
-    if (d != dist[u]) continue;
-    for (auto [v, w] : g[u]) {
-        if (dist[v] &gt; d + w) {
-            dist[v] = d + w;
-            pq.push({dist[v], v});
+<nav class="toc"><b>本篇目录</b><ol><li><a href="#s1">一、几个基本概念</a></li><li><a href="#s2">二、Dijkstra：非负边最常用</a></li><li><a href="#s3">三、Floyd：三重循环求全源</a></li><li><a href="#s4">四、Bellman-Ford 与负环</a></li><li><a href="#s5">五、Johnson：全源最短路 + 负边</a></li><li><a href="#s6">六、算法选择表</a></li></ol></nav>
+<section id="s1"><h2>一、几个基本概念</h2>
+<p>图中的边有权值（长度/费用/时间），路径长度是路上边权之和。单源最短路：固定一个起点 s，求 s 到所有点的最短距离；全源最短路：求任意两点之间的最短距离。</p><p>负边：边权可以为负。此时“绕一圈再回来”可能让路径越来越短（负环），最短路不存在（为 -∞）。所以有负环时算法要能报告或题目保证没有。</p><p>松弛操作：如果 dist[u] 已知，且存在边 u→v 权 w，那么 dist[v] 可以尝试更新为 dist[u]+w；这就是所有最短路算法的核心动作。</p></section>
+<section id="s2"><h2>二、Dijkstra：非负边最常用</h2>
+<p>适用条件：所有边权非负。如果存在负边，Dijkstra 的贪心前提（已经确定的最短点不会再被更短路径更新）会失效。</p><p>流程：起点 dist[s]=0，其余 INF；每次从优先队列取出当前距离最小的未确定点 u；如果取出的距离和 dist[u] 不一致说明是旧记录，跳过；否则枚举 u 的所有出边做松弛，把更短的新距离压入小根堆。</p><p>为什么正确：边权非负时，当前距离最小的点不可能再通过其他未确定点绕路变得更短，因此它的 dist 已经最终确定。</p><p>复杂度：O((n+m) log n)（堆优化），n,m 到 2×10^5 完全可过。</p>
+<pre><code>#include &lt;bits/stdc++.h&gt;
+using namespace std;
+typedef long long ll;
+const ll INF = 4e18;
+
+struct Edge { int to; ll w; };
+int n, m, s;
+vector&lt;Edge&gt; g[100005];
+ll dist[100005];
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    cin &gt;&gt; n &gt;&gt; m &gt;&gt; s;
+    for (int i = 0; i &lt; m; i++) {
+        int u, v; ll w; cin &gt;&gt; u &gt;&gt; v &gt;&gt; w;
+        g[u].push_back({v, w});
+    }
+    fill(dist, dist + n + 1, INF);
+    priority_queue&lt;pair&lt;ll,int&gt;, vector&lt;pair&lt;ll,int&gt;&gt;, greater&lt;pair&lt;ll,int&gt;&gt;&gt; pq;
+    dist[s] = 0; pq.push({0, s});
+    while (!pq.empty()) {
+        auto [d, u] = pq.top(); pq.pop();
+        if (d != dist[u]) continue;       // 过期记录
+        for (auto&amp; e : g[u]) {
+            if (dist[e.to] &gt; d + e.w) {
+                dist[e.to] = d + e.w;
+                pq.push({dist[e.to], e.to});
+            }
         }
     }
-}</code></pre><div class="note">先理解每一行的作用，再默写；不要只复制。</div>
-<h2>拿一道题走一遍</h2><p>n 个点 m 条非负边，求 1 到 n 的最短距离；Dijkstra 每次取当前 dist 最小的点，松弛它的邻居。</p>
-<h2>学完到哪一步</h2><p>这页覆盖 Dijkstra、Floyd 和负权判断；节点里的 Johnson 全源最短路需要势能和负权处理，本页没有展开，先做弱化版/标准版，再单独补 Johnson。</p>
-<h2>易错点</h2><ul><li>INF 加边权溢出；用 long long 且 INF 不要太大。</li><li>Dijkstra 重复处理已出队点，忘记 if (d != dist[u]) continue。</li><li>Floyd 把 k 写进最内层，或初始化 dis[i][i] 不为 0。</li></ul>
-<div class="links"><a href="../../技能树.html">← 回技能树</a><a href="../../考试范围.html">看省赛/国赛/复试范围</a><a href="https://www.luogu.com.cn/problem/P4779" target="_blank" rel="noopener">洛谷 P4779 单源最短路径</a></div>
-</article>
-<footer>这是技能树的“无课程节点”补课讲义，不冒充左神原课；先把步骤和模板写熟，再用节点里的题单验收。</footer>
+    for (int i = 1; i &lt;= n; i++) {
+        if (dist[i] == INF) cout &lt;&lt; -1 &lt;&lt; &#x27; &#x27;;
+        else cout &lt;&lt; dist[i] &lt;&lt; &#x27; &#x27;;
+    }
+    return 0;
+}</code></pre></section>
+<section id="s3"><h2>三、Floyd：三重循环求全源</h2>
+<p>适用：n≤500 左右的小图，边权可以为负（但不能有负环）。用邻接矩阵 dist[i][j] 存 i 到 j 的最短距离，初始 dist[i][i]=0，有边则取最小权。</p><p>核心三重循环：枚举中转点 k，再枚举起点 i 和终点 j，如果 dist[i][k]+dist[k][j] &lt; dist[i][j] 就更新。k 必须在最外层，表示“只允许经过 0..k 这些中转点”。</p><p>复杂度 O(n³)。n=500 时 1.25×10^8 次，C++ 开 O2 能过；n=1000 就太慢。</p>
+<pre><code>for (int k = 1; k &lt;= n; k++)
+    for (int i = 1; i &lt;= n; i++)
+        if (dist[i][k] &lt; INF)
+            for (int j = 1; j &lt;= n; j++)
+                if (dist[k][j] &lt; INF &amp;&amp; dist[i][j] &gt; dist[i][k] + dist[k][j])
+                    dist[i][j] = dist[i][k] + dist[k][j];</code></pre>
+<div class="note warn">循环顺序不能把 k 写在里面，否则不是 Floyd；距离相加前判断 INF，防止溢出。</div></section>
+<section id="s4"><h2>四、Bellman-Ford 与负环</h2>
+<p>适用：有负边、n 较小（n≤几千，m≤几万）。做法：把所有边存起来，进行 n-1 轮松弛，每轮枚举所有边尝试更新。为什么 n-1 轮？一条不重复点的最短路径最多 n-1 条边。</p><p>判负环：做完 n-1 轮后再枚举一遍所有边，如果还能松弛，说明存在从起点可达的负环。</p><p>SPFA 是 Bellman-Ford 的队列优化版，随机图很快，但最坏 O(nm)，比赛遇到卡 SPFA 的数据会超时；没有特别理由优先用堆优化 Dijkstra，有负边且规模小再考虑 Bellman-Ford。</p>
+<pre><code>struct Edge { int u, v; ll w; };
+vector&lt;Edge&gt; edges;
+fill(dist, dist + n + 1, INF);
+dist[s] = 0;
+for (int i = 1; i &lt; n; i++) {
+    bool changed = false;
+    for (auto&amp; e : edges) {
+        if (dist[e.u] &lt; INF &amp;&amp; dist[e.v] &gt; dist[e.u] + e.w) {
+            dist[e.v] = dist[e.u] + e.w;
+            changed = true;
+        }
+    }
+    if (!changed) break; // 提前结束
+}
+// 再做一轮，如果还能松弛则存在负环</code></pre></section>
+<section id="s5"><h2>五、Johnson：全源最短路 + 负边</h2>
+<p>问题：n 到 500、m 到较大，且有负边，不能用 Floyd（太慢）也不能直接跑 n 次 Dijkstra（负边不行）。</p><p>Johnson 思路：加一个虚拟源点 0，向所有点连一条权为 0 的边；用 Bellman-Ford/SPFA 求出从 0 到每个点的最短距离 h[v]（因为 0→v 权 0，h 不会无穷大；若有负环则报错）。</p><p>重加权：把每条边 (u,v,w) 改成 w&#x27; = w + h[u] - h[v]。由 h[v] ≤ h[u]+w 可知 w&#x27; ≥ 0，于是可以用 Dijkstra！并且新图与原图的最短路径一一对应：原图中 s→v 的最短距离 = 新图中 s→v 的最短距离 - h[s] + h[v]。</p><p>复杂度：Bellman-Ford 一次 O(nm) + n 次 Dijkstra O(n(m log n))，比 Floyd 的 O(n³) 在稀疏图上快很多。</p>
+<pre><code>// 核心：SPFA 求势能 h，再重加权跑 n 次 Dijkstra
+vector&lt;ll&gt; h(n + 1, 0); // 相当于虚拟源 0 向所有点连 0 边，初值都为 0
+queue&lt;int&gt; q; vector&lt;bool&gt; inq(n + 1, true);
+for (int i = 1; i &lt;= n; i++) q.push(i);
+while (!q.empty()) {
+    int u = q.front(); q.pop(); inq[u] = false;
+    for (auto&amp; e : g[u]) {
+        if (h[e.to] &gt; h[u] + e.w) {
+            h[e.to] = h[u] + e.w;
+            if (!inq[e.to]) { q.push(e.to); inq[e.to] = true; }
+        }
+    }
+}
+// 重加权后的 Dijkstra：边权 w&#x27; = w + h[u] - h[v] &gt;= 0
+// 从 s 跑完 Dijkstra 得 d&#x27;[v]，原图距离 = d&#x27;[v] - h[s] + h[v]</code></pre>
+<div class="note">若 SPFA 过程中某个点入队次数超过 n，说明存在负环，全源最短路无定义（按题目要求输出）。</div></section>
+<section id="s6"><h2>六、算法选择表</h2>
+<div class="tbl"><table><thead><tr><th>场景</th><th>算法</th><th>复杂度</th></tr></thead><tbody><tr><td>单源、边权非负</td><td>堆优化 Dijkstra</td><td>O((n+m) log n)</td></tr><tr><td>多源、小图 n≤500</td><td>Floyd</td><td>O(n³)</td></tr><tr><td>单源、有负边、无负环</td><td>Bellman-Ford/SPFA</td><td>O(nm) / 平均快</td></tr><tr><td>全源、有负边、稀疏</td><td>Johnson</td><td>O(nm + n m log n)</td></tr><tr><td>只问两点是否连通/步数</td><td>BFS</td><td>O(n+m)</td></tr></tbody></table></div></section>
+<h2 class="big">典型题拆解</h2><div class="problems">
+<div class="prob"><h3>例 1：单源最短路径（标准版） <a class="src" href="https://www.luogu.com.cn/problem/P4779" target="_blank" rel="noopener">题目链接</a></h3>
+<p>模板题：非负边，求起点到所有点的最短路，n,m 到 10^5/2×10^5。</p>
+<p>建模：堆优化 Dijkstra，dist 用 long long，INF 设 4e18 并注意不要溢出（判断 d &gt; INF - w 或用 4e18 配合不超过 1e9 的路径和）。</p>
+<p>坑点：过期堆元素要 `if (d != dist[u]) continue;`；输出不可达按题目要求不输出。</p>
+</div>
+<div class="prob"><h3>例 2：Johnson 全源最短路 <a class="src" href="https://www.luogu.com.cn/problem/P5905" target="_blank" rel="noopener">题目链接</a></h3>
+<p>模板题：n≤3000, m≤6000，可能有负边，若存在负环输出 -1，否则输出特殊格式的距离表。</p>
+<p>步骤：虚拟源 SPFA 求 h 并判负环 → 重加权 → 每个点跑一次 Dijkstra → 还原距离。</p>
+<p>坑点：输出格式可能要求求和截断，仔细看题；负环检测 SPFA 计数可能因重边误判，可以改用 Bellman-Ford（n≤3000，m=6000，n*m=1.8e7 可接受）更稳。</p>
+</div>
+</div>
+<h2>易错点清单（症状 → 原因 → 检查）</h2><ul class="pitfalls"><li>Dijkstra 用于负边图 → 结果错误 → 先确认所有边权非负，否则改 Johnson/Bellman-Ford。</li><li>dist 初始化不是 INF 或溢出 → 结果变成荒谬大数 → 用 4e18 且相加前判断 INF。</li><li>Floyd 循环顺序写错 → 把 k 写到内层 → k 必须在最外层。</li><li>Bellman-Ford 忘了判负环 → 负环时无限松弛/结果不对 → 第 n 轮还能松弛就是负环。</li><li>Johnson 还原距离忘加 h[s] 减 h[v] → 距离整体偏移 → 严格按 原距离 = d&#x27; - h[s] + h[v] 还原。</li></ul>
+<h2>自测题：先自己答，再展开答案</h2><div class="qa">
+<details><summary>1. Dijkstra 为什么不能处理负边？</summary><p>贪心前提被破坏：一个距离已经确定的点可能通过负边被更短路径更新，队列取出的顺序不再保证最终性。</p></details>
+<details><summary>2. n=500 的稠密图，Floyd 和 n 次 Dijkstra 哪个更合适？</summary><p>Floyd O(n³)=1.25×10^8 常数小、实现简单；稀疏时 n 次 Dijkstra 更好，稠密也可比较常数。</p></details>
+<details><summary>3. Johnson 重加权后为什么边权非负？</summary><p>由 h[v] ≤ h[u]+w（最短距离三角不等式）移项得 w+h[u]-h[v] ≥ 0。</p></details>
+<details><summary>4. Bellman-Ford 进行 n-1 轮的原因？</summary><p>不含重复点的简单路径最多 n-1 条边，逐轮至少确定一条边的最短路径。</p></details>
+</div>
+<div class="links"><a href="../../技能树.html">← 回技能树</a><a href="../../考试范围.html">看省赛/国赛/复试范围</a><a href="https://www.luogu.com.cn/problem/P4779" target="_blank" rel="noopener">洛谷 P4779 单源最短路径</a><a href="https://www.luogu.com.cn/problem/P5905" target="_blank" rel="noopener">洛谷 P5905 Johnson 全源最短路</a></div>
+</article><footer>这是技能树补课讲义，不冒充左神原课；先读透推导与模板，再用节点里的题单验收。</footer>
 </div></body></html>

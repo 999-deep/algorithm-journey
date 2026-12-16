@@ -1,28 +1,70 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>字符串基础：怎么读、怎么数 · 蓝桥技能树补课讲义</title>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>字符串基础：怎么读、怎么数 · 蓝桥技能树补充讲义</title>
 <link rel="stylesheet" href="../../assets/topic.css">
 </head><body><div class="w">
 <header class="masthead"><div class="masthead-inner">
 <a class="brand" href="../../技能树.html"><span class="brand-mark">C++</span>算法通关之路</a>
 <nav class="nav"><a href="../../技能树.html">技能树</a><a href="../../考试范围.html">考试范围</a><a href="../../路线.html">学习路线</a><a href="../../题库.html">题库</a></nav>
 </div></header>
-<section class="hero"><p class="eyebrow">无对应课程 · 自学补课</p><h1>字符串基础：怎么读、怎么数</h1><p>字符串题一半的坑在“怎么读”和“下标怎么算”，不是算法本身。</p></section>
+<section class="hero"><p class="eyebrow">无对应课程 · 自学补课</p>
+<h1>字符串基础：怎么读、怎么数</h1><p>字符串题一半的坑在“怎么读”和“下标怎么算”，不是算法本身。把输入、ASCII 和边界处理顺，标题统计、ISBN 这类题就能稳稳拿分。</p></section>
 <article>
-<h2>什么时候会用到</h2><p>题目包含单词、整行文本、回文、字符统计、ISBN/日期格式等输入时。</p>
-<h2>手写步骤</h2><ol><li>先判断有没有空格：没有空格可以用 cin &gt;&gt; s；有空格必须 getline(cin, s)。</li><li>前面刚用过 &gt;&gt; 时，先 getline 吃掉行末换行，再读整行。</li><li>std::string 的有效下标是 0..size()-1；size() 是无符号数，和 int 比较先转 int。</li><li>字符转数字用 s[i]-&#x27;0&#x27;，不要直接强转；大小写转换用 toupper/tolower。</li></ol>
-<h2>模板 / 代码</h2><pre><code>string s;
+<nav class="toc"><b>本篇目录</b><ol><li><a href="#s1">一、先决定怎么读</a></li><li><a href="#s2">二、下标、长度与字符本质</a></li><li><a href="#s3">三、逐字符扫描的万能骨架</a></li><li><a href="#s4">四、手推一个统计样例</a></li><li><a href="#s5">五、数字字符串与整数的互相转换</a></li><li><a href="#s6">六、回文、比较与排序</a></li></ol></nav>
+<section id="s1"><h2>一、先决定怎么读</h2>
+<p>C++ 的 std::string 可以理解成“字符数组 + 自动扩容 + 一堆现成函数”。但第一步不是函数，是确认题目输入长什么样：</p><p>没有空格的一个词（如 hello、2023-10-01）用 cin &gt;&gt; s；带空格的一整行（如 Hello World）必须 getline(cin, s)。如果先读了整数再用 getline，中间要 ignore 掉换行。</p>
+<pre><code>int n;
+cin &gt;&gt; n;
+cin.ignore(numeric_limits&lt;streamsize&gt;::max(), &#x27;\n&#x27;);
+string s;
 getline(cin, s);
-int letters = 0, digits = 0;
+cout &lt;&lt; &quot;n=&quot; &lt;&lt; n &lt;&lt; &quot; len=&quot; &lt;&lt; s.size() &lt;&lt; &#x27;\n&#x27;;</code></pre></section>
+<section id="s2"><h2>二、下标、长度与字符本质</h2>
+<p>s.size() 返回的长度是 size_t（无符号整数），从前往后下标是 0 到 s.size()-1。倒着遍历时如果写 `for (int i = s.size()-1; i &gt;= 0; i--)`，s.size() 为 0 时会发生下溢，最好先把长度存成 int n = s.size()。</p><p>字符 char 在底层存的是 ASCII 码。&#x27;0&#x27; 的码是 48，&#x27;a&#x27; 是 97，&#x27;A&#x27; 是 65。所以 `s[i] - &#x27;0&#x27;` 把数字字符转成真正的整数；`s[i] - &#x27;a&#x27;` 把字母映射到 0..25。直接 `(int)s[i]` 得到的是 ASCII 码，不是数字。</p>
+<div class="tbl"><table><thead><tr><th>写法</th><th>作用</th><th>例子</th></tr></thead><tbody><tr><td>sh - &#x27;0&#x27;</td><td>数字字符转整数</td><td>&#x27;7&#x27; - &#x27;0&#x27; = 7</td></tr><tr><td>s[i] - &#x27;a&#x27;</td><td>小写字母转 0..25</td><td>&#x27;c&#x27; - &#x27;a&#x27; = 2</td></tr><tr><td>toupper(c)</td><td>转大写</td><td>放在 &lt;cctype&gt;，传 unsigned char</td></tr><tr><td>reverse(s.begin(), s.end())</td><td>原地反转</td><td>判断回文常用</td></tr><tr><td>s.substr(l, len)</td><td>截取子串</td><td>从 l 开始取 len 个字符</td></tr><tr><td>s.find(t)</td><td>查找子串</td><td>找不到返回 string::npos</td></tr></tbody></table></div></section>
+<section id="s3"><h2>三、逐字符扫描的万能骨架</h2>
+<p>绝大多数入门字符串题，都是从头到尾看每个字符，根据它是不是字母、数字、元音、空格来累加或改写。写出骨架后，根据题意改 if 条件就行。</p>
+<pre><code>int letters = 0, digits = 0, spaces = 0;
 for (char c : s) {
     if (isalpha((unsigned char)c)) letters++;
-    if (isdigit((unsigned char)c)) digits++;
+    else if (isdigit((unsigned char)c)) digits++;
+    else if (c == &#x27; &#x27;) spaces++;
 }
-cout &lt;&lt; letters &lt;&lt; &quot; &quot; &lt;&lt; digits &lt;&lt; &quot;\n&quot;;</code></pre><div class="note">先理解每一行的作用，再默写；不要只复制。</div>
-<h2>拿一道题走一遍</h2><p>统计一行里字母和数字的个数。先 getline 读整行，再遍历每个字符；如果要读单词，改用 cin &gt;&gt; s。</p>
-<h2>学完到哪一步</h2><p>这页覆盖读入、遍历和字符统计，节点里的标题统计、ISBN、单词数都够用；LQ 聚合如果卡，先按题意把字符串拆成字段，再逐段处理。</p>
-<h2>易错点</h2><ul><li>混用 cin &gt;&gt; 和 getline，读到空行。</li><li>char 可能是负值，传给 isalpha 前转 unsigned char。</li><li>把字符当整数时忘记减 &#x27;0&#x27; 或 &#x27;a&#x27;。</li></ul>
-<div class="links"><a href="../../技能树.html">← 回技能树</a><a href="../../考试范围.html">看省赛/国赛/复试范围</a><a href="https://www.luogu.com.cn/problem/P5015" target="_blank" rel="noopener">洛谷 P5015 标题统计</a></div>
-</article>
-<footer>这是技能树的“无课程节点”补课讲义，不冒充左神原课；先把步骤和模板写熟，再用节点里的题单验收。</footer>
+cout &lt;&lt; letters &lt;&lt; &#x27; &#x27; &lt;&lt; digits &lt;&lt; &#x27; &#x27; &lt;&lt; spaces &lt;&lt; &#x27;\n&#x27;;</code></pre>
+<div class="note">isalpha/isdigit 接收 int，char 在有符号平台上可能是负数，先强转 unsigned char 更安全。</div></section>
+<section id="s4"><h2>四、手推一个统计样例</h2>
+<p>输入 `Hello 2024!`。逐字符扫描：H/e/l/l/o 是字母共 5 个；空格 1 个；2/0/2/4 是数字共 4 个；! 既非字母也非数字，跳过。结果 letters=5, digits=4, spaces=1。</p><p>如果题目问“最长单词”或“每个单词长度”，就在空格处分隔，维护当前长度 cur 和答案 mx；注意最后一个单词后面没有空格，循环结束后还要再更新一次 mx。</p></section>
+<section id="s5"><h2>五、数字字符串与整数的互相转换</h2>
+<p>大整数（超过 18 位）不能读进 long long，这时就直接当字符串处理，逐位模拟加减乘。普通范围内可以用 stoi(s) / stoll(s) 转整数，to_string(x) 把整数转字符串。但蓝桥题里更常见的是自己拆位，因为还要统计数字出现次数或处理前导零。</p>
+<pre><code>// 把数字字符串逐位加起来
+int digitSum = 0;
+for (char c : s) digitSum += c - &#x27;0&#x27;;
+
+// 整数转字符串再逐位处理
+string t = to_string(12345);
+for (char c : t) cout &lt;&lt; c &lt;&lt; &#x27; &#x27;;</code></pre></section>
+<section id="s6"><h2>六、回文、比较与排序</h2>
+<ul><li>判断回文：双指针 i=0, j=len-1，向中间靠拢，只要有 s[i]!=s[j] 就不是回文。</li><li>字符串比较：直接 `a &lt; b` 是按字典序，逐字符比 ASCII，短前缀更小（abc &lt; abcd）。</li><li>按长度/字典序排序：`sort(v.begin(), v.end(), [](const string&amp; a, const string&amp; b){ if (a.size()!=b.size()) return a.size()&lt;b.size(); return a&lt;b; });`</li><li>读入含逗号、冒号分隔的字段时，不要硬 getline 整行，可以用 stringstream 或逐个字符扫描。</li></ul></section>
+<h2 class="big">典型题拆解</h2><div class="problems">
+<div class="prob"><h3>例 1：标题统计 <a class="src" href="https://www.luogu.com.cn/problem/P5015" target="_blank" rel="noopener">题目链接</a></h3>
+<p>题意翻译：读入一行标题（可能含空格），统计其中空格以外的字符个数。</p>
+<p>建模：整行 getline；遍历每个字符，只要 c != &#x27; &#x27; 就计数。也可以用 `cin.get()` 读到换行。</p>
+<p>坑点：如果直接用 cin &gt;&gt; s，只会读第一个词，空格后的全部丢失；这是本题最常见的 WA 原因。</p>
+</div>
+<div class="prob"><h3>例 2：统计单词数 <a class="src" href="https://www.luogu.com.cn/problem/P1308" target="_blank" rel="noopener">题目链接</a></h3>
+<p>题意翻译：给一个单词和一行文章，问单词出现次数和第一次出现的首字母位置（从 0 开始）。忽略大小写，且必须整词匹配（不能是另一个单词的一部分）。</p>
+<p>建模：先把文章和单词都转成小写；可以在文章前后各补一个空格、单词前后也补空格，再循环用 find 找匹配位置；或者逐字符切出每个单词比较。</p>
+<p>坑点：大小写统一要用 toupper/tolower；位置是原文章中的位置，不能减去后补空格带来的偏移；找不到输出 -1。</p>
+</div>
+</div>
+<h2>易错点清单（症状 → 原因 → 检查）</h2><ul class="pitfalls"><li>getline 读到空字符串 → 前面用了 cin &gt;&gt; → 在中间 cin.ignore 到换行；或者整题统一用 getline。</li><li>单词统计漏掉最后一个单词 → 最后一个词后面没有空格，循环里没触发结算 → 循环结束后再更新一次答案。</li><li>数组越界或倒序遍历崩 → `s.size()-1` 在空串时下溢 → 先转成 int 长度再遍历。</li><li>大小写敏感导致匹配失败 → 忘记统一转小写/大写 → 先对原串和模式都转同一大小写，位置仍按原串长度算。</li><li>字符转数字用了 `int(c)` → 得到 ASCII 码 → 写成 `c - &#x27;0&#x27;`。</li></ul>
+<h2>自测题：先自己答，再展开答案</h2><div class="qa">
+<details><summary>1. `string s = &quot;abc&quot;; s.size()` 是多少？s[3] 是什么？</summary><p>长度 3；下标合法范围是 0..2，s[3] 越界不可访问。</p></details>
+<details><summary>2. 为什么 `toupper(s[i])` 前有时要转 unsigned char？</summary><p>char 可能是有符号的，负字符传给 cctype 函数是未定义行为；转 unsigned char 后安全。</p></details>
+<details><summary>3. 输入 `a b c`，用 cin &gt;&gt; s 只读一次，s 是什么？</summary><p>s 只等于 &quot;a&quot;，后面两个词还留在输入流里。要读整行应当用 getline。</p></details>
+<details><summary>4. 怎样在一行里判断两个词是否相等而不区分大小写？</summary><p>逐字符比较 tolower((unsigned char)a[i]) 和 tolower((unsigned char)b[j])，长度也要一致。</p></details>
+</div>
+<div class="links"><a href="../../技能树.html">← 回技能树</a><a href="../../考试范围.html">看省赛/国赛/复试范围</a><a href="https://www.luogu.com.cn/problem/P5015" target="_blank" rel="noopener">洛谷 P5015 标题统计</a><a href="https://www.luogu.com.cn/problem/P1308" target="_blank" rel="noopener">洛谷 P1308 统计单词数</a></div>
+</article><footer>这是技能树补课讲义，不冒充左神原课；先读透推导与模板，再用节点里的题单验收。</footer>
 </div></body></html>

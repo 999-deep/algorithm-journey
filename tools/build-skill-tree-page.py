@@ -209,6 +209,13 @@ h1{font-size:30px;line-height:1.25;margin:0 0 6px;letter-spacing:-.4px}
 .focusbar button:hover{background:#e3f1e7}
 .workbench{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start}
 .workbench.has-panel{grid-template-columns:minmax(0,1fr) 390px}
+.graph-wrap{position:relative;min-width:0}
+.zoombox{display:inline-flex;align-items:center;gap:2px;padding:2px;border:1px solid #d8e1da;border-radius:9px;background:#fff}
+.zoombox button{border:0;background:transparent;color:#355445;min-width:27px;height:27px;border-radius:6px;font:600 14px/1 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif;cursor:pointer;padding:0}
+.zoombox button:hover{background:#e8f1ea;color:#1e5a42}
+.zoombox #zoomPct{min-width:46px;font-size:11.5px}
+.zoombox #zoomFit{width:auto;padding:0 8px;font-size:11.5px}
+.zoomstage{position:relative;transform-origin:0 0}
 .panel{position:sticky;top:84px;width:auto;height:auto;max-height:calc(100vh - 100px);overflow:auto;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 10px 30px rgba(18,41,33,.08);z-index:2;padding:0}
 .panel[hidden]{display:none}
 .panel-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;position:sticky;top:0;z-index:3;padding:14px 16px 10px;border-bottom:1px solid var(--line);background:#fffdf8}
@@ -258,16 +265,18 @@ footer a{color:var(--acc);text-decoration:none}
 </header>
 <div class="toolbar">
   <div class="progress"><div class="track"><div class="fill" id="barFill"></div></div><span class="ptext" id="barText">0 / 0 必做</span></div>
-  <div class="tools"><input id="q" placeholder="搜节点、知识点或题目" autocomplete="off" aria-label="搜索技能树"><button class="tbtn" id="foldAll" type="button">折叠全部</button><button class="tbtn" id="locate" type="button">定位未完成</button><button class="tbtn danger" id="reset" type="button">重置</button></div>
+  <div class="tools"><input id="q" placeholder="搜节点、知识点或题目" autocomplete="off" aria-label="搜索技能树"><button class="tbtn" id="foldAll" type="button">折叠全部</button><button class="tbtn" id="locate" type="button">定位未完成</button><button class="tbtn danger" id="reset" type="button">重置</button><span class="zoombox" role="group" aria-label="缩放画布"><button id="zoomOut" type="button" title="缩小 (Ctrl + 滚轮)">−</button><button id="zoomPct" type="button" title="恢复 100%">100%</button><button id="zoomIn" type="button" title="放大 (Ctrl + 滚轮)">+</button><button id="zoomFit" type="button" title="整张技能树缩进窗口">适应</button></span></div>
 </div>
-<div class="legend"><span class="lg"><i class="dot"></i>省赛基础</span><span class="lg"><i class="dot n"></i>国赛进阶</span><span class="lg"><i class="dot c"></i>课程专题</span><span class="lg"><i class="dot e"></i>补充专题</span><span class="hint"><b>__PRIMER_COUNT__</b> 个知识铺垫 · 点节点在原图点亮前置子图 · 点列标题可折叠整列 · 按住空白拖动</span></div>
+<div class="legend"><span class="lg"><i class="dot"></i>省赛基础</span><span class="lg"><i class="dot n"></i>国赛进阶</span><span class="lg"><i class="dot c"></i>课程专题</span><span class="lg"><i class="dot e"></i>补充专题</span><span class="hint"><b>__PRIMER_COUNT__</b> 个知识铺垫 · 点节点在原图点亮前置子图 · Ctrl+滚轮缩放 · 点列标题折叠 · 按住空白拖动</span></div>
 <div class="focusbar" id="focusBar" hidden><span id="focusText"></span><button id="clearFocus" type="button">清除点亮</button></div>
 <div class="workbench" id="workbench">
-<div class="graph" id="graph"><div class="canvas" style="width:__CANVAS_W__px;height:__CANVAS_H__px">
+<div class="graph-wrap">
+<div class="graph" id="graph"><div class="zoomstage" id="zoomStage"><div class="canvas" style="width:__CANVAS_W__px;height:__CANVAS_H__px">
 <svg class="edges" viewBox="0 0 __CANVAS_W__ __CANVAS_H__" preserveAspectRatio="none">__EDGES__</svg>
 __COLS__
 __NODES__
-</div></div>
+</div></div></div>
+</div>
 <aside class="panel" id="panel" hidden aria-label="节点详情"></aside>
 </div>
 <footer>数据来自左程云《算法通关之路》前 135 集、蓝桥真题与洛谷题单。标“知识铺垫”的节点，是课件没有单独成节、或需要先补基础的内容，由本页按“解决什么—怎么做—易错”补讲，不冒充左神原课。进度只保存在本机浏览器。可回 <a href="路线.html">学习路线</a> 看课程与笔记。</footer>
@@ -286,6 +295,9 @@ __NODES__
   try{var raw=JSON.parse(localStorage.getItem(STORE)||"[]");if(Array.isArray(raw))done=new Set(raw);}catch(e){}
   var graph=document.getElementById("graph"), panel=document.getElementById("panel");
   var workbench=document.getElementById("workbench"), focusBar=document.getElementById("focusBar"), focusText=document.getElementById("focusText");
+  var zoomStage=document.getElementById("zoomStage"), zoomPct=document.getElementById("zoomPct");
+  var ZOOM_STORE="lanqiao-skill-zoom-v1", ZMIN=.4, ZMAX=1.6, zoom=1, CW=0, CH=0;
+  try{var zraw=Number(localStorage.getItem(ZOOM_STORE));if(zraw>=ZMIN&&zraw<=ZMAX)zoom=zraw;}catch(e){}
   var canvas=graph.querySelector(".canvas"), svg=graph.querySelector(".edges");
   var q=document.getElementById("q"), panelNode=null, active=null;
   var barFill=document.getElementById("barFill"), barText=document.getElementById("barText");
@@ -346,9 +358,39 @@ __NODES__
       x+=isFolded?FOLDW:XGAP;
     });
     var cw=Math.max(x+24,700),ch=Math.max(maxBottom+46,560);
+    CW=cw; CH=ch;
     canvas.style.width=cw+"px";canvas.style.height=ch+"px";
     svg.setAttribute("viewBox","0 0 "+cw+" "+ch);svg.setAttribute("width",cw);svg.setAttribute("height",ch);
+    applyZoom();
     drawEdges();
+  }
+  function applyZoom(){
+    if(!CW||!CH)return;
+    zoomStage.style.width=(CW*zoom)+"px";
+    zoomStage.style.height=(CH*zoom)+"px";
+    canvas.style.transform="scale("+zoom+")";
+    zoomPct.textContent=Math.round(zoom*100)+"%";
+    try{localStorage.setItem(ZOOM_STORE,String(zoom));}catch(e){}
+  }
+  function setZoom(z,clientX,clientY){
+    z=Math.max(ZMIN,Math.min(ZMAX,Math.round(z*100)/100));
+    if(Math.abs(z-zoom)<.001)return;
+    var gr=graph.getBoundingClientRect();
+    var ax=(clientX==null?gr.left+gr.width/2:clientX)-gr.left;
+    var ay=(clientY==null?gr.top+gr.height/2:clientY)-gr.top;
+    var wx=(graph.scrollLeft+ax)/zoom, wy=(graph.scrollTop+ay)/zoom;
+    zoom=z;
+    applyZoom();
+    graph.scrollLeft=wx*zoom-ax;
+    graph.scrollTop=wy*zoom-ay;
+  }
+  function fitView(){
+    if(!CW||!CH)return;
+    var z=Math.min((graph.clientWidth-10)/CW,(graph.clientHeight-10)/CH);
+    z=Math.max(ZMIN,Math.min(1,z));
+    zoom=Math.round(z*100)/100;
+    applyZoom();
+    graph.scrollLeft=0;graph.scrollTop=0;
   }
   function toggleFold(id){
     if(folded.has(id))folded.delete(id);else folded.add(id);
@@ -380,7 +422,7 @@ __NODES__
     });
   }
   function course(n){
-    if(!n.episodes||!n.episodes.length) return '<span class="pn">左神课没有单独成章；先看知识铺垫，再点“详细讲义”补课。</span>';
+    if(!n.episodes||!n.episodes.length) return '<span class="pn">左神课没有单独成章；先看下面的知识铺垫，再点“详细讲义”系统学（含直觉、手推、模板、题解与自测）。</span>';
     return n.episodes.map(function(e){var s=String(e);while(s.length<3)s="0"+s;return '<a href="路线.html#l'+s+'">第 '+e+' 集</a>';}).join('<span class="pn"> · </span>');
   }
   function courseHTML(n){
@@ -414,7 +456,7 @@ __NODES__
         '<div class="p-focusnote"><b>左侧原图已点亮</b><span>'+pre+' 个前置节点（'+branchCount(anc,n.id)+' 条并行入口）+ 当前节点；'+kids.length+' 个后继用虚线描边。并行的前置分支都留在原位置，其余节点已变暗。</span></div>'+
         (n.summary?'<p class="p-summary">'+esc(n.summary)+'</p>':"")+
         courseHTML(n)+
-        (n.detail&&n.detail.indexOf("foundation-")!==-1?'<div class="p-gap">这页是补课桥，只保证“理解模型 + 写出模板”；题单里的国赛/压轴题需要再补进阶专题，讲义末尾有“学完到哪一步”。</div>':"")+
+        (n.detail&&n.detail.indexOf("foundation-")!==-1?'<div class="p-gap">这页是完整自学讲义：从直觉、手推、模板到典型题、易错点与自测，覆盖该节点的基础与进阶缺口。</div>':"")+
         primerHTML(n)+
         '<div class="p-key"><b>题眼 / 易错点</b>'+esc(n.key||"")+'</div>'+
         '<div class="p-prog" id="panelProg">必做 '+s.total+' · 已完成 '+s.done+'</div>'+
@@ -525,6 +567,15 @@ __NODES__
   });
   function up(){down=false;graph.classList.remove("dragging");}
   graph.addEventListener("pointerup",up);graph.addEventListener("pointercancel",up);
+  document.getElementById("zoomOut").addEventListener("click",function(){setZoom(zoom-.1);});
+  document.getElementById("zoomIn").addEventListener("click",function(){setZoom(zoom+.1);});
+  document.getElementById("zoomPct").addEventListener("click",function(){setZoom(1);});
+  document.getElementById("zoomFit").addEventListener("click",fitView);
+  graph.addEventListener("wheel",function(e){
+    if(!(e.ctrlKey||e.metaKey))return;
+    e.preventDefault();
+    setZoom(zoom*(e.deltaY<0?1.12:1/1.12),e.clientX,e.clientY);
+  },{passive:false});
   reflow();
   updateAll();
   var deep=decodeURIComponent(location.hash.slice(1));

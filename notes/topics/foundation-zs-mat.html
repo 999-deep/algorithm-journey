@@ -1,36 +1,100 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>矩阵与快速幂：把递推压成 log · 蓝桥技能树补课讲义</title>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>矩阵与快速幂：把递推加速到 O(log n) · 蓝桥技能树补充讲义</title>
 <link rel="stylesheet" href="../../assets/topic.css">
 </head><body><div class="w">
 <header class="masthead"><div class="masthead-inner">
 <a class="brand" href="../../技能树.html"><span class="brand-mark">C++</span>算法通关之路</a>
 <nav class="nav"><a href="../../技能树.html">技能树</a><a href="../../考试范围.html">考试范围</a><a href="../../路线.html">学习路线</a><a href="../../题库.html">题库</a></nav>
 </div></header>
-<section class="hero"><p class="eyebrow">无对应课程 · 自学补课</p><h1>矩阵与快速幂：把递推压成 log</h1><p>矩阵乘法可以表示线性递推，快速幂把 O(n) 次转移压到 O(log n)。</p></section>
+<section class="hero"><p class="eyebrow">无对应课程 · 自学补课</p>
+<h1>矩阵与快速幂：把递推加速到 O(log n)</h1><p>把线性递推写成矩阵乘向量，反复用快速幂算矩阵的 n 次方，就能在 log n 次乘法内求出第 n 项；矩阵求逆则用高斯-约当消元。</p></section>
 <article>
-<h2>什么时候会用到</h2><p>递推式是线性的、n 很大（1e18），或者要同时维护多个状态量时。</p>
-<h2>手写步骤</h2><ol><li>把递推写成状态向量，构造转移矩阵 A，使 v[i+1]=A*v[i]。</li><li>矩阵快速幂先建单位矩阵；乘法不满足交换律，顺序固定。</li><li>取模在每次乘加后做，避免溢出。</li><li>先手算前几项，和矩阵快速幂结果对拍。</li></ol>
-<h2>模板 / 代码</h2><pre><code>struct Mat {
-    long long a[2][2]{};
+<nav class="toc"><b>本篇目录</b><ol><li><a href="#s1">一、矩阵乘法在算什么</a></li><li><a href="#s2">二、矩阵快速幂求斐波那契</a></li><li><a href="#s3">三、更一般的线性递推</a></li><li><a href="#s4">四、矩阵求逆：高斯-约当消元</a></li><li><a href="#s5">五、什么时候想到矩阵</a></li></ol></nav>
+<section id="s1"><h2>一、矩阵乘法在算什么</h2>
+<p>矩阵是一个数表。两个矩阵 A（n×m）和 B（m×p）相乘得 C（n×p），其中 C[i][j] = Σ_k A[i][k]*B[k][j]。</p><p>可以理解为：A 的第 i 行与 B 的第 j 列做点积。矩阵乘法不满足交换律，但满足结合律：A(BC)=(AB)C，这让我们能用快速幂。</p><p>单位矩阵 I 是主对角线为 1、其余为 0 的矩阵，A*I=A。快速幂初始结果就设为 I。</p>
+<pre><code>struct Mat {
+    int n, m;
+    long long a[4][4];
+    Mat(int n=0, int m=0): n(n), m(m) { memset(a, 0, sizeof(a)); }
     Mat operator*(const Mat&amp; b) const {
-        Mat c;
-        for (int i = 0; i &lt; 2; i++)
-            for (int k = 0; k &lt; 2; k++)
-                for (int j = 0; j &lt; 2; j++)
+        Mat c(n, b.m);
+        for (int i = 0; i &lt; n; i++)
+            for (int k = 0; k &lt; m; k++) if (a[i][k])
+                for (int j = 0; j &lt; b.m; j++)
                     c.a[i][j] = (c.a[i][j] + a[i][k] * b.a[k][j]) % MOD;
         return c;
     }
-};
-Mat mpow(Mat a, long long n) {
-    Mat r; r.a[0][0] = r.a[1][1] = 1;
-    while (n) { if (n &amp; 1) r = r * a; a = a * a; n &gt;&gt;= 1; }
+};</code></pre></section>
+<section id="s2"><h2>二、矩阵快速幂求斐波那契</h2>
+<p>斐波那契 f(1)=f(2)=1，f(n)=f(n-1)+f(n-2)。把相邻两项写成向量 [f(n), f(n-1)]^T：</p><p>[f(n+1), f(n)]^T = [[1,1],[1,0]] * [f(n), f(n-1)]^T。</p><p>因此 [f(n), f(n-1)]^T = M^(n-2) * [f(2), f(1)]^T（n≥2）。只需求 2×2 矩阵的幂，成本 O(log n)。</p><p>手推 n=5：M^3 * [1,1]^T；M^2=[[2,1],[1,1]]，M^3=[[3,2],[2,1]]，乘 [1,1] 得 [5,3]，所以 f(5)=5，与递推一致。</p>
+<pre><code>Mat mpow(Mat a, long long e) {
+    Mat r(a.n, a.n);
+    for (int i = 0; i &lt; a.n; i++) r.a[i][i] = 1; // 单位矩阵
+    while (e) {
+        if (e &amp; 1) r = r * a;
+        a = a * a;
+        e &gt;&gt;= 1;
+    }
     return r;
-}</code></pre><div class="note">先理解每一行的作用，再默写；不要只复制。</div>
-<h2>拿一道题走一遍</h2><p>斐波那契 f(n)=f(n-1)+f(n-2)，构造 [[1,1],[1,0]]，求矩阵的 n-2 次幂，再乘初始向量 [f2,f1]。</p>
-<h2>学完到哪一步</h2><p>这页够做矩阵乘法、快速幂和线性递推；节点里的“矩阵求逆”需要高斯-约当，本页没有展开，先做模板和数列加速，再补求逆。</p>
-<h2>易错点</h2><ul><li>单位矩阵写成全 1，或者忘记初始化。</li><li>矩阵乘顺序反了：A*B 不等于 B*A。</li><li>负数取模没加 MOD，或者中间乘法溢出。</li></ul>
-<div class="links"><a href="../../技能树.html">← 回技能树</a><a href="../../考试范围.html">看省赛/国赛/复试范围</a><a href="https://www.luogu.com.cn/problem/P3390" target="_blank" rel="noopener">洛谷 P3390 矩阵快速幂</a></div>
-</article>
-<footer>这是技能树的“无课程节点”补课讲义，不冒充左神原课；先把步骤和模板写熟，再用节点里的题单验收。</footer>
+}</code></pre></section>
+<section id="s3"><h2>三、更一般的线性递推</h2>
+<p>若 f(n) = c1 f(n-1) + c2 f(n-2) + ... + ck f(n-k)，状态向量取 [f(n), f(n-1), ..., f(n-k+1)]^T，转移矩阵第一行是系数 c1..ck，下面每行是移位（第二行首列为 1，其余 0，等等）。</p><p>带常数项的递推（如 f(n)=a f(n-1)+b），可在向量里多加一个恒为 1 的维。</p><p>优化：矩阵最大 k+1 维，k 一般 ≤ 100；复杂度 O(k³ log n)，k=100、log n≈60 时约 6×10^7，注意常数和取模。</p>
+<pre><code>// k 阶线性递推的转移矩阵骨架（k=3）
+// [f(n)  ]   [c1 c2 c3] [f(n-1)]
+// [f(n-1)] = [1  0  0 ] [f(n-2)]
+// [f(n-2)]   [0  1  0 ] [f(n-3)]</code></pre></section>
+<section id="s4"><h2>四、矩阵求逆：高斯-约当消元</h2>
+<p>方阵 A 的逆矩阵 A^-1 满足 A*A^-1=I。只有在模质数 p 下且 det(A) mod p ≠ 0 时才有逆。</p><p>做法：把 A 和 I 并排放成增广矩阵 [A | I]；对每一列做主元消元：找一个该列非零的行作为主元（找不到则不可逆），交换到当前行；把主元行乘主元的逆元，使主元变 1；用这一行消去其他所有行的该列（加减消元）。消完左边变成 I，右边就是 A^-1。</p><p>复杂度 O(n³)，n≤400 时约 6.4×10^7 次，注意取模和 long long。</p>
+<pre><code>// 求 n*n 矩阵 A 在模 MOD（质数）下的逆，返回 false 表示不可逆
+bool inverse(vector&lt;vector&lt;ll&gt;&gt; a, vector&lt;vector&lt;ll&gt;&gt;&amp; inv) {
+    int n = a.size();
+    inv.assign(n, vector&lt;ll&gt;(n, 0));
+    for (int i = 0; i &lt; n; i++) inv[i][i] = 1;
+    for (int col = 0; col &lt; n; col++) {
+        int piv = -1;
+        for (int i = col; i &lt; n; i++)
+            if (a[i][col] != 0) { piv = i; break; }
+        if (piv == -1) return false;
+        swap(a[piv], a[col]); swap(inv[piv], inv[col]);
+        ll iv = modpow(a[col][col], MOD - 2);
+        for (int j = 0; j &lt; n; j++) {
+            a[col][j] = a[col][j] * iv % MOD;
+            inv[col][j] = inv[col][j] * iv % MOD;
+        }
+        for (int i = 0; i &lt; n; i++) {
+            if (i == col || a[i][col] == 0) continue;
+            ll f = a[i][col];
+            for (int j = 0; j &lt; n; j++) {
+                a[i][j] = (a[i][j] - f * a[col][j] % MOD + MOD) % MOD;
+                inv[i][j] = (inv[i][j] - f * inv[col][j] % MOD + MOD) % MOD;
+            }
+        }
+    }
+    return true;
+}</code></pre></section>
+<section id="s5"><h2>五、什么时候想到矩阵</h2>
+<ul><li>递推式只涉及加法、乘常数，且 n 到 10^9/10^18：往矩阵快速幂想。</li><li>状态转移是固定的线性变换，即使有多个状态（如 DP 状态压缩后）也可写成矩阵。</li><li>状态少、转移固定且要算第 n 步时；矩阵大小 2~50 最合适，太大时 O(k³ log n) 会超时。</li></ul></section>
+<h2 class="big">典型题拆解</h2><div class="problems">
+<div class="prob"><h3>例 1：矩阵快速幂 <a class="src" href="https://www.luogu.com.cn/problem/P3390" target="_blank" rel="noopener">题目链接</a></h3>
+<p>模板题：给 n×n 矩阵 A 和指数 k（k≤10^18），求 A^k mod 1e9+7。</p>
+<p>建模：直接套 mpow；乘法三重循环，若某元素为 0 可以跳过（优化常数）。</p>
+<p>坑点：初始化结果为单位矩阵，不是全 1 或全 0；矩阵乘法顺序不能反；long long 防溢出。</p>
+</div>
+<div class="prob"><h3>例 2：矩阵求逆 <a class="src" href="https://www.luogu.com.cn/problem/P4783" target="_blank" rel="noopener">题目链接</a></h3>
+<p>模板题：给 n×n 矩阵，求它在 mod 1e9+7 下的逆，不存在输出“No Solution”。</p>
+<p>建模：上面 inverse 函数；注意每一行都要对增广矩阵的两半同时乘逆元；消元时用 `(a[i][j] - f*a[col][j]%MOD + MOD) % MOD` 防止负数。</p>
+<p>坑点：主元为 0 必须换行；若整列找不到非零行，报告无解；复杂度 O(n³)，n≤400 可过。</p>
+</div>
+</div>
+<h2>易错点清单（症状 → 原因 → 检查）</h2><ul class="pitfalls"><li>快速幂初值写成零矩阵 → 乘出来全是 0 → 初值必须是单位矩阵。</li><li>矩阵乘法顺序写反 → 结果不对 → 若求 A^k 都一样，但组合矩阵时严格按 (AB)C 的顺序。</li><li>k=0 的情况没处理 → 应返回单位矩阵。</li><li>读入矩阵时行列写反 → 求逆时主元列找不到 → 读入后打印检查。</li><li>取模时减法变负数 → `%` 在 C++ 里负数仍负 → 加 MOD 再模。</li></ul>
+<h2>自测题：先自己答，再展开答案</h2><div class="qa">
+<details><summary>1. 为什么矩阵快速幂可以把 O(n) 递推降到 O(log n)？</summary><p>把递推写成矩阵幂，快速幂每次把指数折半，进行 O(log n) 次矩阵乘法。</p></details>
+<details><summary>2. 快速幂的初始结果矩阵是什么？</summary><p>单位矩阵（对角为 1，其余 0）。</p></details>
+<details><summary>3. 矩阵求逆的复杂度是多少？适用于多大 n？</summary><p>O(n³)；n≤400 左右较合适，更大要结合题目特殊结构。</p></details>
+<details><summary>4. 模意义下方程 ax≡1 怎么求 a 的逆元？</summary><p>当模 p 为质数且 a≠0 时 a^-1 ≡ a^(p-2) mod p。</p></details>
+</div>
+<div class="links"><a href="../../技能树.html">← 回技能树</a><a href="../../考试范围.html">看省赛/国赛/复试范围</a><a href="https://www.luogu.com.cn/problem/P3390" target="_blank" rel="noopener">洛谷 P3390 矩阵快速幂</a><a href="https://www.luogu.com.cn/problem/P4783" target="_blank" rel="noopener">洛谷 P4783 矩阵求逆</a></div>
+</article><footer>这是技能树补课讲义，不冒充左神原课；先读透推导与模板，再用节点里的题单验收。</footer>
 </div></body></html>

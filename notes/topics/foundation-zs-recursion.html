@@ -1,25 +1,113 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>递归与复杂度：只关心本层 · 蓝桥技能树补课讲义</title>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>递归与复杂度：从函数调用到搜索树 · 蓝桥技能树补充讲义</title>
 <link rel="stylesheet" href="../../assets/topic.css">
 </head><body><div class="w">
 <header class="masthead"><div class="masthead-inner">
 <a class="brand" href="../../技能树.html"><span class="brand-mark">C++</span>算法通关之路</a>
 <nav class="nav"><a href="../../技能树.html">技能树</a><a href="../../考试范围.html">考试范围</a><a href="../../路线.html">学习路线</a><a href="../../题库.html">题库</a></nav>
 </div></header>
-<section class="hero"><p class="eyebrow">无对应课程 · 自学补课</p><h1>递归与复杂度：只关心本层</h1><p>递归是把大问题交给同形状的小问题；写递归的关键是只关心“本层做什么”和“什么时候停”。</p></section>
+<section class="hero"><p class="eyebrow">无对应课程 · 自学补课</p>
+<h1>递归与复杂度：从函数调用到搜索树</h1><p>递归就是“函数自己调用自己”，核心是三件事：出口、缩小规模、回溯。理解调用栈和搜索树后，DFS、回溯、树形递归都是同一套骨架。</p></section>
 <article>
-<h2>什么时候会用到</h2><p>树、图、分治、回溯、记忆化搜索，以及任何“规模缩小但形状不变”的问题。</p>
-<h2>手写步骤</h2><ol><li>先写终止条件（空区间、叶子、n=0/1），再写本层拆分。</li><li>假设子调用已经正确，只负责组合结果，不要在人脑里展开整棵树。</li><li>画出递归树，数节点数和深度，判断是否重复计算、是否爆栈。</li><li>有重复子问题时加记忆化；深度 1e5 以上改迭代或手动扩栈。</li></ol>
-<h2>模板 / 代码</h2><pre><code>long long fib(int n) {
-    if (n &lt;= 1) return n;          // 终止条件
-    return fib(n - 1) + fib(n - 2); // 本层组合
+<nav class="toc"><b>本篇目录</b><ol><li><a href="#s1">一、递归到底在做什么</a></li><li><a href="#s2">二、调用栈：为什么回来还能继续</a></li><li><a href="#s3">三、手推全排列 n=3</a></li><li><a href="#s4">四、子集枚举与组合枚举</a></li><li><a href="#s5">五、递归转树/图遍历：DFS 的通用形式</a></li><li><a href="#s6">六、记忆化：避免重复算同一状态</a></li></ol></nav>
+<section id="s1"><h2>一、递归到底在做什么</h2>
+<p>生活例子：排队时你不知道自己排第几，就问前面的人“你排第几”，前面的人再问更前面的人，直到队首回答“我第 1”，然后每个人回答“我前面的人 + 1”，答案一路传回来。</p><p>递归函数必须有两部分：</p><p>1）出口（base case）：最小规模时直接返回，不再调用自己，否则会无限递归直到栈溢出。</p><p>2）递推关系：把规模 n 的问题变成更小的同类问题（n-1、n/2 等），再用返回结果拼出答案。</p>
+<pre><code>long long fact(int n) {
+    if (n &lt;= 1) return 1;      // 出口
+    return 1LL * n * fact(n - 1); // 缩小规模
 }
-// 记忆化：把 fib 的结果存进 memo，避免指数级重复</code></pre><div class="note">先理解每一行的作用，再默写；不要只复制。</div>
-<h2>拿一道题走一遍</h2><p>斐波那契的朴素递归是 O(2^n)，画出递归树会看到大量重复；加一个 memo 数组就变成 O(n)。</p>
-<h2>学完到哪一步</h2><p>这页够做递归定义、DFS 入口和简单回溯；节点里的“红黑树”“数字接龙”含复杂模拟/搜索，不是学完递归就无压力，建议先做前面的递归题，再把这俩当挑战。</p>
-<h2>易错点</h2><ul><li>漏终止条件，导致无限递归。</li><li>重复子问题不记忆化，n=40 就可能超时。</li><li>递归深度 1e5 以上不改成迭代，导致栈溢出。</li></ul>
-<div class="links"><a href="../../技能树.html">← 回技能树</a><a href="../../考试范围.html">看省赛/国赛/复试范围</a><a href="https://www.luogu.com.cn/problem/P1036" target="_blank" rel="noopener">洛谷 P1036 选数</a></div>
-</article>
-<footer>这是技能树的“无课程节点”补课讲义，不冒充左神原课；先把步骤和模板写熟，再用节点里的题单验收。</footer>
+// fact(4) = 4 * fact(3) = 4 * 3 * fact(2) = ... = 24</code></pre></section>
+<section id="s2"><h2>二、调用栈：为什么回来还能继续</h2>
+<p>每次调用函数，系统会把当前函数的局部变量、返回地址压进调用栈；子函数返回后，栈顶弹出，回到父函数继续执行。所以递归深度 = 同时压栈的层数。</p><p>比赛里递归深度到 10^5 就可能栈溢出（Segmentation Fault / 运行时错误），尤其是链状 DFS。遇到深链要么改成栈/队列迭代，要么减小状态。蓝桥一般 n≤几千的 DFS 没问题，但要留意。</p><p>下面是无返回值回溯的关键模板：先做选择 → 递归下一层 → 撤销选择。撤销那一步叫回溯，保证兄弟分支拿到的是干净状态。</p>
+<pre><code>int path[10], n;
+bool used[10];
+
+void dfs(int dep) {            // dep: 当前填到第几位（从 0 开始）
+    if (dep == n) {            // 出口：填满了
+        for (int i = 0; i &lt; n; i++) cout &lt;&lt; path[i] &lt;&lt; &#x27; &#x27;;
+        cout &lt;&lt; &#x27;\n&#x27;;
+        return;
+    }
+    for (int v = 1; v &lt;= n; v++) {
+        if (used[v]) continue;
+        used[v] = true;
+        path[dep] = v;
+        dfs(dep + 1);
+        used[v] = false;       // 回溯：恢复现场
+    }
+}</code></pre></section>
+<section id="s3"><h2>三、手推全排列 n=3</h2>
+<p>调用 dfs(0)，选 1 → dfs(1)，选 2 → dfs(2)，选 3 → dfs(3) 输出 1 2 3；撤销 3 后本层无别的数，返回上一层撤销 2；再选 3 → 输出 1 3 2；依次得到全部 6 种排列。</p><p>把递归过程画成一棵树：根是空序列，每层选一个未用的数，叶子就是答案。树有 n! 个叶子，所以复杂度 O(n! · n)（输出本身要 n 个字符）。这解释了为什么全排列只能做 n≤10 左右。</p><p>关键观察：每个分支“填一个数”只改 used 和 path 两处，所以回溯只撤销这两处。如果还改了别的累加量，也要同步撤销。</p></section>
+<section id="s4"><h2>四、子集枚举与组合枚举</h2>
+<p>子集枚举：对每个元素只有“选/不选”两种决定，递归树是二叉树，共 2^n 个叶子。</p><p>组合枚举：只允许选递增的数，保证不重复；dfs 参数多一个 start，循环从 start 开始。</p>
+<pre><code>// 枚举 1..n 的所有子集
+void dfsSub(int i, int n) {
+    if (i &gt; n) { /* 输出当前选择 */ return; }
+    // 不选 i
+    dfsSub(i + 1, n);
+    // 选 i
+    path.push_back(i);
+    dfsSub(i + 1, n);
+    path.pop_back();   // 回溯
+}
+
+// 枚举从 1..n 中选 k 个的组合
+void dfsComb(int start, int left) {
+    if (left == 0) { /* 输出 */ return; }
+    for (int v = start; v &lt;= n; v++) {
+        path.push_back(v);
+        dfsComb(v + 1, left - 1);
+        path.pop_back();
+    }
+}</code></pre></section>
+<section id="s5"><h2>五、递归转树/图遍历：DFS 的通用形式</h2>
+<p>把状态看成一个点，做一步操作看成走一条边，递归搜索就是在这张隐式图上做 DFS。进入点先标记访问，防止绕圈；然后枚举所有下一步。网格、岛屿、连通块、简单路径计数都用这个骨架。</p>
+<pre><code>char g[105][105];
+bool vis[105][105];
+int n, m;
+int dx[4] = {-1, 1, 0, 0}, dy[4] = {0, 0, -1, 1};
+
+void dfs(int x, int y) {
+    vis[x][y] = true;
+    for (int d = 0; d &lt; 4; d++) {
+        int nx = x + dx[d], ny = y + dy[d];
+        if (nx &lt; 1 || nx &gt; n || ny &lt; 1 || ny &gt; m) continue;
+        if (vis[nx][ny] || g[nx][ny] == &#x27;#&#x27;) continue;
+        dfs(nx, ny);
+    }
+}</code></pre></section>
+<section id="s6"><h2>六、记忆化：避免重复算同一状态</h2>
+<p>斐波那契直接递归 `f(n)=f(n-1)+f(n-2)` 的调用树约有 2^n 个节点，n=50 就跑不动。原因是一个 f(i) 被重复算了很多次。</p><p>如果状态只由参数 deciding，且同一状态结果不变，就用数组 memo[state] 存下答案，下次直接返回。这叫记忆化搜索，是递归通往 DP 的桥。</p>
+<pre><code>long long memo[100];
+long long fib(int n) {
+    if (n &lt;= 2) return 1;
+    long long &amp;res = memo[n];
+    if (res) return res;
+    return res = fib(n - 1) + fib(n - 2);
+}
+// 复杂度从 O(2^n) 降到 O(n)</code></pre>
+<div class="note">memo 初值 0 表示未算过；如果某状态真实答案可能是 0，改用 -1 初始化并加 vis 数组。</div></section>
+<h2 class="big">典型题拆解</h2><div class="problems">
+<div class="prob"><h3>例 1：全排列问题 <a class="src" href="https://www.luogu.com.cn/problem/P1706" target="_blank" rel="noopener">题目链接</a></h3>
+<p>建模：把 1..n 放进 n 个位置，每层填一个数；用 used 数组防止重复。</p>
+<p>复杂度：O(n! · n)，n≤9 完全够。注意输出格式：每个排列一行，数字之间留空格，末尾不要多空格。</p>
+<p>坑点：used 忘记在递归后恢复，会少很多排列；path 写到第 dep 位而不是末尾 push，回溯更简单。</p>
+</div>
+<div class="prob"><h3>例 2：组合的输出 <a class="src" href="https://www.luogu.com.cn/problem/P1157" target="_blank" rel="noopener">题目链接</a></h3>
+<p>题意：从 1..n 中按字典序输出所有选 r 个数的组合。</p>
+<p>建模： dfs(start, left) 表示还差 left 个数，只能从 start..n 里选；每层枚举 v，递归传 v+1 向下，保证组合内递增，避免产生不同顺序的重复排列。</p>
+<p>剪枝：如果从 start 到 n 不够 left 个数，直接返回；也可以让 v 上界为 n-left+1，提前截掉不可能完成的分支。</p>
+</div>
+</div>
+<h2>易错点清单（症状 → 原因 → 检查）</h2><ul class="pitfalls"><li>程序直接崩溃/栈溢出 → 没有出口或出口永远到不了 → 检查每层参数是否真的在缩小，先写出口再写递归。</li><li>全排列少了很多答案 → 回溯时没恢复 used/path → 递归调用后成对写撤销。</li><li>组合题出现重复排列 → 每层又从头枚举 → 组合用 start 递增，不回头选。</li><li>递归版斐波那契 n=50 就卡死 → 重复子问题指数增长 → 加记忆化数组或改递推。</li><li>DFS 绕圈死循环 → 没有标记访问或标记后没保持 → 进入时 vis=true，回溯类搜索才在退出时清除（最短/连通性搜索不要清除）。</li></ul>
+<h2>自测题：先自己答，再展开答案</h2><div class="qa">
+<details><summary>1. 递归函数必须有什么？没有会怎样？</summary><p>必须有终止出口；没有会无限调用自身，最终栈溢出崩溃。</p></details>
+<details><summary>2. 全排列的递归树有多少个叶子？n=8 大约多少？</summary><p>n! 个叶子，8! = 40320。</p></details>
+<details><summary>3. 为什么组合枚举要从 start 递增而不每次从 1 开始？</summary><p>每次从 1 开始会把同一种组合的不同排列算成不同结果；递增保证每种组合只出现一次。</p></details>
+<details><summary>4. 直接递归算斐波那契为什么慢？怎么改？</summary><p>同一 f(i) 被重复计算指数次；用数组记忆已算结果，变成 O(n)。</p></details>
+</div>
+<div class="links"><a href="../../技能树.html">← 回技能树</a><a href="../../考试范围.html">看省赛/国赛/复试范围</a><a href="https://www.luogu.com.cn/problem/P1706" target="_blank" rel="noopener">洛谷 P1706 全排列问题</a><a href="https://www.luogu.com.cn/problem/P1157" target="_blank" rel="noopener">洛谷 P1157 组合的输出</a></div>
+</article><footer>这是技能树补课讲义，不冒充左神原课；先读透推导与模板，再用节点里的题单验收。</footer>
 </div></body></html>
