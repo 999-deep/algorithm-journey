@@ -159,7 +159,7 @@ h1{font-size:30px;line-height:1.25;margin:0 0 6px;letter-spacing:-.4px}
 .dot{width:8px;height:8px;border-radius:99px;background:#0f7b3f}
 .dot.n{background:#a15c00}.dot.e{background:#7c3aed}
 .legend .hint{margin-left:auto;color:#a0a8b4}
-.graph{position:relative;overflow:auto;border:1px solid var(--line);border-radius:16px;background:#fbfcfe;min-height:540px;max-height:calc(100vh - 292px);cursor:grab}
+.graph{position:relative;overflow:auto;border:1px solid var(--line);border-radius:16px;background:#fbfcfe;min-height:540px;max-height:calc(100vh - 292px);cursor:grab;touch-action:none;overscroll-behavior:contain}
 .graph.dragging{cursor:grabbing;user-select:none}
 .canvas{position:relative;background-image:radial-gradient(#e7ebf3 1px,transparent 1px);background-size:18px 18px}
 .edges{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
@@ -267,7 +267,7 @@ footer a{color:var(--acc);text-decoration:none}
   <div class="progress"><div class="track"><div class="fill" id="barFill"></div></div><span class="ptext" id="barText">0 / 0 必做</span></div>
   <div class="tools"><input id="q" placeholder="搜节点、知识点或题目" autocomplete="off" aria-label="搜索技能树"><button class="tbtn" id="foldAll" type="button">折叠全部</button><button class="tbtn" id="locate" type="button">定位未完成</button><button class="tbtn danger" id="reset" type="button">重置</button><span class="zoombox" role="group" aria-label="缩放画布"><button id="zoomOut" type="button" title="缩小 (Ctrl + 滚轮)">−</button><button id="zoomPct" type="button" title="恢复 100%">100%</button><button id="zoomIn" type="button" title="放大 (Ctrl + 滚轮)">+</button><button id="zoomFit" type="button" title="整张技能树缩进窗口">适应</button></span></div>
 </div>
-<div class="legend"><span class="lg"><i class="dot"></i>省赛基础</span><span class="lg"><i class="dot n"></i>国赛进阶</span><span class="lg"><i class="dot c"></i>课程专题</span><span class="lg"><i class="dot e"></i>补充专题</span><span class="hint"><b>__PRIMER_COUNT__</b> 个知识铺垫 · 点节点在原图点亮前置子图 · Ctrl+滚轮缩放 · 点列标题折叠 · 按住空白拖动</span></div>
+<div class="legend"><span class="lg"><i class="dot"></i>省赛基础</span><span class="lg"><i class="dot n"></i>国赛进阶</span><span class="lg"><i class="dot c"></i>课程专题</span><span class="lg"><i class="dot e"></i>补充专题</span><span class="hint"><b>__PRIMER_COUNT__</b> 个知识铺垫 · 默认收缩领域，点列标题展开/收起 · 滚轮/双指缩放 · 点节点在原图点亮前置子图 · 按住空白拖动</span></div>
 <div class="focusbar" id="focusBar" hidden><span id="focusText"></span><button id="clearFocus" type="button">清除点亮</button></div>
 <div class="workbench" id="workbench">
 <div class="graph-wrap">
@@ -296,15 +296,16 @@ __NODES__
   var graph=document.getElementById("graph"), panel=document.getElementById("panel");
   var workbench=document.getElementById("workbench"), focusBar=document.getElementById("focusBar"), focusText=document.getElementById("focusText");
   var zoomStage=document.getElementById("zoomStage"), zoomPct=document.getElementById("zoomPct");
-  var ZOOM_STORE="lanqiao-skill-zoom-v1", ZMIN=.4, ZMAX=1.6, zoom=1, CW=0, CH=0;
+  var ZOOM_STORE="lanqiao-skill-zoom-v1", ZMIN=.15, ZMAX=2, zoom=1, CW=0, CH=0;
   try{var zraw=Number(localStorage.getItem(ZOOM_STORE));if(zraw>=ZMIN&&zraw<=ZMAX)zoom=zraw;}catch(e){}
   var canvas=graph.querySelector(".canvas"), svg=graph.querySelector(".edges");
   var q=document.getElementById("q"), panelNode=null, active=null;
   var barFill=document.getElementById("barFill"), barText=document.getElementById("barText");
   var heroPct=document.getElementById("heroPct"), heroMeta=document.getElementById("heroMeta");
-  var FOLD_STORE="lanqiao-skill-fold-v1";
-  var folded=new Set();
-  try{var fraw=JSON.parse(localStorage.getItem(FOLD_STORE)||"[]");if(Array.isArray(fraw))folded=new Set(fraw);}catch(e){}
+  var FOLD_STORE="lanqiao-skill-fold-v2";
+  // 默认全部领域收缩，点列标题再展开；用户手动展开/收起后的状态才持久化
+  var folded=new Set(DATA.domains.map(function(d){return d.id;}));
+  try{var fraw=JSON.parse(localStorage.getItem(FOLD_STORE)||"null");if(Array.isArray(fraw))folded=new Set(fraw.filter(function(id){return !!DOMAIN[id];}));}catch(e){}
   var NW=188, NH=62, LX=44, LY=78, XGAP=252, YGAP=84, FOLDW=78;
   function groupOf(id){return NODES.filter(function(n){return n.domain===id;}).sort(function(a,b){return (a.order||0)-(b.order||0);});}
   function ancestorIds(id){
@@ -319,6 +320,14 @@ __NODES__
     return out;
   }
   function chainOf(id){return new Set(ancestorIds(id));}
+  function ensureCols(ids){
+    var changed=false;
+    ids.forEach(function(id){
+      var n=BY[id];
+      if(n&&folded.has(n.domain)){folded.delete(n.domain);changed=true;}
+    });
+    if(changed){saveFold();reflow();}
+  }
   function childIds(id){
     return NODES.filter(function(n){return (n.prereqs||[]).indexOf(id)!==-1;}).map(function(n){return n.id;});
   }
@@ -373,8 +382,8 @@ __NODES__
     try{localStorage.setItem(ZOOM_STORE,String(zoom));}catch(e){}
   }
   function setZoom(z,clientX,clientY){
-    z=Math.max(ZMIN,Math.min(ZMAX,Math.round(z*100)/100));
-    if(Math.abs(z-zoom)<.001)return;
+    z=Math.max(ZMIN,Math.min(ZMAX,Math.round(z*1000)/1000));
+    if(Math.abs(z-zoom)<.0005)return;
     var gr=graph.getBoundingClientRect();
     var ax=(clientX==null?gr.left+gr.width/2:clientX)-gr.left;
     var ay=(clientY==null?gr.top+gr.height/2:clientY)-gr.top;
@@ -388,7 +397,7 @@ __NODES__
     if(!CW||!CH)return;
     var z=Math.min((graph.clientWidth-10)/CW,(graph.clientHeight-10)/CH);
     z=Math.max(ZMIN,Math.min(1,z));
-    zoom=Math.round(z*100)/100;
+    zoom=Math.round(z*1000)/1000;
     applyZoom();
     graph.scrollLeft=0;graph.scrollTop=0;
   }
@@ -476,8 +485,10 @@ __NODES__
   }
   function openNode(id){
     var n=BY[id], el=elOf(id); if(!n||!el) return;
+    var anc=chainOf(id);
+    ensureCols(Array.from(anc).concat([id]));
+    var kids=new Set(childIds(id)), pre=anc.size-1;
     active=id; panelNode=n;
-    var anc=chainOf(id), kids=new Set(childIds(id)), pre=anc.size-1;
     document.querySelectorAll(".node").forEach(function(e){
       var isCur=e.dataset.id===id, on=anc.has(e.dataset.id), isNext=!on&&kids.has(e.dataset.id);
       e.classList.toggle("current",isCur);
@@ -518,7 +529,7 @@ __NODES__
   panel.addEventListener("click",function(e){
     var b=e.target.closest("[data-goto]"); if(!b)return;
     var id=b.dataset.goto, target=elOf(id); if(!target)return;
-    close(); target.classList.add("active"); reveal(target); openNode(id);
+    close(); openNode(id);
   });
   panel.addEventListener("change",function(e){
     var cb=e.target.closest('input[type="checkbox"][data-url]'); if(!cb)return;
@@ -529,15 +540,20 @@ __NODES__
   document.getElementById("clearFocus").addEventListener("click",close);
   document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!panel.hidden)close();});
   q.addEventListener("input",function(){
-    var v=q.value.trim().toLowerCase(), first=null, count=0;
+    var v=q.value.trim().toLowerCase(), first=null, count=0, need=new Set();
     document.querySelectorAll(".node").forEach(function(el){
       var hit=!v||el.dataset.search.indexOf(v)!==-1;
       el.classList.toggle("dim",!!v&&!hit); el.classList.toggle("hit",!!v&&hit);
-      if(hit&&!first)first=el; if(!!v&&hit)count++;
+      if(hit&&!first)first=el; if(!!v&&hit){count++;need.add(el.dataset.domain);}
     });
     q.dataset.count=v?String(count):"";
+    if(v&&need.size){
+      var changed=false;
+      need.forEach(function(id){if(folded.has(id)){folded.delete(id);changed=true;}});
+      if(changed){saveFold();reflow();}
+    }
   });
-  q.addEventListener("keydown",function(e){if(e.key==="Enter"){var el=graph.querySelector(".node.hit");if(el){reveal(el);openNode(el.dataset.id);}}});
+  q.addEventListener("keydown",function(e){if(e.key==="Enter"){var el=graph.querySelector(".node.hit");if(el){openNode(el.dataset.id);}}});
   var foldAll=document.getElementById("foldAll");
   foldAll.addEventListener("click",function(){
     if(folded.size>=DATA.domains.length){
@@ -549,32 +565,69 @@ __NODES__
   });
   if(folded.size>=DATA.domains.length)foldAll.textContent="展开全部";
   document.getElementById("locate").addEventListener("click",function(){
-    var el=graph.querySelector(".node:not(.done)"); if(!el){alert("全部节点都已完成。");return;} reveal(el); openNode(el.dataset.id);
+    var el=graph.querySelector(".node:not(.done)"); if(!el){alert("全部节点都已完成。");return;} openNode(el.dataset.id);
   });
   document.getElementById("reset").addEventListener("click",function(){
     if(!confirm("确定清空这张技能树的所有做题进度？"))return;
     done.clear(); save(); updateAll(); close();
   });
-  // 空白处拖动平移，避免只能拖滚动条
+  // 空白处单指/鼠标拖动平移；双指捏合缩放（以两指中点为中心，同时跟随移动）
   var down=false,sx=0,sy=0,sl=0,st=0;
+  var pts=new Map(),pinch=null;
   graph.addEventListener("pointerdown",function(e){
+    if(e.pointerType==="mouse"&&e.button!==0)return;
+    pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(pts.size===2){
+      var a=Array.from(pts.values());
+      var midx=(a[0].x+a[1].x)/2,midy=(a[0].y+a[1].y)/2;
+      var gr=graph.getBoundingClientRect();
+      var d0=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);
+      if(d0>1){
+        pinch={d0:d0,z0:zoom,wx:(graph.scrollLeft+midx-gr.left)/zoom,wy:(graph.scrollTop+midy-gr.top)/zoom};
+        down=false;graph.classList.remove("dragging");
+        try{graph.setPointerCapture(e.pointerId);}catch(err){}
+      }
+      e.preventDefault();
+      return;
+    }
+    if(pinch)return;
     if(e.target.closest(".node")||e.target.closest(".colhead"))return;
     down=true;sx=e.clientX;sy=e.clientY;sl=graph.scrollLeft;st=graph.scrollTop;graph.classList.add("dragging");
     try{graph.setPointerCapture(e.pointerId);}catch(err){}
-  });
+  },true);
   graph.addEventListener("pointermove",function(e){
+    if(pts.has(e.pointerId))pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(pinch&&pts.size>=2){
+      e.preventDefault();
+      var a=Array.from(pts.values());
+      var d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);
+      var z=Math.max(ZMIN,Math.min(ZMAX,pinch.z0*d/pinch.d0));
+      zoom=z;applyZoom();
+      var midx=(a[0].x+a[1].x)/2,midy=(a[0].y+a[1].y)/2;
+      var gr=graph.getBoundingClientRect();
+      graph.scrollLeft=pinch.wx*zoom-(midx-gr.left);
+      graph.scrollTop=pinch.wy*zoom-(midy-gr.top);
+      return;
+    }
     if(!down)return;graph.scrollLeft=sl-(e.clientX-sx);graph.scrollTop=st-(e.clientY-sy);
   });
-  function up(){down=false;graph.classList.remove("dragging");}
+  function up(e){
+    if(e&&e.pointerId!=null)pts.delete(e.pointerId);
+    if(pts.size<2){pinch=null;down=false;graph.classList.remove("dragging");}
+  }
   graph.addEventListener("pointerup",up);graph.addEventListener("pointercancel",up);
   document.getElementById("zoomOut").addEventListener("click",function(){setZoom(zoom-.1);});
   document.getElementById("zoomIn").addEventListener("click",function(){setZoom(zoom+.1);});
   document.getElementById("zoomPct").addEventListener("click",function(){setZoom(1);});
   document.getElementById("zoomFit").addEventListener("click",fitView);
   graph.addEventListener("wheel",function(e){
-    if(!(e.ctrlKey||e.metaKey))return;
+    var dy=e.deltaY;
+    if(e.deltaMode===1)dy*=16;else if(e.deltaMode===2)dy*=100;
+    if(dy===0)return;
     e.preventDefault();
-    setZoom(zoom*(e.deltaY<0?1.12:1/1.12),e.clientX,e.clientY);
+    var rate=e.ctrlKey||e.metaKey?0.006:0.0012;
+    var factor=Math.max(1/1.35,Math.min(1.35,Math.exp(-dy*rate)));
+    setZoom(zoom*factor,e.clientX,e.clientY);
   },{passive:false});
   reflow();
   updateAll();
