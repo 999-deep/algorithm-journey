@@ -22,7 +22,8 @@ SCOPE = {
     "province": ("省赛核心", "s-province"),
     "core": ("国赛核心", "s-core"),
     "optional": ("国赛选学", "s-optional"),
-    "beyond": ("复试/拔高", "s-beyond"),
+    "reexam": ("复试", "s-reexam"),
+    "beyond": ("竞赛拔高", "s-beyond"),
 }
 # 分类依据：第十五届蓝桥杯软件赛知识点大纲（B 组 = C 组初级 + B 组中级）
 # + 2020–2026 省赛 B 组 / 2022–2025 国赛 B 组真题。
@@ -34,7 +35,7 @@ TOPIC_SCOPE = {
     "二叉树遍历": "province", "机试输入输出": "province", "递归与复杂度": "province",
     "排序、分治与选择": "province", "堆、哈希与有序表": "province",
     # 数据结构与经典算法
-    "链表高频": "province", "数据结构设计": "optional", "二叉树高频": "province",
+    "链表高频": "province", "数据结构设计": "reexam", "二叉树高频": "province",
     "递归与回溯": "province", "数学基础": "province", "打表与复杂度选型": "province",
     "前缀树 Trie": "core", "前缀和与差分": "province", "滑动窗口与双指针": "province",
     "二分答案": "province", "单调栈与单调队列": "province", "并查集": "province",
@@ -44,7 +45,7 @@ TOPIC_SCOPE = {
     "DP 专项与总结": "core",
     # 国赛进阶与压轴训练
     "贪心": "province", "博弈": "optional", "数论与组合": "optional",
-    "字符串算法": "optional", "哈希与面试算法": "beyond", "树状数组": "core",
+    "字符串算法": "optional", "哈希与面试算法": "reexam", "树状数组": "core",
     "线段树": "core", "多数投票与水王问题": "optional", "倍增与 ST 表": "province",
     "树上问题": "core", "Morris 与特殊 DP": "optional", "DP 优化专题": "optional",
     "高斯消元": "optional",
@@ -77,6 +78,21 @@ LESSON_SCOPE = {
     156: "province",   # 带权并查集（省赛/国赛并查集）
     186: "optional",   # dfn/欧拉序求 LCA
 }
+
+# 复试是独立考试线：按 C9 复试真题范围（模拟/数学/DP/基础算法/数据结构/图论为主）
+# 标出建议复用的课程；它会与省赛核心/国赛核心重叠，所以不是互斥的第五个桶。
+# 仅 035、106、107 三集的主范围就是复试/面试；其余重叠项保留原主范围，同时挂“复试”。
+REEXAM_LESSONS = (
+    set(range(1, 34)) - {24, 32, 33}
+    | set(range(34, 63))
+    | {64, 65}
+    | set(range(66, 69))
+    | set(range(70, 78))
+    | set(range(89, 95))
+    | {97, 99, 100, 101, 105, 106, 107}
+    | set(range(108, 114))
+)
+assert 35 in REEXAM_LESSONS and 106 in REEXAM_LESSONS and 107 in REEXAM_LESSONS
 
 
 def esc(s):
@@ -175,17 +191,20 @@ def main():
                 if not scope:
                     raise RuntimeError(f"缺少范围分类：第 {m['lesson']} 集 / {topic}")
                 counts[scope] += 1
-                topic_scopes.append(scope)
+                is_reexam = m["lesson"] in REEXAM_LESSONS
+                lesson_scopes = [scope] + (["reexam"] if is_reexam and scope != "reexam" else [])
+                topic_scopes.extend(lesson_scopes)
                 note_exists = (ROOT / "notes" / f"class{m['lesson']:03d}.html").exists()
                 note = (f'<a class="lnote" href="notes/class{m["lesson"]:03d}.html">笔记 ↗</a>'
                         if note_exists else '<span class="lnote muted">暂无笔记</span>')
                 search = f'{m["lesson"]:03d} {m["title"]} {stage} {topic} {m["tag"]}'.lower()
+                l_badges = "".join(f'<span class="scope {SCOPE[x][1]}">{SCOPE[x][0]}</span>' for x in lesson_scopes)
                 lesson_html.append(
-                    f'<div class="lesson" data-scope="{scope}" data-search="{esc(search)}">'
+                    f'<div class="lesson" data-scope="{scope}" data-reexam="{"1" if is_reexam else "0"}" data-search="{esc(search)}">'
                     f'<span class="lnum">{m["lesson"]:03d}</span>'
                     f'<div class="lmain"><a class="ltitle" href="路线.html#l{m["lesson"]:03d}">{esc(m["title"])}</a>'
                     f'<div class="lsub">第 {m["lesson"]:03d} 集 · {esc(m["tag"] or "课程")}</div></div>'
-                    f'<span class="scope {SCOPE[scope][1]}">{SCOPE[scope][0]}</span>{note}</div>')
+                    f'<span class="lscopes">{l_badges}</span>{note}</div>')
             uniq = sorted(set(topic_scopes), key=lambda x: list(SCOPE).index(x))
             topic_scopes = uniq
             stage_topic_scopes.extend(uniq)
@@ -212,16 +231,20 @@ def main():
         "province": counts["province"],
         "core": counts["core"],
         "optional": counts["optional"],
+        "reexam": len(REEXAM_LESSONS),
         "beyond": counts["beyond"],
     }
     filters = [
-        ("all", "全部"), ("province", "省赛核心"), ("core", "国赛核心"),
-        ("optional", "国赛选学"), ("beyond", "复试/拔高"),
+        ("all", "全部", ""), ("province", "省赛核心", ""), ("core", "国赛核心", ""),
+        ("optional", "国赛选学", ""),
+        ("reexam", "复试", "按 C9 复试真题范围筛选；与省赛/国赛基础重叠，不是竞赛拔高"),
+        ("beyond", "竞赛拔高", "A 组/研究生大纲或竞赛提高，不等于复试"),
     ]
     filter_html = "".join(
         f'<button class="fbtn{" active" if key == "all" else ""}" data-filter="{key}" '
-        f'aria-pressed="{"true" if key == "all" else "false"}">{label}'
-        f'<b>{filter_counts[key]}</b></button>' for key, label in filters)
+        f'aria-pressed="{"true" if key == "all" else "false"}"'
+        + (f' title="{esc(title)}"' if title else "")
+        + f'>{label}<b>{filter_counts[key]}</b></button>' for key, label, title in filters)
 
     page = f'''<!doctype html>
 <html lang="zh-CN">
@@ -229,10 +252,10 @@ def main():
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>算法通关之路 · 212 集课程目录与国赛范围</title>
-  <meta name="description" content="左程云《算法通关》212 集课程目录，按省赛、国赛核心、国赛选学、复试拔高标注适用范围，附蓝桥真题与技能树。">
+  <meta name="description" content="左程云《算法通关》212 集课程目录，按省赛核心、国赛核心、国赛选学、复试、竞赛拔高标注适用范围，附蓝桥真题与技能树。">
   <link rel="canonical" href="https://999-deep.github.io/algorithm-journey/">
   <meta property="og:title" content="算法通关之路 · 212 集课程目录">
-  <meta property="og:description" content="212 集左神课按阶段和专题整理，标注国赛核心/选学/复试拔高范围。">
+  <meta property="og:description" content="212 集左神课按阶段和专题整理，省赛/国赛/复试/竞赛拔高分开标范围。">
   <meta property="og:url" content="https://999-deep.github.io/algorithm-journey/">
   <link rel="stylesheet" href="assets/home.css">
   <script src="site-home.js" defer></script>
@@ -274,7 +297,7 @@ def main():
         <div>
           <p class="kicker">COURSE INDEX</p>
           <h2 id="catalog-title">全部 212 集，按范围选</h2>
-          <p class="section-sub">按第十五届 B 组大纲和 2020–2026 省赛 / 2022–2025 国赛 B 组真题重分：省赛核心是省一必须（含省赛压轴出现过的 LCA、树上差分、组合计数、期望）；国赛核心是国赛高频进阶；国赛选学是 B 组大纲内低频压轴；复试/拔高不要求国赛。</p>
+          <p class="section-sub">按第十五届 B 组大纲和 2020–2026 省赛 / 2022–2025 国赛 B 组真题重分：省赛核心是省一必须（含省赛压轴出现过的 LCA、树上差分、组合计数、期望）；国赛核心是国赛高频进阶；国赛选学是 B 组大纲内低频压轴；复试是另一条考试线，按 C9 复试真题范围单独筛选（与省赛/国赛基础重叠）；竞赛拔高是 A 组/研究生大纲或竞赛提高，不等于复试。</p>
         </div>
         <div class="catalog-tools">
           <input id="courseSearch" type="search" placeholder="搜集数、标题、专题，如 115、扫描线" autocomplete="off" aria-label="搜索课程">
@@ -287,7 +310,7 @@ def main():
         <div class="filters" role="group" aria-label="按适用范围筛选">{filter_html}</div>
         <span class="result" id="resultCount">共 {total} 集</span>
       </div>
-      <p class="scope-note">官方知识点大纲不按省赛/国赛拆范围（B 组 = 初级 + 中级，两张卷理论上都能出）；这里按“先在哪一阶段用到 + 历年真题频次/难度”分类：省赛核心只看省一与进国赛必须，国赛核心补国赛高频进阶，国赛选学是 B 组大纲内低频/压轴，复试/拔高属于 A 组/研究生大纲或院校复试。</p>
+      <p class="scope-note">分类口径：官方 B 组大纲不按省赛/国赛拆范围，这里按“先在哪一阶段用到 + 历年真题频次/难度”归类。复试是独立考试线，按 C9 复试真题范围标出建议复用集数（以模拟、数学、DP、基础算法/数据结构/图论为主），所以“复试”筛选会与省赛/国赛基础重叠，各范围计数也会有交叉；竞赛拔高只收 A 组/研究生大纲或竞赛提高，不混入复试。</p>
 
       <div class="stages">{''.join(sections)}</div>
     </section>
@@ -318,7 +341,7 @@ def main():
     function apply() {{
       var shown = 0;
       lessons.forEach(function(el) {{
-        var okScope = scope === 'all' || el.dataset.scope === scope;
+        var okScope = scope === 'all' || (scope === 'reexam' ? el.dataset.reexam === '1' : el.dataset.scope === scope);
         var okText = !q || (el.dataset.search || '').indexOf(q) !== -1;
         var ok = okScope && okText;
         el.hidden = !ok;

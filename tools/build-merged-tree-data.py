@@ -358,7 +358,7 @@ LEVEL_LABEL = {
     "province": "省赛核心",
     "national": "国赛核心",
     "course": "国赛选学",
-    "extra": "复试/拔高",
+    "extra": "竞赛拔高",
 }
 
 SCOPE_OVERRIDE = {
