@@ -11,10 +11,8 @@
 // 真实r = max(a, b)
 // 1 <= n、m <= 2 * 10^5    0 <= arr[i] <= 2 * 10^5
 // 测试链接 : https://acm.hdu.edu.cn/showproblem.php?pid=5919
-// 如下实现是C++的版本，C++版本和java版本逻辑完全一样
 // 提交如下代码，可以通过所有测试用例
 //
-// 说明：原 Java 文件里这段 C++ 是整段注释，本次移植把注释取消并补成可编译文件；
 //      另外按规范去掉了万能头、去掉了 using namespace std、把 memset 挪进 init()，
 //      节点数上限从 37 倍放大到 41 倍（最坏情况整个数组只有一种数，详见
 //      Code01_FirstTimeSequence1.cpp 里的说明）

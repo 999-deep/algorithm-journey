@@ -1,12 +1,9 @@
 ﻿// ============================================================
 // 第 177 集 莫队专题2-回滚莫队、树上莫队 · Code08_CandyPark2
 // 题目：糖果公园（作者提供的 C++ 版本，树上带修莫队）
-//   原 java 文件里是一整段被注释掉的 C++ 代码，这里还原成可编译的 .cpp。
 //   逻辑与 Code08_CandyPark1 完全一样，区别是：作者 C++ 版用递归 dfs，
-//   java 版怕爆栈另写了迭代版 dfs2；输入输出用 cin / cout。
 //   1 <= n、m、q <= 10^5，1 <= v[i]、w[i] <= 1e6
 // 题目链接：https://www.luogu.com.cn/problem/P4074
-// 原文件  ：src/class177/Code08_CandyPark2.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code08_CandyPark2.cpp -o Code08_CandyPark2
 //           大数组多（约 20MB 级），Windows 下再加 "-Wl,--stack,268435456"
 // 说明    ：ACM 模式，提交时把类名改成 Main。

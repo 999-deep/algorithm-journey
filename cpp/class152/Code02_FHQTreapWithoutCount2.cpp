@@ -1,8 +1,6 @@
 ﻿// ============================================================
 // 第 152 集【扩展】有序表专题5-FHQ Treap  ·  Code02_FHQTreapWithoutCount2
 // 题目：FHQ-Treap，不用词频压缩，FHQ-Treap最常规的实现（洛谷 P3369「普通平衡树」）
-// 原文件  ：src/class152/Code02_FHQTreapWithoutCount2.java
-//           —— 这个 java 文件里没有任何 java 代码，整段就是被 // 注释掉的
 //              C++ 参考实现（课上直接发的 C++ 提交版）。
 // 测试链接 : https://www.luogu.com.cn/problem/P3369
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_FHQTreapWithoutCount2.cpp -o c02b
@@ -10,7 +8,6 @@
 // ============================================================
 
 // ------------------------------------------------------------
-// 原 java 文件里的 C++ 参考实现（原文保留，未改动）
 // ------------------------------------------------------------
 // FHQ-Treap，不用词频压缩，FHQ-Treap最常规的实现，C++版
 // 实现一种结构，支持如下操作，要求单次调用的时间复杂度O(log n)
@@ -23,7 +20,6 @@
 // 所有操作的次数 <= 10^5
 // -10^7 <= x <= +10^7
 // 测试链接 : https://www.luogu.com.cn/problem/P3369
-// 如下实现是C++的版本，C++版本和java版本逻辑完全一样
 // 提交如下代码，可以通过所有测试用例
 //
 //#include <iostream>
@@ -184,7 +180,6 @@
 
 using namespace std;
 
-// 保留原 Java 类名
 struct Code02_FHQTreapWithoutCount2 {
 
 	static const int MAXN = 100001;

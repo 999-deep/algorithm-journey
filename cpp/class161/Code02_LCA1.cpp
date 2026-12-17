@@ -1,14 +1,11 @@
-﻿// 重链剖分解决LCA查询，java版 的 C++17 移植
-// 一共有n个节点，给定n-1条边，节点连成一棵树，给定头节点编号root
+﻿// 一共有n个节点，给定n-1条边，节点连成一棵树，给定头节点编号root
 // 一共有m条查询，每条查询给定a和b，打印a和b的最低公共祖先
 // 请用树链剖分的方式实现
 // 1 <= n、m <= 5 * 10^5
 // 测试链接 : https://www.luogu.com.cn/problem/P3379
 //
 // 移植说明：
-// 1. java 版 main 里调迭代版 dfs3 / dfs4（递归版在 5e5 深链上必爆栈），这里照做。
 //    递归版 dfs1 / dfs2 原样保留作对照，不参与运行。
-// 2. java 的 MAXN = 500001，fse 是 [MAXN][3] 的 int 二维数组，C++ 版同尺寸（约 6MB）。
 // 3. next -> nxt，避开 std::next。
 
 #include <iostream>
@@ -35,7 +32,6 @@ void addEdge(int u, int v) {
 	head[u] = cnt;
 }
 
-// 递归版，C++可以通过，java会爆栈
 void dfs1(int u, int f) {
 	fa[u] = f;
 	dep[u] = dep[f] + 1;
@@ -57,7 +53,6 @@ void dfs1(int u, int f) {
 	}
 }
 
-// 递归版，C++可以通过，java会爆栈
 void dfs2(int u, int t) {
 	top[u] = t;
 	if (son[u] == 0) {

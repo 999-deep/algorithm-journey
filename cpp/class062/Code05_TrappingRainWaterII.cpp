@@ -3,7 +3,6 @@
 // 题目：接雨水 II（LeetCode 407）
 //   给你 m x n 的非负整数高度矩阵，求这个二维地形最多能接多少体积的雨水。
 // 题目链接：https://leetcode.cn/problems/trapping-rain-water-ii/
-// 原文件  ：src/class062/Code05_TrappingRainWaterII.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_TrappingRainWaterII.cpp -o Code05
 // 说明    ：LeetCode 模式，提交时把 struct 名改成 Solution。
 //           小根堆 + 「从边界往内剥」：每次取当前水线最低的格子往外扩。
@@ -16,7 +15,6 @@ using namespace std;
 // 请计算图中形状最多能接多少体积的雨水。
 // 测试链接 : https://leetcode.cn/problems/trapping-rain-water-ii/
 
-// 保留原 Java 类名（提交 LeetCode 时改名 Solution）
 struct Code05_TrappingRainWaterII {
 
     static int trapRainWater(vector<vector<int>>& height) {
@@ -26,7 +24,6 @@ struct Code05_TrappingRainWaterII {
         // 0 : 行
         // 1 : 列
         // 2 : 水线
-        // Java 是 PriorityQueue<int[]> 按 a[2] - b[2] 排序；
         // 这里把水线放在 tuple 第 0 位，greater 就是按水线的小根堆
         priority_queue<tuple<int, int, int>, vector<tuple<int, int, int>>,
                 greater<tuple<int, int, int>>> heap;

@@ -3,12 +3,10 @@
 // 题目：最大人工岛（LeetCode 827）
 //   最多把一格 0 变成 1，求操作后网格里最大的岛屿面积。
 // 题目链接：https://leetcode.cn/problems/making-a-large-island/
-// 原文件  ：src/class058/Code03_MakingLargeIsland.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_MakingLargeIsland.cpp -o Code03
 // 说明    ：LeetCode 模式，提交时把 struct 名改成 Solution。
 //           两遍洪水填充：第一遍给每个岛打编号 id（从 2 开始）并统计面积，
 //           第二遍枚举每个 0，看它四邻里出现了哪些不同的 id，去重后面积相加再 +1。
-//           原 java 的 boolean[] visited 用 up/down/left/right 四个下标当标记，
 //           每次用完清零，C++ 用 vector<char> 照抄（下标 0 也是合法 id，代表「没有岛」）。
 //           网格最大 500*500，dfs 深度最坏 25 万层，压测见 tests.cpp 的栈参数。
 // ============================================================
@@ -21,7 +19,6 @@ using namespace std;
 // 岛屿 由一组上、下、左、右四个方向相连的 1 形成
 // 测试链接 : https://leetcode.cn/problems/making-a-large-island/
 
-// 保留原 Java 类名（提交 LeetCode 时改名 Solution）
 struct Code03_MakingLargeIsland {
 
 	static int largestIsland(vector<vector<int>>& grid) {
@@ -42,7 +39,6 @@ struct Code03_MakingLargeIsland {
 		for (int i = 0; i < n; i++) {
 			for (int j = 0; j < m; j++) {
 				if (grid[i][j] > 1) {
-					// 原 java：ans = Math.max(ans, ++sizes[grid[i][j]]);
 					// 前置自增，取的是加完之后的值
 					ans = max(ans, ++sizes[grid[i][j]]);
 				}

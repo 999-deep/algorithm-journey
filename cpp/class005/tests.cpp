@@ -65,7 +65,6 @@ int main() {
     }
 
     // ---------- 3. 最大数据边界：长度 200、值域 1~1000 ----------
-    // 原 Java 的 N=200、V=1000 就是这里的上界，跑足够多轮
     for (int trial = 0; trial < 3000; trial++) {
         vector<int> arr(200);
         for (int i = 0; i < 200; i++) {

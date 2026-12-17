@@ -6,14 +6,12 @@
 //   外向的人初始 40 幸福感，每有一个已安置的四邻邻居就 +20。
 //   求所有人幸福感之和的最大值。
 // 题目链接：https://leetcode.cn/problems/maximize-grid-happiness/
-// 原文件  ：src/class126/Code01_GridHappiness.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_GridHappiness.cpp -o Code01
 // 提交 LeetCode 时把结构体名改成 Solution，并删掉下面的 main。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code01_GridHappiness {
 
 	static const int MAXN = 5;

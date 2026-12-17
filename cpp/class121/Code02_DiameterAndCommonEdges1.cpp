@@ -4,17 +4,12 @@
 //   给定一棵树，边权都为正
 //   打印直径长度、所有直径的公共部分有几条边
 // 题目链接：https://www.luogu.com.cn/problem/P3304
-// 原文件  ：src/class121/Code02_DiameterAndCommonEdges1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_DiameterAndCommonEdges1.cpp -o Code02_DiameterAndCommonEdges1
-// 说明    ：原 java 注释——提交时请把类名改成 "Main"；
-//           C++这么写能通过，java会因为递归层数太多而爆栈；
-//           java能通过的写法参考本节课 Code02_DiameterAndCommonEdges2 文件。
 //           （本文件测试里只用浅树，深链会爆栈，见 md 的移植要点）
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code02_DiameterAndCommonEdges1 {
 
     static const int MAXN = 200001;

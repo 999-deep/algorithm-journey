@@ -1,5 +1,4 @@
-﻿// 老C的任务，对应 Code04_TaskOfC1.java（老师 Java 原始写法）
-// 有n个基站，每个基站给定x、y、v，表示基站在(x, y)位置，功率为v
+﻿// 有n个基站，每个基站给定x、y、v，表示基站在(x, y)位置，功率为v
 // 接下来有m条查询，每条查询格式如下
 // 查询 a b c d : 打印左上角(a, b)、右下角(c, d)的区域里基站的功率和
 // 1 <= n、m <= 10^5
@@ -8,7 +7,6 @@
 //
 // 移植说明：
 // 1. int[][] arr / tmp 保留成 int arr[MAXN][5]（op、x、y、v、q）
-// 2. Java 的 long[] ans 对应 long long[] ans，输出 %lld（n * 功率会超 int）
 // 3. Arrays.sort(片段, 比较器) 换成 std::qsort + 比较器
 #include <cstdio>
 #include <cstdlib>

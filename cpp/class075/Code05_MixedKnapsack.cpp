@@ -4,7 +4,6 @@
 //   每种货币面值 val[i]、拥有数量 cnt[i]；问 1..m 里有多少个钱数能被恰好凑出（找零成功）。
 // 题目链接：http://poj.org/problem?id=1742
 // 题目链接：https://www.luogu.com.cn/problem/P10973
-// 原文件  ：src/class075/Code05_MixedKnapsack.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_MixedKnapsack.cpp -o Code05
 // 说明    ：ACM 模式，提交时把 struct 名改成 Main。
 // ============================================================
@@ -28,7 +27,6 @@ using namespace std;
 // 这是输入输出处理效率很高的写法
 // 提交以下的code，提交时请把类名改成"Main"，可以直接通过
 
-// 保留原 Java 类名
 struct Code05_MixedKnapsack {
 
     static const int MAXN = 101;
@@ -92,7 +90,6 @@ struct Code05_MixedKnapsack {
         return ans;
     }
 
-    // 原 Java main 的输入输出逻辑（抽成 run 便于 tests.cpp 直接喂字符串输入）
     // 输入：多组 "n m"，n 个面值，n 个数量；"0 0" 结束。
     static void run(istream& in, ostream& out) {
         while (in >> n) {

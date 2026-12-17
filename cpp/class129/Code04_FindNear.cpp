@@ -4,13 +4,11 @@
 //   长度为 n 的数组 arr（下标 1~n，无重复值）。对 i 位置的数，只看右侧，
 //   差值绝对值越小越近，距离相同则数值越小越近；求每个位置的第一近、第二近的位置和距离。
 // 题目链接：无（有序表 + 手搓双向链表 双解法 + 对数器验证）
-// 原文件  ：src/class129/Code04_FindNear.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_FindNear.cpp -o Code04
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code04_FindNear {
 
 	static const int MAXN = 10001;
@@ -31,7 +29,6 @@ struct Code04_FindNear {
 
 	// 有序表的实现
 	static void near1() {
-		// Java 的 TreeSet<int[]> 按 arr 值排序，这里用 map<值, 下标> 等价替代
 		map<int, int> set;
 		for (int i = n; i >= 1; i--) {
 			to1[i] = 0;

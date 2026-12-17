@@ -3,7 +3,6 @@
 // 题目：Prim 算法模版（洛谷 P3366）· 动态空间实现
 //   n 个点、m 条无向边，求最小生成树权值；图不连通输出 orz
 // 题目链接：https://www.luogu.com.cn/problem/P3366
-// 原文件  ：src/class061/Code02_PrimDynamic.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_PrimDynamic.cpp -o Code02_PrimDynamic
 // ============================================================
 #include <bits/stdc++.h>
@@ -14,7 +13,6 @@ struct Code02_PrimDynamic {
 
     // 与 main 原来那段核心过程相同：graph[u] 里存 {到达的点, 花费}
     static string compute(int n, const vector<vector<pair<int, int>>>& graph) {
-        // 原 Java 的 record 是 int[]{到达的节点, 到达的花费}，堆按 record[1] 排序；
         // C++ 这里用 pair<花费, 到达的节点> + greater，等价于「按花费的小根堆」
         priority_queue<pair<int, int>, vector<pair<int, int>>, greater<pair<int, int>>> heap;
         // int[] record

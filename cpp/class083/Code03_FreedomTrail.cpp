@@ -5,7 +5,6 @@
 //   每次可以顺时针/逆时针转一格（代价 1），或按下按钮拼出 key 的当前字符（代价 1）。
 //   问拼出 key 全部字符的最小总代价。
 // 题目链接：https://leetcode.cn/problems/freedom-trail/
-// 原文件  ：src/class083/Code03_FreedomTrail.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_FreedomTrail.cpp -o Code03
 // 说明    ：LeetCode 模式，提交时把 struct 名改成 Solution。
 // ============================================================
@@ -16,11 +15,9 @@ using namespace std;
 // 题目描述比较多，打开链接查看
 // 测试链接 : https://leetcode.cn/problems/freedom-trail/
 
-// 保留原 Java 类名
 struct Code03_FreedomTrail {
 
     // 为了让所有语言的同学都可以理解
-    // 不会使用任何java语言自带的数据结构
     // 只使用最简单的数组结构
     static const int MAXN = 101;
 

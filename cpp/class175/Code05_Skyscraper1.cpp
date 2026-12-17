@@ -1,5 +1,4 @@
-﻿// 雅加达的摩天楼，java版
-// 有n个大楼，编号0~n-1，有m个狗子，编号0~m-1
+﻿// 有n个大楼，编号0~n-1，有m个狗子，编号0~m-1
 // 每只狗子有两个参数，idx表示狗子的初始大楼，jump表示狗子的跳跃能力
 // 狗子在i位置，可以来到 i - jump 或 i + jump，向左向右自由跳跃，但不能越界
 // 0号狗子有消息希望传给1号狗子，所有狗子都可帮忙，返回至少传送几次，无法送达打印-1
@@ -8,9 +7,6 @@
 // 测试链接 : https://uoj.ac/problem/111
 //
 // C++ 移植说明：
-// 1）Java 的 FastReader 换成同语义的 fread 快读：逐字节读、跳过空白、支持负号
-// 2）Java 的 BitSet[] 换成 C++ 的 bitset<MAXN> vis[MAXN]，一共约 112MB，放 BSS
-// 3）Java 每次 bfs 都 new 一遍 BitSet，C++ 改成只 reset 0..n-1，这些才是会用到的大楼
 // 4）ArrayDeque 换成 std::deque，addLast/pollFirst 对应 push_back/pop_front
 
 #include <cstdio>
@@ -94,7 +90,6 @@ int bfs(int s, int t) {
 	return -1;
 }
 
-// 快读，语义和 Java 的 FastReader 一致
 struct FastReader {
 	static const int BUFSIZE = 1 << 20;
 

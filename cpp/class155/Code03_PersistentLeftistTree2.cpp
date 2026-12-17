@@ -1,7 +1,6 @@
 ﻿// ============================================================
 // 第 155 集【挺难】左偏树和懒更新、可持久化左偏树、k短路问题 · Code03_PersistentLeftistTree2
 // 内容：可持久化左偏树 + 对数器，与 Code03_PersistentLeftistTree1 同一算法的第二个版本
-// 原文件：src/class155/Code03_PersistentLeftistTree2.java（该 java 文件里原本只是一段注释掉的 C++）
 // 编译：g++ -std=c++17 -O2 -Wall Code03_PersistentLeftistTree2.cpp -o Code03
 // 与版本1的差别只在写法：ls / rs / siz 沿用原稿命名，rand() 当随机源。
 // ============================================================

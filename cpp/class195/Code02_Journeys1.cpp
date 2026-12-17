@@ -4,7 +4,6 @@
 //   无向图，n 个点，m 次操作：a~b 范围每个点与 c~d 范围每个点之间
 //   全部加一条无向边（边权 1）。所有操作完成后，求起点 p 到每个点的最少边数。
 // 题目链接：https://www.luogu.com.cn/problem/P6348
-// 原文件  ：src/class195/Code02_Journeys1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_Journeys1.cpp -o Code02_1
 // 说明    ：区间连区间 = 新开两个虚拟点 x、y，
 //           [a,b] -> x（x 在出树上收），y -> [c,d]（y 在入树上放），
@@ -15,7 +14,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 读写工具类（照原 java 的 FastReader 转写）
 struct FastReader {
     static const int SZ = 1 << 16;
     char buffer[SZ];

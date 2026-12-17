@@ -3,9 +3,7 @@
 // 题目：ST 表维护最大值和最小值（洛谷 P2880 [USACO07JAN] Balanced Lineup G）
 //   长度 n 的数组，m 次询问 arr[l..r] 的 (最大值 - 最小值)。
 // 题目链接：https://www.luogu.com.cn/problem/P2880
-// 原文件  ：src/class117/Code02_SparseTableMaximumMinimum.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_SparseTableMaximumMinimum.cpp -o Code02
-// 提交    ：把结构体名改成 Main 即可（原 java 注释也是这么说的）
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;

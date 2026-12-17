@@ -8,12 +8,9 @@
 // 1 <= p <= 500
 // 0 <= x[i]、y[i] < 2^31
 // 测试链接 : https://www.luogu.com.cn/problem/P5795
-// 如下实现是C++的版本，C++版本和java版本逻辑完全一样
 // 提交如下代码，可以通过所有测试用例
 //
 // C++ 移植说明：
-// 1）原 Java 里这段 C++ 是被注释掉的，这里放开、补上 #include，逻辑一字未改
-// 2）ans 用 int 装异或结果（< 2^31），和 java 一致
 
 #include <iostream>
 

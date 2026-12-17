@@ -5,7 +5,6 @@
 //   参会人数必须是大于 1 的奇数。问有多少骑士无论怎么安排都进不了圆桌。
 // 题目链接：https://www.luogu.com.cn/problem/SP2878
 //           https://www.spoj.com/problems/KNIGHTS/
-// 原文件  ：src/class193/Code08_RoundTable1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code08_RoundTable1.cpp -o Code08_1
 // 说明    ：ACM 模式，提交时类名改 Main。多组数据，读到 n = m = 0 结束。
 //           图是"补图"：能相邻的骑士之间连边；答案是补图里
@@ -16,7 +15,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code08_RoundTable1 {
 
     static const int MAXN = 1001;

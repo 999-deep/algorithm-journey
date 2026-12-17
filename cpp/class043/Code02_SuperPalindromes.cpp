@@ -1,23 +1,19 @@
 ﻿// ============================================================
 // 第 043 集【必备】根据数据量猜解法的技巧-天字第一号重要技巧
 //   ·  Code02_SuperPalindromes
-// 题目：超级回文数的数目（java 版，枚举 + 打表两个版本）
 //   如果一个正整数自身是回文数，而且它也是一个回文数的平方，那么我们称这个数为超级回文数。
 //   给定两个正整数 L 和 R（以字符串形式表示），返回 [L, R] 中的超级回文数的数目。
 // 题目链接：https://leetcode.cn/problems/super-palindromes/
-// 原文件  ：src/class043/Code02_SuperPalindromes.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_SuperPalindromes.cpp -o Code02
 // 说明    ：LeetCode 模式，提交时把类名 Code02_SuperPalindromes 改成 Solution。
 //           两个版本：
 //             superpalindromesInRange1 —— 枚举「回文种子」生成回文根，边生成边判，
 //                                         10^18 -> 根 10^9 -> 种子 10^5，枚举量很小；
 //             superpalindromesInRange2 —— 把 1 里枚举出来的答案直接打表，O(表长)。
-//           main 是原 java 的 collect() 程序，用来重新生成 record 表（不是提交内容）。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 // 提交 LeetCode 时把下面的 struct 名 Code02_SuperPalindromes 改成 Solution 即可
 struct Code02_SuperPalindromes {
 
@@ -39,7 +35,6 @@ struct Code02_SuperPalindromes {
             //  seed生成偶数长度回文数字
             // 123 -> 123321
             num = evenEnlarge(seed);
-            // C++ 注意：原 java 的 long 溢出会回绕（不报错但值不可信），C++ 有符号溢出是 UB，
             // 这里用 __int128 承接平方，超过 r 的直接跳过，等价于「不在范围内」。
             __int128 sq = (__int128) num * num;
             if (sq <= (__int128) r && check((long long) sq, l, r)) {
@@ -126,12 +121,10 @@ struct Code02_SuperPalindromes {
         return j - i + 1;
     }
 
-    // 原 java 的 record.length
     static int recordSize() {
         return (int) (sizeof(record) / sizeof(record[0]));
     }
 
-    // 原 java：long[] record = new long[] { 1L, 4L, ... }
     // C++ 里 64 位字面量要用 LL 后缀（Windows 上 long 是 32 位）
     inline static const long long record[] = {
             1LL,
@@ -232,7 +225,6 @@ struct Code02_SuperPalindromes {
         vector<long long> ans;
         do {
             enlarge = evenEnlarge(seed);
-            // 原 java 这里是 check(enlarge * enlarge, l, r)，long 乘法会溢出；
             // 这里用 __int128 判断，只在真值落在 [l, r] 内时才收进表
             __int128 sq = (__int128) enlarge * enlarge;
             if (sq <= (__int128) r && check((long long) sq, l, r)) {
@@ -251,7 +243,6 @@ struct Code02_SuperPalindromes {
 };
 
 #ifndef NO_MAIN
-// 原 java 的 main：打印整张 record 表，并打印表长
 int main() {
     vector<long long> ans = Code02_SuperPalindromes::collect();
     for (long long p : ans) {

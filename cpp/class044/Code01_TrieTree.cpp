@@ -4,10 +4,8 @@
 //   维护一个字符串集合，支持 insert / erase / countWordsEqualTo /
 //   countWordsStartingWith 四种操作。
 // 题目链接：https://leetcode.cn/problems/implement-trie-ii-prefix-tree/
-// 原文件  ：src/class044/Code01_TrieTree.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_TrieTree.cpp -o Code01
 // 说明    ：LeetCode 模式，提交时把类名 Trie1 / Trie2 改成 Trie，
-//           构造方法改成 Trie()（原 java 注释已写明）。
 //           两个版本：Trie1 的路是数组（26 个孩子），
 //                     Trie2 的路是哈希表（适合字符集大的场景）。
 // ============================================================
@@ -15,7 +13,6 @@
 using namespace std;
 
 // 用类描述实现前缀树。不推荐！
-// 保留原 Java 类名
 struct Code01_TrieTree {
 
     // 路是数组实现的
@@ -28,14 +25,12 @@ struct Code01_TrieTree {
             TrieNode* nexts[26];
 
             TrieNode() : pass(0), end(0) {
-                // 原 java: nexts = new TrieNode[26]，元素默认 null
                 for (int i = 0; i < 26; i++) {
                     nexts[i] = nullptr;
                 }
             }
         };
 
-        // 原 java 是 private，这里放开只为方便 tests.cpp 检查结构；
         // 语义上和 private 一样，外部不要直接改它。
         TrieNode* root;
 
@@ -66,7 +61,6 @@ struct Code01_TrieTree {
                 for (int i = 0, path; i < (int) word.length(); i++) {
                     path = word[i] - 'a';
                     if (--node->nexts[path]->pass == 0) {
-                        // 原 java 把整棵子树的引用置 null 交给 GC；
                         // C++ 里先回收整棵子树再置空，避免内存泄漏。
                         destroy(node->nexts[path]);
                         node->nexts[path] = nullptr;
@@ -104,7 +98,6 @@ struct Code01_TrieTree {
             return node->pass;
         }
 
-        // 析构时整棵释放（java 无此步骤，交给 GC）
         ~Trie1() {
             destroy(root);
         }
@@ -143,7 +136,7 @@ struct Code01_TrieTree {
             TrieNode* node = root;
             node->pass++;
             for (int i = 0, path; i < (int) word.length(); i++) { // 从左往右遍历字符
-                path = (unsigned char) word[i]; // 原 java 存的是 char 的码值
+                path = (unsigned char) word[i];
                 if (node->nexts.find(path) == node->nexts.end()) {
                     node->nexts[path] = new TrieNode();
                 }

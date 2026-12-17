@@ -1,5 +1,4 @@
-﻿// 前m大两两异或值的和，java版
-// 本题只用到了经典前缀树，没有用到可持久化前缀树
+﻿// 本题只用到了经典前缀树，没有用到可持久化前缀树
 // 给定一个长度为n的数组arr，下标1~n
 // 你可以随意选两个不同位置的数字进行异或，得到两两异或值，顺序不同的话，算做一个两两异或值
 // 那么，两两异或值，就有第1大、第2大...
@@ -12,11 +11,7 @@
 // 提交以下的code，提交时请把类名改成"Main"，可以通过所有测试用例
 //
 // C++ 移植说明：
-// 1）Java 的 long 一律 long long（moreEqual 的计数会到 n * n = 2.5e9，int 装不下）
-// 2）Java 的 StreamTokenizer 换成 fread 手写的 FastReader
-// 3）tree 的下标从 1 开始（1 号节点是根），cnt 也从 1 开始，cnt = 0 是空指针，语义同 java
 // 4）sum 是「每个节点下面所有数字，在第 j 位上为 1 的个数」，MAXT * 31 个 int（本文件里约 124MB
-//    静态空间，和 java 的 int[MAXT][31] 一样大）
 
 #include <cstdio>
 
@@ -42,7 +37,6 @@ int cnt = 1;
 
 int sum[MAXT][BIT + 1];
 
-// 读写工具类，对应 java 的 StreamTokenizer
 struct FastReader {
 	static const int BUFFER_SIZE = 1 << 16;
 	unsigned char buffer[BUFFER_SIZE];

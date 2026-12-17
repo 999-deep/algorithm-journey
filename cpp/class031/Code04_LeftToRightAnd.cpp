@@ -3,7 +3,6 @@
 // 题目：数字范围按位与（Bitwise AND of Numbers Range）
 //   给定区间 [left, right]，返回区间内所有整数按位与的结果。
 // 题目链接：https://leetcode.cn/problems/bitwise-and-of-numbers-range/
-// 原文件  ：src/class031/Code04_LeftToRightAnd.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_LeftToRightAnd.cpp -o Code04
 // 提交 LeetCode 时把类名改成 Solution
 // ============================================================

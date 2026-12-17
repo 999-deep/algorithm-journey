@@ -8,7 +8,6 @@
 //   依次遇到路径上每个公园的糖果，打印最终愉悦值。
 //   1 <= n、m、q <= 10^5，1 <= v[i]、w[i] <= 10^6
 // 题目链接：https://www.luogu.com.cn/problem/P4074
-// 原文件  ：src/class177/Code08_CandyPark1.java（java 版，带 FastReader）
 // 编译    ：g++ -std=c++17 -O2 -Wall Code08_CandyPark1.cpp -o Code08_CandyPark1
 //           大数组多（约 20MB 级），Windows 下再加 "-Wl,--stack,268435456"
 // 说明    ：ACM 模式，提交时把类名改成 Main。
@@ -17,7 +16,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 糖果公园，java版
 // 一共有n个公园，给定n-1条边，所有公园连成一棵树，c[i]为i号公园的糖果型号
 // 一共有m种糖果，v[y]表示y号糖果的美味指数，给定长度为n的数组w，用于计算愉悦值
 // 假设游客当前遇到了y号糖果，并且是第x次遇到，那么愉悦值会增加 v[y] * w[x]
@@ -28,7 +26,6 @@ using namespace std;
 // 1 <= v[i]、w[i] <= 10^6
 // 测试链接 : https://www.luogu.com.cn/problem/P4074
 
-// 保留原 Java 类名
 struct Code08_CandyPark1 {
 
     static const int MAXN = 100001;
@@ -95,7 +92,6 @@ struct Code08_CandyPark1 {
         head[u] = cntg;
     }
 
-    // 递归版，C++可以通过，java会爆栈，需要改迭代
     static void dfs1(int u, int fa) {
         dep[u] = dep[fa] + 1;
         seg[++cntd] = u;

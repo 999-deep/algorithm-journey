@@ -4,15 +4,12 @@
 //   grid[i][j]==0 代表障碍、==1 代表道路，只能走上、下、左、右，
 //   返回从 (startX,startY) 到 (targetX,targetY) 的最短距离（起点记为 1 步）。
 // 题目链接：（课堂模版，无外链，用对数器 minDistance1 vs minDistance2 验证）
-// 原文件  ：src/class065/Code01_AStarAlgorithm.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_AStarAlgorithm.cpp -o Code01
-// 说明    ：模版模式，不带输入；main 就是原 java 的「功能测试 + 性能测试」。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
 // A*算法模版（对数器验证）
-// 保留原 Java 类名
 struct Code01_AStarAlgorithm {
 
     // 0:上，1:右，2:下，3:左
@@ -141,7 +138,6 @@ struct Code01_AStarAlgorithm {
         vector<vector<int>> grid(n, vector<int>(n));
         for (int i = 0; i < n; i++) {
             for (int j = 0; j < n; j++) {
-                // Java 的 Math.random() < 0.3，这里用 mt19937
                 if ((rng() % 1000000) < 300000) {
                     // 每个格子有30%概率是0
                     grid[i][j] = 0;

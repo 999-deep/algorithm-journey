@@ -4,7 +4,6 @@
 //   一棵 n 个节点的树，0 是首都，每个城市一个代表、一辆车（seats 个座位）
 //   代表可以拼车，相邻城市之间一辆车油耗 1 升，求所有代表到首都的最少总油耗
 // 题目链接：https://leetcode.cn/problems/minimum-fuel-cost-to-report-to-the-capital/
-// 原文件  ：src/class079/Code01_MinimumFuelCost.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_MinimumFuelCost.cpp -o Code01
 // 提交 LeetCode 时把类名 Code01_MinimumFuelCost 改成 Solution
 // ============================================================
@@ -14,7 +13,6 @@ using namespace std;
 struct Code01_MinimumFuelCost {
 
     // 原方法 minimumFuelCost(int[][] roads, int seats)
-    // C++ 里用 vector 代替二维数组；返回值是 long long（Java 的 long）
     static long long minimumFuelCost(vector<vector<int>>& roads, int seats) {
         int n = (int)roads.size() + 1;
         vector<vector<int>> graph(n);

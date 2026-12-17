@@ -4,7 +4,6 @@
 //   用一个循环写出冒泡排序（仍是 O(N^2)）、ArrayList 的增改查、
 //   以及调和级数 O(N log N) 与等差数列 O(N^2) 的实测耗时对比
 // 题目链接：（无，配套 PPT《算法讲解007》的课堂演示）
-// 原文件  ：src/class007/Complexity.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Complexity.cpp -o Complexity
 // ============================================================
 #include <bits/stdc++.h>
@@ -12,7 +11,6 @@ using namespace std;
 
 struct Complexity {
 
-    // 计时用的累加器（移植新增，原 java 没有）
     // 原版两个计时循环的循环体是空的，-O2 下 GCC 会把 `cnt++` 这类循环直接算成
     // N(N+1)/2 这样的闭式公式，循环根本不会执行，计时全是 0 毫秒，对比就失去意义。
     // 这里每轮真写一次 volatile，编译器无法折叠，循环必须老老实实跑完。
@@ -68,20 +66,17 @@ struct Complexity {
         return arr1;
     }
 
-    // java中的动态数组是ArrayList
     // 各个语言中的动态数组的初始大小和实际扩容因子可能会变化，但是均摊都是O(1)
     // 课上用2作为扩容因子只是举例而已
-    // 返回最终数组，main 里打印下标 1 的值（Java: arr2.get(1)）
     static vector<int> arrayListDemo() {
         vector<int> arr2;
         arr2.push_back(5); // 0
         arr2.push_back(4); // 1
         arr2.push_back(9); // 2
-        arr2[1] = 6;       // arr[1]由4改成了6   （Java 是 arr2.set(1, 6)）
+        arr2[1] = 6;
         return arr2;
     }
 
-    // Java 的 System.currentTimeMillis()；这里只要间隔，用 steady_clock 更稳，
     // 不会被系统时间校准影响
     static long long nowMs() {
         return (long long)chrono::duration_cast<chrono::milliseconds>(
@@ -136,7 +131,6 @@ int main() {
     cout << "\n";
     cout << "=========\n";
 
-    // java中的动态数组是ArrayList
     // 各个语言中的动态数组的初始大小和实际扩容因子可能会变化，但是均摊都是O(1)
     // 课上用2作为扩容因子只是举例而已
     vector<int> arr2 = Complexity::arrayListDemo();

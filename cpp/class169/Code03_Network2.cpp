@@ -8,11 +8,8 @@
 // 关于操作2，如果当前时间下，没有任何请求、或者所有请求都和x号服务器有关，打印-1
 // 2 <= n <= 10^5    1 <= m <= 2 * 10^5    1 <= 重要度 <= 10^9
 // 测试链接 : https://www.luogu.com.cn/problem/P3250
-// 如下实现是C++的版本，C++版本和java版本逻辑完全一样
 //
-// 本文件是把 Java 文件里被注释掉的 C++ 段放开、再按规范整理后的写法：
 // next 改名为 nxt（与 std::next 同名）；dfs 直接在 C++ 里递归（本机跑 n = 1e5 的链
-// 需要加 -Wl,--stack,268435456，Java 版才必须换成迭代版 dfs2）
 
 #include <iostream>
 #include <cstring>

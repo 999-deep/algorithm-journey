@@ -3,12 +3,10 @@
 // 题目：岛屿数量（LeetCode 200）
 //   由 '1'（陆地）和 '0'（水）组成的二维网格，求四连通的岛屿个数。
 // 题目链接：https://leetcode.cn/problems/number-of-islands/
-// 原文件  ：src/class056/Code05_NumberOfIslands.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_NumberOfIslands.cpp -o Code05
 // 说明    ：LeetCode 模式，提交时把 struct 名改成 Solution。
 //           union 是 C++ 关键字，方法名改为 union_；
 //           另外 build 里的局部变量 index 与成员函数 index 同名，
-//           Java 靠括号能区分，C++ 的局部变量会遮蔽成员函数，
 //           所以局部变量改名 idx（成员函数 index 保持原名）。
 // ============================================================
 #include <bits/stdc++.h>
@@ -20,7 +18,6 @@ using namespace std;
 // 此外，你可以假设该网格的四条边均被水包围
 // 测试链接 : https://leetcode.cn/problems/number-of-islands/
 
-// 保留原 Java 类名（提交 LeetCode 时改名 Solution）
 struct Code05_NumberOfIslands {
 
     // 并查集的做法
@@ -52,7 +49,6 @@ struct Code05_NumberOfIslands {
     inline static int sets;
 
     static void build(int n, int m, vector<vector<char>>& board) {
-        // 原 java 局部变量就叫 index，与成员函数 index 同名，C++ 里必须改名
         cols = m;
         sets = 0;
         for (int a = 0; a < n; a++) {

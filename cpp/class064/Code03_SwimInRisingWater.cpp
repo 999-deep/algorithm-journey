@@ -5,7 +5,6 @@
 //   只有水位同时淹没两个平台才能从一格游到相邻格，从 (0,0) 出发，
 //   求到达 (n-1,n-1) 所需的最少时间。
 // 题目链接：https://leetcode.cn/problems/swim-in-rising-water/
-// 原文件  ：src/class064/Code03_SwimInRisingWater.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_SwimInRisingWater.cpp -o Code03
 // 说明    ：LeetCode 模式，提交时把 struct 名改成 Solution。
 // ============================================================
@@ -23,13 +22,11 @@ using namespace std;
 // 返回 你到达坐标方格的右下平台 (n-1, n-1) 所需的最少时间
 // 测试链接 : https://leetcode.cn/problems/swim-in-rising-water/
 
-// 保留原 Java 类名（提交 LeetCode 时改名 Solution）
 struct Code03_SwimInRisingWater {
 
     // 0:上，1:右，2:下，3:左
     inline static int move[5] = { -1, 0, 1, 0, -1 };
 
-    // 小根堆比较器：原 Java 是 (a, b) -> a[2] - b[2]
     // 0 : 格子的行
     // 1 : 格子的列
     // 2 : 源点到当前格子的代价

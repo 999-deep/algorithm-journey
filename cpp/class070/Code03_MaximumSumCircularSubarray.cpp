@@ -3,7 +3,6 @@
 // 题目：环形子数组的最大和（LeetCode 918）
 //   给定长度为 n 的环形数组（下标 0 与 n-1 相连），返回环形数组中子数组最大累加和。
 // 题目链接：https://leetcode.cn/problems/maximum-sum-circular-subarray/
-// 原文件  ：src/class070/Code03_MaximumSumCircularSubarray.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_MaximumSumCircularSubarray.cpp -o Code03
 // 说明    ：LeetCode 模式，提交时把 struct 名改成 Solution。
 // ============================================================
@@ -16,7 +15,6 @@ using namespace std;
 // 返回环形数组中，子数组最大累加和
 // 测试链接 : https://leetcode.cn/problems/maximum-sum-circular-subarray/
 
-// 保留原 Java 类名（提交 LeetCode 时改名 Solution）
 struct Code03_MaximumSumCircularSubarray {
 
     static int maxSubarraySumCircular(vector<int>& nums) {

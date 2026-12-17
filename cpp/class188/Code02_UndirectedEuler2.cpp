@@ -1,10 +1,8 @@
 ﻿// ============================================================
 // 第 188 集（左程云《算法通关》第 188 讲）· Code02_UndirectedEuler2
 // 题目：无向图的欧拉路径（字典序最小）· 洛谷 P2731
-//   本文件对应原 java 里「C++ 版」的那份代码，逻辑与 Code02_UndirectedEuler1
 //   完全一样，区别只是 main 调用递归版 euler，并改用全局数组。
 // 题目链接：https://www.luogu.com.cn/problem/P2731
-// 原文件  ：src/class188/Code02_UndirectedEuler2.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_UndirectedEuler2.cpp -o Code02_2
 // 说明    ：ACM 模式，提交时把结构体名改成 Main。
 // ============================================================

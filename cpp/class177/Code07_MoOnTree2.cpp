@@ -1,13 +1,11 @@
 ﻿// ============================================================
 // 第 177 集 莫队专题2-回滚莫队、树上莫队 · Code07_MoOnTree2
 // 题目：树上莫队入门题（路径不同颜色数，作者提供的 C++ 版本）
-//   原 java 文件里是一整段被注释掉的 C++ 代码，这里还原成可编译的 .cpp。
 //   逻辑与 Code07_MoOnTree1 完全一样，输入输出用 cin / cout。
 //   作者原版数组名是 nxt；本仓库统一用 next_（避开 std::next）。
 //   1 <= n <= 4 * 10^4，1 <= m <= 10^5，1 <= 颜色值 <= 2 * 10^9
 // 题目链接：https://www.luogu.com.cn/problem/SP10707
 //           https://www.spoj.com/problems/COT2/
-// 原文件  ：src/class177/Code07_MoOnTree2.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code07_MoOnTree2.cpp -o Code07_MoOnTree2
 // 说明    ：ACM 模式，提交时把类名改成 Main。
 // ============================================================

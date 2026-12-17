@@ -4,7 +4,6 @@
 //   n 个城市、m 条单向道路，消息只能顺着道路传递。
 //   问至少要在几个城市发布消息，才能让所有城市都收到。
 // 题目链接：https://www.luogu.com.cn/problem/P2002
-// 原文件  ：src/class189/Code05_NewsSpread1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_NewsSpread1.cpp -o Code05_NewsSpread1
 // 说明    ：ACM 模式，提交时把类名改成 Main。
 // ============================================================
@@ -70,7 +69,6 @@ struct Code05_NewsSpread1 {
         head[u] = cntg;
     }
 
-    // 递归版，java 会爆栈，C++ 可以通过（10^5 的链要小心，最好用 tarjan2）
     static void tarjan1(int u) {
         dfn[u] = low[u] = ++cntd;
         sta[++top] = u;

@@ -4,7 +4,6 @@
 //   s 只由小写字母组成，若子序列中任意相邻两字符在字母表中位次差的绝对值 <= k，
 //   该子序列就是理想的。返回最长理想子序列的长度。
 // 题目链接：https://leetcode.cn/problems/longest-ideal-subsequence/
-// 原文件  ：src/class131/Code04_LongestIdealString.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_LongestIdealString.cpp -o Code04
 // 提交 LeetCode 时把结构体名改成 Solution（方法名 longestIdealString 不变）
 // 数据范围：1 <= n <= 10^5，0 <= k <= 25，s 只由小写字母组成
@@ -12,12 +11,10 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code04_LongestIdealString {
 
 	// 数据量太小，线段树的优势不明显
 	// 时间复杂度O(n * log e)，n为字符串长度，e为字符集大小
-	// C++ 移植说明：原 Java 的静态数组叫 max，和同名的 max(...) 查询函数在 Java 里
 	// 可以共存（方法和变量分属不同命名空间），C++ 的类作用域不允许同名，
 	// 所以把数组改名为 mx，查询函数名 max 保留。
 	static int longestIdealString(const string& s, int k) {
@@ -75,7 +72,6 @@ struct Code04_LongestIdealString {
 };
 
 #ifndef NO_MAIN
-// 原 Java 是 LeetCode 模式，没有 main；这里给一个手工读入的测试入口
 // 输入：s，然后 k
 int main() {
 	string s;

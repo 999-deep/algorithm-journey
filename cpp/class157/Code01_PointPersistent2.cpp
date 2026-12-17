@@ -6,10 +6,7 @@
 //   v 2 x   : 基于 v 号版本打印 x 位置的值，新版本与 v 号版本一致
 //   版本号 = 操作的计数。1 <= n, m <= 10^6
 // 题目链接：https://www.luogu.com.cn/problem/P3919
-// 原文件  ：src/class157/Code01_PointPersistent2.java
-//            （这个 java 文件里就是一整段注释掉的 C++ 代码，本文件把它还原成真代码）
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_PointPersistent2.cpp -o Code02
-// 提交时把结构体名改成 Main（原 java 注释也是这么写）
 // ============================================================
 #include <iostream>
 
@@ -21,11 +18,9 @@
 // 每条操作后得到的新版本数组，版本编号为操作的计数
 // 1 <= n, m <= 10^6
 // 测试链接 : https://www.luogu.com.cn/problem/P3919
-// 如下实现是C++的版本，C++版本和java版本逻辑完全一样
 // 提交如下代码，可以通过所有测试用例
 
 // C++ 移植说明：
-// 1) 原 java 文件里的这段 C++ 代码用了 bits/stdc++.h + using namespace std，
 //    本移植版换成显式 #include <iostream>，并且不用 using namespace std；
 // 2) 原代码里的全局变量全部收进 struct，改成 static 成员（类名保留）；
 // 3) 静态数组不在算法函数里 memset，只在 init() 里把节点计数清零；solve() 开头显式调用 init()。

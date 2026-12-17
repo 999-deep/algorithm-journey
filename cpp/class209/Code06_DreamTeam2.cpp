@@ -6,9 +6,7 @@
 //   打印最多能选几人 q，再打印恰好选 1..q 人时的最大总实力。
 // 题目链接：https://www.luogu.com.cn/problem/AT_abc247_g
 // 题目链接：https://atcoder.jp/contests/abc247/tasks/abc247_g
-// 原文件  ：src/class209/Code06_DreamTeam2.java
 //           该文件整个是注释掉的 C++ 实现，本文件取消注释、补头文件，
-//           逻辑与原 java 版 Code06_DreamTeam1 完全一致。
 // 编译    ：g++ -std=c++17 -O2 -Wall Code06_DreamTeam2.cpp -o Code06_DreamTeam2
 // ============================================================
 #include <bits/stdc++.h>

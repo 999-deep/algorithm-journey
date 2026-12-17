@@ -4,7 +4,6 @@
 //   给你若干目标字符串，还有一篇文章
 //   返回每个目标字符串在文章中出现了几次
 // 题目链接：https://www.luogu.com.cn/problem/P5357
-// 原文件  ：src/class102/Code01_ACAM.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_ACAM.cpp -o Code01
 // ============================================================
 #include <bits/stdc++.h>
@@ -103,7 +102,6 @@ struct Code01_ACAM {
 	// 逻辑是对的
 	// 但是递归开太多层了会爆栈
 	// C++这道题不会爆栈
-	// java会
 	static void f1(int u) {
 		for (int i = head[u]; i > 0; i = next[i]) {
 			f1(to[i]);

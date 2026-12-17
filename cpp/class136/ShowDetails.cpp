@@ -4,7 +4,6 @@
 //   把「普通消元」和「高斯消元」构建异或空间线性基的过程各跑一遍，
 //   并枚举原数组 / 线性基能得到的所有异或和，直观对比两者差别
 // 题目链接：无（课堂演示代码）
-// 原文件  ：src/class136/ShowDetails.java
 // 编译    ：g++ -std=c++17 -O2 -Wall ShowDetails.cpp -o ShowDetails
 // ============================================================
 #include <bits/stdc++.h>
@@ -12,7 +11,6 @@ using namespace std;
 
 // 课上讲述普通消元、高斯消元构建异或空间线性基的例子
 
-// 保留原 Java 类名
 struct ShowDetails {
 
     static const int MAXN = 101;
@@ -93,7 +91,6 @@ struct ShowDetails {
     // 所有可能的异或和打印出来
     // 要求去重并且至少选择一个数字
     //
-    // 原 java 用 HashSet<Long> 收集、遍历顺序不确定；
     // 这里换成 std::set，输出升序，便于人工核对，集合内容完全一致。
     static void printXor(long long nums[], int n) {
         set<long long> s;

@@ -1,7 +1,6 @@
 ﻿// ============================================================
 // 第 155 集【挺难】左偏树和懒更新、可持久化左偏树、k短路问题 · Code05_KShortestPath2
 // 题目：k 短路 / 魔法猪学院（洛谷 P2483）—— 与 Code05_KShortestPath1 同一算法的第二个版本
-// 原文件：src/class155/Code05_KShortestPath2.java（该 java 文件里原本只是一段注释掉的 C++）
 // 编译：g++ -std=c++17 -O2 -Wall Code05_KShortestPath2.cpp -o Code05
 // 提交时把结构体名改成 Main
 // 与版本1的差别只在写法：孩子数组沿用原稿的 ls / rs，交换用 std::swap；
@@ -21,7 +20,6 @@ using namespace std;
 // 任何两次旅行，只要选择的边稍有不同，就认为是不同的通路方案
 // 你的钱数为money，用来支付路费，打印你一共能进行几次旅行
 // 测试链接 : https://www.luogu.com.cn/problem/P2483
-// 如下实现是C++的版本，C++版本和java版本逻辑完全一样
 // 提交如下代码，可以通过所有测试用例
 
 struct Code05_KShortestPath2 {

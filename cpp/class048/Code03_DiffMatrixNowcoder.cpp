@@ -3,15 +3,12 @@
 // 题目：二维差分模版（牛客）
 //   给定 n*m 的初始矩阵，q 次操作，每次把子矩阵每个数加 k，输出最终矩阵。
 // 题目链接：https://www.nowcoder.com/practice/50e1a93989df42efb0b1dec386fb4ccc
-// 原文件  ：src/class048/Code03_DiffMatrixNowcoder.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_DiffMatrixNowcoder.cpp -o Code03N
 // 说明    ：ACM 模式，提交时把类名改成 Main。
-//           数据范围大，累加和会爆 int，所以原 java 用 long[][]，这里用 long long。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code03_DiffMatrixNowcoder {
 
     static const int MAXN = 1005;

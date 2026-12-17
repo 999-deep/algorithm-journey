@@ -1,6 +1,5 @@
 ﻿// ============================================================
 // 第 152 集【扩展】有序表专题5-FHQ Treap  ·  Code06_PersistentLiteraryTree1
-// 可持久化文艺平衡树，FHQ-Treap实现，java版（洛谷 P5055）
 // 一开始序列为空，实现如下操作，操作一共发生n次
 // v 1 x y : 基于v版本的序列，在第x个数后插入y，生成新版本的序列
 // v 2 x   : 基于v版本的序列，删除第x个数，生成新版本的序列
@@ -11,10 +10,8 @@
 // 1 <= n <= 2 * 10^5
 // 本题目要求强制在线，具体规则可以打开测试链接查看
 // 测试链接 : https://www.luogu.com.cn/problem/P5055
-// 原文件  ：src/class152/Code06_PersistentLiteraryTree1.java（提交时类名改 Main）
 // 编译    ：g++ -std=c++17 -O2 -Wall Code06_PersistentLiteraryTree1.cpp -o c06a
 // 说明    ：成员名 reverse 与 std::reverse 重名，但类作用域内成员优先，
-//           不会冲突，按原 Java 名字保留。java 的 long 一律换成 long long。
 // ============================================================
 #include <cstdio>
 #include <cstdlib>
@@ -23,7 +20,6 @@
 
 using namespace std;
 
-// 保留原 Java 类名
 //
 // 数组上限沿用原版；对拍时可用 CLASS152_MAXN / CLASS152_MAXM 在 include 之前
 // 覆盖，避免四个可持久化版本的大静态数组超过 PE 的 2GB 静态段重定位上限。
@@ -257,7 +253,6 @@ struct Code06_PersistentLiteraryTree1 {
 
 		// 移植 bug 修正（2026-12-11）：原生成版缓冲写满时只调了 fflush(os)，
 		// 没有把 buf 里已缓冲的字节 fwrite 出去，缓冲满之后的数据会整体丢掉。
-		// 这里改成「先写出 cur 字节、再清零」，与 java 的 innerflush 一致。
 		void write(char c) {
 			if (cur == BUF_SIZE) {
 				fwrite(buf, 1, (size_t) cur, os);

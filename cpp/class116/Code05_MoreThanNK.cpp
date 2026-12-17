@@ -4,7 +4,6 @@
 //   给定大小为 n 的数组 nums 和一个较小的正数 k，水王数是出现次数
 //   大于 n/k 的数，返回所有水王数（没有则返回空列表）。
 // 题目链接：https://leetcode.cn/problems/majority-element-ii/
-// 原文件  ：src/class116/Code05_MoreThanNK.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_MoreThanNK.cpp -o Code05
 // 说明    ：LeetCode 模式，提交时把 struct Code05_MoreThanNK 改名成 Solution
 //           LeetCode 229 只要求 > n/3，所以 majorityElement 固定传 k=3；
@@ -13,7 +12,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code05_MoreThanNK {
 
     static vector<int> majorityElement(vector<int>& nums) {
@@ -21,7 +19,6 @@ struct Code05_MoreThanNK {
     }
 
     static vector<int> majority(vector<int>& nums, int k) {
-        // 原 java: int[][] cands = new int[--k][2];
         // 先把 k 减到 k-1，再用它开表：最多 k-1 个不同的数能超过 n/k
         --k;
         vector<array<int, 2>> cands(k, {0, 0});

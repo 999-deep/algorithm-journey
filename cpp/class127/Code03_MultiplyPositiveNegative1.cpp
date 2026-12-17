@@ -4,7 +4,6 @@
 //   数组值都不为 0，返回"乘积为正的子数组个数"和"乘积为负的子数组个数"。
 //   关键：只看符号，正→0、负→1，乘法就变成异或，前缀异或即可 O(n)。
 // 题目链接：（大厂笔试原题，本文件为对数器版，在线测试见 Code03_MultiplyPositiveNegative2）
-// 原文件  ：src/class127/Code03_MultiplyPositiveNegative1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_MultiplyPositiveNegative1.cpp -o Code03_1
 // 本文件自带对数器 main，直接跑即可自测
 // ============================================================
@@ -19,7 +18,6 @@ using namespace std;
 // -10^9 <= arr[i] <= +10^9，arr[i]一定不是0
 // 来自真实大厂笔试，对数器验证
 
-// 保留原 Java 类名
 struct Code03_MultiplyPositiveNegative1 {
 
     // 正式方法

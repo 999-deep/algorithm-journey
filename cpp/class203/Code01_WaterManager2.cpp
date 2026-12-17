@@ -4,9 +4,7 @@
 //   n 个点 m 条无向边，q 次操作：1 x y 查询 x→y 所有路径中「最大边权的最小值」，
 //   2 x y 删除 x、y 之间的直接边；任意时刻图连通、无重边无自环。
 // 题目链接：https://www.luogu.com.cn/problem/P4172
-// 原文件  ：src/class203/Code01_WaterManager2.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_WaterManager2.cpp -o Code01_WaterManager2
-// 说明    ：由原 java 版逐句转写；LCT 的 splay 部分与原代码一一对应，未做任何改写。
 // ============================================================
 #include <bits/stdc++.h>
 

@@ -4,7 +4,6 @@
 //   01 序列上五种操作：区间置 0、区间置 1、区间取反、
 //   查询区间 1 的个数、查询区间最长连续 1 的长度。
 // 题目链接：https://www.luogu.com.cn/problem/P2572
-// 原文件  ：src/class113/Code01_SequenceOperation.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_SequenceOperation.cpp -o Code01
 // ============================================================
 #include <bits/stdc++.h>
@@ -55,12 +54,9 @@ struct Code01_SequenceOperation {
 	inline static int change[MAXN << 2];
 
 	// 懒更新信息，范围上有没有重置任务
-	// 注意：Java 原版这个数组叫 update，C++ 里成员变量不能和成员函数同名，
-	// 因此改名为 updFlag，逻辑与 Java 原版完全一致
 	inline static bool updFlag[MAXN << 2];
 
 	// 懒更新信息，范围上有没有翻转任务
-	// 同上，Java 原版叫 reverse，这里改名 revFlag
 	inline static bool revFlag[MAXN << 2];
 
 	static void up(int i, int ln, int rn) {

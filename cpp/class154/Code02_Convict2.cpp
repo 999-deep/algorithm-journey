@@ -23,18 +23,14 @@
 // 1 <= n <= 2 * 10^6
 // 错事罪恶值可能很大，输入保证每个人的罪恶值用long类型不溢出
 // 测试链接 : https://www.luogu.com.cn/problem/P4971
-// 原文件  ：src/class154/Code02_Convict2.java
-//            （原文件是这道题的 C++ 版，整段 C++ 代码以注释形式写在 Java 文件里）
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_Convict2.cpp -o Code02_Convict2
 // 提交洛谷时请把结构体名 Code02_Convict2 改成 Main
-// 说明    ：C++版本和java版本逻辑完全一样；把原文件注释里的代码恢复成可编译实现，
 //           只把 C 风格全局数组收进 struct。局部变量 max 改名 mx，
 //           避免与 std::max 同名遮蔽。
 // ============================================================
 #include <algorithm>
 #include <iostream>
 
-// 保留原 Java 类名
 struct Code02_Convict2 {
 
     static const int MAXN = 2000001;
@@ -121,7 +117,6 @@ struct Code02_Convict2 {
 
     static long long compute() {
         long long ans = 0;
-        // 原 Java 的局部变量名是 max，改成 mx 避免遮蔽 std::max
         long long mx = 0;
         for (int i = 1; i <= n; i++) {
             if (fa[i] == i) {
@@ -139,7 +134,6 @@ struct Code02_Convict2 {
         return ans;
     }
 
-    // 原 Java main 的逻辑
     static void solve() {
         std::cin >> t >> w >> k;
         for (int i = 1; i <= t; i++) {

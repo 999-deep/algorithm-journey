@@ -1,12 +1,9 @@
 ﻿// ============================================================
 // 第 188 集（左程云《算法通关》第 188 讲）· Code11_DingXiangRoad2
 // 题目：丁香之路 · 洛谷 P6628 [省选联考 2020 B 卷]
-//   本文件对应原 java 里「C++ 版」的那份代码，逻辑与 Code11_DingXiangRoad1
 //   完全一样，区别是按原 C++ 版用全局数组 + struct Edge + 自由函数。
-//   注意：java 里的 union 方法在 C++ 是关键字，原 C++ 版改名为 Union。
 //   1 <= n <= 2500
 // 题目链接：https://www.luogu.com.cn/problem/P6628
-// 原文件  ：src/class188/Code11_DingXiangRoad2.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code11_DingXiangRoad2.cpp -o Code11_2
 // 说明    ：ACM 模式。
 // ============================================================

@@ -7,13 +7,11 @@
 //   当前在 (i, j)，下一步只能去 (i+1, j-t) ... (i+1, j+t) 中的某个格子
 //   到达最后一行时收集停止，返回能收集到的最大能量价值
 // 题目链接：https://www.luogu.com.cn/problem/P3800
-// 原文件  ：src/class130/Code02_CollectDown.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_CollectDown.cpp -o Code02
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code02_CollectDown {
 
     static const int MAXN = 4001;

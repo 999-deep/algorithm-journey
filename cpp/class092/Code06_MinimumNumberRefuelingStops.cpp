@@ -3,14 +3,12 @@
 // 题目：最低加油次数
 //   从 0 出发到 target，初始油 startFuel，沿途加油站可加油，求最少加油次数。
 // 题目链接：https://leetcode.cn/problems/minimum-number-of-refueling-stops/
-// 原文件  ：src/class092/Code06_MinimumNumberRefuelingStops.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code06_MinimumNumberRefuelingStops.cpp -o Code06
 // 提交 LeetCode 时把类名改成 Solution
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code06_MinimumNumberRefuelingStops {
 
     static int minRefuelStops(int target, int startFuel, vector<vector<int>>& stations) {

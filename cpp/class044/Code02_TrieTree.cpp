@@ -5,7 +5,6 @@
 //     1 插入 word，2 删除 word，3 查询 word 是否存在（YES/NO），
 //     4 查询有多少单词以 word 为前缀。
 // 题目链接：https://www.nowcoder.com/practice/7f8a8553ddbf4eaab749ec988726702b
-// 原文件  ：src/class044/Code02_TrieTree.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_TrieTree.cpp -o Code02
 // 说明    ：ACM 模式，提交时把类名改成 "Main" 可以直接通过。
 //           用固定数组实现前缀树，空间使用是静态的。推荐！
@@ -13,17 +12,14 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code02_TrieTree {
 
     // 如果将来增加了数据量，就改大这个值
-    // 原 java 是 public static int，可以运行期赋值；
     // C++ 要用它做数组维度，必须是编译期常量，所以写成 static const int。
     static const int MAXN = 150001;
 
     inline static int tree[MAXN][26];
 
-    // 原 java 字段名就是 end；C++ 里作为类成员可以叫 end，成员函数内不会被 std::end 抢走
     inline static int end[MAXN];
 
     inline static int pass[MAXN];
@@ -93,7 +89,6 @@ struct Code02_TrieTree {
 
     static void clear() {
         for (int i = 1; i <= cnt; i++) {
-            // 原 java: Arrays.fill(tree[i], 0)
             memset(tree[i], 0, sizeof(tree[i]));
             end[i] = 0;
             pass[i] = 0;
@@ -103,7 +98,6 @@ struct Code02_TrieTree {
 
 #ifndef NO_MAIN
 int main() {
-    // 原 java 用 BufferedReader + PrintWriter，这里用 cin/cout 关同步
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
 

@@ -1,5 +1,4 @@
-﻿// 区间内第k小，第二种写法，java版
-// 给定一个长度为n的数组，接下来有m条查询，格式如下
+﻿// 给定一个长度为n的数组，接下来有m条查询，格式如下
 // 查询 l r k : 打印[l..r]范围内第k小的值
 // 1 <= n、m <= 2 * 10^5
 // 1 <= 数组中的数字 <= 10^9
@@ -14,8 +13,6 @@
 // 两种写法判定条件等价（satisfy2 - satisfy >= k - satisfy  <=>  satisfy2 >= k）
 //
 // C++ 移植说明：
-// 1）Java 的 int[][] arr 不能直接 std::sort，改成 struct Number { i, v }
-// 2）Java 的 FastReader 换成 cin 关同步
 
 #include <iostream>
 #include <algorithm>

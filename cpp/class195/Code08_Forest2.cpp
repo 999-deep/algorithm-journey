@@ -1,10 +1,8 @@
 ﻿// ============================================================
 // 第 195 集【挺难】线段树优化建图  ·  Code08_Forest2
 // 题目：逛森林（洛谷 P5344）—— 原作者给的 C++ 版（这版才能过）
-//   原 java 文件 Code08_Forest2.java 里整段是注释掉的 C++，
 //   这里原样整理成合法 cpp，逻辑与 Code08_Forest1 一致。
 // 题目链接：https://www.luogu.com.cn/problem/P5344
-// 原文件  ：src/class195/Code08_Forest2.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code08_Forest2.cpp -o Code08_2
 // ============================================================
 #include <bits/stdc++.h>

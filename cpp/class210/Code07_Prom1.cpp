@@ -5,21 +5,18 @@
 //       方案得分 = 喜爱值之和 / 讨厌值之和，求最大得分，四舍五入保留 6 位小数。
 // 题目链接：https://www.luogu.com.cn/problem/P3705
 // 数据：1 <= k <= 100 / 1 <= 喜爱值、讨厌值 <= 10^4
-// 原文件  ：src/class210/Code07_Prom1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code07_Prom1.cpp -o Code07
 // 说明    ：ACM 模式，原样提交即可。费用是浮点数，势能用 double。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名，写成同名 struct
 struct Code07_Prom1 {
 
     using ll = long long;
 
     static const int MAXN = 301;
     static const int MAXM = 20001;
-    // java: public static long INF = 1L << 60; 这里用 long long，MinGW 的 long 只有 32 位
     static constexpr ll INF = 1LL << 60;
 
     inline static int k, n, s, t;

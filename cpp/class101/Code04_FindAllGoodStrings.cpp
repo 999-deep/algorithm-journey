@@ -5,14 +5,12 @@
 //   好字符串的定义为 : 长度为n，字典序大于等于s1，字典序小于等于s2，且不包含evil字符串
 //   返回好字符串的数量，答案对 1000000007 取模
 // 题目链接：https://leetcode.cn/problems/find-all-good-strings/
-// 原文件  ：src/class101/Code04_FindAllGoodStrings.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_FindAllGoodStrings.cpp -o Code04
 // 提交 LeetCode 时把类名改成 Solution。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code04_FindAllGoodStrings {
 
     static const int MOD = 1000000007;

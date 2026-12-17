@@ -4,14 +4,12 @@
 //   在 n*m 的网格上刷，每次刷 (i,j)：自身 +2，上下左右各 +1（全部模 3）
 //   求把所有格子变成 0 的一种方案（题保证有解，不保证唯一）
 // 题目链接：https://acm.hdu.edu.cn/showproblem.php?pid=5755
-// 原文件  ：src/class135/Code01_GamblerBo.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_GamblerBo.cpp -o Code01
 // 提交时把结构体名改成 Main
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 原 java 注释逐条保留：
 // 格子全变成0的操作方案
 // 有一个n*m的二维网格，给定每个网格的初始值，一定是0、1、2中的一个
 // 如果某个网格获得了一些数值加成，也会用%3的方式变成0、1、2中的一个
@@ -24,7 +22,6 @@ using namespace std;
 // 测试链接 : https://acm.hdu.edu.cn/showproblem.php?pid=5755
 // 提交以下的code，提交时请把类名改成"Main"，可以通过所有测试用例
 
-// 保留原 Java 类名
 struct Code01_GamblerBo {
 
     static const int MOD = 3;
@@ -39,7 +36,6 @@ struct Code01_GamblerBo {
 
     inline static int inv[MOD];
 
-    // 原 java 里字段 inv[] 与方法 inv() 同名，C++ 不允许数据成员与成员函数重名，
     // 故把建表方法改名为 initInv()，字段 inv[] 名字保留，逻辑完全不变。
     static void initInv() {
         inv[1] = 1;
@@ -92,7 +88,6 @@ struct Code01_GamblerBo {
             if (mat[i][i] != 0) {
                 for (int j = 1; j <= n; j++) {
                     if (i != j && mat[j][i] != 0) {
-                        // 注：原 java 写作 int gcd = gcd(...)，C++ 中同名变量会遮蔽函数，
                         // 故局部变量改名为 g，语义不变
                         int g = gcd(mat[j][i], mat[i][i]);
                         int a = mat[i][i] / g;
@@ -120,7 +115,6 @@ struct Code01_GamblerBo {
         }
     }
 
-    // 原 java 交换的是行引用，C++ 用数组必须逐列交换（s <= 900，代价可忽略）
     static void swap(int a, int b) {
         for (int k = 1; k <= s + 1; k++) {
             std::swap(mat[a][k], mat[b][k]);
@@ -131,7 +125,6 @@ struct Code01_GamblerBo {
 
 #ifndef NO_MAIN
 int main() {
-    // 等价于原 java 的 StreamTokenizer 读入
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
 

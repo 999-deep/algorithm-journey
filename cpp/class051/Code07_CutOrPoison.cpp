@@ -5,7 +5,6 @@
 //   或毒杀（本回合不掉血，之后每回合掉 poisons[i]，效果叠加）。
 //   求怪兽死掉的最少回合数。
 // 题目链接：（真实大厂笔试题，无公开链接，用对数器验证）
-// 原文件  ：src/class051/Code07_CutOrPoison.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code07_CutOrPoison.cpp -o Code07
 // 数据范围：1 <= n <= 10^5，1 <= hp <= 10^9，1 <= cuts[i]、poisons[i] <= 10^9
 // 说明    ：fast1 是动态规划（只作对数器，血量大会超时），fast2 是二分答案最优解。
@@ -13,7 +12,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code07_CutOrPoison {
 
     // 动态规划方法(只是为了验证)
@@ -26,7 +24,6 @@ struct Code07_CutOrPoison {
         for (int num : poisons) {
             sum += num;
         }
-        // 原 java 是 int[cuts.length][hp + 1][sum + 1]
         // 移植时用 vector 三维数组，下标含义完全一致
         vector<vector<vector<int>>> dp(
             cuts.size(),

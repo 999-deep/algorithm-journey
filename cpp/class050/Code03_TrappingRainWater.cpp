@@ -4,14 +4,12 @@
 //   给定 n 个非负整数表示宽度为 1 的柱子高度
 //   求下雨之后柱子之间能接住多少雨水
 // 题目链接：https://leetcode.cn/problems/trapping-rain-water/
-// 原文件  ：src/class050/Code03_TrappingRainWater.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_TrappingRainWater.cpp -o Code03
 // 说明    ：LeetCode 模式，提交时把想交的那个版本改名为 trap，另一个删掉或改名。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code03_TrappingRainWater {
 
     // 辅助数组的解法（不是最优解）
@@ -47,7 +45,7 @@ struct Code03_TrappingRainWater {
     //       谁小就结算谁那一侧，因为较小的一侧的对面的最大值已经确定够用了。
     static int trap2(vector<int>& nums) {
         int n = (int)nums.size();
-        if (n < 3) return 0;   // 原 Java 用 nums.length-2 自然退化成空循环，这里显式挡一下更清楚
+        if (n < 3) return 0;
         int l = 1, r = n - 2, lmax = nums[0], rmax = nums[n - 1];
         int ans = 0;
         while (l <= r) {

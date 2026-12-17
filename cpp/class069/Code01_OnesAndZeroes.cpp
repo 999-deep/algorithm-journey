@@ -6,17 +6,14 @@
 //   该子集中 最多 有 m 个 0 和 n 个 1
 //   如果 x 的所有元素也是 y 的元素，集合 x 是集合 y 的 子集
 // 题目链接：https://leetcode.cn/problems/ones-and-zeroes/
-// 原文件  ：src/class069/Code01_OnesAndZeroes.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_OnesAndZeroes.cpp -o Code01
 // 提交 LeetCode 时把结构体名 Code01_OnesAndZeroes 改成 Solution
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code01_OnesAndZeroes {
 
-    // 原 java 的 public static int zeros, ones; 类内静态用 inline static
     inline static int zeros, ones;
 
     // 统计一个字符串中0的1的数量
@@ -59,7 +56,6 @@ struct Code01_OnesAndZeroes {
     // 记忆化搜索
     static int findMaxForm2(vector<string>& strs, int m, int n) {
         int len = (int)strs.size();
-        // 原 java 是 int[len][m+1][n+1]，len == 0 时 Java 也能开出空数组，这里用 vector 同样安全
         vector<vector<vector<int>>> dp(
             len, vector<vector<int>>(m + 1, vector<int>(n + 1, -1)));
         if (len == 0) {

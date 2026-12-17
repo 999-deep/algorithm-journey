@@ -7,10 +7,8 @@
 //     2 x     : 交换 arr[x] 和 arr[x+1]
 //   1 <= n、q <= 2 * 10^5
 // 题目链接：https://codeforces.com/problemset/problem/757/G
-// 原文件  ：src/class187/Code03_PersistentEdgeDecompositionTree2.java
 //           （原文件里整段是注释掉的 C++ 代码，这里整理成可编译的 .cpp）
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_PersistentEdgeDecompositionTree2.cpp -o Code03_2
-// 说明    ：作者的 C++ 版，和 java 版逻辑完全一样。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;

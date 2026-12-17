@@ -2,11 +2,9 @@
 // 第 200 集【挺难】仙人掌图和相关题目  ·  Code06_CactusShortestPaths2
 // 题目：仙人掌最短路 · 洛谷 P5236
 // 与 Code06_CactusShortestPaths1 同题同算法，这份是全局数组写法
-// （原 java 注释里给出的 C++ 参考实现）。
 // 圆方树：环缩成方点，方点到环上圆点的边权 = 环上较短一侧；查询时
 // 若 LCA 是方点，环上那段距离取 min(差值, 环长-差值)。
 // 题目链接：https://www.luogu.com.cn/problem/P5236
-// 原文件  ：src/class200/Code06_CactusShortestPaths2.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code06_CactusShortestPaths2.cpp -o Code06_2
 // 说明    ：ACM 模式，提交时把类名改成 Main。
 //           递归深度 O(n)，n = 10^4 时可跑；更大规模要换迭代版。

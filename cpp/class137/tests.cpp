@@ -115,7 +115,6 @@ static void runEquipment(int n, int m, const vector<vector<int>>& val, const vec
         }
         B::mat[i][m + 1] = price[i - 1];
     }
-    // 原 compute() 不清空 basis（java 里整道题只调用一次），测试要复用就手动清
     fill(B::basis, B::basis + B::MAXN, 0);
     B::compute();
 }

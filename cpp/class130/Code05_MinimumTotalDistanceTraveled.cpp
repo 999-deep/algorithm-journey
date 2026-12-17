@@ -7,14 +7,12 @@
 //   机器人可以去往任何工厂修理，但不能超过工厂容量，数据保证都能修好
 //   返回所有机器人移动的最小总距离
 // 题目链接：https://leetcode.cn/problems/minimum-total-distance-traveled/
-// 原文件  ：src/class130/Code05_MinimumTotalDistanceTraveled.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_MinimumTotalDistanceTraveled.cpp -o Code05
 // 说明    ：LeetCode 模式，提交时把类名改成 Solution（函数名 minimumTotalDistance 不变）
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code05_MinimumTotalDistanceTraveled {
 
     static const long long NA = LLONG_MAX;

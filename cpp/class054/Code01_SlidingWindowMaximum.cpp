@@ -3,16 +3,13 @@
 // 题目：滑动窗口最大值（单调队列经典用法模版）
 //   整数数组 nums、窗口大小 k，窗口每次右移一位，返回每个窗口里的最大值。
 // 题目链接：https://leetcode.cn/problems/sliding-window-maximum/
-// 原文件  ：src/class054/Code01_SlidingWindowMaximum.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_SlidingWindowMaximum.cpp -o Code01
 // 说明    ：LeetCode 模式，提交时把结构体名改成 Solution。
 //           下面 main 只是本地自测（读 n k 与数组，输出每个窗口最大值），
-//           原 java 没有 main。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code01_SlidingWindowMaximum {
 
     static const int MAXN = 100001;

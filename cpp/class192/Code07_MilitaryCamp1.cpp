@@ -1,12 +1,9 @@
 ﻿// ============================================================
 // 第 192 集【挺难】边双缩点的更多题  ·  Code07_MilitaryCamp1
-// 题目：建造军营（java 版）· 洛谷 P8867 [NOIP2022] 建造军营
 //   选至少一座城市建军营、选一些道路派兵；敌人炸掉任意一条没兵的路后，
 //   任意两座军营仍要连通。求方案数 mod 1e9+7。
 // 题目链接：https://www.luogu.com.cn/problem/P8867
-// 原文件  ：src/class192/Code07_MilitaryCamp1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code07_MilitaryCamp1.cpp -o Code07_1
-// 说明    ：边双缩点 + 树上依赖 DP。原 java 保留递归/迭代两套，
 //          main 里走迭代版（n = 5*10^5，递归会爆栈）。
 // ============================================================
 #include <bits/stdc++.h>
@@ -23,7 +20,6 @@ using namespace std;
 // 1 <= n <= 5 * 10^5
 // 1 <= m <= 10^6
 
-// 保留原 Java 类名
 struct Code07_MilitaryCamp1 {
 
     static const int MAXN = 500001;

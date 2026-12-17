@@ -8,12 +8,10 @@
 // 1 <= n <= 3 * 10^5    -10^9 <= x、y <= +10^9    1 <= m、p、range <= 10^9
 // 测试链接 : https://www.luogu.com.cn/problem/P10590
 // 测试链接 : https://codeforces.com/problem/198/E
-// 如下实现是C++的版本，C++版本和java版本逻辑完全一样
 // 提交如下代码，可以通过所有测试用例
 //
 // C++ 移植说明：
 // 1）原版注释里的 #include <bits/stdc++.h> 换成显式头文件
-// 2）C++ 版可以把磁块封装成 struct（不用像 java 那样怕对象开销），
 //    所以这里是 Node + std::sort(cmp1 / cmp2)，逻辑与 Code03_Magnet1.cpp 逐行对应
 // 3）range 与 dist 都存平方值，用 long long 承接 (2 * 10^9)^2 级别的运算
 

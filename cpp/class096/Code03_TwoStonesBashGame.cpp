@@ -4,7 +4,6 @@
 //   有两堆石头，数量分别为 a、b，两人轮流拿，每次选择其中一堆拿 1~m 颗，
 //   拿到最后一颗石子的人获胜，根据 a、b、m 返回谁赢。
 // 题目链接：无（来自真实大厂笔试，没有在线测试，对数器验证）
-// 原文件  ：src/class096/Code03_TwoStonesBashGame.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_TwoStonesBashGame.cpp -o Code03
 // ============================================================
 // 【移植说明】原版 dp 是 String[][][]，null 表示没算过。
@@ -16,7 +15,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code03_TwoStonesBashGame {
 
     static const int MAXN = 101;

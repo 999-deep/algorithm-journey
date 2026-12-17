@@ -1,12 +1,9 @@
 ﻿// ============================================================
-// 第 199 集【必备】基环树 · Code07_ShortestDistance_java_2
 // 题目：最短距离（洛谷 P4949）
 //   图有 n 个点、n 条无向边，带边权，是一棵基环树。
 //   m 个操作：1 x y 把第 x 条边权改成 y；2 x y 查 x、y 最短路。
 //   1 <= n <= 10^5+6，1 <= m <= 1e5，0 <= 边权 <= 5000
 // 题目链接：https://www.luogu.com.cn/problem/P4949
-// 原文件  ：src/class199/Code07_ShortestDistance_java_2.java
-// 编译    ：g++ -std=c++17 -O2 -Wall Code07_ShortestDistance_java_2.cpp -o Code07j2
 // 说明    ：ACM 模式，提交时把结构体名改成 Main。
 //           好想的解法：每个环上点带着分树做树链剖分（dfn 1..n），
 //           环上的边额外编号（dfn n+1..cntd），全塞进一个树状数组。
@@ -14,7 +11,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code07_ShortestDistance_java_2 {
 
     static const int MAXN = 100007;

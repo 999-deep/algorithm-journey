@@ -4,13 +4,11 @@
 //   点编号 1..n，给若干条带权边，用三种方式各建一遍图，再把三种结构都打印出来对照。
 //   （本集题目 1，左程云课堂演示代码，无评测链接）
 // 题目链接：无
-// 原文件  ：src/class059/Code01_CreateGraph.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_CreateGraph.cpp -o Code01
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code01_CreateGraph {
 
     // 点的最大数量
@@ -27,7 +25,6 @@ struct Code01_CreateGraph {
 
     // 邻接表方式建图
     // public static ArrayList<ArrayList<Integer>> graph2 = new ArrayList<>();
-    // 原 Java 是 ArrayList<ArrayList<int[]>>，每个邻居存 {点, 边权}，C++ 用 array<int,2>
     inline static vector<vector<array<int, 2>>> graph2;
 
     // 链式前向星方式建图
@@ -57,7 +54,6 @@ struct Code01_CreateGraph {
         }
         // 链式前向星清空
         cnt = 1;
-        // 对应原 Java 的 Arrays.fill(head, 1, n + 1, 0)
         for (int i = 1; i <= n; i++) {
             head[i] = 0;
         }

@@ -4,7 +4,6 @@
 //   每个信封是 [w, h]，宽高都严格更大才能套进去，不允许旋转，
 //   求最多能套多少层。
 // 题目链接：https://leetcode.cn/problems/russian-doll-envelopes/
-// 原文件  ：src/class072/Code02_RussianDollEnvelopes.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_RussianDollEnvelopes.cpp -o Code02
 // 说明    ：LeetCode 模式，提交时把 struct 名改成 Solution。
 // ============================================================
@@ -20,7 +19,6 @@ using namespace std;
 // 即可以把一个信封放到另一个信封里面，注意不允许旋转信封
 // 测试链接 : https://leetcode.cn/problems/russian-doll-envelopes/
 
-// 保留原 Java 类名
 struct Code02_RussianDollEnvelopes {
 
     static int maxEnvelopes(vector<vector<int>>& envelopes) {

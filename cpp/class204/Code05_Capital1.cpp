@@ -7,7 +7,6 @@
 //     Xor   : 打印当前所有连通块重心编号的异或和
 //   重心 = 到其他点距离总和最小的点；多个重心时取编号最小的。
 // 题目链接：https://www.luogu.com.cn/problem/P4299
-// 原文件  ：src/class204/Code05_Capital1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_Capital1.cpp -o Code05
 // 说明    ：ACM 模式，提交时把结构体名改成 Main。
 // ============================================================

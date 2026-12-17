@@ -4,7 +4,6 @@
 //   n 块石头放在整数坐标点上，同一行/列的石头上可以互相移除，
 //   求最多能移除多少块。
 // 题目链接：https://leetcode.cn/problems/most-stones-removed-with-same-row-or-column/
-// 原文件  ：src/class057/Code01_MostStonesRemovedWithSameRowOrColumn.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_MostStonesRemovedWithSameRowOrColumn.cpp -o Code01
 // 说明    ：LeetCode 模式，提交时把 struct 名改成 Solution。
 //           union 是 C++ 关键字，方法名改为 union_。
@@ -19,7 +18,6 @@ using namespace std;
 // 返回 可以移除的石子 的最大数量。
 // 测试链接 : https://leetcode.cn/problems/most-stones-removed-with-same-row-or-column/
 
-// 保留原 Java 类名（提交 LeetCode 时改名 Solution）
 struct Code01_MostStonesRemovedWithSameRowOrColumn {
 
     // key : 某行

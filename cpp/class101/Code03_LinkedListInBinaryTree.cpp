@@ -6,7 +6,6 @@
 //   如果某个路径上的数值等于以head为头的整个链表
 //   返回True，否则返回False
 // 题目链接：https://leetcode.cn/problems/linked-list-in-binary-tree/
-// 原文件  ：src/class101/Code03_LinkedListInBinaryTree.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_LinkedListInBinaryTree.cpp -o Code03
 // 提交 LeetCode 时把类名改成 Solution，并删掉本文件里的 ListNode / TreeNode
 // （LeetCode 已自带这两个类），只保留 isSubPath 即可。
@@ -14,7 +13,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code03_LinkedListInBinaryTree {
 
     // 不要提交这个类（LeetCode 自带）

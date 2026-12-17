@@ -7,7 +7,6 @@
 //   打印最少逆序对数量
 //   2 <= n <= 2 * 10^5
 // 题目链接：https://www.luogu.com.cn/problem/P3521
-// 原文件  ：src/class181/Code05_MinimizeInversion1.java（java 版，带 FastReader）
 // 编译    ：g++ -std=c++17 -O2 -Wall "-Wl,--stack,268435456" Code05_MinimizeInversion1.cpp
 // 说明    ：ACM 模式，提交时把类名改成 Main。与 2 号文件逻辑一致，区别只是 no/yes
 //           用全局变量、合并写在 dfs 里，输入走 FastReader。

@@ -3,20 +3,15 @@
 // 题目：线段树支持范围重置、范围查询（维护累加和）
 //   区间 [l,r] 全部改成 v；查询区间 [l,r] 的累加和。
 // 题目链接：无（课件这道题用对数器验证，没有提交链接）
-// 原文件  ：src/class110/Code02_SegmentTreeUpdateQuerySum.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_SegmentTreeUpdateQuerySum.cpp -o Code02
-// 说明    ：main 就是原 java 的对数器，n=1000、v=2000、t=5000000，跑完打印「测试结束」
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code02_SegmentTreeUpdateQuerySum {
 
     static const int MAXN = 100001;
 
-    // 原 java：long[] arr / sum / change / boolean[] update
-    // 注意：C++ 类里数据成员 update 会和成员函数 update 重名（Java 允许字段与方法同名），
     //       所以布尔标记数组改名为 hasUpdate，方法名 update 保留。
     inline static long long arr[MAXN];
     inline static long long sum[MAXN << 2];
@@ -120,7 +115,6 @@ struct Code02_SegmentTreeUpdateQuerySum {
 // 展示了线段树的建立和使用
 // 使用验证结构来检查线段树是否正常工作
 int main() {
-    // 原 java 用 Math.random()，C++ 用 rand()；这里固定种子，保证对数器可复现
     srand(110);
     typedef Code02_SegmentTreeUpdateQuerySum T;
     cout << "测试开始\n";

@@ -5,15 +5,11 @@
 //   a[i]/b[i]/c[i]：部署 i 号机器时，相邻机器已部署 0/1/2 台对应的收益。
 //   1 号和 n 号机器最多只有 1 台相邻机器。求最大总收益。
 // 题目链接：https://codeforces.com/problemset/problem/358/D
-// 原文件  ：src/class128/Code02_BestDeploy2.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_BestDeploy2.cpp -o Code02_BestDeploy2
-// 说明    ：ACM 模式；原 java 注释——提交时请把类名改成 "Main"
-//           原 java 自带 FastReader，这里保留同名结构，用 fread 实现。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code02_BestDeploy2 {
 
     static const int MAXN = 3001;
@@ -37,7 +33,6 @@ struct Code02_BestDeploy2 {
         return dp[1][0];
     }
 
-    // 读写工具类（对应原 java 的 FastReader，接口一致）
     struct FastReader {
 
         static const int BUFSZ = 1 << 16;

@@ -7,11 +7,8 @@
 // 1 <= n、m <= 8 * 10^4
 // 点权 <= 10^8
 // 测试链接 : https://www.luogu.com.cn/problem/P4175
-// 如下实现是C++的版本，C++版本和java版本逻辑完全一样
 // 提交如下代码，可以通过所有测试用例
 //
-// 说明：本文件是把原 Java 里被注释掉的 C++ 段放开、按本仓库规范整理的版本（显式 include）。
-// 原注释里 dfs 是递归版；这里只保留递归版（C++ 不会像 Java 那样爆栈），逻辑与 Java 一致。
 
 #include <iostream>
 #include <algorithm>
@@ -19,7 +16,6 @@
 using namespace std;
 
 const int MAXN = 80001;
-// 原视频 Java 版是 MAXN * 100；查询的 down() 也会新建节点，实测满数据要 1.23 * 10^7 个，
 // 故放大到 MAXN * 200（约 1.6 * 10^7 个节点，内存约 192 MB）
 const int MAXT = MAXN * 200;
 const int MAXP = 18;

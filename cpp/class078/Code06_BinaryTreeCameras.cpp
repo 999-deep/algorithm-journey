@@ -3,7 +3,6 @@
 // 题目：监控二叉树
 //   在节点上放摄像头，可监控父、自身、直接子节点，求覆盖全部节点的最少摄像头数。
 // 题目链接：https://leetcode.cn/problems/binary-tree-cameras/
-// 原文件  ：src/class078/Code06_BinaryTreeCameras.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code06_BinaryTreeCameras.cpp -o Code06
 // 说明    ：LeetCode 模式，提交时把 struct 名改成 Solution（原方法是实例方法，保留）。
 // ============================================================
@@ -16,7 +15,6 @@ using namespace std;
 // 计算监控树的所有节点所需的最小摄像头数量
 // 测试链接 : https://leetcode.cn/problems/binary-tree-cameras/
 
-// 保留原 Java 类名
 struct Code06_BinaryTreeCameras {
 
     // 不要提交这个类

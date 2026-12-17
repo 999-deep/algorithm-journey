@@ -2,8 +2,6 @@
 // 第 112 集【扩展】线段树专题3-线段树维护更多类型的信息  ·  Code04_DoubleString
 // 题目：科学计数法 double 的读入（无评测链接，IO 工具演示）
 //   演示「按行切词再 parse」可以正确读入 10.203E+0000 这类科学计数法数字。
-// 题目链接：https://oi-wiki.org/lang/java-pro/（原 java 注释给出的参考链接）
-// 原文件  ：src/class112/Code04_DoubleString.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_DoubleString.cpp -o Code04
 // ============================================================
 #include <bits/stdc++.h>
@@ -13,21 +11,16 @@ using namespace std;
 // 如果输入的字符串代表double数字的科学计数法形式
 // 用StreamTokenizer读取会出错
 // 用StringTokenizer读取正确但比较费内存
-// 参考链接 : https://oi-wiki.org/lang/java-pro/
 //
 // C++ 移植说明：
 // C++ 没有 StreamTokenizer，而 cin / scanf("%lf") / stod 本身就能正确解析
-// 1.0E+0003 这种科学计数法，所以原 java 里「StreamTokenizer 读错」的坑在 C++
 // 不存在。下面仍然保留 test1 / test2 两个版本，方便对照：
-//   test1 —— 对应原 java 的 StreamTokenizer 版本，这里用 scanf("%lf") 实现；
-//   test2 —— 对应原 java 的 StringTokenizer 版本，这里用 Kattio 逐行切词实现。
 
 struct Code04_DoubleString {
 
 	public:
 	// Kattio类IO效率很好，但还是不如StreamTokenizer
 	// 只有StreamTokenizer无法正确处理时，才考虑使用这个类
-	// 参考链接 : https://oi-wiki.org/lang/java-pro/
 	struct Kattio {
 
 		istream* r;

@@ -1,12 +1,10 @@
 ﻿// ============================================================
 // 第 204 集【挺难】LCT 动态树  ·  Code04_QTREE5_2
 // 题目：QTREE5 - Query on a tree V · 洛谷 SP2939 / SPOJ QTREE5
-//   与 Code04_QTREE5_1 同一份算法，本文件是原作者在 java 里
 //   以注释形式给出的 C++ 版本，去注释后整理成合法代码（全局数组写法）。
 //   原题卡常数，这一份才是能过题的实现。
 // 题目链接：https://www.luogu.com.cn/problem/SP2939
 //           https://www.spoj.com/problems/QTREE5/
-// 原文件  ：src/class204/Code04_QTREE5_2.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_QTREE5_2.cpp -o Code04_2
 // 注意    ：dfs 递归深度 = 树高，链状数据约 1e5 层，本机测试用小 n。
 // ============================================================

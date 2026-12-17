@@ -6,7 +6,6 @@
 //   但 a 到 d 不一定有边，d 根本不在 a 的邻居表里。
 //   所以有向图把判断时机放在「环的末尾」：u 有一条边指向还在递归路径上
 //   的 v，说明 v 是入口、u 是末尾，顺着 from 就找回整条环。
-// 原文件  ：src/class199/FollowUp1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall FollowUp1.cpp -o FollowUp1
 // 说明    ：原文件只有 dfs，没有建图和 main（课上由调用方建图）。
 //           这里补一个 addEdge 和一段 main 自测入口，读 n m + m 条有向边，
@@ -15,7 +14,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct FollowUp1 {
 
     static const int MAXN = 100001;

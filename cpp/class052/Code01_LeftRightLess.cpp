@@ -4,13 +4,11 @@
 //   给定可能含重复值的数组，对每个 i 求左边、右边最近的且值 < arr[i] 的下标，
 //   不存在输出 -1，下标从 0 开始。
 // 题目链接：https://www.nowcoder.com/practice/2a2c00e7a88a498693568cef63a4b7bb
-// 原文件  ：src/class052/Code01_LeftRightLess.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_LeftRightLess.cpp -o Code01
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code01_LeftRightLess {
 
     static const int MAXN = 1000001;
@@ -51,7 +49,6 @@ struct Code01_LeftRightLess {
         }
     }
 
-    // 快速读入，替代原 java 的 StreamTokenizer；读到 EOF 返回 false
     static bool nextInt(int &x) {
         int c = getchar();
         if (c == EOF) return false;
@@ -68,7 +65,6 @@ struct Code01_LeftRightLess {
 
 #ifndef NO_MAIN
 int main() {
-    // 原 java 是 while (in.nextToken() != TT_EOF)，也就是多组数据一直读到文件尾
     while (Code01_LeftRightLess::nextInt(Code01_LeftRightLess::n)) {
         for (int i = 0; i < Code01_LeftRightLess::n; i++) {
             Code01_LeftRightLess::nextInt(Code01_LeftRightLess::arr[i]);

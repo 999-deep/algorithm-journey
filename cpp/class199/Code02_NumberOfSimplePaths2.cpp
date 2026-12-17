@@ -1,10 +1,8 @@
 ﻿// ============================================================
 // 第 199 集【必备】基环树 · Code02_NumberOfSimplePaths2
 // 题目：简单路径数量（Codeforces 1454E / 洛谷 CF1454E）
-//   原文件是作者给的 C++ 版（整段注释），逻辑与 java 版完全一致，
 //   这里原样放开、补齐头文件。
 // 题目链接：https://codeforces.com/problemset/problem/1454/E
-// 原文件  ：src/class199/Code02_NumberOfSimplePaths2.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_NumberOfSimplePaths2.cpp -o Code02b
 // 说明    ：ACM 模式；递归深度说明同 Code01。
 // ============================================================

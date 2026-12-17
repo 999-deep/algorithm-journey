@@ -1,11 +1,9 @@
 ﻿// ============================================================
 // 第 195 集【挺难】线段树优化建图  ·  Code07_BeautifulTreeST2
 // 题目：美丽的树（CF1904F）—— 原作者给的 C++ 版
-//   原 java 文件 Code07_BeautifulTreeST2.java 里整段是注释掉的 C++，
 //   这里原样整理成合法 cpp，逻辑与 Code07_BeautifulTreeST1 一致，
 //   区别是这里 stjump/stout/stin 用二维数组 [MAXN][MAXP]，不用 idx 压平。
 // 题目链接：https://www.luogu.com.cn/problem/CF1904F
-// 原文件  ：src/class195/Code07_BeautifulTreeST2.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code07_BeautifulTreeST2.cpp -o Code07_2
 // ============================================================
 #include <bits/stdc++.h>

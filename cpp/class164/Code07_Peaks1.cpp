@@ -1,17 +1,14 @@
-﻿// 边权上限内第 k 大点权，对应 Code07_Peaks1.java（Java 版转写）
-// 图里有 n 个点，m 条无向边，点有点权、边有边权，图可能有若干个连通块
+﻿// 图里有 n 个点，m 条无向边，点有点权、边有边权，图可能有若干个连通块
 // 查询 u x k : 从 u 出发只能走权值 <= x 的边，所有能到达的点中第 k 大点权；不存在输出 -1
 // 1 <= n <= 10^5，0 <= m、q <= 5 * 10^5，点权、边权 <= 10^9，强制在线
 // 测试链接 : https://www.luogu.com.cn/problem/P7834
 //
-// 原 Java 注释：逻辑一定正确但过不了（空间按 C++ 标准卡），Code07_Peaks2 是 C++ 版。
 //
 // 转写说明：
 //   1. 点权离散化：sorted 排序去重得 s，kth() 二分把每个点权换成排名（值域线段树的下标）；
 //   2. 边权升序建 Kruskal 重构树，「只能走 <= x 的边」= 爬到 nodeKey <= x 的最高祖先所在子树，
 //      叶子 dfn 连续 -> 区间 [leafDfnMin, leafDfnMin + leafsiz - 1]；
 //   3. 在这个 dfn 序列上建可持久化值域线段树，区间第 k 大 = 两版本相减后优先走右儿子；
-//   4. Java 的 FastIO 换成 cin/cout；新增 initAll() 便于反复调用 solve()。
 
 #include <algorithm>
 #include <cstdlib>

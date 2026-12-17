@@ -1,5 +1,4 @@
-﻿// 网络管理，java版
-// 一共有n个点，编号1~n，每个点给定点权，给定n-1条边，所有点连成一棵树
+﻿// 一共有n个点，编号1~n，每个点给定点权，给定n-1条边，所有点连成一棵树
 // 实现如下类型的操作，操作一共发生m次
 // 操作 0 x y : x号点的点权变成y
 // 操作 k x y : 保证k > 0，点x到点y的路径上，打印第k大的值
@@ -14,8 +13,6 @@
 // 2. 点权修改不用真的做树上差分，改成：add(dfn[i], 老值, -1)、add(dfn[i]+siz[i], 老值, +1)，
 //    再对新值做相反的两笔，这样单点子树区间 [dfn[i], dfn[i]+siz[i]-1] 整体生效。
 // 3. left/right/next/size 改名 ls/rs/nxt/siz（std 里有同名符号）。
-// 4. 老师给了 dfs1 递归版和 dfs2 迭代版两份：Java 递归版会爆栈，C++ 递归版不会；
-//    这里两份都保留，prepare() 用的是迭代版 dfs2，和 Java 版一致。
 
 #include <cstdio>
 #include <cstdlib>
@@ -23,7 +20,6 @@
 #include <algorithm>
 
 const int MAXN = 80001;
-// 原视频 Java 版是 MAXN * 100，这里放大到 MAXN * 200：
 // innerQuery 里 down() 会新建节点，所以查询也消耗节点池，实测满数据要用约 1.23 * 10^7 个
 // （MAXN * 110 = 8.8 * 10^6 不够），放大后约 1.6 * 10^7 个，内存约 192 MB
 const int MAXT = MAXN * 200;
@@ -85,7 +81,6 @@ int lowbit(int i) {
 	return i & -i;
 }
 
-// dfs1是递归版，java版本提交会爆栈，C++版本不会爆栈
 void dfs1(int u, int fa) {
 	deep[u] = deep[fa] + 1;
 	siz[u] = 1;
@@ -296,7 +291,6 @@ void prepare() {
 	}
 }
 
-// 读写工具类，对应 Java 里的 StreamTokenizer
 static char rbuf[1 << 16];
 static int rptr = 0, rlen = 0;
 static char rtoken[64];

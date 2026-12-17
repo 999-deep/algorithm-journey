@@ -5,14 +5,11 @@
 //   点 x 后面能接点 y 当且仅当 x 每个维度都 <= y 对应维度，
 //   每个点最多用一次，问最多能选几个点。
 // 题目链接：https://www.luogu.com.cn/problem/P3769
-// 原文件  ：src/class206/Code03_4DPartialOrder1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_4DPartialOrder1.cpp -o Code03_1
-// 说明    ：ACM 模式，提交时把类名改成 Main（原 java 注释里也这么写）。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 四维偏序最长链，java 版翻译
 // 先按 (a, b, c, d) 字典序排序，这样 a 维天然有序；
 // 再按 b 值离散出排名，外层用「树状数组套动态 K-D 树」：
 //   树状数组下标 = b 的排名，每个下标背后一棵维护 (c, d) 的 K-D 树，
@@ -61,7 +58,6 @@ struct Code03_4DPartialOrder1 {
     inline static int arr[MAXN];
     inline static int treeSiz;
 
-    // 原 java 用 Math.random()，这里换成固定种子的 mt19937
     inline static mt19937 rng{206};
 
     static int init(int qc, int qd, int qv) {
@@ -278,7 +274,6 @@ struct Code03_4DPartialOrder1 {
         cmax[0] = dmax[0] = -INF;
     }
 
-    // 原 java 的 FastReader 在这里用关同步的 cin 代替
     static void solve() {
         cin >> n;
         for (int i = 1; i <= n; i++) {

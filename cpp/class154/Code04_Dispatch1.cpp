@@ -9,12 +9,9 @@
 // 1 <= n <= 10^5           1 <= m <= 10^9
 // 1 <= 每个忍者工资 <= m     1 <= 每个忍者领导力 <= 10^9
 // 测试链接 : https://www.luogu.com.cn/problem/P1552
-// 原文件  ：src/class154/Code04_Dispatch1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_Dispatch1.cpp -o Code04_Dispatch1
 // 提交洛谷时请把结构体名 Code04_Dispatch1 改成 Main
-// 说明    ：init 角色由原 Java 的 prepare() 承担。注意原 Java 是先读入
 //           所有忍者的 cost，再调用 prepare()（prepare 里要用到 cost[i]），
-//           顺序不能提前。Java 的 long 全部换成 long long。
 // ============================================================
 #include <algorithm>
 #include <iostream>
@@ -125,7 +122,6 @@ struct Code04_Dispatch1 {
         return ans;
     }
 
-    // 原 Java main 的逻辑
     static void solve() {
         std::cin >> n >> m;
         for (int i = 1; i <= n; i++) {

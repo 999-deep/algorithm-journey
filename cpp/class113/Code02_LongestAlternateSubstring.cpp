@@ -4,7 +4,6 @@
 //   长度 n 的串初始全为 'L'，每次把某一位 L/R 互换，
 //   每次修改后输出全串中最长的 LRLR... / RLRL... 交替子串长度。
 // 题目链接：https://www.luogu.com.cn/problem/P6492
-// 原文件  ：src/class113/Code02_LongestAlternateSubstring.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_LongestAlternateSubstring.cpp -o Code02
 // ============================================================
 #include <bits/stdc++.h>

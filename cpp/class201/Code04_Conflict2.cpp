@@ -2,10 +2,7 @@
 // 第 201 集【挺难】Link-Cut Tree（动态树）  ·  Code04_Conflict2
 // 题目：部落冲突 · 洛谷 P3950
 //   和 Code04_Conflict1 同一道题、同一套逻辑：
-//   Conflict1 是 java 版（类 + 静态数组），Conflict2 是作者给的 C++ 版（全局数组 + 自由函数）。
-//   原 java 文件里这段 C++ 整段被 // 注掉了，这里恢复成能直接编译的 cpp。
 // 题目链接：https://www.luogu.com.cn/problem/P3950
-// 原文件  ：src/class201/Code04_Conflict2.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_Conflict2.cpp -o Code04_Conflict2
 // ============================================================
 #include <bits/stdc++.h>

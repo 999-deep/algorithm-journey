@@ -4,13 +4,11 @@
 //   n 张牌（n 为偶数）按「右堆第 i 张在前、左堆第 i 张在后」洗牌，
 //   问洗 m 次后第 l 个位置上是牌面几。
 // 题目链接：https://www.luogu.com.cn/problem/P2054
-// 原文件  ：src/class139/Code05_ShuffleCards.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_ShuffleCards.cpp -o Code05
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code05_ShuffleCards {
 
 	// 扩展欧几里得算法

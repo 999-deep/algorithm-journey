@@ -4,14 +4,12 @@
 //   机器人从 (0,0) 出发走 n 段 (dx,dy) 后回到原点，路线逆时针围成多边形。
 //   输出内部格点数、边上格点数、多边形面积（保留一位小数）。
 // 题目链接：http://poj.org/problem?id=1265
-// 原文件  ：src/class140/Code04_Area.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_Area.cpp -o Code04
 // 提交时把结构体名改成 Main
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 原 java 注释逐条保留：
 // 机器人的移动区域
 // 二维网格中只有x和y的值都为整数的坐标，才叫格点
 // 某个机器人从格点(0,0)出发，每次机器人都走直线到达(x + dx, y + dy)的格点
@@ -23,7 +21,6 @@ using namespace std;
 // 测试链接 : http://poj.org/problem?id=1265
 // 提交以下的code，提交时请把类名改成"Main"，可以通过所有测试用例
 
-// 保留原 Java 类名
 struct Code04_Area {
 
     static long long gcd(long long a, long long b) {
@@ -63,7 +60,6 @@ struct Code04_Area {
 
 #ifndef NO_MAIN
 int main() {
-    // 等价于原 java 的 StreamTokenizer 读入
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
 

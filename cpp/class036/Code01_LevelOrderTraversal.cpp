@@ -5,14 +5,12 @@
 //   两个版本：levelOrder1 是「节点进队时记录层号」的普通 bfs；
 //   levelOrder2 是「一次处理一层」的优化 bfs（推荐）。
 // 题目链接：https://leetcode.cn/problems/binary-tree-level-order-traversal/
-// 原文件  ：src/class036/Code01_LevelOrderTraversal.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_LevelOrderTraversal.cpp -o Code01
 // 提交 LeetCode 时把类名改成 Solution，把 levelOrder2 改名为 levelOrder。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code01_LevelOrderTraversal {
 
     // 不提交这个类
@@ -21,7 +19,6 @@ struct Code01_LevelOrderTraversal {
         TreeNode *left;
         TreeNode *right;
 
-        // 原 java 的字段默认是 null，C++ 指针不会自动置空
         TreeNode(int v = 0) : val(v), left(nullptr), right(nullptr) {}
     };
 

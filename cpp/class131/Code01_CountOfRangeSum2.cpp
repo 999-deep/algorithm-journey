@@ -4,7 +4,6 @@
 //   给定长度为 n 的数组 nums，给定 lower、upper。子数组累加和在
 //   [lower, upper] 范围上就算达标，返回达标子数组的个数。
 // 题目链接：https://leetcode.cn/problems/count-of-range-sum/
-// 原文件  ：src/class131/Code01_CountOfRangeSum2.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_CountOfRangeSum2.cpp -o Code02
 // 提交 LeetCode 时把结构体名改成 Solution（方法名 countRangeSum 不变）
 // 数据范围：1 <= n <= 10^5，nums[i] 可能是任意整数，-10^5 <= lower <= upper <= +10^5
@@ -14,11 +13,9 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code01_CountOfRangeSum2 {
 
 	// 树状数组 + 离散化的解法，理解难度较低
-	// C++ 移植说明：原 Java 的局部变量 sum 和静态方法 sum 同名，Java 里方法和变量
 	// 分属不同命名空间所以不冲突；C++ 里局部变量会遮蔽成员函数，直接写 sum(...)
 	// 会编译不过，因此把局部变量改名为 preSum，其余逻辑完全不变。
 	static int countRangeSum(vector<int>& nums, int lower, int upper) {
@@ -101,7 +98,6 @@ struct Code01_CountOfRangeSum2 {
 };
 
 #ifndef NO_MAIN
-// 原 Java 是 LeetCode 模式，没有 main；这里给一个手工读入的测试入口
 // 输入：n，然后 n 个 nums[i]，最后 lower upper
 int main() {
 	int n;

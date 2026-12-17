@@ -3,8 +3,6 @@
 // 题目：杀人游戏 · 洛谷 P4819 [中山市选2011] 杀人游戏
 //   最优盘问策略下杀手不爆炸还被揪出来的概率，保留 6 位小数。
 // 题目链接：https://www.luogu.com.cn/problem/P4819
-// 原文件  ：src/class190/Code09_KillingGame2.java
-// 说明    ：原 java 文件正文是整段注释的 C++ 代码（左老师 C++ 版），
 //          这里还原成可编译文件。原版读入用 scanf。
 // 编译    ：g++ -std=c++17 -O2 -Wall Code09_KillingGame2.cpp -o Code09b
 // 注意    ：递归 tarjan，n 到 10^5。实测 10^5 长链在 Windows 默认 1MB 栈上

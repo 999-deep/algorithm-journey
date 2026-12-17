@@ -3,7 +3,6 @@
 // 题目：买卖股票的最佳时机含手续费
 //   可无限次买卖，每笔交易（一次买+一次卖）付一次手续费 fee，求最大利润。
 // 题目链接：https://leetcode.cn/problems/best-time-to-buy-and-sell-stock-with-transaction-fee/
-// 原文件  ：src/class082/Code05_Stack5.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_Stack5.cpp -o Code05
 // 说明    ：LeetCode 模式，提交时把 struct 名改成 Solution。
 // ============================================================
@@ -19,7 +18,6 @@ using namespace std;
 // 注意：这里的一笔交易指买入持有并卖出股票的整个过程，每笔交易你只需要为支付一次手续费
 // 测试链接 : https://leetcode.cn/problems/best-time-to-buy-and-sell-stock-with-transaction-fee/
 
-// 保留原 Java 类名
 struct Code05_Stack5 {
 
     static int maxProfit(vector<int>& prices, int fee) {

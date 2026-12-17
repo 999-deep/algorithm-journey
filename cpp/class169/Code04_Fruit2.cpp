@@ -8,11 +8,8 @@
 // 0 <= 盘子权值 <= 10^9
 // 内存可用空间500MB
 // 测试链接 : https://www.luogu.com.cn/problem/P3242
-// 如下实现是C++的版本，C++版本和java版本逻辑完全一样
 //
-// 本文件是把 Java 文件里被注释掉的 C++ 段放开、再按规范整理后的写法：
 // 1）event 用结构体 Event（op, x, yl, yr, v, y, k, i），排序用 std::sort + EventCmp
-//    （Java 版那份是 int[][8] + qsort，见 Code04_Fruit1.cpp）
 // 2）next 改名为 nxt；dfs 直接递归（本机跑 n = 4e4 的链要加 -Wl,--stack,268435456）
 
 #include <iostream>

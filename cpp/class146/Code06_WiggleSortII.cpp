@@ -4,14 +4,12 @@
 //   重排数组，使 arr[0] < arr[1] > arr[2] < arr[3] > ...，
 //   题目保证一定有解，要求时间 O(n)、额外空间 O(1)。
 // 题目链接：https://leetcode.cn/problems/wiggle-sort-ii/
-// 原文件  ：src/class146/Code06_WiggleSortII.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code06_WiggleSortII.cpp -o Code06
 // 提交    ：LeetCode 模式，提交时把 struct Code06_WiggleSortII 改名成 Solution。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名（提交 LeetCode 时改名 Solution）
 struct Code06_WiggleSortII {
 
 	inline static mt19937 rng{ random_device{}() };

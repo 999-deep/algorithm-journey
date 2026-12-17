@@ -4,7 +4,6 @@
 //   给定两个字符串 text1 和 text2，返回它们最长公共子序列的长度；
 //   不存在公共子序列时返回 0。
 // 题目链接：https://leetcode.cn/problems/longest-common-subsequence/
-// 原文件  ：src/class067/Code03_LongestCommonSubsequence.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_LongestCommonSubsequence.cpp -o Code03
 // 说明    ：LeetCode 模式，提交时把 struct 名改成 Solution。
 //           五版：下标尝试 -> 长度尝试 -> 记忆化 -> 严格位置依赖 -> 空间压缩
@@ -19,7 +18,6 @@ using namespace std;
 // 两个字符串的 公共子序列 是这两个字符串所共同拥有的子序列
 // 测试链接 : https://leetcode.cn/problems/longest-common-subsequence/
 
-// 保留原 Java 类名（提交 LeetCode 时改名 Solution）
 struct Code03_LongestCommonSubsequence {
 
     static int longestCommonSubsequence1(string str1, string str2) {
@@ -144,7 +142,6 @@ struct Code03_LongestCommonSubsequence {
 };
 
 #ifndef NO_MAIN
-// 原 java 是 LeetCode 接口，没有 main；这里给一个本地自测用的读入
 // 输入：两行，分别是 str1 和 str2
 int main() {
     string a, b;

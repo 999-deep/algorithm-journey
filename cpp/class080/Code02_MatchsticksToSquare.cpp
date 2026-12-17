@@ -3,7 +3,6 @@
 // 题目：火柴拼正方形（Matchsticks to Square）
 //   用全部火柴（不能折断、每根用一次）拼成一个正方形，判断可行性。
 // 题目链接：https://leetcode.cn/problems/matchsticks-to-square/
-// 原文件  ：src/class080/Code02_MatchsticksToSquare.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_MatchsticksToSquare.cpp -o Code02
 // 说明    ：LeetCode 模式，提交时把 struct 名改成 Solution。
 // ============================================================
@@ -18,7 +17,6 @@ using namespace std;
 // 如果你能拼出正方形，则返回 true ，否则返回 false
 // 测试链接 : https://leetcode.cn/problems/matchsticks-to-square/
 
-// 保留原 Java 类名
 struct Code02_MatchsticksToSquare {
 
     static bool makesquare(vector<int>& nums) {

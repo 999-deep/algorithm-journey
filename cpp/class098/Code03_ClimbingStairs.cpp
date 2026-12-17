@@ -4,7 +4,6 @@
 //   每次可以爬 1 或 2 个台阶，问爬到 n 层有多少种不同的方法
 //   本质是斐波那契数列的平移：f(0)=1，f(1)=1，f(n)=f(n-1)+f(n-2)
 // 题目链接：https://leetcode.cn/problems/climbing-stairs/
-// 原文件  ：src/class098/Code03_ClimbingStairs.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_ClimbingStairs.cpp -o Code03
 // 提交    ：提交 LeetCode 时把类名 Code03_ClimbingStairs 改成 Solution
 // ============================================================
@@ -17,7 +16,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名（LeetCode 提交时改成 Solution）
 struct Code03_ClimbingStairs {
 
     using Mat = vector<vector<int>>;

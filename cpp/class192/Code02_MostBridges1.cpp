@@ -1,10 +1,8 @@
 ﻿// ============================================================
 // 第 192 集【挺难】边双缩点的更多题  ·  Code02_MostBridges1
-// 题目：最多的桥（java 版）· 洛谷 CF1000E / Codeforces 1000E
 //   无向图 n 点 m 边，边走一次，问一条路径最多能经过多少条割边。
 // 题目链接：https://www.luogu.com.cn/problem/CF1000E
 //          https://codeforces.com/problemset/problem/1000/E
-// 原文件  ：src/class192/Code02_MostBridges1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_MostBridges1.cpp -o Code02_1
 // 说明    ：ACM 模式。边双缩点后是一棵树，答案就是树的直径。
 // ============================================================
@@ -16,7 +14,6 @@ using namespace std;
 // 沿途的边只能经过一次，找到能通过最多割边的路径，打印割边的数量
 // 1 <= n、m <= 3 * 10^5
 
-// 保留原 Java 类名
 struct Code02_MostBridges1 {
 
     static const int MAXN = 300001;

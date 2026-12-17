@@ -8,10 +8,8 @@
 //   强制在线：所有参数要和 lastAns 异或后再用。
 // 题目链接：https://loj.ac/p/6016
 //          https://www.luogu.com.cn/problem/P4848
-// 原文件  ：src/class206/Code04_LaoshanBaihua2.java
 //           （原文件整份是注释掉的 C++ 版，这里恢复成可编译的 cpp）
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_LaoshanBaihua2.cpp -o Code04_2
-// 说明    ：ACM 模式，提交时把类名改成 Main（原 java 注释里也这么写）。
 //           和 Code04_LaoshanBaihua1 逻辑完全一样，建树改用 nth_element。
 //           原题推荐交 LOJ，洛谷的测试是卡常竞赛。
 // ============================================================

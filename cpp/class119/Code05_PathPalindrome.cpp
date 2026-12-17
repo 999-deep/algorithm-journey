@@ -4,7 +4,6 @@
 //   n 个点的树（1~n），每个点一个小写字母，m 次询问 (a,b)，
 //   判断 a 到 b 的路径字符串是否回文，是输出 YES 否则 NO。
 // 题目链接：https://ac.nowcoder.com/acm/contest/78807/G
-// 原文件  ：src/class119/Code05_PathPalindrome.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_PathPalindrome.cpp -o Code05
 // ============================================================
 #include <bits/stdc++.h>
@@ -104,8 +103,6 @@ struct Code05_PathPalindrome {
 		return hash1 == hash2;
 	}
 
-	// 原 java 里这个方法叫 lca，且 isPalindrome 里写着 int lca = lca(a, b);
-	// java 合法，C++ 不合法：局部变量 lca 从声明处就遮蔽了同名函数，
 	// `lca(a, b)` 会被当成对变量的调用而编译失败。
 	// 故这里把方法改名为 lcaOf（逻辑一行未改），hash 的形参仍按原版叫 lca。
 	static int lcaOf(int a, int b) {
@@ -161,7 +158,6 @@ struct Code05_PathPalindrome {
 
 #ifndef NO_MAIN
 int main() {
-	// 原 java 用 Kattio 读入（Kattio类IO效率很好，但还是不如StreamTokenizer；
 	// 只有StreamTokenizer无法正确处理时，才考虑使用这个类）
 	// C++ 里等价做法是解绑 cin，这里直接用解绑后的 cin
 	ios::sync_with_stdio(false);

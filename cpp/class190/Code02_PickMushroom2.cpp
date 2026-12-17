@@ -4,9 +4,6 @@
 //   有向图，边权为 (初始收益, 恢复系数)，重复走按 init、init*rec、init*rec^2 ...
 //   递减收益；从 s 出发求收益最大路径。
 // 题目链接：https://www.luogu.com.cn/problem/P2656
-// 原文件  ：src/class190/Code02_PickMushroom2.java
-// 说明    ：原 java 文件正文是一份整段注释的 C++ 代码（左老师的 C++ 版），
-//          逻辑与 Java 版完全一致，这里还原成可编译文件。
 //          原版读 double 用 cin >> rec，再 (int)(rec*10) 转成整数。
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_PickMushroom2.cpp -o Code02b
 // ============================================================

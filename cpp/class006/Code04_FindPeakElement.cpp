@@ -5,11 +5,9 @@
 //   已知任何两个相邻的值都不相等，返回 任何一个峰值 所在位置即可。
 //   你可以假设 nums[-1] = nums[n] = 无穷小。要求 O(log n)。
 // 题目链接：https://leetcode.cn/problems/find-peak-element/
-// 原文件  ：src/class006/Code04_FindPeakElement.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_FindPeakElement.cpp -o Code04
 //
 // 提交 LeetCode 时把 struct Code04_FindPeakElement 改名为 Solution。
-// 原 java 里 Solution 是 Code04_FindPeakElement 的内部类，这里把它的
 // 静态方法提升到外层 struct 上，类名依旧保留 Code04_FindPeakElement，
 // 避免和 tests.cpp 里其它题的同名类冲突。
 // ============================================================

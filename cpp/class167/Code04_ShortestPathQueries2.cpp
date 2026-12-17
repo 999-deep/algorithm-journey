@@ -1,5 +1,4 @@
-﻿// 异或最短路，C++版 -> C++17版（二版：struct Event + std::sort，cin/cout，逻辑同 java 版）
-// 一共有n个节点，m条边，每条边有边权
+﻿// 一共有n个节点，m条边，每条边有边权
 // 接下来有q条操作，每种操作是如下三种类型中的一种
 // 操作 1 x y d : 原图中加入，点x到点y，权值为d的边
 // 操作 2 x y   : 原图中删除，点x到点y的边
@@ -126,7 +125,6 @@ int getEor(int i) {
 }
 
 // 可撤销并查集的合并，增加a和b之间，权值为w的边
-// 注意：java 里的方法名 union 在 C++ 中是关键字，改名为 unite
 bool unite(int u, int v, int w) {
 	int fu = find(u);
 	int fv = find(v);

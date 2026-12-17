@@ -5,9 +5,7 @@
 //   冲突值 = 两座监狱暴力值的较大者，求冲突值的最小可能值。
 //   1 <= n <= 20000，1 <= m <= 100000，1 <= v <= 10^9。
 // 题目链接：https://www.luogu.com.cn/problem/P1525
-// 原文件  ：src/class156/Code07_DetainCriminals.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code07_DetainCriminals.cpp -o Code07
-// 提交时把结构体名改成 Main（原 java 注释也是这么写的）
 // ============================================================
 #include <iostream>
 #include <vector>
@@ -29,7 +27,6 @@
 // 2) union 是 C++ 关键字，原方法 union(l, r) 改名 unite(l, r)；
 // 3) 原 int[][] arr 换成 std::vector<std::array<int, 3>>，下标 1~m 使用（0 号位不用），
 //    排序用 std::sort(arr.begin() + 1, arr.begin() + m + 1, cmp) 对应
-//    java 的 Arrays.sort(arr, 1, m + 1, (a, b) -> b[2] - a[2])；
 // 4) 原 prepare() 保留，init(n) 是统一入口。
 struct Code07_DetainCriminals {
 
@@ -104,7 +101,6 @@ struct Code07_DetainCriminals {
 		return ans;
 	}
 
-	// 对应原 Java 的 main：n m，然后 m 行 l r v，输出最小冲突值
 	void solve() {
 		if (!(std::cin >> n >> m)) return;
 		init(n);

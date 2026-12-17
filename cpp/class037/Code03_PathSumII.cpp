@@ -3,14 +3,12 @@
 // 题目：路径总和 II
 //   找出所有「从根到叶」路径上节点值之和等于 aim 的路径。
 // 题目链接：https://leetcode.cn/problems/path-sum-ii/
-// 原文件  ：src/class037/Code03_PathSumII.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_PathSumII.cpp -o Code03
 // 说明    ：LeetCode 模式。提交时把外层类名改成 Solution。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code03_PathSumII {
 
     // 不提交这个类
@@ -38,7 +36,7 @@ struct Code03_PathSumII {
             if (cur->val + sum == aim) {
                 path.push_back(cur->val);
                 copy(path, ans);
-                path.pop_back();      // 原 java：path.remove(path.size() - 1)
+                path.pop_back();
             }
         } else {
             // 不是叶节点
@@ -54,13 +52,11 @@ struct Code03_PathSumII {
     }
 
     static void copy(vector<int>& path, vector<vector<int>>& ans) {
-        // 原 java 手动 for 循环复制一份，C++ 里 vector 的拷贝构造等价
         ans.push_back(path);
     }
 };
 
 #ifndef NO_MAIN
-// 原 java 是 LeetCode 方法，没有 main。这里做一个最小演示。
 int main() {
     using T = Code03_PathSumII::TreeNode;
     T* root = new T(5);

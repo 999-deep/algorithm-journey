@@ -5,10 +5,8 @@
 //   但必须在 1 号点结束；点可以重复经过，边不能重复经过，求最长路线的边数。
 //   1 <= n <= 10^4，1 <= m <= 2*10^4。
 // 题目链接：https://www.luogu.com.cn/problem/P6335
-// 原文件  ：src/class200/Code03_CactusLongestRoute1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_CactusLongestRoute1.cpp -o Code03_1
 // 说明    ：ACM 模式，提交时把类名改成 Main。
-//           原 java 只有递归版（n <= 10^4，深度够用），这一份保留类结构。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;

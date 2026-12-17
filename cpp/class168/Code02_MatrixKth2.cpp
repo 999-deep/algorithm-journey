@@ -1,5 +1,4 @@
-﻿// 矩阵内第k小，第二种写法，java版
-// 给定一个n * n的矩阵，接下来有q条查询，格式如下
+﻿// 给定一个n * n的矩阵，接下来有q条查询，格式如下
 // 查询 a b c d k : 左上角(a, b)，右下角(c, d)，打印该区域中第k小的数
 // 1 <= n <= 500
 // 1 <= q <= 6 * 10^4
@@ -11,8 +10,6 @@
 // 所以往右走时不用 k -= satisfy（详见 Code01_RangeKth2.cpp 顶部说明）。
 //
 // C++ 移植说明：
-// 1）Java 的 int[][] xyv 不能直接 std::sort，改成 struct Number { x, y, v }
-// 2）Java 的 FastReader 换成 cin 关同步
 
 #include <iostream>
 #include <algorithm>

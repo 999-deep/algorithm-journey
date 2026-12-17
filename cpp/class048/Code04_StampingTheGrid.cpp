@@ -10,14 +10,12 @@
 //   邮票不允许旋转，邮票必须完全在矩阵内
 //   如果在满足上述要求的前提下，可以放入邮票，请返回 true ，否则返回 false
 // 题目链接：https://leetcode.cn/problems/stamping-the-grid/
-// 原文件  ：src/class048/Code04_StampingTheGrid.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_StampingTheGrid.cpp -o Code04
 // 说明    ：LeetCode 模式，提交时把类名改成 Solution。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code04_StampingTheGrid {
 
     // 时间复杂度O(n*m)，额外空间复杂度O(n*m)

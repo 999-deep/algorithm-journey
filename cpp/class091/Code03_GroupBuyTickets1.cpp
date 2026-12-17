@@ -9,10 +9,8 @@
 // 数据量描述 :
 //   1 <= M、N、Ki、Bi <= 10^5
 // 来自真实大厂笔试，没有在线测试，对数器验证
-// 原文件  ：src/class091/Code03_GroupBuyTickets1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_GroupBuyTickets1.cpp -o Code03
 // ============================================================
-// 【与原 Java 的差异（原版 bug，已修）】
 //   原版所有返回值、ans、earn() 都是 int。但题目给的上界是
 //   N、M、Ki、Bi <= 10^5：若 m = n = 10^5 且 Ki 很小、Bi 很大，
 //   每个人都能贡献接近 Bi 的增费，答案可以到 10^10，int 会溢出。
@@ -21,7 +19,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code03_GroupBuyTickets1 {
 
     // 暴力方法
@@ -80,7 +77,6 @@ struct Code03_GroupBuyTickets1 {
     };
 
     // 大根堆比较器：earn() 大的在堆顶
-    // 对应 Java 的 (a, b) -> b.earn() - a.earn()
     struct GameCmp {
         bool operator()(const Game& a, const Game& b) const {
             return a.earn() < b.earn();
@@ -149,7 +145,6 @@ struct Code03_GroupBuyTickets1 {
 
 #ifndef NO_MAIN
 int main() {
-    // 原 Java 的 main 是对数器（暴力 vs 贪心，随机 2000 组），照搬
     Code03_GroupBuyTickets1::mainTest();
     return 0;
 }

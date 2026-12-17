@@ -5,7 +5,6 @@
 //   背包只能背总重量不超过 m、总阻力不超过 v 的工具，
 //   求最久停留时间和下标字典序最小的方案（下标方案按 "1 120" < "1 2" 的字符串序比较）。
 // 题目链接：https://www.luogu.com.cn/problem/P1759
-// 原文件  ：src/class086/Code04_Diving2.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_Diving2.cpp -o Code04_2
 // ============================================================
 // 提交以下的code，提交时请把类名改成"Main"，可以直接通过
@@ -72,7 +71,6 @@ struct Code04_Diving2 {
 int main() {
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
-    // 原 Java 用 StreamTokenizer + EOF 循环，可以连续处理多组
     while (cin >> Code04_Diving2::m) {
         cin >> Code04_Diving2::v >> Code04_Diving2::n;
         Code04_Diving2::build();

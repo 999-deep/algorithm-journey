@@ -1,6 +1,4 @@
-﻿// 奶牛音量和 —— C++ 版（把 Java 文件里被注释掉的 C++ 放开后整理）
-// Java 源：zuo-src/algorithm-journey-main/src/class171/Code01_MooFest2.java
-// 题目：n 只奶牛，每只给定听力 v、坐标 x；任意一对贡献 max(vi,vj) * |xi-xj|，求和
+﻿// 题目：n 只奶牛，每只给定听力 v、坐标 x；任意一对贡献 max(vi,vj) * |xi-xj|，求和
 // 测试链接：https://www.luogu.com.cn/problem/P5094
 // 与 Code01_MooFest1.cpp 逻辑完全一样，只是写法更 C++：pair 打包、lambda 比较、iostream 快读。
 

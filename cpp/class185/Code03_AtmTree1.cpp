@@ -6,10 +6,8 @@
 //   也就是「到 x 第 k 近的点的距离」（不算 x 自己）。
 //   1 <= n <= 15000，1 <= k <= 5000，边权 <= 10。
 // 题目链接：https://www.luogu.com.cn/problem/P10604
-// 原文件  ：src/class185/Code03_AtmTree1.java（java 版）
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_AtmTree1.cpp -o Code03_AtmTree1
 // 说明    ：ACM 模式，提交时把类名改成 Main。
-//           n 只有 15000，原 java 全部用递归（dfs / getSize / centroidTree），
 //           这里照抄；C++ 递归深度 15000 也够用，求稳就加 "-Wl,--stack,268435456"。
 // ============================================================
 #include <bits/stdc++.h>

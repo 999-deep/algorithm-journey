@@ -5,7 +5,6 @@
 //   两点距离 = 最短路径上的边数，求任意两点距离的最大值。
 //   1 <= n <= 5*10^4，边总数 <= 10^6。
 // 题目链接：https://www.luogu.com.cn/problem/P4244
-// 原文件  ：src/class200/Code05_CactusDiameter1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_CactusDiameter1.cpp -o Code05_1
 // 说明    ：ACM 模式，提交时把类名改成 Main。
 //           本文件是迭代版 tarjan2；环上直径用「断环成链 + 单调队列」。

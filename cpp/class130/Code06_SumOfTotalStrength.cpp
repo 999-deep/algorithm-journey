@@ -5,14 +5,12 @@
 //   任何一个子数组的指标为：子数组累加和 * 子数组中最小值
 //   返回 arr 中所有子数组指标的累加和，答案对 1000000007 取模
 // 题目链接：https://leetcode.cn/problems/sum-of-total-strength-of-wizards/
-// 原文件  ：src/class130/Code06_SumOfTotalStrength.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code06_SumOfTotalStrength.cpp -o Code06
 // 说明    ：LeetCode 模式，提交时把类名改成 Solution（函数名 totalStrength 不变）
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code06_SumOfTotalStrength {
 
     static const int MOD = 1000000007;

@@ -4,7 +4,6 @@
 //   长度为 n 的数组，操作 1 l r k d：在 [l,r] 上依次加首项 k、公差 d 的等差数列；
 //   操作 2 p：查询 arr[p] 的值。
 // 题目链接：https://www.luogu.com.cn/problem/P1438
-// 原文件  ：src/class112/Code03_BoringSequence.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_BoringSequence.cpp -o Code03
 // ============================================================
 #include <bits/stdc++.h>
@@ -32,7 +31,6 @@ struct Code03_BoringSequence {
 	// 线段树维护的信息：差分数组的区间累加和
 	inline static long long sum[MAXN << 2];
 
-	// 原 Java 里这个字段和方法都叫 add，Java 允许字段与方法同名；
 	// C++ 同一作用域内不允许数据成员和成员函数同名，所以字段改名为 addv，
 	// 方法名 add 保持不变。逻辑完全一致。
 	inline static long long addv[MAXN << 2];

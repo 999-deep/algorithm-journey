@@ -5,10 +5,8 @@
 //   m 次询问 l r x：只保留编号在 [l, r] 里的点，问 x 所在连通块里有几种颜色。
 //   1 <= n、m <= 10^5。
 // 题目链接：https://www.luogu.com.cn/problem/P5311
-// 原文件  ：src/class185/Code06_ChengDu1.java（java 版）
 // 编译    ：g++ -std=c++17 -O2 -Wall Code06_ChengDu1.cpp -o Code06_ChengDu1
 // 说明    ：ACM 模式，提交时把类名改成 Main。
-//           主流程用迭代 dfs2/getSize2（原 java 的选择，避免爆栈）。
 //           为避开 std::sort 的名字冲突，三数组手写快排改叫 sortList。
 // ============================================================
 #include <bits/stdc++.h>
@@ -127,7 +125,6 @@ struct Code06_ChengDu1 {
         return sum(r) - sum(l - 1);
     }
 
-    // 找重心需要计算子树大小的递归版，java 会爆栈，C++ 不会
     static void getSize1(int u, int fa) {
         siz[u] = 1;
         for (int e = headg[u]; e > 0; e = nxtg[e]) {

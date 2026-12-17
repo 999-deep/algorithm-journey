@@ -4,14 +4,12 @@
 //   一共有 n 个节点，认为节点之间无差别，
 //   返回能形成多少种不同结构的二叉树。
 // 题目链接：https://leetcode.cn/problems/unique-binary-search-trees/
-// 原文件  ：src/class147/Code04_UniqueTrees.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_UniqueTrees.cpp -o Code04
 // 提交 LeetCode 时把类名改成 Solution（只保留 numTrees 方法）。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code04_UniqueTrees {
 
     // 数据量小用哪个公式都可以

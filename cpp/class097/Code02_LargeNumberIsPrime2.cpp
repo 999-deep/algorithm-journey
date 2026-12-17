@@ -2,11 +2,9 @@
 // 第 097 集【必备】质数判断、质因子分解、质数筛  ·  Code02_LargeNumberIsPrime2
 // 题目：判断较大的数字是否是质数（Miller-Rabin + 库函数版）
 // 题目链接：https://www.luogu.com.cn/problem/U148828
-// 原文件  ：src/class097/Code02_LargeNumberIsPrime2.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_LargeNumberIsPrime2.cpp -o Code02_2
 // ============================================================
 // 【C++ 移植说明（必读）】
-// 原 java 直接调 BigInteger.isProbablePrime(s)：BigInteger 是任意精度整数，
 // 所以它能搞定任意长度的数字，也不存在 long * long 溢出的问题。
 // C++ 没有内置的大整数库，移植时只有两条路：
 //   1) 数字在 64 位内：用 unsigned long long 存，乘法同余借 __int128 中转（本文件做法），
@@ -17,7 +15,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code02_LargeNumberIsPrime2 {
 
     // 测试次数，次数越多失误率越低，但速度也越慢
@@ -100,7 +97,6 @@ int main() {
     int t;
     cin >> t;
     for (int i = 0; i < t; i++) {
-        // 原 java 用 BigInteger(br.readLine()) 读任意长度数字；
         // 这里数字在 64 位内，读字符串再 stoull，同样不会有精度损耗
         string str;
         cin >> str;

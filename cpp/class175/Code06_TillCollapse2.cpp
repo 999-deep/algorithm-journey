@@ -5,13 +5,9 @@
 // 1 <= arr[i] <= n <= 10^5
 // 测试链接 : https://www.luogu.com.cn/problem/CF786C
 // 测试链接 : https://codeforces.com/problemset/problem/786/C
-// 如下实现是C++的版本，C++版本和java版本逻辑完全一样
 // 提交如下代码，可以通过所有测试用例
 //
-// 说明：这是原 Java 文件里被注释掉的那段 C++ 放开后整理的版本
 // 1）只用 cin / cout，靠 sync_with_stdio(false) 提速
-// 2）数组布局、函数名、函数体与 java 版逐行对应，答案口径完全一致
-// 3）唯一差别：这里沿用注释版的 blen = sqrt(n * log2(n))，java 版是数 log2n 再乘
 
 #include <iostream>
 #include <cmath>

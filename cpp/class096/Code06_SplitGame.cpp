@@ -6,7 +6,6 @@
 //   所有糖豆都在 n-1 号瓶（无法行动），判此人输。
 //   求第一步字典序最小的必胜行动、以及必胜第一步的方案数。
 // 题目链接：https://www.luogu.com.cn/problem/P3185
-// 原文件  ：src/class096/Code06_SplitGame.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code06_SplitGame.cpp -o Code06
 // ============================================================
 // 【提交格式】洛谷提交时把类名 Code06_SplitGame 改成 Main，可以直接通过。
@@ -16,7 +15,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code06_SplitGame {
 
     // 20 -> 0

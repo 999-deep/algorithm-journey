@@ -5,14 +5,11 @@
 //   双回文子串就是可以分成两个回文串（两段都非空）的字符串，
 //   比如 "aabb" 可以分成 "aa"、"bb"。
 // 题目链接：https://www.luogu.com.cn/problem/P4555
-// 原文件  ：src/class104/Code05_LongestDoublePalindrome.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_LongestDoublePalindrome.cpp -o Code05
-// 说明    ：ACM 模式，提交时把 struct 名改成 Main（原 java 注释也这么写）
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code05_LongestDoublePalindrome {
 
     static const int MAXN = 100002;
@@ -22,7 +19,6 @@ struct Code05_LongestDoublePalindrome {
 
     // left[j]：以加工串下标 j 为右边界（j 一定命中 '#'）的最长回文长度
     // right[j]：以加工串下标 j 为左边界（j 一定命中 '#'）的最长回文长度
-    // 注意这两个名字在原 java 里就叫 left / right，C++ 里成员名会遮蔽 std::left / std::right，没问题
     inline static int left[MAXN << 1];
     inline static int right[MAXN << 1];
 
@@ -78,7 +74,6 @@ struct Code05_LongestDoublePalindrome {
 };
 
 #ifndef NO_MAIN
-// 原 java main：读一个串（一行），输出最长双回文子串长度
 int main() {
     ios::sync_with_stdio(false);
     cin.tie(nullptr);

@@ -5,16 +5,12 @@
 //   给定很多操作，每个操作(a,b)表示从a到b路径上所有点的点权增加1
 //   所有操作完成后，返回树上的最大点权
 // 题目链接：https://www.luogu.com.cn/problem/P3128
-// 原文件  ：src/class122/Code01_MaxFlow1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_MaxFlow1.cpp -o Code01_MaxFlow1
 // 说明    ：提交洛谷时请把类名改成 "Main"
-//           C++这么写能通过，java会因为递归层数太多而爆栈
-//           java能通过的写法参考本节课Code01_MaxFlow2文件
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code01_MaxFlow1 {
 
     inline static int MAXN = 50001;

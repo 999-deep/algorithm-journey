@@ -4,9 +4,7 @@
 //   图有 n 个点（编号 0~n-1）、m 条边，保证连通，可能有重边和自环，
 //   返回所有割边，每条割边用两个端点表示，顺序任意。
 // 题目链接：https://leetcode.cn/problems/critical-connections-in-a-network/
-// 原文件  ：src/class191/Code02_CutEdge1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_CutEdge1.cpp -o Code02
-// 说明    ：LeetCode 模式（方法题）。原 java 里是 Code02_CutEdge1.Solution，
 //           提交时把结构体名改成 Solution，只提交 criticalConnections 所在的类。
 // ============================================================
 #include <bits/stdc++.h>
@@ -98,7 +96,6 @@ struct Code02_CutEdge1 {
 
 };
 
-// 原 java 是 LeetCode 方法题，没有 main。
 // 这里补一个本地自测入口：读 n m，再读 m 行 0 基的 u v，输出每条割边的两个端点。
 #ifndef NO_MAIN
 int main() {

@@ -4,20 +4,15 @@
 //   1~n 的一个排列 s，它的排名是 x；求第 x+m 名的排列。
 //   1 <= n <= 10^5，1 <= m <= 10^15，保证 x+m 不超过 n!。
 // 题目链接：https://www.luogu.com.cn/problem/U72177
-// 原文件  ：src/class146/Code02_InverseCantorExpansion.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_InverseCantorExpansion.cpp -o Code02
-// 提交    ：提交洛谷时把结构体名改成 Main（原 java 注释也是这么写的）
 //
 // 【C++ 移植要点：一处必要改名】
-//   原 Java 里线段树的累加和数组叫 sum，同时还有一个同名的查询方法 sum(...)，
-//   Java 的字段和方法分属不同命名空间所以能共存；C++ 同一个类作用域里
 //   数据成员和成员函数不能重名（否则报 'sum' redeclared as different kind of symbol）。
 //   这里保留方法名 sum（调用处一字不改），把数组改名为 sumv，逻辑完全一致。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code02_InverseCantorExpansion {
 
 	static const int MAXN = 100001;
@@ -27,7 +22,6 @@ struct Code02_InverseCantorExpansion {
 	// 线段树
 	// 这种使用线段树的方式叫线段树二分
 	// 讲解169的题目1，也涉及线段树二分
-	// 原 Java 数组名叫 sum，与同名方法 sum(...) 在 C++ 里不能共存，故改名 sumv
 	inline static int sumv[MAXN << 2];
 
 	inline static int n;
@@ -125,7 +119,6 @@ struct Code02_InverseCantorExpansion {
 
 #ifndef NO_MAIN
 int main() {
-	// 原 Java main：n, m, 然后 n 个数
 	if (scanf("%d %lld", &Code02_InverseCantorExpansion::n, &Code02_InverseCantorExpansion::m) != 2) {
 		return 0;
 	}

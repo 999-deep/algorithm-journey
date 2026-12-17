@@ -4,9 +4,7 @@
 //   n 个城市 0..n-1，m 条双向航线带价格；可以免费在最多 k 种航线上搭乘，
 //   求从 s 到 t 的最少花费。
 // 题目链接：https://www.luogu.com.cn/problem/P4568
-// 原文件  ：src/class064/Code06_FlightPath1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code06_FlightPath1.cpp -o Code06
-// 说明    ：ACM 模式，提交时把类名改成 Main（原 java 注释里也这么写）。
 //           分层图：状态 (城市, 已用免单次数)，两个版本只差堆的实现。
 // ============================================================
 #include <bits/stdc++.h>
@@ -24,7 +22,6 @@ using namespace std;
 // 这是输入输出处理效率很高的写法
 // 提交以下所有代码，把主类名改成Main，可以直接通过
 
-// 保留原 Java 类名
 struct Code06_FlightPath1 {
 
     static const int MAXN = 10001;
@@ -73,7 +70,6 @@ struct Code06_FlightPath1 {
                 visited[i][j] = false;
             }
         }
-        // priority_queue 没有 clear()，重新赋一个空堆等价于原 Java 的 heap.clear()
         heap = priority_queue<array<int, 3>, vector<array<int, 3>>, Cmp>();
     }
 
@@ -125,7 +121,6 @@ struct Code06_FlightPath1 {
 
 #ifndef NO_MAIN
 int main() {
-    // 原 java 用 StreamTokenizer + while (nextToken != TT_EOF) 支持多组数据
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
     using C = Code06_FlightPath1;

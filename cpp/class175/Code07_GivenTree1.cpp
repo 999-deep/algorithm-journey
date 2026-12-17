@@ -1,5 +1,4 @@
-﻿// 给你一棵树，java版
-// 一共有n个节点，给定n-1条边，所有节点连成一棵树
+﻿// 一共有n个节点，给定n-1条边，所有节点连成一棵树
 // 树的路径是指，从端点x到端点y的简单路径，k路径是指，路径的节点数正好为k
 // 整棵树希望分解成尽量多的k路径，k路径的节点不能复用，所有k路径不要求包含所有点
 // 打印k = 1, 2, 3..n时，k路径有最多有几条
@@ -7,10 +6,8 @@
 // 测试链接 : https://codeforces.com/problemset/problem/1039/D
 //
 // C++ 移植说明：
-// 1）Java 的 FastReader 换成同语义的 fread 快读：逐字节读、跳过空白、支持负号
 // 2）Arrays.fill(ans, 1, n + 1, -1) 换成 std::fill(ans + 1, ans + n + 1, -1)
 // 3）dfs 是递归的，n 到 2 * 10^5 时链状树会压栈，编译要加 "-Wl,--stack,268435456"
-// 4）blen 用 java 版的口径 sqrt(n * log2n)，log2n 用同一个 while 循环数出来
 
 #include <cstdio>
 #include <cmath>
@@ -122,7 +119,6 @@ void prepare() {
 	std::fill(ans + 1, ans + n + 1, -1);
 }
 
-// 快读，语义和 Java 的 FastReader 一致
 struct FastReader {
 	static const int BUFSIZE = 1 << 20;
 

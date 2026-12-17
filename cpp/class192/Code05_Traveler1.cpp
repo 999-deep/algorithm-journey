@@ -1,12 +1,9 @@
 ﻿// ============================================================
 // 第 192 集【挺难】边双缩点的更多题  ·  Code05_Traveler1
-// 题目：旅行家（java 版）· 洛谷 P7924
 //   无向图，点有点权；q 次操作 (x, y) 表示把 x 到 y 的所有路径都走一遍，
 //   点权只算一次收益，问总收益。边双缩点 + 树上差分 + RMQ 求 LCA。
 // 题目链接：https://www.luogu.com.cn/problem/P7924
-// 原文件  ：src/class192/Code05_Traveler1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_Traveler1.cpp -o Code05_1
-// 说明    ：原 java 保留了递归版 tarjan1 和迭代版 tarjan2，main 里调用 tarjan2，
 //          但缩点后建欧拉序的 dfs 和树上差分的 dfsOnTree 仍然是递归的，
 //          深度最坏 5*10^5（一条链），所以整份代码跑大数据还是得开大栈：
 //          -Wl,--stack=268435456。实测 200000 点链：默认栈直接 0xC00000FD 崩，
@@ -26,7 +23,6 @@ using namespace std;
 // 1 <= m <= 2 * 10^6
 // 1 <= q <= 10^6
 
-// 保留原 Java 类名
 struct Code05_Traveler1 {
 
     static const int MAXN = 500001;
@@ -272,7 +268,6 @@ int main() {
         C::useCnt[lcafa]--;
     }
     C::dfsOnTree(1, 0);
-    // 原 java 这里用 int，若点权很大总和可能溢出，保持原样
     int ans = 0;
     for (int i = 1; i <= C::ebccCnt; i++) {
         if (C::useCnt[i] > 0) {

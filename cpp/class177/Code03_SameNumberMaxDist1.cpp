@@ -5,15 +5,12 @@
 //   （间隔距离 = 两个元素下标的绝对值之差），没有相同数输出 0。
 //   1 <= n、m <= 2 * 10^5，1 <= arr[i] <= 2 * 10^9
 // 题目链接：https://www.luogu.com.cn/problem/P5906
-// 原文件  ：src/class177/Code03_SameNumberMaxDist1.java（java 版，带 FastReader）
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_SameNumberMaxDist1.cpp -o Code03_SameNumberMaxDist1
 // 说明    ：ACM 模式，提交时把类名改成 Main。
-//           Java 的 int[][] query 不能直接 sort，按作者 C++ 版改成 struct Query。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 相同数的最远距离，java版
 // 给定一个长度为n的数组arr，一共有m条查询，格式如下
 // 查询 l r : 打印arr[l..r]范围上，相同的数的最远间隔距离
 //            序列中两个元素的间隔距离指的是两个元素下标差的绝对值
@@ -21,7 +18,6 @@ using namespace std;
 // 1 <= arr[i] <= 2 * 10^9
 // 测试链接 : https://www.luogu.com.cn/problem/P5906
 
-// 保留原 Java 类名
 struct Code03_SameNumberMaxDist1 {
 
     static const int MAXN = 200001;

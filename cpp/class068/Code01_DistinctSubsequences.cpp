@@ -4,7 +4,6 @@
 //   给你两个字符串 s 和 t ，统计并返回在 s 的子序列中 t 出现的个数，
 //   答案对 1000000007 取模。
 // 题目链接：https://leetcode.cn/problems/distinct-subsequences/
-// 原文件  ：src/class068/Code01_DistinctSubsequences.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_DistinctSubsequences.cpp -o Code01
 // 说明    ：LeetCode 模式，提交时把 struct 名改成 Solution。
 // ============================================================
@@ -20,9 +19,6 @@ struct Code01_DistinctSubsequences {
     // 已经展示太多次从递归到动态规划了
     // 直接写动态规划吧
     //
-    // 注意：原 java 的 1、2 两版没有取模（是讲解"先写对 DP 再加取模"的中间产物），
-    // 保留原样。java 的 int 溢出是环回，C++ 有符号溢出是 UB，
-    // 所以这里用 long long 累加再截断成 int，行为与 java 的环回一致，且不触发 UB。
     static int numDistinct1(const string& str, const string& target) {
         // char[] s = str.toCharArray();  C++ 的 string 可以直接下标
         const string& s = str;

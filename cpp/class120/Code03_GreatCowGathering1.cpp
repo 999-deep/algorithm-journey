@@ -3,7 +3,6 @@
 // 题目：Great Cow Gathering G（牛群聚集，递归版）
 //   树上每个点有 cow[i] 头牛，边有长度，求把全部牛集中到某点的最小总路程。
 // 题目链接：https://www.luogu.com.cn/problem/P2986
-// 原文件  ：src/class120/Code03_GreatCowGathering1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_GreatCowGathering1.cpp -o Code03_1
 // 提交时把类名改成 Main（本题为 ACM 模式，直接跑 main 即可）
 // ============================================================
@@ -19,10 +18,7 @@ using namespace std;
 // 树上的边权如果都>=0，不管边权怎么分布，所有节点都走向重心的总距离和最小
 // 测试链接 : https://www.luogu.com.cn/problem/P2986
 // 提交以下的code，提交时请把类名改成"Main"
-// C++这么写能通过，java会因为递归层数太多而爆栈
-// java能通过的写法参考本节课Code03_GreatCowGathering2文件
 
-// 保留原 Java 类名
 struct Code03_GreatCowGathering1 {
 
     static const int MAXN = 100001;

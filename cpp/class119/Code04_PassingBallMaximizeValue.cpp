@@ -4,7 +4,6 @@
 //   n 名玩家排成传球关系 receiver[i]，球恰好传 k 次；选起点 x 使
 //   f(x)=x+receiver[x]+receiver[receiver[x]]+…（共 k+1 项）最大。
 // 题目链接：https://leetcode.cn/problems/maximize-value-of-function-in-a-ball-passing-game/
-// 原文件  ：src/class119/Code04_PassingBallMaximizeValue.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_PassingBallMaximizeValue.cpp -o Code04
 // 提交 LeetCode 时把类名改成 Solution
 // ============================================================
@@ -87,5 +86,3 @@ struct Code04_PassingBallMaximizeValue {
 	}
 
 };
-
-// 本题是 LeetCode 模式，原 java 没有 main，这里也不提供 main

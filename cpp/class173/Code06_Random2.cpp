@@ -7,14 +7,12 @@
 // 1 <= n、点对总数 <= 10^5    点权 <= 30000
 // 题目要求强制在线，具体规则可以打开测试链接查看
 // 测试链接 : https://www.luogu.com.cn/problem/P3603
-// 如下实现是C++的版本，C++版本和java版本逻辑完全一样
 // 提交如下代码，可以通过所有测试用例
 //
 // C++ 移植说明：
 // 1）原版注释里的 #include <bits/stdc++.h> 换成显式头文件
 // 2）（重名改名：next → nxt）
 //    链式前向星的 next 数组会和 <algorithm> 的 std::next 撞名，统一改名 nxt
-// 3）C++ 用 std::bitset<MAXV> 替掉 java 手写的 BitSet，
 //    count() 对应 getOnes()，mex 用逐位扫描（同 Code05_HLD2.cpp）
 // 4）随机撒点保持原版的 srand(time(0)) + rand() % n + 1
 // 5）栈深：本文件保留递归版 dfs，n = 10^5 的链上会爆栈，

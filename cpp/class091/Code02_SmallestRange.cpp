@@ -4,7 +4,6 @@
 //   你有 k 个非递减排列的整数列表，找到一个最小区间，
 //   使得 k 个列表中的每个列表至少有一个数包含在其中。
 // 题目链接：https://leetcode.cn/problems/smallest-range-covering-elements-from-k-lists/
-// 原文件  ：src/class091/Code02_SmallestRange.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_SmallestRange.cpp -o Code02
 // ============================================================
 // 【提交格式】LeetCode 提交时把类名 Code02_SmallestRange 改成 Solution。
@@ -12,10 +11,8 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code02_SmallestRange {
 
-    // 原 Java 的 static class Node，C++ 里就是嵌套 struct
     struct Node {
         int v; // 值
         int i; // 当前值来自哪个数组

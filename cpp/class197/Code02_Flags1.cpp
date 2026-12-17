@@ -5,7 +5,6 @@
 //    求「任意两面旗的最小距离」的最大值。
 // 题目链接：https://www.luogu.com.cn/problem/AT_arc069_d
 //          https://atcoder.jp/contests/arc069/tasks/arc069_d
-// 原文件  ：src/class197/Code02_Flags1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_Flags1.cpp -o Code02
 // 说明    ：ACM 模式，提交时把结构体名改成 Main。
 //          二分距离 d；变量 x[i]=true 表示第 i 面旗放 a[i]。
@@ -32,7 +31,6 @@ bool NodeCmp(const Node& a, const Node& b) {
     return a.xid < b.xid;
 }
 
-// 保留原 Java 类名
 struct Code02_Flags1 {
 
     static const int MAXN = 10001;

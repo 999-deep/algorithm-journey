@@ -4,8 +4,6 @@
 //   k 种病毒按轮次轮流扩散（各自速度 speed[i]），问每个关键城市最终被第几种病毒感染。
 //   n、q、病毒总数、关键城市总数 <= 2*10^5
 // 题目链接：https://www.luogu.com.cn/problem/CF1320E
-// 原文件  ：src/class180/Code05_TreelandAndViruses2.java（原 java 文件里是整段被注释掉的 C++ 代码）
-// 说明    ：这里把注释还原成可编译的 .cpp，与 Code05 的 java 翻译版逻辑一致。
 //           保留作者的 std::sort + cmp 写法，输入输出用 cin / cout。
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_TreelandAndViruses2.cpp -o Code05_TreelandAndViruses2（递归 dfs，大链需 -Wl,--stack,268435456）
 // 提交    ：ACM 模式，可直接提交。

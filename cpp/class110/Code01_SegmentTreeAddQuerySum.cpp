@@ -4,21 +4,17 @@
 //   给定 n 个数的数组，支持两种操作：
 //   1 l r v：区间 [l,r] 上每个数加 v；2 l r：输出区间 [l,r] 的累加和。
 // 题目链接：https://www.luogu.com.cn/problem/P3372
-// 原文件  ：src/class110/Code01_SegmentTreeAddQuerySum.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_SegmentTreeAddQuerySum.cpp -o Code01
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code01_SegmentTreeAddQuerySum {
 
     static const int MAXN = 100001;
 
-    // 原 java：public static long[] arr = new long[MAXN];
     //         public static long[] sum = new long[MAXN << 2];
     //         public static long[] add = new long[MAXN << 2];
-    // 注意：C++ 同一个类里不能既有数据成员 add 又有成员函数 add（Java 的字段和方法是两个
     //       命名空间，可以同名），所以懒信息数组改名为 addTag，方法名 add 与语义完全保留。
     inline static long long arr[MAXN];
     inline static long long sum[MAXN << 2];
@@ -103,7 +99,6 @@ struct Code01_SegmentTreeAddQuerySum {
 };
 
 #ifndef NO_MAIN
-// 读入输出沿用原 java 的高效写法（BufferedReader + StreamTokenizer + PrintWriter），
 // C++ 里等价物就是关掉同步的 cin / cout。
 int main() {
     ios::sync_with_stdio(false);

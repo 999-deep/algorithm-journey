@@ -6,7 +6,6 @@
 //   1 <= n、m <= 5 * 10^4
 // 题目链接：https://www.luogu.com.cn/problem/SP20644
 //           https://www.spoj.com/problems/ZQUERY/
-// 原文件  ：src/class177/Code04_ZeroQuery1.java（java 版，带 FastReader）
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_ZeroQuery1.cpp -o Code04_ZeroQuery1
 // 说明    ：ACM 模式，提交时把类名改成 Main。
 //           核心是把「和为0的子数组」转成「前缀和相等」，之后完全复用题3。
@@ -14,14 +13,12 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 累加和为0的最长子数组，java版
 // 给定一个长度为n的数组arr，其中只有1和-1两种值
 // 一共有m条查询，格式 l r : 打印arr[l..r]范围上，累加和为0的最长子数组长度
 // 1 <= n、m <= 5 * 10^4
 // 测试链接 : https://www.luogu.com.cn/problem/SP20644
 // 测试链接 : https://www.spoj.com/problems/ZQUERY/
 
-// 保留原 Java 类名
 struct Code04_ZeroQuery1 {
 
     static const int MAXN = 50002;

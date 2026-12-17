@@ -1,10 +1,8 @@
 ﻿// ============================================================
 // 第 152 集【扩展】有序表专题5-FHQ Treap  ·  FollowUp1
-// FHQ-Treap实现普通有序表，不用词频压缩，数据加强的测试，java版
 // 这个文件课上没有讲，测试数据加强了，而且有强制在线的要求
 // 基本功能要求都是不变的，可以打开测试链接查看
 // 测试链接 : https://www.luogu.com.cn/problem/P6136
-// 原文件  ：src/class152/FollowUp1.java（提交时类名改 Main）
 // 编译    ：g++ -std=c++17 -O2 -Wall FollowUp1.cpp -o fu1
 // 输入    ：第一行 n m；第二行 n 个初始数；之后 m 行 op x（x 要与 lastAns 异或）
 // 输出    ：所有查询答案的异或和 ans
@@ -17,7 +15,6 @@
 
 using namespace std;
 
-// 保留原 Java 类名
 struct FollowUp1 {
 
 	static const int MAXN = 2000001;
@@ -246,7 +243,6 @@ struct FollowUp1 {
 
 		// 移植 bug 修正（2026-12-11）：原生成版缓冲写满时只调了 fflush(os)，
 		// 没有把 buf 里的内容 fwrite 出去，缓冲满之后的数据会整体丢掉。
-		// 这里改成「先把已缓冲的 cur 字节写出，再清零」，与 java 的 innerflush 一致。
 		void write(char c) {
 			if (cur == BUF_SIZE) {
 				fwrite(buf, 1, (size_t) cur, os);

@@ -4,16 +4,13 @@
 //   给 m x n 字符网格 board 和字符串列表 words，返回所有能在网格中按
 //   水平/垂直相邻格子拼出的单词；同一格在一个单词里不许重复使用。
 // 题目链接：https://leetcode.cn/problems/word-search-ii/
-// 原文件  ：src/class045/Code03_WordSearchII.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_WordSearchII.cpp -o Code03
 // 说明    ：LeetCode 模式。提交时把外层类名改成 Solution。
-//           C++ 的 string 没有 null，原 java 用 end[t] != null 判「此处是否有词」，
 //           这里补一个 bool hasEnd[] 当标记位，其余逻辑完全照搬。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code03_WordSearchII {
 
     static vector<string> findWords(vector<vector<char>>& board,
@@ -60,7 +57,7 @@ struct Code03_WordSearchII {
         if (hasEnd[t]) {
             fix++;
             ans.push_back(end[t]);
-            end[t].clear();          // 原 java: end[t] = null（去重）
+            end[t].clear();
             hasEnd[t] = false;
         }
         // 把i，j位置的字符，改成0，后续的过程，是不可以再来到i，j位置的！
@@ -78,8 +75,8 @@ struct Code03_WordSearchII {
 
     inline static int tree[MAXN][26];
     inline static int pass[MAXN];
-    inline static string end[MAXN];      // 原 java: String[] end
-    inline static bool hasEnd[MAXN];     // 代替 java 的 end[t] != null
+    inline static string end[MAXN];
+    inline static bool hasEnd[MAXN];
     inline static int cnt;
 
     static void build(const vector<string>& words) {
@@ -102,7 +99,7 @@ struct Code03_WordSearchII {
 
     static void clear() {
         for (int i = 1; i <= cnt; i++) {
-            memset(tree[i], 0, sizeof(tree[i]));   // 原 java: Arrays.fill(tree[i], 0)
+            memset(tree[i], 0, sizeof(tree[i]));
             pass[i] = 0;
             end[i].clear();
             hasEnd[i] = false;

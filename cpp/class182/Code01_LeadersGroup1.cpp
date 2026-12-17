@@ -1,13 +1,11 @@
 // ============================================================
 // 第 182 集 线段树的合并与分裂-下 · Code01_LeadersGroup1
-// 题目：P4577 领导集团问题（树型 dp + 线段树合并，java 版对照）
 //   一共有 n 个节点，给定每个点的点权，所有节点组成一棵树
 //   1 号节点是整棵树的头，其他节点的父亲都会给出
 //   选了 u、v 两点且 u 是 v 的祖先，要求 点权[u] <= 点权[v]
 //   打印最多能在树上选几个点
 //   1 <= n <= 2 * 10^5，1 <= 点权 <= 10^9
 // 题目链接：https://www.luogu.com.cn/problem/P4577
-// 原文件  ：src/class182/Code01_LeadersGroup1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_LeadersGroup1.cpp -o Code01_LeadersGroup1
 // 说明    ：ACM 模式；链状数据递归深度 2*10^5，需要 -Wl,--stack,268435456。
 // ============================================================
@@ -36,7 +34,6 @@ struct Code01_LeadersGroup1 {
     inline static int addLazy[MAXT];
     inline static int cntt;
 
-    // 第一个 >= num 的下标（原 java 里叫 sorted，这里避开 std::sorted 的混淆叫 sorted_）
     static int kth(int num) {
         int left = 1, right = cntv, ret = 0;
         while (left <= right) {

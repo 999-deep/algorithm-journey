@@ -5,14 +5,11 @@
 //   以后每次操作必须选已染黑点的相邻点继续染黑，直到所有点染完；
 //   每次获得「当前被染色点的白色连通块大小」作为收益，返回最大收益和
 // 题目链接：https://www.luogu.com.cn/problem/CF1187E
-// 原文件  ：src/class123/Code02_TreePainting.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_TreePainting.cpp -o Code02_TreePainting
-// 说明    ：原 java 注释——提交时请把类名改成 "Main"，可以通过所有用例。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code02_TreePainting {
 
     static const int MAXN = 200001;

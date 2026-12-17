@@ -6,11 +6,8 @@
 // -n <= v <= +n
 // 1 <= k < 2^63，题目保证第k大的数字一定存在
 // 测试链接 : https://www.luogu.com.cn/problem/P3332
-// 如下实现是C++的版本，C++版本和java版本逻辑完全一样
 // 提交如下代码，可以通过所有测试用例
 //
-// 说明：本文件是把原 Java 里被注释掉的 C++ 段放开、按本仓库规范整理的版本。
-// k 用 long long 存（原 Java 是 int，会截断 2^31 以上的 k）。
 
 #include <iostream>
 #include <algorithm>
@@ -18,7 +15,6 @@
 using namespace std;
 
 const int MAXM = 50001;
-// 原视频 Java 版是 MAXM * 210；查询里 down() 也会新建节点，实测满数据要 1.46 * 10^7 个，
 // 故放大到 MAXM * 400（约 2.0 * 10^7 个节点，内存约 400 MB）
 const int MAXT = MAXM * 400;
 int n, m, s;

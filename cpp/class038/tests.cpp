@@ -440,7 +440,7 @@ int main() {
     if (!runCode06({1, 2, 3, 4, 5}, "already asc")) return 1;
     if (!runCode06({INT_MIN, INT_MAX, 0, INT_MIN}, "extremes")) return 1;
     for (int it = 0; it < 3000; it++) {
-        int n = (int) (rng() % 21);  // 0..20，和原 Java 随机测试同规模
+        int n = (int) (rng() % 21);
         vector<int> a(n);
         for (int i = 0; i < n; i++) a[i] = (int) (rng() % 20);
         if (!runCode06(a, "rand #" + to_string(it))) return 1;

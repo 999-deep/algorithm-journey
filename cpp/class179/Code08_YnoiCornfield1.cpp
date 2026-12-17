@@ -7,7 +7,6 @@
 //   选出的两个数可以是同一个位置的数；能则打印 "yuno"，否则 "yumi"。
 //   1 <= 所有数据 <= 10^5
 // 题目链接：https://www.luogu.com.cn/problem/P5355
-// 原文件  ：src/class179/Code08_YnoiCornfield1.java（java 版，带 FastReader）
 // 编译    ：g++ -std=c++17 -O2 -Wall Code08_YnoiCornfield1.cpp -o Code08_YnoiCornfield1
 // 说明    ：ACM 模式，提交时把类名改成 Main。
 //           bitSet1 记「值 x 出现过」，bitSet2 记「值 MAXV - x 出现过」，
@@ -17,7 +16,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 由乃的玉米田，java版
 // 给定一个长度为n的数组arr，接下来有m条查询，查询格式如下
 // 查询 1 l r x : 打印arr[l..r]范围上能否选出两个数，减的结果为x
 // 查询 2 l r x : 打印arr[l..r]范围上能否选出两个数，加的结果为x
@@ -27,7 +25,6 @@ using namespace std;
 // 1 <= 所有数据 <= 10^5
 // 测试链接 : https://www.luogu.com.cn/problem/P5355
 
-// 保留原 Java 类名
 struct Code08_YnoiCornfield1 {
 
     static const int MAXN = 100001;
@@ -36,7 +33,6 @@ struct Code08_YnoiCornfield1 {
 
     static const int MAXB = 401;
 
-    // 手写位图，对应 java 的 long[] 实现
     struct BitSet {
         int len;
         long long* status;

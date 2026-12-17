@@ -4,7 +4,6 @@
 //   给定带权仙人掌（无自环无重边），q 次询问 x y，求两点的最短路距离。
 //   1 <= n、q <= 10^4，1 <= m <= 2*10^4，边权 <= 10^5。
 // 题目链接：https://www.luogu.com.cn/problem/P5236
-// 原文件  ：src/class200/Code06_CactusShortestPaths1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code06_CactusShortestPaths1.cpp -o Code06_1
 // 说明    ：ACM 模式，提交时把类名改成 Main。
 //           圆方树 + 树链剖分求 LCA；LCA 是方点时要在环上取较短的一侧。

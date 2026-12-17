@@ -3,14 +3,12 @@
 // 题目：修剪二叉搜索树
 //   只保留节点值落在 [low, high] 内的节点，返回新的根。
 // 题目链接：https://leetcode.cn/problems/trim-a-binary-search-tree/
-// 原文件  ：src/class037/Code06_TrimBinarySearchTree.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code06_TrimBinarySearchTree.cpp -o Code06
 // 说明    ：LeetCode 模式。提交时把外层类名改成 Solution。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code06_TrimBinarySearchTree {
 
     // 不提交这个类
@@ -44,7 +42,6 @@ struct Code06_TrimBinarySearchTree {
 };
 
 #ifndef NO_MAIN
-// 原 java 是 LeetCode 方法，没有 main。这里做一个最小演示。
 int main() {
     using T = Code06_TrimBinarySearchTree::TreeNode;
     T* root = new T(1);

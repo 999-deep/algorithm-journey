@@ -1,5 +1,4 @@
-﻿// 给边涂色，C++17 移植自 Java 版
-// 一共有n个点，给定m条无向边，一开始每条边无颜色，一共有k种颜色
+﻿// 一共有n个点，给定m条无向边，一开始每条边无颜色，一共有k种颜色
 // 合法状态的定义为，仅保留染成k种颜色中的任何一种颜色的边，图都是一张二分图
 // 一共有q条操作，每条操作格式如下
 // 操作 e c : 第e条边，现在要涂成c颜色
@@ -9,7 +8,6 @@
 // 测试链接 : https://www.luogu.com.cn/problem/CF576E
 // 测试链接 : https://codeforces.com/problemset/problem/576/E
 //
-// 与 Java 版唯一的差别是命名：union -> Union，next -> nxt。
 // 这是“线段树分治 + 决策回滚”里最反直觉的一题：
 // 每个颜色一套可撤销并查集（拆点判二分图），时间轴是操作序列。
 // 关键在 qid 的用法：区间 [i+1, post] 记的是操作 i，dfs 时才去读 c[qid]，
@@ -156,7 +154,6 @@ void prepare() {
     }
 }
 
-// 读写工具类，思路同 Java 版：自己开缓冲，逐字节读写
 struct FastIO {
     static const int SZ = 1 << 16;
     char ib[SZ];

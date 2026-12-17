@@ -1,7 +1,6 @@
 ﻿// ============================================================
 // 第 155 集【挺难】左偏树和懒更新、可持久化左偏树、k短路问题 · Code02_TrickyOperation2
 // 题目：棘手的操作（洛谷 P3273）—— 与 Code02_TrickyOperation1 同一算法的第二个版本
-// 原文件：src/class155/Code02_TrickyOperation2.java（该 java 文件里原本只是一段注释掉的 C++）
 // 编译：g++ -std=c++17 -O2 -Wall Code02_TrickyOperation2.cpp -o Code02
 // 提交时把结构体名改成 Main
 // 与版本1的差别只在写法：fa / siz / sta / ls / rs 沿用原稿命名，heads 用 multiset。
@@ -23,7 +22,6 @@ using namespace std;
 // F3     : 打印所有节点中，权值最大的节点的权值
 // 1 <= n、m <= 3 * 10^5，权值不会超过int类型的范围
 // 测试链接 : https://www.luogu.com.cn/problem/P3273
-// 如下实现是C++的版本，C++版本和java版本逻辑完全一样
 // 提交如下代码，可以通过所有测试用例
 
 struct Code02_TrickyOperation2 {
@@ -51,7 +49,6 @@ struct Code02_TrickyOperation2 {
 	// 原字段名 stack 与 std::stack 同名，改成 sta
 	static inline int sta[MAXN];
 
-	// 原 java 用 TreeMap<Integer,Integer> 记重数，这里用 multiset
 	static inline multiset<int> heads;
 
 	static inline int addAll = 0;

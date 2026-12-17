@@ -6,7 +6,6 @@
 //    m 条限制：若 pos1 用 car1，则 pos2 必须用 car2。
 //    输出每个地点用的车（任意方案），无解输出 -1。
 // 题目链接：https://www.luogu.com.cn/problem/P3825
-// 原文件  ：src/class197/Code04_Game1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_Game1.cpp -o Code04
 // 说明    ：ACM 模式，提交时把结构体名改成 Main。
 //          d 只有 8，2^d 枚举每个 x 位置当成 a 还是 b（当成 a 时 A 不能用、
@@ -15,7 +14,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code04_Game1 {
 
     static const int MAXN = 200001;
@@ -215,7 +213,6 @@ struct Code04_Game1 {
                 if (dfn[i] == 0) {
                     if (head[i] == 0) {
                         // 孤立点直接分配强联通分量
-                        // 优化一下常数，java需要，c++不需要
                         dfn[i] = low[i] = ++cntd;
                         belong[i] = ++sccCnt;
                     } else {

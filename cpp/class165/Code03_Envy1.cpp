@@ -1,5 +1,4 @@
-﻿// 同在最小生成树里，java版
-// 一共有n个点，m条无向边，每条边有边权，图保证是连通的
+﻿// 一共有n个点，m条无向边，每条边有边权，图保证是连通的
 // 一共有q次查询，每条查询都给定参数k，表示该查询涉及k条边
 // 然后依次给出k条边的编号，打印这k条边能否同时出现在一颗最小生成树上
 // 1 <= n、m、q、所有查询涉及边的总量 <= 5 * 10^5
@@ -8,12 +7,9 @@
 // 提交以下的code，提交时请把类名改成"Main"，可以通过所有测试用例
 //
 // C++ 移植说明：
-// 1）union 是 C++ 关键字，Java 的方法 union(x, y) 改名 unite(x, y)
-// 2）Java 里是 int edge[MAXN][3] / int queries[MAXN][4] 的二维数组 +
 //    Arrays.sort(数组, from, to, 比较器)；C++ 的 std::sort 要求元素类型可整体赋值，
 //    int[3] / int[4] 是数组类型不满足（g++ 报 "array must be initialized with
 //    a brace-enclosed initializer"），所以按值排序用 std::qsort + 比较器，
-//    语义和 Java 完全一致（.2 版换成 struct + std::sort 做对照）
 // 3）prepare() 里补一句 opsize = 0，方便测试程序反复调用；对单次运行没有影响
 
 #include <iostream>

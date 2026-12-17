@@ -2,10 +2,7 @@
 // 第 201 集【挺难】Link-Cut Tree（动态树）  ·  Code03_CaveSurvey2
 // 题目：洞穴勘测 · 洛谷 P2147 [SDOI2008] 洞穴勘测
 //   和 Code03_CaveSurvey1 同一道题、同一套逻辑：
-//   CaveSurvey1 是 java 版（类 + 静态数组），CaveSurvey2 是作者给的 C++ 版（全局数组 + 自由函数）。
-//   原 java 文件里这段 C++ 整段被 // 注掉了，这里恢复成能直接编译的 cpp。
 // 题目链接：https://www.luogu.com.cn/problem/P2147
-// 原文件  ：src/class201/Code03_CaveSurvey2.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_CaveSurvey2.cpp -o Code03_CaveSurvey2
 // ============================================================
 #include <bits/stdc++.h>

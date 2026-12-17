@@ -3,14 +3,12 @@
 // 题目：完全没有重复的数字个数（LeetCode 2376）
 //   给定正整数 n，返回在 [1, n] 范围内每一位都互不相同的正整数个数。
 // 题目链接：https://leetcode.cn/problems/count-special-integers/
-// 原文件  ：src/class084/Code04_CountSpecialIntegers.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_CountSpecialIntegers.cpp -o Code04
 // 提交 LeetCode 时把结构体名 Code04_CountSpecialIntegers 改成 Solution。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code04_CountSpecialIntegers {
 
     static int countSpecialNumbers(int n) {

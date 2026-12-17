@@ -6,13 +6,10 @@
 //   2 x y   : 打印区间 [x, y] 的累加和
 //   这就是普通线段树，请用标记永久化的方式实现。1 <= n, m <= 10^5
 // 题目链接：https://www.luogu.com.cn/problem/P3372
-// 原文件  ：src/class157/Code04_TagPermanentization1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_TagPermanentization1.cpp -o Code04
-// 提交时把结构体名改成 Main（原 java 注释也是这么写）
 // ============================================================
 #include <cstdio>
 
-// 标记永久化，范围增加 + 查询累加和，java版
 // 给定一个长度为n的数组arr，下标1~n，一共有m条操作，操作类型如下
 // 1 x y k : 将区间[x, y]每个数加上k
 // 2 x y   : 打印区间[x, y]的累加和
@@ -21,11 +18,8 @@
 // 提交以下的code，提交时请把类名改成"Main"，可以通过所有测试用例
 
 // C++ 移植说明：
-// 1) 原 Java 的类改成 struct，类名、方法名、变量名、中文注释原样保留，字段全部 public；
-// 2) 原 Java 的 long[] 一律换成 long long；
 // 3) static 数组不在算法函数里 memset：build() 会把 addTag 全部写成 0，init() 只做统一入口，
 //    solve() 开头显式调用 init()；
-// 4) 原 Java 用 BufferedReader + StreamTokenizer，C++ 用快速读入 + printf 输出。
 struct Code04_TagPermanentization1 {
 
 	static const int MAXN = 100001;

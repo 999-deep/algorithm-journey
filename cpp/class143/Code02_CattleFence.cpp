@@ -6,27 +6,22 @@
 //   返回不能拼出来的长度中的最大值；如果任何长度都能拼出、或不能拼出的长度
 //   有无穷多，都返回 -1。1 <= n <= 100，1 <= arr[i] <= 3000，1 <= m <= 3000。
 // 题目链接：https://www.luogu.com.cn/problem/P2662
-// 原文件  ：src/class143/Code02_CattleFence.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_CattleFence.cpp -o Code02
-// 提交时把结构体名改成 Main（原 java 注释也是这么写的）
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code02_CattleFence {
 
 	static const int MAXN = 101;
 
 	static const int MAXV = 3001;
 
-	// 原 Java 写的是 MAXM = 30001，但边数是 x * (可消出的不同长度个数)：
 	// 每个长度 j 都满足 j >= x，所以不同 j 的个数 <= 3001 - x，
 	// 边数上界 max{x*(3001-x)} = 1500*1501 = 2251500，原来的 30001 在极端数据下会越界。
 	// 这里按上界放大（这是对原版数组大小的修正，算法本身没变）
 	static const int MAXM = 2251501;
 
-	// 原 Java 是 Integer.MAX_VALUE；C++ 里用 0x3f3f3f3f 避免 w + weight 溢出
 	static const int inf = 0x3f3f3f3f;
 
 	inline static int n, m, x;

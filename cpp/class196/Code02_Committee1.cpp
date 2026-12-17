@@ -6,7 +6,6 @@
 //   每个团体恰好选 1 人，且选出的 n 人两两不讨厌。
 //   无解打印 NIE，否则按编号升序打印 n 个入选代表。
 // 题目链接：https://www.luogu.com.cn/problem/P5782
-// 原文件  ：src/class196/Code02_Committee1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_Committee1.cpp -o Code02_Committee1
 // 说明    ：ACM 模式，提交时把结构体名改成 Main。
 // ============================================================

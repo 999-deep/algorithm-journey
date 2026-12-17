@@ -1,23 +1,16 @@
-﻿// 区间逆序对，java版
-// 给定一个长度为n的排列，接下来有m条操作，每条操作格式如下
+﻿// 给定一个长度为n的排列，接下来有m条操作，每条操作格式如下
 // 操作 l r : 打印arr[l..r]范围上的逆序对数量
 // 1 <= n、m <= 10^5
 // 题目要求强制在线，具体规则可以打开测试链接查看
 // 测试链接 : https://www.luogu.com.cn/problem/P5046
-// java实现的逻辑一定是正确的，但是无法通过测试
-// 因为这道题只考虑C++能通过的时间标准，根本没考虑java的用户
 // 想通过用C++实现，本节课Code04_Inversion2文件就是C++的实现
 // 两个版本的逻辑完全一样，C++版本可以通过所有测试
 //
 // C++ 移植说明：
-// 1）（把 java 的 int[][2] 换成 struct Node）
-//    java 版 sortv 是 int[MAXN][2]，存(数值、位置)，可以直接 Arrays.sort 配 lambda。
 //    C++ 的 int[N][2] 不能被 std::sort 交换（数组类型不可赋值），
-//    所以这里换成 struct Node { int v, i; }，排序规则和 java 版一字不差
 // 2）cnt[MAXB][MAXN] 二维前缀计数照原样保留，结构体版的 C++ 写法见 Code04_Inversion2.cpp
 // 3）（修正原版 bug：块长可能为 0）
 //    blen = (int) sqrt(n / 4)，n <= 3 时为 0，(i - 1) / blen 除零；这里 max(1, ...)
-// 4）Java 的 FastReader / PrintWriter → FastIO（fread / fwrite 缓冲），语义对齐
 
 #include <cstdio>
 #include <cstring>
@@ -199,7 +192,6 @@ void prepare() {
 	}
 }
 
-// 读写工具类，对标 Java 版的 FastReader / PrintWriter
 struct FastIO {
 
 	static const int BUFSIZE = 1 << 20;

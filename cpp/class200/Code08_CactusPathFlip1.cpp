@@ -8,7 +8,6 @@
 //     3 x：查以 x 为头的子仙人掌里黑点个数
 //   1 <= n、m、q <= 5*10^4。
 // 题目链接：https://uoj.ac/problem/158
-// 原文件  ：src/class200/Code08_CactusPathFlip1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code08_CactusPathFlip1.cpp -o Code08_1
 // 说明    ：ACM 模式，提交时把类名改成 Main。
 //           圆方树按「环顶->重儿子」定序，把点分三类，三棵线段树同时维护。

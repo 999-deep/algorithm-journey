@@ -7,14 +7,12 @@
 //     Q x y : 查询 x 和 y 是否连通，打印 Yes / No
 //   1 <= n、m <= 3e5
 // 题目链接：https://www.luogu.com.cn/problem/P3950
-// 原文件  ：src/class201/Code04_Conflict1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_Conflict1.cpp -o Code04_Conflict1
 // 说明    ：LCT 只维护「边在不在」，所以 up 空着；cutc 是战争编号，也是 cutx/cuty 的下标。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code04_Conflict1 {
 
     static const int MAXN = 300001;

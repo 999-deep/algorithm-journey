@@ -1,5 +1,4 @@
-﻿// 桥梁，java版
-// 有n个点组成的无向图，依次给出m条无向边
+﻿// 有n个点组成的无向图，依次给出m条无向边
 // u v w : u到v的边，边权为w，边权同时代表限重
 // 如果开车从边上经过，车的重量 <= 边的限重，车才能走过这条边
 // 接下来有q条操作，每条操作的格式如下
@@ -10,9 +9,7 @@
 // 测试链接 : https://www.luogu.com.cn/problem/P5443
 //
 // C++ 移植说明：
-// 1）原 Java 的 FastReader 换成等价的 fread ReaderWriter，接口 nextInt() 不变
 // 2）union 是 C++ 关键字，改名 Union；手写双指针快排 sort 改名 sortIdx（避免和 std::sort 混淆）
-// 3）blen 用和 Java 一样的整数 log2n 计算：log2n = 满足 (1<<log2n) > (n>>1) 的最小值
 // 4）ans 与 change 是跨块量，答案数组用 init() 复位
 
 #include <cstdio>

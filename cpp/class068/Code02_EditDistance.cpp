@@ -4,10 +4,8 @@
 //   把 word1 变成 word2，插入 / 删除 / 替换一个字符的代价分别是 a / b / c，
 //   求最小总代价。LeetCode 原题里 a = b = c = 1。
 // 题目链接：https://leetcode.cn/problems/edit-distance/
-// 原文件  ：src/class068/Code02_EditDistance.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_EditDistance.cpp -o Code02
 // 说明    ：LeetCode 模式，提交时把 struct 名改成 Solution。
-//           原 java 的 minDistance 是实例方法，这里写成 static，语义不变。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;

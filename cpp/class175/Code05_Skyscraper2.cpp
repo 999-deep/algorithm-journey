@@ -6,12 +6,9 @@
 // 1 <= n、m <= 30000
 // 测试链接 : https://www.luogu.com.cn/problem/P3645
 // 测试链接 : https://uoj.ac/problem/111
-// 如下实现是C++的版本，C++版本和java版本逻辑完全一样
 // 提交如下代码，可以通过所有测试用例
 //
-// 说明：这是原 Java 文件里被注释掉的那段 C++ 放开后整理的版本
 // 1）只用 cin / cout，靠 sync_with_stdio(false) 提速
-// 2）数组布局、函数名、函数体与 java 版逐行对应，答案口径完全一致
 
 #include <iostream>
 #include <deque>

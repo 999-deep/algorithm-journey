@@ -1,5 +1,4 @@
-﻿// 排队，java版
-// 给定一个长度为n的数组arr，下标1~n
+﻿// 给定一个长度为n的数组arr，下标1~n
 // 如果有i < j，并且arr[i] > arr[j]，那么(i,j)就叫做一个逆序对
 // 首先打印原始arr中有多少逆序对，然后进行如下类型的操作，一共发生m次
 // 操作 a b : 交换arr中a位置的数和b位置的数，打印数组中逆序对的数量
@@ -160,7 +159,6 @@ void prepare() {
 	}
 }
 
-// 读写工具类，对应 Java 里的 StreamTokenizer
 static char rbuf[1 << 16];
 static int rptr = 0, rlen = 0;
 static char rtoken[64];

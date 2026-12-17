@@ -4,14 +4,12 @@
 //   给定按 x 升序排好的点集 points[i] = [xi, yi] 和整数 k，
 //   求满足 |xi - xj| <= k 且 i < j 时 yi + yj + |xi - xj| 的最大值。
 // 题目链接：https://leetcode.cn/problems/max-value-of-equation/
-// 原文件  ：src/class055/Code02_MaxValueOfEquation.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_MaxValueOfEquation.cpp -o Code02
 // 说明    ：LeetCode 模式，提交时把 Code02_MaxValueOfEquation 改成 Solution。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code02_MaxValueOfEquation {
 
     static const int MAXN = 100001;

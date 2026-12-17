@@ -7,9 +7,7 @@
 //   问题1：给定 x0，在 1~n-1 中选出发点使 a 行驶距离 / b 行驶距离 最小（并列取 arr 值最大）。
 //   问题2：m 次询问 (s, x)，输出 a、b 各自行驶的总距离。
 // 题目链接：https://www.luogu.com.cn/problem/P1081
-// 原文件  ：src/class129/Code05_RoadTrip.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_RoadTrip.cpp -o Code05
-// 提交时把结构体名改成 Main（原 java 注释也是这么写的）
 //
 // 与原版的差异（已在注释中标明原因）：
 //   1. 原版 delete 是 C++ 关键字，改名为 del，逻辑不变。
@@ -20,7 +18,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code05_RoadTrip {
 
 	static const int MAXN = 100002;

@@ -3,7 +3,6 @@
 // 题目：晋升者计数（求每个点为根的子树里，能力值严格大于它的点数）· 洛谷 P3605
 //   1 <= n <= 10^5，1 <= arr[i] <= 10^9
 // 题目链接：https://www.luogu.com.cn/problem/P3605
-// 原文件  ：src/class181/Code01_PromotionCounting2.java（作者 C++ 版，整段以注释形式保存）
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_PromotionCounting2.cpp -o Code01_PromotionCounting2
 // 说明    ：与 1 号文件逻辑完全一样，只是自底向上那一步用递归 calc（作者原版写法）。
 //           n = 10^5 的链在 Windows 1MB 栈上会爆，编译请加 "-Wl,--stack,268435456"。

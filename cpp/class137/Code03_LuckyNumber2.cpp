@@ -4,14 +4,12 @@
 //   与 Code03_LuckyNumber1 完全同一道题、同一套线性基 + 树上倍增，
 //   唯一区别是把 dfs 改成手动栈迭代，避免 n=2*10^4 的深链爆栈
 // 题目链接：https://www.luogu.com.cn/problem/P3292
-// 原文件  ：src/class137/Code03_LuckyNumber2.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_LuckyNumber2.cpp -o Code03v2
 // 提交时把结构体名改成 Main
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 原 java 注释逐条保留：
 // 幸运数字(迭代版)
 // 一共有n个点，编号1~n，由n-1条无向边连成一棵树，每个点上有数字
 // 一共有q条查询，每次返回a到b的路径上，可以随意选择数字，能得到的最大异或和
@@ -21,14 +19,11 @@ using namespace std;
 // 测试链接 : https://www.luogu.com.cn/problem/P3292
 // 提交以下的code，提交时请把类名改成"Main"，可以通过所有测试用例
 
-// 说明：原 java 的 Kattio 只是把 StringTokenizer 包一层，C++ 的 cin >> 按空白切分，
 // 功能完全等价（已关同步），因此不再移植 Kattio，读取逻辑一行没删。
 // 原注释（Kattio 类上方，保留备查）：
 // Kattio类IO效率很好，但还是不如StreamTokenizer
 // 只有StreamTokenizer无法正确处理时，才考虑使用这个类
-// 参考链接 : https://oi-wiki.org/lang/java-pro/
 
-// 保留原 Java 类名
 struct Code03_LuckyNumber2 {
 
     static const int MAXN = 20002;

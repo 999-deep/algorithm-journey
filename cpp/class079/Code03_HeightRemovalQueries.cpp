@@ -4,7 +4,6 @@
 //   二叉树节点值为 1..n 且互不相同；对每次查询，删掉以 queries[i] 为根的整棵子树
 //   求删完后树的高度（边数）。查询之间互相独立
 // 题目链接：https://leetcode.cn/problems/height-of-binary-tree-after-subtree-removal-queries/
-// 原文件  ：src/class079/Code03_HeightRemovalQueries.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_HeightRemovalQueries.cpp -o Code03
 // 提交 LeetCode 时把类名 Code03_HeightRemovalQueries 改成 Solution
 // 说明    ：链状树最深可达 n = 1e5 层，f 是递归的，本地跑深链请给足栈

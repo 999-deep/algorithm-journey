@@ -7,9 +7,7 @@
 //   打印每个点的观察员能看到多少人，一共 n 条打印
 //   1 <= n、m、w[i] <= 3 * 10^5
 // 题目链接：https://www.luogu.com.cn/problem/P1600
-// 原文件  ：src/class181/Code04_LoveRunning1.java（java 版，带 FastReader）
 // 编译    ：g++ -std=c++17 -O2 -Wall "-Wl,--stack,268435456" Code04_LoveRunning1.cpp
-// 说明    ：ACM 模式，提交时把类名改成 Main。原 java 的 dfs1/calc1 会爆栈，主流程走
 //           迭代 dfs2/calc2；递归版见 Code04_LoveRunning2.cpp。
 // ============================================================
 #include <bits/stdc++.h>
@@ -74,7 +72,6 @@ struct Code04_LoveRunning1 {
         head[u] = cntg;
     }
 
-    // 递归版，java 会爆栈，C++ 可以通过
     static void dfs1(int u, int fa) {
         dep[u] = dep[fa] + 1;
         stjump[u][0] = fa;
@@ -190,7 +187,6 @@ struct Code04_LoveRunning1 {
         }
     }
 
-    // 递归版，java 会爆栈，C++ 可以通过
     static void calc1(int u, int fa) {
         for (int e = head[u]; e > 0; e = nxt[e]) {
             int v = to[e];

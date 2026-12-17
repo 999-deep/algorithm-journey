@@ -4,7 +4,6 @@
 //   给定 s 和长度都相同的单词数组 words，返回 s 中所有「words 某个排列的拼接」
 //   作为子串出现的起始下标。
 // 题目链接：https://leetcode.cn/problems/substring-with-concatenation-of-all-words/
-// 原文件  ：src/class105/Code05_ConcatenationAllWords.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_ConcatenationAllWords.cpp -o Code05
 // 提交 LeetCode 时把类名改成 Solution（原版是 public class，方法 findSubstring）。
 // ============================================================
@@ -34,7 +33,6 @@ using namespace std;
 struct Code05_ConcatenationAllWords {
 
 	public:
-	// 等价于 Java 的 map.getOrDefault(k, 0)，但不往表里插 0
 	static int getOrDefault(const unordered_map<unsigned long long, int>& m, unsigned long long k) {
 		auto it = m.find(k);
 		return it == m.end() ? 0 : it->second;

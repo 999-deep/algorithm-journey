@@ -4,7 +4,6 @@
 //   Morris 序列里，凡是能第二次回到的节点 cur，在第二次回到时
 //   逆序收集 cur 左树的右边界；循环结束后再逆序收集整棵树的右边界。
 // 题目链接：https://leetcode.cn/problems/binary-tree-postorder-traversal/
-// 原文件  ：src/class124/Code02_MorrisPostorder.java
 // 编译    ：g++ -std=c++17 -O2 -Wall -c Code02_MorrisPostorder.cpp
 //           （LeetCode 模式，无 main，用 -c 只做编译检查）
 //

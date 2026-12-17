@@ -4,7 +4,6 @@
 //   inc(key) / dec(key) / getMaxKey() / getMinKey() 都是 O(1)：
 //   按出现次数把 key 串成双向链表，每个节点是一个"次数桶"，桶里放该次数的所有 key。
 // 题目链接：https://leetcode.cn/problems/all-oone-data-structure/
-// 原文件  ：src/class035/Code07_AllO1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code07_AllO1.cpp -o Code07
 // 说明    ：提交 LeetCode 时把内层 AllOne 提到顶层，类名保留 AllOne（结构题按类名判题）。
 // ============================================================
@@ -60,7 +59,6 @@ struct Code07_AllO1 {
         AllOne(const AllOne &) = delete;
         AllOne &operator=(const AllOne &) = delete;
 
-        // C++ 需要手动回收桶节点（Java 交给 GC）
         ~AllOne() {
             for (Bucket *p = head; p != nullptr;) {
                 Bucket *nxt = p->next;

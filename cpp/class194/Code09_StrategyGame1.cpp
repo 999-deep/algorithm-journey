@@ -5,7 +5,6 @@
 //   删掉后这 s 个点中只要有任意两点不连通就算成功，输出能删的点的个数。
 //   2 <= n <= 1e5，1 <= m <= 2e5，1 <= q <= 1e5，所有询问的 s 之和 <= 2e5
 // 题目链接：https://www.luogu.com.cn/problem/P4606
-// 原文件  ：src/class194/Code09_StrategyGame1.java（java 版，递归/迭代两套都有）
 // 编译    ：g++ -std=c++17 -O2 -Wall Code09_StrategyGame1.cpp -o Code09_StrategyGame1
 // 说明    ：圆方树 + 倍增 lca + 虚树周长。答案 = 虚树边权和/2 + extra - s，
 //           extra 表示 lca 是圆点（本身可删）就 +1。
@@ -218,7 +217,6 @@ struct Code09_StrategyGame1 {
         return dist[x] + dist[y] - 2 * dist[getLca(x, y)];
     }
 
-    // 按圆方树的 dfn 序号给关键点排序（java 手写快排，这里原样保留）
     static void sort(int nums[], int l, int r) {
         if (l >= r) return;
         int i = l, j = r;

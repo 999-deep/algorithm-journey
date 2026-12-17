@@ -5,7 +5,6 @@
 //   time[i] 是第 i+1 门课要花几个月，可同时上任意多门课，
 //   求上完所有课的最少月份数（先修关系保证是 DAG）。
 // 题目链接：https://leetcode.cn/problems/parallel-courses-iii/
-// 原文件  ：src/class060/Code03_ParallelCoursesIII.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_ParallelCoursesIII.cpp -o Code03
 // 说明    ：LeetCode 模式，提交时把结构体名 Code03_ParallelCoursesIII 改成 Solution。
 // ============================================================
@@ -24,7 +23,6 @@ using namespace std;
 // 你可以 同时 上 任意门课程 。请你返回完成所有课程所需要的 最少 月份数。
 // 注意：测试数据保证一定可以完成所有课程（也就是先修课的关系构成一个有向无环图）
 
-// 保留原 Java 类名
 struct Code03_ParallelCoursesIII {
 
     static int minimumTime(int n, vector<vector<int>>& relations, vector<int>& time) {

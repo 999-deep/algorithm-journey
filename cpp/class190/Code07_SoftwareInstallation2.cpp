@@ -3,10 +3,7 @@
 // 题目：软件安装 · 洛谷 P2515 [HAOI2010] 软件安装
 //   带依赖的背包，循环依赖的一批物品必须一起选/一起不选，求最大收益。
 // 题目链接：https://www.luogu.com.cn/problem/P2515
-// 原文件  ：src/class190/Code07_SoftwareInstallation2.java
-// 说明    ：原 java 文件正文是整段注释的 C++ 代码（左老师 C++ 版），
 //          这里还原成可编译文件。C++ 版的 condense 把 head[0] 也清了，
-//          比 Java 版更严谨（Java 版只清 1..sccCnt）。
 // 编译    ：g++ -std=c++17 -O2 -Wall Code07_SoftwareInstallation2.cpp -o Code07b
 // ============================================================
 #include <bits/stdc++.h>

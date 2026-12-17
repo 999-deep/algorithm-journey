@@ -4,7 +4,6 @@
 //   共 numCourses 门课（0..numCourses-1），prerequisites[i] = [ai, bi] 表示学 ai 前必须先学 bi。
 //   返回一种学完所有课的拓扑顺序；有环（不可能学完）则返回空数组。
 // 题目链接：https://leetcode.cn/problems/course-schedule-ii/
-// 原文件  ：src/class059/Code02_TopoSortDynamicLeetcode.java
 // 编译    ：g++ -std=c++17 -O2 -Wall -c Code02_TopoSortDynamicLeetcode.cpp
 // 说明    ：LeetCode 模式，没有 main。提交 LeetCode 时把结构体名改成 Solution。
 // ============================================================
@@ -21,7 +20,6 @@ using namespace std;
 // 返回你为了学完所有课程所安排的学习顺序。可能会有多个正确的顺序
 // 你只要返回 任意一种 就可以了。如果不可能完成所有课程，返回 一个空数组
 
-// 保留原 Java 类名
 struct Code02_TopoSortDynamicLeetcode {
 
     static vector<int> findOrder(int numCourses, const vector<vector<int>>& prerequisites) {

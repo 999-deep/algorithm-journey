@@ -5,14 +5,11 @@
 //   连续的一段全变成 0。一共只有 2 个魔法卷轴，用不用、用几个随意，
 //   返回数组尽可能大的累加和。
 // 题目链接：对数器验证（无外链）
-// 原文件  ：src/class071/Code03_MagicScrollProbelm.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_MagicScrollProbelm.cpp -o Code03
-// 说明    ：类名保留原样（原 java 就把 Problem 拼成了 Probelm）。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code03_MagicScrollProbelm {
 
     // 暴力方法

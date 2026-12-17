@@ -4,13 +4,11 @@
 //   有 n 个红和 n 个黑，组成 2n 长度的数列，保证任意前缀上
 //   红的数量 >= 黑的数量，返回排列方法数，答案对 100 取模。
 // 题目链接：https://www.luogu.com.cn/problem/P1722
-// 原文件  ：src/class147/Code03_RedMore.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_RedMore.cpp -o Code03
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code03_RedMore {
 
     static const int MOD = 100;

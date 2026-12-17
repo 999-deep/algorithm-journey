@@ -3,7 +3,6 @@
 // 题目：二叉树的最小深度（LeetCode 111）
 //   最小深度是从根节点到最近的叶子节点的节点数。空树最小深度为 0。
 // 题目链接：https://leetcode.cn/problems/minimum-depth-of-binary-tree/
-// 原文件  ：src/class124/Code04_MorrisMinimumDepth.java
 // 编译    ：g++ -std=c++17 -O2 -Wall -c Code04_MorrisMinimumDepth.cpp
 //           （LeetCode 模式，无 main，用 -c 只做编译检查）
 //

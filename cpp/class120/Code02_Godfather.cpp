@@ -3,7 +3,6 @@
 // 题目：Godfather（教父）
 //   一棵 n 个节点的树，输出所有重心（1 个或 2 个），按编号升序。
 // 题目链接：http://poj.org/problem?id=3107
-// 原文件  ：src/class120/Code02_Godfather.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_Godfather.cpp -o Code02
 // 提交时把类名改成 Main（本题为 ACM 模式，直接跑 main 即可）
 // ============================================================
@@ -18,7 +17,6 @@ using namespace std;
 // 测试链接 : http://poj.org/problem?id=3107
 // 提交以下的code，提交时请把类名改成"Main"，可以直接通过
 
-// 保留原 Java 类名
 struct Code02_Godfather {
 
     static const int MAXN = 50001;

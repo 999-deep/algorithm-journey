@@ -3,7 +3,6 @@
 // 题目：子矩阵的最大累加和（填函数风格）
 //   给定 n 行 m 列矩阵，求所有子矩阵中累加和的最大值。
 // 题目链接：https://www.nowcoder.com/practice/840eee05dccd4ffd8f9433ce8085946b
-// 原文件  ：src/class019/Code01_FillFunction.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_FillFunction.cpp -o Code01
 //
 // 说明：本题是「填函数风格」的示例，牛客上只需要提交 sumOfSubMatrix 这个
@@ -13,7 +12,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code01_FillFunction {
 
     // 原方法：sumOfSubMatrix(int[][] mat, int n)，返回 n x n 矩阵的最大子矩阵和

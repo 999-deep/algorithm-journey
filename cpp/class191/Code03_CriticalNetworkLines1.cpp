@@ -6,7 +6,6 @@
 //   会让某些点无法同时拿到 A、B 两种服务，这条边就是关键边。
 //   输出关键边数量，再输出每条关键边的两个端点。
 // 题目链接：https://www.luogu.com.cn/problem/P7687
-// 原文件  ：src/class191/Code03_CriticalNetworkLines1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_CriticalNetworkLines1.cpp -o Code03
 // 说明    ：ACM 模式，提交时把结构体名改成 Main。main 跑迭代版 tarjan2。
 // ============================================================

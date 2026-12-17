@@ -5,13 +5,11 @@
 //   第 i 个货物有体积 cost[i] 和价值 val[i]，
 //   返回不超过总容量的情况下能获得的最大价值。
 // 题目链接：https://www.luogu.com.cn/problem/P1048
-// 原文件  ：src/class073/Code01_01Knapsack.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_01Knapsack.cpp -o Code01
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code01_01Knapsack {
 
     static const int MAXM = 101;
@@ -55,10 +53,8 @@ struct Code01_01Knapsack {
 
 #ifndef NO_MAIN
 int main() {
-    // 原 Java main 的输入输出逻辑：多组数据读到 EOF
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
-    // 原 Java main 直接访问类内静态成员；C++ 的 main 在类外，这里取引用/指针保持写法一致
     int& t = Code01_01Knapsack::t;
     int& n = Code01_01Knapsack::n;
     int* cost = Code01_01Knapsack::cost;

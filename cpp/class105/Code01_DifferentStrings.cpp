@@ -3,7 +3,6 @@
 // 题目：统计有多少个不同的字符串（洛谷 P3370）
 //   给定 n 个字符串（只含数字、大写、小写字母），统计其中不同字符串的个数。
 // 题目链接：https://www.luogu.com.cn/problem/P3370
-// 原文件  ：src/class105/Code01_DifferentStrings.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_DifferentStrings.cpp -o Code01
 // ============================================================
 #include <bits/stdc++.h>
@@ -22,9 +21,7 @@ struct Code01_DifferentStrings {
 
 	static const int base = 499;
 
-	// Java 的 long 自然溢出就是按 2 的 64 次方取模，是定义好的行为；
 	// C++ 里只有无符号整数的回绕有定义，有符号 long long 溢出是 UB。
-	// 所以这里必须用 unsigned long long 来原样复刻 Java 的 long 自然溢出。
 	inline static unsigned long long nums[MAXN];
 
 	inline static int n = 0;

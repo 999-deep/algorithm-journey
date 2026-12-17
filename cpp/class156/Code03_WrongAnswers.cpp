@@ -6,9 +6,7 @@
 //   1 <= n <= 200000，1 <= m <= 40000，多组数据读到 EOF。
 // 题目链接：https://acm.hdu.edu.cn/showproblem.php?pid=3038
 //          https://vjudge.net/problem/HDU-3038
-// 原文件  ：src/class156/Code03_WrongAnswers.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_WrongAnswers.cpp -o Code03
-// 提交时把结构体名改成 Main（原 java 注释也是这么写的）
 // ============================================================
 #include <iostream>
 #include <vector>
@@ -82,7 +80,6 @@ struct Code03_WrongAnswers {
 		return true;
 	}
 
-	// 对应原 Java 的 main：多组数据（读到 EOF），每组 n m + m 条操作，输出一行错误数
 	void solve() {
 		int n0, m0;
 		while (std::cin >> n0 >> m0) {

@@ -4,7 +4,6 @@
 //   给定整数数组 nums 和整数 k（1 <= k <= nums.length），
 //   返回数组中第 k 个最大的元素。要求平均 O(n)。
 // 题目链接：https://leetcode.cn/problems/kth-largest-element-in-an-array/
-// 原文件  ：src/class024/RandomizedSelect.java
 // 编译    ：g++ -std=c++17 -O2 -Wall RandomizedSelect.cpp -o RandomizedSelect
 // 说明    ：LeetCode 模式，提交时把 struct RandomizedSelect 改成 Solution
 //           （方法名 findKthLargest 不变）。
@@ -12,13 +11,11 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct RandomizedSelect {
 
     // 荷兰国旗问题划分后的边界：[first, last] 区间内的元素都等于 x
     inline static int first = 0, last = 0;
 
-    // 原 Java 用 Math.random()，这里换成 mt19937，同样只随机这一次
     inline static mt19937 rng{(unsigned)std::random_device{}()};
 
     // 随机选择算法，时间复杂度O(n)

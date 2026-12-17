@@ -4,13 +4,11 @@
 //   给定 n 个整数 a1..an，找一组整数 x1..xn 使 a1*x1+...+an*xn
 //   为最小正整数，返回这个最小正整数。
 // 题目链接：https://www.luogu.com.cn/problem/P4549
-// 原文件  ：src/class139/Code01_BezoutLemma.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_BezoutLemma.cpp -o Code01
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code01_BezoutLemma {
 
 	// 裴蜀定理的推广：a1..an 能凑出的最小正整数正是它们的 gcd，

@@ -3,14 +3,11 @@
 // 题目：连续阶乘逆元的线性递推 & 组合公式 C(n,m)
 //   求 C(n,m) % 1000000007，0 <= m <= n <= 1000。
 //   c1 用大整数精确算，c2 用阶乘表 + 阶乘逆元表，两者对数器互验。
-// 题目链接：原 java 无测试链接（讲解 099 题目 3，对数器验证）
-// 原文件  ：src/class099/Code03_InverseFactorial.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_InverseFactorial.cpp -o Code03
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code03_InverseFactorial {
 
     static const int MOD = 1000000007;
@@ -26,7 +23,6 @@ struct Code03_InverseFactorial {
     inline static long long inv[LIMIT + 1];
 
     static void build() {
-        // 原版只写了 fac[1] = 1，fac[0] 在 Java 里默认是 0，
         // 于是 n = 0 时 c2 会返回 0（正确答案是 1）。
         // 这里补 fac[0] = 1，让 0 <= m <= n <= 1000 的边界也成立。
         fac[0] = 1;
@@ -59,7 +55,6 @@ struct Code03_InverseFactorial {
     }
 
     // 十进制大整数（1e9 进制，低位在前）
-    // C++ 没有 java.math.BigInteger，用这个代替。
     // 只实现本题需要的三个操作：乘一个小数、整除一个小数、对 MOD 取余。
     struct BigInt {
         static const int BASE = 1000000000;

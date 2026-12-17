@@ -1,5 +1,4 @@
-﻿// 由乃打扑克，java版
-// 给定一个长度为n的数组arr，接下来有m条操作，操作类型如下
+﻿// 给定一个长度为n的数组arr，接下来有m条操作，操作类型如下
 // 操作 1 l r v : 查询arr[l..r]范围上，第v小的数
 // 操作 2 l r v : arr[l..r]范围上每个数加v，v可能是负数
 // 1 <= n、m <= 10^5
@@ -10,9 +9,7 @@
 // 1）Arrays.sort(sortv, l, r + 1) → std::sort(sortv + l, sortv + r + 1)，语义一致
 // 2）（修正原版 bug：块长可能为 0）
 //    原版 blen = (int) sqrt(n / 2)，n = 1 时 sqrt(0) = 0，
-//    接下来 (i - 1) / blen 直接除零，Java 抛 ArithmeticException；
 //    而 P5356 的数据范围允许 n = 1，样例就是 n = 1，所以这里 max(1, ...)
-// 3）Java 的 FastReader（fread 缓冲）→ 同样的 FastIO，nextInt 的语义完全对齐
 // 4）lazy 只在 init() 里清，prepare() 里全部重算，方便 tests.cpp 反复调用
 
 #include <cstdio>
@@ -203,7 +200,6 @@ void prepare() {
 	}
 }
 
-// 读写工具类，对标 Java 版的 FastReader
 struct FastIO {
 
 	static const int BUFSIZE = 1 << 20;

@@ -3,7 +3,6 @@
 // 题目：平均数和方差（洛谷 P1471）
 //   区间加一个 double，查询区间平均数、查询区间方差。
 // 题目链接：https://www.luogu.com.cn/problem/P1471
-// 原文件  ：src/class112/Code04_MeanVariance1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_MeanVariance1.cpp -o Code04
 // ============================================================
 #include <bits/stdc++.h>
@@ -17,8 +16,6 @@ using namespace std;
 // 测试链接 : https://www.luogu.com.cn/problem/P1471
 // 如下实现是正确的，但是洛谷平台对空间卡的很严，只有使用C++能全部通过
 // C++版本就是本节代码中的Code04_MeanVariance2文件
-// C++版本和java版本逻辑完全一样，但只有C++版本可以通过所有测试用例
-// java的版本就是无法完全通过，空间会超过限制，主要是IO空间占用大
 // 这是洛谷平台没有照顾各种语言的实现所导致的
 // 在真正笔试、比赛时，一定是兼顾各种语言的，该实现是一定正确的
 
@@ -105,7 +102,6 @@ struct Code04_MeanVariance1 {
 
 	// Kattio类IO效率很好，但还是不如StreamTokenizer
 	// 只有StreamTokenizer无法正确处理时，才考虑使用这个类
-	// 参考链接 : https://oi-wiki.org/lang/java-pro/
 	struct Kattio {
 
 		istream* r;

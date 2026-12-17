@@ -3,7 +3,6 @@
 // 题目：Prim 算法优化（洛谷 P3366）· 静态空间实现
 //   n 个点、m 条无向边，求最小生成树权值；图不连通输出 orz
 // 题目链接：https://www.luogu.com.cn/problem/P3366
-// 原文件  ：src/class061/Code02_PrimStatic.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_PrimStatic.cpp -o Code02_PrimStatic
 // 时间复杂度O(n + m) + O((m+n) * log n)
 // ============================================================
@@ -127,7 +126,6 @@ struct Code02_PrimStatic {
         int b = heap[j][0];
         where[a] = j;
         where[b] = i;
-        // 原 Java 交换的是两个 int[] 的引用，C++ 这里逐元素交换，结果相同
         int t0 = heap[i][0], t1 = heap[i][1];
         heap[i][0] = heap[j][0];
         heap[i][1] = heap[j][1];

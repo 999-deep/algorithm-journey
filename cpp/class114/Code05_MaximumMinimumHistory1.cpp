@@ -5,7 +5,6 @@
 //   五种操作：A 区间加、A 区间 chmin、查 A 区间和、查 A 区间最大值、
 //   查 B 区间最大值（即 A 的历史最大值）。
 // 题目链接：https://www.luogu.com.cn/problem/P6242
-// 原文件  ：src/class114/Code05_MaximumMinimumHistory1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_MaximumMinimumHistory1.cpp -o Code05
 // 说明    ：ACM 模式，提交洛谷时把 struct 名改成 Main。
 //           同一题的「作者手写 C++ 版」见 Code05_MaximumMinimumHistory2.cpp。
@@ -13,7 +12,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 区间最值和历史最值，java版
 // 给定两个长度都为n的数组A和B，一开始两个数组完全一样
 // 任何操作做完，都更新B数组，B[i] = max(B[i],A[i])
 // 实现以下五种操作，一共会调用m次
@@ -26,7 +24,6 @@ using namespace std;
 // 测试链接 : https://www.luogu.com.cn/problem/P6242
 // 提交以下的code，提交时请把类名改成"Main"，可以通过所有测试用例
 
-// 保留原 Java 类名
 struct Code05_MaximumMinimumHistory1 {
 
 	static const int MAXN = 500001;
@@ -39,7 +36,6 @@ struct Code05_MaximumMinimumHistory1 {
 
 	inline static long long sum[MAXN << 2];
 
-	// 原 Java 叫 max，会和 std::max 撞名，C++ 版沿用作者自己的命名 maxv
 	inline static long long maxv[MAXN << 2];
 
 	inline static int cnt[MAXN << 2];

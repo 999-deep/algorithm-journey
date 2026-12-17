@@ -6,14 +6,12 @@
 //                  返回本次插入的首个空瓶位置和最后一个空瓶位置；一个空瓶都没有则打印 "Can not put any one."
 //   2 left right：把 left~right 的瓶子清空，返回清掉的花的数量
 // 题目链接：https://acm.hdu.edu.cn/showproblem.php?pid=4614
-// 原文件  ：src/class111/Code02_VasesAndFlowers.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_VasesAndFlowers.cpp -o Code02
 // 说明    ：ACM 模式，提交时把类名改成 Main
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code02_VasesAndFlowers {
 
 	static const int MAXN = 50001;
@@ -24,7 +22,6 @@ struct Code02_VasesAndFlowers {
 	// 区间统一赋值的懒信息（0 清空 / 1 插满）
 	inline static int change[MAXN << 2];
 
-	// 原 Java 字段名 update，与方法 update 重名；C++ 不允许同名的数据成员和成员函数，
 	// 故改名为 updateFlag，语义不变。
 	inline static bool updateFlag[MAXN << 2];
 

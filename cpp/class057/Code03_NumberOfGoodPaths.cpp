@@ -4,7 +4,6 @@
 //   一棵 n 个点的树，vals[i] 为点权；好路径要求两端点权相同，
 //   且路径上所有点权都不超过端点的点权；求好路径条数（单点算一条）。
 // 题目链接：https://leetcode.cn/problems/number-of-good-paths/
-// 原文件  ：src/class057/Code03_NumberOfGoodPaths.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_NumberOfGoodPaths.cpp -o Code03
 // 说明    ：LeetCode 模式，提交时把 struct 名改成 Solution。
 //           union 是 C++ 关键字，方法名改为 union_。
@@ -25,7 +24,6 @@ using namespace std;
 // 比方说， 0 -> 1 与 1 -> 0 视为同一条路径。单个节点也视为一条合法路径
 // 测试链接 : https://leetcode.cn/problems/number-of-good-paths/
 
-// 保留原 Java 类名（提交 LeetCode 时改名 Solution）
 struct Code03_NumberOfGoodPaths {
 
     static const int MAXN = 30001;

@@ -3,7 +3,6 @@
 // 题目：相乘为正或负的子数组数量（Codeforces 1215B 在线评测版）
 //   输出格式与 CF 一致：先输出"乘积为负的子数组个数"，再输出"乘积为正的个数"。
 // 题目链接：https://codeforces.com/problemset/problem/1215/B
-// 原文件  ：src/class127/Code03_MultiplyPositiveNegative2.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_MultiplyPositiveNegative2.cpp -o Code03_2
 // 提交时把类名改成 Main（本题为 ACM 模式）
 // ============================================================
@@ -14,7 +13,6 @@ using namespace std;
 // 测试链接 : https://codeforces.com/problemset/problem/1215/B
 // 提交以下的code，提交时请把类名改成"Main"，可以通过所有测试用例
 
-// 保留原 Java 类名
 struct Code03_MultiplyPositiveNegative2 {
 
     static const int MAXN = 200001;

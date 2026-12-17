@@ -4,10 +4,8 @@
 //   连通无向图，q 次加边，每次输出当前割边数量。多组数据，以 "0 0" 结束。
 // 题目链接：https://acm.hdu.edu.cn/showproblem.php?pid=2460
 //           http://poj.org/problem?id=3694
-// 原文件  ：src/class191/Code06_Network2.java（原文件内容就是注释着的 C++）
 // 编译    ：g++ -std=c++17 -O2 -Wall Code06_Network2.cpp -o Code06_2
 // 说明    ：ACM 模式，提交时把结构体名改成 Main。
-//           作者 C++ 版里把 java 的 union 方法改名为 Union（union 是 C++ 关键字）。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;

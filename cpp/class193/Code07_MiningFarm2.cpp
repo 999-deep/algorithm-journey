@@ -3,7 +3,6 @@
 // 题目：矿场搭建 · 洛谷 P3225 [HNOI2012] 矿场搭建
 //   与 Code07_MiningFarm1 同一题，这里是原作者给的 C++ 版。
 // 题目链接：https://www.luogu.com.cn/problem/P3225
-// 原文件  ：src/class193/Code07_MiningFarm2.java
 //           （原文件是注释掉的 C++ 版，这里还原并补上 main）
 // 编译    ：g++ -std=c++17 -O2 -Wall Code07_MiningFarm2.cpp -o Code07_2
 // 说明    ：ACM 模式，提交时类名改 Main。多组数据，读到 m = 0 结束。
@@ -15,7 +14,6 @@ using namespace std;
 
 using ll = long long;
 
-// 保留原 Java 类名
 struct Code07_MiningFarm2 {
 
     static const int MAXN = 1001;

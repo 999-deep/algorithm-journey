@@ -1,12 +1,10 @@
-﻿// 大融合，C++17 移植自 Java 版
-// 一共有n个点，一共有q条操作，每条操作是如下两种类型中的一种
+﻿// 一共有n个点，一共有q条操作，每条操作是如下两种类型中的一种
 // 操作 A x y : 点x和点y之间连一条边，保证之前x和y是不联通的
 // 操作 Q x y : 打印点x和点y之间这条边的负载，保证x和y之间有一条边
 // 边负载定义为，这条边两侧端点各自连通区的大小乘积
 // 1 <= n、q <= 10^5
 // 测试链接 : https://www.luogu.com.cn/problem/P4219
 //
-// 与 Java 版唯一的差别是命名：union -> Union，next -> nxt，
 // 以及 Comparator 换成 struct Event + 比较函数。
 // 关键点：对同一对端点(x, y)的所有操作按时间排序后，把“这条边不在图里”的时间段
 // 挂到时间轴线段树上（恰好跳过每个 Q 的时刻），于是 dfs 到叶子 l 时
@@ -147,7 +145,6 @@ void prepare() {
     }
 }
 
-// 读写工具类，思路同 Java 版：自己开缓冲，逐字节读写
 struct FastIO {
     static const int SZ = 1 << 16;
     char ib[SZ];
@@ -167,7 +164,6 @@ struct FastIO {
         return (unsigned char) ib[ip++];
     }
 
-    // 对应 Java 的 nextChar：跳过空白后返回这个 token 的最后一个非空白字符
     char nextChar() {
         int b;
         do {

@@ -3,14 +3,12 @@
 // 题目：找出第 K 小的数对距离
 //   数对距离 = |a-b|，求所有数对距离中第 k 小的那个。
 // 题目链接：https://leetcode.cn/problems/find-k-th-smallest-pair-distance/
-// 原文件  ：src/class051/Code04_FindKthSmallestPairDistance.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_FindKthSmallestPairDistance.cpp -o Code04
 // 说明    ：LeetCode 模式，提交时把结构体名改成 Solution。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code04_FindKthSmallestPairDistance {
 
     // 时间复杂度O(n * log(n) + log(max-min) * n)，额外空间复杂度O(1)

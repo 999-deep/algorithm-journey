@@ -4,7 +4,6 @@
 //   图有 n 个点（编号 0~n-1）、m 条边，保证连通，可能有重边和自环，
 //   返回所有割边，每条割边用两个端点表示，顺序任意。
 // 题目链接：https://leetcode.cn/problems/critical-connections-in-a-network/
-// 原文件  ：src/class191/Code02_CutEdge2.java（原文件内容就是注释着的 C++，
 //           这里把它恢复成可编译的 .cpp）
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_CutEdge2.cpp -o Code02_2
 // 说明    ：LeetCode 模式，提交时把结构体名改成 Solution。

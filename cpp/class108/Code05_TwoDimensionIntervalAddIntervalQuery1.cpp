@@ -3,13 +3,11 @@
 // 题目：P4514 上帝造题的七分钟（二维范围加、二维范围求和）
 //   维护 n*m 矩阵，支持「子矩阵每个数加 v」和「查询子矩阵和」，操作以 X / L / k 开头。
 // 题目链接：https://www.luogu.com.cn/problem/P4514
-// 原文件  ：src/class108/Code05_TwoDimensionIntervalAddIntervalQuery1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_TwoDimensionIntervalAddIntervalQuery1.cpp -o Code05_1
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code05_TwoDimensionIntervalAddIntervalQuery1 {
 
     static const int MAXN = 2050;

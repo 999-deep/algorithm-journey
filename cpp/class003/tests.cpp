@@ -123,7 +123,6 @@ static void testNegateComplement() {
     const int edges[] = {0, 1, -1, 78, -6, INT_MAX, INT_MIN, INT_MIN + 1,
                          -12345678, 987654321};
     for (int v : edges) {
-        // Java 里 -MIN_VALUE 溢出回绕还是 MIN_VALUE，所以 INT_MIN 要单独当期望值
         long long want = (v == INT_MIN) ? (long long)INT_MIN : -(long long)v;
         int neg = (int)(0u - (uint32_t)v);
         CHECK((long long)neg == want, "negate " << v);

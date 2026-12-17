@@ -6,7 +6,6 @@
 //   m 条「u 和 v 不能同时签」。求任意方案：先输出签约数量与 ansx，再输出所有签约电台。
 //   无解输出 -1。
 // 题目链接：https://codeforces.com/problemset/problem/1215/F
-// 原文件  ：src/class196/Code08_RadioStations1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code08_RadioStations1.cpp -o Code08_RadioStations1
 // 说明    ：ACM 模式，提交时把结构体名改成 Main。
 //           频率 ansx 用前后缀辅助点编码，区间"包含 ansx"拆成 O(1) 条蕴含边。

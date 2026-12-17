@@ -7,15 +7,11 @@
 //   按子弹编号输出它打掉的靶子编号，没打到输出 0。
 // 题目链接：https://www.luogu.com.cn/problem/CF44G
 //          https://codeforces.com/problemset/problem/44/G
-// 原文件  ：src/class206/Code01_ShootingGallery1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_ShootingGallery1.cpp -o Code01_1
-// 说明    ：ACM 模式，提交时把类名改成 Main（原 java 注释里也这么写）。
-//           这版是原 java 的忠实翻译：替罪羊式重构 + 手写随机选择。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 射击场，java 版翻译
 // 思路：把子弹建成「可删点的 K-D 树」，按 z 从小到大枚举靶子，
 // 在 K-D 树里查矩形内最小编号的存活子弹（idmin 剪枝），
 // 查到就配对、把这个子弹从 K-D 树里删掉（alive 置 false + 重构）。
@@ -63,7 +59,6 @@ struct Code01_ShootingGallery1 {
     inline static int bullet;
     inline static int ans[MAXN];
 
-    // 原 java 用 Math.random()，这里换成固定种子的 mt19937
     inline static mt19937 rng{206};
 
     static int init(int qx, int qy) {
@@ -275,7 +270,6 @@ struct Code01_ShootingGallery1 {
         }
     }
 
-    // 靶子按 z 升序；z 相同按编号，效果和 java 的稳定排序一致
     // std::sort 无法排 int[6] 这种数组元素，所以用 qsort 按字节搬整行
     static int cmpTargetZ(const void *a, const void *b) {
         const int *p = (const int *) a;
@@ -286,7 +280,6 @@ struct Code01_ShootingGallery1 {
         return p[5] < q[5] ? -1 : (p[5] > q[5] ? 1 : 0);
     }
 
-    // 原 java 的 FastReader 在这里用关同步的 cin 代替，读写量级等价
     static void solve() {
         cin >> n;
         for (int i = 1; i <= n; i++) {

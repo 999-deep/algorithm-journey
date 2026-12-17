@@ -4,7 +4,6 @@
 //   每一个任务有两个参数：需要耗费的电量、至少多少电量才能开始这个任务。
 //   返回手机至少需要多少的初始电量，才能执行完所有的任务。
 // 题目链接：https://leetcode.cn/problems/minimum-initial-energy-to-finish-tasks/
-// 原文件  ：src/class091/Code05_MinimalBatteryPower.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_MinimalBatteryPower.cpp -o Code05
 // ============================================================
 // 【提交格式】LeetCode 提交时把类名 Code05_MinimalBatteryPower 改成 Solution。
@@ -13,11 +12,9 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code05_MinimalBatteryPower {
 
     // 排序比较器：消耗电量 - 至少电量，越大的任务，越先倒推
-    // 对应 Java 的 (a, b) -> (b[0] - b[1]) - (a[0] - a[1])
     static bool cmpJob(const vector<int>& a, const vector<int>& b) {
         return (a[0] - a[1]) > (b[0] - b[1]);
     }
@@ -95,7 +92,6 @@ struct Code05_MinimalBatteryPower {
     // 为了验证
     static void mainTest() {
         // 原版是 N = 10。10! = 3628800，2000 组里平均下来要跑几十亿次递归，
-        // 实际跑一次要几十分钟（Java 原版同样慢），这里收到 8，对拍覆盖面不变。
         int N = 8;
         int V = 20;
         int testTimes = 2000;
@@ -120,7 +116,6 @@ struct Code05_MinimalBatteryPower {
 
 #ifndef NO_MAIN
 int main() {
-    // 原 Java 的 main 是对数器（全排列暴力 vs 贪心，随机 2000 组），照搬
     Code05_MinimalBatteryPower::mainTest();
     return 0;
 }

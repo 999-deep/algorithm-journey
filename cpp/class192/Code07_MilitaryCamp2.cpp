@@ -4,8 +4,6 @@
 //   选至少一座城市建军营、选一些道路派兵；敌人炸掉任意一条没兵的路后，
 //   任意两座军营仍要连通。求方案数 mod 1e9+7。
 // 题目链接：https://www.luogu.com.cn/problem/P8867
-// 原文件  ：src/class192/Code07_MilitaryCamp2.java
-//          （原 java 里这份 C++ 是整体注释掉的，这里整理成可直接编译的 cpp）
 // 编译    ：g++ -std=c++17 -O2 -Wall Code07_MilitaryCamp2.cpp -o Code07_2
 // 说明    ：这份是原作者的递归版，n = 5*10^5 时会爆栈，
 //          本地验证大数据请加 -Wl,--stack=268435456。

@@ -3,9 +3,6 @@
 // 题目：最优贸易 · 洛谷 P1073 [NOIP2009] 最优贸易
 //   1 号城市到 n 号城市，沿途买卖一次水晶球，求最大差价，不可达输出 0。
 // 题目链接：https://www.luogu.com.cn/problem/P1073
-// 原文件  ：src/class190/Code04_OptimalTrade2.java
-// 说明    ：原 java 文件正文是整段注释的 C++ 代码（左老师 C++ 版），
-//          这里还原为可编译文件，逻辑与 Java 版完全一致。
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_OptimalTrade2.cpp -o Code04b
 // 注意    ：递归 tarjan，n 到 10^5，Windows 默认 1MB 栈上长链会爆栈，
 //          本地跑深链加 '-Wl,--stack,67108864'。

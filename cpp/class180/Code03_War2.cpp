@@ -4,8 +4,6 @@
 //   每次给定 k 个关键点（不含 1 号点），可以切断任意边、代价为边权，求让所有关键点都连不到 1 号点的最小总代价。
 //   n、q <= 5*10^5，所有查询给出的点总数 <= 5*10^5
 // 题目链接：https://www.luogu.com.cn/problem/P2495
-// 原文件  ：src/class180/Code03_War2.java（原 java 文件里是整段被注释掉的 C++ 代码）
-// 说明    ：这里把注释还原成可编译的 .cpp，与 Code03 的 java 翻译版逻辑一致。
 //           保留作者的 std::sort + cmp 写法，输入输出用 cin / cout。
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_War2.cpp -o Code03_War2（递归 dfs，大链需 -Wl,--stack,268435456）
 // 提交    ：ACM 模式，可直接提交。

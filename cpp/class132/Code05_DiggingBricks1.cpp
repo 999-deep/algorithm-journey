@@ -5,14 +5,11 @@
 //   想挖 i 层的 j 号砖，需要确保 i-1 层的 j、j+1 块砖已经被挖开。
 //   最多挖 m 块砖，返回最大收益。
 // 题目链接：https://www.luogu.com.cn/problem/P1437
-// 原文件  ：src/class132/Code05_DiggingBricks1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_DiggingBricks1.cpp -o Code05
-// 提交洛谷时把结构体名改成 Main（原 java 注释也是这么写的）
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code05_DiggingBricks1 {
 
 	static const int MAXN = 51;
@@ -27,7 +24,6 @@ struct Code05_DiggingBricks1 {
 	// 时间复杂度O(n^3 * m)
 	static int compute() {
 		int ans = 0;
-		// 注意：这里局部变量名 max 与原 java 一致，调用函数一律写成 std::max
 		for (int i = 1, cur, max; i <= n; i++) {
 			// cur是当前行的收益
 			cur = 0;

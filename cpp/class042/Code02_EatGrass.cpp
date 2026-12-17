@@ -4,7 +4,6 @@
 //   n 份草，A 先吃、B 后吃，每回合只能吃 4 的幂（1、4、16、64…），
 //   必须在自己回合内把草吃完才算赢，返回赢家 "A" 或 "B"。
 // 题目链接：课上例题，无在线测试
-// 原文件  ：src/class042/Code02_EatGrass.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_EatGrass.cpp -o Code02
 // ============================================================
 // 草一共有n的重量，两只牛轮流吃草，A牛先吃，B牛后吃
@@ -14,7 +13,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code02_EatGrass {
 
     // "A"  "B"
@@ -62,7 +60,6 @@ struct Code02_EatGrass {
 
 #ifndef NO_MAIN
 int main() {
-    // 原 Java main：把 0..50 的表打出来看规律
     for (int i = 0; i <= 50; i++) {
         cout << i << " : " << Code02_EatGrass::win1(i) << '\n';
     }

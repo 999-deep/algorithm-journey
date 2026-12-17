@@ -4,15 +4,12 @@
 //   n 个点 m 条无向边，q 次把第 e 条边的边权改成 w，每次修改后输出当前最小生成树边权和。
 //   边权 0..5*10^7，m、q <= 5*10^4。
 // 题目链接：https://www.luogu.com.cn/problem/P3206
-// 原文件  ：src/class203/Code07_CityConstruction1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code07_CityConstruction1.cpp -o Code07_CityConstruction1
-// 说明    ：由原 java 版逐句转写；LCT 的 splay 部分与原代码一一对应，未做任何改写。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
 
-// 城市建设，java版
 // 一共n个点、m条无向边，边有边权，编号1~m，图保证连通
 // 接下来有q次修改，格式 e w，代表第e条边的边权修改为w
 // 每次修改之后，打印当前图的最小生成树边权和
@@ -21,12 +18,10 @@ using namespace std;
 // 0 <= 边权 <= 5 * 10^7
 // 测试链接 : https://www.luogu.com.cn/problem/P3206
 // 提交以下的code，提交时请把类名改成"Main"
-// 本题卡常数时间，java的实现会有部分测试用例超时
 // 想通过用C++实现，本节课Code07_CityConstruction2文件就是C++的实现
 // 两个版本的逻辑完全一样，C++版本可以通过所有测试
 
 
-// 保留原 Java 类名
 struct Code07_CityConstruction1 {
 
     static const int MAXN = 200001;

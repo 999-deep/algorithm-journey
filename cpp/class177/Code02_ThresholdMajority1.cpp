@@ -5,9 +5,7 @@
 //   否则返回出现次数 >= k 的数字中最小的那个（返回原值，不是压缩后的下标）。
 //   1 <= n <= 10^4，1 <= m <= 5 * 10^4，1 <= arr[i] <= 10^9
 // 题目链接：https://leetcode.cn/problems/threshold-majority-queries/
-// 原文件  ：src/class177/Code02_ThresholdMajority1.java（java 版）
 // 编译    ：g++ -std=c++17 -O2 -Wall -c Code02_ThresholdMajority1.cpp
-// 说明    ：LeetCode 模式（原 java 没有 main），提交时把类名改成 Solution。
 //           同样是 int[][] query 不能直接 sort，改成 struct Query。
 // ============================================================
 #include <bits/stdc++.h>
@@ -22,7 +20,6 @@ using namespace std;
 // 1 <= arr[i] <= 10^9
 // 测试链接 : https://leetcode.cn/problems/threshold-majority-queries/
 
-// 保留原 Java 类名
 struct Code02_ThresholdMajority1 {
 
     static const int MAXN = 10001;

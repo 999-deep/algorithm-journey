@@ -4,14 +4,12 @@
 //   有 n 堆香蕉，每小时选一堆吃掉 k 根（不足 k 根就吃完这堆），
 //   返回 h 小时内吃完所有香蕉的最小速度 k。
 // 题目链接：https://leetcode.cn/problems/koko-eating-bananas/
-// 原文件  ：src/class051/Code01_KokoEatingBananas.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_KokoEatingBananas.cpp -o Code01
 // 说明    ：LeetCode 模式，提交时把结构体名改成 Solution。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code01_KokoEatingBananas {
 
     // 时间复杂度O(n * log(max))，额外空间复杂度O(1)
@@ -46,7 +44,6 @@ struct Code01_KokoEatingBananas {
     // 香蕉重量都在piles
     // 速度就定成speed
     // 返回吃完所有的香蕉，耗费的小时数量
-    // 原 Java 用 long 累加，这里对应 long long（Windows 下 long 是 32 位）
     static long long f(const vector<int>& piles, int speed) {
         long long ans = 0;
         for (int pile : piles) {

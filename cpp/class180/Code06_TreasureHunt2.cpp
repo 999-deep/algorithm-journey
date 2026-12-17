@@ -4,8 +4,6 @@
 //   每次翻转一个点的「刷宝」状态，求从任意点出发、拿完所有宝物再回到出发点的最小行走总路程。
 //   n、m <= 10^5
 // 题目链接：https://www.luogu.com.cn/problem/P3320
-// 原文件  ：src/class180/Code06_TreasureHunt2.java（原 java 文件里是整段被注释掉的 C++ 代码）
-// 说明    ：这里把注释还原成可编译的 .cpp，与 Code06 的 java 翻译版逻辑一致。
 //           保留作者的 std::sort + cmp 写法，输入输出用 cin / cout。
 // 编译    ：g++ -std=c++17 -O2 -Wall Code06_TreasureHunt2.cpp -o Code06_TreasureHunt2（递归 dfs，大链需 -Wl,--stack,268435456）
 // 提交    ：ACM 模式，可直接提交。

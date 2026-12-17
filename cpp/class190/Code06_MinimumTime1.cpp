@@ -4,7 +4,6 @@
 //   n 点 m 边有向图，边权非负；同一个强连通分量内互相到达的代价视为 0。
 //   求 1 号点到 n 号点的最小边权和，不可达输出 -1。
 // 题目链接：https://www.luogu.com.cn/problem/P2169
-// 原文件  ：src/class190/Code06_MinimumTime1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code06_MinimumTime1.cpp -o Code06
 // 说明    ：缩点建 DAG 后跑堆优化 Dijkstra；SCC 内部代价 0 这个条件
 //          在缩点这一步就自动消化掉了（内部边根本不进新图）。
@@ -77,7 +76,6 @@ struct Code06_MinimumTime1 {
         head[uu] = cntg;
     }
 
-    // 递归版，java 会爆栈，C++ 深链也要加大栈
     static void tarjan1(int uu) {
         dfn[uu] = low[uu] = ++cntd;
         sta[++top] = uu;

@@ -3,7 +3,6 @@
 // 题目：K 个一组翻转链表
 //   每 k 个节点一组原地逆序，不足 k 个的尾巴保持原样。
 // 题目链接：https://leetcode.cn/problems/reverse-nodes-in-k-group/
-// 原文件  ：src/class034/Code02_ReverseNodesInkGroup.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_ReverseNodesInkGroup.cpp -o Code02
 // 说明    ：LeetCode 模式（函数题）。提交时把 struct Code02_ReverseNodesInkGroup
 //           改名 Solution，ListNode 用题面自带的、不要提交。
@@ -11,7 +10,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code02_ReverseNodesInkGroup {
 
     // 不要提交这个类

@@ -5,14 +5,12 @@
 //   最多参加 k 个，且前一个会议的结束时间不能等于后一个会议的开始时间（结束日包含在会议内），
 //   返回能获得的最大收益和。
 // 题目链接：https://leetcode.cn/problems/maximum-number-of-events-that-can-be-attended-ii/
-// 原文件  ：src/class129/Code01_MaximumNumberOfEvents.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_MaximumNumberOfEvents.cpp -o Code01
 // 提交 LeetCode 时把结构体名改成 Solution（方法名 maxValue 不变）
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code01_MaximumNumberOfEvents {
 
 	// events[i][0] : 开始时间
@@ -58,7 +56,6 @@ struct Code01_MaximumNumberOfEvents {
 };
 
 #ifndef NO_MAIN
-// 原 Java 是 LeetCode 模式，没有 main；这里给一个手工读入的测试入口
 int main() {
 	int n, k;
 	if (!(cin >> n >> k)) return 0;

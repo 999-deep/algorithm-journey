@@ -5,14 +5,12 @@
 //   如果某个数字每一位都不同，那么这个数字叫做有效数字；
 //   返回有效数字的个数，不统计负数范围。
 // 题目链接：https://leetcode.cn/problems/count-numbers-with-unique-digits/
-// 原文件  ：src/class084/Code01_CountNumbersWithUniqueDigits.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_CountNumbersWithUniqueDigits.cpp -o Code01
 // 提交 LeetCode 时把结构体名 Code01_CountNumbersWithUniqueDigits 改成 Solution。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code01_CountNumbersWithUniqueDigits {
 
     static int countNumbersWithUniqueDigits(int n) {

@@ -4,21 +4,16 @@
 //   给你一个整数数组 nums，请你找出数组中乘积最大的非空连续子数组，
 //   并返回该子数组所对应的乘积。
 // 题目链接：https://leetcode.cn/problems/maximum-product-subarray/
-// 原文件  ：src/class071/Code01_MaximumProductSubarray.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_MaximumProductSubarray.cpp -o Code01
 // 说明    ：LeetCode 模式，提交时把结构体名改成 Solution。
-//           原 java 没有 main，文件末尾的 main 只是本地自测（读 n 与数组）。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code01_MaximumProductSubarray {
 
-    // 原 java 里是 double 强转 int，Java 的窄化转换是「饱和」语义：
     // 超出 int 范围得到 Integer.MAX_VALUE / MIN_VALUE，不报错。
     // C++ 的 (int) 强转超范围 double 是未定义行为，这里显式做一次饱和，
-    // 保证和原 Java 行为一致（正常测试数据不会走到这里）。
     static int toInt(double x) {
         if (x >= 2147483647.0) {
             return INT_MAX;

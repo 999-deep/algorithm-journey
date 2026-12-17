@@ -3,14 +3,12 @@
 // 题目：二叉树的锯齿形层序遍历（LeetCode 103）
 //   第 1 层从左往右、第 2 层从右往左、交替进行，返回 vector<vector<int>>。
 // 题目链接：https://leetcode.cn/problems/binary-tree-zigzag-level-order-traversal/
-// 原文件  ：src/class036/Code02_ZigzagLevelOrderTraversal.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_ZigzagLevelOrderTraversal.cpp -o Code02
 // 提交 LeetCode 时把类名改成 Solution，把 zigzagLevelOrder 改名为 zigzagLevelOrder。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code02_ZigzagLevelOrderTraversal {
 
     // 不提交这个类

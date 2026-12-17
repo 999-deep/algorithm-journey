@@ -7,10 +7,8 @@
 //   按子弹编号输出它打掉的靶子编号，没打到输出 0。
 // 题目链接：https://www.luogu.com.cn/problem/CF44G
 //          https://codeforces.com/problemset/problem/44/G
-// 原文件  ：src/class206/Code01_ShootingGallery2.java
 //           （原文件整份是注释掉的 C++ 版，这里恢复成可编译的 cpp）
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_ShootingGallery2.cpp -o Code01_2
-// 说明    ：ACM 模式，提交时把类名改成 Main（原 java 注释里也这么写）。
 //           和 Code01_ShootingGallery1 逻辑完全一样，区别只有一处：
 //           建树用 nth_element 一次选中间，不再手写 partition + 随机选择。
 // ============================================================

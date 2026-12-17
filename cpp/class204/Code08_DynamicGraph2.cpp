@@ -1,12 +1,9 @@
 ﻿// ============================================================
 // 第 204 集【挺难】LCT 动态树  ·  Code08_DynamicGraph2
 // 题目：动态图 · 洛谷 P5489（强制在线）
-//   与 Code08_DynamicGraph1 同一份算法，本文件是原作者在 java 里
 //   以注释形式给出的 C++ 版本，去注释后整理成合法代码（全局数组写法）。
 // 题目链接：https://www.luogu.com.cn/problem/P5489
-// 原文件  ：src/class204/Code08_DynamicGraph2.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code08_DynamicGraph2.cpp -o Code08_2
-// 注意    ：inOrder 是递归，路径长时递归较深，与原 java 一致。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;

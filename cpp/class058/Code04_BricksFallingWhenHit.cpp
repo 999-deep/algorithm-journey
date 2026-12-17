@@ -3,18 +3,14 @@
 // 题目：打砖块（LeetCode 803）
 //   每次敲掉一格砖，问这一次有多少块砖因为失去与顶部的连通而掉落。
 // 题目链接：https://leetcode.cn/problems/bricks-falling-when-hit/
-// 原文件  ：src/class058/Code04_BricksFallingWhenHit.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_BricksFallingWhenHit.cpp -o Code04
 // 说明    ：LeetCode 模式，提交时把 struct 名改成 Solution。
 //           逆向思维：先把所有要敲的砖一次性挖掉，再从上往下泛洪标记稳定的砖（染成 2），
 //           然后倒着把砖加回来，加回来之后能被泛洪碰到的砖，就是这一敲掉落的砖。
 //
-//           ★ 与 Java 的语义差异（有意保留，已确认不影响答案）：
-//             原 java 是 grid = g，即 grid 是调用方数组的引用别名，
 //             方法内对 grid 的修改会写回调用方的 g（LeetCode 的判题不检查 g）。
 //             C++ 里 vector 赋值是深拷贝，grid 是 g 的一份副本，
 //             因此调用方的 g 不会被改动。本题只返回 ans、不依赖 g 的改动，
-//             所以结果与 Java 完全一致；代价是多一次 O(m*n) 的拷贝。
 //             在 tests.cpp 里每次调用都传一份新网格，两种语义下结果相同。
 //           网格最大 200*200，dfs 深度最坏 4 万层，压测见 tests.cpp 的栈参数。
 // ============================================================
@@ -34,7 +30,6 @@ using namespace std;
 // 注意，消除可能指向是没有砖块的空白位置，如果发生这种情况，则没有砖块掉落。
 // 测试链接 : https://leetcode.cn/problems/bricks-falling-when-hit/
 
-// 保留原 Java 类名（提交 LeetCode 时改名 Solution）
 struct Code04_BricksFallingWhenHit {
 
 	inline static int n, m;
@@ -42,7 +37,7 @@ struct Code04_BricksFallingWhenHit {
 	inline static vector<vector<int>> grid;
 
 	static vector<int> hitBricks(vector<vector<int>>& g, vector<vector<int>>& h) {
-		grid = g;                 // 原 java 是 grid = g 的引用别名，这里是深拷贝，见文件头说明
+		grid = g;
 		n = (int)g.size();
 		m = (int)g[0].size();
 		vector<int> ans(h.size(), 0);

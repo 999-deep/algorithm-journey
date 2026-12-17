@@ -4,27 +4,20 @@
 //   不用任何算术运算，只用位运算实现加减乘除；
 //   代码实现中你找不到任何一个算术运算符。
 // 题目链接：https://leetcode.cn/problems/divide-two-integers/
-// 原文件  ：src/class033/BitOperationAddMinusMultiplyDivide.java
 // 编译    ：g++ -std=c++17 -O2 -Wall BitOperationAddMinusMultiplyDivide.cpp
 // ============================================================
-// 【提交格式】原 Java 里 Solution 是外层类 BitOperationAddMinusMultiplyDivide 的
 // 内部类（只有 Solution 会被提交）。C++ 这里把方法拍平进外层同名 struct，
 // 原因见 _SPEC：同一个文件里不允许再定义 class Solution（会和 tests.cpp 冲突）。
 // 提交 LeetCode 时，把下面的类名 BitOperationAddMinusMultiplyDivide 改成 Solution 即可，
 // 方法名一个都不用动。multiply 方法不要提交（原注释也这么说）。
 // ------------------------------------------------------------
 // 【C++ 移植要点】
-// 1) Java 的 int 是 32 位补码，溢出静默回绕；C++ 有符号溢出是未定义行为。
 //    所以这里统一用 int32_t，add / neg 里的回绕位运算显式转成 uint32_t 再做，
-//    结果再转回 int32_t，保证行为与 Java 完全一致。
-// 2) Java 的 >> 是算术右移；C++ 对负数的 >> 是 implementation-defined，
 //    但 div() 里参与右移的 x 一定非负（abs 之后），所以不影响正确性。
-// 3) Java 的 long 是 64 位，对应 C++ 的 int64_t / long long。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct BitOperationAddMinusMultiplyDivide {
 
     // public static int MIN = Integer.MIN_VALUE;
@@ -109,7 +102,6 @@ struct BitOperationAddMinusMultiplyDivide {
 
 #ifndef NO_MAIN
 int main() {
-    // 原 Java 是 LeetCode 题，没有 main。这里补一个最小驱动，
     // 方便单文件编译验证：读入 a b，输出 a / b（向零取整，溢出时取 INT_MAX）。
     int a, b;
     while (cin >> a >> b) {

@@ -1,11 +1,8 @@
 ﻿// ============================================================
 // 第 108 集【扩展】树状数组原理、扩展、代码详解  ·  Code05_TwoDimensionIntervalAddIntervalQuery2
 // 题目：P4514 上帝造题的七分钟（二维范围加、二维范围求和）
-//   同一题的第二版实现：原文件给的是被注释掉的 C++ 版本，逻辑和 java 版本完全一样。
 // 题目链接：https://www.luogu.com.cn/problem/P4514
-// 原文件  ：src/class108/Code05_TwoDimensionIntervalAddIntervalQuery2.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_TwoDimensionIntervalAddIntervalQuery2.cpp -o Code05_2
-// 说明    ：原 java 文件整篇是一段注释掉的 C++ 代码，下面先原样保留那段注释，
 //           再把同一份逻辑写成可编译的 struct（函数名、变量名与原版一致）。
 // ============================================================
 #include <bits/stdc++.h>
@@ -14,7 +11,6 @@ using namespace std;
 // ---- 以下为原文件注释内容，原样保留 ----
 // 二维数组上范围增加、范围查询，使用树状数组的模版(C++)
 // 测试链接 : https://www.luogu.com.cn/problem/P4514
-// 如下实现是C++的版本，C++版本和java版本逻辑完全一样
 // 提交如下代码，可以通过所有测试用例
 
 //#include <cstdio>
@@ -85,7 +81,6 @@ using namespace std;
 //}
 // ---- 原文件注释内容结束 ----
 
-// 保留原 Java 类名
 struct Code05_TwoDimensionIntervalAddIntervalQuery2 {
 
     static const int MAXN = 2050;

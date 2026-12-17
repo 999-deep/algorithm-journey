@@ -1,11 +1,9 @@
 ﻿// ============================================================
 // 第 194 集【挺难】圆方树（点双 + LCA / 树剖）  ·  Code06_EdgeQueries2
-// 题目：边的查询 · CF1763F（同一题的 C++ 版，原 java 里整段注释的版本）
 //   q 次询问：x 到 y 的简单路径上，有多少条边删了 x、y 仍连通。
 //   1 <= n、m、q <= 2e5
 // 题目链接：https://www.luogu.com.cn/problem/CF1763F
 //           https://codeforces.com/problemset/problem/1763/F
-// 原文件  ：src/class194/Code06_EdgeQueries2.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code06_EdgeQueries2.cpp -o Code06_EdgeQueries2
 // 说明    ：作者提供的 C++ 提交版，只有递归写法。
 // ============================================================

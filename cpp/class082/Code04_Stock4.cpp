@@ -3,7 +3,6 @@
 // 题目：买卖股票的最佳时机 IV
 //   最多完成 k 笔交易（不能同时持股），求最大利润。
 // 题目链接：https://leetcode.cn/problems/best-time-to-buy-and-sell-stock-iv/
-// 原文件  ：src/class082/Code04_Stock4.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_Stock4.cpp -o Code04
 // 说明    ：LeetCode 模式，提交时把 struct 名改成 Solution。
 //           保留原作者的 3 个版本 + free（= 股票问题 2）。
@@ -18,7 +17,6 @@ using namespace std;
 // 注意：你不能同时参与多笔交易，你必须在再次购买前出售掉之前的股票
 // 测试链接 : https://leetcode.cn/problems/best-time-to-buy-and-sell-stock-iv/
 
-// 保留原 Java 类名
 struct Code04_Stock4 {
 
     // 就是股票问题2

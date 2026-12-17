@@ -5,9 +5,7 @@
 //   同样形态的搜索二叉树可能对应很多插入序列，返回字典序最小的那个。
 //   1 <= n <= 10^5（输入是 1..n 的一个排列）
 // 题目链接：https://www.luogu.com.cn/problem/P1377
-// 原文件  ：src/class151/Code03_TreeOrder.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_TreeOrder.cpp -o Code03
-// 提交时把结构体名改成 Main（原 java 注释也是这么写的）
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
@@ -22,7 +20,6 @@ using namespace std;
 //       堆序是插入时刻、中序是值的大小顺序 —— 这棵树就是那棵搜索二叉树；
 //       它的先序（父先于子、且左子树全部比右子树小）就是字典序最小的插入序。
 
-// 保留原 Java 类名
 struct Code03_TreeOrder {
 
 	static const int MAXN = 100001;

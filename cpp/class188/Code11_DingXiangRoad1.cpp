@@ -6,7 +6,6 @@
 //   一次的最短路程。输出 n 个数值。
 //   1 <= n <= 2500，m <= n(n-1)/2
 // 题目链接：https://www.luogu.com.cn/problem/P6628
-// 原文件  ：src/class188/Code11_DingXiangRoad1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code11_DingXiangRoad1.cpp -o Code11_1
 // 说明    ：ACM 模式。标记边先算进 sum，再把奇点按坐标顺序两两配对补最短路，
 //           最后对「相邻点之间」的边跑 Kruskal 把所有连通块缝合起来（每条缝边算两遍）。
@@ -36,7 +35,6 @@ struct Code11_DingXiangRoad1 {
     inline static int b[MAXM];
 
     inline static bool fix[MAXN];
-    // java 的 TreeSet<Integer>，这里用有序 set，遍历即升序
     inline static set<int> nodeSet;
     inline static int nodeArr[MAXN];
     inline static int cnt;

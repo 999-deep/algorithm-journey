@@ -3,10 +3,8 @@
 // 题目：秃子酋长 · 洛谷 P8078
 //   arr 是 1..n 的一个排列（1~n 每个数正好出现 1 次），m 条查询 l r：
 //   arr[l..r] 里所有数排序后，相邻两数在原序列中下标的差的绝对值之和。
-//   1 <= n、m <= 5 * 10^5（本题卡常，java 版逻辑正确但无法 AC，
 //   作者原话：想通过用 C++ 实现，即本集 Code06_BaldChief2）
 // 题目链接：https://www.luogu.com.cn/problem/P8078
-// 原文件  ：src/class177/Code06_BaldChief1.java（java 版，带 FastReader）
 // 编译    ：g++ -std=c++17 -O2 -Wall Code06_BaldChief1.cpp -o Code06_BaldChief1
 // 说明    ：ACM 模式，提交时把类名改成 Main。
 //           有序双向链表 last/next 维护「值域上相邻」，只删回滚莫队；
@@ -15,7 +13,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 秃子酋长，java版
 // 给定一个长度为n的数组arr，一共有m条查询，格式如下
 // 查询 l r : 打印arr[l..r]范围上，如果所有数排序后，
 //            相邻的数在原序列中的位置的差的绝对值之和
@@ -23,7 +20,6 @@ using namespace std;
 // 1 <= n、m <= 5 * 10^5
 // 测试链接 : https://www.luogu.com.cn/problem/P8078
 
-// 保留原 Java 类名
 struct Code06_BaldChief1 {
 
     static const int MAXN = 500001;

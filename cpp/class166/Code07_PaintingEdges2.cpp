@@ -8,7 +8,6 @@
 // 1 <= n、m、q <= 5 * 10^5    1 <= k <= 50
 // 测试链接 : https://www.luogu.com.cn/problem/CF576E
 // 测试链接 : https://codeforces.com/problemset/problem/576/E
-// 如下实现是C++的版本，C++版本和java版本逻辑完全一样
 // 提交如下代码，可以通过所有测试用例
 
 #include <iostream>

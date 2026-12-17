@@ -4,9 +4,7 @@
 //   给定 n 个点（邻接矩阵形式给出任意两点边权）和一条长度为 m 的必经路径，
 //   求按顺序走完整条路径的最短总路程。
 // 题目链接：https://www.luogu.com.cn/problem/P2910
-// 原文件  ：src/class065/Code02_Floyd.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_Floyd.cpp -o Code02
-// 说明    ：ACM 模式，提交时把类名改成 Main（原 java 注释里也这么写）。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
@@ -17,7 +15,6 @@ using namespace std;
 // 这是输入输出处理效率很高的写法
 // 提交以下所有代码，把主类名改成Main，可以直接通过
 
-// 保留原 Java 类名
 struct Code02_Floyd {
 
     static const int MAXN = 101;
@@ -63,7 +60,6 @@ struct Code02_Floyd {
 
 #ifndef NO_MAIN
 int main() {
-    // 原 java 用 StreamTokenizer + while (nextToken != TT_EOF)，支持多组数据，
     // C++ 用关同步的 cin，while (cin >> n) 等价
     ios::sync_with_stdio(false);
     cin.tie(nullptr);

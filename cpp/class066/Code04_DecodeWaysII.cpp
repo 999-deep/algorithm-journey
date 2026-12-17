@@ -4,7 +4,6 @@
 //   在 91 题的基础上允许 '*'，'*' 可以当 '1'..'9' 任意一个数字（不含 0），
 //   求解码方法数，答案对 1000000007 取模。
 // 题目链接：https://leetcode.cn/problems/decode-ways-ii/
-// 原文件  ：src/class066/Code04_DecodeWaysII.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_DecodeWaysII.cpp -o Code04
 // 说明    ：LeetCode 模式，提交时把 struct 名改成 Solution。
 //           四个版本：无取模暴力尝试、记忆化搜索、严格位置依赖 dp、dp + 空间压缩。
@@ -30,7 +29,6 @@ using namespace std;
 // 由于答案数目可能非常大，答案对 1000000007 取模
 // 测试链接 : https://leetcode.cn/problems/decode-ways-ii/
 
-// 保留原 Java 类名（提交 LeetCode 时改名 Solution）
 struct Code04_DecodeWaysII {
 
     // 没有取模逻辑

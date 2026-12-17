@@ -7,14 +7,11 @@
 //   1 <= n <= 50，1 <= m <= 10^5，1 <= v[i] <= 10^5，1 <= c[i] <= 10^6，
 //   10^11 <= jobv <= 10^12。
 // 题目链接：https://www.luogu.com.cn/problem/P9140
-// 原文件  ：src/class143/Code05_Knapsack.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_Knapsack.cpp -o Code05
-// 提交时把结构体名改成 Main（原 java 注释也是这么写的）
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code05_Knapsack {
 
 	static const int MAXN = 100001;

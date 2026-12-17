@@ -4,14 +4,12 @@
 //   路径代价 = 路径上所有点编号的最大值（含起点终点）。
 //   每条查询 s t 求最小代价，不可达输出 -1。
 // 题目链接：https://www.luogu.com.cn/problem/AT_abc287_h
-// 原文件  ：src/class207/Code06_DirectedGraphAndQuery1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code06_DirectedGraphAndQuery1.cpp -o Code06_1
 // 说明    ：ACM 模式，提交时把类名改成 Main。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code06_DirectedGraphAndQuery1 {
 
     static const int MAXN = 2001;

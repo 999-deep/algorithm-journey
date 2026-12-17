@@ -422,7 +422,6 @@ static void testCode02() {
     using N = C::TreeNode;
 
     check(C::maxSumBST(nullptr) == 0, "Code02 empty");
-    // 单个负值节点：空树键值和为 0，比 -5 大，所以答案是 0（与原 Java 一致）
     check(C::maxSumBST(newNode<N>(-5)) == 0, "Code02 single negative");
 
     for (int it = 0; it < 400; it++) {

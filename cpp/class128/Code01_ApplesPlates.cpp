@@ -4,21 +4,17 @@
 //   有 m 个无差别的苹果、n 个无差别的盘子，允许有空盘，
 //   返回把 m 个苹果放进 n 个盘子的方案数（(1,3,1) 与 (1,1,3) 视为同一种）
 // 题目链接：https://www.nowcoder.com/practice/bfd8234bb5e84be0b493656e390bdebf
-// 原文件  ：src/class128/Code01_ApplesPlates.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_ApplesPlates.cpp -o Code01_ApplesPlates
-// 说明    ：ACM 模式；原 java 注释——提交时请把类名改成 "Main"
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code01_ApplesPlates {
 
     static const int MAXM = 11;
 
     static const int MAXN = 11;
 
-    // 原 java：public static int[][] dp = new int[MAXM][MAXN];
     inline static int dp[MAXM][MAXN];
 
     static int compute(int m, int n) {

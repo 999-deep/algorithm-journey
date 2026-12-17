@@ -4,7 +4,6 @@
 //   两个人轮流从 1~n 的整数池里取数（不放回），累计和先达到 m 的人获胜，
 //   问先手在双方都绝顶聪明时能否稳赢。
 // 题目链接：https://leetcode.cn/problems/can-i-win/
-// 原文件  ：src/class080/Code01_CanIWin.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_CanIWin.cpp -o Code01
 // 说明    ：LeetCode 模式，提交时把 struct 名改成 Solution。
 // ============================================================
@@ -20,7 +19,6 @@ using namespace std;
 // 假设两位玩家游戏时都绝顶聪明，可以全盘为自己打算
 // 测试链接 : https://leetcode.cn/problems/can-i-win/
 
-// 保留原 Java 类名
 struct Code01_CanIWin {
 
     static bool canIWin(int n, int m) {

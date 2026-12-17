@@ -4,7 +4,6 @@
 //   一共有 n 种货物，背包容量为 t，每种货物的价值 v[i]、重量 w[i]、数量 c[i] 都给出，
 //   返回选择货物不超过背包容量的情况下，能得到的最大价值。
 // 题目链接：https://www.luogu.com.cn/problem/P1776
-// 原文件  ：src/class075/Code02_BoundedKnapsackWithBinarySplitting.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_BoundedKnapsackWithBinarySplitting.cpp -o Code02
 // 说明    ：ACM 模式，提交洛谷时把 struct 名改成 Main。
 // ============================================================
@@ -21,7 +20,6 @@ using namespace std;
 // 这是输入输出处理效率很高的写法
 // 提交以下的code，提交时请把类名改成"Main"，可以直接通过
 
-// 保留原 Java 类名
 struct Code02_BoundedKnapsackWithBinarySplitting {
 
     static const int MAXN = 2001;
@@ -38,7 +36,6 @@ struct Code02_BoundedKnapsackWithBinarySplitting {
     // 时间复杂度O(t * (log(第1种商品的个数) + log(第2种商品的个数) + ... + log(第n种商品的个数)))
     // 对每一种商品的个数取log，所以时间复杂度虽然大于O(n * t)，但也不会大多少
     // 多重背包最常用的方式
-    // 备注：原 Java 的 MAXN 是 1001；P1776 中 n <= 100、个数可达 1e5，
     //       分组数最坏约 100 * 17 = 1700，1001 会越界，这里放大到 2001。
     static void run(istream& in, ostream& out) {
         while (in >> n) {

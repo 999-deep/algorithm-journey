@@ -1,11 +1,9 @@
 // ============================================================
 // 第 184 集 静态点分治-下 · Code01_Capital2
 // 题目：首都（同 Code01_Capital1，作者给的 C++ 版）
-//   原 java 文件里是一整段被注释掉的 C++ 代码，这里还原成可编译的 .cpp。
 //   逻辑与 Code01_Capital1 完全一样，差别只在 getSize / dfs / main 的写法。
 //   1 <= n、k <= 2 * 10^5
 // 题目链接：https://www.luogu.com.cn/problem/P7215
-// 原文件  ：src/class184/Code01_Capital2.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_Capital2.cpp -o Code01_Capital2
 // 说明    ：ACM 模式，提交时把结构体名改成 Main。
 // ============================================================

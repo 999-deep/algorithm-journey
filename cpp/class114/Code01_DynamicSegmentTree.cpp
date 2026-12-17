@@ -4,7 +4,6 @@
 //   n 个位置编号 1~n，初值全 0（n ≤ 10^9），共 m 次操作（m ≤ 10^3）：
 //   操作 1 l r v：区间每个数加 v；操作 2 l r：查询区间累加和。
 // 题目链接：https://www.luogu.com.cn/problem/P2781
-// 原文件  ：src/class114/Code01_DynamicSegmentTree.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_DynamicSegmentTree.cpp -o Code01
 // 说明    ：ACM 模式，提交洛谷时把 struct 名改成 Main。
 // ============================================================
@@ -23,7 +22,6 @@ using namespace std;
 // 这是输入输出处理效率很高的写法
 // 提交以下的code，提交时请把类名改成"Main"，可以直接通过
 
-// 保留原 Java 类名
 struct Code01_DynamicSegmentTree {
 
 	// 范围1 ~ 10^9，线段树高度差不多30
@@ -40,7 +38,6 @@ struct Code01_DynamicSegmentTree {
 
 	inline static long long sum[LIMIT];
 
-	// 原 Java 里这个数组叫 add（和 add 方法同名）。Java 允许字段与方法同名，
 	// C++ 同一个类里数据成员和成员函数不能重名，所以数组改名 addv，方法仍叫 add。
 	inline static long long addv[LIMIT];
 

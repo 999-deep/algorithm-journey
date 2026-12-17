@@ -5,13 +5,11 @@
 //   只要「获得的总优惠金额 >= 超过预算的总金额」，心理上就不吃亏，
 //   在心理不吃亏的前提下，求能获得的最大快乐值。
 // 题目链接：https://leetcode.cn/problems/tJau2o/
-// 原文件  ：src/class073/Code02_BuyGoodsHaveDiscount.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_BuyGoodsHaveDiscount.cpp -o Code02
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code02_BuyGoodsHaveDiscount {
 
     static const int MAXN = 501;
@@ -66,7 +64,6 @@ struct Code02_BuyGoodsHaveDiscount {
         // 但 x 会随"一定要买的商品"变大，超过 MAXX 就越界，
         // 这里按当前 x 动态开（语义与 Arrays.fill(dp, 0, x + 1, 0) 一致）
         vector<long long> dp(x + 1, 0);
-        // 【修正原版 bug】原 Java 写的是 for (int i = 1; i <= m; i++)，
         // 但 m 是"下一个空位"（真正可用的商品是 1 ~ m-1），i == m 那一格是未赋值/上一组数据残留的。
         // 首组数据时 cost[m] 和 val[m] 恰好都是 0，所以看不出问题；多组数据时会把上一组的值
         // 当成一件 cost 很小、价值很大的商品带进来，答案偏大。这里改成 i < m。
@@ -81,10 +78,8 @@ struct Code02_BuyGoodsHaveDiscount {
 
 #ifndef NO_MAIN
 int main() {
-    // 原 Java main 的输入输出逻辑：多组数据读到 EOF
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
-    // 原 Java main 直接访问类内静态成员；C++ 的 main 在类外，这里取引用保持写法一致
     int& n = Code02_BuyGoodsHaveDiscount::n;
     int& x = Code02_BuyGoodsHaveDiscount::x;
     while (cin >> n >> x) {

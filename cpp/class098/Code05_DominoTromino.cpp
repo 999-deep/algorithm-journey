@@ -4,7 +4,6 @@
 //   用 2*1 的多米诺和 L 形托米诺（都可旋转）平铺 2*n 的面板
 //   返回平铺方法数，对 1000000007 取模
 // 题目链接：https://leetcode.cn/problems/domino-and-tromino-tiling/
-// 原文件  ：src/class098/Code05_DominoTromino.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_DominoTromino.cpp -o Code05
 // 提交    ：提交 LeetCode 时把类名 Code05_DominoTromino 改成 Solution
 // ============================================================
@@ -16,7 +15,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名（LeetCode 提交时改成 Solution）
 struct Code05_DominoTromino {
 
     using Mat = vector<vector<int>>;
@@ -86,7 +84,6 @@ struct Code05_DominoTromino {
         for (int i = 0; i < n; i++) {
             for (int j = 0; j < m; j++) {
                 for (int c = 0; c < k; c++) {
-                    // 对应 Java 的 (int)(((long) a[i][c] * b[c][j] + ans[i][j]) % MOD)
                     ans[i][j] = (int) (((long long) a[i][c] * b[c][j] + ans[i][j]) % MOD);
                 }
             }
@@ -113,7 +110,6 @@ struct Code05_DominoTromino {
 
 #ifndef NO_MAIN
 int main() {
-    // 原 Java main 的演示：打表找规律
     for (int i = 1; i <= 9; i++) {
         cout << "铺满 2 * " << i << " 的区域方法数 : " << Code05_DominoTromino::f(i, 0) << "\n";
     }

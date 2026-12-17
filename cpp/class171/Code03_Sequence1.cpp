@@ -1,6 +1,4 @@
-﻿// 序列 —— Java 版直译（修正了树状数组的上界，见文件末尾说明）
-// Java 源：zuo-src/algorithm-journey-main/src/class171/Code03_Sequence1.java
-// 题目：长度 n 的数组，m 条修改 (x, v) 表示把 x 位置改成 v。你只能选「不执行」或「只执行一条」
+﻿// 题目：长度 n 的数组，m 条修改 (x, v) 表示把 x 位置改成 v。你只能选「不执行」或「只执行一条」
 //       修改，然后在数组里挑一组下标，要求不管做了什么选择，这些下标上的数都不下降。
 //       求这组下标的最大长度。1 <= 所有数字 <= 10^5
 // 测试链接：https://www.luogu.com.cn/problem/P4093
@@ -13,7 +11,6 @@
 using namespace std;
 
 const int MAXN = 100001;
-// 值域上界。原 Java 版用 n 当树状数组的下界，当 n 小于值域时会丢数据
 const int VM = 100000;
 
 struct Node {
@@ -113,7 +110,6 @@ int main() {
     return 0;
 }
 
-// 与 Java 版的唯一差异：树状数组的循环上界从 n 改成了值域上界 VM = 1e5。
 // 原版 more()/clear() 写的是 while (i <= n)，而 i 是 rv（值，最大 1e5）：
 // 只要某个位置的 rv 大于 n，这个 dp 就写不进树，答案会错。
 // 实测反例（不是官方样例，官方样例碰巧仍然输出 3）：

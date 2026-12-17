@@ -5,14 +5,11 @@
 //   x 的 n 次方 * y 的 m 次方这一项的系数，对 10007 取模。
 //   0 <= k <= 1000，0 <= a、b <= 10^6，n + m == k
 // 题目链接：https://www.luogu.com.cn/problem/P1313
-// 原文件  ：src/class144/Code02_CalculateCoefficients.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_CalculateCoefficients.cpp -o Code02
-// 提交时把结构体名改成 Main（原 java 注释也是这么写的）
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code02_CalculateCoefficients {
 
 	static const int MAXK = 1001;
@@ -42,7 +39,6 @@ struct Code02_CalculateCoefficients {
 
 	// 来自讲解099，生成阶乘表和逆元表
 	static void build() {
-		// 原 java 只写了 fac[1] = 1，fac[0] 保持数组默认值 0，
 		// 于是 k = 0 时 c(0,0) 算出来是 0，而 (ax+by)^0 = 1 的系数应该是 1。
 		// 原版这里有问题，这里补上 fac[0] = 1（0! = 1），原因见 md 的「C++ 移植要点」。
 		fac[0] = 1;

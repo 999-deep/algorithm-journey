@@ -3,7 +3,6 @@
 // 题目：幸运数字（洛谷 P3292，递归版）
 //   树上每个点有一个 <2^60 的数；q 次询问 a 到 b 路径上任选数字的最大异或和
 // 题目链接：https://www.luogu.com.cn/problem/P3292
-// 原文件  ：src/class137/Code03_LuckyNumber1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall -Wl,--stack,268435456 Code03_LuckyNumber1.cpp -o Code03
 // 注意    ：n 可达 2*10^4，dfs 递归深度最坏 20000 层，
 //           Windows 下必须给大栈：-Wl,--stack,268435456
@@ -12,7 +11,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 原 java 注释逐条保留：
 // 幸运数字(递归版)
 // 一共有n个点，编号1~n，由n-1条边连成一棵树，每个点上有数字
 // 一共有q条查询，每次返回a到b的路径上，可以随意选择数字，能得到的最大异或和
@@ -21,17 +19,12 @@ using namespace std;
 // 0 <= 点上的数字 <= 2^60
 // 测试链接 : https://www.luogu.com.cn/problem/P3292
 // 提交以下的code，提交时请把类名改成"Main"
-// C++这么写能通过，java会因为递归层数太多而爆栈
-// java能通过的写法参考本节课Code03_LuckyNumber2文件
 
-// 说明：原 java 的 Kattio 只是把 StringTokenizer 包一层，C++ 的 cin >> 按空白切分，
 // 功能完全等价（已关同步），因此不再移植 Kattio，读取逻辑一行没删。
 // 原注释（Kattio 类上方，保留备查）：
 // Kattio类IO效率很好，但还是不如StreamTokenizer
 // 只有StreamTokenizer无法正确处理时，才考虑使用这个类
-// 参考链接 : https://oi-wiki.org/lang/java-pro/
 
-// 保留原 Java 类名
 struct Code03_LuckyNumber1 {
 
     // 节点个数上限

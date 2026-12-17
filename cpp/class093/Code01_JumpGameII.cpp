@@ -5,7 +5,6 @@
 //   往右跳的最大距离，返回到达 n-1 下标的最少跳跃次数。
 //   测试用例保证一定能到达。
 // 题目链接：https://leetcode.cn/problems/jump-game-ii/
-// 原文件  ：src/class093/Code01_JumpGameII.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_JumpGameII.cpp -o Code01
 // ============================================================
 // 【提交格式】LeetCode 提交时把类名 Code01_JumpGameII 改成 Solution。
@@ -13,7 +12,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code01_JumpGameII {
 
     static int jump(vector<int>& arr) {

@@ -3,7 +3,6 @@
 // 题目：模式字符串（路径上字母拼起来恰好是 s 重复正数次，数合法点对数）
 //   多组数据，sum(n), sum(m) <= 10^6，使用 64 位无符号哈希
 // 题目链接：https://www.luogu.com.cn/problem/P4075
-// 原文件  ：src/class184/Code07_ModeString1.java（java 版，dfs/getSize 递归改迭代）
 // 编译    ：g++ -std=c++17 -O2 -Wall Code07_ModeString1.cpp -o Code07_ModeString1
 // 说明    ：ACM 模式，保留文件底部的 main 即可提交。
 // ============================================================
@@ -81,7 +80,6 @@ struct Code07_ModeString1 {
         head[u] = cntg;
     }
 
-    // 得到子树大小递归版，java会爆栈，C++可以通过
     static void getSize1(int u, int fa) {
         siz[u] = 1;
         for (int e = head[u]; e > 0; e = nxt[e]) {
@@ -142,7 +140,6 @@ struct Code07_ModeString1 {
         return u;
     }
 
-    // 收集信息 + 结算答案递归版，java会爆栈，C++可以通过
     static void dfs1(int u, int fa, int dep, std::uint64_t hashv) {
         deep[u] = dep;
         hashv = hashv * BASE + val[u] - 'A' + 1;

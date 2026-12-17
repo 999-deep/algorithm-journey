@@ -4,7 +4,6 @@
 //   求 a 的 b 次方，对 p 取模的结果
 //   输出一行 a^b mod p=s，其中 s 为运算结果
 // 题目链接：https://www.luogu.com.cn/problem/P1226
-// 原文件  ：src/class098/Code01_QuickPower.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_QuickPower.cpp -o Code01
 // 提交    ：把 struct 名改成 Main 即可直接交
 // ============================================================
@@ -17,10 +16,8 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code01_QuickPower {
 
-    // 原 Java 用 long 存 a、b、p；a、b 可到 2^31-1，p 满足 2 <= p < 2^31
     inline static long long a, b, p;
 
     static int power() {
@@ -39,7 +36,6 @@ struct Code01_QuickPower {
 
 #ifndef NO_MAIN
 int main() {
-    // 原 Java 用 BufferedReader + StreamTokenizer 读入
     // C++ 侧 cin 关闭同步后同样是高速读入
     ios::sync_with_stdio(false);
     cin.tie(nullptr);

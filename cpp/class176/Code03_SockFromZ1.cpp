@@ -1,17 +1,14 @@
-﻿// 小Z的袜子，java版
-// 给定一个长度为n的数组arr，一共有m条查询，格式如下
+﻿// 给定一个长度为n的数组arr，一共有m条查询，格式如下
 // 查询 l r : arr[l..r]范围上，随机选不同位置的两个数，打印数值相同的概率
 //            概率用分数的形式表达，并且约分到最简的形式
 // 1 <= n、m、arr[i] <= 5 * 10^4
 // 测试链接 : https://www.luogu.com.cn/problem/P1494
-// java实现的逻辑一定是正确的，但是本题卡常，无法通过所有测试用例
 // 想通过用C++实现，本节课Code03_SockFromZ2文件就是C++的实现
 // 两个版本的逻辑完全一样，C++版本可以通过所有测试
 //
 // C++ 移植说明：
 // 1）static 字段改 struct 内 inline static，Comparator 改静态函数
 // 2）FastReader 用 fread 手写，printf 输出 %lld/%lld
-// 3）sum 与 ans1/ans2 都是 long long，和原 Java 一致
 
 #include <cstdio>
 #include <algorithm>

@@ -4,13 +4,11 @@
 //   1. 基本类型、String 按值传递；对象、数组的引用按值传递（改不了引用本身，能改指向的内容）
 //   2. 单链表反转、双链表反转的指针重连过程
 // 题目链接：https://leetcode.cn/problems/reverse-linked-list/
-// 原文件  ：src/class009/ListReverse.java
 // 编译    ：g++ -std=c++17 -O2 -Wall ListReverse.cpp -o ListReverse
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名（Java 的 ListReverse 里嵌套了 Number / ListNode /
 // DoubleListNode / Solution，这里同样嵌套，保证调用路径一致）
 struct ListReverse {
 
@@ -19,7 +17,6 @@ struct ListReverse {
         a = 0;
     }
 
-    // 自定义类：Java 里叫 Number，这里同名嵌套
     struct Number {
         int val;
 

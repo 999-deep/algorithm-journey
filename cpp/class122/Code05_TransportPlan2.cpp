@@ -1,6 +1,5 @@
 ﻿// ============================================================
 // 第 122 集【扩展】树上问题专题5-树上差分  ·  Code05_TransportPlan2
-// 题目：运输计划（java迭代版）  P2680 [NOIP2015 提高组] 运输计划
 //   有n个节点，给定n-1条边使其连接成一棵树，每条边有正数边权
 //   给定很多运输计划，每个运输计划(a,b)表示从a去往b
 //   每个运输计划的代价就是沿途边权和，运输计划之间完全互不干扰
@@ -8,18 +7,15 @@
 //   你的目的是让所有运输计划代价的最大值尽量小
 //   返回所有运输计划代价的最大值最小能是多少
 // 题目链接：https://www.luogu.com.cn/problem/P2680
-// 原文件  ：src/class122/Code05_TransportPlan2.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_TransportPlan2.cpp -o Code05_TransportPlan2
 // 说明    ：提交洛谷时请把类名改成 "Main"
 //           有时候可以完全通过，有时候会有一个测试用例超时
-//           因为这道题根据C++的运行时间，制定通过标准，根本没考虑java的用户
 //           本节课Code05_TransportPlan3文件就是C++的实现
 //           两个版本的逻辑完全一样，C++版本可以通过所有测试
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code05_TransportPlan2 {
 
     inline static int MAXN = 300001;
@@ -162,7 +158,6 @@ struct Code05_TransportPlan2 {
         }
     }
 
-    // 注：原 java 里这个方法叫 f(int limit)，但 C++ 不允许成员变量和成员函数同名
     //     （本类有迭代状态变量 f），于是方法改名为 check，逻辑一字未改
     static bool check(int limit) {
         atLeast = maxCost - limit;

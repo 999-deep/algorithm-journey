@@ -6,7 +6,6 @@
 //   也就是保证从左到右每个数字尽量小。
 // 题目链接：https://www.nowcoder.com/practice/30fb9b3cab9742ecae9acda1c75bf927
 // 题目链接：https://www.luogu.com.cn/problem/T386911
-// 原文件  ：src/class086/Code03_LIS.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_LIS.cpp -o Code03
 // ============================================================
 // 提交以下的code，提交时请把类名改成"Main"，可以直接通过
@@ -51,7 +50,6 @@ struct Code03_LIS {
 
     // dp[i] : 必须以i位置的数字开头的情况下，最长递增子序列长度
     // 填好dp表 + 返回最长递增子序列长度
-    // 注意：原 Java 里 dp 既是数组又是方法名，C++ 不允许同名成员，
     // 所以填表方法改名为 dpTable()，数组 dp 保持原名。
     static int dpTable() {
         int len = 0;
@@ -89,7 +87,6 @@ struct Code03_LIS {
 int main() {
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
-    // 原 Java 用 StreamTokenizer，一边 nextToken 一边判 EOF，可以连续处理多组
     while (cin >> Code03_LIS::n) {
         for (int i = 0; i < Code03_LIS::n; i++) {
             cin >> Code03_LIS::nums[i];

@@ -7,14 +7,11 @@
 //                 球面恰好碰到一个摄像头（球内部的点不算），输出它的编号
 //   本题强制在线：所有参数都要先用 decode 解密（原题给出加密函数）。
 // 题目链接：https://www.luogu.com.cn/problem/P11716
-// 原文件  ：src/class206/Code02_CameraRelocationAndQueries1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_CameraRelocationAndQueries1.cpp -o Code02_1
-// 说明    ：ACM 模式，提交时把类名改成 Main（原 java 注释里也这么写）。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 摄像头的修改和查询，java 版翻译
 // 三维 K-D 树：节点存摄像头，子树维护三维包围盒，
 // 球面查询 = 找「到球心距离落在 [r-EPS, r+EPS] 平方区间」的点，
 // 用「包围盒最近距离 > high」「包围盒最远距离 < low」两个条件剪枝。
@@ -63,7 +60,6 @@ struct Code02_CameraRelocationAndQueries1 {
     inline static int arr[MAXN];
     inline static int treeSiz;
 
-    // 原 java 用 Math.random()，这里换成固定种子的 mt19937
     inline static mt19937 rng{206};
 
     static int init(double qx, double qy, double qz, int camera) {
@@ -322,7 +318,6 @@ struct Code02_CameraRelocationAndQueries1 {
         return (l - 1) / lastAns;
     }
 
-    // 原 java 的 FastReader 在这里用关同步的 cin 代替
     static void solve() {
         cin >> n >> m >> a >> b;
         lastAns = 0.1;
@@ -344,7 +339,6 @@ struct Code02_CameraRelocationAndQueries1 {
                 qx = decode(qx, -100, 100);
                 qy = decode(qy, -100, 100);
                 qz = decode(qz, -100, 100);
-                // java 的 Math.round(double) 就是 floor(x + 0.5)
                 camera = (int) floor(decode(qid, 1, n) + 0.5);
                 remove(cameraToKdt[camera]);
                 add(qx, qy, qz, camera);

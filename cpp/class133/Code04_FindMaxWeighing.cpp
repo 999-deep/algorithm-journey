@@ -5,7 +5,6 @@
 //   （每条是「若干物品编号 + 这些物品的总重量」），其中有且仅有一条是错的，
 //   删掉它之后能唯一确定方案；求最重物品编号，否则输出 illegal。
 // 题目链接：https://www.luogu.com.cn/problem/P5027
-// 原文件  ：src/class133/Code04_FindMaxWeighing.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_FindMaxWeighing.cpp -o Code04
 // 说明    ：这是用 double 判整数的版本，后期新增数据卡精度，能过的是 Code04_FindMaxWeighing2
 // ============================================================
@@ -62,7 +61,6 @@ struct Code04_FindMaxWeighing {
     // 如果计算结果是合法方案返回最重三角形的编号
     static int check() {
         gauss(n);
-        // 原版 Java 写的是 Double.MIN_VALUE（= 最小正数 4.9e-324，不是负的最大值），
         // C++ 对应写法是 numeric_limits<double>::min()，语义与原版一致
         double maxv = numeric_limits<double>::min();
         int maxt = 0;

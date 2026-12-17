@@ -6,13 +6,11 @@
 //   返回有效划分的个数，对 1000000007 取模。
 //   1 <= n <= 10^7，1 <= A[i] <= 10^7
 // 题目链接：本题无洛谷链接；有同学找到的测试链接见 Code04_SplitWays2
-// 原文件  ：src/class144/Code04_SplitWays1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_SplitWays1.cpp -o Code04_1
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code04_SplitWays1 {
 
 	// 暴力方法
@@ -98,7 +96,6 @@ struct Code04_SplitWays1 {
 
 #ifndef NO_MAIN
 int main() {
-	// 原 java 用 Math.random()，这里换成 mt19937，行为一致（[1, v] 的均匀随机）
 	mt19937 rng((unsigned) chrono::steady_clock::now().time_since_epoch().count());
 	cout << "功能测试开始" << "\n";
 	int N = 10;
@@ -130,7 +127,6 @@ int main() {
 	}
 	start = (long long) chrono::duration_cast<chrono::milliseconds>(
 			chrono::steady_clock::now().time_since_epoch()).count();
-	// 原 java 直接调 ways2(arr) 丢掉返回值；C++ -O2 会把这种没有副作用的调用整个优化掉，
 	// 计时就永远是 0，所以这里用一个 volatile 变量兜住返回值，保证真的跑了
 	volatile int sink1 = Code04_SplitWays1::ways2(arr);
 	(void) sink1;

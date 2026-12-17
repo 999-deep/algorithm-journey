@@ -3,10 +3,8 @@
 // 题目：岛屿数量（LeetCode 200）
 //   由 '1'（陆地）和 '0'（水）组成的二维网格，求四连通的岛屿个数。
 // 题目链接：https://leetcode.cn/problems/number-of-islands/
-// 原文件  ：src/class058/Code01_NumberOfIslands.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_NumberOfIslands.cpp -o Code01
 // 说明    ：LeetCode 模式，提交时把 struct 名改成 Solution。
-//           原 java 用 board[i][j] = 0（'\0'）当已访问标记，C++ 照抄；
 //           网格最大 300*300，dfs 递归深度最坏可达 9 万层，
 //           MinGW 默认栈只有 2MB，压测时需要 -Wl,--stack,67108864（见 tests.cpp）。
 // ============================================================
@@ -19,7 +17,6 @@ using namespace std;
 // 此外，你可以假设该网格的四条边均被水包围
 // 测试链接 : https://leetcode.cn/problems/number-of-islands/
 
-// 保留原 Java 类名（提交 LeetCode 时改名 Solution）
 struct Code01_NumberOfIslands {
 
 	// 洪水填充的做法
@@ -45,7 +42,6 @@ struct Code01_NumberOfIslands {
 			return;
 		}
 		// board[i][j] = '1'
-		// 原 java 写的是 board[i][j] = 0，即把字符置成 '\0' 作为「已感染」标记
 		board[i][j] = 0;
 		dfs(board, n, m, i - 1, j);
 		dfs(board, n, m, i + 1, j);

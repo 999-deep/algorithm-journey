@@ -4,7 +4,6 @@
 //   给出由 1~n 这些数字组成的两个排列，求它们的最长公共子序列长度
 //   n <= 10^5
 // 题目链接：https://www.luogu.com.cn/problem/P1439
-// 原文件  ：src/class087/Code03_PermutationLCS.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_PermutationLCS.cpp -o Code03
 // ============================================================
 // 【提交格式】洛谷 ACM 模式，提交时把类名 Code03_PermutationLCS 改成 Main 即可。
@@ -69,7 +68,6 @@ struct Code03_PermutationLCS {
 
 #ifndef NO_MAIN
 int main() {
-    // 原 Java 的输入输出处理：一直读到 EOF，多组数据
     // 这是输入输出处理效率很高的写法
     ios::sync_with_stdio(false);
     cin.tie(nullptr);

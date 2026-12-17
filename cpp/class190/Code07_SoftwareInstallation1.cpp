@@ -5,7 +5,6 @@
 //   不装依赖就不能装当前物品；循环依赖的一批物品要么一起装、要么都不装。
 //   求最大收益。0 <= n <= 100，0 <= m <= 500。
 // 题目链接：https://www.luogu.com.cn/problem/P2515
-// 原文件  ：src/class190/Code07_SoftwareInstallation1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code07_SoftwareInstallation1.cpp -o Code07
 // 说明    ：依赖关系是「每个点最多一条出边（指向依赖）」，
 //          先 tarjan 把循环依赖缩成一个物品，再连虚拟根 0 变成树，

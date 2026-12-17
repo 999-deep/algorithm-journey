@@ -9,10 +9,7 @@
 //   6，查询 x 的后继，不存在返回整数最大值
 //   所有操作的次数 <= 10^5，-10^7 <= x <= +10^7
 // 题目链接：https://www.luogu.com.cn/problem/P3369
-// 原文件  ：src/class153/Code01_Splay1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_Splay1.cpp -o Code01
-// 说明    ：C++ 直接提交，不需要像 Java 那样把类名改成 Main。
-//           原 Java 的 left / right / size / key 与 std 里的名字撞车，
 //           所以本文件不写 using namespace std;，一律显式 std::，
 //           数组名与方法名保持原样。
 // ============================================================
@@ -20,7 +17,6 @@
 #include <algorithm>
 #include <climits>
 
-// Splay树的实现，不用词频压缩，java版
 // 实现一种结构，支持如下操作，要求单次调用的时间复杂度O(log n)
 // 1，增加x，重复加入算多个词频
 // 2，删除x，如果有多个，只删掉一个
@@ -33,7 +29,6 @@
 // 测试链接 : https://www.luogu.com.cn/problem/P3369
 // 提交以下的code，提交时请把类名改成"Main"，可以通过所有测试用例
 
-// 保留原 Java 类名
 struct Code01_Splay1 {
 
 	static const int MAXN = 100001;
@@ -240,7 +235,6 @@ struct Code01_Splay1 {
 				head = j;
 			}
 			// （修正原版 bug：删除后树可能为空，head 变成 0，
-			//   原 Java 无条件执行 father[head] = 0，等于写脏哨兵节点 0；
 			//   C++ 参考版已加判空，这里同样判空）
 			if (head != 0) {
 				father[head] = 0;

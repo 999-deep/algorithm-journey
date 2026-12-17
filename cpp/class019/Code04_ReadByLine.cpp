@@ -3,16 +3,13 @@
 // 题目：按行读数据（A+B(7) 那类没有给定数据规模的题）
 //   每行若干个整数，求这一行的和并输出；一直读到文件结束。
 // 题目链接：https://www.nowcoder.com/exam/test/70070648/detail?pid=27976983
-// 原文件  ：src/class019/Code04_ReadByLine.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_ReadByLine.cpp -o Code04
 //
 // 说明：输入没有给定数据规模，只能按行读，再自己切分出数据来计算。
-//       提交时把类名改成 Main 即可（原 java 注释里也这么写）。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code04_ReadByLine {
 
     inline static string line;
@@ -38,7 +35,6 @@ struct Code04_ReadByLine {
         return sum;
     }
 
-    // 原 Java main 的输入输出逻辑
     static void solve() {
         while (getline(cin, line)) {
             cout << sumOfLine(line) << '\n';

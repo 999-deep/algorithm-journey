@@ -5,13 +5,11 @@
 //   枚举 n = 1..10000，算出递归展开过程中出现过的最大下标，
 //   也就是信息数组至少要开多大，并统计最大倍数。
 // 题目链接：无（课件配套的验证程序）
-// 原文件  ：src/class110/HowManySpace.java
 // 编译    ：g++ -std=c++17 -O2 -Wall HowManySpace.cpp -o HowManySpace
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct HowManySpace {
 
     // 范围l~r，信息存在独立数组的i位置
@@ -35,8 +33,6 @@ int main() {
     for (int i = 1; i <= n; i++) {
         int space = HowManySpace::maxi(1, i, 1);
         double times = (double)space / (double)i;
-        // 原 java 是字符串拼接 "范围[1~" + i + "]，需要空间" + space + "，倍数=" + times
-        // Java 的 double 会打印成 3.0 这种形式，C++ 默认只打印 3，不影响数值结论
         cout << "范围[1~" << i << "]，" << "需要空间" << space << "，倍数=" << times << "\n";
         if (times > t) {
             a = i;

@@ -5,9 +5,7 @@
 //   先打印强连通分量数量，再按 1..n 的顺序打印每个点所在的强连通分量，
 //   已经打印过就跳过；每个分量内的点按编号从小到大输出。
 // 题目链接：https://www.luogu.com.cn/problem/B3609
-// 原文件  ：src/class189/Code01_SCC1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_SCC1.cpp -o Code01_SCC1
-// 说明    ：ACM 模式，提交时把类名改成 Main（原 java 注释里也这么写）。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
@@ -17,7 +15,6 @@ using namespace std;
 // 1 <= m <= 10^5
 // 测试链接 : https://www.luogu.com.cn/problem/B3609
 
-// 保留原 Java 类名
 struct Code01_SCC1 {
 
     static const int MAXN = 10001;
@@ -168,7 +165,6 @@ struct Code01_SCC1 {
 
 #ifndef NO_MAIN
 int main() {
-    // 原 java 用 FastReader 手写读入，C++ 关同步的 cin 足够
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
     using C = Code01_SCC1;

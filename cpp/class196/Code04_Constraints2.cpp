@@ -1,10 +1,8 @@
 ﻿// ============================================================
 // 第 196 集【挺难】2-SAT 问题  ·  Code04_Constraints2
 // 题目：约束条件 · Codeforces 1697F / 洛谷 CF1697F
-//   同一道题的 C++ 版（原 java 文件里是注释掉的 C++，这里整理成合法 cpp）。
 //   构造非递减数组 arr，值域 [1, k]，满足三类约束；无解输出 -1。
 // 题目链接：https://codeforces.com/problemset/problem/1697/F
-// 原文件  ：src/class196/Code04_Constraints2.java（内容为注释掉的 C++）
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_Constraints2.cpp -o Code04_Constraints2
 // 说明    ：ACM 模式；节点数最多约 4.4*10^5，递归 tarjan 照原作者写法保留。
 // ============================================================

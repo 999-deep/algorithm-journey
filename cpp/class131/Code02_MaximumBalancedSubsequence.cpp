@@ -4,7 +4,6 @@
 //   若 i 在 j 左边且都被选进子序列，必须有 nums[j] - nums[i] >= j - i；
 //   任取两个下标都满足该条件的子序列叫平衡子序列。求所有平衡子序列的最大累加和。
 // 题目链接：https://leetcode.cn/problems/maximum-balanced-subsequence-sum/
-// 原文件  ：src/class131/Code02_MaximumBalancedSubsequence.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_MaximumBalancedSubsequence.cpp -o Code02
 // 提交 LeetCode 时把结构体名改成 Solution（方法名 maxBalancedSubsequenceSum 不变）
 // 数据范围：1 <= n <= 10^5，-10^9 <= nums[i] <= +10^9
@@ -12,7 +11,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code02_MaximumBalancedSubsequence {
 
 	// 平衡条件 nums[j] - nums[i] >= j - i 等价于 nums[j] - j >= nums[i] - i，
@@ -101,7 +99,6 @@ struct Code02_MaximumBalancedSubsequence {
 };
 
 #ifndef NO_MAIN
-// 原 Java 是 LeetCode 模式，没有 main；这里给一个手工读入的测试入口
 // 输入：n，然后 n 个 nums[i]
 int main() {
 	int n;

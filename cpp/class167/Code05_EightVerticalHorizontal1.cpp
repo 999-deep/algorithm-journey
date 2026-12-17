@@ -1,5 +1,4 @@
-﻿// 八纵八横，java版 -> C++17版（一版：手写 BitSet 类 + 手写 FastReader）
-// 一共有n个点，给定m条边，每条边的边权，用01字符串表达，初始时就保证图连通
+﻿// 一共有n个点，给定m条边，每条边的边权，用01字符串表达，初始时就保证图连通
 // 初始的m条边永不删除，接下来有q条操作，每种操作是如下三种类型中的一种
 // 操作 Add x y z  : 加入点x到点y的边，边权是z，z为01字符串，第k条添加操作，边的编号为k
 // 操作 Cancel k   : 删除编号为k的边
@@ -217,7 +216,6 @@ BitSet getEor(int i) {
 	return eorArr[i];
 }
 
-// 注意：java 里的方法名 union 在 C++ 中是关键字，改名为 unite
 void unite(int u, int v, const BitSet& w) {
 	int fu = find(u);
 	int fv = find(v);

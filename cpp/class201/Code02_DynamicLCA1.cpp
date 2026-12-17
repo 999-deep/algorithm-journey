@@ -7,14 +7,12 @@
 //     lca x y  : 查询 x 和 y 的最近公共祖先（保证同树）
 //   1 <= n、m <= 1e5
 // 题目链接：https://www.luogu.com.cn/problem/SP8791
-// 原文件  ：src/class201/Code02_DynamicLCA1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_DynamicLCA1.cpp -o Code02_DynamicLCA1
 // 说明    ：这一题只 link / cut 到父亲，不 makeroot，所以全场没有翻转标记，是 LCT 最瘦的一版。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code02_DynamicLCA1 {
 
     static const int MAXN = 100001;

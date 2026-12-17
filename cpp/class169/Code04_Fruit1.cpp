@@ -1,4 +1,3 @@
-// 接水果，java版
 // 一共有n个点，给定n-1条无向边，所有点连成一棵树
 // 一共有p个盘子，每个盘子格式 a b c : 盘子是点a到点b的路径，盘子权值为c
 // 一共有q个水果，每个水果格式 u v k : 水果是点u到点v的路径，k含义如下
@@ -10,9 +9,7 @@
 // 测试链接 : https://www.luogu.com.cn/problem/P3242
 //
 // C++ 移植说明：
-// 1）event 保留 Java 的 int[][8] 结构（每行 8 个属性），
 //    C++ 的 std::sort 不能整行比较 int[8]，所以改用 std::qsort + 比较器
-// 2）Java 版 main 调的是迭代版 dfs2（递归版在 Java 里会爆栈），本文件完全照抄这个选择，
 //    同时保留递归版 dfs1 作对照；链式前向星的 next 改名为 nxt
 // 3）清空动作（head、tree、cntg、cntd、cnte）集中在 init()，main / tests 显式调用
 
@@ -95,7 +92,6 @@ void addEdge(int u, int v) {
 	head[u] = cntg;
 }
 
-// 递归版，C++可以通过，java会爆栈
 void dfs1(int u, int fa) {
 	dep[u] = dep[fa] + 1;
 	ldfn[u] = ++cntd;

@@ -4,7 +4,6 @@
 //   给定 beginWord、endWord 和字典 wordList，每次只改一个字母，
 //   求所有从 beginWord 到 endWord 的最短转换序列。
 // 题目链接：https://leetcode.cn/problems/word-ladder-ii/
-// 原文件  ：src/class062/Code06_WordLadderII.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code06_WordLadderII.cpp -o Code06
 // 说明    ：LeetCode 模式，提交时把 struct 名改成 Solution。
 //           BFS 按层建反向图 + DFS 从 endWord 倒着收路径。
@@ -26,7 +25,6 @@ using namespace std;
 // 每个序列都应该以单词列表 [beginWord, s1, s2, ..., sk] 的形式返回
 // 测试链接 : https://leetcode.cn/problems/word-ladder-ii/
 
-// 保留原 Java 类名（提交 LeetCode 时改名 Solution）
 struct Code06_WordLadderII {
 
     // 单词表 ： list -> hashSet
@@ -69,7 +67,6 @@ struct Code06_WordLadderII {
         bool find = false;
         curLevel.insert(begin);
         while (!curLevel.empty()) {
-            // Java: dict.removeAll(curLevel)
             // 本层词从词表里删掉，保证每个词只被扩展一次、且只连向上一层
             for (const string& word : curLevel) {
                 dict.erase(word);
@@ -83,7 +80,6 @@ struct Code06_WordLadderII {
                     char old = w[i];
                     for (char ch = 'a'; ch <= 'z'; ch++) {
                         w[i] = ch;
-                        // Java 这里是 String.valueOf(w)，即当前这份字符数组的快照
                         string str = w;
                         if (dict.count(str) && str != word) {
                             if (str == end) {

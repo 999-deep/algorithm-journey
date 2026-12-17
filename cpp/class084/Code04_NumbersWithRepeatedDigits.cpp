@@ -3,17 +3,14 @@
 // 题目：至少有 1 位重复的数字个数（LeetCode 1012）
 //   给定正整数 n，返回在 [1, n] 范围内至少有 1 位重复数字的正整数个数。
 // 题目链接：https://leetcode.cn/problems/numbers-with-repeated-digits/
-// 原文件  ：src/class084/Code04_NumbersWithRepeatedDigits.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_NumbersWithRepeatedDigits.cpp -o Code04dup
 // 提交 LeetCode 时把结构体名 Code04_NumbersWithRepeatedDigits 改成 Solution。
 // 说明：numDupDigitsAtMostN = n - countSpecialNumbers(n)，
-//       而 countSpecialNumbers 与 Code04_CountSpecialIntegers 是同一份逻辑（原 Java 就是复制过来的），
 //       这里按原样保留，不在两个文件之间做复用。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code04_NumbersWithRepeatedDigits {
 
     static int numDupDigitsAtMostN(int n) {

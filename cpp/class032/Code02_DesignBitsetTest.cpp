@@ -4,7 +4,6 @@
 //   维护 n 个位，支持 fix(i) / unfix(i) / flip() 三个修改，
 //   以及 all() / one() / count() / toString() 四个查询。
 // 题目链接：https://leetcode-cn.com/problems/design-bitset/
-// 原文件  ：src/class032/Code02_DesignBitsetTest.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_DesignBitsetTest.cpp -o Code02
 // 说明    ：LeetCode 模式。提交时把内层 Bitset 提到顶层，类名就叫 Bitset
 //           （LeetCode 这题要求的类名就是 Bitset，不是 Solution）。
@@ -13,7 +12,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code02_DesignBitsetTest {
 
     // 位图的实现
@@ -28,15 +26,12 @@ struct Code02_DesignBitsetTest {
     // String toString() : 返回所有位的状态
     struct Bitset {
 
-        // 原 java：private int[] set
         vector<int> set;
-        // 原 java：private final int size
         const int size;
         int zeros;
         int ones;
         bool reverse;
 
-        // java 的 final 成员在 C++ 里是 const 成员，只能在初始化列表里赋值
         Bitset(int n) : size(n) {
             set.assign((n + 31) / 32, 0);
             zeros = n;
@@ -52,8 +47,6 @@ struct Code02_DesignBitsetTest {
                 // 位图所有位的状态，维持原始含义
                 // 0 : 不存在
                 // 1 : 存在
-                // 原 java 是 1 << bit；bit 可能取到 31，C++ 里 int 左移 31 位是
-                // 未定义行为，所以统一写成 (int)(1u << bit)，位模式与 java 一致。
                 if ((set[index] & (int)(1u << bit)) == 0) {
                     zeros--;
                     ones++;
@@ -114,7 +107,6 @@ struct Code02_DesignBitsetTest {
             for (int i = 0, k = 0, number, status; i < size; k++) {
                 number = set[k];
                 for (int j = 0; j < 32 && i < size; j++, i++) {
-                    // 原 java 是算术右移再 & 1，这里转 unsigned 做逻辑右移，
                     // 结果完全相同，避免对负数右移的实现定义行为。
                     status = ((unsigned)number >> j) & 1;
                     status ^= reverse ? 1 : 0;

@@ -2,7 +2,6 @@
 // 第 202 集【挺难】动态树LCT · Code03_TrigeminalTree2
 // 题目：三叉神经树 · 洛谷 P4332 [SHOI2014]
 // 题目链接：https://www.luogu.com.cn/problem/P4332
-// 原文件  ：src/class202/Code03_TrigeminalTree2.java
 //            （该文件里是作者注释掉的 C++ 版本，此处整理成合法 cpp）
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_TrigeminalTree2.cpp -o Code03b
 // 说明    ：与 Code03_TrigeminalTree1.cpp 逻辑完全一样，只是全局数组 + 自由函数

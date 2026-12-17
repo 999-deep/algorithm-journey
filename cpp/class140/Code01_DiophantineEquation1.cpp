@@ -5,14 +5,12 @@
 //   无整数解输出 -1；有整数解但无正整数解，输出 x、y 各自的最小正整数值；
 //   有正整数解，输出正整数解个数，以及 x 最小 / y 最小 / x 最大 / y 最大。
 // 题目链接：https://www.luogu.com.cn/problem/P5656
-// 原文件  ：src/class140/Code01_DiophantineEquation1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_DiophantineEquation1.cpp -o Code01
 // 提交时把结构体名改成 Main
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 原 java 注释逐条保留：
 // 二元一次不定方程模版
 // 给定a、b、c，求解方程ax + by = c
 // 如果方程无解打印-1
@@ -23,13 +21,10 @@ using namespace std;
 // 1 <= a、b、c <= 10^9
 // 测试链接 : https://www.luogu.com.cn/problem/P5656
 // 如下实现是正确的，但是洛谷平台对空间卡的很严，只有使用C++能全部通过
-// java的版本就是无法完全通过的，空间会超过限制，主要是IO空间占用大
 // 这是洛谷平台没有照顾各种语言的实现所导致的
 // 在真正笔试、比赛时，一定是兼顾各种语言的，该实现是一定正确的
 // C++版本就是Code01_DiophantineEquation2文件
-// C++版本和java版本逻辑完全一样，但只有C++版本可以通过所有测试用例
 
-// 保留原 Java 类名
 struct Code01_DiophantineEquation1 {
 
     // 扩展欧几里得算法
@@ -51,7 +46,6 @@ struct Code01_DiophantineEquation1 {
 
     inline static long long a, b, c, xd, yd, times;
 
-    // 把原 java main 里 for 循环的循环体抽成 solve，方便 tests.cpp 直接对拍。
     // 逻辑、顺序、变量名与原文完全一致，只是把 out.print 换成拼接字符串。
     static string solve(long long A, long long B, long long C) {
         a = A;
@@ -112,7 +106,6 @@ struct Code01_DiophantineEquation1 {
 
 #ifndef NO_MAIN
 int main() {
-    // 等价于原 java 的 StreamTokenizer 读入
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
 

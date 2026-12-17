@@ -3,7 +3,6 @@
 // 题目：3 的幂（Power of Three）
 //   给定一个整数 n，判断它是不是 3 的某次幂。
 // 题目链接：https://leetcode.cn/problems/power-of-three/
-// 原文件  ：src/class031/Code02_PowerOfThree.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_PowerOfThree.cpp -o Code02
 // 提交 LeetCode 时把类名改成 Solution
 // ============================================================

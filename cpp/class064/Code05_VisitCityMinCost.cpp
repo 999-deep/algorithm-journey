@@ -6,7 +6,6 @@
 //   初始电量为 0，每个城市都能充电，charge[i] 是每充 1 单位电花的时间。
 //   求从 start 到 end 的最少总时间。
 // 题目链接：https://leetcode.cn/problems/DFPeFJ/
-// 原文件  ：src/class064/Code05_VisitCityMinCost.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_VisitCityMinCost.cpp -o Code05
 // 说明    ：LeetCode 模式，提交时把 struct 名改成 Solution。
 //           这是"分层图"：把 (城市, 电量) 当成图上的一个点再做 Dijkstra。
@@ -24,10 +23,8 @@ using namespace std;
 // 请返回小明最少需要花费多少单位时间从起点城市 start 抵达终点城市 end
 // 测试链接 : https://leetcode.cn/problems/DFPeFJ/
 
-// 保留原 Java 类名（提交 LeetCode 时改名 Solution）
 struct Code05_VisitCityMinCost {
 
-    // 小根堆比较器：原 Java 是 (a, b) -> (a[2] - b[2])
     // 0 : 当前点
     // 1 : 来到当前点的电量
     // 2 : 花费时间

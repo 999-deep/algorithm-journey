@@ -10,14 +10,12 @@
 //   返回 从 beginWord 到 endWord 的 最短转换序列 中的 单词数目
 //   如果不存在这样的转换序列，返回 0 。
 // 题目链接：https://leetcode.cn/problems/word-ladder/
-// 原文件  ：src/class063/Code01_WordLadder.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_WordLadder.cpp -o Code01
 // 提交 LeetCode 时把结构体名 Code01_WordLadder 改成 Solution。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code01_WordLadder {
 
     // 双向广搜：从 begin 和 end 两头同时扩展，每次扩展数量少的一侧

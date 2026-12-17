@@ -4,16 +4,13 @@
 //   给定 n 个点、m 条边的无向图，不保证连通。
 //   先输出割点数量，再按编号从小到大输出所有割点。
 // 题目链接：https://www.luogu.com.cn/problem/P3388
-// 原文件  ：src/class193/Code01_CutVertex1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_CutVertex1.cpp -o Code01_1
 // 说明    ：ACM 模式，提交时把类名改成 Main。
-//           本文件对应原 java 版：main 里调用迭代版 tarjan2，
 //           递归版 tarjan1 也保留，方便对照两种写法。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code01_CutVertex1 {
 
     static const int MAXN = 20001;

@@ -4,7 +4,6 @@
 //   矛盾输出 -1；无法确定唯一解输出 0；
 //   唯一解依次输出 x1=.. x2=.. 保留两位小数。
 // 题目链接：https://www.luogu.com.cn/problem/P2455
-// 原文件  ：src/class133/Code02_GaussAdd.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_GaussAdd.cpp -o Code02
 // ============================================================
 #include <bits/stdc++.h>

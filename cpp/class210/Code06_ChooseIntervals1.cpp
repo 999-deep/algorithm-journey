@@ -5,14 +5,12 @@
 //       最多被 k 个选中区间覆盖（端点相接不算重叠），求所选区间长度之和最大值。
 // 题目链接：https://www.luogu.com.cn/problem/P3358
 // 数据：1 <= a <= 500 / 1 <= k <= 3 / 1 <= l[i] < r[i] <= 10^5
-// 原文件  ：src/class210/Code06_ChooseIntervals1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code06_ChooseIntervals1.cpp -o Code06
 // 说明    ：ACM 模式，原样提交即可。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名，写成同名 struct
 struct Code06_ChooseIntervals1 {
 
     static const int MAXN = 2001;
@@ -145,7 +143,6 @@ struct Code06_ChooseIntervals1 {
         return false;
     }
 
-    // java: Arrays.sort(sortv, 1, cntv + 1)，只排下标 1..cntv 这一段
     static void build(int intervals) {
         for (int i = 1; i <= intervals; i++) {
             sortv[++cntv] = l[i];

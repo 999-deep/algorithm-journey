@@ -1,12 +1,9 @@
 ﻿// ============================================================
 // 第 200 集【挺难】仙人掌图和相关题目  ·  Code03_CactusLongestRoute2
 // 题目：仙人掌最长路线 · 洛谷 P6335
-// 与 Code03_CactusLongestRoute1 同题同算法（原 java 两版逻辑完全一样），
-// 这一份是全局数组的函数式写法，就是原 java 注释里给出的 C++ 参考实现。
 // 关键：f[u] 是「回到 u」的最大边数，g[u] = f[u] + delta 是「停在下面」的，
 //       环上要枚举从哪一侧绕、最后从哪个点拐下去。
 // 题目链接：https://www.luogu.com.cn/problem/P6335
-// 原文件  ：src/class200/Code03_CactusLongestRoute2.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_CactusLongestRoute2.cpp -o Code03_2
 // 说明    ：ACM 模式，提交时把类名改成 Main。
 // ============================================================

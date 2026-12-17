@@ -3,14 +3,12 @@
 // 题目：计数质数 / 1~n 范围内的所有质数（埃氏筛、欧拉筛）
 //   给定整数 n，返回小于非负整数 n 的质数的数量。
 // 题目链接：https://leetcode.cn/problems/count-primes/
-// 原文件  ：src/class097/Code04_EhrlichAndEuler.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_EhrlichAndEuler.cpp -o Code04
 // 提交 LeetCode 时把结构体名 Code04_EhrlichAndEuler 改成 Solution。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code04_EhrlichAndEuler {
 
     static int countPrimes(int n) {
@@ -24,7 +22,6 @@ struct Code04_EhrlichAndEuler {
         // visit[i] = false，代表i是质数
         // 初始时认为0~n所有数都是质数
         vector<bool> visit(n + 1, false);
-        // 移植说明：原 java 写 i * i <= n（int 乘法，n 很大时会溢出），
         // C++ 里 int 溢出是 UB，这里用 long long 中转，判断结果与原意一致。
         for (int i = 2; (long long) i * i <= n; i++) {
             if (!visit[i]) {
@@ -58,7 +55,6 @@ struct Code04_EhrlichAndEuler {
                 prime[cnt++] = i;
             }
             for (int j = 0; j < cnt; j++) {
-                // 移植说明：原 java 的 i * prime[j] 是 int 乘法，i 大时会溢出；
                 // C++ 溢出是 UB，这里改成除法判断，等价且安全。
                 if (prime[j] > n / i) {
                     break;

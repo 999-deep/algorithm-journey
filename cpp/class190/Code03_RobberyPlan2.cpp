@@ -3,9 +3,6 @@
 // 题目：劫掠计划 · 洛谷 P3627 [APIO2009] 抢掠计划
 //   从 s 出发到任意酒吧城市结束，点权只算一次，求最大钱数。
 // 题目链接：https://www.luogu.com.cn/problem/P3627
-// 原文件  ：src/class190/Code03_RobberyPlan2.java
-// 说明    ：原 java 文件正文是整段注释掉的 C++ 代码（左老师的 C++ 版），
-//          这里还原成可编译文件，逻辑与 Java 版一致。
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_RobberyPlan2.cpp -o Code03b
 // 注意    ：这份是递归 tarjan。n 到 5*10^5，Windows 默认 1MB 栈上深链会爆栈
 //          （实测 n=10^5 长链在本地直接 STATUS_STACK_OVERFLOW），

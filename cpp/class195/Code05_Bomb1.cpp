@@ -5,7 +5,6 @@
 //   炸弹 i 炸了会引爆范围内所有炸弹，连锁传播。
 //   query(i) = i 引爆后总共炸掉多少个（含自己），求 sum i*query(i) mod 1e9+7。
 // 题目链接：https://www.luogu.com.cn/problem/P5025
-// 原文件  ：src/class195/Code05_Bomb1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_Bomb1.cpp -o Code05_1
 // 说明    ：线段树优化建图（这一题是「区间 -> 点」，所以树边是 子 -> 父），
 //           每个点 i 连向自己爆炸范围的整段区间。
@@ -13,12 +12,10 @@
 //           每个 SCC 记录它覆盖的最左/最右真实位置，缩点后按拓扑序递推，
 //           最后 query(i) = mostr[belong[i]] - mostl[belong[i]] + 1。
 //           【递归深度】tarjan1 是递归版，n 最大 5*10^5，链状图会爆栈，
-//           所以原 java 主函数里调的是迭代版 tarjan2，这里保留两版、同样调 tarjan2。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 读写工具类（照原 java 的 FastReader 转写）
 struct FastReader {
     static const int SZ = 1 << 16;
     char buffer[SZ];

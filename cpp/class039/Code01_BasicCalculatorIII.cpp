@@ -5,7 +5,6 @@
 //   除法向零截断，括号可以任意嵌套。
 // 题目链接：https://leetcode.cn/problems/basic-calculator-iii/
 //          https://www.nowcoder.com/practice/c215ba61c8b1443b996351df929dc4d4
-// 原文件  ：src/class039/Code01_BasicCalculatorIII.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_BasicCalculatorIII.cpp -o Code01
 // 说明    ：本题在力扣是会员题，牛客上有免费测试。
 //          牛客提交时把函数名 calculate 改成 solve；
@@ -14,10 +13,8 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code01_BasicCalculatorIII {
 
-    // 原 java：public static int where
     // 全局变量：上游函数靠它知道子过程算到哪了
     inline static int where = 0;
 
@@ -29,7 +26,6 @@ struct Code01_BasicCalculatorIII {
     // s[i....]开始计算，遇到字符串终止 或者 遇到)停止
     // 返回 : 自己负责的这一段，计算的结果
     // 返回之间，更新全局变量where，为了上游函数知道从哪继续！
-    // 原 java 传的是 char[]，C++ 这里传 const string&，下标语义完全一样
     static int f(const string& s, int i) {
         int cur = 0;
         vector<int> numbers;
@@ -66,7 +62,6 @@ struct Code01_BasicCalculatorIII {
             if (topOp == '*') {
                 numbers[n - 1] = topNumber * cur;
             } else {
-                // 原 java 是 int 除法，向零截断；C++ 的 int 除法规则一致
                 numbers[n - 1] = topNumber / cur;
             }
             ops[n - 1] = op;

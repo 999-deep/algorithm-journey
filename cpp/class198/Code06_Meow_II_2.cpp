@@ -2,8 +2,6 @@
 // 第 198 集【挺难】树状数组 / 主席树 / cdq 分治优化建图
 // 小题：Code06_Meow_II_2 —— 喵了个喵 II · 主席树优化建图 + 2-SAT
 // 链接    ：https://www.luogu.com.cn/problem/P9139
-// 原文件  ：src/class198/Code06_Meow_II_cpp_2.java
-//           （同目录 Code06_Meow_II_java_2.java 为同逻辑 Java 版）
 // 编译    ：g++ -std=c++17 -O2 -Wall Code06_Meow_II_2.cpp -o Code06_2.exe
 // 说明    ：ACM；第一行 v，第二行 4v 个数；可行输出 Yes + 一列 0/1，否则输出 No。
 // 要点    ：同 P9139，按右端点排序后逐段建可持久化线段树，区间连边 O(log n)。
@@ -17,7 +15,6 @@
 // 如果不能做到，打印"No"
 // 1 <= n <= 5 * 10^4
 // 测试链接 : https://www.luogu.com.cn/problem/P9139
-// 如下实现是C++的版本，C++版本和java版本逻辑完全一样
 // 提交如下代码，可以通过所有测试用例
 // --------------------------------------------------------------------------
 #include <bits/stdc++.h>
@@ -104,9 +101,7 @@ void addEdge(int u, int v) {
     }
 }
 
-// 迭代版 tarjan：和原 java 的 tarjan2 完全一致（就是讲解 118 的「递归改迭代」技巧）。
 // 递归版在本机 g++ 默认栈下，点数到 2e4 量级就会 STACK_OVERFLOW，
-// 而原 java 的 check() 调的本来就是 tarjan2，所以这里也调迭代版，递归版改名 tarjan1 留作对照。
 int u, status, e;
 int stacksize;
 int stacku[MAXT];

@@ -4,7 +4,6 @@
 //   n 个点的树，m 次询问 (a,b,c)，三个人各自走到树上同一点集合，
 //   求总花费金币最少的集合点编号与最少总花费（每条边 1 金币）。
 // 题目链接：https://www.luogu.com.cn/problem/P4281
-// 原文件  ：src/class119/Code01_EmergencyAssembly2.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_EmergencyAssembly2.cpp -o Code02
 // ============================================================
 #include <bits/stdc++.h>
@@ -19,10 +18,8 @@ using namespace std;
 // 1 <= n <= 5 * 10^5
 // 1 <= m <= 5 * 10^5
 // 测试链接 : https://www.luogu.com.cn/problem/P4281
-// 如下实现是C++的版本，C++版本和java版本逻辑完全一样
 // 提交如下代码，可以通过所有测试用例
 //
-// 说明：原 java 文件的正文就是下面这段被整体注释掉的 C++ 代码，
 // 这里按规范把它还原成可编译的 C++ 实现，逻辑一行未改：
 // 只把全局数组收进 struct 做静态成员，把 (long) 改成 (long long)，
 // 其余函数名、变量名、结构完全保持原样。

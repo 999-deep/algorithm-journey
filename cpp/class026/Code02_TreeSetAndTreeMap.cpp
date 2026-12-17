@@ -4,15 +4,12 @@
 //   演示 floorKey / ceilingKey / firstKey / lastKey、TreeSet 的排序去重，
 //   以及小根堆、用比较器定制大根堆。
 // 题目链接：无（PPT 配套演示代码，不是算法题）
-// 原文件  ：src/class026/Code02_TreeSetAndTreeMap.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_TreeSetAndTreeMap.cpp -o Code02
-// 说明    ：纯演示，输出与 Java 版逐行一致，tests.cpp 会核对整段输出，
 //          并对 floorKey/ceilingKey/堆序做随机对拍。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code02_TreeSetAndTreeMap {
 
     // TreeMap中，所有的key，<= key 且最近的key是什么；没有则返回 false
@@ -31,8 +28,6 @@ struct Code02_TreeSetAndTreeMap {
         return true;
     }
 
-    // 对应 Java 的 (a, b) -> b - a 比较器：
-    // Java 返回负数表示 o1 优先级更高；C++ 的 comp(a,b) 返回 true 表示 a 排在 b 后面，
     // 两者方向相反，所以把符号翻过来写成 a < b（即大根堆）
     struct DescComparator {
         bool operator()(int a, int b) const {
@@ -110,7 +105,6 @@ struct Code02_TreeSetAndTreeMap {
         }
     }
 
-    // 按 Java main 的打印顺序完整跑一遍
     static void demo(ostream& os) {
         treeMapDemo(os);
         os << "========" << '\n';

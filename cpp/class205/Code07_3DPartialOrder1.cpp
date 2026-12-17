@@ -5,9 +5,7 @@
 //   个数为 0 的有几个、为 1 的有几个 ……（从 0 到 n-1 各一行）
 //   1<=n<=10^5，1<=a、b、c<=k<=2*10^5
 // 题目链接：https://www.luogu.com.cn/problem/P3810
-// 原文件  ：src/class205/Code07_3DPartialOrder1.java（java 版，替罪羊式重建）
 // 编译    ：g++ -std=c++17 -O2 -Wall Code07_3DPartialOrder1.cpp -o Code07
-// 说明    ：本题卡空间/卡常数，java 实现过不去，思路以 C++ 版为准。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;

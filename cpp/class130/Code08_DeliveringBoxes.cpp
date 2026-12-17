@@ -8,14 +8,12 @@
 //   马车上相邻的箱子如果去往同一个码头，认为共享同一趟行程
 //   送完所有的货最终要回到仓库，返回至少需要几个行程
 // 题目链接：https://leetcode.cn/problems/delivering-boxes-from-storage-to-ports/
-// 原文件  ：src/class130/Code08_DeliveringBoxes.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code08_DeliveringBoxes.cpp -o Code08
 // 说明    ：LeetCode 模式，提交时把类名改成 Solution（函数名 boxDelivering 不变）
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code08_DeliveringBoxes {
 
     // 贪心分析 + 窗口优化，只用有限几个变量维护窗口信息，无需单调队列/单调栈

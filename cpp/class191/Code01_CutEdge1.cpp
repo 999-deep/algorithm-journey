@@ -4,10 +4,8 @@
 //   给定 n 个点、m 条边的无向图，可能有重边、自环、多个连通区，
 //   先输出割边总数，再按边编号从小到大输出所有割边。
 // 题目链接：https://www.luogu.com.cn/problem/U582665
-// 原文件  ：src/class191/Code01_CutEdge1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_CutEdge1.cpp -o Code01
 // 说明    ：ACM 模式，提交时把结构体名改成 Main。
-//           main 里跑的是迭代版 tarjan2（原 java 也注释掉了递归版），
 //           递归版 tarjan1 一并保留在结构体里，方便对照。
 // ============================================================
 #include <bits/stdc++.h>

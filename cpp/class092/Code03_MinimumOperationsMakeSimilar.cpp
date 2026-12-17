@@ -3,14 +3,12 @@
 // 题目：使数组相似的最少操作次数
 //   一次操作给一个元素 +2、另一个元素 -2，求把 nums 变成与 target 相似的最少次数。
 // 题目链接：https://leetcode.cn/problems/minimum-number-of-operations-to-make-arrays-similar/
-// 原文件  ：src/class092/Code03_MinimumOperationsMakeSimilar.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_MinimumOperationsMakeSimilar.cpp -o Code03
 // 提交 LeetCode 时把类名改成 Solution
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code03_MinimumOperationsMakeSimilar {
 
     static long long makeSimilar(vector<int>& nums, vector<int>& target) {

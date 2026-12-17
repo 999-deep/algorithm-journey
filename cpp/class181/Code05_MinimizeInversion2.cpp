@@ -3,7 +3,6 @@
 // 题目：最小化逆序对（线段树合并，边合并边统计跨树逆序对）· 洛谷 P3521 / POI2011 ROT
 //   2 <= n <= 2 * 10^5
 // 题目链接：https://www.luogu.com.cn/problem/P3521
-// 原文件  ：src/class181/Code05_MinimizeInversion2.java（作者 C++ 版，整段以注释形式保存）
 // 编译    ：g++ -std=c++17 -O2 -Wall "-Wl,--stack,268435456" Code05_MinimizeInversion2.cpp
 // 说明    ：与 1 号文件逻辑一致，no/yes 改成 merge 的局部变量（引用传参），
 //           输入用 cin，合并后直接返回 min。

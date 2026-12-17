@@ -572,7 +572,6 @@ static long long run04_2(int n, const vector<pair<int, int>>& E, const vector<in
     return ans;
 }
 
-// Code05 的 build() 只清 head（原 java 是单次运行），这里手动把 sum / dp 清零
 template <typename T>
 static void clear05(int n) {
     memset(T::sum + 1, 0, sizeof(int) * (size_t) T::MAXK * (size_t) n);

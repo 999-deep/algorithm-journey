@@ -5,23 +5,19 @@
 //   打印 str[l..r] 上有多少个子串，重排字符后能成为回文串（达标子串）。
 //   1 <= n、m <= 6 * 10^4
 // 题目链接：https://www.luogu.com.cn/problem/P3604
-// 原文件  ：src/class179/Code01_NiceDay1.java（java 版，带 FastReader）
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_NiceDay1.cpp -o Code01_NiceDay1
 // 说明    ：ACM 模式，提交时把类名改成 Main。
 //           cnt 是 1 << 26 的 26 位奇偶掩码表（约 256MB 静态数组）。
-//           java 版逻辑正确但卡常，过题用 Code01_NiceDay2 的 C++ 版。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 美好的每一天，java版
 // 给定一个长度为n的字符串str，其中都是小写字母
 // 如果一个子串重新排列字符之后能成为回文串，那么该子串叫做达标子串
 // 接下来有m条查询，格式为 l r : 打印str[l..r]范围上有多少达标子串
 // 1 <= n、m <= 6 * 10^4
 // 测试链接 : https://www.luogu.com.cn/problem/P3604
 
-// 保留原 Java 类名
 struct Code01_NiceDay1 {
 
     static const int MAXN = 60002;

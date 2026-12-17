@@ -4,7 +4,6 @@
 //   长度为 n 的数组 arr，每次可选一个区间 [l,r] 让区间内数字都 +1，最多 k 次；
 //   执行完后求最长不下降子序列的长度。
 // 题目链接：https://www.luogu.com.cn/problem/P3287
-// 原文件  ：src/class131/Code03_CornField.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_CornField.cpp -o Code03
 // 提交洛谷时把结构体名改成 Main，可以通过所有用例
 // 数据范围：1 <= n <= 10^4，1 <= arr[i] <= 5000，2 <= k <= 500
@@ -12,7 +11,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code03_CornField {
 
 	static const int MAXN = 10001;
@@ -64,7 +62,6 @@ struct Code03_CornField {
 };
 
 #ifndef NO_MAIN
-// 原 Java 的 main，输入输出格式完全保持一致
 int main() {
 	using S = Code03_CornField;
 	ios::sync_with_stdio(false);

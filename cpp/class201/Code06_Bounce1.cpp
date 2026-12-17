@@ -8,7 +8,6 @@
 //     2 x y : 把 x 的弹力改成 y
 //   1 <= n <= 2e5, 1 <= m <= 1e5
 // 题目链接：https://www.luogu.com.cn/problem/P3203
-// 原文件  ：src/class201/Code06_Bounce1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code06_Bounce1.cpp -o Code06_Bounce1
 // 说明    ：造一个虚拟点 n+1 表示「被弹飞」，路径上点数 - 1 就是跳的次数；
 //           up 维护的是辅助 splay 的节点个数 siz。
@@ -16,7 +15,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code06_Bounce1 {
 
     static const int MAXN = 200002;

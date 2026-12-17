@@ -5,14 +5,11 @@
 //   全部取反；希望所有点都变成 1，求最少操作次数。保证一定能做到，没有重边和自环。
 //   1 <= n <= 35，1 <= m <= 595。
 // 题目链接：https://www.luogu.com.cn/problem/P2962
-// 原文件  ：src/class134/Code02_MinimumOperations.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_MinimumOperations.cpp -o Code02
-// 提交时把结构体名改成 Main（原 java 注释也是这么写的）
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code02_MinimumOperations {
 
 	static const int MAXN = 37;
@@ -58,7 +55,6 @@ struct Code02_MinimumOperations {
 		}
 	}
 
-	// 原 Java 交换的是两个 int[] 行引用，这里交换整行内容，语义等价
 	static void swap(int a, int b) {
 		std::swap(mat[a], mat[b]);
 	}

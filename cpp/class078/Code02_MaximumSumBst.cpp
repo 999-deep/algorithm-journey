@@ -3,7 +3,6 @@
 // 题目：二叉搜索子树的最大键值和
 //   返回任意二叉搜索子树的最大键值和（空树算 0）。
 // 题目链接：https://leetcode.cn/problems/maximum-sum-bst-in-binary-tree/
-// 原文件  ：src/class078/Code02_MaximumSumBst.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_MaximumSumBst.cpp -o Code02
 // 说明    ：LeetCode 模式，提交时把 struct 名改成 Solution。
 // ============================================================
@@ -19,7 +18,6 @@ using namespace std;
 // 任意节点的左子树和右子树都是二叉搜索树
 // 测试链接 : https://leetcode.cn/problems/maximum-sum-bst-in-binary-tree/
 
-// 保留原 Java 类名
 struct Code02_MaximumSumBst {
 
     // 不要提交这个类

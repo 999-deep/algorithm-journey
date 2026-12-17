@@ -6,7 +6,6 @@
 //   如果黑点不足 2 个，输出「黑点数 - 1」。
 //   1 <= n <= 10^5，1 <= m <= 2*10^5。
 // 题目链接：https://www.luogu.com.cn/problem/P2056
-// 原文件  ：src/class185/Code07_HideSeek1.java（java 版）
 // 编译    ：g++ -std=c++17 -O2 -Wall Code07_HideSeek1.cpp -o Code07_HideSeek1
 // 说明    ：ACM 模式，提交时把类名改成 Main。
 //           重链剖分求 LCA 拿距离，点分树上用「可删堆」维护三级最大值：
@@ -116,7 +115,6 @@ struct Code07_HideSeek1 {
         head[u] = cntg;
     }
 
-    // 重链剖分收集信息递归版，java 会爆栈，C++ 不会
     static void dfs1(int u, int f) {
         fa[u] = f;
         dep[u] = dep[f] + 1;
@@ -138,7 +136,6 @@ struct Code07_HideSeek1 {
         }
     }
 
-    // 根据重儿子剖分的递归版，java 会爆栈，C++ 不会
     static void dfs2(int u, int t) {
         top_[u] = t;
         if (son[u] == 0) {

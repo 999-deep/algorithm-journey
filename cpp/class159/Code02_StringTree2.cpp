@@ -5,13 +5,10 @@
 // 1 <= n、m <= 10^5
 // 所有字符串长度不超过10，并且都由字符a~z组成
 // 测试链接 : https://www.luogu.com.cn/problem/P6088
-// 如下实现是C++的版本，C++版本和java版本逻辑完全一样
 // 提交如下代码，可以通过所有测试用例
 //
 // C++ 移植说明：
-// 1）原 Java 里这段 C++ 是被注释掉的，这里放开、补上 #include，逻辑一字未改
 // 2）dfs 是递归版。本机跑 n = 1e5 的深链要加 "-Wl,--stack,268435456"，
-//    否则会爆栈；这一点原 Java 注释里也写了（java 版因此改用迭代 dfs2）
 
 #include <iostream>
 #include <string>

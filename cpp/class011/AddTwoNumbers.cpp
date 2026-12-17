@@ -5,17 +5,14 @@
 //   求两数之和，并以同样的逆序链表形式返回。
 //   除数字 0 之外，两个数都不会以 0 开头。
 // 题目链接：https://leetcode.cn/problems/add-two-numbers/
-// 原文件  ：src/class011/AddTwoNumbers.java
 // 编译    ：g++ -std=c++17 -O2 -Wall AddTwoNumbers.cpp -o AddTwoNumbers
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名（Java 的 AddTwoNumbers 里嵌套了 ListNode / Solution，
 // 这里同样嵌套，保证调用路径一致）
 struct AddTwoNumbers {
 
-    // 不要提交这个类（Java 注释原话）
     struct ListNode {
         int val;
         ListNode* next;
@@ -35,7 +32,6 @@ struct AddTwoNumbers {
             ListNode* ans = nullptr;
             ListNode* cur = nullptr;
             int carry = 0;
-            // Java 的 for 头里声明了 sum / val，C++ 里同样放在 for 头里
             for (int sum, val; // 声明变量
                  h1 != nullptr || h2 != nullptr; // 终止条件
                  h1 = h1 == nullptr ? nullptr : h1->next, // 每一步h1的跳转
@@ -67,7 +63,6 @@ struct AddTwoNumbers {
 };
 
 #ifndef NO_MAIN
-// 本集原 java 是 LeetCode 模式、没有 main。这里的 main 只是为了让本文件
 // 能单独编译成 exe 做本地验证：按「n 位数字... m 位数字...」读逆序链表，输出和。
 // 提交时删掉即可。
 int main() {

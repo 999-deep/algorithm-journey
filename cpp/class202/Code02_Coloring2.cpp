@@ -2,7 +2,6 @@
 // 第 202 集【挺难】动态树LCT · Code02_Coloring2
 // 题目：染色 · 洛谷 P2486 [SDOI2011] 染色
 // 题目链接：https://www.luogu.com.cn/problem/P2486
-// 原文件  ：src/class202/Code02_Coloring2.java
 //            （该文件里是作者注释掉的 C++ 版本，此处整理成合法 cpp）
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_Coloring2.cpp -o Code02b
 // 说明    ：与 Code02_Coloring1.cpp 逻辑完全一样，只是全局数组 + 自由函数

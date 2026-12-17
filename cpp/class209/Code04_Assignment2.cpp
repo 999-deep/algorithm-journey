@@ -6,9 +6,7 @@
 //   c[i][j] 是第 i 人做第 j 件工作产生的效益。
 //   求最小总效益和最大总效益。
 // 题目链接：https://www.luogu.com.cn/problem/P4014
-// 原文件  ：src/class209/Code04_Assignment2.java
 //           该文件整个是注释掉的 C++ 实现，本文件取消注释、补头文件，
-//           逻辑与原 java 版 Code04_Assignment1 完全一致。
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_Assignment2.cpp -o Code04_Assignment2
 // ============================================================
 #include <bits/stdc++.h>

@@ -4,7 +4,6 @@
 //   给定长度为 n 的数组 arr，若 i < j 且 arr[i] > arr[j]，则 (i,j) 是一个逆序对，
 //   求 arr 中逆序对数量。1 <= n <= 5*10^5，1 <= arr[i] <= 10^9。
 // 题目链接：https://www.luogu.com.cn/problem/P1908
-// 原文件  ：src/class109/Code01_NumberOfReversePair1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_NumberOfReversePair1.cpp -o Code01
 // ============================================================
 #include <bits/stdc++.h>
@@ -44,7 +43,6 @@ public:
 			return 0;
 		}
 		int m = (l + r) / 2;
-		// 注意：Java 的 + 是严格从左到右求值，C++ 里 a + b + c 的求值顺序未指定，
 		// 而 merge 依赖左右两半都已排好序，所以必须拆成三条语句强制顺序。
 		// 原版有"把三次调用写在一个表达式里"的隐患，这里改成顺序执行，原因就是求值顺序。
 		long long left = f(l, m);

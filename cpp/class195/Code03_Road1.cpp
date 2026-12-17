@@ -5,16 +5,13 @@
 //   另有 k 次「免单」机会，每过一次边可以不付这条边的钱（每条边只用一次机会）。
 //   求 1 到 n 的最小花费，不通输出 "CreationAugust is a sb!"。
 // 题目链接：https://acm.hdu.edu.cn/showproblem.php?pid=5669
-// 原文件  ：src/class195/Code03_Road1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_Road1.cpp -o Code03_1
 // 说明    ：状态 = (节点, 已用免单次数)，dijkstra 时每条边走两种转移：
 //           正常付费 (v, time) 代价 +w；用掉一次机会 (v, time+1) 代价 +0。
-//           注意原 java 是「有 t 组数据」的多测，每组要 clear() 清图。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 读写工具类（照原 java 的 FastReader 转写）
 struct FastReader {
     static const int SZ = 1 << 16;
     char buffer[SZ];

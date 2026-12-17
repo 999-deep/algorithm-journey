@@ -6,13 +6,11 @@
 //   给定 m 件商品和总钱数 n，求不违反购买规则的最大收益。
 // 题目链接：https://www.luogu.com.cn/problem/P1064
 // 题目链接：https://www.nowcoder.com/practice/f9c6f980eeec43ef85be20755ddbeaf4
-// 原文件  ：src/class073/Code05_DependentKnapsack.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_DependentKnapsack.cpp -o Code05
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code05_DependentKnapsack {
 
     static const int MAXN = 33001;
@@ -120,10 +118,8 @@ struct Code05_DependentKnapsack {
 
 #ifndef NO_MAIN
 int main() {
-    // 原 Java main 的输入输出逻辑：多组数据读到 EOF
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
-    // 原 Java main 直接访问类内静态成员；C++ 的 main 在类外，这里取引用保持写法一致
     int& n = Code05_DependentKnapsack::n;
     int& m = Code05_DependentKnapsack::m;
     while (cin >> n >> m) {

@@ -8,15 +8,12 @@
 //   但是要求选择的点不能相邻
 //   返回旅行的价格总和最少能是多少
 // 题目链接：https://leetcode.cn/problems/minimize-the-total-price-of-the-trips/
-// 原文件  ：src/class122/Code03_MinimizePriceOfTrips2.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_MinimizePriceOfTrips2.cpp -o Code03_MinimizePriceOfTrips2
-// 说明    ：LeetCode 模式（原 java 没有 main）。提交 LeetCode 时把类名改成 Solution。
 //           和 Code03_MinimizePriceOfTrips1 只有求 lca 的手段不同：这里是 tarjan 离线
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code03_MinimizePriceOfTrips2 {
 
     // 题目给定点的编号从0号点开始，代码中调整成从1号点开始
@@ -165,5 +162,3 @@ struct Code03_MinimizePriceOfTrips2 {
         yes = y;
     }
 };
-
-// 原 java 没有 main（LeetCode 模式），这里不提供 main。

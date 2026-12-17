@@ -6,16 +6,13 @@
 //   把 arr[l..r] 的每个子序列的去重累加和都加起来，% p 后打印。
 //   1 <= n、m、arr[i] <= 10^5，1 <= p <= 10^9
 // 题目链接：https://www.luogu.com.cn/problem/P5072
-// 原文件  ：src/class179/Code06_NotForget1.java（java 版，带 FastReader）
 // 编译    ：g++ -std=c++17 -O2 -Wall Code06_NotForget1.cpp -o Code06_NotForget1
 // 说明    ：ACM 模式，提交时把类名改成 Main。
-//           java 版逻辑正确但卡常，过题用 Code06_NotForget2 的 C++ 版。
 //           双向链表串起「非空的次数桶」，光速幂算 2 的幂。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 盼君勿忘，java版
 // 一个序列中每种数字只保留一个，得到的累加和，叫做去重累加和
 // 给定一个长度为n的数组arr，接下来是m条查询，查询格式如下
 // 查询 l r p : arr[l..r]范围上，每个子序列的去重累加和，都累加起来 % p 的结果打印
@@ -23,7 +20,6 @@ using namespace std;
 // 1 <= p <= 10^9
 // 测试链接 : https://www.luogu.com.cn/problem/P5072
 
-// 保留原 Java 类名
 struct Code06_NotForget1 {
 
     static const int MAXN = 100001;

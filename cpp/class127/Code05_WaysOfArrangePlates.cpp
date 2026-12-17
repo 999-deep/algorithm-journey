@@ -4,7 +4,6 @@
 //   n 个盘子排成一排，每盘放 k 种菜之一，要求"最多连续两个盘子菜品一样"，
 //   求方案数对 1000000007 取模。四个版本：递归尝试、普通 DP、矩阵快速幂、暴力对数器。
 // 题目链接：（大厂笔试原题，本文件自带对数器 main）
-// 原文件  ：src/class127/Code05_WaysOfArrangePlates.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_WaysOfArrangePlates.cpp -o Code05
 // ============================================================
 #include <bits/stdc++.h>
@@ -18,7 +17,6 @@ using namespace std;
 // 1 <= k <= 1000
 // 来自真实大厂笔试，对数器验证
 
-// 保留原 Java 类名
 struct Code05_WaysOfArrangePlates {
 
     static const int MOD = 1000000007;
@@ -156,7 +154,6 @@ int main() {
 
     printf("性能测试开始\n");
     // 原版这里用 n = 505060123 跑 dp2，dp2 要开长度为 n 的 int 数组（约 2GB），
-    // Java 默认堆直接 OOM、C++ 也基本分配不出来；dp2 只是对照用，
     // 这里把它换成 1000000（同样能体现 O(n)），大 n 交给 O(log n) 的 dp3。
     int n = 505060123;
     int k = 303060123;

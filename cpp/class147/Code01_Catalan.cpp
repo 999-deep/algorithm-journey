@@ -5,13 +5,11 @@
 //   测试数据量很小，卡特兰数没有多大，不需要取模处理；
 //   但请假设 n 比较大时答案很大，对 1000000007 取模。
 // 题目链接：https://www.luogu.com.cn/problem/P1044
-// 原文件  ：src/class147/Code01_Catalan.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_Catalan.cpp -o Code01
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code01_Catalan {
 
     static const int MOD = 1000000007;

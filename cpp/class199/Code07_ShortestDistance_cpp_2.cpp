@@ -1,10 +1,8 @@
 ﻿// ============================================================
 // 第 199 集【必备】基环树 · Code07_ShortestDistance_cpp_2
 // 题目：最短距离（洛谷 P4949）
-//   原文件是作者给的 C++ 版（整段注释），逻辑与 java 版完全一致，
 //   这里原样放开、补齐头文件。
 // 题目链接：https://www.luogu.com.cn/problem/P4949
-// 原文件  ：src/class199/Code07_ShortestDistance_cpp_2.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code07_ShortestDistance_cpp_2.cpp -o Code07b
 // 说明    ：ACM 模式。
 //           好想的解法：每个环上点带着它的分树做树链剖分（dfn 1..n），

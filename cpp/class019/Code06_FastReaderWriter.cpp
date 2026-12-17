@@ -3,7 +3,6 @@
 // 题目：快读 FastReader / 快写 FastWriter（课上没讲）
 //   演示按字节读、自己解析整数，以及带缓冲的整数输出。
 // 题目链接：(无，本文件是输入输出工具演示)
-// 原文件  ：src/class019/Code06_FastReaderWriter.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code06_FastReaderWriter.cpp -o Code06
 //
 // 说明：原版 FastReader 包 InputStream、FastWriter 有 Writer/OutputStream/文件
@@ -12,10 +11,8 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code06_FastReaderWriter {
 
-    // 原 Java main 的逻辑
     static void solve() {
         FastReader reader(cin);
         FastWriter writer(cout);
@@ -33,7 +30,6 @@ struct Code06_FastReaderWriter {
     }
 
     // 快读
-    // 和 Java 版一样：一次读一块字节进缓冲区，readByte 从缓冲区里取；
     // 数字的解析不跳过空白以外的任何字符，只认 '0'~'9' 和 '-'。
     class FastReader {
         istream* is;

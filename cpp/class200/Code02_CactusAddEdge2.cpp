@@ -2,12 +2,10 @@
 // 第 200 集【挺难】仙人掌图和相关题目  ·  Code02_CactusAddEdge2
 // 题目：仙人掌加边方案数 · 洛谷 P3687
 // 与 Code02_CactusAddEdge1 同题同算法，这份是「递归 tarjan + 递归树形 dp」
-// 的全局数组写法（原 java 注释里给出的 C++ 参考实现）。
 // 思路：先 tarjan 把环边标出来、并判断是不是仙人掌（一个点最多当一个环的
 //       非环顶节点）；再把环边删掉，剩下的森林上做配对计数：
 //       dp[u] = f[方向数] * Π dp[儿子]。
 // 题目链接：https://www.luogu.com.cn/problem/P3687
-// 原文件  ：src/class200/Code02_CactusAddEdge2.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_CactusAddEdge2.cpp -o Code02_2
 // 说明    ：ACM 模式，提交时把类名改成 Main。
 //           递归深度 O(n)，n = 5*10^5 时会爆 C++ 默认栈；

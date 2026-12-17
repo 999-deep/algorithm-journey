@@ -6,10 +6,8 @@
 //   从 1 号点出发，可重复起点、可重复用装置，保证能到所有点，
 //   输出 1 号点分别到 2、3 ... n 号点的最短用时。
 // 题目链接：https://www.luogu.com.cn/problem/P5471
-// 原文件  ：src/class206/Code05_Jump2.java
 //           （原文件整份是注释掉的 C++ 版，这里恢复成可编译的 cpp）
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_Jump2.cpp -o Code05_2
-// 说明    ：ACM 模式，提交时把类名改成 Main（原 java 注释里也这么写）。
 //           和 Code05_Jump1 逻辑完全一样，建树改用 nth_element。
 // ============================================================
 #include <bits/stdc++.h>

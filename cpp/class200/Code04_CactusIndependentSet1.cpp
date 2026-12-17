@@ -5,7 +5,6 @@
 //   1 <= n <= 10^5，1 <= m <= 2*10^5。
 // 题目链接：https://www.luogu.com.cn/problem/P4410
 //           https://www.luogu.com.cn/problem/P10779
-// 原文件  ：src/class200/Code04_CactusIndependentSet1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_CactusIndependentSet1.cpp -o Code04_1
 // 说明    ：ACM 模式，提交时把类名改成 Main。
 //           本文件是迭代版 tarjan2；环上用「两条 DP 链」分别处理选 u / 不选 u。

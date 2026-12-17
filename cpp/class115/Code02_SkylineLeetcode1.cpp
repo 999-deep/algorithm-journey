@@ -3,7 +3,6 @@
 // 题目：天际线问题(Leetcode测试)
 //   给定大楼 [left, right, height]，返回轮廓的关键点 {x, height}。
 // 题目链接：https://leetcode.cn/problems/the-skyline-problem/
-// 原文件  ：src/class115/Code02_SkylineLeetcode1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_SkylineLeetcode1.cpp -o Code02
 // 说明    ：LeetCode 模式，提交时把结构体名改成 Solution。
 //           做法：离散化 + 扫描线 + 大根堆 + 延迟删除。
@@ -11,11 +10,9 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code02_SkylineLeetcode1 {
 
 	// 堆结构是现成结构
-	// 注意：原 Java 的 prepare 会原地把 arr 的左右边界改成排名值，
 	// 相当于修改了调用方的数组；C++ 这里按值传入 arr，避免污染调用方，结果不变。
 	static vector<vector<int>> getSkyline(vector<vector<int>> arr) {
 		int n = (int) arr.size();

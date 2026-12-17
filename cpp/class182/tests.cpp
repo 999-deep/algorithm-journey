@@ -2,7 +2,6 @@
 // 第 182 集 线段树的合并与分裂-下 · tests.cpp
 // 对拍思路：
 //   1) 每道题都把小数据暴力（枚举子集 / 枚举 2^(n-1) 种涂色 / 概率分布直接转移 /
-//      数组模拟可重集合 / 数组直接改值）当标准答案，和 java 版翻译（*1.cpp）、
 //      作者 C++ 版（*2.cpp）逐组比对；
 //   2) 再各跑一组大数据当压测，记录耗时（大数组用 -Wl,--stack,268435456）。
 // 本文件不用 cin/cout 接管，直接把各题 cpp 里的静态方法当函数调用
@@ -131,7 +130,7 @@ static void test01() {
         int want = brute01(n, a, fa);
         int got1 = run01<Code01_LeadersGroup1>(n, a, fa);
         int got2 = run01<Code01_LeadersGroup2>(n, a, fa);
-        report("P4577-java版", got1 == want, "n=" + to_string(n) + " want=" + to_string(want) + " got=" + to_string(got1));
+        report("P4577-版1", got1 == want, "n=" + to_string(n) + " want=" + to_string(want) + " got=" + to_string(got1));
         report("P4577-作者C++版", got2 == want, "n=" + to_string(n) + " want=" + to_string(want) + " got=" + to_string(got2));
     }
 }
@@ -261,7 +260,7 @@ static void test02() {
         long long want = brute02(n, fa, arr);
         long long got1 = run02<Code02_Minimax1, 0>(n, fa, arr);
         long long got2 = run02<Code02_Minimax2, 1>(n, fa, arr);
-        report("P5298-java版", got1 == want, "want=" + to_string(want) + " got=" + to_string(got1));
+        report("P5298-版1", got1 == want, "want=" + to_string(want) + " got=" + to_string(got1));
         report("P5298-作者C++版", got2 == want, "want=" + to_string(want) + " got=" + to_string(got2));
     }
 }
@@ -358,7 +357,7 @@ static void test03() {
         vector<int> dep1, dep2;
         long long got1 = run03<Code03_Fate1, 0>(n, fa, pairs, dep1);
         long long got2 = run03<Code03_Fate2, 1>(n, fa, pairs, dep2);
-        report("P6773-java版", got1 == want, "n=" + to_string(n) + " want=" + to_string(want) + " got=" + to_string(got1));
+        report("P6773-版1", got1 == want, "n=" + to_string(n) + " want=" + to_string(want) + " got=" + to_string(got1));
         report("P6773-作者C++版", got2 == want, "n=" + to_string(n) + " want=" + to_string(want) + " got=" + to_string(got2));
         report("P6773-两版dep一致", dep1 == dep2);
     }
@@ -538,7 +537,7 @@ static void test04() {
         vector<long long> want = brute04(n, init, ops);
         vector<long long> got1 = run04<Code04_SegmentTreeSplit1>(n, init, ops);
         vector<long long> got2 = run04<Code04_SegmentTreeSplit2>(n, init, ops);
-        report("P5494-java版", got1 == want);
+        report("P5494-版1", got1 == want);
         report("P5494-作者C++版", got2 == want);
     }
 }
@@ -600,7 +599,7 @@ static void test05() {
         vector<int> want = brute05(n, a, ops);
         vector<int> got1 = run05<Code05_MassChangeQueries1>(n, a, ops);
         vector<int> got2 = run05<Code05_MassChangeQueries2>(n, a, ops);
-        report("CF911G-java版", got1 == want);
+        report("CF911G-版1", got1 == want);
         report("CF911G-作者C++版", got2 == want);
     }
 }

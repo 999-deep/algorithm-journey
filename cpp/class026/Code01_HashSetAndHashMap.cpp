@@ -1,20 +1,15 @@
 ﻿// ============================================================
 // 第 026 集【必备】哈希表、有序表和比较器的用法  ·  Code01_HashSetAndHashMap
 // 题目：哈希表（HashSet / HashMap）用法演示
-//   对比 Java 的 == 与 equals，演示哈希表的增删改查，
 //   以及 key 是自定义对象（没重写 equals/hashCode）时的行为。
 // 题目链接：无（PPT 配套演示代码，不是算法题）
-// 原文件  ：src/class026/Code01_HashSetAndHashMap.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_HashSetAndHashMap.cpp -o Code01
-// 说明    ：纯演示，输出与 Java 版逐行一致，tests.cpp 会核对整段输出。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code01_HashSetAndHashMap {
 
-    // 原 Java 的内部类 Student，这里转成同名嵌套 struct
     struct Student {
         int age;
         string name;
@@ -25,13 +20,10 @@ struct Code01_HashSetAndHashMap {
         }
     };
 
-    // 对应 Java 里的 String str1 = new String("Hello") / str2 = new String("Hello")
     static void stringEqualDemo(ostream& os) {
         os << boolalpha;
         string str1 = "Hello";
         string str2 = "Hello";
-        // Java 的 == 比的是引用（内存地址），C++ 的 string == 比的是内容，
-        // 所以这里取地址来还原 Java 的 == 语义
         const string* ref1 = &str1;
         const string* ref2 = &str2;
         // false，因为不同的内存地址
@@ -65,7 +57,6 @@ struct Code01_HashSetAndHashMap {
         os << (map1.count("Hello") > 0) << '\n';
         os << (map1.count(str2) > 0) << '\n';
         os << map1.at(str2) << '\n';
-        // Java 的 get 取不到返回 null；C++ 的 operator[] 会顺手插入，
         // 所以这里必须用 find 来模拟 null 的语义
         os << (map1.find("你好") == map1.end()) << '\n';
         map1.erase("Hello");
@@ -97,7 +88,6 @@ struct Code01_HashSetAndHashMap {
         os << boolalpha;
         Student s1(17, "张三");
         Student s2(17, "张三");
-        // Java 的 Student 没重写 equals/hashCode，HashMap 按对象身份（地址）判等；
         // C++ 里用指向对象的指针当 key，语义完全一致
         unordered_map<const Student*, string> map3;
         map3[&s1] = "这是张三";
@@ -109,7 +99,6 @@ struct Code01_HashSetAndHashMap {
         os << map3.at(&s2) << '\n';
     }
 
-    // 按 Java main 的打印顺序完整跑一遍
     static void demo(ostream& os) {
         stringEqualDemo(os);
         hashSetDemo(os);

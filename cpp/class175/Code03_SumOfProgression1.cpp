@@ -1,5 +1,4 @@
-﻿// 等差数列求和，java版
-// 一共有t组测试，每组测试遵循同样的设定
+﻿// 一共有t组测试，每组测试遵循同样的设定
 // 给定一个长度为n的数组arr，接下来有q条查询，查询格式如下
 // 查询 s d k : arr[s]作为第1项、arr[s + 1d]作为第2项、arr[s + 2d]作为第3项...
 //             每项的值 * 项的编号，一共k项都累加起来，打印累加和
@@ -9,8 +8,6 @@
 // 测试链接 : https://codeforces.com/problemset/problem/1921/F
 //
 // C++ 移植说明：
-// 1）Java 的 FastReader 换成同语义的 fread 快读：逐字节读、跳过空白、支持负号
-// 2）Java 的 long[][] 换成 C++ 的 long long f[g][MAXN]，两张表合计约 640MB BSS
 // 3）Math.sqrt 换成 std::sqrt，显式转 double 再转 int，避免 -Wextra 警告
 // 4）算贡献时 arr 是 int、编号是 int，必须写成 1LL * arr[..] * i，别让 int 先乘
 
@@ -60,7 +57,6 @@ void prepare() {
 	}
 }
 
-// 快读，语义和 Java 的 FastReader 一致
 struct FastReader {
 	static const int BUFSIZE = 1 << 20;
 

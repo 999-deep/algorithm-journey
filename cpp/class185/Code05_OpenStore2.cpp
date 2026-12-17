@@ -5,7 +5,6 @@
 //       和 Code05_OpenStore1（struct 封装 + FastReader + 平行数组）对照着看。
 //       这版把「(年龄, 距离)」装进 Node 结构体，排序直接用 std::sort。
 // 题目链接：https://www.luogu.com.cn/problem/P3241
-// 原文件  ：src/class185/Code05_OpenStore2.java（原作者的 C++ 版）
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_OpenStore2.cpp -o Code05_OpenStore2
 //           深链数据加 "-Wl,--stack,268435456"。
 // ============================================================

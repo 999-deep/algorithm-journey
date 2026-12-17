@@ -6,14 +6,11 @@
 //   如果无法让 arr1 严格递增，返回 -1
 //   1 <= arr1.length, arr2.length <= 2000，0 <= arr1[i], arr2[i] <= 10^9
 // 题目链接：https://leetcode.cn/problems/make-array-strictly-increasing/
-// 原文件  ：src/class087/Code04_MakeArrayStrictlyIncreasing.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_MakeArrayStrictlyIncreasing.cpp -o Code04
 // ============================================================
 // 【提交格式】LeetCode 模式：提交时把类名 Code04_MakeArrayStrictlyIncreasing 改成 Solution。
 //   本文件为了能被 tests.cpp 和其它题一起 include，主类保留原名。
 // 【C++ 移植要点】
-//   Java 的 Arrays.sort / Arrays.fill 换成 std::sort / std::fill；
-//   Java 的 Integer.MIN_VALUE / MAX_VALUE 用 INT_MIN / INT_MAX 代替，比较逻辑不变。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;

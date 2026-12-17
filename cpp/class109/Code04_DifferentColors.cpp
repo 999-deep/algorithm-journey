@@ -4,7 +4,6 @@
 //   n 个位置，第 i 个位置颜色 arr[i]；m 条询问 [li, ri]，
 //   问区间内一共有多少种不同颜色。1 <= n、m、arr[i] <= 10^6。
 // 题目链接：https://www.luogu.com.cn/problem/P1972
-// 原文件  ：src/class109/Code04_DifferentColors.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_DifferentColors.cpp -o Code04
 // ============================================================
 #include <bits/stdc++.h>
@@ -27,16 +26,14 @@ public:
 
 	inline static int arr[MAXN];
 
-	// 原 Java 是 int[MAXN][3]，三列分别是 l、r、查询编号
 	inline static int query[MAXN][3];
 
 	inline static int ans[MAXN];
 
-	inline static int colorMap[MAXN];   // 原 Java 叫 map，避开 std::map
+	inline static int colorMap[MAXN];
 
 	inline static int tree[MAXN];
 
-	// 原 Java 对 query 二维数组整体排序，C++ 里 int[3] 不能直接作为
 	// std::sort 的元素（数组不可拷贝构造），所以改成排下标数组 order，
 	// 比较的仍然是 query[x][1]（右端点），逻辑一致。
 	inline static int order[MAXN];
@@ -93,7 +90,6 @@ public:
 		}
 	}
 
-	// 多组数据时把全局状态清干净（Java 版每次运行只跑一组，不需要）。
 	static void reset() {
 		fill(tree, tree + n + 1, 0);
 		fill(ans, ans + m + 1, 0);
@@ -104,7 +100,6 @@ public:
 
 #ifndef NO_MAIN
 int main() {
-	// Java 版自带 FastReader 按字节读，C++ 这里用关同步的 iostream 即可，
 	// 读 2*10^6 个 int 在 -O2 下远快于时限。
 	ios::sync_with_stdio(false);
 	cin.tie(nullptr);

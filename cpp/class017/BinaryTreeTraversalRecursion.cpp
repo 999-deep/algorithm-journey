@@ -3,14 +3,11 @@
 // 题目：递归序与二叉树先序 / 中序 / 后序遍历（递归版）
 //   递归序：每个节点在递归过程中都会被「经过」三次（进入时、左子树回来时、
 //   右子树回来时）。先序取第 1 次、中序取第 2 次、后序取第 3 次，就是三序遍历。
-// 题目链接：无（课堂演示代码，原 java 未给 OJ 链接）
-// 原文件  ：src/class017/BinaryTreeTraversalRecursion.java
 // 编译    ：g++ -std=c++17 -O2 -Wall BinaryTreeTraversalRecursion.cpp -o BinaryTreeTraversal
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct BinaryTreeTraversalRecursion {
 
     struct TreeNode {
@@ -18,7 +15,6 @@ struct BinaryTreeTraversalRecursion {
         TreeNode *left;
         TreeNode *right;
 
-        // 原 java 的字段默认是 null，C++ 的指针不会自动置空，必须在构造里显式给 nullptr
         TreeNode(int v) : val(v), left(nullptr), right(nullptr) {}
     };
 

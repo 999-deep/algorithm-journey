@@ -389,7 +389,6 @@ static long long runMomo1(const vector<int>& vals, long long l, long long r) {
 		}
 	}
 	if (!inited) {
-		// 原 java 里 x 一直是 0 的情形（全 0 输入），先清掉上一轮残留
 		M::x = 1;
 		M::prepare();
 		M::x = 0;
@@ -420,7 +419,7 @@ static long long runMomo3(const vector<int>& vals, long long l, long long r) {
 		}
 	}
 	if (M::size == 0) {
-		M::v[1] = 0; // compute 会读 v[1]，对应 java 的零初始化
+		M::v[1] = 0;
 	}
 	return M::compute();
 }

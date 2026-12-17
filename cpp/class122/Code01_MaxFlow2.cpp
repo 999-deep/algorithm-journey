@@ -5,7 +5,6 @@
 //   给定很多操作，每个操作(a,b)表示从a到b路径上所有点的点权增加1
 //   所有操作完成后，返回树上的最大点权
 // 题目链接：https://www.luogu.com.cn/problem/P3128
-// 原文件  ：src/class122/Code01_MaxFlow2.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_MaxFlow2.cpp -o Code01_MaxFlow2
 // 说明    ：提交洛谷时请把类名改成 "Main"，可以通过所有用例
 //           和 Code01_MaxFlow1 逻辑完全相同，只把两个 dfs 改成迭代版
@@ -13,7 +12,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code01_MaxFlow2 {
 
     inline static int MAXN = 50001;

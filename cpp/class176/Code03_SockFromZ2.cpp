@@ -4,10 +4,8 @@
 //            概率用分数的形式表达，并且约分到最简的形式
 // 1 <= n、m、arr[i] <= 5 * 10^4
 // 测试链接 : https://www.luogu.com.cn/problem/P1494
-// 如下实现是C++的版本，C++版本和java版本逻辑完全一样
 // 提交如下代码，可以通过所有测试用例
 //
-// 移植说明：原 Java 文件里这段 C++ 是整段注释，本次取消注释并补成可编译文件，
 //          去万能头与 using namespace std，包进 struct，逻辑逐行不变
 
 #include <iostream>

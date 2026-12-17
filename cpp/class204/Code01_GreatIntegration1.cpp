@@ -5,7 +5,6 @@
 //     A x y : 在 x、y 之间连一条边（保证此前 x、y 不连通）
 //     Q x y : 打印 x、y 之间这条边的负载 = 两侧连通块大小之积
 // 题目链接：https://www.luogu.com.cn/problem/P4219
-// 原文件  ：src/class204/Code01_GreatIntegration1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_GreatIntegration1.cpp -o Code01
 // 说明    ：ACM 模式，提交时把结构体名改成 Main。
 // ============================================================
@@ -19,7 +18,6 @@ using namespace std;
 // 边负载定义为，这条边两侧端点各自连通区大小的乘积
 // 1 <= n、q <= 10^5
 // 测试链接 : https://www.luogu.com.cn/problem/P4219
-// 保留原 Java 类名（C++ 用同名 struct）
 
 struct Code01_GreatIntegration1 {
 
@@ -53,7 +51,6 @@ struct Code01_GreatIntegration1 {
         return ls[fa[x]] == x ? 0 : 1;
     }
 
-    // 原 java 里的 reverse，C++ 侧保留同名（结构体内不会和 std::reverse 打架）
     static void reverse(int x) {
         if (x != 0) {
             int tmp = ls[x];

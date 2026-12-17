@@ -7,14 +7,11 @@
 //     - x y a b 删除边 (x,y)，加入边 (a,b)，操作后仍是树
 //     / x y     查询路径 x~y 上点权和，对 51061 取模
 // 题目链接：https://www.luogu.com.cn/problem/P1501
-// 原文件  ：src/class202/Code01_DynamicAddMul1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_DynamicAddMul1.cpp -o Code01
-// 说明    ：ACM 模式，提交时把类名改成 Main。本文件由 java 版逐行转写。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code01_DynamicAddMul1 {
 
     static constexpr int MAXN = 100001;
@@ -189,7 +186,6 @@ struct Code01_DynamicAddMul1 {
 
 #ifndef NO_MAIN
 int main() {
-    // 原 java 用手写 FastReader，这里换成关同步的 cin
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
     using C = Code01_DynamicAddMul1;

@@ -335,7 +335,6 @@ static std::vector<Case> genFruit(std::mt19937& rng, int cnt) {
 			pa[i] = (int) (rng() % (unsigned) n) + 1;
 			pb[i] = (int) (rng() % (unsigned) n) + 1;
 			// 原题盘子端点不同；端点相同时「路径恰好是一个点」不会退化成 dfn 平面上的矩形，
-			// 整体二分的标准做法（含 java 原版）不覆盖这种输入，这里对齐数据范围不生成
 			while (pb[i] == pa[i] && n > 1) {
 				pb[i] = (int) (rng() % (unsigned) n) + 1;
 			}

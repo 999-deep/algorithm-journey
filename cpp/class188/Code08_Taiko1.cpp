@@ -6,7 +6,6 @@
 //   例：n=3 时长度 8，方案 00010111（000,001,010,101,011,111,110,100 各一次）。
 //   1 <= n <= 11；代码按 k 进制推广实现（本题 k = 2）。
 // 题目链接：https://www.luogu.com.cn/problem/P10950
-// 原文件  ：src/class188/Code08_Taiko1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code08_Taiko1.cpp -o Code08_1
 // 说明    ：ACM 模式，提交时把结构体名改成 Main。
 //           本质是 de Bruijn 序列，点 = n-1 位状态，边 = 追加一位，跑欧拉回路。

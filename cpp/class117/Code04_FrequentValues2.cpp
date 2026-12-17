@@ -5,9 +5,7 @@
 //   每次问 arr[l..r] 上出现次数最多的数出现了几次；n = 0 结束。
 // 题目查看：https://www.luogu.com.cn/problem/UVA11235
 // 题目提交：https://vjudge.net/problem/UVA-11235
-// 原文件  ：src/class117/Code04_FrequentValues2.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_FrequentValues2.cpp -o Code04_2
-// 提交    ：把结构体名改成 Main 即可（原 java 注释也是这么说的）
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;

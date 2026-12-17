@@ -7,7 +7,6 @@
 //   有解输出：车数，然后每行「边数 依次经过的点」；无解输出 NIE。
 //   1 <= n <= 10^5，1 <= m <= 10^6
 // 题目链接：https://www.luogu.com.cn/problem/P3520
-// 原文件  ：src/class188/Code09_GarbageTruck1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code09_GarbageTruck1.cpp -o Code09_1
 // 说明    ：ACM 模式。只有 s != t 的边才需要走（走偶数次等于没走，所以只走一次）。
 //           popCircle 负责把欧拉路径上形成的环切出来。

@@ -4,14 +4,12 @@
 //   周长 l 的环，A 从 x1 出发每秒跳 m，B 从 x2 出发每秒跳 n，同向顺时针。
 //   求两只青蛙第一次在同一位置的时间；永远遇不到输出 "Impossible"。
 // 题目链接：https://www.luogu.com.cn/problem/P1516
-// 原文件  ：src/class140/Code02_FrogsMeeting.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_FrogsMeeting.cpp -o Code02
 // 提交时把结构体名改成 Main
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 原 java 注释逐条保留：
 // 青蛙的约会
 // 有一个周长为l的环，从环的0位置开始，规定只能沿着顺时针方向不停转圈
 // 青蛙A在环的x1位置，每秒跳m个单位，青蛙B在x2位置，每秒跳n个单位
@@ -24,7 +22,6 @@ using namespace std;
 // 测试链接 : https://www.luogu.com.cn/problem/P1516
 // 提交以下的code，提交时请把类名改成"Main"，可以通过所有测试用例
 
-// 保留原 Java 类名
 struct Code02_FrogsMeeting {
 
     // 扩展欧几里得算法
@@ -81,7 +78,6 @@ struct Code02_FrogsMeeting {
 
 #ifndef NO_MAIN
 int main() {
-    // 等价于原 java 的 StreamTokenizer 读入
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
 

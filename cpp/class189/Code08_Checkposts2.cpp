@@ -1,10 +1,8 @@
 ﻿// ============================================================
 // 第 189 集 强连通分量（Tarjan） ·  Code08_Checkposts2
 // 题目：检查站（作者提供的 C++ 版本） · 洛谷 CF427C
-//   原 java 文件里是一整段被注释掉的 C++ 代码，这里还原成可编译的 .cpp。
 // 题目链接：https://www.luogu.com.cn/problem/CF427C
 //          https://codeforces.com/problemset/problem/427/C
-// 原文件  ：src/class189/Code08_Checkposts2.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code08_Checkposts2.cpp -o Code08_Checkposts2
 // 说明    ：ACM 模式，提交时把类名改成 Main。
 // ============================================================

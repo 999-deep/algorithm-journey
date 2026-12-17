@@ -5,13 +5,11 @@
 //   1 的数量 >= 0 的数量，返回排列方法数，对 20100403 取模。
 //   1 <= m <= n <= 10^6
 // 题目链接：https://www.luogu.com.cn/problem/P1641
-// 原文件  ：src/class147/Code06_GenerateString.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code06_GenerateString.cpp -o Code06
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code06_GenerateString {
 
     static const int MOD = 20100403;

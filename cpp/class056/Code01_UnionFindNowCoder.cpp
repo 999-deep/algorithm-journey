@@ -3,7 +3,6 @@
 // 题目：并查集模版（牛客）
 //   维护 1..n 的集合：op=1 查询 x、y 是否同集合（Yes/No），op=2 合并 x、y 所在集合。
 // 题目链接：https://www.nowcoder.com/practice/e7ed657974934a30b2010046536a5372
-// 原文件  ：src/class056/Code01_UnionFindNowCoder.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_UnionFindNowCoder.cpp -o Code01
 // 说明    ：ACM 模式，提交时把类名改成 Main。
 //           union 是 C++ 关键字，方法名改为 union_，其余名字一律保留。
@@ -17,7 +16,6 @@ using namespace std;
 // 这是输入输出处理效率很高的写法
 // 提交以下的code，提交时请把类名改成"Main"，可以直接通过
 
-// 保留原 Java 类名
 struct Code01_UnionFindNowCoder {
 
     static const int MAXN = 1000001;
@@ -25,7 +23,6 @@ struct Code01_UnionFindNowCoder {
     inline static int father[MAXN];
 
     // 原变量名就叫 size：它只在类作用域里，不会被 std::size 抢走；
-    // find 里另有一个同名局部变量 int size，同样按原样保留（Java 也是这么遮蔽的）
     inline static int size[MAXN];
 
     inline static int stack[MAXN];
@@ -79,11 +76,9 @@ struct Code01_UnionFindNowCoder {
 
 #ifndef NO_MAIN
 int main() {
-    // 原 java 用 StreamTokenizer，这里用关同步的 cin，等价且够快
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
     using C = Code01_UnionFindNowCoder;
-    // 原 java 用 while (in.nextToken() != TT_EOF) 支持多组数据，这里对应 while (cin >> n)
     while (cin >> C::n) {
         C::build();
         int m;

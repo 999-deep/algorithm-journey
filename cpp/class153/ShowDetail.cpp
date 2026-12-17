@@ -3,9 +3,7 @@
 // 题目：提根操作的代码 + 长链高度变化的实验（无 OJ，本地演示程序）
 //   分别生成一字型长链和之字型长链，每一种都让最下方节点 splay 到根，
 //   打印 splay 前后整棵树的高度，观察 Splay 把它们压平了多少
-// 原文件  ：src/class153/ShowDetail.java
 // 编译    ：g++ -std=c++17 -O2 -Wall ShowDetail.cpp -o ShowDetail
-// 说明    ：原 java 没有测试链接（课上演示用），main 里打印的就是实验结论。
 //           left / right / size 与 std 撞名，本文件不写 using namespace std;。
 // ============================================================
 #include <iostream>
@@ -16,7 +14,6 @@
 // 每一种长链都让最下方节点提根上去
 // 然后看看长链的高度变化
 
-// 保留原 Java 类名
 struct ShowDetail {
 
 	static const int MAXN = 100001;

@@ -5,14 +5,11 @@
 //   删除之后s1剩下的字符重新拼接在一起，再删除最左出现的那个
 //   如此周而复始，返回最终剩下的字符串
 // 题目链接：https://www.luogu.com.cn/problem/P4824
-// 原文件  ：src/class101/Code02_DeleteAgainAndAgain.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_DeleteAgainAndAgain.cpp -o Code02
-// 提交时把 struct 名改成 Main（原 Java 注释要求）
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code02_DeleteAgainAndAgain {
 
     inline static string s1, s2;

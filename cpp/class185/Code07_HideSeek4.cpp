@@ -3,9 +3,7 @@
 // 题目：捉迷藏（洛谷 P2056）
 // 说明：同一道题的「C++ 直译版」——全局数组 + cin/cout，括号序 + 线段树。
 //       原文件里这段 C++ 是被整段注释掉的草稿，这里把注释原样去掉、一字不改地还原。
-//       和 Code07_HideSeek3（同样的括号序做法，但配 java 版 FastReader + 迭代 dfs）对照着看。
 // 题目链接：https://www.luogu.com.cn/problem/P2056
-// 原文件  ：src/class185/Code07_HideSeek4.java（原作者的 C++ 草稿）
 // 编译    ：g++ -std=c++17 -O2 -Wall Code07_HideSeek4.cpp -o Code07_HideSeek4 -Wl,--stack,268435456
 // ============================================================
 #include <bits/stdc++.h>

@@ -7,7 +7,6 @@
 //   5 u v : x[u] <= x[v]
 //   无法满足输出 -1，否则输出最少需要的糖果总数。n、k <= 10^5。
 // 题目链接：https://www.luogu.com.cn/problem/P3275
-// 原文件  ：src/class190/Code08_Candy1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code08_Candy1.cpp -o Code08
 // 说明    ：这是差分约束，但边权只有 0/1，缩点后 DAG 上直接 DP 就行，
 //          比 SPFA 求最长路稳得多（负环/正环判不出来，就换成「SCC 内出现 1 权边」判无解）。
@@ -72,7 +71,6 @@ struct Code08_Candy1 {
         head[uu] = cntg;
     }
 
-    // 递归版，java 会爆栈，C++ 深链也要加大栈
     static void tarjan1(int uu) {
         dfn[uu] = low[uu] = ++cntd;
         sta[++top] = uu;

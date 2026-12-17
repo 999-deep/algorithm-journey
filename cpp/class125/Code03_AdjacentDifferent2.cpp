@@ -7,15 +7,12 @@
 //   2 <= k <= 4；k = 2 时 1 <= n <= 1e7，1 <= m <= 1e5；
 //   3 <= k <= 4 时 1 <= n <= 100，1 <= m <= 8
 // 题目链接：https://www.luogu.com.cn/problem/P2435
-// 原文件  ：src/class125/Code03_AdjacentDifferent2.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_AdjacentDifferent2.cpp -o Code03_AdjacentDifferent2
-// 说明    ：原 java 注释——提交时请把类名改成 "Main"，可以通过所有用例；
 //           空间压缩的版本才能通过。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code03_AdjacentDifferent2 {
 
     static const int LIMIT1 = 100001;
@@ -64,7 +61,6 @@ struct Code03_AdjacentDifferent2 {
         for (int s = 0; s < maxs; s++) {
             prepare[s] = different(s, endStatus) ? 1 : 0;
         }
-        // 原 java 的 bug：n == 2 时下面这个循环一次都不执行，
         // return 的 dp[0][startStatus] 还是初值 0，答案必然是 0（错）。
         // 这里先把 dp[0][s] 置成 prepare[s]：n == 2 时就等价于直接比较首末行，
         // n >= 3 时循环体末尾会重新赋值 dp[0][s]，不影响原结果。
@@ -130,7 +126,6 @@ int main() {
         cout << T::special() << "\n";
     } else {
         // maxs 只在 k >= 3 时有用；k = 2 时 m 可以到 1e5，
-        // 原 java 的 1 << (m << 1) 在 C++ 里是移位溢出(未定义行为)，这里挪进分支里。
         T::maxs = 1 << (T::m << 1);
         cout << T::compute() << "\n";
     }

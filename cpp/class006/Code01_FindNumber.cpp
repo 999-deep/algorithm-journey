@@ -2,8 +2,6 @@
 // 第 006 集【入门】二分搜索  ·  Code01_FindNumber
 // 题目：有序数组中是否存在一个数字
 //   在有序数组 arr 中二分查找 num，存在返回 true，否则返回 false。
-// 题目链接：（原 java 无题面链接，是课堂验证代码）
-// 原文件  ：src/class006/Code01_FindNumber.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_FindNumber.cpp -o Code01
 // ============================================================
 #include <bits/stdc++.h>
@@ -12,7 +10,6 @@ using namespace std;
 // 有序数组中是否存在一个数字
 struct Code01_FindNumber {
 
-    // 为了验证：等价于 Java 的 Math.random()，取值 [0, 1)
     static double random01() {
         return (double)rand() / ((double)RAND_MAX + 1.0);
     }

@@ -1,5 +1,4 @@
-﻿// 字符串树，java版
-// 一共有n个节点，n-1条边，组成一棵树，每条边的边权为字符串
+﻿// 一共有n个节点，n-1条边，组成一棵树，每条边的边权为字符串
 // 一共有m条查询，每条查询的格式为
 // u v s : 查询节点u到节点v的路径中，有多少边的字符串以字符串s作为前缀
 // 1 <= n、m <= 10^5
@@ -9,8 +8,6 @@
 //
 // C++ 移植说明：
 // 1）next 与 std::next 同名，按规范改名为 nxt，含义不变（链式前向星的边指针）
-// 2）Java 的 String 边权改成 char weight[MAXN << 1][11]（题面保证长度 <= 10）
-// 3）Java 的 Kattio（按行 StringTokenizer）照原样保留为 C++ 的 Kattio，内部用 fread 取 token
 // 4）dfs2 是原版给的「手写栈迭代版」，这里照原样保留并在 main 里使用；
 //    dfs1 是递归对照版，同样保留（NO_MAIN 时由 tests 调用）
 
@@ -50,7 +47,6 @@ int deep[MAXN];
 
 int stjump[MAXN][MAXP];
 
-// 读写工具类，对应 java 的 Kattio
 struct Kattio {
 	static const int BUFFER_SIZE = 1 << 16;
 	unsigned char buffer[BUFFER_SIZE];
@@ -148,7 +144,6 @@ int query(const char *str, int i) {
 	return pass[i];
 }
 
-// 递归版，C++可以通过，java无法通过，递归会爆栈
 void dfs1(int u, int fa, const char *path) {
 	root[u] = insert(path, root[fa]);
 	deep[u] = deep[fa] + 1;

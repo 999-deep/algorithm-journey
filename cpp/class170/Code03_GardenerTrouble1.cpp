@@ -1,15 +1,12 @@
-﻿// 园丁的烦恼，对应 Code03_GardenerTrouble1.java（老师 Java 原始写法）
-// 有n棵树，每棵树给定位置坐标(x, y)，接下来有m条查询，格式如下
+﻿// 有n棵树，每棵树给定位置坐标(x, y)，接下来有m条查询，格式如下
 // 查询 a b c d : 打印左上角(a, b)、右下角(c, d)的区域里有几棵树
 // 0 <= n <= 5 * 10^5
 // 1 <= m <= 5 * 10^5
 // 0 <= 坐标值 <= 10^7
 // 测试链接 : https://www.luogu.com.cn/problem/P2163
 //
-// 注意：Java 版逻辑正确但过不了题，因为空间开不下（本题只按 C++ 的空间极限设计）
 // 移植说明：
 // 1. int[][] arr / tmp 原样保留成 int arr[MAXN][5]（op、x、y、v、q）
-// 2. Java 的 Arrays.sort(片段, 比较器) 换成 std::qsort + 比较器（int[5] 不能整体赋值）
 // 3. 这里没有用到高级数据结构，所以 merge 里保留经典归并（O(n log n)），不像别的题直接排
 #include <cstdio>
 #include <cstdlib>

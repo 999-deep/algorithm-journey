@@ -5,20 +5,17 @@
 //   每个球要么放进袋子、要么永远扔掉，要求吐出任意多个球之后，
 //   所有吐过的球都等概率地出现在袋子里（每个球入选概率 = size / n）。
 // 题目链接：无（课上讲的面试题，没有判题链接）
-// 原文件  ：src/class107/Code01_ReservoirSampling.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_ReservoirSampling.cpp -o Code01
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 // 蓄水池采样
 // 假设有一个不停吐出球的机器，每次吐出1号球、2号球、3号球...
 // 有一个袋子只能装下10个球，每次机器吐出的球，要么放入袋子，要么永远扔掉
 // 如何做到机器吐出每一个球之后，所有吐出的球都等概率被放进袋子里
 struct Code01_ReservoirSampling {
 
-    // 原 Java 用 Math.random()，这里换成可设种子的 mt19937，
     // 语义不变（[0, bound) 上的均匀整数），但 tests.cpp 可以复现实验。
     inline static mt19937 rng{ 20261211u };
 
@@ -26,7 +23,6 @@ struct Code01_ReservoirSampling {
         rng.seed(s);
     }
 
-    // 等价于 Java 的 (int) (Math.random() * bound)，bound > 0
     static int randInt(int bound) {
         return (int) (rng() % (unsigned) bound);
     }
@@ -35,7 +31,7 @@ struct Code01_ReservoirSampling {
 
         int size;
 
-        vector<int> bag;   // Java 里是 public int[] bag;
+        vector<int> bag;
 
         explicit Pool(int s) : size(s), bag(s, 0) {}
 

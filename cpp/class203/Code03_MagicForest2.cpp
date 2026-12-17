@@ -4,9 +4,7 @@
 //   每条边有两种权 a、b，路径代价 = 路径上最大 a + 路径上最大 b，
 //   求 1 号点到 n 号点的最小代价，不可达输出 -1。
 // 题目链接：https://www.luogu.com.cn/problem/P2387
-// 原文件  ：src/class203/Code03_MagicForest2.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_MagicForest2.cpp -o Code03_MagicForest2
-// 说明    ：由原 java 版逐句转写；LCT 的 splay 部分与原代码一一对应，未做任何改写。
 // ============================================================
 #include <bits/stdc++.h>
 

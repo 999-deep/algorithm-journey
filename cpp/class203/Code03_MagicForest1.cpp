@@ -4,15 +4,12 @@
 //   每条边有两种权 a、b，路径代价 = 路径上最大 a + 路径上最大 b，
 //   求 1 号点到 n 号点的最小代价，不可达输出 -1。
 // 题目链接：https://www.luogu.com.cn/problem/P2387
-// 原文件  ：src/class203/Code03_MagicForest1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_MagicForest1.cpp -o Code03_MagicForest1
-// 说明    ：由原 java 版逐句转写；LCT 的 splay 部分与原代码一一对应，未做任何改写。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
 
-// 魔法森林，java版
 // 无向图有n个点、m条边，每条边有a、b两种权值，可能存在重边和自环
 // 定义路径的代价为，路径上最大的a + 路径上最大的b
 // 选择1号点到n号点的路径，打印路径代价的最小值，无法到达打印-1
@@ -22,7 +19,6 @@ using namespace std;
 // 提交以下的code，提交时请把类名改成"Main"，可以通过所有测试用例
 
 
-// 保留原 Java 类名
 struct Code03_MagicForest1 {
 
     static const int MAXN = 200001;

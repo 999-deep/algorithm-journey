@@ -5,12 +5,9 @@
 //   树上一条链的指标 = 链的节点数 × 链上点权的最小值，打印最大指标。
 //   1 <= n <= 5 * 10^4
 // 题目链接：https://hydro.ac/p/bzoj-P2870
-// 原文件  ：src/class187/Code01_LongestPathTree1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_LongestPathTree1.cpp -o Code01_1
 // 说明    ：主流程调用迭代版（rebuild2 / getSize2 / dfs2），
 //           原作者的递归版（rebuild1 / getSize1 / dfs1）原样留在类里对照。
-//           递归版在 C++ 里也能跑，但链状树深度可达 5*10^4，作者的 java 会爆栈，
-//           所以这一份 java 用了手写栈；这是原作者的选择，这里不改。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
@@ -284,7 +281,6 @@ struct Code01_LongestPathTree1 {
     }
 
     // 根据 minv 的值从小到大排序
-    // 原 java 用手撸双指针快排（自带排序慢），C++ 这里保留同一份快排，逻辑一致
     static void sort(int* edge, int* minv, int l, int r) {
         if (l >= r) return;
         int i = l, j = r, pivot = minv[(l + r) >> 1], tmp;

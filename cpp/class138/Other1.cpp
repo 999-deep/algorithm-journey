@@ -3,7 +3,6 @@
 // 题目：Dropping tests（01分数规划模版题）——固定 60 次二分版本
 // 题目链接：https://www.luogu.com.cn/problem/P10505
 //           http://poj.org/problem?id=2976
-// 原文件  ：src/class138/Other1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Other1.cpp -o Other1
 // ============================================================
 // 题目1，01分数规划模版题，另一种二分的写法
@@ -16,12 +15,11 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Other1 {
 
     static const int MAXN = 1001;
 
-    inline static array<double, 3> arr[MAXN];   // 原 Java 的 double[MAXN][3]
+    inline static array<double, 3> arr[MAXN];
 
     inline static int n, k;
 

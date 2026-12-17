@@ -4,14 +4,12 @@
 //   n 个点，输出最近两个点的距离，保留四位小数。
 //   2 <= n <= 2*10^5，0 <= x、y <= 10^9
 // 题目链接：https://www.luogu.com.cn/problem/P1429
-// 原文件  ：src/class205/Code01_ClosestPair1.java（java 版，randomized-select 建树）
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_ClosestPair1.cpp -o Code01
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
 // 平面最近点对，K-D 树 + 替罪羊之外的「静态建树」版本
-// 保留原 Java 类名
 struct Code01_ClosestPair1 {
 
     inline static const int MAXN = 200001;

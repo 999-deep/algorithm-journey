@@ -2,10 +2,7 @@
 // 第 201 集【挺难】Link-Cut Tree（动态树）  ·  Code02_DynamicLCA2
 // 题目：动态树 LCA · 洛谷 SP8791 / SPOJ DYNALCA
 //   和 Code02_DynamicLCA1 同一道题、同一套逻辑：
-//   LCT1 是 java 版（类 + 静态数组），LCT2 是作者给的 C++ 版（全局数组 + 自由函数）。
-//   原 java 文件里这段 C++ 整段被 // 注掉了，这里恢复成能直接编译的 cpp。
 // 题目链接：https://www.luogu.com.cn/problem/SP8791
-// 原文件  ：src/class201/Code02_DynamicLCA2.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_DynamicLCA2.cpp -o Code02_DynamicLCA2
 // ============================================================
 #include <bits/stdc++.h>

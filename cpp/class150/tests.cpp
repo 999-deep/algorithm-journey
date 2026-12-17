@@ -115,7 +115,6 @@ struct B1 {
 	static int kth(int k) { return Better1::index(k); }
 	static int pre(int x) { return Better1::pre(x); }
 	static int post(int x) { return Better1::post(x); }
-	// Better1 本来就不需要 clear（原 java 也没有），对拍前把根和计数归零即可
 	static void clr() { Better1::root = 0; Better1::cntn = 0; }
 };
 

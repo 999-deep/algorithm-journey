@@ -5,10 +5,8 @@
 //   重复走一条边，收益依次是 init、init*rec、init*rec^2 ... 直到 0。
 //   给定起点 s，找一条从 s 出发的路径，使收益累加和最大。
 // 题目链接：https://www.luogu.com.cn/problem/P2656
-// 原文件  ：src/class190/Code02_PickMushroom1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_PickMushroom1.cpp -o Code02
 // 说明    ：ACM 模式，提交时把结构体名改成 Main。
-//          java 版给了递归 tarjan1 和迭代 tarjan2 两套，java 递归会爆栈，
 //          main 里用 tarjan2；C++ 递归深度 8*10^4 也可能超过 Windows 的 1MB 栈，
 //          所以默认也走迭代版，递归版只作对照（要跑得加 -Wl,--stack,67108864）。
 // ============================================================
@@ -73,7 +71,6 @@ struct Code02_PickMushroom1 {
         head[uu] = cntg;
     }
 
-    // 递归版，java 会爆栈，C++ 一般能过（Windows 上深链要自己加大栈）
     static void tarjan1(int uu) {
         dfn[uu] = low[uu] = ++cntd;
         sta[++top] = uu;

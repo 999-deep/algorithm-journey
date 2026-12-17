@@ -5,12 +5,9 @@
 //   每天最多砍 1 棵树，砍下时收益 = 初始重量 + 增长重量 * (已经过的天数)；
 //   从第 1 天开始一共 m 天，返回 m 天内能获得的最大收益。
 // 题目链接：https://pintia.cn/problem-sets/91827364500/exam/problems/type/7?problemSetProblemId=91827367873
-// 原文件  ：src/class094/Code05_CuttingTree.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_CuttingTree.cpp -o Code05
 // ============================================================
-// 【提交格式】ACM 模式（原 Java 用 StreamTokenizer 读输入），
 //   提交时把类名 Code05_CuttingTree 改成 "Main" 即可直接通过。
-// 【说明】这个题现在收费了，验证很困难，原 Java 作者找了一个平替题目，
 //   就是本集 Code06_CookingPlan，贪心思路非常类似。
 // 【思路】初始重量和砍伐顺序无关（砍哪棵都拿到固定的初始量），
 //   但增长量越大的树越该晚砍，所以按「每天增长量」升序排序。
@@ -18,16 +15,13 @@
 //   用 j 天砍完的最大收益；第 i 棵若不砍是 dp[i-1][j]，
 //   若砍则它是第 j 天砍的（前面的 j-1 天砍了别的），收益加
 //   tree[i][0] + tree[i][1] * (j - 1)。
-// 【C++ 移植要点】Java 的 int[][] tree 排序要用 Arrays.sort(区间, 比较器)，
 //   C++ 里 int[2] 不可赋值、不能直接 std::sort，故改用 std::array<int,2>，
 //   下标写法 tree[j][0] / tree[j][1] 保持不变。
-//   Java 依赖「静态数组默认 0」提供 dp[i][0] = dp[0][j] = 0 的边界，
 //   这里在 compute() 开头显式清零这两条边，多次调用也不会串数据。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code05_CuttingTree {
 
     // 树的个数、天数最大值，不超过的量
@@ -69,7 +63,6 @@ struct Code05_CuttingTree {
 
 #ifndef NO_MAIN
 int main() {
-    // 原 Java 的输入输出处理：BufferedReader + StreamTokenizer，
     // 这里用关闭同步的 cin，读入格式完全一致。
     ios::sync_with_stdio(false);
     cin.tie(nullptr);

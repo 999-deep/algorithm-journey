@@ -5,9 +5,7 @@
 //   问 [l...r] 范围内有多少个数能被这些数字累加得到。
 //   0 <= n <= 12，0 <= 数值 <= 5*10^5，1 <= l <= r <= 10^12。
 // 题目链接：https://www.luogu.com.cn/problem/P2371
-// 原文件  ：src/class143/Code04_MomoEquation1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_MomoEquation1.cpp -o Code04
-// 提交时把结构体名改成 Main（原 java 注释也是这么写的）
 // 说明：本题共 3 个版本，本文件是「dijkstra 建图」版；
 //       Code04_MomoEquation2 是「排序 + 两次转圈法」版；
 //       Code04_MomoEquation3 是「不排序 + 两次转圈法」版。
@@ -15,12 +13,10 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code04_MomoEquation1 {
 
 	static const int MAXN = 500001;
 
-	// 原 Java 是 MAXM = 5000001，但边数 = (不同数值个数 - 1) * x，
 	// n <= 12 且 x <= 5*10^5，上界 11 * 500000 = 5500000，原来的 5000001 会差一点。
 	// 这里按上界放大（数组大小修正，算法不变）
 	static const int MAXM = 5500005;
@@ -109,7 +105,6 @@ int main() {
 	ios::sync_with_stdio(false);
 	cin.tie(nullptr);
 	cin >> Code04_MomoEquation1::n >> Code04_MomoEquation1::l >> Code04_MomoEquation1::r;
-	// 原 java：l = io.nextLong() - 1，答案用「<= r 的个数 - <= l-1 的个数」
 	Code04_MomoEquation1::l -= 1;
 	Code04_MomoEquation1::x = 0;
 	for (int i = 1, vi; i <= Code04_MomoEquation1::n; i++) {

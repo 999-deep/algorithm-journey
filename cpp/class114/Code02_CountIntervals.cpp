@@ -4,7 +4,6 @@
 //   初始全 0，add(l,r) 把 [l,r] 全置 1，count() 返回整个范围 1 的个数；
 //   值域 1~10^9，add/count 共调用 10^5 次。
 // 题目链接：https://leetcode.cn/problems/count-integers-in-intervals/
-// 原文件  ：src/class114/Code02_CountIntervals.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_CountIntervals.cpp -o Code02
 // 说明    ：LeetCode 模式，提交时把内层 struct CountIntervals 改名成 Solution。
 // ============================================================
@@ -20,7 +19,6 @@ using namespace std;
 // 调用add和count方法总共10^5次
 // 测试链接 : https://leetcode.cn/problems/count-integers-in-intervals/
 
-// 保留原 Java 外层类名；真正提交给 LeetCode 的是内层的 CountIntervals
 struct Code02_CountIntervals {
 
 	// 开点线段树的实现
@@ -88,7 +86,6 @@ struct Code02_CountIntervals {
 			}
 		}
 
-		// 注意：原 Java 里参数就叫 left / right，把静态数组 left[] 遮住了。
 		// C++ 里为了不和数组名混淆（也避免和 std::left 撞），数组改成 left_ / right_，
 		// 参数名保持原来的 left / right。
 		void add(int left, int right) {

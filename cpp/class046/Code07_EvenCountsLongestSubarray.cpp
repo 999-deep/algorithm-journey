@@ -3,7 +3,6 @@
 // 题目：每个元音包含偶数次的最长子字符串
 //   a/e/i/o/u 五个元音在子串中都出现偶数次，求最长子串长度。
 // 题目链接：https://leetcode.cn/problems/find-the-longest-substring-containing-vowels-in-even-counts/
-// 原文件  ：src/class046/Code07_EvenCountsLongestSubarray.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code07_EvenCountsLongestSubarray.cpp -o Code07
 // 说明    ：LeetCode 模式，提交时把结构体名改成 Solution 即可。
 // ============================================================
@@ -48,7 +47,6 @@ struct Code07_EvenCountsLongestSubarray {
     }
 
     // 注意：方法名 move 会遮蔽 std::move（类作用域优先于命名空间作用域），
-    //      这里在成员函数里直接写 move(...) 调用的就是下面这个 move，和原 java 一致
     static int move(char cha) {
         switch (cha) {
             case 'a': return 0;
@@ -63,7 +61,6 @@ struct Code07_EvenCountsLongestSubarray {
 
 #ifndef NO_MAIN
 int main() {
-    // 原 java 没有 main（LeetCode 接口题），这里补一个最小演示
     cout << "findTheLongestSubstring(\"eleetminicoworoep\") = "
          << Code07_EvenCountsLongestSubarray::findTheLongestSubstring("eleetminicoworoep")
          << " （期望 13）" << endl;

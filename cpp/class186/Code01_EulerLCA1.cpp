@@ -4,10 +4,8 @@
 //   n 个点、n-1 条边的树，给定树头 root；m 次询问 u v，输出 u 和 v 的最近公共祖先。
 //   1 <= n, m <= 5 * 10^5
 // 题目链接：https://www.luogu.com.cn/problem/P3379
-// 原文件  ：src/class186/Code01_EulerLCA1.java（欧拉序 + ST 表，java 版）
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_EulerLCA1.cpp -o Code01_EulerLCA1
 // 说明    ：ACM 模式，提交时把类名改成 Main。
-//           n 最大 5 * 10^5，一条链上递归深度也是 5 * 10^5，java 必爆栈，
 //           所以原码另写了一份手写栈的迭代 dfs（dfs2），main 里调用的就是它。
 //           递归版 dfs1 保留做对照，实际不调用。
 // ============================================================
@@ -21,7 +19,6 @@ using namespace std;
 // 测试链接 : https://www.luogu.com.cn/problem/P3379
 // 提交以下的code，提交时请把类名改成"Main"，可以通过所有测试用例
 
-// 保留原 Java 类名
 struct Code01_EulerLCA1 {
 
     static const int MAXN = 500001;
@@ -83,7 +80,6 @@ struct Code01_EulerLCA1 {
         return first[x] < first[y] ? x : y;
     }
 
-    // 欧拉序递归版，java会爆栈，C++可以通过（深链上 C++ 也可能爆，所以实际用 dfs2）
     static void dfs1(int u, int fa) {
         first[u] = ++cntEuler;
         rmq[first[u]][0] = u;
@@ -151,7 +147,6 @@ struct Code01_EulerLCA1 {
 
 };
 
-// 读写工具类：照搬原 java 的 FastReader，fread 版比 cin 快一截
 struct FastReader {
     static const int BUFSIZE = 1 << 16;
     char buffer[BUFSIZE];

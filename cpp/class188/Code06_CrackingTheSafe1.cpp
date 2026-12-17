@@ -5,7 +5,6 @@
 //   包含所有密码；在最短的前提下字典序最小。
 //   1 <= n <= 4，1 <= k <= 10
 // 题目链接：https://leetcode.cn/problems/cracking-the-safe/
-// 原文件  ：src/class188/Code06_CrackingTheSafe1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code06_CrackingTheSafe1.cpp -o Code06_1
 // 说明    ：方法题（LeetCode 的 Solution 类），main 跑题目样例。
 // ============================================================
@@ -17,7 +16,6 @@ public:
 
     static constexpr int MAXN = 5001;
 
-    // 原 java 里这些是普通成员，但数组很大，C++ 放静态区避免上栈
     inline static int n, k, m;
     inline static int cur[MAXN];
     inline static int path[MAXN];

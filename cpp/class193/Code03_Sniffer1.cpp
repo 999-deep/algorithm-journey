@@ -5,7 +5,6 @@
 //   若删掉某个点（不含 a、b）能让 a 与 b 不连通，称其为关键点。
 //   输出编号最小的关键点，不存在输出 "No solution"。
 // 题目链接：https://www.luogu.com.cn/problem/P5058
-// 原文件  ：src/class193/Code03_Sniffer1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_Sniffer1.cpp -o Code03_1
 // 说明    ：ACM 模式，边表以 "0 0" 结束，最后一行是 a b；
 //           提交时类名改 Main。main 调迭代版 tarjan2。
@@ -13,7 +12,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code03_Sniffer1 {
 
     static const int MAXN = 200001;

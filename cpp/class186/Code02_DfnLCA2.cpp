@@ -4,7 +4,6 @@
 //   n 个点、n-1 条边的树，给定树头 root；m 次询问 u v，输出 u 和 v 的最近公共祖先。
 //   1 <= n, m <= 5 * 10^5
 // 题目链接：https://www.luogu.com.cn/problem/P3379
-// 原文件  ：src/class186/Code02_DfnLCA2.java（同一份逻辑的 C++ 版，原文整段注释）
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_DfnLCA2.cpp -o Code02_DfnLCA2
 // 说明    ：ACM 模式，直接提交即可。
 //           同样是递归版 dfs，深链（n = 5 * 10^5）默认栈会爆，
@@ -18,7 +17,6 @@ using namespace std;
 // 一共有m条查询，格式 u v : 打印u和v的最低公共祖先
 // 1 <= n、m <= 5 * 10^5
 // 测试链接 : https://www.luogu.com.cn/problem/P3379
-// 如下实现是C++的版本，C++版本和java版本逻辑完全一样
 // 提交如下代码，可以通过所有测试用例
 
 const int MAXN = 500001;

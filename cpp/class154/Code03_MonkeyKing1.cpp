@@ -11,11 +11,8 @@
 // 1 <= n, m <= 10^5
 // 0 <= 猴子战斗力 <= 32768
 // 测试链接 : https://www.luogu.com.cn/problem/P1456
-// 原文件  ：src/class154/Code03_MonkeyKing1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_MonkeyKing1.cpp -o Code03_MonkeyKing1
 // 提交洛谷时请把结构体名 Code03_MonkeyKing1 改成 Main
-// 说明    ：init 角色由原 Java 的 prepare() 承担，每组数据开始前调用一次。
-//           原 Java 用 StreamTokenizer 读到 EOF 为止，C++ 用 while (cin >> n) 等价实现。
 // ============================================================
 #include <iostream>
 
@@ -93,7 +90,6 @@ struct Code03_MonkeyKing1 {
         return num[father[a]];
     }
 
-    // 原 Java main 的逻辑
     static void solve() {
         while (std::cin >> n) {
             prepare();

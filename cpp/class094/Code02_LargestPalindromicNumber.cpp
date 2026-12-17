@@ -4,7 +4,6 @@
 //   给一个只由 0~9 组成的字符串 num，用其中（可以不用完）的数字重新排列，
 //   拼出最大的回文整数，以字符串返回，不含前导零，至少用一位数字。
 // 题目链接：https://leetcode.cn/problems/largest-palindromic-number/
-// 原文件  ：src/class094/Code02_LargestPalindromicNumber.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_LargestPalindromicNumber.cpp -o Code02
 // ============================================================
 // 【提交格式】LeetCode 模式：提交时把类名 Code02_LargestPalindromicNumber 改成 Solution。
@@ -18,14 +17,11 @@
 //   3) 左半边已经建立，才能把 '0' 成对塞到左半边末尾（否则会有前导零）。
 //      此时若还没有中点且 0 的个数是奇数，就把 '0' 当中间那一位。
 //   4) 左半边逆序拷贝成右半边。
-// 【C++ 移植要点】Java 用 char[] 打表 + new String(ans, 0, len)，C++ 用
 //   std::string 的 assign 区间构造；cnts 下标直接用 '0'~'9' 的 ASCII
-//   （48~57），所以数组开 58 即可，与 Java 完全一致。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code02_LargestPalindromicNumber {
 
     static string largestPalindromic(string num) {

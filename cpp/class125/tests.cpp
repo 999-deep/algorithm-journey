@@ -365,7 +365,6 @@ static void testAdjacentDifferent() {
             }
         }
     }
-    // 3.2 n == 2 的退化情形（原 java 空间压缩版在这里有 bug，本版已修）
     for (int k = 3; k <= 4; k++) {
         for (int m = 1; m <= 4; m++) {
             vector<int> start = randRow(m, k);

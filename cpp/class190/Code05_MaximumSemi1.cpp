@@ -4,7 +4,6 @@
 //   有向图中 u、v 只要一方能到另一方就叫半连通；任意两点半连通的子图叫半连通图。
 //   求最大半连通子图的点数，以及这样的子图有多少个（对 x 取余）。
 // 题目链接：https://www.luogu.com.cn/problem/P2272
-// 原文件  ：src/class190/Code05_MaximumSemi1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_MaximumSemi1.cpp -o Code05
 // 说明    ：缩点后图变成 DAG，最大半连通子图 = DAG 上一条链（含 SCC 内部所有点），
 //          所以一边按反拓扑序做「最长链 + 方案数」DP，一边把重边去重（重边会重复计数）。
@@ -71,7 +70,6 @@ struct Code05_MaximumSemi1 {
         head[uu] = cntg;
     }
 
-    // 递归版，java 会爆栈，C++ 深链也要加大栈
     static void tarjan1(int uu) {
         dfn[uu] = low[uu] = ++cntd;
         sta[++top] = uu;

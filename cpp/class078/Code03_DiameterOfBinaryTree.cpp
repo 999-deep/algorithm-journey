@@ -3,7 +3,6 @@
 // 题目：二叉树的直径
 //   树的直径 = 任意两节点间最长路径的边数，路径可以不过根。
 // 题目链接：https://leetcode.cn/problems/diameter-of-binary-tree/
-// 原文件  ：src/class078/Code03_DiameterOfBinaryTree.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_DiameterOfBinaryTree.cpp -o Code03
 // 说明    ：LeetCode 模式，提交时把 struct 名改成 Solution。
 // ============================================================
@@ -17,7 +16,6 @@ using namespace std;
 // 两节点之间路径的 长度 由它们之间边数表示
 // 测试链接 : https://leetcode.cn/problems/diameter-of-binary-tree/
 
-// 保留原 Java 类名
 struct Code03_DiameterOfBinaryTree {
 
     // 不要提交这个类

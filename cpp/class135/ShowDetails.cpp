@@ -3,16 +3,13 @@
 // 题目：课上讲述高斯消元解决同余方程组的例子（无 OJ，纯演示）
 //   唯一解 / 矛盾 / 多解 三类同余方程组，跑完消元后把矩阵打印出来
 // 题目链接：无（课堂演示代码）
-// 原文件  ：src/class135/ShowDetails.java
 // 编译    ：g++ -std=c++17 -O2 -Wall ShowDetails.cpp -o ShowDetails
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 原 java 注释逐条保留：
 // 课上讲述高斯消元解决同余方程组的例子
 
-// 保留原 Java 类名
 struct ShowDetails {
 
     // 题目会保证取模的数字为质数
@@ -25,7 +22,6 @@ struct ShowDetails {
     // 逆元线性递推公式求逆元表，讲解099 - 除法同余
     inline static int inv[MOD];
 
-    // 原 java 里字段 inv[] 与方法 inv() 同名，C++ 不允许重名，
     // 方法改名 initInv()，字段 inv[] 保留。
     static void initInv() {
         inv[1] = 1;
@@ -57,7 +53,6 @@ struct ShowDetails {
             if (mat[i][i] != 0) {
                 for (int j = 1; j <= n; j++) {
                     if (i != j && mat[j][i] != 0) {
-                        // 注：原 java 写作 int gcd = gcd(...)，C++ 中同名变量会遮蔽函数，
                         // 故局部变量改名为 g，语义不变
                         int g = gcd(mat[j][i], mat[i][i]);
                         int a = mat[i][i] / g;
@@ -100,7 +95,6 @@ struct ShowDetails {
         }
     }
 
-    // 原 java 交换的是行引用，C++ 用数组必须逐列交换（本题 n = 3，代价可忽略）
     static void swap(int a, int b) {
         for (int k = 1; k <= MAXN - 1; k++) {
             std::swap(mat[a][k], mat[b][k]);

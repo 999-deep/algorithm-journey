@@ -5,9 +5,7 @@
 //   n 个点、m 条有向边，源点 1、汇点 n；每条边给 u v c，容量都是 1，c 是费用。
 //   除源汇外，每个点最多允许 1 单位流量通过。求最大流 + 最小费用。
 // 题目链接：https://www.luogu.com.cn/problem/P2153
-// 原文件  ：src/class209/Code05_MorningRun2.java
 //           该文件整个是注释掉的 C++ 实现，本文件取消注释、补头文件，
-//           逻辑与原 java 版 Code05_MorningRun1 完全一致。
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_MorningRun2.cpp -o Code05_MorningRun2
 // ============================================================
 #include <bits/stdc++.h>

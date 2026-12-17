@@ -6,7 +6,6 @@
 //       控制中心可被多个哨站直连，但每个哨站最多接受一个右侧哨站的直连。求最小总花费。
 // 题目链接：https://www.luogu.com.cn/problem/P5331
 // 数据：1 <= k <= 1000 / 0 <= w、arr[i] <= 10^9
-// 原文件  ：src/class210/Code09_Communication1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code09_Communication1.cpp -o Code09
 // 说明    ：ACM 模式，原样提交即可。CDQ 分治 + 虚点优化建图，边数从 O(k^2) 降到 O(k log k)
 //           注意：cdq() 递归深度 O(log k)，很浅，不用担爆栈。
@@ -14,7 +13,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名，写成同名 struct
 struct Code09_Communication1 {
 
     using ll = long long;

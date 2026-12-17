@@ -4,14 +4,12 @@
 //   n 个服务员，arr[i] 是第 i 人服务一个人所需时间；你前面有 m 个人，
 //   求你需要等多久（你是第 m+1 个被服务的）。
 // 题目链接：（找不到测试链接，用对数器验证）
-// 原文件  ：src/class051/Code06_WaitingTime.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code06_WaitingTime.cpp -o Code06
 // 说明    ：waitingTime1 是堆模拟（对数器），waitingTime2 是二分答案最优解。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code06_WaitingTime {
 
     // 堆模拟
@@ -38,7 +36,6 @@ struct Code06_WaitingTime {
     // 二分答案法
     // 最优解
     // 时间复杂度O(n * log(min * w))，额外空间复杂度O(1)
-    // 移植注意：原 java 的 r = min * w 是 int 乘法，min、w 较大时会溢出成负数导致死循环；
     //          这里用 long long 计算，答案本身仍按原签名返回 int。
     static int waitingTime2(const vector<int>& arr, int w) {
         int min = INT_MAX;

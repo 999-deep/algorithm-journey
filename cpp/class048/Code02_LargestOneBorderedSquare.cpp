@@ -5,14 +5,12 @@
 //   请你找出边界全部由 1 组成的最大 正方形 子网格
 //   并返回该子网格中的元素数量。如果不存在，则返回 0。
 // 题目链接：https://leetcode.cn/problems/largest-1-bordered-square/
-// 原文件  ：src/class048/Code02_LargestOneBorderedSquare.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_LargestOneBorderedSquare.cpp -o Code02
 // 说明    ：LeetCode 模式，提交时把类名 Code02_LargestOneBorderedSquare 改成 Solution。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code02_LargestOneBorderedSquare {
 
     // 打败比例不高，但完全是常数时间的问题

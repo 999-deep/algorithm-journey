@@ -2,8 +2,6 @@
 // 第 097 集【必备】质数判断、质因子分解、质数筛  ·  Code02_LargeNumberIsPrime3
 // 题目：判断较大的数字是否是质数（Miller-Rabin，C++ 128 位版）
 // 题目链接：https://www.luogu.com.cn/problem/U148828
-// 原文件  ：src/class097/Code02_LargeNumberIsPrime3.java
-//   注意：原 java 文件里其实没有 Java 代码，整个文件就是一段 C++ 代码（放在块注释里），
 //   作者用它说明「C++ 同学把整型换成 128 位就能过全部测试」。下面先把那段代码原样保留，
 //   再写成可编译的结构体版本，逻辑一字不改。
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_LargeNumberIsPrime3.cpp -o Code02_3

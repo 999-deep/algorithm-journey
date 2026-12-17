@@ -1,5 +1,4 @@
-﻿// 五彩斑斓的世界，java版
-// 给定一个长度为n的数组arr，一共有m条操作，每条操作类型如下
+﻿// 给定一个长度为n的数组arr，一共有m条操作，每条操作类型如下
 // 操作 1 l r x : arr[l..r]范围上，所有大于x的数减去x
 // 操作 2 l r x : arr[l..r]范围上，查询x出现的次数
 // 1 <= n <= 10^6
@@ -8,10 +7,8 @@
 // 测试链接 : https://www.luogu.com.cn/problem/P4117
 //
 // C++ 移植说明：
-// 1）原 Java 的 FastReader 换成等价的 fread ReaderWriter，接口 nextInt() 不变
 // 2）Arrays.fill(cntv, 0) 换成 memset，长度按 MAXV
 // 3）ans 是跨块累加的量，重复跑要用 init() 复位
-// 4）本文件按操作数 m 分块，blen = sqrt(n)，和 Java 一致
 
 #include <cstdio>
 #include <cstring>

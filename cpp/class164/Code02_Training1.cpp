@@ -1,5 +1,4 @@
-﻿// youyou 的军训，对应 Code02_Training1.java（Java 版转写）
-// 图里有 n 个点，m 条无向边，每条边给定不同的边权，图里可能有若干个连通的部分
+﻿// 图里有 n 个点，m 条无向边，每条边给定不同的边权，图里可能有若干个连通的部分
 // 一开始 limit = 0，接下来有 q 条操作，每种操作的格式如下
 // 操作 1 x   : 所有修改操作生效，然后 limit 设置成 x
 // 操作 2 x   : 从点 x 出发，只能走 边权 >= limit 的边，查询最多到达几个点
@@ -9,9 +8,7 @@
 // 测试链接 : https://www.luogu.com.cn/problem/P9638
 //
 // 转写说明：
-//   1. 保留 Java 版的二维 edge 数组（u、v、w、边编号）和 qsort，按边权降序建重构树；
 //   2. 保留「递归 dfs1 作对照 + main 用迭代 dfs2」以及迭代版 find（原注释说递归 find 会爆栈）；
-//   3. Java 的 FastIO 换成 cin/cout；
 //   4. 新增 initAll()：cntg / cntu / cntp / head / edgeToTree 都要清，否则反复调用 solve() 会读到上一轮脏数据。
 
 #include <algorithm>
@@ -60,7 +57,6 @@ int stjump[MAXK][MAXP];
 int ufe[MAXK][3];
 int stacksize, u, f, e;
 
-// 并查集的 find 方法，原 Java 注释：需要改成迭代版不然会爆栈
 int find(int i) {
     int size = 0;
     while (i != father[i]) {
@@ -120,7 +116,6 @@ void kruskalRebuild() {
     }
 }
 
-// dfs1 是递归函数，原 Java 注释说需要改成迭代版；这里递归版留着作对照
 void dfs1(int cu, int fa) {
     stjump[cu][0] = fa;
     for (int p = 1; p < MAXP; p++) {

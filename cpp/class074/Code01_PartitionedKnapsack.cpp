@@ -4,14 +4,12 @@
 //   背包容量 m，n 个货物，每个货物有体积、价值、组号，
 //   同组只能挑 1 件，求容量内最大价值。
 // 题目链接：https://www.luogu.com.cn/problem/P1757
-// 原文件  ：src/class074/Code01_PartitionedKnapsack.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_PartitionedKnapsack.cpp -o Code01
 // 提交洛谷时把结构体名改成 Main。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code01_PartitionedKnapsack {
 
     static const int MAXN = 1001;
@@ -36,7 +34,6 @@ struct Code01_PartitionedKnapsack {
         }
         // 组的编号1~teams
         // dp[i][j] : 1~i是组的范围，每个组的物品挑一件，容量不超过j的情况下，最大收益
-        // 原 java 局部变量也叫 dp，和静态数组 dp 同名遮蔽，这里改名 table
         vector<vector<int>> table(teams + 1, vector<int>(m + 1, 0));
         // table[0][....] = 0
         for (int start = 1, end = 2, i = 1; start <= n; i++) {
@@ -87,7 +84,6 @@ struct Code01_PartitionedKnapsack {
 
 #ifndef NO_MAIN
 int main() {
-    // 原 java 用 StreamTokenizer 一直读到 EOF，这里用 cin 同样循环读
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
     while (cin >> Code01_PartitionedKnapsack::m >> Code01_PartitionedKnapsack::n) {
@@ -97,8 +93,6 @@ int main() {
                 >> Code01_PartitionedKnapsack::arr[i][1]
                 >> Code01_PartitionedKnapsack::arr[i][2];
         }
-        // 原 java: Arrays.sort(arr, 1, n + 1, (a, b) -> a[2] - b[2]);
-        // Java 对象数组排序是稳定的（TimSort），这里同样对 1..n 按组号做稳定排序。
         // 注意：C++ 不能直接对 int[3] 数组元素做 sort（数组不可拷贝），先排下标再落回 arr
         vector<int> order(n);
         iota(order.begin(), order.end(), 1);

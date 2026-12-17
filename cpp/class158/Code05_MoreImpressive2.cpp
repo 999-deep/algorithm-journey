@@ -7,10 +7,8 @@
 // a、b、c为三个不同的点；a和b都比c厉害；a和b是邻居，路径边的数量 <= 给定的k
 // 1 <= n、m、k <= 3 * 10^5
 // 测试链接 : https://www.luogu.com.cn/problem/P3899
-// 如下实现是C++的版本，C++版本和java版本逻辑完全一样
 // 提交如下代码，可以通过所有测试用例
 //
-// 说明：原 Java 文件里这段 C++ 是整段注释，本次移植把注释取消并补成可编译文件；
 //      按规范去掉了万能头、去掉了 using namespace std、把清空挪进 init()；
 //      这个文件只保留递归版 dfs（原注释版就没有迭代版），n = 3 * 10^5 的链会爆栈，
 //      本机跑深链要加 -Wl,--stack,268435456
@@ -94,7 +92,6 @@ long long query(int jobl, int jobr, int l, int r, int u, int v) {
 	return ans;
 }
 
-// 递归版，C++可以通过，java无法通过，递归会爆栈
 void dfs1(int u, int f) {
 	dep[u] = dep[f] + 1;
 	depth = std::max(depth, dep[u]);
@@ -112,7 +109,6 @@ void dfs1(int u, int f) {
 	}
 }
 
-// 递归版，C++可以通过，java无法通过，递归会爆栈
 void dfs2(int u, int f) {
 	root[dfn[u]] = add(dep[u], (long long) siz[u] - 1, 1, depth, root[dfn[u] - 1]);
 	for (int ei = head[u]; ei > 0; ei = nxt[ei]) {

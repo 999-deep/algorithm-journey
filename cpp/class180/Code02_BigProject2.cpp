@@ -4,8 +4,6 @@
 //   每次给定 k 个点，任意两点之间建新通道（代价=树上距离），求所有新通道的代价和、最小值、最大值。
 //   n <= 10^6，q <= 5*10^4，所有查询给出的点总数 <= 2n
 // 题目链接：https://www.luogu.com.cn/problem/P4103
-// 原文件  ：src/class180/Code02_BigProject2.java（原 java 文件里是整段被注释掉的 C++ 代码）
-// 说明    ：这里把注释还原成可编译的 .cpp，与 Code02 的 java 翻译版逻辑一致。
 //           保留作者的 std::sort + cmp 写法，输入输出用 cin / cout。
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_BigProject2.cpp -o Code02_BigProject2（递归 dfs，大链需 -Wl,--stack,268435456）
 // 提交    ：ACM 模式，可直接提交。

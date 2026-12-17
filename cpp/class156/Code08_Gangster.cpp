@@ -5,9 +5,7 @@
 //   敌人的敌人是朋友；数一共有多少个帮（推不出朋友关系的人自己算一个帮）。
 //   1 <= n <= 1000，1 <= m <= 5000，输入保证无矛盾。
 // 题目链接：https://www.luogu.com.cn/problem/P1892
-// 原文件  ：src/class156/Code08_Gangster.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code08_Gangster.cpp -o Code08
-// 提交时把结构体名改成 Main（原 java 注释也是这么写的）
 // ============================================================
 #include <iostream>
 #include <vector>
@@ -29,7 +27,6 @@
 // C++ 移植说明：
 // 1) 类改 struct，类名 / 方法名 / 变量名 / 中文注释原样保留；
 // 2) union 是 C++ 关键字，原方法 union(l, r) 改名 unite(l, r)；
-// 3) 原 Kattio 读写工具类是 Java 的 IO 封装，C++ 用 cin >> op >> l >> r 替代（语义一致）；
 // 4) 语义提醒（不是 bug，是模版本身的约定）：enemy[i] 只记「一个」敌人，处理的规则是
 //    「同一个点 l 的敌人互为朋友」+「朋友同帮」，即 E-E 共享同一个中点才合并。
 //    若把「不同帮的人一律当成敌人」再做一轮传递，答案会再变小，那不是本题判定的语义。
@@ -69,7 +66,6 @@ struct Code08_Gangster {
 		father[find(l)] = find(r);
 	}
 
-	// 对应原 Java 的 main：n m，然后 m 行 "F/E l r"，输出帮派数
 	void solve() {
 		if (!(std::cin >> n >> m)) return;
 		init(n);

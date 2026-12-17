@@ -6,7 +6,6 @@
 //   总钱数 money，支付路费，问最多能旅行几次。
 //   2 <= n <= 5000，1 <= m <= 200000，1 <= money <= 10^7，边权为实数。
 // 题目链接：https://www.luogu.com.cn/problem/P2483
-// 原文件  ：src/class155/Code05_KShortestPath1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_KShortestPath1.cpp -o Code05
 // 提交时把结构体名改成 Main
 // 思路    ：反图跑 dijkstra 得到每个点到 n 的最短路（最短路树）；
@@ -21,7 +20,6 @@
 
 using namespace std;
 
-// k短路问题，可持久化左偏树实现最优解，java版
 // 有n个点编号1~n，有m条边，每条边都是正数边权，组成有向带权图
 // 从1号点走到n号点，就认为是一次旅行
 // 一次旅行中，边不能重复选，点可以重复经过，如果到达了n号点，那么旅行立刻停止

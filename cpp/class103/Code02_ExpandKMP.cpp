@@ -6,13 +6,11 @@
 //   e[i] = b 与 a 的 i 号后缀的最长公共前缀长度（e 数组）
 //   输出两个数组各自的「权值」，权值 = 所有位置 (i * (x[i] + 1)) 的异或和。
 // 题目链接：https://www.luogu.com.cn/problem/P5410
-// 原文件  ：src/class103/Code02_ExpandKMP.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_ExpandKMP.cpp -o Code02
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code02_ExpandKMP {
 
     static const int MAXN = 20000001;
@@ -55,7 +53,6 @@ struct Code02_ExpandKMP {
     static long long eor(const int* arr, int n) {
         long long ans = 0;
         for (int i = 0; i < n; i++) {
-            // 原 java 是 (long)(i + 1) * (arr[i] + 1)，C++ 必须也升到 64 位再乘
             ans ^= (long long) (i + 1) * (arr[i] + 1);
         }
         return ans;
@@ -67,7 +64,6 @@ struct Code02_ExpandKMP {
 int main() {
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
-    // 原 java 是两次 in.readLine()：第一行 a，第二行 b
     string a, b;
     if (!(cin >> a)) {
         return 0;

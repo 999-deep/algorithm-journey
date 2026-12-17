@@ -4,14 +4,11 @@
 //   给定 n 行 m 列的空白区域，用无限多的 1*2 瓷砖严丝合缝铺满，
 //   返回铺满的方法数；多组输入，以 "0 0" 结束。1 <= n, m <= 11
 // 题目链接：http://poj.org/problem?id=2411
-// 原文件  ：src/class125/Code02_PavingTile1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_PavingTile1.cpp -o Code02_PavingTile1
-// 说明    ：原 java 注释——提交时请把类名改成 "Main"，可以通过所有用例。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code02_PavingTile1 {
 
     static const int MAXN = 11;

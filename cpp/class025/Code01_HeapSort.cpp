@@ -4,15 +4,12 @@
 //   给出 n 个整数，要求把它们从小到大排好序输出（n <= 100000，值 <= 1e9）。
 //   本文件用手写的堆排序（大根堆）完成，是「堆结构」这一集的 ACM 练习版。
 // 题目链接：https://www.luogu.com.cn/problem/P1177
-// 原文件  ：src/class025/Code01_HeapSort.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_HeapSort.cpp -o Code01
 // 说明    ：ACM 模式。提交到洛谷时把 struct Code01_HeapSort 改成 Main，
-//           并把 main 里的调用保留（原 java 默认调用 heapSort2）。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code01_HeapSort {
 
     static const int MAXN = 100001;
@@ -81,7 +78,6 @@ struct Code01_HeapSort {
 
 #ifndef NO_MAIN
 int main() {
-    // 原 java 用 BufferedReader + StreamTokenizer + PrintWriter
     // C++ 里关掉同步就够快，输出量 n 个数用 '\n' 而不是 endl
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
@@ -90,7 +86,6 @@ int main() {
     for (int i = 0; i < n; i++) {
         cin >> Code01_HeapSort::arr[i];
     }
-    // 原 java 里 heapSort1(); 被注释掉，默认走 heapSort2
     // heapSort1();
     Code01_HeapSort::heapSort2();
     for (int i = 0; i < n - 1; i++) {

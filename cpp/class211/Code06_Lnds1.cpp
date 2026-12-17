@@ -4,7 +4,6 @@
 //   三问：① LNDS 长度 x；② 每个位置最多用一次，最多取多少个长度为 x 的 LNDS；
 //   ③ 位置 1 和 k 可被不同子序列重复使用，其他位置仍最多一次，答案是多少。
 // 题目链接：https://www.luogu.com.cn/problem/P2766
-// 原文件  ：src/class211/Code06_Lnds1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code06_Lnds1.cpp -o Code06
 // 说明    ：ACM 模式，提交时把类名改成 Main。第二问在建好的分层图上求最大流，
 //           第三问复用残量网络、放开首尾拆点边后再求一次增量。

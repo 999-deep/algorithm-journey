@@ -7,12 +7,8 @@
 // 1 <= n <= 10^6
 // 0 <= A[i] <= 2^32 - 1
 // 测试链接 : https://www.luogu.com.cn/problem/P4331
-// 原文件  ：src/class154/Code05_NumberSequence1.java
-//            （原 Java 注释说明：洛谷上 Java 的空间不够，同样的逻辑 C++ 能过）
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_NumberSequence1.cpp -o Code05_NumberSequence1
 // 提交洛谷时请把结构体名 Code05_NumberSequence1 改成 Main
-// 说明    ：init 角色由原 Java 的 prepare() 承担。
-//           Java 的 long 换成 long long（A[i] 最大 2^32-1，A[i]-i 必须用 64 位）；
 //           FastReader/FastWriter 保留为嵌套 struct，底层换 fread/fwrite。
 // ============================================================
 #include <algorithm>
@@ -308,7 +304,6 @@ struct Code05_NumberSequence1 {
         }
     };
 
-    // 原 Java main 的逻辑
     static void solve() {
         FastReader in;
         FastWriter out(stdout);

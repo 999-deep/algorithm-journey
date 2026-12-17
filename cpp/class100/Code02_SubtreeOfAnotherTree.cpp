@@ -4,7 +4,6 @@
 //   给你两棵二叉树 root 和 subRoot，检验 root 中是否包含和 subRoot 具有
 //   相同结构和节点值的子树。存在返回 true，否则返回 false。
 // 题目链接：https://leetcode.cn/problems/subtree-of-another-tree/
-// 原文件  ：src/class100/Code02_SubtreeOfAnotherTree.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_SubtreeOfAnotherTree.cpp -o Code02
 // 提交 LeetCode 时把类名改成 Solution（TreeNode 不要提交）。
 // 两个版本：
@@ -14,11 +13,9 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code02_SubtreeOfAnotherTree {
 
     // 不要提交这个类
-    // 原 java 是内部类，C++ 里用嵌套 struct 保持同样的从属关系
     struct TreeNode {
         int val;
         TreeNode *left;
@@ -52,7 +49,6 @@ struct Code02_SubtreeOfAnotherTree {
     // 二叉树先序序列化 + KMP算法匹配
     // 时间复杂度O(n + m)
     //
-    // 关键点：序列化必须把空指针也写成一个 token（原 java 里是 null）。
     // 只有带上空指针标记，任意一段「完整子树」的序列在 token 流里才是自洽的：
     // 匹配到 t2 的整段序列时，结构必然也是 t2 那棵树，否则中间的空标记对不上。
     // 如果只写节点值不写 null，就会出现「值的序列匹配了、但结构不是子树」的假阳性。

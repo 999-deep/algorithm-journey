@@ -11,7 +11,6 @@
 // 所有操作的次数 <= 10^5
 // -10^7 <= x <= +10^7
 // 题目链接：https://www.luogu.com.cn/problem/P3369
-// 原文件  ：src/class152/Code01_FHQTreapWithCount1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_FHQTreapWithCount1.cpp -o c01a
 // 输入    ：第一行 n，之后 n 行 op x；op=3/4/5/6 时输出答案
 // ============================================================
@@ -23,7 +22,6 @@
 
 using namespace std;
 
-// 保留原 Java 类名，类写成 struct，字段全 public
 struct Code01_FHQTreapWithCount1 {
 
 	static const int MAXN = 100001;

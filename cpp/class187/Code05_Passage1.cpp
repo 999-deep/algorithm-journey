@@ -8,9 +8,7 @@
 //   打印最大的 dis1(x,y) + dis2(x,y) + dis3(x,y)。
 //   2 <= n <= 10^5，0 <= 边权 <= 10^12
 // 题目链接：https://www.luogu.com.cn/problem/P4220
-// 原文件  ：src/class187/Code05_Passage1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_Passage1.cpp -o Code05_1
-// 说明    ：java 这份逻辑一定对，但要过题得把一堆递归改成迭代，作者索性没改；
 //           C++ 版（Code05_Passage2）递归直接能过，两份逻辑完全一样。
 //           递归深度 O(n)，满数据请加 -Wl,--stack,268435456。
 // ============================================================

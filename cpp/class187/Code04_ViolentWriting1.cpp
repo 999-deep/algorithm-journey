@@ -9,9 +9,7 @@
 //       dis1(x) + dis1(y) - dis1(lca1(x, y)) - dis2(lca2(x, y))
 //   打印这个指标的最大值。1 <= n <= 366666
 // 题目链接：https://www.luogu.com.cn/problem/P4565
-// 原文件  ：src/class187/Code04_ViolentWriting1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_ViolentWriting1.cpp -o Code04_1
-// 说明    ：java 这份逻辑一定对，但要过题得把一堆递归改成迭代，作者索性没改；
 //           C++ 版（Code04_ViolentWriting2）递归直接能过。两份逻辑完全一样。
 //           注意：compute/dfs/mergeTree 都是递归，链状树深度可达 n，
 //           Windows 默认 1MB 栈跑满数据会爆，提交时用 -Wl,--stack,268435456。

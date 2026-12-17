@@ -5,13 +5,11 @@
 //   任意两条线段不能相交，返回连接的方法数。
 //   注意！答案不是对 10^9 + 7 取模，而是对 10^8 + 7 取模！
 // 题目链接：https://www.luogu.com.cn/problem/P1976
-// 原文件  ：src/class147/Code02_CircleLine.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_CircleLine.cpp -o Code02
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code02_CircleLine {
 
     static const int MOD = 100000007;

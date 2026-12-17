@@ -1,4 +1,3 @@
-// 网络，java版
 // 一共有n个服务器，给定n-1条边，所有服务器连成一棵树
 // 某两个服务器之间的路径上，可能接受一条请求，路径上的所有服务器都需要保存该请求的重要度
 // 一共有m条操作，每条操作是如下3种类型中的一种，操作依次发生，第i条操作发生的时间为i
@@ -11,7 +10,6 @@
 //
 // C++ 移植说明：
 // 1）链式前向星的 next 与 std::next 同名，按规范改名为 nxt，含义不变
-// 2）dfs1（递归版）在 Java 里会爆栈，所以 Java 版 main 调的是迭代版 dfs2；本文件完全照抄这个选择，
 //    同时保留递归版 dfs1 作对照
 // 3）清空动作（head、tree、cntg、cntd、cntq）集中在 init()，main / tests 显式调用
 
@@ -91,7 +89,6 @@ void addEdge(int u, int v) {
 	head[u] = cntg;
 }
 
-// 递归版，C++可以通过，java会爆栈
 void dfs1(int u, int f) {
 	fa[u] = f;
 	dep[u] = dep[f] + 1;

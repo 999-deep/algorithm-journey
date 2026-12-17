@@ -4,14 +4,12 @@
 //   p 中 '.' 匹配任意 1 个字符，'*' 让其前面那个字符出现任意次（含 0 次）。
 //   返回 p 能否完整匹配 s。p 不以 '*' 开头，也没有相邻 '*'。
 // 题目链接：https://leetcode.cn/problems/regular-expression-matching/
-// 原文件  ：src/class074/Code04_RegularExpressionMatching.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_RegularExpressionMatching.cpp -o Code04
 // 提交 LeetCode 时把类名改成 Solution。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code04_RegularExpressionMatching {
 
     static bool isMatch1(const string& str, const string& pat) {
@@ -129,7 +127,6 @@ struct Code04_RegularExpressionMatching {
 
 #ifndef NO_MAIN
 int main() {
-    // 原 java 无 main（LeetCode 模式），这里读入两行：s 与 p
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
     string s, p;

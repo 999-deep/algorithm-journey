@@ -5,7 +5,6 @@
 //   输出点双连通分量个数，每个分量的节点编号按从小到大输出，
 //   分量之间按编号序列的字典序从小到大输出。
 // 题目链接：https://www.luogu.com.cn/problem/B3610
-// 原文件  ：src/class193/Code05_VBCC1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_VBCC1.cpp -o Code05_1
 // 说明    ：ACM 模式，提交时类名改 Main。main 调迭代版 tarjan2。
 //           与 Code04 的区别：这里收点双的条件是 low[v] == dfn[u]，
@@ -14,7 +13,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code05_VBCC1 {
 
     static const int MAXN = 50001;
@@ -42,7 +40,6 @@ struct Code05_VBCC1 {
     inline static int u, status, e;
     inline static int stacksize;
 
-    // 对应 java 的 VbccCmp：先逐位比，都相等时短的排前面
     struct VbccCmp {
         bool operator()(const vector<int>& o1, const vector<int>& o2) const {
             int size = (int) min(o1.size(), o2.size());

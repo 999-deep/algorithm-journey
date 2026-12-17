@@ -3,7 +3,6 @@
 // 题目：最优账单平衡
 //   给出若干笔转账 [from, to, amount]，求还清所有债务所需的最小交易笔数。
 // 题目链接：https://leetcode.cn/problems/optimal-account-balancing/
-// 原文件  ：src/class081/Code02_OptimalAccountBalancing.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_OptimalAccountBalancing.cpp -o Code02
 // 说明    ：LeetCode 模式，提交时把 struct 名改成 Solution。
 // ============================================================
@@ -17,7 +16,6 @@ using namespace std;
 // 请你计算并返回还清所有债务的最小交易笔数
 // 测试链接 : https://leetcode.cn/problems/optimal-account-balancing/
 
-// 保留原 Java 类名
 struct Code02_OptimalAccountBalancing {
 
     // 题目说了人员编号的最大范围：0 ~ 12

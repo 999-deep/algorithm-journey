@@ -1,11 +1,8 @@
 ﻿// ============================================================
 // 第 211 集【挺难】网络流经典模型（Dinic 最大流） · Code05_NetworkThroughput2
 // 题目：网络吞吐量 · 洛谷 P3171
-//   原 java 目录里这一份的正文是注释掉的 C++ 版，这里整理成合法、可编译的 cpp。
 // 题目链接：https://www.luogu.com.cn/problem/P3171
-// 原文件  ：src/class211/Code05_NetworkThroughput2.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_NetworkThroughput2.cpp -o bin
-// 说明    ：与 Code0X 同名 Java 版逻辑完全一样，保留原 C++ 版的全局数组写法。
 // ============================================================
 
 #include <bits/stdc++.h>

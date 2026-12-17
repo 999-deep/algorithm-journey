@@ -4,7 +4,6 @@
 //   n 个点（编号 1~n），m 条查询 qx qy qk，打印距离 (qx,qy) 第 qk 远的点编号。
 //   距离相同则编号小的更远。1<=n<=10^5，1<=m<=10^4，1<=qk<=20。
 // 题目链接：https://www.luogu.com.cn/problem/P2093
-// 原文件  ：src/class205/Code02_QueryKthFarthest1.java（java 版，randomized-select 建树）
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_QueryKthFarthest1.cpp -o Code02
 // ============================================================
 #include <bits/stdc++.h>

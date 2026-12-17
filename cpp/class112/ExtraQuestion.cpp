@@ -4,7 +4,6 @@
 //   L 个色板初始都是 1 号颜色，T 种颜色；操作 C A B C 把 [A,B] 涂成 C 色，
 //   操作 P A B 查询 [A,B] 内一共有几种颜色。
 // 题目链接：https://www.luogu.com.cn/problem/P1558
-// 原文件  ：src/class112/ExtraQuestion.java
 // 编译    ：g++ -std=c++17 -O2 -Wall ExtraQuestion.cpp -o Extra
 // ============================================================
 #include <bits/stdc++.h>
@@ -37,7 +36,6 @@ struct ExtraQuestion {
 	inline static int change[MAXN << 2];
 
 	// 懒更新信息，范围上是否有重置任务
-	// 原 Java 里这个字段叫 update，和下面的方法 update 同名（Java 允许）；
 	// C++ 同一作用域内不允许数据成员与成员函数同名，所以字段改名为 hasUpdate，
 	// 方法名 update 保持不变，逻辑完全一致。
 	inline static bool hasUpdate[MAXN << 2];
@@ -117,7 +115,6 @@ struct ExtraQuestion {
 	// 返回n的二进制中有几个1
 	// 该实现讲解031的题目6讲过了
 	// 你也可以用更简单的写法
-	// Java 的 >>> 是无符号右移，C++ 里把 n 转成 unsigned 再右移才是同样语义
 	static int cntOnes(int n) {
 		unsigned x = (unsigned) n;
 		x = (x & 0x55555555u) + ((x >> 1) & 0x55555555u);

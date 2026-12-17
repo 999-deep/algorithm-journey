@@ -3,14 +3,12 @@
 // 题目：打家劫舍 III
 //   二叉树上的打家劫舍：相邻（父子）节点不能同时偷，求最大收益。
 // 题目链接：https://leetcode.cn/problems/house-robber-iii/
-// 原文件  ：src/class037/Code07_HouseRobberIII.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code07_HouseRobberIII.cpp -o Code07
 // 说明    ：LeetCode 模式。提交时把外层类名改成 Solution。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code07_HouseRobberIII {
 
     // 不提交这个类
@@ -56,7 +54,6 @@ struct Code07_HouseRobberIII {
 };
 
 #ifndef NO_MAIN
-// 原 java 是 LeetCode 方法，没有 main。这里做一个最小演示。
 int main() {
     using T = Code07_HouseRobberIII::TreeNode;
     T* root = new T(3);

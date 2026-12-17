@@ -6,7 +6,6 @@
 //   输出字典序最小的方案，无解输出 No Solution。
 //   1 <= m <= 1326
 // 题目链接：https://www.luogu.com.cn/problem/P1341
-// 原文件  ：src/class188/Code05_LetterPairs1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_LetterPairs1.cpp -o Code05_1
 // 说明    ：ACM 模式，提交时把结构体名改成 Main。
 // ============================================================

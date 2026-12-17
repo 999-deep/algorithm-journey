@@ -4,7 +4,6 @@
 //   一排房屋 nums[i] 的钱数，不能偷相邻房屋，需要至少偷 k 间，
 //   能力 = 单间偷到的最大金额，求最小能力值。
 // 题目链接：https://leetcode.cn/problems/house-robber-iv/
-// 原文件  ：src/class070/Code05_HouseRobberIV.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_HouseRobberIV.cpp -o Code05
 // 说明    ：LeetCode 模式，提交时把 struct 名改成 Solution。
 // ============================================================
@@ -22,7 +21,6 @@ using namespace std;
 // 返回小偷需要的最小窃取能力值
 // 测试链接 : https://leetcode.cn/problems/house-robber-iv/
 
-// 保留原 Java 类名（提交 LeetCode 时改名 Solution）
 struct Code05_HouseRobberIV {
 
     static int minCapability(vector<int>& nums, int k) {

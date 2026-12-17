@@ -4,7 +4,6 @@
 //   树上 n 个节点编号 0 ~ n-1，parent[i] 是节点 i 的父节点，根是 0。
 //   getKthAncestor(i, k) 返回 i 往上跳 k 步到达的节点编号，不存在返回 -1。
 // 题目链接：https://leetcode.cn/problems/kth-ancestor-of-a-tree-node/
-// 原文件  ：src/class118/Code01_KthAncestor.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_KthAncestor.cpp -o Code01
 // 提交 LeetCode 时：把内层 struct TreeAncestor 提出来、改名 Solution 即可
 //   （构造函数保持 TreeAncestor(int n, vector<int>& parent) 的语义）
@@ -20,7 +19,6 @@ using namespace std;
 // TreeAncestor(int n, int[] parent) : 初始化
 // getKthAncestor(int i, int k) : 返回节点i的第k个祖先节点，不存在返回-1
 // 测试链接 : https://leetcode.cn/problems/kth-ancestor-of-a-tree-node/
-// 保留原 Java 类名 Code01_KthAncestor；原 Java 里的 TreeAncestor 是内层类，
 // 这里同样保留成内层 struct，两个名字都不改。
 struct Code01_KthAncestor {
 
@@ -108,7 +106,6 @@ struct Code01_KthAncestor {
 
 };
 
-// LeetCode 模式，原 Java 没有 main，这里只留一个手动自测入口
 #ifndef NO_MAIN
 int main() {
 	int n;

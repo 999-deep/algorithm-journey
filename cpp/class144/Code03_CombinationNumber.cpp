@@ -7,14 +7,11 @@
 //   一共有 t 组测试，所有测试的 k 都为同一个值，每组给定 n 和 m。
 //   1 <= t <= 10^4，2 <= k <= 21，0 <= n、m <= 2000
 // 题目链接：https://www.luogu.com.cn/problem/P2822
-// 原文件  ：src/class144/Code03_CombinationNumber.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_CombinationNumber.cpp -o Code03
-// 提交时把结构体名改成 Main（原 java 注释也是这么写的）
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code03_CombinationNumber {
 
 	static const int MAXV = 2000;

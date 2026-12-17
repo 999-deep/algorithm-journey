@@ -4,7 +4,6 @@
 //   m x n 的 grid，0 是空格子、1 是可移除障碍物，每次可移除一个障碍物，
 //   求从 (0,0) 走到 (m-1,n-1) 最少移除几个障碍物。
 // 题目链接：https://leetcode.cn/problems/minimum-obstacle-removal-to-reach-corner/
-// 原文件  ：src/class062/Code03_MinimumObstacleRemovalToReachCorner.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_MinimumObstacleRemovalToReachCorner.cpp -o Code03
 // 说明    ：LeetCode 模式，提交时把 struct 名改成 Solution。
 //           0-1 BFS（双端队列），边权只有 0 和 1，不需要堆。
@@ -22,7 +21,6 @@ using namespace std;
 // 返回需要移除的障碍物的最小数目
 // 测试链接 : https://leetcode.cn/problems/minimum-obstacle-removal-to-reach-corner/
 
-// 保留原 Java 类名（提交 LeetCode 时改名 Solution）
 struct Code03_MinimumObstacleRemovalToReachCorner {
 
     static int minimumObstacles(vector<vector<int>>& grid) {
@@ -30,7 +28,6 @@ struct Code03_MinimumObstacleRemovalToReachCorner {
         int m = (int)grid.size();
         int n = (int)grid[0].size();
         vector<vector<int>> distance(m, vector<int>(n, INT_MAX));
-        // Java 用 ArrayDeque<int[]>；这里用 deque<pair<int,int>>，队头队尾都能进出
         deque<pair<int, int>> dq;
         dq.push_front({ 0, 0 });
         distance[0][0] = 0;

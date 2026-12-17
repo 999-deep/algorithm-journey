@@ -3,11 +3,9 @@
 // 题目：Great Cow Gathering G（牛群聚集，迭代版）
 //   树上每个点有 cow[i] 头牛，边有长度，求把全部牛集中到某点的最小总路程。
 // 题目链接：https://www.luogu.com.cn/problem/P2986
-// 原文件  ：src/class120/Code03_GreatCowGathering2.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_GreatCowGathering2.cpp -o Code03_2
 // 提交时把类名改成 Main（本题为 ACM 模式，直接跑 main 即可）
 // 与 Code03_GreatCowGathering1 的关系：同一道题的迭代实现，答案完全一致，
-// 但不受栈深限制，java 也只在这个版本上能通过。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
@@ -22,7 +20,6 @@ using namespace std;
 // 测试链接 : https://www.luogu.com.cn/problem/P2986
 // 提交以下的code，提交时请把类名改成"Main"，可以通过所有用例
 
-// 保留原 Java 类名
 struct Code03_GreatCowGathering2 {
 
     static const int MAXN = 100001;

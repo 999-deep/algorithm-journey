@@ -5,7 +5,6 @@
 //   a 后只能接 e；e 后接 a/i；i 后不能接 i；o 后接 i/u；u 后接 a
 //   求长度为 n 的合法字符串数，对 1000000007 取模
 // 题目链接：https://leetcode.cn/problems/count-vowels-permutation/
-// 原文件  ：src/class098/Code06_CountVowelsPermutation.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code06_CountVowelsPermutation.cpp -o Code06
 // 提交    ：提交 LeetCode 时把类名 Code06_CountVowelsPermutation 改成 Solution
 // ============================================================
@@ -22,7 +21,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名（LeetCode 提交时改成 Solution）
 struct Code06_CountVowelsPermutation {
 
     using Mat = vector<vector<int>>;
@@ -60,7 +58,6 @@ struct Code06_CountVowelsPermutation {
         for (int i = 0; i < n; i++) {
             for (int j = 0; j < m; j++) {
                 for (int c = 0; c < k; c++) {
-                    // 对应 Java 的 (int)(((long) a[i][c] * b[c][j] + ans[i][j]) % MOD)
                     ans[i][j] = (int) (((long long) a[i][c] * b[c][j] + ans[i][j]) % MOD);
                 }
             }

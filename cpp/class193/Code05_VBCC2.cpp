@@ -3,7 +3,6 @@
 // 题目：点双连通分量模版题2 · 洛谷 B3610
 //   与 Code05_VBCC1 同一题，这里用递归版 Tarjan。
 // 题目链接：https://www.luogu.com.cn/problem/B3610
-// 原文件  ：src/class193/Code05_VBCC2.java
 //           （原文件是注释掉的 C++ 版，这里还原并补上 main）
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_VBCC2.cpp -o Code05_2
 // 说明    ：ACM 模式，提交时类名改 Main。
@@ -13,7 +12,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code05_VBCC2 {
 
     static const int MAXN = 50001;
@@ -36,7 +34,6 @@ struct Code05_VBCC2 {
 
     inline static vector<vector<int>> vbccArr;
 
-    // 对应 java 的 VbccCmp：字典序比较
     static bool VbccCmp(const vector<int>& o1, const vector<int>& o2) {
         int size = (int) min(o1.size(), o2.size());
         for (int i = 0; i < size; i++) {

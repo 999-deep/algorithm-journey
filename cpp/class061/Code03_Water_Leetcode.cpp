@@ -4,7 +4,6 @@
 //   n 栋房子，i 号房打井花费 wells[i-1]，管道 pipes[j]={u,v,cost}；
 //   求让所有房子都有水的最小总花费
 // 题目链接：https://leetcode.cn/problems/optimize-water-distribution-in-a-village/
-// 原文件  ：src/class061/Code03_Water_Leetcode.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_Water_Leetcode.cpp -o Code03_Water_Leetcode
 // 提交 LeetCode 时把结构体名 Code03_Water_Leetcode 改成 Solution
 // ============================================================

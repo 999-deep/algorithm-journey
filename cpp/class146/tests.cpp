@@ -438,7 +438,6 @@ static void testPerfectShuffle() {
 		CHECK(a2 == want, "完美洗牌：shuffle2 与目标形态一致（长度 2..400）");
 	}
 
-	// (b) 大数组随机范围对拍（和原 java 的 main 用同一套随机逻辑）
 	const int N = 10000;
 	vector<int> arr1 = Code05_PerfectShuffle::randomArray(N, 100000);
 	vector<int> arr2 = Code05_PerfectShuffle::copyArray(arr1);

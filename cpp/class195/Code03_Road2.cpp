@@ -1,10 +1,8 @@
 ﻿// ============================================================
 // 第 195 集【挺难】线段树优化建图  ·  Code03_Road2
 // 题目：道路（HDU 5669）—— 原作者给的 C++ 版
-//   原 java 文件 Code03_Road2.java 里整段是注释掉的 C++，
 //   这里原样整理成合法 cpp，逻辑与 Code03_Road1 一致。
 // 题目链接：https://acm.hdu.edu.cn/showproblem.php?pid=5669
-// 原文件  ：src/class195/Code03_Road2.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_Road2.cpp -o Code03_2
 // ============================================================
 #include <bits/stdc++.h>

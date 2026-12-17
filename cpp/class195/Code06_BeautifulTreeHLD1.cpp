@@ -6,21 +6,18 @@
 //     2 a b c：a~b 路径上最大值必须是 c 这个点
 //   （保证 c 在 a~b 路径上）。有解输出任意一组合法赋值，无解输出 -1。
 // 题目链接：https://www.luogu.com.cn/problem/CF1904F
-// 原文件  ：src/class195/Code06_BeautifulTreeHLD1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code06_BeautifulTreeHLD1.cpp -o Code06_1
 // 说明    ：值小 -> 值大建一条有向边（关系图必须无环，拓扑序即赋值）。
 //           「路径最小值是 c」= c 到路径其余部分各连一条 c->x（c 比它们都小）
 //           「路径最大值是 c」= 其余部分各连一条 x->c。
 //           路径拆成 O(log n) 个连续 dfs 序区间，用树链剖分 + 线段树优化建图：
 //           出树（点->区间，子->父）给 rangeToX 用；入树（区间->点，父->子）给 xToRange 用。
-//           【递归深度】dfs1/dfs2 在链状树上深度 O(n)，原 java 就是递归，
 //           这里保留递归不改迭代；若评测栈小需自行改迭代或调大栈。
 //           拓扑时只有真实点(u<=n)才赋值，ans[seg[u]] = ++val。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 读写工具类（照原 java 的 FastReader 转写）
 struct FastReader {
     static const int SZ = 1 << 16;
     char buffer[SZ];

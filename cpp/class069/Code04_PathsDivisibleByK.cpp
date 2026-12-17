@@ -5,14 +5,12 @@
 //   从起点 (0,0) 出发，每步只能往下或者往右，想要到达终点 (m-1, n-1)
 //   返回路径和能被 k 整除的路径数目，答案对 1000000007 取模
 // 题目链接：https://leetcode.cn/problems/paths-in-matrix-whose-sum-is-divisible-by-k/
-// 原文件  ：src/class069/Code04_PathsDivisibleByK.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_PathsDivisibleByK.cpp -o Code04
 // 提交 LeetCode 时把结构体名 Code04_PathsDivisibleByK 改成 Solution
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code04_PathsDivisibleByK {
 
     inline static int mod = 1000000007;

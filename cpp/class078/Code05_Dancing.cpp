@@ -4,7 +4,6 @@
 //   n 个职员构成一棵以校长为根的树，每人有快乐值；
 //   直接上司来了下属就不来，求最大快乐值之和。
 // 题目链接：https://www.luogu.com.cn/problem/P1352
-// 原文件  ：src/class078/Code05_Dancing.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_Dancing.cpp -o Code05
 // 说明    ：ACM 模式，提交时把 struct 名改成 Main。
 // ============================================================
@@ -27,7 +26,6 @@ using namespace std;
 // 这是输入输出处理效率很高的写法
 // 提交以下的code，提交时请把类名改成"Main"，可以直接通过
 
-// 保留原 Java 类名
 struct Code05_Dancing {
 
     static const int MAXN = 6001;

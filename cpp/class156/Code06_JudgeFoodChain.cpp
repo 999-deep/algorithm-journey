@@ -5,10 +5,8 @@
 //   1 X Y（同类）、2 X Y（X 吃 Y）。与前面真话冲突、编号 > n、或「吃自己」都算假话，
 //   返回假话数量。1 <= n <= 5*10^4，1 <= k <= 10^5。
 // 题目链接：https://www.luogu.com.cn/problem/P2024
-// 原文件  ：src/class156/Code06_JudgeFoodChain.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code06_JudgeFoodChain.cpp -o Code06
 // （find 是递归的，最坏链长 5*10^4，本地跑大测试用 "-Wl,--stack,268435456"）
-// 提交时把结构体名改成 Main（原 java 注释也是这么写的）
 // ============================================================
 #include <iostream>
 #include <vector>
@@ -98,7 +96,6 @@ struct Code06_JudgeFoodChain {
 		return true;
 	}
 
-	// 对应原 Java 的 main：n k，然后 k 行 op l r，输出一行假话数量
 	void solve() {
 		if (!(std::cin >> n >> k)) return;
 		init(n);

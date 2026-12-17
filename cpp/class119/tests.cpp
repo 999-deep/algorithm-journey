@@ -264,7 +264,6 @@ static void testTruckingMax() {
 		CHECK(r1 == r2, "truck max 对称性 a=%d b=%d r1=%d r2=%d", a, b, r1, r2);
 		CHECK(r1 == -1 || a == b || (r1 >= 0 && r1 <= 100000), "truck max 值域 a=%d b=%d r=%d",
 			  a, b, r1);
-		// 自己到自己：容量视作无穷（原 java 用 Integer.MAX_VALUE）
 		CHECK(Code02_Trucking::lca(a, a) == INT_MAX, "truck self != INF");
 	}
 	printf("  [5] Trucking n=1e4/m=5e4/q=3e4 边界 OK\n");

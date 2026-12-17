@@ -1,11 +1,9 @@
 // ============================================================
 // 第 179 集 莫队专题4-莫队综合应用 · Code07_RabbitHole2
 // 题目：掉进兔子洞（作者提供的 C++ 版本）· 洛谷 P4688
-//   原 java 文件里是一整段被注释掉的 C++ 代码，这里还原成可编译的 .cpp。
 //   逻辑与 Code07_RabbitHole1 完全一样，只是位图换成了 std::bitset。
 //   1 <= n、m <= 10^5，1 <= arr[i] <= 10^9
 // 题目链接：https://www.luogu.com.cn/problem/P4688
-// 原文件  ：src/class179/Code07_RabbitHole2.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code07_RabbitHole2.cpp -o Code07_RabbitHole2
 //           3 万个 bitset<100001> 静态占约 375MB，Windows 下再加
 //           "-Wl,--stack,268435456"
@@ -25,7 +23,6 @@ using namespace std;
 // 1 <= arr[i] <= 10^9
 // 测试链接 : https://www.luogu.com.cn/problem/P4688
 
-// 保留原 Java 类名
 struct Code07_RabbitHole2 {
 
     struct Query {

@@ -4,14 +4,12 @@
 //   给定大小为 n 的数组 nums，返回出现次数大于 n/2 的数；
 //   不存在这样的数返回 -1。
 // 题目链接：https://leetcode.cn/problems/majority-element/
-// 原文件  ：src/class116/Code01_WaterKing.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_WaterKing.cpp -o Code01
 // 说明    ：LeetCode 模式，提交时把 struct Code01_WaterKing 改名成 Solution
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code01_WaterKing {
 
     // 摩尔投票：一次删掉两个不同的数，剩下的候选再验一次真身

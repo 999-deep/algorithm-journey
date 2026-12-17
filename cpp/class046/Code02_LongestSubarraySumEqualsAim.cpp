@@ -3,7 +3,6 @@
 // 题目：返回无序数组中累加和为给定值的最长子数组长度
 //   数组元素可正、可负、可 0，求所有子数组中累加和恰好为 aim 的最长长度。
 // 题目链接：https://www.nowcoder.com/practice/36fb0fd3c656480c92b569258a1223d5
-// 原文件  ：src/class046/Code02_LongestSubarraySumEqualsAim.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_LongestSubarraySumEqualsAim.cpp -o Code02
 // 说明    ：ACM 模式，提交时把结构体名改成 Main 即可通过。
 // ============================================================
@@ -28,7 +27,6 @@ struct Code02_LongestSubarraySumEqualsAim {
 
     // key : 某个前缀和
     // value : 这个前缀和最早出现的位置
-    // 原 java 是 HashMap<Integer, Integer>，C++ 用 unordered_map 等价
     inline static unordered_map<int, int> map;
 
     static int compute() {
@@ -51,9 +49,7 @@ struct Code02_LongestSubarraySumEqualsAim {
 };
 
 #ifndef NO_MAIN
-// 原 java 的 main：while 读 n、aim、n 个数，每组输出一行答案，直到 EOF
 int main() {
-    // 关同步 + 绑 cin/cout，等价于原 java 的 BufferedReader/PrintWriter
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
     while (cin >> Code02_LongestSubarraySumEqualsAim::n) {

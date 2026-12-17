@@ -1,12 +1,10 @@
 ﻿// ============================================================
 // 第 152 集【扩展】有序表专题5-FHQ Treap  ·  Code04_LiteraryTree1
-// 文艺平衡树，FHQ-Treap实现范围翻转，java版本（洛谷 P3391「文艺平衡树」）
 // 长度为n的序列，下标从1开始，一开始序列为1, 2, ..., n
 // 接下来会有k个操作，每个操作给定l，r，表示从l到r范围上的所有数字翻转
 // 做完k次操作后，从左到右打印所有数字
 // 1 <= n, k <= 10^5
 // 测试链接 : https://www.luogu.com.cn/problem/P3391
-// 原文件  ：src/class152/Code04_LiteraryTree1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_LiteraryTree1.cpp -o c04a
 // 输入    ：第一行 n k，之后 k 行 l r
 // 说明    ：字段名 reverse 与 std::reverse 重名，但 reverse 是类作用域里的成员，
@@ -18,7 +16,6 @@
 
 using namespace std;
 
-// 保留原 Java 类名，类写成 struct，字段全 public
 struct Code04_LiteraryTree1 {
 
 	static const int MAXN = 100001;

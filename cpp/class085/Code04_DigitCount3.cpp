@@ -3,14 +3,11 @@
 // 题目：数字 1 的个数（LeetCode 233）
 //   给定一个整数 n，计算所有小于等于 n 的非负整数中数字 1 出现的个数
 // 题目链接：https://leetcode.cn/problems/number-of-digit-one/
-// 原文件  ：src/class085/Code04_DigitCount3.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_DigitCount3.cpp
 // ============================================================
-// 【C++ 移植要点 —— 原 Java 版本在这里有溢出问题】
 // 原写法：for (int right = 1, tmp = num, left, cur; tmp != 0; right *= 10, tmp /= 10)
 //   num = 1e9 时最高位那一轮的 right = 1e9，
 //   循环最后一步 right *= 10 得到 1e10，超出 int 的可表示范围。
-//   Java 的 int 乘法是定义好的回绕（1e10 mod 2^32），所以原版碰巧还能跑；
 //   C++ 的有符号溢出是未定义行为，必须改成 long long。
 // ============================================================
 #include <bits/stdc++.h>

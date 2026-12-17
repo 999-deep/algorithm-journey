@@ -11,7 +11,6 @@
 // 所有操作的次数 <= 10^5
 // -10^7 <= x <= +10^7
 // 测试链接 : https://www.luogu.com.cn/problem/P3369
-// 原文件  ：src/class152/Code02_FHQTreapWithoutCount1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_FHQTreapWithoutCount1.cpp -o c02a
 // 输入    ：第一行 n，之后 n 行 op x；op=3/4/5/6 时输出答案
 // ============================================================
@@ -23,7 +22,6 @@
 
 using namespace std;
 
-// 保留原 Java 类名，类写成 struct，字段全 public
 struct Code02_FHQTreapWithoutCount1 {
 
 	static const int MAXN = 100001;
@@ -115,7 +113,6 @@ struct Code02_FHQTreapWithoutCount1 {
 		// 但 right[0] 正好是上面那次 split 出来的 l，于是 merge(left[m], right[m])
 		// 变成 merge(0, l) == l，再 merge(l, l)：priority 相等走 right[l] = merge(right[l], l)，
 		// 使 right[l] 指回自己，树自环、之后 split 死递归。
-		// 原版 java 也没有这个判断，因为 P3369 保证「删除的数一定存在」；移植保持与原版一致，
 		// 由 tests.cpp 侧约束数据（Code02 只喂互不相同的值、只删存在的值）。
 		// 另一个差异：本函数会把等于 num 的节点全部摘掉（m 是整棵等值子树），是 set 语义，
 		// 重复值请用 Code01 的词频压缩版。

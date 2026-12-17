@@ -3,13 +3,11 @@
 // 题目：树状数组范围增加、范围查询模版（P3372 【模板】线段树 1）
 //   给定长度为 n 的数列，支持「[l,r] 每个数加 v」和「求 [l,r] 区间和」两种操作。
 // 题目链接：https://www.luogu.com.cn/problem/P3372
-// 原文件  ：src/class108/Code03_IndexTreeIntervalAddIntervalQuery.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_IndexTreeIntervalAddIntervalQuery.cpp -o Code03
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code03_IndexTreeIntervalAddIntervalQuery {
 
     static const int MAXN = 100001;

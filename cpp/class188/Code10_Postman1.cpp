@@ -6,7 +6,6 @@
 //   存在就输出 TAK 并打印依次经过的点，否则输出 NIE。
 //   2 <= n <= 5*10^4，1 <= m <= 2*10^5，0 <= t <= 10^4，序列节点总量 <= 2*10^6
 // 题目链接：https://www.luogu.com.cn/problem/P3443
-// 原文件  ：src/class188/Code10_Postman1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code10_Postman1.cpp -o Code10_1
 // 说明    ：ACM 模式。核心是「先按序列把边串成链，再把链当成新图跑欧拉回路」，
 //           链内部顺序被固定，最后 decompress 把链展开回原始点序列。
@@ -16,7 +15,6 @@ using namespace std;
 
 struct Code10_Postman1 {
 
-    // (a, b) 两个 int 压成一个 long long 当哈希 key，替代 java 的 HashMap<Long, Integer>
     struct PairMap {
         unordered_map<long long, int> map;
 

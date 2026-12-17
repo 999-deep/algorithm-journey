@@ -4,14 +4,12 @@
 //   与 Code02_StarWars1 同一道题、同一份逻辑：原文件给的是课程配套的 C++ 版本（整段被注释掉），
 //   这里取消注释、补上文件头，整理成可编译的合法 C++17 程序。
 // 题目链接：https://www.luogu.com.cn/problem/P3324
-// 原文件  ：src/class212/Code02_StarWars2.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_StarWars2.cpp -o Code02StarWars2
 // 说明    ：ACM 模式，提交时把类名改成 Main；输入输出沿用原作者写的 scanf/printf。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名（原 C++ 版是全局写法，这里收进同名 struct，避免多文件链接时重名）
 struct Code02_StarWars2 {
 
     static const int MAXK = 51;

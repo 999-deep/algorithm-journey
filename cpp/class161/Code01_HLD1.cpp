@@ -1,5 +1,4 @@
-﻿// 重链剖分模版题，java版 的 C++17 移植
-// 一共有n个节点，给定n-1条边，节点连成一棵树
+﻿// 一共有n个节点，给定n-1条边，节点连成一棵树
 // 给定每个节点的初始权值，给定树的头节点编号root
 // 一共有m条操作，每种操作是如下4种类型中的一种
 // 操作 1 x y v : x到y的路径上，每个节点值增加v
@@ -12,11 +11,8 @@
 // 查询操作时，打印(查询结果 % MOD)，题目会给定MOD值
 // 测试链接 : https://www.luogu.com.cn/problem/P3384
 //
-// 移植说明（与 java 版逐行对应，逻辑未改）：
 // 1. next -> nxt，避开 std::next；MAXN、MAXN<<2 的数组尺寸保持原样。
-// 2. 类字段全部提为全局变量；java 的 static 数组天然零初始化，C++ 的 BSS 也是，
 //    需要复用时统一走 init()，不在各函数里散落清零。
-// 3. main 里调的是迭代版 dfs3 / dfs4（java 递归版在 1e5 深链上会爆栈）；
 //    递归版 dfs1 / dfs2 原样保留，作为对照，不参与运行。
 // 4. 输出用 "\n" 代替 println，避免 endl 的强制 flush。
 
@@ -52,7 +48,6 @@ void addEdge(int u, int v) {
 	head[u] = cntg;
 }
 
-// 递归版，C++可以通过，java会爆栈
 // 来到节点u，节点u树上的父节点是f
 // dfs1的过程去设置 fa dep siz son
 void dfs1(int u, int f) {
@@ -76,7 +71,6 @@ void dfs1(int u, int f) {
 	}
 }
 
-// 递归版，C++可以通过，java会爆栈
 // 来到节点u，节点u所在重链的头节点是t
 // dfs2的过程去设置 top dfn seg
 void dfs2(int u, int t) {

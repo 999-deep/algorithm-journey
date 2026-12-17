@@ -6,11 +6,9 @@
 //     操作 1 x : 翻转 x 的颜色
 // 题目链接：https://www.luogu.com.cn/problem/SP16549
 //           https://www.spoj.com/problems/QTREE6/
-// 原文件  ：src/class204/Code02_QTREE6_1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_QTREE6_1.cpp -o Code02
 // 说明    ：ACM 模式，提交时把结构体名改成 Main。
 // 注意    ：dfs 是递归，n 到 1e5 时链状数据递归约 1e5 层，本机测试请
-//           用较小的 n（原 java 也是递归，这里不擅自改迭代）。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;

@@ -8,10 +8,8 @@
 // 1 <= n、m、k <= 5 * 10^5
 // 测试链接 : https://www.luogu.com.cn/problem/CF1444C
 // 测试链接 : https://codeforces.com/problemset/problem/1444/C
-// 如下实现是C++的版本，C++版本和java版本逻辑完全一样
 // 提交如下代码，可以通过所有测试用例
 //
-// 本文件 = 原 Java 源码里被注释掉的 C++ 段原样放开，只做三处规范化：
 // 1）补上 #include <iostream> / <algorithm>，using namespace std 换成显式 std::
 // 2）补一个 init()：cnt / opsize 清零、conflict[1..k] 清空（反复调用才正确）
 // 3）函数名 Union 保留；crossEdge 用它自己的 struct CrossEdge + std::sort

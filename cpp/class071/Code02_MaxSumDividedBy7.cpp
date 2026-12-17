@@ -4,7 +4,6 @@
 //   给定一个非负数组 nums，可以任意选择数字组成子序列，
 //   但子序列的累加和必须被 7 整除，返回最大累加和。
 // 题目链接：对数器验证（无外链）
-// 原文件  ：src/class071/Code02_MaxSumDividedBy7.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_MaxSumDividedBy7.cpp -o Code02
 // 说明    ：本题不是 LeetCode 题，maxSum1 是暴力、maxSum2 是 O(n) 正式方法，
 //           main 是原作者的随机对数器（原样保留）。
@@ -12,7 +11,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code02_MaxSumDividedBy7 {
 
     // 暴力方法

@@ -3,9 +3,6 @@
 // 题目：最大半连通子图 · 洛谷 P2272 [ZJOI2007] 最大半连通子图
 //   求最大半连通子图的点数与个数（对 x 取余）。
 // 题目链接：https://www.luogu.com.cn/problem/P2272
-// 原文件  ：src/class190/Code05_MaximumSemi2.java
-// 说明    ：原 java 文件正文是整段注释的 C++ 代码（左老师 C++ 版），
-//          这里还原成可编译文件。C++ 版比 java 版多了一句 cnte = 0，
 //          本文件也保留（多组数据/多次调用时更安全）。
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_MaximumSemi2.cpp -o Code05b
 // 注意    ：递归 tarjan，n 到 10^5，Windows 默认 1MB 栈上长链会爆栈，

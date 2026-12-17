@@ -5,11 +5,9 @@
 //   使所有 小于 x 的节点都出现在 大于或等于 x 的节点之前，
 //   并且保留两个分区中每个节点的初始相对位置。
 // 题目链接：https://leetcode.cn/problems/partition-list/
-// 原文件  ：src/class012/PartitionList.java
 // 编译    ：g++ -std=c++17 -O2 -Wall PartitionList.cpp -o PartitionList
 //
 // 提交 LeetCode 时把 struct PartitionList 改名为 Solution。
-// 原 java 里 Solution 是 PartitionList 的内部类，这里把它的静态方法
 // 提升到外层 struct 上，类名依旧保留 PartitionList，避免和 tests.cpp
 // 里其它题的同名类冲突。
 // ============================================================

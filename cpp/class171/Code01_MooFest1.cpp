@@ -1,6 +1,4 @@
-﻿// 奶牛音量和 —— Java 版直译
-// Java 源：zuo-src/algorithm-journey-main/src/class171/Code01_MooFest1.java
-// 题目：n 只奶牛，每只给定听力 v、坐标 x；任意一对的贡献 = max(vi,vj) * |xi-xj|，
+﻿// 题目：n 只奶牛，每只给定听力 v、坐标 x；任意一对的贡献 = max(vi,vj) * |xi-xj|，
 //       求所有 n*(n-1)/2 对的和。1 <= n,v,x <= 5*10^4
 // 测试链接：https://www.luogu.com.cn/problem/P5094
 // 做法：按 v 升序排序，跑 CDQ 分治。分治的每一层，左半区 v 更小，
@@ -21,7 +19,6 @@ int n;
 Node arr[MAXN];
 Node tmp[MAXN];
 
-// 与 Java 版 FastReader 等价的字节流读入
 struct FastReader {
     static const int SZ = 1 << 20;
     char buf[SZ];

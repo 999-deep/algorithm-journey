@@ -3,9 +3,7 @@
 // 题目：郁闷的出纳员（洛谷 P1486，C++ 提出版）
 //   四种操作 I / A / S / F 同 Code02_FrustratedCashier1
 // 题目链接：https://www.luogu.com.cn/problem/P1486
-// 原文件  ：src/class153/Code02_FrustratedCashier2.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_FrustratedCashier2.cpp -o Code02b
-// 说明    ：原 java 文件里是一段被整体注释掉的 C++ 参考实现。原文原样
 //           保留在注释里（见下），再写成可编译的 struct 版本；变量名沿用
 //           参考版 fa / ls / rs / siz，避免和 std::left / std::right /
 //           std::size 撞名。
@@ -15,7 +13,6 @@
 #include <algorithm>
 
 // ------------------------------------------------------------
-// 原 java 文件里的 C++ 参考实现（原文保留，未改动）
 // ------------------------------------------------------------
 // 郁闷的出纳员(C++版)
 // 最低薪水为limit，一旦员工薪水低于limit，员工会离职，实现如下四种操作
@@ -25,7 +22,6 @@
 // F x : 查询第x多的工资，如果x大于当前员工数量，打印-1
 // 所有操作完成后，打印有多少员工在操作期间离开了公司
 // 测试链接 : https://www.luogu.com.cn/problem/P1486
-// 如下实现是C++的版本，C++版本和java版本逻辑完全一样
 // 提交如下代码，可以通过所有测试用例
 //
 //#include <iostream>

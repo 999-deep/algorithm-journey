@@ -2,8 +2,6 @@
 // 第 006 集【入门】二分搜索  ·  Code03_FindRight
 // 题目：有序数组中找 <= num 的最右位置
 //   返回最大的下标 i 使 arr[i] <= num；不存在返回 -1。
-// 题目链接：（原 java 无题面链接，是课堂验证代码）
-// 原文件  ：src/class006/Code03_FindRight.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_FindRight.cpp -o Code03
 // ============================================================
 #include <bits/stdc++.h>
@@ -12,7 +10,6 @@ using namespace std;
 // 有序数组中找<=num的最右位置
 struct Code03_FindRight {
 
-    // 为了验证：等价于 Java 的 Math.random()，取值 [0, 1)
     static double random01() {
         return (double)rand() / ((double)RAND_MAX + 1.0);
     }

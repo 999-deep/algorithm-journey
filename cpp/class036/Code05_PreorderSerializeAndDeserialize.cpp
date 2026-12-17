@@ -3,14 +3,12 @@
 // 题目：二叉树先序序列化和反序列化（LeetCode 297）
 //   空节点写成 "#"，节点值后都跟一个逗号；反序列化按先序递归消费这个序列。
 // 题目链接：https://leetcode.cn/problems/serialize-and-deserialize-binary-tree/
-// 原文件  ：src/class036/Code05_PreorderSerializeAndDeserialize.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_PreorderSerializeAndDeserialize.cpp -o Code05
 // 提交 LeetCode 时把类名改成 Solution（Codec 那层原样保留）。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code05_PreorderSerializeAndDeserialize {
 
     // 不提交这个类
@@ -60,7 +58,6 @@ struct Code05_PreorderSerializeAndDeserialize {
         // 消费队列中的字符串
         TreeNode *deserialize(string data) {
             queue<string> vals;
-            // Java 的 split(",") 会丢掉末尾的空串，这里同样只收非空 token
             string token;
             for (char c : data) {
                 if (c == ',') {

@@ -4,13 +4,11 @@
 //   给出 gcd(a,b)=d 以及 ax+by=d 的一组特解 x、y，
 //   再用它求逆元，和费马小定理的写法互相验证。
 // 题目链接：无（本集模版，main 里是自测）
-// 原文件  ：src/class139/Exgcd.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Exgcd.cpp -o Exgcd
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Exgcd {
 
 	// 扩展欧几里得算法

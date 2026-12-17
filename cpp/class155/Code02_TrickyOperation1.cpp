@@ -6,7 +6,6 @@
 //   F1 x 查单点；F2 x 查集合最大值；F3 查全局最大值。
 //   1 <= n、m <= 3 * 10^5，权值在 int 范围内。
 // 题目链接：https://www.luogu.com.cn/problem/P3273
-// 原文件  ：src/class155/Code02_TrickyOperation1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_TrickyOperation1.cpp -o Code02
 // 提交时把结构体名改成 Main
 // 思路    ：大根左偏树 + 并查集（father 指向左偏树头）+ 每个集合一个 add 懒标记
@@ -19,7 +18,6 @@
 
 using namespace std;
 
-// 棘手的操作，java版
 // 编号1~n个节点，每个节点独立且有自己的权值，实现如下7种操作，操作一共调用m次
 // U x y  : x所在的集合和y所在的集合合并
 // A1 x v : x节点的权值增加v
@@ -59,7 +57,6 @@ struct Code02_TrickyOperation1 {
 	static inline int add[MAXN];
 
 	// 所有集合头节点的值，进入这个有序表，头节点有序表
-	// 原 java 用 TreeMap<Integer,Integer> 记重数，这里用 multiset，重复值天然共存
 	static inline multiset<int> heads;
 
 	// 所有数字应该加多少

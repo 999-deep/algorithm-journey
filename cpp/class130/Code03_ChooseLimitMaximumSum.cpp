@@ -5,13 +5,11 @@
 //   要求选择的方案中，连续选择的个数不能超过 k 个
 //   返回能得到的最大累加和
 // 题目链接：https://www.luogu.com.cn/problem/P2627
-// 原文件  ：src/class130/Code03_ChooseLimitMaximumSum.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_ChooseLimitMaximumSum.cpp -o Code03
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code03_ChooseLimitMaximumSum {
 
     static const int MAXN = 100001;

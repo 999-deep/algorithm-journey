@@ -1,5 +1,4 @@
-﻿// 序列，java版
-// 给定一个长度为n的数组arr，初始时刻认为是第0秒
+﻿// 给定一个长度为n的数组arr，初始时刻认为是第0秒
 // 接下来发生m条操作，第i条操作发生在第i秒，操作类型如下
 // 操作 1 l r v : arr[l..r]范围上每个数加v，v可能是负数
 // 操作 2 x v   : 不包括当前这一秒，查询过去多少秒内，arr[x] >= v
@@ -12,15 +11,10 @@
 //    操作 1 l r v 变成两个事件 (位置 l, 时刻 t, +v) 和 (位置 r + 1, 时刻 t, -v)，
 //    事件按 (位置 x, 时刻 t) 排序后扫描，扫描到一个事件就把时刻 [t..m] 加上 v，
 //    于是「时刻 s 时 arr[x] 的值」= arr[x] + 时刻 s 上的前缀和
-// 2）Java 的 Arrays.sort(event, 1, cnte + 1, cmp) 是稳定排序（TimSort），
 //    这里用 std::stable_sort 保持同样的稳定语义（同一 (x, t) 不改顺序）
 //    注：其实顺序无关——时刻 t 的修改作用在 [t..m]，而查询只看 [1..t-1]
-// 3）（把 java 的 int[][5] 换成 struct Event）
-//    java 的 event 是 int[cnte][5] 二维数组，可以直接 Arrays.sort 配 lambda。
 //    C++ 的 int[N][5] 不能被 std::sort / std::stable_sort 交换（数组类型不可赋值，
 //    编译期报 invalid array assignment），所以换成 struct Event { op, x, t, v, q; }，
-//    字段顺序、语义和 java 的 5 个下标一一对应（q 只在查询事件上有意义）
-// 4）tim / sortv / lazy 都是 long long，对应 Java 的 long
 
 #include <cstdio>
 #include <cstring>
@@ -178,7 +172,6 @@ void prepare() {
 	});
 }
 
-// 读写工具类，对标 Java 版的 FastReader
 struct FastIO {
 
 	static const int BUFSIZE = 1 << 20;

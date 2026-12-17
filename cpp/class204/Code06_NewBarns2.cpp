@@ -1,10 +1,8 @@
 ﻿// ============================================================
 // 第 204 集【挺难】LCT 动态树  ·  Code06_NewBarns2
 // 题目：New Barns · 洛谷 P4271
-//   与 Code06_NewBarns1 同一份算法，本文件是原作者在 java 里
 //   以注释形式给出的 C++ 版本，去注释后整理成合法代码（全局数组写法）。
 // 题目链接：https://www.luogu.com.cn/problem/P4271
-// 原文件  ：src/class204/Code06_NewBarns2.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code06_NewBarns2.cpp -o Code06_2
 // ============================================================
 #include <bits/stdc++.h>

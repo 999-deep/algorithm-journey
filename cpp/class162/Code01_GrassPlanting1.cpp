@@ -1,5 +1,4 @@
-﻿// 边权转化为点权的模版题，java版
-// 一共有n个节点，给定n-1条边，节点连成一棵树，初始时所有边的权值为0
+﻿// 一共有n个节点，给定n-1条边，节点连成一棵树，初始时所有边的权值为0
 // 一共有m条操作，每条操作是如下2种类型中的一种
 // 操作 P x y : x到y的路径上，每条边的权值增加1
 // 操作 Q x y : x和y保证是直接连接的，查询他们之间的边权
@@ -8,9 +7,6 @@
 //
 // C++ 移植说明：
 // 1）next 与 std::next 同名，按规范改名为 nxt，含义不变
-// 2）Java 的 Kattio（BufferedReader + StringTokenizer）换成 fread 手写的 ReaderWriter，接口一致
-// 3）清空动作集中到 init()，main 与 tests.cpp 显式调用；Java 每次重新 new 静态数组所以不用清
-// 4）递归版 dfs1 / dfs2 原样保留做对照，main 走的是手写栈的迭代版 dfs3 / dfs4（Java 版同样如此）
 
 #include <cstdio>
 #include <algorithm>

@@ -4,7 +4,6 @@
 //   二维网格中 '.' 空房间、'#' 墙、'@' 起点、小写字母是钥匙、大写字母是锁；
 //   没有对应钥匙不能通过锁，求拿到全部钥匙的最少移动次数，拿不到返回 -1。
 // 题目链接：https://leetcode.cn/problems/shortest-path-to-get-all-keys
-// 原文件  ：src/class064/Code04_ShortestPathToGetAllKeys.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_ShortestPathToGetAllKeys.cpp -o Code04
 // 说明    ：LeetCode 模式，提交时把 struct 名改成 Solution。
 //           这题是 BFS（钥匙状态 1<<k 当层级），和 Dijkstra 同属"图上最短路"家族。
@@ -26,7 +25,6 @@ using namespace std;
 // 返回获取所有钥匙所需要的移动的最少次数。如果无法获取所有钥匙，返回 -1 。
 // 测试链接：https://leetcode.cn/problems/shortest-path-to-get-all-keys
 
-// 保留原 Java 类名（提交 LeetCode 时改名 Solution）
 struct Code04_ShortestPathToGetAllKeys {
 
     static const int MAXN = 31;
@@ -38,7 +36,6 @@ struct Code04_ShortestPathToGetAllKeys {
     // 0:上，1:右，2:下，3:左
     inline static int move[5] = { -1, 0, 1, 0, -1 };
 
-    // 原 Java 是 char[MAXN][]（每行一条 char[]），这里用 vector<string>，
     // 下标写法 grid[i][j] 与原版完全一致
     inline static vector<string> grid;
 

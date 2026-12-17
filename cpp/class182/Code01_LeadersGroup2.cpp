@@ -1,11 +1,9 @@
 // ============================================================
 // 第 182 集 线段树的合并与分裂-下 · Code01_LeadersGroup2
 // 题目：P4577 领导集团问题（作者课上 C++ 版）
-//   原 java 文件里是一整段被注释掉的 C++ 代码，这里原样还原成可编译的 .cpp。
 //   逻辑与 Code01_LeadersGroup1 完全一样，只有输入输出改成 cin / cout。
 //   1 <= n <= 2 * 10^5，1 <= 点权 <= 10^9
 // 题目链接：https://www.luogu.com.cn/problem/P4577
-// 原文件  ：src/class182/Code01_LeadersGroup2.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_LeadersGroup2.cpp -o Code01_LeadersGroup2
 // 说明    ：ACM 模式；链状数据递归深度 2*10^5，需要 -Wl,--stack,268435456。
 // ============================================================

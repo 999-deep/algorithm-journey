@@ -1,5 +1,4 @@
-﻿// 更为厉害，java版
-// 为了方便理解，我改写了题意，但是改写的题意和原始题意等效
+﻿// 为了方便理解，我改写了题意，但是改写的题意和原始题意等效
 // 有n个节点，编号1~n，给定n-1条边，连成一棵树，1号点是树头
 // 如果x是y的祖先节点，认为"x比y更厉害"
 // 如果x到y的路径上，边的数量 <= 某个常数，认为"x和y是邻居"
@@ -12,7 +11,6 @@
 // C++ 移植说明：
 // 1）left / right / next / size 与 std::left / std::right / std::next / std::size 同名，
 //    按规范改成 ls / rs / nxt / siz，含义不变
-// 2）sum 在 Java 里是 long[]，C++ 用 long long
 // 3）初始化（cntg、cntt、cntd、depth、head）单独放进 init()，main / tests 里显式调用
 
 #include <iostream>
@@ -112,7 +110,6 @@ long long query(int jobl, int jobr, int l, int r, int u, int v) {
 	return ans;
 }
 
-// 递归版，C++可以通过，java无法通过，递归会爆栈
 void dfs1(int u, int f) {
 	deep[u] = deep[f] + 1;
 	depth = std::max(depth, deep[u]);
@@ -130,7 +127,6 @@ void dfs1(int u, int f) {
 	}
 }
 
-// 递归版，C++可以通过，java无法通过，递归会爆栈
 void dfs2(int u, int f) {
 	root[dfn[u]] = add(deep[u], siz[u] - 1, 1, depth, root[dfn[u] - 1]);
 	for (int ei = head[u]; ei > 0; ei = nxt[ei]) {

@@ -5,10 +5,8 @@
 //   每次操作后输出当前图中割边的数量。多组数据，以 "0 0" 结束。
 // 题目链接：https://acm.hdu.edu.cn/showproblem.php?pid=2460
 //           http://poj.org/problem?id=3694
-// 原文件  ：src/class191/Code06_Network1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code06_Network1.cpp -o Code06
 // 说明    ：ACM 模式，提交时把结构体名改成 Main。
-//           注意：java 的方法名是 union，C++ 里 union 是关键字，
 //           这里按作者 C++ 版的写法改成 Union，其余名字不动。
 // ============================================================
 #include <bits/stdc++.h>
@@ -123,7 +121,6 @@ struct Code06_Network1 {
         return fa[i];
     }
 
-    // 原 java 方法名叫 union，C++ 里是关键字，只能改名
     static void Union(int x, int y) {
         x = find(x);
         y = find(y);

@@ -4,14 +4,12 @@
 //   环形路上 n 个加油站，gas[i] 是油量、cost[i] 是到下一站的耗油；
 //   从某站空箱出发能否绕行一周，能则返回该站编号，否则 -1（有解则唯一）。
 // 题目链接：https://leetcode.cn/problems/gas-station/
-// 原文件  ：src/class049/Code04_GasStation.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_GasStation.cpp -o Code04
 // 说明    ：LeetCode 模式，提交时把 Code04_GasStation 改成 Solution。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code04_GasStation {
 
     // 原方法，保留方法名和变量名

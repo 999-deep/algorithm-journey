@@ -1,5 +1,4 @@
-﻿// 树上启发式合并模版题，java版
-// 只需要关注有注释的代码
+﻿// 只需要关注有注释的代码
 // 揭示了轻儿子取消自己的影响后
 // 其实全局的信息统计就是空的
 // 所以改成注释的代码也是正确的
@@ -7,7 +6,6 @@
 //
 // C++ 移植说明：
 // 1）next 与 std::next 同名，改名为 nxt
-// 2）Java 的 StreamTokenizer 换成 cin（关同步）
 // 3）清空动作集中到 init()，main 和 tests.cpp 显式调用
 // 4）本版和 ...1.cpp 只差 cancel 的写法：
 //    这里 cancel 直接把 colorCnt[arr[u]] 置 0，并且 keep == 0 时把 diffColors 也置 0，

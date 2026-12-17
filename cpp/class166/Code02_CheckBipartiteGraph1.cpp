@@ -1,5 +1,4 @@
-﻿// 判断二分图，C++17 移植自 Java 版
-// 一共有n个节点，时刻的范围0~k，一共有m条操作，每条操作含义如下
+﻿// 一共有n个节点，时刻的范围0~k，一共有m条操作，每条操作含义如下
 // 操作 x y l r : 点x到点y之间连一条边，该边在l时刻出现，在r时刻消失
 // 分别打印1时刻以内、2时刻以内..k时刻以内，图是不是二分图
 // 注意i时刻以内是0~i-1时间段的意思
@@ -7,7 +6,6 @@
 // 1 <= x、y <= n       0 <= l、r <= k
 // 测试链接 : https://www.luogu.com.cn/problem/P5787
 //
-// 与 Java 版唯一的差别是命名：union -> Union，next -> nxt。
 
 #include <cstdio>
 
@@ -110,7 +108,6 @@ void dfs(int l, int r, int i) {
     }
 }
 
-// 读写工具类，思路同 Java 版：自己开缓冲，逐字节读写
 struct FastIO {
     static const int SZ = 1 << 16;
     char ib[SZ];

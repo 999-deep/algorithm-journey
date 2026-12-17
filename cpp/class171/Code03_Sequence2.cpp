@@ -1,6 +1,4 @@
-﻿// 序列 —— C++ 版（把 Java 文件里被注释掉的 C++ 放开后整理）
-// Java 源：zuo-src/algorithm-journey-main/src/class171/Code03_Sequence2.java
-// 题目：只能执行至多一条修改 (x -> v)，求无论如何选择都非降的最长子序列长度
+﻿// 题目：只能执行至多一条修改 (x -> v)，求无论如何选择都非降的最长子序列长度
 // 测试链接：https://www.luogu.com.cn/problem/P4093
 // 与 Code03_Sequence1.cpp 逻辑完全一样：位置 + (v, lv, rv) 三维偏序上的最长链，
 // CDQ 分治，左半按 v 排、右半按 lv 排，树状数组下标用 rv 存 dp 的前缀最大值。

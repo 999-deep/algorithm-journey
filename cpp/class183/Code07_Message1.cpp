@@ -1,15 +1,12 @@
 // ============================================================
 // 第 183 集 静态点分治-上 · Code07_Message1
 // 题目：消息传递（洛谷 P6626）· 多组数据，查询与 x 距离恰好为 k 的点数
-// 原文件  ：src/class183/Code07_Message1.java（java 版，带 FastReader）
 // 编译    ：g++ -std=c++17 -O2 -Wall "-Wl,--stack,268435456" Code07_Message1.cpp -o Code07_Message1
-// 说明    ：ACM 模式，提交时把类名改成 Main。逐行照 Java 版转写；
 //           getSize / dfs 用迭代栈，避开深递归（见讲解 118）。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 消息传递，java版
 // 一共有n个节点，给定n-1条边，每条边的权值为1，所有节点组成一棵树
 // 一共有m条查询，格式 x k : 打印有多少点与x的距离恰好为k
 // 1 <= n、m <= 10^5
@@ -80,7 +77,6 @@ struct Code07_Message1 {
         headq[u] = cntq;
     }
 
-    // 得到子树大小递归版，java会爆栈，C++可以通过
     static void getSize1(int u, int fa) {
         siz[u] = 1;
         for (int e = headg[u]; e > 0; e = nextg[e]) {
@@ -141,7 +137,6 @@ struct Code07_Message1 {
         return u;
     }
 
-    // 收集信息递归版，java会爆栈，C++可以通过
     static void dfs1(int u, int fa, int edge) {
         nodeCnt[edge]++;
         maxEdge = max(maxEdge, edge);

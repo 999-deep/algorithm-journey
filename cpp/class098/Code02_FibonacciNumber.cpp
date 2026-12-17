@@ -3,7 +3,6 @@
 // 题目：斐波那契数（力扣 509）
 //   F(0)=0，F(1)=1，F(n)=F(n-1)+F(n-2)，求 F(n)
 // 题目链接：https://leetcode.cn/problems/fibonacci-number/
-// 原文件  ：src/class098/Code02_FibonacciNumber.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_FibonacciNumber.cpp -o Code02
 // 提交    ：提交 LeetCode 时把类名 Code02_FibonacciNumber 改成 Solution
 // ============================================================
@@ -14,7 +13,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名（LeetCode 提交时改成 Solution）
 struct Code02_FibonacciNumber {
 
     using Mat = vector<vector<int>>;

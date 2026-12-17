@@ -1,4 +1,3 @@
-// 混合果汁，java版
 // 一共有n种果汁，每种果汁给定，美味度d、每升价格p、添加上限l
 // 制作混合果汁时每种果汁不能超过添加上限，其中美味度最低的果汁，决定混合果汁的美味度
 // 一共有m个小朋友，给每位制作混合果汁时，钱数不超过money[i]，体积不少于least[i]
@@ -8,9 +7,7 @@
 // 测试链接 : https://www.luogu.com.cn/problem/P4602
 //
 // C++ 移植说明：
-// 1）juice 保留 Java 的 int[][3] 结构（[0] 美味度、[1] 单价、[2] 上限），
 //    C++ 的 std::sort 不能整行比较 int[3]，所以按 class158 的做法改用 std::qsort + 比较器
-// 2）下标全部 1 开始，与 Java 一致；money / least / suml / cost 用 long long（对应 Java 的 long）
 // 3）清空动作（used、线段树、maxp）集中在 init()，main / tests 显式调用
 
 #include <iostream>

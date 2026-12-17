@@ -5,14 +5,12 @@
 //   你可以切断两条边让这个图不连通，切断的两条边必须是一条老边和一条新边
 //   返回方法数
 // 题目链接：http://poj.org/problem?id=3417
-// 原文件  ：src/class122/Code04_Network.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_Network.cpp -o Code04_Network
 // 说明    ：提交时请把类名改成 "Main"，可以通过所有用例
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code04_Network {
 
     inline static int MAXN = 100001;

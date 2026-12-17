@@ -4,14 +4,12 @@
 //   按「随机下标切成 x+y，可交换也可不交换，再对两段递归扰乱」的规则扰乱 s
 //   给你两个长度相等的字符串 s1 和 s2，判断 s2 是否是 s1 的扰乱字符串
 // 题目链接：https://leetcode.cn/problems/scramble-string/
-// 原文件  ：src/class069/Code05_ScrambleString.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_ScrambleString.cpp -o Code05
 // 提交 LeetCode 时把结构体名 Code05_ScrambleString 改成 Solution
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code05_ScrambleString {
 
     static bool isScramble1(string str1, string str2) {

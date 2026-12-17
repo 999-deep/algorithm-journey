@@ -3,7 +3,6 @@
 // 题目：洛谷 P1177【模板】快速排序（用基数排序实现）
 //   给定 n 个整数，从小到大排序后输出。
 // 题目链接：https://www.luogu.com.cn/problem/P1177
-// 原文件  ：src/class028/Code01_RadixSort.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_RadixSort.cpp -o Code01
 // ============================================================
 // 基数排序，acm练习风格
@@ -15,7 +14,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code01_RadixSort {
 
     // 可以设置进制，不一定10进制，随你设置
@@ -91,7 +89,6 @@ struct Code01_RadixSort {
 
 #ifndef NO_MAIN
 int main() {
-    // 原 Java 用 StreamTokenizer 读、PrintWriter 写；
     // C++ 关同步后 cin/cout 同样够快。
     ios::sync_with_stdio(false);
     cin.tie(nullptr);

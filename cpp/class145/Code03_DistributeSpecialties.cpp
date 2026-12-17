@@ -5,14 +5,11 @@
 //   每个同学至少要得到一个特产。返回分配特产的方法数，对 1000000007 取模。
 //   0 <= n、m <= 1000，0 <= arr[i] <= 1000。
 // 题目链接：https://www.luogu.com.cn/problem/P5505
-// 原文件  ：src/class145/Code03_DistributeSpecialties.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_DistributeSpecialties.cpp -o Code03
-// 提交时把结构体名改成 Main（原 java 注释也是这么写的）
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code03_DistributeSpecialties {
 
 	static const int MAXN = 1001;
@@ -30,7 +27,6 @@ struct Code03_DistributeSpecialties {
 	inline static int n, k, m;
 
 	static long long compute() {
-		// 原版有 bug：原 java 用 k = n * 2 作为杨辉三角的建表上界，
 		// 但插板法要用到 c[arr[j] + n - i - 1][...]，最大下标是 maxArr + n - 1。
 		// 题面里每种特产数量 <= 1000，当 n 较小而 arr[j] 较大时（如 n = 1、arr = [3]），
 		// maxArr + n - 1 会超过 2n，c 对应位置没建出来（还是 0），答案就错了。
@@ -77,7 +73,6 @@ struct Code03_DistributeSpecialties {
 
 #ifndef NO_MAIN
 int main() {
-	// 原 java 用 StreamTokenizer 读入，C++ 用 scanf 等价替代
 	using G = Code03_DistributeSpecialties;
 	if (scanf("%d%d", &G::n, &G::m) != 2) {
 		return 0;

@@ -5,7 +5,6 @@
 //   花 1 的代价可改一个格子的方向（每格只能改一次），
 //   求让 (0,0) 到 (m-1,n-1) 存在一条有效路径的最小代价。
 // 题目链接：https://leetcode.cn/problems/minimum-cost-to-make-at-least-one-valid-path-in-a-grid/
-// 原文件  ：src/class062/Code04_MinimumCostToMakeAtLeastOneValidPath.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_MinimumCostToMakeAtLeastOneValidPath.cpp -o Code04
 // 说明    ：LeetCode 模式，提交时把 struct 名改成 Solution。
 //           同样 0-1 BFS：顺着箭头走代价 0（压队头），改箭头代价 1（压队尾）。
@@ -29,7 +28,6 @@ using namespace std;
 // 请你返回让网格图至少有一条有效路径的最小代价
 // 测试链接 : https://leetcode.cn/problems/minimum-cost-to-make-at-least-one-valid-path-in-a-grid/
 
-// 保留原 Java 类名（提交 LeetCode 时改名 Solution）
 struct Code04_MinimumCostToMakeAtLeastOneValidPath {
 
     static int minCost(vector<vector<int>>& grid) {

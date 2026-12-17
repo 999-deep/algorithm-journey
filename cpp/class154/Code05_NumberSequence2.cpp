@@ -7,18 +7,14 @@
 // 1 <= n <= 10^6
 // 0 <= A[i] <= 2^32 - 1
 // 测试链接 : https://www.luogu.com.cn/problem/P4331
-// 原文件  ：src/class154/Code05_NumberSequence2.java
-//            （原文件是这道题的 C++ 版，整段 C++ 代码以注释形式写在 Java 文件里）
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_NumberSequence2.cpp -o Code05_NumberSequence2
 // 提交洛谷时请把结构体名 Code05_NumberSequence2 改成 Main
-// 说明    ：C++版本和java版本逻辑完全一样；原文件注释里的代码恢复成可编译实现，
 //           只把 C 风格全局数组收进 struct。原版用 llabs 求绝对值。
 // ============================================================
 #include <algorithm>
 #include <cstdlib>
 #include <iostream>
 
-// 保留原 Java 类名
 struct Code05_NumberSequence2 {
 
     static const int MAXN = 1000001;
@@ -116,7 +112,6 @@ struct Code05_NumberSequence2 {
         return sum;
     }
 
-    // 原 Java main 的逻辑
     static void solve() {
         std::cin >> n;
         prepare();

@@ -4,14 +4,11 @@
 //   n 个变量，取值 0/1；m 条限制 "x1 v1 x2 v2"，表示 (x1 = v1) 或 (x2 = v2)。
 //   求一组可行解：先打印 POSSIBLE 再打印 n 个变量的值；无解打印 IMPOSSIBLE。
 // 题目链接：https://www.luogu.com.cn/problem/P4782
-// 原文件  ：src/class196/Code01_2SAT1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_2SAT1.cpp -o Code01_2SAT1
-// 说明    ：ACM 模式，提交时把结构体名改成 Main（原 java 注释里也这么写）。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 等价于原 java 的 FastReader：一次性块读，按字节扫整数
 struct FastReader {
     static const int BUFSZ = 1 << 16;
     char buffer[BUFSZ];
@@ -47,7 +44,6 @@ struct FastReader {
     }
 };
 
-// 保留原 Java 类名（这里写成 struct），静态成员用 inline static，
 // 大数组全在全局静态区，不占栈
 struct Code01_2SAT1 {
 
@@ -97,7 +93,6 @@ struct Code01_2SAT1 {
 
     // 递归版
     // 注意：本题 n、m 到 10^6，2n 个点最深也是 2*10^6 层，
-    // 递归版在链状图上会爆栈，实际提交要用下面的迭代版（原 java 也是注释掉这份）
     static void tarjan1(int u) {
         dfn[u] = low[u] = ++cntd;
         sta[++top] = u;

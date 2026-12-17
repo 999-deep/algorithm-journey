@@ -4,13 +4,11 @@
 //   前半：打印 n 的所有质因子（O(根号n)）。
 //   后半：LeetCode 952，nums 中两个数有 >1 的公因子就连边，求最大连通分量大小。
 // 题目链接：https://leetcode.cn/problems/largest-component-size-by-common-factor/
-// 原文件  ：src/class097/Code03_PrimeFactors.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_PrimeFactors.cpp -o Code03
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code03_PrimeFactors {
 
     // 打印所有n的质因子，时间复杂度O(根号n)

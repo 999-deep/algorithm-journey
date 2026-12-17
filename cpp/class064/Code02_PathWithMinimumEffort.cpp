@@ -5,10 +5,8 @@
 //   每次上下左右移动；路径的体力消耗是路径上相邻格子高度差绝对值的最大值。
 //   求最小体力消耗值。
 // 题目链接：https://leetcode.cn/problems/path-with-minimum-effort/
-// 原文件  ：src/class064/Code02_PathWithMinimumEffort.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_PathWithMinimumEffort.cpp -o Code02
 // 说明    ：LeetCode 模式，提交时把 struct 名改成 Solution。
-//           原 java 是实例方法，这里写成 static，LeetCode 上同样可以直接提交。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
@@ -23,13 +21,11 @@ using namespace std;
 // 请你返回从左上角走到右下角的最小 体力消耗值
 // 测试链接 ：https://leetcode.cn/problems/path-with-minimum-effort/
 
-// 保留原 Java 类名（提交 LeetCode 时改名 Solution）
 struct Code02_PathWithMinimumEffort {
 
     // 0:上，1:右，2:下，3:左
     inline static int move[5] = { -1, 0, 1, 0, -1 };
 
-    // 小根堆比较器：原 Java 是 (a, b) -> a[2] - b[2]
     // 0 : 格子的行
     // 1 : 格子的列
     // 2 : 源点到当前格子的代价

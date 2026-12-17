@@ -5,7 +5,6 @@
 //   且存在一条从 a 出发、经过 b、到达 c、途中不重复点的路径。
 //   1 <= n <= 1e5，1 <= m <= 2e5
 // 题目链接：https://www.luogu.com.cn/problem/P4630
-// 原文件  ：src/class194/Code05_Duathlon1.java（java 版，含迭代写法）
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_Duathlon1.cpp -o Code05_Duathlon1
 // 说明    ：每个连通区单独建圆方树、单独统计，答案累加。方点权值 = 点双点数-2。
 // ============================================================

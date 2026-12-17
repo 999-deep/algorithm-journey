@@ -5,7 +5,6 @@
 //   相邻两点不能同时选，求最大点权累加和，再乘给定的系数 k 输出。
 //   1 <= n <= 10^5
 // 题目链接：https://www.luogu.com.cn/problem/P1453
-// 原文件  ：src/class199/Code04_RingRoad1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_RingRoad1.cpp -o Code04
 // 说明    ：ACM 模式，提交时把结构体名改成 Main。
 //           这一版的重点：同一个 dfs / dpOnTree 各写了「递归版」和
@@ -15,7 +14,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code04_RingRoad1 {
 
     static const int MAXN = 100001;

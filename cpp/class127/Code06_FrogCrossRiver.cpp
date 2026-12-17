@@ -4,7 +4,6 @@
 //   0~n 的数轴，石子 m 个，每次跳 [s,t] 内任意正整数，跳到或跳过 n 就算过河，
 //   求最少踩到的石子数。n 到 10^7，但 s、t <= 10、m <= 100 —— 离散化压缩距离。
 // 题目链接：https://www.luogu.com.cn/problem/P1052
-// 原文件  ：src/class127/Code06_FrogCrossRiver.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code06_FrogCrossRiver.cpp -o Code06
 // 提交时把类名改成 Main（本题为 ACM 模式）
 // ============================================================
@@ -26,7 +25,6 @@ using namespace std;
 // 测试链接 : https://www.luogu.com.cn/problem/P1052
 // 提交以下的code，提交时请把类名改成"Main"，可以通过所有用例
 
-// 保留原 Java 类名
 struct Code06_FrogCrossRiver {
 
     static const int MAXN = 101;

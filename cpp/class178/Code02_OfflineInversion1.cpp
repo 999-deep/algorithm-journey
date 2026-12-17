@@ -1,18 +1,14 @@
 // ============================================================
 // 第 178 集 莫队专题3-莫队二次离线 · Code02_OfflineInversion1
-// 题目：区间逆序对（洛谷 P5047，java 版）
 //   给定长度 n 的数组，m 次查询 l r，打印 arr[l..r] 里逆序对数量。
 //   1 <= n、m <= 10^5，0 <= arr[i] <= 10^9
 // 题目链接：https://www.luogu.com.cn/problem/P5047
-// 原文件  ：src/class178/Code02_OfflineInversion1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_OfflineInversion1.cpp -o Code02_OfflineInversion1
-// 说明    ：ACM 模式，提交时把类名改成 Main。本题卡常，java 版逻辑对但过不了，
 //           同一逻辑的 C++ 版（Code02_OfflineInversion2）才能通过。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 区间逆序对，java版
 // 给定一个长度为n的数组arr，如果i < j，并且arr[i] > arr[j]，那么(i,j)就是逆序对
 // 一共有m条查询，格式为 l r : 打印arr[l..r]范围上，逆序对的数量
 // 1 <= n、m <= 10^5

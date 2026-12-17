@@ -8,12 +8,9 @@
 // Next       : 光标后移一个字符，操作保证光标不会到非法位置
 // Insert操作时，字符串s中ASCII码在[32,126]范围上的字符一定有n个，其他字符请过滤掉
 // 测试链接 : https://www.luogu.com.cn/problem/P4008
-// 如下实现是C++的版本，C++版本和java版本逻辑完全一样
 // 提交如下代码，可以通过所有测试用例
 //
-// 说明：这是原 Java 文件里被注释掉的那段 C++ 放开后整理的版本
 // 1）只用 cin / cout，靠 sync_with_stdio(false) 提速
-// 2）读插入内容用 cin.get() 逐字节过滤 [32,126]，和 Java 的 nextChar 口径一致
 // 3）操作名用 char[10] + op[0] 分派，'P'/'N'/'M'/'I'/'D'，其余当 Get
 
 #include <iostream>

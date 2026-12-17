@@ -4,7 +4,6 @@
 //   下标相差 k 的元素必须满足 arr[i-k] <= arr[i]；每次操作可把任意一个数
 //   改成任意正整数，求最少操作次数。
 // 题目链接：https://leetcode.cn/problems/minimum-operations-to-make-the-array-k-increasing/
-// 原文件  ：src/class072/Code03_MinimumOperationsToMakeArraykIncreasing.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_MinimumOperationsToMakeArraykIncreasing.cpp -o Code03
 // 说明    ：LeetCode 模式，提交时把 struct 名改成 Solution。
 // ============================================================
@@ -19,7 +18,6 @@ using namespace std;
 // 请你返回对于给定的 k ，使数组变成K递增的最少操作次数
 // 测试链接 : https://leetcode.cn/problems/minimum-operations-to-make-the-array-k-increasing/
 
-// 保留原 Java 类名
 struct Code03_MinimumOperationsToMakeArraykIncreasing {
 
     static const int MAXN = 100001;

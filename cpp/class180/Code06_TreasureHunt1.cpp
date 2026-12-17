@@ -6,11 +6,9 @@
 //   打印最小行走总路程。
 //   1 <= n、m <= 10^5
 // 题目链接：https://www.luogu.com.cn/problem/P3320
-// 原文件  ：src/class180/Code06_TreasureHunt1.java（java 版，带 FastReader）
 // 编译    ：g++ -std=c++17 -O2 -Wall Code06_TreasureHunt1.cpp -o Code06_TreasureHunt1
 //           链状数据要加 "-Wl,--stack,268435456"（dfs 是递归的）
 // 说明    ：ACM 模式，提交时把类名改成 Main。
-//           与 java 版逐行一致：java 用 TreeSet<Integer> 的 lower / higher，
 //           换成 std::set 的 lower_bound / upper_bound（语义差别见下方 compute 注释）。
 // ============================================================
 #include <bits/stdc++.h>
@@ -26,7 +24,6 @@ using namespace std;
 // 1 <= n、m <= 10^5
 // 测试链接 : https://www.luogu.com.cn/problem/P3320
 
-// 保留原 java 类名
 struct Code06_TreasureHunt1 {
 
     static const int MAXN = 100001;
@@ -62,7 +59,6 @@ struct Code06_TreasureHunt1 {
         head[u] = cntg;
     }
 
-    // dfs递归版，java会爆栈，C++可以通过
     static void dfs1(int u, int fa, int w) {
         dep[u] = dep[fa] + 1;
         dfn[u] = ++cntd;
@@ -79,7 +75,6 @@ struct Code06_TreasureHunt1 {
         }
     }
 
-    // dfs1的迭代版，java 版为了不爆栈走的是这个
     inline static int ufwe[MAXN][4];
 
     inline static int stacksize, u, f, w, e;
@@ -167,10 +162,8 @@ struct Code06_TreasureHunt1 {
             if ((int) st.size() <= 1) {
                 curAns = 0;
             } else {
-                // java 的 set.lower(dfnId) 是「严格小于 dfnId 的最大值」，
                 // std::set 的 lower_bound 是「>= dfnId 的最小值」，所以先 lower_bound 再回退一格；
                 // 退不动说明 dfnId 是最小的，环绕到有序表的最后一个。
-                // java 的 set.higher(dfnId) 是「严格大于 dfnId 的最小值」，正好等于 upper_bound。
                 auto itLow = st.lower_bound(dfnId);
                 int low;
                 if (itLow == st.begin()) {

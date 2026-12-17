@@ -5,17 +5,13 @@
 //   1）打印支持的哈希算法，用 MD5 把 7 个只差一点点的字符串压成哈希值；
 //   2）枚举长度为 20、字符来自 {'a','b'} 的全部字符串（2^20 个），
 //      统计不同哈希值的数量，再看哈希值 % 13 的余数分布是否均匀。
-// 题目链接：无（原 Java 没有测试链接，属于课堂演示代码）
-// 原文件  ：src/class106/HashFunction.java
 // 编译    ：g++ -std=c++17 -O2 -Wall HashFunction.cpp -o HashFunction
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
 // ------------------------------------------------------------
-// 移植辅助：C++ 标准库没有 java.security.MessageDigest，
 // 这里内置一份 RFC 1321 的 MD5，接口只保留「输入字节串，输出 32 位十六进制小写串」。
-// 原 Java 的 Hash 类只用到 digest(byte[]) 这一步，语义完全一致。
 // ------------------------------------------------------------
 struct MD5Core {
 
@@ -52,7 +48,6 @@ struct MD5Core {
     }
 
     // 返回 32 位小写十六进制串（不裁前导 0，裁 0 的事交给 Hash::hashValue，
-    // 因为那是 java.math.BigInteger.toString(16) 的行为）
     static string digestHex(const string& msg) {
         uint32_t a0 = 0x67452301u;
         uint32_t b0 = 0xefcdab89u;

@@ -10,14 +10,12 @@
 //   求所有客户取走的金币总数最大是多少，题目保证答案不超过 100000
 //   1 <= b <= 2500，1 <= k <= 600，0 <= 初始金币数、取款需求 <= 10000
 // 题目链接：https://www.luogu.com.cn/problem/P4638
-// 原文件  ：src/class212/Code03_Banker1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_Banker1.cpp -o Code03
 // 说明    ：ACM 模式，提交时把类名改成 Main；边表开得很大（约 3e6 条弧），全放全局。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code03_Banker1 {
 
     static const int MAXB = 3001;

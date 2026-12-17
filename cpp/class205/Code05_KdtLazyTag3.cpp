@@ -3,9 +3,7 @@
 // 题目：k 维 K-D 树 + 懒更新（1 加点 / 2 区域点权整体加 / 3 区域点权求和，强制在线）
 //   2<=k<=3，1<=m<=10^5
 // 题目链接：https://www.luogu.com.cn/problem/P14312
-// 原文件  ：src/class205/Code05_KdtLazyTag3.java（java 版，二进制分组代替替罪羊重建）
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_KdtLazyTag3.cpp -o Code05c
-// 说明    ：本题卡空间，java 实现过不去，思路以 C++ 版为准。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;

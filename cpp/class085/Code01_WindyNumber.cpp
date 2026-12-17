@@ -4,7 +4,6 @@
 //   不含前导零且相邻两个数字之差至少为 2 的正整数被称为 windy 数
 //   求 [a,b] 范围上 windy 数的个数
 // 题目链接：https://www.luogu.com.cn/problem/P2657
-// 原文件  ：src/class085/Code01_WindyNumber.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_WindyNumber.cpp -o Code01
 // ============================================================
 #include <bits/stdc++.h>

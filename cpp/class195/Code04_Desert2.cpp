@@ -1,10 +1,8 @@
 ﻿// ============================================================
 // 第 195 集【挺难】线段树优化建图  ·  Code04_Desert2
 // 题目：沙漠（洛谷 P3588）—— 原作者给的 C++ 版
-//   原 java 文件 Code04_Desert2.java 里整段是注释掉的 C++，
 //   这里原样整理成合法 cpp，逻辑与 Code04_Desert1 一致。
 // 题目链接：https://www.luogu.com.cn/problem/P3588
-// 原文件  ：src/class195/Code04_Desert2.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_Desert2.cpp -o Code04_2
 // ============================================================
 #include <bits/stdc++.h>

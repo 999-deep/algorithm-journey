@@ -1,11 +1,9 @@
 // ============================================================
 // 第 179 集 莫队专题4-莫队综合应用 · Code08_YnoiCornfield2
 // 题目：由乃的玉米田（作者提供的 C++ 版本）· 洛谷 P5355
-//   原 java 文件里是一整段被注释掉的 C++ 代码，这里还原成可编译的 .cpp。
 //   逻辑与 Code08_YnoiCornfield1 完全一样，位图换成 std::bitset。
 //   1 <= 所有数据 <= 10^5
 // 题目链接：https://www.luogu.com.cn/problem/P5355
-// 原文件  ：src/class179/Code08_YnoiCornfield2.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code08_YnoiCornfield2.cpp -o Code08_YnoiCornfield2
 // 说明    ：ACM 模式，提交时把类名改成 Main。
 // ============================================================
@@ -22,7 +20,6 @@ using namespace std;
 // 1 <= 所有数据 <= 10^5
 // 测试链接 : https://www.luogu.com.cn/problem/P5355
 
-// 保留原 Java 类名
 struct Code08_YnoiCornfield2 {
 
     struct Query {

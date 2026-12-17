@@ -8,12 +8,9 @@
 // 1 <= n <= 5 * 10^4    0 <= m <= 10^5
 // 1 <= q <= 10^5        1 <= 其他数据 <= 10^9
 // 测试链接 : https://www.luogu.com.cn/problem/P5443
-// 如下实现是C++的版本，C++版本和java版本逻辑完全一样
 // 提交如下代码，可以通过所有测试用例
 //
-// 说明：原 Java 文件里这段 C++ 是整段注释，本次移植把注释取消并补成可编译文件；
 //      按规范去掉了万能头、去掉了 using namespace std、union 改名 Union，并补了 init() 复位；
-//      块长沿用原稿的 sqrt(q * log2(n))（Java 版用的是整数 log2n，两版块长略有差别，都能过）
 
 #include <cstdio>
 #include <cstring>

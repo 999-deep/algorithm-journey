@@ -1,11 +1,9 @@
 ﻿// ============================================================
 // 第 195 集【挺难】线段树优化建图  ·  Code02_Journeys2
 // 题目：旅程（洛谷 P6348）—— 原作者给的 C++ 版
-//   原 java 文件 Code02_Journeys2.java 里整段是注释掉的 C++，
 //   这里原样整理成合法 cpp，逻辑与 Code02_Journeys1 一致，
 //   差别只在 C++ 写法（deque 的 clear/push_front、cin 关同步）。
 // 题目链接：https://www.luogu.com.cn/problem/P6348
-// 原文件  ：src/class195/Code02_Journeys2.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_Journeys2.cpp -o Code02_2
 // ============================================================
 #include <bits/stdc++.h>

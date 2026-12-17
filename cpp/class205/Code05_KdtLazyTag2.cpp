@@ -3,7 +3,6 @@
 // 题目：k 维 K-D 树 + 懒更新（1 加点 / 2 区域点权整体加 / 3 区域点权求和，强制在线）
 //   2<=k<=3，1<=m<=10^5
 // 题目链接：https://www.luogu.com.cn/problem/P14312
-// 原文件  ：src/class205/Code05_KdtLazyTag2.java（课程自带 C++ 版，替罪羊 + nth_element）
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_KdtLazyTag2.cpp -o Code05b
 // 说明    ：与 Code05_KdtLazyTag1 逻辑完全一样，只把「手写随机选择」换成 std::nth_element。
 // ============================================================

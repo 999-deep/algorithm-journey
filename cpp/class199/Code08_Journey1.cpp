@@ -7,17 +7,14 @@
 //   取字典序最小的那个。1 <= n <= 5*10^5
 // 题目链接：https://www.luogu.com.cn/problem/P5022
 // 题目链接：https://www.luogu.com.cn/problem/P5049
-// 原文件  ：src/class199/Code08_Journey1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code08_Journey1.cpp -o Code08
 // 说明    ：ACM 模式，提交时把结构体名改成 Main。
-//           原 java 注释里写了：加强版卡常数，java 过不了，所以递归函数
 //           也没改迭代；这里同样保留递归 path()，n=5e5 的链要加
 //           -Wl,--stack=268435456。能过 P5022，P5049 请用 Code08_Journey2。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code08_Journey1 {
 
     static const int MAXN = 500001;

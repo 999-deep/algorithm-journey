@@ -3,7 +3,6 @@
 // 题目：最大 BST 子树（牛客版，带建树输入）
 //   与 Code01 同一算法，按牛客格式读入「n 个点、每个点的左右儿子」建树后求答案。
 // 题目链接：https://www.nowcoder.com/practice/380d49d7f99242709ab4b91c36bf2acc
-// 原文件  ：src/class078/Code01_LargestBstSubtreeNowcoder.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_LargestBstSubtreeNowcoder.cpp -o Code01N
 // 说明    ：ACM 模式，提交时把 struct 名改成 Main。
 // ============================================================
@@ -16,7 +15,6 @@ using namespace std;
 // 测试链接 : https://www.nowcoder.com/practice/380d49d7f99242709ab4b91c36bf2acc
 // 提交以下的code，提交时请把类名改成"Main"，可以通过所有测试用例
 
-// 保留原 Java 类名
 struct Code01_LargestBstSubtreeNowcoder {
 
     struct TreeNode {

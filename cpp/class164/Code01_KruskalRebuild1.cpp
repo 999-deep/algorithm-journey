@@ -1,5 +1,4 @@
-﻿// Kruskal 重构树模版题，对应 Code01_KruskalRebuild1.java（Java 版转写）
-// 图里有 n 个点，m 条无向边，每条边给定边权，图里可能有若干个连通的部分
+﻿// 图里有 n 个点，m 条无向边，每条边给定边权，图里可能有若干个连通的部分
 // 一共有 q 条查询，每条查询都是如下的格式
 // 查询 x y : 点 x 和点 y 希望连通起来，其中的最大边权希望尽量小，打印这个值
 //            如果怎样都无法联通，打印 "impossible"
@@ -9,11 +8,8 @@
 // 测试链接 : https://www.luogu.com.cn/problem/P2245
 //
 // 转写说明：
-//   1. 保留 Java 版的二维 edge 数组和 qsort —— C++ 的 std::sort 不能整体赋值 int[3]，
 //      qsort 按字节搬移，正好可以排这种行数组；
-//   2. 保留 Java 版「递归 dfs1 留作对照，main 里用迭代 dfs2」的结构（注释里那句
 //      "C++实现不需要" 说的是 C++ 栈大，这里两份都留着，便于对照）；
-//   3. Java 的 FastIO 换成 cin/cout，同步在 main 里关掉；
 //   4. 新增 initAll()：把 cntg / head 的清零集中起来，方便 tests.cpp 反复调用 solve()。
 
 #include <algorithm>
@@ -103,7 +99,6 @@ void kruskalRebuild() {
     }
 }
 
-// dfs1 是递归函数，原 Java 注释说"需要改成迭代版不然会爆栈"；这里递归版留着作对照
 void dfs1(int u, int fa) {
     dep[u] = dep[fa] + 1;
     stjump[u][0] = fa;

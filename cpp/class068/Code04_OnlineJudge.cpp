@@ -4,9 +4,7 @@
 //   多组 n m，输出"n 个格子、m 种颜色全用上"的涂色方法数 % 1000000007。
 // 题目链接：https://acm.hdu.edu.cn/showproblem.php?pid=7808
 //           https://onlinejudge.u-aizu.ac.jp/problems/DPL_5_C
-// 原文件  ：src/class068/Code04_OnlineJudge.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_OnlineJudge.cpp -o Code04OJ
-// 说明    ：ACM 模式，原 java 注释说"提交时请把类名改成 Main"。
 //           输入有多组，读到 EOF 为止，每组两个整数 n m。
 // ============================================================
 #include <bits/stdc++.h>
@@ -45,7 +43,6 @@ struct Code04_OnlineJudge {
 // 提交时把 Code04_OnlineJudge 改成 Main
 int main() {
     int n, m;
-    // 对应原 java 的 while (in.nextToken() != EOF) { n; m; out.println(compute(n, m)); }
     while (scanf("%d %d", &n, &m) == 2) {
         printf("%d\n", Code04_OnlineJudge::compute(n, m));
     }

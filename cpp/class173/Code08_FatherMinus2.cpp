@@ -6,7 +6,6 @@
 // 2 <= n、m <= 10^5
 // 测试链接 : https://www.luogu.com.cn/problem/CF1491H
 // 测试链接 : https://codeforces.com/problemset/problem/1491/H
-// 如下实现是C++的版本，C++版本和java版本逻辑完全一样
 // 提交如下代码，可以通过所有测试用例
 //
 // C++ 移植说明：

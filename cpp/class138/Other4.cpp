@@ -2,7 +2,6 @@
 // 第 138 集【扩展】01分数规划  ·  Other4
 // 题目：最小圈（最优比率环）——固定 60 次二分版本
 // 题目链接：https://www.luogu.com.cn/problem/P3199
-// 原文件  ：src/class138/Other4.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Other4.cpp -o Other4
 // ============================================================
 // 题目4，最小圈，另一种二分的写法
@@ -14,7 +13,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Other4 {
 
     static const int MAXN = 3001;

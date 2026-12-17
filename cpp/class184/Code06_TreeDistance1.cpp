@@ -3,7 +3,6 @@
 // 题目：支配点对距离（区间 [x,y] 内所有点对中 dist(a,b) 的最小值）
 //   1 <= n <= 2 * 10^5，1 <= m <= 10^6，1 <= 边权 <= 10^9
 // 题目链接：https://www.luogu.com.cn/problem/P9678
-// 原文件  ：src/class184/Code06_TreeDistance1.java（java 版，dfs/getSize 递归改迭代）
 // 编译    ：g++ -std=c++17 -O2 -Wall Code06_TreeDistance1.cpp -o Code06_TreeDistance1
 //           大数组加 -Wl,--stack,268435456
 // 说明    ：ACM 模式，提交时把结构体名改成 Main。
@@ -87,7 +86,6 @@ struct Code06_TreeDistance1 {
         dis = distst[stacksize];
     }
 
-    // java自带的排序慢，手撸双指针快排
     static void sortQuery(int l, int r) {
         if (l >= r) return;
         int i = l, j = r, pivot = qy[(l + r) >> 1], tmp;
@@ -105,7 +103,6 @@ struct Code06_TreeDistance1 {
         sortQuery(i, r);
     }
 
-    // java自带的排序慢，手撸双指针快排
     static void sortPair(int l, int r) {
         if (l >= r) return;
         int i = l, j = r, pivot = pb[(l + r) >> 1], t1;
@@ -131,7 +128,6 @@ struct Code06_TreeDistance1 {
         head[u] = cntg;
     }
 
-    // 得到子树大小递归版，java会爆栈，C++可以通过
     static void getSize1(int u, int fa) {
         siz[u] = 1;
         for (int e = head[u]; e > 0; e = nxt[e]) {
@@ -192,7 +188,6 @@ struct Code06_TreeDistance1 {
         return u;
     }
 
-    // 收集信息递归版，java会爆栈，C++可以通过
     static void dfs1(int u, int fa, long long dis) {
         dist[u] = dis;
         nodeArr[++cnta] = u;

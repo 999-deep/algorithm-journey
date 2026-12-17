@@ -3,25 +3,20 @@
 // 题目：最长回文子串
 //   找到字符串 s 中最长的回文子串并返回
 // 题目链接：https://leetcode.cn/problems/longest-palindromic-substring/
-// 原文件  ：src/class104/Code01_LongestPalindromeSubstring.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_LongestPalindromeSubstring.cpp -o Code01
 // 说明    ：LeetCode 模式，提交时把 struct 名改成 Solution
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code01_LongestPalindromeSubstring {
 
     static const int MAXN = 1001;
 
-    // 原 java：public static char[] ss = new char[MAXN << 1];
     //         public static int[]  p  = new int[MAXN << 1];
     inline static char ss[MAXN << 1];
     inline static int p[MAXN << 1];
 
-    // 原 java 的三个静态变量：n（加工串长度）、max（最长回文长度）、end（答案在原串里的右边界）
-    // 注意：这里刻意保留 max / end 这两个名字（Java 风格），C++ 里成员名会遮蔽 std::max / std::end，
     //      所以在成员函数里访问它们没有任何歧义，只有需要调 std::max 时才写全名。
     inline static int n, max, end;
 

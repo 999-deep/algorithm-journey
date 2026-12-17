@@ -4,7 +4,6 @@
 //   n 个城市、m 条带限重 w 的双向道路，q 次询问 (a,b)：
 //   a 到 b 的路线中汽车允许的最大载重；不可达输出 -1。
 // 题目链接：https://www.luogu.com.cn/problem/P1967
-// 原文件  ：src/class119/Code02_Trucking.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_Trucking.cpp -o Code02
 // ============================================================
 #include <bits/stdc++.h>
@@ -35,7 +34,6 @@ struct Code02_Trucking {
 
 	inline static int power;
 
-	// 原 java 是 int[MAXM][3]；C++ 用 array<int,3> 才能交给 std::sort，
 	// 裸的 int[][3] 元素不可赋值，std::sort 无法编译
 	inline static array<int, 3> edges[MAXM];
 
@@ -83,7 +81,6 @@ struct Code02_Trucking {
 	}
 
 	static void kruskal(int n, int m) {
-		// 按边权从大到小排，等价于原 java 的 (a, b) -> b[2] - a[2]
 		sort(edges + 1, edges + m + 1,
 			 [](const array<int, 3> &a, const array<int, 3> &b) { return a[2] > b[2]; });
 		for (int i = 1, a, b, fa, fb; i <= m; i++) {

@@ -5,7 +5,6 @@
 //   第一问：至少几个节点投放消息，能让所有节点收到；
 //   第二问：至少加几条边，能让任意两点互相传递消息。
 // 题目链接：https://www.luogu.com.cn/problem/P2812
-// 原文件  ：src/class189/Code06_NetworkOfSchools1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code06_NetworkOfSchools1.cpp -o Code06_NetworkOfSchools1
 // 说明    ：ACM 模式，提交时把类名改成 Main。
 // ============================================================

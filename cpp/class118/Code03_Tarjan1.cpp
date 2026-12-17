@@ -4,7 +4,6 @@
 //   tarjan + 并查集的离线解法：把每条询问挂到两个端点上，
 //   一次 DFS 边回溯边合并，回溯到 u 时 u 的子树已并成一个集合。
 // 题目链接：https://www.luogu.com.cn/problem/P3379
-// 原文件  ：src/class118/Code03_Tarjan1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_Tarjan1.cpp -o Code03
 // ============================================================
 #include <bits/stdc++.h>
@@ -13,8 +12,6 @@ using namespace std;
 // tarjan算法解法
 // 测试链接 : https://www.luogu.com.cn/problem/P3379
 // 提交以下的code，提交时请把类名改成"Main"
-// C++这么写能通过，java会因为递归层数太多而爆栈
-// java能通过的写法参考本节课Code03_Tarjan2文件
 // 备注（C++ 实测）：w64devkit 默认线程栈 2MB，50 万点的链在本地仍会爆栈，
 // 本地跑长链请加 -Wl,--stack=268435456，或直接用 Code03_Tarjan2 的迭代版。
 struct Code03_Tarjan1 {
@@ -76,7 +73,6 @@ struct Code03_Tarjan1 {
 
 	// 并查集找头节点递归版
 	// 一般来说都这么写，但是本题附加的测试数据很毒
-	// java这么写就会因为递归太深而爆栈，C++这么写就能通过
 	static int find(int i) {
 		if (i != father[i]) {
 			father[i] = find(father[i]);
@@ -86,7 +82,6 @@ struct Code03_Tarjan1 {
 
 	// tarjan算法递归版
 	// 一般来说都这么写，但是本题附加的测试数据很毒
-	// java这么写就会因为递归太深而爆栈，C++这么写就能通过
 	static void tarjan(int u, int f) {
 		visited[u] = true;
 		for (int e = headEdge[u], v; e != 0; e = edgeNext[e]) {

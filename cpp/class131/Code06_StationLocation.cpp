@@ -5,7 +5,6 @@
 //   range[i] 是 i 号村的接收范围，warranty[i] 是没被任何基站服务时的赔偿费。
 //   最多选 k 个村庄建基站，返回安装费 + 赔偿费的最小总花费。
 // 题目链接：https://www.luogu.com.cn/problem/P2605
-// 原文件  ：src/class131/Code06_StationLocation.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code06_StationLocation.cpp -o Code06
 // 提交洛谷时把结构体名改成 Main，可以通过所有用例
 // 数据范围：1 <= n <= 20000，1 <= k <= 100，k <= n，
@@ -15,7 +14,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code06_StationLocation {
 
 	inline static int n, k;
@@ -58,8 +56,6 @@ struct Code06_StationLocation {
 	inline static int min[MAXN << 2];
 
 	// 线段树维护加的懒更新
-	// C++ 移植说明：原 Java 的懒更新数组叫 add，和同名的 add(...) 区间加方法
-	// 在 Java 里可以共存（方法和变量分属不同命名空间），C++ 的类作用域不允许同名，
 	// 所以把懒更新数组改名为 addTag，方法名 add 保留。
 	inline static int addTag[MAXN << 2];
 
@@ -209,7 +205,6 @@ struct Code06_StationLocation {
 };
 
 #ifndef NO_MAIN
-// 原 Java 的 main，输入输出格式完全保持一致
 // 注意 dist[1] 不读入（隐含为 0），只读 dist[2..n]
 int main() {
 	using S = Code06_StationLocation;

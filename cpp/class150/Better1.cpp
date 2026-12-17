@@ -5,14 +5,11 @@
 //   n、m <= 10^5，最后输出所有询问答案的异或和。
 //   本文件是「不做词频压缩」的替罪羊树：每个值占一个节点，删除只是标记死亡。
 // 题目链接：https://www.luogu.com.cn/problem/P6136
-// 原文件  ：src/class150/Better1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Better1.cpp -o Better1
-// 提交时把结构体名改成 Main（原 java 注释也是这么写的）
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 替罪羊树的更好实现，java版
 // 本文件是不做词频压缩的替罪羊树实现，并且数据经过了加强
 // 本节课的视频，做了重要更新，补充了很多说明
 // 介绍了我设计的替罪羊树，对比经典的替罪羊树，有哪些独特性和便利性
@@ -21,7 +18,6 @@ using namespace std;
 // 测试链接 : https://www.luogu.com.cn/problem/P6136
 // 提交以下的code，提交时请把类名改成"Main"，可以通过所有测试用例
 
-// 保留原 Java 类名
 struct Better1 {
 
 	static const int MAXN = 2000001;
@@ -213,10 +209,8 @@ struct Better1 {
 	}
 
 	// 读写工具类
-	// 原 Java 是 1<<16 字节缓冲的 FastReader，这里逐字节等价搬过来
 	struct FastReader {
 
-		// 原 Java 是 byte[]，C++ 里不能叫 byte（C++17 有 std::byte），用 unsigned char
 		unsigned char buffer[1 << 16];
 		int ptr = 0, len = 0;
 		FILE *in;

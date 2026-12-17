@@ -6,16 +6,13 @@
 //   希望能搭建出阶梯的样子，返回搭建阶梯的不同方法数。
 //   答案可能很大，不取模！就打印真实答案。1 <= n <= 500
 // 题目链接：https://www.luogu.com.cn/problem/P2532
-// 原文件  ：src/class147/Code08_TreehouseLadder.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code08_TreehouseLadder.cpp -o Code08
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code08_TreehouseLadder {
 
-    // 原 java 用 BigInteger 直接算 (2n)! / (n! * n!) / (n+1)
     // C++ 没有内置大整数，这里手写一个够用的：
     // 十进制压 9 位的无符号大整数，只支持「乘小整数」「除小整数」。
     // 因为原式的除法是一步步整除的，可以改成边乘边除，不需要大数除大数：
@@ -78,7 +75,6 @@ struct Code08_TreehouseLadder {
     };
 
     // 这里用公式2
-    // java同学使用BigInteger即可
     // C++同学需要自己实现高精度乘法
     static string compute(int n) {
         BigUInt ans(1);

@@ -4,7 +4,6 @@
 //   n 个格子初始无雷；操作 1 l r 在 [l,r] 上新增一款新型地雷（不覆盖旧雷），
 //   操作 2 l r 查询 [l,r] 内一共出现过多少款不同的地雷。
 // 题目链接：https://www.luogu.com.cn/problem/P2184
-// 原文件  ：src/class112/Code02_Bombs.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_Bombs.cpp -o Code02
 // ============================================================
 #include <bits/stdc++.h>

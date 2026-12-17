@@ -6,21 +6,18 @@
 //   2) 在两堆中同时取走相同数量的石子
 //   取完最后一颗者获胜，问先手能否获胜
 // 题目链接：https://www.luogu.com.cn/problem/P2252
-// 原文件  ：src/class095/Code06_WythoffGame.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code06_WythoffGame.cpp -o Code06
 // 提交时把结构体名改成 Main
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code06_WythoffGame {
 
     // 黄金分割比例
     // 洛谷在2024年5月增加了测试数据
     // 需要更高精度的黄金比例 + 更高精度的乘法，才能全部通过
     // 增加的测试用例有刻意为难的嫌疑，其实没啥意思
-    // Java就用BigDecimal类型支持高精度，C++同学可以用long double类型
     //
     // 移植说明：原版用 BigDecimal("1.61803398874989484")，只截断到 18 位，
     // long double 也有舍入误差。k 很大时 (大-小)*φ 可能刚好落在整数附近，
@@ -32,7 +29,6 @@ struct Code06_WythoffGame {
 
     inline static int a, b;
 
-    // 原版浮点实现（对应 Java 的 BigDecimal.multiply(...).intValue()）
     static int compute() {
         int mn = min(a, b);
         int mx = max(a, b);
@@ -81,7 +77,6 @@ int main() {
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
 
-    // 原 Java 是 while (in.nextToken() != TT_EOF)，多组数据读到文件尾
     while (cin >> Code06_WythoffGame::a) {
         cin >> Code06_WythoffGame::b;
         cout << Code06_WythoffGame::computeExact() << '\n';

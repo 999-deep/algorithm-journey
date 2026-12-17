@@ -7,15 +7,12 @@
 //   打印 k = 0..m 时「恰好出现 k 次非平局」的游戏方法数，对 998244353 取模。
 //   两场游戏不同 ⟺ 存在小 A 的点 x，小 B 在 A 选 x 的那回合选的点不同。
 // 题目链接：https://www.luogu.com.cn/problem/P6478
-// 原文件  ：src/class145/Code05_Game2.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_Game2.cpp -o Code05
-// 提交时把结构体名改成 Main（原 java 注释也是这么写的）
 // 本文件是 Code05_Game1 的迭代版：把递归 dfs 换成手写栈，避免链状树递归太深爆栈
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code05_Game2 {
 
 	static const int MAXN = 5001;
@@ -163,8 +160,6 @@ struct Code05_Game2 {
 
 	// Kattio类IO效率很好，但还是不如StreamTokenizer
 	// 只有StreamTokenizer无法正确处理时，才考虑使用这个类
-	// 参考链接 : https://oi-wiki.org/lang/java-pro/
-	// C++ 移植：原 java 的 PrintWriter + StringTokenizer 用 cin/cout 等价实现，
 	//           接口保持 next / nextInt / nextLong / println 不变
 	struct Kattio {
 		string next() {

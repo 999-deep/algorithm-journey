@@ -4,7 +4,6 @@
 //   n 个路口 m 条双向路，要求选最少的边连通全图，且最大边权尽量小，
 //   输出选出的边数与最大边权
 // 题目链接：https://www.luogu.com.cn/problem/P2330
-// 原文件  ：src/class061/Code05_BusyCities.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_BusyCities.cpp -o Code05_BusyCities
 // ============================================================
 #include <bits/stdc++.h>
@@ -75,7 +74,6 @@ struct Code05_BusyCities {
         sort(edges, edges + m, cmp);
         int ans = 0;
         int edgeCnt = 0;
-        // 原 Java 遍历整个 edges 数组，这里只扫有效 m 条，并在集齐 n-1 条边后提前退出
         for (int i = 0; i < m; i++) {
             if (merge(edges[i][0], edges[i][1])) {
                 edgeCnt++;

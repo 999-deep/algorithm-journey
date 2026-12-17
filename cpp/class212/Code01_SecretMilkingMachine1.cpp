@@ -9,14 +9,11 @@
 //   求最小的方案指标是多少，题目保证一定有解
 //   2 <= n <= 200，1 <= m <= 40000，1 <= k <= 200，道路长度 <= 10^6
 // 题目链接：https://www.luogu.com.cn/problem/P1674
-// 原文件  ：src/class212/Code01_SecretMilkingMachine1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_SecretMilkingMachine1.cpp -o Code01
-// 说明    ：ACM 模式，提交时把类名改成 Main（原 java 注释里也这么写）。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code01_SecretMilkingMachine1 {
 
     static const int MAXN = 301;

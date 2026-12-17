@@ -3,7 +3,6 @@
 // 题目：选课（树上 01 背包，最优解）
 //   N 门课，每门有 1 个直接先修课（或没有），选 M 门，学分最大
 // 题目链接：https://www.luogu.com.cn/problem/P2014
-// 原文件  ：src/class079/Code05_CourseSelection2.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_CourseSelection2.cpp -o Code05_2
 // 提交时请把类名改成 "Main"，可以直接通过（洛谷 P2014，ACM 模式）
 // ============================================================

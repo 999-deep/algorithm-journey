@@ -97,7 +97,6 @@ static void checkGraph01(int n, const std::vector<Edge3>& edges, bool directed) 
     if (got3 != want) fail("Code01 FAIL forward star");
     if (arcs != (int)want.size()) fail("Code01 FAIL forward star count");
     if (C::cnt != arcs + 1) fail("Code01 FAIL cnt");
-    // 邻接矩阵：同一条边重复出现时，矩阵保留最后一条（原 java 的覆盖语义）
     std::vector<std::vector<int>> mat(n + 1, std::vector<int>(n + 1, 0));
     for (const auto& e : edges) {
         if (directed) {

@@ -4,7 +4,6 @@
 //   交换 X 中两个不同位置的字母能得到 Y，则 X 与 Y 相似（自身相等也算）。
 //   给定互为字母异位词的字符串列表，返回相似关系形成的组数。
 // 题目链接：https://leetcode.cn/problems/similar-string-groups/
-// 原文件  ：src/class056/Code04_SimilarStringGroups.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_SimilarStringGroups.cpp -o Code04
 // 说明    ：LeetCode 模式，提交时把 struct 名改成 Solution。
 //           union 是 C++ 关键字，方法名改为 union_。
@@ -25,7 +24,6 @@ using namespace std;
 // 返回 strs 中有多少字符串组
 // 测试链接 : https://leetcode.cn/problems/similar-string-groups/
 
-// 保留原 Java 类名（提交 LeetCode 时改名 Solution）
 struct Code04_SimilarStringGroups {
 
     static const int MAXN = 301;
@@ -67,7 +65,6 @@ struct Code04_SimilarStringGroups {
                 if (find(i) != find(j)) {
                     int diff = 0;
                     for (int k = 0; k < m && diff < 3; k++) {
-                        // 原 java 是 strs[i].charAt(k)，C++ 直接下标
                         if (strs[i][k] != strs[j][k]) {
                             diff++;
                         }

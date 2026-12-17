@@ -5,7 +5,6 @@
 //   雇佣 k 人组成工资组时，每人的工资按「自己的质量 / 组内质量总和的比例」发，
 //   且每人都不能低于自己的期望工资，求满足条件的最小总工资。
 // 题目链接：https://leetcode.cn/problems/minimum-cost-to-hire-k-workers/
-// 原文件  ：src/class094/Code04_MinimumCostToHireWorkers.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_MinimumCostToHireWorkers.cpp -o Code04
 // ============================================================
 // 【提交格式】LeetCode 模式：提交时把类名 Code04_MinimumCostToHireWorkers 改成 Solution。
@@ -15,17 +14,14 @@
 //   于是按 ratio 升序扫，假设当前人就是组内比例最大的那个，
 //   只需要在它前面的人里挑质量最小的 k 个（大根堆维护前 k 小质量之和），
 //   答案 = min(答案, 质量之和 * 当前 ratio)。
-// 【C++ 移植要点】Java 的 Employee[] + Arrays.sort(comparator) →
 //   std::vector<Employee> + std::sort(lambda)；大根堆用
 //   priority_queue<int>（默认就是大根堆），求和用 int 即可
 //   （n <= 10^4、quality <= 10^4，总和不超过 10^8）。
-//   排序比较器写成 a.ratio < b.ratio，保证严格弱序（原 Java 写成 <= 也能过，
 //   但 C++ 的 std::sort 要求严格弱序，相等时必须返回 false）。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code04_MinimumCostToHireWorkers {
 
     struct Employee {

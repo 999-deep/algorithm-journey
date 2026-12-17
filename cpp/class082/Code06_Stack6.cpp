@@ -3,7 +3,6 @@
 // 题目：买卖股票的最佳时机含冷冻期
 //   可无限次买卖，卖出后第二天不能买入（冷冻 1 天），求最大利润。
 // 题目链接：https://leetcode.cn/problems/best-time-to-buy-and-sell-stock-with-cooldown/
-// 原文件  ：src/class082/Code06_Stack6.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code06_Stack6.cpp -o Code06
 // 说明    ：LeetCode 模式，提交时把 struct 名改成 Solution。
 //           保留原作者的数组版 + 滚动变量版。
@@ -19,7 +18,6 @@ using namespace std;
 // 注意：你不能同时参与多笔交易（你必须在再次购买前出售掉之前的股票）
 // 测试链接 : https://leetcode.cn/problems/best-time-to-buy-and-sell-stock-with-cooldown/
 
-// 保留原 Java 类名
 struct Code06_Stack6 {
 
     static int maxProfit1(vector<int>& prices) {

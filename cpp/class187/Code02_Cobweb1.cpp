@@ -7,7 +7,6 @@
 //   打印所有合法路径收益的总乘积 mod 1e9+7，没有合法路径输出 1。
 //   2 <= n <= 10^5，1 <= w <= 1e9+6
 // 题目链接：https://codeforces.com/problemset/problem/833/D
-// 原文件  ：src/class187/Code02_Cobweb1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_Cobweb1.cpp -o Code02_1
 // 说明    ：ans1 是「所有路径」的收益总乘积（按边被经过的次数算幂），
 //           ans2 是「不合法路径」的收益总乘积，答案 = ans1 * ans2^(MOD-2)。

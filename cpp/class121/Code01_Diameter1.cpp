@@ -3,15 +3,12 @@
 // 题目：树的直径模版(两遍dfs)
 //   给定一棵树，边权可能为负，求直径长度
 // 题目链接：https://www.luogu.com.cn/problem/U81904
-// 原文件  ：src/class121/Code01_Diameter1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_Diameter1.cpp -o Code01_Diameter1
-// 说明    ：原 java 注释——提交时请把类名改成 "Main"；
 //           会有无法通过的用例，因为树上有负边
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code01_Diameter1 {
 
     static const int MAXN = 500001;

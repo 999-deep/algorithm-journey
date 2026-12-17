@@ -5,7 +5,6 @@
 //   已匹配的数字不能重复使用。q 条查询 l r：数组 b[l..r] 上的数字随意选 a 中的数字，
 //   打印最多匹配数。1 <= n <= 152501，1 <= m、q <= 52501，1 <= a[i]、b[i]、z <= 1e9
 // 题目链接：https://www.luogu.com.cn/problem/P4477
-// 原文件  ：src/class179/Code04_MaximumMatch1.java（java 版，带 FastReader）
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_MaximumMatch1.cpp -o Code04_MaximumMatch1
 // 说明    ：ACM 模式，提交时把类名改成 Main。
 //           线段树维护 (match, resta, overb) 三元组；a 排序后，每个叶子 = 一个 a 值。
@@ -13,7 +12,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 区间最大匹配，java版
 // 给定长度为n的数组a、长度为m的数组b、一个正数z
 // 数组a中数字x、数组b中数字y，如果x + y <= z，那么构成一个匹配
 // 已经匹配的数字，不可以重复使用，一共有q条查询，格式如下
@@ -23,7 +21,6 @@ using namespace std;
 // 1 <= a[i]、b[i]、z <= 10^9
 // 测试链接 : https://www.luogu.com.cn/problem/P4477
 
-// 保留原 Java 类名
 struct Code04_MaximumMatch1 {
 
     static const int MAXN = 152502;

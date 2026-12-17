@@ -3,7 +3,6 @@
 // 题目：平均数和方差（洛谷 P1471）—— C++ 版实现
 //   与 Code04_MeanVariance1 逻辑完全相同，只是语言换成 C++，可全通过洛谷。
 // 题目链接：https://www.luogu.com.cn/problem/P1471
-// 原文件  ：src/class112/Code04_MeanVariance2.java
 //        （原文件整段是被注释掉的 C++ 代码，本文件把它还原成可编译的 struct 形式）
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_MeanVariance2.cpp -o Code04
 // ============================================================
@@ -16,7 +15,6 @@ using namespace std;
 // 操作 2 l r : 查询arr数组中[l, r]范围上所有数字的平均数，返回double类型
 // 操作 3 l r : 查询arr数组中[l, r]范围上所有数字的方差，返回double类型
 // 测试链接 : https://www.luogu.com.cn/problem/P1471
-// 如下实现是C++的版本，C++版本和java版本逻辑完全一样
 // 提交如下代码，可以通过所有测试用例
 
 struct Code04_MeanVariance2 {

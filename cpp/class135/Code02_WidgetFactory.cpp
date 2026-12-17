@@ -4,14 +4,12 @@
 //   每条记录给出工人连续加工 k 件工具的编号序列，以及开始、结束的星期
 //   每种工具加工天数固定（3~9 天），求每种工具的天数；矛盾/多解要报出来
 // 题目链接：http://poj.org/problem?id=2947
-// 原文件  ：src/class135/Code02_WidgetFactory.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_WidgetFactory.cpp -o Code02
 // 提交时把结构体名改成 Main
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 原 java 注释逐条保留：
 // 工具工厂
 // 一共有n种工具，编号1~n，一共有m条记录，其中一条记录格式如下：
 // 4 WED SUN 13 18 1 13
@@ -27,15 +25,12 @@ using namespace std;
 // 测试链接 : http://poj.org/problem?id=2947
 // 提交以下的code，提交时请把类名改成"Main"，可以通过所有测试用例
 
-// 说明：原 java 的 Kattio 只是把 StringTokenizer 包一层，用来读「数字 + 星期字符串」
 // 混合的输入。C++ 的 cin >> 本来就能按空白切分、自动区分 int 和 string，
 // 功能完全等价，因此不再移植 Kattio 类，也没有任何逻辑被删掉。
 // 原注释（Kattio 类上方，保留备查）：
 // Kattio类IO效率很好，但还是不如StreamTokenizer
 // 只有StreamTokenizer无法正确处理时，才考虑使用这个类
-// 参考链接 : https://oi-wiki.org/lang/java-pro/
 
-// 保留原 Java 类名
 struct Code02_WidgetFactory {
 
     static const int MOD = 7;
@@ -50,7 +45,6 @@ struct Code02_WidgetFactory {
 
     inline static int n, m, s;
 
-    // 原 java 里字段 inv[] 与方法 inv() 同名，C++ 不允许重名，
     // 方法改名 initInv()，字段 inv[] 保留。
     static void initInv() {
         inv[1] = 1;
@@ -105,7 +99,6 @@ struct Code02_WidgetFactory {
             if (mat[i][i] != 0) {
                 for (int j = 1; j <= n; j++) {
                     if (i != j && mat[j][i] != 0) {
-                        // 注：原 java 写作 int gcd = gcd(...)，C++ 中同名变量会遮蔽函数，
                         // 故局部变量改名为 g，语义不变
                         int g = gcd(mat[j][i], mat[i][i]);
                         int a = mat[i][i] / g;
@@ -139,7 +132,6 @@ struct Code02_WidgetFactory {
         }
     }
 
-    // 原 java 交换的是行引用，C++ 用数组必须逐列交换
     static void swap(int a, int b) {
         for (int k = 1; k <= s + 1; k++) {
             std::swap(mat[a][k], mat[b][k]);

@@ -1,5 +1,4 @@
-﻿// k大数查询，java版
-// 初始时有n个空集合，编号1~n，实现如下两种类型的操作，操作一共发生m次
+﻿// 初始时有n个空集合，编号1~n，实现如下两种类型的操作，操作一共发生m次
 // 操作 1 l r v : 数字v放入编号范围[l,r]的每一个集合中
 // 操作 2 l r k : 编号范围[l,r]的所有集合，如果生成不去重的并集，返回第k大的数字
 // 1 <= n、m <= 5 * 10^4
@@ -9,11 +8,8 @@
 //
 // C++17 移植说明：
 // 1. 外层线段树（下标是离散化后的数字排名）× 内层开点线段树（下标是集合编号，
-//    带懒惰标记做"区间加、区间求和"），与 Java 版完全一致。
 // 2. left/right 改名为 ls/rs：C++ 里 std::left / std::right 是 <ios> 里的操纵符，
 //    开了 using namespace std 之后会同名冲突，这是移植改名、不是逻辑改动。
-// 3. ques 的类型从 Java 的 int[4] 改成 long long[4]：操作 2 的 k 上限是 2^63-1，
-//    Java 版 `ques[i][3] = (int) in.nval` 会截断（最大总个数 = m * n = 2.5 * 10^9 > int），
 //    这是本集修掉的一处原版隐患；k 用 long long 存，和 long long 的 sum 才对得上。
 
 #include <cstdio>
@@ -24,7 +20,6 @@
 const int MAXM = 50001;
 
 // 内部线段树的节点数上限
-// 原视频 Java 版是 MAXM * 210，这里放大到 MAXM * 400：
 // innerQuery 里 down() 会把 lazy 推下去并新建两个儿子，所以"查询"同样消耗节点，
 // 实测 n = m = 5 * 10^4 的随机数据（25 次加、25 次查，k 随机）就要用掉约 1.46 * 10^7 个节点，
 // MAXM * 230 = 1.15 * 10^7 会越界，放大后约 2.0 * 10^7 个节点，内存约 400 MB。
@@ -180,7 +175,6 @@ void prepare() {
 	}
 }
 
-// 读写工具类，对应 Java 里的 StreamTokenizer（fread 版）
 static char rbuf[1 << 16];
 static int rptr = 0, rlen = 0;
 static char rtoken[64];

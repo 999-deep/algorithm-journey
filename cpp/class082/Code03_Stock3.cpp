@@ -3,7 +3,6 @@
 // 题目：买卖股票的最佳时机 III
 //   最多完成两笔交易（不能同时持股），求最大利润。
 // 题目链接：https://leetcode.cn/problems/best-time-to-buy-and-sell-stock-iii
-// 原文件  ：src/class082/Code03_Stock3.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_Stock3.cpp -o Code03
 // 说明    ：LeetCode 模式，提交时把 struct 名改成 Solution。
 //           本文件保留了原作者的 4 个版本（枚举 → best 数组优化 → 合并循环 → 空间压缩）。
@@ -17,7 +16,6 @@ using namespace std;
 // 注意：你不能同时参与多笔交易，你必须在再次购买前出售掉之前的股票
 // 测试链接 : https://leetcode.cn/problems/best-time-to-buy-and-sell-stock-iii
 
-// 保留原 Java 类名
 struct Code03_Stock3 {
 
     // 完全不优化枚举的方法

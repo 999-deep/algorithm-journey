@@ -6,14 +6,12 @@
 //   统计「一定左边重 / 一定一样重 / 一定右边重」的方案数。
 //   1 <= n <= 50
 // 题目链接：https://www.luogu.com.cn/problem/P2474
-// 原文件  ：src/class142/Code05_Balance.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_Balance.cpp -o Code05
 // 提交时把结构体名改成 Main
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 原 java 注释逐条保留：
 // 天平
 // 一共有n个砝码，编号1~n，每个砝码的重量均为1克，或者2克，或者3克
 // 砝码与砝码之间的关系是一个n * n的二维数组s
@@ -26,7 +24,6 @@ using namespace std;
 // 测试链接 : https://www.luogu.com.cn/problem/P2474
 // 提交以下的code，提交时请把类名改成"Main"，可以通过所有测试用例
 
-// 保留原 Java 类名
 struct Code05_Balance {
 
     static const int MAXN = 51;

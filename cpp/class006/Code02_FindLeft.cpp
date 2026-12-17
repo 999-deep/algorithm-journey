@@ -2,8 +2,6 @@
 // 第 006 集【入门】二分搜索  ·  Code02_FindLeft
 // 题目：有序数组中找 >= num 的最左位置
 //   返回最小的下标 i 使 arr[i] >= num；不存在返回 -1。
-// 题目链接：（原 java 无题面链接，是课堂验证代码）
-// 原文件  ：src/class006/Code02_FindLeft.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_FindLeft.cpp -o Code02
 // ============================================================
 #include <bits/stdc++.h>
@@ -12,7 +10,6 @@ using namespace std;
 // 有序数组中找>=num的最左位置
 struct Code02_FindLeft {
 
-    // 为了验证：等价于 Java 的 Math.random()，取值 [0, 1)
     static double random01() {
         return (double)rand() / ((double)RAND_MAX + 1.0);
     }

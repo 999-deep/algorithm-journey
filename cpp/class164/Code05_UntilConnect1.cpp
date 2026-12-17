@@ -1,15 +1,11 @@
-﻿// 加边直到连通，对应 Code05_UntilConnect1.java（Java 版转写）
-// 图里有 n 个点，m 条无向边，点的编号 1~n，边的编号 1~m，所有点都连通
+﻿// 图里有 n 个点，m 条无向边，点的编号 1~n，边的编号 1~m，所有点都连通
 // 查询 l r : 至少要加完编号前多少的边，才能使得 [l, r] 中的所有点连通
 // 1 <= n <= 10^5，1 <= m、q <= 2 * 10^5
 // 测试链接 : https://www.luogu.com.cn/problem/CF1706E
 // 测试链接 : https://codeforces.com/problemset/problem/1706/E
 //
 // 转写说明：
-//   1. 保留 Java 版二维 edge 数组 + qsort，按边的编号升序建重构树（点权 = 边编号）；
 //   2. [l, r] 全部连通 <=> lca(其中 dfn 最小点, dfn 最大点) 的点权，于是再套一个
-//      「按点编号顺序、对 dfn 建 st 表」求区间 dfn 的最小/最大，和 Java 版一致；
-//   3. Java 的 FastIO 换成 cin/cout —— 注意原版输出是「每个答案后面跟一个空格，
 //      每组数据末尾再换行」，这里照原样输出；
 //   4. 新增 initAll()（clear() 之外再清 cntu），便于反复调用 solve()。
 

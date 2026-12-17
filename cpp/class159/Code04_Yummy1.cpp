@@ -1,5 +1,4 @@
-﻿// 美味，java版
-// 给定一个长度为n的数组arr，一共有m条查询，查询格式如下
+﻿// 给定一个长度为n的数组arr，一共有m条查询，查询格式如下
 // b x l r : 从arr[l..r]中选一个数字，希望b ^ (该数字 + x)的值最大，打印这个值
 // 1 <= n <= 2 * 10^5
 // 1 <= m <= 10^5
@@ -9,7 +8,6 @@
 //
 // C++ 移植说明：
 // 1）left / right 与 std::left / std::right 同名，改名为 ls / rs；size 改名为 siz，含义不变
-// 2）Java 的 StreamTokenizer 换成 fread 手写的 FastReader，整型语义一致
 
 #include <cstdio>
 
@@ -34,7 +32,6 @@ int siz[MAXT];
 
 int cnt;
 
-// 读写工具类，对应 java 的 StreamTokenizer
 struct FastReader {
 	static const int BUFFER_SIZE = 1 << 16;
 	unsigned char buffer[BUFFER_SIZE];

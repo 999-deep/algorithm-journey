@@ -1,5 +1,4 @@
-﻿// 数组查询，java版
-// 给定一个长度为n的数组arr，接下来有q条查询，查询格式如下
+﻿// 给定一个长度为n的数组arr，接下来有q条查询，查询格式如下
 // 查询 p k : p 不断变成 p + arr[p] + k，直到 p > n 停止，打印操作次数
 // 1 <= n、q <= 10 ^ 5
 // 1 <= arr[i] <= n
@@ -7,10 +6,7 @@
 // 测试链接 : https://codeforces.com/problemset/problem/797/E
 //
 // C++ 移植说明：
-// 1）Java 的 FastReader 换成同语义的 fread 快读：逐字节读、跳过空白、支持负号
-// 2）Java 的 int[][] dp 换成 C++ 的 int dp[MAXN][MAXB]，160MB 放在 BSS，不要开在栈上
 // 3）Math.sqrt 换成 std::sqrt，显式转 double 再转 int，避免 -Wextra 警告
-// 4）dp 的递推式和 java 版逐行一致，下标 p + arr[p] + k 由越界判断兜住
 
 #include <cstdio>
 #include <cmath>
@@ -47,7 +43,6 @@ void prepare() {
 	}
 }
 
-// 快读，语义和 Java 的 FastReader 一致
 struct FastReader {
 	static const int BUFSIZE = 1 << 20;
 

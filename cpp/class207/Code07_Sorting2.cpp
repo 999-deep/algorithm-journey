@@ -2,16 +2,12 @@
 // 第 207 集【挺难】Johnson全源最短路、传递闭包与图上应用  ·  Code07_Sorting2
 // 题目：排序（Sorting It All Out）· 洛谷 P1347 [USACO07DEC]
 // 题目链接：https://www.luogu.com.cn/problem/P1347
-// 原文件  ：src/class207/Code07_Sorting2.java
-//   原 java 文件里是整段注释掉的 C++ 代码，这里整理成合法、可编译的 cpp。
-//   与 java 版逻辑完全一致：每加一条边重跑位运算闭包 + check()。
 // 编译    ：g++ -std=c++17 -O2 -Wall Code07_Sorting2.cpp -o Code07_2
 // 说明    ：ACM 模式，提交时把类名改成 Main。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code07_Sorting2 {
 
     static const int MAXN = 27;

@@ -5,7 +5,6 @@
 //   盘问一个人能拿到他的身份和他知晓的所有情况；盘问到杀手就全员爆炸。
 //   你了解整张关系网、用最优策略，求杀手不爆炸还能被揪出来的概率（保留 6 位）。
 // 题目链接：https://www.luogu.com.cn/problem/P4819
-// 原文件  ：src/class190/Code09_KillingGame1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code09_KillingGame1.cpp -o Code09
 // 说明    ：缩点后只需盘问每个入度为 0 的 SCC（一个 SCC 问一个就全知道）；
 //          若存在「孤立」的 SCC，它最后一个问就不用问了，概率能少除一个 n。
@@ -69,7 +68,6 @@ struct Code09_KillingGame1 {
         head[uu] = cntg;
     }
 
-    // 递归版，java 会爆栈，C++ 深链也要加大栈
     static void tarjan1(int uu) {
         dfn[uu] = low[uu] = ++cntd;
         sta[++top] = uu;
@@ -149,7 +147,6 @@ struct Code09_KillingGame1 {
             int scc1 = belong[a[i]];
             int scc2 = belong[b[i]];
             if (scc1 != scc2) {
-                // java 里是 (long) scc1 << 32 | scc2，scc2 当低 32 位用，
                 // 这里强转 unsigned int 保证高位不脏（>>> 与 >> 的差异）
                 edgeArr[++cnte] = ((long long) scc1 << 32) | (unsigned int) scc2;
             }

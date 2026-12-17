@@ -5,7 +5,6 @@
 //   m 次操作：C x 翻转 x 的颜色；G 问「最远的两个黑点」的距离。
 //   如果黑点不足 2 个，输出「黑点数 - 1」。
 // 题目链接：https://www.luogu.com.cn/problem/P2056
-// 原文件  ：src/class185/Code07_HideSeek3.java（java 版）
 // 编译    ：g++ -std=c++17 -O2 -Wall Code07_HideSeek3.cpp -o Code07_HideSeek3 -Wl,--stack,268435456
 // 说明    ：ACM 模式。换做法：括号序列 + 线段树合并，不用 LCA、不用堆，
 //           一次操作 O(log n)，是这题的最优解。
@@ -74,7 +73,6 @@ void addEdge(int u, int v) {
     head[u] = cntg;
 }
 
-// 收集括号序递归版，java 会爆栈，C++ 可以通过
 void dfs1(int u, int fa) {
     seg[++cntd] = PAL;
     seg[++cntd] = u;

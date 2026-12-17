@@ -4,9 +4,7 @@
 //   有 n 个节点，求有多少个不同结构的二叉树满足节点个数为 n 且高度不超过 m，
 //   答案对 1000000007 取模。
 // 题目链接：https://www.nowcoder.com/practice/aaefe5896cce4204b276e213e725f3ea
-// 原文件  ：src/class067/Code05_NodenHeightNotLargerThanm.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_NodenHeightNotLargerThanm.cpp -o Code05
-// 说明    ：ACM 模式，提交时把 struct 名改成 Main（原 java 注释也这么写）。
 //           三版：记忆化搜索 -> 严格位置依赖 dp -> 空间压缩
 // ============================================================
 #include <bits/stdc++.h>
@@ -21,7 +19,6 @@ using namespace std;
 // 这是输入输出处理效率很高的写法
 // 提交以下所有代码，把主类名改成Main，可以直接通过
 
-// 保留原 Java 类名（提交牛客时改名 Main）
 struct Code05_NodenHeightNotLargerThanm {
 
     static const int MAXN = 51;
@@ -36,7 +33,6 @@ struct Code05_NodenHeightNotLargerThanm {
     // 结构数返回
     // 记忆化搜索
     static int compute1(int n, int m) {
-        // 原 Java 用 static{} 块把 dp1 全部填 -1；
         // C++ 里挪到首次调用时做一次，语义完全相同
         static bool inited = [] {
             for (int i = 0; i < MAXN; i++) {
@@ -112,9 +108,7 @@ struct Code05_NodenHeightNotLargerThanm {
 };
 
 #ifndef NO_MAIN
-// 原 java main：循环读到文件尾，每组 n m 输出一行
 int main() {
-    // 原 java 用 StreamTokenizer 读，这里用 cin 关同步，等价于高效读入
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
     int n, m;

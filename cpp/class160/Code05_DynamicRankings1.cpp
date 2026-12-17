@@ -1,5 +1,4 @@
-﻿// 动态排名，java版
-// 给定一个长度为n的数组arr，下标1~n，每条操作都是如下2种类型中的一种，一共进行m次操作
+﻿// 给定一个长度为n的数组arr，下标1~n，每条操作都是如下2种类型中的一种，一共进行m次操作
 // 操作 Q x y z : 查询arr[x..y]中排第z名的数字
 // 操作 C x y   : arr中x位置的数字改成y
 // 1 <= n、m <= 10^5
@@ -10,7 +9,6 @@
 // 1. 树状数组（下标=arr 的位置）套权值线段树（下标=离散化后的数字排名），
 //    和题目4（P3380）是同一套骨架，只是少了排名/前驱/后继，只保留"第k小"。
 // 2. left/right 改名 ls/rs，避开 std::left / std::right 的同名冲突。
-// 3. 输入里的 Q / C 是字母，Java 用 Kattio.nextToken().equals("Q") 判断，
 //    C++ 版用 nextToken() 取到 token 后看首字符。
 
 #include <cstdio>
@@ -156,7 +154,6 @@ void prepare() {
 	}
 }
 
-// 读写工具类，对应 Java 里的 Kattio（fread 版）
 static char rbuf[1 << 16];
 static int rptr = 0, rlen = 0;
 static char rtoken[64];

@@ -3,14 +3,12 @@
 // 题目：二叉搜索树的最近公共祖先
 //   给定搜索二叉树和两个节点 p、q，返回它俩的最近公共祖先。
 // 题目链接：https://leetcode.cn/problems/lowest-common-ancestor-of-a-binary-search-tree/
-// 原文件  ：src/class037/Code02_LowestCommonAncestorBinarySearch.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_LowestCommonAncestorBinarySearch.cpp -o Code02
 // 说明    ：LeetCode 模式。提交时把外层类名改成 Solution。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code02_LowestCommonAncestorBinarySearch {
 
     // 不提交这个类
@@ -41,7 +39,6 @@ struct Code02_LowestCommonAncestorBinarySearch {
 };
 
 #ifndef NO_MAIN
-// 原 java 是 LeetCode 方法，没有 main。这里做一个最小演示。
 int main() {
     using T = Code02_LowestCommonAncestorBinarySearch::TreeNode;
     T* root = new T(6);

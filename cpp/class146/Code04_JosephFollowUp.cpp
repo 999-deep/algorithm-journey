@@ -4,16 +4,12 @@
 //   1~n 首尾相接成环，游戏一共 n-1 轮，第 i 轮报到 arr[i] 的节点被删除，
 //   下一个节点重新从 1 报数。返回最后剩下的节点编号。
 //   1 <= n, arr[i] <= 10^6
-// 题目链接：（无公开链接，原 java 自带对数器验证）
-// 原文件  ：src/class146/Code04_JosephFollowUp.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_JosephFollowUp.cpp -o Code04
 // 说明    ：joseph1 是链表暴力模拟（对数器用），joseph2 是 O(n) 正式方法；
-//           原 java 的 main 就是随机对拍，这里原样保留。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code04_JosephFollowUp {
 
 	inline static mt19937 rng{ random_device{}() };

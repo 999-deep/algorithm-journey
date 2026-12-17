@@ -600,7 +600,6 @@ static void testCode05Small() {
 }
 
 static void testCode05Cross() {
-	// 两版实现（Java 直译版 vs 作者手写 C++ 版）在同一批中等规模数据上逐条比对
 	for (int iter = 0; iter < 4; iter++) {
 		int n = (int) rnd(150, 300);
 		for (int i = 1; i <= n; i++) {

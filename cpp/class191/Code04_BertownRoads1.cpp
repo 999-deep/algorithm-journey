@@ -5,7 +5,6 @@
 //   要求任意两点互相可达。无解输出 0，有解输出 m 条有向边（任意顺序、任意一种方案）。
 // 题目链接：https://www.luogu.com.cn/problem/CF118E
 //           https://codeforces.com/problemset/problem/118/E
-// 原文件  ：src/class191/Code04_BertownRoads1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_BertownRoads1.cpp -o Code04
 // 说明    ：ACM 模式，提交时把结构体名改成 Main。
 // ============================================================

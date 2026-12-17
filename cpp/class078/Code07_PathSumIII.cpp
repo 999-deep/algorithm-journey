@@ -3,7 +3,6 @@
 // 题目：路径总和 III
 //   统计节点值之和等于 targetSum 的向下路径条数（起止点任意）。
 // 题目链接：https://leetcode.cn/problems/path-sum-iii/
-// 原文件  ：src/class078/Code07_PathSumIII.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code07_PathSumIII.cpp -o Code07
 // 说明    ：LeetCode 模式，提交时把 struct 名改成 Solution。
 // ============================================================
@@ -17,7 +16,6 @@ using namespace std;
 // 但是路径方向必须是向下的（只能从父节点到子节点）
 // 测试链接 : https://leetcode.cn/problems/path-sum-iii/
 
-// 保留原 Java 类名
 struct Code07_PathSumIII {
 
     // 不要提交这个类

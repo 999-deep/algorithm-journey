@@ -5,7 +5,6 @@
 //   选一些点为关键点：每个阵营至少一个关键点，且每条边至少一个端点关键。
 //   有方案输出 TAK，否则 NIE。
 // 题目链接：https://www.luogu.com.cn/problem/P6378
-// 原文件  ：src/class196/Code06_Riddle1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code06_Riddle1.cpp -o Code06_Riddle1
 // 说明    ：ACM 模式，提交时把结构体名改成 Main。
 //           规模到 10^6，点数是 2n 量级，"阵营里至少选一个" 用前后缀优化建图压成 O(n) 条边。

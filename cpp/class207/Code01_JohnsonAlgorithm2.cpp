@@ -2,8 +2,6 @@
 // 第 207 集【挺难】Johnson全源最短路、传递闭包与图上应用  ·  Code01_JohnsonAlgorithm2
 // 题目：Johnson 全源最短路（普通堆版 Dijkstra）· 洛谷 P5905
 // 题目链接：https://www.luogu.com.cn/problem/P5905
-// 原文件  ：src/class207/Code01_JohnsonAlgorithm2.java
-//   原 java 文件里整段都是被注释掉的 C++ 代码，这里整理成合法、可编译的 cpp，
 //   算法与 Code01_JohnsonAlgorithm1 同源，只把反向索引堆换成 std::priority_queue。
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_JohnsonAlgorithm2.cpp -o Code01_2
 // 说明    ：ACM 模式，提交时把类名改成 Main。
@@ -11,7 +9,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code01_JohnsonAlgorithm2 {
 
     static const int MAXN = 10001;
@@ -28,7 +25,6 @@ struct Code01_JohnsonAlgorithm2 {
     inline static int h[MAXN];
     inline static int update[MAXN];
     inline static bool enter[MAXN];
-    // 手写队列，按 n 动态扩容（原 Java 写死 5000001，n=3000 时理论上会越界）
     inline static vector<int> que;
 
     inline static int dist[MAXN];

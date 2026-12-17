@@ -4,7 +4,6 @@
 //   days 是这一年要旅行的日子，三种通行证（1 天 / 7 天 / 30 天）价格为 costs[0..2]，
 //   求覆盖 days 里每一天所需的最低消费。
 // 题目链接：https://leetcode.cn/problems/minimum-cost-for-tickets/
-// 原文件  ：src/class066/Code02_MinimumCostForTickets.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_MinimumCostForTickets.cpp -o Code02
 // 说明    ：LeetCode 模式，提交时把 struct 名改成 Solution。
 //           三个版本：暴力尝试、记忆化搜索、严格位置依赖 dp。
@@ -26,7 +25,6 @@ using namespace std;
 // 返回 你想要完成在给定的列表 days 中列出的每一天的旅行所需要的最低消费
 // 测试链接 : https://leetcode.cn/problems/minimum-cost-for-tickets/
 
-// 保留原 Java 类名（提交 LeetCode 时改名 Solution）
 struct Code02_MinimumCostForTickets {
 
     // 无论提交什么方法都带着这个数组      0  1  2
@@ -63,7 +61,6 @@ struct Code02_MinimumCostForTickets {
     // 从顶到底的动态规划
     static int mincostTickets2(vector<int>& days, vector<int>& costs) {
         int n = (int)days.size();
-        // 原 Java: 每个位置都初始化成 Integer.MAX_VALUE
         vector<int> dp(n, INT_MAX);
         return f2(days, costs, 0, dp);
     }
@@ -94,7 +91,6 @@ struct Code02_MinimumCostForTickets {
 
     static int mincostTickets3(vector<int>& days, vector<int>& costs) {
         int n = (int)days.size();
-        // 原 Java: Arrays.fill(dp, 0, n + 1, Integer.MAX_VALUE)
         for (int i = 0; i <= n; i++) {
             dp[i] = INT_MAX;
         }

@@ -5,7 +5,6 @@
 //   专家 0 在时刻 0 把秘密告诉 firstPerson，同刻可瞬时传播，
 //   求最终所有知道秘密的人。
 // 题目链接：https://leetcode.cn/problems/find-all-people-with-secret/
-// 原文件  ：src/class057/Code02_FindAllPeopleWithSecret.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_FindAllPeopleWithSecret.cpp -o Code02
 // 说明    ：LeetCode 模式，提交时把 struct 名改成 Solution。
 //           union 是 C++ 关键字，方法名改为 union_。
@@ -27,7 +26,6 @@ using namespace std;
 // 你可以按 任何顺序 返回答案
 // 链接测试 : https://leetcode.cn/problems/find-all-people-with-secret/
 
-// 保留原 Java 类名（提交 LeetCode 时改名 Solution）
 struct Code02_FindAllPeopleWithSecret {
 
     static const int MAXN = 100001;

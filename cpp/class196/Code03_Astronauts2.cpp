@@ -1,10 +1,8 @@
 ﻿// ============================================================
 // 第 196 集【挺难】2-SAT 问题  ·  Code03_Astronauts2
 // 题目：宇航员 · 洛谷 UVA1391 / vjudge UVA-1391
-//   同一道题的 C++ 版（原 java 文件里是注释掉的 C++，这里整理成合法 cpp）。
 //   有解按人输出 A/B/C，无解输出 "No solution."；多组数据，n=m=0 结束。
 // 题目链接：https://www.luogu.com.cn/problem/UVA1391
-// 原文件  ：src/class196/Code03_Astronauts2.java（内容为注释掉的 C++）
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_Astronauts2.cpp -o Code03_Astronauts2
 // 说明    ：ACM 模式；递归 tarjan，2n 最多 2*10^5 层，本题够用。
 // ============================================================

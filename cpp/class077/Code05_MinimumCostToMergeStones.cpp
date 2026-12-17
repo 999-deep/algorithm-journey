@@ -4,7 +4,6 @@
 //   n 堆石头排成一排，每次必须把连续 k 堆合并成一堆，成本为这 k 堆的总数，
 //   求合并成一堆的最低成本；无法合并则返回 -1。
 // 题目链接：https://leetcode.cn/problems/minimum-cost-to-merge-stones/
-// 原文件  ：src/class077/Code05_MinimumCostToMergeStones.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_MinimumCostToMergeStones.cpp -o Code05
 // 说明    ：LeetCode 模式，提交时把 struct 名改成 Solution。
 // ============================================================
@@ -18,7 +17,6 @@ using namespace std;
 // 如果无法合并成一堆返回-1
 // 测试链接 : https://leetcode.cn/problems/minimum-cost-to-merge-stones/
 
-// 保留原 Java 类名
 struct Code05_MinimumCostToMergeStones {
 
     // 时间复杂度O(n^3)
@@ -43,7 +41,6 @@ struct Code05_MinimumCostToMergeStones {
     static int mergeStones(vector<int>& stones, int k) {
         int n = (int)stones.size();
         if (k == 1) {
-            // 原 Java 在这里会对 (k - 1) 取模，k == 1 时直接除零异常。
             // 题目保证 k >= 2；这里给一个安全出口，k == 1 时本来就不需要任何合并。
             return 0;
         }

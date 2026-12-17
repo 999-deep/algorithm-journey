@@ -1,10 +1,8 @@
-﻿// 颜色平衡的子树，java实现迭代版
-// 不会改迭代版，去看讲解118，详解了dfs从递归版改迭代版
+﻿// 不会改迭代版，去看讲解118，详解了dfs从递归版改迭代版
 // 测试链接 : https://www.luogu.com.cn/problem/P9233
 //
 // C++ 移植说明：
 // 1）next 与 std::next 同名，改名为 nxt
-// 2）Java 的 StreamTokenizer 换成 cin（关同步）
 // 3）清空动作集中到 init()，main 和 tests.cpp 显式调用
 //    （注意：size1 / size2 是函数内部自己重置的，init() 只清数组和 cnt / ans）
 // 4）全部手写栈，不递归，n = 2e5 的深链也不会栈溢出

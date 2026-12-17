@@ -1,12 +1,10 @@
 // ============================================================
 // 第 178 集 莫队专题3-莫队二次离线 · Code03_Abbi1
-// 题目：区间 Abbi 值（洛谷 P5501，java 版）
 //   区间里若数字 v 是第 k 小，则这个位置的 Abbi 值 = v * k；
 //   区间 Abbi 值 = 所有位置 Abbi 值的和。例 [1,2,2,3] = 1*1+2*2+2*2+3*4 = 21。
 //   m 次查询 l r，打印 arr[l..r] 的 Abbi 值。
 //   1 <= n、m <= 5*10^5，1 <= arr[i] <= 10^5
 // 题目链接：https://www.luogu.com.cn/problem/P5501
-// 原文件  ：src/class178/Code03_Abbi1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_Abbi1.cpp -o Code03_Abbi1
 //           大数组多，Windows 下建议再加 "-Wl,--stack,268435456"
 // 说明    ：ACM 模式，提交时把类名改成 Main。
@@ -14,7 +12,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 区间Abbi值，java版
 // 给定一个长度为n的数组arr，区间Abbi值的定义如下
 // 如果arr[l..r]包含数字v，并且v是第k小，那么这个数字的Abbi值 = v * k
 // 区间Abbi值 = 区间内所有数字Abbi值的累加和

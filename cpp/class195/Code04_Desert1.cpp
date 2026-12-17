@@ -5,7 +5,6 @@
 //   m 条「第 l~r 个数里有 k 个指定位置，这 k 个每个都严格大于其余的数」。
 //   求一组合法赋值；有解输出 TAK 和 n 个数，无解输出 NIE。
 // 题目链接：https://www.luogu.com.cn/problem/P3588
-// 原文件  ：src/class195/Code04_Desert1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_Desert1.cpp -o Code04_1
 // 说明    ：每个关系建一个虚拟点 vnode，指定的 k 个点 -> vnode（边权 0），
 //           vnode -> 每段「剩下的区间」（边权 -1）。
@@ -16,7 +15,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 读写工具类（照原 java 的 FastReader 转写）
 struct FastReader {
     static const int SZ = 1 << 16;
     char buffer[SZ];

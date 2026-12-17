@@ -4,7 +4,6 @@
 //   给定长 n 的源串 s 和长 m 的模式串 p，以及 k=3，
 //   问 s 中有多少长度为 m 的子串，与 p 比较时最多有 k 个位置字符不同。
 // 题目链接：https://www.luogu.com.cn/problem/P3763
-// 原文件  ：src/class105/Code06_DNA.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code06_DNA.cpp -o Code06
 // ============================================================
 #include <bits/stdc++.h>

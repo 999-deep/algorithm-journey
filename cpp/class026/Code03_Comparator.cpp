@@ -4,15 +4,12 @@
 //   用比较器定制排序优先级：Arrays.sort 的三种写法、TreeSet 的去重规则，
 //   以及 String 的字典序 compareTo。
 // 题目链接：无（PPT 配套演示代码，不是算法题）
-// 原文件  ：src/class026/Code03_Comparator.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_Comparator.cpp -o Code03
-// 说明    ：纯演示，输出与 Java 版逐行一致，tests.cpp 会核对整段输出，
 //          并对三种比较器的排序结果做随机对拍。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code03_Comparator {
 
     struct Employee {
@@ -50,8 +47,6 @@ struct Code03_Comparator {
 
     // 如果不想去重，就需要增加更多的比较
     // 比如对象的内存地址、或者如果对象有数组下标之类的独特信息
-    // 对应 Java 里 a.toString().compareTo(b.toString())：
-    // Java 默认 toString 带 identityHashCode，等于「对象身份」，C++ 用对象地址模拟
     struct FullComparator {
         bool operator()(const Employee* a, const Employee* b) const {
             if (a->company != b->company) return a->company < b->company;
@@ -60,7 +55,6 @@ struct Code03_Comparator {
         }
     };
 
-    // Java String.compareTo：逐字符比，返回第一个不同字符的差值；前缀相同则返回长度差
     static int javaCompareTo(const string& a, const string& b) {
         size_t i = 0;
         size_t n = min(a.size(), b.size());

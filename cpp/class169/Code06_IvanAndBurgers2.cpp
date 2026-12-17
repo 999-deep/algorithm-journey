@@ -5,10 +5,7 @@
 // 0 <= arr[i] <= 10^6
 // 测试链接 : https://www.luogu.com.cn/problem/CF1100F
 // 测试链接 : https://codeforces.com/problemset/problem/1100/F
-// 如下实现是C++的版本，C++版本和java版本逻辑完全一样
 //
-// 本文件是把 Java 文件里被注释掉的 C++ 段放开、再按规范整理后的写法：
-// Java 的 int[] 形参换成 int*，`num >> i == 1` 写成 ((num >> i) & 1)
 
 #include <iostream>
 #include <algorithm>

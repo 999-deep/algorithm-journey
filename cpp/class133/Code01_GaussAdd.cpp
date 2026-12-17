@@ -4,7 +4,6 @@
 //   一共有 n 个变量、n 个加法方程；矛盾或无法确定唯一解输出 "No Solution"，
 //   有唯一解则依次输出每个变量的值，保留两位小数。
 // 题目链接：https://www.luogu.com.cn/problem/P3389
-// 原文件  ：src/class133/Code01_GaussAdd.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_GaussAdd.cpp -o Code01
 // ============================================================
 #include <bits/stdc++.h>
@@ -54,7 +53,6 @@ struct Code01_GaussAdd {
         return 1;
     }
 
-    // Java 里交换 two 个 double[] 引用；C++ 的 double[MAXN] 数组用 std::swap 逐元素交换
     static void swap(int a, int b) {
         std::swap(mat[a], mat[b]);
     }

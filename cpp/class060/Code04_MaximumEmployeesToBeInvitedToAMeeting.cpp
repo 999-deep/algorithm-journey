@@ -4,7 +4,6 @@
 //   每人恰好喜欢一个人（favorite[i]，且不等于自己），圆桌就座；
 //   一个人参会当且仅当他的邻座里有他喜欢的人，求最多能坐多少人。
 // 题目链接：https://leetcode.cn/problems/maximum-employees-to-be-invited-to-a-meeting/
-// 原文件  ：src/class060/Code04_MaximumEmployeesToBeInvitedToAMeeting.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_MaximumEmployeesToBeInvitedToAMeeting.cpp -o Code04
 // 说明    ：LeetCode 模式，提交时把结构体名 Code04_MaximumEmployeesToBeInvitedToAMeeting 改成 Solution。
 // ============================================================
@@ -19,7 +18,6 @@ using namespace std;
 // 每位员工喜欢的员工 不会 是他自己。给你一个下标从 0 开始的整数数组 favorite
 // 其中 favorite[i] 表示第 i 位员工喜欢的员工。请你返回参加会议的 最多员工数目
 
-// 保留原 Java 类名
 struct Code04_MaximumEmployeesToBeInvitedToAMeeting {
 
     static int maximumInvitations(vector<int>& favorite) {

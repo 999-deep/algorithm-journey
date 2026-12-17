@@ -1,5 +1,4 @@
-﻿// 三维偏序，对应 Code01_3DPartialOrder1.java（老师 Java 原始写法）
-// 一共有n个对象，每个对象有a、b、c三个属性，每个属性值的范围都是[1, k]
+﻿// 一共有n个对象，每个对象有a、b、c三个属性，每个属性值的范围都是[1, k]
 // f(i)表示，aj <= ai 且 bj <= bi 且 cj <= ci 且 j != i 的j的数量
 // ans(d)表示，f(i) == d 的i的数量
 // 打印所有的ans[d]，d的范围[0, n)
@@ -8,8 +7,6 @@
 // 测试链接 : https://www.luogu.com.cn/problem/P3810
 //
 // 移植说明（不是逻辑改动）：
-// 1. Java 的 int[][] arr 原样保留成 int arr[MAXN][4]：arr[i][0] 编号、[1] a、[2] b、[3] c
-// 2. Java 的 Arrays.sort(片段, 比较器) 在 C++ 没有直接对应物：int[4] 不可整体赋值，
 //    std::sort 排不了这种二维数组片段，改用 std::qsort + 比较器，语义完全一致
 // 3. 手写的 FastReader 保留（fread 版），输出用 printf
 #include <cstdio>
@@ -123,7 +120,6 @@ void prepare() {
     }
 }
 
-// 读写工具类（对应 Java 的 FastReader）
 struct FastReader {
     char buffer[1 << 16];
     int ptr = 0, len = 0;

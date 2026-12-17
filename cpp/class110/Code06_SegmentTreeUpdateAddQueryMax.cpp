@@ -3,18 +3,15 @@
 // 题目：线段树同时支持范围重置、范围增加、范围查询（维护最大值）
 //   1 l r v：区间重置为 v；2 l r v：区间每个数加 v；3 l r：输出区间最大值。
 // 题目链接：https://www.luogu.com.cn/problem/P1253
-// 原文件  ：src/class110/Code06_SegmentTreeUpdateAddQueryMax.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code06_SegmentTreeUpdateAddQueryMax.cpp -o Code06
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code06_SegmentTreeUpdateAddQueryMax {
 
     static const int MAXN = 1000001;
 
-    // 原 java：long[] arr / max / add / change / boolean[] update
     // 注意两点：
     //   1）数据成员 add 和成员函数 add 不能同名 → 懒信息数组改名 addTag；
     //   2）数据成员 update 和成员函数 update 不能同名 → 布尔标记数组改名 hasUpdate。

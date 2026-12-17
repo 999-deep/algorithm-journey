@@ -4,7 +4,6 @@
 //   打印 int 的 32 位（高位在左、低位在右）二进制状态，并演示
 //   ~/相反数、| & ^、<< >> >>>、以及 | & 与 || && 求值差异。
 // 题目链接：无（对应 PPT：算法讲解003【入门】二进制和位运算）
-// 原文件  ：src/class003/BinarySystem.java
 // 编译    ：g++ -std=c++17 -O2 -Wall BinarySystem.cpp -o BinarySystem
 // ============================================================
 #include <bits/stdc++.h>
@@ -17,10 +16,8 @@ using namespace std;
 // 因为1是一个int类型，只有32位，所以(1 << 48)早就溢出了，所以无意义
 // 应该写成 : num & (1L << 48)
 //
-// C++ 移植：long 在 Windows(LLP64) 上也是 32 位，对应 Java long 的 64 位
 // 应该写成 int64_t / long long，掩码写 (1LL << 48)。下面仍按题目只演示 int。
 
-// 保留原 Java 类名
 struct BinarySystem {
 
     // 打印一个int类型的数字，32位进制的状态
@@ -36,7 +33,6 @@ struct BinarySystem {
             // a的第0位是1，第1位是1，第4位是1
             // (a & (1<<4)) == 16（不是1），说明a的第4位是1状态
             //
-            // C++ 移植：Java 的 (1 << 31) 会得到负数（溢出回绕），C++ 里 int 左移
             // 到符号位属于未定义行为，所以这里改用无符号掩码 (1u << i)；
             // 用「是否为 0」判定的语义和原版完全一致。
             cout << ((((uint32_t)num & (1u << i)) == 0) ? "0" : "1");
@@ -93,7 +89,6 @@ int main() {
     int f = INT_MIN;
     cout << f << endl;
     BinarySystem::printBinary(f);
-    // C++ 移植：Java 的 -f（f = MIN_VALUE）会溢出回绕成自己，C++ 里 -INT_MIN
     // 是有符号溢出（UB）。这里用无符号减法拿到同样的位模式再转回 int。
     int negF = (int)(0u - (uint32_t)f);
     cout << negF << endl;
@@ -119,8 +114,6 @@ int main() {
     // 不仅如此，|、& 连接的两侧一定都会计算
     // 而 ||、&& 有穿透性的特点
     //
-    // C++ 移植：bool 的 | & 与 || && 在 C++ 里语义和 Java 一样；
-    // 但 cout 默认把 bool 打成 1/0，Java 打 true/false，所以开 boolalpha。
     cout << boolalpha;
     cout << "test1测试开始" << endl;
     bool test1 = BinarySystem::returnTrue() | BinarySystem::returnFalse();
@@ -148,7 +141,6 @@ int main() {
     BinarySystem::printBinary((int)((uint32_t)i >> 2));
     cout << "===i >> >>>===" << endl;
     // 负数 >> >>>，效果不一样
-    // C++ 移植：Java 里 0b11110000000000000000000000000000 是 int 字面量（负数）；
     // C++ 里它超出 int 范围，是 unsigned int 字面量，所以显式转成 int。
     int j = (int)0b11110000000000000000000000000000u;
     BinarySystem::printBinary(j);

@@ -4,7 +4,6 @@
 //   任选至少一个数，得到一堆异或和，去重后返回第 k 小的那个
 //   k 超出范围输出 -1
 // 题目链接：https://loj.ac/p/114
-// 原文件  ：src/class136/Code02_KthXor.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_KthXor.cpp -o Code02
 // 提交时把结构体名改成 Main
 // ============================================================
@@ -22,7 +21,6 @@ using namespace std;
 // 测试链接 : https://loj.ac/p/114
 // 提交以下的code，提交时请把类名改成"Main"，可以通过所有测试用例
 
-// 保留原 Java 类名
 struct Code02_KthXor {
 
     static const int MAXN = 100001;
@@ -75,7 +73,6 @@ struct Code02_KthXor {
         if (zero) {
             k--;
         }
-        // 原 java 写 1L << len（Java 的 long 是 64 位）；
         // Windows 下 C++ 的 long 只有 32 位，必须写 1LL << len。
         if (k >= (1LL << len)) {
             return -1;

@@ -4,7 +4,6 @@
 //   公司计划面试 2n 个人，costs[i]=[aCosti, bCosti] 表示第 i 人
 //   飞往 a / b 市的费用，要求每个城市都有 n 人抵达，求最低总费用。
 // 题目链接：https://leetcode.cn/problems/two-city-scheduling/
-// 原文件  ：src/class089/Code02_TwoCityScheduling.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_TwoCityScheduling.cpp -o Code02
 // ============================================================
 // 【提交格式】LeetCode 提交时把类名 Code02_TwoCityScheduling 改成 Solution。
@@ -12,7 +11,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code02_TwoCityScheduling {
 
     // 先假设所有人都去 a 市，总费用 sum

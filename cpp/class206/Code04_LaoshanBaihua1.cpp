@@ -8,15 +8,12 @@
 //   强制在线：所有参数要和 lastAns 异或后再用。
 // 题目链接：https://loj.ac/p/6016
 //          https://www.luogu.com.cn/problem/P4848
-// 原文件  ：src/class206/Code04_LaoshanBaihua1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_LaoshanBaihua1.cpp -o Code04_1
-// 说明    ：ACM 模式，提交时把类名改成 Main（原 java 注释里也这么写）。
 //           原题推荐交 LOJ，洛谷的测试是卡常竞赛。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 崂山白花蛇草水，java 版翻译
 // 外层权值线段树（值域 1..1e9，动态开点），每个权值节点背后挂一棵
 // 维护坐标 (x, y) 的 K-D 树。查询第 k 大 = 从右儿子往左走，
 // 先数右半边矩形里有几个点，够 k 就往右、否则 k 减去再往左。
@@ -60,7 +57,6 @@ struct Code04_LaoshanBaihua1 {
     inline static int arr[MAXN];
     inline static int treeSiz;
 
-    // 原 java 用 Math.random()，这里换成固定种子的 mt19937
     inline static mt19937 rng{206};
 
     static int init(int qx, int qy) {
@@ -243,7 +239,6 @@ struct Code04_LaoshanBaihua1 {
         }
     }
 
-    // 原 java 的 FastReader 在这里用关同步的 cin 代替
     static void solve() {
         cin >> n >> q;
         xmin[0] = ymin[0] = INF;

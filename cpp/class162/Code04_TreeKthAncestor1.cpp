@@ -1,5 +1,4 @@
-﻿// 树上k级祖先，java版
-// 一共有n个节点，编号1~n，给定一个长度为n的数组arr，表示依赖关系
+﻿// 一共有n个节点，编号1~n，给定一个长度为n的数组arr，表示依赖关系
 // 如果arr[i] = j，表示i号节点的父节点是j，如果arr[i] == 0，表示i号节点是树头
 // 一共有m条查询，每条查询 x k : 打印x往上走k步的祖先节点编号
 // 题目要求预处理的时间复杂度O(n * log n)，处理每条查询的时间复杂度O(1)
@@ -11,11 +10,8 @@
 // C++ 移植说明：
 // 1）next 与 std::next 同名，改名为 nxt；up / down 和函数 setUp / getUp 只差大小写太容易看错，
 //    改名为 upArr / downArr，含义不变
-// 2）Java 没有无符号整数，get() 用 long 加 0xffffffffL 掩码模拟 32 位无符号数；
 //    C++ 直接用 unsigned int，左移溢出按 2^32 取模、右移是逻辑右移，两种写法结果逐位相同
-// 3）Java 的 StreamTokenizer 换成 fread 手写的 ReaderWriter（seed 可能到 4e9，用 nextLong 读再强转）
 // 4）清空动作集中到 init()，main 与 tests.cpp 显式调用
-// 5）递归版 dfs1 / dfs2 保留做对照，main 走手写栈的迭代版 dfs3 / dfs4（Java 版同样如此）
 
 #include <cstdio>
 #include <algorithm>

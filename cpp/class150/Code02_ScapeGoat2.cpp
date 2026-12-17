@@ -4,11 +4,8 @@
 //   六个操作（插入 / 删除一个 / 排名 / 第 k 小 / 前驱 / 后继）单次 O(log n)，
 //   操作次数 <= 10^5，-10^7 <= x <= +10^7。
 // 题目链接：https://www.luogu.com.cn/problem/P3369
-// 原文件  ：src/class150/Code02_ScapeGoat2.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_ScapeGoat2.cpp -o Code02
-// 提交时把结构体名改成 Main（原 java 注释也是这么写的）
 // ------------------------------------------------------------
-// 说明：原 java 文件里这份 C++ 代码是「整体被 // 注释掉」的状态（课上发的
 // 就是一份注释稿）。这里把它还原成可编译的结构体成员：变量名 key_count /
 // ls / rs / siz / diff、方法名 init / up / inorder / build / rebuild /
 // balance / add / small / getRank / index / pre / post / remove / clear
@@ -28,10 +25,8 @@ using namespace std;
 // 所有操作的次数 <= 10^5
 // -10^7 <= x <= +10^7
 // 测试链接 : https://www.luogu.com.cn/problem/P3369
-// 如下实现是C++的版本，C++版本和java版本逻辑完全一样
 // 提交如下代码，可以通过所有测试用例
 
-// 保留原 Java 类名
 struct Code02_ScapeGoat2 {
 
 	static const int MAXN = 100001;

@@ -4,10 +4,8 @@
 //   栈只提供 push / pop / isEmpty，禁止任何额外容器（数组也不行），
 //   递归函数返回值最多是单个整数；排完从栈顶到栈底从小到大。
 // 题目链接：（课上例题，无外链）
-// 原文件  ：src/class038/Code06_SortStackWithRecursive.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code06_SortStackWithRecursive.cpp -o Code06
 // ------------------------------------------------------------
-// 与 Java 的三处必要改名（C++ 里同名的局部变量会把函数名遮蔽掉）：
 //   deep() 里的  int deep = deep(stack) + 1;   -> int d = deep(stack) + 1;
 //   sort() 里的  int deep = deep(stack);       -> int dep = deep(stack);
 //   sort() 里的  int max  = max(stack, deep);  -> int mx  = max(stack, dep);
@@ -25,7 +23,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code06_SortStackWithRecursive {
 
     static void sort(stack<int>& st) {
@@ -123,7 +120,6 @@ struct Code06_SortStackWithRecursive {
 
 #ifndef NO_MAIN
 int main() {
-    // 原 Java 的 main：先手工造一个栈排一遍，再随机测 20000 次
     srand(20261211u);
     stack<int> test;
     test.push(1);

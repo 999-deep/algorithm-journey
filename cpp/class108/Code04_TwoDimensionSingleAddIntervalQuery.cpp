@@ -3,17 +3,14 @@
 // 题目：二维区域和检索 - 可变（LeetCode 308，付费题）
 //   二维矩阵支持「单点改成 v」和「查询子矩阵和」。
 // 题目链接：https://leetcode.cn/problems/range-sum-query-2d-mutable/
-// 原文件  ：src/class108/Code04_TwoDimensionSingleAddIntervalQuery.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_TwoDimensionSingleAddIntervalQuery.cpp -o Code04
 // 提交 LeetCode 时把 NumMatrix 这个类名改成 Solution（只留 NumMatrix 一个类）
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code04_TwoDimensionSingleAddIntervalQuery {
 
-    // 原 Java 是内部类，能直接读外部类的 n、m；
     // C++ 的嵌套类没有外部实例，所以把 n、m、tree、nums 都放进 NumMatrix 自己持有
     struct NumMatrix {
 

@@ -4,7 +4,6 @@
 //   给定 n 个城市和航班数组 flights[i] = [from, to, price]，
 //   求从 src 到 dst、最多经过 k 站中转的最便宜价格，不存在返回 -1。
 // 题目链接：https://leetcode.cn/problems/cheapest-flights-within-k-stops/
-// 原文件  ：src/class065/Code03_BellmanFord.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_BellmanFord.cpp -o Code03
 // 说明    ：LeetCode 模式（方法题，无输入），提交时把结构体名改成 Solution。
 // ============================================================
@@ -20,7 +19,6 @@ using namespace std;
 // 使得从 src 到 dst 的 价格最便宜 ，并返回该价格。 如果不存在这样的路线，则输出 -1。
 // 测试链接 : https://leetcode.cn/problems/cheapest-flights-within-k-stops/
 
-// 保留原 Java 类名（提交 LeetCode 时把类名改成 Solution）
 struct Code03_BellmanFord {
 
     // Bellman-Ford算法
@@ -45,7 +43,6 @@ struct Code03_BellmanFord {
 
 };
 
-// 说明：本文件是 LeetCode 的方法题，Java 原版没有 main。
 // 为了让每个 cpp 都能单独编译，这里补一个本地自测入口（同样放在 NO_MAIN 里）。
 // 本地验证的完整对拍见同目录 tests.cpp（用暴力枚举所有简单路径）。
 

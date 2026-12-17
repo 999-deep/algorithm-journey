@@ -6,13 +6,11 @@
 //   所有 m[i] 的最小公倍数 <= 10^18。
 // 题目链接：https://www.luogu.com.cn/problem/P4777
 // 题目链接：https://www.luogu.com.cn/problem/P1495
-// 原文件  ：src/class141/Code02_EXCRT.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_EXCRT.cpp -o Code02
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code02_EXCRT {
 
     static const int MAXN = 100001;

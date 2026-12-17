@@ -4,7 +4,6 @@
 // 说明：同一道题的「C++ 直译版」——全局数组 + cin/cout + 递归 dfs1/dfs2，
 //       和 Code04_Fantasy1（struct 封装 + FastReader + 迭代栈）对照着看。
 // 题目链接：https://www.luogu.com.cn/problem/P3345
-// 原文件  ：src/class185/Code04_Fantasy2.java（原作者的 C++ 版）
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_Fantasy2.cpp -o Code04_Fantasy2
 //           深链数据加 "-Wl,--stack,268435456"。
 // ============================================================

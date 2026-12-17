@@ -4,14 +4,11 @@
 //   n 个点 m 条有向边，每条边长 1 公里；有一个跑路器，每秒可以直接移动 2^k 公里，
 //   每秒可以随意决定 k。保证 1 到 n 可达，返回 1 到 n 最少用几秒。
 // 题目链接：https://www.luogu.com.cn/problem/P1613
-// 原文件  ：src/class129/Code02_RanAway.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_RanAway.cpp -o Code02
-// 提交时把结构体名改成 Main（原 java 注释也是这么写的）
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code02_RanAway {
 
 	static const int MAXN = 61;
@@ -71,7 +68,6 @@ struct Code02_RanAway {
 
 #ifndef NO_MAIN
 int main() {
-	// 原 Java 用 StreamTokenizer 读入，等价于下面这种快速读入
 	ios::sync_with_stdio(false);
 	cin.tie(nullptr);
 	cin >> Code02_RanAway::n;

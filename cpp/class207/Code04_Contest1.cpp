@@ -3,14 +3,12 @@
 // 题目：确定能力（Cow Contest）· 洛谷 P2419 [USACO08JAN]
 //   给 m 条 a 强于 b 的关系，问有多少头奶牛的名次已经完全确定。
 // 题目链接：https://www.luogu.com.cn/problem/P2419
-// 原文件  ：src/class207/Code04_Contest1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_Contest1.cpp -o Code04_1
 // 说明    ：ACM 模式，提交时把类名改成 Main。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code04_Contest1 {
 
     static const int MAXN = 101;

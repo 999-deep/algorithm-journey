@@ -2,11 +2,9 @@
 // 第 200 集【挺难】仙人掌图和相关题目  ·  Code05_CactusDiameter2
 // 题目：仙人掌直径 · 洛谷 P4244
 // 与 Code05_CactusDiameter1 同题同算法，这份是递归 tarjan + 全局数组
-// （原 java 注释里给出的 C++ 参考实现）。
 // 环上处理：把环按 dist 断成 2*siz 的链，单调队列维护
 // arr[j] - j 的最大值，同时用 2*(i-j) <= siz 限制「别绕远路」。
 // 题目链接：https://www.luogu.com.cn/problem/P4244
-// 原文件  ：src/class200/Code05_CactusDiameter2.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_CactusDiameter2.cpp -o Code05_2
 // 说明    ：ACM 模式，提交时把类名改成 Main。
 //           递归深度 O(n)，n = 5*10^4 时大概率爆 C++ 默认栈。

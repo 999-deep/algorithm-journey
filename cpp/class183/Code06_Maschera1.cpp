@@ -1,15 +1,12 @@
 // ============================================================
 // 第 183 集 静态点分治-上 · Code06_Maschera1
 // 题目：所有合法路径的魔力和（洛谷 P5351）
-// 原文件  ：src/class183/Code06_Maschera1.java（java 版，FastReader 1MB 缓冲）
 // 编译    ：g++ -std=c++17 -O2 -Wall "-Wl,--stack,268435456" Code06_Maschera1.cpp -o Code06_Maschera1
-// 说明    ：ACM 模式，提交时把类名改成 Main。逐行照 Java 版转写；
 //           getSize / dfs 用迭代栈，避开深递归（见讲解 118）。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 所有合法路径的魔力和，java版
 // 一共有n个节点，给定n-1条边，每条边有边权，所有节点组成一棵树
 // 给定两个整数l、r，对于点对(x, y)，考虑两点之间的简单路径
 // 如果路径的边数在[l, r]范围内，则该路径视为合法
@@ -108,7 +105,6 @@ struct Code06_Maschera1 {
         return ret;
     }
 
-    // 得到子树大小递归版，java会爆栈，C++可以通过
     static void getSize1(int u, int fa) {
         siz[u] = 1;
         for (int e = head[u]; e > 0; e = nxt[e]) {
@@ -169,7 +165,6 @@ struct Code06_Maschera1 {
         return u;
     }
 
-    // 收集信息递归版，java会爆栈，C++可以通过
     static void dfs1(int u, int fa, int maxv, int edge) {
         if (edge > r) {
             return;

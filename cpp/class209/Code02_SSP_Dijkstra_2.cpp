@@ -5,9 +5,7 @@
 //   共 n 个点、m 条有向边，给定源点 s、汇点 t；每条边给 u v w c，
 //   w 是容量、c 是单位费用。求最大流 + 该最大流下的最小费用。
 // 题目链接：https://www.luogu.com.cn/problem/P3381
-// 原文件  ：src/class209/Code02_SSP_Dijkstra_2.java
 //           该文件整个是注释掉的 C++ 实现，本文件取消注释、补头文件，
-//           逻辑与原 java 版 Code02_SSP_Dijkstra_1 完全一致。
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_SSP_Dijkstra_2.cpp -o Code02_SSP_Dijkstra_2
 // ============================================================
 #include <bits/stdc++.h>

@@ -6,14 +6,12 @@
 //   1. 任何一个节点「有右孩子却没有左孩子」→ 不是完全二叉树；
 //   2. 一旦遇到过「孩子不双全」的节点，它后面所有节点都必须是叶节点。
 // 题目链接：https://leetcode.cn/problems/check-completeness-of-a-binary-tree/
-// 原文件  ：src/class036/Code08_CompletenessOfBinaryTree.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code08_CompletenessOfBinaryTree.cpp -o Code08
 // 提交 LeetCode 时把类名改成 Solution。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code08_CompletenessOfBinaryTree {
 
     // 不提交这个类

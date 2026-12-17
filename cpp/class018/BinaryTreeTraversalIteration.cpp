@@ -5,7 +5,6 @@
 // 题目链接：https://leetcode.cn/problems/binary-tree-preorder-traversal/
 //           https://leetcode.cn/problems/binary-tree-inorder-traversal/
 //           https://leetcode.cn/problems/binary-tree-postorder-traversal/
-// 原文件  ：src/class018/BinaryTreeTraversalIteration.java
 // 编译    ：g++ -std=c++17 -O2 -Wall BinaryTreeTraversalIteration.cpp -o BinaryTreeTraversalIteration
 // 说明    ：LeetCode 模式下保留原名类；提交 LeetCode 时把类名改成 Solution。
 // ============================================================
@@ -15,7 +14,6 @@ using namespace std;
 // 不用递归，用迭代的方式实现二叉树的三序遍历
 struct BinaryTreeTraversalIteration {
 
-    // 原 Java 的 static 内部类 TreeNode
     struct TreeNode {
         int val;
         TreeNode* left;

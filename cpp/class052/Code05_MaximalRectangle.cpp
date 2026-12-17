@@ -3,14 +3,12 @@
 // 题目：最大矩形
 //   给定只含 0 和 1 的 rows*cols 矩阵，求只包含 1 的最大矩形面积。
 // 题目链接：https://leetcode.cn/problems/maximal-rectangle/
-// 原文件  ：src/class052/Code05_MaximalRectangle.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_MaximalRectangle.cpp -o Code05
 // 提交 LeetCode 时把结构体名改成 Solution。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code05_MaximalRectangle {
 
     static const int MAXN = 201;
@@ -23,7 +21,6 @@ struct Code05_MaximalRectangle {
         int n = (int)grid.size();
         if (n == 0) return 0;
         int m = (int)grid[0].size();
-        // 对应原 java 的 Arrays.fill(height, 0, m, 0)
         fill(height, height + m, 0);
         int ans = 0;
         for (int i = 0; i < n; i++) {

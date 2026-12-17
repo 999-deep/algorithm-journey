@@ -1,5 +1,4 @@
-﻿// 区间父变小，java版
-// 一棵大小为n树，节点1是树头，给定fa[2..n]表示父亲节点编号
+﻿// 一棵大小为n树，节点1是树头，给定fa[2..n]表示父亲节点编号
 // 对于每个i > 1，都有fa[i] < i，下来有m条操作，操作类型如下
 // 操作 1 x y z : [x..y]范围上任何一点i，fa[i] = max(1, fa[i] - z)
 // 操作 2 x y   : 查询点x和点y的最低公共祖先
@@ -10,7 +9,6 @@
 // C++ 移植说明：
 // 1）逻辑逐行对应，没有改名冲突（fa / out / lazy / minusCnt 都不是标准库名字）
 // 2）out 数组名在 C++ 里不冲突（std::cout 才是输出流），保留原样
-// 3）Java 的 FastReader / PrintWriter → FastIO（fread / fwrite 缓冲）
 // 4）（重要常数细节：lazy 上限取 n）
 //    原版注释里写了「减少的幅度最多到n，不会更大，这样还可以让lazy保持int类型并且不溢出」，
 //    这里照做：lazy[b] = min(n, lazy[b] + v)，保证 lazy 不超过 1e5，
@@ -140,7 +138,6 @@ void prepare() {
 	}
 }
 
-// 读写工具类，对标 Java 版的 FastReader / PrintWriter
 struct FastIO {
 
 	static const int BUFSIZE = 1 << 20;

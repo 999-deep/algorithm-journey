@@ -1,11 +1,9 @@
 // ============================================================
 // 第 179 集 莫队专题4-莫队综合应用 · Code04_MaximumMatch2
 // 题目：区间最大匹配（作者提供的 C++ 版本）· 洛谷 P4477
-//   原 java 文件里是一整段被注释掉的 C++ 代码，这里还原成可编译的 .cpp。
 //   逻辑与 Code04_MaximumMatch1 完全一样，输入输出用 cin / cout。
 //   1 <= n <= 152501，1 <= m、q <= 52501，1 <= a[i]、b[i]、z <= 1e9
 // 题目链接：https://www.luogu.com.cn/problem/P4477
-// 原文件  ：src/class179/Code04_MaximumMatch2.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_MaximumMatch2.cpp -o Code04_MaximumMatch2
 // 说明    ：ACM 模式，提交时把类名改成 Main。
 // ============================================================
@@ -22,7 +20,6 @@ using namespace std;
 // 1 <= a[i]、b[i]、z <= 10^9
 // 测试链接 : https://www.luogu.com.cn/problem/P4477
 
-// 保留原 Java 类名
 struct Code04_MaximumMatch2 {
 
     struct Query {

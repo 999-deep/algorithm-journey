@@ -4,17 +4,14 @@
 //   n 滴水，x 为落点、y 为高度；花盆放在 x 轴上，要求被接住的第一滴到最后一滴
 //   的时间差至少为 D（下落速度 1，时间差即高度差），求最小盆宽 W。
 // 题目链接：https://www.luogu.com.cn/problem/P2698
-// 原文件  ：src/class054/Code03_FallingWaterSmallestFlowerPot.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_FallingWaterSmallestFlowerPot.cpp -o Code03
 // 说明    ：ACM 模式，提交时把类名改成 Main。
-// 改进    ：原 java 的 ok() 在窗口为空时返回 0-0>=d，d==0 时会成立，随后
 //           arr[r-1][0]（r-1 == -1）越界。这里在 ok() 开头判空窗口返回 false，
 //           d>=1 的正式数据行为完全不变。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code03_FallingWaterSmallestFlowerPot {
 
     static const int MAXN = 100005;
@@ -55,7 +52,6 @@ struct Code03_FallingWaterSmallestFlowerPot {
 
     // 当前窗口 最大值 - 最小值 是不是>=d
     static bool ok() {
-        // 空窗口没有水滴，谈不上时间差（原 java 这里会返回 0>=d，见文件头「改进」）
         if (maxh == maxt || minh == mint) {
             return false;
         }
@@ -88,7 +84,6 @@ struct Code03_FallingWaterSmallestFlowerPot {
 
 #ifndef NO_MAIN
 int main() {
-    // 原 java 用 BufferedReader + StreamTokenizer，这里用关同步的 cin，等价且够快
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
     using C = Code03_FallingWaterSmallestFlowerPot;

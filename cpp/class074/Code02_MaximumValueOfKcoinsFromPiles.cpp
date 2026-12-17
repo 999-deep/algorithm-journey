@@ -3,14 +3,12 @@
 // 题目：从栈中取出K个硬币的最大面值和（LeetCode 2218）
 //   n 个栈，每次只能从栈顶取 1 枚，恰好取 k 次，求最大面值和。
 // 题目链接：https://leetcode.cn/problems/maximum-value-of-k-coins-from-piles/
-// 原文件  ：src/class074/Code02_MaximumValueOfKcoinsFromPiles.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_MaximumValueOfKcoinsFromPiles.cpp -o Code02
 // 提交 LeetCode 时把类名改成 Solution。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code02_MaximumValueOfKcoinsFromPiles {
 
     // piles是一组一组的硬币
@@ -69,7 +67,6 @@ struct Code02_MaximumValueOfKcoinsFromPiles {
 
 #ifndef NO_MAIN
 int main() {
-    // 原 java 无 main（LeetCode 模式），这里给一个配合 LeetCode 示例的读入：
     // 第一行 n m，随后 n 行：每行第一个数 len，然后 len 个面值
     ios::sync_with_stdio(false);
     cin.tie(nullptr);

@@ -4,7 +4,6 @@
 //   长度 n 的数组，m 次操作：0 l r x 区间 chmin；1 l r 查区间最大值；
 //   2 l r 查区间和。多组测试数据。
 // 题目链接：https://acm.hdu.edu.cn/showproblem.php?pid=5306
-// 原文件  ：src/class114/Code03_SegmentTreeSetminQueryMaxSum2.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_SegmentTreeSetminQueryMaxSum2.cpp -o Code03b
 // 说明    ：ACM 模式，提交 HDU 时把 struct 名改成 Main。
 // ============================================================
@@ -22,7 +21,6 @@ using namespace std;
 // 这是输入输出处理效率很高的写法
 // 提交以下的code，提交时请把类名改成"Main"，可以直接通过
 
-// 保留原 Java 类名
 struct Code03_SegmentTreeSetminQueryMaxSum2 {
 
 	static const int MAXN = 1000001;
@@ -31,7 +29,6 @@ struct Code03_SegmentTreeSetminQueryMaxSum2 {
 
 	inline static long long sum[MAXN << 2];
 
-	// 原 Java 叫 max，会和 std::max 撞名，C++ 版改叫 maxv
 	inline static int maxv[MAXN << 2];
 
 	inline static int cnt[MAXN << 2];

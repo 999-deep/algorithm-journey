@@ -4,7 +4,6 @@
 //   与 Code08_RoundTable1 同一题，这里是原作者给的 C++ 版。
 // 题目链接：https://www.luogu.com.cn/problem/SP2878
 //           https://www.spoj.com/problems/KNIGHTS/
-// 原文件  ：src/class193/Code08_RoundTable2.java
 //           （原文件是注释掉的 C++ 版，这里还原并补上 main）
 // 编译    ：g++ -std=c++17 -O2 -Wall Code08_RoundTable2.cpp -o Code08_2
 // 说明    ：ACM 模式，提交时类名改 Main。多组数据，读到 n = m = 0 结束。
@@ -13,7 +12,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code08_RoundTable2 {
 
     static const int MAXN = 1001;

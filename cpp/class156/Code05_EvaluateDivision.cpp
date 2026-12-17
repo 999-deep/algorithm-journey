@@ -3,7 +3,6 @@
 // 题目：除法求值（LeetCode 399）
 //   给定若干 "a / b = v" 的等式，回答若干 "x / y = ?"；推不出来或变量没出现过都返回 -1.0。
 // 题目链接：https://leetcode.cn/problems/evaluate-division/
-// 原文件  ：src/class156/Code05_EvaluateDivision.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_EvaluateDivision.cpp -o Code05
 // ★ 提交 LeetCode 时：把结构体名改成 Solution（只需要 calcEquation 这一个方法），
 //   并删掉文件里的 #ifndef NO_MAIN 本地自测 main。
@@ -29,9 +28,7 @@
 // C++ 移植说明：
 // 1) 类改 struct，类名 / 方法名 / 变量名 / 中文注释原样保留；
 // 2) union 是 C++ 关键字，原方法 union(l, r, v) 改名 unite(l, r, v)；
-// 3) 原 Java 用 null 表示「这个变量从没在等式里出现过」，C++ 的 std::string 没有 null，
 //    统一用空串 "" 表示（find 返回 "" 即"不存在"，query 里判 empty()）；
-// 4) father / dist 与原版一样是"按字符串索引"的哈希表，直接对应 java 的 HashMap。
 struct Code05_EvaluateDivision {
 
 	std::unordered_map<std::string, std::string> father;

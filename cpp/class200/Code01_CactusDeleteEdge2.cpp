@@ -2,10 +2,8 @@
 // 第 200 集【挺难】仙人掌图和相关题目  ·  Code01_CactusDeleteEdge2
 // 题目：仙人掌删边方案数 · 洛谷 P4129
 // 与 Code01_CactusDeleteEdge1 同题同算法，区别是这一份用「递归版 tarjan」
-// 和「全局数组」的写法（原 java 的注释里给出的 C++ 参考实现就是它）。
 // 答案 = 每个环上「删几条边」的方案数 (边数 + 1) 的乘积；不是仙人掌输出 0。
 // 题目链接：https://www.luogu.com.cn/problem/P4129
-// 原文件  ：src/class200/Code01_CactusDeleteEdge2.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_CactusDeleteEdge2.cpp -o Code01_2
 // 说明    ：ACM 模式，提交时把类名改成 Main。
 //           递归深度是 O(n)，n = 2*10^4 时在默认栈上勉强够用；

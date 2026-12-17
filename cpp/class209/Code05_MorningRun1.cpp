@@ -1,12 +1,10 @@
 ﻿// ============================================================
 // 第 209 集【挺难】费用流算法和模版题目
-// Code05_MorningRun1 · 费用流应用：晨跑（拆点限制点容量，Java 直译）
 // 题目：洛谷 P2153 [SCOI2007] 晨跑
 //   n 个点、m 条有向边，源点 1、汇点 n；每条边给 u v c，容量都是 1，c 是费用。
 //   除源汇外，每个点最多允许 1 单位流量通过（源汇不限）。
 //   求 1 → n 的最大流，以及该最大流下的最小费用。
 // 题目链接：https://www.luogu.com.cn/problem/P2153
-// 原文件  ：src/class209/Code05_MorningRun1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_MorningRun1.cpp -o Code05_MorningRun1
 // 说明    ：点容量 → 拆点。点 i 拆成 i（入）和 i+n（出），中间连一条容量边；
 //           原图中的 u → v 变成 u+n → v。源汇的拆点边设 INF，其他点设 1。
@@ -14,7 +12,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code05_MorningRun1 {
 
     static constexpr int MAXN = 401;

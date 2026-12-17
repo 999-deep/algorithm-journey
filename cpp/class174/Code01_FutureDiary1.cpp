@@ -1,13 +1,10 @@
-﻿// 未来日记，java版
-// 给定一个长度为n的数组arr，一共有m条操作，每条操作类型如下
+﻿// 给定一个长度为n的数组arr，一共有m条操作，每条操作类型如下
 // 操作 1 l r x y : arr[l..r]范围上，所有值x变成值y
 // 操作 2 l r k   : arr[l..r]范围上，查询第k小的值
 // 1 <= n、m、arr[i] <= 10^5
 // 测试链接 : https://www.luogu.com.cn/problem/P4119
 //
 // C++ 移植说明：
-// 1）原 Java 的 FastReader 换成等价的 fread ReaderWriter，接口 nextInt() 不变
-// 2）Java 靠类加载时数组全 0，C++ 也一样靠静态区全 0；本文件不需要额外清空：
 //    prepare() 会把 sum1/sum2 的 1..bnum 行整行重算，build() 会先用 setval 把本块旧登记擦掉
 // 3）类名去掉，全部平铺成普通函数与全局变量，入口改成 int main()
 

@@ -185,7 +185,6 @@ static void testCode02() {
     }
     // 2) 小数据随机对拍
     //    注意：原题保证 group[i] >= 1（每人只能做一项工作，0 人的工作不会出现）。
-    //    原 java 的 f1/f2 用「r <= 0 就直接收尾」来剪枝，这个剪枝依赖 group[i] >= 1；
     //    这里也按原题约束取 group[i] >= 1，profit[i] 可以是 0。
     for (int t = 0; t < 300; t++) {
         int m = randInt(1, 12);

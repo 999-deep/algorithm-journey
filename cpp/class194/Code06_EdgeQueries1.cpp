@@ -6,7 +6,6 @@
 //   1 <= n、m、q <= 2e5
 // 题目链接：https://www.luogu.com.cn/problem/CF1763F
 //           https://codeforces.com/problemset/problem/1763/F
-// 原文件  ：src/class194/Code06_EdgeQueries1.java（java 版）
 // 编译    ：g++ -std=c++17 -O2 -Wall Code06_EdgeQueries1.cpp -o Code06_EdgeQueries1
 // 说明    ：答案 = x-y 圆方树路径上方点「代表的可删边数」之和，
 //           用树上差分 edgeCnt 前缀和 + lca 一次查询。

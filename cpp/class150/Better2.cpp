@@ -4,11 +4,9 @@
 //   六个操作同 P3369，强制在线（x ^= lastAns），n、m <= 10^5，
 //   输出所有询问答案的异或和。不做词频压缩，删除只打死亡标记。
 // 题目链接：https://www.luogu.com.cn/problem/P6136
-// 原文件  ：src/class150/Better2.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Better2.cpp -o Better2
 // 提交时把结构体名改成 Main
 // ------------------------------------------------------------
-// 说明：原 java 文件里这份 C++ 代码是「整体被 // 注释掉」的状态（课上发的
 // 就是一份注释稿）。这里把它还原成可编译的结构体成员：变量名 key / ls /
 // rs / alive / aliveSiz、方法名 init / up / inorder / build / rebuild /
 // balance / add / small / getRank / index / pre / post / remove 一律照
@@ -24,10 +22,8 @@ using namespace std;
 // 说明了我设计的替罪羊树和经典替罪羊树，复杂度是一样的
 // 注意如下实现中的注释文字
 // 测试链接 : https://www.luogu.com.cn/problem/P6136
-// 如下实现是C++的版本，C++版本和java版本逻辑完全一样
 // 提交如下代码，可以通过所有测试用例
 
-// 保留原 Java 类名
 struct Better2 {
 
 	static const int MAXN = 2000001;

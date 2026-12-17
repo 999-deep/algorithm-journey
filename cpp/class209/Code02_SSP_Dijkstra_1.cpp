@@ -5,7 +5,6 @@
 //   共 n 个点、m 条有向边，给定源点 s、汇点 t；每条边给 u v w c，
 //   w 是容量、c 是单位费用。求最大流 + 该最大流下的最小费用。
 // 题目链接：https://www.luogu.com.cn/problem/P3381
-// 原文件  ：src/class209/Code02_SSP_Dijkstra_1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_SSP_Dijkstra_1.cpp -o Code02_SSP_Dijkstra_1
 // 说明    ：先用一次 SPFA 算出初始势能 h（= 原始单位费用最短路，可负），
 //           之后每轮把边权换成"非负的"约化费用 c + h[u] - h[v]，就能用 Dijkstra，
@@ -14,7 +13,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code02_SSP_Dijkstra_1 {
 
     static constexpr int MAXN = 5001;
@@ -42,7 +40,6 @@ struct Code02_SSP_Dijkstra_1 {
     inline static int update[MAXN];
     inline static bool enter[MAXN];
 
-    // 堆元素：原 java 是 int[]{dist, u} 并用 a[0] 比较，这里换成只比 dist 的小根堆
     struct HeapNode {
         int dist;
         int u;

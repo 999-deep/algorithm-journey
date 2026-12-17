@@ -5,7 +5,6 @@
 //   背包只能背总重量不超过 m、总阻力不超过 v 的工具，
 //   求最久停留时间和下标字典序最小的方案（下标方案按 "1 120" < "1 2" 的字符串序比较）。
 // 题目链接：https://www.luogu.com.cn/problem/P1759
-// 原文件  ：src/class086/Code04_Diving1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_Diving1.cpp -o Code04_1
 // ============================================================
 // 提交以下的code，提交时请把类名改成"Main"，可以直接通过
@@ -31,7 +30,6 @@ struct Code04_Diving1 {
 
     inline static int dp[MAXN][MAXM][MAXM];
 
-    // 原 Java 是 String[MAXN][MAXM][MAXM]。C++ 的 std::string 一个就要 32 字节，
     // 固定开 101*201*201 个是 130MB，所以这里按实际数据规模动态申请，
     // 索引方式仍然是 path[i][j][k]，空串等价于原版的 null。
     inline static vector<vector<vector<string>>> path;
@@ -95,7 +93,6 @@ struct Code04_Diving1 {
 int main() {
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
-    // 原 Java 用 StreamTokenizer + EOF 循环，可以连续处理多组
     while (cin >> Code04_Diving1::m) {
         cin >> Code04_Diving1::v >> Code04_Diving1::n;
         Code04_Diving1::build();

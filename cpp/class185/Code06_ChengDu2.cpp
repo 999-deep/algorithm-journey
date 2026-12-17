@@ -5,7 +5,6 @@
 //       排序直接用 std::sort，和 Code06_ChengDu1（struct 封装 + FastReader +
 //       三数组手写快排）对照着看。
 // 题目链接：https://www.luogu.com.cn/problem/P5311
-// 原文件  ：src/class185/Code06_ChengDu2.java（原作者的 C++ 版）
 // 编译    ：g++ -std=c++17 -O2 -Wall Code06_ChengDu2.cpp -o Code06_ChengDu2
 // ============================================================
 #include <bits/stdc++.h>

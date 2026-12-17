@@ -4,7 +4,6 @@
 //   给定需求技能清单 req_skills 和备选人员 people（people[i] 是第 i 人掌握的技能），
 //   要求选出人数最少的团队，使每项需求技能至少被一名成员掌握，返回人员编号。
 // 题目链接：https://leetcode.cn/problems/smallest-sufficient-team/
-// 原文件  ：src/class086/Code02_SmallestSufficientTeam.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_SmallestSufficientTeam.cpp -o Code02
 // 提交 LeetCode 时把类名改成 Solution
 // ============================================================

@@ -3,7 +3,6 @@
 // 题目：平衡因子影响替罪羊树的实验（无输入，打印树高与重构节点数）
 //   依次插入 1~10000，用 ALPHA=0.7 的替罪羊树统计树高、重构节点总数。
 // 题目链接：无（课上实验代码，配合 150 集 PPT 讲平衡因子的作用）
-// 原文件  ：src/class150/Code01_ShowDetails.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_ShowDetails.cpp -o Code01
 // ============================================================
 #include <bits/stdc++.h>
@@ -18,7 +17,6 @@ using namespace std;
 // 这保证了查询效率，因为树高几乎是O(log n)
 // 同时重构触发的时机合适，单次调整的均摊代价为O(log n)
 
-// 保留原 Java 类名
 struct Code01_ShowDetails {
 
 	inline static int max;
@@ -110,7 +108,6 @@ struct Code01_ShowDetails {
 		return ALPHA * diff[i] >= max_(diff[left[i]], diff[right[i]]);
 	}
 
-	// 原 Java 直接调用 Math.max；C++ 里 max 也是本结构体的成员名，
 	// 被成员遮蔽后会解析到 static 成员 max，所以这里单独包一层
 	static int max_(int a, int b) {
 		return a > b ? a : b;

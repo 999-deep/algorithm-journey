@@ -5,11 +5,9 @@
 //   起点和终点也算必经点。
 //   1 <= n <= 5e5，1 <= m <= 1e6，1 <= q <= 5e5
 // 题目链接：https://www.luogu.com.cn/problem/P4320
-// 原文件  ：src/class194/Code01_RoadsMeet1.java（java 版，含迭代写法）
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_RoadsMeet1.cpp -o Code01_RoadsMeet1
 // 说明    ：ACM 模式。tarjan 建圆方树 -> 倍增求 lca -> 答案 = 树上距离/2+1。
 //           本文件同时保留了递归版 tarjan1 / dfs1 和迭代版 tarjan2 / dfs2，
-//           main 里调用的是迭代版（和原 java 一致），因为 n=5e5 时递归会爆栈。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;

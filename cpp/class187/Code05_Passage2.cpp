@@ -8,11 +8,9 @@
 //   打印最大的 dis1(x,y) + dis2(x,y) + dis3(x,y)。
 //   2 <= n <= 10^5，0 <= 边权 <= 10^12
 // 题目链接：https://www.luogu.com.cn/problem/P4220
-// 原文件  ：src/class187/Code05_Passage2.java
 //           （原文件里整段是注释掉的 C++ 代码，这里整理成可编译的 .cpp）
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_Passage2.cpp -o Code05_2
 //           g++ -std=c++17 -O2 -Wall -Wl,--stack,268435456 ... 满数据用这个
-// 说明    ：作者的 C++ 版，逻辑和 java 版完全一样，全部递归实现；
 //           链状树上 rebuildTree1 / dfsTree2 / compute 深度 O(n)。
 // ============================================================
 #include <bits/stdc++.h>

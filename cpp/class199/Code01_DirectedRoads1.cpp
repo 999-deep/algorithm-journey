@@ -5,7 +5,6 @@
 //   给每条边定一个方向，要求得到的有向图里没有环，
 //   求定向方案数，答案对 1000000007 取模。2 <= n <= 2*10^5
 // 题目链接：https://codeforces.com/problemset/problem/711/D
-// 原文件  ：src/class199/Code01_DirectedRoads1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_DirectedRoads1.cpp -o Code01
 // 说明    ：ACM 模式，提交时把结构体名改成 Main。
 //           dfs 深度最坏 O(n)（链状基环树 n=2e5），按课程要求保留原
@@ -15,7 +14,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code01_DirectedRoads1 {
 
     static const int MAXN = 200001;

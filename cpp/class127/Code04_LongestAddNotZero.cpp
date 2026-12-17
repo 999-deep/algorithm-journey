@@ -4,7 +4,6 @@
 //   任选数字组成子序列，要求相邻两项 a&b != 0，求最长合法子序列长度。
 //   状态设计成"以第 j 位为结尾的最长长度"，按位（最多 31 位）转移。
 // 题目链接：https://www.luogu.com.cn/problem/P4310
-// 原文件  ：src/class127/Code04_LongestAddNotZero.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_LongestAddNotZero.cpp -o Code04
 // 提交时把类名改成 Main（本题为 ACM 模式）
 // ============================================================
@@ -20,7 +19,6 @@ using namespace std;
 // 测试链接 : https://www.luogu.com.cn/problem/P4310
 // 提交以下的code，提交时请把类名改成"Main"，可以通过所有用例
 
-// 保留原 Java 类名
 struct Code04_LongestAddNotZero {
 
     static const int MAXN = 100001;
@@ -32,7 +30,6 @@ struct Code04_LongestAddNotZero {
     inline static int n;
 
     static int compute() {
-        // 对应 Java 的 Arrays.fill(pre, 0)
         fill(pre, pre + 32, 0);
         for (int i = 0, num, cur; i < n; i++) {
             num = arr[i];

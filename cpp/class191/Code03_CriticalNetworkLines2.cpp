@@ -4,7 +4,6 @@
 //   n 个点、m 条边的连通无向图，k 个点提供 A 服务、l 个点提供 B 服务。
 //   若断掉某条边会让某些点无法同时拿到 A、B 两种服务，这条边就是关键边。
 // 题目链接：https://www.luogu.com.cn/problem/P7687
-// 原文件  ：src/class191/Code03_CriticalNetworkLines2.java（原文件内容就是注释着的 C++）
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_CriticalNetworkLines2.cpp -o Code03_2
 // 说明    ：ACM 模式，提交时把结构体名改成 Main。
 //           这一版是纯递归 tarjan，n = 10^5 的链上会爆栈，过大边界用 Code03_...1.cpp。

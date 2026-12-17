@@ -4,7 +4,6 @@
 //   给你一个整数数组 nums，请将该数组升序排列后返回（n <= 50000，值在 int 范围）。
 //   本文件是「填函数练习风格」：把堆排序写成一个 sortArray 函数。
 // 题目链接：https://leetcode.cn/problems/sort-an-array/
-// 原文件  ：src/class025/Code02_HeapSort.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_HeapSort.cpp -o Code02
 // 说明    ：LeetCode 模式，提交时把 struct Code02_HeapSort 改成 Solution
 //           （方法名 sortArray 不变），下面是本地测试用的 main。
@@ -12,7 +11,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code02_HeapSort {
 
     static vector<int> sortArray(vector<int>& nums) {

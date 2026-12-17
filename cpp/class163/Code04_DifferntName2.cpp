@@ -7,10 +7,8 @@
 // 1 <= n、m <= 10^5
 // 测试链接 : https://www.luogu.com.cn/problem/CF246E
 // 测试链接 : https://codeforces.com/problemset/problem/246/E
-// 如下实现是C++的版本，C++版本和java版本逻辑完全一样
 //
 // 移植说明：
-// 1）本文件是原 Java 里整段注释掉的 C++ 版本，原样放开，只补了一个 init() 供 tests.cpp 复用
 // 2）保留 <bits/stdc++.h> + using namespace std，因为它是作者原文
 // 3）注意 depSet 要在 dfs2 之前 resize(n + 1)；sizeOfDeep 里 deep > n 直接返回 0
 

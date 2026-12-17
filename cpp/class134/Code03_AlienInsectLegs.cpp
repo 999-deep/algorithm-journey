@@ -6,14 +6,11 @@
 //   所有虫子的属性？输出这个 k 和每种虫子的属性；用满 m 条仍不能确定则输出
 //   "Cannot Determine"。1 <= n <= 1000，1 <= m <= 2000。
 // 题目链接：https://www.luogu.com.cn/problem/P2447
-// 原文件  ：src/class134/Code03_AlienInsectLegs.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_AlienInsectLegs.cpp -o Code03
-// 提交时把结构体名改成 Main（原 java 注释也是这么写的）
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code03_AlienInsectLegs {
 
 	static const int BIT = 64;
@@ -77,7 +74,6 @@ struct Code03_AlienInsectLegs {
 		}
 	}
 
-	// 原 Java 交换的是两个 long[] 行引用，这里交换整行内容，语义等价
 	static void swap(int a, int b) {
 		std::swap(mat[a], mat[b]);
 	}

@@ -6,14 +6,12 @@
 //       求满足全部限制的最小代价，无解输出 -1。
 // 题目链接：https://codeforces.com/problemset/problem/863/F
 // 数据：1 <= n <= 50 / 0 <= q <= 100
-// 原文件  ：src/class210/Code02_AlmostPermutation1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_AlmostPermutation1.cpp -o Code02
 // 说明    ：ACM 模式，原样提交即可。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名，写成同名 struct
 struct Code02_AlmostPermutation1 {
 
     static const int MAXN = 201;

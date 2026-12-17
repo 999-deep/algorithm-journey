@@ -1,5 +1,4 @@
-﻿// Give Away，java版
-// 给定一个长度为n的数组arr，接下来有m条操作，每条操作是如下两种类型中的一种
+﻿// 给定一个长度为n的数组arr，接下来有m条操作，每条操作是如下两种类型中的一种
 // 操作 0 a b c : 打印arr[a..b]范围上>=c的数字个数
 // 操作 1 a b   : 把arr[a]的值改成b
 // 1 <= n <= 5 * 10^5
@@ -9,10 +8,8 @@
 // 测试链接 : https://www.spoj.com/problems/GIVEAWAY
 //
 // C++ 移植说明：
-// 1）Java 的 FastReader 换成同语义的 fread 快读：逐字节读、跳过空白、支持负号
 // 2）静态数组靠 BSS 零初始化，build() 会把每个位置覆盖，不需要 memset
 // 3）块内排序用 std::sort(sortv + l, sortv + r + 1)，等价于 Arrays.sort(sortv, l, r + 1)
-// 4）Java 的 Math.sqrt 换成 std::sqrt，显式转 double 再转 int，避免 -Wextra 警告
 
 #include <cstdio>
 #include <cmath>
@@ -110,7 +107,6 @@ void update(int i, int v) {
 	std::sort(sortv + l, sortv + r + 1);
 }
 
-// 快读，语义和 Java 的 FastReader 一致
 struct FastReader {
 	static const int BUFSIZE = 1 << 20;
 

@@ -3,14 +3,12 @@
 // 题目：平衡二叉树
 //   判断每个节点的左右子树高度差是否都不超过 1。
 // 题目链接：https://leetcode.cn/problems/balanced-binary-tree/
-// 原文件  ：src/class037/Code04_BalancedBinaryTree.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_BalancedBinaryTree.cpp -o Code04
 // 说明    ：LeetCode 模式。提交时把外层类名改成 Solution。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code04_BalancedBinaryTree {
 
     // 不提交这个类
@@ -23,7 +21,6 @@ struct Code04_BalancedBinaryTree {
     };
 
     // 提交如下的方法
-    // 原 java 是 public static boolean balance;
     // 类内静态成员用 inline static（C++17），避免类外再定义一次。
     inline static bool balance = true;
 
@@ -50,7 +47,6 @@ struct Code04_BalancedBinaryTree {
 };
 
 #ifndef NO_MAIN
-// 原 java 是 LeetCode 方法，没有 main。这里做一个最小演示。
 int main() {
     using T = Code04_BalancedBinaryTree::TreeNode;
     T* root = new T(3);

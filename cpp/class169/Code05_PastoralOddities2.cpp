@@ -7,9 +7,7 @@
 // 1 <= 边权 <= 10^9
 // 测试链接 : https://www.luogu.com.cn/problem/CF603E
 // 测试链接 : https://codeforces.com/problemset/problem/603/E
-// 如下实现是C++的版本，C++版本和java版本逻辑完全一样
 //
-// 本文件是把 Java 文件里被注释掉的 C++ 段放开、再按规范整理后的写法：
 // edge / wsort 用结构体 Edge（x, y, w, tim, rak），排序用 std::sort + EdgeCmp
 
 #include <iostream>

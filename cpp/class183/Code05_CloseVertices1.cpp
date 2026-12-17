@@ -1,15 +1,12 @@
 // ============================================================
 // 第 183 集 静态点分治-上 · Code05_CloseVertices1
 // 题目：相近点对的数量（洛谷 CF293E / Codeforces 293E）
-// 原文件  ：src/class183/Code05_CloseVertices1.java（java 版，带 FastReader）
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_CloseVertices1.cpp -o Code05_CloseVertices1
-// 说明    ：ACM 模式，提交时把类名改成 Main。逐行照 Java 版转写；
 //           手写快排同时交换 disArr / edgeArr 两个平行数组，再用树状数组数边数。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 相近点对的数量，java版
 // 一共有n个节点，所有节点组成一棵树，1号节点是树头
 // 从2号点开始，给定每个点的父节点编号、与父节点之间无向边的边权
 // 给定两个整数limitl、limitw，要求两点之间的简单路径满足如下关系

@@ -3,7 +3,6 @@
 // 题目：并查集模版（洛谷 P3367）
 //   z=1 合并 x、y 所在集合；z=2 查询是否同集合（Y/N）。
 // 题目链接：https://www.luogu.com.cn/problem/P3367
-// 原文件  ：src/class056/Code02_UnionFindLuogu.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_UnionFindLuogu.cpp -o Code02
 // 说明    ：ACM 模式，提交时把类名改成 Main。
 //           union 是 C++ 关键字，方法名改为 union_。
@@ -17,7 +16,6 @@ using namespace std;
 // 这是输入输出处理效率很高的写法
 // 提交以下的code，提交时请把类名改成"Main"，可以直接通过
 
-// 保留原 Java 类名
 struct Code02_UnionFindLuogu {
 
     static const int MAXN = 200001;

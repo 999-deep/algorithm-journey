@@ -1,5 +1,4 @@
-﻿// 生成能量密度最大的宝石，java版
-// 给定一个长度为n的数组arr，数组中没有重复数字
+﻿// 给定一个长度为n的数组arr，数组中没有重复数字
 // 你可以随意选择一个子数组，长度要求大于等于2，因为这样一来，子数组必存在次大值
 // 子数组的次大值 ^ 子数组中除了次大值之外随意选一个数字
 // 所能得到的最大结果，叫做子数组的能量密度
@@ -11,10 +10,8 @@
 //
 // C++ 移植说明：
 // 1）next 与 std::next 同名，改名为 nxt，含义不变（双向链表的右侧指针）
-// 2）Java 的 Arrays.sort(arr, 1, n + 1, cmp) 排 int[n][2] 的切片，C++ 的 std::sort
 //    不能排 int[2]（数组类型不可整体赋值），所以本文件照 class158 的做法改用
 //    std::qsort + 比较器，排的是 arr[1..n] 这段连续的「两int一组」内存，语义一模一样
-// 3）本文件保留 Java 的 int arr[n][2] 二维结构；...2.cpp 用 vector<pair<int,int>>
 
 #include <cstdio>
 #include <cstdlib>
@@ -41,7 +38,6 @@ int last[MAXN];
 
 int nxt[MAXN];
 
-// 读写工具类，对应 java 的 StreamTokenizer
 struct FastReader {
 	static const int BUFFER_SIZE = 1 << 16;
 	unsigned char buffer[BUFFER_SIZE];
@@ -115,7 +111,6 @@ int query(int num, int u, int v) {
 	return ans;
 }
 
-// 对应 Java 的 (a, b) -> a[1] - b[1]
 int cmpValue(const void *a, const void *b) {
 	const int *x = (const int *) a;
 	const int *y = (const int *) b;

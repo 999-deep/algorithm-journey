@@ -4,14 +4,12 @@
 //   只含 QWER、长度为 n 的字符串，四种字符各出现 n/4 次即平衡；
 //   问最少替换多长的子串能让它平衡（自身平衡返回 0）。
 // 题目链接：https://leetcode.cn/problems/replace-the-substring-for-balanced-string/
-// 原文件  ：src/class049/Code05_ReplaceTheSubstringForBalancedString.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_ReplaceTheSubstringForBalancedString.cpp -o Code05
 // 说明    ：LeetCode 模式，提交时把 Code05_ReplaceTheSubstringForBalancedString 改成 Solution。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code05_ReplaceTheSubstringForBalancedString {
 
     // 原方法，保留方法名和变量名

@@ -4,10 +4,8 @@
 //   树 n 个点带权 nums，删两条不同的边分成三个连通块，
 //   分数 = 三块异或值的 max - min，求最小分数
 // 题目链接：https://leetcode.cn/problems/minimum-score-after-removals-on-a-tree/
-// 原文件  ：src/class079/Code04_MinimumScoreAfterRemovals.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_MinimumScoreAfterRemovals.cpp -o Code04
 // 提交 LeetCode 时把类名 Code04_MinimumScoreAfterRemovals 改成 Solution
-// 说明    ：原 Java 数组名叫 xor，xor 是 C++ 的运算符别名（等价 ^），
 //           不能作标识符，这里统一改名为 xr，语义与下标完全不变
 // ============================================================
 #include <bits/stdc++.h>

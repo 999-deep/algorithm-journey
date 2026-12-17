@@ -5,9 +5,7 @@
 //   操作 2 x y：询问已加入点里，和 (x,y) 曼哈顿距离最近的距离
 //   1<=n、m<=3*10^5，0<=x、y<=10^6
 // 题目链接：https://www.luogu.com.cn/problem/P4169
-// 原文件  ：src/class205/Code06_AngelDoll1.java（java 版，替罪羊式重建）
 // 编译    ：g++ -std=c++17 -O2 -Wall Code06_AngelDoll1.cpp -o Code06
-// 说明    ：本题卡空间，java 实现过不去，思路以 C++ 版为准。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;

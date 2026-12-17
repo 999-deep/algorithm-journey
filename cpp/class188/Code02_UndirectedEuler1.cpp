@@ -5,7 +5,6 @@
 //   否则输出 No。
 //   1 <= m <= 1024
 // 题目链接：https://www.luogu.com.cn/problem/P2731
-// 原文件  ：src/class188/Code02_UndirectedEuler1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_UndirectedEuler1.cpp -o Code02_1
 // 说明    ：ACM 模式，提交时把结构体名改成 Main。
 // ============================================================

@@ -6,10 +6,7 @@
 //   2 x y   : 打印区间 [x, y] 的累加和
 //   这就是普通线段树，请用标记永久化的方式实现。1 <= n, m <= 10^5
 // 题目链接：https://www.luogu.com.cn/problem/P3372
-// 原文件  ：src/class157/Code04_TagPermanentization2.java
-//            （这个 java 文件里就是一整段注释掉的 C++ 代码，本文件把它还原成真代码）
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_TagPermanentization2.cpp -o Code04b
-// 提交时把结构体名改成 Main（原 java 注释也是这么写）
 // ============================================================
 #include <iostream>
 #include <algorithm>
@@ -20,11 +17,9 @@
 // 2 x y   : 打印区间[x, y]的累加和
 // 这就是普通线段树，请用标记永久化的方式实现
 // 测试链接 : https://www.luogu.com.cn/problem/P3372
-// 如下实现是C++的版本，C++版本和java版本逻辑完全一样
 // 提交如下代码，可以通过所有测试用例
 
 // C++ 移植说明：
-// 1) 原 java 文件里的这段 C++ 代码用了 bits/stdc++.h + using namespace std，
 //    本移植版换成显式 #include <iostream> / <algorithm>，并且不用 using namespace std；
 // 2) 原代码里的全局变量全部收进 struct，改成 static 成员（类名保留）；
 // 3) static 数组不在算法函数里 memset：build() 会把 addTag 全部写成 0，init() 只是统一入口，

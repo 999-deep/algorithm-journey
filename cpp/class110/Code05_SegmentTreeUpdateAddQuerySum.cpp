@@ -3,19 +3,15 @@
 // 题目：线段树同时支持范围重置、范围增加、范围查询（维护累加和）
 //   区间 [l,r] 全部改成 v；区间 [l,r] 上每个数加 v；查询区间 [l,r] 的累加和。
 // 题目链接：无（课件这道题用对数器验证，没有提交链接）
-// 原文件  ：src/class110/Code05_SegmentTreeUpdateAddQuerySum.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_SegmentTreeUpdateAddQuerySum.cpp -o Code05
-// 说明    ：main 就是原 java 的对数器（n=1000、v=2000、t=5000000，三种操作随机）
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code05_SegmentTreeUpdateAddQuerySum {
 
     static const int MAXN = 1000001;
 
-    // 原 java：long[] arr / sum / add / change / boolean[] update
     // 注意两点：
     //   1）数据成员 add 和成员函数 add 不能同名 → 懒信息数组改名 addTag；
     //   2）数据成员 update 和成员函数 update 不能同名 → 布尔标记数组改名 hasUpdate。

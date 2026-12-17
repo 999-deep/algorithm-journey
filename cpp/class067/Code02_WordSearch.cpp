@@ -4,7 +4,6 @@
 //   给定 m x n 字符网格 board 和字符串 word，判断 word 是否存在于网格中；
 //   单词按字母顺序由水平/垂直相邻单元格构成，同一单元格不可重复使用。
 // 题目链接：https://leetcode.cn/problems/word-search/
-// 原文件  ：src/class067/Code02_WordSearch.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_WordSearch.cpp -o Code02
 // 说明    ：LeetCode 模式，提交时把 struct 名改成 Solution。
 //           本体是「带路径的递归」，无法改成动态规划，本集用它做反例。
@@ -20,7 +19,6 @@ using namespace std;
 // 同一个单元格内的字母不允许被重复使用
 // 测试链接 : https://leetcode.cn/problems/word-search/
 
-// 保留原 Java 类名（提交 LeetCode 时改名 Solution）
 struct Code02_WordSearch {
 
     static bool exist(vector<vector<char>>& board, string word) {
@@ -47,7 +45,6 @@ struct Code02_WordSearch {
             return false;
         }
         // 不越界，b[i][j] == w[k]
-        // 注意：原 Java 用 char 的 0 值标记「已用过」，C++ 的 char 0 同样是 '\0'，语义一致
         char tmp = b[i][j];
         b[i][j] = 0;
         bool ans = f(b, i - 1, j, w, k + 1)
@@ -60,7 +57,6 @@ struct Code02_WordSearch {
 };
 
 #ifndef NO_MAIN
-// 原 java 是 LeetCode 接口，没有 main；这里给一个本地自测用的读入
 // 输入：n m，然后 n 行每行 m 个字符（无空格），最后一行 word
 int main() {
     int n, m;

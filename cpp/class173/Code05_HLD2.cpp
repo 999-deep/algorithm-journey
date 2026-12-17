@@ -7,7 +7,6 @@
 // 1 <= n、点对总数 <= 10^5    点权 <= 30000
 // 题目要求强制在线，具体规则可以打开测试链接查看
 // 测试链接 : https://www.luogu.com.cn/problem/P3603
-// 如下实现是C++的版本，C++版本和java版本逻辑完全一样
 // 提交如下代码，可以通过所有测试用例
 //
 // C++ 移植说明：
@@ -16,11 +15,9 @@
 //    链式前向星的 next 数组在 C++ 里会和 <algorithm> 的 std::next 撞名（std 里还有 next），
 //    统一改名 nxt，其它名字保持原样
 // 3）（栈深提醒：本文件保留递归版 dfs1 / dfs2）
-//    C++ 用 std::bitset<MAXV> 替掉了 java 手写的 BitSet，mex 用逐位扫描（MAXV 只要 30001 位，
 //    扫一遍是 O(MAXV / 64) 的内存遍历，实测不慢）。
 //    递归版在 n = 10^5 的链上会爆栈（Windows 默认栈 1MB，Linux 判题机一般 8MB~256MB），
 //    真怕爆栈就用 Code05_HLD1.cpp 里的迭代版 dfs3 / dfs4，两者逻辑等价
-// 4）ans.count() 对应 java 的 getOnes()，mex 对应 java 的 BitSet.mex()
 
 #include <iostream>
 #include <algorithm>

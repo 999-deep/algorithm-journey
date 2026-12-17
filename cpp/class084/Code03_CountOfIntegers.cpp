@@ -5,14 +5,12 @@
 //   若 num1 <= x <= num2 且 min_sum <= digit_sum(x) <= max_sum，则 x 是「好整数」；
 //   返回好整数的数目，答案对 1000000007 取模。
 // 题目链接：https://leetcode.cn/problems/count-of-integers/
-// 原文件  ：src/class084/Code03_CountOfIntegers.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_CountOfIntegers.cpp -o Code03
 // 提交 LeetCode 时把结构体名 Code03_CountOfIntegers 改成 Solution。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code03_CountOfIntegers {
 
     static const int MOD = 1000000007;
@@ -34,7 +32,6 @@ struct Code03_CountOfIntegers {
 
     inline static string num;
 
-    // 原 Java 的全局静态变量，C++ 里必须写成 inline static（C++17）才有定义
     inline static int min, max, len;
 
     static int count(string num1, string num2, int min_sum, int max_sum) {

@@ -6,21 +6,18 @@
 //     2 a b c：a~b 路径上最大值必须是 c 这个点
 //   （保证 c 在 a~b 路径上）。有解输出任意一组合法赋值，无解输出 -1。
 // 题目链接：https://www.luogu.com.cn/problem/CF1904F
-// 原文件  ：src/class195/Code07_BeautifulTreeST1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code07_BeautifulTreeST1.cpp -o Code07_1
 // 说明    ：用「树上倍增」代替线段树优化建图（上一份 Code06 是树链剖分）。
 //           倍增表带两层图：stout（2^p 段 -> 上层，出）和 stin（上层 -> 2^p 段，入）。
 //           这样一条路径可以拆成 O(log n) 个倍增段，直接连边。
 //           「最小值是 c」= 用 c 去连两段 a->near(a,c)、b->near(b,c) 的入表；
 //           「最大值是 c」= 用两段出表连到 c。
-//           【递归深度】build 递归深度 O(n)（链），原 java 就是递归；
 //           这里保留递归不改迭代，栈小时需自行处理。
 //           下标压平：idx(u,p) = u*MAXP+p，节省空间也省 vector。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 读写工具类（照原 java 的 FastReader 转写）
 struct FastReader {
     static const int SZ = 1 << 16;
     char buffer[SZ];

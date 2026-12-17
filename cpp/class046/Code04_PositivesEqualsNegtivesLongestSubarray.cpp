@@ -3,7 +3,6 @@
 // 题目：返回无序数组中正数和负数个数相等的最长子数组长度
 //   元素可正、可负、可 0；求正数个数 == 负数个数的最长子数组。
 // 题目链接：https://www.nowcoder.com/practice/545544c060804eceaed0bb84fcd992fb
-// 原文件  ：src/class046/Code04_PositivesEqualsNegtivesLongestSubarray.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_PositivesEqualsNegtivesLongestSubarray.cpp -o Code04
 // 说明    ：ACM 模式，提交时把结构体名改成 Main 即可通过。
 // ============================================================
@@ -45,7 +44,6 @@ struct Code04_PositivesEqualsNegtivesLongestSubarray {
 };
 
 #ifndef NO_MAIN
-// 原 java 的 main：读 n，再读 n 个数，读的时候就地转成 1 / -1 / 0
 int main() {
     ios::sync_with_stdio(false);
     cin.tie(nullptr);

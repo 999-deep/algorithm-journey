@@ -4,14 +4,12 @@
 //   已知 m 条强弱关系，问还要预先准备多少次询问，才能保证排出完整名次。
 //   即统计「无法互相判定强弱」的无序点对个数。
 // 题目链接：https://www.luogu.com.cn/problem/P2881
-// 原文件  ：src/class207/Code05_Ranking1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_Ranking1.cpp -o Code05_1
 // 说明    ：ACM 模式，提交时把类名改成 Main。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code05_Ranking1 {
 
     static const int MAXN = 1001;

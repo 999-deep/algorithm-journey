@@ -1,6 +1,4 @@
-﻿// 机器人聊天对 —— C++ 版（把 Java 文件里被注释掉的 C++ 放开后整理）
-// Java 源：zuo-src/algorithm-journey-main/src/class171/Code02_AiRobots2.java
-// 题目：n 个机器人给 (x, y, q)，互相看得见且智商差 <= k 就能聊天，求对数
+﻿// 题目：n 个机器人给 (x, y, q)，互相看得见且智商差 <= k 就能聊天，求对数
 // 测试链接：https://www.luogu.com.cn/problem/CF1045G
 // 与 Code02_AiRobots1.cpp 逻辑完全一样：按 y 降序 + CDQ，merge 里用智商滑动窗口 + 树状数组按坐标计数。
 

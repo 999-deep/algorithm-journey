@@ -1,12 +1,10 @@
 ﻿// ============================================================
 // 第 177 集 莫队专题2-回滚莫队、树上莫队 · Code02_ThresholdMajority2
 // 题目：达到阈值的最小众数（作者提供的 C++ 版本）
-//   原 java 文件里是一整段被注释掉的 C++ 代码，这里还原成可编译的 .cpp。
 //   逻辑与 Code02_ThresholdMajority1 完全一样，只是没有手写 FastReader，
 //   也没有 main（LeetCode 模式）。
 //   1 <= n <= 10^4，1 <= m <= 5 * 10^4，1 <= arr[i] <= 10^9
 // 题目链接：https://leetcode.cn/problems/threshold-majority-queries/
-// 原文件  ：src/class177/Code02_ThresholdMajority2.java
 // 编译    ：g++ -std=c++17 -O2 -Wall -c Code02_ThresholdMajority2.cpp
 // 说明    ：LeetCode 模式，提交时把类名改成 Solution。
 // ============================================================

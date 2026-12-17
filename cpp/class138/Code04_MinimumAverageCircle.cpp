@@ -4,7 +4,6 @@
 //   有向带权图，环的平均值 = 环上边权和 / 环上边数，
 //   求所有环里最小的平均值，保留 8 位小数（截断）
 // 题目链接：https://www.luogu.com.cn/problem/P3199
-// 原文件  ：src/class138/Code04_MinimumAverageCircle.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_MinimumAverageCircle.cpp -o Code04
 // ============================================================
 // 最小圈
@@ -21,7 +20,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 // 注：成员名 next 与 std::next 同名不影响编译，类作用域优先，故沿用原名字。
 struct Code04_MinimumAverageCircle {
 

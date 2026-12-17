@@ -3,8 +3,6 @@
 // 题目：出现次数最多的数有几个（对数器版本）
 //   数组有序，每次询问 arr[l..r] 上出现次数最多的数出现了几次。
 //   本文件 main 是原作者的「对数器」：随机生成 + 与暴力统计对拍。
-// 题目链接：无（原始 java 只有对数器；正式提交版见 Code04_FrequentValues2）
-// 原文件  ：src/class117/Code04_FrequentValues1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_FrequentValues1.cpp -o Code04_1
 // ============================================================
 #include <bits/stdc++.h>
@@ -81,7 +79,6 @@ struct Code04_FrequentValues1 {
 
 	// 得到随机数组
 	// 为了验证
-	// 注意：Java 里是 Math.random()，这里换成 rand()，语义一致（随机 + 排序）
 	static void randomArray(int n, int v) {
 		for (int i = 1; i <= n; i++) {
 			arr[i] = (int) (rand() % (2 * v)) - v;
@@ -92,7 +89,6 @@ struct Code04_FrequentValues1 {
 	// 暴力方法
 	// 直接遍历统计词频
 	// 为了验证
-	// 注意：Java 用 HashMap，这里用 map，统计结果一致
 	static int checkQuery(int l, int r) {
 		if (l > r) {
 			int tmp = l;

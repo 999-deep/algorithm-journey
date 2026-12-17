@@ -5,14 +5,11 @@
 //   希望这若干个集合的交集正好有 k 个数。返回挑选集合的方案数，对 1000000007 取模。
 //   1 <= n <= 10^6，0 <= k <= n。
 // 题目链接：https://www.luogu.com.cn/problem/P10596
-// 原文件  ：src/class145/Code02_SetCounting.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_SetCounting.cpp -o Code02
-// 提交时把结构体名改成 Main（原 java 注释也是这么写的）
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code02_SetCounting {
 
 	static const int MAXN = 1000001;
@@ -81,7 +78,6 @@ struct Code02_SetCounting {
 
 #ifndef NO_MAIN
 int main() {
-	// 原 java 用 StreamTokenizer 读入，C++ 用 scanf 等价替代
 	if (scanf("%d%d", &Code02_SetCounting::n, &Code02_SetCounting::k) != 2) {
 		return 0;
 	}

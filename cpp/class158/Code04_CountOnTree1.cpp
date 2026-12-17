@@ -1,5 +1,4 @@
-﻿// 路径上的第k小，java版
-// 有n个节点，编号1~n，每个节点有权值，有n-1条边，所有节点组成一棵树
+﻿// 有n个节点，编号1~n，每个节点有权值，有n-1条边，所有节点组成一棵树
 // 一共有m条查询，每条查询 u v k : 打印u号点到v号点的路径上，第k小的点权
 // 题目有强制在线的要求，上一次打印的答案为lastAns，初始时lastAns = 0
 // 每次给定的u、v、k，按照如下方式得到真实的u、v、k，查询完成后更新lastAns
@@ -14,10 +13,7 @@
 // C++ 移植说明：
 // 1）left / right / next / size 与 std::left / std::right / std::next / std::size 同名，
 //    按规范改成 ls / rs / nxt / siz，含义不变
-// 2）(命名冲突改名，不是原版 bug：原 Java 里写 "int lca = lca(u, v)"，
-//    Java 的方法调用和变量名不冲突，能编译；C++ 里局部变量 lca 会遮蔽同名函数，
 //    直接编译不过，所以把局部变量改名为 lcaNode)
-// 3）(修正原版 bug：题面点权上限是 2^32 - 1，Java 用 int 装不下（(int) in.nval 会截断），
 //    C++ 用 long long 存点权，答案也用 long long，别的逻辑不变)
 // 4）初始化（cntg、cntt、head）单独放进 init()，main / tests 里显式调用
 
@@ -144,7 +140,6 @@ int query(int jobk, int l, int r, int u, int v, int lca, int lcafa) {
 	}
 }
 
-// 递归版，C++可以通过，java无法通过，递归会爆栈
 void dfs1(int u, int f) {
 	root[u] = insert(kth(arr[u]), 1, s, root[f]);
 	deep[u] = deep[f] + 1;

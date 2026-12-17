@@ -3,9 +3,7 @@
 // 题目：树的直径模版(树型dp版逻辑小化简)
 //   给定一棵树，边权可能为负，求直径长度
 // 题目链接：https://www.luogu.com.cn/problem/U81904
-// 原文件  ：src/class121/Code01_Diameter3.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_Diameter3.cpp -o Code01_Diameter3
-// 说明    ：原 java 注释——提交时请把类名改成 "Main"，可以通过所有的用例
 //           与 Code01_Diameter2 的关系：不再用 ans[] 存每个点的答案，
 //           算完一棵子树就顺手用 diameter 收集最大值，省掉一遍 max 的循环。
 //           注意 diameter 初值是 INT_MIN，所以 n = 1（没有边）时会输出 INT_MIN，
@@ -14,7 +12,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code01_Diameter3 {
 
     static const int MAXN = 500001;

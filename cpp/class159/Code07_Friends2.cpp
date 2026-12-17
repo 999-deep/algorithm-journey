@@ -9,12 +9,9 @@
 // 0 <= arr[i] <= 10^9
 // 测试链接 : https://www.luogu.com.cn/problem/CF241B
 // 测试链接 : https://codeforces.com/problemset/problem/241/B
-// 如下实现是C++的版本，C++版本和java版本逻辑完全一样
 // 提交如下代码，可以通过所有测试用例
 //
 // C++ 移植说明：
-// 1）原 Java 里这段 C++ 是被注释掉的，这里放开、补上 #include，逻辑一字未改
-// 2）这份 C++ 比 java 版多了两处 if (tree[..][..]) 的空指针保护，语义等价
 //    （空指针下 pass[0] 与 sum[0][j] 都是 0，加不加结果一样）
 
 #include <iostream>

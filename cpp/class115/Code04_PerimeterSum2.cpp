@@ -3,17 +3,14 @@
 // 题目：矩形周长并(poj测试)
 //   给定 n 个矩形，求并集的周长。
 // 题目链接：http://poj.org/problem?id=1177
-// 原文件  ：src/class115/Code04_PerimeterSum2.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_PerimeterSum2.cpp -o Code07
 // 说明    ：ACM 模式，提交时把结构体名改成 Main 即可。
-//           原 java 注释：poj 上的 java 版本较老，不支持 lambda 定义比较器，
 //           所以需要自己定义比较器，除此之外没有区别。
 //           C++ 里这段注释依然保留，比较器写成了嵌套结构体 LineComparator。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code04_PerimeterSum2 {
 
 	// 原版是 10001：n = 5000 时 2n = 10000，若所有 y 值两两不同则 m = 10000，
@@ -23,7 +20,6 @@ struct Code04_PerimeterSum2 {
 
 	inline static int rec[MAXN][4];
 
-	// 原 Java 是 int[MAXN][4]；C++ 用 std::array 才能整体排序（原生二维数组不可赋值）
 	inline static array<int, 4> line[MAXN];
 
 	inline static int vsort[MAXN];
@@ -144,7 +140,6 @@ public:
 	// 应该先处理区间覆盖+1的扫描线，然后再处理区间覆盖-1的扫描线
 	// 不然投影长度会频繁变化，导致答案错误
 	// 不过测试数据并没有安排这方面的测试
-	// poj上的java版本较老，不支持lamda表达式定义比较器
 	// 需要自己定义比较器，除此之外没有区别
 	struct LineComparator {
 		bool operator()(const array<int, 4>& a, const array<int, 4>& b) const {

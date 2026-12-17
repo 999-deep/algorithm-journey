@@ -4,18 +4,14 @@
 //   给定数组 nums，如果 i < j 且 nums[i] > 2 * nums[j]，就把 (i, j) 称作一个
 //   翻转对，返回数组中翻转对的数量。
 // 题目链接：https://leetcode.cn/problems/reverse-pairs/
-// 原文件  ：src/class022/Code02_ReversePairs.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_ReversePairs.cpp -o Code02_ReversePairs
-// 说明    ：LeetCode 模式，原 java 没有 main。提交 LeetCode 时把类名
 //           Code02_ReversePairs 改成 Solution（方法签名保持
-//           int reversePairs(vector<int>& arr) 对应的 Java 版）。
 //           这里的 main 只是编译/自测用的示例，被 #ifndef NO_MAIN 包住，
 //           不影响提交（LeetCode 会忽略 main）。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code02_ReversePairs {
 
     static const int MAXN = 50001;
@@ -38,7 +34,6 @@ struct Code02_ReversePairs {
 
     static int merge(vector<int>& arr, int l, int m, int r) {
         // 统计部分
-        // 原 java 写的是 (long) arr[i] > (long) arr[j] * 2，
         // C++ 里必须显式升到 long long：2 * INT_MIN 会溢出 int。
         int ans = 0;
         for (int i = l, j = m + 1; i <= m; i++) {

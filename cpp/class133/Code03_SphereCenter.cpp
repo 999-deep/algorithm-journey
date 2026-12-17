@@ -4,7 +4,6 @@
 //   n 维空间给 n+1 个点（每点 n 个坐标），它们都在同一张球面上，
 //   求球心坐标，每个坐标保留三位小数输出。
 // 题目链接：https://www.luogu.com.cn/problem/P4035
-// 原文件  ：src/class133/Code03_SphereCenter.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_SphereCenter.cpp -o Code03
 // ============================================================
 #include <bits/stdc++.h>

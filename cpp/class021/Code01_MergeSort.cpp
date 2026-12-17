@@ -3,14 +3,11 @@
 // 题目：排序（洛谷 P1177 模板题，ACM 练习风格）
 //   读入 n 和 n 个整数，从小到大输出。
 // 题目链接：https://www.luogu.com.cn/problem/P1177
-// 原文件  ：src/class021/Code01_MergeSort.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_MergeSort.cpp -o Code01
-// 说明    ：提交洛谷时把 struct 名改成 Main 即可（原 java 注释也这么写）
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code01_MergeSort {
 
     static const int MAXN = 100001;
@@ -79,14 +76,12 @@ struct Code01_MergeSort {
 
 #ifndef NO_MAIN
 int main() {
-    // 原 java 用 StreamTokenizer，这里用 C++ 快速 IO 对齐相同的输入输出格式
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
     cin >> Code01_MergeSort::n;
     for (int i = 0; i < Code01_MergeSort::n; i++) {
         cin >> Code01_MergeSort::arr[i];
     }
-    // 原 java 默认调用的是 mergeSort2()，mergeSort1(0, n - 1) 注释掉了，保持原样
     // Code01_MergeSort::mergeSort1(0, Code01_MergeSort::n - 1);
     Code01_MergeSort::mergeSort2();
     for (int i = 0; i < Code01_MergeSort::n - 1; i++) {

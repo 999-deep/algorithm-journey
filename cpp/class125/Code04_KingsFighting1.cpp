@@ -5,15 +5,12 @@
 //   任何两个国王都不能打架，返回摆放方法数。
 //   1 <= n <= 9，1 <= k <= n*n
 // 题目链接：https://www.luogu.com.cn/problem/P1896
-// 原文件  ：src/class125/Code04_KingsFighting1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_KingsFighting1.cpp -o Code04_KingsFighting1
-// 说明    ：原 java 注释——提交时请把类名改成 "Main"，有可能全部通过，
 //           不过更推荐写出空间压缩的版本(见 Code04_KingsFighting2)。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code04_KingsFighting1 {
 
     static const int MAXN = 9;

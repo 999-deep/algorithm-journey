@@ -4,15 +4,12 @@
 //   给定一棵 n 个点的树，每个点有点权；对每个点求距离不超过 k 的点权和
 //   注意 k 并不大（k <= 20）
 // 题目链接：https://www.luogu.com.cn/problem/P3047
-// 原文件  ：src/class123/Code05_SumOfNearby2.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_SumOfNearby2.cpp -o Code05_SumOfNearby2
-// 说明    ：原 java 注释——提交时请把类名改成 "Main"，可以通过所有用例；
 //           本文件把 dfs1 / dfs2 改成手写栈的迭代版，不依赖递归栈。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code05_SumOfNearby2 {
 
     static const int MAXN = 100001;

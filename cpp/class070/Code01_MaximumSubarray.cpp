@@ -3,7 +3,6 @@
 // 题目：子数组最大累加和（LeetCode 53）
 //   给你一个整数数组 nums，返回非空子数组的最大累加和。
 // 题目链接：https://leetcode.cn/problems/maximum-subarray/
-// 原文件  ：src/class070/Code01_MaximumSubarray.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_MaximumSubarray.cpp -o Code01
 // 说明    ：LeetCode 模式，提交时把 struct 名改成 Solution。
 // ============================================================
@@ -15,7 +14,6 @@ using namespace std;
 // 返回非空子数组的最大累加和
 // 测试链接 : https://leetcode.cn/problems/maximum-subarray/
 
-// 保留原 Java 类名（提交 LeetCode 时改名 Solution）
 struct Code01_MaximumSubarray {
 
     // 动态规划
@@ -50,7 +48,6 @@ struct Code01_MaximumSubarray {
     // 2) 最大累加和子数组的结尾right
     // 3) 最大累加和子数组的累加和sum
     // 如果不止一个子数组拥有最大累加和，那么找到哪一个都可以
-    // Java 版是 public static int 三个字段，C++ 用 inline static 直接定义
     inline static int left = 0;
 
     inline static int right = 0;

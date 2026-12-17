@@ -4,14 +4,12 @@
 //   墙高固定、长度 n，m 张海报高度都等于墙高；第 i 张从 x = xi 贴到 x = yi（依次贴，后来的覆盖前面的）
 //   所有海报贴完，返回还能看到的海报数量（露出一丁点也算）
 // 题目链接：https://www.luogu.com.cn/problem/P3740
-// 原文件  ：src/class111/Code05_Posters1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_Posters1.cpp -o Code05
 // 说明    ：ACM 模式，提交时把类名改成 Main
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code05_Posters1 {
 
 	static const int MAXM = 1001;

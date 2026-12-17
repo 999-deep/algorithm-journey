@@ -3,7 +3,6 @@
 // 题目：验证二叉搜索树
 //   判断一棵树是不是搜索二叉树（中序严格递增 / 递归汇总子树 min-max）。
 // 题目链接：https://leetcode.cn/problems/validate-binary-search-tree/
-// 原文件  ：src/class037/Code05_ValidateBinarySearchTree.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_ValidateBinarySearchTree.cpp -o Code05
 // 说明    ：LeetCode 模式。提交时把外层类名改成 Solution，
 //           两个方法提交时任选一个改名为 isValidBST。
@@ -11,7 +10,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code05_ValidateBinarySearchTree {
 
     // 不提交这个类
@@ -54,8 +52,6 @@ struct Code05_ValidateBinarySearchTree {
         return true;
     }
 
-    // 原 java 是 public static long min, max;
-    // C++ 的 long 在 Windows/MinGW 上是 32 位，这里必须用 long long 才对得上 Java 的 64 位 long。
     inline static long long min = LLONG_MAX;
     inline static long long max = LLONG_MIN;
 
@@ -80,7 +76,6 @@ struct Code05_ValidateBinarySearchTree {
 };
 
 #ifndef NO_MAIN
-// 原 java 是 LeetCode 方法，没有 main。这里做一个最小演示。
 int main() {
     using T = Code05_ValidateBinarySearchTree::TreeNode;
     T* root = new T(2);

@@ -4,7 +4,6 @@
 //   给定会议时间数组 intervals，intervals[i]=[starti, endi]，
 //   返回所需会议室的最小数量。
 // 题目链接：https://leetcode.cn/problems/meeting-rooms-ii/
-// 原文件  ：src/class089/Code04_MeetingRoomsII.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_MeetingRoomsII.cpp -o Code04
 // ============================================================
 // 【说明】课件里点明：这题就是讲解027 的「最多线段重合问题」，
@@ -14,7 +13,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code04_MeetingRoomsII {
 
     // 按开始时间排序，小根堆存“正在占用的会议室的结束时间”
@@ -25,7 +23,6 @@ struct Code04_MeetingRoomsII {
         sort(meeting.begin(), meeting.end(), [](const vector<int>& a, const vector<int>& b) {
             return a[0] < b[0];
         });
-        // Java 的 PriorityQueue<Integer> 默认是小根堆
         priority_queue<int, vector<int>, greater<int>> heap;
         int ans = 0;
         for (int i = 0; i < n; i++) {

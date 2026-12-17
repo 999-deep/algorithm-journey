@@ -5,7 +5,6 @@
 //   可获得奖励的条件：A 严格少于 2 个，且不存在连续 3 个及以上的 L
 //   求长度为 n 的合法记录数，对 1000000007 取模
 // 题目链接：https://leetcode.cn/problems/student-attendance-record-ii/
-// 原文件  ：src/class098/Code07_StudentAttendanceRecordII.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code07_StudentAttendanceRecordII.cpp -o Code07
 // 提交    ：提交 LeetCode 时把类名 Code07_StudentAttendanceRecordII 改成 Solution
 // ============================================================
@@ -25,7 +24,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名（LeetCode 提交时改成 Solution）
 struct Code07_StudentAttendanceRecordII {
 
     using Mat = vector<vector<int>>;
@@ -66,7 +64,6 @@ struct Code07_StudentAttendanceRecordII {
         for (int i = 0; i < n; i++) {
             for (int j = 0; j < m; j++) {
                 for (int c = 0; c < k; c++) {
-                    // 对应 Java 的 (int)(((long) a[i][c] * b[c][j] + ans[i][j]) % MOD)
                     ans[i][j] = (int) (((long long) a[i][c] * b[c][j] + ans[i][j]) % MOD);
                 }
             }

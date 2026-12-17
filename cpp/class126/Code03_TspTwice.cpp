@@ -4,14 +4,12 @@
 //   n 个点、m 条无向带权边，任选起点，要走遍所有点，每个点最多到达两次，
 //   最终不必回到起点，求最小总路程；无解输出 -1。
 // 题目链接：https://acm.hdu.edu.cn/showproblem.php?pid=3001
-// 原文件  ：src/class126/Code03_TspTwice.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_TspTwice.cpp -o Code03
 // 提交时请把类名改成 "Main"，可以通过所有用例。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code03_TspTwice {
 
 	static const int MAXN = 10;
@@ -90,7 +88,6 @@ struct Code03_TspTwice {
 
 #ifndef NO_MAIN
 int main() {
-	// 原 Java 用 StreamTokenizer 读到 EOF，这里对应 cin 读到 EOF
 	ios::sync_with_stdio(false);
 	cin.tie(nullptr);
 	while (cin >> Code03_TspTwice::n >> Code03_TspTwice::m) {

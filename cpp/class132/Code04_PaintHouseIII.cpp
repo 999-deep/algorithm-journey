@@ -5,7 +5,6 @@
 //   否则已有颜色不可改；cost[i][v] 是把 i 号房涂成 v 色的花费。
 //   相邻同色房子构成一个街区，要求涂完后正好 t 个街区，返回最小花费（做不到返回 -1）。
 // 题目链接：https://leetcode.cn/problems/paint-house-iii/
-// 原文件  ：src/class132/Code04_PaintHouseIII.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_PaintHouseIII.cpp -o Code04
 // 提交 LeetCode 时把类名改成 Solution（只保留 minCost4，接口参数名对应
 //   houses / cost / m / n / target）。本文件是本地版，保留四个方法做对照。
@@ -13,7 +12,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code04_PaintHouseIII {
 
 	static const int NA = INT_MAX;

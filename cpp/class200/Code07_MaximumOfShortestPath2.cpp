@@ -2,10 +2,8 @@
 // 第 200 集【挺难】仙人掌图和相关题目  ·  Code07_MaximumOfShortestPath2
 // 题目：最短路最大值 · UOJ #87
 // 与 Code07_MaximumOfShortestPath1 同题同算法，区别是排序直接用 std::sort + lambda
-// （原 java 注释里给出的 C++ 参考实现就是这么写的）。
 // 注意 cycleLink 里 `int tmp = stasiz;` 会遮蔽全局数组 tmp，这是原作者的写法。
 // 题目链接：https://uoj.ac/problem/87
-// 原文件  ：src/class200/Code07_MaximumOfShortestPath2.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code07_MaximumOfShortestPath2.cpp -o Code07_2
 // 说明    ：ACM 模式，提交时把类名改成 Main。
 //           递归深度 O(n)，n = 3*10^5 量级的链会爆栈。
@@ -87,7 +85,7 @@ void cycleLink(int u, int v) {
     cntn++;
     cycleSum[cntn] = fromWeight[u];
     addEdge2(u, cntn, 0);
-    int tmp = stasiz; // 这里遮蔽了全局 tmp 数组，原 java 也是这么写的
+    int tmp = stasiz;
     int pop;
     do {
         pop = sta[tmp--];
@@ -182,7 +180,7 @@ int buildVirtualTree() {
     sort(arr + 1, arr + k + 1, [](int a, int b) {
         return dfn[a] < dfn[b];
     });
-    int len = 0; // 遮蔽全局 len 数组，原 java 也这样
+    int len = 0;
     for (int i = 1; i < k; i++) {
         tmp[++len] = arr[i];
         tmp[++len] = lca(arr[i], arr[i + 1]);

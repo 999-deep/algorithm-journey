@@ -4,15 +4,12 @@
 //   给定数组 arr 和范围 arr[l..r]，范围长度为偶数 n = 2k，
 //   把 arr[l1,l2,...,lk, r1,r2,...,rk] 调整成 arr[r1,l1,r2,l2,...,rk,lk]，
 //   其他位置不动。要求时间 O(n)、额外空间 O(1)。
-// 题目链接：（无，原 java 自带随机对数器）
-// 原文件  ：src/class146/Code05_PerfectShuffle.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_PerfectShuffle.cpp -o Code05
 // 说明    ：shuffle1 是申请额外空间的版本（对数器用），shuffle2 是完美洗牌正式方法。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code05_PerfectShuffle {
 
 	inline static mt19937 rng{ random_device{}() };

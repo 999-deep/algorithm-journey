@@ -4,7 +4,6 @@
 //   题意同 Code04_FindMaxWeighing；这一版把 double 换成整数辗转消元，
 //   规避新增测试数据卡 double 精度的问题。
 // 题目链接：https://www.luogu.com.cn/problem/P5027
-// 原文件  ：src/class133/Code04_FindMaxWeighing2.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_FindMaxWeighing2.cpp -o Code04b
 // ============================================================
 #include <bits/stdc++.h>
@@ -16,7 +15,6 @@ struct Code04_FindMaxWeighing2 {
     inline static int data[MAXN][MAXN];
 
     // mat改成long[][]，删除sml，整数直接判断是否为0，不使用浮点误差阈值
-    // 注意：Java 的 long 是 64 位，Windows 下 C++ 的 long 只有 32 位，
     // 所以这里必须写 long long，否则会溢出
     inline static long long mat[MAXN][MAXN];
     inline static int n;

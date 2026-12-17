@@ -3,7 +3,6 @@
 // 题目：矩形周长并(洛谷测试)
 //   给定 n 个矩形，求并集的周长。
 // 题目链接：https://www.luogu.com.cn/problem/P1856
-// 原文件  ：src/class115/Code04_PerimeterSum1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_PerimeterSum1.cpp -o Code06
 // 说明    ：ACM 模式，提交时把结构体名改成 Main 即可。
 //           做法：横竖各扫一遍，每次 cover[1] 的变化量累加就是这一维贡献的周长。
@@ -11,7 +10,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code04_PerimeterSum1 {
 
 	// 原版是 10001：n = 5000 时 2n = 10000，若所有 y 值两两不同则 m = 10000，
@@ -21,7 +19,6 @@ struct Code04_PerimeterSum1 {
 
 	inline static int rec[MAXN][4];
 
-	// 原 Java 是 int[MAXN][4]；C++ 用 std::array 才能整体排序（原生二维数组不可赋值）
 	inline static array<int, 4> line[MAXN];
 
 	inline static int vsort[MAXN];

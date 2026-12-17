@@ -5,9 +5,7 @@
 //     C x y z  ：路径 x~y 全染成颜色 z
 //     Q x y    ：问路径 x~y 上有几段颜色
 // 题目链接：https://www.luogu.com.cn/problem/P2486
-// 原文件  ：src/class202/Code02_Coloring1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_Coloring1.cpp -o Code02
-// 说明    ：ACM 模式，提交时把类名改成 Main。本文件由 java 版逐行转写。
 //            LCT 上维护「颜色段」：每个 splay 子树记录左端色、右端色、段数，
 //            合并时看接缝处两色是否相同。
 // ============================================================

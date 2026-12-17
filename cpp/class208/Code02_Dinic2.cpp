@@ -4,9 +4,7 @@
 // 题目：网络最大流 · 洛谷 P3376
 //   n 个点、m 条有向边，给定源点 s、汇点 t 和每条边的容量，求最大流。
 // 题目链接：https://www.luogu.com.cn/problem/P3376
-// 原文件  ：src/class208/Code02_Dinic2.java
 //           该文件整个是注释掉的 C++ 实现，本文件取消注释、补头文件，
-//           逻辑与原 java 版 Code02_Dinic1 完全一致。
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_Dinic2.cpp -o Code02_Dinic2
 // ============================================================
 #include <bits/stdc++.h>

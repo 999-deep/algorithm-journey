@@ -7,10 +7,8 @@
 //                 球面恰好碰到一个摄像头（球内部的点不算），输出它的编号
 //   本题强制在线：所有参数都要先用 decode 解密（原题给出加密函数）。
 // 题目链接：https://www.luogu.com.cn/problem/P11716
-// 原文件  ：src/class206/Code02_CameraRelocationAndQueries2.java
 //           （原文件整份是注释掉的 C++ 版，这里恢复成可编译的 cpp）
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_CameraRelocationAndQueries2.cpp -o Code02_2
-// 说明    ：ACM 模式，提交时把类名改成 Main（原 java 注释里也这么写）。
 //           和 Code02_CameraRelocationAndQueries1 逻辑完全一样，
 //           建树用 nth_element，不再手写 partition + 随机选择。
 // ============================================================

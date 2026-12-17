@@ -3,7 +3,6 @@
 // 题目：重复叠加字符串匹配（LeetCode 686）
 //   给定 a、b，求重复叠加 a 的最小次数，使 b 成为叠加串的子串；不存在返回 -1。
 // 题目链接：https://leetcode.cn/problems/repeated-string-match/
-// 原文件  ：src/class105/Code04_RepeatedStringMatch.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_RepeatedStringMatch.cpp -o Code04
 // 提交 LeetCode 时把类名改成 Solution（原版是 public class，方法 repeatedStringMatch）。
 // ============================================================
@@ -18,7 +17,6 @@ using namespace std;
 // 重复叠加2次是"abcabc"
 // 测试链接 : https://leetcode.cn/problems/repeated-string-match/
 //
-// 同 Code03：原 Java 里数组 hash 与方法 hash 同名，C++ 不允许，这里数组改名 hashv，
 // 方法 hash(l, r) 保持原名。
 
 struct Code04_RepeatedStringMatch {

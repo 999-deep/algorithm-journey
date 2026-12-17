@@ -5,14 +5,12 @@
 //   问恰好花掉 s 元有多少种方法。查询次数 <= 1000，面值/数量/s <= 1e5。
 //   做法：先做「硬币无限」的完全背包打表 dp，再用容斥扣掉超量使用的方案。
 // 题目链接：https://www.luogu.com.cn/problem/P1450
-// 原文件  ：src/class099/Code05_NumberOfBuyWay.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_NumberOfBuyWay.cpp -o Code05
 //   提交时把类名改成 Main
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code05_NumberOfBuyWay {
 
     static const int LIMIT = 100000;

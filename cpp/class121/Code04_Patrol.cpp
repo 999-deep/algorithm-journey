@@ -9,14 +9,11 @@
 // 题目链接：https://www.luogu.com.cn/problem/P3629
 //   1 <= n <= 10^5
 //   1 <= k <= 2
-// 原文件  ：src/class121/Code04_Patrol.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_Patrol.cpp -o Code04_Patrol
-// 说明    ：原 java 注释——提交时请把类名改成 "Main"，可以通过所有用例
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code04_Patrol {
 
     static const int MAXN = 100001;
@@ -52,7 +49,6 @@ struct Code04_Patrol {
         fill(head + 1, head + n + 1, 0);
         diameter1 = 0;
         diameter2 = 0;
-        // 原 java 是 Arrays.fill(diameterPath, 1, n, false)，少填了下标 n，
         // 这里补成 1..n，语义不变且可反复调用。
         fill(diameterPath + 1, diameterPath + n + 1, false);
     }

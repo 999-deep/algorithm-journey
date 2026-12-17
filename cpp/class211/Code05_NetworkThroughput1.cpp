@@ -4,7 +4,6 @@
 //   k 个路由器、m 条双向链路（有长度），每个路由器有吞吐量上限；
 //   数据包只沿 1 到 k 的最短路走，求每秒最多发多少包。
 // 题目链接：https://www.luogu.com.cn/problem/P3171
-// 原文件  ：src/class211/Code05_NetworkThroughput1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_NetworkThroughput1.cpp -o Code05
 // 说明    ：ACM 模式，提交时把类名改成 Main。先 Dijkstra 求最短路，再在最短路 DAG 上跑最大流。
 // ============================================================

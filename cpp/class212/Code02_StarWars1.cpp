@@ -9,14 +9,12 @@
 //   求摧毁所有机甲至少需要多少秒，答案允许的绝对误差为 0.001 秒，题目保证有解
 //   1 <= k、m <= 50，1 <= a[j] <= 100000，1 <= b[i] <= 1000
 // 题目链接：https://www.luogu.com.cn/problem/P3324
-// 原文件  ：src/class212/Code02_StarWars1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_StarWars1.cpp -o Code02StarWars1
 // 说明    ：ACM 模式，提交时把类名改成 Main；这题容量是 double，Dinic 全程用浮点。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code02_StarWars1 {
 
     static const int MAXK = 51;

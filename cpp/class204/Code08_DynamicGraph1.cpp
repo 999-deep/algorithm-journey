@@ -6,11 +6,9 @@
 //     2 x y : 输出 x 到 y 路径上必经边的数量，不连通输出 -1
 //     3 x y : 输出 x 到 y 路径上必经点的数量（含端点），不连通输出 -1
 // 题目链接：https://www.luogu.com.cn/problem/P5489
-// 原文件  ：src/class204/Code08_DynamicGraph1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code08_DynamicGraph1.cpp -o Code08
 // 说明    ：ACM 模式，提交时把结构体名改成 Main。
 // 注意    ：inOrder 是递归（按中序收集实链节点），路径长时递归较深，
-//           与原 java 一致，不擅自改迭代。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;

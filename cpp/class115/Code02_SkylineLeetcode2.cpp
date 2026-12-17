@@ -3,7 +3,6 @@
 // 题目：天际线问题(Leetcode测试)
 //   给定大楼 [left, right, height]，返回轮廓的关键点 {x, height}。
 // 题目链接：https://leetcode.cn/problems/the-skyline-problem/
-// 原文件  ：src/class115/Code02_SkylineLeetcode2.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_SkylineLeetcode2.cpp -o Code03
 // 说明    ：LeetCode 模式，提交时把结构体名改成 Solution。
 //           与 Code02_SkylineLeetcode1 算法相同，唯一区别是「堆结构由自己实现」。
@@ -11,7 +10,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code02_SkylineLeetcode2 {
 
 	// 堆结构由自己实现

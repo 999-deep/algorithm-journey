@@ -3,14 +3,12 @@
 // 题目：二维差分模版（洛谷 P3397 地毯）
 //   n*n 的方格上铺 q 块地毯，每块给出左上角、右下角，求每格被覆盖的次数。
 // 题目链接：https://www.luogu.com.cn/problem/P3397
-// 原文件  ：src/class048/Code03_DiffMatrixLuogu.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_DiffMatrixLuogu.cpp -o Code03
 // 说明    ：ACM 模式，提交时把类名改成 Main。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code03_DiffMatrixLuogu {
 
     static const int MAXN = 1002;
@@ -46,7 +44,6 @@ struct Code03_DiffMatrixLuogu {
 
 #ifndef NO_MAIN
 int main() {
-    // 原 java 用 StreamTokenizer，这里用关同步的 cin，等价且够快
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
     using C = Code03_DiffMatrixLuogu;

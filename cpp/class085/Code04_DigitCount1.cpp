@@ -4,11 +4,9 @@
 //   给定两个正整数 a 和 b，求在 [a,b] 范围上的所有整数中
 //   某个数码 d 出现了多少次
 // 题目链接：https://leetcode.cn/problems/digit-count-in-range/
-// 原文件  ：src/class085/Code04_DigitCount1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_DigitCount1.cpp
 // ============================================================
 // 【C++ 移植要点】
-// 左边界的 num 可以到 1e9，Java 的 int 会静默回绕，C++ 的有符号溢出是未定义行为。
 // 所以 right / tmp / ans 都用 long long，最后再收窄回 int。
 // ============================================================
 #include <bits/stdc++.h>

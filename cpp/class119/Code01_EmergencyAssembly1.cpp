@@ -4,7 +4,6 @@
 //   n 个点的树，m 次询问 (a,b,c)，三个人各自走到树上同一点集合，
 //   求总花费金币最少的集合点编号与最少总花费（每条边 1 金币）。
 // 题目链接：https://www.luogu.com.cn/problem/P4281
-// 原文件  ：src/class119/Code01_EmergencyAssembly1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_EmergencyAssembly1.cpp -o Code01
 // ============================================================
 #include <bits/stdc++.h>
@@ -21,7 +20,6 @@ using namespace std;
 // 测试链接 : https://www.luogu.com.cn/problem/P4281
 // 如下实现是正确的，但是洛谷平台对空间卡的很严，只有使用C++能全部通过
 // C++版本就是本节代码中的Code01_EmergencyAssembly2文件
-// C++版本和java版本逻辑完全一样，但只有C++版本可以通过所有测试用例
 // 这是洛谷平台没有照顾各种语言的实现所导致的
 // 在真正笔试、比赛时，一定是兼顾各种语言的，该实现是一定正确的
 // 提交以下的code，提交时请把类名改成"Main"

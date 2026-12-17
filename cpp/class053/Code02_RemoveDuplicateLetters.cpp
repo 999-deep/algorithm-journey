@@ -4,14 +4,12 @@
 //   去掉字符串里重复出现的字母，每个字母只留一次，
 //   不能打乱其他字符的相对位置，要求返回结果字典序最小。
 // 题目链接：https://leetcode.cn/problems/remove-duplicate-letters/
-// 原文件  ：src/class053/Code02_RemoveDuplicateLetters.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_RemoveDuplicateLetters.cpp -o Code02
 // 提交 LeetCode 时把结构体名改成 Solution。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code02_RemoveDuplicateLetters {
 
     static const int MAXN = 26;

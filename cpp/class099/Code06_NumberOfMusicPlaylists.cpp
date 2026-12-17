@@ -5,14 +5,12 @@
 //   1) 每首歌至少播放一次；2) 同一首歌再次播放前，必须已经播过其他 k 首歌。
 //   返回方案数 % 1000000007。
 // 题目链接：https://leetcode.cn/problems/number-of-music-playlists/
-// 原文件  ：src/class099/Code06_NumberOfMusicPlaylists.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code06_NumberOfMusicPlaylists.cpp -o Code06
 //   提交 LeetCode 时把类名改成 Solution（去掉 struct，方法保持 public）
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code06_NumberOfMusicPlaylists {
 
     static const int MOD = 1000000007;
@@ -35,7 +33,6 @@ struct Code06_NumberOfMusicPlaylists {
         return ans;
     }
 
-    // 原 Java 是 static { } 静态初始化块，C++ 里用「内联静态成员 + 初始化函数」等价实现
     static bool init() {
         fac[0] = 1;
         for (int i = 1; i <= LIMIT; i++) {

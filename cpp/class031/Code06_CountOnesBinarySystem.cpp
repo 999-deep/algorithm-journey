@@ -3,7 +3,6 @@
 // 题目：汉明距离（Hamming Distance）
 //   两个整数对应二进制位不同的位置数目，即 cntOnes(x ^ y)。
 // 题目链接：https://leetcode.cn/problems/hamming-distance/
-// 原文件  ：src/class031/Code06_CountOnesBinarySystem.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code06_CountOnesBinarySystem.cpp -o Code06
 // 提交 LeetCode 时把类名改成 Solution
 // ============================================================
@@ -21,7 +20,6 @@ struct Code06_CountOnesBinarySystem {
 
     // 返回n的二进制中有几个1
     // 这个实现脑洞太大了
-    // Java 的 >>> 是无符号右移；C++ 用 uint32_t 承接，>> 即等价。
     static int cntOnes(int n) {
         uint32_t x = static_cast<uint32_t>(n);
         x = (x & 0x55555555u) + ((x >> 1) & 0x55555555u);

@@ -4,7 +4,6 @@
 //   给定 m x n 整数矩阵 matrix，找出最长递增路径的长度；
 //   每个单元格可以往上下左右四个方向移动，不能斜着走、不能出界。
 // 题目链接：https://leetcode.cn/problems/longest-increasing-path-in-a-matrix/
-// 原文件  ：src/class067/Code06_LongestIncreasingPath.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code06_LongestIncreasingPath.cpp -o Code06
 // 说明    ：LeetCode 模式，提交时把 struct 名改成 Solution。
 //           两版：暴力递归 -> 记忆化搜索（严格位置依赖的填表顺序不好找，靠缓存）
@@ -18,7 +17,6 @@ using namespace std;
 // 你 不能 在 对角线 方向上移动或移动到 边界外（即不允许环绕）
 // 测试链接 : https://leetcode.cn/problems/longest-increasing-path-in-a-matrix/
 
-// 保留原 Java 类名（提交 LeetCode 时改名 Solution）
 struct Code06_LongestIncreasingPath {
 
     static int longestIncreasingPath1(vector<vector<int>>& grid) {
@@ -85,7 +83,6 @@ struct Code06_LongestIncreasingPath {
 };
 
 #ifndef NO_MAIN
-// 原 java 是 LeetCode 接口，没有 main；这里给一个本地自测用的读入
 // 输入：n m，然后 n 行每行 m 个数
 int main() {
     int n, m;

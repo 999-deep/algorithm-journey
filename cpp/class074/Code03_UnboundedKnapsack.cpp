@@ -3,14 +3,12 @@
 // 题目：完全背包(模版)
 //   容量 t，m 种货物，每种可任取，体积 costs[i] 价值 values[i]，求最大价值。
 // 题目链接：https://www.luogu.com.cn/problem/P1616
-// 原文件  ：src/class074/Code03_UnboundedKnapsack.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_UnboundedKnapsack.cpp -o Code03
 // 提交洛谷时把结构体名改成 Main。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code03_UnboundedKnapsack {
 
     static const int MAXM = 10001;
@@ -29,7 +27,6 @@ struct Code03_UnboundedKnapsack {
     // 会空间不够，导致无法通过全部测试用例
     static long long compute1() {
         // dp[0][.....] = 0
-        // 原 java 是 int[][] dp = new int[m + 1][t + 1]，这里同样二维，
         // 但用 vector 放在堆上（栈放不下）
         vector<vector<int>> table(m + 1, vector<int>(t + 1, 0));
         for (int i = 1; i <= m; i++) {

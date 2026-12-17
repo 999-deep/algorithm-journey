@@ -3,21 +3,14 @@
 // 题目：加法、减法、乘法的同余原理（对数器：精确大整数 vs 边算边取模）
 //   比较 f1（BigInteger 精确算完再取模）和 f2（每一步都取模）；
 //   不包括除法，因为除法必须求逆元，后续课讲述。
-// 题目链接：无（PPT 基础课示例，原 java 无测试链接）
-// 原文件  ：src/class041/Code03_SameMod.java
 // 编译    ：g++ -std=c++17 -O2 -Wall -o Code03 Code03_SameMod.cpp
-// 说明    ：原 java 里的 long 是 64 位，Windows 上 long 只有 32 位（LLP64），
-//           所以这里所有 Java long 的位置一律写 long long。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code03_SameMod {
 
 	// ------------------------------------------------------------
-	// 极简有符号大整数，只为本文件的 f1 服务（对应原 java 里的 BigInteger）。
-	// 原 java 用 BigInteger 把 ((a+b)*(c-d) + (a*c - b*d)) 精确算出来再 mod，
 	// 那个中间值最大能到 2^127 量级，long long / __int128 都装不下，
 	// 所以这里补一个最小可用的大整数：符号 + 32 位一肢的绝对值，
 	// 只实现加、减、乘、对 int 取模四件事。
@@ -157,7 +150,6 @@ struct Code03_SameMod {
 		}
 
 		// x mod m，返回 0 <= r < m
-		// 注意 java 的 BigInteger.mod 结果恒非负（不是 remainder），这里跟着它
 		static int mod(const BigInt &x, int m) {
 			unsigned long long r = 0;
 			unsigned long long um = (unsigned long long) m;
@@ -174,8 +166,6 @@ struct Code03_SameMod {
 	};
 
 	// 为了测试
-	// 原 java: (long) (Math.random() * Long.MAX_VALUE)，取值落在 [0, 2^63-1]
-	// C++ 侧用 mt19937_64 取 63 位，分布与 java 那句等价（只差种子）
 	inline static mt19937_64 rng{0x2545F4914F6CDD1DULL};
 
 	// 为了测试
@@ -197,7 +187,6 @@ struct Code03_SameMod {
 		BigInt o10 = BigInt::sub(o7, o8); // (a * c - b * d)
 		BigInt o11 = BigInt::add(o9, o10); // ((a + b) * (c - d) + (a * c - b * d))
 		// ((a + b) * (c - d) + (a * c - b * d)) % mod
-		// 原 java 这里是 BigInteger o12 = o11.mod(...)，
 		// 而 BigInteger.mod 的结果恒非负，所以下面 signum() == -1 的分支其实走不到；
 		// 保留它只为和原代码逐行对应
 		int o12 = BigInt::mod(o11, mod);
@@ -229,7 +218,6 @@ struct Code03_SameMod {
 
 };
 
-// 原 java 的 main 是纯对数器：跑 10 万组随机数比 f1 / f2，再打印一组样例
 // tests.cpp 里用 #define NO_MAIN 把这段切掉，只复用上面的实现
 #ifndef NO_MAIN
 int main() {

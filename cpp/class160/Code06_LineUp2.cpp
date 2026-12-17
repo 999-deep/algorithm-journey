@@ -7,10 +7,8 @@
 // 1 <= m <= 2 * 10^3
 // 1 <= arr[i] <= 10^9
 // 测试链接 : https://www.luogu.com.cn/problem/P1975
-// 如下实现是C++的版本，C++版本和java版本逻辑完全一样
 // 提交如下代码，可以通过所有测试用例
 //
-// 说明：本文件是把原 Java 里被注释掉的 C++ 段放开、按本仓库规范整理的版本（显式 include）。
 
 #include <iostream>
 #include <algorithm>

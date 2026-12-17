@@ -4,13 +4,11 @@
 //   houses 和 heaters 都是一维坐标，所有供暖器半径相同
 //   求能把所有房屋都覆盖的最小加热半径
 // 题目链接：https://leetcode.cn/problems/heaters/
-// 原文件  ：src/class050/Code06_Heaters.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code06_Heaters.cpp -o Code06
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code06_Heaters {
 
     // 时间复杂度O(n * logn)，因为有排序，额外空间复杂度O(1)

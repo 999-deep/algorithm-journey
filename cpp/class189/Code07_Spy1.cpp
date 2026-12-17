@@ -6,7 +6,6 @@
 //   控制不了全部：输出 NO 和未控制间谍里的最小编号；
 //   能控制全部：输出 YES 和最少花费。
 // 题目链接：https://www.luogu.com.cn/problem/P1262
-// 原文件  ：src/class189/Code07_Spy1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code07_Spy1.cpp -o Code07_Spy1
 // 说明    ：ACM 模式，提交时把类名改成 Main。
 // ============================================================

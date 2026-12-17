@@ -7,10 +7,8 @@
 //   1 <= n、q <= 10^5，1 <= 所有查询给出的点的总数 <= 10^5
 // 题目链接：https://www.luogu.com.cn/problem/CF613D
 //           https://codeforces.com/problemset/problem/613/D
-// 原文件  ：src/class180/Code01_KingdomAndCities1.java（java 版，带 FastReader）
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_KingdomAndCities1.cpp -o Code01_KingdomAndCities1
 // 说明    ：ACM 模式，提交时把类名改成 Main。
-//           与 java 版逐行一致：手写按 dfn 排序、二次排序 + LCA 连边建虚树、
 //           dp 里用 siz（0/1）和 cost（攻占数）两个数组。
 //           dfs 是递归的，链状数据请加 "-Wl,--stack,268435456"。
 // ============================================================
@@ -29,7 +27,6 @@ using namespace std;
 // 测试链接 : https://www.luogu.com.cn/problem/CF613D
 // 测试链接 : https://codeforces.com/problemset/problem/613/D
 
-// 保留原 java 类名
 struct Code01_KingdomAndCities1 {
 
     static const int MAXN = 100001;

@@ -3,9 +3,7 @@
 // 题目：AVL 实现普通有序表（洛谷 P6136）—— C++ 参考版
 //   强制在线：每次 x 与 lastAns 异或，答案整体异或后输出
 // 题目链接：https://www.luogu.com.cn/problem/P6136
-// 原文件  ：src/class148/FollowUp2.java
 // 编译    ：g++ -std=c++17 -O2 -Wall FollowUp2.cpp -o FollowUp2
-// 说明    ：原 java 文件里这份 C++ 版实现整段是以注释形式给出的参考代码，
 //           这里取消注释、包进同名 struct 使其可单独编译，逻辑一行未改。
 // ============================================================
 #include <bits/stdc++.h>
@@ -15,10 +13,8 @@ using namespace std;
 // 这个文件课上没有讲，测试数据加强了，而且有强制在线的要求
 // 基本功能要求都是不变的，可以打开测试链接查看
 // 测试链接 : https://www.luogu.com.cn/problem/P6136
-// 如下实现是C++的版本，C++版本和java版本逻辑完全一样
 // 提交如下代码，可以通过所有测试用例
 
-// 保留原 Java 类名
 struct FollowUp2 {
 
     static const int MAXN = 2000001;

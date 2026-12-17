@@ -6,15 +6,12 @@
 //   的方案数，允许一条边也不删。答案很大，需要高精度。
 //   1 <= n <= 2*10^4，边总数 <= 10^6。
 // 题目链接：https://www.luogu.com.cn/problem/P4129
-// 原文件  ：src/class200/Code01_CactusDeleteEdge1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_CactusDeleteEdge1.cpp -o Code01_1
 // 说明    ：ACM 模式，提交时把类名改成 Main。
-//           本文件是迭代版 tarjan2（原 java 的主调用也是 tarjan2）。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名，方法名照抄
 struct Code01_CactusDeleteEdge1 {
 
     static const int MAXN = 20001;
@@ -40,7 +37,6 @@ struct Code01_CactusDeleteEdge1 {
     // 不作为环顶节点的情况下，参与了几个环
     inline static int cycleCnt[MAXN];
 
-    // 原 java 用 BigInteger，这里用十进制字符串 + 乘小整数（大数组不放栈上）
     inline static string ans;
 
     // 递归改迭代需要的栈
@@ -91,7 +87,6 @@ struct Code01_CactusDeleteEdge1 {
         ans = pre + ans;
     }
 
-    // 递归版（原 java 里留着做对照，C++ 里也保留，递归深度 O(n) 会爆栈）
     static void tarjan1(int u, int preEdge) {
         dfn[u] = low[u] = ++cntd;
         sta[++top] = u;

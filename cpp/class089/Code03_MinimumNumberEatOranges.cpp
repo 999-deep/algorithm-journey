@@ -4,7 +4,6 @@
 //   每天只能选一种吃法：吃 1 个；若 n 能被 2 整除可吃掉 n/2 个；
 //   若 n 能被 3 整除可吃掉 2*(n/3) 个。求吃完 n 个的最少天数。
 // 题目链接：https://leetcode.cn/problems/minimum-number-of-days-to-eat-n-oranges/
-// 原文件  ：src/class089/Code03_MinimumNumberEatOranges.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_MinimumNumberEatOranges.cpp -o Code03
 // ============================================================
 // 【提交格式】LeetCode 提交时把类名 Code03_MinimumNumberEatOranges 改成 Solution。
@@ -12,7 +11,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code03_MinimumNumberEatOranges {
 
     // 所有的答案都填在这个表里

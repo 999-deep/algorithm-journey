@@ -1,5 +1,4 @@
-﻿// 树上分块模版题，重链序列分块，java版
-// 一共有n个节点，每个节点有点权，给定n-1条边，所有节点连成一棵树
+﻿// 一共有n个节点，每个节点有点权，给定n-1条边，所有节点连成一棵树
 // 接下来有m条操作，每条操作都要打印两个答案，描述如下
 // 操作 k x1 y1 x2 y2 .. (一共k个点对)
 // 每个点对(x, y)，在树上都有从x到y的路径，那么k个点对就有k条路径
@@ -9,17 +8,13 @@
 // 测试链接 : https://www.luogu.com.cn/problem/P3603
 //
 // C++ 移植说明：
-// 1）（重名改名：java 的 next 数组 → C++ 的 nxt）
 //    C++ 的 <algorithm> 里有 std::next，虽然用全局数组 next 也能编过，
 //    但为了不踩 std::next / std::begin 这类名字，统一改名 nxt
 // 2）（栈深：原版用迭代版 dfs3 / dfs4，就是为了不吃递归栈）
 //    重链剖分的 dfs 深度最大可到 n = 10^5，C++ 默认 8MB 栈在 dfs1 递归版上正好会爆
 //    老师给的迭代版（讲解118）本身就是为了这个，所以这里原样保留 dfs3 / dfs4，
-//    同时把递归版 dfs1 / dfs2 也一并保留（对应 java 版本里同样留着递归版）
 // 3）（自定义 BitSet 保留）
-//    java 版为了能单独实现 mex（找第一个 0 bit）手写了 BitSet 类，
 //    C++ 的 std::bitset 没有"找第一个 0"的成员，所以这里照样手写一套：
-//    set / clear / setOne / or / getOnes / mex，位运算和 java 版一一对应
 // 4）Integer.bitCount → __builtin_popcount，Integer.numberOfTrailingZeros → __builtin_ctz
 
 #include <cstdio>
@@ -309,7 +304,6 @@ void prepare() {
 	}
 }
 
-// 读写工具类，对标 Java 版的 FastReader / PrintWriter
 struct FastIO {
 
 	static const int BUFSIZE = 1 << 20;

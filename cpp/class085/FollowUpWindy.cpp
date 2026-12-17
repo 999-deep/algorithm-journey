@@ -4,7 +4,6 @@
 //   课上没有讲这个文件，这是 windy 数的加强版测试
 //   需要改成 long 类型，除此之外和课上讲的完全一样
 // 题目链接：https://www.luogu.com.cn/problem/P13085
-// 原文件  ：src/class085/FollowUpWindy.java
 // 编译    ：g++ -std=c++17 -O2 -Wall FollowUpWindy.cpp -o FollowUp
 // ============================================================
 // 【数据范围】a, b <= 10^18，所以 num / offset / dp 全部用 long long。

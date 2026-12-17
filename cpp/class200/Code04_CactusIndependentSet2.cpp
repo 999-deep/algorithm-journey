@@ -5,7 +5,6 @@
 // 环上 DP：不选环顶 u 时首点可自由；选 u 时首点必须不选，用 -INF 堵住。
 // 题目链接：https://www.luogu.com.cn/problem/P4410
 //           https://www.luogu.com.cn/problem/P10779
-// 原文件  ：src/class200/Code04_CactusIndependentSet2.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_CactusIndependentSet2.cpp -o Code04_2
 // 说明    ：ACM 模式，提交时把类名改成 Main。
 //           递归深度 O(n)，n = 10^5 时可能爆栈，稳妥用 ...IndependentSet1。

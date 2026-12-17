@@ -6,7 +6,6 @@
 //   答案2 = arr[l..r] 上数值在 [a,b] 的数字种数（不同值个数）
 //   1 <= 所有数据 <= 10^5
 // 题目链接：https://www.luogu.com.cn/problem/P4396
-// 原文件  ：src/class179/Code05_Homework1.java（java 版，带 FastReader）
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_Homework1.cpp -o Code05_Homework1
 // 说明    ：ACM 模式，提交时把类名改成 Main。
 //           莫队维护词频，答案查询在「值域分块」上做：整块用块内计数，零散暴力扫。
@@ -14,7 +13,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 作业，java版
 // 给定一个长度为n的数组arr，接下来有m条查询，格式如下
 // 查询 l r a b : 打印arr[l..r]范围上的两个答案
 //                答案1，数值范围在[a, b]的数字个数
@@ -22,7 +20,6 @@ using namespace std;
 // 1 <= 所有数据 <= 10^5
 // 测试链接 : https://www.luogu.com.cn/problem/P4396
 
-// 保留原 Java 类名
 struct Code05_Homework1 {
 
     static const int MAXN = 100001;

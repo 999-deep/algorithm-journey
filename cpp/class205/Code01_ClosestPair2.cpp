@@ -4,7 +4,6 @@
 //   n 个点，输出最近两个点的距离，保留四位小数。
 //   2 <= n <= 2*10^5，0 <= x、y <= 10^9
 // 题目链接：https://www.luogu.com.cn/problem/P1429
-// 原文件  ：src/class205/Code01_ClosestPair2.java（课程自带 C++ 版，用 nth_element 建树）
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_ClosestPair2.cpp -o Code01b
 // 说明    ：与 Code01_ClosestPair1 逻辑完全一样，只把「手写随机选择」换成 std::nth_element。
 // ============================================================

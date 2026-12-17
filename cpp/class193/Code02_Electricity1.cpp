@@ -5,7 +5,6 @@
 //   最多删掉一个点，问剩下的连通块最多有多少个。
 // 题目链接：https://loj.ac/p/10103
 //           http://poj.org/problem?id=2117
-// 原文件  ：src/class193/Code02_Electricity1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_Electricity1.cpp -o Code02_1
 // 说明    ：ACM 模式，多组数据，读到 "0 0" 结束；提交时类名改 Main。
 //           main 调用迭代版 tarjan2，递归版 tarjan1 保留作对照。
@@ -13,7 +12,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code02_Electricity1 {
 
     static const int MAXN = 10001;

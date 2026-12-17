@@ -4,7 +4,6 @@
 //   给定只由数字组成的字符串 s，返回 s 中「独特子串」的个数。
 //   独特子串：子串里每个出现的数字，出现频率都相同。
 // 题目链接：https://leetcode.cn/problems/unique-substrings-with-equal-digit-frequency/
-// 原文件  ：src/class105/Code02_NumberOfUniqueString.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_NumberOfUniqueString.cpp -o Code02
 // 提交 LeetCode 时把类名改成 Solution（原版是 public class，方法 equalDigitFrequency）。
 // ============================================================

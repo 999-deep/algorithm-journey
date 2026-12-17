@@ -6,14 +6,12 @@
 //   （添加的字符不必和移除的字符相同）。返回把 word 恢复到初始状态的最短时间，
 //   该时间必须大于零。
 // 题目链接：https://leetcode.cn/problems/minimum-time-to-revert-word-to-initial-state-ii/
-// 原文件  ：src/class103/Code03_MinimumTimeToInitialStateII.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_MinimumTimeToInitialStateII.cpp -o Code03
 // 注意    ：这是 LeetCode 模式，提交 LeetCode 时把类名改成 Solution。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code03_MinimumTimeToInitialStateII {
 
     // leetcode增加了数据量
@@ -53,7 +51,6 @@ struct Code03_MinimumTimeToInitialStateII {
 
 };
 
-// 本文件是 LeetCode 模式（原 java 没有 main）。
 // 为了能单独编译验证，这里补了一个手测 main（#ifndef NO_MAIN 包住）：
 // 读入 word 和 k，输出答案。提交 LeetCode 时删掉 main、把类名改成 Solution。
 #ifndef NO_MAIN

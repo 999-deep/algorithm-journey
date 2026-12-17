@@ -4,7 +4,6 @@
 //   n 盏灯排成一排，初始全关；操作 0 l r 把区间内灯的状态翻转，
 //   操作 1 l r 查询区间内开着的灯的个数。
 // 题目链接：https://www.luogu.com.cn/problem/P3870
-// 原文件  ：src/class112/Code01_Switch.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_Switch.cpp -o Code01
 // ============================================================
 #include <bits/stdc++.h>
@@ -29,7 +28,6 @@ struct Code01_Switch {
 	inline static int light[MAXN << 2];
 
 	// 懒更新信息：这个范围是否挂着一次「翻转」任务
-	// 原 Java 里这个字段和方法都叫 reverse，Java 允许字段与方法同名；
 	// C++ 同一作用域内不允许数据成员和成员函数同名，所以字段改名为 rev，
 	// 方法名 reverse 保持不变，逻辑完全一致。
 	inline static bool rev[MAXN << 2];

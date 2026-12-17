@@ -4,7 +4,6 @@
 //   两条无环单链表可能在某个节点之后共用同一段尾巴，
 //   返回它们相交的第一个节点；不相交返回 nullptr。
 // 题目链接：https://leetcode.cn/problems/intersection-of-two-linked-lists/
-// 原文件  ：src/class034/Code01_IntersectionOfTwoLinkedLists.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_IntersectionOfTwoLinkedLists.cpp -o Code01
 // 说明    ：LeetCode 模式（函数题）。提交时把 struct Code01_IntersectionOfTwoLinkedLists
 //           改名 Solution，ListNode 用题面自带的、不要提交。
@@ -12,7 +11,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code01_IntersectionOfTwoLinkedLists {
 
     // 提交时不要提交这个类

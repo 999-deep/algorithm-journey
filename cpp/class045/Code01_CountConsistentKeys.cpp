@@ -4,15 +4,12 @@
 //   密匙 b 与 a 一致 ⇔ len(b) <= len(a) 且对每个 1 <= i < len(b)，
 //   有 b[i]-b[i-1] == a[i]-a[i-1]。给 m 个 b、n 个 a，返回每个 b 的答案。
 // 题目链接：https://www.nowcoder.com/practice/c552d3b4dfda49ccb883a6371d9a6932
-// 原文件  ：src/class045/Code01_CountConsistentKeys.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_CountConsistentKeys.cpp -o Code01
-// 说明    ：牛客「核心代码模式」，原 java 没有 main。提交时把外层类名改成
 //           Solution（牛客只要方法体，struct 外壳去掉即可）。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code01_CountConsistentKeys {
 
     static vector<int> countConsistentKeys(const vector<vector<int>>& b,
@@ -21,7 +18,7 @@ struct Code01_CountConsistentKeys {
         string builder;
         // [3,6,50,10] -> "3#44#-40#"
         for (const vector<int>& nums : a) {
-            builder.clear();                       // 原 java: builder.setLength(0)
+            builder.clear();
             for (int i = 1; i < (int)nums.size(); i++) {
                 builder += to_string(nums[i] - nums[i - 1]);
                 builder += '#';
@@ -93,7 +90,6 @@ struct Code01_CountConsistentKeys {
 
     static void clear() {
         for (int i = 1; i <= cnt; i++) {
-            // 原 java: Arrays.fill(tree[i], 0)
             memset(tree[i], 0, sizeof(tree[i]));
             pass[i] = 0;
         }

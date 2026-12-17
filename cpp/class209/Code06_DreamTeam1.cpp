@@ -1,13 +1,11 @@
 ﻿// ============================================================
 // 第 209 集【挺难】费用流算法和模版题目
-// Code06_DreamTeam1 · 费用流应用：梦之队（费用取反求最大费用，Java 直译）
 // 题目：洛谷 AT_abc247_g / AtCoder ABC247 G "Dream Team"
 //   共 k 个人，第 i 个人属于大学 a[i]、擅长领域 b[i]、实力 c[i]。
 //   选出一些人组队，要求任意两人的大学不同、擅长领域也不同。
 //   设最多能选 q 人，先打印 q，再对每个 i = 1..q 打印"恰好选 i 人"时的最大总实力。
 // 题目链接：https://www.luogu.com.cn/problem/AT_abc247_g
 // 题目链接：https://atcoder.jp/contests/abc247/tasks/abc247_g
-// 原文件  ：src/class209/Code06_DreamTeam1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code06_DreamTeam1.cpp -o Code06_DreamTeam1
 // 说明    ：大学做左部（S → 大学，容量 1），领域做右部（领域 → T，容量 1），
 //           每对人连一条容量 1、费用 -c 的边；每增广一次流量加 1，
@@ -19,7 +17,6 @@ using namespace std;
 
 using ll = long long;
 
-// 保留原 Java 类名
 struct Code06_DreamTeam1 {
 
     static constexpr int MAXN = 401;
@@ -47,7 +44,6 @@ struct Code06_DreamTeam1 {
     inline static int update[MAXN];
     inline static bool enter[MAXN];
 
-    // 原 java 是 long[]{dist, u}，堆元素用 ll 的距离
     struct HeapNode {
         ll dist;
         int u;

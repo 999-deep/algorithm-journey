@@ -3,7 +3,6 @@
 // 题目：被围绕的区域（LeetCode 130）
 //   把被 'X' 完全包围的 'O' 全部改成 'X'，贴边的 'O' 及其连通块保持不变。
 // 题目链接：https://leetcode.cn/problems/surrounded-regions/
-// 原文件  ：src/class058/Code02_SurroundedRegions.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_SurroundedRegions.cpp -o Code02
 // 说明    ：LeetCode 模式，提交时把 struct 名改成 Solution。
 //           思路是「正难则反」：先从未被包围的那一圈（四个边）泛洪，
@@ -18,7 +17,6 @@ using namespace std;
 // 并将这些区域里所有的 'O' 用 'X' 填充。
 // 测试链接 : https://leetcode.cn/problems/surrounded-regions/
 
-// 保留原 Java 类名（提交 LeetCode 时改名 Solution）
 struct Code02_SurroundedRegions {
 
 	static void solve(vector<vector<char>>& board) {

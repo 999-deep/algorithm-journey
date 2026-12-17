@@ -4,14 +4,12 @@
 // 题目：网络最大流 · 洛谷 P3376
 //   n 个点、m 条有向边，给定源点 s、汇点 t 和每条边的容量，求最大流。
 // 题目链接：https://www.luogu.com.cn/problem/P3376
-// 原文件  ：src/class208/Code03_ISAP1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_ISAP1.cpp -o Code03_ISAP
 // 说明    ：ACM 模式。dfs 递归深度 <= 标号 <= n <= 200，不会爆栈。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code03_ISAP1 {
 
     static constexpr int MAXN = 201;

@@ -5,16 +5,13 @@
 //   重复经过一个点，点权只获得一次；
 //   找到一条路径，使点权累加和最大，打印这个值。
 // 题目链接：https://www.luogu.com.cn/problem/P3387
-// 原文件  ：src/class190/Code01_CondenseTopo1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_CondenseTopo1.cpp -o Code01
 // 说明    ：ACM 模式，提交时把结构体名改成 Main。
-//          本文件保留 java 版的两份 DP：topo() 拓扑排序版、dpOnDAG() 直接转移版，
 //          main 里默认用 dpOnDAG()，topo() 注释保留，方便对照。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名（C++ 用同名 struct 承载静态成员）
 struct Code01_CondenseTopo1 {
 
     static const int MAXN = 10001;

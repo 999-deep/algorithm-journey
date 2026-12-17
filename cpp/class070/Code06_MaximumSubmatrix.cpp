@@ -3,7 +3,6 @@
 // 题目：最大子矩阵（面试题 17.24）
 //   给定二维数组 grid，找到子矩阵最大累加和，返回左上角与右下角坐标 [a,b,c,d]。
 // 题目链接：https://leetcode.cn/problems/max-submatrix-lcci/
-// 原文件  ：src/class070/Code06_MaximumSubmatrix.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code06_MaximumSubmatrix.cpp -o Code06
 // 说明    ：LeetCode 模式，提交时把 struct 名改成 Solution。
 // ============================================================
@@ -16,7 +15,6 @@ using namespace std;
 // 如果有多个子矩阵都有最大累加和，返回哪一个都可以
 // 测试链接 : https://leetcode.cn/problems/max-submatrix-lcci/
 
-// 保留原 Java 类名（提交 LeetCode 时改名 Solution）
 struct Code06_MaximumSubmatrix {
 
     // 如果行和列的规模都是n，时间复杂度O(n^3)，最优解了
@@ -27,7 +25,6 @@ struct Code06_MaximumSubmatrix {
         int a = 0, b = 0, c = 0, d = 0;
         vector<int> nums(m);
         for (int up = 0; up < n; up++) {
-            // 原 Java 是 Arrays.fill(nums, 0)
             fill(nums.begin(), nums.end(), 0);
             for (int down = up; down < n; down++) {
                 // 如下代码就是题目1的附加问题 :

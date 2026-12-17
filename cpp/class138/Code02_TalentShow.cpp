@@ -4,7 +4,6 @@
 //   n 头牛各有重量、才艺，选若干头使总重量不少于 w，
 //   让 sum(才艺) / sum(重量) 尽量大，返回 *1000 的整数部分
 // 题目链接：https://www.luogu.com.cn/problem/P4377
-// 原文件  ：src/class138/Code02_TalentShow.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_TalentShow.cpp -o Code02
 // ============================================================
 // 牛群的才艺展示
@@ -22,7 +21,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code02_TalentShow {
 
     static const int MAXN = 251;

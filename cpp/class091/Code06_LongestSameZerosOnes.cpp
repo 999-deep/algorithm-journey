@@ -5,13 +5,11 @@
 //   1 的个数相等、0 的个数也相等。两个区间可以相交，但不可以完全重叠
 //   （左右端点不可以完全一样）。求区间最大长度。
 // 来自真实大厂笔试，没有在线测试，对数器验证
-// 原文件  ：src/class091/Code06_LongestSameZerosOnes.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code06_LongestSameZerosOnes.cpp -o Code06
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code06_LongestSameZerosOnes {
 
     // 暴力方法
@@ -111,7 +109,6 @@ struct Code06_LongestSameZerosOnes {
 
 #ifndef NO_MAIN
 int main() {
-    // 原 Java 的 main 是对数器（暴力 vs 结论，随机 2000 组），照搬
     Code06_LongestSameZerosOnes::mainTest();
     return 0;
 }

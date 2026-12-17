@@ -1,6 +1,5 @@
 // ============================================================
 // 第 182 集 线段树的合并与分裂-下 · Code02_Minimax1
-// 题目：P5298 [PKUWC2018] Minimax（树型 dp + 线段树合并，java 版对照）
 //   n 个节点组成二叉树，1 号是根
 //   叶子节点 arr[x] 是点权（所有叶子点权互不相同）
 //   非叶节点最多两个孩子，arr[x] ∈ [1,9999] 表示概率 p = arr[x]/10000
@@ -9,10 +8,7 @@
 //   求 Σ i * Vi * Di^2，对 998244353 取模
 //   1 <= n <= 3 * 10^5，1 <= 叶权值 <= 10^9
 // 题目链接：https://www.luogu.com.cn/problem/P5298
-// 原文件  ：src/class182/Code02_Minimax1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_Minimax1.cpp -o Code02_Minimax1
-// 说明    ：ACM 模式；本文件保留 java 的 dp1（递归）/ dp2（迭代）两版，
-//           main 按原 java 调用 dp2()，两者结果一致。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
@@ -42,7 +38,6 @@ struct Code02_Minimax1 {
 
     inline static long long D[MAXN];
 
-    // 迭代版 dp 用的栈（原 java 里叫 stack，C++ 里避开 std::stack）
     inline static int stk[MAXN + 2][2];
 
     static long long power(long long x, int p) {
@@ -139,7 +134,6 @@ struct Code02_Minimax1 {
         return t1;
     }
 
-    // 递归版，java 会爆栈，C++ 可以通过
     static void dp1(int u) {
         if (sonCnt[u] == 0) {
             root[u] = insert(arr[u], 1, cntv, root[u]);

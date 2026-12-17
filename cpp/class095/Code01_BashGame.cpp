@@ -4,20 +4,17 @@
 //   一共有n颗石子，两个人轮流拿，每次可以拿1~m颗石子
 //   拿到最后一颗石子的人获胜，根据n、m返回谁赢
 // 题目链接：（PPT 无外链，本题是理论讲解 + 对数器验证）
-// 原文件  ：src/class095/Code01_BashGame.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_BashGame.cpp -o Code01
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code01_BashGame {
 
     // 动态规划进行所有尝试
     // 为了验证
     static const int MAXN = 1001;
 
-    // 原 Java 是 String[][]，null 表示没算过；这里用空串当 null
     inline static string dp[MAXN][MAXN];
 
     static string bashGame1(int n, int m) {

@@ -3,7 +3,6 @@
 // 题目：LeetCode 912. 排序数组
 //   给你一个整数数组 nums，请你将该数组升序排列。
 // 题目链接：https://leetcode.cn/problems/sort-an-array/
-// 原文件  ：src/class028/Code02_RadixSort.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_RadixSort.cpp -o Code02
 // 提交 LeetCode 时把类名 Code02_RadixSort 改成 Solution。
 // ============================================================
@@ -13,7 +12,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名（提交 LeetCode 时改名 Solution）
 struct Code02_RadixSort {
 
     // 可以设置进制，不一定10进制，随你设置
@@ -91,7 +89,6 @@ struct Code02_RadixSort {
 
 #ifndef NO_MAIN
 int main() {
-    // 原 Java 没有 main（LeetCode 接口题），这里给一个本地调试入口：
     // 输入 n 和 n 个数，输出排序结果。
     ios::sync_with_stdio(false);
     cin.tie(nullptr);

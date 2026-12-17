@@ -5,7 +5,6 @@
 //   每组可以分割：任取一堆移走，把同组另一堆分割成两堆（都大于 0），
 //   轮到某人时所有堆都是 1，判此人输。返回先手能不能获胜。
 // 题目链接：https://www.luogu.com.cn/problem/P2148
-// 原文件  ：src/class096/Code05_EDGame2.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_EDGame2.cpp -o Code05b
 // ============================================================
 // 【提交格式】洛谷提交时把类名 Code05_EDGame2 改成 Main，可以直接通过。
@@ -16,7 +15,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code05_EDGame2 {
 
     static void solve(istream& in, ostream& out) {

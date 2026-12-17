@@ -4,7 +4,6 @@
 // 说明：
 // 1）用 #define NO_MAIN 屏蔽每个实现文件的 main，再把实现文件包进 namespace，
 //    这样 10 个文件里同名的全局变量（n、m、fa、siz、ans、blen...）互不冲突
-// 2）每道题都拿「暴力解」对拍：...1.cpp 是 Java 直译版（fread ReaderWriter + 手写快排），
 //    ...2.cpp 是原稿里注释掉的 C++ 版（scanf/fastio + std::sort），
 //    两版都必须和暴力解一致，顺便验证「两版等价」
 // 3）每道题的块长都故意配成会切出多块：题目1 用 n 到 640（blen=300 会切 1~3 块），

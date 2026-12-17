@@ -4,14 +4,12 @@
 //   有 n 个航班（编号 1~n），bookings[i] = [first, last, seats]
 //   表示 first~last 每个航班订了 seats 个座位，返回每个航班的座位总数。
 // 题目链接：https://leetcode.cn/problems/corporate-flight-bookings/
-// 原文件  ：src/class047/Code01_CorporateFlightBookings.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_CorporateFlightBookings.cpp -o Code01
 // 说明    ：LeetCode 模式，提交时把 struct 名改成 Solution。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code01_CorporateFlightBookings {
 
     // bookings

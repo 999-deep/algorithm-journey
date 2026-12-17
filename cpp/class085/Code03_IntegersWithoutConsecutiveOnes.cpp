@@ -4,11 +4,9 @@
 //   给定一个正整数 n，请你统计在 [0, n] 范围的非负整数中
 //   有多少个整数的二进制表示中不存在连续的 1
 // 题目链接：https://leetcode.cn/problems/non-negative-integers-without-consecutive-ones/
-// 原文件  ：src/class085/Code03_IntegersWithoutConsecutiveOnes.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_IntegersWithoutConsecutiveOnes.cpp
 // ============================================================
 // 【C++ 移植要点】
-// 原 Java 里写的是 (num & (1 << i)) 和 (num & (1 << (i + 1)))。
 //   i 最大到 30，所以 i + 1 = 31，1 << 31 在 C++17 里是未定义行为
 //   （有符号左移，结果无法用 int 表示；C++20 才把这种行为定义为回绕成 INT_MIN）。
 //   这里统一改成「右移取第 i 位」：(num >> i) & 1，(unsigned)num >> (i + 1) & 1，

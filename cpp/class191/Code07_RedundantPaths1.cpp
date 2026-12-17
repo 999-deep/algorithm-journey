@@ -3,7 +3,6 @@
 // 题目：冗余路径 · 洛谷 P2860 [USACO06JAN] Redundant Paths G
 //   n 个点、m 条边的连通无向图，问至少加几条边，能让整张图变成一个边双连通分量。
 // 题目链接：https://www.luogu.com.cn/problem/P2860
-// 原文件  ：src/class191/Code07_RedundantPaths1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code07_RedundantPaths1.cpp -o Code07
 // 说明    ：ACM 模式，提交时把结构体名改成 Main。
 // ============================================================

@@ -4,8 +4,6 @@
 //   无向图 n 点 m 边，边走一次，问一条路径最多能经过多少条割边。
 // 题目链接：https://www.luogu.com.cn/problem/CF1000E
 //          https://codeforces.com/problemset/problem/1000/E
-// 原文件  ：src/class192/Code02_MostBridges2.java
-//          （原 java 里这份 C++ 是整体注释掉的，这里整理成可直接编译的 cpp）
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_MostBridges2.cpp -o Code02_2
 // 说明    ：和 Code02_MostBridges1 逻辑完全一样，只是写法是全局数组。
 // ============================================================

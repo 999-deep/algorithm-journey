@@ -1,10 +1,7 @@
 ﻿// ============================================================
 // 第 198 集【挺难】树状数组 / 主席树 / cdq 分治优化建图
 // 小题：Code02_Persistent_Segment_Tree_Optimization —— 主席树优化建图（对数器验证）
-// 原文件  ：src/class198/Code02_Persistent_Segment_Tree_Optimization_cpp.java
-//           （同目录 _java.java 为同逻辑 Java 版）
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_Persistent_Segment_Tree_Optimization.cpp -o Code02.exe
-// 说明    ：模版模式，不带输入；main 就是原 java 的「20 轮随机操作 + 两版 dijkstra 对拍」。
 // 要点    ：区间连边，按「加入顺序」建版本，每个版本一棵出入两用的线段树，支持任意 [l,r]。
 // ============================================================
 //
@@ -18,7 +15,6 @@
 // 袋中点权l1~r1的每个点，向袋中点权l2~r2的每个点，连边权为w的边
 // 建好图之后可以测试图的任何算法，比如dijkstra算法求最短路
 // 如下代码在C++环境运行，可以通过对数器验证
-// C++版本和java版本逻辑完全一样
 // --------------------------------------------------------------------------
 #include <bits/stdc++.h>
 using namespace std;

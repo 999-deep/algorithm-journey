@@ -7,22 +7,18 @@
 // 题目链接：https://www.luogu.com.cn/problem/P1251
 // 数据：1 <= openDays <= 2000 / 1 <= need[i] <= 10^7
 //       1 <= buyCost、slowCost、fastCost <= 10^4 / slowCost < fastCost，fastDays < slowDays
-// 原文件  ：src/class210/Code05_NapkinPlan1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_NapkinPlan1.cpp -o Code05
-// 说明    ：ACM 模式，原样提交即可。容量/费用都是 64 位，Java 的 long 在 C++ 用 long long
 //           （MinGW 下 long 只有 32 位，1L << 60 会溢出）。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名，写成同名 struct
 struct Code05_NapkinPlan1 {
 
     using ll = long long;
 
     static const int MAXN = 5001;
     static const int MAXM = 12001;
-    // java: public static long INF = 1L << 60;
     static constexpr ll INF = 1LL << 60;
 
     inline static int n;

@@ -3,7 +3,6 @@
 // 题目：割点模版题 · 洛谷 P3388 【模板】割点（割顶）
 //   与 Code01_CutVertex1 同一题，这里用递归版 Tarjan。
 // 题目链接：https://www.luogu.com.cn/problem/P3388
-// 原文件  ：src/class193/Code01_CutVertex2.java
 //           （原文件是注释掉的 C++ 版，这里还原并补上 main）
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_CutVertex2.cpp -o Code01_2
 // 说明    ：ACM 模式，提交时把类名改成 Main。
@@ -13,7 +12,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code01_CutVertex2 {
 
     static const int MAXN = 20001;

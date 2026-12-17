@@ -4,10 +4,8 @@
 //   带权仙人掌（可能有重边，无自环），q 次询问：给 k 个点，任选两点（可以同点），
 //   求它们之间最短路距离的最大值。n、所有询问的 k 之和 <= 3*10^5。
 // 题目链接：https://uoj.ac/problem/87
-// 原文件  ：src/class200/Code07_MaximumOfShortestPath1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code07_MaximumOfShortestPath1.cpp -o Code07_1
 // 说明    ：ACM 模式，提交时把类名改成 Main。
-//           圆方树 + 树剖 LCA + 虚树 + 环上单调队列；排序用原 java 的手写快排。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
@@ -92,7 +90,6 @@ struct Code07_MaximumOfShortestPath1 {
         head3[u] = cnt3;
     }
 
-    // 按 dfn 手写快排（原 java 就是这么写的，pivot 取下标，比较的是 dfn[nums[x]]）
     static void sortByDfn(int* nums, int l, int r) {
         if (l >= r) return;
         int i = l, j = r;

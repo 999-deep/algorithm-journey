@@ -3,7 +3,6 @@
 // 题目：打家劫舍 II（LeetCode 213）
 //   环形数组（下标 0 与 n-1 相连），随意选数字但不能选相邻数字，返回最大累加和。
 // 题目链接：https://leetcode.cn/problems/house-robber-ii/
-// 原文件  ：src/class070/Code04_HouseRobberII.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_HouseRobberII.cpp -o Code04
 // 说明    ：LeetCode 模式，提交时把 struct 名改成 Solution。
 // ============================================================
@@ -17,7 +16,6 @@ using namespace std;
 // 返回能得到的最大累加和
 // 测试链接 : https://leetcode.cn/problems/house-robber-ii/
 
-// 保留原 Java 类名（提交 LeetCode 时改名 Solution）
 struct Code04_HouseRobberII {
 
     static int rob(vector<int>& nums) {

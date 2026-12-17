@@ -3,7 +3,6 @@
 // 题目：夺回据点 · LeetCode 神秘题 s5kipK
 //   与 Code06_Recapture1 同一题，这里是原作者给的 C++ 版。
 // 题目链接：https://leetcode.cn/problems/s5kipK/
-// 原文件  ：src/class193/Code06_Recapture2.java
 //           （原文件是注释掉的 C++ 版，这里还原并补上 main）
 // 编译    ：g++ -std=c++17 -O2 -Wall Code06_Recapture2.cpp -o Code06_2
 // 说明    ：LeetCode 模式，提交时只提交 Solution 类。
@@ -14,7 +13,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code06_Recapture2 {
 
     struct Solution {

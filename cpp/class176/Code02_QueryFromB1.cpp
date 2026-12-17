@@ -1,5 +1,4 @@
-﻿// 小B的询问，java版
-// 给定一个长度为n的数组arr，所有数字在[1..k]范围上
+﻿// 给定一个长度为n的数组arr，所有数字在[1..k]范围上
 // 定义f(i) = i这种数的出现次数的平方
 // 一共有m条查询，格式如下
 // 查询 l r : arr[l..r]范围上，打印 f(1) + f(2) + .. + f(k) 的值
@@ -7,10 +6,8 @@
 // 测试链接 : https://www.luogu.com.cn/problem/P2709
 //
 // C++ 移植说明：
-// 1）原 Java 的 static 字段改成 struct 内 inline static，方法改 static
 // 2）Comparator<int[]> 改成 Query 结构体 + 静态比较函数
 // 3）FastReader 用 fread 手写，输出改成 printf
-// 4）sum 沿用原 Java 的 int（与 C++ 注释版一致），理论极值见笔记
 
 #include <cstdio>
 #include <algorithm>

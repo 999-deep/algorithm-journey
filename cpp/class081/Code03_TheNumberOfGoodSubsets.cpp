@@ -3,7 +3,6 @@
 // 题目：好子集的数目
 //   子集元素乘积可分解为若干互不相同质数之积即为好子集，求非空好子集个数（对 1e9+7 取模）。
 // 题目链接：https://leetcode.cn/problems/the-number-of-good-subsets/
-// 原文件  ：src/class081/Code03_TheNumberOfGoodSubsets.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_TheNumberOfGoodSubsets.cpp -o Code03
 // 说明    ：LeetCode 模式，提交时把 struct 名改成 Solution。
 //           两个版本：numberOfGoodSubsets1 记忆化搜索，numberOfGoodSubsets2 空间压缩。
@@ -22,7 +21,6 @@ using namespace std;
 // 如果两个子集删除的下标不同，那么它们被视为不同的子集
 // 测试链接 : https://leetcode.cn/problems/the-number-of-good-subsets/
 
-// 保留原 Java 类名
 struct Code03_TheNumberOfGoodSubsets {
 
     static const int MAXV = 30;

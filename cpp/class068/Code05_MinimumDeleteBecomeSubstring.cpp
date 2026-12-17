@@ -2,10 +2,7 @@
 // 第 068 集【必备】见识更多二维动态规划题目  ·  Code05_MinimumDeleteBecomeSubstring
 // 题目：删除至少几个字符可以变成另一个字符串的子串
 //   给两个字符串 s1、s2，返回 s1 至少删除多少个字符，能让剩下的串是 s2 的子串。
-// 题目链接：本题原 java 无外链（对数器验证）
-// 原文件  ：src/class068/Code05_MinimumDeleteBecomeSubstring.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_MinimumDeleteBecomeSubstring.cpp -o Code05
-// 说明    ：原 java 的 main 就是对数器，保留。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;

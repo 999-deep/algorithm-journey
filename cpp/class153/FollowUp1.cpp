@@ -1,10 +1,8 @@
 ﻿// ============================================================
 // 第 153 集【扩展】有序表专题6-Splay树  ·  FollowUp1
-// 题目：Splay 树实现普通有序表（洛谷 P6136，强制在线，java 版转写）
 //   六种操作同 Code01_Splay1，但输入被异或加密：真实参数 x = 读入值 ^ lastAns
 //   最后输出所有「查询类操作答案」的异或和
 // 题目链接：https://www.luogu.com.cn/problem/P6136
-// 原文件  ：src/class153/FollowUp1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall FollowUp1.cpp -o FollowUp1
 // 说明    ：原注释说「这个文件课上没有讲，测试数据加强了，而且有强制在线的
 //           要求」。C++ 里直接 cin 读入即可，不需要 StreamTokenizer。
@@ -13,13 +11,11 @@
 #include <algorithm>
 #include <climits>
 
-// Splay树实现普通有序表，不用词频压缩，数据加强的测试，java版
 // 这个文件课上没有讲，测试数据加强了，而且有强制在线的要求
 // 基本功能要求都是不变的，可以打开测试链接查看
 // 测试链接 : https://www.luogu.com.cn/problem/P6136
 // 提交以下的code，提交时请把类名改成"Main"，可以通过所有测试用例
 
-// 保留原 Java 类名
 struct FollowUp1 {
 
 	static const int MAXN = 2000001;
@@ -223,7 +219,6 @@ struct FollowUp1 {
 				up(j);
 				head = j;
 			}
-			// （修正原版 bug：删空时 head 为 0，原 Java 会写脏 father[0]；
 			//   C++ 参考版已判空，这里同样判空）
 			if (head != 0) {
 				father[head] = 0;

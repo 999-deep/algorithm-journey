@@ -5,7 +5,6 @@
 //   必须在 lastDayi 之前（含）完成，学期从第 1 天开始，不能同时修，
 //   返回最多能修的课程数目。
 // 题目链接：https://leetcode.cn/problems/course-schedule-iii/
-// 原文件  ：src/class089/Code05_CourseScheduleIII.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_CourseScheduleIII.cpp -o Code05
 // ============================================================
 // 【提交格式】LeetCode 提交时把类名 Code05_CourseScheduleIII 改成 Solution。
@@ -13,7 +12,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code05_CourseScheduleIII {
 
     // 按截止时间排序，大根堆存“已选课程的上课时长”

@@ -5,7 +5,6 @@
 //   初始资本 w，最多做 k 个不同项目，每次完成后利润计入资本，
 //   求最终可获得的最大资本。
 // 题目链接：https://leetcode.cn/problems/ipo/
-// 原文件  ：src/class090/Code05_IPO.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_IPO.cpp -o Code05
 // ============================================================
 // 【提交格式】LeetCode 提交时把类名 Code05_IPO 改成 Solution。
@@ -13,7 +12,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code05_IPO {
 
     struct Project {

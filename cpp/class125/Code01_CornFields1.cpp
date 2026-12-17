@@ -5,9 +5,7 @@
 //   任意两棵草不能上下左右相邻，求种草方案数，对 100000000 取模。
 //   1 <= n, m <= 12
 // 题目链接：https://www.luogu.com.cn/problem/P1879
-// 原文件  ：src/class125/Code01_CornFields1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_CornFields1.cpp -o Code01_CornFields1
-// 说明    ：原 java 注释——提交时请把类名改成 "Main"。
 //           普通状压 dp 的版本无法通过所有测试用例，
 //           有些测试样本会超时，这是 dfs 过程很费时导致的。
 //           时间 O(n * 2的m次方 * 2的m次方)
@@ -15,7 +13,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code01_CornFields1 {
 
     static const int MAXN = 12;

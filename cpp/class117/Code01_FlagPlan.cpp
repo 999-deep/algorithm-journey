@@ -5,9 +5,7 @@
 //   保证所有线段能覆盖整个环、且线段之间互不包含（可重合）。
 //   ans[x] = 一定选 x 号线段时，至少选几条线段能覆盖整个环。
 // 题目链接：https://www.luogu.com.cn/problem/P4155
-// 原文件  ：src/class117/Code01_FlagPlan.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_FlagPlan.cpp -o Code01
-// 提交    ：把结构体名改成 Main 即可（原 java 注释也是这么说的）
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
@@ -45,9 +43,7 @@ struct Code01_FlagPlan {
 	inline static int n, m;
 
 	// 排序辅助：下标数组 + 行缓存
-	// Java 里 Arrays.sort(line, 1, n + 1, (a, b) -> a[1] - b[1]) 直接按行排序；
 	// C++ 里 int[3] 不是可移动赋值的类型，std::sort 排不了行，
-	// 所以先排下标、再用缓存 buf 按顺序写回 line[1..n]，结果与 Java 完全一致
 	inline static int idx[MAXN];
 
 	inline static int buf[MAXN][3];

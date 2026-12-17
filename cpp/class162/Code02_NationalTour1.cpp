@@ -1,5 +1,4 @@
-﻿// 国家集训队旅游，java版
-// 一共有n个节点，节点编号从0到n-1，所有节点连成一棵树
+﻿// 一共有n个节点，节点编号从0到n-1，所有节点连成一棵树
 // 给定n-1条边，边的编号从1到n-1，每条边给定初始边权
 // 一共有m条操作，每条操作的类型是如下5种类型中的一种
 // 操作 C x y   : 第x条边的边权改成y
@@ -14,9 +13,7 @@
 // C++ 移植说明：
 // 1）next 与 std::next 同名，改名为 nxt；sum / max / min 与 std:: 同名且会被 using 引入，
 //    改名为 sumv / maxv / minv，含义不变（否则 max(a,b) 会被全局数组名遮蔽，编译不过）
-// 2）Java 的 Kattio 换成 fread 手写的 ReaderWriter，接口一致
 // 3）清空动作集中到 init()，main 与 tests.cpp 显式调用
-// 4）递归版 dfs1 / dfs2 保留做对照，main 走手写栈的迭代版 dfs3 / dfs4（Java 版同样如此）
 
 #include <cstdio>
 #include <algorithm>

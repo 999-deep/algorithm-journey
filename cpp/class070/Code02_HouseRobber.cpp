@@ -3,7 +3,6 @@
 // 题目：打家劫舍（LeetCode 198）
 //   给定一个数组，随意选择数字，不能选相邻的数字，返回能得到的最大累加和。
 // 题目链接：https://leetcode.cn/problems/house-robber/
-// 原文件  ：src/class070/Code02_HouseRobber.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_HouseRobber.cpp -o Code02
 // 说明    ：LeetCode 模式，提交时把 struct 名改成 Solution。
 // ============================================================
@@ -15,7 +14,6 @@ using namespace std;
 // 但是不能选择相邻的数字，返回能得到的最大累加和
 // 测试链接 : https://leetcode.cn/problems/house-robber/
 
-// 保留原 Java 类名（提交 LeetCode 时改名 Solution）
 struct Code02_HouseRobber {
 
     // 动态规划

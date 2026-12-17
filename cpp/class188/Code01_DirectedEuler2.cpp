@@ -1,10 +1,8 @@
 ﻿// ============================================================
 // 第 188 集（左程云《算法通关》第 188 讲）· Code01_DirectedEuler2
 // 题目：有向图的欧拉路径（字典序最小）· 洛谷 P7771
-//   本文件对应原 java 里「C++ 版」的那份代码，逻辑与 Code01_DirectedEuler1
 //   完全一样，区别只是这里的 main 调用的是递归版 euler，并改用全局数组。
 // 题目链接：https://www.luogu.com.cn/problem/P7771
-// 原文件  ：src/class188/Code01_DirectedEuler2.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_DirectedEuler2.cpp -o Code01_2
 // 说明    ：ACM 模式，提交时把结构体名改成 Main。
 // ============================================================
@@ -93,7 +91,6 @@ int directedStart() {
     return -1;
 }
 
-// 递归版：原文件注释里就写明 C++ 递归可以通过，java 会爆栈
 void euler(int u) {
     for (int e = cur[u]; e > 0; e = cur[u]) {
         cur[u] = nxt[e];

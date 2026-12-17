@@ -6,9 +6,7 @@
 //   操作 3 qx qy    ：打印区域两个对角点 qx、qy 内所有点权之和
 //   强制在线：参数都要异或 lastAns。2<=k<=3，1<=m<=10^5，坐标/点权/答案都要 long
 // 题目链接：https://www.luogu.com.cn/problem/P14312
-// 原文件  ：src/class205/Code05_KdtLazyTag1.java（java 版，替罪羊式重建）
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_KdtLazyTag1.cpp -o Code05
-// 说明    ：本题卡空间，java 实现过不去，思路以 C++ 版为准。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;

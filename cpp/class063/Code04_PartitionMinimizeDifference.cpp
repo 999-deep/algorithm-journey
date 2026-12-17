@@ -6,15 +6,12 @@
 //   要求每个部分都是15个数，并且做到累加和差值最小
 //   那么就是题目3的代码，加上个数的考虑就可以，以下代码提交可以直接通过
 // 题目链接：https://leetcode.cn/problems/partition-array-into-two-arrays-to-minimize-sum-difference/
-// 原文件  ：src/class063/Code04_PartitionMinimizeDifference.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_PartitionMinimizeDifference.cpp -o Code04
 // 提交 LeetCode 时把结构体名 Code04_PartitionMinimizeDifference 改成 Solution
-// （原 java 里就是一个内嵌的 class Solution）。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名（原 java 是 Code04 内嵌 class Solution，这里平铺成同名 struct）
 struct Code04_PartitionMinimizeDifference {
 
     static const int MAXK = 16;

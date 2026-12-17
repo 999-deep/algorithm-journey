@@ -3,7 +3,6 @@
 // 题目：路径最大异或和（洛谷 P4151，递归版）
 //   连通无向带权图，路径可重复走点和边，求 1 到 n 的边权异或和最大值
 // 题目链接：https://www.luogu.com.cn/problem/P4151
-// 原文件  ：src/class137/Code04_MaximumXorOfPath1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall -Wl,--stack,268435456 Code04_MaximumXorOfPath1.cpp -o Code04
 // 注意    ：n 可达 50000，dfs 递归深度最坏 50000 层，
 //           Windows 下必须给大栈：-Wl,--stack,268435456
@@ -12,7 +11,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 原 java 注释逐条保留：
 // 路径最大异或和(递归版)
 // 一共有n个点，编号1~n，由m条无向边连接
 // 每条边有权值，输入保证图是连通的，可能有环
@@ -24,17 +22,12 @@ using namespace std;
 // 0 <= 边权 <= 10^18
 // 测试链接 : https://www.luogu.com.cn/problem/P4151
 // 提交以下的code，提交时请把类名改成"Main"
-// C++这么写能通过，java会因为递归层数太多而爆栈
-// java能通过的写法参考本节课Code04_MaximumXorOfPath2文件
 
-// 说明：原 java 的 Kattio 只是把 StringTokenizer 包一层，C++ 的 cin >> 按空白切分，
 // 功能完全等价（已关同步），因此不再移植 Kattio，读取逻辑一行没删。
 // 原注释（Kattio 类上方，保留备查）：
 // Kattio类IO效率很好，但还是不如StreamTokenizer
 // 只有StreamTokenizer无法正确处理时，才考虑使用这个类
-// 参考链接 : https://oi-wiki.org/lang/java-pro/
 
-// 保留原 Java 类名
 struct Code04_MaximumXorOfPath1 {
 
     static const int MAXN = 50001;
@@ -95,7 +88,6 @@ struct Code04_MaximumXorOfPath1 {
         for (int e = head[u]; e != 0; e = next[e]) {
             int v = to[e];
             if (v != f) {
-                // 原 java 变量名是 xor，而 xor 在 C++ 里是 ^ 的替代记号（关键字），
                 // 不能作标识符，这里改名 xr，语义完全一致。
                 long long xr = p ^ weight[e];
                 if (visited[v]) {

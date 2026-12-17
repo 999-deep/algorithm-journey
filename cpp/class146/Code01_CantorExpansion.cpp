@@ -4,14 +4,11 @@
 //   1~n 的一个排列，求它在全部 n! 个排列中按字典序排第几名，答案对 998244353 取模。
 //   1 <= n <= 10^6
 // 题目链接：https://www.luogu.com.cn/problem/P5367
-// 原文件  ：src/class146/Code01_CantorExpansion.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_CantorExpansion.cpp -o Code01
-// 提交    ：提交洛谷时把结构体名改成 Main（原 java 注释也是这么写的）
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code01_CantorExpansion {
 
 	static const int MAXN = 1000001;
@@ -69,7 +66,6 @@ struct Code01_CantorExpansion {
 
 #ifndef NO_MAIN
 int main() {
-	// 原 Java main 用 StreamTokenizer 读：第一行 n，第二行 n 个数
 	// 这里用 scanf 等价读取（n 到 10^6，够快）
 	if (scanf("%d", &Code01_CantorExpansion::n) != 1) {
 		return 0;

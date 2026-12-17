@@ -6,12 +6,9 @@
 // 1 <= 数组中的值 <= 10^9
 // 题目要求强制在线，具体规则可以打开测试链接查看
 // 测试链接 : https://www.luogu.com.cn/problem/P4168
-// 如下实现是C++的版本，C++版本和java版本逻辑完全一样
 // 提交如下代码，可以通过所有测试用例
 //
-// 说明：这是原 Java 文件里被注释掉的那段 C++ 放开后整理的版本
 // 1）只用 cin / cout，靠 sync_with_stdio(false) 提速
-// 2）离散化、freq 前缀和、mode 预处理的顺序与 java 版逐行对应
 
 #include <iostream>
 #include <cmath>

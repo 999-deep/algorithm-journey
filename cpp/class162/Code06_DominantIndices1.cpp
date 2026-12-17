@@ -1,5 +1,4 @@
-﻿// 长链剖分优化动态规划模版题，java版
-// 一共有n个节点，给定n-1条边，所有节点连成一棵树，规定1号节点是头
+﻿// 一共有n个节点，给定n-1条边，所有节点连成一棵树，规定1号节点是头
 // 规定任何点到自己的距离为0
 // 定义d(u, x)，以u为头的子树中，到u的距离为x的节点数
 // 对于每个点u，想知道哪个尽量小的x，能取得最大的d(u, x)值
@@ -10,9 +9,7 @@
 //
 // C++ 移植说明：
 // 1）next 与 std::next 同名，改名为 nxt
-// 2）Java 的 StreamTokenizer 换成 fread 手写的 ReaderWriter
 // 3）清空动作集中到 init()，main 与 tests.cpp 显式调用
-// 4）dfs1 / dfs2 递归版保留做对照，main 走手写栈的迭代版 dfs3 / dfs4（Java 版同样如此，n = 10^6 递归必爆）
 // 5）局部变量 e 和全局 e 同名、for 里又遮蔽了它，这是原版写法，C++ 里行为一致，保留
 
 #include <cstdio>
@@ -54,7 +51,6 @@ void addEdge(int u, int v) {
 	head[u] = cntg;
 }
 
-// 递归版，C++可以通过，java会爆栈，迭代版是dfs3方法
 void dfs1(int u, int fa) {
 	for (int e = head[u], v; e > 0; e = nxt[e]) {
 		v = to[e];
@@ -73,7 +69,6 @@ void dfs1(int u, int fa) {
 	len[u] = len[son[u]] + 1;
 }
 
-// 递归版，C++可以通过，java会爆栈，迭代版是dfs4方法
 void dfs2(int u, int fa) {
 	dfn[u] = ++cntd;
 	setdp(u, 0, 1);

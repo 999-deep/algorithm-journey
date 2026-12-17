@@ -5,14 +5,12 @@
 //   要求 O(n + m)：靠 next 数组记录「模式串每个前缀的最长真前后缀长度」，
 //   失配时 y 跳到 next[y] 而不是回到 0，主串指针 x 永不回退。
 // 题目链接：https://leetcode.cn/problems/find-the-index-of-the-first-occurrence-in-a-string/
-// 原文件  ：src/class100/Code01_KMP.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_KMP.cpp -o Code01
 // 提交 LeetCode 时把类名改成 Solution。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code01_KMP {
 
     // 原方法签名 strStr(String s1, String s2)
@@ -22,7 +20,6 @@ struct Code01_KMP {
     }
 
     // KMP算法
-    // 原 java 是 kmp(char[] s1, char[] s2)，C++ 用 const string& 承载同一份字符序列，
     // 字符下标语义完全一致（s1[x] / s2[y] 都是单字符比较）。
     static int kmp(const string &s1, const string &s2) {
         // s1中当前比对的位置是x
@@ -78,7 +75,6 @@ struct Code01_KMP {
 
 #ifndef NO_MAIN
 int main() {
-    // 原 java 没有 main（LeetCode 模式），补一个手测入口
     cout << Code01_KMP::strStr("sadbutsad", "sad") << "\n";      // 0
     cout << Code01_KMP::strStr("leetcode", "leeto") << "\n";     // -1
     cout << Code01_KMP::strStr("aabaabaaf", "aabaaf") << "\n";   // 3

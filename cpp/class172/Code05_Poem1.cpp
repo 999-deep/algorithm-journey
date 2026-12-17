@@ -1,12 +1,10 @@
-﻿// 作诗，java版
-// 给定一个长度为n的数组arr，接下来有m条操作，每条操作格式如下
+﻿// 给定一个长度为n的数组arr，接下来有m条操作，每条操作格式如下
 // 操作 l r : 打印arr[l..r]范围上，有多少个数出现正偶数次
 // 1 <= 所有数值 <= 10^5
 // 题目要求强制在线，具体规则可以打开测试链接查看
 // 测试链接 : https://www.luogu.com.cn/problem/P4135
 //
 // C++ 移植说明：
-// 1）Java 的 FastReader 换成同语义的 fread 快读
 // 2）不离散化：题目给的数值本身就在 1..c，freq 直接按值开一行
 // 3）freq[MAXB][MAXN] 是这道题的空间大头（bnum+1 行 × (c+1) 列），
 //    C++ 放 BSS 里，实际只会碰到前 bnum+1 行
@@ -122,7 +120,6 @@ int query(int l, int r) {
 	return ans;
 }
 
-// 快读，语义和 Java 的 FastReader 一致
 struct FastReader {
 	static const int BUFSIZE = 1 << 20;
 

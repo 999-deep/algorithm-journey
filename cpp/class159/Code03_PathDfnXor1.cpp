@@ -1,19 +1,15 @@
-﻿// 路径和子树的异或，java版
-// 一共有n个节点，n-1条边，组成一棵树，1号节点为树头，每个节点给定点权
+﻿// 一共有n个节点，n-1条边，组成一棵树，1号节点为树头，每个节点给定点权
 // 一共有m条查询，每条查询是如下两种类型中的一种
 // 1 x y   : 以x为头的子树中任选一个值，希望异或y之后的值最大，打印最大值
 // 2 x y z : 节点x到节点y的路径中任选一个值，希望异或z之后的值最大，打印最大值
 // 2 <= n、m <= 10^5
 // 1 <= 点权、z < 2^30
 // 测试链接 : https://www.luogu.com.cn/problem/P4592
-// java实现的逻辑一定是正确的，但是通过不了
-// 因为这道题根据C++的运行空间，制定通过标准，根本没考虑java的用户
 // 想通过用C++实现，本节课Code03_PathDfnXor2文件就是C++的实现
 // 两个版本的逻辑完全一样，C++版本可以通过所有测试
 //
 // C++ 移植说明：
 // 1）next 与 std::next 同名，改名为 nxt；size 与 std::size 同名，改名为 siz
-// 2）dfs1 / dfs2 是递归版（原注释写了「按理说该改迭代版，java 反正过不了，索性不改」），
 //    这里照原样保留；n = 1e5 的深链上跑要加 "-Wl,--stack,268435456"
 // 3）MAXT = MAXN * 62 刚好压满：每个点往两棵可持久化 01Trie 各插一次，
 //    每次 1 + (BIT + 1) = 31 个节点，2 * 31 = 62
@@ -73,7 +69,6 @@ int pass[MAXT];
 // 1类型和2类型一起的节点计数
 int cntt = 0;
 
-// 读写工具类，对应 java 的 StreamTokenizer
 struct FastReader {
 	static const int BUFFER_SIZE = 1 << 16;
 	unsigned char buffer[BUFFER_SIZE];
@@ -154,7 +149,6 @@ int query(int num, int u, int v) {
 }
 
 // 按道理说dfs1应该改成迭代版，防止递归爆栈
-// 不过本题给定的空间很小，java版怎么也无法通过，索性不改了
 // 有兴趣的同学可以看一下，讲解118，详解了树上dfs从递归版改迭代版
 void dfs1(int u, int fa) {
 	deep[u] = deep[fa] + 1;
@@ -174,7 +168,6 @@ void dfs1(int u, int fa) {
 }
 
 // 按道理说dfs2应该改成迭代版，防止递归爆栈
-// 不过本题给定的空间很小，java版怎么也无法通过，索性不改了
 // 有兴趣的同学可以看一下，讲解118，详解了树上dfs从递归版改迭代版
 void dfs2(int u, int fa) {
 	root1[dfn[u]] = insert(arr[u], root1[dfn[u] - 1]);

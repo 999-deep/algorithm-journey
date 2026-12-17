@@ -8,13 +8,10 @@
 //   你的目的是让所有运输计划代价的最大值尽量小
 //   返回所有运输计划代价的最大值最小能是多少
 // 题目链接：https://www.luogu.com.cn/problem/P2680
-// 原文件  ：src/class122/Code05_TransportPlan3.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_TransportPlan3.cpp -o Code05_TransportPlan3
-// 说明    ：如下实现是C++的版本，C++版本和java版本逻辑完全一样
 //           提交如下代码，可以通过所有测试用例
 // ============================================================
 //
-// 注意：原 Java 文件 Code05_TransportPlan3.java 的正文本身就是一段
 // 「被整段注释掉的 C++ 代码」（原作者直接贴的 C++ 版本）。
 // 为了不丢失原作者留下的内容，下面先原样保留那段注释，
 // 再把它转成 struct Code05_TransportPlan3 的形式，使其能独立编译。
@@ -184,7 +181,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code05_TransportPlan3 {
 
     inline static int MAXN = 300001;

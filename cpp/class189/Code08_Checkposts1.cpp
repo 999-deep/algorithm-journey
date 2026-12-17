@@ -6,7 +6,6 @@
 //   （方案数对 1000000007 取余）。
 // 题目链接：https://www.luogu.com.cn/problem/CF427C
 //          https://codeforces.com/problemset/problem/427/C
-// 原文件  ：src/class189/Code08_Checkposts1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code08_Checkposts1.cpp -o Code08_Checkposts1
 // 说明    ：ACM 模式，提交时把类名改成 Main。
 // ============================================================

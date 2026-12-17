@@ -3,7 +3,6 @@
 // 题目：让字符串成为回文串的最少插入次数（LeetCode 1312）
 //   每次可以在任意位置插入任意字符，求让 s 变成回文串的最少操作次数。
 // 题目链接：https://leetcode.cn/problems/minimum-insertion-steps-to-make-a-string-palindrome/
-// 原文件  ：src/class076/Code01_MinimumInsertionToPalindrome.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_MinimumInsertionToPalindrome.cpp -o Code01
 // 说明    ：LeetCode 模式，提交时把 struct 名改成 Solution。
 //           四版：暴力递归 -> 记忆化搜索 -> 严格位置依赖 -> 空间压缩
@@ -17,7 +16,6 @@ using namespace std;
 // 请你返回让s成为回文串的最少操作次数
 // 测试链接 : https://leetcode.cn/problems/minimum-insertion-steps-to-make-a-string-palindrome/
 
-// 保留原 Java 类名（提交 LeetCode 时改名 Solution）
 struct Code01_MinimumInsertionToPalindrome {
 
     // 暴力尝试
@@ -105,7 +103,6 @@ struct Code01_MinimumInsertionToPalindrome {
         }
         vector<int> dp(n, 0);
         dp[n - 1] = s[n - 2] == s[n - 1] ? 0 : 1;
-        // 原 Java 在 for 的初始化表达式里声明 leftDown/backUp，C++ 提到循环外，语义相同
         int leftDown, backUp;
         for (int l = n - 3; l >= 0; l--) {
             leftDown = dp[l + 1];
@@ -125,7 +122,6 @@ struct Code01_MinimumInsertionToPalindrome {
 };
 
 #ifndef NO_MAIN
-// 原 java 是 LeetCode 接口，没有 main；这里给一个本地自测用的读入
 // 输入：一行字符串 s
 int main() {
     string s;

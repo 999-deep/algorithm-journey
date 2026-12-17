@@ -6,13 +6,11 @@
 //   多组输入，n == 0 结束。
 // 题目链接：https://www.luogu.com.cn/problem/SP7897
 // 题目链接：https://www.spoj.com/problems/SKYLINE
-// 原文件  ：src/class147/Code07_Skyline.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code07_Skyline.cpp -o Code07
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code07_Skyline {
 
     static const int MOD = 1000000;

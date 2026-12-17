@@ -5,9 +5,7 @@
 //   两点属同一联盟 <=> 存在经过两点的环 <=> 同属一个边双连通分量。
 //   每加一条边 (x,y)：不同联盟输出 No，同联盟输出该联盟的节点数。
 // 题目链接：https://www.luogu.com.cn/problem/P10657
-// 原文件  ：src/class202/Code05_Alliance1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_Alliance1.cpp -o Code05
-// 说明    ：ACM 模式，提交时把类名改成 Main。本文件由 java 版逐行转写。
 //            边双缩点：LCT 只存森林，并查集把整个边双压成一个代表点。
 // ============================================================
 #include <bits/stdc++.h>

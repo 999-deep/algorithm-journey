@@ -4,9 +4,7 @@
 //   可以选择数组的任何子序列并求和，求第 k 大的子序列和（允许重复），
 //   空子序列的和视作 0，数组中的值可正、可负、可 0。
 // 题目链接：https://leetcode.cn/problems/find-the-k-sum-of-an-array/description/
-// 原文件  ：src/class073/Code07_FindKthSum.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code07_FindKthSum.cpp -o Code07
-// 说明    ：LeetCode 模式。原 Java 是外部类 Code07_FindKthSum 里再套一个 class Solution，
 //           这里把 kSum 直接做成 Code07_FindKthSum 的静态方法，提交时把类名改成 Solution 即可。
 //
 // 转化逻辑如下 :
@@ -23,7 +21,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code07_FindKthSum {
 
     struct Node {
@@ -78,7 +75,6 @@ struct Code07_FindKthSum {
 };
 
 #ifndef NO_MAIN
-// 原 Java 是 LeetCode 模式，没有 main。这里补一个最小自测入口。
 int main() {
     vector<int> nums = {2, 4, -2};
     cout << Code07_FindKthSum::kSum(nums, 5) << '\n';

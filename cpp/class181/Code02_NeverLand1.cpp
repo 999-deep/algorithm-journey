@@ -7,9 +7,7 @@
 //     Q x k : x 号岛所在连通区里，打印第 k 小的数字来自几号岛，不存在打印 -1
 //   1 <= n、m <= 10^5
 // 题目链接：https://www.luogu.com.cn/problem/P3224
-// 原文件  ：src/class181/Code02_NeverLand1.java（java 版，带 FastReader）
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_NeverLand1.cpp -o Code02_NeverLand1
-// 说明    ：ACM 模式，提交时把类名改成 Main。Java 的 union 是 C++ 关键字，成员函数
 //           改名 Union（作者 C++ 版同样改法），其余逐行一致。
 // ============================================================
 #include <bits/stdc++.h>
@@ -125,7 +123,6 @@ struct Code02_NeverLand1 {
             return (unsigned char) buffer[ptr++];
         }
 
-        // 读一个非空白字符，读不到返回 0（对应 java 的 nextChar）
         char nextChar() {
             int c;
             do {

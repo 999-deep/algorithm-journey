@@ -8,14 +8,11 @@
 //     3 x y : 把 x 的点权改成 y
 //   1 <= n <= 1e5, 1 <= m <= 3e5
 // 题目链接：https://www.luogu.com.cn/problem/P3690
-// 原文件  ：src/class201/Code01_LCT1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_LCT1.cpp -o Code01_LCT1
-// 说明    ：ACM 模式，整份文件直接交；原 java 要求把主类名改成 Main，C++ 无此要求。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名（java 版：数组 + 静态方法）
 struct Code01_LCT1 {
 
     static const int MAXN = 100001;

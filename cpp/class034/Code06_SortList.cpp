@@ -3,16 +3,13 @@
 // 题目：排序链表
 //   把无序单链表排成升序，要求 O(n log n) 时间、O(1) 额外空间、稳定。
 // 题目链接：https://leetcode.cn/problems/sort-list/
-// 原文件  ：src/class034/Code06_SortList.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code06_SortList.cpp -o Code06
 // 说明    ：LeetCode 模式（函数题）。提交时把 struct Code06_SortList
 //           改名 Solution，ListNode 用题面自带的、不要提交。
-//           注意 start / end 在 Java 里是类静态字段，C++ 里用 inline static。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code06_SortList {
 
     // 不要提交这个类

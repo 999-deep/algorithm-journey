@@ -4,7 +4,6 @@
 //   单词列表已按外星字母序排好，求这套字母序；无解返回空串，多解返回任意一个。
 // 题目链接：https://leetcode.cn/problems/alien-dictionary/
 // 测试链接(不需要会员) : https://leetcode.cn/problems/Jf1JuT/
-// 原文件  ：src/class059/Code04_AlienDictionary.java
 // 编译    ：g++ -std=c++17 -O2 -Wall -c Code04_AlienDictionary.cpp
 // 说明    ：LeetCode 模式，没有 main。提交 LeetCode 时把结构体名改成 Solution。
 // ============================================================
@@ -21,7 +20,6 @@ using namespace std;
 // 如果有多个解决方案，则返回其中任意一个
 // words中的单词一定都是小写英文字母组成的
 
-// 保留原 Java 类名
 struct Code04_AlienDictionary {
 
     static string alienOrder(const vector<string>& words) {

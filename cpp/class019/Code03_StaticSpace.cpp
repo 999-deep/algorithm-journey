@@ -3,16 +3,13 @@
 // 题目：子矩阵的最大累加和（ACM 模式，全部使用静态空间并复用）
 //   输入多组：每组先给 n m，再给 n 行 m 列矩阵，输出该矩阵的最大子矩阵和。
 // 题目链接：https://www.nowcoder.com/practice/cb82a97dcd0d48a7b1f4ee917e2c0409?
-// 原文件  ：src/class019/Code03_StaticSpace.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_StaticSpace.cpp -o Code03
 //
 // 说明：任何空间都提前生成好，一律都是静态空间，然后自己去复用，推荐这种方式。
-//       提交时把类名改成 Main 即可（原 java 注释里也这么写）。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code03_StaticSpace {
 
     // 题目给定的行的最大数据量
@@ -35,7 +32,6 @@ struct Code03_StaticSpace {
     // 这两个变量可以把代码运行的边界规定下来
     inline static int n, m;
 
-    // 原 Java main 的输入输出逻辑
     static void solve() {
         // 文件没有结束就继续
         while (cin >> n >> m) {

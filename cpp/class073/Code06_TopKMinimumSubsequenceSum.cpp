@@ -5,13 +5,11 @@
 //   1 <= n <= 10^5，1 <= nums[i] <= 10^6，1 <= k <= 10^5。
 //   注意这个数据量，用 01 背包的解法是不行的，时间复杂度太高了。
 // 题目链接：（课上题目，无外链）对数器验证
-// 原文件  ：src/class073/Code06_TopKMinimumSubsequenceSum.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code06_TopKMinimumSubsequenceSum.cpp -o Code06
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code06_TopKMinimumSubsequenceSum {
 
     // 暴力方法
@@ -69,7 +67,6 @@ struct Code06_TopKMinimumSubsequenceSum {
 
     // 正式方法
     // 用堆来做是最优解，时间复杂度O(n * log n) + O(k * log k)
-    // 注：原 Java 用 int 存累加和，n 到 10^5、nums[i] 到 10^6 时和会超过 int，
     //     这里改成 long long（答案与堆里的键都用 long long），算法逻辑不变。
     static vector<long long> topKSum3(vector<int>& nums, int k) {
         sort(nums.begin(), nums.end());
@@ -129,7 +126,6 @@ struct Code06_TopKMinimumSubsequenceSum {
 
 #ifndef NO_MAIN
 // 为了测试
-// 对数器（原 Java 的 main）
 int main() {
     int n = 15;
     int v = 40;

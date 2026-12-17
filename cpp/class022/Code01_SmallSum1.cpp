@@ -5,15 +5,12 @@
 //   例：s = [1, 3, 5, 2, 4, 6]
 //       i=0: 0, i=1: 1, i=2: 4, i=3: 1, i=4: 6, i=5: 15  ->  小和 = 27
 // 题目链接：https://www.nowcoder.com/practice/edfe05a1d45c4ea89101d936cac32469
-// 原文件  ：src/class022/Code01_SmallSum1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_SmallSum1.cpp -o Code01_SmallSum1
-// 说明    ：ACM 模式，原 java 用 StreamTokenizer 读到 EOF，每次读 n 再读 n 个数；
 //           这里等价地用 cin >> n 循环。提交牛客时把类名改成 "Main"。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code01_SmallSum1 {
 
     static const int MAXN = 100001;
@@ -38,7 +35,6 @@ struct Code01_SmallSum1 {
     // arr[l...m] arr[m+1...r]
     static long long merge(int l, int m, int r) {
         // 统计部分
-        // 和 java 完全同构：i 从 l 出发只往右走，sum 跨 j 保留，
         // 因为右侧有序 => arr[j] 递增 => 「左侧 <= arr[j] 的元素」只增不减。
         // 唯一改动：sum 由 int 升为 long long（原版依赖元素值不大的隐含条件，
         // 大值下 int 会溢出，升级后小数据结果与原版完全一致）。

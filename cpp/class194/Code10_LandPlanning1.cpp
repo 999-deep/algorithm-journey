@@ -6,11 +6,9 @@
 //     剩下的状态为 1 的点仍然全连通，这样的「无所谓点」有几个，输出个数。
 //   2 <= n <= 1e5，1 <= m、q <= 2e5
 // 题目链接：https://www.luogu.com.cn/problem/P10517
-// 原文件  ：src/class194/Code10_LandPlanning1.java（java 版，递归/迭代两套都有）
 // 编译    ：g++ -std=c++17 -O2 -Wall Code10_LandPlanning1.cpp -o Code10_LandPlanning1
 // 说明    ：圆方树 + 倍增 lca + set 维护「虚树周长」。每翻转一个点，用它的前驱、
 //           后继增量更新周长，答案 = n - (周长/2 + extra)。
-//           java 用的是 TreeSet.lower/higher，C++ 里对应 lower_bound/upper_bound。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
@@ -49,7 +47,6 @@ struct Code10_LandPlanning1 {
     inline static int seg[MAXN << 1];
     inline static int cnti;
 
-    // java 是 TreeSet，这里用 std::set
     inline static set<int> st;
     inline static int sumDist;
 
@@ -226,7 +223,6 @@ struct Code10_LandPlanning1 {
         return dist[x] + dist[y] - 2 * dist[getLca(x, y)];
     }
 
-    // 对应 java 的 TreeSet.lower(id)：set 里小于 id 的最大元素，没有就绕回最后一个
     static int lowerKey(int id) {
         auto it = st.lower_bound(id);
         if (it == st.begin()) {
@@ -236,7 +232,6 @@ struct Code10_LandPlanning1 {
         return *it;
     }
 
-    // 对应 java 的 TreeSet.higher(id)：set 里大于 id 的最小元素，没有就绕回第一个
     static int higherKey(int id) {
         auto it = st.upper_bound(id);
         if (it == st.end()) {

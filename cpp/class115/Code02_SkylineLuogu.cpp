@@ -3,21 +3,17 @@
 // 题目：天际线问题(洛谷测试)
 //   读入若干行 left height right，输出轮廓的 "x h" 序列。
 // 题目链接：https://www.luogu.com.cn/problem/P1904
-// 原文件  ：src/class115/Code02_SkylineLuogu.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_SkylineLuogu.cpp -o Code04
 // 说明    ：ACM 模式，提交时把结构体名改成 Main 即可。
-//           原 java 注释：这是输入输出处理效率很高的写法。
 //           堆结构由自己实现。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code02_SkylineLuogu {
 
 	static const int MAXN = 20001;
 
-	// 原 Java 是 int[MAXN][3]；C++ 用 std::array 才能整体排序（原生二维数组不可赋值）
 	inline static array<int, 3> arr[MAXN];
 
 	inline static int xsort[MAXN];

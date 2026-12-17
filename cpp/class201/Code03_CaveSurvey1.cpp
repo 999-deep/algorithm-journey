@@ -7,14 +7,12 @@
 //     Query x y   : 询问 x 和 y 是否连通，打印 Yes / No
 //   1 <= n <= 1e4, 1 <= m <= 2e5
 // 题目链接：https://www.luogu.com.cn/problem/P2147
-// 原文件  ：src/class201/Code03_CaveSurvey1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_CaveSurvey1.cpp -o Code03_CaveSurvey1
 // 说明    ：只有连通性，没有路径信息，所以 up 是空的，是最干净的「动态图连通性」LCT。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code03_CaveSurvey1 {
 
     static const int MAXN = 10001;

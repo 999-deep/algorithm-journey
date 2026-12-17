@@ -3,7 +3,6 @@
 // 题目：买卖股票的最佳时机
 //   只能选一天买入、之后的另一天卖出，求最大利润；不能盈利返回 0。
 // 题目链接：https://leetcode.cn/problems/best-time-to-buy-and-sell-stock/
-// 原文件  ：src/class082/Code01_Stock1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_Stock1.cpp -o Code01
 // 说明    ：LeetCode 模式，提交时把 struct 名改成 Solution。
 // ============================================================
@@ -18,7 +17,6 @@ using namespace std;
 // 如果你不能获取任何利润，返回 0
 // 测试链接 : https://leetcode.cn/problems/best-time-to-buy-and-sell-stock/
 
-// 保留原 Java 类名
 struct Code01_Stock1 {
 
     static int maxProfit(vector<int>& prices) {

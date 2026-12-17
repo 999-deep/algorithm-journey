@@ -1,5 +1,4 @@
-﻿// 线段树分治模版题，C++17 移植自 Java 版
-// 一共有n个节点，一共有m条操作，每条操作是如下三种类型中的一种
+﻿// 一共有n个节点，一共有m条操作，每条操作是如下三种类型中的一种
 // 操作 0 x y : 点x和点y之间一定没有边，现在增加一条边
 // 操作 1 x y : 点x和点y之间一定存在边，现在删除这条边
 // 操作 2 x y : 查询点x和点y是否联通
@@ -8,10 +7,8 @@
 // 不强制在线，可以离线处理
 // 测试链接 : https://loj.ac/p/121
 //
-// 与 Java 版唯一的差别是命名，逻辑逐行对应：
 //   union 是 C++ 关键字 -> 方法名改成 Union
 //   next  与 std::next 撞名 -> 数组名改成 nxt
-// 另外把 Java 的 FastIO 换成同样思路的 fread/fwrite 手写缓冲。
 
 #include <cstdio>
 #include <algorithm>
@@ -149,7 +146,6 @@ void prepare() {
     }
 }
 
-// 读写工具类，思路同 Java 版的 FastIO：自己开缓冲，逐字节读写
 struct FastIO {
     static const int BUFSZ = 1 << 16;
     FILE* in;

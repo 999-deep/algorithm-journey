@@ -189,7 +189,6 @@ std::string brute02(int n, std::vector<std::array<int, 3>> es, const std::vector
     };
     int limit = 0;
     std::string out;
-    // 与 Java 一致：操作 3 只是挂起，直到下一次操作 1 才真正生效
     std::vector<int> pendE, pendV;
     for (auto &op : ops) {
         if (op[0] == 1) {
@@ -577,7 +576,6 @@ std::string brute07(int n, const std::vector<int> &val, const std::vector<std::a
                 }
             }
         }
-        // 与 Java 一致：查不到时 kthMax 返回 0，lastAns 记 0（不是 -1），只把 -1 打给用户
         int ans = 0;
         if ((int)got.size() >= k) {
             std::sort(got.rbegin(), got.rend());

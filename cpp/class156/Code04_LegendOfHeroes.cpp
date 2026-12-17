@@ -4,9 +4,7 @@
 //   30000 艘战舰，初始各自一队；M l r 把 l 所在队伍整列接到 r 所在队伍末尾；
 //   C l r 若不同队打印 -1，否则打印两者中间隔着几艘战舰。1 <= t <= 5 * 10^5。
 // 题目链接：https://www.luogu.com.cn/problem/P1196
-// 原文件  ：src/class156/Code04_LegendOfHeroes.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_LegendOfHeroes.cpp -o Code04
-// 提交时把结构体名改成 Main（原 java 注释也是这么写的）
 // ============================================================
 #include <iostream>
 #include <vector>
@@ -29,7 +27,6 @@
 // C++ 移植说明：
 // 1) 类改 struct，类名 / 方法名 / 变量名 / 中文注释原样保留；
 // 2) union 是 C++ 关键字，原方法 union(l, r) 改名 unite(l, r)；
-// 3) 原 Kattio 读写工具类是 Java 的 IO 封装，C++ 里用 cin >> string / int 直接替代
 //    （关掉同步后同样快，语义一致：next() 读到空白为止）；
 // 4) 原注释里的「递归会爆栈，所以用迭代来找代表节点」正是本文件的关键，find 保持迭代写法。
 struct Code04_LegendOfHeroes {
@@ -97,7 +94,6 @@ struct Code04_LegendOfHeroes {
 		return std::abs(dist[l] - dist[r]) - 1;
 	}
 
-	// 对应原 Java 的 main：t 行操作，M/C 加两个编号
 	void solve() {
 		init();
 		int t;

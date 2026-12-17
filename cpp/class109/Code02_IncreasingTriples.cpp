@@ -4,7 +4,6 @@
 //   给定数组 arr，若 i < j < k 且 arr[i] < arr[j] < arr[k]，则 (i,j,k) 是升序三元组，
 //   返回数量。洛谷 P1637，n <= 30000。
 // 题目链接：https://www.luogu.com.cn/problem/P1637
-// 原文件  ：src/class109/Code02_IncreasingTriples.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_IncreasingTriples.cpp -o Code02
 // ============================================================
 #include <bits/stdc++.h>
@@ -25,7 +24,6 @@ public:
 
 	inline static int arr[MAXN];
 
-	// 原 Java 里这个数组叫 sort，与 std::sort 同名会冲突，
 	// 这里改为 sortArr，只改名字，语义完全一致。
 	inline static int sortArr[MAXN];
 
@@ -72,7 +70,6 @@ public:
 		for (int i = 1; i <= n; i++) {
 			arr[i] = rank(arr[i]);
 		}
-		// Java 的静态数组在一次运行里只用一次，C++ 的 tests 会反复调用 compute，
 		// 这里显式清零，保证多组数据互不影响。
 		fill(tree1, tree1 + m + 1, 0);
 		fill(tree2, tree2 + m + 1, 0);

@@ -247,7 +247,6 @@ int main() {
             check(got == c.want, "calc 样例 " + c.s + " got=" + to_string(got));
         }
         // 一元负号：原算法只支持「段首」负号（靠先压一个 0 处理），
-        // 像 "3*-2" 这种中缀里再出一元负号不在题目约定内，原 java 也算不对，
         // 所以这里只测段首负号。
         check(Code01_BasicCalculatorIII::calculate("-1+2") == 1, "calc -1+2");
         check(Code01_BasicCalculatorIII::calculate("-(2+3)") == -5, "calc -(2+3)");

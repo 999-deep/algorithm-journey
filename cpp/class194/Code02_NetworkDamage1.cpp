@@ -5,7 +5,6 @@
 //   是输出 yes，断连输出 no。
 //   1 <= n <= 2e4，1 <= m <= 1e5，1 <= q <= 1e5
 // 题目链接：https://www.luogu.com.cn/problem/P3854
-// 原文件  ：src/class194/Code02_NetworkDamage1.java（java 版，含迭代写法）
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_NetworkDamage1.cpp -o Code02_NetworkDamage1
 // 说明    ：建圆方树后，删点 z 就是删掉圆方树上的圆点 z。
 //           判据：dist(x,y) == dist(x,z) + dist(y,z) 说明 z 在 x-y 的树上路径上。

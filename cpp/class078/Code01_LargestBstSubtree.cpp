@@ -4,7 +4,6 @@
 //   给定一棵二叉树，找到节点数最多的二叉搜索子树，返回该子树的节点数。
 //   注意：子树必须包含其所有后代。
 // 题目链接：https://leetcode.cn/problems/largest-bst-subtree/
-// 原文件  ：src/class078/Code01_LargestBstSubtree.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_LargestBstSubtree.cpp -o Code01
 // 说明    ：LeetCode 模式，提交时把 struct 名改成 Solution（本题是会员题）。
 // ============================================================
@@ -20,7 +19,6 @@ using namespace std;
 // 注意：子树必须包含其所有后代
 // 测试链接 : https://leetcode.cn/problems/largest-bst-subtree/
 
-// 保留原 Java 类名
 struct Code01_LargestBstSubtree {
 
     // 不要提交这个类

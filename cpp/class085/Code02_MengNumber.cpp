@@ -5,7 +5,6 @@
 //   比如 101、110、111、1234321、45568
 //   求 [l,r] 范围上，有多少个萌数，答案对 1000000007 取模
 // 题目链接：https://www.luogu.com.cn/problem/P3413
-// 原文件  ：src/class085/Code02_MengNumber.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_MengNumber.cpp -o Code02
 // ============================================================
 #include <bits/stdc++.h>

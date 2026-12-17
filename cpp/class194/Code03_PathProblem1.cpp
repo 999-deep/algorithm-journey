@@ -6,7 +6,6 @@
 //   1 <= n、m <= 2e5
 // 题目链接：https://www.luogu.com.cn/problem/AT_abc318_g
 //           https://atcoder.jp/contests/abc318/tasks/abc318_g
-// 原文件  ：src/class194/Code03_PathProblem1.java（java 版）
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_PathProblem1.cpp -o Code03_PathProblem1
 // 说明    ：建圆方树后只需要父指针，用 check() 把 a 到 c 的树上路径往上爬，
 //           看是否踩到 b 的邻居。踩到就说明 b 能插进这条路里。

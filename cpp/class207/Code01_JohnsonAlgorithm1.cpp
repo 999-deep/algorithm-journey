@@ -4,14 +4,12 @@
 //   有向图，可能有负边、重边、自环；有负环输出 -1；
 //   无负环时对每个源点 i 输出 sum{ dist(i, j) * j }，不可达记 1e9，自己到自己记 0。
 // 题目链接：https://www.luogu.com.cn/problem/P5905
-// 原文件  ：src/class207/Code01_JohnsonAlgorithm1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_JohnsonAlgorithm1.cpp -o Code01_1
 // 说明    ：ACM 模式，提交时把类名改成 Main。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code01_JohnsonAlgorithm1 {
 
     static const int MAXN = 10001;
@@ -30,7 +28,6 @@ struct Code01_JohnsonAlgorithm1 {
     inline static int h[MAXN];
     inline static int update[MAXN];
     inline static bool enter[MAXN];
-    // 手写队列。原 Java 写死 que[5000001]，但单点入队次数上限 n+1，
     // 总入队上限 (n+1)^2，n=3000 时约 9.0e6 已越过 5e6，随机重负环会越界，
     // 所以这里按 n 动态扩容，下标写法 que[++qr] 保持不变。
     inline static vector<int> que;

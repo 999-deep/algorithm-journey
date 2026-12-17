@@ -3,7 +3,6 @@
 // 题目：售货员的难题 - TSP问题（洛谷 P1171）· 省空间版本
 //   和 Code04_TSP1 同一道题：把起始村从状态里摘出去，状态数降一个 2 的因子。
 // 题目链接：https://www.luogu.com.cn/problem/P1171
-// 原文件  ：src/class080/Code04_TSP2.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_TSP2.cpp -o Code04b
 // 说明    ：ACM 模式，提交时把 struct 名改成 Main 即可。
 //           与 Code04_TSP1 是同一题的两个版本，TSP2 是最终能过大数据的写法。
@@ -25,7 +24,6 @@ using namespace std;
 // 提交以下的code，提交时请把类名改成"Main"，可以直接通过
 
 // 卡空间是吧？绕一下！
-// 保留原 Java 类名
 struct Code04_TSP2 {
 
     static const int MAXN = 19;
@@ -51,7 +49,6 @@ struct Code04_TSP2 {
     }
 
     // --------------------------------------------------------
-    // 快读：替代 Java 的 BufferedReader + StreamTokenizer
     // --------------------------------------------------------
     inline static char buf[1 << 16];
     inline static int blen = 0, bpos = 0;

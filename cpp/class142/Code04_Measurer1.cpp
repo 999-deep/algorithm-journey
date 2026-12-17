@@ -5,14 +5,12 @@
 //   求「仍然有人穿女装」的最大 ans（保留 4 位小数），不改也无人穿女装输出 -1。
 //   1 <= n, m1, m2 <= 1000，1 <= k <= 10，1 <= w <= 10^9
 // 题目链接：https://www.luogu.com.cn/problem/P4926
-// 原文件  ：src/class142/Code04_Measurer1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_Measurer1.cpp -o Code04
 // 提交时把结构体名改成 Main
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 原 java 注释逐条保留：
 // 倍杀测量者
 // 如果 A的分数 >= B的分数 * k，k是正实数，就称 A k倍杀 B，或称 B被A k倍杀了
 // 一场比赛中，一共有n个选手，有m1条誓言记录，有m2条选手得分记录，得分只可能是正实数
@@ -28,7 +26,6 @@ using namespace std;
 // 测试链接 : https://www.luogu.com.cn/problem/P4926
 // 提交以下的code，提交时请把类名改成"Main"，可以通过所有测试用例
 
-// 保留原 Java 类名
 struct Code04_Measurer1 {
 
     static const int MAXN = 1002;
@@ -180,7 +177,6 @@ int main() {
     if (ans == 0) {
         cout << "-1\n";
     } else {
-        // 原 java 用 println(ans) 输出 Double.toString 的最短表示；
         // 题面要求保留 4 位小数（本题为 SPJ），这里显式按 4 位输出。
         cout << fixed << setprecision(4) << ans << "\n";
     }

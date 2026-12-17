@@ -7,12 +7,9 @@
 // 2 <= n <= 5 * 10^4
 // 0 <= arr[i] <= 10^9
 // 测试链接 : https://www.luogu.com.cn/problem/P4098
-// 如下实现是C++的版本，C++版本和java版本逻辑完全一样
 // 提交如下代码，可以通过所有测试用例
 //
 // C++ 移植说明：
-// 1）原 Java 里这段 C++ 是被注释掉的，这里放开、补上 #include，逻辑一字未改
-// 2）用 vector<pair<int,int>> + std::sort 替代 Java 的 int[n][2] + Arrays.sort
 
 #include <iostream>
 #include <vector>

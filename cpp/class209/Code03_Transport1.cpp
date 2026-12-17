@@ -1,12 +1,10 @@
 ﻿// ============================================================
 // 第 209 集【挺难】费用流算法和模版题目
-// Code03_Transport1 · 费用流应用：运输问题（Java 直译）
 // 题目：洛谷 P4015 运输问题
 //   有 a 个仓库（给定库存量）、b 个商店（给定需求量），库存总和 = 需求总和；
 //   c[i][j] 是仓库 i 向商店 j 运 1 单位货的费用。
 //   求把货全部运完、恰好满足每个商店需求时的最小运输费用和最大运输费用。
 // 题目链接：https://www.luogu.com.cn/problem/P4015
-// 原文件  ：src/class209/Code03_Transport1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_Transport1.cpp -o Code03_Transport1
 // 说明    ：建图 = 超级源点 S → 仓库（容量=库存,费用0）、仓库 → 商店（容量 INF,
 //           费用 c[i][j]）、商店 → 超级汇点 T（容量=需求,费用0）。
@@ -15,7 +13,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code03_Transport1 {
 
     static constexpr int MAXN = 301;

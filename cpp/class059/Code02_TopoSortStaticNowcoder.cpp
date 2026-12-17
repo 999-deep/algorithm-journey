@@ -3,7 +3,6 @@
 // 题目：拓扑排序模版（牛客，链式前向星建图 / 静态方式）
 //   多组数据，每组给 n 个点（1..n）、m 条有向边，输出任意一种拓扑序；有环输出 -1。
 // 题目链接：https://www.nowcoder.com/practice/88f7e156ca7d43a1a535f619cd3f495c
-// 原文件  ：src/class059/Code02_TopoSortStaticNowcoder.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_TopoSortStaticNowcoder.cpp -o Code02
 // 说明    ：ACM 模式，提交时把类名改成 Main。
 // ============================================================
@@ -16,7 +15,6 @@ using namespace std;
 // 这是输入输出处理效率很高的写法
 // 提交以下所有代码，把主类名改成Main，可以直接通过
 
-// 保留原 Java 类名
 struct Code02_TopoSortStaticNowcoder {
 
     static const int MAXN = 200001;

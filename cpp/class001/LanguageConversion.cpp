@@ -4,20 +4,16 @@
 //   给一个整数数组 nums，把它升序排好返回。
 //   本题只为说明「语言转换不难」，三种排序后续课程都会细讲。
 // 题目链接：https://leetcode.cn/problems/sort-an-array/
-// 原文件  ：src/class001/LanguageConversion.java
 // 编译    ：g++ -std=c++17 -O2 -Wall LanguageConversion.cpp -o LanguageConversion
 // 提交    ：LeetCode 提交时把 struct LanguageConversion 改名成 Solution
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 原 Java 是 class LanguageConversion 里再嵌套一个 class Solution，
 // C++ 这边把方法直接放进 LanguageConversion，保持「原名类 + 提交时改名 Solution」的约定，
 // 避免同一个文件里同时出现 Solution 和原名类（会和 tests.cpp 里别的题冲突）。
-// 原 Java 的类名、方法名、变量名、注释、三份实现全部保留。
 struct LanguageConversion {
 
-    // 方法名 / 语义与 Java 版一致：排序入口，返回排好序的数组（这里原地修改并返回引用）
     static vector<int>& sortArray(vector<int>& nums) {
         if (nums.size() > 1) {
             mergeSort(nums);
@@ -75,7 +71,6 @@ struct LanguageConversion {
         }
         // 随机这一下，常数时间比较大
         // 但只有这一下随机，才能在概率上把快速排序的时间复杂度收敛到O(n * logn)
-        // 移植说明：Java 是 (int)(Math.random() * (r - l + 1))；
         // Windows 上 RAND_MAX 只有 32767，直接 rand() % len 在 len > 32768 时取不到后半段，
         // 所以这里把两次 rand() 拼成 30 位再取模，保持「均匀随机选 pivot」的语义。
         int x = arr[l + (int)((((long long)rand() << 15) | rand()) % (r - l + 1))];

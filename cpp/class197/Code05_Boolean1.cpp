@@ -6,19 +6,16 @@
 //    区间 [a,b] 合法 = 区间内所有限制同时成立有解（2-SAT 不矛盾）。
 //    q 次询问 [l,r]：把限制区间最少分成几段连续区间、每段都合法；做不到输出 -1。
 // 题目链接：https://www.luogu.com.cn/problem/P7843
-// 原文件  ：src/class197/Code05_Boolean1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_Boolean1.cpp -o Code05
 // 说明    ：ACM 模式，提交时把结构体名改成 Main。
 //          「带撤销的并查集 + 整体二分」求 first[i]：
 //            first[i] = 从 i 开始往右加限制、第一次矛盾的位置；
 //          再对 first 建倍增表 st[i][p]（2^p 段能跳多远），
 //          询问就每次跳最大的合法 2^p 段，答案 = 跳的次数 + 1。
-//          java 的方法名 union 在 C++ 是关键字，改名为 Union（作者 C++ 版也是这么改的）。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code05_Boolean1 {
 
     static const int MAXN = 200001;
@@ -53,7 +50,6 @@ struct Code05_Boolean1 {
         return i;
     }
 
-    // 与 java 的 union 同名方法（C++ 里 union 是关键字，只能改名）
     static void Union(int x, int y) {
         int fx = find(x);
         int fy = find(y);

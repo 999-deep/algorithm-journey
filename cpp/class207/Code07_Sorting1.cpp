@@ -6,7 +6,6 @@
 //   首次出现矛盾          -> Inconsistency found after k relations.
 //   全部加完仍不确定       -> Sorted sequence cannot be determined.
 // 题目链接：https://www.luogu.com.cn/problem/P1347
-// 原文件  ：src/class207/Code07_Sorting1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code07_Sorting1.cpp -o Code07_1
 // 说明    ：ACM 模式，提交时把类名改成 Main。
 //   名字叫 Sorting，其实解法是「位运算传递闭包 + 二分答案」：
@@ -15,7 +14,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code07_Sorting1 {
 
     static const int MAXN = 27;

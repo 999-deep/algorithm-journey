@@ -1,5 +1,4 @@
-﻿// 旅游，java版 的 C++17 移植
-// 一共有n个城市，给定n-1条边，城市连成一棵树，每个城市给定初始的宝石价格
+﻿// 一共有n个城市，给定n-1条边，城市连成一棵树，每个城市给定初始的宝石价格
 // 一共有m条操作，操作类型如下
 // 操作 x y v : 城市x到城市y的最短路途中，你可以选择一城买入宝石
 //              继续行进的过程中，再选一城卖出宝石，以此获得利润
@@ -11,7 +10,6 @@
 //
 // 移植说明：
 // 1. max / min 改名为 maxv / minv，避开 std::max / std::min。
-// 2. java 的 int[] ans 四元组在 C++ 里就是 int ans[4]，按指针传，逻辑照抄：
 //    ans[0]=max、ans[1]=min、ans[2]=lprofit、ans[3]=rprofit。
 // 3. main 调迭代版 dfs3 / dfs4；递归版 dfs1 / dfs2 保留作对照。
 // 4. 题目保证价格始终在 [0, 1e9]，所以 max-min 与加法都不会溢出 int。
@@ -53,7 +51,6 @@ void addEdge(int u, int v) {
 	head[u] = cntg;
 }
 
-// 递归版，C++可以通过，java会爆栈
 void dfs1(int u, int f) {
 	fa[u] = f;
 	dep[u] = dep[f] + 1;
@@ -75,7 +72,6 @@ void dfs1(int u, int f) {
 	}
 }
 
-// 递归版，C++可以通过，java会爆栈
 void dfs2(int u, int t) {
 	top[u] = t;
 	dfn[u] = ++cntd;

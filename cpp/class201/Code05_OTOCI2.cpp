@@ -2,11 +2,8 @@
 // 第 201 集【挺难】Link-Cut Tree（动态树）  ·  Code05_OTOCI2
 // 题目：群岛 · 洛谷 P4312 [COCI2009] OTOCI
 //   和 Code05_OTOCI1 同一道题、同一套逻辑：
-//   OTOCI1 是 java 版（类 + 静态数组），OTOCI2 是作者给的 C++ 版（全局数组 + 自由函数）。
-//   原 java 文件里这段 C++ 整段被 // 注掉了，这里恢复成能直接编译的 cpp；
 //   cut 在本题没有调用点，用 [[maybe_unused]] 标掉，保证 -Wall 下 0 warning。
 // 题目链接：https://www.luogu.com.cn/problem/P4312
-// 原文件  ：src/class201/Code05_OTOCI2.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_OTOCI2.cpp -o Code05_OTOCI2
 // ============================================================
 #include <bits/stdc++.h>

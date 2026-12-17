@@ -4,7 +4,6 @@
 //   n 份兼职，第 i 份从 startTime[i] 开始、endTime[i] 结束、报酬 profit[i]，
 //   时间重叠的两份不能同时做（在 X 结束可立刻接 X 开始的那份），求最大报酬。
 // 题目链接：https://leetcode.cn/problems/maximum-profit-in-job-scheduling/
-// 原文件  ：src/class083/Code01_MaximumProfitInJobScheduling.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_MaximumProfitInJobScheduling.cpp -o Code01
 // 说明    ：LeetCode 模式，提交时把 struct 名改成 Solution。
 // ============================================================
@@ -19,12 +18,10 @@ using namespace std;
 // 如果你选择的工作在时间X结束，那么你可以立刻进行在时间X开始的下一份工作
 // 测试链接 : https://leetcode.cn/problems/maximum-profit-in-job-scheduling/
 
-// 保留原 Java 类名
 struct Code01_MaximumProfitInJobScheduling {
 
     static const int MAXN = 50001;
 
-    // 原 java 是 int jobs[MAXN][3]，直接 sort 一个 int[N][3] 在 C++ 里不行：
     // 内建数组不可赋值（sort 需要移动元素），这里换成 array<int,3>，用法 jobs[i][j] 完全不变。
     inline static array<int, 3> jobs[MAXN];
 

@@ -6,14 +6,11 @@
 //   第二行输出被选数字中位数的最大值（int，上中位数）。
 //   2 <= n <= 10^5，1 <= arr[i] <= 10^9
 // 题目链接：https://atcoder.jp/contests/abc236/tasks/abc236_e
-// 原文件  ：src/class128/Code05_MaximizeMedian2.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_MaximizeMedian2.cpp -o Code05_MaximizeMedian2
-// 说明    ：ACM 模式；原 java 注释——提交时请把类名改成 "Main"
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code05_MaximizeMedian2 {
 
     static const int MAXN = 100005;
@@ -38,7 +35,6 @@ struct Code05_MaximizeMedian2 {
     // 最后得到的结果 >= 0，说明最大平均值至少是m，去右侧二分
     // 否则去左侧二分
     static double average() {
-        // 原 java 用 Double.MIN_VALUE（最小正数）当 r 的初值，靠 min/max 兜住；
         // C++ 这里直接用 ±DBL_MAX，语义更清楚。
         double l = DBL_MAX, r = -DBL_MAX, m;
         for (int i = 1; i <= n; i++) {

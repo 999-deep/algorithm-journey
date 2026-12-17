@@ -10,14 +10,12 @@
 //   请求出在这片地带中 力场强度 最强处的 力场强度
 //   注意：力场范围的边缘同样被力场覆盖。
 // 题目链接：https://leetcode.cn/problems/xepqZ5/
-// 原文件  ：src/class048/Code05_StrongestForceField.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_StrongestForceField.cpp -o Code05
 // 说明    ：LeetCode 模式，提交时把类名改成 Solution。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code05_StrongestForceField {
 
     // 时间复杂度O(n^2)，额外空间复杂度O(n^2)，n是力场的个数

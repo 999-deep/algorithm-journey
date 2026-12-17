@@ -1,11 +1,9 @@
 ﻿// ============================================================
 // 第 194 集【挺难】圆方树（点双 + LCA / 树剖）  ·  Code08_Tourists2
-// 题目：游客 · CF487E（同一题的 C++ 版，原 java 里整段注释的版本）
 //   单点改报价 + 路径（不重复点）最低报价查询。
 //   1 <= n、m、q <= 1e5
 // 题目链接：https://www.luogu.com.cn/problem/CF487E
 //           https://codeforces.com/problemset/problem/487/E
-// 原文件  ：src/class194/Code08_Tourists2.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code08_Tourists2.cpp -o Code08_Tourists2
 // 说明    ：作者提供的 C++ 提交版，只有递归写法；方点用 unordered_map<int,map<int,int>> 计数。
 // ============================================================

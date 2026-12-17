@@ -1,5 +1,4 @@
-﻿// 最大异或和，java版
-// 非负序列arr的初始长度为n，一共有m条操作，每条操作是如下两种类型中的一种
+﻿// 非负序列arr的初始长度为n，一共有m条操作，每条操作是如下两种类型中的一种
 // A x     : arr的末尾增加数字x，arr的长度n也增加1
 // Q l r x : l~r这些位置中，选一个位置p，现在希望
 //           arr[p] ^ arr[p+1] ^ .. ^ arr[n] ^ x 这个值最大
@@ -9,8 +8,6 @@
 // 因为练的就是可持久化前缀树，所以就用在线算法，不要使用离线算法
 // 测试链接 : https://www.luogu.com.cn/problem/P4735
 // 提交以下的code，提交时请把类名改成"Main"
-// java实现的逻辑一定是正确的，但是有一些测试用例通过不了
-// 因为这道题根据C++的运行时间，制定通过标准，根本没考虑java的用户
 // 想通过用C++实现，本节课Code01_MaxXor2文件就是C++的实现
 // 两个版本的逻辑完全一样，C++版本可以通过所有测试
 //
@@ -18,8 +15,6 @@
 // 1）MAXT 从 MAXN * 22 放大到 MAXN * 28。这是原版的一处真 bug：
 //    insert 每次实际新建 1 + (BIT + 1) = 27 个节点，而 insert 的次数最多是
 //    1（空版本）+ n + m = 600001 次，共需 16200027 个节点，
-//    原版的 22 倍只有 13200022 个，压满数据的用例会越界。Java 版同样会抛数组越界。
-// 2）Java 的 FastReader（fread 手写读入）照原样保留，输出换成 printf。
 
 #include <cstdio>
 
@@ -40,7 +35,6 @@ int pass[MAXT];
 
 int cnt = 0;
 
-// 读写工具类，对应 java 的 FastReader
 struct FastReader {
 	static const int BUFFER_SIZE = 1 << 16;
 	unsigned char buffer[BUFFER_SIZE];

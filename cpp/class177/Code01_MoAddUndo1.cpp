@@ -6,10 +6,8 @@
 //   1 <= n、m <= 10^5，1 <= arr[i] <= 10^9
 // 题目链接：https://www.luogu.com.cn/problem/AT_joisc2014_c
 //           https://atcoder.jp/contests/joisc2014/tasks/joisc2014_c
-// 原文件  ：src/class177/Code01_MoAddUndo1.java（java 版，带 FastReader）
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_MoAddUndo1.cpp -o Code01_MoAddUndo1
 // 说明    ：ACM 模式，提交时把类名改成 Main。
-//           Java 的 int[][] query 在 C++ 里不能直接 sort（int[3] 不可赋值），
 //           按作者 C++ 版改成 struct Query { l, r, id }，其余逻辑逐行一致。
 // ============================================================
 #include <bits/stdc++.h>
@@ -25,7 +23,6 @@ using namespace std;
 // 测试链接 : https://www.luogu.com.cn/problem/AT_joisc2014_c
 // 测试链接 : https://atcoder.jp/contests/joisc2014/tasks/joisc2014_c
 
-// 保留原 Java 类名
 struct Code01_MoAddUndo1 {
 
     static const int MAXN = 100001;

@@ -3,14 +3,12 @@
 // 题目：森林中的兔子
 //   每只兔子回答「还有多少只兔子与它同色」，求森林中最少兔子数。
 // 题目链接：https://leetcode.cn/problems/rabbits-in-forest/
-// 原文件  ：src/class092/Code02_RabbitsInForest.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_RabbitsInForest.cpp -o Code02
 // 提交 LeetCode 时把类名改成 Solution
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code02_RabbitsInForest {
 
     static int numRabbits(vector<int>& arr) {

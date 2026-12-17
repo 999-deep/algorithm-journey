@@ -6,13 +6,11 @@
 //   每堆石子数必须大于 0（显然被分割的一堆至少要为 2）。两人轮流分割，
 //   轮到某人时两堆石子数均为 1，判此人输掉比赛。计算 sg[a][b] 并找到简洁规律。
 // 题目链接：无（本文件仅为题目 5 打表找规律的代码）
-// 原文件  ：src/class096/Code05_EDGame1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_EDGame1.cpp -o Code05
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code05_EDGame1 {
 
     static const int MAXN = 1001;

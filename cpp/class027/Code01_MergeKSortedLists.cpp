@@ -4,7 +4,6 @@
 //   给定 k 条各自升序的单链表，把它们合并成一条升序链表并返回头节点。
 //   每步只把 k 个「当前头」里最小的那个接到答案尾部，用容量为 k 的小根堆维护。
 // 题目链接：https://www.nowcoder.com/practice/65cfde9e5b9b4cf2b6bafa5f3ef33fa6
-// 原文件  ：src/class027/Code01_MergeKSortedLists.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_MergeKSortedLists.cpp -o Code01
 // 说明    ：函数题（非 ACM）。提交到牛客时把 struct Code01_MergeKSortedLists
 //           连同内部的 ListNode 一起改成题目要求的写法，方法名 mergeKLists 不变。
@@ -12,7 +11,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code01_MergeKSortedLists {
 
     // 不要提交这个类
@@ -22,9 +20,7 @@ struct Code01_MergeKSortedLists {
         ListNode(int v = 0, ListNode* n = nullptr) : val(v), next(n) {}
     };
 
-    // Java 的 (a, b) -> a.val - b.val 是小根堆比较器；
     // C++ 的 priority_queue 默认是大根堆，所以这里写 a->val > b->val 把它翻过来。
-    // 另外用 > 而不是减法，避免 a.val - b.val 在极端取值下溢出（Java 里其实也有这个隐患）。
     struct Cmp {
         bool operator()(const ListNode* a, const ListNode* b) const {
             return a->val > b->val;

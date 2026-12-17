@@ -6,10 +6,8 @@
 // 数据量描述 :
 //   1 <= n <= 10^5，0 <= arr[i] <= 10^5，1 <= k <= n
 // 来自真实大厂笔试，没有在线测试，对数器验证
-// 原文件  ：src/class091/Code04_SplitMinimumAverageSum.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_SplitMinimumAverageSum.cpp -o Code04
 // ============================================================
-// 【与原 Java 的差异（原版 bug，已修）】
 //   原版返回 int，且 ans、sum 都是 int。n=1e5、arr[i]=1e5 时
 //   「最小的 k-1 个数之和」和「剩下那段的和」都能到 1e10，int 会溢出。
 //   这里返回 long long，累加也用 long long，算法本身不变。
@@ -18,7 +16,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code04_SplitMinimumAverageSum {
 
     // 暴力方法
@@ -112,7 +109,6 @@ struct Code04_SplitMinimumAverageSum {
 
 #ifndef NO_MAIN
 int main() {
-    // 原 Java 的 main 是对数器（暴力 vs 贪心，随机 2000 组），照搬
     Code04_SplitMinimumAverageSum::mainTest();
     return 0;
 }

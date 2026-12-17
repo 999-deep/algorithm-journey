@@ -5,7 +5,6 @@
 //   给定长度 n 的数组 arr，m 条查询 l1 r1 l2 r2 l3 r3：打印剩余个数。
 //   1 <= n、m <= 10^5，1 <= arr[i] <= 10^9
 // 题目链接：https://www.luogu.com.cn/problem/P4688
-// 原文件  ：src/class179/Code07_RabbitHole1.java（java 版，带 FastReader）
 // 编译    ：g++ -std=c++17 -O2 -Wall Code07_RabbitHole1.cpp -o Code07_RabbitHole1
 //           每个 BitSet 约 n/8 字节，3 万个约 375MB，用 new 分配在堆上
 // 说明    ：ACM 模式，提交时把类名改成 Main。
@@ -15,7 +14,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 掉进兔子洞，java版
 // 三个区间同时出现的数，一个一个删掉，直到无法再删，剩下数字的个数叫做 剩余个数
 // A = [1 2 2 3 3 3]    B = [1 2 2 3 3 3]    C = [1 1 2 3 3]
 // 删除的过程为，一起删掉一个1、一起删掉一个2、一起删掉2个3，然后状况为
@@ -26,14 +24,12 @@ using namespace std;
 // 1 <= arr[i] <= 10^9
 // 测试链接 : https://www.luogu.com.cn/problem/P4688
 
-// 保留原 Java 类名
 struct Code07_RabbitHole1 {
 
     static const int MAXN = 100001;
 
     static const int MAXT = 30001;
 
-    // 手写位图，对应 java 的 long[] 实现
     struct BitSet {
         int len;
         long long* status;

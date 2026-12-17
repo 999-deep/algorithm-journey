@@ -3,14 +3,12 @@
 // 题目：找到缺失的数字
 //   nums 是 0..n 里去掉一个数的排列，返回缺的那个数。
 // 题目链接：https://leetcode.cn/problems/missing-number/
-// 原文件  ：src/class030/Code03_MissingNumber.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_MissingNumber.cpp -o Code03
 // 提交 LeetCode 时把结构体名 Code03_MissingNumber 改成 Solution
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code03_MissingNumber {
 
     static int missingNumber(vector<int>& nums) {

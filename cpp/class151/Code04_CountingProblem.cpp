@@ -7,9 +7,7 @@
 //   2 <= n、m <= 2*10^5，1 <= A[i] <= m，n*m <= 10^6
 // 题目链接：https://www.luogu.com.cn/problem/CF1748E
 //           https://codeforces.com/problemset/problem/1748/E
-// 原文件  ：src/class151/Code04_CountingProblem.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_CountingProblem.cpp -o Code04
-// 提交时把结构体名改成 Main（原 java 注释也是这么写的）
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
@@ -25,7 +23,6 @@ using namespace std;
 // 测试链接 : https://www.luogu.com.cn/problem/CF1748E
 // 测试链接 : https://codeforces.com/problemset/problem/1748/E
 
-// 保留原 Java 类名
 struct Code04_CountingProblem {
 
 	static const int MOD = 1000000007;

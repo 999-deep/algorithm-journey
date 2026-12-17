@@ -1,5 +1,4 @@
-﻿// 森林，java版
-// 一共有n个节点，编号1~n，初始时给定m条边，所有节点可能组成森林结构
+﻿// 一共有n个节点，编号1~n，初始时给定m条边，所有节点可能组成森林结构
 // 每个节点都给定非负的点权，一共有t条操作，每条操作是如下两种类型中的一种
 // 操作 Q x y k : 点x到点y路径上所有的权值中，打印第k小的权值是多少
 //                题目保证x和y联通，并且路径上至少有k个点
@@ -16,7 +15,6 @@
 // 3）清空动作集中到 init()，main 和 tests.cpp 显式调用；
 //    可持久化线段树的 ls / rs / siz 和 cntt 不用清 —— 新节点一定是先写后读
 //    （insert 只从旧版本节点 i 读，i 一定 < 新分配的 rt）
-// 4）dfs1 是递归版（Java 会爆栈，所以 main 走迭代版 dfs2）；dfs2 / push / pop 都是手写栈
 // 5）connect 用「小树合到大树」：把小的那棵树整棵重新 dfs 一遍，重建它的可持久化线段树
 
 #include <cstdio>
@@ -136,7 +134,6 @@ int queryKth(int x, int y, int k) {
 	return sortedArr[i];
 }
 
-// 递归版，C++可以通过，java无法通过，递归会爆栈
 void dfs1(int u, int fa, int treeh) {
 	root[u] = insert(arr[u], 1, diff, root[fa]);
 	dep[u] = dep[fa] + 1;
@@ -260,7 +257,6 @@ void init() {
 	std::memset(setSiz, 0, sizeof(setSiz));
 }
 
-// 读写工具类，照搬 Java 的 FastReader
 struct FastReader {
 	static const int BUFFER_SIZE = 1 << 16;
 	char buffer[BUFFER_SIZE];

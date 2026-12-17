@@ -8,12 +8,10 @@
 //    摧毁耗时 = max(摧毁边的 t)，要求最小化，输出任一最优方案。
 // 题目链接：https://www.luogu.com.cn/problem/CF587D
 //          https://codeforces.com/problemset/problem/587/D
-// 原文件  ：src/class197/Code01_Mafia1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_Mafia1.cpp -o Code01
 // 说明    ：ACM 模式，提交时把结构体名改成 Main。
 //          2-SAT 变量 x[i]=true 表示第 i 条边被摧毁；
 //          二分答案 limit，只让 t<=limit 的边当摧毁边，再做 2-SAT 判定。
-//          Java 的 int[][] arr 这里用 struct Node（作者 C++ 版就是这么写的），
 //          字段名保留原注释里的 eid / nid / color。
 // ============================================================
 #include <bits/stdc++.h>
@@ -32,7 +30,6 @@ bool NodeCmp(const Node& a, const Node& b) {
     return a.color < b.color;
 }
 
-// 保留原 Java 类名
 struct Code01_Mafia1 {
 
     static const int MAXM = 50001;

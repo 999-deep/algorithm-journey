@@ -2,11 +2,8 @@
 // 第 200 集【挺难】仙人掌图和相关题目  ·  ShowDetail2
 // 内容：仙人掌遍历和找环的模版 · 全局数组版
 // 与 ShowDetail1 同内容，区别只是写成全局数组 + 普通函数
-// （原 java 注释里给出的 C++ 参考实现就是这种写法，且同样没有 main）。
 // 题目链接：无（配套讲解用的模版）
-// 原文件  ：src/class200/ShowDetail2.java
 // 编译    ：g++ -std=c++17 -O2 -Wall ShowDetail2.cpp -o ShowDetail2
-// 说明    ：原 java 没有 main，这里补一个调试用 main 以便链接和验证。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;

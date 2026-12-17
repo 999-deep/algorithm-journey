@@ -3,7 +3,6 @@
 // 题目：回文数
 //   判断一个整数是不是回文数。负数一律不是回文数（如 -121 从右往左读是 121-）。
 // 题目链接：https://leetcode.cn/problems/palindrome-number/
-// 原文件  ：src/class043/Code03_IsPalindrome.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_IsPalindrome.cpp -o Code03
 // 说明    ：LeetCode 模式，提交时把类名 Code03_IsPalindrome 改成 Solution，
 //           方法名 isPalindrome 不变。
@@ -13,7 +12,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 // 提交 LeetCode 时把下面的 struct 名 Code03_IsPalindrome 改成 Solution 即可
 struct Code03_IsPalindrome {
 
@@ -39,7 +37,6 @@ struct Code03_IsPalindrome {
 };
 
 #ifndef NO_MAIN
-// 原 java 没有 main（LeetCode 模式）。这里补一个最小自测入口，不参与提交：
 // 读整数直到 EOF，每个输出 true / false。
 int main() {
     int x;

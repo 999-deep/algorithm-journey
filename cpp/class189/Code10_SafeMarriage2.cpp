@@ -1,9 +1,7 @@
 ﻿// ============================================================
 // 第 189 集 强连通分量（Tarjan） ·  Code10_SafeMarriage2
 // 题目：稳定婚姻（作者提供的 C++ 版本） · 洛谷 P1407
-//   原 java 文件里是一整段被注释掉的 C++ 代码，这里还原成可编译的 .cpp。
 // 题目链接：https://www.luogu.com.cn/problem/P1407
-// 原文件  ：src/class189/Code10_SafeMarriage2.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code10_SafeMarriage2.cpp -o Code10_SafeMarriage2
 // 说明    ：ACM 模式，提交时把类名改成 Main。
 // ============================================================
@@ -92,7 +90,6 @@ int main() {
     cin >> C::m;
     for (int i = 1; i <= C::m; i++) {
         cin >> girl >> boy;
-        // 原 java 的 nextString 只认字母，这里 cin >> string 等价
         C::addEdge(C::nameId[boy], C::nameId[girl]);
     }
     for (int i = 1; i <= C::cntn; i++) {

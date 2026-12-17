@@ -6,21 +6,18 @@
 //   注意：本版类型 2 的边权没有减 sml，与 Measurer1 有一处细微差异，
 //   二者在 1e-6 精度内一致（详见 md「多版本对比」）。
 // 题目链接：https://www.luogu.com.cn/problem/P4926
-// 原文件  ：src/class142/Code04_Measurer2.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_Measurer2.cpp -o Code04b
 // 提交时把结构体名改成 Main
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 原 java 注释逐条保留：
 // 题目4，倍杀测量者，另一种二分的写法
 // 思路是不变的，二分的写法多种多样
 // 代码中打注释的位置，就是更简单的二分逻辑，其他代码没有变化
 // 测试链接 : https://www.luogu.com.cn/problem/P4926
 // 提交以下的code，提交时请把类名改成"Main"，可以通过所有测试用例
 
-// 保留原 Java 类名
 struct Code04_Measurer2 {
 
     static const int MAXN = 1002;

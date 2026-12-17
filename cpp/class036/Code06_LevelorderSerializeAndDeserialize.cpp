@@ -4,14 +4,12 @@
 //   序列化：根先入串，然后 bfs，每个节点无论孩子是否为空都写两个位置（空写 "#"）。
 //   反序列化：同样按 bfs 顺序，每弹出一个节点就消费两个 token 当它的左右孩子。
 // 题目链接：https://leetcode.cn/problems/serialize-and-deserialize-binary-tree/
-// 原文件  ：src/class036/Code06_LevelorderSerializeAndDeserialize.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code06_LevelorderSerializeAndDeserialize.cpp -o Code06
 // 提交 LeetCode 时把类名改成 Solution。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code06_LevelorderSerializeAndDeserialize {
 
     // 不提交这个类
@@ -80,7 +78,6 @@ struct Code06_LevelorderSerializeAndDeserialize {
         }
 
     private:
-        // Java 的 split(",") 末尾空串会被丢掉，这里按同样语义切分
         vector<string> split(const string &data) {
             vector<string> res;
             string token;

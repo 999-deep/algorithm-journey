@@ -6,7 +6,6 @@
 //   在 t 时刻开始加工它，得到的美味度 = a[i] - t * b[i]。
 //   求 m 秒内能获得的最大美味度总和。1 <= n <= 50，其余数据 <= 10^5。
 // 题目链接：https://www.luogu.com.cn/problem/P1417
-// 原文件  ：src/class094/Code06_CookingPlan.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code06_CookingPlan.cpp -o Code06
 // ============================================================
 // 【提交格式】ACM 模式（洛谷），提交时把类名 Code06_CookingPlan 改成 "Main" 即可直接通过。
@@ -32,7 +31,6 @@
 // 【C++ 移植要点】比较器里的 c[x] * b[y] 必须用 long long（10^5 * 10^5 = 10^10 会爆 int），
 //   所以 FoodCmp 的乘法两侧都强转 long long；dp 用 long long 存，
 //   dp[j] 的 -1 表示「凑不出恰好 j 秒」的不可达状态。
-//   Java 的 FastReader（手写字节流读入）在这里用关闭同步的 cin 代替，读入顺序不变。
 // 【口径说明】洛谷原题写的是「在 t 时刻**完成**第 i 样食材，得到 a_i - t * b_i」，
 //   所以代码里的 `a - j * b` 中 j 是完成时刻，代码是对的。
 //   上面那段交换论证把 s 当成「开始加工时刻」来写，两者相差
@@ -41,7 +39,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code06_CookingPlan {
 
     struct Food {
@@ -56,7 +53,6 @@ struct Code06_CookingPlan {
         Food() : a(0), b(0), c(0) {}
     };
 
-    // 原 Java 的 compare 在「两边相等」时也返回 -1，不属于严格弱序；
     // C++ 的 std::sort 要求严格弱序，故这里用 <。
     // 相等的两种食材谁先谁后收益完全相同（common - c[x]*b[y] == common - c[y]*b[x]），不影响答案。
     struct FoodCmp {
@@ -94,7 +90,6 @@ struct Code06_CookingPlan {
 
 #ifndef NO_MAIN
 int main() {
-    // 原 Java 的 FastReader 只做一件事：快速读整数，
     // 这里用关闭同步的 cin 达到同样的效果，输入顺序：m、n，再 a[]、b[]、c[]
     ios::sync_with_stdio(false);
     cin.tie(nullptr);

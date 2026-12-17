@@ -4,7 +4,6 @@
 //   初始序列是 n 个 '?'，每次把印章 stamp 完全盖在序列内（覆盖对应位置）。
 //   返回每回合印章最左字符对齐的下标序列，使最终得到 target；做不到返回空数组。
 // 题目链接：https://leetcode.cn/problems/stamping-the-sequence/
-// 原文件  ：src/class059/Code05_StampingTheSequence.java
 // 编译    ：g++ -std=c++17 -O2 -Wall -c Code05_StampingTheSequence.cpp
 // 说明    ：LeetCode 模式，没有 main。提交 LeetCode 时把结构体名改成 Solution。
 // ============================================================
@@ -24,7 +23,6 @@ using namespace std;
 // 上面的例子返回[2,0]，表示印章最左字符依次和序列2位置、序列0位置对齐盖下去，就得到了target
 // 如果不能在10*n次内印出序列，就返回一个空数组
 
-// 保留原 Java 类名
 struct Code05_StampingTheSequence {
 
     static vector<int> movesToStamp(const string& stamp, const string& target) {

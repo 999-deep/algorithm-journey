@@ -7,9 +7,7 @@
 //   返回所有方案的收益总和，答案对 1e9+7 取模。1 <= n <= 1e5，1 <= arr[i] <= 1e9
 // 题目链接：https://www.luogu.com.cn/problem/AT_agc028_b
 //           https://atcoder.jp/contests/agc028/tasks/agc028_b
-// 原文件  ：src/class151/Code06_RemovingBlocks.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code06_RemovingBlocks.cpp -o Code06
-// 提交时把结构体名改成 Main（原 java 注释也是这么写的）
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
@@ -29,7 +27,6 @@ using namespace std;
 //       这一刻被算进收益，它对全部 n! 种方案的贡献是 (1/(L+1) + 1/(R+1) - 1/1 去重) * n! * arr[i]，
 //       累加后乘上 n! 即可。1/x 用线性递推逆元。
 
-// 保留原 Java 类名
 struct Code06_RemovingBlocks {
 
 	static const int MOD = 1000000007;

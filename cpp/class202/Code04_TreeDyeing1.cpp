@@ -6,9 +6,7 @@
 //     2 x y   查询 x~y 的路径权值
 //     3 x     在 x 子树里选一个点，使「该点到根的路径权值」最大，输出这个最大值
 // 题目链接：https://www.luogu.com.cn/problem/P3703
-// 原文件  ：src/class202/Code04_TreeDyeing1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_TreeDyeing1.cpp -o Code04
-// 说明    ：ACM 模式，提交时把类名改成 Main。本文件由 java 版逐行转写。
 //            关键：把「同色段」看成 LCT 的实链，access 换 preferred child 的同时
 //            用线段树在子树区间上做 +1 / -1，把颜色数变成「到根的权值和」。
 // ============================================================
@@ -345,7 +343,6 @@ int main() {
         C::addEdge(x, y);
         C::addEdge(y, x);
     }
-    // 原 java 里递归版 dfs1/dfs2 被注释掉了，n=1e5 的链会爆栈
     C::dfs3(1, 0);
     C::dfs4(1, 1);
     C::build(1, C::n, 1);

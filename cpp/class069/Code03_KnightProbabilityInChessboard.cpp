@@ -4,14 +4,12 @@
 //   n * n 棋盘，骑士从 (row, col) 出发随机走 k 步（8 种走法等概率），走出棋盘即停
 //   返回停在棋盘上的概率
 // 题目链接：https://leetcode.cn/problems/knight-probability-in-chessboard/
-// 原文件  ：src/class069/Code03_KnightProbabilityInChessboard.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_KnightProbabilityInChessboard.cpp -o Code03
 // 提交 LeetCode 时把结构体名 Code03_KnightProbabilityInChessboard 改成 Solution
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code03_KnightProbabilityInChessboard {
 
     static double knightProbability(int n, int k, int row, int col) {

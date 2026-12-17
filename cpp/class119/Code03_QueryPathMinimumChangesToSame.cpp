@@ -4,7 +4,6 @@
 //   n 个点的树（编号 0~n-1），边权 1~26；m 次询问 (a,b)，
 //   把 a 到 b 路径上所有边改成同一个值，最少要改几条边。
 // 题目链接：https://leetcode.cn/problems/minimum-edge-weight-equilibrium-queries-in-a-tree/
-// 原文件  ：src/class119/Code03_QueryPathMinimumChangesToSame.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_QueryPathMinimumChangesToSame.cpp -o Code03
 // 提交 LeetCode 时把类名改成 Solution
 // ============================================================
@@ -160,5 +159,3 @@ struct Code03_QueryPathMinimumChangesToSame {
 	}
 
 };
-
-// 本题是 LeetCode 模式，原 java 没有 main，这里也不提供 main

@@ -4,13 +4,9 @@
 // 1 <= 所有数值 <= 5 * 10^5
 // 内存空间只有64MB，题目要求强制在线，具体规则可以打开测试链接查看
 // 测试链接 : https://www.luogu.com.cn/problem/P5048
-// 如下实现是C++的版本，C++版本和java版本逻辑完全一样
 // 提交如下代码，可以通过所有测试用例
 //
-// 说明：这是原 Java 文件里被注释掉的那段 C++ 放开后整理的版本
 // 1）只用 cin / cout，靠 sync_with_stdio(false) 提速
-// 2）Node / listIdx / modeCnt 三件套与 java 版逐行对应，答案口径完全一致
-// 3）java 版因为 int[MAXN][2] 的内存开销过不了 64MB，本文件才是能交的版本
 
 #include <iostream>
 #include <cmath>

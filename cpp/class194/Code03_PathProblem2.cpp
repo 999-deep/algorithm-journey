@@ -1,11 +1,9 @@
 ﻿// ============================================================
 // 第 194 集【挺难】圆方树（点双 + LCA / 树剖）  ·  Code03_PathProblem2
-// 题目：路径问题 · ABC318 G（同一题的 C++ 版，原 java 里整段注释的版本）
 //   无向连通图，无重边无自环，给 a、b、c，问能否从 a 经 b 到 c 且不重复经过点。
 //   1 <= n、m <= 2e5
 // 题目链接：https://www.luogu.com.cn/problem/AT_abc318_g
 //           https://atcoder.jp/contests/abc318/tasks/abc318_g
-// 原文件  ：src/class194/Code03_PathProblem2.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_PathProblem2.cpp -o Code03_PathProblem2
 // 说明    ：作者提供的 C++ 提交版，逻辑和 _1 完全一样（只有递归写法）。
 //           n=2e5 的链在 Linux 上递归还行，本地 Windows 跑大数据加大栈。

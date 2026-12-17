@@ -3,7 +3,6 @@
 // 题目：快递员（选中心点 x，使所有给定点对 a到x + b到x 的最大值最小）
 //   1 <= n、m <= 10^5
 // 题目链接：https://www.luogu.com.cn/problem/P4886
-// 原文件  ：src/class184/Code03_Courier1.java（java 版，dfs/getSize 递归改迭代）
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_Courier1.cpp -o Code03_Courier1
 // 说明    ：ACM 模式，提交时把结构体名改成 Main。
 // ============================================================
@@ -68,7 +67,6 @@ struct Code03_Courier1 {
         head[u] = cntg;
     }
 
-    // 得到子树大小递归版，java会爆栈，C++可以通过
     static void getSize1(int u, int fa) {
         siz[u] = 1;
         for (int e = head[u]; e > 0; e = nxt[e]) {
@@ -129,7 +127,6 @@ struct Code03_Courier1 {
         return u;
     }
 
-    // 收集信息递归版，java会爆栈，C++可以通过
     static void dfs1(int u, int fa, int d, int t) {
         tree[u] = t;
         dist[u] = d;

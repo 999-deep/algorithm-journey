@@ -3,7 +3,6 @@
 // 题目：K个逆序对数组（K Inverse Pairs Array）
 //   求 1~n 的所有排列中，恰好有 k 个逆序对的排列个数，答案对 1000000007 取模。
 // 题目链接：https://leetcode.cn/problems/k-inverse-pairs-array/
-// 原文件  ：src/class083/Code02_KInversePairsArray.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_KInversePairsArray.cpp -o Code02
 // 说明    ：LeetCode 模式，提交时把 struct 名改成 Solution。
 //          两个版本：kInversePairs1 不优化枚举（O(n*k^2)），
@@ -21,7 +20,6 @@ using namespace std;
 // 由于答案可能很大，答案对 1000000007 取模
 // 测试链接 : https://leetcode.cn/problems/k-inverse-pairs-array/
 
-// 保留原 Java 类名
 struct Code02_KInversePairsArray {
 
     // 最普通的动态规划

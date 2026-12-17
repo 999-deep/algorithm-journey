@@ -1,6 +1,5 @@
 ﻿// ============================================================
 // 第 152 集【扩展】有序表专题5-FHQ Treap  ·  Code03_TextEditor3
-// 文本编辑器，能通过的java版本（洛谷 P4008「文本编辑器」）
 // 一开始文本为空，光标在文本开头，也就是1位置，请实现如下6种操作
 // Move k     : 将光标移动到第k个字符之后，操作保证光标不会到非法位置
 // Insert n s : 在光标处插入长度为n的字符串s，光标位置不变
@@ -13,14 +12,10 @@
 // 提交以下的code，提交时请把类名改成"Main"，可以通过所有测试用例
 // 一个能通过的版本，连数组都自己写扩容逻辑，IO彻底重写，看看就好
 // 讲解172，讲解块状链表时，本题又讲了一遍，分块的方法，可以通过所有测试用例，更有学习意义
-// 原文件  ：src/class152/Code03_TextEditor3.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_TextEditor3.cpp -o c03c
 //           （2e6 个节点递归较深，建议加 -Wl,--stack,268435456）
 // 移植说明：
-//  1) java 的 InputStream/OutputStream 换成 FILE*，solve(src, dst) 带默认参数，
 //     tests.cpp 可以用临时文件端到端验证；
-//  2) java 的 Arrays.copyOf 扩容写成同语义的 grow()（新数组其余位置补 0），
-//     用 cap 记住当前容量（java 里是 key.length）；
 //  3) 原版 case 'D' / case 'G' 里的 `l = i + 1; r = i + n;` 是赋值后从不使用的
 //     废代码，C++ 开 -Wall 会报 unused-but-set-variable，已删除并保留此说明。
 // ============================================================
@@ -32,7 +27,6 @@
 
 using namespace std;
 
-// 保留原 Java 类名，类写成 struct，字段全 public
 struct Code03_TextEditor3 {
 
 	inline static FILE* is = stdin;
@@ -48,7 +42,6 @@ struct Code03_TextEditor3 {
 	inline static int* sz = nullptr;
 	inline static double* priority = nullptr;
 	inline static int head = 0, no = 0;
-	// 数组当前容量，对应 java 里的 key.length
 	inline static int cap = 1;
 
 	// 静态数组不在算法函数里 memset：数组是 new 出来的，统一在 init() 里重建
@@ -74,7 +67,6 @@ struct Code03_TextEditor3 {
 		is = stdin;
 	}
 
-	// java: Arrays.copyOf(x, no << 1)，多出来的位置补 0
 	static int create(char k) {
 		if (++no == cap) {
 			int newCap = no << 1;
@@ -247,7 +239,6 @@ struct Code03_TextEditor3 {
 		static const int BUF_SIZE = 8192;
 		char buf[BUF_SIZE];
 
-		// java 里 os/tr/buf 都用字段初值；C++ 嵌套类带默认成员初始化时，
 		// 类内的静态成员 out 会触发编译限制，这里改成构造函数，行为一致
 		FastWriter() : os(stdout), tr(0) {
 			for (int i = 0; i < BUF_SIZE; i++) {

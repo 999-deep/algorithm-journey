@@ -3,7 +3,6 @@
 // 题目：N 皇后问题 II（统计解的个数）
 //   n 皇后摆在 n×n 棋盘上，任意两个不同行、不同列、不同对角线，求方案数。
 // 题目链接：https://leetcode.cn/problems/n-queens-ii/
-// 原文件  ：src/class040/NQueens.java
 // 编译    ：g++ -std=c++17 -O2 -Wall NQueens.cpp -o NQueens
 // 说明    ：LeetCode 模式。文件里只有两个实现 `totalNQueens1` / `totalNQueens2`（都不是
 //            `Solution` 的成员），提交时把选定的那个包成 `Solution::totalNQueens(int n)`、
@@ -12,7 +11,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 // 提交 LeetCode 时把下面的 struct 名 NQueens 改成 Solution 即可
 struct NQueens {
 
@@ -21,7 +19,6 @@ struct NQueens {
         if (n < 1) {
             return 0;
         }
-        // 原 java：new int[n]，这里用 vector 等价，下标 0...n-1 存每一行的列号
         vector<int> path(n, 0);
         return f1(0, path, n);
     }
@@ -124,7 +121,6 @@ struct NQueens {
 };
 
 #ifndef NO_MAIN
-// 原 java 用 System.currentTimeMillis() 计时，C++ 用 steady_clock 等价替代
 static long long nowMs() {
     using namespace std::chrono;
     return duration_cast<milliseconds>(steady_clock::now().time_since_epoch()).count();

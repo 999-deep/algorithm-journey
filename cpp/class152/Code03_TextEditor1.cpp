@@ -1,6 +1,5 @@
 ﻿// ============================================================
 // 第 152 集【扩展】有序表专题5-FHQ Treap  ·  Code03_TextEditor1
-// 文本编辑器，FHQ-Treap实现区间移动，java版本（洛谷 P4008「文本编辑器」）
 // 一开始文本为空，光标在文本开头，也就是1位置，请实现如下6种操作
 // Move k     : 将光标移动到第k个字符之后，操作保证光标不会到非法位置
 // Insert n s : 在光标处插入长度为n的字符串s，光标位置不变
@@ -11,15 +10,11 @@
 // Insert操作时，字符串s中ASCII码在[32,126]范围上的字符一定有n个，其他字符请过滤掉
 // 测试链接 : https://www.luogu.com.cn/problem/P4008
 // 提交以下的code，提交时请把类名改成"Main"
-// java实现的逻辑一定是正确的，但是内存占用过大，无法通过测试用例
-// 因为这道题只考虑C++能通过的空间标准，根本没考虑java的用户
 // 想通过用C++实现，本节课Code03_TextEditor2文件就是C++的实现
 // 两个版本的逻辑完全一样，C++版本可以通过所有测试
 // 讲解172，讲解块状链表时，本题又讲了一遍，分块的方法，可以通过所有测试用例
-// 原文件  ：src/class152/Code03_TextEditor1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_TextEditor1.cpp -o c03a
 //           （2e6 个节点递归较深，建议加 -Wl,--stack,268435456）
-// 移植说明：java 的 InputStream/PrintWriter 换成 FILE*，solve(src, dst) 带默认参数，
 //           这样 tests.cpp 可以用临时文件端到端验证；main 走默认的 stdin/stdout。
 // ============================================================
 #include <cstdio>
@@ -29,7 +24,6 @@
 
 using namespace std;
 
-// 保留原 Java 类名，类写成 struct，字段全 public
 struct Code03_TextEditor1 {
 
 	static const int MAXN = 2000001;
@@ -160,7 +154,6 @@ struct Code03_TextEditor1 {
 				ansi = 0;
 				inorder(m);
 				head = merge(merge(l, m), r);
-				// java 里是 out.print((char) ans[j]) 逐个输出，等价于一次写出 ans[1..ansi]
 				fwrite(ans + 1, 1, (size_t) ansi, dst);
 				fputc('\n', dst);
 			}
@@ -186,7 +179,6 @@ struct Code03_TextEditor1 {
 			return len > 0;
 		}
 
-		// java 版返回 byte，EOF 用 -1，这里用 int 回传保持同一语义
 		int readByte() {
 			if (!hasNextByte())
 				return -1;

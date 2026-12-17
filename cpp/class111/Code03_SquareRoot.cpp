@@ -5,14 +5,12 @@
 //   0 l r：把 arr[l..r] 每个数开平方并向下取整；1 l r：查询 arr[l..r] 的累加和
 //   共 m 次操作，数据里可能出现 l > r，遇到就交换
 // 题目链接：https://www.luogu.com.cn/problem/P4145
-// 原文件  ：src/class111/Code03_SquareRoot.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_SquareRoot.cpp -o Code03
 // 说明    ：ACM 模式，提交时把类名改成 Main
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code03_SquareRoot {
 
 	static const int MAXN = 100001;

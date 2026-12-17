@@ -4,14 +4,12 @@
 //   m*n 的网格每个格子涂红/绿/蓝之一，要求四邻颜色都不同，所有格子必须涂。
 //   返回涂色方案数对 1000000007 取模。
 // 题目链接：https://leetcode.cn/problems/painting-a-grid-with-three-different-colors/
-// 原文件  ：src/class126/Code02_GridPainting.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_GridPainting.cpp -o Code02
 // 提交 LeetCode 时把结构体名改成 Solution，并删掉下面的 main。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code02_GridPainting {
 
 	static const int MAXN = 1001;

@@ -146,7 +146,6 @@ static void verifyTree(Node *root, const string &tag) {
 }
 
 int main() {
-    // 1. 原 java main 里的那棵树
     {
         Node *head = new Node(1);
         head->left = new Node(2);

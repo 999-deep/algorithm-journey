@@ -1,18 +1,14 @@
 ﻿// ============================================================
 // 第 036 集【必备】二叉树高频题目-上-不含树型dp  ·  Code03_WidthOfBinaryTree2
 // 题目：二叉树的最大特殊宽度（LeetCode 662）—— 同一题的 C++ 版对照实现
-//   原 java 文件里整段都是注释掉的 C++ 解法（作者给 C++ 版留的备份）：
-//   「如下实现是C++的版本，C++版本和java版本逻辑完全一样」。
 //   本文件把那段注释保留在下方，并按它在 struct 里给出可直接编译的等价实现。
 // 题目链接：https://leetcode.cn/problems/maximum-width-of-binary-tree/
-// 原文件  ：src/class036/Code03_WidthOfBinaryTree2.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_WidthOfBinaryTree2.cpp -o Code03_2
 // 提交 LeetCode 时把类名改成 Solution。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// ---- 原 java 文件里的注释内容，原样保留 ----
 //using ULL = unsigned long long;
 //
 //class Solution {
@@ -48,7 +44,6 @@ using namespace std;
 //};
 // ---- 注释内容结束 ----
 
-// 保留原 Java 类名（原 java 是注释里的 class Solution，这里按规范用原名 struct）
 struct Code03_WidthOfBinaryTree2 {
 
     struct TreeNode {

@@ -1,6 +1,5 @@
 // ============================================================
 // 第 182 集 线段树的合并与分裂-下 · Code03_Fate1
-// 题目：洛谷 P6773「命运」（树型 dp + 线段树合并，java 版对照）
 //   一共有 n 个节点，给定 n-1 条边，所有节点组成一棵树，规定 1 号节点是树头
 //   给定 m 个点对，每个点对 (x, y)，x 是 y 的祖先节点，路径由从上到下的边组成
 //   树上的每条边都要涂上白色或者黑色，完全由你决定
@@ -8,10 +7,7 @@
 //   打印给树涂色的方法数，答案对 998244353 取模
 //   1 <= n、m <= 5 * 10^5
 // 题目链接：https://www.luogu.com.cn/problem/P6773
-// 原文件  ：src/class182/Code03_Fate1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_Fate1.cpp -o Code03_Fate1 "-Wl,--stack,268435456"
-// 说明    ：ACM 模式；本文件保留 java 的 dfs1/dp1（递归，java 会爆栈）与
-//           dfs2/dp2（手动栈迭代）两版，main 按原 java 调用 dfs2() / dp2()。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
@@ -147,7 +143,6 @@ struct Code03_Fate1 {
         return t1;
     }
 
-    // 递归版，java 会爆栈，C++ 可以通过
     static void dfs1(int u, int fa) {
         dep[u] = dep[fa] + 1;
         for (int e = head[u]; e > 0; e = nxt[e]) {
@@ -179,7 +174,6 @@ struct Code03_Fate1 {
         }
     }
 
-    // 递归版，java 会爆栈，C++ 可以通过
     static void dp1(int u, int fa) {
         root[u] = insert(maxdep[u], 0, n, root[u]);
         for (int e = head[u]; e > 0; e = nxt[e]) {

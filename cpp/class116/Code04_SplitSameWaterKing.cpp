@@ -5,17 +5,14 @@
 //   返回一个划分点下标 i，使得 nums[0..i] 的水王数等于 nums[i+1..n-1]
 //   的水王数；不存在返回 -1（题目保证整个数组存在水王数）。
 // 题目链接：https://leetcode.cn/problems/minimum-index-of-a-valid-split/
-// 原文件  ：src/class116/Code04_SplitSameWaterKing.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_SplitSameWaterKing.cpp -o Code04
 // 说明    ：LeetCode 模式，提交时把 struct Code04_SplitSameWaterKing 改名成 Solution
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code04_SplitSameWaterKing {
 
-    // 原 java 参数是 List<Integer>，C++ 用 vector<int>，语义一致
     static int minimumIndex(vector<int>& nums) {
         int cand = 0;
         int hp = 0;

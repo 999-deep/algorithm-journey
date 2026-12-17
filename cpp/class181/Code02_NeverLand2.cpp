@@ -3,7 +3,6 @@
 // 题目：永无乡（并查集 + 权值线段树合并 + 第 k 小）· 洛谷 P3224
 //   1 <= n、m <= 10^5
 // 题目链接：https://www.luogu.com.cn/problem/P3224
-// 原文件  ：src/class181/Code02_NeverLand2.java（作者 C++ 版，整段以注释形式保存）
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_NeverLand2.cpp -o Code02_NeverLand2
 // 说明    ：与 1 号文件逻辑完全一样，区别只在读入用 cin（作者原版写法）。
 // ============================================================

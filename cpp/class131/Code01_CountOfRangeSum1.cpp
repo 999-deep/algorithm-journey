@@ -4,7 +4,6 @@
 //   给定长度为 n 的数组 nums，给定 lower、upper。子数组累加和在
 //   [lower, upper] 范围上就算达标，返回达标子数组的个数。
 // 题目链接：https://leetcode.cn/problems/count-of-range-sum/
-// 原文件  ：src/class131/Code01_CountOfRangeSum1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_CountOfRangeSum1.cpp -o Code01
 // 提交 LeetCode 时把结构体名改成 Solution（方法名 countRangeSum 不变）
 // 数据范围：1 <= n <= 10^5，nums[i] 可能是任意整数，-10^5 <= lower <= upper <= +10^5
@@ -12,7 +11,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code01_CountOfRangeSum1 {
 
 	// 归并分治的解法，理解难度稍高，需要先掌握讲解022 - 归并分治
@@ -81,7 +79,6 @@ struct Code01_CountOfRangeSum1 {
 };
 
 #ifndef NO_MAIN
-// 原 Java 是 LeetCode 模式，没有 main；这里给一个手工读入的测试入口
 // 输入：n，然后 n 个 nums[i]，最后 lower upper
 int main() {
 	int n;

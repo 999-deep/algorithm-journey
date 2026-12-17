@@ -103,7 +103,6 @@ static void testCode02() {
         check(Code02_GetMaxWithoutJudge::getMax2(a, b) == max(a, b), "Code02 getMax2 溢出边界");
     }
     // 这里不调用 getMax1(INT_MIN, INT_MAX)：a-b 在 C++ 里是有符号溢出（UB），
-    // 原 java 能跑出错误答案，C++ 下连结果都不可依赖，故只记录不测。
     printf("Code02_GetMaxWithoutJudge ok\n");
 }
 

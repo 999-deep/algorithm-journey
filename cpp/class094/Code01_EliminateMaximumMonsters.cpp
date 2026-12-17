@@ -6,7 +6,6 @@
 //   怪物从 0 时刻开始走，任何怪物到达城市（哪怕正好在某一分钟开始时到）就输。
 //   返回输掉游戏前最多能消灭的怪物数量。
 // 题目链接：https://leetcode.cn/problems/eliminate-maximum-number-of-monsters/
-// 原文件  ：src/class094/Code01_EliminateMaximumMonsters.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_EliminateMaximumMonsters.cpp -o Code01
 // ============================================================
 // 【提交格式】LeetCode 模式：提交时把类名 Code01_EliminateMaximumMonsters 改成 Solution。
@@ -21,7 +20,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code01_EliminateMaximumMonsters {
 
     static int eliminateMaximum(vector<int>& dist, vector<int>& speed) {

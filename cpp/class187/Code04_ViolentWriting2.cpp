@@ -9,11 +9,9 @@
 //       dis1(x) + dis1(y) - dis1(lca1(x, y)) - dis2(lca2(x, y))
 //   打印这个指标的最大值。1 <= n <= 366666
 // 题目链接：https://www.luogu.com.cn/problem/P4565
-// 原文件  ：src/class187/Code04_ViolentWriting2.java
 //           （原文件里整段是注释掉的 C++ 代码，这里整理成可编译的 .cpp）
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_ViolentWriting2.cpp -o Code04_2
 //           g++ -std=c++17 -O2 -Wall -Wl,--stack,268435456 ... 满数据用这个
-// 说明    ：作者的 C++ 版，逻辑和 java 版完全一样，全部递归实现；
 //           链状树上 rebuild/getDist/compute 的深度是 O(n)，栈要给够。
 // ============================================================
 #include <bits/stdc++.h>

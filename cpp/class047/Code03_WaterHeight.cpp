@@ -4,14 +4,12 @@
 //   n 个人落水，第 i 个人体积 v、落点 x，落水后水面按四个等差数列
 //   向左右扩散；求 1~m 每个位置最终的水位高度。
 // 题目链接：https://www.luogu.com.cn/problem/P5026
-// 原文件  ：src/class047/Code03_WaterHeight.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_WaterHeight.cpp -o Code03
 // 说明    ：ACM 模式，提交时把 struct 名改成 Main。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code03_WaterHeight {
 
     // 题目说了m <= 10^6，代表湖泊宽度

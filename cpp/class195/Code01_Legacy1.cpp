@@ -7,7 +7,6 @@
 //     3 x l r w ：[l,r] 每个点到 x 各加一条边权 w 的边
 //   求起点 s 到每个点的最短路，不连通输出 -1。
 // 题目链接：https://codeforces.com/problemset/problem/786/B
-// 原文件  ：src/class195/Code01_Legacy1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_Legacy1.cpp -o Code01_1
 // 说明    ：ACM 模式，提交时把主类名改成 Main。
 //           出树、入树各一棵线段树，出树子向父、入树父向子，边权 0；
@@ -16,7 +15,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 读写工具类（照原 java 的 FastReader 转写，手写缓冲）
 struct FastReader {
     static const int SZ = 1 << 16;
     char buffer[SZ];
@@ -70,7 +68,6 @@ struct FastReader {
     }
 };
 
-// 保留原 Java 类名
 struct Code01_Legacy1 {
 
     static const int MAXN = 100001;

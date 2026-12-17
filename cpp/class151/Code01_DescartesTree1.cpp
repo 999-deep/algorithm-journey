@@ -7,16 +7,13 @@
 //   i*(right[i]+1) 的异或和，用来验证树形。
 //   1 <= n <= 10^7
 // 题目链接：https://www.luogu.com.cn/problem/P5854
-// 原文件  ：src/class151/Code01_DescartesTree1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_DescartesTree1.cpp -o Code01
-// 说明    ：原 java 注释就写明——该实现是正确的，但 java 版本过不了全部测试点，
 //           是洛谷没有照顾各语言实现导致的；C++ 版见 Code01_DescartesTree2，
 //           两者逻辑完全一样。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 笛卡尔树模版(java版)
 // 给定一个长度为n的数组arr，下标从1开始
 // 构建一棵二叉树，下标按照搜索二叉树组织，值按照小根堆组织
 // 建树的过程要求时间复杂度O(n)
@@ -26,7 +23,6 @@ using namespace std;
 // 1 <= n <= 10^7
 // 测试链接 : https://www.luogu.com.cn/problem/P5854
 
-// 保留原 Java 类名
 struct Code01_DescartesTree1 {
 
 	static const int MAXN = 10000001;

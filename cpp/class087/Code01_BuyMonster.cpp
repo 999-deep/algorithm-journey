@@ -6,12 +6,10 @@
 //   当前能力 >= i 号怪兽的能力，可以直接通过，也可以依然选择贿赂它
 //   返回通过所有怪兽，需要花的最小钱数
 // 题目链接：https://www.nowcoder.com/practice/736e12861f9746ab8ae064d4aae2d5a9
-// 原文件  ：src/class087/Code01_BuyMonster.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_BuyMonster.cpp -o Code01
 // ============================================================
 // 【提交格式】牛客 ACM 模式，提交时把类名 Code01_BuyMonster 改成 Main 即可。
 // 【C++ 移植要点】
-//   Java 里 dp 表第二维大小是 b 的累加和（或 a 的累加和），直接 new int[n+1][m+1]；
 //   C++ 用 vector 动态开，避免大数组爆栈。哨兵值沿用 Integer.MIN_VALUE / MAX_VALUE。
 // ============================================================
 #include <bits/stdc++.h>
@@ -150,7 +148,6 @@ struct Code01_BuyMonster {
 
 #ifndef NO_MAIN
 int main() {
-    // 原 Java 的输入输出处理：一直读到 EOF，多组数据
     // 这是输入输出处理效率很高的写法
     ios::sync_with_stdio(false);
     cin.tie(nullptr);

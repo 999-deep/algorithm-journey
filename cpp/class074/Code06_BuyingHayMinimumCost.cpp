@@ -4,14 +4,12 @@
 //   n 个公司，买 1 次花 cost[i] 得 val[i] 磅干草，可买任意次，
 //   至少凑够 h 磅，求最小花费（完全背包 + 容量向上扩充）。
 // 题目链接：https://www.luogu.com.cn/problem/P2918
-// 原文件  ：src/class074/Code06_BuyingHayMinimumCost.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code06_BuyingHayMinimumCost.cpp -o Code06
 // 提交洛谷时把结构体名改成 Main。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code06_BuyingHayMinimumCost {
 
     static const int MAXN = 101;

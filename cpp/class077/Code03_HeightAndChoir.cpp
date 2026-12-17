@@ -4,7 +4,6 @@
 //   n 个人按编号 1..n 依次进队，每个人只能站到队首或队尾，
 //   且要满足最终身高序列的要求，求形成目标序列的方案数（模 19650827）。
 // 题目链接：https://www.luogu.com.cn/problem/P3205
-// 原文件  ：src/class077/Code03_HeightAndChoir.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_HeightAndChoir.cpp -o Code03
 // 说明    ：ACM 模式，提交时把 struct 名改成 Main。
 // ============================================================
@@ -18,7 +17,6 @@ using namespace std;
 // 这是输入输出处理效率很高的写法
 // 提交以下的所有代码，并把主类名改成"Main"，可以直接通过
 
-// 保留原 Java 类名
 struct Code03_HeightAndChoir {
 
     static const int MAXN = 1001;
@@ -70,7 +68,6 @@ struct Code03_HeightAndChoir {
             dp[n][0] = 1;
             dp[n][1] = 1;
         } else {
-            // 原 Java 没有这个 else：dp 是 static 数组，多次调用（多组输入）时
             // dp[n] 会残留上一组的值。P3205 只有一组数据所以看不出来，
             // 但 tests.cpp 会反复调用，这里显式清零，行为与「单组数据」完全一致。
             dp[n][0] = 0;
@@ -109,7 +106,6 @@ struct Code03_HeightAndChoir {
 
 #ifndef NO_MAIN
 int main() {
-    // 原 Java 用 StreamTokenizer 循环读，直到 EOF
     while (cin >> Code03_HeightAndChoir::n) {
         int n = Code03_HeightAndChoir::n;
         for (int i = 1; i <= n; i++) {

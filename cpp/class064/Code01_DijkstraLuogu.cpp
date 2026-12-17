@@ -4,10 +4,8 @@
 //   给定 n 个点、m 条有向边（边权非负）和源点 s，输出 s 到每个点的最短路，
 //   不可达输出 2147483647。
 // 题目链接：https://www.luogu.com.cn/problem/P4779
-// 原文件  ：src/class064/Code01_DijkstraLuogu.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_DijkstraLuogu.cpp -o Code01
 // 说明    ：ACM 模式，静态空间实现：链式前向星 + 反向索引堆，
-//           提交时把类名改成 Main（原 java 注释里也这么写）。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
@@ -19,7 +17,6 @@ using namespace std;
 // 这是输入输出处理效率很高的写法
 // 提交以下所有代码，把主类名改成Main，可以直接通过
 
-// 保留原 Java 类名
 struct Code01_DijkstraLuogu {
 
     static const int MAXN = 100001;
@@ -54,7 +51,6 @@ struct Code01_DijkstraLuogu {
     static void build() {
         cnt = 1;
         heapSize = 0;
-        // 原 Java: Arrays.fill(head, 1, n + 1, 0)，只清 1..n
         for (int i = 1; i <= n; i++) {
             head[i] = 0;
             where[i] = -1;
@@ -137,7 +133,6 @@ struct Code01_DijkstraLuogu {
 
 #ifndef NO_MAIN
 int main() {
-    // 原 java 用 StreamTokenizer + while (nextToken != TT_EOF) 支持多组数据，
     // 这里用关同步的 cin，while (cin >> n) 等价
     ios::sync_with_stdio(false);
     cin.tie(nullptr);

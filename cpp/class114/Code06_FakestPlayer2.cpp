@@ -5,9 +5,7 @@
 //   查区间和、查区间最大值、查区间最小值。
 // 题目链接：https://loj.ac/p/6565
 //           https://www.luogu.com.cn/problem/P10639
-// 原文件  ：src/class114/Code06_FakestPlayer2.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code06_FakestPlayer2.cpp -o Code06b
-// 说明    ：原 java 文件整体是一份「注释掉的 C++ 代码」，本文件把它原样启用，
 //           为了和本套笔记的其它文件统一（类内静态数组 + 可被 tests.cpp include），
 //           外面套了一层同名 struct，成员名、逻辑、注释都保持不变。
 //           提交时把 struct 名改成 Main 即可。
@@ -29,12 +27,10 @@ using namespace std;
 // 1 <= n、m <= 5 * 10^5    累加和需要long类型
 // 测试链接 : https://loj.ac/p/6565
 // 测试链接 : https://www.luogu.com.cn/problem/P10639
-// 如下实现是C++的版本，C++版本和java版本逻辑完全一样
 // 提交如下代码，可以通过所有测试用例
 
 using ll = long long;
 
-// 保留原 Java 类名
 struct Code06_FakestPlayer2 {
 
 	static const int MAXN = 500001;

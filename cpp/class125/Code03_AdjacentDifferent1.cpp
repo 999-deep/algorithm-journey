@@ -7,9 +7,7 @@
 //   2 <= k <= 4；k = 2 时 1 <= n <= 1e7，1 <= m <= 1e5；
 //   3 <= k <= 4 时 1 <= n <= 100，1 <= m <= 8
 // 题目链接：https://www.luogu.com.cn/problem/P2435
-// 原文件  ：src/class125/Code03_AdjacentDifferent1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_AdjacentDifferent1.cpp -o Code03_AdjacentDifferent1
-// 说明    ：原 java 注释——提交时请把类名改成 "Main"。
 //           空间会不达标，在线测试无法全部通过，但逻辑正确；
 //           原作者运行了所有可能的情况，结果是正确的。
 //           这里 4 个 bit 装两个格子的颜色(每格 2 bit)，
@@ -18,7 +16,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code03_AdjacentDifferent1 {
 
     static const int LIMIT1 = 100001;
@@ -33,7 +30,6 @@ struct Code03_AdjacentDifferent1 {
 
     inline static int end[LIMIT1];
 
-    // 原 java 是 int[101][8][1 << 16]，约 211MB；
     // 这里用 new 在堆上申请同样的规模，避免 211MB 静态段拖慢链接。
     inline static int*** dp;
 
@@ -166,7 +162,6 @@ int main() {
         cout << T::special() << "\n";
     } else {
         // maxs 只在 k >= 3 时有用；k = 2 时 m 可以到 1e5，
-        // 原 java 的 1 << (m << 1) 在 C++ 里是移位溢出(未定义行为)，这里挪进分支里。
         T::maxs = 1 << (T::m << 1);
         cout << T::compute() << "\n";
     }

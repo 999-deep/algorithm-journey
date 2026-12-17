@@ -4,7 +4,6 @@
 //   k 种题型各需若干题，q 道题各属于若干题型；每题最多用一次且只能计入一种题型。
 //   无解输出 No Solution!，有解按题型输出分到的题号。
 // 题目链接：https://www.luogu.com.cn/problem/P2763
-// 原文件  ：src/class211/Code02_QuestionBank1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_QuestionBank1.cpp -o Code02
 // 说明    ：ACM 模式，提交时把类名改成 Main。
 // ============================================================

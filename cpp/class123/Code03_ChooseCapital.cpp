@@ -5,14 +5,11 @@
 //   要求首都能沿边方向到达任何城市，允许翻转一些边；
 //   打印最少翻转几条道路，以及所有能取到该最小值的首都（多组数据读到 EOF）
 // 题目链接：https://www.luogu.com.cn/problem/CF219D
-// 原文件  ：src/class123/Code03_ChooseCapital.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_ChooseCapital.cpp -o Code03_ChooseCapital
-// 说明    ：原 java 注释——提交时请把类名改成 "Main"，可以通过所有用例。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code03_ChooseCapital {
 
     static const int MAXN = 200001;

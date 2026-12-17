@@ -5,9 +5,7 @@
 // 1 <= q <= 6 * 10^4
 // 0 <= 矩阵中的数字 <= 10^9
 // 测试链接 : https://www.luogu.com.cn/problem/P1527
-// 如下实现是C++的版本，C++版本和java版本逻辑完全一样
 // 提交如下代码，可以通过所有测试用例
-// （原 Java 文件里这段 C++ 是被注释掉的，这里放开并按规范整理）
 
 #include <iostream>
 #include <algorithm>

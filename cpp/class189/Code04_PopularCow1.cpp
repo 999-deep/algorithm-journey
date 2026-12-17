@@ -4,7 +4,6 @@
 //   n 只牛、m 条喜欢关系（有向、可传递），每只牛喜欢自己。
 //   被所有牛喜欢的牛叫明星，打印明星的数量。
 // 题目链接：https://www.luogu.com.cn/problem/P2341
-// 原文件  ：src/class189/Code04_PopularCow1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_PopularCow1.cpp -o Code04_PopularCow1
 // 说明    ：ACM 模式，提交时把类名改成 Main。
 // ============================================================

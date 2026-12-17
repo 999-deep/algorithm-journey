@@ -6,17 +6,14 @@
 //   冒泡排序每轮把最大值"冒"到右端；
 //   插入排序维护左侧有序区，把当前数往前"插"到该在的位置。
 // 题目链接：（本集无平台题，课堂讲解 sort 的基本功）
-// 原文件  ：src/class004/SelectBubbleInsert.java
 // 编译    ：g++ -std=c++17 -O2 -Wall SelectBubbleInsert.cpp -o SelectBubbleInsert
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct SelectBubbleInsert {
 
     // 数组中交换i和j位置的数
-    // Java 的 int[] 是引用传递，C++ 必须写 vector<int>&，否则改的是副本
     static void swap(vector<int>& arr, int i, int j) {
         int tmp = arr[i];
         arr[i] = arr[j];
@@ -25,7 +22,7 @@ struct SelectBubbleInsert {
 
     // 选择排序
     static void selectionSort(vector<int>& arr) {
-        if (arr.size() < 2) {          // Java 里还有 arr == null，vector 没有 null 这个概念
+        if (arr.size() < 2) {
             return;
         }
         int n = (int)arr.size();       // size() 是 size_t，转 int 避免 -Wall 的有符号/无符号比较告警
@@ -71,7 +68,6 @@ struct SelectBubbleInsert {
 };
 
 #ifndef NO_MAIN
-// 原 Java 没有 main（纯工具类）。这里补一个演示用的 main，
 // 只为让本文件能单独编译运行自检：读 n 和 n 个数，分别用三种排序输出。
 int main() {
     int n;

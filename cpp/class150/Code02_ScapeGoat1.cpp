@@ -6,14 +6,11 @@
 //   查 x 的后继（大于 x 的最小数，不存在返回 INT_MAX）。单次 O(log n)。
 //   操作次数 <= 10^5，-10^7 <= x <= +10^7。
 // 题目链接：https://www.luogu.com.cn/problem/P3369
-// 原文件  ：src/class150/Code02_ScapeGoat1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_ScapeGoat1.cpp -o Code02
-// 提交时把结构体名改成 Main（原 java 注释也是这么写的）
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 替罪羊树的实现(java版)
 // 实现一种结构，支持如下操作，要求单次调用的时间复杂度O(log n)
 // 1，增加x，重复加入算多个词频
 // 2，删除x，如果有多个，只删掉一个
@@ -26,7 +23,6 @@ using namespace std;
 // 测试链接 : https://www.luogu.com.cn/problem/P3369
 // 提交以下的code，提交时请把类名改成"Main"，可以通过所有测试用例
 
-// 保留原 Java 类名
 struct Code02_ScapeGoat1 {
 
 	// 平衡因子

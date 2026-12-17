@@ -5,7 +5,6 @@
 //   m 条厌恶关系 (x, y)，两人不能同任务；每人必须选一个任务，任务可以没人。
 //   有解就按人输出 A/B/C（每人一行），无解输出 "No solution."。多组数据，n=m=0 结束。
 // 题目链接：https://www.luogu.com.cn/problem/UVA1391
-// 原文件  ：src/class196/Code03_Astronauts1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_Astronauts1.cpp -o Code03_Astronauts1
 // 说明    ：ACM 模式，提交时把结构体名改成 Main。
 // ============================================================

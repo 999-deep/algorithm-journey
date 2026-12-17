@@ -6,10 +6,7 @@
 //   打印第 i 号人为头的子树中，有多少个人的能力值 > 第 i 号人的能力值，一共 n 条打印
 //   1 <= n <= 10^5，1 <= arr[i] <= 10^9
 // 题目链接：https://www.luogu.com.cn/problem/P3605
-// 原文件  ：src/class181/Code01_PromotionCounting1.java（java 版，带 FastReader）
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_PromotionCounting1.cpp -o Code01_PromotionCounting1
-// 说明    ：ACM 模式，提交时把类名改成 Main。原 java 里递归 calc1 会爆栈，主流程走
-//           迭代 calc2，与 java main 一致；递归版见 Code01_PromotionCounting2.cpp。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
@@ -123,7 +120,6 @@ struct Code01_PromotionCounting1 {
         return ret;
     }
 
-    // 递归版，java 会爆栈，C++ 可以通过
     static void calc1(int u, int fa) {
         for (int e = head[u]; e > 0; e = nxt[e]) {
             int v = to[e];

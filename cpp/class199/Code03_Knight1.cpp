@@ -4,7 +4,6 @@
 //   图有 n 个点、n 条无向边，每个点有点权，每个连通块是一棵基环树。
 //   相邻两点不能同时选，求最大点权累加和。1 <= n, 点权 <= 10^6
 // 题目链接：https://www.luogu.com.cn/problem/P2607
-// 原文件  ：src/class199/Code03_Knight1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_Knight1.cpp -o Code03
 // 说明    ：ACM 模式，提交时把结构体名改成 Main。
 //           dfs / dpOnTree 递归深度最坏 O(n)，本题 n 到 1e6，判题机上
@@ -14,7 +13,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code03_Knight1 {
 
     static const int MAXN = 1000001;

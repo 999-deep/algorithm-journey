@@ -1,11 +1,9 @@
 ﻿// ============================================================
 // 第 195 集【挺难】线段树优化建图  ·  Code01_Legacy2
 // 题目：遗产（Codeforces 786B Legacy）—— 原作者给的 C++ 版
-//   原 java 文件 Code01_Legacy2.java 里整段是注释掉的 C++，
 //   这里原样整理成合法 cpp：逻辑与 Code01_Legacy1 完全一致，
 //   区别只是 C++ 写法（priority_queue + 重载小于号、cin 关同步、swap）。
 // 题目链接：https://codeforces.com/problemset/problem/786/B
-// 原文件  ：src/class195/Code01_Legacy2.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_Legacy2.cpp -o Code01_2
 // ============================================================
 #include <bits/stdc++.h>

@@ -1,23 +1,18 @@
 ﻿// ============================================================
 // 第 153 集【扩展】有序表专题6-Splay树  ·  Code03_LiteraryTree1
-// 题目：文艺平衡树（洛谷 P3391，Splay 实现范围翻转，java 版转写）
 //   长度为 n 的序列，下标从 1 开始，一开始序列为 1, 2, ..., n
 //   接下来 k 个操作，每个给定 l, r，把 [l, r] 上的数字翻转
 //   做完 k 次操作后，从左到右打印所有数字；1 <= n, k <= 10^5
 // 题目链接：https://www.luogu.com.cn/problem/P3391
-// 原文件  ：src/class153/Code03_LiteraryTree1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_LiteraryTree1.cpp -o Code03
 // 说明    ：两处改名，都是 C++ 名字冲突，不是算法改动——
-//           1) 原 java 的 boolean[] reverse 与同名方法 reverse 在 C++ 里
 //              不能共存（还会和 std::reverse 撞名），数组改叫 rev；
 //              方法名 reverse 保留。
-//           2) 原 java 的 int[] stack 和 std::stack 撞名，改叫 sta
 //              （原文件里的 C++ 参考版也是这么叫的）。
 // ============================================================
 #include <iostream>
 #include <algorithm>
 
-// 文艺平衡树，Splay实现范围翻转，java版本
 // 长度为n的序列，下标从1开始，一开始序列为1, 2, ..., n
 // 接下来会有k个操作，每个操作给定l，r，表示从l到r范围上的所有数字翻转
 // 做完k次操作后，从左到右打印所有数字
@@ -25,7 +20,6 @@
 // 测试链接 : https://www.luogu.com.cn/problem/P3391
 // 提交以下的code，提交时请把类名改成"Main"，可以通过所有测试用例
 
-// 保留原 Java 类名
 struct Code03_LiteraryTree1 {
 
 	static const int MAXN = 100005;

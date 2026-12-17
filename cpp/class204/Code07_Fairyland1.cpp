@@ -5,7 +5,6 @@
 //   保留编号在 [l, r] 内的边，输出连通块数量。
 //   参数按题面规则由上次答案加密得到（本题 t 控制）。
 // 题目链接：https://www.luogu.com.cn/problem/P5385
-// 原文件  ：src/class204/Code07_Fairyland1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code07_Fairyland1.cpp -o Code07
 // 说明    ：ACM 模式，提交时把结构体名改成 Main。
 // 注意    ：可持久化线段树 MAXT 到 1e7，三个 4 字节数组约 120MB，

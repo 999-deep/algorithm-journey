@@ -7,16 +7,13 @@
 //   1 <= n、k <= 3 * 10^6，1 <= m <= 10^5，1 <= n*n*m <= 10^15
 //   字符集为 f z o u t s y
 // 题目链接：https://www.luogu.com.cn/problem/P5112
-// 原文件  ：src/class179/Code03_LCP1.java（java 版，带 FastReader）
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_LCP1.cpp -o Code03_LCP1
 //           静态数组约 130MB，Windows 下再加 "-Wl,--stack,268435456"
 // 说明    ：ACM 模式，提交时把类名改成 Main。
-//           哈希在 64 位里自然溢出（java 的 long 同样回绕），相等 ⟺ 同值。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 区间lcp达标对，java版
 // 给定一个长度为n的字符串str，还有一个参数k
 // 位置a开头和位置b开头的字符串，如果最长公共前缀的长度 >= k，那么(a, b)构成lcp达标对
 // 构成lcp达标对，必须是不同的位置，并且(a, b)和(b, a)只算一个达标对，不要重复统计
@@ -25,7 +22,6 @@ using namespace std;
 // 1 <= n * n * m <= 10^15    字符集为 f z o u t s y
 // 测试链接 : https://www.luogu.com.cn/problem/P5112
 
-// 保留原 Java 类名
 struct Code03_LCP1 {
 
     static const int MAXN = 3000001;

@@ -1,20 +1,16 @@
 // ============================================================
 // 第 178 集 莫队专题3-莫队二次离线 · Code01_MoOfflineTwice1
-// 题目：区间 k1 二元组个数（洛谷 P4887，java 版）
 //   给定长度 n 的数组 arr 和非负整数 k，位置二元组 (i, j)（i != j）
 //   若 arr[i] ^ arr[j] 的二进制里有 k 个 1，就是一个 k1 二元组；
 //   (i, j) 与 (j, i) 算同一个。m 次查询 l r，打印 arr[l..r] 上的 k1 二元组数。
 //   1 <= n、m <= 10^5，0 <= arr[i]、k < 16384
 // 题目链接：https://www.luogu.com.cn/problem/P4887
-// 原文件  ：src/class178/Code01_MoOfflineTwice1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_MoOfflineTwice1.cpp -o Code01_MoOfflineTwice1
-// 说明    ：ACM 模式，提交时把类名改成 Main。本题卡常，java 版逻辑对但过不了，
 //           同一逻辑的 C++ 版（Code01_MoOfflineTwice2）才能通过。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 莫队二次离线入门题，java版
 // 给定一个长度为n的数组arr，给定一个非负整数k，下面给出k1二元组的定义
 // 位置二元组(i, j)，i和j必须是不同的，并且 arr[i]异或arr[j] 的二进制状态里有k个1
 // 当i != j时，(i, j)和(j, i)认为是相同的二元组

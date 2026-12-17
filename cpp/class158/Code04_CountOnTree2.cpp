@@ -9,10 +9,8 @@
 // 1 <= n、m <= 10^5
 // 1 <= arr[i] <= 2^32 - 1
 // 测试链接 : https://www.luogu.com.cn/problem/P2633
-// 如下实现是C++的版本，C++版本和java版本逻辑完全一样
 // 提交如下代码，可以通过所有测试用例
 //
-// 说明：原 Java 文件里这段 C++ 是整段注释，本次移植把注释取消并补成可编译文件；
 //      按规范去掉了万能头、去掉了 using namespace std、把清空挪进 init()；
 //      点权按题面上限 2^32 - 1 用 long long 存（原注释版用 int 会溢出）
 
@@ -121,7 +119,6 @@ int query(int jobk, int l, int r, int u, int v, int lca, int lcafa) {
 	}
 }
 
-// 递归版，C++可以通过，java无法通过，递归会爆栈
 void dfs(int u, int f) {
 	root[u] = insert(kth(arr[u]), 1, s, root[f]);
 	dep[u] = dep[f] + 1;

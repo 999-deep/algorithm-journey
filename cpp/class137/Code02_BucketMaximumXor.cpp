@@ -4,14 +4,12 @@
 //   单点插入数字、区间查询「区间内任选数字的最大异或和」，
 //   线段树每个结点维护一棵线性基，查询时合并 O(log n) 棵线性基
 // 题目链接：https://www.luogu.com.cn/problem/P4839
-// 原文件  ：src/class137/Code02_BucketMaximumXor.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_BucketMaximumXor.cpp -o Code02
 // 提交时把结构体名改成 Main
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 原 java 注释逐条保留：
 // P哥的桶
 // 一共有n个桶，排成一排，编号1~n，每个桶可以装下任意个数字
 // 高效的实现如下两个操作
@@ -22,7 +20,6 @@ using namespace std;
 // 测试链接 : https://www.luogu.com.cn/problem/P4839
 // 提交以下的code，提交时请把类名改成"Main"，可以通过所有测试用例
 
-// 保留原 Java 类名
 struct Code02_BucketMaximumXor {
 
     static const int MAXN = 50001;
@@ -30,7 +27,6 @@ struct Code02_BucketMaximumXor {
     static const int BIT = 30;
 
     // 线段树的每个范围上维护线性基
-    // 注意：原 java 的注释写的是「每个范围上维护线性基」，
     // 而 add 是把 jobv 插入到根到叶路径上的每一个结点里（不只叶子），
     // 所以任意一个点上的数字会出现在它所有祖先范围的线性基中。
     inline static int treeBasis[MAXN << 2][BIT + 1];
@@ -51,7 +47,6 @@ struct Code02_BucketMaximumXor {
 
     static bool insert(int* basis, int num) {
         for (int i = BIT; i >= 0; i--) {
-            // 原 java 写的是 num >> i == 1：
             // 由于是从高位往低位走，走到第 i 位时更高位已经被消成 0，
             // 所以 (num >> i) == 1 与「第 i 位是 1」完全等价，这里原样保留。
             if ((num >> i) == 1) {

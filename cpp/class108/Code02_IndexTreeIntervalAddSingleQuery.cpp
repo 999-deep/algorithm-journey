@@ -3,13 +3,11 @@
 // 题目：树状数组范围增加、单点查询模版（P3368 【模板】树状数组 2）
 //   给定长度为 n 的数列，支持「[l,r] 每个数加 v」和「查询第 i 个数」两种操作。
 // 题目链接：https://www.luogu.com.cn/problem/P3368
-// 原文件  ：src/class108/Code02_IndexTreeIntervalAddSingleQuery.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_IndexTreeIntervalAddSingleQuery.cpp -o Code02
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code02_IndexTreeIntervalAddSingleQuery {
 
     static const int MAXN = 500002;

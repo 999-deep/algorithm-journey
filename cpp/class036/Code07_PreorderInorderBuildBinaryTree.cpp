@@ -5,14 +5,12 @@
 //   就能切出左右子树在两段序列里的区间，递归建树。
 //   元素互不相同，所以中序位置可以建 map。
 // 题目链接：https://leetcode.cn/problems/construct-binary-tree-from-preorder-and-inorder-traversal/
-// 原文件  ：src/class036/Code07_PreorderInorderBuildBinaryTree.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code07_PreorderInorderBuildBinaryTree.cpp -o Code07
 // 提交 LeetCode 时把类名改成 Solution。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code07_PreorderInorderBuildBinaryTree {
 
     // 不提交这个类

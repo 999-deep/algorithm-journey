@@ -2,13 +2,11 @@
 // 第 097 集【必备】质数判断、质因子分解、质数筛  ·  Code02_LargeNumberIsPrime1
 // 题目：判断较大的数字是否是质数（Miller-Rabin 测试，long long 版）
 // 题目链接：https://www.luogu.com.cn/problem/U148828
-// 原文件  ：src/class097/Code02_LargeNumberIsPrime1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_LargeNumberIsPrime1.cpp -o Code02_1
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 //
 // 判断较大的数字是否是质数(Miller-Rabin测试)
 // 测试链接 : https://www.luogu.com.cn/problem/U148828

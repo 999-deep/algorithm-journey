@@ -5,7 +5,6 @@
 //   使得到离它最近的陆地格子的曼哈顿距离最大，返回该距离；
 //   只有陆地或只有海洋则返回 -1。
 // 题目链接：https://leetcode.cn/problems/as-far-from-land-as-possible/
-// 原文件  ：src/class062/Code01_AsFarFromLandAsPossible.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_AsFarFromLandAsPossible.cpp -o Code01
 // 说明    ：LeetCode 模式，提交时把 struct 名改成 Solution。
 // ============================================================
@@ -21,7 +20,6 @@ using namespace std;
 // (x0, y0) 和 (x1, y1) 这两个单元格之间的距离是 |x0 - x1| + |y0 - y1| 。
 // 测试链接 : https://leetcode.cn/problems/as-far-from-land-as-possible/
 
-// 保留原 Java 类名（提交 LeetCode 时改名 Solution）
 struct Code01_AsFarFromLandAsPossible {
 
     static const int MAXN = 101;

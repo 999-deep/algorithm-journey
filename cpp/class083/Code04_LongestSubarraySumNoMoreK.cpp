@@ -4,7 +4,6 @@
 //   无序数组 arr（元素可正、可负、可 0），求所有子数组中累加和 <= k 的最长长度。
 //   要求 O(n)。
 // 题目链接：https://www.nowcoder.com/practice/3473e545d6924077a4f7cbc850408ade
-// 原文件  ：src/class083/Code04_LongestSubarraySumNoMoreK.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_LongestSubarraySumNoMoreK.cpp -o Code04
 // 说明    ：ACM 模式，提交时把 struct 名改成 Main。
 // ============================================================
@@ -22,14 +21,12 @@ using namespace std;
 
 // 至今的最优解，全网题解几乎都是我几年前讲的方法
 
-// 保留原 Java 类名
 struct Code04_LongestSubarraySumNoMoreK {
 
     static const int MAXN = 100001;
 
     inline static int nums[MAXN];
 
-    // 原 java 用 int 存，这里用 long long：n = 1e5、|nums[i]| 可达 1e9 时
     // 前缀和能到 1e14，int 会溢出。比较和减法逻辑完全不变。
     inline static long long minSums[MAXN];
 
@@ -37,7 +34,6 @@ struct Code04_LongestSubarraySumNoMoreK {
 
     inline static int n, k;
 
-    // ---------------- 高效输入：fread 快读，对应原 java 的 StreamTokenizer ----------------
     inline static char buf[1 << 16];
     inline static int blen = 0, bpos = 0;
 

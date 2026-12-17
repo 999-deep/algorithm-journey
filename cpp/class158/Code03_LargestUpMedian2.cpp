@@ -10,10 +10,8 @@
 // 1 <= m <= 25000
 // 1 <= arr[i] <= 10^9
 // 测试链接 : https://www.luogu.com.cn/problem/P2839
-// 如下实现是C++的版本，C++版本和java版本逻辑完全一样
 // 提交如下代码，可以通过所有测试用例
 //
-// 说明：原 Java 文件里这段 C++ 是整段注释，本次移植把注释取消并补成可编译文件；
 //      按规范去掉了万能头、去掉了 using namespace std、把清空挪进 init()
 
 #include <iostream>

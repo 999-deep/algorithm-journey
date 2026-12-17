@@ -1,5 +1,4 @@
-﻿// 树状数组套线段树，java版
-// 给定一个长度为n的数组arr，下标1~n，每条操作都是如下5种类型中的一种，一共进行m次操作
+﻿// 给定一个长度为n的数组arr，下标1~n，每条操作都是如下5种类型中的一种，一共进行m次操作
 // 操作 1 x y z : 查询数字z在arr[x..y]中的排名
 // 操作 2 x y z : 查询arr[x..y]中排第z名的数字
 // 操作 3 x y   : arr中x位置的数字改成y
@@ -9,11 +8,9 @@
 // 数组中的值永远在[0, 10^8]范围内
 // 测试链接 : https://www.luogu.com.cn/problem/P3380
 // 本题之后增加了测试用例，数据范围放大到 2 * 10^5
-// 树状数组套线段树的java实现和C++实现都能通过
 //
 // C++17 移植说明：
 // 1. 外层是树状数组（下标是 arr 的位置），每个树状数组节点 root[i] 挂一棵权值线段树
-//    （下标是离散化后的数字排名 1~s），与 Java 版逐行对应。
 // 2. left/right 改名 ls/rs：std::left / std::right 与全局数组同名会冲突，纯改名。
 // 3. 查询时把 r 位置的 O(log n) 棵树记进 addTree、l-1 位置的记进 minusTree，
 //    然后在权值线段树上同步向下走、边减边累加，所以 innerSmall / innerQuery
@@ -237,7 +234,6 @@ void prepare() {
 	}
 }
 
-// 读写工具类，对应 Java 里的 StreamTokenizer
 static char rbuf[1 << 16];
 static int rptr = 0, rlen = 0;
 static char rtoken[64];

@@ -5,14 +5,11 @@
 //   并且不能自己寄给自己。返回一共有多少种寄信的方法。
 //   1 <= n <= 20。
 // 题目链接：https://www.luogu.com.cn/problem/P1595
-// 原文件  ：src/class145/Code01_Derangement.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_Derangement.cpp -o Code01
-// 提交时把结构体名改成 Main（原 java 注释也是这么写的）
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code01_Derangement {
 
 	// 普通动态规划的方法
@@ -54,7 +51,6 @@ struct Code01_Derangement {
 
 #ifndef NO_MAIN
 int main() {
-	// 原 java 用 StreamTokenizer 读入，C++ 用 scanf 等价替代
 	int n;
 	if (scanf("%d", &n) != 1) {
 		return 0;

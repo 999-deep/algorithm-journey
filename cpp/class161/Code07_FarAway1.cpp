@@ -1,5 +1,4 @@
-﻿// 遥远的国度，java版 的 C++17 移植
-// 一共有n个节点，给定n-1条边，节点连成一棵树，给定树的初始头节点，给定每个点的点权
+﻿// 一共有n个节点，给定n-1条边，节点连成一棵树，给定树的初始头节点，给定每个点的点权
 // 一共有m条操作，每种操作是如下3种类型中的一种
 // 操作 1 x     : 树的头节点变成x，整棵树需要重新组织
 // 操作 2 x y v : x到y的路径上，所有节点的值改成v
@@ -13,7 +12,6 @@
 // 2. main 调迭代版 dfs3 / dfs4；递归版 dfs1 / dfs2 保留作对照。
 // 3. 换根后查子树分三种情况（root == u / root 不在 u 的原子树 / root 在 u 的原子树里），
 //    第三种要减掉"装着 root 的那个儿子"子树，剩下的两段分别是 [1, dfn[son)-1] 和 [dfn[son)+siz[son), n]。
-//    java 版这里没加 dfn[son)-1 >= 1 的判断，但 son 一定是 u 的儿子，dfn[son] >= dfn[u]+1 >= 2，恒成立。
 
 #include <iostream>
 #include <cstring>
@@ -52,7 +50,6 @@ void addEdge(int u, int v) {
 	head[u] = cntg;
 }
 
-// 递归版，C++可以通过，java会爆栈
 void dfs1(int u, int f) {
 	fa[u] = f;
 	dep[u] = dep[f] + 1;
@@ -74,7 +71,6 @@ void dfs1(int u, int f) {
 	}
 }
 
-// 递归版，C++可以通过，java会爆栈
 void dfs2(int u, int t) {
 	top[u] = t;
 	dfn[u] = ++cntd;

@@ -4,10 +4,8 @@
 // 题意：餐厅连续营业openDays天，第i天需要need[i]个干净餐巾，餐巾用完就变脏了；每天都可以买新餐巾，每个花费buyCost，买来当天就能使用；每天结束时，每个脏餐巾可以送去快洗或慢洗，也可以留到以后再洗；快洗每个花费fastCost，第i天送洗，第 i + fastDays 天可以使用；慢洗每个花费slowCost，第i天送洗，第 i + slowDays 天可以使用；求满足每天餐巾需求的最小总花费；slowCost < fastCost      fastDays < slowDays
 // 题目链接：https://www.luogu.com.cn/problem/P1251
 // 数据：1 <= openDays <= 2000    1 <= need[i] <= 10^7 / 1 <= buyCost、slowCost、fastCost <= 10^4
-// 原文件  ：src/class210/Code05_NapkinPlan2.java
 //           （原文件把 C++ 代码整段注释掉了，本文件是解注释整理版）
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_NapkinPlan2.cpp -o Code
-// 说明    ：ACM 模式，原样提交即可（原 java 也只有一个 main）。
 // ============================================================
 #include <bits/stdc++.h>
 

@@ -1,5 +1,4 @@
-﻿// 线段树套平衡树，java版
-// 给定一个长度为n的数组arr，下标1~n，每条操作都是如下5种类型中的一种，一共进行m次操作
+﻿// 给定一个长度为n的数组arr，下标1~n，每条操作都是如下5种类型中的一种，一共进行m次操作
 // 操作 1 x y z : 查询数字z在arr[x..y]中的排名
 // 操作 2 x y z : 查询arr[x..y]中排第z名的数字
 // 操作 3 x y   : arr中x位置的数字改成y
@@ -9,13 +8,11 @@
 // 数组中的值永远在[0, 10^8]范围内
 // 测试链接 : https://www.luogu.com.cn/problem/P3380
 // 线段树套平衡树不是正解，操作2的复杂度较高，正解是题目4的实现
-// 加上是java实现，常数较大，无法通过
 // 想通过用C++实现，本节课Code03_SegmentWithBalanced2文件就是C++的实现
 // 两个版本的逻辑完全一样，C++版本可以通过所有测试
 //
 // C++17 移植说明：
 // 1. 外层是下标线段树（节点 i 对应一棵替罪羊树 root[i]），内层替罪羊树维护该段的值域，
-//    与 Java 版逐行对应：insert 1 个节点、删除只打 alive 标记、重建复用节点。
 // 2. 递归深度：外层线段树 O(log n)，内层替罪羊树高度 O(log n)，最坏 ~2 * 18 层，不用改迭代。
 // 3. INF 用 INT_MAX，-INF 就是 -INT_MAX（= -2147483647），和题面要求的哨兵值一致。
 
@@ -307,7 +304,6 @@ int post(int jobl, int jobr, int jobv, int l, int r, int i) {
 	return ans;
 }
 
-// 读写工具类，对应 Java 里的 FastReader（fread 版）
 static char rbuf[1 << 16];
 static int rptr = 0, rlen = 0;
 static char rtoken[64];

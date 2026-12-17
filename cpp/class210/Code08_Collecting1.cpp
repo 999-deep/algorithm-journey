@@ -6,17 +6,14 @@
 //       求 k 个人最多收集多少件物品。
 // 题目链接：https://atcoder.jp/contests/abc214/tasks/abc214_h
 // 数据：1 <= n、m <= 2 * 10^5 / 1 <= k <= 10 / 1 <= arr[i] <= 10^9
-// 原文件  ：src/class210/Code08_Collecting1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code08_Collecting1.cpp -o Code08
 // 说明    ：ACM 模式，原样提交即可。
 //           注意：tarjan() 是递归实现，最坏是一条长链，递归深度可达 n = 2 * 10^5。
-//           java 版同样递归，这里保留递归不改成迭代（改迭代要手写栈，逻辑易错）。
 //           在 linux 上提交没问题；本地 Windows 跑大链数据可能爆栈，属正常现象。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名，写成同名 struct
 struct Code08_Collecting1 {
 
     using ll = long long;

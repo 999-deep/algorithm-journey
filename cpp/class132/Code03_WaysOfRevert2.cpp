@@ -5,7 +5,6 @@
 //   arr[i] <= max(arr[i-1], arr[i+1])，且 arr[1] <= arr[2]、arr[n] <= arr[n-1]。
 //   输入里 0 表示该位置的数字丢失，返回还原成合法数组的方法数，对 998244353 取模。
 // 题目链接：https://www.nowcoder.com/practice/49c5284278974cbda474ec13d8bd86a9
-// 原文件  ：src/class132/Code03_WaysOfRevert2.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_WaysOfRevert2.cpp -o Code03
 // 提交牛客时把结构体名改成 Main，可以通过所有测试用例
 // 说明：与 Code03_WaysOfRevert1 同一道题，用后缀和 suf0 / 前缀和 pre1 把枚举优化成 O(1)。
@@ -13,7 +12,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code03_WaysOfRevert2 {
 
 	static const int MOD = 998244353;
@@ -65,7 +63,6 @@ struct Code03_WaysOfRevert2 {
 					dp[v][s] = ans;
 				}
 			}
-			// 原来 Java 是临时变量交换引用，C++ 里直接逐元素交换
 			for (int v = 0; v <= m; v++) {
 				memo[v][0] = dp[v][0];
 				memo[v][1] = dp[v][1];

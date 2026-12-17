@@ -5,16 +5,13 @@
 //   冒泡排序、插入排序，三份结果必须完全一致；不一致就说明
 //   至少有一份实现写错了，把出错现场打出来再 debug。
 // 题目链接：无（课程演示代码，非 OJ 题目）
-// 原文件  ：src/class005/Validator.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Validator.cpp -o Validator
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Validator {
 
-    // C++ 版补充：Java 的 Math.random() 全局可用，C++ 用 mt19937_64 代替。
     // 只在类内用，固定一个引擎，避免每次调用都重新播种。
     inline static mt19937_64 rng{ random_device{}() };
 
@@ -55,7 +52,6 @@ struct Validator {
     // 为了验证
     static bool sameArray(const vector<int>& arr1, const vector<int>& arr2) {
         int n = (int)arr1.size();
-        // C++ 版补充：原 Java 只按 arr1 的长度比，长度不同会越界；
         // 这里先比长度，长度不一样直接判不等
         if ((int)arr2.size() != n) {
             return false;
@@ -156,7 +152,6 @@ int main() {
             // 打印是什么例子，出错的
             // 打印三个功能，各自排序成了什么样
             // 可能要把例子带入，每个方法，去debug！
-            // C++ 版补充：原 Java 这几句只是注释，真出错时把现场打出来
             cout << "原始数组: ";
             Validator::printArray(arr);
             cout << "选择排序: ";

@@ -4,7 +4,6 @@
 //   n 点无向图，queries[j]={p,q,limit}，判断 p 到 q 是否存在
 //   每条边都严格小于 limit 的路径
 // 题目链接：https://leetcode.cn/problems/checking-existence-of-edge-length-limited-paths/
-// 原文件  ：src/class061/Code04_CheckingExistenceOfEdgeLengthLimit.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_CheckingExistenceOfEdgeLengthLimit.cpp -o Code04
 // 提交 LeetCode 时把结构体名改成 Solution
 // ============================================================

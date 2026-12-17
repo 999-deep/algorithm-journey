@@ -4,7 +4,6 @@
 //   n 个点 m 条边的有向图。两点 u、v 只要 u 能到 v 或 v 能到 u，
 //   就叫「有路」。判断任意两点是否都有路：Yes / No。
 // 题目链接：https://www.luogu.com.cn/problem/P10944
-// 原文件  ：src/class189/Code09_HasPath1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code09_HasPath1.cpp -o Code09_HasPath1
 // 说明    ：ACM 模式，提交时把类名改成 Main。
 // ============================================================

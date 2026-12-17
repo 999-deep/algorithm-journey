@@ -3,7 +3,6 @@
 // 题目：使数组和能被 P 整除（Make Sum Divisible by P）
 //   移除最短的一段子数组（可以为空，但不能移除整个数组），使剩余元素和能被 p 整除。
 // 题目链接：https://leetcode.cn/problems/make-sum-divisible-by-p/
-// 原文件  ：src/class046/Code06_MakeSumDivisibleByP.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code06_MakeSumDivisibleByP.cpp -o Code06
 // 说明    ：LeetCode 模式，提交时把结构体名改成 Solution 即可。
 // ============================================================
@@ -34,7 +33,6 @@ struct Code06_MakeSumDivisibleByP {
         for (int i = 0, cur = 0, find; i < (int)nums.size(); i++) {
             // 0...i这部分的余数
             // 注意：cur < p <= 1e9、nums[i] <= 1e9，所以 cur + nums[i] < 2e9，
-            //      int 放得下（Java 这一行也是 int 运算）；C++ 这一点和 Java 一致
             cur = (cur + nums[i]) % p;
             find = cur >= mod ? (cur - mod) : (cur + p - mod);
             // find = (cur + p - mod) % p;
@@ -50,7 +48,6 @@ struct Code06_MakeSumDivisibleByP {
 
 #ifndef NO_MAIN
 int main() {
-    // 原 java 没有 main（LeetCode 接口题），这里补一个最小演示
     vector<int> nums = {3, 1, 4, 2};
     cout << "minSubarray({3,1,4,2}, 6) = "
          << Code06_MakeSumDivisibleByP::minSubarray(nums, 6)

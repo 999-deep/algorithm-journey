@@ -6,14 +6,12 @@
 //       保留两位小数。
 // 题目链接：https://www.luogu.com.cn/problem/P2053
 // 数据：2 <= a <= 9 / 1 <= b <= 60 / 1 <= mat[i][j] <= 1000
-// 原文件  ：src/class210/Code03_RepairCar1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_RepairCar1.cpp -o Code03
 // 说明    ：ACM 模式，原样提交即可。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名，写成同名 struct
 struct Code03_RepairCar1 {
 
     static const int MAXN = 1001;

@@ -3,9 +3,6 @@
 // 题目：缩点最短路 · 洛谷 P2169 正则表达式
 //   同属一个强连通分量的两点互相到达代价为 0，求 1 到 n 的最小边权和。
 // 题目链接：https://www.luogu.com.cn/problem/P2169
-// 原文件  ：src/class190/Code06_MinimumTime2.java
-// 说明    ：原 java 文件正文是整段注释的 C++ 代码（左老师 C++ 版），
-//          这里还原成可编译文件，逻辑与 Java 版一致。
 // 编译    ：g++ -std=c++17 -O2 -Wall Code06_MinimumTime2.cpp -o Code06b
 // 注意    ：递归 tarjan，n 到 2*10^5，Windows 默认 1MB 栈上长链会爆栈，
 //          本地跑深链加 '-Wl,--stack,67108864'。

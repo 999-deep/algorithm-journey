@@ -1,18 +1,14 @@
 ﻿// ============================================================
 // 第 203 集【挺难】LCT专题3-LCT维护边权、生成树的题目  ·  Code05_StrictSecondMinimum3
 // 题目：严格次小生成树（洛谷 P4180，并查集判连通）
-//   同上，但连通性交给并查集判断，少一半 LCT 操作，java 也能过。
 //   这是本题的正式解法。
 // 题目链接：https://www.luogu.com.cn/problem/P4180
-// 原文件  ：src/class203/Code05_StrictSecondMinimum3.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_StrictSecondMinimum3.cpp -o Code05_StrictSecondMinimum3
-// 说明    ：由原 java 版逐句转写；LCT 的 splay 部分与原代码一一对应，未做任何改写。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
 
-// 严格次小生成树，并查集判断连通性，java版
 // 一共n个点、m条无向边，每条边有边权，图中可能存在自环
 // 严格次小生成树的边权和，必须严格大于最小生成树的边权和
 // 题目保证严格次小生成树一定存在，打印其边权和
@@ -23,7 +19,6 @@ using namespace std;
 // 提交以下的code，提交时请把类名改成"Main"，可以通过所有测试用例
 
 
-// 保留原 Java 类名
 struct Code05_StrictSecondMinimum3 {
 
     static const int MAXN = 400001;
@@ -35,7 +30,6 @@ struct Code05_StrictSecondMinimum3 {
     inline static int ey[MAXM];
     inline static int ew[MAXM];
 
-    // 并查集检查连通性，优化常数时间，否则java的实现会被卡常
     inline static int father[MAXN];
 
     inline static int fa[MAXN];

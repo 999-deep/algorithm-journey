@@ -5,7 +5,6 @@
 //   后涂的覆盖先涂的，求涂成目标串的最少次数。
 // 题目链接：https://www.luogu.com.cn/problem/P4170
 //           https://leetcode.cn/problems/strange-printer/
-// 原文件  ：src/class077/Code02_Coloring.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_Coloring.cpp -o Code02
 // 说明    ：ACM 模式（洛谷 P4170），提交时把 struct 名改成 Main；
 //            LeetCode 版只需把类名改成 Solution。
@@ -28,7 +27,6 @@ using namespace std;
 // 这是输入输出处理效率很高的写法
 // 提交以下的code，提交时请把类名改成"Main"，可以直接通过
 
-// 保留原 Java 类名
 struct Code02_Coloring {
 
     // 时间复杂度O(n^3)
@@ -36,7 +34,6 @@ struct Code02_Coloring {
     static int strangePrinter(const string& str) {
         int n = (int)str.size();
         if (n == 0) {
-            // 原 Java 会在 n == 0 时写 dp[-1][-1] 越界；题目保证串非空，这里补一行保护
             return 0;
         }
         vector<vector<int>> dp(n, vector<int>(n, 0));

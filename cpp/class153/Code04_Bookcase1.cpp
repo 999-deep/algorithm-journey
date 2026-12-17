@@ -1,6 +1,5 @@
 ﻿// ============================================================
 // 第 153 集【扩展】有序表专题6-Splay树  ·  Code04_Bookcase1
-// 题目：书架（洛谷 P2596，Splay 实现，java 版转写）
 //   给定一个长度为 n 的排列，由数字 1、2、3...n 组成，实现如下五种操作
 //   Top s      : 数字s移动到最左边
 //   Bottom s   : 数字s移动到最右边
@@ -9,7 +8,6 @@
 //   Query s    : 查询从左往右第s位的数字
 //   所有操作保证都是合法的；1 <= n, m <= 80000
 // 题目链接：https://www.luogu.com.cn/problem/P2596
-// 原文件  ：src/class153/Code04_Bookcase1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_Bookcase1.cpp -o Code04
 // 说明    ：move 与 std::move 同名、left/right/size 与 std 同名，本文件
 //           不写 using namespace std;，一律显式 std::，名字保持原样。
@@ -18,7 +16,6 @@
 #include <string>
 #include <algorithm>
 
-// 书架(java版)
 // 给定一个长度为n的排列，由数字1、2、3...n组成，实现如下五种操作
 // Top s      : 数字s移动到最左边
 // Bottom s   : 数字s移动到最右边
@@ -29,7 +26,6 @@
 // 测试链接 : https://www.luogu.com.cn/problem/P2596
 // 提交以下的code，提交时请把类名改成"Main"，可以通过所有测试用例
 
-// 保留原 Java 类名
 struct Code04_Bookcase1 {
 
 	static const int MAXN = 80005;

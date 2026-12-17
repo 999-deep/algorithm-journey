@@ -4,9 +4,7 @@
 //   n 个点先有一棵始终存在的树；另有 m 条只在 [l, r] 天存在的道路，边权是过路费（同一天只收一次）。
 //   求每天从 1 号点出发遍历所有点的最小总费用 + 1，天数固定 32766。
 // 题目链接：https://www.luogu.com.cn/problem/P4319
-// 原文件  ：src/class203/Code06_ChangingRoads2.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code06_ChangingRoads2.cpp -o Code06_ChangingRoads2
-// 说明    ：由原 java 版逐句转写；LCT 的 splay 部分与原代码一一对应，未做任何改写。
 // ============================================================
 #include <bits/stdc++.h>
 

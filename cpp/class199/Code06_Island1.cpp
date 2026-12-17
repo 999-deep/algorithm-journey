@@ -6,7 +6,6 @@
 //   （也就是基环树直径），把所有块的直径加起来输出。
 //   2 <= n <= 10^6，1 <= 边权 <= 10^8
 // 题目链接：https://www.luogu.com.cn/problem/P4381
-// 原文件  ：src/class199/Code06_Island1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code06_Island1.cpp -o Code06
 // 说明    ：ACM 模式，提交时把结构体名改成 Main。
 //           找环有 dfs1(递归) / dfs2(手写栈) 两份，compute 调 dfs2；
@@ -15,7 +14,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code06_Island1 {
 
     static const int MAXN = 1000001;

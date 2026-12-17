@@ -1,13 +1,11 @@
 ﻿// ============================================================
 // 第 177 集 莫队专题2-回滚莫队、树上莫队 · Code06_BaldChief2
 // 题目：秃子酋长（作者提供的 C++ 版本，本题用它才能卡过）
-//   原 java 文件里是一整段被注释掉的 C++ 代码，这里还原成可编译的 .cpp。
 //   逻辑与 Code06_BaldChief1 完全一样，输入输出用 cin / cout。
 //   作者原版数组名是 lst / nxt；本仓库统一用 last / next_，
 //   因为 C++ 的 <bits/stdc++.h> 里已经有 std::next，叫 next 会和它重名。
 //   1 <= n、m <= 5 * 10^5
 // 题目链接：https://www.luogu.com.cn/problem/P8078
-// 原文件  ：src/class177/Code06_BaldChief2.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code06_BaldChief2.cpp -o Code06_BaldChief2
 // 说明    ：ACM 模式，提交时把类名改成 Main。
 // ============================================================

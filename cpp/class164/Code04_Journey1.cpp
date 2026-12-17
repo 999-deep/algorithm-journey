@@ -1,5 +1,4 @@
-﻿// 归程，对应 Code04_Journey1.java（Java 版转写）
-// 一共有 n 个点，m 条无向边，原图连通，每条边有长度 l 和海拔 a
+﻿// 一共有 n 个点，m 条无向边，原图连通，每条边有长度 l 和海拔 a
 // 查询 x y : 起初走过海拔 > y 的边免费（可以开车），车不能走海拔 <= y 的边；
 //            可以在任意节点下车，之后步行经过的每条边长度都算进步行长度；
 //            从 x 到 1 号点，最小步行长度
@@ -7,12 +6,8 @@
 // 测试链接 : https://www.luogu.com.cn/problem/P4768
 //
 // 转写说明：
-//   1. 保留 Java 版二维 edge 数组（u、v、l、a）和 qsort，按海拔 a 降序建重构树；
 //   2. 保留「dijkstra 求 1 到各点的最短路 → 重构树上子树取 min」的两段式；
-//      Java 的 PriorityQueue<int[]> 换成 std::priority_queue<std::pair<int,int>>（存 (dist, node)）；
-//   3. 保留 Java 版的迭代版 find 和「递归 dfs1 作对照 + main 用迭代 dfs2」；
 //   4. 距离用 int 是安全的：题面 l <= 1e4，最短路至多 (n-1) * 1e4 ≈ 2e9 < INF = 2000000001；
-//   5. Java 的 FastIO 换成 cin/cout；新增 initAll() 便于反复调用 solve()。
 
 #include <algorithm>
 #include <cstdlib>
@@ -124,7 +119,6 @@ void addEdgeK(int u, int v) {
     headk[u] = cntk;
 }
 
-// 并查集的 find 方法，原 Java 注释：需要改成迭代版不然会爆栈
 int find(int i) {
     int size = 0;
     while (i != father[i]) {
@@ -163,7 +157,6 @@ void kruskalRebuild() {
     }
 }
 
-// dfs1 是递归函数，原 Java 注释说需要改成迭代版；这里递归版留着作对照
 void dfs1(int cu, int fa) {
     stjump[cu][0] = fa;
     for (int p = 1; p < MAXP; p++) {

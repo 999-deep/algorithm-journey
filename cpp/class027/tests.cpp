@@ -216,7 +216,6 @@ static void testMaxCover() {
         }
         Code02_MaxCover::n = n;
         int got = Code02_MaxCover::compute();
-        // 注意：原 Java 注释写「左闭右闭」，但代码是 heap[0] <= line[i][0] 才弹，
         // 也就是 [1,4] 与 [4,5] 端点相接不算重合（半开语义），和课上说明一致。
         // 所以这里对拍的是 half-open 暴力，而不是闭区间暴力。
         check(got == bruteRooms(v), "MaxCover: 与半开区间暴力不一致");

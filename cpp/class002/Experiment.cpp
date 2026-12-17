@@ -5,21 +5,17 @@
 //   每个人都必须拿出 1 元给除自己以外的其他人（给谁完全随机）；
 //   本轮钱数为 0 的人可以不给，但仍可以接收。
 //   很多很多轮之后，问这 100 人的社会财富分布很均匀吗？用基尼系数衡量。
-// 题目链接：无（原 java 就是 main 演示程序，没有测试链接）
-// 原文件  ：src/class002/Experiment.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Experiment.cpp -o Experiment
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Experiment {
 
     // 原 main 里写死的规模
     static const int DEFAULT_N = 100;
     static const int DEFAULT_T = 1000000;
 
-    // 原 java 用 Math.random()。C++ 这里换成可复现的 mt19937_64：
     // 一是让 tests.cpp 能固定种子做对拍，二是同一份代码跑两次结果一致。
     inline static mt19937_64 rng{20221231ULL};
 
@@ -76,8 +72,6 @@ struct Experiment {
             }
         }
         cout << "\n";
-        // Java 的 double 拼接是「最短往返表示」，C++ 默认只留 6 位有效数字，
-        // 这里用 15 位有效数字贴近 Java 的输出精度
         ostringstream oss;
         oss << setprecision(15) << calculateGini(wealth);
         cout << "这个社会的基尼系数为 : " << oss.str() << "\n";

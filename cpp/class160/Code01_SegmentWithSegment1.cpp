@@ -1,5 +1,4 @@
-﻿// 线段树套线段树，java版
-// 人有三种属性，身高、活泼度、缘分值
+﻿// 人有三种属性，身高、活泼度、缘分值
 // 身高为int类型，活泼度和缘分值为小数点后最多1位的double类型
 // 实现一种结构，提供如下两种类型的操作
 // 操作 I a b c   : 加入一个人，身高为a，活泼度为b，缘分值为c
@@ -10,12 +9,8 @@
 // 测试链接 : https://acm.hdu.edu.cn/showproblem.php?pid=1823
 //
 // C++17 移植说明：
-// 1. Java 的二维数组 tree[n << 2][m << 2] 原样保留，静态数组在 BSS 里零初始化，
 //    但所有格子都要先被 innerBuild 置成 -1，所以不能省 outerBuild。
-// 2. 读入用 fread 手写 reader 替代 Java 的 Kattio（Kattio 是按行 StringTokenizer，
 //    语义等价，都是"按空白切 token"）。
-// 3. Java 的 (int)(x * 10) 原样保留：本集所有浮点数最多 1 位小数，
-//    这个转换在 IEEE double 下的行为与 Java 完全一致（同一个乘积、同一个向零截断）。
 
 #include <cstdio>
 #include <cstdlib>
@@ -109,7 +104,6 @@ int outerQuery(int jobxl, int jobxr, int jobyl, int jobyr, int xl, int xr, int x
 	return ans;
 }
 
-// 读写工具类，对应 Java 里的 Kattio（fread 版）
 static char rbuf[1 << 16];
 static int rptr = 0, rlen = 0;
 static char rtoken[64];

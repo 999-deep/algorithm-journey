@@ -3,7 +3,6 @@
 // 题目：预测赢家（LeetCode 486）
 //   两人轮流从数组两端取数，都取最优点，判断先手得分是否 >= 后手（平局算先手赢）。
 // 题目链接：https://leetcode.cn/problems/predict-the-winner/
-// 原文件  ：src/class076/Code02_PredictTheWinner.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_PredictTheWinner.cpp -o Code02
 // 说明    ：LeetCode 模式，提交时把 struct 名改成 Solution。
 //           三版：暴力递归 -> 记忆化搜索 -> 严格位置依赖
@@ -24,7 +23,6 @@ using namespace std;
 // 你可以假设每个玩家的玩法都会使他的分数最大化
 // 测试链接 : https://leetcode.cn/problems/predict-the-winner/
 
-// 保留原 Java 类名（提交 LeetCode 时改名 Solution）
 struct Code02_PredictTheWinner {
 
     // 暴力尝试
@@ -114,7 +112,6 @@ struct Code02_PredictTheWinner {
 };
 
 #ifndef NO_MAIN
-// 原 java 是 LeetCode 接口，没有 main；这里给一个本地自测用的读入
 // 输入：n，随后 n 个整数
 int main() {
     int n;

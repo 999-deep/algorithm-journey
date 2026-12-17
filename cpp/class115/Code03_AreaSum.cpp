@@ -3,15 +3,12 @@
 // 题目：矩形面积并
 //   给定 n 个矩形的左下角、右上角，求并集面积。
 // 题目链接：https://www.luogu.com.cn/problem/P5490
-// 原文件  ：src/class115/Code03_AreaSum.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_AreaSum.cpp -o Code05
 // 说明    ：ACM 模式，提交时把结构体名改成 Main 即可。
-//           原 java 注释：这是输入输出处理效率很高的写法。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code03_AreaSum {
 
 	// 原版是 200001：n = 1e5 时 2n = 200000，若所有 y 值两两不同则 m = 200000，
@@ -21,7 +18,6 @@ struct Code03_AreaSum {
 
 	inline static int rec[MAXN][4];
 
-	// 原 Java 是 int[MAXN][4]；C++ 用 std::array 才能整体排序（原生二维数组不可赋值）
 	inline static array<int, 4> line[MAXN];
 
 	inline static int ysort[MAXN];

@@ -1,14 +1,11 @@
 ﻿// ============================================================
 // 第 192 集【挺难】边双缩点的更多题  ·  Code01_PursuitArtifacts1
-// 题目：追寻文物（java 版）· 洛谷 CF652E / Codeforces 652E
 //   无向图 n 点 m 边，边上有 0/1 属性表示有没有商品；给 s、t，
 //   沿途每条边最多走一次，问 s 到 t 能不能至少经过一条有商品的边。
 // 题目链接：https://www.luogu.com.cn/problem/CF652E
 //          https://codeforces.com/problemset/problem/652/E
-// 原文件  ：src/class192/Code01_PursuitArtifacts1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_PursuitArtifacts1.cpp -o Code01_1
 // 说明    ：ACM 模式，提交时把结构体名改成 Main 之外的形式也行，
-//          原 java 注释要求改成 Main，C++ 直接提交 main 即可。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
@@ -20,7 +17,6 @@ using namespace std;
 // 测试链接 : https://www.luogu.com.cn/problem/CF652E
 // 测试链接 : https://codeforces.com/problemset/problem/652/E
 
-// 保留原 Java 类名
 struct Code01_PursuitArtifacts1 {
 
     static const int MAXN = 300001;

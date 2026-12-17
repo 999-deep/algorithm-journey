@@ -1,10 +1,8 @@
 ﻿// ============================================================
 // 第 194 集【挺难】圆方树（点双 + LCA / 树剖）  ·  Code10_LandPlanning2
-// 题目：国土规划 · 洛谷 P10517（同一题的 C++ 版，原 java 里整段注释的版本）
 //   每次翻转一个点的 0/1 状态，问有多少个状态为 0 的点删掉后，所有 1 点仍连通。
 //   2 <= n <= 1e5，1 <= m、q <= 2e5
 // 题目链接：https://www.luogu.com.cn/problem/P10517
-// 原文件  ：src/class194/Code10_LandPlanning2.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code10_LandPlanning2.cpp -o Code10_LandPlanning2
 // 说明    ：作者提供的 C++ 提交版，只有递归写法；用 set 的 lower_bound/upper_bound
 //           实现 TreeSet.lower/higher 的绕回语义。

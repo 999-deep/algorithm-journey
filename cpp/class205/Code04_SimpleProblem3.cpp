@@ -3,9 +3,7 @@
 // 题目：简单的题（动态加点 + 矩形内点权和，强制在线）
 //   1 x y v 加点；2 x1 y1 x2 y2 矩形求和；op=3 结束；全部异或 lastAns。
 // 题目链接：https://www.luogu.com.cn/problem/P4148
-// 原文件  ：src/class205/Code04_SimpleProblem3.java（java 版，二进制分组代替替罪羊重建）
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_SimpleProblem3.cpp -o Code04c
-// 说明    ：P4148 卡空间，java 版过不去，思路以 C++ 版为准。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;

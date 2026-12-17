@@ -5,7 +5,6 @@
 //   路线从 s 出发、在任意酒吧城市结束，重复经过城市只拿一次钱，
 //   题目保证存在这样的路线，求最大钱数。
 // 题目链接：https://www.luogu.com.cn/problem/P3627
-// 原文件  ：src/class190/Code03_RobberyPlan1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_RobberyPlan1.cpp -o Code03
 // 说明    ：n、m 到 5*10^5，递归 tarjan 深度也是 5*10^5，Windows 默认栈会爆，
 //          所以 main 用迭代版 tarjan2；tarjan1 只作对照。
@@ -69,7 +68,6 @@ struct Code03_RobberyPlan1 {
         head[uu] = cntg;
     }
 
-    // 递归版，java 会爆栈，C++ 也要加大栈才能跑深链
     static void tarjan1(int uu) {
         dfn[uu] = low[uu] = ++cntd;
         sta[++top] = uu;

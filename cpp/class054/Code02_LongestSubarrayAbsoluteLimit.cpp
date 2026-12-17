@@ -3,15 +3,12 @@
 // 题目：绝对差不超过限制的最长连续子数组
 //   任意两元素绝对差 <= limit 的最长连续子数组长度，不存在返回 0。
 // 题目链接：https://leetcode.cn/problems/longest-continuous-subarray-with-absolute-diff-less-than-or-equal-to-limit/
-// 原文件  ：src/class054/Code02_LongestSubarrayAbsoluteLimit.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_LongestSubarrayAbsoluteLimit.cpp -o Code02
 // 说明    ：LeetCode 模式，提交时把结构体名改成 Solution。
-//           下面 main 只是本地自测（读 n limit 与数组，输出长度），原 java 没有 main。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code02_LongestSubarrayAbsoluteLimit {
 
     static const int MAXN = 100001;
@@ -24,7 +21,6 @@ struct Code02_LongestSubarrayAbsoluteLimit {
 
     inline static int maxh, maxt, minh, mint;
 
-    // 原 java 是 static int[] arr，这里指向调用方传进来的数组
     inline static const int* arr = nullptr;
 
     static int longestSubarray(const vector<int>& nums, int limit) {

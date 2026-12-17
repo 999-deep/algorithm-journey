@@ -5,7 +5,6 @@
 //   这个人的时间；有两个人时，等于两人时间的最大值。求所有人
 //   都到东岸的最少总时间。
 // 题目链接：https://www.luogu.com.cn/problem/P1809
-// 原文件  ：src/class093/Code04_CrossRiver.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_CrossRiver.cpp -o Code04
 // ============================================================
 // 请同学们务必参考如下代码中关于输入、输出的处理
@@ -16,14 +15,12 @@
 // 原版 nums / dp / minCost 的返回类型都是 int。
 // 但洛谷 P1809 的数据范围是 4 <= n <= 1e5、1 <= ti <= 1e7，
 // 最坏答案约 2 * n * max(ti) = 2e12，远超 int 上限 2147483647。
-// Java 的 int 会静默回绕，C++ 的有符号溢出是未定义行为。
 // 所以这里把 nums、dp、minCost 全部改成 long long。
 // 原版有溢出问题，这里改掉，原因见上。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code04_CrossRiver {
 
     static const int MAXN = 100001;

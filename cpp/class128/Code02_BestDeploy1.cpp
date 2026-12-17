@@ -5,20 +5,16 @@
 //   no[i]/one[i]/both[i]：部署 i 号机器时，相邻机器已部署 0/1/2 台对应的收益。
 //   返回最大总收益。1 <= n <= 10^5，收益非负。
 // 题目链接：无（来自真实大厂笔试，对数器验证；在线测试见 Code02_BestDeploy2）
-// 原文件  ：src/class128/Code02_BestDeploy1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_BestDeploy1.cpp -o Code02_BestDeploy1
 // 说明    ：本文件是两个「尝试」的对照：
 //           best1 区间 dp，O(n^3)，正确但不推荐；
 //           best2 线性 dp，O(n)，推荐。
-//           main 是原 java 就有的随机对数器（不是 ACM 输入）。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code02_BestDeploy1 {
 
-    // 原 java：MAXN = 1001（只够跑对数器；best1 是 O(n^2) 空间，本来也吃不下 1e5）
     static const int MAXN = 1001;
 
     inline static int no[MAXN];
@@ -99,7 +95,6 @@ struct Code02_BestDeploy1 {
 
     inline static mt19937 rng{20241211u};
 
-    // 为了测试：原 java main 的随机对数器，best1 对 best2
     static void main_test() {
         int maxn = 100;
         int maxv = 100;

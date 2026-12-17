@@ -5,17 +5,13 @@
 //   想挖 i 层的 j 号砖，需要确保 i-1 层的 j、j+1 块砖已经被挖开。
 //   最多挖 m 块砖，返回最大收益。
 // 题目链接：https://www.luogu.com.cn/problem/P1437
-// 原文件  ：src/class132/Code05_DiggingBricks2.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_DiggingBricks2.cpp -o Code05
-// 提交洛谷时把结构体名改成 Main（原 java 注释也是这么写的）
 // 说明：与 Code05_DiggingBricks1 同一道题，max[row][col] 是「后缀最大值表」，
-//       把内层对 p 的枚举压成 O(1)。数组名 max 与原 java 一致，
 //       因此所有取最大值的函数调用都显式写成 std::max。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code05_DiggingBricks2 {
 
 	static const int MAXN = 51;

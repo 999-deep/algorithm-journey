@@ -4,17 +4,14 @@
 //   给定非负数组 arr，不断把「任意两数差的绝对值」中数组里没有的加入
 //   （只加一份），直到长度不再变化，返回最终长度。
 // 题目链接：来自真实大厂笔试，没有在线测试，对数器验证
-// 原文件  ：src/class090/Code06_AbsoluteValueAddToArray.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code06_AbsoluteValueAddToArray.cpp -o Code06
 // ============================================================
-// 【原版修正】Java 用 int 存 max/gcd，本题没给数据范围，这里按原样保留 int，
 //   并在 tests.cpp 里用不溢出的范围对拍。g++ 的 unordered_map 需要 <unordered_map>
 //   （bits/stdc++.h 已包含）。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code06_AbsoluteValueAddToArray {
 
     // 暴力方法
@@ -131,7 +128,7 @@ int main() {
         for (int i = 0; i < n; i++) cin >> arr[i];
         cout << Code06_AbsoluteValueAddToArray::len2(arr) << "\n";
     }
-    if (!hasInput) {   // 没有输入时还原原 Java main 的对数器
+    if (!hasInput) {
         Code06_AbsoluteValueAddToArray::selfTest();
     }
     return 0;

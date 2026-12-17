@@ -5,20 +5,17 @@
 //   每个数对恰好用一次，返回任意一个合法排列。
 //   1 <= n <= 10^5，0 <= 数字 <= 10^9
 // 题目链接：https://leetcode.cn/problems/valid-arrangement-of-pairs/
-// 原文件  ：src/class188/Code03_Arrangement1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_Arrangement1.cpp -o Code03_1
 // 说明    ：方法题（LeetCode 的 Solution 类），main 跑题目样例。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 原 java 的 Solution 是 Code03_Arrangement1 的内部类，C++ 直接放在文件作用域
 class Solution {
 public:
 
     static constexpr int MAXN = 200001;
 
-    // 原 java 里这些数组是 static，C++ 也放静态区，避免大数组上栈
     inline static int n, m;
     inline static const vector<vector<int>>* pair;
     inline static int sortv[MAXN];
@@ -41,7 +38,6 @@ public:
         head[u] = cntg;
     }
 
-    // 离散化后找 num 的排名（1 基），java 的 >>> 1 在非负区间等价于 >> 1
     static int kth(int num) {
         int l = 1, r = n, ans = 0;
         while (l <= r) {

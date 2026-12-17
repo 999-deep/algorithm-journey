@@ -3,7 +3,6 @@
 // 题目：嗅探器 · 洛谷 P5058 [ZJOI2004] 嗅探器
 //   与 Code03_Sniffer1 同一题，这里用递归版 Tarjan。
 // 题目链接：https://www.luogu.com.cn/problem/P5058
-// 原文件  ：src/class193/Code03_Sniffer2.java
 //           （原文件是注释掉的 C++ 版，这里还原并补上 main）
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_Sniffer2.cpp -o Code03_2
 // 说明    ：ACM 模式，边表以 "0 0" 结束，最后一行是 a b。
@@ -14,7 +13,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code03_Sniffer2 {
 
     static const int MAXN = 200001;

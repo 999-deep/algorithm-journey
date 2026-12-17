@@ -4,7 +4,6 @@
 //   n 个三元组，对每个点求「三维都 <= 它」的点数，输出个数为 0..n-1 的点各有多少个
 //   1<=n<=10^5，1<=a、b、c<=k<=2*10^5
 // 题目链接：https://www.luogu.com.cn/problem/P3810
-// 原文件  ：src/class205/Code07_3DPartialOrder2.java（课程自带 C++ 版，替罪羊 + nth_element）
 // 编译    ：g++ -std=c++17 -O2 -Wall Code07_3DPartialOrder2.cpp -o Code07b
 // 说明    ：与 Code07_3DPartialOrder1 逻辑完全一样，只把「手写随机选择」换成 std::nth_element。
 // ============================================================

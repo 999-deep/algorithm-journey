@@ -1,11 +1,9 @@
 ﻿// ============================================================
 // 第 188 集（左程云《算法通关》第 188 讲）· Code06_CrackingTheSafe2
 // 题目：破解保险箱 · LeetCode 753 Cracking the Safe
-//   本文件对应原 java 里「C++ 版」的那份代码，逻辑与 Code06_CrackingTheSafe1
 //   完全一样，区别是按原 C++ 版用 Solution 的普通成员数组写。
 //   （这些数组共约 60KB，放栈上也还能接受，但 LeetCode 上建议改 static）
 // 题目链接：https://leetcode.cn/problems/cracking-the-safe/
-// 原文件  ：src/class188/Code06_CrackingTheSafe2.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code06_CrackingTheSafe2.cpp -o Code06_2
 // 说明    ：方法题（LeetCode 的 Solution 类），main 跑题目样例。
 // ============================================================

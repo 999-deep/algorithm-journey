@@ -1,10 +1,8 @@
 ﻿// ============================================================
 // 第 196 集【挺难】2-SAT 问题  ·  Code08_RadioStations2
 // 题目：电台 · Codeforces 1215F / 洛谷 CF1215F
-//   同一道题的 C++ 版（原 java 文件里是注释掉的 C++，这里整理成合法 cpp）。
 //   选频率 ansx，签约电台要满足「或」与「不同签」两类约束；无解输出 -1。
 // 题目链接：https://codeforces.com/problemset/problem/1215/F
-// 原文件  ：src/class196/Code08_RadioStations2.java（内容为注释掉的 C++）
 // 编译    ：g++ -std=c++17 -O2 -Wall Code08_RadioStations2.cpp -o Code08_RadioStations2
 // 说明    ：ACM 模式；递归 tarjan，点数最多约 2*10^6，链状图上会爆栈，
 //           官方数据能过，本地压测请用 Code08_RadioStations1 之外的迭代写法。

@@ -5,10 +5,8 @@
 //   任意值（也可以不用），返回最长不下降子序列长度。
 //   1 <= k, n <= 10^5，1 <= arr[i] <= 10^6。
 // 题目链接：https://www.luogu.com.cn/problem/P8776
-// 原文件  ：src/class072/Code05_LongestNoDecreaseModifyKSubarray.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_LongestNoDecreaseModifyKSubarray.cpp -o Code05
 // 说明    ：ACM 模式，多组数据读到 EOF；提交时把 struct 名改成 Main。
-//           与 Java 的一处差异：Java 允许字段和方法同名（int[] right 与 right()），
 //           C++ 同一作用域不允许，故把方法 right() 改名为 buildRight()，数组名仍叫 right。
 // ============================================================
 #include <bits/stdc++.h>
@@ -25,7 +23,6 @@ using namespace std;
 // 这是输入输出处理效率很高的写法
 // 提交以下的所有代码，并把主类名改成"Main"，可以直接通过
 
-// 保留原 Java 类名
 struct Code05_LongestNoDecreaseModifyKSubarray {
 
     static const int MAXN = 100001;
@@ -115,7 +112,6 @@ struct Code05_LongestNoDecreaseModifyKSubarray {
 
 #ifndef NO_MAIN
 int main() {
-    // 原 java 用 StreamTokenizer + while (nextToken != TT_EOF) 支持多组数据，
     // 这里用关同步的 cin，while (cin >> n) 等价
     ios::sync_with_stdio(false);
     cin.tie(nullptr);

@@ -1,4 +1,3 @@
-// 带修改的区间第k小，java版
 // 给定一个长度为n的数组arr，接下来是m条操作，每种操作是如下两种类型的一种
 // 操作 C x y   : 把x位置的值修改成y
 // 操作 Q x y v : 查询arr[x..y]范围上第v小的值
@@ -8,8 +7,6 @@
 // 本题是讲解160，树套树模版题，现在作为带修改的整体二分模版题
 //
 // C++ 移植说明：
-// 1）下标 1 开始；lowbit / add / sum / query 四个树状数组函数名与 Java 一致
-// 2）add(int i, int v) 的形参 v 会遮蔽全局数组 v，语义与 Java 里同名的形参遮蔽字段一致
 // 3）清空动作（tree、cnte、cntq）集中在 init()，main / tests 显式调用
 
 #include <iostream>

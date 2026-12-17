@@ -4,7 +4,6 @@
 //   每次支付 x+y 把两根长度 x、y 的棍子连成一根，直到只剩一根，
 //   求最小总费用；多组输入。
 // 题目链接：https://www.luogu.com.cn/problem/P1090
-// 原文件  ：src/class089/Code06_MinimumCostToConnectSticks2.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code06_MinimumCostToConnectSticks2.cpp -o Code06_2
 // ============================================================
 // 请同学们务必参考如下代码中关于输入、输出的处理
@@ -13,14 +12,12 @@
 //
 // 【C++ 移植】原版堆数组、cur、sum 全是 int。P1090 的 n<=10000、
 // ai<=20000，最坏答案约 2.66e9，已经超过 int 上限 2147483647，
-// Java 的 int 会静默回绕、C++ 的有符号溢出是未定义行为。
 // 所以这里把堆、nums、sum、cur、minCost 的返回类型全部改成 long long。
 // 原版有溢出问题，这里改掉，原因见上。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code06_MinimumCostToConnectSticks2 {
 
     static const int MAXN = 10001;

@@ -4,9 +4,7 @@
 //   n 个点 m 条无向边，q 次把第 e 条边的边权改成 w，每次修改后输出当前最小生成树边权和。
 //   边权 0..5*10^7，m、q <= 5*10^4。
 // 题目链接：https://www.luogu.com.cn/problem/P3206
-// 原文件  ：src/class203/Code07_CityConstruction2.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code07_CityConstruction2.cpp -o Code07_CityConstruction2
-// 说明    ：由原 java 版逐句转写；LCT 的 splay 部分与原代码一一对应，未做任何改写。
 // ============================================================
 #include <bits/stdc++.h>
 

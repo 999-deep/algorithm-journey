@@ -5,16 +5,12 @@
 //         4 查询排名为 x 的数；5 查询 x 的前驱；6 查询 x 的后继。
 //   单次调用 O(log n)，操作次数 <= 10^5，-10^7 <= x <= +10^7
 // 题目链接：https://www.luogu.com.cn/problem/P3369
-// 原文件  ：src/class151/Code02_Treap1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_Treap1.cpp -o Code02
-// 提交时把结构体名改成 Main（原 java 注释也是这么写的）
-// 说明    ：原 java 用 Math.random() 当优先级，C++ 用 rand()/RAND_MAX，
 //           分布一样；两版逻辑完全一致（C++ 版见 Code02_Treap2）。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// Treap树的实现(java版)
 // 实现一种结构，支持如下操作，要求单次调用的时间复杂度O(log n)
 // 1，增加x，重复加入算多个词频
 // 2，删除x，如果有多个，只删掉一个
@@ -26,7 +22,6 @@ using namespace std;
 // -10^7 <= x <= +10^7
 // 测试链接 : https://www.luogu.com.cn/problem/P3369
 
-// 保留原 Java 类名
 struct Code02_Treap1 {
 
 	static const int MAXN = 100001;

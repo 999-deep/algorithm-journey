@@ -4,14 +4,12 @@
 //   给定一个数组 nums，允许你随意选择数组连续一段进行翻转（子数组逆序），
 //   返回必须翻转 1 次之后，子数组的最大累加和。
 // 题目链接：对数器验证（无外链）
-// 原文件  ：src/class071/Code05_ReverseArraySubarrayMaxSum.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_ReverseArraySubarrayMaxSum.cpp -o Code05
 // 说明    ：maxSumReverse1 是暴力、maxSumReverse2 是 O(n) 正式方法。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code05_ReverseArraySubarrayMaxSum {
 
     // 暴力方法
@@ -31,7 +29,6 @@ struct Code05_ReverseArraySubarrayMaxSum {
     }
 
     // nums[l...r]范围上的数字进行逆序调整
-    // 原 java 方法名就叫 reverse，和 std::reverse 同名；
     // 结构体内部调用时成员函数优先，不会歧义，故名字保留。
     static void reverse(vector<int>& nums, int l, int r) {
         while (l < r) {

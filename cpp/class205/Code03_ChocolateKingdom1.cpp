@@ -5,7 +5,6 @@
 //   求满足 a*x + b*y < c 的所有点的点权之和（半平面查询）。
 //   1<=n、m<=5*10^4，-10^9 <= a、b、x、y <= +10^9
 // 题目链接：https://www.luogu.com.cn/problem/P4475
-// 原文件  ：src/class205/Code03_ChocolateKingdom1.java（java 版）
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_ChocolateKingdom1.cpp -o Code03
 // ============================================================
 #include <bits/stdc++.h>

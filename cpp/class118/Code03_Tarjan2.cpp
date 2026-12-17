@@ -4,7 +4,6 @@
 //   与 Code03_Tarjan1 同一套 tarjan 思路，把三个递归（find、tarjan）
 //   全部改成等价的迭代版，深链也不会爆栈。
 // 题目链接：https://www.luogu.com.cn/problem/P3379
-// 原文件  ：src/class118/Code03_Tarjan2.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_Tarjan2.cpp -o Code03
 // ============================================================
 #include <bits/stdc++.h>

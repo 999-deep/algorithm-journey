@@ -4,13 +4,11 @@
 //   一共有 n 堆石头，两人轮流进行游戏，每回合选择任一非空石头堆，
 //   从中移除任意非零数量的石头；不能动的人输。返回先手是否一定获胜。
 // 题目链接：无（原文件用对数器验证）
-// 原文件  ：src/class096/Code02_NimGameSG.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_NimGameSG.cpp -o Code02
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code02_NimGameSG {
 
     // 时间复杂度O(n)

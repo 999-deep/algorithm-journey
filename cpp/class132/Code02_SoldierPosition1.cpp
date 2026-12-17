@@ -4,15 +4,12 @@
 //   n * m 的 01 网格，1 表示可以摆炮兵；炮兵的十字攻击范围是上下左右各 2 格。
 //   求最多能摆几个互不攻击的炮兵。
 // 题目链接：https://www.luogu.com.cn/problem/P2704
-// 原文件  ：src/class132/Code02_SoldierPosition1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_SoldierPosition1.cpp -o Code02
-// 提交洛谷时把结构体名改成 Main（原 java 注释也是这么写的）
 // 说明：本文件是「不压缩空间」的版本，dp 为 [行][本行状态][上一行状态]。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code02_SoldierPosition1 {
 
 	static const int MAXN = 100;

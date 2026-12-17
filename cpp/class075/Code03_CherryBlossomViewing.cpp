@@ -4,7 +4,6 @@
 //   给一个时间区间（背包容量 = 分钟数），n 种货物各有花费 cost、价值 val、数量 cnt；
 //   cnt == 0 表示可以无限选，cnt > 0 表示最多选 cnt 个，求不超容量时的最大价值。
 // 题目链接：https://www.luogu.com.cn/problem/P1833
-// 原文件  ：src/class075/Code03_CherryBlossomViewing.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_CherryBlossomViewing.cpp -o Code03
 // 说明    ：ACM 模式，提交洛谷时把 struct 名改成 Main。
 // ============================================================
@@ -26,7 +25,6 @@ using namespace std;
 // 完全背包转化为多重背包
 // 再把多重背包通过二进制分组转化为01背包
 
-// 保留原 Java 类名
 struct Code03_CherryBlossomViewing {
 
     static const int MAXN = 100001;
@@ -41,7 +39,6 @@ struct Code03_CherryBlossomViewing {
 
     inline static int t, n, m;
 
-    // 原 Java main 的输入输出逻辑（抽成 run 便于 tests.cpp 直接喂字符串输入）
     // 输入格式："07:30 08:00" 换行 "3" 换行 "花费 价值 数量" ...
     static void run(istream& in, ostream& out) {
         while (in >> hour1) {

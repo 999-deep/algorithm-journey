@@ -1,5 +1,4 @@
-﻿// 路径最大值与累加和，java版 的 C++17 移植
-// 一共有n个节点，给定n-1条边，节点连成一棵树，每个节点给定权值
+﻿// 一共有n个节点，给定n-1条边，节点连成一棵树，每个节点给定权值
 // 一共有m条操作，每种操作是如下3种类型中的一种
 // 操作 CHANGE x y : x的权值修改为y
 // 操作 QMAX x y   : x到y的路径上，打印节点值的最大值
@@ -10,8 +9,6 @@
 // 测试链接 : https://www.luogu.com.cn/problem/P2590
 //
 // 移植说明：
-// 1. sum -> sumv、max -> maxv：java 能用 max 当字段名，C++ 会和 std::max 撞车。
-// 2. 输入顺序照原 java：先 n，再 n 条边，再 n 个点权，再 m 条操作。
 // 3. m = 0 时一条操作都没有，照样要能正常退出（原题允许 0 <= m）。
 // 4. main 调迭代版 dfs3 / dfs4；递归版 dfs1 / dfs2 保留作对照。
 
@@ -49,7 +46,6 @@ void addEdge(int u, int v) {
 	head[u] = cntg;
 }
 
-// 递归版，C++可以通过，java会爆栈
 void dfs1(int u, int f) {
 	fa[u] = f;
 	dep[u] = dep[f] + 1;
@@ -71,7 +67,6 @@ void dfs1(int u, int f) {
 	}
 }
 
-// 递归版，C++可以通过，java会爆栈
 void dfs2(int u, int t) {
 	top[u] = t;
 	dfn[u] = ++cntd;

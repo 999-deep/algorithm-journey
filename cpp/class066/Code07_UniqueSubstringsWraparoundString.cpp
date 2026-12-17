@@ -3,7 +3,6 @@
 // 题目：环绕字符串中唯一的子字符串（LeetCode 467）
 //   base 是 "abc...xyz" 无限环绕的串，求 s 中有多少不同非空子串也在 base 中出现。
 // 题目链接：https://leetcode.cn/problems/unique-substrings-in-wraparound-string/
-// 原文件  ：src/class066/Code07_UniqueSubstringsWraparoundString.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code07_UniqueSubstringsWraparoundString.cpp -o Code07
 // 说明    ：LeetCode 模式，提交时把 struct 名改成 Solution。
 // ============================================================
@@ -17,7 +16,6 @@ using namespace std;
 // 给你一个字符串 s ，请你统计并返回 s 中有多少 不同非空子串 也在 base 中出现
 // 测试链接 : https://leetcode.cn/problems/unique-substrings-in-wraparound-string/
 
-// 保留原 Java 类名（提交 LeetCode 时改名 Solution）
 struct Code07_UniqueSubstringsWraparoundString {
 
     // 时间复杂度O(n)，n是字符串s的长度，字符串base长度为正无穷

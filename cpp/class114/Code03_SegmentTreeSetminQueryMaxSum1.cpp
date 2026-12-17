@@ -3,8 +3,6 @@
 // 题目：线段树的区间最值操作（吉司机线段树 · 对数器验证版）
 //   长度 n 的数组，三种操作：区间 chmin（a[i]=min(a[i],x)）、查区间最大值、
 //   查区间和，要求 O(n log n + m log n)。
-// 题目链接：无（原 java 用随机对数器自验证）
-// 原文件  ：src/class114/Code03_SegmentTreeSetminQueryMaxSum1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_SegmentTreeSetminQueryMaxSum1.cpp -o Code03
 // 说明    ：本文件是「对数器」版本，main 直接跑 100 万次随机操作与暴力对拍。
 //           带真实输入输出的提交版见 Code03_SegmentTreeSetminQueryMaxSum2.cpp（HDU 5306）。
@@ -20,7 +18,6 @@ using namespace std;
 // 三种操作一共调用m次，做到时间复杂度O(n * log n + m * log n)
 // 对数器验证
 
-// 保留原 Java 类名
 struct Code03_SegmentTreeSetminQueryMaxSum1 {
 
 	static const int MAXN = 100001;
@@ -36,7 +33,6 @@ struct Code03_SegmentTreeSetminQueryMaxSum1 {
 	inline static long long sum[MAXN << 2];
 
 	// 最大值(既是查询信息也是懒更新信息，课上已经讲解了)
-	// 注意：原 Java 叫 max，C++ 里 max 会和 std::max 撞（成员名会遮住 std::max），
 	// 所以改名为 maxv；原作者的 C++ 版（Code05/Code06）本来就用 maxv，命名统一。
 	inline static int maxv[MAXN << 2];
 

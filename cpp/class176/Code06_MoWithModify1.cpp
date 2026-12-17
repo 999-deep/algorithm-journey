@@ -1,5 +1,4 @@
-﻿// 带修莫队入门题，java版
-// 给定一个长度为n的数组arr，一共有m条操作，操作格式如下
+﻿// 给定一个长度为n的数组arr，一共有m条操作，操作格式如下
 // 操作 Q l r     : 打印arr[l..r]范围上有几种不同的数
 // 操作 R pos val : 把arr[pos]的值设置成val
 // 1 <= n、m <= 2 * 10^5
@@ -9,7 +8,6 @@
 // C++ 移植说明：
 // 1）static 字段改 struct 内 inline static，Comparator 改静态函数
 // 2）块长取 n^(2/3)；时间维 moveTime 用「arr 与 update 交换」实现前进/回退
-// 3）FastReader 增加 nextChar，对应 Java 的 nextChar；输出 printf
 
 #include <cstdio>
 #include <algorithm>

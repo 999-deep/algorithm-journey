@@ -4,7 +4,6 @@
 //   每个节点有 val / next / random 三个域，深拷贝出一条新链表，
 //   新节点的 random 要指向新链表里对应的节点。
 // 题目链接：https://leetcode.cn/problems/copy-list-with-random-pointer/
-// 原文件  ：src/class034/Code03_CopyListWithRandomPointer.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_CopyListWithRandomPointer.cpp -o Code03
 // 说明    ：LeetCode 模式（函数题）。提交时把 struct Code03_CopyListWithRandomPointer
 //           改名 Solution，Node 用题面自带的、不要提交。
@@ -12,7 +11,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code03_CopyListWithRandomPointer {
 
     // 不要提交这个类

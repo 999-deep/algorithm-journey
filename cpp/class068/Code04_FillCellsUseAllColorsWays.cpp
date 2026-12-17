@@ -3,10 +3,7 @@
 // 题目：有效涂色问题
 //   n 个格子，每个格子涂 m 种颜色之一；涂满且 m 种颜色都用到算一种有效方法，
 //   求有效方法数，对 1000000007 取模。1 <= n, m <= 5000。
-// 题目链接：本题原 java 无外链（对数器验证），在线测试见 Code04_OnlineJudge.cpp
-// 原文件  ：src/class068/Code04_FillCellsUseAllColorsWays.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_FillCellsUseAllColorsWays.cpp -o Code04
-// 说明    ：原 java 的 main 就是对数器（暴力 vs DP + 5000 规模性能测试），保留。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;

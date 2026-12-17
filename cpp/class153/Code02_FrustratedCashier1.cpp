@@ -1,6 +1,5 @@
 ﻿// ============================================================
 // 第 153 集【扩展】有序表专题6-Splay树  ·  Code02_FrustratedCashier1
-// 题目：郁闷的出纳员（洛谷 P1486，Splay 实现，java 版转写）
 //   最低薪水为 limit，一旦员工薪水低于 limit，员工会离职，四种操作：
 //   I x : 新来员工初始薪水是 x，低于 limit 则不入职也不算离职
 //   A x : 所有员工的薪水都加上 x
@@ -8,17 +7,13 @@
 //   F x : 查询第 x 多的工资，x 大于当前人数则打印 -1
 //   所有操作完成后，打印有多少员工在操作期间离开了公司
 // 题目链接：https://www.luogu.com.cn/problem/P1486
-// 原文件  ：src/class153/Code02_FrustratedCashier1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_FrustratedCashier1.cpp -o Code02
-// 说明    ：原 java 用 Kattio 逐 token 读（操作是字符串），C++ 用 cin >> string
-//           即可；原 Java 的 left / right / size 与 std 撞名，本文件不写
 //           using namespace std;，一律显式 std::。
 // ============================================================
 #include <iostream>
 #include <string>
 #include <algorithm>
 
-// 郁闷的出纳员(java版)
 // 最低薪水为limit，一旦员工薪水低于limit，员工会离职，实现如下四种操作
 // I x : 新来员工初始薪水是x，如果x低于limit，该员工不会入职当然也不算离职
 // A x : 所有员工的薪水都加上x
@@ -28,7 +23,6 @@
 // 测试链接 : https://www.luogu.com.cn/problem/P1486
 // 提交以下的code，提交时请把类名改成"Main"，可以通过所有测试用例
 
-// 保留原 Java 类名
 struct Code02_FrustratedCashier1 {
 
 	static const int MAXN = 300001;

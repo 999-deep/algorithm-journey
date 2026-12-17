@@ -1,10 +1,8 @@
 ﻿// ============================================================
 // 第 192 集【挺难】边双缩点的更多题  ·  Code04_GodCheat1
-// 题目：神会作弊（java 版）· 洛谷 P2783
 //   无向图，重边只算一次；边双缩点后两点在同一分量里距离记为 1，
 //   否则距离是树上简单路径的点数；q 次询问打印距离的二进制形式。
 // 题目链接：https://www.luogu.com.cn/problem/P2783
-// 原文件  ：src/class192/Code04_GodCheat1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_GodCheat1.cpp -o Code04_1
 // 说明    ：先排序去重（重边会让 tarjan 判错），再边双缩点 + 倍增 LCA。
 // ============================================================
@@ -19,7 +17,6 @@ using namespace std;
 // 1 <= n <= 10000
 // 1 <= m <= 50000
 
-// 保留原 Java 类名
 struct Code04_GodCheat1 {
 
     struct Edge {
@@ -164,7 +161,6 @@ struct Code04_GodCheat1 {
         return dep[x] + dep[y] - 2 * dep[getLca(x, y)];
     }
 
-    // 对应 java 的 Integer.toBinaryString
     static string toBinaryString(int x) {
         if (x == 0) {
             return "0";

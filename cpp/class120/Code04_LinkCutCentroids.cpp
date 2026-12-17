@@ -4,7 +4,6 @@
 //   给一棵树，删一条边、加一条边（仍要是树），使重心唯一；输出这两条边。
 // 题目链接：https://www.luogu.com.cn/problem/CF1406C
 //           https://codeforces.com/problemset/problem/1406/C
-// 原文件  ：src/class120/Code04_LinkCutCentroids.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_LinkCutCentroids.cpp -o Code04
 // 提交时把类名改成 Main（本题为 ACM 模式，直接跑 main 即可）
 // ============================================================
@@ -24,7 +23,6 @@ using namespace std;
 // 测试链接 : https://codeforces.com/problemset/problem/1406/C
 // 提交以下的code，提交时请把类名改成"Main"，可以通过所有用例
 
-// 保留原 Java 类名
 struct Code04_LinkCutCentroids {
 
     static const int MAXN = 100001;

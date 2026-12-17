@@ -4,7 +4,6 @@
 //   n 个村庄 (x, y, z)，边距 = 平面欧氏距离，边花费 = 海拔差绝对值，
 //   求最小生成树上 sum(花费) / sum(距离) 的最小值，保留 3 位小数（截断）
 // 题目链接：http://poj.org/problem?id=2728
-// 原文件  ：src/class138/Code03_DesertKing.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_DesertKing.cpp -o Code03
 // ============================================================
 // 最优比率生成树
@@ -23,9 +22,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
-// 注意：类内静态数组沿用了原 Java 的 x/y/z 名字；main 里那个局部的 double x
-// 会把不带前缀的 x 遮住，所以 main 里访问数组一律写 S::x，语义与原 Java 的 this.x 一致。
 struct Code03_DesertKing {
 
     static const int MAXN = 1001;

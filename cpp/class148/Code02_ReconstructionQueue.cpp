@@ -4,7 +4,6 @@
 //   每人有 (身高 a, 要求 b)：左边身高 >= 自己的人正好 b 个
 //   返回一种满足所有人要求的排列，要求 O(n * log n)
 // 题目链接：https://leetcode.cn/problems/queue-reconstruction-by-height/
-// 原文件  ：src/class148/Code02_ReconstructionQueue.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_ReconstructionQueue.cpp -o Code02
 // 提交    ：LeetCode 模式，提交时把 struct 名改成 Solution
 // ============================================================

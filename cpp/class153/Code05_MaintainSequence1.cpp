@@ -1,6 +1,5 @@
 ﻿// ============================================================
 // 第 153 集【扩展】有序表专题6-Splay树  ·  Code05_MaintainSequence1
-// 题目：维护数列（洛谷 P2042，Splay 维护区间信息，java 版转写）
 //   六种操作：
 //   INSERT posi tot ...  : 在第 posi 个数字之后，插入长度为 tot 的数组
 //   DELETE posi tot      : 从第 posi 个数字开始，删除长度为 tot 的部分
@@ -10,21 +9,18 @@
 //   MAX-SUM              : 整个数列中非空子数组的最大累加和
 //   任何时刻数列中最多 5 * 10^5 个数，操作数 <= 20000，|a|, |c| <= 1000
 // 题目链接：https://www.luogu.com.cn/problem/P2042
-// 原文件  ：src/class153/Code05_MaintainSequence1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_MaintainSequence1.cpp -o Code05
 // 说明    ：三处改动，都写在下面对应位置——
 //           1) 方法名 delete 是 C++ 关键字，改叫 remove（原 C++ 参考版同名）；
 //           2) 原 boolean[] reverse 与同名方法 reverse 冲突，数组改叫 rev；
 //           3) 原 recycle 用递归回收，删除的子树可能是长链、深度到 5*10^5，
 //              C++ 会爆栈，改成显式栈迭代，逻辑不变。
-//           另外原 java 的 FastReader / FastWriter 是纯 IO 包装，C++ 用
 //           cin / cout 加解绑代替，不逐行移植。
 // ============================================================
 #include <iostream>
 #include <string>
 #include <algorithm>
 
-// 维护数列(java版)
 // 初始时给定一个数列，实现如下六种操作
 // INSERT posi tot ...  : 在第posi个数字之后，插入长度为tot的数组，由...代表
 // DELETE posi tot      : 从第posi个数字开始，删除长度为tot的部分
@@ -37,7 +33,6 @@
 // 测试链接 : https://www.luogu.com.cn/problem/P2042
 // 提交以下的code，提交时请把类名改成"Main"，可以通过所有测试用例
 
-// 保留原 Java 类名
 struct Code05_MaintainSequence1 {
 
 	static const int MAXN = 500005;
@@ -86,7 +81,6 @@ struct Code05_MaintainSequence1 {
 	// 原名 reverse[]，与同名方法 reverse 冲突，改名 rev[]
 	inline static bool rev[MAXN];
 
-	// recycle 的显式栈（代替原 java 的递归），见 recycle 处的说明
 	inline static int stk[MAXN];
 
 	// 整套结构的初始化

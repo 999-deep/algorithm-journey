@@ -7,16 +7,13 @@
 //   求从 s 到 t 的最大流，并在流量最大的前提下使总费用最小。
 //   输出 "最大流 最小费用"；若初始残量网络里存在 s 可达的负费用环，输出 -1。
 // 题目链接：https://www.luogu.com.cn/problem/P3381
-// 原文件  ：src/class209/Code01_SSP_SPFA_1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_SSP_SPFA_1.cpp -o Code01_SSP_SPFA_1
-// 说明    ：ACM 模式，提交时把结构体名改成 Main 即可（原 java 注释也这么写）。
 //           每一轮都用 SPFA 求"当前残量网络里单位费用最短路"当增广路，
 //           所以复杂度是 O(F * n * m)，F 是最大流数值。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code01_SSP_SPFA_1 {
 
     static constexpr int MAXN = 5001;
@@ -122,7 +119,6 @@ struct Code01_SSP_SPFA_1 {
 
 #ifndef NO_MAIN
 int main() {
-    // 原 java 用 FastReader（1 << 16 的 buffer）自己读，C++ 这边关同步的 cin 已足够快
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
     using C = Code01_SSP_SPFA_1;

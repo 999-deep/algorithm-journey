@@ -3,7 +3,6 @@
 // 题目：数据流的中位数
 //   不断 addNum 加数，随时 findMedian 返回当前所有数的中位数（偶数个取中间两个的平均）。
 // 题目链接：https://leetcode.cn/problems/find-median-from-data-stream/
-// 原文件  ：src/class035/Code05_MedianFinder.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_MedianFinder.cpp -o Code05
 // 说明    ：提交 LeetCode 时把内层 MedianFinder 提到顶层，类名保留 MedianFinder（结构题按类名判题）。
 // ============================================================

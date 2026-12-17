@@ -6,13 +6,11 @@
 //   比如 [1,100,7] 变序和 14（变 [1,6,7]）；[5,4,9] 变序和 16（变 [3,4,9]）
 //   返回 arr 所有子数组的变序和中最大的那个
 // 题目链接：无（来自真实大厂笔试，用对数器验证）
-// 原文件  ：src/class130/Code07_MaximumOrderSum.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code07_MaximumOrderSum.cpp -o Code07
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code07_MaximumOrderSum {
 
     // 暴力方法
@@ -108,7 +106,6 @@ struct Code07_MaximumOrderSum {
 };
 
 #ifndef NO_MAIN
-// 原 Java 的 main 就是对数器：小数据对拍 + 大数据性能测试
 int main() {
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
@@ -117,7 +114,6 @@ int main() {
 
     int n = 100;
     int v = 100;
-    // 原 Java 是 50000 轮，C++ 里降到 20000 轮，保证单次编译验证的耗时可控
     int testTimes = 20000;
     cout << "功能测试开始" << "\n";
     for (int i = 0; i < testTimes; i++) {

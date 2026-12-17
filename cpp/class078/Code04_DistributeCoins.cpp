@@ -4,7 +4,6 @@
 //   每个节点有 val 枚硬币，全树共 n 枚；每次把一枚硬币沿边移动一格，
 //   求让每个节点恰好 1 枚硬币的最少移动次数。
 // 题目链接：https://leetcode.cn/problems/distribute-coins-in-binary-tree/
-// 原文件  ：src/class078/Code04_DistributeCoins.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_DistributeCoins.cpp -o Code04
 // 说明    ：LeetCode 模式，提交时把 struct 名改成 Solution。
 // ============================================================
@@ -20,7 +19,6 @@ using namespace std;
 // 返回使每个结点上 只有 一枚硬币所需的 最少 移动次数
 // 测试链接 : https://leetcode.cn/problems/distribute-coins-in-binary-tree/
 
-// 保留原 Java 类名
 struct Code04_DistributeCoins {
 
     // 不要提交这个类

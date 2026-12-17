@@ -4,7 +4,6 @@
 //   一共有 n 种货物，背包容量为 t，每种货物的价值 v[i]、重量 w[i]、数量 c[i] 都给出，
 //   返回选择货物不超过背包容量的情况下，能得到的最大价值。
 // 题目链接：https://www.luogu.com.cn/problem/P1776
-// 原文件  ：src/class075/Code04_BoundedKnapsackWithMonotonicQueue.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_BoundedKnapsackWithMonotonicQueue.cpp -o Code04
 // 说明    ：ACM 模式，提交洛谷时把 struct 名改成 Main。
 // ============================================================
@@ -21,7 +20,6 @@ using namespace std;
 // 这是输入输出处理效率很高的写法
 // 提交以下的code，提交时请把类名改成"Main"，可以直接通过
 
-// 保留原 Java 类名
 struct Code04_BoundedKnapsackWithMonotonicQueue {
 
     static const int MAXN = 101;
@@ -105,7 +103,6 @@ struct Code04_BoundedKnapsackWithMonotonicQueue {
         return dp[j] - j / w[i] * v[i];
     }
 
-    // 原 Java main 的输入输出逻辑（抽成 run 便于 tests.cpp 直接喂字符串输入）
     static void run(istream& in, ostream& out) {
         while (in >> n) {
             in >> t;

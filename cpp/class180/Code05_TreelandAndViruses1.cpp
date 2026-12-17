@@ -7,13 +7,10 @@
 //   1 <= n、q、所有查询病毒总数、所有查询关键城市总数 <= 2*10^5
 // 题目链接：https://www.luogu.com.cn/problem/CF1320E
 //           https://codeforces.com/problemset/problem/1320/E
-// 原文件  ：src/class180/Code05_TreelandAndViruses1.java（java 版，带 FastReader）
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_TreelandAndViruses1.cpp -o Code05_TreelandAndViruses1
 //           链状数据要加 "-Wl,--stack,268435456"（dfs 是递归的）
 // 说明    ：ACM 模式，提交时把类名改成 Main。
-//           与 java 版逐行一致。两个关键差异点：
 //           1. 虚树的边要连双向（感染既可能往下也可能往上）；
-//           2. java 的 PriorityQueue + Comparator 换成 priority_queue + NodeCmp，
 //              比较规则仍是先比 time 小的、再比 virus 小的。
 // ============================================================
 #include <bits/stdc++.h>
@@ -31,7 +28,6 @@ using namespace std;
 // 测试链接 : https://www.luogu.com.cn/problem/CF1320E
 // 测试链接 : https://codeforces.com/problemset/problem/1320/E
 
-// 保留原 java 类名
 struct Code05_TreelandAndViruses1 {
 
     struct Node {
@@ -47,7 +43,6 @@ struct Code05_TreelandAndViruses1 {
         }
     };
 
-    // java 的 NodeCmp：time 小的优先，time 相同 virus 小的优先
     // priority_queue 默认大顶堆，所以这里return true表示优先级更低
     struct NodeCmp {
         bool operator()(const Node& o1, const Node& o2) const {

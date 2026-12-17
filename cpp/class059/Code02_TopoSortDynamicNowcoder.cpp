@@ -3,7 +3,6 @@
 // 题目：拓扑排序模版（牛客，邻接表建图 / 动态方式）
 //   多组数据，每组给 n 个点（1..n）、m 条有向边，输出任意一种拓扑序；有环输出 -1。
 // 题目链接：https://www.nowcoder.com/practice/88f7e156ca7d43a1a535f619cd3f495c
-// 原文件  ：src/class059/Code02_TopoSortDynamicNowcoder.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_TopoSortDynamicNowcoder.cpp -o Code02
 // 说明    ：ACM 模式，提交时把类名改成 Main。
 // ============================================================
@@ -16,7 +15,6 @@ using namespace std;
 // 这是输入输出处理效率很高的写法
 // 提交以下所有代码，把主类名改成Main，可以直接通过
 
-// 保留原 Java 类名
 struct Code02_TopoSortDynamicNowcoder {
 
     static const int MAXN = 200001;
@@ -60,11 +58,9 @@ struct Code02_TopoSortDynamicNowcoder {
 
 #ifndef NO_MAIN
 int main() {
-    // 原 java 用 BufferedReader + StreamTokenizer + PrintWriter，这里用关同步的 cin/cout，等价且够快
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
     using C = Code02_TopoSortDynamicNowcoder;
-    // 原 java 是 while (in.nextToken() != TT_EOF)，对应 while (cin >> n)
     while (cin >> C::n) {
         cin >> C::m;
         // 动态建图，比赛肯定不行，但是一般大厂笔试、面试允许

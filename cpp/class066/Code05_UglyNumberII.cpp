@@ -3,7 +3,6 @@
 // 题目：丑数 II（LeetCode 264）
 //   丑数是只含质因数 2、3、5 的正整数，求第 n 个丑数。
 // 题目链接：https://leetcode.cn/problems/ugly-number-ii/
-// 原文件  ：src/class066/Code05_UglyNumberII.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_UglyNumberII.cpp -o Code05
 // 说明    ：LeetCode 模式，提交时把 struct 名改成 Solution。
 //           三指针 dp，不是从递归改出来的，而是直接按生成顺序推。
@@ -16,7 +15,6 @@ using namespace std;
 // 丑数 就是只包含质因数 2、3 或 5 的正整数
 // 测试链接 : https://leetcode.cn/problems/ugly-number-ii/
 
-// 保留原 Java 类名（提交 LeetCode 时改名 Solution）
 struct Code05_UglyNumberII {
 
     // 时间复杂度O(n)，n代表第n个丑数

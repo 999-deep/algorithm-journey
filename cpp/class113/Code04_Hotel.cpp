@@ -4,7 +4,6 @@
 //   n 个房间初始空；操作 1 x 找最左的连续 x 间空房并入住（找不到输出 0），
 //   操作 2 x y 把 x 起 y 间清空。1 <= n、m <= 50000。
 // 题目链接：https://www.luogu.com.cn/problem/P2894
-// 原文件  ：src/class113/Code04_Hotel.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_Hotel.cpp -o Code04
 // ============================================================
 #include <bits/stdc++.h>
@@ -42,8 +41,6 @@ struct Code04_Hotel {
 	inline static int change[MAXN << 2];
 
 	// 懒更新信息，范围上有没有重置任务
-	// 注意：Java 原版这个数组叫 update，C++ 里成员变量不能和成员函数同名，
-	// 因此改名为 updFlag，逻辑与 Java 原版完全一致
 	inline static bool updFlag[MAXN << 2];
 
 	static void up(int i, int ln, int rn) {

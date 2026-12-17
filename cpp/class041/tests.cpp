@@ -196,7 +196,6 @@ static void testSameMod() {
 		long long d = (long long) (rng() % SPAN) - LIM;
 		expectTrue(Code03_SameMod::f1(a, b, c, d, MOD) == ref128(a, b, c, d, MOD), "f1 中值对拍");
 	}
-	// (c) 全范围（0 ~ 2^63-1）随机：f1 vs f2，复刻原 java main 的做法
 	for (int i = 0; i < 100000; i++) {
 		long long a = Code03_SameMod::random();
 		long long b = Code03_SameMod::random();

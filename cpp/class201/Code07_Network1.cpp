@@ -11,14 +11,12 @@
 //     2 c x y : 在颜色 c 的子图里，打印 x 到 y 路径上的点权最大值，不连通打印 -1
 //   1 <= n <= 1e4, C <= 10, 1 <= m、q <= 1e5
 // 题目链接：https://www.luogu.com.cn/problem/P2173
-// 原文件  ：src/class201/Code07_Network1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code07_Network1.cpp -o Code07_Network1
 // 说明    ：每种颜色开一张 LCT，第 c 种颜色的点 x 编号是 c*n+x，一共 C*n 个 LCT 节点。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code07_Network1 {
 
     static const int MAXN = 100001;

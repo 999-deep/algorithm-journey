@@ -3,7 +3,6 @@
 // 题目：戳气球（LeetCode 312）
 //   n 个气球，戳破第 i 个得 nums[i-1]*nums[i]*nums[i+1]（越界视为 1），求最大总硬币数。
 // 题目链接：https://leetcode.cn/problems/burst-balloons/
-// 原文件  ：src/class076/Code05_BurstBalloons.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_BurstBalloons.cpp -o Code05
 // 说明    ：LeetCode 模式，提交时把 struct 名改成 Solution。
 //           两版：记忆化搜索 -> 严格位置依赖
@@ -21,7 +20,6 @@ using namespace std;
 // 求所能获得硬币的最大数量
 // 测试链接 : https://leetcode.cn/problems/burst-balloons/
 
-// 保留原 Java 类名（提交 LeetCode 时改名 Solution）
 struct Code05_BurstBalloons {
 
     // 记忆化搜索
@@ -107,7 +105,6 @@ struct Code05_BurstBalloons {
 };
 
 #ifndef NO_MAIN
-// 原 java 是 LeetCode 接口，没有 main；这里给一个本地自测用的读入
 // 输入：n，随后 n 个气球上的数字
 int main() {
     int n;

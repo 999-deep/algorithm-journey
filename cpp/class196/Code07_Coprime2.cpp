@@ -1,10 +1,8 @@
 ﻿// ============================================================
 // 第 196 集【挺难】2-SAT 问题  ·  Code07_Coprime2
 // 题目：互质 · 洛谷 AT_abc210_f / AtCoder ABC210 F - Coprime Solitaire
-//   同一道题的 C++ 版（原 java 文件里是注释掉的 C++，这里整理成合法 cpp）。
 //   每张卡片二选一，要求任意两张的值互质；可行输出 Yes，否则 No。
 // 题目链接：https://atcoder.jp/contests/abc210/tasks/abc210_f
-// 原文件  ：src/class196/Code07_Coprime2.java（内容为注释掉的 C++）
 // 编译    ：g++ -std=c++17 -O2 -Wall Code07_Coprime2.cpp -o Code07_Coprime2
 // 说明    ：ACM 模式；递归 tarjan，本题点数量级 10^6，极端图上有爆栈风险。
 // ============================================================

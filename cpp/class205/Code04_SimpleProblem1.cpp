@@ -6,9 +6,7 @@
 //     2 x1 y1 x2 y2 —— 询问矩形内所有点权值和，输出后成为 lastAns
 //   x、y、v、询问全都要异或 lastAns（lastAns 初值 0），op=3 结束。
 // 题目链接：https://www.luogu.com.cn/problem/P4148
-// 原文件  ：src/class205/Code04_SimpleProblem1.java（java 版，替罪羊式重建）
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_SimpleProblem1.cpp -o Code04
-// 说明    ：P4148 卡空间（20MB 左右算不过），java 版过不去，思路以 C++ 版为准。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;

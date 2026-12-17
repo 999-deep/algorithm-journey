@@ -7,7 +7,6 @@
 //   松鼠来到最后一个地点时不需要吃糖果
 //   打印每个节点上至少准备多少糖果才能让松鼠依次走完数组里的节点
 // 题目链接：https://www.luogu.com.cn/problem/P3258
-// 原文件  ：src/class122/Code02_SquirrelHome2.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_SquirrelHome2.cpp -o Code02_SquirrelHome2
 // 说明    ：提交洛谷时请把类名改成 "Main"，可以通过所有用例
 //           和 Code02_SquirrelHome1 逻辑完全相同，只把 find/tarjan/dfs 改成迭代版
@@ -15,7 +14,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code02_SquirrelHome2 {
 
     inline static int MAXN = 300001;

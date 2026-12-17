@@ -6,14 +6,11 @@
 //   从 1 号点出发，可重复起点、可重复用装置，保证能到所有点，
 //   输出 1 号点分别到 2、3 ... n 号点的最短用时。
 // 题目链接：https://www.luogu.com.cn/problem/P5471
-// 原文件  ：src/class206/Code05_Jump1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_Jump1.cpp -o Code05_1
-// 说明    ：ACM 模式，提交时把类名改成 Main（原 java 注释里也这么写）。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 弹跳，java 版翻译
 // 静态 K-D 树 + 优化建图：真实点 1~n 没有出边，只挂着自己的弹跳装置；
 // 虚点 n + i 代表「以 i 为根的整棵子树」，连向 i 和左右子树虚点。
 // 于是「跳到某个矩形里的所有点」变成往 O(sqrt(n)) 个虚点连边，
@@ -57,10 +54,8 @@ struct Code05_Jump1 {
     inline static bool vis[MAXN];
 
     // 距离、编号
-    // java 的 PriorityQueue<int[]> 按 a[0] 比较，这里用 greater 的 pair
     inline static priority_queue<pair<int, int>, vector<pair<int, int>>, greater<pair<int, int>>> heap;
 
-    // 原 java 用 Math.random()，这里换成固定种子的 mt19937
     inline static mt19937 rng{206};
 
     static void addEdge(int u, int v) {
@@ -213,7 +208,6 @@ struct Code05_Jump1 {
         }
     }
 
-    // 原 java 的 FastReader 在这里用关同步的 cin 代替
     static void solve() {
         cin >> n >> m >> w >> h;
         for (int i = 1; i <= n; i++) {

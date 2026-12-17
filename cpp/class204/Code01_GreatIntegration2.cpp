@@ -2,11 +2,8 @@
 // 第 204 集【挺难】LCT 动态树  ·  Code01_GreatIntegration2
 // 题目：大融合 · 洛谷 P4219
 //   与 Code01_GreatIntegration1 完全同一份算法，本文件是原作者
-//   在 java 文件里以注释形式给出的 C++ 版本，去注释后整理成合法代码。
 //   区别只在写法：这里用全局数组 + 普通函数（原 C++ 风格），
-//   编号 1 那份用 struct 成员（原 java 翻译风格）。
 // 题目链接：https://www.luogu.com.cn/problem/P4219
-// 原文件  ：src/class204/Code01_GreatIntegration2.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_GreatIntegration2.cpp -o Code01_2
 // 说明    ：ACM 模式，提交时不需要改类名（本身就是 C++）。
 // ============================================================

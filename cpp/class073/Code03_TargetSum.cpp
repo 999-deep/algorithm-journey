@@ -4,7 +4,6 @@
 //   给非负整数数组 nums 和整数 target，给每个数前面添 '+' 或 '-'，
 //   返回运算结果等于 target 的不同表达式的数目。
 // 题目链接：https://leetcode.cn/problems/target-sum/
-// 原文件  ：src/class073/Code03_TargetSum.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_TargetSum.cpp -o Code03
 // 说明    ：LeetCode 模式。提交时把类名 Code03_TargetSum 改成 Solution。
 //           本文件保留四个版本：暴力递归 / 记忆化搜索 / 平移 DP / 01背包转化。
@@ -12,7 +11,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code03_TargetSum {
 
     // 普通尝试，暴力递归版
@@ -159,7 +157,6 @@ struct Code03_TargetSum {
 };
 
 #ifndef NO_MAIN
-// 原 Java 是 LeetCode 模式，没有 main。
 // 这里补一个最小自测入口（不计入题目逻辑），方便本地单独编译验证。
 int main() {
     vector<int> a = {1, 1, 1, 1, 1};

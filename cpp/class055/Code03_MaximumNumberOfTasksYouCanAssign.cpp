@@ -4,14 +4,12 @@
 //   n 个任务、m 个工人，任务 i 需要 tasks[i] 的力量，工人 j 有 workers[j] 的力量；
 //   另有 pills 片药，每片给一个工人 +strength（每人最多一片），求最多能完成多少任务。
 // 题目链接：https://leetcode.cn/problems/maximum-number-of-tasks-you-can-assign/
-// 原文件  ：src/class055/Code03_MaximumNumberOfTasksYouCanAssign.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_MaximumNumberOfTasksYouCanAssign.cpp -o Code03
 // 说明    ：LeetCode 模式，提交时把 Code03_MaximumNumberOfTasksYouCanAssign 改成 Solution。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code03_MaximumNumberOfTasksYouCanAssign {
 
     inline static vector<int> tasks;

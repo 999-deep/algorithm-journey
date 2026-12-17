@@ -3,9 +3,7 @@
 // 题目：AVL 树实现普通有序表（洛谷 P3369 普通平衡树）—— C++ 参考版
 //   支持加、删、查排名、查第 k 小、查前驱、查后继，单次 O(log n)
 // 题目链接：https://www.luogu.com.cn/problem/P3369
-// 原文件  ：src/class148/Code01_AVL2.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_AVL2.cpp -o Code02
-// 说明    ：原 java 文件里这份 C++ 版实现整段是以注释形式给出的参考代码，
 //           这里取消注释、包进同名 struct 使其可单独编译，逻辑一行未改。
 //           与 Code01_AVL1 是同一算法的两个版本（AVL1 用 count/size 命名，
 //           本版用 key_count/siz 命名），实现细节完全一致。
@@ -24,10 +22,8 @@ using namespace std;
 // 所有操作的次数 <= 10^5
 // -10^7 <= x <= +10^7
 // 测试链接 : https://www.luogu.com.cn/problem/P3369
-// 如下实现是C++的版本，C++版本和java版本逻辑完全一样
 // 提交如下代码，可以通过所有测试用例
 
-// 保留原 Java 类名
 struct Code01_AVL2 {
 
     static const int MAXN = 100001;

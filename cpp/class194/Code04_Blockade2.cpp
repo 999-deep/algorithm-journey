@@ -1,10 +1,8 @@
 ﻿// ============================================================
 // 第 194 集【挺难】圆方树（点双 + LCA / 树剖）  ·  Code04_Blockade2
-// 题目：城市阻断 · 洛谷 P3469（同一题的 C++ 版，原 java 里整段注释的版本）
 //   对每个点 i：删掉与 i 相连的所有边后，有多少有序点对不连通。
 //   1 <= n <= 1e5，1 <= m <= 5e5
 // 题目链接：https://www.luogu.com.cn/problem/P3469
-// 原文件  ：src/class194/Code04_Blockade2.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_Blockade2.cpp -o Code04_Blockade2
 // 说明    ：作者提供的 C++ 提交版，递归建树 + 递归统计。
 //           n=1e5 的链会递归 1e5 层，本地 Windows 要 -Wl,--stack=67108864。

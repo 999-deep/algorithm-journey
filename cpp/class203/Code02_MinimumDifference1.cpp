@@ -4,15 +4,12 @@
 //   n 个点 m 条无向边，选一棵生成树，让「树中最大边权 - 最小边权」最小，输出该差值。
 //   图保证连通，可能有自环。
 // 题目链接：https://www.luogu.com.cn/problem/P4234
-// 原文件  ：src/class203/Code02_MinimumDifference1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_MinimumDifference1.cpp -o Code02_MinimumDifference1
-// 说明    ：由原 java 版逐句转写；LCT 的 splay 部分与原代码一一对应，未做任何改写。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
 
-// 最小差值生成树，java版
 // 一共n个点、m条无向边，给定每条边的两个端点和边权
 // 题目保证图连通，图中可能存在自环，选择一棵生成树
 // 希望树中最大边权减去最小边权的值尽量小，打印该值
@@ -22,7 +19,6 @@ using namespace std;
 // 提交以下的code，提交时请把类名改成"Main"，可以通过所有测试用例
 
 
-// 保留原 Java 类名
 struct Code02_MinimumDifference1 {
 
     static const int MAXN = 300001;

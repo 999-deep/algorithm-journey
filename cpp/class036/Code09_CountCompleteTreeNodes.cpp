@@ -6,14 +6,12 @@
 //   - 扎到 h：右子树是满的（高度 h-level），左边那半满，直接算出来 + 递归右树；
 //   - 没扎到 h：左子树是满的（高度 h-level-1），右边那半满，直接算出来 + 递归左树。
 // 题目链接：https://leetcode.cn/problems/count-complete-tree-nodes/
-// 原文件  ：src/class036/Code09_CountCompleteTreeNodes.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code09_CountCompleteTreeNodes.cpp -o Code09
 // 提交 LeetCode 时把类名改成 Solution。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code09_CountCompleteTreeNodes {
 
     // 不提交这个类

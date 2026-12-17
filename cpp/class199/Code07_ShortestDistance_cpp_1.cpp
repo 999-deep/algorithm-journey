@@ -5,7 +5,6 @@
 //   m 个操作：1 x y 把第 x 条边权改成 y；2 x y 查 x、y 最短路。
 //   1 <= n <= 10^5+6，1 <= m <= 1e5，0 <= 边权 <= 5000
 // 题目链接：https://www.luogu.com.cn/problem/P4949
-// 原文件  ：src/class199/Code07_ShortestDistance_cpp_1.java
 //           （作者给的 C++ 版，整段注释，这里原样放开）
 // 编译    ：g++ -std=c++17 -O2 -Wall Code07_ShortestDistance_cpp_1.cpp -o Code07
 // 说明    ：ACM 模式，提交时把主逻辑放进 Main。

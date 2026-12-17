@@ -4,7 +4,6 @@
 //   有三堆石头，数量分别为 a、b、c，两人轮流拿，每次选择其中一堆、
 //   拿取斐波那契数的石头，拿到最后一颗石子的人获胜，根据 a、b、c 返回谁赢。
 // 题目链接：无（来自真实大厂笔试，每堆石子数量在 10^5 以内）
-// 原文件  ：src/class096/Code04_ThreeStonesPickFibonacci.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_ThreeStonesPickFibonacci.cpp -o Code04
 // ============================================================
 // 【移植说明】原版 dp 是 String[][][]（null 表示没算过）。
@@ -14,7 +13,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code04_ThreeStonesPickFibonacci {
 
     // 如果MAXN变大

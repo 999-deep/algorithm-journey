@@ -4,9 +4,7 @@
 //   n 个点 m 条无向边，选一棵生成树，让「树中最大边权 - 最小边权」最小，输出该差值。
 //   图保证连通，可能有自环。
 // 题目链接：https://www.luogu.com.cn/problem/P4234
-// 原文件  ：src/class203/Code02_MinimumDifference2.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_MinimumDifference2.cpp -o Code02_MinimumDifference2
-// 说明    ：由原 java 版逐句转写；LCT 的 splay 部分与原代码一一对应，未做任何改写。
 // ============================================================
 #include <bits/stdc++.h>
 

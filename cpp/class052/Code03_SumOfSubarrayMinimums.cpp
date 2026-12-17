@@ -3,14 +3,12 @@
 // 题目：子数组的最小值之和
 //   求所有连续子数组最小值之和，答案对 1000000007 取模。
 // 题目链接：https://leetcode.cn/problems/sum-of-subarray-minimums/
-// 原文件  ：src/class052/Code03_SumOfSubarrayMinimums.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_SumOfSubarrayMinimums.cpp -o Code03
 // 提交 LeetCode 时把结构体名改成 Solution。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code03_SumOfSubarrayMinimums {
 
     static const int MOD = 1000000007;

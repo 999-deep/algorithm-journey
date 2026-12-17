@@ -3,14 +3,12 @@
 // 题目：最小覆盖子串（Minimum Window Substring）
 //   在 s 中找涵盖 t 所有字符（含重复个数）的最短子串，不存在返回空串。
 // 题目链接：https://leetcode.cn/problems/minimum-window-substring/
-// 原文件  ：src/class049/Code03_MinimumWindowSubstring.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_MinimumWindowSubstring.cpp -o Code03
 // 说明    ：LeetCode 模式，提交时把 Code03_MinimumWindowSubstring 改成 Solution。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code03_MinimumWindowSubstring {
 
     // 原方法，保留方法名和变量名

@@ -5,14 +5,12 @@
 //   注意最小深度必须走到「叶子」才算，只有一个孩子的节点不能按空孩子算 1。
 // 题目链接：https://leetcode.cn/problems/maximum-depth-of-binary-tree/
 //           https://leetcode.cn/problems/minimum-depth-of-binary-tree/
-// 原文件  ：src/class036/Code04_DepthOfBinaryTree.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_DepthOfBinaryTree.cpp -o Code04
 // 提交 LeetCode 时把类名改成 Solution（两道题各提交对应方法）。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code04_DepthOfBinaryTree {
 
     // 不提交这个类
@@ -30,7 +28,6 @@ struct Code04_DepthOfBinaryTree {
     }
 
     // 测试链接 : https://leetcode.cn/problems/minimum-depth-of-binary-tree/
-    // 原 java 这里是实例方法（非 static），C++ 同样保留为非静态成员函数
     int minDepth(TreeNode *root) {
         if (root == nullptr) {
             // 当前的树是空树

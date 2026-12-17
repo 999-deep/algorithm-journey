@@ -2,11 +2,8 @@
 // 第 203 集【挺难】LCT专题3-LCT维护边权、生成树的题目  ·  Code05_StrictSecondMinimum2
 // 题目：严格次小生成树（洛谷 P4180，LCT 判连通）
 //   求边权和严格大于最小生成树的「次小生成树」边权和，保证存在。
-//   本版用 LCT 的 findroot 判连通，java 会被卡常，只作思路对照。
 // 题目链接：https://www.luogu.com.cn/problem/P4180
-// 原文件  ：src/class203/Code05_StrictSecondMinimum2.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_StrictSecondMinimum2.cpp -o Code05_StrictSecondMinimum2
-// 说明    ：由原 java 版逐句转写；LCT 的 splay 部分与原代码一一对应，未做任何改写。
 // ============================================================
 #include <bits/stdc++.h>
 

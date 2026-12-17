@@ -4,7 +4,6 @@
 //   设计 insert(val) / remove(val) / getRandom() 平均 O(1) 的集合；
 //   insert 已存在返回 false，remove 不存在返回 false，getRandom 等概率返回一个元素。
 // 题目链接：https://leetcode.cn/problems/insert-delete-getrandom-o1/
-// 原文件  ：src/class035/Code03_InsertDeleteRandom.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_InsertDeleteRandom.cpp -o Code03
 // 说明    ：提交 LeetCode 时把内层 RandomizedSet 提到顶层，类名保留 RandomizedSet（结构题按类名判题）。
 // ============================================================
@@ -49,7 +48,6 @@ struct Code03_InsertDeleteRandom {
         }
 
         int getRandom() {
-            // 对应 Java 的 (int) (Math.random() * arr.size())
             return arr[(size_t) (std::rand() % (int) arr.size())];
         }
     };

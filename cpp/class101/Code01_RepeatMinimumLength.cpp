@@ -5,14 +5,11 @@
 //   题目保证至少重复2次，但是最后一个循环节不一定完整
 //   现在想知道s的最短循环节是多长
 // 题目链接：https://www.luogu.com.cn/problem/P4391
-// 原文件  ：src/class101/Code01_RepeatMinimumLength.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_RepeatMinimumLength.cpp -o Code01
-// 提交时把 struct 名改成 Main（原 Java 注释要求）
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code01_RepeatMinimumLength {
 
     static const int MAXN = 1000001;

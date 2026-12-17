@@ -6,13 +6,10 @@
 //   v 2 x   : 基于 v 号版本打印 x 位置的值，新版本与 v 号版本一致
 //   版本号 = 操作的计数。1 <= n, m <= 10^6
 // 题目链接：https://www.luogu.com.cn/problem/P3919
-// 原文件  ：src/class157/Code01_PointPersistent1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_PointPersistent1.cpp -o Code01
-// 提交时把结构体名改成 Main（原 java 注释也是这么写）
 // ============================================================
 #include <cstdio>
 
-// 单点修改的可持久化线段树模版题1，java版
 // 给定一个长度为n的数组arr，下标1~n，原始数组认为是0号版本
 // 一共有m条操作，每条操作是如下两种类型中的一种
 // v 1 x y : 基于v号版本的数组，把x位置的值设置成y，生成新版本的数组
@@ -23,11 +20,8 @@
 // 提交以下的code，提交时请把类名改成"Main"，可以通过所有测试用例
 
 // C++ 移植说明：
-// 1) 原 Java 的类改成 struct，类名、方法名、变量名、中文注释原样保留，字段全部 public；
-// 2) 原 Java 里的数组名 left / right，在 C++ 里与 <iomanip> 的流控制符 std::left / std::right
 //    重名，改成 ls / rs（同名字符串在下方全部同步）；
 // 3) 静态数组不在算法函数里 memset，只在 init() 里清零；solve() 开头显式调用 init()；
-// 4) 原 Java 的 FastIO 用 System.in/System.out 包装，C++ 直接 fread(stdin) + printf(stdout)。
 struct Code01_PointPersistent1 {
 
 	static const int MAXN = 1000001;
@@ -43,10 +37,8 @@ struct Code01_PointPersistent1 {
 	// root[i] : i号版本线段树的头节点编号
 	static inline int root[MAXN];
 
-	// 原 Java 的 left[]，与 std::left 重名，改成 ls[]（原因见文件头移植说明 2）
 	static inline int ls[MAXT];
 
-	// 原 Java 的 right[]，与 std::right 重名，改成 rs[]
 	static inline int rs[MAXT];
 
 	// value[i] : 节点i的值信息，只有叶节点有这个信息
@@ -108,7 +100,6 @@ struct Code01_PointPersistent1 {
 		}
 	}
 
-	// 读写工具类（原 Java 是 FastIO 包 System.in / System.out，这里换成 C 流）
 	struct FastIO {
 
 		static const int BUFFER_SIZE = 1 << 16;
@@ -140,7 +131,6 @@ struct Code01_PointPersistent1 {
 		int nextInt() {
 			int b = skip();
 			if (b == -1) {
-				// 原 java 抛 RuntimeException("No more integers (EOF)")，C++ 里直接返回 0
 				return 0;
 			}
 			bool negative = false;
@@ -156,7 +146,6 @@ struct Code01_PointPersistent1 {
 			return negative ? -val : val;
 		}
 
-		// 原 java 用 StringBuilder 攒输出再 flush，这里每次直接 printf，flush 只刷标准输出
 		void flush() {
 			fflush(stdout);
 		}

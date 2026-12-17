@@ -4,17 +4,14 @@
 //   墙无限宽，依次贴 n 张等高的海报，第 i 张从 xi 到 yi；后来的覆盖前面的
 //   返回还能看到的海报数量（露出一丁点也算）
 // 题目链接：http://poj.org/problem?id=2528
-// 原文件  ：src/class111/Code05_Posters2.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_Posters2.cpp -o Code05_2
 // 说明    ：ACM 模式，多组数据；提交时把类名改成 Main
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code05_Posters2 {
 
-	// 注意：Java 原版这里就是 10001，对应 n <= 10^4 的数据规模（题面写 1e5，数组按 1e4 开的）
 	static const int MAXN = 10001;
 
 	inline static int pl[MAXN];

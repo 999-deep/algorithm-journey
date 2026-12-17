@@ -5,14 +5,11 @@
 //       同一格子的收益只在第一次经过时获得，求最大总收益。
 // 题目链接：https://www.luogu.com.cn/problem/P2045
 // 数据：1 <= n <= 50 / 0 <= k <= 10 / 0 <= 格子的值 <= 1000
-// 原文件  ：src/class210/Code01_GridNumberTaking1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_GridNumberTaking1.cpp -o Code01
-// 说明    ：ACM 模式，原样提交即可；原 java 用 FastReader，这里换成关同步的 cin。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名，写成同名 struct
 struct Code01_GridNumberTaking1 {
 
     static const int MAXG = 51;
@@ -40,7 +37,6 @@ struct Code01_GridNumberTaking1 {
     inline static int update[MAXN];
     inline static bool enter[MAXN];
 
-    // 小根堆，元素 {dist, 节点}，按 dist 比较（java 的 Integer.compare(a[0], b[0])）
     using Node = pair<int, int>;
     inline static priority_queue<Node, vector<Node>, greater<Node>> heap;
     inline static int dist[MAXN];

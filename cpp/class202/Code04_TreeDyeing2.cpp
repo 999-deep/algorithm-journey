@@ -2,7 +2,6 @@
 // 第 202 集【挺难】动态树LCT · Code04_TreeDyeing2
 // 题目：树点涂色 · 洛谷 P3703 [SDOI2017]
 // 题目链接：https://www.luogu.com.cn/problem/P3703
-// 原文件  ：src/class202/Code04_TreeDyeing2.java
 //            （该文件里是作者注释掉的 C++ 版本，此处整理成合法 cpp）
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_TreeDyeing2.cpp -o Code04b
 // 说明    ：与 Code04_TreeDyeing1.cpp 逻辑完全一样，作者原版用的是递归 dfs1/dfs2

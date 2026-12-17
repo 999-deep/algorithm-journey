@@ -3,7 +3,6 @@
 // 题目：二叉树的最近公共祖先
 //   给定普通二叉树和两个节点 p、q，返回它俩的最近公共祖先。
 // 题目链接：https://leetcode.cn/problems/lowest-common-ancestor-of-a-binary-tree/
-// 原文件  ：src/class037/Code01_LowestCommonAncestor.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_LowestCommonAncestor.cpp -o Code01
 // 说明    ：LeetCode 模式。提交时把外层类名改成 Solution，
 //           并去掉 TreeNode 定义（用题目自带的）。
@@ -11,11 +10,9 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code01_LowestCommonAncestor {
 
     // 不提交这个类
-    // 原 java 是 public static class TreeNode
     // 注意：这里把它嵌在外层 struct 里，名字仍然是 TreeNode，
     //      从外面访问写作 Code01_LowestCommonAncestor::TreeNode，
     //      这样本集多个 cpp 都被 tests.cpp include 时不会重名。
@@ -50,7 +47,6 @@ struct Code01_LowestCommonAncestor {
 };
 
 #ifndef NO_MAIN
-// 原 java 是 LeetCode 方法，没有 main。
 // 这里给一个最小演示：建一棵小树，查 4、5 的最近公共祖先。
 int main() {
     using T = Code01_LowestCommonAncestor::TreeNode;

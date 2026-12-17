@@ -1,12 +1,10 @@
 ﻿// ============================================================
 // 第 182 集 线段树的合并与分裂-下 · Code04_SegmentTreeSplit2
 // 题目：P5494 【模板】线段树分裂（作者课上 C++ 版）
-//   原 java 文件里是一整段被注释掉的 C++ 代码，这里原样还原成可编译的 .cpp。
 //   逻辑与 Code04_SegmentTreeSplit1 完全一样，只有输入输出改成 cin / cout。
 //   操作 0 分裂、1 合并、2 加点、3 区间计数、4 第 k 小（不存在输出 -1）
 //   1 <= 所有数据 <= 2 * 10^5
 // 题目链接：https://www.luogu.com.cn/problem/P5494
-// 原文件  ：src/class182/Code04_SegmentTreeSplit2.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_SegmentTreeSplit2.cpp -o Code04_SegmentTreeSplit2
 // 说明    ：ACM 模式；树上节点走 pool 回收，递归深度 O(log n)，默认栈够用。
 // ============================================================

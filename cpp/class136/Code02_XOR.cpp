@@ -3,7 +3,6 @@
 // 题目：XOR（HDU 3949）
 //   多组数据，每组 n 个数，q 次询问第 k 小的异或和（非空子集，去重）
 // 题目链接：https://acm.hdu.edu.cn/showproblem.php?pid=3949
-// 原文件  ：src/class136/Code02_XOR.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_XOR.cpp -o Code02Xor
 // 提交时把结构体名改成 Main
 // ============================================================
@@ -19,10 +18,8 @@ using namespace std;
 // 测试链接 : https://acm.hdu.edu.cn/showproblem.php?pid=3949
 // 提交以下的code，提交时请把类名改成"Main"，可以通过所有测试用例
 
-// 原 java 里手写了一个 FastReader 做快速读入；
 // C++ 用 cin + sync_with_stdio(false) 已经足够快（本题输入量 ~1e5 级），
 // 所以不再移植，输入格式与原 main 完全一致。
-// 保留原 Java 类名
 struct Code02_XOR {
 
     static const int MAXN = 100001;
@@ -74,7 +71,6 @@ struct Code02_XOR {
         if (zero) {
             k--;
         }
-        // Java 的 1L 是 64 位；Windows 的 C++ 里 long 是 32 位，必须用 1LL
         if (k >= (1LL << len)) {
             return -1;
         }

@@ -4,7 +4,6 @@
 //   给定未排序整数数组 nums，返回最长递增子序列的个数。
 //   用树状数组（维护"长度 + 计数"的二元信息）做到 O(n logn)。
 // 题目链接：https://leetcode.cn/problems/number-of-longest-increasing-subsequence/
-// 原文件  ：src/class109/Code03_NumberOfLIS.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_NumberOfLIS.cpp -o Code03
 // 注意    ：LeetCode 模式，提交时把类名改成 Solution 即可。
 // ============================================================
@@ -22,7 +21,7 @@ struct Code03_NumberOfLIS {
 public:
 	static const int MAXN = 2001;
 
-	inline static int sortArr[MAXN];   // 原 Java 里叫 sort，避开 std::sort
+	inline static int sortArr[MAXN];
 
 	// 维护信息 : 以数值i结尾的最长递增子序列，长度是多少
 	// 维护的信息以树状数组组织
@@ -81,7 +80,6 @@ public:
 				sortArr[++m] = sortArr[i];
 			}
 		}
-		// Java 的 Arrays.fill(treeMaxLen, 1, m + 1, 0)
 		fill(treeMaxLen + 1, treeMaxLen + m + 1, 0);
 		fill(treeMaxLenCnt + 1, treeMaxLenCnt + m + 1, 0);
 		int i;

@@ -5,14 +5,11 @@
 //   每个数最多挑选一次，至少要选一个数，问有多少种挑选方法使乘积是完全平方数，
 //   答案对 1000000007 取模。1 <= n <= 300，1 <= arr[i] <= 10^18。
 // 题目链接：https://acm.hdu.edu.cn/showproblem.php?pid=5833
-// 原文件  ：src/class134/Code01_GaussEor.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_GaussEor.cpp -o Code01
-// 提交时把结构体名改成 Main（原 java 注释也是这么写的）
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code01_GaussEor {
 
 	static const int MOD = 1000000007;
@@ -123,7 +120,6 @@ struct Code01_GaussEor {
 		}
 	}
 
-	// 原 Java 交换的是两个 int[] 行引用，这里交换整行内容，语义等价
 	static void swap(int a, int b) {
 		std::swap(mat[a], mat[b]);
 	}
@@ -133,7 +129,6 @@ struct Code01_GaussEor {
 int main() {
 	Code01_GaussEor::prepare();
 	// 题目会读取10^18范围内的long类型数字
-	// Java 原版必须用 Kattio，因为 StreamTokenizer 会先变成 double 再转成 long
 	// C++ 的 cin 读 long long 本身就是精确的，这里直接读即可
 	ios::sync_with_stdio(false);
 	cin.tie(nullptr);

@@ -10,15 +10,12 @@
 //         若有多个最小值，优先删除编号小的
 // 1 <= n, m <= 10^5
 // 测试链接 : https://www.luogu.com.cn/problem/P3377
-// 原文件  ：src/class154/Code01_LeftistTree1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_LeftistTree1.cpp -o Code01_LeftistTree1
 // 提交洛谷时请把结构体名 Code01_LeftistTree1 改成 Main
-// 说明    ：init 角色由原 Java 的 prepare() 承担，所有静态数组只在这里清零，
 //           merge/pop/find 等算法函数里不做任何清零。
 // ============================================================
 #include <iostream>
 
-// 保留原 Java 类名，类 -> struct，字段全部 public
 struct Code01_LeftistTree1 {
 
     static const int MAXN = 100001;
@@ -89,7 +86,6 @@ struct Code01_LeftistTree1 {
         return father[i];
     }
 
-    // 原 Java main 的逻辑
     static void solve() {
         std::cin >> n >> m;
         prepare();

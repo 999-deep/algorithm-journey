@@ -3,13 +3,11 @@
 // 题目：AVL 树实现普通有序表（洛谷 P3369 普通平衡树）
 //   支持加、删、查排名、查第 k 小、查前驱、查后继，单次 O(log n)
 // 题目链接：https://www.luogu.com.cn/problem/P3369
-// 原文件  ：src/class148/Code01_AVL1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_AVL1.cpp -o Code01
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code01_AVL1 {
 
     static const int MAXN = 100001;

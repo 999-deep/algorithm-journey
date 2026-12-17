@@ -1,7 +1,6 @@
 // ============================================================
 // 第 183 集 静态点分治-上 · Code07_Message2
 // 题目：消息传递（洛谷 P6626）· 作者给出的 C++ 版
-// 原文件  ：src/class183/Code07_Message2.java（内容即作者 C++ 版）
 // 编译    ：g++ -std=c++17 -O2 -Wall "-Wl,--stack,268435456" Code07_Message2.cpp -o Code07_Message2
 // 说明    ：ACM 模式，提交时把类名改成 Main。与 1 版逻辑一致，
 //           保留递归 getSize / dfs，查询记录收成 Node 数组。

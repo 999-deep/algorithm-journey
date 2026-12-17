@@ -1,4 +1,3 @@
-// 点的度都是奇数的最小瓶颈，java版
 // 一共有n个点，初始没有边，依次加入m条无向边，每条边有边权
 // 每次加入后，询问是否存在一个边集，满足每个点连接的边的数量都是奇数
 // 如果存在，希望边集的最大边权，尽可能小，如果不存在打印-1
@@ -9,9 +8,7 @@
 // 测试链接 : https://codeforces.com/problemset/problem/603/E
 //
 // C++ 移植说明：
-// 1）edge / wsort 保留 Java 的 int[][5] 结构（[0]x、[1]y、[2]w、[3]tim、[4]rak），
 //    C++ 的 std::sort 不能整行比较 int[5]，所以改用 std::qsort + 比较器
-// 2）可撤销并查集用 rollback[MAXN][2]，opsize 在 init() 里清零（Java 靠程序跑一遍自然归零，
 //    tests 里要反复跑，所以显式清）
 // 3）清空动作集中在 init()，main / tests 显式调用
 

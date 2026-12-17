@@ -4,14 +4,12 @@
 //   给定字符串 str 和正数 k，可以随意把 str 切成多个子串，
 //   要求挑出的回文子串长度 >= k 且彼此不重合，返回最多的个数。
 // 题目链接：https://leetcode.cn/problems/maximum-number-of-non-overlapping-palindrome-substrings/
-// 原文件  ：src/class104/Code03_SplitMaximumPalindromes.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_SplitMaximumPalindromes.cpp -o Code03
 // 说明    ：LeetCode 模式，提交时把 struct 名改成 Solution
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code03_SplitMaximumPalindromes {
 
     static const int MAXN = 2001;

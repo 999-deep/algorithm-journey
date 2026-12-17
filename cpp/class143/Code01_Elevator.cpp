@@ -5,14 +5,11 @@
 //   向上 z 层、回到 1 层。从 1 层出发，问大楼里有多少楼层可以到达。
 //   1 <= h <= 2^63-1，1 <= x、y、z <= 10^5。
 // 题目链接：https://www.luogu.com.cn/problem/P3403
-// 原文件  ：src/class143/Code01_Elevator.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_Elevator.cpp -o Code01
-// 提交时把结构体名改成 Main（原 java 注释也是这么写的）
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code01_Elevator {
 
 	static const int MAXN = 100001;
@@ -37,7 +34,6 @@ struct Code01_Elevator {
 	// dijkstra算法需要
 	// 0 : 当前节点
 	// 1 : 源点到当前点距离
-	// 原 Java 用 PriorityQueue<long[]> 按 x[1]（距离）比较，
 	// C++ 这里换成 pair<距离, 节点> 的小根堆，语义完全一致
 	inline static priority_queue<pair<long long, int>, vector<pair<long long, int>>,
 			greater<pair<long long, int>>> heap;
@@ -102,7 +98,6 @@ int main() {
 	cin.tie(nullptr);
 	cin >> Code01_Elevator::h >> Code01_Elevator::x
 		>> Code01_Elevator::y >> Code01_Elevator::z;
-	// 原 java：h = io.nextLong() - 1，把「1层到 h层」平移成「0 到 h-1」
 	Code01_Elevator::h -= 1;
 	Code01_Elevator::prepare();
 	for (int i = 0; i < Code01_Elevator::x; i++) {

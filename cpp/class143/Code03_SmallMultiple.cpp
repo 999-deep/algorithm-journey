@@ -5,14 +5,11 @@
 //   不返回 s，只返回这个最小的数位和。2 <= k <= 10^5。
 // 题目链接：https://www.luogu.com.cn/problem/AT_arc084_b
 // 题目链接：https://atcoder.jp/contests/abc077/tasks/arc084_b
-// 原文件  ：src/class143/Code03_SmallMultiple.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_SmallMultiple.cpp -o Code03
-// 提交时把结构体名改成 Main（原 java 注释也是这么写的）
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code03_SmallMultiple {
 
 	static const int MAXK = 100001;
@@ -20,7 +17,6 @@ struct Code03_SmallMultiple {
 	inline static int k;
 
 	// 01bfs需要
-	// 原 Java 是 ArrayDeque<int[]>，元素为 {余数, 代价}
 	inline static std::deque<std::pair<int, int>> dq;
 
 	inline static bool visit[MAXK];

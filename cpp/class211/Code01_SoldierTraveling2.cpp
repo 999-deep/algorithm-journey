@@ -1,9 +1,7 @@
 ﻿// ============================================================
 // 第 211 集【挺难】网络流经典模型（Dinic 最大流） · Code01_SoldierTraveling2
 // 题目：士兵旅行（Soldier and Traveling） · Codeforces 546E
-//   原 java 目录里这一份的正文是注释掉的 C++ 版，这里整理成合法、可编译的 cpp。
 // 题目链接：https://codeforces.com/problemset/problem/546/E
-// 原文件  ：src/class211/Code01_SoldierTraveling2.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_SoldierTraveling2.cpp -o Code01_2
 // 说明    ：与 Code01_SoldierTraveling1 逻辑完全一样，保留原 C++ 版的全局数组写法。
 // ============================================================

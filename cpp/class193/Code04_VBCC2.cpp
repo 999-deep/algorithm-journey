@@ -3,7 +3,6 @@
 // 题目：点双连通分量模版题1 · 洛谷 P8435 【模板】点双连通分量
 //   与 Code04_VBCC1 同一题，这里用递归版 Tarjan。
 // 题目链接：https://www.luogu.com.cn/problem/P8435
-// 原文件  ：src/class193/Code04_VBCC2.java
 //           （原文件是注释掉的 C++ 版，这里还原并补上 main）
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_VBCC2.cpp -o Code04_2
 // 说明    ：ACM 模式，提交时类名改 Main。
@@ -15,7 +14,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code04_VBCC2 {
 
     static const int MAXN = 500001;

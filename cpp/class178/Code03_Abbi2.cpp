@@ -1,11 +1,9 @@
 // ============================================================
 // 第 178 集 莫队专题3-莫队二次离线 · Code03_Abbi2
 // 题目：区间 Abbi 值（洛谷 P5501，作者提供的 C++ 版本）
-//   原 java 文件里是一整段被注释掉的 C++ 代码，这里还原成可编译的 .cpp。
 //   逻辑与 Code03_Abbi1 完全一样，输入输出用 cin / cout。
 //   1 <= n、m <= 5*10^5，1 <= arr[i] <= 10^5
 // 题目链接：https://www.luogu.com.cn/problem/P5501
-// 原文件  ：src/class178/Code03_Abbi2.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_Abbi2.cpp -o Code03_Abbi2
 //           大数组多，Windows 下建议再加 "-Wl,--stack,268435456"
 // 说明    ：ACM 模式，提交时把类名改成 Main。

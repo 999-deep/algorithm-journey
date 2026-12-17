@@ -4,8 +4,6 @@
 //   无向图，重边只算一次；边双缩点后两点在同一分量里距离记为 1，
 //   否则距离是树上简单路径的点数；q 次询问打印距离的二进制形式。
 // 题目链接：https://www.luogu.com.cn/problem/P2783
-// 原文件  ：src/class192/Code04_GodCheat2.java
-//          （原 java 里这份 C++ 是整体注释掉的，这里整理成可直接编译的 cpp）
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_GodCheat2.cpp -o Code04_2
 // 说明    ：和 Code04_GodCheat1 逻辑完全一样，只是写法是全局数组。
 // ============================================================
@@ -156,7 +154,6 @@ int getDist(int x, int y) {
     return dep[x] + dep[y] - 2 * dep[getLca(x, y)];
 }
 
-// 对应 java 的 Integer.toBinaryString
 string toBinaryString(int x) {
     if (x == 0) {
         return "0";

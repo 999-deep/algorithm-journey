@@ -6,14 +6,12 @@
 //   形式 1 连边 v->u 权 w，判负环（最短路）；
 //   形式 2 连边 u->v 权 -w，判无限增加的环（最长路）。
 // 题目链接：https://www.luogu.com.cn/problem/P5960
-// 原文件  ：src/class142/Code01_DifferenceConstraints2.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_DifferenceConstraints2.cpp -o Code02
 // 提交时把结构体名改成 Main
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 原 java 注释逐条保留：
 // 负环和差分约束模版题(转化成形式2进而转化成判断无限增加的环)
 // 一共有n个变量，编号1~n，给定m个不等式，每个不等式的形式为
 // Xi - Xj <= Ci，其中Xi和Xj为变量，Ci为常量
@@ -24,7 +22,6 @@ using namespace std;
 // 测试链接 : https://www.luogu.com.cn/problem/P5960
 // 提交以下的code，提交时请把类名改成"Main"，可以通过所有测试用例
 
-// 保留原 Java 类名
 struct Code01_DifferenceConstraints2 {
 
     static const int MAXN = 5001;

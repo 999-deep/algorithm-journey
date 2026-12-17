@@ -7,10 +7,8 @@
 //   打印所有合法路径收益的总乘积 mod 1e9+7，没有合法路径输出 1。
 //   2 <= n <= 10^5，1 <= w <= 1e9+6
 // 题目链接：https://codeforces.com/problemset/problem/833/D
-// 原文件  ：src/class187/Code02_Cobweb2.java
 //           （原文件里整段是注释掉的 C++ 代码，这里整理成可编译的 .cpp）
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_Cobweb2.cpp -o Code02_2
-// 说明    ：作者的 C++ 版，递归实现（java 的 Code02_Cobweb1 也是递归，逻辑一样）。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;

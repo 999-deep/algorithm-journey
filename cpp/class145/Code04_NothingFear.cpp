@@ -7,14 +7,11 @@
 //   返回配对方法数，对 1000000009 取模。1 <= n <= 2000，0 <= k <= n。
 //   举例：a = [5,35,15,45]，b = [40,20,10,30]，k = 2，返回 4。
 // 题目链接：https://www.luogu.com.cn/problem/P4859
-// 原文件  ：src/class145/Code04_NothingFear.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_NothingFear.cpp -o Code04
-// 提交时把结构体名改成 Main（原 java 注释也是这么写的）
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code04_NothingFear {
 
 	static const int MAXN = 2001;
@@ -52,7 +49,6 @@ struct Code04_NothingFear {
 
 	static long long compute() {
 		build();
-		// 原 java 是 Arrays.sort(a, 1, n + 1)，只排 [1, n] 这一段
 		sort(a + 1, a + n + 1);
 		sort(b + 1, b + n + 1);
 		for (int i = 1, cnt = 0; i <= n; i++) {
@@ -86,7 +82,6 @@ struct Code04_NothingFear {
 
 #ifndef NO_MAIN
 int main() {
-	// 原 java 用 StreamTokenizer 读入，C++ 用 scanf 等价替代
 	using G = Code04_NothingFear;
 	if (scanf("%d%d", &G::n, &G::k) != 2) {
 		return 0;

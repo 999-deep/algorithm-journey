@@ -3,7 +3,6 @@
 // 题目：最近公共祖先 LCA（洛谷 P3379 【模板】最近公共祖先（LCA））
 //   给定 n 个点、n-1 条边的树和根 root，m 次询问 a、b 的 LCA。
 // 题目链接：https://www.luogu.com.cn/problem/P3379
-// 原文件  ：src/class118/Code02_Multiply1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_Multiply1.cpp -o Code02
 // ============================================================
 #include <bits/stdc++.h>
@@ -12,8 +11,6 @@ using namespace std;
 // 树上倍增解法
 // 测试链接 : https://www.luogu.com.cn/problem/P3379
 // 提交以下的code，提交时请把类名改成"Main"
-// C++这么写能通过，java会因为递归层数太多而爆栈
-// java能通过的写法参考本节课Code02_Multiply2文件
 // 备注（C++ 实测）：w64devkit 默认线程栈只有 2MB，50 万点的链在本地仍会爆栈，
 // 提交到洛谷时 C++ 的栈由评测机给（且本题递归版可通过），本地想跑长链请加
 // -Wl,--stack=268435456，或直接用 Code02_Multiply2 的迭代版。
@@ -63,7 +60,6 @@ struct Code02_Multiply1 {
 
 	// dfs递归版
 	// 一般来说都这么写，但是本题附加的测试数据很毒
-	// java这么写就会因为递归太深而爆栈，c++这么写就能通过
 	static void dfs(int u, int f) {
 		deep[u] = deep[f] + 1;
 		stjump[u][0] = f;

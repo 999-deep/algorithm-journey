@@ -3,7 +3,6 @@
 // 题目：O(1) 插入、删除、获取随机元素（允许重复）
 //   与上一题相同，但允许重复值：insert 首次插入返回 true，remove 删掉任意一个 val。
 // 题目链接：https://leetcode.cn/problems/insert-delete-getrandom-o1-duplicates-allowed/
-// 原文件  ：src/class035/Code04_InsertDeleteRandomDuplicatesAllowed.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_InsertDeleteRandomDuplicatesAllowed.cpp -o Code04
 // 说明    ：提交 LeetCode 时把内层 RandomizedCollection 提到顶层，类名保留 RandomizedCollection（结构题按类名判题）。
 // ============================================================
@@ -57,7 +56,6 @@ struct Code04_InsertDeleteRandomDuplicatesAllowed {
         }
 
         int getRandom() {
-            // 对应 Java 的 (int) (Math.random() * arr.size())
             return arr[(size_t) (std::rand() % (int) arr.size())];
         }
     };

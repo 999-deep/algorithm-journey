@@ -4,14 +4,12 @@
 //   给定数组 A，坡是 (i, j) 满足 i < j 且 A[i] <= A[j]，宽度为 j - i，
 //   求最大宽度，不存在返回 0。
 // 题目链接：https://leetcode.cn/problems/maximum-width-ramp/
-// 原文件  ：src/class053/Code01_MaximumWidthRamp.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_MaximumWidthRamp.cpp -o Code01
 // 提交 LeetCode 时把结构体名改成 Solution。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code01_MaximumWidthRamp {
 
     static const int MAXN = 50001;

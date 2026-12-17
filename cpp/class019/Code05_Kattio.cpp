@@ -4,27 +4,22 @@
 //   演示 StreamTokenizer 读超大 long / 科学计数法 double 会失真，
 //   而 Kattio（按字符串切分再解析）不会。
 // 题目链接：(无，本文件是输入输出工具演示)
-// 原文件  ：src/class019/Code05_Kattio.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_Kattio.cpp -o Code05
 //
-// 说明：C++ 里 cin 读 long long 本来就不失真，没有 Java StreamTokenizer
 //       的精度坑；为了保留原课的演示意图，solve() 里用 double 中转模拟
 //       StreamTokenizer 把数字读成 nval 的行为。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code05_Kattio {
 
-    // 原 Java main 的逻辑
     static void solve() {
         // ---- 模拟 StreamTokenizer：数字先落到 double，再转 long ----
         cout << "请输入 : 131237128371723187\n";
         cout << "并按回车\n";
         long long tmp;
         cin >> tmp;
-        // Java 的 StreamTokenizer 把数字读进 double nval，(long) nval 就失真了
         long long long1 = (long long)(double)tmp;
         cout << "StreamTokenizer读取到的数字 : \n";
         cout << long1 << '\n';
@@ -72,7 +67,6 @@ struct Code05_Kattio {
 
     // Kattio类IO效率很好，但还是不如StreamTokenizer
     // 只有StreamTokenizer无法正确处理时，才考虑使用这个类
-    // 参考链接 : https://oi-wiki.org/lang/java-pro/
     // C++ 版：istream 当 BufferedReader，逐行取再按空白切分成 token。
     class Kattio {
     public:

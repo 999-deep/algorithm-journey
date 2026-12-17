@@ -3,16 +3,13 @@
 // 题目：数组中两个数的最大异或值
 //   给一个整数数组 nums，返回 nums[i] XOR nums[j] 的最大值（0 <= i <= j < n）。
 // 题目链接：https://leetcode.cn/problems/maximum-xor-of-two-numbers-in-an-array/
-// 原文件  ：src/class045/Code02_TwoNumbersMaximumXor.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_TwoNumbersMaximumXor.cpp -o Code02
 // 说明    ：LeetCode 模式。提交时把外层类名改成 Solution。
-//           原 java 的 findMaximumXOR2 是实例方法（没写 static），这里统一改成
 //           static，方便 tests.cpp 直接调用，逻辑一字未改。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code02_TwoNumbersMaximumXor {
 
     // 前缀树的做法
@@ -39,7 +36,6 @@ struct Code02_TwoNumbersMaximumXor {
     // 数字只需要从哪一位开始考虑
     inline static int high;
 
-    // 对应 java 的 Integer.numberOfLeadingZeros(int)
     static int numberOfLeadingZeros(int x) {
         if (x == 0) {
             return 32;

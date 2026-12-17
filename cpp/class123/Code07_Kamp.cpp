@@ -5,15 +5,12 @@
 //   所有人先到聚会点集合，聚会后同乘一辆车把每个人送回家，
 //   送完最后一个人车不用回聚会点；对 i=1..n 打印以 i 为聚会点的最短用时
 // 题目链接：https://www.luogu.com.cn/problem/P6419
-// 原文件  ：src/class123/Code07_Kamp.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code07_Kamp.cpp -o Code07_Kamp
-// 说明    ：原 java 注释——提交时请把类名改成 "Main"，可以通过所有用例。
 //           深链上递归 dfs 需要大栈，见 md 的移植要点。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code07_Kamp {
 
     static const int MAXN = 500001;

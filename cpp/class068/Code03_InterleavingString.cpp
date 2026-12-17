@@ -4,7 +4,6 @@
 //   给定三个字符串 s1、s2、s3，验证 s3 是否由 s1 和 s2 交错组成
 //   （交错：s3 中 s1、s2 的字符各自保持原有相对顺序）。
 // 题目链接：https://leetcode.cn/problems/interleaving-string/
-// 原文件  ：src/class068/Code03_InterleavingString.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_InterleavingString.cpp -o Code03
 // 说明    ：LeetCode 模式，提交时把 struct 名改成 Solution。
 // ============================================================

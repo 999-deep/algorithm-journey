@@ -3,14 +3,12 @@
 // 题目：连续数字逆元的线性递推（洛谷 P3811）
 //   给定 n、p（p 为质数，n < p），求 1~n 每个整数在模 p 意义下的乘法逆元。
 // 题目链接：https://www.luogu.com.cn/problem/P3811
-// 原文件  ：src/class099/Code02_InverseSerial.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_InverseSerial.cpp -o Code02
 //   提交时把类名改成 Main（本题卡常数，必须用快读快写）
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code02_InverseSerial {
 
     static const int MAXN = 3000001;
@@ -30,7 +28,6 @@ struct Code02_InverseSerial {
     }
 
     // 快读
-    // 原 Java 用一个 1024 字节的缓冲区 + readByte/readLong 自己解析
     struct FastReader {
         static const int SZ = 1 << 16;
         FILE* is;
@@ -78,7 +75,6 @@ struct Code02_InverseSerial {
     };
 
     // 快写
-    // 原 Java 把数字倒着填进缓冲区再统一输出，这里保持同样的思路
     struct FastWriter {
         static const int BUF_SIZE = 1 << 13;
         char buf[BUF_SIZE];

@@ -5,7 +5,6 @@
 //   区间 chmin（大于 x 的变成 x）、查区间和、查区间最大值、查区间最小值。
 // 题目链接：https://loj.ac/p/6565
 //           https://www.luogu.com.cn/problem/P10639
-// 原文件  ：src/class114/Code06_FakestPlayer1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code06_FakestPlayer1.cpp -o Code06
 // 说明    ：ACM 模式，提交时把 struct 名改成 Main。
 //           同一题的「作者手写 C++ 版」见 Code06_FakestPlayer2.cpp。
@@ -13,7 +12,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 最假女选手，java版
 // 这道题课上没讲，也是吉司机线段树的经典模版题
 // 这道题不涉及历史最值，所以比题目5简单
 // 如果理解了题目5，完全可以看懂如下的代码，重点的地方我加了注释
@@ -29,7 +27,6 @@ using namespace std;
 // 测试链接 : https://www.luogu.com.cn/problem/P10639
 // 提交以下的code，提交时请把类名改成"Main"，可以通过所有测试用例
 
-// 保留原 Java 类名
 struct Code06_FakestPlayer1 {
 
 	static const int MAXN = 500001;
@@ -39,7 +36,6 @@ struct Code06_FakestPlayer1 {
 	inline static int arr[MAXN];
 	inline static long long sum[MAXN << 2];
 
-	// 原 Java 叫 max / min，会和 std::max / std::min 撞名，C++ 版沿用作者自己的命名 maxv / minv
 	inline static int maxv[MAXN << 2];
 	inline static int cntMax[MAXN << 2];
 	inline static int sem[MAXN << 2];

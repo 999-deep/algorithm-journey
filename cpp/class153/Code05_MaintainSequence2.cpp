@@ -4,9 +4,7 @@
 //   INSERT / DELETE / MAKE-SAME / REVERSE / GET-SUM / MAX-SUM 六种操作
 //   同 Code05_MaintainSequence1；任何时刻数列中最多 5 * 10^5 个数
 // 题目链接：https://www.luogu.com.cn/problem/P2042
-// 原文件  ：src/class153/Code05_MaintainSequence2.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_MaintainSequence2.cpp -o Code05b
-// 说明    ：原 java 文件里是一段被整体注释掉的 C++ 参考实现。原文原样
 //           保留在注释里（见下），再写成可编译的 struct 版本；变量名沿用
 //           参考版 fa / ls / rs / siz / rev / space / si。
 //           可编译版比注释里的原文多两件事（都与算法无关）：
@@ -18,7 +16,6 @@
 #include <algorithm>
 
 // ------------------------------------------------------------
-// 原 java 文件里的 C++ 参考实现（原文保留，未改动）
 // ------------------------------------------------------------
 // 维护数列(C++版)
 // 初始时给定一个数列，实现如下六种操作
@@ -31,7 +28,6 @@
 // 任何时刻输入保证至少有一个数字在数列中，并且所有操作都合法
 // 插入数字总数很多，但是任何时刻数列中最多有5 * 10^5个数，使用总空间要和该数量有关
 // 测试链接 : https://www.luogu.com.cn/problem/P2042
-// 如下实现是C++的版本，C++版本和java版本逻辑完全一样
 // 提交如下代码，可以通过所有测试用例
 //
 //#include <bits/stdc++.h>

@@ -5,14 +5,12 @@
 //   这里取消注释、补上文件头，整理成可编译的合法 C++17 程序。
 //   二分答案 + Dinic 最大流：只保留长度 <= x 的道路，看 1 到 n 能否跑出 k 条边不相交的路径。
 // 题目链接：https://www.luogu.com.cn/problem/P1674
-// 原文件  ：src/class212/Code02_SecretMilkingMachine2.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_SecretMilkingMachine2.cpp -o Code02
 // 说明    ：ACM 模式，提交时把类名改成 Main。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名（原 C++ 版是全局写法，这里收进同名 struct，避免多文件链接时重名）
 struct Code02_SecretMilkingMachine2 {
 
     static const int MAXN = 301;

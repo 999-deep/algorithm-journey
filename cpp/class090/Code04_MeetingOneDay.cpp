@@ -4,7 +4,6 @@
 //   给定若干会议的开始、结束时间，每个会议只需要抽出 1 天参加，
 //   同一天只能参加一个会议，求最多能参加几个。
 // 题目链接：https://leetcode.cn/problems/maximum-number-of-events-that-can-be-attended/
-// 原文件  ：src/class090/Code04_MeetingOneDay.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_MeetingOneDay.cpp -o Code04
 // ============================================================
 // 【提交格式】LeetCode 提交时把类名 Code04_MeetingOneDay 改成 Solution。
@@ -12,7 +11,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code04_MeetingOneDay {
 
     static int maxEvents(vector<vector<int>>& events) {

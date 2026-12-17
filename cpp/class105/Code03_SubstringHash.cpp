@@ -3,7 +3,6 @@
 // 题目：找出字符串中第一个匹配项的下标（LeetCode 28，即实现 strStr）
 //   在 haystack 里找 needle 第一次出现的位置，找不到返回 -1。
 // 题目链接：https://leetcode.cn/problems/find-the-index-of-the-first-occurrence-in-a-string/
-// 原文件  ：src/class105/Code03_SubstringHash.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_SubstringHash.cpp -o Code03
 // 提交 LeetCode 时把类名改成 Solution（原版是 public class，方法 strStr）。
 // ============================================================
@@ -14,7 +13,6 @@ using namespace std;
 // 利用字符串哈希的便利性替代KMP算法
 // 测试链接 : https://leetcode.cn/problems/find-the-index-of-the-first-occurrence-in-a-string/
 //
-// 注意：原 Java 里数组叫 hash、方法也叫 hash，Java 允许字段和方法同名；
 // C++ 同一个类里成员变量和成员函数不能同名，否则报
 // "declaration of 'hash' as member function conflicts with field"。
 // 所以这里只把「哈希值数组」改名为 hashv，方法 hash(l, r) 的名字原样保留，

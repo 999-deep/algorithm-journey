@@ -3,9 +3,7 @@
 // 题目：编码（洛谷 P6965 [NEERC2016] Binary Code）
 //   与 Code03_BinaryCode1 同一道题、同一套逻辑。
 //   原文件里这段 C++ 被整段注释掉了，这里整理成可直接编译的合法 cpp。
-//   注意：作者这份 C++ 版只留了递归版 tarjan（相当于 java 的 tarjan1）。
 // 题目链接：https://www.luogu.com.cn/problem/P6965
-// 原文件  ：src/class197/Code03_BinaryCode2.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_BinaryCode2.cpp -o Code03b
 // ============================================================
 #include <bits/stdc++.h>

@@ -4,7 +4,6 @@
 //   n 台电脑共用 batteries 里的电池，可任意时刻换电池（不充电），
 //   求 n 台同时运行的最长分钟数。
 // 题目链接：https://leetcode.cn/problems/maximum-running-time-of-n-computers/
-// 原文件  ：src/class051/Code05_MaximumRunningTimeOfNComputers.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_MaximumRunningTimeOfNComputers.cpp -o Code05
 // 说明    ：LeetCode 模式，提交时把函数名改成 maxRunTime、结构体名改成 Solution。
 //           maxRunTime1 是纯二分答案；maxRunTime2 多了一步贪心分析，二者等价。
@@ -12,7 +11,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code05_MaximumRunningTimeOfNComputers {
 
     // 单纯的二分答案法

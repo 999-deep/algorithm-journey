@@ -1,5 +1,4 @@
-﻿// 教主的魔法，java版
-// 给定一个长度为n的数组arr，接下来有m条操作，每条操作是如下两种类型中的一种
+﻿// 给定一个长度为n的数组arr，接下来有m条操作，每条操作是如下两种类型中的一种
 // 操作 A l r v : 打印arr[l..r]范围上>=v的数字个数
 // 操作 M l r v : 把arr[l..r]范围上每个值都加上v
 // 1 <= n <= 10^6
@@ -8,9 +7,7 @@
 // 测试链接 : https://www.luogu.com.cn/problem/P2801
 //
 // C++ 移植说明：
-// 1）Java 的 FastReader 换成同语义的 fread 快读，另外加一个 nextChar 读 'A' / 'M'
 // 2）整块加的偏移记在 lazy 里，块内 sortv 保留「没加过 lazy 的原始值」，
-//    所以查询整块时要把阈值先减掉 lazy[i]，写法与 Java 完全一致
 // 3）零散块改完以后，重建整块的 sortv（arr 里是真实值，lazy 不参与）
 
 #include <cstdio>
@@ -121,7 +118,6 @@ void add(int l, int r, int v) {
 	}
 }
 
-// 快读，语义和 Java 的 FastReader 一致
 struct FastReader {
 	static const int BUFSIZE = 1 << 16;
 

@@ -3,14 +3,12 @@
 // 题目：统计全 1 子矩形的数量（Count Submatrices With All Ones）
 //   给定 m * n 的 0/1 矩阵，返回元素全为 1 的子矩形个数。
 // 题目链接：https://leetcode.cn/problems/count-submatrices-with-all-ones/
-// 原文件  ：src/class053/Code04_CountSubmatricesWithAllOnes.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_CountSubmatricesWithAllOnes.cpp -o Code04
 // 提交 LeetCode 时把结构体名改成 Solution。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code04_CountSubmatricesWithAllOnes {
 
     static const int MAXM = 151;

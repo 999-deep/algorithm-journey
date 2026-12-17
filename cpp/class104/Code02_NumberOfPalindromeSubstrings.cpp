@@ -3,14 +3,12 @@
 // 题目：回文子串数量
 //   返回字符串 s 的回文子串数量（相同内容但位置不同算多个）
 // 题目链接：https://leetcode.cn/problems/palindromic-substrings/
-// 原文件  ：src/class104/Code02_NumberOfPalindromeSubstrings.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_NumberOfPalindromeSubstrings.cpp -o Code02
 // 说明    ：LeetCode 模式，提交时把 struct 名改成 Solution
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code02_NumberOfPalindromeSubstrings {
 
     static const int MAXN = 1001;

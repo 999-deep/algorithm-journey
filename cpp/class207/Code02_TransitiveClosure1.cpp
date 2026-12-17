@@ -3,21 +3,18 @@
 // 题目：传递闭包 · 洛谷 B3611
 //   给 n 个点的有向图邻接矩阵，求关系矩阵 b：i 经过至少一条边能到 j 则 b[i][j]=1。
 // 题目链接：https://www.luogu.com.cn/problem/B3611
-// 原文件  ：src/class207/Code02_TransitiveClosure1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_TransitiveClosure1.cpp -o Code02_1
 // 说明    ：ACM 模式，提交时把类名改成 Main。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code02_TransitiveClosure1 {
 
     static const int MAXN = 101;
 
     inline static int n;
 
-    // java 的 BitSet[] dp -> C++ 的 bitset 数组
     inline static bitset<MAXN> dp[MAXN];
 
     // 位运算版 floyd（Warshall）

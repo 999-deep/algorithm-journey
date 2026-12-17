@@ -6,9 +6,7 @@
 //   c[i][j] 是仓库 i 向商店 j 运 1 单位货的费用。
 //   求最小运输费用和最大运输费用。
 // 题目链接：https://www.luogu.com.cn/problem/P4015
-// 原文件  ：src/class209/Code03_Transport2.java
 //           该文件整个是注释掉的 C++ 实现，本文件取消注释、补头文件，
-//           逻辑与原 java 版 Code03_Transport1 完全一致。
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_Transport2.cpp -o Code03_Transport2
 // ============================================================
 #include <bits/stdc++.h>

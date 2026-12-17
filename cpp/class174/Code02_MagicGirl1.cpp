@@ -1,5 +1,4 @@
-﻿// 魔法少女网站，java版
-// 给定一个长度为n的数组arr，一共有m条操作，每条操作类型如下
+﻿// 给定一个长度为n的数组arr，一共有m条操作，每条操作类型如下
 // 操作 1 x v   : arr[x]的值变成v
 // 操作 2 x y v : arr[x..y]范围上，查询有多少连续子数组的最大值 <= v
 // 1 <= n、m <= 3 * 10^5
@@ -7,10 +6,7 @@
 // 测试链接 : https://www.luogu.com.cn/problem/P6578
 //
 // C++ 移植说明：
-// 1）原 Java 的 FastReader 换成等价的 fread ReaderWriter，接口 nextInt() 不变
-// 2）Java 的 last / next 改名为 lst / nxt，避免和 std::next 之类撞名，含义不变
 // 3）原稿的 1L 改写成 1LL：Windows 的 MinGW 上 long 是 32 位，1L * a * b 会溢出；
-//    Java 的 1L 是 64 位，这里必须对齐成 long long
 // 4）ans、pre、suf、len 是跨块累加的量，重复跑要用 init() 复位
 
 #include <cstdio>

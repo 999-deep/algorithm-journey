@@ -4,11 +4,9 @@
 //   n 个点、n-1 条边的树，给定树头 root；m 次询问 u v，输出 u 和 v 的最近公共祖先。
 //   1 <= n, m <= 5 * 10^5
 // 题目链接：https://www.luogu.com.cn/problem/P3379
-// 原文件  ：src/class186/Code02_DfnLCA1.java（dfn 序 + ST 表，java 版）
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_DfnLCA1.cpp -o Code02_DfnLCA1
 // 说明    ：ACM 模式，提交时把类名改成 Main。
 //           和欧拉序版相比只省了「回退时再记一次」，欧拉序长 2n-1，dfn 序只长 n。
-//           n = 5 * 10^5 的链上 java 必爆栈，原码同样改成了手写栈迭代 dfs（dfs2）。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
@@ -20,7 +18,6 @@ using namespace std;
 // 测试链接 : https://www.luogu.com.cn/problem/P3379
 // 提交以下的code，提交时请把类名改成"Main"，可以通过所有测试用例
 
-// 保留原 Java 类名
 struct Code02_DfnLCA1 {
 
     static const int MAXN = 500001;
@@ -80,7 +77,6 @@ struct Code02_DfnLCA1 {
         return dfn[x] < dfn[y] ? x : y;
     }
 
-    // dfn序递归版，java会爆栈，C++可以通过（深链上 C++ 也可能爆，所以实际用 dfs2）
     // 注意这里记的是父亲 fa，不是自己
     static void dfs1(int u, int fa) {
         dfn[u] = ++cntDfn;
@@ -148,7 +144,6 @@ struct Code02_DfnLCA1 {
 
 };
 
-// 读写工具类：照搬原 java 的 FastReader，fread 版比 cin 快一截
 struct FastReader {
     static const int BUFSIZE = 1 << 16;
     char buffer[BUFSIZE];

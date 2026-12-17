@@ -4,15 +4,12 @@
 //   道路有温度和长度两种权值，温度互不相同；x→y 的「最佳路径」是把路径上的道路按温度
 //   升序排成序列后字典序最大的那条。操作：find 加边、move 查最佳路径长度和、change 改长度。
 // 题目链接：https://www.luogu.com.cn/problem/P6664
-// 原文件  ：src/class203/Code04_Warmth1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_Warmth1.cpp -o Code04_Warmth1
-// 说明    ：由原 java 版逐句转写；LCT 的 splay 部分与原代码一一对应，未做任何改写。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
 
-// 温暖会指引我们前行，java版
 // 一共n个地点，地点之间的道路是无向边，每条道路有温度和长度两种权值
 // 初始时没有任何道路，之后出现的所有道路，温度互不相同
 // 对于点x到点y的每一条路径，将路径上的道路按温度升序排列，形成该路径的温度序列
@@ -27,7 +24,6 @@ using namespace std;
 // 提交以下的code，提交时请把类名改成"Main"，可以通过所有测试用例
 
 
-// 保留原 Java 类名
 struct Code04_Warmth1 {
 
     static const int MAXN = 400001;

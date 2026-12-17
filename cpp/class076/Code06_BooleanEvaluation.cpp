@@ -3,7 +3,6 @@
 // 题目：布尔运算（程序员面试金典 08.14）
 //   给一个只有 0/1/&/|/^ 的表达式，任意加括号，求最后得到 result 的不同计算顺序数。
 // 题目链接：https://leetcode.cn/problems/boolean-evaluation-lcci/
-// 原文件  ：src/class076/Code06_BooleanEvaluation.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code06_BooleanEvaluation.cpp -o Code06
 // 说明    ：LeetCode 模式，提交时把 struct 名改成 Solution。
 //           本集唯一只做记忆化、不再摊「严格位置依赖」的题：
@@ -22,14 +21,12 @@ using namespace std;
 // 返回最终得出result有多少种不同的逻辑计算顺序
 // 测试链接 : https://leetcode.cn/problems/boolean-evaluation-lcci/
 
-// 保留原 Java 类名（提交 LeetCode 时改名 Solution）
 struct Code06_BooleanEvaluation {
 
     // 记忆化搜索
     static int countEval(string str, int result) {
         vector<char> s(str.begin(), str.end());
         int n = (int)s.size();
-        // 原 Java 用 int[][][] dp，null 表示没算过；
         // C++ 这里用同形状的结果表 + seen 表代替 null 判断（array<int,2> 无法表示「空」）
         vector<vector<array<int, 2>>> dp(n, vector<array<int, 2>>(n, array<int, 2>{0, 0}));
         vector<vector<bool>> seen(n, vector<bool>(n, false));
@@ -48,8 +45,6 @@ struct Code06_BooleanEvaluation {
         if (seen[l][r]) {
             return dp[l][r];
         }
-        // 注意：原 Java 里局部变量叫 f / t。C++ 中局部的 f 会遮蔽函数名 f，
-        // 所以下面的递归调用一律写成 Code06_BooleanEvaluation::f(...)（Java 方法名与变量名在不同命名空间，没这问题）
         int f = 0;
         int t = 0;
         if (l == r) {
@@ -88,7 +83,6 @@ struct Code06_BooleanEvaluation {
 };
 
 #ifndef NO_MAIN
-// 原 java 是 LeetCode 接口，没有 main；这里给一个本地自测用的读入
 // 输入：一行表达式（不含空格）+ 期望结果 0/1
 int main() {
     string s;

@@ -3,17 +3,14 @@
 // 题目：排序数组（LeetCode 912. Sort an Array）
 //   给一个整数数组 nums，升序排列并返回。
 // 题目链接：https://leetcode.cn/problems/sort-an-array/
-// 原文件  ：src/class021/Code02_MergeSort.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_MergeSort.cpp -o Code02
 // 说明    ：LeetCode 模式。提交时把类名改成 Solution（方法名 sortArray 不变）。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code02_MergeSort {
 
-    // 原 java 是 public static int MAXN = 50001; 和 int[] help
     // LeetCode 912 的数据规模是 n <= 5 * 10^4，这里按原值保留
     static const int MAXN = 50001;
 
@@ -82,7 +79,6 @@ struct Code02_MergeSort {
 };
 
 #ifndef NO_MAIN
-// 原 java 是 LeetCode 填函数风格，没有 main。
 // 这里补一个最小的 main 方便本地直接跑：先读 n 再读 n 个数，输出排序结果。
 int main() {
     ios::sync_with_stdio(false);

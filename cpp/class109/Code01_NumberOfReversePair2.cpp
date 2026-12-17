@@ -4,7 +4,6 @@
 //   同一道题 P1908 的第二种解法：离散化 + 树状数组，从右往左数。
 //   1 <= n <= 5*10^5，1 <= arr[i] <= 10^9。
 // 题目链接：https://www.luogu.com.cn/problem/P1908
-// 原文件  ：src/class109/Code01_NumberOfReversePair2.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_NumberOfReversePair2.cpp -o Code01b
 // ============================================================
 #include <bits/stdc++.h>

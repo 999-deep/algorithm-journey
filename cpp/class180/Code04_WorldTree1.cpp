@@ -5,13 +5,9 @@
 //   每次查询给 k 个管理点，打印每个管理点管了多少个点。
 //   1 <= n、q <= 3*10^5，1 <= 所有查询给出的点的总数 <= 3*10^5
 // 题目链接：https://www.luogu.com.cn/problem/P3233
-// 原文件  ：src/class180/Code04_WorldTree1.java（java 版，带 FastReader）
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_WorldTree1.cpp -o Code04_WorldTree1
 //           链状数据要加 "-Wl,--stack,268435456"（dfs / dp1 / dp2 / dp3 都是递归的）
 // 说明    ：ACM 模式，提交时把类名改成 Main。
-//           原 java 文件注释里作者说明了：本题递归函数太多，java 版不改迭代会爆栈，
-//           java 版就保持递归不打算过了，能过的是 Code04_WorldTree2 的 C++ 版。
-//           这里照 java 源码逐行转写（保持递归，与 java 版一行对一行）。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
@@ -26,7 +22,6 @@ using namespace std;
 // 1 <= 所有查询给出的点的总数 <= 3 * 10^5
 // 测试链接 : https://www.luogu.com.cn/problem/P3233
 
-// 保留原 java 类名
 struct Code04_WorldTree1 {
 
     static const int MAXN = 300001;

@@ -4,7 +4,6 @@
 //   树根是 0，parent[i] 给出每个点的父亲，s[i] 是点 i 的字符
 //   求路径上任意一对相邻节点字符都不相同的最长路径长度（节点数）
 // 题目链接：https://leetcode.cn/problems/longest-path-with-different-adjacent-characters/
-// 原文件  ：src/class079/Code02_LongestPathWithDifferentAdjacent.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_LongestPathWithDifferentAdjacent.cpp -o Code02
 // 提交 LeetCode 时把类名 Code02_LongestPathWithDifferentAdjacent 改成 Solution
 // ============================================================
@@ -15,7 +14,7 @@ struct Code02_LongestPathWithDifferentAdjacent {
 
     static int longestPath(vector<int>& parent, const string& str) {
         int n = (int)parent.size();
-        vector<char> s(str.begin(), str.end());   // 对应 Java 的 str.toCharArray()
+        vector<char> s(str.begin(), str.end());
         vector<vector<int>> graph(n);
         for (int i = 1; i < n; i++) {
             graph[parent[i]].push_back(i);

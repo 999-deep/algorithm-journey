@@ -6,13 +6,11 @@
 //   输出先手赢 "Yuwgna" 否则 "Iaka"。
 // 题目链接：https://acm.hdu.edu.cn/showproblem.php?pid=5512
 // 题目链接：https://vjudge.net/problem/HDU-5512
-// 原文件  ：src/class139/Code02_Pagodas.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_Pagodas.cpp -o Code02
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code02_Pagodas {
 
 	// 能修出来的塔恰好是 gcd(a,b) 的所有倍数：

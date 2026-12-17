@@ -5,7 +5,6 @@
 //   返回能获得的最大总分值。
 // 题目链接：https://www.luogu.com.cn/problem/CF833B
 // 题目链接：https://codeforces.com/problemset/problem/833/B
-// 原文件  ：src/class131/Code05_TheBakery.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_TheBakery.cpp -o Code05
 // 提交洛谷/Codeforces 时把结构体名改成 Main，可以通过所有用例
 // 数据范围：1 <= n <= 35000，1 <= k <= 50，k <= n，1 <= arr[i] <= n
@@ -13,7 +12,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code05_TheBakery {
 
 	static const int MAXN = 35001;
@@ -29,8 +27,6 @@ struct Code05_TheBakery {
 	// C++ 移植说明：成员数组叫 max，会遮蔽 std::max，函数体里一律写 std::max
 	inline static int max[MAXN << 2];
 
-	// C++ 移植说明：原 Java 的懒更新数组叫 add，和同名的 add(...) 区间加方法
-	// 在 Java 里可以共存（方法和变量分属不同命名空间），C++ 的类作用域不允许同名，
 	// 所以把懒更新数组改名为 addTag，方法名 add 保留。
 	inline static int addTag[MAXN << 2];
 
@@ -117,7 +113,6 @@ struct Code05_TheBakery {
 };
 
 #ifndef NO_MAIN
-// 原 Java 的 main，输入输出格式完全保持一致
 int main() {
 	using S = Code05_TheBakery;
 	ios::sync_with_stdio(false);

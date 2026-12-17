@@ -3,14 +3,11 @@
 // 题目：单个除数求逆元
 //   求 (a / b) % mod。三个前提：a / b 能整除、mod 是质数、b 与 mod 互质。
 //   做法：b 的逆元 = b^(mod-2) % mod，然后 ((a % mod) * 逆元) % mod。
-// 题目链接：原 java 无测试链接（讲解 099 题目 1，对数器验证）
-// 原文件  ：src/class099/Code01_InverseSingle.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_InverseSingle.cpp -o Code01
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code01_InverseSingle {
 
     // 直接整除再取余：只作为对照答案，不能推广到「中间结果随时取余」的场景

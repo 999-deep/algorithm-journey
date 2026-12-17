@@ -4,7 +4,6 @@
 //   纯演示程序：f1 展示矩阵乘法，f2 展示矩阵快速幂
 //   f3 用矩阵连乘求斐波那契，f4 用矩阵快速幂求斐波那契
 // 题目链接：（无，课堂演示代码）
-// 原文件  ：src/class098/Code02_BigShow.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_BigShow.cpp -o Code02
 // ============================================================
 // 矩阵乘法
@@ -13,10 +12,8 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code02_BigShow {
 
-    // 对应 Java 的 int[][]；演示数据很小，不会溢出
     using Mat = vector<vector<int>>;
 
     // 矩阵相乘
@@ -56,7 +53,6 @@ struct Code02_BigShow {
     }
 
     // 打印二维矩阵
-    // 原 Java 按数值位数补空格：<10 补 3 个空格，<100 补 2 个，否则补 1 个
     static void print(const Mat& m) {
         for (int i = 0; i < (int) m.size(); i++) {
             for (int j = 0; j < (int) m[0].size(); j++) {

@@ -4,7 +4,6 @@
 //   树形依赖背包：招募节点必须同时招募其所有祖先，
 //   除 0 号点外共招 k 人，最大化 sum(战斗值) / sum(招募花费)，保留 3 位小数
 // 题目链接：https://www.luogu.com.cn/problem/P4322
-// 原文件  ：src/class138/Code05_BestTeam.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_BestTeam.cpp -o Code05
 // ============================================================
 // 最佳团体
@@ -22,7 +21,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code05_BestTeam {
 
     static const int MAXN = 3001;

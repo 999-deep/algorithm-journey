@@ -4,13 +4,11 @@
 //   未排序整数数组，找出没有出现的最小正整数
 //   要求 O(n) 时间、O(1) 额外空间
 // 题目链接：https://leetcode.cn/problems/first-missing-positive/
-// 原文件  ：src/class050/Code07_FirstMissingPositive.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code07_FirstMissingPositive.cpp -o Code07
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code07_FirstMissingPositive {
 
     // 时间复杂度O(n)，额外空间复杂度O(1)

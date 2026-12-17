@@ -2,8 +2,6 @@
 // 第 198 集【挺难】树状数组 / 主席树 / cdq 分治优化建图
 // 小题：Code05_Partition_Multiset_1 —— 划分可重集 · 树状数组优化建图 + 2-SAT
 // 链接    ：https://www.luogu.com.cn/problem/P7477
-// 原文件  ：src/class198/Code05_Partition_Multiset_cpp_1.java
-//           （同目录 Code05_Partition_Multiset_java_1.java 为同逻辑 Java 版）
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_Partition_Multiset_1.cpp -o Code05_1.exe
 // 说明    ：ACM；第一行 n m，第二行 n 个数，接下来 m 行 x y；输出最小 k，无解输出 -1。
 // 要点    ：外层对 k 二分，内层 2-SAT + 树状数组辅助点，把「前缀全体」连边压成 O(log n)。
@@ -20,7 +18,6 @@
 // n、m <= 2 * 10^4
 // arr[i] <= 10^9
 // 测试链接 : https://www.luogu.com.cn/problem/P7477
-// 如下实现是C++的版本，C++版本和java版本逻辑完全一样
 // 提交如下代码，可以通过所有测试用例
 // --------------------------------------------------------------------------
 #include <bits/stdc++.h>
@@ -127,9 +124,7 @@ void addEdge(int u, int v) {
     }
 }
 
-// 迭代版 tarjan：和原 java 的 tarjan2 完全一致（就是讲解 118 的「递归改迭代」技巧）。
 // 递归版在本机 g++ 默认栈下，点数到 2e4 量级就会 STACK_OVERFLOW，
-// 而原 java 的 check() 调的本来就是 tarjan2，所以这里也调迭代版，递归版改名 tarjan1 留作对照。
 int u, status, e;
 int stacksize;
 int stacku[MAXT];

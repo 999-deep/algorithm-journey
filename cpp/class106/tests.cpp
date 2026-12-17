@@ -43,12 +43,10 @@ static void testMD5Vectors() {
 		{ string(128, 'a'), "e510683b3f5ffe4093d021808bc6ff70" },
 		{ string(129, 'a'), "b325dc1c6f5e7a2b7cf465b9feab7948" },
 		{ string(1000, 'a'), "cabe45dcc9ae5b66ba86600cca6b8ba8" },
-		// 多字节 UTF-8：Java 用 getBytes(UTF_8)，C++ 直接吃字节串，两者一致
 		{ "左程云", "cfa509dafb35a1bc74443c816fd430bb" },
 		{ "\xc3\xa9\xc3\xa9", "0c63a3452c46569a70c4fedbf2a84e86" },  // "éé" 的 UTF-8 字节
 		// 任意字节串（不是合法 UTF-8 也行）：70 个 0xE9
 		{ string(70, '\xe9'), "d2c6ea6decd921457f3442484b298e89" },
-		// 含 0 字节的输入：Java 的 byte[] 与 C++ 的 string 都能存 0
 		{ string(100, '\0'), "6d0bb00954ceb7fbee436bb55a8397a9" },
 		{ string("ab\0cd", 5), "5d622b3d4d8cc07754fd386e7f29326e" }
 	};
@@ -58,7 +56,6 @@ static void testMD5Vectors() {
 	}
 }
 
-// Java 的 new BigInteger(1, bytes).toString(16)：去掉前导 0，值为 0 时输出 "0"
 static string javaBigIntegerHex(const string& full32) {
 	size_t p = 0;
 	while (p + 1 < full32.size() && full32[p] == '0') {
@@ -68,7 +65,6 @@ static string javaBigIntegerHex(const string& full32) {
 }
 
 // ------------------------------------------------------------
-// 1. Hash::hashValue：验证「MD5 + 去前导 0」与 Java BigInteger 行为一致
 // ------------------------------------------------------------
 static void testHashValue() {
 	HashFunction::Hash md5("MD5");

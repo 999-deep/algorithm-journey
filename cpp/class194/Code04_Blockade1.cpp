@@ -5,7 +5,6 @@
 //   图里有多少有序点对 (x, y) 不连通。(x,y) 和 (y,x) 算两对。
 //   1 <= n <= 1e5，1 <= m <= 5e5
 // 题目链接：https://www.luogu.com.cn/problem/P3469
-// 原文件  ：src/class194/Code04_Blockade1.java（java 版，含迭代写法）
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_Blockade1.cpp -o Code04_Blockade1
 // 说明    ：建圆方树，在树上统计每个圆点被删后裂成几块、每块多少点，两两相乘。
 //           答案要开 long long：n=1e5 时答案量级到 1e10。

@@ -1,5 +1,4 @@
-﻿// 不同名字数量，java版
-// 一共有n个节点，编号1~n，给定每个节点的名字和父亲节点编号
+﻿// 一共有n个节点，编号1~n，给定每个节点的名字和父亲节点编号
 // 名字是string类型，如果父亲节点编号为0，说明当前节点是某棵树的头节点
 // 注意，n个节点组成的是森林结构，可能有若干棵树
 // 一共有m条查询，每条查询 x k，含义如下
@@ -10,7 +9,6 @@
 //
 // C++ 移植说明：
 // 1）next 与 std::next 同名，改名为 nxt（本文件里是 nextg / nextq，本来就不冲突，保持原名）
-// 2）Java 的 Kattio（按行 readLine + StringTokenizer）换成 cin（关同步），按空白切词，效果一致
 // 3）清空动作集中到 init()，main 和 tests.cpp 显式调用
 // 4）HashMap<String,Integer> → unordered_map<string,int>；ArrayList<HashSet<Integer>> → vector<unordered_set<int>>
 //    depSet 在 main 里 resize(n + 1)，dfs2 之前必须先 resize，否则 addId 会越界

@@ -4,10 +4,8 @@
 // 操作 2 l r     : 打印arr[l..r]范围上，出现次数正好为1次的数，有几种，两边都是0-based
 // 1 <= n、m、arr[i]、val <= 2 * 10^5
 // 测试链接 : https://www.spoj.com/problems/ADAUNIQ/
-// 如下实现是C++的版本，C++版本和java版本逻辑完全一样
 // 提交如下代码，可以通过所有测试用例
 //
-// 移植说明：原 Java 文件里这段 C++ 是整段注释，本次取消注释并补成可编译文件，
 //          去万能头与 using namespace std，包进 struct，逻辑逐行不变
 
 #include <iostream>

@@ -5,14 +5,12 @@
 //   每一层的宽度 = 该层最右编号 - 最左编号 + 1，求所有层的最大宽度。
 //   空节点也占编号，所以编号用 long 存（链状树会指数增长）。
 // 题目链接：https://leetcode.cn/problems/maximum-width-of-binary-tree/
-// 原文件  ：src/class036/Code03_WidthOfBinaryTree1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_WidthOfBinaryTree1.cpp -o Code03_1
 // 提交 LeetCode 时把类名改成 Solution，把 widthOfBinaryTree 改名为 widthOfBinaryTree。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code03_WidthOfBinaryTree1 {
 
     // 不提交这个类
@@ -37,7 +35,7 @@ struct Code03_WidthOfBinaryTree1 {
 
     static int widthOfBinaryTree(TreeNode *root) {
         if (root == nullptr) {
-            return 0; // 原 java 直接解引用 root，空树会崩；这里补一个空树判断
+            return 0;
         }
         int ans = 1;
         l = r = 0;

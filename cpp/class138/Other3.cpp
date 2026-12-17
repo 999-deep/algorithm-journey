@@ -2,7 +2,6 @@
 // 第 138 集【扩展】01分数规划  ·  Other3
 // 题目：Desert King（最优比率生成树）——固定 60 次二分版本
 // 题目链接：http://poj.org/problem?id=2728
-// 原文件  ：src/class138/Other3.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Other3.cpp -o Other3
 // ============================================================
 // 题目3，最优比率生成树，另一种二分的写法
@@ -14,8 +13,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
-// 注：类内静态数组沿用原 Java 的 x/y/z；main 里的局部 double x 会遮住不带前缀的 x，
 // 所以 main 里访问数组一律写 S::x。
 struct Other3 {
 

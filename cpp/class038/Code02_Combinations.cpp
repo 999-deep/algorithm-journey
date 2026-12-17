@@ -4,7 +4,6 @@
 //   给整数数组 nums（可能有重复元素），返回它所有可能的组合，
 //   答案不能包含重复的组合，组合内部不看顺序。
 // 题目链接：https://leetcode.cn/problems/subsets-ii/
-// 原文件  ：src/class038/Code02_Combinations.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_Combinations.cpp -o Code02
 // 提交 LeetCode 时把类名 Code02_Combinations 改成 Solution。
 // ============================================================
@@ -18,7 +17,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名（提交 LeetCode 时改名 Solution）
 struct Code02_Combinations {
 
     static vector<vector<int>> subsetsWithDup(vector<int>& nums) {
@@ -52,7 +50,6 @@ struct Code02_Combinations {
 
 #ifndef NO_MAIN
 int main() {
-    // 原 Java 没有 main（LeetCode 接口题），这里给一个本地调试入口：
     // 输入 n 和 n 个数，输出组合个数，再逐行输出每个组合。
     ios::sync_with_stdio(false);
     cin.tie(nullptr);

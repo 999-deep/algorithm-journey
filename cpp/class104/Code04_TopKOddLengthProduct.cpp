@@ -5,19 +5,15 @@
 //   返回其中长度前 k 名的回文子串的长度乘积（对 19930726 取模）；
 //   如果奇数长度回文子串个数不够 k 个，返回 -1。
 // 题目链接：https://www.luogu.com.cn/problem/P1659
-// 原文件  ：src/class104/Code04_TopKOddLengthProduct.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_TopKOddLengthProduct.cpp -o Code04
-// 说明    ：ACM 模式，提交时把 struct 名改成 Main（原 java 注释也这么写）
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code04_TopKOddLengthProduct {
 
     static const int MOD = 19930726;
 
-    // 原 java 里 MAXN 就是 10000001，这里照抄。
     // 提醒：P1659 的 n 上限只有 1e6，而三张静态表加起来约
     //   p   10000001*2*4B = 80MB
     //   cnt 10000001*4B   = 40MB
@@ -25,7 +21,6 @@ struct Code04_TopKOddLengthProduct {
     // 共约 140MB。如果平台内存卡得紧（128MB），把 MAXN 改成 1000002 即可，逻辑完全不变。
     static const int MAXN = 10000001;
 
-    // 原 java 里的 String[] mk 只是拿来切第一行输入，这里保留同名变量
     inline static vector<string> mk;
 
     inline static int m, n;
@@ -90,7 +85,6 @@ struct Code04_TopKOddLengthProduct {
 };
 
 #ifndef NO_MAIN
-// 原 java main：第一行 "n k"，第二行一个串；输出答案
 int main() {
     ios::sync_with_stdio(false);
     cin.tie(nullptr);

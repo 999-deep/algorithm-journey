@@ -4,7 +4,6 @@
 //   给定若干会议的开始、结束时间，参加某个会议期间不能参加别的会议，
 //   求最多能参加几个会议。附带 LeetCode 435 的做法（至少删除几个）。
 // 题目链接：https://leetcode.cn/problems/non-overlapping-intervals/
-// 原文件  ：src/class090/Code03_MeetingMonopoly1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_MeetingMonopoly1.cpp -o Code03
 // ============================================================
 // 【提交格式】LeetCode 提交时把类名 Code03_MeetingMonopoly1 改成 Solution。
@@ -12,7 +11,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code03_MeetingMonopoly1 {
 
     // 测试链接 :https://leetcode.cn/problems/non-overlapping-intervals/
@@ -146,7 +144,7 @@ int main() {
         cout << Code03_MeetingMonopoly1::maxMeeting2(meeting) << " "
              << Code03_MeetingMonopoly1::eraseOverlapIntervals(copy) << "\n";
     }
-    if (!hasInput) {   // 没有输入时还原原 Java main 的对数器
+    if (!hasInput) {
         Code03_MeetingMonopoly1::selfTest();
     }
     return 0;

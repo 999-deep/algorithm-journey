@@ -4,15 +4,12 @@
 //   n 个点 m 条无向边，q 次操作：1 x y 查询 x→y 所有路径中「最大边权的最小值」，
 //   2 x y 删除 x、y 之间的直接边；任意时刻图连通、无重边无自环。
 // 题目链接：https://www.luogu.com.cn/problem/P4172
-// 原文件  ：src/class203/Code01_WaterManager1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_WaterManager1.cpp -o Code01_WaterManager1
-// 说明    ：由原 java 版逐句转写；LCT 的 splay 部分与原代码一一对应，未做任何改写。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
 
-// 水管局长，java版
 // 一共n个点、m条无向边，给定每条边的两个端点和边权
 // 接下来有q条操作，每条操作是如下两种类型中的一种
 // 操作 1 x y : 打印点x到点y的所有路径中，最大边权的最小值
@@ -24,7 +21,6 @@ using namespace std;
 // 提交以下的code，提交时请把类名改成"Main"，可以通过所有测试用例
 
 
-// 保留原 Java 类名
 struct Code01_WaterManager1 {
 
     static const int MAXN = 200001;
@@ -261,7 +257,6 @@ struct Code01_WaterManager1 {
 
 #ifndef NO_MAIN
 int main() {
-    // 原 java 用自定义 FastReader，这里用关同步的 cin（读入量 3*10^5 级别，够快）
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
     using C = Code01_WaterManager1;

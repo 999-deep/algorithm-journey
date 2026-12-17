@@ -3,13 +3,11 @@
 // 题目：不用任何判断语句和比较操作，返回两个数的最大值
 //   用符号位拼出 returnA/returnB 两个 0/1 系数，再线性组合出答案。
 // 题目链接：https://www.nowcoder.com/practice/d2707eaf98124f1e8f1d9c18ad487f76
-// 原文件  ：src/class030/Code02_GetMaxWithoutJudge.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_GetMaxWithoutJudge.cpp -o Code02
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code02_GetMaxWithoutJudge {
 
     // 必须保证n一定是0或者1
@@ -21,7 +19,6 @@ struct Code02_GetMaxWithoutJudge {
     // 非负数返回1
     // 负数返回0
     static int sign(int n) {
-        // Java 的 >>> 是无符号右移，C++ 里必须先转 unsigned 再右移
         return flip((unsigned int) n >> 31);
     }
 

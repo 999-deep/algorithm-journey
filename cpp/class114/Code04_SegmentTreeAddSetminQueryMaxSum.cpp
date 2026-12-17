@@ -2,8 +2,6 @@
 // 第 114 集【扩展】线段树专题5-开点线段树、区间最值和历史最值  ·  Code04_SegmentTreeAddSetminQueryMaxSum
 // 题目：范围增加 + 区间最值操作（吉司机线段树 · 对数器验证版）
 //   长度 n 的数组，四种操作：区间加、区间 chmin、查区间最大值、查区间和。
-// 题目链接：无（原 java 用随机对数器自验证）
-// 原文件  ：src/class114/Code04_SegmentTreeAddSetminQueryMaxSum.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_SegmentTreeAddSetminQueryMaxSum.cpp -o Code04
 // 说明    ：本题是第 5 题（历史最值）的「去掉历史信息」版本，
 //           把 maxAdd / otherAdd 两个标记当成第 5 题 maxAddTop / otherAddTop 的特例即可。
@@ -19,7 +17,6 @@ using namespace std;
 // 操作 3 l r   : 查询arr[l..r]范围上的累加和
 // 对数器验证
 
-// 保留原 Java 类名
 struct Code04_SegmentTreeAddSetminQueryMaxSum {
 
 	static const int MAXN = 500001;
@@ -33,7 +30,6 @@ struct Code04_SegmentTreeAddSetminQueryMaxSum {
 	inline static long long sum[MAXN << 2];
 
 	// 最大值信息(只是查询信息，不再是懒更新信息，懒更新功能被maxAdd数组替代了)
-	// 原 Java 叫 max，会和 std::max 撞名，C++ 版沿用作者自己的命名 maxv
 	inline static long long maxv[MAXN << 2];
 
 	// 最大值个数(查询信息)

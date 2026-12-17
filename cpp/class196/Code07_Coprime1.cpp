@@ -4,7 +4,6 @@
 //   n 张卡片，第 i 张有两个候选值 a、b，每张选一个；
 //   要求任意两张卡片选出的值都互质。可行输出 Yes，否则 No。
 // 题目链接：https://atcoder.jp/contests/abc210/tasks/abc210_f
-// 原文件  ：src/class196/Code07_Coprime1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code07_Coprime1.cpp -o Code07_Coprime1
 // 说明    ：ACM 模式，提交时把结构体名改成 Main。
 //           关键点：不互质 <=> 共享质因子；按质因子分组后，
@@ -65,7 +64,6 @@ struct Code07_Coprime1 {
 
     // 质因子、拥有这个质因子的数字编号
     // 排序后得到每个质因子的数字编号列表
-    // 原 java 是 int[cnta][2] + Arrays.sort(比较器)，这里用 std::array
     // 的字典序排序，(质因子, 编号) 的次序和原比较器完全一致
     static inline array<int, 2> arr[MAXN];
     static inline int cnta;

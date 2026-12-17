@@ -4,14 +4,12 @@
 //   n 个农场，m 条关系：a 比 b 至少多 c / 至多 多 c / 一样多；
 //   推出矛盾输出 "No"，否则 "Yes"。1 <= n、m <= 5*10^3，1 <= c <= 5*10^3
 // 题目链接：https://www.luogu.com.cn/problem/P1993
-// 原文件  ：src/class142/Code02_KsFarm.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_KsFarm.cpp -o Code02
 // 提交时把结构体名改成 Main
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 原 java 注释逐条保留：
 // 小k的农场
 // 一共有n个农场，编号1~n，给定m条关系，每条关系是如下三种形式中的一种
 // 关系1 a b c : 表示农场a比农场b至少多种植了c个作物
@@ -23,7 +21,6 @@ using namespace std;
 // 测试链接 : https://www.luogu.com.cn/problem/P1993
 // 提交以下的code，提交时请把类名改成"Main"，可以通过所有测试用例
 
-// 保留原 Java 类名
 struct Code02_KsFarm {
 
     static const int MAXN = 5001;

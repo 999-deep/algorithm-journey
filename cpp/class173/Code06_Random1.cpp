@@ -1,5 +1,4 @@
-﻿// 树上分块模版题，随机撒点，java版
-// 一共有n个节点，每个节点有点权，给定n-1条边，所有节点连成一棵树
+﻿// 一共有n个节点，每个节点有点权，给定n-1条边，所有节点连成一棵树
 // 接下来有m条操作，每条操作都要打印两个答案，描述如下
 // 操作 k x1 y1 x2 y2 .. (一共k个点对)
 // 每个点对(x, y)，在树上都有从x到y的路径，那么k个点对就有k条路径
@@ -9,11 +8,8 @@
 // 测试链接 : https://www.luogu.com.cn/problem/P3603
 //
 // C++ 移植说明：
-// 1）（重名改名：java 的 next 数组 → C++ 的 nxt，理由同 Code05_HLD2.cpp）
-// 2）（随机撒点：java 的 Math.random 无种子，C++ 用 rand()，main 里 srand(time(0))）
 //    随机种子不影响正确性：任何一组关键点都能算出精确答案，只影响常数
 //    为了测试可复现，tests.cpp 里会用固定的关键点集合（直接写 kthMark），不走随机
-// 3）（栈深：原版用迭代版 dfs2，这里原样保留；递归版 dfs1 也保留，与 java 版一致）
 // 4）（自定义 BitSet 保留，理由同 Code05_HLD1.cpp：要单独实现 mex）
 //    Integer.bitCount → __builtin_popcount，Integer.numberOfTrailingZeros → __builtin_ctz
 
@@ -265,7 +261,6 @@ void prepare() {
 	}
 }
 
-// 读写工具类，对标 Java 版的 FastReader / PrintWriter
 struct FastIO {
 
 	static const int BUFSIZE = 1 << 20;

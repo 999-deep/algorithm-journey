@@ -3,14 +3,11 @@
 // 题目：P1177 【模板】快速排序
 //   读入 n 个整数，从小到大排序后输出。
 // 题目链接：https://www.luogu.com.cn/problem/P1177
-// 原文件  ：src/class023/Code01_QuickSort.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_QuickSort.cpp -o Code01
-// 说明    ：ACM 练习风格，原 java 提交时把类名改成 "Main"。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code01_QuickSort {
 
     static const int MAXN = 100001;
@@ -19,7 +16,6 @@ struct Code01_QuickSort {
 
     inline static int n;
 
-    // 替代 Java 的 Math.random()：全局随机数引擎
     inline static std::mt19937 rng{
         (unsigned)std::chrono::steady_clock::now().time_since_epoch().count()};
 
@@ -112,7 +108,6 @@ struct Code01_QuickSort {
 
 #ifndef NO_MAIN
 int main() {
-    // 原 Java main 的输入输出逻辑（StreamTokenizer → 关闭同步的 cin 等价）
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
 

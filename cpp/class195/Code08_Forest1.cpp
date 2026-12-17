@@ -7,7 +7,6 @@
 //     2 u v w    ：若 u、v 不连通，加一条边权 w 的无向边
 //   最后求 s 到每个点的最小花费，不可达输出 -1。
 // 题目链接：https://www.luogu.com.cn/problem/P5344
-// 原文件  ：src/class195/Code08_Forest1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code08_Forest1.cpp -o Code08_1
 // 说明    ：操作 2 建出一片森林（并查集判连通），对每棵树做树上倍增 + 倍增建图：
 //           stout（段 -> 上层）和 stin（上层 -> 段）各带一个虚拟点，边权 0。
@@ -16,13 +15,10 @@
 //           最后在这张图上跑堆优化 Dijkstra。
 //           原题 m 最大 1e6，空间高达 3e7 条边，必须用链式前向星 + 全静态数组。
 //           【递归深度】find 是带路径压缩的递归，最坏链状 n=5e4；
-//           build 在树上是递归，深度是树的深度。原 java 就是递归，保留不改。
-//           原题卡常，java 版过不了，C++ 版（本集 Code08_Forest2）才行。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 读写工具类（照原 java 的 FastReader 转写）
 struct FastReader {
     static const int SZ = 1 << 16;
     char buffer[SZ];

@@ -7,7 +7,6 @@
 //     2 x     : 交换 arr[x] 和 arr[x+1]
 //   1 <= n、q <= 2 * 10^5
 // 题目链接：https://codeforces.com/problemset/problem/757/G
-// 原文件  ：src/class187/Code03_PersistentEdgeDecompositionTree1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_PersistentEdgeDecompositionTree1.cpp -o Code03_1
 // 说明    ：边分树本身就是一棵「01 串」树（每个点从根往下走，左右对应重心边两侧），
 //           每个点对应一条长度为 O(log n) 的路径；把这些路径做成可持久化线段树，

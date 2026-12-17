@@ -3,9 +3,7 @@
 // 题目：ST 表维护最大公约数（洛谷 P1890 gcd区间）
 //   长度 n 的数组，m 次询问 arr[l..r] 上所有数的最大公约数。
 // 题目链接：https://www.luogu.com.cn/problem/P1890
-// 原文件  ：src/class117/Code03_SparseTableGCD.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_SparseTableGCD.cpp -o Code03
-// 提交    ：把结构体名改成 Main 即可（原 java 注释也是这么说的）
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;

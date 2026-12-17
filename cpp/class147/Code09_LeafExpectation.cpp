@@ -5,16 +5,13 @@
 //   假设所有不同结构的二叉树等概率出现一棵，返回叶子节点的期望。
 //   1 <= n <= 10^9，答案误差小于 10^-9
 // 题目链接：https://www.luogu.com.cn/problem/P3978
-// 原文件  ：src/class147/Code09_LeafExpectation.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code09_LeafExpectation.cpp -o Code09
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code09_LeafExpectation {
 
-    // 原 java 把公式直接写在 main 里
     // 这里抽成 compute 便于 tests.cpp 对拍，main 的输入输出行为完全不变
     // 公式：n * (n + 1) / (2 * (2n - 1))
     static double compute(double n) {

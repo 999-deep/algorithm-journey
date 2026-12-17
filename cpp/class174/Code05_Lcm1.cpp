@@ -1,5 +1,4 @@
-﻿// 最小公倍数，java版
-// 有n个点组成的无向图，依次给出m条无向边，每条边都有边权，并且边权很特殊
+﻿// 有n个点组成的无向图，依次给出m条无向边，每条边都有边权，并且边权很特殊
 // u v a b : u到v的边，边权 = 2的a次方 * 3的b次方
 // 接下来有q条查询，每条查询的格式如下
 // u v a b : 从u出发可以随意选择边到达v，打印是否存在一条路径，满足如下条件
@@ -9,9 +8,7 @@
 // 测试链接 : https://www.luogu.com.cn/problem/P3247
 //
 // C++ 移植说明：
-// 1）原 Java 的 FastReader 换成等价的 fread ReaderWriter，接口 nextInt() 不变
 // 2）union 是 C++ 关键字，改名 Union；手写双指针快排 sort 改名 sortIdx
-// 3）blen 用和 Java 一样的整数 log2n 计算：log2n = 满足 (1<<log2n) > (n>>1) 的最小值
 // 4）ans 是跨块量，用 init() 复位
 
 #include <cstdio>
@@ -50,7 +47,6 @@ int siz[MAXN];
 int maxa[MAXN];
 int maxb[MAXN];
 // rollback 按 MAXM 开：前缀边只进不撤，一条查询里前缀部分的 Union 最多 l-1 次（<= m = 1e5），
-// 按 MAXN(50001) 开在 m 接近 1e5 时会越界（原 Java 稿也是 MAXN，属潜在越界，这里加保险）
 int rollback[MAXM][5];
 int opsize = 0;
 

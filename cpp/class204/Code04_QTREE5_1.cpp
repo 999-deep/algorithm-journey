@@ -6,10 +6,8 @@
 //     操作 1 x : 打印 x 到最近白点的距离，没有白点输出 -1
 // 题目链接：https://www.luogu.com.cn/problem/SP2939
 //           https://www.spoj.com/problems/QTREE5/
-// 原文件  ：src/class204/Code04_QTREE5_1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_QTREE5_1.cpp -o Code04
 // 说明    ：ACM 模式，提交时把结构体名改成 Main。
-//           原题卡常数，原 java 实现过不去，本 C++ 版可过（和 _2 同一逻辑）。
 // 注意    ：dfs 递归深度 = 树高，链状数据约 1e5 层，本机测试用小 n。
 // ============================================================
 #include <bits/stdc++.h>
@@ -49,7 +47,6 @@ struct Code04_QTREE5_1 {
 
     // 节点x的有序表，记录每个虚儿子，各自去往下方，最近白点的距离和次数
     // 表中最小值+1，就是从x进入虚子树后，到最近白点的距离
-    // java 版是 HashMap<节点, TreeMap<距离, 次数>>，这里用 multiset 等价实现
     inline static multiset<int> vir[MAXN];
 
     static void addEdge(int u, int v) {

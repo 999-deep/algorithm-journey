@@ -4,7 +4,6 @@
 //   n 个灯泡初始全灭，m 个开关各能翻转若干灯泡；问能形成多少种亮灯状态
 //   答案对 2008 取模（开关用 XXOOO 这样的 0/1 串描述）
 // 题目链接：https://www.luogu.com.cn/problem/P3857
-// 原文件  ：src/class136/Code04_Lanterns.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_Lanterns.cpp -o Code04
 // 提交时把结构体名改成 Main
 // ============================================================
@@ -22,9 +21,7 @@ using namespace std;
 // 测试链接 : https://www.luogu.com.cn/problem/P3857
 // 提交以下的code，提交时请把类名改成"Main"，可以通过所有测试用例
 
-// 原 java 里手写了一个 Kattio 做读入（本题要读字符串），
 // C++ 用 cin >> string 天然按空白切分，等价于 StringTokenizer，故不再移植。
-// 保留原 Java 类名
 struct Code04_Lanterns {
 
     static const int MAXN = 51;
@@ -70,7 +67,6 @@ int main() {
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
     using T = Code04_Lanterns;
-    // 原 java：n = io.nextInt() - 1，之后循环 j <= n，
     // 所以 n 这里表示「最大位下标」，开关串长度是 n + 1
     T::n = 0;
     T::m = 0;

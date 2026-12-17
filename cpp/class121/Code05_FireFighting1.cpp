@@ -7,16 +7,11 @@
 //   目标：哪怕最远的居民走到消防站的距离也要尽量少
 //   返回最远居民走到消防站的最短距离
 // 题目链接：https://www.luogu.com.cn/problem/P2491
-// 原文件  ：src/class121/Code05_FireFighting1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_FireFighting1.cpp -o Code05_FireFighting1
-// 说明    ：原 java 注释——提交时请把类名改成 "Main"；
-//           C++这么写能通过，java会因为递归层数太多而爆栈
-//           java能通过的写法参考本节课 Code05_FireFighting2 文件。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code05_FireFighting1 {
 
     static const int MAXN = 300001;
@@ -55,7 +50,6 @@ struct Code05_FireFighting1 {
     static void build() {
         cnt = 1;
         fill(head + 1, head + n + 1, 0);
-        // 原 java 是 Arrays.fill(diameterPath, 1, n, false)，少填了下标 n，
         // 这里补成 1..n，语义不变且可反复调用。
         fill(diameterPath + 1, diameterPath + n + 1, false);
     }

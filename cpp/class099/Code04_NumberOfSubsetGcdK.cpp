@@ -7,14 +7,12 @@
 //     就化归成 k = 1 的问题）。
 // 题目链接：https://www.luogu.com.cn/problem/CF803F
 //           https://codeforces.com/problemset/problem/803/F
-// 原文件  ：src/class099/Code04_NumberOfSubsetGcdK.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_NumberOfSubsetGcdK.cpp -o Code04
 //   提交时把类名改成 Main
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code04_NumberOfSubsetGcdK {
 
     static const int MOD = 1000000007;
@@ -59,7 +57,6 @@ struct Code04_NumberOfSubsetGcdK {
 #ifndef NO_MAIN
 int main() {
     Code04_NumberOfSubsetGcdK::build();
-    // 原 java 是 while (in.nextToken() != TT_EOF) 的多组读法，
     // 本题官方只有一组数据，这里保持一致。
     // 修正：原版没有清空 cnt，多组数据会互相污染（本题一组，碰不到）；
     //       这里每组开始先清空，语义更干净，也方便对数器反复调用。

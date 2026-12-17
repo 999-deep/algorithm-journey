@@ -4,14 +4,11 @@
 //   N+1 座建筑，从 0 号（高度 0）往右跳，能量 E 与下一座高度 H 差多少
 //   就增减多少；过程中能量不能为负，求能通关的最小初始能量。
 // 题目链接：https://www.nowcoder.com/practice/7037a3d57bbd4336856b8e16a9cafd71
-// 原文件  ：src/class051/Code03_RobotPassThroughBuilding.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_RobotPassThroughBuilding.cpp -o Code03
-// 说明    ：ACM 模式，提交时把结构体名改成 Main（原 java 注释也这么写）。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code03_RobotPassThroughBuilding {
 
     static const int MAXN = 100001;
@@ -20,7 +17,6 @@ struct Code03_RobotPassThroughBuilding {
 
     inline static int n;
 
-    // 快速输入：等价于原 java 的 BufferedReader + StreamTokenizer
     inline static char buf[1 << 16];
     inline static int bufLen = 0, bufPos = 0;
 
@@ -89,7 +85,6 @@ struct Code03_RobotPassThroughBuilding {
 
     // 初始能量为energy，max是建筑的最大高度，返回能不能通关
     // 为什么要给定建筑的最大高度？
-    // 移植注意：原 java 用 int energy，靠 "energy >= max 就提前返回" 来防溢出。
     //          C++ 这里把 energy 提成 long long，逻辑不变，溢出更不可能发生。
     static bool f(long long energy, int max) {
         // 注意！

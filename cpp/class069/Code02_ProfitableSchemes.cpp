@@ -5,14 +5,12 @@
 //   成员参与了一项工作就不能参与另一项，任何至少产生 minProfit 利润的子集称为盈利计划
 //   工作的成员总数最多为 n，求计划数，对 1000000007 取模
 // 题目链接：https://leetcode.cn/problems/profitable-schemes/
-// 原文件  ：src/class069/Code02_ProfitableSchemes.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_ProfitableSchemes.cpp -o Code02
 // 提交 LeetCode 时把结构体名 Code02_ProfitableSchemes 改成 Solution
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code02_ProfitableSchemes {
 
     // n : 员工的额度，不能超
@@ -55,7 +53,6 @@ struct Code02_ProfitableSchemes {
                                   vector<int>& profit) {
         int m = (int)group.size();
         if (m == 0) {
-            // 原 java 在这里会开 int[0][n+1][minProfit+1] 并直接调 f2，等价于 1 个空计划
             return minProfit == 0 ? 1 : 0;
         }
         vector<vector<vector<int>>> dp(

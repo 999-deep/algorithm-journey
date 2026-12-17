@@ -1,11 +1,9 @@
 // ============================================================
 // 第 184 集 静态点分治-下 · Code02_Difficult2
 // 题目：树的难题（同 Code02_Difficult1，作者给的 C++ 版）
-//   原 java 文件里是一整段被注释掉的 C++ 代码，这里还原成可编译的 .cpp。
 //   逻辑与 Code02_Difficult1 完全一样，只把 int[][2] 换成了 Edge 结构体。
 //   1 <= n、m <= 2 * 10^5，颜色权值可能为负
 // 题目链接：https://www.luogu.com.cn/problem/P3714
-// 原文件  ：src/class184/Code02_Difficult2.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_Difficult2.cpp -o Code02_Difficult2
 // 说明    ：ACM 模式，提交时把结构体名改成 Main。
 // ============================================================

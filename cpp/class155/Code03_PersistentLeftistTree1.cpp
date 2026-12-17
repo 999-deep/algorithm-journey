@@ -6,7 +6,6 @@
 //     treeMerge(x, y, i) : x、y 两个版本合并，生成 i 版本
 //     treePop(x, i)      : x 版本弹出堆顶，生成 i 版本
 //   随机做 MAXN 个版本，每一步都和 vector<priority_queue> 暴力对拍。
-// 原文件：src/class155/Code03_PersistentLeftistTree1.java
 // 编译：g++ -std=c++17 -O2 -Wall Code03_PersistentLeftistTree1.cpp -o Code03
 // 说明：可持久化 = 每次 merge / pop 都 clone 出新节点，旧版本的堆完全不动。
 //       提交到题目时把结构体名改成 Main（本题是自测程序，一般不用改）。
@@ -20,7 +19,6 @@
 
 using namespace std;
 
-// 可持久化左偏树的实现，利用对数器验证正确性，java版
 
 struct Code03_PersistentLeftistTree1 {
 

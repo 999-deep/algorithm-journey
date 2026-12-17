@@ -4,10 +4,7 @@
 //   六种操作：增加（重复算多个词频）、删除一个、查排名、查第 k 小数、
 //   查前驱、查后继。
 // 题目链接：https://www.luogu.com.cn/problem/P3369
-// 原文件  ：src/class149/SkipList2.java
 // 编译    ：g++ -std=c++17 -O2 -Wall SkipList2.cpp -o SkipList2
-// 说明    ：原 java 文件整体就是一份「被注释掉的 C++ 参考实现」，作者用它
-//           对照 SkipList1 的 java 版。这里把那份注释原样启用，收进 struct
 //           SkipList2（类名照原文件保留），逻辑与 SkipList1 完全一致，
 //           只是数组名换成 key_count / next_node，避免和 std::next 混淆。
 //           两版共用同一套对拍，见 tests.cpp。
@@ -28,7 +25,6 @@ using namespace std;
 // 所有操作的次数 <= 10^5
 // -10^7 <= x <= +10^7
 // 测试链接 : https://www.luogu.com.cn/problem/P3369
-// 如下实现是C++的版本，C++版本和java版本逻辑完全一样
 // 提交如下代码，可以通过所有测试用例
 struct SkipList2 {
 

@@ -3,7 +3,6 @@
 // 题目：不同的子序列 II（LeetCode 940）
 //   求 s 的不同非空子序列个数，答案对 1000000007 取模。
 // 题目链接：https://leetcode.cn/problems/distinct-subsequences-ii/
-// 原文件  ：src/class066/Code08_DistinctSubsequencesII.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code08_DistinctSubsequencesII.cpp -o Code08
 // 说明    ：LeetCode 模式，提交时把 struct 名改成 Solution。
 // ============================================================
@@ -18,13 +17,11 @@ using namespace std;
 // 例如，"ace" 是 "abcde" 的一个子序列，但 "aec" 不是
 // 测试链接 : https://leetcode.cn/problems/distinct-subsequences-ii/
 
-// 保留原 Java 类名（提交 LeetCode 时改名 Solution）
 struct Code08_DistinctSubsequencesII {
 
     // 时间复杂度O(n)，n是字符串s的长度
     static int distinctSubseqII(string s) {
         int mod = 1000000007;
-        // 原 Java: s.toCharArray()
         vector<char> str(s.begin(), s.end());
         // cnt[c] : 以字符 c 结尾的不同非空子序列个数
         long long cnt[26] = { 0 };

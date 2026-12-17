@@ -11,14 +11,12 @@
 //   -10^7 <= nums[i] <= 10^7
 //   -10^9 <= goal <= 10^9
 // 题目链接：https://leetcode.cn/problems/closest-subsequence-sum/
-// 原文件  ：src/class063/Code03_ClosestSubsequenceSum.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_ClosestSubsequenceSum.cpp -o Code03
 // 提交 LeetCode 时把结构体名 Code03_ClosestSubsequenceSum 改成 Solution。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code03_ClosestSubsequenceSum {
 
     static const int MAXN = 1 << 20;
@@ -29,7 +27,6 @@ struct Code03_ClosestSubsequenceSum {
 
     inline static int fill;
 
-    // 原 java 会原地排序 nums。这里按值传参，避免改掉调用方的数组，逻辑完全一致。
     static int minAbsDifference(vector<int> nums, int goal) {
         int n = (int)nums.size();
         long long min = 0;

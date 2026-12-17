@@ -7,9 +7,7 @@
 //   但某一行中间断开（两个数字在这一行不连通）则不算同一行。返回方案数 % 1e9+7。
 //   1 <= n、k <= 500，0 <= arr[i] <= 10^6
 // 题目链接：https://www.luogu.com.cn/problem/P6453
-// 原文件  ：src/class151/Code05_Periodni.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_Periodni.cpp -o Code05
-// 提交时把结构体名改成 Main（原 java 注释也是这么写的）
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
@@ -27,7 +25,6 @@ using namespace std;
 //       把 [0, 柱高] 这些行按「高度差」分段，逐层做 dp：先合并左右子树的方案数(tmp)，
 //       再在 [arr[fa]+1, arr[u]] 这些整行里挑 i-p 个不同列放数字，组合数是 C(width, i-p)*C(size[u]-p, i-p)*(i-p)!
 
-// 保留原 Java 类名
 struct Code05_Periodni {
 
 	static const int MOD = 1000000007;

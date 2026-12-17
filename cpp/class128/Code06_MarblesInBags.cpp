@@ -5,16 +5,13 @@
 //   必须是原数组上一段连续区间；区间 [i,j] 的价格是 weights[i]+weights[j]。
 //   返回所有分配方案中「最大分数 - 最小分数」。
 // 题目链接：https://leetcode.cn/problems/put-marbles-in-bags/
-// 原文件  ：src/class128/Code06_MarblesInBags.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code06_MarblesInBags.cpp -o Code06_MarblesInBags
-// 说明    ：LeetCode 模式，原 java 没有 main。
 //           提交 LeetCode 时把类名 Code06_MarblesInBags 改成 Solution。
 //           这里的 main 只是编译/自测用的示例，被 #ifndef NO_MAIN 包住。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code06_MarblesInBags {
 
     // 把一条分界线放在 i 和 i+1 之间，贡献就是 weights[i]+weights[i+1]

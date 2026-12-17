@@ -1,5 +1,4 @@
-﻿// 边的最大编号的最小值（Stamp Rally），对应 Code03_StampRally1.java（Java 版转写）
-// 图里有 n 个点，m 条无向边，边的编号 1~m，没有边权，所有点都连通
+﻿// 图里有 n 个点，m 条无向边，边的编号 1~m，没有边权，所有点都连通
 // 查询 x y z : 从两个点 x 和 y 出发，希望经过的点数量等于 z
 //              每个点可以重复经过，但是重复经过只计算一次
 //              经过边的最大编号，最小是多少
@@ -8,9 +7,6 @@
 // 测试链接 : https://atcoder.jp/contests/agc002/tasks/agc002_d
 //
 // 转写说明：
-//   1. 保留 Java 版的二维 edge 数组 + qsort（把边的编号当作边权，升序建重构树）；
-//   2. 保留 Java 版的递归 dfs 和「二分答案 + check」结构；
-//   3. Java 的 FastIO 换成 cin/cout；新增 initAll() 便于反复调用 solve()。
 
 #include <algorithm>
 #include <cstdlib>

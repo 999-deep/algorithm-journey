@@ -4,7 +4,6 @@
 //   一棵 n 个节点的树，求重心（以它为根时最大子树节点数最少），
 //   并输出该重心编号和它的最大子树节点数；多个重心取编号最小的。
 // 题目链接：http://poj.org/problem?id=1655
-// 原文件  ：src/class120/Code01_BalancingAct.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_BalancingAct.cpp -o Code01
 // 提交时把类名改成 Main（本题为 ACM 模式，直接跑 main 即可）
 // ============================================================
@@ -19,7 +18,6 @@ using namespace std;
 // 测试链接 : http://poj.org/problem?id=1655
 // 提交以下的code，提交时请把类名改成"Main"，可以直接通过
 
-// 保留原 Java 类名
 struct Code01_BalancingAct {
 
     static const int MAXN = 20001;
@@ -42,10 +40,8 @@ struct Code01_BalancingAct {
 
     static void build() {
         cnt = 1;
-        // 对应 Java 的 Arrays.fill(head, 1, n + 1, 0)
         fill(head + 1, head + n + 1, 0);
         best = INT_MAX;
-        // 原版 Java 的 center 靠静态字段默认值 0；多组数据复用静态区，
         // 这里显式清零，行为与原版一致（best 是 INT_MAX，第一个点必然覆盖它）
         center = 0;
     }

@@ -7,7 +7,6 @@
 //   1 <= n、m、q <= 1e5，报价 <= 1e9
 // 题目链接：https://www.luogu.com.cn/problem/CF487E
 //           https://codeforces.com/problemset/problem/487/E
-// 原文件  ：src/class194/Code08_Tourists1.java（java 版）
 // 编译    ：g++ -std=c++17 -O2 -Wall Code08_Tourists1.cpp -o Code08_Tourists1
 // 说明    ：圆方树 + 树链剖分 + 线段树求路径最小值。
 //           每个方点挂一个有序表，存它所有圆儿子（不含父亲）的报价，方点权 = 表最小值。
@@ -50,7 +49,6 @@ struct Code08_Tourists1 {
     inline static int nid[MAXN << 1];
     inline static int cnti;
 
-    // 每个方点分配一个有序表（java 是 HashMap<Integer, TreeMap>）
     inline static unordered_map<int, map<int, int>> maps;
     // 圆方树中每个点的点权
     inline static int val[MAXN << 1];

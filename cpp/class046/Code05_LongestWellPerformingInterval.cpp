@@ -3,7 +3,6 @@
 // 题目：表现良好的最长时间段（Longest Well-Performing Interval）
 //   工时 > 8 记「劳累」，否则「不劳累」；求「劳累天数 > 不劳累天数」的最长连续段。
 // 题目链接：https://leetcode.cn/problems/longest-well-performing-interval/
-// 原文件  ：src/class046/Code05_LongestWellPerformingInterval.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_LongestWellPerformingInterval.cpp -o Code05
 // 说明    ：LeetCode 模式，提交时把结构体名改成 Solution 即可。
 // ============================================================
@@ -44,7 +43,6 @@ struct Code05_LongestWellPerformingInterval {
 
 #ifndef NO_MAIN
 int main() {
-    // 原 java 没有 main（LeetCode 接口题），这里补一个最小演示
     vector<int> hours = {9, 9, 6, 0, 6, 6, 9};
     cout << "longestWPI({9,9,6,0,6,6,9}) = "
          << Code05_LongestWellPerformingInterval::longestWPI(hours)

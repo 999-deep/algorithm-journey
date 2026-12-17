@@ -5,7 +5,6 @@
 //   高度为 0 的石头不能再落。青蛙跳跃能力为 y（每次跳不超过 y），要往返 x 次，
 //   问 y 至少是多少。
 // 题目链接：https://www.luogu.com.cn/problem/P8775
-// 原文件  ：src/class127/Code02_FrogToSchool.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_FrogToSchool.cpp -o Code02
 // 提交时把类名改成 Main（本题为 ACM 模式）
 // ============================================================
@@ -26,7 +25,6 @@ using namespace std;
 // 测试链接 : https://www.luogu.com.cn/problem/P8775
 // 提交以下的code，提交时请把类名改成"Main"，可以通过所有用例
 
-// 保留原 Java 类名
 struct Code02_FrogToSchool {
 
     static const int MAXN = 100001;
@@ -54,7 +52,6 @@ struct Code02_FrogToSchool {
 
 #ifndef NO_MAIN
 int main() {
-    // 对应 Java 的 BufferedReader + StreamTokenizer
     if (scanf("%d %d", &Code02_FrogToSchool::n, &Code02_FrogToSchool::x) != 2) return 0;
     for (int i = 1; i < Code02_FrogToSchool::n; i++) {
         scanf("%d", &Code02_FrogToSchool::arr[i]);

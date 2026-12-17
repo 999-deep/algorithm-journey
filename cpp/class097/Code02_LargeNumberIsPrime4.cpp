@@ -2,11 +2,8 @@
 // 第 097 集【必备】质数判断、质因子分解、质数筛  ·  Code02_LargeNumberIsPrime4
 // 题目：判断较大的数字是否是质数（Miller-Rabin，龟速乘版）
 // 题目链接：https://www.luogu.com.cn/problem/U148828
-// 原文件  ：src/class097/Code02_LargeNumberIsPrime4.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_LargeNumberIsPrime4.cpp -o Code02_4
 // ============================================================
-// Miller-Rabin测试，java版，不用BigInteger也能通过的实现
-// 这个文件课上没有讲，课上讲的是，java中的long是64位
 // 所以 long * long 需要128位才能不溢出，于是直接用BigInteger中自带的方法了
 // 但是
 // 如果a和b都是long类型，其实 a * b 的过程，用位运算去实现，中间结果都 % mod 即可
@@ -19,7 +16,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code02_LargeNumberIsPrime4 {
 
     inline static const long long p[12] = { 2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37 };
@@ -78,7 +74,6 @@ struct Code02_LargeNumberIsPrime4 {
     // 这个原理来自，讲解033，位运算实现乘法
     // 这么写可以防止溢出，这也叫龟速乘
     //
-    // 【移植修正，必看】原写法的两个隐患（原 java 同样存在）：
     //   1) `(a % mod + mod) % mod`：mod > 2^62 时 a + mod 会溢出成负数，
     //      补正后仍是负数，b 变成负的，`b >>= 1` 会一直停在 -1 —— 死循环。
     //   2) `ans + a`、`a + a` 都可能超过 long long 上限（两者都 < mod ≤ 2^63-1）。

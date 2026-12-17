@@ -1,5 +1,4 @@
-﻿// 最长重排回文路径，java版
-// 一共有n个节点，编号1~n，给定n-1条边，所有节点连成一棵树，1号节点为树头
+﻿// 一共有n个节点，编号1~n，给定n-1条边，所有节点连成一棵树，1号节点为树头
 // 每条边上都有一个字符，字符范围[a~v]，字符一共22种，重排回文路径的定义如下
 // 节点a到节点b的路径，如果所有边的字符收集起来，能重新排列成回文串，该路径是重排回文路径
 // 打印1~n每个节点为头的子树中，最长重排回文路径的长度
@@ -9,7 +8,6 @@
 //
 // C++ 移植说明：
 // 1）next 与 std::next 同名，改名为 nxt
-// 2）Java 的 FastReader（1<<16 字节缓冲）照搬成 C++ 的 FastReader 结构体，
 //    nextInt / nextChar 的语义保持一致（nextChar 取一个 token 的最后一个字节）
 // 3）清空动作集中到 init()，main 和 tests.cpp 显式调用
 // 4）maxdep 是 1 << 22 = 4194304 个 int（16MB），eor 的每一位对应一种字符；
@@ -150,7 +148,6 @@ void init() {
 	std::memset(ans, 0, sizeof(ans));
 }
 
-// 读写工具类，照搬 Java 的 FastReader
 struct FastReader {
 	static const int BUFFER_SIZE = 1 << 16;
 	char buffer[BUFFER_SIZE];

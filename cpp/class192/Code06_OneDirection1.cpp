@@ -1,11 +1,9 @@
 ﻿// ============================================================
 // 第 192 集【挺难】边双缩点的更多题  ·  Code06_OneDirection1
-// 题目：只能一个方向（java 版）· 洛谷 CF555E / Codeforces 555E
 //   无向图（可能不连通），要求把每条边定向，使得 q 条 (x → y) 要求全部可达。
 //   边双内部随便绕，缩点后在树上用 upCnt / downCnt 判同一方向是否冲突。
 // 题目链接：https://www.luogu.com.cn/problem/CF555E
 //          https://codeforces.com/problemset/problem/555/E
-// 原文件  ：src/class192/Code06_OneDirection1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code06_OneDirection1.cpp -o Code06_1
 // ============================================================
 #include <bits/stdc++.h>
@@ -18,7 +16,6 @@ using namespace std;
 // 如果改造后能满足所有要求，打印"Yes"，如果不存在方案，打印"No"
 // 1 <= n、m <= 2 * 10^5
 
-// 保留原 Java 类名
 struct Code06_OneDirection1 {
 
     static const int MAXN = 200001;
@@ -176,7 +173,6 @@ int main() {
         }
     }
     C::condense();
-    // 原 java 写的是 for (int i = 1, b = 0; ...)，用局部 b 盖住了全局数组 b，
     // 这里换名 bid，语义一致
     int bid = 0;
     for (int i = 1; i <= C::ebccCnt; i++) {

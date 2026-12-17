@@ -6,9 +6,7 @@
 // 1 <= 数组中的值 <= 10^9
 // 测试链接 : https://www.luogu.com.cn/problem/P2617
 // 本题是讲解160，树套树模版题，现在作为带修改的整体二分模版题
-// 如下实现是C++的版本，C++版本和java版本逻辑完全一样
 //
-// 本文件是把 Java 文件里被注释掉的 C++ 段放开、再按规范整理后的写法
 
 #include <iostream>
 #include <cstring>

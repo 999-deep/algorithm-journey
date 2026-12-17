@@ -5,7 +5,6 @@
 //   给定 n 个苹果，返回最少袋子数，凑不出返回 -1。
 // 题目链接：本题无独立链接，在线测试见 Code01_AppleMinBags2
 //           https://www.nowcoder.com/practice/73e0552b78474a9086781e47f4e01d73
-// 原文件  ：src/class042/Code01_AppleMinBags1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_AppleMinBags1.cpp -o Code01
 // ============================================================
 // 买苹果使用最少袋子
@@ -17,7 +16,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code01_AppleMinBags1 {
 
     static int bags1(int apple) {
@@ -66,7 +64,6 @@ struct Code01_AppleMinBags1 {
 
 #ifndef NO_MAIN
 int main() {
-    // 原 Java main：把 0..99 的表打出来，用肉眼（或对数器）找规律
     for (int apple = 0; apple < 100; apple++) {
         cout << apple << " : " << Code01_AppleMinBags1::bags1(apple) << '\n';
     }

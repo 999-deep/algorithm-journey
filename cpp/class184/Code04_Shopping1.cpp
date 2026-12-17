@@ -4,7 +4,6 @@
 //   1 <= n <= 500  1 <= m <= 4000  1 <= d[i] <= 2000
 // 任意两家已购商店之间的每家店也必须至少购买一件。
 // 题目链接：https://www.luogu.com.cn/problem/P6326
-// 原文件  ：src/class184/Code04_Shopping1.java（java 版）
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_Shopping1.cpp -o Code04_Shopping1
 // 说明    ：ACM 模式，提交时把结构体名改成 Main。
 // ============================================================

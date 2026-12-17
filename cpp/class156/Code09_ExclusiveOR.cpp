@@ -9,9 +9,7 @@
 //   1 <= n <= 20000，1 <= m <= 40000，1 <= k <= 15，多组数据以 "0 0" 结尾。
 // 题目链接：https://acm.hdu.edu.cn/showproblem.php?pid=3234
 //          https://www.luogu.com.cn/problem/UVA12232
-// 原文件  ：src/class156/Code09_ExclusiveOR.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code09_ExclusiveOR.cpp -o Code09
-// 提交时把结构体名改成 Main（原 java 注释也是这么写的）
 // ============================================================
 #include <iostream>
 #include <vector>
@@ -39,7 +37,6 @@
 // 3) 原 FastReader 用 InputStream + byte[1<<16] 缓冲，这里换成 std::cin.read 填同一个缓冲区，
 //    方法名 read / fillBuffer / skipWhiteSpace / readLine / next / nextInt / numbers 全部保留；
 //    原 byte 换成 int（返回值要能表示 -1，避免 C++ char 有无符号的坑）；
-// 4) 判定「I 后面是 2 个数还是 3 个数」靠 numbers() 里的 size 字段，与 java 完全一致；
 // 5) n 号节点是「虚拟的地（value = 0）」，所以 father/exclu 要开到 n，init 里 0~n 全清。
 struct Code09_ExclusiveOR {
 
@@ -122,7 +119,6 @@ struct Code09_ExclusiveOR {
 		return ans;
 	}
 
-	// 读写工具类（原 java 的内部类 FastReader，这里原样搬过来）
 	struct FastReader {
 
 		static const int BUFFER_SIZE = 1 << 16;
@@ -260,7 +256,6 @@ struct Code09_ExclusiveOR {
 
 	};
 
-	// 对应原 Java 的 main：多组 n m 直到 "0 0"，每组先打印 "Case x:"，末尾空行
 	void solve() {
 		FastReader in;
 		t = 0;

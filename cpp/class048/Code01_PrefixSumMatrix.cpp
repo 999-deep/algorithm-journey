@@ -3,7 +3,6 @@
 // 题目：二维区域和检索 - 矩阵不可变（Range Sum Query 2D - Immutable）
 //   给定矩阵，多次查询某个子矩形的元素和。
 // 题目链接：https://leetcode.cn/problems/range-sum-query-2d-immutable/
-// 原文件  ：src/class048/Code01_PrefixSumMatrix.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_PrefixSumMatrix.cpp -o Code01
 // 说明    ：LeetCode 模式，提交时把 Code01_PrefixSumMatrix 改成 Solution，
 //           并把内部的 NumMatrix 提到外面（LeetCode 判题只认 Solution 这个类名）。
@@ -11,7 +10,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code01_PrefixSumMatrix {
 
     // 利用二维前缀和信息迅速得到二维区域和
@@ -35,7 +33,6 @@ struct Code01_PrefixSumMatrix {
             }
         }
 
-        // 原 java 参数名 a b c d，其中 a、b 是左上角（0 基），c、d 是右下角（0 基）
         int sumRegion(int a, int b, int c, int d) {
             c++;
             d++;

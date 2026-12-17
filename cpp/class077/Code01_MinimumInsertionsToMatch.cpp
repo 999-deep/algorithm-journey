@@ -4,7 +4,6 @@
 //   给定一个由 '[' ']' '(' ')' 组成的字符串，问最少插入多少个括号
 //   就能使这个字符串的所有括号正确配对（例如 "([[])" 插入一个 ']' 即可）。
 // 题目链接：https://www.nowcoder.com/practice/e391767d80d942d29e6095a935a5b96b
-// 原文件  ：src/class077/Code01_MinimumInsertionsToMatch.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_MinimumInsertionsToMatch.cpp -o Code01
 // 说明    ：ACM 模式，提交时把 struct 名改成 Main。
 // ============================================================
@@ -21,17 +20,14 @@ using namespace std;
 // 这是输入输出处理效率很高的写法
 // 提交以下的code，提交时请把类名改成"Main"，可以直接通过
 
-// 保留原 Java 类名
 struct Code01_MinimumInsertionsToMatch {
 
     // 时间复杂度O(n^3)
     static int compute(const string& str) {
         int n = (int)str.size();
         if (n == 0) {
-            // 原 Java 在空串时 f(0, -1) 会越界；题目保证串非空，这里补一行保护
             return 0;
         }
-        // 原 Java 用 int[][] dp 且全部填 -1，表示没算过
         vector<vector<int>> dp(n, vector<int>(n, -1));
         return f(str, 0, n - 1, dp);
     }
@@ -69,7 +65,6 @@ struct Code01_MinimumInsertionsToMatch {
 
 #ifndef NO_MAIN
 int main() {
-    // 原 Java 用 BufferedReader 读一行字符串
     string str;
     if (!getline(cin, str)) {
         return 0;

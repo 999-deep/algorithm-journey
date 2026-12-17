@@ -4,7 +4,6 @@
 //   与 Code02_Multiply1 是同一道题的同一套倍增思路，区别只在
 //   dfs 从递归改成等价的迭代版（ufe 三元组栈），避免深链爆栈。
 // 题目链接：https://www.luogu.com.cn/problem/P3379
-// 原文件  ：src/class118/Code02_Multiply2.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_Multiply2.cpp -o Code02
 // ============================================================
 #include <bits/stdc++.h>

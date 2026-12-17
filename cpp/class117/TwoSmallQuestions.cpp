@@ -4,7 +4,6 @@
 //   1) 给定正数 x，已知用 m 个二进制位一定能表示 x，从高位到低位打印每一位
 //   2) 给定正数 x，打印 <= x 最大的 2 的幂是 2 的几次方（要防溢出）
 // 题目链接：无（课件配套的两个热身问题，不涉及判题）
-// 原文件  ：src/class117/TwoSmallQuestions.java
 // 编译    ：g++ -std=c++17 -O2 -Wall TwoSmallQuestions.cpp -o TwoSmall
 // ============================================================
 #include <bits/stdc++.h>

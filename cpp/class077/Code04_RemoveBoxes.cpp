@@ -3,7 +3,6 @@
 // 题目：移除盒子
 //   boxes 里同色连续 k 个可以一次性移除，得 k*k 分，求移除全部的最大得分。
 // 题目链接：https://leetcode.cn/problems/remove-boxes/
-// 原文件  ：src/class077/Code04_RemoveBoxes.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_RemoveBoxes.cpp -o Code04
 // 说明    ：LeetCode 模式，提交时把 struct 名改成 Solution。
 // ============================================================
@@ -18,13 +17,11 @@ using namespace std;
 // 返回你能获得的最大积分总和
 // 测试链接 : https://leetcode.cn/problems/remove-boxes/
 
-// 保留原 Java 类名
 struct Code04_RemoveBoxes {
 
     // 时间复杂度O(n^4)
     static int removeBoxes(vector<int>& boxes) {
         int n = (int)boxes.size();
-        // 原 Java 是 int[n][n][n]，这里同样三维，最内层 k 表示前面跟着几个同色盒子
         vector<vector<vector<int>>> dp(n, vector<vector<int>>(n, vector<int>(n, 0)));
         return f(boxes, 0, n - 1, 0, dp);
     }

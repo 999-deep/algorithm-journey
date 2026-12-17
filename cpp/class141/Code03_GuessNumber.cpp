@@ -6,13 +6,11 @@
 //   n <= 10，-10^9 <= r[i] <= 10^9，1 <= m[i] <= 6*10^3，
 //   所有 m[i] 的乘积 <= 10^18。本文件同时保留 crt 和 excrt 两个版本。
 // 题目链接：https://www.luogu.com.cn/problem/P3868
-// 原文件  ：src/class141/Code03_GuessNumber.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_GuessNumber.cpp -o Code03
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code03_GuessNumber {
 
     static const int MAXN = 11;

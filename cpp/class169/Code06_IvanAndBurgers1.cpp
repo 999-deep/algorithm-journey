@@ -1,4 +1,3 @@
-// 范围最大异或和，java版
 // 给定一个长度为n的数组arr，下标1~n，接下来有q条查询，格式如下
 // 查询 l r : arr[l..r]中选若干个数，打印最大的异或和
 // 1 <= n、q <= 5 * 10^5
@@ -7,8 +6,6 @@
 // 测试链接 : https://codeforces.com/problemset/problem/1100/F
 //
 // C++ 移植说明：
-// 1）Java 的 int[] basis 形参在 C++ 里是 int* basis，调用处传 baset[i] 即可
-// 2）Java 的 `num >> i == 1` 依赖“移位优先级高于等于”，C++ 里直接写成 ((num >> i) & 1)，语义一致
 // 3）清空动作（ans）集中在 init()，main / tests 显式调用；
 //    baset 每层递归都会重算，不需要整体清空
 

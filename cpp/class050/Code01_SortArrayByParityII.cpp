@@ -5,13 +5,11 @@
 //   要求 nums[i] 为奇数时 i 也是奇数，nums[i] 为偶数时 i 也是偶数
 //   可以返回任何满足条件的数组
 // 题目链接：https://leetcode.cn/problems/sort-array-by-parity-ii/
-// 原文件  ：src/class050/Code01_SortArrayByParityII.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_SortArrayByParityII.cpp -o Code01
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code01_SortArrayByParityII {
 
     // 时间复杂度O(n)，额外空间复杂度O(1)

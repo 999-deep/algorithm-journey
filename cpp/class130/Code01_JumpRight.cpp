@@ -6,18 +6,15 @@
 //   每来到一个位置 i，可以获得 arr[i] 作为得分，位置一旦大于 n 就停止
 //   返回能获得的最大得分
 // 题目链接：https://www.luogu.com.cn/problem/P1725
-// 原文件  ：src/class130/Code01_JumpRight.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_JumpRight.cpp -o Code01
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code01_JumpRight {
 
     static const int MAXN = 200001;
 
-    // 原 Java 的 Integer.MIN_VALUE，用 INT_MIN 表示「走不到」
     static const int NA = INT_MIN;
 
     inline static int arr[MAXN];

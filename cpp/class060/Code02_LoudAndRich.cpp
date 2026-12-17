@@ -4,7 +4,6 @@
 //   给定 richer[i] = [ai, bi] 表示 ai 比 bi 更有钱，quiet[i] 是 i 的安静值；
 //   对每个人 x，在「钱不少于 x」的所有人里找出安静值最小的人 y，answer[x] = y。
 // 题目链接：https://leetcode.cn/problems/loud-and-rich/
-// 原文件  ：src/class060/Code02_LoudAndRich.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_LoudAndRich.cpp -o Code02
 // 说明    ：LeetCode 模式，提交时把结构体名 Code02_LoudAndRich 改成 Solution。
 // ============================================================
@@ -23,12 +22,10 @@ using namespace std;
 // 在所有拥有的钱肯定不少于 person x 的人中，
 // person y 是最安静的人（也就是安静值 quiet[y] 最小的人）。
 
-// 保留原 Java 类名
 struct Code02_LoudAndRich {
 
     static vector<int> loudAndRich(vector<vector<int>>& richer, vector<int>& quiet) {
         int n = (int)quiet.size();
-        // Java 的 ArrayList<ArrayList<Integer>>，C++ 用 vector<vector<int>>
         vector<vector<int>> graph(n);
         vector<int> indegree(n, 0);
         for (auto& r : richer) {

@@ -3,14 +3,12 @@
 // 题目：装备购买（洛谷 P3265）
 //   每个物品是 m 维向量，价格给出；买最多个线性无关的物品，同数量下花费最少
 // 题目链接：https://www.luogu.com.cn/problem/P3265
-// 原文件  ：src/class137/Code01_BuyEquipment.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_BuyEquipment.cpp -o Code01
 // 提交时把结构体名改成 Main
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 原 java 注释逐条保留：
 // 装备购买
 // 一共有n个物品，每个物品都有m个属性值
 // 下面定义什么是不必要的物品：如果已经选择了k个物品，此时又有一件当前物品
@@ -25,7 +23,6 @@ using namespace std;
 // 测试链接 : https://www.luogu.com.cn/problem/P3265
 // 提交以下的code，提交时请把类名改成"Main"，可以通过所有测试用例
 
-// 保留原 Java 类名
 struct Code01_BuyEquipment {
 
     static const int MAXN = 502;
@@ -37,7 +34,6 @@ struct Code01_BuyEquipment {
     // 第 i 行：前 m 列是属性值，第 m+1 列是价格
     inline static double mat[MAXN][MAXM];
 
-    // 原 java 用 Arrays.sort 直接交换整行，行号 i 就是排序后的位置。
     // C++ 里 double[502] 不是一个能 sort 的对象，这里用「行指针」达到同样效果：
     // row[i] 指向排序后第 i 行，之后所有 mat[i][k] 的访问都写成 row[i][k]。
     inline static double* row[MAXN];
@@ -54,7 +50,6 @@ struct Code01_BuyEquipment {
         for (int i = 1; i <= n; i++) {
             row[i] = mat[i];
         }
-        // 原 java: Arrays.sort(mat, 1, n + 1, (a, b) -> a[m + 1] <= b[m + 1] ? -1 : 1);
         // 原写法在价格相等时两个方向分别返回 -1 和 1，违反严格弱序。
         // C++ 的 std::sort 要求严格弱序（相等必须返回 false），否则是未定义行为，
         // 所以这里改成严格小于；排序结果对贪心没有影响，只是同价物品的先后顺序。

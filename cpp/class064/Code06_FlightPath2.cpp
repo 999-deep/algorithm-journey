@@ -4,9 +4,7 @@
 //   n 个城市 0..n-1，m 条双向航线带价格；可以免费在最多 k 种航线上搭乘，
 //   求从 s 到 t 的最少花费。
 // 题目链接：https://www.luogu.com.cn/problem/P4568
-// 原文件  ：src/class064/Code06_FlightPath2.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code06_FlightPath2.cpp -o Code06
-// 说明    ：ACM 模式，提交时把类名改成 Main（原 java 注释里也这么写）。
 //           与 Code06_FlightPath1 同一套逻辑，只把"语言提供的堆"换成手写静态堆。
 // ============================================================
 #include <bits/stdc++.h>
@@ -24,7 +22,6 @@ using namespace std;
 // 这是输入输出处理效率很高的写法
 // 提交以下所有代码，把主类名改成Main，可以直接通过
 
-// 保留原 Java 类名
 struct Code06_FlightPath2 {
 
     static const int MAXN = 10001;
@@ -116,7 +113,6 @@ struct Code06_FlightPath2 {
     }
 
     static void swap(int i, int j) {
-        // 原 Java 是 int[] tmp = heap[i]; 这里同样先整体拷出来再写回
         int tmp0 = heap[i][0], tmp1 = heap[i][1], tmp2 = heap[i][2];
         heap[i][0] = heap[j][0];
         heap[i][1] = heap[j][1];
@@ -163,7 +159,6 @@ struct Code06_FlightPath2 {
 
 #ifndef NO_MAIN
 int main() {
-    // 原 java 用 StreamTokenizer + while (nextToken != TT_EOF) 支持多组数据
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
     using C = Code06_FlightPath2;

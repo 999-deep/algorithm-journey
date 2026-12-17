@@ -3,7 +3,6 @@
 // 题目：选课（树上 01 背包，普通解法）
 //   N 门课，每门有 1 个直接先修课（或没有），选 M 门，学分最大
 // 题目链接：https://www.luogu.com.cn/problem/P2014
-// 原文件  ：src/class079/Code05_CourseSelection1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_CourseSelection1.cpp -o Code05_1
 // 提交时请把类名改成 "Main"，可以直接通过（洛谷 P2014，ACM 模式）
 // ============================================================
@@ -26,7 +25,6 @@ struct Code05_CourseSelection1 {
     inline static int n, m;
 
     static void build(int n) {
-        // Java 的 static 代码块在这里等价成「第一次用到时按 MAXN 开好」
         if ((int)graph.size() < MAXN) {
             graph.assign(MAXN, vector<int>());
         }
@@ -36,7 +34,6 @@ struct Code05_CourseSelection1 {
     }
 
     static int compute() {
-        // 对应 Java 的 dp[i] = new int[graph.get(i).size() + 1][m + 1]
         dp.assign(n + 1, vector<vector<int>>());
         for (int i = 0; i <= n; i++) {
             dp[i].assign(graph[i].size() + 1, vector<int>(m + 1, -1));

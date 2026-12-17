@@ -7,7 +7,6 @@
 //     操作 2 x w : 把 x 的点权改成 w
 // 题目链接：https://www.luogu.com.cn/problem/SP16580
 //           https://www.spoj.com/problems/QTREE7/
-// 原文件  ：src/class204/Code03_QTREE7_1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_QTREE7_1.cpp -o Code03
 // 说明    ：ACM 模式，提交时把结构体名改成 Main。
 // 注意    ：dfs 递归深度 = 树高，链状数据约 1e5 层，本机测试用小 n。
@@ -17,7 +16,6 @@ using namespace std;
 
 // QTREE7：维护子树最大值的LCT
 // val[x] != -INF 说明节点x为黑，此时黑色状态的权值就是点权
-// 每个状态节点对应一个 multiset，存所有虚儿子的子树最大值（对应 java 的 TreeMap 计数）
 
 struct Code03_QTREE7_1 {
 
@@ -49,7 +47,6 @@ struct Code03_QTREE7_1 {
     inline static int val[MAXN];
 
     // 保存状态x每个直接虚儿子的完整子树最大值（有序表，允许重复）
-    // java 版是 HashMap<状态, TreeMap<值, 次数>>，这里用 multiset 等价实现
     inline static multiset<int> vir[MAXN];
 
     // maxv[x]表示以状态节点x为根的辅助splay汇总的最大点权

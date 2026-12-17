@@ -1,10 +1,8 @@
 // ============================================================
 // 第 184 集 静态点分治-下 · Code06_TreeDistance2
 // 题目：支配点对距离（同 Code06_TreeDistance1，作者给的 C++ 版）
-//   原 java 文件里是一整段被注释掉的 C++ 代码，这里还原成可编译的 .cpp
 //   1 <= n <= 2 * 10^5，1 <= m <= 10^6，1 <= 边权 <= 10^9
 // 题目链接：https://www.luogu.com.cn/problem/P9678
-// 原文件  ：src/class184/Code06_TreeDistance2.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code06_TreeDistance2.cpp -o Code06_TreeDistance2
 //           大数组加 -Wl,--stack,268435456
 // 说明    ：ACM 模式，提交时把结构体名改成 Main。

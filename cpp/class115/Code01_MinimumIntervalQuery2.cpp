@@ -4,16 +4,13 @@
 //   intervals[i] = [l, r] 表示区间 [l, r]，长度 r-l+1；queries[i] 是查询位置，
 //   求包含该位置的所有区间里的最小长度，不存在则 -1。
 // 题目链接：https://leetcode.cn/problems/minimum-interval-to-include-each-query/
-// 原文件  ：src/class115/Code01_MinimumIntervalQuery2.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_MinimumIntervalQuery2.cpp -o Code02
 // 说明    ：LeetCode 模式，提交时把结构体名改成 Solution。
 //           与 Code01_MinimumIntervalQuery1 的算法完全一样，唯一区别是
-//           「堆结构由自己实现」（手写数组堆），对应原 java 的两个版本。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code01_MinimumIntervalQuery2 {
 
 	// 堆结构由自己实现
@@ -99,7 +96,6 @@ struct Code01_MinimumIntervalQuery2 {
 		}
 	}
 
-	// 原 Java 交换的是 int[] 的行引用；C++ 里堆是按值存的二维数组，
 	// 逐字段交换等价于交换两行内容，语义一致。
 	static void swap(int i, int j) {
 		int a0 = heap[i][0], a1 = heap[i][1];

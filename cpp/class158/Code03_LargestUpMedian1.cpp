@@ -1,5 +1,4 @@
-﻿// 浮动区间的最大上中位数，java版
-// 为了方便理解，我改写了题意，但是改写的题意和原始题意等效
+﻿// 为了方便理解，我改写了题意，但是改写的题意和原始题意等效
 // 给定一个长度为n的数组arr，下标1~n，一共有m条查询
 // 每条查询 a b c d : 左端点在[a,b]之间、右端点在[c,d]之间，保证a<b<c<d
 //                   哪个区间有最大的上中位数，打印最大的上中位数
@@ -14,7 +13,6 @@
 //
 // C++ 移植说明：
 // 1）left / right 与 std::left / std::right 同名，按规范改名为 ls / rs，含义不变
-// 2）arr 在 Java 里是 int[n][2]，C++ 用 int arr[n][2] 保留同样的二维结构；
 //    但 std::sort 要求元素类型可整体赋值，int[2] 数组类型不满足（g++ 直接报
 //    "array must be initialized with a brace-enclosed initializer"），
 //    所以按值排序改用 std::qsort（按字节搬运，效果和 Arrays.sort 一致）
@@ -127,7 +125,6 @@ void query(int jobl, int jobr, int l, int r, int i) {
 	}
 }
 
-// qsort 的比较器：按 arr[i][1]（数值）升序，对应 Java 的 Arrays.sort(arr, 1, n + 1, (a, b) -> a[1] - b[1])
 int cmpByValue(const void* a, const void* b) {
 	const int* x = (const int*) a;
 	const int* y = (const int*) b;

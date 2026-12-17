@@ -4,9 +4,7 @@
 //   道路有温度和长度两种权值，温度互不相同；x→y 的「最佳路径」是把路径上的道路按温度
 //   升序排成序列后字典序最大的那条。操作：find 加边、move 查最佳路径长度和、change 改长度。
 // 题目链接：https://www.luogu.com.cn/problem/P6664
-// 原文件  ：src/class203/Code04_Warmth2.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_Warmth2.cpp -o Code04_Warmth2
-// 说明    ：由原 java 版逐句转写；LCT 的 splay 部分与原代码一一对应，未做任何改写。
 // ============================================================
 #include <bits/stdc++.h>
 

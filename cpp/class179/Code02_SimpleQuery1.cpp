@@ -5,7 +5,6 @@
 //   q 条查询 l1 r1 l2 r2：对每种 x 求 get(l1,r1,x) * get(l2,r2,x)，全部累加后打印。
 //   1 <= n、q <= 5 * 10^4，1 <= arr[i] <= n
 // 题目链接：https://www.luogu.com.cn/problem/P5268
-// 原文件  ：src/class179/Code02_SimpleQuery1.java（java 版，带 FastReader）
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_SimpleQuery1.cpp -o Code02_SimpleQuery1
 // 说明    ：ACM 模式，提交时把类名改成 Main。
 //           一条查询拆成 4 个「两个前缀」的任务，容斥符号记在 op 里。
@@ -13,7 +12,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 简单的询问，java版
 // 给定一个长度为n的数组arr，下标从1到n
 // 函数get(l, r, x) = arr[l..r]范围上，数组x出现的次数
 // 接下来有q条查询，格式如下
@@ -22,7 +20,6 @@ using namespace std;
 // 1 <= arr[i] <= n
 // 测试链接 : https://www.luogu.com.cn/problem/P5268
 
-// 保留原 Java 类名
 struct Code02_SimpleQuery1 {
 
     static const int MAXN = 50001;

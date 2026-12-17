@@ -6,10 +6,8 @@
 //   操作 Q x    ：打印 x 的点权
 //   1 <= n、m <= 10^5
 // 题目链接：https://www.luogu.com.cn/problem/P10603
-// 原文件  ：src/class185/Code02_Game1.java（java 版，带 FastReader）
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_Game1.cpp -o Code02_Game1
 // 说明    ：ACM 模式，提交时把类名改成 Main。
-//           主流程用迭代 dfs2/getSize2（原 java 的选择，避免爆栈），
 //           递归版 dfs1/getSize1 原样留在类里对照。
 // ============================================================
 #include <bits/stdc++.h>
@@ -79,7 +77,6 @@ struct Code02_Game1 {
         head[u] = cntg;
     }
 
-    // 树上倍增收集信息递归版，java 会爆栈，C++ 不会
     static void dfs1(int u, int fa) {
         dep[u] = dep[fa] + 1;
         stjump[u][0] = fa;
@@ -147,7 +144,6 @@ struct Code02_Game1 {
         return dep[x] + dep[y] - (dep[getLca(x, y)] << 1);
     }
 
-    // 找重心需要计算子树大小的递归版，java 会爆栈，C++ 不会
     static void getSize1(int u, int fa) {
         siz[u] = 1;
         for (int e = head[u]; e > 0; e = nxt[e]) {

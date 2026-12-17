@@ -1,5 +1,4 @@
-﻿// 王室联邦，java版
-// 一共有n个城市，编号1~n，给定n-1条边，所有城市连成一棵树
+﻿// 一共有n个城市，编号1~n，给定n-1条边，所有城市连成一棵树
 // 给定数值b，请把树划分成若干个省，划分要求如下
 // 每个省至少要有b个城市，最多有3 * b个城市，每个省必须有一个省会
 // 省会可在省内也可在省外，一个城市可以是多个省的省会
@@ -11,7 +10,6 @@
 // 测试链接 : https://www.luogu.com.cn/problem/P2325
 //
 // C++ 移植说明：
-// 1）（重名改名：java 的 next 数组 → C++ 的 nxt，理由同 Code05_HLD2.cpp）
 // 2）dfs 只有 n <= 1000，递归深度最多 1000，直接保留原版递归写法
 // 3）这题是 special judge：任何一组合法划分都给分，
 //    所以 tests.cpp 里对拍不能逐字 diff，要写规划校验器（省大小 b..3b、省会合法性、路径闭合）
@@ -74,7 +72,6 @@ void dfs(int u, int f) {
 	stack[++siz] = u;
 }
 
-// 读写工具类，对标 Java 版的 FastReader / PrintWriter
 struct FastIO {
 
 	static const int BUFSIZE = 1 << 20;

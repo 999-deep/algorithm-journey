@@ -1,5 +1,4 @@
-﻿// 月下毛景树，java版
-// 一共有n个节点，节点编号从1到n，所有节点连成一棵树
+﻿// 一共有n个节点，节点编号从1到n，所有节点连成一棵树
 // 给定n-1条边，边的编号从1到n-1，每条边给定初始边权
 // 会进行若干次操作，每条操作的类型是如下4种类型中的一种
 // 操作 Change x v  : 第x条边的边权改成v
@@ -12,10 +11,7 @@
 //
 // C++ 移植说明：
 // 1）next 与 std::next 同名，改名为 nxt；max 与 std::max 冲突，改名为 maxv
-// 2）Java 的 Kattio 换成 fread 手写的 ReaderWriter，接口一致
 // 3）清空动作集中到 init()，main 与 tests.cpp 显式调用
-// 4）递归版 dfs1 / dfs2 保留做对照，main 走手写栈的迭代版 dfs3 / dfs4（Java 版同样如此）
-// 5）Java 里 edgeUpdate 的局部变量叫 down，和函数 down 重名；C++ 里改叫 downv，行为不变
 
 #include <cstdio>
 #include <algorithm>

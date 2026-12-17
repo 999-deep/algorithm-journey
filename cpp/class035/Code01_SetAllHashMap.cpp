@@ -5,13 +5,11 @@
 //   get 不存在的 key 返回 -1，setAll 把当前所有已存在的 key 的值统一改成 v，
 //   之后新 put 进来的 key 不受这次 setAll 影响。多组数据读到 EOF。
 // 题目链接：https://www.nowcoder.com/practice/7c4559f138e74ceb9ba57d76fd169967
-// 原文件  ：src/class035/Code01_SetAllHashMap.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_SetAllHashMap.cpp -o Code01
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code01_SetAllHashMap {
 
     // 原版是 HashMap<Integer, int[]>，int[0] 存值，int[1] 存该 key 最后一次被单独赋值的时间戳
@@ -52,7 +50,6 @@ struct Code01_SetAllHashMap {
     }
 
     // ---------------- 原 main 的快速输入 ----------------
-    // 原 Java 用 BufferedReader + StreamTokenizer，注释里强调"输入输出处理效率很高"。
     // C++ 这里用 fread 手写整数扫描，等价地做到高效读写。
     inline static char ibuf[1 << 16];
     inline static int ipos = 0, ilen = 0;

@@ -4,7 +4,6 @@
 //   pairs[i] = [left, right] 且 left < right；b < c 时 [c, d] 能接在 [a, b] 后，
 //   求最长数对链长度。
 // 题目链接：https://leetcode.cn/problems/maximum-length-of-pair-chain/
-// 原文件  ：src/class072/Code04_MaximumLengthOfPairChain.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_MaximumLengthOfPairChain.cpp -o Code04
 // 说明    ：LeetCode 模式，提交时把 struct 名改成 Solution。
 //           两个版本都保留：findLongestChain 是「按开始位置排序 + ends 表」，
@@ -22,7 +21,6 @@ using namespace std;
 // 找出并返回能够形成的最长数对链的长度
 // 测试链接 : https://leetcode.cn/problems/maximum-length-of-pair-chain/
 
-// 保留原 Java 类名
 struct Code04_MaximumLengthOfPairChain {
 
     static int findLongestChain(vector<vector<int>>& pairs) {

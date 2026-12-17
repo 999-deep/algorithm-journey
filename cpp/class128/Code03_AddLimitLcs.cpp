@@ -5,19 +5,15 @@
 //   限制：1 <= n <= 10^6，1 <= m <= 10^3——n 很大、m 很小，
 //   经典的 O(n*m) 表存不下，必须换状态设计。
 // 题目链接：无（状态设计优化的经典题，对数器验证）
-// 原文件  ：src/class128/Code03_AddLimitLcs.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_AddLimitLcs.cpp -o Code03_AddLimitLcs
 // 说明    ：两个版本：lcs1 经典 O(n*m)（讲解 067 题 3 方法 4）；
 //           lcs2 利用「s1 很长、s2 很短」做状态设计，O(26*n + m^2)。
-//           main 是原 java 自带的对数器 + 性能测试。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code03_AddLimitLcs {
 
-    // 为了测试：原 java 的随机对数器
     static string randomString(int n) {
         string ans(n, 'a');
         for (int i = 0; i < n; i++) {
@@ -134,7 +130,6 @@ struct Code03_AddLimitLcs {
         return ans;
     }
 
-    // 为了测试：原 java main 的功能测试 + 性能测试
     static void main_test() {
         int nn = 100;
         int mm = 100;
@@ -161,7 +156,6 @@ struct Code03_AddLimitLcs {
         cout << "m = " << mm << "\n";
         string str1 = randomString(nn);
         string str2 = randomString(mm);
-        // 原 java 这里也调用了 lcs1，但 n*m 的 int 表要 4GB，机器上根本分配不出来；
         // 所以 C++ 版只对 lcs2 计时（lcs1 的复杂度在 md 里说明）。
         auto start = chrono::steady_clock::now();
         lcs2(str1, str2);

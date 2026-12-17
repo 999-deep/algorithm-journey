@@ -4,7 +4,6 @@
 //   给定一个按非递减顺序排列的数字字符串数组 digits，一定不含 '0'，无重复字符；
 //   可以用任意次数 digits[i] 来写数字，返回可以生成的小于或等于 n 的正整数个数。
 // 题目链接：https://leetcode.cn/problems/numbers-at-most-n-given-digit-set/
-// 原文件  ：src/class084/Code02_NumbersAtMostGivenDigitSet.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_NumbersAtMostGivenDigitSet.cpp -o Code02
 // 提交 LeetCode 时把结构体名 Code02_NumbersAtMostGivenDigitSet 改成 Solution。
 // 两个版本：atMostNGivenDigitSet1 是「fix + free」两维状态的原始数位 dp，
@@ -14,7 +13,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code02_NumbersAtMostGivenDigitSet {
 
     static int atMostNGivenDigitSet1(vector<string>& strs, int num) {

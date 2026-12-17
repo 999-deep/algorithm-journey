@@ -9,9 +9,7 @@
 //                如果不连通，那么执行连通操作，把x和y各自的区域连通起来
 //                并且要保证连通成的大区域的直径长度最小
 // 题目链接：https://www.luogu.com.cn/problem/P2195
-// 原文件  ：src/class121/Code03_BuildPark.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_BuildPark.cpp -o Code03_BuildPark
-// 说明    ：原 java 注释——提交时请把类名改成 "Main"，可以通过所有用例
 //           注意：操作 1 的原注释写的是「x 到离它最远的点的距离」，
 //           但原实现输出的是 x 所在集合的直径 diameter[find(x)]，
 //           这里照原实现保留（洛谷 P2195 通过代码即此语义）。
@@ -19,7 +17,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code03_BuildPark {
 
     static const int MAXN = 300001;
@@ -44,7 +41,6 @@ struct Code03_BuildPark {
     // 并查集 + 集合打标签技巧，不会的看讲解056、讲解057
     inline static int diameter[MAXN];
 
-    // 原 java 的 Arrays.fill(x, 1, n, 0) 只填到下标 n-1，
     // 依赖静态数组初值为 0；这里统一补成 1..n，
     // 语义不变，但同一进程内可以反复 build（tests.cpp 需要）。
     static void build(int n) {
@@ -87,14 +83,12 @@ struct Code03_BuildPark {
         }
     }
 
-    // 把原 main 里「操作 1」的处理抽成方法，逻辑与原 java 完全一致，
     // 方便 tests.cpp 直接调用同一份实现做对拍。
     static int query(int x) {
         x = find(x);
         return diameter[x];
     }
 
-    // 把原 main 里「操作 2」的处理抽成方法，逻辑与原 java 完全一致。
     static void merge(int x, int y) {
         x = find(x);
         y = find(y);

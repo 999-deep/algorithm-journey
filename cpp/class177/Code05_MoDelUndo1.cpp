@@ -4,7 +4,6 @@
 //   给定长度 n 的数组，m 条查询 l r：arr[l..r] 中没有出现过的最小自然数，
 //   注意 0 是自然数。0 <= n、m、arr[i] <= 2 * 10^5
 // 题目链接：https://www.luogu.com.cn/problem/P4137
-// 原文件  ：src/class177/Code05_MoDelUndo1.java（java 版，带 FastReader）
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_MoDelUndo1.cpp -o Code05_MoDelUndo1
 // 说明    ：ACM 模式，提交时把类名改成 Main。
 //           本题最优解是主席树（讲解158 题目2），这里是回滚莫队做法：
@@ -13,14 +12,12 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 只删回滚莫队入门题，java版
 // 本题最优解为主席树，讲解158，题目2，已经讲述
 // 给定一个长度为n的数组arr，一共有m条查询，格式如下
 // 查询 l r : 打印arr[l..r]内没有出现过的最小自然数，注意0是自然数
 // 0 <= n、m、arr[i] <= 2 * 10^5
 // 测试链接 : https://www.luogu.com.cn/problem/P4137
 
-// 保留原 Java 类名
 struct Code05_MoDelUndo1 {
 
     static const int MAXN = 200001;

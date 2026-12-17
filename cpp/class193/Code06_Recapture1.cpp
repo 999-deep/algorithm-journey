@@ -6,17 +6,14 @@
 //   任何时刻，尚未夺取的据点必须仍在同一个连通块里。
 //   求夺取全部据点的最小总花费。
 // 题目链接：https://leetcode.cn/problems/s5kipK/
-// 原文件  ：src/class193/Code06_Recapture1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code06_Recapture1.cpp -o Code06_1
 // 说明    ：LeetCode 模式，提交时只提交 Solution 结构体（及其静态成员）。
 //           本地 main 读入：n m / n 个点权 / m 行 0 基边，输出答案。
-//           本文件对应原 java 版，Tarjan 用递归写法（n <= 10^5，
 //           递归深度最多 10^5 层，本地测试没问题；真交题时注意栈）。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code06_Recapture1 {
 
     struct Solution {

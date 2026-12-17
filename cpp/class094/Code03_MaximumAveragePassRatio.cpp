@@ -5,7 +5,6 @@
 //   还有 extraStudents 个一定能考过的学生，每人必须安排进一个班，
 //   让「所有班级通过率之和 / 班级数」最大，返回这个最大平均通过率。
 // 题目链接：https://leetcode.cn/problems/maximum-average-pass-ratio/
-// 原文件  ：src/class094/Code03_MaximumAveragePassRatio.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_MaximumAveragePassRatio.cpp -o Code03
 // ============================================================
 // 【提交格式】LeetCode 模式：提交时把类名 Code03_MaximumAveragePassRatio 改成 Solution。
@@ -16,15 +15,12 @@
 //   为什么对：同一个班的边际收益随人数增加而严格变小
 //   （(b-a)/(b(b+1)) 单调递减），于是每个班是一条递减序列，
 //   反复取「所有序列当前队头」的最大值，等价于多路归并取前 m 大，必然最优。
-// 【C++ 移植要点】Java 的 PriorityQueue<double[]> + 自定义 Comparator →
 //   std::priority_queue<array<double,3>, ..., cmp>，cmp 用 c1[2] < c2[2]
-//   得到大根堆（Java 里返回 -1 表示 c1 优先，等价于 c1[2] 更大者先出）。
 //   相等的收益谁先出都无所谓，最终通过率之和相同。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code03_MaximumAveragePassRatio {
 
     // 大根堆：按第三维（再来一人的收益）从大到小

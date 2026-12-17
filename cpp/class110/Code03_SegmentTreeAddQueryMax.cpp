@@ -3,19 +3,15 @@
 // 题目：线段树支持范围增加、范围查询（维护最大值）
 //   区间 [l,r] 上每个数加 v；查询区间 [l,r] 的最大值。
 // 题目链接：无（课件这道题用对数器验证，没有提交链接）
-// 原文件  ：src/class110/Code03_SegmentTreeAddQueryMax.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_SegmentTreeAddQueryMax.cpp -o Code03
-// 说明    ：main 就是原 java 的对数器（n=1000、v=2000、t=5000000）
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code03_SegmentTreeAddQueryMax {
 
     static const int MAXN = 100001;
 
-    // 原 java：long[] arr / max / add
     // 注意两点：
     //   1）成员数组 max 会遮蔽 std::max，成员函数里调标准库的 max 必须写 std::max；
     //   2）数据成员 add 和成员函数 add 不能同名，懒信息数组改名 addTag。

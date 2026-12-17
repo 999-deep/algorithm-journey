@@ -5,7 +5,6 @@
 //   先从左上角走到右下角（只能向右/向下），再从右下角走回左上角（只能向左/向上），
 //   同一个格子的樱桃只能捡一次，求最多能捡多少颗；没有通路返回 0。
 // 题目链接：https://leetcode.cn/problems/cherry-pickup/
-// 原文件  ：src/class127/Code01_CherryPickup.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_CherryPickup.cpp -o Code01
 // 提交 LeetCode 时把类名 Code01_CherryPickup 改成 Solution（本题是 LeetCode 模式，没有 main）
 // ============================================================
@@ -25,7 +24,6 @@ using namespace std;
 // 有兴趣同学自己改出空间压缩版本的动态规划
 // 之前的课大量涉及，这里不再赘述
 
-// 保留原 Java 类名
 struct Code01_CherryPickup {
 
     static int cherryPickup(vector<vector<int>>& grid) {

@@ -1,12 +1,10 @@
 ﻿// ============================================================
 // 第 209 集【挺难】费用流算法和模版题目
-// Code04_Assignment1 · 费用流应用：分配问题（Java 直译）
 // 题目：洛谷 P4014 分配问题
 //   有 n 个人、n 件工作，每人恰好做一件、每件恰好一个人做；
 //   c[i][j] 是第 i 人做第 j 件工作产生的效益。
 //   求最小总效益和最大总效益。
 // 题目链接：https://www.luogu.com.cn/problem/P4014
-// 原文件  ：src/class209/Code04_Assignment1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_Assignment1.cpp -o Code04_Assignment1
 // 说明    ：二分图完美匹配的费用流版，人人边、工作到汇点的容量都是 1，
 //           跑满流量就等价于一个排列；最大效益同样是费用取反再跑一遍。
@@ -14,7 +12,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code04_Assignment1 {
 
     static constexpr int MAXN = 301;

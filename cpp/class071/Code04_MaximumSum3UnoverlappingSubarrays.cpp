@@ -5,15 +5,12 @@
 //   且全部数字和最大的子数组，返回这三个子数组的起始下标；
 //   如果有多个结果，返回字典序最小的一个。
 // 题目链接：https://leetcode.cn/problems/maximum-sum-of-3-non-overlapping-subarrays/
-// 原文件  ：src/class071/Code04_MaximumSum3UnoverlappingSubarrays.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_MaximumSum3UnoverlappingSubarrays.cpp -o Code04
 // 说明    ：LeetCode 模式，提交时把结构体名改成 Solution（返回 vector<int>）。
-//           原 java 没有 main，文件末尾的 main 只是本地自测。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code04_MaximumSum3UnoverlappingSubarrays {
 
     static vector<int> maxSumOfThreeSubarrays(const vector<int>& nums, int k) {

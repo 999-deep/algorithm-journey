@@ -5,14 +5,12 @@
 //   m2 条情敌 u v w（距离 >= w）；无解输出 -1，距离可无穷远输出 -2，
 //   否则输出 1 号与 n 号奶牛的最大距离。
 // 题目链接：https://www.luogu.com.cn/problem/P4878
-// 原文件  ：src/class142/Code03_LayoutCow.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_LayoutCow.cpp -o Code03
 // 提交时把结构体名改成 Main
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 原 java 注释逐条保留：
 // 布局奶牛
 // 编号1到编号n的奶牛从左往右站成一排，你可以决定任意相邻奶牛之间的距离
 // 有m1条好友信息，有m2条情敌信息，好友间希望距离更近，情敌间希望距离更远
@@ -25,7 +23,6 @@ using namespace std;
 // 测试链接 : https://www.luogu.com.cn/problem/P4878
 // 提交以下的code，提交时请把类名改成"Main"，可以通过所有测试用例
 
-// 保留原 Java 类名
 struct Code03_LayoutCow {
 
     static const int MAXN = 1001;

@@ -1,5 +1,4 @@
-﻿// 染色，java版 的 C++17 移植
-// 一共有n个节点，给定n-1条边，节点连成一棵树，每个节点给定初始颜色值
+﻿// 一共有n个节点，给定n-1条边，节点连成一棵树，每个节点给定初始颜色值
 // 连续相同颜色被认为是一段，变化了就认为是另一段
 // 比如，112221，有三个颜色段，分别为 11、222、1
 // 一共有m条操作，每种操作是如下2种类型中的一种
@@ -10,7 +9,6 @@
 // 测试链接 : https://www.luogu.com.cn/problem/P2486
 //
 // 移植说明：
-// 1. sum / lcolor / rcolor / change 四个字段名照 java 保留（C++ 里没有同名冲突）。
 // 2. main 调迭代版 dfs3 / dfs4；递归版 dfs1 / dfs2 保留作对照。
 // 3. query 合并区间时用 rcolor[左] == lcolor[右] 就 ans--，这是本题的核心：
 //    两段接起来，若接缝颜色相同，段数要减 1。
@@ -50,7 +48,6 @@ void addEdge(int u, int v) {
 	head[u] = cntg;
 }
 
-// 递归版，C++可以通过，java会爆栈
 void dfs1(int u, int f) {
 	fa[u] = f;
 	dep[u] = dep[f] + 1;
@@ -72,7 +69,6 @@ void dfs1(int u, int f) {
 	}
 }
 
-// 递归版，C++可以通过，java会爆栈
 void dfs2(int u, int t) {
 	top[u] = t;
 	dfn[u] = ++cntd;

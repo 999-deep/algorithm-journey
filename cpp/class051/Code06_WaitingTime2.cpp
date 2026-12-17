@@ -3,7 +3,6 @@
 // 题目：完成旅途的最少时间（题目 6 的在线测试版）
 //   arr[i] 是第 i 辆车跑一趟的时间，求跑完 w 趟所需的最少总时间。
 // 题目链接：https://leetcode.cn/problems/minimum-time-to-complete-trips/
-// 原文件  ：src/class051/Code06_WaitingTime2.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code06_WaitingTime2.cpp -o Code06_2
 // 说明    ：LeetCode 模式，提交时把结构体名改成 Solution。
 //           与 Code06_WaitingTime 的区别只有两处（见下方注释），一是问"第 w+1 个人"
@@ -12,7 +11,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code06_WaitingTime2 {
 
     static long long minimumTime(const vector<int>& arr, int w) {

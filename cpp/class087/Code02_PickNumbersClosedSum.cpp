@@ -6,12 +6,10 @@
 //   能做到就返回 A 选了哪些数字（任一方案），做不到返回长度 0 的数组。
 //   2 <= n <= 10^6，1 <= k <= n
 // 题目链接：来自真实大厂笔试，没有测试链接，用对数器验证
-// 原文件  ：src/class087/Code02_PickNumbersClosedSum.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_PickNumbersClosedSum.cpp -o Code02
 // ============================================================
 // 【C++ 移植要点 / 原版 bug 修正】
 //   1. 原版 `long sum = (n + 1) * n / 2;` 里 (n+1)*n 是 int 乘法，n 到 10^6 时
-//      乘积约 10^12 早已溢出 int，Java 会静默回绕，C++ 的有符号溢出是未定义行为。
 //      原版有 int 溢出问题，这里改成 (long long)(n + 1) * n / 2，原因：n <= 10^6。
 //      pass() 和 canSplit() 里的 sum 同样改成 long long。
 //   2. 原版 generate() 在 k == n 时 range = 0 会 0 作除数（ArithmeticException）。
@@ -121,7 +119,6 @@ struct Code02_PickNumbersClosedSum {
 };
 
 #ifndef NO_MAIN
-// 原 Java 的 main 就是对数器：随机 n、k，用 pass() 校验 pick() 的结果
 int main() {
     int N = 60;
     int testTime = 5000;

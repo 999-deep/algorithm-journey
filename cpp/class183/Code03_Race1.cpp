@@ -1,15 +1,12 @@
 // ============================================================
 // 第 183 集 静态点分治-上 · Code03_Race1
 // 题目：路径权值和为 k 的最少边数（洛谷 P4149）
-// 原文件  ：src/class183/Code03_Race1.java（java 版，带 FastReader）
 // 编译    ：g++ -std=c++17 -O2 -Wall "-Wl,--stack,268435456" Code03_Race1.cpp -o Code03_Race1
-// 说明    ：ACM 模式，提交时把类名改成 Main。逐行照 Java 版转写；
 //           getSize / dfs 用迭代栈，就是为了不依赖大递归栈（见讲解 118）。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 路径权值和为k的最少边数，java版
 // 一共有n个节点，给定n-1条边，每条边有边权，所有节点组成一棵树
 // 给定数字k，要求找到路径权值和等于k的简单路径，并且边的数量最小
 // 打印这个最小的边数，如果不存在路径权值和等于k的简单路径，那么打印-1
@@ -77,7 +74,6 @@ struct Code03_Race1 {
         head[u] = cntg;
     }
 
-    // 得到子树大小递归版，java会爆栈，C++可以通过
     static void getSize1(int u, int fa) {
         siz[u] = 1;
         for (int e = head[u]; e > 0; e = nxt[e]) {
@@ -138,7 +134,6 @@ struct Code03_Race1 {
         return u;
     }
 
-    // 收集信息递归版，java会爆栈，C++可以通过
     static void dfs1(int u, int fa, int dis, int edge) {
         if (dis > k) {
             return;

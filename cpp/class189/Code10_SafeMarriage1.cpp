@@ -6,7 +6,6 @@
 //   ⇔ 两人的边在同一个强连通分量里（能绕一圈换回来）。
 //   每对夫妻输出 Unsafe / Safe。
 // 题目链接：https://www.luogu.com.cn/problem/P1407
-// 原文件  ：src/class189/Code10_SafeMarriage1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code10_SafeMarriage1.cpp -o Code10_SafeMarriage1
 // 说明    ：ACM 模式，提交时把类名改成 Main。
 // ============================================================
@@ -31,7 +30,6 @@ struct Code10_SafeMarriage1 {
     inline static int b[MAXN];
     inline static int cntn;
 
-    // java 的 HashMap<String, Integer> → unordered_map<string, int>
     inline static unordered_map<string, int> nameId;
 
     inline static int head[MAXN];

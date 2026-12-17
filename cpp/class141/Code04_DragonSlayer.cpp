@@ -8,14 +8,11 @@
 //   勇士固定打击 ans 下让血量 <= 0，然后在恢复过程中若恰好出现血量 0 即杀死该龙。
 //   求能杀死所有巨龙的最小 ans；无法做到返回 -1。
 // 题目链接：https://www.luogu.com.cn/problem/P4774
-// 原文件  ：src/class141/Code04_DragonSlayer.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_DragonSlayer.cpp -o Code04
-// 本文件按原 java main 的朴素读入实现，n、m 的量级与原题一致时请配合 -O2。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code04_DragonSlayer {
 
     static const int MAXN = 100001;
@@ -30,7 +27,6 @@ struct Code04_DragonSlayer {
 
     inline static long long attack[MAXN];
 
-    // 原 Java 用 TreeMap<Long, Integer>，这里用 std::map<long long, int> 一一对应
     inline static map<long long, int> sorted;
 
     // 讲解139 - 扩展欧几里得算法
@@ -101,7 +97,6 @@ struct Code04_DragonSlayer {
     static long long compute(int n, int m) {
         // max变量很关键，最后的逻辑需要用到
         // 哪只龙需要砍最多次，才能让其血量<=0，这个最多的次数就是max
-        // 【移植说明】原 java 里这个变量叫 max，C++ 里 max 与 std::max 冲突
         // （局部变量会遮蔽函数模板，Math.max 的对应写法就调不到了），故改名 mx，
         // 语义、所有注释里的含义完全不变。
         long long mx = allocate(n, m);
@@ -113,7 +108,6 @@ struct Code04_DragonSlayer {
             // ai * lcm * x + ri * y = hi - tail * ai
             a = multiply(attack[i], lcm, recovery[i]);
             b = recovery[i];
-            // 原 java 直接算 (hp[i] - attack[i] * tail)，在 long 上有溢出风险；
             // 这里用 __int128 取余，数学结果一致且不会溢出
             c = (long long)(((( __int128)hp[i] - (__int128)attack[i] * tail) % b + b) % b);
             exgcd(a, b);

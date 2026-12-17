@@ -4,7 +4,6 @@
 //   与 Code05_Boolean1 同一道题、同一套逻辑。
 //   原文件里这段 C++ 被整段注释掉了，这里整理成可直接编译的合法 cpp。
 // 题目链接：https://www.luogu.com.cn/problem/P7843
-// 原文件  ：src/class197/Code05_Boolean2.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_Boolean2.cpp -o Code05b
 // ============================================================
 #include <bits/stdc++.h>
@@ -37,7 +36,6 @@ int find(int i) {
     return i;
 }
 
-// java 的 union 是 C++ 关键字，改名 Union
 void Union(int x, int y) {
     int fx = find(x);
     int fy = find(y);

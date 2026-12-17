@@ -1,7 +1,6 @@
 // ============================================================
 // 第 183 集 静态点分治-上 · Code05_CloseVertices2
 // 题目：相近点对的数量（洛谷 CF293E / Codeforces 293E）· 作者给出的 C++ 版
-// 原文件  ：src/class183/Code05_CloseVertices2.java（内容即作者 C++ 版）
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_CloseVertices2.cpp -o Code05_CloseVertices2
 // 说明    ：ACM 模式，提交时把类名改成 Main。逻辑与 1 版一致，
 //           (dis, edge) 从两个平行数组改成 Node 数组 + std::sort。

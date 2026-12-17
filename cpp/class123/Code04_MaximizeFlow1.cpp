@@ -4,16 +4,11 @@
 //   给定一棵 n 个点的树，边权代表流量限制；以某点为根时，
 //   流到所有叶节点的流量最大是多少（多组数据）
 // 题目链接：http://poj.org/problem?id=3585
-// 原文件  ：src/class123/Code04_MaximizeFlow1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_MaximizeFlow1.cpp -o Code04_MaximizeFlow1
-// 说明    ：原 java 注释——提交时请把类名改成 "Main"；
-//           C++ 这么写能通过，java 会因为递归层数太多而爆栈；
-//           java 能通过的写法参考本节课 Code04_MaximizeFlow2 文件。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code04_MaximizeFlow1 {
 
     static const int MAXN = 200001;

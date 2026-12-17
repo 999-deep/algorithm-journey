@@ -5,8 +5,6 @@
 //   边双内部随便绕，缩点后在树上用 upCnt / downCnt 判同一方向是否冲突。
 // 题目链接：https://www.luogu.com.cn/problem/CF555E
 //          https://codeforces.com/problemset/problem/555/E
-// 原文件  ：src/class192/Code06_OneDirection2.java
-//          （原 java 里这份 C++ 是整体注释掉的，这里整理成可直接编译的 cpp）
 // 编译    ：g++ -std=c++17 -O2 -Wall Code06_OneDirection2.cpp -o Code06_2
 // ============================================================
 #include <bits/stdc++.h>

@@ -4,10 +4,8 @@
 //   n 个人分成两队：交流队内部两两都认识，保密队内部两两都不认识，
 //   两队都不能为空。给定认识关系（对称），求分组方案数；无方案输出 0。
 // 题目链接：https://www.luogu.com.cn/problem/P3513
-// 原文件  ：src/class196/Code05_Conspiracy1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_Conspiracy1.cpp -o Code05_Conspiracy1
 // 说明    ：ACM 模式，提交时把结构体名改成 Main。
-//           原 java 注释说 java 版过不了（空间限制很紧），C++ 版才能过；
 //           这里照原逻辑转，邻接矩阵 + 链式前向星，静态区约 230MB。
 // ============================================================
 #include <bits/stdc++.h>

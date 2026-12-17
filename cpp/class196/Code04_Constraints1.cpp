@@ -7,11 +7,9 @@
 //     3 i j x ：arr[i] + arr[j] >= x
 //   无解输出 -1，有解输出任意一组 arr。
 // 题目链接：https://codeforces.com/problemset/problem/1697/F
-// 原文件  ：src/class196/Code04_Constraints1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_Constraints1.cpp -o Code04_Constraints1
 // 说明    ：ACM 模式，提交时把结构体名改成 Main。
 //           节点 cntt 最多 n*(k+1)*2 ≈ 2*10^4*11*2 = 4.4*10^5，递归 tarjan
-//           在这种规模上有一定爆栈风险；原 java 只写了递归版，这里照留。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;

@@ -6,7 +6,6 @@
 //   输出这个最小值（每次询问后都要输出）。
 //   1 <= n、m <= 10^5，边权 <= 1000。
 // 题目链接：https://www.luogu.com.cn/problem/P3345
-// 原文件  ：src/class185/Code04_Fantasy1.java（java 版）
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_Fantasy1.cpp -o Code04_Fantasy1
 // 说明    ：ACM 模式，提交时把类名改成 Main。
 //           主流程用迭代 dfs3/dfs4/getSize2，递归版原样留在类里对照。
@@ -82,7 +81,6 @@ struct Code04_Fantasy1 {
         head[u] = cntg;
     }
 
-    // 重链剖分收集信息递归版，java 会爆栈，C++ 不会
     static void dfs1(int u, int f, int dis) {
         fa[u] = f;
         dep[u] = dep[f] + 1;
@@ -106,7 +104,6 @@ struct Code04_Fantasy1 {
         }
     }
 
-    // 根据重儿子剖分的递归版，java 会爆栈，C++ 不会
     static void dfs2(int u, int t) {
         top[u] = t;
         if (son[u] == 0) {
@@ -201,7 +198,6 @@ struct Code04_Fantasy1 {
         return dist[x] + dist[y] - (dist[getLca(x, y)] << 1);
     }
 
-    // 找重心需要计算子树大小的递归版，java 会爆栈，C++ 不会
     static void getSize1(int u, int fa) {
         siz[u] = 1;
         for (int e = head[u]; e > 0; e = nxt[e]) {

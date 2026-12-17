@@ -4,7 +4,6 @@
 //   每次可交换相邻两个字符，返回把 s 变成回文串的最少交换次数，
 //   输入保证 s 一定能变成回文串。
 // 题目链接：https://leetcode.cn/problems/minimum-number-of-moves-to-make-palindrome/
-// 原文件  ：src/class109/Code05_MinimumNumberOfMovesToMakePalindrome.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_MinimumNumberOfMovesToMakePalindrome.cpp -o Code05
 // 注意    ：LeetCode 模式，提交时把类名改成 Solution 即可。
 // ============================================================
@@ -29,7 +28,7 @@ public:
 	inline static char s[MAXN];
 
 	// 所有字符的位置列表
-	inline static int endPos[MAXV];   // 原 Java 叫 end，避开 std::end
+	inline static int endPos[MAXV];
 	inline static int pre[MAXN];
 
 	// 树状数组

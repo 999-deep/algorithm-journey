@@ -4,7 +4,6 @@
 //   n 对情侣坐在 2n 个连续座位上，每次交换可让任意两人换座，
 //   求让每对情侣并肩而坐的最少交换次数。
 // 题目链接：https://leetcode.cn/problems/couples-holding-hands/
-// 原文件  ：src/class056/Code03_CouplesHoldingHands.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_CouplesHoldingHands.cpp -o Code03
 // 说明    ：LeetCode 模式，提交时把 struct 名改成 Solution。
 //           union 是 C++ 关键字，方法名改为 union_。
@@ -20,7 +19,6 @@ using namespace std;
 // 每次交换可选择任意两人，让他们站起来交换座位
 // 测试链接 : https://leetcode.cn/problems/couples-holding-hands/
 
-// 保留原 Java 类名（提交 LeetCode 时改名 Solution）
 struct Code03_CouplesHoldingHands {
 
     static int minSwapsCouples(vector<int>& row) {

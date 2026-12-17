@@ -1,6 +1,4 @@
-﻿// 机器人聊天对 —— Java 版直译
-// Java 源：zuo-src/algorithm-journey-main/src/class171/Code02_AiRobots1.java
-// 题目：n 个机器人，第 i 个位置 xi、视野 yi、智商 qi，能看见 [xi-yi, xi+yi]。
+﻿// 题目：n 个机器人，第 i 个位置 xi、视野 yi、智商 qi，能看见 [xi-yi, xi+yi]。
 //       两个机器人「互相看得见」且智商差 <= k 就能聊天（互相看得见 <=> |xi-xj| <= min(yi,yj)）。
 //       求能聊天的对数。n <= 1e5，k <= 20，x,y,q <= 1e9
 // 测试链接：https://www.luogu.com.cn/problem/CF1045G

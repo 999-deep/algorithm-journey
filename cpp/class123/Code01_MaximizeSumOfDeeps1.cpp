@@ -4,17 +4,12 @@
 //   给定一棵 n 个点的树，找到一个节点，使得以这个节点为根时，
 //   到达所有节点的深度之和最大；有多个答案时返回编号最小的
 // 题目链接：https://www.luogu.com.cn/problem/P3478
-// 原文件  ：src/class123/Code01_MaximizeSumOfDeeps1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_MaximizeSumOfDeeps1.cpp -o Code01_MaximizeSumOfDeeps1
-// 说明    ：原 java 注释——提交时请把类名改成 "Main"；
-//           C++ 这么写能通过，java 会因为递归层数太多而爆栈；
-//           java 能通过的写法参考本节课 Code01_MaximizeSumOfDeeps2 文件。
 //           （深链上递归需要大栈，见 md 的移植要点）
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code01_MaximizeSumOfDeeps1 {
 
     static const int MAXN = 1000001;

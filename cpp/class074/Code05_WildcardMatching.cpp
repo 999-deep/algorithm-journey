@@ -4,14 +4,12 @@
 //   p 中 '?' 匹配任意 1 个字符，'*' 匹配任意字符串（含空串）。
 //   返回 p 能否完整匹配 s。
 // 题目链接：https://leetcode.cn/problems/wildcard-matching/
-// 原文件  ：src/class074/Code05_WildcardMatching.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_WildcardMatching.cpp -o Code05
 // 提交 LeetCode 时把类名改成 Solution。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code05_WildcardMatching {
 
     // 暴力递归
@@ -121,7 +119,6 @@ struct Code05_WildcardMatching {
 
 #ifndef NO_MAIN
 int main() {
-    // 原 java 无 main（LeetCode 模式），这里读入两行：s 与 p
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
     string s, p;

@@ -3,13 +3,11 @@
 // 题目：同余方程（洛谷 P1082）
 //   求 ax ≡ 1 (mod b) 的最小正整数解 x，保证 a、b 互质。
 // 题目链接：https://www.luogu.com.cn/problem/P1082
-// 原文件  ：src/class139/Code04_CongruenceEquation.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_CongruenceEquation.cpp -o Code04
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code04_CongruenceEquation {
 
 	// 扩展欧几里得算法

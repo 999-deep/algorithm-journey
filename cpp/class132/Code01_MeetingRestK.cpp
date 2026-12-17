@@ -5,13 +5,11 @@
 //   选择一个会议参加之后，必须休息 k 分钟（休息期间的会议全部错过），
 //   返回能参加的会议时长最大累加和。
 // 题目链接：无（来自真实大厂笔试，对数器验证）
-// 原文件  ：src/class132/Code01_MeetingRestK.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_MeetingRestK.cpp -o Code01
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code01_MeetingRestK {
 
 	// 不减少枚举的可能性
@@ -61,7 +59,6 @@ struct Code01_MeetingRestK {
 		return arr;
 	}
 
-	// 原 Java 的 main 本身就是对数器，这里原样保留
 	static void testMain() {
 		int n = 1000;
 		int v = 3000;

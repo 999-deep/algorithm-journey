@@ -3,7 +3,6 @@
 // 题目：字典序最小的拓扑排序（洛谷 U107394）
 //   给 n 个点（1..n）、m 条有向边，返回所有正确拓扑序中字典序最小的那一个（保证有拓扑序）。
 // 题目链接：https://www.luogu.com.cn/problem/U107394
-// 原文件  ：src/class059/Code03_TopoSortStaticLuogu.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_TopoSortStaticLuogu.cpp -o Code03
 // 说明    ：ACM 模式，提交时把类名改成 Main。
 // ============================================================
@@ -17,7 +16,6 @@ using namespace std;
 // 这是输入输出处理效率很高的写法
 // 提交以下所有代码，把主类名改成Main，可以直接通过
 
-// 保留原 Java 类名
 struct Code03_TopoSortStaticLuogu {
 
     static const int MAXN = 100001;
@@ -77,7 +75,6 @@ struct Code03_TopoSortStaticLuogu {
 
     // 小根堆里弹出最小值
     static int pop() {
-        // 这里的局部变量 ans 遮蔽了同名的静态数组 ans，Java 里也是这么遮蔽的
         int ans = heap[0];
         heap[0] = heap[--heapSize];
         // heapify的过程

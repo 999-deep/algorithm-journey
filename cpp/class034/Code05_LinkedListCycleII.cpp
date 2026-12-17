@@ -4,7 +4,6 @@
 //   链表可能有环，求第一个入环节点；无环返回 nullptr。
 //   要求不用哈希表，O(1) 额外空间。
 // 题目链接：https://leetcode.cn/problems/linked-list-cycle-ii/
-// 原文件  ：src/class034/Code05_LinkedListCycleII.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_LinkedListCycleII.cpp -o Code05
 // 说明    ：LeetCode 模式（函数题）。提交时把 struct Code05_LinkedListCycleII
 //           改名 Solution，ListNode 用题面自带的、不要提交。
@@ -12,7 +11,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code05_LinkedListCycleII {
 
     // 不要提交这个类

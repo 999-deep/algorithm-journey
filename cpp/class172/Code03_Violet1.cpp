@@ -1,5 +1,4 @@
-﻿// 蒲公英，java版
-// 给定一个长度为n的数组arr，接下来有m条操作，每条操作格式如下
+﻿// 给定一个长度为n的数组arr，接下来有m条操作，每条操作格式如下
 // 操作 l r : 打印arr[l..r]范围上的众数，如果有多个众数，打印值最小的
 // 1 <= n <= 4 * 10^4
 // 1 <= m <= 5 * 10^4
@@ -8,10 +7,8 @@
 // 测试链接 : https://www.luogu.com.cn/problem/P4168
 //
 // C++ 移植说明：
-// 1）Java 的 FastReader 换成同语义的 fread 快读
 // 2）先离散化，之后 arr 里存的是排名 1..s，freq / numCnt 都按排名开，省空间
 // 3）freq[i][j] 是「前 i 块里排名 j 出现的次数」，二维前缀和，静态数组在 BSS 里
-// 4）lower 是「第一个 >= num 的排名」，和 Java 的 lower 完全一致
 
 #include <cstdio>
 #include <cmath>
@@ -168,7 +165,6 @@ int query(int l, int r) {
 	return sortv[most];
 }
 
-// 快读，语义和 Java 的 FastReader 一致
 struct FastReader {
 	static const int BUFSIZE = 1 << 20;
 

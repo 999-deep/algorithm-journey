@@ -2,7 +2,6 @@
 // 第 138 集【扩展】01分数规划  ·  Other5
 // 题目：最佳团体（树形依赖 + 01分数规划）——固定 60 次二分版本
 // 题目链接：https://www.luogu.com.cn/problem/P4322
-// 原文件  ：src/class138/Other5.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Other5.cpp -o Other5
 // ============================================================
 // 题目5，最佳团体，另一种二分的写法
@@ -14,7 +13,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Other5 {
 
     static const int MAXN = 3001;

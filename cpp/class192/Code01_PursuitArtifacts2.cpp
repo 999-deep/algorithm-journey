@@ -5,8 +5,6 @@
 //   沿途每条边最多走一次，问 s 到 t 能不能至少经过一条有商品的边。
 // 题目链接：https://www.luogu.com.cn/problem/CF652E
 //          https://codeforces.com/problemset/problem/652/E
-// 原文件  ：src/class192/Code01_PursuitArtifacts2.java
-//          （原 java 里这份 C++ 是整体注释掉的，这里整理成可直接编译的 cpp）
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_PursuitArtifacts2.cpp -o Code01_2
 // 说明    ：和 Code01_PursuitArtifacts1 逻辑完全一样，只是写法是全局数组。
 // ============================================================

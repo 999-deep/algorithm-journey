@@ -3,13 +3,11 @@
 // 题目：用异或运算交换两数的值
 //   a^=b, b^=a, a^=b 三步完成交换；数组上 i==j 时会把自己清零。
 // 题目链接：（无，课上演示用）
-// 原文件  ：src/class030/Code01_SwapExclusiveOr.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_SwapExclusiveOr.cpp -o Code01
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code01_SwapExclusiveOr {
 
     // 当i!=j，没问题，会完成交换功能

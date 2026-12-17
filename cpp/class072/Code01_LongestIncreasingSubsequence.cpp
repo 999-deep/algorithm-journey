@@ -3,7 +3,6 @@
 // 题目：最长递增子序列 / 最长不下降子序列
 //   给定整数数组 nums，求最长严格递增子序列长度、最长不下降子序列长度。
 // 题目链接：https://leetcode.cn/problems/longest-increasing-subsequence/
-// 原文件  ：src/class072/Code01_LongestIncreasingSubsequence.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_LongestIncreasingSubsequence.cpp -o Code01
 // 说明    ：LeetCode 模式，提交时把 struct 名改成 Solution。
 // ============================================================
@@ -15,7 +14,6 @@ using namespace std;
 // 找到其中最长严格递增子序列长度、最长不下降子序列长度
 // 测试链接 : https://leetcode.cn/problems/longest-increasing-subsequence/
 
-// 保留原 Java 类名
 struct Code01_LongestIncreasingSubsequence {
 
     // 普通解法的动态规划

@@ -1,10 +1,8 @@
 // ============================================================
 // 第 184 集 静态点分治-下 · Code07_ModeString2
 // 题目：模式字符串（同 Code07_ModeString1，作者给的 C++ 版）
-//   原 java 文件里是一整段被注释掉的 C++ 代码，这里还原成可编译的 .cpp
 //   多组数据，sum(n), sum(m) <= 10^6，使用 64 位无符号哈希
 // 题目链接：https://www.luogu.com.cn/problem/P4075
-// 原文件  ：src/class184/Code07_ModeString2.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code07_ModeString2.cpp -o Code07_ModeString2
 // 说明    ：ACM 模式，保留文件底部的 main 即可提交。
 // ============================================================

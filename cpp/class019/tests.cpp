@@ -204,7 +204,6 @@ static void testKattio() {
     }
     check(s == 10, "Kattio across lines");
 
-    // 对照：double 中转会把 18 位数字读失真（Java StreamTokenizer 的坑）
     long long lossy = (long long)(double)131237128371723187LL;
     check(lossy != 131237128371723187LL, "double round-trip loses precision");
     cout << "  [4] Code05 Kattio: long/double/string/println  ok\n";

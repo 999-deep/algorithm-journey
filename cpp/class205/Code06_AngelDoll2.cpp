@@ -3,7 +3,6 @@
 // 题目：天使玩偶（加点 + 曼哈顿最近点查询）
 //   1<=n、m<=3*10^5，0<=x、y<=10^6
 // 题目链接：https://www.luogu.com.cn/problem/P4169
-// 原文件  ：src/class205/Code06_AngelDoll2.java（课程自带 C++ 版，替罪羊 + nth_element）
 // 编译    ：g++ -std=c++17 -O2 -Wall Code06_AngelDoll2.cpp -o Code06b
 // 说明    ：与 Code06_AngelDoll1 逻辑完全一样，只把「手写随机选择」换成 std::nth_element。
 // ============================================================

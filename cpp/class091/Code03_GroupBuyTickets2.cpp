@@ -6,7 +6,6 @@
 //   所以门票单价写成 ki * p + bi（p 是人数），并做 max(..., 0) 兜底。
 // 测试链接：https://www.luogu.com.cn/problem/P12331
 // 提交时请把类名改成 "Main"，可以通过所有测试用例
-// 原文件  ：src/class091/Code03_GroupBuyTickets2.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_GroupBuyTickets2.cpp -o Code03b
 // ============================================================
 // 【两个版本的关系】
@@ -18,7 +17,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code03_GroupBuyTickets2 {
 
     struct Game {
@@ -29,7 +27,7 @@ struct Code03_GroupBuyTickets2 {
         Game(long long k = 0, long long b = 0) {
             ki = k;
             bi = b;
-            people = 0; // 原 Java 里 int 字段默认就是 0，C++ 必须显式初始化
+            people = 0;
         }
 
         // 再来一个人，这个项目多花多少钱 = cost(p+1) - cost(p)
@@ -48,14 +46,12 @@ struct Code03_GroupBuyTickets2 {
     };
 
     // 大根堆比较器：earn() 大的在堆顶
-    // 对应 Java 的 (a, b) -> Long.compare(b.earn(), a.earn())
     struct GameCmp {
         bool operator()(const Game& a, const Game& b) const {
             return a.earn() < b.earn();
         }
     };
 
-    // 读写工具类（原 Java 的 FastReader 用 byte 缓冲手写解析，这里等价移植）
     struct FastReader {
         static const int SZ = 1 << 16;
         int ptr, len;
@@ -111,7 +107,6 @@ struct Code03_GroupBuyTickets2 {
         }
     };
 
-    // 原 Java main 的输入输出逻辑：n 个人、m 个项目
     static void solve() {
         FastReader in;
         int n = in.nextInt();

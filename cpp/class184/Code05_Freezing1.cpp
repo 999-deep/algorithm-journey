@@ -3,7 +3,6 @@
 // 题目：最大中位数路径（边数在 [limitl,limitr] 的路径里，中位数最大（偶数长度取偏大值））
 //   1 <= n <= 10^5，0 <= 边权 <= 10^9，打印端点
 // 题目链接：https://www.luogu.com.cn/problem/CF150E
-// 原文件  ：src/class184/Code05_Freezing1.java（java 版）
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_Freezing1.cpp -o Code05_Freezing1
 // 说明    ：ACM 模式，提交时把结构体名改成 Main。
 // ============================================================

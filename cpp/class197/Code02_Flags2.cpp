@@ -5,7 +5,6 @@
 //   原文件里这段 C++ 被整段注释掉了，这里整理成可直接编译的合法 cpp。
 // 题目链接：https://www.luogu.com.cn/problem/AT_arc069_d
 //          https://atcoder.jp/contests/arc069/tasks/arc069_d
-// 原文件  ：src/class197/Code02_Flags2.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_Flags2.cpp -o Code02b
 // 递归    ：tarjan 是递归版，n=10^4 时最深处约 3×10^4 层（实测 29227 层）。
 //          实测：同一份 n=10^4 数据，Flags1 能跑，Flags2 在 Windows 默认 1MB 栈下

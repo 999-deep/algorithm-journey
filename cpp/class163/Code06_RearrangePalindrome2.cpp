@@ -6,11 +6,9 @@
 // 1 <= n <= 5 * 10^5
 // 测试链接 : https://www.luogu.com.cn/problem/CF741D
 // 测试链接 : https://codeforces.com/problemset/problem/741/D
-// 如下实现是C++的版本，C++版本和java版本逻辑完全一样
 // 提交如下代码，可以通过所有测试用例
 //
 // 移植说明：
-// 1）本文件是原 Java 里整段注释掉的 C++ 版本，原样放开，只补了一个 init() 供 tests.cpp 复用
 // 2）next 与 std::next 同名，改名为 nxt；edge 计数改名为 cnt
 // 3）maxdep[1 << 22] 是 16MB 全局数组，dfs1 是递归版，深链要加 -Wl,--stack,268435456
 // 4）dep 从 1 开始，路径长度用 dep[a] + dep[b] - 2 * dep[lca] 算

@@ -111,7 +111,6 @@ static void testKmp() {
         string last(9999, 'a');
         last.push_back('b');
         CHECK(K::strStr(last, "ab") == 9998, "KMP 答案在末尾");
-        // 空串边界（原 java 没处理，这里已补保护）
         CHECK(K::strStr("abc", "") == 0, "KMP 空模式串应返回 0");
         CHECK(K::strStr("", "") == 0, "KMP 双空串应返回 0");
     }

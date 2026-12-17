@@ -6,11 +6,7 @@
 // 1 <= n、m、d、p、l <= 10^5
 // 1 <= money[i]、least[i] <= 10^18
 // 测试链接 : https://www.luogu.com.cn/problem/P4602
-// 如下实现是C++的版本，C++版本和java版本逻辑完全一样
 //
-// 本文件是把 Java 文件里被注释掉的 C++ 段放开、再按规范整理后的写法：
-// 1）juice 用结构体 Juice，排序用 std::sort（Java 版那份是 int[][3] + qsort，见 Code01_Juice1.cpp）
-// 2）输入用 cin / cout，逻辑函数名、数组名、中文注释与 Java 版完全一致
 
 #include <iostream>
 #include <algorithm>

@@ -1,5 +1,4 @@
-﻿// 普通莫队入门题，java版
-// 给定一个长度为n的数组arr，一共有q条查询，格式如下
+﻿// 给定一个长度为n的数组arr，一共有q条查询，格式如下
 // 查询 l r : 打印arr[l..r]范围上有几种不同的数字
 // 1 <= n <= 3 * 10^4
 // 1 <= arr[i] <= 10^6
@@ -8,10 +7,8 @@
 // 测试链接 : https://www.spoj.com/problems/DQUERY/
 //
 // C++ 移植说明：
-// 1）原 Java 的类内 static 字段改成 struct 内 inline static，方法改 static
 // 2）Comparator<int[]> 改成 Query 结构体 + 静态比较函数，query 仍从 1 开始
 // 3）FastReader 保留原意，用 fread 手写；输出改成 printf
-// 4）原注释里“提交时把类名改成 Main”只针对 Java，C++ 保留 struct 名
 
 #include <cstdio>
 #include <algorithm>

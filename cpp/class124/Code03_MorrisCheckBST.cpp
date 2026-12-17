@@ -3,7 +3,6 @@
 // 题目：验证二叉搜索树（LeetCode 98）
 //   判断一棵二叉树是否为严格 BST（左子树全部小于根，右子树全部大于根）。
 // 题目链接：https://leetcode.cn/problems/validate-binary-search-tree/
-// 原文件  ：src/class124/Code03_MorrisCheckBST.java
 // 编译    ：g++ -std=c++17 -O2 -Wall -c Code03_MorrisCheckBST.cpp
 //           （LeetCode 模式，无 main，用 -c 只做编译检查）
 //

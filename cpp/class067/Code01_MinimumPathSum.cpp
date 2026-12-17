@@ -4,7 +4,6 @@
 //   给定一个包含非负整数的 m x n 网格 grid，找出一条从左上角到右下角的路径，
 //   使得路径上的数字总和为最小。每次只能向下或者向右移动一步。
 // 题目链接：https://leetcode.cn/problems/minimum-path-sum/
-// 原文件  ：src/class067/Code01_MinimumPathSum.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_MinimumPathSum.cpp -o Code01
 // 说明    ：LeetCode 模式，提交时把 struct 名改成 Solution。
 //           四版：暴力递归 -> 记忆化搜索 -> 严格位置依赖 dp -> 空间压缩
@@ -18,7 +17,6 @@ using namespace std;
 // 说明：每次只能向下或者向右移动一步。
 // 测试链接 : https://leetcode.cn/problems/minimum-path-sum/
 
-// 保留原 Java 类名（提交 LeetCode 时改名 Solution）
 struct Code01_MinimumPathSum {
 
     // 暴力递归
@@ -119,7 +117,6 @@ struct Code01_MinimumPathSum {
 };
 
 #ifndef NO_MAIN
-// 原 java 是 LeetCode 接口，没有 main；这里给一个本地自测用的读入
 // 输入：n m，然后 n 行每行 m 个数
 int main() {
     int n, m;

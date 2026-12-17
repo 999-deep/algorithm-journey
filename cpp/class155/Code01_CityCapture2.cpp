@@ -1,7 +1,6 @@
 ﻿// ============================================================
 // 第 155 集【挺难】左偏树和懒更新、可持久化左偏树、k短路问题 · Code01_CityCapture2
 // 题目：城池攻占（洛谷 P3261）—— 与 Code01_CityCapture1 同一算法的第二个版本
-// 原文件：src/class155/Code01_CityCapture2.java（该 java 文件里原本只是一段注释掉的 C++）
 // 编译：g++ -std=c++17 -O2 -Wall Code01_CityCapture2.cpp -o Code02
 // 提交时把结构体名改成 Main
 // 与版本1的差别只在写法：孩子数组沿用原稿的 ls / rs，交换用 std::swap，
@@ -23,7 +22,6 @@ using namespace std;
 // 打印每个城市牺牲的骑士数量，打印每个骑士攻占的城市数量
 // 1 <= n、m <= 3 * 10^5，攻击值的增加也不会超过long类型范围
 // 测试链接 : https://www.luogu.com.cn/problem/P3261
-// 如下实现是C++的版本，C++版本和java版本逻辑完全一样
 // 提交如下代码，可以通过所有测试用例
 
 struct Code01_CityCapture2 {
@@ -71,7 +69,6 @@ struct Code01_CityCapture2 {
 			mul[i] = 1;
 			add[i] = 0;
 		}
-		// 移植修正：原 java 只清 1..n，漏了下标 0。belong[1] == 0，
 		// 根城市的幸存者最终被并进 top[0]，同进程反复跑时旧堆会污染新堆（成环 -> while 死循环）。
 		for (int i = 0; i <= n; i++) {
 			sacrifice[i] = top[i] = 0;

@@ -3,7 +3,6 @@
 // 题目：Kruskal 算法模版（洛谷 P3366）
 //   n 个点、m 条无向边，求最小生成树权值；图不连通输出 orz
 // 题目链接：https://www.luogu.com.cn/problem/P3366
-// 原文件  ：src/class061/Code01_Kruskal.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_Kruskal.cpp -o Code01_Kruskal
 // ============================================================
 #include <bits/stdc++.h>
@@ -19,7 +18,6 @@ struct Code01_Kruskal {
     inline static int father[MAXN];
 
     // u, v, w
-    // 用 array<int,3> 而不是 int[3]：Java 的 int[][] 行是可整体交换的引用，
     // std::sort 需要可赋值元素，array 才能整体搬移（下标写法 edges[i][0] 不变）
     inline static array<int, 3> edges[MAXM];
 
@@ -63,7 +61,6 @@ struct Code01_Kruskal {
         sort(edges, edges + m, cmp);
         int ans = 0;
         int edgeCnt = 0;
-        // 原 Java 写的是 for (int[] edge : edges)，会多扫 edges 数组里没赋值的空位；
         // 那些位置是 (0,0,0)，union(0,0) 返回 false，不影响答案，这里只扫有效的 m 条边
         for (int i = 0; i < m; i++) {
             if (merge(edges[i][0], edges[i][1])) {

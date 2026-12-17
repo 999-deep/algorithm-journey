@@ -4,14 +4,12 @@
 //   给 n 个点的有向图邻接矩阵，统计所有可达有序点对 (i, j) 的个数，
 //   自己到自己也算可达，(i, i) 计入答案。
 // 题目链接：https://www.luogu.com.cn/problem/P4306
-// 原文件  ：src/class207/Code03_Connectivity1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_Connectivity1.cpp -o Code03_1
 // 说明    ：ACM 模式，提交时把类名改成 Main。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code03_Connectivity1 {
 
     static const int MAXN = 2001;

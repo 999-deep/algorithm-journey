@@ -3,7 +3,6 @@
 // 题目：巧克力王国（半平面查询，a*x + b*y < c 的点和）
 //   1<=n、m<=5*10^4，-10^9 <= a、b、x、y <= +10^9
 // 题目链接：https://www.luogu.com.cn/problem/P4475
-// 原文件  ：src/class205/Code03_ChocolateKingdom2.java（课程自带 C++ 版，用 nth_element 建树）
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_ChocolateKingdom2.cpp -o Code03b
 // 说明    ：与 Code03_ChocolateKingdom1 逻辑完全一样，只把「手写随机选择」换成 std::nth_element。
 // ============================================================

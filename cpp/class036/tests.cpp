@@ -320,7 +320,7 @@ static void test03() {
         T3a *root = randomTree<T3a>(n);
         int want = bruteWidth(root);
         CHECK(Code03_WidthOfBinaryTree1::widthOfBinaryTree(root) == want,
-              "宽度 java 版与暴力不一致, n=" + to_string(n) + " want=" + to_string(want));
+              "宽度实现与暴力不一致, n=" + to_string(n) + " want=" + to_string(want));
         CHECK(Code03_WidthOfBinaryTree2::widthOfBinaryTree(convertShape<T3a, T3b>(root)) == want,
               "宽度 C++ 版与暴力不一致, n=" + to_string(n) + " want=" + to_string(want));
     }

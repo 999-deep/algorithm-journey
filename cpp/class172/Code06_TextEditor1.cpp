@@ -1,5 +1,4 @@
-﻿// 文本编辑器，块状链表实现，java版
-// 一开始文本为空，光标在文本开头，也就是1位置，请实现如下6种操作
+﻿// 一开始文本为空，光标在文本开头，也就是1位置，请实现如下6种操作
 // Move k     : 将光标移动到第k个字符之后，操作保证光标不会到非法位置
 // Insert n s : 在光标处插入长度为n的字符串s，光标位置不变
 // Delete n   : 删除光标后的n个字符，光标位置不变，操作保证有足够字符
@@ -10,10 +9,7 @@
 // 测试链接 : https://www.luogu.com.cn/problem/P4008
 //
 // C++ 移植说明：
-// 1）Java 的 System.arraycopy 换成 memcpy，源/目标都是 char 数组，语义一一对应
-// 2）Java 的 FastReader 换成同语义的 fread 快读，nextChar 同样只认 [32,126]
 // 3）块的内容空间 space[BNUM][BLEN] 是 1998 × 3001 的 char 二维数组，放 BSS 里约 6MB
-// 4）main 里读操作名用缓冲区 + strcmp，等价于 Java 的 String.equals
 
 #include <cstdio>
 #include <cstring>
@@ -177,7 +173,6 @@ void get(int pos, int len) {
 	}
 }
 
-// 快读，语义和 Java 的 FastReader 一致
 struct FastReader {
 	static const int BUFSIZE = 1 << 16;
 

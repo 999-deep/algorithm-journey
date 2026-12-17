@@ -5,14 +5,12 @@
 //   在 l~r 上依次加上首项 s、末项 e、公差 d 的等差数列；
 //   全部做完后输出 1~n 的异或和与最大值。
 // 题目链接：https://www.luogu.com.cn/problem/P4231
-// 原文件  ：src/class047/Code02_ArithmeticSequenceDifference.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_ArithmeticSequenceDifference.cpp -o Code02
 // 说明    ：ACM 模式，提交时把 struct 名改成 Main。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code02_ArithmeticSequenceDifference {
 
     static const int MAXN = 10000005;
@@ -43,7 +41,6 @@ struct Code02_ArithmeticSequenceDifference {
 #ifndef NO_MAIN
 namespace {
 
-// 手写 fread 快读，替代原 Java 的 StreamTokenizer
 const int BUFSZ = 1 << 16;
 char buf[BUFSZ];
 int bufLen = 0, bufPos = 0;

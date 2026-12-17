@@ -6,7 +6,6 @@
 //   （去掉注释符、补 #include、补 using namespace std）。
 // 题目链接：https://www.luogu.com.cn/problem/CF587D
 //          https://codeforces.com/problemset/problem/587/D
-// 原文件  ：src/class197/Code01_Mafia2.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_Mafia2.cpp -o Code01b
 // ============================================================
 #include <bits/stdc++.h>

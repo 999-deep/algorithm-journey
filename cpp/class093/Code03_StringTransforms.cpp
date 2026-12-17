@@ -6,7 +6,6 @@
 //   问 str1 能否变成 str2。
 // 题目链接：https://leetcode.cn/problems/string-transforms-into-another-string/
 //           https://www.lintcode.com/problem/3869
-// 原文件  ：src/class093/Code03_StringTransforms.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_StringTransforms.cpp -o Code03
 // ============================================================
 // 【提交格式】LeetCode 提交时把类名 Code03_StringTransforms 改成 Solution。
@@ -14,7 +13,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code03_StringTransforms {
 
     static bool canConvert(const string& str1, const string& str2) {

@@ -5,11 +5,9 @@
 //   代价是两点在树上的距离，打印所有新通道的代价和 / 最小值 / 最大值。
 //   n <= 10^6，q <= 5*10^4，所有查询给出的点总数 <= 2n
 // 题目链接：https://www.luogu.com.cn/problem/P4103
-// 原文件  ：src/class180/Code02_BigProject1.java（java 版，带 FastReader）
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_BigProject1.cpp -o Code02_BigProject1
 //           大盘数据建议 "-Wl,--stack,268435456"（本文件走迭代版 dfs2 / dp2，不用也稳）
 // 说明    ：ACM 模式，提交时把类名改成 Main。
-//           与 java 版逐行一致：java 版为了不爆栈把 dfs 和 dp 都写成迭代版，
 //           这里两份都留着（dfs1 / dp1 递归版、dfs2 / dp2 迭代版），main 里调用迭代版。
 // ============================================================
 #include <bits/stdc++.h>
@@ -26,7 +24,6 @@ using namespace std;
 // 1 <= 所有查询给出的点的总数 <= 2 * n
 // 测试链接 : https://www.luogu.com.cn/problem/P4103
 
-// 保留原 java 类名
 struct Code02_BigProject1 {
 
     static const int MAXN = 1000001;
@@ -71,7 +68,6 @@ struct Code02_BigProject1 {
     inline static long long costSum, costMin, costMax;
 
     // dfs过程和dp过程，C++同学可以使用递归版
-    // 但是java同学必须改迭代版否则会爆栈
     // ufe不仅用于dfs改迭代，也用于dp改迭代
     inline static int ufe[MAXN][3];
 
@@ -119,7 +115,6 @@ struct Code02_BigProject1 {
         sortByDfn(nums, i, r);
     }
 
-    // dfs递归版，java会爆栈，C++可以通过
     static void dfs1(int u, int fa) {
         dep[u] = dep[fa] + 1;
         dfn[u] = ++cntd;
@@ -237,7 +232,6 @@ struct Code02_BigProject1 {
         return stk[1];
     }
 
-    // dp递归版，java会爆栈，C++可以通过
     static void dp1(int u) {
         siz[u] = isKey[u] ? 1 : 0;
         sum[u] = 0;

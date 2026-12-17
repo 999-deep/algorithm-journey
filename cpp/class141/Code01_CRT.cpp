@@ -5,13 +5,11 @@
 //   求满足所有方程的最小正数解 x。n <= 10，m[i]、r[i] <= 10^5，
 //   所有 m[i] 的乘积 <= 10^18。
 // 题目链接：https://www.luogu.com.cn/problem/P1495
-// 原文件  ：src/class141/Code01_CRT.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_CRT.cpp -o Code01
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code01_CRT {
 
     static const int MAXN = 11;
@@ -75,7 +73,6 @@ struct Code01_CRT {
 
 #ifndef NO_MAIN
 int main() {
-    // 原 Java 用 StreamTokenizer 读入，这里用 scanf 等价实现
     int n;
     if (scanf("%d", &n) != 1) {
         return 0;

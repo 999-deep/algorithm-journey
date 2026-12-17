@@ -1,11 +1,9 @@
 ﻿// ============================================================
 // 第 199 集【必备】基环树 · Code01_DirectedRoads2
 // 题目：定向道路（Codeforces 711D / 洛谷 CF711D）
-//   原文件是作者给的 C++ 版（在 java 文件里整段注释），逻辑与 java 版
 //   完全一致，这里原样放开、补齐头文件。
 //   每个连通块是基环树，定向后不能有环，求方案数 mod 1e9+7。
 // 题目链接：https://codeforces.com/problemset/problem/711/D
-// 原文件  ：src/class199/Code01_DirectedRoads2.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_DirectedRoads2.cpp -o Code01b
 // 说明    ：ACM 模式，提交时把主逻辑放进 Main；其余同 Code01 的递归说明。
 // ============================================================

@@ -3,7 +3,6 @@
 // 题目：士兵旅行（Soldier and Traveling） · Codeforces 546E
 //   每名士兵最多移动一次，求一种移动方案，使移动后每个城市恰好有 b[i] 人。
 // 题目链接：https://codeforces.com/problemset/problem/546/E
-// 原文件  ：src/class211/Code01_SoldierTraveling1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_SoldierTraveling1.cpp -o Code01
 // 说明    ：ACM 模式，提交时把类名改成 Main。
 // ============================================================

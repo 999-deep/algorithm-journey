@@ -3,7 +3,6 @@
 // 题目：买卖股票的最佳时机 II
 //   可以无限次买卖（同一时刻最多持有一股，当天可买可卖），求最大利润。
 // 题目链接：https://leetcode.cn/problems/best-time-to-buy-and-sell-stock-ii/
-// 原文件  ：src/class082/Code02_Stock2.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_Stock2.cpp -o Code02
 // 说明    ：LeetCode 模式，提交时把 struct 名改成 Solution。
 // ============================================================
@@ -18,7 +17,6 @@ using namespace std;
 // 返回 你能获得的 最大 利润
 // 测试链接 : https://leetcode.cn/problems/best-time-to-buy-and-sell-stock-ii/
 
-// 保留原 Java 类名
 struct Code02_Stock2 {
 
     static int maxProfit(vector<int>& prices) {

@@ -4,7 +4,6 @@
 //   给长度 n 的串 s（字符 'D'/'I'），数 0..n 的排列 perm 中满足
 //   s[i]=='D' 则 perm[i]>perm[i+1]、s[i]=='I' 则 perm[i]<perm[i+1] 的个数，模 1e9+7。
 // 题目链接：https://leetcode.cn/problems/valid-permutations-for-di-sequence/
-// 原文件  ：src/class082/Code07_DiSequence.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code07_DiSequence.cpp -o Code07
 // 说明    ：LeetCode 模式，提交时把 struct 名改成 Solution。
 //           保留原作者的 3 个版本：递归 → dp 枚举 → dp + 前缀和优化。
@@ -22,7 +21,6 @@ using namespace std;
 // 因为答案可能很大，答案对 1000000007 取模
 // 测试链接 : https://leetcode.cn/problems/valid-permutations-for-di-sequence/
 
-// 保留原 Java 类名
 struct Code07_DiSequence {
 
     static int numPermsDISequence1(const string& s) {

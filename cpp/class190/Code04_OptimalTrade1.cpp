@@ -6,7 +6,6 @@
 //   从 1 号城市出发、走到 n 号城市，沿途买入一次、之后卖出一次，
 //   求最大差价；1 到不了 n 输出 0。
 // 题目链接：https://www.luogu.com.cn/problem/P1073
-// 原文件  ：src/class190/Code04_OptimalTrade1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_OptimalTrade1.cpp -o Code04
 // 说明    ：缩点后 SCC 内价格可以随便挑最低买、最高卖，
 //          所以每个 SCC 记 sccMin / sccMax，DAG 上同时转移「前缀最低价」和「最大差价」。
@@ -71,7 +70,6 @@ struct Code04_OptimalTrade1 {
         head[uu] = cntg;
     }
 
-    // 递归版，java 会爆栈，C++ 深链也要加大栈
     static void tarjan1(int uu) {
         dfn[uu] = low[uu] = ++cntd;
         sta[++top] = uu;

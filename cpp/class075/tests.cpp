@@ -84,7 +84,6 @@ static void load04(int n, int t, const std::vector<int>& v, const std::vector<in
         C::c[i] = c[i];
     }
 }
-// Code01/Code04 的空间压缩版复用同一份静态 dp，跑之前必须清空（原 Java 也是这个前提）
 static void clear01dp() { std::fill(Code01_BoundedKnapsack::dp, Code01_BoundedKnapsack::dp + Code01_BoundedKnapsack::MAXW, 0); }
 static void clear04dp() { std::fill(Code04_BoundedKnapsackWithMonotonicQueue::dp, Code04_BoundedKnapsackWithMonotonicQueue::dp + Code04_BoundedKnapsackWithMonotonicQueue::MAXW, 0); }
 
@@ -424,7 +423,6 @@ static void testCoins() {
         check(got >= 0 && got <= m, tag.str() + " 答案落在 [0, m]");
     }
 
-    // (3) 多组数据 + 0 0 结束符：原 Java 也是一直读到 EOF
     {
         std::istringstream in(
             "1 10\n3\n5\n"

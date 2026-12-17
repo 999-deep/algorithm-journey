@@ -3,7 +3,6 @@
 // 题目：用 r、e、d 拼字符串，恰好只有 1 个长度 >= 2 的回文子串的叫「好串」，
 //   返回长度 n 的好串个数，模 1000000007，1 <= n <= 10^9。
 // 题目链接：课上例题，无在线测试
-// 原文件  ：src/class042/Code04_RedPalindromeGoodStrings.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_RedPalindromeGoodStrings.cpp -o Code04
 // ============================================================
 // 可以用r、e、d三种字符拼接字符串，如果拼出来的字符串中
@@ -18,7 +17,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code04_RedPalindromeGoodStrings {
 
     static const int MOD = 1000000007;
@@ -83,14 +81,12 @@ struct Code04_RedPalindromeGoodStrings {
         if (n == 3) {
             return 18;
         }
-        // 原 Java 用 (long) 6 * (n + 1) 防溢出：n 到 1e9 时乘积 6e9 超 int
         return (int) (((long long) 6 * (n + 1)) % MOD);
     }
 };
 
 #ifndef NO_MAIN
 int main() {
-    // 原 Java main：1..10 打表
     for (int i = 1; i <= 10; i++) {
         cout << "长度为" << i << ", 答案:" << Code04_RedPalindromeGoodStrings::num1(i) << '\n';
     }

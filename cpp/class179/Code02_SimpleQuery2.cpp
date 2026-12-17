@@ -1,11 +1,9 @@
 // ============================================================
 // 第 179 集 莫队专题4-莫队综合应用 · Code02_SimpleQuery2
 // 题目：一个简单的询问（作者提供的 C++ 版本）· 洛谷 P5268
-//   原 java 文件里是一整段被注释掉的 C++ 代码，这里还原成可编译的 .cpp。
 //   逻辑与 Code02_SimpleQuery1 完全一样，输入输出用 cin / cout。
 //   1 <= n、q <= 5 * 10^4，1 <= arr[i] <= n
 // 题目链接：https://www.luogu.com.cn/problem/P5268
-// 原文件  ：src/class179/Code02_SimpleQuery2.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_SimpleQuery2.cpp -o Code02_SimpleQuery2
 // 说明    ：ACM 模式，提交时把类名改成 Main。
 // ============================================================
@@ -21,7 +19,6 @@ using namespace std;
 // 1 <= arr[i] <= n
 // 测试链接 : https://www.luogu.com.cn/problem/P5268
 
-// 保留原 Java 类名
 struct Code02_SimpleQuery2 {
 
     struct Query {

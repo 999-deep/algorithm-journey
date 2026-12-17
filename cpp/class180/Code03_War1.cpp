@@ -6,11 +6,9 @@
 //   打印最小总代价。
 //   1 <= n、q <= 5*10^5，1 <= 所有查询给出的点的总数 <= 5*10^5
 // 题目链接：https://www.luogu.com.cn/problem/P2495
-// 原文件  ：src/class180/Code03_War1.java（java 版，带 FastReader）
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_War1.cpp -o Code03_War1
 //           链状数据要加 "-Wl,--stack,268435456"（dfs 是递归的）
 // 说明    ：ACM 模式，提交时把类名改成 Main。
-//           与 java 版逐行一致。和题目 1 的区别：虚树边权 = 两点路径上的最小边权，
 //           用 mindist 倍增表 O(log n) 拿到；dp 里判断 cost[v] 和边权取 min。
 // ============================================================
 #include <bits/stdc++.h>
@@ -26,7 +24,6 @@ using namespace std;
 // 1 <= 所有查询给出的点的总数 <= 5 * 10^5
 // 测试链接 : https://www.luogu.com.cn/problem/P2495
 
-// 保留原 java 类名
 struct Code03_War1 {
 
     static const int MAXN = 500001;

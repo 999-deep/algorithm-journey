@@ -3,7 +3,6 @@
 // 题目：划分为k个相等的子集（Partition to K Equal Sum Subsets）
 //   判断能否把数组分成 k 个和相等的子集。给了状压 dp 与纯暴力剪枝两版。
 // 题目链接：https://leetcode.cn/problems/partition-to-k-equal-sum-subsets/
-// 原文件  ：src/class080/Code03_PartitionToKEqualSumSubsets.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_PartitionToKEqualSumSubsets.cpp -o Code03
 // 说明    ：LeetCode 模式，提交时把 struct 名改成 Solution；
 //           类里有两版实现（canPartitionKSubsets1 状压dp、canPartitionKSubsets2 暴力剪枝），都要保留。
@@ -16,7 +15,6 @@ using namespace std;
 // 找出是否有可能把这个数组分成 k 个非空子集，其总和都相等。
 // 测试链接 : https://leetcode.cn/problems/partition-to-k-equal-sum-subsets/
 
-// 保留原 Java 类名
 struct Code03_PartitionToKEqualSumSubsets {
 
     // 状压dp的解法

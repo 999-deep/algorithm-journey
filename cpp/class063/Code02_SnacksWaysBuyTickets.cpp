@@ -12,7 +12,6 @@
 //   输出一个正整数, 表示牛牛一共有多少种零食放法。
 // 题目链接：https://www.luogu.com.cn/problem/P4799
 //           https://www.nowcoder.com/practice/d94bb2fa461d42bcb4c0f2b94f5d4281
-// 原文件  ：src/class063/Code02_SnacksWaysBuyTickets.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_SnacksWaysBuyTickets.cpp -o Code02
 // 提交洛谷/牛客时把结构体名去掉、main 直接留下（或把结构体名改成 Main）。
 // ============================================================
@@ -23,7 +22,6 @@ using namespace std;
 // 全量 2^n 展开不了，但半量 2^(n/2) 可以，于是左右各展开一份，
 // 再设计两边结果的整合逻辑。这就是 PPT 里说的双向广搜「用途 2」。
 //
-// 保留原 Java 类名
 struct Code02_SnacksWaysBuyTickets {
 
     static const int MAXN = 40;
@@ -76,7 +74,6 @@ struct Code02_SnacksWaysBuyTickets {
 
 #ifndef NO_MAIN
 int main() {
-    // 原 java 用 StreamTokenizer 跑到文件尾，这里用关同步的 cin 等价实现（多组数据）
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
     while (cin >> Code02_SnacksWaysBuyTickets::n) {

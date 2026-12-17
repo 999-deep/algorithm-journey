@@ -3,7 +3,6 @@
 // 题目：最长回文子序列（LeetCode 516）
 //   给你一个字符串 s，找出其中最长的回文子序列，并返回该序列的长度。
 // 题目链接：https://leetcode.cn/problems/longest-palindromic-subsequence/
-// 原文件  ：src/class067/Code04_LongestPalindromicSubsequence.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_LongestPalindromicSubsequence.cpp -o Code04
 // 说明    ：LeetCode 模式，提交时把 struct 名改成 Solution。
 //           四版：区间递归 -> 记忆化 -> 区间 dp -> 空间压缩（本集唯一「区间」模型）
@@ -15,7 +14,6 @@ using namespace std;
 // 给你一个字符串 s ，找出其中最长的回文子序列，并返回该序列的长度
 // 测试链接 : https://leetcode.cn/problems/longest-palindromic-subsequence/
 
-// 保留原 Java 类名（提交 LeetCode 时改名 Solution）
 struct Code04_LongestPalindromicSubsequence {
 
     // 最长回文子序列问题可以转化成最长公共子序列问题
@@ -94,7 +92,6 @@ struct Code04_LongestPalindromicSubsequence {
         vector<char> s(str.begin(), str.end());
         int n = (int)s.size();
         vector<int> dp(n);
-        // 原 Java 在 for 的初始化表达式里声明 leftDown，C++ 提到循环外，语义相同
         int leftDown = 0, backup;
         for (int l = n - 1; l >= 0; l--) {
             // dp[l] : 想象中的dp[l][l]
@@ -119,7 +116,6 @@ struct Code04_LongestPalindromicSubsequence {
 };
 
 #ifndef NO_MAIN
-// 原 java 是 LeetCode 接口，没有 main；这里给一个本地自测用的读入
 // 输入：一行字符串 s
 int main() {
     string s;

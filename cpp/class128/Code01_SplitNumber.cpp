@@ -4,14 +4,11 @@
 //   把整数 m 分成 n 份，每份不能为空，不考虑顺序，返回方案数
 //   （如 m=7,n=3 时 (1,1,5)(1,5,1)(5,1,1) 是同一种）
 // 题目链接：https://www.luogu.com.cn/problem/P1025
-// 原文件  ：src/class128/Code01_SplitNumber.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_SplitNumber.cpp -o Code01_SplitNumber
-// 说明    ：ACM 模式；原 java 注释——提交时请把类名改成 "Main"
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code01_SplitNumber {
 
     static const int MAXN = 201;

@@ -1,7 +1,6 @@
 ﻿// ============================================================
 // class022【必备】归并分治  ·  对拍 / 边界测试
 //   覆盖本集全部 3 个 cpp：
-//     Code01_SmallSum1.cpp（java 版逻辑，ACM main）
 //     Code01_SmallSum2.cpp（原注释里的 C++ 版逻辑）
 //     Code02_ReversePairs.cpp（LeetCode 493，翻转对）
 //

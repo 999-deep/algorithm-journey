@@ -3,16 +3,13 @@
 // 题目：树的直径模版(树型dp)
 //   给定一棵树，边权可能为负，求直径长度
 // 题目链接：https://www.luogu.com.cn/problem/U81904
-// 原文件  ：src/class121/Code01_Diameter2.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_Diameter2.cpp -o Code01_Diameter2
-// 说明    ：原 java 注释——提交时请把类名改成 "Main"，可以通过所有的用例
 //           与 Code01_Diameter1（两遍dfs）的关系：两遍dfs 在有负边时是错的，
 //           树型dp 才是有负边时的正解；本文件里 dist 的初值 0 允许“一条边都不选”。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code01_Diameter2 {
 
     static const int MAXN = 500001;

@@ -5,10 +5,8 @@
 //   连续子串出现，并要求字典序最小。多组数据，读到 0 结束。
 //   1 <= n <= 6
 // 题目链接：http://poj.org/problem?id=1780
-// 原文件  ：src/class188/Code07_Password1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code07_Password1.cpp -o Code07_1
 // 说明    ：ACM 模式，提交时把结构体名改成 Main。
-//           本题递归深度可达 10^6，java 和 C++ 的递归版都会爆栈，只能用迭代版。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
@@ -51,7 +49,6 @@ struct Code07_Password1 {
         cntp = 0;
     }
 
-    // 本题的递归深度很大，递归版会爆栈，java和C++都只有迭代版可以通过
     static void euler(int node, int edge) {
         stacksize = 0;
         push(node, edge);

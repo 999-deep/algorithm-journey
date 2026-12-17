@@ -6,7 +6,6 @@
 //   其余地点的人要能走到救援点。可以在任意地点设救援点。
 //   求最少救援点数，以及达到该数量的方案数（无序集合）。
 // 题目链接：https://www.luogu.com.cn/problem/P3225
-// 原文件  ：src/class193/Code07_MiningFarm1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code07_MiningFarm1.cpp -o Code07_1
 // 说明    ：ACM 模式，提交时类名改 Main。多组数据，读到 m = 0 结束。
 //           输出格式严格是 "Case x: ans1 ans2"。
@@ -15,7 +14,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code07_MiningFarm1 {
 
     static const int MAXN = 1001;

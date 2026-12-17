@@ -3,20 +3,15 @@
 // 题目：子矩阵的最大累加和（ACM 模式，每组数据给定规模、空间动态申请）
 //   输入多组：每组先给 n m，再给 n 行 m 列矩阵，输出该矩阵的最大子矩阵和。
 // 题目链接：https://www.nowcoder.com/practice/cb82a97dcd0d48a7b1f4ee917e2c0409?
-// 原文件  ：src/class019/Code02_SpecifyAmount.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_SpecifyAmount.cpp -o Code02
 //
-// 说明：原 Java 用 BufferedReader + StreamTokenizer 读、PrintWriter 写。
 //       C++ 里对应的最快写法是关闭同步的 cin / cout，见 main。
-//       提交时把类名改成 Main 即可（原 java 注释里也这么写）。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code02_SpecifyAmount {
 
-    // 原 Java main 的输入输出逻辑
     // 把文件里的内容，load进来，保存在内存里，很高效，很经济，托管的很好
     // -> C++ 用关闭同步的 iostream 达到同样的效果
     static void solve() {

@@ -3,7 +3,6 @@
 // 题目：分配重复整数
 //   nums 中的数分给 m 位顾客，第 i 位恰好 quantity[i] 个且同值，判断能否满足全部顾客。
 // 题目链接：https://leetcode.cn/problems/distribute-repeating-integers/
-// 原文件  ：src/class081/Code04_DistributeRepeatingIntegers.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_DistributeRepeatingIntegers.cpp -o Code04
 // 说明    ：LeetCode 模式，提交时把 struct 名改成 Solution。
 // ============================================================
@@ -18,7 +17,6 @@ using namespace std;
 // 每位顾客都要满足上述两个要求，返回是否能都满足
 // 测试链接 : https://leetcode.cn/problems/distribute-repeating-integers/
 
-// 保留原 Java 类名
 struct Code04_DistributeRepeatingIntegers {
 
     // 时间复杂度O(n * 3的m次方)，空间复杂度O(n * 2的m次方)

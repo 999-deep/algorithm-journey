@@ -6,10 +6,8 @@
 // 1 <= q <= 2 * 10^5
 // 测试链接 : https://www.luogu.com.cn/problem/SP3267
 // 测试链接 : https://www.spoj.com/problems/DQUERY/
-// 如下实现是C++的版本，C++版本和java版本逻辑完全一样
 // 提交如下代码，可以通过所有测试用例
 //
-// 移植说明：原 Java 文件里这段 C++ 是整段注释，本次取消注释并补成可编译文件；
 //          按仓库规范去掉万能头与 using namespace std，代码包进 struct，
 //          逻辑与注释版逐行一致
 

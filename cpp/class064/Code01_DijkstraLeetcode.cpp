@@ -5,7 +5,6 @@
 //   传递信号的时间是 wi（有向边）。现在从某个节点 s 发出一个信号，
 //   需要多久才能使所有节点都收到信号；不能使所有节点收到信号返回 -1。
 // 题目链接：https://leetcode.cn/problems/network-delay-time
-// 原文件  ：src/class064/Code01_DijkstraLeetcode.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_DijkstraLeetcode.cpp -o Code01
 // 说明    ：LeetCode 模式，提交时把想交的那个版本改名为 networkDelayTime。
 //           两个版本（动态建图+普通堆 / 链式前向星+反向索引堆）都保留。
@@ -23,10 +22,8 @@ using namespace std;
 // 如果不能使所有节点收到信号，返回 -1
 // 测试链接 : https://leetcode.cn/problems/network-delay-time
 
-// 保留原 Java 类名
 struct Code01_DijkstraLeetcode {
 
-    // 小根堆比较器：原 Java 是 (a, b) -> a[1] - b[1]，只比"源点到当前点距离"
     // 0 : 当前节点
     // 1 : 源点到当前点距离
     struct Cmp {
@@ -104,7 +101,6 @@ struct Code01_DijkstraLeetcode {
     // 链式前向星
     inline static int head[MAXN];
 
-    // 注意：next 在 Java 里是数组名，C++ 里成员 next 会遮蔽 std::next，
     // 类作用域内的 next[ei] 一律指这个数组，不会歧义
     inline static int next[MAXM];
 
@@ -129,7 +125,6 @@ struct Code01_DijkstraLeetcode {
     static void build(int n) {
         cnt = 1;
         heapSize = 0;
-        // 原 Java: Arrays.fill(head, 1, n + 1, 0)，只清 1..n，这里照抄
         for (int i = 1; i <= n; i++) {
             head[i] = 0;
             where[i] = -1;

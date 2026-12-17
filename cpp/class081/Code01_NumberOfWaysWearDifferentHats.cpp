@@ -3,7 +3,6 @@
 // 题目：每个人戴不同帽子的方案数
 //   n 个人、40 种帽子，hats[i] 是第 i 个人喜欢的帽子，每人一顶且互不相同，求方案数。
 // 题目链接：https://leetcode.cn/problems/number-of-ways-to-wear-different-hats-to-each-other
-// 原文件  ：src/class081/Code01_NumberOfWaysWearDifferentHats.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_NumberOfWaysWearDifferentHats.cpp -o Code01
 // 说明    ：LeetCode 模式，提交时把 struct 名改成 Solution。
 // ============================================================
@@ -17,7 +16,6 @@ using namespace std;
 // 由于答案可能很大，答案对 1000000007 取模
 // 测试链接 : https://leetcode.cn/problems/number-of-ways-to-wear-different-hats-to-each-other
 
-// 保留原 Java 类名
 struct Code01_NumberOfWaysWearDifferentHats {
 
     static const int MOD = 1000000007;

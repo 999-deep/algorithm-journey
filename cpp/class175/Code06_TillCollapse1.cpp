@@ -1,5 +1,4 @@
-﻿// 最少划分，java版
-// 给定一个长度为n的数组arr，考虑如下问题的解
+﻿// 给定一个长度为n的数组arr，考虑如下问题的解
 // 数组arr划分成若干段子数组，保证每段不同数字的种类 <= k，返回至少划分成几段
 // 打印k = 1, 2, 3..n时，所有的答案
 // 1 <= arr[i] <= n <= 10^5
@@ -7,9 +6,7 @@
 // 测试链接 : https://codeforces.com/problemset/problem/786/C
 //
 // C++ 移植说明：
-// 1）Java 的 FastReader 换成同语义的 fread 快读：逐字节读、跳过空白
 // 2）Arrays.fill(ans, 1, n + 1, -1) 换成 std::fill(ans + 1, ans + n + 1, -1)
-// 3）blen 用 java 版的口径 sqrt(n * log2n)，log2n 用同一个 while 循环数出来
 // 4）query 里的 vis 按「本段用过的位置」清，别 memset 整个数组，否则每次 O(n) 会拖慢
 
 #include <cstdio>
@@ -86,7 +83,6 @@ void prepare() {
 	std::fill(ans + 1, ans + n + 1, -1);
 }
 
-// 快读，语义和 Java 的 FastReader 一致
 struct FastReader {
 	static const int BUFSIZE = 1 << 20;
 

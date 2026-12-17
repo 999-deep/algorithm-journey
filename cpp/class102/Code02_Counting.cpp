@@ -4,7 +4,6 @@
 //   称正整数 x 为幸运数字：x 的十进制表示不包含集合 s 中任意一个元素作为子串
 //   给定 n 和 s，计算不大于 n 的幸运数字的个数，答案对 1000000007 取模
 // 题目链接：https://www.luogu.com.cn/problem/P3311
-// 原文件  ：src/class102/Code02_Counting.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_Counting.cpp -o Code02
 // ============================================================
 #include <bits/stdc++.h>
@@ -33,7 +32,6 @@ struct Code02_Counting {
 	static const int MAXS = 2001;
 
 	// 读入的数字
-	// 原 Java 是 char[] num 指针，C++ 这里用定长数组承接
 	inline static char num[MAXN];
 
 	// 读入数字的长度

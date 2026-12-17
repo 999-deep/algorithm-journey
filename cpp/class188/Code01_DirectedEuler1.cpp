@@ -5,7 +5,6 @@
 //   否则输出 No。
 //   1 <= n <= 10^5，1 <= m <= 2 * 10^5
 // 题目链接：https://www.luogu.com.cn/problem/P7771
-// 原文件  ：src/class188/Code01_DirectedEuler1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_DirectedEuler1.cpp -o Code01_1
 // 说明    ：ACM 模式，提交时把结构体名改成 Main。
 // ============================================================
@@ -14,7 +13,6 @@ using namespace std;
 
 struct Code01_DirectedEuler1 {
 
-    // 边按 (起点, 终点) 升序排，和 java 的 Comparator<int[]> 等价
     struct EdgeCmp {
         bool operator()(const array<int, 2>& e1, const array<int, 2>& e2) const {
             if (e1[0] != e2[0]) {
@@ -28,7 +26,6 @@ struct Code01_DirectedEuler1 {
     static const int MAXM = 200002;
 
     inline static int n, m;
-    // 原 java 的 int[][] edgeArr = new int[MAXM][2]，C++ 用 std::array 才能 swap/sort
     inline static array<int, 2> edgeArr[MAXM];
 
     inline static int head[MAXN];
@@ -98,7 +95,6 @@ struct Code01_DirectedEuler1 {
         return -1;
     }
 
-    // Hierholzer 算法递归版，java 会爆栈，C++ 可以通过
     static void euler1(int u) {
         for (int e = cur[u]; e > 0; e = cur[u]) {
             cur[u] = nxt[e];

@@ -4,7 +4,6 @@
 //   'A'..'Z' 映射 "1".."26"，给只含数字的非空串 s，求解码方法总数；
 //   "06" 这类带前导 0 的分组非法。
 // 题目链接：https://leetcode.cn/problems/decode-ways/
-// 原文件  ：src/class066/Code03_DecodeWays.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_DecodeWays.cpp -o Code03
 // 说明    ：LeetCode 模式，提交时把 struct 名改成 Solution。
 //           四个版本：暴力尝试、记忆化搜索、严格位置依赖 dp、dp + 空间压缩。
@@ -26,12 +25,10 @@ using namespace std;
 // 题目数据保证答案肯定是一个 32位 的整数
 // 测试链接 : https://leetcode.cn/problems/decode-ways/
 
-// 保留原 Java 类名（提交 LeetCode 时改名 Solution）
 struct Code03_DecodeWays {
 
     // 暴力尝试
     static int numDecodings1(string str) {
-        // 原 Java: s.toCharArray()
         vector<char> s(str.begin(), str.end());
         return f1(s, 0);
     }
@@ -57,7 +54,6 @@ struct Code03_DecodeWays {
     // 暴力尝试改记忆化搜索
     static int numDecodings2(string str) {
         vector<char> s(str.begin(), str.end());
-        // 原 Java: new int[s.length()] 后 Arrays.fill(dp, -1)
         vector<int> dp(s.size(), -1);
         return f2(s, 0, dp);
     }

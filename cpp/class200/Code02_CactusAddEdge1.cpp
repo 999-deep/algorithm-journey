@@ -5,7 +5,6 @@
 //   要求加完仍是仙人掌，且不许加成自环或二元环。允许一条边都不加。
 //   求方案数 mod 998244353，多组数据。1 <= n <= 5*10^5，1 <= m <= 10^6。
 // 题目链接：https://www.luogu.com.cn/problem/P3687
-// 原文件  ：src/class200/Code02_CactusAddEdge1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_CactusAddEdge1.cpp -o Code02_1
 // 说明    ：ACM 模式，提交时把类名改成 Main。
 //           本文件是迭代版 tarjan2 + 迭代版 dpOnTree2。
@@ -210,7 +209,6 @@ struct Code02_CactusAddEdge1 {
             } else {
                 long long ans = 1;
                 int direction = fa == 0 ? 0 : 1;
-                // 注意：这里的 e 是新的局部变量，原 java 也是这么遮蔽成员 e 的
                 for (int e = head[u]; e > 0; e = nxt[e]) {
                     int v = to[e];
                     if (v != fa && !cycleEdge[e]) {

@@ -5,7 +5,6 @@
 //   比值 *100 四舍五入后的整数就是答案
 // 题目链接：https://www.luogu.com.cn/problem/P10505
 //           http://poj.org/problem?id=2976
-// 原文件  ：src/class138/Code01_DroppingTests.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_DroppingTests.cpp -o Code01
 // ============================================================
 // 01分数规划模版题
@@ -22,7 +21,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code01_DroppingTests {
 
     static const int MAXN = 1001;
@@ -32,11 +30,10 @@ struct Code01_DroppingTests {
     // arr[i][0] = i号数据的a
     // arr[i][1] = i号数据的b
     // arr[i][2] = i号数据的结余，a - x * b
-    inline static array<double, 3> arr[MAXN];   // 原 Java 的 double[MAXN][3]
+    inline static array<double, 3> arr[MAXN];
 
     inline static int n, k;
 
-    // poj平台java版本较老，不支持Lambda表达式方式的比较器，需要自己定义
     // （C++ 里照样保留一个命名的比较器；判据用严格大于，等价于原版的 o1[2] >= o2[2] ? -1 : 1）
     struct MyComparator {
         bool operator()(const array<double, 3>& o1, const array<double, 3>& o2) const {

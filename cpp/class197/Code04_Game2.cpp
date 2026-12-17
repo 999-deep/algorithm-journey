@@ -5,7 +5,6 @@
 //   原文件里这段 C++ 被整段注释掉了，这里整理成可直接编译的合法 cpp。
 //   注意：作者这份 C++ 版只留了递归版 tarjan。
 // 题目链接：https://www.luogu.com.cn/problem/P3825
-// 原文件  ：src/class197/Code04_Game2.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_Game2.cpp -o Code04b
 // ============================================================
 #include <bits/stdc++.h>

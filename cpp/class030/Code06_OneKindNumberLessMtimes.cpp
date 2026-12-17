@@ -3,7 +3,6 @@
 // 题目：只出现一次的数字 II（更通用版本：出现次数少于 m 次的那种数）
 //   数组中只有1种数出现次数少于m次，其他数都出现了m次，返回那种数。
 // 题目链接：https://leetcode.cn/problems/single-number-ii/
-// 原文件  ：src/class030/Code06_OneKindNumberLessMtimes.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code06_OneKindNumberLessMtimes.cpp -o Code06
 // 提交 LeetCode 时把结构体名 Code06_OneKindNumberLessMtimes 改成 Solution
 // 注意 : 测试题目只是通用方法的一个特例，课上讲了更通用的情况
@@ -11,7 +10,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code06_OneKindNumberLessMtimes {
 
     static int singleNumber(vector<int>& nums) {
@@ -28,8 +26,6 @@ struct Code06_OneKindNumberLessMtimes {
         int cnts[32] = { 0 };
         for (int num : arr) {
             for (int i = 0; i < 32; i++) {
-                // Java 的 >> 是算术右移，C++ 对负数右移是实现定义行为；
-                // 这里统一转成无符号再右移，取到的位与 Java 完全相同（同为补码位）。
                 cnts[i] += ((unsigned int) num >> i) & 1;
             }
         }

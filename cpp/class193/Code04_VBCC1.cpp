@@ -5,7 +5,6 @@
 //   输出点双连通分量个数，再输出每个分量的大小和节点编号（顺序随意）。
 //   每个孤立点单独算一个点双连通分量。
 // 题目链接：https://www.luogu.com.cn/problem/P8435
-// 原文件  ：src/class193/Code04_VBCC1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_VBCC1.cpp -o Code04_1
 // 说明    ：ACM 模式，提交时类名改 Main。main 调迭代版 tarjan2。
 //           本题 n 到 5*10^5、m 到 2*10^6，所有大数组都放静态区，
@@ -14,7 +13,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code04_VBCC1 {
 
     static const int MAXN = 500001;

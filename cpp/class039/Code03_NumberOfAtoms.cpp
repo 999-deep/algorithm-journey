@@ -4,16 +4,13 @@
 //   给定合法分子式（元素首字母大写、可跟小写、可带数字、可带嵌套括号），
 //   按元素名升序输出「元素 + 数量（数量为 1 时省略）」。
 // 题目链接：https://leetcode.cn/problems/number-of-atoms/
-// 原文件  ：src/class039/Code03_NumberOfAtoms.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_NumberOfAtoms.cpp -o Code03
 // 说明    ：LeetCode 模式，提交时把类名改成 Solution。
-//          原 java 的 TreeMap 在这里换成 std::map<string,int>：
 //          两者都按 key 升序，元素名都是 ASCII，排序结果完全一致。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code03_NumberOfAtoms {
 
     inline static int where = 0;
@@ -41,7 +38,6 @@ struct Code03_NumberOfAtoms {
         // 之前收集到的名字，历史一部分
         string name;
         // 之前收集到的有序表，历史一部分
-        // 原 java 里 pre 可以是 null，这里用指针表达「空」
         map<string, int> preStore;
         const map<string, int>* pre = nullptr;
         // 历史翻几倍

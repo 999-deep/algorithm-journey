@@ -4,7 +4,6 @@
 //   每次支付 x+y 把两根长度 x、y 的棍子连成一根，直到只剩一根，
 //   求最小总费用。
 // 题目链接：https://leetcode.cn/problems/minimum-cost-to-connect-sticks/
-// 原文件  ：src/class089/Code06_MinimumCostToConnectSticks1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code06_MinimumCostToConnectSticks1.cpp -o Code06_1
 // ============================================================
 // 【说明】和 Code06_...2 是同一个贪心（哈夫曼/合并果子）：
@@ -15,7 +14,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code06_MinimumCostToConnectSticks1 {
 
     static int connectSticks(vector<int>& arr) {

@@ -1,11 +1,9 @@
 // ============================================================
 // 第 179 集 莫队专题4-莫队综合应用 · Code01_NiceDay2
 // 题目：美好的每一天（作者提供的 C++ 版本）· 洛谷 P3604
-//   原 java 文件里是一整段被注释掉的 C++ 代码，这里还原成可编译的 .cpp。
 //   逻辑与 Code01_NiceDay1 完全一样，输入输出用 cin / cout。
 //   1 <= n、m <= 6 * 10^4
 // 题目链接：https://www.luogu.com.cn/problem/P3604
-// 原文件  ：src/class179/Code01_NiceDay2.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_NiceDay2.cpp -o Code01_NiceDay2
 // 说明    ：ACM 模式，提交时把类名改成 Main。
 // ============================================================
@@ -19,7 +17,6 @@ using namespace std;
 // 1 <= n、m <= 6 * 10^4
 // 测试链接 : https://www.luogu.com.cn/problem/P3604
 
-// 保留原 Java 类名
 struct Code01_NiceDay2 {
 
     struct Query {

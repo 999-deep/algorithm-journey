@@ -2,7 +2,6 @@
 // 第 202 集【挺难】动态树LCT · Code07_Flight2
 // 题目：航线规划 · 洛谷 P2542 [AHOI2005] 航线规划
 // 题目链接：https://www.luogu.com.cn/problem/P2542
-// 原文件  ：src/class202/Code07_Flight2.java
 //            （该文件里是作者注释掉的 C++ 版本，此处整理成合法 cpp）
 // 编译    ：g++ -std=c++17 -O2 -Wall Code07_Flight2.cpp -o Code07b
 // 说明    ：与 Code07_Flight1.cpp 逻辑完全一样。区别只在边的哈希：

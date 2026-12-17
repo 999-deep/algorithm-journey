@@ -52,7 +52,7 @@ static void testCode01Output() {
         "2\n"
         "这是张三\n"
         "这是另一个张三\n";
-    checkOutput(os.str(), want, "Code01 演示输出与 Java 版一致");
+    checkOutput(os.str(), want, "Code01 演示输出与原版一致");
 }
 
 static void testCode01HashMapVsArray() {
@@ -66,7 +66,6 @@ static void testCode01HashMapVsArray() {
         unordered_map<int, int> hash;
         int arr[100] = {0};
         static const int SENTINEL = INT_MIN;
-        // Java 的 get 取不到为 null，这里用 SENTINEL 表示「没有」
         vector<int> arrVal(100, SENTINEL);
         for (auto& [k, v] : ops) {
             hash[k] = v;
@@ -125,7 +124,7 @@ static void testCode02Output() {
         "4\n"
         "3\n"
         "3\n";
-    checkOutput(os.str(), want, "Code02 演示输出与 Java 版一致");
+    checkOutput(os.str(), want, "Code02 演示输出与原版一致");
 }
 
 static void testCode02FloorCeiling() {
@@ -236,7 +235,7 @@ static void testCode03Output() {
         "===\n"
         "-10\n"
         "10\n";
-    checkOutput(os.str(), want, "Code03 演示输出与 Java 版一致");
+    checkOutput(os.str(), want, "Code03 演示输出与原版一致");
 }
 
 static void testCode03Comparator() {
@@ -311,7 +310,6 @@ static void testCode03TreeSetDedupe() {
         check((int)ts1.size() == (int)ages.size(), "Code03 只按年龄比会按年龄去重");
         if (n == 0) continue;   // 空表时没有「已有年龄」可取
 
-        // 同年龄再塞一个新对象，size 不变（Java treeSet1 的行为）
         Code03_Comparator::Employee extra(9, pool[0].age);
         size_t before = ts1.size();
         ts1.insert(&extra);

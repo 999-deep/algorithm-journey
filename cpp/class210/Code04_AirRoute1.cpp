@@ -6,14 +6,11 @@
 //       无解输出 No Solution!
 // 题目链接：https://www.luogu.com.cn/problem/P2770
 // 数据：1 <= c < 100 / 1 <= f <= c * (c - 1) / 2
-// 原文件  ：src/class210/Code04_AirRoute1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_AirRoute1.cpp -o Code04
-// 说明    ：ACM 模式，原样提交即可；java 的 HashMap<String,Integer> 换成 unordered_map。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名，写成同名 struct
 struct Code04_AirRoute1 {
 
     static const int MAXN = 201;
@@ -23,7 +20,6 @@ struct Code04_AirRoute1 {
     inline static int n;
 
     inline static string name[MAXN];
-    // java 的 HashMap<String, Integer>，城市名 -> 编号
     inline static unordered_map<string, int> id;
 
     inline static int ans[MAXN];

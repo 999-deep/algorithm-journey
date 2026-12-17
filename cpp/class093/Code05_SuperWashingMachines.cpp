@@ -5,7 +5,6 @@
 //   把每台的一件衣服送到相邻的一台。求让所有洗衣机衣服数相等
 //   的最少步数，做不到返回 -1。
 // 题目链接：https://leetcode.cn/problems/super-washing-machines/
-// 原文件  ：src/class093/Code05_SuperWashingMachines.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_SuperWashingMachines.cpp -o Code05
 // ============================================================
 // 【提交格式】LeetCode 提交时把类名 Code05_SuperWashingMachines 改成 Solution。
@@ -13,7 +12,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code05_SuperWashingMachines {
 
     static int findMinMoves(vector<int>& arr) {

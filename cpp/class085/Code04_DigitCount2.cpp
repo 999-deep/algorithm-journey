@@ -4,7 +4,6 @@
 //   给定两个正整数 a 和 b，求在 [a,b] 的所有整数中，
 //   每个数码（0~9）各出现了多少次
 // 题目链接：https://www.luogu.com.cn/problem/P2602
-// 原文件  ：src/class085/Code04_DigitCount2.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_DigitCount2.cpp -o Code04_2
 // ============================================================
 // 【数据范围】1 <= a <= b <= 10^12，所以参数用 long long。

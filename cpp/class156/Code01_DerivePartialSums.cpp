@@ -4,9 +4,7 @@
 //   有 n 个数字（下标 1~n）但不知道具体值，先给 m 个「l~r 累加和 = v」，再回答 q 个查询；
 //   推不出来打印 "UNKNOWN"。1 <= n,m,q <= 10^5，累加和不超过 long 范围。
 // 题目链接：https://www.luogu.com.cn/problem/P8779
-// 原文件  ：src/class156/Code01_DerivePartialSums.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_DerivePartialSums.cpp -o Code01
-// 提交时把结构体名改成 Main（原 java 注释也是这么写的）
 // ============================================================
 #include <iostream>
 #include <vector>
@@ -24,7 +22,6 @@
 // 提交以下的code，提交时请把类名改成"Main"，可以通过所有测试用例
 
 // C++ 移植说明：
-// 1) 原 Java 的类改成 struct，类名、方法名、变量名、中文注释全部保留；
 // 2) C++ 里 union 是关键字，不能当函数名，原方法 union(l, r, v) 改名为 unite(l, r, v)（见下方注释）；
 // 3) 原 prepare() 保留原名，只负责按规模清零；init(n) 是本移植版的统一初始化入口
 //    （先把 vector 定好规模，再调 prepare()），算法函数里不做 memset。
@@ -84,7 +81,6 @@ struct Code01_DerivePartialSums {
 		return dist[l] - dist[r];
 	}
 
-	// 对应原 Java 的 main：单组数据，n m q，然后 m 条 l r v，再 q 条 l r
 	void solve() {
 		int n0;
 		if (!(std::cin >> n0)) return;

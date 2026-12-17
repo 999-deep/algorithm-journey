@@ -1,7 +1,6 @@
 // ============================================================
 // 第 183 集 静态点分治-上 · Code06_Maschera2
 // 题目：所有合法路径的魔力和（洛谷 P5351）· 作者给出的 C++ 版
-// 原文件  ：src/class183/Code06_Maschera2.java（内容即作者 C++ 版）
 // 编译    ：g++ -std=c++17 -O2 -Wall "-Wl,--stack,268435456" Code06_Maschera2.cpp -o Code06_Maschera2
 // 说明    ：ACM 模式，提交时把类名改成 Main。与 1 版逻辑一致，
 //           保留递归 getSize / dfs，maxv/edge 收成 Node 再 std::sort。

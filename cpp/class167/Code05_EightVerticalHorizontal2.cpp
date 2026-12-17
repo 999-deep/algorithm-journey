@@ -1,5 +1,4 @@
-﻿// 八纵八横，C++版 -> C++17版（二版：std::bitset + cin/cout，逻辑同 java 版）
-// 一共有n个点，给定m条边，每条边的边权，用01字符串表达，初始时就保证图连通
+﻿// 一共有n个点，给定m条边，每条边的边权，用01字符串表达，初始时就保证图连通
 // 初始的m条边永不删除，接下来有q条操作，每种操作是如下三种类型中的一种
 // 操作 Add x y z  : 加入点x到点y的边，边权是z，z为01字符串，第k条添加操作，边的编号为k
 // 操作 Cancel k   : 删除编号为k的边
@@ -11,7 +10,6 @@
 
 // 说明：原注释版 C++ 用 cin >> w[k] 直接读 bitset<1000>，
 // 而 bitset 的 operator>> 固定读满 1000 个字符，边权串不足 1000 位时会连换行和下一行一起吞掉，
-// 这里改成先读 std::string 再构造 bitset（等价于 java 的 BitSet(String) 语义），逻辑不变
 
 #include <iostream>
 #include <bitset>
@@ -120,7 +118,6 @@ bs getEor(int i) {
 	return eorArr[i];
 }
 
-// 注意：java 里的方法名 union 在 C++ 中是关键字，改名为 unite
 void unite(int u, int v, const bs& ww) {
 	int fu = find(u);
 	int fv = find(v);

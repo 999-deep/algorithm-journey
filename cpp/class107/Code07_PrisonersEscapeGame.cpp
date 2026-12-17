@@ -6,13 +6,11 @@
 //   求存活概率最大的策略及其概率。最优策略是「沿置换环走」，
 //   全活 ⟺ 随机置换的最大环长 ≤ 50，存活概率 = 1 - Σ_{r=51}^{100} 1/r ≈ 0.3118。
 // 题目链接：无（源自论文，课上讨论题）
-// 原文件  ：src/class107/Code07_PrisonersEscapeGame.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code07_PrisonersEscapeGame.cpp -o Code07
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 // 囚徒生存问题
 // 有100个犯人被关在监狱，犯人编号0~99，监狱长准备了100个盒子，盒子编号0~99
 // 这100个盒子排成一排，放在一个房间里面，盒子编号从左往右有序排列
@@ -31,14 +29,12 @@ using namespace std;
 // 如今该题变成了流行题，还有大量科普视频
 struct Code07_PrisonersEscapeGame {
 
-    // 原 Java 用 Math.random()，这里换成可设种子的 mt19937（语义不变）
     inline static mt19937 rng{ 20261211u };
 
     static void seed(unsigned s) {
         rng.seed(s);
     }
 
-    // 等价于 Java 的 (int) (Math.random() * bound)，bound > 0
     static int randInt(int bound) {
         return (int) (rng() % (unsigned) bound);
     }

@@ -4,7 +4,6 @@
 //   每次操作可以选一个数把它减半，问最少几次操作能让数组总和减少一半。
 //   贪心：每次都挑当前最大的数减半，大根堆维护。
 // 题目链接：https://leetcode.cn/problems/minimum-operations-to-halve-array-sum/
-// 原文件  ：src/class027/Code03_MinimumOperationsToHalveArraySum.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_MinimumOperationsToHalveArraySum.cpp -o Code03
 // 说明    ：LeetCode 模式，提交时把 struct Code03_MinimumOperationsToHalveArraySum
 //           改成 Solution，并把 halveArray1（或 halveArray2）改名为 halveArray。
@@ -12,7 +11,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code03_MinimumOperationsToHalveArraySum {
 
     // 提交时把halveArray1改名为halveArray

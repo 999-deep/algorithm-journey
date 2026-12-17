@@ -1,12 +1,9 @@
 ﻿// ============================================================
 // 第 204 集【挺难】LCT 动态树  ·  Code03_QTREE7_2
 // 题目：QTREE7 - Query on a tree VII · 洛谷 SP16580 / SPOJ QTREE7
-//   与 Code03_QTREE7_1 同一份算法，本文件是原作者在 java 里
 //   以注释形式给出的 C++ 版本，去注释后整理成合法代码（全局数组写法）。
-//   java 版的 TreeMap 计数在这里就是 multiset。
 // 题目链接：https://www.luogu.com.cn/problem/SP16580
 //           https://www.spoj.com/problems/QTREE7/
-// 原文件  ：src/class204/Code03_QTREE7_2.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_QTREE7_2.cpp -o Code03_2
 // 注意    ：dfs 递归深度 = 树高，链状数据约 1e5 层，本机测试用小 n。
 // ============================================================

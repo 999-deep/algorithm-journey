@@ -4,13 +4,11 @@
 //   一共有 n 颗石子，两个人轮流拿，每次可以拿 1~m 颗石子，
 //   拿到最后一颗石子的人获胜，根据 n、m 返回谁赢。
 // 题目链接：无（原文件用对数器验证，没有在线测试）
-// 原文件  ：src/class096/Code01_BashGameSG.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_BashGameSG.cpp -o Code01
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code01_BashGameSG {
 
     // 发现结论去求解，时间复杂度O(1)

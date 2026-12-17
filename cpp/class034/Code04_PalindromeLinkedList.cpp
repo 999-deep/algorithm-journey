@@ -3,7 +3,6 @@
 // 题目：回文链表
 //   判断单链表是否左右对称，要求 O(1) 额外空间，并且判断完把链表还原。
 // 题目链接：https://leetcode.cn/problems/palindrome-linked-list/
-// 原文件  ：src/class034/Code04_PalindromeLinkedList.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_PalindromeLinkedList.cpp -o Code04
 // 说明    ：LeetCode 模式（函数题）。提交时把 struct Code04_PalindromeLinkedList
 //           改名 Solution，ListNode 用题面自带的、不要提交。
@@ -11,7 +10,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code04_PalindromeLinkedList {
 
     // 不要提交这个类

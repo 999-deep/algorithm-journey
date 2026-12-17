@@ -3,14 +3,12 @@
 // 题目：柱状图中最大的矩形
 //   给定 n 个非负整数表示柱高（相邻、宽 1），求能勾勒出的最大矩形面积。
 // 题目链接：https://leetcode.cn/problems/largest-rectangle-in-histogram
-// 原文件  ：src/class052/Code04_LargestRectangleInHistogram.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_LargestRectangleInHistogram.cpp -o Code04
 // 提交 LeetCode 时把结构体名改成 Solution。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code04_LargestRectangleInHistogram {
 
     static const int MAXN = 100001;

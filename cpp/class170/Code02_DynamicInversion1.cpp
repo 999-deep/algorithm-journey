@@ -1,5 +1,4 @@
-﻿// 动态逆序对，对应 Code02_DynamicInversion1.java（老师 Java 原始写法）
-// 给定一个长度为n的排列，1~n所有数字都出现一次
+﻿// 给定一个长度为n的排列，1~n所有数字都出现一次
 // 如果，前面的数 > 后面的数，那么这两个数就组成一个逆序对
 // 给定一个长度为m的数组，表示依次删除的数字
 // 打印每次删除数字前，排列中一共有多少逆序对，一共m条打印
@@ -8,9 +7,7 @@
 // 测试链接 : https://www.luogu.com.cn/problem/P3157
 //
 // 移植说明：
-// 1. Java 的 int[][] arr 保留成 int arr[MAXN + MAXM][4]：v 值、i 位置、d 效果、q 问题编号
 // 2. Arrays.sort(片段, 比较器) 换成 std::qsort + 比较器（int[4] 不能整体赋值）
-// 3. ans 在 Java 里是 long[]，这里对应 long long[]，输出 %lld
 #include <cstdio>
 #include <cstdlib>
 

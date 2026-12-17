@@ -5,7 +5,6 @@
 //   如果对这个子数组进行升序排序，那么整个数组都会变为升序排序。
 //   请你找出符合题意的最短子数组，并输出它的长度。
 // 题目链接：https://leetcode.cn/problems/shortest-unsorted-continuous-subarray/
-// 原文件  ：src/class091/Code01_ShortestUnsortedContinuousSubarray.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_ShortestUnsortedContinuousSubarray.cpp -o Code01
 // ============================================================
 // 【提交格式】LeetCode 提交时把类名 Code01_ShortestUnsortedContinuousSubarray 改成 Solution。
@@ -13,7 +12,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code01_ShortestUnsortedContinuousSubarray {
 
     // 核心结论：真正要排序的那段 [left, right] 有两个判据

@@ -4,7 +4,6 @@
 //   n 块田，cost[i] 表示 i 号田打井花费，mat[i][j] 表示 i、j 连边花费，
 //   求让所有田地都有水的最小花费
 // 题目链接：https://www.luogu.com.cn/problem/P1550
-// 原文件  ：src/class061/Code03_Water_Luogu.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_Water_Luogu.cpp -o Code03_Water_Luogu
 // 提交时把结构体名 Code03_Water_Luogu 改成 Main
 // ============================================================
@@ -96,7 +95,6 @@ struct Code03_Water_Luogu {
     struct FastReader {
 
         static const int BUF = 1 << 16;
-        // 必须是 char 缓冲：Java 的 DataInputStream.read() 一次读 1 字节，
         // 用 int 数组会让 buffer[ptr] 一次取走 4 字节，整数全部解析错乱
         char buffer[BUF];
         int ptr, len;

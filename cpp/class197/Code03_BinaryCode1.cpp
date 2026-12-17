@@ -4,19 +4,16 @@
 //    n 个 01 串，每个串里最多一个 '?'，'?' 必须填 0 或 1。
 //    要求填完后任意一个串都不是另一个串的前缀；输出任一方案，无解输出 NO。
 // 题目链接：https://www.luogu.com.cn/problem/P6965
-// 原文件  ：src/class197/Code03_BinaryCode1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_BinaryCode1.cpp -o Code03
 // 说明    ：ACM 模式，提交时把结构体名改成 Main。
 //          第 i 个串填 '0' 记作变量 i 为真、填 '1' 记作 i+n 为真（2-SAT）。
 //          「不能互为前缀」用前缀树（Trie）优化建图：
 //          每个 Trie 点挂两条链 up/down，把「同一点的所有串至多留一个」压成 O(1) 条边。
-//          原 java 里同时给了 tarjan 的递归版 tarjan1 和迭代版 tarjan2，
 //          main 里调用的是迭代版（tarjan1 被注释掉），这里两版都保留。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code03_BinaryCode1 {
 
     static const int MAXN = 500001;

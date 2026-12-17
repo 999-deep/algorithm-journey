@@ -6,7 +6,6 @@
 //   每人只能走最短路，每次指令只让一个囚犯沿一条边移动一步，
 //   任何时刻任何房间最多一个囚犯。判断能否完成。
 // 题目链接：https://www.luogu.com.cn/problem/P9520
-// 原文件  ：src/class195/Code09_Jail1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code09_Jail1.cpp -o Code09_1
 // 说明    ：相对次序 -> 有向图 -> 拓扑判环。
 //           先标记谁先走：每个囚犯 p 建一个点，
@@ -15,13 +14,11 @@
 //           对路径每一段用倍增建图（stout = 段->上层，stin = 上层->段）。
 //           整体有环则 "No"，无环则 "Yes"。
 //           【递归深度】build1 是递归版（链上深度 O(n) 会爆栈），
-//           build2 是迭代版，原 java 主函数调用的是 build2，这里保持一致。
 //           多组数据，每组结束必须 clear() 清空 8 个数组的用量。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 读写工具类（照原 java 的 FastReader 转写）
 struct FastReader {
     static const int SZ = 1 << 16;
     char buffer[SZ];

@@ -4,10 +4,8 @@
 //   n 个节点的树，每个节点有颜色；m 条查询 u v：
 //   u 到 v 的简单路径上一共有多少种不同的颜色。
 //   1 <= n <= 4 * 10^4，1 <= m <= 10^5，1 <= 颜色值 <= 2 * 10^9
-//   （本题卡常，java 版逻辑正确但无法 AC，作者原话：想通过用 C++ 实现）
 // 题目链接：https://www.luogu.com.cn/problem/SP10707
 //           https://www.spoj.com/problems/COT2/
-// 原文件  ：src/class177/Code07_MoOnTree1.java（java 版，带 FastReader）
 // 编译    ：g++ -std=c++17 -O2 -Wall Code07_MoOnTree1.cpp -o Code07_MoOnTree1
 // 说明    ：ACM 模式，提交时把类名改成 Main。
 //           树上莫队：dfs 生成括号序 seg（每个点进/出各一次），
@@ -17,7 +15,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 树上莫队入门题，java版
 // 一共有n个节点，每个节点给定颜色值，给定n-1条边，所有节点连成一棵树
 // 一共有m条查询，格式 u v : 打印点u到点v的简单路径上，有几种不同的颜色
 // 1 <= n <= 4 * 10^4
@@ -26,7 +23,6 @@ using namespace std;
 // 测试链接 : https://www.luogu.com.cn/problem/SP10707
 // 测试链接 : https://www.spoj.com/problems/COT2/
 
-// 保留原 Java 类名
 struct Code07_MoOnTree1 {
 
     static const int MAXN = 40001;

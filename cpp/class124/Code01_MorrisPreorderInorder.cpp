@@ -5,12 +5,10 @@
 //   完成先序、中序、后序三种遍历。
 // 题目链接：https://leetcode.cn/problems/binary-tree-preorder-traversal/
 //           https://leetcode.cn/problems/binary-tree-inorder-traversal/
-// 原文件  ：src/class124/Code01_MorrisPreorderInorder.java
 // 编译    ：g++ -std=c++17 -O2 -Wall -c Code01_MorrisPreorderInorder.cpp
 //           （LeetCode 模式，无 main，用 -c 只做编译检查）
 //
 // 提交 LeetCode 时把 struct Code01_MorrisPreorderInorder 改名为 Solution。
-// 原 java 里 TreeNode 是本类的内部类，这里同样做成嵌套结构体，
 // 这样 tests.cpp 同时 include 本集多个 cpp 时不会出现 TreeNode 重定义。
 // ============================================================
 #include <bits/stdc++.h>

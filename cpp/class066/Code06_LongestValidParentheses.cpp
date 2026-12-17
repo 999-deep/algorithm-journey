@@ -3,7 +3,6 @@
 // 题目：最长有效括号（LeetCode 32）
 //   给只含 '(' 和 ')' 的字符串，求最长有效（格式正确且连续）括号子串的长度。
 // 题目链接：https://leetcode.cn/problems/longest-valid-parentheses/
-// 原文件  ：src/class066/Code06_LongestValidParentheses.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code06_LongestValidParentheses.cpp -o Code06
 // 说明    ：LeetCode 模式，提交时把 struct 名改成 Solution。
 // ============================================================
@@ -15,7 +14,6 @@ using namespace std;
 // 找出最长有效（格式正确且连续）括号子串的长度。
 // 测试链接 : https://leetcode.cn/problems/longest-valid-parentheses/
 
-// 保留原 Java 类名（提交 LeetCode 时改名 Solution）
 struct Code06_LongestValidParentheses {
 
     // 时间复杂度O(n)，n是str字符串的长度

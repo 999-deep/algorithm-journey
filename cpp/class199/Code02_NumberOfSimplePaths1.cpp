@@ -5,7 +5,6 @@
 //   统计简单路径条数：点不重复、边数 >= 1，(a,b,c) 与 (c,b,a) 算同一条。
 //   t 组数据，3 <= n <= 2*10^5
 // 题目链接：https://codeforces.com/problemset/problem/1454/E
-// 原文件  ：src/class199/Code02_NumberOfSimplePaths1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_NumberOfSimplePaths1.cpp -o Code02
 // 说明    ：ACM 模式，提交时把结构体名改成 Main。
 //           dfs 与 dpOnTree 递归深度最坏 O(n)，按课程要求保留原写法。
@@ -13,7 +12,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code02_NumberOfSimplePaths1 {
 
     static const int MAXN = 200001;

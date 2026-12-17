@@ -1,11 +1,9 @@
 // ============================================================
 // 第 178 集 莫队专题3-莫队二次离线 · Code04_Gosick2
 // 题目：区间倍数二元组（洛谷 P5398，作者提供的 C++ 版本）
-//   原 java 文件里是一整段被注释掉的 C++ 代码，这里还原成可编译的 .cpp。
 //   逻辑与 Code04_Gosick1 完全一样，输入输出用 cin / cout。
 //   1 <= n、m、arr[i] <= 5*10^5
 // 题目链接：https://www.luogu.com.cn/problem/P5398
-// 原文件  ：src/class178/Code04_Gosick2.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_Gosick2.cpp -o Code04_Gosick2
 //           因子表 nextf/fac 各 5*10^6，约 40MB 静态区
 // 说明    ：ACM 模式，提交时把类名改成 Main。

@@ -4,7 +4,6 @@
 //   给定一组非负整数 nums，重新排列每个数的顺序（每个数不可拆分），
 //   使之组成一个最大的整数。
 // 题目链接：https://leetcode.cn/problems/largest-number/
-// 原文件  ：src/class089/Code01_LargestNumber.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_LargestNumber.cpp -o Code01
 // ============================================================
 // 【说明】
@@ -20,7 +19,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code01_LargestNumber {
 
     // strs中全是非空字符串，要把所有字符串拼接起来，形成字典序最小的结果
@@ -52,7 +50,6 @@ struct Code01_LargestNumber {
         }
     }
 
-    // 原 Java 的静态 swap，这里显式用 类名::swap 调用，
     // 避免和 std::swap 的名字查找纠缠。
     static void swap(vector<string>& strs, int i, int j) {
         string tmp = strs[i];
@@ -103,7 +100,6 @@ struct Code01_LargestNumber {
             strs[i] = to_string(nums[i]);
         }
         sort(strs.begin(), strs.end(), [](const string& a, const string& b) {
-            // Java: (a, b) -> (b + a).compareTo(a + b)
             // 返回负数表示 a 排在 b 前面，等价于 a + b > b + a
             return a + b > b + a;
         });
@@ -125,7 +121,6 @@ struct Code01_LargestNumber {
 };
 
 #ifndef NO_MAIN
-// 原 Java 的 main，为了验证的对数器
 int main() {
     int n = 8;  // 数组中最多几个字符串
     int m = 5;  // 字符串长度最大多长

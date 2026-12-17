@@ -6,7 +6,6 @@
 //   输入的 l、r 是加密的：l = (lastAns + l) % A，r = (lastAns + r) % A，
 //   算完若 l > r 就交换。1 <= n <= 1.5e5，1 <= m <= 2e5，0 <= 年龄 < A。
 // 题目链接：https://www.luogu.com.cn/problem/P3241
-// 原文件  ：src/class185/Code05_OpenStore1.java（java 版）
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_OpenStore1.cpp -o Code05_OpenStore1
 // 说明    ：ACM 模式，提交时把类名改成 Main。
 //           两层数组共 4M 个 int/long long，静态内存约 96MB，别开小。
@@ -93,7 +92,6 @@ struct Code05_OpenStore1 {
         head[u] = cntg;
     }
 
-    // 重链剖分收集信息递归版，java 会爆栈，C++ 不会
     static void dfs1(int u, int f, int dis) {
         fa[u] = f;
         dep[u] = dep[f] + 1;
@@ -211,7 +209,6 @@ struct Code05_OpenStore1 {
         return dist[x] + dist[y] - (dist[getLca(x, y)] << 1);
     }
 
-    // 找重心需要计算子树大小的递归版，java 会爆栈，C++ 不会
     static void getSize1(int u, int fa) {
         siz[u] = 1;
         for (int e = head[u]; e > 0; e = nxt[e]) {
@@ -272,7 +269,6 @@ struct Code05_OpenStore1 {
         return u;
     }
 
-    // 递归版，java 会爆栈，C++ 可以通过
     // 来到了一片连通区，当前重心是 rt，上级重心是 centfa[rt]
     // 生成两个列表，距离到当前重心的列表，距离到上级重心的列表
     static void getList1(int u, int fa, int sum, int rt) {
@@ -352,7 +348,6 @@ struct Code05_OpenStore1 {
     }
 
     // 每个对象两个属性 (age, sum)，所有对象根据年龄排序
-    // java 自带的排序慢，作者手撸了双指针快排；C++ 这里仍按原码手写快排
     static void sortList(int arr[], long long sum[], int l, int r) {
         if (l >= r) {
             return;

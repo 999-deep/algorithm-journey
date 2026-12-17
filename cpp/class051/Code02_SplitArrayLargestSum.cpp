@@ -3,14 +3,12 @@
 // 题目：分割数组的最大值（画匠问题）
 //   把非负整数数组切成 m 个非空连续子数组，使各自和的最大值最小。
 // 题目链接：https://leetcode.cn/problems/split-array-largest-sum/
-// 原文件  ：src/class051/Code02_SplitArrayLargestSum.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_SplitArrayLargestSum.cpp -o Code02
 // 说明    ：LeetCode 模式，提交时把结构体名改成 Solution。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code02_SplitArrayLargestSum {
 
     // 时间复杂度O(n * log(sum))，额外空间复杂度O(1)

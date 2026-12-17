@@ -6,7 +6,6 @@
 //   无解输出 ***。
 //   1 <= m <= 1000
 // 题目链接：https://www.luogu.com.cn/problem/P1127
-// 原文件  ：src/class188/Code04_WordChain1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_WordChain1.cpp -o Code04_1
 // 说明    ：ACM 模式，提交时把结构体名改成 Main。
 // ============================================================
@@ -55,7 +54,6 @@ struct Code04_WordChain1 {
     }
 
     static void connect() {
-        // 原 java 的 Comparator<Integer>：先比首字符，再比单词本身
         sort(eidArr + 1, eidArr + m + 1, [](int i, int j) {
             if (a[i] != a[j]) {
                 return a[i] < a[j];

@@ -5,14 +5,11 @@
 //   求所有合法子序列的最大中位数（上中位数）。
 //   [1,2,3,4] 的上中位数是 2，[1,2,3,4,5] 的上中位数是 3。
 // 题目链接：无（来自真实大厂笔试，对数器验证；在线测试见 Code05_MaximizeMedian2）
-// 原文件  ：src/class128/Code05_MaximizeMedian1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_MaximizeMedian1.cpp -o Code05_MaximizeMedian1
-// 说明    ：二分答案 + 线性 dp 的 check；main 是原 java 的随机对数器。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code05_MaximizeMedian1 {
 
     // 正式方法
@@ -50,7 +47,6 @@ struct Code05_MaximizeMedian1 {
 
     // 任意相邻的两数至少选一个来生成子序列
     // 返回合法子序列的最大累加和
-    // 原 java 里这个方法就叫 dp；C++ 中它和同名的 dp 表参数/局部变量重名，
     // 变量会把函数名遮住导致无法调用，所以改名 dp_sum，逻辑一字未动。
     static int dp_sum(vector<int>& arr, vector<vector<int>>& dp, int n) {
         dp[n][0] = dp[n][1] = 0;
@@ -101,7 +97,6 @@ struct Code05_MaximizeMedian1 {
         return ans;
     }
 
-    // 为了测试：原 java main
     static void main_test() {
         int n = 20;
         int v = 1000;

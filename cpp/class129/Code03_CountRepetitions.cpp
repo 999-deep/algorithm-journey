@@ -4,14 +4,12 @@
 //   如果字符串 x 删除一些字符可以得到 y，则说 y 可以从 x 中获得。
 //   s1 拼接 a 次记为 x，s2 拼接 b 次记为 y；y 再拼接 m 次后仍能从 x 中获得，求最大的 m。
 // 题目链接：https://leetcode.cn/problems/count-the-repetitions/
-// 原文件  ：src/class129/Code03_CountRepetitions.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_CountRepetitions.cpp -o Code03
 // 提交 LeetCode 时把结构体名改成 Solution（方法名 getMaxRepetitions 不变）
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code03_CountRepetitions {
 
 	// 该题的题解中有很多打败比例优异，但是时间复杂度不是最优的方法
@@ -82,7 +80,6 @@ struct Code03_CountRepetitions {
 };
 
 #ifndef NO_MAIN
-// 原 Java 是 LeetCode 模式，没有 main；这里给一个手工读入的测试入口
 int main() {
 	string s1, s2;
 	int a, b;

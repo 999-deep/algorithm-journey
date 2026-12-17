@@ -1,6 +1,5 @@
 ﻿// ============================================================
 // 第 152 集【扩展】有序表专题5-FHQ Treap  ·  Code05_PersistentFHQTreap1
-// 可持久化平衡树，FHQ-Treap实现，不用词频压缩，java版（洛谷 P3835）
 // 认为一开始是0版本的树，为空树，实现如下操作，操作一共发生n次
 // v 1 x : 基于v版本的树，增加一个x，生成新版本的树
 // v 2 x : 基于v版本的树，删除一个x，生成新版本的树
@@ -13,11 +12,9 @@
 // 1 <= n <= 5 * 10^5
 // -10^9 <= x <= +10^9
 // 测试链接 : https://www.luogu.com.cn/problem/P3835
-// 原文件  ：src/class152/Code05_PersistentFHQTreap1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_PersistentFHQTreap1.cpp -o c05a
 //           （节点上限 500001*50，数组偏大，建议加 -Wl,--stack,268435456）
 // 输入    ：第一行 n，之后 n 行 v op x（无强制在线，x 直接读）
-// 移植说明：java 的 InputStream/OutputStream 换 FILE*；FastWriter 的三个 java
 //           构造（Writer、文件路径）在 C++ 里合并成一个 FILE* 构造。
 // ============================================================
 #include <cstdio>
@@ -28,7 +25,6 @@
 
 using namespace std;
 
-// 保留原 Java 类名，类写成 struct，字段全 public
 //
 // 数组上限沿用原版 500001 / 500001*50；对拍时可用 CLASS152_MAXN / CLASS152_MAXM
 // 在 include 之前覆盖，避免四个可持久化版本的大静态数组加起来超过 PE 的 2GB
@@ -232,7 +228,6 @@ struct Code05_PersistentFHQTreap1 {
 		}
 
 		int readByte() {
-			// java 版这里抛 InputMismatchException，C++ 里直接返回 -1
 			if (lenbuf == -1) {
 				return -1;
 			}

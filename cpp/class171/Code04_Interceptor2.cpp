@@ -1,6 +1,4 @@
-﻿// 拦截导弹 —— C++ 版（把 Java 文件里被注释掉的 C++ 放开后整理）
-// Java 源：zuo-src/algorithm-journey-main/src/class171/Code04_Interceptor2.java
-// 题目：n 个导弹按时间到达，h、v 都不能比上一次大，求最大拦截数 + 每枚导弹被选中的概率
+﻿// 题目：n 个导弹按时间到达，h、v 都不能比上一次大，求最大拦截数 + 每枚导弹被选中的概率
 // 测试链接：https://www.luogu.com.cn/problem/P2487
 // 与 Code04_Interceptor1.cpp 逻辑完全一样：两趟 CDQ，第一趟正序求「以 i 结尾」，
 // 第二趟整表翻转求「以 i 开头」，最后 cnt1*cnt2/总方案数。

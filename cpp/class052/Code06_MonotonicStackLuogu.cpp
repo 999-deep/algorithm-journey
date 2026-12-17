@@ -3,17 +3,14 @@
 // 题目：单调栈模版（洛谷 P5788）
 //   给定长度为 n 的数组，输出每个位置右边第一个严格大于它的位置（1 基），没有则 0。
 // 题目链接：https://www.luogu.com.cn/problem/P5788
-// 原文件  ：src/class052/Code06_MonotonicStackLuogu.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code06_MonotonicStackLuogu.cpp -o Code06
 // 提交洛谷时把结构体名改成 Main（或直接用下面的 main）。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code06_MonotonicStackLuogu {
 
-    // 对应原 java 的 InputStream in = new BufferedInputStream(System.in)
     // 用 fread 缓冲实现同样的效果，且不会比 getchar 慢
     static const int BUFSZ = 1 << 16;
     inline static char buf[BUFSZ];

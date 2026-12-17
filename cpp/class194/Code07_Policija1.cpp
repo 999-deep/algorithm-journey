@@ -7,11 +7,9 @@
 //   连通输出 yes，断连输出 no。
 //   1 <= n <= 1e5，1 <= m <= 5e5，1 <= q <= 3e5
 // 题目链接：https://www.luogu.com.cn/problem/P4334
-// 原文件  ：src/class194/Code07_Policija1.java（java 版，含迭代写法）
 // 编译    ：g++ -std=c++17 -O2 -Wall Code07_Policija1.cpp -o Code07_Policija1
 // 说明    ：建圆方树 + 树链剖分。删边查询把边映射到它的方点，删点查询直接用圆点。
 //           判据统一成 mustPass(a,b,k)：k 是否在 a-b 的树上路径上。
-//           原题卡常，java 过不去，本文件 CJ 版只为对照。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
@@ -40,7 +38,6 @@ struct Code07_Policija1 {
     inline static int sta[MAXN];
     inline static int cnts;
 
-    // 边 -> 它所在的方点。java 用 HashMap<Long,Integer>，见 addCut/getCut
     inline static unordered_map<long long, int> cutMap;
 
     inline static int fa[MAXN << 1];

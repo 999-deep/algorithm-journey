@@ -6,7 +6,6 @@
 //   问多少轮之后鱼的数量固定。
 // 题目链接：https://www.nowcoder.com/practice/77199defc4b74b24b8ebf6244e1793de
 //          https://leetcode.cn/problems/steps-to-make-array-non-decreasing/
-// 原文件  ：src/class053/Code03_BigFishEatSmallFish.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_BigFishEatSmallFish.cpp -o Code03
 // 提交牛客/洛谷时把结构体名改成 Main；提交 LeetCode 时用文件里第二份
 // totalSteps 版本（把结构体名改成 Solution 即可）。
@@ -14,7 +13,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code03_BigFishEatSmallFish {
 
     static const int MAXN = 100001;
@@ -70,7 +68,6 @@ struct Code03_BigFishEatSmallFish {
 };
 
 #ifndef NO_MAIN
-// 原 Java main 的输入输出逻辑：反复读 n 和 n 个数，直到 EOF
 int main() {
     ios::sync_with_stdio(false);
     cin.tie(nullptr);

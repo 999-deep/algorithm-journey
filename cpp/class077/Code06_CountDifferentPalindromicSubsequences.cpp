@@ -3,7 +3,6 @@
 // 题目：统计不同回文子序列
 //   给定字符串 s，返回 s 中不同的非空回文子序列个数，答案对 1000000007 取模。
 // 题目链接：https://leetcode.cn/problems/count-different-palindromic-subsequences/
-// 原文件  ：src/class077/Code06_CountDifferentPalindromicSubsequences.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code06_CountDifferentPalindromicSubsequences.cpp -o Code06
 // 说明    ：LeetCode 模式，提交时把 struct 名改成 Solution。
 // ============================================================
@@ -15,13 +14,11 @@ using namespace std;
 // 由于答案可能很大，答案对 1000000007 取模
 // 测试链接 : https://leetcode.cn/problems/count-different-palindromic-subsequences/
 
-// 保留原 Java 类名
 struct Code06_CountDifferentPalindromicSubsequences {
 
     // 时间复杂度O(n^2)
     static int countPalindromicSubsequences(const string& str) {
         if (str.empty()) {
-            // 原 Java 会在 n == 0 时访问 dp[0][-1] 越界；题目保证串非空，这里补一行保护
             return 0;
         }
         int mod = 1000000007;
@@ -42,7 +39,6 @@ struct Code06_CountDifferentPalindromicSubsequences {
         }
         // dp[i][j] : i...j范围上有多少不同的回文子序列
         // 如果i>j，那么认为是无效范围dp[i][j] = 0
-        // 原 Java 用 long[][]，这里用 long long，取模逻辑完全一致
         vector<vector<long long>> dp(n, vector<long long>(n, 0));
         for (int i = 0; i < n; i++) {
             dp[i][i] = 1;

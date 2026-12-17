@@ -3,7 +3,6 @@
 // 题目：切棍子的最小成本（LeetCode 1547）
 //   长 n 的棍子，给出要切的 m 个位置，每切一刀花「当前这段的长度」，求切完全部切点的最小总成本。
 // 题目链接：https://leetcode.cn/problems/minimum-cost-to-cut-a-stick/
-// 原文件  ：src/class076/Code04_MinimumCostToCutAStick.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_MinimumCostToCutAStick.cpp -o Code04
 // 说明    ：LeetCode 模式，提交时把 struct 名改成 Solution。
 //           两版：记忆化搜索 -> 严格位置依赖
@@ -21,7 +20,6 @@ using namespace std;
 // 返回切棍子的最小总成本
 // 测试链接 : https://leetcode.cn/problems/minimum-cost-to-cut-a-stick/
 
-// 保留原 Java 类名（提交 LeetCode 时改名 Solution）
 struct Code04_MinimumCostToCutAStick {
 
     // 记忆化搜索
@@ -87,7 +85,6 @@ struct Code04_MinimumCostToCutAStick {
 };
 
 #ifndef NO_MAIN
-// 原 java 是 LeetCode 接口，没有 main；这里给一个本地自测用的读入
 // 输入：n m，随后 m 个切点位置
 int main() {
     int n, m;

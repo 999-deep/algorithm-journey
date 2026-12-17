@@ -5,7 +5,6 @@
 //   树上一条链的指标 = 链的节点数 × 链上点权的最小值，打印最大指标。
 //   1 <= n <= 5 * 10^4
 // 题目链接：https://hydro.ac/p/bzoj-P2870
-// 原文件  ：src/class187/Code01_LongestPathTree2.java
 //           （原文件里整段是注释掉的 C++ 代码，这里整理成可编译的 .cpp）
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_LongestPathTree2.cpp -o Code01_2
 // 说明    ：这就是作者的 C++ 版：和 Code01_LongestPathTree1 逻辑完全一样，

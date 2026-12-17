@@ -4,18 +4,14 @@
 //   数字 n 一定要分成 k 份（每份正整数），求最大乘积，结果对
 //   1000000007 取模；n、k 规模到 10^12。
 // 题目链接：来自真实大厂笔试，没有在线测试，对数器验证
-// 原文件  ：src/class090/Code02_MaximumProduct.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_MaximumProduct.cpp -o Code02
 // ============================================================
-// 【原版修正】Java 签名是 maxValue2(int n, int k)，但题面说 n、k 到 10^12，
-//   int 装不下（Java 的 int 上限约 2.1e9）。这里改成 long long，
 //   power 的指数也用 long long，否则 k 接近 10^12 时溢出。
 //   分块乘积：n = a*k + b，答案 = (a+1)^b * a^(k-b)，全部用快速幂取模。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code02_MaximumProduct {
 
     // 暴力递归
@@ -53,7 +49,6 @@ struct Code02_MaximumProduct {
 
     static long long power(long long x, long long n, int mod) {
         long long ans = 1;
-        // 【原版修正】Java 版 x 没有先取模也能过，是因为它的参数是 int（x*x 不溢出
         // long）；这里 n、k 放宽到 10^12 后 a 可达 10^12，不先取模 x*x 会溢出 long long。
         x %= mod;
         while (n > 0) {
@@ -99,7 +94,7 @@ int main() {
         hasInput = true;
         cout << Code02_MaximumProduct::maxValue2(n, k) << "\n";
     }
-    if (!hasInput) {   // 没有输入时还原原 Java main 的对数器
+    if (!hasInput) {
         Code02_MaximumProduct::selfTest();
     }
     return 0;

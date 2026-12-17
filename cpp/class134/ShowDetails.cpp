@@ -4,13 +4,11 @@
 //   四个 3~4 元一次异或方程组：有唯一解的、矛盾的、有多解的，
 //   用同一份高斯消元模版跑完打印矩阵，观察主元与自由元的依赖关系。
 // 题目链接：无（课堂演示）
-// 原文件  ：src/class134/ShowDetails.java
 // 编译    ：g++ -std=c++17 -O2 -Wall ShowDetails.cpp -o ShowDetails
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct ShowDetails {
 
 	static const int MAXN = 101;
@@ -42,7 +40,6 @@ struct ShowDetails {
 		}
 	}
 
-	// 原 Java 交换的是两个 int[] 行引用，这里交换整行内容，语义等价
 	static void swap(int a, int b) {
 		std::swap(mat[a], mat[b]);
 	}

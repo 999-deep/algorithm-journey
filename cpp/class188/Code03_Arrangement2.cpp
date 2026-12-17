@@ -1,11 +1,9 @@
 ﻿// ============================================================
 // 第 188 集（左程云《算法通关》第 188 讲）· Code03_Arrangement2
 // 题目：合法排列数对 · LeetCode 2097 Valid Arrangement of Pairs
-//   本文件对应原 java 里「C++ 版」的那份代码，逻辑与 Code03_Arrangement1
 //   完全一样，区别是数组按原 C++ 版做成 Solution 的普通成员，所以 main 里
 //   必须 new 到堆上（9 个 20 万大小的数组，直接放栈会爆）。
 // 题目链接：https://leetcode.cn/problems/valid-arrangement-of-pairs/
-// 原文件  ：src/class188/Code03_Arrangement2.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_Arrangement2.cpp -o Code03_2
 // 说明    ：方法题（LeetCode 的 Solution 类），main 跑题目样例。
 // ============================================================
@@ -39,7 +37,6 @@ public:
         head[u] = cntg;
     }
 
-    // 离散化后找 num 的排名（1 基），区间非负，>> 1 与 java 的 >>> 1 等价
     int kth(int num) {
         int l = 1, r = n, ans = 0;
         while (l <= r) {

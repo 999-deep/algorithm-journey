@@ -4,13 +4,11 @@
 //   求第 n 项卡特兰数，要求答案对 p 取模。
 //   1 <= n <= 10^6，1 <= p <= 10^9，p 可能不为质数。
 // 题目链接：https://www.luogu.com.cn/problem/P3200
-// 原文件  ：src/class147/Code05_FunnySequence.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_FunnySequence.cpp -o Code05
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code05_FunnySequence {
 
     static const int MAXN = 2000001;
@@ -39,7 +37,6 @@ struct Code05_FunnySequence {
                 prime[cnt++] = i;
             }
             for (int j = 0; j < cnt; j++) {
-                // java 这里 i * prime[j] 是 int，可能溢出；换成 long long 更稳
                 if ((long long) i * prime[j] > n) {
                     break;
                 }

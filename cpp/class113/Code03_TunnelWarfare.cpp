@@ -4,7 +4,6 @@
 //   n 个房子排成一排，初始相邻都连通；D x 摧毁 x，R 恢复最近摧毁的一座，
 //   Q x 问 x 能到达多少座房子（含自身）。
 // 题目链接：https://www.luogu.com.cn/problem/P1503
-// 原文件  ：src/class113/Code03_TunnelWarfare.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_TunnelWarfare.cpp -o Code03
 // ============================================================
 #include <bits/stdc++.h>

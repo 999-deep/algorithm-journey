@@ -7,14 +7,12 @@
 //   谁先拿走最后的石头就失败，返回最终谁会获胜
 //   先手获胜，打印John；后手获胜，打印Brother
 // 题目链接：https://www.luogu.com.cn/problem/P4279
-// 原文件  ：src/class095/Code04_AntiNimGame.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_AntiNimGame.cpp -o Code04
 // 提交时把结构体名改成 Main
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code04_AntiNimGame {
 
     static const int MAXN = 51;

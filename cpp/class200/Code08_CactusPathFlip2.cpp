@@ -2,11 +2,9 @@
 // 第 200 集【挺难】仙人掌图和相关题目  ·  Code08_CactusPathFlip2
 // 题目：仙人掌路径翻转 · UOJ #158
 // 与 Code08_CactusPathFlip1 同题同算法，这份是全局数组写法
-// （原 java 注释里给出的 C++ 参考实现）。
 // 三棵线段树：短路径侧(dfnType=1)、长路径侧(2)、必经点(3)。
 // 翻转时按 op 选树；查询时把「自己的 dfn」和「子树的 dfn 区间」加起来。
 // 题目链接：https://uoj.ac/problem/158
-// 原文件  ：src/class200/Code08_CactusPathFlip2.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code08_CactusPathFlip2.cpp -o Code08_2
 // 说明    ：ACM 模式，提交时把类名改成 Main。
 //           递归深度 O(n)，n = 5*10^4 的链会爆 C++ 默认栈。

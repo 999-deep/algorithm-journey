@@ -3,7 +3,6 @@
 // 题目：多边形三角剖分的最低得分（LeetCode 1039）
 //   凸 n 边形每个顶点有权值，剖成 n-2 个三角形，分数为各三角形三顶点乘积之和，求最低分。
 // 题目链接：https://leetcode.cn/problems/minimum-score-triangulation-of-polygon/
-// 原文件  ：src/class076/Code03_MinimumScoreTriangulationOfPolygon.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code03_MinimumScoreTriangulationOfPolygon.cpp -o Code03
 // 说明    ：LeetCode 模式，提交时把 struct 名改成 Solution。
 //           两版：记忆化搜索 -> 严格位置依赖
@@ -20,7 +19,6 @@ using namespace std;
 // 返回 多边形进行三角剖分后可以得到的最低分
 // 测试链接 : https://leetcode.cn/problems/minimum-score-triangulation-of-polygon/
 
-// 保留原 Java 类名（提交 LeetCode 时改名 Solution）
 struct Code03_MinimumScoreTriangulationOfPolygon {
 
     // 记忆化搜索
@@ -66,7 +64,6 @@ struct Code03_MinimumScoreTriangulationOfPolygon {
 };
 
 #ifndef NO_MAIN
-// 原 java 是 LeetCode 接口，没有 main；这里给一个本地自测用的读入
 // 输入：n，随后 n 个顶点的值
 int main() {
     int n;

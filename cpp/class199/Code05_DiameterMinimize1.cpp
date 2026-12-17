@@ -7,7 +7,6 @@
 //   1 <= n <= 2*10^5，1 <= 边权 <= 10^9
 // 题目链接：https://codeforces.com/problemset/problem/835/F
 // 题目链接：https://www.luogu.com.cn/problem/P1399
-// 原文件  ：src/class199/Code05_DiameterMinimize1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_DiameterMinimize1.cpp -o Code05
 // 说明    ：ACM 模式，提交时把结构体名改成 Main。
 //           找环 dfs 有递归版 dfs1 和手写栈版 dfs2 两份，compute() 调
@@ -17,7 +16,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code05_DiameterMinimize1 {
 
     static const int MAXN = 200001;

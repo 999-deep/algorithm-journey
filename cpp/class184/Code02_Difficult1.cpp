@@ -4,7 +4,6 @@
 //       范围内的路径最大权）
 //   1 <= n、m <= 2 * 10^5，颜色权值可能为负
 // 题目链接：https://www.luogu.com.cn/problem/P3714
-// 原文件  ：src/class184/Code02_Difficult1.java（java 版，dfs/getSize 递归改迭代）
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_Difficult1.cpp -o Code02_Difficult1
 // 说明    ：ACM 模式，提交时把结构体名改成 Main。
 // ============================================================
@@ -24,7 +23,6 @@ using namespace std;
 
 struct Code02_Difficult1 {
 
-    // java 里是 int edgeArr[MAXN][2]，两列分别是 连接的点、边的颜色
     struct Edge {
         int node, color;
     };
@@ -148,7 +146,6 @@ struct Code02_Difficult1 {
         return ans;
     }
 
-    // 得到子树大小递归版，java会爆栈，C++可以通过
     static void getSize1(int u, int fa) {
         siz[u] = 1;
         for (int e = head[u]; e > 0; e = nxt[e]) {
@@ -209,7 +206,6 @@ struct Code02_Difficult1 {
         return u;
     }
 
-    // 收集信息递归版，java会爆栈，C++可以通过
     static void dfs1(int u, int fa, int preColor, int edge, long long sum) {
         if (edge > limitr) {
             return;

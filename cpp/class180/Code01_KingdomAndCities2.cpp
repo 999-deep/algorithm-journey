@@ -4,8 +4,6 @@
 //   要让给定的一批重要点两两不连通，只能攻占非重要点（被攻占的点不可通行），求最少攻占几个；做不到输出 -1。
 //   1 <= n、q <= 10^5，所有查询给出的点总数 <= 10^5
 // 题目链接：https://www.luogu.com.cn/problem/CF613D
-// 原文件  ：src/class180/Code01_KingdomAndCities2.java（原 java 文件里是整段被注释掉的 C++ 代码）
-// 说明    ：这里把注释还原成可编译的 .cpp，与 Code01 的 java 翻译版逻辑一致。
 //           保留作者的 std::sort + cmp 写法，输入输出用 cin / cout。
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_KingdomAndCities2.cpp -o Code01_KingdomAndCities2（递归 dfs，大链需 -Wl,--stack,268435456）
 // 提交    ：ACM 模式，可直接提交。

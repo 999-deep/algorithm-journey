@@ -7,14 +7,12 @@
 //   3 k x：把 arr[k] 设置为 x
 // 题目链接：https://www.luogu.com.cn/problem/CF438D
 // 题目链接：https://codeforces.com/problemset/problem/438/D
-// 原文件  ：src/class111/Code04_QueryModUpdate.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code04_QueryModUpdate.cpp -o Code04
 // 说明    ：ACM 模式，提交时把类名改成 Main
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code04_QueryModUpdate {
 
 	static const int MAXN = 100001;

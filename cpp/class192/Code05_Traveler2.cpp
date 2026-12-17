@@ -4,8 +4,6 @@
 //   无向图，点有点权；q 次操作 (x, y) 表示把 x 到 y 的所有路径都走一遍，
 //   点权只算一次收益，问总收益。边双缩点 + 树上差分 + RMQ 求 LCA。
 // 题目链接：https://www.luogu.com.cn/problem/P7924
-// 原文件  ：src/class192/Code05_Traveler2.java
-//          （原 java 里这份 C++ 是整体注释掉的，这里整理成可直接编译的 cpp）
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_Traveler2.cpp -o Code05_2
 // 说明    ：这份是原作者的递归版 tarjan，n = 5*10^5 时会爆栈，
 //          本地验证大数据请加 -Wl,--stack=268435456；

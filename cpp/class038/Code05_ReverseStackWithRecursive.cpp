@@ -3,7 +3,6 @@
 // 题目：用递归函数逆序一个栈
 //   不准申请额外的容器，只用递归把栈从底到顶颠倒过来。
 // 题目链接：（课上例题，无外链）
-// 原文件  ：src/class038/Code05_ReverseStackWithRecursive.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_ReverseStackWithRecursive.cpp -o Code05
 // ============================================================
 // 用递归函数逆序栈
@@ -11,7 +10,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code05_ReverseStackWithRecursive {
 
     static void reverse(stack<int>& st) {
@@ -40,7 +38,6 @@ struct Code05_ReverseStackWithRecursive {
 
 #ifndef NO_MAIN
 int main() {
-    // 原 Java 的 main：压入 1..5，逆序后从栈顶依次弹出打印
     stack<int> st;
     st.push(1);
     st.push(2);

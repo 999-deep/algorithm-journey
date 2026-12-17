@@ -3,7 +3,6 @@
 // 题目：最大频率栈
 //   push(val) 压栈；pop() 弹出出现次数最多的元素，次数相同弹最靠近栈顶的。
 // 题目链接：https://leetcode.cn/problems/maximum-frequency-stack/
-// 原文件  ：src/class035/Code06_MaximumFrequencyStack.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code06_MaximumFrequencyStack.cpp -o Code06
 // 说明    ：提交 LeetCode 时把内层 FreqStack 提到顶层，类名保留 FreqStack（结构题按类名判题）。
 // ============================================================

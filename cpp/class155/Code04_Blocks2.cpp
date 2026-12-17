@@ -1,7 +1,6 @@
 ﻿// ============================================================
 // 第 155 集【挺难】左偏树和懒更新、可持久化左偏树、k短路问题 · Code04_Blocks2
 // 题目：Y的积木（洛谷 P2409）—— 与 Code04_Blocks1 同一算法的第二个版本
-// 原文件：src/class155/Code04_Blocks2.java（该 java 文件里原本只是一段注释掉的 C++）
 // 编译：g++ -std=c++17 -O2 -Wall Code04_Blocks2.cpp -o Code04
 // 提交时把结构体名改成 Main
 // 与版本1的差别只在写法：孩子数组沿用原稿的 ls / rs，排序用 sort(arr+start, arr+boundary)。
@@ -20,7 +19,6 @@ using namespace std;
 // 1 <= k <= 10^4
 // 1 <= 数字 <= 100
 // 测试链接 : https://www.luogu.com.cn/problem/P2409
-// 如下实现是C++的版本，C++版本和java版本逻辑完全一样
 // 提交如下代码，可以通过所有测试用例
 
 struct Code04_Blocks2 {

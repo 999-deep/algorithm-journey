@@ -5,14 +5,12 @@
 //   方块依次从无穷高处垂直掉落，碰到已有方块的顶边或 x 轴就停住；只是擦过左右侧边不会停
 //   返回 ans[i]：第 i 块掉落后整体的最大高度
 // 题目链接：https://leetcode.cn/problems/falling-squares
-// 原文件  ：src/class111/Code01_FallingSquares.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_FallingSquares.cpp -o Code01
 // 说明    ：LeetCode 模式，提交时把类名 Code01_FallingSquares 改成 Solution
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code01_FallingSquares {
 
 	static const int MAXN = 2001;
@@ -26,8 +24,6 @@ struct Code01_FallingSquares {
 	// 区间统一赋值的懒信息
 	inline static int change[MAXN << 2];
 
-	// 原 Java 里这个字段叫 update，和方法 update 重名。
-	// Java 允许字段与方法同名，C++ 同一个类里数据成员和成员函数不能重名，
 	// 所以这里把「有没有懒赋值」这个布尔数组改名成 updateFlag，语义完全不变。
 	inline static bool updateFlag[MAXN << 2];
 

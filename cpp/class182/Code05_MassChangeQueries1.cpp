@@ -1,13 +1,11 @@
 // ============================================================
 // 第 182 集 线段树的合并与分裂-下 · Code05_MassChangeQueries1
-// 题目：CF911G Mass Change Queries（值域分裂 + 按值建位置线段树，java 版对照）
 //   给定一个长度为 n 的数组 arr，接下来有 q 条操作，格式如下
 //   操作 l r x y : arr[l..r] 范围上，所有数字 x 改成数字 y
 //   所有操作做完之后，从左到右打印 arr 中的值
 //   1 <= n、q <= 2 * 10^5，1 <= arr[i]、x、y <= 100
 // 题目链接：https://www.luogu.com.cn/problem/CF911G
 //          https://codeforces.com/problemset/problem/911/G
-// 原文件  ：src/class182/Code05_MassChangeQueries1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_MassChangeQueries1.cpp -o Code05_MassChangeQueries1
 // 说明    ：ACM 模式；每个值 1~100 建一棵位置线段树，树上节点走 pool 回收。
 // ============================================================

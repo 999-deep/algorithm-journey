@@ -11,14 +11,9 @@
 // 1 <= n <= 10^6
 // 1 <= m <= 10^5
 // 测试链接 : https://www.luogu.com.cn/problem/P2713
-// 原文件  ：src/class154/Code01_LeftistTree3.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_LeftistTree3.cpp -o Code01_LeftistTree3
 // 提交洛谷时请把结构体名 Code01_LeftistTree3 改成 Main
-// 说明    ：init 角色由原 Java 的 prepare() 承担。
-//           原 Java 用 FastReader/FastWriter 做快读快写，C++ 里同样是这两个
-//           嵌套 struct，只是底层换成 fread/fwrite（Java 的 InputStream/OutputStream
 //           在 C++ 里没有对应抽象，用 FILE* 代替，方法名和方法语义保持一致）。
-//           原 Java 的 readString() 在读到文件尾（readByte 返回 -1）时没有判断，
 //           -1 被强转成 char 会变成 65535，循环永不结束——这是原版的一个坑，
 //           这里加上 cur == -1 的终止判断（修正原版 bug）。
 // ============================================================
@@ -99,7 +94,6 @@ struct Code01_LeftistTree3 {
                 cur = readByte();
             } while (cur == ' ' || cur == '\n' || cur == '\r' || cur == '\t');
             std::string builder;
-            // 修正原版 bug：原 Java 版没有 cur == -1 的判断，读到文件尾会死循环
             while (cur != -1 && cur != ' ' && cur != '\n' && cur != '\r' && cur != '\t') {
                 builder.push_back((char)cur);
                 cur = readByte();
@@ -276,7 +270,6 @@ struct Code01_LeftistTree3 {
         }
     };
 
-    // 原 Java main 的逻辑
     static void solve() {
         FastReader in;
         FastWriter out(stdout);

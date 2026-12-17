@@ -4,7 +4,6 @@
 //   有向边 a -> b 表示 a 在食物链中被 b 捕食；给定有向无环图（n 个点、m 条边），
 //   返回从最初级动物（入度 0）到最顶级捕食者（出度 0）的食物链条数，对 80112002 取模。
 // 题目链接：https://www.luogu.com.cn/problem/P4017
-// 原文件  ：src/class060/Code01_FoodLines.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_FoodLines.cpp -o Code01
 // 说明    ：ACM 模式（洛谷），提交时把结构体名改成 Main。
 // ============================================================
@@ -19,7 +18,6 @@ using namespace std;
 // 这是输入输出处理效率很高的写法
 // 提交以下所有代码，把主类名改成Main，可以直接通过
 
-// 保留原 Java 类名
 struct Code01_FoodLines {
 
     static const int MAXN = 5001;
@@ -50,7 +48,6 @@ struct Code01_FoodLines {
 
     static void build(int n) {
         cnt = 1;
-        // 对应 Java 的 Arrays.fill(arr, 0, n + 1, 0)
         fill(indegree, indegree + n + 1, 0);
         fill(lines, lines + n + 1, 0);
         fill(head, head + n + 1, 0);
@@ -96,11 +93,9 @@ struct Code01_FoodLines {
 
 #ifndef NO_MAIN
 int main() {
-    // 原 Java 用 BufferedReader + StreamTokenizer，这里用关同步的 cin 等价替代
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
     using Self = Code01_FoodLines;
-    // 原 Java: while (in.nextToken() != StreamTokenizer.TT_EOF)
     while (cin >> Self::n >> Self::m) {
         Self::build(Self::n);
         for (int i = 0, u, v; i < Self::m; i++) {

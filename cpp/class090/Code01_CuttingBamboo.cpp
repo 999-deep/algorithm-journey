@@ -4,7 +4,6 @@
 //   把长为 n 的竹子砍成若干正整数段，求各段长度乘积的最大值，
 //   答案对 1000000007 取模；n 最大到 1000，结果远大于 64 位整数。
 // 题目链接：https://leetcode.cn/problems/jian-sheng-zi-ii-lcof/
-// 原文件  ：src/class090/Code01_CuttingBamboo.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_CuttingBamboo.cpp -o Code01
 // ============================================================
 // 【提交格式】LeetCode 提交时把类名 Code01_CuttingBamboo 改成 Solution。
@@ -12,7 +11,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code01_CuttingBamboo {
 
     // 快速幂，求余数

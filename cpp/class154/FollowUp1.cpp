@@ -11,11 +11,8 @@
 // 操作 3 x y z : 集合x中元素y的权值修改为z，题目保证修改操作值只可能变小
 // 测试链接 : https://www.luogu.com.cn/problem/P11266
 // 注意打注释位置的代码即可
-// 原文件  ：src/class154/FollowUp1.java
 // 编译    ：g++ -std=c++17 -O2 -Wall FollowUp1.cpp -o FollowUp1
 // 提交洛谷时请把结构体名 FollowUp1 改成 Main
-// 说明    ：init 角色由原 Java 的 prepare() 承担。
-//           原 Java 的 FastReader 是 BufferedReader 手写版，C++ 里保留同名
 //           nextInt()，底层换 fread。
 // ============================================================
 #include <cstdio>
@@ -143,7 +140,6 @@ struct FollowUp1 {
         }
     };
 
-    // 原 Java main 的逻辑
     static void solve() {
         FastReader in;
         n = in.nextInt();

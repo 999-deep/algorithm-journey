@@ -1,11 +1,9 @@
 ﻿// ============================================================
 // 第 177 集 莫队专题2-回滚莫队、树上莫队 · Code05_MoDelUndo2
 // 题目：只删回滚莫队入门题（区间 mex，作者提供的 C++ 版本）
-//   原 java 文件里是一整段被注释掉的 C++ 代码，这里还原成可编译的 .cpp。
 //   逻辑与 Code05_MoDelUndo1 完全一样，输入输出用 cin / cout。
 //   0 <= n、m、arr[i] <= 2 * 10^5
 // 题目链接：https://www.luogu.com.cn/problem/P4137
-// 原文件  ：src/class177/Code05_MoDelUndo2.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_MoDelUndo2.cpp -o Code05_MoDelUndo2
 // 说明    ：ACM 模式，提交时把类名改成 Main。
 // ============================================================

@@ -3,7 +3,6 @@
 // 题目：二叉树的最近公共祖先（LeetCode 236）
 //   给定二叉树和树中两个不同节点 o1、o2，返回它们的最近公共祖先。
 // 题目链接：https://leetcode.cn/problems/lowest-common-ancestor-of-a-binary-tree/
-// 原文件  ：src/class124/Code05_MorrisLCS.java
 // 编译    ：g++ -std=c++17 -O2 -Wall -c Code05_MorrisLCS.cpp
 //           （LeetCode 模式，无 main，用 -c 只做编译检查）
 //

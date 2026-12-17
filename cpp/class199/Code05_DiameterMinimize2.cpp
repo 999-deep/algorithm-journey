@@ -1,12 +1,10 @@
 ﻿// ============================================================
 // 第 199 集【必备】基环树 · Code05_DiameterMinimize2
 // 题目：树直径最小化 · 王国道路（CF835F）/ 快餐店（洛谷 P1399）
-//   原文件是作者给的 C++ 版（整段注释），逻辑与 java 版完全一致，
 //   这里原样放开、补齐头文件。这一版找环只用递归 dfs，
 //   手写栈版（dfs2）见 Code05_DiameterMinimize1.cpp。
 // 题目链接：https://codeforces.com/problemset/problem/835/F
 // 题目链接：https://www.luogu.com.cn/problem/P1399
-// 原文件  ：src/class199/Code05_DiameterMinimize2.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_DiameterMinimize2.cpp -o Code05b
 // 说明    ：ACM 模式；递归深度最坏 O(n)，n=2e5 的链要加 -Wl,--stack。
 // ============================================================

@@ -4,7 +4,6 @@
 //   设计 get(key) / put(key,value) 都为 O(1) 的缓存，容量满时淘汰最久未使用的 key。
 //   命中返回 value，未命中返回 -1。
 // 题目链接：https://leetcode.cn/problems/lru-cache/
-// 原文件  ：src/class035/Code02_LRU.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_LRU.cpp -o Code02
 // 说明    ：提交 LeetCode 时把内层 LRUCache 提到顶层，类名保留 LRUCache（结构题按类名判题）。
 // ============================================================
@@ -12,7 +11,6 @@
 using namespace std;
 
 // 实现LRU结构
-// 保留原 Java 类名（Java 里 LRUCache / DoubleNode / DoubleList 都是 Code02_LRU 的内部类）
 struct Code02_LRU {
 
     struct DoubleNode {
@@ -79,7 +77,6 @@ struct Code02_LRU {
             return ans;
         }
 
-        // C++ 需要手动回收节点（Java 交给 GC）
         ~DoubleList() {
             DoubleNode *p = head;
             while (p != nullptr) {

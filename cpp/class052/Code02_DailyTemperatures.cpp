@@ -3,14 +3,12 @@
 // 题目：每日温度
 //   给定每天的温度，返回每天「下一个更高温度出现在几天后」，等不到就是 0。
 // 题目链接：https://leetcode.cn/problems/daily-temperatures/
-// 原文件  ：src/class052/Code02_DailyTemperatures.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_DailyTemperatures.cpp -o Code02
 // 提交 LeetCode 时把结构体名改成 Solution。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code02_DailyTemperatures {
 
     static const int MAXN = 100001;
@@ -35,7 +33,6 @@ struct Code02_DailyTemperatures {
 };
 
 #ifndef NO_MAIN
-// 本地自测：n、n 个温度 -> n 个答案（原 java 无 main，这是 LeetCode 函数题的演示入口）
 int main() {
     int n;
     if (scanf("%d", &n) != 1) return 0;

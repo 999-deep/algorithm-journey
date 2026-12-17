@@ -4,7 +4,6 @@
 //   给定 n 种贴纸（每张可切出任意字母，且每种无限张）和目标串 target，
 //   求拼出 target 需要的最少贴纸数，拼不出来返回 -1。
 // 题目链接：https://leetcode.cn/problems/stickers-to-spell-word/
-// 原文件  ：src/class062/Code02_StickersToSpellWord.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_StickersToSpellWord.cpp -o Code02
 // 说明    ：LeetCode 模式，提交时把 struct 名改成 Solution。
 // ============================================================
@@ -20,7 +19,6 @@ using namespace std;
 // 并且 target 被选择为两个随机单词的连接。
 // 测试链接 : https://leetcode.cn/problems/stickers-to-spell-word/
 
-// 保留原 Java 类名（提交 LeetCode 时改名 Solution）
 struct Code02_StickersToSpellWord {
 
     // 原版是 String queue[MAXN]（MAXN = 401）的定长数组：
@@ -90,7 +88,6 @@ struct Code02_StickersToSpellWord {
     }
 
     static string sort(string str) {
-        // Java 是 Arrays.sort(char[])；这里直接排 string 的字符
         std::sort(str.begin(), str.end());
         return str;
     }

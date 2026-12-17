@@ -2,7 +2,6 @@
 // 第 138 集【扩展】01分数规划  ·  Other2
 // 题目：牛群的才艺展示（Talent Show）——固定 60 次二分版本
 // 题目链接：https://www.luogu.com.cn/problem/P4377
-// 原文件  ：src/class138/Other2.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Other2.cpp -o Other2
 // ============================================================
 // 题目2，牛群的才艺展示，另一种二分的写法
@@ -14,7 +13,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Other2 {
 
     static const int MAXN = 251;

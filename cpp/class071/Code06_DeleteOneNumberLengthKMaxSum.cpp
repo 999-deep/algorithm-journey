@@ -4,14 +4,12 @@
 //   给定一个数组 nums，求必须删除一个数字后的新数组中，
 //   长度为 k 的子数组最大累加和（删除哪个数字随意）。
 // 题目链接：对数器验证（无外链）
-// 原文件  ：src/class071/Code06_DeleteOneNumberLengthKMaxSum.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code06_DeleteOneNumberLengthKMaxSum.cpp -o Code06
 // 说明    ：maxSum2 用单调队列维持窗口内最小值（讲解 054 的内容）。
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code06_DeleteOneNumberLengthKMaxSum {
 
     // 暴力方法

@@ -4,7 +4,6 @@
 //   n 个点、m 条边的无向图，可能有重边、自环、多个连通区。
 //   先输出边双连通分量总数，再逐个输出点数 + 点编号。
 // 题目链接：https://www.luogu.com.cn/problem/P8436
-// 原文件  ：src/class191/Code05_EBCC2.java（原文件内容就是注释着的 C++）
 // 编译    ：g++ -std=c++17 -O2 -Wall Code05_EBCC2.cpp -o Code05_2
 // 说明    ：ACM 模式，提交时把结构体名改成 Main。
 //           纯递归版，n = 5 * 10^5 的链上会爆栈，过大边界用 Code05_EBCC1.cpp。

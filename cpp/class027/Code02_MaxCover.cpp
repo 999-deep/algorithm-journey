@@ -9,18 +9,15 @@
 // 请同学们务必参考如下代码中关于输入、输出的处理
 // 这是输入输出处理效率很高的写法
 // 提交以下的code，提交时请把类名改成"Main"，可以直接通过
-// 原文件  ：src/class027/Code02_MaxCover.java
 // 编译    ：g++ -std=c++17 -O2 -Wall Code02_MaxCover.cpp -o Code02
 // ============================================================
 #include <bits/stdc++.h>
 using namespace std;
 
-// 保留原 Java 类名
 struct Code02_MaxCover {
 
     static const int MAXN = 10001;
 
-    // Java 的 int[MAXN][2]；C++ 用 array<int,2> 才能对「整行」排序，
     // 同时保持 line[i][0] / line[i][1] 的写法不变。
     inline static array<int, 2> line[MAXN];
 
@@ -135,7 +132,6 @@ struct Code02_MaxCover {
 int main() {
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
-    // 多组数据读到 EOF，和原 Java 的 while (in.nextToken() != TT_EOF) 一致
     while (cin >> Code02_MaxCover::n) {
         for (int i = 0; i < Code02_MaxCover::n; i++) {
             cin >> Code02_MaxCover::line[i][0];

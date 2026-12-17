@@ -4,7 +4,6 @@
 //       求最少颜色数，输出 最少颜色数 - 1）
 //   1 <= n、k <= 2 * 10^5
 // 题目链接：https://www.luogu.com.cn/problem/P7215
-// 原文件  ：src/class184/Code01_Capital1.java（java 版，dfs/getSize 递归改迭代）
 // 编译    ：g++ -std=c++17 -O2 -Wall Code01_Capital1.cpp -o Code01_Capital1
 // 说明    ：ACM 模式，提交时把结构体名改成 Main。
 // ============================================================
@@ -87,7 +86,6 @@ struct Code01_Capital1 {
         headc[color] = cntc;
     }
 
-    // 得到子树大小递归版，java会爆栈，C++可以通过
     static void getSize1(int u, int fa) {
         siz[u] = 1;
         for (int e = headg[u]; e > 0; e = nextg[e]) {
@@ -148,7 +146,6 @@ struct Code01_Capital1 {
         return u;
     }
 
-    // 收集信息递归版，java会爆栈，C++可以通过
     static void dfs1(int u, int fa, int rt) {
         father[u] = fa;
         nodeRoot[u] = rt;
