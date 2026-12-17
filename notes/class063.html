@@ -39,8 +39,10 @@ a{color:var(--acc)}
 <p><strong>状态与不变量</strong>：</p>
 <ul><li><code>dict</code> 是「还没被任何一侧访问过的词」；一旦入 <code>nextLevel</code> 就从 <code>dict</code> 里删掉，保证每个词只被访问一次。</li><li><code>smallLevel</code> / <code>bigLevel</code> 是两侧的<strong>当前层</strong>；不变量：<code>smallLevel.size() &lt;= bigLevel.size()</code>。</li><li><code>len</code> 是「两端各算在内」的累计词数，从 <code>2</code> 起（<code>begin</code> + <code>end</code>），扩张一层 <code>len++</code>。</li></ul>
 <p><strong>关键一步</strong>：命中判定必须<strong>先查 bigLevel，再查 dict</strong>：</p>
-<pre><code>word[j] = change;
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；return 结束函数并返回结果
+word[j] = change;  // 把 change 的结果赋给 word[j]
 if (bigLevel.count(word)) return len;      // 和对面这一层撞上了，接上了
+// 如果 dict.count(word) 成立，执行大括号里的语句
 if (dict.count(word)) { dict.erase(word); nextLevel.insert(word); }</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ul><li><strong>顺序不能换</strong>。先 <code>dict.erase</code> 再查 <code>bigLevel</code>，那个「两侧都可达」的交点词就被吃进 <code>nextLevel</code> 了，<code>bigLevel.count</code> 永远查不到——答案直接变 0。</li><li><code>change != old</code> 要跳过自己；否则会把原词塞进 dict 查询，虽然被 <code>dict.count</code> 挡住，但等于白跑。</li><li><code>word[j] = old</code> 必须在 <code>for change</code> 循环<strong>外</strong>回退，写在里面会让后续换位从被改过的字符出发。</li><li>换侧逻辑别抄错：</li></ul>
@@ -60,9 +62,10 @@ if (dict.count(word)) { dict.erase(word); nextLevel.insert(word); }</code></pre>
 <p><strong>关键观察</strong>：<code>2^40</code> 展开不了，<code>2^20 ≈ 10^6</code> 可以——这就是「全量不行、半量行」。把数组切成前后两半，各自枚举出所有「不超过 <code>w</code> 的子集和」，得到两个<strong>升序</strong>数组 <code>lsum / rsum</code>，再数有多少对 <code>(i, j)</code> 满足 <code>lsum[i] + rsum[j] &lt;= w</code>。</p>
 <p><strong>状态与不变量</strong>：递归 <code>f(i, e, s, w, ans, j)</code>——<code>[i, e)</code> 范围内决策、当前和 <code>s</code>、写到 <code>ans</code> 的第 <code>j</code> 位，返回填到哪。两条剪枝/终止：<code>s &gt; w</code> 直接返回（后面只会更大），<code>i == e</code> 才写一个解。</p>
 <p><strong>关键一步</strong>：整合用<strong>一增一减的双指针</strong>，不做二分：</p>
-<pre><code>for (int i = lsize - 1, j = 0; i &gt;= 0; i--) {        // lsum 从大到小
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；++ 加 1，-- 减 1
+for (int i = lsize - 1, j = 0; i &gt;= 0; i--) {        // lsum 从大到小
     while (j &lt; rsize &amp;&amp; lsum[i] + rsum[j] &lt;= w) j++;  // 阈值随 lsum[i] 变小而放宽
-    ans += j;
+    ans += j;  // ans 加上 j
 }</code></pre>
 <p><code>i</code> 减小 → <code>lsum[i]</code> 变小 → 还能配得上的 <code>rsum</code> 只会更多，所以 <code>j</code> 单调不减，总代价 <code>O(lsize + rsize)</code>。</p>
 <p><strong>边界与易错</strong>：</p>
@@ -74,14 +77,18 @@ if (dict.count(word)) { dict.erase(word); nextLevel.insert(word); }</code></pre>
 <p><strong>题目</strong>：<code>nums</code>（<code>1 ≤ n ≤ 40</code>，<code>|nums[i]| ≤ 10^7</code>）选子序列（可含负数），求 <code>|sum - goal|</code> 的最小值，<code>|goal| ≤ 10^9</code>。原题链接 <a href="https://leetcode.cn/problems/closest-subsequence-sum/">LC 1755</a>。</p>
 <p><strong>关键观察</strong>：又是 <code>n ≤ 40</code>，又是折半。但这次不是计数，而是<strong>找最接近</strong>——把两半各自的所有子集和排好序，枚举左半的和 <code>x</code>，在右半里找最接近 <code>goal - x</code> 的那个值。右半有序，所以用「随 <code>x</code> 增大而单向下移」的双指针，避免每个 <code>x</code> 都二分。</p>
 <p><strong>关键一步（含两个剪枝）</strong>：</p>
-<pre><code>// 剪枝：全取正数已是最大值、全取负数已是最小值，超出 goal 直接就是答案
-if (max &lt; goal) return (int)llabs(max - goal);
-if (min &gt; goal) return (int)llabs(min - goal);
+<pre><code>// 【语法提示】long long 是 64 位整数（约 ±9×10^18），防溢出；for 按「初值；条件；更新」重复执行；
+//   if / else 根据条件走不同分支；++ 加 1，-- 减 1
+// 剪枝：全取正数已是最大值、全取负数已是最小值，超出 goal 直接就是答案
+if (max &lt; goal) return (int)llabs(max - goal);  // 如果 max &lt; goal 成立，返回 (int)llabs(max - goal)
+if (min &gt; goal) return (int)llabs(min - goal);  // 如果 min &gt; goal 成立，返回 (int)llabs(min - goal)
 
 // 整合：i 递增，j 只减
-for (int i = 0, j = rsize - 1; i &lt; lsize; i++) {
+for (int i = 0, j = rsize - 1; i &lt; lsize; i++) {  // for 循环：i &lt; lsize 时执行，每轮 i++
+    // 当 j &gt; 0 &amp;&amp; llabs((long long)goal - lsum[i] - rsum[j - 1] 成立时循环
     while (j &gt; 0 &amp;&amp; llabs((long long)goal - lsum[i] - rsum[j - 1])
                   &lt;= llabs((long long)goal - lsum[i] - rsum[j])) j--;
+    // 更新 ans：取 ans 和右边式子中较小的值
     ans = min(ans, (int)llabs((long long)goal - lsum[i] - rsum[j]));
 }</code></pre>
 <p><code>collect</code> 里把<strong>相同数字合并</strong>：<code>nums</code> 排序后，一段连续的相同值只需枚举「选 0 个、1 个、…、k 个」，相同的数字选几个和都是同一个值，压缩掉的分支不影响结果集。</p>
@@ -95,11 +102,16 @@ for (int i = 0, j = rsize - 1; i &lt; lsize; i++) {
 <p><strong>关键观察</strong>：课上没讲，作者注释写得很直白——「其实就是题目3加上了选取数字个数的限制」。总和固定为 <code>sum</code>，选出的那一组和为 <code>x</code>，差就是 <code>|sum - 2x|</code>，所以要找最接近 <code>sum/2</code> 的 <code>x</code>，<strong>且这一组必须恰好 <code>m/2</code> 个数</strong>。</p>
 <p><strong>为什么要在 Code03 的基础上加一层分桶</strong>：Code03 只按「和」整合；这里每个和还带着「选了几个数」的标签。于是把两半的枚举结果按<strong>个数</strong>分桶：<code>lsum[k][...]</code> 存「前半选 <code>k</code> 个」的所有和，<code>rsum[c][...]</code> 同理。配对时只要 <code>k + c = m/2</code>，即 <code>c = n - k</code>（<code>n = m/2</code>）。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>for (int k = 0; k &lt;= n; k++) {
+<pre><code>// 【语法提示】long long 是 64 位整数（约 ±9×10^18），防溢出；for 按「初值；条件；更新」重复执行；
+//   ++ 加 1，-- 减 1；min / max 取较小 / 较大的值
+for (int k = 0; k &lt;= n; k++) {  // for 循环：k &lt;= n 时执行，每轮 k++
     int need = n - k;                                  // 后半必须选 need 个
+    // for 循环：i &lt; lsiz[k] 时执行，每轮 i++
     for (int i = 0, j = rsiz[need] - 1; i &lt; lsiz[k]; i++) {
+        // 当 j &gt; 0 &amp;&amp; llabs((long long)sum - 2LL * (lsum[k][i] + rsum[need][j-1]) 成立时循环
         while (j &gt; 0 &amp;&amp; llabs((long long)sum - 2LL * (lsum[k][i] + rsum[need][j-1]))
                       &lt;= llabs((long long)sum - 2LL * (lsum[k][i] + rsum[need][j]))) j--;
+        // 更新 ans：取 ans 和右边式子中较小的值
         ans = min(ans, llabs((long long)sum - 2LL * (lsum[k][i] + rsum[need][j])));
     }
 }</code></pre>

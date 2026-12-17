@@ -45,7 +45,8 @@ a{color:var(--acc)}
 <blockquote><p>课件：「这是使用树状数组最常见的方式，笔试、比赛中都大量出现」。信息组织方式课上重点图解，落地只有两条 <code>while</code>。</p></blockquote>
 <p><strong>关键观察</strong>：单点加 <code>a[i] += v</code> 时，所有「管辖区间包含 <code>i</code>」的节点都要加 <code>v</code>，这些节点下标正好是 <code>i, i + lowbit(i), i + lowbit(i) + lowbit(…), …</code>，一路跳到超过 <code>n</code>。求前缀和 <code>sum(1..i)</code> 时，把 <code>i</code> 管辖的那一段整个端走，剩下的是 <code>i - lowbit(i)</code> 的前缀。两个动作方向相反，写法却只差一个加减号。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>lowbit(i) = i &amp; -i
+<pre><code>// 【语法提示】while 在条件成立时反复执行
+lowbit(i) = i &amp; -i
 add(i, v):  while (i &lt;= n) { tree[i] += v; i += lowbit(i); }
 sum(i):     while (i &gt; 0)  { ans += tree[i]; i -= lowbit(i); }
 range(l,r) = sum(r) - sum(l-1)</code></pre>
@@ -77,7 +78,8 @@ range(l,r) = sum(r) - sum(l-1)</code></pre>
 info2: add(l, (l - 1)*v), add(r + 1, -(r*v))     // (i-1)d 的变化
 S(x)  = x * sum(info1, x) - sum(info2, x)</code></pre>
 <p>原代码那一行就是 <code>S(r) - S(l-1)</code> 展开：</p>
-<pre><code>return sum(info1, r) * r - sum(info2, r)
+<pre><code>// 【语法提示】return 结束函数并返回结果
+return sum(info1, r) * r - sum(info2, r)  // 返回 sum(info1, r) * r - sum(info2, r)
      - sum(info1, l - 1) * (l - 1) + sum(info2, l - 1);</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ul><li><code>r + 1</code> 处的 <code>info2</code> 增量是 <code>-(r * v)</code>：<code>(i-1)</code> 里 <code>i = r+1</code>，所以是 <code>r</code>，写成 <code>-(r+1)*v</code> 就全错。这是本集最容易抄错的一个符号。</li><li><strong>答案必须 64 位</strong>。原 java 是 <code>long[]</code>，C++ 用 <code>long long</code>；<code>n = 10^5</code>、值 <code>10^9</code> 级别时区间和到 <code>10^14</code>，<code>int</code> 当场爆。<code>(l-1)*v</code> 也要在 <code>long long</code> 上算，不然中途就溢出了。</li><li>建树用 <code>add(i, i, cur)</code>（把 <code>[i,i]</code> 当区间加），比自己算差分省事，也和原版一致。</li><li><code>MAXN = 100001</code>，对应题面 <code>n, m ≤ 10^5</code>。</li></ul>
@@ -89,12 +91,15 @@ S(x)  = x * sum(info1, x) - sum(info2, x)</code></pre>
 <blockquote><p>课件：「一维数组上构建树状数组只在一个维度展开，这里在两个维度上展开即可」。证明复杂，记住即可，好记、代码也简单。</p></blockquote>
 <p><strong>关键观察</strong>：二维前缀和本身是可差分的（容斥），把一维的「管辖区间」直积成矩形 <code>(i-lowbit(i), i] × (j-lowbit(j), j]</code>，一维的两条性质逐维成立，二维就成立。落地就是两重 <code>lowbit</code> 循环，两个维度互不干扰。</p>
 <p><strong>关键一步</strong>：题目坐标 0-based，树状数组必须 1-based，所以所有坐标都 <code>+1</code>。更新在树状数组里只能「加」，于是先算差值。查询用二维容斥：</p>
-<pre><code>add(x, y, v):  for (i = x; i &lt;= n; i += lowbit(i))
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行
+add(x, y, v):  for (i = x; i &lt;= n; i += lowbit(i))
                  for (j = y; j &lt;= m; j += lowbit(j)) tree[i][j] += v;
 sum(x, y):     同上两重，方向全反过来，从 (1,1) 累加
 
+// 调用 update(x, y, v):  add(x+1, y+1, v - nums[x+1][y+1])
 update(x, y, v):  add(x+1, y+1, v - nums[x+1][y+1]);
                   nums[x+1][y+1] = v;                 // 忘了这行，第二次更新就用过期老值
+// 调用 sumRegion(a,b,c,d) = sum(c+1, d+1) - sum(a, d+1) - sum(c+1, b) + sum(a, b)
 sumRegion(a,b,c,d) = sum(c+1, d+1) - sum(a, d+1) - sum(c+1, b) + sum(a, b);</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ul><li><code>+1</code> 一共出现在三处：<code>update</code> 里的 <code>add</code> 与 <code>nums</code> 访问、<code>sumRegion</code> 的四个角。漏一处就对不上，而且错得很隐蔽（小矩阵能过）。</li><li>原 java 的 <code>NumMatrix</code> 是内部类，能直接读外部类的 <code>n</code>、<code>m</code>、<code>tree</code>、<code>nums</code>；C++ 嵌套类没有外部实例，所以把 <code>n, m, tree, nums</code> 全搬进 <code>NumMatrix</code> 自己持有。这是本集唯一的「结构性」移植改动，方法名和语义不变。</li><li>原版矩阵与答案都是 <code>int</code>，本题数据保证在 <code>int</code> 内，照抄。</li><li>力扣 308 是会员题，本地没法提交；按原版方法签名写 main 手测（<code>1 x y v</code> 改、<code>2 a b c d</code> 查）。</li></ul>

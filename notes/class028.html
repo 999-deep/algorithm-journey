@@ -46,7 +46,9 @@ a{color:var(--acc)}
 <table><thead><tr><th>变量</th><th>含义</th></tr></thead><tbody><tr><td><code>arr[0..n-1]</code></td><td>待排数组；每轮结束后「按低 <code>k</code> 位有序」这个性质成立</td></tr><tr><td><code>help[0..n-1]</code></td><td>本轮按当前位分配的落点缓冲</td></tr><tr><td><code>cnts[0..BASE-1]</code></td><td>当前位的计数，被原地改写成前缀和，回填时当「组尾指针」用</td></tr><tr><td><code>offset</code></td><td>当前位权：<code>1, BASE, BASE², …</code>，取位 = <code>(x / offset) % BASE</code></td></tr><tr><td><code>bits</code></td><td>还要做几轮 = 最大值在 <code>BASE</code> 进制下的位数</td></tr></tbody></table>
 <p>循环不变量：每轮<strong>开始</strong>时，<code>arr</code> 已按低 <code>k-1</code> 位稳定有序；结束后按低 <code>k</code> 位稳定有序。做完 <code>bits</code> 轮，<code>k</code> 超过最大位数，等价于按整个数值有序。</p>
 <p><strong>关键一步</strong>（就两行，分工不同）：</p>
-<pre><code>for (int i = 1; i &lt; BASE; i++) cnts[i] = cnts[i] + cnts[i - 1];   // ① 次数 → 右端点
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；% 是取余；整数 / 整数是整除，小数部分丢掉；
+//   ++ 加 1，-- 减 1
+for (int i = 1; i &lt; BASE; i++) cnts[i] = cnts[i] + cnts[i - 1];   // ① 次数 → 右端点
 for (int i = n - 1; i &gt;= 0; i--) help[--cnts[(arr[i] / offset) % BASE]] = arr[i];  // ②</code></pre>
 <p>① 把「这一位等于 <code>d</code> 的有几个」变成「这一位 ≤ <code>d</code> 的共有几个」，于是 <code>cnts[d]</code> 就是第 <code>d</code> 组的区间右端点（开区间）。② 里 <code>--cnts[d]</code> 每用一次就把组尾左移一格，一组正好填满自己的区间；<strong>从右往左扫</strong>，同一个数码的数里，原数组靠后的先落位、靠前的后落位，落完仍是原来的相对次序——稳定性就是这么来的，不需要额外判断。</p>
 <p><strong>为什么这个「稳定」很脆</strong>：把 ② 的循环方向改成从左往右，同一组内的相对次序会整体翻过来。用 <code>13 23 12</code> 试：第 1 轮个位后变成 <code>12 23 13</code>（看着还「按个位有序」，其实 23/13 已互换），第 2 轮十位后得到 <code>13 12 23</code>——错的。本次用临时探针实跑验证过（见文末记录）。</p>
@@ -73,9 +75,10 @@ arr[i] += min;                 // ③ 还原</code></pre>
 <p><strong>关键观察</strong>：同一套内核换成接口题——参数是 <code>vector&lt;int&gt;&amp;</code>，长度自己取，排完返回。这里唯一的新东西是<strong>开头那道 <code>size() &gt; 1</code> 的闸门</strong>：Java 里空数组取 <code>arr[0]</code> 会抛异常，C++ 里是越界读（未定义行为），所以必须先挡掉。</p>
 <p><strong>数据范围</strong>（已核对 LeetCode 题面）：<code>1 ≤ n ≤ 5×10⁴</code>，<code>-5×10⁴ ≤ nums[i] ≤ 5×10⁴</code>。跨度最多 <code>10⁵</code>，<code>bits(10⁵) = 6</code>，只做 6 轮——这就是值域窄的好处：<strong>基数排序的成本跟值域大小走，不跟 <code>n</code> 走</strong>。题面还要求「不许用内置函数、时间 <code>O(n log n)</code>」，基数排序的 <code>O(n)</code> 满足。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>if ((int) arr.size() &gt; 1) {   // 空数组/单元素直接返回
+<pre><code>// 【语法提示】if / else 根据条件走不同分支
+if ((int) arr.size() &gt; 1) {   // 空数组/单元素直接返回
     ...
-    radixSort(arr, n, bits(max));
+    radixSort(arr, n, bits(max));  // 调用 radixSort(arr, n, bits(max))
 }</code></pre>
 <p><code>n</code> 从 <code>arr.size()</code> 来，<code>MAXN = 50001</code> 的 <code>help</code> 比上限多 1；<code>help</code> 和 <code>cnts</code> 都是 <code>inline static</code>，多组测试复用同一块内存没问题——每轮都会把用到的前 <code>n</code> 个位置完整重写。</p>
 <p><strong>边界与易错</strong>：</p>

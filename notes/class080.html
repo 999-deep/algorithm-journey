@@ -38,9 +38,11 @@ a{color:var(--acc)}
 <p><strong>关键观察</strong>：局面里真正会变的只有两样——哪些数还能取、离 m 还差多少。可「还差多少」不用记：<code>rest = m - 已取数字之和</code>，而已取数字就是「全集里被翻成 0 的那些位」，由 <code>status</code> 唯一确定。所以 dp 只需要 <code>status</code> 一维。</p>
 <p>位含义按原作者注释：第 i 位 <strong>1 = 数字 i 还能选</strong>，第 0 位弃用（没有数字 0），所以数组开 <code>1 &lt;&lt; (n + 1)</code>，初始 <code>status = (1 &lt;&lt; (n + 1)) - 1</code>。</p>
 <p><strong>关键一步</strong>：轮到「我」时，枚举所有还能选的 i，只要有一手让对手进入必败局面，我就必赢——博弈题的标准一步。</p>
-<pre><code>if ((status &amp; (1 &lt;&lt; i)) != 0 &amp;&amp; !f(n, status ^ (1 &lt;&lt; i), rest - i, dp)) {
-    ans = true;
-    break;
+<pre><code>// 【语法提示】if / else 根据条件走不同分支
+// 如果 (status &amp; (1 &lt;&lt; i)) != 0 &amp;&amp; !f(n, status ^ (1 &lt;&lt; i), rest - i, dp) 成立，进入这个分支
+if ((status &amp; (1 &lt;&lt; i)) != 0 &amp;&amp; !f(n, status ^ (1 &lt;&lt; i), rest - i, dp)) {
+    ans = true;  // 把 true 的结果赋给 ans
+    break;  // 跳出这个循环
 }</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ul><li><strong>和棋必须单独判，这是正确性补丁不是优化</strong>。递归只有「赢/输」两种返回值，取完全部数字仍达不到 m 时它会把「没人赢」判成先手赢。所以入口处先写 <code>if (n * (n + 1) / 2 &lt; m) return false;</code>——1~n 全加起来都不够，永远没有赢家。<code>tests.cpp</code> 里最初用零和递归做裁判，就在 8 个点上全对不上，正好反证了这一行不能省。</li><li><code>m == 0</code> 必须放在最前面，题目规定先手直接算赢。</li><li>全集是 <code>(1 &lt;&lt; (n + 1)) - 1</code> 而不是 <code>(1 &lt;&lt; n) - 1</code>，写错会漏掉数字 n。</li><li><code>rest &lt;= 0</code> 返回 <code>false</code> 的语义是「轮到我时对手上一手已经达标了」，不是和棋。</li><li><code>dp</code> 用 <code>0</code> 表示没算过、<code>1/-1</code> 表示真/假，别用 <code>bool</code> 数组——分不清「没算」和「算过是假」。</li></ul>
@@ -54,11 +56,13 @@ a{color:var(--acc)}
 <pre><code>已完成边数 = used / limit      cur = used % limit      rest = 4 - used / limit</code></pre>
 <p>三个量全是 status 的函数，dp 只留 <code>status</code> 一维就够。</p>
 <p><strong>关键一步</strong>：放得下就放，放满一条边就把 <code>cur</code> 归零、<code>rest</code> 减一。</p>
-<pre><code>if ((status &amp; (1 &lt;&lt; i)) != 0 &amp;&amp; cur + nums[i] &lt;= limit) {
+<pre><code>// 【语法提示】if / else 根据条件走不同分支
+// 如果 (status &amp; (1 &lt;&lt; i)) != 0 &amp;&amp; cur + nums[i] &lt;= limit 成立，进入这个分支
+if ((status &amp; (1 &lt;&lt; i)) != 0 &amp;&amp; cur + nums[i] &lt;= limit) {
     ans = (cur + nums[i] == limit)
         ? f(nums, limit, status ^ (1 &lt;&lt; i), 0, rest - 1, dp)
         : f(nums, limit, status ^ (1 &lt;&lt; i), cur + nums[i], rest, dp);
-    if (ans) break;
+    if (ans) break;  // 如果 ans 成立，跳出循环
 }</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ul><li>终止条件写 <code>return status == 0</code> 而不是 <code>return true</code>：边拼完了火柴也必须一根不剩，这个检查是语义的一部分。</li><li><code>== limit</code> 与 <code>&lt; limit</code> 两个分支别写混——一个要 <code>rest - 1</code> 且 <code>cur</code> 归零，一个 <code>rest</code> 不变，混了就永远开不了新边。</li><li>比 <code>limit</code> 还长的火柴不用特判，<code>cur + nums[i] &lt;= limit</code> 自然把它挡掉。</li><li>别把 <code>cur</code> 塞进 dp 下标，那就是 <code>2^n × limit</code> 个状态，白扔一维。</li><li><code>n = 0</code> 时 <code>1 &lt;&lt; 0 = 1</code>、总和 0、<code>0 % 4 == 0</code>，会进递归并返回 <code>status == 0</code>；LeetCode 保证 n ≥ 1，不用管。</li></ul>
@@ -70,7 +74,9 @@ a{color:var(--acc)}
 <p><strong>关键观察</strong>：状压版 <code>canPartitionKSubsets1</code> 就是题目二的递归，把「4 条边」换成「k 个集合」、<code>limit = sum / k</code>，其余一字不改：<code>cur = used % limit</code>、<code>rest = k - used / limit</code>，dp 仍只需 status 一维。原作者称它是「最正式的解」。</p>
 <p>第二版 <code>canPartitionKSubsets2</code> 换了视角：不记「哪些数没用」，而是开一个长度 k 的 <code>group</code> 数组存每个集合当前的和，把数字一个一个填进去。此时状态是 k 个数的向量，规模 <code>limit^k</code>，<strong>压不进一个整数</strong>，所以原作者明说这一版无法改 dp，只能靠剪枝。</p>
 <p><strong>关键一步</strong>：先升序排序、从 <code>n-1</code> 往小填（大数先放，放不下立刻否决，剪得最狠），回溯还原后跳过等价集合。</p>
-<pre><code>group[i] -= num;
+<pre><code>// 【语法提示】while 在条件成立时反复执行；++ 加 1，-- 减 1
+group[i] -= num;  // group[i] 减去 num
+// 当 i + 1 &lt; (int)group.size() &amp;&amp; group[i] == group[i + 1] 成立时循环
 while (i + 1 &lt; (int)group.size() &amp;&amp; group[i] == group[i + 1]) {
     i++;   // 和 i 号集合当前和相同的集合，放进去是同一个局面，不再试
 }</code></pre>
@@ -84,8 +90,11 @@ while (i + 1 &lt; (int)group.size() &amp;&amp; group[i] == group[i + 1]) {
 <p><strong>题目</strong>：n 个村庄（1 ≤ n ≤ 20）的有向带权完全图，边权 1~1000，A→B 与 B→A 通常不同。从 1 号村出发，每村恰走一次再回 1 号村，求最短总路程。</p>
 <p><strong>关键观察</strong>：走到一半时，决定未来的只有「哪些村已经走过」和「现在站在哪个村」，走过的顺序不影响后续代价。于是 <code>f(s, i)</code>：s 是已访问集合（1 = 走过），i 是当前村。</p>
 <p><strong>关键一步</strong>：在没走过的村里挑下一站取最小，走完了就直接补上回起点的边。</p>
-<pre><code>if (s == (1 &lt;&lt; n) - 1) return graph[i][0];
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；return 结束函数并返回结果；
+//   min / max 取较小 / 较大的值
+if (s == (1 &lt;&lt; n) - 1) return graph[i][0];  // 如果 s == (1 &lt;&lt; n 成立，执行 - 1) return graph[i][0]
 ...
+// 如果 (s &amp; (1 &lt;&lt; j 成立，执行 ) == 0) ans = min(ans, graph[i][j] + f(s | (1 &lt;&lt; j), j))
 if ((s &amp; (1 &lt;&lt; j)) == 0) ans = min(ans, graph[i][j] + f(s | (1 &lt;&lt; j), j));</code></pre>
 <p>入口是 <code>f(1, 0)</code>——起点必须在初始状态里就标记为已访问，否则会「回到起点再出发」。</p>
 <p><strong>为什么按这两版演进</strong>：起点 0 一定在 s 里，而且永远是第一个被放进去的，它占着一位纯属浪费。<code>Code04_TSP2</code> 把它摘出去，只对剩下 n-1 个村编码，状态数从 <code>2^n·n</code> 降到 <code>2^(n-1)·(n-1)</code>，<strong>正好省一半空间</strong>。摘掉后要用三张表补回来：</p>

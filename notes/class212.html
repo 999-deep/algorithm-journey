@@ -38,27 +38,29 @@ a{color:var(--acc)}
 <p><strong>题意</strong>：<code>n</code> 个区域、<code>m</code> 条双向道路（可重边，每条路单独算），要从 1 走到 <code>n</code> 共 <code>k</code> 次，每次走完瞬移回 1。<code>k</code> 条路线里<strong>每条道路最多走一次</strong>，区域可以重复经过。方案指标 = 走过的道路中最长的那条的长度，求最小指标。<code>n ≤ 200</code>、<code>m ≤ 40000</code>、<code>k ≤ 200</code>，长度 <code>≤ 10^6</code>，保证有解。</p>
 <p><strong>关键观察</strong>：答案一定是某条道路的长度（指标就取自这 <code>m</code> 个数之一），所以可以二分 <code>x</code>，把问题变成判定「只允许走长度 <code>≤ x</code> 的道路，能不能凑出 <code>k</code> 条<strong>边不相交</strong>的 1→n 路径」。而「边不相交」正是<strong>边容量为 1</strong> 的最大流，「<code>k</code> 条路径」就是流量 <code>k</code>。判定是单调的：<code>x</code> 变大只会加边，流量只增不减。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>static bool check(int x) {
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   整数 / 整数是整除，小数部分丢掉；++ 加 1，-- 减 1
+static bool check(int x) {  // 定义函数 check
     fill(head + 1, head + n + 1, 0);   // 每次重建：图只随 x 变化，重建比改边简单
-    cntg = 1;
-    for (int i = 1; i &lt;= m; i++) {
-        if (len[i] &lt;= x) {
+    cntg = 1;  // 把 1 的结果赋给 cntg
+    for (int i = 1; i &lt;= m; i++) {  // for 循环：i &lt;= m 时执行，每轮 i++
+        if (len[i] &lt;= x) {  // 如果 len[i] &lt;= x 成立，进入这个分支
             addEdge(a[i], b[i], 1); addEdge(b[i], a[i], 0);   // 一条路在一个方向上一次
             addEdge(b[i], a[i], 1); addEdge(a[i], b[i], 0);   // 反方向各自也是一条容量 1 的边
         }
     }
-    return maxflow(1, n) &gt;= k;
+    return maxflow(1, n) &gt;= k;  // 返回 maxflow(1, n) &gt;= k
 }
-static int compute() {
-    int l = 0, r = 0;
+static int compute() {  // 定义函数 compute
+    int l = 0, r = 0;  // 定义 l，初值 = 0, r = 0
     for (int i = 1; i &lt;= m; i++) r = max(r, len[i]);
-    int ans = 0;
-    while (l &lt;= r) {
-        int mid = l + (r - l) / 2;
-        if (check(mid)) { ans = mid; r = mid - 1; }
-        else l = mid + 1;
+    int ans = 0;  // 定义 ans，初值 = 0
+    while (l &lt;= r) {  // 当 l &lt;= r 成立时循环
+        int mid = l + (r - l) / 2;  // 定义 mid，初值 = l + (r - l) / 2
+        if (check(mid)) { ans = mid; r = mid - 1; }  // 如果 check(mid) 成立，执行大括号里的语句
+        else l = mid + 1;  // 否则走这个分支
     }
-    return ans;
+    return ans;  // 返回 ans
 }</code></pre>
 <p>一条无向路拆成<strong>两条各自容量 1 的有向弧</strong>（而不是一条容量 2 的边），这看着像允许「同一路被双向各用一次」，其实不影响答案：如果两条 s-t 路径一条走 <code>u→v</code>、另一条走 <code>v→u</code>，把两条路径在 <code>u</code>、<code>v</code> 处的后半段交换，就得到两条都不重复这条路的路径，条数不变。这是本题唯一需要想一下的地方。</p>
 <p><strong>边界与易错</strong>：</p>
@@ -75,27 +77,31 @@ $ printf '3 3 1\n1 2 5\n2 3 7\n1 3 20\n' | ./Code01_SecretMilkingMachine1
 <p><strong>题意</strong>：<code>k</code> 个机甲、<code>m</code> 个激光武器。第 <code>j</code> 个机甲装甲 <code>a[j]</code>（要打掉它需要这么多伤害），第 <code>i</code> 个武器每秒造成 <code>b[i]</code> 点伤害，并给出 <code>m×k</code> 的 01 矩阵表示「武器 <code>i</code> 能不能打机甲 <code>j</code>」。所有武器同时开火、伤害可以分摊到多个机甲上。求最少几秒能摧毁全部机甲（输出 4 位小数）。</p>
 <p><strong>关键观察</strong>：时间越长越宽松 → 单调 → 二分答案 <code>x</code>。在 <code>x</code> 秒内，武器 <code>i</code> 的总伤害是 <code>x * b[i]</code>，而打掉机甲 <code>j</code> 需要吸收 <code>a[j]</code> 点伤害；「一个武器打多个机甲」「一个机甲挨多个武器的打」正是流量的分配。于是：源 → 武器（容量 <code>x * b[i]</code>）、武器 → 可打的机甲（容量 <code>a[j]</code>）、机甲 → 汇（容量 <code>a[j]</code>），判据是<strong>最大流 == 全部装甲之和</strong>（所有机甲都吃满伤害）。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>static bool check(double x, double sum) {   // sum = Σ a[j]
-    fill(head + 1, head + n + 1, 0);
-    cntg = 1;
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   整数 / 整数是整除，小数部分丢掉；++ 加 1，-- 减 1
+static bool check(double x, double sum) {   // sum = Σ a[j]
+    fill(head + 1, head + n + 1, 0);  // 调用 fill 统一填值
+    cntg = 1;  // 把 1 的结果赋给 cntg
     for (int i = 1; i &lt;= m; i++) {                 // 武器 i，节点 i + k
         addEdge(s, i + k, x * b[i]);               // x 秒内的总伤害
-        addEdge(i + k, s, 0);
+        addEdge(i + k, s, 0);  // 调用 addEdge(i + k, s, 0)
         for (int j = 1; j &lt;= k; j++)               // 机甲 j，节点 j
+            // 如果 mat[i][j] == 1 成立，执行大括号里的语句
             if (mat[i][j] == 1) { addEdge(i + k, j, a[j]); addEdge(j, i + k, 0); }
     }
     for (int j = 1; j &lt;= k; j++) { addEdge(j, t, a[j]); addEdge(t, j, 0); }
-    return maxflow(s, t) &gt;= sum;
+    return maxflow(s, t) &gt;= sum;  // 返回 maxflow(s, t) &gt;= sum
 }
-static double compute() {
-    double sum = 0;
+static double compute() {  // 定义函数 compute
+    double sum = 0;  // 定义 sum，初值 = 0
     for (int j = 1; j &lt;= k; j++) sum += a[j];
     double l = 0, r = sum;                        // 每秒至少 1 点伤害，sum 秒必然够
-    for (int i = 1; i &lt;= 60; i++) {
-        double mid = (l + r) / 2;
+    for (int i = 1; i &lt;= 60; i++) {  // for 循环：i &lt;= 60 时执行，每轮 i++
+        double mid = (l + r) / 2;  // 定义 mid，初值 = (l + r) / 2
+        // 如果 check(mid, sum 成立，执行 ) r = mid; else l = mid
         if (check(mid, sum)) r = mid; else l = mid;
     }
-    return l;
+    return l;  // 返回 l
 }</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ul><li>容量是 <code>double</code>，<code>limit</code>、<code>dfs</code> 的返回值、<code>maxflow</code> 的累加全都要 <code>double</code>；只有比较用 <code>&gt;= sum</code>，别写 <code>== sum</code>（浮点误差会让满流判不出来）。</li><li>二分固定 60 次就够：区间长度 <code>≤ 4×10^4</code>，<code>2^-60</code> 的收缩远小于 4 位小数需要的精度。</li><li>上界取 <code>Σ a[j]</code> 依赖「每个武器每秒伤害 <code>b[i] ≥ 1</code>」，题面保证有解，此时 <code>x = Σa</code> 一定可行。</li><li><code>check</code> 每次都要清 <code>head</code> 并复位 <code>cntg</code>；<code>n = k + m + 2</code> 要在 <code>main</code> 里先设好（<code>check</code> 里的 <code>fill</code> 用到它）。</li><li>中间边（武器 → 机甲）容量给 <code>a[j]</code> 而不是 <code>INF</code>：单个武器对单个机甲最多只需要造成「打烂它」的量，给 <code>a[j]</code> 既够又避免大数相乘的精度损失。</li><li>输入顺序是「<code>k m</code> → 机甲装甲 <code>k</code> 个 → 武器伤害 <code>m</code> 个 → <code>m</code> 行 <code>k</code> 列矩阵」，别把前两行对调（题面里机甲在前、武器在后）。</li></ul>
@@ -113,21 +119,23 @@ $ printf '3 2\n10 20 30\n7 9\n1 1\n1 1\n1 1\n' | ./Code02_StarWars1
 <p><strong>题意</strong>：<code>b</code> 个箱子，第 <code>i</code> 个箱子初始 <code>coin[i]</code> 枚金币。<code>k</code> 个客户按编号 1..k 依次到来，每人给出 <code>siz</code> 个箱子编号和需求 <code>need</code>：他能在这些箱子里取款，金币够就取走 <code>need</code> 枚，不够就取走全部剩余；<strong>离开前可以在这些箱子之间任意分配剩余金币</strong>。求所有客户取走的总数最大是多少。</p>
 <p><strong>关键观察</strong>：三条性质合起来就是一张图。①「在自己这几个箱子之间任意分配」意味着这个客户的箱子集合是一个<strong>整体</strong>，可以只用一个客户节点代表；②金币在<strong>时间</strong>上传递：一个箱子第一次被某客户访问时，箱子里的初始金币只能从这个客户进入网络；以后再被访问，金币只可能来自「上一个经手这个箱子的客户」——于是客户之间有一条有向的继承边；③客户能取走的不超过 <code>need</code>，所以客户到汇的边容量是 <code>need</code>。最大流 = 最多能取走多少。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>for (int i = 1; i &lt;= k; i++) {
-    int siz = in.nextInt();
-    for (int j = 1; j &lt;= siz; j++) {
-        int box = in.nextInt();
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   ++ 加 1，-- 减 1；cin 读入，cout 输出
+for (int i = 1; i &lt;= k; i++) {  // for 循环：i &lt;= k 时执行，每轮 i++
+    int siz = in.nextInt();  // 定义 siz，初值 = in.nextInt()
+    for (int j = 1; j &lt;= siz; j++) {  // for 循环：j &lt;= siz 时执行，每轮 j++
+        int box = in.nextInt();  // 定义 box，初值 = in.nextInt()
         if (lastCustomer[box] == 0) {           // 这个箱子第一次曝光 → 初始金币进来
             addEdge(s, i, coin[box]); addEdge(i, s, 0);
         } else {                                 // 已经被访问过 → 剩余金币沿时间链继承
             addEdge(lastCustomer[box], i, INF); addEdge(i, lastCustomer[box], 0);
         }
-        lastCustomer[box] = i;
+        lastCustomer[box] = i;  // 把 i 的结果赋给 lastCustomer[box]
     }
-    int need = in.nextInt();
+    int need = in.nextInt();  // 定义 need，初值 = in.nextInt()
     addEdge(i, t, need); addEdge(t, i, 0);       // 这个客户最多取走 need
 }
-cout &lt;&lt; maxflow(s, t) &lt;&lt; '\n';</code></pre>
+cout &lt;&lt; maxflow(s, t) &lt;&lt; '\n';  // 输出 maxflow(s, t) &lt;&lt; '\n'</code></pre>
 <p><code>lastCustomer</code> 初值是 0，所以客户编号从 1 起、0 当哨兵；<code>INF = 1 &lt;&lt; 30</code> 表示「继承没有上限」（金币总量本来就有限）。</p>
 <p><strong>边界与易错</strong>：</p>
 <ul><li>客户之间只连「上一个经手人 → 当前客户」一条边即可，不用连所有历史：前面的人该拿的已经拿走了，剩下的金币全在箱子里，谁最后经手谁就持有它。</li><li>一个客户访问多个箱子时，<code>s → i</code> 会加出<strong>多条平行边</strong>（每个首次曝光的箱子一条），这是对的，别去重。</li><li>答案就是 <code>maxflow</code>，不是 <code>Σ need</code>：<code>need</code> 只是上限，取不满就是取不满（这也是为什么客户 → 汇的容量写 <code>need</code>，而不是让它必须满流）。</li><li>边表很大（<code>MAXB = 3001</code>、<code>MAXN = 701</code>、<code>MAXM = 2000001</code>，弧数组开到 4×10^6），<strong>必须全局</strong>；本集把数组写成 <code>inline static</code> 就是为了这个，放栈上直接爆。</li><li>全整数运算，<code>int</code> 足够（答案保证 ≤ 100000），但 <code>INF</code> 要明显大于金币总量。</li></ul>

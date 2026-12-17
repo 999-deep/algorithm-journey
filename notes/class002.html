@@ -42,12 +42,14 @@ a{color:var(--acc)}
 <p><strong>状态与不变量</strong>：</p>
 <table><thead><tr><th>量</th><th>含义</th></tr></thead><tbody><tr><td><code>wealth[j]</code></td><td>第 <code>j</code> 个人当前的钱数；虽然声明成 <code>double</code>，取值始终是非负整数</td></tr><tr><td><code>hasMoney[j]</code></td><td>本轮开始时的快照，<code>true</code> 表示本轮必须给出 1 元</td></tr><tr><td>全局不变量</td><td>任意时刻 <code>Σ wealth[j] = 100 * n</code>，钱只在人之间搬家</td></tr></tbody></table>
 <p><strong>关键一步</strong>：</p>
-<pre><code>// ① 每轮先快照，冻结「谁必须给」
-fill(hasMoney.begin(), hasMoney.end(), 0);
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   ++ 加 1，-- 减 1；fill 把一段区间填成同一个值
+// ① 每轮先快照，冻结「谁必须给」
+fill(hasMoney.begin(), hasMoney.end(), 0);  // 调用 fill 统一填值
 for (int j = 0; j &lt; n; j++) if (wealth[j] &gt; 0) hasMoney[j] = 1;
 
 // ② 再按快照逐个转移；other 必须重采样到 != j
-do { other = randInt(n); } while (other == j);
+do { other = randInt(n); } while (other == j);  // 先执行一轮，再在 other == j 成立时继续循环
 wealth[j]--; wealth[other]++;</code></pre>
 <p>①必须在②之前。如果省掉快照、直接写 <code>if (wealth[j] &gt; 0)</code>，本轮刚收到钱的人会立刻又被要求给出去，规则就变成了「钱到账即时生效」，和原题不是一回事。</p>
 <p><code>do..while</code> 也不能省：<code>randInt(n)</code> 有 <code>1/n</code> 的概率抽到自己，自己给自己 1 元虽然总额守恒，但等于白白吞掉一次转移，分布会明显偏均匀。</p>

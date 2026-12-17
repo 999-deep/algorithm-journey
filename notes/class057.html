@@ -39,14 +39,18 @@ a{color:var(--acc)}
 <p>原题：<a href="https://leetcode.cn/problems/most-stones-removed-with-same-row-or-column/">移除最多的同行或同列石头</a></p>
 <p><strong>关键观察</strong>：石头之间「同行或同列」是连通关系。一个连通块里如果有 <code>k</code> 块石头，总能一块一块删到只剩 1 块（每块被删时都和剩下的某块同行或同列），所以答案就是 <code>n - 连通块数</code>。</p>
 <p>不需要真的建图：用两张表记「这一行/这一列<strong>第一次</strong>出现的石头编号」，后面遇到同一行/同一列的石头，就和第一次那块 <code>union</code> 一下。<code>sets</code> 初值 <code>n</code>，每成功合并一次减一，答案 <code>n - sets</code>。</p>
-<pre><code>for (int i = 0; i &lt; n; i++) {
-    int x = stones[i][0], y = stones[i][1];
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   ++ 加 1，-- 减 1；return 结束函数并返回结果
+for (int i = 0; i &lt; n; i++) {  // for 循环：i &lt; n 时执行，每轮 i++
+    int x = stones[i][0], y = stones[i][1];  // 定义 x，初值 = stones[i][0], y = stones[i][1]
+    // 如果 rowFirst.count(x 成立，执行 ) union_(rowFirst[x], i)
     if (rowFirst.count(x)) union_(rowFirst[x], i);
-    else rowFirst[x] = i;
+    else rowFirst[x] = i;  // 否则走这个分支
+    // 如果 colFirst.count(y 成立，执行 ) union_(colFirst[y], i)
     if (colFirst.count(y)) union_(colFirst[y], i);
-    else colFirst[y] = i;
+    else colFirst[y] = i;  // 否则走这个分支
 }
-return n - sets;</code></pre>
+return n - sets;  // 返回 n - sets</code></pre>
 <p><strong>关键一步</strong>：把「这一行/这一列<strong>第一次</strong>出现的石头编号」当并查集的入口——同一行/同一列的后续石头都只跟第一块 <code>union</code>，传递性交给 <code>find</code>。<code>sets</code> 从 <code>n</code> 起步，每次合并成功减一，答案就是 <code>n - sets</code>。</p>
 <p><strong>为什么不需要建图</strong>：<code>n &lt;= 1000</code> 时两两判同行同列是 <code>10^6</code> 也能过，但哈希表把「同行的石头自然串成一条链」这件事直接交给了并查集——同一行的所有石头最终都会并到第一次出现的那块上，传递性由 <code>find</code> 完成。</p>
 <p><strong>边界与易错</strong>：</p>
@@ -59,13 +63,16 @@ return n - sets;</code></pre>
 <p>原题：<a href="https://leetcode.cn/problems/find-all-people-with-secret/">找出知晓秘密的所有专家</a></p>
 <p><strong>关键观察</strong>：秘密沿会议按时间传播，<strong>同一时刻的会议必须整批处理</strong>——同一时刻谁先谁后没有意义，如果边排边并、边判，结果会依赖会议顺序。做法：按时间排序，取出时间相同的一段 <code>[l, r]</code>，先把这一段里所有会议的两端全部 <code>union</code>，让这一批人连成块；块里只要有一个知道秘密的人，整块就都知道（<code>union</code> 时把 <code>secret</code> 做 OR）。</p>
 <p><strong>关键一步</strong>：一批并完之后，<strong>把这一批里还不知道秘密的人拆回独立</strong>（<code>father[a] = a</code>）。他们只是「这一批里间接连上的人」，并没有真的通过会议拿到秘密，不能继续参与后面的传播。</p>
-<pre><code>// 同批全部并完
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   ++ 加 1，-- 减 1
+// 同批全部并完
 for (int i = l; i &lt;= r; i++) union_(meetings[i][0], meetings[i][1]);
 // 同批里没有秘密的人拆回独立
-for (int i = l; i &lt;= r; i++) {
+for (int i = l; i &lt;= r; i++) {  // for 循环：i &lt;= r 时执行，每轮 i++
+    // 定义 a，初值 = meetings[i][0], b = meetings[i][1]
     int a = meetings[i][0], b = meetings[i][1];
-    if (!secret[find(a)]) father[a] = a;
-    if (!secret[find(b)]) father[b] = b;
+    if (!secret[find(a)]) father[a] = a;  // 如果 !secret[find(a 成立，执行 ]) father[a] = a
+    if (!secret[find(b)]) father[b] = b;  // 如果 !secret[find(b 成立，执行 ]) father[b] = b
 }</code></pre>
 <p>注意这个 <code>father[a] = a</code> 不是「可撤销并查集」，它只拆了会议端点这一层，是本题语义下的等价处理——原作者的注释也这么写。</p>
 <p><strong>边界与易错</strong>：</p>
@@ -80,18 +87,20 @@ for (int i = l; i &lt;= r; i++) {
 <p><code>union_(x, y)</code> 按两端集合最大值分三种情况：</p>
 <ul><li>两边最大值不同：<strong>大的一侧当代表</strong>，小的挂过去，没有新增好路径；</li><li>两边最大值相等：跨集合的好路径有 <code>maxcnt[x] * maxcnt[y]</code> 条（左边所有取到最大值的点 × 右边所有取到最大值的点，路径上的值都不超过这个最大值），合并后 <code>maxcnt</code> 相加；</li><li>同根：什么也不做。</li></ul>
 <p>答案从 <code>n</code> 起步（每个点自己是一条长 0 的好路径）。</p>
-<pre><code>static int union_(int x, int y, vector&lt;int&gt;&amp; vals) {
-    int fx = find(x), fy = find(y);
-    if (fx == fy) return 0;
-    int path = 0;
+<pre><code>// 【语法提示】vector 是可变长数组；if / else 根据条件走不同分支；return 结束函数并返回结果
+static int union_(int x, int y, vector&lt;int&gt;&amp; vals) {  // 定义函数 union_
+    int fx = find(x), fy = find(y);  // 定义 fx，初值 = find(x), fy = find(y)
+    if (fx == fy) return 0;  // 如果 fx == fy 成立，返回 0
+    int path = 0;  // 定义 path，初值 = 0
+    // 如果 vals[fx] &gt; vals[fy] 成立，执行大括号里的语句
     if (vals[fx] &gt; vals[fy]) { father[fy] = fx; }
-    else if (vals[fx] &lt; vals[fy]) { father[fx] = fy; }
-    else {
-        path = maxcnt[fx] * maxcnt[fy];
-        father[fy] = fx;
-        maxcnt[fx] += maxcnt[fy];
+    else if (vals[fx] &lt; vals[fy]) { father[fx] = fy; }  // 否则走这个分支
+    else {  // 否则（上面条件不成立时）
+        path = maxcnt[fx] * maxcnt[fy];  // 把 maxcnt[fx] * maxcnt[fy] 的结果赋给 path
+        father[fy] = fx;  // 把 fx 的结果赋给 father[fy]
+        maxcnt[fx] += maxcnt[fy];  // maxcnt[fx] 加上 maxcnt[fy]
     }
-    return path;
+    return path;  // 返回 path
 }</code></pre>
 <p><strong>关键一步</strong>：<code>union_</code> 按「两端集合的最大值」分三种情况——不等就让大的一侧当代表、不产生新路径；相等才用 <code>maxcnt[fx] * maxcnt[fy]</code> 累加跨集合好路径，并把计数合并到新代表上。答案从 <code>n</code> 起步。</p>
 <p><strong>为什么代表必须取大的</strong>：后续所有边的值都不小于当前值，集合代表代表「这个块的门槛」，必须是最高的那个点，否则 <code>vals[find(x)]</code> 不再是块内最大值，等值判断就废了。</p>
@@ -105,11 +114,15 @@ for (int i = l; i &lt;= r; i++) {
 <p>原题：<a href="https://leetcode.cn/problems/minimize-malware-spread-ii/">尽量减少恶意软件的传播 II</a></p>
 <p><strong>关键观察</strong>：和姊妹题 924 不同，本题删掉的<strong>节点本身也消失</strong>（连同它的所有边），所以病毒源之间不能并在一起——否则删掉一个源，另一个源会被一起「带走」，统计全乱。做法：</p>
 <ol><li>只把<strong>普通点</strong>（非源点）两两合并，源点根本不进并查集；</li><li>对每个源点，看它的普通邻居所属的集合，给集合打上「感染源」标签：<code>-1</code> 表示没被感染，<code>s</code> 表示只被 <code>s</code> 感染，<code>-2</code> 表示被多个源感染；</li><li>只有标签是唯一源 <code>s</code> 的集合，删掉 <code>s</code> 才能救，累加这些集合的大小到 <code>cnts[s]</code>；</li><li>选 <code>cnts</code> 最大、并列取编号最小的源。</li></ol>
-<pre><code>for (int sick : initial)
-    for (int j = 0; j &lt; n; j++)
-        if (!virus[j] &amp;&amp; graph[sick][j]) {
-            int root = find(j);
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   ++ 加 1，-- 减 1
+for (int sick : initial)  // for 循环：按括号里的规则重复执行
+    for (int j = 0; j &lt; n; j++)  // for 循环：j &lt; n 时执行，每轮 j++
+        if (!virus[j] &amp;&amp; graph[sick][j]) {  // 如果 !virus[j] &amp;&amp; graph[sick][j] 成立，进入这个分支
+            int root = find(j);  // 定义 root，初值 = find(j)
+            // 如果 infect[root] == -1 成立，执行 infect[root] = sick
             if (infect[root] == -1) infect[root] = sick;
+            // 否则如果 infect[root] != sick 成立，执行 infect[root] = -2
             else if (infect[root] != sick) infect[root] = -2;
         }</code></pre>
 <p><strong>关键一步</strong>：源点根本不进并查集，只合并普通点；然后对每个源点扫一遍它的普通邻居，把「感染源标签」打在邻居所属集合的<strong>根</strong>上（<code>-1</code> 未感染 / 唯一源 / <code>-2</code> 多源）。只有标签是唯一源 <code>s</code> 的集合才计入 <code>cnts[s]</code>——删掉 <code>s</code> 才能救下这一块。</p>

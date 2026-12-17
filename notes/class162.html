@@ -40,16 +40,19 @@ a{color:var(--acc)}
 <span id="problem-code01_grassplanting1" aria-hidden="true"></span><h3 id="p1">一、Code01：P3038 种草（边权转点权的模版）</h3>
 <p><strong>关键观察</strong>：树剖的 dfn 序列装的是<strong>点</strong>，可题目改的是<strong>边</strong>。把每条边的权值压到「深度更大」的那个端点上：<code>val[deep end] = 边权</code>，根节点没有边压上来，<code>val[root]=0</code>。于是路径 (x,y) 上的所有边，恰好对应路径上<strong>除 LCA 以外</strong>的所有点。路径分解到最后一段（x、y 在同一重链上、且 x 是较浅那个）时，区间应该是 <code>[dfn[x]+1, dfn[y]]</code>，而不是 <code>[dfn[x], dfn[y]]</code>。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>void pathAdd(int x, int y, int v) {
-	while (top[x] != top[y]) {
-		if (dep[top[x]] &lt;= dep[top[y]]) {
-			add(dfn[top[y]], dfn[y], v, 1, n, 1);
-			y = fa[top[y]];
-		} else {
-			add(dfn[top[x]], dfn[x], v, 1, n, 1);
-			x = fa[top[x]];
+<pre><code>// 【语法提示】while 在条件成立时反复执行；if / else 根据条件走不同分支；
+//   min / max 取较小 / 较大的值
+void pathAdd(int x, int y, int v) {  // 定义函数 pathAdd
+	while (top[x] != top[y]) {  // 当 top[x] != top[y] 成立时循环
+		if (dep[top[x]] &lt;= dep[top[y]]) {  // 如果 dep[top[x]] &lt;= dep[top[y]] 成立，进入这个分支
+			add(dfn[top[y]], dfn[y], v, 1, n, 1);  // 调用 add(dfn[top[y]], dfn[y], v, 1, n, 1)
+			y = fa[top[y]];  // 把 fa[top[y]] 的结果赋给 y
+		} else {  // 否则（上面条件不成立时）
+			add(dfn[top[x]], dfn[x], v, 1, n, 1);  // 调用 add(dfn[top[x]], dfn[x], v, 1, n, 1)
+			x = fa[top[x]];  // 把 fa[top[x]] 的结果赋给 x
 		}
 	}
+	// 调用 add(std::min(dfn[x], dfn[y]) + 1, std::max(dfn[x], dfn[y]), v, 1, n, 1)
 	add(std::min(dfn[x], dfn[y]) + 1, std::max(dfn[x], dfn[y]), v, 1, n, 1);
 }</code></pre>
 <p>最后那行 <code>+1</code> 就是全部秘密：跨链时的整段是闭区间，不碰 LCA；同链时的左端点要往上抬一格，跳过 LCA 那一点。查询边权就退化成「查深端点的 dfn 单点值」，所以 <code>Q x y</code> 里 x、y 保证直接相连，答案是 <code>query(max(dfn[x],dfn[y]))</code>。</p>
@@ -66,12 +69,13 @@ max → -min    （原来的最小值取反后变成最大值）
 min → -max</code></pre>
 <p>所以线段树节点必须<strong>同时</strong>维护 <code>sumv / maxv / minv</code>，取反时三者一起翻。而取反标记是一个 bool：取反两次等于没取反，所以 <code>tag ^= 1</code> 就够了，不需要计数。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>void lazy(int i) {           // 把「取反」下发到 i
-	sumv[i] = -sumv[i];
-	int tmp = maxv[i];
-	maxv[i] = -minv[i];
-	minv[i] = -tmp;
-	negativeTag[i] = !negativeTag[i];
+<pre><code>// 【语法提示】按右侧注释逐行读，先弄清变量含义再看流程
+void lazy(int i) {           // 把「取反」下发到 i
+	sumv[i] = -sumv[i];  // 把 -sumv[i] 的结果赋给 sumv[i]
+	int tmp = maxv[i];  // 定义 tmp，初值 = maxv[i]
+	maxv[i] = -minv[i];  // 把 -minv[i] 的结果赋给 maxv[i]
+	minv[i] = -tmp;  // 把 -tmp 的结果赋给 minv[i]
+	negativeTag[i] = !negativeTag[i];  // 把 !negativeTag[i] 的结果赋给 negativeTag[i]
 }</code></pre>
 <p>注意 <code>tmp</code> 必须先存 <code>maxv</code> 再覆盖：直接写 <code>maxv = -minv; minv = -maxv;</code> 第二句用的是已经取反的 maxv，结果 minv 变成原来的 maxv。</p>
 <p>路径操作的最后一段同样要 <code>+1</code> 跳过 LCA：</p>
@@ -85,15 +89,18 @@ min → -max</code></pre>
 <span id="problem-code03_undermoon1" aria-hidden="true"></span><h3 id="p3">三、Code03：P4315 月下毛景树（Cover 与 Add 两种标记叠加）</h3>
 <p><strong>关键观察</strong>：操作是 <code>Change</code>（单点改）、<code>Cover</code>（区间赋成 v）、<code>Add</code>（区间加 v）、<code>Max</code>（路径最大）。Cover 和 Add 会打架：先 <code>Add 5</code> 再 <code>Cover 9</code>，5 就没了；先 <code>Cover 9</code> 再 <code>Add 5</code>，应该是 14。所以<strong>下传时必须先 Cover 后 Add</strong>，并且「打 Cover 标记时要把该节点的 Add 标记清零」。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>void addLazy(int i, int v) { maxv[i] += v; addTag[i] += v; }
+<pre><code>// 【语法提示】if / else 根据条件走不同分支
+void addLazy(int i, int v) { maxv[i] += v; addTag[i] += v; }
 void updateLazy(int i, int v) {           // 覆盖
-	maxv[i] = v;
+	maxv[i] = v;  // 把 v 的结果赋给 maxv[i]
 	addTag[i] = 0;        // 覆盖会吃掉之前所有加
-	updateTag[i] = true;
-	change[i] = v;
+	updateTag[i] = true;  // 把 true 的结果赋给 updateTag[i]
+	change[i] = v;  // 把 v 的结果赋给 change[i]
 }
-void down(int i) {
+void down(int i) {  // 定义函数 down
+	// 如果 updateTag[i] 成立，执行大括号里的语句
 	if (updateTag[i]) { updateLazy(i&lt;&lt;1, change[i]); updateLazy(i&lt;&lt;1|1, change[i]); updateTag[i] = false; }
+	// 如果 addTag[i] != 0 成立，执行大括号里的语句
 	if (addTag[i] != 0) { addLazy(i&lt;&lt;1, addTag[i]); addLazy(i&lt;&lt;1|1, addTag[i]); addTag[i] = 0; }
 }</code></pre>
 <p>这两个函数的顺序不是风格问题：如果先发 Add 再发 Cover，子节点会先加上那个本该被覆盖掉的旧值。</p>
@@ -106,14 +113,17 @@ void down(int i) {
 <span id="problem-code04_treekthancestor1" aria-hidden="true"></span><h3 id="p4">四、Code04：P5903 树上 k 级祖先（长链剖分 O(1)）</h3>
 <p><strong>关键观察</strong>：倍增查询是 O(log n)，题面要求<strong>单次 O(1)</strong>、预处理 O(n log n)。长链剖分给了这个性质：设 <code>high[k]</code> 是 k 的最高二进制位，先从 x 跳 <code>2^high[k]</code> 步到 x1，此时剩余步数 <code>k' = k - 2^high[k] &lt; 2^high[k]</code>。而 x1 所在长链的长度 ≥ <code>2^high[k]</code>（因为 x 能往上跳 2^high[k] 步，这 2^high[k] 个点都在 x1 的向下长链里），于是 <code>k' &lt; len/2</code>。再跳到 x1 的链顶 top，剩下的 <code>k'' = k' - (dep[x1]-dep[top])</code> 一定满足 <code>-len/2 &lt; k'' &lt; len</code>，正好落在链顶预存的「向上 len 个 + 向下 len 个」数组范围内。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>int query(int x, int k) {
-	if (k == 0) return x;
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；a ? b : c：条件真取 b，假取 c；
+//   return 结束函数并返回结果
+int query(int x, int k) {  // 定义函数 query
+	if (k == 0) return x;  // 如果 k == 0 成立，返回 x
+	// 如果 k == (1 &lt;&lt; high[k] 成立，执行 ) return stjump[x][high[k]]
 	if (k == (1 &lt;&lt; high[k])) return stjump[x][high[k]];
-	x = stjump[x][high[k]];
-	k -= 1 &lt;&lt; high[k];
-	k -= dep[x] - dep[top[x]];
-	x = top[x];
-	return (k &gt;= 0) ? getUp(x, k) : getDown(x, -k);
+	x = stjump[x][high[k]];  // 把 stjump[x][high[k]] 的结果赋给 x
+	k -= 1 &lt;&lt; high[k];  // k 减去 1 &lt;&lt; high[k]
+	k -= dep[x] - dep[top[x]];  // k 减去 dep[x] - dep[top[x]]
+	x = top[x];  // 把 top[x] 的结果赋给 x
+	return (k &gt;= 0) ? getUp(x, k) : getDown(x, -k);  // 返回 (k &gt;= 0) ? getUp(x, k) : getDown(x, -k)
 }</code></pre>
 <p><code>getUp(top, k)</code> 取链顶往上第 k 个祖先（用链顶自己的 dfn 往左数），<code>getDown(top, k)</code> 取链顶往下第 k 个（链顶 dfn 往右数）。链顶向上/向下的表用同一段连续 dfn 存，所以都是 O(1) 下标运算。</p>
 <p><strong>边界与易错</strong>：</p>
@@ -126,14 +136,18 @@ void down(int i) {
 <p><strong>关键观察</strong>：路径必须从 1 号点出发、到某个叶子结束，选 k 条路径的<strong>并集</strong>点权和最大。把「重儿子」的选法从「子树 size 最大」换成「<strong>子树里从该点出发的最优路径收益最大</strong>」，得到的每条长链就是一条从链顶到叶子的候选路径，且任意两条链不相交（长链剖分的定义保证每个点只属于一条链）。于是问题变成：把每条链的收益排个序，取前 k 大。</p>
 <p>为什么贪心是对的：任何 k 条路径的并集，都可以拆成若干条「从某个点出发到叶子」的链段；把这些链段按长链重新组织，收益不会变差（交换论证：若最优解用了某条链的一部分而没用整条，把被截掉的那段接上只会更好）。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>// 重儿子 = 子树里最优路径收益最大的孩子
+<pre><code>// 【语法提示】if / else 根据条件走不同分支
+// 重儿子 = 子树里最优路径收益最大的孩子
+// 如果 son[u] == 0 || money[son[u]] &lt; money[v] 成立，执行 son[u] = v
 if (son[u] == 0 || money[son[u]] &lt; money[v]) son[u] = v;
 ...
 money[u] = money[son[u]] + arr[u];    // 链顶的收益 = 整条链的和</code></pre>
 <p>最后收集所有 <code>top[i] == i</code> 的 <code>money</code>，从大到小排序取前 k。注意循环里要防 <code>k</code> 大于链数：</p>
-<pre><code>for (int j = k, p = len; j &gt;= 1; j--, p--) {
-	if (p &lt; 1) break;
-	ans += sorted[p];
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   ++ 加 1，-- 减 1
+for (int j = k, p = len; j &gt;= 1; j--, p--) {  // for 循环：j &gt;= 1 时执行，每轮 j--, p--
+	if (p &lt; 1) break;  // 如果 p &lt; 1 成立，跳出循环
+	ans += sorted[p];  // ans 加上 sorted[p]
 }</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ol><li><code>k</code> 可能大于链的条数，取到 1 号链（整棵树一条链）之后就没了，要 break，否则下标越界。</li><li>点权可正可负，但题目要求<strong>恰好</strong> k 条路径——排序后照取，不做「负数不要」的截断。</li><li><code>money</code> 要用 <code>long long</code>，点权 1e9 × 1e5 级会爆 int。</li><li>本题必须从 1 号点出发，所以整棵树的根固定是 1，不需要多根 dfs。</li></ol>
@@ -145,21 +159,23 @@ money[u] = money[son[u]] + arr[u];    // 链顶的收益 = 整条链的和</code
 <p><strong>关键观察</strong>：设 <code>dp[u][i]</code> = u 的子树里到 u 距离为 i 的点数，答案是最小的 i 使 dp 最大。直接做是 O(n²) 空间，因为每个点都要开「子树深度」长度的数组。但 <code>dp[u]</code> 和 <code>dp[son[u]]</code> 只差一个下标偏移：<code>dp[u][i] = dp[son[u]][i-1]</code>。于是让重儿子的数组<strong>原地右移一格</strong>当 u 的数组用，不拷贝；轻儿子暴力合并。由长链性质，每条链只被合并一次，总 O(n)。</p>
 <p>具体实现是「按 dfn 编号共享一维数组」：<code>dfn[u]</code> 是 u 在共享数组里的起点，<code>dp[dfn[u] + i]</code> 就是 <code>dp[u][i]</code>。重儿子先 dfs，它的 <code>dfn[son]</code> 正好等于 <code>dfn[u]+1</code>（把 u 的位置空出来），于是「右移一格」自动完成。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>int getdp(int u, int i) { return dp[dfn[u] + i]; }
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   ++ 加 1，-- 减 1；return 结束函数并返回结果
+int getdp(int u, int i) { return dp[dfn[u] + i]; }
 void setdp(int u, int i, int v) { dp[dfn[u] + i] = v; }
 
-void dfs2(int u, int fa) {
-	dfn[u] = ++cntd;
+void dfs2(int u, int fa) {  // 定义函数 dfs2
+	dfn[u] = ++cntd;  // 把 ++cntd 的结果赋给 dfn[u]
 	setdp(u, 0, 1);          // 自己距离 0
-	ansx[u] = 0;
-	if (son[u] == 0) return;
+	ansx[u] = 0;  // 把 0 的结果赋给 ansx[u]
+	if (son[u] == 0) return;  // 如果 son[u] == 0 成立，执行 return
 	dfs2(son[u], u);         // 重儿子先用 dfn[u]+1 的位置
-	ansx[u] = ansx[son[u]] + 1;
-	for (int e = head[u], v; e &gt; 0; e = nxt[e]) {
-		v = to[e];
-		if (v != fa &amp;&amp; v != son[u]) {
-			for (int i = 1; i &lt;= len[v]; i++) {
-				setdp(u, i, getdp(u, i) + getdp(v, i - 1));
+	ansx[u] = ansx[son[u]] + 1;  // 把 ansx[son[u]] + 1 的结果赋给 ansx[u]
+	for (int e = head[u], v; e &gt; 0; e = nxt[e]) {  // for 循环：e &gt; 0 时执行，每轮 e = nxt[e]
+		v = to[e];  // 把 to[e] 的结果赋给 v
+		if (v != fa &amp;&amp; v != son[u]) {  // 如果 v != fa &amp;&amp; v != son[u] 成立，进入这个分支
+			for (int i = 1; i &lt;= len[v]; i++) {  // for 循环：i &lt;= len[v] 时执行，每轮 i++
+				setdp(u, i, getdp(u, i) + getdp(v, i - 1));  // 调用 setdp(u, i, getdp(u, i) + getdp(v, i - 1))
 				if (getdp(u, i) &gt; getdp(u, ansx[u]) ||
 				    (getdp(u, i) == getdp(u, ansx[u]) &amp;&amp; i &lt; ansx[u])) ansx[u] = i;
 			}
@@ -178,25 +194,30 @@ void dfs2(int u, int fa) {
 <ul><li><code>f[u][i]</code>：u 子树里到 u 距离为 i 的<strong>点数</strong>。</li><li><code>g[u][i]</code>：u 子树里，已经在「某个子树内配好一对（两点到 u 距离都是 i，其 LCA 已定）」、还差第三个点的<strong>方案数</strong>。</li></ul>
 <p>合并轻儿子 v 时，跨子树的组合产生答案：<code>ans += g[u][i] * f[v][i-1]</code>（老的一对 + 新点，距离 i-1 补上）和 <code>ans += f[u][i] * g[v][i+1]</code>（老的点 + 新的一对）。随后把 v 的 f、g 并进 u，并用 <code>g[u][i] += f[u][i] * f[v][i-1]</code> 在 u 处形成新的「一对」。</p>
 <p><strong>关键一步</strong>：数组同样按 dfn 共享，<code>f</code> 用在 <code>fid[u]</code>，<code>g</code> 用在 <code>2*fid[u]</code>，重儿子直接偏移继承：</p>
-<pre><code>void setf(int u, int i, long long v) { f[fid[u] + i] = v; }
+<pre><code>// 【语法提示】long long 是 64 位整数（约 ±9×10^18），防溢出；for 按「初值；条件；更新」重复执行；
+//   if / else 根据条件走不同分支；++ 加 1，-- 减 1
+void setf(int u, int i, long long v) { f[fid[u] + i] = v; }
 long long getf(int u, int i) { return f[fid[u] + i]; }
 
-void dfs3(int u) {
-	setf(u, 0, 1);
-	if (son[u] == 0) return;
-	dfs3(son[u]);
-	for (边 e : u 的轻儿子 v) {
-		for (int i = 1; i &lt;= len[v]; i++) {
-			ans += getg(u, i) * getf(v, i - 1);
+void dfs3(int u) {  // 定义函数 dfs3
+	setf(u, 0, 1);  // 调用 setf(u, 0, 1)
+	if (son[u] == 0) return;  // 如果 son[u] == 0 成立，执行 return
+	dfs3(son[u]);  // 调用 dfs3(son[u])
+	for (边 e : u 的轻儿子 v) {  // for 循环：按括号里的规则重复执行
+		for (int i = 1; i &lt;= len[v]; i++) {  // for 循环：i &lt;= len[v] 时执行，每轮 i++
+			ans += getg(u, i) * getf(v, i - 1);  // ans 加上 getg(u, i) * getf(v, i - 1)
+			// 如果 i &gt; 0 &amp;&amp; i + 1 &lt; len[v] 成立，执行 ans += getf(u, i) * getg(v, i + 1)
 			if (i &gt; 0 &amp;&amp; i + 1 &lt; len[v]) ans += getf(u, i) * getg(v, i + 1);
 		}
-		for (int i = 0; i &lt;= len[v]; i++) {
+		for (int i = 0; i &lt;= len[v]; i++) {  // for 循环：i &lt;= len[v] 时执行，每轮 i++
+			// 如果 i + 1 &lt; len[v] 成立，执行 setg(u, i, getg(u, i) + getg(v, i + 1))
 			if (i + 1 &lt; len[v]) setg(u, i, getg(u, i) + getg(v, i + 1));
+			// 如果 i - 1 &gt;= 0 成立，执行 setg(u, i, getg(u, i) + getf(u, i) * getf(v, i - 1))
 			if (i - 1 &gt;= 0) setg(u, i, getg(u, i) + getf(u, i) * getf(v, i - 1));
 		}
 		for (int i = 1; i &lt;= len[v]; i++) setf(u, i, getf(u, i) + getf(v, i - 1));
 	}
-	ans += getg(u, 0);
+	ans += getg(u, 0);  // ans 加上 getg(u, 0)
 }</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ol><li>累加顺序必须是「先算 ans（跨子树），再更新 g，最后更新 f」；反了会把同一条路径重复计数。</li><li><code>g</code> 的下标用到 <code>i+1</code>，共享数组长度要按 <code>2*len</code> 预留，越界就是 WA。</li><li>答案用 <code>long long</code>，n=1e5 的完全图级别数量级会超 int。</li><li>叶子直接 return，<code>g</code> 全 0；<code>ans += getg(u,0)</code> 在每个点处理完后做一次，收集「三点都在不同子树、中心恰是 u」的情形。</li><li>多组数据要清空数组（本题 P5904 是单组，但实现里 <code>clear()</code> 留了接口，<code>n</code> 必须先读入才能按 <code>dfn</code> 大小清）。</li></ol>

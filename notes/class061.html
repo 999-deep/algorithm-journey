@@ -38,11 +38,13 @@ a{color:var(--acc)}
 <p><strong>关键观察</strong>：生成树的两个硬性条件是「<code>n - 1</code> 条边」和「连通」。把边按权值升序排好，从最便宜的边开始问一句「你两端现在连通吗」，不连通就必须选——这就是全部。合法性来自交换论证：设当前最便宜的可用边是 <code>e</code>，若某棵最优树 <code>T</code> 不含 <code>e</code>，把 <code>e</code> 加进 <code>T</code> 会成环，环上必有一条不短于 <code>e</code> 的边 <code>e'</code>（否则 <code>e</code> 不是最便宜的可用边），换成 <code>e</code> 权值不变差。</p>
 <p><strong>状态与不变量</strong>：扫描到第 <code>i</code> 条边时，已选边集恰好是「前 <code>i</code> 条边的最小生成森林」。<code>father[]</code> 维护这个森林的连通块，<code>edgeCnt</code> 记已选边数，<code>ans</code> 记权值和。</p>
 <p><strong>关键一步</strong>：<code>merge</code> 的返回值直接就是「这条边进不进树」，不要先 <code>find</code> 再无条件合并——那样重边、自环会把 <code>edgeCnt</code> 算多。</p>
-<pre><code>if (merge(edges[i][0], edges[i][1])) {   // 两端不同块才返回 true
-    edgeCnt++;
-    ans += edges[i][2];
+<pre><code>// 【语法提示】string 是字符串类型；if / else 根据条件走不同分支；a ? b : c：条件真取 b，假取 c；
+//   ++ 加 1，-- 减 1
+if (merge(edges[i][0], edges[i][1])) {   // 两端不同块才返回 true
+    edgeCnt++;  // edgeCnt 加 1
+    ans += edges[i][2];  // ans 加上 edges[i][2]
 }
-return edgeCnt == n - 1 ? to_string(ans) : string(&quot;orz&quot;);</code></pre>
+return edgeCnt == n - 1 ? to_string(ans) : string("orz");  // 返回三目表达式选出的结果</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ul><li>排序键是 <code>edges[i][2]</code>（权值），写成 <code>a[0] &lt; b[0]</code> 会按端点排。</li><li><code>n = 1</code> 时 <code>edgeCnt = 0 = n - 1</code>，输出 <code>0</code>，不用特判。</li><li>多组数据必须重跑 <code>build()</code> 重置 <code>father</code>，否则上一组的连通块会串进来。</li><li>只扫有效的前 <code>m</code> 条边。原 Java 的 <code>for (int[] edge : edges)</code> 会扫完整个 <code>MAXM</code> 数组，空位是 <code>{0,0,0}</code>，<code>union(0,0)</code> 恒为 <code>false</code> 所以结果没错，但那是靠运气。</li><li><code>find</code> 递归深度等于树高，路径压缩后近似常数，<code>n ≤ 5000</code> 无压力。</li></ul>
 <p><strong>自测</strong>：官方样例 <code>4 5 / 1 2 2 / 1 3 2 / 1 4 3 / 2 3 4 / 3 4 3</code> 应输出 <code>7</code>；<code>3 1 / 1 2 5</code> 应输出 <code>orz</code>；<code>1 0</code> 应输出 <code>0</code>。（本次三条均已运行，见文末记录。）</p>
@@ -56,9 +58,10 @@ return edgeCnt == n - 1 ? to_string(ans) : string(&quot;orz&quot;);</code></pre>
 <p><strong>状态与不变量</strong>：</p>
 <table><thead><tr><th>版本</th><th>状态</th><th>不变量</th></tr></thead><tbody><tr><td>动态</td><td><code>set[v]</code>、<code>heap</code>、<code>nodeCnt</code>、<code>ans</code></td><td>每次确认入树的点集是一棵最小生成树的前缀；堆顶是当前割上的最小边</td></tr><tr><td>静态</td><td><code>where[v] ∈ {-1 未进堆, -2 已弹出, i 在堆第 i 位}</code>、<code>heapSize</code>、<code>nodeCnt</code>、<code>ans</code></td><td>堆里的点恰好是「已发现、未入树」的点，每个点唯一一条记录，值为它到树的最小边权</td></tr></tbody></table>
 <p><strong>关键一步</strong>：静态版的 <code>swaps</code> 必须同步 <code>where</code>，否则「原地改权值」会改到别的点头上：</p>
-<pre><code>static void swaps(int i, int j) {
-    where[heap[i][0]] = j;
-    where[heap[j][0]] = i;
+<pre><code>// 【语法提示】按右侧注释逐行读，先弄清变量含义再看流程
+static void swaps(int i, int j) {  // 定义函数 swaps
+    where[heap[i][0]] = j;  // 把 j 的结果赋给 where[heap[i][0]]
+    where[heap[j][0]] = i;  // 把 i 的结果赋给 where[heap[j][0]]
     // 再逐元素交换 heap[i]、heap[j]
 }</code></pre>
 <p><code>pop()</code> 的顺序也不能换：先读 <code>heap[0]</code> 到 <code>u/w</code>，再 <code>--heapSize</code> + <code>heapify</code>，最后才 <code>where[u] = -2</code>。</p>
@@ -73,10 +76,11 @@ return edgeCnt == n - 1 ? to_string(ans) : string(&quot;orz&quot;);</code></pre>
 <p><strong>为什么是 MST 不是最短路</strong>：要求是<strong>连通性</strong>（每块田能追到某个水源），不是「到某个指定源的最短距离」；目标函数是选中的边权总和最小——这正是 MST 的定义。选出的边恰好 <code>n</code> 条（<code>n + 1</code> 个点的树）。</p>
 <p><strong>为什么按这两版演进</strong>：模型完全一样，只是输入形态不同。LeetCode 版给边表 <code>pipes</code>，房子 0 基、图的点 1 基，所以打井边写 <code>(0, i + 1, wells[i])</code>；洛谷版给 <code>n × n</code> 矩阵，自己生成上三角 <code>(i, j, mat[i][j])</code>（<code>i &lt; j</code>），并且边下标用 1 基（<code>edges[++cnt]</code>），<code>sort</code> 也跟着从 <code>edges + 1</code> 开始。</p>
 <p><strong>关键一步</strong>：打井边一定要进边集，且答案不用判连通——有了 <code>n</code> 条打井边，图必然连通。</p>
-<pre><code>for (int i = 1; i &lt;= n; i++) {          // 洛谷版：0 是虚拟水源
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；++ 加 1，-- 减 1
+for (int i = 1; i &lt;= n; i++) {          // 洛谷版：0 是虚拟水源
     edges[++cnt][0] = 0;
-    edges[cnt][1] = i;
-    edges[cnt][2] = cost[i];
+    edges[cnt][1] = i;  // 把 i 的结果赋给 edges[cnt][1]
+    edges[cnt][2] = cost[i];  // 把 cost[i] 的结果赋给 edges[cnt][2]
 }</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ul><li>房子用 <code>1..n</code>、虚拟源点用 <code>0</code>；如果房子也从 0 开始，<code>father[0]</code> 会撞车。</li><li><code>sort(edges, edges + cnt)</code> 的终点是 <code>cnt</code>，不是 <code>MAXM</code>，否则未初始化的 0 权边会被排到最前面。</li><li>矩阵只取上三角，否则边表翻倍（结果仍对，因为 <code>merge</code> 会过滤，但属于白做）。</li><li><code>FastReader</code> 的缓冲<strong>必须是 <code>char</code></strong>，<code>readByte</code> 要 <code>(int)(unsigned char)buffer[ptr++]</code>；用 <code>int</code> 缓冲会一次吞 4 字节，整数全部解析错乱（本集第一版就踩过这个坑）。</li></ul>
@@ -89,7 +93,9 @@ return edgeCnt == n - 1 ? to_string(ans) : string(&quot;orz&quot;);</code></pre>
 <p><strong>关键观察</strong>：固定 <code>limit</code> 时，「只走 <code>w &lt; limit</code> 的边能到谁」完全由这些边构成的并查集决定；而 <code>limit</code> 变大时，并查集只增不减——<strong>单调</strong>。所以把查询按 <code>limit</code> 升序排，边也按 <code>w</code> 升序排，双指针扫一遍：<code>j</code> 只前进，总代价摊还成线性。</p>
 <p><strong>为什么「同集合」就是答案</strong>：加入的边恰好是全部 <code>w &lt; limit</code> 的边。若 <code>p、q</code> 同集合，说明存在一条只由这些边组成的路径，每条都 <code>&lt; limit</code>；反之若有这样的路径，它的边都已加入，两端必同集合。<strong>充要</strong>，所以并查集查询等价于原问题。</p>
 <p><strong>关键一步</strong>：判断是<strong>严格小于</strong>，且查询要带原下标回填。</p>
-<pre><code>for (; j &lt; m &amp;&amp; edges[j][2] &lt; questions[i][2]; j++) merge(edges[j][0], edges[j][1]);
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；++ 加 1，-- 减 1
+for (; j &lt; m &amp;&amp; edges[j][2] &lt; questions[i][2]; j++) merge(edges[j][0], edges[j][1]);
+// 把 isSameSet(questions[i][0], questions[i][1]) 的结果赋给 ans[questions[i][3]]
 ans[questions[i][3]] = isSameSet(questions[i][0], questions[i][1]);</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ul><li>写成 <code>&lt;=</code> 会把「恰好等于 limit」的边也加进来，答案偏多 <code>true</code>。</li><li>查询必须打包成 <code>{p, q, limit, 原下标}</code> 四列，否则返回顺序错。</li><li><code>p == q</code> 时路径长度为 0，答案恒 <code>true</code>——并查集自然给出 <code>find(p) == find(p)</code>。</li><li>双指针不回头的<strong>前提</strong>是查询已按 <code>limit</code> 升序；<code>limit</code> 乱序就会漏边。</li><li>原 Java 用类内静态 <code>questions[MAXN][4]</code>，cpp 改成函数内 <code>vector&lt;array&lt;int,4&gt;&gt;</code>：LeetCode 会连续调用同一方法很多次，静态数组会残留上一轮数据。</li></ul>
@@ -101,11 +107,12 @@ ans[questions[i][3]] = isSameSet(questions[i][0], questions[i][1]);</code></pre>
 <p><strong>关键观察</strong>：① + ② 直接锁定「生成树」（连通 + 边数最少 = <code>n - 1</code> 条无环）；③ 是「最大边权最小」，即<strong>最小瓶颈生成树</strong>。而 PPT 第 1 页也点了这条扩展：「最小生成树一定是最小瓶颈树（题目5）」。</p>
 <p><strong>为什么 MST 一定是答案</strong>：Kruskal 按权值升序加边，设第一条让连通块数从 <code>&gt; 1</code> 掉到 <code>1</code> 的边权为 <code>B</code>。任何生成树都必须让图连通，而权值 <code>&lt; B</code> 的边全加上也连不通，所以任何生成树的瓶颈 <code>≥ B</code>；MST 的瓶颈恰好就是 <code>B</code>，达到下界。于是「最小瓶颈」这个独立算法根本不需要存在。</p>
 <p><strong>关键一步</strong>：边已升序，所以答案就是「最后一条被选中边的权值」，写成 <code>max</code> 只是更稳：</p>
-<pre><code>if (merge(edges[i][0], edges[i][1])) {
-    edgeCnt++;
-    ans = max(ans, edges[i][2]);
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；++ 加 1，-- 减 1；min / max 取较小 / 较大的值
+if (merge(edges[i][0], edges[i][1])) {  // 如果 merge(edges[i][0], edges[i][1]) 成立，进入这个分支
+    edgeCnt++;  // edgeCnt 加 1
+    ans = max(ans, edges[i][2]);  // 更新 ans：取 ans 和 edges[i][2] 中较大的值
 }
-if (edgeCnt == n - 1) break;</code></pre>
+if (edgeCnt == n - 1) break;  // 如果 edgeCnt == n - 1 成立，跳出循环</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ul><li>输出是<strong>两个数</strong>，空格分隔：<code>n - 1</code> 和瓶颈值。</li><li><code>break</code> 要放在累加之后，否则丢掉最后一条边。</li><li>图保证连通，不用判 <code>orz</code>；但多组数据仍要重跑 <code>build()</code>。</li><li><code>ans</code> 初值 0 够用（分值非负）；若权值可能为负，初值要给 <code>INT_MIN</code>。</li></ul>
 <p><strong>自测</strong>：官方样例 <code>4 5 / 1 2 1 / 1 3 2 / 2 3 2 / 2 4 3 / 3 4 3</code> 应输出 <code>3 3</code>（本次已运行）。坑点在第二个数：若把瓶颈当成「最后加的边」而排序写成降序，会输出 <code>3 2</code>。</p>

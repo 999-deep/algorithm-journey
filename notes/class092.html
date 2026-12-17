@@ -39,10 +39,13 @@ a{color:var(--acc)}
 <p><strong>为什么这样不丢最优</strong>：奇数 <code>x</code> 的可达集合只有 <code>{x, 2x}</code>——往上只能乘 2 一次（乘完变偶数，此后只能除），除到 <code>x</code> 就停。所以把奇数提前 ×2，等价于把它的链设成 <code>2x → x</code>，两个候选都还在；而偶数本身已经是「链上的某点」，不用动。这样初始状态就把所有元素统一成「只能往下走」的形式。</p>
 <p><strong>状态与不变式</strong>：状态 = 每个元素当前取值，<strong>最小值 mv</strong>，以及「还能不能再变」= 最大值是不是偶数。</p>
 <p><strong>关键一步</strong>：用有序表（<code>set</code>）同时拿最大和最小；每次只动<strong>最大的那个偶数</strong>：</p>
-<pre><code>while (ans &gt; 0 &amp;&amp; *s.rbegin() % 2 == 0) {
-    int mx = *s.rbegin();
-    s.erase(mx);
-    s.insert(mx / 2);
+<pre><code>// 【语法提示】while 在条件成立时反复执行；% 是取余；整数 / 整数是整除，小数部分丢掉；
+//   min / max 取较小 / 较大的值
+while (ans &gt; 0 &amp;&amp; *s.rbegin() % 2 == 0) {  // 当 ans &gt; 0 &amp;&amp; *s.rbegin() % 2 == 0 成立时循环
+    int mx = *s.rbegin();  // 定义 mx，初值 = *s.rbegin()
+    s.erase(mx);  // 调用 s.erase(mx)
+    s.insert(mx / 2);  // 调用 s.insert(mx / 2)
+    // 更新 ans：取 ans 和 *s.rbegin() - *s.begin() 中较小的值
     ans = min(ans, *s.rbegin() - *s.begin());
 }</code></pre>
 <p>为什么只动最大：把非最大的偶数除以 2 只会让 max−min 变大或不变（最小值可能被拉低，最大值不动），不会产生更优解；而最大元素不降下来，max−min 就降不下来。</p>
@@ -54,9 +57,10 @@ a{color:var(--acc)}
 <p><strong>题目</strong>：每只兔子回答「和我同色的兔子还有几只」（不含自己），回答 k 的兔子说明同色共 k+1 只。求森林里<strong>最少</strong>可能有多少只兔子。LeetCode 781，<code>n ≤ 1000</code>，<code>answers[i] ≤ 999</code>。链接：https://leetcode.cn/problems/rabbits-in-forest/</p>
 <p><strong>关键观察</strong>：回答相同的兔子，<strong>能塞进同一组就塞进同一组</strong>——一组固定是 k+1 只，凑满不亏，凑不满也得按 k+1 只算（那几只没被问到）。</p>
 <p><strong>关键一步</strong>：先统计每个回答 k 出现的次数 <code>c</code>，答案累加 <code>ceil(c / (k+1)) * (k+1)</code>：</p>
-<pre><code>for k in 0..999:
+<pre><code>// 【语法提示】整数 / 整数是整除，小数部分丢掉
+for k in 0..999:
     if cnt[k] &gt; 0:
-        ans += (cnt[k] + k) / (k + 1) * (k + 1);</code></pre>
+        ans += (cnt[k] + k) / (k + 1) * (k + 1);  // ans 加上 (cnt[k] + k) / (k + 1) * (k + 1)</code></pre>
 <p>因为<strong>回答相同的兔子最多只能有 k+1 只同色</strong>，多出来的必须另开一组，而另开一组至少要 k+1 只。</p>
 <p><strong>边界与易错</strong>：</p>
 <ul><li>向上取整写成 <code>(c + (k+1) - 1) / (k+1)</code>，别写成 <code>c/(k+1)+1</code>（整除时多算一组）。</li><li>回答 0 的兔子，每组就 1 只，<code>cnt[0]</code> 直接全加上。</li><li>这类题不需要排序也不需要堆，纯计数；别一上来就排序浪费时间。</li></ul>
@@ -67,8 +71,9 @@ a{color:var(--acc)}
 <p><strong>关键观察</strong>：每次操作对奇偶性<strong>不产生任何影响</strong>——+2、−2 都不改奇偶。所以奇数只能对奇数、偶数只能对偶数，<strong>两组各配各的</strong>。</p>
 <p><strong>为什么排序后一一对应最优</strong>：同一组内，把 <code>nums</code> 和 <code>target</code> 都排好序，第 i 个配第 i 个；交换任意两对配对，<code>|a−b|+|c−d|</code> 只会变大或不变（排序不等式）。所以配对方式被唯一确定。</p>
 <p><strong>关键一步</strong>：先按奇偶把两个数组都分成「前半奇数、后半偶数」，四段各自排序，再累加绝对差、除以 4：</p>
-<pre><code>ans += |nums[i] - target[i]|  // 对所有 i
-return ans / 4;</code></pre>
+<pre><code>// 【语法提示】整数 / 整数是整除，小数部分丢掉；return 结束函数并返回结果
+ans += |nums[i] - target[i]|  // 对所有 i
+return ans / 4;  // 返回 ans / 4</code></pre>
 <p>除以 4 是因为<strong>一次操作同时改变两个元素各 2</strong>，一共消化掉 4 个单位的总差距。</p>
 <p><strong>边界与易错</strong>：</p>
 <ul><li>差值和要开 <code>long long</code>：<code>n=10⁵</code>、差值 10⁹ 量级，和能到 10¹⁴。</li><li>分组用「交换到前面」的 <code>split</code>（双指针），别用 <code>vector</code> 拷贝再 <code>erase</code>，否则 O(n²)。</li><li>题目保证有解；若无解（两组元素个数不匹配）这种输入不在范围里，别为它写特判。</li><li>别漏「同一组内排序」——只分奇偶不排序就配对是错的。</li></ul>
@@ -79,11 +84,14 @@ return ans / 4;</code></pre>
 <p><strong>关键观察</strong>：两人组队的得分 = <code>min(aᵢ+aⱼ, bᵢ+bⱼ) / 2</code>。谁的「短板」更短，就由谁决定——所以要看每个人自己的 <code>aᵢ − bᵢ</code>：a 明显小于 b 的人，队伍的分被 a 卡住；反之被 b 卡住。</p>
 <p><strong>为什么按 <code>|a−b|</code> 升序排</strong>：如果一个人 <code>|a−b|</code> 大，他做队友时提供的「强项」帮不上忙（短板在另一头）。把 <code>|a−b|</code> 从小到大处理，处理到 i 时，前面所有人 <code>|a−b|</code> 都不超过它，于是 i 的短板方向决定一切：i 是 <code>a≤b</code>，就去找前面<strong>a 最大</strong>的人；i 是 <code>a&gt;b</code>，就去找前面 <strong>b 最大</strong>的人。</p>
 <p><strong>关键一步</strong>：排序后线性扫，边扫边维护「左边见过的最大 a」和「最大 b」：</p>
-<pre><code>for (i = 1..n-1) {
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   整数 / 整数是整除，小数部分丢掉；min / max 取较小 / 较大的值
+for (i = 1..n-1) {  // for 循环：按括号里的规则重复执行
+    // 如果 nums[i][0] &lt;= nums[i][1] 成立，执行 best = max(best, maxA + nums[i][0])
     if (nums[i][0] &lt;= nums[i][1]) best = max(best, maxA + nums[i][0]);
-    else                          best = max(best, maxB + nums[i][1]);
-    maxA = max(maxA, nums[i][0]);
-    maxB = max(maxB, nums[i][1]);
+    else                          best = max(best, maxB + nums[i][1]);  // 否则走这个分支
+    maxA = max(maxA, nums[i][0]);  // 更新 maxA：取 maxA 和 nums[i][0] 中较大的值
+    maxB = max(maxB, nums[i][1]);  // 更新 maxB：取 maxB 和 nums[i][1] 中较大的值
 }
 输出 best / 2.0</code></pre>
 <p><strong>边界与易错</strong>：</p>
@@ -95,8 +103,9 @@ return ans / 4;</code></pre>
 <p><strong>关键观察</strong>：一个值在一个严格递增序列里<strong>最多出现一次</strong>。所以出现次数最多的那个值 <code>maxCnt</code>，决定了「至少要分成 maxCnt 段」——每段最多放一个它。</p>
 <p><strong>为什么 <code>n / maxCnt ≥ k</code> 就够</strong>：按值从小到大，把第 j 次出现的元素放进第 j 段，这样每段内部天然严格递增（同一个值不会进同一段），一共 maxCnt 段，平均长度 <code>n / maxCnt</code>。只要 <code>n / maxCnt ≥ k</code>，就存在每段都 ≥ k 的分法。</p>
 <p><strong>关键一步</strong>：一次扫描求最大词频，然后整除比较：</p>
-<pre><code>maxCnt = max 连续相同元素的长度
-return n / maxCnt &gt;= k;</code></pre>
+<pre><code>// 【语法提示】整数 / 整数是整除，小数部分丢掉；return 结束函数并返回结果
+maxCnt = max 连续相同元素的长度
+return n / maxCnt &gt;= k;  // 返回 n / maxCnt &gt;= k</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ul><li>比较用的是<strong>向下取整后的平均长度</strong> <code>n / maxCnt &gt;= k</code>，别再手动 <code>+1</code> 或写成 <code>n &gt; k * maxCnt</code>，后者在整除时会错判边界。</li><li>必须用「严格递增」——所以同值只能在不同的段里，最大词频是唯一的瓶颈。</li><li>数组已有序（题目保证），不用再排序；如果输入没排序，这题的结论会变，必须自己先排。</li><li><code>maxCnt</code> 初值取 1，注意最后一段的统计别漏（循环外再 <code>max</code> 一次）。</li></ul>
 <p><strong>自测</strong>：<code>4 1 / 1 2 3 4</code> → 期望 <code>true</code>——本次已运行。<code>4 3 / 1 1 2 2</code> → 期望 <code>false</code>（maxCnt=2，4/2=2 < 3）——本次已运行。能抓到「长度条件用错方向」。</p>
@@ -106,10 +115,12 @@ return n / maxCnt &gt;= k;</code></pre>
 <p><strong>关键观察</strong>：不一定要在「当前缺油」的那一刻才决定加哪站的油——<strong>可以先把经过的站都记下来，等真的走不动了，再回头挑一个油最多的站加</strong>。因为加油不改变已经走过的路程，只增加剩余油量，所以「回头补加」和「当时就加」等价。</p>
 <p><strong>状态与不变式</strong>：<code>cur</code> = 当前能到达的最远位置，<code>heap</code> = <strong>已经路过但还没加过油</strong>的站里所有油量（大根堆）。不变式：heap 里的站全部满足「位置 ≤ cur」，一次都没加过。</p>
 <p><strong>关键一步</strong>：按位置排序后逐个「推进」，走不动了就弹堆、加一次油、次数 +1：</p>
-<pre><code>while (cur &lt; target) {
+<pre><code>// 【语法提示】while 在条件成立时反复执行；if / else 根据条件走不同分支；++ 加 1，-- 减 1；
+//   return 结束函数并返回结果
+while (cur &lt; target) {  // 当 cur &lt; target 成立时循环
     while (i &lt; n &amp;&amp; stations[i][0] &lt;= cur) heap.push(stations[i++][1]);
-    if (heap.empty()) return -1;
-    cur += heap.top(); heap.pop(); ans++;
+    if (heap.empty()) return -1;  // 如果 heap.empty( 成立，执行 ) return -1
+    cur += heap.top(); heap.pop(); ans++;  // cur 加上 heap.top(); heap.pop(); ans++
 }</code></pre>
 <p>贪心为什么对：每次都必须加油时，选<strong>油最多</strong>的那站，能让 <code>cur</code> 推进得最远——用一次加油换来最大的可达范围，是标准的「交换论证」：任意最优解在这一步选的站，油量不高于堆顶，把两者换过来不会变差。</p>
 <p><strong>边界与易错</strong>：</p>

@@ -42,14 +42,16 @@ a{color:var(--acc)}
 <p><strong>状态与不变量</strong>：</p>
 <ul><li><code>h[]</code>：超级源点到各点的最短路；SPFA 里 <code>update[v]</code> 是入队次数，<code>&gt; n</code> 即有负环。</li><li><code>where[v]</code>：反向索引堆里的位置，<code>-1</code> 从未进堆、<code>-2</code> 已弹出、<code>≥0</code> 在堆上的下标。</li><li>重标号后所有边 <code>w' ≥ 0</code>，Dijkstra 的正确性由这个不变量保证。</li><li>两份实现的算法完全一致，只差堆：<code>_1</code> 手写反向索引堆，<code>_2</code> 用 <code>std::priority_queue</code> 懒删除。</li></ul>
 <p><strong>关键一步</strong>：</p>
-<pre><code>for (int u = 1; u &lt;= n; u++)
-    for (int e = head[u]; e &gt; 0; e = nxt[e])
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；++ 加 1，-- 减 1
+for (int u = 1; u &lt;= n; u++)  // for 循环：u &lt;= n 时执行，每轮 u++
+    for (int e = head[u]; e &gt; 0; e = nxt[e])  // for 循环：e &gt; 0 时执行，每轮 e = nxt[e]
         weight[e] += h[u] - h[to[e]];          // 重标号，边权变成非负
 // 每个源点：
-dijkstra(i);
+dijkstra(i);  // 调用 dijkstra(i)
 ans += 1LL * j * (dist[j] - h[i] + h[j]);       // 还原</code></pre>
 <p>SPFA 判负环：</p>
-<pre><code>if (++update[v] &gt; n) return true;               // 某个点第 n+1 次入队</code></pre>
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；++ 加 1，-- 减 1；return 结束函数并返回结果
+if (++update[v] &gt; n) return true;               // 某个点第 n+1 次入队</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ul><li>超级源点 0 的 <code>h[0] = 0</code>，但它<strong>不参与</strong>重标号和答案计算，只用来求势能。</li><li><code>h[]</code> 用 <code>int</code> 存；若边权绝对值很大（比如 <code>10⁹</code> 且路径很长），<code>h[u]+w</code> 会溢出 <code>int</code>，这时必须换 <code>long long</code>。P5905 的实际边权范围待核实，代码按 <code>int</code> 写。</li><li>重标号要遍历<strong>所有边</strong>，包括重边和自环；自环 <code>w' = w ≥ 0</code> 不会破坏非负性。</li><li>不可达判断用 <code>dist[j] == INF</code>，但重标号后可达距离也可能等于 <code>INF</code> 吗？不会，<code>INF = 10⁹</code> 远大于任何真实最短路；如果数据更大要同步放大 <code>INF</code>。</li><li>答案里 <code>j * dist</code> 必须 <code>1LL *</code>，<code>n=3000</code> 时总和能到 <code>10¹³</code> 量级。</li><li>有负环时<strong>只输出一行 <code>-1</code></strong>，不要继续跑 Dijkstra。</li><li>反向索引堆版：<code>addOrUpdateOrIgnore</code> 里 <code>where[v] == -2</code>（已确定）直接返回，别再更新；<code>pop()</code> 里先 <code>swap(0, --heapSize)</code> 再 <code>heapify(0)</code>，最后标 <code>-2</code>。</li><li><code>_2</code> 的 <code>priority_queue</code> 用 <code>operator&lt;</code> 反向定义成小根堆；<code>heap</code> 是 <code>static</code>，多源循环时上一轮必须已经弹空。</li><li>SPFA 队列在 <code>n=3000</code> 时入队总次数可达 <code>(n+1)² ≈ 9×10⁶</code>；Java 原版写死 5000001 有越界风险，C++ 版改成按 <code>n</code> 动态扩容的 <code>vector</code>（这属于移植修正，不改算法）。</li></ul>
 <p><strong>自测</strong>：</p>
@@ -68,8 +70,10 @@ ans += 1LL * j * (dist[j] - h[i] + h[j]);       // 还原</code></pre>
 <p><strong>题目</strong>：给 <code>n</code> 个点的有向图邻接矩阵，求关系矩阵 <code>b</code>：<code>i</code> 经过<strong>至少一条边</strong>能到 <code>j</code> 则 <code>b[i][j]=1</code>。</p>
 <p><strong>关键观察</strong>：Floyd 求传递闭包的本质是「枚举中转点 k，若 i 能到 k，则 k 能到的点 i 也都能到」。把「行」压成 bitset，这一句就是一次按位或：<code>dp[i] |= dp[k]</code>。<code>n ≤ 100</code>，<code>O(n³/64)</code> 秒过。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>for (int bridge = 1; bridge &lt;= n; bridge++)
-    for (int i = 1; i &lt;= n; i++)
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   ++ 加 1，-- 减 1
+for (int bridge = 1; bridge &lt;= n; bridge++)  // for 循环：bridge &lt;= n 时执行，每轮 bridge++
+    for (int i = 1; i &lt;= n; i++)  // for 循环：i &lt;= n 时执行，每轮 i++
         if (dp[i][bridge])
             dp[i] |= dp[bridge];     // i→bridge 且 bridge→* ⇒ i→*</code></pre>
 <p><strong>为什么按这几版演进</strong>：<code>_1</code> 读 <code>int s</code>，再 <code>dp[i][j] = (s == 1)</code>，只认空格分隔的 <code>0 1 0</code>；<code>_2</code> 直接读 <code>char</code>，<code>dp[i][j] = s</code>（<code>'0'/'1'</code> 的 ASCII 非零即真），<code>010</code> 这种连写的行也吃。两版闭包逻辑一样，差别只在读入。</p>
@@ -91,9 +95,10 @@ ans += 1LL * j * (dist[j] - h[i] + h[j]);       // 还原</code></pre>
 <p><strong>题目</strong>：<code>n</code> 个点的有向图，统计所有可达有序点对 <code>(i,j)</code> 的个数，<strong>自己到自己也算</strong>，即 <code>(i,i)</code> 计入答案。<code>n ≤ 2000</code>。</p>
 <p><strong>关键观察</strong>：和上一题同一份闭包，但这里对角线要算：先 <code>dp[i][i] = true</code>，再跑闭包，最后 <code>Σ dp[i].count()</code>。<code>n=2000</code> 时 bitset 是 <code>2001²/8 ≈ 500KB</code>，闭包约 <code>2000³/64 ≈ 1.25×10⁸</code> 次按位或，能过。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>for (int i = 1; i &lt;= n; i++) dp[i][i] = true;   // 自己到自己可达
-floyd();
-int ans = 0;
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；++ 加 1，-- 减 1
+for (int i = 1; i &lt;= n; i++) dp[i][i] = true;   // 自己到自己可达
+floyd();  // 调用 floyd()
+int ans = 0;  // 定义 ans，初值 = 0
 for (int i = 1; i &lt;= n; i++) ans += (int) dp[i].count();</code></pre>
 <p><strong>为什么按这几版演进</strong>：<code>_1</code> 读入时做 <code>s == '1'</code> 转换并把矩阵清零；<code>_2</code> 直接 <code>dp[i][j] = s=='1'</code>，省掉 <code>reset()</code>。逻辑一致。</p>
 <p><strong>边界与易错</strong>：</p>
@@ -110,8 +115,11 @@ for (int i = 1; i &lt;= n; i++) ans += (int) dp[i].count();</code></pre>
 <p><strong>题目</strong>：<code>n</code> 头牛，给 <code>m</code> 条「a 强于 b」的关系，问有多少头牛的名次<strong>已经完全确定</strong>。<code>n ≤ 100</code>。</p>
 <p><strong>关键观察</strong>：一头牛 i 的名次确定 ⇔ 它和其余 <code>n-1</code> 头牛<strong>两两都能比出强弱</strong>（要么 i 能到 j，要么 j 能到 i）。闭包后枚举无序对 <code>(i,j)</code>，只要能分胜负就给两边的计数各 +1，最后数 <code>cnt[i] == n-1</code> 的个数。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>for (int i = 1; i &lt;= n; i++)
-    for (int j = i + 1; j &lt;= n; j++)
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   ++ 加 1，-- 减 1
+for (int i = 1; i &lt;= n; i++)  // for 循环：i &lt;= n 时执行，每轮 i++
+    for (int j = i + 1; j &lt;= n; j++)  // for 循环：j &lt;= n 时执行，每轮 j++
+        // 如果 dp[i][j] || dp[j][i] 成立，执行大括号里的语句
         if (dp[i][j] || dp[j][i]) { cnt[i]++; cnt[j]++; }</code></pre>
 <p><strong>为什么按这几版演进</strong>：<code>_1</code> 读入前 <code>reset()</code>，<code>_2</code> 不 reset（<code>static</code> 全 0 且每个格子都会覆盖）。算法一致。</p>
 <p><strong>边界与易错</strong>：</p>
@@ -128,10 +136,12 @@ for (int i = 1; i &lt;= n; i++) ans += (int) dp[i].count();</code></pre>
 <p><strong>题目</strong>：已知 <code>m</code> 条强弱关系，问<strong>还要预先准备多少次询问</strong>才能保证排出完整名次——也就是统计「无法互相判定强弱」的无序点对个数。<code>n ≤ 1000</code>。</p>
 <p><strong>关键观察</strong>：和上一题互补：那边数「已确定」的牛，这边数「还不确定」的对。闭包后对每个 <code>i&lt;j</code>，若 <code>!dp[i][j] &amp;&amp; !dp[j][i]</code> 就说明这一对还缺一条关系，答案 +1。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>int need = 0;
-for (int i = 1; i &lt;= n; i++)
-    for (int j = i + 1; j &lt;= n; j++)
-        if (!dp[i][j] &amp;&amp; !dp[j][i]) need++;</code></pre>
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   ++ 加 1，-- 减 1
+int need = 0;  // 定义 need，初值 = 0
+for (int i = 1; i &lt;= n; i++)  // for 循环：i &lt;= n 时执行，每轮 i++
+    for (int j = i + 1; j &lt;= n; j++)  // for 循环：j &lt;= n 时执行，每轮 j++
+        if (!dp[i][j] &amp;&amp; !dp[j][i]) need++;  // 如果 !dp[i][j] &amp;&amp; !dp[j][i] 成立，把 need 加 1</code></pre>
 <p><strong>为什么按这几版演进</strong>：<code>_1</code> 显式 <code>reset()</code>，<code>_2</code> 依赖全局零初始化；其余一致。</p>
 <p><strong>边界与易错</strong>：</p>
 <ul><li>两个条件都要 <code>!</code>，写成 <code>||</code> 就把「单向可达」也算成不可比了。</li><li>对角线不能置 true，否则每对判断不受影响，但语义上别混。</li><li><code>n=1000</code> 时 <code>bitset&lt;1001&gt;</code> 约 125KB，闭包 <code>1000³/64 ≈ 1.5×10⁷</code>，很快。</li><li>答案最大 <code>C(1000,2) ≈ 5×10⁵</code>，<code>int</code> 够。</li><li>输入边可能重复，闭包不受影响。</li></ul>
@@ -145,11 +155,15 @@ for (int i = 1; i &lt;= n; i++)
 <p><strong>题目</strong>：路径的代价定义为<strong>路径上所有点编号的最大值</strong>（含起点、终点）。<code>q</code> 次询问 <code>s t</code>，求最小代价，不可达输出 <code>-1</code>。<code>n ≤ 2000</code>、<code>q ≤ 10⁴</code>。</p>
 <p><strong>关键观察</strong>：Floyd 按 <code>bridge</code> 从 1 到 n 递增枚举中转点。当处理完 <code>bridge = k</code> 时，<code>dp[s][t]</code> 为真 ⇔ 存在一条<strong>只用编号 ≤ k 的点</strong>作为中转的路径。所以 <code>dp[s][t]</code> <strong>第一次</strong>变真的那个 k，就是最小瓶颈；如果路径端点编号比 k 大，代价要取 <code>max(k, s, t)</code>。</p>
 <p><strong>关键一步</strong>：边做闭包边回答，答案只填一次：</p>
-<pre><code>for (int bridge = 1; bridge &lt;= n; bridge++) {
-    for (int i = 1; i &lt;= n; i++)
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   ++ 加 1，-- 减 1；min / max 取较小 / 较大的值
+for (int bridge = 1; bridge &lt;= n; bridge++) {  // for 循环：bridge &lt;= n 时执行，每轮 bridge++
+    for (int i = 1; i &lt;= n; i++)  // for 循环：i &lt;= n 时执行，每轮 i++
+        // 如果 dp[i][bridge] 成立，执行 dp[i] |= dp[bridge]
         if (dp[i][bridge]) dp[i] |= dp[bridge];
-    for (int i = 1; i &lt;= q; i++)
+    for (int i = 1; i &lt;= q; i++)  // for 循环：i &lt;= q 时执行，每轮 i++
         if (ans[i] == -1 &amp;&amp; dp[s[i]][t[i]])
+            // 把 max(bridge, max(s[i], t[i])) 的结果赋给 ans[i]
             ans[i] = max(bridge, max(s[i], t[i]));
 }</code></pre>
 <p><strong>为什么按这几版演进</strong>：<code>_1</code> 读入时 <code>reset()</code>，<code>_2</code> 不 reset；算法一致。</p>
@@ -172,10 +186,12 @@ for (int i = 1; i &lt;= n; i++)
 <p><strong>题目</strong>：逐条加入 <code>A&lt;B</code> 形式的关系，判断三件事之一：首次能唯一确定完整排名 → <code>Sorted sequence determined after k relations: xxx.</code>；首次出现矛盾 → <code>Inconsistency found after k relations.</code>；加完仍不确定 → <code>Sorted sequence cannot be determined.</code>。<code>n ≤ 26</code>、<code>m ≤ 600</code>。</p>
 <p><strong>关键观察</strong>：<code>n</code> 只有 26，每加一条边就重跑一次 bitset 闭包，然后用 <code>check()</code> 三态判断：有 <code>dp[i][i]</code>（成环）返回 2；存在不可比点对返回 0；否则返回 1（全序）。<strong>一旦判出 1 或 2 立即停</strong>，因为要的是「首次」。确定顺序后，<code>dp[i]</code> 里全是比 i 大的点，个数 <code>c</code>，则 i 的名次是 <code>n-c</code>（0 起），直接 <code>order[n-c] = 'A'+i-1</code>。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>static int check() {
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   ++ 加 1，-- 减 1；return 结束函数并返回结果
+static int check() {  // 定义函数 check
     for (int i = 1; i &lt;= n; i++) if (dp[i][i]) return 2;          // 环
-    for (int i = 1; i &lt;= n; i++)
-        for (int j = i + 1; j &lt;= n; j++)
+    for (int i = 1; i &lt;= n; i++)  // for 循环：i &lt;= n 时执行，每轮 i++
+        for (int j = i + 1; j &lt;= n; j++)  // for 循环：j &lt;= n 时执行，每轮 j++
             if (!dp[i][j] &amp;&amp; !dp[j][i]) return 0;                  // 还不唯一
     return 1;                                                      // 全序
 }

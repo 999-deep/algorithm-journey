@@ -41,27 +41,33 @@ a{color:var(--acc)}
 <p><strong>为什么 O(k log n)</strong>：虚树节点数 ≤ 2k（k 个关键点 + 至多 k−1 个相邻 LCA），每条虚树边都是原树上的一条<strong>祖先—后代路径</strong>，长度用 <code>dep</code> 差（或路径最小边权、路径边权和）带过去。</p>
 <h4>建树方式一：二次排序 + LCA 连边（PPT 推荐，本集全部采用）</h4>
 <ol><li>关键点按 <code>dfn</code> 升序排序；</li><li>相邻两项取 LCA，和关键点一起放进 <code>tmp</code>；</li><li><code>tmp</code> 再按 <code>dfn</code> 排序，去重；</li><li>遍历去重后的 <code>tmp</code>，把 <code>lca(tmp[i], tmp[i+1])</code> 连到 <code>tmp[i+1]</code> 上（此时 <code>tmp[i]</code> 一定是祖先，连出来就是虚树的边）；</li><li>返回 <code>tmp[1]</code>，即虚树的头节点（<strong>不一定是整棵树的头节点</strong>）。</li></ol>
-<pre><code>sortByDfn(arr, 1, k);
-int len = 0;
-for (int i = 1; i &lt; k; i++) {
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；++ 加 1，-- 减 1；return 结束函数并返回结果
+sortByDfn(arr, 1, k);  // 调用 sortByDfn(arr, 1, k)
+int len = 0;  // 定义 len，初值 = 0
+for (int i = 1; i &lt; k; i++) {  // for 循环：i &lt; k 时执行，每轮 i++
     tmp[++len] = arr[i];
     tmp[++len] = getLca(arr[i], arr[i + 1]);
 }
 tmp[++len] = arr[k];
 sortByDfn(tmp, 1, len);          // 再排一次 + 去重
-for (int i = 1; i &lt; unique; i++) {
+for (int i = 1; i &lt; unique; i++) {  // for 循环：i &lt; unique 时执行，每轮 i++
     addEdgeV(getLca(tmp[i], tmp[i + 1]), tmp[i + 1]);   // 只上连下
 }
-return tmp[1];</code></pre>
+return tmp[1];  // 返回 tmp[1]</code></pre>
 <h4>建树方式二：单调栈</h4>
 <p>关键点同样先按 <code>dfn</code> 排序，然后维护一条<strong>栈里 dfn 递增的链</strong>：</p>
-<pre><code>stk[++top] = arr[1];
-for (int i = 2; i &lt;= k; i++) {
-    int x = arr[i], lca = getLca(x, stk[top]);
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   ++ 加 1，-- 减 1
+stk[++top] = arr[1];
+for (int i = 2; i &lt;= k; i++) {  // for 循环：i &lt;= k 时执行，每轮 i++
+    int x = arr[i], lca = getLca(x, stk[top]);  // 定义 x，初值 = arr[i], lca = getLca(x, stk[top])
+    // 当 top &gt; 1 &amp;&amp; dfn[stk[top - 1]] &gt;= dfn[lca] 成立时循环，执行大括号里的语句
     while (top &gt; 1 &amp;&amp; dfn[stk[top - 1]] &gt;= dfn[lca]) { addEdgeV(stk[top - 1], stk[top]); top--; }
+    // 如果 lca != stk[top] 成立，执行大括号里的语句
     if (lca != stk[top]) { addEdgeV(lca, stk[top]); stk[top] = lca; }
     stk[++top] = x;
 }
+// 当 top &gt; 1 成立时循环，执行大括号里的语句
 while (top &gt; 1) { addEdgeV(stk[top - 1], stk[top]); top--; }</code></pre>
 <p>流程不如第一种好记（弹栈条件、<code>lca</code> 替换栈顶这两处最容易写错），本集每道题都默认用第一种，第二种作为备用实现保留在 <code>buildVirtualTree2</code>。</p>
 <h4>三个必须记住的细节（PPT 第 3 页）</h4>
@@ -73,13 +79,15 @@ while (top &gt; 1) { addEdgeV(stk[top - 1], stk[top]); top--; }</code></pre>
 <p><strong>题目</strong>：n 个点的树，q 次查询，每次给 k 个<strong>不同的重要点</strong>，其余点是非重要点。可以攻占非重要点（被攻占的点不能通行），要让重要点两两不连通，打印最少攻占数；做不到打印 −1。<code>1 ≤ n, q ≤ 10⁵</code>，<code>Σk ≤ 10⁵</code>。</p>
 <p><strong>关键观察</strong>：重要点两两不连通 ⇔ 每对「有祖先关系的重要点」之间必须被攻占点隔开。攻占点只能是<strong>非重要点</strong>，所以一旦出现「重要点的父节点也是重要点」，这条路无解，直接 −1。其余情况在虚树上自底向上贪心：子树里还有「没被隔开的重要点」就往上传，一旦某个点下面挂了 ≥ 2 个这样的重要点，就在这个点攻占一次，把它们全隔开。</p>
 <p><strong>关键一步</strong>：<code>siz[u]</code> 记「子树里还连通着的重要点个数」（0 或 1 才有意义），<code>cost[u]</code> 记攻击数：</p>
-<pre><code>static void dp(int u) {
-    cost[u] = siz[u] = 0;
-    for (int e = headv[u]; e &gt; 0; e = nextv[e]) {
-        int v = tov[e];
-        dp(v);
-        cost[u] += cost[v];
-        siz[u] += siz[v];
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   ++ 加 1，-- 减 1
+static void dp(int u) {  // 定义函数 dp
+    cost[u] = siz[u] = 0;  // 把 siz[u] = 0 的结果赋给 cost[u]
+    for (int e = headv[u]; e &gt; 0; e = nextv[e]) {  // for 循环：e &gt; 0 时执行，每轮 e = nextv[e]
+        int v = tov[e];  // 定义 v，初值 = tov[e]
+        dp(v);  // 调用 dp(v)
+        cost[u] += cost[v];  // cost[u] 加上 cost[v]
+        siz[u] += siz[v];  // siz[u] 加上 siz[v]
     }
     if (isKey[u]) { cost[u] += siz[u]; siz[u] = 1; }   // 重要点不能自己攻占，只能隔开下面的
     else if (siz[u] &gt; 1) { cost[u]++; siz[u] = 0; }    // 攻占自己，两个以上重要点被切断
@@ -102,16 +110,21 @@ while (top &gt; 1) { addEdgeV(stk[top - 1], stk[top]); top--; }</code></pre>
 <p><strong>题目</strong>：n 个点的树，每对重要点之间建一条新通道，代价是两点树上距离；每次查询给 k 个点，打印所有新通道的<strong>代价和 / 最小值 / 最大值</strong>。<code>n ≤ 10⁶</code>，<code>q ≤ 5×10⁴</code>，<code>Σk ≤ 2n</code>。</p>
 <p><strong>关键观察</strong>：k 个点的两两距离和、最小距离、最大距离，全都能在虚树上<strong>自底向上合并</strong>出来：一个点 u 的子树里若已有 <code>siz[u]</code> 个关键点、到 u 的距离和为 <code>sum[u]</code>，那么新并入一个孩子 v（边长 len）时，新增的「跨 u 的点对」贡献是 <code>(sum[u] + siz[u]·len)·siz[v] + sum[v]·siz[u]</code>；最小值/最大值则用「u 子树内到 u 最近/最远的距离」<code>near[u] / far[u]</code> 两两拼。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>for (int e = headv[u]; e &gt; 0; e = nextv[e]) {
-    int v = tov[e];
-    long long len = dep[v] - dep[u];
+<pre><code>// 【语法提示】long long 是 64 位整数（约 ±9×10^18），防溢出；for 按「初值；条件；更新」重复执行；
+//   min / max 取较小 / 较大的值
+for (int e = headv[u]; e &gt; 0; e = nextv[e]) {  // for 循环：e &gt; 0 时执行，每轮 e = nextv[e]
+    int v = tov[e];  // 定义 v，初值 = tov[e]
+    long long len = dep[v] - dep[u];  // 定义 len，初值 = dep[v] - dep[u]
+    // costSum 加上 (sum[u] + 1LL * siz[u] * len) * siz[v] + sum[v] * siz[u]
     costSum += (sum[u] + 1LL * siz[u] * len) * siz[v] + sum[v] * siz[u];
-    siz[u] += siz[v];
-    sum[u] += sum[v] + len * siz[v];
+    siz[u] += siz[v];  // siz[u] 加上 siz[v]
+    sum[u] += sum[v] + len * siz[v];  // sum[u] 加上 sum[v] + len * siz[v]
+    // 更新 costMin：取 costMin 和 near[u] + near[v] + len 中较小的值
     costMin = min(costMin, near[u] + near[v] + len);
+    // 更新 costMax：取 costMax 和 far[u] + far[v] + len 中较大的值
     costMax = max(costMax, far[u] + far[v] + len);
-    near[u] = min(near[u], near[v] + len);
-    far[u]  = max(far[u],  far[v]  + len);
+    near[u] = min(near[u], near[v] + len);  // 更新 near[u]：取 near[u] 和 near[v] + len 中较小的值
+    far[u]  = max(far[u],  far[v]  + len);  // 更新 far[u]：取 far[u] 和 far[v]  + len 中较大的值
 }</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ol><li><code>costSum</code> 用 <code>long long</code>：<code>10⁶</code> 个点、距离 <code>10⁶</code>、点对 <code>10¹²</code> 量级，<code>int</code> 必爆。</li><li><code>near[u]</code> 初值 <code>INF</code>、<code>far[u]</code> 初值 <code>-INF</code>，只有 <code>isKey[u]</code> 时才置 0；否则单关键点查询会把 <code>INF</code> 当答案。</li><li><strong>最小/最大值只统计「至少两个关键点」的查询</strong>：<code>k = 1</code> 时没有任何点对，题面也是无意义输出，实现里 <code>costMin / costMax</code> 保持初值即可。</li><li><code>n ≤ 10⁶</code> 时递归 <code>dfs</code> + 递归 <code>dp</code> 都会爆栈，作者在 <code>Code02_*2.cpp</code> 里写成迭代版（<code>dfs2 / dp2</code> 手工栈）；<code>*1.cpp</code> 保留了递归版并对齐 java 源码，跑大盘数据记得加 <code>&quot;-Wl,--stack,268435456&quot;</code>。</li><li>合并时 <code>len</code> 用的是 <code>dep[v] - dep[u]</code>（虚树边被压成一条链），不是 1。</li></ol>
@@ -129,11 +142,14 @@ while (top &gt; 1) { addEdgeV(stk[top - 1], stk[top]); top--; }</code></pre>
 <p><strong>题目</strong>：带边权的树，每次给 k 个关键点（<strong>保证不含 1 号点</strong>），可以切断任意边（代价是边权），让所有关键点都到不了 1 号点，打印最小总代价。<code>1 ≤ n, q ≤ 5×10⁵</code>，<code>Σk ≤ 5×10⁵</code>。</p>
 <p><strong>关键观察</strong>：一个关键点要断开与根的连接，最省的办法是「切它到根这条路径上<strong>最便宜</strong>的那条边」；但若干关键点可能共用同一条便宜边，所以在虚树上自底向上合并：<code>cost[u]</code> 表示「u 的子树里所有关键点都断开」的最小代价，孩子 v 要么单独切它（代价 = 虚树边权，即 u→v 这段路径上的最小边权），要么沿用 v 子树内的最优。</p>
 <p><strong>关键一步</strong>：<code>mindist[u][p]</code> 是「u 往上跳 2^p 步这段路径的最小边权」，沿 LCA 求 <code>getDist(u, v)</code> 时顺手取 min；虚树边权就是它：</p>
-<pre><code>static void dp(int u) {
+<pre><code>// 【语法提示】long long 是 64 位整数（约 ±9×10^18），防溢出；for 按「初值；条件；更新」重复执行；
+//   if / else 根据条件走不同分支；min / max 取较小 / 较大的值
+static void dp(int u) {  // 定义函数 dp
     for (int e = headv[u]; e &gt; 0; e = nextv[e]) dp(tov[e]);
-    cost[u] = 0;
+    cost[u] = 0;  // 把 0 的结果赋给 cost[u]
+    // for 循环：e &gt; 0 时执行，每轮 e = nextv[e]
     for (int e = headv[u], v, w; e &gt; 0; e = nextv[e]) {
-        v = tov[e]; w = weightv[e];
+        v = tov[e]; w = weightv[e];  // 把 tov[e]; w = weightv[e] 的结果赋给 v
         if (isKey[v]) cost[u] += w;                          // 关键点孩子：直接切这条边
         else cost[u] += min(cost[v], (long long) w);         // 非关键点：切边 或 用子树方案
     }
@@ -156,17 +172,20 @@ while (top &gt; 1) { addEdgeV(stk[top - 1], stk[top]); top--; }</code></pre>
 <p><strong>关键观察</strong>：虚树只保留了「关键点 + LCA」，被压掉的整条链上还有大量普通节点，<strong>它们的归属不能漏</strong>。做法是三遍 dp：</p>
 <ol><li><code>dp1</code>：预处理原树 <code>siz[u]</code>（子树大小）、欧拉 dfn；</li><li><code>dp2</code>：从虚树头往下传「最近管理点」<code>manager[u] / dist[u]</code>（<strong>只看虚树边</strong>）；</li><li><code>dp3</code>：自底向上数答案，并对每条虚树边 (u → v) 上「被压掉的中间点」做一次 <code>amend</code> 修正——在这段链上只有一个分界点：靠近 u 的归 <code>manager[u]</code>，靠近 v 的归 <code>manager[v]</code>。</li></ol>
 <p><strong>关键一步</strong>：<code>amend</code> 用倍增找分界点——x 从 v 往上跳，只要「跳到 x 后归 v 更优（距离更近，或距离相同编号更小）」就继续往上：</p>
-<pre><code>for (int p = MAXP - 1; p &gt;= 0; p--) {
-    int jump = stjump[x][p];
-    if (dep[u] &lt; dep[jump]) {
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   ++ 加 1，-- 减 1
+for (int p = MAXP - 1; p &gt;= 0; p--) {  // for 循环：p &gt;= 0 时执行，每轮 p--
+    int jump = stjump[x][p];  // 定义 jump，初值 = stjump[x][p]
+    if (dep[u] &lt; dep[jump]) {  // 如果 dep[u] &lt; dep[jump] 成立，进入这个分支
         int tou = dep[jump] - dep[u] + dist[u];    // jump 归 u 的距离
         int tov = dep[v] - dep[jump] + dist[v];    // jump 归 v 的距离
+        // 如果 tov &lt; tou || (tov == tou &amp;&amp; manager[v] &lt; manager[u] 成立，执行 ) x = jump
         if (tov &lt; tou || (tov == tou &amp;&amp; manager[v] &lt; manager[u])) x = jump;
     }
 }
-int delta = siz[x] - siz[v];
-ans[manager[u]] -= delta;
-ans[manager[v]] += delta;</code></pre>
+int delta = siz[x] - siz[v];  // 定义 delta，初值 = siz[x] - siz[v]
+ans[manager[u]] -= delta;  // ans[manager[u]] 减去 delta
+ans[manager[v]] += delta;  // ans[manager[v]] 加上 delta</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ol><li><code>dp3</code> 里 <code>ans[manager[u]] += siz[u]</code> 是「先按子树整块分配」，随后每条孩子边 <code>amend(u, v)</code> 修正，再 <code>ans[manager[u]] -= siz[v]</code> 把子树 v 整块扣掉，最后 <code>dp3(v)</code> 递归——三行顺序不能换。</li><li><code>dep[u] &lt; dep[jump]</code> 这个条件保证 <code>jump</code> 落在 u 和 v 之间（不含 u 自己），跳过头会把 u 也划给 v。</li><li>距离相同时 <code>manager[v] &lt; manager[u]</code> 才算 v 赢；编号比较是「管理点编号」，不是节点编号。</li><li>本题递归函数太多（<code>dp1 / dp2 / amend / dp3</code>），java 版作者明确说「不改迭代会爆栈，能过的是 <code>Code04_WorldTree2</code> 的 C++ 版」；<code>*1.cpp</code> 与 java 逐行对齐、仍是递归，交题请用 <code>*2.cpp</code>。</li><li>答案数组按管理点编号索引，每个查询开头要清零（只清 <code>arr[1..k]</code> 对应的位置）。</li></ol>
 <p><strong>自测</strong>：</p>
@@ -183,16 +202,20 @@ ans[manager[v]] += delta;</code></pre>
 <p><strong>题目</strong>：k 种病毒各有起始城市 <code>start[i]</code> 和速度 <code>speed[i]</code>，按轮次轮流扩散；病毒 i 能把已感染的 x 扩散到 y，当且仅当 x→y 路径边数 ≤ <code>speed[i]</code> 且路径上除 x 外都没被感染。给 m 个关键城市，打印各自被第几号病毒感染。<code>1 ≤ n, q, Σk, Σm ≤ 2×10⁵</code>。</p>
 <p><strong>关键观察</strong>：感染过程就是「多源最短路」——每个点被 <code>(到达时间, 病毒编号)</code> 最小的一对占领，时间 = <code>ceil(沿路径累计边数 / 速度)</code>。两个病毒抢同一个点时，比较的是二元组，所以 dijkstra 的堆里放的也是 <code>(time, virus)</code>。因为感染既能从上往下也能从下往上，虚树的边必须<strong>连双向</strong>（本集唯一一道），边长用 <code>dep</code> 差即路径边数。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>int vdist = udist + std::abs(dep[u] - dep[v]);          // 累计边数
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；整数 / 整数是整除，小数部分丢掉；abs 取绝对值
+int vdist = udist + std::abs(dep[u] - dep[v]);          // 累计边数
 int vtime = (vdist + speed[uvirus] - 1) / speed[uvirus]; // ceil，全程整数
+// 如果 vtime &lt; minTime[v] || (vtime == minTime[v] &amp;&amp; uvirus &lt; findVirus[v]) 成立，进入这个分支
 if (vtime &lt; minTime[v] || (vtime == minTime[v] &amp;&amp; uvirus &lt; findVirus[v])) {
-    minTime[v] = vtime;
-    findVirus[v] = uvirus;
-    heap.push(Node(v, vdist, vtime, uvirus));
+    minTime[v] = vtime;  // 把 vtime 的结果赋给 minTime[v]
+    findVirus[v] = uvirus;  // 把 uvirus 的结果赋给 findVirus[v]
+    heap.push(Node(v, vdist, vtime, uvirus));  // 调用 heap.push(Node(v, vdist, vtime, uvirus))
 }</code></pre>
 <p>比较器（java 的 <code>Comparator</code> 换成 <code>priority_queue</code> 的仿函数，语义要<strong>取反</strong>才不会变成大根堆）：</p>
-<pre><code>if (o1.time != o2.time) return o1.time &gt; o2.time;
-return o1.virus &gt; o2.virus;</code></pre>
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；return 结束函数并返回结果
+// 如果 o1.time != o2.time 成立，返回 o1.time &gt; o2.time
+if (o1.time != o2.time) return o1.time &gt; o2.time;
+return o1.virus &gt; o2.virus;  // 返回 o1.virus &gt; o2.virus</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ol><li>虚树建边时要<strong>双向</strong> <code>addEdgeV(lca, v)</code> + <code>addEdgeV(v, lca)</code>，否则病毒「往上走」的那一半扩散不到。</li><li><code>ceil</code> 用 <code>(a + b - 1) / b</code> 整数写法；写成浮点会在大数据上丢精度。</li><li>每个查询开始把 <code>minTime[]</code> 初始化成 <code>n + 1</code>、<code>findVirus[]</code> 初始化成 <code>k + 1</code>，且<strong>只重置虚树里出现的点</strong>（<code>tmp[1..len]</code>），全量 memset 会 TLE。</li><li>参考实现里 <code>findVirus[start[i]] = i</code> 是<strong>按 i 递增直接覆盖</strong>，起点重复时后写的病毒赢；<code>dijkstra</code> 弹出节点时也不回写 <code>findVirus[u]</code>，只从「弹出的那个病毒」继续扩散。也就是说被别的病毒先占的点会<strong>截断</strong>这条传播路径，这是参考实现的语义（见文末「待核实点」）。</li><li><code>std::abs(dep[u] - dep[v])</code>——虚树上父子关系已确定，其实 <code>dep[v] - dep[u]</code> 也行，但双向边里 u 可能是更深的那个，取绝对值更稳。</li></ol>
 <p><strong>自测</strong>：</p>

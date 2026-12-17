@@ -37,14 +37,16 @@ a{color:var(--acc)}
 <p><strong>关键观察</strong>：把楼层 <code>1~h</code> 平移到「上升量 <code>0~h-1</code>」，<code>+x/+y/+z</code> 就是三个可无限使用的正数，「回到 1 层」等价于上升量归零，而 0 本来就能得到，所以这个操作可以忽略。问题变成：用 <code>x, y, z</code> 非负相加，能得到多少个 <code>&lt;= h-1</code> 的数。<code>h</code> 到 <code>2^63</code>，不能按楼层 DP；但 <code>x, y, z &lt;= 10^5</code>，可以只保留「上升量模 <code>x</code> 的余数」这一维。</p>
 <p><strong>状态与不变量</strong>：<code>dist[r]</code> 是「模 <code>x</code> 余 <code>r</code> 的最小可达上升量」。一旦它被求出，这一余数类里的可达数就是 <code>dist[r], dist[r]+x, dist[r]+2x, ...</code>——因为可以反复加基准 <code>x</code>，而且加 <code>x</code> 不会改变余数。基准 <code>x</code> 自己的边 <code>u -&gt; u</code> 权 <code>x</code> 对最短路没有意义，不建。</p>
 <p><strong>关键一步</strong>：只建 <code>y</code> 和 <code>z</code> 两种边，然后按「每个余数类里有多少个数 <code>&lt;= h</code>」计数：</p>
-<pre><code>for (int i = 0; i &lt; x; i++) {
-    addEdge(i, (i + y) % x, y);
-    addEdge(i, (i + z) % x, z);
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；% 是取余；
+//   整数 / 整数是整除，小数部分丢掉
+for (int i = 0; i &lt; x; i++) {  // for 循环：i &lt; x 时执行，每轮 i++
+    addEdge(i, (i + y) % x, y);  // 调用 addEdge(i, (i + y) % x, y)
+    addEdge(i, (i + z) % x, z);  // 调用 addEdge(i, (i + z) % x, z)
 }
 ...
-for (int i = 0; i &lt; x; i++)
+for (int i = 0; i &lt; x; i++)  // for 循环：i &lt; x 时执行，每轮 i++
     if (distance[i] &lt;= h)                       // h 已先减 1
-        ans += (h - distance[i]) / x + 1;</code></pre>
+        ans += (h - distance[i]) / x + 1;  // ans 加上 (h - distance[i]) / x + 1</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ol><li>读入后先 <code>h--</code>，后面一切按「上升量」算；最后不要再 <code>+1</code>，否则第 1 层被算两次。</li><li><code>h</code> 和答案都要 <code>long long</code>：<code>h</code> 本身可到 <code>9.2×10^18</code>，答案同量级。</li><li><code>dist[r] &gt; h</code> 时整类都超出大楼，不能计数；只判 <code>dist[r] != INF</code> 会把楼外的数算进来。</li><li>边权 <code>y, z &gt;= 1</code>，Dijkstra 的「出堆即定型」才成立；基准取 <code>x</code> 是原课写法，取 <code>min(x,y,z)</code> 点数更少但没必要。</li><li><code>x = 1</code> 时图只有一个点，所有楼层都可达，计数公式自动给出 <code>h + 1</code>（平移后），不用特判。</li><li>多组数据不存在，但 <code>prepare()</code> 按 <code>x</code> 清 <code>head/distance/visited</code>，不能按 <code>MAXN</code> 全清——会 TLE。</li></ol>
 <p><strong>自测</strong>：</p>
@@ -55,13 +57,16 @@ for (int i = 0; i &lt; x; i++)
 <p><strong>关键观察</strong>：每根长度为 <code>arr[i]</code> 的木棍最多消去 <code>m</code>，所以它能提供的长度是区间 <code>[max(1, arr[i]-m), arr[i]]</code> 里的<strong>每一个</strong>整数。把所有区间并起来得到集合 <code>S</code>，问题变成「用 <code>S</code> 无限次相加，最大凑不出的数是多少」。取 <code>x = min(S)</code> 作基准，<code>dist[r]</code> 是模 <code>x</code> 余 <code>r</code> 的最小可拼长度；余数类 <code>r</code> 里最大的凑不出的数就是 <code>dist[r] - x</code>。</p>
 <p><strong>为什么答案取 <code>max(dist[r] - x)</code></strong>：余数类 <code>r</code> 内可拼的数是 <code>dist[r], dist[r]+x, ...</code>，<code>dist[r]</code> 是第一个可拼的，它前面那个 <code>dist[r]-x</code> 就是本类最后一个凑不出的。<code>r = 0</code> 这一类从 0 开始，没有凑不出的数，所以循环从 <code>i = 1</code> 开始。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>for (int i = 1; i &lt;= n; i++)
-    for (int j = max(1, arr[i] - m); j &lt;= arr[i]; j++)
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；% 是取余；
+//   ++ 加 1，-- 减 1
+for (int i = 1; i &lt;= n; i++)  // for 循环：i &lt;= n 时执行，每轮 i++
+    for (int j = max(1, arr[i] - m); j &lt;= arr[i]; j++)  // for 循环：j &lt;= arr[i] 时执行，每轮 j++
+        // 如果 !set[j] 成立，执行大括号里的语句
         if (!set[j]) { set[j] = true; for (int k = 0; k &lt; x; k++) addEdge(k, (k + j) % x, j); }
 ...
-for (int i = 1; i &lt; x; i++) {
+for (int i = 1; i &lt; x; i++) {  // for 循环：i &lt; x 时执行，每轮 i++
     if (distance[i] == inf) { ans = -1; break; }   // 有同余类永远到不了
-    ans = max(ans, distance[i] - x);
+    ans = max(ans, distance[i] - x);  // 更新 ans：取 ans 和 distance[i] - x 中较大的值
 }</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ol><li>区间下界必须 <code>max(1, ...)</code>：<code>arr[i] - m</code> 可能 <code>&lt;= 0</code>，长度不能是 0 或负数。</li><li><code>x == 1</code> 时能拼出所有长度，直接 <code>-1</code>；不特判的话循环从 <code>i = 1</code> 开始、一次都不走，会错答 0。</li><li><code>inf</code> 不能用 <code>INT_MAX</code>：<code>w + weight</code> 溢出成负数会误更新。C++ 版用 <code>0x3f3f3f3f</code>，并保留 <code>== inf</code> 判不可达。</li><li>原 Java 的 <code>MAXM = 30001</code> 在极端数据下越界：边数是 <code>x × |S|</code>，每个长度都 <code>&gt;= x</code>，上界 <code>max x(3001-x) ≈ 2.25×10^6</code>。C++ 版把 <code>MAXM</code> 放大到 <code>2251501</code>，算法没改。</li><li><code>set[]</code> 既用于区间去重，也保证同一长度只建一遍边；不去重会重复建边，答案不变但常数翻倍。</li><li>本题 <code>m &gt;= 1</code> 使每个 <code>arr[i] &gt;= 2</code> 的区间至少含两个连续整数，<code>gcd(S)</code> 恒为 1，所以「凑不出的数无穷多」实际不会发生；<code>distance[i] == inf</code> 只是防御性判断。</li></ol>
@@ -97,12 +102,16 @@ ans      = count(r) - count(l-1)</code></pre>
 <p><strong>三个版本共用状态</strong>：<code>dist[r]</code> = 模 <code>x</code> 余 <code>r</code> 的最小可达数值，<code>dist[0] = 0</code>，其余 <code>+∞</code>。区别只在「怎么把 <code>dist</code> 求出来」：</p>
 <ul><li><strong>版本 1（Dijkstra + 链式前向星）</strong>：每个非基准数 <code>v</code> 建 <code>x</code> 条边 <code>j -&gt; (j+v)%x</code>、权 <code>v</code>，跑堆优化 Dijkstra。最直白，点 <code>x</code>、边最多 <code>11x</code>。</li><li><strong>版本 2（排序 + 两次转圈法）</strong>：不建图。按 <code>d = gcd(v, x)</code> 把 <code>0..x-1</code> 分成 <code>d</code> 个子环，每个子环从 <code>j</code> 出发原地松弛两圈。排序是为了让基准取到最小数，<code>x</code> 更小、数组更小。</li><li><strong>版本 3（不排序 + 两次转圈法）</strong>：基准取输入里第一个非零数，去掉排序，答案一致，只影响常数。</li></ul>
 <p><strong>关键一步</strong>（两次转圈法）：</p>
-<pre><code>for (int j = 0; j &lt; d; j++)                       // d = gcd(v[i], x)，j 是子环起点
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   a ? b : c：条件真取 b，假取 c；% 是取余
+for (int j = 0; j &lt; d; j++)                       // d = gcd(v[i], x)，j 是子环起点
+    // for 循环：circle &lt; 2 时执行，每轮 circle += cur == j ? 1 : 0
     for (int cur = j, next, circle = 0; circle &lt; 2; circle += cur == j ? 1 : 0) {
-        next = (cur + v[i]) % x;
+        next = (cur + v[i]) % x;  // 把 (cur + v[i]) % x 的结果赋给 next
         if (dist[cur] != inf)
+            // 更新 dist[next]：取 dist[next] 和 dist[cur] + v[i] 中较小的值
             dist[next] = min(dist[next], dist[cur] + v[i]);
-        cur = next;
+        cur = next;  // 把 next 的结果赋给 cur
     }</code></pre>
 <p><strong>为什么转两圈</strong>：一圈能把「已知的最优值」沿环推一遍，但子环起点 <code>j</code> 是人为定的，不一定是环上 <code>dist</code> 最小的点；从别处起步时，最优点可能在你走过它之后才被更新，需要第二圈再把改进推满。总步数仍是每环 <code>2×环长</code>，合计 <code>O(x)</code>。</p>
 <p><strong>边界与易错</strong>：</p>
@@ -118,8 +127,11 @@ ans      = count(r) - count(l-1)</code></pre>
 <p><strong>关键观察</strong>：体积到 <code>10^12</code>，按体积做完全背包不可能。但查询体积<strong>很大</strong>、单件体积<strong>很小</strong>，最优解里绝大多数物品一定来自「性价比最高」的那一种。令 <code>c[i]/v[i]</code> 最大的物品为基准，体积 <code>x</code>、价值 <code>y</code>；任何最优解都可以看成「若干基准物品 + 少量其他物品」，因为把非基准物品换成同体积的基准物品不会让价值变小。</p>
 <p><strong>状态与不变量</strong>：<code>dp[r]</code> 是「补偿」的最大值。一个非基准物品的多重集总体积 <code>W</code>、总价值 <code>C</code>，它相对「全用基准物品」的补偿是 <code>C - (W/x)·y</code>——多占的 <code>W</code> 体积要靠少放 <code>W/x</code> 个基准物品腾出来。<code>dp[r]</code> 就是所有 <code>W ≡ r (mod x)</code> 的多重集里这个补偿的最大值，<code>dp[0] = 0</code>，其余 <code>LLONG_MIN</code>。</p>
 <p><strong>关键一步</strong>：加入体积 <code>v[i]</code> 的物品，余数 <code>cur -&gt; (cur+v[i])%x</code>，补偿变化 <code>c[i] - ((cur+v[i])/x)·y</code>；仍然按 <code>gcd(v[i], x)</code> 分子环、每环转两圈做<strong>最长路</strong>更新：</p>
-<pre><code>next = (cur + v[i]) % x;
+<pre><code>// 【语法提示】long long 是 64 位整数（约 ±9×10^18），防溢出；if / else 根据条件走不同分支；
+//   % 是取余；整数 / 整数是整除，小数部分丢掉
+next = (cur + v[i]) % x;  // 把 (cur + v[i]) % x 的结果赋给 next
 if (dp[cur] != inf)
+    // 更新 dp[next]：取 dp[next] 和右边式子中较大的值
     dp[next] = max(dp[next], dp[cur] - (long long)((cur + v[i]) / x) * y + c[i]);</code></pre>
 <p>查询 <code>jobv = q·x + r</code> 时答案是 <code>q·y + dp[r]</code>；<code>dp[r] == LLONG_MIN</code> 输出 <code>-1</code>。</p>
 <p><strong>边界与易错</strong>：</p>

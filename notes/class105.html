@@ -46,13 +46,16 @@ hash(l, r) = h[r] - (l == 0 ? 0 : h[l-1] * pow[r-l+1]);</code></pre>
 <span id="problem-code01_differentstrings" aria-hidden="true"></span><h3 id="p1">一、Code01：统计有多少个不同的字符串（洛谷 P3370）</h3>
 <p><strong>关键观察</strong>：题目只要「不同串的个数」，不需要字典树——把每个串压成一个 64 位整数，<strong>排序后数相邻不同</strong>即可。前提是哈希把不同串映射得够散：桶的个数是 2^64，n 只有 1e4，冲突概率可以忽略。</p>
 <p><strong>关键一步</strong>：字符值映射从 <strong>1</strong> 开始排（<code>0-9→1..10</code>、<code>A-Z→11..36</code>、<code>a-z→37..62</code>），然后递推求和、排序、扫一遍：</p>
-<pre><code>for (int j = 0; j &lt; m; j++) {
-    ans = ans * base + v(c[j]);
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；++ 加 1，-- 减 1
+for (int j = 0; j &lt; m; j++) {  // for 循环：j &lt; m 时执行，每轮 j++
+    ans = ans * base + v(c[j]);  // 把 ans * base + v(c[j]) 的结果赋给 ans
 }</code></pre>
-<pre><code>sort(nums, nums + n);
-int ans = 1;
-for (int i = 1; i &lt; n; i++) {
-    if (nums[i] != nums[i - 1]) ans++;
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   ++ 加 1，-- 减 1；sort 排序
+sort(nums, nums + n);  // 调用 sort 排序
+int ans = 1;  // 定义 ans，初值 = 1
+for (int i = 1; i &lt; n; i++) {  // for 循环：i &lt; n 时执行，每轮 i++
+    if (nums[i] != nums[i - 1]) ans++;  // 如果 nums[i] != nums[i - 1] 成立，把 ans 加 1
 }</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ul><li><strong>字符值不能从 0 开始</strong>。若 <code>'a'</code> 映射成 0，则 <code>h(&quot;a&quot;) = 0</code>、<code>h(&quot;aa&quot;) = 0*base+0 = 0</code>，两个不同串撞成一个——这是字符串哈希最经典的低级错。</li><li>三组字符的映射区间不能重叠，否则 <code>&quot;1&quot;</code> 和某个字母会撞。</li><li><code>base</code> 取 499 这类「大于字符种类数、且和 2^64 无明显结构关系」的值；取 2 的幂（如 256）会让高位信息在模 2^64 下直接丢失。</li><li><code>cnt()</code> 里 <code>ans = 1</code> 的初值假设 <code>n ≥ 1</code>；<code>n = 0</code> 时它返回 1。这是照抄原 Java 的行为，题目保证 <code>n ≥ 1</code>，没改。</li><li>排序用 <code>unsigned long long</code> 数组，不要用 <code>long long</code>（负数排序顺序不影响正确性，但比较语义容易看懵）。</li></ul>
@@ -62,16 +65,19 @@ for (int i = 1; i &lt; n; i++) {
 <span id="problem-code02_numberofuniquestring" aria-hidden="true"></span><h3 id="p2">二、Code02：每个数字的频率都相同的不同子串数量（LeetCode 2168）</h3>
 <p><strong>关键观察</strong>：判定「子串里每个出现的数字频率都相同」不需要比较 10 个计数，只要维护三个量——<code>maxCnt</code>（最大频率）、<code>maxCntKinds</code>（频率等于 <code>maxCnt</code> 的数字种数）、<code>allKinds</code>（出现过的数字种数）。判定条件就是 <code>maxCntKinds == allKinds</code>：所有出现过的数字都达到了最大频率。</p>
 <p><strong>关键一步</strong>：枚举左端点，右端点边走边<strong>递推</strong>算哈希（不用重算子串），命中就把哈希塞进 <code>set</code> 去重：</p>
-<pre><code>for (int i = 0; i &lt; n; i++) {
-    memset(cnt, 0, sizeof cnt);
+<pre><code>// 【语法提示】long long 是 64 位整数（约 ±9×10^18），防溢出；for 按「初值；条件；更新」重复执行；
+//   if / else 根据条件走不同分支；++ 加 1，-- 减 1
+for (int i = 0; i &lt; n; i++) {  // for 循环：i &lt; n 时执行，每轮 i++
+    memset(cnt, 0, sizeof cnt);  // 调用 memset(cnt, 0, sizeof cnt)
+    // 定义 maxCnt，初值 = 0, maxCntKinds = 0, allKinds = 0
     int maxCnt = 0, maxCntKinds = 0, allKinds = 0;
-    unsigned long long hashCode = 0;
-    for (int j = i; j &lt; n; j++) {
-        int curVal = s[j] - '0';
+    unsigned long long hashCode = 0;  // 定义 hashCode，初值 = 0
+    for (int j = i; j &lt; n; j++) {  // for 循环：j &lt; n 时执行，每轮 j++
+        int curVal = s[j] - '0';  // 定义 curVal，初值 = s[j] - '0'
         hashCode = hashCode * base + (curVal + 1);   // +1：给「空」留出 0
         // 维护 cnt / maxCnt / maxCntKinds / allKinds ...
-        if (maxCntKinds == allKinds) {
-            set.insert(hashCode);
+        if (maxCntKinds == allKinds) {  // 如果 maxCntKinds == allKinds 成立，进入这个分支
+            set.insert(hashCode);  // 调用 set.insert(hashCode)
         }
     }
 }</code></pre>
@@ -83,12 +89,14 @@ for (int i = 1; i &lt; n; i++) {
 <span id="problem-code03_substringhash" aria-hidden="true"></span><h3 id="p3">三、Code03：找出字符串中第一个匹配项的下标（LeetCode 28）</h3>
 <p><strong>关键观察</strong>：有了子串哈希，<code>strStr</code> 就退化成「长度固定为 m 的窗口逐个比哈希」，<code>O(n + m)</code>，而且代码比 KMP 短一半。哈希能替代 KMP 的根本原因：KMP 花大力气算 <code>next</code>，就是为了避免重复比较字符；哈希直接把「比较 m 个字符」压成「比较 1 个整数」。</p>
 <p><strong>关键一步</strong>：先算模式的整串哈希，再滚窗口比：</p>
-<pre><code>unsigned long long h2 = 0;
+<pre><code>// 【语法提示】long long 是 64 位整数（约 ±9×10^18），防溢出；for 按「初值；条件；更新」重复执行；
+//   if / else 根据条件走不同分支；++ 加 1，-- 减 1
+unsigned long long h2 = 0;  // 定义 h2，初值 = 0
 for (char c : s2) h2 = h2 * base + (c - 'a' + 1);
-for (int i = 0; i + m &lt;= n; i++) {
-    if (hash(i, i + m - 1) == h2) return i;
+for (int i = 0; i + m &lt;= n; i++) {  // for 循环：i + m &lt;= n 时执行，每轮 i++
+    if (hash(i, i + m - 1) == h2) return i;  // 如果 hash(i, i + m - 1 成立，执行 == h2) return i
 }
-return -1;</code></pre>
+return -1;  // 返回 -1</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ul><li><strong>成员变量与成员函数不能同名</strong>：Java 里可以同时有 <code>long[] hash</code> 和 <code>int hash(int,int)</code>，C++ 不行。本实现把数组改名 <code>hashv</code>，函数 <code>hash(int,int)</code> 保留原名——这是移植时唯一必须动的地方。</li><li>减法必须用 <code>unsigned long long</code>：<code>h[r-1] - h[l-1]*pow[...]</code> 在 <code>unsigned</code> 下自然回绕成正确的模值；换成 <code>long long</code> 会得到负数，比较永远不等。</li><li><code>needle</code> 为空返回 0；<code>needle</code> 比 <code>haystack</code> 长时循环一次都不进，返回 -1，不用特判。</li><li><code>pow</code> 要预计算到 <code>n</code> 以上（本实现一次算到 <code>MAXN</code>），不要在窗口循环里现乘。</li><li>本文件的 <code>hash(l, r)</code> 是<strong>闭区间</strong> <code>s[l..r]</code>，窗口右端写 <code>i + m - 1</code>；同一集的 <code>Code05</code> 却用<strong>左闭右开</strong>。两套接口并存，抄之前先看函数签名。</li></ul>
 <p><strong>自测</strong>：<code>sadbutsad sad</code> → <code>0</code>（本次已运行，官方样例）。tests 里另验了「模式串更长 → -1」「完全相等 → 0」「n=100000 全 a 末尾命中 99900」等。</p>
@@ -97,14 +105,16 @@ return -1;</code></pre>
 <span id="problem-code04_repeatedstringmatch" aria-hidden="true"></span><h3 id="p4">四、Code04：重复叠加字符串匹配（LeetCode 686）</h3>
 <p><strong>关键观察</strong>：设 <code>a</code> 长 <code>n</code>、<code>b</code> 长 <code>m</code>，令 <code>k = ceil(m/n)</code>。只需拼 <code>k+1</code> 份 <code>a</code>：任何能出现的 <code>b</code>，起点一定落在前 <code>k</code> 份的范围内（再往右就是同一套循环节，重复了），而 <code>b</code> 可能从第 <code>k</code> 份尾部跨进第 <code>k+1</code> 份，所以要多拼一份兜住跨界的尾巴。</p>
 <p><strong>关键一步</strong>：拼一次、算一次哈希、扫一遍窗口，靠命中位置判断该报 <code>k</code> 还是 <code>k+1</code>：</p>
-<pre><code>int k = (m + n - 1) / n;            // ceil(m / n)
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   a ? b : c：条件真取 b，假取 c；整数 / 整数是整除，小数部分丢掉
+int k = (m + n - 1) / n;            // ceil(m / n)
 // 把 k+1 份 a 拼进静态 buffer，总长 len = (k+1) * n
-for (int i = 0; i + m &lt;= len; i++) {
-    if (hash(i, i + m - 1) == h2) {
-        return i &lt; n * k ? k : k + 1;
+for (int i = 0; i + m &lt;= len; i++) {  // for 循环：i + m &lt;= len 时执行，每轮 i++
+    if (hash(i, i + m - 1) == h2) {  // 如果 hash(i, i + m - 1) == h2 成立，进入这个分支
+        return i &lt; n * k ? k : k + 1;  // 返回 i &lt; n * k ? k : k + 1
     }
 }
-return -1;</code></pre>
+return -1;  // 返回 -1</code></pre>
 <p><code>i &lt; n*k</code>：起点还在「前 k 份」的范围内，k 份就够；否则必须再补一份。</p>
 <p><strong>边界与易错</strong>：</p>
 <ul><li><strong>必须拼 <code>k+1</code> 份</strong>，只拼 <code>k</code> 份是本题最常见的错——<code>a = &quot;abcd&quot;</code>、<code>b = &quot;cdabcdab&quot;</code> 时 <code>b</code> 正是跨在边界上的。</li><li><code>m &lt;= n</code> 且 <code>b</code> 是 <code>a</code> 的子串时应返回 1：上式 <code>k = 1</code>，命中位置 <code>i &lt; n</code> 成立，自然得 1，不用特判。</li><li><code>MAXN = 30001</code> 是这个题的量级（<code>a</code>、<code>b</code> ≤ 1e4）；换成更大的输入要同步改 <code>MAXN</code>。</li><li><code>k+1</code> 份拼完后 <code>len</code> 可能超过 <code>MAXN</code>，越界是静默的灾难，改表时要一起算。</li></ul>
@@ -114,12 +124,13 @@ return -1;</code></pre>
 <span id="problem-code05_concatenationallwords" aria-hidden="true"></span><h3 id="p5">五、Code05：串联所有单词的子串（LeetCode 30）</h3>
 <p><strong>关键观察</strong>：所有单词等长 <code>L</code>，所以任何串联子串的起点必然落在「模 <code>L</code> 同余」的某一类里——一共只有 <code>L</code> 类。对每一类，把 <code>s</code> 按 <code>L</code> 切成词块，问题立刻退化成「<strong>定长数组上找长度 wordNum 的连续段，其多重集恰好等于 words</strong>」，标准滑动窗口 + 词频表。</p>
 <p><strong>关键一步</strong>：不要每次滑动都去比两个 map（那是 <code>O(词数)</code> 的），而是维护一个「欠账数」<code>debt</code>：</p>
-<pre><code>// 窗口进一个词 v
-window[v]++;
-if (window[v] &lt;= map[v]) debt--;
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；++ 加 1，-- 减 1
+// 窗口进一个词 v
+window[v]++;  // window[v] 加 1
+if (window[v] &lt;= map[v]) debt--;  // 如果 window[v] &lt;= map[v] 成立，把 debt 减 1
 // 窗口出一个词 v
-window[v]--;
-if (window[v] &lt; map[v]) debt++;
+window[v]--;  // window[v] 减 1
+if (window[v] &lt; map[v]) debt++;  // 如果 window[v] &lt; map[v] 成立，把 debt 加 1
 // debt == 0 时，窗口里的多重集正好等于 words</code></pre>
 <p><code>debt</code> 的初值是 <code>wordNum</code>（全欠）；每进一个「还没被满足的词」就抵掉一笔账，每出一个「本来已经被满足的词」就重新欠一笔。<code>debt == 0</code> 即命中。</p>
 <p><strong>边界与易错</strong>：</p>
@@ -130,15 +141,18 @@ if (window[v] &lt; map[v]) debt++;
 <span id="problem-code06_dna" aria-hidden="true"></span><h3 id="p6">六、Code06：DNA（洛谷 P3763 [TJOI2017]）</h3>
 <p><strong>关键观察</strong>：允许最多 <code>k</code> 个位置不同，而 <code>k ≤ 3</code> 极小。于是可以贪心：每次用哈希<strong>二分出当前能匹配的最长相同前缀</strong>，整段跳过，然后容忍一个失配、指针一起 <code>+1</code>，重复到失配数超过 <code>k</code> 为止。跳过的段越长，比较次数越少。</p>
 <p><strong>关键一步</strong>：二分最长公共前缀 + 失配计数：</p>
-<pre><code>int len = 0, low = 0, high = r1 - l1 + 1;
-while (low &lt;= high) {
-    int mid = (low + high) / 2;
+<pre><code>// 【语法提示】while 在条件成立时反复执行；if / else 根据条件走不同分支；
+//   整数 / 整数是整除，小数部分丢掉；++ 加 1，-- 减 1
+int len = 0, low = 0, high = r1 - l1 + 1;  // 定义 len，初值 = 0, low = 0, high = r1 - l1 + 1
+while (low &lt;= high) {  // 当 low &lt;= high 成立时循环
+    int mid = (low + high) / 2;  // 定义 mid，初值 = (low + high) / 2
+    // 如果 same(l1, l2, mid) 成立，执行大括号里的语句
     if (same(l1, l2, mid)) { len = mid; low = mid + 1; }
-    else high = mid - 1;
+    else high = mid - 1;  // 否则走这个分支
 }
 if (l1 + len &lt;= r1) diff++;   // 还剩下字符没比完 → 这里算一个失配
-l1 += len + 1;
-l2 += len + 1;</code></pre>
+l1 += len + 1;  // l1 加上 len + 1
+l2 += len + 1;  // l2 加上 len + 1</code></pre>
 <p><code>same(l1, l2, len)</code> 就是 <code>hash(hashs, l1, l1+len-1) == hash(hashp, l2, l2+len-1)</code>，一次整数比较。</p>
 <p><strong>边界与易错</strong>：</p>
 <ul><li><code>l1 + len &lt;= r1</code> 不能省：整段都相同时（<code>len</code> 等于剩余长度）不加 <code>diff</code>，否则会把「完全匹配」误判成「多一个失配」。</li><li><code>+ (len + 1)</code> 跳过的是「len 个相同字符 + 1 个被容忍的失配」；整段相同时会越界，靠 <code>l1 &lt;= r1</code> 退出，别自己加额外判断。</li><li>每组数据都要重建 <code>hashs</code>、<code>hashp</code>（本实现每次 <code>build</code>），跨组残留会直接错。</li><li><code>hash</code> 用 <code>c - 'a' + 1</code>，只支持小写字母；DNA 只有 ACGT，落在这个范围内没问题。</li><li>复杂度 <code>O(n·k·log m)</code>，<code>n = 1e5</code>、<code>k = 3</code> 时约 7e6 次比较，够快；把 <code>k</code> 加大到 <code>n</code> 量级就会退化。</li></ul>

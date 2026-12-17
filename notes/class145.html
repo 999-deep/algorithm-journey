@@ -57,11 +57,13 @@ a{color:var(--acc)}
 <p><strong>为什么按这两版演进</strong>：<code>ways1</code> 是错排的经典递推，<code>ways2</code> 是反演式，两版互为对数器。</p>
 <ul><li><code>ways1</code>：<code>D₁ = 0</code>，<code>D₂ = 1</code>，<code>D_i = (i-1)(D_{i-1} + D_{i-2})</code>。含义：第 <code>i</code> 个人要么和前 <code>i-1</code> 个人里某个互换（<code>i-1</code> 种，剩下 <code>D_{i-2}</code>），要么插进一个原本成环的错排（<code>i-1</code> 种，<code>D_{i-1}</code>）。</li><li><code>ways2</code>：<code>ans</code> 从 <code>n!</code> 起，<code>faci</code> 一路乘到 <code>i!</code>，第 <code>i</code> 项就是 <code>n!/i!</code>，按奇偶加减。</li></ul>
 <p><strong>关键一步</strong>：<code>ways2</code> 里 <code>n!/i!</code> 不要真的算两个阶乘再除（模意义下要逆元），而是让一个变量边循环边乘：</p>
-<pre><code>long long ans = facn, faci = 1;
-for (int i = 1; i &lt;= n; i++) {
-    faci *= i;
-    if ((i &amp; 1) == 1) ans -= facn / faci;
-    else              ans += facn / faci;
+<pre><code>// 【语法提示】long long 是 64 位整数（约 ±9×10^18），防溢出；for 按「初值；条件；更新」重复执行；
+//   if / else 根据条件走不同分支；整数 / 整数是整除，小数部分丢掉
+long long ans = facn, faci = 1;  // 定义 ans，初值 = facn, faci = 1
+for (int i = 1; i &lt;= n; i++) {  // for 循环：i &lt;= n 时执行，每轮 i++
+    faci *= i;  // faci 乘以 i
+    if ((i &amp; 1) == 1) ans -= facn / faci;  // 如果 (i &amp; 1 成立，执行 == 1) ans -= facn / faci
+    else              ans += facn / faci;  // 否则走这个分支
 }</code></pre>
 <p><code>n ≤ 20</code>，<code>n!</code> 还在 <code>long long</code> 内，直接整除即可，连逆元都不用。</p>
 <p><strong>边界与易错</strong>：</p>
@@ -73,9 +75,11 @@ for (int i = 1; i &lt;= n; i++) {
 <p><strong>关键观察</strong>：<code>n</code> 个不同元素能组成 <code>2^n</code> 个集合。从中挑若干个集合（至少一个）组成一个“族”，要求族里所有集合的<strong>交集恰好</strong>有 <code>k</code> 个元素。</p>
 <ul><li><code>f[k]</code> = 交集恰好 <code>k</code> 个的族数（答案）。</li><li><code>g[i]</code> = 指定 <code>i</code> 个元素必须出现在族里<strong>每个</strong>集合中（交集至少含这 <code>i</code> 个）的族数：<code>g[i] = C(n,i)·(2^{2^{n-i}} - 1)</code>。剩下 <code>n-i</code> 个元素能组成 <code>2^{n-i}</code> 个集合，每个集合选或不选进族，共 <code>2^{2^{n-i}}</code> 种，减掉空族。</li></ul>
 <p><strong>关键一步</strong>：<code>2^{2^{n-i}}</code> 的指数大得没法取模，但相邻两项是平方关系：</p>
-<pre><code>long long tmp = 2;                 // i = n 时：2^{2^0}
-for (int i = n; i &gt;= 0; i--) {
-    g[i] = c(n, i) * (tmp - 1 + MOD) % MOD;
+<pre><code>// 【语法提示】long long 是 64 位整数（约 ±9×10^18），防溢出；for 按「初值；条件；更新」重复执行；
+//   % 是取余；++ 加 1，-- 减 1
+long long tmp = 2;                 // i = n 时：2^{2^0}
+for (int i = n; i &gt;= 0; i--) {  // for 循环：i &gt;= 0 时执行，每轮 i--
+    g[i] = c(n, i) * (tmp - 1 + MOD) % MOD;  // 把 c(n, i) * (tmp - 1 + MOD) % MOD 的结果赋给 g[i]
     tmp = tmp * tmp % MOD;         // 下一轮 i-1：2^{2^{n-i+1}} = (2^{2^{n-i}})^2
 }</code></pre>
 <p><strong>边界与易错</strong>：</p>
@@ -89,7 +93,8 @@ for (int i = n; i &gt;= 0; i--) {
 <pre><code>g[i] = C(n,i) · Π_{j=1}^{m} C(arr[j] + (n-i) - 1, (n-i) - 1)</code></pre>
 <p>后面那坨是插板：<code>arr[j]</code> 个相同物品分给 <code>n-i</code> 个人、允许 0，方案 <code>C(arr[j]+n-i-1, n-i-1)</code>。各特产品种独立，乘起来。</p>
 <p><strong>关键一步</strong>：<code>i = n</code> 要单独处理——剩下 0 个人，只有所有 <code>arr[j] = 0</code> 时才有一种“空分配”，否则 0。原 Java 直接写 <code>g[n] = 0</code>，在全零数据上会少算，C++ 版改成 <code>g[n] = allZero ? 1 : 0</code>。另一个修正是建表上界：</p>
-<pre><code>int k = max(2 * n, maxArr + n - 1);  // 原 Java 只用 2n，会访问到没建出来的 c 位置</code></pre>
+<pre><code>// 【语法提示】min / max 取较小 / 较大的值
+int k = max(2 * n, maxArr + n - 1);  // 原 Java 只用 2n，会访问到没建出来的 c 位置</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ol><li>插板的上标是 <code>arr[j] + n - i - 1</code>，最大到 <code>maxArr + n - 1</code>，杨辉三角必须建这么高。</li><li><code>i = n</code> 的 <code>C(-1, -1)</code> 没有定义，必须特判，不能套公式。</li><li>答案 <code>f[0] = Σ_{i=0}^{n} (-1)^i g[i]</code>，<code>C(i,0) = 1</code> 省掉了。</li><li><code>n = 1</code>、<code>arr = [3]</code> → <code>1</code>（全给这一个人）；<code>n = 3</code>、<code>arr = [1]</code> → <code>0</code>（一个特产不够三人分）。</li></ol>
 <p><strong>自测</strong>：输入 <code>2 2 / 2 1</code>，本次已运行输出 <code>4</code>（洛谷样例）。再跑 <code>3 1 / 1</code> → <code>0</code>、<code>1 1 / 3</code> → <code>1</code>。<code>1 1 / 3</code> 能抓到「建表只到 <code>2n</code>」的错误。此时需要 <code>C(3,0)</code>，旧版只建到第 2 行。</p>
@@ -113,9 +118,10 @@ for (int i = n; i &gt;= 0; i--) {
 <p><code>g[i]</code> = 选出 <code>i</code> 对「祖先—后代」配对的方案数（其余 <code>m-i</code> 对随便配）：<code>g[i] = dp[1][i] · (m-i)!</code>。再反演：</p>
 <pre><code>f[k] = Σ_{i=k}^{m} (-1)^{i-k} C(i,k) g[i]</code></pre>
 <p><strong>关键一步</strong>：<code>dp</code> 数的是<strong>不分胜负方向</strong>的「祖先—后代」对，这正是关键。处理点 <code>u</code> 时：</p>
-<pre><code>int num = belong[u][arr[u] ^ 1];       // 子树里与 u 异色的点数
-for (int i = 1; i &lt;= min(num, m); i++)
-    dp[u][i] += dp[u][i-1] * (num - i + 1);</code></pre>
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；++ 加 1，-- 减 1；min / max 取较小 / 较大的值
+int num = belong[u][arr[u] ^ 1];       // 子树里与 u 异色的点数
+for (int i = 1; i &lt;= min(num, m); i++)  // for 循环：i &lt;= min(num, m) 时执行，每轮 i++
+    dp[u][i] += dp[u][i-1] * (num - i + 1);  // dp[u][i] 加上 dp[u][i-1] * (num - i + 1)</code></pre>
 <p><code>u</code> 自己一定在配对的上方，和子树里任意一个异色点配成一对——小 A 在上、小 B 在上都算，所以数出来的就是「非平局」而不是「小 A 获胜」。先合并孩子的背包，再用 <code>u</code> 自己配，保证每个点只用一次。</p>
 <p><code>dp[u][i]</code> 的合并是标准树上背包：<code>dp[u][i+j] += dp[u][i] * dp[v][j]</code>，按 <code>size</code> 限制上界，总复杂度 <code>O(n²)</code>。</p>
 <p><strong>边界与易错</strong>：</p>

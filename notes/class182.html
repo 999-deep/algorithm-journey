@@ -37,7 +37,8 @@ a{color:var(--acc)}
 <hr>
 <h3 id="p1">一、两条主线：分裂怎么拆、合并怎么加速 dp</h3>
 <p><strong>分裂 <code>split(l, r, t)</code>：把一棵值域树按区间 <code>[l,r]</code> 拆成两棵</strong>（<code>tree1</code> 留 <code>[l,r]</code> 之外的部分，<code>tree2</code> 是 <code>[l,r]</code> 这段）。三种情况：</p>
-<pre><code>if (l &lt;= jobl &amp;&amp; jobr &lt;= r) { tree1 = 0; tree2 = t; return; }      // 整段都要：整棵子树搬走
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；return 结束函数并返回结果
+if (l &lt;= jobl &amp;&amp; jobr &lt;= r) { tree1 = 0; tree2 = t; return; }      // 整段都要：整棵子树搬走
 if (jobr &lt; l || r &lt; jobl)   { tree1 = t; tree2 = 0; return; }      // 完全不沾：一个节点都不动
 int t2 = newNode();                                                // 相交：复制一份当 tree2 的骨架</code></pre>
 <p>相交时只可能沿「两条边界路径」往下走，所以每次分裂新增 <strong>O(log n)</strong> 个节点，总节点数 O((n + m) log n)。分裂出来的两棵树<strong>共享之前的历史结构</strong>，但从这一刻起各改各的。</p>
@@ -54,8 +55,10 @@ int t2 = newNode();                                                // 相交：�
 <ul><li><strong>不选 u</strong>：各儿子互相独立 ⇒ <code>f[u][j] = Σ_v f[v][j]</code>（逐项<strong>相加</strong>，正是线段树合并）。</li><li><strong>选 u</strong>：需 <code>v_j ≤ a[u]</code>，即 <code>j ≤ rank(a[u])</code>；且 u 是祖先 ⇒ 子树里选的点都得 <code>≥ a[u]</code>：</li></ul>
 <p><code>f[u][rank(a[u])] = 1 + Σ_v max_{k ≥ rank(a[u])} f[v][k]</code>。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>for (每棵子树 v) {
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行
+for (每棵子树 v) {  // for 循环：按括号里的规则重复执行
     sum += query(rank(a[u]), cntv, root[v]);      // Σ_v max_{k ≥ rank(a[u])} f[v][k]
+    // 把 merge(1, cntv, root[u], root[v], 0, 0) 的结果赋给 root[u]
     root[u] = merge(1, cntv, root[u], root[v], 0, 0);
 }
 root[u] = update(rank(a[u]), sum + 1, root[u]);   // 只在 rank(a[u]) 这一个下标 chmax</code></pre>
@@ -74,10 +77,14 @@ root[u] = update(rank(a[u]), sum + 1, root[u]);   // 只在 rank(a[u]) 这一个
 <pre><code>D(V) = p · [ D1(&lt;V)·D2(V) + D2(&lt;V)·D1(V) ]          // 取 max
      + (1-p) · [ D1(&gt;V)·D2(V) + D2(&gt;V)·D1(V) ]      // 取 min</code></pre>
 <p><strong>关键一步</strong>：merge 沿值域往下递归时，额外携带两棵树的<strong>前缀概率和</strong> <code>sum1/sum2</code>（当前位置左边所有概率）。往左半边递归时，右半边（值都 > V）要按 <code>(1-p)</code> 折进前缀和；往右半边递归时左半边按 <code>p</code> 折进去：</p>
-<pre><code>long long lsum1 = (sum1 + sum[rs[t1]] * (1 - p + MOD)) % MOD;
+<pre><code>// 【语法提示】long long 是 64 位整数（约 ±9×10^18），防溢出；% 是取余
+// 定义 lsum1，初值 = (sum1 + sum[rs[t1]] * (1 - p + MOD)) % MOD
+long long lsum1 = (sum1 + sum[rs[t1]] * (1 - p + MOD)) % MOD;
+// 定义 rsum1，初值 = (sum1 + sum[ls[t1]] * p) % MOD
 long long rsum1 = (sum1 + sum[ls[t1]] * p) % MOD;
+// 把 merge(l, mid, ls[t1], ls[t2], p, lsum1, lsum2) 的结果赋给 ls[t1]
 ls[t1] = merge(l, mid, ls[t1], ls[t2], p, lsum1, lsum2);
-rs[t1] = merge(mid + 1, r, rs[t1], rs[t2], p, rsum1, rsum2);</code></pre>
+rs[t1] = merge(mid + 1, r, rs[t1], rs[t2], p, rsum1, rsum2);  // 计算右边表达式的结果，赋给 rs[t1]</code></pre>
 <p>叶子处 <code>sum[t1] = (sum[t1]*sum2 + sum[t2]*sum1) % MOD</code>；一边为空时 <code>lazy(t, 另一边的累计和)</code> 整块处理。</p>
 <p><strong>边界与易错</strong>：</p>
 <ol><li>概率是模意义下的分数：<code>p = arr[x] * inv(10000) mod 998244353</code>，<code>1-p</code> 写 <code>(1 - p + MOD) % MOD</code>。</li><li>答案是 <code>Σ i·V_i·D_i·D_i</code>，<strong>D 要平方</strong>，i 从 1 开始的名次。</li><li>离散化只收<strong>叶子的点权</strong>；内部点的 <code>arr</code> 是概率，别混进去。</li><li>Java 递归 dp 会爆栈 → 用 <code>dp2()</code> 的显式栈；C++ 的 <code>dp1()</code> 可以直接递归（仍建议加 <code>--stack</code>）。</li><li>单儿子点「继承」即可，不要白 merge 一次。</li></ol>
@@ -93,7 +100,9 @@ rs[t1] = merge(mid + 1, r, rs[t1], rs[t2], p, rsum1, rsum2);</code></pre>
        + f1[i] · (儿子里 i2 ≤ dep[u] 的那部分总量)      // u–v 这条边涂黑，一次结清</code></pre>
 <p>最后一项就是 merge 的第二个实参 <code>query(0, dep[u], root[v])</code>：只有「上端点在 u 的深度以内」的欠账，才能被 u–v 这一条黑边解决。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>root[u] = insert(maxdep[u], 0, n, root[u]);                  // u 自己引入的欠账，取最深的 dep[x]
+<pre><code>// 【语法提示】long long 是 64 位整数（约 ±9×10^18），防溢出
+root[u] = insert(maxdep[u], 0, n, root[u]);                  // u 自己引入的欠账，取最深的 dep[x]
+// 计算右边表达式的结果，赋给 root[u]
 root[u] = merge(0, n, root[u], root[v], 0, query(0, dep[u], 0, n, root[v]));
 long long ans = query(0, 0, 0, n, root[1]);                  // 根上不允许再欠账：只取 i = 0</code></pre>
 <p><code>insert</code> 在叶子上直接 <code>sum = 1</code>：基数「欠账深度恰为 maxdep[u]」的那一种情况，其余状态由卷积生成。</p>
@@ -106,7 +115,8 @@ long long ans = query(0, 0, 0, n, root[1]);                  // 根上不允许�
 <p><strong>题目</strong>：值域 <code>1..n</code>，第二行 <code>a_i</code> 表示数字 i 有 <code>a_i</code> 个，它们组成编号 1 的集合。m 条操作：<code>0 x y z</code> 把 x 号集合里 <code>[y,z]</code> 的数取出来生成新集合；<code>1 x y</code> 合并（以后 y 号作废）；<code>2 x y z</code> 加入 y 个 z；<code>3 x y z</code> 查 <code>[y,z]</code> 个数；<code>4 x y</code> 查第 y 小（不存在输出 -1）。<code>1 ≤ 数据 ≤ 2×10⁵</code>。</p>
 <p><strong>关键观察</strong>：一个集合 = 一棵值域线段树（节点记 sum = 个数）。操作 0 就是<strong>分裂</strong>，操作 1 就是<strong>合并</strong>，2/3/4 是单点加、区间求和、第 k 小。</p>
 <p><strong>关键一步</strong>（分裂骨架）：</p>
-<pre><code>if (t1 == 0) { tree1 = 0; tree2 = 0; return; }
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；return 结束函数并返回结果
+if (t1 == 0) { tree1 = 0; tree2 = 0; return; }  // 如果 t1 == 0 成立，执行大括号里的语句
 if (jobl &lt;= l &amp;&amp; r &lt;= jobr) { tree1 = 0; tree2 = t1; return; }   // 整段要 → 整棵搬走
 if (jobr &lt; l || r &lt; jobl)   { tree1 = t1; tree2 = 0; return; }   // 不沾 → 不动
 int t2 = newNode();                                              // 相交 → 复制 t1 的信息做骨架</code></pre>

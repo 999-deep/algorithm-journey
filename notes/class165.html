@@ -40,13 +40,14 @@ a{color:var(--acc)}
 <p><strong>关键观察</strong>：并查集的全部状态就是 <code>father[1..n]</code> 这一个数组（<code>siz</code> 是为了按 size 合并才有的第二个数组）。可持久化数组用可持久化线段树实现：每次修改只新建 O(log n) 个节点，旧版本原封不动。于是「可持久化并查集 = 可持久化数组 × 2 + 普通并查集逻辑」。</p>
 <p>两个数组各有一棵线段树，但它们<strong>共用同一份 <code>ls/rs/val</code> 节点池</strong>，因为节点编号是全局自增的，不会冲突；只需要两组根：<code>rootfa[v]</code>、<code>rootsiz[v]</code>，分别指向第 v 版的 father 树和 siz 树。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>int find(int x, int v) {                 // 在 v 版本里找 x 的根
-	int fa = query(x, 1, n, rootfa[v]);
-	while (x != fa) {
-		x = fa;
-		fa = query(x, 1, n, rootfa[v]);
+<pre><code>// 【语法提示】while 在条件成立时反复执行；return 结束函数并返回结果
+int find(int x, int v) {                 // 在 v 版本里找 x 的根
+	int fa = query(x, 1, n, rootfa[v]);  // 定义 fa，初值 = query(x, 1, n, rootfa[v])
+	while (x != fa) {  // 当 x != fa 成立时循环
+		x = fa;  // 把 fa 的结果赋给 x
+		fa = query(x, 1, n, rootfa[v]);  // 把 query(x, 1, n, rootfa[v]) 的结果赋给 fa
 	}
-	return x;
+	return x;  // 返回 x
 }</code></pre>
 <p><strong>不能路径压缩</strong>：一次压缩要改路径上所有点，每次 O(log n) 个新节点，节点池会爆，而且语义上也没必要——找根最多 O(log n) 层（按 size 合并保证树高 O(log n)）。所以 find 是 <code>while</code> 循环 + 单点查，复杂度 O(log² n)。</p>
 <p>版本的建立：第 i 版先整体继承第 i-1 版</p>
@@ -80,15 +81,18 @@ rootsiz[i] = rootsiz[i - 1];</code></pre>
 <p><strong>关键观察</strong>：每个树点 u 有两个球号 <code>(a_u, b_u)</code>，每个点只能拿一个球，问 1→i 路径上最多拿到几个不同球号。换个视角：<strong>球号是图的点，每个树点是一条连接 <code>a_u</code> 和 <code>b_u</code> 的边</strong>，选球 = 给每条边选一个端点、每个端点最多被选一次 = 求这个图的<strong>最大匹配</strong>。在一个连通块里，最大匹配 = <code>min(点数, 边数)</code>。</p>
 <p>所以沿 1→i 的路径「边走边加边」，答案就是当前所有连通块的 <code>min(点数, 边数)</code> 之和。每进入一个树点，就加入它那条边：<code>find(a_u) != find(b_u)</code> 就合并（匹配数不变）；否则这条边落在同一个块内，若该块<strong>还没饱和</strong>（<code>edgeCnt &lt; siz</code>），匹配数 +1。dfs 回溯时撤销，就能 O(n) 地把所有路径答案一次算完。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>void undo() {
-	int fx = rollback[opsize][0];
-	int fy = rollback[opsize--][1];
+<pre><code>// 【语法提示】++ 加 1，-- 减 1
+void undo() {  // 定义函数 undo
+	int fx = rollback[opsize][0];  // 定义 fx，初值 = rollback[opsize][0]
+	int fy = rollback[opsize--][1];  // 定义 fy，初值 = rollback[opsize--][1]
 	father[fy] = fy;              // 只还原「谁挂到谁」
-	siz[fx] -= siz[fy];
+	siz[fx] -= siz[fy];  // siz[fx] 减去 siz[fy]
 	edgeCnt[fx] -= edgeCnt[fy] + 1;   // 合并时多加的那条边也要退
 }</code></pre>
 <p><code>unite</code> 之外，<code>dfs</code> 里进入点 u 时对它的边做判断，记两个标志 <code>added</code> / <code>unioned</code>，退出时按标志决定是「撤销合并」还是「把多算的匹配数还回去」：</p>
-<pre><code>if (fx == fy) {
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；++ 加 1，-- 减 1
+if (fx == fy) {  // 如果 fx == fy 成立，进入这个分支
+	// 如果 edgeCnt[fx] &lt; siz[fx] 成立，执行大括号里的语句
 	if (edgeCnt[fx] &lt; siz[fx]) { ball++; added = true; }
 	else edgeCnt[fx]++;        // 多余的边，只记数不涨匹配
 	// 退出时若 added 则 ball--，否则 edgeCnt[fx]--
@@ -112,14 +116,18 @@ rootsiz[i] = rootsiz[i - 1];</code></pre>
 <p><strong>关键观察</strong>：一组边能否<strong>同时</strong>出现在某棵 MST 里？Kruskal 按权值从小到大加边，<strong>同权的边之间可以互相替换</strong>，不同权的边各自独立。所以只需要按权值分组：对每个查询，把它给的边按权值排序，先把「权值严格小于当前权值」的所有图边并进并查集（这些是任何 MST 都绕不开的前缀），再在同权段内逐条试并——<strong>成环就说明这一组必须有一条被换成更大权的边，答案是 NO</strong>。</p>
 <p>多条查询一起处理时，把边拆成 <code>(u, v, w, 查询号)</code> 按 <code>(w, 查询号)</code> 排序，<code>ei</code> 指针单调前进做「前缀并」，同权段内用可撤销并查集、处理完立刻回滚，绝不污染下一次查询。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>// 排序后，ei 指向「权值 &lt; 当前 w」的图边，永久并进并查集
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   ++ 加 1，-- 减 1
+// 排序后，ei 指向「权值 &lt; 当前 w」的图边，永久并进并查集
+// 当 ei &lt;= m &amp;&amp; edge[ei][2] &lt; w 成立时循环，执行大括号里的语句
 while (ei &lt;= m &amp;&amp; edge[ei][2] &lt; w) { unite(edge[ei][0], edge[ei][1]); ei++; }
 // 同权段内：试并，成环就 NO
-int unionCnt = 0;
-bool ok = true;
-for (同段内的每条查询边 e) {
+int unionCnt = 0;  // 定义 unionCnt，初值 = 0
+bool ok = true;  // 定义 ok，初值 = true
+for (同段内的每条查询边 e) {  // for 循环：按括号里的规则重复执行
+	// 如果 !unite(edge[e][0], edge[e][1]) 成立，执行大括号里的语句
 	if (!unite(edge[e][0], edge[e][1])) { ok = false; break; }
-	unionCnt++;
+	unionCnt++;  // unionCnt 加 1
 }
 // 本段结束，回滚
 for (int k = 1; k &lt;= unionCnt; k++) undo();</code></pre>
@@ -149,22 +157,27 @@ for (int k = 1; k &lt;= unionCnt; k++) undo();</code></pre>
 <p>所以分两步做：</p>
 <ol><li><strong>只处理组内边</strong>：把每条两端同组的边并进去，一旦矛盾就把这个组标成 <code>conflict</code>，并从候选组里删掉。剩下的组两两组合都是「初看合法」的，答案基数 = <code>C(cnt, 2)</code>。</li><li><strong>处理跨组边</strong>：把跨组边按 <code>(组a, 组b)</code> 排序，同一个组对的边连续成段；每段用<strong>可撤销</strong>并查集加上去，中途矛盾就说明这一对非法，答案 −1 并回滚。</li></ol>
 <p><strong>关键一步</strong>：</p>
-<pre><code>// 拆点：u 与 v 的「反色」连边
+<pre><code>// 【语法提示】if / else 根据条件走不同分支
+// 拆点：u 与 v 的「反色」连边
 bool unite(int x, int y);   // 返回 false 表示已经同根 → 矛盾
 
 // 同组边：永久并
-if (team[u] == team[v]) {
+if (team[u] == team[v]) {  // 如果 team[u] == team[v] 成立，进入这个分支
+	// 如果 !unite(u, v + n 成立，执行 || !unite(v, u + n)) conflict[team[u]] = true
 	if (!unite(u, v + n) || !unite(v, u + n)) conflict[team[u]] = true;
 }</code></pre>
 <p>跨组段处理（简化）：</p>
-<pre><code>for (每段同组对 (ga, gb)) {
-	if (conflict[ga] || conflict[gb]) continue;
-	int cnt = 0; bool ok = true;
-	for (段内每条边 (u,v)) {
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   ++ 加 1，-- 减 1
+for (每段同组对 (ga, gb)) {  // for 循环：按括号里的规则重复执行
+	if (conflict[ga] || conflict[gb]) continue;  // 如果 conflict[ga] || conflict[gb] 成立，跳过本轮
+	int cnt = 0; bool ok = true;  // 定义 cnt，初值 = 0; bool ok = true
+	for (段内每条边 (u,v)) {  // for 循环：按括号里的规则重复执行
+		// 如果 !unite(u, v+n) || !unite(v, u+n) 成立，执行大括号里的语句
 		if (!unite(u, v+n) || !unite(v, u+n)) { ok = false; break; }
-		cnt += 2;
+		cnt += 2;  // cnt 加上 2
 	}
-	if (!ok) ans--;
+	if (!ok) ans--;  // 如果 !ok 成立，把 ans 减 1
 	for (int k = 1; k &lt;= cnt; k++) undo();
 }</code></pre>
 <p><strong>边界与易错</strong>：</p>

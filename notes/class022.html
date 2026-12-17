@@ -53,11 +53,13 @@ a{color:var(--acc)}
 <table><thead><tr><th>项</th><th>含义</th></tr></thead><tbody><tr><td>返回值</td><td><code>[l,r]</code> 内所有 <code>i&lt;j</code> 且 <code>arr[i] &lt;= arr[j]</code> 的 <code>arr[i]</code> 之和</td></tr><tr><td>副作用</td><td>返回时 <code>arr[l..r]</code> 升序</td></tr></tbody></table>
 <p>进入 <code>merge(l, m, r)</code> 前的不变量：<code>arr[l..m]</code>、<code>arr[m+1..r]</code> 各自升序（归纳假设）。这条不变量同时是「统计能双指针」和「归并能写」的前提。</p>
 <p><strong>关键一步</strong>（统计部分，<code>merge</code> 里、归并之前）：</p>
-<pre><code>long long ans = 0, sum = 0;
-int i = l;
-for (int j = m + 1; j &lt;= r; j++) {
+<pre><code>// 【语法提示】long long 是 64 位整数（约 ±9×10^18），防溢出；for 按「初值；条件；更新」重复执行；
+//   ++ 加 1，-- 减 1
+long long ans = 0, sum = 0;  // 定义 ans，初值 = 0, sum = 0
+int i = l;  // 定义 i，初值 = l
+for (int j = m + 1; j &lt;= r; j++) {  // for 循环：j &lt;= r 时执行，每轮 j++
     while (i &lt;= m &amp;&amp; arr[i] &lt;= arr[j]) sum += arr[i++];
-    ans += sum;
+    ans += sum;  // ans 加上 sum
 }</code></pre>
 <p>右半升序 ⇒ <code>arr[j]</code> 随 <code>j</code> 只增不减 ⇒ 左半里满足 <code>arr[i] &lt;= arr[j]</code> 的恰好是一段<strong>只增不减的前缀</strong> ⇒ <code>i</code> 只往右走、<code>sum</code> 只加不减，两个指针各走一遍，<code>O(n)</code>。</p>
 <p><strong>为什么有两版文件</strong>：<code>Code01_SmallSum1.java</code> 是正常 Java 实现；<code>Code01_SmallSum2.java</code> 的正文其实是一整段<strong>被注释掉的 C++</strong>（作者用来对照两门语言）。C++ 侧照规范把注释逐字保留，再把同一份代码落成可编译的 <code>struct</code> + <code>main</code>。两版逻辑一字不差，实质差异只有一处：原版 <code>sum</code> 是 <code>int</code>，两版 C++ 都升成了 <code>long long</code>（小规模结果完全一致，大值下才见差别）。</p>
@@ -72,10 +74,12 @@ for (int j = m + 1; j &lt;= r; j++) {
 <p><strong>关键观察</strong>：还是数对统计，只是条件从「<code>&lt;=</code> 且求和」换成「<code>&gt; 2×</code> 且计数」。跨左右时<strong>固定左端</strong> <code>i</code>，要数的是右半里满足 <code>2·arr[j] &lt; arr[i]</code> 的 <code>j</code>——右半升序时这是一段<strong>前缀</strong>，个数直接是下标差。</p>
 <p><strong>状态与不变量</strong>：<code>counts(arr,l,r)</code> 返回 <code>[l,r]</code> 内的翻转对数，副作用是返回时 <code>arr[l..r]</code> 升序。不变量与上一题完全相同，所以归并那半段代码可以照抄。</p>
 <p><strong>关键一步</strong>（统计部分）：</p>
-<pre><code>int ans = 0;
-for (int i = l, j = m + 1; i &lt;= m; i++) {
+<pre><code>// 【语法提示】long long 是 64 位整数（约 ±9×10^18），防溢出；for 按「初值；条件；更新」重复执行；
+//   ++ 加 1，-- 减 1
+int ans = 0;  // 定义 ans，初值 = 0
+for (int i = l, j = m + 1; i &lt;= m; i++) {  // for 循环：i &lt;= m 时执行，每轮 i++
     while (j &lt;= r &amp;&amp; (long long)arr[i] &gt; (long long)arr[j] * 2) j++;
-    ans += j - m - 1;
+    ans += j - m - 1;  // ans 加上 j - m - 1
 }</code></pre>
 <p>左半升序 ⇒ <code>arr[i]</code> 递增 ⇒ 阈值递增 ⇒ 满足条件的右半前缀只会变长 ⇒ <code>j</code> 单调右移。<code>j</code> 停在第一个<strong>不满足</strong>的位置上，它前面 <code>[m+1, j-1]</code> 全部满足，所以贡献是 <code>j - m - 1</code>：<code>j</code> 一步没动时是 0，<code>j</code> 走到 <code>r+1</code> 时是 <code>r - m</code>。</p>
 <p><strong>边界与易错</strong>：</p>

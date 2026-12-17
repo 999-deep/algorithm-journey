@@ -42,8 +42,10 @@ a{color:var(--acc)}
 <ul><li><code>addTree[a]</code>：a 的点分子树里所有点，按「到 a 的距离」分布的点权和；</li><li><code>minusTree[cur]</code>：cur 这棵点分子树里的所有点，按「到 cur 的点分树父亲 fa 的距离」分布的点权和。</li></ul>
 <p>修改 x 加 v：对 a = x 及所有祖先，<code>addTree[a]</code> 在 <code>dist(x,a)</code> 处 +v；同时 <code>minusTree[cur]</code> 在 <code>dist(x,fa)</code> 处 +v（cur 是 x 到 fa 这一段往下的起点）。后者就是容斥：a 统计「整棵子树」时，x 所在那支的点会被 a 和它的子节点重复算，减掉。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>query(x,k): ans = addTree[x] 的 [0,k];  for (cur=x, fa=centfa[cur]; fa&gt;0; cur=fa, fa=centfa[cur]) {
-    d = dist(x,fa);
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支
+query(x,k): ans = addTree[x] 的 [0,k];  for (cur=x, fa=centfa[cur]; fa&gt;0; cur=fa, fa=centfa[cur]) {
+    d = dist(x,fa);  // 把 dist(x,fa) 的结果赋给 d
+    // 如果 k-d &gt;= 0 成立，执行 ans += addTree[fa] 的 [0, k-d] - minusTree[cur] 的 [0, k-d]
     if (k-d &gt;= 0) ans += addTree[fa] 的 [0, k-d] - minusTree[cur] 的 [0, k-d];
 }</code></pre>
 <p><code>if (k - d &gt;= 0)</code> 那一下不能省：k 比 d 小的时候「到 a 距离 ≤ 负数」无意义，线段树会越界。</p>
@@ -68,11 +70,15 @@ a{color:var(--acc)}
 <p><strong>关键观察</strong>：这是 P6329 的「区间加、单点查」对偶。修改一个半径 k 的球，在 a 这一层就是「到 a 距离 ∈ [0, k-d]」的一整段前缀 +v；查询 x 只关心自己的点权，于是沿祖先链把这些前缀加全部累加即可。前缀加 + 单点查 → 用差分：<code>BIT.add(0, v); BIT.add(lim+1, -v)</code> 或者直接在「距离」上做树上差分一样的标记，查询时前缀和。</p>
 <p><strong>为什么按两版演进</strong>：<code>Code02_Game1</code> 是 java 原稿的直译（点分树 + 每层距离 BIt，<code>FastReader</code> 快读）；<code>Code02_Game2</code> 是原作者同一题的 C++ 写法，结构更贴 C++（全局数组 + cin）。两版对拍逐行一致，<code>Game2</code> 更适合当模板抄。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>M x k v:  for (cur = x, fa = centfa[cur]; ; cur = fa, fa = centfa[cur]) {
-      lim = k - dist(x, cur);
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   min / max 取较小 / 较大的值
+M x k v:  for (cur = x, fa = centfa[cur]; ; cur = fa, fa = centfa[cur]) {
+      lim = k - dist(x, cur);  // 把 k - dist(x, cur) 的结果赋给 lim
+      // 如果 lim &gt;= 0 成立，执行 addTree[cur] 的 [0, min(lim, maxd[cur])] += v
       if (lim &gt;= 0) addTree[cur] 的 [0, min(lim, maxd[cur])] += v;
-      if (fa == 0) break;
-      lim2 = k - dist(x, fa);
+      if (fa == 0) break;  // 如果 fa == 0 成立，跳出循环
+      lim2 = k - dist(x, fa);  // 把 k - dist(x, fa) 的结果赋给 lim2
+      // 如果 lim2 &gt;= 0 成立，执行 minusTree[cur] 的 [0, min(lim2, maxd2[cur])] += v
       if (lim2 &gt;= 0) minusTree[cur] 的 [0, min(lim2, maxd2[cur])] += v;
   }</code></pre>
 <p><strong>边界与易错</strong>：</p>
@@ -109,11 +115,13 @@ Q 3</code></pre>
 <p><strong>关键观察</strong>：这是「带权重心」问题：使 Σ val[y]·dist(p,y) 最小的 p 就是带权重心，而且沿任意一条边从 p 移到邻居 v 时，花费的变化只取决于 v 那一侧的点权和——所以花费关于「往哪边走」是凸的，<strong>沿着能减小花费的方向一路下潜，一定到达全局最优</strong>。点分树让「下潜」从 O(路径长) 变成 O(log n)：在点分树上每一层比较原始树上的邻居，若某个方向更优就跳到「那条边所在分支的点分树重心」。</p>
 <p><strong>状态与不变量</strong>：每个点分树节点 a 维护两支信息，修改某点 x 时沿祖先链 O(log n) 更新：<code>sum[a]</code> = a 管辖子的点权和；<code>sumd[a]</code> = a 管辖子内 <code>Σ val[y]·dist(y,a)</code>。再配一个 <code>minusSum[a] / minusSumd[a]</code> 做同支容斥。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>int compute(int u) {                      // u 是点分树节点，从全树重心开始
-    int ans = 以 u 为指挥点的总花费;
-    for (原始树上 u 的每条边 e: u→v，且 v 属于 u 的点分子树)
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   return 结束函数并返回结果
+int compute(int u) {                      // u 是点分树节点，从全树重心开始
+    int ans = 以 u 为指挥点的总花费;  // 定义 ans，初值 = 以 u 为指挥点的总花费
+    for (原始树上 u 的每条边 e: u→v，且 v 属于 u 的点分子树)  // for 循环：按括号里的规则重复执行
         if (以 v 一侧为指挥点更优) return compute(cent[e]);   // cent[e] = 该分支的点分树重心
-    return ans;
+    return ans;  // 返回 ans
 }</code></pre>
 <p><code>cent[e]</code> 在 <code>centroidTree</code> 建树时对 <code>!vis[v]</code> 的邻居设好；指向点分树父亲的那条边不设，因为那是「来路」，已经证明不会更优。</p>
 <p><strong>为什么按两版演进</strong>：<code>Code04_Fantasy1</code> 是 java 原稿直译（迭代 dfs + array 版），<code>Code04_Fantasy2</code> 是原作者 C++ 版（cin/cout）。两版 1e5 规模对拍逐行一致。</p>
@@ -132,11 +140,13 @@ Q 3</code></pre>
 <p><strong>题目</strong>：n 个点带边权（1..1000），第 i 个点有年龄 <code>age[i]</code>。<code>m</code> 次询问 <code>u l r</code>：求「年龄 ∈ [l,r] 的点到 u 的距离和」。<code>n ≤ 1.5e5</code>，<code>m ≤ 2e5</code>，年龄 <code>&lt; A</code>，<strong>强制在线</strong>：<code>l = (lastAns + l) % A; r = (lastAns + r) % A</code>，算完若 <code>l &gt; r</code> 交换。</p>
 <p><strong>关键观察</strong>：把「年龄」当成查询条件，就是 P6329 的「按年龄排序 + 前缀和」版。对每个点分树节点 a，把它管辖子的点按年龄排序，存「到 a 的距离」的前缀和；再存一份同样这批点「到 fa 的距离」前缀和做容斥。查询 (u,l,r) 时沿祖先链二分年龄区间，O(log n) 拿到「区间内点数、距离和」，容斥后相加。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>compute(u,l,r): ans = 0
-for (cur=u, fa=centfa[cur]; ; cur=fa, fa=centfa[cur]) {
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支
+compute(u,l,r): ans = 0
+for (cur=u, fa=centfa[cur]; ; cur=fa, fa=centfa[cur]) {  // for 循环：按括号里的规则重复执行
     // curArr[cur] 里按 age 排好，找 [l,r] 的下标区间
+    // ans 加上 curArr[cur] 在 [l,r] 的 (点数 × dist(u,cur) + 距离和)
     ans += curArr[cur] 在 [l,r] 的 (点数 × dist(u,cur) + 距离和);
-    if (fa == 0) break;
+    if (fa == 0) break;  // 如果 fa == 0 成立，跳出循环
     ans -= faArr[cur] 在 [l,r] 的 (点数 × dist(u,fa) + 距离和);   // 容斥
 }</code></pre>
 <p><code>点数 × dist(u,cur)</code> 是「这些点到 u 的距离 = 到 cur 的距离 + dist(u,cur)」这一拆解；两个前缀和分别对应「到 cur」和「到 fa」。</p>

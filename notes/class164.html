@@ -41,19 +41,21 @@ a{color:var(--acc)}
 <span id="problem-code01_kruskalrebuild1" aria-hidden="true"></span><h3 id="p1">一、Code01：P2245 星际导航（最小瓶颈路）</h3>
 <p><strong>关键观察</strong>：无向图上「两点间路径上最大边权的最小值」= 最小生成树上两点路径的最大边。把 Kruskal 的过程建树：每次合并产生一个内部节点，点权 = 当前这条边的权。则<strong>两点的答案恰好是它们在重构树上 LCA 的点权</strong>，因为 LCA 就是「让它们第一次连通的那条边」。不连通则输出 <code>impossible</code>。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>void kruskalRebuild() {
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   ++ 加 1，-- 减 1；sort 排序
+void kruskalRebuild() {  // 定义函数 kruskalRebuild
 	for (int i = 1; i &lt;= n; i++) father[i] = i;
 	std::sort(edge + 1, edge + m + 1, cmpEdgeW);   // 按边权升序
-	cntu = n;
-	for (int i = 1, fx, fy; i &lt;= m; i++) {
-		fx = find(edge[i][0]);
-		fy = find(edge[i][1]);
-		if (fx != fy) {
+	cntu = n;  // 把 n 的结果赋给 cntu
+	for (int i = 1, fx, fy; i &lt;= m; i++) {  // for 循环：i &lt;= m 时执行，每轮 i++
+		fx = find(edge[i][0]);  // 把 find(edge[i][0]) 的结果赋给 fx
+		fy = find(edge[i][1]);  // 把 find(edge[i][1]) 的结果赋给 fy
+		if (fx != fy) {  // 如果 fx != fy 成立，进入这个分支
 			father[fx] = father[fy] = ++cntu;      // 新节点当两者的父亲
-			father[cntu] = cntu;
+			father[cntu] = cntu;  // 把 cntu 的结果赋给 father[cntu]
 			nodeKey[cntu] = edge[i][2];            // 点权 = 边权
-			addEdge(cntu, fx);
-			addEdge(cntu, fy);
+			addEdge(cntu, fx);  // 调用 addEdge(cntu, fx)
+			addEdge(cntu, fy);  // 调用 addEdge(cntu, fy)
 		}
 	}
 }</code></pre>
@@ -67,20 +69,24 @@ a{color:var(--acc)}
 <span id="problem-code02_training1" aria-hidden="true"></span><h3 id="p2">二、Code02：P9638 youyou 的军训（边权改动延迟生效）</h3>
 <p><strong>关键观察</strong>：操作 3 改边权但<strong>不立刻生效</strong>，到下一次操作 1 才统一生效——这是典型的「离线把时间轴拆开」的题面。但题里还给了两个关键保证：<strong>所有边权互不相同</strong>、<strong>每条边的边权排名不发生变化</strong>。第二个保证的意思是：无论怎么改，边的相对大小顺序不变，所以<strong>重构树的结构一次建好就永远不变</strong>，操作 1 只是「把收集到的改动写到对应节点上」。于是问题变成：树上每个节点有权值，查询「从叶子 x 出发、只走权值 ≥ limit 的边能到多大」，等价于「从 x 往上跳到点权仍 ≥ limit 的最高祖先，输出它的叶子数」。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>int query(int cu, int limit) {
-	for (int p = MAXP - 1; p &gt;= 0; p--) {
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   ++ 加 1，-- 减 1；return 结束函数并返回结果
+int query(int cu, int limit) {  // 定义函数 query
+	for (int p = MAXP - 1; p &gt;= 0; p--) {  // for 循环：p &gt;= 0 时执行，每轮 p--
+		// 如果 stjump[cu][p] &gt; 0 &amp;&amp; nodeKey[stjump[cu][p]] &gt;= limit 成立，进入这个分支
 		if (stjump[cu][p] &gt; 0 &amp;&amp; nodeKey[stjump[cu][p]] &gt;= limit) {
-			cu = stjump[cu][p];
+			cu = stjump[cu][p];  // 把 stjump[cu][p] 的结果赋给 cu
 		}
 	}
-	return leafsiz[cu];
+	return leafsiz[cu];  // 返回 leafsiz[cu]
 }</code></pre>
 <p>建树时按边权<strong>降序</strong>排、<code>nodeKey[新节点] = edge[i][2]</code>，于是从叶子往上点权单调不增，才能这样一路贪心跳。操作 3 的处理：</p>
-<pre><code>} else {   // op == 3
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；++ 加 1，-- 减 1；cin 读入，cout 输出
+} else {   // op == 3
 	std::cin &gt;&gt; x &gt;&gt; y;
 	if (edgeToTree[x] != 0) {   // 非树边改了也影响不了连通性
 		pendEdge[++cntp] = x;
-		pendVal[cntp] = y;
+		pendVal[cntp] = y;  // 把 y 的结果赋给 pendVal[cntp]
 	}
 }</code></pre>
 <p><code>edgeToTree[边号]</code> 记录这条边合并时生成的内部节点号；非树边（被 Kruskal 丢掉的那些）改了不会改变任何连通块，直接忽略——这是省掉一半无用更新的关键。</p>
@@ -93,14 +99,18 @@ a{color:var(--acc)}
 <span id="problem-code03_stamprally1" aria-hidden="true"></span><h3 id="p3">三、Code03：AGC002D Stamp Rally（二分 + 阈值连通块）</h3>
 <p><strong>关键观察</strong>：第 k 条边加入后，从 x、y 出发能走到的点集并集大小 ≥ z，等价于「在重构树上，x、y 各自往上跳到点权 ≤ k 的最高祖先，这两棵子树的叶子数（同一个就只算一次）≥ z」。答案对 k 单调，所以<strong>二分 k</strong>。二分范围是 <code>[1, n-1]</code>——图保证连通，n-1 条边就够全部连通。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>bool check(int x, int y, int z, int limit) {
-	for (int p = MAXP - 1; p &gt;= 0; p--) {
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   a ? b : c：条件真取 b，假取 c；++ 加 1，-- 减 1
+bool check(int x, int y, int z, int limit) {  // 定义函数 check
+	for (int p = MAXP - 1; p &gt;= 0; p--) {  // for 循环：p &gt;= 0 时执行，每轮 p--
+		// 如果 stjump[x][p] &gt; 0 &amp;&amp; nodeKey[stjump[x][p]] &lt;= limit 成立，执行 x = stjump[x][p]
 		if (stjump[x][p] &gt; 0 &amp;&amp; nodeKey[stjump[x][p]] &lt;= limit) x = stjump[x][p];
 	}
-	for (int p = MAXP - 1; p &gt;= 0; p--) {
+	for (int p = MAXP - 1; p &gt;= 0; p--) {  // for 循环：p &gt;= 0 时执行，每轮 p--
+		// 如果 stjump[y][p] &gt; 0 &amp;&amp; nodeKey[stjump[y][p]] &lt;= limit 成立，执行 y = stjump[y][p]
 		if (stjump[y][p] &gt; 0 &amp;&amp; nodeKey[stjump[y][p]] &lt;= limit) y = stjump[y][p];
 	}
-	return (x == y) ? (leafsiz[x] &gt;= z) : (leafsiz[x] + leafsiz[y] &gt;= z);
+	return (x == y) ? (leafsiz[x] &gt;= z) : (leafsiz[x] + leafsiz[y] &gt;= z);  // 返回三目表达式选出的结果
 }</code></pre>
 <p>升序建树，<code>nodeKey[内部节点] = 边序号</code>，于是「只走编号 ≤ limit 的边」= 往上跳到点权 ≤ limit 的最高点。</p>
 <p><strong>边界与易错</strong>：</p>
@@ -113,11 +123,14 @@ a{color:var(--acc)}
 <p><strong>关键观察</strong>：从 x 出发，海拔 > y 的边可以免费开车，所以「能开车到达的所有点」= x 在「只保留海拔 > y 的边」的子图里的连通块。问的是「在这个连通块里挑一个下车点，然后步行到 1 号点的最短距离」——所以答案 = <strong>连通块内所有点的 <code>dist[1][v]</code> 最小值</strong>。两件事分开做：</p>
 <ol><li>先 Dijkstra 求 1 号点到每个点的最短路 <code>dist[]</code>；</li><li>按海拔<strong>降序</strong>建 Kruskal 重构树，<code>nodeKey[内部节点] = 合并时的海拔</code>。查询时从 x 往上跳到「点权 > y」的最高祖先，答案就是这个祖先子树的 <code>mindist</code>（后序 <code>min(dist[u], min(左), min(右))</code>）。</li></ol>
 <p><strong>关键一步</strong>：</p>
-<pre><code>int query(int u, int y) {
-	for (int p = MAXP - 1; p &gt;= 0; p--) {
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   ++ 加 1，-- 减 1；return 结束函数并返回结果
+int query(int u, int y) {  // 定义函数 query
+	for (int p = MAXP - 1; p &gt;= 0; p--) {  // for 循环：p &gt;= 0 时执行，每轮 p--
+		// 如果 stjump[u][p] &gt; 0 &amp;&amp; nodeKey[stjump[u][p]] &gt; y 成立，执行 u = stjump[u][p]
 		if (stjump[u][p] &gt; 0 &amp;&amp; nodeKey[stjump[u][p]] &gt; y) u = stjump[u][p];
 	}
-	return mindist[u];
+	return mindist[u];  // 返回 mindist[u]
 }</code></pre>
 <p>降序建树意味着越靠近根海拔越低，所以「能往上跳就往上跳」得到的是「海拔仍 > y 的最高连通块」。注意是 <code>&gt;</code> 不是 <code>&gt;=</code>：海拔<strong>等于</strong> y 的边不能开车，必须步行。</p>
 <p><strong>边界与易错</strong>：</p>
@@ -129,22 +142,26 @@ a{color:var(--acc)}
 <span id="problem-code05_untilconnect1" aria-hidden="true"></span><h3 id="p5">五、Code05：CF1706E Qpwoeirut and Vertices（点集 LCA）</h3>
 <p><strong>关键观察</strong>：查询 [l,r] 问「最少加前几条边能让 l..r 全部连通」。答案 = 这 r-l+1 个点在重构树上<strong>整个点集的 LCA</strong> 的点权（点权就是边序号）。而「一堆点的 LCA」有个经典性质：<strong>点集的 LCA = dfn 最小与 dfn 最大这两点的 LCA</strong>。于是每个查询只需两次 RMQ（求区间内 dfn 最小/最大的点）+ 一次 LCA，再取点权。RMQ 用 ST 表，每查询 O(1)。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>void buildst() {
-	lg2[0] = -1;
-	for (int i = 1; i &lt;= n; i++) {
-		lg2[i] = lg2[i &gt;&gt; 1] + 1;
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；++ 加 1，-- 减 1；return 结束函数并返回结果；
+//   min / max 取较小 / 较大的值
+void buildst() {  // 定义函数 buildst
+	lg2[0] = -1;  // 把 -1 的结果赋给 lg2[0]
+	for (int i = 1; i &lt;= n; i++) {  // for 循环：i &lt;= n 时执行，每轮 i++
+		lg2[i] = lg2[i &gt;&gt; 1] + 1;  // 把 lg2[i &gt;&gt; 1] + 1 的结果赋给 lg2[i]
 		stmax[i][0] = stmin[i][0] = dfn[i];    // 第 i 个点的 dfs 序
 	}
-	for (int p = 1; p &lt;= lg2[n]; p++)
-		for (int i = 1; i + (1 &lt;&lt; p) - 1 &lt;= n; i++) {
+	for (int p = 1; p &lt;= lg2[n]; p++)  // for 循环：p &lt;= lg2[n] 时执行，每轮 p++
+		for (int i = 1; i + (1 &lt;&lt; p) - 1 &lt;= n; i++) {  // for 循环：i + (1 &lt;&lt; p) - 1 &lt;= n 时执行，每轮 i++
+			// 计算右边表达式的结果，赋给 stmax[i][p]
 			stmax[i][p] = std::max(stmax[i][p-1], stmax[i + (1 &lt;&lt; (p-1))][p-1]);
+			// 计算右边表达式的结果，赋给 stmin[i][p]
 			stmin[i][p] = std::min(stmin[i][p-1], stmin[i + (1 &lt;&lt; (p-1))][p-1]);
 		}
 }
-int query(int l, int r) {
+int query(int l, int r) {  // 定义函数 query
 	int x = seg[dfnmin(l, r)];    // dfn 最小的点
 	int y = seg[dfnmax(l, r)];    // dfn 最大的点
-	return nodeKey[lca(x, y)];
+	return nodeKey[lca(x, y)];  // 返回 nodeKey[lca(x, y)]
 }</code></pre>
 <p><code>seg[dfn] = 点号</code> 是反查表；ST 表存的是 <strong>dfn 值</strong>，不是点号。</p>
 <p><strong>边界与易错</strong>：</p>
@@ -156,21 +173,26 @@ int query(int l, int r) {
 <span id="problem-code06_graphqueries1" aria-hidden="true"></span><h3 id="p6">六、Code06：CF1416D Graph and Queries（删边倒序 + 子树取最大）</h3>
 <p><strong>关键观察</strong>：正着做是「删边」，并查集不支持删除；<strong>倒过来就是加边</strong>。但本题的操作还带点权查询，所以不是简单的并查集：把「边出现的时间」定出来，按时间建 Kruskal 重构树，于是「某时刻 x 所在的连通块」= 重构树上一个子树的叶子集合。子树要支持「取最大点权」和「把取到的点清零」，用 dfn 区间 + 线段树维护最大值。</p>
 <p><strong>关键一步</strong>：先倒序扫操作，给每条边定「出现时刻」：</p>
-<pre><code>void prepare() {
-	for (int i = 1; i &lt;= q; i++)
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   ++ 加 1，-- 减 1
+void prepare() {  // 定义函数 prepare
+	for (int i = 1; i &lt;= q; i++)  // for 循环：i &lt;= q 时执行，每轮 i++
 		if (ques[i][0] == 2) edge[ques[i][1]][2] = -1;   // 会被删的边先标 -1
-	int weight = 0;
-	for (int i = 1; i &lt;= m; i++)
+	int weight = 0;  // 定义 weight，初值 = 0
+	for (int i = 1; i &lt;= m; i++)  // for 循环：i &lt;= m 时执行，每轮 i++
 		if (edge[i][2] != -1) edge[i][2] = ++weight;     // 从没被删过的边：时刻 1..k
-	for (int i = q; i &gt;= 1; i--)
+	for (int i = q; i &gt;= 1; i--)  // for 循环：i &gt;= 1 时执行，每轮 i--
 		if (ques[i][0] == 2) edge[ques[i][1]][2] = ++weight;  // 被删的边按倒序赋时刻
 }</code></pre>
 <p>这样越早被删的边时刻越大，重构树节点编号也按时刻递增，于是「时刻 t 时存在的节点」= 编号 ≤ 某阈值的节点：</p>
-<pre><code>int getAncestor(int u, int limit) {
-	for (int p = MAXP - 1; p &gt;= 0; p--) {
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   ++ 加 1，-- 减 1；return 结束函数并返回结果
+int getAncestor(int u, int limit) {  // 定义函数 getAncestor
+	for (int p = MAXP - 1; p &gt;= 0; p--) {  // for 循环：p &gt;= 0 时执行，每轮 p--
+		// 如果 stjump[u][p] &gt; 0 &amp;&amp; nodeKey[stjump[u][p]] &lt;= limit 成立，执行 u = stjump[u][p]
 		if (stjump[u][p] &gt; 0 &amp;&amp; nodeKey[stjump[u][p]] &lt;= limit) u = stjump[u][p];
 	}
-	return u;
+	return u;  // 返回 u
 }</code></pre>
 <p>查询 <code>op 1 x</code> 在时刻 i：<code>limit</code> 是「前 i-1 步之后已经加入的边数」，跳到该祖先，然后在线段树上查子树 <code>[dfnL, dfnR]</code> 的最大点权，输出后单点改成 0。</p>
 <p><strong>边界与易错</strong>：</p>
@@ -182,10 +204,14 @@ int query(int l, int r) {
 <span id="problem-code07_peaks1" aria-hidden="true"></span><h3 id="p7">七、Code07：P7834 Peaks（阈值内第 k 大点权）</h3>
 <p><strong>关键观察</strong>：前半段和题 4 一样——按边权<strong>升序</strong>建重构树，从 u 往上跳到「点权 ≤ x」的最高祖先，得到「只走权值 ≤ x 的边能到的点集」。后半段是「这个子树的叶子中第 k 大点权」：把点权离散化，按重构树 dfn 顺序建<strong>可持久化线段树</strong>，则任意子树 <code>[L,R]</code> 的第 k 大 = <code>query(root[R], root[L-1], k)</code>。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>int kthMax(int u, int x, int k) {
-	for (int p = MAXP - 1; p &gt;= 0; p--)
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   ++ 加 1，-- 减 1；return 结束函数并返回结果
+int kthMax(int u, int x, int k) {  // 定义函数 kthMax
+	for (int p = MAXP - 1; p &gt;= 0; p--)  // for 循环：p &gt;= 0 时执行，每轮 p--
+		// 如果 stjump[u][p] &gt; 0 &amp;&amp; nodeKey[stjump[u][p]] &lt;= x 成立，执行 u = stjump[u][p]
 		if (stjump[u][p] &gt; 0 &amp;&amp; nodeKey[stjump[u][p]] &lt;= x) u = stjump[u][p];
 	if (leafsiz[u] &lt; k) return 0;      // 子树里不够 k 个点 → 无解
+	// 定义变量 idx，初值 = 右边表达式的结果
 	int idx = query(k, 1, s, root[leafDfnMin[u] - 1], root[leafDfnMin[u] + leafsiz[u] - 1]);
 	return sorted[idx];                // 返回原值
 }</code></pre>

@@ -41,8 +41,9 @@ a{color:var(--acc)}
 <p><strong>割点的特判</strong>：dfs 根没有「祖先那一侧」，删掉它不会让谁掉出去；只有它有两棵以上子树时，删掉它才会把子树们分开，所以根的条件是 <code>son &gt;= 2</code>，不是 <code>low[v] &gt;= dfn[u]</code>。</p>
 <p><strong>点双怎么收</strong>：维护一个<strong>点栈</strong>（不是边栈）。枚举树边 u→v，回溯时若 <code>low[v] &gt;= dfn[u]</code>，就弹栈直到 v，弹出来的点加上 u 组成一个点双。一个割点会属于多个点双，所以<strong>弹块时不能把割点弹走</strong>——割点留在栈里给下一个块继续用。孤立点（没有边）单独算一个点双。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>if (low[v] &gt;= dfn[u]) {
-    取一个块 = {u} ∪ (弹栈到 v 的所有点);
+<pre><code>// 【语法提示】if / else 根据条件走不同分支
+if (low[v] &gt;= dfn[u]) {  // 如果 low[v] &gt;= dfn[u] 成立，进入这个分支
+    取一个块 = {u} ∪ (弹栈到 v 的所有点);  // 把 {u} ∪ (弹栈到 v 的所有点) 的结果赋给 取一个块
 }</code></pre>
 <p><strong>边界与易错</strong>：自环对割点/点双没有意义，建图时直接丢弃；重边不影响割点判定；如果实现里<strong>不跳父边</strong>，那么树边一定满足 <code>low[v] &lt;= dfn[u]</code>（父边本身把 low 压到 dfn[u]），此时 <code>low[v] == dfn[u]</code> 与 <code>low[v] &gt;= dfn[u]</code> 等价——但一旦改成跳父边的写法，<code>low[v]</code> 可能大于 <code>dfn[u]</code>，必须用 <code>&gt;=</code>，否则漏块（Code05 就踩在这个等价性上）。</p>
 <hr>
@@ -50,7 +51,9 @@ a{color:var(--acc)}
 <p><strong>题目</strong>：n 点 m 边无向图，不保证连通；先输出割点个数，再按编号升序输出所有割点。<code>n ≤ 2×10⁴</code>、<code>m ≤ 10⁵</code>。</p>
 <p><strong>关键观察</strong>：就是上一节判定的裸模版。真正的坑是<strong>根</strong>：根在 dfs 时只有一个儿子，哪怕 <code>low[儿子] &gt;= dfn[根]</code> 也不能算割点，必须等 <code>son &gt;= 2</code>。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>if (low[v] &gt;= dfn[u]) {
+<pre><code>// 【语法提示】if / else 根据条件走不同分支
+if (low[v] &gt;= dfn[u]) {  // 如果 low[v] &gt;= dfn[u] 成立，进入这个分支
+    // 如果 root == 0 || son &gt;= 2 成立，执行 cutVertex[u] = true
     if (root == 0 || son &gt;= 2) cutVertex[u] = true;
 }</code></pre>
 <p><code>root</code> 是「当前点是不是这棵 dfs 树的根」的标记，<code>son</code> 是该根已经数过的儿子数；两个值都随栈帧带着走。</p>
@@ -74,10 +77,11 @@ a{color:var(--acc)}
 <ul><li>u 不是 dfs 根：祖先那一侧仍是一块，加上每个 <code>low[v] &gt;= dfn[u]</code> 的儿子各成一块，<code>f(u) = cut + 1</code>；</li><li>u 是根：没有祖先那一侧，<code>f(u) = son</code>。</li></ul>
 <p>原图本来就有 <code>block</code> 块，删掉 u 后块数 = <code>block - 1 + f(u)</code>，所以答案 = <code>block + max f(u) - 1</code>。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>if (root) ans = max(ans, son);
-else      ans = max(ans, cut + 1);
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；cin 读入，cout 输出；min / max 取较小 / 较大的值
+if (root) ans = max(ans, son);  // 如果 root 成立，执行 ans = max(ans, son)
+else      ans = max(ans, cut + 1);  // 否则走这个分支
 // 输出
-cout &lt;&lt; block + (ans - 1) &lt;&lt; &quot;\n&quot;;</code></pre>
+cout &lt;&lt; block + (ans - 1) &lt;&lt; "\n";  // 输出 block + (ans - 1) &lt;&lt; "\n"</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ol><li><code>ans</code> 初值 0。n = 1、m = 0 时 <code>f(1) = 0</code>，输出 <code>1 + 0 - 1 = 0</code>，正好是「删掉唯一顶点后剩 0 块」。</li><li>全图无割点时 <code>f(u)</code> 至少为 1，输出仍是 <code>block</code>，别把 <code>-1</code> 漏掉。</li><li>多组数据必须清 <code>head / dfn / low / cntg / cntd / block / ans</code>。</li><li>读入是 0 基，加边前统一 <code>+1</code>。</li></ol>
 <p><strong>自测</strong>：两个三角形共用顶点 0（5 点 6 边），原图 1 块，删 0 后是 2 块，输出 <code>2</code>（本次已运行）。能抓到「根用 <code>cut+1</code>」——会算出 3。</p>
@@ -87,8 +91,9 @@ cout &lt;&lt; block + (ans - 1) &lt;&lt; &quot;\n&quot;;</code></pre>
 <p><strong>题目</strong>：n 点 m 边无向连通图，再给 a、b。若删掉某个点（不能是 a、b）能让 a 与 b 不连通，称它关键；输出编号最小的关键点，没有则 <code>No solution</code>。（实现数组按 <code>n ≤ 2×10⁵</code>、<code>m ≤ 5×10⁵</code> 开。）</p>
 <p><strong>关键观察</strong>：答案一定是割点，而且必须是「把 b 和 a 分到两侧」的那个割点。所以要同时满足三件事：u 是割点、u 不是 a/b、b 在 u 的某个被割开的子树里。</p>
 <p><strong>关键一步</strong>：dfs 必须<strong>从 a 开始</strong>（不是 1），这样 a 永远在「祖先那一侧」。对树边 u→v：</p>
-<pre><code>if (low[v] &gt;= dfn[u] &amp;&amp; u != a &amp;&amp; u != b &amp;&amp; dfn[b] &gt;= dfn[v])
-    isKey[u] = true;</code></pre>
+<pre><code>// 【语法提示】if / else 根据条件走不同分支
+if (low[v] &gt;= dfn[u] &amp;&amp; u != a &amp;&amp; u != b &amp;&amp; dfn[b] &gt;= dfn[v])
+    isKey[u] = true;  // 把 true 的结果赋给 isKey[u]</code></pre>
 <p><code>dfn[b] &gt;= dfn[v]</code> 用先序编号判断 b 在 v 的子树里，保证删 u 时 b 与 a 分处两侧。</p>
 <p><strong>边界与易错</strong>：</p>
 <ol><li>a 是根时不能当答案（题目要求删的不是 a、b），所以 <code>u != a</code> 必须写。</li><li>a、b 直接相连时没有中间点，输出 <code>No solution</code>。</li><li>图连通，所以 <code>dfn[b]</code> 一定非 0；从 a 出发后若某些点访问不到，说明不连通，与题面矛盾。</li><li>取编号最小：遍历 1..n 找第一个 <code>isKey</code>，或边判边更新 <code>ans = min(ans, u)</code>。</li></ol>
@@ -106,10 +111,12 @@ cout &lt;&lt; block + (ans - 1) &lt;&lt; &quot;\n&quot;;</code></pre>
 <p><strong>题目</strong>：n 点 m 边无向图，建图忽略自环。输出点双个数，再输出每块的大小和节点编号（顺序任意）；孤立点单独算一块。<code>n ≤ 5×10⁵</code>、<code>m ≤ 2×10⁶</code>。</p>
 <p><strong>关键观察</strong>：点双是「删任意一个点仍连通」的极大点集，一个割点可以同时在多个块里，所以必须用<strong>点栈</strong>：收块时弹到 v 为止，弹出来的点属于这个块，而 u（割点）只加进这一块、<strong>不弹栈</strong>，留给后面的块。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>if (low[v] &gt;= dfn[u]) {
-    list = {u};
+<pre><code>// 【语法提示】while 在条件成立时反复执行；if / else 根据条件走不同分支；++ 加 1，-- 减 1
+if (low[v] &gt;= dfn[u]) {  // 如果 low[v] &gt;= dfn[u] 成立，进入这个分支
+    list = {u};  // 把 {u} 的结果赋给 list
+    // 先执行一轮，再在 pv != v 成立时继续循环
     do { pv = sta[top--]; list.push(pv); } while (pv != v);
-    push(list);
+    push(list);  // 调用 push(list)
 }</code></pre>
 <p>对孤立点（<code>dfn == 0</code> 且 <code>head == 0</code>）要手工补一块 <code>{i}</code>：tarjan 永远不会碰它。</p>
 <p><strong>边界与易错</strong>：</p>
@@ -125,7 +132,8 @@ cout &lt;&lt; block + (ans - 1) &lt;&lt; &quot;\n&quot;;</code></pre>
 <p><strong>题目</strong>：n 点 m 边无向图，忽略所有孤立点；输出点双个数，每个块的节点编号按从小到大输出，块之间按编号序列的字典序从小到大输出。<code>n ≤ 5×10⁴</code>、<code>m ≤ 3×10⁵</code>。</p>
 <p><strong>关键观察</strong>：和上一题是同一份 tarjan，差异全在「收块条件」和「输出排序」。这里收块写的是 <code>low[v] == dfn[u]</code>：本实现<strong>不跳父边</strong>，树边 u→v 一定有 <code>low[v] &lt;= dfn[u]</code>（v 能顺着父边回到 u），所以 <code>==</code> 恰好筛出「v 的子树出不去」的树边，与 <code>&gt;=</code> 等价。如果哪天改成跳父边的写法，<code>low[v]</code> 可能严格大于 <code>dfn[u]</code>，这时必须用 <code>&gt;=</code>，<code>==</code> 会漏掉整块。</p>
 <p><strong>关键一步</strong>：先收块，再排序——块内 <code>sort</code> 升序，块之间用字典序比较器（<code>vector</code> 的默认 <code>&lt;</code> 就是字典序）：</p>
-<pre><code>sort(block.begin(), block.end());
+<pre><code>// 【语法提示】sort 排序
+sort(block.begin(), block.end());  // 调用 sort 排序
 sort(vbccArr.begin(), vbccArr.end());   // vector&lt;vector&lt;int&gt;&gt; 默认按字典序</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ol><li>孤立点直接跳过（<code>head[i] == 0</code>），不产生块；全是孤立点时输出 <code>0</code>，后面没有行。</li><li>块之间比的是<strong>序列字典序</strong>，不是「最小点编号」：<code>[2 3]</code> 排在 <code>[2 5]</code> 前，但 <code>[2 9]</code> 也排在 <code>[3 1]</code> 前（首元素 2 < 3）。</li><li>没有大小行：每块直接输出点，用空格分隔。</li><li>排序要在输出前全部做完，边收边输出顺序是反的（弹栈顺序）。</li></ol>
@@ -140,11 +148,12 @@ sort(vbccArr.begin(), vbccArr.end());   // vector&lt;vector&lt;int&gt;&gt; 默�
 <p><strong>题目</strong>：n 个据点、m 条双向道路，图连通；<code>cost[i]</code> 是夺取据点 i 的花费。夺取一个据点后，再夺取与它相邻的据点不花钱；任何时刻尚未夺取的据点必须仍在同一个连通块里。求夺取全部据点的最小总花费。<code>n ≤ 10⁵</code>。</p>
 <p><strong>关键观察</strong>：按点双分类。只有<strong>叶子块</strong>（块内恰好 1 个割点）是「必须花钱买入口」的：块里若一个点都没夺，那个唯一的割点一旦被夺，块内其余点就能免费连锁拿下；而含 2 个以上割点的块，总可以从某个已夺的割点免费进入。所以每个叶子块付「块内非割点里的最小 cost」，最后进入的那个叶子块可以整块白嫖（它的割点已经夺下，直接免费），所以再减去这些最小值里最大的一个。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>if (cut == 1) {
-    ans += minNonCut;
-    maxVal = max(maxVal, minNonCut);
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；min / max 取较小 / 较大的值
+if (cut == 1) {  // 如果 cut == 1 成立，进入这个分支
+    ans += minNonCut;  // ans 加上 minNonCut
+    maxVal = max(maxVal, minNonCut);  // 更新 maxVal：取 maxVal 和 minNonCut 中较大的值
 }
-ans -= maxVal;</code></pre>
+ans -= maxVal;  // ans 减去 maxVal</code></pre>
 <p>整张图只有一个点双（没有割点）时，答案是 <code>min(cost)</code>。</p>
 <p><strong>边界与易错</strong>：</p>
 <ol><li>只有一个点双时没有叶子块，不能走 <code>cut == 1</code> 的分支，否则 <code>ans = 0</code>。</li><li>n = 1、m = 0 在 main 里特判，直接输出 <code>cost[0]</code>。</li><li><code>cut == 1</code> 的块一定存在非割点（否则那个「唯一割点」之外的点也全是割点，矛盾），不用防 <code>minNonCut == INT_MAX</code>，但保留判断更稳。</li><li>累加用 <code>long long</code>，<code>cost</code> 最大 10⁵ × 10⁵ 级别。</li></ol>
@@ -161,10 +170,13 @@ ans -= maxVal;</code></pre>
 <ul><li>整张图只有一个点双（没有割点）：震掉任意一点，图仍连通；但救援点若正好被震掉就没人救了，所以必须放 <strong>2 个</strong>，方案数 <code>C(n,2)</code>。</li><li>有割点：<strong>叶子块</strong>（cut == 1）必须在本块的非割点里放一个救援点——震掉那个割点后，块内的人没有别的出口；含 2 个以上割点的块，震掉一个还能从另一个走，不用放。</li></ul>
 <p>于是 <code>ans1 = 叶子块数</code>，<code>ans2 = Π(叶子块大小 - 1)</code>（每个叶子块从「除割点外的点」里任选一个）。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>if (vbccArr.size() == 1) { ans1 = 2; ans2 = n*(n-1)/2; }
-else for (auto&amp; block : vbccArr) {
-    cut = 块内割点数;
-    if (cut == 1) { ans1++; ans2 *= block.size() - 1; }
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   整数 / 整数是整除，小数部分丢掉；++ 加 1，-- 减 1
+// 如果 vbccArr.size() == 1 成立，执行大括号里的语句
+if (vbccArr.size() == 1) { ans1 = 2; ans2 = n*(n-1)/2; }
+else for (auto&amp; block : vbccArr) {  // 否则走这个分支
+    cut = 块内割点数;  // 把 块内割点数 的结果赋给 cut
+    if (cut == 1) { ans1++; ans2 *= block.size() - 1; }  // 如果 cut == 1 成立，执行大括号里的语句
 }</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ol><li>题目<strong>只给 m 条边，不给 n</strong>，n 要边读边取最大编号。</li><li>读到 <code>m = 0</code> 结束，不是 <code>0 0</code>（第一个数就是边数）。</li><li>多组要清 <code>vbccArr / dfn / low / cutVertex / vbccCnt</code>。</li><li><code>ans2</code> 用 <code>long long</code>：最坏 <code>C(1000,2) ≈ 5×10⁵</code>，int 装得下，但多块连乘别赌。</li><li>叶子块大小减 1：两个点的叶子块（一割点 + 一非割点）乘 1，别写成乘 2。</li></ol>
@@ -175,8 +187,10 @@ else for (auto&amp; block : vbccArr) {
 <p><strong>题目</strong>：n 个骑士、m 对厌恶关系（无向）。圆桌上相邻的两人不能互相厌恶，参会人数必须是大于 1 的奇数。问有多少骑士无论怎么安排都进不了圆桌。多组数据，<code>0 0</code> 结束。<code>n ≤ 1000</code>。</p>
 <p><strong>关键观察</strong>：把「能相邻」建成补图：<code>i != j &amp;&amp; !hate[i][j]</code>。圆桌就是一个简单环，人数为奇数 ⇔ 奇环。奇环不会跨点双（跨块必须重复经过割点），所以逐块判断即可：一个点双里有奇环 ⇔ 它不是二分图。块内有奇环时，块内<strong>每个点</strong>都在某个奇环上（点双的环性质），都能参会。</p>
 <p><strong>关键一步</strong>：tarjan 收点双 → 对每个块用 <code>curVbcc</code> 标好块内点 → 逐点染色判二分：</p>
-<pre><code>if (color[v] == -1) { color[v] = color[u] ^ 1; dfs(v); }
-else if (color[v] == color[u]) 有奇环;</code></pre>
+<pre><code>// 【语法提示】if / else 根据条件走不同分支
+// 如果 color[v] == -1 成立，执行大括号里的语句
+if (color[v] == -1) { color[v] = color[u] ^ 1; dfs(v); }
+else if (color[v] == color[u]) 有奇环;  // 否则如果 color[v] == color[u] 成立，执行 有奇环</code></pre>
 <p>有奇环就把整块的点标 <code>ok</code>，答案 = <code>n - count(ok)</code>。</p>
 <p><strong>边界与易错</strong>：</p>
 <ol><li>补图里的孤立点（原图中和所有人互相厌恶）永远进不了环，自然不算 ok。</li><li><code>hate</code> 是 n×n 的 bool（1MB），必须放全局，放 main 栈上会溢出。</li><li>输出是「<strong>不能</strong>参会的人数」，不是能参会的人数（三角形互补图为空时输出 3）。</li><li>多组数据要清 <code>hate / color / ok / vbccArr / dfn / low / cutVertex</code>。</li><li>每个块判二分时染色数组只对块内点有效，用 <code>curVbcc</code> 标记再判，别全图重染。</li></ol>

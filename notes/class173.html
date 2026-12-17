@@ -41,14 +41,18 @@ a{color:var(--acc)}
 <p><strong>关键观察</strong>：区间第 k 小没有能直接合并的线段树信息（要合并两个值域分布），但「有多少个数 ≤ mid」是可合并的。于是外层二分答案，内层数数：二分值域 <code>O(log V)</code>，数数时每个整块二分、两个残块暴力，单次数数 <code>O((n/B)·log B + B)</code>。三个 log 叠起来是 <code>log V · log B · n/B</code>，把 B 取到 <code>√(n/2)</code> 量级就够。</p>
 <p><strong>状态与不变量</strong>：<code>arr[]</code> 是真值；<code>sortv[bl..br]</code> 是「抹掉本块 lazy 之后」的排序副本，块内真值 = <code>sortv[i] + lazy[b]</code>。只有残块会真的改 <code>arr</code> 并把整块 <code>sortv</code> 重抄一遍重排（<code>O(B log B)</code>）；整块修改只动 <code>lazy</code>（<code>O(1)</code>）。这条不变量一旦被破坏（比如整块修改顺手改了 <code>arr</code>），后面所有二分都错。</p>
 <p><strong>关键一步</strong>：数数的写法可以先判两端再二分，省掉一次越界判断：</p>
-<pre><code>int blockCnt(int b, int v) { // 块 b 里 &lt;= v 的个数
-	v -= lazy[b];
-	if (sortv[bl[b]] &gt; v) return 0;
+<pre><code>// 【语法提示】while 在条件成立时反复执行；if / else 根据条件走不同分支；
+//   return 结束函数并返回结果
+int blockCnt(int b, int v) { // 块 b 里 &lt;= v 的个数
+	v -= lazy[b];  // v 减去 lazy[b]
+	if (sortv[bl[b]] &gt; v) return 0;  // 如果 sortv[bl[b]] &gt; v 成立，返回 0
+	// 如果 sortv[br[b]] &lt;= v 成立，返回 br[b] - bl[b] + 1
 	if (sortv[br[b]] &lt;= v) return br[b] - bl[b] + 1;
-	int lo = bl[b], hi = br[b], ans = bl[b] - 1;
+	int lo = bl[b], hi = br[b], ans = bl[b] - 1;  // 定义 lo，初值 = bl[b], hi = br[b], ans = bl[b] - 1
 	while (lo &lt;= hi) { int mid = lo + ((hi - lo) &gt;&gt; 1);
+		// 如果 sortv[mid] &lt;= v 成立，执行大括号里的语句
 		if (sortv[mid] &lt;= v) { ans = mid; lo = mid + 1; } else hi = mid - 1; }
-	return ans - bl[b] + 1;
+	return ans - bl[b] + 1;  // 返回 ans - bl[b] + 1
 }</code></pre>
 <p>外层是值域二分，<code>getCnt(l,r,midv) &gt;= k</code> 就往小走，答案取最后一个可行的 <code>midv</code>。</p>
 <p><strong>边界与易错</strong>：</p>
@@ -69,7 +73,8 @@ a{color:var(--acc)}
 <p><strong>关键观察</strong>：问的对象是「时间」不是「位置」，而位置又是逐个来的。把每次区间加拆成两个事件 <code>(位置 l, 时刻 t, +v)</code> 和 <code>(位置 r+1, 时刻 t, -v)</code>，按 <code>(位置, 时刻)</code> 稳定排序后从左到右扫。扫到位置 x 时，把所有落在 x 的事件都执行成「时间轴上的后缀加」<code>[t, m] += v</code>——因为一次区间加从时刻 t 开始对后续所有时刻都有效。于是<strong>扫到 x 时，时刻 s 的值就是 <code>arr[x] + tim[s]</code></strong>，其中 <code>tim[]</code> 是时间轴上的公共增量；查询 <code>(x, t)</code> 就变成「时间轴上 <code>[1, t-1]</code> 里有多少个 <code>tim[s] &gt;= v - arr[x]</code>」，又回到一个「区间加 + 数个数」的块状数组。</p>
 <p><strong>状态与不变量</strong>：<code>tim[s]</code> 只和「当前扫描到的位置」有关，和 <code>arr[x]</code> 无关；时刻 1 是初始数组，时刻 <code>t ≥ 2</code> 是第 <code>t-1</code> 条操作之后的数组。所以第 <code>t-1</code> 条操作发生在时刻 t，查询只能数到 <code>t-1</code>。</p>
 <p><strong>关键一步</strong>：主循环就三行，事件扫描 + 时间轴操作分开写，逻辑才不容易混：</p>
-<pre><code>if (op == 1) add(t, m, v);                              // 事件作用在未来所有时刻
+<pre><code>// 【语法提示】long long 是 64 位整数（约 ±9×10^18），防溢出；if / else 根据条件走不同分支
+if (op == 1) add(t, m, v);                              // 事件作用在未来所有时刻
 else ans[q] = query(1, t - 1, (long long) v - arr[x]);  // 只数到上一秒</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ol><li><code>v - arr[x]</code> 必须 <code>long long</code>：<code>arr</code> 本身在 <code>±1e10</code> 量级，<code>v</code> 是 <code>±1e9</code>，用 <code>int</code> 直接溢出。</li><li>查询区间是 <code>[1, t-1]</code>，<code>t-1 = 1</code> 时只剩初始时刻；写成 <code>[1, t]</code> 就把当前这一秒算进去了。</li><li>右端点事件是 <code>r+1</code>，位置维要开到 <code>n+1</code>，<code>r = n</code> 时落在 <code>n+1</code>，不要越界。</li><li>排序键是 <code>(x, t)</code>，且必须稳定：同一个 x 上先发生的事件必须先作用。本题因为「修改只作用后缀、查询只看前缀」，用不稳定排序结果也对，但按原版写成 <code>stable_sort</code> 更省心。</li><li>时刻总数是 <code>m+1</code>（初始 1 秒 + m 条操作各占 1 秒），块长按 <code>sqrt(m)</code> 而不是 <code>sqrt(n)</code> 取。</li></ol>
@@ -90,17 +95,21 @@ else ans[q] = query(1, t - 1, (long long) v - arr[x]);  // 只数到上一秒</c
 <p><strong>关键观察</strong>：这就是一个 BFS：能吸就入队，队里的每个块都能继续吸。暴力对每个出队块扫所有点，<code>O(n²)</code>。突破点在两个条件里有一个是「阈值 + 排序」友好的：<strong>质量</strong>。按质量升序排好再切块，块内再按距离升序排。于是对当前块：若 <code>maxm[b] ≤ p[cur]</code>，这一块的质量全部达标，只用拿指针从块头往右推，距离达标的就吃掉，指针只前进不后退；第一块质量不达标就 <code>break</code>——后面块的最大质量只会更大。</p>
 <p><strong>状态与不变量</strong>：块按最大质量升序；<code>bl[b]</code> 这个「块内还没被吃过的起点指针」一旦推进就不再回退，所以一整块被吃完以后，后来的块再看它都是 <code>O(1)</code>。这是整道题的总复杂度能到 <code>O(n√n)</code> 的原因。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>for (int b = 1; b &lt;= bnum; b++) {
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   ++ 加 1，-- 减 1
+for (int b = 1; b &lt;= bnum; b++) {  // for 循环：b &lt;= bnum 时执行，每轮 b++
 	if (maxm[b] &lt;= p[cur]) {                        // 整块质量都够，指针推进
+		// 当 bl[b] &lt;= br[b] &amp;&amp; dist[bl[b]] &lt;= range[cur] 成立时循环
 		while (bl[b] &lt;= br[b] &amp;&amp; dist[bl[b]] &lt;= range[cur]) {
-			int i = bl[b];
-			if (!vis[i]) { vis[i] = true; que[r++] = i; ans++; }
+			int i = bl[b];  // 定义 i，初值 = bl[b]
+			if (!vis[i]) { vis[i] = true; que[r++] = i; ans++; }  // 如果 !vis[i] 成立，执行大括号里的语句
 			bl[b]++;                                 // 重要剪枝：指针只进不退
 		}
 	} else {                                         // 这一块质量不够，只能暴力，且后面都不够
-		for (int j = bl[b]; j &lt;= br[b]; j++)
+		for (int j = bl[b]; j &lt;= br[b]; j++)  // for 循环：j &lt;= br[b] 时执行，每轮 j++
+			// 如果 dist[j] &lt;= range[cur] &amp;&amp; m[j] &lt;= p[cur] &amp;&amp; !vis[j] 成立，执行大括号里的语句
 			if (dist[j] &lt;= range[cur] &amp;&amp; m[j] &lt;= p[cur] &amp;&amp; !vis[j]) { vis[j] = true; que[r++] = j; ans++; }
-		break;
+		break;  // 跳出这个循环
 	}
 }</code></pre>
 <p><strong>边界与易错</strong>：</p>
@@ -120,9 +129,11 @@ else ans[q] = query(1, t - 1, (long long) v - arr[x]);  // 只数到上一秒</c
 <ul><li><code>pre[i]</code>：块内从块首到 i 的逆序对数；<code>suf[i]</code>：i 到块尾的逆序对数。</li><li><code>cnt[i][j]</code>：前 i 块里值 ≤ j 的个数（二维前缀，<code>cnt[i][j] += cnt[i-1][j]</code>）。</li><li><code>dp[i][j]</code>：第 i 块到第 j 块整段内部的逆序对数，转移是二维容斥再加两块之间的贡献 <code>f()</code>。</li><li><code>sortv[块内]</code>：<code>(值, 位置)</code> 对，<code>f()</code> 靠它双指针数「左边一段与右边一段之间的逆序对」。</li></ul>
 <p><code>f(x, xl, xr, y, yl, yr)</code> 的前提是 <code>xl..xr</code> 整体在 <code>yl..yr</code> 左边，双指针 <code>p2</code> 只在这一段上右移，所以单次 <code>O(B)</code>。</p>
 <p><strong>关键一步</strong>：查询主体就是六段拼装，注意 <code>cnt</code> 的下标差就是「中间整块」的计数：</p>
-<pre><code>ans = suf[l] + pre[r] + f(lb, l, br[lb], rb, bl[rb], r);          // 三个残块项
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；++ 加 1，-- 减 1
+ans = suf[l] + pre[r] + f(lb, l, br[lb], rb, bl[rb], r);          // 三个残块项
 for (int i = l; i &lt;= br[lb]; i++) ans += cnt[rb-1][arr[i]] - cnt[lb][arr[i]];   // 左残块当第一个数
 for (int i = bl[rb]; i &lt;= r; i++)                                  // 右残块当第二个数
+	// ans 加上 br[rb-1] - bl[lb+1] + 1 - (cnt[rb-1][arr[i]] - cnt[lb][arr[i]])
 	ans += br[rb-1] - bl[lb+1] + 1 - (cnt[rb-1][arr[i]] - cnt[lb][arr[i]]);
 ans += dp[lb+1][rb-1];                                             // 中间整块内部</code></pre>
 <p><strong>边界与易错</strong>：</p>
@@ -141,9 +152,12 @@ ans += dp[lb+1][rb-1];                                             // 中间整�
 <p><strong>关键观察</strong>：点权只有 <code>3e4</code> 级别，<strong>去重 + 求 mex 天生适合 bitset</strong>，下标就是颜色，<code>ans |= 一段</code>。剩下的问题变成「树上一条路径拆成尽量少的连续 dfn 区间」——这正是重链剖分干的事：路径被拆成 <code>O(log n)</code> 条重链前缀，每条是一个连续 dfn 区间。再对 dfn 分块，每块预存「本块所有颜色的 bitset」，一个区间就是「两个残块逐点置位 + 中间整块整块或」。</p>
 <p><strong>状态与不变量</strong>：<code>bitSet[b]</code> 覆盖本块全部颜色；查询结束 <code>ans.count()</code> 是颜色数，<code>ans</code> 里第一个 0 位的下标就是 mex（按本集实现是「最小非负整数」，见文末待核实）。块长取 <code>max(1, sqrt(n*20))</code>，让块数落在 400 上下——因为每次或运算的代价是 <code>30001/64</code> 个字，块数多了或运算次数就爆炸。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>void query(int l, int r) {            // dfn 区间，不是树上的边
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   ++ 加 1，-- 减 1
+void query(int l, int r) {            // dfn 区间，不是树上的边
+	// 如果 bi[l] == bi[r] 成立，执行大括号里的语句
 	if (bi[l] == bi[r]) { for (int i = l; i &lt;= r; i++) ans[val[i]] = 1; }
-	else {
+	else {  // 否则（上面条件不成立时）
 		for (int i = l; i &lt;= br[bi[l]]; i++) ans[val[i]] = 1;      // 左残块
 		for (int i = bl[bi[r]]; i &lt;= r; i++) ans[val[i]] = 1;      // 右残块
 		for (int b = bi[l] + 1; b &lt;= bi[r] - 1; b++) ans |= bitSet[b];  // 整块
@@ -169,9 +183,13 @@ ans += dp[lb+1][rb-1];                                             // 中间整�
 <p><strong>状态与不变量</strong>：</p>
 <ul><li><code>kthMark[i]</code>：i 是关键点则存它的块号，否则 0。</li><li><code>up[b]</code>：关键点 b 上方最近的关键点（没有就是 0）。</li><li><code>downSet[b]</code>：b 到 <code>up[b]</code>（不含）这段路径上的颜色。</li><li><code>stjump[i][17]</code>：只为 LCA 服务，和剖分无关。</li></ul>
 <p><strong>关键一步</strong>：</p>
-<pre><code>void query(int x, int xylca) {                  // x 爬到 lca，沿路取整段或逐点
+<pre><code>// 【语法提示】while 在条件成立时反复执行
+void query(int x, int xylca) {                  // x 爬到 lca，沿路取整段或逐点
+	// 当 kthMark[x] == 0 &amp;&amp; x != xylca 成立时循环，执行大括号里的语句
 	while (kthMark[x] == 0 &amp;&amp; x != xylca) { ans.setOne(arr[x]); x = stjump[x][0]; }
+	// 当 up[x] &gt; 0 &amp;&amp; dep[up[x]] &gt; dep[xylca] 成立时循环，执行大括号里的语句
 	while (up[x] &gt; 0 &amp;&amp; dep[up[x]] &gt; dep[xylca]) { ans.orSet(downSet[kthMark[x]]); x = up[x]; }
+	// 当 x != xylca 成立时循环，执行大括号里的语句
 	while (x != xylca) { ans.setOne(arr[x]); x = stjump[x][0]; }
 }</code></pre>
 <p>调用方先 <code>query(x, lca)</code>、<code>query(y, lca)</code>，最后单独 <code>ans.setOne(arr[lca])</code>。</p>
@@ -192,12 +210,14 @@ ans += dp[lb+1][rb-1];                                             // 中间整�
 <p>原题：<a href="https://www.luogu.com.cn/problem/P2325">P2325 王室联邦</a>。给一棵 n 个点的树和常数 B，把点分成若干省，每省大小落在 <code>[B, 3B]</code>，每省指定一个省会，要求省内任意点到省会的路径上除省会外都在本省（<strong>省会允许在省外</strong>），输出方案（special judge）。</p>
 <p><strong>关键观察</strong>：和序列分块一样，需要一个「回收」动作：dfs 到一个点，对每个儿子先递归；儿子返回后，如果<strong>从进入这个儿子前到现在</strong>攒下的点数 ≥ B，就把这些点打包成一个省，省会取当前点 u。这样每个省都是某个子树里的连续一段，天然连通；而大小上界 3B 来自「每个儿子最多贡献 B-1 个点、再加 u 自己」。</p>
 <p><strong>关键一步</strong>：进儿子前记下当前的栈深 x，回来时按这个深度判断够不够一个省：</p>
-<pre><code>void dfs(int u, int f) {
-	int x = siz;
-	for (auto&amp; e : g[u]) if (e.v != f) {
-		dfs(e.v, u);
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   ++ 加 1，-- 减 1
+void dfs(int u, int f) {  // 定义函数 dfs
+	int x = siz;  // 定义 x，初值 = siz
+	for (auto&amp; e : g[u]) if (e.v != f) {  // for 循环：按括号里的规则重复执行
+		dfs(e.v, u);  // 调用 dfs(e.v, u)
 		if (siz - x &gt;= b) {                        // 这个儿子贡献的点够一个省
-			capital[++cntb] = u;                   // 省会取当前点，可以在省&quot;外&quot;上方
+			capital[++cntb] = u;                   // 省会取当前点，可以在省"外"上方
 			while (siz != x) belong[stack[siz--]] = cntb;
 		}
 	}
@@ -220,16 +240,20 @@ ans += dp[lb+1][rb-1];                                             // 中间整�
 <p><strong>关键观察</strong>：<code>fa[i] &lt; i</code> 意味着「祖先链上的点号严格递减」，块号也单调不增——所以「两个点不在同一块时，跳块号大的那个」是安全的。剩下的问题是「区间整体减一」怎么让单点跳变快。分块后每块维护 <code>out[i]</code>：从 i 顺着父亲一直跳到<strong>跳出块</strong>之后的落点。整块被减 <code>x</code> 只记一个 <code>lazy</code>，不立刻重构；但整块修改最多重构 <code>B</code> 次——因为每次整块至少把块内所有 <code>fa</code> 减 1，<code>B</code> 次之后块内所有父亲的落点都 ≤ 块左端，<code>out[i]</code> 就等于 <code>fa[i]</code> 了，之后 <code>out</code> 和 <code>fa</code> 同步偏移，再也不用重构。</p>
 <p><strong>状态与不变量</strong>：<code>out[i]</code> 必须按 i 递增的顺序算（<code>fa[i] &lt; i</code> 保证 <code>out[fa[i]]</code> 已经算好）；块内真值 = 存的值 − <code>lazy[b]</code>；<code>minusCnt[b]</code> 记录整块被改过几次，用它卡住重构次数。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>int jumpFa(int i)  { return std::max(1, fa[i] - lazy[bi[i]]); }
+<pre><code>// 【语法提示】while 在条件成立时反复执行；if / else 根据条件走不同分支；
+//   return 结束函数并返回结果；swap 交换两个值
+int jumpFa(int i)  { return std::max(1, fa[i] - lazy[bi[i]]); }
 int jumpOut(int i) { return std::max(1, out[i] - lazy[bi[i]]); }
 
-int lca(int x, int y) {
+int lca(int x, int y) {  // 定义函数 lca
+	// 当 bi[x] != bi[y] || jumpOut(x) != jumpOut(y) 成立时循环
 	while (bi[x] != bi[y] || jumpOut(x) != jumpOut(y)) {
+		// 如果 bi[x] != bi[y] 成立，执行大括号里的语句
 		if (bi[x] != bi[y]) { if (bi[x] &lt; bi[y]) std::swap(x, y); x = jumpOut(x); }
-		else { x = jumpOut(x); y = jumpOut(y); }
+		else { x = jumpOut(x); y = jumpOut(y); }  // 否则（上面条件不成立时）
 	}
 	while (x != y) { if (x &lt; y) std::swap(x, y); x = jumpFa(x); }   // 同块内一层层爬
-	return x;
+	return x;  // 返回 x
 }</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ol><li>重构只做 <code>min(blen, ...)</code> 次：<code>if (++minusCnt[b] &lt;= blen) innerUpdate(b);</code>。少了这个上限就是 <code>O(m·B)</code>，多了就白重构。</li><li><code>lazy</code> 会累加到超过 n：<code>lazy[b] = min(n, lazy[b] + v)</code>，否则 <code>fa[i] - lazy</code> 会掉到很深的负数区（有 <code>max(1, ...)</code> 兜底但语义变味）。</li><li><code>fa[1] = 1</code>，<code>jumpFa</code>/<code>jumpOut</code> 都要 <code>max(1, ...)</code>，否则 1 号点会减到 0 再越界。</li><li>同块时 <code>jumpOut</code> 相同不代表已经在同一个点，必须退化成「一层一层爬 <code>fa</code>」的那个 <code>while</code>。</li><li><code>minusCnt</code> 是「整块被整块修改」的次数，残块暴力修改不要加它。</li></ol>

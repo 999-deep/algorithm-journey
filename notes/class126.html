@@ -30,9 +30,10 @@ a{color:var(--acc)}
 <p><strong>本集解决什么</strong>：二进制状压的每一位只能表达「在集合里 / 不在」。可有些问题每个位置天生有三种身份——网格里的一格是<strong>空 / 内向的人 / 外向的人</strong>，或<strong>红 / 绿 / 蓝</strong>；图上的一个点是<strong>经过 0 次 / 1 次 / 2 次</strong>。这时硬用二进制拼状态会浪费一大半状态空间，直接换 k 进制（本集是 3 进制）就不浪费。三个题是同一套骨架：逐格或倒推扫描，只记一条轮廓线，用 <code>get</code> / <code>set</code> 两个原语取位改位。</p>
 <p><strong>先学什么</strong>：PPT 第 1 页原话是「前置知识：讲解080、讲解081 - 状压dp，其中讲解080的最后，讲了tsp问题，本节课题目3需要；讲解125 - 轮廓线dp，本节课题目1、题目2需要；系统学习动态规划看讲解066~讲解088」。对应 <a href="../notes/class080.html">080</a>、<a href="../notes/class081.html">081</a>、<a href="../notes/class125.html">125</a>；想先补 DP 主干就从 <a href="../notes/class066.html">066</a> 往后翻。</p>
 <p><strong>本集主线：三进制 + 轮廓线</strong>。三进制数的第 j 位权重是 <code>3^j</code>，取值 0/1/2。两个原语就够用：</p>
-<pre><code>static int get(int s, int bit) { return s / bit % 3; }               // 取第 j 位
+<pre><code>// 【语法提示】% 是取余；整数 / 整数是整除，小数部分丢掉；return 结束函数并返回结果
+static int get(int s, int bit) { return s / bit % 3; }               // 取第 j 位
 static int set(int s, int bit, int v) {                              // 改第 j 位
-    return s - get(s, bit) * bit + v * bit;
+    return s - get(s, bit) * bit + v * bit;  // 返回 s - get(s, bit) * bit + v * bit
 }</code></pre>
 <p><code>set</code> 是「先减掉旧值、再加回新值」，不做位运算——它本来就不是二进制。</p>
 <p><strong>为什么一条轮廓线就够</strong>：先行后列逐格扫描时，格子 <code>(i,j)</code> 只受<strong>已填的</strong>上邻 <code>(i-1,j)</code> 和左邻 <code>(i,j-1)</code> 约束，右下方的格子还没填。所以已填区域里只有「本行左侧 + 上一行剩下的」会影响未来，正好 m 个格子，就是轮廓线。扫到下一格 <code>bit *= 3</code> 让窗口右移，越出窗口的那一位会被 <code>set</code> 覆盖（第三题是 <code>s - bit</code> 消耗掉），不用单独清。</p>
@@ -47,16 +48,22 @@ static int set(int s, int bit, int v) {                              // 改第 j
 <p><strong>题目</strong>：<code>rows*cols</code> 的网格，最多安置 <code>in</code> 个内向、<code>ex</code> 个外向的人，<strong>不必放完</strong>，也可留空。内向初始 120，每有一个已安置的四邻邻居 <code>-30</code>；外向初始 40，每有一个四邻邻居 <code>+20</code>。求幸福感总和最大。<code>rows, cols ≤ 5</code>，<code>in, ex ≤ 6</code>。</p>
 <p><strong>关键观察</strong>：逐格决定这一格住谁，只需要结算<strong>上、左</strong>两个邻居。但收益有两笔：新人自己的 120/40，和<strong>邻居因多了这个人产生的变化</strong>（上/左是内向 <code>-30</code>、外向 <code>+20</code>）。两笔必须同时加，只算一笔就是这类题最经典的错误。</p>
 <p><strong>关键一步</strong>：先用 <code>up</code>、<code>left</code> 攒出 <code>neighbor</code> 和 <code>pre</code>，再二分三支：</p>
-<pre><code>int up = get(s, bit);
-int left = j == 0 ? 0 : get(s, bit / 3);
-int neighbor = 0, pre = 0;
-if (up != 0)   { neighbor++; pre += up == 1 ? -30 : 20; }
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；a ? b : c：条件真取 b，假取 c；
+//   整数 / 整数是整除，小数部分丢掉；++ 加 1，-- 减 1
+int up = get(s, bit);  // 定义 up，初值 = get(s, bit)
+int left = j == 0 ? 0 : get(s, bit / 3);  // 定义 left，初值 = j == 0 ? 0 : get(s, bit / 3)
+int neighbor = 0, pre = 0;  // 定义 neighbor，初值 = 0, pre = 0
+if (up != 0)   { neighbor++; pre += up == 1 ? -30 : 20; }  // 如果 up != 0 成立，执行大括号里的语句
+// 如果 left != 0 成立，执行大括号里的语句
 if (left != 0) { neighbor++; pre += left == 1 ? -30 : 20; }
 // 空：不加分，s 这一位清 0
+// 更新 ans：取 ans 和右边式子中较大的值
 ans = max(ans, f(i, j + 1, set(s, bit, 0), a, b, bit * 3));
 // 内向：自己 120 - 30*邻居，再加邻居的 pre
+// 如果 a &gt; 0 成立，执行 ans = max(ans, pre + 120 - neighbor * 30 + f(i, j + 1, set(s, bit, 1), a - 1, b, bit * 3))
 if (a &gt; 0) ans = max(ans, pre + 120 - neighbor * 30 + f(i, j + 1, set(s, bit, 1), a - 1, b, bit * 3));
 // 外向：自己 40 + 20*邻居
+// 如果 b &gt; 0 成立，执行 ans = max(ans, pre + 40 + neighbor * 20 + f(i, j + 1, set(s, bit, 2), a, b - 1, bit * 3))
 if (b &gt; 0) ans = max(ans, pre + 40 + neighbor * 20 + f(i, j + 1, set(s, bit, 2), a, b - 1, bit * 3));</code></pre>
 <p>两个边界：<code>i == n</code> 返回 0（没人了不再产生幸福感）；<code>j == m</code> 转 <code>f(i+1, 0, s, a, b, 1)</code>——<code>s</code> 恰好装满了刚填完的这一行，正是下一行的上邻，而 <code>bit</code> 必须重置回 1。</p>
 <p><code>left</code> 多判 <code>j == 0</code> 的原因：第 0 列左边没有格子，轮廓线里 <code>bit/3</code> 那一位是上一行最后一列的人，不能当左邻。</p>
@@ -69,8 +76,12 @@ if (b &gt; 0) ans = max(ans, pre + 40 + neighbor * 20 + f(i, j + 1, set(s, bit, 
 <p><strong>题目</strong>：<code>rows*cols</code> 网格，每格涂红/绿/蓝之一，上下左右相邻颜色必须不同，所有格子都要涂，求方案数 mod <code>1e9+7</code>。<code>rows, cols</code> 中较小者 ≤ 5，较大者 ≤ 1000。</p>
 <p><strong>关键观察</strong>：<strong>这里 0 是合法颜色，不是「没有」</strong>。判断必须写 <code>up != 0 &amp;&amp; left != 0</code>；照二进制状压的习惯写成 <code>up &amp;&amp; left</code> 会把 0 号颜色当空格，答案立刻错。这正是本题最容易翻车的一行。</p>
 <p><strong>关键一步</strong>：三条颜色分支，条件都是「不等于上、不等于左」：</p>
-<pre><code>if (up != 0 &amp;&amp; left != 0) ans = (ans + f(i, j + 1, set(s, bit, 0), bit * 3)) % MOD;
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；% 是取余
+// 如果 up != 0 &amp;&amp; left != 0 成立，执行 ans = (ans + f(i, j + 1, set(s, bit, 0), bit * 3)) % MOD
+if (up != 0 &amp;&amp; left != 0) ans = (ans + f(i, j + 1, set(s, bit, 0), bit * 3)) % MOD;
+// 如果 up != 1 &amp;&amp; left != 1 成立，执行 ans = (ans + f(i, j + 1, set(s, bit, 1), bit * 3)) % MOD
 if (up != 1 &amp;&amp; left != 1) ans = (ans + f(i, j + 1, set(s, bit, 1), bit * 3)) % MOD;
+// 如果 up != 2 &amp;&amp; left != 2 成立，执行 ans = (ans + f(i, j + 1, set(s, bit, 2), bit * 3)) % MOD
 if (up != 2 &amp;&amp; left != 2) ans = (ans + f(i, j + 1, set(s, bit, 2), bit * 3)) % MOD;</code></pre>
 <p>第一行没有上邻，原作者没有在 <code>f</code> 里加 <code>i == 0</code> 的判断，而是先用 <code>dfs</code> 枚举第一行所有「相邻不同色」的状态存进 <code>first[]</code>（最多 <code>3*2^(m-1) = 48</code> 个），再对每个 <code>first[k]</code> 求 <code>f(1, 0, first[k], 1)</code> 求和。<code>dfs</code> 里用 <code>left = j == 0 ? -1 : get(s, bit / 3)</code>，<code>-1</code> 使 <code>left != 0/1/2</code> 恒真，三种颜色都能选。</p>
 <p>边界：<code>i == n</code> 返回 1（一种完整涂法，乘法单位元）；<code>j == m</code> 转 <code>f(i+1, 0, s, 1)</code>。</p>
@@ -83,9 +94,12 @@ if (up != 2 &amp;&amp; left != 2) ans = (ans + f(i, j + 1, set(s, bit, 2), bit *
 <p><strong>题目</strong>：n 个点、m 条无向带权边，任选起点，走遍所有点，<strong>每个点最多到达两次</strong>，不要求回到起点，求最小总路程；无解输出 -1。<code>n ≤ 10</code>，多组数据读到 EOF。</p>
 <p><strong>关键观察</strong>：每点三种状态（还剩 0/1/2 次）→ 三进制；但<strong>倒着推</strong>比正着推省一维：<code>f(i, s)</code> 表示「现在停在 i，每点剩余次数是 s，把 s 里所有次数走完的最小花费」，起点这一维自然消失了——从哪出发已经隐含在「最后一步消耗到 0」的过程里。</p>
 <p><strong>关键一步</strong>：转移枚举「上一个点 j」，<code>j</code> 还有剩余次数就消耗一位：</p>
-<pre><code>for (int j = 0, bit = 1, pre; j &lt; n; j++, bit *= 3) {
-    if ((s / bit) % 3 &gt; 0) {
-        pre = f(j, s - bit);
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；% 是取余；
+//   整数 / 整数是整除，小数部分丢掉
+for (int j = 0, bit = 1, pre; j &lt; n; j++, bit *= 3) {  // for 循环：j &lt; n 时执行，每轮 j++, bit *= 3
+    if ((s / bit) % 3 &gt; 0) {  // 如果 (s / bit) % 3 &gt; 0 成立，进入这个分支
+        pre = f(j, s - bit);  // 把 f(j, s - bit) 的结果赋给 pre
+        // 如果 pre != INT_MAX &amp;&amp; graph[j][i] != INT_MAX 成立，执行 ans = min(ans, pre + graph[j][i])
         if (pre != INT_MAX &amp;&amp; graph[j][i] != INT_MAX) ans = min(ans, pre + graph[j][i]);
     }
 }</code></pre>

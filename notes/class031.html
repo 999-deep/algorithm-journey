@@ -38,7 +38,8 @@ a{color:var(--acc)}
 <p><strong>关键观察</strong>：2 的幂在二进制里恰好只有一个 1。所以「是不是 2 的幂」等价于「把最低位的那个 1 提取出来后，还等于自己」。</p>
 <p><strong>为什么 <code>n &amp; -n</code> 只留最低位的 1</strong>：设 <code>n</code> 最低位的 1 在第 k 位，则第 k 位以下全是 0。按补码 <code>-n = ~n + 1</code>：取反后第 k 位变 0、下面全变 1，再加 1 一路进位到第 k 位把它顶回 1，第 k 位以上全部取反。于是 <code>-n</code> 只有第 k 位是 1，<code>n &amp; -n</code> 自然只剩这一位。举例 <code>n = 12 = 1100</code>，<code>-12</code> 的位模式是 <code>...110100</code>，与完得 <code>0100 = 4</code>。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>return n &gt; 0 &amp;&amp; n == (n &amp; -n);</code></pre>
+<pre><code>// 【语法提示】return 结束函数并返回结果
+return n &gt; 0 &amp;&amp; n == (n &amp; -n);  // 返回 n &gt; 0 &amp;&amp; n == (n &amp; -n)</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ul><li><code>n = 0</code> 时 <code>0 &amp; 0 == 0</code>，没有 <code>n &gt; 0</code> 会判成 true。</li><li>负数最高位是 1，本来就不可能是 2 的幂，<code>n &gt; 0</code> 一并挡掉。</li><li><code>n = INT_MIN</code> 时 <code>-n</code> 是有符号溢出（C++ 里 UB）。这里靠 <code>&amp;&amp;</code> 的短路保护：<code>n &gt; 0</code> 为假，右操作数根本不会求值。<strong>这个短路是正确性的一部分，不是可有可无的写法。</strong></li><li>换写成 <code>(n &amp; (n - 1)) == 0</code> 也行，但同样必须配 <code>n &gt; 0</code>，否则 0 和 INT_MIN 都会出问题。</li></ul>
 <p><strong>自测</strong>：本次喂 <code>1 2 3 65536 65535 0 -8 1073741824</code>，输出 <code>1 1 0 1 0 0 0 1</code>（本次已运行）。能抓「漏了 n > 0」和「把 65535 这种含多个 1 的数判成 true」。</p>
@@ -49,7 +50,8 @@ a{color:var(--acc)}
 <p><strong>为什么充要</strong>：</p>
 <ul><li>若 <code>n = 3^k</code>（<code>0 ≤ k ≤ 19</code>），<code>1162261467 / n = 3^(19-k)</code> 是整数，余数为 0；</li><li>若 <code>n</code> 含别的质因子（2、5…），最大幂除不尽它；</li><li>若 <code>n &gt; 3^19</code>，被除数比它还小，<code>1162261467 % n = 1162261467 ≠ 0</code>。</li></ul>
 <p><strong>关键一步</strong>：</p>
-<pre><code>return n &gt; 0 &amp;&amp; 1162261467 % n == 0;</code></pre>
+<pre><code>// 【语法提示】% 是取余；return 结束函数并返回结果
+return n &gt; 0 &amp;&amp; 1162261467 % n == 0;  // 返回 n &gt; 0 &amp;&amp; 1162261467 % n == 0</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ul><li><code>n &gt; 0</code> 必须先判。C++ 的整数取模余数符号随被除数，<code>1162261467 % -3 == 0</code>，不挡负数就会把 <code>-3</code> 判成 3 的幂。</li><li>常数只能是 <code>3^19 = 1162261467</code>：<code>3^20 = 3486784401 &gt; 2^31 - 1 = 2147483647</code>，装不进 int。</li><li>这是本集唯一不靠位运算的题；它和「2 的幂用 <code>n &amp; (n-1)</code>」的差别，就在于 3 的幂没有可利用的位模式。</li></ul>
 <p><strong>自测</strong>：本次喂 <code>1 3 9 27 45 0 -3 1162261467</code>，输出 <code>1 1 1 1 0 0 0 1</code>（本次已运行）。<code>-3</code> 抓「漏判负数」，<code>45 = 3² × 5</code> 抓「把只含部分 3 因子的数判成 true」。</p>
@@ -60,11 +62,12 @@ a{color:var(--acc)}
 <p><strong>为什么 5 行能铺满</strong>：设 <code>x = n - 1</code>，最高位的 1 在第 k 位。<code>x |= x &gt;&gt; 1</code> 让每个 1 把它右边 1 位也置 1，最高位附近就有了 2 个 1；再 <code>&gt;&gt; 2</code> 变 4 个、<code>&gt;&gt; 4</code> 变 8 个、<code>&gt;&gt; 8</code> 变 16 个、<code>&gt;&gt; 16</code> 覆盖满 32 位。五轮后从第 k 位到第 0 位全是 1，即 <code>2^(k+1) - 1</code>，加一就是 <code>2^(k+1)</code>。</p>
 <p>手推 <code>n = 100</code>：<code>99 = 0b1100011</code> → 铺满 <code>0b1111111 = 127</code> → <code>+1 = 128</code>。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>uint32_t x = static_cast&lt;uint32_t&gt;(n);
-x--;
+<pre><code>// 【语法提示】a ? b : c：条件真取 b，假取 c；++ 加 1，-- 减 1；return 结束函数并返回结果
+uint32_t x = static_cast&lt;uint32_t&gt;(n);
+x--;  // x 减 1
 x |= x &gt;&gt; 1;  x |= x &gt;&gt; 2;  x |= x &gt;&gt; 4;  x |= x &gt;&gt; 8;  x |= x &gt;&gt; 16;
-x++;
-return x == 0x80000000u ? INT_MIN : static_cast&lt;int&gt;(x);</code></pre>
+x++;  // x 加 1
+return x == 0x80000000u ? INT_MIN : static_cast&lt;int&gt;(x);  // 返回三目表达式选出的结果</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ul><li>忘 <code>n--</code>：<code>n</code> 恰为 2 的幂时答案翻倍（<code>near2power(8)</code> 会得 16）。</li><li><code>n = INT_MAX</code>：答案需要 <code>2^31</code>，超出 int 正数范围，按题目约定返回 <code>INT_MIN</code>。Java 的 int 溢出会回绕，<code>0x7FFFFFFF + 1</code> 自然变成 <code>INT_MIN</code>，所以原代码不特判也「对」；C++ 里 <code>int</code> 溢出是 UB，必须用 <code>uint32_t</code> 算完再显式判 <code>0x80000000u</code>。</li><li><code>n &lt;= 0</code> 返回 1 是防御；题面说 n 非负，但 <code>n = 0</code> 属于合法输入（答案 1）。</li><li>用 <code>uint32_t</code> 承接还有一个好处：后面所有 <code>&gt;&gt;</code> 都变成逻辑右移，和 Java 的 <code>&gt;&gt;&gt;</code> 语义一致。</li></ul>
 <p><strong>自测</strong>：原 main 打印 <code>near2power(100)</code>，实际输出 <code>128</code>（本次已运行）。<code>tests.cpp</code> 里另外跑了 <code>0..200000</code> 全量、<code>2^0..2^30</code> 的 <code>p / p-1 / p+1</code> 边界，以及 <code>INT_MAX</code>、<code>INT_MAX-1</code>。</p>
@@ -75,10 +78,11 @@ return x == 0x80000000u ? INT_MIN : static_cast&lt;int&gt;(x);</code></pre>
 <p><strong>为什么清最低位的 1 是对的</strong>：只要 <code>right &gt; left</code>，从 <code>left</code> 数到 <code>right</code> 必然在 <code>right</code> 最低位那个 1 上发生过进位，这一段里一定存在该位为 0 的数，于是这一位在最终结果里必为 0，可以放心清掉。清完 <code>right</code> 变小，继续比较，直到 <code>right ≤ left</code>。</p>
 <p><strong>手推</strong>：<code>left = 5 (101)</code>，<code>right = 7 (111)</code>。<code>7 &amp; -7 = 1</code> → <code>right = 6 (110)</code>，仍 <code>5 &lt; 6</code>；<code>6 &amp; -6 = 2</code> → <code>right = 4 (100)</code>，<code>4 ≤ 5</code> 停，返回 <code>4</code>。核对 <code>5 &amp; 6 &amp; 7 = 100 = 4</code>。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>while (left &lt; right) {
-    right -= right &amp; -right;
+<pre><code>// 【语法提示】while 在条件成立时反复执行；return 结束函数并返回结果
+while (left &lt; right) {  // 当 left &lt; right 成立时循环
+    right -= right &amp; -right;  // right 减去 right &amp; -right
 }
-return right;</code></pre>
+return right;  // 返回 right</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ul><li>返回 <code>right</code> 而不是 <code>left</code>：<code>left</code> 身上可能还带着「自己后面被区间否掉的位」，比如 <code>left = 5</code> 的末位 1。</li><li><code>right -= right &amp; -right</code> 与 <code>right &amp;= right - 1</code> 效果相同（都是清最低位的 1）；别混写成 <code>right -= right &amp; (right - 1)</code>，那是减掉「清完之后的值」。</li><li><code>left == right</code> 不进循环，直接返回，不会误清。</li><li>每轮至少清一个 1，<code>right</code> 最多 31 个 1，所以最多 31 轮。</li></ul>
 <p><strong>自测</strong>：本次喂 <code>5 7</code>、<code>1 1</code>、<code>0 0</code>、<code>100 200</code>、<code>0 2147483647</code>，输出 <code>4 / 1 / 0 / 0 / 0</code>（本次已运行）。能抓「返回 left」和「清错位」；<code>0 2147483647</code> 那条同时压了 31 轮上界。</p>

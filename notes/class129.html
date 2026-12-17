@@ -52,10 +52,13 @@ dp[i][j] = max(dp[i - 1][j],                    // 不选 i
 <p><strong>题目</strong>：<code>n</code> 个点、<code>m</code> 条<strong>有向</strong>边，边长 1 公里。跑路器每秒可直接移动 <code>2^k</code> 公里（<code>k</code> 每秒随便定），保证 1 到 n 可达，求最少几秒。<code>2 ≤ n ≤ 50</code>，<code>m ≤ 10^4</code>。</p>
 <p><strong>关键观察</strong>：把「公里」翻译成「边数」——一秒走 <code>2^k</code> 公里，就是沿有向边连续走<strong>恰好</strong> <code>2^k</code> 步。于是 <code>i</code> 到 <code>j</code> 一秒可达 ⟺ 存在 <code>p</code> 使「长度恰为 <code>2^p</code> 的路径存在」。这一句翻译把几何题变成了布尔可达性 + 最短路。</p>
 <p><strong>关键一步</strong>：布尔矩阵的倍增，以及「能一秒到就把时间记成 1」。</p>
-<pre><code>for (int p = 1; p &lt;= MAXP; p++)
-  for (int jump = 1; jump &lt;= n; jump++)
-    for (int i = 1; i &lt;= n; i++)
-      for (int j = 1; j &lt;= n; j++)
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   ++ 加 1，-- 减 1
+for (int p = 1; p &lt;= MAXP; p++)  // for 循环：p &lt;= MAXP 时执行，每轮 p++
+  for (int jump = 1; jump &lt;= n; jump++)  // for 循环：jump &lt;= n 时执行，每轮 jump++
+    for (int i = 1; i &lt;= n; i++)  // for 循环：i &lt;= n 时执行，每轮 i++
+      for (int j = 1; j &lt;= n; j++)  // for 循环：j &lt;= n 时执行，每轮 j++
+        // 如果 st[i][jump][p-1] &amp;&amp; st[jump][j][p-1] 成立，执行大括号里的语句
         if (st[i][jump][p-1] &amp;&amp; st[jump][j][p-1]) { st[i][j][p] = true; time_[i][j] = 1; }</code></pre>
 <p>之后 <code>time_</code> 上跑一遍 Floyd（<code>time_[i][j] = min(time_[i][j], time_[i][jump] + time_[jump][j])</code>）就是答案；<code>time_[1][n] == 1</code> 时跳过 Floyd 是常数优化，不影响正确性。</p>
 <p><strong>边界与易错</strong>：</p>
@@ -69,10 +72,13 @@ dp[i][j] = max(dp[i - 1][j],                    // 不选 i
 <p><strong>关键观察</strong>：<code>a</code>、<code>b</code> 到 <code>10^6</code>，任何「一圈一圈模拟」的做法都会被卡，必须做到<strong>与 a、b 无关</strong>。办法是：先算「从 <code>s1</code> 的 <code>i</code> 位置出发，匹配一个字符 / 一个 <code>s2</code> 要花多长」，再用倍增把「<code>2^p</code> 个 <code>s2</code>」的表建出来，最后按二进制位贪心塞满 <code>n·a</code> 的预算。</p>
 <p><strong>关键一步</strong>：两个表的构造。</p>
 <p>第一张 <code>next[i][c]</code>（从 <code>i</code> 出发含 <code>i</code>，至少多少长度能找到字符 <code>c</code>）用两遍反向扫描处理绕圈：第一遍先把每个字符的位置记成 <code>i + n</code>（假装都在下一圈），第二遍从右往左把本圈的真实位置覆盖上去。</p>
-<pre><code>for (int i = n-1; i &gt;= 0; i--) right[s1[i]-'a'] = i + n;   // 先假装在下一圈
-for (int i = n-1; i &gt;= 0; i--) {
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；a ? b : c：条件真取 b，假取 c；
+//   ++ 加 1，-- 减 1
+for (int i = n-1; i &gt;= 0; i--) right[s1[i]-'a'] = i + n;   // 先假装在下一圈
+for (int i = n-1; i &gt;= 0; i--) {  // for 循环：i &gt;= 0 时执行，每轮 i--
     right[s1[i]-'a'] = i;                                  // 本圈真实位置
-    for (int j = 0; j &lt; 26; j++)
+    for (int j = 0; j &lt; 26; j++)  // for 循环：j &lt; 26 时执行，每轮 j++
+        // 把 right[j] == -1 ? -1 : right[j] - i + 1 的结果赋给 next[i][j]
         next[i][j] = right[j] == -1 ? -1 : right[j] - i + 1;
 }</code></pre>
 <p>第二张 <code>st[i][p]</code> = 从 <code>i</code> 出发吃掉 <code>2^p</code> 个 <code>s2</code> 需要的长度，合并时落点要折回一圈：<code>st[i][p] = st[i][p-1] + st[(i + st[i][p-1]) % n][p-1]</code>。</p>
@@ -88,11 +94,13 @@ for (int i = n-1; i &gt;= 0; i--) {
 <p><strong>为什么有两版</strong>：两版只是「怎么拿到这四个候选」不同，<code>update</code> 完全共用。</p>
 <ul><li><code>near1</code>：从右往左扫，<code>i</code> 之前先把右侧的点都放进按值排序的表（C++ 用 <code>map&lt;值,下标&gt;</code>），<code>lower_bound</code> 拿到 <code>ceiling</code>（<code>&gt; arr[i]</code>），<code>prev</code> 才是 <code>floor</code>；再各外扩一格得到 <code>p2/p4</code>。</li><li><code>near2</code>：先按值排序串成双向链表（此时链表里是 <code>1..n</code> 全部点），从左往右扫：链表里恰好只剩 <code>i..n</code>，<code>i</code> 的左右邻居就是四个候选；算完 <code>i</code> 立刻从链表里删掉——因为 <code>i+1</code> 不再关心 <code>i</code>。</li></ul>
 <p><strong>关键一步</strong>：<code>update</code> 里有「降级」，新的第一近产生时旧的第一近要落到第二位，不能丢。</p>
-<pre><code>if (to1[i] == 0 || dist &lt; dist1[i] || (dist == dist1[i] &amp;&amp; arr[j] &lt; arr[to1[i]])) {
+<pre><code>// 【语法提示】if / else 根据条件走不同分支
+// 如果 to1[i] == 0 || dist &lt; dist1[i] || (dist == dist1[i] &amp;&amp; arr[j] &lt; arr[to1[i]]) 成立，进入这个分支
+if (to1[i] == 0 || dist &lt; dist1[i] || (dist == dist1[i] &amp;&amp; arr[j] &lt; arr[to1[i]])) {
     to2[i] = to1[i]; dist2[i] = dist1[i];    // 旧的最近被挤成次近
-    to1[i] = j;      dist1[i] = dist;
+    to1[i] = j;      dist1[i] = dist;  // 把 j;      dist1[i] = dist 的结果赋给 to1[i]
 } else if (to2[i] == 0 || dist &lt; dist2[i] || (dist == dist2[i] &amp;&amp; arr[j] &lt; arr[to2[i]])) {
-    to2[i] = j; dist2[i] = dist;
+    to2[i] = j; dist2[i] = dist;  // 把 j; dist2[i] = dist 的结果赋给 to2[i]
 }</code></pre>
 <p>链表版还有一个顺序要求：先 <code>update</code> 四个候选，再 <code>del(i)</code>。删早了就拿不到自己的邻居。</p>
 <p><strong>边界与易错</strong>：</p>
@@ -111,7 +119,10 @@ near2 i=1 to1=4 d1=2 to2=2 d2=2</code></pre>
 stdist[i][0] = dist2[i] + dist1[to2[i]];       // 一轮总距离
 sta[i][0]    = dist2[i];                       // 一轮里 a 走的
 stb[i][0]    = dist1[to2[i]];                  // 一轮里 b 走的</code></pre>
-<pre><code>for (int p = MAXP; p &gt;= 0; p--)
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   ++ 加 1，-- 减 1
+for (int p = MAXP; p &gt;= 0; p--)  // for 循环：p &gt;= 0 时执行，每轮 p--
+    // 如果 stto[s][p] != 0 &amp;&amp; x &gt;= stdist[s][p] 成立，执行大括号里的语句
     if (stto[s][p] != 0 &amp;&amp; x &gt;= stdist[s][p]) { x -= stdist[s][p]; a += sta[s][p]; b += stb[s][p]; s = stto[s][p]; }
 if (dist2[s] &lt;= x) a += dist2[s];   // 最后补 a 的半步</code></pre>
 <p>补半步的理由：旅行可能停在「a 还能走、b 走不了」的时刻，这一轮凑不齐，<code>stto</code> 里没有它。</p>

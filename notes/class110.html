@@ -38,9 +38,10 @@ a{color:var(--acc)}
 <p><strong>关键观察</strong>：线段树的「摆法」是六条死规定，与题目无关——① 下标从 1 开始；② 规模 <code>[1, n]</code> 建树时固定，之后不能改；③ 任何区间一律从中点切成 <code>[l, mid]</code>、<code>[mid+1, r]</code>，<code>mid = (l+r)&gt;&gt;1</code>，不做任何平衡优化；④ 区间信息存在连续数组里，根是下标 1；⑤ 左子 <code>i&lt;&lt;1</code>、右子 <code>i&lt;&lt;1|1</code>；⑥ 区间 <code>[l, r]</code> 与下标 <code>i</code> 的对应关系由递归参数 <code>l, r, i</code> 一路带着走，不用额外数组记录。第 ⑥ 条是关键——三个参数永远同进同出，就不会错位。</p>
 <p><strong>状态与不变量</strong>：整棵树建好后，"一个节点对应哪个区间"永不改变。任意一次范围修改/查询，递归到节点 <code>i</code> 时只有三种关系：任务是它的超集（整段命中，走 lazy 后直接返回）、与它无交（不进入）、部分相交（<code>down</code> 下发懒标记后往两边递归，回来 <code>up</code> 合并）。三件套的职责就是：<code>up</code> 用子节点拼父节点，<code>down</code> 把父的懒标记传给子，<code>lazy</code> 把"整段被统一修改"这件事 O(1) 记在节点上。</p>
 <p><strong>关键一步</strong>：节点编号是纯算术，没有指针也没有存边。</p>
-<pre><code>int mid = (l + r) &gt;&gt; 1;
-build(l, mid, i &lt;&lt; 1);
-build(mid + 1, r, i &lt;&lt; 1 | 1);
+<pre><code>// 【语法提示】按右侧注释逐行读，先弄清变量含义再看流程
+int mid = (l + r) &gt;&gt; 1;  // 定义 mid，初值 = (l + r) &gt;&gt; 1
+build(l, mid, i &lt;&lt; 1);  // 调用 build(l, mid, i &lt;&lt; 1)
+build(mid + 1, r, i &lt;&lt; 1 | 1);  // 调用 build(mid + 1, r, i &lt;&lt; 1 | 1)
 up(i);                       // 父 = 左右合并</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ul><li><strong>4n 是宽松上界，不是紧的</strong>。<code>HowManySpace.cpp</code> 逐个 <code>n</code> 递归求出真正用到的最大下标：实测最大倍数出现在 <strong><code>n = 8256</code>，需要 32513 个位置，倍数 3.93811</strong>；<code>n = 10000</code> 只要 32753 个位置（3.2753 倍）。下限是 <code>2n-1</code>（满二叉树取到）。所以 <code>MAXN &lt;&lt; 2</code> 一定够，但别以为"刚好 4n"。</li><li>信息数组按 <code>i &lt;&lt; 2</code> 开（<code>4 * MAXN</code>），<code>i</code> 最大能到 <code>4n</code> 量级，开成 <code>MAXN</code> 会越界。</li><li><code>n = 1</code> 时整棵树只有一个下标 1，<code>build(1,1,1)</code> 不进入分叉，所有 <code>down</code> 都不会被触发。</li></ul>
@@ -52,11 +53,12 @@ up(i);                       // 父 = 左右合并</code></pre>
 <table><thead><tr><th>数组</th><th>含义</th></tr></thead><tbody><tr><td><code>sum[i]</code></td><td>节点 <code>i</code> 区间的<strong>真实</strong>和（已经把 <code>addTag[i]</code> 的贡献算进去了）</td></tr><tr><td><code>addTag[i]</code></td><td>节点 <code>i</code> 整段待下发给子节点的加量；<code>0</code> 表示没有欠账</td></tr></tbody></table>
 <p>不变量：任一时刻 <code>sum[i]</code> 对得起自己这一段；<code>addTag[i] == 0</code> 时两个子节点的 <code>sum</code> 也是最新的（没有欠账）。</p>
 <p><strong>关键一步</strong>：三个函数的顺序不能乱——命中整段就 <code>lazy</code> 后返回；否则先 <code>down</code>，再往两边递归，最后 <code>up</code>。</p>
-<pre><code>static void lazy(int i, long long v, int n) { sum[i] += v * n; addTag[i] += v; }
-static void down(int i, int ln, int rn) {
-    if (addTag[i] != 0) {
-        lazy(i &lt;&lt; 1, addTag[i], ln);
-        lazy(i &lt;&lt; 1 | 1, addTag[i], rn);
+<pre><code>// 【语法提示】long long 是 64 位整数（约 ±9×10^18），防溢出；if / else 根据条件走不同分支
+static void lazy(int i, long long v, int n) { sum[i] += v * n; addTag[i] += v; }
+static void down(int i, int ln, int rn) {  // 定义函数 down
+    if (addTag[i] != 0) {  // 如果 addTag[i] != 0 成立，进入这个分支
+        lazy(i &lt;&lt; 1, addTag[i], ln);  // 调用 lazy(i &lt;&lt; 1, addTag[i], ln)
+        lazy(i &lt;&lt; 1 | 1, addTag[i], rn);  // 调用 lazy(i &lt;&lt; 1 | 1, addTag[i], rn)
         addTag[i] = 0;                     // 发完必须清零
     }
 }</code></pre>
@@ -77,10 +79,11 @@ static void down(int i, int ln, int rn) {
 <p><strong>关键观察</strong>：重置不是加法的特例——把一段全改成 <code>v</code> 之后，这一段<strong>之前的所有加量都作废</strong>，所以不能靠"加一个补偿值"实现，必须整段赋值：<code>sum = v * 长度</code>。</p>
 <p><strong>状态与不变量</strong>：需要一对标记——<code>change[i]</code>（要重置成的值）和 <code>hasUpdate[i]</code>（这段到底有没有待下发的重置）。<strong>不能拿 <code>change[i] == 0</code> 当"没有重置"</strong>，因为 0 是合法的重置值。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>static void lazy(int i, long long v, int n) {
+<pre><code>// 【语法提示】long long 是 64 位整数（约 ±9×10^18），防溢出
+static void lazy(int i, long long v, int n) {  // 定义函数 lazy
     sum[i] = v * n;          // 赋值，不是 +=
-    change[i] = v;
-    hasUpdate[i] = true;
+    change[i] = v;  // 把 v 的结果赋给 change[i]
+    hasUpdate[i] = true;  // 把 true 的结果赋给 hasUpdate[i]
 }</code></pre>
 <p><code>build</code> 结束时也要把 <code>change[i] = 0; hasUpdate[i] = false;</code> 清掉，否则那些从没被重置过的节点会被当成"有标记"，把 0 当成真实值下发。</p>
 <p><strong>边界与易错</strong>：</p>
@@ -90,7 +93,8 @@ static void down(int i, int ln, int rn) {
 <span id="problem-code03_segmenttreeaddquerymax" aria-hidden="true"></span><h3 id="p4">四、Code03：范围加 + 查询最大值</h3>
 <p><strong>关键观察</strong>：整段加 <code>v</code> 之后，"这一段的最大值"就是"原来的最大值 + v"——不需要长度，也不关心里面谁最大。这是最大值比累加和更好写的地方：<code>lazy</code> 连区间长度都不用传。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>static void lazy(int i, long long v) { max[i] += v; addTag[i] += v; }
+<pre><code>// 【语法提示】long long 是 64 位整数（约 ±9×10^18），防溢出；if / else 根据条件走不同分支
+static void lazy(int i, long long v) { max[i] += v; addTag[i] += v; }
 static void down(int i) { if (addTag[i] != 0) { lazy(i&lt;&lt;1, addTag[i]); lazy(i&lt;&lt;1|1, addTag[i]); addTag[i] = 0; } }</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ol><li><code>query</code> 里合并答案是取 max，初值必须是 <code>LLONG_MIN</code>，<strong>不能写 0</strong>：数组全负时 0 会冒充答案。</li><li>C++ 里成员数组叫 <code>max</code> 会遮蔽 <code>std::max</code>，类内调用必须写 <code>std::max(...)</code>（本实现就是这么处理的）；否则编译期报"no matching function"。</li><li>两个分支是"取 max"，不是"相加"，别从 Code01 复制过来忘了改。</li></ol>
@@ -99,7 +103,8 @@ static void down(int i) { if (addTag[i] != 0) { lazy(i&lt;&lt;1, addTag[i]); laz
 <span id="problem-code04_segmenttreeupdatequerymax" aria-hidden="true"></span><h3 id="p5">五、Code04：范围重置 + 查询最大值</h3>
 <p><strong>关键观察</strong>：整段重置成 <code>v</code> 后，这一段的最大值<strong>就是 v</strong>——连 <code>up</code> 都不用算，直接赋值。这是四种基础组合里 <code>lazy</code> 最短的一个。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>static void lazy(int i, long long v) { max[i] = v; change[i] = v; hasUpdate[i] = true; }</code></pre>
+<pre><code>// 【语法提示】long long 是 64 位整数（约 ±9×10^18），防溢出
+static void lazy(int i, long long v) { max[i] = v; change[i] = v; hasUpdate[i] = true; }</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ol><li>仍然必须用 <code>hasUpdate</code> 区分"没重置"和"重置成 0"——重置值可以为负、可以为 0。</li><li><code>max[i] = v</code> 是赋值；写成 <code>+=</code> 就是把重置当加，逻辑全错。</li><li><code>down</code> 里发的是 <code>change[i]</code>（目标值），不是 <code>max[i] - 旧值</code> 之类的差值。</li></ol>
 <p><strong>自测</strong>：对数器 <code>main</code>（重置/查最大，<code>5×10⁶</code> 次）输出 <code>测试开始</code> / <code>测试结束</code>，无 <code>出错了!</code>（本次已运行）。这条专抓"把重置写成加"：连续两次重置同一段后，加法的写法会把两次的值叠起来。</p>
@@ -110,8 +115,11 @@ static void down(int i) { if (addTag[i] != 0) { lazy(i&lt;&lt;1, addTag[i]); laz
 <table><thead><tr><th>标记</th><th>含义</th></tr></thead><tbody><tr><td><code>hasUpdate[i]</code> + <code>change[i]</code></td><td>这段最早欠的一笔"重置成 change"</td></tr><tr><td><code>addTag[i]</code></td><td>在重置之后叠加的加量</td></tr></tbody></table>
 <p>不变量：<code>sum[i]</code> 与这三者一致；子节点收到 <code>down</code> 后，状态也变成同一套语义（先 reset 后 add）。</p>
 <p><strong>关键一步</strong>：<code>down</code> 里<strong>先发重置，再发加</strong>；<code>updateLazy</code> 必须把 <code>addTag</code> 清零，<code>addLazy</code> 必须保留重置标记。</p>
-<pre><code>static void down(int i, int ln, int rn) {
+<pre><code>// 【语法提示】long long 是 64 位整数（约 ±9×10^18），防溢出；if / else 根据条件走不同分支
+static void down(int i, int ln, int rn) {  // 定义函数 down
+    // 如果 hasUpdate[i] 成立，执行大括号里的语句
     if (hasUpdate[i]) { updateLazy(i&lt;&lt;1, change[i], ln); updateLazy(i&lt;&lt;1|1, change[i], rn); hasUpdate[i] = false; }
+    // 如果 addTag[i] != 0 成立，执行大括号里的语句
     if (addTag[i] != 0) { addLazy(i&lt;&lt;1, addTag[i], ln); addLazy(i&lt;&lt;1|1, addTag[i], rn); addTag[i] = 0; }
 }
 static void updateLazy(int i, long long v, int n) { sum[i] = v*n; addTag[i] = 0; change[i] = v; hasUpdate[i] = true; }
@@ -124,7 +132,8 @@ static void addLazy(int i, long long v, int n) { sum[i] += v*n; addTag[i] += v; 
 <span id="problem-code06_segmenttreeupdateaddquerymax" aria-hidden="true"></span><h3 id="p7">七、Code06：重置 + 增加 + 查询最大值（洛谷 P1253）</h3>
 <p><strong>关键观察</strong>：双标记协议与 Code05 完全同构，只把 <code>up</code> 换成取 max、<code>lazy</code> 去掉长度参数。<strong>协议（先 reset 后 add）不变</strong>——这是它能同时支持两种修改的根本。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>static void updateLazy(int i, long long v) { max[i] = v; addTag[i] = 0; change[i] = v; hasUpdate[i] = true; }
+<pre><code>// 【语法提示】long long 是 64 位整数（约 ±9×10^18），防溢出
+static void updateLazy(int i, long long v) { max[i] = v; addTag[i] = 0; change[i] = v; hasUpdate[i] = true; }
 static void addLazy(int i, long long v) { max[i] += v; addTag[i] += v; }</code></pre>
 <p><code>down</code> 依旧是先 <code>updateLazy</code> 后 <code>addLazy</code>。输入格式：<code>1 l r v</code> 重置、<code>2 l r v</code> 区间加、<code>3 l r</code> 查最大值。</p>
 <p><strong>边界与易错</strong>：</p>

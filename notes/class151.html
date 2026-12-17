@@ -38,10 +38,11 @@ a{color:var(--acc)}
 <span id="problem-code01_descartestree1" aria-hidden="true"></span><h3 id="p1">一、Code01：笛卡尔树模版（P5854）</h3>
 <p><strong>关键观察</strong>：笛卡尔树要同时满足两件事——<strong>中序遍历是 <code>1..n</code> 的下标顺序</strong>，<strong>每个节点的值 ≤ 两个孩子的值</strong>（小根）。只要数组确定，这棵树唯一：根是全局最小值，左右递归。但递归建树是 <code>O(n log n)</code> 甚至 <code>O(n^2)</code>，而单调栈可以一次扫描完成，因为<strong>栈里存的恰好是当前「右链」</strong>——从根一路往右走的那条链，它们的下标递增、值也单调不减。</p>
 <p><strong>关键一步</strong>：新来下标 <code>i</code>，从栈顶往下弹掉所有 <code>arr[stack[pos]] &gt; arr[i]</code> 的节点，弹完得到 <code>pos</code>：</p>
-<pre><code>if (pos &gt; 0) right[stack[pos]] = i;   // i 成为栈顶的右孩子
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；++ 加 1，-- 减 1
+if (pos &gt; 0) right[stack[pos]] = i;   // i 成为栈顶的右孩子
 if (pos &lt; top) left[i] = stack[pos + 1]; // 被弹出来的那棵子树挂到 i 左边
 stack[++pos] = i;                      // i 自己入栈，仍维持单调
-top = pos;</code></pre>
+top = pos;  // 把 pos 的结果赋给 top</code></pre>
 <p>弹栈时 <code>i</code> 比它们都小，所以 <code>i</code> 必须当它们的祖先；而它们在原树里是一条右链，挂到 <code>i</code> 的左子树后中序关系正好不乱。<code>pos &gt; 0</code> 说明还有比 <code>i</code> 更小或相等的祖先，<code>i</code> 接它的右孩子。</p>
 <p><strong>为什么弹栈用 <code>&gt;</code> 而不是 <code>&gt;=</code></strong>：相等值不弹，前一个相等值会留在栈里当后一个的祖先，中序里「先出现」的那个就在左边。这个细节在 Code04 决定「最左端最大值」时是必须的；本模板只要求小根堆，<code>&gt;=</code> 也能建出合法树，但两份代码统一成 <code>&gt;</code>，别混。</p>
 <p><strong>边界与易错</strong>：</p>
@@ -52,12 +53,14 @@ top = pos;</code></pre>
 <span id="problem-code02_treap1" aria-hidden="true"></span><h3 id="p2">二、Code02：Treap 实现普通平衡树（P3369）</h3>
 <p><strong>关键观察</strong>：Treap = BST + 堆。<code>key</code> 按搜索树组织，<code>priority</code> 按大根堆组织，而 <code>priority</code> 是插入时随机给的，所以树形等价于「按随机优先级建的笛卡尔树」，期望高度 <code>O(log n)</code>。它和替罪羊树的区别是：替罪羊树失衡后拍平重建，Treap 用<strong>旋转</strong>在回溯路上把优先级不满足的地方就地修好。</p>
 <p><strong>关键一步</strong>：插入和删除都写成「返回新子树根」的递归。插入在回溯时最多转一次（新节点只会让一条边的堆序坏掉，转完即好）；删除更巧——要删的节点有两个孩子时，<strong>把优先级大的孩子转上来</strong>，再递归到那一侧删自己：</p>
-<pre><code>if (priority[left[i]] &gt;= priority[right[i]]) {
-    i = rightRotate(i);
-    right[i] = remove(right[i], num);
-} else {
-    i = leftRotate(i);
-    left[i] = remove(left[i], num);
+<pre><code>// 【语法提示】if / else 根据条件走不同分支
+// 如果 priority[left[i]] &gt;= priority[right[i]] 成立，进入这个分支
+if (priority[left[i]] &gt;= priority[right[i]]) {
+    i = rightRotate(i);  // 把 rightRotate(i) 的结果赋给 i
+    right[i] = remove(right[i], num);  // 把 remove(right[i], num) 的结果赋给 right[i]
+} else {  // 否则（上面条件不成立时）
+    i = leftRotate(i);  // 把 leftRotate(i) 的结果赋给 i
+    left[i] = remove(left[i], num);  // 把 remove(left[i], num) 的结果赋给 left[i]
 }</code></pre>
 <p>转上来后 <code>i</code> 下沉，被删的 key 一定在 <code>i</code> 的新的右（或左）子树里，递归继续，直到落到叶子或单孩子，直接摘掉。</p>
 <p><strong>为什么有词频</strong>：重复 key 不新开节点，<code>count[i]++</code>；<code>size[i] = size[左] + size[右] + count[i]</code> 记的是<strong>数字个数</strong>，所以排名、第 k 小都把重复算多次。删除时 <code>count &gt; 1</code> 只减词频，不动物理结构。</p>
@@ -69,10 +72,11 @@ top = pos;</code></pre>
 <span id="problem-code03_treeorder" aria-hidden="true"></span><h3 id="p3">三、Code03：树的序（P1377）</h3>
 <p><strong>关键观察</strong>：同一棵 BST 可以对应很多插入序列，但<strong>根必须先于所有节点插入</strong>，且左子树的插入顺序和右子树互不干扰。所以「字典序最小」就是：根取能当根的最小值，然后递归左、右——也就是这棵树的<strong>先序遍历</strong>。问题转成「不知道树，怎么拿到先序」。</p>
 <p><strong>关键一步</strong>：输入是 <code>1..n</code> 的排列，令 <code>arr[值] = 插入时刻</code>。<strong>按「值」当下标</strong>建小根笛卡尔树（堆序 = 插入时刻）：根是插入最早的值，也就是原 BST 的根；左段是比它小的值、右段是比它大的值，递归正好还原 BST 的形状。建完先序遍历，输出的值序列就是答案：</p>
-<pre><code>cin &gt;&gt; v; arr[v] = i;   // 下标是值，存的是时刻
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；++ 加 1，-- 减 1；cin 读入，cout 输出
+cin &gt;&gt; v; arr[v] = i;   // 下标是值，存的是时刻
 build();                 // 小根：时刻早的在上
 pre();                   // 先序
-for (int i = 1; i &lt;= n; i++) cout &lt;&lt; arr[i] &lt;&lt; &quot; &quot;;</code></pre>
+for (int i = 1; i &lt;= n; i++) cout &lt;&lt; arr[i] &lt;&lt; " ";</code></pre>
 <p><code>pre()</code> 是<strong>迭代</strong>先序：显式栈，先压右孩子再压左孩子，弹出即访问；访问时把值写回 <code>arr[++i]</code>，覆盖掉已经用完的「时刻」。<code>n = 10^5</code> 的链用递归也能过，但迭代写法统一防爆栈。</p>
 <p><strong>为什么先序是最小</strong>：先序保证父在子前（满足插入约束）；任意合法插入序里，根必须最早出现，而根是整段最小值；固定根之后，左右两段的相对顺序不能交错影响结构，取各自最小即整体最小。归纳即得先序。</p>
 <p><strong>边界与易错</strong>：</p>
@@ -121,12 +125,13 @@ for (int i = 1; i &lt;= n; i++) cout &lt;&lt; arr[i] &lt;&lt; &quot; &quot;;</co
 <span id="problem-followup1" aria-hidden="true"></span><h3 id="p7">七、FollowUp：Treap 加强版（P6136）</h3>
 <p><strong>关键观察</strong>：六种操作与 Code02 完全一样，唯一的区别是<strong>强制在线</strong>——输入的 <code>x</code> 要先异或上一次询问的答案才能用。因此必须真正维护一棵动态结构，不能离线离散化、不能读完全部操作再统一处理。Treap 天然满足：每次操作都立刻生效，查询立刻给答案。</p>
 <p><strong>关键一步</strong>：主函数里维护 <code>lastAns</code>，每次读入 <code>op, x</code> 后先 <code>x ^= lastAns</code>，查询类操作把答案记进 <code>lastAns</code> 并异或进 <code>ans</code>，增删不更新 <code>lastAns</code>：</p>
-<pre><code>x ^= lastAns;
-if (op == 1) T::add(x);
-else if (op == 2) T::remove(x);
-else if (op == 3) { lastAns = T::rank(x); ans ^= lastAns; }
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；cin 读入，cout 输出
+x ^= lastAns;
+if (op == 1) T::add(x);  // 如果 op == 1 成立，执行 T::add(x)
+else if (op == 2) T::remove(x);  // 否则如果 op == 2 成立，执行 T::remove(x)
+else if (op == 3) { lastAns = T::rank(x); ans ^= lastAns; }  // 否则走这个分支
 ...
-cout &lt;&lt; ans &lt;&lt; &quot;\n&quot;;</code></pre>
+cout &lt;&lt; ans &lt;&lt; "\n";  // 输出 ans &lt;&lt; "\n"</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ul><li><code>x ^= lastAns</code> 只做一次，解码后的 <code>x</code> 才参与操作；不要对 <code>op</code> 也异或。</li><li><code>lastAns</code> 初值 0；只有 3/4/5/6 更新它，增删不更新。</li><li>输出是<strong>所有询问答案的异或和</strong>，不是和，也不是最后一次答案。</li><li>删除同样要 <code>rank(num) != rank(num + 1)</code> 判存在。</li><li>初始有 <code>n</code> 个数（不是操作），读入后逐个 <code>add</code>；<code>MAXN = 2000001</code> 给 <code>n + 操作数</code> 留足节点。</li><li>多测/对拍后 <code>clear()</code> 把 <code>cnt/head</code> 和数组一起清掉。</li></ul>
 <p><strong>自测</strong>：<code>2 2</code> + <code>5 3</code> + <code>3 0</code> + <code>3 5</code>，两个版本都输出 <code>3</code>（本次已运行）：第一次 <code>rank(0)=1</code> 得 <code>lastAns=1</code>，第二行 <code>5</code> 解码成 <code>4</code>，<code>rank(4)=2</code>，<code>1^2=3</code>。<code>tests.cpp</code> 用 2000 个初始数 + 10 万次操作做在线重放，与 <code>multiset</code> 逐步比对并核对异或和。</p>

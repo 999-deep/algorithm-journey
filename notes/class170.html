@@ -37,16 +37,18 @@ a{color:var(--acc)}
 <span id="problem-code01_3dpartialorder1" aria-hidden="true"></span><h3 id="p1">一、Code01：三维偏序（P3810）</h3>
 <p><strong>关键观察</strong>：<code>n</code> 个对象各带 <code>a,b,c</code>，<code>f(i)</code> 是三维都 ≤ 它的对象个数（不含自己）。三步缺一不可：①按 <code>(a,b,c)</code> 排序；②同组（三元组完全相同）的贡献<strong>一次性补偿</strong>；③CDQ 按 a 分治，merge 里按 b 双指针、按 c 进树状数组。因为整体已按 a 有序，左半任意 a ≤ 右半任意 a，第一维自动满足。</p>
 <p><strong>关键一步</strong>：同组补偿 + merge 双指针。</p>
-<pre><code>// 同组补偿：f 先只拿组内排在后面的那些
-for (int l = 1, r = 1; l &lt;= n; l = ++r) {
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；++ 加 1，-- 减 1
+// 同组补偿：f 先只拿组内排在后面的那些
+for (int l = 1, r = 1; l &lt;= n; l = ++r) {  // for 循环：l &lt;= n 时执行，每轮 l = ++r
     while (r + 1 &lt;= n &amp;&amp; arr[l][1] == arr[r + 1][1]
            &amp;&amp; arr[l][2] == arr[r + 1][2] &amp;&amp; arr[l][3] == arr[r + 1][3]) r++;
     for (int i = l; i &lt;= r; i++) f[arr[i][0]] = r - i;
 }
 // merge：p1 只在左半推进，不回退
-for (p1 = l - 1, p2 = m + 1; p2 &lt;= r; p2++) {
+for (p1 = l - 1, p2 = m + 1; p2 &lt;= r; p2++) {  // for 循环：p2 &lt;= r 时执行，每轮 p2++
+    // 当 p1 + 1 &lt;= m &amp;&amp; arr[p1 + 1][2] &lt;= arr[p2][2] 成立时循环，执行大括号里的语句
     while (p1 + 1 &lt;= m &amp;&amp; arr[p1 + 1][2] &lt;= arr[p2][2]) { p1++; add(arr[p1][3], 1); }
-    f[arr[p2][0]] += query(arr[p2][3]);
+    f[arr[p2][0]] += query(arr[p2][3]);  // f[arr[p2][0]] 加上 query(arr[p2][3])
 }
 for (int i = l; i &lt;= p1; i++) add(arr[i][3], -1);
 qsort(arr + l, r - l + 1, sizeof(arr[0]), cmpB);   // 按 b 重排，不写经典归并</code></pre>
@@ -66,14 +68,20 @@ qsort(arr + l, r - l + 1, sizeof(arr[0]), cmpB);   // 按 b 重排，不写经�
 <span id="problem-code02_dynamicinversion1" aria-hidden="true"></span><h3 id="p2">二、Code02：动态逆序对（P3157）</h3>
 <p><strong>关键观察</strong>：逆序对是二元关系，删除是时间，凑成三维：对象 <code>(v, i, d)</code>，<code>v</code> 是数值、<code>i</code> 是位置、<code>d</code> 是权重（原序列的点 <code>+1</code>，删除的点 <code>-1</code>）。一对 <code>i&lt;j, v_i&gt;v_j</code> 贡献 <code>d_i·d_j</code>，只有两点都未删时才贡献 1。一次 CDQ 把<strong>所有时刻</strong>的逆序对变化算完：第 q 个删除事件拿到的是「这次删除减少的逆序对数」，再对时间做前缀和还原。</p>
 <p><strong>关键一步</strong>：merge 里两趟——左到右数「左侧比当前值大」，右到左数「右侧比当前值小」。</p>
-<pre><code>// 左半 i 更小 → 数左半 v 更大的
-for (p1 = l - 1, p2 = m + 1; p2 &lt;= r; p2++) {
+<pre><code>// 【语法提示】long long 是 64 位整数（约 ±9×10^18），防溢出；for 按「初值；条件；更新」重复执行；
+//   ++ 加 1，-- 减 1
+// 左半 i 更小 → 数左半 v 更大的
+for (p1 = l - 1, p2 = m + 1; p2 &lt;= r; p2++) {  // for 循环：p2 &lt;= r 时执行，每轮 p2++
+    // 当 p1 + 1 &lt;= m &amp;&amp; arr[p1 + 1][1] &lt; arr[p2][1] 成立时循环，执行大括号里的语句
     while (p1 + 1 &lt;= m &amp;&amp; arr[p1 + 1][1] &lt; arr[p2][1]) { p1++; add(arr[p1][0], arr[p1][2]); }
+    // ans[arr[p2][3]] 加上 (long long)arr[p2][2] * (query(n) - query(arr[p2][0]))
     ans[arr[p2][3]] += (long long)arr[p2][2] * (query(n) - query(arr[p2][0]));
 }
 // 右半 i 更大 → 数右半 v 更小的（从右往左扫）
-for (p1 = m + 1, p2 = r; p2 &gt; m; p2--) {
+for (p1 = m + 1, p2 = r; p2 &gt; m; p2--) {  // for 循环：p2 &gt; m 时执行，每轮 p2--
+    // 当 p1 - 1 &gt;= l &amp;&amp; arr[p1 - 1][1] &gt; arr[p2][1] 成立时循环，执行大括号里的语句
     while (p1 - 1 &gt;= l &amp;&amp; arr[p1 - 1][1] &gt; arr[p2][1]) { p1--; add(arr[p1][0], arr[p1][2]); }
+    // ans[arr[p2][3]] 加上 (long long)arr[p2][2] * query(arr[p2][0] - 1)
     ans[arr[p2][3]] += (long long)arr[p2][2] * query(arr[p2][0] - 1);
 }</code></pre>
 <p>最后 <code>ans[i] += ans[i-1]</code>，输出 <code>ans[0..m-1]</code>。</p>
@@ -92,17 +100,21 @@ for (p1 = m + 1, p2 = r; p2 &gt; m; p2--) {
 <span id="problem-code03_gardenertrouble1" aria-hidden="true"></span><h3 id="p3">三、Code03：园丁的烦恼（P2163）</h3>
 <p><strong>关键观察</strong>：矩形数点 = 二维前缀和容斥。一条 <code>[a,c]×[b,d]</code> 查询拆成 4 个「左下角是 <code>(-1,-1)</code>」的前缀查询，带 <code>±1</code> 符号；所有事件按 x 排序（同 x 时树在前、查询在后），跑一遍 CDQ：merge 里左半的树贡献给右半的查询。<strong>本题不用树状数组</strong>——只剩一维（y），一个不回退的指针累加计数就够，保留经典归并，<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.02778em;">O</span><span class="mopen">(</span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop">lo<span style="margin-right:0.01389em;">g</span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">n</span><span class="mclose">)</span></span></span></span>。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>addQuery(c,     d,     1, i);   // +F(c, d)
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   ++ 加 1，-- 减 1
+addQuery(c,     d,     1, i);   // +F(c, d)
 addQuery(a - 1, b - 1, 1, i);   // +F(a-1, b-1)
 addQuery(a - 1, d,    -1, i);   // -F(a-1, d)
 addQuery(c,     b - 1,-1, i);   // -F(c, b-1)
 
-int p1, p2, tree = 0;
-for (p1 = l - 1, p2 = m + 1; p2 &lt;= r; p2++) {
+int p1, p2, tree = 0;  // 定义变量 p1、p2、tree
+for (p1 = l - 1, p2 = m + 1; p2 &lt;= r; p2++) {  // for 循环：p2 &lt;= r 时执行，每轮 p2++
+    // 当 p1 + 1 &lt;= m &amp;&amp; arr[p1 + 1][2] &lt;= arr[p2][2] 成立时循环
     while (p1 + 1 &lt;= m &amp;&amp; arr[p1 + 1][2] &lt;= arr[p2][2]) {
-        p1++;
-        if (arr[p1][0] == 1) tree++;
+        p1++;  // p1 加 1
+        if (arr[p1][0] == 1) tree++;  // 如果 arr[p1][0] == 1 成立，把 tree 加 1
     }
+    // 如果 arr[p2][0] == 2 成立，执行 ans[arr[p2][4]] += tree * arr[p2][3]
     if (arr[p2][0] == 2) ans[arr[p2][4]] += tree * arr[p2][3];
 }</code></pre>
 <p><strong>状态与不变量</strong>：<code>arr[i][0]</code> 是类型（1 树、2 查询），<code>[1]</code> 是 x，<code>[2]</code> 是 y，<code>[3]</code> 是符号或 1，<code>[4]</code> 是查询编号；排序后用经典归并把 <code>[l,r]</code> 按 y 合并（这一点和前面几题「按 b 重排」不同，这里是真归并）。</p>
@@ -121,12 +133,17 @@ for (p1 = l - 1, p2 = m + 1; p2 &lt;= r; p2++) {
 <span id="problem-code04_taskofc1" aria-hidden="true"></span><h3 id="p4">四、Code04：老C的任务（P3755）</h3>
 <p><strong>关键观察</strong>：和 P2163 同一副骨架，只把「计数」换成「求和」：merge 里累计功率，查询时 <code>ans += sum * 符号</code>。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>long long sum = 0;
-for (p1 = l - 1, p2 = m + 1; p2 &lt;= r; p2++) {
+<pre><code>// 【语法提示】long long 是 64 位整数（约 ±9×10^18），防溢出；for 按「初值；条件；更新」重复执行；
+//   if / else 根据条件走不同分支；++ 加 1，-- 减 1
+long long sum = 0;  // 定义 sum，初值 = 0
+for (p1 = l - 1, p2 = m + 1; p2 &lt;= r; p2++) {  // for 循环：p2 &lt;= r 时执行，每轮 p2++
+    // 当 p1 + 1 &lt;= m &amp;&amp; arr[p1 + 1][2] &lt;= arr[p2][2] 成立时循环
     while (p1 + 1 &lt;= m &amp;&amp; arr[p1 + 1][2] &lt;= arr[p2][2]) {
-        p1++;
+        p1++;  // p1 加 1
+        // 如果 arr[p1][0] == 1 成立，执行 sum += arr[p1][3]
         if (arr[p1][0] == 1) sum += arr[p1][3];
     }
+    // 如果 arr[p2][0] == 2 成立，执行 ans[arr[p2][4]] += sum * arr[p2][3]
     if (arr[p2][0] == 2) ans[arr[p2][4]] += sum * arr[p2][3];
 }</code></pre>
 <p><strong>状态与不变量</strong>：<code>arr[i][3]</code> 对树是功率、对查询是容斥符号 <code>±1</code>；<code>sum</code> 是当前 y 范围内所有树的功率和。</p>
@@ -145,13 +162,18 @@ for (p1 = l - 1, p2 = m + 1; p2 &lt;= r; p2++) {
 <span id="problem-code05_mokia1" aria-hidden="true"></span><h3 id="p5">五、Code05：摩基亚（P4390）</h3>
 <p><strong>关键观察</strong>：<code>w×w</code> 网格，<code>1 x y v</code> 加点、<code>2 a b c d</code> 查矩形人数，操作<strong>按时间在线给出</strong>。把时间当第一维：事件天然按时序排列，所以<strong>不预排序</strong>；<code>cdq(l,r)</code> 的外层就是时间分治，merge 统计「左半时间更早的加点 → 右半时间更晚的查询」，merge 时按 x 推进、树状数组按 y 求和。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>cdq(1, cnte);   // 事件天然按时间排好，不需要初始排序
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   ++ 加 1，-- 减 1
+cdq(1, cnte);   // 事件天然按时间排好，不需要初始排序
 
-for (p1 = l - 1, p2 = m + 1; p2 &lt;= r; p2++) {
+for (p1 = l - 1, p2 = m + 1; p2 &lt;= r; p2++) {  // for 循环：p2 &lt;= r 时执行，每轮 p2++
+    // 当 p1 + 1 &lt;= m &amp;&amp; arr[p1 + 1][1] &lt;= arr[p2][1] 成立时循环
     while (p1 + 1 &lt;= m &amp;&amp; arr[p1 + 1][1] &lt;= arr[p2][1]) {
-        p1++;
+        p1++;  // p1 加 1
+        // 如果 arr[p1][0] == 1 成立，执行 add(arr[p1][2], arr[p1][3])
         if (arr[p1][0] == 1) add(arr[p1][2], arr[p1][3]);
     }
+    // 如果 arr[p2][0] == 2 成立，执行 ans[arr[p2][4]] += arr[p2][3] * query(arr[p2][2])
     if (arr[p2][0] == 2) ans[arr[p2][4]] += arr[p2][3] * query(arr[p2][2]);
 }</code></pre>
 <p><strong>状态与不变量</strong>：事件数组按时间先后存；每个查询拆成 4 个容斥事件，<code>[3]</code> 是符号；树里是左半中 <code>x ≤ 当前 x</code> 的加点的 y 前缀和；输入 <code>0 w</code> 里的 0 读掉，<code>w+1</code> 给树状数组留出下标，所有坐标 <code>+1</code>。</p>
@@ -170,19 +192,23 @@ for (p1 = l - 1, p2 = m + 1; p2 &lt;= r; p2++) {
 <span id="problem-code06_angeldoll1" aria-hidden="true"></span><h3 id="p6">六、Code06：天使玩偶（P4169）</h3>
 <p><strong>关键观察</strong>：曼哈顿距离 <code>|dx|+|dy|</code> 按象限拆开，四个象限各跑一次 CDQ。第一象限（点在查询左下方）<code>dist=(x+y)-(x'+y')</code>，最大化 <code>x'+y'</code>；第二象限把 x 翻成 <code>v-x</code>；第三象限 x、y 都翻；第四象限只翻 y。每个象限都是「时间（分治）+ x（归并）+ y（树状数组维护<strong>前缀最大值</strong>）」的三维问题，四次取 min。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>// 树状数组维护前缀最大值，不是和
+<pre><code>// 【语法提示】while 在条件成立时反复执行；if / else 根据条件走不同分支；
+//   min / max 取较小 / 较大的值
+// 树状数组维护前缀最大值，不是和
 void more(int i, int num) { while (i &lt;= v) { tree[i] = max(tree[i], num); i += lowbit(i); } }
 
+// 如果 arr[p1][0] == 1 成立，执行 more(arr[p1][2], arr[p1][1] + arr[p1][2])
 if (arr[p1][0] == 1) more(arr[p1][2], arr[p1][1] + arr[p1][2]);
 if (arr[p2][0] == 2) ans[arr[p2][3]] = min(ans[arr[p2][3]],
                         arr[p2][1] + arr[p2][2] - query(arr[p2][2]));</code></pre>
-<pre><code>void to3() {
-    for (int i = 1; i &lt;= cnte; i++) {
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；++ 加 1，-- 减 1
+void to3() {  // 定义函数 to3
+    for (int i = 1; i &lt;= cnte; i++) {  // for 循环：i &lt;= cnte 时执行，每轮 i++
         clone(arr[i], tim[i]);          // 每次从原始时序数组重拷
-        arr[i][1] = v - arr[i][1];
-        arr[i][2] = v - arr[i][2];
+        arr[i][1] = v - arr[i][1];  // 把 v - arr[i][1] 的结果赋给 arr[i][1]
+        arr[i][2] = v - arr[i][2];  // 把 v - arr[i][2] 的结果赋给 arr[i][2]
     }
-    cdq(1, cnte);
+    cdq(1, cnte);  // 调用 cdq(1, cnte)
 }</code></pre>
 <p><strong>状态与不变量</strong>：<code>tim</code> 是原始事件（时序），<code>arr</code> 是本次变换后的工作副本；<code>v</code> 取所有坐标最大值再 +1，保证 <code>v - x ≥ 1</code>；<code>tree</code> 初值 <code>-INF</code>，值域是坐标上界。</p>
 <p><strong>边界与易错</strong>：</p>

@@ -38,12 +38,13 @@ a{color:var(--acc)}
 <p><strong>关键观察</strong>：普通 LCT 只天然维护一条实链，原树的「子树」被拆成了实儿子和虚儿子两部分。于是每个点记 <code>vir[x]</code> = 所有虚儿子的整棵辅助树大小之和，<code>sum[x] = sum[ls] + sum[rs] + vir[x] + 1</code>。<code>access</code> 每换一次右儿子，就有一棵子树从实变虚、另一棵从虚变实，虚子树大小必须在同一轮里加减回去。</p>
 <p>一条边的负载 = 删掉这条边后两侧连通块大小之积。<code>query</code> 先 <code>cut</code>，分别 <code>makeroot</code> 两端取 <code>sum</code>，再 <code>link</code> 复原——查询本身会改结构，但改了必须还原。</p>
 <p><strong>关键一步</strong>：<code>access</code> 的两笔 <code>vir</code> 账，顺序和符号都不能反。</p>
-<pre><code>for (int y = 0; x != 0; y = x, x = fa[x]) {
-    splay(x);
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行
+for (int y = 0; x != 0; y = x, x = fa[x]) {  // for 循环：x != 0 时执行，每轮 y = x, x = fa[x]
+    splay(x);  // 调用 splay(x)
     vir[x] += sum[rs[x]];   // 原来的实儿子变虚
     vir[x] -= sum[y];       // 新的右儿子由虚变实
-    rs[x] = y;
-    up(x);
+    rs[x] = y;  // 把 y 的结果赋给 rs[x]
+    up(x);  // 调用 up(x)
 }</code></pre>
 <p><code>link(x,y)</code> 里先 <code>makeroot(x)</code>，再 <code>access(y); splay(y);</code>，然后 <code>fa[x]=y; vir[y]+=sum[x]; up(y)</code>。<code>y</code> 必须先被转到它那棵辅助树的根，<code>sum[x]</code> 才是整棵树的大小。</p>
 <p><strong>边界与易错</strong>：</p>
@@ -59,18 +60,19 @@ a{color:var(--acc)}
 <p><strong>关键观察</strong>：原树形态不变，变的只是颜色。给每个点开两个状态：<code>x</code> 表示黑色、<code>x+n</code> 表示白色；同一时刻只有一个状态的 <code>val=1</code>，另一个 <code>val=0</code>。两套状态共用一份 <code>fa/ls/rs</code>，但各自是一棵 LCT，互不干扰。每个状态节点有一个<strong>固定父亲</strong> <code>parent[]</code>，换色就是「从旧颜色森林里切断父边，接到新颜色森林的父边上」。</p>
 <p>因为有效状态的 <code>val=1</code>，<code>sum[x] = sum[ls] + sum[rs] + vir[x] + val[x]</code> 正好是同色连通块的点数。查询时先找辅助树最顶端的节点 <code>ys</code>：<code>ys</code> 和 <code>x</code> 同色，整棵 <code>sum[ys]</code> 都算；<code>ys</code> 是异色的「根向导」，真正的同色块是它的右子树。</p>
 <p><strong>关键一步</strong>：换色只动两条父边。</p>
-<pre><code>int query(int x) {
-    int xs = val[x] == 1 ? x : x + n;
-    int ys = findroot(xs);
-    return val[ys] == 1 ? sum[ys] : sum[rs[ys]];
+<pre><code>// 【语法提示】a ? b : c：条件真取 b，假取 c；return 结束函数并返回结果
+int query(int x) {  // 定义函数 query
+    int xs = val[x] == 1 ? x : x + n;  // 定义 xs，初值 = val[x] == 1 ? x : x + n
+    int ys = findroot(xs);  // 定义 ys，初值 = findroot(xs)
+    return val[ys] == 1 ? sum[ys] : sum[rs[ys]];  // 返回 val[ys] == 1 ? sum[ys] : sum[rs[ys]]
 }
 
-void reverseColor(int x) {
+void reverseColor(int x) {  // 定义函数 reverseColor
     int pre = val[x] == 1 ? x : x + n;   // 旧颜色状态
-    int cur = pre &lt;= n ? pre + n : pre - n;
+    int cur = pre &lt;= n ? pre + n : pre - n;  // 定义 cur，初值 = pre &lt;= n ? pre + n : pre - n
     cut(pre, parent[pre]);               // 旧森林断父边
-    val[pre] = 0;
-    val[cur] = 1;
+    val[pre] = 0;  // 把 0 的结果赋给 val[pre]
+    val[cur] = 1;  // 把 1 的结果赋给 val[cur]
     link(cur, parent[cur]);              // 新森林接父边
 }</code></pre>
 <p><code>parent[x+n] = parent[x] + n</code>：黑白两个状态走的是同一条原树边，只是端点各自偏移 <code>n</code>。</p>
@@ -86,17 +88,20 @@ void reverseColor(int x) {
 <span id="problem-code03_qtree7_1" aria-hidden="true"></span><h3 id="p3">三、QTREE7（Code03_QTREE7）</h3>
 <p><strong>关键观察</strong>：框架和 QTREE6 完全一样，还是黑白双状态、固定父亲、<code>+n</code> 偏移。差别只有汇总信息：<code>sum</code> 换成 <code>maxv</code>，每个点还要维护「所有虚儿子子树最大值」的集合。点权可以是负数，所以「没有值」的哨兵必须是 <code>-INF</code>，不能用 0。虚儿子的最大值要支持插入、删除、取最大，C++ 直接用 <code>multiset&lt;int&gt;</code>。</p>
 <p><strong>关键一步</strong>：<code>up</code> 与 <code>access</code> 的虚子树集合维护。</p>
-<pre><code>void up(int x) {
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   min / max 取较小 / 较大的值
+void up(int x) {  // 定义函数 up
+    // 计算右边表达式的结果，赋给 maxv[x]
     maxv[x] = max(val[x], max(getmax(x), max(maxv[ls[x]], maxv[rs[x]])));
 }
 
-void access(int x) {
-    for (int y = 0; x != 0; y = x, x = fa[x]) {
-        splay(x);
+void access(int x) {  // 定义函数 access
+    for (int y = 0; x != 0; y = x, x = fa[x]) {  // for 循环：x != 0 时执行，每轮 y = x, x = fa[x]
+        splay(x);  // 调用 splay(x)
         if (rs[x] != 0) insert(x, maxv[rs[x]]);   // 实 → 虚
         if (y != 0) remove(x, maxv[y]);           // 虚 → 实
-        rs[x] = y;
-        up(x);
+        rs[x] = y;  // 把 y 的结果赋给 rs[x]
+        up(x);  // 调用 up(x)
     }
 }</code></pre>
 <p>改点权：先 <code>access(cur); splay(cur);</code> 把目标转到 splay 根，再 <code>val[cur]=w; up(cur);</code>，一次 <code>up</code> 就能把整条链的最大值带上去。</p>
@@ -116,17 +121,20 @@ void access(int x) {
 <ul><li><code>siz[x]</code>：<strong>实链</strong>节点数（不含虚子树），用来算跨过当前点还要走几步；</li><li><code>lm[x]</code>：从这条实链的顶端（深度最小端）到最近白点的距离；</li><li><code>rm[x]</code>：从实链底端（深度最大端）到最近白点的距离。</li></ul>
 <p>白点可能藏在虚子树里，所以每个点再用 <code>multiset</code> 存所有虚儿子的 <code>lm</code>，<code>getmin(x)+1</code> 就是「从 x 走进虚子树再走到最近白点」的距离。</p>
 <p><strong>关键一步</strong>：<code>up</code> 的三种走法。以 <code>lm</code> 为例：答案要么完全在左子树、要么经过 x 自己/它的虚子树、要么跨过 x 进右子树。</p>
-<pre><code>void up(int x) {
-    siz[x] = siz[ls[x]] + siz[rs[x]] + 1;
-    int l1 = lm[ls[x]];
+<pre><code>// 【语法提示】a ? b : c：条件真取 b，假取 c；min / max 取较小 / 较大的值
+void up(int x) {  // 定义函数 up
+    siz[x] = siz[ls[x]] + siz[rs[x]] + 1;  // 把 siz[ls[x]] + siz[rs[x]] + 1 的结果赋给 siz[x]
+    int l1 = lm[ls[x]];  // 定义 l1，初值 = lm[ls[x]]
+    // 定义变量 l2，初值 = 右边表达式的结果
     int l2 = siz[ls[x]] + (color[x] == 1 ? 0 : getmin(x) + 1);
-    int l3 = siz[ls[x]] + 1 + lm[rs[x]];
-    lm[x] = min(l1, min(l2, l3));
+    int l3 = siz[ls[x]] + 1 + lm[rs[x]];  // 定义 l3，初值 = siz[ls[x]] + 1 + lm[rs[x]]
+    lm[x] = min(l1, min(l2, l3));  // 把 min(l1, min(l2, l3)) 的结果赋给 lm[x]
 
-    int r1 = rm[rs[x]];
+    int r1 = rm[rs[x]];  // 定义 r1，初值 = rm[rs[x]]
+    // 定义变量 r2，初值 = 右边表达式的结果
     int r2 = siz[rs[x]] + (color[x] == 1 ? 0 : getmin(x) + 1);
-    int r3 = siz[rs[x]] + 1 + rm[ls[x]];
-    rm[x] = min(r1, min(r2, r3));
+    int r3 = siz[rs[x]] + 1 + rm[ls[x]];  // 定义 r3，初值 = siz[rs[x]] + 1 + rm[ls[x]]
+    rm[x] = min(r1, min(r2, r3));  // 把 min(r1, min(r2, r3)) 的结果赋给 rm[x]
 }</code></pre>
 <p>查询 <code>x</code>：<code>access(x); splay(x);</code> 之后 <code>x</code> 是当前 splay 中深度最大的点，所以 <code>rm[x]</code> 就是它到最近白点的距离。</p>
 <p><strong>边界与易错</strong>：</p>
@@ -142,25 +150,29 @@ void access(int x) {
 <span id="problem-code05_capital1" aria-hidden="true"></span><h3 id="p5">五、首都（Code05_Capital）</h3>
 <p><strong>关键观察</strong>：连通块始终是树，重心就是「最大子树不超过总点数一半」的点。并查集的代表节点直接存当前重心，合并两棵树时<strong>新重心一定落在两个旧重心之间的路径上</strong>。于是把这条路径 <code>split(a,b)</code> 拔出来，从一端往另一端走，同时累计路径左右两侧已经走过的点数 <code>lpass</code>、<code>rpass</code>；当前点两侧的大小就是 <code>sum[ls]+lpass</code> 和 <code>sum[rs]+rpass</code>，两者都 <code>&lt;= half</code> 就候选，取编号最小的。</p>
 <p><strong>关键一步</strong>：沿路径单向走，走之前先 <code>down</code> 推翻转标记。</p>
-<pre><code>int newCenter(int a, int b) {
-    split(a, b);
+<pre><code>// 【语法提示】while 在条件成立时反复执行；if / else 根据条件走不同分支；
+//   return 结束函数并返回结果；min / max 取较小 / 较大的值
+int newCenter(int a, int b) {  // 定义函数 newCenter
+    split(a, b);  // 调用 split(a, b)
+    // 定义 half，初值 = sum[b] &gt;&gt; 1, lpass = 0, rpass = 0
     int half = sum[b] &gt;&gt; 1, lpass = 0, rpass = 0;
-    int ans = n + 1, cur = b;
-    while (cur != 0) {
-        down(cur);
-        int lsiz = sum[ls[cur]] + lpass;
-        int rsiz = sum[rs[cur]] + rpass;
+    int ans = n + 1, cur = b;  // 定义 ans，初值 = n + 1, cur = b
+    while (cur != 0) {  // 当 cur != 0 成立时循环
+        down(cur);  // 调用 down(cur)
+        int lsiz = sum[ls[cur]] + lpass;  // 定义 lsiz，初值 = sum[ls[cur]] + lpass
+        int rsiz = sum[rs[cur]] + rpass;  // 定义 rsiz，初值 = sum[rs[cur]] + rpass
+        // 如果 lsiz &lt;= half &amp;&amp; rsiz &lt;= half 成立，执行 ans = min(ans, cur)
         if (lsiz &lt;= half &amp;&amp; rsiz &lt;= half) ans = min(ans, cur);
-        if (lsiz &lt; rsiz) {
+        if (lsiz &lt; rsiz) {  // 如果 lsiz &lt; rsiz 成立，进入这个分支
             lpass += sum[ls[cur]] + vir[cur] + 1;   // 虚子树也要算进已走过部分
-            cur = rs[cur];
-        } else {
-            rpass += sum[rs[cur]] + vir[cur] + 1;
-            cur = ls[cur];
+            cur = rs[cur];  // 把 rs[cur] 的结果赋给 cur
+        } else {  // 否则（上面条件不成立时）
+            rpass += sum[rs[cur]] + vir[cur] + 1;  // rpass 加上 sum[rs[cur]] + vir[cur] + 1
+            cur = ls[cur];  // 把 ls[cur] 的结果赋给 cur
         }
     }
-    splay(ans);
-    return ans;
+    splay(ans);  // 调用 splay(ans)
+    return ans;  // 返回 ans
 }</code></pre>
 <p><code>split(a,b)</code> 之后 <code>b</code> 是这条路径的 splay 根，中序就是路径顺序；<code>sum[b]</code> 是连通块总点数。</p>
 <p><strong>边界与易错</strong>：</p>
@@ -177,23 +189,32 @@ void access(int x) {
 <span id="problem-code06_newbarns1" aria-hidden="true"></span><h3 id="p6">六、New Barns（Code06_NewBarns）</h3>
 <p><strong>关键观察</strong>：树上离某点最远的点，一定是某条直径的两个端点之一——这是直径的基本性质。并查集代表节点顺手存当前连通块的直径长度 <code>diameter[root]</code> 和两个端点 <code>dl/dr</code>。新点 <code>x</code> 接到 <code>p</code> 后，新直径只可能是「老直径」「x 到老直径端点 a」「x 到老直径端点 b」三者最大。两点距离用 LCT 的 <code>siz</code> 算：<code>split(x,y)</code> 后 <code>siz[y]-1</code> 就是边数。</p>
 <p><strong>关键一步</strong>：建点时只枚举三种候选，查询时取到两个端点的较大距离。</p>
-<pre><code>void build(int p) {
-    int x = ++cntn;
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；++ 加 1，-- 减 1；return 结束函数并返回结果；
+//   min / max 取较小 / 较大的值
+void build(int p) {  // 定义函数 build
+    int x = ++cntn;  // 定义 x，初值 = ++cntn
+    // 计算右边表达式的结果，赋给 siz[x]
     siz[x] = 1; father[x] = x; dl[x] = dr[x] = x; diameter[x] = 0;
-    if (p != -1) {
+    if (p != -1) {  // 如果 p != -1 成立，进入这个分支
+        // 定义 root，初值 = find(p), a = dl[root], b = dr[root]
         int root = find(p), a = dl[root], b = dr[root];
+        // 定义 best，初值 = diameter[root], bestl = a, bestr = b
         int best = diameter[root], bestl = a, bestr = b;
-        link(x, p);
-        int dista = getDist(x, a);
+        link(x, p);  // 调用 link(x, p)
+        int dista = getDist(x, a);  // 定义 dista，初值 = getDist(x, a)
+        // 如果 dista &gt; best 成立，执行大括号里的语句
         if (dista &gt; best) { best = dista; bestl = x; bestr = a; }
-        int distb = getDist(x, b);
+        int distb = getDist(x, b);  // 定义 distb，初值 = getDist(x, b)
+        // 如果 distb &gt; best 成立，执行大括号里的语句
         if (distb &gt; best) { best = distb; bestl = x; bestr = b; }
+        // 计算右边表达式的结果，赋给 father[x]
         father[x] = root; dl[root] = bestl; dr[root] = bestr; diameter[root] = best;
     }
 }
 
-int query(int x) {
-    int fx = find(x);
+int query(int x) {  // 定义函数 query
+    int fx = find(x);  // 定义 fx，初值 = find(x)
+    // 返回 max(getDist(x, dl[fx]), getDist(x, dr[fx]))
     return max(getDist(x, dl[fx]), getDist(x, dr[fx]));
 }</code></pre>
 <p><strong>边界与易错</strong>：</p>
@@ -208,14 +229,15 @@ int query(int x) {
 <p><strong>关键观察</strong>：只保留编号在 <code>[l,r]</code> 的边时，连通块数 = <code>n - 森林边数</code>。于是从 <code>1</code> 到 <code>m</code> 逐条加边，用 LCT 维护一片<strong>最小生成森林</strong>：把边变成点（边点 <code>n+i</code> 的权值是边号 <code>i</code>，原点是 <code>INF</code>），加边时若两端已连通，就找出路径上边号最小的那条踢掉，换上当前边。这样森林里留的永远是「当前前缀下边号尽量大」的边，对后缀最有用。</p>
 <p>每次换边往可持久化线段树上打 <code>-1</code>/<code>+1</code>，<code>root[i]</code> 记录前缀 <code>i</code> 的森林。查询 <code>[l,r]</code> 就在 <code>root[r]</code> 里数「边号 <code>&gt;= l</code>」的边数有多少条。</p>
 <p><strong>关键一步</strong>：换边的顺序是「先踢最小边，再连当前边」，两次 <code>cut</code> 不能少。</p>
-<pre><code>if (findroot(x) == findroot(y)) {
+<pre><code>// 【语法提示】if / else 根据条件走不同分支
+if (findroot(x) == findroot(y)) {  // 如果 findroot(x) == findroot(y) 成立，进入这个分支
     int e = pathMin(x, y);                 // 路径上边号最小的边点
-    cut(eu[e], n + e);
-    cut(ev[e], n + e);
+    cut(eu[e], n + e);  // 调用 cut(eu[e], n + e)
+    cut(ev[e], n + e);  // 调用 cut(ev[e], n + e)
     add(e, -1);                            // 可持久化线段树：删旧边
 }
-link(x, n + i);
-link(y, n + i);
+link(x, n + i);  // 调用 link(x, n + i)
+link(y, n + i);  // 调用 link(y, n + i)
 add(i, +1);                                // 加新边</code></pre>
 <p><code>pathMin</code> 就是 <code>split(x,y)</code> 后取 <code>minv[y]</code>；原点 <code>val=INF</code>，所以路径最小一定是边点。</p>
 <p><strong>边界与易错</strong>：</p>
@@ -233,16 +255,18 @@ add(i, +1);                                // 加新边</code></pre>
 <ul><li>割边 LCT：用边化点，原点 <code>val=0</code>、边点 <code>val=1</code>；加边成环时把路径上所有边点的贡献清零（<code>setZero</code> + <code>zeroTag</code>），路径和就是割边数。</li><li>割点 LCT：维护动态圆方树，原点 <code>val=1</code>；加边成环时把路径上的圆点摘下来，挂到一个新建方点上，路径和就是必经点数。</li></ul>
 <p>两套 LCT 共用数组，靠 <code>+n</code> 偏移分开；<code>cnt</code> 从 <code>2n</code> 开始给边点和方点编号。</p>
 <p><strong>关键一步</strong>：成环时先清割边，再缩割点。割点这套要先把路径中序收集出来，再整体重挂。</p>
-<pre><code>split(x, y);
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   ++ 加 1，-- 减 1
+split(x, y);  // 调用 split(x, y)
 setZero(y);                 // 割边 LCT：环上的边不再是割边
 
-x += n; y += n;
-split(x, y);
+x += n; y += n;  // x 加上 n; y += n
+split(x, y);  // 调用 split(x, y)
 if (sum[y] &gt; 2) {           // 至少 3 个圆点才需要建方点
-    roadLen = 0;
-    inOrder(y);
+    roadLen = 0;  // 把 0 的结果赋给 roadLen
+    inOrder(y);  // 调用 inOrder(y)
     for (int i = 2; i &lt;= roadLen; i++) cut(road[i - 1], road[i]);
-    int square = ++cnt;
+    int square = ++cnt;  // 定义 square，初值 = ++cnt
     for (int i = 1; i &lt;= roadLen; i++) link(road[i], square);
 }</code></pre>
 <p><code>inOrder</code> 按中序把实链从顶到底收集；先拆掉相邻圆点之间的边，再全部挂到方点上。</p>

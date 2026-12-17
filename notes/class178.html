@@ -43,8 +43,9 @@ a{color:var(--acc)}
 <table><thead><tr><th>移动</th><th>记到哪</th><th>直接用哪个前缀和</th></tr></thead><tbody><tr><td>右端点变大 <code>winr → jobr</code></td><td><code>headl[winl-1]</code>，段 <code>[winr+1, jobr]</code>，op=-1</td><td><code>ans += pre[jobr] - pre[winr]</code></td></tr><tr><td>右端点变小</td><td><code>headl[winl-1]</code>，段 <code>[jobr+1, winr]</code>，op=+1</td><td><code>ans -= pre[winr] - pre[jobr]</code></td></tr><tr><td>左端点变小</td><td><code>headr[winr+1]</code>，段 <code>[jobl, winl-1]</code>，op=-1</td><td><code>ans += suf[jobl] - suf[winl]</code></td></tr><tr><td>左端点变大</td><td><code>headr[winr+1]</code>，段 <code>[winl, jobl-1]</code>，op=+1</td><td><code>ans -= suf[winl] - suf[jobl]</code></td></tr></tbody></table>
 <p><code>headl[x]</code> 用链式前向星串起来，扫描 <code>x = 0..n</code> 时，数据结构里正好是 <code>arr[1..x]</code>；<code>headr[x]</code> 反过来扫 <code>x = n+1..1</code>，数据结构里是 <code>arr[x..n]</code>。</p>
 <p><strong>关键一步</strong>：<code>ans[id]</code> 存的是「相对上一个询问的答案变化量」，不是答案。莫队处理完所有查询后，必须<strong>按 query 排序后的顺序</strong>做一次前缀和：</p>
-<pre><code>for (int i = 2; i &lt;= m; i++)
-    ans[query[i].id] += ans[query[i-1].id];</code></pre>
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；++ 加 1，-- 减 1
+for (int i = 2; i &lt;= m; i++)  // for 循环：i &lt;= m 时执行，每轮 i++
+    ans[query[i].id] += ans[query[i-1].id];  // ans[query[i].id] 加上 ans[query[i-1].id]</code></pre>
 <p><strong>题目 3、4 的变体</strong>：不再分 <code>headl</code>/<code>headr</code>，所有任务统一挂 <code>headq[x]</code>（x 取 <code>winl-1</code> 或 <code>winr</code>），扫描 <code>x = 0..n</code> 时维护「1..x 前缀」；左边界移动的段落挂到 <code>x = winr</code> 上。题4 还要按滑动长度补 <code>2 * 长度</code> 的修正（课上画图推的），题3 不用。</p>
 <p><strong>边界与易错</strong>：</p>
 <ul><li><code>pre[0] = suf[n+1] = 0</code>，<code>headl[0]</code> 和 <code>headr[n+1]</code> 都会被用到，扫描循环里 <code>if (x &gt;= 1)</code> / <code>if (x &lt;= n)</code> 别漏。</li><li>前缀和的「贡献」定义必须前后统一：题1 是异或桶计数，题2 是「左边比它大的个数」，题3 是「严格小于它的个数×它 + 比它大的和」（少算了自身那份），题4 是「倍数 + 因子」（少算了自身那一对）。后两题末尾要补偿。</li><li><code>op</code> 的符号和「加进来/减出去」对应，写反了答案不会错得离谱，会错得像随机数。</li></ul>
@@ -54,8 +55,9 @@ a{color:var(--acc)}
 <p><strong>题目</strong>：n、m ≤ 10⁵，0 ≤ arr[i]、k < 16384。位置二元组 (i,j)（i≠j）若 <code>popcount(arr[i] ^ arr[j]) == k</code> 就是一个 k1 二元组，(i,j) 与 (j,i) 算同一个。m 次查询 <code>l r</code>，问 <code>arr[l..r]</code> 里有多少个。</p>
 <p><strong>关键观察</strong>：对固定的 x，它和窗口里哪些 y 配对，只取决于「窗口里每个数出现了几次」和「哪些数 v 满足 <code>popcount(arr[x] ^ v) == k</code>」。后者可以预处理：把所有 popcount 为 k 的 14 位数装进 <code>kOneArr</code>（k=0 只有 0 一个，k=7 有 C(14,7)=3432 个；最坏 k=7 时 16384 里 3432 个）。于是「arr[x] 与窗口的配对数」= <code>Σ cnt[arr[x] ^ kOneArr[j]]</code>，一次 O(|kOneArr|)，但用前缀和 <code>pre</code> 可以把它摊成 O(1)。</p>
 <p><strong>关键一步</strong>：<code>pre[i] = pre[i-1] + cnt[arr[i]]</code>，然后<strong>再</strong>把 <code>arr[i] ^ kOneArr[j]</code> 这些桶 <code>++</code>。顺序不能反：先查 <code>cnt[arr[i]]</code> 保证只统计「i 之前」的数，不会把自己算进去（k=0 时 <code>arr[i]^0 = arr[i]</code> 就在桶里，顺序反了会把每个元素自己配一次）。</p>
-<pre><code>for (int i = 1; i &lt;= n; i++) {
-    pre[i] = pre[i-1] + cnt[arr[i]];
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；++ 加 1，-- 减 1
+for (int i = 1; i &lt;= n; i++) {  // for 循环：i &lt;= n 时执行，每轮 i++
+    pre[i] = pre[i-1] + cnt[arr[i]];  // 把 pre[i-1] + cnt[arr[i]] 的结果赋给 pre[i]
     for (int j = 1; j &lt;= cntk; j++) cnt[arr[i] ^ kOneArr[j]]++;
 }</code></pre>
 <p><code>suf</code> 从右往左同理。之后跑莫队生成四类离线任务，<code>x</code> 扫两遍回答，最后按莫队顺序前缀和。</p>
@@ -97,12 +99,15 @@ getCnt(val);       // blockCnt[bi[val]] + numCnt[val]</code></pre>
 <p><strong>题目</strong>：n、m、arr[i] ≤ 5×10⁵。若 <code>arr[i]</code> 是 <code>arr[j]</code> 的倍数（≥1 倍），(i,j) 是一个倍数二元组；<strong>i≠j 时 (i,j) 与 (j,i) 算两个，i=j 时只算一个</strong>。例 <code>[2,4,2,6]</code> 有 10 个。m 次查询 <code>l r</code>。</p>
 <p><strong>关键观察</strong>：往右加一个数 v，新增的配对有三块——「前面有多少个数是 v 的倍数」（v 当第二个）、「前面有多少个数是 v 的因子」（v 当第一个）、以及 v 自己这一对（i=j）。前两块分别是 <code>xcnt[v]</code> 和 <code>Σ_{d|v} vcnt[d]</code>。因子枚举用链式前向星预存小因子：<code>addFactors(v)</code> 只存 <code>f ≤ √v</code>，另一半 <code>v/f</code> 在用时现算，这样每个数的因子表只占 O(√v)。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>pre[i] = pre[i-1] + xcnt[num];
-for (每个因子 f | num) {
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   a ? b : c：条件真取 b，假取 c；整数 / 整数是整除，小数部分丢掉
+pre[i] = pre[i-1] + xcnt[num];  // 把 pre[i-1] + xcnt[num] 的结果赋给 pre[i]
+for (每个因子 f | num) {  // for 循环：按括号里的规则重复执行
     xcnt[f]++;  if (num/f != f) xcnt[num/f]++;
+    // pre[i] 加上 vcnt[f] + (num/f != f ? vcnt[num/f] : 0)
     pre[i] += vcnt[f] + (num/f != f ? vcnt[num/f] : 0);
 }
-vcnt[num]++;</code></pre>
+vcnt[num]++;  // vcnt[num] 加 1</code></pre>
 <p><code>pre</code> 同样少算了「自身这一对」，末尾补 <code>+(r-l+1)</code>。</p>
 <p><strong>根号分治</strong>：第二遍离线要回答「前缀 [1..x] 里有多少个数是 v 的倍数」。v 小的时候倍数太多、逐个数记不划算；v 大的时候倍数少。取 <code>LIMIT=100</code>：</p>
 <ul><li>所有数都把「自己的因子」记进 <code>xcnt</code>（小因子一侧）；</li><li>只有 <code>num &gt; LIMIT</code> 的数，才把 <code>num, 2num, 3num, … ≤ maxv</code> 这些倍数逐个 <code>xcnt++</code>（每个数 O(maxv/num) ≤ O(maxv/100)）；</li><li><code>num ≤ LIMIT</code> 的倍数那一侧，留到第三遍用<strong>前缀和</strong>补：对每个 <code>v = 1..LIMIT</code>，扫一遍数组得到 <code>vcnt[i]=v 出现次数</code>、<code>xcnt[i]=v 的倍数出现次数</code>，对每条离线任务加 <code>op · vcnt[x] · (xcnt[r] - xcnt[l-1])</code>。</li></ul>

@@ -39,10 +39,13 @@ a{color:var(--acc)}
 <p><strong>为什么按这几版演进</strong>：<code>1</code> 是原 Java 逐行转写、<code>2</code> 是作者 <code>.java</code> 里注释掉的 C++ 原稿整理；本次两版自测输出逐字节一致，语义相同，差异只在写法（对照 <code>effect</code>/<code>up</code>/<code>access</code> 即可）。</p>
 <p><strong>状态与不变量</strong>：把边点当成真实点之后，<code>maxEdge[x]</code> / <code>minEdge[x]</code> 记 splay 子树里权最大 / 最小的那个<strong>边点的编号</strong>（不是权值）。</p>
 <p><strong>关键一步</strong>：<code>up</code> 里先算「自己」，再和左右子比。存编号而不是存权，是因为要能顺着编号找回 <code>ex[]</code>、<code>ey[]</code> 去 <code>cut</code>：</p>
-<pre><code>// 以「最大边权」为例（k 是边点 n+i 的边号）
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；a ? b : c：条件真取 b，假取 c
+// 以「最大边权」为例（k 是边点 n+i 的边号）
 int cur = x &lt;= n ? 0 : x - n;          // 原图点没有边权，记 0
-maxEdge[x] = cur;
+maxEdge[x] = cur;  // 把 cur 的结果赋给 maxEdge[x]
+// 如果 ew[maxEdge[ls[x]]] &gt; ew[maxEdge[x]] 成立，执行 maxEdge[x] = maxEdge[ls[x]]
 if (ew[maxEdge[ls[x]]] &gt; ew[maxEdge[x]]) maxEdge[x] = maxEdge[ls[x]];
+// 如果 ew[maxEdge[rs[x]]] &gt; ew[maxEdge[x]] 成立，执行 maxEdge[x] = maxEdge[rs[x]]
 if (ew[maxEdge[rs[x]]] &gt; ew[maxEdge[x]]) maxEdge[x] = maxEdge[rs[x]];</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ol><li>边点总数是 <code>n + m</code>，数组开到 <code>n + m + 1</code>；<code>ew[0]</code> 直接靠全局 0 初始化当哨兵，所以「最大边权」用 0 打底是安全的（边权 ≥ 0），但「最小边权」必须把 <code>et[0]</code> 显式设成 INF。</li><li>存编号才能 <code>cut(ex[e], n+e)</code>；存权值就找不回端点了。</li><li>路径上「最大边」和「最小边」可能不是同一条，别用一个数组同时兼两职（P2387 就同时要 max a 和 max b）。</li><li><code>link(x, n+e)</code> 和 <code>link(n+e, y)</code> 是两次 link，边点在树里的度是 2。</li><li>有自环的题（P4234、P2387）要显式跳过 <code>x == y</code> 的边，否则边点会自己成环。</li></ol>
@@ -55,17 +58,21 @@ if (ew[maxEdge[rs[x]]] &gt; ew[maxEdge[x]]) maxEdge[x] = maxEdge[rs[x]];</code><
 <p><strong>为什么按这几版演进</strong>：<code>1</code> 是原 Java 逐行转写、<code>2</code> 是作者 <code>.java</code> 里注释掉的 C++ 原稿整理；本次两版自测输出逐字节一致，语义相同，差异只在写法（对照 <code>effect</code>/<code>up</code>/<code>access</code> 即可）。</p>
 <p><strong>状态与不变量</strong>：<code>maxEdge[x]</code> = splay 子树里权最大的边点编号；<code>deleted[i]</code> 标记这条边会被删；<code>edgeMap[(min,max)] → 排序后的新编号</code>。</p>
 <p><strong>关键一步</strong>：<code>prepare()</code> 先排序、再建 map、再标删、最后 Kruskal；顺序错了编号全乱：</p>
-<pre><code>sort(1, m);                                        // 按 w 升序，ex/ey/ew 三数组同步换位
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   ++ 加 1，-- 减 1；sort 排序
+sort(1, m);                                        // 按 w 升序，ex/ey/ew 三数组同步换位
 for (int i = 1; i &lt;= m; i++) edgeMap[key(ex[i], ey[i])] = i;
-for (int i = 1; i &lt;= q; i++)
+for (int i = 1; i &lt;= q; i++)  // for 循环：i &lt;= q 时执行，每轮 i++
+    // 如果 qop[i] == 2 成立，执行 deleted[edgeMap[key(qx[i], qy[i])]] = true
     if (qop[i] == 2) deleted[edgeMap[key(qx[i], qy[i])]] = true;
-int edgeCnt = 0;
+int edgeCnt = 0;  // 定义 edgeCnt，初值 = 0
 for (int i = 1; i &lt;= m &amp;&amp; edgeCnt != n - 1; i++) {  // 只留 n-1 条
+    // 如果 !deleted[i] &amp;&amp; find(ex[i]) != find(ey[i]) 成立，进入这个分支
     if (!deleted[i] &amp;&amp; find(ex[i]) != find(ey[i])) {
-        father[find(ex[i])] = find(ey[i]);
-        link(ex[i], n + i);
-        link(ey[i], n + i);
-        edgeCnt++;
+        father[find(ex[i])] = find(ey[i]);  // 调用 father[find(ex[i])] = find(ey[i])
+        link(ex[i], n + i);  // 调用 link(ex[i], n + i)
+        link(ey[i], n + i);  // 调用 link(ey[i], n + i)
+        edgeCnt++;  // edgeCnt 加 1
     }
 }</code></pre>
 <p><strong>边界与易错</strong>：</p>
@@ -89,9 +96,12 @@ for (int i = 1; i &lt;= m &amp;&amp; edgeCnt != n - 1; i++) {  // 只留 n-1 条
 <p><strong>为什么按这几版演进</strong>：<code>1</code> 是原 Java 逐行转写、<code>2</code> 是作者 <code>.java</code> 里注释掉的 C++ 原稿整理；本次两版自测输出逐字节一致，语义相同，差异只在写法（对照 <code>effect</code>/<code>up</code>/<code>access</code> 即可）。</p>
 <p><strong>状态与不变量</strong>：<code>minEdge[x]</code> = splay 子树里编号最小的边点。因为边已经按权升序排过，<strong>编号小 ⇔ 权小</strong>，所以比较编号就行；<code>removed[e]</code> 标记这条边已经不在树里。</p>
 <p><strong>关键一步</strong>：<code>up</code> 取最小，0 当「没有」：</p>
-<pre><code>int cur = x &lt;= n ? 0 : x - n;
-minEdge[x] = cur;
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；a ? b : c：条件真取 b，假取 c
+int cur = x &lt;= n ? 0 : x - n;  // 定义 cur，初值 = x &lt;= n ? 0 : x - n
+minEdge[x] = cur;  // 把 cur 的结果赋给 minEdge[x]
+// 如果 minEdge[ls[x]] != 0 &amp;&amp; (minEdge[x] == 0 || minEdge[ls[x]] &lt; minEdge[x] 成立，执行 ) minEdge[x] = minEdge[ls[x]]
 if (minEdge[ls[x]] != 0 &amp;&amp; (minEdge[x] == 0 || minEdge[ls[x]] &lt; minEdge[x])) minEdge[x] = minEdge[ls[x]];
+// 如果 minEdge[rs[x]] != 0 &amp;&amp; (minEdge[x] == 0 || minEdge[rs[x]] &lt; minEdge[x] 成立，执行 ) minEdge[x] = minEdge[rs[x]]
 if (minEdge[rs[x]] != 0 &amp;&amp; (minEdge[x] == 0 || minEdge[rs[x]] &lt; minEdge[x])) minEdge[x] = minEdge[rs[x]];</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ol><li><code>first</code> 只能单调右移，所以每次用 <code>while (removed[first]) first++;</code>，不要每轮从 1 重扫。</li><li>只有 <code>edgeCnt == n - 1</code> 时才更新答案：树没长齐时 <code>ew[i] - ew[first]</code> 没有意义。</li><li>自环（<code>x == y</code>）必须 <code>continue</code>，否则 <code>link</code> 两次会把边点挂成环。</li><li>答案初值用 <code>INT_MAX</code>，图保证连通所以一定会有解。</li><li>已按权升序排好，所以「新边权一定 ≥ 被踢的边权」，差值不会为负。</li></ol>
@@ -112,13 +122,14 @@ if (minEdge[rs[x]] != 0 &amp;&amp; (minEdge[x] == 0 || minEdge[rs[x]] &lt; minEd
 <p><strong>为什么按这几版演进</strong>：<code>1</code> 是原 Java 逐行转写、<code>2</code> 是作者 <code>.java</code> 里注释掉的 C++ 原稿整理；本次两版自测输出逐字节一致，语义相同，差异只在写法（对照 <code>effect</code>/<code>up</code>/<code>access</code> 即可）。</p>
 <p><strong>状态与不变量</strong>：<code>maxaEdge[x]</code>、<code>maxbEdge[x]</code> 两套，分别存子树里 a 最大、b 最大的边点编号。</p>
 <p><strong>关键一步</strong>：替换判据只看 <strong>b</strong>，因为 a 已经由枚举顺序固定：</p>
-<pre><code>split(x, y);
-int pre = maxbEdge[y];
+<pre><code>// 【语法提示】if / else 根据条件走不同分支
+split(x, y);  // 调用 split(x, y)
+int pre = maxbEdge[y];  // 定义 pre，初值 = maxbEdge[y]
 if (eb[i] &lt; eb[pre]) {          // 新边 b 更小才换
-    cut(ex[pre], n + pre);
-    cut(ey[pre], n + pre);
-    link(x, n + i);
-    link(y, n + i);
+    cut(ex[pre], n + pre);  // 调用 cut(ex[pre], n + pre)
+    cut(ey[pre], n + pre);  // 调用 cut(ey[pre], n + pre)
+    link(x, n + i);  // 调用 link(x, n + i)
+    link(y, n + i);  // 调用 link(y, n + i)
 }</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ol><li>答案里的 a 取<strong>当前枚举边的 ea[i]</strong>，不是 <code>maxaEdge</code>：<code>maxaEdge</code> 也维护了，但用它反而会把答案算大。</li><li>每加一条边都要判一次 1 与 n 是否连通（<code>makeroot(1); findroot(n) == 1</code>），不连通就没候选。</li><li>自环跳过；重边照常加（可能替换）。</li><li><code>ans</code> 初值 INF，最后输出 <code>ans == INF ? -1 : ans</code>。</li><li><code>ea</code>、<code>eb</code> 分两个数组，别图省事只存一个权值。</li></ol>
@@ -137,10 +148,11 @@ if (eb[i] &lt; eb[pre]) {          // 新边 b 更小才换
 <p><strong>为什么按这几版演进</strong>：<code>_1/_2</code> 用 LCT 的 <code>findroot</code> 判连通，<code>_3/_4</code> 换成并查集（正式解法，源码注释说 Java 版卡常）；本次四份都输出 11，可互证。</p>
 <p><strong>状态与不变量</strong>：<code>sum[x]</code> = 子树边长和；<code>mintEdge[x]</code> = 子树里温度最低的边点编号；<code>et[0] = INF</code> 当「没有更低」。</p>
 <p><strong>关键一步</strong>：<code>change</code> 只改长度、不改结构，直接 splay 到根改自己再 <code>up</code>：</p>
-<pre><code>static void change(int e, int l) {
+<pre><code>// 【语法提示】按右侧注释逐行读，先弄清变量含义再看流程
+static void change(int e, int l) {  // 定义函数 change
     splay(n + e);   // 边点在树里一直存在，直接把它转成辅助树根
-    el[e] = l;
-    up(n + e);
+    el[e] = l;  // 把 l 的结果赋给 el[e]
+    up(n + e);  // 调用 up(n + e)
 }</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ol><li>题目输入是 <strong>0-based</strong>：读完 <code>e++; x++; y++;</code>，否则 <code>ex[0]</code> 会撞哨兵。</li><li><code>et[0] = INF</code>：找最小，哨兵要最大；忘了设会把 0 当合法温度。</li><li>替换判据是 <code>et[e] &gt; et[p]</code>（温度<strong>更高</strong>才替换），因为维护的是最大温度生成森林。</li><li><code>mintEdge</code> 用 <code>et</code> 比较，<code>sum</code> 用 <code>el</code> 累加，两个数组别串。</li><li>查询要先 <code>makeroot(x)</code> 再 <code>findroot(y)</code>，不连通返回 −1；连通再 <code>split</code> 取 <code>sum[y]</code>。</li></ol>
@@ -162,12 +174,16 @@ move 1 2</code></pre>
 <p><strong>为什么按这几版演进</strong>：<code>1</code> 是原 Java 逐行转写、<code>2</code> 是作者 <code>.java</code> 里注释掉的 C++ 原稿整理；本次两版自测输出逐字节一致，语义相同，差异只在写法（对照 <code>effect</code>/<code>up</code>/<code>access</code> 即可）。</p>
 <p><strong>状态与不变量</strong>：<code>max1[x]</code> 子树最大边权、<code>max2[x]</code> 子树<strong>严格</strong>次大边权，两个都存<strong>值</strong>（不存编号，因为要算差值）。</p>
 <p><strong>关键一步</strong>：合并左右子有三分支，自身权最后插入，两步都不能写成同一个比较：</p>
-<pre><code>if (lmax1 &gt; rmax1)      { max1[x] = lmax1; max2[x] = max(rmax1, lmax2); }
-else if (rmax1 &gt; lmax1) { max1[x] = rmax1; max2[x] = max(lmax1, rmax2); }
-else                    { max1[x] = lmax1; max2[x] = max(lmax2, rmax2); }
-int v = x &lt;= n ? -INF : ew[x - n];
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；a ? b : c：条件真取 b，假取 c；
+//   min / max 取较小 / 较大的值
+// 如果 lmax1 &gt; rmax1 成立，执行大括号里的语句
+if (lmax1 &gt; rmax1)      { max1[x] = lmax1; max2[x] = max(rmax1, lmax2); }
+else if (rmax1 &gt; lmax1) { max1[x] = rmax1; max2[x] = max(lmax1, rmax2); }  // 否则走这个分支
+else                    { max1[x] = lmax1; max2[x] = max(lmax2, rmax2); }  // 否则走这个分支
+int v = x &lt;= n ? -INF : ew[x - n];  // 定义 v，初值 = x &lt;= n ? -INF : ew[x - n]
+// 如果 v &gt; max1[x] 成立，执行大括号里的语句
 if (v &gt; max1[x])                      { max2[x] = max1[x]; max1[x] = v; }
-else if (v &lt; max1[x] &amp;&amp; v &gt; max2[x])  { max2[x] = v; }</code></pre>
+else if (v &lt; max1[x] &amp;&amp; v &gt; max2[x])  { max2[x] = v; }  // 否则走这个分支</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ol><li>必须<strong>严格</strong>：<code>v &lt; max1[x]</code> 才可能更新 max2，写成 <code>&lt;=</code> 后 max1 会等于 max2，<code>w − max2</code> 就算出 0 增量。</li><li><code>max1[]</code>、<code>max2[]</code> 的 <code>0..n</code> 全部初始化成 <code>-INF</code>；边点在 <code>link</code> 时设 <code>max1[n+i] = w</code>、<code>max2[n+i] = -INF</code>。</li><li>换边时要判 <code>w == v1</code> 才用 <code>v2</code>；<code>v2 == -INF</code> 说明这条非树边换不动，跳过。</li><li>四份实现的差别只在判连通：<code>1/2</code> 用 LCT 的 <code>findroot</code>（源码注释说 java 版会被卡常），<code>3/4</code> 用并查集（正式解法）。本次四份输出一致。</li><li><code>minAdd</code> 初值要足够大，最后输出 <code>sum + minAdd</code>，<code>sum</code> 用 <code>long long</code>。</li></ol>
 <p><strong>自测</strong>（本次已运行，四份输出一致）：</p>
@@ -187,15 +203,16 @@ else if (v &lt; max1[x] &amp;&amp; v &gt; max2[x])  { max2[x] = v; }</code></pre
 <p><strong>为什么按这几版演进</strong>：<code>1</code> 是原 Java 逐行转写、<code>2</code> 是作者 <code>.java</code> 里注释掉的 C++ 原稿整理；本次两版自测输出逐字节一致，语义相同，差异只在写法（对照 <code>effect</code>/<code>up</code>/<code>access</code> 即可）。</p>
 <p><strong>状态与不变量</strong>：<code>mstSum</code> 是当前 MST 权值和（<strong>初值 1</strong>，因为答案要 +1）；回滚栈 <code>rollbackEdge[]</code>、<code>rollbackType[]</code>，<code>type = 1</code> 表示「当时加了这条边」，<code>type = 2</code> 表示「当时踢了这条边」。</p>
 <p><strong>关键一步</strong>：每次改动都压栈，撤销时逆序还原并同步 <code>mstSum</code>：</p>
-<pre><code>static void undo() {
-    int e = rollbackEdge[opsize];
-    int t = rollbackType[opsize--];
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；++ 加 1，-- 减 1
+static void undo() {  // 定义函数 undo
+    int e = rollbackEdge[opsize];  // 定义 e，初值 = rollbackEdge[opsize]
+    int t = rollbackType[opsize--];  // 定义 t，初值 = rollbackType[opsize--]
     if (t == 1) {                       // 当时加了，现在删
         cut(ex[e], n + e); cut(ey[e], n + e);
-        mstSum -= ew[e];
+        mstSum -= ew[e];  // mstSum 减去 ew[e]
     } else {                            // 当时踢了，现在加回
         link(ex[e], n + e); link(ey[e], n + e);
-        mstSum += ew[e];
+        mstSum += ew[e];  // mstSum 加上 ew[e]
     }
 }</code></pre>
 <p><strong>边界与易错</strong>：</p>
@@ -215,13 +232,16 @@ else if (v &lt; max1[x] &amp;&amp; v &gt; max2[x])  { max2[x] = v; }</code></pre
 <p><strong>为什么按这几版演进</strong>：<code>1</code> 是原 Java 逐行转写、<code>2</code> 是作者 <code>.java</code> 里注释掉的 C++ 原稿整理；本次两版自测输出逐字节一致，语义相同，差异只在写法（对照 <code>effect</code>/<code>up</code>/<code>access</code> 即可）。</p>
 <p><strong>状态与不变量</strong>：<code>endTime[e]</code> = 边 e 这一版<strong>最后一次</strong>有效的天数；<code>changeEdge[i]</code> = 第 i 次修改改的是哪条原边；<code>ans[i]</code> = 第 i 次修改后的 MST 权和；<code>mstSum</code> 初值 0（这题不 +1）。</p>
 <p><strong>关键一步</strong>：倒序填 <code>endTime</code>，再正着挂区间：</p>
-<pre><code>for (int i = 1; i &lt;= m; i++) endTime[i] = q + 1;    // 默认活到最后
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   ++ 加 1，-- 减 1
+for (int i = 1; i &lt;= m; i++) endTime[i] = q + 1;    // 默认活到最后
 for (int i = q; i &gt;= 1; i--) {                       // 倒序才能知道「下一次修改在哪」
-    int e = changeEdge[i];
+    int e = changeEdge[i];  // 定义 e，初值 = changeEdge[i]
     add(i, endTime[e] - 1, m + i, 1, q, 1);          // 版本边 m+i 只活 i..下一次-1
-    endTime[e] = i;
+    endTime[e] = i;  // 把 i 的结果赋给 endTime[e]
 }
 for (int i = 1; i &lt;= m; i++)                         // 原边活到它第一次被改之前
+    // 如果 endTime[i] &gt; 1 成立，执行 add(1, endTime[i] - 1, i, 1, q, 1)
     if (endTime[i] &gt; 1) add(1, endTime[i] - 1, i, 1, q, 1);</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ol><li>版本边编号是 <code>m + i</code>（cnte 从 m 往上加），和「原边号 <code>changeEdge[i]</code>」必须分清：<code>add</code> 传的是版本边号，<code>ex/ey/ew</code> 也按版本号存。</li><li><code>mstSum</code> 初值 0，这题不 +1，别照抄 06。</li><li>原边也要挂区间，且条件 <code>endTime[i] &gt; 1</code>（第 1 天就被改过的原边不存在）。</li><li>数组：<code>MAXN = 200001</code>（n + m + q）、<code>MAXQ = 50001</code>、<code>MAXT = 4000001</code>。</li><li>源码注释说 Java 版会 TLE，<code>_2</code> 是 C++ 版；本次两版输出一致。</li></ol>

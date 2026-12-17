@@ -41,9 +41,10 @@ a{color:var(--acc)}
 <p><strong>题目</strong>：两条无环单链表在某个节点之后共用同一段尾巴（<strong>节点地址相同</strong>，不是值相同），返回第一个公共节点；不相交返回空。</p>
 <p><strong>关键观察</strong>：两条无环链表若相交，尾巴必然是<strong>同一个节点</strong>。所以「判相交」和「求长度差」可以并成一趟走：<code>a</code> 从 <code>h1</code> 走到尾、每步 <code>diff++</code>，<code>b</code> 从 <code>h2</code> 走到尾、每步 <code>diff--</code>。走完若 <code>a != b</code> 直接返回空；相等则 <code>diff</code> 恰好是「h1 长度 − h2 长度」。</p>
 <p><strong>关键一步</strong>：让长的那个指针先单独走 <code>|diff|</code> 步，两条链剩下的长度就一样了，此后一起走，第一次相遇即交点。</p>
-<pre><code>diff = abs(diff);
+<pre><code>// 【语法提示】while 在条件成立时反复执行；++ 加 1，-- 减 1；abs 取绝对值
+diff = abs(diff);  // 把 abs(diff) 的结果赋给 diff
 while (diff-- != 0) a = a-&gt;next;   // 长链先走 |diff| 步
-while (a != b) { a = a-&gt;next; b = b-&gt;next; }</code></pre>
+while (a != b) { a = a-&gt;next; b = b-&gt;next; }  // 当 a != b 成立时循环，执行大括号里的语句</code></pre>
 <p><code>while (diff-- != 0)</code> 是先用当前值判断再自减，循环体正好执行 <code>|diff|</code> 次，跑完 <code>diff == -1</code>——原作者的写法，不是笔误。</p>
 <p><strong>边界与易错</strong>：</p>
 <ul><li>判相交用<strong>节点地址</strong>，不能比值。</li><li>任一头为空先返回空。</li><li>用 <code>diff &gt;= 0</code> 选长短链时，<code>diff == 0</code> 归到第一支即可，两条等长不会走错。</li></ul>
@@ -55,15 +56,16 @@ while (a != b) { a = a-&gt;next; b = b-&gt;next; }</code></pre>
 <p><strong>关键观察</strong>：把「翻转」从「走」里拆出来——先数出这一组的尾 <code>end</code>（<code>teamEnd(start, k)</code>），够 <code>k</code> 个才翻；翻完 <code>start</code> 自动变成这一组的<strong>新尾</strong>，正好当下一组的「前驱」。</p>
 <p><strong>为什么第一组要单独处理</strong>：其他组翻完只要把上一组的新尾接到本组新头，<strong>只有第一组会改整个链表的头</strong>，所以先 <code>head = end</code> 再翻，之后进循环。</p>
 <p><strong>关键一步</strong>（<code>reverse</code> 里 <code>e</code> 被重新赋值，这是全题最容易看错的一行）：</p>
-<pre><code>static void reverse(ListNode* s, ListNode* e) {
+<pre><code>// 【语法提示】while 在条件成立时反复执行；reverse 反转一段区间
+static void reverse(ListNode* s, ListNode* e) {  // 定义函数 reverse
     e = e-&gt;next;                    // 参数是按值传的，只改本函数里的 e
-    ListNode* pre = nullptr;
-    ListNode* cur = s;
+    ListNode* pre = nullptr;  // 定义 ListNode 指针/引用 pre，初值 = nullptr
+    ListNode* cur = s;  // 定义 ListNode 指针/引用 cur，初值 = s
     while (cur != e) {              // 逆序 [s, e)
-        ListNode* next = cur-&gt;next;
+        ListNode* next = cur-&gt;next;  // 定义 ListNode 指针/引用 next，初值 = cur-&gt;next
         cur-&gt;next = pre;
-        pre = cur;
-        cur = next;
+        pre = cur;  // 把 cur 的结果赋给 pre
+        cur = next;  // 把 next 的结果赋给 cur
     }
     s-&gt;next = e;                    // 原来的组头现在是组尾，接到下一组
 }</code></pre>
@@ -90,9 +92,11 @@ while (a != b) { a = a-&gt;next; b = b-&gt;next; }</code></pre>
 <p><strong>关键观察</strong>：单链表不能倒着走，那就<strong>把后半段翻过来</strong>，就能从两头往中间对。</p>
 <p><strong>为什么中点这样找</strong>：<code>while (fast-&gt;next &amp;&amp; fast-&gt;next-&gt;next) { slow = slow-&gt;next; fast = fast-&gt;next-&gt;next; }</code> 停下来时，偶数长度 <code>slow</code> 落在<strong>左中</strong>（如 <code>1 2 2 1</code> 停在第二个节点），奇数长度落在<strong>正中</strong>。所以后半段统一从 <code>slow-&gt;next</code> 开始翻，中点自己留在左半段尾巴上。</p>
 <p><strong>关键一步</strong>：翻之前必须 <code>pre-&gt;next = nullptr</code>（<code>pre</code> 就是 <code>slow</code>），把两半<strong>切断</strong>——不切的话左指针会顺着原链走进右半段，比较就变成自己跟自己比。</p>
-<pre><code>ListNode* pre = slow;
-ListNode* cur = pre-&gt;next;
+<pre><code>// 【语法提示】while 在条件成立时反复执行
+ListNode* pre = slow;  // 定义 ListNode 指针/引用 pre，初值 = slow
+ListNode* cur = pre-&gt;next;  // 定义 ListNode 指针/引用 cur，初值 = pre-&gt;next
 pre-&gt;next = nullptr;              // 切断
+// 当 cur 成立时循环，执行大括号里的语句
 while (cur) { next = cur-&gt;next; cur-&gt;next = pre; pre = cur; cur = next; }</code></pre>
 <p>翻完 <code>pre</code> 是右半段的新头（原尾），<code>head</code> 是左半段头；两个指针同步走，值不等就 <code>ans = false</code> 并 break。</p>
 <p><strong>还原</strong>：原注释叫「本着不坑的原则」——比完再把右半段翻回去。第二段代码是镜像写法：<code>cur = pre-&gt;next; pre-&gt;next = nullptr;</code> 然后同样的三行循环，最后链表和进去时一模一样。</p>
@@ -106,9 +110,10 @@ while (cur) { next = cur-&gt;next; cur-&gt;next = pre; pre = cur; cur = next; }<
 <p><strong>关键观察</strong>：快慢指针必在环内相遇；相遇后把快指针挪回头，两个都改成每次走一步，再相遇处就是入环点。这是纯数学结论，不用记证明也能写对：设头到环入口 <code>a</code>、入口到相遇点 <code>b</code>、环长 <code>c</code>，相遇时慢的走了 <code>a+b</code>、快的走了 <code>a+b+kc</code>，而快的路程是慢的两倍，化简得 <code>a = (k-1)c + (c-b)</code>——从相遇点再走 <code>c-b</code> 步正好回到入口，从头部走 <code>a</code> 步也到入口。</p>
 <p><strong>为什么慢指针初始是 <code>head-&gt;next</code>、快是 <code>head-&gt;next-&gt;next</code></strong>：先把第一步迈出去，循环里就只写「判空 + 前进」，不用在循环开头特判。代价是入口处必须先挡掉长度 < 3 的链表。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>fast = head;
+<pre><code>// 【语法提示】while 在条件成立时反复执行；return 结束函数并返回结果
+fast = head;  // 把 head 的结果赋给 fast
 while (slow != fast) { slow = slow-&gt;next; fast = fast-&gt;next; }  // 同速再走
-return slow;</code></pre>
+return slow;  // 返回 slow</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ol><li>判空要三层：<code>head == nullptr || head-&gt;next == nullptr || head-&gt;next-&gt;next == nullptr</code>——因为快指针已经预走了两步。</li><li>循环里的判空是 <code>fast-&gt;next == nullptr || fast-&gt;next-&gt;next == nullptr</code>，两个都要判，少一个就会在偶数长度无环链上崩。</li><li>第二阶段两个指针都走一步，快指针不再走两步。</li></ol>
 <p><strong>自测</strong>：本次已运行 main，<code>3 → 2 → 0 → -4</code>、尾巴指回 <code>2</code>，输出 <code>2</code>。再试单节点自环（<code>a-&gt;next = a</code>）应返回 <code>a</code> 本身——专抓「预走两步后小链表直接崩」。</p>

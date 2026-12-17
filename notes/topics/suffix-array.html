@@ -16,57 +16,62 @@
 <p>字符串 s 的后缀 s[i..n-1] 有 n 个。后缀数组 sa 把这 n 个后缀按字典序从小到大排列，sa[i] 是排名第 i 的后缀的起始位置（0-index）。</p><p>直接给每个后缀排序要 O(n² log n)（每个比较 O(n)），n 到 2×10^5 时不够。倍增法利用“第 k 轮已经排好长度 2^k 的前缀”，用两个长度 2^k 的排名拼出 2^(k+1) 的排名，O(n log n) 完成。</p><p>LCP 数组：lcp[i] 表示 sa[i] 和 sa[i-1] 的最长公共前缀长度；配合 height 数组的 RMQ，可以求任意两后缀的 LCP（它们排名之间的最小 lcp）。</p></section>
 <section id="s2"><h2>二、倍增法的思路</h2>
 <p>先只按每个后缀的第一个字符排序，得到长度 1 的排名 rank。</p><p>假设已经知道长度 k 的排名，那么长度 2k 的字符串可以拆成“从 i 开始长度 k 的前半”和“从 i+k 开始长度 k 的后半”，用二元组 (rank[i], rank[i+k]) 排序就能得到长度 2k 的排名；i+k 越界时第二项视为 -1（比任何字符都小）。</p><p>每轮按第二关键字排序（把 i+k 越界的先放、再按上一轮 sa 顺序错位），再按第一关键字计数排序，复杂度 O(n) 每轮，总 O(n log n)。</p>
-<pre><code>// 后缀数组（0-index），s 为字符串
-vector&lt;int&gt; build_sa(const string&amp; s) {
-    int n = s.size();
-    vector&lt;int&gt; sa(n), x(n), y(n), c(max(256, n));
-    int m = 256;
+<pre><code>// 【语法提示】vector 是可变长数组；string 是字符串类型；for 按「初值；条件；更新」重复执行；
+//   if / else 根据条件走不同分支
+// 后缀数组（0-index），s 为字符串
+vector&lt;int&gt; build_sa(const string&amp; s) {  // 定义函数 build_sa
+    int n = s.size();  // 定义 n，初值 = s.size()
+    vector&lt;int&gt; sa(n), x(n), y(n), c(max(256, n));  // 定义 vector 变量 sa
+    int m = 256;  // 定义 m，初值 = 256
     for (int i = 0; i &lt; n; i++) c[x[i] = (unsigned char)s[i]]++;
     for (int i = 1; i &lt; m; i++) c[i] += c[i-1];
     for (int i = n - 1; i &gt;= 0; i--) sa[--c[x[i]]] = i;
 
-    for (int k = 1; k &lt; n; k &lt;&lt;= 1) {
-        int p = 0;
+    for (int k = 1; k &lt; n; k &lt;&lt;= 1) {  // for 循环：k &lt; n 时执行，每轮 k &lt;&lt;= 1
+        int p = 0;  // 定义 p，初值 = 0
         for (int i = n - k; i &lt; n; i++) y[p++] = i;
-        for (int i = 0; i &lt; n; i++)
-            if (sa[i] &gt;= k) y[p++] = sa[i] - k;
+        for (int i = 0; i &lt; n; i++)  // for 循环：i &lt; n 时执行，每轮 i++
+            if (sa[i] &gt;= k) y[p++] = sa[i] - k;  // 如果 sa[i] &gt;= k 成立，执行 y[p++] = sa[i] - k
 
-        fill(c.begin(), c.begin() + max(m, p), 0);
+        fill(c.begin(), c.begin() + max(m, p), 0);  // 调用 fill 统一填值
         for (int i = 0; i &lt; n; i++) c[x[y[i]]]++;
         for (int i = 1; i &lt; max(m, p); i++) c[i] += c[i-1];
         for (int i = n - 1; i &gt;= 0; i--) sa[--c[x[y[i]]]] = y[i];
 
         swap(x, y); // y 变成旧 rank
-        x[sa[0]] = 0; p = 1;
-        for (int i = 1; i &lt; n; i++) {
-            int a = sa[i-1], b = sa[i];
-            int a2 = a + k &lt; n ? y[a+k] : -1;
-            int b2 = b + k &lt; n ? y[b+k] : -1;
+        x[sa[0]] = 0; p = 1;  // 把 0; p = 1 的结果赋给 x[sa[0]]
+        for (int i = 1; i &lt; n; i++) {  // for 循环：i &lt; n 时执行，每轮 i++
+            int a = sa[i-1], b = sa[i];  // 定义 a，初值 = sa[i-1], b = sa[i]
+            int a2 = a + k &lt; n ? y[a+k] : -1;  // 定义 a2，初值 = a + k &lt; n ? y[a+k] : -1
+            int b2 = b + k &lt; n ? y[b+k] : -1;  // 定义 b2，初值 = b + k &lt; n ? y[b+k] : -1
+            // 如果 y[a] == y[b] &amp;&amp; a2 == b2 成立，执行 x[b] = p - 1
             if (y[a] == y[b] &amp;&amp; a2 == b2) x[b] = p - 1;
-            else x[b] = p++;
+            else x[b] = p++;  // 否则走这个分支
         }
-        m = p;
-        if (p &gt;= n) break;
+        m = p;  // 把 p 的结果赋给 m
+        if (p &gt;= n) break;  // 如果 p &gt;= n 成立，跳出循环
     }
-    return sa;
+    return sa;  // 返回 sa
 }</code></pre></section>
 <section id="s3"><h2>三、手推一个短串</h2>
 <p>s = &quot;abab&quot;，后缀为：0:&quot;abab&quot;, 1:&quot;bab&quot;, 2:&quot;ab&quot;, 3:&quot;b&quot;。</p><p>按字典序：&quot;ab&quot;(2) &lt; &quot;abab&quot;(0) &lt; &quot;b&quot;(3) &lt; &quot;bab&quot;(1)，所以 sa = [2,0,3,1]。</p><p>相邻 LCP：lcp[0]=0（没有前一个）；lcp[1]=LCP(&quot;ab&quot;,&quot;abab&quot;)=2；lcp[2]=LCP(&quot;abab&quot;,&quot;b&quot;)=0；lcp[3]=LCP(&quot;b&quot;,&quot;bab&quot;)=1。所以 lcp = [0,2,0,1]。</p><p>以后比较任意两个后缀 s[i..],s[j..] 的字典序，不需要逐字符比：直接比较 rank[i] 与 rank[j] 即可；求 LCP 则是两个排名区间内 lcp 的最小值。</p></section>
 <section id="s4"><h2>四、LCP 的线性求法（Kasai）</h2>
 <p>利用性质：LCP(suffix(i), suffix(j)) 若为 h，那么 LCP(suffix(i+1), suffix(j+1)) ≥ h-1。于是按原串顺序求每个后缀和排名前一个的 LCP，h 每次最多加 1、减 1，总 O(n)。</p><p>rank[i] 是后缀 i 的排名；height 通常定义为 height[rank[i]] = LCP(sa[rank[i]], sa[rank[i]-1])，height[0]=0。</p>
-<pre><code>vector&lt;int&gt; build_lcp(const string&amp; s, const vector&lt;int&gt;&amp; sa) {
-    int n = s.size();
-    vector&lt;int&gt; rank(n), lcp(n, 0);
+<pre><code>// 【语法提示】vector 是可变长数组；string 是字符串类型；for 按「初值；条件；更新」重复执行；
+//   if / else 根据条件走不同分支
+vector&lt;int&gt; build_lcp(const string&amp; s, const vector&lt;int&gt;&amp; sa) {  // 定义函数 build_lcp
+    int n = s.size();  // 定义 n，初值 = s.size()
+    vector&lt;int&gt; rank(n), lcp(n, 0);  // 定义 vector 变量 rank
     for (int i = 0; i &lt; n; i++) rank[sa[i]] = i;
-    int h = 0;
-    for (int i = 0; i &lt; n; i++) {
-        if (rank[i] == 0) { h = 0; continue; }
-        int j = sa[rank[i] - 1];
+    int h = 0;  // 定义 h，初值 = 0
+    for (int i = 0; i &lt; n; i++) {  // for 循环：i &lt; n 时执行，每轮 i++
+        if (rank[i] == 0) { h = 0; continue; }  // 如果 rank[i] == 0 成立，执行大括号里的语句
+        int j = sa[rank[i] - 1];  // 定义 j，初值 = sa[rank[i] - 1]
         while (i + h &lt; n &amp;&amp; j + h &lt; n &amp;&amp; s[i + h] == s[j + h]) h++;
-        lcp[rank[i]] = h;
-        if (h &gt; 0) h--;
+        lcp[rank[i]] = h;  // 把 h 的结果赋给 lcp[rank[i]]
+        if (h &gt; 0) h--;  // 如果 h &gt; 0 成立，把 h 减 1
     }
-    return lcp;
+    return lcp;  // 返回 lcp
 }</code></pre></section>
 <section id="s5"><h2>五、后缀数组常见应用</h2>
 <ul><li>子串比较：s[i..i+len) 与 s[j..j+len) 是否相等，可用哈希 O(1)，也可用后缀 LCP ≥ len 判断。</li><li>不同子串个数：总数 n(n+1)/2 减去所有相邻 LCP 之和（每个后缀新贡献 n-sa[i]-lcp[i] 个）。</li><li>最长重复子串：max(lcp[i])（至少出现两次的子串）。</li><li>可重叠/不可重叠重复子串、循环节、字典序第 k 小子串等可在 LCP 上二分或单调栈处理。</li><li>如果题目只问字符串相等/回文，哈希或 Manacher 更简单，不必硬上后缀数组。</li></ul></section>

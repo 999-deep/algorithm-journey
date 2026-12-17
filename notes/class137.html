@@ -37,12 +37,15 @@ a{color:var(--acc)}
 <span id="problem-code01_buyequipment" aria-hidden="true"></span><h3 id="p1">一、实数域线性基：装备购买（Code01）</h3>
 <p><strong>关键观察</strong>：题面那个「a×0.5 + b×2 = c 就说明 c 不必要」说的就是<strong>线性相关</strong>：每个物品是 <code>m</code> 维向量，一组物品「都没有不必要的」= 这组向量线性无关。于是问题变成「在向量组里选一个<strong>极大无关组</strong>，且总价格最小」——这是拟阵上的最小权基，<strong>按价格从小到大贪心、能插就插</strong>就是最优。注意这里所有运算都在实数域，不能再用异或，只能用高斯消元。</p>
 <p><strong>关键一步</strong>：把每个物品当成一行，前 <code>m</code> 列是属性、第 <code>m+1</code> 列是价格；按价格升序排，逐行 <code>insert</code> 做实数版高斯消元：</p>
-<pre><code>static bool insert(int i) {
-    for (int j = 1; j &lt;= m; j++) {
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   整数 / 整数是整除，小数部分丢掉；++ 加 1，-- 减 1
+static bool insert(int i) {  // 定义函数 insert
+    for (int j = 1; j &lt;= m; j++) {  // for 循环：j &lt;= m 时执行，每轮 j++
         if (fabs(row[i][j]) &gt;= sml) {        // 这一列还有东西
             if (basis[j] == 0) { basis[j] = i; return true; }   // 占主元
+            // 定义 rate，初值 = row[i][j] / row[basis[j]][j]
             double rate = row[i][j] / row[basis[j]][j];
-            for (int k = j; k &lt;= m; k++) {
+            for (int k = j; k &lt;= m; k++) {  // for 循环：k &lt;= m 时执行，每轮 k++
                 row[i][k] -= rate * row[basis[j]][k];           // 消掉第 j 列
             }
         }
@@ -59,24 +62,28 @@ a{color:var(--acc)}
 <span id="problem-code02_bucketmaximumxor" aria-hidden="true"></span><h3 id="p2">二、线段树维护线性基：P哥的桶（Code02）</h3>
 <p><strong>关键观察</strong>：单点插入 + 区间查询最大异或和，是「可合并信息」的标准线段树形状：<strong>线性基可合并</strong>（插基即合并），所以每个节点存自己区间的基；插入只影响根到叶的一条链（<code>O(log n)</code> 个节点），查询把 <code>O(log n)</code> 个整覆盖节点的基<strong>并进一个临时基</strong>，再贪心求最大。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>static void add(int jobi, int jobv, int l, int r, int i) {
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   ++ 加 1，-- 减 1；return 结束函数并返回结果
+static void add(int jobi, int jobv, int l, int r, int i) {  // 定义函数 add
     insert(treeBasis[i], jobv);              // 每个经过的节点都插一次
+    // 如果 l &lt; r 成立，执行大括号里的语句
     if (l &lt; r) { int mid = (l + r) &gt;&gt; 1; ... 往一边递归 ... }
 }
 
-static void merge(int jobl, int jobr, int l, int r, int i) {
-    if (jobl &lt;= l &amp;&amp; r &lt;= jobr) {
+static void merge(int jobl, int jobr, int l, int r, int i) {  // 定义函数 merge
+    if (jobl &lt;= l &amp;&amp; r &lt;= jobr) {  // 如果 jobl &lt;= l &amp;&amp; r &lt;= jobr 成立，进入这个分支
         for (int j = BIT; j &gt;= 0; j--)       // 把这份基整体并进 basis
+            // 如果 treeBasis[i][j] != 0 成立，执行 insert(basis, treeBasis[i][j])
             if (treeBasis[i][j] != 0) insert(basis, treeBasis[i][j]);
     } else { ... 两侧分别 merge ... }
 }
 
-static int query(int jobl, int jobr, int m) {
+static int query(int jobl, int jobr, int m) {  // 定义函数 query
     fill(basis, basis + BIT + 1, 0);         // 先清空，别带上次的残留
-    merge(jobl, jobr, 1, m, 1);
-    int ans = 0;
+    merge(jobl, jobr, 1, m, 1);  // 调用 merge(jobl, jobr, 1, m, 1)
+    int ans = 0;  // 定义 ans，初值 = 0
     for (int j = BIT; j &gt;= 0; j--) ans = max(ans, ans ^ basis[j]);
-    return ans;
+    return ans;  // 返回 ans
 }</code></pre>
 <p><strong>为什么合并是对的</strong>：<code>basis</code> 里装的是「已经收下的节点」的基，把新节点每个基元再 <code>insert</code> 一遍，等于把它的张成空间并进来；线性基对「加法/并」封闭，所以最终 <code>basis</code> 就是整个区间所有数字的基，最大异或和用 136 的老贪心即可。</p>
 <p><strong>边界与易错</strong>：</p>
@@ -87,27 +94,35 @@ static int query(int jobl, int jobr, int m) {
 <span id="problem-code03_luckynumber1" aria-hidden="true"></span><h3 id="p3">三、树上路径：幸运数字（Code03 递归版 / 迭代版）</h3>
 <p><strong>关键观察</strong>：路径 <code>x → y</code> 上的数 = <code>root→x</code> 的前缀 ∪ <code>root→y</code> 的前缀 减去 <code>lca</code> 以上那段。可「前缀的线性基」不能直接相减，解法是给基元<strong>打深度标记</strong>：<code>levels[u][i]</code> 记录「<code>u</code> 的前缀基里第 <code>i</code> 位这个基元来自多深」，插入时<strong>深度大的顶替深度小的</strong>。这样对任意阈值 <code>L</code>，<code>u</code> 前缀基里所有 <code>level ≥ L</code> 的基元，张成的正好是「<code>u</code> 前缀上深度 ≥ L 的那些数」的空间——于是 <code>L = deep[lca]</code> 就切出了 <code>lca → u</code> 这一段。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>static bool insertReplace(long long curv, int curl, long long* basis, int* level) {
-    for (int i = BIT; i &gt;= 0; i--) {
-        if ((curv &gt;&gt; i) == 1) {
+<pre><code>// 【语法提示】long long 是 64 位整数（约 ±9×10^18），防溢出；for 按「初值；条件；更新」重复执行；
+//   if / else 根据条件走不同分支；++ 加 1，-- 减 1
+// 定义函数 insertReplace
+static bool insertReplace(long long curv, int curl, long long* basis, int* level) {
+    for (int i = BIT; i &gt;= 0; i--) {  // for 循环：i &gt;= 0 时执行，每轮 i--
+        if ((curv &gt;&gt; i) == 1) {  // 如果 (curv &gt;&gt; i) == 1 成立，进入这个分支
+            // 如果 basis[i] == 0 成立，执行大括号里的语句
             if (basis[i] == 0) { basis[i] = curv; level[i] = curl; return true; }
             if (curl &gt; level[i]) {           // 更深的数顶掉更浅的基元
-                swap(curv, basis[i]);
-                swap(curl, level[i]);
+                swap(curv, basis[i]);  // 交换 curv 和  basis[i]
+                swap(curl, level[i]);  // 交换 curl 和  level[i]
             }
             curv ^= basis[i];                // 顶下来的数继续往下消
         }
     }
-    return false;
+    return false;  // 返回 false
 }</code></pre>
 <p><code>dfs</code> 里先把父亲的 <code>bases[f]</code>、<code>levels[f]</code> 整份复制下来，再把自己插进去；查询时：</p>
-<pre><code>int lca = lca(x, y);
-fill(basis, 0);
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   ++ 加 1，-- 减 1；fill 把一段区间填成同一个值
+int lca = lca(x, y);  // 定义 lca，初值 = lca(x, y)
+fill(basis, 0);  // 调用 fill 统一填值
 for (int i = BIT; i &gt;= 0; i--)                                    // x 侧：直接拷
+    // 如果 levelx[i] &gt;= deep[lca] &amp;&amp; basisx[i] != 0 成立，执行 basis[i] = basisx[i]
     if (levelx[i] &gt;= deep[lca] &amp;&amp; basisx[i] != 0) basis[i] = basisx[i];
 for (int i = BIT; i &gt;= 0; i--)                                    // y 侧：逐个插进来
+    // 如果 levely[i] &gt;= deep[lca] &amp;&amp; basisy[i] != 0 成立，执行大括号里的语句
     if (levely[i] &gt;= deep[lca] &amp;&amp; basisy[i] != 0) { 从高位往下消着插入 basis }
-ans = 贪心(basis);</code></pre>
+ans = 贪心(basis);  // 把 贪心(basis) 的结果赋给 ans</code></pre>
 <p><code>x</code> 侧能直接拷贝，是因为 <code>bases[x]</code> 本身就是一份「每位一个主元」的标准基；<code>y</code> 侧必须<strong>重新插入</strong>，否则两份基在同一个位上会打架。</p>
 <p><strong>边界与易错</strong>：</p>
 <ul><li><strong>递归版会爆 Java 栈</strong>：<code>n = 2×10^4</code> 的链递归 2 万层，Java 默认栈（约 1 MB）必崩，所以课上给了 <code>Code03_LuckyNumber2</code> 的迭代 <code>dfs</code>（<a href="../cpp/class137/Code03_LuckyNumber2.cpp#L100">Code03_LuckyNumber2.cpp:100</a>）。C++ 配 268 MB 栈时递归版能过，两个版本输出必须一致（<code>tests.cpp</code> 互相对拍）。</li><li>迭代 <code>dfs</code> 的写法：栈里存 <code>(u, f, e)</code>，<code>e == -1</code> 表示「首次进入这个点」（此时才算深度、抄父亲基、插自己），否则是「回到这个点继续下一条边」。这套写法来自 118，别自己瞎改。</li><li>阈值判断是 <code>&gt;= deep[lca]</code>，<strong>带等号</strong>——<code>lca</code> 自己的值也要算进路径。</li><li><code>lca</code> 的倍增表：<code>power = log2(n)</code>，<code>LIMIT = 16</code> 够 <code>2^15 = 32768 ≥ 20000</code>；<code>deep[0] = 0</code>，<code>stjump[1][p] = 0</code> 一路指到 0，边界自然收敛。</li><li><code>BIT = 60</code>（点权 ≤ 2^60），<code>1LL &lt;&lt; 60</code> 是合法正数；写成 <code>1L</code> 在 Windows 下直接错。</li><li>复制父亲基是 <code>O(B)</code>，每个点一次 → 预处理 <code>O(nB)</code>，别写成每点重扫整条链。</li></ul>
@@ -119,21 +134,23 @@ ans = 贪心(basis);</code></pre>
 <blockquote><p>答案 = (任意一条基准路径的异或和) ⊕ (所有环的异或和能张成的空间) 里取最大。</p></blockquote>
 <p>基准路径取 DFS 树的 <code>1 → n</code> 路径；环也只要<strong>基本环</strong>：DFS 时遇到已访问的 <code>v</code>，<code>path[u] ^ w(u,v) ^ path[v]</code> 就是一个环的 xor（<code>path</code> 是根到点的前缀异或）。所有基本环的基张成所有环的空间。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>static void dfs(int u, int f, long long p) {
-    path[u] = p;
-    visited[u] = true;
-    for (int e = head[u]; e != 0; e = next[e]) {
-        int v = to[e];
-        if (v != f) {
-            long long xr = p ^ weight[e];
+<pre><code>// 【语法提示】long long 是 64 位整数（约 ±9×10^18），防溢出；for 按「初值；条件；更新」重复执行；
+//   if / else 根据条件走不同分支；cin 读入，cout 输出
+static void dfs(int u, int f, long long p) {  // 定义函数 dfs
+    path[u] = p;  // 把 p 的结果赋给 path[u]
+    visited[u] = true;  // 把 true 的结果赋给 visited[u]
+    for (int e = head[u]; e != 0; e = next[e]) {  // for 循环：e != 0 时执行，每轮 e = next[e]
+        int v = to[e];  // 定义 v，初值 = to[e]
+        if (v != f) {  // 如果 v != f 成立，进入这个分支
+            long long xr = p ^ weight[e];  // 定义 xr，初值 = p ^ weight[e]
             if (visited[v]) insert(xr ^ path[v]);   // 找到一个环
             else dfs(v, u, xr);                     // 继续往下建树
         }
     }
 }
 ...
-dfs(1, 0, 0);
-cout &lt;&lt; query(path[n]) &lt;&lt; &quot;\n&quot;;</code></pre>
+dfs(1, 0, 0);  // 调用 dfs(1, 0, 0)
+cout &lt;&lt; query(path[n]) &lt;&lt; "\n";  // 输出 query(path[n]) &lt;&lt; "\n"</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ul><li><code>xor</code> 在 C++ 里是 <code>^</code> 的替代记号，<strong>不能当变量名</strong>。Java 里叫 <code>xor</code>，移植时必须改名（本仓库改成 <code>xr</code>）。</li><li><code>BIT = 60</code>：边权 ≤ <code>10^18 &lt; 2^60</code>；<code>MAXM = 200002</code>，无向边要存正反两份。</li><li><strong>这条 DFS 用 <code>v != f</code> 跳过父亲，因此「平行边」形成的 2-环会被漏掉</strong>（两条 <code>u-v</code> 边不同权，<code>u→v→u</code> 是一个合法环）。P4151 数据没有重边/自环，所以没事；如果换到允许重边的题，必须改成「按边编号判父亲」。自环（<code>v == u</code>）能正常处理，因为它不等于 <code>f</code>。</li><li>递归版 <code>n = 5×10^4</code> 的链在 Java 必爆栈（同 03），迭代版（<a href="../cpp/class137/Code04_MaximumXorOfPath2.cpp#L113">Code04_MaximumXorOfPath2.cpp:113</a>）用 <code>pstack[]</code> 额外存前缀异或，<code>ufs</code> 栈结构同 118。</li><li>图保证连通，所以 <code>visited</code> 不需要多重连通块处理；<code>dfs(1, 0, 0)</code> 一次到顶。</li><li><code>query(path[n])</code> 是「基准 ⊕ 基里的任意组合取最大」，和 136 的最大异或和贪心完全一样。</li></ul>
 <p><strong>自测</strong>（本次已运行）：<code>3 3</code> / <code>1 2 1</code> / <code>2 3 2</code> / <code>1 3 3</code> → <strong><code>3</code></strong>（递归版、迭代版一致）。<code>path[3] = 1^2 = 3</code>；三角形环 <code>1^2^3 = 0</code>，基空，答案就是 3。<code>tests.cpp</code> 用「(点, 当前异或值) 状态全搜索」对拍 + 两版互拍 + <code>5×10^4</code> 点 <code>10^5</code> 边边界（5272 checks）。</p>

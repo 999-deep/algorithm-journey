@@ -16,64 +16,73 @@
 <p>图中的边有权值（长度/费用/时间），路径长度是路上边权之和。单源最短路：固定一个起点 s，求 s 到所有点的最短距离；全源最短路：求任意两点之间的最短距离。</p><p>负边：边权可以为负。此时“绕一圈再回来”可能让路径越来越短（负环），最短路不存在（为 -∞）。所以有负环时算法要能报告或题目保证没有。</p><p>松弛操作：如果 dist[u] 已知，且存在边 u→v 权 w，那么 dist[v] 可以尝试更新为 dist[u]+w；这就是所有最短路算法的核心动作。</p></section>
 <section id="s2"><h2>二、Dijkstra：非负边最常用</h2>
 <p>适用条件：所有边权非负。如果存在负边，Dijkstra 的贪心前提（已经确定的最短点不会再被更短路径更新）会失效。</p><p>流程：起点 dist[s]=0，其余 INF；每次从优先队列取出当前距离最小的未确定点 u；如果取出的距离和 dist[u] 不一致说明是旧记录，跳过；否则枚举 u 的所有出边做松弛，把更短的新距离压入小根堆。</p><p>为什么正确：边权非负时，当前距离最小的点不可能再通过其他未确定点绕路变得更短，因此它的 dist 已经最终确定。</p><p>复杂度：O((n+m) log n)（堆优化），n,m 到 2×10^5 完全可过。</p>
-<pre><code>#include &lt;bits/stdc++.h&gt;
-using namespace std;
+<pre><code>// 【语法提示】#include 引入头文件；using namespace std 后可直接写 cout / vector；
+//   long long 是 64 位整数（约 ±9×10^18），防溢出；vector 是可变长数组
+#include &lt;bits/stdc++.h&gt;
+using namespace std;  // 使用标准命名空间，后面可省略 std::
 typedef long long ll;
 const ll INF = 4e18;
 
-struct Edge { int to; ll w; };
-int n, m, s;
-vector&lt;Edge&gt; g[100005];
+struct Edge { int to; ll w; };  // 定义 Edge 这个类型
+int n, m, s;  // 定义变量 n、m、s
+vector&lt;Edge&gt; g[100005];  // 定义 vector 变量 g
 ll dist[100005];
 
-int main() {
-    ios::sync_with_stdio(false);
-    cin.tie(nullptr);
-    cin &gt;&gt; n &gt;&gt; m &gt;&gt; s;
-    for (int i = 0; i &lt; m; i++) {
-        int u, v; ll w; cin &gt;&gt; u &gt;&gt; v &gt;&gt; w;
-        g[u].push_back({v, w});
+int main() {  // 定义函数 main
+    ios::sync_with_stdio(false);  // 调用 ios::sync_with_stdio(false)
+    cin.tie(nullptr);  // 调用 cin.tie(nullptr)
+    cin &gt;&gt; n &gt;&gt; m &gt;&gt; s;  // 读入 n &gt;&gt; m &gt;&gt; s
+    for (int i = 0; i &lt; m; i++) {  // for 循环：i &lt; m 时执行，每轮 i++
+        int u, v; ll w; cin &gt;&gt; u &gt;&gt; v &gt;&gt; w;  // 定义变量 u、v; ll w; cin &gt;&gt; u &gt;&gt; v &gt;&gt; w
+        g[u].push_back({v, w});  // 调用 g[u].push_back({v, w})
     }
-    fill(dist, dist + n + 1, INF);
+    fill(dist, dist + n + 1, INF);  // 调用 fill 统一填值
+    // 定义 priority_queue 变量 pq
     priority_queue&lt;pair&lt;ll,int&gt;, vector&lt;pair&lt;ll,int&gt;&gt;, greater&lt;pair&lt;ll,int&gt;&gt;&gt; pq;
-    dist[s] = 0; pq.push({0, s});
-    while (!pq.empty()) {
-        auto [d, u] = pq.top(); pq.pop();
+    dist[s] = 0; pq.push({0, s});  // 把 0; pq.push({0, s}) 的结果赋给 dist[s]
+    while (!pq.empty()) {  // 当 !pq.empty() 成立时循环
+        auto [d, u] = pq.top(); pq.pop();  // 定义变量 [d、u]
         if (d != dist[u]) continue;       // 过期记录
-        for (auto&amp; e : g[u]) {
-            if (dist[e.to] &gt; d + e.w) {
-                dist[e.to] = d + e.w;
-                pq.push({dist[e.to], e.to});
+        for (auto&amp; e : g[u]) {  // for 循环：按括号里的规则重复执行
+            if (dist[e.to] &gt; d + e.w) {  // 如果 dist[e.to] &gt; d + e.w 成立，进入这个分支
+                dist[e.to] = d + e.w;  // 把 d + e.w 的结果赋给 dist[e.to]
+                pq.push({dist[e.to], e.to});  // 调用 pq.push({dist[e.to], e.to})
             }
         }
     }
-    for (int i = 1; i &lt;= n; i++) {
-        if (dist[i] == INF) cout &lt;&lt; -1 &lt;&lt; &#x27; &#x27;;
-        else cout &lt;&lt; dist[i] &lt;&lt; &#x27; &#x27;;
+    for (int i = 1; i &lt;= n; i++) {  // for 循环：i &lt;= n 时执行，每轮 i++
+        if (dist[i] == INF) cout &lt;&lt; -1 &lt;&lt; ' ';  // 如果 dist[i] == INF 成立，执行 cout &lt;&lt; -1 &lt;&lt; ' '
+        else cout &lt;&lt; dist[i] &lt;&lt; ' ';  // 否则走这个分支
     }
-    return 0;
+    return 0;  // 返回 0
 }</code></pre></section>
 <section id="s3"><h2>三、Floyd：三重循环求全源</h2>
 <p>适用：n≤500 左右的小图，边权可以为负（但不能有负环）。用邻接矩阵 dist[i][j] 存 i 到 j 的最短距离，初始 dist[i][i]=0，有边则取最小权。</p><p>核心三重循环：枚举中转点 k，再枚举起点 i 和终点 j，如果 dist[i][k]+dist[k][j] &lt; dist[i][j] 就更新。k 必须在最外层，表示“只允许经过 0..k 这些中转点”。</p><p>复杂度 O(n³)。n=500 时 1.25×10^8 次，C++ 开 O2 能过；n=1000 就太慢。</p>
-<pre><code>for (int k = 1; k &lt;= n; k++)
-    for (int i = 1; i &lt;= n; i++)
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   ++ 加 1，-- 减 1
+for (int k = 1; k &lt;= n; k++)  // for 循环：k &lt;= n 时执行，每轮 k++
+    for (int i = 1; i &lt;= n; i++)  // for 循环：i &lt;= n 时执行，每轮 i++
         if (dist[i][k] &lt; INF)
-            for (int j = 1; j &lt;= n; j++)
+            for (int j = 1; j &lt;= n; j++)  // for 循环：j &lt;= n 时执行，每轮 j++
                 if (dist[k][j] &lt; INF &amp;&amp; dist[i][j] &gt; dist[i][k] + dist[k][j])
+                    // 把 dist[i][k] + dist[k][j] 的结果赋给 dist[i][j]
                     dist[i][j] = dist[i][k] + dist[k][j];</code></pre>
 <div class="note warn">循环顺序不能把 k 写在里面，否则不是 Floyd；距离相加前判断 INF，防止溢出。</div></section>
 <section id="s4"><h2>四、Bellman-Ford 与负环</h2>
 <p>适用：有负边、n 较小（n≤几千，m≤几万）。做法：把所有边存起来，进行 n-1 轮松弛，每轮枚举所有边尝试更新。为什么 n-1 轮？一条不重复点的最短路径最多 n-1 条边。</p><p>判负环：做完 n-1 轮后再枚举一遍所有边，如果还能松弛，说明存在从起点可达的负环。</p><p>SPFA 是 Bellman-Ford 的队列优化版，随机图很快，但最坏 O(nm)，比赛遇到卡 SPFA 的数据会超时；没有特别理由优先用堆优化 Dijkstra，有负边且规模小再考虑 Bellman-Ford。</p>
-<pre><code>struct Edge { int u, v; ll w; };
-vector&lt;Edge&gt; edges;
-fill(dist, dist + n + 1, INF);
-dist[s] = 0;
-for (int i = 1; i &lt; n; i++) {
-    bool changed = false;
-    for (auto&amp; e : edges) {
+<pre><code>// 【语法提示】vector 是可变长数组；for 按「初值；条件；更新」重复执行；
+//   if / else 根据条件走不同分支；++ 加 1，-- 减 1
+struct Edge { int u, v; ll w; };  // 定义 Edge 这个类型
+vector&lt;Edge&gt; edges;  // 定义 vector 变量 edges
+fill(dist, dist + n + 1, INF);  // 调用 fill 统一填值
+dist[s] = 0;  // 把 0 的结果赋给 dist[s]
+for (int i = 1; i &lt; n; i++) {  // for 循环：i &lt; n 时执行，每轮 i++
+    bool changed = false;  // 定义 changed，初值 = false
+    for (auto&amp; e : edges) {  // for 循环：按括号里的规则重复执行
+        // 如果 dist[e.u] &lt; INF &amp;&amp; dist[e.v] &gt; dist[e.u] + e.w 成立，进入这个分支
         if (dist[e.u] &lt; INF &amp;&amp; dist[e.v] &gt; dist[e.u] + e.w) {
-            dist[e.v] = dist[e.u] + e.w;
-            changed = true;
+            dist[e.v] = dist[e.u] + e.w;  // 把 dist[e.u] + e.w 的结果赋给 dist[e.v]
+            changed = true;  // 把 true 的结果赋给 changed
         }
     }
     if (!changed) break; // 提前结束
@@ -81,21 +90,25 @@ for (int i = 1; i &lt; n; i++) {
 // 再做一轮，如果还能松弛则存在负环</code></pre></section>
 <section id="s5"><h2>五、Johnson：全源最短路 + 负边</h2>
 <p>问题：n 到 500、m 到较大，且有负边，不能用 Floyd（太慢）也不能直接跑 n 次 Dijkstra（负边不行）。</p><p>Johnson 思路：加一个虚拟源点 0，向所有点连一条权为 0 的边；用 Bellman-Ford/SPFA 求出从 0 到每个点的最短距离 h[v]（因为 0→v 权 0，h 不会无穷大；若有负环则报错）。</p><p>重加权：把每条边 (u,v,w) 改成 w&#x27; = w + h[u] - h[v]。由 h[v] ≤ h[u]+w 可知 w&#x27; ≥ 0，于是可以用 Dijkstra！并且新图与原图的最短路径一一对应：原图中 s→v 的最短距离 = 新图中 s→v 的最短距离 - h[s] + h[v]。</p><p>复杂度：Bellman-Ford 一次 O(nm) + n 次 Dijkstra O(n(m log n))，比 Floyd 的 O(n³) 在稀疏图上快很多。</p>
-<pre><code>// 核心：SPFA 求势能 h，再重加权跑 n 次 Dijkstra
+<pre><code>// 【语法提示】vector 是可变长数组；for 按「初值；条件；更新」重复执行；
+//   if / else 根据条件走不同分支；++ 加 1，-- 减 1
+// 核心：SPFA 求势能 h，再重加权跑 n 次 Dijkstra
 vector&lt;ll&gt; h(n + 1, 0); // 相当于虚拟源 0 向所有点连 0 边，初值都为 0
-queue&lt;int&gt; q; vector&lt;bool&gt; inq(n + 1, true);
+queue&lt;int&gt; q; vector&lt;bool&gt; inq(n + 1, true);  // 定义 queue 变量 inq
 for (int i = 1; i &lt;= n; i++) q.push(i);
-while (!q.empty()) {
+while (!q.empty()) {  // 当 !q.empty() 成立时循环
+    // 定义 u，初值 = q.front(); q.pop(); inq[u] = false
     int u = q.front(); q.pop(); inq[u] = false;
-    for (auto&amp; e : g[u]) {
-        if (h[e.to] &gt; h[u] + e.w) {
-            h[e.to] = h[u] + e.w;
+    for (auto&amp; e : g[u]) {  // for 循环：按括号里的规则重复执行
+        if (h[e.to] &gt; h[u] + e.w) {  // 如果 h[e.to] &gt; h[u] + e.w 成立，进入这个分支
+            h[e.to] = h[u] + e.w;  // 把 h[u] + e.w 的结果赋给 h[e.to]
+            // 如果 !inq[e.to] 成立，执行大括号里的语句
             if (!inq[e.to]) { q.push(e.to); inq[e.to] = true; }
         }
     }
 }
-// 重加权后的 Dijkstra：边权 w&#x27; = w + h[u] - h[v] &gt;= 0
-// 从 s 跑完 Dijkstra 得 d&#x27;[v]，原图距离 = d&#x27;[v] - h[s] + h[v]</code></pre>
+// 重加权后的 Dijkstra：边权 w' = w + h[u] - h[v] &gt;= 0
+// 从 s 跑完 Dijkstra 得 d'[v]，原图距离 = d'[v] - h[s] + h[v]</code></pre>
 <div class="note">若 SPFA 过程中某个点入队次数超过 n，说明存在负环，全源最短路无定义（按题目要求输出）。</div></section>
 <section id="s6"><h2>六、算法选择表</h2>
 <div class="tbl"><table><thead><tr><th>场景</th><th>算法</th><th>复杂度</th></tr></thead><tbody><tr><td>单源、边权非负</td><td>堆优化 Dijkstra</td><td>O((n+m) log n)</td></tr><tr><td>多源、小图 n≤500</td><td>Floyd</td><td>O(n³)</td></tr><tr><td>单源、有负边、无负环</td><td>Bellman-Ford/SPFA</td><td>O(nm) / 平均快</td></tr><tr><td>全源、有负边、稀疏</td><td>Johnson</td><td>O(nm + n m log n)</td></tr><tr><td>只问两点是否连通/步数</td><td>BFS</td><td>O(n+m)</td></tr></tbody></table></div></section>

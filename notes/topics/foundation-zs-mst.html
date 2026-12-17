@@ -16,53 +16,64 @@
 <p>生成树：保留 n-1 条边，使图仍然连通且无环。最小生成树（MST）：所有生成树里边权和最小的那棵。</p><p>常见题面：修路连接所有村庄费用最少、铺水管、网络布线。看到“把所有点连通、总代价最小、图无向带权”就想到 MST。</p><p>前提：图必须连通，否则不存在生成树；不连通时只能求最小生成森林。</p></section>
 <section id="s2"><h2>二、Kruskal：按边从小到大试</h2>
 <p>把所有边按权值从小到大排序，依次尝试每条边：如果它的两个端点在当前已经选的边里已经连通（会成环），就跳过；否则选它并合并两个集合。选够 n-1 条边就结束。</p><p>为什么成立（Kruskal 正确性直觉）：当前最小的、连接两个不同连通块的边，一定可以被某棵 MST 选中；否则把它和 MST 中那条跨越两个块的边替换，权值不会更大。</p><p>并查集维护“两个点在不在同一棵树”：find 找根，路径压缩；合并时把一棵树根接到另一棵。近 O(α(n))。</p>
-<pre><code>struct DSU {
-    vector&lt;int&gt; p;
+<pre><code>// 【语法提示】long long 是 64 位整数（约 ±9×10^18），防溢出；vector 是可变长数组；
+//   for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支
+struct DSU {  // 定义 DSU 这个类型
+    vector&lt;int&gt; p;  // 定义 vector 变量 p
     DSU(int n = 0) { p.resize(n + 1); iota(p.begin(), p.end(), 0); }
     int find(int x) { return p[x] == x ? x : p[x] = find(p[x]); }
-    bool unite(int a, int b) {
-        a = find(a); b = find(b);
-        if (a == b) return false;
-        p[a] = b;
-        return true;
+    bool unite(int a, int b) {  // 定义函数 unite
+        a = find(a); b = find(b);  // 把 find(a); b = find(b) 的结果赋给 a
+        if (a == b) return false;  // 如果 a == b 成立，返回 false
+        p[a] = b;  // 把 b 的结果赋给 p[a]
+        return true;  // 返回 true
     }
 };
 
-struct Edge { int u, v, w; };
-vector&lt;Edge&gt; edges;
-sort(edges.begin(), edges.end(), [](const Edge&amp; a, const Edge&amp; b) {
-    return a.w &lt; b.w;
+struct Edge { int u, v, w; };  // 定义 Edge 这个类型
+vector&lt;Edge&gt; edges;  // 定义 vector 变量 edges
+sort(edges.begin(), edges.end(), [](const Edge&amp; a, const Edge&amp; b) {  // 调用 sort 排序
+    return a.w &lt; b.w;  // 返回 a.w &lt; b.w
 });
 DSU dsu(n);
-long long sum = 0; int used = 0;
-for (auto&amp; e : edges) {
-    if (dsu.unite(e.u, e.v)) {
-        sum += e.w;
-        if (++used == n - 1) break;
+long long sum = 0; int used = 0;  // 定义 sum，初值 = 0; int used = 0
+for (auto&amp; e : edges) {  // for 循环：按括号里的规则重复执行
+    if (dsu.unite(e.u, e.v)) {  // 如果 dsu.unite(e.u, e.v) 成立，进入这个分支
+        sum += e.w;  // sum 加上 e.w
+        if (++used == n - 1) break;  // 如果 ++used == n - 1 成立，跳出循环
     }
 }
+// 如果 used &lt; n - 1 成立，执行 cout &lt;&lt; -1; else cout &lt;&lt; sum
 if (used &lt; n - 1) cout &lt;&lt; -1; else cout &lt;&lt; sum;</code></pre></section>
 <section id="s3"><h2>三、手推 Kruskal 样例</h2>
 <p>点 1..4，边：(1,2,1), (2,3,2), (1,3,4), (3,4,3), (2,4,5)。</p><p>排序后：1-2(1) 选，加入；2-3(2) 选，加入；3-4(3) 选，加入，已选 3 条边结束，总权 6。</p><p>跳过检查：1-3(4) 如果试过会成环；2-4(5) 也成环。MST 为 1-2-3-4，总权 6。</p><p>注意：MST 可能不唯一，但总边权和唯一或相同（当有相同权边时总和仍最小）。如果题目问方案数，需要额外处理等权边。</p></section>
 <section id="s4"><h2>四、Prim：从点扩张</h2>
 <p>Prim 维护已选点集 S，每次找一条一端在 S、一端不在 S 的最小边，把新点加入。朴素实现 O(n²)，适合稠密图；小根堆优化 O(m log n)，适合稀疏图。蓝桥大多用 Kruskal 就够；稠密图或边数特别多才优先 Prim。</p>
-<pre><code>// Prim 朴素版 O(n^2)，dist[i] 表示 i 到已选集合的最短边
+<pre><code>// 【语法提示】long long 是 64 位整数（约 ±9×10^18），防溢出；for 按「初值；条件；更新」重复执行；
+//   if / else 根据条件走不同分支；整数 / 整数是整除，小数部分丢掉
+// Prim 朴素版 O(n^2)，dist[i] 表示 i 到已选集合的最短边
+// 定义变量 dist[N]; bool used[N]; memset(dist、0x3f、sizeof(dist))
 int dist[N]; bool used[N]; memset(dist, 0x3f, sizeof(dist));
-dist[1] = 0; long long ans = 0;
-for (int i = 1; i &lt;= n; i++) {
-    int u = 0;
-    for (int j = 1; j &lt;= n; j++)
+dist[1] = 0; long long ans = 0;  // 把 0; long long ans = 0 的结果赋给 dist[1]
+for (int i = 1; i &lt;= n; i++) {  // for 循环：i &lt;= n 时执行，每轮 i++
+    int u = 0;  // 定义 u，初值 = 0
+    for (int j = 1; j &lt;= n; j++)  // for 循环：j &lt;= n 时执行，每轮 j++
+        // 如果 !used[j] &amp;&amp; (!u || dist[j] &lt; dist[u] 成立，执行 ) u = j
         if (!used[j] &amp;&amp; (!u || dist[j] &lt; dist[u])) u = j;
+    // 如果 dist[u] == 0x3f3f3f3f 成立，执行大括号里的语句
     if (dist[u] == 0x3f3f3f3f) { /* 不连通 */ break; }
-    used[u] = true; ans += dist[u];
-    for (int v = 1; v &lt;= n; v++)
+    used[u] = true; ans += dist[u];  // 把 true; ans += dist[u] 的结果赋给 used[u]
+    for (int v = 1; v &lt;= n; v++)  // for 循环：v &lt;= n 时执行，每轮 v++
+        // 如果 !used[v] 成立，执行 dist[v] = min(dist[v], g[u][v])
         if (!used[v]) dist[v] = min(dist[v], g[u][v]);
 }</code></pre></section>
 <section id="s5"><h2>五、严格次小生成树</h2>
 <p>定义：边权和严格大于 MST 的最小生成树（不能等于 MST，所以有相同权值的替换不算）。</p><p>做法：先求一棵 MST 并标记树边。枚举每条非树边 (u,v,w)，把它加入树会形成一个环，环上路径 u→v 的边中必须删掉一条来恢复树。为了让总权最小，应删掉路径上权值小于 w 的最大边；但如果最大边恰好等于 w，替换后总权不变，不符合“严格次小”，这时要删第二大的边（且它 &lt; w）。</p><p>所以需要在树上查询 u-v 路径的最大边权和严格次大边权。用倍增 LCA 预处理：`mx1[k][u]` 表示从 u 向上跳 2^k 步路径上的最大值，`mx2[k][u]` 表示严格次大值；合并两段时，最大值取大者，次大值从两段的最大/次大里取严格小于全局最大值的最大者。</p><p>枚举所有非树边，ans = min(ans, mst + w - 可删边权)，其中可删边权按上一步选（&lt;w 的最大值，若有；若等于 w 则用 &lt;w 的次大值）。无解时题目可能输出 -1 或保证存在。</p>
-<pre><code>// mx1/mx2 合并（x 为一侧信息，y 为另一侧）
-void mergeVal(int a1, int a2, int b1, int b2, int &amp;r1, int &amp;r2) {
-    r1 = max(a1, b1);
+<pre><code>// 【语法提示】a ? b : c：条件真取 b，假取 c；min / max 取较小 / 较大的值
+// mx1/mx2 合并（x 为一侧信息，y 为另一侧）
+void mergeVal(int a1, int a2, int b1, int b2, int &amp;r1, int &amp;r2) {  // 定义函数 mergeVal
+    r1 = max(a1, b1);  // 把 max(a1, b1) 的结果赋给 r1
+    // 把 max(a1 == r1 ? a2 : a1, b1 == r1 ? b2 : b1) 的结果赋给 r2
     r2 = max(a1 == r1 ? a2 : a1, b1 == r1 ? b2 : b1);
 }
 // 初始化：mx1[0][u] = 边权, mx2[0][u] = -INF；根节点为 0

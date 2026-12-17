@@ -17,77 +17,91 @@
 <div class="tbl"><table><thead><tr><th>进制</th><th>合法数字</th><th>例子</th><th>十进制值</th></tr></thead><tbody><tr><td>2</td><td>0,1</td><td>1011</td><td>11</td></tr><tr><td>8</td><td>0–7</td><td>17</td><td>1×8+7=15</td></tr><tr><td>9</td><td>0–8</td><td>2022</td><td>2×9³+0×9²+2×9+2=1475</td></tr><tr><td>16</td><td>0–9,A–F</td><td>2F</td><td>2×16+15=47</td></tr></tbody></table></div></section>
 <section id="s2"><h2>二、k 进制转十进制：按权展开</h2>
 <p>给定 k 进制数，从最高位开始扫，每次把当前答案乘 k，再加上当前位的数字。这等价于按权展开，但不需要提前算 k 的幂，也不容易把位数搞错。</p><p>如果输入是字符串，需要先把字符转成数字：&#x27;0&#x27;–&#x27;9&#x27; 直接减 &#x27;0&#x27;，&#x27;A&#x27;–&#x27;F&#x27; 减 &#x27;A&#x27; 再加 10。如果是小写也同理。</p>
-<pre><code>int digitValue(char c) {
-    if (c &gt;= &#x27;0&#x27; &amp;&amp; c &lt;= &#x27;9&#x27;) return c - &#x27;0&#x27;;
-    if (c &gt;= &#x27;A&#x27; &amp;&amp; c &lt;= &#x27;F&#x27;) return c - &#x27;A&#x27; + 10;
-    return c - &#x27;a&#x27; + 10;
+<pre><code>// 【语法提示】long long 是 64 位整数（约 ±9×10^18），防溢出；string 是字符串类型；
+//   for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支
+int digitValue(char c) {  // 定义函数 digitValue
+    if (c &gt;= '0' &amp;&amp; c &lt;= '9') return c - '0';  // 如果 c &gt;= '0' &amp;&amp; c &lt;= '9' 成立，返回 c - '0'
+    // 如果 c &gt;= 'A' &amp;&amp; c &lt;= 'F' 成立，返回 c - 'A' + 10
+    if (c &gt;= 'A' &amp;&amp; c &lt;= 'F') return c - 'A' + 10;
+    return c - 'a' + 10;  // 返回 c - 'a' + 10
 }
 
-long long toDecimal(const string &amp;s, int k) {
-    long long ans = 0;
-    for (char c : s) {
-        ans = ans * k + digitValue(c);
+long long toDecimal(const string &amp;s, int k) {  // 定义函数 toDecimal
+    long long ans = 0;  // 定义 ans，初值 = 0
+    for (char c : s) {  // for 循环：按括号里的规则重复执行
+        ans = ans * k + digitValue(c);  // 把 ans * k + digitValue(c) 的结果赋给 ans
     }
-    return ans;
+    return ans;  // 返回 ans
 }
 
-// 例：toDecimal(&quot;2022&quot;, 9) = 2*9^3 + 0 + 2*9 + 2 = 1475</code></pre>
+// 例：toDecimal("2022", 9) = 2*9^3 + 0 + 2*9 + 2 = 1475</code></pre>
 <div class="note warn">如果 k 很大或位数很多，long long 也会溢出；比赛里先看数据范围，必要时用高精度或取模。</div></section>
 <section id="s3"><h2>三、十进制转 k 进制：短除取余</h2>
 <p>十进制整数 n 转成 k 进制：不断做 n % k 得到当前最低位，再 n /= k，直到 n 为 0，最后把余数倒序排列。</p><p>必须特判 n=0，直接返回 &quot;0&quot;；否则循环一次都不会进，输出空串。</p>
-<pre><code>string fromDecimal(long long n, int k) {
-    if (n == 0) return &quot;0&quot;;
-    string s;
-    while (n &gt; 0) {
-        int r = int(n % k);
-        s.push_back(r &lt; 10 ? char(&#x27;0&#x27; + r) : char(&#x27;A&#x27; + r - 10));
-        n /= k;
+<pre><code>// 【语法提示】long long 是 64 位整数（约 ±9×10^18），防溢出；string 是字符串类型；
+//   while 在条件成立时反复执行；if / else 根据条件走不同分支
+string fromDecimal(long long n, int k) {  // 定义函数 fromDecimal
+    if (n == 0) return "0";  // 如果 n == 0 成立，返回 "0"
+    string s;  // 定义变量 s
+    while (n &gt; 0) {  // 当 n &gt; 0 成立时循环
+        int r = int(n % k);  // 定义 r，初值 = int(n % k)
+        // 调用 s.push_back(r &lt; 10 ? char('0' + r) : char('A' + r - 10))
+        s.push_back(r &lt; 10 ? char('0' + r) : char('A' + r - 10));
+        n /= k;  // n 除以 k
     }
-    reverse(s.begin(), s.end());
-    return s;
+    reverse(s.begin(), s.end());  // 调用 reverse 反转区间
+    return s;  // 返回 s
 }
 
-// 例：fromDecimal(1475, 9) 返回 &quot;2022\&quot;</code></pre></section>
+// 例：fromDecimal(1475, 9) 返回 "2022\"</code></pre></section>
 <section id="s4"><h2>四、任意进制之间互转</h2>
 <p>如果是 k1 进制转 k2 进制，通用路线是：先用按权展开转成十进制（或用 long long 存），再用短除法转成 k2 进制。如果数据很大超过 64 位，就需要高精度除，但省赛常考的数值范围通常用 long long 足够。</p><p>常见坑是以为可以“每 3 位二进制换 1 位八进制”就直接处理任意长度；那条捷径只适用于 2/8/16 之间的 2 的幂转换，且要记得从低位开始分组、高位不足补零。</p>
-<pre><code>string convert(const string &amp;s, int k1, int k2) {
-    long long val = toDecimal(s, k1);
-    return fromDecimal(val, k2);
+<pre><code>// 【语法提示】long long 是 64 位整数（约 ±9×10^18），防溢出；string 是字符串类型；
+//   return 结束函数并返回结果
+string convert(const string &amp;s, int k1, int k2) {  // 定义函数 convert
+    long long val = toDecimal(s, k1);  // 定义 val，初值 = toDecimal(s, k1)
+    return fromDecimal(val, k2);  // 返回 fromDecimal(val, k2)
 }</code></pre></section>
 <section id="s5"><h2>五、按位枚举：穿越时空之门这类题</h2>
 <p>有一类题不要求你把整个数转成字符串，而是枚举 n 的每一位或每个进制表示下的数字和。例如题面问：在多少种进制下，n 的各位数字之和等于某个值，或者 n 在不同进制下都是回文。</p><p>做法：对每个可能的进制 k（通常从 2 枚举到 n 或 n+1），用 n 不断 %k 取出每一位，累加或记录到数组里，再判断条件。由于 n 每次至少除以 2，一个数的位数是 O(log n)，整体枚举到 n 是 O(n log n)，在 n≤10^5 或 10^6 时可接受。</p>
-<pre><code>int digitSumInBase(int n, int k) {
-    int sum = 0;
-    while (n &gt; 0) {
-        sum += n % k;
-        n /= k;
+<pre><code>// 【语法提示】while 在条件成立时反复执行；% 是取余；整数 / 整数是整除，小数部分丢掉；
+//   return 结束函数并返回结果
+int digitSumInBase(int n, int k) {  // 定义函数 digitSumInBase
+    int sum = 0;  // 定义 sum，初值 = 0
+    while (n &gt; 0) {  // 当 n &gt; 0 成立时循环
+        sum += n % k;  // sum 加上 n % k
+        n /= k;  // n 除以 k
     }
-    return sum;
+    return sum;  // 返回 sum
 }
 
 // 注意：n=0 时任何进制下数字和都是 0，要单独处理</code></pre>
 <div class="note warn">枚举进制时下界通常是 2（1 进制没有意义）；如果题面允许 n 本身作为一位，进制上界可能要取到 n+1，按题面走。</div></section>
 <section id="s6"><h2>六、X 进制减法：不是普通十进制借位</h2>
 <p>2022 省赛 B 组的 X 进制减法里，每一位有自己的进制上限，每一位的权值是前面所有位进制的乘积。题目通常给两个数在 X 进制下的表示，要求它们相减后的最小正数（或按规则取合法进制）。</p><p>关键思路分两步：第一步，确定每一位允许的最小进制。若该位两个数字分别为 a、b，则进制至少是 max(a,b)+1，且不能小于 2。第二步，从低位到高位做减法，某一位不够减时向高位借 1，借来的 1 在当前位等于“当前位的进制”。最后把结果按权展开对 MOD 取模即可。</p><p>不要直接把它当成十进制减法再转字符串；每一位的借位值都不同，这是这类题的核心。</p>
-<pre><code>// 只有每一位的“进制”不同：base[i] 是第 i 位的进制
+<pre><code>// 【语法提示】long long 是 64 位整数（约 ±9×10^18），防溢出；for 按「初值；条件；更新」重复执行；
+//   if / else 根据条件走不同分支；% 是取余
+// 只有每一位的“进制”不同：base[i] 是第 i 位的进制
 // 从低位 i=0 开始做减法，不够减就向 i+1 借 1
 // 第 i 位借来的 1 相当于 base[i]
-long long ans = 0, pw = 1;
-for (int i = 0; i &lt; n; ++i) {
-    int cur = a[i] - b[i] - borrow;
-    if (cur &lt; 0) { cur += base[i]; borrow = 1; }
-    else borrow = 0;
-    ans = (ans + pw * cur) % MOD;
-    pw = pw * base[i] % MOD;
+long long ans = 0, pw = 1;  // 定义 ans，初值 = 0, pw = 1
+for (int i = 0; i &lt; n; ++i) {  // for 循环：i &lt; n 时执行，每轮 ++i
+    int cur = a[i] - b[i] - borrow;  // 定义 cur，初值 = a[i] - b[i] - borrow
+    if (cur &lt; 0) { cur += base[i]; borrow = 1; }  // 如果 cur &lt; 0 成立，执行大括号里的语句
+    else borrow = 0;  // 否则走这个分支
+    ans = (ans + pw * cur) % MOD;  // 把 (ans + pw * cur) % MOD 的结果赋给 ans
+    pw = pw * base[i] % MOD;  // 把 pw * base[i] % MOD 的结果赋给 pw
 }</code></pre>
 <div class="note">具体数组下标方向按题面来：题面通常从最高位给到最低位，代码里要倒着处理。</div></section>
 <section id="s7"><h2>七、取模与溢出</h2>
 <p>进制转换经常和 MOD 取模一起考。按权展开时可以在每一步都取模：ans = (ans * k + digit) % MOD；短除法转字符串不能在中途取模，因为取余需要原数；如果原数超过 long long，就要用高精度或边转换边处理。</p><p>遇到“不同进制下数字和”这类题，答案本身通常不大，但中间枚举的 k 或 n 可能较大，先用复杂度估算再写。</p>
-<pre><code>const long long MOD = 1e9 + 7;
-long long toMod(const string &amp;s, int k) {
-    long long ans = 0;
+<pre><code>// 【语法提示】long long 是 64 位整数（约 ±9×10^18），防溢出；string 是字符串类型；
+//   for 按「初值；条件；更新」重复执行；% 是取余
+const long long MOD = 1e9 + 7;  // 定义 MOD，初值 = 1e9 + 7
+long long toMod(const string &amp;s, int k) {  // 定义函数 toMod
+    long long ans = 0;  // 定义 ans，初值 = 0
     for (char c : s) ans = (ans * k + digitValue(c)) % MOD;
-    return ans;
+    return ans;  // 返回 ans
 }</code></pre></section>
 <section id="s8"><h2>八、考场检查清单</h2>
 <ol><li>输入是字符串还是整数？有没有空格、换行、前导零？</li><li>进制 k 是否可能为 1？通常从 2 开始枚举。</li><li>超过 9 的位有没有用 A–F？大小写是否都处理？</li><li>n=0 的特例有没有返回 &quot;0&quot;？</li><li>按权展开会不会溢出？需要取模还是高精度？</li><li>短除后的余数有没有倒序？</li><li>X 进制减法有没有按位确定合法进制，而不是统一按 10 借位？</li></ol></section>

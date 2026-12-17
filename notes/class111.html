@@ -66,14 +66,17 @@ update(l, r, h, 1, n, 1);               // 整段刷成 h</code></pre>
 <p><strong>关键观察</strong>：插花 = 「从 <code>from</code> 起，把前 <code>min(空位数, flowers)</code> 个空瓶置 1」；清空 = 「区间置 0 并数 1 的个数」。真正的新东西是<strong>定位</strong>：第 k 个空瓶在哪，不能靠遍历，只能二分。</p>
 <p><strong>状态与不变量</strong>：<code>sum[i]</code> = 区间里有花的瓶子数，<code>change/updateFlag</code> = 整段置 0/1 的懒标记。<code>zeros(from) = (n - from + 1) - query(from, n)</code> 就是从 <code>from</code> 到末尾的空位数。</p>
 <p><strong>关键一步</strong>：<code>findZero(s, k)</code> 二分「最小的 <code>mid</code>，使得 <code>[s, mid]</code> 里的 0 的个数 ≥ k」。</p>
-<pre><code>static int findZero(int s, int k) {
-    int l = s, r = n, mid, ans = 0;
-    while (l &lt;= r) {
-        mid = (l + r) &gt;&gt; 1;
+<pre><code>// 【语法提示】while 在条件成立时反复执行；if / else 根据条件走不同分支；
+//   return 结束函数并返回结果
+static int findZero(int s, int k) {  // 定义函数 findZero
+    int l = s, r = n, mid, ans = 0;  // 定义 l，初值 = s, r = n, mid, ans = 0
+    while (l &lt;= r) {  // 当 l &lt;= r 成立时循环
+        mid = (l + r) &gt;&gt; 1;  // 把 (l + r) &gt;&gt; 1 的结果赋给 mid
+        // 如果 mid - s + 1 - query(s, mid, 1, n, 1) &gt;= k 成立，执行大括号里的语句
         if (mid - s + 1 - query(s, mid, 1, n, 1) &gt;= k) { ans = mid; r = mid - 1; }
-        else { l = mid + 1; }
+        else { l = mid + 1; }  // 否则（上面条件不成立时）
     }
-    return ans;
+    return ans;  // 返回 ans
 }</code></pre>
 <p>谓词单调：<code>mid</code> 越大，<code>[s,mid]</code> 里 0 的个数只增不减。所以二分找的是"第一次凑够 k 个 0 的位置"，它就是第 k 个空瓶。插入区间是 <code>[findZero(from,1), findZero(from,min(zeros,flowers))]</code>，用 <code>min</code> 卡住"花太多"的情况。</p>
 <p><strong>边界与易错</strong>：</p>
@@ -90,13 +93,17 @@ update(l, r, h, 1, n, 1);               // 整段刷成 h</code></pre>
 <span id="problem-code03_squareroot" aria-hidden="true"></span><h3 id="p4">四、Code03 范围开平方：没有懒标记，靠剪枝（洛谷 P4145）</h3>
 <p><strong>关键观察</strong>：开方<strong>没有懒标记</strong>——<code>sqrt(a+b) ≠ sqrt(a)+sqrt(b)</code>，你没法"整段开方"再记一笔。只能老老实实下到叶子改，但可以剪枝：<strong>区间最大值 ≤ 1 就不用进去</strong>，因为 1 开方还是 1。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>static void sqrt(int jobl, int jobr, int l, int r, int i) {
+<pre><code>// 【语法提示】long long 是 64 位整数（约 ±9×10^18），防溢出；if / else 根据条件走不同分支
+static void sqrt(int jobl, int jobr, int l, int r, int i) {  // 定义函数 sqrt
+    // 如果 l == r 成立，执行大括号里的语句
     if (l == r) { long long t = (long long)std::sqrt((double)max[i]); sum[i] = max[i] = t; }
-    else {
-        int mid = (l + r) &gt;&gt; 1;
+    else {  // 否则（上面条件不成立时）
+        int mid = (l + r) &gt;&gt; 1;  // 定义 mid，初值 = (l + r) &gt;&gt; 1
+        // 如果 jobl &lt;= mid &amp;&amp; max[i &lt;&lt; 1] &gt; 1 成立，执行 sqrt(jobl, jobr, l, mid, i &lt;&lt; 1)
         if (jobl &lt;= mid &amp;&amp; max[i &lt;&lt; 1] &gt; 1)          sqrt(jobl, jobr, l, mid, i &lt;&lt; 1);
+        // 如果 jobr &gt; mid &amp;&amp; max[i &lt;&lt; 1 | 1] &gt; 1 成立，执行 sqrt(jobl, jobr, mid + 1, r, i &lt;&lt; 1 | 1)
         if (jobr &gt; mid &amp;&amp; max[i &lt;&lt; 1 | 1] &gt; 1)       sqrt(jobl, jobr, mid + 1, r, i &lt;&lt; 1 | 1);
-        up(i);
+        up(i);  // 调用 up(i)
     }
 }</code></pre>
 <p>注意它连 <code>query</code> 的"整段命中就直接返回"都没有——因为 <code>sqrt</code> 不是可合并的操作，命中整段也得继续往下。它省下的开销全靠 <code>max &gt; 1</code> 这道闸门。</p>
@@ -116,10 +123,12 @@ update(l, r, h, 1, n, 1);               // 整段刷成 h</code></pre>
 <span id="problem-code04_querymodupdate" aria-hidden="true"></span><h3 id="p5">五、Code04 区间取模：剪枝 + 均摊分析（CF 438D）</h3>
 <p><strong>关键观察</strong>：取模同样没有懒标记，但有一个更强的剪枝：<strong>区间最大值 <code>&lt; x</code> 时，整段取模什么都不变</strong>，直接 <code>return</code>。而一次"有效"的取模（<code>a ≥ x</code>）一定让 <code>a</code> 至少减半——所以每个数一生只会被有效取模 O(log V) 次。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>static void mod(int jobl, int jobr, int jobv, int l, int r, int i) {
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；% 是取余；整数 / 整数是整除，小数部分丢掉；
+//   return 结束函数并返回结果
+static void mod(int jobl, int jobr, int jobv, int l, int r, int i) {  // 定义函数 mod
     if (jobv &gt; max[i]) return;                       // 整段都不变，剪掉
     if (l == r) { sum[i] %= jobv; max[i] %= jobv; }  // 叶子才算
-    else { /* mid; 两个 if 递归; up(i) */ }
+    else { /* mid; 两个 if 递归; up(i) */ }  // 否则（上面条件不成立时）
 }</code></pre>
 <p>减半的证明分两段：若 <code>x &gt; a/2</code>，则 <code>a mod x = a - x &lt; a/2</code>；若 <code>x ≤ a/2</code>，则 <code>a mod x &lt; x ≤ a/2</code>。合起来每次有效取模至少减半，<code>a ≤ 10⁹</code> 时最多 30 次。</p>
 <p><strong>边界与易错</strong>：</p>
@@ -140,14 +149,16 @@ update(l, r, h, 1, n, 1);               // 整段刷成 h</code></pre>
 <table><thead><tr><th>数组</th><th>含义</th></tr></thead><tbody><tr><td><code>poster[i]</code></td><td><code>!= 0</code>：整段统一是这张海报；<code>== 0</code>：没有海报，或者段内海报不统一</td></tr><tr><td><code>visited[id]</code></td><td>只在最后一次查询、到叶子统计时用</td></tr></tbody></table>
 <p>不变量：<code>poster[i] != 0</code> 时子树里的值一律以它为真（子节点可能还是旧值，<code>down</code> 会补）。</p>
 <p><strong>关键一步</strong>：<code>update</code> 命中整段就 <code>poster[i] = jobv</code>，<strong>不往子节点写、也不 <code>up</code> 父</strong>——因为父的"统一"信息已经足够代表整段，子节点在下次 <code>down</code> 时自然被覆盖。</p>
-<pre><code>static int collect(int m) {
-    sort(num + 1, num + m + 1);
-    int size = 1;
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   ++ 加 1，-- 减 1；return 结束函数并返回结果
+static int collect(int m) {  // 定义函数 collect
+    sort(num + 1, num + m + 1);  // 调用 sort 排序
+    int size = 1;  // 定义 size，初值 = 1
     for (int i = 2; i &lt;= m; i++) if (num[size] != num[i]) num[++size] = num[i];
-    int cnt = size;
+    int cnt = size;  // 定义 cnt，初值 = size
     for (int i = 2; i &lt;= size; i++) if (num[i - 1] + 1 &lt; num[i]) num[++cnt] = num[i - 1] + 1;
-    sort(num + 1, num + cnt + 1);
-    return cnt;
+    sort(num + 1, num + cnt + 1);  // 调用 sort 排序
+    return cnt;  // 返回 cnt
 }</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ol><li>补点条件是 <code>num[i-1] + 1 &lt; num[i]</code>（空隙里至少有一个整数点），写成 <code>&lt;=</code> 会给相邻端点凭空塞点。</li><li>补完要<strong>再排一次序</strong>（新加的点可能落在别处），然后 <code>size</code> 换成 <code>cnt</code>。</li><li>墙长 <code>n</code> 也要塞进坐标集合（<code>num[++size] = n</code>），因为最后查询的上界是 <code>rank(n)</code>；不塞的话最后一张海报右侧若没到 <code>n</code>，<code>n</code> 不在集合里，<code>rank</code> 返回 0。</li><li><code>poster</code> 开 <code>MAXM &lt;&lt; 4</code>：补点后 <code>size ≤ 4m</code>，<code>&lt;&lt; 2</code> 会越界。</li><li>查询必须下到叶子才统计（<code>l == r</code> 分支），因为只有叶子上的 <code>poster</code> 是单点的最终颜色。</li><li><code>down</code> 只在 <code>poster[i] != 0</code> 时下发，发完清 0；<code>0</code> 同时表示"空"和"未统一"，靠 <code>down</code> 的及时下发保证不会误读。</li></ol>
@@ -156,8 +167,9 @@ update(l, r, h, 1, n, 1);               // 整段刷成 h</code></pre>
 <span id="problem-code05_posters2" aria-hidden="true"></span><h3 id="p7">七、Code05b 贴海报加强版：多组数据（POJ 2528）</h3>
 <p><strong>关键观察</strong>：算法与 Code05a <strong>完全一样</strong>，只差三处：墙无限宽（坐标集合里没有 <code>n</code>）、多组数据、<code>MAXN = 10001</code>。它存在的意义是提醒你——同一套离散化 + 覆盖，数据规模一变就要重新算数组上限。</p>
 <p><strong>关键一步</strong>：每组数据贴着走，最后 <code>query(1, m, 1, m, 1)</code>（直接查满离散化区间，不查 <code>rank(n)</code>），然后<strong>清 <code>visited</code></strong>：</p>
-<pre><code>cout &lt;&lt; query(1, m, 1, m, 1) &lt;&lt; '\n';
-fill(visited + 1, visited + n + 1, false);</code></pre>
+<pre><code>// 【语法提示】cin 读入，cout 输出；fill 把一段区间填成同一个值
+cout &lt;&lt; query(1, m, 1, m, 1) &lt;&lt; '\n';  // 输出 query(1, m, 1, m, 1) &lt;&lt; '\n'
+fill(visited + 1, visited + n + 1, false);  // 调用 fill 统一填值</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ol><li><code>visited</code> 是静态数组，多组不清就会把上一组的海报编号当成"已统计"，答案偏小。原 java 用 <code>Arrays.fill</code>，C++ 用 <code>std::fill</code>。</li><li><code>num</code> 的下标从 1 开始，<code>fill</code> 也从 <code>+1</code> 开始（<code>visited[0]</code> 永远不用）。</li><li>每组 <code>collect(2n)</code> 只喂 <code>2n</code> 个端点，别把上一组的残留算进去。</li><li><code>MAXN = 10001</code> 是按 <code>n ≤ 10⁴</code> 配的；原 java 注释写 <code>1 ≤ n ≤ 10⁵</code>，但数组只开 1e4——<strong>实现和注释不一致</strong>，提交前必须按题目真实数据确认（见待核实）。</li><li><code>poster</code> 同样要 <code>MAXN &lt;&lt; 4</code>。</li></ol>
 <p><strong>自测</strong>：POJ 2528 样例</p>

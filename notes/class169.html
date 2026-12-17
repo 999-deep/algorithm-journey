@@ -39,20 +39,27 @@ a{color:var(--acc)}
 <p><strong>题目</strong>：<code>n</code> 种果汁，每种给美味度 <code>d</code>、每升价格 <code>p</code>、可添加上限 <code>l</code>；混合果汁的美味度 = 所用果汁里最低的 <code>d</code>。<code>m</code> 个小朋友，第 <code>i</code> 个只有 <code>money[i]</code> 元、且至少要 <code>least[i]</code> 升，求每人能拿到的最大美味度，做不到输出 <code>-1</code>。<code>1&lt;=n,m,d,p,l&lt;=1e5</code>，<code>1&lt;=money,least&lt;=1e18</code>。</p>
 <p><strong>关键观察</strong>：<strong>固定一个最低美味度，问题就退化成贪心</strong>——只允许美味度不低于它的果汁参加，「凑够 <code>least</code> 升、花钱最少」就是把便宜的先装满。所以小朋友的答案具有单调性：允许的果汁越多（阈值放得越低）越容易满足，于是对每个小朋友二分「最低美味度排第几」。而所有小朋友判定的数据状态是同一套「前 x 种美味果汁的价格线段树」，正好交给整体二分。</p>
 <p><strong>关键一步</strong>：线段树以<strong>单价</strong>为下标，节点上只存两件事：这个价格区间还能加多少升 <code>suml</code>、全要要花多少钱 <code>cost</code>。</p>
-<pre><code>// 体积一定凑得满时，返回最少花费：左子树的量够就整段进左，否则买空左边、去右边要差额
-if (suml[i &lt;&lt; 1] &gt;= volume) {
-    return query(volume, l, mid, i &lt;&lt; 1);
-} else {
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；return 结束函数并返回结果
+// 体积一定凑得满时，返回最少花费：左子树的量够就整段进左，否则买空左边、去右边要差额
+if (suml[i &lt;&lt; 1] &gt;= volume) {  // 如果 suml[i &lt;&lt; 1] &gt;= volume 成立，进入这个分支
+    return query(volume, l, mid, i &lt;&lt; 1);  // 返回 query(volume, l, mid, i &lt;&lt; 1)
+} else {  // 否则（上面条件不成立时）
+    // 返回这一行表达式的计算结果
     return cost[i &lt;&lt; 1] + query(volume - suml[i &lt;&lt; 1], mid + 1, r, i &lt;&lt; 1 | 1);
 }</code></pre>
 <p>小朋友走左边的判据，是「量够 + 钱够」：</p>
-<pre><code>if (suml[1] &gt;= least[id] &amp;&amp; query(least[id], 1, maxp, 1) &lt;= money[id]) {
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；++ 加 1，-- 减 1
+// 如果 suml[1] &gt;= least[id] &amp;&amp; query(least[id], 1, maxp, 1) &lt;= money[id] 成立，进入这个分支
+if (suml[1] &gt;= least[id] &amp;&amp; query(least[id], 1, maxp, 1) &lt;= money[id]) {
     lset[++lsiz] = id;   // 答案在 [vl, mid]
-} else {
+} else {  // 否则（上面条件不成立时）
     rset[++rsiz] = id;   // 答案在 [mid+1, vr]
 }</code></pre>
 <p><strong>为什么第 1 步要挪 <code>used</code> 指针</strong>：答案域是「美味度排名」<code>1..n+1</code>（<code>n+1</code> = 做不到）。进入 <code>compute(ql,qr,vl,vr)</code> 的前提是线段树里正好装着 <code>juice[1..vl-1]</code>（美味度最高的前 <code>vl-1</code> 种）。所以每层先把 <code>used</code> 推到 <code>mid</code>，再判断；两个子调用方向相反，指针就来回移动：</p>
-<pre><code>while (used &lt; mid) { used++; add(juice[used][1], juice[used][2], 1, maxp, 1); }
+<pre><code>// 【语法提示】while 在条件成立时反复执行；++ 加 1，-- 减 1
+// 当 used &lt; mid 成立时循环，执行大括号里的语句
+while (used &lt; mid) { used++; add(juice[used][1], juice[used][2], 1, maxp, 1); }
+// 当 used &gt; mid 成立时循环，执行大括号里的语句
 while (used &gt; mid) { add(juice[used][1], -juice[used][2], 1, maxp, 1); used--; }</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ol><li><code>money / least</code> 到 <code>1e18</code>，而 <code>suml</code>（总量上限 1e10）、<code>cost</code>（1e10 × 1e5 = 1e15）都必须 <code>long long</code>，<code>query</code> 的形参 <code>volume</code> 也是 <code>long long</code>。</li><li><strong>必须先判 <code>suml[1] &gt;= least</code></strong> 再调 <code>query</code>；量不够时 <code>query</code> 会走进不存在的叶子，返回无意义的花费。</li><li>果汁按 <code>d</code> <strong>降序</strong>排（最美味的排第一），答案域因此是排名而不是具体 <code>d</code>；输出时再查 <code>juice[ans[i]][0]</code>。</li><li><code>ans == n+1</code> 表示做不到，输出 <code>-1</code>，别输出 <code>juice[n+1]</code>。</li><li>线段树下标上界是 <code>maxp</code>（最大单价），不是 <code>n</code>；<code>add</code> 的 <code>l==r</code> 分支里才有 <code>cost[i] = suml[i] * l</code>。</li></ol>
@@ -74,17 +81,22 @@ while (used &gt; mid) { add(juice[used][1], -juice[used][2], 1, maxp, 1); used--
 <p><strong>题目</strong>：长度 <code>n</code> 的序列，<code>m</code> 条操作，<code>Q x y v</code> 问 <code>arr[x..y]</code> 第 <code>v</code> 小，<code>C x y</code> 把 <code>arr[x]</code> 改成 <code>y</code>。<code>n,m&lt;=1e5</code>，值在 <code>[0,1e9]</code>。</p>
 <p><strong>关键观察</strong>：带修改的区间第 k 小，本质是<strong>把序列摊平成一条事件流</strong>：初始的 <code>n</code> 个数是 <code>n</code> 条「在位置 i 加上值 y」的事件；一次修改拆成「在位置 x 删掉旧值」+「在位置 x 加上新值」两条事件；查询是第三种事件。这样「当前序列」= 事件流处理到此刻为止的样子，整体二分里只要按事件顺序扫，就能还原出任意时刻的序列。</p>
 <p><strong>关键一步</strong>：值域二分 <code>mid</code>，树状数组上只放「值 <= mid」的修改事件（单点加），于是区间和就是「<code>[x,y]</code> 里有多少个数 <= mid」。</p>
-<pre><code>if (op[id] == 1) {            // 修改事件：y 是值，v 是 +1 / -1
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；++ 加 1，-- 减 1
+if (op[id] == 1) {            // 修改事件：y 是值，v 是 +1 / -1
+    // 如果 y[id] &lt;= mid 成立，执行大括号里的语句
     if (y[id] &lt;= mid) { add(x[id], v[id]); lset[++lsiz] = id; }
-    else { rset[++rsiz] = id; }
+    else { rset[++rsiz] = id; }  // 否则（上面条件不成立时）
 } else {                      // 查询事件：x,y 是区间端点，v 是还差第几小
-    int satisfy = query(x[id], y[id]);
-    if (v[id] &lt;= satisfy) { lset[++lsiz] = id; }
-    else { v[id] -= satisfy; rset[++rsiz] = id; }
+    int satisfy = query(x[id], y[id]);  // 定义 satisfy，初值 = query(x[id], y[id])
+    if (v[id] &lt;= satisfy) { lset[++lsiz] = id; }  // 如果 v[id] &lt;= satisfy 成立，执行大括号里的语句
+    else { v[id] -= satisfy; rset[++rsiz] = id; }  // 否则（上面条件不成立时）
 }</code></pre>
 <p>递归之前，把落进左集的修改事件反做一遍，保证左子树看到的是「值 <= 左区间的 mid」：</p>
-<pre><code>for (int i = 1; i &lt;= lsiz; i++) {
-    int id = lset[i];
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   ++ 加 1，-- 减 1
+for (int i = 1; i &lt;= lsiz; i++) {  // for 循环：i &lt;= lsiz 时执行，每轮 i++
+    int id = lset[i];  // 定义 id，初值 = lset[i]
+    // 如果 op[id] == 1 &amp;&amp; y[id] &lt;= mid 成立，执行 add(x[id], -v[id])
     if (op[id] == 1 &amp;&amp; y[id] &lt;= mid) add(x[id], -v[id]);
 }</code></pre>
 <p><strong>边界与易错</strong>：</p>
@@ -109,17 +121,21 @@ Q 2 3 1
 <p><strong>题目</strong>：<code>n</code> 个点的树，<code>m</code> 条操作按时间发生：<code>0 x y v</code> 加一条从 <code>x</code> 到 <code>y</code>、重要度 <code>v</code> 的请求；<code>1 t</code> 撤销第 <code>t</code> 条操作加的那条请求；<code>2 x</code> 问<strong>当前与点 x 无关</strong>的所有请求里重要度的最大值（没有输出 <code>-1</code>）。<code>2&lt;=n&lt;=1e5</code>，<code>1&lt;=m&lt;=2e5</code>，<code>v&lt;=1e9</code>。</p>
 <p><strong>关键观察</strong>：「与 x 无关」= 路径不经过 x。要的是最大值，于是二分一个阈值：把所有 <code>v &gt; mid</code> 的请求加进图，<strong>只要 x 被其中任意一条覆盖</strong>，那么这条 <code>&gt;mid</code> 的请求就与 x 相关、不能当答案，答案只能 <code>&lt;= mid</code>（走左）；否则这些请求全都绕开了 x，答案 <code>&gt; mid</code>（走右）。所以每层只需要维护一个量：<strong>当前有多少条 <code>&gt;mid</code> 的活请求覆盖着 x</strong>。</p>
 <p><strong>关键一步</strong>：树上点差分 + 按 dfn 的树状数组。一条路径加 4 个标记，某点的覆盖次数 = 它子树 dfn 区间里标记的和。</p>
-<pre><code>void pathAdd(int x, int y, int v) {
-    int xylca = lca(x, y), lcafa = fa[xylca];
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；return 结束函数并返回结果
+void pathAdd(int x, int y, int v) {  // 定义函数 pathAdd
+    int xylca = lca(x, y), lcafa = fa[xylca];  // 定义 xylca，初值 = lca(x, y), lcafa = fa[xylca]
     add(dfn[x], v); add(dfn[y], v); add(dfn[xylca], -v);
-    if (lcafa != 0) add(dfn[lcafa], -v);
+    if (lcafa != 0) add(dfn[lcafa], -v);  // 如果 lcafa != 0 成立，执行 add(dfn[lcafa], -v)
 }
 int pointQuery(int x) { return query(dfn[x] + siz[x] - 1) - query(dfn[x] - 1); }</code></pre>
 <p>判据用「覆盖数 == 活请求数」，而不是 <code>&gt; 0</code>：</p>
-<pre><code>if (pointQuery(x[id]) == request) { lset[++lsiz] = id; }   // 没有任何 &gt;mid 的请求碰到 x
-else { rset[++rsiz] = id; }</code></pre>
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；++ 加 1，-- 减 1
+if (pointQuery(x[id]) == request) { lset[++lsiz] = id; }   // 没有任何 &gt;mid 的请求碰到 x
+else { rset[++rsiz] = id; }  // 否则（上面条件不成立时）</code></pre>
 <p><strong>事件流怎么造</strong>：<code>op==1</code> 的撤销事件本身没带路径信息，<code>prepare()</code> 里把它展开成被撤销那条请求的 <code>x/y/v</code>，于是「加」和「删」是同一对参数、<code>v</code> 相同，二分时必然落进同一侧，撤销才不会错。</p>
-<pre><code>if (op[i] == 1) { int pre = x[i]; x[i] = x[pre]; y[i] = y[pre]; v[i] = v[pre]; }
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；++ 加 1，-- 减 1
+// 如果 op[i] == 1 成立，执行大括号里的语句
+if (op[i] == 1) { int pre = x[i]; x[i] = x[pre]; y[i] = y[pre]; v[i] = v[pre]; }
 if (op[i] == 2) { y[i] = ++cntq; }      // 第几条查询，答案按它输出</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ol><li><code>prepare</code> 必须在读完全部操作、建完树<strong>之后</strong>调用：<code>op==1</code> 的 <code>t</code> 指向的是前面的操作，展开时前面的 <code>x/y/v</code> 已经就位；<code>op==2</code> 的编号也必须按出现顺序分配。</li><li><code>request</code> 是加 +1、删 −1 的计数器，它就是「当前活着的 <code>&gt;mid</code> 请求条数」；拿 <code>pointQuery(x) == request</code> 判断「一条都没碰到 x」。</li><li>撤销：把右集（<code>v &gt; mid</code>）里的加事件反做、删事件正做，然后才递归左右；否则树状数组会带着上一层的状态进子树。</li><li>倍增 <code>stjump[u][p] = stjump[stjump[u][p-1]][p-1]</code> 要求父节点先算完，所以只能「先序」dfs；<code>dep[0] = 0</code>，<code>lca</code> 里 <code>dep[stjump[a][p]] &gt;= dep[b]</code> 的比较依赖这一点。</li><li><code>n = 1e5</code> 的链上递归 dfs 会爆栈，<code>Network1.cpp</code> 用 <code>push/pop</code> 三元组栈的迭代版 dfs（<code>-Wl,--stack,268435456</code> 也照加）。</li><li><code>ans[i] == 0</code> 表示「到死都没有可用的无关请求」，输出 <code>-1</code>；值域是 <code>[0, INF]</code>。</li></ol>
@@ -147,15 +163,16 @@ if (op[i] == 2) { y[i] = ++cntq; }      // 第几条查询，答案按它输出<
 <p><strong>题目</strong>：<code>n</code> 个点的树，<code>p</code> 个盘子（路径 <code>a-b</code>、权值 <code>c</code>），<code>q</code> 个水果（路径 <code>u-v</code>、参数 <code>k</code>）。盘子路径整条落在水果路径上就叫「能接住」，问每个水果能接住它的盘子中第 <code>k</code> 小的权值。<code>1&lt;=n,p,q&lt;=4e4</code>，<code>0&lt;=c&lt;=1e9</code>。</p>
 <p><strong>关键观察</strong>：把树拍成 dfn，「盘子路径 ⊆ 水果路径」可以写成<strong>平面上的矩形包含一个点</strong>：盘子 <code>(a,b)</code> 变成 dfn 平面里的一个（或两个）矩形，水果 <code>(u,v)</code> 变成点 <code>(min(ldfn[u],ldfn[v]), max(...))</code>。于是问题变成「一堆带权矩形，问包含某个点的矩形里第 k 小的权值」——整体二分套扫描线：<code>mid</code> 这一步维护「当前有多少个权值 <code>&lt;= mid</code> 的矩形盖住这个点」。</p>
 <p><strong>关键一步</strong>：盘子的两种位置关系（先按 <code>ldfn</code> 把 <code>a</code> 排到前面）：</p>
-<pre><code>if (ablca == a || ablca == b) {            // 祖孙型：2 个矩形、4 条扫描线
-    int son = lcaSon(a, b);
+<pre><code>// 【语法提示】if / else 根据条件走不同分支
+if (ablca == a || ablca == b) {            // 祖孙型：2 个矩形、4 条扫描线
+    int son = lcaSon(a, b);  // 定义 son，初值 = lcaSon(a, b)
     addPlate(1, ldfn[b], rdfn[b], c);                          // x ∈ [1, ldfn[son]-1], y ∈ 子树(b)
-    delPlate(ldfn[son], ldfn[b], rdfn[b], c);
+    delPlate(ldfn[son], ldfn[b], rdfn[b], c);  // 调用 delPlate(ldfn[son], ldfn[b], rdfn[b], c)
     addPlate(ldfn[b], rdfn[son] + 1, n, c);                    // x ∈ 子树(b), y ∈ [rdfn[son]+1, n]
-    delPlate(rdfn[b] + 1, rdfn[son] + 1, n, c);
+    delPlate(rdfn[b] + 1, rdfn[son] + 1, n, c);  // 调用 delPlate(rdfn[b] + 1, rdfn[son] + 1, n, c)
 } else {                                   // 无关型：1 个矩形、2 条扫描线
     addPlate(ldfn[a], ldfn[b], rdfn[b], c);                    // 子树(a) × 子树(b)
-    delPlate(rdfn[a] + 1, ldfn[b], rdfn[b], c);
+    delPlate(rdfn[a] + 1, ldfn[b], rdfn[b], c);  // 调用 delPlate(rdfn[a] + 1, ldfn[b], rdfn[b], c)
 }</code></pre>
 <p>事件排序<strong>双关键字</strong> <code>(x, op)</code>，<code>op</code> 是 <code>1</code> 加盘 / <code>2</code> 删盘 / <code>3</code> 水果，正好保证同一个 <code>x</code> 上「先加、再删、最后查」。</p>
 <p><strong>为什么这一题不需要撤销</strong>：同一个盘子的加、删两条扫描线权值 <code>c</code> 相同，二分时一定被分到同一侧——要么一起进左集（一加一减，树状数组净变化 0），要么一起进右集（根本没进树状数组）。一层扫完，树状数组自己就空了。</p>
@@ -208,13 +225,15 @@ compute(split, er, vl, mid);             // 7) 这些前缀在 mid 以内已经�
 <p><strong>题目</strong>：<code>n</code> 个数的序列，<code>q</code> 次询问 <code>[l,r]</code> 内选若干个数（可以一个都不选）的最大异或和。<code>n,q&lt;=5e5</code>，<code>arr[i]&lt;=1e6</code>。</p>
 <p><strong>关键观察</strong>：这题和值域无关，二分的是<strong>下标</strong>：把一段下标区间从 <code>mid</code> 劈开，查询分三类——整段在左、整段在右、跨过 <code>mid</code>。前两类分下去，第三类当场算完：<code>[l,r]</code> 跨 <code>mid</code> 时，区间就是 <code>[l,mid] ∪ [mid,r]</code>，分别预处理出这两段各自的线性基，合并一次取最大异或即可。一层里所有跨 <code>mid</code> 的查询总共只要 <code>O(n + q)</code> 次线性基插入。</p>
 <p><strong>关键一步</strong>：每层先围绕 <code>mid</code> 向两边各推一遍线性基：</p>
-<pre><code>clear(baset[mid]); insert(baset[mid], arr[mid]);
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；++ 加 1，-- 减 1
+clear(baset[mid]); insert(baset[mid], arr[mid]);
 for (int i = mid - 1; i &gt;= vl; i--) { clone(baset[i], baset[i + 1]); insert(baset[i], arr[i]); }
 for (int i = mid + 1; i &lt;= vr; i++) { clone(baset[i], baset[i - 1]); insert(baset[i], arr[i]); }</code></pre>
 <p>跨 <code>mid</code> 的查询合并两侧，<strong>合到 <code>tmp</code> 里、不能改 <code>baset</code></strong>：</p>
-<pre><code>if (r[id] &lt; mid) { lset[++lsiz] = id; }
-else if (l[id] &gt; mid) { rset[++rsiz] = id; }
-else { merge(baset[l[id]], baset[r[id]]); ans[id] = maxEor(tmp); }</code></pre>
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；++ 加 1，-- 减 1
+if (r[id] &lt; mid) { lset[++lsiz] = id; }  // 如果 r[id] &lt; mid 成立，执行大括号里的语句
+else if (l[id] &gt; mid) { rset[++rsiz] = id; }  // 否则走这个分支
+else { merge(baset[l[id]], baset[r[id]]); ans[id] = maxEor(tmp); }  // 否则（上面条件不成立时）</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ol><li><code>baset[500001][22]</code> 是约 44MB 的全局数组，必须放全局，不能放栈上。</li><li><code>baset</code> 每层递归都要重算，不能跨层复用（<code>mid</code> 变了）；但 <code>tmp</code> 每次 <code>merge</code> 前都会被 <code>clone</code> 覆盖，不用清。</li><li><code>merge</code> 里先 <code>clone(tmp, b1)</code> 再插入 <code>b2</code> 的每一位——直接往 <code>b1</code> 上插会污染 <code>baset[l]</code>，后面的查询就错了。</li><li><code>BIT = 21</code>：<code>arr &lt;= 1e6 &lt; 2^20</code>，最高有效位是 20；数组开 <code>BIT + 1 = 22</code> 位，多一位无害。</li><li>递归基 <code>vl == vr</code> 时答案是 <code>arr[vl]</code>（单元素区间最大异或 = 它自己，值非负）。</li><li>回写后两段递归的边界是 <code>[ql, ql+lsiz-1]</code> 和 <code>[ql+lsiz, ql+lsiz+rsiz-1]</code>，后者等于原来的 <code>qr</code>，别手滑写成别的。</li><li>查询区间用 <code>[l, r]</code> 两端都能取；跨 <code>mid</code> 时 <code>baset[l]</code> 覆盖 <code>[l,mid]</code>、<code>baset[r]</code> 覆盖 <code>[mid,r]</code>，<code>mid</code> 被合并两次不会错（异或重复插入无害）。</li></ol>
 <p><strong>自测</strong>：</p>

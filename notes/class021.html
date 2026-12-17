@@ -37,7 +37,9 @@ a{color:var(--acc)}
 <p><strong>关键观察</strong>：归并排序的全部内容就是一句话——<strong>左部分排好序、右部分排好序，利用 merge 过程让左右整体有序</strong>。它不需要「比较出全局最小」这种昂贵操作，只需要两段各自有序这个前提，而这个前提由递归（或自底向上）保证。</p>
 <p><strong>merge 怎么做</strong>：两个指针 <code>a = l</code>、<code>b = m+1</code> 各指一段的头，每次比较两个头，<strong>谁小拷贝谁</strong>进 <code>help</code>，直到某一段耗尽；剩下那段直接整体倒过去；最后把 <code>help[l..r]</code> 抄回 <code>arr[l..r]</code>。</p>
 <p><strong>关键一步</strong>：merge 的五行骨架，顺序不能改：</p>
-<pre><code>int i = l, a = l, b = m + 1;
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；a ? b : c：条件真取 b，假取 c；
+//   ++ 加 1，-- 减 1
+int i = l, a = l, b = m + 1;  // 定义 i，初值 = l, a = l, b = m + 1
 while (a &lt;= m &amp;&amp; b &lt;= r) help[i++] = arr[a] &lt;= arr[b] ? arr[a++] : arr[b++];
 while (a &lt;= m) help[i++] = arr[a++];   // 左段剩
 while (b &lt;= r) help[i++] = arr[b++];   // 右段剩
@@ -57,12 +59,13 @@ for (i = l; i &lt;= r; i++) arr[i] = help[i];   // 必须抄回，否则上层�
 <p><strong>题目</strong>：读入 <code>n</code> 和 <code>n</code> 个整数，从小到大输出。原题 <code>1 ≤ n ≤ 10^5</code>，元素在 <code>10^9</code> 以内；原 java 的 <code>MAXN = 100001</code> 也印证了这个规模。</p>
 <p><strong>关键观察</strong>：这是「一份完整程序」的形态——<code>arr</code>、<code>help</code>、<code>n</code> 都是静态全局量，<code>main</code> 自己负责读入输出，排序函数只操作全局数组。原注释特意强调「这是输入输出处理效率很高的写法」，所以 Java 侧用了 <code>StreamTokenizer + PrintWriter</code> 快读快写；C++ 侧对应 <code>ios::sync_with_stdio(false)</code>。</p>
 <p><strong>关键一步</strong>：<code>main</code> 里读完数据后调用的是<strong>非递归版</strong>（<code>mergeSort2()</code>），递归版 <code>mergeSort1(0, n-1)</code> 被注释掉——两版都保留，任选其一，本集测试两版都跑。</p>
-<pre><code>cin &gt;&gt; n;
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；++ 加 1，-- 减 1；cin 读入，cout 输出
+cin &gt;&gt; n;  // 读入 n
 for (int i = 0; i &lt; n; i++) cin &gt;&gt; arr[i];
 // mergeSort1(0, n - 1);
-mergeSort2();
-for (int i = 0; i &lt; n - 1; i++) cout &lt;&lt; arr[i] &lt;&lt; &quot; &quot;;
-cout &lt;&lt; arr[n - 1] &lt;&lt; &quot;\n&quot;;</code></pre>
+mergeSort2();  // 调用 mergeSort2()
+for (int i = 0; i &lt; n - 1; i++) cout &lt;&lt; arr[i] &lt;&lt; " ";
+cout &lt;&lt; arr[n - 1] &lt;&lt; "\n";  // 输出 arr[n - 1] &lt;&lt; "\n"</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ul><li><strong>输出格式</strong>：每个数后跟空格、最后一个数后只跟换行（所以循环写到 <code>n-2</code>，最后一个单独输出）。多打一个行末空格多数 OJ 能过，但这题原作者是按严格格式写的。</li><li><code>n = 1</code>：<code>step &lt; n</code> 不成立，循环不进，直接输出那个数——天然正确。</li><li><code>n = 0</code>：<code>arr[n-1]</code> 越界。题目保证 <code>n ≥ 1</code>，原 Java 同样没判，属于输入越界不保证，不是 bug。</li><li>值域 <code>10^9</code> 在 <code>int</code> 内（<code>INT_MAX ≈ 2.1×10^9</code>），不需要 <code>long long</code>。</li></ul>
 <p><strong>自测</strong>：输入</p>
@@ -75,12 +78,13 @@ cout &lt;&lt; arr[n - 1] &lt;&lt; &quot;\n&quot;;</code></pre>
 <p><strong>题目</strong>：给整数数组 <code>nums</code>，升序排序后返回。数据范围 <code>1 ≤ n ≤ 5×10^4</code>，<code>-5×10^4 ≤ nums[i] ≤ 5×10^4</code>（原 java 的 <code>MAXN = 50001</code> 与此一致）。</p>
 <p><strong>关键观察</strong>：同一套算法，形态换成「填函数」：不读输入、不打印，<code>sortArray</code> 拿到 <code>vector&lt;int&gt;&amp;</code> 就地排完再返回。原 java 在 <code>sortArray</code> 里用 <code>nums.length &gt; 1</code> 挡掉 0/1 个元素的情况，两版实现都保留、默认走非递归版。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>static vector&lt;int&gt; sortArray(vector&lt;int&gt;&amp; nums) {
-    if ((int) nums.size() &gt; 1) {
+<pre><code>// 【语法提示】vector 是可变长数组；if / else 根据条件走不同分支；return 结束函数并返回结果
+static vector&lt;int&gt; sortArray(vector&lt;int&gt;&amp; nums) {  // 定义函数 sortArray
+    if ((int) nums.size() &gt; 1) {  // 如果 (int) nums.size() &gt; 1 成立，进入这个分支
         // mergeSort1(nums);   // 递归版
         mergeSort2(nums);      // 非递归版，原版默认
     }
-    return nums;
+    return nums;  // 返回 nums
 }</code></pre>
 <p>两版共用同一个 <code>merge(arr, l, m, r)</code>，只是「谁来决定 <code>l, m, r</code>」不同：递归版靠调用栈，非递归版靠 <code>step</code> 循环。</p>
 <p><strong>边界与易错</strong>：</p>

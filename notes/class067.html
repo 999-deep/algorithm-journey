@@ -40,8 +40,9 @@ a{color:var(--acc)}
 <ol><li><strong>暴力 <code>f1</code></strong>：以 <code>(0,0)</code> 为 base 返回 <code>grid[0][0]</code>；某一侧越界就把那一侧设成 <code>INT_MAX</code>，让 <code>min</code> 自动忽略。好处是不用给第一行/第一列单独写逻辑，「从哪来」写清楚递归就成立。</li><li><strong>记忆化 <code>f2</code></strong>：<code>dp</code> 全 <code>-1</code>，先查表、未命中再算。base 放在 <code>else</code> 里，保证 <code>(0,0)</code> 也会被存进表。</li><li><strong>严格位置依赖 <code>f3</code></strong>：先填第 0 列（只能从上来）、第 0 行（只能从左来），再按行优先填内部格。</li><li><strong>空间压缩 <code>f4</code></strong>：一维 <code>dp</code> 反复当「当前行」。覆盖前 <code>dp[j]</code> 是上一行的值（上），<code>dp[j-1]</code> 已被本行覆盖（左）。</li></ol>
 <p><strong>状态与不变量</strong>：<code>dp[i][j]</code> = 从左上角走到 <code>(i,j)</code> 的最小路径和；<code>dp[i][j] = grid[i][j] + min(上, 左)</code>。压缩版扫到 <code>j</code> 时，<code>dp[0..j-1]</code> 是本行新值、<code>dp[j..m-1]</code> 还是上一行旧值，所以 <code>min(dp[j-1], dp[j])</code> 恰好是「左、上」。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>dp[0] += grid[i][0];                             // 本行首格：只能从上面来
-for (int j = 1; j &lt; m; j++) {
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；++ 加 1，-- 减 1；min / max 取较小 / 较大的值
+dp[0] += grid[i][0];                             // 本行首格：只能从上面来
+for (int j = 1; j &lt; m; j++) {  // for 循环：j &lt; m 时执行，每轮 j++
     dp[j] = min(dp[j - 1], dp[j]) + grid[i][j];  // dp[j-1]=左(新)，dp[j]=上(旧)
 }</code></pre>
 <p><code>dp[0] += grid[i][0]</code> 不能并进内层：第 0 列没有「左」，直接拿 <code>dp[-1]</code> 就错了。</p>
@@ -54,8 +55,9 @@ for (int j = 1; j &lt; m; j++) {
 <p><strong>关键观察</strong>：<code>f(i,j,k)</code> 表示「从 <code>(i,j)</code> 出发、当前要匹配 <code>w[k]</code>，能不能把 <code>w[k..]</code> 走完」。它的返回值不只由 <code>(i,j,k)</code> 决定——<strong>还取决于路径上哪些格子已经被踩过</strong>。同一个 <code>(i,j,k)</code>，来路不同，剩余可走的格子就不同。</p>
 <p><strong>为什么不能改 dp</strong>：想把路径压进状态，就得再带一个 <code>n*m</code> 位的集合，表大小 <code>O(nm·2^(nm))</code>，且这些状态之间还互相连着，收益为负。原注释写得很直接：「带路径的递归无法改成动态规划或者说没必要」。这是 PPT 里「可变参数类型复杂 ⇒ 不该改 dp」的具体样本；对照 Code06——那里 <code>(i,j)</code> 完全决定返回值，只是填表顺序不好找，所以至少能记忆化。</p>
 <p><strong>关键一步</strong>：用棋盘自己当 <code>visited</code>——进入前已确认 <code>b[i][j] == w[k]</code>，把它改成 <code>'\0'</code>。之后任何在同一分支里回头再踩这格的调用，都会在字符比较处立刻失败；四个方向试完再还原。</p>
-<pre><code>char tmp = b[i][j];
-b[i][j] = 0;
+<pre><code>// 【语法提示】按右侧注释逐行读，先弄清变量含义再看流程
+char tmp = b[i][j];  // 定义 tmp，初值 = b[i][j]
+b[i][j] = 0;  // 把 0 的结果赋给 b[i][j]
 bool ans = f(b,i-1,j,w,k+1) || f(b,i+1,j,w,k+1)
         || f(b,i,j-1,w,k+1) || f(b,i,j+1,w,k+1);
 b[i][j] = tmp;      // 所有分支共用一个出口，不怕漏还原</code></pre>
@@ -70,14 +72,15 @@ b[i][j] = tmp;      // 所有分支共用一个出口，不怕漏还原</code></
 <ol><li><strong>下标版 <code>f1</code></strong>：把四种可能全列出来——<code>p1=f(i1-1,i2-1)</code>、<code>p2=f(i1-1,i2)</code>、<code>p3=f(i1,i2-1)</code>、<code>p4</code>（末尾相等时 <code>p1+1</code>）。<code>p1</code> 即使末尾不等也被算了，但由单调性它不会赢过 <code>p2/p3</code>，所以结果正确；代价是 base 要判两个 <code>-1</code>，讨论啰嗦。</li><li><strong>长度版 <code>f2</code></strong>：参数换成「前缀长度」。base 变成 <code>len1 == 0 || len2 == 0 → 0</code>，一个判断收尾。原注释：为了避免很多边界讨论，往往用长度而不是下标定义尝试，因为长度最短是 0。</li><li><strong>记忆化 <code>f3</code></strong>：表开 <code>(n+1)×(m+1)</code>，长度参数天然非负，不用做下标偏移。</li><li><strong>严格位置依赖 <code>f4</code></strong>：第 0 行、第 0 列默认就是 0，直接双层正序填；依赖「上、左、左上」都在已填区。</li><li><strong>空间压缩 <code>f5</code></strong>：一行够用。末尾相等要靠「左上」，不等只要「上、左」。先把长串放 <code>s1</code>，滚动数组长度取 <code>min(n,m)</code>。</li></ol>
 <p><strong>状态与不变量</strong>：<code>dp[len1][len2]</code> = 两个前缀的最长公共子序列长度；相等 <code>1 + dp[len1-1][len2-1]</code>，不等 <code>max(dp[len1-1][len2], dp[len1][len2-1])</code>。</p>
 <p><strong>关键一步</strong>（压缩版的「左上」接力）：</p>
-<pre><code>for (int len1 = 1; len1 &lt;= n; len1++) {
-    int leftUp = 0, backup;
-    for (int len2 = 1; len2 &lt;= m; len2++) {
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；++ 加 1，-- 减 1；min / max 取较小 / 较大的值
+for (int len1 = 1; len1 &lt;= n; len1++) {  // for 循环：len1 &lt;= n 时执行，每轮 len1++
+    int leftUp = 0, backup;  // 定义 leftUp，初值 = 0, backup
+    for (int len2 = 1; len2 &lt;= m; len2++) {  // for 循环：len2 &lt;= m 时执行，每轮 len2++
         backup = dp[len2];                 // 本格旧值，就是下一格的「左上」
         dp[len2] = (s1[len1-1] == s2[len2-1])
                  ? 1 + leftUp
                  : max(dp[len2], dp[len2-1]);
-        leftUp = backup;
+        leftUp = backup;  // 把 backup 的结果赋给 leftUp
     }
 }</code></pre>
 <p>进入本轮时：<code>dp[len2]</code> 是 <code>dp[len1-1][len2]</code>（上），<code>leftUp</code> 是 <code>dp[len1-1][len2-1]</code>（左上），<code>dp[len2-1]</code> 是本轮刚算的左。<code>leftUp</code> 每行重置为 0，正好等于第 0 行全 0。</p>
@@ -91,16 +94,19 @@ b[i][j] = tmp;      // 所有分支共用一个出口，不怕漏还原</code></
 <p><strong>状态与转移</strong>：<code>dp[l][r]</code> = <code>s[l..r]</code> 的最长回文子序列长度。base：<code>l == r → 1</code>，<code>l+1 == r →</code> 两字符相等取 2、否则 1。</p>
 <p><strong>为什么外层 <code>l</code> 倒序</strong>：<code>dp[l][r]</code> 依赖 <code>dp[l+1][*]</code>（下一行），所以 <code>l</code> 从 <code>n-1</code> 往 0；内层 <code>r</code> 正序，因为还依赖 <code>dp[l][r-1]</code>（本行左边）。</p>
 <p><strong>关键一步</strong>（压缩版的初始化顺序）：</p>
-<pre><code>for (int l = n - 1; l &gt;= 0; l--) {
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   a ? b : c：条件真取 b，假取 c；++ 加 1，-- 减 1
+for (int l = n - 1; l &gt;= 0; l--) {  // for 循环：l &gt;= 0 时执行，每轮 l--
     dp[l] = 1;                                  // dp[l][l]
-    if (l + 1 &lt; n) {
+    if (l + 1 &lt; n) {  // 如果 l + 1 &lt; n 成立，进入这个分支
         leftDown = dp[l + 1];                   // 先取 dp[l+1][l+1]（下一行对角）
         dp[l + 1] = s[l] == s[l+1] ? 2 : 1;     // 再把它改成 dp[l][l+1]
     }
-    for (int r = l + 2; r &lt; n; r++) {
-        backup = dp[r];
+    for (int r = l + 2; r &lt; n; r++) {  // for 循环：r &lt; n 时执行，每轮 r++
+        backup = dp[r];  // 把 dp[r] 的结果赋给 backup
+        // 计算右边表达式的结果，赋给 dp[r]
         dp[r] = s[l] == s[r] ? 2 + leftDown : max(dp[r], dp[r-1]);
-        leftDown = backup;
+        leftDown = backup;  // 把 backup 的结果赋给 leftDown
     }
 }</code></pre>
 <p><strong>这两步的顺序不能换</strong>：<code>dp[l+1]</code> 那格此时还是下一行的对角值 1，正是本行 <code>r = l+2</code> 要用的「左下」；先存进 <code>leftDown</code> 再覆盖成长度 2 的答案，颠倒就丢了。</p>
@@ -114,10 +120,12 @@ b[i][j] = tmp;      // 所有分支共用一个出口，不怕漏还原</code></
 <ol><li><strong>记忆化 <code>compute1</code></strong>：<code>(n,m)</code> 两个参数完全决定返回值。base 两条——<code>n == 0 → 1</code>（空树算一种，高度 0）、<code>n &gt; 0 &amp;&amp; m == 0 → 0</code>，都必须放在查表之前。</li><li><strong>位置依赖 <code>compute2</code></strong>：先填第 0 行 <code>dp2[0][*] = 1</code>，再 <code>i</code> 正序、<code>j</code> 正序——<code>dp2[i][j]</code> 只依赖 <code>j-1</code> 整列，不依赖同列其它格。</li><li><strong>空间压缩 <code>compute3</code></strong>：<strong>外层必须枚举高度 <code>j</code></strong>（一列一列推），<strong>内层 <code>i</code> 必须倒序</strong>。</li></ol>
 <p><strong>状态与转移</strong>：<code>dp[n][m] = Σ_{k=0}^{n-1} dp[k][m-1] × dp[n-k-1][m-1]</code>，<code>dp[0][m] = 1</code>，<code>dp[n][0] = 0 (n&gt;0)</code>。</p>
 <p><strong>关键一步</strong>（压缩版的枚举顺序）：</p>
-<pre><code>for (int j = 1; j &lt;= m; j++) {
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；% 是取余；++ 加 1，-- 减 1
+for (int j = 1; j &lt;= m; j++) {  // for 循环：j &lt;= m 时执行，每轮 j++
     for (int i = n; i &gt;= 1; i--) {          // 必须倒序
-        dp3[i] = 0;
-        for (int k = 0; k &lt; i; k++) {
+        dp3[i] = 0;  // 把 0 的结果赋给 dp3[i]
+        for (int k = 0; k &lt; i; k++) {  // for 循环：k &lt; i 时执行，每轮 k++
+            // 把 (dp3[i] + dp3[k] * dp3[i - k - 1] % MOD) % MOD 的结果赋给 dp3[i]
             dp3[i] = (dp3[i] + dp3[k] * dp3[i - k - 1] % MOD) % MOD;
         }
     }

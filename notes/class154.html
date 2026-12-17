@@ -40,14 +40,15 @@ a{color:var(--acc)}
 <p><strong>为什么这样就够</strong>：<code>merge</code> 只沿右链递归——「把较大的堆挂到较小堆的右儿子上」，回溯时如果发现 <code>dist[left] &lt; dist[right]</code> 就交换左右儿子。既然每层都保证 <code>dist[右] &lt;= dist[左]</code>，右链长度就 ≤ log(n+1)，所以合并走的路是 O(log n)。<strong>注意这不是完全二叉树，树上照样可能有很长的链</strong>，所以「找堆顶」不能靠树结构，必须靠并查集。</p>
 <p><strong>为什么还要并查集</strong>：题目给的往往是「编号为 x 的元素在哪个堆里」，而 <code>x</code> 可能早就不在堆顶了。约定<strong>并查集的代表节点 = 左偏树的头节点</strong>，<code>find(x)</code> 一步到位。代价是：<code>merge</code>/<code>pop</code> 里凡是换了头，都得同步 <code>father[]</code>。</p>
 <p><strong>关键一步</strong>：整个结构只有这三个函数，<code>merge</code> 的 12 行就是全部算法：</p>
-<pre><code>static int merge(int i, int j) {
-    if (i == 0 || j == 0) return i + j;
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；return 结束函数并返回结果；swap 交换两个值
+static int merge(int i, int j) {  // 定义函数 merge
+    if (i == 0 || j == 0) return i + j;  // 如果 i == 0 || j == 0 成立，返回 i + j
     if (num[i] &gt; num[j]) swap(i, j);           // 小根堆：小的当根
     right[i] = merge(right[i], j);             // 只在右链上递归
     if (dist[left[i]] &lt; dist[right[i]]) swap(left[i], right[i]);   // 左偏不变量
-    dist[i] = dist[right[i]] + 1;
+    dist[i] = dist[right[i]] + 1;  // 把 dist[right[i]] + 1 的结果赋给 dist[i]
     father[left[i]] = father[right[i]] = i;    // 顺带把并查集指向新头
-    return i;
+    return i;  // 返回 i
 }</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ul><li><code>dist[0] = -1</code> 必须在 <code>prepare()</code> 里显式写一次；漏了会让「空节点 dist = 0」，左偏不变量当场失效，<code>merge</code> 退化成长链。</li><li>递归深度是 O(log n)，但<strong>常数依赖左偏性质</strong>，数据不干净（比如手写 <code>build</code> 忘了 <code>dist</code>）就会退化成 O(n) 递归、爆栈。</li><li>同一个堆被 <code>merge</code> 之后，旧头不能再当根用；所有对外接口都必须「先 <code>find</code> 再操作」。</li></ul>
@@ -57,12 +58,13 @@ a{color:var(--acc)}
 <span id="problem-code01_leftisttree1" aria-hidden="true"></span><h3 id="p2">二、Code01：左偏树模版1（P3377）</h3>
 <p><strong>关键观察</strong>：这题把「可并堆」的全部对外接口都考了——合并两个元素所在堆、查最小值并删掉、已删的元素不能再出现。三个接口对应三个坑：合并要先 <code>find</code> 判重、删除要给元素打标记、删完要把并查集重新指好。</p>
 <p><strong>关键一步</strong>：<code>pop(i)</code> 里 <code>father[i] = merge(left[i], right[i])</code> 这一句是<strong>不能省的</strong>，注释里写得很清楚：</p>
-<pre><code>static int pop(int i) {                 // i 一定是堆顶
-    father[left[i]] = left[i];
-    father[right[i]] = right[i];
+<pre><code>// 【语法提示】return 结束函数并返回结果
+static int pop(int i) {                 // i 一定是堆顶
+    father[left[i]] = left[i];  // 把 left[i] 的结果赋给 father[left[i]]
+    father[right[i]] = right[i];  // 把 right[i] 的结果赋给 father[right[i]]
     father[i] = merge(left[i], right[i]);   // ← 关键：i 自己也要指向新头
-    left[i] = right[i] = dist[i] = 0;
-    return father[i];
+    left[i] = right[i] = dist[i] = 0;  // 把 right[i] = dist[i] = 0 的结果赋给 left[i]
+    return father[i];  // 返回 father[i]
 }</code></pre>
 <p>因为并查集是<strong>带路径压缩</strong>的，<code>i</code> 下方可能有节点 <code>x</code> 满足 <code>father[x] == i</code>；如果删掉 <code>i</code> 之后让 <code>father[i] = i</code>，这些 <code>x</code> 往上找就会停在一个已经被删掉的节点上。把 <code>i</code> 指向新头，<code>x</code> 的路径压缩才会绕过去。</p>
 <p><strong>状态与不变量</strong>：<code>num[i] == -1</code> 表示「第 i 个元素已经被删掉」。合并、查询前都要先查这个标记；删除后立刻 <code>num[ans] = -1</code>，并且 <code>left/right/dist</code> 全部清 0（这个节点以后只作为标记位存在）。</p>
@@ -81,10 +83,12 @@ a{color:var(--acc)}
 <span id="problem-code01_leftisttree3" aria-hidden="true"></span><h3 id="p3">三、Code01：左偏树模版2——罗马游戏（P2713）</h3>
 <p><strong>关键观察</strong>：和模版1 是同一棵树，差别全在<strong>输入规模与输入格式</strong>：<code>n</code> 到 10⁶，操作符是字符 <code>M</code>/<code>K</code> 而不是数字，死掉的元素查询时输出 <code>0</code> 而不是 <code>-1</code>。所以这份代码的看点是「左偏树 + 手写快读快写」，而不是算法本身。</p>
 <p><strong>关键一步</strong>：<code>readString()</code> 逐字符读操作符，收尾条件必须包含「读不到字符」（返回 -1）：</p>
-<pre><code>// 修正原版 bug：原 Java 版没有 cur == -1 的判断，读到文件尾会死循环
+<pre><code>// 【语法提示】while 在条件成立时反复执行
+// 修正原版 bug：原 Java 版没有 cur == -1 的判断，读到文件尾会死循环
+// 当 cur != -1 &amp;&amp; cur != ' ' &amp;&amp; cur != '\n' &amp;&amp; cur != '\r' &amp;&amp; cur != '\t' 成立时循环
 while (cur != -1 &amp;&amp; cur != ' ' &amp;&amp; cur != '\n' &amp;&amp; cur != '\r' &amp;&amp; cur != '\t') {
-    builder.push_back((char) cur);
-    cur = readByte();
+    builder.push_back((char) cur);  // 调用 builder.push_back((char) cur)
+    cur = readByte();  // 把 readByte() 的结果赋给 cur
 }</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ul><li><code>MAXN = 1000001</code>：n 是 10⁶，开 10⁵ 直接越界。数组全是 <code>inline static int</code>，14 个实现同时 include 也不会串（每个 struct 一套）。</li><li><code>prepare()</code> 里 <code>dist[0] = -1</code> 和第 1..n 的清零是唯一的重置点，<code>merge</code>/<code>pop</code> 里不做任何清零。</li><li><code>K x</code> 时 <code>num[x] == -1</code> 输出 <code>0</code>；<code>M x y</code> 时任一已删就不合并。</li><li>快写用 <code>fwrite</code> 缓冲，最后必须 <code>out.flush()</code>，否则大规模输出会被截断。</li></ul>
@@ -102,24 +106,30 @@ K 1</code></pre>
 <span id="problem-code02_convict1" aria-hidden="true"></span><h3 id="p4">四、Code02：断罪者——删除任意编号节点（P4971）</h3>
 <p><strong>关键观察</strong>：模版题只要求删堆顶，这题要求<strong>删任意编号的节点</strong>，并且删完还要保持左偏性质。堆顶好删（<code>merge</code> 两个儿子就完事），任意节点麻烦在：它在树中间，删掉之后<strong>整条向上的 <code>dist</code> 链都可能要重算</strong>，甚至要重新交换左右儿子。为此必须额外维护 <code>up[]</code>——<strong>左偏树上的真父亲</strong>，它和并查集的 <code>father[]</code> 完全是两回事（<code>father</code> 指堆顶，<code>up</code> 指树上的爹）。</p>
 <p><strong>关键一步</strong>：<code>remove(i)</code> 分四段，第四段那个 <code>for</code> 是整集最难的 5 行：</p>
-<pre><code>static int remove(int i) {                  // i 是任意节点
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   ++ 加 1，-- 减 1；return 结束函数并返回结果
+static int remove(int i) {                  // i 是任意节点
     int h = find(i);                        // 先记住原堆顶
-    father[left[i]] = left[i];
-    father[right[i]] = right[i];
+    father[left[i]] = left[i];  // 把 left[i] 的结果赋给 father[left[i]]
+    father[right[i]] = right[i];  // 把 right[i] 的结果赋给 father[right[i]]
     int s = merge(left[i], right[i]);        // 把 i 挪走后的新子树头
     int f = up[i];                          // i 在树上的爹
-    father[i] = s;
-    up[s] = f;
+    father[i] = s;  // 把 s 的结果赋给 father[i]
+    up[s] = f;  // 把 f 的结果赋给 up[s]
     if (h != i) {                            // 删的不是堆顶
-        father[s] = h;
+        father[s] = h;  // 把 h 的结果赋给 father[s]
+        // 如果 left[f] == i 成立，执行 left[f] = s; else right[f] = s
         if (left[f] == i) left[f] = s; else right[f] = s;
+        // for 循环：dist[f] &gt; d + 1 时执行，每轮 f = up[f], d++
         for (int d = dist[s], tmp; dist[f] &gt; d + 1; f = up[f], d++) {
-            dist[f] = d + 1;
+            dist[f] = d + 1;  // 把 d + 1 的结果赋给 dist[f]
+            // 如果 dist[left[f]] &lt; dist[right[f]] 成立，执行大括号里的语句
             if (dist[left[f]] &lt; dist[right[f]]) { tmp = left[f]; left[f] = right[f]; right[f] = tmp; }
         }
     }
+    // 把 left[i] = right[i] = dist[i] = 0 的结果赋给 up[i]
     up[i] = left[i] = right[i] = dist[i] = 0;
-    return father[s];
+    return father[s];  // 返回 father[s]
 }</code></pre>
 <p>那个 <code>for</code> 的意思：<strong>从插入点往上，只要父节点的 <code>dist</code> 还能变小（<code>dist[f] &gt; d+1</code>），就更新它并重新尝试交换左右儿子；一旦 <code>dist[f] &lt;= d+1</code>，上面全都不用改了</strong>——左偏性质保证这个循环是 O(log n) 的。</p>
 <p><strong>关键一步（业务层）</strong>：这道题的操作就是围绕 <code>remove</code> 展开的：</p>
@@ -140,14 +150,17 @@ K 1</code></pre>
 <span id="problem-code03_monkeyking1" aria-hidden="true"></span><h3 id="p5">五、Code03：猴王（P1456）</h3>
 <p><strong>关键观察</strong>：每场决斗的语义是「两个阵营各自最强的猴子打一架，两个最强者战斗力都减半，然后两阵营合并」，问合并后的最大值。用左偏树就是：两个堆各自的<strong>堆顶</strong>减半，然后四个部分（两个新单点 + 两个剩余堆）合并。</p>
 <p><strong>关键一步</strong>：<code>fight</code> 一行写完四个头的归并：</p>
-<pre><code>static int fight(int x, int y) {
-    int a = find(x), b = find(y);
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；整数 / 整数是整除，小数部分丢掉；
+//   return 结束函数并返回结果
+static int fight(int x, int y) {  // 定义函数 fight
+    int a = find(x), b = find(y);  // 定义 a，初值 = find(x), b = find(y)
     if (a == b) return -1;                       // 同阵营，冲突不发生
     int l = pop(a);                              // a 下面的剩余堆
-    int r = pop(b);
+    int r = pop(b);  // 定义 r，初值 = pop(b)
     num[a] /= 2; num[b] /= 2;                    // 两个最强者减半
+    // 计算右边表达式的结果，赋给 father[a]
     father[a] = father[b] = father[l] = father[r] = merge(merge(l, a), merge(r, b));
-    return num[father[a]];
+    return num[father[a]];  // 返回 num[father[a]]
 }</code></pre>
 <p><code>pop(a)</code> 已经把 <code>a</code> 从堆里摘出来、并且把 <code>a</code> 的 <code>father</code> 指到了新堆头；这里再把四个头统一 <code>merge</code>，返回值就是合并后阵营的堆顶。</p>
 <p><strong>边界与易错</strong>：</p>
@@ -164,16 +177,19 @@ K 1</code></pre>
 <span id="problem-code04_dispatch1" aria-hidden="true"></span><h3 id="p6">六、Code04：派遣（P1552）</h3>
 <p><strong>关键观察</strong>：题目保证「上级编号 < 本人编号」，所以<strong>从 n 倒着扫一遍 = 自底向上的后序</strong>，不用真的建树递归。每个节点维护一个左偏树（它子树里所有忍者的工资，<strong>大根堆</strong>），再配两个聚合量：<code>size</code>（人数）和 <code>sum</code>（工资和）。若 <code>sum &gt; m</code>，就把工资最大的（堆顶）弹掉，直到不超预算——这就是「在这棵子树里挑最省的一批人」。</p>
 <p><strong>关键一步</strong>：<code>compute()</code> 的主循环（i 从 n 到 1）：</p>
-<pre><code>h = find(i); hsize = size[h]; hsum = sum[h];
+<pre><code>// 【语法提示】long long 是 64 位整数（约 ±9×10^18），防溢出；while 在条件成立时反复执行；
+//   if / else 根据条件走不同分支；++ 加 1，-- 减 1
+// 把 find(i); hsize = size[h]; hsum = sum[h] 的结果赋给 h
+h = find(i); hsize = size[h]; hsum = sum[h];
 while (hsum &gt; m) {                    // 超预算 → 弹掉工资最高的
     pop(h); hsize--; hsum -= cost[h]; h = find(i);
 }
 ans = max(ans, (long long) hsize * ability[i]);   // 以 i 为子树头
 if (i &gt; 1) {                          // 再把整堆并进父亲
-    p = find(leader[i]); psize = size[p]; psum = sum[p];
-    father[p] = father[h] = merge(p, h);
+    p = find(leader[i]); psize = size[p]; psum = sum[p];  // 计算右边表达式的结果，赋给 p
+    father[p] = father[h] = merge(p, h);  // 把 father[h] = merge(p, h) 的结果赋给 father[p]
     size[father[p]] = psize + hsize;   // ← 头可能变了，必须写在新头上
-    sum[father[p]] = psum + hsum;
+    sum[father[p]] = psum + hsum;  // 把 psum + hsum 的结果赋给 sum[father[p]]
 }</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ul><li><strong><code>size</code>/<code>sum</code> 一定要写在新头上</strong>（<code>father[p]</code> 或 <code>father[h]</code>，<code>merge</code> 之后才知道是谁）。写成 <code>size[p]</code> 是这类题最经典的错。</li><li>读入顺序：原 Java 是<strong>先把所有 <code>cost</code> 读完，再调用 <code>prepare()</code></strong>——因为 <code>prepare()</code> 里要 <code>sum[i] = cost[i]</code>。C++ 版保持同样顺序，提前调就全 0。</li><li>弹完之后要重新 <code>h = find(i)</code>：<code>pop(h)</code> 的返回值是新头，但循环里可能弹了不止一次。</li><li>答案用 <code>long long</code>：<code>size</code> 到 10⁵，<code>ability</code> 到 10⁹，乘起来 10¹⁴。</li><li>选中的是「子树 i 里的任意忍者」，不要求含 <code>i</code> 本人；收益按<strong>子树头的能力</strong>算。</li><li>工资上限是 m，所以每个忍者至少能被选入，不会出现永远超预算的死循环。</li></ul>
@@ -190,16 +206,20 @@ if (i &gt; 1) {                          // 再把整堆并进父亲
 <p>这个问题的答案是「<strong>分块取中位数</strong>」（保序回归 / PAVA 单调栈）：</p>
 <ul><li>把 <code>A'</code> 从左到右切块，每块的值都取该块的<strong>中位数</strong>；</li><li>如果新块的「当前中位数」< 前一块的中位数，就把两块合并，重新取中位数；</li><li>用一个<strong>单调栈</strong>存块，栈里中位数单调不减。</li></ul>
 <p><strong>关键一步</strong>：每块用一个大根左偏树实现「只保留小的那一半」，堆顶就是中位数：</p>
-<pre><code>while (stackSize &gt; 0) {
+<pre><code>// 【语法提示】while 在条件成立时反复执行；if / else 根据条件走不同分支；
+//   整数 / 整数是整除，小数部分丢掉；++ 加 1，-- 减 1
+while (stackSize &gt; 0) {  // 当 stackSize &gt; 0 成立时循环
+    // 把 find(stack[stackSize]); cur = find(i) 的结果赋给 pre
     pre = find(stack[stackSize]); cur = find(i);
     if (arr[pre] &lt;= arr[cur]) break;              // 中位数没掉，不用合并
-    s = size[pre] + size[cur];
-    cur = merge(pre, cur);
+    s = size[pre] + size[cur];  // 把 size[pre] + size[cur] 的结果赋给 s
+    cur = merge(pre, cur);  // 把 merge(pre, cur) 的结果赋给 cur
     while (s &gt; (i - from[pre] + 1 + 1) / 2) {     // 大根堆只保留到中位数
-        cur = pop(cur); s--;
+        cur = pop(cur); s--;  // 把 pop(cur); s-- 的结果赋给 cur
     }
+    // 把 from[pre]; to[cur] = i; size[cur] = s 的结果赋给 from[cur]
     from[cur] = from[pre]; to[cur] = i; size[cur] = s;
-    stackSize--;
+    stackSize--;  // stackSize 减 1
 }</code></pre>
 <p><code>(len + 1) / 2</code> 是该块保留的个数：合并后堆里只剩<strong>较小的 ⌈len/2⌉ 个</strong>，大根堆的堆顶就是<strong>第 ⌈len/2⌉ 小的数</strong>（下中位数）。最后每块的堆顶值写回 <code>from..to</code> 区间，<code>B[i] = ans[i] + i</code>。</p>
 <p><strong>边界与易错</strong>：</p>
@@ -213,19 +233,23 @@ if (i &gt; 1) {                          // 再把整堆并进父亲
 <span id="problem-followup1" aria-hidden="true"></span><h3 id="p8">八、FollowUp：可并堆2（P11266）</h3>
 <p><strong>关键观察</strong>：这是课上没讲、但完全由课上代码拼出来的模版题。它把「集合」当成<strong>有名字的堆</strong>：<code>root[x]</code> 记录集合 <code>x</code> 当前的堆头编号，于是「把集合 y 合并到集合 x」不再需要 <code>find</code>，直接 <code>merge(root[x], root[y])</code>。四种操作里有两种要动树中间（删任意元素 <code>y</code>、把 <code>y</code> 改小），所以必须用上一题的 <code>remove</code> + <code>up[]</code>。</p>
 <p><strong>关键一步</strong>：每个操作之后都要<strong>把新堆头的并查集与 <code>up</code> 洗干净</strong>：</p>
-<pre><code>// op 0：集合 x 中删掉元素 y
-root[x] = remove(y);
+<pre><code>// 【语法提示】if / else 根据条件走不同分支
+// op 0：集合 x 中删掉元素 y
+root[x] = remove(y);  // 把 remove(y) 的结果赋给 root[x]
+// 如果 root[x] != 0 成立，执行大括号里的语句
 if (root[x] != 0) { father[root[x]] = root[x]; up[root[x]] = 0; }
 
 // op 2：集合 y 并入集合 x
-root[x] = merge(root[x], root[y]);
+root[x] = merge(root[x], root[y]);  // 把 merge(root[x], root[y]) 的结果赋给 root[x]
+// 如果 root[x] != 0 成立，执行大括号里的语句
 if (root[x] != 0) { father[root[x]] = root[x]; up[root[x]] = 0; }
 
 // op 3：集合 x 中元素 y 改小为 z
-int h = remove(y);
-num[y] = z;
+int h = remove(y);  // 定义 h，初值 = remove(y)
+num[y] = z;  // 把 z 的结果赋给 num[y]
 father[y] = y;                 // y 重新成为单点堆
-root[x] = merge(h, y);
+root[x] = merge(h, y);  // 把 merge(h, y) 的结果赋给 root[x]
+// 如果 root[x] != 0 成立，执行大括号里的语句
 if (root[x] != 0) { father[root[x]] = root[x]; up[root[x]] = 0; }</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ul><li>因为「改值只可能变小」，<code>y</code> 改小之后<strong>直接当单点堆合并</strong>就行，不用做「向下调整」。</li><li><code>root[]</code> 是集合编号到堆头的映射，<strong>集合 y 从此作废</strong>（题目保证以后不会再有以 y 做编号的操作）。</li><li>小根堆的 tie-break 是「值相同按编号小」，和模版1 一致。</li><li><code>MAXN = 1000001</code>（n、m 到 10⁶），必须快读；输出只在 <code>op 1</code> 发生。</li><li><code>remove</code> 里的 <code>for</code> 修 <code>dist</code> 那段和断罪者完全一样，是同一份代码。</li></ul>

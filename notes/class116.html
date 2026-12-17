@@ -37,10 +37,12 @@ a{color:var(--acc)}
 <p><strong>关键观察</strong>：随便删掉两个<strong>值不同</strong>的数，水王不会变。若水王在这两个数里，它少一个，剩下的次数仍 <code>&gt; n/2 - 1 = (n-2)/2</code>；若不在，它一个没少而分母变小，更还是水王。所以「成对消掉不同的数」这个操作对答案无损，一趟扫描就能把候选逼出来。</p>
 <p><strong>为什么这么设计状态</strong>：把「删对子」压缩成两个变量——<code>cand</code> 记当前候选，<code>hp</code> 记它的净胜次数（自己出现次数减去被它抵消掉的异己个数）。来一个 <code>num</code>：<code>hp == 0</code> 就换候选并回血到 1；同值加血；异值减血。扫描结束时若 <code>hp &gt; 0</code>，<code>cand</code> 是<strong>唯一可能</strong>的答案，但只是可能。</p>
 <p><strong>关键一步</strong>：必须再扫一遍验真身。摩尔投票只保证「有答案时答案一定是 <code>cand</code>」，不保证 <code>cand</code> 真是答案。</p>
-<pre><code>if (hp == 0) return -1;          // 全部抵消干净，连候选都没有
-hp = 0;
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   a ? b : c：条件真取 b，假取 c；整数 / 整数是整除，小数部分丢掉
+if (hp == 0) return -1;          // 全部抵消干净，连候选都没有
+hp = 0;  // 把 0 的结果赋给 hp
 for (int num : nums) if (num == cand) hp++;
-return hp &gt; (int)nums.size() / 2 ? cand : -1;</code></pre>
+return hp &gt; (int)nums.size() / 2 ? cand : -1;  // 返回 hp &gt; (int)nums.size() / 2 ? cand : -1</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ol><li><code>hp == 0</code> 只说明候选被清空，后面还可能冒出新的，不能中途 <code>break</code> 判死。</li><li>忘了第二趟统计，<code>[1,2,3]</code> 会错答 3。</li><li>判据是严格大于 <code>n/2</code>（整数除法），<code>hp &gt;= n/2</code> 会把 <code>[1,1,2,2]</code> 这类错判。</li><li>原题 LeetCode 169 保证答案存在；本实现按「可能不存在返回 -1」写，<code>hp == 0</code> 这一支就是为它准备的。</li></ol>
 <p><strong>自测</strong>：输入 <code>7 / 2 2 1 1 1 2 2</code>，应输出 <code>2</code>（本次已运行）。再输入 <code>3 / 1 2 3</code>，应输出 <code>-1</code>（本次已运行）——这条专抓「只投票不验真身」，错解会给 <code>3</code>。</p>
@@ -49,7 +51,10 @@ return hp &gt; (int)nums.size() / 2 ? cand : -1;</code></pre>
 <span id="problem-code04_splitsamewaterking" aria-hidden="true"></span><h3 id="p2">二、Code04：合法分割的最小下标</h3>
 <p><strong>关键观察</strong>：如果左右两段的水王都是 <code>x</code>，则 <code>cnt_L(x) &gt; L/2</code>、<code>cnt_R(x) &gt; R/2</code>，相加得 <code>cnt(x) &gt; n/2</code>。所以 <code>x</code> 必然是<strong>全局</strong>水王，而全局水王唯一。于是整个问题塌缩成「只盯全局水王一个值，从左往右扫，看哪个位置能让它两边都过半」。</p>
 <p><strong>关键一步</strong>：一趟摩尔投票定出 <code>cand</code>，再数总词频 <code>hp</code>；随后扫 <code>i = 0 .. n-2</code>，维护 <code>lc</code>（左段词频）和 <code>rc</code>（右段词频，初值 <code>hp</code>），判两个<strong>长度不同</strong>的严格不等式：</p>
-<pre><code>if (nums[i] == cand) { lc++; rc--; }
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；整数 / 整数是整除，小数部分丢掉；++ 加 1，-- 减 1；
+//   return 结束函数并返回结果
+if (nums[i] == cand) { lc++; rc--; }  // 如果 nums[i] == cand 成立，执行大括号里的语句
+// 如果 lc &gt; (i + 1 成立，执行 / 2 &amp;&amp; rc &gt; (n - i - 1) / 2) return i
 if (lc &gt; (i + 1) / 2 &amp;&amp; rc &gt; (n - i - 1) / 2) return i;</code></pre>
 <p>因为 <code>i</code> 递增，第一个命中的就是最小下标；循环到 <code>n-2</code> 保证右段非空。</p>
 <p><strong>边界与易错</strong>：</p>

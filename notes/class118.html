@@ -36,8 +36,9 @@ a{color:var(--acc)}
 <h3 id="p1">一、原理：deep、父亲链与往上跳的倍增表</h3>
 <p><strong>关键观察</strong>：树上每个点只有一条通到根的父亲链，长度最多 n。把「父亲」看成 0 号节点，并令 <code>deep[0] = 0</code>（其余点从 1 开始数），这一条哨兵同时干掉了两件麻烦事：根的父节点是 0 而不是空，以及「跳过头」时自然跳不动——因为 0 的深度比任何目标的深度都小。整棵树只用 <code>deep[]</code> 和 <code>stjump[][]</code> 两张表就够本集所有题，父亲链本身已经存在 <code>stjump[u][0]</code> 里。</p>
 <p><strong>关键一步</strong>：树上版本和 117 的线段版本是同一条递推：</p>
-<pre><code>stjump[u][0] = f;                                  // 往上跳 1 步 = 父节点
-for (int p = 1; p &lt;= power; p++)
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；++ 加 1，-- 减 1
+stjump[u][0] = f;                                  // 往上跳 1 步 = 父节点
+for (int p = 1; p &lt;= power; p++)  // for 循环：p &lt;= power 时执行，每轮 p++
     stjump[u][p] = stjump[stjump[u][p-1]][p-1];    // 往上跳 2^p 步</code></pre>
 <p>建表必须<strong>从上往下</strong>做 dfs（父先算完，子才能引用父的整行），这正好是「dfs 入口处填表」的自然位置。</p>
 <p><strong>边界与易错</strong>：</p>
@@ -48,12 +49,15 @@ for (int p = 1; p &lt;= power; p++)
 <span id="problem-code01_kthancestor" aria-hidden="true"></span><h3 id="p2">二、Code01：树节点的第 K 个祖先</h3>
 <p><strong>关键观察</strong>：<code>getKthAncestor(i, k)</code> 就是「从 i 往上走 k 步」。k 拆成二进制，正好对上预处理的 <code>2^p</code> 步表——<strong>目标不是「走 k 步」，而是「走到第 <code>deep[i] - k</code> 层」</strong>，用层号当判据省掉一次减法。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>if (deep[i] &lt;= k) return -1;          // k 步会走出根，直接判死
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   ++ 加 1，-- 减 1；return 结束函数并返回结果
+if (deep[i] &lt;= k) return -1;          // k 步会走出根，直接判死
 int s = deep[i] - k;                  // 目标层数
-for (int p = power; p &gt;= 0; p--) {
+for (int p = power; p &gt;= 0; p--) {  // for 循环：p &gt;= 0 时执行，每轮 p--
+    // 如果 deep[stjump[i][p]] &gt;= s 成立，执行 i = stjump[i][p]
     if (deep[stjump[i][p]] &gt;= s) i = stjump[i][p];
 }
-return i;</code></pre>
+return i;  // 返回 i</code></pre>
 <p><code>&gt;= s</code> 而不是 <code>&gt; s</code>：跳到 s 层就停，再往上就过了。<code>stjump[i][p]</code> 若已经是 0，<code>deep[0] = 0 &lt; s</code>（s ≥ 1），条件不成立，所以永远跳不出根。</p>
 <p><strong>边界与易错</strong>：</p>
 <ol><li>先判 <code>deep[i] &lt;= k</code> 返回 -1，而不是靠循环兜底：k 可能比 <code>2^power</code> 还大，循环里根本走不到。</li><li><code>k = 0</code> 时 <code>s = deep[i]</code>，没有任何跳能让 <code>deep</code> 变大，返回 i 本身。</li><li>LeetCode 会<strong>反复 new TreeAncestor</strong>（一堆测试共用静态数组），所以 <code>fill(head, head + n, 0)</code> 必须按当前 <code>n</code> 清，不能只清一次。</li><li>节点编号 0-based，<code>head</code> 要从 0 开始清、<code>for (i = 1; i &lt; n; i++) addEdge(parent[i], i)</code>，根 0 没有入边。</li><li><code>deep[0] = 0</code> 保证了「目标层」判断不会误伤 0 号哨兵。</li><li>这份实现是 <code>static</code> 成员 + 内层类，Java 里内层类带静态成员要 Java 16+，LeetCode 现在默认够；C++ 无此限制。</li></ol>
@@ -65,14 +69,18 @@ return i;</code></pre>
 <p><strong>为什么按这几版演进</strong>：逻辑上只有一份（<code>Multiply1</code> 的递归 dfs）；<code>Multiply2</code> 把 dfs 改成显式栈 <code>ufe[][]</code> 存 <code>(u, f, e)</code> 三元组。原因在注释里写得很直白——洛谷这道题的数据很毒，50 万点长链会让 Java 递归爆栈，C++ 虽然常能过，但本地 w64devkit 的 2MB 线程栈同样会爆。两版<strong>倍增部分一字不差</strong>，只换了 dfs 的写法。</p>
 <p><strong>状态与不变量</strong>：<code>deep[u]</code> 是 u 在第几层（根为 1，<code>deep[0] = 0</code>）；<code>stjump[u][p]</code> 是 u 往上 <code>2^p</code> 步的点（越过根就是 0）。不变量是「表在 dfs 入口就填满，任何时刻查询都只读已经填好的行」。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>// 1) 提到同深
-for (int p = power; p &gt;= 0; p--)
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   ++ 加 1，-- 减 1；return 结束函数并返回结果
+// 1) 提到同深
+for (int p = power; p &gt;= 0; p--)  // for 循环：p &gt;= 0 时执行，每轮 p--
+    // 如果 deep[stjump[a][p]] &gt;= deep[b] 成立，执行 a = stjump[a][p]
     if (deep[stjump[a][p]] &gt;= deep[b]) a = stjump[a][p];
-if (a == b) return a;
+if (a == b) return a;  // 如果 a == b 成立，返回 a
 // 2) 一起往上跳，停在 LCA 的两个儿子
-for (int p = power; p &gt;= 0; p--)
+for (int p = power; p &gt;= 0; p--)  // for 循环：p &gt;= 0 时执行，每轮 p--
+    // 如果 stjump[a][p] != stjump[b][p] 成立，执行大括号里的语句
     if (stjump[a][p] != stjump[b][p]) { a = stjump[a][p]; b = stjump[b][p]; }
-return stjump[a][0];</code></pre>
+return stjump[a][0];  // 返回 stjump[a][0]</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ol><li>第一步判据是 <code>deep[...] &gt;= deep[b]</code>；写成 <code>&gt;</code> 会永远差一层。第二步判据是「不相等」，写反就跳过头。</li><li>a、b 一开始就相同时（一个是另一个的祖先）必须提前返回，否则第二步会把两者一起推到根以上。</li><li><code>stjump[a][p] = 0</code> 时 <code>deep[0] = 0</code>，第一步自然不跳；第二步里两者都为 0 时相等，也不跳——这两处都靠 0 号哨兵兜住，<strong>不需要额外判空</strong>。</li><li>邻接表要 <code>MAXN &lt;&lt; 1</code>：无向边双存，<code>n = 5×10⁵</code> 时 100 万条。</li><li>dfs 里 <code>if (to[e] != f)</code> 防回头；不能只判「没访问过」，树上有环时会漏。</li><li><code>power</code> 用 <code>log2(n)</code>（n=500000 时 18），不要拍到 20 跑满，多出来的高位会白跳。</li><li>迭代版 <code>ufe</code> 栈大小 <code>MAXN</code> 够用：每点最多一帧；<code>e == -1</code> 表示首次进入，<code>e == 0</code> 表示边处理完。</li></ol>
 <p><strong>自测</strong>：洛谷 P3379 样例 <code>5 5 4</code>，边 <code>3-1 2-4 5-1 1-4</code>，询问 <code>(2,4) (3,2) (3,5) (1,2) (4,5)</code>，两版都应输出 <code>4 / 4 / 1 / 4 / 4</code>（本次已运行，两版输出逐个一致）。第一问专抓「提到同深后忘了再判相等」：2 的父就是 4，第一步结束 a 已等于 4。<code>tests.cpp</code> 里 300 组随机树 × 100 次询问与 BFS 暴力对拍，500000 点菊花（递归版）与 500000 点长链（迭代版）跑边界。</p>
@@ -83,13 +91,15 @@ return stjump[a][0];</code></pre>
 <p><strong>为什么按这几版演进</strong>：<code>Tarjan1</code> 是标准递归版（<code>find</code> + <code>tarjan</code> 两个递归）；<code>Tarjan2</code> 为了改迭代版，先对递归版做了一次等价变形——注释掉子节点回溯后的 <code>father[v] = u</code>，改在 u 自己处理完询问之后写 <code>father[u] = f</code>，然后照着这个形状摊平成显式栈，<code>find</code> 也改成用数组当栈的两段式（先一路压，再统一挂到根）。两版的<strong>答案与询问顺序完全一致</strong>，只是谁在什么时候合并父亲。</p>
 <p><strong>状态与不变量</strong>：<code>visited[u]</code> = u 已进 dfs；<code>father[u]</code> 是并查集代表（初始 <code>father[i] = i</code>）。不变量：任一时刻，<strong>已访问点的集合里，每个并查集恰好是一片已经回溯完的子树</strong>，其代表是该子树在 dfs 树上的最高点。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>// 递归版：子节点回溯后才并上来
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支
+// 递归版：子节点回溯后才并上来
 tarjan(v, u); father[v] = u;
 
 // 迭代版必须换写法：u 的询问先答，再并给父亲
-for (q = headQuery[u]; q != 0; q = queryNext[q])
+for (q = headQuery[u]; q != 0; q = queryNext[q])  // for 循环：q != 0 时执行，每轮 q = queryNext[q]
+    // 如果 visited[queryTo[q]] 成立，执行 ans[queryIndex[q]] = find(queryTo[q])
     if (visited[queryTo[q]]) ans[queryIndex[q]] = find(queryTo[q]);
-father[u] = f;</code></pre>
+father[u] = f;  // 把 f 的结果赋给 father[u]</code></pre>
 <p>顺序是命门：<code>find(v)</code> 必须在 <code>father[u] = f</code> <strong>之前</strong>。反过来的话 u 已经被并进父亲，<code>find(v)</code> 会把 LCA 抬到 u 的祖先，答案整体偏上。</p>
 <p><strong>边界与易错</strong>：</p>
 <ol><li>询问要<strong>双挂</strong>（<code>addQuery(u,v,i)</code> 和 <code>addQuery(v,u,i)</code>），否则从后处理的那端点看不到对方，答案空缺为 0。</li><li><code>visited[v]</code> 判的是对方<strong>是否已进 dfs</strong>，不是「是否回溯完」——回溯完的点仍在集合里，照样是有效信息。</li><li>递归版 <code>father[v] = u</code> 的位置在递归调用返回之后；迭代版对应的是 <code>e == 0</code> 分支——<strong>两个位置其实等价</strong>，因为迭代栈在子帧结束时才轮到 u 帧继续。</li><li><code>qcnt</code> 和 <code>tcnt</code> 都从 1 开始，<code>head</code> 数组 1~n 清零，<code>visited</code> 也要（多组数据时必需）。</li><li><code>find</code> 的迭代版只用 <code>father</code> 一个数组，第二段循环就是在做路径压缩，别写成只挂第一层。</li><li><code>ans</code> 按 <code>queryIndex</code> 回填，所以同一对点问两次也能各答各的。</li><li>根节点的 <code>f = 0</code>，会把 <code>father[root]</code> 写成 0；<code>0</code> 号从未 <code>visited</code>，不影响判断。</li></ol>

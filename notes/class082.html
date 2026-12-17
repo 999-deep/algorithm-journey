@@ -37,10 +37,12 @@ a{color:var(--acc)}
 <p><strong>题目</strong>：<code>prices[i]</code> 是第 i 天股价，只能选一天买入、之后另一天卖出，求最大利润；不能盈利返回 0。</p>
 <p><strong>关键观察</strong>：暴力是枚举买入日 i 和卖出日 j（i < j）。但固定卖出日 j 时，唯一要挑的是 <code>0..j-1</code> 里的最低价——所以一边往后走一边维护「到目前为止的最小值」就够了，买入日不用枚举。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>int ans = 0;
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；++ 加 1，-- 减 1；min / max 取较小 / 较大的值
+int ans = 0;  // 定义 ans，初值 = 0
+// for 循环：i &lt; (int)prices.size() 时执行，每轮 i++
 for (int i = 1, min = prices[0]; i &lt; (int)prices.size(); i++) {
     min = std::min(min, prices[i]);        // min : 0...i 范围上的最小值
-    ans = std::max(ans, prices[i] - min);
+    ans = std::max(ans, prices[i] - min);  // 把 std::max(ans, prices[i] - min) 的结果赋给 ans
 }</code></pre>
 <p>先更新 <code>min</code> 再算 <code>prices[i] - min</code>，等价于「当天买当天卖」，差值为 0，不影响最大值；<code>min</code> 从 <code>prices[0]</code> 起步，循环从 i=1 开始，天然保证 i < j 的先后关系。</p>
 <p><strong>边界与易错</strong>：</p>
@@ -54,8 +56,10 @@ for (int i = 1, min = prices[0]; i &lt; (int)prices.size(); i++) {
 <pre><code>最大利润 = Σ max(0, prices[i] - prices[i - 1])</code></pre>
 <p>把整条价格曲线切成所有上升段累加，就是这个式子；「当天先卖后买」的许可正是让它不需要考虑持仓重叠。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>int ans = 0;
-for (int i = 1; i &lt; (int)prices.size(); i++) {
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；++ 加 1，-- 减 1；min / max 取较小 / 较大的值
+int ans = 0;  // 定义 ans，初值 = 0
+for (int i = 1; i &lt; (int)prices.size(); i++) {  // for 循环：i &lt; (int)prices.size() 时执行，每轮 i++
+    // ans 加上 std::max(prices[i] - prices[i - 1], 0)
     ans += std::max(prices[i] - prices[i - 1], 0);
 }</code></pre>
 <p>一句话就能写完，但要在草稿上自己证明一次：任何跨多天的持仓，都能拆成「逐日持有」且利润相同，所以不会漏掉更优的方案。</p>
@@ -71,12 +75,14 @@ for (int i = 1; i &lt; (int)prices.size(); i++) {
        = prices[i] + max over j&lt;=i of ( dp1[j] - prices[j] )</code></pre>
 <p>内层这个 <code>max</code> 只跟 j 有关、与 i 无关，而且 j 从 0 到 i 递增——<strong>它就可以边扫边滚动</strong>，这就是 <code>best</code> 数组。</p>
 <p><strong>关键一步</strong>（版本 4，最终形态）：</p>
-<pre><code>int dp1 = 0, best = -prices[0], ans = 0;
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；++ 加 1，-- 减 1；min / max 取较小 / 较大的值
+int dp1 = 0, best = -prices[0], ans = 0;  // 定义 dp1，初值 = 0, best = -prices[0], ans = 0
+// for 循环：i &lt; (int)prices.size() 时执行，每轮 i++
 for (int i = 1, min = prices[0]; i &lt; (int)prices.size(); i++) {
-    min = std::min(min, prices[i]);
-    dp1 = std::max(dp1, prices[i] - min);
-    best = std::max(best, dp1 - prices[i]);
-    ans = std::max(ans, best + prices[i]);
+    min = std::min(min, prices[i]);  // 把 std::min(min, prices[i]) 的结果赋给 min
+    dp1 = std::max(dp1, prices[i] - min);  // 把 std::max(dp1, prices[i] - min) 的结果赋给 dp1
+    best = std::max(best, dp1 - prices[i]);  // 把 std::max(best, dp1 - prices[i]) 的结果赋给 best
+    ans = std::max(ans, best + prices[i]);  // 把 std::max(ans, best + prices[i]) 的结果赋给 ans
 }</code></pre>
 <p>四个版本的演进是：v1 枚举 j（O(n²)，会超时）→ v2 引入 <code>best</code> 数组（去掉枚举）→ v3 把三个并列循环合成一个 → v4 把三个数组压成三个变量。后两步是<strong>等义改写</strong>，不需要新洞察，但顺序不能乱：<code>best</code> 必须用<strong>更新后</strong>的 <code>dp1</code>，<code>ans</code> 必须用<strong>更新后</strong>的 <code>best</code>。</p>
 <p><strong>边界与易错</strong>：</p>
@@ -90,10 +96,13 @@ for (int i = 1, min = prices[0]; i &lt; (int)prices.size(); i++) {
 <pre><code>dp[i][j] = max( dp[i][j-1],  prices[j] + max over p&lt;j of ( dp[i-1][p] - prices[p] ) )</code></pre>
 <p>内层 <code>max</code> 同样只依赖 j 之前的信息，用一个 <code>best</code> 变量滚动即可，每层 i 是 <code>O(n)</code>。另外 <code>k &gt;= n/2</code> 时，所有上坡都能抓到，等价于无限次交易，直接回股票问题 2——这是把 <code>O(k n)</code> 砍成 <code>O(n)</code> 的剪枝。</p>
 <p><strong>关键一步</strong>（版本 2）：</p>
-<pre><code>for (int i = 1, best; i &lt;= k; i++) {
-    best = dp[i - 1][0] - prices[0];
-    for (int j = 1; j &lt; n; j++) {
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；++ 加 1，-- 减 1；min / max 取较小 / 较大的值
+for (int i = 1, best; i &lt;= k; i++) {  // for 循环：i &lt;= k 时执行，每轮 i++
+    best = dp[i - 1][0] - prices[0];  // 把 dp[i - 1][0] - prices[0] 的结果赋给 best
+    for (int j = 1; j &lt; n; j++) {  // for 循环：j &lt; n 时执行，每轮 j++
+        // 把 std::max(dp[i][j - 1], best + prices[j]) 的结果赋给 dp[i][j]
         dp[i][j] = std::max(dp[i][j - 1], best + prices[j]);
+        // 把 std::max(best, dp[i - 1][j] - prices[j]) 的结果赋给 best
         best = std::max(best, dp[i - 1][j] - prices[j]);
     }
 }</code></pre>
@@ -107,10 +116,13 @@ for (int i = 1, min = prices[0]; i &lt; (int)prices.size(); i++) {
 <p><strong>题目</strong>：无限次交易，但每笔交易（一次完整买卖）付一次手续费 <code>fee</code>，求最大利润。</p>
 <p><strong>关键观察</strong>：两个状态就够——<code>prepare</code> 是「已经买了、且把买入价和手续费一起扣掉之后」的最好情况；<code>done</code> 是空仓时的最大收益。手续费只记在买入侧，卖出时不再重复扣。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>int prepare = -prices[0] - fee;
-int done = 0;
-for (int i = 1; i &lt; (int)prices.size(); i++) {
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；++ 加 1，-- 减 1；min / max 取较小 / 较大的值
+int prepare = -prices[0] - fee;  // 定义 prepare，初值 = -prices[0] - fee
+int done = 0;  // 定义 done，初值 = 0
+for (int i = 1; i &lt; (int)prices.size(); i++) {  // for 循环：i &lt; (int)prices.size() 时执行，每轮 i++
+    // 把 std::max(done, prepare + prices[i]) 的结果赋给 done
     done = std::max(done, prepare + prices[i]);
+    // 把 std::max(prepare, done - prices[i] - fee) 的结果赋给 prepare
     prepare = std::max(prepare, done - prices[i] - fee);
 }</code></pre>
 <p><strong>两行的顺序是关键</strong>：先更新 <code>done</code>，再用新的 <code>done</code> 更新 <code>prepare</code>，含义是「今天卖出后可以立刻在当天重新买入」，这样滚动下去恰好等价于完整的一买一卖只付一次费。反过来先更新 <code>prepare</code> 会漏掉当天卖完再买的情形。</p>
@@ -125,10 +137,15 @@ for (int i = 1; i &lt; (int)prices.size(); i++) {
 <ul><li><code>prepare[i]</code>：0..i 范围内可无限交易、且一定已经扣掉一次买入后的最好情况；</li><li><code>done[i]</code>：0..i 范围内能获得的最大收益。</li></ul>
 <p>卖出后必须空一天，所以 <code>prepare[i]</code> 的买入只能接在 <code>done[i-2]</code> 后面。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>prepare[1] = std::max(-prices[0], -prices[1]);
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；++ 加 1，-- 减 1；min / max 取较小 / 较大的值
+// 把 std::max(-prices[0], -prices[1]) 的结果赋给 prepare[1]
+prepare[1] = std::max(-prices[0], -prices[1]);
+// 把 std::max(0, prices[1] - prices[0]) 的结果赋给 done[1]
 done[1] = std::max(0, prices[1] - prices[0]);
-for (int i = 2; i &lt; n; i++) {
+for (int i = 2; i &lt; n; i++) {  // for 循环：i &lt; n 时执行，每轮 i++
+    // 计算右边表达式的结果，赋给 done[i]
     done[i] = std::max(done[i - 1], prepare[i - 1] + prices[i]);
+    // 计算右边表达式的结果，赋给 prepare[i]
     prepare[i] = std::max(prepare[i - 1], done[i - 2] - prices[i]);
 }</code></pre>
 <p>版本 2 只是变量滚动：先算 <code>curDone</code>，再用 <code>done2 = done[i-2]</code> 更新 <code>prepare</code>，最后 <code>done2 = done1; done1 = curDone</code>。<strong>三行赋值的顺序</strong>是这段代码唯一容易写错的地方，<code>done2</code> 必须在 <code>done1</code> 之后覆盖。</p>
@@ -141,13 +158,15 @@ for (int i = 2; i &lt; n; i++) {
 <p><strong>题目</strong>：给长度 n 的串 s（字符 <code>'D'</code> 减少 / <code>'I'</code> 增加），统计 <code>0..n</code> 的排列 perm 中满足「<code>s[i]=='D'</code> 则 <code>perm[i] &gt; perm[i+1]</code>，<code>'I'</code> 则 <code>perm[i] &lt; perm[i+1]</code>」的个数，模 1e9+7。</p>
 <p><strong>关键观察</strong>：直接枚举排列是 <code>(n+1)!</code>，但约束只比较相邻两项的大小——<strong>相对名次</strong>就够了，不需要知道具体用了哪些数。于是「猜法」：来到第 i 位时，只记上一位置 <code>perm[i-1]</code> 在「尚未使用的数字」里排第几：比它小的未用数字有 <code>less</code> 个，比它大的有 <code>n - i - less</code> 个。状态只有 <code>(i, less)</code>。</p>
 <p><strong>关键一步</strong>：<code>D</code> 时下一个 <code>less'</code> 只能取 <code>0..less-1</code>；<code>I</code> 时只能取 <code>less..n-i-1</code>。枚举版就是把这些 <code>less'</code> 加起来；观察出这是<strong>前缀和/后缀和</strong>之后：</p>
-<pre><code>if (i == 0 || str[i - 1] == 'D') {
-    dp[i][1] = dp[i + 1][0];
-    for (int less = 2; less &lt;= n; less++)
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；% 是取余；
+//   ++ 加 1，-- 减 1
+if (i == 0 || str[i - 1] == 'D') {  // 如果 i == 0 || str[i - 1] == 'D' 成立，进入这个分支
+    dp[i][1] = dp[i + 1][0];  // 把 dp[i + 1][0] 的结果赋给 dp[i][1]
+    for (int less = 2; less &lt;= n; less++)  // for 循环：less &lt;= n 时执行，每轮 less++
         dp[i][less] = (dp[i][less - 1] + dp[i + 1][less - 1]) % mod;   // 前缀和
-} else {
+} else {  // 否则（上面条件不成立时）
     dp[i][n - i - 1] = dp[i + 1][n - i - 1];
-    for (int less = n - i - 2; less &gt;= 0; less--)
+    for (int less = n - i - 2; less &gt;= 0; less--)  // for 循环：less &gt;= 0 时执行，每轮 less--
         dp[i][less] = (dp[i][less + 1] + dp[i + 1][less]) % mod;       // 后缀和
 }</code></pre>
 <p>答案取 <code>dp[0][n]</code>：第 0 位之前没有已用数字，<code>less</code> 就是全部 n+1 个数。</p>

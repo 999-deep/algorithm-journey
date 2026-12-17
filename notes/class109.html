@@ -61,10 +61,11 @@ add(tree2, x, sum(tree1, x - 1));      // 当前值接在更小的值后面，�
 <blockquote><p>树状数组的节点不一定只放「和」。这里放的是二元组 <code>(最长长度, 该长度的个数)</code>。</p></blockquote>
 <p><strong>关键观察</strong>：要的不是 LIS 长度，而是最长那一档的方案数。合并两条信息时规则是：<strong>长度不同，取长的（连同它的计数）；长度相同，计数相加</strong>。这条规则可结合、可交换，所以能塞进树状数组的节点。这个套路在 110 之后用线段树维护 LIS 时一模一样。</p>
 <p><strong>关键一步</strong>：<code>query(i)</code> 从树里取出「结尾值 <code>≤ i</code> 的最长长度 <code>maxLen</code> 与计数 <code>maxLenCnt</code>」（结果放两个静态变量里），<code>add(i, len, cnt)</code> 把一条信息并进所有覆盖节点。对每个 <code>num</code>：</p>
-<pre><code>i = rank(num);
+<pre><code>// 【语法提示】if / else 根据条件走不同分支
+i = rank(num);  // 把 rank(num) 的结果赋给 i
 query(i - 1);                        // 只能接在严格更小的值后面
 if (maxLen == 0) add(i, 1, 1);       // 前面没有更小的，自己单独成串
-else             add(i, maxLen + 1, maxLenCnt);</code></pre>
+else             add(i, maxLen + 1, maxLenCnt);  // 否则走这个分支</code></pre>
 <p>最后 <code>query(m)</code> 取全局最优，返回 <code>maxLenCnt</code>。</p>
 <p><strong>边界与易错</strong>：</p>
 <ul><li><code>query(i - 1)</code>，不是 <code>query(i)</code>：题目要严格递增，相等的值接不上。</li><li><code>maxLen == 0</code> 必须单独判，否则会变成「长度 1 的串接在长度 0 后面」，计数错。</li><li><code>query</code> / <code>add</code> 里两个分支的顺序别写反：先判「等长 → 计数相加」，再判「更长 → 整条替换」。写成 <code>else</code> 会把等长分支吃掉。</li><li>力扣会<strong>连续调用多次</strong>，每次都要把 <code>treeMaxLen</code>、<code>treeMaxLenCnt</code> 的 <code>1..m</code> 清干净（原 java 是 <code>Arrays.fill(treeMaxLen, 1, m + 1, 0)</code>，左闭右开）。</li><li>刻意构造的锯齿数据能让计数远超 <code>int</code>；题面数据不会这么给。<strong>待核实</strong>：本题答案是否在题面里显式保证落在 <code>int</code> 内（原版就是 <code>int</code>，本稿照抄）。</li></ul>
@@ -76,10 +77,11 @@ else             add(i, maxLen + 1, maxLenCnt);</code></pre>
 <blockquote><p>区间数颜色的模板题：<strong>离线 + 树状数组</strong>。</p></blockquote>
 <p><strong>关键观察</strong>：一个颜色在区间里出现很多次，只能数一次。规定「只数它在区间内的<strong>最后一次出现</strong>」，问题就变成「区间里有多少个位置被标了 1」。于是把 <code>tree</code> 做成 0/1 数组：某个位置是 1，当且仅当它是自己颜色的<strong>当前最后出现位置</strong>。颜色多了不要紧，<code>sum(r) - sum(l-1)</code> 就是 <code>[l,r]</code> 里不同颜色数。</p>
 <p><strong>关键一步</strong>：询问按右端点 <code>r</code> 升序排；指针 <code>s</code> 从 1 只增不减，扫到某条询问的 <code>r</code> 时：</p>
-<pre><code>color = arr[s];
+<pre><code>// 【语法提示】if / else 根据条件走不同分支
+color = arr[s];  // 把 arr[s] 的结果赋给 color
 if (colorMap[color] != 0) add(colorMap[color], -1);   // 旧位置作废
 add(s, 1);                                            // 新位置成为最后出现位置
-colorMap[color] = s;</code></pre>
+colorMap[color] = s;  // 把 s 的结果赋给 colorMap[color]</code></pre>
 <p>然后 <code>ans[编号] = range(l, r)</code>。为什么对：截至 <code>r</code>，每种颜色的最后出现位置唯一，在区间内的那些正好被数到，在区间外的那些在 <code>sum(r)</code> 里也不会被数。</p>
 <p><strong>边界与易错</strong>：</p>
 <ul><li>必须按<strong>右端点</strong>排序；按左端点或原编号排都不成立。</li><li>答案要按原编号回填 <code>ans[query[cur][2]]</code>，不能按排序后的顺序输出。</li><li>树状数组的上界是 <code>n</code>（位置域），不是颜色值域 <code>10^6</code>。</li><li>原 java 是 <code>int[MAXN][3]</code> 直接对二维数组排序；C++ 的 <code>int[3]</code> 不可拷贝构造，<code>std::sort</code> 会编译失败，改成排下标数组 <code>order</code>，比较的仍是 <code>query[x][1]</code>。</li><li>原 java 的 <code>map</code> 撞 <code>std::map</code>，改叫 <code>colorMap</code>。</li><li>原文件自带手写 <code>FastReader</code>（按字节读、<code>1&lt;&lt;16</code> 缓冲）；C++ 关同步的 <code>cin</code> 读 <code>2×10^6</code> 个 int 在 <code>-O2</code> 下足够快，这层壳不再是必需。</li><li>多次调用要先 <code>reset()</code>（<code>tests.cpp</code> 里就这么用）。</li></ul>
@@ -91,11 +93,13 @@ colorMap[color] = s;</code></pre>
 <blockquote><p>这题是「把动作次数翻译成逆序对」的典型，同时吃到了本集两个前置：022 归并、059 链式前向星。</p></blockquote>
 <p><strong>关键观察</strong>：相邻交换把数组变成某个目标排列的最少次数 = 当前排列相对目标排列的<strong>逆序对数</strong>。所以只要定出「每个位置的字符最终去哪」，剩下就是数逆序对。目标排列由<strong>外侧配对</strong>定：左边第 <code>k</code> 个还没定的位置配右半边对称位 <code>n-k+1</code>，落单的那个字符去正中间。</p>
 <p><strong>关键一步</strong>：用树状数组维护「位置还在不在场上」（在场 1、配掉 0）：<code>k = sum(l)</code> 就是「<code>l</code> 左边还剩几个可用位置」，于是左端点去第 <code>k</code> 位、和它配对的 <code>r</code> 去 <code>n-k+1</code>；<code>l &gt;= r</code> 说明这个字符落单，去 <code>(1+n)/2</code>。每次配对后 <code>add(r, -1)</code> 把右端点从场上撤掉。<code>arr[i]</code> 记「位置 <code>i</code> 的字符最终去哪」，最后 <code>number(1, n)</code> 归并数逆序对。</p>
-<pre><code>if (arr[l] == 0) {
-    r = pop(s[i] - 'a');
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；整数 / 整数是整除，小数部分丢掉
+if (arr[l] == 0) {  // 如果 arr[l] == 0 成立，进入这个分支
+    r = pop(s[i] - 'a');  // 把 pop(s[i] - 'a') 的结果赋给 r
+    // 如果 l &lt; r 成立，执行大括号里的语句
     if (l &lt; r) { k = sum(l); arr[l] = k; arr[r] = n - k + 1; }
-    else { arr[l] = (1 + n) / 2; }
-    add(r, -1);
+    else { arr[l] = (1 + n) / 2; }  // 否则（上面条件不成立时）
+    add(r, -1);  // 调用 add(r, -1)
 }</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ul><li><code>pop</code> 取的是位置列表的<strong>栈顶</strong>（最后一次出现），不是队头；列表用链式前向星 <code>pre[]</code> 串起来，<code>push</code> 头插、<code>pop</code> 取头。</li><li><code>arr[l] != 0</code> 的位置要整段跳过：它早就作为某个右端点被配走了，此时不能再 <code>pop</code> 该字符。</li><li>配对后必须 <code>add(r, -1)</code>，否则 <code>sum(l)</code> 会把已经用掉的位置数进去。</li><li><code>n ≤ 2000</code>，逆序对最多约 <code>2×10^6</code>，<code>int</code> 够用（原版就是 <code>int</code>）。</li><li>归并同样要拆 <code>f(l,m) + f(m+1,r) + merge(...)</code> 三条语句，理由与第 1 题相同。</li></ul>

@@ -84,10 +84,11 @@ in : 2999   out: 62513911</code></pre>
 <p><strong>关键观察</strong>：</p>
 <ul><li>「严格大于」逼着第一位必须是红球，因此这类排列与「不过对角线的路径」是同一族，计数就是 <code>n</code>。</li><li><strong>但模数是 100，不是质数</strong>，<code>2·50 = 100</code>、<code>4·25 = 100</code>，任何含因子 2 或 5 的除数都没有逆元。所以通项公式在这里直接死掉——这正是本题存在的意义：<strong>模数不质，就老老实实写公式 4</strong>。</li><li><code>n ≤ 100</code>，O(n²) 只有一万次乘加，取模的开销都可以忽略。</li></ul>
 <p><strong>关键一步</strong>：</p>
-<pre><code>f[0] = 1;
-for (i = 1; i &lt;= n; i++)
-  for (l = 0; l &lt; i; l++)
-    f[i] = (f[i] + f[l] * f[i-1-l]) % 100;</code></pre>
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；% 是取余；++ 加 1，-- 减 1
+f[0] = 1;  // 把 1 的结果赋给 f[0]
+for (i = 1; i &lt;= n; i++)  // for 循环：i &lt;= n 时执行，每轮 i++
+  for (l = 0; l &lt; i; l++)  // for 循环：l &lt; i 时执行，每轮 l++
+    f[i] = (f[i] + f[l] * f[i-1-l]) % 100;  // 把 (f[i] + f[l] * f[i-1-l]) % 100 的结果赋给 f[i]</code></pre>
 <p>两层循环就是「按第一个元素切开、左边 l 个右边 i-1-l 个」。全程只有 <code>+</code> 和 <code>*</code>，模 100 完全合法。返回值 <code>f[n]</code>。</p>
 <p>先手算确认下标：<code>n = 1</code> 只有「红黑」1 种，<code>n = 2</code> 有「红红黑黑、红黑红黑」2 种，<code>n = 3</code> 有 5 种。序列 <code>1, 2, 5</code> 正好是 <code>C1, C2, C3</code>，说明这题要的是 <code>C_n</code> 而不是 <code>C_{n-1}</code>——「严格大于」和「不少于」差一个下标，一定要手算这一步。</p>
 <p><strong>边界与易错</strong>：</p>
@@ -103,12 +104,14 @@ in : 100   out: 20</code></pre>
 <p><strong>关键观察</strong>：BST 的形状数只看「根左边放几个」，与具体数值无关：根取第 <code>i + 1</code> 小的数，左子树有 <code>i</code> 个节点、右子树有 <code>n-1-i</code> 个，两边形状数相乘再对 <code>i</code> 求和，又是公式 4。</p>
 <p><strong>这题的关键是数据范围的巧合</strong>：<code>C19 = 1767263190 &lt; 2^31-1 = 2147483647</code>，刚好塞进 <code>int</code>；再大一位 <code>C20 = 6564120420</code> 就溢出了。所以返回类型写 <code>int</code> 不是随手写的，是题目卡着边界给的。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>vector&lt;int&gt; f(n + 1);
-f[0] = 1;
-for (int i = 1; i &lt;= n; i++)
-  for (int l = 0; l &lt; i; l++)
-    f[i] += f[l] * f[i - 1 - l];
-return f[n];</code></pre>
+<pre><code>// 【语法提示】vector 是可变长数组；for 按「初值；条件；更新」重复执行；++ 加 1，-- 减 1；
+//   return 结束函数并返回结果
+vector&lt;int&gt; f(n + 1);  // 定义 vector 变量 f
+f[0] = 1;  // 把 1 的结果赋给 f[0]
+for (int i = 1; i &lt;= n; i++)  // for 循环：i &lt;= n 时执行，每轮 i++
+  for (int l = 0; l &lt; i; l++)  // for 循环：l &lt; i 时执行，每轮 l++
+    f[i] += f[l] * f[i - 1 - l];  // f[i] 加上 f[l] * f[i - 1 - l]
+return f[n];  // 返回 f[n]</code></pre>
 <p>注意这里<strong>不能取模</strong>（返回值就是真值），所以 <code>f[l] * f[r]</code> 最大是 <code>C9·C9 = 4862² ≈ 2.4e7</code>，但累加 19 项后到 <code>1.7e9</code>，仍在 <code>int</code> 内。若把 <code>n</code> 放开到 20 就必须换 <code>long long</code>。</p>
 <p><strong>边界与易错</strong>：</p>
 <ul><li><code>n = 0</code>：空树算 1 种，<code>f[0] = 1</code> 是初值不是特判。</li><li><code>n = 1</code>：<code>f[1] = f[0]·f[0] = 1</code>。</li><li>别加 <code>% MOD</code>：加了就和标准答案对不上。</li><li>溢出：<code>n = 19</code> 是题面上限，别自己放宽。</li></ul>
@@ -126,11 +129,13 @@ return f[n];</code></pre>
 <ol><li>分母 <code>2..n</code> 每个数贡献 <code>-1</code> 的指数，分子 <code>n+2..2n</code> 每个数贡献 <code>+1</code>（<code>n+1</code> 那一项两边都不出现，显式置 0）；</li><li>从 <code>2n</code> 倒着扫到 <code>2</code>，把 <code>counts[i]</code> 摊给 <code>minpf[i]</code> 和 <code>i / minpf[i]</code>；</li><li>扫完之后每个质数的指数都 ≥ 0（因为它们整体是整数），逐个快速幂乘起来，再 <code>% p</code>。</li></ol>
 <p><strong>为什么敢说指数不会负</strong>：<code>Cn</code> 是整数，约分后剩下的就是它的质因子分解，指数必然非负。</p>
 <p><strong>关键一步</strong>：倒序扫这一步是整个实现的关键。合数 <code>i</code> 被拆成两个<strong>严格更小</strong>的因子，倒序遍历保证了「轮到 <code>i</code> 时它已经收完了所有分子的贡献」，一遍 O(n) 就拆干净，不需要递归、不需要多轮。</p>
-<pre><code>for (int i = 2 * n; i &gt;= 2; i--) {
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   整数 / 整数是整除，小数部分丢掉；++ 加 1，-- 减 1
+for (int i = 2 * n; i &gt;= 2; i--) {  // for 循环：i &gt;= 2 时执行，每轮 i--
   if (minpf[i] != i) {           // 合数才拆
-    counts[minpf[i]] += counts[i];
+    counts[minpf[i]] += counts[i];  // counts[minpf[i]] 加上 counts[i]
     counts[i / minpf[i]] += counts[i];
-    counts[i] = 0;
+    counts[i] = 0;  // 把 0 的结果赋给 counts[i]
   }
 }</code></pre>
 <p><code>minpf[i] != i</code> 就是「<code>i</code> 不是质数」，因为欧拉筛里质数的最小质因子是它自己。</p>
@@ -166,9 +171,11 @@ in : 1000000 1000000        out: 12235810</code></pre>
 <p><strong>关键观察</strong>：<strong>这题在 PPT 里是「结论题」</strong>。原话大意是：问题设定不复杂，结论居然是卡特兰数，挺有趣，但作者没有给出合理解释，是用暴力枚举全部排列发现规律的。所以这一节照实说：结论 <code>ans = Cn</code>，来源是暴搜对前几项，证明不在本集范围内（这一类「模式避免排列」的计数在组合数学里叫 Wilf 类，<code>123</code> 避免与栈可排序的 <code>231</code> 避免同属一个 Wilf 类，都是卡特兰数——这句只是背景，不必在解题时用）。</p>
 <p>给出前几项供自查：<code>n = 0,1,2,3,4,5</code> → <code>1, 1, 2, 5, 14, 42</code>。<code>n = 4</code> 时 24 个排列里恰好 14 个不含 <code>123</code>，自己写个 <code>n ≤ 9</code> 的暴搜就能验证。</p>
 <p><strong>关键一步</strong>：模 <code>10^6</code> <strong>是合数</strong>（<code>2^6 · 5^6</code>），不能除；但 <code>n ≤ 1000</code>，O(n²) 完全够，所以直接打表：</p>
-<pre><code>f[0] = 1;
-for (int i = 1; i &lt; MAXN; i++)
-  for (int l = 0; l &lt; i; l++)
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；% 是取余；++ 加 1，-- 减 1
+f[0] = 1;  // 把 1 的结果赋给 f[0]
+for (int i = 1; i &lt; MAXN; i++)  // for 循环：i &lt; MAXN 时执行，每轮 i++
+  for (int l = 0; l &lt; i; l++)  // for 循环：l &lt; i 时执行，每轮 l++
+    // 把 (f[i] + f[l] * f[i - 1 - l]) % 1000000 的结果赋给 f[i]
     f[i] = (f[i] + f[l] * f[i - 1 - l]) % 1000000;</code></pre>
 <p>然后每组读 <code>n</code> 直接 <code>cout &lt;&lt; f[n]</code>。<strong>题目的多组读入是关键的一步</strong>：<code>while (cin &gt;&gt; n &amp;&amp; n != 0)</code>，<code>n = 0</code> 是结束标记而不是「求 C0」（虽然 C0 也是 1，恰好不冲突，但语义上要按题意退出）。</p>
 <p><strong>边界与易错</strong>：</p>
@@ -184,7 +191,8 @@ for (int i = 1; i &lt; MAXN; i++)
 <p><strong>关键观察</strong>：<code>C500</code> 有 297 位（本次实跑确认位数是 297），远超 <code>unsigned long long</code>（20 位），所以必须自己做高精度。但<strong>不需要通用大整数</strong>：公式 2 的每一步只涉及「乘一个不超过 <code>2n</code> 的小整数」和「除以一个不超过 <code>n+1</code> 的小整数」，因此只需要 <code>mulSmall</code> 和 <code>divSmall</code> 两个操作。</p>
 <p>又因为 <code>C(2n,n) = ∏_{i=1}^{n}(n+i)/i</code> 每一步的中间结果都是整数（<code>∏_{i=1}^{k}(n+i)/i = C(n+k, k)</code> 是整数），所以可以<strong>边乘边除</strong>，数字不会膨胀到 <code>(2n)!</code> 那种离谱规模。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>BigUInt r = 1;
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；++ 加 1，-- 减 1
+BigUInt r = 1;
 for (int i = 1; i &lt;= n; i++) { r.mulSmall(n + i); r.divSmall(i); }
 r.divSmall(n + 1);          // 最后除 (n+1) 得到卡特兰数</code></pre>
 <p><code>divSmall</code> 从最高位往下带余数（<code>cur = rem * BASE + d[i]</code>），因为整体一定整除，所以最后余数必为 0；若不为 0 说明公式或顺序用错了。</p>
@@ -203,7 +211,9 @@ in : 500    out: 5394974869170390609094105661197111287348...（共 297 位）</c
 <ul><li><code>n</code> 个节点的二叉树共 <code>Cn</code> 棵；</li><li><strong>所有 <code>n</code> 节点树的叶子总数 = n · C(n-1)</strong>。证明：从 <code>n-1</code> 节点的树出发，它的 <code>n</code> 个空指针位置各接一片叶子，生出 <code>n</code> 棵 <code>n</code> 节点树；反过来，每棵 <code>n</code> 节点树删掉一个叶子就回到 <code>n-1</code> 节点树，删法数正好是叶子数。从两个方向数同一堆「(树, 叶子)」对，得到 <code>Σ 叶子数 = n·C(n-1)</code>。</li><li>于是 <code>E = n·C(n-1) / Cn = n(n+1) / (2(2n-1))</code>（用 <code>C(n-1)/Cn = (n+1)/(2n(2n-1))</code> 化简）。</li></ul>
 <p>顺手验：<code>n = 1,2,3,4,5</code> → <code>1, 1, 1.2, 1.4, 1.6667</code>，与手画一致（<code>n = 3</code> 的 5 棵树叶子数 <code>1,1,2,1,1</code>，平均 1.2）。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>return (double) n * (n + 1) / ((2.0 * n - 1) * 2);</code></pre>
+<pre><code>// 【语法提示】整数 / 整数是整除，小数部分丢掉；return 结束函数并返回结果
+// 返回 (double) n * (n + 1) / ((2.0 * n - 1) * 2)
+return (double) n * (n + 1) / ((2.0 * n - 1) * 2);</code></pre>
 <p>就这一行。没有预处理、没有取模，唯一的工程问题是精度：<code>n(n+1)</code> 到 <code>10^18</code> 级，<code>double</code> 只有 53 位有效数字（约 15~16 位十进制），<code>n = 10^9</code> 时 <code>1e18</code> 的表示误差可达 100 以上，除以 <code>4·10^9</code> 后落到结果上约 <code>10^-8</code> 量级，<strong>正好卡在「9 位小数」的边界上</strong>。洛谷 P3978 用浮点误差判定，一般能过；如果被判错，把 <code>n(n+1)</code> 拆成 <code>n/(2n-1) * (n+1)/2</code> 两步算，或者直接上 <code>long double</code>。</p>
 <p><strong>边界与易错</strong>：</p>
 <ul><li><code>n = 0</code>：题面 <code>n ≥ 1</code>，不讨论；若真给 0，公式分母是 <code>-2</code>，会得到 <code>-0.0</code>。</li><li><code>n = 1</code>：<code>1·2 / (2·1) = 1</code> ✓。</li><li>输出格式：<code>printf(&quot;%.9f\n&quot;, ans)</code>；本题的 <code>main</code> 里对「末尾换行」与题面一致，改格式时注意别多输出空格。</li><li>别用 <code>int</code> 存 <code>n(n+1)</code>，<code>10^9 · (10^9+1) = 10^18</code> 直接溢出。</li></ul>

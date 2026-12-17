@@ -38,8 +38,9 @@ a{color:var(--acc)}
 <p><strong>为什么必须拓扑着推</strong>：<code>lines[v]</code> 要等 v 的<strong>所有</strong>前驱都推完才是终值。拓扑排序恰好保证 v 入队时入度已减到 0，也就是所有前驱都处理过了——所以出队的点可以放心往下推，不需要记忆化搜索。</p>
 <p><strong>状态与不变量</strong>：<code>lines[i]</code> = 抵达 i 的链数（对 MOD 取模）；<code>indegree[i]</code> = 还没处理的前驱个数。不变量：所有入度为 0 的点在初始化时 <code>lines = 1</code>；<code>ans</code> 只在 <code>head[u] == 0</code>（没有后继）时累加，因为只有最顶级捕食者才是链的终点。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>lines[v] = (lines[v] + lines[u]) % MOD;
-if (--indegree[v] == 0) queue[r++] = v;</code></pre>
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；% 是取余；++ 加 1，-- 减 1
+lines[v] = (lines[v] + lines[u]) % MOD;  // 把 (lines[v] + lines[u]) % MOD 的结果赋给 lines[v]
+if (--indegree[v] == 0) queue[r++] = v;  // 如果 --indegree[v] == 0 成立，执行 queue[r++] = v</code></pre>
 <p>每加一次就取一次模。<code>lines</code> 累加后最大值 < 2×MOD ≈ 1.6×10⁸，仍在 <code>int</code> 内；但<strong>不取模</strong>时 3²⁰ 就溢出 <code>int</code> 了（tests 里专门有这一组）。</p>
 <p><strong>边界与易错</strong>：</p>
 <ul><li>汇点判断只能用 <code>head[u] == 0</code>，不能用"出度为 0 的数组"另存一份——链式前向星里 <code>head[u] == 0</code> 就是这个意思。</li><li>孤立点（入度 0 且出度 0）会被算作一条长度 0 的链、给答案加 1。题面数据没有这种点；真遇到要先判断 n 个点是否都有边（见文末待核实）。</li><li>输入读不全时直接 <code>return</code>，避免用到未初始化的 <code>u, v</code>（原 java 版靠 <code>nextToken</code> 判 EOF，C++ 靠 <code>cin &gt;&gt;</code> 的返回值）。</li><li>多组输入用 <code>while (cin &gt;&gt; n &gt;&gt; m)</code>，每组开头 <code>build(n)</code> 把 <code>head / indegree / lines</code> 清到 <code>0..n</code>。</li></ul>
@@ -50,7 +51,10 @@ if (--indegree[v] == 0) queue[r++] = v;</code></pre>
 <p><strong>关键观察</strong>：<code>richer[i] = [a, b]</code> 建边 <code>a → b</code>，方向是"更有钱指向更穷"。对每个人 x，答案是在"钱不少于 x"的人里找安静值最小的。于是沿边的方向把最优值往下推：<code>ans[cur]</code> 是 cur 及其所有祖先里最安静的人，顺着边传给 next——<strong>本质是在 DAG 上求"前缀 min"，只不过每个点是把自己的答案推给后继</strong>。</p>
 <p><strong>状态与不变量</strong>：<code>ans[i]</code> 初值 <code>i</code>（至少包含自己）；处理完 cur 后 <code>ans[cur]</code> 已经吸收了所有比 cur 有钱的人；当 next 的入度减到 0 时，它的所有祖先都推过了，<code>ans[next]</code> 定型。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>if (quiet[ans[cur]] &lt; quiet[ans[next]]) ans[next] = ans[cur];
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；++ 加 1，-- 减 1
+// 如果 quiet[ans[cur]] &lt; quiet[ans[next]] 成立，执行 ans[next] = ans[cur]
+if (quiet[ans[cur]] &lt; quiet[ans[next]]) ans[next] = ans[cur];
+// 如果 --indegree[next] == 0 成立，执行 queue[r++] = next
 if (--indegree[next] == 0) queue[r++] = next;</code></pre>
 <p>两句的顺序无所谓（都在同一次循环里），但<strong>推送必须发生在 next 出队之前</strong>，否则 next 定型时还漏着某个祖先。</p>
 <p><strong>边界与易错</strong>：</p>
@@ -62,10 +66,13 @@ if (--indegree[next] == 0) queue[r++] = next;</code></pre>
 <p><strong>关键观察</strong>：课程可以无限并行，所以一门课的最早完成时间 = <strong>所有先修课完成时间的最大值</strong> + 自己的耗时（不是求和：先修课之间可以同时上）。答案 = 所有课完成时间的最大值。这又是一次沿 DAG 的推送：cur 出队时 <code>cost[cur]</code> 已定型，把 <code>cost[cur]</code> 往每个后继上取 max。</p>
 <p><strong>状态与不变量</strong>：<code>cost[u]</code> = u 的最早完成月份（含自己的耗时）；出队时定型。初始 <code>cost</code> 全 0，出队第一件事就是 <code>cost[cur] += time[cur-1]</code>，所以"先修的完成时间"和"自己耗时"在同一个点里合并。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>cost[cur] += time[cur - 1];          // 编号 1..n 对应 time[0..n-1]
-ans = max(ans, cost[cur]);
-for (int next : graph[cur]) {
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   ++ 加 1，-- 减 1；min / max 取较小 / 较大的值
+cost[cur] += time[cur - 1];          // 编号 1..n 对应 time[0..n-1]
+ans = max(ans, cost[cur]);  // 更新 ans：取 ans 和 cost[cur] 中较大的值
+for (int next : graph[cur]) {  // for 循环：按括号里的规则重复执行
     cost[next] = max(cost[next], cost[cur]);   // 等多条先修里最晚的那条
+    // 如果 --indegree[next] == 0 成立，执行 queue[r++] = next
     if (--indegree[next] == 0) queue[r++] = next;
 }</code></pre>
 <p><code>max</code> 而不是 <code>+=</code> 是这道题唯一的坑。写成加法，两条并行的先修链会被串成一条，答案偏大。</p>
@@ -80,10 +87,13 @@ for (int next : graph[cur]) {
 <p><strong>为什么先剥叶子</strong>：拓扑排序把入度为 0 的点逐层删掉，同时 <code>deep[next] = max(deep[next], deep[cur] + 1)</code> 就算出了"从环上某点往外伸出去、最长的反向链有多长"。剥完之后 <code>indegree[i] &gt; 0</code> 的点就恰好是环上的点。</p>
 <p><strong>状态与不变量</strong>：<code>deep[i]</code> = 不含 i 自身的、以 i 为根部的最长链长度（挂在环点上的"尾巴"）；剥完叶子后 <code>indegree &gt; 0</code> ⟺ 在环上。环的遍历把 <code>indegree</code> 置 0 当"已访问"，防止同一个环被数两次。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>if (ringSize == 2) sumOfSmallRings += 2 + deep[i] + deep[favorite[i]];
-else bigRings = max(bigRings, ringSize);
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；return 结束函数并返回结果；
+//   min / max 取较小 / 较大的值
+// 如果 ringSize == 2 成立，执行 sumOfSmallRings += 2 + deep[i] + deep[favorite[i]]
+if (ringSize == 2) sumOfSmallRings += 2 + deep[i] + deep[favorite[i]];
+else bigRings = max(bigRings, ringSize);  // 否则走这个分支
 ...
-return max(sumOfSmallRings, bigRings);</code></pre>
+return max(sumOfSmallRings, bigRings);  // 返回 max(sumOfSmallRings, bigRings)</code></pre>
 <p>两个人环每条尾巴只能取<strong>最长的那一条</strong>（圆桌上绕一圈只能从一边过来），所以是 <code>deep</code> 的加和而不是所有尾巴之和。所有二人环互不干扰，可以首尾相接拼成一圈，故用 <code>sum</code>；大环之间则不能共存。</p>
 <p><strong>边界与易错</strong>：</p>
 <ul><li>环长判断用 <code>ringSize == 2</code>，不是 <code>&lt;= 2</code>（自环被题面排除）。</li><li>遍历环时先把 <code>indegree[i] = 0</code> 再往后走，走到回到 i 为止；否则循环不终止。</li><li>两种答案取 <code>max</code>：全是二人环时 <code>bigRings = 0</code>，全是大环时 <code>sumOfSmallRings = 0</code>，不用特判空集。</li><li>大环与小环同时存在时不能相加——一张圆桌只能对应一个环（或一串二人环）。</li></ul>

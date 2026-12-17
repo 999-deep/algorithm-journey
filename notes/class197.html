@@ -45,36 +45,40 @@ a{color:var(--acc)}
 <ol><li>令布尔变量 <code>x[e]</code> 表示"第 <code>e</code> 条边被摧毁"。二分猜测耗时 <code>limit</code>：<code>t[e] &gt; limit</code> 的边<strong>不许</strong>被摧毁，写成单条蕴含 <code>x[e] → ¬x[e]</code>。</li><li>条件 1 说的是：在<strong>每个点</strong>上，所有入射边里至多一条被摧毁 ⇒ 对集合 <code>{x[e] : e 入射 v}</code> 做"至多选一个"。</li><li>条件 2 说的是：在<strong>每个点</strong>上，同色边里至多一条<strong>幸存</strong> ⇒ 同色边里至多一条<strong>不被摧毁</strong> ⇒ 对集合 <code>{¬x[e] : e 入射 v 且同色}</code> 做"至多选一个"。注意这里是取反后的点，老稿就是这里最容易写反。</li><li>可行性对 <code>limit</code> 单调（<code>limit</code> 变大，禁摧毁的边变少，条件只会更松），所以二分答案。</li><li>"一组点里至多选一个"的朴素连边是 <code>O(siz²)</code>；用前后缀两条辅助链能压成 <code>O(siz)</code>。</li></ol>
 <p><strong>关键一步</strong></p>
 <p><code>groupLink()</code>：给定组 <code>group[1..gsiz]</code>，让"选其中任意一个"都推出"其余全部取反"。</p>
-<pre><code>// 一组点里「至多选一个」：x -&gt; 其它所有点取反，用前后缀链把 O(siz^2) 条边压成 O(siz) 条
-static void groupLink() {
-    if (gsiz &gt; 1) {
-        cntt++;
-        addEdge(cntt, other(group[1]));
-        for (int i = 2; i &lt;= gsiz; i++) {
-            cntt++;
-            addEdge(cntt, other(group[i]));
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   ++ 加 1，-- 减 1
+// 一组点里「至多选一个」：x -&gt; 其它所有点取反，用前后缀链把 O(siz^2) 条边压成 O(siz) 条
+static void groupLink() {  // 定义函数 groupLink
+    if (gsiz &gt; 1) {  // 如果 gsiz &gt; 1 成立，进入这个分支
+        cntt++;  // cntt 加 1
+        addEdge(cntt, other(group[1]));  // 调用 addEdge(cntt, other(group[1]))
+        for (int i = 2; i &lt;= gsiz; i++) {  // for 循环：i &lt;= gsiz 时执行，每轮 i++
+            cntt++;  // cntt 加 1
+            addEdge(cntt, other(group[i]));  // 调用 addEdge(cntt, other(group[i]))
             addEdge(group[i], cntt - 1);   // 选第 i 个 ⇒ 前面全取反
-            addEdge(cntt, cntt - 1);
+            addEdge(cntt, cntt - 1);  // 调用 addEdge(cntt, cntt - 1)
         }
-        cntt++;
-        addEdge(cntt, other(group[gsiz]));
-        for (int i = gsiz - 1; i &gt;= 1; i--) {
-            cntt++;
-            addEdge(cntt, other(group[i]));
+        cntt++;  // cntt 加 1
+        addEdge(cntt, other(group[gsiz]));  // 调用 addEdge(cntt, other(group[gsiz]))
+        for (int i = gsiz - 1; i &gt;= 1; i--) {  // for 循环：i &gt;= 1 时执行，每轮 i--
+            cntt++;  // cntt 加 1
+            addEdge(cntt, other(group[i]));  // 调用 addEdge(cntt, other(group[i]))
             addEdge(group[i], cntt - 1);   // 选第 i 个 ⇒ 后面全取反
-            addEdge(cntt, cntt - 1);
+            addEdge(cntt, cntt - 1);  // 调用 addEdge(cntt, cntt - 1)
         }
     }
 }</code></pre>
 <p>链语义：链上第 <code>i</code> 个辅助点能走到 <code>other(group[1..i])</code>（右侧链是对称的 <code>other(group[i..gsiz])</code>）。于是 <code>group[i]</code> 只要连到"左边链的第 <code>i-1</code> 个点"和"右边链的第 <code>i+1</code> 个点"，就等价于向其它所有成员连了取反边，而每个成员只花常数条边。</p>
 <p>建图时先用 <code>(点, 颜色, 边号)</code> 排序，再滑窗分组：</p>
-<pre><code>// 同一个点上连着的所有边：摧毁边两两不相邻 =&gt; 选了一条，同点的其它边都不能选
-for (int l = 1, r = 1; l &lt;= k; l = ++r) {
-    int curx = arr[l].nid;
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；++ 加 1，-- 减 1
+// 同一个点上连着的所有边：摧毁边两两不相邻 =&gt; 选了一条，同点的其它边都不能选
+for (int l = 1, r = 1; l &lt;= k; l = ++r) {  // for 循环：l &lt;= k 时执行，每轮 l = ++r
+    int curx = arr[l].nid;  // 定义 curx，初值 = arr[l].nid
+    // 当 r + 1 &lt;= k &amp;&amp; curx == arr[r + 1].nid 成立时循环，执行大括号里的语句
     while (r + 1 &lt;= k &amp;&amp; curx == arr[r + 1].nid) { r++; }
-    gsiz = 0;
+    gsiz = 0;  // 把 0 的结果赋给 gsiz
     for (int i = l; i &lt;= r; i++) { group[++gsiz] = arr[i].eid; }
-    groupLink();
+    groupLink();  // 调用 groupLink()
 }</code></pre>
 <p>同点同色的组把 <code>group[]</code> 里的元素换成 <code>other(arr[i].eid)</code> 再调一次 <code>groupLink()</code>，就是"至多一条幸存"。</p>
 <p><strong>边界与易错</strong></p>
@@ -90,28 +94,30 @@ for (int l = 1, r = 1; l &lt;= k; l = ++r) {
 <ol><li>二分答案 <code>d</code>，判定"能不能让任意两面旗距离 ≥ d"。</li><li>变量 <code>x[i]</code> = "第 <code>i</code> 面旗放在 <code>a[i]</code>"；<code>x[i+n]</code> 就是"放在 <code>b[i]</code>"。2-SAT 的赋值天然二选一，不会出现同一面旗两个位置都占。</li><li>把 <code>2n</code> 个候选位置排序。位置 <code>p</code> 一旦被选中，所有与它距离 <code>&lt; d</code> 的位置都不能被选中——这些位置在排序数组里是<strong>连续一段</strong>。于是每条决定 <code>xid</code> 要向左右两段区间里的每个决定连"取反"边。</li><li>"点向区间连边"正是线段树优化建图的场景：给区间集合建树，一条 <code>x → 覆盖区间的 O(log n) 个树节点</code> 就够了。</li></ol>
 <p><strong>关键一步</strong></p>
 <p>线段树的叶子<strong>不新建节点</strong>，直接用"这个位置对应的决定取反"那个编号——因为区间连边想要的正是"这些位置的决定为假"：</p>
-<pre><code>static int build(int l, int r) {
-    int rt;
-    if (l == r) {
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；++ 加 1，-- 减 1；return 结束函数并返回结果
+static int build(int l, int r) {  // 定义函数 build
+    int rt;  // 定义变量 rt
+    if (l == r) {  // 如果 l == r 成立，进入这个分支
         rt = other(arr[l].xid);     // 叶子 = 「这个位置不被选」
-    } else {
-        rt = ++cntt;
-        int mid = (l + r) &gt;&gt; 1;
-        ls[rt] = build(l, mid);
-        rs[rt] = build(mid + 1, r);
+    } else {  // 否则（上面条件不成立时）
+        rt = ++cntt;  // 把 ++cntt 的结果赋给 rt
+        int mid = (l + r) &gt;&gt; 1;  // 定义 mid，初值 = (l + r) &gt;&gt; 1
+        ls[rt] = build(l, mid);  // 把 build(l, mid) 的结果赋给 ls[rt]
+        rs[rt] = build(mid + 1, r);  // 把 build(mid + 1, r) 的结果赋给 rs[rt]
         addEdge(rt, ls[rt]);        // 走到内部点 ⇒ 走到两个儿子
-        addEdge(rt, rs[rt]);
+        addEdge(rt, rs[rt]);  // 调用 addEdge(rt, rs[rt])
     }
-    return rt;
+    return rt;  // 返回 rt
 }</code></pre>
-<pre><code>static void buildGraph(int d) {
-    cntt = k;
-    root = build(1, k);
-    for (int i = 1; i &lt;= k; i++) {
-        int pos = arr[i].pos;
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；++ 加 1，-- 减 1
+static void buildGraph(int d) {  // 定义函数 buildGraph
+    cntt = k;  // 把 k 的结果赋给 cntt
+    root = build(1, k);  // 把 build(1, k) 的结果赋给 root
+    for (int i = 1; i &lt;= k; i++) {  // for 循环：i &lt;= k 时执行，每轮 i++
+        int pos = arr[i].pos;  // 定义 pos，初值 = arr[i].pos
         int l = kth(pos - d + 1);   // 第一个 ≥ pos-d+1 的位置
         int r = kth(pos + d) - 1;   // 最后一个 &lt; pos+d 的位置
-        int x = arr[i].xid;
+        int x = arr[i].xid;  // 定义 x，初值 = arr[i].xid
         xToRange(x, l, i - 1, 1, k, root);   // 左段排除自己
         xToRange(x, i + 1, r, 1, k, root);   // 右段排除自己
     }
@@ -136,20 +142,23 @@ addEdge(up[cur], other(x));   // 子树里（不含自己）有人选 ⇒ 自己
 addEdge(x, down[cur]);        // 选了自己 ⇒ 后代都不许选
 addEdge(down[fa[cur]], other(x));  // 祖先有人选 ⇒ 自己不许选
 addGroup(cur, x);             // 同一节点至多一个</code></pre>
-<pre><code>static void addString(int i, string s) {
-    int mark = -1;
+<pre><code>// 【语法提示】string 是字符串类型；for 按「初值；条件；更新」重复执行；
+//   if / else 根据条件走不同分支；++ 加 1，-- 减 1
+static void addString(int i, string s) {  // 定义函数 addString
+    int mark = -1;  // 定义 mark，初值 = -1
+    // for 循环：si &lt; (int)s.length() 时执行，每轮 si++
     for (int si = 0; si &lt; (int)s.length(); si++) {
-        if (s[si] == '?') { mark = si; break; }
+        if (s[si] == '?') { mark = si; break; }  // 如果 s[si] == '?' 成立，执行大括号里的语句
     }
-    if (mark == -1) {
+    if (mark == -1) {  // 如果 mark == -1 成立，进入这个分支
         // 已经确定：若首字符是 '0'，说明 i 必真，边 i+n -&gt; i（选 1 就矛盾）
-        if (s[0] == '0') addEdge(i + n, i);
-        else             addEdge(i, i + n);
-        mark = 0;
+        if (s[0] == '0') addEdge(i + n, i);  // 如果 s[0] == '0' 成立，执行 addEdge(i + n, i)
+        else             addEdge(i, i + n);  // 否则走这个分支
+        mark = 0;  // 把 0 的结果赋给 mark
     }
-    s[mark] = '0';
-    arr[i] = s;
-    s[mark] = '1';
+    s[mark] = '0';  // 把 '0' 的结果赋给 s[mark]
+    arr[i] = s;  // 把 s 的结果赋给 arr[i]
+    s[mark] = '1';  // 把 '1' 的结果赋给 s[mark]
     arr[i + n] = s;
 }</code></pre>
 <p>没有 <code>?</code> 时把 <code>mark</code> 强行设为 0，于是 <code>arr[i]</code> 和 <code>arr[i+n]</code> 只在<strong>首字符</strong>上不同：一份是真串，一份是假串。用 <code>i+n → i</code>（首字符是 <code>'0'</code> 时）或 <code>i → i+n</code> 把假的那份钉死。</p>
@@ -165,20 +174,24 @@ addGroup(cur, x);             // 同一节点至多一个</code></pre>
 <p><strong>关键观察</strong></p>
 <ol><li>普通地面只剩两种车可选：<code>a</code> 是 <code>{B,C}</code>，<code>b</code> 是 <code>{A,C}</code>，<code>c</code> 是 <code>{A,B}</code>——正好 2-SAT 的"二选一"。</li><li><code>x</code> 地面有三种可选车，不是二选一。但 <code>d ≤ 8</code>，可以枚举每个 <code>x</code> <strong>当成 <code>a</code> 还是 <code>b</code></strong>：当成 <code>a</code> 时禁 A（可选 B/C），当成 <code>b</code> 时禁 B（可选 A/C）。两种情形合起来覆盖了 A/B/C 三个车，不需要枚举成 <code>c</code>，所以 <code>2^d</code> 就够。</li><li>每种枚举下，变量 <code>p</code> = "地点 <code>p</code> 用这种地面的第一辆车"，<code>p+n</code> = "第二辆车"。限制 <code>car1 → car2</code> 翻译成蕴含边 + 逆否边。</li><li>前提不可能成立（<code>car1</code> 正好是这地面禁的车）时整条限制自动满足，跳过；结论不可能成立时，前提必须为假，加 <code>id1 → ¬id1</code>。</li></ol>
 <p><strong>关键一步</strong></p>
-<pre><code>for (int i = 1; i &lt;= m; i++) {
-    int p1 = pos1[i];
-    char g1 = groundType[p1];
-    char c1 = car1[i];
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   a ? b : c：条件真取 b，假取 c；++ 加 1，-- 减 1
+for (int i = 1; i &lt;= m; i++) {  // for 循环：i &lt;= m 时执行，每轮 i++
+    int p1 = pos1[i];  // 定义 p1，初值 = pos1[i]
+    char g1 = groundType[p1];  // 定义 g1，初值 = groundType[p1]
+    char c1 = car1[i];  // 定义 c1，初值 = car1[i]
     if (ban[(int)g1] == c1) continue;          // 前提永假，限制自动成立
+    // 定义 id1，初值 = c1 == first[(int)g1] ? p1 : p1 + n
     int id1 = c1 == first[(int)g1] ? p1 : p1 + n;
-    int p2 = pos2[i];
-    char g2 = groundType[p2];
-    char c2 = car2[i];
-    if (ban[(int)g2] == c2) {
+    int p2 = pos2[i];  // 定义 p2，初值 = pos2[i]
+    char g2 = groundType[p2];  // 定义 g2，初值 = groundType[p2]
+    char c2 = car2[i];  // 定义 c2，初值 = car2[i]
+    if (ban[(int)g2] == c2) {  // 如果 ban[(int)g2] == c2 成立，进入这个分支
         addEdge(id1, other(id1));              // 结论永假 ⇒ 前提不能成立
-    } else {
+    } else {  // 否则（上面条件不成立时）
+        // 定义 id2，初值 = c2 == first[(int)g2] ? p2 : p2 + n
         int id2 = c2 == first[(int)g2] ? p2 : p2 + n;
-        addEdge(id1, id2);
+        addEdge(id1, id2);  // 调用 addEdge(id1, id2)
         addEdge(other(id2), other(id1));       // 逆否边不能省
     }
 }</code></pre>
@@ -195,41 +208,44 @@ addGroup(cur, x);             // 同一节点至多一个</code></pre>
 <p><strong>关键观察</strong></p>
 <ol><li>每条限制是"两文字等价"，等价关系可以直接用<strong>并查集</strong>合并：<code>Union(l1, l2)</code> 与 <code>Union(¬l1, ¬l2)</code>。出现矛盾当且仅当 <code>find(l1) == find(¬l1)</code>。</li><li>固定左端点 <code>i</code>，随着右端点 <code>r</code> 增大，限制越来越多，合法性<strong>单调变差</strong>。所以对每个 <code>i</code> 存在 <code>first[i]</code>：<code>[i, first[i]-1]</code> 合法、再加一条就矛盾（<code>first[i] = m+1</code> 表示到末尾都合法）。</li><li>求 <code>first[]</code> 要"反复在某个区间上临时加限制、再撤销"，用<strong>可撤销并查集</strong>（按大小合并、记录栈）配<strong>整体二分</strong>，一次把 <code>m</code> 个位置一起算完。</li><li>询问要"从 <code>l</code> 开始尽量跳大段"，对 <code>first[]</code> 建倍增表 <code>st[i][p]</code>：从 <code>i</code> 起允许切 <code>2^p</code> 段能到的最右位置。</li></ol>
 <p><strong>关键一步</strong></p>
-<pre><code>static void undo(int oldsiz) {
-    while (opsize &gt; oldsiz) {
-        int fx = rollback[opsize][0];
-        int fy = rollback[opsize--][1];
+<pre><code>// 【语法提示】while 在条件成立时反复执行；++ 加 1，-- 减 1
+static void undo(int oldsiz) {  // 定义函数 undo
+    while (opsize &gt; oldsiz) {  // 当 opsize &gt; oldsiz 成立时循环
+        int fx = rollback[opsize][0];  // 定义 fx，初值 = rollback[opsize][0]
+        int fy = rollback[opsize--][1];  // 定义 fy，初值 = rollback[opsize--][1]
         fa[fy] = fy;            // 只撤「按大小合并」的那一步
-        siz[fx] -= siz[fy];
+        siz[fx] -= siz[fy];  // siz[fx] 减去 siz[fy]
     }
 }</code></pre>
-<pre><code>int mid = (vl + vr) &gt;&gt; 1;
-int backup1 = opsize;
-bool bad = false;
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   ++ 加 1，-- 减 1；min / max 取较小 / 较大的值
+int mid = (vl + vr) &gt;&gt; 1;  // 定义 mid，初值 = (vl + vr) &gt;&gt; 1
+int backup1 = opsize;  // 定义 backup1，初值 = opsize
+bool bad = false;  // 定义 bad，初值 = false
 for (int i = max(qr + 1, vl); i &lt;= mid; i++) {   // 先把 [qr+1, mid] 全加上
-    Union(u[i], v[i]);
-    Union(other(u[i]), other(v[i]));
-    if (conflict(u[i])) { bad = true; break; }
+    Union(u[i], v[i]);  // 调用 Union(u[i], v[i])
+    Union(other(u[i]), other(v[i]));  // 调用 Union(other(u[i]), other(v[i]))
+    if (conflict(u[i])) { bad = true; break; }  // 如果 conflict(u[i]) 成立，执行大括号里的语句
 }
-if (bad) {
-    undo(backup1);
+if (bad) {  // 如果 bad 成立，进入这个分支
+    undo(backup1);  // 调用 undo(backup1)
     compute(ql, qr, vl, mid);                    // 答案在左半
-} else {
-    int backup2 = opsize;
-    int split = min(qr, mid);
+} else {  // 否则（上面条件不成立时）
+    int backup2 = opsize;  // 定义 backup2，初值 = opsize
+    int split = min(qr, mid);  // 定义 split，初值 = min(qr, mid)
     for (; split &gt;= ql; split--) {               // 从右往左找第一个矛盾点
-        Union(u[split], v[split]);
-        Union(other(u[split]), other(v[split]));
-        if (conflict(u[split])) break;
+        Union(u[split], v[split]);  // 调用 Union(u[split], v[split])
+        Union(other(u[split]), other(v[split]));  // 调用 Union(other(u[split]), other(v[split]))
+        if (conflict(u[split])) break;  // 如果 conflict(u[split] 成立，执行 ) break
     }
-    undo(backup2);
-    compute(split + 1, qr, mid + 1, vr);
-    undo(backup1);
+    undo(backup2);  // 调用 undo(backup2)
+    compute(split + 1, qr, mid + 1, vr);  // 调用 compute(split + 1, qr, mid + 1, vr)
+    undo(backup1);  // 调用 undo(backup1)
     for (int i = split + 1; i &lt;= qr &amp;&amp; i &lt; vl; i++) {  // 把左半要继续用的前缀补回来
-        Union(u[i], v[i]);
-        Union(other(u[i]), other(v[i]));
+        Union(u[i], v[i]);  // 调用 Union(u[i], v[i])
+        Union(other(u[i]), other(v[i]));  // 调用 Union(other(u[i]), other(v[i]))
     }
-    compute(ql, split, vl, mid);
+    compute(ql, split, vl, mid);  // 调用 compute(ql, split, vl, mid)
 }</code></pre>
 <p>这里 <code>compute(ql, qr, vl, vr)</code> 表示 <code>first[ql..qr]</code> 落在 <code>[vl, vr]</code>。先把 <code>[qr+1, mid]</code> 整段加上：一爆就说明答案在左半；没爆就从右往左找分界 <code>split</code>，右半答案至少 <code>mid+1</code>，左半在 <code>[vl, mid]</code> 里继续二分。全程靠 <code>backup1/backup2</code> 定位撤销到哪一步。</p>
 <p><strong>边界与易错</strong></p>

@@ -47,16 +47,19 @@ a{color:var(--acc)}
 <p><strong>状态与不变量</strong></p>
 <ul><li>数组队列 <code>queue[MAXN]</code> + 双指针 <code>l</code>（队头，下一个出队）、<code>r</code>（队尾，下一个空位），队列内容恒为区间 <code>[l, r)</code>。</li><li><code>levelOrder2</code> 每轮开头 <code>size = r - l</code>，此时队列里<strong>恰好是当前一整层</strong>；循环弹 <code>size</code> 个，弹完队列里恰好是下一整层。</li></ul>
 <p><strong>关键一步</strong></p>
-<pre><code>while (l &lt; r) {
+<pre><code>// 【语法提示】vector 是可变长数组；for 按「初值；条件；更新」重复执行；
+//   if / else 根据条件走不同分支；++ 加 1，-- 减 1
+while (l &lt; r) {  // 当 l &lt; r 成立时循环
     int size = r - l;              // 当前层节点数，先固定住
-    vector&lt;int&gt; list;
-    for (int i = 0; i &lt; size; i++) {
-        TreeNode *cur = queue[l++];
-        list.push_back(cur-&gt;val);
-        if (cur-&gt;left) queue[r++] = cur-&gt;left;
+    vector&lt;int&gt; list;  // 定义 vector 变量 list
+    for (int i = 0; i &lt; size; i++) {  // for 循环：i &lt; size 时执行，每轮 i++
+        TreeNode *cur = queue[l++];  // 定义 TreeNode 指针/引用 cur，初值 = queue[l++]
+        list.push_back(cur-&gt;val);  // 调用 list.push_back(cur-&gt;val)
+        if (cur-&gt;left) queue[r++] = cur-&gt;left;  // 如果 cur-&gt;left 成立，执行 queue[r++] = cur-&gt;left
+        // 如果 cur-&gt;right 成立，执行 queue[r++] = cur-&gt;right
         if (cur-&gt;right) queue[r++] = cur-&gt;right;
     }
-    ans.push_back(list);
+    ans.push_back(list);  // 调用 ans.push_back(list)
 }</code></pre>
 <p><code>size</code> 必须在 for 之前取，循环中 <code>r</code> 会变大，拿 <code>r - l</code> 当条件就变成「一直处理到队列空」。</p>
 <p><strong>边界与易错</strong></p>
@@ -72,15 +75,18 @@ a{color:var(--acc)}
 <p><strong>状态与不变量</strong></p>
 <ul><li>与 Code01 相同的数组队列和 <code>[l, r)</code> 区间。</li><li><code>reverse</code> 布尔量：<code>false</code> 表示这一层从左到右，<code>true</code> 表示从右到左；每层结束翻转。</li><li>不变量：收集阶段只读 <code>[l, r)</code>，不移动 <code>l</code>；扩展阶段才 <code>l++</code> 并把孩子放到 <code>r</code>。</li></ul>
 <p><strong>关键一步</strong></p>
-<pre><code>for (int i = reverse ? r - 1 : l, j = reverse ? -1 : 1, k = 0; k &lt; size; i += j, k++) {
-    list.push_back(queue[i]-&gt;val);
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   a ? b : c：条件真取 b，假取 c；++ 加 1，-- 减 1
+// for 循环：k &lt; size 时执行，每轮 i += j, k++
+for (int i = reverse ? r - 1 : l, j = reverse ? -1 : 1, k = 0; k &lt; size; i += j, k++) {
+    list.push_back(queue[i]-&gt;val);  // 调用 list.push_back(queue[i]-&gt;val)
 }
-for (int i = 0; i &lt; size; i++) {
-    TreeNode *cur = queue[l++];
-    if (cur-&gt;left) queue[r++] = cur-&gt;left;
-    if (cur-&gt;right) queue[r++] = cur-&gt;right;
+for (int i = 0; i &lt; size; i++) {  // for 循环：i &lt; size 时执行，每轮 i++
+    TreeNode *cur = queue[l++];  // 定义 TreeNode 指针/引用 cur，初值 = queue[l++]
+    if (cur-&gt;left) queue[r++] = cur-&gt;left;  // 如果 cur-&gt;left 成立，执行 queue[r++] = cur-&gt;left
+    if (cur-&gt;right) queue[r++] = cur-&gt;right;  // 如果 cur-&gt;right 成立，执行 queue[r++] = cur-&gt;right
 }
-reverse = !reverse;</code></pre>
+reverse = !reverse;  // 把 !reverse 的结果赋给 reverse</code></pre>
 <p>两个循环分开：先按方向读完整层，再统一扩展。合在一起写，<code>r</code> 一变，倒序读的边界就乱了。</p>
 <p><strong>边界与易错</strong></p>
 <ul><li>空树返回空。</li><li>倒序读的下标是 <code>r-1 ... l</code>，不是 <code>r ... l</code>（<code>r</code> 是空位）。</li><li>每层收集和扩展各做 <code>size</code> 次，别用 <code>l &lt; r</code> 当循环条件。</li><li>固定数组 <code>MAXN = 2001</code>，与 Code01 同样的容量限制。</li></ul>
@@ -95,13 +101,17 @@ reverse = !reverse;</code></pre>
 <p><strong>状态与不变量</strong></p>
 <ul><li><code>nq[]</code> 存节点指针，<code>iq[]</code> 存对应的堆式编号，<code>l/r</code> 是队列区间。</li><li>不变量：进入 <code>while</code> 时 <code>[l, r)</code> 恰好是同一层，且按从左到右排列；<code>nq[r-1]</code> 是该层最右节点，<code>nq[l]</code> 是最左。</li><li>编号类型：Java 版用 <code>long</code>，C++ 对照版用 <code>unsigned long long</code>；链状树下编号按 2 的深度次方增长。</li></ul>
 <p><strong>关键一步</strong></p>
-<pre><code>while (l &lt; r) {
-    int size = r - l;
+<pre><code>// 【语法提示】long long 是 64 位整数（约 ±9×10^18），防溢出；for 按「初值；条件；更新」重复执行；
+//   if / else 根据条件走不同分支；++ 加 1，-- 减 1
+while (l &lt; r) {  // 当 l &lt; r 成立时循环
+    int size = r - l;  // 定义 size，初值 = r - l
     ans = max(ans, (int)(iq[r - 1] - iq[l] + 1));   // 先算这一层宽度
-    for (int i = 0; i &lt; size; i++) {
-        TreeNode *node = nq[l];
-        long long id = iq[l++];
+    for (int i = 0; i &lt; size; i++) {  // for 循环：i &lt; size 时执行，每轮 i++
+        TreeNode *node = nq[l];  // 定义 TreeNode 指针/引用 node，初值 = nq[l]
+        long long id = iq[l++];  // 定义 id，初值 = iq[l++]
+        // 如果 node-&gt;left 成立，执行大括号里的语句
         if (node-&gt;left)  { nq[r] = node-&gt;left;  iq[r++] = id * 2; }
+        // 如果 node-&gt;right 成立，执行大括号里的语句
         if (node-&gt;right) { nq[r] = node-&gt;right; iq[r++] = id * 2 + 1; }
     }
 }</code></pre>
@@ -119,10 +129,14 @@ reverse = !reverse;</code></pre>
 <p><strong>状态与不变量</strong></p>
 <ul><li><code>maxDepth(root)</code>：空树 0，否则 <code>1 + max(maxDepth(left), maxDepth(right))</code>。</li><li><code>minDepth(root)</code>：空树 0；叶子返回 1；非叶子只递归<strong>存在</strong>的孩子，不存在的方向保持 <code>INT_MAX</code>，最后 <code>min + 1</code>。</li></ul>
 <p><strong>关键一步</strong></p>
-<pre><code>int ldeep = INT_MAX, rdeep = INT_MAX;
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；return 结束函数并返回结果；
+//   min / max 取较小 / 较大的值
+int ldeep = INT_MAX, rdeep = INT_MAX;  // 定义 ldeep，初值 = INT_MAX, rdeep = INT_MAX
+// 如果 root-&gt;left 成立，执行 ldeep = minDepth(root-&gt;left)
 if (root-&gt;left)  ldeep = minDepth(root-&gt;left);
+// 如果 root-&gt;right 成立，执行 rdeep = minDepth(root-&gt;right)
 if (root-&gt;right) rdeep = minDepth(root-&gt;right);
-return min(ldeep, rdeep) + 1;</code></pre>
+return min(ldeep, rdeep) + 1;  // 返回 min(ldeep, rdeep) + 1</code></pre>
 <p>用 <code>INT_MAX</code> 当「这个方向没有孩子」的哨兵，<code>min</code> 自然忽略它。</p>
 <p><strong>边界与易错</strong></p>
 <ul><li>空树最小深度是 0，不是 1。</li><li>单节点是叶子，返回 1。</li><li>只有右孩子的树，最小深度是 2；写成 <code>1 + min(0, ...)</code> 会得到 1。</li><li>深链递归深度 = 树高，2000 层没问题；再深要防爆栈（Java 会 <code>StackOverflowError</code>）。</li><li><code>minDepth</code> 在原 Java 里是实例方法，C++ 也保留为非静态成员，调用要先建对象。</li></ul>
@@ -141,20 +155,22 @@ return min(ldeep, rdeep) + 1;</code></pre>
 <p><strong>状态与不变量</strong></p>
 <ul><li>序列化字符串里，每个节点/空位后都跟一个逗号；空树是 <code>#,</code>。</li><li>反序列化用队列（或下标指针）按先序消费；递归函数 <code>g()</code> 每调用一次消费一个 token。</li><li>不变量：<code>g()</code> 返回时，队列里剩下的 token 恰好是「当前子树之后」的部分。</li></ul>
 <p><strong>关键一步</strong></p>
-<pre><code>void f(TreeNode *root, string &amp;builder) {
-    if (!root) { builder.append(&quot;#,&quot;); return; }
-    builder.append(to_string(root-&gt;val) + &quot;,&quot;);
-    f(root-&gt;left, builder);
-    f(root-&gt;right, builder);
+<pre><code>// 【语法提示】string 是字符串类型；if / else 根据条件走不同分支；return 结束函数并返回结果
+void f(TreeNode *root, string &amp;builder) {  // 定义函数 f
+    if (!root) { builder.append("#,"); return; }  // 如果 !root 成立，执行大括号里的语句
+    builder.append(to_string(root-&gt;val) + ",");  // 调用 builder.append(to_string(root-&gt;val) + ",")
+    f(root-&gt;left, builder);  // 调用 f(root-&gt;left, builder)
+    f(root-&gt;right, builder);  // 调用 f(root-&gt;right, builder)
 }
 
 TreeNode *g(queue&lt;string&gt; &amp;vals) {
-    string cur = vals.front(); vals.pop();
-    if (cur == &quot;#&quot;) return nullptr;
+    string cur = vals.front(); vals.pop();  // 定义 cur，初值 = vals.front(); vals.pop()
+    if (cur == "#") return nullptr;  // 如果 cur == "#" 成立，返回 nullptr
+    // 定义 TreeNode 指针/引用 head，初值 = new TreeNode(stoi(cur))
     TreeNode *head = new TreeNode(stoi(cur));
     head-&gt;left = g(vals);
     head-&gt;right = g(vals);
-    return head;
+    return head;  // 返回 head
 }</code></pre>
 <p><strong>边界与易错</strong></p>
 <ul><li>空树序列化是 <code>#,</code>，反序列化 <code>#,</code> 得空树；别把空串当空树。</li><li>负数、0 都要能解析，<code>stoi</code> 支持负号；手写解析时要单独处理 <code>-</code>。</li><li>C++ 的 <code>split</code> 要模拟 Java <code>String.split(&quot;,&quot;)</code> 丢掉末尾空串的语义，否则最后一个 <code>#</code> 后会多一个空 token。</li><li>递归深度 = 树高，300 节点链没问题；更深的链要防爆栈。</li><li>LeetCode 不允许用外部成员变量传下标，所以 Java 版用队列；C++ 版同样用 <code>queue&lt;string&gt;</code>。</li></ul>
@@ -169,11 +185,13 @@ TreeNode *g(queue&lt;string&gt; &amp;vals) {
 <p><strong>状态与不变量</strong></p>
 <ul><li>序列化：<code>builder</code> 先放根值，<code>que</code> 放已写值但还没写孩子的节点。</li><li>反序列化：<code>nodes</code> 是 token 数组，<code>index</code> 指向下一个未消费 token；<code>que</code> 放已建好、还没配孩子的节点。</li><li>不变量：队列里每个节点在序列中都已经有值，且它的两个孩子 token 还没被消费。</li></ul>
 <p><strong>关键一步</strong></p>
-<pre><code>TreeNode *cur = que.front(); que.pop();
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；++ 加 1，-- 减 1
+// 定义 TreeNode 指针/引用 cur，初值 = que.front(); que.pop()
+TreeNode *cur = que.front(); que.pop();
 cur-&gt;left  = generate(nodes[index++]);
 cur-&gt;right = generate(nodes[index++]);
-if (cur-&gt;left)  que.push(cur-&gt;left);
-if (cur-&gt;right) que.push(cur-&gt;right);</code></pre>
+if (cur-&gt;left)  que.push(cur-&gt;left);  // 如果 cur-&gt;left 成立，执行 que.push(cur-&gt;left)
+if (cur-&gt;right) que.push(cur-&gt;right);  // 如果 cur-&gt;right 成立，执行 que.push(cur-&gt;right)</code></pre>
 <p><strong>边界与易错</strong></p>
 <ul><li>空树序列化是空串（不是 <code>#,</code>），反序列化空串返回空；两题的约定不同，别和 Code05 混。</li><li>最后一层的空孩子也会被写进序列，所以 token 数约 <code>2n+1</code>，空间 O(n)。</li><li>反序列化时 <code>index</code> 不能越界：合法输入的最后两个 token 一定是 <code>#,#</code>，但自己造数据要保证。</li><li>300 节点右链会写很多 <code>#</code>，字符串长度仍是 O(n)。</li><li>同样用固定 <code>queue</code> 时要注意容量。</li></ul>
 <p><strong>自测</strong></p>
@@ -187,7 +205,8 @@ if (cur-&gt;right) que.push(cur-&gt;right);</code></pre>
 <p><strong>状态与不变量</strong></p>
 <ul><li><code>map: 值 -&gt; 中序下标</code>，题目保证值互不相同。</li><li>递归参数：先序区间 <code>[l1, r1]</code>、中序区间 <code>[l2, r2]</code>，两个区间长度相等。</li><li>不变量：<code>pre[l1]</code> 就是当前子树的根；<code>in[k] == pre[l1]</code>；左子树大小 = <code>k - l2</code>。</li></ul>
 <p><strong>关键一步</strong></p>
-<pre><code>int k = map[pre[l1]];
+<pre><code>// 【语法提示】按右侧注释逐行读，先弄清变量含义再看流程
+int k = map[pre[l1]];  // 定义 k，初值 = map[pre[l1]]
 head-&gt;left  = f(pre, l1 + 1,            l1 + k - l2, in, l2,     k - 1, map);
 head-&gt;right = f(pre, l1 + k - l2 + 1,   r1,          in, k + 1, r2,    map);</code></pre>
 <p>先序左段的右端是 <code>l1 + (k - l2)</code>，因为左子树一共 <code>k - l2</code> 个节点；右段起点再 +1。</p>
@@ -205,12 +224,14 @@ head-&gt;right = f(pre, l1 + k - l2 + 1,   r1,          in, k + 1, r2,    map);<
 <p><strong>状态与不变量</strong></p>
 <ul><li>数组队列 + <code>l/r</code>。</li><li><code>leaf</code>：是否已经遇到过孩子不双全的节点。</li><li>不变量：<code>leaf == true</code> 之后，队列里再弹出的节点不能有任何孩子。</li></ul>
 <p><strong>关键一步</strong></p>
-<pre><code>if ((h-&gt;left == nullptr &amp;&amp; h-&gt;right != nullptr) ||
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；++ 加 1，-- 减 1；return 结束函数并返回结果
+if ((h-&gt;left == nullptr &amp;&amp; h-&gt;right != nullptr) ||
     (leaf &amp;&amp; (h-&gt;left != nullptr || h-&gt;right != nullptr))) {
-    return false;
+    return false;  // 返回 false
 }
-if (h-&gt;left)  queue[r++] = h-&gt;left;
-if (h-&gt;right) queue[r++] = h-&gt;right;
+if (h-&gt;left)  queue[r++] = h-&gt;left;  // 如果 h-&gt;left 成立，执行 queue[r++] = h-&gt;left
+if (h-&gt;right) queue[r++] = h-&gt;right;  // 如果 h-&gt;right 成立，执行 queue[r++] = h-&gt;right
+// 如果 h-&gt;left == nullptr || h-&gt;right == nullptr 成立，执行 leaf = true
 if (h-&gt;left == nullptr || h-&gt;right == nullptr) leaf = true;</code></pre>
 <p>注意 <code>leaf</code> 要在处理完当前节点的孩子之后再置位：当前节点自己「不双全」是合法的，它的孩子才必须全空。</p>
 <p><strong>边界与易错</strong></p>
@@ -227,11 +248,13 @@ if (h-&gt;left == nullptr || h-&gt;right == nullptr) leaf = true;</code></pre>
 <p><strong>状态与不变量</strong></p>
 <ul><li><code>h</code> 是<strong>整棵树</strong>的高度，全程不变；<code>level</code> 是当前节点所在层（根为 1）。</li><li><code>mostLeft(cur, level)</code> 从 <code>cur</code> 一路向左，返回能扎到的最深层号。</li><li>不变量：<code>cur</code> 这棵子树一定是完全二叉树；<code>level == h</code> 时它是叶子。</li></ul>
 <p><strong>关键一步</strong></p>
-<pre><code>if (level == h) return 1;
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；return 结束函数并返回结果
+if (level == h) return 1;  // 如果 level == h 成立，返回 1
+// 如果 mostLeft(cur-&gt;right, level + 1) == h 成立，进入这个分支
 if (mostLeft(cur-&gt;right, level + 1) == h) {
-    return (1 &lt;&lt; (h - level)) + f(cur-&gt;right, level + 1, h);
-} else {
-    return (1 &lt;&lt; (h - level - 1)) + f(cur-&gt;left, level + 1, h);
+    return (1 &lt;&lt; (h - level)) + f(cur-&gt;right, level + 1, h);  // 返回这一行表达式的计算结果
+} else {  // 否则（上面条件不成立时）
+    return (1 &lt;&lt; (h - level - 1)) + f(cur-&gt;left, level + 1, h);  // 返回这一行表达式的计算结果
 }</code></pre>
 <p><code>1 &lt;&lt; (h - level)</code> 是「根 + 满的左子树」的节点数：左子树高度 <code>h-level</code>，满节点数 <code>2^(h-level)-1</code>，再加根。</p>
 <p><strong>边界与易错</strong></p>
@@ -247,7 +270,8 @@ if (mostLeft(cur-&gt;right, level + 1) == h) {
 <details>
 <summary>编译、自测与验证记录（点开）</summary>
 <p>编译环境：<code>../toolchain/w64devkit/bin/g++.exe</code>，<code>-std=c++17 -O2 -Wall</code>，<code>TMP=tmpdir/tmp</code>。本集没有超大数组，未额外加 <code>-Wl,--stack</code>。</p>
-<pre><code>$ for f in cpp/class036/*.cpp; do g++ -std=c++17 -O2 -Wall &quot;$f&quot; -o &quot;tmpdir/c036_$(basename &quot;$f&quot; .cpp).exe&quot;; done
+<pre><code>// 【语法提示】整数 / 整数是整除，小数部分丢掉；++ 加 1，-- 减 1
+$ for f in cpp/class036/*.cpp; do g++ -std=c++17 -O2 -Wall "$f" -o "tmpdir/c036_$(basename "$f" .cpp).exe"; done
 === Code01_LevelOrderTraversal.cpp              exit=0
 === Code02_ZigzagLevelOrderTraversal.cpp       exit=0
 === Code03_WidthOfBinaryTree1.cpp              exit=0

@@ -36,10 +36,11 @@ a{color:var(--acc)}
 <span id="problem-code01_countnumberswithuniquedigits" aria-hidden="true"></span><h3 id="p1">一、统计各位数字都不同的数字个数（LeetCode 357）</h3>
 <p><strong>关键观察</strong>：这题不用数位 dp，因为「≤ n 位」这个条件比「≤ 某个数」松得多，答案只跟位数有关。长度 k 的合法数 = 首位 9 种（1~9）× 第二位 9 种（0~9 去掉首位）× 第三位 8 种 × ……，是标准的<strong>排列组合批量算</strong>。</p>
 <p><strong>关键一步</strong>：从 k = 2 起，第 k 位能选的数字个数是 11 - k，所以用一个滚动变量 <code>s</code> 记录「长度恰为 k 的个数」，边乘边累加。</p>
-<pre><code>int ans = 10;                                   // 1 位：0~9 共 10 个
-for (int s = 9, i = 9, k = 2; k &lt;= n; i--, k++) {
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；++ 加 1，-- 减 1
+int ans = 10;                                   // 1 位：0~9 共 10 个
+for (int s = 9, i = 9, k = 2; k &lt;= n; i--, k++) {  // for 循环：k &lt;= n 时执行，每轮 i--, k++
     s *= i;                                     // 第 k 位剩 i 个可选
-    ans += s;
+    ans += s;  // ans 加上 s
 }</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ul><li><code>n == 0</code> 要单独返回 1（0 这个数本身），别落进循环。</li><li>首位不能是 0，所以 1 位是 10 种，2 位是 9×9 而不是 10×9。</li><li>n 很大时 s 会一路乘到 0，再加就都是 0，自然收敛——不用特判。</li><li>题目 n ≤ 8，<code>int</code> 够；n 若是 10 以上，答案早就到 8877691 封顶了。</li></ul>
@@ -49,18 +50,20 @@ for (int s = 9, i = 9, k = 2; k &lt;= n; i--, k++) {
 <span id="problem-code02_numbersatmostgivendigitset" aria-hidden="true"></span><h3 id="p2">二、最大为 N 的数字组合（LeetCode 902）</h3>
 <p><strong>关键观察</strong>：标准数位 dp 只讲「贴着 num 走 / 已松绑」两态不够——还得知道<strong>前面到底有没有真的放过数字</strong>，否则前导零会被当成一个用过的 0 参与判断。这就是 <code>fix</code> 这一维的来历。原始版 f1 三个状态 <code>free</code>、<code>fix</code>、<code>len</code> 一起上，正确但重复。</p>
 <p><strong>关键一步</strong>：把 f1 拆成两半——「位数不足的全靠批量算」+「位数相等的只沿一条链走」。位数不足的：<code>cnt[k] = m^k</code>（m 是可选数字个数），k = 1..len-1 全累加；等长的用 f2，只保留「前面和 num 完全一样」这一种状态，遇到 <code>i &lt; cur</code> 就直接加 <code>cnt[len-1]</code>，遇到 <code>i == cur</code> 才递归，<code>i &gt; cur</code> 直接断。</p>
-<pre><code>int ans = 0;
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；% 是取余；
+//   整数 / 整数是整除，小数部分丢掉
+int ans = 0;  // 定义 ans，初值 = 0
 for (int i = m, k = 1; k &lt; len; k++, i *= m) { ans += i; }   // 位数不足的
 return ans + f2(digits, cnt, num, offset, len);              // 等长的贴着走
 
-static int f2(...) {
+static int f2(...) {  // 定义函数 f2
     if (len == 0) return 1;                    // num 自己
-    int cur = (num / offset) % 10;
-    int ans = 0;
-    for (int i : digits) {
-        if (i &lt; cur)       ans += cnt[len - 1];
-        else if (i == cur) ans += f2(...);
-        else               break;
+    int cur = (num / offset) % 10;  // 定义 cur，初值 = (num / offset) % 10
+    int ans = 0;  // 定义 ans，初值 = 0
+    for (int i : digits) {  // for 循环：按括号里的规则重复执行
+        if (i &lt; cur)       ans += cnt[len - 1];  // 如果 i &lt; cur 成立，执行 ans += cnt[len - 1]
+        else if (i == cur) ans += f2(...);  // 否则如果 i == cur 成立，执行 ans += f2(...)
+        else               break;  // 否则走这个分支
     }
 }</code></pre>
 <p><code>cnt[0] = 1</code> 和 f2 的 <code>len == 0 → 1</code> 必须是同一个含义（前缀定了、后面没了，算 1 种），两处对不上就少 1 或多 1。</p>
@@ -72,19 +75,23 @@ static int f2(...) {
 <span id="problem-code03_countofintegers" aria-hidden="true"></span><h3 id="p3">三、统计整数数目（LeetCode 2719）</h3>
 <p><strong>关键观察</strong>：<code>[num1, num2]</code> 转成 <code>f(num2) - f(num1) + check(num1)</code>——f(x) 数的是「所有位数 ≤ len(x) 且数位和达标」的串，前导零把它自动扩展成了「0 ~ x 全体」。剩下就是 <code>f(i, sum, free)</code> 的标准三层：走到第 i 位、已累加 sum、是否已松绑。</p>
 <p><strong>关键一步</strong>：两条剪枝，没有它们记忆化等于白挂。一条向上：<code>sum &gt; max</code> 直接 0；一条向下：<code>sum + (len-i)*9 &lt; min</code> 也直接 0（后面全填 9 都追不上）。有了这两条，<code>dp[i][sum][free]</code> 的 sum 永远落在 <code>[0, max]</code>，所以 <code>build()</code> 清表也只清这一段。</p>
-<pre><code>static int f(int i, int sum, int free) {
-    if (sum &gt; max) return 0;
-    if (sum + (len - i) * 9 &lt; min) return 0;
-    if (i == len) return 1;
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；% 是取余；
+//   ++ 加 1，-- 减 1
+static int f(int i, int sum, int free) {  // 定义函数 f
+    if (sum &gt; max) return 0;  // 如果 sum &gt; max 成立，返回 0
+    if (sum + (len - i) * 9 &lt; min) return 0;  // 如果 sum + (len - i 成立，执行 * 9 &lt; min) return 0
+    if (i == len) return 1;  // 如果 i == len 成立，返回 1
+    // 如果 dp[i][sum][free] != -1 成立，返回 dp[i][sum][free]
     if (dp[i][sum][free] != -1) return dp[i][sum][free];
-    int cur = num[i] - '0', ans = 0;
-    if (free == 0) {
+    int cur = num[i] - '0', ans = 0;  // 定义 cur，初值 = num[i] - '0', ans = 0
+    if (free == 0) {  // 如果 free == 0 成立，进入这个分支
         for (int pick = 0; pick &lt; cur; pick++) ans = (ans + f(i+1, sum+pick, 1)) % MOD;
+        // 把 (ans + f(i+1, sum+cur, 0)) % MOD 的结果赋给 ans
         ans = (ans + f(i+1, sum+cur, 0)) % MOD;
-    } else {
+    } else {  // 否则（上面条件不成立时）
         for (int pick = 0; pick &lt;= 9; pick++) ans = (ans + f(i+1, sum+pick, 1)) % MOD;
     }
-    return dp[i][sum][free] = ans;
+    return dp[i][sum][free] = ans;  // 返回 dp[i][sum][free] = ans
 }</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ul><li>换 <code>num</code> 之后必须重新 <code>build()</code>，否则上一轮的缓存串味（这是最容易漏的一句）。</li><li><code>min</code> / <code>max</code> 这两个全局变量会和 <code>std::min</code> / <code>std::max</code> 重名，函数里别再用 <code>min(...)</code>。</li><li>反正要减，先 <code>+ MOD</code> 再取模。</li><li><code>num1</code> 本身要单独 <code>check()</code> 加回来，不然 <code>[num1, num2]</code> 少一头。</li><li>0 这个数会被 f 算进「全前导零」那条路，但它同时出现在 f(num2) 和 f(num1) 里，相减就抵掉了，不用特判。</li></ul>
@@ -94,11 +101,14 @@ static int f2(...) {
 <span id="problem-code04_countspecialintegers" aria-hidden="true"></span><h3 id="p4">四、完全没有重复的数字个数（LeetCode 2376）</h3>
 <p><strong>关键观察</strong>：要求和 357、902 一样，「位数少的」批量算，「等长的」贴一条链。多了个 <code>status</code> 位图（10 个数字），记哪些数字已经被用过——这是「每一位不同」这个约束唯一需要的额外状态。</p>
 <p><strong>关键一步</strong>：<code>cnt[i]</code> 的含义要抠准：<strong>前缀非空、一共 len 位、还剩 i 位没定</strong>，可填的数字从 <code>10 - (len - i)</code> 起连乘。所以 len = 4 时 <code>cnt[3] = 9*8*7</code>、<code>cnt[1] = 7</code>、<code>cnt[0] = 1</code>。等长部分最高位单独处理：<code>first - 1</code> 是因为首位不能取 0，<code>1 &lt;&lt; first</code> 是最高位已占用。</p>
-<pre><code>vector&lt;int&gt; cnt(len); cnt[0] = 1;
+<pre><code>// 【语法提示】vector 是可变长数组；for 按「初值；条件；更新」重复执行；
+//   if / else 根据条件走不同分支；整数 / 整数是整除，小数部分丢掉
+vector&lt;int&gt; cnt(len); cnt[0] = 1;  // 定义 vector 变量 cnt
 for (int i = 1, k = 10 - len + 1; i &lt; len; i++, k++) cnt[i] = cnt[i-1] * k;
-int ans = 0;
+int ans = 0;  // 定义 ans，初值 = 0
+// 如果 len &gt;= 2 成立，执行大括号里的语句
 if (len &gt;= 2) { ans = 9; for (int i = 2, a = 9, b = 9; i &lt; len; i++, b--) { a *= b; ans += a; } }
-int first = n / offset;
+int first = n / offset;  // 定义 first，初值 = n / offset
 ans += (first - 1) * cnt[len - 1];              // 最高位取 1..first-1
 ans += f(cnt, n, len - 1, offset / 10, 1 &lt;&lt; first);   // 最高位取 first，继续贴</code></pre>
 <p><strong>边界与易错</strong>：</p>
@@ -109,7 +119,8 @@ ans += f(cnt, n, len - 1, offset / 10, 1 &lt;&lt; first);   // 最高位取 firs
 <span id="problem-code04_numberswithrepeateddigits" aria-hidden="true"></span><h3 id="p5">五、至少有 1 位重复的数字（LeetCode 1012）</h3>
 <p><strong>关键观察</strong>：正面数「至少一位重复」要追「重复是从哪一位开始出现的」，多出一大堆没用的状态；它的补集恰恰是上一题的「每一位都不同」。所以 <code>答案 = n - countSpecialNumbers(n)</code>，一行都不新想。</p>
 <p><strong>关键一步</strong>：原 Java 就是在 LeetCode 提交时把上一题的实现整段复制过来、返回值改成 <code>n - 结果</code>。本仓库保留了这个形态：<a href="../source.html?file=cpp/class084/Code04_NumbersWithRepeatedDigits.cpp">Code04_NumbersWithRepeatedDigits.cpp</a> 里是同一份 <code>cnt</code> / <code>first</code> / <code>f</code> 的复制，只换了最后一行。</p>
-<pre><code>int numbersWithRepeatedDigits(int n) {
+<pre><code>// 【语法提示】return 结束函数并返回结果
+int numbersWithRepeatedDigits(int n) {  // 定义函数 numbersWithRepeatedDigits
     return n - countSpecialNumbers(n);      // 补集，其余逻辑原样复制
 }</code></pre>
 <p><strong>边界与易错</strong>：</p>

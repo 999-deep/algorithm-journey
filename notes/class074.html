@@ -36,9 +36,12 @@ a{color:var(--acc)}
 <span id="problem-code01_partitionedknapsack" aria-hidden="true"></span><h3 id="p1">一、Code01：分组背包（P1757）</h3>
 <p><strong>关键观察</strong>：同组只能选一件，所以「组」是决策单位：外层枚举组，内层枚举容量，最里层枚举组内的每一件。组与组之间是 01 关系（每组至多贡献一件），所以容量必须倒序；而组内多件共用同一行的旧值，只是互相取 <code>max</code>，<strong>不会升阶</strong>——复杂度还是 <code>O(物品数 × 容量)</code>，这也是 PPT 那句「时间复杂度不会升阶」的意思。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>for (int j = m; j &gt;= 0; j--) {
-    for (int k = start; k &lt; end; k++) {
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   ++ 加 1，-- 减 1；min / max 取较小 / 较大的值
+for (int j = m; j &gt;= 0; j--) {  // for 循环：j &gt;= 0 时执行，每轮 j--
+    for (int k = start; k &lt; end; k++) {  // for 循环：k &lt; end 时执行，每轮 k++
         if (j - arr[k][0] &gt;= 0)
+            // 更新 dp[j]：取 dp[j] 和 arr[k][1] + dp[j - arr[k][0]] 中较大的值
             dp[j] = max(dp[j], arr[k][1] + dp[j - arr[k][0]]);
     }
 }</code></pre>
@@ -49,8 +52,10 @@ a{color:var(--acc)}
 <span id="problem-code02_maximumvalueofkcoinsfrompiles" aria-hidden="true"></span><h3 id="p2">二、Code02：从栈中取出 K 个硬币的最大面值和（LeetCode 2218）</h3>
 <p><strong>关键观察</strong>：每个栈只能从栈顶往下<strong>连续</strong>取，所以「第 i 个栈取 k 枚」的收益就是它的前缀和 <code>preSum[k]</code>。把每个栈看成一个组，组内「取 0..len 枚」互斥，于是它就是分组背包：一共恰好取 <code>m</code> 枚硬币，求最大面值和。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>for (int j = m; j &gt; 0; j--) {
-    for (int k = 1; k &lt;= min(t, j); k++) {
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；++ 加 1，-- 减 1；min / max 取较小 / 较大的值
+for (int j = m; j &gt; 0; j--) {  // for 循环：j &gt; 0 时执行，每轮 j--
+    for (int k = 1; k &lt;= min(t, j); k++) {  // for 循环：k &lt;= min(t, j) 时执行，每轮 k++
+        // 更新 dp[j]：取 dp[j] 和 dp[j - k] + preSum[k] 中较大的值
         dp[j] = max(dp[j], dp[j - k] + preSum[k]);
     }
 }</code></pre>
@@ -61,8 +66,10 @@ a{color:var(--acc)}
 <span id="problem-code03_unboundedknapsack" aria-hidden="true"></span><h3 id="p3">三、Code03：完全背包（P1616）</h3>
 <p><strong>关键观察</strong>：每种货物可以取无限次，一维压缩后 <code>j</code> <strong>正序</strong>——算 <code>dp[j]</code> 时 <code>dp[j - cost[i]]</code> 已经是本行（含本物品）的值，等价于「在已选过本物品的基础上再加一个」。这一处正序/倒序的差别就是完全背包和 01 背包的全部区别。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>for (int i = 1; i &lt;= m; i++) {
-    for (int j = cost[i]; j &lt;= t; j++) {
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；++ 加 1，-- 减 1；min / max 取较小 / 较大的值
+for (int i = 1; i &lt;= m; i++) {  // for 循环：i &lt;= m 时执行，每轮 i++
+    for (int j = cost[i]; j &lt;= t; j++) {  // for 循环：j &lt;= t 时执行，每轮 j++
+        // 更新 dp[j]：取 dp[j] 和 dp[j - cost[i]] + val[i] 中较大的值
         dp[j] = max(dp[j], dp[j - cost[i]] + val[i]);
     }
 }</code></pre>
@@ -73,9 +80,12 @@ a{color:var(--acc)}
 <span id="problem-code04_regularexpressionmatching" aria-hidden="true"></span><h3 id="p4">四、Code04：正则表达式匹配（LeetCode 10）</h3>
 <p><strong>关键观察</strong>：<code>p</code> 里的 <code>*</code> 永远修饰它前一个字符，所以决策时永远往后看一位：<code>p[j+1]</code> 不是 <code>*</code> 时只有「单字符匹配」一种走法；是 <code>*</code> 时有两种——<strong>用 0 次</strong>（跳过 <code>x*</code>，即 <code>dp[i][j+2]</code>）或<strong>再用一次</strong>（<code>s</code> 前进一位，<code>dp[i+1][j]</code>）。从 <code>(n, m)</code> 往 <code>(0, 0)</code> 倒着填表。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>if (j + 1 == m || p[j + 1] != '*') {
+<pre><code>// 【语法提示】if / else 根据条件走不同分支
+if (j + 1 == m || p[j + 1] != '*') {  // 如果 j + 1 == m || p[j + 1] != '*' 成立，进入这个分支
+    // 计算右边表达式的结果，赋给 dp[i][j]
     dp[i][j] = (s[i] == p[j] || p[j] == '.') &amp;&amp; dp[i + 1][j + 1];
-} else {
+} else {  // 否则（上面条件不成立时）
+    // 计算右边表达式的结果，赋给 dp[i][j]
     dp[i][j] = dp[i][j + 2] || ((s[i] == p[j] || p[j] == '.') &amp;&amp; dp[i + 1][j]);
 }</code></pre>
 <p><strong>边界与易错</strong>：末行（<code>s</code> 用完了）只能靠 <code>x*</code> 消掉，所以 <code>dp[n][j] = j + 1 &lt; m &amp;&amp; p[j+1] == '*' &amp;&amp; dp[n][j+2]</code>，这个 <code>j + 1 &lt; m</code> 不能省；<code>i</code>、<code>j</code> 都必须倒序，<code>dp[i+1][j+1]</code>、<code>dp[i+1][j]</code> 才是算好的；记忆化版 <code>isMatch2</code> 用 <code>1 = true、2 = false、0 = 未算</code>，不能用 <code>bool</code> 数组（分不清「没算」和「算出来是 false」）；题目保证 <code>p</code> 不以 <code>*</code> 开头、没有相邻 <code>*</code>，上面 <code>p[j+1]</code> 的写法依赖这条。</p>
@@ -85,10 +95,12 @@ a{color:var(--acc)}
 <span id="problem-code05_wildcardmatching" aria-hidden="true"></span><h3 id="p5">五、Code05：通配符匹配（LeetCode 44）</h3>
 <p><strong>关键观察</strong>：这里的 <code>*</code> 独立成符号（不修饰前一个字符），可以吃掉任意长（含 0）。所以 <code>*</code> 有两种走法：<strong>不用</strong>（<code>p</code> 前进，<code>dp[i][j+1]</code>）和<strong>吃掉一个</strong>（<code>s</code> 前进，<code>dp[i+1][j]</code>）；非 <code>*</code> 时只有单字符匹配。<code>?</code> 和 <code>.</code> 是两种题的两套符号，别混。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>if (p[j] != '*') {
+<pre><code>// 【语法提示】if / else 根据条件走不同分支
+if (p[j] != '*') {  // 如果 p[j] != '*' 成立，进入这个分支
+    // 计算右边表达式的结果，赋给 dp[i][j]
     dp[i][j] = (s[i] == p[j] || p[j] == '?') &amp;&amp; dp[i + 1][j + 1];
-} else {
-    dp[i][j] = dp[i + 1][j] || dp[i][j + 1];
+} else {  // 否则（上面条件不成立时）
+    dp[i][j] = dp[i + 1][j] || dp[i][j + 1];  // 把 dp[i + 1][j] || dp[i][j + 1] 的结果赋给 dp[i][j]
 }</code></pre>
 <p><strong>边界与易错</strong>：末行（<code>s</code> 用完）时，<code>p</code> 末尾连续的 <code>*</code> 都能匹配空串：<code>for (int j = m - 1; j &gt;= 0 &amp;&amp; p[j] == '*'; j--) dp[n][j] = true;</code>——条件写在循环里，遇到非 <code>*</code> 立刻停，写成「只要有一个 <code>*</code> 就整行 true」会错；<code>i</code>、<code>j</code> 都倒序；这题贪心（双指针 + 回溯）也能过，但回溯点写错就会 TLE，DP 版是稳妥解；tests 里就是用独立写的双指针贪心当对照。</p>
 <p><strong>自测</strong>：<code>adceb</code> 对 <code>*a*b</code> → <code>true</code>（<code>*</code> 吃 <code>ad</code>，<code>*</code> 吃 <code>ce</code>）。本次已运行；能抓「末尾连续 <code>*</code> 处理错」「<code>?</code> 与 <code>.</code> 混用」两类错。</p>
@@ -97,9 +109,12 @@ a{color:var(--acc)}
 <span id="problem-code06_buyinghayminimumcost" aria-hidden="true"></span><h3 id="p6">六、Code06：购买足量干草的最小花费（P2918）</h3>
 <p><strong>关键观察</strong>：要求「至少 <code>h</code> 磅」，买多不罚，所以容量不能只开 <code>h</code>——最多会多买一包，超出的部分不会超过 <code>maxv = max(val[i])</code>，把容量扩到 <code>h + maxv</code> 就够，最后在 <code>dp[h..h+maxv]</code> 里取最小值。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>m = h + maxv;                                  // main 里算
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   ++ 加 1，-- 减 1；min / max 取较小 / 较大的值
+m = h + maxv;                                  // main 里算
 ...
-for (int j = val[i]; j &lt;= m; j++)
+for (int j = val[i]; j &lt;= m; j++)  // for 循环：j &lt;= m 时执行，每轮 j++
+    // 如果 dp[j - val[i]] != INF 成立，执行 dp[j] = min(dp[j], dp[j - val[i]] + cost[i])
     if (dp[j - val[i]] != INF) dp[j] = min(dp[j], dp[j - val[i]] + cost[i]);</code></pre>
 <p><strong>边界与易错</strong>：<code>m</code> 必须是 <code>h + maxv</code>，只开 <code>h</code> 会漏掉「多买一包反而更便宜」的解；<code>dp[0] = 0</code>、其余 <code>INT_MAX</code>，转移前要判 <code>dp[j - val[i]] != INF</code>，否则 <code>INF + cost</code> 溢出成负数；<code>j</code> 正序是完全背包；最后扫 <code>j = h..m</code> 取最小，<strong>不是</strong> <code>dp[m]</code>；输入顺序是 <code>val cost</code>（先磅数后花费），读反了答案会很离谱；<code>main</code> 里每组数据前要重置 <code>maxv = 0</code>。</p>
 <p><strong>自测</strong>：P2918 样例 <code>3 100 / 50 10 / 30 15 / 20 20</code>（第一行是 <code>n h</code>，之后每行 <code>磅数 花费</code>）→ <code>20</code>（买 2 包 50 磅的，正好 100 磅只花 20 元，比 50+30+20 凑一单的 45 元便宜）。本次已运行；能抓「容量只开 h」「最后取 dp[m]」两类错。</p>

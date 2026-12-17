@@ -41,30 +41,35 @@ a{color:var(--acc)}
 <p><strong>为什么按这两版演进</strong>（对应 PPT 的后两段提纲）：</p>
 <ol><li><strong>经典版 <code>partition1</code></strong>：一趟扫完，<code>arr[l..a-1]</code> 全部 <code>&lt;= x</code>，剩下 <code>&gt; x</code>。问题在于 <code>x</code> 本身可能停在这段中间的任意位置（被比它小的数一路往左挤），切分点不干净。</li><li><strong>荷兰国旗版 <code>partition2</code></strong>：把 <code>== x</code> 单独拎成中间一段，一次划分后<strong>所有等于 <code>x</code> 的元素同时就位</strong>、永不进入递归。PPT 原话是「选出一个数字x，数组在划分时会搞定所有值是x的数字」，这就是优化点。</li></ol>
 <p><strong>经典版为什么要 <code>xi</code> + 一次交换</strong>：只扫一遍，<code>a-1</code> 位置上的数不一定等于 <code>x</code>。原作者把语义做干净：让<strong>返回位置上的值恰好是 <code>x</code></strong>，这样 <code>mid</code> 从此固定，左右两段都不含 <code>x</code>，区间严格缩小。做法是在 <code>&lt;= x</code> 区域里记住某个 <code>x</code> 的位置：</p>
-<pre><code>int a = l, xi = 0;
-for (int i = l; i &lt;= r; i++) {
-    if (arr[i] &lt;= x) {
-        swap(a, i);
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   ++ 加 1，-- 减 1；return 结束函数并返回结果
+int a = l, xi = 0;  // 定义 a，初值 = l, xi = 0
+for (int i = l; i &lt;= r; i++) {  // for 循环：i &lt;= r 时执行，每轮 i++
+    if (arr[i] &lt;= x) {  // 如果 arr[i] &lt;= x 成立，进入这个分支
+        swap(a, i);  // 交换 a 和  i
         if (arr[a] == x) xi = a;   // 记在 &lt;=x 区里的 x
-        a++;
+        a++;  // a 加 1
     }
 }
 swap(xi, a - 1);                   // 把一个 x 换到切分点
-return a - 1;</code></pre>
+return a - 1;  // 返回 a - 1</code></pre>
 <p>注意 <code>if (arr[a] == x)</code> 是在 <code>swap</code> <strong>之后</strong>判的：换进 <code>a</code> 的才是这块区域的新成员。</p>
 <p><strong>状态与不变量</strong>：</p>
 <table><thead><tr><th>名字</th><th>含义</th></tr></thead><tbody><tr><td><code>l, r</code></td><td>当前处理的闭区间</td></tr><tr><td><code>x</code></td><td>本层随机选出的<strong>值</strong>（不是下标）</td></tr><tr><td><code>a</code></td><td><code>partition1</code> 里 <code>&lt;=x</code> 区的右开边界：<code>arr[l..a-1]</code> 全 <code>&lt;= x</code></td></tr><tr><td><code>xi</code></td><td><code>&lt;=x</code> 区里某个 <code>== x</code> 的下标</td></tr><tr><td><code>first, last</code></td><td><code>partition2</code> 划分后 <code>==x</code> 区的闭区间</td></tr><tr><td><code>left, right</code></td><td>递归前保存的 <code>first/last</code> 副本</td></tr></tbody></table>
 <p><code>partition2</code> 的循环不变量（<code>i</code> 之前都判完）：<code>arr[l..first-1] &lt; x</code>、<code>arr[first..i-1] == x</code>、<code>arr[i..last]</code> 未判、<code>arr[last+1..r] &gt; x</code>。</p>
 <p><strong>关键一步</strong>：三路划分里 <code>&gt; x</code> 的分支<strong>不能推进 <code>i</code></strong>，因为从 <code>last</code> 换过来的是没判过的元素。</p>
-<pre><code>while (i &lt;= last) {
-    if (arr[i] == x) i++;
-    else if (arr[i] &lt; x) swap(first++, i++);
+<pre><code>// 【语法提示】while 在条件成立时反复执行；if / else 根据条件走不同分支；++ 加 1，-- 减 1；
+//   swap 交换两个值
+while (i &lt;= last) {  // 当 i &lt;= last 成立时循环
+    if (arr[i] == x) i++;  // 如果 arr[i] == x 成立，把 i 加 1
+    else if (arr[i] &lt; x) swap(first++, i++);  // 否则如果 arr[i] &lt; x 成立，执行 swap(first++, i++)
     else swap(i, last--);          // i 不动，重新判换过来的数
 }</code></pre>
 <p>递归前必须存副本，否则深层递归回来 <code>first/last</code> 已被改写：</p>
-<pre><code>partition2(l, r, x);
-int left = first, right = last;
-quickSort2(l, left - 1);
+<pre><code>// 【语法提示】按右侧注释逐行读，先弄清变量含义再看流程
+partition2(l, r, x);  // 调用 partition2(l, r, x)
+int left = first, right = last;  // 定义 left，初值 = first, right = last
+quickSort2(l, left - 1);  // 调用 quickSort2(l, left - 1)
 quickSort2(right + 1, r);          // 等值区整段排除</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ol><li><strong><code>x</code> 必须真取自 <code>[l, r]</code></strong>。注释第一句「已知 <code>arr[l....r]</code> 范围上一定有 <code>x</code> 这个值」就是前提。若 <code>x</code> 不在区间内，<code>xi</code> 会停在初值 <code>0</code>，最后 <code>swap(xi, a-1)</code> 把 <code>arr[0]</code> 卷进来直接毁数组。</li><li>返回 <code>a-1</code> 不是 <code>a</code>：<code>a</code> 是右开边界。</li><li>递归区间是 <code>(l, mid-1)</code>、<code>(mid+1, r)</code>，不含 <code>mid</code>；写成 <code>(l, mid)</code> 会死递归。</li><li><code>swap(first++, i++)</code> 是「先交换、两个指针再各自加一」，拆开写容易错。</li><li>经典版在<strong>全相同数据</strong>上每次划分只切掉最右边一个：所有数都 <code>&lt;= x</code>，<code>a</code> 走到 <code>r+1</code>，<code>mid = r</code>，递归退化成 <code>(l, r-1)</code> 单链，深度 <code>n</code>。原注释「甚至在洛谷上测试因为递归开太多层会爆栈」说的就是它。</li></ol>
@@ -77,9 +82,11 @@ quickSort2(right + 1, r);          // 等值区整段排除</code></pre>
 <p><strong>关键观察</strong>：逻辑与 Code01 逐行同构，四个函数一一对应；差别只在「数组从哪来」——Code01 是类内 <code>inline static int arr[MAXN]</code>，Code02 是参数 <code>vector&lt;int&gt;&amp; arr</code>。所以这节只记差异，不重复推导。</p>
 <p><strong>为什么还要留一份</strong>：这是填函数（LeetCode）风格的最小骨架，<code>sortArray</code> 只判长度再转调，提交时把 <code>struct Code02_QuickSort</code> 改名 <code>Solution</code> 即可。tests 用它验证「没有全局数组时划分同样正确」。</p>
 <p><strong>关键一步</strong>：入口只判一次长度，0/1 个元素不进递归。</p>
-<pre><code>static vector&lt;int&gt; sortArray(vector&lt;int&gt;&amp; nums) {
+<pre><code>// 【语法提示】vector 是可变长数组；if / else 根据条件走不同分支；return 结束函数并返回结果
+static vector&lt;int&gt; sortArray(vector&lt;int&gt;&amp; nums) {  // 定义函数 sortArray
+    // 如果 (int 成立，执行 nums.size() &gt; 1) quickSort2(nums, 0, (int)nums.size() - 1)
     if ((int)nums.size() &gt; 1) quickSort2(nums, 0, (int)nums.size() - 1);
-    return nums;
+    return nums;  // 返回 nums
 }</code></pre>
 <p><code>first/last</code> 仍是类作用域静态量，跨函数传递划分结果的方式与 Code01 完全一致。</p>
 <p><strong>边界与易错</strong>：<code>nums.size()</code> 是 <code>size_t</code>，与 <code>int</code> 相减/比较要写 <code>(int)nums.size()</code>，否则 <code>-Wall</code> 下 <code>-Wsign-compare</code> 会报；<code>quickSort1</code> 只在小数据上对拍，10 万规模只用 <code>quickSort2</code>（经典版会退化，见上）。</p>

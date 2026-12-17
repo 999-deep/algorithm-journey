@@ -44,8 +44,9 @@ a{color:var(--acc)}
 <p><strong>关键观察</strong>：一个串能重排成回文 ⇔ 至多一个字符出现奇数次 ⇔ 各字符出现次数的奇偶性用 26 位掩码表示时，<code>popcount(mask) ≤ 1</code>。于是给每个字符 <code>1 &lt;&lt; (c-'a')</code>，前缀异或得到 n+1 个掩码；子串 <code>[i+1..j]</code> 达标 ⇔ <code>pre[i] ^ pre[j]</code> 的 popcount ≤ 1。问题变成「区间里有多少对前缀掩码距离 ≤ 1」。</p>
 <p><strong>状态与不变量</strong>：把 n+1 个前缀掩码整体右移一位（<code>arr[i]</code> 表示前缀 <code>[1..i-1]</code>），查询 <code>[l,r]</code> 对应窗口 <code>[l, r+1]</code>；窗口里放的全是掩码，<code>curAns</code> 就是这些掩码两两「达标」的对数。</p>
 <p><strong>关键一步</strong>：加入掩码 s 时，只需查它自己和 26 个「翻转一位」的邻居：</p>
-<pre><code>curAns += cnt[s];
-cnt[s]++;
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；++ 加 1，-- 减 1
+curAns += cnt[s];  // curAns 加上 cnt[s]
+cnt[s]++;  // cnt[s] 加 1
 for (int i = 0; i &lt; 26; i++) curAns += cnt[s ^ (1 &lt;&lt; i)];</code></pre>
 <p>删除同理（先 <code>cnt[s]--</code>，再减配对）。<code>cnt</code> 直接开 <code>1 &lt;&lt; 26</code> 个 int，约 256MB——这是本题最硬的约束。</p>
 <p><strong>边界与易错</strong>：<code>n,m</code> 上限是 6×10^4（不是 1e5），<code>MAXN</code> 取 60002；掩码表 2^26 必须开静态区，栈上必爆；<code>curAns</code> 用 <code>long long</code>（最多约 1.8e9 对，int 会溢出）。java 版逻辑正确但卡常，过题看 <code>Code01_NiceDay2</code>。</p>
@@ -57,7 +58,8 @@ for (int i = 0; i &lt; 26; i++) curAns += cnt[s ^ (1 &lt;&lt; i)];</code></pre>
 <p><code>F(r1,r2) - F(l1-1,r2) - F(r1,l2-1) + F(l1-1,l2-1)</code>。一条查询拆成 4 个「两前缀」任务，符号记在 <code>op</code> 里。</p>
 <p><strong>状态与不变量</strong>：任务写成 <code>(x, y, op, id)</code>；窗口在 <code>1..x</code> 上滑动维护左半，<code>cnt</code> 记左半里每个值的出现次数，右半只用一个指针在 <code>1..y</code> 上同步滑。</p>
 <p><strong>关键一步</strong>：加入左侧一个值 v 时，新贡献就是右半里 v 的个数：</p>
-<pre><code>static void addL(int v) { curAns += cntR[v]; cntL[v]++; }
+<pre><code>// 【语法提示】++ 加 1，-- 减 1
+static void addL(int v) { curAns += cntR[v]; cntL[v]++; }
 static void addR(int v) { curAns += cntL[v]; cntR[v]++; }</code></pre>
 <p><strong>边界与易错</strong>：<code>op</code> 取 ±1，累加时直接乘；答案 <code>long long</code>（单条最大约 5e4 × 5e4 = 2.5e9）；<code>l1-1 = 0</code> 时窗口为空，莫队要能处理空窗口（<code>winl=1, winr=0</code> 起步）。</p>
 <p><strong>自测</strong>（本次已运行）：<code>4 / 1 2 1 2 / 2 / 1 2 3 4 / 1 3 2 4</code> → <code>2</code>、<code>4</code>。</p>
@@ -80,7 +82,10 @@ val[l] = hashValue[r] - hashValue[l-1] * basePower[r - l + 1];   // r = l + k - 
 <p><code>match</code> = 子树内部已配对数，<code>resta</code> = 还没被配走的 a 数，<code>overb</code> = 来了但没处配的 b 数。</p>
 <p>合并时左孩子的 a 可以补给右孩子的 b：<code>newMatch = min(resta[l], overb[r])</code>。</p>
 <p><strong>关键一步</strong>：插入一个 b 值时沿树「尽量往右」下潜（右边 a 更大，更容易配不上，先消化小的）：</p>
-<pre><code>if (jobv + a[mid + 1] &lt;= z) add(jobv, mid + 1, r, i &lt;&lt; 1 | 1);
+<pre><code>// 【语法提示】if / else 根据条件走不同分支
+// 如果 jobv + a[mid + 1] &lt;= z 成立，执行 add(jobv, mid + 1, r, i &lt;&lt; 1 | 1)
+if (jobv + a[mid + 1] &lt;= z) add(jobv, mid + 1, r, i &lt;&lt; 1 | 1);
+// 否则如果 jobv + a[l] &lt;= z 成立，执行 add(jobv, l, mid, i &lt;&lt; 1)
 else if (jobv + a[l] &lt;= z) add(jobv, l, mid, i &lt;&lt; 1);</code></pre>
 <p>删除走同一条路径下去撤销。</p>
 <p><strong>边界与易错</strong>：<code>query</code> 的块长按 <code>sqrt(m)</code>（查询区间在 b 上）。<strong>已知缺陷</strong>：<code>n == 1</code> 时叶子直接 <code>match = 1</code>，完全没校验 <code>a[1] + b ≤ z</code>，所以 <code>n=1</code> 且配不上时答案会错报 1（本次实测：<code>1 1 39 / 20 / 20 / 1 1</code> 两版都输出 1，正确应为 0）；<code>n ≥ 2</code> 时下潜过程会顺带完成校验，结果正确。这是原题解的写法，不是转写错误。</p>
@@ -92,7 +97,8 @@ else if (jobv + a[l] &lt;= z) add(jobv, l, mid, i &lt;&lt; 1);</code></pre>
 <p><strong>关键观察</strong>：这是两个不同的问题混在一起：个数可以靠滑块时 O(1) 维护总量，但 [a,b] 这个<strong>值域区间</strong>又要单独回答。解法是把值域也分块：整块用块内汇总，两端零散位置暴力扫。</p>
 <p><strong>状态与不变量</strong>：<code>numCnt[v]</code> = 窗口里 v 出现次数；<code>blockCnt[bk]</code> = 块 bk 内所有数出现次数之和；<code>blockKind[bk]</code> = 块 bk 内出现过的不同数值个数。</p>
 <p><strong>关键一步</strong>：<code>add/del</code> 维护三个数组，查询时按块拼：</p>
-<pre><code>static void add(int x) { numCnt[x]++; blockCnt[bi[x]]++; if (numCnt[x] == 1) blockKind[bi[x]]++; }
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；++ 加 1，-- 减 1
+static void add(int x) { numCnt[x]++; blockCnt[bi[x]]++; if (numCnt[x] == 1) blockKind[bi[x]]++; }
 // setAns(a,b): 同块暴力；跨块则 [a, 块尾] 与 [块首, b] 暴力，中间整块加 blockCnt / blockKind</code></pre>
 <p>值域块长取 <code>sqrt(MAXV) ≈ 316</code>，共 401 块。</p>
 <p><strong>边界与易错</strong>：两个答案都要 <code>long long</code>（个数最大 1e5，但习惯写法统一）；<code>a &gt; b</code> 时两个答案都是 0，不要让循环倒挂；<code>numCnt[x] == 1</code> 才加种数，顺序不能先加后判。</p>
@@ -114,9 +120,11 @@ tmp = (p1 - p2) * sum[t] % p;</code></pre>
 <p><strong>关键观察</strong>：能一起删掉多少个值 v，取决于 v 在三个区间里出现次数的<strong>最小值</strong>。所以三个区间的「多重集」取交集，交集大小 k 就是删掉的组数，答案 = <code>(len1+len2+len3) - 3k</code>。</p>
 <p><strong>状态与不变量</strong>：离散化后把多重集压成位图——值 v（名次）出现 c 次，就占 <code>bit v .. v+c-1</code>。窗口里 <code>curSet</code> 正好是这个位图：<code>add(x)</code> 置 <code>x + cnt[x] - 1</code>，<code>del(x)</code> 清 <code>x + cnt[x]</code>（先 <code>cnt--</code> 后清）。</p>
 <p><strong>关键一步</strong>：一条查询的三个区间分别做完莫队，三次 <code>bitSet[id] &amp;= curSet</code>，最后 <code>popcount</code>：</p>
-<pre><code>if (!hasSet[id]) { hasSet[id] = true; bitSet[id] = curSet; }
-else bitSet[id] &amp;= curSet;
-ans[id] = len1 + len2 + len3 - 3 * (int) bitSet[id].count();</code></pre>
+<pre><code>// 【语法提示】if / else 根据条件走不同分支
+// 如果 !hasSet[id] 成立，执行大括号里的语句
+if (!hasSet[id]) { hasSet[id] = true; bitSet[id] = curSet; }
+else bitSet[id] &amp;= curSet;  // 否则走这个分支
+ans[id] = len1 + len2 + len3 - 3 * (int) bitSet[id].count();  // 计算右边表达式的结果，赋给 ans[id]</code></pre>
 <p><strong>边界与易错</strong>：<code>1e5</code> 个 <code>bitset&lt;100001&gt;</code> 是 1.25GB，装不下——必须<strong>分批</strong>，每批 <code>MAXT = 30000</code> 条查询（9 万个区间任务），批内跑完立即算答案并清空；<code>arr[i] ≤ 1e9</code> 必须先离散化；<code>hasSet</code> 不能省（第一条区间要赋值不是与）；<code>kth</code> 必须返回该值在排序数组里<strong>第一次出现</strong>的下标（<code>sorted[mid] &gt;= num</code> 的二分），这样每个值的 bit 段 <code>[起点, 起点+全局次数-1]</code> 互不重叠，<code>popcount(交集)</code> 才等于 <code>Σ min</code>；若返回的是「不同值里的第几名」，段会互相压住、交集虚高。答案用 int 就够但要注意 <code>3 * k</code> 不溢出。</p>
 <p><strong>自测</strong>（本次已运行）：<code>5 1 / 1 2 2 3 3 / 1 3 2 5 1 5</code> → <code>6</code>。三个区间是 [1,3]={1,2,2}、[2,5]={2,2,3,3}、[1,5]={1,2,2,3,3}，长度和 3+4+5=12；各值在三个区间的最少次数：1 → min(1,0,1)=0，2 → min(2,2,2)=2，3 → min(0,2,2)=0，k=2，故 12-3×2=6。</p>
 <p><strong>复杂度</strong>：O(⌈m/30000⌉ × (n√n + m·n/64))，空间 O(30000 × n/8)。</p>
@@ -125,11 +133,15 @@ ans[id] = len1 + len2 + len3 - 3 * (int) bitSet[id].count();</code></pre>
 <p><strong>关键观察</strong>：差、和是<strong>位图位移</strong>：<code>bitSet1</code> 记「值出现过」，<code>bitSet2</code> 记「MAXV - 值出现过」。差为 x ⇔ <code>(S &amp; (S &gt;&gt; x)).any()</code>；和为 x ⇔ <code>(S &amp; (S2 &gt;&gt; (MAXV - x))).any()</code>。积为 x 枚举因子 O(√x)，商为 x 枚举倍数 O(MAXV/x)。</p>
 <p><strong>状态与不变量</strong>：<code>cnt[v]</code> 保证位图只在 0↔1 时翻转（出现一次置位，删到 0 清位）；商查询按 <code>x</code> 分桶挂成离线任务。</p>
 <p><strong>关键一步</strong>：商的根号分治——<code>x &lt; √MAXV</code> 的查询太多、每次枚举倍数太贵，改成按 x 分组离线 dp：</p>
-<pre><code>for (int x = 1; x &lt; blen; x++) {                    // blen ≈ 316
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；% 是取余；
+//   整数 / 整数是整除，小数部分丢掉
+for (int x = 1; x &lt; blen; x++) {                    // blen ≈ 316
     // 扫一遍序列：pre[v] = v 最后出现的位置
-    pre[v] = i;
-    dp[i] = dp[i-1];
+    pre[v] = i;  // 把 i 的结果赋给 pre[v]
+    dp[i] = dp[i-1];  // 把 dp[i-1] 的结果赋给 dp[i]
+    // 如果 v * x &lt;= MAXV 成立，执行 dp[i] = max(dp[i], pre[v * x])
     if (v * x &lt;= MAXV) dp[i] = max(dp[i], pre[v * x]);
+    // 如果 v % x == 0 成立，执行 dp[i] = max(dp[i], pre[v / x])
     if (v % x == 0)    dp[i] = max(dp[i], pre[v / x]);
     // 查询 [l,r] 答案 = (l &lt;= dp[r])
 }</code></pre>

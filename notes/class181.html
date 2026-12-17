@@ -48,10 +48,12 @@ a{color:var(--acc)}
 <p><strong>为什么按这几版演进</strong>：两版只差读入与建树风格（java 版用 <code>FastReader</code>，作者 C++ 版用 <code>cin</code>），合并、查询逻辑完全一致，转写也一一对应。</p>
 <p><strong>状态与不变量</strong>：<code>root[u]</code> 是 u 子树的权值线段树根；<code>siz[i]</code> 是该节点区间内的个数。合并后每个权值位置的计数 = 子树内该权值出现次数。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>// 先离散化，把 1e9 压到 cntv 个名次
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行
+// 先离散化，把 1e9 压到 cntv 个名次
 root[u] = add(arr[u], 1, 1, cntv, root[u]);          // 自己的权值进树
-for (int v : children[u]) {
+for (int v : children[u]) {  // for 循环：按括号里的规则重复执行
     dfs(v);                                           // 先合并所有孩子
+    // 把 merge(1, cntv, root[u], root[v]) 的结果赋给 root[u]
     root[u] = merge(1, cntv, root[u], root[v]);
 }
 query(arr[u] + 1, cntv, 1, cntv, root[u]);            // 子树里比自己大的</code></pre>
@@ -70,16 +72,17 @@ query(arr[u] + 1, cntv, 1, cntv, root[u]);            // 子树里比自己大�
 <p><strong>为什么按这几版演进</strong>：两版逻辑一致，差别是 java 用 <code>FastReader</code>、C++ 版用 <code>cin</code>；另外 java 的 <code>union</code> 是关键字，C++ 里方法名改成 <code>Union</code>，其余逐行对应。</p>
 <p><strong>状态与不变量</strong>：<code>root[代表元]</code> 是该连通块的权值线段树；<code>siz</code> 是块内某权值的出现次数；<code>ff(ind)</code> 是并查集找根。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>void Union(int x, int y) {
-    int xfa = ff(x), yfa = ff(y);
+<pre><code>// 【语法提示】if / else 根据条件走不同分支
+void Union(int x, int y) {  // 定义函数 Union
+    int xfa = ff(x), yfa = ff(y);  // 定义 xfa，初值 = ff(x), yfa = ff(y)
     if (xfa != yfa) {                       // 已经连通就什么都不做
-        f[xfa] = yfa;
+        f[xfa] = yfa;  // 把 yfa 的结果赋给 f[xfa]
         root[yfa] = merge(1, n, root[yfa], root[xfa]);   // 树并到新代表元上
     }
 }
 
 // Q x k：在 root[ff(x)] 上二分找第 k 小
-int kth = query(k, 1, n, root[ff(x)]);
+int kth = query(k, 1, n, root[ff(x)]);  // 定义 kth，初值 = query(k, 1, n, root[ff(x)])
 // 权值名次 -&gt; 岛屿编号（需要一张 名次-&gt;编号 的反表，或直接在叶子上存编号）</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ol><li>建桥后<strong>不能</strong>再查旧代表元的树——它已经被合并破坏，必须 <code>ff(x)</code> 找当前的根；</li><li><code>k</code> 大于块大小要输出 -1，二分到底会越界；</li><li>第 k 小返回的是<strong>权值名次</strong>，题目要的是<strong>岛屿编号</strong>，中间要映射（本集实现用名次表 + 反表，别只输出名次）；</li><li>并查集合并时树的归属要跟着代表元走，否则 <code>root</code> 会指向被拆掉的树。</li></ol>
@@ -104,16 +107,19 @@ Q 3 2</code></pre>
 <p><strong>为什么按这几版演进</strong>：java 版用迭代 dfs（<code>ufe</code> 三元组模拟栈）避免递归深度过大；作者 C++ 版直接递归。两版的差分标记、合并、取最大值逻辑一致，转写时保留了各自的 dfs 风格。</p>
 <p><strong>状态与不变量</strong>：<code>root[u]</code> 是 u 处差分标记合并后的权值线段树；<code>maxCnt[i]</code> / <code>maxIdx[i]</code> 维护区间最大计数与对应位置，合并时一起更新；<code>ans[u]</code> 是 <code>root[u]</code> 的最大值位置。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>// 树上差分：路径 x-y 加 z
-int lca = t.lca(x, y);
-root[x] = add(z, 1, root[x]);
-root[y] = add(z, 1, root[y]);
-root[lca] = add(z, -1, root[lca]);
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支
+// 树上差分：路径 x-y 加 z
+int lca = t.lca(x, y);  // 定义 lca，初值 = t.lca(x, y)
+root[x] = add(z, 1, root[x]);  // 把 add(z, 1, root[x]) 的结果赋给 root[x]
+root[y] = add(z, 1, root[y]);  // 把 add(z, 1, root[y]) 的结果赋给 root[y]
+root[lca] = add(z, -1, root[lca]);  // 把 add(z, -1, root[lca]) 的结果赋给 root[lca]
+// 如果 fa[lca] 成立，执行 root[fa[lca]] = add(z, -1, root[fa[lca]])
 if (fa[lca]) root[fa[lca]] = add(z, -1, root[fa[lca]]);
 
 // 自底向上合并，边合并边取最大值
-for (int v : children[u]) {
-    dfs(v);
+for (int v : children[u]) {  // for 循环：按括号里的规则重复执行
+    dfs(v);  // 调用 dfs(v)
+    // 把 merge(1, MAXV, root[u], root[v]) 的结果赋给 root[u]
     root[u] = merge(1, MAXV, root[u], root[v]);
 }
 ans[u] = query(1, MAXV, root[u]);       // 返回计数最大、并列最小的位置</code></pre>
@@ -141,18 +147,20 @@ ans[u] = query(1, MAXV, root[u]);       // 返回计数最大、并列最小的�
 <p><strong>为什么按这几版演进</strong>：同上，<code>*1</code> 用迭代 dfs + <code>FastReader</code>，<code>*2</code> 用作者递归版 + <code>cin</code>；两棵树的差分与合并逻辑逐行对应。</p>
 <p><strong>状态与不变量</strong>：<code>rtUp[u]</code> 按 <code>dep[s]</code> 计数，<code>rtDown[u]</code> 按 <code>2·dep[lca]-dep[s]</code> 计数（可能为负，所以 <code>rtDown</code> 值域取 <code>[-n, n]</code>）；合并后两者都是 u 子树的全量差分。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>// 上行段：s 处 +1，lca 的父亲处 -1
-rtUp[s] = add(dep[s], 1, rtUp[s]);
+<pre><code>// 【语法提示】if / else 根据条件走不同分支
+// 上行段：s 处 +1，lca 的父亲处 -1
+rtUp[s] = add(dep[s], 1, rtUp[s]);  // 把 add(dep[s], 1, rtUp[s]) 的结果赋给 rtUp[s]
+// 如果 fa[lca] 成立，执行 rtUp[fa[lca]] = add(dep[s], -1, rtUp[fa[lca]])
 if (fa[lca]) rtUp[fa[lca]] = add(dep[s], -1, rtUp[fa[lca]]);
 
 // 下行段：t 处 +1，lca 处 -1（注意是 lca 不是父亲）
-int key = 2 * dep[lca] - dep[s];
-rtDown[t] = add(key, 1, rtDown[t]);
-rtDown[lca] = add(key, -1, rtDown[lca]);
+int key = 2 * dep[lca] - dep[s];  // 定义 key，初值 = 2 * dep[lca] - dep[s]
+rtDown[t] = add(key, 1, rtDown[t]);  // 把 add(key, 1, rtDown[t]) 的结果赋给 rtDown[t]
+rtDown[lca] = add(key, -1, rtDown[lca]);  // 把 add(key, -1, rtDown[lca]) 的结果赋给 rtDown[lca]
 
 // 合并后，u 能看到的 = 上行里 dep[u]+w[u] 的个数 + 下行里 dep[u]-w[u] 的个数
 ans[u] = query(dep[u] + w[u], 1, n, rtUp[u]) +
-         query(dep[u] - w[u], -n, n, rtDown[u]);</code></pre>
+         query(dep[u] - w[u], -n, n, rtDown[u]);  // 调用 query(dep[u] - w[u], -n, n, rtDown[u])</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ol><li>上行段减在 <code>lca</code> 的<strong>父亲</strong>，下行段减在 <code>lca</code> <strong>自己</strong>——两段在 lca 处正好各算一次、不重不漏，写反是最常见的错；</li><li><code>dep[u] + w[u]</code> 可能超过 n，<code>dep[u] - w[u]</code> 可能为负，查询前要判断在值域内，否则越界；</li><li><code>rtDown</code> 的值域必须覆盖负数，本集用 <code>[-n, n]</code>，偏移或负下标要统一；</li><li>观察员时刻 <code>w[i]</code> 可以为 0（玩家起点就在自己身上），别当成无效；</li><li>玩家路径的 lca 用倍增求，<code>n = 3×10⁵</code> 时 dfs 要迭代或开大栈（转写时 <code>*2</code> 保留递归，跑测加 <code>-Wl,--stack,268435456</code>）。</li></ol>
 <p><strong>自测</strong>（6 个点的树，3 个玩家，w = 0 1 0 2 1 1）：</p>
@@ -176,15 +184,19 @@ ans[u] = query(dep[u] + w[u], 1, n, rtUp[u]) +
 <p><strong>为什么按这几版演进</strong>：<code>*1</code> 是 java 版逐行转写（<code>no</code>、<code>yes</code> 用成员变量，每次合并前清 0）；<code>*2</code> 是作者课上 C++ 版（<code>no</code>、<code>yes</code> 用引用参数随递归走，天然不串味）。语义相同，后者更适合直接背。</p>
 <p><strong>状态与不变量</strong>：每个叶子建一棵只有自己权值的线段树；内部节点 = 左右子树合并的结果；合并过程中累加的 <code>no / yes</code> 就是该节点两种选择的跨树逆序对数。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>int merge(int l, int r, int t1, int t2, long long&amp; no, long long&amp; yes) {
+<pre><code>// 【语法提示】long long 是 64 位整数（约 ±9×10^18），防溢出；if / else 根据条件走不同分支；
+//   return 结束函数并返回结果
+int merge(int l, int r, int t1, int t2, long long&amp; no, long long&amp; yes) {  // 定义函数 merge
     if (!t1 || !t2) return t1 + t2;                 // 空树直接嫁接，不参与跨树统计
     if (l == r) { siz[t1] += siz[t2]; return t1; }  // 叶子：同权值相加
-    no  += (long long)siz[rs[t1]] * siz[ls[t2]];
-    yes += (long long)siz[rs[t2]] * siz[ls[t1]];
+    no  += (long long)siz[rs[t1]] * siz[ls[t2]];  // no 加上 (long long)siz[rs[t1]] * siz[ls[t2]]
+    yes += (long long)siz[rs[t2]] * siz[ls[t1]];  // yes 加上 (long long)siz[rs[t2]] * siz[ls[t1]]
+    // 把 merge(l, mid, ls[t1], ls[t2], no, yes) 的结果赋给 ls[t1]
     ls[t1] = merge(l, mid, ls[t1], ls[t2], no, yes);
+    // 把 merge(mid + 1, r, rs[t1], rs[t2], no, yes) 的结果赋给 rs[t1]
     rs[t1] = merge(mid + 1, r, rs[t1], rs[t2], no, yes);
-    siz[t1] = siz[ls[t1]] + siz[rs[t1]];
-    return t1;
+    siz[t1] = siz[ls[t1]] + siz[rs[t1]];  // 把 siz[ls[t1]] + siz[rs[t1]] 的结果赋给 siz[t1]
+    return t1;  // 返回 t1
 }
 // 自底向上：每个内部节点 merge 后 ans += min(no, yes)</code></pre>
 <p><strong>边界与易错</strong>：</p>

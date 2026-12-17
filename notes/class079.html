@@ -48,14 +48,16 @@ a{color:var(--acc)}
 <p><strong>关键观察</strong>：每个城市有一个代表、一辆车（<code>seats</code> 个座位），车可以拼。焦点放在<strong>每一条边</strong>上：边 <code>u → 父(u)</code> 上有多少个代表必须经过？正好是 <code>u</code> 子树里的人数 <code>size[u]</code>。这些人要过这条边，需要的车次数就是 <code>ceil(size[u] / seats)</code>，每辆车过这条边烧 1 升油。所以这条边的油耗是 <code>ceil(size[u] / seats)</code>，和车里坐了几个人无关——只要还有代表没运完，就得多开一辆车。</p>
 <p>于是自底向上两件事：<code>size[u] = 1 + Σ size[v]</code>；<code>cost[u] = Σ (cost[v] + ceil(size[v] / seats))</code>。根的 <code>cost[0]</code> 就是答案。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>size[u] = 1;
-for (int v : graph[u]) {
-    if (v != p) {
-        f(graph, seats, v, u, size, cost);
-        size[u] += size[v];
-        cost[u] += cost[v];
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   整数 / 整数是整除，小数部分丢掉
+size[u] = 1;  // 把 1 的结果赋给 size[u]
+for (int v : graph[u]) {  // for 循环：按括号里的规则重复执行
+    if (v != p) {  // 如果 v != p 成立，进入这个分支
+        f(graph, seats, v, u, size, cost);  // 调用 f(graph, seats, v, u, size, cost)
+        size[u] += size[v];  // size[u] 加上 size[v]
+        cost[u] += cost[v];  // cost[u] 加上 cost[v]
         // a/b 向上取整写成 (a + b - 1) / b
-        cost[u] += (size[v] + seats - 1) / seats;
+        cost[u] += (size[v] + seats - 1) / seats;  // cost[u] 加上 (size[v] + seats - 1) / seats
     }
 }</code></pre>
 <p><strong>边界与易错</strong>：</p>
@@ -70,19 +72,24 @@ for (int v : graph[u]) {
 <ul><li><code>maxPathFromHead</code>：<strong>必须从 <code>u</code> 出发</strong>往下走，最长能走多少个节点；</li><li><code>maxPath</code>：<code>u</code> 这棵子树里、任意路径的最长长度。</li></ul>
 <p>汇总时，只有当 <code>s[u] != s[v]</code> 时孩子 <code>v</code> 的 <code>maxPathFromHead</code> 才有资格接到 <code>u</code> 下面，于是维护「最长 <code>max1</code>」和「次长 <code>max2</code>」两条链：<code>maxPathFromHead = max1 + 1</code>，拐弯路径是 <code>max1 + max2 + 1</code>。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>if (graph[u].empty()) return Info(1, 1);        // 叶子：一个节点
-int max1 = 0, max2 = 0, maxPath = 1;
-for (int v : graph[u]) {
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   return 结束函数并返回结果；min / max 取较小 / 较大的值
+if (graph[u].empty()) return Info(1, 1);        // 叶子：一个节点
+int max1 = 0, max2 = 0, maxPath = 1;  // 定义 max1，初值 = 0, max2 = 0, maxPath = 1
+for (int v : graph[u]) {  // for 循环：按括号里的规则重复执行
     Info nextInfo = f(s, graph, v);
+    // 更新 maxPath：取 maxPath 和 nextInfo.maxPath 中较大的值
     maxPath = max(maxPath, nextInfo.maxPath);
     if (s[u] != s[v]) {                         // 只有字符不同才能接上
+        // 如果 nextInfo.maxPathFromHead &gt; max1 成立，执行大括号里的语句
         if (nextInfo.maxPathFromHead &gt; max1) { max2 = max1; max1 = nextInfo.maxPathFromHead; }
+        // 否则走这个分支
         else if (nextInfo.maxPathFromHead &gt; max2) { max2 = nextInfo.maxPathFromHead; }
     }
 }
-int maxPathFromHead = max1 + 1;
-maxPath = max(maxPath, max1 + max2 + 1);
-return Info(maxPathFromHead, maxPath);</code></pre>
+int maxPathFromHead = max1 + 1;  // 定义 maxPathFromHead，初值 = max1 + 1
+maxPath = max(maxPath, max1 + max2 + 1);  // 更新 maxPath：取 maxPath 和 max1 + max2 + 1 中较大的值
+return Info(maxPathFromHead, maxPath);  // 返回 Info(maxPathFromHead, maxPath)</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ul><li><code>max1</code>、<code>max2</code> 初值都是 0，别初始化成 <code>INT_MIN</code>：叶子或所有孩子都不合法时，「从自己出发只有自己一个节点」，长度是 1。</li><li><code>maxPath</code> 要先收所有孩子的 <code>nextInfo.maxPath</code>（路径可能完全落在某个孩子子树里，根本不经过 <code>u</code>），再和自己拐弯的 <code>max1 + max2 + 1</code> 取大。漏掉前半句，遇到「答案在深处」的树就错。</li><li>判断用字符 <code>s[u] != s[v]</code>，不是节点编号；<code>s</code> 传的是 <code>char</code> 数组/字符串，注意下标类型。</li><li>相邻字符可以相同（题意只要求路径上相邻不同），别顺手去重。</li></ul>
 <p><strong>自测</strong>：</p>
@@ -95,20 +102,25 @@ return Info(maxPathFromHead, maxPath);</code></pre>
 <pre><code>max( maxl[L - 1], maxr[R + 1] )</code></pre>
 <p>其中 <code>maxl[i]</code> 是前缀最大深度、<code>maxr[i]</code> 是后缀最大深度。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>// 建 dfn：进节点分配序号，回来时累加子树大小
-int i = ++dfnCnt;
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   ++ 加 1，-- 减 1；min / max 取较小 / 较大的值
+// 建 dfn：进节点分配序号，回来时累加子树大小
+int i = ++dfnCnt;  // 定义 i，初值 = ++dfnCnt
 dfn[x-&gt;val] = i;
 deep[i] = k;          // k = 根到 x 经过的边数
-size[i] = 1;
+size[i] = 1;  // 把 1 的结果赋给 size[i]
+// 如果 x-&gt;left 成立，执行大括号里的语句
 if (x-&gt;left)  { f(x-&gt;left,  k + 1); size[i] += size[dfn[x-&gt;left-&gt;val]]; }
+// 如果 x-&gt;right 成立，执行大括号里的语句
 if (x-&gt;right) { f(x-&gt;right, k + 1); size[i] += size[dfn[x-&gt;right-&gt;val]]; }
 
 // 前后缀最值 + O(1) 回答
 for (int i = 1; i &lt;= dfnCnt; i++)  maxl[i] = max(maxl[i - 1], deep[i]);
 maxr[dfnCnt + 1] = 0;
 for (int i = dfnCnt; i &gt;= 1; i--)  maxr[i] = max(maxr[i + 1], deep[i]);
+// 定义 L，初值 = dfn[queries[i]], R = L + size[L] - 1
 int L = dfn[queries[i]], R = L + size[L] - 1;
-ans = max(maxl[L - 1], maxr[R + 1]);</code></pre>
+ans = max(maxl[L - 1], maxr[R + 1]);  // 把 max(maxl[L - 1], maxr[R + 1]) 的结果赋给 ans</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ul><li><strong>高度按边数算</strong>，根深度是 0，不是 1。叶子深度 0。</li><li><code>maxr[dfnCnt + 1] = 0</code>：后缀表的哨兵，删的是最深的那棵子树、右边空了，就靠这个 0 兜住。</li><li>删根时 <code>L = 1, R = n</code>，两边都是空区间，返回 0（空树高度）。</li><li><code>MAXN = 100010</code> 的静态数组 + 递归 <code>f</code>：链状二叉树深 1e5，必须加 <code>-Wl,--stack,268435456</code>。</li><li>查询给的是<strong>节点值</strong>，进表前必须 <code>dfn[val]</code>；直接拿 <code>val</code> 当初值会全错。</li><li>输入约定：本文件的 <code>main</code> 按 val 升序读 <code>n</code> 行 <code>val left right</code>，并把<strong>第一行当根</strong>，所以测试数据要把根摆在 val = 1。</li></ul>
 <p><strong>自测</strong>：</p>
@@ -122,18 +134,25 @@ ans = max(maxl[L - 1], maxr[R + 1]);</code></pre>
 <ul><li><strong><code>pos &lt; pre + size[pre]</code></strong>：<code>pos</code> 落在 <code>pre</code> 的子树里。此时里层是 <code>xor[pos]</code>，中间层是 <code>xor[pre] ^ xor[pos]</code>，外层是 <code>xor[1] ^ xor[pre]</code>；</li><li><strong>否则</strong>：两棵子树不相交。三块就是 <code>xor[pre]</code>、<code>xor[pos]</code>、<code>xor[1] ^ xor[pre] ^ xor[pos]</code>。</li></ul>
 <p>枚举两条边 <code>O(m^2)</code>，<code>m = n - 1</code>。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>a = max(dfn[edges[i][0]], dfn[edges[i][1]]);
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   ++ 加 1，-- 减 1；min / max 取较小 / 较大的值
+// 把 max(dfn[edges[i][0]], dfn[edges[i][1]]) 的结果赋给 a
+a = max(dfn[edges[i][0]], dfn[edges[i][1]]);
+// for 循环：j &lt; m 时执行，每轮 j++
 for (int j = i + 1, b, pre, pos, sum1, sum2, sum3; j &lt; m; j++) {
+    // 把 max(dfn[edges[j][0]], dfn[edges[j][1]]) 的结果赋给 b
     b = max(dfn[edges[j][0]], dfn[edges[j][1]]);
+    // 如果 a &lt; b 成立，执行大括号里的语句
     if (a &lt; b) { pre = a; pos = b; } else { pre = b; pos = a; }
-    sum1 = xr[pos];
+    sum1 = xr[pos];  // 把 xr[pos] 的结果赋给 sum1
     if (pos &lt; pre + size[pre]) {            // 一条边在另一条的子树里
-        sum2 = xr[pre] ^ xr[pos];
+        sum2 = xr[pre] ^ xr[pos];  // 把 xr[pre] ^ xr[pos] 的结果赋给 sum2
         sum3 = xr[1] ^ xr[pre];             // xr[1] 是整棵树的异或和
-    } else {
-        sum2 = xr[pre];
-        sum3 = xr[1] ^ sum1 ^ sum2;
+    } else {  // 否则（上面条件不成立时）
+        sum2 = xr[pre];  // 把 xr[pre] 的结果赋给 sum2
+        sum3 = xr[1] ^ sum1 ^ sum2;  // 把 xr[1] ^ sum1 ^ sum2 的结果赋给 sum3
     }
+    // 更新 ans：取 ans 和右边式子中较小的值
     ans = min(ans, max(max(sum1, sum2), sum3) - min(min(sum1, sum2), sum3));
 }</code></pre>
 <p><strong>边界与易错</strong>：</p>
@@ -147,15 +166,18 @@ for (int j = i + 1, b, pre, pos, sum1, sum2, sum3; j &lt; m; j++) {
 <p>普通解直接按「子树 + 前几个孩子」展开：<code>dp(i, j, k)</code> = 在 <code>i</code> 的子树里、只看 <code>i</code> 的前 <code>j</code> 个孩子、一共选 <code>k</code> 个节点（且一定包含 <code>i</code>）的最大累加和。转移枚举分给第 <code>j</code> 个孩子 <code>s</code> 个节点：</p>
 <ul><li>不选第 <code>j</code> 个孩子：<code>f(i, j - 1, k)</code>；</li><li>选：<code>f(i, j - 1, k - s) + f(v, v的孩子数, s)</code>，<code>s</code> 从 1 到 <code>k - 1</code>。</li></ul>
 <p><strong>关键一步</strong>：</p>
-<pre><code>if (k == 0) return 0;
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   ++ 加 1，-- 减 1；return 结束函数并返回结果
+if (k == 0) return 0;  // 如果 k == 0 成立，返回 0
 if (j == 0 || k == 1) return nums[i];       // 只选自己
-if (dp[i][j][k] != -1) return dp[i][j][k];
+if (dp[i][j][k] != -1) return dp[i][j][k];  // 如果 dp[i][j][k] != -1 成立，返回 dp[i][j][k]
 int ans = f(i, j - 1, k);                   // 不选第 j 棵子树
-int v = graph[i][j - 1];
-for (int s = 1; s &lt; k; s++) {
+int v = graph[i][j - 1];  // 定义 v，初值 = graph[i][j - 1]
+for (int s = 1; s &lt; k; s++) {  // for 循环：s &lt; k 时执行，每轮 s++
+    // 更新 ans：取 ans 和右边式子中较大的值
     ans = max(ans, f(i, j - 1, k - s) + f(v, (int)graph[v].size(), s));
 }
-dp[i][j][k] = ans;</code></pre>
+dp[i][j][k] = ans;  // 把 ans 的结果赋给 dp[i][j][k]</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ul><li><code>k == 0</code> 返回 0；<code>j == 0 || k == 1</code> 返回 <code>nums[i]</code>（只能选 <code>i</code> 自己，没有别的选择）。</li><li><code>dp</code> 三维：<code>dp[i]</code> 的大小是 <code>孩子数 + 1</code>，<code>m</code> 维是「选课数 + 1」（因为假想节点也算一个），主函数里 <code>m = 输入 + 1</code>。</li><li><code>pre</code> 为 0 的课要挂到 0 号节点下，<code>0</code> 号节点的 <code>nums[0]</code> 是 0，不影响答案。</li><li>每次多组输入都要重建 <code>dp</code>（<code>assign</code> + 清 <code>graph</code>），否则上一组的残留会污染。</li><li>复杂度是 <code>O(n * m^2)</code>，<code>n, m</code> 上千就危险——这正是第 6 题存在的理由。</li></ul>
 <p><strong>自测</strong>：</p>
@@ -170,10 +192,13 @@ dp[i][j][k] = ans;</code></pre>
 <ul><li><strong>跳过 <code>i</code> 这棵子树</strong>：<code>dp[i + size[i]][j]</code>；</li><li><strong>选 <code>i</code></strong>：<code>val[i] + dp[i + 1][j - 1]</code>，因为选了 <code>i</code> 之后，<code>i</code> 的子树自然可以接着选（<code>i+1</code> 就是它的第一个孩子）。</li></ul>
 <p>最后答案是 <code>nums[0] + dp[2][m]</code>：假想根 <code>0</code> 的 dfn 是 1，它一定被选，剩下的在 <code>2..n+1</code> 里选 <code>m</code> 个。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>for (int i = n + 1; i &gt;= 2; i--)
-    for (int j = 1; j &lt;= m; j++)
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；++ 加 1，-- 减 1；return 结束函数并返回结果；
+//   min / max 取较小 / 较大的值
+for (int i = n + 1; i &gt;= 2; i--)  // for 循环：i &gt;= 2 时执行，每轮 i--
+    for (int j = 1; j &lt;= m; j++)  // for 循环：j &lt;= m 时执行，每轮 j++
+        // 计算右边表达式的结果，赋给 dp[i][j]
         dp[i][j] = max(dp[i + size[i]][j], val[i] + dp[i + 1][j - 1]);
-return nums[0] + dp[2][m];</code></pre>
+return nums[0] + dp[2][m];  // 返回 nums[0] + dp[2][m]</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ul><li><code>dp</code> 的下标会冲到 <code>i + size[i] &gt; n + 1</code>，所以要多开两行并把 <code>dp[n + 2][j] = 0</code> 全部置 0（越界即「没有节点可选」，贡献 0）。</li><li><code>i</code> 从 <code>n + 1</code> 倒着走到 <code>2</code>：dfn 为 1 的是假想根，最后单独加。</li><li>为什么「有效结构」这个定义是对的：dfn 序里子树连续，<code>dp[i + size[i]]</code> 这一步跳过的正好是一整棵子树，不会漏选到子树的某个后代；而「上方有总头」保证选出来的每一块都挂在同一个父节点下，不存在两个互不相连的部分拼在一起。</li><li><code>m</code> 这里是<strong>直接传的选课数</strong>（不含假想根），和普通解差 1，别看串。</li><li>链式前向星：<code>head</code> 下标 0..n，边从 <code>eid = 1</code> 开始（<code>head[u] = 0</code> 表示没有边），<code>addEdge</code> 里 <code>to[eid] = v; next[eid] = head[u]; head[u] = eid++;</code>。</li></ul>
 <p><strong>自测</strong>：</p>

@@ -40,8 +40,11 @@ a{color:var(--acc)}
 <p><strong>关键观察</strong>：全正数 ⇒ <code>r</code> 右移和只增、<code>l</code> 右移和只减，两个边界都不回退。固定 <code>r</code> 时，「以 <code>r</code> 结尾且和 <code>&gt;= target</code>」的左端点是一个后缀区间，最优解是最靠右的那个 <code>l</code>，所以每个 <code>r</code> 只需要算一次。</p>
 <p><strong>状态与不变量</strong>：窗口 <code>[l, r]</code>，<code>sum</code> 是区间和。<code>while</code> 结束时 <code>[l, r]</code> 是<strong>以 <code>r</code> 结尾的最短达标窗口</strong>；<code>sum &lt; target</code> 时不存在这样的窗口，不更新答案。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>sum += nums[r];
+<pre><code>// 【语法提示】while 在条件成立时反复执行；if / else 根据条件走不同分支；++ 加 1，-- 减 1；
+//   min / max 取较小 / 较大的值
+sum += nums[r];  // sum 加上 nums[r]
 while (sum - nums[l] &gt;= target) sum -= nums[l++];  // 踢掉 nums[l] 仍达标，就踢
+// 如果 sum &gt;= target 成立，执行 ans = min(ans, r - l + 1)
 if (sum &gt;= target) ans = min(ans, r - l + 1);</code></pre>
 <p>收缩条件写 <code>sum - nums[l] &gt;= target</code> 而不是 <code>sum &gt;= target</code>：它问的是「踢完还达标吗」，所以循环一停，窗口就已经缩到最短，答案只更新一次。</p>
 <p><strong>边界与易错</strong>：</p>
@@ -67,9 +70,11 @@ last[c] = r;</code></pre>
 <p><strong>关键观察</strong>：把「窗口是否覆盖 <code>t</code>」压成一个整数 <code>debt</code>——<code>t</code> 里每个字符先记一笔债（<code>cnts</code> 变负），右边界每进一个字符就还一笔；<code>debt == 0</code> 就说明覆盖了。此时再让左边界吐掉所有「盈余」字符，剩下就是以 <code>r</code> 结尾的最短覆盖窗口。</p>
 <p><strong>状态与不变量</strong>：<code>cnts[c]</code> 负 = 还欠、正 = 盈余、0 = 刚好；<code>debt</code> = 还欠的字符个数（带重复）。不变量：<code>debt == 0</code> ⟺ 当前窗口覆盖 <code>t</code>。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>if (cnts[s[r]]++ &lt; 0) debt--;        // 自增之前是负数，才叫还上一笔
-if (debt == 0) {
+<pre><code>// 【语法提示】while 在条件成立时反复执行；if / else 根据条件走不同分支；++ 加 1，-- 减 1
+if (cnts[s[r]]++ &lt; 0) debt--;        // 自增之前是负数，才叫还上一笔
+if (debt == 0) {  // 如果 debt == 0 成立，进入这个分支
     while (cnts[s[l]] &gt; 0) cnts[s[l++]]--;   // 只吐盈余的
+    // 如果 r - l + 1 &lt; len 成立，执行大括号里的语句
     if (r - l + 1 &lt; len) { len = r - l + 1; start = l; }
 }</code></pre>
 <p><strong>边界与易错</strong>：</p>
@@ -82,12 +87,16 @@ if (debt == 0) {
 <p><strong>关键观察</strong>：从 <code>l</code> 出发能连续开到 <code>r-1</code>，说明 <code>d[l..r-1]</code> 的每个前缀和都非负（<code>d[i] = gas[i] - cost[i]</code>）。那么 <code>l..r-1</code> 之间任何起点都开不到 <code>r+1</code>——换起点等于丢掉 <code>l..k-1</code> 这段正贡献，只会更早断油。所以失败时 <code>l</code> 可以整段跳到 <code>r+1</code>。</p>
 <p><strong>状态与不变量</strong>：数组逻辑上接到 <code>2n</code>，窗口 <code>[l, r)</code> 左闭右开，<code>sum = d[l..r-1]</code> 之和。不变量：窗口内所有前缀和 <code>&gt;= 0</code>（从 <code>l</code> 出发不断油），<code>r</code> 是第一个开不到的位置。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>for (int l = 0, r = 0, sum; l &lt; n; l = r + 1, r = l) {
-    sum = 0;
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；% 是取余；
+//   ++ 加 1，-- 减 1
+// for 循环：l &lt; n 时执行，每轮 l = r + 1, r = l
+for (int l = 0, r = 0, sum; l &lt; n; l = r + 1, r = l) {
+    sum = 0;  // 把 0 的结果赋给 sum
+    // 当 sum + gas[r % n] - cost[r % n] &gt;= 0 成立时循环
     while (sum + gas[r % n] - cost[r % n] &gt;= 0) {
         if (r - l + 1 == n) return l;   // 再进这一站就凑满 n 站，绕完了
-        sum += gas[r % n] - cost[r % n];
-        r++;
+        sum += gas[r % n] - cost[r % n];  // sum 加上 gas[r % n] - cost[r % n]
+        r++;  // r 加 1
     }
 }</code></pre>
 <p><strong>边界与易错</strong>：</p>
@@ -100,11 +109,14 @@ if (debt == 0) {
 <p><strong>关键观察</strong>：反着想——没被替换的部分一个字符都改不了，所以<strong>窗口外</strong>每种字符的个数必须 <code>&lt;= n/4</code>，缺的由窗口内补。于是问题变成：找最短窗口，使窗口外不超标。</p>
 <p><strong>状态与不变量</strong>：字符映射成 <code>0..3</code>；<code>cnts[4]</code> 记「窗口还要吃掉多少」：总量超标的字符记成负缺口，没超标的置 0（它不是约束）；<code>debt</code> = 总缺口。<code>debt == 0</code> 时窗口外已合法。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>if (cnts[i] &lt; n / 4) cnts[i] = 0;
+<pre><code>// 【语法提示】while 在条件成立时反复执行；if / else 根据条件走不同分支；
+//   整数 / 整数是整除，小数部分丢掉；++ 加 1，-- 减 1
+if (cnts[i] &lt; n / 4) cnts[i] = 0;  // 如果 cnts[i] &lt; n / 4 成立，执行 cnts[i] = 0
 else { cnts[i] = n / 4 - cnts[i]; debt -= cnts[i]; }   // 负数缺口，debt 累加
-if (debt == 0) return 0;
+if (debt == 0) return 0;  // 如果 debt == 0 成立，返回 0
 // 之后完全是 Code03 的欠债表模板
-if (cnts[s[r]]++ &lt; 0) debt--;
+if (cnts[s[r]]++ &lt; 0) debt--;  // 如果 cnts[s[r]]++ &lt; 0 成立，把 debt 减 1
+// 如果 debt == 0 成立，执行大括号里的语句
 if (debt == 0) { while (cnts[s[l]] &gt; 0) cnts[s[l++]]--; ans = min(ans, r - l + 1); }</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ol><li>没超标的字符必须置 0，不能留负值——它不该被窗口吃掉，留着就把债务算多了。</li><li><code>debt == 0</code> 要先判并直接返回 0，否则会去找一个非零长度的窗口。</li><li>n 一定是 4 的倍数，<code>n/4</code> 是整除，别写浮点。</li><li>替换整串一定可行（窗口外为空，全 0），所以 <code>ans</code> 不会停在 <code>INT_MAX</code>，不必特判无解。</li></ol>
@@ -116,11 +128,14 @@ if (debt == 0) { while (cnts[s[l]] &gt; 0) cnts[s[l++]]--; ans = min(ans, r - l 
 <p><strong>关键观察</strong>：「恰好 k 种」不单调——扩窗种类只增，但一越过 k 就断；缩窗又可能掉到 k-1，左右都反复。改成两个「至多」做差分：<strong>恰好 k = 至多 k − 至多 k−1</strong>。</p>
 <p><strong>状态与不变量</strong>：<code>numsOfMostKinds(arr, k)</code> 里 <code>cnts[v]</code> 是窗口内 v 的次数、<code>collect</code> 是种类数；<code>while</code> 把 <code>collect</code> 压到 <code>&lt;= k</code>。固定 <code>r</code> 时合法的左端点是一个后缀 <code>[l, r]</code>，共 <code>r - l + 1</code> 个，直接累加。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>return numsOfMostKinds(arr, k) - numsOfMostKinds(arr, k - 1);
+<pre><code>// 【语法提示】while 在条件成立时反复执行；if / else 根据条件走不同分支；++ 加 1，-- 减 1；
+//   return 结束函数并返回结果
+return numsOfMostKinds(arr, k) - numsOfMostKinds(arr, k - 1);  // 返回这一行表达式的计算结果
 // 里面：
-if (++cnts[arr[r]] == 1) collect++;
+if (++cnts[arr[r]] == 1) collect++;  // 如果 ++cnts[arr[r]] == 1 成立，把 collect 加 1
+// 当 collect &gt; k 成立时循环，执行大括号里的语句
 while (collect &gt; k) { if (--cnts[arr[l++]] == 0) collect--; }
-ans += r - l + 1;</code></pre>
+ans += r - l + 1;  // ans 加上 r - l + 1</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ol><li><code>k = 1</code> 时第二次调用传 0：窗口被缩成空、返回 0，差分正好剩下「恰好 1 种」。</li><li><code>cnts</code> 是静态数组，每次调用只清 <code>1..n</code>（对应原 java 的 <code>Arrays.fill(cnts, 1, n+1, 0)</code>）。值域保证 <code>1..n</code>，0 号和 <code>n</code> 以后的槽读不到。</li><li><code>ans</code> 用 <code>int</code>：<code>n = 2×10⁴</code> 时最大 <code>n(n+1)/2 = 200010000</code>，不溢出；n 再放大就得换 <code>long long</code>。</li><li>两次调用共用 <code>cnts</code>，第二次会重新清表，别假设它保留上次状态。</li></ol>
 <p><strong>自测</strong>：<code>5 2 / 1 2 1 2 3</code> → <code>7</code>；<code>5 1 / 1 2 1 2 3</code> → <code>5</code>（本次已运行）。<code>k=1</code> 这条能抓「第二次调用少传 k-1」。</p>
@@ -131,14 +146,17 @@ ans += r - l + 1;</code></pre>
 <p><strong>关键观察</strong>：「每种字符 >= k 次」不单调：某字符从 <code>k-1</code> 次变 <code>k</code> 次是变好，缩窗又变坏。破局点是<strong>外层枚举窗口的种类数</strong> <code>require</code>（1..26）。固定 <code>require</code> 后，伸缩依据只剩 <code>collect &lt;= require</code>，单调性回来了。</p>
 <p><strong>状态与不变量</strong>：<code>collect</code> = 窗口内种类数（被压在 <code>&lt;= require</code>），<code>satisfy</code> = 其中出现次数 <code>&gt;= k</code> 的种类数。因为 <code>satisfy &lt;= collect &lt;= require</code>，所以 <code>satisfy == require</code> 就等价于「窗口恰好 <code>require</code> 种、每种都够 k 次」。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>cnts[c]++;
+<pre><code>// 【语法提示】while 在条件成立时反复执行；if / else 根据条件走不同分支；++ 加 1，-- 减 1；
+//   min / max 取较小 / 较大的值
+cnts[c]++;  // cnts[c] 加 1
 if (cnts[c] == 1) collect++;     // 0 -&gt; 1，多了一种
 if (cnts[c] == k) satisfy++;     // k-1 -&gt; k，这种刚达标
-while (collect &gt; require) {
+while (collect &gt; require) {  // 当 collect &gt; require 成立时循环
     if (cnts[d] == 1) collect--;  // 吐掉就消失
     if (cnts[d] == k) satisfy--;  // 吐掉就不达标
     cnts[d]--; l++;
 }
+// 如果 satisfy == require 成立，执行 ans = max(ans, r - l + 1)
 if (satisfy == require) ans = max(ans, r - l + 1);</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ol><li>吐左边界时两个判定都要用<strong>吐之前</strong>的计数：<code>== 1</code> 才会让种类消失，<code>== k</code> 才会让达标数减少；顺序颠倒就漏减。</li><li>只判 <code>satisfy == require</code> 是安全的，不用再判 <code>collect == require</code>（理由见上）。</li><li>26 是小写字母的假设；字符集更大时要把上限改成实际种类数，否则漏解。</li><li><code>k &gt; n</code> 时没有任何合法子串，代码自然返回 0，不用特判。</li></ol>

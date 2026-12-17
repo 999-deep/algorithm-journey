@@ -47,24 +47,28 @@ a{color:var(--acc)}
 <ul><li>两端恰好凑成一对（<code>s[l]</code> 与 <code>s[r]</code> 是 <code>()</code> 或 <code>[]</code>）：它们可以白赚，问题缩成 <code>[l+1, r-1]</code>，不花字符；</li><li>否则（或即使能配对也不一定最优时）：在某个 <code>m</code> 处切成 <code>[l, m]</code> 与 <code>[m+1, r]</code>，两边各自配好，代价相加。</li></ul>
 <p>所以 <code>f(l, r)</code> 取「端点配对」和「枚举分割点」两个可能性的较小值。手推 <code>([[])</code>：<code>s[0] = '('</code>、<code>s[4] = ')'</code> 配对，缩成 <code>[[]]</code>，<code>s[1] = '['</code>、<code>s[3] = ']'</code> 又配对，缩成 <code>[[]</code> 中间那个 <code>[</code>，单字符返回 1 → 答案 1。</p>
 <p><strong>关键一步</strong>：基例 + 两个可能性。</p>
-<pre><code>static int f(const string&amp; s, int l, int r, vector&lt;vector&lt;int&gt;&gt;&amp; dp) {
+<pre><code>// 【语法提示】vector 是可变长数组；string 是字符串类型；for 按「初值；条件；更新」重复执行；
+//   if / else 根据条件走不同分支
+static int f(const string&amp; s, int l, int r, vector&lt;vector&lt;int&gt;&gt;&amp; dp) {  // 定义函数 f
     if (l == r) return 1;                                  // 单个括号必须再补一个
     if (l == r - 1) {                                      // 长度 2
+        // 如果 (s[l] == '(' &amp;&amp; s[r] == ' 成立，执行 ') || (s[l] == '[' &amp;&amp; s[r] == ']')) return 0
         if ((s[l] == '(' &amp;&amp; s[r] == ')') || (s[l] == '[' &amp;&amp; s[r] == ']')) return 0;
-        return 2;
+        return 2;  // 返回 2
     }
-    if (dp[l][r] != -1) return dp[l][r];
-    int p1 = INT_MAX;
+    if (dp[l][r] != -1) return dp[l][r];  // 如果 dp[l][r] != -1 成立，返回 dp[l][r]
+    int p1 = INT_MAX;  // 定义 p1，初值 = INT_MAX
+    // 如果 (s[l] == '(' &amp;&amp; s[r] == ')') || (s[l] == '[' &amp;&amp; s[r] == ']') 成立，进入这个分支
     if ((s[l] == '(' &amp;&amp; s[r] == ')') || (s[l] == '[' &amp;&amp; s[r] == ']')) {
         p1 = f(s, l + 1, r - 1, dp);                       // 可能性1：端点本来就配对
     }
-    int p2 = INT_MAX;
+    int p2 = INT_MAX;  // 定义 p2，初值 = INT_MAX
     for (int m = l; m &lt; r; m++) {                          // 可能性2：枚举划分点
-        p2 = min(p2, f(s, l, m, dp) + f(s, m + 1, r, dp));
+        p2 = min(p2, f(s, l, m, dp) + f(s, m + 1, r, dp));  // 更新 p2：取 p2 和右边式子中较小的值
     }
-    int ans = min(p1, p2);
-    dp[l][r] = ans;
-    return ans;
+    int ans = min(p1, p2);  // 定义 ans，初值 = min(p1, p2)
+    dp[l][r] = ans;  // 把 ans 的结果赋给 dp[l][r]
+    return ans;  // 返回 ans
 }</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ul><li><code>p1</code> 的初值是 <code>INT_MAX</code>，没配对就一直是无穷大；<code>p2</code> 在 <code>m</code> 循环里至少跑一次（<code>l &lt; r</code> 时必然），所以 <code>min</code> 不会落到无穷大。</li><li><strong>空串</strong>：原 Java 的 <code>compute</code> 直接 <code>f(0, -1)</code> 会越界，cpp 版补了 <code>if (n == 0) return 0;</code>。「最少插入数」对空串来说是 0，补这一行不改变题意。</li><li>用 <code>getline</code> 读串要清掉 Windows 的 <code>\r</code>，否则 <code>s[r]</code> 可能拿到 <code>'\r'</code>，配对判断全错，最后一位永远配不上。</li><li>插入数量的奇偶性有天然限制：配好之后总长必须是偶数，所以原串长度奇数时插入数就是奇数——用这个可以快速怀疑答案。</li></ul>
@@ -77,21 +81,24 @@ a{color:var(--acc)}
 <ul><li><code>s[l] == s[r]</code>：涂左端点的那一次，可以把右端点顺手一起覆盖掉（因为它们是同一种颜色，涂的时候横跨整段不会多花钱），所以 <code>dp[l][r] = dp[l][r-1]</code>。这一步是本集第一个「省掉枚举」的关键：<strong>两端同色时不用为右端额外付一次涂抹</strong>。</li><li><code>s[l] != s[r]</code>：两端不可能被同一次涂色覆盖，枚举分割点 <code>m</code>，左边 <code>[l, m]</code> 和右边 <code>[m+1, r]</code> 各涂各的，代价相加取最小。</li></ul>
 <p>长度 1 的区间答案是 1；长度 2 的区间，同色是 1、不同色是 2。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>dp[n - 1][n - 1] = 1;
-for (int i = 0; i &lt; n - 1; i++) {
-    dp[i][i] = 1;
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   a ? b : c：条件真取 b，假取 c；++ 加 1，-- 减 1
+dp[n - 1][n - 1] = 1;
+for (int i = 0; i &lt; n - 1; i++) {  // for 循环：i &lt; n - 1 时执行，每轮 i++
+    dp[i][i] = 1;  // 把 1 的结果赋给 dp[i][i]
     dp[i][i + 1] = str[i] == str[i + 1] ? 1 : 2;
 }
-for (int l = n - 3, ans; l &gt;= 0; l--) {
-    for (int r = l + 2; r &lt; n; r++) {
-        if (str[l] == str[r]) {
+for (int l = n - 3, ans; l &gt;= 0; l--) {  // for 循环：l &gt;= 0 时执行，每轮 l--
+    for (int r = l + 2; r &lt; n; r++) {  // for 循环：r &lt; n 时执行，每轮 r++
+        if (str[l] == str[r]) {  // 如果 str[l] == str[r] 成立，进入这个分支
             dp[l][r] = dp[l][r - 1];       // 也能写 dp[l + 1][r]，两者相等
-        } else {
-            ans = INT_MAX;
-            for (int m = l; m &lt; r; m++) {
+        } else {  // 否则（上面条件不成立时）
+            ans = INT_MAX;  // 把 INT_MAX 的结果赋给 ans
+            for (int m = l; m &lt; r; m++) {  // for 循环：m &lt; r 时执行，每轮 m++
+                // 更新 ans：取 ans 和 dp[l][m] + dp[m + 1][r] 中较小的值
                 ans = min(ans, dp[l][m] + dp[m + 1][r]);
             }
-            dp[l][r] = ans;
+            dp[l][r] = ans;  // 把 ans 的结果赋给 dp[l][r]
         }
     }
 }</code></pre>
@@ -110,26 +117,38 @@ for (int l = n - 3, ans; l &gt;= 0; l--) {
 <p><code>dp[l][r][1]</code> 对称：最后进队的是 <code>r</code>，站在队尾，所以要<strong>高</strong>于上一个进队的人，于是累加 <code>nums[r] &gt; nums[l]</code> 时的 <code>dp[l][r-1][0]</code>、<code>nums[r] &gt; nums[r-1]</code> 时的 <code>dp[l][r-1][1]</code>。</p>
 <p>长度 2 的基例：只有 <code>nums[i] &lt; nums[i+1]</code> 才合法（先 <code>i+1</code> 再 <code>i</code> 站队首，或先 <code>i</code> 再 <code>i+1</code> 站队尾，两种都得到 <code>i, i+1</code>），此时两个状态都是 1；<code>nums[i] &gt; nums[i+1]</code> 时两种顺序都拼不出 <code>i, i+1</code>，都是 0。</p>
 <p><strong>关键一步</strong>：两版代码，公式一样，一版存二维、一版压成一维。</p>
-<pre><code>// compute1：二维，O(n^2) 空间
-for (int i = 1; i &lt; n; i++)
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；% 是取余；
+//   ++ 加 1，-- 减 1
+// compute1：二维，O(n^2) 空间
+for (int i = 1; i &lt; n; i++)  // for 循环：i &lt; n 时执行，每轮 i++
+    // 如果 nums[i] &lt; nums[i + 1] 成立，执行大括号里的语句
     if (nums[i] &lt; nums[i + 1]) { dp[i][i + 1][0] = 1; dp[i][i + 1][1] = 1; }
 
-for (int l = n - 2; l &gt;= 1; l--)
-    for (int r = l + 2; r &lt;= n; r++) {
+for (int l = n - 2; l &gt;= 1; l--)  // for 循环：l &gt;= 1 时执行，每轮 l--
+    for (int r = l + 2; r &lt;= n; r++) {  // for 循环：r &lt;= n 时执行，每轮 r++
+        // 如果 nums[l] &lt; nums[l + 1] 成立，执行 dp[l][r][0] = (dp[l][r][0] + dp[l + 1][r][0]) % MOD
         if (nums[l] &lt; nums[l + 1]) dp[l][r][0] = (dp[l][r][0] + dp[l + 1][r][0]) % MOD;
+        // 如果 nums[l] &lt; nums[r] 成立，执行 dp[l][r][0] = (dp[l][r][0] + dp[l + 1][r][1]) % MOD
         if (nums[l] &lt; nums[r])     dp[l][r][0] = (dp[l][r][0] + dp[l + 1][r][1]) % MOD;
+        // 如果 nums[r] &gt; nums[l] 成立，执行 dp[l][r][1] = (dp[l][r][1] + dp[l][r - 1][0]) % MOD
         if (nums[r] &gt; nums[l])     dp[l][r][1] = (dp[l][r][1] + dp[l][r - 1][0]) % MOD;
+        // 如果 nums[r] &gt; nums[r - 1] 成立，执行 dp[l][r][1] = (dp[l][r][1] + dp[l][r - 1][1]) % MOD
         if (nums[r] &gt; nums[r - 1]) dp[l][r][1] = (dp[l][r][1] + dp[l][r - 1][1]) % MOD;
     }
-return (dp[1][n][0] + dp[1][n][1]) % MOD;</code></pre>
-<pre><code>// compute2：一维 dp[r][2]，把 l 这一维滚掉
+return (dp[1][n][0] + dp[1][n][1]) % MOD;  // 返回 (dp[1][n][0] + dp[1][n][1]) % MOD</code></pre>
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；% 是取余
+// compute2：一维 dp[r][2]，把 l 这一维滚掉
 // 每轮 l：先把 dp[l+1] 两格设成「长度 2 的基例」，再让 r 从 l+2 往上冲
-int a = 0, b = 0;
+int a = 0, b = 0;  // 定义 a，初值 = 0, b = 0
+// 如果 nums[l] &lt; nums[l + 1] 成立，执行 a = (a + dp[r][0]) % MOD
 if (nums[l] &lt; nums[l + 1]) a = (a + dp[r][0]) % MOD;
+// 如果 nums[l] &lt; nums[r] 成立，执行 a = (a + dp[r][1]) % MOD
 if (nums[l] &lt; nums[r])     a = (a + dp[r][1]) % MOD;
+// 如果 nums[r] &gt; nums[l] 成立，执行 b = (b + dp[r - 1][0]) % MOD
 if (nums[r] &gt; nums[l])     b = (b + dp[r - 1][0]) % MOD;
+// 如果 nums[r] &gt; nums[r - 1] 成立，执行 b = (b + dp[r - 1][1]) % MOD
 if (nums[r] &gt; nums[r - 1]) b = (b + dp[r - 1][1]) % MOD;
-dp[r][0] = a; dp[r][1] = b;</code></pre>
+dp[r][0] = a; dp[r][1] = b;  // 把 a; dp[r][1] = b 的结果赋给 dp[r][0]</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ul><li><strong>模数是 19650827</strong>，不是 <code>1e9+7</code>，抄错直接 <code>WA</code>。</li><li><code>n == 1</code> 时答案是 1（只有一种队形），主函数里单独输出，不能让它掉进 <code>dp[1][1]</code> 的未初始化格子。</li><li>空间压缩版的 <code>dp</code> 是静态数组，<strong>同一进程里反复调用会读到上一组数据的残留</strong>。原 Java 没有清零 <code>dp[n]</code>，单组数据看不出来；cpp 版补了 <code>else { dp[n][0] = 0; dp[n][1] = 0; }</code>，对拍才能过。这是本题唯一需要动原逻辑的地方。</li><li>两版结论必须一致：<code>compute1()</code> 和 <code>compute2()</code> 都要在对拍里跑，一版错一版对说明滚动方向写反了。</li></ul>
 <p><strong>自测</strong>：</p>
@@ -142,16 +161,20 @@ dp[r][0] = a; dp[r][1] = b;</code></pre>
 <p>先让 <code>s</code> 一路往右吞掉 <code>boxes[l]</code> 的同色连续段，总前缀数 <code>cnt = k + s - l + 1</code>。然后两种选择：</p>
 <ul><li><strong>就地消掉前缀</strong>：得 <code>cnt * cnt</code> 分，剩下 <code>f(s+1, r, 0)</code>；</li><li><strong>让前缀留着，跟后面某个同色块一起消</strong>：枚举 <code>m</code>，<code>boxes[l] == boxes[m]</code> 且 <code>boxes[m-1] != boxes[m]</code>（保证 <code>m</code> 是该同色块的第一个），先把 <code>[s+1, m-1]</code> 单独消干净，再去消 <code>[m, r]</code> 并让前缀挂上 <code>cnt</code> 个。</li></ul>
 <p><strong>关键一步</strong>：</p>
-<pre><code>int s = l;
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   ++ 加 1，-- 减 1；min / max 取较小 / 较大的值
+int s = l;  // 定义 s，初值 = l
 while (s + 1 &lt;= r &amp;&amp; boxes[l] == boxes[s + 1]) s++;
-int cnt = k + s - l + 1;
+int cnt = k + s - l + 1;  // 定义 cnt，初值 = k + s - l + 1
 int ans = cnt * cnt + f(boxes, s + 1, r, 0, dp);        // 可能性1：前缀先消
 for (int m = s + 2; m &lt;= r; m++) {                      // 可能性2：前缀并到后面同色块
+    // 如果 boxes[l] == boxes[m] &amp;&amp; boxes[m - 1] != boxes[m] 成立，进入这个分支
     if (boxes[l] == boxes[m] &amp;&amp; boxes[m - 1] != boxes[m]) {
+        // 更新 ans：取 ans 和右边式子中较大的值
         ans = max(ans, f(boxes, s + 1, m - 1, 0, dp) + f(boxes, m, r, cnt, dp));
     }
 }
-dp[l][r][k] = ans;</code></pre>
+dp[l][r][k] = ans;  // 把 ans 的结果赋给 dp[l][r][k]</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ul><li><code>l &gt; r</code> 返回 0；<code>dp[l][r][k] &gt; 0</code> 才当「算过」（答案恒 ≥ 1，所以 0 安全）。</li><li><code>m</code> 从 <code>s + 2</code> 开始而不是 <code>s + 1</code>：<code>boxes[s+1]</code> 和 <code>boxes[l]</code> 必然不同色，从它开始枚举毫无意义。</li><li>剪枝 <code>boxes[m - 1] != boxes[m]</code> 是为了让每个同色块只在它的第一个位置被考虑一次；去掉它答案不错，但会多做大量重复枚举。</li><li>三维表 <code>dp[n][n][n]</code>，<code>n = 100</code> 时是 1e6 个 <code>int</code>（4MB），够用；再大就得另想办法。</li></ul>
 <p><strong>自测</strong>：</p>
@@ -163,20 +186,23 @@ dp[l][r][k] = ans;</code></pre>
 <p>既然份数固定，那就能倒推出切分方式：若 <code>[l, r]</code> 最终是 1 份，那么「最后一次合并」的左半边 <code>[l, m]</code> 必然是 1 份、右半边 <code>[m+1, r]</code> 必然是 <code>k - 1</code> 份；若 <code>[l, r]</code> 最终是 <code>p</code> 份（<code>p &gt; 1</code>），左边 1 份、右边 <code>p - 1</code> 份。而「左边 1 份」这个条件，恰好把 <code>m</code> 的取值锁成了从 <code>l</code> 起、每步跳 <code>k - 1</code>：<code>m = l, l + (k-1), l + 2(k-1), ...</code>。</p>
 <p>于是 <code>dp[l][r]</code> = 把 <code>[l, r]</code> 合并到不能再合并的最小代价；枚举 <code>m</code> 时步长 <code>k - 1</code>，并且只有 <code>(r - l) % (k - 1) == 0</code> 时（这段最终就是 1 份）才要额外加上「把整段合成 1 份」的代价，也就是这段的和（前缀和 <code>O(1)</code> 求）。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>if ((n - 1) % (k - 1) != 0) return -1;          // 整体都合不成一堆
-for (int l = n - 2, ans; l &gt;= 0; l--) {
-    for (int r = l + 1; r &lt; n; r++) {
-        ans = INT_MAX;
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；% 是取余；
+//   ++ 加 1，-- 减 1
+if ((n - 1) % (k - 1) != 0) return -1;          // 整体都合不成一堆
+for (int l = n - 2, ans; l &gt;= 0; l--) {  // for 循环：l &gt;= 0 时执行，每轮 l--
+    for (int r = l + 1; r &lt; n; r++) {  // for 循环：r &lt; n 时执行，每轮 r++
+        ans = INT_MAX;  // 把 INT_MAX 的结果赋给 ans
         for (int m = l; m &lt; r; m += k - 1) {     // 步长 k-1 是本题的灵魂
+            // 更新 ans：取 ans 和 dp[l][m] + dp[m + 1][r] 中较小的值
             ans = min(ans, dp[l][m] + dp[m + 1][r]);
         }
         if ((r - l) % (k - 1) == 0) {            // 最终还能合成 1 份，再加合并代价
-            ans += presum[r + 1] - presum[l];
+            ans += presum[r + 1] - presum[l];  // ans 加上 presum[r + 1] - presum[l]
         }
-        dp[l][r] = ans;
+        dp[l][r] = ans;  // 把 ans 的结果赋给 dp[l][r]
     }
 }
-return dp[0][n - 1];</code></pre>
+return dp[0][n - 1];  // 返回 dp[0][n - 1]</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ul><li><code>k == 1</code>：原 Java 直接算 <code>(k - 1)</code> 的模，除零异常。题目保证 <code>k ≥ 2</code>，cpp 版给了 <code>if (k == 1) return 0;</code> 的安全出口（不合并，代价本来就是 0）。</li><li><code>(n - 1) % (k - 1) != 0</code> 时整段合成 1 堆不可能，直接返回 -1，不进入填表。</li><li>前缀和 <code>presum</code> 多开一位、从下标 1 开始存，<code>[l, r]</code> 的和是 <code>presum[r + 1] - presum[l]</code>；写成 <code>presum[r] - presum[l]</code> 就少算了 <code>stones[l]</code>。</li><li>别把「加合并代价」放到 <code>m</code> 循环里面——整段合成 1 份只发生一次，放在循环外、按 <code>(r - l)</code> 判断一次就够。</li></ul>
 <p><strong>自测</strong>：</p>
@@ -190,22 +216,28 @@ return dp[0][n - 1];</code></pre>
 <p>设 <code>l = right[i]</code>、<code>r = left[j]</code>：</p>
 <ul><li><code>l &gt; r</code>：<code>(i, j)</code> 内部没有 <code>s[i]</code>，<code>dp = dp[i+1][j-1] * 2 + 2</code>（内部每个回文串包上一层，再加单个字符和两个字符）；</li><li><code>l == r</code>：内部只有一个 <code>s[i]</code>，<code>dp = dp[i+1][j-1] * 2 + 1</code>（<code>aa</code> 这种情况被包一层重复了，少加一个）；</li><li><code>l &lt; r</code>：内部至少两个 <code>s[i]</code>，<code>dp = dp[i+1][j-1] * 2 - dp[l+1][r-1]</code>（最外层那批和之前出现过的重了，减掉中间那段）。</li></ul>
 <p><strong>关键一步</strong>：正反扫两遍求 <code>left</code> / <code>right</code>，再按三种情况填表。</p>
-<pre><code>vector&lt;int&gt; last(256, -1);
+<pre><code>// 【语法提示】vector 是可变长数组；for 按「初值；条件；更新」重复执行；
+//   if / else 根据条件走不同分支；% 是取余
+vector&lt;int&gt; last(256, -1);  // 定义 vector 变量 last
 for (int i = 0; i &lt; n; i++) { left[i] = last[(unsigned char)str[i]]; last[(unsigned char)str[i]] = i; }
-fill(last.begin(), last.end(), n);
+fill(last.begin(), last.end(), n);  // 调用 fill 统一填值
 for (int i = n - 1; i &gt;= 0; i--) { right[i] = last[(unsigned char)str[i]]; last[(unsigned char)str[i]] = i; }
 
-for (int i = n - 2, l, r; i &gt;= 0; i--)
-    for (int j = i + 1; j &lt; n; j++) {
-        if (str[i] != str[j]) {
+for (int i = n - 2, l, r; i &gt;= 0; i--)  // for 循环：i &gt;= 0 时执行，每轮 i--
+    for (int j = i + 1; j &lt; n; j++) {  // for 循环：j &lt; n 时执行，每轮 j++
+        if (str[i] != str[j]) {  // 如果 str[i] != str[j] 成立，进入这个分支
+            // 计算右边表达式的结果，赋给 dp[i][j]
             dp[i][j] = dp[i][j - 1] + dp[i + 1][j] - dp[i + 1][j - 1] + mod;
-        } else {
-            l = right[i]; r = left[j];
+        } else {  // 否则（上面条件不成立时）
+            l = right[i]; r = left[j];  // 把 right[i]; r = left[j] 的结果赋给 l
+            // 如果 l &gt; r 成立，执行 dp[i][j] = dp[i + 1][j - 1] * 2 + 2
             if (l &gt; r)      dp[i][j] = dp[i + 1][j - 1] * 2 + 2;
+            // 否则如果 l == r 成立，执行 dp[i][j] = dp[i + 1][j - 1] * 2 + 1
             else if (l == r) dp[i][j] = dp[i + 1][j - 1] * 2 + 1;
+            // 否则走这个分支
             else             dp[i][j] = dp[i + 1][j - 1] * 2 - dp[l + 1][r - 1] + mod;
         }
-        dp[i][j] %= mod;
+        dp[i][j] %= mod;  // dp[i][j] 对 mod
     }</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ul><li><strong>每个减号后面都要 <code>+ mod</code> 再取模</strong>，否则负数取模在 C++ 里还是负数。这就是 <a href="../notes/class041.html">041 同余原理</a> 那句「只要发生减操作就 + mod」。</li><li><code>dp</code> 用 <code>long long</code>：<code>* 2</code> 之后有 <code>1e9+7</code> 量级，<code>int</code> 会溢出，虽然每次 <code>% mod</code> 后结果不大，但 <code>* 2 + 2</code> 的中间值会越过 <code>int</code> 上限。</li><li><code>left</code> / <code>right</code> 的初值必须分清楚：<code>left</code> 用 <code>-1</code> 表示「左边没有」，<code>right</code> 用 <code>n</code> 表示「右边没有」，两者对称，别混用。</li><li><code>dp[i][i] = 1</code>：单字符本身就是一个回文子序列。</li><li>空串：原 Java 会访问 <code>dp[0][-1]</code> 越界，cpp 补了 <code>if (str.empty()) return 0;</code>。</li></ul>

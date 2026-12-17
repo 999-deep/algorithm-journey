@@ -14,27 +14,31 @@
 <nav class="toc"><b>本篇目录</b><ol><li><a href="#s1">一、递归到底在做什么</a></li><li><a href="#s2">二、调用栈：为什么回来还能继续</a></li><li><a href="#s3">三、手推全排列 n=3</a></li><li><a href="#s4">四、子集枚举与组合枚举</a></li><li><a href="#s5">五、递归转树/图遍历：DFS 的通用形式</a></li><li><a href="#s6">六、记忆化：避免重复算同一状态</a></li></ol></nav>
 <section id="s1"><h2>一、递归到底在做什么</h2>
 <p>生活例子：排队时你不知道自己排第几，就问前面的人“你排第几”，前面的人再问更前面的人，直到队首回答“我第 1”，然后每个人回答“我前面的人 + 1”，答案一路传回来。</p><p>递归函数必须有两部分：</p><p>1）出口（base case）：最小规模时直接返回，不再调用自己，否则会无限递归直到栈溢出。</p><p>2）递推关系：把规模 n 的问题变成更小的同类问题（n-1、n/2 等），再用返回结果拼出答案。</p>
-<pre><code>long long fact(int n) {
+<pre><code>// 【语法提示】long long 是 64 位整数（约 ±9×10^18），防溢出；if / else 根据条件走不同分支；
+//   return 结束函数并返回结果
+long long fact(int n) {  // 定义函数 fact
     if (n &lt;= 1) return 1;      // 出口
     return 1LL * n * fact(n - 1); // 缩小规模
 }
 // fact(4) = 4 * fact(3) = 4 * 3 * fact(2) = ... = 24</code></pre></section>
 <section id="s2"><h2>二、调用栈：为什么回来还能继续</h2>
 <p>每次调用函数，系统会把当前函数的局部变量、返回地址压进调用栈；子函数返回后，栈顶弹出，回到父函数继续执行。所以递归深度 = 同时压栈的层数。</p><p>比赛里递归深度到 10^5 就可能栈溢出（Segmentation Fault / 运行时错误），尤其是链状 DFS。遇到深链要么改成栈/队列迭代，要么减小状态。蓝桥一般 n≤几千的 DFS 没问题，但要留意。</p><p>下面是无返回值回溯的关键模板：先做选择 → 递归下一层 → 撤销选择。撤销那一步叫回溯，保证兄弟分支拿到的是干净状态。</p>
-<pre><code>int path[10], n;
-bool used[10];
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   ++ 加 1，-- 减 1；return 结束函数并返回结果
+int path[10], n;  // 定义变量 path[10]、n
+bool used[10];  // 定义变量 used[10]
 
 void dfs(int dep) {            // dep: 当前填到第几位（从 0 开始）
     if (dep == n) {            // 出口：填满了
-        for (int i = 0; i &lt; n; i++) cout &lt;&lt; path[i] &lt;&lt; &#x27; &#x27;;
-        cout &lt;&lt; &#x27;\n&#x27;;
-        return;
+        for (int i = 0; i &lt; n; i++) cout &lt;&lt; path[i] &lt;&lt; ' ';
+        cout &lt;&lt; '\n';  // 输出 '\n'
+        return;  // 结束函数，直接返回
     }
-    for (int v = 1; v &lt;= n; v++) {
-        if (used[v]) continue;
-        used[v] = true;
-        path[dep] = v;
-        dfs(dep + 1);
+    for (int v = 1; v &lt;= n; v++) {  // for 循环：v &lt;= n 时执行，每轮 v++
+        if (used[v]) continue;  // 如果 used[v] 成立，跳过本轮
+        used[v] = true;  // 把 true 的结果赋给 used[v]
+        path[dep] = v;  // 把 v 的结果赋给 path[dep]
+        dfs(dep + 1);  // 调用 dfs(dep + 1)
         used[v] = false;       // 回溯：恢复现场
     }
 }</code></pre></section>
@@ -42,50 +46,59 @@ void dfs(int dep) {            // dep: 当前填到第几位（从 0 开始）
 <p>调用 dfs(0)，选 1 → dfs(1)，选 2 → dfs(2)，选 3 → dfs(3) 输出 1 2 3；撤销 3 后本层无别的数，返回上一层撤销 2；再选 3 → 输出 1 3 2；依次得到全部 6 种排列。</p><p>把递归过程画成一棵树：根是空序列，每层选一个未用的数，叶子就是答案。树有 n! 个叶子，所以复杂度 O(n! · n)（输出本身要 n 个字符）。这解释了为什么全排列只能做 n≤10 左右。</p><p>关键观察：每个分支“填一个数”只改 used 和 path 两处，所以回溯只撤销这两处。如果还改了别的累加量，也要同步撤销。</p></section>
 <section id="s4"><h2>四、子集枚举与组合枚举</h2>
 <p>子集枚举：对每个元素只有“选/不选”两种决定，递归树是二叉树，共 2^n 个叶子。</p><p>组合枚举：只允许选递增的数，保证不重复；dfs 参数多一个 start，循环从 start 开始。</p>
-<pre><code>// 枚举 1..n 的所有子集
-void dfsSub(int i, int n) {
-    if (i &gt; n) { /* 输出当前选择 */ return; }
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   整数 / 整数是整除，小数部分丢掉；++ 加 1，-- 减 1
+// 枚举 1..n 的所有子集
+void dfsSub(int i, int n) {  // 定义函数 dfsSub
+    if (i &gt; n) { /* 输出当前选择 */ return; }  // 如果 i &gt; n 成立，执行大括号里的语句
     // 不选 i
-    dfsSub(i + 1, n);
+    dfsSub(i + 1, n);  // 调用 dfsSub(i + 1, n)
     // 选 i
-    path.push_back(i);
-    dfsSub(i + 1, n);
+    path.push_back(i);  // 调用 path.push_back(i)
+    dfsSub(i + 1, n);  // 调用 dfsSub(i + 1, n)
     path.pop_back();   // 回溯
 }
 
 // 枚举从 1..n 中选 k 个的组合
-void dfsComb(int start, int left) {
-    if (left == 0) { /* 输出 */ return; }
-    for (int v = start; v &lt;= n; v++) {
-        path.push_back(v);
-        dfsComb(v + 1, left - 1);
-        path.pop_back();
+void dfsComb(int start, int left) {  // 定义函数 dfsComb
+    if (left == 0) { /* 输出 */ return; }  // 如果 left == 0 成立，执行大括号里的语句
+    for (int v = start; v &lt;= n; v++) {  // for 循环：v &lt;= n 时执行，每轮 v++
+        path.push_back(v);  // 调用 path.push_back(v)
+        dfsComb(v + 1, left - 1);  // 调用 dfsComb(v + 1, left - 1)
+        path.pop_back();  // 调用 path.pop_back()
     }
 }</code></pre></section>
 <section id="s5"><h2>五、递归转树/图遍历：DFS 的通用形式</h2>
 <p>把状态看成一个点，做一步操作看成走一条边，递归搜索就是在这张隐式图上做 DFS。进入点先标记访问，防止绕圈；然后枚举所有下一步。网格、岛屿、连通块、简单路径计数都用这个骨架。</p>
-<pre><code>char g[105][105];
-bool vis[105][105];
-int n, m;
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   ++ 加 1，-- 减 1
+char g[105][105];  // 定义变量 g[105][105]
+bool vis[105][105];  // 定义变量 vis[105][105]
+int n, m;  // 定义变量 n、m
+// 定义 dx[4]，初值 = {-1, 1, 0, 0}, dy[4] = {0, 0, -1, 1}
 int dx[4] = {-1, 1, 0, 0}, dy[4] = {0, 0, -1, 1};
 
-void dfs(int x, int y) {
-    vis[x][y] = true;
-    for (int d = 0; d &lt; 4; d++) {
-        int nx = x + dx[d], ny = y + dy[d];
+void dfs(int x, int y) {  // 定义函数 dfs
+    vis[x][y] = true;  // 把 true 的结果赋给 vis[x][y]
+    for (int d = 0; d &lt; 4; d++) {  // for 循环：d &lt; 4 时执行，每轮 d++
+        int nx = x + dx[d], ny = y + dy[d];  // 定义 nx，初值 = x + dx[d], ny = y + dy[d]
+        // 如果 nx &lt; 1 || nx &gt; n || ny &lt; 1 || ny &gt; m 成立，跳过本轮
         if (nx &lt; 1 || nx &gt; n || ny &lt; 1 || ny &gt; m) continue;
-        if (vis[nx][ny] || g[nx][ny] == &#x27;#&#x27;) continue;
-        dfs(nx, ny);
+        // 如果 vis[nx][ny] || g[nx][ny] == '#' 成立，跳过本轮
+        if (vis[nx][ny] || g[nx][ny] == '#') continue;
+        dfs(nx, ny);  // 调用 dfs(nx, ny)
     }
 }</code></pre></section>
 <section id="s6"><h2>六、记忆化：避免重复算同一状态</h2>
 <p>斐波那契直接递归 `f(n)=f(n-1)+f(n-2)` 的调用树约有 2^n 个节点，n=50 就跑不动。原因是一个 f(i) 被重复算了很多次。</p><p>如果状态只由参数 deciding，且同一状态结果不变，就用数组 memo[state] 存下答案，下次直接返回。这叫记忆化搜索，是递归通往 DP 的桥。</p>
-<pre><code>long long memo[100];
-long long fib(int n) {
-    if (n &lt;= 2) return 1;
-    long long &amp;res = memo[n];
-    if (res) return res;
-    return res = fib(n - 1) + fib(n - 2);
+<pre><code>// 【语法提示】long long 是 64 位整数（约 ±9×10^18），防溢出；if / else 根据条件走不同分支；
+//   return 结束函数并返回结果
+long long memo[100];  // 定义变量 memo[100]
+long long fib(int n) {  // 定义函数 fib
+    if (n &lt;= 2) return 1;  // 如果 n &lt;= 2 成立，返回 1
+    long long &amp;res = memo[n];  // 定义 &amp;res，初值 = memo[n]
+    if (res) return res;  // 如果 res 成立，返回 res
+    return res = fib(n - 1) + fib(n - 2);  // 返回 res = fib(n - 1) + fib(n - 2)
 }
 // 复杂度从 O(2^n) 降到 O(n)</code></pre>
 <div class="note">memo 初值 0 表示未算过；如果某状态真实答案可能是 0，改用 -1 初始化并加 vis 数组。</div></section>

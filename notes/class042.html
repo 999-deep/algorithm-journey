@@ -47,11 +47,13 @@ a{color:var(--acc)}
 <p><strong>题目</strong>：只有装 8 个、装 6 个两种袋子，<strong>每个用到的袋子都得装满</strong>。给 <code>n</code> 个苹果，返回最少袋子数，凑不出返回 -1。</p>
 <p><strong>关键观察</strong>：<code>f(rest)</code> 只有两个分支——这一袋用 8 的还是 6 的，所以暴力就是一棵二叉树，指数级但 <code>n ≤ 130</code> 能秒过。</p>
 <p><strong>关键一步</strong>（哨兵不参与加法）：</p>
-<pre><code>int p1 = f(rest - 8);
-int p2 = f(rest - 6);
+<pre><code>// 【语法提示】a ? b : c：条件真取 b，假取 c；return 结束函数并返回结果；
+//   min / max 取较小 / 较大的值
+int p1 = f(rest - 8);  // 定义 p1，初值 = f(rest - 8)
+int p2 = f(rest - 6);  // 定义 p2，初值 = f(rest - 6)
 p1 += p1 != INT_MAX ? 1 : 0;   // 无效解不能 +1，否则 INT_MAX+1 溢出成负数
-p2 += p2 != INT_MAX ? 1 : 0;
-return min(p1, p2);</code></pre>
+p2 += p2 != INT_MAX ? 1 : 0;  // p2 加上 p2 != INT_MAX ? 1 : 0
+return min(p1, p2);  // 返回 min(p1, p2)</code></pre>
 <p><code>INT_MAX</code> 表示「凑不出来」。无脑写 <code>p1 + 1</code> 会让 <code>INT_MAX</code> 回绕成负值，<code>min</code> 立刻选错——这是本集唯一真正的坑。</p>
 <p><strong>表里看到什么</strong>（本次实跑 <code>0..99</code>）：</p>
 <pre><code>0 : 0    1 : -1   2 : -1   3 : -1   4 : -1   5 : -1   6 : 1
@@ -67,8 +69,10 @@ return min(p1, p2);</code></pre>
 <p><strong>题目</strong>：<code>n</code> 份草，A 先吃、B 后吃，每回合只能吃 4 的幂（1、4、16、64…），谁在自己回合正好吃完谁赢。</p>
 <p><strong>关键观察</strong>：标准的「存在必胜走法」博弈——轮到谁，谁就挑一个让对手进入必败局面的走法；所有走法都赢不了，才轮到自己输。</p>
 <p><strong>关键一步</strong>（终止局面那三行最难）：</p>
-<pre><code>if (rest &lt; 5) {
-    return (rest == 0 || rest == 2) ? enemy : cur;
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；a ? b : c：条件真取 b，假取 c；
+//   return 结束函数并返回结果
+if (rest &lt; 5) {  // 如果 rest &lt; 5 成立，进入这个分支
+    return (rest == 0 || rest == 2) ? enemy : cur;  // 返回 (rest == 0 || rest == 2) ? enemy : cur
 }</code></pre>
 <ul><li><code>rest == 0</code>：草被对手上一手吃完了，所以赢的是 <code>enemy</code>；</li><li><code>rest == 2</code>：只能吃 1，剩 1 给对手吃掉，还是 <code>enemy</code>；</li><li><code>rest == 1 / 3 / 4</code>：1 和 4 都是 4 的幂，直接吃完，<code>cur</code> 赢。</li></ul>
 <p>注意 <code>rest == 0</code> 返回的是 <code>enemy</code>——「我把草吃完」和「轮到我时草没了」是两件事。</p>
@@ -86,15 +90,17 @@ return min(p1, p2);</code></pre>
 <p><strong>题目</strong>：<code>num</code> 能不能写成<strong>至少两个</strong>连续正整数的和。<code>9 = 4+5 = 2+3+4</code> → true；<code>4</code> → false。</p>
 <p><strong>关键观察</strong>：暴力枚举起点 <code>start</code>，往后一直加，边加边比。<code>sum</code> 用增量累加，别每次重算区间和。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>for (int start = 1, sum; start &lt;= num; start++) {
-    sum = start;
-    for (int j = start + 1; j &lt;= num; j++) {
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   ++ 加 1，-- 减 1；return 结束函数并返回结果
+for (int start = 1, sum; start &lt;= num; start++) {  // for 循环：start &lt;= num 时执行，每轮 start++
+    sum = start;  // 把 start 的结果赋给 sum
+    for (int j = start + 1; j &lt;= num; j++) {  // for 循环：j &lt;= num 时执行，每轮 j++
         if (sum + j &gt; num) break;      // 超了，这个起点没戏
-        if (sum + j == num) return true;
-        sum += j;
+        if (sum + j == num) return true;  // 如果 sum + j == num 成立，返回 true
+        sum += j;  // sum 加上 j
     }
 }
-return false;</code></pre>
+return false;  // 返回 false</code></pre>
 <p><strong>表里看到什么</strong>（本次实跑 <code>1..199</code> 开头）：</p>
 <pre><code>1:F 2:F 3:T 4:F 5:T 6:T 7:T 8:F 9:T 10:T ... 15:T 16:F 17:T</code></pre>
 <p><strong>只有 2 的幂是 F</strong>，于是规律版一行：<code>(num &amp; (num-1)) != 0</code>。</p>
@@ -109,7 +115,8 @@ return false;</code></pre>
 <p><strong>题目</strong>：用 <code>r</code>、<code>e</code>、<code>d</code> 拼长度为 <code>n</code> 的串，若<strong>有且仅有 1 个</strong>长度 ≥ 2 的回文子串，称为好串。返回个数，模 <code>1e9+7</code>，<code>1 ≤ n ≤ 10^9</code>。</p>
 <p><strong>关键观察</strong>：<code>n</code> 到 <code>10^9</code> 还带模，只可能是 <code>O(1)</code> 或 <code>O(log n)</code> 的式子——所以这题天生就该打表。</p>
 <p><strong>关键一步</strong>（暴力里那个提前退出）：</p>
-<pre><code>if (is(path, l, r)) cnt++;
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；++ 加 1，-- 减 1；return 结束函数并返回结果
+if (is(path, l, r)) cnt++;  // 如果 is(path, l, r 成立，把 ) cnt 加 1
 if (cnt &gt; 1) return 0;   // 已经多于一个回文，这个串不可能好</code></pre>
 <p>有了它，<code>n ≤ 11</code> 的 <code>3^n</code> 枚举完全跑得动。</p>
 <p><strong>表里看到什么</strong>（本次实跑 <code>1..10</code>）：</p>
@@ -118,10 +125,12 @@ if (cnt &gt; 1) return 0;   // 已经多于一个回文，这个串不可能好<
 长度为7, 答案:48    长度为8, 答案:54    长度为9, 答案:60
 长度为10, 答案:66</code></pre>
 <p><code>n ≥ 4</code> 起是公差 6 的等差数列 ⇒ <code>6(n+1)</code>；前三个是例外，硬编码：</p>
-<pre><code>if (n == 1) return 0;
-if (n == 2) return 3;
-if (n == 3) return 18;
-return (int) (((long long) 6 * (n + 1)) % MOD);</code></pre>
+<pre><code>// 【语法提示】long long 是 64 位整数（约 ±9×10^18），防溢出；if / else 根据条件走不同分支；
+//   % 是取余；return 结束函数并返回结果
+if (n == 1) return 0;  // 如果 n == 1 成立，返回 0
+if (n == 2) return 3;  // 如果 n == 2 成立，返回 3
+if (n == 3) return 18;  // 如果 n == 3 成立，返回 18
+return (int) (((long long) 6 * (n + 1)) % MOD);  // 返回 (int) (((long long) 6 * (n + 1)) % MOD)</code></pre>
 <p>前三个为什么是这几个值：<code>n = 1</code> 根本凑不出长度 ≥ 2 的回文，回文数恒 0；<code>n = 2</code> 只有 <code>rr / ee / dd</code> 三个；<code>n = 3</code> 是 18。</p>
 <p><strong>边界与易错</strong>：</p>
 <ol><li><strong><code>6 * (n+1)</code> 必须先转 64 位再取模</strong>。<code>n = 10^9</code> 时乘积 <code>6×10^9</code> 超 <code>int</code>；先取模再乘也是错的。原 Java 写 <code>(long) 6 * (n+1)</code>，C++ 要 <code>(long long)</code>。</li><li>三个例外必须排在公式前面，<code>n = 1/2/3</code> 代进 <code>6(n+1)</code> 得 12/18/24，全错。</li><li>「回文子串」数的是<strong>位置区间</strong>不是本质不同的串：<code>rrr</code> 里 <code>(0,1)、(1,2)、(0,2)</code> 算 3 个，所以 <code>rrr</code> 不是好串。</li><li>C++ 版 <code>num1</code> 加了 <code>n &lt;= 0</code> 早返回，避免 <code>vector&lt;char&gt;(0)</code> 的退化情况（原 Java 的 <code>new char[0]</code> 合法，这里只是防御）。</li></ol>

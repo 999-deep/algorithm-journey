@@ -41,8 +41,10 @@ a{color:var(--acc)}
 <ul><li><strong>左边</strong>：弹出后的新栈顶就是 <code>cur</code> 左边最近的严格更小位置（栈严格递增保证它更小），左边答案<strong>一次就对</strong>，不需要修正；</li><li><strong>右边</strong>：如果 <code>arr[i] &lt; arr[cur]</code>，<code>i</code> 就是最近的严格更小位置；但如果 <code>arr[i] == arr[cur]</code>，<code>i</code> 只是相等，不能算答案。</li></ul>
 <p><strong>修正阶段为什么只跳一跳就够了</strong>：设 <code>arr[i] == arr[cur]</code>。<code>cur</code> 右边真正的严格更小位置，和 <code>i</code> 右边真正的严格更小位置是同一个——因为 <code>cur</code> 与 <code>i</code> 之间的值都 <code>&gt;= arr[cur] = arr[i]</code>，不可能有更小的。所以把 <code>ans[cur][1]</code> 继承成 <code>ans[i][1]</code> 即可；而 <code>i &gt; cur</code>，从右往左扫时 <code>ans[i][1]</code> 已修正过，一次跳转到位。左侧不受影响，因为左侧答案本来就严格更小。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>while (r &gt; 0 &amp;&amp; arr[stack[r - 1]] &gt;= arr[i]) {
-    cur = stack[--r];
+<pre><code>// 【语法提示】while 在条件成立时反复执行；a ? b : c：条件真取 b，假取 c；++ 加 1，-- 减 1
+// 当 r &gt; 0 &amp;&amp; arr[stack[r - 1]] &gt;= arr[i] 成立时循环
+while (r &gt; 0 &amp;&amp; arr[stack[r - 1]] &gt;= arr[i]) {
+    cur = stack[--r];  // 把 stack[--r] 的结果赋给 cur
     ans[cur][0] = r &gt; 0 ? stack[r - 1] : -1;  // 左：新栈顶
     ans[cur][1] = i;                          // 右：先记成 i，可能相等
 }
@@ -61,8 +63,10 @@ stack[r++] = i;</code></pre>
 <blockquote><p>相等时候的处理，相等也加入单调栈</p></blockquote>
 <p><strong>为什么要「相等也入栈」</strong>：题目要的是<strong>严格更高</strong>，相等不算答案。若把 <code>&lt;=</code> 也弹掉，相等的两个位置会互相把对方当成答案来源，右侧答案就指向了一个并不更高的位置。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>while (r &gt; 0 &amp;&amp; nums[stack[r - 1]] &lt; nums[i]) {
-    cur = stack[--r];
+<pre><code>// 【语法提示】while 在条件成立时反复执行；++ 加 1，-- 减 1
+// 当 r &gt; 0 &amp;&amp; nums[stack[r - 1]] &lt; nums[i] 成立时循环
+while (r &gt; 0 &amp;&amp; nums[stack[r - 1]] &lt; nums[i]) {
+    cur = stack[--r];  // 把 stack[--r] 的结果赋给 cur
     ans[cur] = i - cur;      // 距离直接用下标差
 }
 stack[r++] = i;</code></pre>
@@ -78,9 +82,13 @@ stack[r++] = i;</code></pre>
 <ul><li>右端点必须 <code>&lt; right</code>（否则右边会冒出相等或更小的数，<code>cur</code> 就不是「最右的最小值」了）；</li><li>左端点必须 <code>&gt; left</code>（左边不能有严格更小的数）。</li></ul>
 <p>两边一卡，每个子数组被唯一归属，不重不漏。原注释提醒的「相等情况的修正」指的就是这里——<strong>不是事后修正，而是靠 <code>&gt;=</code> 在弹栈时就定好归属</strong>。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>while (r &gt; 0 &amp;&amp; arr[stack[r - 1]] &gt;= arr[i]) {
-    int cur = stack[--r];
-    int left = r == 0 ? -1 : stack[r - 1];
+<pre><code>// 【语法提示】long long 是 64 位整数（约 ±9×10^18），防溢出；while 在条件成立时反复执行；
+//   a ? b : c：条件真取 b，假取 c；% 是取余
+// 当 r &gt; 0 &amp;&amp; arr[stack[r - 1]] &gt;= arr[i] 成立时循环
+while (r &gt; 0 &amp;&amp; arr[stack[r - 1]] &gt;= arr[i]) {
+    int cur = stack[--r];  // 定义 cur，初值 = stack[--r]
+    int left = r == 0 ? -1 : stack[r - 1];  // 定义 left，初值 = r == 0 ? -1 : stack[r - 1]
+    // 计算右边表达式的结果，赋给 ans
     ans = (ans + (long long)(cur - left) * (i - cur) * arr[cur]) % MOD;
 }</code></pre>
 <p>清算阶段右边界换成 <code>arr.size()</code>。</p>
@@ -95,9 +103,13 @@ stack[r++] = i;</code></pre>
 <p><strong>关键观察</strong>：以某根柱子的高度为高，矩形能向左右扩到「第一个比它矮的柱子」为止，于是又回到左右最近更小。宽度 <code>right - left - 1</code>，面积 <code>height[cur] * 宽度</code>。</p>
 <p><strong>为什么 <code>&gt;=</code> 弹栈不影响答案</strong>：相等高度时，靠右那根能扩到的宽度一定不小于靠左那根。先弹出靠左的会把它算窄，但<strong>靠右的那根随后会用同样高度、更宽的宽度结算一次</strong>，而那个宽度正是这个高度能拿到的最优值。所以最大值不会丢，只是「同一高度只由最右那根代表」。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>while (r &gt; 0 &amp;&amp; height[stack[r - 1]] &gt;= height[i]) {
-    cur = stack[--r];
-    left = r == 0 ? -1 : stack[r - 1];
+<pre><code>// 【语法提示】long long 是 64 位整数（约 ±9×10^18），防溢出；while 在条件成立时反复执行；
+//   a ? b : c：条件真取 b，假取 c；++ 加 1，-- 减 1
+// 当 r &gt; 0 &amp;&amp; height[stack[r - 1]] &gt;= height[i] 成立时循环
+while (r &gt; 0 &amp;&amp; height[stack[r - 1]] &gt;= height[i]) {
+    cur = stack[--r];  // 把 stack[--r] 的结果赋给 cur
+    left = r == 0 ? -1 : stack[r - 1];  // 把 r == 0 ? -1 : stack[r - 1] 的结果赋给 left
+    // 更新 ans：取 ans 和右边式子中较大的值
     ans = max(ans, (long long)height[cur] * (i - left - 1));
 }</code></pre>
 <p>清算阶段右边界是 <code>n</code>，宽度 <code>n - left - 1</code>。</p>
@@ -112,7 +124,10 @@ stack[r++] = i;</code></pre>
 <p><strong>关键观察</strong>：二维没法直接套一维模板，做法是<strong>枚举行做底</strong>，把矩阵压成一维高度数组。原注释：</p>
 <blockquote><p>来到 i 行，长方形一定要以 i 行做底！</p><p>加工高度数组(压缩数组)</p></blockquote>
 <p><strong>关键一步</strong>：每行先把 <code>height</code> 按当前行更新成「往上连续 1 的个数」，再整行交给 Code04 的 <code>largestRectangleArea(m)</code>，所有行取 max：</p>
-<pre><code>for (int j = 0; j &lt; m; j++) {
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；a ? b : c：条件真取 b，假取 c；
+//   ++ 加 1，-- 减 1
+for (int j = 0; j &lt; m; j++) {  // for 循环：j &lt; m 时执行，每轮 j++
+    // 把 grid[i][j] == '0' ? 0 : height[j] + 1 的结果赋给 height[j]
     height[j] = grid[i][j] == '0' ? 0 : height[j] + 1;
 }</code></pre>
 <p><code>height[j]</code> 是「以第 <code>i</code> 行为底、第 <code>j</code> 列往上连续 1 的个数」。于是「以第 <code>i</code> 行为底的最大全 1 矩形」= 「<code>height</code> 数组的柱状图最大矩形」，直接调 Code04 的 <code>largestRectangleArea(m)</code>，所有行取 max。</p>
@@ -130,7 +145,9 @@ stack[r++] = i;</code></pre>
 <p>输入也用手写 <code>nextInt()</code>（<code>BufferedInputStream</code> 逐字符读）：</p>
 <blockquote><p>用如下的方式读数据其实并不推荐</p><p>但是这道题特别卡空间</p><p>需要这么读数据让内存开销最小</p><p>一般笔试、比赛时不需要这么写</p></blockquote>
 <p><strong>关键一步</strong>：</p>
-<pre><code>for (int i = 1; i &lt;= n; i++) {
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；++ 加 1，-- 减 1
+for (int i = 1; i &lt;= n; i++) {  // for 循环：i &lt;= n 时执行，每轮 i++
+    // 当 r &gt; 0 &amp;&amp; arr[stack[r - 1]] &lt; arr[i] 成立时循环
     while (r &gt; 0 &amp;&amp; arr[stack[r - 1]] &lt; arr[i]) {
         arr[stack[--r]] = i;     // 就地覆盖成答案
     }

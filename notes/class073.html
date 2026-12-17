@@ -36,7 +36,9 @@ a{color:var(--acc)}
 <span id="problem-code01_01knapsack" aria-hidden="true"></span><h3 id="p1">一、Code01：01背包（P1048 采药）</h3>
 <p><strong>关键观察</strong>：每件物品只有「拿」和「不拿」两种可能，<code>dp[i][j]</code> 只依赖第 <code>i-1</code> 行，所以第一维可以拍掉；拍掉以后，只要保证「读到的还是上一行」，内层 <code>j</code> 就必须倒序——<code>j - cost[i]</code> 比 <code>j</code> 小，倒着走时它尚未被本行更新，正好是旧值。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>for (int j = t; j &gt;= cost[i]; j--) {
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；++ 加 1，-- 减 1；min / max 取较小 / 较大的值
+for (int j = t; j &gt;= cost[i]; j--) {  // for 循环：j &gt;= cost[i] 时执行，每轮 j--
+    // 更新 dp[j]：取 dp[j] 和 dp[j - cost[i]] + val[i] 中较大的值
     dp[j] = max(dp[j], dp[j - cost[i]] + val[i]);
 }</code></pre>
 <p><strong>边界与易错</strong>：<code>j</code> 写成正序就静默退化为完全背包（答案偏大，不报错）；二维版 <code>compute1</code> 里用 <code>if (j - cost[i] &gt;= 0)</code> 挡负下标，一维版靠 <code>j &gt;= cost[i]</code> 当前提；<code>compute2</code> 开头 <code>fill(dp, dp + t + 1, 0)</code> 不能省，<code>dp</code> 是复用的静态数组；价值是 <code>int</code>，原题（<code>t ≤ 1000</code>、价值 ≤ 100）不会溢出，换大数据要改 <code>long long</code>。</p>
@@ -46,9 +48,11 @@ a{color:var(--acc)}
 <span id="problem-code02_buygoodshavediscount" aria-hidden="true"></span><h3 id="p2">二、Code02：夏季特惠（LeetCode tJau2o）</h3>
 <p><strong>关键观察</strong>：把「心理上不吃亏」翻译成钱。买一件商品，实际支出是现价 <code>cur</code>，得到的优惠是 <code>pre - cur</code>，所以它的净收益（好处）是 <code>well = (pre - cur) - cur = pre - 2·cur</code>。<code>well ≥ 0</code> 的商品<strong>一定买</strong>，等价于把预算 <code>x</code> 增加 <code>well</code>、快乐值直接累加；<code>well &lt; 0</code> 的商品才是真背包物品，花费 <code>-well</code>、价值为快乐值。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>long long well = pre - cur - cur;
-if (well &gt;= 0) { x += (int)well; ans += happy; }
-else { cost[m] = (int)(-well); val[m++] = happy; }</code></pre>
+<pre><code>// 【语法提示】long long 是 64 位整数（约 ±9×10^18），防溢出；if / else 根据条件走不同分支；
+//   ++ 加 1，-- 减 1
+long long well = pre - cur - cur;  // 定义 well，初值 = pre - cur - cur
+if (well &gt;= 0) { x += (int)well; ans += happy; }  // 如果 well &gt;= 0 成立，执行大括号里的语句
+else { cost[m] = (int)(-well); val[m++] = happy; }  // 否则（上面条件不成立时）</code></pre>
 <p><strong>边界与易错</strong>：<code>well</code> 是 <code>pre - cur - cur</code>，少减一次 <code>cur</code> 就会把「需要花钱」的商品误判成「一定买」；<code>x</code> 会被必买商品抬大，所以 <code>dp</code> 必须按当前 <code>x + 1</code> 动态开（原版固定长度 <code>MAXX</code> 数组有越界隐患，C++ 版已改成 <code>vector&lt;long long&gt; dp(x + 1, 0)</code>）；商品下标是 <code>1..m-1</code>，背包循环要写 <code>i &lt; m</code>——原 Java 写的是 <code>i &lt;= m</code>，首组数据 <code>cost[m]</code> 恰好为 0 所以看不出来，多组数据会把上一组残留当成一件便宜商品，C++ 版已改为 <code>i &lt; m</code> 并在源码里标了【修正原版 bug】。</p>
 <p><strong>自测</strong>：<code>3 100 / 10 3 5 / 10 8 10 / 100 80 100</code> → <code>115</code>（第一件必买：<code>x</code> 变 104、快乐 5；剩两件花费 6 和 60，装得下，快乐 110）。边界单测 <code>1 5 / 10 9 3</code> → <code>0</code>：优惠只有 1 元、超预算 4 元，不该买；若把 <code>well</code> 写成 <code>pre - cur</code> 会错输出 <code>3</code>。两组本次都已运行。</p>
 <p><strong>复杂度</strong>：时间 <code>O(n·x')</code>（<code>x'</code> 是抬高后的预算），空间 <code>O(x')</code>。</p>
@@ -56,10 +60,13 @@ else { cost[m] = (int)(-well); val[m++] = happy; }</code></pre>
 <span id="problem-code03_targetsum" aria-hidden="true"></span><h3 id="p3">三、Code03：目标和（LeetCode 494）</h3>
 <p><strong>关键观察</strong>：每个位置填 <code>+</code> 或 <code>-</code>，等价于把数组分成正集合 <code>A</code> 和负集合 <code>B</code>，要求 <code>sum(A) - sum(B) = target</code>。两边同时加上 <code>sum(A) + sum(B)</code>（也就是总和 <code>sum</code>），得到 <code>2·sum(A) = target + sum</code>——于是「凑出 target 的表达式个数」= 「子集累加和恰好是 <code>(target+sum)/2</code> 的子集个数」，成了一道士气的 01 背包<strong>计数</strong>题。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>if (sum &lt; target || ((target &amp; 1) ^ (sum &amp; 1)) == 1) return 0;
-return subsets(nums, (target + sum) &gt;&gt; 1);
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   ++ 加 1，-- 减 1；return 结束函数并返回结果
+// 如果 sum &lt; target || ((target &amp; 1 成立，执行 ^ (sum &amp; 1)) == 1) return 0
+if (sum &lt; target || ((target &amp; 1) ^ (sum &amp; 1)) == 1) return 0;
+return subsets(nums, (target + sum) &gt;&gt; 1);  // 返回 subsets(nums, (target + sum) &gt;&gt; 1)
 // subsets 里：
-dp[0] = 1;
+dp[0] = 1;  // 把 1 的结果赋给 dp[0]
 for (int num : nums) for (int j = t; j &gt;= num; j--) dp[j] += dp[j - num];</code></pre>
 <p><strong>边界与易错</strong>：两个前置判断缺一不可——<code>sum &lt; target</code> 直接 0，奇偶不同也直接 0（<code>(target&amp;1) ^ (sum&amp;1)</code> 为 1）；<code>subsets</code> 里 <code>t &lt; 0</code> 要返回 0（<code>target</code> 为负时 <code>&gt;&gt; 1</code> 可能落到负数）；这是计数不是最大值，<code>dp[0] = 1</code>、其余初值 0，且 <code>j</code> 必须倒序（否则同一元素被重复计数）；四版是递进的——<code>findTargetSumWays1</code> 纯递归 <code>O(2^n)</code>、<code>2</code> 记忆化（<code>i</code> 与 <code>sum</code> 打包成一个 <code>long long</code> 当 key）、<code>3</code> 把 <code>sum</code> 平移成下标做二维 DP、<code>4</code> 就是上面的背包转化。</p>
 <p><strong>自测</strong>：<code>nums = [1,1,1,1,1]</code>、<code>target = 3</code>，四版各输出 <code>5</code>（本次已运行，main 连打四行 <code>5</code>）；这个样例同时校验「计数不重不漏」和「奇偶剪枝不误杀」。</p>
@@ -68,8 +75,9 @@ for (int num : nums) for (int j = t; j &gt;= num; j--) dp[j] += dp[j - num];</co
 <span id="problem-code04_laststoneweightii" aria-hidden="true"></span><h3 id="p4">四、Code04：最后一块石头的重量 II（LeetCode 1049）</h3>
 <p><strong>关键观察</strong>：每次粉碎 <code>x ≤ y</code> 剩 <code>y - x</code>，整个过程等价于把石头分成两堆、用大减小，最后剩的就是 <code>|sum(A) - sum(B)|</code>。要它最小，就让一堆尽量贴近 <code>sum/2</code> 但不超过——于是是「子集累加和不超过 <code>sum/2</code> 且尽量大」的 01 背包。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>int best = near(nums, sum / 2);
-return sum - best - best;
+<pre><code>// 【语法提示】整数 / 整数是整除，小数部分丢掉；return 结束函数并返回结果
+int best = near(nums, sum / 2);  // 定义 best，初值 = near(nums, sum / 2)
+return sum - best - best;  // 返回 sum - best - best
 // near：dp[j] = max(dp[j], dp[j - num] + num)，j 从 t 倒序</code></pre>
 <p><strong>边界与易错</strong>：返回 <code>sum - 2*best</code>，不是 <code>sum - best</code>；<code>dp[j]</code> 存的是「不超过 <code>j</code> 的最大子集和」（初值全 0），和 01 背包的「最大价值」写法同形但初值/转移里的项都换成 <code>num</code>；原 Java 写 <code>int near = near(nums, sum / 2);</code> 在 C++ 里初始化式中的 <code>near</code> 会解析成刚声明的变量，编译不过，所以 C++ 版把局部变量改名 <code>best</code>、方法名 <code>near</code> 保留；空数组时 <code>sum = 0</code>、<code>t = 0</code>，返回 0。</p>
 <p><strong>自测</strong>：<code>stones = [2,7,4,1,8,1]</code> → <code>1</code>（本次已运行）。这个样例能抓「返回 <code>sum - best</code>」「<code>dp</code> 初值写成负无穷」两类错。</p>
@@ -78,7 +86,8 @@ return sum - best - best;
 <span id="problem-code05_dependentknapsack" aria-hidden="true"></span><h3 id="p5">五、Code05：有依赖的背包（P1064 金明的预算方案）</h3>
 <p><strong>关键观察</strong>：每个主件最多带 2 个附件、附件不能单独买，所以「主件 + 它的附件」必须整体决策。一个复合物品只有 5 种买法：不买 / 只主 / 主+附1 / 主+附2 / 主+附1+附2。对<strong>复合物品</strong>做 01 背包，枚举这 5 种可能，复杂度仍是 <code>O(件数 × 容量)</code>，不会因为附件升阶。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>dp2[i][j] = dp2[p][j];                                  // p = 上一个主件所在行
+<pre><code>// 【语法提示】if / else 根据条件走不同分支
+dp2[i][j] = dp2[p][j];                                  // p = 上一个主件所在行
 if (j - cost[i] &gt;= 0) ...                               // 只要主件
 if (fan1 != -1 &amp;&amp; j - cost[i] - cost[fan1] &gt;= 0) ...    // 主 + 附1
 if (fan2 != -1 &amp;&amp; j - cost[i] - cost[fan2] &gt;= 0) ...    // 主 + 附2
@@ -90,11 +99,13 @@ if (fan1 != -1 &amp;&amp; fan2 != -1 &amp;&amp; 三者都装得下) ...        /
 <span id="problem-code06_topkminimumsubsequencesum" aria-hidden="true"></span><h3 id="p6">六、Code06：非负数组前 k 个最小的子序列和</h3>
 <p><strong>关键观察</strong>：<code>n</code> 和 <code>k</code> 都到 <code>10^5</code>、<code>nums[i]</code> 到 <code>10^6</code>，累加和能到 <code>10^11</code>——按「和」开数组的 01 背包解法直接出局（原注释就写「用 01 背包的解法是不行的」）。正解是堆：数组排序后，一个子序列由「最右下标 <code>right</code> + 累加和 <code>sum</code>」唯一确定，从最小的状态出发，每次扩展出两个新状态即可不重不漏地按和递增枚举。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>heap.push({(long long)nums[0], 0});
-for (int i = 1; i &lt; k; i++) {
-    auto [sum, right] = heap.top(); heap.pop();
-    ans[i] = sum;
-    if (right + 1 &lt; n) {
+<pre><code>// 【语法提示】long long 是 64 位整数（约 ±9×10^18），防溢出；for 按「初值；条件；更新」重复执行；
+//   if / else 根据条件走不同分支；++ 加 1，-- 减 1
+heap.push({(long long)nums[0], 0});  // 调用 heap.push({(long long)nums[0], 0})
+for (int i = 1; i &lt; k; i++) {  // for 循环：i &lt; k 时执行，每轮 i++
+    auto [sum, right] = heap.top(); heap.pop();  // 定义变量 [sum、right]
+    ans[i] = sum;  // 把 sum 的结果赋给 ans[i]
+    if (right + 1 &lt; n) {  // 如果 right + 1 &lt; n 成立，进入这个分支
         heap.push({sum - nums[right] + nums[right + 1], right + 1});  // 换掉最右元素
         heap.push({sum + nums[right + 1], right + 1});                // 再加上下一个
     }
@@ -106,11 +117,14 @@ for (int i = 1; i &lt; k; i++) {
 <span id="problem-code07_findkthsum" aria-hidden="true"></span><h3 id="p7">七、Code07：找出数组的第 K 大和（LeetCode 2386）</h3>
 <p><strong>关键观察</strong>：第 k 大不好直接求，转成第 k 小。先把所有正数加起来得 <code>sum</code>，这就是最大子序列和（对应「绝对值数组取空集」）；再把每个数取绝对值记为 <code>a</code>，则 <strong>nums 的第 k 大子序列和 = <code>sum</code> 减去 a 的第 k 小子序列和</strong>。于是问题变成 Code06 同款的「第 k 小子序列和」，堆结构一模一样。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>if (nums[i] &gt; 0) sum += nums[i]; else nums[i] = -nums[i];
-sort(nums.begin(), nums.end());
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   整数 / 整数是整除，小数部分丢掉；++ 加 1，-- 减 1
+// 如果 nums[i] &gt; 0 成立，执行 sum += nums[i]; else nums[i] = -nums[i]
+if (nums[i] &gt; 0) sum += nums[i]; else nums[i] = -nums[i];
+sort(nums.begin(), nums.end());  // 调用 sort 排序
 heap.push(Node(-1, 0LL));                 // 空集 = a 的第 1 小
 for (int i = 1; i &lt; k; i++) { /* 弹最小，推 idx+1 与「换掉最右」 */ }
-return sum - heap.top().val;</code></pre>
+return sum - heap.top().val;  // 返回 sum - heap.top().val</code></pre>
 <p><strong>边界与易错</strong>：负数必须先取绝对值再排序，否则堆的扩展顺序不再单调，答案会乱；空集的下标记 <code>-1</code>，所以「换掉最右」那支要判 <code>idx &gt;= 0</code>；<code>k = 1</code> 时循环不进，答案就是 <code>sum</code>；<code>Node</code> 比较器必须按 <code>val</code> 升序（<code>greater</code> 语义）；<code>sum</code> 与堆里的 <code>val</code> 用 <code>long long</code>；这是「允许重复的子序列和」题，不要和「不同子序列」混淆。</p>
 <p><strong>自测</strong>：<code>nums = [2,4,-2]</code>、<code>k = 5</code> → <code>2</code>（本次已运行）。手算：全部子序列和降序为 6、4、4、2、2…，第 5 个是 2，正好卡在「取绝对值后转第 k 小」这条链路上。</p>
 <p><strong>复杂度</strong>：时间 <code>O(n log n + k log k)</code>，空间 <code>O(k)</code>。</p>

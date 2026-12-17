@@ -37,9 +37,10 @@ a{color:var(--acc)}
 <p>给定串 <code>s</code>（<code>|s| ≤ 1e6</code>），它一定由某个循环节不断自我拼接而成、至少重复两次，但<strong>最后一节可以不完整</strong>。求最短循环节长度。</p>
 <p><strong>关键观察</strong>：循环节长度 <code>p</code> 意味着 <code>s[i] == s[i-p]</code> 对所有 <code>i ≥ p</code> 成立，也就是 <code>s</code> 只由前 <code>p</code> 个字符决定。KMP 的 <code>next[n]</code> 是 <code>s</code> 的最长 border（真前缀 = 真后缀）长度，而"最长 border"和"最小周期"是一对反义词：<code>p = n - next[n]</code>。直觉是——<code>next[n]</code> 越长，说明"后面能白拿的前缀"越多，要新造的东西就越少。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>static int compute() {
+<pre><code>// 【语法提示】return 结束函数并返回结果
+static int compute() {  // 定义函数 compute
     nextArray();          // 求到 next[n]
-    return n - next[n];
+    return n - next[n];  // 返回 n - next[n]
 }</code></pre>
 <p><code>nextArray</code> 用最朴素的两参数写法，<code>next[0] = -1; next[1] = 0; i = 2, cn = 0;</code>，循环条件是 <strong><code>i &lt;= n</code></strong>——一定要算到 <code>next[n]</code> 这一项，这是本题的答案来源，只算到 <code>n-1</code> 就白算了。</p>
 <p><strong>边界与易错</strong>：</p>
@@ -58,12 +59,14 @@ abcdabcdabc
 <p>给定 <code>s1</code>、<code>s2</code>，反复"删掉 <code>s1</code> 中最左出现的 <code>s2</code>"，删完拼接再继续，输出最终剩下的串（<code>|s1| ≤ 1e6</code>）。</p>
 <p><strong>关键观察</strong>：删除会让后面的字符"接"到前面，接缝处可能立刻又凑出一个 <code>s2</code>，所以不能删一次重扫一遍（那是 O(n²)）。要的是一种<strong>能回退的匹配过程</strong>：把字符一个一个往栈里放，匹配满 <code>m</code> 个就把这 <code>m</code> 个一起弹掉。关键是弹掉之后，接下来的匹配状态从哪恢复——<strong>从被删段之前那个字符的匹配位置 +1 恢复</strong>，而不是从 0 重来。栈顶恰好就存着那个字符匹配到了 <code>s2</code> 的第几位，于是恢复是 O(1)。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>if (s1[x] == s2[y]) { stack1[size] = x; stack2[size] = y; size++; x++; y++; }
-else if (y == 0)    { stack1[size] = x; stack2[size] = -1; size++; x++; }
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；a ? b : c：条件真取 b，假取 c；++ 加 1，-- 减 1
+// 如果 s1[x] == s2[y] 成立，执行大括号里的语句
+if (s1[x] == s2[y]) { stack1[size] = x; stack2[size] = y; size++; x++; y++; }
+else if (y == 0)    { stack1[size] = x; stack2[size] = -1; size++; x++; }  // 否则走这个分支
 else                  y = next[y];                  // 只退 y，不推进 x
 
 if (y == m) {                                       // 匹配满，整段弹出
-    size -= m;
+    size -= m;  // size 减去 m
     y = size &gt; 0 ? (stack2[size - 1] + 1) : 0;      // 从栈顶的匹配位置接上
 }</code></pre>
 <p><code>stack1</code> 存"这个字符在原串里的下标"（最后输出就靠它），<code>stack2</code> 存"这个字符匹配到 <code>s2</code> 的第几位"，<code>-1</code> 表示"这个字符连 <code>s2[0]</code> 都对不上"。注意失配分支 <code>y = next[y]</code> <strong>不推进 <code>x</code></strong>——这个字符还要拿新的 <code>y</code> 再比一次。</p>
@@ -80,10 +83,12 @@ moo
 <p>给一棵二叉树和一个链表，问树中是否存在一条<strong>一直向下</strong>的路径，其节点值序列恰好等于整个链表。</p>
 <p><strong>关键观察</strong>：树里每条向下路径都要试，但"每条都从链表头重头比"是 O(树节点 × 链表长)。正确的做法是把链表当成"模式串"、把树当成"文本"，把 KMP 往前推进：走到某个节点时，<code>i</code> 表示"链表的第 <code>i</code> 位还等着被匹配"，父子之间直接把这个 <code>i</code> 传下去，只在当前节点做一次"修正"，修正的均摊代价是 O(1)。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>if (i == (int) s2.size()) return true;   // 整条链表配完了
-if (cur == nullptr) return false;
+<pre><code>// 【语法提示】while 在条件成立时反复执行；if / else 根据条件走不同分支；
+//   return 结束函数并返回结果
+if (i == (int) s2.size()) return true;   // 整条链表配完了
+if (cur == nullptr) return false;  // 如果 cur == nullptr 成立，返回 false
 while (i &gt;= 0 &amp;&amp; cur-&gt;val != s2[i]) i = nxt[i];   // 失配沿 next 回退
-return find(s2, nxt, cur-&gt;left,  i + 1)
+return find(s2, nxt, cur-&gt;left,  i + 1)  // 返回 find(s2, nxt, cur-&gt;left,  i + 1)
     || find(s2, nxt, cur-&gt;right, i + 1);          // 递归两个孩子</code></pre>
 <p><code>while</code> 出来时 <code>i</code> 要么是 -1（当前字符连 <code>s2[0]</code> 都不匹配，下一个节点从 0 重来），要么是 <code>s2[i] == cur-&gt;val</code> 的位置，所以给孩子的下标是 <code>i + 1</code>。这里不需要"成功也要跳 next"的复杂逻辑——因为目标是"存在一条完整路径"，任何一次配满就直接 <code>true</code> 返回了。</p>
 <p><strong>边界与易错</strong>：</p>
@@ -99,16 +104,20 @@ return find(s2, nxt, cur-&gt;left,  i + 1)
 <p>给长度都为 <code>n</code> 的 <code>s1</code>、<code>s2</code> 和串 <code>evil</code>，好字符串 = 长度为 <code>n</code>、字典序 <code>∈ [s1, s2]</code>、且<strong>不含</strong> <code>evil</code> 作为子串。返回好字符串个数，模 <code>1e9+7</code>。</p>
 <p><strong>关键观察</strong>：两个正交的约束——"范围"用数位 dp 的 <code>free</code> 位管（贴着上界 / 已放开），"不含 <code>evil</code>"用 KMP 的匹配位置 <code>j</code> 管。<code>j</code> 的含义是"当前已选出的串，其最长后缀恰好是 <code>evil</code> 的前 <code>j</code> 个字符"。范围是闭区间，用前缀和相减：<code>f(s2) - f(s1)</code>，再<strong>把 <code>s1</code> 自己补回来</strong>（如果 <code>s1</code> 本身不含 <code>evil</code>）。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>static int jump(char pick, const char *e, int j) {   // 均摊 O(1)
+<pre><code>// 【语法提示】while 在条件成立时反复执行；a ? b : c：条件真取 b，假取 c；
+//   return 结束函数并返回结果
+static int jump(char pick, const char *e, int j) {   // 均摊 O(1)
     while (j &gt;= 0 &amp;&amp; pick != e[j]) j = next[j];
-    return j;
+    return j;  // 返回 j
 }
 // f 的转移
+// ans 加上 f(i + 1, jump(pick, e, j) + 1, free == 0 &amp;&amp; pick == cur ? 0 : 1)
 ans += f(i + 1, jump(pick, e, j) + 1, free == 0 &amp;&amp; pick == cur ? 0 : 1);</code></pre>
 <p><code>jump</code> 返回"接上 <code>pick</code> 之后，与原 <code>evil</code> 前缀匹配到第几位"（-1 表示一位都不匹配），所以下一层传给 dp 的是 <code>jump(...) + 1</code>——<code>+1</code> 是因为"当前字符也已经匹配上了"。出口两个：<code>j == m</code> 说明整条 <code>evil</code> 已经出现，返回 0；<code>i == n</code> 且没出现，返回 1（一种合法决策）。</p>
-<pre><code>int ans = f(s2, ...);        // &lt;= s2 的好串
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；% 是取余
+int ans = f(s2, ...);        // &lt;= s2 的好串
 clear(n, m);                 // 必须重清，两次 f 的 dp 不能混用
-ans = (ans - f(s1, ...) + MOD) % MOD;
+ans = (ans - f(s1, ...) + MOD) % MOD;  // 把 (ans - f(s1, ...) + MOD) % MOD 的结果赋给 ans
 if (kmp(s1, e, n, m) == -1) ans = (ans + 1) % MOD;   // 把 s1 自己补回来</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ul><li><strong>两次 <code>f</code> 之间必须 <code>clear</code></strong>：<code>f(s2)</code> 的记忆化结果依赖"上界是 <code>s2</code>"，直接复用给 <code>f(s1)</code> 会给出错误答案，而且错得很隐蔽。</li><li><strong><code>+1</code> 补回 <code>s1</code></strong>：<code>f(s2) - f(s1)</code> 把 <code>s1</code> 减掉了，<code>s1</code> 是闭区间端点；忘了这一步，本题样例 1 会输出 50 而不是 51。</li><li><code>m = 1</code> 时 <code>next[1] = 0</code> 需要数组开到 2 以上（代码 <code>MAXM = 51</code> 够）；<code>jump</code> 里 <code>j</code> 从 0 开始，<code>e[0]</code> 一定合法。</li><li><code>free</code> 维度不能省：贴着上界的分支和已放开的分支答案不同，合并成一维就串答案。</li><li>取模：<code>ans + 子</code> 都 <code>&lt; MOD</code>，相加 <code>&lt; 2e9</code> 不溢出 int；相减后 <code>+ MOD</code> 再取模，防止负数。</li><li><code>j == m</code> 必须查在 <code>i == n</code> <strong>之前</strong>（虽然 dp 记录时已经拦住了，但入口第一次调用时 <code>j</code> 可能是 0 而已）。</li></ul>

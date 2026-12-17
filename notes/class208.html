@@ -39,19 +39,22 @@ a{color:var(--acc)}
 <p><strong>题目</strong>：洛谷 P3376，<code>n</code> 点 <code>m</code> 条有向边，求 <code>s</code> 到 <code>t</code> 的最大流。<code>1≤n≤200</code>、<code>1≤m≤5000</code>、<code>0≤w&lt;2³¹</code>。FF 是「随便找一条增广路」，EK 只是把「随便」换成 BFS 找边数最少的那条。</p>
 <p><strong>关键观察</strong>：残量网络里每条边记的是「还能推多少」，推 <code>k</code> 就把正向边减 <code>k</code>、反向边加 <code>k</code>——反向边就是反悔位，把水从 <code>v</code> 推回 <code>u</code> 等价于撤销之前 <code>u→v</code> 的一部分流量。没有它，第一次挑错路就再也回不来。正反边用 <code>e ^ 1</code> 配对，所以边号从 1 开始、0 号位置留作「没有边」的哨兵。最大流最小割定理保证：增广到 BFS 找不到 <code>s→t</code> 的剩余路径时，当前流就是最大流（此时从 <code>s</code> 可达的点构成一个割，割容量正好等于当前流量）。另外，EK 每次只增广<strong>一条</strong>路，BFS 一碰到 <code>t</code> 就返回，队列里剩下的点不用搜。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>static void bfs(int s, int t) {
-    fill(flow + 1, flow + n + 1, -1LL);
-    flow[s] = INF;
-    int l = 1, r = 0;
+<pre><code>// 【语法提示】long long 是 64 位整数（约 ±9×10^18），防溢出；for 按「初值；条件；更新」重复执行；
+//   if / else 根据条件走不同分支；++ 加 1，-- 减 1
+static void bfs(int s, int t) {  // 定义函数 bfs
+    fill(flow + 1, flow + n + 1, -1LL);  // 调用 fill 统一填值
+    flow[s] = INF;  // 把 INF 的结果赋给 flow[s]
+    int l = 1, r = 0;  // 定义 l，初值 = 1, r = 0
     que[++r] = s;
-    while (l &lt;= r) {
-        int u = que[l++];
-        for (int e = head[u]; e &gt; 0; e = nxt[e]) {
-            int v = to[e], lim = limit[e];
-            if (lim &gt; 0 &amp;&amp; flow[v] == -1) {
+    while (l &lt;= r) {  // 当 l &lt;= r 成立时循环
+        int u = que[l++];  // 定义 u，初值 = que[l++]
+        for (int e = head[u]; e &gt; 0; e = nxt[e]) {  // for 循环：e &gt; 0 时执行，每轮 e = nxt[e]
+            int v = to[e], lim = limit[e];  // 定义 v，初值 = to[e], lim = limit[e]
+            if (lim &gt; 0 &amp;&amp; flow[v] == -1) {  // 如果 lim &gt; 0 &amp;&amp; flow[v] == -1 成立，进入这个分支
+                // 把 min(flow[u], (long long) lim) 的结果赋给 flow[v]
                 flow[v] = min(flow[u], (long long) lim);
-                pre[v] = e;
-                if (v == t) return;
+                pre[v] = e;  // 把 e 的结果赋给 pre[v]
+                if (v == t) return;  // 如果 v == t 成立，执行 return
                 que[++r] = v;
             }
         }
@@ -84,21 +87,26 @@ a{color:var(--acc)}
 <p><strong>题目</strong>：同一道 P3376。</p>
 <p><strong>关键观察</strong>：EK 一次 BFS 只榨出一条路，太亏。Dinic 先用 BFS 建<strong>分层图</strong>（只给 <code>dis[v] = dis[u] + 1</code> 的边分层），再沿分层图 dfs 连续增广，直到这一层网络再也推不动（形成<strong>阻塞流</strong>），才重跑一次 BFS。再加<strong>当前弧优化</strong>：<code>cur[u]</code> 记住 <code>u</code> 已经试到哪条边，本轮不回头，每条边每轮最多被扫一次。一次 BFS 管一批增广路，这是它比 EK 快的根本原因。<code>dis[v] == n</code> 当作「未访问」的哨兵：<code>n</code> 个点的分层深度最多 <code>n-1</code>，用 <code>n</code> 安全；循环结束条件就是 <code>dis[t] == n</code>。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>static long long dfs(int u, long long rest, int t) {
-    if (u == t) return rest;
-    long long flow = 0;
+<pre><code>// 【语法提示】long long 是 64 位整数（约 ±9×10^18），防溢出；for 按「初值；条件；更新」重复执行；
+//   if / else 根据条件走不同分支；return 结束函数并返回结果
+static long long dfs(int u, long long rest, int t) {  // 定义函数 dfs
+    if (u == t) return rest;  // 如果 u == t 成立，返回 rest
+    long long flow = 0;  // 定义 flow，初值 = 0
+    // for 循环：e &gt; 0 &amp;&amp; rest &gt; 0 时执行，每轮 e = nxt[e]
     for (int e = cur[u]; e &gt; 0 &amp;&amp; rest &gt; 0; e = nxt[e]) {
-        cur[u] = e;
-        int v = to[e], lim = limit[e];
+        cur[u] = e;  // 把 e 的结果赋给 cur[u]
+        int v = to[e], lim = limit[e];  // 定义 v，初值 = to[e], lim = limit[e]
+        // 如果 dis[u] + 1 == dis[v] &amp;&amp; lim &gt; 0 成立，进入这个分支
         if (dis[u] + 1 == dis[v] &amp;&amp; lim &gt; 0) {
+            // 定义 k，初值 = dfs(v, min(rest, (long long) lim), t)
             long long k = dfs(v, min(rest, (long long) lim), t);
-            flow += k;
-            rest -= k;
-            limit[e] -= (int) k;
+            flow += k;  // flow 加上 k
+            rest -= k;  // rest 减去 k
+            limit[e] -= (int) k;  // limit[e] 减去 (int) k
             limit[e ^ 1] += (int) k;
         }
     }
-    return flow;
+    return flow;  // 返回 flow
 }</code></pre>
 <p><code>rest</code> 是父节点还能给的量，<code>flow</code> 是这棵子树实际推出去的量，两者必须分开：<code>rest</code> 减到 0 提前退出，<code>flow</code> 才是返回值。外层 <code>maxflow</code> 是「<code>bfs(s)</code>；<code>while (dis[t] != n) { ans += dfs(s, INF, t); bfs(s); }</code>」。</p>
 <p><strong>边界与易错</strong>：</p>
@@ -111,19 +119,23 @@ a{color:var(--acc)}
 <p><strong>题目</strong>：同一道 P3376。</p>
 <p><strong>关键观察</strong>：Dinic 每轮都要重跑 BFS，浪费。ISAP 只在开头从<strong>汇点</strong>反向 BFS 一次（走 <code>limit[e ^ 1] &gt; 0</code>，即正向边还有剩余容量），得到每个点到汇点的距离标号 <code>dis[]</code>；之后增广只走 <code>dis[u] == dis[v] + 1</code> 的合法边。某个点推不动了，就<strong>就地抬标号</strong>：<code>dis[u] = min{dis[v] : 残量边 u→v 还有容量} + 1</code>，不重跑整张图。<code>gap[i]</code> 记标号恰好为 <code>i</code> 的点数，重标号时若 <code>--gap[旧标号] == 0</code>，说明这一层被挖断，源点再也到不了汇点，直接 <code>dis[s] = n</code> 收工——这就是 gap 优化。结束条件因此是 <code>while (dis[s] != n)</code>。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>if (rest &gt; 0) {
-    if (--gap[dis[u]] &gt; 0) {
-        int lowest = n - 1;
-        for (int e = head[u]; e &gt; 0; e = nxt[e]) {
-            int v = to[e];
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   ++ 加 1，-- 减 1；min / max 取较小 / 较大的值
+if (rest &gt; 0) {  // 如果 rest &gt; 0 成立，进入这个分支
+    if (--gap[dis[u]] &gt; 0) {  // 如果 --gap[dis[u]] &gt; 0 成立，进入这个分支
+        int lowest = n - 1;  // 定义 lowest，初值 = n - 1
+        for (int e = head[u]; e &gt; 0; e = nxt[e]) {  // for 循环：e &gt; 0 时执行，每轮 e = nxt[e]
+            int v = to[e];  // 定义 v，初值 = to[e]
+            // 如果 u != v &amp;&amp; limit[e] &gt; 0 成立，执行 lowest = min(lowest, dis[v])
             if (u != v &amp;&amp; limit[e] &gt; 0) lowest = min(lowest, dis[v]);
         }
         // 隐蔽的坑点：非源点 u 本次推流成功时，父节点也是可用邻居
+        // 如果 u != s &amp;&amp; flow &gt; 0 成立，执行 lowest = min(lowest, dis[u] + 1)
         if (u != s &amp;&amp; flow &gt; 0) lowest = min(lowest, dis[u] + 1);
-        dis[u] = lowest + 1;
-        gap[dis[u]]++;
-        cur[u] = head[u];
-    } else {
+        dis[u] = lowest + 1;  // 把 lowest + 1 的结果赋给 dis[u]
+        gap[dis[u]]++;  // gap[dis[u]] 加 1
+        cur[u] = head[u];  // 把 head[u] 的结果赋给 cur[u]
+    } else {  // 否则（上面条件不成立时）
         dis[s] = n;   // 断层，结束
     }
 }</code></pre>
@@ -139,22 +151,27 @@ a{color:var(--acc)}
 <p><strong>关键观察</strong>：不要增广路了，改成「预流」：源点先把出边全部灌满，中间点允许<strong>暂时存水</strong>，<code>excess[u] = 流入 - 流出</code>。<code>excess &gt; 0</code> 且不是源汇的点叫活跃点。每次挑<strong>标号最高</strong>的活跃点，把水沿 <code>dis[u] == dis[v] + 1</code> 的边推出去；推不动（没有合法出边）就抬高标号到「残量邻居最小标号 + 1」。水最后全部汇到 <code>t</code> 或退回 <code>s</code>，<code>excess[t]</code> 就是最大流。最高标号优先的意义：高处的点先处理，水在低处汇集再统一送汇点，避免同一个点被反复灌满—推空。</p>
 <p>初始化：从 <code>t</code> 反向 BFS 得到初始标号（<code>dis</code> 初值 <code>n+1</code> 表示还到不了汇点），然后把 <code>dis[s] = n</code>，比所有点都高，水才能从源点压出去。<code>gap</code> 剪枝：<code>relabel</code> 时如果 <code>gap[旧标号] == 1</code>（这一层只剩它自己），把 <code>[旧标号, n-1]</code> 层全部改成 <code>n+1</code>——这些点回不到汇点，只能把水退回源点，白推。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>static void discharge(int s, int t) {
-    int u = bucket[highest];
-    bucket[highest] = nextActive[u];
-    int e = cur[u];
-    while (excess[u] &gt; 0) {
-        cur[u] = e;
-        if (e &gt; 0) {
-            int v = to[e], lim = limit[e];
+<pre><code>// 【语法提示】long long 是 64 位整数（约 ±9×10^18），防溢出；while 在条件成立时反复执行；
+//   if / else 根据条件走不同分支；min / max 取较小 / 较大的值
+static void discharge(int s, int t) {  // 定义函数 discharge
+    int u = bucket[highest];  // 定义 u，初值 = bucket[highest]
+    bucket[highest] = nextActive[u];  // 把 nextActive[u] 的结果赋给 bucket[highest]
+    int e = cur[u];  // 定义 e，初值 = cur[u]
+    while (excess[u] &gt; 0) {  // 当 excess[u] &gt; 0 成立时循环
+        cur[u] = e;  // 把 e 的结果赋给 cur[u]
+        if (e &gt; 0) {  // 如果 e &gt; 0 成立，进入这个分支
+            int v = to[e], lim = limit[e];  // 定义 v，初值 = to[e], lim = limit[e]
+            // 如果 dis[u] == dis[v] + 1 &amp;&amp; lim &gt; 0 成立，进入这个分支
             if (dis[u] == dis[v] + 1 &amp;&amp; lim &gt; 0) {
+                // 如果 v != s &amp;&amp; v != t &amp;&amp; excess[v] == 0 成立，执行 addActive(v)
                 if (v != s &amp;&amp; v != t &amp;&amp; excess[v] == 0) addActive(v);
+                // 调用 pushFlow(u, v, e, min(excess[u], (long long) lim))
                 pushFlow(u, v, e, min(excess[u], (long long) lim));
             }
-            e = nxt[e];
-        } else {
-            relabel(u);
-            e = cur[u];
+            e = nxt[e];  // 把 nxt[e] 的结果赋给 e
+        } else {  // 否则（上面条件不成立时）
+            relabel(u);  // 调用 relabel(u)
+            e = cur[u];  // 把 cur[u] 的结果赋给 e
         }
     }
 }</code></pre>

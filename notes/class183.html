@@ -53,7 +53,9 @@ all[0] += cur[0]; all[1] += cur[1]; all[2] += cur[2];</code></pre>
 <p><strong>为什么按这几版演进</strong>：两版都是递归（n ≤ 10⁴ 没有爆栈风险），<code>*1</code> FastReader + struct，<code>*2</code> 作者 cin 版。</p>
 <p><strong>状态与不变量</strong>：<code>exist[0] = true</code> 代表重心自己；每处理完一个子树就把它的所有距离写进 <code>exist</code>，因此任意时刻 <code>exist</code> 里的点都来自「重心 + 已处理子树」，和当前子树配对时路径必然经过重心。</p>
 <p><strong>关键一步</strong>：对每个还没被回答的询问，在<strong>合并之前</strong>扫当前子树的距离数组：</p>
-<pre><code>if (query[i] - cur[j] &gt;= 0) ans[i] |= exist[query[i] - cur[j]];</code></pre>
+<pre><code>// 【语法提示】if / else 根据条件走不同分支
+// 如果 query[i] - cur[j] &gt;= 0 成立，执行 ans[i] |= exist[query[i] - cur[j]]
+if (query[i] - cur[j] &gt;= 0) ans[i] |= exist[query[i] - cur[j]];</code></pre>
 <p>先查后并，才不会把「同一子树内的两点」当成过重心的路径重复算。另外因为每个重心都要清空 <code>exist</code>，而 <code>exist</code> 有 10⁷ 格，<strong>不能 memset</strong>，所以准备一个 <code>all[]</code> 列表记下本轮写过的距离，结束时只把这些位置改回 <code>false</code>。</p>
 <p><strong>边界与易错</strong>：</p>
 <ol><li><code>dis &gt; maxk</code> 时 <code>dfs</code> 直接 return —— <code>maxk = max(query[1..m])</code>，顺便把超出询问范围的路径剪掉。</li><li><code>query[i] - cur[j]</code> 可能为负，必须判 <code>&gt;= 0</code> 再查下标。</li><li>某一询问一旦为真就不必再扫（内层循环 <code>!ans[i] &amp;&amp; j &lt;= cntc</code>）。</li><li>多询问去重不是必须的，但同一 k 问多次会白扫，想省时间可以先对 k 排序去重。</li><li><code>exist</code> 用 <code>bool</code> 数组，10⁷ 个约 10 MB，<code>char</code> 也一样；别的题按 10⁷ 开 <code>int</code> 会 40 MB，注意别照抄。</li></ol>
@@ -78,9 +80,12 @@ dp[curDis[i]] = min(dp[curDis[i]], curEdge[i]);      // 后并</code></pre>
 <p><strong>为什么按这几版演进</strong>：n ≤ 4×10⁴，递归深度可接受，两版都是递归；<code>*1</code> FastReader，<code>*2</code> cin。</p>
 <p><strong>状态与不变量</strong>：<code>disArr</code> 是「从当前重心 u 出发的距离」列表；<code>calc(u, dis)</code> 的第二个参数是<strong>从 u 出发到达传入子树根之前就已经走过的距离</strong>，这样同一个函数既能算「整个块（传 0、从重心起步）」又能算「某个子树（传边权、从子节点起步）」，两种口径完全一致。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>for (int l = 1, r = cnta; l &lt;= r;) {
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   ++ 加 1，-- 减 1
+for (int l = 1, r = cnta; l &lt;= r;) {  // for 循环：按括号里的规则重复执行
+    // 如果 disArr[l] + disArr[r] &lt;= k 成立，执行大括号里的语句
     if (disArr[l] + disArr[r] &lt;= k) { ans += r - l; l++; }
-    else r--;
+    else r--;  // 否则走这个分支
 }</code></pre>
 <p><code>l == r</code> 时 <code>r - l = 0</code>，所以 (x, x) 天然不计入——正好符合题面「(x,x) 不是点对」。</p>
 <p><strong>边界与易错</strong>：</p>
@@ -93,13 +98,14 @@ dp[curDis[i]] = min(dp[curDis[i]], curEdge[i]);      // 后并</code></pre>
 <p><strong>为什么按这几版演进</strong>：n ≤ 10⁵，链上递归深度 10⁵，<code>*1</code> 用四列栈 <code>(u, f, dis, edge, e)</code> 迭代 dfs；<code>*2</code> 是作者 C++ 版，递归 + <code>Node</code> 数组 + <code>std::sort</code>。两版的排序一个手写（同时交换 <code>disArr</code>/<code>edgeArr</code> 两个平行数组），一个交给标准库。</p>
 <p><strong>状态与不变量</strong>：进入双指针前，<strong>所有</strong>点都已 <code>add(edge, 1)</code> 加进树状数组；然后从两端往中间收：对 <code>l</code> 先 <code>add(edge[l], -1)</code> 把它自己移出集合，再 <code>sum(limitl - edge[l])</code> —— 保证不会把自己算进答案，也不会重复配对。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>if (disArr[l] + disArr[r] &lt;= limitw) {
-    add(edgeArr[l], -1);
-    ans += sum(limitl - edgeArr[l]);
-    l++;
-} else {
-    add(edgeArr[r], -1);
-    r--;
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；++ 加 1，-- 减 1
+if (disArr[l] + disArr[r] &lt;= limitw) {  // 如果 disArr[l] + disArr[r] &lt;= limitw 成立，进入这个分支
+    add(edgeArr[l], -1);  // 调用 add(edgeArr[l], -1)
+    ans += sum(limitl - edgeArr[l]);  // ans 加上 sum(limitl - edgeArr[l])
+    l++;  // l 加 1
+} else {  // 否则（上面条件不成立时）
+    add(edgeArr[r], -1);  // 调用 add(edgeArr[r], -1)
+    r--;  // r 减 1
 }</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ol><li><code>limitl - edgeArr[l]</code> 可能 ≤ 0，<code>sum()</code> 里 <code>for (i &gt; 0)</code> 自然返回 0，但下标别加 1 之后变成负数。</li><li><code>limitl</code> 可以大于 n，树状数组开到 <code>MAXN</code> 就够（边数最多 n-1）。</li><li>边权为 0 且 <code>limitw</code> 很大时，几乎所有点互补，<code>sum</code> 会到 10¹⁰ 量级，答案要 <code>long long</code>（实测 n=10⁵ 的输出是 <code>4999950000</code>）。</li><li>输入是「从 2 号点开始，每行父节点 + 边权」，不是无向边表，建边时两个方向都要加。</li><li>排序/树状数组都在 <code>calc</code> 里做，减法的 <code>calc(v, w, 1)</code> 也要走同一套，别只给加法版排序。</li></ol>
@@ -124,7 +130,10 @@ add(edgeArr[i], 1);</code></pre>
 <p><strong>为什么按这几版演进</strong>：n、m ≤ 10⁵ 且<strong>多组数据</strong>，链上递归 10⁵ 层，<code>*1</code> 手写栈迭代（四列 <code>(u, f, edge, e)</code>），<code>*2</code> 递归 + <code>Node</code> 数组。<code>*1</code> 里 <code>prepare()</code> 负责每组数据清 <code>headg/headq/vis/ans</code>。</p>
 <p><strong>状态与不变量</strong>：<code>calc(u, edge, effect)</code> 里 <code>nodeCnt</code> 只反映「从 u 出发、距离为 d」的计数；先整体 <code>effect = +1</code> 加一遍，再对每个子树 <code>calc(v, 1, -1)</code> 减一遍——同一子树内两个点的路径不过重心，正好被减掉。这就是<strong>带符号的容斥</strong>，和前面「减法容斥」是一回事，只是把加减藏进 <code>effect</code>。</p>
 <p><strong>关键一步</strong>：dfs 时顺手把「这个点需要的答案下标」也收集起来，最后统一结算，避免每个查询单独再跑一遍：</p>
-<pre><code>if (dis[e] &gt;= edge) { needArr[++cnta] = dis[e] - edge; qidArr[cnta] = qid[e]; }
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   ++ 加 1，-- 减 1
+// 如果 dis[e] &gt;= edge 成立，执行大括号里的语句
+if (dis[e] &gt;= edge) { needArr[++cnta] = dis[e] - edge; qidArr[cnta] = qid[e]; }
 ...
 for (int i = 1; i &lt;= cnta; i++) ans[qidArr[i]] += nodeCnt[needArr[i]] * effect;</code></pre>
 <p><strong>边界与易错</strong>：</p>

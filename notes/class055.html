@@ -44,10 +44,12 @@ a{color:var(--acc)}
 <p>答案 3，对应整段 <code>[2,-1,2]</code>。第 2 步最能看出门道：<code>2</code> 这个下标虽然前缀和更大，但被后来的 <code>1</code> 压制（下标更靠右、前缀和更小），留着只会挡住更优的左端。</p>
 <p><strong>状态与不变量</strong>：队列 <code>deque[]</code> 里存的是<strong>前缀和下标</strong>，下标递增、前缀和严格递增。右端 <code>i</code> 从 <code>0</code> 扫到 <code>n</code>（含空前缀 0），每次先结算队头，再压入 <code>i</code>。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>for (int i = 0; i &lt;= n; i++) {
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；++ 加 1，-- 减 1；min / max 取较小 / 较大的值
+for (int i = 0; i &lt;= n; i++) {  // for 循环：i &lt;= n 时执行，每轮 i++
+    // 当 h != t &amp;&amp; sum[i] - sum[deque[h]] &gt;= K 成立时循环
     while (h != t &amp;&amp; sum[i] - sum[deque[h]] &gt;= K) {
-        ans = std::min(ans, i - deque[h]);
-        h++;
+        ans = std::min(ans, i - deque[h]);  // 把 std::min(ans, i - deque[h]) 的结果赋给 ans
+        h++;  // h 加 1
     }
     while (h != t &amp;&amp; sum[deque[t - 1]] &gt;= sum[i]) t--;
     deque[t++] = i;
@@ -64,10 +66,13 @@ a{color:var(--acc)}
 <p><strong>关键观察</strong>：<code>points</code> 已按 <code>x</code> 升序。要求的 <code>yi + yj + |xi - xj|</code> 在 <code>i &lt; j</code> 时就是 <code>(yi - xi) + (yj + xj)</code>，约束 <code>xj - xi &lt;= k</code> 变成「左端 <code>x</code> 落在 <code>[xj - k, xj)</code> 这个滑窗里」。所以固定右端点 <code>j</code>，只需要在窗口内找 <strong><code>yi - xi</code> 的最大值</strong>——这就是标准的窗口最大值，队列里存 <code>(x, y - x)</code>，按 <code>y - x</code> 从大到小排。</p>
 <p><strong>为什么按 <code>y - x</code> 排序</strong>：因为固定 <code>j</code> 时 <code>yj + xj</code> 是常数，整个式子只随 <code>yi - xi</code> 变。新点进队时，队尾如果 <code>y - x</code> 更小（或相等），它既更靠左（会先滑出窗口）又更差，双重被压制，弹出；队头按 <code>x</code> 滑出窗口就弹。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>while (h &lt; t &amp;&amp; deque[h][0] + k &lt; x) h++;
+<pre><code>// 【语法提示】while 在条件成立时反复执行；if / else 根据条件走不同分支；++ 加 1，-- 减 1；
+//   min / max 取较小 / 较大的值
+while (h &lt; t &amp;&amp; deque[h][0] + k &lt; x) h++;
+// 如果 h &lt; t 成立，执行 ans = std::max(ans, x + y + deque[h][1] - deque[h][0])
 if (h &lt; t) ans = std::max(ans, x + y + deque[h][1] - deque[h][0]);
 while (h &lt; t &amp;&amp; deque[t - 1][1] - deque[t - 1][0] &lt;= y - x) t--;
-deque[t][0] = x; deque[t++][1] = y;</code></pre>
+deque[t][0] = x; deque[t++][1] = y;  // 把 x; deque[t++][1] = y 的结果赋给 deque[t][0]</code></pre>
 <p>注意这里<strong>先算答案再入队</strong>：先入队会拿自己跟自己配对（距离 0 也满足 <code>&lt;= k</code>），得到 <code>2y</code> 这种不可能出现的值。</p>
 <p><strong>边界与易错</strong>：</p>
 <ol><li>队头滑出条件是 <code>x_old + k &lt; x_new</code>，<strong>严格小于</strong>才踢；等于 <code>k</code> 时仍然合法，保留。</li><li><code>ans</code> 初值给 <code>INT_MIN</code>，因为 <code>y</code> 可能是负数，初值给 0 会错。</li><li><code>x</code>、<code>y</code> 都在 <code>1e8</code> 量级，<code>x + y</code> 不超过 <code>2e8</code>，<code>int</code> 够；但 <code>yi - xi</code> 可能到 <code>-2e8</code>，同样在 <code>int</code> 内。</li><li><strong>无解时（如 <code>k = 0</code>，<code>x</code> 严格递增）代码返回的是 <code>INT_MIN</code> 而不是题目约定的 <code>-1</code></strong>：本次实跑 <code>2 0</code> / <code>0 0</code> / <code>1 1</code> 输出 <code>-2147483648</code>。提交到 LeetCode 没问题（原题保证有解），但如果拿这套 main 当本地对拍器要注意这个出口（待核实：平台是否保证 <code>points.length &gt;= 2</code> 且有解）。</li></ol>
@@ -83,18 +88,21 @@ deque[t][0] = x; deque[t++][1] = y;</code></pre>
 <p><code>check(m)</code> 内部是一次贪心 + 单调队列：</p>
 <ul><li>工人按力量从小到大走（<code>wl..wr</code>，对应最强的 <code>m</code> 个里最弱的起）。</li><li>队列里放「这个工人凭自己的力量就能解锁的、还没被做的任务」，按难度升序。</li><li>若队头（最轻松的任务）能徒手做，就直接做；做不了说明需要吃药，此时把<strong>药加在这个工人身上，去认领队尾（最难）的任务</strong>——因为强工人要留给后面那些徒手都做不了的最难任务，让弱工人用有限的力量上限（<code>worker + strength</code>）去啃掉最硬的骨头不划算。</li><li>药不够或队列空了就判失败。</li></ul>
 <p><strong>关键一步</strong>：</p>
-<pre><code>for (int i = wl, j = tl; i &lt;= wr; i++) {
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   ++ 加 1，-- 减 1；return 结束函数并返回结果
+for (int i = wl, j = tl; i &lt;= wr; i++) {  // for 循环：i &lt;= wr 时执行，每轮 i++
     for (; j &lt;= tr &amp;&amp; tasks[j] &lt;= workers[i]; j++) deque[t++] = j;
+    // 如果 h &lt; t &amp;&amp; tasks[deque[h]] &lt;= workers[i] 成立，进入这个分支
     if (h &lt; t &amp;&amp; tasks[deque[h]] &lt;= workers[i]) {
         h++;                       // 徒手做最轻松的
-    } else {
+    } else {  // 否则（上面条件不成立时）
         for (; j &lt;= tr &amp;&amp; tasks[j] &lt;= workers[i] + strength; j++) deque[t++] = j;
         if (h == t) return false;  // 加药也够不着
-        cnt++;
+        cnt++;  // cnt 加 1
         t--;                       // 加药去啃最难的
     }
 }
-return cnt &lt;= pills;</code></pre>
+return cnt &lt;= pills;  // 返回 cnt &lt;= pills</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ol><li>二分的下界从 <code>0</code> 开始（完成 0 个永远可行），上界 <code>min(n, m)</code>；<code>l &lt;= r</code> 且 <code>m</code> 取中点。</li><li><strong>吃药必须拿队尾</strong>，拿队头会把药浪费在简单任务上，强工人后面无药可吃。</li><li><code>j</code> 是解锁指针，只前进不回退；一个任务只会以「解锁」或「吃药」两种方式之一被移除。</li><li><code>workers[i] + strength</code> 理论最大 <code>2e9</code>，<code>int</code> 上限约 <code>2.147e9</code>，刚好不炸但很险；tests 里就是拿 <code>1e9 + 1e9</code> 压的，实际写题建议 <code>long long</code>。</li><li>队列容量按任务数开（<code>MAXN = 50001</code>），二分每次都要重置 <code>h = t = 0</code> 和 <code>cnt</code>、<code>j</code>。</li></ol>
 <p><strong>自测</strong>（本次已运行，输出取自实跑）：</p>

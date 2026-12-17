@@ -40,8 +40,9 @@ a{color:var(--acc)}
 <p><strong>关键观察</strong>：答案 <code>k</code> 单调得很直白——速度越快，用时越少。所以 <code>f(k) = 吃完的总小时数</code> 关于 <code>k</code> 单调不增，「<code>f(k) &lt;= h</code>」这个集合是一段后缀 <code>[ans, +∞)</code>，要的就是这段后缀的左端点。答案范围：最小 1 根/小时，最大取 <code>max(piles)</code>——再快也不能更省，因为一堆香蕉一小时只能被吃一次。</p>
 <p><strong>状态与不变量</strong>：<code>[l, r]</code> 是「还没被排除的答案区间」，<code>ans</code> 记录最近一次达标的值。达标就往左收（<code>r = m - 1</code>），不达标就往右收（<code>l = m + 1</code>）。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>while (l &lt;= r) {
-    int m = l + ((r - l) &gt;&gt; 1);
+<pre><code>// 【语法提示】while 在条件成立时反复执行；if / else 根据条件走不同分支
+while (l &lt;= r) {  // 当 l &lt;= r 成立时循环
+    int m = l + ((r - l) &gt;&gt; 1);  // 定义 m，初值 = l + ((r - l) &gt;&gt; 1)
     if (f(piles, m) &lt;= h) { ans = m; r = m - 1; }   // 达标，记下，去左边找更小的
     else                  { l = m + 1; }            // 不达标，必须更快
 }
@@ -56,9 +57,11 @@ a{color:var(--acc)}
 <p><strong>关键观察</strong>：把 <code>f(limit)</code> 定义成「每段和都不超过 <code>limit</code> 时，最少要切几段」。<code>limit</code> 越大越省事，<code>f</code> 单调不增；「<code>f(limit) &lt;= k</code>」同样是后缀，求左端点。答案范围 <code>[0, sum]</code>——注意这里<strong>不能</strong>用 <code>[max(nums), sum]</code> 偷懒，<code>f</code> 里已经用 <code>num &gt; limit</code> 把一个元素就超限的 <code>limit</code> 直接判死，二分自然会把下界推上去。</p>
 <p><strong>状态与不变量</strong>：<code>f</code> 的贪心是「能塞就塞，塞不下才开新段」——这是这道题的经典结论：段和上界固定时，贪心切出的段数最少。<code>parts</code> 初值 1（至少一段），<code>sum</code> 是当前段的累加和。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>// f : 每段和 &lt;= limit，最少切几段
-int parts = 1, sum = 0;
-for (int num : nums) {
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   ++ 加 1，-- 减 1；return 结束函数并返回结果
+// f : 每段和 &lt;= limit，最少切几段
+int parts = 1, sum = 0;  // 定义 parts，初值 = 1, sum = 0
+for (int num : nums) {  // for 循环：按括号里的规则重复执行
     if (num &gt; limit) return INT_MAX;      // 单个元素就超限，这个 limit 不可能
     if (sum + num &gt; limit) { parts++; sum = num; }   // 开新段
     else sum += num;                      // 并进当前段
@@ -74,14 +77,16 @@ for (int num : nums) {
 <p><strong>关键观察</strong>：初始能量越大越容易通关，单调。范围取 <code>[0, max(H)]</code>——为什么上界是最大高度就够了？因为<strong>一旦能量 <code>&gt;= max</code>，后面每跳都是加能量</strong>（<code>E &gt;= H</code> 走的是 <code>E += E - H &gt;= E</code>），只会越滚越大，所以 <code>max</code> 一定够。这个观察还顺手救了溢出：<code>f</code> 里必须写 <code>if (energy &gt;= max) return true;</code> 提前收工。</p>
 <p><strong>状态与不变量</strong>：<code>f(energy)</code> 从头扫到尾，<code>energy</code> 是「跳完当前这座后剩下的能量」；<code>energy &lt; 0</code> 立刻失败。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>static bool f(long long energy, int max) {
-    for (int i = 1; i &lt;= n; i++) {
+<pre><code>// 【语法提示】long long 是 64 位整数（约 ±9×10^18），防溢出；for 按「初值；条件；更新」重复执行；
+//   if / else 根据条件走不同分支；++ 加 1，-- 减 1
+static bool f(long long energy, int max) {  // 定义函数 f
+    for (int i = 1; i &lt;= n; i++) {  // for 循环：i &lt;= n 时执行，每轮 i++
         if (energy &lt;= arr[i]) energy -= arr[i] - energy;   // 失去
         else                  energy += energy - arr[i];   // 得到
         if (energy &gt;= max) return true;   // ★ 关键：越界前必须收手
-        if (energy &lt; 0) return false;
+        if (energy &lt; 0) return false;  // 如果 energy &lt; 0 成立，返回 false
     }
-    return true;
+    return true;  // 返回 true
 }</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ol><li><code>energy &gt;= max</code> 这一行不是优化，是<strong>正确性</strong>。能量按 <code>2E - H</code> 增长是指数的，<code>1e5</code> 座建筑的能量能到 <code>2^100000</code>，<code>long long</code> 也装不下，溢出成负数后 <code>f</code> 会谎报失败。原 java 注释里特地写了「这里很阴」。</li><li>用 <code>energy &lt;= arr[i]</code> 而不是 <code>&lt;</code>：相等时 <code>else</code> 分支算出来是 <code>energy += 0</code>，结果一样，但写成 <code>&lt;=</code> 语义更清楚（「不大于」就是失去）。</li><li>ACM 模式：<code>MAXN = 100001</code> 的全局数组 + 快速读入，多组数据 <code>while (cin &gt;&gt; n)</code> 处理到 EOF；提交牛客时把类名/结构体名改成 <code>Main</code>，别抄 <code>main</code> 里的注释。</li><li><code>r</code> 取 <code>max(arr[1..n])</code>，别用 <code>sum</code>：能量到 <code>max</code> 就通关了，区间小一大截。</li><li><code>compute</code> 的 <code>ans</code> 初值写 -1，正常数据必有解（<code>max</code> 本身一定通关），-1 只是兜底。</li></ol>
@@ -93,13 +98,15 @@ for (int num : nums) {
 <p><strong>关键观察</strong>：距离值本身单调——<code>f(d) = 距离 &lt;= d 的数对个数</code> 关于 <code>d</code> 单调不减，于是「<code>f(d) &gt;= k</code>」是后缀，左端点就是第 <code>k</code> 小距离。判定怎么做到 <code>O(n)</code>？排序后差值随下标单调，用<strong>同向双指针</strong>：固定 <code>l</code>，把 <code>r</code> 推到满足 <code>nums[r] - nums[l] &lt;= d</code> 的最远处，中间那 <code>r - l</code> 对数全部达标。</p>
 <p><strong>状态与不变量</strong>：<code>r</code> 只增不减——<code>l</code> 往右走时 <code>nums[l]</code> 变大，<code>nums[r] - nums[l]</code> 变小，所以原来的 <code>r</code> 永远合法，不需要回退。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>int countLE(const vector&lt;int&gt;&amp; arr, int limit) {
-    int ans = 0, n = (int)arr.size();
-    for (int l = 0, r = 0; l &lt; n; l++) {
+<pre><code>// 【语法提示】vector 是可变长数组；for 按「初值；条件；更新」重复执行；++ 加 1，-- 减 1；
+//   return 结束函数并返回结果
+int countLE(const vector&lt;int&gt;&amp; arr, int limit) {  // 定义函数 countLE
+    int ans = 0, n = (int)arr.size();  // 定义 ans，初值 = 0, n = (int)arr.size()
+    for (int l = 0, r = 0; l &lt; n; l++) {  // for 循环：l &lt; n 时执行，每轮 l++
         while (r + 1 &lt; n &amp;&amp; arr[r + 1] - arr[l] &lt;= limit) r++;
         ans += r - l;                       // [l+1, r] 都达标
     }
-    return ans;
+    return ans;  // 返回 ans
 }
 // 主函数：[0, max - min] 上二分，countLE(m) &gt;= k 就 ans = m、r = m - 1</code></pre>
 <p><strong>边界与易错</strong>：</p>
@@ -112,13 +119,15 @@ for (int num : nums) {
 <p><strong>关键观察</strong>：二分的答案 <code>time</code> 就是「每台电脑至少能跑到 <code>time</code>」。判定很巧——电量 <code>x &gt; time</code> 的电池一次只能服务一台电脑跑完整个 <code>time</code>（多出来的电在当时用不上，但换台电脑时还能接着用），所以它只能兑现「一台机器的一个 <code>time</code>」；电量 <code>x &lt;= time</code> 的电池则是<strong>碎片</strong>，全部电量都能被拼起来。于是 <code>num</code> 先减掉「大电池」的块数，剩下的碎片总电量够不够 <code>num × time</code> 就行。</p>
 <p><strong>状态与不变量</strong>：<code>f1</code> 里边扫边扣 <code>num</code>：<code>x &gt; time</code> 就 <code>num--</code>（吃掉一台电脑的额度），否则 <code>sum += x</code>（进碎片池）；扫完 <code>sum &gt;= num × time</code> 即达标。<code>f2</code> 先做一个贪心：若碎片总量 <code>sum &gt; max × num</code>，直接返回 <code>sum / num</code>——此时电池比需求多，答案不用二分。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>static bool f1(const vector&lt;int&gt;&amp; arr, int num, long long time) {
-    long long sum = 0;
-    for (int x : arr) {
+<pre><code>// 【语法提示】long long 是 64 位整数（约 ±9×10^18），防溢出；vector 是可变长数组；
+//   for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支
+static bool f1(const vector&lt;int&gt;&amp; arr, int num, long long time) {  // 定义函数 f1
+    long long sum = 0;  // 定义 sum，初值 = 0
+    for (int x : arr) {  // for 循环：按括号里的规则重复执行
         if (x &gt; time) num--;        // 这块电池单独扛一台
         else sum += x;              // 碎片，攒起来
     }
-    return sum &gt;= (long long)num * time;
+    return sum &gt;= (long long)num * time;  // 返回 sum &gt;= (long long)num * time
 }
 // 主函数：v1 在 [0, sum] 上二分；v2 先判 sum &gt; max*num 直接开方，否则 [0, max] 上二分</code></pre>
 <p><strong>边界与易错</strong>：</p>
@@ -131,10 +140,12 @@ for (int num : nums) {
 <p><strong>关键观察</strong>：两种完全不同的解法，正好互相兜底。<code>waitingTime1</code> 是<strong>堆模拟</strong>：把窗口按「下次空出时间」丢进小根堆，模拟 <code>w</code> 个人，时间复杂度 <code>O(w log n)</code>，数据大就废了。<code>waitingTime2</code> 是<strong>二分</strong>：直接猜答案 <code>time</code>，数一数 <code>time</code> 之前（含）能开始服务多少人——第 <code>i</code> 个窗口在 <code>time</code> 内能开 <code>time / arr[i] + 1</code> 个人（<code>+1</code> 是「0 时刻本来就有一个人在服务」），总数 <code>&gt;= w + 1</code> 就说明第 <code>w</code> 个人已经能开始（下标从 0 起，所以是 <code>w + 1</code>）。</p>
 <p><strong>状态与不变量</strong>：二分的 <code>f(time) = Σ(time / arr[i] + 1)</code> 关于 <code>time</code> 单调不减；判定用 <code>&gt;= w + 1</code>，命中就往左收。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>static long long f(const vector&lt;int&gt;&amp; arr, long long time) {
-    long long ans = 0;
+<pre><code>// 【语法提示】long long 是 64 位整数（约 ±9×10^18），防溢出；vector 是可变长数组；
+//   for 按「初值；条件；更新」重复执行；整数 / 整数是整除，小数部分丢掉
+static long long f(const vector&lt;int&gt;&amp; arr, long long time) {  // 定义函数 f
+    long long ans = 0;  // 定义 ans，初值 = 0
     for (int num : arr) ans += (time / num) + 1;   // 含 0 时刻那一位，所以是 +1
-    return ans;
+    return ans;  // 返回 ans
 }
 // 主函数：[0, min(arr) * w] 上二分，f(m) &gt;= w + 1 就 ans = m、r = m - 1</code></pre>
 <p><strong>边界与易错</strong>：</p>
@@ -147,10 +158,12 @@ for (int num : nums) {
 <p><strong>关键观察</strong>：和上一节是同一道题的在线版，骨架一模一样，只有两处常数不同：<code>f(time) = Σ time / time[i]</code>（数的是<strong>完成</strong>的趟数，没有 <code>+1</code>），判定用 <code>f(time) &gt;= totalTrips</code>（不是 <code>+1</code>）。上界 <code>min(time) * totalTrips</code>——全用最快那辆车，一定够。</p>
 <p><strong>状态与不变量</strong>：<code>f</code> 单调不减，命中往左收；<code>ans</code> 初值 0 只在「<code>totalTrips = 0</code>」时被用到，正常数据必有解。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>static long long f(const vector&lt;int&gt;&amp; arr, long long time) {
-    long long ans = 0;
+<pre><code>// 【语法提示】long long 是 64 位整数（约 ±9×10^18），防溢出；vector 是可变长数组；
+//   for 按「初值；条件；更新」重复执行；整数 / 整数是整除，小数部分丢掉
+static long long f(const vector&lt;int&gt;&amp; arr, long long time) {  // 定义函数 f
+    long long ans = 0;  // 定义 ans，初值 = 0
     for (int x : arr) ans += time / x;
-    return ans;
+    return ans;  // 返回 ans
 }
 // 主函数：[0, min(arr) * totalTrips] 上二分，f(m) &gt;= w 就 ans = m、r = m - 1</code></pre>
 <p><strong>边界与易错</strong>：</p>
@@ -163,13 +176,17 @@ for (int num : nums) {
 <p><strong>关键观察</strong>：回合数越少越难，单调。猜答案「用 <code>limit</code> 回合」，问题是：这 <code>limit</code> 回合怎么排技能？经典结论——<strong>每回合的收益独立可加</strong>，第 <code>i</code> 回合用技能 <code>j</code>，它贡献 <code>max(cuts[j], (limit - i - 1) * poisons[j])</code>；而且技能可以被反复使用（没有冷却），所以只需在「按剩余回合数从大到小」的顺序上贪心取最大的那一个。<code>fast1</code> 是三维 DP 做精确解（只在小数据上跑，当标准答案），<code>fast2</code> 就是二分 + 这个贪心。</p>
 <p><strong>状态与不变量</strong>：<code>f(limit)</code> 里把技能按下标走、剩余回合 <code>limit - j</code> 递减，逐个扣血；一旦 <code>hp &lt;= 0</code> 立刻返回 true。因为贪心结论保证「每回合选当前最优」就是最优，所以 <code>f</code> 是精确判定，不是近似。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>static bool f(const vector&lt;int&gt;&amp; cuts, const vector&lt;int&gt;&amp; poisons, long long hp, long long limit) {
+<pre><code>// 【语法提示】long long 是 64 位整数（约 ±9×10^18），防溢出；vector 是可变长数组；
+//   for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支
+// 定义函数 f
+static bool f(const vector&lt;int&gt;&amp; cuts, const vector&lt;int&gt;&amp; poisons, long long hp, long long limit) {
     int n = (int)min(cuts.size(), (size_t)limit);       // 最多用 limit 个技能
-    for (int i = 0, j = 1; i &lt; n; i++, j++) {
+    for (int i = 0, j = 1; i &lt; n; i++, j++) {  // for 循环：i &lt; n 时执行，每轮 i++, j++
+        // hp 减去 max((long long)cuts[i], (long long)(limit - j) * (long long)poisons[i])
         hp -= max((long long)cuts[i], (long long)(limit - j) * (long long)poisons[i]);
-        if (hp &lt;= 0) return true;
+        if (hp &lt;= 0) return true;  // 如果 hp &lt;= 0 成立，返回 true
     }
-    return false;
+    return false;  // 返回 false
 }
 // 主函数：[1, hp + 1] 上二分，f(m) 成立就 ans = m、r = m - 1</code></pre>
 <p><strong>边界与易错</strong>：</p>

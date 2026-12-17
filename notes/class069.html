@@ -41,10 +41,13 @@ a{color:var(--acc)}
 <pre><code>dp[i][z][o] = max(dp[i+1][z][o],
                   (zeros &lt;= z &amp;&amp; ones &lt;= o) ? 1 + dp[i+1][z-zeros][o-ones] : 0);</code></pre>
 <p><strong>关键一步</strong>（把物品维压掉）：表只依赖下一层，<code>dp[i]</code> 可以原地当 <code>dp[i+1]</code> 用，二维表 <code>(z, o)</code> 逐字符串更新。<strong>两层循环都必须倒序</strong>：</p>
-<pre><code>for (const string&amp; s : strs) {
-    zerosAndOnes(s);
-    for (int z = m; z &gt;= zeros; z--)
-        for (int o = n; o &gt;= ones; o--)
+<pre><code>// 【语法提示】string 是字符串类型；for 按「初值；条件；更新」重复执行；++ 加 1，-- 减 1；
+//   min / max 取较小 / 较大的值
+for (const string&amp; s : strs) {  // for 循环：按括号里的规则重复执行
+    zerosAndOnes(s);  // 调用 zerosAndOnes(s)
+    for (int z = m; z &gt;= zeros; z--)  // for 循环：z &gt;= zeros 时执行，每轮 z--
+        for (int o = n; o &gt;= ones; o--)  // for 循环：o &gt;= ones 时执行，每轮 o--
+            // 更新 dp[z][o]：取 dp[z][o] 和 1 + dp[z - zeros][o - ones] 中较大的值
             dp[z][o] = max(dp[z][o], 1 + dp[z - zeros][o - ones]);
 }</code></pre>
 <p>倒序是因为要用 <code>(z-zeros, o-ones)</code> 这个<strong>同一字符串还没被选中过</strong>的旧值。改成正序就成了完全背包——同一个字符串能被反复选，答案偏大。</p>
@@ -60,15 +63,18 @@ a{color:var(--acc)}
 <p><strong>关键设计：把「至少」变成「还差」</strong>。要求是「至少 <code>minProfit</code>」，直接记累计利润会让维度无限大；记「还差多少」以后，一旦 <code>s ≤ 0</code> 就说明已达标，超额利润可以扔掉——递归里写成 <code>f(i+1, r-g[i], s-p[i])</code> 会让 <code>s</code> 变负，记忆化版本用 <code>max(0, s - profit[i])</code> 把它夹回 <code>[0, minProfit]</code>，于是终点的判断从 <code>s &lt;= 0</code> 变成 <code>s == 0</code>。</p>
 <p><strong>递归收尾</strong>：<code>r &lt;= 0</code> 或 <code>i == len</code> 都直接返回 <code>s == 0 ? 1 : 0</code>——注意这里的收尾依赖 <strong><code>group[i] ≥ 1</code></strong>（题意：每名员工只能做一项工作，不存在 0 人的工作），否则 <code>r</code> 递减不到 0。</p>
 <p><strong>三维表 → 二维滚动</strong>：</p>
-<pre><code>vector&lt;vector&lt;int&gt;&gt; dp(n + 1, vector&lt;int&gt;(minProfit + 1, 0));
+<pre><code>// 【语法提示】vector 是可变长数组；for 按「初值；条件；更新」重复执行；
+//   a ? b : c：条件真取 b，假取 c；% 是取余
+vector&lt;vector&lt;int&gt;&gt; dp(n + 1, vector&lt;int&gt;(minProfit + 1, 0));  // 定义 vector 变量 dp
 for (int r = 0; r &lt;= n; r++) dp[r][0] = 1;   // 用 0 项工作就达标：只有空计划 1 种
 
-for (int i = m - 1; i &gt;= 0; i--)
-    for (int r = n; r &gt;= 0; r--)
-        for (int s = minProfit; s &gt;= 0; s--) {
+for (int i = m - 1; i &gt;= 0; i--)  // for 循环：i &gt;= 0 时执行，每轮 i--
+    for (int r = n; r &gt;= 0; r--)  // for 循环：r &gt;= 0 时执行，每轮 r--
+        for (int s = minProfit; s &gt;= 0; s--) {  // for 循环：s &gt;= 0 时执行，每轮 s--
             int p1 = dp[r][s];                                        // 不要工作 i
+            // 定义变量 p2，初值 = 右边表达式的结果
             int p2 = group[i] &lt;= r ? dp[r - group[i]][max(0, s - profit[i])] : 0;
-            dp[r][s] = (p1 + p2) % mod;
+            dp[r][s] = (p1 + p2) % mod;  // 把 (p1 + p2) % mod 的结果赋给 dp[r][s]
         }</code></pre>
 <p><code>r</code>、<code>s</code> 都倒序：<code>dp[r-g][s']</code> 必须是<strong>上一层</strong>（<code>i+1</code>）的值。正序会让同一份工作被重复计入。</p>
 <p><strong>关键一步</strong>：三维压二维靠「<code>i</code> 只依赖 <code>i+1</code>」，于是 <code>r</code> 和 <code>s</code> 两层循环都从大到小；取用 <code>dp[r-group[i]][max(0, s-profit[i])]</code> 时读到的仍是上一层，这一格就是「要这份工作」的那一支。</p>

@@ -40,8 +40,10 @@ a{color:var(--acc)}
 <p><strong>题目</strong>：n 点 m 边无向连通图，每条边带 0/1 属性；从 s 走到 t，每条边最多走一次，问能不能至少经过一条 1 边。<code>1 ≤ n, m ≤ 3×10⁵</code>。</p>
 <p><strong>关键观察</strong>：边双内部没有桥，任意两点之间存在两条边不相交的路径，所以进了块就能「绕去看一眼再出来」，块内那条 1 边是有机会走到的；而块与块之间只剩桥，桥是唯一通道，非走不可。于是把每个边双缩成一个点：块内只要有一条 1 边，这个块就白送一个「有商品」（<code>val</code>）；桥保留自己的属性。缩完是树，s→t 只有一条树上路径，沿路把 <code>val</code> 和桥权或起来就是答案。</p>
 <p><strong>关键一步</strong>：缩点遍历原边，两种归宿——</p>
-<pre><code>if (ebcc1 == ebcc2) { if (c[i] == 1) val[ebcc1] = 1; }
-else { addEdge(ebcc1, ebcc2, c[i]); addEdge(ebcc2, ebcc1, c[i]); }</code></pre>
+<pre><code>// 【语法提示】if / else 根据条件走不同分支
+// 如果 ebcc1 == ebcc2 成立，执行大括号里的语句
+if (ebcc1 == ebcc2) { if (c[i] == 1) val[ebcc1] = 1; }
+else { addEdge(ebcc1, ebcc2, c[i]); addEdge(ebcc2, ebcc1, c[i]); }  // 否则（上面条件不成立时）</code></pre>
 <p>然后从 <code>belong[s]</code> 递归下去，<code>ok</code> 作为参数往下带（<code>ok || val[u] || w</code>），到 <code>belong[t]</code> 直接打印。</p>
 <p><strong>边界与易错</strong>：</p>
 <ol><li>判父边用 <code>(e ^ 1) == preEdge</code>，不能用点父亲：一对重边会让「回边」判断失效。</li><li>建原图时边权先给 0，真正的 0/1 存在 <code>c[i]</code> 里，缩点时再用——这样 tarjan 完全不用关心商品。</li><li><code>s</code> 和 <code>t</code> 同属一个边双时，路径长度为 0、只走块内的边，答案看 <code>val[belong[s]]</code>。</li></ol>
@@ -75,10 +77,12 @@ dist[u] = max(dist[u], dist[v] + 1);</code></pre>
 <p><strong>关键观察</strong>：缩点后是树。敌人加边 <code>(x,y)</code> 等于在树上补一条边，把 x 到 y 的路径变成一个环；你拆的边如果落在环上，新边会把两半重新连起来，白拆。所以敌人能封死你，当且仅当他选的 x、y 让<strong>所有可拆的边</strong>都压在那条路径上。于是给定预算 limit：</p>
 <ul><li>把 <code>weight[e] &lt;= limit</code> 的边叫可拆边，记总数 <code>edgeCnt</code>；</li><li>敌人能一次封死 ⇔ 存在一条路径覆盖全部可拆边 ⇔ 把可拆边当 1、不可拆边当 0 的<strong>带权直径</strong>等于 <code>edgeCnt</code>；</li><li>可行条件就是 <code>diameter &lt; edgeCnt</code>。</li></ul>
 <p><strong>关键一步</strong>：</p>
-<pre><code>int w = weight[e] &lt;= limit ? 1 : 0;
-edgeCnt += w;
+<pre><code>// 【语法提示】a ? b : c：条件真取 b，假取 c；min / max 取较小 / 较大的值
+int w = weight[e] &lt;= limit ? 1 : 0;  // 定义 w，初值 = weight[e] &lt;= limit ? 1 : 0
+edgeCnt += w;  // edgeCnt 加上 w
+// 更新 diameter：取 diameter 和 dist[u] + dist[v] + w 中较大的值
 diameter = max(diameter, dist[u] + dist[v] + w);
-dist[u] = max(dist[u], dist[v] + w);</code></pre>
+dist[u] = max(dist[u], dist[v] + w);  // 更新 dist[u]：取 dist[u] 和 dist[v] + w 中较大的值</code></pre>
 <p>每次 check 重新数 <code>edgeCnt</code>、重新跑一遍树 dp，最后 <code>return diameter &lt; edgeCnt;</code>。</p>
 <p><strong>边界与易错</strong>：</p>
 <ol><li><code>edgeCnt == 0</code> 时 <code>0 &lt; 0</code> 为假，直接返回不可行——这正好覆盖 n = 2 一条边的情况，答案是 <code>-1</code>。</li><li>不可拆边权为 0，但它仍然连着树：<code>dist[u] = max(dist[u], dist[v] + 0)</code> 允许最长路跨过它继续往下，别把它当成断路。</li><li>二分下界取 1，上界取最大边权；二分别写成「找最小可行 limit」的 <code>lo &lt;= hi</code> 版，无解时自然输出 -1。</li></ol>
@@ -94,7 +98,9 @@ dist[u] = max(dist[u], dist[v] + w);</code></pre>
 <p><strong>题目</strong>：n 点 m 边无向连通图，两点间的重边只算一次。若 x、y 在同一个边双里，距离记为 1；否则距离是缩点树上两点简单路径的<strong>点数</strong>。q 次询问，输出距离的二进制形式。<code>1 ≤ n ≤ 10⁴</code>、<code>1 ≤ m ≤ 5×10⁴</code>。</p>
 <p><strong>关键观察</strong>：距离定义直接落在缩点树上：<code>dep[x] + dep[y] - 2*dep[lca] + 1</code>；同一块特判成 1。二进制要自己写（C++ 没有 <code>Integer.toBinaryString</code>）。</p>
 <p><strong>关键一步</strong>：读边后先按 <code>(min, max)</code> 排序去重，再建图——重边不去重，两个端点之间会凭空多出一个环，原本该是桥的边被判成非桥，整棵缩点树都变形。查询：</p>
-<pre><code>if (x == y) print 1;              // 同一块
+<pre><code>// 【语法提示】if / else 根据条件走不同分支
+if (x == y) print 1;              // 同一块
+// 否则（上面条件不成立时）
 else { lca = getLCA(x, y); print toBinary(dep[x] + dep[y] - 2*dep[lca] + 1); }</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ol><li>倍增维数 <code>MAXP = 15</code>：<code>2¹⁴ = 16384 &gt; 10⁴</code>，够用；写成 14 会在链上越界。</li><li>二进制别输出前导零，也别用 <code>bitset</code> 的固定宽度。</li><li>去重时 <code>m</code> 变小，但数组要按<strong>原始 m</strong> 开（<code>MAXM = 50001</code>）。</li><li>距离含端点所以 <code>+1</code>，同一块却记 1 而不是 0。</li></ol>
@@ -113,10 +119,11 @@ else { lca = getLCA(x, y); print toBinary(dep[x] + dep[y] - 2*dep[lca] + 1); }</
 <p><strong>关键观察</strong>：边双内部边不重复、点可重复，块内任意一条边都能被某条 x-y 走法带到，所以 x-y 所有路径的并，在缩点树上就是「x 到 y 的树路径经过的每个边双，整块都算」。问题变成：树上 q 条路径，求被至少一条路径覆盖的点的权值和，每点只算一次。</p>
 <p><strong>为什么不能逐条加</strong>：两次操作覆盖同一段，逐条加会把中间的点算两遍。正确做法是<strong>树上点差分</strong>：每条路径只打 4 个「覆盖次数」标记，全部打完做一次后序遍历把标记收上来，<code>useCnt[i] &gt; 0</code> 的点才计入答案。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>useCnt[x]++;  useCnt[y]++;
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；++ 加 1，-- 减 1
+useCnt[x]++;  useCnt[y]++;
 useCnt[lca]--;  useCnt[fa[lca]]--;
 // 后序：useCnt[u] += useCnt[v]
-if (useCnt[i] &gt; 0) ans += sum[i];</code></pre>
+if (useCnt[i] &gt; 0) ans += sum[i];  // 如果 useCnt[i] &gt; 0 成立，执行 ans += sum[i]</code></pre>
 <p>LCA 用 <strong>dfn 序 RMQ</strong>：先序遍历时 <code>rmq[dfn[u]][0] = fa(u)</code>，则 <code>lca(x,y)</code> 是区间 <code>(dfn[x], dfn[y]]</code> 里 dfn 最小的那个点的父亲——比倍增省一倍空间，正适合 n = 5×10⁵、q = 10⁶。</p>
 <p><strong>边界与易错</strong>：</p>
 <ol><li>tarjan 用完的 <code>dfn</code> 要重置：<code>buildRmq</code> 里 <code>cntd = 0</code> 重新编号。</li><li><code>fa(lca)</code> 可能是 0，<code>useCnt[0]</code> 会变负，但统计只跑 1..ebccCnt，0 号不参与。</li><li><code>ans</code> 沿用原 Java 的 <code>int</code>；点权总和超过 2³¹ 会溢出，这里保持原样（见文末待核实）。</li><li><code>dfs</code> 建 RMQ 和 <code>dfsOnTree</code> 仍是递归，5×10⁵ 的链本地必须 <code>-Wl,--stack,268435456</code>，否则直接 <code>0xC00000FD</code>。</li></ol>
@@ -160,8 +167,9 @@ bridge[u] = 0;                    // 子树内桥的数量</code></pre>
 <table><thead><tr><th>情况</th><th>方案数</th></tr></thead><tbody><tr><td>u 侧有军营，v 侧没有</td><td><code>dp'[u] * power2[bridge[v]] * 2</code>（v 内桥全自由，u-v 守不守都行）</td></tr><tr><td>v 侧有军营，u 侧没有</td><td><code>power2[bridge'[u]] * dp[v]</code>（u 侧桥全自由，u-v 必须守）</td></tr><tr><td>两侧都有</td><td><code>dp'[u] * dp[v]</code>（u-v 必须守）</td></tr></tbody></table>
 <p>三种相加，然后 <code>bridge[u] = bridge'[u] + bridge[v] + 1</code>。</p>
 <p><strong>答案</strong>（按最高点分类）：</p>
-<pre><code>total = bridge[1];
-ans = dp[1];
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行
+total = bridge[1];  // 把 bridge[1] 的结果赋给 total
+ans = dp[1];  // 把 dp[1] 的结果赋给 ans
 for (i = 2..ebccCnt) ans += dp[i] * power2[total - bridge[i] - 1];
 ans *= power2[m - total];      // 边双内部的边全自由</code></pre>
 <p><strong>关键一步</strong>：三条转移里 <code>power2[bridge[u]]</code> 用的是<strong>合并前</strong>的 <code>bridge[u]</code>，所以必须写在 <code>bridge[u] += bridge[v] + 1</code> <strong>之前</strong>。写到后面，u 侧的桥会被多算成 v 的子树，方案数偏大。</p>

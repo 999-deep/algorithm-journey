@@ -53,14 +53,17 @@ ans = (ans + ci) % lcm;</code></pre>
 <p><strong>关键观察</strong>：不再要求互质，改成一条一条合并。维护「前 i 条方程的全部解恰好是 <code>ans = lcm * x + tail</code>」，其中 <code>lcm</code> 是前 i 个模数的最小公倍数、<code>tail</code> 是最小非负特解。加入下一条 <code>ans = m[i] * y + r[i]</code> 时，两式相减得到二元一次不定方程 <code>lcm * x + m[i] * y = r[i] - tail</code>，用扩欧解它，再把 <code>x</code> 的通解代回去，状态又变回同样的形状。</p>
 <p><strong>状态与不变量</strong>：<code>(lcm, tail)</code> 表示 <code>ans ≡ tail (mod lcm)</code>，且 <code>0 &lt;= tail &lt; lcm</code>。初始 <code>(1, 0)</code> 表示「所有整数都满足」；每合并一条方程，<code>lcm</code> 变成 <code>lcm * (b/d)</code>，<code>tail</code> 变成 <code>(tail + lcm * x0) % lcm'</code>。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>b = m[i];
-c = ((r[i] - tail) % b + b) % b;
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；% 是取余；整数 / 整数是整除，小数部分丢掉；
+//   return 结束函数并返回结果
+b = m[i];  // 把 m[i] 的结果赋给 b
+c = ((r[i] - tail) % b + b) % b;  // 把 ((r[i] - tail) % b + b) % b 的结果赋给 c
 exgcd(lcm, b);                       // d = gcd(lcm, b)，x 是 lcm 的系数
 if (c % d != 0) return -1;           // 无整数解
 x0 = multiply(x, c / d, b / d);      // 最小非负特解，模 b/d 而不是 b
-tmp = lcm * (b / d);
+tmp = lcm * (b / d);  // 把 lcm * (b / d) 的结果赋给 tmp
+// 把 (tail + multiply(x0, lcm, tmp)) % tmp 的结果赋给 tail
 tail = (tail + multiply(x0, lcm, tmp)) % tmp;
-lcm = tmp;</code></pre>
+lcm = tmp;  // 把 tmp 的结果赋给 lcm</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ol><li><code>c</code> 必须先归一到 <code>[0, b)</code>。C++ 的 <code>%</code> 向零截断，<code>(r[i] - tail)</code> 为负时直接取模仍是负数。</li><li><code>x0</code> 取 <code>% (b/d)</code>：通解步长是 <code>b/d</code>，用 <code>b</code> 会漏掉一部分解。</li><li><code>tail</code> 更新后必须 <code>% tmp</code>，否则它会涨到 <code>lcm</code> 以上，下一轮的 <code>c</code> 全错。</li><li>无解输出 <code>-1</code>，别输出 <code>0</code>。</li><li><code>lcm * (b/d)</code> 依赖题面「所有模数的最小公倍数 ≤ 10^18」这一约束；换成更大的数据要上 <code>__int128</code>。</li><li>余数 <code>r[i]</code> 可以大于等于 <code>m[i]</code>，公式本身能处理，但 <code>c</code> 的归一化不能省。</li></ol>
 <p><strong>自测</strong>：</p>
@@ -78,9 +81,11 @@ lcm = tmp;</code></pre>
 <span id="problem-code03_guessnumber" aria-hidden="true"></span><h3 id="p3">三、Code03：猜数字（P3868）</h3>
 <p><strong>关键观察</strong>：题面条件 <code>m[i] | (x - r[i])</code> 与 <code>x ≡ r[i] (mod m[i])</code> 完全等价，唯一的新东西是 <code>r[i]</code> 可以为负。负余数在模意义下本来就合法（<code>-1 ≡ m-1</code>），所以读入后先统一搬进 <code>[0, m[i])</code>，剩下的就是模板。题面保证 <code>m[]</code> 两两互质，因此 <code>crt</code> 和 <code>excrt</code> 都能解；文件里两版都保留，<code>main</code> 调 <code>excrt</code>。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>for (int i = 1; i &lt;= n; i++)
-    r[i] = (r[i] % m[i] + m[i]) % m[i];
-printf(&quot;%lld\n&quot;, Code03_GuessNumber::excrt(n));</code></pre>
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；% 是取余；++ 加 1，-- 减 1
+for (int i = 1; i &lt;= n; i++)  // for 循环：i &lt;= n 时执行，每轮 i++
+    r[i] = (r[i] % m[i] + m[i]) % m[i];  // 把 (r[i] % m[i] + m[i]) % m[i] 的结果赋给 r[i]
+// 调用 printf("%lld\n", Code03_GuessNumber::excrt(n))
+printf("%lld\n", Code03_GuessNumber::excrt(n));</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ol><li>输入顺序是<strong>先一整行 <code>r[]</code>，再一整行 <code>m[]</code></strong>，不是每行一对；读错直接全错。</li><li>负余数只归一化一次。在 <code>excrt</code> 内部再补加一次 <code>m</code> 会破坏 <code>c ∈ [0, b)</code> 的前提。</li><li><code>m[i] = 1</code> 合法：<code>b/d = 1</code>，<code>multiply(..., 1)</code> 返回 0，方程恒成立，模板不用特判。</li><li>所有 <code>r[i]</code> 归一化后全 0 时，<code>excrt</code> 返回 0；题目要最小正数解，这种数据是否出现<strong>待核实</strong>。</li><li>结果类型是 <code>long long</code>，<code>m[]</code> 乘积可到 <code>10^18</code>，别用 <code>int</code>。</li></ol>
 <p><strong>自测</strong>：</p>
@@ -100,18 +105,23 @@ printf(&quot;%lld\n&quot;, Code03_GuessNumber::excrt(n));</code></pre>
 <p>对 <code>recovery[i]</code> 取模，<code>k</code> 项消失，得到 <code>attack[i] * ans ≡ hp[i] (mod recovery[i])</code>——系数不是 1 的同余方程组，合并方式和 EXCRT 一样，只是把 <code>lcm</code> 换成 <code>attack[i] * lcm</code>。</p>
 <p><strong>状态与不变量</strong>：外层是有序表里「还剩哪些剑、各几把」；内层仍是 <code>(lcm, tail)</code>，表示已合并方程的全部解为 <code>ans ≡ tail (mod lcm)</code>。最后还多一个约束 <code>ans &gt;= mx</code>，它不来自同余，而来自「恢复次数 <code>k</code> 必须非负」。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>a = multiply(attack[i], lcm, recovery[i]);       // 系数 attack[i]*lcm，先取模防溢出
-b = recovery[i];
+<pre><code>// 【语法提示】long long 是 64 位整数（约 ±9×10^18），防溢出；if / else 根据条件走不同分支；
+//   % 是取余；整数 / 整数是整除，小数部分丢掉
+a = multiply(attack[i], lcm, recovery[i]);       // 系数 attack[i]*lcm，先取模防溢出
+b = recovery[i];  // 把 recovery[i] 的结果赋给 b
+// 计算右边表达式的结果，赋给 c
 c = (long long)(((( __int128)hp[i] - (__int128)attack[i] * tail) % b + b) % b);
-exgcd(a, b);
-if (c % d != 0) return -1;
-x0 = multiply(x, c / d, b / d);
-tmp = lcm * (b / d);
+exgcd(a, b);  // 调用 exgcd(a, b)
+if (c % d != 0) return -1;  // 如果 c % d != 0 成立，返回 -1
+x0 = multiply(x, c / d, b / d);  // 把 multiply(x, c / d, b / d) 的结果赋给 x0
+tmp = lcm * (b / d);  // 把 lcm * (b / d) 的结果赋给 tmp
+// 把 (tail + multiply(x0, lcm, tmp)) % tmp 的结果赋给 tail
 tail = (tail + multiply(x0, lcm, tmp)) % tmp;
-lcm = tmp;</code></pre>
+lcm = tmp;  // 把 tmp 的结果赋给 lcm</code></pre>
 <p>解完之后把解抬到 <code>&gt;= mx</code>：</p>
-<pre><code>if (tail &gt;= mx) ans = tail;
-else ans = (mx - tail + lcm - 1) / lcm * lcm + tail;</code></pre>
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；整数 / 整数是整除，小数部分丢掉
+if (tail &gt;= mx) ans = tail;  // 如果 tail &gt;= mx 成立，执行 ans = tail
+else ans = (mx - tail + lcm - 1) / lcm * lcm + tail;  // 否则走这个分支</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ol><li>选剑必须用<strong>原始血量</strong>，<code>hp[i] %= recovery[i]</code> 要放在选完剑之后；顺序反了会选错剑。</li><li><code>reward[i]</code> 的剑要等这一只龙选完再入表，否则会提前用到还没到手的剑。</li><li>剑用掉后计数减到 0 必须删键，否则下一次 <code>floorKey</code> 会取到一把已经不在的剑。C++ 的对应写法是 <code>upper_bound(hp[i])</code> 回退一步；回退不了（<code>it == begin()</code>）才取 <code>begin()</code>。</li><li><code>attack[i] * tail</code> 在 <code>long long</code> 上可能溢出。原 Java 直接乘，C++ 版改用 <code>__int128</code> 取余，数学结果不变。</li><li>原 Java 的局部变量叫 <code>max</code>，C++ 里会遮蔽 <code>std::max</code>，移植时改名 <code>mx</code>，语义不变。</li><li><code>recovery[i] = 1</code> 时 <code>multiply(..., 1)</code> 返回 0、<code>exgcd(0, 1)</code> 得 <code>d = 1</code>，模板仍然正确，不用特判。</li><li>多组数据之间 <code>sorted</code> 要清空（<code>allocate</code> 开头做了 <code>sorted.clear()</code>）。</li><li><code>mx</code> 是「把所有龙打到 ≤ 0 所需打击次数的最大值」；漏掉 <code>ans &gt;= mx</code> 会把恢复次数算成负数，答案偏小。</li></ol>
 <p><strong>自测</strong>：</p>

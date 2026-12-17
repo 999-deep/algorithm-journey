@@ -39,10 +39,11 @@ a{color:var(--acc)}
 <p><strong>为什么按这几版演进</strong>：PPT 把适用范围说得很直白——「需要支持的范围很大，但实际操作数量并不大，此时用开点线段树试试，俗称<strong>莽一把</strong>，使用空间约等于：<strong>操作数量 × 树高 × 2</strong>」。它的劣势也在 PPT 里：「常数时间不好，相比其他方法还是比较浪费空间」「大多数情况下都可以被其他方式替代，比如离散化、有序表结构（平衡树）、堆结构等等」；真正不可替代的用法是<strong>线段树的合并与分裂</strong>（和树链剖分绑在一起，属于【挺难】）。所以本集只拿它打两枪：一道值域 1e9 的区间加，一道值域 1e9 的区间置 1 计数。</p>
 <p><strong>状态与不变量</strong>：<code>cnt</code> 是已分配的节点个数（编号 1..cnt），<code>left[i] == 0</code> 表示左孩子还没被申请过。不变量：<strong>没申请过的孩子，对应的那一段在原题里一定是「初始值」</strong>（题 1 是 0，题 2 是「没有 1」）。</p>
 <p><strong>关键一步</strong>：申请必须放在「不得不走这一边」的分支里，而不是进函数就申请：</p>
-<pre><code>down(i, ln, rn);                  // 先把懒标记发下去
-if (jobl &lt;= mid) {
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；++ 加 1，-- 减 1
+down(i, ln, rn);                  // 先把懒标记发下去
+if (jobl &lt;= mid) {  // 如果 jobl &lt;= mid 成立，进入这个分支
     if (left_[i] == 0) left_[i] = ++cnt;   // 只在这时才开
-    add(jobl, jobr, jobv, l, mid, left_[i]);
+    add(jobl, jobr, jobv, l, mid, left_[i]);  // 调用 add(jobl, jobr, jobv, l, mid, left_[i])
 }</code></pre>
 <p>查询同理，<code>if (left_[i] != 0)</code> 才递归——否则会顺着 0 号节点把整棵树写坏。</p>
 <p><strong>边界与易错</strong>：①空间开多少：<code>LIMIT = 80001</code>（题 1，<code>m ≤ 1e3</code>、树高约 30、每次操作至多新开两个节点，余量很足），<code>LIMIT = 700001</code>（题 2，值域 1e9、操作 1e5 次）；②<strong>多轮调用要复位</strong>：题 2 在 LeetCode 上是「每个测试用例 new 一个对象」，C++ 版没有构造器帮你清，题 1 因此提供了 <code>clear()</code>，对拍时每次都要 <code>clear()</code> + <code>cnt = 1</code>；③<code>sum</code> 必须 <code>long long</code>（题 1 的 v 和次数都能把 int 打爆）；④PPT 提醒：「测试通过的标准稍严，开点线段树很容易被卡，不过只有比赛才可能会卡，笔试一般不会卡」。</p>
@@ -53,14 +54,16 @@ if (jobl &lt;= mid) {
 <p><strong>关键观察</strong>：值域 <code>1 ≤ n ≤ 10^9</code>、操作 <code>1 ≤ m ≤ 10^3</code>，两种操作：区间加 <code>v</code>、查区间和。标准开点线段树 + 普通懒标记（<code>addv</code>），每个节点存 <code>sum</code>（区间和，<code>long long</code>）与 <code>addv</code>（待下发的加量）。</p>
 <p><strong>状态与不变量</strong>：<code>left_[]</code>/<code>right_[]</code> 是孩子编号，<code>0</code> 表示未申请；<code>sum[i]</code> 只统计已申请部分，未申请的段隐含全 0。<code>down</code> 只在 <code>addv[i] != 0</code> 时动作，并且<strong>先申请孩子再下发</strong>。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>static void lazy(int i, long long v, int n) { sum[i] += v * n; addv[i] += v; }
-static void down(int i, int ln, int rn) {
-    if (addv[i] != 0) {
-        if (left_[i] == 0) left_[i] = ++cnt;
-        if (right_[i] == 0) right_[i] = ++cnt;
-        lazy(left_[i], addv[i], ln);
-        lazy(right_[i], addv[i], rn);
-        addv[i] = 0;
+<pre><code>// 【语法提示】long long 是 64 位整数（约 ±9×10^18），防溢出；if / else 根据条件走不同分支；
+//   ++ 加 1，-- 减 1
+static void lazy(int i, long long v, int n) { sum[i] += v * n; addv[i] += v; }
+static void down(int i, int ln, int rn) {  // 定义函数 down
+    if (addv[i] != 0) {  // 如果 addv[i] != 0 成立，进入这个分支
+        if (left_[i] == 0) left_[i] = ++cnt;  // 如果 left_[i] == 0 成立，执行 left_[i] = ++cnt
+        if (right_[i] == 0) right_[i] = ++cnt;  // 如果 right_[i] == 0 成立，执行 right_[i] = ++cnt
+        lazy(left_[i], addv[i], ln);  // 调用 lazy(left_[i], addv[i], ln)
+        lazy(right_[i], addv[i], rn);  // 调用 lazy(right_[i], addv[i], rn)
+        addv[i] = 0;  // 把 0 的结果赋给 addv[i]
     }
 }</code></pre>
 <p>注意 <code>down</code> 里是<strong>无条件申请两个孩子</strong>（因为懒标记要同时发下去），这跟查询路径上的「用到才申请」是两种场合，不要混。</p>
@@ -79,15 +82,18 @@ static void down(int i, int ln, int rn) {
 <p><strong>关键观察</strong>：值域 <code>1 ~ 10^9</code>，<code>add(l, r)</code> 把区间置 1，<code>count()</code> 返回全局 1 的个数，总共 10^5 次调用。PPT 特意点出「<strong>本题特殊之处在于，无需建立懒更新机制</strong>」。两个原因：① 只有「置 1」没有「置 0」，一个位置一旦变成 1 就永远是 1；② 查询永远查整个范围，只需要根节点的 <code>sum</code>。</p>
 <p><strong>状态与不变量</strong>：<code>sum[i]</code> 表示这段里 1 的个数。不变量：<strong><code>sum[i] == r - l + 1</code> 等价于「这段已经全 1，以后不会再变」</strong>，于是它可以同时当剪枝条件和懒标记——不用另开 <code>lazy</code> 数组。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>static void setOne(int jobl, int jobr, int l, int r, int i) {
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；++ 加 1，-- 减 1；return 结束函数并返回结果
+static void setOne(int jobl, int jobr, int l, int r, int i) {  // 定义函数 setOne
     if (sum[i] == r - l + 1) return;              // 已经全 1，直接走
-    if (jobl &lt;= l &amp;&amp; r &lt;= jobr) {
-        sum[i] = r - l + 1;
-    } else {
-        int mid = (l + r) &gt;&gt; 1;
-        if (left_[i] == 0) left_[i] = ++cnt;
-        if (right_[i] == 0) right_[i] = ++cnt;
+    if (jobl &lt;= l &amp;&amp; r &lt;= jobr) {  // 如果 jobl &lt;= l &amp;&amp; r &lt;= jobr 成立，进入这个分支
+        sum[i] = r - l + 1;  // 把 r - l + 1 的结果赋给 sum[i]
+    } else {  // 否则（上面条件不成立时）
+        int mid = (l + r) &gt;&gt; 1;  // 定义 mid，初值 = (l + r) &gt;&gt; 1
+        if (left_[i] == 0) left_[i] = ++cnt;  // 如果 left_[i] == 0 成立，执行 left_[i] = ++cnt
+        if (right_[i] == 0) right_[i] = ++cnt;  // 如果 right_[i] == 0 成立，执行 right_[i] = ++cnt
+        // 如果 jobl &lt;= mid 成立，执行 setOne(jobl, jobr, l, mid, left_[i])
         if (jobl &lt;= mid) setOne(jobl, jobr, l, mid, left_[i]);
+        // 如果 jobr &gt; mid 成立，执行 setOne(jobl, jobr, mid + 1, r, right_[i])
         if (jobr &gt; mid) setOne(jobl, jobr, mid + 1, r, right_[i]);
         sum[i] = sum[left_[i]] + sum[right_[i]];   // 这就是 up
     }
@@ -110,13 +116,16 @@ static void down(int i, int ln, int rn) {
 <p><strong>为什么按这几版演进</strong>：两版是同一份逻辑的两种宿主。1 号是<strong>对数器版</strong>：<code>n ≤ 2000</code>、值域 ±5000、自带 1e6 次随机对拍的 <code>main</code>，<code>LOWEST = -100001</code>，方便验证；2 号是 <strong>HDU 5306 提交版</strong>：<code>n, m ≤ 10^6</code>，值域非负所以 <code>LOWEST = -1</code>，而且<strong>不在 <code>main</code> 里存原始数组</strong>——<code>build</code> 时直接从输入流读出叶子，源码注释的理由是「本题空间非常极限，先生成原始数组再 build 会超限」。</p>
 <p><strong>状态与不变量</strong>：<code>maxv[i]</code> 段内最大值、<code>cnt[i]</code> 最大值个数、<code>sem[i]</code> <strong>严格</strong>次大值（段内全相等时是哨兵 <code>LOWEST</code>）、<code>sum[i]</code> 区间和（<code>long long</code>）。不变量：<code>sem[i] &lt; maxv[i]</code>，且 <code>x &lt;= sem</code> 时一定不能用懒更新压。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>static void lazy(int i, int v) {                 // 只对「最大值那一批」生效
+<pre><code>// 【语法提示】long long 是 64 位整数（约 ±9×10^18），防溢出；if / else 根据条件走不同分支；
+//   return 结束函数并返回结果
+static void lazy(int i, int v) {                 // 只对「最大值那一批」生效
+    // 如果 v &lt; maxv[i] 成立，执行大括号里的语句
     if (v &lt; maxv[i]) { sum[i] -= (long long)(maxv[i] - v) * cnt[i]; maxv[i] = v; }
 }
-static void setMin(int jobl, int jobr, int jobv, int l, int r, int i) {
+static void setMin(int jobl, int jobr, int jobv, int l, int r, int i) {  // 定义函数 setMin
     if (jobv &gt;= maxv[i]) return;                              // 压不动
     if (jobl &lt;= l &amp;&amp; r &lt;= jobr &amp;&amp; sem[i] &lt; jobv) lazy(i, jobv); // 三件套放行
-    else { down(i); ...递归...; up(i); }
+    else { down(i); ...递归...; up(i); }  // 否则（上面条件不成立时）
 }
 static void down(int i) { lazy(i &lt;&lt; 1, maxv[i]); lazy(i &lt;&lt; 1 | 1, maxv[i]); }</code></pre>
 <p><code>up</code> 里 <code>sem</code> 的三种情况（左大 / 右大 / 相等）都要写对：相等时 <code>sem = max(sem[左], sem[右])</code>，<code>cnt</code> 相加。</p>
@@ -140,13 +149,17 @@ static void down(int i) { lazy(i &lt;&lt; 1, maxv[i]); lazy(i &lt;&lt; 1 | 1, ma
 <p><strong>关键观察</strong>：在上一题基础上加「区间加」。<code>add</code> 会让整段一起抬高，<code>chmin</code> 只削弱最大值那一批——两种修改的「作用对象」不同，所以懒标记必须拆成两个：<code>maxAdd</code>（最大值那一批要加的量）与 <code>otherAdd</code>（其他值要加的量）。为什么两个就够？因为段内的值只分「等于最大值」和「小于最大值」两类，任何一次操作都只可能对这两类分别产生一个统一增量。PPT 原话：「<strong>每个数字都增加的范围修改操作发生后，setMin 暴力执行的势能增加多少？增加幅度不超过 (log n) 平方规模，这个量很小</strong>」「<code>setMin</code> 的懒更新只会削弱最大值，需要实现 <code>setMinLazy</code> 函数；<code>add</code> 的懒更新会增加所有数字的值，需要实现 <code>addLazy</code> 函数」，并给了个代码层小优化：「可以只实现一个 <code>lazy</code> 函数，设计<strong>最大值增加幅度、其他值增加幅度</strong>两个入参即可」——C++ 版就是后者。</p>
 <p><strong>状态与不变量</strong>：<code>maxv</code>、<code>cnt</code>、<code>sem</code>、<code>sum</code> 同上一题；再加 <code>maxAdd</code>、<code>otherAdd</code>。不变量：<code>maxAdd[i]</code> 只作用于「当前最大值那一批」，<code>otherAdd[i]</code> 作用于其余；<code>sem</code> 收到 <code>otherAdd</code> 时要跟着加，而收到 <code>maxAdd</code> 时<strong>不加</strong>（次大值不属于最大值那一批）。</p>
 <p><strong>关键一步</strong>：<code>down</code> 里判断「孩子的最大值是不是父亲懒更新之前的那一批」，<strong>必须比较两个孩子的 <code>maxv</code>，不能读父亲的 <code>maxv</code></strong>：</p>
-<pre><code>static void down(int i, int ln, int rn) {
+<pre><code>// 【语法提示】long long 是 64 位整数（约 ±9×10^18），防溢出；if / else 根据条件走不同分支；
+//   min / max 取较小 / 较大的值
+static void down(int i, int ln, int rn) {  // 定义函数 down
     long long tmp = max(maxv[i &lt;&lt; 1], maxv[i &lt;&lt; 1 | 1]);   // 不能写 maxv[i]
+    // 如果 maxv[i &lt;&lt; 1] == tmp 成立，执行 lazy(i &lt;&lt; 1, ln, maxAdd[i], otherAdd[i])
     if (maxv[i &lt;&lt; 1] == tmp) lazy(i &lt;&lt; 1, ln, maxAdd[i], otherAdd[i]);
-    else                     lazy(i &lt;&lt; 1, ln, otherAdd[i], otherAdd[i]);
+    else                     lazy(i &lt;&lt; 1, ln, otherAdd[i], otherAdd[i]);  // 否则走这个分支
+    // 如果 maxv[i &lt;&lt; 1 | 1] == tmp 成立，执行 lazy(i &lt;&lt; 1 | 1, rn, maxAdd[i], otherAdd[i])
     if (maxv[i &lt;&lt; 1 | 1] == tmp) lazy(i &lt;&lt; 1 | 1, rn, maxAdd[i], otherAdd[i]);
-    else                         lazy(i &lt;&lt; 1 | 1, rn, otherAdd[i], otherAdd[i]);
-    maxAdd[i] = otherAdd[i] = 0;
+    else                         lazy(i &lt;&lt; 1 | 1, rn, otherAdd[i], otherAdd[i]);  // 否则走这个分支
+    maxAdd[i] = otherAdd[i] = 0;  // 把 otherAdd[i] = 0 的结果赋给 maxAdd[i]
 }</code></pre>
 <p>原因（源码注释原话）：「<strong>不能写 <code>max[i]</code>，因为父亲 <code>max</code> 可能已被懒更新改过，要的是懒更新之前的最大值</strong>」。同一个道理也解释了 <code>add</code> 命中整段时为什么是 <code>lazy(i, len, v, v)</code>，而 <code>setMin</code> 命中整段时是 <code>lazy(i, len, jobv - maxv[i], 0)</code>。</p>
 <p><strong>边界与易错</strong>：①<code>lazy</code> 里 <code>sem[i] += sem[i] == LOWEST ? 0 : otherAddv</code>——哨兵不能参与加法，否则 <code>LLONG_MIN</code> 会溢出；②<code>sum[i] += maxAddv * cnt[i] + otherAddv * (n - cnt[i])</code>，<code>n</code> 要用 <code>long long</code> 乘；③<code>setMin</code> 的剪枝是 <code>jobv &gt;= maxv[i]</code> 直接返回，<code>jobv &lt;= sem[i]</code> 时只能递归，别再套一层懒更新；④本题（课上题目 4）<strong>没有官方题号</strong>，PPT 只给了操作定义，验证只能靠 <code>tests.cpp</code> 的对拍。</p>
@@ -158,15 +171,21 @@ static void down(int i) { lazy(i &lt;&lt; 1, maxv[i]); lazy(i &lt;&lt; 1 | 1, ma
 <p><strong>为什么按这几版演进</strong>：1 号是 Java 直译版，自带 <code>FastReader</code>（byte 缓冲、<code>nextInt</code> 支持负数），适合大输入；2 号是原 <code>.java</code> 文件里<strong>被整段注释掉的作者手写 C++ 版</strong>，启用后按本仓库惯例套了同名 struct，用 <code>cin/cout</code> 读入。两版逻辑完全一致，<code>tests.cpp</code> 里逐操作交叉比对（<code>[ok] Code05 cross</code>）。留着 2 号的价值是：能看到作者自己写 C++ 时的命名与风格，且它证明「两套独立实现给出同一答案」。</p>
 <p><strong>状态与不变量</strong>：<code>sum</code>、<code>maxv</code>、<code>cnt</code>、<code>sem</code>、<code>maxHistory</code> + 四个标记 <code>maxAdd</code>、<code>otherAdd</code>、<code>maxAddTop</code>、<code>otherAddTop</code>。不变量：<code>maxHistory[i] &gt;= maxv[i]</code>，且历史量只在懒更新里「被推高」，从不回退。</p>
 <p><strong>关键一步</strong>：<strong>先更新历史量，再更新当前量</strong>，顺序反了就漏掉「这一发增量本身」：</p>
-<pre><code>static void lazy(int i, int n, long long maxAddv, long long otherAddv, long long maxUpv, long long otherUpv) {
+<pre><code>// 【语法提示】long long 是 64 位整数（约 ±9×10^18），防溢出；a ? b : c：条件真取 b，假取 c；
+//   min / max 取较小 / 较大的值
+// 定义函数 lazy
+static void lazy(int i, int n, long long maxAddv, long long otherAddv, long long maxUpv, long long otherUpv) {
     maxHistory[i] = max(maxHistory[i], maxv[i] + maxUpv);          // 用旧的 maxv
+    // 更新 maxAddTop[i]：取 maxAddTop[i] 和 maxAdd[i] + maxUpv 中较大的值
     maxAddTop[i]  = max(maxAddTop[i],  maxAdd[i] + maxUpv);
+    // 更新 otherAddTop[i]：取 otherAddTop[i] 和 otherAdd[i] + otherUpv 中较大的值
     otherAddTop[i]= max(otherAddTop[i], otherAdd[i] + otherUpv);
+    // sum[i] 加上 maxAddv * cnt[i] + otherAddv * (n - cnt[i])
     sum[i] += maxAddv * cnt[i] + otherAddv * (n - cnt[i]);
-    maxv[i] += maxAddv;
-    sem[i] += sem[i] == LOWEST ? 0 : otherAddv;
-    maxAdd[i] += maxAddv;
-    otherAdd[i] += otherAddv;
+    maxv[i] += maxAddv;  // maxv[i] 加上 maxAddv
+    sem[i] += sem[i] == LOWEST ? 0 : otherAddv;  // sem[i] 加上 sem[i] == LOWEST ? 0 : otherAddv
+    maxAdd[i] += maxAddv;  // maxAdd[i] 加上 maxAddv
+    otherAdd[i] += otherAddv;  // otherAdd[i] 加上 otherAddv
 }</code></pre>
 <p><code>down</code> 的结构和 Code04 完全一样（比较两个孩子 <code>maxv</code> 得到 <code>tmp</code>，再决定给孩子传「(maxAdd, otherAdd)」还是「(otherAdd, otherAdd)」，同时把 top 量按同一套规则传下去），最后四个标记清零。</p>
 <p><strong>边界与易错</strong>：①<code>1 ≤ n, m ≤ 5 × 10^5</code>，数组要开到 <code>500001</code>，<code>MAXN &lt;&lt; 2</code> 就是 200 万量级，别再多乘；②<code>maxHistory</code> 的初值 = 该位置原值（<code>build</code> 里叶子三个量都给 <code>arr[l]</code>）；③查询（求和/最大值/历史最大值）<strong>都要先 <code>down</code></strong>，否则读到的可能是没下发的旧值；④<code>sum</code> 用 <code>long long</code>（5e5 个数、每次加 1e9 级，能到 5e14）；⑤<code>LOWEST = LLONG_MIN</code> 只用于比较，不要拿去加减。</p>
@@ -193,14 +212,18 @@ static void down(int i) { lazy(i &lt;&lt; 1, maxv[i]); lazy(i &lt;&lt; 1 | 1, ma
 <p><strong>为什么按这几版演进</strong>：1 号是 Java 直译（<code>max</code>/<code>min</code> 撞名 → <code>maxv</code>/<code>minv</code>，<code>INF = 1000000001</code>），2 号是注释掉的作者手写 C++ 版启用（<code>cin/cout</code>、<code>using ll = long long</code>）。同样由 <code>tests.cpp</code> 的 <code>[ok] Code06 cross</code> 交叉比对。</p>
 <p><strong>状态与不变量</strong>：<code>sum</code>（<code>long long</code>）、<code>maxv/cntMax/sem</code>、<code>minv/cntMin/sim</code>、<code>addTag</code>。不变量：<code>sem &lt; maxv</code>、<code>sim &gt; minv</code>；<code>minv &lt;= maxv</code>，只有当 <code>minv == maxv</code>（段内全相等）时两侧才共用同一批元素。</p>
 <p><strong>关键一步</strong>：<code>chmin</code> 的懒更新<strong>同时要维护最小侧的哨兵</strong>，<code>chmax</code> 对称：</p>
-<pre><code>static void lazySetMin(int i, int v) {          // 前提：sem &lt; v &lt; maxv
-    sum[i] += 1LL * (v - maxv[i]) * cntMax[i];
+<pre><code>// 【语法提示】if / else 根据条件走不同分支
+static void lazySetMin(int i, int v) {          // 前提：sem &lt; v &lt; maxv
+    sum[i] += 1LL * (v - maxv[i]) * cntMax[i];  // sum[i] 加上 1LL * (v - maxv[i]) * cntMax[i]
     if (minv[i] == maxv[i]) minv[i] = v;        // 全相等：最小侧跟着变
     else if (sim[i] == maxv[i]) sim[i] = v;     // 次小值正卡在最大值上
-    maxv[i] = v;
+    maxv[i] = v;  // 把 v 的结果赋给 maxv[i]
 }</code></pre>
 <p><code>down</code> 的顺序是：先 <code>addTag</code> 下发（两侧都 <code>lazyAdd</code>），再<strong>往两个方向各收紧一次</strong>：</p>
-<pre><code>if (maxv[i &lt;&lt; 1] &gt; maxv[i]) lazySetMin(i &lt;&lt; 1, maxv[i]);
+<pre><code>// 【语法提示】if / else 根据条件走不同分支
+// 如果 maxv[i &lt;&lt; 1] &gt; maxv[i] 成立，执行 lazySetMin(i &lt;&lt; 1, maxv[i])
+if (maxv[i &lt;&lt; 1] &gt; maxv[i]) lazySetMin(i &lt;&lt; 1, maxv[i]);
+// 如果 minv[i &lt;&lt; 1] &lt; minv[i] 成立，执行 lazySetMax(i &lt;&lt; 1, minv[i])
 if (minv[i &lt;&lt; 1] &lt; minv[i]) lazySetMax(i &lt;&lt; 1, minv[i]);
 // 右孩子同样两条</code></pre>
 <p><strong>边界与易错</strong>：①<code>sum</code> 到 5e5 × 1e9 = 5e14，必须 <code>long long</code>；②<code>INF</code> 取 1e9 + 1：要比任何可能的值大，但又不能大到「加上若干次 ±1e6 的 add 后溢出 int」；③<code>sem</code>/<code>sim</code> 的哨兵 <code>-INF</code>/<code>+INF</code> 参与加法要跳过（<code>sem == -INF ? 0 : v</code>）；④<code>lazySetMin</code> 的第二、三行容易漏——漏了之后 <code>chmin</code> 再 <code>chmax</code> 会算错；⑤<code>down</code> 里两个方向的收紧都要做，只做一侧时「先 chmax 再 chmin」的数据会错。</p>

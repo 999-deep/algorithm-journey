@@ -49,13 +49,17 @@ a{color:var(--acc)}
 <span id="problem-code02_nthmagicalnumber" aria-hidden="true"></span><h3 id="p2">二、Code02：第 N 个神奇数字（LeetCode 878）</h3>
 <p><strong>关键观察</strong>：直接求「第 n 个」很难，但数「<code>1..m</code> 里有多少个」很容易，而且这个计数关于 <code>m</code> 单调不减——于是答案就是<strong>第一个使 <code>count(m) &gt;= n</code> 的 <code>m</code></strong>，二分即可。</p>
 <p><strong>关键一步</strong>（容斥 + 二分）：</p>
-<pre><code>long long lcm = Code02_NthMagicalNumber::lcm(a, b);   // 局部变量与成员函数同名，C++ 必须写全限定名
+<pre><code>// 【语法提示】long long 是 64 位整数（约 ±9×10^18），防溢出；for 按「初值；条件；更新」重复执行；
+//   if / else 根据条件走不同分支；% 是取余
+long long lcm = Code02_NthMagicalNumber::lcm(a, b);   // 局部变量与成员函数同名，C++ 必须写全限定名
+// for 循环：按括号里的规则重复执行
 for (long long l = 0, r = (long long) n * min(a, b), m = 0; l &lt;= r;) {
-    m = (l + r) / 2;
+    m = (l + r) / 2;  // 把 (l + r) / 2 的结果赋给 m
+    // 如果 m / a + m / b - m / lcm &gt;= n 成立，执行大括号里的语句
     if (m / a + m / b - m / lcm &gt;= n) { ans = m; r = m - 1; }
-    else                              { l = m + 1; }
+    else                              { l = m + 1; }  // 否则走这个分支
 }
-return (int) (ans % 1000000007);</code></pre>
+return (int) (ans % 1000000007);  // 返回 (int) (ans % 1000000007)</code></pre>
 <p>三个点必须一起看：</p>
 <ul><li><strong><code>m / lcm</code> 是容斥的交集</strong>：同时是 <code>a</code>、<code>b</code> 倍数 ⇔ 是 <code>lcm</code> 的倍数。漏掉它，<code>count</code> 偏大、答案偏小。</li><li><strong>上界 <code>n * min(a,b)</code></strong>：较小的那个数的前 <code>n</code> 个倍数全是神奇数，所以第 <code>n</code> 个不可能超过它。这个上界不加强转就是 <code>int * int</code> 溢出，<code>r</code> 变负数。</li><li><strong><code>ans = m; r = m - 1</code> 是「找第一个满足」的模板</strong>：满足就往左逼，不满足往右。平台段（连续几个 <code>m</code> 的 <code>count</code> 相同）在这里没有歧义，因为要找的是平台左端。</li></ul>
 <p><strong>状态与不变量</strong>：<code>[l, r]</code> 是「答案可能落在」的闭区间，不变的是答案始终在区间内；<code>ans</code> 是已确认满足条件的候选里最小的那个。</p>
@@ -70,7 +74,8 @@ return (int) (ans % 1000000007);</code></pre>
 <table><thead><tr><th>版本</th><th>做法</th><th>作用</th></tr></thead><tbody><tr><td><code>f1</code></td><td>大整数精确算出整个表达式，最后 <code>mod</code> 一次</td><td>标准答案（数学定义）</td></tr><tr><td><code>f2</code></td><td>每一步 <code>+ - *</code> 之后立刻取模</td><td>实际提交写法</td></tr></tbody></table>
 <p>原注释写明<strong>不包括除法</strong>：<code>(a/b) mod m ≠ (a mod m)/(b mod m)</code>，除法要逆元，后续课讲。</p>
 <p><strong>关键一步</strong>（三条补丁，缺一条就 WA）：</p>
-<pre><code>int o6 = (o3 - o4 + mod) % mod;                  // 减法：先 +mod 抬回非负
+<pre><code>// 【语法提示】long long 是 64 位整数（约 ±9×10^18），防溢出；% 是取余
+int o6 = (o3 - o4 + mod) % mod;                  // 减法：先 +mod 抬回非负
 int o7 = (int) (((long long) o1 * o3) % mod);    // 乘法：先转 64 位再乘
 int o9 = (int) (((long long) o5 * o6) % mod);    // 复合因子同样要转</code></pre>
 <ul><li><strong>减法为什么 <code>+mod</code></strong>：<code>a%m - b%m</code> 落在 <code>(-m, m)</code>，C++ 的 <code>%</code> 对负数返回负数，而题目要非负结果。加一个 <code>mod</code> 后落在 <code>[0, 2m)</code>，再取模就干净。</li><li><strong>乘法为什么转 64 位</strong>：两个 <code>&lt; 1e9+7</code> 的数乘积约 <code>1e18</code>，<code>int</code> 上限才 <code>2.1e9</code>。<code>-Wall</code> 不会报这种溢出，只能靠对拍抓。</li></ul>

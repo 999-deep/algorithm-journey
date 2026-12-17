@@ -14,71 +14,81 @@
 <nav class="toc"><b>本篇目录</b><ol><li><a href="#s1">一、先知道图怎么存</a></li><li><a href="#s2">二、DFS 与 BFS：同一张图的两种走法</a></li><li><a href="#s3">三、手推 BFS 层次</a></li><li><a href="#s4">四、网格图与方向数组</a></li><li><a href="#s5">五、基环树：每个点恰好一条出边</a></li></ol></nav>
 <section id="s1"><h2>一、先知道图怎么存</h2>
 <p>图的三种存法：</p><p>邻接矩阵：`g[u][v]` 表示 u 到 v 有没有边/边权，查询 O(1)，适合 n≤500 的稠密图或 Floyd。</p><p>邻接表：`vector&lt;int&gt; g[N]`，每条边只存一次，遍历所有邻居很快，适合 n,m 到 2×10^5 的稀疏图。</p><p>边集数组：`struct Edge{int u,v,w;}` 存所有边，适合 Kruskal 这类按边处理的算法。</p><p>无向图一条边要存两次：g[u].push_back(v); g[v].push_back(u); 有重边/自环时按题意处理。</p>
-<pre><code>const int N = 100005;
-vector&lt;int&gt; g[N];
-int n, m;
-cin &gt;&gt; n &gt;&gt; m;
-for (int i = 0; i &lt; m; i++) {
-    int u, v; cin &gt;&gt; u &gt;&gt; v;
-    g[u].push_back(v);
+<pre><code>// 【语法提示】vector 是可变长数组；for 按「初值；条件；更新」重复执行；++ 加 1，-- 减 1；
+//   cin 读入，cout 输出
+const int N = 100005;  // 定义 N，初值 = 100005
+vector&lt;int&gt; g[N];  // 定义 vector 变量 g
+int n, m;  // 定义变量 n、m
+cin &gt;&gt; n &gt;&gt; m;  // 读入 n &gt;&gt; m
+for (int i = 0; i &lt; m; i++) {  // for 循环：i &lt; m 时执行，每轮 i++
+    int u, v; cin &gt;&gt; u &gt;&gt; v;  // 定义变量 u、v; cin &gt;&gt; u &gt;&gt; v
+    g[u].push_back(v);  // 调用 g[u].push_back(v)
     g[v].push_back(u); // 无向图；有向图删掉这一行
 }</code></pre></section>
 <section id="s2"><h2>二、DFS 与 BFS：同一张图的两种走法</h2>
 <p>DFS 像走迷宫：选一条路一直走到底，走不动再回头；用递归或栈实现。适合求连通块、判断能否到达、拓扑/环检测（配合状态数组）。</p><p>BFS 像水波扩散：从起点开始一层层向外扩；用队列实现，第一次到达某点时的层数就是从起点的最短步数（只适用于边权都为 1 的图）。</p><p>两者都必须标记访问 vis，否则会在环上来回死循环。</p>
-<pre><code>// BFS 求 1 号点到所有点的最短边数
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   ++ 加 1，-- 减 1
+// BFS 求 1 号点到所有点的最短边数
 int dist[N]; // 初始化为 -1
-queue&lt;int&gt; q;
-dist[1] = 0; q.push(1);
-while (!q.empty()) {
-    int u = q.front(); q.pop();
-    for (int v : g[u]) {
-        if (dist[v] != -1) continue;
-        dist[v] = dist[u] + 1;
-        q.push(v);
+queue&lt;int&gt; q;  // 定义 queue 变量 q
+dist[1] = 0; q.push(1);  // 把 0; q.push(1) 的结果赋给 dist[1]
+while (!q.empty()) {  // 当 !q.empty() 成立时循环
+    int u = q.front(); q.pop();  // 定义 u，初值 = q.front(); q.pop()
+    for (int v : g[u]) {  // for 循环：按括号里的规则重复执行
+        if (dist[v] != -1) continue;  // 如果 dist[v] != -1 成立，跳过本轮
+        dist[v] = dist[u] + 1;  // 把 dist[u] + 1 的结果赋给 dist[v]
+        q.push(v);  // 调用 q.push(v)
     }
 }
 
 // DFS 求连通块大小
-bool vis[N];
+bool vis[N];  // 定义变量 vis[N]
 function&lt;void(int)&gt; dfs = [&amp;](int u) {
-    vis[u] = true; cnt++;
+    vis[u] = true; cnt++;  // 把 true; cnt++ 的结果赋给 vis[u]
     for (int v : g[u]) if (!vis[v]) dfs(v);
 };</code></pre></section>
 <section id="s3"><h2>三、手推 BFS 层次</h2>
 <p>图：1-2, 1-3, 2-4, 3-4, 4-5。从 1 开始：dist[1]=0，队列 [1]。</p><p>弹出 1：邻居 2、3 未访问 → dist[2]=dist[3]=1，队列 [2,3]。</p><p>弹出 2：邻居 1 已访问，4 未访问 → dist[4]=2，队列 [3,4]。</p><p>弹出 3：邻居 1 已访问，4 已访问；弹出 4：邻居 2、3 已访问，5 未访问 → dist[5]=3。</p><p>所以 1 到 5 的最短边数是 3（1-2-4-5 或 1-3-4-5）。注意 dist 初始化为 -1 既表示未访问也区分了起点 0。</p></section>
 <section id="s4"><h2>四、网格图与方向数组</h2>
 <p>很多蓝桥题把图藏在 n×m 网格里，每个格子是和上下左右相邻。不用显式建图，直接在 BFS/DFS 里用 dx、dy 尝试四个方向；越界或障碍就跳过。起点可能有多个，求最短路径从起点入队即可。</p>
-<pre><code>int n, m, sx, sy;
-char grid[1005][1005];
-int dist[1005][1005];
-const int dx[4] = {-1, 1, 0, 0};
-const int dy[4] = {0, 0, -1, 1};
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   ++ 加 1，-- 减 1
+int n, m, sx, sy;  // 定义变量 n、m、sx、sy
+char grid[1005][1005];  // 定义变量 grid[1005][1005]
+int dist[1005][1005];  // 定义变量 dist[1005][1005]
+const int dx[4] = {-1, 1, 0, 0};  // 定义 dx[4]，初值 = {-1, 1, 0, 0}
+const int dy[4] = {0, 0, -1, 1};  // 定义 dy[4]，初值 = {0, 0, -1, 1}
 
-queue&lt;pair&lt;int,int&gt;&gt; q;
-memset(dist, -1, sizeof(dist));
-dist[sx][sy] = 0; q.push({sx, sy});
-while (!q.empty()) {
-    auto [x, y] = q.front(); q.pop();
-    for (int d = 0; d &lt; 4; d++) {
-        int nx = x + dx[d], ny = y + dy[d];
+queue&lt;pair&lt;int,int&gt;&gt; q;  // 定义 queue 变量 q
+memset(dist, -1, sizeof(dist));  // 调用 memset(dist, -1, sizeof(dist))
+dist[sx][sy] = 0; q.push({sx, sy});  // 把 0; q.push({sx, sy}) 的结果赋给 dist[sx][sy]
+while (!q.empty()) {  // 当 !q.empty() 成立时循环
+    auto [x, y] = q.front(); q.pop();  // 定义变量 [x、y]
+    for (int d = 0; d &lt; 4; d++) {  // for 循环：d &lt; 4 时执行，每轮 d++
+        int nx = x + dx[d], ny = y + dy[d];  // 定义 nx，初值 = x + dx[d], ny = y + dy[d]
+        // 如果 nx &lt; 1 || nx &gt; n || ny &lt; 1 || ny &gt; m 成立，跳过本轮
         if (nx &lt; 1 || nx &gt; n || ny &lt; 1 || ny &gt; m) continue;
-        if (grid[nx][ny] == &#x27;#&#x27; || dist[nx][ny] != -1) continue;
-        dist[nx][ny] = dist[x][y] + 1;
-        q.push({nx, ny});
+        // 如果 grid[nx][ny] == '#' || dist[nx][ny] != -1 成立，跳过本轮
+        if (grid[nx][ny] == '#' || dist[nx][ny] != -1) continue;
+        dist[nx][ny] = dist[x][y] + 1;  // 把 dist[x][y] + 1 的结果赋给 dist[nx][ny]
+        q.push({nx, ny});  // 调用 q.push({nx, ny})
     }
 }</code></pre></section>
 <section id="s5"><h2>五、基环树：每个点恰好一条出边</h2>
 <p>有一种国赛/蓝桥常见图：n 个点，每个点 i 有一条指向 p[i] 的边（可能指向自己）。它的每个连通块恰好有一个环，环上挂着一些树，叫基环树（或函数图）。典型题：信息传递、Trick or Treat。</p><p>处理套路：先拓扑剥叶子。统计每个点的入度，把所有入度为 0 的点入队，逐个删掉并减少其指向点的入度；最后还留在环上的点（入度&gt;0）就是环。</p><p>剥完环后，环的长度容易数；要算树部分到环的距离/贡献，就在剥叶子时从叶子向父节点做 DP/累加。</p>
-<pre><code>int p[N], indeg[N];
-queue&lt;int&gt; q;
-for (int i = 1; i &lt;= n; i++) {
-    cin &gt;&gt; p[i];
-    indeg[p[i]]++;
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   ++ 加 1，-- 减 1；cin 读入，cout 输出
+int p[N], indeg[N];  // 定义变量 p[N]、indeg[N]
+queue&lt;int&gt; q;  // 定义 queue 变量 q
+for (int i = 1; i &lt;= n; i++) {  // for 循环：i &lt;= n 时执行，每轮 i++
+    cin &gt;&gt; p[i];  // 读入 p[i]
+    indeg[p[i]]++;  // indeg[p[i]] 加 1
 }
 for (int i = 1; i &lt;= n; i++) if (indeg[i] == 0) q.push(i);
-while (!q.empty()) {
-    int u = q.front(); q.pop();
-    int v = p[u];
+while (!q.empty()) {  // 当 !q.empty() 成立时循环
+    int u = q.front(); q.pop();  // 定义 u，初值 = q.front(); q.pop()
+    int v = p[u];  // 定义 v，初值 = p[u]
     if (--indeg[v] == 0) q.push(v); // 叶子剥掉后父节点也可能变成叶子
 }
 // 结束后 indeg[i] &gt; 0 的点在环上</code></pre></section>

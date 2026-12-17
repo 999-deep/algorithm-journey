@@ -41,13 +41,17 @@ a{color:var(--acc)}
 <p><strong>弹出为什么可以永久丢弃</strong>：从右往左扫 <code>j</code>，<code>j</code> 单调变小。栈顶是值最小的候选，一旦 <code>A[栈顶] &lt;= A[j]</code> 就能结算宽度 <code>j - 栈顶</code>；再往左 <code>j</code> 只会更小，同一个左端点以后配出的宽度只会更差，所以弹掉不再用。</p>
 <p><strong>为什么用 <code>while</code> 而不是 <code>if</code></strong>：一个 <code>j</code> 可能同时满足好几个栈顶，要一次弹完。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>r = 1; stack[0] = 0;                     // 令 r=1 相当于 0 位置进栈了
-for (int i = 1; i &lt; n; i++)
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   ++ 加 1，-- 减 1；min / max 取较小 / 较大的值
+r = 1; stack[0] = 0;                     // 令 r=1 相当于 0 位置进栈了
+for (int i = 1; i &lt; n; i++)  // for 循环：i &lt; n 时执行，每轮 i++
+    // 如果 arr[stack[r - 1]] &gt; arr[i] 成立，执行 stack[r++] = i
     if (arr[stack[r - 1]] &gt; arr[i]) stack[r++] = i;
 
-for (int j = n - 1; j &gt;= 0; j--)
+for (int j = n - 1; j &gt;= 0; j--)  // for 循环：j &gt;= 0 时执行，每轮 j--
+    // 当 r &gt; 0 &amp;&amp; arr[stack[r - 1]] &lt;= arr[j] 成立时循环
     while (r &gt; 0 &amp;&amp; arr[stack[r - 1]] &lt;= arr[j])
-        ans = max(ans, j - stack[--r]);</code></pre>
+        ans = max(ans, j - stack[--r]);  // 更新 ans：取 ans 和 j - stack[--r] 中较大的值</code></pre>
 <p><strong>状态与不变量</strong>：<code>stack[0..r-1]</code> 是候选左端点下标，对应值沿栈底到栈顶<strong>严格递减</strong>；<code>r</code> 是栈大小。</p>
 <p><strong>边界与易错</strong>：</p>
 <ol><li>造栈必须是<strong>严格</strong>小于才压。写成 <code>&gt;=</code> 会把相等值也压进去，栈不再严格递减，第二步会多算宽度。</li><li><code>stack[0] = 0</code> 与 <code>r = 1</code> 两行缺一不可。</li><li>第二步 <code>while</code>，不是 <code>if</code>。</li><li>C++ 版补了 <code>n == 0</code> 直接返回 0（原 Java 靠「循环不执行」自然成立），语义不变。</li></ol>
@@ -62,10 +66,12 @@ for (int j = n - 1; j &gt;= 0; j--)
 <ol><li><code>stack[r-1] &gt; cur</code>：这是「变小的机会」；</li><li><code>cnts[stack[r-1] - 'a'] &gt; 0</code>：这是<strong>安全阀</strong>。如果栈顶字符后面不再出现，弹掉它就永远丢了，结果会缺字母。</li></ol>
 <p>原注释一句话概括：<code>cnts</code> 是每种字符的词频，<code>enter</code> 是每种字符目前有没有进栈。<code>enter</code> 保证每个字母只压一次，所以最终的栈长就等于「不同字符个数」。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>if (!enter[cur - 'a']) {
+<pre><code>// 【语法提示】while 在条件成立时反复执行；if / else 根据条件走不同分支；++ 加 1，-- 减 1
+if (!enter[cur - 'a']) {  // 如果 !enter[cur - 'a'] 成立，进入这个分支
+    // 当 r &gt; 0 &amp;&amp; stack[r - 1] &gt; cur &amp;&amp; cnts[stack[r - 1] - 'a'] &gt; 0 成立时循环
     while (r &gt; 0 &amp;&amp; stack[r - 1] &gt; cur &amp;&amp; cnts[stack[r - 1] - 'a'] &gt; 0) {
         enter[stack[r - 1] - 'a'] = false;
-        r--;
+        r--;  // r 减 1
     }
     stack[r++] = cur;
     enter[cur - 'a'] = true;
@@ -91,14 +97,16 @@ cnts[cur - 'a']--;</code></pre>
 <p><strong><code>ans</code> 取全局最大</strong>：全数组的总轮数由最慢的那条鱼决定。</p>
 <p><strong>为什么是严格 <code>&lt;</code></strong>：题面只吃<strong>比自己小</strong>的鱼，体重相等互相吃不动。所以相等元素会同时留在栈里，栈是「非递增」而非「严格递减」。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>for (int i = n - 1, curTurns; i &gt;= 0; i--) {
-    curTurns = 0;
-    while (r &gt; 0 &amp;&amp; stack[r - 1][0] &lt; arr[i]) {
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；++ 加 1，-- 减 1；min / max 取较小 / 较大的值
+for (int i = n - 1, curTurns; i &gt;= 0; i--) {  // for 循环：i &gt;= 0 时执行，每轮 i--
+    curTurns = 0;  // 把 0 的结果赋给 curTurns
+    while (r &gt; 0 &amp;&amp; stack[r - 1][0] &lt; arr[i]) {  // 当 r &gt; 0 &amp;&amp; stack[r - 1][0] &lt; arr[i] 成立时循环
+        // 把 max(curTurns + 1, stack[--r][1]) 的结果赋给 curTurns
         curTurns = max(curTurns + 1, stack[--r][1]);
     }
-    stack[r][0] = arr[i];
+    stack[r][0] = arr[i];  // 把 arr[i] 的结果赋给 stack[r][0]
     stack[r++][1] = curTurns;
-    ans = max(ans, curTurns);
+    ans = max(ans, curTurns);  // 更新 ans：取 ans 和 curTurns 中较大的值
 }</code></pre>
 <p><strong>作者还附了 LeetCode 版</strong>：<code>totalSteps</code> 逻辑一字不差，只是把 <code>arr/n</code> 换成参数、<code>stack</code> 换成 <code>s</code>、<code>r</code> 换成 <code>size</code>。原注释写「提交如下代码，可以直接通过」。C++ 里成员名改成 <code>size_</code> 以避开 <code>std::size</code>。</p>
 <p><strong>边界与易错</strong>：</p>
@@ -121,12 +129,17 @@ cnts[cur - 'a']--;</code></pre>
 <blockquote><p>如果是因为height[cur]==height[i]导致cur位置从栈中弹出，那么不结算！等i位置弹出的时候再说！</p></blockquote>
 <p>所以弹栈条件是 <code>&gt;=</code>，而结算条件是 <code>height[cur] &gt; height[i]</code>。<strong>两个符号故意不一致</strong>，写成一致就会重复计数。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>while (r &gt; 0 &amp;&amp; height[stack[r - 1]] &gt;= height[i]) {
-    int cur = stack[--r];
-    if (height[cur] &gt; height[i]) {
-        left = r == 0 ? -1 : stack[r - 1];
-        len = i - left - 1;
+<pre><code>// 【语法提示】while 在条件成立时反复执行；if / else 根据条件走不同分支；
+//   a ? b : c：条件真取 b，假取 c；整数 / 整数是整除，小数部分丢掉
+// 当 r &gt; 0 &amp;&amp; height[stack[r - 1]] &gt;= height[i] 成立时循环
+while (r &gt; 0 &amp;&amp; height[stack[r - 1]] &gt;= height[i]) {
+    int cur = stack[--r];  // 定义 cur，初值 = stack[--r]
+    if (height[cur] &gt; height[i]) {  // 如果 height[cur] &gt; height[i] 成立，进入这个分支
+        left = r == 0 ? -1 : stack[r - 1];  // 把 r == 0 ? -1 : stack[r - 1] 的结果赋给 left
+        len = i - left - 1;  // 把 i - left - 1 的结果赋给 len
+        // 把 max(left == -1 ? 0 : height[left], height[i]) 的结果赋给 bottom
         bottom = max(left == -1 ? 0 : height[left], height[i]);
+        // ans 加上 (height[cur] - bottom) * len * (len + 1) / 2
         ans += (height[cur] - bottom) * len * (len + 1) / 2;
     }
 }</code></pre>

@@ -38,7 +38,8 @@ a{color:var(--acc)}
 <p><strong>关键观察</strong>：<code>siz</code> 最大的儿子叫重儿子，重儿子接起来叫重链，链头记 <code>top</code>。按「先走重儿子」的 dfs 序给点上号，得到两条正好互补的性质：<strong>重链连续</strong>（<code>top</code> 相同的点 <code>dfn</code> 连续），<strong>子树连续</strong>（子树是 <code>[dfn[u], dfn[u]+siz[u]-1]</code>）。路径能切段，是因为每跳一次链头，所在子树的规模至少翻倍，所以最多跳 <code>O(log n)</code> 次。</p>
 <p><strong>状态与不变量</strong>：<code>dfn</code> 必须是 <code>1..n</code> 的排列；<code>seg[dfn[u]] == u</code>；<code>top[u]</code> 必须是 <code>u</code> 的祖先；<code>son[u]</code> 必须是 <code>siz</code> 最大的那个儿子；子树区间是闭区间 <code>[dfn[u], dfn[u]+siz[u]-1]</code>。这五条被 <code>tests.cpp</code> 单独当不变量测，任何一条破了后面全错。</p>
 <p><strong>关键一步</strong>：迭代版 <code>dfs4</code> 用 <code>edge == -1 / -2 / 其他</code> 三态区分「刚进节点」「重儿子回来了」「继续扫轻边」，靠 <code>push</code> 顺序保证重儿子<strong>先进先出</strong>：</p>
-<pre><code>		if (son[first] == 0) continue;
+<pre><code>// 【语法提示】if / else 根据条件走不同分支
+		if (son[first] == 0) continue;  // 如果 son[first] == 0 成立，跳过本轮
 		push(first, second, -2);       // 先压「回来处理轻儿子」
 		push(son[first], second, -1);  // 再压「立刻去重儿子」→ 它先出栈，dfn 接着排</code></pre>
 <p>路径操作的最后一段，<code>x</code>、<code>y</code> 已同链，但谁在上面取决于 <code>dep</code>，所以端点必须 <code>min/max</code>：</p>
@@ -64,11 +65,14 @@ a{color:var(--acc)}
 <span id="problem-code02_lca1" aria-hidden="true"></span><h3 id="p2">二、Code02：求 LCA（P3379）</h3>
 <p><strong>关键观察</strong>：求 LCA 只要剖分的一半——<code>fa / dep / top</code>，<strong>根本不需要 <code>dfn</code> 和 <code>seg</code></strong>。<code>top</code> 不同时让「链头更深」的那个点上跳到 <code>fa[top]</code>；<code>top</code> 相同时 <code>dep</code> 小的就是 LCA。因为每跳一次链头规模至少翻倍，单次 <code>O(log n)</code>。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>	while (top[a] != top[b]) {
+<pre><code>// 【语法提示】while 在条件成立时反复执行；if / else 根据条件走不同分支；
+//   a ? b : c：条件真取 b，假取 c；return 结束函数并返回结果
+	while (top[a] != top[b]) {  // 当 top[a] != top[b] 成立时循环
+		// 如果 dep[top[a]] &lt;= dep[top[b]] 成立，执行 b = fa[top[b]]
 		if (dep[top[a]] &lt;= dep[top[b]]) b = fa[top[b]];
-		else                            a = fa[top[a]];
+		else                            a = fa[top[a]];  // 否则走这个分支
 	}
-	return dep[a] &lt;= dep[b] ? a : b;</code></pre>
+	return dep[a] &lt;= dep[b] ? a : b;  // 返回 dep[a] &lt;= dep[b] ? a : b</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ol><li>跳的是 <code>a = fa[top[a]]</code>，不是 <code>a = top[a]</code>；写完忘了把 <code>a</code> 抬到链头的父亲就会死循环。</li><li><code>n = 5×10⁵</code> 的<strong>链</strong>上递归 <code>dfs</code> 深 5e5 层：版本 1 用 <code>dfs3/dfs4</code> 手写栈，版本 2 用递归但<strong>必须</strong>带 <code>-Wl,--stack,268435456</code>（本仓库编译命令统一带了）。两个版本都别把 <code>fse</code> 开小：<code>fse[MAXN][3]</code> 约 6 MB。</li><li>头节点按输入给的 <code>root</code> 走，不要写死 1。</li><li>乘 2 的邻接数组要 <code>MAXN &lt;&lt; 1</code>，<code>cnt</code> 从 1 开始（<code>head</code> 用 0 当空）。</li></ol>
 <p><strong>自测</strong>：</p>
@@ -87,8 +91,11 @@ a{color:var(--acc)}
 <span id="problem-code03_pathmaxandsum1" aria-hidden="true"></span><h3 id="p3">三、Code03：树的统计（P2590）</h3>
 <p><strong>关键观察</strong>：点权是<strong>输入给的初值</strong>、只有单点改，所以线段树<strong>不需要任何懒标记</strong>；但要在同一棵树上同时维护 <code>max</code> 和 <code>sum</code> 两份信息。<code>CHANGE</code> 是「把点权改成 y」，不是加；<code>QMAX / QSUM</code> 走路径。</p>
 <p><strong>关键一步</strong>：<code>up</code> 同时合并两份，路径查询各自累加：</p>
-<pre><code>void up(int i) {
+<pre><code>// 【语法提示】min / max 取较小 / 较大的值
+void up(int i) {  // 定义函数 up
+	// 把 sumv[i &lt;&lt; 1] + sumv[i &lt;&lt; 1 | 1] 的结果赋给 sumv[i]
 	sumv[i] = sumv[i &lt;&lt; 1] + sumv[i &lt;&lt; 1 | 1];
+	// 把 std::max(maxv[i &lt;&lt; 1], maxv[i &lt;&lt; 1 | 1]) 的结果赋给 maxv[i]
 	maxv[i] = std::max(maxv[i &lt;&lt; 1], maxv[i &lt;&lt; 1 | 1]);
 }</code></pre>
 <p>路径上同链的收尾段同样要 <code>min/max</code>；<code>queryMax</code> 的初值用 <code>-INF</code>（本文件 <code>INF = 10000001</code>，点权下限 <code>-30000</code>，够）。</p>
@@ -115,11 +122,12 @@ QSUM 4 5</code></pre>
 <span id="problem-code04_packagemanager1" aria-hidden="true"></span><h3 id="p4">四、Code04：软件包管理器（P2146）</h3>
 <p><strong>关键观察</strong>：依赖关系是一棵<strong>以 0 号包为根</strong>的树（每个包只依赖一个，所以是树不是图）。「安装 x」= 把<strong>根到 x 的整条路径</strong>置 1（依赖链全装上）；「卸载 x」= 把 <strong>x 的整棵子树</strong>置 0（依赖它的全卸掉）。问「改变了几个包」不需要额外统计，<strong>只要记录操作前后 <code>sum[1]</code> 的差</strong>。</p>
 <p><strong>关键一步</strong>：一次操作 = 一次区间赋值 + 一次全局读：</p>
-<pre><code>int install(int x) {
-	int pre = sum[1];
+<pre><code>// 【语法提示】a ? b : c：条件真取 b，假取 c；return 结束函数并返回结果
+int install(int x) {  // 定义函数 install
+	int pre = sum[1];  // 定义 pre，初值 = sum[1]
 	pathUpdate(x, 1);            // 根到 x 全置 1
-	int post = sum[1];
-	return post &gt; pre ? post - pre : pre - post;
+	int post = sum[1];  // 定义 post，初值 = sum[1]
+	return post &gt; pre ? post - pre : pre - post;  // 返回 post &gt; pre ? post - pre : pre - post
 }</code></pre>
 <p><code>uninstall</code> 换成 <code>update(dfn[x], dfn[x] + siz[x] - 1, 0, ...)</code>。因为置 1 / 置 0 是<strong>幂等</strong>的，重复安装时 <code>pre == post</code>，自然返回 0，不用特判「已安装」。</p>
 <p><strong>边界与易错</strong>：</p>
@@ -144,12 +152,17 @@ uninstall 0</code></pre>
 <span id="problem-code05_coloring1" aria-hidden="true"></span><h3 id="p5">五、Code05：染色（P2486）</h3>
 <p><strong>关键观察</strong>：颜色段是<strong>可合并的信息</strong>，但合并规则不是加法：左右两段拼起来，若 <code>rcolor[左] == lcolor[右]</code>，接缝处两段并成一段，段数要 <strong>减 1</strong>。所以线段树每个节点要维护三元组 <code>(sum, lcolor, rcolor)</code>。路径查询也因此不能用「区间求和」的写法，必须按顺序一段段合并。</p>
 <p><strong>关键一步</strong>：两处 <code>ans--</code>，一处在线段树内、一处在线段树外（跨链）。线段树内：</p>
-<pre><code>	int ans = query(jobl, jobr, l, mid, i &lt;&lt; 1) + query(jobl, jobr, mid + 1, r, i &lt;&lt; 1 | 1);
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；++ 加 1，-- 减 1
+	// 定义变量 ans，初值 = 右边表达式的结果
+	int ans = query(jobl, jobr, l, mid, i &lt;&lt; 1) + query(jobl, jobr, mid + 1, r, i &lt;&lt; 1 | 1);
+	// 如果 rcolor[i &lt;&lt; 1] == lcolor[i &lt;&lt; 1 | 1] 成立，把 ans 减 1
 	if (rcolor[i &lt;&lt; 1] == lcolor[i &lt;&lt; 1 | 1]) ans--;</code></pre>
 <p>跨链时，当前链的<strong>链头颜色</strong>要和<strong>它父节点的颜色</strong>比：</p>
-<pre><code>	sonc = pointColor(dfn[top[x]], 1, n, 1);
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；++ 加 1，-- 减 1
+	sonc = pointColor(dfn[top[x]], 1, n, 1);  // 把 pointColor(dfn[top[x]], 1, n, 1) 的结果赋给 sonc
+	// 把 pointColor(dfn[fa[top[x]]], 1, n, 1) 的结果赋给 fac
 	fac  = pointColor(dfn[fa[top[x]]], 1, n, 1);
-	if (sonc == fac) ans--;</code></pre>
+	if (sonc == fac) ans--;  // 如果 sonc == fac 成立，把 ans 减 1</code></pre>
 <p><code>pointColor</code> 就是一路 <code>down</code> 到叶子取 <code>lcolor</code>，<code>O(log n)</code>。</p>
 <p><strong>边界与易错</strong>：</p>
 <ol><li><code>change[i] == 0</code> 被当作「没有赋值标记」，依赖题面<strong>颜色 ≥ 1</strong>。这条是隐含约定，颜色为 0 的数据会直接错。</li><li><code>lazy</code> 里 <code>sum[i] = 1</code>（整段一个颜色就是一段），<code>lcolor = rcolor = v</code>，三件事一起改。</li><li><code>query</code> 里命中的是线段树节点（可能跨 <code>jobl/jobr</code> 的边界），所以返回的段数只在本节点内部有效；跨 <code>mid</code> 分支时才需要 <code>ans--</code>，写在最后。</li><li>路径查询是<strong>对称</strong>的，从 <code>x</code> 往 <code>y</code> 和从 <code>y</code> 往 <code>x</code> 段数相同，所以两个分支写法一样，不需要方向信息。</li><li><code>pathColors</code> 里 <code>fac</code> 是对 <code>fa[top[x]]</code> 取色，<code>fa[top[x]]</code> 一定存在（<code>top != root</code> 时才有跨链），不会越界到 0。</li><li>最后同链一段仍然 <code>min/max</code> 收口。</li></ol>
@@ -173,15 +186,21 @@ Q 4 5</code></pre>
 <pre><code>lprofit = max(A.lprofit, B.lprofit, B.max - A.min)
 rprofit = max(A.rprofit, B.rprofit, A.max - B.min)</code></pre>
 <p><strong>关键一步</strong>：路径查询<strong>不能递归返回四元组再拼</strong>，因为命中节点的访问顺序必须是 dfn 从小到大；所以用一个 <code>ans[4]</code> 当累加器，按中序把每个命中节点 <code>merge</code> 进去：</p>
-<pre><code>void merge(int* ans, int rmax, int rmin, int rlpro, int rrpro) {
+<pre><code>// 【语法提示】min / max 取较小 / 较大的值
+void merge(int* ans, int rmax, int rmin, int rlpro, int rrpro) {  // 定义函数 merge
+	// 定义变量 lmax，初值 = 右边表达式的结果
 	int lmax = ans[0], lmin = ans[1], llpro = ans[2], lrpro = ans[3];
-	ans[0] = std::max(lmax, rmax);
-	ans[1] = std::min(lmin, rmin);
+	ans[0] = std::max(lmax, rmax);  // 把 std::max(lmax, rmax) 的结果赋给 ans[0]
+	ans[1] = std::min(lmin, rmin);  // 把 std::min(lmin, rmin) 的结果赋给 ans[1]
+	// 把 std::max(std::max(llpro, rlpro), rmax - lmin) 的结果赋给 ans[2]
 	ans[2] = std::max(std::max(llpro, rlpro), rmax - lmin);
+	// 把 std::max(std::max(lrpro, rrpro), lmax - rmin) 的结果赋给 ans[3]
 	ans[3] = std::max(std::max(lrpro, rrpro), lmax - rmin);
 }</code></pre>
 <p>拼两条链时方向要注意：<code>xpath</code> 是 <code>lca → x</code> 方向（dfn 从小到大），但从 <code>x</code> 走到 <code>lca</code> 是<strong>逆行</strong>，所以答案是 <code>xpath</code> 的 <code>rprofit</code>；<code>ypath</code> 是 <code>lca → y</code>，用的是 <code>lprofit</code>；跨 <code>lca</code> 的一笔买卖是 <code>ypath.max - xpath.min</code>：</p>
-<pre><code>	int ans = std::max(std::max(xpath[3], ypath[2]), ypath[0] - xpath[1]);</code></pre>
+<pre><code>// 【语法提示】min / max 取较小 / 较大的值
+	// 定义变量 ans，初值 = 右边表达式的结果
+	int ans = std::max(std::max(xpath[3], ypath[2]), ypath[0] - xpath[1]);</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ol><li>累加器初值必须是 <code>(-INF, INF, 0, 0)</code>，单位元才对；<code>ans[2]/ans[3]</code> 初值写 <code>-INF</code> 会在单点路径上错。</li><li>查询完之后要<strong>再做一遍路径加</strong>，用的是最初的 <code>tmpx/tmpy</code>（循环里 <code>x</code>、<code>y</code> 已经被改成 lca 了），不恢复原点就是错路径。本文件开头 <code>int tmpx = x, tmpy = y;</code> 就是为了这个。</li><li><code>x == y</code> 时路径就一个点，<code>lprofit = rprofit = 0</code>，输出 0。</li><li><code>maxv - minv</code> 与加法都在 <code>int</code> 内：题面保证价格始终在 <code>[0, 1e9]</code>，<code>v</code> 也是有限增量，所以不用 <code>long long</code>；但别把这条当成普遍的，换题要重算。</li><li><code>max</code> / <code>min</code> 改名为 <code>maxv</code> / <code>minv</code> 避开 <code>std::max</code> / <code>std::min</code>。</li><li><code>merge</code> 里必须先存下 <code>lmax/lmin/llpro/lrpro</code>，一边算一边覆盖 <code>ans</code> 会读到新值。</li></ol>
 <p><strong>自测</strong>：</p>
@@ -202,12 +221,14 @@ rprofit = max(A.rprofit, B.rprofit, A.max - B.min)</code></pre>
 <p><strong>关键观察</strong>：换根之后，「<code>u</code> 的子树」的定义变了，但<strong>不需要重建剖分</strong>——<code>dfn / siz / top</code> 全按 1 号点为根算好，换根只改变 <code>root</code> 这个变量。查询 <code>u</code> 的当前子树分三种情况：</p>
 <ol><li><code>root == u</code>：整棵树都是 <code>u</code> 的子树 → 全局最小值 <code>minv[1]</code>；</li><li><code>root</code> <strong>不在</strong> <code>u</code> 的原子树里（<code>dfn[root]</code> 落在 <code>[dfn[u], dfn[u]+siz[u]-1]</code> 之外）：子树没变 → 查 <code>[dfn[u], dfn[u]+siz[u]-1]</code>；</li><li><code>root</code> <strong>在</strong> <code>u</code> 的原子树里：整棵树挖掉「装着 <code>root</code> 的那个儿子」的子树，剩下两段 <code>[1, dfn[son]-1]</code> 和 <code>[dfn[son]+siz[son], n]</code>。</li></ol>
 <p><strong>关键一步</strong>：第三种情况要先找出「<code>u</code> 的哪个儿子是 <code>root</code> 的祖先」。沿重链往上跳，<code>root</code> 和 <code>u</code> 不在同一条链时，若 <code>root</code> 的链头的父亲正好是 <code>u</code>，那个链头就是答案；同链时答案就是 <code>son[u]</code>（同一条重链必然一路走重儿子）：</p>
-<pre><code>int findSon(int root, int u) {
-	while (top[root] != top[u]) {
-		if (fa[top[root]] == u) return top[root];
-		root = fa[top[root]];
+<pre><code>// 【语法提示】while 在条件成立时反复执行；if / else 根据条件走不同分支；
+//   return 结束函数并返回结果
+int findSon(int root, int u) {  // 定义函数 findSon
+	while (top[root] != top[u]) {  // 当 top[root] != top[u] 成立时循环
+		if (fa[top[root]] == u) return top[root];  // 如果 fa[top[root]] == u 成立，返回 top[root]
+		root = fa[top[root]];  // 把 fa[top[root]] 的结果赋给 root
 	}
-	return son[u];
+	return son[u];  // 返回 son[u]
 }</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ol><li>第三种情况挖掉中间那段后，<strong>右段可能为空</strong>（<code>dfn[son] + siz[son] &gt; n</code>），要判 <code>if (dfn[uson] + siz[uson] &lt;= n)</code> 再查；左段 <code>[1, dfn[son]-1]</code> 永不为空（<code>son</code> 是 <code>u</code> 的儿子，<code>dfn[son] ≥ dfn[u]+1 ≥ 2</code>）。</li><li>判定「<code>root</code> 在 <code>u</code> 原子树里」用 <code>dfn[u] &lt;= dfn[root] &lt; dfn[u] + siz[u]</code>；本文件把它写成等价的否定式 <code>dfn[root] &lt; dfn[u] || dfn[u] + siz[u] &lt;= dfn[root]</code>，注意右边是 <code>&lt;=</code> 不是 <code>&lt;</code>。</li><li><code>change[i] == 0</code> 仍被当作「无赋值标记」，依赖题面<strong>节点值恒为正</strong>。</li><li>换根只改 <code>root</code>，<strong>不要</strong>重跑 <code>dfs3/dfs4</code>（重跑就白忙了）。</li><li>路径赋值走 <code>pathUpdate</code>，它不知道 <code>root</code> 是谁——路径与根无关，所以直接可用；只有子树查询才需要 <code>root</code>。</li><li>输入顺序：<code>n m</code> → <code>n-1</code> 条边 → <code>n</code> 个点权 → <strong>初始 <code>root</code></strong> → 操作。<code>root</code> 在点权之后读，很容易漏。</li></ol>

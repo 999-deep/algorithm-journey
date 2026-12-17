@@ -59,11 +59,14 @@ a = a ^ b;   // a = (A^B)^A = B</code></pre>
 <blockquote><p><strong>注意（旧稿这里写错过）</strong>：异号时 <code>a - b</code> 也会溢出，例如 <code>INT_MAX - (-1) = 2^31</code> 就超了，不是「绝不溢出」。<code>getMax2</code> 的正确性靠的是「异号时不用 <code>c</code>」，不是「异号时不溢出」。</p></blockquote>
 <p><strong>状态与不变量</strong>：状态是三个符号位 <code>sa / sb / sc</code> 和由它们推出的 <code>diffAB / sameAB</code>；不变量是 <code>returnA + returnB == 1</code>——系数互补，所以 <code>a * returnA + b * returnB</code> 只有一项生效，不会发生乘法溢出。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>int c = a - b;                  // 可能溢出，但只在同号时被信任
+<pre><code>// 【语法提示】return 结束函数并返回结果
+int c = a - b;                  // 可能溢出，但只在同号时被信任
+// 定义 sa，初值 = sign(a), sb = sign(b), sc = sign(c)
 int sa = sign(a), sb = sign(b), sc = sign(c);
 int diffAB = sa ^ sb;           // 异号 -&gt; 1
+// 定义 returnA，初值 = diffAB * sa + flip(diffAB) * sc
 int returnA = diffAB * sa + flip(diffAB) * sc;
-return a * returnA + b * flip(returnA);</code></pre>
+return a * returnA + b * flip(returnA);  // 返回 a * returnA + b * flip(returnA)</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ul><li><strong>C++ 的 <code>a - b</code> 溢出是未定义行为</strong>，不是 Java 那样的回绕。<code>getMax2</code> 只要不把溢出的 <code>c</code> 送去判符号，答案就仍对；但 <code>int c = a - b</code> 这一行本身在异号溢出时已经是 UB，严格说不可依赖。文件末尾注释里的提交版正是在这里改成 <code>uint32_t c = (uint32_t) a - (uint32_t) b</code>，再用 <code>flip(c &gt;&gt; 31)</code>，这才是完全无 UB 的写法。</li><li><code>getMax1</code> 在 C++ 里连「稳定地给出错误答案」都保证不了，所以 <code>tests.cpp</code> 只用不溢出的数据测它，极值只测 <code>getMax2</code>。</li><li><code>sign</code> 必须按无符号右移：Java 的 <code>&gt;&gt;&gt;</code> 对应 <code>(unsigned int) n &gt;&gt; 31</code>。用有符号 <code>&gt;&gt;</code> 时负数右移 31 位得到 <code>-1</code>，<code>flip</code> 之后就错了。</li><li><code>flip</code> 的入参必须真的是 0/1；传别的值没有意义。</li></ul>
 <p><strong>自测</strong>：跑 <code>main</code>，输出 <code>-2147483648</code>（<code>getMax1</code> 在 <code>INT_MIN / INT_MAX</code> 上的错误结果）和 <code>2147483647</code>（<code>getMax2</code> 的正确答案）（本次已运行，本机 GCC 16.2 按回绕算出了第一行；因为那是 UB，这一行只作演示，不作依据）。能抓到「以为 <code>a - b</code> 永远可信」。</p>
@@ -75,13 +78,14 @@ return a * returnA + b * flip(returnA);</code></pre>
 <p><strong>为什么不用求和</strong>：<code>n(n+1)/2</code> 在 <code>n</code> 大时会溢出（本题 <code>n ≤ 10^4</code> 还安全，但换一题就未必）；异或只按位翻，不存在溢出，也不依赖数据范围。</p>
 <p><strong>状态与不变量</strong>：扫到第 <code>i</code> 个元素后，<code>eorAll</code> 是 <code>0..i</code> 的异或，<code>eorHas</code> 是 <code>nums[0..i]</code> 的异或。循环结束再补上 <code>n</code>，此时 <code>eorAll ^ eorHas</code> 中除缺失数外全部成对，结果就是它。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>int eorAll = 0, eorHas = 0;
-for (int i = 0; i &lt; (int) nums.size(); i++) {
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；++ 加 1，-- 减 1；return 结束函数并返回结果
+int eorAll = 0, eorHas = 0;  // 定义 eorAll，初值 = 0, eorHas = 0
+for (int i = 0; i &lt; (int) nums.size(); i++) {  // for 循环：i &lt; (int) nums.size() 时执行，每轮 i++
     eorAll ^= i;
     eorHas ^= nums[i];
 }
 eorAll ^= (int) nums.size();    // 补上 n，最容易漏
-return eorAll ^ eorHas;</code></pre>
+return eorAll ^ eorHas;  // 返回 eorAll ^ eorHas</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ul><li>循环只到 <code>n-1</code>，<strong>别忘了循环后补 <code>n</code></strong>；漏了这一步答案必错。</li><li><code>nums.size()</code> 是 <code>size_t</code>，和 <code>int</code> 的 <code>i</code> 混用会有 <code>-Wall</code> 的有符号比较警告，统一转 <code>int</code>。</li><li>空数组（<code>n = 0</code>）时答案是 0，代码天然正确，不用特判。</li><li>数据范围（已核对题面）：<code>1 ≤ n ≤ 10^4</code>、<code>0 ≤ nums[i] ≤ n</code>、元素互不相同。</li></ul>
 <p><strong>自测</strong>：输入 <code>3</code> 和 <code>3 0 1</code>，应输出 <code>2</code>（本次已运行）。<code>tests.cpp</code> 另测了 <code>[0] → 1</code>、<code>[1] → 0</code> 两个最小边界，专门抓「漏补 n」和「空输入」。</p>
@@ -92,9 +96,10 @@ return eorAll ^ eorHas;</code></pre>
 <p><strong>顺带得到的结论</strong>：一堆数异或的结果，就是「每一位上 1 的个数模 2」拼成的数。Code05 用它分组，Code06 把它推广成模 m。</p>
 <p><strong>状态与不变量</strong>：<code>eor</code> 是「已扫描前缀的异或和」，可合并：<code>eor(前缀1 + 前缀2) = eor(前缀1) ^ eor(前缀2)</code>，所以扫描顺序无关，怎么打乱都一样。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>int eor = 0;
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；return 结束函数并返回结果
+int eor = 0;  // 定义 eor，初值 = 0
 for (int num : nums) eor ^= num;
-return eor;</code></pre>
+return eor;  // 返回 eor</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ul><li>这个结论只要求「其他数出现偶数次」；题面给的是「其他数恰好出现两次」，是它的特例。</li><li>如果出现奇数次的数有两个，全部异或只会得到 <code>a ^ b</code>，需要 Code05 的分组。</li><li>数据范围（已核对题面）：<code>1 ≤ n ≤ 3×10^4</code>、<code>-3×10^4 ≤ nums[i] ≤ 3×10^4</code>，<code>int</code> 足够。</li></ul>
 <p><strong>自测</strong>：输入 <code>5</code> 和 <code>4 1 2 1 2</code>，应输出 <code>4</code>（本次已运行）。<code>tests.cpp</code> 另测了 <code>INT_MIN / 0 / INT_MAX</code> 单元素和 20 万元素的大输入。</p>
@@ -106,9 +111,13 @@ return eor;</code></pre>
 <p><strong>两版文件的关系</strong>：</p>
 <ul><li><code>Code05_DoubleNumber1.cpp</code> 是 Java 原版的逐行移植，<code>rightOne = (unsigned) eor1 &amp; (0u - (unsigned) eor1)</code>。</li><li><code>Code05_DoubleNumber2.cpp</code> 对应的 Java 文件整体是注释，里面就是原作者写好的 C++ 提交版；这里把它落成可编译实现，写法是 <code>(unsigned) eor1 &amp; (-(unsigned) eor1)</code>。两者在无符号域里等价：<code>-x</code> 就是 <code>2^32 - x</code>，即 <code>0u - x</code>。</li></ul>
 <p><strong>关键一步</strong>：</p>
-<pre><code>unsigned int rightOne = (unsigned int) eor1 &amp; (0u - (unsigned int) eor1);
-int eor2 = 0;
-for (int num : nums)
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   return 结束函数并返回结果
+// 定义变量 rightOne，初值 = 右边表达式的结果
+unsigned int rightOne = (unsigned int) eor1 &amp; (0u - (unsigned int) eor1);
+int eor2 = 0;  // 定义 eor2，初值 = 0
+for (int num : nums)  // for 循环：按括号里的规则重复执行
+    // 如果 ((unsigned int 成立，执行 num &amp; rightOne) == 0) eor2 ^= num
     if (((unsigned int) num &amp; rightOne) == 0) eor2 ^= num;
 return { eor2, eor1 ^ eor2 };    // 顺序任意，题目接受任意顺序</code></pre>
 <p><strong>边界与易错（本集第二个大坑，原作者在 DoubleNumber2 里只留了「自己去查」）</strong>：</p>
@@ -120,11 +129,14 @@ return { eor2, eor1 ^ eor2 };    // 顺序任意，题目接受任意顺序</cod
 <p><strong>关键观察</strong>：异或是「每一位模 2 计数」；把模数换成 m，就能处理「其他数都出现 m 次」的整类问题。开 <code>cnts[32]</code>，<code>cnts[i]</code> 记第 <code>i</code> 位上一共有多少个 1。出现 m 次的数，每个为 1 的位贡献恰好 m 个 1，对 m 取模为 0，被完全抹掉；只有目标数贡献的位余数不为 0。</p>
 <p><strong>为什么目标数可以「少于 m 次」而不必恰好 1 次</strong>：取模只看余数。目标数出现 <code>t &lt; m</code> 次，某一位上它要么贡献 0、要么贡献 <code>t</code>，<code>t % m = t != 0</code>，照样能被识别。LeetCode 137 只是 <code>m = 3</code>、<code>t = 1</code> 的特例——这正是原注释「测试题目只是通用方法的一个特例」的意思。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>for (int num : arr)
-    for (int i = 0; i &lt; 32; i++)
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；% 是取余；
+//   ++ 加 1，-- 减 1
+for (int num : arr)  // for 循环：按括号里的规则重复执行
+    for (int i = 0; i &lt; 32; i++)  // for 循环：i &lt; 32 时执行，每轮 i++
         cnts[i] += ((unsigned int) num &gt;&gt; i) &amp; 1;   // 逻辑右移，取第 i 位
-int ans = 0;
-for (int i = 0; i &lt; 32; i++)
+int ans = 0;  // 定义 ans，初值 = 0
+for (int i = 0; i &lt; 32; i++)  // for 循环：i &lt; 32 时执行，每轮 i++
+    // 如果 cnts[i] % m != 0 成立，执行 ans |= (int) (1u &lt;&lt; i)
     if (cnts[i] % m != 0) ans |= (int) (1u &lt;&lt; i);</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ul><li><strong><code>1 &lt;&lt; 31</code> 是有符号左移溢出（UB）</strong>，必须写 <code>(int)(1u &lt;&lt; 31)</code>。<code>int</code> 装不下 <code>0x80000000</code> 的那一步是「无符号转有符号」，GCC 按补码回绕给出 <code>INT_MIN</code>；用 <code>1 &lt;&lt; 31</code> 则连这个结果都不保证。</li><li><strong>负数的 <code>&gt;&gt;</code> 是实现定义行为</strong>，统一转 <code>unsigned</code> 再右移，取到的位和 Java 的算术右移结果一致（都是补码位）。</li><li>目标数的出现次数必须<strong>严格小于 m</strong>；如果恰好 m 次，它会被当成普通数一起消掉，答案是 0。<code>m = 1</code> 时 <code>% 1</code> 恒为 0，方法失效（题目不会给这种输入）。</li><li><code>cnts</code> 用 <code>int</code> 足够：本题 <code>n ≤ 3×10^4</code>，单个位上的 1 不会超过 <code>n</code>。</li><li>数据范围（已核对题面）：<code>1 ≤ n ≤ 3×10^4</code>、元素覆盖完整 <code>int</code> 范围、其余元素恰好出现三次；目标可能是 <code>INT_MIN</code>。</li></ul>

@@ -37,12 +37,13 @@ a{color:var(--acc)}
 <p><strong>题目</strong>：长度 n 的数组，<code>m</code> 条操作：<code>v 1 x y</code> 基于 v 号版本把 x 位置改成 y 并生成新版本；<code>v 2 x</code> 基于 v 号版本打印 x 位置的值，新版本与 v 相同。版本号就是操作编号，<code>n,m ≤ 10^6</code>。</p>
 <p><strong>关键观察</strong>：一次单点修改只影响「根到叶」这一条链上的 <code>O(log n)</code> 个节点。复制链上每个节点，左/右孩子指针照抄，只有走向的那一侧换成递归返回的新节点；没走到的子树直接指向旧版本，旧版本一个字节都不动。所以版本之间是「共享 + 分叉」，不是整棵拷贝。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>int rt = ++cnt;
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；++ 加 1，-- 减 1；return 结束函数并返回结果
+int rt = ++cnt;  // 定义 rt，初值 = ++cnt
 ls[rt] = ls[i]; rs[rt] = rs[i]; value[rt] = value[i];   // 先克隆
-if (l == r) value[rt] = jobv;
+if (l == r) value[rt] = jobv;  // 如果 l == r 成立，执行 value[rt] = jobv
 else if (jobi &lt;= mid) ls[rt] = update(jobi, jobv, l, mid, ls[rt]);  // 只改一侧
-else rs[rt] = update(jobi, jobv, mid + 1, r, rs[rt]);
-return rt;</code></pre>
+else rs[rt] = update(jobi, jobv, mid + 1, r, rs[rt]);  // 否则走这个分支
+return rt;  // 返回 rt</code></pre>
 <p>查询是只读的：<code>v 2 x</code> 那一步 <code>root[i] = root[version]</code>，不需要复制任何节点。</p>
 <p><strong>边界与易错</strong>：</p>
 <ul><li><code>MAXT = 23n</code>：<code>n = m = 10^6</code> 时每次修改新增约 21 个节点，23n 余量很小。三张 int 数组合计约 276 MB，是本题的主要开销，别按普通线段树的 <code>4n</code> 来开。</li><li>查询操作也必须写 <code>root[i]</code>，否则后续以 i 号版本为基准的操作会读到 0。</li><li>下标 1~n，<code>build</code> 建满整棵树；0 号版本就是初始数组。</li><li>递归深度是 <code>log n</code>，这里不用管爆栈。</li></ul>
@@ -53,9 +54,11 @@ return rt;</code></pre>
 <p><strong>题目</strong>：n 个数，m 次询问 <code>l r k</code>，输出 <code>arr[l..r]</code> 中第 k 小的数。<code>n,m ≤ 2×10^5</code>，<code>0 ≤ arr[i] ≤ 10^9</code>。</p>
 <p><strong>关键观察</strong>：把「下标前缀」做成版本：<code>root[i]</code> 是插入了 <code>a[1..i]</code> 的<strong>值域</strong>线段树，每个节点存该名次区间里出现了几个数。那么 <code>[l,r]</code> 的计数分布就是 <code>root[r] - root[l-1]</code>——两棵树的对应节点直接相减。求第 k 小时从根往下，先看左子树差值：够 k 就往左，不够就 <code>k -= 差值</code> 往右。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>int lsiz = siz[ls[v]] - siz[ls[u]];        // u = root[l-1], v = root[r]
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；return 结束函数并返回结果
+int lsiz = siz[ls[v]] - siz[ls[u]];        // u = root[l-1], v = root[r]
+// 如果 lsiz &gt;= jobk 成立，返回 query(jobk, l, mid, ls[u], ls[v])
 if (lsiz &gt;= jobk) return query(jobk, l, mid, ls[u], ls[v]);
-else return query(jobk - lsiz, mid + 1, r, rs[u], rs[v]);</code></pre>
+else return query(jobk - lsiz, mid + 1, r, rs[u], rs[v]);  // 否则走这个分支</code></pre>
 <p>插入时 <code>siz[rt] = siz[i] + 1</code>，只沿名次所在的一侧递归。</p>
 <p><strong>边界与易错</strong>：</p>
 <ul><li>值域到 1e9，必须先离散化：排序去重得到 <code>s</code> 个名次，查询得到名次后再 <code>sorted[rank]</code> 还原成原值。</li><li>0 号版本是空树（所有 <code>siz = 0</code>），<code>prepare()</code> 里先 <code>build(1, s)</code>。</li><li>查询用 <code>root[l-1]</code> 而不是 <code>root[l]</code>；左子树不够时要先减 <code>lsiz</code> 再往右。</li><li>重复数字靠计数自然处理，不需要去重成唯一元素。</li><li><code>MAXT = 22n</code>，插入深度约 <code>log2(s)+1</code>。</li></ul>
@@ -66,13 +69,14 @@ else return query(jobk - lsiz, mid + 1, r, rs[u], rs[v]);</code></pre>
 <p><strong>题目</strong>：初始数组是 0 号版本，时间戳 <code>t=0</code>。<code>C x y z</code> 在当前版本区间加 z 生成 <code>t+1</code> 版本并 <code>t++</code>；<code>Q x y</code> 查当前版本区间和；<code>H x y z</code> 查 z 号版本区间和；<code>B x</code> 把时间戳拨回 x。<code>n,m ≤ 10^5</code>。</p>
 <p><strong>关键观察</strong>：普通懒标记线段树一旦 <code>pushdown</code>，就会修改孩子的 <code>sum/add</code>——而孩子可能是旧版本共享的，改它等于篡改历史。所以持久化版在 <code>down</code> 里必须<strong>先把两个孩子各复制一份</strong>，再往复制品上下传；更新路径上的节点则由 <code>addRange</code> 自己复制。旧的 <code>add</code> 标记也不能原地清，清的是新克隆节点上的标记。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>static void down(int i, int ln, int rn) {
-    if (add[i] != 0) {
+<pre><code>// 【语法提示】if / else 根据条件走不同分支
+static void down(int i, int ln, int rn) {  // 定义函数 down
+    if (add[i] != 0) {  // 如果 add[i] != 0 成立，进入这个分支
         ls[i] = clone(ls[i]);          // 先复制，再改
-        rs[i] = clone(rs[i]);
-        lazy(ls[i], add[i], ln);
-        lazy(rs[i], add[i], rn);
-        add[i] = 0;
+        rs[i] = clone(rs[i]);  // 把 clone(rs[i]) 的结果赋给 rs[i]
+        lazy(ls[i], add[i], ln);  // 调用 lazy(ls[i], add[i], ln)
+        lazy(rs[i], add[i], rn);  // 调用 lazy(rs[i], add[i], rn)
+        add[i] = 0;  // 把 0 的结果赋给 add[i]
     }
 }</code></pre>
 <p><strong>边界与易错</strong>：</p>
@@ -84,14 +88,18 @@ else return query(jobk - lsiz, mid + 1, r, rs[u], rs[v]);</code></pre>
 <p><strong>题目</strong>：普通线段树，区间加、区间求和，但要求用<strong>标记永久化</strong>实现。<code>n,m ≤ 10^5</code>。</p>
 <p><strong>关键观察</strong>：标记永久化就是「不下传」：覆盖到整个节点时把标记留在该节点，之后再也不 push。代价是 <code>sum[i]</code> 的语义变了——它只统计「来到过本节点或停在本节点」的修改，<strong>不包含</strong>祖先整段覆盖本节点的那些修改。所以查询要带一个 <code>addHistory</code>：走到哪，就把沿途祖先的标记累加起来；当查询整段覆盖某节点时，答案 = <code>sum[i] + addHistory × 区间长度</code>。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>// 修改：无论是否整段覆盖，都先按交集长度更新 sum
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；整数 / 整数是整除，小数部分丢掉；
+//   return 结束函数并返回结果；min / max 取较小 / 较大的值
+// 修改：无论是否整段覆盖，都先按交集长度更新 sum
+// sum[i] 加上 jobv * (min(jobr, r) - max(jobl, l) + 1)
 sum[i] += jobv * (min(jobr, r) - max(jobl, l) + 1);
 if (jobl &lt;= l &amp;&amp; r &lt;= jobr) addTag[i] += jobv;   // 停在这里
-else { /* 只往有交集的子树递归 */ }
+else { /* 只往有交集的子树递归 */ }  // 否则（上面条件不成立时）
 
 // 查询：整段覆盖时补上祖先标记；往下时把本节点标记并入 addHistory
+// 如果 full 成立，返回 sum[i] + addHistory * (r - l + 1)
 if (full) return sum[i] + addHistory * (r - l + 1);
-query(..., addHistory + addTag[i], ...);</code></pre>
+query(..., addHistory + addTag[i], ...);  // 调用 query(..., addHistory + addTag[i], ...)</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ul><li>整段覆盖返回时<strong>不要</strong>再加 <code>addTag[i]</code>：它已经算进 <code>sum[i]</code> 了，再加就重复。</li><li>修改时 <code>sum</code> 用的是「任务区间与本节点区间的交集长度」，不是本节点全长。</li><li><code>long long</code> 全程；本题答案可到 1e14。</li><li><code>build</code> 里记得把 <code>addTag</code> 清零；永久化没有 <code>pushdown</code>，也不需要复制孩子。</li><li>这题本质是普通线段树，考的是「能不能不 pushdown 也把和算对」。</li></ul>
 <p><strong>自测</strong>（本次已运行）：<code>5 5 / 1 5 4 2 3 / 2 2 4 / 1 2 3 2 / 2 3 4 / 1 1 5 1 / 2 1 4</code> → <code>11</code>、<code>8</code>、<code>20</code>。手算：初始 <code>[1,5,4,2,3]</code>，<code>2~4</code> 和 11；<code>[2,3]</code> 各加 2 后 <code>[1,7,6,2,3]</code>，<code>3~4</code> 和 8；全体加 1 后 <code>[2,8,7,3,4]</code>，<code>1~4</code> 和 20。专抓「整段覆盖又加了一遍 tag」。</p>
@@ -101,12 +109,14 @@ query(..., addHistory + addTag[i], ...);</code></pre>
 <p><strong>题目</strong>：与题 3 完全相同的四种操作，<code>n,m ≤ 10^5</code>，多组数据读到 EOF。</p>
 <p><strong>关键观察</strong>：题 3 的节点大头是 <code>down</code> 里复制两个孩子。改用标记永久化后，修改路径上只复制自己，标记停在覆盖节点，<strong>永远不需要 pushdown，也就永远不用复制孩子</strong>：节点上限从 70n 降到 25n。查询是只读的，沿路把祖先 <code>addTag</code> 累加进 <code>addHistory</code> 即可，不产生任何新节点。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>int rt = ++cnt;
-ls[rt] = ls[i]; rs[rt] = rs[i];
-sum[rt] = sum[i] + jobv * (min(jobr, r) - max(jobl, l) + 1);
-addTag[rt] = addTag[i];
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；整数 / 整数是整除，小数部分丢掉；++ 加 1，-- 减 1；
+//   min / max 取较小 / 较大的值
+int rt = ++cnt;  // 定义 rt，初值 = ++cnt
+ls[rt] = ls[i]; rs[rt] = rs[i];  // 把 ls[i]; rs[rt] = rs[i] 的结果赋给 ls[rt]
+sum[rt] = sum[i] + jobv * (min(jobr, r) - max(jobl, l) + 1);  // 计算右边表达式的结果，赋给 sum[rt]
+addTag[rt] = addTag[i];  // 把 addTag[i] 的结果赋给 addTag[rt]
 if (jobl &lt;= l &amp;&amp; r &lt;= jobr) addTag[rt] += jobv;   // 停住，不 down
-else { /* 递归到复制后的孩子 */ }</code></pre>
+else { /* 递归到复制后的孩子 */ }  // 否则（上面条件不成立时）</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ul><li>HDU 4348 是<strong>多组</strong>数据、读到 EOF；<code>1</code> 号文件在 <code>solve()</code> 外层包了 <code>while (in.hasNext())</code>，每组开头 <code>init()</code> 清 <code>cnt</code> 和 <code>t</code>，否则上一组的节点号会串到下一组。</li><li><code>query</code> 的 <code>addHistory</code> 初值传 0；整段覆盖时同样不要再加本节点 <code>addTag</code>。</li><li>时间戳回退 <code>B</code> 与题 3 一样只改 <code>t</code>。</li><li><code>sum</code> 用 <code>long long</code>；<code>jobv</code> 也可能是负的（HDU 原题有负数），<code>min/max</code> 不能手写错。</li><li><code>MAXT = 25n</code>，实测 1e5 次操作只用 282410 个节点，余量很足。</li></ul>
 <p><strong>自测</strong>（本次已运行）：<code>10 5 / 1 2 3 4 5 6 7 8 9 10 / Q 4 4 / Q 1 10 / Q 2 4 / C 3 6 3 / Q 2 4</code> → <code>4</code>、<code>55</code>、<code>9</code>、<code>15</code>。最后一条：3~6 各加 3 后，2~4 是 2+6+7=15。专抓「多组不清 <code>cnt</code>」——把这份输入拼两遍，第二组若不清计数器，版本根会越界或指到上一组节点。</p>

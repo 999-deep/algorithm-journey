@@ -16,45 +16,51 @@
 <p>生活中的例子：图书馆用索书号把书放到固定架子；找书直接看编号，不用一本本翻。哈希就是给对象算一个“编号”。</p><p>比赛里两类用法：</p><p>1）计数/判重：统计每个数/字符串出现次数、判断是否出现过。值域小（如成绩 0..100）直接开桶数组；值域大就用 std::unordered_map 或 std::map。</p><p>2）字符串哈希：把字符串看成一个 base 进制数，用 unsigned long long 自然溢出或取模，实现子串比较、回文判断、最长重复子串等。</p></section>
 <section id="s2"><h2>二、计数：数组、map、unordered_map 怎么选</h2>
 <p>值域明确且小（比如 a[i]≤10^6），直接开 int cnt[1000005]，O(1) 最快。</p><p>值域大但元素不多、需要按 key 排序遍历，用 std::map（O(log n)）。</p><p>只需要快速查/计数、不要求有序，用 std::unordered_map（平均 O(1)），但要注意哈希碰撞可能退化。</p><p>如果 key 是 int，也可以直接用数组（离散化前先看值域是否允许）。</p>
-<pre><code>// 统计每个数出现次数
-unordered_map&lt;long long, int&gt; cnt;
-for (int i = 0; i &lt; n; i++) {
-    long long x; cin &gt;&gt; x;
-    cnt[x]++;
+<pre><code>// 【语法提示】long long 是 64 位整数（约 ±9×10^18），防溢出；for 按「初值；条件；更新」重复执行；
+//   ++ 加 1，-- 减 1；cin 读入，cout 输出
+// 统计每个数出现次数
+unordered_map&lt;long long, int&gt; cnt;  // 定义 unordered_map 变量 cnt
+for (int i = 0; i &lt; n; i++) {  // for 循环：i &lt; n 时执行，每轮 i++
+    long long x; cin &gt;&gt; x;  // 定义变量 x; cin &gt;&gt; x
+    cnt[x]++;  // cnt[x] 加 1
 }
 // 输出时注意 unordered_map 遍历顺序不确定
 
 map&lt;int, int&gt; mp; // 有序，O(log n)
-mp[x]++;</code></pre></section>
+mp[x]++;  // mp[x] 加 1</code></pre></section>
 <section id="s3"><h2>三、字符串哈希：把字符串变成数</h2>
 <p>设字符映射到数字（如 s[i]-&#x27;a&#x27;+1），选一个 base（常用 131、13331），把字符串 s 当作多项式：</p><p>hash(s) = c0*base^(n-1) + c1*base^(n-2) + ... + c(n-1)。</p><p>递推计算前缀哈希：pre[i] = pre[i-1]*base + c[i]。这样每个前缀的哈希 O(1) 算出；要取子串 [l,r] 的哈希，需要减去前面部分并乘上长度相关的幂：</p><p>sub = pre[r] - pre[l-1]*powBase[r-l+1]。</p><p>用 unsigned long long 存，溢出自动按 2^64 取模；这很方便，但存在被构造碰撞的风险；严格题可以双哈希（两个不同 base 或 mod）。</p>
-<pre><code>typedef unsigned long long ull;
-const int N = 100005, BASE = 131;
+<pre><code>// 【语法提示】long long 是 64 位整数（约 ±9×10^18），防溢出；string 是字符串类型；
+//   for 按「初值；条件；更新」重复执行；++ 加 1，-- 减 1
+typedef unsigned long long ull;
+const int N = 100005, BASE = 131;  // 定义 N，初值 = 100005, BASE = 131
 ull pre[N], pw[N];
 
-void init() {
-    pw[0] = 1;
+void init() {  // 定义函数 init
+    pw[0] = 1;  // 把 1 的结果赋给 pw[0]
     for (int i = 1; i &lt; N; i++) pw[i] = pw[i-1] * BASE;
 }
-ull getHash(const string&amp; s) {
+ull getHash(const string&amp; s) {  // 定义函数 getHash
     ull h = 0;
     for (char c : s) h = h * BASE + (unsigned char)c;
-    return h;
+    return h;  // 返回 h
 }
 // 预处理前缀哈希
-pre[0] = 0;
-for (int i = 1; i &lt;= (int)s.size(); i++)
+pre[0] = 0;  // 把 0 的结果赋给 pre[0]
+for (int i = 1; i &lt;= (int)s.size(); i++)  // for 循环：i &lt;= (int)s.size() 时执行，每轮 i++
+    // 把 pre[i-1] * BASE + (unsigned char)s[i-1] 的结果赋给 pre[i]
     pre[i] = pre[i-1] * BASE + (unsigned char)s[i-1];
 // 子串 s[l..r]（1-index）的哈希
-ull subHash(int l, int r) {
-    return pre[r] - pre[l-1] * pw[r-l+1];
+ull subHash(int l, int r) {  // 定义函数 subHash
+    return pre[r] - pre[l-1] * pw[r-l+1];  // 返回 pre[r] - pre[l-1] * pw[r-l+1]
 }</code></pre></section>
 <section id="s4"><h2>四、手推一次字符串哈希</h2>
 <p>s=&quot;abc&quot;，取 ASCII 值参与（a=97,b=98,c=99），BASE=131。</p><p>pre[0]=0；pre[1]=0*131+97=97；pre[2]=97*131+98=12707+98=12805；pre[3]=12805*131+99=1677455+99=1677554。</p><p>子串 &quot;bc&quot;（l=2,r=3）：pre[3]-pre[1]*pw[2] = 1677554 - 97*17161 = 1677554 - 1664617 = 12937；而直接算 hash(&quot;bc&quot;)=98*131+99=12838+99=12937，一致。</p><p>注意：若 l=1，pre[0] 是 0，公式同样成立。</p></section>
 <section id="s5"><h2>五、其他哈希技巧</h2>
 <ul><li>坐标打包：把二维点 (x,y) 映射成 x*(范围)+y 或 pair 哈希，注意 x,y 不能溢出，可用 struct 自己写 hash。</li><li>异或前缀和：统计区间内出现奇数次的数，可以用前缀异或；但这和哈希不同，哈希用于精确 key 查找。</li><li>离散化：把很大的数值域压缩到 1..k，本身就是“排序后去重再二分/哈希映射”，常用于桶计数或树状数组。</li></ul>
-<pre><code>// 二维点打包成 long long key（要求 0 &lt;= y &lt;= M）
-long long key = 1LL * x * (M + 1) + y;</code></pre></section>
+<pre><code>// 【语法提示】long long 是 64 位整数（约 ±9×10^18），防溢出
+// 二维点打包成 long long key（要求 0 &lt;= y &lt;= M）
+long long key = 1LL * x * (M + 1) + y;  // 定义 key，初值 = 1LL * x * (M + 1) + y</code></pre></section>
 <h2 class="big">典型题拆解</h2><div class="problems">
 <div class="prob"><h3>例 1：字符串哈希 <a class="src" href="https://www.luogu.com.cn/problem/P3370" target="_blank" rel="noopener">题目链接</a></h3>
 <p>题意：给 n 个字符串，求不同的字符串个数。</p>

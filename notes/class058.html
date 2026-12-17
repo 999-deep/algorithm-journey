@@ -37,9 +37,11 @@ a{color:var(--acc)}
 <p><strong>关键观察</strong>：外层双循环扫全图，扫到一个还等于 <code>'1'</code> 的格子就说明发现了一座新岛，计数加一，然后从它开始把整座岛全部染掉。之后再扫到这座岛上的格子，<code>board[i][j] == '1'</code> 已经不成立，自然跳过——<strong>染色本身就是 visited 数组</strong>。</p>
 <p><strong>状态与不变量</strong>：<code>board[i][j] == '1'</code> ⟺ 这块陆地还没被任何一次泛洪碰过。染成 <code>0</code>（字符 <code>'\0'</code>）之后它既不是水也不是陆地入口，只承担「来过」这一个语义。循环不变量：每次进入 <code>dfs</code> 时，只要没被出口挡回去，<code>(i,j)</code> 一定是未访问的陆地，且进入后立刻变成已访问。</p>
 <p><strong>关键一步</strong>：出口条件一句写完，但<strong>越界判断必须在取 <code>board[i][j]</code> 之前</strong>：</p>
-<pre><code>if (i &lt; 0 || i == n || j &lt; 0 || j == m || board[i][j] != '1') return;
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；return 结束函数并返回结果
+// 如果 i &lt; 0 || i == n || j &lt; 0 || j == m || board[i][j] != '1' 成立，执行 return
+if (i &lt; 0 || i == n || j &lt; 0 || j == m || board[i][j] != '1') return;
 board[i][j] = 0;              // 感染，不撤销
-dfs(...四个方向...);</code></pre>
+dfs(...四个方向...);  // 调用 dfs(...四个方向...)</code></pre>
 <p>C++ 里顺序写反就是负下标读写（UB）；Java 会抛数组越界异常，至少还能看见错误。</p>
 <p><strong>边界与易错</strong>：</p>
 <ul><li>原 java 写的是 <code>board[i][j] = 0</code> 而不是 <code>'0'</code>，C++ 里就是把 <code>char</code> 置成 <code>'\0'</code>；照抄即可，别"顺手改成 <code>'0'</code>"后又忘了它和水同值。</li><li>空网格不在题面范围内（<code>m, n ≥ 1</code>），<code>board[0].size()</code> 不做保护。</li><li>递归深度 = 连通块大小，300×300 全陆地约 9 万层，Windows 默认 2MB 栈会直接爆（见文末编译记录）。</li></ul>
@@ -51,7 +53,8 @@ dfs(...四个方向...);</code></pre>
 <p><strong>为什么用 <code>'F'</code> 而不是直接改 <code>'X'</code></strong>：泛洪阶段还不能确定谁被围住，必须留一个和原始 <code>'O'</code> 不同的第三态，收尾时才能区分「边界能到的」和「边界到不了的」。</p>
 <p><strong>状态与不变量</strong>：<code>'O'</code> = 原样、未判定；<code>'F'</code> = 已确认与边界连通；<code>'X'</code> = 墙。<code>dfs</code> 的出口是 <code>board[i][j] != 'O'</code>，所以墙和 <code>'F'</code> 都会被挡住，不会二次进入。</p>
 <p><strong>关键一步</strong>：收尾的两句顺序有讲究：</p>
-<pre><code>if (board[i][j] == 'O') board[i][j] = 'X';   // 边界到不了 → 被围住
+<pre><code>// 【语法提示】if / else 根据条件走不同分支
+if (board[i][j] == 'O') board[i][j] = 'X';   // 边界到不了 → 被围住
 if (board[i][j] == 'F') board[i][j] = 'O';   // 边界能到 → 还原</code></pre>
 <p>第一句把 <code>O</code> 改成 <code>X</code>，第二句只看 <code>F</code>，互不干扰。如果先 <code>F → O</code> 再 <code>O → X</code>，刚还原的格子会被下一句又改成 <code>X</code>，整盘错。</p>
 <p><strong>边界与易错</strong>：</p>
@@ -64,9 +67,11 @@ if (board[i][j] == 'F') board[i][j] = 'O';   // 边界能到 → 还原</code></
 <p><strong>为什么编号从 2 开始</strong>：<code>0</code> 表示水、<code>1</code> 表示"还没被访问的陆地"，这两个值都不能当岛的编号，所以 <code>id</code> 从 2 开始、每发现一座岛 <code>id++</code>。</p>
 <p><strong>状态与不变量</strong>：<code>grid[i][j]</code> ∈ {0 水, 1 未访问陆地, ≥2 岛的编号}；<code>sizes[k]</code> = 编号 k 的岛面积（<code>sizes[0]</code>、<code>sizes[1]</code> 恒为 0，正好当"这儿没有岛"用）；<code>visited[k]</code> = 本轮这个编号是否已被算进 <code>merge</code>。</p>
 <p><strong>关键一步</strong>：四邻去重只能靠编号，不能靠坐标不同——左边和上边完全可能是同一座岛。</p>
-<pre><code>up = i &gt; 0 ? grid[i - 1][j] : 0;
-visited[up] = true;
-merge = 1 + sizes[up];
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；a ? b : c：条件真取 b，假取 c
+up = i &gt; 0 ? grid[i - 1][j] : 0;  // 把 i &gt; 0 ? grid[i - 1][j] : 0 的结果赋给 up
+visited[up] = true;  // 把 true 的结果赋给 visited[up]
+merge = 1 + sizes[up];  // 把 1 + sizes[up] 的结果赋给 merge
+// 如果 !visited[down] 成立，执行大括号里的语句
 if (!visited[down]) { merge += sizes[down]; visited[down] = true; }
 // left / right 同理；四个编号用完立刻清回 false</code></pre>
 <p><code>visited</code> 用岛编号当下标，一轮只碰 4 个下标，所以清理是 O(1)，不用 <code>fill</code> 整个数组。</p>

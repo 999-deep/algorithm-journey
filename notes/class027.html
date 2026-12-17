@@ -37,10 +37,12 @@ a{color:var(--acc)}
 <span id="problem-code01_mergeksortedlists" aria-hidden="true"></span><h3 id="p1">一、Code01：合并 K 个有序链表</h3>
 <p><strong>关键观察</strong>：k 条链表各自有序，所以任意时刻答案的下一个节点<strong>只可能</strong>是这 k 条链表「还没被接走那一段的头」之一。候选集大小恒为 k，不是全部 N 个节点——这就是要用堆而不是排序的理由。</p>
 <p><strong>关键一步</strong>：先把非空头全部入堆；单独弹出第一个节点当总头 <code>h</code>，<code>pre</code> 指向答案尾，于是主循环里 <code>pre-&gt;next = cur; pre = cur;</code> 不用再判「答案是不是还空着」。</p>
-<pre><code>ListNode* h = heap.top(); heap.pop();
-ListNode* pre = h;
-if (pre-&gt;next) heap.push(pre-&gt;next);
-while (!heap.empty()) {
+<pre><code>// 【语法提示】while 在条件成立时反复执行；if / else 根据条件走不同分支
+ListNode* h = heap.top(); heap.pop();  // 定义 ListNode 指针/引用 h，初值 = heap.top(); heap.pop()
+ListNode* pre = h;  // 定义 ListNode 指针/引用 pre，初值 = h
+if (pre-&gt;next) heap.push(pre-&gt;next);  // 如果 pre-&gt;next 成立，执行 heap.push(pre-&gt;next)
+while (!heap.empty()) {  // 当 !heap.empty() 成立时循环
+    // 定义 ListNode 指针/引用 cur，初值 = heap.top(); heap.pop()
     ListNode* cur = heap.top(); heap.pop();
     pre-&gt;next = cur;  pre = cur;          // 先接上
     if (cur-&gt;next) heap.push(cur-&gt;next);  // 再把它的后继补进候选集
@@ -60,9 +62,10 @@ while (!heap.empty()) {
 <p><strong>关键观察</strong>：按左端点排序后，「当前线的左端点」就是一条从左往右推的扫描线。堆里装「已经开始、还没结束的右端点」：堆顶是最小右端点，它一旦 <code>≤</code> 当前左端点，这条线段以后不可能再覆盖任何点，永久弹出；弹到堆顶 <code>&gt;</code> 当前左端点为止，堆里剩下的每条都满足 <code>l ≤ 当前点 &lt; r</code>，<strong>堆大小就是当前重合数</strong>。</p>
 <p><strong>为什么最大值一定在某个左端点取到</strong>：重合数只在线段端点变化——跨过 <code>r</code> 少一条、跨过 <code>l</code> 多一条。而每轮的 <code>size</code> 正是「刚加入这条之后、在它左端点处」的重合数；两个左端点之间的内部点，重合数与左边最近那个左端点相同，所以扫完所有左端点取 max 就够。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>while (size &gt; 0 &amp;&amp; heap[0] &lt;= line[i][0]) pop();  // 已经结束的，永久清掉
-add(line[i][1]);
-ans = max(ans, size);</code></pre>
+<pre><code>// 【语法提示】while 在条件成立时反复执行；min / max 取较小 / 较大的值
+while (size &gt; 0 &amp;&amp; heap[0] &lt;= line[i][0]) pop();  // 已经结束的，永久清掉
+add(line[i][1]);  // 调用 add(line[i][1])
+ans = max(ans, size);  // 更新 ans：取 ans 和 size 中较大的值</code></pre>
 <p><strong>一行决定是哪个题</strong>：<code>&lt;=</code> 是半开语义（<code>[1,4]</code> 和 <code>[4,5]</code> 端点相接不算重合，对应牛客原题和 LeetCode 253）；改成 <code>&lt;</code> 就是闭语义（<code>4</code> 这一点也算重合，对应 LeetCode 2580）。同一个文件里 <code>compute</code>/<code>minMeetingRooms</code> 用 <code>&lt;=</code>，<code>minGroups</code> 用 <code>&lt;</code>，把差别摆在明面上。</p>
 <blockquote><p><strong>注释与代码不一致</strong>：原 Java 第 50 行注释写「左闭右闭」，但 <code>compute()</code> 用的是 <code>heap[0] &lt;= line[i][0]</code>，实际是<strong>半开</strong>语义，与后面「课上认为 [1,4]、[4,5] 不算重合」的注释一致。<strong>以代码行为为准</strong>，转写未改行为。</p></blockquote>
 <p><strong>边界与易错</strong>：</p>

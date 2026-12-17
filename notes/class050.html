@@ -40,9 +40,11 @@ a{color:var(--acc)}
 <p><strong>关键观察</strong>：这题<strong>没有单调性</strong>，是 PPT 说的第一类——双指针只是代码形式。<code>odd</code> 指下一个该放奇数的位置，<code>even</code> 指下一个该放偶数的位置，两者步长都是 2；真正的「货」永远从 <code>n-1</code> 取，因为 <code>swap</code> 会把目标格原来的元素换回 <code>n-1</code>，末尾那个坑永远装着下一个待处理的数。</p>
 <p><strong>状态与不变量</strong>：<code>[0, odd)</code> 里的奇数位置已经全是奇数、<code>[0, even)</code> 里的偶数位置已经全是偶数，且这些格子不会再被写（<code>swap</code> 的目标只会是 <code>odd</code> 或 <code>even</code> 当前指的格子）。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>for (int odd = 1, even = 0; odd &lt; n &amp;&amp; even &lt; n;) {
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；swap 交换两个值
+for (int odd = 1, even = 0; odd &lt; n &amp;&amp; even &lt; n;) {  // for 循环：按括号里的规则重复执行
+    // 如果 (nums[n - 1] &amp; 1) == 1 成立，执行大括号里的语句
     if ((nums[n - 1] &amp; 1) == 1) { swap(nums, odd, n - 1); odd += 2; }
-    else                        { swap(nums, even, n - 1); even += 2; }
+    else                        { swap(nums, even, n - 1); even += 2; }  // 否则走这个分支
 }</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ol><li>必须是 <code>swap</code> 而不是赋值。写成 <code>nums[odd] = nums[n - 1]</code> 会把目标格原来的数冲掉，元素凭空消失；对拍里同时校验「排序后多重集不变」，正是抓这个。</li><li>循环条件是两个指针都要 <code>&lt; n</code>。只写 <code>odd &lt; n</code> 的话，偶数那一类会多写一格越界。</li><li>依赖题目保证「一半一半」。奇偶数量不等时，末尾的坑会取不到需要的奇偶，<code>odd</code>/<code>even</code> 卡住不出答案。</li><li>原地改数组并返回引用（原 java 返回的就是入参数组），调用方看到的是一份数据。</li></ol>
@@ -54,11 +56,14 @@ a{color:var(--acc)}
 <p><strong>关键观察</strong>：把下标当点、<code>nums[i]</code> 当边，这就是一张每个点出度恰好为 1 的函数图。值域是 <code>1..n</code>，所以<strong>没有点指向 0</strong>；下标有 <code>n+1</code> 个而可用的值只有 <code>n</code> 个，于是必有两个点指向同一点——那个点就是重复数，也是环的入口。0 不在环上，从 0 出发一定掉进环里。</p>
 <p><strong>状态与不变量</strong>：<code>slow</code> 每次走一步、<code>fast</code> 每次走两步，两步对一步差恒定，所以必定相遇；相遇点不一定是入口。相遇后把 <code>fast</code> 拉回起点 0，两人同步走一步，再相遇处就是入口——设起点到入口距离 <code>a</code>、环长 <code>c</code>，相遇时 slow 走了 <code>a+b</code>、fast 走了 <code>2(a+b)</code>，差 <code>a+b</code> 是 <code>c</code> 的倍数，所以 slow 再走 <code>a</code> 步正好回到入口，而 fast 从 0 走 <code>a</code> 步也正好到入口。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>int slow = nums[0], fast = nums[nums[0]];   // 已经各走一步，不用 0 当起点比较
+<pre><code>// 【语法提示】while 在条件成立时反复执行；return 结束函数并返回结果
+int slow = nums[0], fast = nums[nums[0]];   // 已经各走一步，不用 0 当起点比较
+// 当 slow != fast 成立时循环，执行大括号里的语句
 while (slow != fast) { slow = nums[slow]; fast = nums[nums[fast]]; }
 fast = 0;                                    // 回到起点（漏了这行就答错）
+// 当 slow != fast 成立时循环，执行大括号里的语句
 while (slow != fast) { fast = nums[fast]; slow = nums[slow]; }
-return slow;</code></pre>
+return slow;  // 返回 slow</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ol><li><code>fast = 0</code> 是这题唯一容易忘的一行。忘了它，两指针停在相遇点不动，函数返回环上任意一点；本次自测里那个变体对 <code>1 3 4 2 2</code> 返回 <strong>4</strong>，正确答案是 2。</li><li>两人必须同时从「已经走了一步」的位置起步。若用 <code>slow = fast = 0</code> 再进 while，第一步 <code>slow == fast</code> 直接退出。</li><li><code>n &lt; 2</code> 返回 -1。原 java 的 <code>nums == null</code> 检查在 C++ 没有对应物，只剩长度判断。</li><li>全程只读，符合「不修改数组」的硬要求——这也是它比「原地哈希」版本更受青睐的原因。</li></ol>
 <p><strong>自测</strong>：<code>5 / 1 3 4 2 2</code> → <code>2</code>；<code>2 / 1 1</code> → <code>1</code>（本次已运行）。对拍 800 组 <code>n &lt;= 60</code>，边界跑到 <code>n = 100000</code>、重复数是 1 和是 n 三种情形。</p>
@@ -70,8 +75,10 @@ return slow;</code></pre>
 <p><strong>为什么按这两版演进</strong>：第一版纯公式——<code>i</code> 处的水量 = <code>max(0, min(左max, 右max) - h[i])</code>，于是拿两个数组把「0..i 的最大值」和「i..n-1 的最大值」都存下来，答案一遍扫完。但公式里只出现了 <code>min(左max, 右max)</code>，<strong>较大那一侧的确切值根本用不上</strong>。第二版据此把两个数组压成两个变量：左右各维护「已经扫过部分的最大值」，哪边小就结算哪边——因为小的一侧面对的那堵墙一定够高。</p>
 <p><strong>状态与不变量</strong>：<code>lmax</code> 是 <code>[0, l]</code> 的最大值、<code>rmax</code> 是 <code>[r, n-1]</code> 的最大值；<code>[1, l-1]</code> 与 <code>[r+1, n-2]</code> 已结算完毕。<code>lmax &lt;= rmax</code> 时，<code>l</code> 右边至少存在 <code>rmax &gt;= lmax</code> 的柱子，所以 <code>min(左max, 右max)</code> 就是 <code>lmax</code>，可以直接结算。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>if (lmax &lt;= rmax) { ans += max(0, lmax - nums[l]); lmax = max(lmax, nums[l++]); }
-else              { ans += max(0, rmax - nums[r]); rmax = max(rmax, nums[r--]); }</code></pre>
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；++ 加 1，-- 减 1；min / max 取较小 / 较大的值
+// 如果 lmax &lt;= rmax 成立，执行大括号里的语句
+if (lmax &lt;= rmax) { ans += max(0, lmax - nums[l]); lmax = max(lmax, nums[l++]); }
+else              { ans += max(0, rmax - nums[r]); rmax = max(rmax, nums[r--]); }  // 否则走这个分支</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ol><li>比较的必须是 <code>lmax</code> 和 <code>rmax</code>，不是 <code>nums[l]</code> 和 <code>nums[r]</code>。后者看着更「对称」，实际错得离谱：对 <code>4 2 0 3 2 5</code> 那个变体本次实测输出 <strong>10</strong>，正确答案 9。</li><li><code>n &lt; 3</code> 直接返回 0。原 java 靠 <code>l = 1, r = n - 2</code> 让 <code>while</code> 自然不进，C++ 版显式挡一下更好读。</li><li>结算要在更新最大值<strong>之前</strong>：先用水位算钱，再把当前柱子并进 <code>lmax/rmax</code>。</li><li>答案用 <code>int</code> 就够但很贴边：<code>n = 20000</code>、两端 100000、中间全 0 时是 <code>(n-2) * 100000 = 1999800000</code>，离 <code>INT_MAX</code> 只剩 1.5 亿，别再放大数据。</li></ol>
 <p><strong>自测</strong>：LC 样例 12 根 → <code>trap1 = 6</code>、<code>trap2 = 6</code>；<code>4 2 0 3 2 5</code> → <code>9</code>、<code>9</code>（本次已运行）。对拍 600 组随机 + 全等高 / 单调升 / 单调降 / 两端高中间低，<code>n = 20000</code> 时两版互相交叉验证。</p>
@@ -82,10 +89,12 @@ else              { ans += max(0, rmax - nums[r]); rmax = max(rmax, nums[r--]); 
 <p><strong>关键观察</strong>：排序后，最重的人 <code>people[r]</code> 无论如何都得占一个船位。要省船只能让他跟别人拼，而跟他拼的人越轻越容易成功——所以只需要试<strong>最轻的</strong> <code>people[l]</code>：拼得上就两人一起走，拼不上说明谁也陪不动他，他自己走。</p>
 <p><strong>状态与不变量</strong>：<code>[0, l)</code> 已上船、<code>(r, n)</code> 已上船，<code>r</code> 始终是剩下的人里最重的。每轮至少消灭一个人（<code>limit</code> 不够时只消灭 <code>r</code>），所以循环必然在 <code>n</code> 步内结束，而每步恰好新增一条船。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>sum = (l == r) ? people[l] : people[l] + people[r];
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；a ? b : c：条件真取 b，假取 c；++ 加 1，-- 减 1
+// 把 (l == r) ? people[l] : people[l] + people[r] 的结果赋给 sum
+sum = (l == r) ? people[l] : people[l] + people[r];
 if (sum &gt; limit) r--;        // 最重的一人一船
 else { l++; r--; }           // 最轻的陪最重的一起走
-ans++;</code></pre>
+ans++;  // ans 加 1</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ol><li>必须排序。不排序直接双指针，本次自测里 <code>3 3 / 3 1 2</code> 输出 <strong>3</strong>，正确答案是 2——「最轻」和「最重」都在数组中间时，指针指的根本不是极值。</li><li><code>l == r</code> 单独算单人。写 <code>people[l] + people[r]</code> 会把自己加两遍，虽然本题这样算多半仍能过，但换题意就翻车。</li><li><code>sum &gt; limit</code> 判定用 <code>&gt;</code>（小于等于才算拼得上），别写成 <code>&gt;=</code>。</li><li>排序会原地改 <code>people</code>（原 java 的 <code>Arrays.sort</code> 也改），调用方要有心理准备。</li></ol>
 <p><strong>自测</strong>：<code>4 5 / 1 2 2 3</code> → <code>2</code>；<code>2 3 / 1 2</code> → <code>1</code>（本次已运行）。对拍用「对最重的人枚举每个搭档」的递归暴力，<code>n &lt;= 9</code> 共 400 组；边界 <code>n = 50000</code> 的满载 / 半载 / 全轻 / 全重四种。</p>
@@ -96,8 +105,9 @@ ans++;</code></pre>
 <p><strong>关键观察</strong>：容量 = <code>min(h[l], h[r]) * (r - l)</code>。向内收一步，宽度必然减一，所以只有<strong>高度可能变大</strong>时才有翻盘机会。高度由矮的那根决定，动高的那根，矮的还卡在原处，容量一定变小——于是动高的那根的所有候选可以整片淘汰，一次删掉一整列。</p>
 <p><strong>状态与不变量</strong>：<code>[l, r]</code> 是「还没被排除的候选区间」，每一步都用当前边界算一次面积，然后只移动较矮的一端（相等时移 <code>l</code>）。被移动的那一侧，它和另一侧所有更远柱子的组合都不可能更优。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>ans = max(ans, min(height[l], height[r]) * (r - l));
-if (height[l] &lt;= height[r]) l++; else r--;</code></pre>
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；++ 加 1，-- 减 1；min / max 取较小 / 较大的值
+ans = max(ans, min(height[l], height[r]) * (r - l));  // 更新 ans：取 ans 和右边式子中较大的值
+if (height[l] &lt;= height[r]) l++; else r--;  // 如果 height[l] &lt;= height[r] 成立，把 l++; else r 减 1</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ol><li>高度相等时移动哪边都对，代码统一移 <code>l</code>；别在等号上纠结，<code>&lt;=</code> 和 <code>&lt;</code> 都能过。</li><li>面积是 <code>long long</code> 量级的问题吗？LC 数据 <code>n = 1e5</code>、<code>h = 1e4</code>，最大 <code>1e9</code>，<code>int</code> 刚好装下；但 <code>min(...) * (r - l)</code> 是先 <code>int</code> 乘 <code>int</code>，再放大数据就得换 <code>long long</code>。</li><li><code>l &lt; r</code> 不进循环，空数组 / 单根线自然返回 0。</li><li>这题<strong>不能</strong>改成「只往高度大的方向走」或者二分：宽度单调减、高度不规则，只有淘汰法成立。</li></ol>
 <p><strong>自测</strong>：LC 样例 9 根 → <code>49</code>；<code>2 / 1 1</code> → <code>1</code>（本次已运行）。对拍 600 组小数据，<code>n = 1e5</code> 时和独立实现（按高度降序把下标插进 <code>set</code>，取最左/最右端点）交叉验证。</p>
@@ -108,7 +118,10 @@ if (height[l] &lt;= height[r]) l++; else r--;</code></pre>
 <p><strong>关键观察</strong>：半径必须够到「最难覆盖」的那栋房屋，所以答案是 <code>max</code>（每栋房屋到最近供暖器的距离）。两个数组都排序后，房屋从左往右扫时，离它最近的供暖器下标只可能变大——这就是同向双指针里唯一需要证明的一点：<code>j</code> 不回退。</p>
 <p><strong>状态与不变量</strong>：<code>j</code> 是「对当前房屋 <code>i</code> 来说最靠左的最优供暖器」。<code>best(i, j)</code> 成立的条件是 <code>j</code> 已经是最后一个，或者 <code>|h[j] - x| &lt; |h[j+1] - x|</code>；不成立就 <code>j++</code>，因为再往右只会更近，直到翻过拐点。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>while (!best(houses, heaters, i, j)) j++;
+<pre><code>// 【语法提示】while 在条件成立时反复执行；++ 加 1，-- 减 1；min / max 取较小 / 较大的值；
+//   abs 取绝对值
+while (!best(houses, heaters, i, j)) j++;
+// 更新 ans：取 ans 和 abs(heaters[j] - houses[i]) 中较大的值
 ans = max(ans, abs(heaters[j] - houses[i]));
 // best : j == m - 1 || |h[j] - x| &lt; |h[j+1] - x|</code></pre>
 <p><strong>边界与易错</strong>：</p>
@@ -121,8 +134,9 @@ ans = max(ans, abs(heaters[j] - houses[i]));
 <p><strong>关键观察</strong>：答案一定落在 <code>[1, n+1]</code>——<code>n</code> 个数最多摆满 <code>1..n</code>。于是可以让「值 <code>v</code> 回到下标 <code>v-1</code>」，能收集齐全的前缀有多长，答案就是它后面那个数。这里也是 PPT 的「其他」类：双指针不是用来扫元素的，<code>l</code> 划出已归位区、<code>r</code> 划出垃圾区，两个边界各自单调推进。</p>
 <p><strong>状态与不变量</strong>：<code>[0, l)</code> 已满足 <code>arr[i] == i + 1</code>；<code>[r, n)</code> 是垃圾区，放进去的数既不属于前段也永远不会被收集。答案最终是 <code>l + 1</code>。</p>
 <p><strong>关键一步</strong>（四种判断缺一不可）：</p>
-<pre><code>if (arr[l] == l + 1) l++;                                    // 已归位
-else if (arr[l] &lt;= l || arr[l] &gt; r || arr[arr[l] - 1] == arr[l])
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；++ 加 1，-- 减 1；swap 交换两个值
+if (arr[l] == l + 1) l++;                                    // 已归位
+else if (arr[l] &lt;= l || arr[l] &gt; r || arr[arr[l] - 1] == arr[l])  // 否则走这个分支
     swap(arr, l, --r);                                       // 垃圾，扔进垃圾区
 else swap(arr, l, arr[l] - 1);                               // 换回它该在的位置，l 不动</code></pre>
 <p><strong>边界与易错</strong>：</p>

@@ -38,9 +38,11 @@ a{color:var(--acc)}
 <p><strong>题目</strong>：长度 <code>n+1</code> 的数组 <code>arr</code>（下标 <code>0 ~ n</code>），一开始站在 <code>0</code>，每次必须向右跳 <code>[a,b]</code> 之间的<strong>整数</strong>距离。每落到一个位置 <code>i</code> 就拿到 <code>arr[i]</code>，位置一旦<strong>大于 <code>n</code></strong> 立刻停止。求最大得分。<code>1 ≤ n ≤ 2×10^5</code>，<code>1 ≤ a ≤ b ≤ n</code>，<code>-1000 ≤ arr[i] ≤ 1000</code>。</p>
 <p><strong>关键观察</strong>：能跳到 <code>i</code> 的前驱恰好是 <code>i-b ... i-a</code> 这一段，<code>i</code> 加 1 时整段右移一格，这就是滑动窗口最大值，队列里存下标、按 <code>dp</code> 值递减。PPT 把它定位成「单调队列优化基础题」。两个陷阱都不在队列本身：<strong>不可达状态不能进队</strong>，<strong>终点不是 <code>dp[n]</code></strong>。</p>
 <p><strong>关键一步</strong>：先 <code>add(i-a)</code> 补新右端，再 <code>overdue(i-b-1)</code> 删旧左端，最后取队头。</p>
-<pre><code>dp[0] = arr[0];
-l = r = 0;
-for (int i = 1; i &lt;= n; i++) {
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；a ? b : c：条件真取 b，假取 c；
+//   ++ 加 1，-- 减 1
+dp[0] = arr[0];  // 把 arr[0] 的结果赋给 dp[0]
+l = r = 0;  // 把 r = 0 的结果赋给 l
+for (int i = 1; i &lt;= n; i++) {  // for 循环：i &lt;= n 时执行，每轮 i++
     add(i - a);              // 新进窗口的下标
     overdue(i - b - 1);      // 刚滑出窗口的下标
     dp[i] = l &lt; r ? dp[queue[l]] + arr[i] : NA;   // NA = INT_MIN
@@ -55,10 +57,11 @@ for (int i = 1; i &lt;= n; i++) {
 <p><strong>题目</strong>：<code>n×m</code> 区域（行列从 1 开始），<code>k</code> 个能量点 <code>(i,j,v)</code> 位置互不相同。从<strong>第 1 行任意位置</strong>出发，每步下移到 <code>(i+1, j-t) ... (i+1, j+t)</code> 之一，到第 <code>n</code> 行停止，求能收集的最大能量。<code>1 ≤ n,m,k,t ≤ 4000</code>，<code>1 ≤ v ≤ 100</code>。</p>
 <p><strong>关键观察</strong>：和 Code01 同一个模子，窗口从「一维的一段」变成「上一行的一段」。差别有三处：本格价值先存进 <code>dp[i][j]</code>，所以转移是 <code>+=</code>；窗口每行要<strong>重开</strong>；<code>j+t</code> 会越列界，只有 <code>add</code> 里判上界。</p>
 <p><strong>关键一步</strong>：每行先 <code>l = r = 0</code>，把上一层 <code>j = 1 ... t</code> 全部灌进队列，再让 <code>j</code> 从 1 扫到 <code>m</code>，每步「补右端 → 删左端 → 取队头」。</p>
-<pre><code>for (int i = 2; i &lt;= n; i++) {
-    l = r = 0;
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；++ 加 1，-- 减 1
+for (int i = 2; i &lt;= n; i++) {  // for 循环：i &lt;= n 时执行，每轮 i++
+    l = r = 0;  // 把 r = 0 的结果赋给 l
     for (int j = 1; j &lt;= t; j++) add(i - 1, j);        // j=1 时窗口左半边越界，先灌进来
-    for (int j = 1; j &lt;= m; j++) {
+    for (int j = 1; j &lt;= m; j++) {  // for 循环：j &lt;= m 时执行，每轮 j++
         add(i - 1, j + t);                              // 右端跟着 j 走
         overdue(j - t - 1);                             // 左端滑出
         dp[i][j] += dp[i - 1][queue[l]];                // 注意是 +=
@@ -75,12 +78,14 @@ for (int i = 1; i &lt;= n; i++) {
 <p><strong>关键一步</strong>：把与 <code>j</code> 无关的 <code>sum[i]</code> 提出来，括号里就是只含 <code>j</code> 的指标。</p>
 <pre><code>dp[i] = sum[i] + max{ value(j) : j ∈ [i-k, i] }
 value(j) = (j == 0 ? 0 : dp[j-1] - sum[j])</code></pre>
-<pre><code>l = r = 0; queue[r++] = 0;
-for (int i = 1; i &lt;= n; i++) {
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   ++ 加 1，-- 减 1
+l = r = 0; queue[r++] = 0;  // 把 r = 0; queue[r++] = 0 的结果赋给 l
+for (int i = 1; i &lt;= n; i++) {  // for 循环：i &lt;= n 时执行，每轮 i++
     while (l &lt; r &amp;&amp; value(queue[r-1]) &lt;= value(i)) r--;   // 队列按 value 递减
     queue[r++] = i;
     if (l &lt; r &amp;&amp; queue[l] == i - k - 1) l++;              // 窗口是 [i-k, i]
-    dp[i] = value(queue[l]) + sum[i];
+    dp[i] = value(queue[l]) + sum[i];  // 把 value(queue[l]) + sum[i] 的结果赋给 dp[i]
 }</code></pre>
 <p><code>j = i</code> 那一支把 <code>+sum[i]</code> 抵消回 <code>dp[i-1]</code>，正好是「第 i 个不选」，所以「选」和「不选」被同一个窗口统一表达了，不用另写一支。</p>
 <p><strong>边界与易错</strong>：</p>
@@ -92,14 +97,17 @@ for (int i = 1; i &lt;= n; i++) {
 <p><strong>题目</strong>：<code>n</code> 块长度为 1 的木板（每块最多刷一次，也可不刷），<code>m</code> 个工人，工人 <code>(li, pi, si)</code> 必须刷<strong>连续</strong>一段、长度不超过 <code>li</code>、必须包含 <code>si</code> 号木板，每块得 <code>pi</code> 元。求最多挣多少。<code>1 ≤ n ≤ 16000</code>，<code>1 ≤ m ≤ 100</code>，<code>1 ≤ pi ≤ 10000</code>。</p>
 <p><strong>关键观察</strong>：全题的钥匙是<strong>按 <code>si</code> 升序排序</strong>。排完序，处理第 <code>i</code> 个工人时前面工人能刷的木板必然落在 <code>si</code> 左侧，<code>dp[i][j]</code>（前 i 个工人、前 j 块木板）这个前缀定义才成立。然后三种决策一个都不能少：工人不刷 / 第 j 块空着 / 工人刷 <code>[k+1, j]</code>。</p>
 <p><strong>关键一步</strong>：<code>dp[i-1][k] + pi*(j-k) = pi*j + (dp[i-1][k] - pi*k)</code>，<code>pi*j</code> 提出去，<code>value(i, pi, k) = dp[i-1][k] - pi*k</code> 只依赖上一行。窗口右端封死在 <code>si-1</code>（因为只在 <code>j ≥ si</code> 时取队头），所以<strong>先一次性灌满</strong> <code>[max(0, si-li), si-1]</code>，之后只淘汰不新增。</p>
-<pre><code>for (int j = max(0, si - li); j &lt; si; j++) {            // 一次灌满窗口
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   ++ 加 1，-- 减 1；min / max 取较小 / 较大的值
+for (int j = max(0, si - li); j &lt; si; j++) {            // 一次灌满窗口
     while (l &lt; r &amp;&amp; value(i,pi,queue[r-1]) &lt;= value(i,pi,j)) r--;
     queue[r++] = j;
 }
-for (int j = 1; j &lt;= n; j++) {
-    dp[i][j] = max(dp[i-1][j], dp[i][j-1]);
-    if (j &gt;= si) {
+for (int j = 1; j &lt;= n; j++) {  // for 循环：j &lt;= n 时执行，每轮 j++
+    dp[i][j] = max(dp[i-1][j], dp[i][j-1]);  // 把 max(dp[i-1][j], dp[i][j-1]) 的结果赋给 dp[i][j]
+    if (j &gt;= si) {  // 如果 j &gt;= si 成立，进入这个分支
         if (l &lt; r &amp;&amp; queue[l] == j - li - 1) l++;        // 左端滑出
+        // 如果 l &lt; r 成立，执行 dp[i][j] = max(dp[i][j], value(i,pi,queue[l]) + pi*j)
         if (l &lt; r) dp[i][j] = max(dp[i][j], value(i,pi,queue[l]) + pi*j);
     }
 }</code></pre>
@@ -112,15 +120,18 @@ for (int j = 1; j &lt;= n; j++) {
 <p><strong>题目</strong>：<code>n</code> 个工厂（位置、容量）、<code>m</code> 个机器人（位置），都在 x 轴上，同类位置互不相同。机器人必须进某个未超容量的工厂，花费是位置差的绝对值，数据保证修得完，求最小总距离。<code>1 ≤ n,m ≤ 100</code>，位置 <code>±10^9</code>。</p>
 <p><strong>关键观察</strong>：难点不在队列，而在一个必须证的性质——最优方案里每个工厂负责的机器人是<strong>连续一段</strong>，且各段按位置顺序排列、互不交叉。交换论证：<code>A</code> 在 <code>B</code> 左边却修了右边的 <code>x</code>、<code>B</code> 修了左边的 <code>y</code>（<code>y &lt; x</code>），换成 <code>A</code> 修 <code>y</code>、<code>B</code> 修 <code>x</code> 不会更差（<code>|A-y| + |B-x| ≤ |A-x| + |B-y|</code>），整理下去一定连续。有了它，<code>dp[i][j]</code>（前 i 工厂修前 j 机器人）就跑得通。</p>
 <p><strong>关键一步</strong>：<code>dp[i-1][s-1] + sum[j] - sum[s-1] = sum[j] + (dp[i-1][s-1] - sum[s-1])</code>，括号里定义成 <code>value(i, s)</code>，队列维护它<strong>最小</strong>，窗口长度 <code>cap</code>。</p>
-<pre><code>for (int j = 1; j &lt;= m; j++) sum[j] = sum[j-1] + dist(i, j);   // 前 j 个机器人到工厂 i 的距离和
-l = r = 0;
-for (int j = 1; j &lt;= m; j++) {
-    dp[i][j] = dp[i-1][j];
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   ++ 加 1，-- 减 1；min / max 取较小 / 较大的值
+for (int j = 1; j &lt;= m; j++) sum[j] = sum[j-1] + dist(i, j);   // 前 j 个机器人到工厂 i 的距离和
+l = r = 0;  // 把 r = 0 的结果赋给 l
+for (int j = 1; j &lt;= m; j++) {  // for 循环：j &lt;= m 时执行，每轮 j++
+    dp[i][j] = dp[i-1][j];  // 把 dp[i-1][j] 的结果赋给 dp[i][j]
     if (value(i, j) != NA) {                                  // 不可达不进队
         while (l &lt; r &amp;&amp; value(i, queue[r-1]) &gt;= value(i, j)) r--;
         queue[r++] = j;
     }
     if (l &lt; r &amp;&amp; queue[l] == j - cap) l++;                    // 窗口是 [j-cap+1, j]
+    // 如果 l &lt; r 成立，执行 dp[i][j] = min(dp[i][j], value(i, queue[l]) + sum[j])
     if (l &lt; r) dp[i][j] = min(dp[i][j], value(i, queue[l]) + sum[j]);
 }</code></pre>
 <p><strong>边界与易错</strong>：</p>
@@ -132,9 +143,12 @@ for (int j = 1; j &lt;= m; j++) {
 <p><strong>题目</strong>：长度 <code>n</code> 的数组（下标从 0），任意子数组的指标 = <strong>子数组和 × 子数组最小值</strong>，求所有子数组指标之和，模 <code>10^9+7</code>。<code>1 ≤ n ≤ 10^5</code>，<code>1 ≤ arr[i] ≤ 10^9</code>。</p>
 <p><strong>关键观察</strong>：不枚举子数组，而是<strong>枚举最小值落在哪个位置</strong>。对每个 <code>m</code>，让 <code>l</code> = 左边第一个严格更小的位置、<code>r</code> = 右边第一个不大于它的位置，则「最小值归给 <code>m</code>」的子数组恰好是 <code>a ∈ (l, m]</code>、<code>b ∈ [m, r)</code>。PPT 定位「公式加工 + 单调栈优化」，并建议先看 052 里的「子数组最小值之和」。</p>
 <p><strong>关键一步</strong>：弹栈条件用 <code>&gt;=</code>，弹栈触发点 <code>i</code> 就是被弹元素 <code>m</code> 的 <code>r</code>，弹完的栈顶就是 <code>l</code>。用 <code>&gt;=</code> 是为了让相等的最小值只被算一次——每个子数组统一归给它<strong>最右</strong>的那个最小值位置。然后把双重求和拆成两个「前缀和的区间和」，用 <code>sumsum</code>（前缀和的再前缀和）一次减出来。</p>
-<pre><code>while (size &gt; 0 &amp;&amp; arr[stack_[size-1]] &gt;= arr[i]) {
-    int m = stack_[--size];
-    int l = size &gt; 0 ? stack_[size-1] : -1;
+<pre><code>// 【语法提示】while 在条件成立时反复执行；a ? b : c：条件真取 b，假取 c；% 是取余；
+//   ++ 加 1，-- 减 1
+// 当 size &gt; 0 &amp;&amp; arr[stack_[size-1]] &gt;= arr[i] 成立时循环
+while (size &gt; 0 &amp;&amp; arr[stack_[size-1]] &gt;= arr[i]) {
+    int m = stack_[--size];  // 定义 m，初值 = stack_[--size]
+    int l = size &gt; 0 ? stack_[size-1] : -1;  // 定义 l，初值 = size &gt; 0 ? stack_[size-1] : -1
     ans = (ans + sum(arr, sumsum, l, m, i)) % MOD;     // r = i
 }
 ...
@@ -149,19 +163,22 @@ ans = (ans + sum(arr, sumsum, l, m, n)) % MOD;         // 收尾：r = n</code><
 <p><strong>题目</strong>：变序和 = 每个值只能<strong>减小或不变</strong>、必须把整体变成<strong>严格升序</strong>时能得到的最大累加和。例：<code>[1,100,7]</code> 变序和 14（变 <code>[1,6,7]</code>），<code>[5,4,9]</code> 变序和 16（变 <code>[3,4,9]</code>），<code>[1,4,2]</code> 变序和 3（变 <code>[0,1,2]</code>）。求 <code>arr</code> 所有<strong>子数组</strong>的变序和里的最大值。<code>1 ≤ n, arr[i] ≤ 10^6</code>。无原题，用对数器验证。</p>
 <p><strong>关键观察</strong>：单个数组的变序和是「从右往左顶格」：<code>b[n-1] = arr[n-1]</code>，<code>b[i] = min(arr[i], b[i+1]-1)</code>。固定右端 <code>i</code> 后，往左每走一步值最多降 1、还要被 <code>arr[j]</code> 封顶，于是形成一条<strong>阶梯</strong>。单调栈（栈内 <code>arr</code> 值严格递增）维护这些台阶，<code>dp[i]</code> = 以 <code>i</code> 结尾的最大变序和，答案取 <code>max dp[i]</code>。PPT 定位「较难的分析 + 单调栈优化」。</p>
 <p><strong>关键一步</strong>：<code>curVal = arr[i]</code>、<code>curIdx = i</code> 往左爬，每遇一个栈顶比较高度差和步数差：</p>
-<pre><code>while (curVal &gt; 0 &amp;&amp; size &gt; 0) {
-    int topVal = arr[stack_[size-1]];
+<pre><code>// 【语法提示】while 在条件成立时反复执行；if / else 根据条件走不同分支；++ 加 1，-- 减 1
+while (curVal &gt; 0 &amp;&amp; size &gt; 0) {  // 当 curVal &gt; 0 &amp;&amp; size &gt; 0 成立时循环
+    int topVal = arr[stack_[size-1]];  // 定义 topVal，初值 = arr[stack_[size-1]]
     if (topVal &gt;= curVal) { size--; }                    // 比当前还高，永远不是瓶颈，弹掉
-    else {
-        int idxDiff = curIdx - stack_[size-1];
-        int valDiff = curVal - topVal;
+    else {  // 否则（上面条件不成立时）
+        int idxDiff = curIdx - stack_[size-1];  // 定义 idxDiff，初值 = curIdx - stack_[size-1]
+        int valDiff = curVal - topVal;  // 定义 valDiff，初值 = curVal - topVal
         if (valDiff &gt;= idxDiff) {                         // 还没降到 topVal 就没数了 → 接上 dp[topIdx]
+            // dp[i] 加上 sum(curVal, idxDiff) + dp[stack_[size-1]]
             dp[i] += sum(curVal, idxDiff) + dp[stack_[size-1]];
-            curVal = 0; curIdx = 0; break;
+            curVal = 0; curIdx = 0; break;  // 把 0; curIdx = 0; break 的结果赋给 curVal
         } else {                                          // 走 idxDiff 步就降到底 → 这一段只能自己算
-            dp[i] += sum(curVal, idxDiff);
+            dp[i] += sum(curVal, idxDiff);  // dp[i] 加上 sum(curVal, idxDiff)
+            // curVal 减去 idxDiff; curIdx = stack_[size-1]
             curVal -= idxDiff; curIdx = stack_[size-1];
-            size--;
+            size--;  // size 减 1
         }
     }
 }
@@ -176,10 +193,15 @@ if (curVal &gt; 0) dp[i] += sum(curVal, curIdx + 1);         // 左边没台阶�
 <p><strong>题目</strong>：<code>n</code> 个箱子按顺序给出 <code>(码头, 重量)</code>，马车一次最多装 <code>a</code> 个、总重不超过 <code>b</code>，必须按顺序装、按顺序送，相邻同码头的箱子共享一趟停靠；装一次货算 1 个行程、送完最终还要回仓库。求最少行程。所有数据 <code>≤ 10^5</code>。</p>
 <p><strong>关键观察</strong>：一趟装 <code>boxes[l..r]</code> 的代价是 <code>2 + 分界数</code>（装货 1 + 至少 1 趟送货 + 码头变化次数）。<code>dp[i]</code> 是送完前 <code>i</code> 个箱子并回仓库的最少行程，<code>dp[r+1] = min_l dp[l] + cost(l..r)</code> 直接做是 <code>O(n^2)</code>。关键贪心：<code>dp</code> <strong>单调不减</strong>，所以把最后一趟最左边的箱子 <code>l</code> 挪给「之前的过程」时——<code>dp[l] == dp[l+1]</code> 挪了不亏、还让最后一趟更宽松，该挪；<code>dp[l] &lt; dp[l+1]</code> 挪了代价严格变大，绝不能挪。PPT 定位是「贪心分析 + 窗口优化，只用有限几个变量，无需单调队列/单调栈」。</p>
 <p><strong>关键一步</strong>：<code>l</code>、<code>r</code> 只前行，<code>weight</code>、<code>trip</code> 增量维护，三个收缩条件写成一行 <code>||</code>。</p>
-<pre><code>dp[1] = 2; int weight = boxes[0][1], trip = 2;
-for (int l = 0, r = 1; r &lt; n; r++) {
-    weight += boxes[r][1];
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   ++ 加 1，-- 减 1
+// 把 2; int weight = boxes[0][1], trip = 2 的结果赋给 dp[1]
+dp[1] = 2; int weight = boxes[0][1], trip = 2;
+for (int l = 0, r = 1; r &lt; n; r++) {  // for 循环：r &lt; n 时执行，每轮 r++
+    weight += boxes[r][1];  // weight 加上 boxes[r][1]
+    // 如果 boxes[r][0] != boxes[r-1][0] 成立，把 trip 加 1
     if (boxes[r][0] != boxes[r-1][0]) trip++;
+    // 当 r - l + 1 &gt; a || weight &gt; b || dp[l] == dp[l+1] 成立时循环
     while (r - l + 1 &gt; a || weight &gt; b || dp[l] == dp[l+1]) {
         weight -= boxes[l++][1];                        // 先取重量，l 再自增
         if (boxes[l][0] != boxes[l-1][0]) trip--;        // 比较「新左端」和「刚移出那箱」

@@ -36,8 +36,11 @@ a{color:var(--acc)}
 <span id="problem-code01_boundedknapsack" aria-hidden="true"></span><h3 id="p1">一、Code01：多重背包（P1776，暴力枚举版）</h3>
 <p><strong>关键观察</strong>：<code>dp[i][j]</code> 表示「前 i 种货物、容量 j 的最大价值」，第 i 种取 <code>k</code> 件（<code>0 ≤ k ≤ c[i]</code> 且 <code>k·w[i] ≤ j</code>），就是最朴素的三层循环；空间压缩后 <code>j</code> <strong>倒序</strong>——因为转移用的是 <code>dp[i-1]</code> 那一行，倒序保证 <code>dp[j - k·w[i]]</code> 还没被本种货物更新过。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>for (int j = t; j &gt;= 0; j--) {
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；++ 加 1，-- 减 1；min / max 取较小 / 较大的值
+for (int j = t; j &gt;= 0; j--) {  // for 循环：j &gt;= 0 时执行，每轮 j--
+    // for 循环：k &lt;= c[i] &amp;&amp; w[i] * k &lt;= j 时执行，每轮 k++
     for (int k = 1; k &lt;= c[i] &amp;&amp; w[i] * k &lt;= j; k++) {
+        // 更新 dp[j]：取 dp[j] 和 dp[j - k * w[i]] + k * v[i] 中较大的值
         dp[j] = max(dp[j], dp[j - k * w[i]] + k * v[i]);
     }
 }</code></pre>
@@ -48,11 +51,14 @@ a{color:var(--acc)}
 <span id="problem-code02_boundedknapsackwithbinarysplitting" aria-hidden="true"></span><h3 id="p2">二、Code02：多重背包：二进制分组优化（P1776）</h3>
 <p><strong>关键观察</strong>：<code>c</code> 件同种货物，任何 <code>0..c</code> 的取法都能用 <code>1,2,4,…,2^k, 剩下的</code> 这些「打包后的物品」拼出来（本质是二进制表示），所以拆成 <code>O(log c)</code> 个 01 背包物品就等价。这是比赛里最常用的写法：好写、不依赖特殊结构、复杂度已经够。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>for (int k = 1; k &lt;= cnt; k &lt;&lt;= 1) {
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   ++ 加 1，-- 减 1
+for (int k = 1; k &lt;= cnt; k &lt;&lt;= 1) {  // for 循环：k &lt;= cnt 时执行，每轮 k &lt;&lt;= 1
     v[++m] = k * value;
-    w[m] = k * weight;
-    cnt -= k;
+    w[m] = k * weight;  // 把 k * weight 的结果赋给 w[m]
+    cnt -= k;  // cnt 减去 k
 }
+// 如果 cnt &gt; 0 成立，执行大括号里的语句
 if (cnt &gt; 0) { v[++m] = cnt * value; w[m] = cnt * weight; }</code></pre>
 <p><strong>边界与易错</strong>：循环条件 <code>k &lt;= cnt</code> 里的 <code>cnt</code> 是<strong>边拆边减</strong>的（<code>cnt -= k</code> 写在循环体里），所以最后一组会自动是「余数」而不是又一个 2 的幂；拆完 <code>cnt &gt; 0</code> 还要补一组；<code>v</code>、<code>w</code> 数组必须按分组后的上界开——原 Java 是 <code>MAXN = 1001</code>，P1776 中 <code>n ≤ 100</code>、个数可达 <code>10^5</code>，最坏分组数约 <code>100 × 17 = 1700</code>，会越界，cpp 里已放大到 2001；每处理完一种货物，<code>m</code> 要接着往下加（<code>m</code> 是全局的衍生物品计数），一组数据开始前 <code>m = 0</code>；分组完走的是 01 背包的<strong>倒序</strong>模板。</p>
 <p><strong>自测</strong>：同一组输入 <code>4 20 / 3 9 3 / 5 9 1 / 9 4 2 / 8 1 3</code> → <code>47</code>，与 Code01、Code04 一致。本次已运行；若拆分的 <code>cnt</code> 没同步递减，会拆出多余的组，答案偏大。</p>
@@ -61,9 +67,11 @@ if (cnt &gt; 0) { v[++m] = cnt * value; w[m] = cnt * weight; }</code></pre>
 <span id="problem-code03_cherryblossomviewing" aria-hidden="true"></span><h3 id="p3">三、Code03：观赏樱花（P1833）</h3>
 <p><strong>关键观察</strong>：容量是「从 <code>hh:mm</code> 到 <code>hh:mm</code> 的分钟数」，物品是混合的——<code>cnt = 0</code> 表示可以看无限次（完全背包），否则是 <code>cnt</code> 次（多重背包）。统一做法：把 <code>cnt = 0</code> 改成一个足够大的数 <code>ENOUGH</code>，然后所有物品都做二进制分组，最后跑 01 背包模板，一份代码吃掉混合模型。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>if (cnt == 0) cnt = ENOUGH;                       // 完全背包 → 假装有 ENOUGH 个
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   ++ 加 1，-- 减 1；min / max 取较小 / 较大的值
+if (cnt == 0) cnt = ENOUGH;                       // 完全背包 → 假装有 ENOUGH 个
 for (int k = 1; k &lt;= cnt; k &lt;&lt;= 1) { v[++m] = k * val; w[m] = k * cost; cnt -= k; }
-if (cnt &gt; 0) { v[++m] = cnt * val; w[m] = cnt * cost; }
+if (cnt &gt; 0) { v[++m] = cnt * val; w[m] = cnt * cost; }  // 如果 cnt &gt; 0 成立，执行大括号里的语句
 ...
 for (int j = t; j &gt;= w[i]; j--) dp[j] = max(dp[j], dp[j - w[i]] + v[i]);</code></pre>
 <p><strong>边界与易错</strong>：算分钟数时如果 <code>minute1 &gt; minute2</code> 要<strong>借位</strong>：<code>hour2--; minute2 += 60;</code>，这一步漏了 <code>08:50 → 09:20</code> 会算成负数；<code>ENOUGH</code> 取 1001（<code>MAXW = 1001</code>，任何物品都不可能被选超过容量次），取太小会漏解、取太大数组又得跟着放大；<code>t</code> 单位是分钟，别把小时当容量；<code>dp</code> 是 <code>fill(dp, dp + t + 1, 0)</code> 后从 <code>w[i]</code> 倒序；<code>cnt = 0</code> 的改写在读入时做，别留到分组里再判。</p>
@@ -73,12 +81,17 @@ for (int j = t; j &gt;= w[i]; j--) dp[j] = max(dp[j], dp[j - w[i]] + v[i]);</cod
 <span id="problem-code04_boundedknapsackwithmonotonicqueue" aria-hidden="true"></span><h3 id="p4">四、Code04：多重背包：单调队列优化（P1776）</h3>
 <p><strong>关键观察</strong>：把容量按 <code>j mod w[i]</code> 分成若干组，组内 <code>j</code> 是等差数列，转移变成「在长度 <code>c[i]+1</code> 的滑动窗口里取最大指标 <code>dp[i-1][j] - (j/w[i])·v[i]</code>」——窗口最大值用单调队列 <code>O(1)</code> 摊还，于是内层的 <code>O(c)</code> 枚举被彻底消掉，整题 <code>O(n·t)</code>。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>for (int mod = 0; mod &lt;= min(t, w[i] - 1); mod++) {
-    l = r = 0;
-    for (int j = mod; j &lt;= t; j += w[i]) {
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   整数 / 整数是整除，小数部分丢掉；++ 加 1，-- 减 1
+// for 循环：mod &lt;= min(t, w[i] - 1) 时执行，每轮 mod++
+for (int mod = 0; mod &lt;= min(t, w[i] - 1); mod++) {
+    l = r = 0;  // 把 r = 0 的结果赋给 l
+    for (int j = mod; j &lt;= t; j += w[i]) {  // for 循环：j &lt;= t 时执行，每轮 j += w[i]
         while (l &lt; r &amp;&amp; value1(dp, i, queue[r - 1]) &lt;= value1(dp, i, j)) r--;
         queue[r++] = j;
+        // 如果 queue[l] == j - w[i] * (c[i] + 1 成立，把 ) l 加 1
         if (queue[l] == j - w[i] * (c[i] + 1)) l++;
+        // 把 value1(dp, i, queue[l]) + j / w[i] * v[i] 的结果赋给 dp[i][j]
         dp[i][j] = value1(dp, i, queue[l]) + j / w[i] * v[i];
     }
 }</code></pre>
@@ -89,17 +102,23 @@ for (int j = t; j &gt;= w[i]; j--) dp[j] = max(dp[j], dp[j - w[i]] + v[i]);</cod
 <span id="problem-code05_mixedknapsack" aria-hidden="true"></span><h3 id="p5">五、Code05：混合背包 / 硬币凑数（POJ 1742）</h3>
 <p><strong>关键观察</strong>：问的不是最大价值而是「<code>1..m</code> 里有多少个面值能被凑出来」，所以 DP 存 <code>bool</code>：<code>dp[j]</code> 表示 <code>j</code> 元能否凑出。每种硬币按数量分三种情形走不同方向——<code>c = 1</code> 用 01（<strong>倒序</strong>）、<code>c</code> 足够大用完全（<strong>正序</strong>）、其余用多重（按余数分组，<strong>从右往左</strong>，用窗口内的 <code>trueCnt</code> 记录「前面还剩几个能用的」）。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>if (cnt[i] == 1) {
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   a ? b : c：条件真取 b，假取 c；++ 加 1，-- 减 1
+if (cnt[i] == 1) {  // 如果 cnt[i] == 1 成立，进入这个分支
     for (int j = m; j &gt;= val[i]; j--) if (dp[j - val[i]]) dp[j] = true;
 } else if (val[i] * cnt[i] &gt; m) {
     for (int j = val[i]; j &lt;= m; j++) if (dp[j - val[i]]) dp[j] = true;
-} else {
-    for (int mod = 0; mod &lt; val[i]; mod++) {
-        int trueCnt = 0;
+} else {  // 否则（上面条件不成立时）
+    for (int mod = 0; mod &lt; val[i]; mod++) {  // for 循环：mod &lt; val[i] 时执行，每轮 mod++
+        int trueCnt = 0;  // 定义 trueCnt，初值 = 0
+        // for 循环：j &gt;= 0 &amp;&amp; size &lt;= cnt[i] 时执行，每轮 j -= val[i], size++
         for (int j = m - mod, size = 0; j &gt;= 0 &amp;&amp; size &lt;= cnt[i]; j -= val[i], size++)
-            trueCnt += dp[j] ? 1 : 0;
+            trueCnt += dp[j] ? 1 : 0;  // trueCnt 加上 dp[j] ? 1 : 0
+        // for 循环：j &gt;= 1 时执行，每轮 j -= val[i], l -= val[i]
         for (int j = m - mod, l = j - val[i] * (cnt[i] + 1); j &gt;= 1; j -= val[i], l -= val[i]) {
+            // 如果 dp[j] 成立，执行 trueCnt--; else if (trueCnt != 0) dp[j] = true
             if (dp[j]) trueCnt--; else if (trueCnt != 0) dp[j] = true;
+            // 如果 l &gt;= 0 成立，执行 trueCnt += dp[l] ? 1 : 0
             if (l &gt;= 0) trueCnt += dp[l] ? 1 : 0;
         }
     }

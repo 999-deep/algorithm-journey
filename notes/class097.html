@@ -37,10 +37,12 @@ a{color:var(--acc)}
 <span id="problem-code01_smallnumberisprime" aria-hidden="true"></span><h3 id="p1">一、Code01：判断一个数是不是质数（试除 O(√n)）</h3>
 <p><strong>关键观察</strong>：如果 n 有约数，那么最小的那个一定 ≤ √n——因为 n = a·b 且 a ≤ b 时必有 a ≤ √n。所以只需要试 2..⌊√n⌋，一个都除不尽就是质数。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>if (n &lt;= 1) return false;
-for (long long i = 2; i * i &lt;= n; i++)
-    if (n % i == 0) return false;
-return true;</code></pre>
+<pre><code>// 【语法提示】long long 是 64 位整数（约 ±9×10^18），防溢出；for 按「初值；条件；更新」重复执行；
+//   if / else 根据条件走不同分支；% 是取余
+if (n &lt;= 1) return false;  // 如果 n &lt;= 1 成立，返回 false
+for (long long i = 2; i * i &lt;= n; i++)  // for 循环：i * i &lt;= n 时执行，每轮 i++
+    if (n % i == 0) return false;  // 如果 n % i == 0 成立，返回 false
+return true;  // 返回 true</code></pre>
 <p><code>i</code> 必须是 64 位、<code>i * i</code> 也跟着是 64 位，否则 n 到 1e10 以上时 <code>i * i</code> 先溢出成负数，循环直接跑飞。</p>
 <p><strong>边界与易错</strong>：</p>
 <ul><li><code>n &lt;= 1</code> 全部是 <code>false</code>（0、1、负数；题面不给负数，但线上环境偶有 0/1）。</li><li><code>n = 2</code>：循环一次都不进，返回 <code>true</code>——这是最容易被「先判偶数」写法漏掉的点。</li><li><code>n = 4</code>、<code>9</code>、<code>1000001 = 101 * 9901</code>：只能被较小的因子抓住，用来确认循环从 2 开始而不是从 3。</li><li><code>i * i</code> 写成 <code>int</code>：n 超过 2^31 时 <code>i*i</code> 溢出，可能出现死循环（表现为 TLE 而不是 WA）。</li></ul>
@@ -49,7 +51,9 @@ return true;</code></pre>
 <span id="problem-code02_inputlong" aria-hidden="true"></span><h3 id="p2">二、Code02 前置：读入 long 会丢精度</h3>
 <p><strong>关键观察</strong>：Java 里 <code>StreamTokenizer.in.nval</code> 是 <code>double</code>。double 只有 52 位尾数（加隐含位 53 位有效），而 <code>long</code> 要 63 位才能表示全部整数——所以「读成 double 再转 long」在大数上必然丢低位。C++ 的 <code>cin &gt;&gt; double</code> 是同一回事。</p>
 <p><strong>关键一步</strong>：两个函数并排放，差别只有两行：</p>
-<pre><code>double in_nval; cin &gt;&gt; in_nval; long long num = (long long) in_nval;  // f1，丢精度
+<pre><code>// 【语法提示】long long 是 64 位整数（约 ±9×10^18），防溢出；string 是字符串类型；
+//   cin 读入，cout 输出
+double in_nval; cin &gt;&gt; in_nval; long long num = (long long) in_nval;  // f1，丢精度
 string str;     cin &gt;&gt; str;     long long num = stoll(str);           // f2，精确</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ul><li>丢的不是「低位随机值」，而是被舍入到最近的 double：<code>131237128371723187</code> 读成 <code>131237128371723184</code>，差 3。差 3 就足以让 Miller-Rabin 判错（质数判成合数或反之）。</li><li>小于 2^53 的数用 double 读其实没损失，所以小数据测不出来——这类坑必须用 1e17 级别的样例才能暴露。</li><li><code>stoll</code> 遇到空串/非数字会抛 <code>std::invalid_argument</code>：本文件 main 不喂输入直接跑，<code>cin</code> 失败后 <code>str</code> 为空，进程会 abort（本次实测退出码 <code>0xC0000374</code>）。演示程序的前提是「从标准输入给两个数」。</li><li>反过来说，<strong>纯 C++ 里 <code>cin &gt;&gt; long long</code> 本身是精确的</strong>，不需要这招；这一节的价值是解释原 Java 为什么必须先读字符串，以及任何 double 中转（<code>stof</code>、<code>atof</code>、读入后 <code>(long long)</code> 强转）都不能用于大整数。</li></ul>
@@ -65,14 +69,16 @@ f2函数测试读入
 <p><strong>为什么按这几版演进</strong>：</p>
 <table><thead><tr><th>版本</th><th>乘法怎么做</th><th>能撑多大</th><th>说明</th></tr></thead><tbody><tr><td>Code02_LargeNumberIsPrime1</td><td><code>(ans * n) % mod</code> 直接乘</td><td>n 约 < 3.04e9</td><td>最快，但 <code>ans*n</code> 超过 2^63 就静默溢出，原 Java 的 <code>long</code> 一模一样</td></tr><tr><td>Code02_LargeNumberIsPrime2</td><td><code>unsigned __int128</code> 中转</td><td>满 64 位（2^64-1）</td><td>对应原 Java 的 <code>BigInteger.isProbablePrime(rounds)</code>，概率版，<code>rounds</code> 轮</td></tr><tr><td>Code02_LargeNumberIsPrime3</td><td><code>__int128</code>（有符号）直接乘</td><td>64 位内（n < 2^63）</td><td>原 java 文件里本来就是一段 C++ 代码，作者用它说明「C++ 换 128 位就能过全部测试」</td></tr><tr><td>Code02_LargeNumberIsPrime4</td><td>龟速乘（加法倍增）</td><td>任意 mod</td><td>不依赖 <code>__int128</code>，每步 O(log n) 次加法</td></tr></tbody></table>
 <p><strong>关键一步</strong>：</p>
-<pre><code>// witness：n-1 = u * 2^t
-long long x1 = power(a, u, n), x2;
-for (int i = 1; i &lt;= t; i++) {
-    x2 = power(x1, 2, n);
+<pre><code>// 【语法提示】long long 是 64 位整数（约 ±9×10^18），防溢出；for 按「初值；条件；更新」重复执行；
+//   if / else 根据条件走不同分支；++ 加 1，-- 减 1
+// witness：n-1 = u * 2^t
+long long x1 = power(a, u, n), x2;  // 定义 x1，初值 = power(a, u, n), x2
+for (int i = 1; i &lt;= t; i++) {  // for 循环：i &lt;= t 时执行，每轮 i++
+    x2 = power(x1, 2, n);  // 把 power(x1, 2, n) 的结果赋给 x2
     if (x2 == 1 &amp;&amp; x1 != 1 &amp;&amp; x1 != n - 1) return true; // 非平凡平方根 → 合数
-    x1 = x2;
+    x1 = x2;  // 把 x2 的结果赋给 x1
 }
-return x1 != 1;</code></pre>
+return x1 != 1;  // 返回 x1 != 1</code></pre>
 <p>外层 <code>for (i = 0; i &lt; 12 &amp;&amp; p[i] &lt; n; i++) if (witness(p[i], n)) return false;</code>，任何一个底数抓到证据就判合数。</p>
 <p><strong>边界与易错</strong>：</p>
 <ul><li>溢出档位要记牢：<code>long long</code> 直乘在 mod ≈ 3.04e9 以上就可能错（√(2^63) ≈ 3.04e9）；有符号 <code>__int128</code> 在 mod < 2^63 时乘积 < 2^126 安全；<code>unsigned __int128</code> 可到 2^64-1。</li><li>底数表里 <code>p[i] &lt; n</code> 这个条件不能少：n = 2、3 时底数等于 n，<code>a^u mod n</code> 会算成 0 而误判合数。</li><li>概率版（<code>rounds</code> 轮）有 4^-rounds 的误判率，判题要用固定底数的确定性版；<code>isProbablePrime</code> 这个名字本身就是提醒。</li><li><code>1</code> 不是质数，<code>0</code>、负数直接 <code>false</code>，别只靠 <code>witness</code> 兜。</li><li>实测反例：<code>Code02_LargeNumberIsPrime1::millerRabin(2305843009213693951)</code>（2^61-1，质数）返回 <code>false</code>，就是 <code>ans * n % mod</code> 溢出——见文末实跑记录。</li></ul>
@@ -81,9 +87,12 @@ return x1 != 1;</code></pre>
 <span id="problem-code03_primefactors" aria-hidden="true"></span><h3 id="p4">四、Code03：质因子分解 / 按公因子求最大连通分量</h3>
 <p><strong>关键观察</strong>：试除到 √n 就能收集全部不同质因子——每发现一个因子就把它除干净（保证后续找到的都是质数），循环结束时若 n > 1，剩下的 n 本身就是最后一个质因子。LeetCode 952 的关键转化是：两个数只要有 >1 的公共因子就属于同一类，而「公共因子」可以由质因子传递——于是把每个质因子第一次出现的下标，与当前下标并到同一个集合里，最后取最大的集合大小。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>for (int i = 2; (long long) i * i &lt;= n; i++)
-    if (n % i == 0) { cout &lt;&lt; i &lt;&lt; &quot;\n&quot;; while (n % i == 0) n /= i; }
-if (n &gt; 1) cout &lt;&lt; n &lt;&lt; &quot;\n&quot;;</code></pre>
+<pre><code>// 【语法提示】long long 是 64 位整数（约 ±9×10^18），防溢出；for 按「初值；条件；更新」重复执行；
+//   if / else 根据条件走不同分支；% 是取余
+for (int i = 2; (long long) i * i &lt;= n; i++)  // for 循环：(long long) i * i &lt;= n 时执行，每轮 i++
+    // 如果 n % i == 0 成立，执行大括号里的语句
+    if (n % i == 0) { cout &lt;&lt; i &lt;&lt; "\n"; while (n % i == 0) n /= i; }
+if (n &gt; 1) cout &lt;&lt; n &lt;&lt; "\n";  // 如果 n &gt; 1 成立，执行 cout &lt;&lt; n &lt;&lt; "\n"</code></pre>
 <p>LC952 那边是 <code>factors[质因子]</code> 记第一次出现的下标，已占用就 <code>unionSets(factors[j], i)</code>，再 <code>count[find(i)]</code> 取 max。</p>
 <p><strong>边界与易错</strong>：</p>
 <ul><li><code>n = 1</code> 不输出任何因子（<code>if (n &gt; 1)</code> 兜住），LC952 里 1 没有任何质因子，永远单独成块，答案是 1 而不是 0。</li><li>重复质因子只输出一次（<code>while (n % i == 0) n /= i;</code>），少了这个 while 就会输出 <code>2 2 5 5 53 757</code>。</li><li><code>4012100 = 2² · 5² · 53 · 757</code>，是能同时测「除尽」和「尾巴 > 1」的样例。</li><li>LC952 的 <code>factors</code> 数组按最大值开（本实现 MAXV = 100001），元素超过 1e5 就得换 <code>unordered_map</code> 或先筛到 √max 再试除。</li><li>原 Java 的方法名叫 <code>union</code>，在 C++ 里是关键字——本移植改名为 <code>unionSets</code> 并在注释里说明，逻辑没动。</li></ul>
@@ -92,14 +101,17 @@ if (n &gt; 1) cout &lt;&lt; n &lt;&lt; &quot;\n&quot;;</code></pre>
 <span id="problem-code04_ehrlichandeuler" aria-hidden="true"></span><h3 id="p5">五、Code04：质数筛（埃氏筛、欧拉筛）</h3>
 <p><strong>关键观察</strong>：埃氏筛从 i = 2 起，<code>i</code> 没被标记过就是质数，然后把 i²、i²+i、… 全部标成合数；从 i² 开始是因为更小的倍数 i·2..i·(i-1) 已经被更小的质因子筛过了。欧拉筛再进一步：每个合数只被它的最小质因子筛一次，所以是严格 O(n)。如果只要个数，还可以「默认全是质数、只处理奇数、每标一个新合数就减一」，常数再砍一半。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>// 埃氏筛
-for (int i = 2; (long long) i * i &lt;= n; i++)
+<pre><code>// 【语法提示】long long 是 64 位整数（约 ±9×10^18），防溢出；for 按「初值；条件；更新」重复执行；
+//   if / else 根据条件走不同分支；% 是取余
+// 埃氏筛
+for (int i = 2; (long long) i * i &lt;= n; i++)  // for 循环：(long long) i * i &lt;= n 时执行，每轮 i++
+    // 如果 !visit[i] 成立，执行 for (long long j = (long long) i * i; j &lt;= n; j += i) visit[j] = true
     if (!visit[i]) for (long long j = (long long) i * i; j &lt;= n; j += i) visit[j] = true;
 
 // 欧拉筛
-for (int i = 2; i &lt;= n; i++) {
-    if (!visit[i]) prime[cnt++] = i;
-    for (int j = 0; j &lt; cnt; j++) {
+for (int i = 2; i &lt;= n; i++) {  // for 循环：i &lt;= n 时执行，每轮 i++
+    if (!visit[i]) prime[cnt++] = i;  // 如果 !visit[i] 成立，执行 prime[cnt++] = i
+    for (int j = 0; j &lt; cnt; j++) {  // for 循环：j &lt; cnt 时执行，每轮 j++
         if (prime[j] &gt; n / i) break;      // 用除法判越界，防 i*prime[j] 溢出
         visit[i * prime[j]] = true;
         if (i % prime[j] == 0) break;     // 保证只用最小质因子筛

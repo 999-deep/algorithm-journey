@@ -39,10 +39,14 @@ a{color:var(--acc)}
 <span id="problem-code01_segmentwithsegment1" aria-hidden="true"></span><h3 id="p1">一、Code01：二维区间最大缘分（HDU 1823）</h3>
 <p><strong>关键观察</strong>：一次查询是「身高 ∈ [a,b] 且 活泼度 ∈ [c,d] 的所有人里，缘分值最大」——一个二维矩形上的最大值。身高只有 101 个整数点（100~200），活泼度只有 1001 个（0.0~100.0，一位小数 → ×10 变整数），两维都很小、且都不带修改删除，于是直接开一颗「外层身高线段树 + 每个节点挂一颗活泼度线段树」的<strong>二维静态线段树</strong>，内层只存最大值。</p>
 <p><strong>关键一步</strong>：外层节点 <code>xi</code> 的整棵内层树都能复用，所以查询是「外层区间分解 → 命中节点就查它的内层区间最大值」，两层求 max 拼起来：</p>
-<pre><code>if (jobxl &lt;= xl &amp;&amp; xr &lt;= jobxr) {
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；return 结束函数并返回结果；
+//   min / max 取较小 / 较大的值
+if (jobxl &lt;= xl &amp;&amp; xr &lt;= jobxr) {  // 如果 jobxl &lt;= xl &amp;&amp; xr &lt;= jobxr 成立，进入这个分支
     return innerQuery(jobyl, jobyr, MINY, MAXY, xi, 1);   // 整个外层节点，交给内层
 }
+// 如果 jobxl &lt;= mid 成立，执行 ans = outerQuery(jobxl, jobxr, jobyl, jobyr, xl, mid, xi &lt;&lt; 1)
 if (jobxl &lt;= mid) ans = outerQuery(jobxl, jobxr, jobyl, jobyr, xl, mid, xi &lt;&lt; 1);
+// 如果 jobxr &gt; mid 成立，执行 ans = max(ans, outerQuery(..., mid + 1, xr, xi &lt;&lt; 1 | 1))
 if (jobxr &gt; mid)  ans = max(ans, outerQuery(..., mid + 1, xr, xi &lt;&lt; 1 | 1));</code></pre>
 <p>内层因为只做「单点更新 + 区间求 max」且<strong>没有删除</strong>，用不着惰性标记，<code>innerUpdate</code> 一路递归到叶子取 max 再回溯合并即可。</p>
 <p><strong>边界与易错</strong>：</p>
@@ -68,9 +72,13 @@ Q 150 150 100.0 100.0
 <span id="problem-code02_querykthmaximum1" aria-hidden="true"></span><h3 id="p2">二、Code02：区间加 + 区间第 k 大（P3332）</h3>
 <p><strong>关键观察</strong>：操作 1 是「数字 v 进 <code>[l, r]</code> 每个集合」，操作 2 是「<code>[l, r]</code> 所有集合的并集第 k 大」。所以<strong>外层建在值域（离散化后的数字排名）上、内层建在集合编号上</strong>：外层某个排名区间就代表「这些数值」，内层记「这个数值出现在哪些集合里、出现了几次」。这样第 k 大可以从外层根一路往右子树（值大的那边）找。</p>
 <p><strong>关键一步</strong>：外层往下走时，先用内层的区间求和拿到右子树的总个数，再决定去右还是去左：</p>
-<pre><code>long long rightsum = innerQuery(jobl, jobr, 1, n, root[i &lt;&lt; 1 | 1]);
+<pre><code>// 【语法提示】long long 是 64 位整数（约 ±9×10^18），防溢出；if / else 根据条件走不同分支；
+//   return 结束函数并返回结果
+// 定义 rightsum，初值 = innerQuery(jobl, jobr, 1, n, root[i &lt;&lt; 1 | 1])
+long long rightsum = innerQuery(jobl, jobr, 1, n, root[i &lt;&lt; 1 | 1]);
+// 如果 jobk &gt; rightsum 成立，返回 outerQuery(jobl, jobr, jobk - rightsum, l, mid, i &lt;&lt; 1)
 if (jobk &gt; rightsum) return outerQuery(jobl, jobr, jobk - rightsum, l, mid, i &lt;&lt; 1);
-else                 return outerQuery(jobl, jobr, jobk, mid + 1, r, i &lt;&lt; 1 | 1);</code></pre>
+else                 return outerQuery(jobl, jobr, jobk, mid + 1, r, i &lt;&lt; 1 | 1);  // 否则走这个分支</code></pre>
 <p>内层是「区间加 + 区间求和」的开点线段树，<code>innerAdd</code> 递归时顺手 <code>down()</code> 把标记推下去；一次操作 1 会让外层 <code>log</code> 个节点各做一次内层区间加。</p>
 <p><strong>边界与易错</strong>：</p>
 <ol><li><strong><code>innerQuery</code> 里的 <code>down()</code> 也会新建节点</strong>（<code>down</code> 里 <code>ls[i] = ++cnt</code>），所以查询同样吃节点池。这是这题最容易崩的地方：<code>MAXM * 210</code> 根本不够，实测满数据约 <code>9.15×10⁶</code> 个，<code>MAXM * 230 = 1.15×10⁷</code> 在别的加减比例下也会顶到（原视频注释记的是 <code>1.46×10⁷</code>），现在放大到 <code>MAXM * 400 = 2.0×10⁷</code>，约 400 MB。</li><li>操作 2 的 <code>k</code> 上限是 <code>2⁶³ - 1</code>。原 Java 版存成 <code>int</code> 会截断（总个数能到 <code>m × n = 2.5×10⁹</code>），C++ 版把 <code>ques[][3]</code> 整体改成 <code>long long</code>、<code>sum</code> 也是 <code>long long</code>，两边才对得上。</li><li><code>v</code> 可以是负数（<code>-n ≤ v ≤ n</code>），离散化要按 <code>long long</code> 读、<code>sort</code>，<code>kth()</code> 二分返回排名。</li><li><code>prepare()</code> 只把<strong>操作 1 的数字</strong>收进 <code>sorted</code>；操作 2 的 <code>c</code> 是排名不是值，不能一起扔进去。</li><li><code>s = 0</code> 时（全是查询、没有插入）题面不允许，但如果遇到要防 <code>outerQuery(1, 0, ...)</code>。</li></ol>
@@ -89,10 +97,12 @@ else                 return outerQuery(jobl, jobr, jobk, mid + 1, r, i &lt;&lt; 
 <span id="problem-code03_segmentwithbalanced1" aria-hidden="true"></span><h3 id="p3">三、Code03：二逼平衡树·线段树套替罪羊树（P3380，非正解）</h3>
 <p><strong>关键观察</strong>：五种操作全是「区间 + 值域」的组合。外层建在<strong>下标</strong>上（线段树），每个节点挂一颗<strong>替罪羊树</strong>维护该下标区间的值域——于是「<code>arr[x..y]</code> 里比 z 小的个数」就是外层区间分解到 <code>O(log n)</code> 个节点、每个节点在替罪羊树上查一次 <code>treeSmall</code>。</p>
 <p><strong>关键一步</strong>：操作 2（第 z 名）在这套结构里没有直接走法，只能<strong>带二分</strong>：值域是 <code>[0, 10⁸]</code>，二分最小的 <code>mid</code> 使得「小于等于 <code>mid</code> 的个数 ≥ z」：</p>
-<pre><code>while (l &lt;= r) {
-    mid = (l + r) &gt;&gt; 1;
+<pre><code>// 【语法提示】while 在条件成立时反复执行；if / else 根据条件走不同分支
+while (l &lt;= r) {  // 当 l &lt;= r 成立时循环
+    mid = (l + r) &gt;&gt; 1;  // 把 (l + r) &gt;&gt; 1 的结果赋给 mid
+    // 如果 small(jobl, jobr, mid + 1, 1, n, 1) + 1 &gt; jobk 成立，执行大括号里的语句
     if (small(jobl, jobr, mid + 1, 1, n, 1) + 1 &gt; jobk) { ans = mid; r = mid - 1; }
-    else l = mid + 1;
+    else l = mid + 1;  // 否则走这个分支
 }</code></pre>
 <p><code>small(..., mid+1, ...)</code> 数的是 <code>&lt; mid+1</code> 也就是 <code>≤ mid</code> 的个数，加 1 是转成排名。一步 <code>small</code> 是 <code>O(log n)</code> 个节点 × 替罪羊树 <code>O(log n)</code>，外面再套 <code>log 10⁸ ≈ 27</code> 层二分，于是单次操作 2 是 <code>O(log³)</code> ——<strong>这就是它非正解的原因</strong>，跟实现好坏无关。</p>
 <p><strong>边界与易错</strong>：</p>
@@ -114,7 +124,8 @@ else                 return outerQuery(jobl, jobr, jobk, mid + 1, r, i &lt;&lt; 
 <span id="problem-code04_indexwithsegment1" aria-hidden="true"></span><h3 id="p4">四、Code04：二逼平衡树·树状数组套权值线段树（P3380，正解）</h3>
 <p><strong>关键观察</strong>：同样五种操作，把外层从线段树换成<strong>树状数组</strong>、内层换成<strong>权值线段树</strong>（下标是离散化后的排名）。外层换成 BIT 的意义是：区间 <code>[l, r]</code> 不用再分解，直接拿 <code>root[r]</code> 的 <code>O(log n)</code> 个根减去 <code>root[l-1]</code> 的 <code>O(log n)</code> 个根。</p>
 <p><strong>关键一步</strong>：把两边的前缀根记进两个数组，然后<strong>所有根一起往下走、边减边累加</strong>，于是内层函数连「头节点」参数都不需要：</p>
-<pre><code>for (int i = r; i &gt; 0; i -= lowbit(i)) addTree[++cntadd] = root[i];
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；++ 加 1，-- 减 1；return 结束函数并返回结果
+for (int i = r; i &gt; 0; i -= lowbit(i)) addTree[++cntadd] = root[i];
 for (int i = l - 1; i &gt; 0; i -= lowbit(i)) minusTree[++cntminus] = root[i];
 return innerSmall(v, 1, s);      // 内部自己维护 addTree / minusTree</code></pre>
 <p><code>innerSmall</code> 每层把 <code>sum[ls[addTree[i]]]</code> 加上、<code>sum[ls[minusTree[i]]]</code> 减掉，再一起往同一侧走。这一步是树状数组套权值线段树相对于线段树套线段树的<strong>关键优化：少一个 log</strong>。</p>
@@ -126,11 +137,14 @@ return innerSmall(v, 1, s);      // 内部自己维护 addTree / minusTree</code
 <span id="problem-code05_dynamicrankings1" aria-hidden="true"></span><h3 id="p5">五、Code05：动态排名（P2617）</h3>
 <p><strong>关键观察</strong>：就是题 4 砍掉排名/前驱/后继，只留「单点改 + 区间第 k 小」。骨架一模一样：BIT 建在下标上、权值线段树建在离散化排名上，一次 <code>number(l, r, k)</code> 收两个前缀共 <code>O(log n)</code> 个根，一起往第 k 小的方向走。</p>
 <p><strong>关键一步</strong>：<code>innerQuery</code> 每层算左子树的个数和，决定往哪边走：</p>
-<pre><code>int leftsum = 0;
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   整数 / 整数是整除，小数部分丢掉；++ 加 1，-- 减 1
+int leftsum = 0;  // 定义 leftsum，初值 = 0
 for (int i = 1; i &lt;= cntadd; i++)   leftsum += sum[ls[addTree[i]]];
 for (int i = 1; i &lt;= cntminus; i++) leftsum -= sum[ls[minusTree[i]]];
+// 如果 jobk &lt;= leftsum 成立，执行大括号里的语句
 if (jobk &lt;= leftsum) { /* 两边都跳 ls，jobk 不变 */ }
-else                 { /* 两边都跳 rs，jobk -= leftsum */ }</code></pre>
+else                 { /* 两边都跳 rs，jobk -= leftsum */ }  // 否则走这个分支</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ol><li>输入是字母 <code>Q</code> / <code>C</code>，<code>fread</code> 版按 <code>nextToken()[0] == 'Q'</code> 判，别写成读整数。</li><li><code>C</code> 的新值必须进离散化（<code>prepare()</code> 里 <code>ques[i][0] == 2</code> 那段），否则新值找不到排名。</li><li>节点池 <code>MAXN * 130</code>，<strong>实测已经用到 12,665,088 / 13,000,130，只剩 2.6%</strong>。这是本集最紧的一处，换更强的数据很容易越界（见文末「待核实」）。</li><li><code>arr[i]</code> 在 <code>prepare()</code> 里就被换成排名了，之后 <code>update(x, y)</code> 也要用 <code>kth(y)</code> 换成排名再调用。</li></ol>
 <p><strong>自测</strong>：</p>
@@ -147,12 +161,13 @@ Q 1 3 3</code></pre>
 <span id="problem-code06_lineup1" aria-hidden="true"></span><h3 id="p6">六、Code06：排队·动态逆序对（P1975）</h3>
 <p><strong>关键观察</strong>：交换 <code>a</code>、<code>b</code> 两个位置的数，逆序对的变化<strong>只跟 <code>(a, b)</code> 之间的那些数有关</strong>：中间每个数都会和 <code>arr[a]</code>、<code>arr[b]</code> 各比一次，而中间的内部逆序对、以及两端与区间外的逆序对全都不变。所以只要能在「区间 × 值域」上数个数，就能 <code>O(log²)</code> 增量维护答案。</p>
 <p><strong>关键一步</strong>：四笔一加一减 + 最后补上 <code>arr[a]</code> 与 <code>arr[b]</code> 这一对：</p>
-<pre><code>ans -= query(a + 1, b - 1, 1, arr[a] - 1);        // 中间比 arr[a] 小的，交换后不再是逆序
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；++ 加 1，-- 减 1
+ans -= query(a + 1, b - 1, 1, arr[a] - 1);        // 中间比 arr[a] 小的，交换后不再是逆序
 ans += query(a + 1, b - 1, arr[a] + 1, s);        // 中间比 arr[a] 大的，交换后变成逆序
-ans -= query(a + 1, b - 1, arr[b] + 1, s);
-ans += query(a + 1, b - 1, 1, arr[b] - 1);
-if (arr[a] &lt; arr[b]) ans++;
-else if (arr[a] &gt; arr[b]) ans--;</code></pre>
+ans -= query(a + 1, b - 1, arr[b] + 1, s);  // ans 减去 query(a + 1, b - 1, arr[b] + 1, s)
+ans += query(a + 1, b - 1, 1, arr[b] - 1);  // ans 加上 query(a + 1, b - 1, 1, arr[b] - 1)
+if (arr[a] &lt; arr[b]) ans++;  // 如果 arr[a] &lt; arr[b] 成立，把 ans 加 1
+else if (arr[a] &gt; arr[b]) ans--;  // 否则如果 arr[a] &gt; arr[b] 成立，执行 ans--</code></pre>
 <p><code>query(al, ar, numl, numr)</code> 是「下标区间 <code>[al, ar]</code> 里值落在 <code>[numl, numr]</code> 的个数」：外层 BIT 走 <code>al-1</code> 和 <code>ar</code> 两个前缀，内层权值线段树做<strong>区间</strong>求和（所以 <code>innerQuery</code> 带 <code>jobl/jobr</code>）。</p>
 <p><strong>边界与易错</strong>：</p>
 <ol><li><strong>离散化要额外塞 <code>-INF</code> 和 <code>+INF</code> 两个哨兵</strong>。没有它们，<code>query(a+1, b-1, arr[a]+1, s)</code> 会出现 <code>jobl &gt; jobr</code> 的非法区间，<code>innerQuery</code> 会一直往不存在的区间递归。有了哨兵，真实数字的排名恒在 <code>[2, s-1]</code>，四笔查询的左端点永远 ≤ 右端点。本文件把 <code>INF</code> 取成 <code>1000000001</code>（比 <code>10⁹</code> 大 1），<code>-INF</code> 对应 <code>-1000000001</code>。</li><li><code>a &gt; b</code> 时先交换，<code>compute(a, b)</code> 里假设 <code>a</code> 在前。</li><li>初始逆序对不要用 BIT 单独写一遍：先把所有数插进结构，再 <code>for i = 2..n: ans += query(1, i-1, arr[i]+1, s)</code> 复用现成的 <code>query</code>。</li><li><code>n ≤ 2×10⁴</code>，逆序对最多约 <code>2×10⁸</code>，<code>int</code> 装得下（<code>&lt; 2³¹-1</code>）。</li><li>节点池 <code>MAXN * 80</code>，实测 <code>1,498,681 / 1,600,080</code>（94%），也比较紧。</li></ol>
@@ -170,7 +185,8 @@ else if (arr[a] &gt; arr[b]) ans--;</code></pre>
 <span id="problem-code07_networkmanagement1" aria-hidden="true"></span><h3 id="p7">七、Code07：网络管理·路径第 k 大（P4175）</h3>
 <p><strong>关键观察</strong>：点权会改，路径第 k 大。若直接建「根到 u 的版本」就没法改了，所以改用<strong>树上差分</strong>：让每个点 <code>i</code> 在 dfn 序上贡献两笔 <code>+1</code>（在 <code>dfn[i]</code>）和 <code>-1</code>（在 <code>dfn[i] + siz[i]</code>），那么「BIT 在 <code>dfn[u]</code> 处的前缀和」恰好等于<strong>根到 u 这条链上的权值分布</strong>——因为 <code>i</code> 的贡献能盖到 <code>dfn[u]</code> 当且仅当 <code>i</code> 是 <code>u</code> 的祖先。</p>
 <p><strong>关键一步</strong>：路径上四个前缀一拼，再转成「第几小」：</p>
-<pre><code>int num = deep[x] + deep[y] - deep[xylca] - deep[lcafa];   // 路径点数
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；return 结束函数并返回结果
+int num = deep[x] + deep[y] - deep[xylca] - deep[lcafa];   // 路径点数
 if (num &lt; k) return -1;                                     // 不够 k 个点
 // addTree: dfn[x] + dfn[y]   minusTree: dfn[lca] + dfn[fa[lca]]
 return sorted[innerQuery(num - k + 1, 1, s)];               // 第 k 大 = 第 num-k+1 小</code></pre>

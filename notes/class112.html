@@ -47,15 +47,16 @@ a{color:var(--acc)}
 <span id="problem-code01_switch" aria-hidden="true"></span><h3 id="p2">二、Code01 开关：翻转标记 + 亮灯计数（洛谷 P3870）</h3>
 <p><strong>关键观察</strong>：区间翻转时，亮灯数从 <code>light</code> 变成 <code>len - light</code>——<strong>不需要知道每盏灯的开关状态</strong>，只要知道段长和亮灯数。而翻转这个动作自己可以"欠着"：欠一次和欠三次等价，欠两次等于没欠。所以标记是<strong>布尔</strong>的，叠加方式是<strong>取反</strong>，不是"置 true"。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>static void lazy(int i, int n) {      // 把一次翻转作用到节点 i（区间长 n）
-    light[i] = n - light[i];
+<pre><code>// 【语法提示】if / else 根据条件走不同分支
+static void lazy(int i, int n) {      // 把一次翻转作用到节点 i（区间长 n）
+    light[i] = n - light[i];  // 把 n - light[i] 的结果赋给 light[i]
     rev[i] = !rev[i];                 // 不是 rev[i] = true
 }
-static void down(int i, int ln, int rn) {
-    if (rev[i]) {
-        lazy(i &lt;&lt; 1, ln);
-        lazy(i &lt;&lt; 1 | 1, rn);
-        rev[i] = false;
+static void down(int i, int ln, int rn) {  // 定义函数 down
+    if (rev[i]) {  // 如果 rev[i] 成立，进入这个分支
+        lazy(i &lt;&lt; 1, ln);  // 调用 lazy(i &lt;&lt; 1, ln)
+        lazy(i &lt;&lt; 1 | 1, rn);  // 调用 lazy(i &lt;&lt; 1 | 1, rn)
+        rev[i] = false;  // 把 false 的结果赋给 rev[i]
     }
 }</code></pre>
 <p><code>rev[i] = !rev[i]</code> 是整题的支点：连续两次翻转必须互相抵消，如果写成 <code>= true</code>，第二次翻转就会把第一次的"欠账"覆盖掉，相当于漏了。</p>
@@ -74,9 +75,10 @@ static void down(int i, int ln, int rn) {
 <pre><code>答案 = (左端点 ≤ r 的雷数) - (右端点 &lt; l 的雷数)</code></pre>
 <p>每种雷只有一个左端点，数左端点天然不重不漏；减掉的那部分是"整个落在 <code>[l,r]</code> 左边、根本没碰到"的雷。<strong>一行公式把"有多少种"变成了两个单点计数</strong>，而单点计数只需要"单点加、区间求和"，连懒标记都不用。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>int s = query(0, 1, jobr, 1, n, 1);                    // 左端点 ≤ jobr
+<pre><code>// 【语法提示】a ? b : c：条件真取 b，假取 c；cin 读入，cout 输出
+int s = query(0, 1, jobr, 1, n, 1);                    // 左端点 ≤ jobr
 int e = jobl == 1 ? 0 : query(1, 1, jobl - 1, 1, n, 1); // 右端点 &lt; jobl
-cout &lt;&lt; s - e &lt;&lt; '\n';</code></pre>
+cout &lt;&lt; s - e &lt;&lt; '\n';  // 输出 s - e &lt;&lt; '\n'</code></pre>
 <p><code>jobl == 1</code> 必须特判：<code>[1, 0]</code> 是空区间，<code>query</code> 进去会因为 <code>jobl &lt;= mid</code> 和 <code>jobr &gt; mid</code> 两个条件都不满足而返回 0 —— 其实结果也是 0，但显式特判把"没有更左区域"这层语义写明白了，也避免有人在别的实现里写出非法区间。</p>
 <p><strong>边界与易错</strong>：</p>
 <ol><li>两个树用同一个 <code>query</code>，靠 <code>jobt</code> 参数选 <code>bombStarts</code> 还是 <code>bombEnds</code>，别复制两份。</li><li>全树<strong>没有 <code>down</code></strong>：只有 <code>add(0, l)</code> 和 <code>add(1, r)</code> 两个单点加，任何时刻都不存在"整段欠账"。</li><li><code>add</code> 递归到最后 <code>l == r</code> 才 <code>++</code>，中间的 <code>up</code> 负责往上合并。</li><li>查询形式是 <code>query(0, 1, jobr)</code> 和 <code>query(1, 1, jobl - 1)</code>——<strong>前缀查询</strong>，不是 <code>[jobl, jobr]</code>。</li><li>减号两端都是"个数"，用 <code>int</code> 足够（<code>n, m ≤ 10⁵</code>）。</li></ol>
@@ -93,9 +95,12 @@ cout &lt;&lt; s - e &lt;&lt; '\n';</code></pre>
 <ul><li><code>diff[l] += k</code>（左边界突然多出 <code>k</code>）</li><li><code>diff[l+1 .. r] += d</code>（中间每步都多出一个 <code>d</code>）</li><li><code>diff[r+1] -= e</code>（右边界外突然少掉 <code>e</code>）</li></ul>
 <p>而 <code>a[p] = diff[1] + diff[2] + … + diff[p]</code>——<strong>单点查询变成前缀和查询</strong>。于是题变成"差分数组上区间加、前缀和查询"，正是 110 的模板。这就是 PPT 把 047（一维差分）列为前置的原因。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>long long e = k + d * (jobr - jobl);
-add(jobl, jobl, k, 1, n, 1);
+<pre><code>// 【语法提示】long long 是 64 位整数（约 ±9×10^18），防溢出；if / else 根据条件走不同分支
+long long e = k + d * (jobr - jobl);  // 定义 e，初值 = k + d * (jobr - jobl)
+add(jobl, jobl, k, 1, n, 1);  // 调用 add(jobl, jobl, k, 1, n, 1)
+// 如果 jobl + 1 &lt;= jobr 成立，执行 add(jobl + 1, jobr, d, 1, n, 1)
 if (jobl + 1 &lt;= jobr) add(jobl + 1, jobr, d, 1, n, 1);
+// 如果 jobr &lt; n 成立，执行 add(jobr + 1, jobr + 1, -e, 1, n, 1)
 if (jobr &lt; n)         add(jobr + 1, jobr + 1, -e, 1, n, 1);</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ol><li><code>jobl + 1 &gt; jobr</code>（区间长度 1）时，中间那段是空的，<strong>不能</strong>调 <code>add(l+1, r)</code>，否则左端点大于右端点。</li><li><code>jobr == n</code> 时没有 <code>diff[n+1]</code> 这一格，<strong>不能</strong>做第三段更新（数组越界，且那格本来就不存在）。</li><li><code>diff[1] = a[1]</code>（<code>pre</code> 初值 0），之后 <code>diff[i] = a[i] - a[i-1]</code>。</li><li><code>k</code>、<code>d</code>、<code>e</code> 用 <code>long long</code>：<code>d*(r-l)</code> 可能到 <code>10⁹ × 10⁵</code>。</li><li>查询是 <code>query(1, p)</code>（前缀），不是 <code>query(p, p)</code>——<code>a[p]</code> 是差分的前缀和。</li><li>区间加和区间求和两个 <code>add</code> 函数同名不同签名，C++ 允许重载，但<strong>别和字段同名</strong>（原 java 字段 <code>add</code> 已改名 <code>addv</code>）。</li></ol>
@@ -127,10 +132,11 @@ if (jobr &lt; n)         add(jobr + 1, jobr + 1, -e, 1, n, 1);</code></pre>
 <pre><code>Σ(x+v)² = Σx² + 2v·Σx + v²·n</code></pre>
 <p>代入就是 <code>sum2 += 2*v*sum1 + v*v*n</code>。这就是"存两个量"的全部理由——只要能用新量表达旧量，<code>lazy</code> 就成立。</p>
 <p><strong>关键一步</strong>（<strong>赋值顺序就是全部</strong>）：</p>
-<pre><code>static void lazy(int i, double v, int n) {
+<pre><code>// 【语法提示】按右侧注释逐行读，先弄清变量含义再看流程
+static void lazy(int i, double v, int n) {  // 定义函数 lazy
     sum2[i] += sum1[i] * v * 2 + v * v * n;   // 必须用「加 v 之前」的 sum1
-    sum1[i] += v * n;
-    addv[i] += v;
+    sum1[i] += v * n;  // sum1[i] 加上 v * n
+    addv[i] += v;  // addv[i] 加上 v
 }</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ol><li><strong>顺序</strong>：先 <code>sum2</code> 后 <code>sum1</code>。写反了，<code>sum2</code> 用的是已经加过 <code>v*n</code> 的新 <code>sum1</code>，结果偏大 <code>2v²n</code>——这是本集最容易被复制错的坑。</li><li>查询复用同一个 <code>query(double* sum, ...)</code>，靠传 <code>sum1</code> / <code>sum2</code> 区分两棵树。</li><li>方差公式用 <code>b/size - (a/size)*(a/size)</code>，<strong>不要</strong>写成 <code>(b - a*a/size)/size</code> 那种变形，浮点误差更大。</li><li>区间加 <code>v</code> 可能是 0，<code>addv[i] != 0</code> 的判据在 <code>v = 0</code> 时仍然正确（标记本来就是 0）。</li><li>输出 <code>%.4f</code>；<code>double</code> 精度在 P1471 的数据范围内足够。</li><li>原 java 注释说"逻辑完全正确但洛谷上 Java 版 MLE，只有 C++ 版能过全部用例"——所以本集给了两份：<code>MeanVariance1</code>（带 Kattio 的 Java 风格）和 <code>MeanVariance2</code>（精简 C++ 版）。两者输出必须一致，<code>tests.cpp</code> 专门互相校验。</li></ol>
@@ -147,7 +153,8 @@ if (jobr &lt; n)         add(jobr + 1, jobr + 1, -e, 1, n, 1);</code></pre>
 <span id="problem-extraquestion" aria-hidden="true"></span><h3 id="p7">七、附加题 色板游戏：30 种颜色压进一个 int（洛谷 P1558）</h3>
 <p><strong>关键观察</strong>：<code>T ≤ 30</code>，颜色集合正好能塞进一个 32 位 <code>int</code> 的位掩码。于是"这段区间上有哪些颜色"就是一个整数，<code>up</code> 变成<strong>按位或</strong>（并集），查询得到掩码后数 1 的个数就是颜色种数。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>static void up(int i)   { color[i] = color[i &lt;&lt; 1] | color[i &lt;&lt; 1 | 1]; }
+<pre><code>// 【语法提示】按右侧注释逐行读，先弄清变量含义再看流程
+static void up(int i)   { color[i] = color[i &lt;&lt; 1] | color[i &lt;&lt; 1 | 1]; }
 static void lazy(int i, int v) { color[i] = 1 &lt;&lt; v; change[i] = v; update[i] = true; }</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ol><li><code>lazy</code> 里是<strong>赋值</strong> <code>1 &lt;&lt; v</code>，不是 <code>|=</code>——"涂成颜色 v"是覆盖，用或运算会把旧颜色留下。</li><li><code>build</code> 里每个节点都设 <code>color[i] = 2</code>（<code>1&lt;&lt;1</code>），因为初始整段都是 1 号颜色，<strong>不是</strong> 0。</li><li>重置标记要单独一个 <code>bool update[]</code>：<code>change[i]</code> 为 0 时无法区分"没标记"和"重置成颜色 0"（颜色从 1 开始，但养成习惯更好）。</li><li>输入可能 <code>a &gt; b</code>，必须交换（题目不保证 <code>a ≤ b</code>）。</li><li>操作符是字符 <code>C</code>/<code>P</code>，Java 用 <code>in.sval</code> 读，C++ 直接 <code>char op</code>；读操作符和读数字要分清 <code>nextToken</code> 次数。</li><li>主函数读的是 <code>L T O</code> 里的<strong>第三个</strong>数当操作数（<code>T</code> 读了但只用来自检颜色上界），别把 <code>T</code> 当成操作数。</li><li>数 1 的个数：原版用位运算分治（讲解031 题6 的写法）；C++ 里 <code>__builtin_popcount</code> 更省事，但为了和 java 对照保留分治实现。</li><li><code>MAXN = 100001</code>，四个数组都是 <code>&lt;&lt; 2</code>。</li></ol>

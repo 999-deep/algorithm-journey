@@ -113,13 +113,15 @@ ans       = max over i of (maxEnd + start[i])</code></pre>
 <p><strong>题意</strong>：允许删掉数组里 1 个数字，然后在剩下的数组里取长度为 k 的连续段，求最大累加和；<code>n &lt;= k</code> 时删完不够 k 个，返回 0。</p>
 <p><strong>关键观察</strong>：删掉一个数之后，「连续」是<strong>在删后的数组里</strong>连续。回到原数组看，删后的一个长度 k 的连续段，恰好对应原数组的一个<strong>长度 k+1 的窗口</strong>，里面删掉了 1 个数。所以要最大化「窗口和 − 窗口内被删的那个数」，被删的当然取<strong>窗口最小值</strong>。</p>
 <p>于是滑动长度为 <code>k+1</code> 的窗口，用 <a href="../notes/class054.html">054 单调队列</a> 维护窗口最小值：</p>
-<pre><code>while (l&lt;r &amp;&amp; nums[window[r-1]] &gt;= nums[i]) r--;   // 队尾弹掉比新元素大的
+<pre><code>// 【语法提示】while 在条件成立时反复执行；if / else 根据条件走不同分支；++ 加 1，-- 减 1；
+//   min / max 取较小 / 较大的值
+while (l&lt;r &amp;&amp; nums[window[r-1]] &gt;= nums[i]) r--;   // 队尾弹掉比新元素大的
 window[r++] = i;                                   // 下标入队，队头永远是最小值的位置
-sum += nums[i];
-if (i &gt;= k) {
+sum += nums[i];  // sum 加上 nums[i]
+if (i &gt;= k) {  // 如果 i &gt;= k 成立，进入这个分支
     ans = max(ans, sum - nums[window[l]]);         // 减掉窗口最小值 = 删掉它
     if (window[l] == i - k) l++;                   // 队头过期（滑出窗口左端）
-    sum -= nums[i - k];
+    sum -= nums[i - k];  // sum 减去 nums[i - k]
 }</code></pre>
 <p><strong>为什么队列里存下标而不是值</strong>：要判过期（<code>window[l] == i - k</code>），还得回头取 <code>nums[window[l]]</code>，存下标两件事一起做。</p>
 <p><strong>为什么用 <code>&gt;=</code> 而不是 <code>&gt;</code></strong>：相等时弹掉旧的、留新的。留旧的在「和相等但新元素更靠右」时会提前过期，结果不变（因为值相同），但 <code>&gt;=</code> 让队列更短、更好推。这一处是可选的优化，两种都正确。</p>

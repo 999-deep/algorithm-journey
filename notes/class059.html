@@ -52,10 +52,13 @@ head[u] = cnt++;       // 头更新成新边</code></pre>
 <p><strong>为什么按这几版演进</strong>：LeetCode 版用 <code>vector&lt;vector&lt;int&gt;&gt;</code> + <code>vector&lt;int&gt; queue(numCourses)</code>，因为题目只给一个用例、且 n 有上限，写起来最短；牛客版是 ACM 多组数据，图的分配要按读到的 n 来，队列、入度、答案用静态数组；最终比赛版把图也换成链式前向星，彻底不碰 <code>new</code> 和容器——<code>n, m ≤ 2·10⁵</code> 时 <code>vector&lt;vector&lt;int&gt;&gt;</code> 的指针跳转和动态分配就开始付代价了。三版逻辑一模一样，差别只在"内存从哪来"。</p>
 <p><strong>状态与不变量</strong>：<code>indegree[i]</code> = 点 i 还没被"前面的点"消掉的入边数；<code>queue[l..r)</code> 中全部是当前入度为 0 的点。不变量：队列里每个点只出现一次（入度减到 0 的那一刻才入队）；<code>fill</code> 统计已出队数量；<code>fill == n</code> ⟺ 图无环。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>while (l &lt; r) {
-    int cur = queue[l++];
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   ++ 加 1，-- 减 1
+while (l &lt; r) {  // 当 l &lt; r 成立时循环
+    int cur = queue[l++];  // 定义 cur，初值 = queue[l++]
     cnt++;                                  // 或 ans[fill++] = cur
-    for (int next : graph[cur]) {
+    for (int next : graph[cur]) {  // for 循环：按括号里的规则重复执行
+        // 如果 --indegree[next] == 0 成立，执行 queue[r++] = next
         if (--indegree[next] == 0) queue[r++] = next;
     }
 }</code></pre>
@@ -70,11 +73,13 @@ head[u] = cnt++;       // 头更新成新边</code></pre>
 <p><strong>为什么手写堆</strong>：比赛里 <code>priority_queue</code> 的常数和额外空间都不如一个 <code>int heap[]</code> 数组加 <code>heapSize</code>；而且这题的点号就是 1..n，堆里只放 int，手写反而更短。</p>
 <p><strong>状态与不变量</strong>：<code>heap[0..heapSize)</code> 是小根堆，<code>heap[0]</code> 是当前最小；<code>push</code> 用上浮（<code>heapInsert</code>），<code>pop</code> 用下沉（<code>heapify</code>），<code>swap(i, j)</code> 只交换堆里两个位置。不变量：堆里每个点都入度已减到 0 且还没被取出。</p>
 <p><strong>关键一步</strong>：上浮的终止条件靠一句"自己跟自己比"：</p>
-<pre><code>int i = heapSize++;
-heap[i] = num;
+<pre><code>// 【语法提示】while 在条件成立时反复执行；整数 / 整数是整除，小数部分丢掉；++ 加 1，-- 减 1；
+//   swap 交换两个值
+int i = heapSize++;  // 定义 i，初值 = heapSize++
+heap[i] = num;  // 把 num 的结果赋给 heap[i]
 while (heap[i] &lt; heap[(i - 1) / 2]) {   // i == 0 时 (0-1)/2 == 0，比较自己，自然停
-    swap(i, (i - 1) / 2);
-    i = (i - 1) / 2;
+    swap(i, (i - 1) / 2);  // 交换 i 和  (i - 1) / 2
+    i = (i - 1) / 2;  // 把 (i - 1) / 2 的结果赋给 i
 }</code></pre>
 <p><code>(i-1)/2</code> 在 i = 0 时是 <code>-1/2</code>，C++ 整数除法向零截断得 <code>0</code>，正好指向自己——不用额外写 <code>i &gt; 0</code>。这也是为什么不能照搬 Python 的 <code>(i-1)//2</code>（那边得 -1，直接负下标）。</p>
 <p><strong>边界与易错</strong>：</p>
@@ -86,10 +91,13 @@ while (heap[i] &lt; heap[(i - 1) / 2]) {   // i == 0 时 (0-1)/2 == 0，比较�
 <p><strong>关键观察</strong>：字典已按外星字母序排好，那么<strong>相邻两个单词</strong>第一个不同的字符，就给出唯一一条确定的先后关系（<code>a &lt; b</code>）；后面的不同字符不再提供信息。把所有这样的关系建成 26 个点的图，跑拓扑排序，"取出的字母数 == 出现过的字母种类数"才说明有解。</p>
 <p><strong>状态与不变量</strong>：<code>indegree[c] == -1</code> 表示字母 c 从未出现；出现过的一律置 0 再累加。<code>kinds</code> 统计出现过的字母种类，最后 <code>ans.length() == kinds</code> 是唯一的成功判据。<code>visited</code> 不需要——每个相邻对只加一条边。</p>
 <p><strong>关键一步</strong>：前缀非法单独判，不能靠入度：</p>
-<pre><code>for (; j &lt; len; j++) {
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   ++ 加 1，-- 减 1；return 结束函数并返回结果
+for (; j &lt; len; j++) {  // for 循环：j &lt; len 时执行，每轮 j++
+    // 如果 cur[j] != next[j] 成立，执行大括号里的语句
     if (cur[j] != next[j]) { graph[...].push_back(...); indegree[...]++; break; }
 }
-if (j &lt; (int)cur.length() &amp;&amp; j == (int)next.length()) return &quot;&quot;;   // &quot;abc&quot; 排在 &quot;ab&quot; 前面，非法</code></pre>
+if (j &lt; (int)cur.length() &amp;&amp; j == (int)next.length()) return "";   // "abc" 排在 "ab" 前面，非法</code></pre>
 <p>循环自然结束时 <code>j == len</code>：若此时 <code>cur</code> 更长（<code>j == next.length() &lt; cur.length()</code>），说明短串排在长串前面——这违反字典序，直接无解。两个串完全相同则 <code>j == cur.length()</code>，第一个条件不成立，不算错。</p>
 <p><strong>边界与易错</strong>：</p>
 <ul><li>入度初值必须是 <code>-1</code> 而不是 <code>0</code>：否则没出现过的 23 个字母会混进拓扑序。</li><li>只取第一个不同字符，<strong>不要</strong>把后面每个不同位置都建成边——那些位置不构成任何约束，硬加会造出假环。</li><li>重复边（多对相邻词给出同一条 <code>a &lt; b</code>）会让入度重复累加，但拓扑排序照样对：那条边在图上出现几次，入度就减几次，正好抵消。这里没做去重，省一次 <code>set</code>。</li></ul>
@@ -101,9 +109,11 @@ if (j &lt; (int)cur.length() &amp;&amp; j == (int)next.length()) return &quot;&q
 <p><strong>为什么又是拓扑排序</strong>：把每个窗口当点，<code>indegree[i]</code> = 窗口 i 里"还没对上"的字符数（初值 m，每个对上减一）；位置 <code>p</code> 被擦掉时，所有包含 p 的窗口入度各减一。入度归零的窗口入队。<code>graph[p]</code> 存"哪些窗口需要位置 p 对上"。</p>
 <p><strong>状态与不变量</strong>：<code>visited[p]</code> 保证同一个位置只"释放"一次（多个窗口可能先后都覆盖它）；<code>path</code> 收集擦除顺序；<code>size == n - m + 1</code> ⟺ 所有窗口都被擦掉 ⟺ target 可以由 stamp 盖出来。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>for (int p = cur; p &lt; cur + m; p++)
-    if (!visited[p]) {
-        visited[p] = true;
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   ++ 加 1，-- 减 1
+for (int p = cur; p &lt; cur + m; p++)  // for 循环：p &lt; cur + m 时执行，每轮 p++
+    if (!visited[p]) {  // 如果 !visited[p] 成立，进入这个分支
+        visited[p] = true;  // 把 true 的结果赋给 visited[p]
         for (int w : graph[p]) if (--indegree[w] == 0) queue[r++] = w;
     }</code></pre>
 <p>不判 <code>visited</code> 就会把同一位置的贡献重复减，入度提前归零，造出假解。最后 <code>reverse(path)</code> 才是盖的顺序。</p>

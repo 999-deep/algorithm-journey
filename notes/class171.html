@@ -38,10 +38,13 @@ a{color:var(--acc)}
 <p><strong>关键观察</strong>：一对奶牛的贡献是 <code>max(vi,vj) * |xi-xj|</code>，<code>max</code> 不好拆。按 <code>v</code> <strong>升序</strong>排一遍，则每一对里<strong>靠后的那个 v 就是 max</strong>，贡献写成 <code>v_右 * |x_右 - x_左|</code>。于是问题变成：对每个右端点，统计所有左端点（下标更小）与它的距离和，再乘自己的 <code>v</code>。</p>
 <p><strong>为什么用 CDQ</strong>：直接做是 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.0641em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.02778em;">O</span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal">n</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mclose">)</span></span></span></span>。按排序后的下标分治，每一层只统计<strong>左半 → 右半</strong>的跨区对（区内由递归算），跨区时右半的 <code>v</code> 一定不小于左半的 <code>v</code>（因为全局按 <code>v</code> 升序，分治不改变下标顺序），<code>max</code> 就固定是右端点的 <code>v</code>。剩下的只有 <code>|x 差|</code>，而左右两半可以在归并时各自保持 <code>x</code> 有序。</p>
 <p><strong>关键一步</strong>：merge 时双指针 + 两个和。</p>
-<pre><code>long long rsum = 0, lsum = 0;            // 左半中 x &gt;= x2 的和 / x &lt; x2 的和
+<pre><code>// 【语法提示】long long 是 64 位整数（约 ±9×10^18），防溢出；for 按「初值；条件；更新」重复执行；
+//   ++ 加 1，-- 减 1
+long long rsum = 0, lsum = 0;            // 左半中 x &gt;= x2 的和 / x &lt; x2 的和
 for (int p1 = l; p1 &lt;= m; p1++) rsum += arr[p1].x;
-int p1 = l - 1;
-for (int p2 = m + 1; p2 &lt;= r; p2++) {
+int p1 = l - 1;  // 定义 p1，初值 = l - 1
+for (int p2 = m + 1; p2 &lt;= r; p2++) {  // for 循环：p2 &lt;= r 时执行，每轮 p2++
+    // 当 p1 + 1 &lt;= m &amp;&amp; arr[p1 + 1].x &lt; arr[p2].x 成立时循环
     while (p1 + 1 &lt;= m &amp;&amp; arr[p1 + 1].x &lt; arr[p2].x) {
         p1++; rsum -= arr[p1].x; lsum += arr[p1].x;
     }
@@ -57,9 +60,12 @@ for (int p2 = m + 1; p2 &lt;= r; p2++) {
 <span id="problem-code02_airobots1" aria-hidden="true"></span><h3 id="p2">二、Code02：机器人聊天对（CF1045G）</h3>
 <p><strong>关键观察</strong>：两个机器人能聊天要同时满足两条：<code>|xi-xj| &lt;= min(yi,yj)</code>（互相看得见）且 <code>|qi-qj| &lt;= k</code>（智商接近）。<code>min</code> 又是麻烦的来源。按 <code>y</code> <strong>降序</strong>排，则每一对里靠后的那个 <code>y</code> 更小，<code>min</code> 就是右端点的 <code>y</code>，条件化为 <code>x_左 ∈ [x_右 - y_右, x_右 + y_右]</code>。于是每个右端点要数的是：左半中智商落在 <code>[q_右-k, q_右+k]</code>、坐标落在自己可视区间里的点数。</p>
 <p><strong>关键一步</strong>：merge 时用一个<strong>智商滑动窗口</strong>维护左半元素，窗口里的点按坐标插进树状数组，右端点直接查区间和。</p>
-<pre><code>while (winl &lt;= m &amp;&amp; arr[winl].q &lt; arr[i].q - k) { add(arr[winl].x, -1); winl++; }
+<pre><code>// 【语法提示】while 在条件成立时反复执行；++ 加 1，-- 减 1
+// 当 winl &lt;= m &amp;&amp; arr[winl].q &lt; arr[i].q - k 成立时循环，执行大括号里的语句
+while (winl &lt;= m &amp;&amp; arr[winl].q &lt; arr[i].q - k) { add(arr[winl].x, -1); winl++; }
+// 当 winr + 1 &lt;= m &amp;&amp; arr[winr + 1].q &lt;= arr[i].q + k 成立时循环，执行大括号里的语句
 while (winr + 1 &lt;= m &amp;&amp; arr[winr + 1].q &lt;= arr[i].q + k) { winr++; add(arr[winr].x, 1); }
-ans += query(arr[i].l, arr[i].r);</code></pre>
+ans += query(arr[i].l, arr[i].r);  // ans 加上 query(arr[i].l, arr[i].r)</code></pre>
 <p>这里要求左右两半都按 <code>q</code> 有序，所以 merge 末尾对 <code>[l,r]</code> 做 <code>stable_sort</code>（按 <code>q</code>）供上一层使用。坐标要先离散化，<code>l/r</code> 是可视区间两端离散化后的排名（含自身，所以 <code>l &lt;= r</code> 一定成立）。</p>
 <p><strong>状态与不变量</strong>：<code>arr[i].x</code> 存坐标排名，<code>arr[i].l / arr[i].r</code> 是可视区间排名；树状数组下标是坐标排名，存的是「当前窗口内该坐标有几个点」。</p>
 <p><strong>边界与易错</strong>：</p>
@@ -71,16 +77,21 @@ ans += query(arr[i].l, arr[i].r);</code></pre>
 <p><strong>关键观察</strong>：只能「不执行」或「只执行一条」修改。对位置 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6595em;"></span><span class="mord mathnormal">i</span></span></span></span>，它的最终值只可能是原值或它自己收到过的修改值，所以最终值落在一个区间 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord mathnormal" style="margin-right:0.01968em;">l</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.03588em;">v</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.02778em;">r</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.03588em;">v</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose">]</span></span></span></span> 里，而且<strong>这些选择互不干扰</strong>（只有一条修改被真正执行，其余位置保持原值）。题目要的是「不管选哪条修改，这组下标都不下降」——即对选中的每个 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6595em;"></span><span class="mord mathnormal">i</span></span></span></span>，都要存在一个取值让整条链不降；等价于链上相邻两点满足 <code>v_j &lt;= lv_i</code> 且 <code>rv_j &lt;= v_i</code>。</p>
 <p><strong>转化为偏序</strong>：<code>dp[i]</code> 表示以 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6595em;"></span><span class="mord mathnormal">i</span></span></span></span> 结尾的最长合法链。转移条件是 <code>j &lt; i</code>、<code>v_j &lt;= lv_i</code>、<code>rv_j &lt;= v_i</code>，这是三维偏序上的最长链——用 CDQ 优化 dp，而不是静态统计。</p>
 <p><strong>CDQ 的顺序</strong>（这是「优化 dp」与「静态偏序」最大的区别）：</p>
-<pre><code>void cdq(int l, int r) {
-    if (l == r) return;
-    int mid = (l + r) / 2;
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；整数 / 整数是整除，小数部分丢掉；
+//   return 结束函数并返回结果
+void cdq(int l, int r) {  // 定义函数 cdq
+    if (l == r) return;  // 如果 l == r 成立，执行 return
+    int mid = (l + r) / 2;  // 定义 mid，初值 = (l + r) / 2
     cdq(l, mid);          // ① 左半算完
     mergeC(l, mid, r);    // ② 用左半更新右半
     cdq(mid + 1, r);      // ③ 最后算右半
 }</code></pre>
 <p>不能像静态版那样先两边都算完再合并：右半的 <code>dp</code> 依赖左半的最终 <code>dp</code>，必须等左半算完才能推。</p>
 <p><strong>关键一步</strong>：merge 里左半按 <code>v</code> 排、右半按 <code>lv</code> 排，双指针把 <code>v &lt;= lv</code> 的左元素塞进树状数组（下标 <code>rv</code>，存 <code>dp</code> 的最大值），右元素查 <code>1..v</code> 的前缀最大值再加 1。</p>
-<pre><code>while (p1 + 1 &lt;= m &amp;&amp; arr[p1 + 1].v &lt;= arr[p2].lv) { p1++; more(arr[p1].rv, dp[arr[p1].i]); }
+<pre><code>// 【语法提示】while 在条件成立时反复执行；++ 加 1，-- 减 1；min / max 取较小 / 较大的值
+// 当 p1 + 1 &lt;= m &amp;&amp; arr[p1 + 1].v &lt;= arr[p2].lv 成立时循环，执行大括号里的语句
+while (p1 + 1 &lt;= m &amp;&amp; arr[p1 + 1].v &lt;= arr[p2].lv) { p1++; more(arr[p1].rv, dp[arr[p1].i]); }
+// 更新 dp[arr[p2].i]：取 dp[arr[p2].i] 和 query(arr[p2].v) + 1 中较大的值
 dp[arr[p2].i] = max(dp[arr[p2].i], query(arr[p2].v) + 1);</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ul><li><strong>树状数组上界必须是值域</strong>：源码里 <code>more/clear</code> 写的是 <code>while (i &lt;= n)</code>，但 <code>i</code> 是 <code>rv</code>（最大 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord">1</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">5</span></span></span></span></span></span></span></span></span></span></span> 的值），只要某个 <code>rv &gt; n</code> 这个 <code>dp</code> 就写不进树。本仓库已改成 <code>VM = 100000</code>，见 <a href="../cpp/class171/Code03_Sequence1.cpp#L17">Code03_Sequence1.cpp:17</a> 与文件末尾的说明。构造反例：<code>n=3 m=2</code>，数组 <code>1 100000 100000</code>，修改 <code>(1,100000)</code>、<code>(2,100000)</code>，正确答案 3，旧上界输出 1（官方样例碰巧不触发）。</li><li>左半排序用 <code>v</code>、右半排序用 <code>lv</code>，两个字段别抄反。</li><li>清空树状数组只清被加进去的那 <code>p1-l+1</code> 个元素，不能整体清。</li><li><code>dp</code> 初值 1（至少选自己），答案取所有 <code>dp</code> 的最大值。</li><li><code>lv/rv</code> 的初值是原值，修改时对同一个位置做 <code>min/max</code> 累积。</li></ul>
@@ -91,8 +102,10 @@ dp[arr[p2].i] = max(dp[arr[p2].i], query(arr[p2].v) + 1);</code></pre>
 <p><strong>关键观察</strong>：时间顺序 + 高度不升 + 速度不升，是三维偏序上的最长链。但题目还要<strong>每枚导弹被拦的概率</strong>：在所有最优方案里，某枚导弹出现的比例。经典做法是正反各跑一遍 CDQ：</p>
 <ul><li><code>len1[i] / cnt1[i]</code>：以 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6595em;"></span><span class="mord mathnormal">i</span></span></span></span> <strong>结尾</strong>的最长不升链长度与方案数。</li><li>把数组整个翻转，再跑一遍「高度不降 + 速度不降」的 CDQ，得到 <code>len2[i] / cnt2[i]</code>：以 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6595em;"></span><span class="mord mathnormal">i</span></span></span></span> <strong>开头</strong>的最长链。翻转后再翻回来对齐下标。</li><li>只有 <code>len1[i] + len2[i] - 1 == 最优长度</code> 的导弹才可能出现在最优方案里；它的概率是 <code>cnt1[i] * cnt2[i] / 总方案数</code>，总方案数是所有 <code>len1[i] == 最优长度</code> 的 <code>cnt1[i]</code> 之和。</li></ul>
 <p><strong>关键一步</strong>：树状数组同时维护「前缀最大长度」和「取得该长度的方案数」，合并规则是最大值优先、相等则计数相加。</p>
-<pre><code>if (val &gt; treeVal[i]) { treeVal[i] = val; treeCnt[i] = cnt; }
-else if (val == treeVal[i]) { treeCnt[i] += cnt; }</code></pre>
+<pre><code>// 【语法提示】if / else 根据条件走不同分支
+// 如果 val &gt; treeVal[i] 成立，执行大括号里的语句
+if (val &gt; treeVal[i]) { treeVal[i] = val; treeCnt[i] = cnt; }
+else if (val == treeVal[i]) { treeCnt[i] += cnt; }  // 否则走这个分支</code></pre>
 <p>查询同理：沿 <code>lowbit</code> 跳，先比长度，相等再累加计数。见 <a href="../cpp/class171/Code04_Interceptor1.cpp#L39-L66">Code04_Interceptor1.cpp:39</a>。</p>
 <p><strong>状态与不变量</strong>：第一趟 CDQ 的 merge 里，左右两半都按 <code>h</code> 降序排，双指针 <code>h_左 &gt;= h_右</code>；树状数组下标用 <code>s - v + 1</code>（速度反序），于是查 <code>1..s-v+1</code> 就是「速度不小于当前」的部分。第二趟 CDQ 全部反向：按 <code>h</code> 升序、下标直接用 <code>v</code>。</p>
 <p><strong>边界与易错</strong>：</p>
@@ -106,9 +119,12 @@ else if (val == treeVal[i]) { treeCnt[i] += cnt; }</code></pre>
 <span id="problem-code05_cute1" aria-hidden="true"></span><h3 id="p5">五、Code05：德丽莎世界第一可爱（P5621）</h3>
 <p><strong>关键观察</strong>：四维偏序上的最大权链。一维已经用「排序」消掉了（按 <code>a</code> 升序），还剩 <code>b,c,d</code> 三维——一维分治 + 一维排序 + 一维树状数组已经不够，需要<strong>CDQ 套 CDQ</strong>：外层按 <code>a</code>（下标顺序）分治，内层在「按 <code>b</code> 排好序的序列」上再分治一层，<code>c</code> 用双指针、<code>d</code> 用树状数组。</p>
 <p><strong>关键一步</strong>：外层 merge 时把 <code>[l,r]</code> 拷进 <code>tmp1</code>，按 <code>b</code> 排序并打上「是否属于外层左半」的 <code>left</code> 标记，然后把整段交给内层 <code>cdq2</code>：</p>
-<pre><code>for (int i = l; i &lt;= r; i++) { tmp1[i] = arr[i]; tmp1[i].left = i &lt;= mid; }
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；a ? b : c：条件真取 b，假取 c；
+//   ++ 加 1，-- 减 1；return 结束函数并返回结果
+for (int i = l; i &lt;= r; i++) { tmp1[i] = arr[i]; tmp1[i].left = i &lt;= mid; }
+// 调用 sort 排序
 sort(tmp1 + l, tmp1 + r + 1, [](x, y){ return x.b != y.b ? x.b &lt; y.b : x.i &lt; y.i; });
-cdq2(l, r);</code></pre>
+cdq2(l, r);  // 调用 cdq2(l, r)</code></pre>
 <p>内层 <code>cdq2</code> 按 <code>tmp1</code> 的位置（即 <code>b</code> 序）分治，<code>mergeC</code> 里左半按 <code>c</code> 排、右半按 <code>c</code> 排，双指针把 <code>c_左 &lt;= c_右</code> 且 <code>left == true</code> 的对象塞进树状数组（下标 <code>d</code>，存 <code>dp</code>），右半里 <code>left == false</code> 的对象查前缀最大值并加自己的收益。</p>
 <p><strong>为什么要有 <code>left</code> 标记</strong>：内层的左半可能混着外层右半的对象，它们不能当「外层左 → 外层右」的贡献源；内层右半也可能混着外层左半的对象，它们不是这次跨区转移的目标。<code>left</code> 就是用来区分这两种身份的。</p>
 <p><strong>边界与易错</strong>：</p>
@@ -119,7 +135,10 @@ cdq2(l, r);</code></pre>
 <span id="problem-code06_treasure1" aria-hidden="true"></span><h3 id="p6">六、Code06：寻找宝藏（P4849）</h3>
 <p><strong>关键观察</strong>：和上一题同一个骨架——四维偏序上的最大权链——只是树状数组要同时维护「最大收益」和「取得该收益的方案数」，最后输出最大收益与方案数（模 998244353）。由于题目保证所有收益为正，四维相同的对象直接相加，不需要「只加正收益」的判断。</p>
 <p><strong>关键一步</strong>：<code>dp/cnt</code> 一起转移。</p>
-<pre><code>if (queryVal + tmp2[p2].v &gt; dp[id]) { dp[id] = queryVal + tmp2[p2].v; cnt[id] = queryCnt; }
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；% 是取余
+// 如果 queryVal + tmp2[p2].v &gt; dp[id] 成立，执行大括号里的语句
+if (queryVal + tmp2[p2].v &gt; dp[id]) { dp[id] = queryVal + tmp2[p2].v; cnt[id] = queryCnt; }
+// 否则走这个分支
 else if (queryVal + tmp2[p2].v == dp[id]) { cnt[id] = (cnt[id] + queryCnt) % MOD; }</code></pre>
 <p>树状数组节点里存 <code>treeVal/treeCnt</code>，<code>more</code> 时最大值替换、相等则计数相加，与上一集 P2487 的写法同构，只是取模。见 <a href="../cpp/class171/Code06_Treasure1.cpp#L37-L64">Code06_Treasure1.cpp:37</a>。</p>
 <p><strong>边界与易错</strong>：</p>

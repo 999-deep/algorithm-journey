@@ -48,11 +48,13 @@ a{color:var(--acc)}
 <p><strong>状态与不变量</strong></p>
 <ul><li><code>map: key -&gt; {value, version}</code>，<code>version</code> 是该 key 最后一次<strong>单点 put</strong> 的时钟。</li><li><code>setAllValue / setAllTime</code>：最后一次全表赋的值和它的时钟。</li><li><code>cnt</code>：单调递增的时钟，每次 put/setAll 都 <code>cnt++</code>。</li><li>不变量：key 的当前值 = <code>key.version &gt; setAllTime ? key.value : setAllValue</code>；key 不在 map 里才返回 -1。</li></ul>
 <p><strong>关键一步</strong></p>
-<pre><code>int get(int key) {
-    auto it = map.find(key);
-    if (it == map.end()) return -1;
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；return 结束函数并返回结果
+int get(int key) {  // 定义函数 get
+    auto it = map.find(key);  // 定义 it，初值 = map.find(key)
+    if (it == map.end()) return -1;  // 如果 it == map.end( 成立，执行 ) return -1
+    // 如果 it-&gt;second[1] &gt; setAllTime 成立，返回 it-&gt;second[0]
     if (it-&gt;second[1] &gt; setAllTime) return it-&gt;second[0];
-    return setAllValue;
+    return setAllValue;  // 返回 setAllValue
 }</code></pre>
 <p><code>put</code> 命中也要把 version 刷新成新的 <code>cnt++</code>，否则这个 key 会被误判成「比 setAll 旧」。</p>
 <p><strong>边界与易错</strong></p>
@@ -69,10 +71,11 @@ a{color:var(--acc)}
 <ul><li><code>keyNodeMap: key -&gt; Node*</code>，<code>Node</code> 存 key/value 和前后指针。</li><li><code>DoubleList</code> 维护 <code>head/tail/size</code>，<code>head</code> 最旧、<code>tail</code> 最新。</li><li>不变量：链表长度 = map 大小 ≤ capacity；map 里每个 key 的节点一定在链表上；<code>tail</code> 是最近一次 get/put 的 key。</li></ul>
 <p><strong>关键一步</strong></p>
 <p><code>get</code> 命中、<code>put</code> 命中，都要 <code>moveNodeToTail</code>；<code>put</code> 未命中且满了，先 <code>removeHead()</code> 拿到被淘汰节点，再 <code>map.erase(old-&gt;key)</code> 并 <code>delete old</code>，最后新建节点挂尾。</p>
-<pre><code>void moveNodeToTail(Node* node) {
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；return 结束函数并返回结果
+void moveNodeToTail(Node* node) {  // 定义函数 moveNodeToTail
     if (tail == node) return;          // 已经在尾，别把 tail 弄断
     if (head == node) {                // 是头，换头
-        head = node-&gt;next;
+        head = node-&gt;next;  // 把 node-&gt;next 的结果赋给 head
         head-&gt;last = nullptr;
     } else {                           // 中间，前后互连
         node-&gt;last-&gt;next = node-&gt;next;
@@ -81,7 +84,7 @@ a{color:var(--acc)}
     node-&gt;last = tail;
     node-&gt;next = nullptr;
     tail-&gt;next = node;
-    tail = node;
+    tail = node;  // 把 node 的结果赋给 tail
 }</code></pre>
 <p><strong>边界与易错</strong></p>
 <ul><li><code>capacity = 1</code>：<code>removeHead</code> 时 head 和 tail 是同一个节点，必须同时置空，否则尾指针悬空。</li><li><code>moveNodeToTail</code> 第一句先判 <code>tail == node</code>，不判会把 <code>tail-&gt;next</code> 指回自己。</li><li>淘汰的节点在 C++ 里必须 <code>delete</code>；<code>keyNodeMap.erase</code> 只删 map 里的指针。</li><li>析构函数要遍历链表释放，拷贝构造/赋值直接 <code>= delete</code>，避免两个对象共享节点。</li><li><code>get</code> 未命中不能动链表。</li></ul>
@@ -96,16 +99,17 @@ a{color:var(--acc)}
 <p><strong>状态与不变量</strong></p>
 <ul><li><code>arr: vector&lt;int&gt;</code>，所有元素紧凑排列，无空洞。</li><li><code>map: value -&gt; index</code>，<code>map[v]</code> 就是 v 在 arr 里的唯一位置。</li><li>不变量：<code>map.size() == arr.size()</code>；arr 里每个值都能在 map 查到，反之亦然。</li></ul>
 <p><strong>关键一步</strong></p>
-<pre><code>bool remove(int val) {
-    auto it = map.find(val);
-    if (it == map.end()) return false;
-    int valIndex = it-&gt;second;
-    int endValue = arr.back();
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；return 结束函数并返回结果
+bool remove(int val) {  // 定义函数 remove
+    auto it = map.find(val);  // 定义 it，初值 = map.find(val)
+    if (it == map.end()) return false;  // 如果 it == map.end( 成立，执行 ) return false
+    int valIndex = it-&gt;second;  // 定义 valIndex，初值 = it-&gt;second
+    int endValue = arr.back();  // 定义 endValue，初值 = arr.back()
     map[endValue] = valIndex;   // 末尾值搬到洞的位置
-    arr[valIndex] = endValue;
+    arr[valIndex] = endValue;  // 把 endValue 的结果赋给 arr[valIndex]
     map.erase(it);              // 再删被删值的记录
-    arr.pop_back();
-    return true;
+    arr.pop_back();  // 调用 arr.pop_back()
+    return true;  // 返回 true
 }</code></pre>
 <p><code>val == endValue</code> 时这套顺序也成立：先把自己写回原位，再 erase 自己，最后 pop。</p>
 <p><strong>边界与易错</strong></p>
@@ -122,19 +126,20 @@ a{color:var(--acc)}
 <ul><li><code>arr</code> 紧凑无空洞；<code>map: value -&gt; unordered_set&lt;int&gt;</code> 存该值所有下标。</li><li>不变量：每个值集合里的每个下标都指向 arr 中该值；<code>arr.size()</code> 等于所有集合大小之和。</li></ul>
 <p><strong>关键一步</strong></p>
 <p>删除时要分两种情况，这是本题唯一的坑：</p>
-<pre><code>int valAnyIndex = *valSet.begin();
-int endValue = arr.back();
-if (val == endValue) {
+<pre><code>// 【语法提示】if / else 根据条件走不同分支
+int valAnyIndex = *valSet.begin();  // 定义 valAnyIndex，初值 = *valSet.begin()
+int endValue = arr.back();  // 定义 endValue，初值 = arr.back()
+if (val == endValue) {  // 如果 val == endValue 成立，进入这个分支
     valSet.erase(arr.size() - 1);       // 同一个集合：只删末尾下标
-} else {
-    auto &amp;endSet = map[endValue];
+} else {  // 否则（上面条件不成立时）
+    auto &amp;endSet = map[endValue];  // 定义 auto 指针/引用 endSet，初值 = map[endValue]
     endSet.insert(valAnyIndex);         // 末尾值多了一个新位置
-    arr[valAnyIndex] = endValue;
+    arr[valAnyIndex] = endValue;  // 把 endValue 的结果赋给 arr[valAnyIndex]
     endSet.erase(arr.size() - 1);       // 它原来的末尾位置没了
     valSet.erase(valAnyIndex);          // 被删值少了一个位置
 }
-arr.pop_back();
-if (valSet.empty()) map.erase(val);</code></pre>
+arr.pop_back();  // 调用 arr.pop_back()
+if (valSet.empty()) map.erase(val);  // 如果 valSet.empty( 成立，执行 ) map.erase(val)</code></pre>
 <p>如果 <code>val == endValue</code> 也走 else，会先往同一个集合插入 <code>valAnyIndex</code>、再删末尾，集合里可能删错下标。</p>
 <p><strong>边界与易错</strong></p>
 <ul><li>删空一个值的集合后要 <code>map.erase(val)</code>，否则 <code>insert</code> 的返回值判断会错。</li><li><code>endSet</code> 和 <code>valSet</code> 可能是同一个 set，分支必须隔开。</li><li>取 <code>map[endValue]</code> 的引用后不要再做可能 rehash 的插入；本写法先取引用再操作同一个 key，安全。</li><li><code>insert</code> 的返回值是「插入后集合大小是否为 1」，不是「arr 是否变长」。</li></ul>
@@ -150,9 +155,13 @@ if (valSet.empty()) map.erase(val);</code></pre>
 <ul><li><code>maxHeap</code>（大根）存较小的一半，<code>minHeap</code>（小根）存较大的一半。</li><li>不变量：<code>maxHeap.size() == minHeap.size()</code> 或 <code>maxHeap.size() == minHeap.size() + 1</code>；<code>maxHeap.top() &lt;= minHeap.top()</code>。</li></ul>
 <p><strong>关键一步</strong></p>
 <p>插入先按堆顶选边，再平衡：</p>
-<pre><code>if (maxHeap.empty() || maxHeap.top() &gt;= num) maxHeap.push(num);
-else minHeap.push(num);
+<pre><code>// 【语法提示】if / else 根据条件走不同分支
+// 如果 maxHeap.empty( 成立，执行 || maxHeap.top() &gt;= num) maxHeap.push(num)
+if (maxHeap.empty() || maxHeap.top() &gt;= num) maxHeap.push(num);
+else minHeap.push(num);  // 否则走这个分支
+// 如果 maxHeap.size() == minHeap.size() + 2 成立，执行大括号里的语句
 if (maxHeap.size() == minHeap.size() + 2) { minHeap.push(maxHeap.top()); maxHeap.pop(); }
+// 否则走这个分支
 else if (minHeap.size() == maxHeap.size() + 2) { maxHeap.push(minHeap.top()); minHeap.pop(); }</code></pre>
 <p>中位数：两边一样大取平均，否则取多的那堆的堆顶（规定 maxHeap 多一个）。</p>
 <p><strong>边界与易错</strong></p>
@@ -168,12 +177,14 @@ else if (minHeap.size() == maxHeap.size() + 2) { maxHeap.push(minHeap.top()); mi
 <p><strong>状态与不变量</strong></p>
 <ul><li><code>valueTimes: value -&gt; 当前出现次数</code>。</li><li><code>cntValues: 次数 -&gt; vector&lt;value&gt;</code>，同一层按 push 时间递增。</li><li><code>topTimes</code>：当前最大出现次数（层号）。</li><li>不变量：<code>cntValues[f]</code> 里的元素出现次数都恰好是 f；<code>topTimes</code> 是最大的非空层；层内尾部是最近一次达到该次数的元素。</li></ul>
 <p><strong>关键一步</strong></p>
-<pre><code>int pop() {
-    int val = cntValues[topTimes].back();
-    cntValues[topTimes].pop_back();
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；++ 加 1，-- 减 1；return 结束函数并返回结果
+int pop() {  // 定义函数 pop
+    int val = cntValues[topTimes].back();  // 定义 val，初值 = cntValues[topTimes].back()
+    cntValues[topTimes].pop_back();  // 调用 cntValues[topTimes].pop_back()
     if (cntValues[topTimes].empty()) cntValues.erase(topTimes--);  // 先删当前层，再降
+    // 如果 --valueTimes[val] == 0 成立，执行 valueTimes.erase(val)
     if (--valueTimes[val] == 0) valueTimes.erase(val);
-    return val;
+    return val;  // 返回 val
 }</code></pre>
 <p><code>topTimes--</code> 是后置自减：<code>erase(topTimes)</code> 用的是旧层号，之后 <code>topTimes</code> 才减一。</p>
 <p><strong>边界与易错</strong></p>
@@ -190,7 +201,8 @@ else if (minHeap.size() == maxHeap.size() + 2) { maxHeap.push(minHeap.top()); mi
 <ul><li><code>Bucket { unordered_set&lt;string&gt; set; int cnt; Bucket *last, *next; }</code>。</li><li>两个哨兵：<code>head</code>（cnt=0，set 里放一个 <code>&quot;&quot;</code>）和 <code>tail</code>（cnt=INT_MAX，set 里放 <code>&quot;&quot;</code>），永不删除。</li><li><code>map: key -&gt; Bucket*</code>，每个 key 恰在一个桶里。</li><li>不变量：桶链按 cnt 严格递增；除哨兵外没有空桶；<code>head-&gt;next</code> 是最小次数桶，<code>tail-&gt;last</code> 是最大次数桶。</li></ul>
 <p><strong>关键一步</strong></p>
 <p><code>inc(key)</code>：key 不存在时，看 <code>head-&gt;next</code> 是不是 1 次桶，是就并入，否则新建 1 次桶插在 head 后；key 存在时，看 <code>bucket-&gt;next</code> 是不是 <code>cnt+1</code> 次桶，是就并入，否则新建插在 bucket 后。然后把 key 从旧桶摘掉，旧桶空了就摘链并 <code>delete</code>。<code>dec</code> 对称，但 <code>cnt == 1</code> 时直接 <code>map.erase(key)</code>，<strong>不能</strong>降到 0 次进 <code>head-&gt;next</code>。</p>
-<pre><code>string getMaxKey() { return *tail-&gt;last-&gt;set.begin(); }
+<pre><code>// 【语法提示】string 是字符串类型；return 结束函数并返回结果
+string getMaxKey() { return *tail-&gt;last-&gt;set.begin(); }
 string getMinKey() { return *head-&gt;next-&gt;set.begin(); }</code></pre>
 <p>空结构时 <code>head-&gt;next == tail</code>，<code>tail-&gt;set</code> 里的 <code>&quot;&quot;</code> 保证 <code>begin()</code> 可解引用，返回空串。</p>
 <p><strong>边界与易错</strong></p>
@@ -206,7 +218,8 @@ string getMinKey() { return *head-&gt;next-&gt;set.begin(); }</code></pre>
 <details>
 <summary>编译、自测与验证记录（点开）</summary>
 <p>编译环境：<code>../toolchain/w64devkit/bin/g++.exe</code>，<code>-std=c++17 -O2 -Wall</code>，<code>TMP=tmpdir/tmp</code>。</p>
-<pre><code>$ for f in cpp/class035/*.cpp; do g++ -std=c++17 -O2 -Wall &quot;$f&quot; -o &quot;tmpdir/$(basename &quot;$f&quot; .cpp).exe&quot;; done
+<pre><code>// 【语法提示】整数 / 整数是整除，小数部分丢掉；++ 加 1，-- 减 1
+$ for f in cpp/class035/*.cpp; do g++ -std=c++17 -O2 -Wall "$f" -o "tmpdir/$(basename "$f" .cpp).exe"; done
 === Code01_SetAllHashMap.cpp   exit=0
 === Code02_LRU.cpp             exit=0
 === Code03_InsertDeleteRandom.cpp  exit=0

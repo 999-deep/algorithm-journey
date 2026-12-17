@@ -41,9 +41,11 @@ a{color:var(--acc)}
 <table><thead><tr><th>版本</th><th>依据</th><th>能不能过负边</th><th>结果含不含「空路径」</th></tr></thead><tbody><tr><td>两遍 dfs</td><td>从任一点出发最远的点必是某条直径的端点</td><td><strong>不能</strong></td><td>只能选一条边（路径至少 1 条边）</td></tr><tr><td>树型 dp</td><td><code>dist[u] = max(0, max(dist[v]+w))</code> 往下走的最大和</td><td>能</td><td><code>dist</code> 初值 0，允许一条边都不选</td></tr><tr><td>化简版</td><td>同上，但把答案直接更新到全局</td><td>能</td><td><code>diameter = INT_MIN</code> 起步，必须至少选一条边</td></tr></tbody></table>
 <p>两遍 dfs 的失败原因：负边会让「离 1 号点最远的点」落在一条长负权链的末端，而它不一定是某条最长路径的起点。原注释也写明了这一点——「会有无法通过的用例，因为树上有负边」。</p>
 <p><strong>关键一步</strong>：树型 dp 的循环体只有一个，靠「先组合再更新」保证两条路径来自不同子树。</p>
-<pre><code>for (int e = head[u], v; e != 0; e = next[e]) {
-    v = to[e];
-    if (v != f) {
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   min / max 取较小 / 较大的值
+for (int e = head[u], v; e != 0; e = next[e]) {  // for 循环：e != 0 时执行，每轮 e = next[e]
+    v = to[e];  // 把 to[e] 的结果赋给 v
+    if (v != f) {  // 如果 v != f 成立，进入这个分支
         ans[u] = max(ans[u], dist[u] + dist[v] + weight[e]);   // 先拼
         dist[u] = max(dist[u], dist[v] + weight[e]);           // 再更新
     }
@@ -61,7 +63,9 @@ a{color:var(--acc)}
 <p><strong>题目</strong>：边权均为正，输出直径长度和「所有直径路径的公共部分」有几条边。<code>n ≤ 2×10⁵</code>。</p>
 <p><strong>关键观察</strong>：任取一条直径 <code>start → end</code>（<code>dist[i]</code> 是从 start 到 i 的距离）。直径上的点 i 如果还能<strong>不经过直径节点</strong>拐出一条长度等于 <code>dist[i]</code> 的支路，说明从那条支路进来也能凑出一条完整直径 ⇒ 公共段的左端至少缩到 i；若拐出的长度等于 <code>diameter - dist[i]</code>，说明拐出去的点可以顶替 end ⇒ 公共段右端最多到 i。所以只要扫一遍直径上每个点的 <code>maxDist</code>，两个判断各收一次边界，中间夹着的就是公共部分。</p>
 <p><strong>关键一步</strong>：从 end 往 start 扫（跳过两个端点），两个条件分别卡左端和右端。</p>
-<pre><code>for (int i = last[end]; i != start; i = last[i]) {
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支
+for (int i = last[end]; i != start; i = last[i]) {  // for 循环：i != start 时执行，每轮 i = last[i]
+    // 把 maxDistanceExceptDiameter(i, 0, 0) 的结果赋给 maxDist
     maxDist = maxDistanceExceptDiameter(i, 0, 0);
     if (maxDist == diameter - dist[i]) r = i;              // 右端内缩（每次都缩）
     if (maxDist == dist[i] &amp;&amp; l == start) l = i;           // 左端只缩一次
@@ -83,10 +87,12 @@ a{color:var(--acc)}
 <p><strong>题目</strong>：n 个点、m 条边、边权全 1，每个连通块是树。操作 1 x 输出 x 所在连通块的直径；操作 2 x y 若不连通就把两块连起来，且要求新连通块的直径<strong>尽量小</strong>（连法可选）。<code>n ≤ 3×10⁵</code>，操作 <code>q ≤ 3×10⁵</code>。</p>
 <p><strong>关键观察</strong>：两块各自直径 <code>dA</code>、<code>dB</code>，把连接点选在各自直径的<strong>中点</strong>时新直径最小，值为 <code>max(dA, dB, ⌈dA/2⌉ + ⌈dB/2⌉ + 1)</code>。原因是最远点一定在直径端点上，中点能同时把两侧的「半径」压到最小。<code>(d+1)/2</code> 就是 <code>⌈d/2⌉</code>（整数除法）。</p>
 <p><strong>关键一步</strong>：并查集打标签——<code>diameter</code> 只维护在<strong>代表点</strong>上，合并时算完新值直接写到新代表点上。</p>
-<pre><code>if (x != y) {
-    father[x] = y;
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；整数 / 整数是整除，小数部分丢掉；
+//   min / max 取较小 / 较大的值
+if (x != y) {  // 如果 x != y 成立，进入这个分支
+    father[x] = y;  // 把 y 的结果赋给 father[x]
     diameter[y] = max((diameter[x] + 1) / 2 + (diameter[y] + 1) / 2 + 1,
-                      max(diameter[x], diameter[y]));
+                      max(diameter[x], diameter[y]));  // 调用 max(diameter[x], diameter[y]))
 }</code></pre>
 <p>初始直径用树型 dp 一遍算出来（边权 1，<code>dist[v] + 1</code> 代替 <code>dist[v] + w</code>），只对<strong>还是代表点的 i</strong> 跑 <code>dp(i, 0)</code>。</p>
 <p><strong>边界与易错</strong>：</p>
@@ -122,13 +128,16 @@ dist[u] = max(dist[u], dist[v] + w);</code></pre>
 <ol><li><code>suml</code>：窗口左端 l 到直径起点 start 的距离（left 侧的点只能自己走过去）；</li><li><code>diameter - sumr</code>：窗口右端 r 到 end 的距离（右侧同理）；</li><li>窗口内每个直径点的 <code>maxDist[i]</code>：<strong>不经过直径节点</strong>能岔出去的最远距离。</li></ol>
 <p>于是问题变成「固定长度上限的滑动窗口，最小化窗口内 <code>maxDist</code> 的最大值」，用<strong>单调队列</strong>维护窗口最大值的递减序列，就能在 <code>O(直径长度)</code> 内扫完。</p>
 <p><strong>关键一步</strong>：r 只往前推、l 一格一格走，窗口和单调队列同步维护。</p>
-<pre><code>while (r != 0 &amp;&amp; sumr - suml + pred[r] &lt;= s) {         // 右端尽量远
+<pre><code>// 【语法提示】while 在条件成立时反复执行；if / else 根据条件走不同分支；++ 加 1，-- 减 1；
+//   min / max 取较小 / 较大的值
+while (r != 0 &amp;&amp; sumr - suml + pred[r] &lt;= s) {         // 右端尽量远
     while (h &lt; t &amp;&amp; maxDist[queue[t - 1]] &lt;= maxDist[r]) t--;
-    sumr += pred[r]; queue[t++] = r; r = last[r];
+    sumr += pred[r]; queue[t++] = r; r = last[r];  // sumr 加上 pred[r]; queue[t++] = r; r = last[r]
 }
+// 更新 ans：取 ans 和右边式子中较小的值
 ans = min(ans, max(max(suml, maxDist[queue[h]]), diameter - sumr));
 if (queue[h] == l) h++;                                // 左端出窗口
-suml += pred[l];</code></pre>
+suml += pred[l];  // suml 加上 pred[l]</code></pre>
 <p><code>pred[i]</code> 是「i 到父节点的边权」，沿直径方向恰好就是相邻两点的距离；<code>suml</code>、<code>sumr</code> 都是从 start 量起所以可以直接相减。</p>
 <p><strong>边界与易错</strong>：</p>
 <ol><li>窗口是<strong>左闭右开</strong>的 <code>[l, r)</code>：<code>r</code> 指向「窗口右端点的下一个点」，比较 <code>sumr - suml + pred[r] &lt;= s</code> 时别把 <code>pred[r]</code> 漏掉或多加一次。</li><li><code>maxDist[queue[h]]</code> 只能是<strong>窗口内</strong>的最大值：<code>queue[h] == l</code> 时 <code>h++</code> 把它踢出去，这一步放在统计答案之后、<code>suml += pred[l]</code> 之前。</li><li>s = 0 时窗口只能放一个点（<code>pred[r] &gt; 0</code> 立刻不满足），答案是「从该点出发到最远点的距离」的最小值——星星图上就是 1。别把 s = 0 当特判跳过。</li><li>边权可以是非 0 且 s 一般不是 0，<code>pred[]</code> 必须在<strong>第二遍 dfs</strong>（以 start 为根）里填，否则方向是反的。</li><li><code>diameterPath</code> 的 <code>fill</code> 右端同样要从 <code>n</code> 修成 <code>n + 1</code>。</li></ol>

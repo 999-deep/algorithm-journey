@@ -39,22 +39,28 @@ a{color:var(--acc)}
 <p><strong>关键观察</strong>：K-D 树把点集按维度切成矩形区域，每个节点维护子树的 <code>xmin/xmax/ymin/ymax</code>。查询点 <code>qi</code> 到某个子树的<strong>最近可能距离</strong>，就是它到该矩形包围盒的距离平方；如果这个下界都不小于当前最优 <code>ans</code>，这棵子树可以整棵跳过。建树时交替用 <code>x/y</code> 维（<code>dimension ^ 1</code>），也有按方差选维的 <code>build2</code>，本集 main 里默认用交替版。</p>
 <p><code>ans</code> 存的是<strong>距离平方</strong>，最后才开根；坐标到 <code>1e9</code>，平方和到 <code>2e18</code>，必须 <code>long long</code>。</p>
 <p><strong>关键一步</strong>：先走估计值小的一侧，另一侧只在严格更优时递归。</p>
-<pre><code>long long guess(int qi, int i) {
+<pre><code>// 【语法提示】long long 是 64 位整数（约 ±9×10^18），防溢出；if / else 根据条件走不同分支；
+//   a ? b : c：条件真取 b，假取 c；return 结束函数并返回结果
+long long guess(int qi, int i) {  // 定义函数 guess
+    // 定义变量 dx，初值 = 右边表达式的结果
     long long dx = qx &lt; xmin[i] ? xmin[i] - qx : (qx &gt; xmax[i] ? qx - xmax[i] : 0);
+    // 定义变量 dy，初值 = 右边表达式的结果
     long long dy = qy &lt; ymin[i] ? ymin[i] - qy : (qy &gt; ymax[i] ? qy - ymax[i] : 0);
-    return dx * dx + dy * dy;
+    return dx * dx + dy * dy;  // 返回 dx * dx + dy * dy
 }
 
-void updateAns(int qi, int i) {
-    if (i == 0) return;
+void updateAns(int qi, int i) {  // 定义函数 updateAns
+    if (i == 0) return;  // 如果 i == 0 成立，执行 return
+    // 如果 qi != i 成立，执行 ans = min(ans, dist(qi, i))
     if (qi != i) ans = min(ans, dist(qi, i));
+    // 定义 gl，初值 = guess(qi, ls[i]), gr = guess(qi, rs[i])
     long long gl = guess(qi, ls[i]), gr = guess(qi, rs[i]);
-    if (gl &lt; gr) {
-        if (gl &lt; ans) updateAns(qi, ls[i]);
-        if (gr &lt; ans) updateAns(qi, rs[i]);
-    } else {
-        if (gr &lt; ans) updateAns(qi, rs[i]);
-        if (gl &lt; ans) updateAns(qi, ls[i]);
+    if (gl &lt; gr) {  // 如果 gl &lt; gr 成立，进入这个分支
+        if (gl &lt; ans) updateAns(qi, ls[i]);  // 如果 gl &lt; ans 成立，执行 updateAns(qi, ls[i])
+        if (gr &lt; ans) updateAns(qi, rs[i]);  // 如果 gr &lt; ans 成立，执行 updateAns(qi, rs[i])
+    } else {  // 否则（上面条件不成立时）
+        if (gr &lt; ans) updateAns(qi, rs[i]);  // 如果 gr &lt; ans 成立，执行 updateAns(qi, rs[i])
+        if (gl &lt; ans) updateAns(qi, ls[i]);  // 如果 gl &lt; ans 成立，执行 updateAns(qi, ls[i])
     }
 }</code></pre>
 <p><strong>边界与易错</strong>：</p>
@@ -68,17 +74,21 @@ void updateAns(int qi, int i) {
 <span id="problem-code02_querykthfarthest1" aria-hidden="true"></span><h3 id="p2">二、查询第 k 远（Code02_QueryKthFarthest）</h3>
 <p><strong>关键观察</strong>：维护一个大小为 <code>qk</code> 的小根堆，堆顶是「当前第 <code>qk</code> 远里最差」的点；新点比堆顶更远就替换。题目规定<strong>距离相同编号小的更远</strong>，所以比较器在距离相等时把编号大的判为更差。K-D 树的估计函数换成「点到包围盒的<strong>最大</strong>距离」：矩形最远角。</p>
 <p><strong>关键一步</strong>：比较器写清平局规则，剪枝必须 <code>&gt;=</code>。</p>
-<pre><code>struct HeapCmp {
+<pre><code>// 【语法提示】long long 是 64 位整数（约 ±9×10^18），防溢出；if / else 根据条件走不同分支；
+//   return 结束函数并返回结果；min / max 取较小 / 较大的值
+struct HeapCmp {  // 定义 HeapCmp 这个类型
     bool operator()(const HeapNode&amp; a, const HeapNode&amp; b) const {
         if (a.d != b.d) return a.d &gt; b.d;   // 距离小的在堆顶（先淘汰）
         return a.id &lt; b.id;                 // 同距时编号大的更差，先淘汰
     }
 };
 
-long long guess(long long qx, long long qy, int i) {
+long long guess(long long qx, long long qy, int i) {  // 定义函数 guess
+    // 定义 dx，初值 = max(abs(qx - xmin[i]), abs(qx - xmax[i]))
     long long dx = max(abs(qx - xmin[i]), abs(qx - xmax[i]));
+    // 定义 dy，初值 = max(abs(qy - ymin[i]), abs(qy - ymax[i]))
     long long dy = max(abs(qy - ymin[i]), abs(qy - ymax[i]));
-    return dx * dx + dy * dy;
+    return dx * dx + dy * dy;  // 返回 dx * dx + dy * dy
 }</code></pre>
 <p>递归时先走 <code>guess</code> 大的一侧；剪枝条件是 <code>heap.size() &lt; qk || guess &gt;= heap.top().d</code>。<code>&gt;=</code> 不能改成 <code>&gt;</code>：同距但编号更小的点仍可能把堆顶挤掉。</p>
 <p><strong>边界与易错</strong>：</p>
@@ -94,14 +104,17 @@ long long guess(long long qx, long long qy, int i) {
 <p><strong>关键观察</strong>：查询是半平面 <code>a·x + b·y &lt; c</code> 内的点权和。子树包围盒是矩形，线性函数在矩形上的最小/最大值只可能在四个角取到；而且 <code>a</code>、<code>b</code> 可能为负，不能想当然地拿 <code>xmin</code> 配 <code>a</code>。正确写法是把 <code>a*xmin</code>、<code>a*xmax</code> 都算出来取 min/max，<code>b</code> 同理再相加。</p>
 <ul><li>若矩形最小值 <code>&gt;= c</code>：整块都不满足，返回 0；</li><li>若矩形最大值 <code>&lt; c</code>：整块都满足，直接返回 <code>sum[i]</code>；</li><li>否则递归，最后加上当前点自己的贡献。</li></ul>
 <p><strong>关键一步</strong>：负系数下的矩形最值。</p>
-<pre><code>long long ax1 = xmin[i] * a, ax2 = xmax[i] * a;
-long long by1 = ymin[i] * b, by2 = ymax[i] * b;
-long long minv = min(ax1, ax2) + min(by1, by2);
-long long maxv = max(ax1, ax2) + max(by1, by2);
-if (minv &gt;= c) return 0;
-if (maxv &lt; c) return sum[i];
+<pre><code>// 【语法提示】long long 是 64 位整数（约 ±9×10^18），防溢出；if / else 根据条件走不同分支；
+//   a ? b : c：条件真取 b，假取 c；return 结束函数并返回结果
+long long ax1 = xmin[i] * a, ax2 = xmax[i] * a;  // 定义 ax1，初值 = xmin[i] * a, ax2 = xmax[i] * a
+long long by1 = ymin[i] * b, by2 = ymax[i] * b;  // 定义 by1，初值 = ymin[i] * b, by2 = ymax[i] * b
+long long minv = min(ax1, ax2) + min(by1, by2);  // 定义 minv，初值 = min(ax1, ax2) + min(by1, by2)
+long long maxv = max(ax1, ax2) + max(by1, by2);  // 定义 maxv，初值 = max(ax1, ax2) + max(by1, by2)
+if (minv &gt;= c) return 0;  // 如果 minv &gt;= c 成立，返回 0
+if (maxv &lt; c) return sum[i];  // 如果 maxv &lt; c 成立，返回 sum[i]
+// 定义 ans，初值 = (a * x[i] + b * y[i] &lt; c) ? v[i] : 0
 long long ans = (a * x[i] + b * y[i] &lt; c) ? v[i] : 0;
-return ans + query(a, b, c, ls[i]) + query(a, b, c, rs[i]);</code></pre>
+return ans + query(a, b, c, ls[i]) + query(a, b, c, rs[i]);  // 返回这一行表达式的计算结果</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ul><li><code>a</code>、<code>b</code> 为负时，<code>minv</code> 可能来自 <code>xmax</code>，这是本题最容易写错的地方。</li><li><code>sum</code> 是点权和：<code>n=5e4</code>、<code>v</code> 到 <code>1e9</code> 时到 <code>5e13</code>，<code>long long</code>。</li><li>判断顺序必须先「整块不满足」再「整块满足」，否则会把空集当全集。</li><li>乘法的操作数要先转 <code>long long</code> 再乘，<code>int * int</code> 会先溢出。</li><li>点权 <code>v</code> 可以为负，不能用 0 当「没有贡献」的哨兵。</li></ul>
 <p><strong>自测</strong>：三个点 <code>(1,1,1) (2,2,2) (3,3,3)</code>，查询 <code>(1,1,5) / (1,1,7) / (-1,0,0)</code>，两份均输出 <code>3 / 6 / 6</code>。</p>
@@ -121,17 +134,21 @@ return ans + query(a, b, c, ls[i]) + query(a, b, c, rs[i]);</code></pre>
 <p><strong>关键观察</strong>：这是<strong>动态</strong>二维点集：<code>1 x y v</code> 在 <code>(x,y)</code> 加点权，<code>2 x1 y1 x2 y2</code> 查矩形内点权和，<code>3</code> 结束；所有参数都要异或上一次答案。普通 K-D 树插入会越来越偏，所以给了两条路：</p>
 <ol><li><strong>替罪羊重建</strong>（<code>_1/_2</code>）：节点维护 <code>siz</code>，插入回溯时若 <code>ALPHA*siz[u] &lt; max(siz[ls],siz[rs])</code> 就不平衡；记下<strong>最靠近根</strong>的不平衡点 <code>top</code>，插完把 <code>top</code> 子树先序拍平，再按 <code>topDimension</code> 重建，接回 <code>topFather</code>。<code>ALPHA=0.7</code>。</li><li><strong>二进制分组</strong>（<code>_3/_4</code>）：<code>root[p]</code> 是一棵恰好 <code>2^p</code> 个点的 K-D 树。新点到来就像二进制进位：把已满的组全部拆掉，再把「后 <code>2^p</code> 个点」整体建一棵新树。查询时把 <code>p=0..18</code> 的答案累加。</li></ol>
 <p><strong>关键一步</strong>：替罪羊的「覆盖 top」和分组的「进位」。</p>
-<pre><code>// 替罪羊：回溯时不断覆盖，最后 top 是最靠近根的不平衡点
-maintain(u);
-if (!balance(u)) {
+<pre><code>// 【语法提示】while 在条件成立时反复执行；if / else 根据条件走不同分支；++ 加 1，-- 减 1；
+//   return 结束函数并返回结果
+// 替罪羊：回溯时不断覆盖，最后 top 是最靠近根的不平衡点
+maintain(u);  // 调用 maintain(u)
+if (!balance(u)) {  // 如果 !balance(u) 成立，进入这个分支
+    // 计算右边表达式的结果，赋给 top
     top = u; topFather = fa; topSide = side; topDimension = dimension;
 }
-return u;
+return u;  // 返回 u
 
 // 二进制分组：新点自己是一棵大小 1 的树，然后按 2 的幂进位
-arr[cntkdt] = cntkdt;
-int p = 0;
+arr[cntkdt] = cntkdt;  // 把 cntkdt 的结果赋给 arr[cntkdt]
+int p = 0;  // 定义 p，初值 = 0
 while (root[p] != 0) root[p++] = 0;
+// 把 build(cntkdt - (1 &lt;&lt; p) + 1, cntkdt, 0) 的结果赋给 root[p]
 root[p] = build(cntkdt - (1 &lt;&lt; p) + 1, cntkdt, 0);</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ul><li>异或解码：先 <code>a ^= lastAns; b ^= lastAns; c ^= lastAns;</code>，查询还要 <code>d ^= lastAns</code>；<code>lastAns</code> 只在 <code>op==2</code> 时更新。</li><li>第一行 <code>n</code> 是棋盘大小，本题实际不用；操作以 <code>op=3</code> 结束。</li><li>替罪羊的 <code>top</code> 会被回溯路上每个不平衡点覆盖，<strong>不能一发现就 return</strong>，否则重构的是最深的小子树，摊还性质没了。</li><li>重构前 <code>dfs</code> 只收集节点、不清空原指针；<code>build</code> 会重新写 <code>ls/rs/fa</code>，旧结构自然废弃。</li><li>二进制分组的 <code>MAXP=19</code>（<code>2^18=262144</code> 覆盖 <code>2e5</code>）；<code>build</code> 的区间是 <code>[cnt-2^p+1, cnt]</code>，不是 <code>[1,2^p]</code>。</li><li>分组版查询要遍历所有 <code>root[p]</code>，空树返回 0；不要只查最大那棵。</li><li>P4148 卡空间（约 20MB），Java 版过不去，C++ 版才稳。</li></ul>
@@ -146,21 +163,23 @@ root[p] = build(cntkdt - (1 &lt;&lt; p) + 1, cntkdt, 0);</code></pre>
 <ul><li><strong>完全在外</strong>：任一维 <code>maxv &lt; qx</code> 或 <code>qy &lt; minv</code>，返回；</li><li><strong>完全被覆盖</strong>：每一维都 <code>qx &lt;= minv &amp;&amp; maxv &lt;= qy</code>，给整棵子树打 <code>addTag</code>，同时 <code>val += v</code>、<code>sum += v*siz</code>；</li><li><strong>部分相交</strong>：先判当前中心点是否在区域内，再 <code>down</code> 下推标记，递归左右儿子，最后 <code>maintain</code>。</li></ul>
 <p><code>k</code> 可以是 2 或 3，切维用 <code>(dimension+1)%k</code>；<code>dimension ^ 1</code> 只对二维成立，抄过来就错。</p>
 <p><strong>关键一步</strong>：懒标记的定义、下推，以及重建前必须 <code>down</code>。</p>
-<pre><code>void lazy(int i, long long v) {
-    if (i != 0) {
-        val[i] += v;
-        sum[i] += v * siz[i];
-        addTag[i] += v;
+<pre><code>// 【语法提示】long long 是 64 位整数（约 ±9×10^18），防溢出；if / else 根据条件走不同分支；
+//   ++ 加 1，-- 减 1
+void lazy(int i, long long v) {  // 定义函数 lazy
+    if (i != 0) {  // 如果 i != 0 成立，进入这个分支
+        val[i] += v;  // val[i] 加上 v
+        sum[i] += v * siz[i];  // sum[i] 加上 v * siz[i]
+        addTag[i] += v;  // addTag[i] 加上 v
     }
 }
 
 // 替罪羊重构：先 down，保证标记不跟着旧结构失踪
-void dfs(int i) {
-    if (i != 0) {
-        down(i);
+void dfs(int i) {  // 定义函数 dfs
+    if (i != 0) {  // 如果 i != 0 成立，进入这个分支
+        down(i);  // 调用 down(i)
         arr[++treeSiz] = i;
-        dfs(ls[i]);
-        dfs(rs[i]);
+        dfs(ls[i]);  // 调用 dfs(ls[i])
+        dfs(rs[i]);  // 调用 dfs(rs[i])
     }
 }</code></pre>
 <p>分组版合并大组时更直接：<code>while (root[p]) { dfs(root[p]); root[p++]=0; }</code>，<code>dfs</code> 只做 <code>down</code>，把所有标记推到叶子，再整体重建。</p>
@@ -176,20 +195,31 @@ void dfs(int i) {
 <hr>
 <span id="problem-code06_angeldoll1" aria-hidden="true"></span><h3 id="p6">六、天使玩偶（Code06_AngelDoll）</h3>
 <p><strong>关键观察</strong>：和最近点对同构，只是距离从欧氏平方换成曼哈顿距离，且点会动态插入。K-D 树每个节点维护包围盒，查询点到子树的曼哈顿下界 = 到矩形在每一维上的缺口之和：</p>
-<pre><code>int dx = qx &lt; xmin[i] ? xmin[i] - qx : (qx &gt; xmax[i] ? qx - xmax[i] : 0);
+<pre><code>// 【语法提示】a ? b : c：条件真取 b，假取 c；return 结束函数并返回结果
+// 定义变量 dx，初值 = 右边表达式的结果
+int dx = qx &lt; xmin[i] ? xmin[i] - qx : (qx &gt; xmax[i] ? qx - xmax[i] : 0);
+// 定义变量 dy，初值 = 右边表达式的结果
 int dy = qy &lt; ymin[i] ? ymin[i] - qy : (qy &gt; ymax[i] ? qy - ymax[i] : 0);
-return dx + dy;</code></pre>
+return dx + dy;  // 返回 dx + dy</code></pre>
 <p>插入走替罪羊：<code>ALPHA=0.7</code>，失衡就拍平整棵子树重建。查询时先更新当前点，再按 <code>guess</code> 小的一侧优先递归，只有 <code>guess &lt; queryAns</code> 才进。</p>
 <p><strong>关键一步</strong>：允许查询点与已有点重合，答案是 0。</p>
-<pre><code>void updateAns(int qx, int qy, int i) {
-    if (i == 0) return;
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；return 结束函数并返回结果；
+//   min / max 取较小 / 较大的值；abs 取绝对值
+void updateAns(int qx, int qy, int i) {  // 定义函数 updateAns
+    if (i == 0) return;  // 如果 i == 0 成立，执行 return
+    // 更新 queryAns：取 queryAns 和 abs(qx - x[i]) + abs(qy - y[i]) 中较小的值
     queryAns = min(queryAns, abs(qx - x[i]) + abs(qy - y[i]));
+    // 定义变量 gl，初值 = 右边表达式的结果
     int gl = guess(qx, qy, ls[i]), gr = guess(qx, qy, rs[i]);
-    if (gl &lt; gr) {
+    if (gl &lt; gr) {  // 如果 gl &lt; gr 成立，进入这个分支
+        // 如果 gl &lt; queryAns 成立，执行 updateAns(qx, qy, ls[i])
         if (gl &lt; queryAns) updateAns(qx, qy, ls[i]);
+        // 如果 gr &lt; queryAns 成立，执行 updateAns(qx, qy, rs[i])
         if (gr &lt; queryAns) updateAns(qx, qy, rs[i]);
-    } else {
+    } else {  // 否则（上面条件不成立时）
+        // 如果 gr &lt; queryAns 成立，执行 updateAns(qx, qy, rs[i])
         if (gr &lt; queryAns) updateAns(qx, qy, rs[i]);
+        // 如果 gl &lt; queryAns 成立，执行 updateAns(qx, qy, ls[i])
         if (gl &lt; queryAns) updateAns(qx, qy, ls[i]);
     }
 }</code></pre>
@@ -205,12 +235,14 @@ return dx + dy;</code></pre>
 <p><strong>关键观察</strong>：正解是 CDQ 分治，这里用 K-D 树练手。先按第一维 <code>a</code> 排序，K-D 树只建在 <code>(b,c)</code> 上；然后<strong>按 <code>a</code> 分组</strong>：同一组先全部插入，再全部查询。这样树里永远只有 <code>a &lt;= 当前 a</code> 的点，同组内的点也能互相计入。</p>
 <p>查询是二维前缀计数：<code>bmin &gt; qb || cmin &gt; qc</code> 整块剪掉；<code>bmax &lt;= qb &amp;&amp; cmax &lt;= qc</code> 整块返回 <code>siz</code>；否则判当前点再递归。返回值包含自己，所以 <code>f(i)=query(...) - 1</code>。</p>
 <p><strong>关键一步</strong>：同组先插完再查，这一条错了，重复 <code>a</code> 的点会互相漏算。</p>
-<pre><code>for (int l = 1, r = 1; l &lt;= n; l = ++r) {
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；++ 加 1，-- 减 1
+for (int l = 1, r = 1; l &lt;= n; l = ++r) {  // for 循环：l &lt;= n 时执行，每轮 l = ++r
     while (r + 1 &lt;= n &amp;&amp; abc[r + 1].a == abc[l].a) r++;
     for (int i = l; i &lt;= r; i++) add(abc[i].b, abc[i].c);
-    for (int i = l; i &lt;= r; i++) {
+    for (int i = l; i &lt;= r; i++) {  // for 循环：i &lt;= r 时执行，每轮 i++
+        // 定义 fi，初值 = query(abc[i].b, abc[i].c, root) - 1
         int fi = query(abc[i].b, abc[i].c, root) - 1;
-        ans[fi]++;
+        ans[fi]++;  // ans[fi] 加 1
     }
 }</code></pre>
 <p><strong>边界与易错</strong>：</p>

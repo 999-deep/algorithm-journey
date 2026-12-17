@@ -57,16 +57,19 @@ a{color:var(--acc)}
 <p><strong>状态与不变量</strong>：从根走到某个节点的路径拼起来，就是这条路径代表的字符串前缀；沿路 <code>pass</code> 单调反映「有多少词共享这段前缀」。</p>
 <p><code>insert</code> 是唯一会 <code>pass++</code> 加到底的：<strong>根先加，每走一步给新节点加，末尾给 <code>end</code> 加</strong>。</p>
 <p><strong>关键一步</strong>：<code>erase</code> 里「砍枝」的判断。</p>
-<pre><code>node = root;
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   ++ 加 1，-- 减 1；return 结束函数并返回结果
+node = root;  // 把 root 的结果赋给 node
 node-&gt;pass--;
+// for 循环：i &lt; (int) word.length() 时执行，每轮 i++
 for (int i = 0, path; i &lt; (int) word.length(); i++) {
-    path = word[i] - 'a';
+    path = word[i] - 'a';  // 把 word[i] - 'a' 的结果赋给 path
     if (--node-&gt;nexts[path]-&gt;pass == 0) {   // 先减，再看是不是 0
         destroy(node-&gt;nexts[path]);         // 整棵子树没了，直接回收
         node-&gt;nexts[path] = nullptr;
         return;                             // 注意：这里不执行 end--
     }
-    node = node-&gt;nexts[path];
+    node = node-&gt;nexts[path];  // 把 node-&gt;nexts[path] 的结果赋给 node
 }
 node-&gt;end--;</code></pre>
 <p><code>pass</code> 减到 0 表示<strong>这条分支下面再也没有任何单词</strong>，整枝可以摘掉，且摘掉时不必再动 <code>end</code>——分支都没了，计数随节点一起消失。<code>pass</code> 没到 0 说明还有更长的词共享这条前缀（比如删 <code>apple</code> 时 <code>app</code> 还在），只能继续往下走、最后 <code>end--</code>。</p>
@@ -81,21 +84,25 @@ node-&gt;end--;</code></pre>
 <table><thead><tr><th>动态版</th><th>静态版</th></tr></thead><tbody><tr><td><code>TrieNode* nexts[26]</code></td><td><code>int tree[MAXN][26]</code>，<code>0</code> 表示没路</td></tr><tr><td><code>new TrieNode()</code></td><td><code>++cnt</code> 分配一个新下标</td></tr><tr><td><code>nullptr</code></td><td><code>0</code></td></tr></tbody></table>
 <p>节点 <code>1</code> 是根，<code>0</code> 恒表示「空」。全表只有三块：<code>tree[MAXN][26]</code>、<code>pass[MAXN]</code>、<code>end[MAXN]</code>。</p>
 <p><strong>关键一步</strong>：新节点分配就是一句自增。</p>
-<pre><code>int cur = 1;
-pass[cur]++;
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   ++ 加 1，-- 减 1
+int cur = 1;  // 定义 cur，初值 = 1
+pass[cur]++;  // pass[cur] 加 1
+// for 循环：i &lt; (int) word.length() 时执行，每轮 i++
 for (int i = 0, path; i &lt; (int) word.length(); i++) {
-    path = word[i] - 'a';
+    path = word[i] - 'a';  // 把 word[i] - 'a' 的结果赋给 path
     if (tree[cur][path] == 0) {        // 没有路
         tree[cur][path] = ++cnt;       // 当场发一个新节点号
     }
-    cur = tree[cur][path];
-    pass[cur]++;
+    cur = tree[cur][path];  // 把 tree[cur][path] 的结果赋给 cur
+    pass[cur]++;  // pass[cur] 加 1
 }
-end[cur]++;</code></pre>
+end[cur]++;  // end[cur] 加 1</code></pre>
 <p><strong>删除</strong>和 Code01 同理砍枝，但「砍」只是把下标置 0，<strong>节点本身不回收</strong>：</p>
-<pre><code>if (--pass[tree[cur][path]] == 0) {
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；++ 加 1，-- 减 1；return 结束函数并返回结果
+if (--pass[tree[cur][path]] == 0) {  // 如果 --pass[tree[cur][path]] == 0 成立，进入这个分支
     tree[cur][path] = 0;   // 断开这条路，节点号永久作废
-    return;
+    return;  // 结束函数，直接返回
 }</code></pre>
 <p>这就是静态数组的代价：<strong>空间按「曾经插入过的所有字符数」算，不按「当前剩多少」算</strong>。所以 <code>MAXN</code> 必须按最坏情况（所有操作都是插入）预留，本题原常量是 <code>150001</code>。数组大小 <code>150001 × 26 × 4B ≈ 14.9 MB</code>，是 <code>.bss</code> 静态区，不进栈。</p>
 <p><strong>边界与易错</strong>：</p>

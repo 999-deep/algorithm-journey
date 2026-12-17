@@ -38,9 +38,11 @@ a{color:var(--acc)}
 <p><strong>关键观察</strong>：<strong>步数 = 层数</strong>。走 1 步能到 <code>[0, nums[0]]</code>，走 2 步能到的是「第 1 步范围内所有位置各自能跳到的最大值」再合并。所以每扩张一层，只需要维护这一层所有位置能到达的<strong>最远右边界</strong>。</p>
 <p><strong>状态与不变式</strong>：<code>cur</code> = 当前这一步能覆盖到的最远下标；<code>next</code> = 再走一步能到达的最远下标。不变式：扫到 <code>i</code> 时，<code>[0, i]</code> 都已被 <code>ans</code> 步覆盖。</p>
 <p><strong>关键一步</strong>：<code>i</code> 越过 <code>cur</code> 就说明必须多走一步，同时把 <code>cur</code> 换成 <code>next</code>：</p>
-<pre><code>for (i = 0; i &lt; n - 1; i++) {
-    if (cur &lt; i) { ans++; cur = next; }
-    next = max(next, i + nums[i]);
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   ++ 加 1，-- 减 1；min / max 取较小 / 较大的值
+for (i = 0; i &lt; n - 1; i++) {  // for 循环：i &lt; n - 1 时执行，每轮 i++
+    if (cur &lt; i) { ans++; cur = next; }  // 如果 cur &lt; i 成立，执行大括号里的语句
+    next = max(next, i + nums[i]);  // 更新 next：取 next 和 i + nums[i] 中较大的值
 }</code></pre>
 <p><strong>为什么贪心对</strong>：从 <code>[0, cur]</code> 出发，能跳到的最远点是 <code>max(i + nums[i])</code>，取这个最大值不会让「能到的地方」变少，所以层数最少。注意循环只到 <code>n−2</code>：走到终点就停，别为最后一步多算。</p>
 <p><strong>边界与易错</strong>：</p>
@@ -51,10 +53,12 @@ a{color:var(--acc)}
 <p><strong>题目</strong>：花园是区间 <code>[0, n]</code>，第 i 个水龙头（<code>0 ≤ i ≤ n</code>）能浇 <code>[i − ranges[i], i + ranges[i]]</code>，求浇满整个花园的最少水龙头数，浇不满返回 −1。LeetCode 1326，<code>n ≤ 10⁴</code>。链接：https://leetcode.cn/problems/minimum-number-of-taps-to-open-to-water-a-garden/</p>
 <p><strong>关键观察</strong>：这就是 Code01 换了皮——每个水龙头是一个<strong>区间</strong>，问题变成「用最少的区间盖住 <code>[0, n]</code>」。经典做法：先做一次转换，<code>right[l] = max(right[l], r)</code>，得到「从位置 l 出发，这一个水龙头最远能盖到哪」。</p>
 <p><strong>关键一步</strong>：从 0 扫到 n−1，一次扫描完成「换层」：</p>
-<pre><code>for (i = 0; i &lt; n; i++) {
-    next = max(next, right[i]);
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   ++ 加 1，-- 减 1；return 结束函数并返回结果
+for (i = 0; i &lt; n; i++) {  // for 循环：i &lt; n 时执行，每轮 i++
+    next = max(next, right[i]);  // 更新 next：取 next 和 right[i] 中较大的值
     if (i == cur) {              // 当前覆盖到头了
-        if (next &gt; i) { cur = next; ans++; }
+        if (next &gt; i) { cur = next; ans++; }  // 如果 next &gt; i 成立，执行大括号里的语句
         else return -1;          // 有水龙头也接不上，断档
     }
 }</code></pre>
@@ -92,13 +96,15 @@ a{color:var(--acc)}
 <p><strong>题目</strong>：n 台洗衣机排成一排，每次可以选任意多台，各自把一件衣服递给相邻的一台。求让所有机器衣服数相等的最少步数，不可能返回 −1。LeetCode 517，<code>n ≤ 10⁴</code>，<code>machines[i] ≤ 10⁵</code>。链接：https://leetcode.cn/problems/super-washing-machines/</p>
 <p><strong>关键观察</strong>：一次操作可以<strong>多台同时动</strong>，所以答案不是「总流量」，而是<strong>瓶颈</strong>：对每个切分位置，左边多出（或缺少）的衣服必须整体跨过这条边界，而且每步最多只能跨过去一件；另一类瓶颈是某台机器一次只能往一个方向递一件。</p>
 <p><strong>关键一步</strong>：枚举每个位置的切分点，用「需求」口径算两边缺多少件，取这一点的瓶颈，全程取最大：</p>
-<pre><code>leftNeed  = i * avg - leftSum;                                // &gt;0 表示左边还缺
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；min / max 取较小 / 较大的值；abs 取绝对值
+leftNeed  = i * avg - leftSum;                                // &gt;0 表示左边还缺
 rightNeed = (n-i-1) * avg - (sum - leftSum - arr[i]);         // &gt;0 表示右边还缺
 if (leftNeed &gt; 0 &amp;&amp; rightNeed &gt; 0)
     bottleNeck = leftNeed + rightNeed;   // 这台机器两边都得往外递，一次只递得出一件
-else
+else  // 否则走这个分支
+    // 把 max(abs(leftNeed), abs(rightNeed)) 的结果赋给 bottleNeck
     bottleNeck = max(abs(leftNeed), abs(rightNeed));
-ans = max(ans, bottleNeck);</code></pre>
+ans = max(ans, bottleNeck);  // 更新 ans：取 ans 和 bottleNeck 中较大的值</code></pre>
 <p><strong>为什么「两边都缺」要相加</strong>：这件衣服只能一件一件往一个方向递，左边缺 5 件、右边缺 3 件，这台机器就得动 8 步——两边的需求<strong>串行</strong>在它身上；而单边缺时，只要满足大的那一头，小的那头顺带就够了，所以取 <code>max</code>。</p>
 <p><strong>边界与易错</strong>：</p>
 <ul><li>总和不能被 n 整除 → 直接 −1（<strong>先判这个</strong>，别等到算 avg）。</li><li>「两边都为正」时用<strong>加</strong>不用 max：这台机器是双向的瓶颈。</li><li><code>leftSum</code> 的更新写在 for 的第三个表达式里（<code>leftSum += arr[i]</code>），别在循环体末尾漏掉或用错位置。</li><li>另有等价公式：<code>max(max|前缀失衡|, max(arr[i]−avg))</code>，可用来对拍（tests 里就是这么验的），但它需要对每个位置取两次 max，写起来比上面那版容易漏。</li></ul>

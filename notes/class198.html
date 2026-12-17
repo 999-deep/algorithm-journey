@@ -42,27 +42,29 @@ a{color:var(--acc)}
 <p>两棵树的边权都是 0，真正的权 w 挂在查询到端点的最后一步。</p>
 <p><strong>状态与不变量</strong>：每个 <code>outTree[i]</code> 指向的是一条「只往后追加」的单链，链尾是最新加入的点。链上每加一个点就多一个辅助节点，所以入袋总共 O(log v) 个节点；查询时只要从当前链尾出发，就自动覆盖了历史上所有落在该范围的点——这正是树状数组「i 管辖 i-lowbit(i)+1..i」的性质。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>void addOut(int x, int xv) {          // out：点 x 顺着 lowbit 链往上挂
-    while (xv &lt;= v) {
-        int preo = outTree[xv];
-        int curo = ++cntt;
-        if (preo &gt; 0) addEdge(preo, curo, 0);
-        addEdge(x, curo, 0);
-        outTree[xv] = curo;
-        xv += lowbit(xv);
+<pre><code>// 【语法提示】while 在条件成立时反复执行；if / else 根据条件走不同分支；++ 加 1，-- 减 1
+void addOut(int x, int xv) {          // out：点 x 顺着 lowbit 链往上挂
+    while (xv &lt;= v) {  // 当 xv &lt;= v 成立时循环
+        int preo = outTree[xv];  // 定义 preo，初值 = outTree[xv]
+        int curo = ++cntt;  // 定义 curo，初值 = ++cntt
+        if (preo &gt; 0) addEdge(preo, curo, 0);  // 如果 preo &gt; 0 成立，执行 addEdge(preo, curo, 0)
+        addEdge(x, curo, 0);  // 调用 addEdge(x, curo, 0)
+        outTree[xv] = curo;  // 把 curo 的结果赋给 outTree[xv]
+        xv += lowbit(xv);  // xv 加上 lowbit(xv)
     }
 }
 void rangeToX(int p, int x, int w) {  // 前缀 ≤ p：拆成 O(log) 段，每段尾连 x
-    while (p &gt; 0) {
+    while (p &gt; 0) {  // 当 p &gt; 0 成立时循环
+        // 如果 outTree[p] &gt; 0 成立，执行 addEdge(outTree[p], x, w)
         if (outTree[p] &gt; 0) addEdge(outTree[p], x, w);
-        p -= lowbit(p);
+        p -= lowbit(p);  // p 减去 lowbit(p)
     }
 }
 void rangeToRange(int p1, int p2, int w) { // 区间→区间：借两个中转点
-    int x = ++cntt, y = ++cntt;
-    rangeToX(p1, x, 0);
-    xToRange(y, p2, 0);
-    addEdge(x, y, w);
+    int x = ++cntt, y = ++cntt;  // 定义 x，初值 = ++cntt, y = ++cntt
+    rangeToX(p1, x, 0);  // 调用 rangeToX(p1, x, 0)
+    xToRange(y, p2, 0);  // 调用 xToRange(y, p2, 0)
+    addEdge(x, y, w);  // 调用 addEdge(x, y, w)
 }</code></pre>
 <p><strong>边界与易错</strong>：①<code>add</code> 里要先判重（同一编号重复入袋直接忽略），否则点会被挂两遍；②辅助点的上界是 <code>MAXT</code>，n=100、操作 200 时远够，但真实题里要按 <code>(n+操作数)·log</code> 估；③<code>rangeToRange</code> 的中转点权重必须挂在中转边上，不能摊到两端；④树状数组只能做<strong>前缀</strong> ≤ p，<code>[l, r]</code> 必须靠两棵前缀树做差，或者干脆换主席树。</p>
 <p><strong>自测</strong>：模板模式，无输入。<code>main</code> 固定 n=100、v=200、每轮 200 次随机操作，共 20 轮，每轮用优化图跑全源 dijkstra、用暴力 O(n) 建图再跑一遍，逐个 (x,y) 比。预期：20 组「第t轮 / 测试开始 / 测试结束」标题，<strong>一行「出错了!」都不出现</strong>。本次已运行（并入 tests.cpp 汇总 <code>pass = 1528, fail = 0</code>）。</p>
@@ -73,26 +75,31 @@ void rangeToRange(int p1, int p2, int w) { // 区间→区间：借两个中转�
 <ul><li>out 树：<code>buildOut</code> 建一棵满线段树，边是「孩子 → 父亲」（叶子在底，根在顶），查询区间 <code>[l,r]</code> 拆成 O(log v) 个线段树节点，把这些节点连向目标 x。</li><li>in 树：<code>buildIn</code> 边反向，「父亲 → 孩子」，从 x 连向这些节点。</li><li>入袋 = <strong>新版本</strong>：<code>addOut</code> 复制根到叶的那一条路径，每个新节点 <code>i → rt</code>（旧节点指向新节点，保证老版本还能走），叶子上再 <code>jobx → rt</code>；<code>addIn</code> 全部反向。</li></ul>
 <p><strong>为什么按这几版演进</strong>：Code01 的树状数组版本是「前缀 + 追加链」，本质上就是一棵只会往右长的偏序结构；Code02 换成持久化线段树后，既支持任意 <code>[l, r]</code>（Code02 的接口就从 <code>p</code> 变成了 <code>l, r</code>），又能用「第几个版本」表示「此刻袋子里有哪些点」——后面 P7477 的 k 二分就是靠这个版本号反复重建的。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>int addOut(int jobx, int jobv, int l, int r, int i) {
-    int rt = ++cntt;
-    ls[rt] = ls[i]; rs[rt] = rs[i];
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；整数 / 整数是整除，小数部分丢掉；++ 加 1，-- 减 1；
+//   return 结束函数并返回结果
+int addOut(int jobx, int jobv, int l, int r, int i) {  // 定义函数 addOut
+    int rt = ++cntt;  // 定义 rt，初值 = ++cntt
+    ls[rt] = ls[i]; rs[rt] = rs[i];  // 把 ls[i]; rs[rt] = rs[i] 的结果赋给 ls[rt]
     addEdge(i, rt, 0);                    // 旧版本自己能走到新版本
-    if (l == r) {
+    if (l == r) {  // 如果 l == r 成立，进入这个分支
         addEdge(jobx, rt, 0);             // 叶子上挂真正的点
-    } else {
-        int mid = (l + r) &gt;&gt; 1;
-        if (jobv &lt;= mid) {
+    } else {  // 否则（上面条件不成立时）
+        int mid = (l + r) &gt;&gt; 1;  // 定义 mid，初值 = (l + r) &gt;&gt; 1
+        if (jobv &lt;= mid) {  // 如果 jobv &lt;= mid 成立，进入这个分支
+            // 把 addOut(jobx, jobv, l, mid, ls[rt]) 的结果赋给 ls[rt]
             ls[rt] = addOut(jobx, jobv, l, mid, ls[rt]);
             addEdge(ls[rt], rt, 0);       // 新孩子 → 新父亲
         } else { /* 对称 */ }
     }
-    return rt;
+    return rt;  // 返回 rt
 }
-void add(int x, int xv) {
-    if (!inBag[x]) {
-        inBag[x] = true;
+void add(int x, int xv) {  // 定义函数 add
+    if (!inBag[x]) {  // 如果 !inBag[x] 成立，进入这个分支
+        inBag[x] = true;  // 把 true 的结果赋给 inBag[x]
         curVersion++;                     // 一个点一个版本
+        // 把 addOut(x, xv, 1, v, rootOut[curVersion - 1]) 的结果赋给 rootOut[curVersion]
         rootOut[curVersion] = addOut(x, xv, 1, v, rootOut[curVersion - 1]);
+        // 把 addIn (x, xv, 1, v, rootIn [curVersion - 1]) 的结果赋给 rootIn[curVersion]
         rootIn[curVersion]  = addIn (x, xv, 1, v, rootIn [curVersion - 1]);
     }
 }</code></pre>
@@ -105,18 +112,22 @@ void add(int x, int xv) {
 <p>离线做：所有点按 <code>(a, b)</code> 排序，那么「a 小」变成了「下标小」，只剩 b 这一维需要比较。接着 cdq 分治：递归左右两半，<strong>只在合并时连「左半 → 右半」的边</strong>（同半内部的边由更下层的递归负责），合并时把左半按 b 扫一遍、右半按 b 扫一遍，用前缀链把「b 也满足」的左半点串起来。</p>
 <p><strong>状态与不变量</strong>：<code>merge(l, mid, r)</code> 前的约定是——<code>arr[l..mid]</code>、<code>arr[mid+1..r]</code> 各自已经按 b 有序（子树合并完就排好了）。合并时 <code>p1</code> 在左半从左到右推进，每推进一个点就造一个新节点 <code>cur</code>：<code>arr[p1] → cur</code>、上一个 <code>pre → cur</code>（单链前缀），然后把右半点 p2 上挂的操作从 <code>cur</code> 连出去。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>void merge(int l, int mid, int r) {
-    int pre = 0, cur = 0;
-    for (int p1 = l - 1, p2 = mid + 1; p2 &lt;= r; p2++) {
-        cur = ++cntt;
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   整数 / 整数是整除，小数部分丢掉；++ 加 1，-- 减 1
+void merge(int l, int mid, int r) {  // 定义函数 merge
+    int pre = 0, cur = 0;  // 定义 pre，初值 = 0, cur = 0
+    for (int p1 = l - 1, p2 = mid + 1; p2 &lt;= r; p2++) {  // for 循环：p2 &lt;= r 时执行，每轮 p2++
+        cur = ++cntt;  // 把 ++cntt 的结果赋给 cur
+        // 当 p1 + 1 &lt;= mid &amp;&amp; arr[p1 + 1].b &lt;= arr[p2].b 成立时循环
         while (p1 + 1 &lt;= mid &amp;&amp; arr[p1 + 1].b &lt;= arr[p2].b) {
-            p1++;
+            p1++;  // p1 加 1
             addEdge(arr[p1].i, cur, 0);     // 左半点 → 前缀链
         }
         if (pre &gt; 0) addEdge(pre, cur, 0);  // 前缀链串起来
+        // for 循环：e &gt; 0 时执行，每轮 e = nextp[e]
         for (int e = headp[arr[p2].i]; e &gt; 0; e = nextp[e])
             addEdge(cur, top[e], weightp[e]);   // 链 → 右半挂的操作
-        pre = cur;
+        pre = cur;  // 把 cur 的结果赋给 pre
     }
     /* 再按 b 归并 arr[l..r]，保证上一层拿到的是有序的两半 */
 }</code></pre>
@@ -129,22 +140,26 @@ void add(int x, int xv) {
 <p>于是合并的写法变成：左半点按 b 推进时，把它的 c 插进树状数组（<code>add(c, i)</code>，同样是 lowbit 链式辅助点），右半点查询时从 c 往前缀查（<code>rangeToX(c, …)</code>），查完把左半用过的树状数组位置清空。</p>
 <p><strong>状态与不变量</strong>：每次 <code>merge</code> 结束时 <code>arr[l..r]</code> 按 b 有序（这里是直接 <code>sort(arr + l, arr + r + 1, CmpB)</code>，不是归并）；树状数组只在一次 merge 内有效，用完必须 <code>clear(arr[i].c)</code> 把链尾置回 0，否则下一层会连到上层的残骸。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>void add(int i, int x) {                 // 把点 x 插到值域 c 的位置 i（lowbit 链）
-    while (i &lt;= maxc) {
-        int pre = tree[i], cur = ++cntt;
-        if (pre != 0) addEdge(pre, cur, 0);
-        addEdge(x, cur, 0);
-        tree[i] = cur;
-        i += lowbit(i);
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   ++ 加 1，-- 减 1；sort 排序
+void add(int i, int x) {                 // 把点 x 插到值域 c 的位置 i（lowbit 链）
+    while (i &lt;= maxc) {  // 当 i &lt;= maxc 成立时循环
+        int pre = tree[i], cur = ++cntt;  // 定义 pre，初值 = tree[i], cur = ++cntt
+        if (pre != 0) addEdge(pre, cur, 0);  // 如果 pre != 0 成立，执行 addEdge(pre, cur, 0)
+        addEdge(x, cur, 0);  // 调用 addEdge(x, cur, 0)
+        tree[i] = cur;  // 把 cur 的结果赋给 tree[i]
+        i += lowbit(i);  // i 加上 lowbit(i)
     }
 }
-void merge(int l, int m, int r) {
-    int p1, p2;
-    for (p1 = l - 1, p2 = m + 1; p2 &lt;= r; p2++) {
+void merge(int l, int m, int r) {  // 定义函数 merge
+    int p1, p2;  // 定义变量 p1、p2
+    for (p1 = l - 1, p2 = m + 1; p2 &lt;= r; p2++) {  // for 循环：p2 &lt;= r 时执行，每轮 p2++
+        // 当 p1 + 1 &lt;= m &amp;&amp; arr[p1 + 1].b &lt;= arr[p2].b 成立时循环
         while (p1 + 1 &lt;= m &amp;&amp; arr[p1 + 1].b &lt;= arr[p2].b) {
-            p1++;
+            p1++;  // p1 加 1
             add(arr[p1].c, arr[p1].i);   // 左半：b 满足，按 c 插树状数组
         }
+        // for 循环：e &gt; 0 时执行，每轮 e = nextp[e]
         for (int e = headp[arr[p2].i]; e &gt; 0; e = nextp[e])
             rangeToX(arr[p2].c, top[e], weightp[e]);  // 右半：c 前缀 ≤ 它
     }
@@ -169,7 +184,9 @@ void merge(int l, int m, int r) {
 <p><code>_3</code> 用 cdq（把点按值排序后 cdq，合并时用两条方向相反的前缀链一次性连出「小值 → 大值」和「大值 → 小值」两组边）。</p>
 <p>三份都是先二分的 k（k 越大条件越松，可行性单调），每次 <code>check(k)</code> 重建图跑一次 tarjan。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>int small(int num) { /* 值 ≤ num 的个数 = 前缀长度 */ }
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   整数 / 整数是整除，小数部分丢掉；++ 加 1，-- 减 1
+int small(int num) { /* 值 ≤ num 的个数 = 前缀长度 */ }
 int big(int num)   { /* 值 ≥ num 的个数，取后缀长度 */ }
 
 void add(int x, int otherx, int si, int bi) {  // 入袋：两套树都挂一遍
@@ -178,26 +195,27 @@ void add(int x, int otherx, int si, int bi) {  // 入袋：两套树都挂一遍
     addOut(outTree2, bi, otherx);     // out 树 2：按后缀序 bi 挂「i 进 b」
     addIn (inTree2,  bi, x);
 }
-void link(int x, int otherx, int lowCnt, int highCnt) {
+void link(int x, int otherx, int lowCnt, int highCnt) {  // 定义函数 link
     xToRange(inTree1, x, lowCnt);       // i 进 a → 前 lowCnt 个 j 进 b
     rangeToX(outTree1, lowCnt, otherx); // 那些 j 进 a → i 进 b
-    xToRange(inTree2, otherx, highCnt);
-    rangeToX(outTree2, highCnt, x);
+    xToRange(inTree2, otherx, highCnt);  // 调用 xToRange(inTree2, otherx, highCnt)
+    rangeToX(outTree2, highCnt, x);  // 调用 rangeToX(outTree2, highCnt, x)
 }
-void buildGraph(int k) {
-    cntt = n &lt;&lt; 1;
+void buildGraph(int k) {  // 定义函数 buildGraph
+    cntt = n &lt;&lt; 1;  // 把 n &lt;&lt; 1 的结果赋给 cntt
     for (int i = 1; i &lt;= m; i++) { addEdge(x[i], other(y[i])); addEdge(y[i], other(x[i]));
                                    addEdge(other(x[i]), y[i]); addEdge(other(y[i]), x[i]); }
-    for (int i = 1; i &lt;= n; i++) {
+    for (int i = 1; i &lt;= n; i++) {  // for 循环：i &lt;= n 时执行，每轮 i++
+        // 调用 link(i, other(i), small(v[i] - k), big(v[i] + k))
         link(i, other(i), small(v[i] - k), big(v[i] + k));
         add (i, other(i), rak[i], n - rak[i] + 1);
     }
 }
-bool check(int k) {
-    buildGraph(k);
+bool check(int k) {  // 定义函数 check
+    buildGraph(k);  // 调用 buildGraph(k)
     for (int i = 1; i &lt;= (n &lt;&lt; 1); i++) if (dfn[i] == 0) tarjan2(i);
     for (int i = 1; i &lt;= n; i++) if (belong[i] == belong[i + n]) return false;
-    return true;
+    return true;  // 返回 true
 }</code></pre>
 <p><strong>边界与易错</strong>：①<code>v[i] - k</code>、<code>v[i] + k</code> 可能越界，<code>small</code> / <code>big</code> 必须能返回 0（没有满足的 j）和 n（全满足）——<code>big</code> 的初值 <code>ans = n + 1</code> 就是为了「一个都没有」；②<code>link</code> 的四条边两两配对：<code>xToRange</code> 和 <code>rangeToX</code> 必须成对，只写一半 2-SAT 就漏了逆否；③<code>check</code> 里 <code>belong</code> 大小上界是 <code>cntt</code>（辅助点可能到百万），但只需检查前 <code>2n</code> 个真实点；④每次 <code>check</code> 之后 <code>clear()</code> 要把四棵树的链尾、<code>cntg/cntt/cntd/top/sccCnt</code> 全清干净；⑤二分区间 <code>[0, max(v)]</code>，答案是 -1 时打印 -1。</p>
 <p><strong>自测</strong>（本次已运行，三份实现输出完全一致，并与暴力枚举对照 120 组无差异）：</p>
@@ -237,26 +255,30 @@ bool check(int k) {
 <p>到这里又回到优化建图：按 r 升序扫，前面的 group 全部满足 <code>r' ≤ r</code>，还要 <code>l' ≥ l</code> —— 这是一维后缀条件，用树状数组/主席树/cdq 任选其一，把「与当前 group 冲突的所有字面量」压成 O(log) 条边。</p>
 <p><strong>为什么按这几版演进</strong>：<code>_1</code> 树状数组（把 <code>l</code> 反过来记成 <code>p = n - l + 1</code>，后缀变前缀）；<code>_2</code> 主席树（直接对 <code>[l, r]</code> 查询，<code>rootIn[i-1]</code> 第 i 个版本）；<code>_3</code> cdq（按 r 排序后 cdq，合并时从右往左扫左半、按 l 递减连边）。最后统一跑 tarjan 判同一个值的两个字面量是否同属一个 SCC。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>// 每个值 x 的四次出现 a&lt;b&lt;c&lt;d，四种切法各成一个 group
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   ++ 加 1，-- 减 1；sort 排序
+// 每个值 x 的四次出现 a&lt;b&lt;c&lt;d，四种切法各成一个 group
 group[++cntp] = { a, c, x };        // 交错型：a,c 进 0
 group[++cntp] = { b, d, x };
 group[++cntp] = { a, b, x + v };    // 嵌套型：a,b 进 0
 group[++cntp] = { c, d, x + v };
 
 void buildGraph() {                 // 树状数组版：按 r 升序，l 翻转成前缀
-    sort(group + 1, group + cntp + 1, GroupCmp);
-    cntt = v &lt;&lt; 1;
-    for (int i = 1; i &lt;= cntp; i++) {
+    sort(group + 1, group + cntp + 1, GroupCmp);  // 调用 sort 排序
+    cntt = v &lt;&lt; 1;  // 把 v &lt;&lt; 1 的结果赋给 cntt
+    for (int i = 1; i &lt;= cntp; i++) {  // for 循环：i &lt;= cntp 时执行，每轮 i++
+        // 定义 l，初值 = group[i].l, p = n - l + 1, x = group[i].x
         int l = group[i].l, p = n - l + 1, x = group[i].x;
         xToRange(x, p);              // 当前字面量 → 已扫过且 l' ≥ l 的反面
         rangeToX(p, other(x));       // 已扫过的那些 → 当前的反面
         addIn(p, other(x));          // 再把自己挂进结构，供后面用
-        addOut(p, x);
+        addOut(p, x);  // 调用 addOut(p, x)
     }
 }
 // 判完 SCC 后输出方案
+// 如果 belong[x] &lt; belong[x + v] 成立，执行大括号里的语句
 if (belong[x] &lt; belong[x + v]) { ans[a] = ans[b] = 0; ans[c] = ans[d] = 1; }
-else                          { ans[a] = ans[c] = 0; ans[b] = ans[d] = 1; }</code></pre>
+else                          { ans[a] = ans[c] = 0; ans[b] = ans[d] = 1; }  // 否则走这个分支</code></pre>
 <p><strong>边界与易错</strong>：①<code>v</code> 是值的种类数，<code>n = 4v</code> 是位置数，两个变量别混（数组上界 <code>MAXV = 5e4+1</code>、<code>MAXN = 2e5+1</code>）；②每个值的 4 个 group 里，同一个字面量出现两次（<code>x</code> 两次、<code>x+v</code> 两次），这是正常的，两对区间；③<code>p = n - l + 1</code> 的翻转只对「后缀 → 前缀」有效，cdq 版就别翻，直接按 l 降序；④图规模：树状数组 / cdq 版上界 5e6 点、2e7 边，主席树版 1e7 点、5e7 边，开小了会越界写坏内存；⑤tarjan 递归深度可能到百万，必须用迭代版 <code>tarjan2</code>。</p>
 <p><strong>自测</strong>（本次已运行，三份实现输出一致，并与 2^(4v) 暴力对照 120 组无差异）：</p>
 <pre><code>输入 1：  1 / 1 1 1 1

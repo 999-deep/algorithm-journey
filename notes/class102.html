@@ -39,9 +39,10 @@ a{color:var(--acc)}
 <p>经典实现慢在同一个动作被重复做：<strong>沿 fail 一跳一跳往上找</strong>。三个场景、三种优化，全在代码里：</p>
 <ol><li><strong>找支路 / 建 fail 时跳 fail</strong> → <strong>补直通表</strong>：<code>tree[u][i] == 0</code> 的格子直接填 <code>tree[fail[u]][i]</code>，于是任何一次转移 O(1)，匹配阶段再也不用碰 fail。BFS 按深度递增，算 <code>u</code> 时 <code>fail[u]</code> 的 26 个转移一定已补全。</li><li><strong>匹配时把词频往 fail 祖先传递</strong> → <strong>fail 反树离线汇总</strong>：每个节点只有一个 fail，所以"<code>fail[i] → i</code>"建出来的图是一棵<strong>树</strong>。文章扫完在树上后序遍历一次，<code>times[u] += Σ times[儿子]</code>，每个节点只加一次。</li><li><strong>命中就报警（题 2）</strong> → <strong>命中标记前移</strong>：<code>alert[u] |= alert[fail[u]]</code>，一个 bool 搞定，详见题 2。</li></ol>
 <p><strong>关键一步</strong>：<code>setFail</code> 的 BFS 里两件事必须按顺序写：</p>
-<pre><code>if (tree[u][i] == 0) {
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；++ 加 1，-- 减 1
+if (tree[u][i] == 0) {  // 如果 tree[u][i] == 0 成立，进入这个分支
     tree[u][i] = tree[fail[u]][i];        // 空转移 → 补直通
-} else {
+} else {  // 否则（上面条件不成立时）
     fail[tree[u][i]] = tree[fail[u]][i];  // 真儿子 → 算 fail，入队
     box[r++] = tree[u][i];
 }</code></pre>
@@ -65,11 +66,14 @@ ababa
 <p><strong>关键观察</strong>：这是<strong>数位 dp 的状态挂在 AC 自动机节点上</strong>的标准套路。"≤ n"由 <code>free</code> 位控制，"当前已选数字的后缀里有没有踩中禁用串"由自动机节点控制——因为自动机节点本身就表示"已选串的最长可匹配后缀"。一旦踩中，整条分支作废，所以只需要一个 bool：<strong>命中标记前移</strong>之后，<code>alert[u]</code> 的含义从"u 本身是某个禁用串的结尾"升级成"u 或它的 fail 祖先命中过"，dp 里判断从"沿 fail 链查"变成 O(1) 看一个格子。</p>
 <p><strong>关键一步</strong>：四个状态维度 <code>f1(i, j, free, has)</code>：</p>
 <table><thead><tr><th>符号</th><th>含义</th></tr></thead><tbody><tr><td><code>i</code></td><td>填到 <code>n</code> 的第几位（0-based，<code>i == n</code> 结束）</td></tr><tr><td><code>j</code></td><td>当前 AC 自动机节点 = 已选数字串的最长可匹配后缀</td></tr><tr><td><code>free</code></td><td><code>0</code> 表示前面每位都贴着 <code>n</code>（当前位有上界 <code>num[i]</code>）；<code>1</code> 表示已经小于（0~9 随便）</td></tr><tr><td><code>has</code></td><td><code>0</code> 表示还没选过非零数字（还在前导零里）；<code>1</code> 表示数字已经开始</td></tr></tbody></table>
-<pre><code>if (alert[j]) return 0;        // 踩中禁用串，整枝作废
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；return 结束函数并返回结果
+if (alert[j]) return 0;        // 踩中禁用串，整枝作废
 if (i == n) return has;        // has = 0 表示一个数都没选（即 0），不算</code></pre>
 <p>原码把 <code>has × free</code> 四种情况<strong>逐条展开</strong>（<code>f1</code>，一眼可查），合并版（<code>f2</code>）就三行三元：</p>
-<pre><code>int limit = free == 0 ? (num[i] - '0') : 9;
-for (int pick = 0; pick &lt;= limit; pick++)
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；a ? b : c：条件真取 b，假取 c；
+//   ++ 加 1，-- 减 1
+int limit = free == 0 ? (num[i] - '0') : 9;  // 定义 limit，初值 = free == 0 ? (num[i] - '0') : 9
+for (int pick = 0; pick &lt;= limit; pick++)  // for 循环：pick &lt;= limit 时执行，每轮 pick++
     ans += f2(i + 1,
               has == 0 &amp;&amp; pick == 0 ? 0 : tree[u][pick],   // 前导零不进自动机
               free == 0 &amp;&amp; pick == limit ? 0 : 1,          // 贴着上界就继续贴

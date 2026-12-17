@@ -59,22 +59,29 @@ set[num / 32] ^=  bit(num % 32);   // reverse
 <table><thead><tr><th>名字</th><th>含义</th></tr></thead><tbody><tr><td><code>set[k]</code></td><td>第 k 个字的<strong>物理位</strong></td></tr><tr><td><code>size</code></td><td>位数（原 java 是 <code>private final int size</code>）</td></tr><tr><td><code>zeros</code> / <code>ones</code></td><td>逻辑值为 0 / 1 的位数</td></tr><tr><td><code>reverse</code></td><td>懒翻转标记；<code>false</code> 时物理 = 逻辑，<code>true</code> 时物理 = 逻辑取反</td></tr></tbody></table>
 <p>不变式：<strong><code>zeros + ones == size</code>，且两个计数器始终按逻辑值计数</strong>。三个 O(1) 查询全建在这条上。</p>
 <p><strong>关键一步</strong>：<code>fix</code> / <code>unfix</code> 必须按 <code>reverse</code> 分两支，判据相反：</p>
-<pre><code>// fix：非翻转态要 physical 0 → 1；翻转态要 physical 1 → 0
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；++ 加 1，-- 减 1
+// fix：非翻转态要 physical 0 → 1；翻转态要 physical 1 → 0
+// 如果 !reverse 成立，执行大括号里的语句
 if (!reverse) { if ((set[index] &amp; mask) == 0) { zeros--; ones++; set[index] |=  mask; } }
+// 否则走这个分支
 else          { if ((set[index] &amp; mask) != 0) { zeros--; ones++; set[index] ^=  mask; } }</code></pre>
 <p><code>flip()</code> 只有三行：</p>
-<pre><code>reverse = !reverse;
-int tmp = zeros; zeros = ones; ones = tmp;</code></pre>
+<pre><code>// 【语法提示】按右侧注释逐行读，先弄清变量含义再看流程
+reverse = !reverse;  // 把 !reverse 的结果赋给 reverse
+int tmp = zeros; zeros = ones; ones = tmp;  // 定义 tmp，初值 = zeros; zeros = ones; ones = tmp</code></pre>
 <p><strong>为什么必须先在位图上判断</strong>：只有这一位真的从逻辑 0 变成逻辑 1，才允许 <code>zeros-- / ones++</code>。<code>|=</code> 本身幂等，计数器不幂等——重复 <code>fix</code> 同一个位置会把 <code>ones</code> 加爆，<code>all()</code> 和 <code>count()</code> 全跟着错。这是这题最容易「小数据测不出来」的地方。</p>
 <p><strong>为什么 <code>flip</code> 不用动数组</strong>：翻转之后「1 的个数」正好等于原来「0 的个数」，交换两个计数器就够，数组一个字节都不用碰，O(1)。</p>
 <p><strong>为什么 <code>all()</code> 用 <code>ones == size</code>，而不是检查每个字是不是全 1</strong>：n 不是 32 的倍数时，最后一个字高位是补出来的空位。<code>reverse = true</code> 时这些空位物理是 0、逻辑变成 1，如果按「字全 1」判断会被骗过去。计数器绕开了这个坑，代价是计数器必须时刻准确。</p>
 <p><strong><code>toString</code> 是唯一的 O(n)</strong>：</p>
-<pre><code>for (int i = 0, k = 0, number, status; i &lt; size; k++) {
-    number = set[k];
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；a ? b : c：条件真取 b，假取 c；
+//   ++ 加 1，-- 减 1
+for (int i = 0, k = 0, number, status; i &lt; size; k++) {  // for 循环：i &lt; size 时执行，每轮 k++
+    number = set[k];  // 把 set[k] 的结果赋给 number
+    // for 循环：j &lt; 32 &amp;&amp; i &lt; size 时执行，每轮 j++, i++
     for (int j = 0; j &lt; 32 &amp;&amp; i &lt; size; j++, i++) {
-        status = ((unsigned)number &gt;&gt; j) &amp; 1;
+        status = ((unsigned)number &gt;&gt; j) &amp; 1;  // 把 ((unsigned)number &gt;&gt; j) &amp; 1 的结果赋给 status
         status ^= reverse ? 1 : 0;
-        builder.push_back((char)('0' + status));
+        builder.push_back((char)('0' + status));  // 调用 builder.push_back((char)('0' + status))
     }
 }</code></pre>
 <p><code>i &lt; size</code> 这个截断不能删。<code>n = 33</code> 且 flip 过时，不截断会把第 33~63 位补位的逻辑 1 也输出，串长从 33 变成 64。题面限制 <code>toString</code> 最多调 5 次，所以 O(n) 的总代价可以接受。</p>

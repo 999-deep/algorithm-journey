@@ -38,12 +38,16 @@ a{color:var(--acc)}
 <span id="problem-code01_capital1" aria-hidden="true"></span><h3 id="p1">一、Code01：首都（JOI2020）</h3>
 <p><strong>关键观察</strong>：合法的连通区有一个强性质——<strong>颜色成组出现</strong>。区内出现颜色 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">c</span></span></span></span>，那么颜色 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">c</span></span></span></span> 的所有点在区内必须一个不少（否则区外还有 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">c</span></span></span></span>，违规）。于是「包含点 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">u</span></span></span></span> 的最小合法连通区」是唯一确定的：从 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">u</span></span></span></span> 出发，把「已出现颜色的全部点」拉进来，再把这些点之间树上路径上的点也拉进来，新点带来新颜色，反复直到不动。</p>
 <p><strong>关键一步</strong>：分治中心 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">u</span></span></span></span> 的块内用 BFS 生长这个闭包。</p>
-<pre><code>if (!colorVis[color[cur]]) {
-    colorVis[color[cur]] = true;
-    ans++;
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   ++ 加 1，-- 减 1；return 结束函数并返回结果
+if (!colorVis[color[cur]]) {  // 如果 !colorVis[color[cur]] 成立，进入这个分支
+    colorVis[color[cur]] = true;  // 把 true 的结果赋给 colorVis[color[cur]]
+    ans++;  // ans 加 1
+    // for 循环：e &gt; 0 时执行，每轮 e = nextc[e]
     for (int e = headc[color[cur]]; e &gt; 0; e = nextc[e]) {
-        int v = toc[e];
+        int v = toc[e];  // 定义 v，初值 = toc[e]
         if (nodeRoot[v] != u) return INF;   // 颜色有点在块外 → 这层无解
+        // 如果 !nodeVis[v] 成立，执行大括号里的语句
         if (!nodeVis[v]) { que[++r] = v; nodeVis[v] = true; }
     }
 }</code></pre>
@@ -55,10 +59,13 @@ a{color:var(--acc)}
 <span id="problem-code02_difficult1" aria-hidden="true"></span><h3 id="p2">二、Code02：树的难题（BJOI2017）</h3>
 <p><strong>关键观察</strong>：路径权 = 每个<strong>极大同色段</strong>只计一次颜色权。跨中心的路径 = 中心出发的两条半路径拼起来；若两条半路径的<strong>第一条边同色</strong>，两个段会并成一段，颜色权要减掉一次 <code>val[c]</code>。所以合并信息必须按「首边颜色」分组。</p>
 <p><strong>关键一步</strong>：子树按首边颜色排序，同色组的「跨组」用 <code>curTree</code>（当前颜色），不同色的「跨颜色」用 <code>preTree</code>（之前所有颜色）。换颜色组时把本组并进 <code>preTree</code>：</p>
-<pre><code>if (k &gt; 1 &amp;&amp; edgeArr[k - 1].color != c) {
-    clear(curTree, 0, n, 1);
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   ++ 加 1，-- 减 1；min / max 取较小 / 较大的值
+// 如果 k &gt; 1 &amp;&amp; edgeArr[k - 1].color != c 成立，进入这个分支
+if (k &gt; 1 &amp;&amp; edgeArr[k - 1].color != c) {
+    clear(curTree, 0, n, 1);  // 调用 clear(curTree, 0, n, 1)
     for (int i = 1; i &lt;= cntc; i++) update(preTree, edgeCnt[colorNode[i]], pathSum[colorNode[i]], 0, n, 1);
-    cntc = 0;
+    cntc = 0;  // 把 0 的结果赋给 cntc
 }
 ...
 ans = max(ans, query(preTree, l, r, 0, n, 1) + pathSum[node]);              // 不同首色：直接拼
@@ -70,16 +77,20 @@ ans = max(ans, query(curTree, l, r, 0, n, 1) + pathSum[node] - val[c]);    // �
 <span id="problem-code03_courier1" aria-hidden="true"></span><h3 id="p3">三、Code03：快递员</h3>
 <p><strong>关键观察</strong>：不用枚举中心，有「下山」性质。在块内取中心 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span></span></span></span>，算每个给定点对的 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">d</span><span class="mopen">(</span><span class="mord mathnormal">a</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">x</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">d</span><span class="mopen">(</span><span class="mord mathnormal">b</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">x</span><span class="mclose">)</span></span></span></span>，取最大者。若<strong>所有</strong>取到最大值的点对都落在 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span></span></span></span> 的同一棵子树里，那么最优点一定在那棵子树里（往那边走，最大距离只会变小或不变）；否则 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span></span></span></span> 本身就是最优，停。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>int maxDist = 0, son = 0;
-for (int i = 1; i &lt;= m; i++) {
-    int curDist = dist[a[i]] + dist[b[i]];
-    int t1 = tree[a[i]], t2 = tree[b[i]];
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   a ? b : c：条件真取 b，假取 c；++ 加 1，-- 减 1
+int maxDist = 0, son = 0;  // 定义 maxDist，初值 = 0, son = 0
+for (int i = 1; i &lt;= m; i++) {  // for 循环：i &lt;= m 时执行，每轮 i++
+    int curDist = dist[a[i]] + dist[b[i]];  // 定义 curDist，初值 = dist[a[i]] + dist[b[i]]
+    int t1 = tree[a[i]], t2 = tree[b[i]];  // 定义 t1，初值 = tree[a[i]], t2 = tree[b[i]]
+    // 如果 maxDist &lt; curDist 成立，执行大括号里的语句
     if (maxDist &lt; curDist) { maxDist = curDist; son = t1 == t2 ? t1 : 0; }
+    // 否则如果 maxDist == curDist &amp;&amp; (t1 != t2 || t1 != son 成立，执行 ) son = 0
     else if (maxDist == curDist &amp;&amp; (t1 != t2 || t1 != son)) son = 0;
 }
-ans = min(ans, maxDist);
-if (son == 0) break;
-u = getCentroid(son, u);</code></pre>
+ans = min(ans, maxDist);  // 更新 ans：取 ans 和 maxDist 中较小的值
+if (son == 0) break;  // 如果 son == 0 成立，跳出循环
+u = getCentroid(son, u);  // 把 getCentroid(son, u) 的结果赋给 u</code></pre>
 <p><code>t1 == t2</code> 说明这条最大点对两个端点在同一子树，<code>son</code> 记下这棵子树；出现并列且分属不同子树，或者落在中心自己身上，<code>son</code> 就清零，说明再往哪边走都不划算。</p>
 <p><strong>状态与不变量</strong>：<code>tree[x]</code> 是 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span></span></span></span> 属于中心哪棵子树（中心从自己出发的那条边编号），<code>dist[x]</code> 是 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span></span></span></span> 到当前中心的距离；<code>vis[]</code> 只用来防止走回已处理的分治块。</p>
 <p><strong>边界与易错</strong>：<code>son</code> 用子树的第一条边编号表示，别和节点编号混；<code>ans</code> 初值给得够大；<code>while (!vis[u])</code> 里的 <code>u</code> 是「块内重心」，不是任意点（否则每步不减半）；点对可能重合（<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">a</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">b</span></span></span></span>）。</p>
@@ -89,7 +100,8 @@ u = getCentroid(son, u);</code></pre>
 <span id="problem-code04_shopping1" aria-hidden="true"></span><h3 id="p4">四、Code04：树上购物</h3>
 <p><strong>关键观察</strong>：任意两家买过东西的商店之间，唯一路径上的每家店也必须至少买一件。买过的商店因此在树上必须连通 ⇒ 在中心 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">u</span></span></span></span> 的块里，被选集合的「最高点」就是 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">u</span></span></span></span>（否则整棵子树跳过）。把块按 dfs 前序拉平成数组后，「选 <code>cur</code> 必须先选它的祖先」变成<strong>树上依赖背包</strong>：不选 <code>cur</code> 就整棵子树一起跳过，<code>dp</code> 直接跳到 <code>endDfn[cur]+1</code>。又因为选中集合连通，一旦某个点被选，它到中心的路径上所有点也都被选，所以课程里把状态写成「<strong>每个被选商店至少买一件</strong>」。</p>
 <p><strong>关键一步</strong>：倒序扫 dfs 序，先强制买一件，再二进制分组加量，最后允许整棵子树不选。</p>
-<pre><code>for (int j = m; j &gt;= c[cur]; j--) dp[i][j] = dp[i + 1][j - c[cur]] + v[cur];   // 必选一件
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；++ 加 1，-- 减 1；min / max 取较小 / 较大的值
+for (int j = m; j &gt;= c[cur]; j--) dp[i][j] = dp[i + 1][j - c[cur]] + v[cur];   // 必选一件
 for (int k = 1; k &lt;= num; k++)                                                 // 再加量
     for (int j = m; j &gt;= cost[k]; j--) dp[i][j] = max(dp[i][j], dp[i][j - cost[k]] + val[k]);
 for (int j = 0; j &lt;= m; j++) dp[i][j] = max(dp[i][j], dp[endDfn[cur] + 1][j]);  // 不选 cur</code></pre>
@@ -100,11 +112,15 @@ for (int j = 0; j &lt;= m; j++) dp[i][j] = max(dp[i][j], dp[endDfn[cur] + 1][j])
 <span id="problem-code05_freezing1" aria-hidden="true"></span><h3 id="p5">五、Code05：最大中位数路径（CF150E）</h3>
 <p><strong>关键观察</strong>：二分答案 + 点分治判定。设阈值为 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span></span></span></span>：边权 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7719em;vertical-align:-0.136em;"></span><span class="mrel">≥</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span></span></span></span> 记 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">+</span><span class="mord">1</span></span></span></span>，否则记 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">1</span></span></span></span>；边数在 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord mathnormal">L</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.00773em;">R</span><span class="mclose">]</span></span></span></span> 内的路径符号和 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7719em;vertical-align:-0.136em;"></span><span class="mrel">≥</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span> ⟺ 该路径的「中位数」<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7719em;vertical-align:-0.136em;"></span><span class="mrel">≥</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span></span></span></span>。判定在中心处做：每个子树先算出「按深度 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.03148em;">k</span></span></span></span> 走的最大前缀和」，再把子树按高度（大小）<strong>升序</strong>处理，用单调队列维护前面子树里「深度落在窗口内」的最大值。</p>
 <p><strong>关键一步</strong>：窗口是随当前深度平移的双指针，队尾按值单调入队，队头出队：</p>
-<pre><code>for (int i = 1; i &lt;= curLen; i++) {
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   整数 / 整数是整除，小数部分丢掉；++ 加 1，-- 减 1
+for (int i = 1; i &lt;= curLen; i++) {  // for 循环：i &lt;= curLen 时执行，每轮 i++
     up--;                                    // 窗口左端随深度左移
+    // 如果 up &gt;= 0 &amp;&amp; up &lt;= preLen 成立，执行大括号里的语句
     if (up &gt;= 0 &amp;&amp; up &lt;= preLen) { while (ql &lt;= qr &amp;&amp; preVal[que[qr]] &lt;= preVal[up]) qr--; que[++qr] = up; }
     if (ql &lt;= qr &amp;&amp; que[ql] == down) ql++;    // 窗口右端滑出
-    down--;
+    down--;  // down 减 1
+    // 如果 ql &lt;= qr &amp;&amp; preVal[que[ql]] + curVal[i] &gt;= 0 成立，执行大括号里的语句
     if (ql &lt;= qr &amp;&amp; preVal[que[ql]] + curVal[i] &gt;= 0) { /* 记录答案端点后 return true */ }
 }</code></pre>
 <p><code>calc</code> 里先 <code>sort(edgeArr+1, edgeArr+cnte+1, EdgeCmp)</code> 按子树大小排序——注释写得很重：「如果不按秩处理，建立窗口阶段复杂度会炸」：建窗口是 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.02778em;">O</span><span class="mopen">(</span><span class="mop">min</span><span class="mopen">(</span><span class="mord mathnormal">p</span><span class="mord mathnormal">re</span><span class="mord mathnormal">L</span><span class="mord mathnormal">e</span><span class="mord mathnormal">n</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.00773em;">R</span><span class="mclose">))</span></span></span></span>，按秩能保证这个和是收着的。</p>
@@ -116,17 +132,23 @@ for (int j = 0; j &lt;= m; j++) dp[i][j] = max(dp[i][j], dp[endDfn[cur] + 1][j])
 <span id="problem-code06_treedistance1" aria-hidden="true"></span><h3 id="p6">六、Code06：支配点对距离</h3>
 <p><strong>关键观察</strong>：<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">m</span></span></span></span> 到 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord">1</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">6</span></span></span></span></span></span></span></span></span></span></span>，不可能每问现算。先承认一个结论：对固定分治中心，跨子树的点对里只需要保留「按距离做单调栈」时被弹掉的那批——这就是<strong>支配点对</strong>，总数只有 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.02778em;">O</span><span class="mopen">(</span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop">lo<span style="margin-right:0.01389em;">g</span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">n</span><span class="mclose">)</span></span></span></span> 个。把它们全收集起来，剩下是纯离线：查询按右端点 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">y</span></span></span></span> 排序，点对按 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">b</span></span></span></span> 排序，扫到 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8304em;vertical-align:-0.136em;"></span><span class="mord mathnormal">b</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">y</span></span></span></span> 就在位置 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">a</span></span></span></span> 上更新一次最小值，查询 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord mathnormal">x</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">y</span><span class="mclose">]</span></span></span></span> 的区间最小值。</p>
 <p><strong>关键一步</strong>：单调栈产生候选点对（左右各扫一遍）。</p>
-<pre><code>static void stackAdd(int cur) {
+<pre><code>// 【语法提示】while 在条件成立时反复执行；++ 加 1，-- 减 1；min / max 取较小 / 较大的值
+static void stackAdd(int cur) {  // 定义函数 stackAdd
+    // 当 top &gt; 0 &amp;&amp; dist[sta[top]] &gt;= dist[cur] 成立时循环
     while (top &gt; 0 &amp;&amp; dist[sta[top]] &gt;= dist[cur]) {
         pa[++cntp] = min(sta[top], cur);  pb[cntp] = max(sta[top], cur);
+        // 把 dist[sta[top]] + dist[cur] 的结果赋给 pdist[cntp]
         pdist[cntp] = dist[sta[top]] + dist[cur];
-        top--;
+        top--;  // top 减 1
     }
     sta[++top] = cur;
 }</code></pre>
 <p><strong>关键一步</strong>：离线回答。</p>
-<pre><code>for (int i = 1, j = 1; i &lt;= m; i++) {
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；a ? b : c：条件真取 b，假取 c；
+//   ++ 加 1，-- 减 1
+for (int i = 1, j = 1; i &lt;= m; i++) {  // for 循环：i &lt;= m 时执行，每轮 i++
     for (; j &lt;= cntp &amp;&amp; pb[j] &lt;= qy[i]; j++) update(pa[j], pdist[j], 1, n, 1);
+    // 计算右边表达式的结果，赋给 ansArr[qid[i]]
     ansArr[qid[i]] = qx[i] == qy[i] ? -1 : query(qx[i], qy[i], 1, n, 1);
 }</code></pre>
 <p><strong>状态与不变量</strong>：<code>nodeArr</code> 是块内点按编号排序后的序列；<code>sta/pdist</code> 是单调栈；<code>pa&lt;pb</code> 且 <code>pdist</code> 是这对点的树距；线段树维护区间最小值，叶子初值 <code>INF</code>。</p>
@@ -136,8 +158,11 @@ for (int j = 0; j &lt;= m; j++) dp[i][j] = max(dp[i][j], dp[endDfn[cur] + 1][j])
 <span id="problem-code07_modestring1" aria-hidden="true"></span><h3 id="p7">七、Code07：模式字符串（SDOI2016）</h3>
 <p><strong>关键观察</strong>：一条路径是 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">s</span></span></span></span> 循环重复，当且仅当从中心往两边各读一段，两段正好在 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">s</span></span></span></span> 的循环节上「接上」。所以中心处理时，把每个半路径的哈希与 <code>pre[dep]</code>（<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">s</span></span></span></span> 循环重复的前 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">d</span><span class="mord mathnormal">e</span><span class="mord mathnormal">p</span></span></span></span> 个字符）和 <code>suf[dep]</code>（反向的同长度串）比对，命中就按 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">d</span><span class="mord mathnormal">e</span><span class="mord mathnormal">p</span><span class="mspace" style="margin-right:0.0556em;"></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin"><span class="mord"><span class="mord mathrm">mod</span></span></span><span class="mspace" style="margin-right:0.0556em;"></span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">m</span></span></span></span> 计数，另一侧取互补余数的计数累加。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>hashv = hashv * BASE + val[u] - 'A' + 1;
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；% 是取余；++ 加 1，-- 减 1
+hashv = hashv * BASE + val[u] - 'A' + 1;  // 把 hashv * BASE + val[u] - 'A' + 1 的结果赋给 hashv
+// 如果 hashv == pre[dep] 成立，执行大括号里的语句
 if (hashv == pre[dep]) { curp[(dep - 1) % m + 1]++; ans += alls[m - (dep - 1) % m]; }
+// 如果 hashv == suf[dep] 成立，执行大括号里的语句
 if (hashv == suf[dep]) { curs[(dep - 1) % m + 1]++; ans += allp[m - (dep - 1) % m]; }</code></pre>
 <p><code>pre[i]/suf[i]</code> 在 <code>prepare</code> 里按 <code>tmp *= BASE</code> 逐位加权预先算好，<code>dep</code> 可以超过 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">m</span></span></span></span>，所以下标用 <code>(i-1)%m+1</code> 取循环位。</p>
 <p><strong>状态与不变量</strong>：<code>alls/curp</code> 一族按「路径长度 mod <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">m</span></span></span></span>」分桶；<code>allp[1]=alls[1]=1</code> 预置中心自己；<code>deep[u]</code> 是子树内最大深度，用来限制回扫范围。</p>

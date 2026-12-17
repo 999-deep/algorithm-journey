@@ -40,9 +40,10 @@ a{color:var(--acc)}
 <p><strong>为什么按这几版演进</strong>：<code>fib1 → f1</code> 是最直接的递归；<code>fib2 → f2</code> <strong>递归结构一字未改</strong>，只加「进函数先查表、算完写回」，这就是从顶到底的动态规划；<code>fib3</code> 发现 <code>dp[i]</code> 只依赖前两项，于是干脆不要递归；<code>fib4</code> 发现 <code>dp</code> 只用到最后两项，滚动两个变量。四版答案必须完全一致——这正是本集所有题的对拍方式。</p>
 <p><strong>状态与不变量</strong>：<code>dp[i]</code> = 第 <code>i</code> 项。不变量：<code>f2</code> 返回前必把 <code>dp[i]</code> 填好，下次进同一 <code>i</code> 直接命中；<code>f1</code> 没有任何不变量，因此重复计算。</p>
 <p><strong>关键一步</strong>：<code>fib4</code> 的滚动——先算 <code>cur</code>，再整体后移，顺序不能反：</p>
-<pre><code>int lastLast = 0, last = 1;
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；++ 加 1，-- 减 1；return 结束函数并返回结果
+int lastLast = 0, last = 1;  // 定义 lastLast，初值 = 0, last = 1
 for (int i = 2, cur; i &lt;= n; i++) { cur = lastLast + last; lastLast = last; last = cur; }
-return last;</code></pre>
+return last;  // 返回 last</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ul><li><code>n = 0</code>、<code>n = 1</code> 必须先判：<code>dp[1] = 1</code> 这个初始化只对 <code>n ≥ 1</code> 成立，<code>n = 0</code> 直接返回 0。</li><li><code>int</code> 能存到 <code>F(46) = 1836311903</code>，<code>F(47)</code> 就溢出；本题 <code>n ≤ 30</code> 无碍，换题要留心。</li><li>原文件头注释特意写着「最优解来自矩阵快速幂，<code>O(log n)</code>，后续课程一定会讲述！本节课不涉及！」——记住本集 dp 只是把 <code>O(2^n)</code> 降到 <code>O(n)</code>，不是理论最优。</li></ul>
 <p><strong>自测</strong>：<code>fib(0)=0</code>、<code>fib(10)=55</code>、<code>fib(30)=832040</code>（本次都跑过），四版互拍 <code>n = 0..25</code> 全等。<code>fib(30)</code> 这条专抓「<code>f1</code> 写成 <code>f1(n-1)+f1(n-1)</code>」——那样答案是 2 的幂而不是斐波那契。</p>
@@ -56,9 +57,11 @@ return last;</code></pre>
 <pre><code>j(k) = 最小的 j，使得 days[j] &gt;= days[i] + durations[k]
 dp[i] = min over k of ( costs[k] + dp[j(k)] )</code></pre>
 <p><strong>关键一步</strong>：枚举行为必须能说清代价——原作者注释原文：<strong>「因为方案2持续的天数最多，30天，所以while循环最多执行30次，枚举行为可以认为是O(1)」</strong>。<code>j</code> 不从头扫，而是接着上一个 <code>k</code> 的位置往右推：</p>
-<pre><code>int ans = INT_MAX;
-for (int k = 0, j = i; k &lt; 3; k++) {
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；++ 加 1，-- 减 1；min / max 取较小 / 较大的值
+int ans = INT_MAX;  // 定义 ans，初值 = INT_MAX
+for (int k = 0, j = i; k &lt; 3; k++) {  // for 循环：k &lt; 3 时执行，每轮 k++
     while (j &lt; (int)days.size() &amp;&amp; days[i] + durations[k] &gt; days[j]) j++;
+    // 更新 ans：取 ans 和 costs[k] + f1(days, costs, j) 中较小的值
     ans = min(ans, costs[k] + f1(days, costs, j));
 }</code></pre>
 <p><strong>边界与易错</strong>：</p>
@@ -75,7 +78,9 @@ for (int k = 0, j = i; k &lt; 3; k++) {
 dp[i] = dp[i+1]                    , 单转
 dp[i] = dp[i+1] + dp[i+2]          , 双位合法（i+1 &lt; n 且两位数 &lt;= 26）</code></pre>
 <p><strong>关键一步</strong>：双位判断<strong>不需要再判 <code>&gt;= 10</code></strong>——<code>s[i] != '0'</code> 已经保证首位非零，<code>&quot;10&quot;</code> 会自然走进合法分支（10 对应 <code>'J'</code>）：</p>
-<pre><code>if (i + 1 &lt; (int)s.size() &amp;&amp; ((s[i] - '0') * 10 + s[i + 1] - '0') &lt;= 26) ans += f1(s, i + 2);</code></pre>
+<pre><code>// 【语法提示】if / else 根据条件走不同分支
+// 如果 i + 1 &lt; (int 成立，执行 s.size() &amp;&amp; ((s[i] - '0') * 10 + s[i + 1] - '0') &lt;= 26) ans += f1(s, i + 2)
+if (i + 1 &lt; (int)s.size() &amp;&amp; ((s[i] - '0') * 10 + s[i + 1] - '0') &lt;= 26) ans += f1(s, i + 2);</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ul><li><code>dp[i]</code> 初值不能写成 1：只有 <code>s[i] != '0'</code> 时才是 <code>dp[i+1]</code>，<code>'0'</code> 位置必须是 0。</li><li>题面保证答案在 32 位内，<code>int</code> 够用；但 <code>100</code> 个 <code>'1'</code> 的真实答案远超 <code>int</code>，题目用「保证在 32 位内」把这类数据排除了，自己造测试数据时别踩。</li><li>记忆化版 <code>dp</code> 长度是 <code>s.size()</code>，访问 <code>dp[n]</code> 会越界——因为 <code>i == n</code> 在函数开头就返回了。</li></ul>
 <p><strong>自测</strong>：<code>&quot;226&quot;</code> → <code>3</code>（<code>BBF</code>/<code>VF</code>/<code>BZ</code>）、<code>&quot;11106&quot;</code> → <code>2</code>（<code>AAJF</code>/<code>KJF</code>）、<code>&quot;06&quot;</code> → <code>0</code>（本次都跑过）。<code>&quot;06&quot;</code> 专抓「<code>s[i]=='0'</code> 分支忘了 return 0，还去算双位」——那会得到 1。</p>
@@ -102,9 +107,10 @@ cur = 0;      // 漏了就错</code></pre>
 <p><strong>为什么按这几版演进</strong>：只有一版，但它和前面四题的「状态定义」思路不同：前四题的状态是「下标/后缀」，这里的状态是「某个乘数还没用到的位置」。</p>
 <p><strong>状态与不变量</strong>：<code>dp[i]</code> = 第 <code>i</code> 个丑数（1-indexed，<code>dp[1] = 1</code>，<code>dp[0]</code> 空着）；<code>i2/i3/i5</code> = 还没被乘 2 / 3 / 5 用过的最早丑数下标。不变量：<code>dp[1..i-1]</code> 是前 <code>i-1</code> 个丑数且严格递增，且 <code>dp[i] = min(dp[i2]·2, dp[i3]·3, dp[i5]·5)</code>。</p>
 <p><strong>关键一步</strong>：三个 <code>if</code> 是<strong>并列</strong>的，不是 <code>else if</code>。6 既等于 <code>dp[i2]·2</code> 也等于 <code>dp[i3]·3</code>，两个指针都得后移，否则 6 会被生成两次：</p>
-<pre><code>if (cur == a) i2++;
-if (cur == b) i3++;
-if (cur == c) i5++;</code></pre>
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；++ 加 1，-- 减 1
+if (cur == a) i2++;  // 如果 cur == a 成立，把 i2 加 1
+if (cur == b) i3++;  // 如果 cur == b 成立，把 i3 加 1
+if (cur == c) i5++;  // 如果 cur == c 成立，把 i5 加 1</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ul><li><code>dp</code> 1-indexed，开 <code>n + 1</code>；<code>n = 1</code> 时循环不执行，直接返回 <code>dp[1] = 1</code>。</li><li>写成 <code>if / else if</code> 会漏掉重复值，结果偏大但不会崩——这种错对拍才能抓到。</li><li>第 1690 个丑数是 <code>2123366400</code>，仍在 <code>int</code> 内；再往后就溢出，题目卡在 1690 正是这个原因。</li></ul>
 <p><strong>自测</strong>：<code>n=10</code> → <code>12</code>、<code>n=1690</code> → <code>2123366400</code>（本次跑过）；前 60 个与「从 1 往上筛」的独立实现逐个对拍。第二条专抓「指针用 <code>else if</code>」和「<code>dp</code> 开成 <code>n</code> 导致越界」。</p>
@@ -121,8 +127,10 @@ if (cur == c) i5++;</code></pre>
 dp[i] = dp[i-1] + 2 + (p-1 &gt;= 0 ? dp[p-1] : 0)    , s[i]==')' 且 p&gt;=0 且 s[p]=='('
 dp[i] = 0                                          , 其它</code></pre>
 <p><strong>关键一步</strong>：<code>+ dp[p-1]</code> 是「两段有效括号拼接」——<code>p</code> 左边可能还有一段有效部分能接上，<code>&quot;()(())&quot;</code>、<code>&quot;()()&quot;</code> 全靠它：</p>
-<pre><code>p = i - dp[i - 1] - 1;
-if (p &gt;= 0 &amp;&amp; s[p] == '(') {
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；a ? b : c：条件真取 b，假取 c
+p = i - dp[i - 1] - 1;  // 把 i - dp[i - 1] - 1 的结果赋给 p
+if (p &gt;= 0 &amp;&amp; s[p] == '(') {  // 如果 p &gt;= 0 &amp;&amp; s[p] == '(' 成立，进入这个分支
+    // 把 dp[i - 1] + 2 + (p - 1 &gt;= 0 ? dp[p - 1] : 0) 的结果赋给 dp[i]
     dp[i] = dp[i - 1] + 2 + (p - 1 &gt;= 0 ? dp[p - 1] : 0);
 }</code></pre>
 <p><strong>边界与易错</strong>：</p>
@@ -136,8 +144,10 @@ if (p &gt;= 0 &amp;&amp; s[p] == '(') {
 <p><strong>为什么按这几版演进</strong>：只有一版。思路分两层：先判断「是不是 <code>base</code> 的子串」（局部后继关系），再解决「不同」（<code>(首字母, 长度)</code> 唯一）。第二层才是本题真正的考点，第一层随便写都能过。</p>
 <p><strong>状态与不变量</strong>：<code>dp[c]</code> = 字母 <code>c</code> 作为段结尾时能延伸出的最大合法段长（等价于「以某字母开头的最大长度」）；<code>len</code> = 当前连续合法段的长度。不变量：扫描到 <code>i</code> 时，<code>dp[cur]</code> 已涵盖「以 <code>s[i]</code> 结尾的最长段」，而这段以 <code>cur-len+1</code> 开头，正好一个字母的答案只记一次。</p>
 <p><strong>关键一步</strong>：<code>z → a</code> 必须单独判——<code>pre + 1 == cur</code> 在 <code>pre = 25, cur = 0</code> 时是 <code>26 == 0</code>，不成立：</p>
-<pre><code>if ((pre == 25 &amp;&amp; cur == 0) || pre + 1 == cur) len++; else len = 1;
-dp[cur] = max(dp[cur], len);</code></pre>
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；++ 加 1，-- 减 1；min / max 取较小 / 较大的值
+// 如果 (pre == 25 &amp;&amp; cur == 0 成立，执行 || pre + 1 == cur) len++; else len = 1
+if ((pre == 25 &amp;&amp; cur == 0) || pre + 1 == cur) len++; else len = 1;
+dp[cur] = max(dp[cur], len);  // 更新 dp[cur]：取 dp[cur] 和 len 中较大的值</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ul><li>别用 <code>set&lt;string&gt;</code> 去重：<code>n = 10⁵</code> 时候选子串是 <code>O(n²)</code> 级，必炸。</li><li><code>dp[s[0]] = 1</code> 要先把首字符放进去，然后循环从 <code>i = 1</code> 开始。</li><li>同一个字母可能出现多次，<code>dp[cur] = max(...)</code> 取大值，不能直接赋值。</li><li>答案量级约 <code>26n</code>，<code>n = 10⁵</code> 时在 <code>int</code> 内。</li></ul>
 <p><strong>自测</strong>：<code>&quot;zab&quot;</code> → <code>6</code>、<code>&quot;cac&quot;</code> → <code>2</code>、<code>&quot;a&quot;</code> → <code>1</code>、<code>&quot;aab&quot;</code> → <code>3</code>（本次都跑过）。<code>&quot;zab&quot;</code> 专抓「漏了 <code>z→a</code>」——会得 3。</p>
@@ -152,10 +162,11 @@ dp[cur] = max(dp[cur], len);</code></pre>
 cnt[x] += newAdd
 all    += newAdd</code></pre>
 <p><strong>关键一步</strong>：减法必须 <code>+ mod</code> 再取模，C++ 里负数取余仍是负的；最后 <code>all - 1</code> 去掉空串时还要再补一次模：</p>
-<pre><code>newAdd = (all - cnt[x - 'a'] + mod) % mod;
+<pre><code>// 【语法提示】% 是取余；return 结束函数并返回结果
+newAdd = (all - cnt[x - 'a'] + mod) % mod;  // 把 (all - cnt[x - 'a'] + mod) % mod 的结果赋给 newAdd
 cnt[x - 'a'] = (cnt[x - 'a'] + newAdd) % mod;
-all = (all + newAdd) % mod;
-return (int)((all - 1 + mod) % mod);</code></pre>
+all = (all + newAdd) % mod;  // 把 (all + newAdd) % mod 的结果赋给 all
+return (int)((all - 1 + mod) % mod);  // 返回 (int)((all - 1 + mod) % mod)</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ul><li>顺序不能乱：先算 <code>newAdd</code>，再更新 <code>cnt[x]</code>，最后更新 <code>all</code>；提前更新 <code>cnt[x]</code> 会连环错。</li><li><code>all - 1</code> 后若 <code>all</code> 恰好是 0，结果是 <code>-1</code>，所以必须 <code>(all - 1 + mod) % mod</code>。</li><li>全部换 <code>long long</code>：<code>all + newAdd</code> 在 <code>int</code> 下能到 20 亿以上。</li></ul>
 <p><strong>自测</strong>：<code>&quot;abc&quot;</code> → <code>7</code>、<code>&quot;aba&quot;</code> → <code>6</code>、<code>&quot;aaa&quot;</code> → <code>3</code>、<code>&quot;aab&quot;</code> → <code>5</code>（本次都跑过）。<code>&quot;aba&quot;</code> 专抓「没有减去 <code>cnt['a']</code>」——那会得 7。</p>

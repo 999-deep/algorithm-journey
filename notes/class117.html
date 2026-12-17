@@ -36,8 +36,11 @@ a{color:var(--acc)}
 <span id="problem-twosmallquestions" aria-hidden="true"></span><h3 id="p1">一、原理：二进制热身与倍增 / ST 表模型</h3>
 <p><strong>关键观察</strong>：倍增的全部下标都是 2 的幂，而「高位权重大于所有低位之和」这条性质同时支撑两件事——按位拆分一个数、以及查询时从最大步长往下试。课件先用两个小问题把这一点钉死，再给出「单调查找结构上的跳跃」。</p>
 <p><strong>二进制两个热身问题</strong>（<code>TwoSmallQuestions.cpp</code>）：</p>
-<pre><code>// show1：从 m-1 位到 0 位，能装就装
-for (int p = m - 1, t = x; p &gt;= 0; p--)
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   整数 / 整数是整除，小数部分丢掉；++ 加 1，-- 减 1
+// show1：从 m-1 位到 0 位，能装就装
+for (int p = m - 1, t = x; p &gt;= 0; p--)  // for 循环：p &gt;= 0 时执行，每轮 p--
+    // 如果 (1 &lt;&lt; p) &lt;= t 成立，执行大括号里的语句
     if ((1 &lt;&lt; p) &lt;= t) { t -= 1 &lt;&lt; p; /* 第 p 位是 1 */ }
 
 // show2：&lt;= x 最大的 2 的幂是 2 的几次方，防溢出写法
@@ -56,10 +59,12 @@ st[i][p] = st[ st[i][p-1] ][p-1]        // p &gt;= 1</code></pre>
 <span id="problem-code01_flagplan" aria-hidden="true"></span><h3 id="p2">二、Code01：国旗计划</h3>
 <p><strong>关键观察</strong>：先破环成链——左端点 > 右端点的线段把右端点 <code>+m</code> 拉直，排完序再整体复制一份（左、右都 <code>+m</code>），于是「从 i 出发绕一圈」变成「从 <code>left[i]</code> 走到 <code>left[i] + m</code>」。题面保证线段<strong>互不包含</strong>，所以按左端点排序后右端点也单调，贪心「跳到左端点 ≤ 当前右端点的最远线段」就是最优的一步。</p>
 <p><strong>关键一步</strong>：<code>stjump[i][0]</code> 不是 i+1，而是「左端点 ≤ <code>right[i]</code> 的所有线段里编号最大的那条」，用不回退的 <code>arrive</code> 指针一遍扫出；之后照常平方：</p>
-<pre><code>for (int i = 1, arrive = 1; i &lt;= e; i++) {
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；++ 加 1，-- 减 1
+for (int i = 1, arrive = 1; i &lt;= e; i++) {  // for 循环：i &lt;= e 时执行，每轮 i++
     while (arrive + 1 &lt;= e &amp;&amp; line[arrive + 1][1] &lt;= line[i][2]) arrive++;
-    stjump[i][0] = arrive;
+    stjump[i][0] = arrive;  // 把 arrive 的结果赋给 stjump[i][0]
 }
+// 把 stjump[stjump[i][p-1]][p-1] 的结果赋给 stjump[i][p]
 stjump[i][p] = stjump[stjump[i][p-1]][p-1];</code></pre>
 <p>查询 <code>jump(i)</code>：<code>aim = left[i] + m</code>，从 <code>p = power</code> 往下，只有「跳完右端点仍 <code>&lt; aim</code>」才真跳；循环结束时还差最后一跳，返回 <code>ans + 1 + 1</code>——后一个 <code>+1</code> 是 i 自己，它从没被计入 <code>ans</code>。</p>
 <p><strong>边界与易错</strong>：</p>
@@ -70,10 +75,13 @@ stjump[i][p] = stjump[stjump[i][p-1]][p-1];</code></pre>
 <span id="problem-code02_sparsetablemaximumminimum" aria-hidden="true"></span><h3 id="p3">三、Code02：ST 表维护最大最小值</h3>
 <p><strong>关键观察</strong>：<code>max/min</code> 是<strong>可重复贡献</strong>的——<code>op(a, a) = a</code>，所以查询 <code>[l, r]</code> 只要用两块长度 <code>2^p</code> 的区间盖住它，重叠部分重复算也不影响答案。</p>
 <p><strong>关键一步</strong>：预处理 <code>log2</code> 表，查询时 <code>p = log2[len]</code>，左块从 <code>l</code> 起、右块贴着 <code>r</code> 结束：</p>
-<pre><code>int p = log2[r - l + 1];
+<pre><code>// 【语法提示】return 结束函数并返回结果；min / max 取较小 / 较大的值
+int p = log2[r - l + 1];  // 定义 p，初值 = log2[r - l + 1]
+// 定义 a，初值 = max(stmax[l][p], stmax[r - (1 &lt;&lt; p) + 1][p])
 int a = max(stmax[l][p], stmax[r - (1 &lt;&lt; p) + 1][p]);
+// 定义 b，初值 = min(stmin[l][p], stmin[r - (1 &lt;&lt; p) + 1][p])
 int b = min(stmin[l][p], stmin[r - (1 &lt;&lt; p) + 1][p]);
-return a - b;</code></pre>
+return a - b;  // 返回 a - b</code></pre>
 <p><code>log2[i] = log2[i &gt;&gt; 1] + 1</code> 且 <code>log2[0] = -1</code>，等价于 <code>floor(log2 i)</code> 且没有浮点误差。建表循环边界是 <code>i + (1 &lt;&lt; p) - 1 &lt;= n</code>。</p>
 <p><strong>边界与易错</strong>：</p>
 <ol><li>右块起点是 <code>r - (1 &lt;&lt; p) + 1</code>，少写 <code>+1</code> 会整体左移一格。</li><li>建表上界写 <code>i + (1 &lt;&lt; p) - 1 &lt;= n</code>，写成 <code>i + (1 &lt;&lt; p) &lt;= n</code> 会漏掉右端恰好贴 n 的区间。</li><li><code>p</code> 最大 15（<code>n ≤ 5×10⁴</code>），<code>1 &lt;&lt; p</code> 不会溢出；写通用模板时用 <code>1LL &lt;&lt; p</code>。</li><li>本题只输出 <code>max - min</code>，不输出两个值本身。</li></ol>
@@ -83,8 +91,11 @@ return a - b;</code></pre>
 <span id="problem-code03_sparsetablegcd" aria-hidden="true"></span><h3 id="p4">四、Code03：ST 表维护区间 gcd</h3>
 <p><strong>关键观察</strong>：<code>gcd</code> 同样可重复贡献（<code>gcd(a, a) = a</code>），所以 ST 表照用，只是把 <code>max</code> 换成 <code>gcd</code> 合成。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>stgcd[i][p] = gcd(stgcd[i][p-1], stgcd[i + (1 &lt;&lt; (p-1))][p-1]);
-int p = log2[r - l + 1];
+<pre><code>// 【语法提示】return 结束函数并返回结果
+// 计算右边表达式的结果，赋给 stgcd[i][p]
+stgcd[i][p] = gcd(stgcd[i][p-1], stgcd[i + (1 &lt;&lt; (p-1))][p-1]);
+int p = log2[r - l + 1];  // 定义 p，初值 = log2[r - l + 1]
+// 返回 gcd(stgcd[l][p], stgcd[r - (1 &lt;&lt; p) + 1][p])
 return gcd(stgcd[l][p], stgcd[r - (1 &lt;&lt; p) + 1][p]);</code></pre>
 <p><code>gcd</code> 用辗转相除（前置 041）：<code>return b == 0 ? a : gcd(b, a % b);</code></p>
 <p><strong>边界与易错</strong>：</p>
@@ -95,12 +106,16 @@ return gcd(stgcd[l][p], stgcd[r - (1 &lt;&lt; p) + 1][p]);</code></pre>
 <span id="problem-code04_frequentvalues1" aria-hidden="true"></span><h3 id="p5">五、Code04：出现次数最多的数</h3>
 <p><strong>关键观察</strong>：数组有序，相等的数必然连续，所以先切「桶」：每个桶是一段相同的值，<code>left[c] / right[c]</code> 是桶的左右端点，<code>bucket[i]</code> 是元素 i 的桶号。一个桶的出现次数就是桶长，把桶长数组建 ST 表求 max，「若干完整桶里的最大出现次数」就能 <code>O(1)</code> 查到。</p>
 <p><strong>关键一步</strong>：查询 <code>[l, r]</code> 拆三块——同桶直接 <code>r - l + 1</code>；否则左半截 <code>a = right[lb] - l + 1</code>、右半截 <code>b = r - left[rb] + 1</code>、中间完整桶 <code>c = stmax(lb+1, rb-1)</code>，答案 <code>max(a, b, c)</code>。</p>
-<pre><code>int a = right[lbucket] - l + 1, b = r - left[rbucket] + 1, c = 0;
-if (lbucket + 1 &lt; rbucket) {
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；return 结束函数并返回结果；
+//   min / max 取较小 / 较大的值
+// 定义变量 a，初值 = 右边表达式的结果
+int a = right[lbucket] - l + 1, b = r - left[rbucket] + 1, c = 0;
+if (lbucket + 1 &lt; rbucket) {  // 如果 lbucket + 1 &lt; rbucket 成立，进入这个分支
+    // 定义变量 from，初值 = 右边表达式的结果
     int from = lbucket + 1, to = rbucket - 1, p = log2[to - from + 1];
-    c = max(stmax[from][p], stmax[to - (1 &lt;&lt; p) + 1][p]);
+    c = max(stmax[from][p], stmax[to - (1 &lt;&lt; p) + 1][p]);  // 计算右边表达式的结果，赋给 c
 }
-return max(max(a, b), c);</code></pre>
+return max(max(a, b), c);  // 返回 max(max(a, b), c)</code></pre>
 <p><strong>两个版本</strong>：<code>Code04_FrequentValues1.cpp</code> 是<strong>对数器</strong>（随机数组 + <code>map</code> 暴力，打印「测试开始 / 测试结束」）；<code>Code04_FrequentValues2.cpp</code> 是<strong>正式提交版</strong>（多组输入，<code>n = 0</code> 结束）。算法完全一致，后者链接是洛谷 UVA11235（远程评测要绑 UVA 账号）。</p>
 <p><strong>边界与易错</strong>：</p>
 <ol><li><code>l &gt; r</code> 先交换，输入不保证有序。</li><li>中间块查询必须判 <code>lb + 1 &lt; rb</code>，否则区间 <code>[lb+1, rb-1]</code> 为空甚至倒挂，<code>log2</code> 取到负下标。</li><li>分桶前 <code>arr[0]</code> 要放一个到不了的哨兵（<code>-23333333</code>），保证 1 号元素一定「和左边不同」，桶从 1 开始编号。</li><li>多组数据时 <code>cnt</code> 是 <code>build</code> 里重新置 0 的局部量，哨兵 <code>arr[0]</code> 每组都要重设。</li><li>同桶分支返回的是 <code>r - l + 1</code>，不是桶长——查询可能只取桶的一段。</li></ol>

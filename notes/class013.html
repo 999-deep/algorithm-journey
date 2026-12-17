@@ -37,10 +37,11 @@ a{color:var(--acc)}
 <p><strong>关键观察</strong>：作者原话「其实内部就是双向链表，常数操作慢」「单向链表就足够了」。队列只要尾进头出，不需要往回走，双向链表是过度配置。C++ 这边 <code>std::queue</code> 默认底层是 <code>deque</code>，分段连续的动态结构，不是链表，但同样带常数开销。</p>
 <p><strong>状态与不变量</strong>：队列内容全由容器维护，FIFO；<code>isEmpty</code> 是唯一要调用方自己守的纪律——任何取头操作之前先判空。</p>
 <p><strong>关键一步</strong>：<code>poll</code> 必须「先取 front 再 pop」，因为 <code>pop()</code> 不返回值：</p>
-<pre><code>int poll() {
-    int num = queue.front();
-    queue.pop();
-    return num;
+<pre><code>// 【语法提示】return 结束函数并返回结果
+int poll() {  // 定义函数 poll
+    int num = queue.front();  // 定义 num，初值 = queue.front()
+    queue.pop();  // 调用 queue.pop()
+    return num;  // 返回 num
 }</code></pre>
 <p><strong>边界与易错</strong>：Java 的 <code>LinkedList.poll()</code> 在空时返回 null，拆箱成 <code>int</code> 会 NPE；C++ 的 <code>std::queue::front()</code> 在空时是未定义行为，没有异常也没有兜底。所以在 C++ 里「先 isEmpty」不是风格，是正确性。</p>
 <p><strong>自测</strong>：<code>tests.cpp</code> 用 <code>std::deque</code> 做参考，5000 轮随机操作逐次对拍 <code>poll</code> / <code>peek</code> / <code>isEmpty</code> / <code>size</code>（本次已运行，计入 <code>all pass (checks = 10407230)</code>）。</p>
@@ -49,7 +50,8 @@ a{color:var(--acc)}
 <p><strong>关键观察</strong>：<code>l</code> 管出、<code>r</code> 管进，有效区间是<strong>左闭右开</strong> <code>[l, r)</code>——原作者在 <code>poll</code> 旁边留的 <code>// l...r-1 r</code>、<code>// [l..r)</code> 就是这个意思。定了这个约定，六个方法全是一行：入队写 <code>queue[r++]</code>，出队读 <code>queue[l++]</code>。</p>
 <p><strong>状态与不变量</strong>：底层 <code>queue[0..n-1]</code>；<code>0 ≤ l ≤ r ≤ n</code>；有效元素是 <code>queue[l..r-1]</code>；<code>size = r - l</code>；队尾元素是 <code>queue[r-1]</code>。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>void offer(int num) { queue[r++] = num; }
+<pre><code>// 【语法提示】++ 加 1，-- 减 1；return 结束函数并返回结果
+void offer(int num) { queue[r++] = num; }
 int poll()          { return queue[l++]; }
 int head()          { return queue[l]; }
 int tail()          { return queue[r - 1]; }
@@ -63,10 +65,11 @@ int size()          { return r - l; }</code></pre>
 <p><strong>关键观察</strong>：作者原话「其实就是动态数组，不过常数时间并不好」。Java 的 <code>Stack</code> 继承 <code>Vector</code>，扩容要整体拷贝，方法还带 <code>synchronized</code>——刷题单线程，这层锁纯属白给。C++ 的 <code>std::stack</code> 默认底层是 <code>deque</code>。</p>
 <p><strong>状态与不变量</strong>：LIFO，栈顶是唯一出入口。</p>
 <p><strong>关键一步</strong>：和 Queue1 一样，<code>pop</code> 先取 <code>top</code> 再 <code>pop</code>：</p>
-<pre><code>int pop() {
-    int num = stack.top();
-    stack.pop();
-    return num;
+<pre><code>// 【语法提示】return 结束函数并返回结果
+int pop() {  // 定义函数 pop
+    int num = stack.top();  // 定义 num，初值 = stack.top()
+    stack.pop();  // 调用 stack.pop()
+    return num;  // 返回 num
 }</code></pre>
 <p><strong>边界与易错</strong>：空栈 <code>pop</code>，Java 抛 <code>EmptyStackException</code>，C++ 的 <code>top()</code> 是未定义行为；<code>peek</code> 也一样，先判空。</p>
 <p><strong>自测</strong>：与 Stack2 一起，5000 轮随机操作同时和 <code>vector</code> 参考实现逐次对拍（本次已运行）。</p>
@@ -75,7 +78,8 @@ int size()          { return r - l; }</code></pre>
 <p><strong>关键观察</strong>：和 Queue2 的对照是作者特意点出来的：Queue2 要求「加入总次数 ≤ n」，Stack2 只要求「<strong>同时待在栈里的元素个数 ≤ n</strong>」，因为「发生弹出操作之后，空间可以复用」。原因很简单——栈只在一端进出，前 <code>size</code> 个位置永远是从栈底到栈顶的连续一段，弹出去的位置马上能被下一次 push 覆盖。</p>
 <p><strong>状态与不变量</strong>：底层 <code>stack[0..n-1]</code>；<code>size</code> 既是元素个数，也是「栈顶的下一个空位」；有效元素 <code>stack[0..size-1]</code>，栈顶是 <code>stack[size-1]</code>；<code>0 ≤ size ≤ n</code>。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>void push(int num) { stack[sz++] = num; }   // 先写空位，再 ++
+<pre><code>// 【语法提示】++ 加 1，-- 减 1；return 结束函数并返回结果
+void push(int num) { stack[sz++] = num; }   // 先写空位，再 ++
 int pop()          { return stack[--sz]; }  // 先 -- 到栈顶，再读
 int peek()         { return stack[sz - 1]; }</code></pre>
 <p><code>push</code> 用后置 ++，<code>pop</code> 用前置 --，这对写法建议背下来：<code>size</code> 永远是数量，不是栈顶下标。</p>
@@ -87,7 +91,8 @@ int peek()         { return stack[sz - 1]; }</code></pre>
 <p><strong>关键观察</strong>：环形数组里 <code>l == r</code> 既可能是空（刚初始化或刚弹空），也可能是满（<code>r</code> 转了整圈追上 <code>l</code>），这就是<strong>二义性</strong>。作者用额外的 <code>size</code> 消掉它：<code>size == 0</code> 为空、<code>size == limit</code> 为满。另一种常见写法是牺牲一个格子判断空满，本集不用，因为带 <code>size</code> 的写法在「随时取个数」时更顺手。</p>
 <p><strong>状态与不变量</strong>：底层 <code>queue[0..limit-1]</code> 环形使用；<code>l</code> 指向队首、<code>r</code> 指向队尾的<strong>下一个空位</strong>、<code>size</code> 是当前元素个数；<code>0 ≤ size ≤ limit</code>；<code>size &gt; 0</code> 时队首是 <code>queue[l]</code>，队尾是 <code>queue[(r - 1 + limit) % limit]</code>。</p>
 <p><strong>关键一步</strong>：两个下标都手动绕回，<code>Rear</code> 还要单独处理 <code>r == 0</code>：</p>
-<pre><code>r = r == limit - 1 ? 0 : (r + 1);            // enQueue 后，r 后移
+<pre><code>// 【语法提示】a ? b : c：条件真取 b，假取 c
+r = r == limit - 1 ? 0 : (r + 1);            // enQueue 后，r 后移
 l = l == limit - 1 ? 0 : (l + 1);            // deQueue 后，l 后移
 // Rear：
 int last = r == 0 ? (limit - 1) : (r - 1);   // 队尾下标</code></pre>

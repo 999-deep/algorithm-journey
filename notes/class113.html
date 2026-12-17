@@ -52,11 +52,13 @@ suf(父) = suf(右) 整段都满 ? len(右) + suf(左) : suf(右)</code></pre>
 <p><strong>关键观察</strong>：<code>01</code> 序列上三种修改（区间置 0、区间置 1、区间取反）与两种查询（区间 1 的个数、区间最长连续 1）。既然是「连续 1 最长」，就套区间合并模型；麻烦在于<strong>取反</strong>——取反后「连续 1 最长」会变成「连续 0 最长」，所以节点不能只存一套 1 的信息。解法：<strong>同时维护两套</strong>，<code>len0/pre0/suf0</code> 与 <code>len1/pre1/suf1</code>，外加 <code>sum</code>（1 的个数，用来回答操作 3）。</p>
 <p><strong>状态与不变量</strong>：节点上除了两套合并信息 + <code>sum</code>，还有两种懒标记：<code>change</code>（这个区间被整体重置成了 0 还是 1，配 <code>updFlag</code> 表示有没有重置任务）与 <code>revFlag</code>（有没有取反任务）。不变量是：<strong>任何时刻一个节点上不会同时「挂着待下发的重置」和「待下发的取反」</strong>——取反会先被吸收进重置值里。</p>
 <p><strong>关键一步</strong>：取反不是重算，而是两套信息整体对调：</p>
-<pre><code>static void reverseLazy(int i, int n) {
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；swap 交换两个值
+static void reverseLazy(int i, int n) {  // 定义函数 reverseLazy
+    // 交换 len0[i] 和  len1[i]); swap(pre0[i] 和  pre1[i]); swap(suf0[i] 和  suf1[i]
     swap(len0[i], len1[i]); swap(pre0[i], pre1[i]); swap(suf0[i], suf1[i]);
-    sum[i] = n - sum[i];
+    sum[i] = n - sum[i];  // 把 n - sum[i] 的结果赋给 sum[i]
     if (updFlag[i]) change[i] ^= 1;   // 有重置任务：直接改重置值，不挂 revFlag
-    else revFlag[i] = !revFlag[i];
+    else revFlag[i] = !revFlag[i];  // 否则走这个分支
 }</code></pre>
 <p><code>down</code> 里必须<strong>先下发重置、再下发取反</strong>（重置会把区间抹成同一状态，取反在它之后才有意义）。</p>
 <p><strong>边界与易错</strong>：①题面<strong>下标从 0 开始</strong>，C++ 版统一 <code>jobl + 1 / jobr + 1</code> 转成 1-based（<code>main</code> 里就是这么做的）；②<code>queryLongest</code> 拼接时用「实际覆盖长度」算 <code>pre/suf</code>（上一节已强调），否则 <code>[l,r]</code> 只被部分命中时会多接一段；③全 0 段的 <code>len0/pre0/suf0</code> 应等于段长，写 0 会让父节点永远接不上；④区间置 0/置 1 命中整段时直接 <code>lazy</code> 返回，别再递归下去。</p>
@@ -77,14 +79,20 @@ suf(父) = suf(右) 整段都满 ? len(右) + suf(左) : suf(右)</code></pre>
 <span id="problem-code02_longestalternatesubstring" aria-hidden="true"></span><h3 id="p3">三、Code02：最长 LR 交替子串（洛谷 P6492）</h3>
 <p><strong>关键观察</strong>：交替子串的定义是「相邻两个字符都不同」。所以真正决定答案的只有<strong>相邻字符是否相同</strong>这件事。节点维护 <code>len/pre/suf</code>（口径改成「交替」），而「两个孩子的边界能不能接上」这一判断，直接读原始数组的 <code>arr[mid]</code> 与 <code>arr[mid+1]</code>——这也正是这个版本的 <code>up</code> 要传 <code>(l, r)</code> 而不是只传长度的原因。修改只有单点，所以<strong>没有懒标记</strong>，一路递归到叶子把 <code>arr[jobi]</code> 取反，回溯时 <code>up</code> 即可。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>static void up(int l, int r, int i) {
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；min / max 取较小 / 较大的值
+static void up(int l, int r, int i) {  // 定义函数 up
+    // 把 max(len[i &lt;&lt; 1], len[i &lt;&lt; 1 | 1]) 的结果赋给 len[i]
     len[i] = max(len[i &lt;&lt; 1], len[i &lt;&lt; 1 | 1]);
-    pre[i] = pre[i &lt;&lt; 1];
-    suf[i] = suf[i &lt;&lt; 1 | 1];
+    pre[i] = pre[i &lt;&lt; 1];  // 把 pre[i &lt;&lt; 1] 的结果赋给 pre[i]
+    suf[i] = suf[i &lt;&lt; 1 | 1];  // 把 suf[i &lt;&lt; 1 | 1] 的结果赋给 suf[i]
+    // 定义 mid，初值 = (l + r) &gt;&gt; 1, ln = mid - l + 1, rn = r - mid
     int mid = (l + r) &gt;&gt; 1, ln = mid - l + 1, rn = r - mid;
     if (arr[mid] != arr[mid + 1]) {          // 只有边界两位不同，才允许跨界拼
+        // 更新 len[i]：取 len[i] 和 suf[i &lt;&lt; 1] + pre[i &lt;&lt; 1 | 1] 中较大的值
         len[i] = max(len[i], suf[i &lt;&lt; 1] + pre[i &lt;&lt; 1 | 1]);
+        // 如果 len[i &lt;&lt; 1] == ln 成立，执行 pre[i] = ln + pre[i &lt;&lt; 1 | 1]
         if (len[i &lt;&lt; 1] == ln) pre[i] = ln + pre[i &lt;&lt; 1 | 1];
+        // 如果 len[i &lt;&lt; 1 | 1] == rn 成立，执行 suf[i] = rn + suf[i &lt;&lt; 1]
         if (len[i &lt;&lt; 1 | 1] == rn) suf[i] = rn + suf[i &lt;&lt; 1];
     }
 }</code></pre>
@@ -102,12 +110,13 @@ suf(父) = suf(右) 整段都满 ? len(右) + suf(左) : suf(右)</code></pre>
 <p><strong>关键观察</strong>：「x 号房子能到达几座房子」= <strong>包含 x 的那一段连续存活房子的长度</strong>。注意这<strong>不是</strong>「区间内最长连续 1」（那是 <code>len</code>），所以这一版干脆不维护 <code>len</code>，只维护 <code>pre</code> 和 <code>suf</code>。摧毁/恢复都是<strong>单点</strong>置 0 / 置 1，恢复用栈记录上次摧毁的编号。</p>
 <p><strong>状态与不变量</strong>：<code>pre[i]</code> / <code>suf[i]</code> 是该段内连续存活的最长前缀 / 后缀；<code>stack[]</code> 是「被摧毁房子的编号栈」，<code>R</code> 就弹出栈顶把那一间恢复。不变量：<code>stack</code> 里存的永远是还处于摧毁状态的房子，按摧毁时间倒序。</p>
 <p><strong>关键一步</strong>：查询是一条<strong>带着「潜台词」的下沉</strong>——「从 <code>jobi</code> 向两侧扩展，一定不会越出当前 <code>l..r</code> 范围」。于是：</p>
-<pre><code>if (jobi &lt;= mid) {
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；return 结束函数并返回结果
+if (jobi &lt;= mid) {  // 如果 jobi &lt;= mid 成立，进入这个分支
     if (jobi &gt; mid - suf[i &lt;&lt; 1]) return suf[i &lt;&lt; 1] + pre[i &lt;&lt; 1 | 1]; // 已吃满左孩子后缀
-    else return query(jobi, l, mid, i &lt;&lt; 1);
-} else {
+    else return query(jobi, l, mid, i &lt;&lt; 1);  // 否则走这个分支
+} else {  // 否则（上面条件不成立时）
     if (mid + pre[i &lt;&lt; 1 | 1] &gt;= jobi) return suf[i &lt;&lt; 1] + pre[i &lt;&lt; 1 | 1]; // 对称
-    else return query(jobi, mid + 1, r, i &lt;&lt; 1 | 1);
+    else return query(jobi, mid + 1, r, i &lt;&lt; 1 | 1);  // 否则走这个分支
 }</code></pre>
 <p><code>jobi &gt; mid - suf[左]</code> 的意思是：从 <code>jobi</code> 一路向右，已经顶到了左孩子的右边界，那这一段就得跨到右孩子的 <code>pre</code> 上去，答案不再是「某个孩子里的长度」而是两者之和。</p>
 <p><strong>边界与易错</strong>：①更新用 <code>update(jobi, jobv, ...)</code>，叶子写 <code>pre[i] = suf[i] = jobv</code>，<code>jobv=0</code> 摧毁、<code>jobv=1</code> 恢复；②<code>R</code> 在栈空时什么都不做（本题不保证 <code>R</code> 一定有房子可恢复，别弹空栈）；③这是<strong>多组数据读到文件尾</strong>的题，<code>main</code> 用 <code>while (cin &gt;&gt; n &gt;&gt; m)</code>，每组开头都要重新 <code>build(1, n, 1)</code>；④查询的剪枝条件写反（比如把 <code>&gt;=</code> 写成 <code>&gt;</code>）就会永远进不到「跨界合并」那一支，答案偏小。</p>
@@ -130,10 +139,11 @@ Q 3   -&gt; 7    (全通)</code></pre>
 <p><strong>关键观察</strong>：操作 1 要「找出至少连续 x 间空房，且<strong>最左</strong>的起点」。这不是区间最大值查询，而是一次<strong>有方向的下降</strong>：先看左孩子里够不够，再看「跨中点那一段」（<code>suf(左) + pre(右)</code>）够不够，最后才去右孩子。三者的顺序天然保证了「最左」。</p>
 <p><strong>状态与不变量</strong>：<code>len/pre/suf</code> 全部用<strong>空房</strong>口径；懒标记 <code>change</code>（这段被整体重置成 0=全空 / 1=全满）+ <code>updFlag</code>。<code>lazy(i, v, n)</code> 里 <code>len = pre = suf = (v == 0 ? n : 0)</code>，即置空时三项都吃满段长、置满时三项都归零。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>static int queryLeft(int x, int l, int r, int i) {
-    if (l == r) return l;
-    int mid = (l + r) &gt;&gt; 1;
-    down(i, mid - l + 1, r - mid);
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；return 结束函数并返回结果
+static int queryLeft(int x, int l, int r, int i) {  // 定义函数 queryLeft
+    if (l == r) return l;  // 如果 l == r 成立，返回 l
+    int mid = (l + r) &gt;&gt; 1;  // 定义 mid，初值 = (l + r) &gt;&gt; 1
+    down(i, mid - l + 1, r - mid);  // 调用 down(i, mid - l + 1, r - mid)
     if (len[i &lt;&lt; 1] &gt;= x) return queryLeft(x, l, mid, i &lt;&lt; 1);       // 最先查左边
     if (suf[i &lt;&lt; 1] + pre[i &lt;&lt; 1 | 1] &gt;= x) return mid - suf[i &lt;&lt; 1] + 1;  // 再查跨界
     return queryLeft(x, mid + 1, r, i &lt;&lt; 1 | 1);                     // 最后查右边

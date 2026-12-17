@@ -39,16 +39,19 @@ a{color:var(--acc)}
 <span id="problem-code01_gaussadd" aria-hidden="true"></span><h3 id="p1">一、Code01：高斯消元模板（P3389，只判有没有唯一解）</h3>
 <p><strong>关键观察</strong>：本题只有两种输出——有唯一解、没有唯一解。于是「什么时候能确定没唯一解」这件事可以在消元过程中<strong>立刻</strong>判定：某一列找不到非零主元，秩就不满，直接返回。不用管剩下的是多解还是矛盾，反正都输出 <code>No Solution</code>。</p>
 <p><strong>关键一步</strong>：每一列做三件事，做完一行就彻底定死：</p>
-<pre><code>int max = i;                                   // 列主元：本列绝对值最大的行
-for (int j = i + 1; j &lt;= n; j++)
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   整数 / 整数是整除，小数部分丢掉；++ 加 1，-- 减 1
+int max = i;                                   // 列主元：本列绝对值最大的行
+for (int j = i + 1; j &lt;= n; j++)  // for 循环：j &lt;= n 时执行，每轮 j++
+    // 如果 fabs(mat[j][i] 成立，执行 &gt; fabs(mat[max][i])) max = j
     if (fabs(mat[j][i]) &gt; fabs(mat[max][i])) max = j;
-swap(i, max);
+swap(i, max);  // 交换 i 和  max
 if (fabs(mat[i][i]) &lt; sml) return 0;           // 主元没了 → 没有唯一解
-double tmp = mat[i][i];
+double tmp = mat[i][i];  // 定义 tmp，初值 = mat[i][i]
 for (int j = i; j &lt;= n + 1; j++) mat[i][j] /= tmp;   // 主元行归一化
 for (int j = 1; j &lt;= n; j++) {                       // 全消元：其他所有行
-    if (i == j) continue;
-    double rate = mat[j][i] / mat[i][i];
+    if (i == j) continue;  // 如果 i == j 成立，跳过本轮
+    double rate = mat[j][i] / mat[i][i];  // 定义 rate，初值 = mat[j][i] / mat[i][i]
     for (int k = i; k &lt;= n + 1; k++) mat[j][k] -= mat[i][k] * rate;
 }</code></pre>
 <p>选主元只在 <code>i+1..n</code> 里找就够，因为 <code>1..i-1</code> 行已经被消成单位行，第 i 列本来就是 0。</p>
@@ -66,17 +69,23 @@ for (int j = 1; j &lt;= n; j++) {                       // 全消元：其他所
 <p><strong>关键观察</strong>：一旦要区分「矛盾」和「多解」，就<strong>不能</strong>在中途返回。必须把整列能消的都消完，让矩阵自己把结论摆出来：</p>
 <ul><li>某行变成 <code>0 = 非0</code> → 矛盾（无解）；</li><li>某行变成 <code>0 = 0</code> → 这一行没提供约束，秩 < n → 多解（自由元存在）；</li><li>每个对角都非零 → 唯一解。</li></ul>
 <p><strong>关键一步——主元选法变了</strong>：与 Code01 相比，找主元的循环多了一行 <code>continue</code>，并且扫的是<strong>全部 n 行</strong>，不是 <code>i+1..n</code>：</p>
-<pre><code>int max = i;
-for (int j = 1; j &lt;= n; j++) {
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   整数 / 整数是整除，小数部分丢掉；++ 加 1，-- 减 1
+int max = i;  // 定义 max，初值 = i
+for (int j = 1; j &lt;= n; j++) {  // for 循环：j &lt;= n 时执行，每轮 j++
     if (j &lt; i &amp;&amp; fabs(mat[j][j]) &gt;= sml) continue;   // 上方已定格的单位行，不许再动
+    // 如果 fabs(mat[j][i] 成立，执行 &gt; fabs(mat[max][i])) max = j
     if (fabs(mat[j][i]) &gt; fabs(mat[max][i])) max = j;
 }
-swap(i, max);
+swap(i, max);  // 交换 i 和  max
+// 如果 fabs(mat[i][i]) &gt;= sml 成立，执行大括号里的语句
 if (fabs(mat[i][i]) &gt;= sml) { /* 归一化 + 全消元，同 Code01 */ }</code></pre>
 <p><strong>这行 <code>continue</code> 为什么必要</strong>：全程做的是全消元，前 i-1 行里「对角非零」的那些行已经是单位行，它们在其他列上可能还有非零值，一旦被选成主元行换下来，前面定好的列就被破坏了。而前 i-1 行里「对角为零」的行，是之前某一步主元退化留下的<strong>遗留行</strong>——它还有非零列，必须继续参与候选。所以判据是「上方 + 对角非零」而不是「上方」。<strong>这个等价性依赖全消元</strong>：只有全消元才保证行 j 的第 j 列非零等价于「这一行已定格」。若改成上三角 + 回代，这套判断就不成立。</p>
 <p><strong>关键一步——分类</strong>（gauss 返回后扫一遍）：</p>
-<pre><code>int sign = 1;
-for (int i = 1; i &lt;= n; i++) {
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   ++ 加 1，-- 减 1
+int sign = 1;  // 定义 sign，初值 = 1
+for (int i = 1; i &lt;= n; i++) {  // for 循环：i &lt;= n 时执行，每轮 i++
     if (fabs(mat[i][i]) &lt; sml &amp;&amp; fabs(mat[i][n + 1]) &gt;= sml) { sign = -1; break; }  // 0 = 非0
     if (fabs(mat[i][i]) &lt; sml) sign = 0;                                            // 0 = 0
 }</code></pre>
@@ -100,8 +109,9 @@ for (int i = 1; i &lt;= n; i++) {
 <pre><code>|p_i - c|² = |p_{i+1} - c|²
 ⟹ |p_i|² - 2 p_i·c + |c|² = |p_{i+1}|² - 2 p_{i+1}·c + |c|²
 ⟹ 2 (p_i - p_{i+1})·c = |p_i|² - |p_{i+1}|²</code></pre>
-<pre><code>for (int i = 1; i &lt;= n; i++)
-    for (int j = 1; j &lt;= n; j++) {
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；++ 加 1，-- 减 1
+for (int i = 1; i &lt;= n; i++)  // for 循环：i &lt;= n 时执行，每轮 i++
+    for (int j = 1; j &lt;= n; j++) {  // for 循环：j &lt;= n 时执行，每轮 j++
         mat[i][j]    = 2 * (data[i][j] - data[i + 1][j]);           // 左边系数
         mat[i][n + 1] += data[i][j] * data[i][j]
                        - data[i + 1][j] * data[i + 1][j];           // 右边：平方差，逐维累加
@@ -119,29 +129,34 @@ for (int i = 1; i &lt;= n; i++) {
 <p><strong>题目</strong>：n 个物品，重量都是确定的正整数，最重物品唯一。给 n+1 条称重记录，格式 <code>m 编号… 总重量</code>，其中有且仅有一条是错的，删掉它之后能唯一确定方案。求最重物品编号；数据无效（合法删除方案不是恰好一种）输出 <code>illegal</code>。</p>
 <p><strong>关键观察</strong>：错几条是已知的——<strong>恰好一条</strong>，且总数只有 n+1 条。于是「哪一条错」只有 n+1 种可能，直接枚举：删第 k 条，用剩下 n 条解出 n 个重量，再检查这组解是否满足题面的三条定义（正整数、最重唯一）。合法方案恰好一个才算数据有效。</p>
 <p><strong>关键一步</strong>：<code>swapData</code> 把第 k 条挪到末尾，就等价于「删掉第 k 条」，还不必真的拷一份数据：</p>
-<pre><code>for (int k = 1; k &lt;= n + 1; k++) {
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；% 是取余；
+//   ++ 加 1，-- 减 1
+for (int k = 1; k &lt;= n + 1; k++) {  // for 循环：k &lt;= n + 1 时执行，每轮 k++
     swapData(k, n + 1);                        // 第 k 条 → 末尾，前 n 行就是「删掉 k 之后」的方程组
-    for (int i = 1; i &lt;= n; i++)
+    for (int i = 1; i &lt;= n; i++)  // for 循环：i &lt;= n 时执行，每轮 i++
         for (int j = 1; j &lt;= n + 1; j++) mat[i][j] = data[i][j];
     swapData(k, n + 1);                        // 换回去，下一次才能接着用
-    int cur = check();
+    int cur = check();  // 定义 cur，初值 = check()
     if (cur != 0) { times++; ans = cur; }      // cur 非 0 就是「删 k 之后的最重物品」
 }
-if (times != 1) printf(&quot;illegal\n&quot;);
-else            printf(&quot;%d\n&quot;, ans);</code></pre>
+if (times != 1) printf("illegal\n");  // 如果 times != 1 成立，执行 printf("illegal\n")
+else            printf("%d\n", ans);  // 否则走这个分支</code></pre>
 <p><code>check()</code> 四道关卡，任何一道不过都返回 0：</p>
-<pre><code>gauss(n);
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；return 结束函数并返回结果
+gauss(n);  // 调用 gauss(n)
 if (mat[i][i] == 0) return 0;                                  // ① 定不出唯一解（含矛盾）
 if (mat[i][n+1] &lt;= 0 || mat[i][n+1] != (int) mat[i][n+1]) return 0;  // ② 必须是正整数
 if (max 出现次数 &gt; 1) return 0;                                 // ③ 最重必须唯一</code></pre>
 <p><strong>为什么不用单独判矛盾</strong>：矛盾时消元结果必然出现「对角为 0」，第 ① 关就拦下了；第 ① 关同样拦下多解。对本题而言「矛盾」和「多解」都不是合法方案，不需要分开。</p>
 <p><strong>整数版（Code04_FindMaxWeighing2）改了什么</strong>：题目后来加了数据，double 版会因 <code>mat[i][n+1] != (int)mat[i][n+1]</code> 的舍入误差判错。整数版把 <code>double</code> 换 <code>long long</code>，<strong>不做除法归一化</strong>（整数除法会截断），改用辗转相除式消元，只消成上三角后回代：</p>
-<pre><code>for (int j = i + 1; j &lt;= n; j++)
+<pre><code>// 【语法提示】long long 是 64 位整数（约 ±9×10^18），防溢出；for 按「初值；条件；更新」重复执行；
+//   if / else 根据条件走不同分支；整数 / 整数是整除，小数部分丢掉
+for (int j = i + 1; j &lt;= n; j++)  // for 循环：j &lt;= n 时执行，每轮 j++
     while (mat[j][i] != 0) {                    // 反复「相减 + 换行」，像 gcd
-        long long rate = mat[i][i] / mat[j][i];
+        long long rate = mat[i][i] / mat[j][i];  // 定义 rate，初值 = mat[i][i] / mat[j][i]
         if (rate != 0)
             for (int k = i; k &lt;= n + 1; k++) mat[i][k] -= mat[j][k] * rate;
-        swap(i, j);
+        swap(i, j);  // 交换 i 和  j
     }</code></pre>
 <p>第 i 列两个数 <code>a</code>、<code>b</code> 相减再交换，就变成 <code>b</code>、<code>a % b</code>——和辗转相除完全同构，最终下方元素归零，且中间量不爆炸（每次都减掉恰好 <code>rate</code> 倍，不会像普通整数消元那样越乘越大）。回代时用 <code>%</code> 判断能否整除，整数性就精确了。</p>
 <p><strong>边界与易错</strong>：</p>

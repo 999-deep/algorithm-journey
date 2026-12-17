@@ -38,16 +38,20 @@ a{color:var(--acc)}
 <p><strong>关键观察</strong>：这题是「钱」和「能力」互为代价的背包——花 <code>b[i]</code> 买 <code>a[i]</code> 点能力，能力又决定下一只怪兽能不能白过。两个量都能当 dp 维度，选哪个只看<strong>哪个的累加和小</strong>：<code>b</code> 的范围小就用「钱」进状态（<code>dp[i][j]</code> = 花钱不超过 <code>j</code> 通过前 <code>i</code> 只怪兽时的最大能力），<code>a</code> 的范围小就用「能力」进状态（<code>dp[i][j]</code> = 能力正好 <code>j</code> 时通过前 <code>i</code> 只怪兽的最少花费）。两个复杂度分别是 <code>O(n·Σb)</code> 和 <code>O(n·Σa)</code>，题目一定保证其中一个落在可过规模内——这就是本集标题的意思。</p>
 <p><strong>为什么按这四版演进</strong>：<code>compute1</code>（钱进状态）→ <code>compute2</code> 是它的一维滚动版；<code>compute3</code>（能力进状态）→ <code>compute4</code> 是它的一维滚动版。四种写法的转移完全对应，只是「哪个量做维度」和「有没有压掉物品维」。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>// compute1：dp[i][j] 越大越好（能力），所以是 max
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；min / max 取较小 / 较大的值
+// compute1：dp[i][j] 越大越好（能力），所以是 max
 dp[i][j] = NEG;                                   // NEG = INT_MIN
 if (dp[i-1][j] &gt;= a[i]) dp[i][j] = dp[i-1][j];    // 能力够，白过
 if (j - b[i] &gt;= 0 &amp;&amp; dp[i-1][j-b[i]] != NEG)      // 贿赂：钱换能力
+    // 更新 dp[i][j]：取 dp[i][j] 和 dp[i-1][j-b[i]] + a[i] 中较大的值
     dp[i][j] = max(dp[i][j], dp[i-1][j-b[i]] + a[i]);
 
 // compute3：dp[i][j] 越小越好（钱），所以是 min，且要求能力“正好”是 j
 dp[i][j] = POS;                                   // POS = INT_MAX
+// 如果 j &gt;= a[i] &amp;&amp; dp[i-1][j] != POS 成立，执行 dp[i][j] = dp[i-1][j]
 if (j &gt;= a[i] &amp;&amp; dp[i-1][j] != POS) dp[i][j] = dp[i-1][j];
 if (j - a[i] &gt;= 0 &amp;&amp; dp[i-1][j-a[i]] != POS)
+    // 更新 dp[i][j]：取 dp[i][j] 和 dp[i-1][j-a[i]] + b[i] 中较小的值
     dp[i][j] = min(dp[i][j], dp[i-1][j-a[i]] + b[i]);</code></pre>
 <p>答案：<code>compute1/2</code> 扫第一个 <code>dp[n][j] != NEG</code> 的 <code>j</code>（因为语义是「不超过 j」）；<code>compute3/4</code> 取 <code>min(dp[n][0..Σa])</code>。</p>
 <p><strong>状态与不变量</strong>：<code>compute1</code> 的 <code>dp[i][j]</code> 只留「最大能力」——同一笔钱下能力越大越占优，被支配的状态可以丢。<code>compute3</code> 的 <code>dp[i][j]</code> 只留「最少花费」，同理。<code>j</code> 的语义在两组里不同：一个是「不超过」，一个是「正好」，这决定了答案怎么扫。</p>
@@ -60,18 +64,22 @@ if (j - a[i] &gt;= 0 &amp;&amp; dp[i-1][j-a[i]] != POS)
 <span id="problem-code02_picknumbersclosedsum" aria-hidden="true"></span><h3 id="p2">二、Code02：选 k 个数使两集合累加和相差不超过 1</h3>
 <p><strong>关键观察</strong>：数据量先把 DP 判死——<code>n ≤ 10^6</code>，<code>k</code> 也能到 <code>10^6</code>，总和是 <code>10^12</code> 量级，「和」当维度要 <code>10^12</code> 个格子，「个数 + 和」更不可能。所以这题不是 DP 题，是<strong>构造</strong>题：从 <code>1..n</code> 里选 <code>k</code> 个，能取到的和是一个连续区间 <code>[minKSum, minKSum + (n-k)·k]</code>（最小是 <code>1..k</code>，最大是 <code>(n-k+1)..n</code>，中间每个值都能踩到），只要目标 <code>sum ≤ 总和/2</code> 且落在区间里，就按公式直接拼一组，<code>O(k)</code> 完事。</p>
 <p><strong>关键一步</strong>：先把「尽量接近一半」的目标定下来，再算「比最小值多出来的 <code>need</code>」按什么方式摊到右边和中间。</p>
-<pre><code>long long sum = (long long) (n + 1) * n / 2;        // n=1e6 时约 5.0e11，必须 long long
-vector&lt;int&gt; ans = generate(sum / 2, n, k);
+<pre><code>// 【语法提示】long long 是 64 位整数（约 ±9×10^18），防溢出；vector 是可变长数组；
+//   if / else 根据条件走不同分支；a ? b : c：条件真取 b，假取 c
+long long sum = (long long) (n + 1) * n / 2;        // n=1e6 时约 5.0e11，必须 long long
+vector&lt;int&gt; ans = generate(sum / 2, n, k);  // 定义 vector 变量 ans
 if (ans.empty() &amp;&amp; (sum &amp; 1) == 1) {                // 一半是向下取整，奇数时再试 +1
-    ans = generate(sum / 2 + 1, n, k);
+    ans = generate(sum / 2 + 1, n, k);  // 把 generate(sum / 2 + 1, n, k) 的结果赋给 ans
 }
 
+// 定义 minKSum，初值 = (long long) (k + 1) * k / 2
 long long minKSum = (long long) (k + 1) * k / 2;
 int range = n - k;                                  // 每个数最多能比“最小方案”大多少
 if (sum &lt; minKSum || sum &gt; minKSum + (long long) range * k) return {};   // 区间外无解
-long long need = sum - minKSum;
+long long need = sum - minKSum;  // 定义 need，初值 = sum - minKSum
 int rightSize = (int) (need / range);               // 右侧取最大的 rightSize 个数
 int midIndex  = (k - rightSize) + (int) (need % range);                  // 余数用一个中间数补
+// 定义 leftSize，初值 = k - rightSize - (need % range == 0 ? 0 : 1)
 int leftSize  = k - rightSize - (need % range == 0 ? 0 : 1);</code></pre>
 <p>拼法：<code>ans[0..leftSize-1]</code> 放 <code>1,2,...,leftSize</code>；有余数就在 <code>leftSize</code> 位放 <code>midIndex</code>；最后 <code>rightSize</code> 个从 <code>n</code> 倒着填。</p>
 <p><strong>边界与易错</strong>：</p>
@@ -89,10 +97,13 @@ int leftSize  = k - rightSize - (need % range == 0 ? 0 : 1);</code></pre>
 <span id="problem-code03_permutationlcs" aria-hidden="true"></span><h3 id="p3">三、Code03：两个排列的最长公共子序列长度（洛谷 P1439）</h3>
 <p><strong>关键观察</strong>：<code>n ≤ 10^5</code> 时 <code>O(n²)</code> 的 LCS 是 <code>10^10</code> 条指令，超时两个数量级。但两个序列都是 <code>1..n</code> 的<strong>排列</strong>——每个值在 <code>a</code> 里的位置唯一。把 <code>b</code> 的每个数换成它在 <code>a</code> 里的下标，得到一串下标；「<code>a</code>、<code>b</code> 的公共子序列」和「这串下标的递增子序列」是<strong>一一对应</strong>的（值相同 + 顺序在两边都递增）。于是 LCS 变成 LIS，<code>O(n log n)</code> 通过。</p>
 <p><strong>关键一步</strong>：先在 <code>where</code> 里记下 <code>a</code> 的每个值在哪，再原地把 <code>b</code> 翻译成下标，最后跑 LIS。</p>
-<pre><code>for (int i = 0; i &lt; n; i++) where[a[i]] = i;
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   ++ 加 1，-- 减 1
+for (int i = 0; i &lt; n; i++) where[a[i]] = i;
 for (int i = 0; i &lt; n; i++) b[i] = where[b[i]];     // b 变成“每个元素在 a 中的位置”
 
 // LIS：ends 递增，找 &gt;= num 的最左位置替换它
+// 如果 ends[m] &gt;= num 成立，执行大括号里的语句
 if (ends[m] &gt;= num) { ans = m; r = m - 1; } else { l = m + 1; }</code></pre>
 <p><code>find == -1</code> 说明 <code>num</code> 比 <code>ends</code> 里所有的都大，<code>ends[len++] = num</code>，长度 +1。</p>
 <p><strong>状态与不变量</strong>：<code>ends[k]</code> 是「所有长度为 <code>k+1</code> 的递增子序列里，结尾最小的那个结尾值」；所以 <code>ends</code> 严格递增，二分找第一个 <code>&gt;= num</code> 的位置并替换它，替换后 <code>ends</code> 仍然递增。</p>
@@ -105,18 +116,22 @@ if (ends[m] &gt;= num) { ans = m; r = m - 1; } else { l = m + 1; }</code></pre>
 <span id="problem-code04_makearraystrictlyincreasing" aria-hidden="true"></span><h3 id="p4">四、Code04：使数组严格递增的最小操作数（LeetCode 1187）</h3>
 <p><strong>关键观察</strong>：<code>n ≤ 2000</code>，<code>O(n²·log m)</code> 大约 <code>4×10^7</code> 条指令，正好卡在可过范围内——这是「数据量决定解法」的正面例子。更关键的是状态能压成一维：<code>f(i)</code> = 让 <code>arr1[i..]</code> 严格递增还需要几次替换，<strong>前提是 <code>arr1[0..i-1]</code> 已经严格递增且 <code>arr1[i-1]</code> 一定没被替换</strong>。有了这条前提，「前一个数是谁」就恒等于 <code>arr1[i-1]</code>，不需要额外参数。</p>
 <p><strong>关键一步</strong>：枚举「<code>i..j-1</code> 全被替换、<code>j</code> 是下一处不替换的位置」，替换用的数从 <code>arr2</code> 里取刚刚大于 <code>pre</code> 的连续若干个。</p>
-<pre><code>int pre  = i == 0 ? INT_MIN : arr1[i - 1];
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   a ? b : c：条件真取 b，假取 c；++ 加 1，-- 减 1
+int pre  = i == 0 ? INT_MIN : arr1[i - 1];  // 定义 pre，初值 = i == 0 ? INT_MIN : arr1[i - 1]
 int find = bs(arr2, m, pre);                  // 第一个 &gt; pre 的位置
-for (int j = i, k = 0, next; j &lt;= n; j++, k++) {
-    if (j == n) {
+for (int j = i, k = 0, next; j &lt;= n; j++, k++) {  // for 循环：j &lt;= n 时执行，每轮 j++, k++
+    if (j == n) {  // 如果 j == n 成立，进入这个分支
         ans = min(ans, k);                    // 后面全部替换掉
-    } else {
+    } else {  // 否则（上面条件不成立时）
         if (pre &lt; arr1[j]) {                  // j 不替换，继续递归
+            // 把 f1(arr1, arr2, n, m, j + 1, dp) 的结果赋给 next
             next = f1(arr1, arr2, n, m, j + 1, dp);
+            // 如果 next != INT_MAX 成立，执行 ans = min(ans, k + next)
             if (next != INT_MAX) ans = min(ans, k + next);
         }
         if (find != -1 &amp;&amp; find &lt; m) pre = arr2[find++];   // 否则这一位被替换，pre 跟着变
-        else break;
+        else break;  // 否则走这个分支
     }
 }</code></pre>
 <p><strong>状态与不变量</strong>：<code>dp[i]</code> 一维记忆化即可，因为 <code>i</code> 单独就确定了 <code>pre</code>。转移中 <code>pre</code> 会随「第 <code>j</code> 位被替换」而变成 <code>arr2</code> 里的值，这是整段代码的核心——替换后前驱就不再是 <code>arr1[j-1]</code>。</p>

@@ -38,21 +38,24 @@ a{color:var(--acc)}
 <span id="problem-showdetail1" aria-hidden="true"></span><h3 id="p1">一、ShowDetail：仙人掌的 tarjan 骨架</h3>
 <p><strong>关键观察</strong>：仙人掌的 tarjan 和求割边的 tarjan 是同一份代码，只多了一件事——<strong>用栈 <code>sta[]</code> 把「当前还没闭合的环」上的点留住</strong>。dfs 进去时压栈，回来时按三种情况决定怎么处理栈：</p>
 <table><thead><tr><th>判定</th><th>含义</th><th>处理</th></tr></thead><tbody><tr><td><code>low[v] &lt; dfn[u]</code></td><td>v 这边连着 u 的祖先，环顶还在上面</td><td>只传 <code>low</code>，栈<strong>不动</strong>（口袋没扎）</td></tr><tr><td><code>low[v] &gt; dfn[u]</code></td><td>u-v 是割边，v 那边的环已经全处理完</td><td><code>top--</code>，v 出栈</td></tr><tr><td><code>low[v] == dfn[u]</code></td><td>u 就是环顶，v 绕了一圈回到 u</td><td>从栈顶弹到 v，这一串就是整个环</td></tr></tbody></table>
-<pre><code>void tarjan(int u, int preEdge) {
-    dfn[u] = low[u] = ++cntd;
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   整数 / 整数是整除，小数部分丢掉；++ 加 1，-- 减 1
+void tarjan(int u, int preEdge) {  // 定义函数 tarjan
+    dfn[u] = low[u] = ++cntd;  // 把 low[u] = ++cntd 的结果赋给 dfn[u]
     sta[++top] = u;
-    for (int e = head[u]; e &gt; 0; e = nxt[e]) {
+    for (int e = head[u]; e &gt; 0; e = nxt[e]) {  // for 循环：e &gt; 0 时执行，每轮 e = nxt[e]
         if ((e ^ 1) == preEdge) continue;          // 跳过进来的那条反向边
-        int v = to[e], w = weight[e];
-        if (dfn[v] == 0) {
-            tarjan(v, e);
+        int v = to[e], w = weight[e];  // 定义 v，初值 = to[e], w = weight[e]
+        if (dfn[v] == 0) {  // 如果 dfn[v] == 0 成立，进入这个分支
+            tarjan(v, e);  // 调用 tarjan(v, e)
             fromWeight[v] = w;                      // v 的父边权，环上求和要用
+            // 如果 low[v] &lt; dfn[u] 成立，执行 low[u] = min(low[u], low[v])
             if (low[v] &lt; dfn[u])      low[u] = min(low[u], low[v]);
-            else if (low[v] &gt; dfn[u]) top--;
-            else { /* 环顶是 u，弹栈统计 */ }
+            else if (low[v] &gt; dfn[u]) top--;  // 否则如果 low[v] &gt; dfn[u] 成立，执行 top--
+            else { /* 环顶是 u，弹栈统计 */ }  // 否则（上面条件不成立时）
         } else if (dfn[v] &lt; dfn[u]) {               // 回边（往上指）
-            fromWeight[v] = w;
-            low[u] = min(low[u], dfn[v]);
+            fromWeight[v] = w;  // 把 w 的结果赋给 fromWeight[v]
+            low[u] = min(low[u], dfn[v]);  // 更新 low[u]：取 low[u] 和 dfn[v] 中较小的值
         }
         // dfn[v] &gt; dfn[u] 是弃边（往下指），什么也不做
     }
@@ -82,8 +85,10 @@ stack : 1 3 2</code></pre>
 <p>题目给的样例图（6 边形和 4 边形共顶点）答案写的是 <code>6+4+6×4+1 = 35</code>，正好等于 <code>(6+1)(4+1)</code>，口径就是上式。</p>
 <p><strong>状态与不变量</strong>：<code>edgeCnt[c]</code> 存第 c 个环的边数，在环顶出栈时统计——弹到 v 为止，先置 1（u→v 那条边），每弹一个点再 +1（每个点带一条父边）。</p>
 <p><strong>关键一步</strong>：判仙人掌。代码数 <code>cycleCnt[u]</code> = 「u <strong>不作为环顶</strong>时，它参与了几个环」，每遇到一次「没扎口袋」或「回边」就给 u 加 1：</p>
-<pre><code>if (low[v] &lt; dfn[u]) { low[u] = min(low[u], low[v]); cycleCnt[u]++; }
-else if (dfn[v] &lt; dfn[u]) { low[u] = min(low[u], dfn[v]); cycleCnt[u]++; }</code></pre>
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；++ 加 1，-- 减 1；min / max 取较小 / 较大的值
+// 如果 low[v] &lt; dfn[u] 成立，执行大括号里的语句
+if (low[v] &lt; dfn[u]) { low[u] = min(low[u], low[v]); cycleCnt[u]++; }
+else if (dfn[v] &lt; dfn[u]) { low[u] = min(low[u], dfn[v]); cycleCnt[u]++; }  // 否则走这个分支</code></pre>
 <p>一个点最多参与一个环（且不能当环顶）才可能是仙人掌——超过 1 次说明有两条环共用了一段，同一分支又出现了第二次，输出 0。另外 <code>dfn[i]==0</code> 说明不连通，也输出 0。</p>
 <p><strong>边界与易错</strong>：</p>
 <ul><li>环顶自己<strong>不</strong>计入 <code>cycleCnt</code>，所以「一个点是好几个环的顶」不算违规。</li><li>答案可能极大（每个环贡献可达 1e3+1，环数上千），<strong>必须高精度</strong>；代码用十进制字符串 + 乘小整数（<code>ans[i] = cur%10</code>，新进位前插），等价于 Java 的 <code>BigInteger.multiply</code>。</li><li>输入是「路径」形式：每行 <code>k</code> 个点，相邻两点之间有边，路径可能重复经过同一个点（<code>1 2 3 1</code> 就是三角形），但边不会重复出现。</li><li>判 0 必须在乘积之前做完，否则乘到一半的数白算。</li></ul>
@@ -95,15 +100,18 @@ else if (dfn[v] &lt; dfn[u]) { low[u] = min(low[u], dfn[v]); cycleCnt[u]++; }</c
 <span id="problem-code02_cactusaddedge1" aria-hidden="true"></span><h3 id="p3">三、Code02：P3687 仙人掌加边方案数（支路配对）</h3>
 <p><strong>关键观察</strong>：往仙人掌里加边还想保持仙人掌，加的新边必须是「同一棵子仙人掌里，两条还没配对的支路之间的边」——这样新边自成「支路 + 新边」的一个环，不碰已有的环。于是问题变成：<strong>每个点周围的方向（支路）两两配对，最多配一对</strong>，数方案。</p>
 <p><strong>关键一步</strong>：先算「i 个方向时有多少种配对方案」：</p>
-<pre><code>f[0] = f[1] = 1;  f[2] = 2;
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；% 是取余；++ 加 1，-- 减 1
+f[0] = f[1] = 1;  f[2] = 2;  // 把 f[1] = 1;  f[2] = 2 的结果赋给 f[0]
 for (int i = 3; i &lt;= n; i++) f[i] = (f[i-1] + f[i-2] * (i-1)) % MOD;</code></pre>
 <p>递推的解释：看第 i 个方向——不配对，剩 i−1 个方向随便配（<code>f[i-1]</code>）；或者和另外 i−1 个方向中的一个配对，配完剩 i−2 个（<code>(i-1)·f[i-2]</code>）。</p>
 <p>然后<strong>把所有环边删掉</strong>（<code>cycleEdge[]</code> 在环顶出栈时标记），剩下的是一堆森林：</p>
-<pre><code>void dpOnTree(u, fa) {              // 森林上的树形 dp
-    long long ans = 1;
+<pre><code>// 【语法提示】long long 是 64 位整数（约 ±9×10^18），防溢出；for 按「初值；条件；更新」重复执行；
+//   a ? b : c：条件真取 b，假取 c；% 是取余
+void dpOnTree(u, fa) {              // 森林上的树形 dp
+    long long ans = 1;  // 定义 ans，初值 = 1
     int direction = (fa == 0 ? 0 : 1);   // 非根有父边这条支路
     for (每条非环边 u-&gt;v, v != fa) { dpOnTree(v, u); ans = ans * dp[v] % MOD; direction++; }
-    dp[u] = ans * f[direction] % MOD;
+    dp[u] = ans * f[direction] % MOD;  // 把 ans * f[direction] % MOD 的结果赋给 dp[u]
 }</code></pre>
 <p>答案 = 每棵树根的 <code>dp</code> 相乘。<code>f[direction]</code> 管「u 周围这些支路怎么配对」，<code>∏dp[v]</code> 管子树的方案。</p>
 <p><strong>状态与不变量</strong>：<code>dp[u]</code> = 「以 u 为头的子仙人掌内部全部配对方案数」；方向数 <code>direction</code> 只数<strong>非环边</strong>（父边 + 非环儿子），因为环边永远不参与配对——环上加点新边只会让某条旧边落进两个环。</p>
@@ -134,18 +142,21 @@ for (int i = 3; i &lt;= n; i++) f[i] = (f[i-1] + f[i-2] * (i-1)) % MOD;</code></
 <ul><li><code>f[u]</code>：以 u 为头的子仙人掌里，<strong>从 u 出发还要回到 u</strong>、能走过的最多边数（也就是把下方所有环整圈走完）。</li><li><code>g[u]</code>：终点任意时的最大值 = <code>f[u] + delta</code>，<code>delta</code> 是「最后从某条支路走出去不回来」能多赚的最大边数。</li></ul>
 <p>答案是 <code>g[1]</code>。</p>
 <p><strong>关键一步</strong>：环上怎么算（<code>dpOnCycle</code> 返回 <code>best - sum</code>）：</p>
-<pre><code>int best = 0, sum = 1;                       // sum: 从 u 沿环一侧走到 cycle[i] 已用的边数
-for (int i = 1; i &lt;= siz; i++) {
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；++ 加 1，-- 减 1；return 结束函数并返回结果；
+//   min / max 取较小 / 较大的值
+int best = 0, sum = 1;                       // sum: 从 u 沿环一侧走到 cycle[i] 已用的边数
+for (int i = 1; i &lt;= siz; i++) {  // for 循环：i &lt;= siz 时执行，每轮 i++
     best = max(best, sum + g[cycle[i]]);     // 走到这里就不回来了，接上它的 g
     sum += f[cycle[i]] + 1;                  // 否则走完它的所有支路，再沿环往前一步
 }
 f[u] += sum;                                 // 整圈都走完，回到 u
-int otherSide = sum;
+int otherSide = sum;  // 定义 otherSide，初值 = sum
 for (int i = 1; i &lt;= siz; i++) {             // 从另一侧再走一遍
-    otherSide -= f[cycle[i]] + 1;
+    otherSide -= f[cycle[i]] + 1;  // otherSide 减去 f[cycle[i]] + 1
+    // 更新 best：取 best 和 otherSide + g[cycle[i]] 中较大的值
     best = max(best, otherSide + g[cycle[i]]);
 }
-return best - sum;</code></pre>
+return best - sum;  // 返回 best - sum</code></pre>
 <p>两侧各扫一遍是关键：从 u 沿环顺时针/逆时针都能到达同一个环点，取更长的那个。<code>delta = max(delta, ...)</code> 在 <code>tarjan</code> 里对所有儿子统一取最大。</p>
 <p><strong>状态与不变量</strong>：<code>f[u]</code> 在 <code>dpOnCycle</code> 里是<strong>累加</strong>（u 可能是多个环的环顶）；<code>g[u] = f[u] + delta</code> 在 u 的所有儿子处理完之后才成立，所以赋值必须放在 <code>for</code> 循环之后。</p>
 <p><strong>边界与易错</strong>：</p>
@@ -158,15 +169,18 @@ return best - sum;</code></pre>
 <span id="problem-code04_cactusindependentset1" aria-hidden="true"></span><h3 id="p5">五、Code04：P4410 无归岛（环上最大独立集）</h3>
 <p><strong>关键观察</strong>：最大权独立集的标准树形 dp 是 <code>dp[u][0] += max(dp[v][0],dp[v][1])</code>、<code>dp[u][1] += dp[v][0]</code>。仙人掌多出来的只有环，而环上做线性 dp 就行：<strong>把环拆成「链 + 一条边」</strong>，链上按相邻不能同选的规则推一轮。</p>
 <p><strong>关键一步</strong>：环顶 u 的两种状态各推一遍链：</p>
-<pre><code>// 不选 u：环上第一个环点选不选都行
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；整数 / 整数是整除，小数部分丢掉；
+//   min / max 取较小 / 较大的值
+// 不选 u：环上第一个环点选不选都行
+// 把 dp[cycle[1]][0];  pre1 = dp[cycle[1]][1] 的结果赋给 pre0
 pre0 = dp[cycle[1]][0];  pre1 = dp[cycle[1]][1];
 for (i = 2..siz) { cur0 = max(pre0,pre1) + dp[x][0]; cur1 = pre0 + dp[x][1]; /* 滚动 */ }
-dp[u][0] += max(pre0, pre1);
+dp[u][0] += max(pre0, pre1);  // dp[u][0] 加上 max(pre0, pre1)
 
 // 选 u：环上第一个环点必须不选，用 -INF 封死
-pre0 = dp[cycle[1]][0];  pre1 = -INF;
+pre0 = dp[cycle[1]][0];  pre1 = -INF;  // 把 dp[cycle[1]][0];  pre1 = -INF 的结果赋给 pre0
 for (i = 2..siz) { ... }
-dp[u][1] += pre0;</code></pre>
+dp[u][1] += pre0;  // dp[u][1] 加上 pre0</code></pre>
 <p><code>cycle[]</code> 里<strong>不含 u</strong>，是从 v 一路弹到 u 的子节点的顺序——也就是环上「u 的另一侧」那一串点。</p>
 <p><strong>状态与不变量</strong>：<code>dp[u][0/1]</code> 是「以 u 为头的子仙人掌，u 不选/选中」的最大收益。割边直接合并子树；环上则先把整个环的贡献算成 <code>max(pre0,pre1)</code> 或 <code>pre0</code>，<strong>再累加到 u 的两个状态上</strong>（因为 u 下方可能有多个环）。</p>
 <p><strong>边界与易错</strong>：</p>
@@ -179,13 +193,15 @@ dp[u][1] += pre0;</code></pre>
 <span id="problem-code05_cactusdiameter1" aria-hidden="true"></span><h3 id="p6">六、Code05：P4244 仙人掌直径（断环成链 + 单调队列）</h3>
 <p><strong>关键观察</strong>：边权全是 1，所以「两点距离 = 最短路长度」。树上的直径靠 <code>dist[u]</code>（u 到子树最远点）合并，仙人掌的环上则需要<strong>在一圈上找两个点，使 <code>dist[i] + dist[j] + 圈上最短路</code> 最大</strong>——最短路要取「两侧较近的那条」，这就是滑动窗口限制在<strong>半圈</strong>以内的原因。</p>
 <p><strong>关键一步</strong>：环上做完断环成链（把环上的 <code>dist</code> 抄一份接在后面），跑单调队列：</p>
-<pre><code>for (int i = 2; i &lt;= siz &lt;&lt; 1; i++) {
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；++ 加 1，-- 减 1；min / max 取较小 / 较大的值
+for (int i = 2; i &lt;= siz &lt;&lt; 1; i++) {  // for 循环：i &lt;= siz &lt;&lt; 1 时执行，每轮 i++
     while (l &lt;= r &amp;&amp; (i - que[l]) * 2 &gt; siz) l++;            // 只留不超过半圈的点
+    // 更新 diameter：取 diameter 和 arr[i] + i + arr[que[l]] - que[l] 中较大的值
     diameter = max(diameter, arr[i] + i + arr[que[l]] - que[l]);
     while (l &lt;= r &amp;&amp; arr[que[r]] - que[r] &lt;= arr[i] - i) r--; // 维护 max(arr[j]-j)
     que[++r] = i;
 }
-for (int i = 2; i &lt;= siz; i++)
+for (int i = 2; i &lt;= siz; i++)  // for 循环：i &lt;= siz 时执行，每轮 i++
     dist[u] = max(dist[u], arr[i] + min(i - 1, siz - (i - 1)));  // 从环顶下去，取近的一侧</code></pre>
 <p>割边那边是普通树合并：<code>diameter = max(diameter, dist[u]+dist[v]+1)</code>，<code>dist[u] = max(dist[u], dist[v]+1)</code>。</p>
 <p><strong>状态与不变量</strong>：<code>dist[u]</code> 在环处理结束后必须是「u 到子仙人掌里任意点的<strong>最短路</strong>距离的最大值」，所以环上往下走也要 <code>min(顺时针, 逆时针)</code>——不是环长减去距离就算完。</p>
@@ -199,20 +215,27 @@ for (int i = 2; i &lt;= siz; i++)
 <span id="problem-code06_cactusshortestpaths1" aria-hidden="true"></span><h3 id="p7">七、Code06：P5236 静态仙人掌最短路（圆方树 + 树剖）</h3>
 <p><strong>关键观察</strong>：任意两点 u、v 的最短路在圆方树上可以这样拆：<strong>先各自走到它们在圆方树上的 LCA，唯一需要决策的是「如果 LCA 是方点，那么在对应的那个环上怎么走」</strong>。所以把每个环缩成一个方点、方点到环上每个圆点的边权设为「环上的最短距离」，其余照抄树上的「根到点距离之差」。</p>
 <p><strong>关键一步</strong>：建方点（<code>cycleLink</code>）——先算整个环的总长，再把方点到每个环点的边权定成 <code>min(顺时针, 总长 - 顺时针)</code>：</p>
-<pre><code>void cycleLink(int u, int v) {
+<pre><code>// 【语法提示】while 在条件成立时反复执行；++ 加 1，-- 减 1；min / max 取较小 / 较大的值
+void cycleLink(int u, int v) {  // 定义函数 cycleLink
     cntn++;                                  // 新的方点编号，从 n+1 开始
     cycleSum[cntn] = fromWeight[u];          // u 的父边（环的另一侧）先算进去
     addEdge2(u, cntn, 0);                    // 环顶 -&gt; 方点，权 0
-    int tmp = stasiz;
+    int tmp = stasiz;  // 定义 tmp，初值 = stasiz
+    // 先执行一轮，再在 pop != v 成立时继续循环
     do { pop = sta[tmp--]; cycleLen[pop] = cycleSum[cntn]; cycleSum[cntn] += fromWeight[pop]; } while (pop != v);
+    // 先执行一轮，再在 pop != v 成立时继续循环
     do { pop = sta[stasiz--]; addEdge2(cntn, pop, min(cycleLen[pop], cycleSum[cntn] - cycleLen[pop])); } while (pop != v);
 }</code></pre>
 <p>查询时按 LCA 的类型分两种：</p>
-<pre><code>if (lca &lt;= n) ans = len[x] + len[y] - (len[lca] &lt;&lt; 1);           // 圆点：纯树上距离
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；min / max 取较小 / 较大的值
+if (lca &lt;= n) ans = len[x] + len[y] - (len[lca] &lt;&lt; 1);           // 圆点：纯树上距离
 else {                                                            // 方点：在环上绕
     int fx = find(x, lca), fy = find(y, lca);                     // 落到环上的两个点
+    // 把 len[x] + len[y] - len[fx] - len[fy] 的结果赋给 ans
     ans = len[x] + len[y] - len[fx] - len[fy];
+    // 定义变量 small，初值 = 右边表达式的结果
     int small = min(cycleLen[fx], cycleLen[fy]), big = max(cycleLen[fx], cycleLen[fy]);
+    // ans 加上 min(big - small, cycleSum[lca] - (big - small))
     ans += min(big - small, cycleSum[lca] - (big - small));
 }</code></pre>
 <p><code>find(x, square)</code> 找「x 往上走、正好在方点下面一层」的那个圆点：如果 x 和方点在同一条重链上就直接取重儿子，否则沿重链跳到方点的下一条链。</p>
@@ -234,17 +257,19 @@ else {                                                            // 方点：�
 <span id="problem-code07_maximumofshortestpath1" aria-hidden="true"></span><h3 id="p8">八、Code07：UOJ #87 最短路最大值（圆方树 + 虚树）</h3>
 <p><strong>关键观察</strong>：每次询问给一个点集，问「点集里两两最短路距离的最大值」。如果直接在原图上做就是 O(n) 每次；标准做法是<strong>先把仙人掌转成圆方树</strong>（同 Code06，边权也是「环上最短路」），然后在圆方树上建<strong>虚树</strong>，只在虚树上做「直径」dp——因为最远点对一定出现在关键点的 LCA 附近。</p>
 <p><strong>关键一步</strong>：虚树建立只要三步——关键点按 <code>dfn</code> 排序、把相邻两点的 LCA 也加进集合、去重后相邻连边：</p>
-<pre><code>sortByDfn(arr, 1, k);
-int len = 0;
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；++ 加 1，-- 减 1
+sortByDfn(arr, 1, k);  // 调用 sortByDfn(arr, 1, k)
+int len = 0;  // 定义 len，初值 = 0
 for (int i = 1; i &lt; k; i++) { tmp[++len] = arr[i]; tmp[++len] = lca(arr[i], arr[i+1]); }
 tmp[++len] = arr[k];
-sortByDfn(tmp, 1, len);
+sortByDfn(tmp, 1, len);  // 调用 sortByDfn(tmp, 1, len)
 // 去重后 for i in 1..unique-1: addEdge3(lca(tmp[i], tmp[i+1]), tmp[i+1])</code></pre>
 <p><strong>关键一步（第二处）</strong>：方点上的收集顺序。<code>idx[]</code> 是全局数组，若在遍历孩子的同时就写 <code>idx</code>，递归进下一个孩子时会被覆盖：</p>
-<pre><code>for (每条虚树边 u-&gt;v) dpOnTree(v);                    // 先全部递归完
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；++ 加 1，-- 减 1
+for (每条虚树边 u-&gt;v) dpOnTree(v);                    // 先全部递归完
 for (每条虚树边 u-&gt;v) {                               // 再统一收集
     int f = find(v, u);                               // v 在环上对应的圆点
-    dist[f] = dist[v] + len[v] - len[f];
+    dist[f] = dist[v] + len[v] - len[f];  // 把 dist[v] + len[v] - len[f] 的结果赋给 dist[f]
     idx[++siz] = f;
 }
 computeOnCycle(u, siz);                               // 环上单调队列求最大距离</code></pre>
@@ -274,24 +299,30 @@ computeOnCycle(u, siz);                               // 环上单调队列求�
 <table><thead><tr><th><code>dfnType</code></th><th>含义</th><th>出现在</th></tr></thead><tbody><tr><td>1</td><td>短路径侧</td><td>翻最短路时要翻</td></tr><tr><td>2</td><td>长路径侧</td><td>翻最长路时要翻</td></tr><tr><td>3</td><td>必经点（重儿子 / 只做环顶 / 不参与环）</td><td>两种都要翻</td></tr></tbody></table>
 <p>线段树维护 <code>all</code>（区间总点数）与 <code>black</code>（黑点数），翻转就是 <code>black = all - black</code> 加懒标记；一次 <code>reverse(l, r, type)</code> 里 <code>type=1</code> 只翻 1 号树 + 3 号树，<code>type=2</code> 只翻 2 号树 + 3 号树，<code>type=3</code> 三棵全翻。</p>
 <p><strong>关键一步（第二处）</strong>：环上的定序 <code>cycleDfn(u)</code>——先按「重儿子在环上的位置」判断哪一侧是短侧，然后把除重儿子外的环点按 <code>pos</code> 顺序编号成 1/2 类，最后才编重儿子：</p>
-<pre><code>int h = son[u];
-bool near = pos[h] * 2 &lt; cycleSum[u];
-cyclel[u] = cntd + 1;
-for (v : 方点 u 的环上圆点, v != 重儿子) {
-    dfn[v] = ++cntd;
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；a ? b : c：条件真取 b，假取 c；
+//   ++ 加 1，-- 减 1
+int h = son[u];  // 定义 h，初值 = son[u]
+bool near = pos[h] * 2 &lt; cycleSum[u];  // 定义 near，初值 = pos[h] * 2 &lt; cycleSum[u]
+cyclel[u] = cntd + 1;  // 把 cntd + 1 的结果赋给 cyclel[u]
+for (v : 方点 u 的环上圆点, v != 重儿子) {  // for 循环：按括号里的规则重复执行
+    dfn[v] = ++cntd;  // 把 ++cntd 的结果赋给 dfn[v]
+    // 计算右边表达式的结果，赋给 dfnType[cntd]
     dfnType[cntd] = ((near &amp;&amp; pos[v] &lt; pos[h]) || (!near &amp;&amp; pos[v] &gt; pos[h])) ? 1 : 2;
 }
-cycler[u] = cntd;
-dfn[h] = ++cntd;</code></pre>
+cycler[u] = cntd;  // 把 cntd 的结果赋给 cycler[u]
+dfn[h] = ++cntd;  // 把 ++cntd 的结果赋给 dfn[h]</code></pre>
 <p>这样「环上除重儿子外的所有点」是 <code>[cyclel[u], cycler[u]]</code> 一段，重儿子紧跟在后面。</p>
 <p><strong>关键一步（第三处）</strong>：<code>flip(x, op)</code> 沿重链跳，遇到环就交给 <code>flipCycle</code>：</p>
-<pre><code>while (x != 0) {
-    int xtop = top[x];
+<pre><code>// 【语法提示】while 在条件成立时反复执行；if / else 根据条件走不同分支；reverse 反转一段区间
+while (x != 0) {  // 当 x != 0 成立时循环
+    int xtop = top[x];  // 定义 xtop，初值 = top[x]
+    // 如果 xtop &gt; n || belongCycle[xtop] == 0 成立，执行大括号里的语句
     if (xtop &gt; n || belongCycle[xtop] == 0) { reverse(dfn[xtop], dfn[x], op, ...); x = fa[xtop]; }
-    else {
+    else {  // 否则（上面条件不成立时）
+        // 如果 x != xtop 成立，执行大括号里的语句
         if (x != xtop) { reverse(dfn[son[xtop]], dfn[x], op, ...); x = xtop; }
-        flipCycle(belongCycle[x], x, op);
-        x = cycleRoot[belongCycle[x]];
+        flipCycle(belongCycle[x], x, op);  // 调用 flipCycle(belongCycle[x], x, op)
+        x = cycleRoot[belongCycle[x]];  // 把 cycleRoot[belongCycle[x]] 的结果赋给 x
     }
 }</code></pre>
 <p><code>flipCycle</code> 在环内用「整段 + 单点补偿」拼出要翻的区间：按 <code>op</code> 和 <code>near</code> 判断该翻 <code>[cyclel, dfn[x]]</code> 还是 <code>[dfn[x], cycler]</code>，再看重儿子是否落在区间里决定要不要单独补翻 <code>dfn[h]</code>。</p>

@@ -38,17 +38,18 @@ a{color:var(--acc)}
 <p><strong>关键观察</strong>：Splay 树没有任何平衡因子，<strong>平衡性完全靠「每次操作后提根」这个动作一点点造出来</strong>。所以模版里唯一需要写对的是 <code>rotate</code> 和 <code>splay</code>，其余操作都是普通 BST 查找 + 收尾时提根。旋转本身只是改几个父子指针再更新 <code>size</code>，<code>up(i) = size[left[i]] + size[right[i]] + 1</code>。</p>
 <p><strong>为什么 <code>splay</code> 要带 <code>goal</code> 参数</strong>：<code>splay(i, 0)</code> 是提根；<code>splay(i, goal)</code> 是把 <code>i</code> 顶到 <code>goal</code> 的直接儿子位置。现在看起来只是模版里多一个参数，但<strong>后面所有区间题（三、四、五）和 LCT 全靠它</strong>——「把 <code>l-1</code> 提到根、把 <code>r+1</code> 提到 <code>l-1</code> 下面」这个套路没有 <code>goal</code> 参数根本写不出来。</p>
 <p><strong>关键一步</strong>：三种情况用「爷爷是否已到目标」统一判断，不用分三种写：</p>
-<pre><code>// splay(i, goal)：把 i 反复上旋，直到父亲是 goal；goal == 0 即提根
-int f = father[i], g = father[f];
-while (f != goal) {
-    if (g != goal) {
+<pre><code>// 【语法提示】while 在条件成立时反复执行；if / else 根据条件走不同分支
+// splay(i, goal)：把 i 反复上旋，直到父亲是 goal；goal == 0 即提根
+int f = father[i], g = father[f];  // 定义 f，初值 = father[i], g = father[f]
+while (f != goal) {  // 当 f != goal 成立时循环
+    if (g != goal) {  // 如果 g != goal 成立，进入这个分支
         if (lr(i) == lr(f)) rotate(f);   // zig-zig，父亲先上
         else rotate(i);                  // zig-zag，自己先上
     }
-    rotate(i);
-    f = father[i]; g = father[f];
+    rotate(i);  // 调用 rotate(i)
+    f = father[i]; g = father[f];  // 把 father[i]; g = father[f] 的结果赋给 f
 }
-if (goal == 0) head = i;</code></pre>
+if (goal == 0) head = i;  // 如果 goal == 0 成立，执行 head = i</code></pre>
 <p><code>rotate(int i)</code> 里判断方向不要写两套 if，用 <code>lr(i) = (right[father[i]] == i) ? 1 : 0</code>：右儿子就 <code>right[f] = left[i]</code>、<code>left[i] = f</code>，左儿子反过来；再按 <code>sonf</code> 把 <code>i</code> 挂到爷爷 <code>g</code> 上（<code>g != 0</code> 才挂），最后 <code>up(f); up(i);</code>。</p>
 <p><strong>状态与不变量</strong>：<code>add</code> 里相等的数一律往右走（<code>if (key[i] &lt;= num) i = right[i];</code>），于是全树满足 <strong>左子树 < 根 ≤ 右子树</strong>；<code>rank(num)</code> 用 <code>if (key[i] &gt;= num) 往左 else 累加 size[left]+1 往右</code>，两边正好对上。</p>
 <p><strong>边界与易错</strong>：</p>
@@ -67,14 +68,16 @@ if (goal == 0) head = i;</code></pre>
 <span id="problem-code02_frustratedcashier1" aria-hidden="true"></span><h3 id="p2">二、Code02：郁闷的出纳员（P1486）</h3>
 <p><strong>关键观察</strong>：全局加/减<strong>不进树</strong>。用一个 <code>change</code> 变量当懒偏移，树里存<strong>相对工资</strong> <code>工资 - change</code>；判断「谁该走」也用相对值：<code>limit - change - 1</code>，所有相对值 ≤ 它的员工一起离职。</p>
 <p><strong>关键一步</strong>：一次 splay 就能砍掉一整棵子树——因为「离职的人」在有序表里恰好是一段前缀：</p>
-<pre><code>static void departure() {
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支
+static void departure() {  // 定义函数 departure
     int num = limit - change - 1;          // 相对值 &lt;= num 的都留不住
-    int ans = 0;
+    int ans = 0;  // 定义 ans，初值 = 0
     for (int i = head; i != 0;) {          // 找「比 num 大的最小值」
+        // 如果 key[i] &gt; num 成立，执行 { ans = i; i = left[i]; } else i = right[i]
         if (key[i] &gt; num) { ans = i; i = left[i]; } else i = right[i];
     }
     if (ans == 0) head = 0;                // 全军覆没
-    else { splay(ans, 0); left[head] = 0; up(head); }
+    else { splay(ans, 0); left[head] = 0; up(head); }  // 否则（上面条件不成立时）
 }</code></pre>
 <p><code>splay(ans, 0)</code> 之后，比它小的全在左子树里，把 <code>left[head]</code> 置 0 再 <code>up(head)</code> 就删完了——<strong>不用一个个删</strong>。</p>
 <p><strong>边界与易错</strong>：</p>
@@ -92,9 +95,10 @@ F 2</code></pre>
 <span id="problem-code03_literarytree1" aria-hidden="true"></span><h3 id="p3">三、Code03：文艺平衡树——区间翻转（P3391）</h3>
 <p><strong>关键观察</strong>：把序列按下标建成平衡树（中序 = 数组），一个区间的操作就能变成「<strong>子树操作</strong>」。关键是<strong>两个哨兵</strong>：<code>add(0)</code> 放一个 0 在头上、<code>add(0)</code> 再放一个在尾上（值任意，只用它的位置）。有了哨兵，<code>[l, r]</code> 永远对应 <code>(l-1, r+1)</code> 这一段中序。</p>
 <p><strong>关键一步</strong>：三步把区间隔离成一棵子树，然后在根上打翻转标记：</p>
-<pre><code>static void reverse(int l, int r) {          // 序列里的 l..r
+<pre><code>// 【语法提示】reverse 反转一段区间
+static void reverse(int l, int r) {          // 序列里的 l..r
     int i = find(l - 1);      // 左哨兵位置
-    int j = find(r + 1);
+    int j = find(r + 1);  // 定义 j，初值 = find(r + 1)
     splay(i, 0); splay(j, i);
     rev[left[right[head]]] ^= 1;             // 隔离出来的正是这棵子树
 }</code></pre>
@@ -112,11 +116,12 @@ F 2</code></pre>
 <span id="problem-code04_bookcase1" aria-hidden="true"></span><h3 id="p4">四、Code04：书架——按下标搬运（P2596）</h3>
 <p><strong>关键观察</strong>：这题要在「按值/按编号」和「按位置」两种视角之间来回跳。<code>pos[s]</code> 存<strong>数字 s 对应的节点编号</strong>（只在 <code>add</code> 时写一次，之后永不失效，因为搬动只改指针不改节点编号），于是查询排名变成「拿节点编号 → <code>splay</code> 到根 → <code>size[left[i]]</code>」。</p>
 <p><strong>关键一步</strong>：<code>move(a, b)</code> 就是「先摘下第 a 个，再插到第 b 个位置前」，两次 splay 各做完一件事：</p>
-<pre><code>// 摘：l=第 a-1 名，r=第 a+1 名，中间那棵就是第 a 个
-int l = find(a - 1), r = find(a + 1);
+<pre><code>// 【语法提示】按右侧注释逐行读，先弄清变量含义再看流程
+// 摘：l=第 a-1 名，r=第 a+1 名，中间那棵就是第 a 个
+int l = find(a - 1), r = find(a + 1);  // 定义 l，初值 = find(a - 1), r = find(a + 1)
 splay(l, 0); splay(r, l); int i = left[r]; left[r] = 0; up(r); up(l);
 // 插：l=第 b-1 名，r=第 b 名，中间空位挂上去
-l = find(b - 1); r = find(b);
+l = find(b - 1); r = find(b);  // 把 find(b - 1); r = find(b) 的结果赋给 l
 splay(l, 0); splay(r, l); left[r] = i; father[i] = r; up(r); up(l);</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ul><li><code>move</code> 的第二个参数 <code>b</code> 是<strong>绝对位置</strong>，不是偏移。<code>Insert s t</code> 传的是 <code>rank + t</code>，<code>t</code> 可以为负（表示往前挪）。</li><li>因为插了头尾两个哨兵（<code>add(0)</code>、<code>add(n+1)</code>）并把 <code>n</code> 改成 <code>n+2</code>，合法位置是 <code>2 .. n+1</code>，所以 <code>move</code> 里的守卫是 <code>a &lt; 2 || a &gt; total-1 || b &lt; 2 || b &gt; total-1</code>。</li><li>这个守卫不是装饰：<code>n = 1</code> 时 <code>Insert s 1</code> 会让 <code>b == total</code>，<code>find(b)</code> 返回 0，接着 <code>splay(0, ...)</code> 在 <code>father[0]</code> 上<strong>死循环</strong>。守卫里如果 <code>a</code> 合法仍然 <code>splay(find(a),0)</code>，是为了保持均摊复杂度的摊还记账。</li><li><code>Ask</code> 输出 <code>rank - 2</code>、<code>Query s</code> 查第 <code>s+1</code> 小，都是减掉前面那个哨兵。</li></ul>
@@ -136,15 +141,19 @@ Query 3</code></pre>
 <table><thead><tr><th>量</th><th>含义</th><th>合并（<code>up</code>）</th></tr></thead><tbody><tr><td><code>size</code></td><td>子树大小</td><td><code>size[l]+size[r]+1</code></td></tr><tr><td><code>sum</code></td><td>子树和</td><td><code>sum[l]+sum[r]+num[i]</code></td></tr><tr><td><code>pre</code></td><td>最大前缀和（可为空）</td><td><code>max(pre[l], sum[l]+num[i]+pre[r])</code></td></tr><tr><td><code>suf</code></td><td>最大后缀和（可为空）</td><td><code>max(suf[r], suf[l]+num[i]+sum[r])</code></td></tr><tr><td><code>all</code></td><td>最大子段和（不可空）</td><td><code>max({all[l], all[r], suf[l]+num[i]+pre[r]})</code></td></tr></tbody></table>
 <p><code>pre/suf</code> 允许空所以和 0 取 max，<code>all</code> 不允许空所以 <code>all[0] = -INF</code>。<strong>最大子段和 = 左儿子 / 右儿子 / 跨根</strong> 三选一，这就是全部。</p>
 <p><strong>关键一步</strong>：赋值标记能<strong>覆盖</strong>一切，所以它必须能一次性重算全部量；翻转只交换 <code>pre/suf</code>：</p>
-<pre><code>static void setValue(int i, int val) {
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；swap 交换两个值；min / max 取较小 / 较大的值
+static void setValue(int i, int val) {  // 定义函数 setValue
+    // 把 true; change[i] = val; num[i] = val 的结果赋给 update[i]
     update[i] = true; change[i] = val; num[i] = val;
-    sum[i] = size[i] * val;
+    sum[i] = size[i] * val;  // 把 size[i] * val 的结果赋给 sum[i]
     all[i] = max(sum[i], val);              // 不能写成 max(sum[i], 0)
-    pre[i] = suf[i] = max(sum[i], 0);
+    pre[i] = suf[i] = max(sum[i], 0);  // 把 suf[i] = max(sum[i], 0) 的结果赋给 pre[i]
 }
 static void setReverse(int i) { swap(pre[i], suf[i]); rev[i] ^= 1; }   // all、sum 不变
 static void down(int i) {                    // 先推赋值，再推翻转
+    // 如果 update[i] 成立，执行大括号里的语句
     if (update[i]) { setValue(left[i], change[i]); setValue(right[i], change[i]); update[i] = false; }
+    // 如果 rev[i] 成立，执行大括号里的语句
     if (rev[i]) { setReverse(left[i]); setReverse(right[i]); swap(left[i], right[i]); rev[i] = false; }
 }</code></pre>
 <p><strong>边界与易错</strong>：</p>
@@ -166,7 +175,8 @@ MAX-SUM</code></pre>
 <span id="problem-followup1" aria-hidden="true"></span><h3 id="p6">六、FollowUp：强制在线的平衡树（P6136）</h3>
 <p><strong>关键观察</strong>：和 Code01 是同一棵 Splay，差别只在输入被加密：<strong>只有会产生答案的四种操作</strong>（排名、第 k 小、前驱、后继）把参数按 <code>^ lastAns</code> 解密，插入和删除的参数仍然以加密形式给出——也就是说加解密规则是「每个参数都有自己的含义」，不能一刀切。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>int lastAns = 0, ans = 0;
+<pre><code>// 【语法提示】按右侧注释逐行读，先弄清变量含义再看流程
+int lastAns = 0, ans = 0;  // 定义 lastAns，初值 = 0, ans = 0
 // 3/4/5/6：x ^= lastAns; 算出答案 → lastAns = 答案; ans ^= lastAns;
 // 1/2  ：x ^= lastAns;（只解密，不更新 lastAns）
 // 最后打印 ans</code></pre>

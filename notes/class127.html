@@ -38,14 +38,19 @@ a{color:var(--acc)}
 <p><strong>题目</strong>：n×n 网格，0 空地、1 樱桃、-1 荆棘（不能走）。从 <code>(0,0)</code> 走到 <code>(n-1,n-1)</code> 摘樱桃，再走回 <code>(0,0)</code>，同一格的樱桃只能摘一次，求最多摘几个。走不通返回 0。<code>n ≤ 50</code>。这是 LeetCode 741 的原题。</p>
 <p><strong>关键观察</strong>：一来一回 = <strong>两条路同时从左上往右下走</strong>。两条路每一步都走一格，所以第 k 步时行号+列号恒等于 k——只要知道两条路的行号 <code>a</code>、<code>c</code>，列号就分别是 <code>b</code> 和 <code>d = a + b - c</code>。于是状态从「两条路的四个坐标」压成 <code>(a,b,c)</code> 三维。</p>
 <p><strong>关键一步</strong>：每条路只有「下、右」两种走法，两条路组合出四种后继，取 max；两条路重合在同一格时樱桃只算一次：</p>
-<pre><code>int d = a + b - c;
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；a ? b : c：条件真取 b，假取 c；
+//   return 结束函数并返回结果；min / max 取较小 / 较大的值
+int d = a + b - c;  // 定义 d，初值 = a + b - c
 if (a == n || b == n || c == n || d == n ||
     grid[a][b] == -1 || grid[c][d] == -1) return -1;      // 越界 / 荆棘 → 不通
 if (a == n - 1 &amp;&amp; b == n - 1) return grid[a][b];          // 同时到终点
+// 定义变量 get，初值 = 右边表达式的结果
 int get = (a == c &amp;&amp; b == d) ? grid[a][b] : grid[a][b] + grid[c][d];
+// 定义变量 next，初值 = 右边表达式的结果
 int next = f(a+1, b, c+1);  next = max(next, f(a+1, b, c));
+// 更新 next：取 next 和右边式子中较大的值
 next = max(next, f(a, b+1, c+1)); next = max(next, f(a, b+1, c));
-return next == -1 ? -1 : get + next;</code></pre>
+return next == -1 ? -1 : get + next;  // 返回 next == -1 ? -1 : get + next</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ol><li><strong>先判越界再取 <code>grid</code></strong>：<code>d</code> 可能大于等于 n，先访问就是越界读。</li><li><code>-1</code> 表示「不通」，<code>-2</code> 才是「没算过」。两个哨兵混用会把自己的记忆化结果当成不通。</li><li>递归出口放在「同时到终点」——不能只判第一条路到终点，那第二条路还剩几步没走。</li><li>两条路重合时只加一份樱桃（<code>a==c &amp;&amp; b==d</code>），漏判会重复计。</li><li>外层返回时把 <code>-1</code> 映射成 0（题目要求走不通返回 0）。</li></ol>
 <p><strong>自测</strong>：LeetCode 两个样例——<code>[[0,1,-1],[1,0,-1],[1,1,1]]</code> 得 <code>5</code>，<code>[[1,1,-1],[1,-1,1],[-1,1,1]]</code> 得 <code>0</code>（本次都实跑过）。再加 50×50 全 1 得 <code>4n-4 = 196</code>（两条边界各走一趟）、全 0 得 <code>0</code>（本次都实跑过）。能抓到「d 越界」和「重合格重复计」。</p>
@@ -55,11 +60,13 @@ return next == -1 ? -1 : get + next;</code></pre>
 <p><strong>题目</strong>：家在 0，学校在 n，1~n-1 每块石头有高度 <code>arr[i]</code>；青蛙每次从某块石头起跳，该石头高度 -1，高度降到 0 后不能再落（<strong>跳完再降</strong>，所以最后一步落在 0 上是允许的）。青蛙跳力为 y（一步不超过 y），要往返 x 次（等于 2x 次单程），求最小 y。<code>n ≤ 10^5</code>，<code>arr[i] ≤ 10^4</code>，<code>x ≤ 10^9</code>。</p>
 <p><strong>关键观察</strong>：任取一段长度 y 的连续区间，2x 次单程<strong>每次都必须在这段区间里落脚至少一次</strong>——否则一步就跨过了 y+1 的距离，超过跳力。所以「y 可行」的充要条件是：任意长度 y 的区间，高度和 ≥ 2x。于是答案变成「对每个起点 l，求最短的右端点 r 使 <code>[l,r)</code> 的和 ≥ 2x，取所有 <code>r-l</code> 的最大值」。</p>
 <p><strong>关键一步</strong>：左闭右开滑窗，不满足就右扩，记录 <code>r-l</code> 的最大值，然后左端吐出一个：</p>
-<pre><code>long long sum = arr[1];
-for (int l = 1, r = 2; l &lt;= n; l++) {
+<pre><code>// 【语法提示】long long 是 64 位整数（约 ±9×10^18），防溢出；for 按「初值；条件；更新」重复执行；
+//   ++ 加 1，-- 减 1；min / max 取较小 / 较大的值
+long long sum = arr[1];  // 定义 sum，初值 = arr[1]
+for (int l = 1, r = 2; l &lt;= n; l++) {  // for 循环：l &lt;= n 时执行，每轮 l++
     while (sum &lt; 2LL * x) sum += arr[r++];   // 2x 用 long long
-    ans = max(ans, r - l);
-    sum -= arr[l];
+    ans = max(ans, r - l);  // 更新 ans：取 ans 和 r - l 中较大的值
+    sum -= arr[l];  // sum 减去 arr[l]
 }</code></pre>
 <p><code>arr[n] = 2*x</code>：把学校当成一块高度足够（正好 2x）的石头，保证窗口右扩永远能凑够，<code>r</code> 不会越界。</p>
 <p><strong>边界与易错</strong>：</p>
@@ -71,14 +78,16 @@ for (int l = 1, r = 2; l &lt;= n; l++) {
 <p><strong>题目</strong>：给一个<strong>不含 0</strong> 的数组，求乘积为正的连续子数组个数、乘积为负的个数。CF 1215B 要求先输出负数个数、再输出正数个数；两个文件分别是「对数器版」和「CF 提交版」。<code>n ≤ 2×10^5</code>。</p>
 <p><strong>关键观察</strong>：乘积只看符号，而符号只由「负数个数奇偶」决定——把每个数压成一位（负=1，正=0），区间乘积的符号 = 区间异或。再用异或前缀 <code>p[0]=0</code>、<code>p[i]=p[i-1]^bit[i]</code>：区间 <code>(l,r]</code> 乘积为正 ⇔ <code>p[l]==p[r]</code>，为负 ⇔ 不同。于是问题变成数「异或前缀相同的点对」和「不同的点对」。</p>
 <p><strong>关键一步</strong>：边扫边数已经出现过的两种前缀：</p>
-<pre><code>long long ans1 = 0, ans2 = 0;   // ans1 正、ans2 负
+<pre><code>// 【语法提示】long long 是 64 位整数（约 ±9×10^18），防溢出；for 按「初值；条件；更新」重复执行；
+//   a ? b : c：条件真取 b，假取 c；++ 加 1，-- 减 1
+long long ans1 = 0, ans2 = 0;   // ans1 正、ans2 负
 int cnt[2] = {1, 0};            // p[0]=0 已经出现一次
-int cur = 0;
-for (int i = 1; i &lt;= n; i++) {
+int cur = 0;  // 定义 cur，初值 = 0
+for (int i = 1; i &lt;= n; i++) {  // for 循环：i &lt;= n 时执行，每轮 i++
     cur ^= (arr[i] &lt; 0 ? 1 : 0);
     ans1 += cnt[cur];           // 同色 → 乘积为正
     ans2 += cnt[cur ^ 1];       // 异色 → 乘积为负
-    cnt[cur]++;
+    cnt[cur]++;  // cnt[cur] 加 1
 }</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ol><li><strong>答案要 long long</strong>：n=2e5 时全正数组的正数对约 2×10^10，int 溢出。n=1e6 时约 5×10^11。</li><li><code>cnt[0]=1</code> 是初值——空前缀必须算进去，否则以第一个元素开头的区间全丢。</li><li>CF 输出顺序是「负 正」，不是「正 负」；本地两个文件输出顺序不同，不要串。</li><li>数组含 0 时乘积为 0，既不正也不负；本题数据保证无 0，若扩展到含 0 需要分段。</li><li>两个版本共用同一套前缀逻辑，交叉对拍能抓「cnt 初值」「输出顺序」这类低级错。</li></ol>
@@ -89,10 +98,14 @@ for (int i = 1; i &lt;= n; i++) {
 <p><strong>题目</strong>：求最长子序列，使任意相邻两项按位与 <code>!= 0</code>。<code>n ≤ 10^5</code>，<code>0 ≤ a[i] ≤ 10^9</code>。P4310。</p>
 <p><strong>关键观察</strong>：一个数能不能接在前一个数后面，只取决于「两个数有没有共同的 1 位」。所以只需要记：<strong>以「第 j 位是 1 的数」结尾的最长子序列长度</strong> <code>pre[j]</code>。新来一个数，它能接在所有「它自己也为 1 的那些位」的记录后面。</p>
 <p><strong>关键一步</strong>：两遍循环，<strong>先算完 cur 再统一更新</strong>：</p>
-<pre><code>cur = 1;
-for (int j = 0; j &lt; 31; j++)
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   ++ 加 1，-- 减 1；min / max 取较小 / 较大的值
+cur = 1;  // 把 1 的结果赋给 cur
+for (int j = 0; j &lt; 31; j++)  // for 循环：j &lt; 31 时执行，每轮 j++
+    // 如果 (num &gt;&gt; j 成立，执行 &amp; 1) cur = max(cur, pre[j] + 1)
     if ((num &gt;&gt; j) &amp; 1) cur = max(cur, pre[j] + 1);
-for (int j = 0; j &lt; 31; j++)
+for (int j = 0; j &lt; 31; j++)  // for 循环：j &lt; 31 时执行，每轮 j++
+    // 如果 (num &gt;&gt; j 成立，执行 &amp; 1) pre[j] = max(pre[j], cur)
     if ((num &gt;&gt; j) &amp; 1) pre[j] = max(pre[j], cur);</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ol><li><strong>不能边算边更新</strong>：「同一个数」的多个位在同一轮里更新，把 cur 写回 <code>pre[j]</code> 后，后面的位会读到刚写进去的 cur，等于自己接自己，长度虚增。所以必须两遍。</li><li>全 0 数组：原版 <code>ans</code> 初值 0、只从 <code>pre</code> 里取，结果返回 0；但长度为 1 的子序列没有「相邻两项」，一定合法，答案至少 1。C++ 版把下界改成 <code>int ans = 1</code>，这是<strong>修了原版 bug</strong>，其余逻辑一字未动。</li><li>位只到 30（<code>a[i] ≤ 1e9 &lt; 2^30</code>），循环写 <code>j &lt; 31</code> 够了；写 32 也不错，但别写 30 漏掉第 30 位。</li><li><code>pre</code> 每组数据都要清零。</li><li><code>cur</code> 从 1 起（自己单独成序列）。</li></ol>
@@ -105,15 +118,17 @@ for (int j = 0; j &lt; 31; j++)
 <p><code>f1(i) = (k-1) * (f1(i-1) + f1(i-2))</code>，<code>f1(0)=1</code>、<code>f1(1)=k-1</code>。总答案把「第一个盘子 k 种」乘回去：</p>
 <p><code>ans = (f1(n-1) + f1(n-2)) * k</code>（n ≥ 2，n == 1 直接返回 k）。</p>
 <p><strong>关键一步</strong>：同一个递推三种实现，前两种验证逻辑、第三种压到 log：</p>
-<pre><code>// dp2：O(n) 迭代
-dp[0] = 1; dp[1] = k - 1;
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；% 是取余；++ 加 1，-- 减 1；
+//   return 结束函数并返回结果
+// dp2：O(n) 迭代
+dp[0] = 1; dp[1] = k - 1;  // 把 1; dp[1] = k - 1 的结果赋给 dp[0]
 for (int i = 2; i &lt; n; i++) dp[i] = (dp[i-1] + dp[i-2]) * (k-1) % MOD;
-return (dp[n-1] + dp[n-2]) * k % MOD;
+return (dp[n-1] + dp[n-2]) * k % MOD;  // 返回 (dp[n-1] + dp[n-2]) * k % MOD
 
 // dp3：矩阵快速幂，转移 [[0, s], [1, s]]，s = k-1
-start = { {1, s} };
-ans = start * power(base, n - 2);
-return (ans[0][0] + ans[0][1]) * k % MOD;</code></pre>
+start = { {1, s} };  // 把 { {1, s} } 的结果赋给 start
+ans = start * power(base, n - 2);  // 把 start * power(base, n - 2) 的结果赋给 ans
+return (ans[0][0] + ans[0][1]) * k % MOD;  // 返回 (ans[0][0] + ans[0][1]) * k % MOD</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ol><li><code>n == 1</code>：只有一个盘子，答案是 k，套公式会把 <code>n-2</code> 变成负数。</li><li><code>(a+b)*k</code> 必须先在 <code>long long</code> 里乘再取模，<code>1e9 * 1e9</code> 早就溢出了 int。</li><li>原版 dp2 直接开 <code>n</code> 大小的数组跑 <code>n=505060123</code> 会直接 OOM；C++ 版性能测试把 dp2 的 n 换成 1e6，log 级的 dp3 才跑真正的 5 亿。</li><li><code>k == 1</code> 且 n ≥ 2 时答案是 0（<code>s=0</code>），递推自然给出 0，不用特判。</li><li>矩阵乘法的累加也要先转 long long。</li></ol>
 <p><strong>自测</strong>：main 自带功能测试——<code>n,k ≤ 8</code> 时四个版本（暴力全排列、dp1、dp2、dp3）互相对齐（本次实跑「功能测试开始 / 功能测试结束」无出错）；性能测试 <code>n=1e6</code> 时 dp2 与 dp3 都是 <code>114537665</code>，<code>dp3(505060123, 303060123) = 316413444</code>。两组 log 级结果相等，能抓到矩阵写错。</p>
@@ -123,15 +138,19 @@ return (ans[0][0] + ans[0][1]) * k % MOD;</code></pre>
 <p><strong>题目</strong>：桥长 n（0 到 n），m 块石子位置给定，青蛙跳力在 <code>[s,t]</code> 之间（每步 s~t），求从 0 跳到 n 最少踩几块石子。<code>n ≤ 10^9</code>，<code>m ≤ 100</code>，<code>s,t ≤ 10</code>。P1052。</p>
 <p><strong>关键观察</strong>：n 有 1e9，可石子只有 100 块——<strong>距离可以压缩</strong>。因为 <code>s,t ≤ 10</code> 固定，只要两石子的间距超过某个「安全距离」<code>safe</code>，超出的部分砍掉不影响答案：一旦能跨过 <code>safe</code>，之后的每个位置都可达。<code>safe</code> 靠实验求：从 0 开始模拟 <code>[i+s, i+t]</code> 的可达区间，连续 <code>t</code> 个位置都可达时，后面就全都可达。</p>
 <p><strong>关键一步</strong>：压缩坐标后就是普通「跳 s~t」的 DP：</p>
-<pre><code>safe = reduce(s, t);
-for (int i = 1; i &lt;= m; i++)
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；a ? b : c：条件真取 b，假取 c；
+//   ++ 加 1，-- 减 1；min / max 取较小 / 较大的值
+safe = reduce(s, t);  // 把 reduce(s, t) 的结果赋给 safe
+for (int i = 1; i &lt;= m; i++)  // for 循环：i &lt;= m 时执行，每轮 i++
+    // 把 where[i - 1] + min(arr[i] - arr[i - 1], safe) 的结果赋给 where[i]
     where[i] = where[i - 1] + min(arr[i] - arr[i - 1], safe);
 // 压缩后长度 = 最后一颗石子 + safe
-n = where[m] + safe;
-for (int i = 1; i &lt;= n; i++)
-    for (int j = max(i - t, 0); j &lt;= i - s; j++)
+n = where[m] + safe;  // 把 where[m] + safe 的结果赋给 n
+for (int i = 1; i &lt;= n; i++)  // for 循环：i &lt;= n 时执行，每轮 i++
+    for (int j = max(i - t, 0); j &lt;= i - s; j++)  // for 循环：j &lt;= i - s 时执行，每轮 j++
+        // 更新 dp[i]：取 dp[i] 和 dp[j] + (stone[i] ? 1 : 0) 中较小的值
         dp[i] = min(dp[i], dp[j] + (stone[i] ? 1 : 0));
-ans = min(dp[i])，i ∈ [where[m] + 1, n];</code></pre>
+ans = min(dp[i])，i ∈ [where[m] + 1, n];  // 把 min(dp[i])，i ∈ [where[m] + 1, n] 的结果赋给 ans</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ol><li><strong><code>s == t</code> 必须特判</strong>：跳力固定，只能落在 s 的倍数上，答案是「位置能被 s 整除的石子个数」。这时再压缩会把不可达的位置也变成可达，答案直接错。</li><li><code>dp</code> 的 INF 用 <code>MAXN = 101</code>（石子最多 100 块），别用 <code>INT_MAX</code> 再去加 1。</li><li><code>where[0] = 0</code>、<code>arr</code> 先排序；<code>stone[]</code> 每次清零（原版靠静态区默认值只跑一组，C++ 里显式清）。</li><li>答案取 <code>i &gt; where[m]</code>：最后一颗石子之后还在跳，落在 n 之前哪一步都算过河。</li><li>石子正好在 1 或 n-1 时要能踩到，答案可能为 0（一步跳过）——压缩后 DP 仍然正确。</li></ol>
 <p><strong>自测</strong>：洛谷样例 <code>10 2 3 5 / 2 3 5 6 7</code> 得 <code>2</code>（本次实跑）。tests.cpp 再用 400 组小数据与「不压缩的 O(n·t) 直算」对拍（含 <code>s==t</code> 组），另压 <code>n=1e7</code> 三组和「石子只在 1 与 n-1」的边界。</p>

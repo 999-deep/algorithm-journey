@@ -47,14 +47,17 @@ a{color:var(--acc)}
 sum(c,d) − sum(c,b−1) − sum(a−1,d) + sum(a−1,b−1)</code></pre>
 <p><strong>状态与不变量</strong>：不变量：<code>S[i][j]</code> 恒等于原矩阵第 <code>0..i-1</code> 行、第 <code>0..j-1</code> 列所有元素之和。所以 <code>sumRegion</code> 里任何 <code>b-1</code>、<code>a-1</code> 落到 0 时，<code>S[·][0] = S[0][·] = 0</code>，公式自动正确。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>// 建表：先把原矩阵搬到 1..n / 1..m，再做二维前缀和
-for (int i = 1; i &lt;= n; i++)
-    for (int j = 1; j &lt;= m; j++)
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；++ 加 1，-- 减 1；return 结束函数并返回结果
+// 建表：先把原矩阵搬到 1..n / 1..m，再做二维前缀和
+for (int i = 1; i &lt;= n; i++)  // for 循环：i &lt;= n 时执行，每轮 i++
+    for (int j = 1; j &lt;= m; j++)  // for 循环：j &lt;= m 时执行，每轮 j++
+        // sum[i][j] 加上 sum[i][j - 1] + sum[i - 1][j] - sum[i - 1][j - 1]
         sum[i][j] += sum[i][j - 1] + sum[i - 1][j] - sum[i - 1][j - 1];
 
 // 查询：注意是 c++、d++，不是减一，因为 sum 是 1-based
-int sumRegion(int a, int b, int c, int d) {
+int sumRegion(int a, int b, int c, int d) {  // 定义函数 sumRegion
     c++; d++;
+    // 返回 sum[c][d] - sum[c][b] - sum[a][d] + sum[a][b]
     return sum[c][d] - sum[c][b] - sum[a][d] + sum[a][b];
 }</code></pre>
 <p><strong>边界与易错</strong>：</p>
@@ -80,9 +83,11 @@ int sumRegion(int a, int b, int c, int d) {
 <p><strong>状态与不变量</strong>：<code>g</code> 被<strong>原地</strong>改造成自己的二维前缀和（不补 0 行 0 列，省内存）。于是所有越界访问都走 <code>get(g,i,j)</code>（<code>i&lt;0 || j&lt;0</code> 返回 0），而「内部为空」这种退化矩形走 <code>sum()</code> 里的 <code>a &gt; c ? 0</code>。</p>
 <p>不变量：<code>build</code> 之后 <code>g[i][j]</code> = 原 <code>0..i</code> 行、<code>0..j</code> 列的和；<code>sum(g,a,b,c,d)</code> = 原矩阵 <code>a..c</code>、<code>b..d</code> 的和。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>// 判据：圈上全 1 &lt;=&gt; 整块 − 内部 = 4(k−1)
+<pre><code>// 【语法提示】if / else 根据条件走不同分支
+// 判据：圈上全 1 &lt;=&gt; 整块 − 内部 = 4(k−1)
+// 如果 sum(g, a, b, c, d) - sum(g, a + 1, b + 1, c - 1, d - 1) == ((k - 1) &lt;&lt; 2) 成立，进入这个分支
 if (sum(g, a, b, c, d) - sum(g, a + 1, b + 1, c - 1, d - 1) == ((k - 1) &lt;&lt; 2)) {
-    ans = k;
+    ans = k;  // 把 k 的结果赋给 ans
 }</code></pre>
 <ul><li><code>(k-1) &lt;&lt; 2</code> 就是 <code>4(k-1)</code>（<code>k-1</code> 恒非负，左移安全）。</li><li>内层循环从 <code>c = a + ans, k = ans + 1</code> 起：比当前答案还小的边长不可能改进答案，直接跳过。这是本解比「枚举全部边长」快一个常数的原因，也是它 <code>O(1)</code> 额外空间的原因——全程只有 <code>ans</code> 这一个变量。</li></ul>
 <p><strong>边界与易错</strong>：</p>
@@ -105,15 +110,18 @@ if (sum(g, a, b, c, d) - sum(g, a + 1, b + 1, c - 1, d - 1) == ((k - 1) &lt;&lt;
 <p>在 <code>(a,b)</code> 加 <code>k</code>，右边 <code>(a,d+1)</code> 和下面 <code>(c+1,b)</code> 各减 <code>k</code>，右下角 <code>(c+1,d+1)</code> 再加回来 <code>k</code>。做完所有操作，一遍二维前缀和就把每个格子的真实值还原——<strong>这 4 个角就是 2×2 的容斥</strong>。</p>
 <p><strong>状态与不变量</strong>：未还原时 <code>diff</code> 是「行方向、列方向都做了一次差分」的二阶结构，物理意义不直观；还原后 <code>diff[i][j]</code> 就是格子 <code>(i,j)</code> 的最终值。不变量：所有操作记完后，<code>diff[a][b]</code> 的二维前缀和 = 覆盖 <code>(a,b)</code> 的操作次数（洛谷）/ 操作加权和（牛客）。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>static void add(int a, int b, int c, int d, long long k) {
-    diff[a][b] += k;
+<pre><code>// 【语法提示】long long 是 64 位整数（约 ±9×10^18），防溢出；for 按「初值；条件；更新」重复执行；
+//   ++ 加 1，-- 减 1
+static void add(int a, int b, int c, int d, long long k) {  // 定义函数 add
+    diff[a][b] += k;  // diff[a][b] 加上 k
     diff[c + 1][b] -= k;
     diff[a][d + 1] -= k;
     diff[c + 1][d + 1] += k;
 }
 static void build() {   // 二维前缀和还原
-    for (int i = 1; i &lt;= n; i++)
-        for (int j = 1; j &lt;= m; j++)
+    for (int i = 1; i &lt;= n; i++)  // for 循环：i &lt;= n 时执行，每轮 i++
+        for (int j = 1; j &lt;= m; j++)  // for 循环：j &lt;= m 时执行，每轮 j++
+            // diff[i][j] 加上 diff[i - 1][j] + diff[i][j - 1] - diff[i - 1][j - 1]
             diff[i][j] += diff[i - 1][j] + diff[i][j - 1] - diff[i - 1][j - 1];
 }</code></pre>
 <p><strong>牛客版有个漂亮的统一</strong>：题目给了初始矩阵，不用单独处理，把 <code>(i,j)</code> 的初值当成一次「1×1 子矩形加 <code>v</code>」，直接 <code>add(i, j, i, j, v)</code> 复用同一个 <code>add</code>——初值和操作走同一条路径。</p>
@@ -148,10 +156,13 @@ static void build() {   // 二维前缀和还原
 <p>贪心为什么对：贴一张邮票<strong>不会</strong>让别的邮票变得更不能贴（判断依据 <code>grid</code> 不变，重叠本来就允许），所以「能贴就贴」不会堵死任何解。反之若有空格到最后还是 0 覆盖，就真的无解。</p>
 <p><strong>状态与不变量</strong>：<code>sum</code> 是 <code>grid</code> 的前缀和；<code>diff</code> 加工前是邮票四角标记，加工后 <code>diff[i+1][j+1]</code> = 覆盖 <code>(i,j)</code> 的邮票张数。答案条件：对每个 <code>grid[i][j] == 0</code> 都有 <code>diff[i+1][j+1] &gt; 0</code>。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>for (int a = 1, c = a + h - 1; c &lt;= n; a++, c++)          // 右下角不越界 &lt;=&gt; 邮票完整在矩阵内
-    for (int b = 1, d = b + w - 1; d &lt;= m; b++, d++)
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   ++ 加 1，-- 减 1；return 结束函数并返回结果
+for (int a = 1, c = a + h - 1; c &lt;= n; a++, c++)          // 右下角不越界 &lt;=&gt; 邮票完整在矩阵内
+    for (int b = 1, d = b + w - 1; d &lt;= m; b++, d++)  // for 循环：d &lt;= m 时执行，每轮 b++, d++
         if (sumRegion(sum, a, b, c, d) == 0) add(diff, a, b, c, d);   // 全 0 才贴
 build(diff);                                              // 还原成覆盖数
+// 如果 grid[i][j] == 0 &amp;&amp; diff[i + 1][j + 1] == 0 成立，返回 false
 if (grid[i][j] == 0 &amp;&amp; diff[i + 1][j + 1] == 0) return false;</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ul><li><strong>邮票比矩阵大</strong>：<code>c = a+h-1 &gt; n</code> 直接不进循环，一张也贴不了 → 只要有 0 格就 <code>false</code>。</li><li><code>diff</code> 要开 <code>n+2</code> 行 <code>m+2</code> 列（<code>c+1</code>、<code>d+1</code> 会到 <code>n+1</code>、<code>m+1</code>）。</li><li>行/列谁是 <code>n</code> 谁是 <code>m</code>：LeetCode 题面写「<code>m×n</code> 矩阵」但 <code>grid</code> 实际是 <code>grid.length</code> 行，按代码走（<code>n</code> 行、<code>m</code> 列），别跟着题面文案写反。</li><li>全是 1 的矩阵没有洞要覆盖 → 直接 <code>true</code>（每张邮票都不需要贴）。</li><li>只贴「完全落在 0 区」的邮票，不能贴到 1 上——判据是 <code>sumRegion == 0</code>（和等于 0），不是「和等于面积」。</li></ul>
@@ -170,13 +181,14 @@ if (grid[i][j] == 0 &amp;&amp; diff[i + 1][j + 1] == 0) return false;</code></pr
 <p><strong>状态与不变量</strong>：离散化后第 <code>i</code> 格<strong>代表坐标值 <code>xs[i]</code> 这个点</strong>（不是「一段」）。所以一个力场的闭区间 <code>[L,R]</code> 对应差分上的闭区间 <code>[rank(L), rank(R)]</code>，四角写 <code>a, b, c+1, d+1</code>——闭区间的标准写法。</p>
 <p>不变量：前缀和之后 <code>diff[i][j]</code> = 覆盖坐标点 <code>(xs[i], ys[j])</code> 的力场数量。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>xs[k++] = (x &lt;&lt; 1) - r;   // 乘 2 消掉 .5；Java 里也是 x &lt;&lt; 1
+<pre><code>// 【语法提示】++ 加 1，-- 减 1；sort 排序
+xs[k++] = (x &lt;&lt; 1) - r;   // 乘 2 消掉 .5；Java 里也是 x &lt;&lt; 1
 xs[k++] = (x &lt;&lt; 1) + r;
 int sizex = sort(xs);     // 排序 + 去重，返回有效长度
-int sizey = sort(ys);
+int sizey = sort(ys);  // 定义 sizey，初值 = sort(ys)
 // rank 二分返回 1..size（1-based，给差分用）
-a = rank(xs, (x &lt;&lt; 1) - r, sizex);
-c = rank(xs, (x &lt;&lt; 1) + r, sizex);
+a = rank(xs, (x &lt;&lt; 1) - r, sizex);  // 把 rank(xs, (x &lt;&lt; 1) - r, sizex) 的结果赋给 a
+c = rank(xs, (x &lt;&lt; 1) + r, sizex);  // 把 rank(xs, (x &lt;&lt; 1) + r, sizex) 的结果赋给 c
 add(diff, a, b, c, d);    // 闭区间 → 四角 a,b / c+1,d+1
 // 一边前缀和一边取 max</code></pre>
 <p><code>rank</code> 的写法要点：<code>nums[m] &gt;= v</code> 时记 <code>ans = m</code> 并往左收（找<strong>第一个</strong> <code>≥ v</code> 的位置），因为 <code>v</code> 必然在数组里，最后 <code>ans + 1</code> 就是 1-based 编号。<code>sort()</code> 是原地去重（<code>nums[size++] = nums[i]</code>），返回有效长度，后面只用 <code>0..size-1</code>。</p>

@@ -41,19 +41,21 @@ a{color:var(--acc)}
 <span id="problem-code01_museumrobbery1" aria-hidden="true"></span><h3 id="p1">一、Code01：CF601E 博物馆劫案</h3>
 <p><strong>关键观察</strong>：只有加商品、删商品、查询三种操作。查询要的是「当前商品集合」的 0/1 背包 dp，而每件商品一旦加入就霸占一段连续时间 <code>[from, to]</code>。把时间当线段树，商品挂到覆盖其生命周期的 O(log q) 个节点；dfs 进节点就把挂着的商品并进 dp，离开时把 dp 恢复。答案不是单个数，而是 <code>f = Σ_{m=1..k} a(m)·BAS^(m-1) mod 1e9+7</code>，所以在叶子上把 dp[1..k] 扫一遍算哈希。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>// 进入节点：先备份，再加本节点挂着的商品
-clone(backup[dep], dp);
-for (int j = k; j &gt;= weight; j--) {
+<pre><code>// 【语法提示】long long 是 64 位整数（约 ±9×10^18），防溢出；for 按「初值；条件；更新」重复执行；
+//   % 是取余；++ 加 1，-- 减 1
+// 进入节点：先备份，再加本节点挂着的商品
+clone(backup[dep], dp);  // 调用 clone(backup[dep], dp)
+for (int j = k; j &gt;= weight; j--) {  // for 循环：j &gt;= weight 时执行，每轮 j--
 	dp[j] = std::max(dp[j], dp[j - weight] + value);   // 0/1 背包，倒序
 }
 // 叶子上算答案
-long long ret = 0, base = 1;
-for (int j = 1; j &lt;= k; j++) {
-	ret = (ret + dp[j] * base) % MOD;
-	base = base * BAS % MOD;
+long long ret = 0, base = 1;  // 定义 ret，初值 = 0, base = 1
+for (int j = 1; j &lt;= k; j++) {  // for 循环：j &lt;= k 时执行，每轮 j++
+	ret = (ret + dp[j] * base) % MOD;  // 把 (ret + dp[j] * base) % MOD 的结果赋给 ret
+	base = base * BAS % MOD;  // 把 base * BAS % MOD 的结果赋给 base
 }
 // 离开节点：整份恢复
-clone(dp, backup[dep]);</code></pre>
+clone(dp, backup[dep]);  // 调用 clone(dp, backup[dep])</code></pre>
 <p><strong>为什么按这几版演进</strong>：逻辑完全一致，只换了 I/O。v1 用手写 <code>FastReader</code> + <code>printf</code>，适合 q 大的卡常场景；v2 用 <code>cin</code>/<code>cout</code> 关同步，代码更短、便于对照 Java。两版的备份都是 <code>memcpy(k + 1)</code> 整份拷贝——0/1 背包的覆盖不可逆，不能靠「反着再做一遍」恢复。</p>
 <p><strong>边界与易错</strong>：</p>
 <ol><li>删除商品时 <code>to[x] = i - 1</code>：删除那一步它已经不在；加入当天又删掉的商品 <code>from &gt; to</code>，不要挂。</li><li>dp 是「容量<strong>不超过</strong> j」的最大价值，不是恰好 j，所以 dp 单调不降，哈希直接累加即可。</li><li>重量大于 k 的商品循环 <code>j = k ... weight</code> 会自然跳过，不需要特判。</li><li>答案用 <code>long long</code>：单件价值到 1e6，乘 BAS 后 int 会溢出。</li><li>只有 <code>op[i] == 3</code> 的叶子才算、才输出；非查询叶子 <code>ans</code> 保持 0。</li><li><code>DEEP = 20</code> 对应 q ≤ 3e4（线段树深度约 15），q 更大时要加深。</li></ol>
@@ -78,14 +80,17 @@ clone(dp, backup[dep]);</code></pre>
 <p><strong>关键观察</strong>：双端队列 + 背包 + 余数区间查询。装备只在「入队到出队」这段时间存在，把每件装备的存活区间挂到时间线段树上，dfs 时做背包。和上题的区别：重量是特征值，而答案只关心特征值和对 p 取模的余数，所以 dp 下标是 <code>0..p-1</code> 的余数，转移是 <code>(j + w) % p</code>。模意义下会「绕回」，不能像普通背包那样倒序就地更新，否则同一件装备会被重复选。</p>
 <p><strong>状态与不变量</strong>：dfs 进入节点时 dp 是「根到父节点路径上所有装备」的背包；<code>dp[0] = 0</code>，其余 <code>-1</code> 表示该余数不可达。每加一件装备，先把当前 dp 快照到 <code>pre</code>，再从 <code>pre</code> 转移写回 <code>dp</code>——保证这件装备最多用一次。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>clone(pre, dp);                       // 加这件装备之前的快照
-for (int j = 0; j &lt; p; j++) {
-	if (pre[j] != -1) {
+<pre><code>// 【语法提示】long long 是 64 位整数（约 ±9×10^18），防溢出；for 按「初值；条件；更新」重复执行；
+//   if / else 根据条件走不同分支；% 是取余
+clone(pre, dp);                       // 加这件装备之前的快照
+for (int j = 0; j &lt; p; j++) {  // for 循环：j &lt; p 时执行，每轮 j++
+	if (pre[j] != -1) {  // 如果 pre[j] != -1 成立，进入这个分支
+		// 调用 dp[(j + weight) % p] = std::max(dp[(j + weight) % p], pre[j] + value)
 		dp[(j + weight) % p] = std::max(dp[(j + weight) % p], pre[j] + value);
 	}
 }
 // 叶子上查询
-long long ret = -1;
+long long ret = -1;  // 定义 ret，初值 = -1
 for (int j = x[l]; j &lt;= y[l]; j++) ret = std::max(ret, dp[j]);</code></pre>
 <p><strong>为什么按这两版演进</strong>：同样是 I/O 差异（v1 <code>FastReader</code>/<code>printf</code>，v2 <code>cin</code>/<code>cout</code>）。另有一处无伤大雅的拷贝边界不同：v2 的 <code>clone</code> 写成 <code>i &lt;= p</code>，多拷 <code>dp[p]</code> 一位；<code>MAXP = 501</code> 容纳得下，且 dp[p] 永远不参与查询与转移。</p>
 <p><strong>边界与易错</strong>：</p>
@@ -108,7 +113,8 @@ QU 3 3</code></pre>
 <span id="problem-code03_additiononsegments1" aria-hidden="true"></span><h3 id="p3">三、Code03：CF981E Addition on Segments</h3>
 <p><strong>关键观察</strong>：每条操作是「区间加 k，可选可不选」，问序列最大值能取到哪些 v。反过来对<strong>位置</strong>分治：一条操作覆盖一段位置，挂到线段树覆盖的 O(log n) 个节点上；dfs 时维护「当前能凑出的所有和」的位图，遇到挂在本节点的 k 就 <code>dp |= dp &lt;&lt; k</code>；到叶子时，这一路经过的操作的任意子集和都能在该位置实现，把 dp 并进总答案。最后 ans 里 1..n 的位就是所有可能的 v。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>// v2: std::bitset&lt;BIT + 1&gt;；v1: 手写 bitLeft / bitOr
+<pre><code>// 【语法提示】if / else 根据条件走不同分支
+// v2: std::bitset&lt;BIT + 1&gt;；v1: 手写 bitLeft / bitOr
 dp |= dp &lt;&lt; k;
 ...
 if (l == r) ans |= dp;        // 该位置能凑出的和全部并入答案</code></pre>
@@ -132,16 +138,20 @@ if (l == r) ans |= dp;        // 该位置能凑出的和全部并入答案</cod
 <p><strong>状态与不变量</strong>：</p>
 <ul><li>并查集：<code>father[i]</code>、<code>siz[i]</code>、<code>eor[i]</code>（i 到 father[i] 这条边的异或值）。<code>getEor(i)</code> 沿 father 一路异或到根。</li><li>为了能撤销，<strong>find 不路径压缩</strong>、合并按 size、回滚栈记 <code>(fu, fv)</code>；撤销时恢复 <code>father[fv]</code>、<code>siz[fu]</code>、<code>eor[fv]</code>。</li><li>线性基：<code>basis[0..29]</code> + <code>inspos</code> 栈 + <code>basiz</code>。进 dfs 记 <code>oldsiz = basiz</code>，出 dfs 时把 <code>basiz</code> 之后新插的基向量清零。</li></ul>
 <p><strong>关键一步</strong>：</p>
-<pre><code>bool unite(int u, int v, int w) {
-	int fu = find(u), fv = find(v);
-	w = getEor(u) ^ getEor(v) ^ w;
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；++ 加 1，-- 减 1；return 结束函数并返回结果；
+//   swap 交换两个值
+bool unite(int u, int v, int w) {  // 定义函数 unite
+	int fu = find(u), fv = find(v);  // 定义 fu，初值 = find(u), fv = find(v)
+	w = getEor(u) ^ getEor(v) ^ w;  // 把 getEor(u) ^ getEor(v) ^ w 的结果赋给 w
 	if (fu == fv) { insert(w); return false; }   // 造出一个环，进线性基
-	if (siz[fu] &lt; siz[fv]) std::swap(fu, fv);
+	if (siz[fu] &lt; siz[fv]) std::swap(fu, fv);  // 如果 siz[fu] &lt; siz[fv] 成立，执行 std::swap(fu, fv)
+	// 把 fu; siz[fu] += siz[fv]; eor[fv] = w 的结果赋给 father[fv]
 	father[fv] = fu; siz[fu] += siz[fv]; eor[fv] = w;
 	rollback[++opsize][0] = fu; rollback[opsize][1] = fv;
-	return true;
+	return true;  // 返回 true
 }
 // 叶子上
+// 把 minEor(getEor(x[l]) ^ getEor(y[l])) 的结果赋给 ans[l]
 ans[l] = minEor(getEor(x[l]) ^ getEor(y[l]));</code></pre>
 <p><strong>为什么按这两版演进</strong>：结构完全一样，只换事件存储和排序。v1 用 <code>int event[][4]</code> + <code>qsort</code>，排序函数按 (x, y, t) 三关键字比；v2 用 <code>struct Event</code> + <code>std::sort</code> + 重载 <code>&lt;</code>，可读性好，事件多时也比 qsort 少一层函数指针。</p>
 <p><strong>边界与易错</strong>：</p>
@@ -172,15 +182,16 @@ ans[l] = minEor(getEor(x[l]) ^ getEor(y[l]));</code></pre>
 <p><strong>关键观察</strong>：从 1 出发回到 1 的闭合走法，异或值就是环空间里的任意向量；求最大值 = 线性基贪心。边权是长度 ≤1000 的 01 串，所以线性基的每个元素也是 1000 位，异或得按位做（v1 手写 32 个 int 的 <code>BitSet</code>，v2 <code>std::bitset&lt;1000&gt;</code>）。边有 Add / Cancel / Change，仍是时间线段树 + 可撤销线性基。</p>
 <p><strong>这里最容易被忽略的一点</strong>：初始 m 条边<strong>永不删除</strong>，它们构成一棵覆盖所有点的「永久生成树」。所以带权并查集只建一次、<strong>全程不撤销</strong>：后加的边用它在生成树上的路径算环权，插入线性基；dfs 回溯时只撤销线性基（<code>cancel(oldsiz)</code>），father/eor 完全不动。这也是为什么题目 5 虽然用到并查集，却不需要可撤销并查集。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>// 初始边只并一次（在 main 里，不在 dfs 里）
-unite(u, v, weight);
-ans[0] = maxEor();
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支
+// 初始边只并一次（在 main 里，不在 dfs 里）
+unite(u, v, weight);  // 调用 unite(u, v, weight)
+ans[0] = maxEor();  // 把 maxEor() 的结果赋给 ans[0]
 
 // dfs 中：加边 + 存答案 + 只回滚线性基
 for (挂在本节点的边) unite(x, y, w);   // 同集合 → insert(环权)
-if (l == r) ans[l] = maxEor();
-else { dfs(...); dfs(...); }
-cancel(oldsiz);</code></pre>
+if (l == r) ans[l] = maxEor();  // 如果 l == r 成立，执行 ans[l] = maxEor()
+else { dfs(...); dfs(...); }  // 否则（上面条件不成立时）
+cancel(oldsiz);  // 调用 cancel(oldsiz)</code></pre>
 <p><code>maxEor</code>：从最高位往下，若当前答案这一位是 0 且 <code>basis[i]</code> 的首位是 1，就异或上去。</p>
 <p><strong>为什么按这两版演进</strong>：v1 手写 <code>BitSet</code>（32 个 int 字，读写按位），v2 换成 <code>std::bitset&lt;1000&gt;</code>，两者逻辑相同。v2 有一处<strong>必须改的读入</strong>：不能 <code>cin &gt;&gt; bitset&lt;1000&gt;</code>——它固定吞 1000 个字符，边权串不足 1000 位时会把下一行一起读进来；正确做法是先读 <code>std::string</code> 再构造 <code>bitset</code>（等价于 Java 的 <code>new BitSet(str)</code>）。文件头已注明。</p>
 <p><strong>边界与易错</strong>：</p>
@@ -204,14 +215,17 @@ Cancel 1</code></pre>
 <ul><li><strong>初始商品</strong>：按商店做可持久化 trie，<code>root[i]</code> 是前 i 个商店的所有价格。查询 <code>[l, r]</code> 直接 <code>query(x, root[l-1], root[r])</code>。</li><li><strong>新增商品</strong>：按「天」做线段树分治。每个新商品挂在它那一天对应的叶子到根的整条路径上；每个查询挂到覆盖 <code>[tim-d+1, tim]</code> 的 O(log t) 个节点。dfs 到某节点时，把这个节点上的商品按商店号排序，重建一棵可持久化 trie（<code>cntt</code> 每个节点清零，<code>root[0] = 0</code>），查询时二分出商店区间对应的版本，再贪心。</li></ul>
 <p><strong>为什么商品要挂在整条祖先链上</strong>：挂在叶子上，查询区间 <code>[tim-d+1, tim]</code> 会拆成 O(log t) 个节点，商品也得同时出现在这些节点的子树上；挂在祖先链上，等价于「这些节点里都有一份」，而每个查询只看自己命中的那 O(log t) 个节点。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>// 按商店排序后重建 trie
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；++ 加 1，-- 减 1；min / max 取较小 / 较大的值
+// 按商店排序后重建 trie
+// 调用 qsort(product + 1, pcnt, sizeof(int) * 2, cmpProduct)
 qsort(product + 1, pcnt, sizeof(int) * 2, cmpProduct);
-cntt = 0;
+cntt = 0;  // 把 0 的结果赋给 cntt
 for (int k = 1; k &lt;= pcnt; k++) root[k] = insert(product[k][1], root[k - 1]);
 
 // 查询：二分出商店区间
-int pre = lower(pcnt, sl[id]) - 1;
-int post = upper(pcnt, sr[id]);
+int pre = lower(pcnt, sl[id]) - 1;  // 定义 pre，初值 = lower(pcnt, sl[id]) - 1
+int post = upper(pcnt, sr[id]);  // 定义 post，初值 = upper(pcnt, sr[id])
+// 计算右边表达式的结果，赋给 ans[id]
 ans[id] = std::max(ans[id], query(x[id], root[pre], root[post]));</code></pre>
 <p><strong>为什么按这两版演进</strong>：v1 用 <code>int product[][2]</code> + <code>qsort</code>，v2 用 <code>struct Product</code> + <code>std::sort</code>；v2 还换了 <code>cin</code>/<code>cout</code>。本质都是「把节点上的商品按商店号排序」。</p>
 <p><strong>边界与易错</strong>：</p>
@@ -232,14 +246,22 @@ ans[id] = std::max(ans[id], query(x[id], root[pre], root[post]));</code></pre>
 <span id="problem-code07_minimumxor1" aria-hidden="true"></span><h3 id="p7">七、Code07：AT_abc308_g Minimum Xor Query</h3>
 <p><strong>关键观察</strong>：维护一个可重集合，支持加、删、查「任意两数的最小异或」。01 trie 上每个节点维护三个量：<code>pass</code> = 子树里数的个数，<code>mineor</code> = 子树内任意两数的最小异或，<code>only</code> = 子树只剩一个数时那个数。合并时，答案只可能来自「左内部」「右内部」「跨左右」三种；跨左右的最小值不能简单取两个子树的 mineor，因为最小异或只在两个子树各剩一个数时才等于 <code>only[l] ^ only[r]</code>。</p>
 <p><strong>状态与转移</strong>：</p>
-<pre><code>// 叶子/单点
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；a ? b : c：条件真取 b，假取 c；
+//   min / max 取较小 / 较大的值
+// 叶子/单点
+// 把 pass[bottom] &gt;= 2 ? 0 : INF 的结果赋给 mineor[bottom]
 mineor[bottom] = pass[bottom] &gt;= 2 ? 0 : INF;
-only[bottom] = pass[bottom] == 1 ? x : 0;
+only[bottom] = pass[bottom] == 1 ? x : 0;  // 把 pass[bottom] == 1 ? x : 0 的结果赋给 only[bottom]
 // 沿父亲往上合并
+// 如果 pass[i] &lt; 2 成立，执行 mineor[i] = INF
 if (pass[i] &lt; 2)                                   mineor[i] = INF;
+// 否则如果 pass[l] == 1 &amp;&amp; pass[r] == 1 成立，执行 mineor[i] = only[l] ^ only[r]
 else if (pass[l] == 1 &amp;&amp; pass[r] == 1)             mineor[i] = only[l] ^ only[r];
+// 否则如果 (pass[l] == 0 成立，执行 ^ (pass[r] == 0))          mineor[i] = pass[l] == 0 ? mineor[r] : mineor[l]
 else if ((pass[l] == 0) ^ (pass[r] == 0))          mineor[i] = pass[l] == 0 ? mineor[r] : mineor[l];
+// 否则走这个分支
 else                                               mineor[i] = std::min(mineor[l], mineor[r]);
+// 计算右边表达式的结果，赋给 only[i]
 only[i] = pass[l] + pass[r] == 1 ? (pass[l] == 1 ? only[l] : only[r]) : 0;</code></pre>
 <p><strong>关键一步</strong>：插入/删除只改一条链上的 <code>pass</code>，所以只要从叶往根重算这条链上的 <code>mineor</code>/<code>only</code>，O(30) 一次；查询直接输出 <code>mineor[1]</code>。</p>
 <p><strong>为什么按这两版演进</strong>：结构相同，只差 I/O（v1 <code>FastReader</code>/<code>printf</code>，v2 <code>cin</code>/<code>cout</code>）。本题 q 到 3e5，v1 的读入更快。</p>

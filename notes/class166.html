@@ -42,18 +42,23 @@ a{color:var(--acc)}
 <span id="problem-code01_segmenttreedivideconquer1" aria-hidden="true"></span><h3 id="p1">一、Code01：LOJ #121 动态图连通性（模板题）</h3>
 <p><strong>关键观察</strong>：只有加边、删边、查连通三种操作。把「每条边存在的时间」算出来：用 <code>last[u][v]</code> 记它被加入的时刻，删掉时把 <code>[last, i-1]</code> 挂到线段树上；最后还活着的边挂 <code>[last, m]</code>。于是第 i 个时刻的图 = 根到第 i 个叶子路径上的所有边，dfs 到叶子时 <code>find(u) == find(v)</code> 就是答案。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>void addEdge(int i, int l, int r, int L, int R, int e) {   // 区间 [L,R] 挂到线段树
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   ++ 加 1，-- 减 1；return 结束函数并返回结果
+void addEdge(int i, int l, int r, int L, int R, int e) {   // 区间 [L,R] 挂到线段树
+	// 如果 L &lt;= l &amp;&amp; r &lt;= R 成立，执行大括号里的语句
 	if (L &lt;= l &amp;&amp; r &lt;= R) { eid[++cnte] = e; nxt[e] ...; return; }
-	int mid = (l + r) &gt;&gt; 1;
+	int mid = (l + r) &gt;&gt; 1;  // 定义 mid，初值 = (l + r) &gt;&gt; 1
+	// 如果 L &lt;= mid 成立，执行 addEdge(i &lt;&lt; 1, l, mid, L, R, e)
 	if (L &lt;= mid) addEdge(i &lt;&lt; 1, l, mid, L, R, e);
+	// 如果 R &gt; mid 成立，执行 addEdge(i &lt;&lt; 1 | 1, mid + 1, r, L, R, e)
 	if (R &gt; mid) addEdge(i &lt;&lt; 1 | 1, mid + 1, r, L, R, e);
 }
 
-void dfs(int i, int l, int r) {
-	int cnt = 0;
+void dfs(int i, int l, int r) {  // 定义函数 dfs
+	int cnt = 0;  // 定义 cnt，初值 = 0
 	for (挂在本节点的每条边 (u, v)) { unite(u, v); cnt++; }
 	if (l == r) ans[l] = (find(x[l]) == find(y[l]));   // 叶子查本时刻
-	else { dfs(i&lt;&lt;1, l, mid); dfs(i&lt;&lt;1|1, mid+1, r); }
+	else { dfs(i&lt;&lt;1, l, mid); dfs(i&lt;&lt;1|1, mid+1, r); }  // 否则（上面条件不成立时）
 	while (cnt--) undo();
 }</code></pre>
 <p><strong>边界与易错</strong>：</p>
@@ -71,20 +76,23 @@ void dfs(int i, int l, int r) {
 <span id="problem-code02_checkbipartitegraph1" aria-hidden="true"></span><h3 id="p2">二、Code02：P5787 二分图（拆点 + 整段剪枝）</h3>
 <p><strong>关键观察</strong>：每条边 <code>(x, y)</code> 在时刻 <code>[l, r]</code> 内存在，问每个时刻整张图是不是二分图。判二分用拆点并查集：<code>unite(x, y+n)</code>、<code>unite(y, x+n)</code>，若 <code>find(x) == find(y)</code> 就冲突。挂到线段树上 dfs，<strong>一旦在某个节点上合并失败，这个节点覆盖的整段时间都不可能是二分图</strong>，直接整段填 <code>false</code>、不再往下递归——这是本题比模板题多出来的剪枝。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>void dfs(int i, int l, int r) {
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   ++ 加 1，-- 减 1；return 结束函数并返回结果
+void dfs(int i, int l, int r) {  // 定义函数 dfs
+	// 如果 conflictAlready 成立，执行大括号里的语句
 	if (conflictAlready) { for (int t = l; t &lt;= r; t++) ans[t] = false; return; }
-	int cnt = 0;
-	for (挂在本节点的每条边 (u, v)) {
+	int cnt = 0;  // 定义 cnt，初值 = 0
+	for (挂在本节点的每条边 (u, v)) {  // for 循环：按括号里的规则重复执行
 		if (find(u) == find(v)) {          // 本条边造成奇环
 			for (int t = l; t &lt;= r; t++) ans[t] = false;
 			rollback(cnt); return;         // 本段全废，直接退
 		}
 		unite(u, v + n); unite(v, u + n);
-		cnt += 2;
+		cnt += 2;  // cnt 加上 2
 	}
-	if (l == r) ans[l] = true;
-	else { dfs(...); dfs(...); }
-	rollback(cnt);
+	if (l == r) ans[l] = true;  // 如果 l == r 成立，执行 ans[l] = true
+	else { dfs(...); dfs(...); }  // 否则（上面条件不成立时）
+	rollback(cnt);  // 调用 rollback(cnt)
 }</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ol><li>拆点后并查集大小是 <code>2n</code>，<code>u</code> 与 <code>v+n</code> 相连表示「异色」。</li><li>整段填 <code>false</code> 之后<strong>必须回滚</strong>已经并进去的边，否则影响兄弟子树。</li><li><code>cnt += 2</code>：每条边并两次。</li><li>时刻范围是 <code>[1, k]</code>，题目给的是 <code>l r</code> 闭区间；<code>l == r</code> 也要挂（单点）。</li><li>输出 k 行 <code>Yes</code>/<code>No</code>，大小写敏感。</li></ol>
@@ -99,15 +107,17 @@ void dfs(int i, int l, int r) {
 <span id="problem-code03_minimummextree1" aria-hidden="true"></span><h3 id="p3">三、Code03：P5631 最小 mex 生成树（把边权当时间轴）</h3>
 <p><strong>关键观察</strong>：要求「生成树的边权集合的 mex 最小」。设答案为 <code>w</code>，则权值 <code>0..w-1</code> 的边必须全在树里，而权值 <code>w</code> 的边一条都不能用——也就是「<strong>把所有权值为 w 的边删掉，剩下的图仍连通</strong>」的最小 w。这一步把「边权」变成了「时间轴」：对每个时刻 t，图 = 所有边权 ≠ t 的边。于是每条边权为 w 的边，在时间轴上覆盖 <code>[0, w-1] ∪ [w+1, V]</code>（<code>V</code> 是上界），挂线段树分治。并查集维护连通块数 <code>part</code>，到叶子时 <code>part == 1</code> 说明该 w 可行，取最小的 w。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>// 边权 w 的边，除 w 时刻外都有效
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   ++ 加 1，-- 减 1；return 结束函数并返回结果
+// 边权 w 的边，除 w 时刻外都有效
 addEdge(1, 0, MAXV, 0, w - 1, e);        // w &gt; 0 才挂
-addEdge(1, 0, MAXV, w + 1, MAXV, e);
+addEdge(1, 0, MAXV, w + 1, MAXV, e);  // 调用 addEdge(1, 0, MAXV, w + 1, MAXV, e)
 
-void dfs(int i, int l, int r) {
-	int cnt = 0;
+void dfs(int i, int l, int r) {  // 定义函数 dfs
+	int cnt = 0;  // 定义 cnt，初值 = 0
 	for (边 e) if (unite(e.u, e.v)) { part--; cnt++; }
 	if (l == r) { if (part == 1) { ans = l; return; } }   // 第一个可行时刻就是答案
-	else { dfs(左); if (ans == -1) dfs(右); }
+	else { dfs(左); if (ans == -1) dfs(右); }  // 否则（上面条件不成立时）
 	while (cnt--) undo();
 }</code></pre>
 <p><code>part</code> 初值 <code>n</code>，每次合并成功减一；因为从左往右 dfs，第一个 <code>part == 1</code> 的叶子就是最小 mex。</p>
@@ -123,13 +133,15 @@ void dfs(int i, int l, int r) {
 <span id="problem-code04_uniqueoccurrences1" aria-hidden="true"></span><h3 id="p4">四、Code04：CF1681F Unique Occurrences（按颜色删边计数）</h3>
 <p><strong>关键观察</strong>：对每种颜色 c，把颜色为 c 的边全部删掉，图会裂成若干连通块；那么「路径上恰好出现一次颜色 c」的路径数 = 对每条 c 色边 <code>(u,v)</code>，<code>siz(块u) × siz(块v)</code> 之和。把所有颜色累加就是答案。于是又是「时间轴 = 颜色」：时刻 t 的图 = 删掉所有颜色 t 的边。每条 c 色边在时间轴上覆盖 <code>[1, c-1] ∪ [c+1, V]</code>。到叶子 t 时，当前并查集正是「删掉颜色 t 的边」的图，枚举颜色 t 的每条边算乘积。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>void dfs(int i, int l, int r) {
-	int cnt = 0;
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   ++ 加 1，-- 减 1
+void dfs(int i, int l, int r) {  // 定义函数 dfs
+	int cnt = 0;  // 定义 cnt，初值 = 0
 	for (挂在本节点的边) { unite(u, v); cnt++; }
-	if (l == r) {
+	if (l == r) {  // 如果 l == r 成立，进入这个分支
 		for (int e = headc[l]; e; e = nxtc[e]) {          // 颜色恰为 l 的边
-			int fx = find(xc[e]), fy = find(yc[e]);
-			ans += 1LL * siz[fx] * siz[fy];
+			int fx = find(xc[e]), fy = find(yc[e]);  // 定义 fx，初值 = find(xc[e]), fy = find(yc[e])
+			ans += 1LL * siz[fx] * siz[fy];  // ans 加上 1LL * siz[fx] * siz[fy]
 		}
 	} else { dfs(...); dfs(...); }
 	while (cnt--) undo();
@@ -146,11 +158,12 @@ void dfs(int i, int l, int r) {
 <span id="problem-code05_greatintegration1" aria-hidden="true"></span><h3 id="p5">五、Code05：P4219 大融合（加边挂后缀区间）</h3>
 <p><strong>关键观察</strong>：操作只有「加边」和「查一条边的负载」，负载 = 删掉这条边后两侧连通块大小的乘积。加边是永久的，所以第 i 个时刻的图 = 前 i 个操作里加过的所有边。把每条边挂到 <code>[i, q]</code>（它出现之后的<strong>所有</strong>时刻），线段树分治到叶子 i 时，并查集里正好是「前 i 个操作加过的边」，于是查 <code>Q x y</code> 直接 <code>siz[find(x)] * siz[find(y)]</code>。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>if (op == 'A') { addEdge(1, 1, q, i, q, u, v); }       // 第 i 个操作加的边，往后一直有效
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；cin 读入，cout 输出
+if (op == 'A') { addEdge(1, 1, q, i, q, u, v); }       // 第 i 个操作加的边，往后一直有效
 else {                                                   // 'Q'：查询在叶子 i 上算
 	// dfs 到叶子时：
-	int fx = find(u), fy = find(v);
-	std::cout &lt;&lt; 1LL * siz[fx] * siz[fy] &lt;&lt; &quot;\n&quot;;
+	int fx = find(u), fy = find(v);  // 定义 fx，初值 = find(u), fy = find(v)
+	std::cout &lt;&lt; 1LL * siz[fx] * siz[fy] &lt;&lt; "\n";
 }</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ol><li>查询 <code>Q x y</code> 保证 x、y 之间此刻有边；求的是「两侧」大小，所以 <code>find(u)</code>、<code>find(v)</code> 必须是两个不同的根——若相同说明边还没加上（不该发生）。</li><li>边挂 <code>[i, q]</code> 而不是 <code>[i, i]</code>：加边之后它一直存在。</li><li>同一对点不会重复加边（题面保证），否则 <code>siz</code> 乘积会重复算。</li><li>输出每行一个数，用 <code>long long</code>。</li><li>叶子 i 的并查集包含「第 i 个操作之前加的所有边」——因为 A 操作挂的是 <code>[i, q]</code>，在叶子 i 上已经包含它自己；查询操作不挂边，所以叶子 i 的状态恰好是「第 i 步之后」。</li></ol>
@@ -165,15 +178,18 @@ Q 1 2</code></pre>
 <span id="problem-code06_connectedgraph1" aria-hidden="true"></span><h3 id="p6">六、Code06：P5227 连通图（删除时刻的补集）</h3>
 <p><strong>关键观察</strong>：k 次操作，每次删若干条边（每次操作<strong>独立</strong>：都在原图基础上删）。所以「某条边在时刻 t 是否存在」= 它不在第 t 次操作删除的集合里。把每条边被删的时刻收集起来排序，边在这些时刻<strong>之外</strong>存在，于是每条边被拆成若干区间挂线段树。到叶子 t 时并查集 = 原图去掉第 t 次删的那些边，判断是否连通。剪枝：如果某个节点的并查集根已经 <code>siz == n</code>（整张图连通），整段都必定连通，直接返回不再递归。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>// 边 e 被删的时刻：t[1] &lt; t[2] &lt; ... &lt; t[c]
-int pre = 0;
-for (int j = 1; j &lt;= c; j++) {
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   ++ 加 1，-- 减 1；return 结束函数并返回结果
+// 边 e 被删的时刻：t[1] &lt; t[2] &lt; ... &lt; t[c]
+int pre = 0;  // 定义 pre，初值 = 0
+for (int j = 1; j &lt;= c; j++) {  // for 循环：j &lt;= c 时执行，每轮 j++
 	if (t[j] - 1 &gt;= pre + 1) addEdge(1, 1, k, pre + 1, t[j] - 1, e);   // 删除之间的空档
-	pre = t[j];
+	pre = t[j];  // 把 t[j] 的结果赋给 pre
 }
 if (pre + 1 &lt;= k) addEdge(1, 1, k, pre + 1, k, e);                      // 最后一段
 
 // dfs 里剪枝
+// 如果 siz[find(1)] == n 成立，执行大括号里的语句
 if (siz[find(1)] == n) { for (int t = l; t &lt;= r; t++) ans[t] = true; return; }</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ol><li>「一次操作删多条边」要全部记进每条边的删除时刻表；时刻从 1 到 k。</li><li>没被删过的边：<code>c = 0</code>，直接挂 <code>[1, k]</code>。</li><li>同一条边在同一次操作里被删两次要去重（用「上次记的时刻」判断）。</li><li>剪枝填 <code>true</code> 后仍要回滚本节点已并的边。</li><li>输出 <code>Connected</code>/<code>Disconnected</code>，大小写敏感。</li></ol>
@@ -192,26 +208,32 @@ if (siz[find(1)] == n) { for (int t = l; t &lt;= r; t++) ans[t] = true; return; 
 <span id="problem-code07_paintingedges1" aria-hidden="true"></span><h3 id="p7">七、Code07：CF576E Painting Edges（颜色随时间变化）</h3>
 <p><strong>关键观察</strong>：每次操作把边 e 涂成颜色 c，但如果涂完之后「该颜色的子图」不再是二分图，这个操作就<strong>作废</strong>（颜色保持原样）。每种颜色各判各的二分性，所以每种颜色一套拆点并查集（<code>k ≤ 50</code>，<code>father[51][2n]</code>）。一条边在两次「同一操作边」之间颜色不变，于是操作 i 的染色<strong>从 i+1 步开始生效，持续到这条边下一次被操作之前</strong>：把操作 i 挂到区间 <code>[i+1, post[e[i]]]</code>。区间里存的是<strong>操作编号</strong>，dfs 时才去读 <code>c[qid]</code>——这样叶子 l 上把 <code>c[l]</code> 改回旧颜色，后面那些区间读到的就自动是新颜色，不用重跑分治。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>void prepare() {                      // post[i] = 第 i 条边下一次被操作的位置
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   ++ 加 1，-- 减 1
+void prepare() {                      // post[i] = 第 i 条边下一次被操作的位置
 	for (int i = 1; i &lt;= m; i++) post[i] = q;
-	for (int i = q; i &gt;= 1; i--) {
+	for (int i = q; i &gt;= 1; i--) {  // for 循环：i &gt;= 1 时执行，每轮 i--
 		if (i + 1 &lt;= post[e[i]]) add(i + 1, post[e[i]], i, 1, q, 1);  // 染色 i 的有效期
-		post[e[i]] = i;
+		post[e[i]] = i;  // 把 i 的结果赋给 post[e[i]]
 	}
 }
 
-void dfs(int l, int r, int i) {
-	int unionCnt = 0;
-	for (挂在本节点的每个操作 qid) {
+void dfs(int l, int r, int i) {  // 定义函数 dfs
+	int unionCnt = 0;  // 定义 unionCnt，初值 = 0
+	for (挂在本节点的每个操作 qid) {  // for 循环：按括号里的规则重复执行
+		// 定义 color，初值 = c[qid], x = u[e[qid]], y = v[e[qid]]
 		int color = c[qid], x = u[e[qid]], y = v[e[qid]];
+		// 定义 fx，初值 = find(color, x), fyn = find(color, y + n)
 		int fx = find(color, x), fyn = find(color, y + n);
-		if (fx != fyn) { Union(color, fx, fyn); unionCnt++; }
+		if (fx != fyn) { Union(color, fx, fyn); unionCnt++; }  // 如果 fx != fyn 成立，执行大括号里的语句
+		// 定义 fy，初值 = find(color, y), fxn = find(color, x + n)
 		int fy = find(color, y), fxn = find(color, x + n);
-		if (fy != fxn) { Union(color, fy, fxn); unionCnt++; }
+		if (fy != fxn) { Union(color, fy, fxn); unionCnt++; }  // 如果 fy != fxn 成立，执行大括号里的语句
 	}
-	if (l == r) {
+	if (l == r) {  // 如果 l == r 成立，进入这个分支
+		// 如果 find(c[l], u[e[l]]) == find(c[l], v[e[l]]) 成立，执行大括号里的语句
 		if (find(c[l], u[e[l]]) == find(c[l], v[e[l]])) { ans[l] = false; c[l] = lastColor[e[l]]; }
-		else { ans[l] = true; lastColor[e[l]] = c[l]; }
+		else { ans[l] = true; lastColor[e[l]] = c[l]; }  // 否则（上面条件不成立时）
 	} else { dfs(l, mid, i&lt;&lt;1); dfs(mid+1, r, i&lt;&lt;1|1); }   // 必须左→右
 	while (unionCnt--) undo();
 }</code></pre>

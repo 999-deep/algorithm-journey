@@ -14,82 +14,94 @@
 <nav class="toc"><b>本篇目录</b><ol><li><a href="#s1">一、为什么需要高精度</a></li><li><a href="#s2">二、加法与减法就是竖式</a></li><li><a href="#s3">三、乘法：大数乘大数 / 大数乘小数</a></li><li><a href="#s4">四、手推 123×45</a></li><li><a href="#s5">五、除法与带格式小数（R 格式）</a></li></ol></nav>
 <section id="s1"><h2>一、为什么需要高精度</h2>
 <p>阶乘 30! 就已经超过 long long；题目里出现 100 位整数相加、大数乘小数、大数阶乘时，必须把每一位存进数组。</p><p>存储约定：用 vector&lt;int&gt; 倒序存，下标 0 是个位、1 是十位……这样加法和乘法时进位可以统一往高位走。用 string 读入后反转，遇到前导零要处理。</p>
-<pre><code>// 读入一个十进制大数，倒序存入 vector（a[0] 是个位）
-vector&lt;int&gt; readBig(const string&amp; s) {
-    vector&lt;int&gt; a;
-    for (int i = (int)s.size() - 1; i &gt;= 0; i--)
-        a.push_back(s[i] - &#x27;0&#x27;);
+<pre><code>// 【语法提示】vector 是可变长数组；string 是字符串类型；for 按「初值；条件；更新」重复执行；
+//   ++ 加 1，-- 减 1
+// 读入一个十进制大数，倒序存入 vector（a[0] 是个位）
+vector&lt;int&gt; readBig(const string&amp; s) {  // 定义函数 readBig
+    vector&lt;int&gt; a;  // 定义 vector 变量 a
+    for (int i = (int)s.size() - 1; i &gt;= 0; i--)  // for 循环：i &gt;= 0 时执行，每轮 i--
+        a.push_back(s[i] - '0');  // 调用 a.push_back(s[i] - '0')
     while (a.size() &gt; 1 &amp;&amp; a.back() == 0) a.pop_back(); // 去前导零
-    return a;
+    return a;  // 返回 a
 }
-void printBig(const vector&lt;int&gt;&amp; a) {
+void printBig(const vector&lt;int&gt;&amp; a) {  // 定义函数 printBig
     for (int i = (int)a.size() - 1; i &gt;= 0; i--) cout &lt;&lt; a[i];
-    cout &lt;&lt; &#x27;\n&#x27;;
+    cout &lt;&lt; '\n';  // 输出 '\n'
 }</code></pre></section>
 <section id="s2"><h2>二、加法与减法就是竖式</h2>
 <p>加法：从个位开始，每一位 = a[i] + b[i] + carry，留在本位的数字是 %10，进位是 /10。循环到两个数都读完且进位为 0。</p><p>减法（保证 a≥b）：每位 = a[i] - b[i] - borrow；如果小于 0 就 +10 并向高位借 1。最后去掉高位多余的 0。</p>
-<pre><code>vector&lt;int&gt; addBig(const vector&lt;int&gt;&amp; a, const vector&lt;int&gt;&amp; b) {
-    vector&lt;int&gt; c;
-    int carry = 0;
+<pre><code>// 【语法提示】vector 是可变长数组；for 按「初值；条件；更新」重复执行；
+//   if / else 根据条件走不同分支；% 是取余
+vector&lt;int&gt; addBig(const vector&lt;int&gt;&amp; a, const vector&lt;int&gt;&amp; b) {  // 定义函数 addBig
+    vector&lt;int&gt; c;  // 定义 vector 变量 c
+    int carry = 0;  // 定义 carry，初值 = 0
+    // for 循环：i &lt; (int)max(a.size(), b.size()) || carry 时执行，每轮 i++
     for (int i = 0; i &lt; (int)max(a.size(), b.size()) || carry; i++) {
-        int cur = carry;
-        if (i &lt; (int)a.size()) cur += a[i];
-        if (i &lt; (int)b.size()) cur += b[i];
-        c.push_back(cur % 10);
-        carry = cur / 10;
+        int cur = carry;  // 定义 cur，初值 = carry
+        if (i &lt; (int)a.size()) cur += a[i];  // 如果 i &lt; (int 成立，执行 a.size()) cur += a[i]
+        if (i &lt; (int)b.size()) cur += b[i];  // 如果 i &lt; (int 成立，执行 b.size()) cur += b[i]
+        c.push_back(cur % 10);  // 调用 c.push_back(cur % 10)
+        carry = cur / 10;  // 把 cur / 10 的结果赋给 carry
     }
-    return c;
+    return c;  // 返回 c
 }
 vector&lt;int&gt; subBig(vector&lt;int&gt; a, vector&lt;int&gt; b) { // 保证 a &gt;= b
+    // for 循环：i &lt; (int)b.size() || 0 时执行，每轮 i++
     for (int i = 0; i &lt; (int)b.size() || 0; i++) {
         // 这里用借位循环写完整，见下方说明
     }
-    return a;
+    return a;  // 返回 a
 }</code></pre>
 <div class="note">减法标准写法：对 i 从 0 到 a.size()-1，a[i] -= (i&lt;b.size()?b[i]:0)；若 a[i]&lt;0，则 a[i]+=10, a[i+1]--。最后 pop_back 去掉高位的 0。</div></section>
 <section id="s3"><h2>三、乘法：大数乘大数 / 大数乘小数</h2>
 <p>大数乘大数：结果第 i+j 位先累加 a[i]*b[j]，最后统一处理进位。因为 a[i]*b[j] 最多 81，乘 1000 位累加最大 81000，用 int 临时数组不会溢。</p><p>大数乘小数（常见于阶乘）：res[i] * x + carry，再逐位取模，carry 可能较大，用 long long。</p>
-<pre><code>vector&lt;int&gt; mulBig(const vector&lt;int&gt;&amp; a, const vector&lt;int&gt;&amp; b) {
-    vector&lt;int&gt; c(a.size() + b.size(), 0);
-    for (int i = 0; i &lt; (int)a.size(); i++)
-        for (int j = 0; j &lt; (int)b.size(); j++)
+<pre><code>// 【语法提示】long long 是 64 位整数（约 ±9×10^18），防溢出；vector 是可变长数组；
+//   for 按「初值；条件；更新」重复执行；a ? b : c：条件真取 b，假取 c
+vector&lt;int&gt; mulBig(const vector&lt;int&gt;&amp; a, const vector&lt;int&gt;&amp; b) {  // 定义函数 mulBig
+    vector&lt;int&gt; c(a.size() + b.size(), 0);  // 定义 vector 变量 c
+    for (int i = 0; i &lt; (int)a.size(); i++)  // for 循环：i &lt; (int)a.size() 时执行，每轮 i++
+        for (int j = 0; j &lt; (int)b.size(); j++)  // for 循环：j &lt; (int)b.size() 时执行，每轮 j++
             c[i + j] += a[i] * b[j];
-    int carry = 0;
-    for (int i = 0; i &lt; (int)c.size(); i++) {
-        int cur = c[i] + carry;
-        c[i] = cur % 10;
-        carry = cur / 10;
+    int carry = 0;  // 定义 carry，初值 = 0
+    for (int i = 0; i &lt; (int)c.size(); i++) {  // for 循环：i &lt; (int)c.size() 时执行，每轮 i++
+        int cur = c[i] + carry;  // 定义 cur，初值 = c[i] + carry
+        c[i] = cur % 10;  // 把 cur % 10 的结果赋给 c[i]
+        carry = cur / 10;  // 把 cur / 10 的结果赋给 carry
     }
     while (c.size() &gt; 1 &amp;&amp; c.back() == 0) c.pop_back();
-    return c;
+    return c;  // 返回 c
 }
 
-vector&lt;int&gt; mulSmall(const vector&lt;int&gt;&amp; a, int x) {
-    vector&lt;int&gt; c;
-    long long carry = 0;
+vector&lt;int&gt; mulSmall(const vector&lt;int&gt;&amp; a, int x) {  // 定义函数 mulSmall
+    vector&lt;int&gt; c;  // 定义 vector 变量 c
+    long long carry = 0;  // 定义 carry，初值 = 0
+    // for 循环：i &lt; (int)a.size() || carry 时执行，每轮 i++
     for (int i = 0; i &lt; (int)a.size() || carry; i++) {
+        // 定义变量 cur，初值 = 右边表达式的结果
         long long cur = carry + (i &lt; (int)a.size() ? 1LL * a[i] * x : 0);
-        c.push_back(cur % 10);
-        carry = cur / 10;
+        c.push_back(cur % 10);  // 调用 c.push_back(cur % 10)
+        carry = cur / 10;  // 把 cur / 10 的结果赋给 carry
     }
     while (c.size() &gt; 1 &amp;&amp; c.back() == 0) c.pop_back();
-    return c;
+    return c;  // 返回 c
 }</code></pre></section>
 <section id="s4"><h2>四、手推 123×45</h2>
 <p>a=[3,2,1]（123），b=[5,4]（45）。c 长度 5：</p><p>i=0,j=0: c[0]+=15；i=0,j=1: c[1]+=12；i=1,j=0: c[1]+=10；i=1,j=1: c[2]+=8；i=2,j=0: c[2]+=5；i=2,j=1: c[3]+=4。</p><p>累加后 c=[15,22,13,4,0]。进位：c[0]=5 carry1；c[1]=23→3 carry2；c[2]=15→5 carry1；c[3]=5→5 carry0；结果倒序 5535。</p><p>对照 123×45=5535，正确。这个手推说明为什么可以先不管进位统一累加，最后再收进位。</p></section>
 <section id="s5"><h2>五、除法与带格式小数（R 格式）</h2>
 <p>大数除小数：从高位到低位试商，rem*10 + digit[i]，商位 = cur/x，余数 = cur%x。大数除大数比较复杂，蓝桥很少要求，了解即可。</p><p>R 格式题本质是：把一个浮点数乘以 2 的 n 次方，保留固定小数位。库函数 double 精度不够，可以自己用字符串/整数数组模拟乘法和小数移位；或者用大数乘 2^n，再把小数点位置挪对。处理小数时先确定小数位数，最后按题意四舍五入/补 0。</p>
-<pre><code>// 大数除以 int，返回商和余数
-vector&lt;int&gt; divSmall(const vector&lt;int&gt;&amp; a, int x, int&amp; rem) {
-    vector&lt;int&gt; q(a.size(), 0);
-    rem = 0;
-    for (int i = (int)a.size() - 1; i &gt;= 0; i--) {
-        int cur = rem * 10 + a[i];
-        q[i] = cur / x;
-        rem = cur % x;
+<pre><code>// 【语法提示】vector 是可变长数组；for 按「初值；条件；更新」重复执行；% 是取余；
+//   整数 / 整数是整除，小数部分丢掉
+// 大数除以 int，返回商和余数
+vector&lt;int&gt; divSmall(const vector&lt;int&gt;&amp; a, int x, int&amp; rem) {  // 定义函数 divSmall
+    vector&lt;int&gt; q(a.size(), 0);  // 定义 vector 变量 q
+    rem = 0;  // 把 0 的结果赋给 rem
+    for (int i = (int)a.size() - 1; i &gt;= 0; i--) {  // for 循环：i &gt;= 0 时执行，每轮 i--
+        int cur = rem * 10 + a[i];  // 定义 cur，初值 = rem * 10 + a[i]
+        q[i] = cur / x;  // 把 cur / x 的结果赋给 q[i]
+        rem = cur % x;  // 把 cur % x 的结果赋给 rem
     }
     while (q.size() &gt; 1 &amp;&amp; q.back() == 0) q.pop_back();
-    return q;
+    return q;  // 返回 q
 }</code></pre></section>
 <h2 class="big">典型题拆解</h2><div class="problems">
 <div class="prob"><h3>例 1：A+B Problem（高精） <a class="src" href="https://www.luogu.com.cn/problem/P1601" target="_blank" rel="noopener">题目链接</a></h3>

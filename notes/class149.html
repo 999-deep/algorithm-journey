@@ -46,18 +46,22 @@ a{color:var(--acc)}
 <pre><code>len[i][h] = 底层上落在区间 (i, next[i][h]] 里的元素个数（含重复）</code></pre>
 <p>左开右闭。由此直接得到两条：底层 <code>len[i][1] = count[next[i][1]]</code>（区间里只有下一个 key 的若干副本），以及「往右走一步就 <code>rightCnt += len[i][h]</code>」，这正是排名能算出来的原因。</p>
 <p>有了跨度，六种操作全部落地：</p>
-<pre><code>// rank = small + 1；small 沿路径累加跨度
-int small(int i, int h, int num) {
-    int rightCnt = 0;
+<pre><code>// 【语法提示】while 在条件成立时反复执行；a ? b : c：条件真取 b，假取 c；
+//   return 结束函数并返回结果
+// rank = small + 1；small 沿路径累加跨度
+int small(int i, int h, int num) {  // 定义函数 small
+    int rightCnt = 0;  // 定义 rightCnt，初值 = 0
+    // 当 next[i][h] &amp;&amp; key[next[i][h]] &lt; num 成立时循环，执行大括号里的语句
     while (next[i][h] &amp;&amp; key[next[i][h]] &lt; num) { rightCnt += len[i][h]; i = next[i][h]; }
-    return h == 1 ? rightCnt : rightCnt + small(i, h - 1, num);
+    return h == 1 ? rightCnt : rightCnt + small(i, h - 1, num);  // 返回三目表达式选出的结果
 }
 
 // 第 x 小：c 是已跨过多少个，下降时把剩下的 x - c 传下去
-int index(int i, int h, int x) {
-    int c = 0;
+int index(int i, int h, int x) {  // 定义函数 index
+    int c = 0;  // 定义 c，初值 = 0
+    // 当 next[i][h] &amp;&amp; c + len[i][h] &lt; x 成立时循环，执行大括号里的语句
     while (next[i][h] &amp;&amp; c + len[i][h] &lt; x) { c += len[i][h]; i = next[i][h]; }
-    return h == 1 ? key[next[i][h]] : index(i, h - 1, x - c);
+    return h == 1 ? key[next[i][h]] : index(i, h - 1, x - c);  // 返回三目表达式选出的结果
 }</code></pre>
 <p>插入分两段：先 <code>find</code> 判在不在。在 → <code>addCount</code>，沿路径每层 <code>len++</code>、底层 <code>count++</code>；不在 → 新节点 <code>j</code>（<code>key = num, count = 1, level = random()</code>），再 <code>addNode</code> 接进各层。删除对称：<code>count &gt; 1</code> 走 <code>removeCount</code>（每层 <code>len--</code>、底层 <code>count--</code>），<code>count == 1</code> 走 <code>removeNode</code>（逐层绕过 <code>j</code>）。</p>
 <p><strong>边界与易错</strong>：</p>
@@ -73,39 +77,44 @@ int index(int i, int h, int x) {
 <p><strong>为什么必须是「比 key[j] 小的个数」而不是「跳过的跨度之和」。</strong> 因为上层指针的区间是「左开右闭」，<code>(i, j]</code> 里除了 <code>j</code> 自己还有它的 <code>count</code> 个副本（新节点 <code>count</code> 恒为 1，但公式写通用形式更稳），所以 <code>(i, j] = downCnt + count[j]</code>。</p>
 <p><strong>同一层指针不需要「重算」，只需要「挪」。</strong> 旧指针 <code>i → oldNext</code> 的跨度覆盖 <code>(i, oldNext]</code>；插入 <code>j</code> 后它断开成 <code>i → j</code> 和 <code>j → oldNext</code> 两段，两段的元素个数之和比原来多 1（多了 <code>j</code> 自己这一个元素）。于是旧跨度 + 1 = 新两段之和，这就是 <code>len[j][h] = len[i][h] + 1 - downCnt - count[j]</code> 里那个 <code>+1</code> 的来源。</p>
 <p><strong>关键一步</strong>：底层单独算，高层统一用 <code>downCnt</code>：</p>
-<pre><code>int addNode(int i, int h, int j) {
-    int rightCnt = 0;
+<pre><code>// 【语法提示】while 在条件成立时反复执行；if / else 根据条件走不同分支；++ 加 1，-- 减 1；
+//   return 结束函数并返回结果
+int addNode(int i, int h, int j) {  // 定义函数 addNode
+    int rightCnt = 0;  // 定义 rightCnt，初值 = 0
+    // 当 next[i][h] &amp;&amp; key[next[i][h]] &lt; key[j] 成立时循环，执行大括号里的语句
     while (next[i][h] &amp;&amp; key[next[i][h]] &lt; key[j]) { rightCnt += len[i][h]; i = next[i][h]; }
     if (h == 1) {                                   // 底层：两段各自重算，最简单
-        next[j][h] = next[i][h];
-        next[i][h] = j;
-        len[j][h] = count[next[j][h]];
-        len[i][h] = count[next[i][h]];
-        return rightCnt;
+        next[j][h] = next[i][h];  // 把 next[i][h] 的结果赋给 next[j][h]
+        next[i][h] = j;  // 把 j 的结果赋给 next[i][h]
+        len[j][h] = count[next[j][h]];  // 把 count[next[j][h]] 的结果赋给 len[j][h]
+        len[i][h] = count[next[i][h]];  // 把 count[next[i][h]] 的结果赋给 len[i][h]
+        return rightCnt;  // 返回 rightCnt
     }
     int downCnt = addNode(i, h - 1, j);             // 先让下层插好并把答案传上来
-    if (h &gt; level[j]) {
+    if (h &gt; level[j]) {  // 如果 h &gt; level[j] 成立，进入这个分支
         len[i][h]++;                                // j 没有这一层指针，只是区间里多了一个元素
-    } else {
-        next[j][h] = next[i][h];
-        next[i][h] = j;
+    } else {  // 否则（上面条件不成立时）
+        next[j][h] = next[i][h];  // 把 next[i][h] 的结果赋给 next[j][h]
+        next[i][h] = j;  // 把 j 的结果赋给 next[i][h]
         len[j][h] = len[i][h] + 1 - downCnt - count[j];   // 先算 j，再改 i！
-        len[i][h] = downCnt + count[j];
+        len[i][h] = downCnt + count[j];  // 把 downCnt + count[j] 的结果赋给 len[i][h]
     }
-    return rightCnt + downCnt;
+    return rightCnt + downCnt;  // 返回 rightCnt + downCnt
 }</code></pre>
 <p><strong>两句赋值的顺序不能换。</strong> <code>len[j][h]</code> 的公式读的是「旧的 <code>len[i][h]</code>」，如果先把 <code>len[i][h]</code> 改成 <code>downCnt + count[j]</code>，第二句读到的就是新值，跨度直接错。这是这套实现里最容易写反的一处。</p>
 <p>删除对称，但有两个细节：</p>
-<pre><code>void removeNode(int i, int h, int j) {
-    if (h &lt; 1) return;
+<pre><code>// 【语法提示】while 在条件成立时反复执行；if / else 根据条件走不同分支；++ 加 1，-- 减 1；
+//   return 结束函数并返回结果
+void removeNode(int i, int h, int j) {  // 定义函数 removeNode
+    if (h &lt; 1) return;  // 如果 h &lt; 1 成立，执行 return
     while (next[i][h] &amp;&amp; key[next[i][h]] &lt; key[j]) i = next[i][h];   // 每层重新找 i
-    if (h &gt; level[j]) {
+    if (h &gt; level[j]) {  // 如果 h &gt; level[j] 成立，进入这个分支
         len[i][h]--;                                  // j 没这一层，区间少一个元素
-    } else {
-        next[i][h] = next[j][h];
+    } else {  // 否则（上面条件不成立时）
+        next[i][h] = next[j][h];  // 把 next[j][h] 的结果赋给 next[i][h]
         len[i][h] += len[j][h] - 1;                   // 两段合成一段，j 自己消失
     }
-    removeNode(i, h - 1, j);
+    removeNode(i, h - 1, j);  // 调用 removeNode(i, h - 1, j)
 }</code></pre>
 <ol><li><strong>每层都要重新 <code>while</code> 找 <code>i</code>。</strong> 上层绕过 <code>j</code> 之后，下层路径上 <code>j</code> 前面的节点可能已经不是同一个了，不能沿用上层的 <code>i</code>。</li><li><strong><code>+ len[j][h] - 1</code> 的那个 <code>-1</code></strong> 是 <code>j</code> 自己的一个副本随节点消失；若 <code>j</code> 在这一层只有它自己（<code>len[j][h] == 1</code>），合并后跨度不变，逻辑自洽。</li></ol>
 <p><code>removeCount</code> 更简单：沿路径每层 <code>len--</code>，底层 <code>count--</code>，因为「词频减一」只影响计数不影响指针。</p>
@@ -119,22 +128,24 @@ int index(int i, int h, int x) {
 <p><strong>关键观察</strong>：<strong>两份实现逻辑逐行对应，只差命名。</strong> <code>SkipList2</code> 的原 java 文件里除开头注释外整段都是被 <code>//</code> 注释掉的 C++ 代码，转写时取消注释收进 <code>struct</code>，一行逻辑没改。这让两份可以互为对照：同一串操作喂进去，答案必须完全一样。</p>
 <p><strong>原版有两处必须修，不然是定时炸弹。</strong></p>
 <ol><li><strong><code>MAXN</code> off-by-one。</strong> 原版 <code>MAXN = 100001</code>，合法下标 <code>0..100000</code>，而头节点占了 1 号槽，每插入一个新 key 就 <code>++cnt</code>。当 10^5 次操作<strong>全是插入互不相同的数</strong>时，<code>cnt</code> 会走到 <code>100001</code> —— Java 里 <code>key[100001]</code> 直接 <code>ArrayIndexOutOfBoundsException</code>，C++ 里直接越界写。洛谷数据里既有删除又未必卡满，所以原版侥幸能过。这里两份都改成 <code>MAXN = 100005</code>，并在 <code>tests.cpp</code> 第 6 节用「10^5 次全插入 1..10^5」专门回归它。</li><li><strong>随机源不可复现。</strong> 原 java 用 <code>Math.random()</code>、原 C++ 注释版用 <code>srand(time(0)) + rand()</code>，对拍时每次运行层数分布不同，失败用例无法复现。换成固定种子的移位版 xorshift：</li></ol>
-<pre><code>inline static uint64_t seed = 0x9E3779B97F4A7C15ULL;
+<pre><code>// 【语法提示】while 在条件成立时反复执行；++ 加 1，-- 减 1；return 结束函数并返回结果
+inline static uint64_t seed = 0x9E3779B97F4A7C15ULL;
 static uint64_t nextRand() { seed ^= seed &lt;&lt; 7; seed ^= seed &gt;&gt; 9; return seed; }
-static int random() {
-    int ans = 1;
+static int random() {  // 定义函数 random
+    int ans = 1;  // 定义 ans，初值 = 1
     while (ans &lt; MAXL &amp;&amp; (nextRand() &amp; 1) == 0) ans++;   // 每层 1/2 上浮，封顶 MAXL
-    return ans;
+    return ans;  // 返回 ans
 }</code></pre>
 <p>分布和原版一致（每层 1/2 概率上升），但有两点好处：可复现，而且比 <code>rand() % 2</code> 快。两份实现各用了不同种子（<code>0x9E37...</code> / <code>0x2545...</code>），层数分布不同，<code>tests.cpp</code> 用「两份都能过同一批数据」来保证正确性不依赖某一条随机序列。</p>
 <p><strong>关键一步</strong>：<code>add</code> 的两段式判断就一句：</p>
-<pre><code>void add(int num) {
-    if (find(1, MAXL, num) != 0) {
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；++ 加 1，-- 减 1
+void add(int num) {  // 定义函数 add
+    if (find(1, MAXL, num) != 0) {  // 如果 find(1, MAXL, num) != 0 成立，进入这个分支
         addCount(1, MAXL, num);          // 已存在：词频 +1，每层 len++
-    } else {
+    } else {  // 否则（上面条件不成立时）
         key[++cnt] = num;
-        count[cnt] = 1;
-        level[cnt] = random();
+        count[cnt] = 1;  // 把 1 的结果赋给 count[cnt]
+        level[cnt] = random();  // 把 random() 的结果赋给 level[cnt]
         addNode(1, MAXL, cnt);           // 新节点：插指针、拆跨度
     }
 }</code></pre>

@@ -41,26 +41,29 @@ a{color:var(--acc)}
 <ul><li>全部定向：<code>2^all</code> 种；</li><li>会成环的：环只有顺/逆两种绕法，环外每条树边仍随便指，共 <code>2 * 2^(all - cycle) = 2^(all - cycle + 1)</code> 种。</li></ul>
 <p>答案就是各块 <code>2^all - 2^(all-cycle+1)</code> 的乘积，对 1e9+7 取模。</p>
 <p><strong>关键一步</strong>：找环只靠 dfs 的 <code>dfn</code> 和 <code>from</code>，遇到一条「指向已访问且 dfn 更大」的边就闭了一个环。注意只在 <code>dfn[u] &lt; dfn[v]</code> 的那一端认，否则同一条边会在两端各认一次，环被数两遍。</p>
-<pre><code>static void dfs(int u) {
-    dfn[u] = ++cntd;
-    all[cntb]++;
-    for (int e = head[u]; e &gt; 0; e = nxt[e]) {
-        int v = to[e];
-        if (dfn[v] == 0) {
-            from[v] = u;
-            dfs(v);
+<pre><code>// 【语法提示】long long 是 64 位整数（约 ±9×10^18），防溢出；for 按「初值；条件；更新」重复执行；
+//   if / else 根据条件走不同分支；% 是取余
+static void dfs(int u) {  // 定义函数 dfs
+    dfn[u] = ++cntd;  // 把 ++cntd 的结果赋给 dfn[u]
+    all[cntb]++;  // all[cntb] 加 1
+    for (int e = head[u]; e &gt; 0; e = nxt[e]) {  // for 循环：e &gt; 0 时执行，每轮 e = nxt[e]
+        int v = to[e];  // 定义 v，初值 = to[e]
+        if (dfn[v] == 0) {  // 如果 dfn[v] == 0 成立，进入这个分支
+            from[v] = u;  // 把 u 的结果赋给 from[v]
+            dfs(v);  // 调用 dfs(v)
         } else if (dfn[u] &lt; dfn[v]) {   // 只在一端认这条回边
             cycle[cntb]++;              // 回边本身算一条环边
-            for (int i = v; i != u; i = from[i]) {
+            for (int i = v; i != u; i = from[i]) {  // for 循环：i != u 时执行，每轮 i = from[i]
                 cycle[cntb]++;          // v 沿 from 走回 u 的路径，点数=边数
             }
         }
     }
 }
 // compute 里
-long long a = power(2, all[cntb]);
+long long a = power(2, all[cntb]);  // 定义 a，初值 = power(2, all[cntb])
+// 定义 b，初值 = power(2, all[cntb] - cycle[cntb] + 1)
 long long b = power(2, all[cntb] - cycle[cntb] + 1);
-ans = ans * ((a - b + MOD) % MOD) % MOD;</code></pre>
+ans = ans * ((a - b + MOD) % MOD) % MOD;  // 把 ans * ((a - b + MOD) % MOD) % MOD 的结果赋给 ans</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ul><li>回边必须只认一次（<code>dfn[u] &lt; dfn[v]</code>）；写成 <code>dfn[v] != 0</code> 会把环点数翻倍，<code>cycle</code> 直接错。</li><li><code>cycle</code> 统计的是「环上点数」，它和环上边数相等，所以 <code>all - cycle</code> 正好是环外的树边数。</li><li>多连通块要把每块的答案乘起来，别只算第一块。</li><li><code>a - b</code> 可能为负，<code>(a - b + MOD) % MOD</code> 之后再乘。</li><li>dfs 深度最坏是一条 2e5 的链，判题机上会爆栈；本地跑要 <code>-Wl,--stack,268435456</code>，真要稳就改成 <a href="#p5">Code05</a> 里那种手写栈（<code>dfs2</code>）。</li></ul>
 <p><strong>自测</strong>：本次已运行，两份实现输出一致。</p>
@@ -76,18 +79,21 @@ ans = ans * ((a - b + MOD) % MOD) % MOD;</code></pre>
 <ul><li><code>C(siz[i], 2)</code>：两端都在 i 这棵分树里的路径，每条唯一，被 i 统计一次；</li><li><code>siz[i] * (n - siz[i])</code>：一端在 i 的分树、一端在外面的路径。对每个「另一端所在的分树 j」来说有两条路径，一条被 i 统计、另一条被 j 统计——两条不同的路径各被数一次。</li></ul>
 <p>两者相加，每条简单路径恰好被数一次，答案就是 <code>Σ (siz*(siz-1)/2 + siz*(n-siz))</code>。</p>
 <p><strong>关键一步</strong>：<code>dpOnTree</code> 里必须跳过环上的点（<code>!cycle[v]</code>），否则会顺着环边跑到别的分树里去；环边的判定和 Code01 完全一样。</p>
-<pre><code>static void dpOnTree(int u, int fa) {   // 只在自己的分树里递归
-    siz[u] = 1;
-    for (int e = head[u]; e &gt; 0; e = nxt[e]) {
-        int v = to[e];
-        if (v != fa &amp;&amp; !cycle[v]) {
-            dpOnTree(v, u);
-            siz[u] += siz[v];
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   整数 / 整数是整除，小数部分丢掉
+static void dpOnTree(int u, int fa) {   // 只在自己的分树里递归
+    siz[u] = 1;  // 把 1 的结果赋给 siz[u]
+    for (int e = head[u]; e &gt; 0; e = nxt[e]) {  // for 循环：e &gt; 0 时执行，每轮 e = nxt[e]
+        int v = to[e];  // 定义 v，初值 = to[e]
+        if (v != fa &amp;&amp; !cycle[v]) {  // 如果 v != fa &amp;&amp; !cycle[v] 成立，进入这个分支
+            dpOnTree(v, u);  // 调用 dpOnTree(v, u)
+            siz[u] += siz[v];  // siz[u] 加上 siz[v]
         }
     }
 }
 // compute 里对每个环点
-dpOnTree(i, 0);
+dpOnTree(i, 0);  // 调用 dpOnTree(i, 0)
+// ans 加上 siz[i] * (siz[i] - 1) / 2 + siz[i] * (n - siz[i])
 ans += siz[i] * (siz[i] - 1) / 2 + siz[i] * (n - siz[i]);</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ul><li>多组数据（t 组）必须清空 <code>head/dfn/cycle/siz</code> 和 <code>cntg/cntd</code>，<code>prepare()</code> 就是干这个的；漏清会让上一组的环标记留在下一组。</li><li>环上相邻的两点属于两棵不同分树，别把它们当同一棵。</li><li><code>siz*(n-siz)</code> 在 n=2e5 时到 2e10，必须 <code>long long</code>，<code>int</code> 直接爆。</li><li><code>dfs(1)</code> 只跑一次就够，本题保证整张图连通（t 组各自连通）。</li></ul>
@@ -103,31 +109,34 @@ ans += siz[i] * (siz[i] - 1) / 2 + siz[i] * (n - siz[i]);</code></pre>
 <ul><li>强制 <code>x</code> 不选：以 <code>x</code> 为根跑 dp，答案是 <code>dp[x][0]</code>。此时 <code>y</code> 选不选由它的子树自己决定，不会和 <code>x</code> 冲突。</li><li>强制 <code>y</code> 不选：以 <code>y</code> 为根跑 dp，答案是 <code>dp[y][0]</code>。</li></ul>
 <p>任何合法方案至少有一个端点不选，所以 <code>max(dp[x][0], dp[y][0])</code> 就是这块的答案。</p>
 <p><strong>关键一步</strong>：无向边是成对存的，编号 <code>(e+1)&gt;&gt;1</code> 才是「第几条边」；<code>skip</code> 存这个编号，dp 时跳过它。</p>
-<pre><code>static void dfs(int u) {                 // 只负责找出一条环边
-    dfn[u] = ++cntd;
-    for (int e = head[u]; e &gt; 0; e = nxt[e]) {
-        int v = to[e];
-        if (dfn[v] == 0) dfs(v);
-        else if (dfn[u] &lt; dfn[v]) { x = u; y = v; skip = (e + 1) &gt;&gt; 1; }
+<pre><code>// 【语法提示】long long 是 64 位整数（约 ±9×10^18），防溢出；for 按「初值；条件；更新」重复执行；
+//   if / else 根据条件走不同分支；++ 加 1，-- 减 1
+static void dfs(int u) {                 // 只负责找出一条环边
+    dfn[u] = ++cntd;  // 把 ++cntd 的结果赋给 dfn[u]
+    for (int e = head[u]; e &gt; 0; e = nxt[e]) {  // for 循环：e &gt; 0 时执行，每轮 e = nxt[e]
+        int v = to[e];  // 定义 v，初值 = to[e]
+        if (dfn[v] == 0) dfs(v);  // 如果 dfn[v] == 0 成立，执行 dfs(v)
+        else if (dfn[u] &lt; dfn[v]) { x = u; y = v; skip = (e + 1) &gt;&gt; 1; }  // 否则走这个分支
     }
 }
-static void dpOnTree(int u, int fa) {
-    dp[u][0] = 0; dp[u][1] = arr[u];
-    for (int e = head[u]; e &gt; 0; e = nxt[e]) {
-        int v = to[e];
+static void dpOnTree(int u, int fa) {  // 定义函数 dpOnTree
+    dp[u][0] = 0; dp[u][1] = arr[u];  // 把 0; dp[u][1] = arr[u] 的结果赋给 dp[u][0]
+    for (int e = head[u]; e &gt; 0; e = nxt[e]) {  // for 循环：e &gt; 0 时执行，每轮 e = nxt[e]
+        int v = to[e];  // 定义 v，初值 = to[e]
+        // 如果 v != fa &amp;&amp; (e + 1) &gt;&gt; 1 != skip 成立，进入这个分支
         if (v != fa &amp;&amp; (e + 1) &gt;&gt; 1 != skip) {
-            dpOnTree(v, u);
-            dp[u][0] += max(dp[v][0], dp[v][1]);
-            dp[u][1] += dp[v][0];
+            dpOnTree(v, u);  // 调用 dpOnTree(v, u)
+            dp[u][0] += max(dp[v][0], dp[v][1]);  // dp[u][0] 加上 max(dp[v][0], dp[v][1])
+            dp[u][1] += dp[v][0];  // dp[u][1] 加上 dp[v][0]
         }
     }
 }
 // compute 里，每块先 x = y = 0，再 dfs(i)
-dpOnTree(x, 0);
-long long cur = dp[x][0];
-dpOnTree(y, 0);
-cur = max(cur, dp[y][0]);
-ans += cur;</code></pre>
+dpOnTree(x, 0);  // 调用 dpOnTree(x, 0)
+long long cur = dp[x][0];  // 定义 cur，初值 = dp[x][0]
+dpOnTree(y, 0);  // 调用 dpOnTree(y, 0)
+cur = max(cur, dp[y][0]);  // 更新 cur：取 cur 和 dp[y][0] 中较大的值
+ans += cur;  // ans 加上 cur</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ul><li><code>skip</code> 用 <code>(e+1)&gt;&gt;1</code>，写成 <code>e/2</code> 会因为边下标从 1 开始而错位，跳过错误的边——这是本题最容易翻车的地方。</li><li>每个连通块进来先 <code>x = y = 0</code>，否则上一块的环边会残留。</li><li>点权 1e6、n 1e6，累加必须 <code>long long</code>（最坏 1e12）。</li><li>n=1e6 的长链：<code>dfs</code> / <code>dpOnTree</code> 递归深度可能是 1e6，Windows 默认 1MB 栈必爆。课程按要求保留递归，本地跑加 <code>-Wl,--stack,268435456</code>；真交到 OJ 得换手写栈（照 <a href="#p5">Code05</a> 的 <code>dfs2</code> 和 <code>dpOnTree</code> 改）。</li><li><code>y</code> 所在的环边在 <code>dpOnTree(y, 0)</code> 里也会被 <code>skip</code> 跳过，所以第二遍不会又走回 <code>x</code>。</li></ul>
 <p><strong>自测</strong>：本次已运行，两份实现一致。</p>
@@ -140,20 +149,22 @@ ans += cur;</code></pre>
 <p><strong>关键观察</strong>：和 Code03 是同一个模型——每个点有权值（住客数），相邻不能同时选，求最大权独立集。区别只有三点：整张图保证是一棵基环树（单组数据、单块）；答案要乘 <code>k</code>（每单位收益 k 元）；输出一位小数。</p>
 <p><code>Code04_RingRoad1.cpp</code> 是原 Java 版移植（里面带手写栈的迭代 dfs），<code>Code04_RingRoad2.cpp</code> 是课程给的 C++ 版（只有递归），两者逻辑一致，做题看第二份就够。</p>
 <p><strong>关键一步</strong>：dp 公式和断边方式与 Code03 一字不差，只是最后 <code>printf(&quot;%.1f\n&quot;, k * ans)</code>；另外本题的边是 <strong>0 基</strong>编号，读入后要 <code>u++; v++;</code> 才能和 1 基的数组对上。</p>
-<pre><code>ll compute() {
-    x = y = 0;
-    dfs(1);
-    dpOnTree(x, 0);
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；% 是取余；++ 加 1，-- 减 1；
+//   return 结束函数并返回结果
+ll compute() {  // 定义函数 compute
+    x = y = 0;  // 把 y = 0 的结果赋给 x
+    dfs(1);  // 调用 dfs(1)
+    dpOnTree(x, 0);  // 调用 dpOnTree(x, 0)
     ll ans = dp[x][0];
-    dpOnTree(y, 0);
-    ans = max(ans, 1LL * dp[y][0]);
-    return ans;
+    dpOnTree(y, 0);  // 调用 dpOnTree(y, 0)
+    ans = max(ans, 1LL * dp[y][0]);  // 更新 ans：取 ans 和 1LL * dp[y][0] 中较大的值
+    return ans;  // 返回 ans
 }
 // main
-for (int i = 1, u, v; i &lt;= n; i++) { scanf(&quot;%d%d&quot;, &amp;u, &amp;v); u++; v++; addEdge(u, v); addEdge(v, u); }
-scanf(&quot;%lf&quot;, &amp;k);
+for (int i = 1, u, v; i &lt;= n; i++) { scanf("%d%d", &amp;u, &amp;v); u++; v++; addEdge(u, v); addEdge(v, u); }
+scanf("%lf", &amp;k);  // 调用 scanf("%lf", &amp;k)
 ll ans = compute();
-printf(&quot;%.1f\n&quot;, k * ans);</code></pre>
+printf("%.1f\n", k * ans);  // 调用 printf("%.1f\n", k * ans)</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ul><li>边是 0 基，必须 <code>u++/v++</code>；漏了会从 0 号点开始跑，<code>head[0]</code> 里全是垃圾。</li><li><code>k</code> 是 <code>double</code>，<code>k * ans</code> 会先转 double，别写成 <code>(ll)(k*ans)</code> 再输出，小数位会丢。</li><li><code>dp</code> 数组在这份实现里是 <code>int</code>，<code>1LL * dp[y][0]</code> 才转成 long long。P1453 的数据规模下没出问题，但如果点权上限很大、n 也很大，<code>dp</code> 里累加会溢出——<strong>待核实</strong>：点权上限按原题面以 1e6 级别估算时，理论上要换成 <code>long long</code>，课程原实现没改。</li><li>输入量大，用 <code>scanf</code>。</li><li>单组数据，<code>x = y = 0</code> 仍要在 <code>dfs</code> 前设一次。</li></ul>
 <p><strong>自测</strong>：本次已运行（两份实现一致）。</p>
@@ -168,25 +179,31 @@ printf(&quot;%.1f\n&quot;, k * ans);</code></pre>
 <ul><li><code>preMax[i]</code> = 从 <code>arr[1]</code> 顺时针走到 ≤ i 的某个点、再接一段往下伸的分树链，最大长度；</li><li><code>preDiameter[i]</code> = 两端都在 ≤ i 范围内的跨环最长路；</li><li><code>sufMax[i]</code> / <code>sufDiameter[i]</code> 是镜像，距离从 <code>arr[cnta]</code> 经 <code>val[cnta]</code> 那条边往回量。</li></ul>
 <p>断第 i 条边时，跨环最长路 = <code>max(preMax[i] + sufMax[i+1], preDiameter[i], sufDiameter[i+1])</code>，对所有 i 取最小。</p>
 <p><strong>关键一步</strong>：注意环上 <code>cnta</code> 个点有 <code>cnta</code> 条边（<code>val[i]</code> 是 <code>arr[i] → arr[i+1]</code>，<code>val[cnta]</code> 是 <code>arr[cnta] → arr[1]</code>），所以枚举切点是 <code>1..cnta-1</code>，最后再补一刀 <code>preDiameter[cnta]</code>（不跨环的情形）。</p>
-<pre><code>for (int i = 1; i &lt;= cnta; i++) {
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；++ 加 1，-- 减 1；min / max 取较小 / 较大的值
+for (int i = 1; i &lt;= cnta; i++) {  // for 循环：i &lt;= cnta 时执行，每轮 i++
+    // 把 max(preMax[i - 1], height[i] + sum) 的结果赋给 preMax[i]
     preMax[i] = max(preMax[i - 1], height[i] + sum);
+    // 计算右边表达式的结果，赋给 preDiameter[i]
     preDiameter[i] = max(preDiameter[i - 1], sum + height[i] + best);
-    best = max(best, height[i] - sum);
-    sum += val[i];
+    best = max(best, height[i] - sum);  // 更新 best：取 best 和 height[i] - sum 中较大的值
+    sum += val[i];  // sum 加上 val[i]
 }
-sufMax[cnta] = height[cnta] + val[cnta];
-sufDiameter[cnta] = height[cnta];
-best = height[cnta] - val[cnta];
-sum = val[cnta] + val[cnta - 1];
-for (int i = cnta - 1; i &gt;= 1; i--) {
+sufMax[cnta] = height[cnta] + val[cnta];  // 把 height[cnta] + val[cnta] 的结果赋给 sufMax[cnta]
+sufDiameter[cnta] = height[cnta];  // 把 height[cnta] 的结果赋给 sufDiameter[cnta]
+best = height[cnta] - val[cnta];  // 把 height[cnta] - val[cnta] 的结果赋给 best
+sum = val[cnta] + val[cnta - 1];  // 把 val[cnta] + val[cnta - 1] 的结果赋给 sum
+for (int i = cnta - 1; i &gt;= 1; i--) {  // for 循环：i &gt;= 1 时执行，每轮 i--
+    // 把 max(sufMax[i + 1], height[i] + sum) 的结果赋给 sufMax[i]
     sufMax[i] = max(sufMax[i + 1], height[i] + sum);
+    // 计算右边表达式的结果，赋给 sufDiameter[i]
     sufDiameter[i] = max(sufDiameter[i + 1], sum + height[i] + best);
-    best = max(best, height[i] - sum);
-    sum += val[i - 1];
+    best = max(best, height[i] - sum);  // 更新 best：取 best 和 height[i] - sum 中较大的值
+    sum += val[i - 1];  // sum 加上 val[i - 1]
 }
-for (int i = 1; i &lt; cnta; i++)
+for (int i = 1; i &lt; cnta; i++)  // for 循环：i &lt; cnta 时执行，每轮 i++
+    // 更新 ans：取 ans 和右边式子中较小的值
     ans = min(ans, max(preMax[i] + sufMax[i + 1], max(preDiameter[i], sufDiameter[i + 1])));
-ans = min(ans, preDiameter[cnta]);</code></pre>
+ans = min(ans, preDiameter[cnta]);  // 更新 ans：取 ans 和 preDiameter[cnta] 中较小的值</code></pre>
 <p><strong>状态与不变量</strong>：</p>
 <ul><li><code>sum</code> 在前缀循环里始终是「<code>arr[1]</code> 到 <code>arr[i]</code> 的距离」；<code>best</code> 是 <code>max(height[j] - sum_j)</code>（j < i），所以 <code>sum + height[i] + best</code> 正好是「j 和 i 两端都在左段的跨环最长路」。</li><li>后缀循环里 <code>sum</code> 是「<code>arr[i]</code> 经 <code>arr[cnta]</code> 绕到 <code>arr[1]</code> 的距离」，<code>best</code> 同构地维护 <code>height[j] - 距离_j</code>。<code>sufMax[cnta] = height[cnta] + val[cnta]</code> 里的 <code>val[cnta]</code> 就是 <code>arr[cnta] → arr[1]</code> 那一段，别漏。</li><li><code>dpOnTree</code> 里 <code>dist[u]</code> 是 u 往下伸的最长距离，<code>diameter</code> 是分树内直径；每个环点算完后 <code>height[i] = dist[arr[i]]</code>。</li></ul>
 <p><strong>边界与易错</strong>：</p>
@@ -203,13 +220,16 @@ ans = min(ans, preDiameter[cnta]);</code></pre>
 <pre><code>max over i, j (j 在 i 之前一圈内) of  height[i] + height[j] + sum[i] - sum[j]</code></pre>
 <p>固定 i 时，<code>sum[i] + height[i]</code> 是常数，只要在窗口 <code>[i-cnta+1, i-1]</code> 里维护 <code>height[j] - sum[j]</code> 的最大值——单调队列。</p>
 <p><strong>关键一步</strong>：<code>sum</code> 的复制方式有点绕：<code>val[1..cnta]</code> 先放到 <code>sum[2..cnta+1]</code>，<code>sum[1] = 0</code>；再把 <code>sum[cnta+2..2*cnta]</code> 从 <code>sum[2..cnta]</code> 抄一遍，最后统一做前缀和。这样 <code>sum[i]</code> 就是「从 <code>arr[1]</code> 沿环正着走到第 i 个（可能已经绕了一圈）的距离」。</p>
-<pre><code>sum[1] = 0;
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   ++ 加 1，-- 减 1；min / max 取较小 / 较大的值
+sum[1] = 0;  // 把 0 的结果赋给 sum[1]
 for (int i = 2, j = 1; j &lt;= cnta; i++, j++) sum[i] = val[j];
 for (int i = cnta + 2; i &lt;= cnta * 2; i++) sum[i] = sum[i - cnta];
 for (int i = 1; i &lt;= cnta * 2; i++) sum[i] += sum[i - 1];
 
-for (int i = 1; i &lt;= cnta * 2; i++) {
+for (int i = 1; i &lt;= cnta * 2; i++) {  // for 循环：i &lt;= cnta * 2 时执行，每轮 i++
     while (ql &lt;= qr &amp;&amp; que[ql] &lt;= i - cnta) ql++;          // 窗口是一个整环
+    // 如果 ql &lt;= qr 成立，执行 ans2 = max(ans2, height[i] + height[que[ql]] + sum[i] - sum[que[ql]])
     if (ql &lt;= qr) ans2 = max(ans2, height[i] + height[que[ql]] + sum[i] - sum[que[ql]]);
     while (ql &lt;= qr &amp;&amp; height[que[qr]] - sum[que[qr]] &lt;= height[i] - sum[i]) qr--;
     que[++qr] = i;
@@ -227,21 +247,27 @@ for (int i = 1; i &lt;= cnta * 2; i++) {
 <ol><li>先找环，得到环上点 <code>arr[1..cnta]</code>；</li><li>以每个环点为根，把它的分树剖成重链，dfn 排在 <code>1..n</code>；</li><li>环上的点再按环序依次给 dfn <code>n+1, n+2, …</code>（<code>cycleId[]</code> 存这个位置）；</li><li>每条边的权值挂到一个「代表点」上：非环边挂 dfn 较大的那个端点；环边挂它指向的那个环点位置。这样「点权」= 挂在这个点上的边权和，路径和 = 一段 dfn 区间和，树状数组维护即可。</li></ol>
 <p>查询分两种：同属一棵分树（<code>belong[x] == belong[y]</code>）→ 树剖 <code>jump</code>；不同分树 → 各自 <code>jump</code> 到自己的环根，再加上环上两段里较短的一段（<code>min(一段, 总长 - 一段)</code>）。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>static int edgeToNode(int i) {          // 边 i 的权值挂到哪个点
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；return 结束函数并返回结果；
+//   min / max 取较小 / 较大的值
+static int edgeToNode(int i) {          // 边 i 的权值挂到哪个点
+    // 如果 cycle[u[i]] &amp;&amp; cycle[v[i]] 成立，返回 cycleId[cycleEdgeTo[i]]
     if (cycle[u[i]] &amp;&amp; cycle[v[i]]) return cycleId[cycleEdgeTo[i]];
-    else return max(dfn[u[i]], dfn[v[i]]);
+    else return max(dfn[u[i]], dfn[v[i]]);  // 否则走这个分支
 }
-static int getDistance(int x, int y) {
+static int getDistance(int x, int y) {  // 定义函数 getDistance
+    // 如果 belong[x] == belong[y] 成立，返回 jump(x, y)
     if (belong[x] == belong[y]) return jump(x, y);
+    // 定义 a，初值 = min(cycleId[belong[x]], cycleId[belong[y]])
     int a = min(cycleId[belong[x]], cycleId[belong[y]]);
+    // 定义 b，初值 = max(cycleId[belong[x]], cycleId[belong[y]])
     int b = max(cycleId[belong[x]], cycleId[belong[y]]);
     int p1 = sum(a, b - 1);                       // 环上一段
     int p2 = sum(n + 1, cntd) - p1;               // 环总长 - 这一段
-    return jump(x, belong[x]) + jump(y, belong[y]) + min(p1, p2);
+    return jump(x, belong[x]) + jump(y, belong[y]) + min(p1, p2);  // 返回这一行表达式的计算结果
 }
 static void setEdge(int edge, int val) {          // 改边权 = 在代表点上加增量
-    add(edgeToNode(edge), val - w[edge]);
-    w[edge] = val;
+    add(edgeToNode(edge), val - w[edge]);  // 调用 add(edgeToNode(edge), val - w[edge])
+    w[edge] = val;  // 把 val 的结果赋给 w[edge]
 }</code></pre>
 <p><code>jump</code> 是标准树剖：不在同一条重链上就跳链头，最后一段是 <code>sum(dfn[浅]+1, dfn[深])</code>——注意要 <code>+1</code>，因为点权存的是「父边」，LCA 自己的那条边不在路径上。</p>
 <p><strong>边界与易错</strong>：</p>
@@ -261,22 +287,24 @@ static void setEdge(int edge, int val) {          // 改边权 = 在代表点上
 <ul><li>树（m = n-1）：只有一个走法约束——每到一个点，按邻居编号从小到大走就是字典序最小。没有回头的余地。</li><li>基环树（m = n）：唯一的自由在环上。走到环上某点 u 时，如果它还有两个没访问的环上儿子 a < b，可以选择先走 b，把 a 留给「以后从环的另一侧绕回来再访问」——这一步能显著改善字典序。是否值得回头，看「对面接下来会访问到的点」和当前最大儿子的编号比大小。</li></ul>
 <p>代码用一个 <code>turn</code> 标记「已经回头过了」：回头之后环就断了，剩下的部分按树处理。</p>
 <p><strong>关键一步</strong>：<code>path(u, back)</code> 里，<code>back</code> 是「如果继续往下走，对面那一侧期望先到的点」。在环上、还没回头时，取最后一个未访问儿子 <code>end</code>（邻接表按升序访问，最后一个是最大的），若 <code>end</code> 是环上点且 <code>end &gt; back</code>，说明「现在回头去对面」能换来更小的下一个点，就跳过 <code>end</code>（以后从另一侧到达）。</p>
-<pre><code>static void path(int u, int back) {
-    vis[u] = true;
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   整数 / 整数是整除，小数部分丢掉；++ 加 1，-- 减 1
+static void path(int u, int back) {  // 定义函数 path
+    vis[u] = true;  // 把 true 的结果赋给 vis[u]
     ans[++cnta] = u;
     if (!cycle[u] || turn) {                      // 不在环上，或已经回头：当树遍历
-        for (int e = head[u]; e &gt; 0; e = nxt[e]) {
-            int v = to[e];
-            if (!vis[v]) path(v, n + 1);
+        for (int e = head[u]; e &gt; 0; e = nxt[e]) {  // for 循环：e &gt; 0 时执行，每轮 e = nxt[e]
+            int v = to[e];  // 定义 v，初值 = to[e]
+            if (!vis[v]) path(v, n + 1);  // 如果 !vis[v] 成立，执行 path(v, n + 1)
         }
-        return;
+        return;  // 结束函数，直接返回
     }
-    int end = 0;
+    int end = 0;  // 定义 end，初值 = 0
     for (int e = head[u]; e &gt; 0; e = nxt[e]) { int v = to[e]; if (!vis[v]) end = v; }
     turn = cycle[end] &amp;&amp; end &gt; back;              // 回头是否更优
-    if (turn) {
+    if (turn) {  // 如果 turn 成立，进入这个分支
         for (int e = head[u]; e &gt; 0; e = nxt[e]) { int v = to[e]; if (!vis[v] &amp;&amp; v != end) path(v, n + 1); }
-        return;
+        return;  // 结束函数，直接返回
     }
     for (int e = head[u]; e &gt; 0; e = nxt[e]) { /* …遇到环上儿子时设置下一个 back… */ }
 }</code></pre>
@@ -295,23 +323,25 @@ static void setEdge(int edge, int val) {          // 改边权 = 在代表点上
 <ul><li><code>state = 0</code>：没访问过；</li><li><code>state = 1</code>：在<strong>当前递归路径</strong>上（还没回溯完）；</li><li><code>state = 2</code>：子树已经处理完。</li></ul>
 <p>dfs 时遇到 <code>state[v] == 1</code> 的边 <code>u → v</code>，说明 v 是 u 的祖先，<code>v … u → v</code> 就是一个环；顺着 <code>from[]</code> 从 u 回溯到 v 就是环上所有点。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>static bool dfs(int u) {
-    state[u] = 1;
-    bool find = false;
-    for (int e = head[u]; e &gt; 0; e = nxt[e]) {
-        int v = to[e];
-        if (state[v] == 0) {
-            from[v] = u;
-            if (dfs(v)) find = true;
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   return 结束函数并返回结果
+static bool dfs(int u) {  // 定义函数 dfs
+    state[u] = 1;  // 把 1 的结果赋给 state[u]
+    bool find = false;  // 定义 find，初值 = false
+    for (int e = head[u]; e &gt; 0; e = nxt[e]) {  // for 循环：e &gt; 0 时执行，每轮 e = nxt[e]
+        int v = to[e];  // 定义 v，初值 = to[e]
+        if (state[v] == 0) {  // 如果 state[v] == 0 成立，进入这个分支
+            from[v] = u;  // 把 u 的结果赋给 from[v]
+            if (dfs(v)) find = true;  // 如果 dfs(v 成立，执行 ) find = true
         } else if (state[v] == 1) {          // v 在当前路径上 → 找到环
-            cycle[v] = true;
+            cycle[v] = true;  // 把 true 的结果赋给 cycle[v]
             for (int i = u; i != v; i = from[i]) cycle[i] = true;
-            find = true;
+            find = true;  // 把 true 的结果赋给 find
         }
         if (find) break;                     // 找到一个环就够
     }
-    state[u] = 2;
-    return find;
+    state[u] = 2;  // 把 2 的结果赋给 state[u]
+    return find;  // 返回 find
 }</code></pre>
 <p>外层对每个 <code>state == 0</code> 的点都调一次 <code>dfs</code>，因为图可能不连通。</p>
 <p><strong>边界与易错</strong>：</p>

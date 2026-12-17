@@ -42,13 +42,15 @@ a{color:var(--acc)}
 <p><strong>为什么先收集答案、再弹 <code>l</code></strong>：当前窗口是 <code>[l, r]</code>，第 <code>l</code> 个还在窗口内。先 <code>ans[l] = arr[deque[h]]</code>，再把 <code>l</code> 位置吐出去，这样下一次循环的窗口就是 <code>[l+1, r+1]</code>，正好。</p>
 <p><strong>为什么出队只看队头</strong>：队列里的下标是递增的，<code>l</code> 每次只增 1，所以只要判 <code>deque[h] == l</code> 就够——所有 <code>&lt; l</code> 的下标在更早的轮次里就已经被移除了，不会攒着。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>// 先形成长度为 k-1 的窗口
-for (int i = 0; i &lt; k - 1; i++) {
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   ++ 加 1，-- 减 1
+// 先形成长度为 k-1 的窗口
+for (int i = 0; i &lt; k - 1; i++) {  // for 循环：i &lt; k - 1 时执行，每轮 i++
     while (h &lt; t &amp;&amp; arr[deque[t - 1]] &lt;= arr[i]) t--;
     deque[t++] = i;
 }
-int m = n - k + 1;
-for (int l = 0, r = k - 1; l &lt; m; l++, r++) {
+int m = n - k + 1;  // 定义 m，初值 = n - k + 1
+for (int l = 0, r = k - 1; l &lt; m; l++, r++) {  // for 循环：l &lt; m 时执行，每轮 l++, r++
     while (h &lt; t &amp;&amp; arr[deque[t - 1]] &lt;= arr[r]) t--;   // 少一个，要让 r 进来
     deque[t++] = r;
     ans[l] = arr[deque[h]];                            // 收集答案
@@ -74,10 +76,11 @@ public static int[] minDeque</code></pre>
 <p><strong>为什么用 <code>ok()</code> 预判而不是「先加再回滚」</strong>：<code>ok(limit, nums[r])</code> 先算「假如 <code>r</code> 进来，新的 max/min 是多少」，满足才真 <code>push</code>。这样队列只增不撤，代码短且不会写错。原注释把这个语义写得很清楚：</p>
 <blockquote><p>判断如果加入数字number，窗口最大值 - 窗口最小值是否依然 <= limit</p></blockquote>
 <p><strong>关键一步</strong>：</p>
-<pre><code>for (int l = 0, r = 0; l &lt; n; l++) {
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；++ 加 1，-- 减 1；min / max 取较小 / 较大的值
+for (int l = 0, r = 0; l &lt; n; l++) {  // for 循环：l &lt; n 时执行，每轮 l++
     while (r &lt; n &amp;&amp; ok(limit, nums[r])) push(r++);
     ans = max(ans, r - l);      // [l,r) 是 l 开头能延伸的最大范围
-    pop(l);
+    pop(l);  // 调用 pop(l)
 }</code></pre>
 <p><code>push</code> 里两个队列各弹一次队尾（max 弹 <code>&lt;=</code>，min 弹 <code>&gt;=</code>）；<code>pop(l)</code> 里两个队列各看一眼队头是不是 <code>l</code>，是就 <code>h++</code>。</p>
 <p><strong>边界与易错</strong>：</p>
@@ -91,19 +94,23 @@ public static int[] minDeque</code></pre>
 <p><strong>关键观察</strong>：下落速度是 1，所以落到 x 轴用时就是 <code>y</code>，时间差就是被接住水滴的 <strong><code>max y − min y</code></strong>。花盆 <code>[pos, pos+W]</code> 接住的是 x 落在区间内的所有水滴，于是问题变成：</p>
 <blockquote><p>按 <code>x</code> 排序后，找一个<strong>最短的子数组</strong> <code>[l..r]</code>，使其中 <code>y</code> 的极差 <code>&gt;= D</code>，答案取 <code>min(x[r] - x[l])</code>。</p></blockquote>
 <p>这就是把 Code02 的 <code>ok</code> 条件反过来（<code>&gt;= D</code> 而不是 <code>&lt;= limit</code>），再改成求最短而不是最长。原注释：</p>
-<pre><code>// [l,r) : 水滴的编号
+<pre><code>// 【语法提示】while 在条件成立时反复执行；if / else 根据条件走不同分支；++ 加 1，-- 减 1；
+//   min / max 取较小 / 较大的值
+// [l,r) : 水滴的编号
 // l : 当前花盘的左边界，arr[l][0]
 while (!ok() &amp;&amp; r &lt; n) push(r++);
+// 如果 ok( 成立，执行 ) ans = min(ans, arr[r - 1][0] - arr[l][0])
 if (ok()) ans = min(ans, arr[r - 1][0] - arr[l][0]);
-pop(l);</code></pre>
+pop(l);  // 调用 pop(l)</code></pre>
 <p><strong>为什么右端点是 <code>r - 1</code></strong>：循环退出时 <code>r</code> 是「第一个没进窗口的位置」，窗口是 <code>[l, r)</code>，真实右端点就是 <code>r - 1</code>。写成 <code>arr[r][0]</code> 是本题最常见的错。</p>
 <p><strong>为什么排序只需按 x</strong>：花盆是一段连续区间，接住的水滴就是排序后 x 连续的一段；同 x 的多滴水滴落在同一位置，盆宽 0 也接得住，不影响结论。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>static bool ok() {
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；return 结束函数并返回结果
+static bool ok() {  // 定义函数 ok
     if (maxh == maxt || minh == mint) return false;   // 空窗口没有时间差
-    int max = arr[maxDeque[maxh]][1];
-    int min = arr[minDeque[minh]][1];
-    return max - min &gt;= d;
+    int max = arr[maxDeque[maxh]][1];  // 定义 max，初值 = arr[maxDeque[maxh]][1]
+    int min = arr[minDeque[minh]][1];  // 定义 min，初值 = arr[minDeque[minh]][1]
+    return max - min &gt;= d;  // 返回 max - min &gt;= d
 }</code></pre>
 <p><strong>原 Java 的一个边界问题（C++ 版已修）</strong>：原 <code>ok()</code> 在窗口为空时取到的 <code>max</code>、<code>min</code> 都是 0，于是 <code>0 - 0 &gt;= d</code> 在 <code>d == 0</code> 时成立，<code>while</code> 一步都不走、<code>r</code> 还是 0，接着 <code>arr[r - 1][0]</code> 就越界了。C++ 版在 <code>ok()</code> 开头加了空窗口返回 <code>false</code>：<code>d &gt;= 1</code> 时行为与原版完全一致，<code>d == 0</code> 时正确得到 0（单滴水滴时间差就是 0）。tests 里专门放了 <code>d = 0</code> 的用例。<strong>待核实</strong>：原题数据范围给了 <code>1 &lt;= D</code>，这个分支在正式数据上走不到。</p>
 <p><strong>边界与易错</strong>：</p>

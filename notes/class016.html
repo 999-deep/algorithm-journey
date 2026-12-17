@@ -44,17 +44,20 @@ a{color:var(--acc)}
 <p><strong>关键观察</strong>：数组长度就是容量 <code>k</code>，<strong>一个格子都不多开</strong>；<code>l</code> 指队头位置、<code>r</code> 指队尾位置、<code>size</code> 计数。下标走到头就绕回 0。原作者不写 <code>%</code>，改写 <code>r == limit - 1 ? 0 : (r + 1)</code>——一次比较换一次取模。</p>
 <p><strong>为什么必须用 <code>size</code>，不能拿 <code>l == r</code> 判空满</strong>：环上 <code>l == r</code> 既可能是空（刚删完）也可能是满（转了一整圈），从下标本身分不出来。要么多一个计数器，要么故意空一格。计数器代价最小，也顺手让 <code>isEmpty</code> / <code>isFull</code> 变成两次比较。</p>
 <p><strong>关键一步</strong>（四个方向的下标平移 + 空插入归位）：</p>
-<pre><code>// insertLast
-if (isEmpty()) { l = r = 0; deque[0] = value; }
-else { r = r == limit - 1 ? 0 : (r + 1); deque[r] = value; }
-size++;
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；a ? b : c：条件真取 b，假取 c；++ 加 1，-- 减 1
+// insertLast
+if (isEmpty()) { l = r = 0; deque[0] = value; }  // 如果 isEmpty() 成立，执行大括号里的语句
+else { r = r == limit - 1 ? 0 : (r + 1); deque[r] = value; }  // 否则（上面条件不成立时）
+size++;  // size 加 1
 // insertFront
-if (isEmpty()) { l = r = 0; deque[0] = value; }
-else { l = l == 0 ? (limit - 1) : (l - 1); deque[l] = value; }
-size++;
+if (isEmpty()) { l = r = 0; deque[0] = value; }  // 如果 isEmpty() 成立，执行大括号里的语句
+else { l = l == 0 ? (limit - 1) : (l - 1); deque[l] = value; }  // 否则（上面条件不成立时）
+size++;  // size 加 1
 // deleteFront
+// 把 (l == limit - 1) ? 0 : (l + 1); size-- 的结果赋给 l
 l = (l == limit - 1) ? 0 : (l + 1); size--;
 // deleteLast
+// 把 r == 0 ? (limit - 1) : (r - 1); size-- 的结果赋给 r
 r = r == 0 ? (limit - 1) : (r - 1); size--;</code></pre>
 <p><strong>两个方向不对称</strong>：<code>l</code> 增是 <code>l+1</code>、<code>r</code> 减是 <code>r-1</code>，一处抄反整个结构就废，抄的时候别凭手感。</p>
 <p><strong>空插入为什么必须先 <code>l = r = 0</code></strong>：删除只移指针、不清元素，<code>l</code> 和 <code>r</code> 停在哪里全是插入删除的历史；这时若直接 <code>r+1</code> 写进去，<code>l</code> 可能还留在别处，<code>getFront()</code> 就会去读一个从没写过的格子。本次用 tmpdir 对照程序把重置分支去掉实测（构造后直接插入）：</p>

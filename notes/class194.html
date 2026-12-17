@@ -38,32 +38,37 @@ a{color:var(--acc)}
 <span id="problem-code01_roadsmeet1" aria-hidden="true"></span><h3 id="p1">一、Code01：道路相遇（圆方树的建法与必经点）</h3>
 <p><strong>关键观察</strong>：把点双缩成方点之后，<code>x</code> 到 <code>y</code> 的「所有简单路径的并」恰好就是圆方树上 <code>x-y</code> 的那条树链。链上每个<strong>圆点</strong>都是必经点（它是割点或端点，绕不开）；每个<strong>方点</strong>只是把「这一个点双里的点可以互相绕」这件事打包，踩到方点不代表必须经过某个具体点。圆点、方点在链上严格交替，所以链长 <code>L</code> 时圆点数就是 <code>L/2+1</code>。</p>
 <p><strong>建树（本集十道题共用这一段）</strong>：tarjan 求点双，<code>low[v] &gt;= dfn[u]</code> 时弹边栈，弹出的边就是这个点双，给它开一个新编号 <code>++cntn</code>（方点，从 <code>n+1</code> 开始），点双里的每个点连一条边到方点：</p>
-<pre><code>static void tarjan(int u, int fa) {
-    dfn[u] = low[u] = ++cntd;
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   ++ 加 1，-- 减 1；min / max 取较小 / 较大的值
+static void tarjan(int u, int fa) {  // 定义函数 tarjan
+    dfn[u] = low[u] = ++cntd;  // 把 low[u] = ++cntd 的结果赋给 dfn[u]
     sta[++top] = u;
+    // for 循环：ei &gt; 0 时执行，每轮 ei = next1[ei]
     for (int ei = head1[u]; ei &gt; 0; ei = next1[ei]) {
-        int v = to1[ei];
-        if (v == fa) continue;
-        if (dfn[v] == 0) {
-            tarjan(v, u);
-            low[u] = min(low[u], low[v]);
+        int v = to1[ei];  // 定义 v，初值 = to1[ei]
+        if (v == fa) continue;  // 如果 v == fa 成立，跳过本轮
+        if (dfn[v] == 0) {  // 如果 dfn[v] == 0 成立，进入这个分支
+            tarjan(v, u);  // 调用 tarjan(v, u)
+            low[u] = min(low[u], low[v]);  // 更新 low[u]：取 low[u] 和 low[v] 中较小的值
             if (low[v] &gt;= dfn[u]) {          // 等号：u 自己也在块里
-                int x = ++cntn;
+                int x = ++cntn;  // 定义 x，初值 = ++cntn
+                // 先执行一轮，再在 x != v 成立时继续循环
                 do { x = sta[top--]; addEdge2(x, cntn), addEdge2(cntn, x); } while (x != v);
-                addEdge2(u, cntn), addEdge2(cntn, u);
+                addEdge2(u, cntn), addEdge2(cntn, u);  // 调用 addEdge2(u, cntn), addEdge2(cntn, u)
             }
-        } else {
-            low[u] = min(low[u], dfn[v]);
+        } else {  // 否则（上面条件不成立时）
+            low[u] = min(low[u], dfn[v]);  // 更新 low[u]：取 low[u] 和 dfn[v] 中较小的值
         }
     }
 }</code></pre>
 <p><strong><code>&gt;=</code> 与 <code>&gt;</code> 的分工</strong>：<code>low[v] &gt; dfn[u]</code> 是<strong>割边（桥）</strong>的判据，<code>low[v] &gt;= dfn[u]</code> 才是<strong>割点/点双</strong>的判据。差的这个等号就是「<code>u</code> 本人也属于这个块」，写成 <code>&gt;</code> 会把每个割点从他自己的块里踢出去，方点权和后面所有公式全歪。</p>
 <p><strong>关键一步</strong>：树链边数 <code>L</code>，答案 <code>L/2+1</code>：</p>
-<pre><code>static int getDist(int x, int y) {          // 圆方树上的边数
-    return dep[x] + dep[y] - 2 * dep[getLca(x, y)];
+<pre><code>// 【语法提示】整数 / 整数是整除，小数部分丢掉；return 结束函数并返回结果；cin 读入，cout 输出
+static int getDist(int x, int y) {          // 圆方树上的边数
+    return dep[x] + dep[y] - 2 * dep[getLca(x, y)];  // 返回 dep[x] + dep[y] - 2 * dep[getLca(x, y)]
 }
 // main
-cout &lt;&lt; (C::getDist(x, y) / 2 + 1) &lt;&lt; '\n';</code></pre>
+cout &lt;&lt; (C::getDist(x, y) / 2 + 1) &lt;&lt; '\n';  // 输出 (C::getDist(x, y) / 2 + 1) &lt;&lt; '\n'</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ol><li>圆方树点数最多 <code>2n-1</code>，<code>head2/dep/stjump/stack</code> 要按 <code>MAXN&lt;&lt;1</code> 开；<code>n = 5e5</code> 时是 1e6，<code>MAXP</code> 至少 20。</li><li>递归 tarjan 在链上深度高达 1e6，默认栈必爆——原 java 的 <code>main</code> 就是把 <code>tarjan1/dfs1</code> 注释掉、改调 <code>tarjan2/dfs2</code> 迭代版，C++ 照抄。迭代套路见讲解 118：<code>stack[][4]</code> 存「点、状态、父亲、当前边」。</li><li><code>L/2+1</code> 是<strong>整除</strong>，别写 <code>/ 2.0</code>。</li><li>原图保证连通，从 1 开始跑一次 tarjan 就够。</li></ol>
 <p><strong>自测</strong>：三角 <code>1-2-3</code> 再挂 <code>3-4</code>，问 <code>(1,2) (1,4) (2,4) (1,3)</code>，答案 <code>2 3 3 2</code>（本次已运行）。链 <code>1..1e5</code> 问 <code>(1,100000)</code> 输出 <code>100000</code>、<code>n = 5e5</code> 输出 <code>500000</code>（本次已运行）。这几个样例能抓到「<code>L/2</code> 忘了 +1」（会整体少 1）和「方点也算成必经点」（会偏大）。</p>
@@ -72,11 +77,13 @@ cout &lt;&lt; (C::getDist(x, y) / 2 + 1) &lt;&lt; '\n';</code></pre>
 <span id="problem-code02_networkdamage1" aria-hidden="true"></span><h3 id="p2">二、Code02：通讯网破坏（删一个点断不断）</h3>
 <p><strong>关键观察</strong>：删掉 <code>z</code> 之后 <code>x</code>、<code>y</code> 断连，当且仅当 <code>z</code> 落在 <code>x-y</code> 的圆方树链上。<code>z</code> 是原图点，所以它在树上是圆点，一定「可删」；树链唯一，于是「点在路径上」可以只用距离判：<code>dist(x,z) + dist(z,y) == dist(x,y)</code>。</p>
 <p><strong>关键一步</strong>：一行判据，不用倍增跳链：</p>
-<pre><code>cin &gt;&gt; x &gt;&gt; y &gt;&gt; z;
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；cin 读入，cout 输出
+cin &gt;&gt; x &gt;&gt; y &gt;&gt; z;  // 读入 x &gt;&gt; y &gt;&gt; z
+// 如果 C::getDist(x, y) == C::getDist(x, z) + C::getDist(y, z) 成立，进入这个分支
 if (C::getDist(x, y) == C::getDist(x, z) + C::getDist(y, z)) {
-    cout &lt;&lt; &quot;yes\n&quot;;
-} else {
-    cout &lt;&lt; &quot;no\n&quot;;
+    cout &lt;&lt; "yes\n";  // 输出 "yes\n"
+} else {  // 否则（上面条件不成立时）
+    cout &lt;&lt; "no\n";  // 输出 "no\n"
 }</code></pre>
 <p><strong>状态与不变量</strong>：<code>getDist</code> 是圆方树上的边数。等式的正确性来自「树上三点共线 ⟺ 中间那个点到两端距离之和等于两端距离」，唯一路径保证不会有第二条。</p>
 <p><strong>边界与易错</strong>：</p>
@@ -87,20 +94,22 @@ if (C::getDist(x, y) == C::getDist(x, z) + C::getDist(y, z)) {
 <span id="problem-code03_pathproblem1" aria-hidden="true"></span><h3 id="p3">三、Code03：路径问题（b 能不能插进 a→c）</h3>
 <p><strong>关键观察</strong>：存在 <code>a → b → c</code> 且不重复点的路径 ⟺ <code>b</code> 能挂在 <code>a-c</code> 链上，也就是 <strong><code>b</code> 的圆方树邻居里至少有一个在 <code>a-c</code> 链上</strong>。为什么看邻居而不是 <code>b</code> 自己：<code>b</code> 如果就在链上，那它必然有一个邻居也在链上（端点是 <code>a</code>、<code>c</code> 时另一侧的邻居在链上）；<code>b</code> 若在链外，它想接到链上只能走它的某条树边。所以「标记 <code>b</code> 的全部邻居 → <code>a</code>、<code>c</code> 一起往上爬 → 踩到标记就成功」是充要的。</p>
 <p><strong>关键一步</strong>：单次查询 <code>O(n)</code>，直接沿父指针爬到 LCA：</p>
-<pre><code>static bool check() {
-    for (int e = head2[b]; e &gt; 0; e = next2[e]) {
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   return 结束函数并返回结果；swap 交换两个值
+static bool check() {  // 定义函数 check
+    for (int e = head2[b]; e &gt; 0; e = next2[e]) {  // for 循环：e &gt; 0 时执行，每轮 e = next2[e]
         flag[to2[e]] = true;                        // 标记 b 的所有树邻居
     }
-    while (a != c) {
-        if (dep[a] &lt; dep[c]) {
+    while (a != c) {  // 当 a != c 成立时循环
+        if (dep[a] &lt; dep[c]) {  // 如果 dep[a] &lt; dep[c] 成立，进入这个分支
             swap(a, c);                             // 谁深谁往上爬
         }
-        a = fa[a];
-        if (flag[a]) {
-            return true;
+        a = fa[a];  // 把 fa[a] 的结果赋给 a
+        if (flag[a]) {  // 如果 flag[a] 成立，进入这个分支
+            return true;  // 返回 true
         }
     }
-    return false;
+    return false;  // 返回 false
 }</code></pre>
 <p><strong>状态与不变量</strong>：<code>flag[]</code> 只标记 <code>b</code> 的邻居，不标 <code>b</code> 本身（否则 <code>b</code> 落在链外但恰好在链旁时会误判成功——反过来说，标 <code>b</code> 自己才是错的）；<code>a</code>、<code>c</code> 是全局变量，爬的过程会被改，所以只查一次。</p>
 <p><strong>边界与易错</strong>：</p>
@@ -113,19 +122,24 @@ if (C::getDist(x, y) == C::getDist(x, z) + C::getDist(y, z)) {
 <p><strong>三部分贡献</strong>（<code>siz[u]</code> 只数圆点，方点进 <code>siz</code> 不加 1）：</p>
 <ul><li>子树 <code>v</code> 与其它所有点：<code>siz[v] * (n - siz[v] - 1)</code>（<code>-1</code> 是扣掉 <code>u</code> 自己）</li><li>父方向与其余子树：<code>(n - siz[u]) * (siz[u] - 1)</code></li><li><code>u</code> 与每个其它点：<code>2 * (n - 1)</code>——<code>u</code> 没被删但成了孤点，<code>(u,y)</code> 和 <code>(y,u)</code> 都算</li></ul>
 <p><strong>关键一步</strong>：</p>
-<pre><code>static void dpOnTree1(int u_, int fa_) {
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   a ? b : c：条件真取 b，假取 c
+static void dpOnTree1(int u_, int fa_) {  // 定义函数 dpOnTree1
+    // for 循环：ei &gt; 0 时执行，每轮 ei = next2[ei]
     for (int ei = head2[u_]; ei &gt; 0; ei = next2[ei]) {
-        int v = to2[ei];
-        if (v != fa_) {
-            dpOnTree1(v, u_);
+        int v = to2[ei];  // 定义 v，初值 = to2[ei]
+        if (v != fa_) {  // 如果 v != fa_ 成立，进入这个分支
+            dpOnTree1(v, u_);  // 调用 dpOnTree1(v, u_)
+            // 如果 u_ &lt;= n 成立，执行 ans[u_] += 1LL * siz[v] * (n - siz[v] - 1)
             if (u_ &lt;= n) ans[u_] += 1LL * siz[v] * (n - siz[v] - 1);
-            siz[u_] += siz[v];
+            siz[u_] += siz[v];  // siz[u_] 加上 siz[v]
         }
     }
-    siz[u_] += (u_ &lt;= n ? 1 : 0);
-    if (u_ &lt;= n) {
+    siz[u_] += (u_ &lt;= n ? 1 : 0);  // siz[u_] 加上 (u_ &lt;= n ? 1 : 0)
+    if (u_ &lt;= n) {  // 如果 u_ &lt;= n 成立，进入这个分支
+        // ans[u_] 加上 1LL * (n - siz[u_]) * (siz[u_] - 1)
         ans[u_] += 1LL * (n - siz[u_]) * (siz[u_] - 1);
-        ans[u_] += 2LL * (n - 1);
+        ans[u_] += 2LL * (n - 1);  // ans[u_] 加上 2LL * (n - 1)
     }
 }</code></pre>
 <p><strong>边界与易错</strong>：</p>
@@ -137,16 +151,18 @@ if (C::getDist(x, y) == C::getDist(x, z) + C::getDist(y, z)) {
 <p><strong>关键观察</strong>：<code>a</code>、<code>c</code> 定死之后，能当 <code>b</code> 的点 = 圆方树 <code>a-c</code> 链上的圆点，加上链上每个<strong>方点</strong>代表的点双里剩下的圆点（同一个点双里任意两点都能绕，所以整块都能进 <code>b</code>）。于是给方点配权 <code>deg[u] - 2</code>（这个点双的圆点数减 2，因为 <code>a</code>、<code>c</code> 两头被占掉），圆点权 1，答案就变成「所有有序点对的路径权之和」。</p>
 <p><strong>状态与不变量</strong>：<code>siz[u]</code>＝子树里的圆点数；<code>total</code>＝当前<strong>连通块</strong>的圆点数（图可能不连通，每块单独跑）；<code>deg[方点]</code>＝该方点连出去几个圆点。</p>
 <p><strong>关键一步</strong>：按「边切开的两侧」统计贡献，再补上「<code>a</code> 在子树内、<code>c</code> 在外」的那一组：</p>
-<pre><code>dpOnTree1(v, u);
+<pre><code>// 【语法提示】if / else 根据条件走不同分支
+dpOnTree1(v, u);  // 调用 dpOnTree1(v, u)
 if (u &lt;= n) {                                            // 圆点当 b
     ans += 1LL * siz[v] * (total - siz[v] - 1);          // -1：c 不能是 u 自己
 } else {                                                 // 方点当 b：块内 deg-2 个点都能当
+    // ans 加上 1LL * siz[v] * (deg[u] - 2) * (total - siz[v])
     ans += 1LL * siz[v] * (deg[u] - 2) * (total - siz[v]);
 }
-siz[u] += siz[v];
+siz[u] += siz[v];  // siz[u] 加上 siz[v]
 // 收尾
 if (u &lt;= n) ans += 1LL * (siz[u] - 1) * (total - siz[u]);              // a≠u
-else        ans += 1LL * siz[u] * (deg[u] - 2) * (total - siz[u]);</code></pre>
+else        ans += 1LL * siz[u] * (deg[u] - 2) * (total - siz[u]);  // 否则走这个分支</code></pre>
 <p><strong>为什么圆点要 <code>-1</code>、方点不用</strong>：<code>total - siz[v]</code> 里含 <code>u</code> 自己。<code>u</code> 是圆点时它可能正好是 <code>c</code>，而 <code>b</code> 不能等于 <code>c</code>，所以扣 1；<code>u</code> 是方点时它是虚拟点，永远不可能是端点，不用扣。</p>
 <p><strong>边界与易错</strong>：</p>
 <ol><li>图可能不连通：<code>main</code> 里按 <code>dfn[i] == 0</code> 找每个连通块的根，<code>total</code> 必须在每个块开头重置，否则跨块串数。</li><li><code>ans</code> 用 <code>long long</code>（<code>n = 1e5</code> 时三元组能到 <code>1e15</code> 量级）。</li><li><code>deg[u]-2</code> 是这个点双的圆点数减 2，不是度数减 2。</li><li>弹栈建方点时 <code>do-while</code> 的终止条件别写反，否则方点会连错点。</li></ol>
@@ -156,20 +172,24 @@ else        ans += 1LL * siz[u] * (deg[u] - 2) * (total - siz[u]);</code></pre>
 <span id="problem-code06_edgequeries1" aria-hidden="true"></span><h3 id="p6">六、Code06：边的查询（方点权 = 点内边数）</h3>
 <p><strong>关键观察</strong>：一条边「删了 <code>x</code>、<code>y</code> 还连通」⟺ 它处在某个环里，也就是它所在的点双不止它一条边。而点双里每条边都出现在某条 <code>x-y</code> 简单路径上。所以答案 = <code>x-y</code> 树链上每个方点的「点内边数」之和，<strong>但只有一条边的点双（那就是桥）贡献 0</strong>。</p>
 <p><strong>关键一步</strong>：先把每条原边记到它所属方点上，桥清零，再变成根到点的前缀和，查询用四项容斥：</p>
-<pre><code>static void buildEdgeCnt() {
-    for (int i = 1; i &lt;= m; i++) {
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   ++ 加 1，-- 减 1；return 结束函数并返回结果
+static void buildEdgeCnt() {  // 定义函数 buildEdgeCnt
+    for (int i = 1; i &lt;= m; i++) {  // for 循环：i &lt;= m 时执行，每轮 i++
+        // 定义 fa，初值 = stjump[a[i]][0], fb = stjump[b[i]][0]
         int fa = stjump[a[i]][0], fb = stjump[b[i]][0];
         if (fa == fb || stjump[fa][0] == b[i]) edgeCnt[fa]++;   // 这条边的方点就是 fa
-        else                                   edgeCnt[fb]++;
+        else                                   edgeCnt[fb]++;  // 否则走这个分支
     }
-    for (int i = n + 1; i &lt;= cntn; i++) {
+    for (int i = n + 1; i &lt;= cntn; i++) {  // for 循环：i &lt;= cntn 时执行，每轮 i++
         if (edgeCnt[i] == 1) edgeCnt[i] = 0;                    // 桥，删了必断
     }
 }
 
-static int query(int x, int y) {
+static int query(int x, int y) {  // 定义函数 query
+    // 定义 xylca，初值 = getLca(x, y), lcafa = stjump[xylca][0]
     int xylca = getLca(x, y), lcafa = stjump[xylca][0];
-    return edgeCnt[x] + edgeCnt[y] - edgeCnt[xylca] - edgeCnt[lcafa];
+    return edgeCnt[x] + edgeCnt[y] - edgeCnt[xylca] - edgeCnt[lcafa];  // 返回这一行表达式的计算结果
 }</code></pre>
 <p><strong>每条原边怎么找它自己的方点</strong>：边 <code>(a,b)</code> 在圆方树上一定是 <code>a - 方 - b</code>。取 <code>fa = parent(a)</code>、<code>fb = parent(b)</code>：若两者相同，方点就是它俩；若 <code>parent(fa) == b</code>，说明方点是 <code>fa</code>（<code>b</code> 在方点上面）；剩下的情况方点是 <code>fb</code>。</p>
 <p><strong>状态与不变量</strong>：<code>edgeCnt[u]</code> 先存「这个方点包住几条原边」，<code>dfsCnt</code> 之后变成「根到 <code>u</code> 路径上的可删边数」。容斥的第四项 <code>edgeCnt[parent(lca)]</code> 不能丢，否则 <code>lca</code> 那个方点的权会被多算/漏算。</p>
@@ -181,20 +201,25 @@ static int query(int x, int y) {
 <span id="problem-code07_policija1" aria-hidden="true"></span><h3 id="p7">七、Code07：警察（删边、删点统一判链）</h3>
 <p><strong>关键观察</strong>：删边只有一种情况会断——这条边是<strong>桥</strong>。桥在圆方树上对应一个只连两个圆点的方点，所以「删边断不断」和「删点断不断」可以统一成同一个问题：<strong>某个节点在不在 <code>a-b</code> 树链上</strong>。删点 <code>c</code> 就是把 <code>c</code> 直接扔进去判；删边 <code>(c,d)</code> 就是先查这张边对应的方点，再判方点。</p>
 <p><strong>关键一步</strong>：树链剖分 + 判链，<code>O(log n)</code>：</p>
-<pre><code>static int getCut(int x, int y) {                 // 桥 (x,y) 对应的方点，不是桥返回 0
-    int a = min(x, y), b = max(x, y);
+<pre><code>// 【语法提示】long long 是 64 位整数（约 ±9×10^18），防溢出；while 在条件成立时反复执行；
+//   if / else 根据条件走不同分支；a ? b : c：条件真取 b，假取 c
+static int getCut(int x, int y) {                 // 桥 (x,y) 对应的方点，不是桥返回 0
+    int a = min(x, y), b = max(x, y);  // 定义 a，初值 = min(x, y), b = max(x, y)
+    // 定义 it，初值 = cutMap.find(((long long)a &lt;&lt; 32) | b)
     auto it = cutMap.find(((long long)a &lt;&lt; 32) | b);
-    return it == cutMap.end() ? 0 : it-&gt;second;
+    return it == cutMap.end() ? 0 : it-&gt;second;  // 返回 it == cutMap.end() ? 0 : it-&gt;second
 }
 
-static bool mustPass(int a, int b, int c) {
-    while (top[a] != top[b]) {
+static bool mustPass(int a, int b, int c) {  // 定义函数 mustPass
+    while (top[a] != top[b]) {  // 当 top[a] != top[b] 成立时循环
+        // 如果 dep[top[a]] &lt; dep[top[b]] 成立，执行 swap(a, b)
         if (dep[top[a]] &lt; dep[top[b]]) swap(a, b);
+        // 如果 top[c] == top[a] &amp;&amp; dep[c] &lt;= dep[a] 成立，返回 true
         if (top[c] == top[a] &amp;&amp; dep[c] &lt;= dep[a]) return true;
-        a = fa[top[a]];
+        a = fa[top[a]];  // 把 fa[top[a]] 的结果赋给 a
     }
-    if (dep[a] &lt; dep[b]) swap(a, b);
-    return top[a] == top[c] &amp;&amp; dep[b] &lt;= dep[c] &amp;&amp; dep[c] &lt;= dep[a];
+    if (dep[a] &lt; dep[b]) swap(a, b);  // 如果 dep[a] &lt; dep[b] 成立，执行 swap(a, b)
+    return top[a] == top[c] &amp;&amp; dep[b] &lt;= dep[c] &amp;&amp; dep[c] &lt;= dep[a];  // 返回这一行表达式的计算结果
 }</code></pre>
 <p><strong>状态与不变量</strong>：<code>cutMap</code> 的键把 <code>(min,max)</code> 压成 <code>long long</code>（<code>min&lt;&lt;32 | max</code>），值是这个桥对应的方点编号；不是桥的边查不到，返回 0，直接判 <code>yes</code>（删了也不会断）。<code>mustPass</code> 返回 true 表示「删了就断」，输出要反过来。</p>
 <p><strong>边界与易错</strong>：</p>
@@ -205,22 +230,26 @@ static bool mustPass(int a, int b, int c) {
 <span id="problem-code08_tourists1" aria-hidden="true"></span><h3 id="p8">八、Code08：游客（方点挂有序表 + 树剖线段树）</h3>
 <p><strong>关键观察</strong>：查询还是「圆方树链上的最小值」。麻烦在修改：一个圆点属于多个点双，暴力改所有相邻方点会退化。技巧是<strong>每个方点的有序表只存它的圆儿子（不含父亲）</strong>，方点的权就是自己表里的最小值。这样改一个圆点只会影响它父亲那一个方点，<code>O(log n)</code>；查询时链上取 <code>min</code>，只在<strong>链顶（LCA）恰好是方点</strong>时补一笔它父亲的报价——因为方点的表里没有父亲。</p>
 <p><strong>关键一步</strong>：方点权在剖分时算出，查询末尾单独补 LCA 是方点的情况：</p>
-<pre><code>static void dfs1(int u, int f) {
+<pre><code>// 【语法提示】while 在条件成立时反复执行；if / else 根据条件走不同分支；
+//   return 结束函数并返回结果；swap 交换两个值
+static void dfs1(int u, int f) {  // 定义函数 dfs1
     ...
-    if (v != f) {
-        dfs1(v, u);
+    if (v != f) {  // 如果 v != f 成立，进入这个分支
+        dfs1(v, u);  // 调用 dfs1(v, u)
         if (u &gt; n) addNum(u, arr[v]);       // 方点只收集圆儿子
     }
 }
 // dfs2 里：val[nid[u]] = u &lt;= n ? arr[u] : getMin(u);
 
-static int pathMin(int x, int y) {
-    int ans = INF;
+static int pathMin(int x, int y) {  // 定义函数 pathMin
+    int ans = INF;  // 定义 ans，初值 = INF
+    // 当 top[x] != top[y] 成立时循环，执行大括号里的语句
     while (top[x] != top[y]) { ... ans = min(ans, query(nid[top[x]], nid[x], 1, cnti, 1)); x = fa[top[x]]; }
-    if (dep[x] &lt; dep[y]) swap(x, y);
+    if (dep[x] &lt; dep[y]) swap(x, y);  // 如果 dep[x] &lt; dep[y] 成立，执行 swap(x, y)
+    // 更新 ans：取 ans 和 query(nid[y], nid[x], 1, cnti, 1) 中较小的值
     ans = min(ans, query(nid[y], nid[x], 1, cnti, 1));
     if (y &gt; n) ans = min(ans, arr[fa[y]]);  // LCA 是方点：它父亲的报价不在它表里
-    return ans;
+    return ans;  // 返回 ans
 }</code></pre>
 <p><strong>状态与不变量</strong>：<code>arr[u]</code> 圆点是报价、方点是「圆儿子报价的最小值」；<code>nid[u]</code> 是剖分后的线段树下标；<code>cnti</code> 是圆方树的 dfn 计数（不是 <code>n</code>）。修改时 <code>delNum(fa[x], arr[x])</code> → 改 <code>arr[x]</code> → <code>addNum(fa[x], arr[x])</code> → 更新两处线段树（<code>fa[x]</code> 的方点值 + <code>x</code> 自己的值）。</p>
 <p><strong>边界与易错</strong>：</p>
@@ -231,17 +260,20 @@ static int pathMin(int x, int y) {
 <span id="problem-code09_strategygame1" aria-hidden="true"></span><h3 id="p9">九、Code09：战略游戏（虚树周长减 s）</h3>
 <p><strong>关键观察</strong>：能被删的点 = 圆方树「以这 <code>s</code> 个点为关键点的虚树」上的圆点，再减掉这 <code>s</code> 个点自己（它们不许删）。虚树不用真建：把关键点按 dfn 排序，<strong>相邻两点（含首尾）距离之和的一半</strong>就是虚树边数和，而 <code>dist</code> 这里定义成「路径上圆点个数之差」——所以 <code>sumDist/2</code> 就是虚树上的圆点数减 1（当包住宿主 LCA 时）。</p>
 <p><strong>关键一步</strong>：路径权 = 圆点计数，不是深度：</p>
-<pre><code>static int getDist(int x, int y) {          // dist[] 只累计圆点
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；a ? b : c：条件真取 b，假取 c；
+//   整数 / 整数是整除，小数部分丢掉；++ 加 1，-- 减 1
+static int getDist(int x, int y) {          // dist[] 只累计圆点
+    // 返回 dist[x] + dist[y] - 2 * dist[getLca(x, y)]
     return dist[x] + dist[y] - 2 * dist[getLca(x, y)];
 }
 
-static int compute() {
+static int compute() {  // 定义函数 compute
     sort(arr, 1, s);                        // 按 dfn 排序
-    int sumDist = 0;
+    int sumDist = 0;  // 定义 sumDist，初值 = 0
     for (int i = 1; i &lt; s; i++) sumDist += getDist(arr[i], arr[i + 1]);
     sumDist += getDist(arr[1], arr[s]);     // 首尾相接
     int extra = getLca(arr[1], arr[s]) &lt;= n ? 1 : 0;   // LCA 是圆点才能删
-    return sumDist / 2 + extra - s;
+    return sumDist / 2 + extra - s;  // 返回 sumDist / 2 + extra - s
 }</code></pre>
 <p><strong>状态与不变量</strong>：<code>dist[u] = dist[fa] + (u &lt;= n ? 1 : 0)</code>，即根到 <code>u</code> 路径上的圆点数；<code>arr[1..s]</code> 排序后是 dfn 序。首尾那次 <code>getDist</code> 让「环」闭合，<code>/2</code> 是因为每条虚树边被数了两遍。</p>
 <p><strong>边界与易错</strong>：</p>
@@ -254,27 +286,33 @@ static int compute() {
 <pre><code>delta = dist(x, low) + dist(x, high) - dist(low, high)</code></pre>
 <p>插入 <code>x</code> 就 <code>+delta</code>，删除就 <code>-delta</code>，<code>sumDist</code> 始终是 dfn 序环上的距离和。</p>
 <p><strong>关键一步</strong>：<code>lowerKey/higherKey</code> 复刻 <code>TreeSet.lower/higher</code>，要能绕回首尾；<code>compute</code> 返回虚树上的圆点数，答案取 <code>n - compute(x)</code>：</p>
-<pre><code>static int lowerKey(int id) {                 // 小于 id 的最大元素，没有就绕回最后一个
-    auto it = st.lower_bound(id);
-    if (it == st.begin()) it = st.end();
-    --it;
-    return *it;
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；a ? b : c：条件真取 b，假取 c；
+//   整数 / 整数是整除，小数部分丢掉；++ 加 1，-- 减 1
+static int lowerKey(int id) {                 // 小于 id 的最大元素，没有就绕回最后一个
+    auto it = st.lower_bound(id);  // 定义 it，初值 = st.lower_bound(id)
+    if (it == st.begin()) it = st.end();  // 如果 it == st.begin( 成立，执行 ) it = st.end()
+    --it;  // it 减 1
+    return *it;  // 返回 *it
 }
 
-static int compute(int u) {
-    int id = nid[u];
-    if (!arr[u]) { arr[u] = true;  st.insert(id); }
-    else         { arr[u] = false; st.erase(id); }
-    if (st.size() &lt;= 1) {
+static int compute(int u) {  // 定义函数 compute
+    int id = nid[u];  // 定义 id，初值 = nid[u]
+    if (!arr[u]) { arr[u] = true;  st.insert(id); }  // 如果 !arr[u] 成立，执行大括号里的语句
+    else         { arr[u] = false; st.erase(id); }  // 否则走这个分支
+    if (st.size() &lt;= 1) {  // 如果 st.size() &lt;= 1 成立，进入这个分支
         sumDist = 0;                          // 0 个或 1 个点，周长 0
-    } else {
+    } else {  // 否则（上面条件不成立时）
+        // 定义 low，初值 = seg[lowerKey(id)], high = seg[higherKey(id)]
         int low = seg[lowerKey(id)], high = seg[higherKey(id)];
+        // 定义变量 delta，初值 = 右边表达式的结果
         int delta = getDist(u, low) + getDist(u, high) - getDist(low, high);
+        // 如果 arr[u] 成立，执行 sumDist += delta; else sumDist -= delta
         if (arr[u]) sumDist += delta; else sumDist -= delta;
     }
-    if (st.empty()) return 0;
+    if (st.empty()) return 0;  // 如果 st.empty( 成立，执行 ) return 0
+    // 定义变量 extra，初值 = 右边表达式的结果
     int extra = getLca(seg[*st.begin()], seg[*st.rbegin()]) &lt;= n ? 1 : 0;
-    return sumDist / 2 + extra;
+    return sumDist / 2 + extra;  // 返回 sumDist / 2 + extra
 }</code></pre>
 <p><strong>状态与不变量</strong>：<code>set</code> 里存的是 dfn（<code>nid[u]</code>），<code>seg[]</code> 是 dfn 反查点号；<code>arr[u]</code> 是 0/1 状态；<code>sumDist</code> 是 dfn 环上相邻点距离和。<code>st.size() &lt;= 1</code> 时必须把 <code>sumDist</code> 归 0，否则前驱后继会指回自己算出负数。</p>
 <p><strong>边界与易错</strong>：</p>

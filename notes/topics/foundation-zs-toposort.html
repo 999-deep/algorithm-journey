@@ -16,38 +16,44 @@
 <p>修课时，课程 A 是 B 的先修课，这条依赖就是一条 A→B 的有向边。拓扑排序给出一个顺序，使每条边的起点都排在终点前面。</p><p>如果图里有环（A 等 B，B 等 A），就不可能排出满足所有依赖的顺序。所以拓扑排序的另一大用途是判环：排出来的点数小于总点数 ⇔ 有环。</p></section>
 <section id="s2"><h2>二、Kahn 算法：每次取入度为 0 的点</h2>
 <p>入度 = 有多少条边指向它，也就是还有多少个前置任务没做。入度为 0 表示没有前置依赖，可以做。</p><p>做法：把所有入度为 0 的点入队；每次取出队首 u 加入答案，并把 u 的所有后继 v 的入度减 1；若 v 入度变成 0 就入队。重复到队列为空。</p><p>为什么正确：任何时刻入度为 0 的点都是当前没有未完成前置的点；把所有这样的点取完，就得到合法顺序。若有环，环上的点入度永远不会变成 0，所以最后数量少于 n。</p>
-<pre><code>vector&lt;int&gt; g[N];
-int indeg[N];
-queue&lt;int&gt; q;
+<pre><code>// 【语法提示】vector 是可变长数组；for 按「初值；条件；更新」重复执行；
+//   if / else 根据条件走不同分支；++ 加 1，-- 减 1
+vector&lt;int&gt; g[N];  // 定义 vector 变量 g
+int indeg[N];  // 定义变量 indeg[N]
+queue&lt;int&gt; q;  // 定义 queue 变量 q
 for (int i = 1; i &lt;= n; i++) if (indeg[i] == 0) q.push(i);
 
-vector&lt;int&gt; order;
-while (!q.empty()) {
-    int u = q.front(); q.pop();
-    order.push_back(u);
-    for (int v : g[u]) {
-        if (--indeg[v] == 0) q.push(v);
+vector&lt;int&gt; order;  // 定义 vector 变量 order
+while (!q.empty()) {  // 当 !q.empty() 成立时循环
+    int u = q.front(); q.pop();  // 定义 u，初值 = q.front(); q.pop()
+    order.push_back(u);  // 调用 order.push_back(u)
+    for (int v : g[u]) {  // for 循环：按括号里的规则重复执行
+        if (--indeg[v] == 0) q.push(v);  // 如果 --indeg[v] == 0 成立，执行 q.push(v)
     }
 }
-if ((int)order.size() &lt; n) cout &lt;&lt; &quot;有环\n&quot;;
-else for (int u : order) cout &lt;&lt; u &lt;&lt; &#x27; &#x27;;</code></pre></section>
+// 如果 (int 成立，执行 order.size() &lt; n) cout &lt;&lt; "有环\n"
+if ((int)order.size() &lt; n) cout &lt;&lt; "有环\n";
+else for (int u : order) cout &lt;&lt; u &lt;&lt; ' ';  // 否则走这个分支</code></pre></section>
 <section id="s3"><h2>三、手推样例</h2>
 <p>依赖：1→2, 1→3, 2→4, 3→4。入度：1:0, 2:1, 3:1, 4:2。</p><p>初始队列 [1]。弹出 1：2 入度变 0 入队，3 入度变 0 入队 → 队列 [2,3]。</p><p>弹出 2：4 入度变 1，不入队。弹出 3：4 入度变 0 入队 → 队列 [4]。弹出 4。顺序 1 2 3 4。</p><p>如果要求字典序最小的拓扑序，把 queue 换成 priority_queue&lt;int, vector&lt;int&gt;, greater&lt;int&gt;&gt;（小根堆），每次取编号最小的。</p><p>复杂度：每条边每个点各处理一次，O(n+m)。</p></section>
 <section id="s4"><h2>四、在拓扑序上做 DP / 分层</h2>
 <p>拓扑序最大的用途是：当图的递推依赖所有前驱时，按拓扑序扫一遍，处理 u 时所有前驱都算完了，可以直接更新后继。</p><p>典型：DAG 最长路/最短路、每个点最早开始时间、车站分级（同层点互不依赖）。</p><p>车站级别题：按“当前入度为 0 的一批点”分层，每批级别相同，删掉这批后再看下一批；注意同一批内不能有边相连，否则它们依赖未解除。</p>
-<pre><code>// 按拓扑序求每个点的最早完成时间：dp[v] = max(dp[v], dp[u] + w)
-queue&lt;int&gt; q;
-for (int i = 1; i &lt;= n; i++) {
+<pre><code>// 【语法提示】long long 是 64 位整数（约 ±9×10^18），防溢出；for 按「初值；条件；更新」重复执行；
+//   if / else 根据条件走不同分支；++ 加 1，-- 减 1
+// 按拓扑序求每个点的最早完成时间：dp[v] = max(dp[v], dp[u] + w)
+queue&lt;int&gt; q;  // 定义 queue 变量 q
+for (int i = 1; i &lt;= n; i++) {  // for 循环：i &lt;= n 时执行，每轮 i++
+    // 如果 indeg[i] == 0 成立，执行大括号里的语句
     if (indeg[i] == 0) { q.push(i); dp[i] = max(dp[i], base[i]); }
 }
-while (!q.empty()) {
-    int u = q.front(); q.pop();
-    for (int v : g[u]) {
-        dp[v] = max(dp[v], dp[u] + cost[v]);
-        if (--indeg[v] == 0) q.push(v);
+while (!q.empty()) {  // 当 !q.empty() 成立时循环
+    int u = q.front(); q.pop();  // 定义 u，初值 = q.front(); q.pop()
+    for (int v : g[u]) {  // for 循环：按括号里的规则重复执行
+        dp[v] = max(dp[v], dp[u] + cost[v]);  // 更新 dp[v]：取 dp[v] 和 dp[u] + cost[v] 中较大的值
+        if (--indeg[v] == 0) q.push(v);  // 如果 --indeg[v] == 0 成立，执行 q.push(v)
     }
 }
-long long ans = 0;
+long long ans = 0;  // 定义 ans，初值 = 0
 for (int i = 1; i &lt;= n; i++) ans = max(ans, dp[i]);</code></pre></section>
 <section id="s5"><h2>五、什么时候不能直接用拓扑排序</h2>
 <p>有环的图不能拓扑排序；必须先判环或把强连通分量缩点。蓝桥省赛里多为 DAG，遇到“循环依赖”题先确认是否有环。</p><p>给无向图定向成 DAG 时，可以按大小/编号把边从小的连到大的，天然无环。</p><p>若题目要求“所有合法拓扑序中的某最优量”，需要在这个框架上做贪心（如字典序最小用堆）。</p></section>

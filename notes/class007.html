@@ -37,7 +37,9 @@ a{color:var(--acc)}
 <p><strong>关键观察</strong>：PPT 第 1 页第 1 条把常数操作定为「固定时间的操作，执行时间和数据量无关」——按下标取数组元素、两个 int 比较、一次赋值都算。时间复杂度数的不是这些操作各花几纳秒，而是<strong>它们被执行了多少次</strong>，且只留和数据量 n 有关的最高阶。</p>
 <p>定义也是原话：「一个和数据量有关、只要高阶项、不要低阶项、不要常数项的操作次数表达式」。所以 <code>3n² + 100n + 5000</code> 记作 <code>O(n²)</code>：n 大起来时 <code>n²</code> 那一项压倒一切，系数和低阶项都不改变增长趋势。</p>
 <p><strong>关键一步</strong>：数次数前先把循环的「状态」写出来，再看每个状态走几步。</p>
-<pre><code>for (int i = 0; i &lt; n; i++)
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；整数 / 整数是整除，小数部分丢掉；
+//   ++ 加 1，-- 减 1
+for (int i = 0; i &lt; n; i++)  // for 循环：i &lt; n 时执行，每轮 i++
     for (int j = 0; j &lt; n; j++) { /* 常数操作 */ }</code></pre>
 <p>状态是 <code>(i, j)</code>，共 <code>n²</code> 个，每次转移 O(1)，所以是 O(n²)。</p>
 <p><strong>边界与易错</strong>：</p>
@@ -50,7 +52,9 @@ a{color:var(--acc)}
 <table><thead><tr><th>算法流程</th><th>看什么</th><th>为什么</th></tr></thead><tbody><tr><td>严格固定流程：选择、冒泡、插入排序</td><td><strong>最差情况</strong></td><td>输入只影响常数，最差才是保证；插入排序最坏 O(N²)、最好 O(N)</td></tr><tr><td>随机行为是流程的重要部分：随机快排、跳表、本集「生成相邻值不同的数组」</td><td><strong>平均/期望</strong></td><td>最坏情况（每次都抽到最坏 pivot）概率极低，拿它当复杂度没有意义</td></tr></tbody></table>
 <p><strong>关键一步</strong>：判断标准只有一句——<strong>随机行为是不是算法流程的一部分</strong>。冒泡里没有随机，就不能用「平均」含糊过去；随机快排的 pivot 是抽出来的，就必须说期望 O(N log N)。</p>
 <p><strong>为什么「相邻值不同」能说明问题</strong>：这段生成代码</p>
-<pre><code>do { arr1[i] = (int)(rng() % v); } while (arr1[i] == arr1[i - 1]);</code></pre>
+<pre><code>// 【语法提示】while 在条件成立时反复执行；% 是取余
+// 先执行一轮，再在 arr1[i] == arr1[i - 1] 成立时继续循环
+do { arr1[i] = (int)(rng() % v); } while (arr1[i] == arr1[i - 1]);</code></pre>
 <p>的重抽次数本身就是随机的——值域 v 越小，抽到和上一个相同的概率越大，重抽越多。它的<strong>期望</strong>重抽次数是常数级（约 <code>v/(v-1)</code>），但最坏可以无限次，所以只能说期望。</p>
 <p><strong>边界与易错</strong>：<code>v &lt; 2</code> 时「相邻两数不相等」永远不成立，原 Java 的 <code>do-while</code> 会<strong>死循环</strong>。C++ 版加了 <code>if (v &lt; 2) return arr1;</code> 退化为全 0（文件注释里已标明这是原版缺陷）。</p>
 <p><strong>自测</strong>：<code>tests.cpp</code> 对 n = 0/1/2/3/10/100/1000、v = 2..6 各跑 20 轮，检查长度、值域 <code>[0, v)</code>、相邻不等三个不变量；再专门喂 <code>v = 1</code>，确认退化为全 0 且不死循环（<strong>本次已运行</strong>）。</p>
@@ -64,10 +68,13 @@ a{color:var(--acc)}
       否则       →  end-1, i = 0
 终止：end == 0</code></pre>
 <p><code>end</code> 取 <code>n-1, n-2, …, 1</code>，每个 <code>end</code> 对应 <code>i</code> 从 0 走到 <code>end-1</code>，共 <code>end</code> 次比较，总数 <code>(n-1)+(n-2)+…+1 = n(n-1)/2</code>，所以仍是 <strong>O(N²)</strong>。</p>
-<pre><code>while (end &gt; 0) {
+<pre><code>// 【语法提示】while 在条件成立时反复执行；if / else 根据条件走不同分支；++ 加 1，-- 减 1；
+//   swap 交换两个值
+while (end &gt; 0) {  // 当 end &gt; 0 成立时循环
+    // 如果 arr[i] &gt; arr[i + 1] 成立，执行 swap(arr, i, i + 1)
     if (arr[i] &gt; arr[i + 1]) swap(arr, i, i + 1);
-    if (i &lt; end - 1) i++;
-    else { end--; i = 0; }
+    if (i &lt; end - 1) i++;  // 如果 i &lt; end - 1 成立，把 i 加 1
+    else { end--; i = 0; }  // 否则（上面条件不成立时）
 }</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ul><li><code>i &lt; end - 1</code> 不能写成 <code>i &lt; end</code>：后者在 <code>i == end</code> 时会读 <code>arr[end+1]</code>，越界。</li><li>交换是「相邻逆序就换」，等价标准冒泡；没有提前退出，已有序也要比满 <code>n(n-1)/2</code> 次，所以最好情况也是 O(N²)。</li><li>空数组、单元素靠 <code>arr.size() &lt; 2</code> 提前返回，否则 <code>end = -1</code>、<code>arr[i+1]</code> 的语义已经不成立。</li></ul>
@@ -86,11 +93,12 @@ a{color:var(--acc)}
 <hr>
 <h3 id="p5">五、调和级数：双层循环却是 O(N log N)</h3>
 <p><strong>关键观察</strong>：PPT 第 11 条原话：「N/1 + N/2 + N/3 + … + N/N，这个流程的时间复杂度是O(N * logN)，著名的调和级数」。两段代码只差内层步长：</p>
-<pre><code>for (int i = 1; i &lt;= N; i++)
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；++ 加 1，-- 减 1
+for (int i = 1; i &lt;= N; i++)  // for 循环：i &lt;= N 时执行，每轮 i++
     for (int j = i; j &lt;= N; j += i)   // 步长 i：走 N/i 次
         ;
 
-for (int i = 1; i &lt;= N; i++)
+for (int i = 1; i &lt;= N; i++)  // for 循环：i &lt;= N 时执行，每轮 i++
     for (int j = i; j &lt;= N; j++)      // 步长 1：走 N-i+1 次
         ;</code></pre>
 <p><strong>关键一步</strong>：固定 i 时内层走 <code>⌊N/i⌋</code> 次，总数</p>

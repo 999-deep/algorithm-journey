@@ -40,9 +40,14 @@ a{color:var(--acc)}
 <p><strong>关键观察</strong>：三个两两 LCA 里<strong>必有两个相等</strong>。设三人路径的交汇点（也就是最深的公共祖先）为 v，则经过 v 的两对 LCA 都等于 v，剩下那对的 LCA 在 v 之上或就是 v。于是三个 LCA 里 <code>high</code> 是最浅的共同祖先、<code>low</code> 是最深的那个，<strong><code>low</code> 就是三人中位数点，也是唯一最优集合点</strong>。</p>
 <p><strong>为什么花费是那条式子</strong>：把 <code>(deep[a]-deep[high]) + (deep[b]-deep[high]) + (deep[c]-deep[low])</code> 展开，就是 a、b 各走到 high 再加 c 越过 high 下到 low。写成代码恰好是「三个 deep 相加，减去两个 high、一个 low」。它和 <code>(d(a,b)+d(a,c)+d(b,c))/2</code> 恒等，测试里两种算法互相对拍。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>int h1 = lca(a, b), h2 = lca(a, c), h3 = lca(b, c);
+<pre><code>// 【语法提示】long long 是 64 位整数（约 ±9×10^18），防溢出；a ? b : c：条件真取 b，假取 c
+// 定义 h1，初值 = lca(a, b), h2 = lca(a, c), h3 = lca(b, c)
+int h1 = lca(a, b), h2 = lca(a, c), h3 = lca(b, c);
+// 定义变量 high，初值 = 右边表达式的结果
 int high = h1 != h2 ? (deep[h1] &lt; deep[h2] ? h1 : h2) : h1;
+// 定义变量 low，初值 = 右边表达式的结果
 int low  = h1 != h2 ? (deep[h1] &gt; deep[h2] ? h1 : h2) : h3;
+// 计算右边表达式的结果，赋给 cost
 cost = (long long) deep[a] + deep[b] + deep[c] - deep[high] * 2 - deep[low];</code></pre>
 <p><code>h1 == h2</code> 时三个 LCA 必有 <code>h1 == h2 != h3</code>（或全等），此时 high 取 h1、low 取 h3——这就是「相等那对是高」的分支。<strong>不需要真的排序三个 LCA</strong>，两两比较就够。</p>
 <p><strong>边界与易错</strong>：</p>
@@ -64,7 +69,10 @@ cost = (long long) deep[a] + deep[b] + deep[c] - deep[high] * 2 - deep[low];</co
 <p><strong>状态与不变量</strong>：</p>
 <table><thead><tr><th>数组</th><th>含义</th></tr></thead><tbody><tr><td><code>stjump[u][p]</code></td><td>u 往上跳 2^p 步到的点</td></tr><tr><td><code>stmin[u][p]</code></td><td>u 往上跳 2^p 步这 2^p 条边的最小权值</td></tr><tr><td><code>stjump[root][0] = root</code></td><td>根自环，防止跳到 0</td></tr><tr><td><code>stmin[root][0] = INT_MAX</code></td><td>根不贡献最小值</td></tr></tbody></table>
 <p><strong>关键一步</strong>：LCA 两段爬升里<strong>边爬边取 min</strong>，最后再补一级。</p>
-<pre><code>for (int p = power; p &gt;= 0; p--)
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   ++ 加 1，-- 减 1；min / max 取较小 / 较大的值
+for (int p = power; p &gt;= 0; p--)  // for 循环：p &gt;= 0 时执行，每轮 p--
+    // 如果 deep[stjump[a][p]] &gt;= deep[b] 成立，执行大括号里的语句
     if (deep[stjump[a][p]] &gt;= deep[b]) { ans = min(ans, stmin[a][p]); a = stjump[a][p]; }
 ...
 ans = min(ans, min(stmin[a][0], stmin[b][0]));   // 同层后最后一步必须补</code></pre>
@@ -90,8 +98,9 @@ ans = min(ans, min(stmin[a][0], stmin[b][0]));   // 同层后最后一步必须�
 <p><strong>关键观察</strong>：路径长度记为 <code>all</code>。若最后统一成权值 w，不用改的就是本来等于 w 的 <code>cnt[w]</code> 条，所以答案 = <code>all - max(cnt[1..26])</code>。问题变成「一条路径上每种权值的边各几条」，而树上路径可以拆成两条根路径减两倍 LCA 根路径：</p>
 <pre><code>pathCnt[w] = weightCnt[a][w] + weightCnt[b][w] - 2 * weightCnt[c][w]</code></pre>
 <p><strong>关键一步</strong>：<code>weightCnt</code> 是「根到 u 的词频前缀」，dfs 时整行复制父亲再自增，O(26) 一层；LCA 用离线 tarjan 一次批量求完。</p>
-<pre><code>for (int i = 1; i &lt;= MAXW; i++) weightCnt[u][i] = weightCnt[f][i];
-weightCnt[u][w]++;</code></pre>
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；++ 加 1，-- 减 1
+for (int i = 1; i &lt;= MAXW; i++) weightCnt[u][i] = weightCnt[f][i];
+weightCnt[u][w]++;  // weightCnt[u][w] 加 1</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ol><li>查询必须<strong>双向加边</strong>：<code>addQuery(a,b,i)</code> 和 <code>addQuery(b,a,i)</code>。只加一边时，先回溯的那一端查不到另一端。</li><li><code>father[u] = f</code> 必须放在「回答完本节点的所有查询」之后——tarjan 的正确性靠「子树已并到 u」这个时刻。</li><li>0 号点是根，<code>weightCnt[0]</code> 整行清零；<code>build</code> 只清 <code>0..n-1</code> 范围，其余靠 dfs 覆盖。</li><li>节点编号是 0-based，<code>visited</code>/<code>father</code>/<code>headEdge</code> 都按 <code>[0, n)</code> 清，别照 1-based 模板清 <code>1..n</code>。</li></ol>
 <p><strong>自测</strong>：树 <code>0-1(1) / 1-2(2) / 2-3(2)</code>，询问 <code>(0,3) (0,2) (1,3)</code>，应输出 <code>1 1 0</code>（本次已运行）：(0,3) 权值 <code>1,2,2</code> → 改 1 条；(1,3) 是 <code>2,2</code> → 0 条。能抓到「忘记减 2×LCA 那段」（(1,3) 会算成 2）和「all 与 max 取反」。</p>
@@ -104,7 +113,9 @@ weightCnt[u][w]++;</code></pre>
 <pre><code>stjump[i][p] = stjump[stjump[i][p-1]][p-1]
 stsum[i][p]  = stsum[i][p-1] + stsum[stjump[i][p-1]][p-1]</code></pre>
 <p><strong>关键一步</strong>：把 k 拆成二进制位，从高位到低位「加一段和、跳过去」，起点先入账。</p>
-<pre><code>long long sum = i; int cur = i;
+<pre><code>// 【语法提示】long long 是 64 位整数（约 ±9×10^18），防溢出；for 按「初值；条件；更新」重复执行；
+//   ++ 加 1，-- 减 1
+long long sum = i; int cur = i;  // 定义 sum，初值 = i; int cur = i
 for (int j = 0; j &lt; m; j++) { sum += stsum[cur][kbits[j]]; cur = stjump[cur][kbits[j]]; }</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ol><li><code>stsum</code> 最大约 <code>10⁵ × 10¹⁰ = 10¹⁵</code>，必须 <code>long long</code>（原 java 是 <code>long</code>，C++ 在 Windows 上 <code>long</code> 是 32 位）。</li><li><code>stsum[i][0] = receiver[i]</code>，别写成 <code>i + receiver[i]</code>，否则起点被算两次。</li><li><code>k = 0</code> 时 <code>kbits</code> 为空，答案退化成 <code>max(i) = n-1</code>，这是对的，测试里专门覆盖。</li><li><code>build</code> 用 <code>while ((1LL &lt;&lt; power) &lt;= (k &gt;&gt; 1))</code> 求最高位，<code>k = 10¹⁰</code> 得 33，<code>LIMIT = 34</code> 刚好；用 <code>k &gt;&gt; 1</code> 而不是 <code>k</code> 是为了让 2^power 严格小于 k。</li></ol>

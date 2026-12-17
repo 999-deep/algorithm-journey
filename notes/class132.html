@@ -41,7 +41,9 @@ a{color:var(--acc)}
 <p><strong>关键观察</strong>：会议从早到晚排列，参加一场后必须「累计错过 ≥ k 分钟」才能再参加，而<strong>跳过一场会议是免费的</strong>——不参加不需要任何代价。所以从右往左填 <code>dp[i]</code>（从 i 开始能拿到的最大时长）时只有两支：不参加 i 交给 <code>dp[i+1]</code>，参加 i 就收下 <code>arr[i]</code> 并从「第一个还能参加的会议」继续。</p>
 <p><strong>为什么只需要跳到最早那个会议</strong>：<code>dp</code> 单调不增（<code>dp[i] = max(dp[i+1], ...) &gt;= dp[i+1]</code>，多一场可选绝不会更差），所以能更早开始一定不亏，<code>jump[i]</code> 之外的位置不用再试。这是本集第一次出现「靠单调性把枚举砍成一个点」。</p>
 <p><strong>关键一步</strong>：<code>jump[i]</code> 用双指针一次扫出来，窗口 <code>[l, r)</code> 里装的就是「i 之后被错过的那几场」，<code>sum</code> 是它们的时长和。</p>
-<pre><code>for (int i = 0, l = 1, r = 1, sum = 0; i &lt; n - 1; i++, l++) {
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；++ 加 1，-- 减 1
+// for 循环：i &lt; n - 1 时执行，每轮 i++, l++
+for (int i = 0, l = 1, r = 1, sum = 0; i &lt; n - 1; i++, l++) {
     while (r &lt; n &amp;&amp; sum &lt; k) sum += arr[r++];   // 攒够 k 分钟就停
     jump[i] = r;                                 // 第一个还能参加的会议
     sum -= arr[l];                               // i 前进一格，arr[l] 不再算「被错过」
@@ -63,9 +65,10 @@ n=1,k=5→ 7 7</code></pre>
 <p><strong>题目</strong>：<code>n × m</code> 的 01 网格（<code>P</code> 可摆、<code>H</code> 是山不可摆），炮兵攻击上下左右各 2 格，求最多能摆几个互不攻击的炮兵。<code>1 ≤ n ≤ 100</code>，<code>1 ≤ m ≤ 10</code>。</p>
 <p><strong>关键观察</strong>：<code>m ≤ 10</code> 是本集最响的信号——一行的摆法就是一个 m 位整数。而且攻击只沿行列，所以一行内部只需保证「任意两个 1 的列距 ≥ 3」，行与行之间只需检查前两行（跨 3 行永远打不到）。这两条一起把状态空间从 <code>2^m</code> 砍到几十。</p>
 <p><strong>关键一步</strong>：合法行状态不用筛 1024 个，而是递归生成——放完 <code>j</code> 号位直接跳到 <code>j+3</code>，天然满足列距 ≥ 3，且不重不漏：</p>
-<pre><code>static void prepare(int j, int s) {
-    if (j &gt;= m) { sta[k++] = s; }
-    else { prepare(j + 1, s); prepare(j + 3, s | (1 &lt;&lt; j)); }
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；++ 加 1，-- 减 1
+static void prepare(int j, int s) {  // 定义函数 prepare
+    if (j &gt;= m) { sta[k++] = s; }  // 如果 j &gt;= m 成立，执行大括号里的语句
+    else { prepare(j + 1, s); prepare(j + 3, s | (1 &lt;&lt; j)); }  // 否则（上面条件不成立时）
 }</code></pre>
 <p><strong>状态与不变量</strong>：<code>dp[i][a][b]</code>=摆完第 0..i 行、第 i 行用 <code>sta[a]</code>、第 i-1 行用 <code>sta[b]</code> 时的最大炮兵数。转移枚举行 i-2 的状态 c，要求 <code>sta[a]&amp;sta[b]</code>、<code>sta[b]&amp;sta[c]</code>、<code>sta[a]&amp;sta[c]</code> 三个全为 0，加上 <code>cnt(i, sta[a])</code>。</p>
 <p><strong>为什么 <code>cnt</code> 只数 <code>grid==1</code> 的格子就够</strong>：状态生成完全不看 <code>H</code>，所以可能出现「1 落在 H 上」的状态。但那样这一位 <code>cnt</code> 不给分；把这个兵删掉仍然是合法摆法、且分数不变，所以最优解里一定存在「每个 1 都落在 P 上」的摆法被完整计数。反过来被计数的摆法本身互不攻击，是合法摆法。两边夹起来，最大值相等——这也是 tests 里用「只允许摆 P」的暴力能对上它的原因。</p>
@@ -120,10 +123,13 @@ ans    = min(pre[v-1], suf[v+1], memo[j][v] + cost[i][v]);</code></pre>
 <p><strong>关键观察</strong>：输入是按「显示的行」给的，代码却按 <code>grid[i][j] = 第 j 列第 i 行</code> 倒着填，于是第 i 行恰好 i 块——倒三角被<strong>转置</strong>成正三角。转置后依赖关系变成一句话：本行取的是前 j 块（前缀），且上一行至少要取到 <code>j-1</code> 块。</p>
 <p><strong>为什么「取前缀」是必然</strong>：想挖第 j 块就要上一行的 j、j+1；要 j+1 又要 j+1、j+2……依赖一路向右展开，能挖的集合只能是某行的左边一段。所以收益就是 <code>grid[i][1..j]</code> 的前缀和 <code>cur</code>。</p>
 <p><strong>关键一步</strong>：<code>p</code> 的枚举是「<code>dp[i-1][p][k-j]</code> 在 <code>p ≥ max(0, j-1)</code> 上的后缀最大值」，端点只由 j 决定，于是每行开头建一次表：</p>
-<pre><code>prepare(i - 1);                                    // max[row][col] = max_{row'&gt;=row} dp[row'][col]
-for (int j = 0; j &lt;= i; j++) {
-    cur += grid[i][j];
-    for (int k = (j + 1) * j / 2; k &lt;= m; k++)
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；整数 / 整数是整除，小数部分丢掉；
+//   ++ 加 1，-- 减 1；min / max 取较小 / 较大的值
+prepare(i - 1);                                    // max[row][col] = max_{row'&gt;=row} dp[row'][col]
+for (int j = 0; j &lt;= i; j++) {  // for 循环：j &lt;= i 时执行，每轮 j++
+    cur += grid[i][j];  // cur 加上 grid[i][j]
+    for (int k = (j + 1) * j / 2; k &lt;= m; k++)  // for 循环：k &lt;= m 时执行，每轮 k++
+        // 把 max[std::max(0, j - 1)][k - j] + cur 的结果赋给 dp[j][k]
         dp[j][k] = max[std::max(0, j - 1)][k - j] + cur;
 }</code></pre>
 <p><strong>状态与不变量</strong>：<code>dp[i][j][k]</code>=前 i 行、第 i 行取前 j 块、共 k 块的最大收益（压缩版只剩 <code>dp[j][k]</code>）。<code>k</code> 的下界 <code>j(j+1)/2</code> 是「要取到第 j 块，至少得铺满每一层的前缀」的等差数列和。</p>

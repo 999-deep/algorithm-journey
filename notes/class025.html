@@ -39,20 +39,23 @@ a{color:var(--acc)}
 <p><strong>「堆有多大」是另一个变量</strong>：PPT 原话「完全二叉树和数组前缀范围来对应，大小，单独的变量 size 来控制」。数组容量可以是 100001，但「堆里现在有几个数」永远由 <code>size</code> 说。排序阶段这就是命门：堆区在缩，数组长度没变。</p>
 <p><strong>大根堆</strong>的定义只有一句：每个节点都不小于它的两个孩子。不用跟孙子比——孩子自己也满足这条，递推下去就覆盖了整棵子树。小根堆同理，本集全部按大根堆写。</p>
 <p><strong><code>heapInsert(i)</code>：新来的数往上浮</strong>。<code>[0, i-1]</code> 已经是合法大根堆，只有 <code>i</code> 这个新位置可能破坏它，所以只看它和父亲：</p>
-<pre><code>while (arr[i] &gt; arr[(i - 1) / 2]) {
-    swap(i, (i - 1) / 2);
-    i = (i - 1) / 2;
+<pre><code>// 【语法提示】while 在条件成立时反复执行；整数 / 整数是整除，小数部分丢掉；swap 交换两个值
+while (arr[i] &gt; arr[(i - 1) / 2]) {  // 当 arr[i] &gt; arr[(i - 1) / 2] 成立时循环
+    swap(i, (i - 1) / 2);  // 交换 i 和  (i - 1) / 2
+    i = (i - 1) / 2;  // 把 (i - 1) / 2 的结果赋给 i
 }</code></pre>
 <p><code>i = 0</code> 时 <code>(0 - 1) / 2</code> 在 C++ 和 Java 里都是 <code>0</code>（整数除法向零截断），比较 <code>arr[0] &gt; arr[0]</code> 为假，循环自己停。<strong>所以这里不需要 <code>i &gt; 0</code> 的判断</strong>——不是漏写。换 Python 写就是 <code>-1</code>，会读到末元素，静默出错。</p>
 <p><strong><code>heapify(i, size)</code>：变小的数往下沉</strong>。比上浮多一步「选孩子」：</p>
-<pre><code>int l = i * 2 + 1;
-while (l &lt; size) {
+<pre><code>// 【语法提示】while 在条件成立时反复执行；if / else 根据条件走不同分支；
+//   a ? b : c：条件真取 b，假取 c；swap 交换两个值
+int l = i * 2 + 1;  // 定义 l，初值 = i * 2 + 1
+while (l &lt; size) {  // 当 l &lt; size 成立时循环
     int best = l + 1 &lt; size &amp;&amp; arr[l + 1] &gt; arr[l] ? l + 1 : l;  // ① 先选较大的孩子
     best = arr[best] &gt; arr[i] ? best : i;                        // ② 再拿孩子跟自己比
-    if (best == i) break;
-    swap(best, i);
-    i = best;
-    l = i * 2 + 1;
+    if (best == i) break;  // 如果 best == i 成立，跳出循环
+    swap(best, i);  // 交换 best 和  i
+    i = best;  // 把 best 的结果赋给 i
+    l = i * 2 + 1;  // 把 i * 2 + 1 的结果赋给 l
 }</code></pre>
 <p><strong>关键一步</strong>：<code>best</code> 的两次评选不能合并。少了 ①（直接 <code>best = l</code>），只有当左孩子恰好是较大那个时才碰巧对，右边大就会把小的换上来，堆立刻坏。</p>
 <p><strong>边界与易错</strong>：</p>
@@ -66,8 +69,9 @@ while (l &lt; size) {
 <p>原 Java 的 <code>main</code> 里 <code>heapSort1();</code> 是注释掉的，默认走 <code>heapSort2</code>——不是因为 <code>heapSort1</code> 错，而是建堆那一步的差距，推导和实测在下面。</p>
 <p><strong>状态与不变量</strong>：每轮循环开始时，<code>[0, size)</code> 是合法大根堆，<code>[size, n)</code> 已排好且其中每个元素都 ≥ 堆内任意元素。初始 <code>size = n</code> 时后缀是空区间，平凡成立。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>int size = n;
-while (size &gt; 1) {
+<pre><code>// 【语法提示】while 在条件成立时反复执行；++ 加 1，-- 减 1；swap 交换两个值
+int size = n;  // 定义 size，初值 = n
+while (size &gt; 1) {  // 当 size &gt; 1 成立时循环
     swap(0, --size);      // 堆顶（剩余最大值）落到下标 size，堆区同时缩 1
     heapify(0, size);     // 只在新 size 内下沉，别碰已排好的尾部
 }</code></pre>
@@ -89,11 +93,12 @@ while (size &gt; 1) {
 <span id="problem-code02_heapsort" aria-hidden="true"></span><h3 id="p3">三、Code02：LeetCode 912 排序数组（填函数版）</h3>
 <p><strong>关键观察</strong>：算法与 Code01 <strong>逐行同构</strong>，差别只在数据载体。Code01 是 ACM 风格：数组是类内 <code>inline static int arr[MAXN]</code>、<code>n</code> 是静态变量、<code>heapInsert(i)</code> 不传数组。这里是填函数风格：<code>vector&lt;int&gt;&amp; arr</code> 一路当参数传，长度从 <code>arr.size()</code> 现算。</p>
 <p><strong>关键一步</strong>：<code>sortArray</code> 只做一层分派：</p>
-<pre><code>static vector&lt;int&gt; sortArray(vector&lt;int&gt;&amp; nums) {
-    if ((int)nums.size() &gt; 1) {
-        heapSort2(nums);
+<pre><code>// 【语法提示】vector 是可变长数组；if / else 根据条件走不同分支；return 结束函数并返回结果
+static vector&lt;int&gt; sortArray(vector&lt;int&gt;&amp; nums) {  // 定义函数 sortArray
+    if ((int)nums.size() &gt; 1) {  // 如果 (int)nums.size() &gt; 1 成立，进入这个分支
+        heapSort2(nums);  // 调用 heapSort2(nums)
     }
-    return nums;
+    return nums;  // 返回 nums
 }</code></pre>
 <p>长度 <code>≤ 1</code> 直接返回，把 <code>n - 1 = -1</code> 这类退化输入挡在门外（虽然循环体本来也不会执行）。<code>(int)</code> 强转是为了 <code>size()</code> 的 <code>size_t</code> 和 <code>int</code> 比较不触发 <code>-Wall</code> 警告。</p>
 <p><strong>边界与易错</strong>：</p>

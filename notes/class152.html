@@ -37,19 +37,24 @@ a{color:var(--acc)}
 <hr>
 <span id="problem-code01_fhqtreapwithcount1" aria-hidden="true"></span><h3 id="p1">一、Code01：FHQ-Treap 词频压缩版（P3369）</h3>
 <p><strong>关键观察</strong>：旋转 Treap 用 <code>leftRotate/rightRotate</code> 修堆序，FHQ 改用「拆开再拼回去」——<strong>切点就是值域</strong>。<code>split(l, r, i, num)</code> 把以 <code>i</code> 为根的树按 <code>key ≤ num</code> 切成两棵：≤ 的部分挂到 <code>r</code>（右半树的哨兵）左边，> 的部分挂到 <code>l</code> 左边。<code>merge(l, r)</code> 要求 <code>l</code> 里所有 key 都小于 <code>r</code>，按优先级高者当根，剩下的递归接。</p>
-<pre><code>static void split(int l, int r, int i, int num) {
-    if (i == 0) { right[l] = left[r] = 0; }
-    else {
+<pre><code>// 【语法提示】if / else 根据条件走不同分支
+static void split(int l, int r, int i, int num) {  // 定义函数 split
+    if (i == 0) { right[l] = left[r] = 0; }  // 如果 i == 0 成立，执行大括号里的语句
+    else {  // 否则（上面条件不成立时）
+        // 如果 key[i] &lt;= num 成立，执行大括号里的语句
         if (key[i] &lt;= num) { right[l] = i; split(i, r, right[i], num); }
-        else { left[r] = i; split(l, i, left[i], num); }
-        up(i);
+        else { left[r] = i; split(l, i, left[i], num); }  // 否则（上面条件不成立时）
+        up(i);  // 调用 up(i)
     }
 }</code></pre>
 <p><code>l</code>、<code>r</code> 是<strong>两棵结果树的父节点槽位</strong>，不是节点——递归时把 <code>i</code> 挂到其中一边，再带着另一边继续往下切。<code>i == 0</code> 时给 <code>l</code> 和 <code>r</code> 收尾（<code>right[l] = left[r] = 0</code>），保证切出来的树末端干净。</p>
 <p><strong>关键一步</strong>：有了 split/merge，六种操作都是三行内的事。插入新值 <code>num</code>：</p>
-<pre><code>split(0, 0, head, num);          // right[0] 是 ≤num，left[0] 是 &gt;num
+<pre><code>// 【语法提示】整数 / 整数是整除，小数部分丢掉；++ 加 1，-- 减 1
+split(0, 0, head, num);          // right[0] 是 ≤num，left[0] 是 &gt;num
 key[++cnt] = num; count[cnt] = size[cnt] = 1;
+// 把 (double) rand() / RAND_MAX 的结果赋给 priority[cnt]
 priority[cnt] = (double) rand() / RAND_MAX;
+// 把 merge(merge(right[0], cnt), left[0]) 的结果赋给 head
 head = merge(merge(right[0], cnt), left[0]);</code></pre>
 <p>本实现带 <code>count[]</code> 词频：插入前先 <code>find(head, num)</code>，存在就 <code>changeCount(head, num, 1)</code> 只加词频，不新开节点；删除时 <code>count &gt; 1</code> 只减词频，否则才真删。<code>size[i] = size[left] + size[right] + count[i]</code> 记的是<strong>数字个数</strong>，所以排名、第 k 小都把重复值算多次——这是 <code>P3369</code> 要求的语义。</p>
 <p><strong>边界与易错</strong>：</p>
@@ -59,10 +64,12 @@ head = merge(merge(right[0], cnt), left[0]);</code></pre>
 <hr>
 <span id="problem-code02_fhqtreapwithoutcount1" aria-hidden="true"></span><h3 id="p2">二、Code02：FHQ-Treap 不压缩版（P3369）</h3>
 <p><strong>关键观察</strong>：不用 <code>count[]</code>，一个节点就是一个数，<code>size[i]</code> 是子树节点数。<code>add</code> 直接 split 出位置、新节点 merge 进去，不需要先 <code>find</code>；<code>remove</code> 用<strong>两次 split</strong> 把等值那一段整棵摘掉：先按 <code>num</code> 切，再对左半按 <code>num - 1</code> 切，第二次切出来的右半就是所有 <code>key == num</code> 的节点，把它的左右孩子拼起来即可。</p>
-<pre><code>split(0, 0, head, num);
-int lm = right[0]; int r = left[0];
-split(0, 0, lm, num - 1);
-int l = right[0]; int m = left[0];
+<pre><code>// 【语法提示】按右侧注释逐行读，先弄清变量含义再看流程
+split(0, 0, head, num);  // 调用 split(0, 0, head, num)
+int lm = right[0]; int r = left[0];  // 定义 lm，初值 = right[0]; int r = left[0]
+split(0, 0, lm, num - 1);  // 调用 split(0, 0, lm, num - 1)
+int l = right[0]; int m = left[0];  // 定义 l，初值 = right[0]; int m = left[0]
+// 把 merge(merge(l, merge(left[m], right[m])), r) 的结果赋给 head
 head = merge(merge(l, merge(left[m], right[m])), r);</code></pre>
 <p><code>rank(num)</code> 也是同一招：按 <code>num - 1</code> 切开，<code>size[right[0]] + 1</code> 就是答案，再 <code>merge(right[0], left[0])</code> 复原。这样不用写递归计数，但<strong>每次查询都改一次树</strong>，常数比 Code01 的 <code>small()</code> 大。</p>
 <p><strong>关键一步</strong>：<code>index(i, x)</code> 是纯递归下降，不改树：左子树够大就往左，<code>size[left]+1 &lt; x</code> 就往右并减掉 <code>size[left]+1</code>，否则当前节点就是答案。前驱/后继同样是「能往右就带着当前 key 往右」的递归。这四行是整个 FHQ 家族里唯一不需要 split/merge 的操作。</p>
@@ -74,8 +81,9 @@ head = merge(merge(l, merge(left[m], right[m])), r);</code></pre>
 <span id="problem-code03_texteditor1" aria-hidden="true"></span><h3 id="p3">三、Code03：文本编辑器（P4008）</h3>
 <p><strong>关键观察</strong>：把整个文本存成一棵<strong>隐式 Treap</strong>：中序就是文本顺序，节点不存下标，靠 <code>size</code> 定位。光标位置 <code>pos</code> 表示「光标左边有 <code>pos</code> 个字符」，于是「光标后 n 个字符」就是排名区间 <code>(pos, pos + n]</code>——切出来整体操作，再拼回去。</p>
 <p><strong>关键一步</strong>：<code>Move / Prev / Next</code> 只改 <code>pos</code>；<code>Insert</code> 在 <code>pos</code> 处切开，把新字符逐个 <code>merge</code> 到左半末尾；<code>Delete</code> 和 <code>Get</code> 都是「按 <code>pos + x</code> 切一刀、再按 <code>pos</code> 切一刀」，中间那段 <code>m</code> 就是目标区间：</p>
-<pre><code>split(0, 0, head, pos + x); int r = left[0], lm = right[0];
-left[0] = right[0] = 0;
+<pre><code>// 【语法提示】按右侧注释逐行读，先弄清变量含义再看流程
+split(0, 0, head, pos + x); int r = left[0], lm = right[0];
+left[0] = right[0] = 0;  // 把 right[0] = 0 的结果赋给 left[0]
 split(0, 0, lm, pos);       int l = right[0], m = left[0];
 // Delete: head = merge(l, r);   Get: 中序输出 m，再 merge(merge(l, m), r)</code></pre>
 <p><code>Insert</code> 时字符串里的字符要过滤：只有 ASCII <code>[32, 126]</code> 才算正文，<code>nextChar()</code> 循环跳过换行、空格、控制符。注意题目给的 <code>n</code> 就是有效字符数，所以读 <code>n</code> 次 <code>nextChar()</code> 即可，不会多读。</p>
@@ -88,10 +96,11 @@ split(0, 0, lm, pos);       int l = right[0], m = left[0];
 <span id="problem-code04_literarytree1" aria-hidden="true"></span><h3 id="p4">四、Code04：文艺平衡树（P3391）</h3>
 <p><strong>关键观察</strong>：区间翻转不需要真的动每个元素，只要在<strong>恰好覆盖该区间的子树根</strong>上打一个 <code>reverse</code> 标记，表示「这棵子树的中序要反过来」。真正需要左右顺序时（继续 split、merge、中序输出）再 <code>down</code>：交换左右孩子，把标记下传。</p>
 <p><strong>关键一步</strong>：<code>split</code> 改成<strong>按排名</strong>切：比较 <code>size[left[i]] + 1 &lt;= rank</code> 决定当前节点归左半还是右半，递归时排名要减去左子树大小。<code>merge</code> 在比较优先级<strong>之前</strong>先 <code>down</code>，否则优先级高的那棵树左右还是反的，接出来的中序会乱。翻转区间 <code>[x, y]</code>：</p>
-<pre><code>split(0, 0, head, y);  int lm = right[0], r = left[0];
+<pre><code>// 【语法提示】按右侧注释逐行读，先弄清变量含义再看流程
+split(0, 0, head, y);  int lm = right[0], r = left[0];
 split(0, 0, lm, x - 1); int l = right[0], m = left[0];
-reverse[m] = !reverse[m];
-head = merge(merge(l, m), r);</code></pre>
+reverse[m] = !reverse[m];  // 把 !reverse[m] 的结果赋给 reverse[m]
+head = merge(merge(l, m), r);  // 把 merge(merge(l, m), r) 的结果赋给 head</code></pre>
 <p><code>down(i)</code> 只在 <code>reverse[i]</code> 时交换孩子并给两个孩子取反——标记是「待办」，不是「已经翻好」。</p>
 <p><strong>边界与易错</strong>：</p>
 <ul><li><code>split</code> 和 <code>merge</code> 里都必须 <code>down</code>：<code>split</code> 一进来就 <code>down(i)</code>，<code>merge</code> 在选根之前 <code>down(l)</code> 或 <code>down(r)</code>。</li><li><code>down</code> 给 <code>left[i]/right[i]</code> 取反时要先交换孩子再取反，否则取反的是交换前的孩子。</li><li><code>inorder</code> 也要 <code>down</code>，否则输出的是翻转前的顺序。</li><li><code>reverse</code> 字段名和 <code>std::reverse</code> 重名，但它是类成员，成员名优先，不会歧义；不要图省事改成 <code>rev</code> 又只改一半。</li><li>初始序列 <code>1..n</code> 按顺序 merge 建树，等价于按 rank 插入，<code>priority</code> 随机即可。</li><li><code>x == y</code> 时翻一个元素，打标记也无害；<code>x &gt; y</code> 题目不会给。</li></ul>
@@ -101,10 +110,12 @@ head = merge(merge(l, m), r);</code></pre>
 <span id="problem-code05_persistentfhqtreap1" aria-hidden="true"></span><h3 id="p5">五、Code05：可持久化平衡树（P3835）</h3>
 <p><strong>关键观察</strong>：FHQ 的修改只发生在<strong>一条从根到叶的路径</strong>上，所以「可持久化」= 路径上每个被改到的节点先 <code>copy</code> 一份，改副本，老版本原封不动。<code>head[v]</code> 存每个版本的根。</p>
 <p><strong>关键一步</strong>：<code>split</code> 和 <code>merge</code> 一进门就 <code>i = copy(i)</code> / <code>l = copy(l)</code>，<code>add/remove</code> 把新根写进 <code>head[新版本]</code>；查询类操作不 copy，直接 <code>head[i] = head[version]</code> 共享根。删除仍然用两次 split 摘等值段：</p>
-<pre><code>static int copy(int i) {
+<pre><code>// 【语法提示】++ 加 1，-- 减 1；return 结束函数并返回结果
+static int copy(int i) {  // 定义函数 copy
     key[++cnt] = key[i]; left[cnt] = left[i]; right[cnt] = right[i];
+    // 把 size[i]; priority[cnt] = priority[i] 的结果赋给 size[cnt]
     size[cnt] = size[i]; priority[cnt] = priority[i];
-    return cnt;
+    return cnt;  // 返回 cnt
 }</code></pre>
 <p><strong>为什么 0 号槽必须清空</strong>：split 用节点 0 当「空树收集器」，会往 <code>left[0]/right[0]</code> 上挂东西。如果正好基于 0 版本（空树）做 add/remove，<code>head[v]</code> 可能就是从 0 号槽拼出来的脏树。所以每次用完立刻 <code>left[0] = right[0] = 0</code>，保证 0 版本永远是空树——这行注释在两份代码里都特意标了出来。</p>
 <p><strong>边界与易错</strong>：</p>
@@ -115,8 +126,11 @@ head = merge(merge(l, m), r);</code></pre>
 <span id="problem-code06_persistentliterarytree1" aria-hidden="true"></span><h3 id="p6">六、Code06：可持久化文艺平衡树（P5055）</h3>
 <p><strong>关键观察</strong>：隐式 Treap + 可持久化 + 懒标记，三样叠在一起。和 Code05 的差别是：split 按<strong>排名</strong>切，节点多存一个 <code>sum</code>，<code>down</code> 下传翻转标记时<strong>孩子也要先 copy</strong>——否则给老版本的孩子取反会污染历史版本。</p>
 <p><strong>关键一步</strong>：<code>down</code> 里对两个孩子「先 copy、再取反」，然后交换左右：</p>
-<pre><code>if (reverse[i]) {
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；swap 交换两个值
+if (reverse[i]) {  // 如果 reverse[i] 成立，进入这个分支
+    // 如果 left[i] 成立，执行大括号里的语句
     if (left[i])  { left[i] = copy(left[i]);   reverse[left[i]] = !reverse[left[i]]; }
+    // 如果 right[i] 成立，执行大括号里的语句
     if (right[i]) { right[i] = copy(right[i]); reverse[right[i]] = !reverse[right[i]]; }
     swap(left[i], right[i]); reverse[i] = false;
 }</code></pre>
@@ -130,11 +144,12 @@ head = merge(merge(l, m), r);</code></pre>
 <span id="problem-followup1" aria-hidden="true"></span><h3 id="p7">七、FollowUp：数据加强版（P6136）</h3>
 <p><strong>关键观察</strong>：功能与 Code02 完全一样，但数据加强且<strong>强制在线</strong>：每行 <code>op x</code> 的 <code>x</code> 要先异或上一次询问的答案。不能离线离散化，必须真维护结构。输入还多了「初始 <code>n</code> 个数」，要先全部插入。</p>
 <p><strong>关键一步</strong>：维护 <code>lastAns</code> 与 <code>ans</code>：解码 <code>x ^= lastAns</code>，查询类操作（3/4/5/6）更新 <code>lastAns</code> 并把答案异或进 <code>ans</code>，插入删除不更新：</p>
-<pre><code>x = in.readInt() ^ lastAns;
-if (op == 1) add(x);
-else if (op == 2) remove(x);
-else { lastAns = ...; ans ^= lastAns; }
-out.println(ans);</code></pre>
+<pre><code>// 【语法提示】if / else 根据条件走不同分支
+x = in.readInt() ^ lastAns;  // 把 in.readInt() ^ lastAns 的结果赋给 x
+if (op == 1) add(x);  // 如果 op == 1 成立，执行 add(x)
+else if (op == 2) remove(x);  // 否则如果 op == 2 成立，执行 remove(x)
+else { lastAns = ...; ans ^= lastAns; }  // 否则（上面条件不成立时）
+out.println(ans);  // 调用 out.println(ans)</code></pre>
 <p>最后输出的是<strong>所有查询答案的异或和</strong>，不是和，也不是最后一次答案。前驱/后继不存在时 <code>INT_MIN / INT_MAX</code> 也参与异或——所以答案可能是负数。</p>
 <p><strong>边界与易错</strong>：</p>
 <ul><li><code>x ^= lastAns</code> 只对 <code>x</code> 做，<code>op</code> 不解码；插入/删除不更新 <code>lastAns</code>。</li><li>初始 <code>n</code> 个数用 <code>add</code> 逐个插，<code>rand</code> 每个节点一次。</li><li><code>MAXN = 2000001</code> 是给 <code>n + m ≤ 2×10^5</code> 留的余量；<code>priority</code> 用 <code>double</code>。</li><li><code>remove</code> 仍是 set 语义（删所有等值），P6136 的数据要按「删一个」理解时用词频版；本文件与 Code02 同源。</li><li>在线题的样例手算容易错：解码后的 <code>x</code> 才是参数，别拿原文的 <code>x</code> 去比对。</li></ul>

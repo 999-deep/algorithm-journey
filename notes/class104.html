@@ -38,7 +38,8 @@ a{color:var(--acc)}
 <span id="problem-code01_longestpalindromesubstring" aria-hidden="true"></span><h3 id="p1">一、Code01：最长回文子串（LeetCode 5）</h3>
 <p><strong>关键观察</strong>：<code>p[i] - 1</code> 就是以 <code>i</code> 为中心的真实回文长度（<code>p</code> 是在带 <code>#</code> 的 <code>ss</code> 上含中心算的半径）。但 <code>substr</code> 要的是<strong>起点和长度</strong>，所以除了长度还得记住「这个最长回文串的右端点在原串的哪里」。第二个公式：真实回文右端点 <code>= (i + p[i] - 1) / 2</code>。</p>
 <p><strong>关键一步</strong>：在 Manacher 的循环里顺手把两个量一起更新，别返回长度而是让成员变量记状态：</p>
-<pre><code>if (len &gt; max) {
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；整数 / 整数是整除，小数部分丢掉
+if (len &gt; max) {  // 如果 len &gt; max 成立，进入这个分支
     max = len - 1;                 // 真实长度
     end = (i + len - 1) / 2;       // 真实回文串的右端点（含）
 }</code></pre>
@@ -51,8 +52,10 @@ a{color:var(--acc)}
 <span id="problem-code02_numberofpalindromesubstrings" aria-hidden="true"></span><h3 id="p2">二、Code02：回文子串数量（LeetCode 647）</h3>
 <p><strong>关键观察</strong>：以 <code>i</code> 为中心、<strong>互不相同</strong>的回文串个数恰好是 <code>p[i] / 2</code>。因为以 <code>i</code> 为中心能取到的长度是 <code>1, 3, 5, …, 2p[i]-1</code> 这些「在 <code>ss</code> 上的奇数长度」，映射回原串就是一系列「以同一点为一侧中心的偶数长度」或「以同一字符为中心的奇数长度」，个数正好一半半径。</p>
 <p><strong>关键一步</strong>：整个函数就是一行累加，<code>i</code> 从 0 走到 <code>n-1</code>（<code>n = 2m+1</code>，<code>i</code> 为偶是 <code>'#'</code> 中心出偶数长度，<code>i</code> 为奇是字符中心出奇数长度，两种中心一个不漏）：</p>
-<pre><code>for (int i = 0; i &lt; n; i++) {
-    ans += p[i] / 2;
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；整数 / 整数是整除，小数部分丢掉；
+//   ++ 加 1，-- 减 1
+for (int i = 0; i &lt; n; i++) {  // for 循环：i &lt; n 时执行，每轮 i++
+    ans += p[i] / 2;  // ans 加上 p[i] / 2
 }</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ul><li>别写成 <code>(p[i] - 1) / 2</code> 或直接 <code>p[i] - 1</code>：<code>p[i]/2</code> 是<strong>个数</strong>，<code>p[i]-1</code> 是长度，两者只在 <code>p[i] = 2</code> 时巧合相等。</li><li><code>i</code> 必须扫满 0..n-1，包括首尾两个 <code>'#'</code>（它们各自 <code>p = 1</code>，除法后贡献 0，无害）。</li><li>答案规模：<code>n=1000</code> 最多 <code>500500</code>，<code>int</code> 够；但 1e5 长度的全 a 串约 5e9，<strong>必须用 <code>long long</code></strong>，本实现返回 <code>int</code>，是照抄 LeetCode 的原签名（力扣约束 <code>n ≤ 1000</code>），拿去打 1e5 的题要先改返回类型。</li></ul>
@@ -62,15 +65,19 @@ a{color:var(--acc)}
 <span id="problem-code03_splitmaximumpalindromes" aria-hidden="true"></span><h3 id="p3">三、Code03：不重叠回文子串的最大数目（LeetCode 2472）</h3>
 <p><strong>关键观察</strong>：这是一道贪心题，贪心点在于「<strong>在某个左端点 <code>l</code> 上，只要存在长度 ≥ k 的回文，就一定取其中最短的那一个</strong>」。因为取更短的只会给后面留更多空间，不会减少答案数。于是问题变成：从当前 <code>l</code> 出发，找<strong>最短</strong>的、长度 ≥ k 的回文，答案 +1，然后把 <code>l</code> 移到这个回文的后面继续。</p>
 <p><strong>关键一步</strong>：把 Manacher 的左边界从 <code>0</code> 换成 <code>l</code>，一次 <code>find(l, k)</code> 就能找全「起点 ≥ l」的所有回文里最短的那个：</p>
-<pre><code>int find(int l, int k) {
-    for (int i = l, c = l, r = l, len; i &lt; n; i++) {
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   a ? b : c：条件真取 b，假取 c；++ 加 1，-- 减 1
+int find(int l, int k) {  // 定义函数 find
+    for (int i = l, c = l, r = l, len; i &lt; n; i++) {  // for 循环：i &lt; n 时执行，每轮 i++
+        // 把 r &gt; i ? min(p[2 * c - i], r - i) : 1 的结果赋给 len
         len = r &gt; i ? min(p[2 * c - i], r - i) : 1;
         while (i + len &lt; n &amp;&amp; i - len &gt;= l &amp;&amp; ss[i + len] == ss[i - len]) len++;
-        if (i + len &gt; r) { r = i + len; c = i; }
-        p[i] = len;
+        if (i + len &gt; r) { r = i + len; c = i; }  // 如果 i + len &gt; r 成立，执行大括号里的语句
+        p[i] = len;  // 把 len 的结果赋给 p[i]
+        // 如果 ++len &gt; k 成立，返回 i + k + (ss[i + k] != '#' ? 1 : 0)
         if (++len &gt; k) return i + k + (ss[i + k] != '#' ? 1 : 0);
     }
-    return -1;
+    return -1;  // 返回 -1
 }</code></pre>
 <p>三个细节：</p>
 <ol><li><code>i - len &gt;= l</code> 是核心，它保证算出的 <code>p[i]</code> 是「在 <code>[l, n)</code> 内」的长度下界。</li><li><code>if (++len &gt; k)</code> 里的 <code>++len</code> 是<strong>真实长度</strong>（<code>len</code> 本身是半径，半径 -1 = 真实长度，所以先加 1 再比 <code>k</code>）。</li><li>返回值是<strong>下一次的起点在 <code>ss</code> 上的坐标</strong>：<code>k</code> 为偶数时 <code>i+k</code> 是 <code>'#'</code> 位，直接可用；<code>k</code> 为奇数时 <code>i+k</code> 是字符位，要 <code>+1</code> 跳到后面的 <code>'#'</code>，这就是 <code>(ss[i+k] != '#')</code> 那个三元的作用。</li></ol>
@@ -82,13 +89,17 @@ a{color:var(--acc)}
 <span id="problem-code04_topkoddlengthproduct" aria-hidden="true"></span><h3 id="p4">四、Code04：拉拉队排练（洛谷 P1659，快速幂）</h3>
 <p><strong>关键观察</strong>：题目要的是「长度前 <code>k</code> 大的奇数回文子串长度之积」，而 Manacher 给的是<strong>每个中心的最长半径</strong>。<code>cnt[L]++</code>（<code>i</code> 取奇数位、<code>L = p[i]-1</code>）统计的是「最长奇数回文长度恰好为 <code>L</code> 的中心有几个」。但「长度 ≥ L 的奇数回文有多少个」还要<strong>后缀和</strong>：一个长度 <code>L+2</code> 的回文，内部天然含一个同中心的长度 <code>L</code> 的回文。所以 <code>cnt</code> 必须从长到短累加成 <code>sum</code>。</p>
 <p><strong>关键一步</strong>：从最长奇数长度往下，每层用 <code>min(k, sum)</code> 次要这个长度，然后扣掉 <code>sum</code>：</p>
-<pre><code>long long sum = 0, ans = 1;
+<pre><code>// 【语法提示】long long 是 64 位整数（约 ±9×10^18），防溢出；for 按「初值；条件；更新」重复执行；
+//   a ? b : c：条件真取 b，假取 c；% 是取余
+long long sum = 0, ans = 1;  // 定义 sum，初值 = 0, ans = 1
+// for 循环：len &gt;= 1 &amp;&amp; k &gt; 0 时执行，每轮 len -= 2
 for (int len = (m &amp; 1) ? m : m - 1; len &gt;= 1 &amp;&amp; k &gt; 0; len -= 2) {
     sum += cnt[len];                 // 长度 &gt;= len 的奇数回文个数
+    // 把 ans * power(len, min(k, sum)) % MOD 的结果赋给 ans
     ans = ans * power(len, min(k, sum)) % MOD;
-    k -= sum;
+    k -= sum;  // k 减去 sum
 }
-return k &gt; 0 ? -1 : (int)ans;</code></pre>
+return k &gt; 0 ? -1 : (int)ans;  // 返回 k &gt; 0 ? -1 : (int)ans</code></pre>
 <p><code>min(k, sum)</code> 是必须的：同长度的 <code>sum</code> 个回文可能用不完（<code>k</code> 更小），只取 <code>k</code> 个。而 <code>k -= sum</code> 而不是 <code>k -= min(k,sum)</code>——<code>k</code> 是 <code>long long</code>，被扣成负数正好当退出条件用，语义更清楚。</p>
 <p><strong>边界与易错</strong>：</p>
 <ul><li><code>k</code>、<code>sum</code>、<code>ans</code> 都是 <code>long long</code>：P1659 的 <code>K</code> 能到 <code>1e12</code>，<code>sum</code> 最坏是全部中心数。</li><li>起点必须是<strong>奇数</strong>长度：<code>(m &amp; 1) ? m : m - 1</code>。串长是偶数时没有长度等于 <code>m</code> 的奇回文。</li><li>只统计 <code>i</code> 为奇数的位置（字符中心），<code>i</code> 偶数是 <code>'#'</code> 中心，只出偶数长度回文，本题不要。</li><li>静态表约 140MB（<code>p</code> 80MB + <code>cnt</code> 40MB + <code>ss</code> 20MB）。洛谷上 P1659 内存卡 128MB，<strong>要把 <code>MAXN</code> 改成 <code>1000002</code></strong>，逻辑完全不变；本机按原 Java 的 <code>10000001</code> 保留。</li><li><strong><code>compute</code> 不清 <code>cnt</code></strong>：同一进程里连调两次，<code>cnt</code> 会叠加，答案必错。<code>tests.cpp</code> 里专门包了一层 <code>compute04</code> 每次 <code>fill(cnt, cnt + |s| + 2, 0)</code>；ACM 单次运行不受影响。</li><li>快速幂的指数最大 <code>1e12</code>，循环里 <code>e &gt;&gt;= 1</code>，别写成 <code>int</code> 指数。</li><li><code>power</code> 底数用 <code>long long</code> 传（<code>power(len, take)</code>），<code>len*len</code> 在 <code>int</code> 里会溢出。</li></ul>
@@ -98,12 +109,15 @@ return k &gt; 0 ? -1 : (int)ans;</code></pre>
 <span id="problem-code05_longestdoublepalindrome" aria-hidden="true"></span><h3 id="p5">五、Code05：最长双回文串（洛谷 P4555）</h3>
 <p><strong>关键观察</strong>：双回文串 = 在某两个字符之间切一刀，左边那段以切点为终点且是回文、右边那段以切点为起点且是回文。所以对<strong>每个可能的切点</strong>求两个量——「以它结尾的最长回文长度」<code>left[j]</code> 和「以它开头的最长回文长度」<code>right[j]</code>——答案就是 <code>max(left[j] + right[j])</code>。</p>
 <p><strong>关键一步</strong>：Manacher 之后不做逐点暴力，而是用「区间覆盖」把每个中心的半径摊到它的端点上。<code>j</code> 只朝一个方向走，遇到更长就覆盖、否则跳过，整体线性：</p>
-<pre><code>// left[j]：以 ss[j] 结尾的最长回文长度（j 为 '#' 位，即真实字符之间的断点）
-for (int i = 0, j = 0; i &lt; n; i++)
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；++ 加 1，-- 减 1
+// left[j]：以 ss[j] 结尾的最长回文长度（j 为 '#' 位，即真实字符之间的断点）
+for (int i = 0, j = 0; i &lt; n; i++)  // for 循环：i &lt; n 时执行，每轮 i++
+    // 当 i + p[i] &gt; j 成立时循环，执行大括号里的语句
     while (i + p[i] &gt; j) { left[j] = j - i; j += 2; }
 
 // right[j]：以 ss[j] 开头的最长回文长度
-for (int i = n - 1, j = n - 1; i &gt;= 0; i--)
+for (int i = n - 1, j = n - 1; i &gt;= 0; i--)  // for 循环：i &gt;= 0 时执行，每轮 i--
+    // 当 i - p[i] &lt; j 成立时循环，执行大括号里的语句
     while (i - p[i] &lt; j) { right[j] = i - j; j -= 2; }</code></pre>
 <p><code>left[j] = j - i</code> 的含义：中心在 <code>i</code>、右端点在 <code>j</code>，半径就是 <code>j - i</code>，而半径 -1 是真实长度——这里存的是 <code>ss</code> 上的半径，跟答案的求和单位一致，所以后面直接相加不用换算。</p>
 <p><strong>边界与易错</strong>：</p>

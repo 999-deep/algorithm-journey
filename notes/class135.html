@@ -37,25 +37,35 @@ a{color:var(--acc)}
 <p><strong>关键观察</strong>：同余方程组和实数方程组在结构上完全一样——只要模数 <code>MOD</code> 是质数，<code>1..MOD-1</code> 全都有逆元，那么「除以主元」就有唯一合法替代：乘它的逆元。于是整个模版只比 133 多三件事：建逆元表、消元不做除法、归一化前要判断主元能不能定值。课堂用 <code>MOD = 7</code> 跑同一个模版四遍，覆盖唯一解 / 矛盾 / 多解 / 主元依赖自由元四种形态。</p>
 <p><strong>关键一步</strong>：</p>
 <p>1）逆元表线性递推（讲解 099），<code>O(MOD)</code>：</p>
-<pre><code>inv[1] = 1;
-for (int i = 2; i &lt; MOD; i++)
+<pre><code>// 【语法提示】long long 是 64 位整数（约 ±9×10^18），防溢出；for 按「初值；条件；更新」重复执行；
+//   % 是取余；整数 / 整数是整除，小数部分丢掉
+inv[1] = 1;  // 把 1 的结果赋给 inv[1]
+for (int i = 2; i &lt; MOD; i++)  // for 循环：i &lt; MOD 时执行，每轮 i++
+    // 计算右边表达式的结果，赋给 inv[i]
     inv[i] = (int)(MOD - (long long)inv[MOD % i] * (MOD / i) % MOD);</code></pre>
 <p><code>MOD = 7</code> 时得到 <code>1,4,5,2,3,6</code>（<code>inv[2]=4</code>，<code>2*4=8≡1</code>）。</p>
 <p>2）消元<strong>不求逆元</strong>，用 <code>gcd</code> 把两行主元系数化到互质，再「两边同乘、相减」：</p>
-<pre><code>int g = gcd(mat[j][i], mat[i][i]);
+<pre><code>// 【语法提示】% 是取余；整数 / 整数是整除，小数部分丢掉
+int g = gcd(mat[j][i], mat[i][i]);  // 定义 g，初值 = gcd(mat[j][i], mat[i][i])
 int a = mat[i][i] / g;   // 第 i 行乘 a
 int b = mat[j][i] / g;   // 第 j 行乘 b
+// 计算右边表达式的结果，赋给 mat[j][k]
 mat[j][k] = ((mat[j][k] * a - mat[i][k] * b) % MOD + MOD) % MOD;</code></pre>
 <p>乘完两行第 <code>i</code> 列都是 <code>mat[i][i]/g * mat[j][i]</code>，相减为 0。只做乘减、不查逆元表，常数更小；<code>a</code> 是主元除以其因子，仍与质数 <code>MOD</code> 互质，所以行变换可逆、方程组同解。</p>
 <p>3）<strong>本集的重点</strong>：<code>j &lt; i</code> 且第 <code>j</code> 行已有主元时，第 <code>j</code> 行整体乘了 <code>a</code>，那么 <code>j..i-1</code> 列（主元自己的系数 + 更早的自由元的系数）也必须乘 <code>a</code>：</p>
-<pre><code>if (j &lt; i &amp;&amp; mat[j][j] != 0) {
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；% 是取余；
+//   ++ 加 1，-- 减 1
+if (j &lt; i &amp;&amp; mat[j][j] != 0) {  // 如果 j &lt; i &amp;&amp; mat[j][j] != 0 成立，进入这个分支
     for (int k = j; k &lt; i; k++) mat[j][k] = (mat[j][k] * a) % MOD;
 }
 for (int k = i; k &lt;= n + 1; k++)   // 正常消元
+    // 计算右边表达式的结果，赋给 mat[j][k]
     mat[j][k] = ((mat[j][k] * a - mat[i][k] * b) % MOD + MOD) % MOD;</code></pre>
 <p>少了第一个循环，多解时矩阵里「主元 = 自由元的线性组合」这个关系就被破坏，只能勉强算出不受自由元影响的那部分主元。</p>
 <p>4）归一化前判断主元是否被自由元影响：只有 <code>i+1..n</code> 列全零才允许定值。</p>
-<pre><code>if (!flag) { mat[i][n+1] = mat[i][n+1] * inv[mat[i][i]] % MOD; mat[i][i] = 1; }</code></pre>
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；% 是取余
+// 如果 !flag 成立，执行大括号里的语句
+if (!flag) { mat[i][n+1] = mat[i][n+1] * inv[mat[i][i]] % MOD; mat[i][i] = 1; }</code></pre>
 <p><strong>状态与不变量</strong>：<code>mat[1..n][1..n+1]</code>，前 <code>n</code> 列系数、第 <code>n+1</code> 列右端。消元后：<code>mat[i][i] != 0</code> 是主元行，<code>i+1..n</code> 列的非零系数就是它依赖的自由元；<code>mat[i][i] == 0</code> 说明第 <code>i</code> 列是自由元列；某行系数全零而右端非零就是 <code>0 = 非零</code> 的矛盾行。</p>
 <p><strong>边界与易错</strong>：</p>
 <ul><li>消元过程不限「主元是不是 1」，所以<strong>不要</strong>在消元中途乘逆元归一化，只在最后能定值的行上做一次。</li><li><code>mat[i][i] == 0</code> 时不能乘 <code>inv[0]</code>（<code>inv[0]</code> 根本不存在，数组里是 0）。本模版靠外层 <code>if (mat[i][i] != 0)</code> 与「<code>i+1..n</code> 全零」两个判断避开，改写时顺序不能乱。</li><li>系数保证初始非负；中途 <code>mat[j][k]*a - mat[i][k]*b</code> 会出负数，必须 <code>(% MOD + MOD) % MOD</code>。</li><li>四个例子里第三例和第四例都是多解，区别只在第四例的 <code>x2</code> 还挂着 <code>x3</code> 的系数——这正是「关系是否维护」的判别样例。</li><li><code>swap</code> 在 <code>ShowDetails</code> 里换的是 <code>1..MAXN-1</code> 整行（<code>MAXN=101</code>），本题 <code>n=3</code>，多换的列是零，无所谓；在 <code>Code01</code> 里就必须只换 <code>1..s+1</code>。</li></ul>
@@ -71,12 +81,16 @@ for (int k = i; k &lt;= n + 1; k++)   // 正常消元
 <pre><code>2*x[i][j] + Σ_{四邻} x ≡ -a[i][j]  (mod 3)   即右端 (3 - a[i][j]) % 3</code></pre>
 <p>因为刷 3 下等于没刷，答案只需在 <code>{0,1,2}</code> 里取，总次数就是 <code>Σ x</code>。题目保证有解、允许任意方案——<strong>这句话正是可以砍掉「主元-自由元关系维护」的依据</strong>：自由元全部按 0 处理，主元就不可能被自由元影响。</p>
 <p><strong>关键一步</strong>：<code>prepare()</code> 按几何填系数（对角线 2、四邻 1），消元里把上一节第 3 步简化成<strong>只乘主元自己那一格</strong>：</p>
-<pre><code>if (j &lt; i &amp;&amp; mat[j][j] != 0) {
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；% 是取余
+if (j &lt; i &amp;&amp; mat[j][j] != 0) {  // 如果 j &lt; i &amp;&amp; mat[j][j] != 0 成立，进入这个分支
     // 只调整 j 行主元的系数，不管 j 行对自由元的系数 —— 自由元默认不操作
-    mat[j][j] = (mat[j][j] * a) % MOD;
+    mat[j][j] = (mat[j][j] * a) % MOD;  // 把 (mat[j][j] * a) % MOD 的结果赋给 mat[j][j]
 }</code></pre>
 <p>最后也不判断「是否被自由元影响」，直接统一归一：</p>
-<pre><code>for (int i = 1; i &lt;= n; i++)
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；% 是取余；
+//   ++ 加 1，-- 减 1
+for (int i = 1; i &lt;= n; i++)  // for 循环：i &lt;= n 时执行，每轮 i++
+    // 如果 mat[i][i] != 0 成立，执行 mat[i][n+1] = mat[i][n+1] * inv[mat[i][i]] % MOD
     if (mat[i][i] != 0) mat[i][n+1] = mat[i][n+1] * inv[mat[i][i]] % MOD;</code></pre>
 <p>输出时总次数先累加，再按行优先打印坐标：<code>while (mat[id][s+1]-- &gt; 0) cout &lt;&lt; i &lt;&lt; &quot; &quot; &lt;&lt; j &lt;&lt; &quot;\n&quot;;</code>（顺带把值改成 -1，打印完别再读这一列）。</p>
 <p><strong>边界与易错</strong>：</p>
@@ -88,7 +102,9 @@ for (int k = i; k &lt;= n + 1; k++)   // 正常消元
 <span id="problem-code02_widgetfactory" aria-hidden="true"></span><h3 id="p3">三、Code02：Widget Factory（工具工厂）</h3>
 <p><strong>关键观察</strong>：<code>n</code> 种工具各有一个固定天数 <code>x_t ∈ [3,9]</code>，但记录只给「起始星期、结束星期」，能拿到的信息只有<strong>总天数模 7</strong>——这就是模数取 7 的原因。一条记录是一个方程：工具 <code>t</code> 出现几次就是几倍系数，右端是 <code>day(et) - day(st) + 1</code>。记录数 <code>m</code> 与工具数 <code>n</code> 不一定相等，所以取 <code>s = max(n, m)</code> 补成方阵（缺行补零行、缺列补零列），多出来的方程正好用来判矛盾，多出来的列就是纯自由元。</p>
 <p><strong>关键一步</strong>：把一条记录写进一行，然后照搬第一节的<strong>完整模版</strong>（含 <code>j..i-1</code> 列修正），最后用三态判定：</p>
-<pre><code>for (int i = 1; i &lt;= s; i++) {
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   ++ 加 1，-- 减 1
+for (int i = 1; i &lt;= s; i++) {  // for 循环：i &lt;= s 时执行，每轮 i++
     if (mat[i][i] == 0 &amp;&amp; mat[i][s+1] != 0) { sign = -1; break; } // 矛盾
     if (i &lt;= n &amp;&amp; mat[i][i] == 0) sign = 0;                        // 多解
 }</code></pre>

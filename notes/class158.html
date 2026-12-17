@@ -37,12 +37,14 @@ a{color:var(--acc)}
 <p><strong>题目</strong>：n 个数，m 次查询 <code>l r</code>：把 <code>arr[l..r]</code> 中每个数<strong>第一次出现</strong>的位置按位置排成序列，长度记为 s，输出序列里第 <code>s/2</code>（向上取整）个位置。强制在线：<code>a=(给定l+lastAns)%n+1</code>，<code>b=(给定r+lastAns)%n+1</code>，真实 <code>l=min(a,b)</code>、<code>r=max(a,b)</code>。<code>n,m ≤ 2×10^5</code>，多组数据。</p>
 <p><strong>关键观察</strong>：<strong>从右往左</strong>建版本。<code>root[i]</code> 只保留「每个数在 <code>[i..n]</code> 中第一次出现的位置」，一个位置有标记记 1，否则 0。走到 i 时，如果 <code>arr[i]</code> 以前出现过（位置 <code>pos</code>），就先把 <code>pos</code> 的 1 减掉，再把 i 加 1——这样版本里每个值永远只有一个标记，且是最靠左的那个。于是 <code>root[l]</code> 在 <code>[l,r]</code> 内的标记数，恰好就是 <code>arr[l..r]</code> 的不同值个数 s；第 k 个 1 的位置就是第 k 个「首次出现位置」。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>if (pos[arr[i]] == 0) root[i] = update(i, 1, 1, n, root[i + 1]);
-else {
+<pre><code>// 【语法提示】if / else 根据条件走不同分支
+// 如果 pos[arr[i]] == 0 成立，执行 root[i] = update(i, 1, 1, n, root[i + 1])
+if (pos[arr[i]] == 0) root[i] = update(i, 1, 1, n, root[i + 1]);
+else {  // 否则（上面条件不成立时）
     root[i] = update(pos[arr[i]], -1, 1, n, root[i + 1]);  // 旧位置消掉
     root[i] = update(i, 1, 1, n, root[i]);                 // 新位置记上
 }
-pos[arr[i]] = i;</code></pre>
+pos[arr[i]] = i;  // 把 i 的结果赋给 pos[arr[i]]</code></pre>
 <p>查询：<code>s = querySize(l, r, root[l])</code>，<code>k = (s + 1) / 2</code>，再 <code>queryKth</code>。</p>
 <p><strong>边界与易错</strong>：</p>
 <ul><li>节点池按 <code>41n</code> 开：最坏整个数组同一种数时，除 i=n 外每个位置都要两次 <code>update</code>，实测 <code>n = m = 2×10^5</code> 用了 7,875,692 个节点，原来的 <code>37n</code>（7,400,074）装不下。</li><li>解码后必须先取 <code>min/max</code>，否则 l 可能大于 r。</li><li><code>s/2</code> 向上取整写成 <code>(s+1)/2</code>，不是 <code>s/2</code>。</li><li>多组数据每次 <code>init()</code> 清 <code>cnt</code> 和 <code>pos[]</code>；输出格式是 <code>Case #t:</code> 后每个答案前一个空格。</li><li><code>arr[i]</code> 值域到 2e5，<code>pos</code> 按值下标开。</li></ul>
@@ -53,9 +55,11 @@ pos[arr[i]] = i;</code></pre>
 <p><strong>题目</strong>：n 个数，m 次查询 <code>l r</code>，输出 <code>arr[l..r]</code> 里没有出现的最小自然数（0 算自然数）。要求在线。<code>n,m ≤ 2×10^5</code>，<code>0 ≤ arr[i] ≤ 2×10^5</code>。</p>
 <p><strong>关键观察</strong>：对每个前缀 r 建版本，节点维护「该值域区间内，每个数字<strong>最近一次出现位置</strong>的最小值」<code>lateLeft</code>。查询 <code>[l,r]</code> 用 <code>root[r]</code>：如果左半的 <code>lateLeft &lt; l</code>，说明左半至少有一个数字最近一次出现早于 l（也就是在 <code>[l,r]</code> 里没出现），缺失的一定在左半；否则左半全都出现过，缺失的在右半。一路走到叶，就是最小的缺失值。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>// update 到叶：lateLeft[rt] = i；回溯：lateLeft[rt] = min(lateLeft[ls], lateLeft[rs])
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；return 结束函数并返回结果
+// update 到叶：lateLeft[rt] = i；回溯：lateLeft[rt] = min(lateLeft[ls], lateLeft[rs])
+// 如果 lateLeft[ls[i]] &lt; pos 成立，返回 query(pos, l, mid, ls[i])
 if (lateLeft[ls[i]] &lt; pos) return query(pos, l, mid, ls[i]);
-else return query(pos, mid + 1, r, rs[i]);</code></pre>
+else return query(pos, mid + 1, r, rs[i]);  // 否则走这个分支</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ul><li>值域取 <code>0..n</code>：区间长度最多 n+1 个位置，mex 不会超过 n。</li><li><code>arr[i] &gt; n</code> 或 <code>&lt; 0</code> 时<strong>不能</strong> update，直接 <code>root[i] = root[i-1]</code>，否则越界或破坏下标语义。</li><li><code>lateLeft</code> 初值 0 表示「从没出现过」，而查询参数 l ≥ 1，所以 0 < l 恒成立，缺失值总会被找到。</li><li>查询传的是 <code>root[r]</code> 和参数 <code>l</code>，别把两者写反。</li><li><code>MAXT = 22n</code>。</li></ul>
 <p><strong>自测</strong>（本次已运行）：<code>5 5 / 2 1 0 2 1 / 1 2 / 2 3 / 2 4 / 3 5 / 4 5</code> → <code>0</code>、<code>2</code>、<code>3</code>、<code>3</code>、<code>0</code>。逐个手算：<code>[2,1]→0</code>，<code>[1,0]→2</code>，<code>[1,0,2]→3</code>，<code>[0,2,1]→3</code>，<code>[2,1]→0</code>。专抓「拿 root[l] 查」——那样会把 l 之前的位置也算进来。</p>
@@ -65,10 +69,12 @@ else return query(pos, mid + 1, r, rs[i]);</code></pre>
 <p><strong>题目</strong>：n 个数，m 次查询 <code>a b c d</code>（保证 a<b<c<d）：左端点在 <code>[a,b]</code>、右端点在 <code>[c,d]</code> 之间任选，问哪个区间的<strong>上中位数</strong>最大，输出这个最大值。强制在线，四个参数都要先 <code>(x+lastAns)%n+1</code> 再排序。<code>n ≤ 20000</code>，<code>m ≤ 25000</code>。</p>
 <p><strong>关键观察</strong>：中位数可以二分。对阈值 v，把 <code>&lt; v</code> 记 -1、<code>≥ v</code> 记 +1，则「区间和 ≥ 0」等价于「上中位数 ≥ v」。固定 v 后，左端点落在 <code>[a,b]</code>、右端点落在 <code>[c,d]</code>，最优区间一定形如：<code>[a..b]</code> 的<strong>最大后缀</strong>（非空）+ <code>[b+1..c-1]</code> 整段 + <code>[c..d]</code> 的<strong>最大前缀</strong>（非空）。把值从小到大排序，<code>root[v]</code> 表示「前 v-1 小的位置已置 -1」的版本，于是每个 v 的判定都是 <code>O(log n)</code>，外层再二分 v。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>initInfo(); query(a, b, 1, n, root[v]); best = info[1];          // 最大后缀
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；return 结束函数并返回结果
+initInfo(); query(a, b, 1, n, root[v]); best = info[1];          // 最大后缀
 initInfo(); query(c, d, 1, n, root[v]); best += info[0];         // 最大前缀
+// 如果 b + 1 &lt;= c - 1 成立，执行大括号里的语句
 if (b + 1 &lt;= c - 1) { initInfo(); query(b+1, c-1, ...); best += info[2]; }
-return best &gt;= 0;</code></pre>
+return best &gt;= 0;  // 返回 best &gt;= 0</code></pre>
 <p><code>mergeRight</code> 合并区间信息：<code>pre = max(pre, sum + pre右)</code>，<code>suf = max(suf右, suf + sum右)</code>，<code>sum</code> 累加。</p>
 <p><strong>边界与易错</strong>：</p>
 <ul><li>前后缀<strong>不能为空</strong>，所以 <code>info</code> 初值是 <code>-INF</code>、<code>sum=0</code>；<code>INF</code> 取得比 n 大即可（这里 1e7）。</li><li>中间段 <code>b+1..c-1</code> 可能为空，要判 <code>b+1 &lt;= c-1</code> 再查。</li><li><code>arr</code> 是 <code>int[n][2]</code>（位置、值），C++ 的 <code>std::sort</code> 不能整体赋值数组元素，按值排序要用 <code>qsort</code>。</li><li>值相等不影响正确性：二分最后取 <code>arr[mid][1]</code>，同一数值段内答案相同。</li><li><code>root[1]</code> 是全 +1 的树，<code>root[i]</code> 是把第 i-1 小的位置改成 -1。</li><li>节点池 <code>20n</code>，实测 347,216 / 400,020。</li></ul>
@@ -79,9 +85,11 @@ return best &gt;= 0;</code></pre>
 <p><strong>题目</strong>：n 个点的树，点权，m 次查询 <code>u v k</code>：路径 u~v 上第 k 小的点权。强制在线：真实 <code>u = 给定u ^ lastAns</code>，v、k 不变。点权到 <code>2^32-1</code>。<code>n,m ≤ 10^5</code>。</p>
 <p><strong>关键观察</strong>：把「根到 u 的路径」当成一个版本：<code>root[u]</code> 是在 <code>root[father[u]]</code> 上插入 <code>arr[u]</code> 得到的权值线段树。那么路径 u~v 的计数 = <code>root[u] + root[v] - root[lca] - root[father(lca)]</code>——lca 被多算一次、它的父亲被多减一次，正好抵消。求第 k 小和主席树完全一样，只是每个节点要拿四个根一起走。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>int lsize = siz[ls[u]] + siz[ls[v]] - siz[ls[lca]] - siz[ls[lcafa]];
+<pre><code>// 【语法提示】if / else 根据条件走不同分支
+// 定义变量 lsize，初值 = 右边表达式的结果
+int lsize = siz[ls[u]] + siz[ls[v]] - siz[ls[lca]] - siz[ls[lcafa]];
 if (lsize &gt;= jobk) 走左，四个根都换成 ls；
-else jobk -= lsize，走右，四个根都换成 rs；</code></pre>
+else jobk -= lsize，走右，四个根都换成 rs；  // 否则走这个分支</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ul><li>点权上限 <code>2^32-1</code>，必须 <code>long long</code> 存和输出，<code>int</code> 会截断。</li><li>局部变量不能叫 <code>lca</code>：会遮蔽同名函数，C++ 直接编译不过，代码里叫 <code>lcaNode</code>。</li><li><code>u</code> 要异或 <code>lastAns</code>，<code>v</code>、<code>k</code> 不加密；<code>lastAns</code> 初值 0。</li><li>递归 dfs 在 1e5 的链上会爆栈，文件里另给了迭代版 <code>dfs2</code>；Java 必须用迭代版。</li><li><code>MAXT = 20n</code>，实测 1,911,782 / 2,000,020，余量不大。</li><li>lca 用倍增，根的父亲是 0，<code>deep[0]=0</code>，<code>root[0]</code> 是空树。</li></ul>
 <p><strong>自测</strong>（本次已运行）：<code>4 3 / 10 20 30 40 / 1 2 / 2 3 / 2 4 / 2 3 1 / 21 4 3 / 43 4 2</code> → <code>20</code>、<code>40</code>、<code>30</code>。第一条路径 2~3 是 {20,30}，第 1 小 20；第二条 <code>21^20=1</code>，路径 1~4 是 {10,20,40}，第 3 小 40；第三条 <code>43^40=3</code>，路径 3~4 是 {30,20,40}，第 2 小 30。专抓「忘减 father(lca)」（路径会少一个点）和「u 没异或」。</p>
@@ -93,7 +101,9 @@ else jobk -= lsize，走右，四个根都换成 rs；</code></pre>
 <ol><li><strong>b 是 a 的祖先</strong>：b 有 <code>min(k, deep[a]-1)</code> 种选法；c 可以是 <code>subtree(a)</code> 里除 a 外的任意点，<code>siz[a]-1</code> 种。</li><li><strong>b 是 a 的后代</strong>：只有距离 ≤ k 的后代才行；每个这样的 b 贡献 <code>siz[b]-1</code> 个 c（c 在 <code>subtree(b)</code> 里且不等于 b）。</li></ol>
 <p>第二类用 dfn 序：按 dfn 建版本，每个点在自己的深度上贡献 <code>siz-1</code>；查询 <code>subtree(a)</code> 的 dfn 区间 <code>[dfn[a], dfn[a]+siz[a]-1]</code> 内、深度在 <code>(deep[a], deep[a]+k]</code> 的贡献和。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>long long ans = (long long)(siz[a]-1) * min(k, deep[a]-1);
+<pre><code>// 【语法提示】long long 是 64 位整数（约 ±9×10^18），防溢出；min / max 取较小 / 较大的值
+// 定义 ans，初值 = (long long)(siz[a]-1) * min(k, deep[a]-1)
+long long ans = (long long)(siz[a]-1) * min(k, deep[a]-1);
 ans += query(deep[a]+1, deep[a]+k, 1, depth,
              root[dfn[a]-1], root[dfn[a]+siz[a]-1]);</code></pre>
 <p><strong>边界与易错</strong>：</p>

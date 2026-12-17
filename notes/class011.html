@@ -40,15 +40,17 @@ a{color:var(--acc)}
 <table><thead><tr><th>变量</th><th>含义</th></tr></thead><tbody><tr><td><code>h1</code>、<code>h2</code></td><td>两条加数链当前指向的节点；走到空表示这一位起全是 0</td></tr><tr><td><code>carry</code></td><td>上一位传下来的进位，只会是 0 或 1（9+9+1=19）</td></tr><tr><td><code>ans</code></td><td>结果链头，第一次建节点时定下，之后不再变</td></tr><tr><td><code>cur</code></td><td>结果链尾，新节点挂在它后面</td></tr></tbody></table>
 <p>循环每轮开始时的不变量：<code>ans .. cur</code> 是已经算好的低位前缀，且 <code>cur-&gt;next == nullptr</code>；<code>h1</code>、<code>h2</code> 指向尚未处理的部分（可以为空）。<code>ans</code> 和 <code>cur</code> 必须分开——一个负责返回，一个负责 O(1) 尾插；只留一个，要么返回时丢了头，要么每次尾插都从头走一遍变成 O(n²)。</p>
 <p><strong>关键一步</strong>：声明、终止、跳转三段全塞进 for 头，读法就是「只要还有一条没走完，就继续」。</p>
-<pre><code>for (int sum, val;
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   a ? b : c：条件真取 b，假取 c；% 是取余
+for (int sum, val;
      h1 != nullptr || h2 != nullptr;              // ① 用 ||，不是 &amp;&amp;
      h1 = h1 == nullptr ? nullptr : h1-&gt;next,     // ② 空指针不再前进
      h2 = h2 == nullptr ? nullptr : h2-&gt;next) {
     sum = (h1 == nullptr ? 0 : h1-&gt;val)
         + (h2 == nullptr ? 0 : h2-&gt;val)
         + carry;                                  // ③ 短链自动补 0
-    val = sum % 10;
-    carry = sum / 10;
+    val = sum % 10;  // 把 sum % 10 的结果赋给 val
+    carry = sum / 10;  // 把 sum / 10 的结果赋给 carry
     // 建节点、挂到 cur 后面
 }
 if (carry == 1) cur-&gt;next = new ListNode(1);      // ④ 最高位补 1</code></pre>

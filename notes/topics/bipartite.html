@@ -14,51 +14,56 @@
 <nav class="toc"><b>本篇目录</b><ol><li><a href="#s1">一、什么是二分图</a></li><li><a href="#s2">二、匹配与增广路</a></li><li><a href="#s3">三、手推匹配过程</a></li><li><a href="#s4">四、常见建模：把题翻译成左右配对</a></li><li><a href="#s5">五、常见变式与注意</a></li></ol></nav>
 <section id="s1"><h2>一、什么是二分图</h2>
 <p>把图的所有点分成两个集合 L 和 R，使每条边都连接一个 L 点和一个 R 点，这样的图叫二分图。典型例子：男生和女生之间的好感关系、任务和机器、行与列。</p><p>等价判定：一个图是二分图 ⇔ 它不含奇数长度的环。为什么？在二分图中沿边走颜色一定交替，走奇数步回到起点要求同色，矛盾；反之可以 BFS 二染色。</p>
-<pre><code>bool isBipartite(vector&lt;vector&lt;int&gt;&gt;&amp; g) {
-    int n = g.size();
-    vector&lt;int&gt; color(n, -1);
-    queue&lt;int&gt; q;
-    for (int s = 0; s &lt; n; s++) {
-        if (color[s] != -1) continue;
-        color[s] = 0; q.push(s);
-        while (!q.empty()) {
-            int u = q.front(); q.pop();
-            for (int v : g[u]) {
-                if (color[v] == -1) {
-                    color[v] = color[u] ^ 1;
-                    q.push(v);
+<pre><code>// 【语法提示】vector 是可变长数组；for 按「初值；条件；更新」重复执行；
+//   if / else 根据条件走不同分支；++ 加 1，-- 减 1
+bool isBipartite(vector&lt;vector&lt;int&gt;&gt;&amp; g) {  // 定义函数 isBipartite
+    int n = g.size();  // 定义 n，初值 = g.size()
+    vector&lt;int&gt; color(n, -1);  // 定义 vector 变量 color
+    queue&lt;int&gt; q;  // 定义 queue 变量 q
+    for (int s = 0; s &lt; n; s++) {  // for 循环：s &lt; n 时执行，每轮 s++
+        if (color[s] != -1) continue;  // 如果 color[s] != -1 成立，跳过本轮
+        color[s] = 0; q.push(s);  // 把 0; q.push(s) 的结果赋给 color[s]
+        while (!q.empty()) {  // 当 !q.empty() 成立时循环
+            int u = q.front(); q.pop();  // 定义 u，初值 = q.front(); q.pop()
+            for (int v : g[u]) {  // for 循环：按括号里的规则重复执行
+                if (color[v] == -1) {  // 如果 color[v] == -1 成立，进入这个分支
+                    color[v] = color[u] ^ 1;  // 把 color[u] ^ 1 的结果赋给 color[v]
+                    q.push(v);  // 调用 q.push(v)
                 } else if (color[v] == color[u]) return false;
             }
         }
     }
-    return true;
+    return true;  // 返回 true
 }</code></pre></section>
 <section id="s2"><h2>二、匹配与增广路</h2>
 <p>匹配：选出若干条边，使任意两条边没有公共端点；每个点最多连一条被选中的边。最大匹配：边数最多的匹配。</p><p>如果一条路径从一个未匹配的左点出发，经过“非匹配边—匹配边—非匹配边—…”交替出现，最后到达一个未匹配的右点，这条路径叫增广路。沿增广路把边状态取反（非匹配变匹配，匹配变非匹配），匹配数正好增加 1。</p><p>匈牙利算法（Kuhn）：对每个左点 u 尝试找增广路。DFS 搜索右点 v：若 v 还没匹配，或 v 原来的左匹配 can 可以换到别的右点，就把 v 让给 u。记录 vis[v] 防止本次搜索重复访问同一个右点。</p>
-<pre><code>int n, m, E;                // 左 n 个点，右 m 个点
+<pre><code>// 【语法提示】vector 是可变长数组；for 按「初值；条件；更新」重复执行；
+//   if / else 根据条件走不同分支；++ 加 1，-- 减 1
+int n, m, E;                // 左 n 个点，右 m 个点
 vector&lt;int&gt; g[N];           // 只存左到右的边
 int matchR[M];               // matchR[v] = 与右点 v 匹配的左点，0 表示未匹配
-bool vis[M];
+bool vis[M];  // 定义变量 vis[M]
 
-bool dfs(int u) {
-    for (int v : g[u]) {
-        if (vis[v]) continue;
-        vis[v] = true;
+bool dfs(int u) {  // 定义函数 dfs
+    for (int v : g[u]) {  // for 循环：按括号里的规则重复执行
+        if (vis[v]) continue;  // 如果 vis[v] 成立，跳过本轮
+        vis[v] = true;  // 把 true 的结果赋给 vis[v]
+        // 如果 matchR[v] == 0 || dfs(matchR[v]) 成立，进入这个分支
         if (matchR[v] == 0 || dfs(matchR[v])) {
-            matchR[v] = u;
-            return true;
+            matchR[v] = u;  // 把 u 的结果赋给 matchR[v]
+            return true;  // 返回 true
         }
     }
-    return false;
+    return false;  // 返回 false
 }
 
-int hungarian() {
-    int res = 0;
-    for (int u = 1; u &lt;= n; u++) {
-        fill(vis, vis + m + 1, false);
-        if (dfs(u)) res++;
+int hungarian() {  // 定义函数 hungarian
+    int res = 0;  // 定义 res，初值 = 0
+    for (int u = 1; u &lt;= n; u++) {  // for 循环：u &lt;= n 时执行，每轮 u++
+        fill(vis, vis + m + 1, false);  // 调用 fill 统一填值
+        if (dfs(u)) res++;  // 如果 dfs(u 成立，把 ) res 加 1
     }
-    return res;
+    return res;  // 返回 res
 }</code></pre></section>
 <section id="s3"><h2>三、手推匹配过程</h2>
 <p>左点 1 连右点 a,b；左点 2 连右点 a；左点 3 连右点 b。</p><p>u=1：先看 a，未匹配 → matchR[a]=1。u=2：看 a，已匹配给 1，尝试 dfs(1)：1 的另一个右点 b 未匹配，于是 matchR[b]=1，matchR[a]=2。u=3：看 b，已匹配给 1，尝试 dfs(1)：a 已匹配给 2，dfs(2) 只有 a 且 vis[a] 已访问，失败；1 无法挪动，u=3 失败。</p><p>最终匹配数 2：1-b，2-a。u=3 不是算法错了，而是最大匹配真的只能 2。</p><p>复杂度：O(V·E)，每个左点做一次 DFS，每次最多遍历所有边。n,m 到 2000、边数几万时可能吃紧；更大的图用 Hopcroft-Karp（BFS 分层 + DFS 多路增广），复杂度 O(E√V)。</p></section>

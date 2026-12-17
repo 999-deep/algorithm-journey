@@ -38,8 +38,9 @@ a{color:var(--acc)}
 <span id="problem-code01_showdetails" aria-hidden="true"></span><h3 id="p1">一、Code01：平衡因子实验</h3>
 <p><strong>关键观察</strong>：替罪羊树上只有两笔账——<strong>查询代价看树高</strong>，<strong>维护代价看重构节点总数</strong>。平衡因子 <code>α</code> 就是这两笔账的旋钮：<code>α</code> 越接近 0.5，树越矮但重构越勤；越接近 1.0，重构越少但树可能退化成链。实验把 1~10000 顺序插入，直接打印「树高」和「累计重构节点数」，让这个取舍变成可看的数字。</p>
 <p><strong>关键一步</strong>：<code>rebuild()</code> 里中序收集完加一行 <code>cost += ci</code>，<code>balance</code> 用 <code>diff</code> 而不是 <code>size</code>：</p>
-<pre><code>static bool balance(int i) {
-    return ALPHA * diff[i] &gt;= max_(diff[left[i]], diff[right[i]]);
+<pre><code>// 【语法提示】return 结束函数并返回结果
+static bool balance(int i) {  // 定义函数 balance
+    return ALPHA * diff[i] &gt;= max_(diff[left[i]], diff[right[i]]);  // 返回这一行表达式的计算结果
 }</code></pre>
 <p><strong>为什么 0.7</strong>：允许的最坏情况是每次失衡时长子树恰好占 <code>α·n</code>，于是每层至少按 <code>α</code> 缩水，树高 <code>O(log_{1/α} n)</code>。<code>α = 0.7</code> 时 <code>1/α ≈ 1.43</code>，树高常数约为 <code>log2 n / log2 1.43 ≈ 1.94 log2 n</code>，同时重构频率被压到「<code>Ω(n)</code> 次插入才轮到一次大重构」。<code>α</code> 必须落在 <code>(0.5, 1.0)</code>，取 0.5 或 1.0 都失去意义。</p>
 <p><strong>边界与易错</strong>：</p>
@@ -52,8 +53,9 @@ a{color:var(--acc)}
 <p><strong>为什么死亡节点可以不管</strong>：<code>up</code> 里 <code>diff</code> 按 <code>count[i] &gt; 0 ? 1 : 0</code> 算，<code>inorder</code> 里也只收 <code>count &gt; 0</code> 的节点——所有逻辑都已经把死节点当空气，它只占着左右指针的位置。这样省掉了「摘除节点、接孩子」这类最容易写错的代码，代价只是空间 <code>cnt</code> 只增不减。</p>
 <p><strong>为什么只重构最上方一次</strong>：本次插入让路径上所有祖先都可能失衡，但祖先的子树包含 <code>top</code> 的子树；把 <code>top</code> 整棵重构平衡后，祖先那侧的胖孩子只会变瘦，而祖先自己的 <code>diff</code> 没变，所以祖先一定重新平衡。回溯是从下往上走的，后写入的 <code>top</code> 覆盖先写入的，最后留下的自然是最靠上的那个。</p>
 <p><strong>关键一步</strong>：<code>add</code> / <code>remove</code> 在递归回来时统一做 <code>up + 判平衡 + 记 top</code>：</p>
-<pre><code>up(i);
-if (!balance(i)) { top = i; father = f; side = s; }</code></pre>
+<pre><code>// 【语法提示】if / else 根据条件走不同分支
+up(i);  // 调用 up(i)
+if (!balance(i)) { top = i; father = f; side = s; }  // 如果 !balance(i) 成立，执行大括号里的语句</code></pre>
 <p><code>rebuild()</code> 中序收集 <code>top</code> 子树里存活的 key，再 <code>build(1, ci)</code> 二分重建；<code>father == 0</code> 改 <code>head</code>，否则按 <code>side</code> 接到父节点左/右。</p>
 <p><strong>边界与易错</strong>：</p>
 <ul><li>平衡判据的分母必须是 <code>diff</code>；写成 <code>size</code> 会让重复 key 撑大分母，该重构时不重构。</li><li><code>index</code> 往右走时减的是 <code>size[left[i]] + count[i]</code>，少减 <code>count</code> 会在重复 key 处错位。</li><li>后继用 <code>rank(num + 1)</code>，不能用 <code>rank(num)</code>，否则会把等于 <code>num</code> 的自己当成后继。</li><li>删除入口的存在性判断 <code>rank(num) != rank(num + 1)</code> 不能省：<code>remove(i,...)</code> 假设路径上一定能走到 <code>key == num</code>，删不存在的数会一路走到 0 再访问 <code>key[0]</code>。</li><li><code>top / father / side</code> 每次操作前清零，否则会拿上一次的 <code>top</code> 重构一棵不相干的子树。</li><li>判据写成 <code>&gt;=</code>（与原文一致）；写成 <code>&gt;</code> 也正确，只是「恰好 α 倍」时多触发一次重构。</li></ul>
@@ -66,12 +68,15 @@ if (!balance(i)) { top = i; father = f; side = s; }</code></pre>
 <p><strong>死节点为什么不会堆成链</strong>：一个死节点要活得久，必须左右两侧都挂着活节点，否则它自己的 <code>aliveSiz</code> 就等于某一侧而触发失衡、下一次回溯就被重构掉。所以死节点只能起「连接」作用；<code>k</code> 个活节点之间最多 <code>k-1</code> 条连接，死节点总量 <code>O(k)</code>。连接方式也必须近乎平衡，否则同样先触发重构。于是路径上「活 <code>O(log k)</code>、死 <code>O(log k)</code>」，总复杂度与经典版一致。</p>
 <p><strong>为什么按排名删而不是按 key 删</strong>：重构会把同一批相同 key 的节点分到新头的两侧，删掉一个之后只按 key 的大小关系已经判断不出该往左还是往右。先算出目标排名 <code>rank1</code>，再沿着「第 <code>rank1</code> 个活节点」这条路走，方向就唯一确定了。</p>
 <p><strong>关键一步</strong>：删除的递归按 <code>aliveSiz[ls]</code> 分流，命中时只打标记：</p>
-<pre><code>int lsiz = aliveSiz[ls[i]];
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；a ? b : c：条件真取 b，假取 c
+int lsiz = aliveSiz[ls[i]];  // 定义 lsiz，初值 = aliveSiz[ls[i]]
+// 如果 rank &lt;= lsiz 成立，执行 remove(ls[i], i, 1, rank)
 if (rank &lt;= lsiz) remove(ls[i], i, 1, rank);
-else {
-    int cur = alive[i] ? 1 : 0;
+else {  // 否则（上面条件不成立时）
+    int cur = alive[i] ? 1 : 0;  // 定义 cur，初值 = alive[i] ? 1 : 0
+    // 如果 alive[i] &amp;&amp; rank == lsiz + cur 成立，执行 alive[i] = false
     if (alive[i] &amp;&amp; rank == lsiz + cur) alive[i] = false;
-    else remove(rs[i], i, 2, rank - lsiz - cur);
+    else remove(rs[i], i, 2, rank - lsiz - cur);  // 否则走这个分支
 }</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ul><li><code>add</code> 返回「接好之后的子树根」，调用方必须写 <code>ls[i] = add(...)</code>，漏了父边就断了。</li><li>不压缩版走左的条件是 <code>num &lt;= key[i]</code>（相同 key 可以落在左子树），与压缩版的 <code>key[i] &gt; num</code> 方向相反，两份代码不要互抄。</li><li><code>index</code> 的第二个分支用 <code>if (less &lt; x)</code> 而不是 <code>else if</code>，命中时直接落到最后的 <code>return key[i]</code>；写成 <code>else</code> 会在 <code>less == x</code> 时错误地往右走。</li><li>按排名删时 <code>rank</code> 是全局排名，往右递归要减 <code>lsiz + cur</code>。</li><li>在线异或：<code>x ^= lastAns</code> 只对读入值做一次；<code>lastAns</code> 只被 3/4/5/6 更新，增删不更新；<code>ans</code> 是所有查询答案的<strong>异或和</strong>。</li><li><code>aliveSiz == 0</code> 的剪枝要在 <code>add</code>、<code>inorder</code>、<code>small</code> 三处都写，只写一处会访问到死子树。</li><li>同一 key 重构后左右子树只保证「左 <code>&lt;=</code>、右 <code>&gt;=</code>」，结构检查不能按严格递增写。</li></ul>

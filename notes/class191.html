@@ -37,15 +37,17 @@ a{color:var(--acc)}
 <p><strong>文件</strong>：<a href="../source.html?file=cpp/class191/Code01_CutEdge1.cpp">Code01_CutEdge1.cpp</a>、<a href="../source.html?file=cpp/class191/Code01_CutEdge2.cpp">Code01_CutEdge2.cpp</a></p>
 <p><strong>关键观察</strong>：一条树边 <code>(u, v)</code>（<code>v</code> 是 <code>u</code> 的儿子）是割边，当且仅当从 <code>v</code> 出发、不经过这条树边，回不到 <code>u</code> 或更高的祖先——也就是 <code>low[v] &gt; dfn[u]</code>。注意是<strong>严格大于</strong>：<code>low[v] == dfn[u]</code> 时 <code>v</code> 能摸到 <code>u</code>，边还在环上，删了不散。</p>
 <p><strong>关键一步</strong>：把"忽略来边"和"重边不算割边"这两件事分开处理：</p>
-<pre><code>for (int e = head[u]; e &gt; 0; e = nxt[e]) {
-    if ((e ^ 1) == preEdge) continue;        // 只忽略&quot;同一条边&quot;的反向，不忽略重边
-    int v = to[e];
-    if (dfn[v] == 0) {
-        tarjan(v, e);
-        low[u] = min(low[u], low[v]);
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   min / max 取较小 / 较大的值
+for (int e = head[u]; e &gt; 0; e = nxt[e]) {  // for 循环：e &gt; 0 时执行，每轮 e = nxt[e]
+    if ((e ^ 1) == preEdge) continue;        // 只忽略"同一条边"的反向，不忽略重边
+    int v = to[e];  // 定义 v，初值 = to[e]
+    if (dfn[v] == 0) {  // 如果 dfn[v] == 0 成立，进入这个分支
+        tarjan(v, e);  // 调用 tarjan(v, e)
+        low[u] = min(low[u], low[v]);  // 更新 low[u]：取 low[u] 和 low[v] 中较小的值
         if (low[v] &gt; dfn[u]) cutEdge[e &gt;&gt; 1] = true;   // e&gt;&gt;1 还原题目里的边号
-    } else {
-        low[u] = min(low[u], dfn[v]);
+    } else {  // 否则（上面条件不成立时）
+        low[u] = min(low[u], dfn[v]);  // 更新 low[u]：取 low[u] 和 dfn[v] 中较小的值
     }
 }</code></pre>
 <p>成对建边（<code>2i-1</code> 与 <code>2i</code>）之后，<code>e ^ 1</code> 是反向边、<code>e &gt;&gt; 1</code> 是题目的边号，这就是为什么 <code>addEdge</code> 从 <code>cntg = 1</code> 开始。处理重边不需要特判：两条平行边 <code>u-v</code> 里只有一条会成为树边，另一条让 <code>dfn[v]</code> 已经有值，走 <code>else</code> 分支把 <code>low[u]</code> 压到 <code>dfn[v]</code>，于是 <code>low[v] &gt; dfn[u]</code> 不成立。</p>
@@ -58,13 +60,16 @@ a{color:var(--acc)}
 <p><strong>文件</strong>：<a href="../source.html?file=cpp/class191/Code02_CutEdge1.cpp">Code02_CutEdge1.cpp</a>、<a href="../source.html?file=cpp/class191/Code02_CutEdge2.cpp">Code02_CutEdge2.cpp</a></p>
 <p><strong>关键观察</strong>：本质就是"输出所有割边"，但它是一道<strong>方法题</strong>：给的是 0 基编号、<code>vector&lt;vector&lt;int&gt;&gt;</code> 形式的边表，返回每条割边的两个端点。所以真正要学的是"怎么在返回端点的同时不把边号搞丢"，以及多次调用时怎么把静态状态清干净。</p>
 <p><strong>关键一步</strong>：存两份信息——内部用 1 基编号建图（<code>a[i] = u + 1</code>），出答案时再 <code>-1</code> 还原：</p>
-<pre><code>for (int i = 1; i &lt;= m; i++) {
-    a[i] = connections[i - 1][0] + 1;
-    b[i] = connections[i - 1][1] + 1;
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   ++ 加 1，-- 减 1
+for (int i = 1; i &lt;= m; i++) {  // for 循环：i &lt;= m 时执行，每轮 i++
+    a[i] = connections[i - 1][0] + 1;  // 把 connections[i - 1][0] + 1 的结果赋给 a[i]
+    b[i] = connections[i - 1][1] + 1;  // 把 connections[i - 1][1] + 1 的结果赋给 b[i]
     addEdge(a[i], b[i]); addEdge(b[i], a[i]);
 }
 tarjan(1, 0);                       // 题目保证图连通，起一次就够
-for (int i = 1; i &lt;= m; i++)
+for (int i = 1; i &lt;= m; i++)  // for 循环：i &lt;= m 时执行，每轮 i++
+    // 如果 cutEdge[i] 成立，执行 ans.push_back({a[i] - 1, b[i] - 1})
     if (cutEdge[i]) ans.push_back({a[i] - 1, b[i] - 1});</code></pre>
 <p><code>prepare()</code> 负责把 <code>cntg</code>、<code>cntd</code>、<code>head[1..n]</code>、<code>dfn/low[1..n]</code>、<code>cutEdge[1..m]</code> 全部归零——LeetCode 的判题进程里静态成员是跨用例残留的，漏清一样就 WA。</p>
 <p><strong>边界与易错</strong>：</p>
@@ -76,7 +81,9 @@ for (int i = 1; i &lt;= m; i++)
 <p><strong>文件</strong>：<a href="../source.html?file=cpp/class191/Code03_CriticalNetworkLines1.cpp">Code03_CriticalNetworkLines1.cpp</a>、<a href="../source.html?file=cpp/class191/Code03_CriticalNetworkLines2.cpp">Code03_CriticalNetworkLines2.cpp</a></p>
 <p><strong>关键观察</strong>：关键边一定是割边，但割边不一定关键。断掉一条割边后图分成两侧：一侧是子树 <code>v</code>，另一侧是剩下的全部。某一侧里如果<strong>一个 A 服务点都没有</strong>，或者<strong>全部 A 服务点都在这一侧</strong>，那么另一侧（或这一侧）的点就凑不齐 A、B 两种服务——这条割边就是关键边。所以只要知道子树里各有多少个服务点，四句话就能判完。</p>
 <p><strong>关键一步</strong>：用"子树内服务点计数"代替"两侧都比较"，判定四选一，<strong>合并必须在判定之后</strong>：</p>
-<pre><code>if (low[v] &gt; dfn[u]) {
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；++ 加 1，-- 减 1
+if (low[v] &gt; dfn[u]) {  // 如果 low[v] &gt; dfn[u] 成立，进入这个分支
+    // 如果 acnt[v] == 0 || acnt[v] == k || bcnt[v] == 0 || bcnt[v] == l 成立，进入这个分支
     if (acnt[v] == 0 || acnt[v] == k || bcnt[v] == 0 || bcnt[v] == l) {
         ans1[++cnta] = v; ans2[cnta] = u;      // 先判割边是不是关键边
     }
@@ -92,11 +99,13 @@ acnt[u] += acnt[v]; bcnt[u] += bcnt[v];        // 再把子树信息并回父亲
 <p><strong>文件</strong>：<a href="../source.html?file=cpp/class191/Code04_BertownRoads1.cpp">Code04_BertownRoads1.cpp</a>、<a href="../source.html?file=cpp/class191/Code04_BertownRoads2.cpp">Code04_BertownRoads2.cpp</a></p>
 <p><strong>关键观察</strong>：无向图能定向成强连通，<strong>当且仅当它没有割边</strong>。必要性直白：有割边 <code>u-v</code>，定向后要么 <code>u→v</code> 要么 <code>v→u</code>，另一个方向永远走不通。充分性靠构造：dfs 树边一律<strong>朝下</strong>（父→子），回边一律<strong>朝上</strong>（由深端点指向浅端点）。于是每个子树都能靠回边一路爬回祖先，根又能沿树边下去，两点互达。</p>
 <p><strong>关键一步</strong>：定向和 tarjan 是同一趟 dfs，不用存图再做第二遍：</p>
-<pre><code>if (dfn[v] == 0 || dfn[v] &lt; dfn[u]) {     // 树边（向下）或回边（向上）
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；++ 加 1，-- 减 1；min / max 取较小 / 较大的值
+if (dfn[v] == 0 || dfn[v] &lt; dfn[u]) {     // 树边（向下）或回边（向上）
     ans1[++cnta] = u; ans2[cnta] = v;
 }
+// 如果 dfn[v] == 0 成立，执行大括号里的语句
 if (dfn[v] == 0) { tarjan(v, e); if (low[v] &gt; dfn[u]) check = false; }
-else low[u] = min(low[u], dfn[v]);</code></pre>
+else low[u] = min(low[u], dfn[v]);  // 否则走这个分支</code></pre>
 <p>"弃边"（<code>dfn[v] &gt; dfn[u]</code>，也就是回边在浅端点那一侧被再次看到）不处理，否则同一条边会被记两次。</p>
 <p><strong>边界与易错</strong>：</p>
 <ul><li><strong>自环会打破 <code>cnta == m</code></strong>。自环既不是树边（<code>dfn[v] != 0</code>）也不满足 <code>dfn[v] &lt; dfn[u]</code>（相等），于是不会被记录，而 main 是 <code>for (i = 1; i &lt;= m; i++)</code> 直接输出去 <code>m</code> 行——实测 <code>3 4 / 1 2, 2 3, 3 1, 2 2</code>（自环且无桥）输出 4 行，最后一行是未初始化的 <code>0 0</code>。题目数据没有自环才安全，这是这份代码的真实边界缺陷，改法是把输出循环改成 <code>i &lt;= cnta</code>（或者干脆判掉自环）。</li><li>有割边直接打印 <code>0</code> 退出，<code>check</code> 在 main 里要先置 <code>true</code>。</li><li>重边是环：实测 <code>2 2</code> + 两条 <code>1-2</code> 输出 <code>1 2 / 2 1</code>，一条向下一条向上，本身就是强连通。</li><li>输出行数在正常数据下恰好等于 <code>m</code>，因为每条无向边只被定向一次。</li></ul>
@@ -107,17 +116,18 @@ else low[u] = min(low[u], dfn[v]);</code></pre>
 <p><strong>文件</strong>：<a href="../source.html?file=cpp/class191/Code05_EBCC1.cpp">Code05_EBCC1.cpp</a>、<a href="../source.html?file=cpp/class191/Code05_EBCC2.cpp">Code05_EBCC2.cpp</a></p>
 <p><strong>关键观察</strong>：边双连通分量就是"删掉所有割边之后的每个连通块"。但<strong>不需要真的先求割边再删</strong>：把一个点的栈按 dfs 顺序压进去，当 <code>dfn[u] == low[u]</code>（<code>u</code> 回不到父亲，是它所在分量的最浅点）时，栈顶到 <code>u</code> 的这一段恰好就是 <code>u</code> 所在的边双。判据和割边只有一个符号的位置不同：割边判 <code>low[v] &gt; dfn[u]</code>，这里判 <code>dfn[u] == low[u]</code>。</p>
 <p><strong>关键一步</strong>：点栈 + 区间存分量，弹出时不要打乱：</p>
-<pre><code>sta[++top] = u;                       // 进点先入栈
+<pre><code>// 【语法提示】while 在条件成立时反复执行；if / else 根据条件走不同分支；++ 加 1，-- 减 1
+sta[++top] = u;                       // 进点先入栈
 ...
 if (dfn[u] == low[u]) {               // u 是所在边双的最浅点
-    ebccCnt++;
-    ebccl[ebccCnt] = idx + 1;
-    do {
-        int pop = sta[top--];
-        ebccSiz[ebccCnt]++;
+    ebccCnt++;  // ebccCnt 加 1
+    ebccl[ebccCnt] = idx + 1;  // 把 idx + 1 的结果赋给 ebccl[ebccCnt]
+    do {  // 先执行一轮循环体，再判断条件（do-while）
+        int pop = sta[top--];  // 定义 pop，初值 = sta[top--]
+        ebccSiz[ebccCnt]++;  // ebccSiz[ebccCnt] 加 1
         ebccArr[++idx] = pop;         // 连续存放，区间 [ebccl, ebccr]
     } while (pop != u);
-    ebccr[ebccCnt] = idx;
+    ebccr[ebccCnt] = idx;  // 把 idx 的结果赋给 ebccr[ebccCnt]
 }</code></pre>
 <p>用 <code>ebccl/ebccr</code> 记录每个分量在 <code>ebccArr</code> 里的区间，输出时按区间扫，不用给每个分量再开一个 <code>vector</code>——<code>5×10⁵</code> 个点时这个写法省内存也省常数。</p>
 <p><strong>边界与易错</strong>：</p>
@@ -129,11 +139,14 @@ if (dfn[u] == low[u]) {               // u 是所在边双的最浅点
 <p><strong>文件</strong>：<a href="../source.html?file=cpp/class191/Code06_Network1.cpp">Code06_Network1.cpp</a>、<a href="../source.html?file=cpp/class191/Code06_Network2.cpp">Code06_Network2.cpp</a></p>
 <p><strong>关键观察</strong>：加边只会让割边变少，永远不会变多——新边要么落在同一个边双里（无影响），要么把树上一条路径上的所有边包进一个环。缩点之后原图是一棵树，<strong>树的每条边都是割边，所以割边数就是 <code>ebccCnt - 1</code></strong>。每次加边，就是把树上 <code>x → y</code> 路径上的每条边"消掉"，路径上的点合并成一个分量。</p>
 <p><strong>关键一步</strong>：用并查集让每个点只被消一次。<code>link</code> 里比较树上真实深度，深的往上爬，每爬一步分量数 <code>-1</code>：</p>
-<pre><code>static void link(int x, int y) {
+<pre><code>// 【语法提示】while 在条件成立时反复执行；if / else 根据条件走不同分支；++ 加 1，-- 减 1
+static void link(int x, int y) {  // 定义函数 link
+    // 把 find(belong[x]); y = find(belong[y]) 的结果赋给 x
     x = find(belong[x]); y = find(belong[y]);
-    while (x != y) {
+    while (x != y) {  // 当 x != y 成立时循环
+        // 如果 dep[x] &gt;= dep[y] 成立，执行大括号里的语句
         if (dep[x] &gt;= dep[y]) { Union(x, up[x]); x = find(x); }
-        else                  { Union(y, up[y]); y = find(y); }
+        else                  { Union(y, up[y]); y = find(y); }  // 否则走这个分支
         ebccCnt--;                     // 爬一步 = 一条割边消失
     }
 }</code></pre>
@@ -147,8 +160,10 @@ if (dfn[u] == low[u]) {               // u 是所在边双的最浅点
 <p><strong>文件</strong>：<a href="../source.html?file=cpp/class191/Code07_RedundantPaths1.cpp">Code07_RedundantPaths1.cpp</a>、<a href="../source.html?file=cpp/class191/Code07_RedundantPaths2.cpp">Code07_RedundantPaths2.cpp</a></p>
 <p><strong>关键观察</strong>：缩点成树后，问题变成"最少加几条边，让这棵树没有桥"。树的每条边都是桥；加一条边 <code>x-y</code> 能消掉 <code>x→y</code> 路径上的所有边。要让所有边都被覆盖，等价于让每个叶子都被某条路径的端点覆盖——所以答案只跟<strong>叶子个数</strong>有关：一条边最多管两个叶子，下界是 <code>⌈L/2⌉</code>；上界也成立（按 dfs 序把叶子首尾配对，路径一定互相覆盖全部树边）。答案就是 <code>(L + 1) / 2</code>。</p>
 <p><strong>关键一步</strong>：不需要真的建树，用原图的边统计缩点后每个分量的度：</p>
-<pre><code>for (int i = 1; i &lt;= m; i++) {
-    int e1 = belong[a[i]], e2 = belong[b[i]];
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   ++ 加 1，-- 减 1
+for (int i = 1; i &lt;= m; i++) {  // for 循环：i &lt;= m 时执行，每轮 i++
+    int e1 = belong[a[i]], e2 = belong[b[i]];  // 定义 e1，初值 = belong[a[i]], e2 = belong[b[i]]
     if (e1 != e2) { degree[e1]++; degree[e2]++; }   // 跨分量的边给两端各 +1 度
 }
 // 度数为 1 的分量就是叶子，答案是 (leafCnt + 1) / 2</code></pre>

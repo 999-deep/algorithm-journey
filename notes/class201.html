@@ -39,12 +39,14 @@ a{color:var(--acc)}
 <p><strong>关键观察</strong>：树剖把「每条重链」用线段树维护，链是固定的。LCT 把「每条<strong>实链</strong>」用一棵 splay 维护，而实链是<strong>动态</strong>的：<code>access(x)</code> 可以把从根到 x 的路径重新划分成一条实链，代价只是改若干个 splay 的根。</p>
 <p>规则只有三条：</p>
 <ol><li>原树的边分成<strong>实边</strong>和<strong>虚边</strong>。实边连成若干条<strong>实链</strong>，每条实链内部按原树深度递增串联，用一棵 splay 维护（中序遍历 = 深度顺序）。</li><li>splay 里 <code>ls</code>/<code>rs</code> 是辅助树内的左右儿子；<code>fa</code> 同时兼两个身份：<strong>在 splay 内部</strong>是正常父节点，<strong>在 splay 顶部</strong>则指向这条实链顶端节点在原树里的父亲（虚边），也就是「认父不认子」。</li><li>于是「x 是不是辅助 splay 的根」不能看 <code>fa[x]==0</code>，得看它是不是父节点的某个儿子：</li></ol>
-<pre><code>bool isroot(int x) { return ls[fa[x]] != x &amp;&amp; rs[fa[x]] != x; }</code></pre>
+<pre><code>// 【语法提示】return 结束函数并返回结果
+bool isroot(int x) { return ls[fa[x]] != x &amp;&amp; rs[fa[x]] != x; }</code></pre>
 <p><strong>状态与不变量</strong>：</p>
 <ul><li>一棵辅助 splay 的中序遍历 = 一条实链，且深度严格递增。</li><li>每个点的 <code>fa</code> 唯一；若 <code>x</code> 是 splay 顶（<code>isroot(x)</code>），<code>fa[x]</code> 是虚边父节点，此时 <code>x</code> 在父的 splay 里<strong>不是</strong>儿子。</li><li><code>rev[x]</code> 表示「以 x 为根的整棵 splay 需要左右翻转」，翻转是为了让 x 变成原树根（深度顺序整体倒过来）。</li></ul>
 <p><strong>核心操作 <code>access(x)</code></strong>：把「原树根 → x」变成一条实链，且 x 是这条链的末端。</p>
-<pre><code>void access(int x) {
-    for (int y = 0; x; y = x, x = fa[x]) {
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行
+void access(int x) {  // 定义函数 access
+    for (int y = 0; x; y = x, x = fa[x]) {  // for 循环：x 时执行，每轮 y = x, x = fa[x]
         splay(x);      // 把 x 转到它这棵辅助树的根
         rs[x] = y;     // 右儿子比 x 深：把上一次处理的更深那段接上来
         up(x);         // 汇总信息跟着变
@@ -52,7 +54,8 @@ a{color:var(--acc)}
 }</code></pre>
 <p>每次循环都做三件事：<code>splay(x)</code> 把 x 提到本段顶端 → 原来的右儿子被踢掉（那条实链从此变成虚边，<code>fa</code> 还指着 x，正好符合「认父不认子」）→ 接上 <code>y</code>（上一轮更深的那段）。循环沿 <code>fa</code> 往上爬，爬到 <code>fa==0</code> 为止，此时 x 已经是真正的树根。</p>
 <p><strong>关键一步</strong>：<code>makeroot(x)</code> 与 <code>split(x, y)</code>。</p>
-<pre><code>void makeroot(int x) { access(x); splay(x); reverse(x); }   // x 变成原树根
+<pre><code>// 【语法提示】reverse 反转一段区间
+void makeroot(int x) { access(x); splay(x); reverse(x); }   // x 变成原树根
 void split(int x, int y) { makeroot(x); access(y); splay(y); } // y 的 splay = x→y 整条路径</code></pre>
 <p><code>access(x)</code> 之后 x 是深度最大的点，它到根的路径全在 x 这棵 splay 里。<strong>整条路径翻转（打 rev）后，x 的深度变成最小，就成了原树的根</strong>，树的连通关系一点没变。<code>split</code> 则是把 x 提成根以后，<code>access(y)</code> 让 y 到根（= x）的路径成为一条实链，此时 y 的 splay 里恰好就是这条路径的全部点，<strong><code>up</code> 维护的信息就长在 y 上</strong>。</p>
 <p><strong>边界与易错</strong>：</p>
@@ -61,7 +64,8 @@ void split(int x, int y) { makeroot(x); access(y); splay(y); } // y 的 splay = 
 <hr>
 <span id="problem-code01_lct1" aria-hidden="true"></span><h3 id="p2">二、Code01：P3690 动态树（模版）</h3>
 <p><strong>关键观察</strong>：题目要的是「路径异或和」，这是个可合并的信息——只要三个数摞起来：<code>xor(左子树) ^ xor(右子树) ^ 自己的权值</code>。所以 <code>up</code> 只有一行，<code>split(x, y)</code> 之后 <code>xorsum[y]</code> 就是答案。</p>
-<pre><code>void up(int x) { xorsum[x] = xorsum[ls[x]] ^ xorsum[rs[x]] ^ arr[x]; }</code></pre>
+<pre><code>// 【语法提示】按右侧注释逐行读，先弄清变量含义再看流程
+void up(int x) { xorsum[x] = xorsum[ls[x]] ^ xorsum[rs[x]] ^ arr[x]; }</code></pre>
 <p><strong>状态与不变量</strong>：<code>xorsum[x]</code> 是 x 这棵<strong>辅助 splay 子树</strong>的异或和（不是原树子树）。所有 <code>ls</code>/<code>rs</code> 改动之后都得 <code>up</code>，否则汇总值会和结构脱节。</p>
 <p><strong>关键一步</strong>：四个操作的落点。</p>
 <table><thead><tr><th>操作</th><th>写法</th><th>说明</th></tr></thead><tbody><tr><td><code>0 x y</code></td><td><code>split(x, y); cout &lt;&lt; xorsum[y]</code></td><td>y 的 splay 就是整条路径</td></tr><tr><td><code>1 x y</code></td><td><code>makeroot(x); if (findroot(y) != x) fa[x] = y;</code></td><td>判重连通</td></tr><tr><td><code>2 x y</code></td><td><code>makeroot(x); if (findroot(y) == x &amp;&amp; fa[y] == x &amp;&amp; !ls[y]) fa[y] = rs[x] = 0, up(x);</code></td><td>直连才砍</td></tr><tr><td><code>3 x v</code></td><td><code>splay(x); arr[x] = v; up(x);</code></td><td>改完立刻 <code>up</code></td></tr></tbody></table>
@@ -87,19 +91,22 @@ void split(int x, int y) { makeroot(x); access(y); splay(y); } // y 的 splay = 
 void splay(int x) { /* 不提根时不用 down，因为没有 rev */ }</code></pre>
 <p><code>rev</code> 和 <code>down</code> 全部消失，<code>splay</code> 只剩双旋。<strong>能省的东西都是「维护值」和「换根」带来的</strong>，这是理解 LCT 各部分职责最直接的样例。</p>
 <p><strong>关键一步</strong>：<code>access</code> 的返回值。</p>
-<pre><code>int access(int x) {
-    int ans = 0;
-    for (int y = 0; x; y = x, x = fa[x]) {
-        splay(x);
-        rs[x] = y;
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   return 结束函数并返回结果
+int access(int x) {  // 定义函数 access
+    int ans = 0;  // 定义 ans，初值 = 0
+    for (int y = 0; x; y = x, x = fa[x]) {  // for 循环：x 时执行，每轮 y = x, x = fa[x]
+        splay(x);  // 调用 splay(x)
+        rs[x] = y;  // 把 y 的结果赋给 rs[x]
         ans = x;      // 最后一次循环的 x
     }
-    return ans;
+    return ans;  // 返回 ans
 }
 int lca(int x, int y) { if (x == y) return x; access(x); return access(y); }</code></pre>
 <p><code>access(x)</code> 之后，x 到根的路径是一条实链。再 <code>access(y)</code> 时，循环从 y 一路往上爬，每段都接到已存在的那条链上；<strong>最后被访问（<code>ans</code> 记下）的那个 x，就是 y 向上的路径第一次撞进旧实链的位置</strong>——也就是 lca。所以 <code>lca = access(y)</code> 的返回值，<code>access(x)</code> 只是铺垫。</p>
 <p>另外两个操作靠「谁是谁的孩子」而不是「谁是根」：</p>
-<pre><code>void makeson(int x, int y) { access(x); splay(x); fa[x] = y; } // x 成为 y 的孩子
+<pre><code>// 【语法提示】按右侧注释逐行读，先弄清变量含义再看流程
+void makeson(int x, int y) { access(x); splay(x); fa[x] = y; } // x 成为 y 的孩子
 void cutfa(int x) { access(x); splay(x); fa[ls[x]] = 0; ls[x] = 0; } // 砍 x 与父亲的边</code></pre>
 <p><code>cutfa</code> 里：<code>access(x); splay(x)</code> 后 x 的左子树就是「根 → x 的父亲」这条链，链的<strong>最右端</strong>（深度最大）正是 x 的父节点，而它是 x 的直接左儿子——所以 <code>fa[ls[x]] = 0; ls[x] = 0</code> 就把这条边切了，整棵左子树一起脱出去。</p>
 <p><strong>边界与易错</strong>：</p>
@@ -122,7 +129,8 @@ lca 2 3</code></pre>
 <pre><code>void up(int x) { }</code></pre>
 <p>但<strong><code>rev</code> 一个都不能少</strong>：Connect 时不知道谁该当父亲，标准做法是 <code>makeroot(x)</code> 再 <code>fa[x] = y</code>；Destroy 时更要 <code>makeroot(x)</code> 才能把 x 顶成根再用 <code>cut</code> 判据。所以这题的 <code>splay</code> 仍然要带 <code>down</code>。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>void connect(int x, int y) { makeroot(x); if (findroot(y) != x) fa[x] = y; }
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；return 结束函数并返回结果
+void connect(int x, int y) { makeroot(x); if (findroot(y) != x) fa[x] = y; }
 void destroy(int x, int y) { makeroot(x); if (findroot(y) == x &amp;&amp; fa[y] == x &amp;&amp; !ls[y]) fa[y] = rs[x] = 0, up(x); }
 bool query(int x, int y) { return findroot(x) == findroot(y); }</code></pre>
 <p><code>findroot</code> 结尾那次 <code>splay(x)</code> 不是装饰：把刚走到的最左点转回根，均摊 O(log n) 才成立；不转的话连续 <code>findroot</code> 会退化。</p>
@@ -141,10 +149,11 @@ Query 1 1</code></pre>
 <hr>
 <span id="problem-code04_conflict1" aria-hidden="true"></span><h3 id="p5">五、Code04：P3950 部落冲突（断边 + 恢复边）</h3>
 <p><strong>关键观察</strong>：题目问「x 与 y 之间有没有断掉的边」，等价于<strong>问 x、y 现在连不连通</strong>——因为原图是一棵树，两点间路径唯一，路径上有一条断边就不连通。于是和 P2147 是同一件事，只是多了一步「记住断的是哪条边，之后按编号恢复」：</p>
-<pre><code>int cutx[MAXN], cuty[MAXN], cutc;      // 第 i 次开战断的边
+<pre><code>// 【语法提示】按右侧注释逐行读，先弄清变量含义再看流程
+int cutx[MAXN], cuty[MAXN], cutc;      // 第 i 次开战断的边
 // C x y :  cut(x, y); cutx[++cutc] = x; cuty[cutc] = y;
 // U x  :  cutc 不变（题目保证不会撤销同一个），link(cutx[x], cuty[x]);
-// Q x y:  cout &lt;&lt; (findroot(x) == findroot(y) ? &quot;Yes&quot; : &quot;No&quot;);</code></pre>
+// Q x y:  cout &lt;&lt; (findroot(x) == findroot(y) ? "Yes" : "No");</code></pre>
 <p><strong>关键一步</strong>：<code>U</code> 的参数是「第几次 <code>C</code> 操作」，不是查询编号——所以要用一个独立计数器 <code>cutc</code> 顺序给断边编号；恢复时 <code>link</code> 原来的两个端点，<strong>不需要</strong>先判断重连顺序，因为断开后两点必然分属两棵树。</p>
 <p><strong>边界与易错</strong>：</p>
 <ul><li>n、m 都到 3e5，<code>MAXN = 300001</code>；一开始要把题目给的 n-1 条树边全 <code>link</code> 起来，别漏。</li><li><code>U</code> 恢复的边之后还可能再次被 <code>C</code> 断掉（新编号），所以 <code>cutx/cuty</code> 只做追加，不回收。</li><li><code>Q</code> 输出大写 <code>Yes</code>/<code>No</code>；<code>C</code>/<code>U</code> 不输出。</li><li>这题 <code>up</code> 也是空函数，一样不能省 <code>rev</code>。</li></ul>
@@ -163,13 +172,16 @@ Q 1 4</code></pre>
 <hr>
 <span id="problem-code05_otoci1" aria-hidden="true"></span><h3 id="p6">六、Code05：P4312 OTOCI（路径点权和）</h3>
 <p><strong>关键观察</strong>：和 Code01 一模一样的板子，只把 <code>up</code> 从异或换成加法：</p>
-<pre><code>void up(int x) { sum[x] = sum[ls[x]] + sum[rs[x]] + arr[x]; }</code></pre>
+<pre><code>// 【语法提示】按右侧注释逐行读，先弄清变量含义再看流程
+void up(int x) { sum[x] = sum[ls[x]] + sum[rs[x]] + arr[x]; }</code></pre>
 <p>三种操作：<code>bridge x y</code> 判连通（不连通才连，输出小写 <code>yes</code>/<code>no</code>）、<code>penguins x y</code> 把 x 的点权<strong>改成</strong> y（不输出）、<code>excursion x y</code> 求路径点权和（不连通输出 <code>impossible</code>）。</p>
 <p><strong>关键一步</strong>：<code>split(x, y)</code> 之后直接读 <code>sum[y]</code>：</p>
-<pre><code>void excursion(int x, int y) {
-    if (findroot(x) != findroot(y)) { cout &lt;&lt; &quot;impossible\n&quot;; return; }
-    split(x, y);
-    cout &lt;&lt; sum[y] &lt;&lt; '\n';
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；return 结束函数并返回结果；cin 读入，cout 输出
+void excursion(int x, int y) {  // 定义函数 excursion
+    // 如果 findroot(x) != findroot(y) 成立，执行大括号里的语句
+    if (findroot(x) != findroot(y)) { cout &lt;&lt; "impossible\n"; return; }
+    split(x, y);  // 调用 split(x, y)
+    cout &lt;&lt; sum[y] &lt;&lt; '\n';  // 输出 sum[y] &lt;&lt; '\n'
 }</code></pre>
 <p><code>int</code> 够用：点权 ≤ 1e4、点数 ≤ 3e4，<code>3e8</code> 不溢出，不用开 <code>long long</code>。</p>
 <p><strong>边界与易错</strong>：</p>
@@ -189,14 +201,15 @@ excursion 1 3</code></pre>
 <span id="problem-code06_bounce1" aria-hidden="true"></span><h3 id="p7">七、Code06：P3203 弹飞绵羊（哨兵点 + 路径长度）</h3>
 <p><strong>关键观察</strong>：每个点 <code>i</code> 固定往 <code>i + f[i]</code> 跳，这是一片<strong>森林</strong>（每个点出度 1，跳出去就没边了）。问题「跳几次被弹飞」= 从 x 沿边走直到越界，走的边数。加一个<strong>虚拟点 <code>n+1</code></strong>，把所有「会跳出去」的边指向它，森林就变成一棵以 <code>n+1</code> 为根的树；答案 = x 到 n+1 路径上的<strong>边数 = 点数 − 1</strong>。</p>
 <p><strong>关键一步</strong>：<code>up</code> 维护 splay 子树大小，查询就是「路径点数减一」：</p>
-<pre><code>void up(int x) { siz[x] = siz[ls[x]] + siz[rs[x]] + 1; }
+<pre><code>// 【语法提示】min / max 取较小 / 较大的值
+void up(int x) { siz[x] = siz[ls[x]] + siz[rs[x]] + 1; }
 
 // 建边：i -&gt; min(i + f[i], n+1)
 // 查询 1 x：split(x, n+1); cout &lt;&lt; siz[n+1] - 1;
 // 修改 2 x y：
-cut(x, min(x + f[x], n + 1));
-f[x] = y;
-link(x, min(x + f[x], n + 1));</code></pre>
+cut(x, min(x + f[x], n + 1));  // 调用 cut(x, min(x + f[x], n + 1))
+f[x] = y;  // 把 y 的结果赋给 f[x]
+link(x, min(x + f[x], n + 1));  // 调用 link(x, min(x + f[x], n + 1))</code></pre>
 <p><strong><code>cut</code> 必须在改 <code>f[x]</code> 之前调用</strong>——<code>cut</code> 的目标点是从旧 <code>f[x]</code> 算出来的，顺序反了就砍错边、留下一条孤儿边。</p>
 <p><strong>边界与易错</strong>：</p>
 <ul><li>输入是 <strong>0 基</strong>（装置编号 0~n-1）！代码里读进来立刻 <code>x++</code>，转成 1 基后再进 LCT。</li><li>虚拟点编号 <code>n+1</code>（不是 <code>n</code>），<code>MAXN = 200002</code>，<code>siz[1..n+1]</code> 初值全 1。</li><li>跳出去写成 <code>min(x + f[x], n + 1)</code>：可能一步就飞出界，也可能落在 n+1 上，都归到虚拟点。</li><li>查询必须用 <code>split(x, n+1)</code>（<code>makeroot(x)</code> + <code>access(n+1)</code>），<code>siz[n+1]</code> 才是 x 到根的整棵子树大小。</li></ul>
@@ -215,7 +228,10 @@ link(x, min(x + f[x], n + 1));</code></pre>
 <span id="problem-code07_network1" aria-hidden="true"></span><h3 id="p8">八、Code07：P2173 Network（C 张 LCT 分颜色）</h3>
 <p><strong>关键观察</strong>：颜色数 <code>C ≤ 10</code>，边只在同色内成环才有意义。于是<strong>每种颜色开一张 LCT</strong>，点重编号成 <code>c * n + x</code>：颜色 <code>c</code> 里的点 x 就是编号 <code>c*n + x</code>。这样一张 LCT 里永远只有同色边，「同色路径最大点权」就是普通 LCT 查询。</p>
 <p><strong>关键一步</strong>：改边颜色要判四个条件，返回码是这题的骨架。</p>
-<pre><code>int updateEdge(int x, int y, int c) {
+<pre><code>// 【语法提示】long long 是 64 位整数（约 ±9×10^18），防溢出；if / else 根据条件走不同分支；
+//   return 结束函数并返回结果；min / max 取较小 / 较大的值
+int updateEdge(int x, int y, int c) {  // 定义函数 updateEdge
+    // 定义 key，初值 = (long long) min(x, y) &lt;&lt; 32 | max(x, y)
     long long key = (long long) min(x, y) &lt;&lt; 32 | max(x, y);
     int p = edgeColor[key];              // 当前颜色，0 表示这条边不存在
     if (p == c) return 4;                // 已经是这个颜色：算成功

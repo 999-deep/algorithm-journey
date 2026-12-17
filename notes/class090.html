@@ -37,9 +37,12 @@ a{color:var(--acc)}
 <span id="problem-code01_cuttingbamboo" aria-hidden="true"></span><h3 id="p1">一、Code01：砍竹子 II（剪绳子 II）</h3>
 <p><strong>关键观察</strong>：原作者没写证明，而是把 <code>n = 4..12</code> 的最优拆分直接列在注释里：<code>4 → 2*2</code>、<code>5 → 3*2</code>、<code>6 → 3*3</code>、<code>7 → 3*2*2</code>、<code>8 → 3*3*2</code>、<code>9 → 3*3*3</code>、<code>10 → 3*3*2*2</code>、<code>11 → 3*3*3*2</code>、<code>12 → 3*3*3*3</code>。看下来就是「能拆 3 就拆 3」，只留 2 和 4 收尾。两条局部比较就能说明为什么：<code>x ≥ 5</code> 时 <code>3(x-3) = 3x-9 &gt; x</code>（<code>x &gt; 4.5</code>），所以大段一律拆；余数 1 时 <code>3+1</code> 的乘积 3 不如 <code>2+2</code> 的 4，所以拿一个 3 换成两个 2（即留 4）。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>int tail = n % 3 == 0 ? 1 : (n % 3 == 1 ? 4 : 2);
+<pre><code>// 【语法提示】a ? b : c：条件真取 b，假取 c；% 是取余；整数 / 整数是整除，小数部分丢掉；
+//   return 结束函数并返回结果
+// 定义 tail，初值 = n % 3 == 0 ? 1 : (n % 3 == 1 ? 4 : 2)
+int tail = n % 3 == 0 ? 1 : (n % 3 == 1 ? 4 : 2);
 int cnt  = (tail == 1 ? n : (n - tail)) / 3;   // tail == 4 时是 (n-4)/3
-return (int)(power(3, cnt, mod) * tail % mod);</code></pre>
+return (int)(power(3, cnt, mod) * tail % mod);  // 返回 (int)(power(3, cnt, mod) * tail % mod)</code></pre>
 <p><strong>状态与不变量</strong>：没有状态，只有一条不变量——答案的结构与模数无关，先确定「几个 3 + 一个尾巴」，再整体取模。所以可以用快速幂，而不能真把 <code>3^333</code> 乘出来（<code>n ≤ 1000</code>，真值远超 64 位）。</p>
 <p><strong>边界与易错</strong>：</p>
 <ul><li><code>n = 2</code> 返回 1、<code>n = 3</code> 返回 2 必须特判：题面要求<strong>至少切一刀</strong>，不特判时 <code>n = 2</code> 会走到 <code>tail = 2</code> 的公式算出 2（错的），<code>n = 3</code> 算出 2 碰巧对但 <code>n = 2</code> 错。</li><li>原版局部变量名叫 <code>power</code>，与函数 <code>power</code> 同名；Java 里方法名和变量名分属不同命名空间能过，<strong>C++ 里局部变量会遮蔽函数名，<code>power(...)</code> 直接编译失败</strong>。转写时改名为 <code>cnt</code>，注释已标。</li><li><code>tail</code> 三种取值的判断顺序别写反：<code>n % 3 == 1</code> 要优先于「否则」。</li></ul>
@@ -49,8 +52,10 @@ return (int)(power(3, cnt, mod) * tail % mod);</code></pre>
 <span id="problem-code02_maximumproduct" aria-hidden="true"></span><h3 id="p2">二、Code02：分成 k 份的最大乘积</h3>
 <p><strong>关键观察</strong>：数据到 <code>10¹²</code>，DP 不可能，只能推公式。结论是<strong>尽量平均</strong>：设 <code>a = n / k</code>、<code>b = n % k</code>，最优拆分就是 <code>b</code> 份 <code>a+1</code> 加 <code>k-b</code> 份 <code>a</code>。</p>
 <p><strong>关键一步</strong>：交换论证——若有两份 <code>x ≥ y + 2</code>，从 <code>x</code> 挪 1 给 <code>y</code>，乘积变化 <code>(x-1)(y+1) - xy = x - y - 1 &gt; 0</code>。所以最优时任意两份只差 0 或 1；总和固定为 <code>n</code>、份数固定为 <code>k</code>，差不超过 1 的拆分唯一。于是</p>
-<pre><code>long long a = n / k, b = n % k;
-return (int)(power(a + 1, b, mod) * power(a, k - b, mod) % mod);</code></pre>
+<pre><code>// 【语法提示】long long 是 64 位整数（约 ±9×10^18），防溢出；% 是取余；
+//   整数 / 整数是整除，小数部分丢掉；return 结束函数并返回结果
+long long a = n / k, b = n % k;  // 定义 a，初值 = n / k, b = n % k
+return (int)(power(a + 1, b, mod) * power(a, k - b, mod) % mod);  // 返回这一行表达式的计算结果</code></pre>
 <p><strong>状态与不变量</strong>：暴力 <code>f1(rest, k)</code> 是「剩余 <code>rest</code> 拆成 <code>k</code> 份」的枚举，剪枝 <code>(rest - cur) &gt;= (k - 1)</code> 保证剩下的位置每份至少能放 1。它是必然正确的慢解，只用来对拍。</p>
 <p><strong>边界与易错</strong>：</p>
 <ul><li><strong><code>int</code> 装不下</strong>：Java 签名是 <code>maxValue2(int n, int k)</code>，而题面说 <code>n, k</code> 到 <code>10¹²</code>（<code>int</code> 上限 2.1e9），参数一进来就已经错了。C++ 版改成 <code>long long</code>，<code>power</code> 的指数也改成 <code>long long</code>。</li><li><strong>快速幂要先取模</strong>：<code>a</code> 可达 <code>10¹²</code>，不先 <code>x %= mod</code> 就 <code>x*x</code>，约 <code>10²⁴</code> 直接溢出 <code>long long</code>。原版能过只是因为它参数是 <code>int</code>，这是放宽范围后才会暴露的坑。</li><li><strong>原版 <code>(int)(part1 * part2) % mod</code> 有隐患</strong>：先强转 <code>int</code> 再取模，<code>part1 * part2</code> 超过 2³¹ 时会被截断甚至变负。C++ 版改成先 <code>% mod</code> 再转 <code>int</code>。</li><li>取模乘法：两个余数相乘约 <code>10¹⁸</code>，<code>long long</code> 刚好够，不用 <code>__int128</code>。</li></ul>
@@ -60,8 +65,12 @@ return (int)(power(a + 1, b, mod) * power(a, k - b, mod) % mod);</code></pre>
 <span id="problem-code03_meetingmonopoly1" aria-hidden="true"></span><h3 id="p3">三、Code03：会议必须独占时间段的最大会议数量</h3>
 <p><strong>关键观察</strong>：参加一个会议期间不能参加别的，所以要选一组互不重叠的区间、数量最多。贪心规则是<strong>按结束时间升序，能参加就参加</strong>——越早结束，留给后面的时间越多。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>sort(meeting.begin(), meeting.end(), [](auto&amp; a, auto&amp; b){ return a[1] &lt; b[1]; });
-for (int i = 0, cur = -1; i &lt; n; i++)
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   ++ 加 1，-- 减 1；return 结束函数并返回结果
+// 调用 sort 排序
+sort(meeting.begin(), meeting.end(), [](auto&amp; a, auto&amp; b){ return a[1] &lt; b[1]; });
+for (int i = 0, cur = -1; i &lt; n; i++)  // for 循环：i &lt; n 时执行，每轮 i++
+    // 如果 cur &lt;= meeting[i][0] 成立，执行大括号里的语句
     if (cur &lt;= meeting[i][0]) { ans++; cur = meeting[i][1]; }</code></pre>
 <p><strong>为什么按这几版演进</strong>：同一份文件里三套东西——<code>maxMeeting1</code> 是暴力（把所有会议全排列，对每种排列顺序扫一遍取最大，<code>O(n!)</code>，只用于对拍）；<code>maxMeeting2</code> 是课上原题的正式解（<code>cur</code> 初值 <code>-1</code>，因为时间非负）；<code>eraseOverlapIntervals</code> 是 LeetCode 435 的壳（问「至少删几个」，答案 <code>n - 最多不重叠数</code>，时间范围 <code>[-5×10⁴, 5×10⁴]</code>，所以 <code>cur</code> 初值改成 <code>-50001</code>）。全排列能覆盖最优解的原因是：最优的那组会议在某个排列里一定按时间先后出现。</p>
 <p><strong>状态与不变量</strong>：贪心的「状态」就是 <code>cur</code>（上一个选中会议的结束时间）。不变量：处理过的前缀里，<code>ans</code> 已经是能选出的最大数量且结束时间最早——这正是交换论证的归纳步。</p>
@@ -73,7 +82,8 @@ for (int i = 0, cur = -1; i &lt; n; i++)
 <span id="problem-code03_meetingmonopoly2" aria-hidden="true"></span><h3 id="p4">四、Code03（续）：P1803 的数据量版本</h3>
 <p><strong>关键观察</strong>：题意完全一样，但洛谷 P1803 是会议数 <code>10⁶</code>、开始/结束时间也都在 <code>10⁶</code> 以内。课件明确说「排序会超时，C++ 的同学可能不会，但是 Java 的同学会」「根据这个数据量，最优解一定不是排序」。时间范围小，就用<strong>桶</strong>把排序换掉：只关心「以 <code>end</code> 结束的所有会议里，最晚的开始时间是多少」。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>latest[end] = max(latest[end], start);      // 读入时建桶
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；++ 加 1，-- 减 1；min / max 取较小 / 较大的值
+latest[end] = max(latest[end], start);      // 读入时建桶
 if (cur &lt;= latest[end]) { ans++; cur = end; } // end 从小到大扫</code></pre>
 <p><strong>状态与不变量</strong>：<code>latest[end] == -1</code> 表示没有会议在 <code>end</code> 结束；<code>latest[60] = 40</code> 表示「60 结束的会议里最晚 40 开始」。为什么「取最晚开始」就够：参加之后 <code>cur</code> 一律变成 <code>end</code>，与这个会议具体几点开始无关，所以只需要判断「<strong>存在</strong>一个 <code>start &gt;= cur</code> 的会议」，而存在性等价于 <code>latest[end] &gt;= cur</code>。按 <code>end</code> 升序扫描本身就是在做「按结束时间贪心」，只是下标天然有序。</p>
 <p><strong>边界与易错</strong>：</p>
@@ -84,10 +94,12 @@ if (cur &lt;= latest[end]) { ans++; cur = end; } // end 从小到大扫</code></
 <span id="problem-code04_meetingoneday" aria-hidden="true"></span><h3 id="p5">五、Code04：会议只占一天的最大会议数量</h3>
 <p><strong>关键观察</strong>：和上一题的区别是「整段独占」变成了「区间里抽一天」。按开始时间排序，然后<strong>按天</strong>从最早开始扫到最晚结束：每天先把今天开始的会议塞进小根堆，再把过期的弹掉，然后参加堆顶那个（结束最早的）。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>for (int day = mn; day &lt;= mx; day++) {
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   ++ 加 1，-- 减 1
+for (int day = mn; day &lt;= mx; day++) {  // for 循环：day &lt;= mx 时执行，每轮 day++
     while (i &lt; n &amp;&amp; events[i][0] == day) heap.push(events[i++][1]);
     while (!heap.empty() &amp;&amp; heap.top() &lt; day) heap.pop();
-    if (!heap.empty()) { heap.pop(); ans++; }
+    if (!heap.empty()) { heap.pop(); ans++; }  // 如果 !heap.empty() 成立，执行大括号里的语句
 }</code></pre>
 <p><strong>状态与不变量</strong>：堆里是「已经可以参加、还没过期」的会议的结束时间。每天只能占一个名额，所以选结束最早的那个——它占用的未来机会最少；结束晚的反正明天还有机会（只要没过期）。</p>
 <p><strong>边界与易错</strong>：</p>
@@ -98,10 +110,12 @@ if (cur &lt;= latest[end]) { ans++; cur = end; } // end 从小到大扫</code></
 <span id="problem-code05_ipo" aria-hidden="true"></span><h3 id="p6">六、Code05：IPO</h3>
 <p><strong>关键观察</strong>：项目做不了只是因为<strong>启动金不够</strong>，而做完一个项目资本只会变多，所以「能做的项目集合」只会越做越大。于是每次决策只剩一个问题：在现在做得起的项目里挑利润最大的。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>while (k &gt; 0) {
+<pre><code>// 【语法提示】while 在条件成立时反复执行；if / else 根据条件走不同分支；++ 加 1，-- 减 1
+while (k &gt; 0) {  // 当 k &gt; 0 成立时循环
+    // 当 !heap1.empty() &amp;&amp; heap1.top().c &lt;= w 成立时循环，执行大括号里的语句
     while (!heap1.empty() &amp;&amp; heap1.top().c &lt;= w) { heap2.push(heap1.top()); heap1.pop(); }
-    if (heap2.empty()) break;
-    w += heap2.top().p; heap2.pop(); k--;
+    if (heap2.empty()) break;  // 如果 heap2.empty( 成立，执行 ) break
+    w += heap2.top().p; heap2.pop(); k--;  // w 加上 heap2.top().p; heap2.pop(); k--
 }</code></pre>
 <p><strong>状态与不变量</strong>：<code>heap1</code> 是按启动金的小根堆（<strong>被锁住</strong>的项目），<code>heap2</code> 是按利润的大根堆（<strong>已解锁</strong>的项目）。不变量：<code>heap2</code> 里恰好是所有 <code>capital &lt;= w</code> 且还没做的项目——因为 <code>w</code> 单调不减，解锁过的项目永远不需再锁回去。</p>
 <p><strong>边界与易错</strong>：</p>
@@ -112,8 +126,11 @@ if (cur &lt;= latest[end]) { ans++; cur = end; } // end 从小到大扫</code></
 <span id="problem-code06_absolutevalueaddtoarray" aria-hidden="true"></span><h3 id="p7">七、Code06：加入差值绝对值直到长度固定</h3>
 <p><strong>关键观察</strong>：原数组里的重复元素<strong>不会被删</strong>，所以最终长度 = 闭包大小 + 原有的重复份数。而闭包长什么样由 <code>gcd</code> 决定：所有数始终是 <code>g</code> 的倍数；反过来反复做差（欧几里得算法的减法版）能把 <code>g</code> 造出来，再有 <code>g</code> 就能造出 <code>2g, 3g, …</code> 直到 <code>M = max(arr)</code>。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>int ans = max / gcd;
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   a ? b : c：条件真取 b，假取 c；整数 / 整数是整除，小数部分丢掉
+int ans = max / gcd;  // 定义 ans，初值 = max / gcd
 for (auto&amp; kv : cnts) { if (kv.first != 0) ans += kv.second - 1; }
+// ans 加上 (cnts.count(0) ? cnts[0] : (maxCnt &gt; 1 ? 1 : 0))
 ans += (cnts.count(0) ? cnts[0] : (maxCnt &gt; 1 ? 1 : 0));</code></pre>
 <p><strong>状态与不变量</strong>：不变性（结果一定是 <code>g</code> 的倍数，非 <code>g</code> 倍数永远不会出现）+ 可达性（<code>g, 2g, …, M</code> 都能造出来），两条合起来就是「闭包恰为 <code>M/g</code> 个值」。</p>
 <p><strong>边界与易错</strong>：</p>

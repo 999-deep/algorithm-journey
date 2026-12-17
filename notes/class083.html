@@ -36,13 +36,15 @@ a{color:var(--acc)}
 <span id="problem-code01_maximumprofitinjobscheduling" aria-hidden="true"></span><h3 id="p1">一、规划兼职工作（LeetCode 1235）</h3>
 <p><strong>关键观察</strong>：把工作按结束时间升序排，第 i 个工作能接的只有「结束时间 ≤ 它开始时间」的那一批——排序之后这批人一定是<strong>一段前缀</strong>。于是 dp[i]（前 i+1 个工作的最大收益）只有两条来源：不选第 i 个，抄 dp[i-1]；选第 i 个，在它前面接上「兼容前缀」的最优值。</p>
 <p><strong>关键一步</strong>：<code>find(i, start)</code> 二分出兼容前缀的最右下标，转移就变成 O(1)。能只取最右那一个，靠的是 dp <strong>单调不降</strong>（<code>dp[i] = max(选, dp[i-1])</code>），所以不必回头枚举每一个兼容的 j。</p>
-<pre><code>dp[0] = jobs[0][2];
-for (int i = 1; i &lt; n; i++) {
-    int start = jobs[i][0];
-    dp[i] = jobs[i][2];
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   ++ 加 1，-- 减 1；min / max 取较小 / 较大的值
+dp[0] = jobs[0][2];  // 把 jobs[0][2] 的结果赋给 dp[0]
+for (int i = 1; i &lt; n; i++) {  // for 循环：i &lt; n 时执行，每轮 i++
+    int start = jobs[i][0];  // 定义 start，初值 = jobs[i][0]
+    dp[i] = jobs[i][2];  // 把 jobs[i][2] 的结果赋给 dp[i]
     if (jobs[0][1] &lt;= start)              // 先确认「至少有一个能接」
-        dp[i] += dp[find(i - 1, start)];
-    dp[i] = max(dp[i], dp[i - 1]);
+        dp[i] += dp[find(i - 1, start)];  // dp[i] 加上 dp[find(i - 1, start)]
+    dp[i] = max(dp[i], dp[i - 1]);  // 更新 dp[i]：取 dp[i] 和 dp[i - 1] 中较大的值
 }</code></pre>
 <p><code>find</code> 返回「结束时间 ≤ start 的最右下标」，一个都没有时返回 0——所以外面那句 <code>jobs[0][1] &lt;= start</code> 不能省，否则会把不兼容的 dp[0] 白加进来。</p>
 <p><strong>边界与易错</strong>：</p>
@@ -55,11 +57,13 @@ for (int i = 1; i &lt; n; i++) {
 <pre><code>dp[i][j] = sum(dp[i-1][j-p]),  p = 0 .. min(i-1, j)</code></pre>
 <p>——右边是一个<strong>窗口求和</strong>。</p>
 <p><strong>关键一步</strong>：dp[i][j] 和 dp[i][j-1] 的窗口只差进出一个元素，于是一个 <code>window</code> 变量随 j 滚动就能把内层求和整个压掉：j 变大时加进 dp[i-1][j]，j ≥ i 时把滑出去的 dp[i-1][j-i] 减掉。</p>
-<pre><code>long long window = 1;                    // j = 0 时窗口里只有 dp[i-1][0] = 1
-for (int j = 0; j &lt; k; j++) {
+<pre><code>// 【语法提示】long long 是 64 位整数（约 ±9×10^18），防溢出；for 按「初值；条件；更新」重复执行；
+//   if / else 根据条件走不同分支；% 是取余
+long long window = 1;                    // j = 0 时窗口里只有 dp[i-1][0] = 1
+for (int j = 0; j &lt; k; j++) {  // for 循环：j &lt; k 时执行，每轮 j++
     if (i &gt; j) window = (window + dp[i-1][j]) % MOD;                      // 窗口还没满
-    else       window = ((window + dp[i-1][j]) % MOD - dp[i-1][j-i] + MOD) % MOD;
-    dp[i][j] = window;
+    else       window = ((window + dp[i-1][j]) % MOD - dp[i-1][j-i] + MOD) % MOD;  // 否则走这个分支
+    dp[i][j] = window;  // 把 window 的结果赋给 dp[i][j]
 }</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ul><li>减法必须 <code>+ MOD</code> 再取模，否则中间值变负，后面全错。</li><li><code>dp[i][0] = 1</code>、<code>dp[0][0] = 1</code>（逆序对为 0 只有升序一种）。</li><li>窗口初值 1 对应 dp[i-1][0]，不是 dp[i][0]。</li><li>k 超过 i(i-1)/2 时答案是 0，递推会自动归零，不用特判。</li><li><code>window</code> 用 long long 存中间值，别在 int 上连加连减。</li></ul>
@@ -69,12 +73,16 @@ for (int j = 0; j &lt; k; j++) {
 <span id="problem-code03_freedomtrail" aria-hidden="true"></span><h3 id="p3">三、自由之路（LeetCode 514）</h3>
 <p><strong>关键观察</strong>：人停在环上某处，下一步要按的字符是固定的。状态就是（钥匙串扫到 j，环上站在 i）：ring[i] 正好是 key[j] 时白给一步；否则只有「转」这个动作，转完再看要不要按。</p>
 <p><strong>关键一步</strong>：把每个字符在环上的位置预存成升序表 <code>where[c]</code>。于是「顺时针最近的 c」= 表里第一个 > i（<code>upper_bound</code>），「逆时针最近的 c」= 表里最后一个 < i（<code>lower_bound</code> 退一格）。距离按环算，不是 <code>abs</code>。</p>
-<pre><code>int clock(int i, char c)        { /* where[c] 里第一个 &gt; i，找不到回 where[c][0] */ }
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；a ? b : c：条件真取 b，假取 c；
+//   整数 / 整数是整除，小数部分丢掉；return 结束函数并返回结果
+int clock(int i, char c)        { /* where[c] 里第一个 &gt; i，找不到回 where[c][0] */ }
 int counterClock(int i, char c) { /* where[c] 里最后一个 &lt; i，找不到回 where[c][size-1] */ }
 
-int f(int i, int j) {
-    if (j == m) return 0;
+int f(int i, int j) {  // 定义函数 f
+    if (j == m) return 0;  // 如果 j == m 成立，返回 0
+    // 如果 ring[i] == key[j] 成立，返回 1 + f(i, j + 1)
     if (ring[i] == key[j]) return 1 + f(i, j + 1);
+    // 定义 j1，初值 = clock(i, key[j]), j2 = counterClock(i, key[j])
     int j1 = clock(i, key[j]), j2 = counterClock(i, key[j]);
     int d1 = j1 &gt; i ? j1 - i : n - i + j1;      // 顺时针绕过去
     int d2 = i &gt; j2 ? i - j2 : i + n - j2;      // 逆时针绕过去
@@ -89,12 +97,16 @@ int f(int i, int j) {
 <span id="problem-code04_longestsubarraysumnomorek" aria-hidden="true"></span><h3 id="p4">四、子数组累加和 ≤ K 的最长长度（牛客）</h3>
 <p><strong>关键观察</strong>：数组有负数，窗口和不单调，双指针<strong>不成立</strong>——左边缩一格，右边可能得退好几格。但可以从右往左预处理：<code>minSums[i]</code> 是从 i 出发一段「最小和」的贪心段（只要下一段的 minSums 是负的就并进来），<code>minSumEnds[i]</code> 记它的终点。</p>
 <p><strong>关键一步</strong>：把「以 i 开头、和 ≤ K 的最长段」拆成两半——前面是若干整段 minSums 拼起来（每段都取最小和，拼上去只会更小，所以拼得动），最后再拼一节不超 K 的残段。i 右移一位时整段减掉 nums[i]，于是总代价 O(n)。</p>
-<pre><code>for (int i = 0, end = 0; i &lt; n; i++) {
+<pre><code>// 【语法提示】long long 是 64 位整数（约 ±9×10^18），防溢出；for 按「初值；条件；更新」重复执行；
+//   if / else 根据条件走不同分支；++ 加 1，-- 减 1
+for (int i = 0, end = 0; i &lt; n; i++) {  // for 循环：i &lt; n 时执行，每轮 i++
     long long sum = 0;                                  // 注意：这一轮从头拼
+    // 当 end &lt; n &amp;&amp; sum + minSums[end] &lt;= k 成立时循环
     while (end &lt; n &amp;&amp; sum + minSums[end] &lt;= k) {
-        sum += minSums[end];
+        sum += minSums[end];  // sum 加上 minSums[end]
         end = minSumEnds[end] + 1;                       // 整段跨过去
     }
+    // 如果 end &gt; i 成立，执行大括号里的语句
     if (end &gt; i) { ans = max(ans, end - i); sum -= nums[i]; }
     else end = i + 1;                                    // 连自己都超 K
 }</code></pre>

@@ -63,9 +63,11 @@ a{color:var(--acc)}
 <p><strong>状态与不变量</strong>：</p>
 <table><thead><tr><th>名字</th><th>含义</th><th>谁维护</th></tr></thead><tbody><tr><td><code>where</code></td><td>全局；<code>f</code> 返回时指向本段结束的 <code>)</code> 或串尾</td><td><code>f</code> 返回前写</td></tr><tr><td><code>cur</code></td><td>正在拼的数，<code>cur = cur * 10 + s[i] - '0'</code></td><td>本层 while</td></tr><tr><td><code>numbers</code></td><td>已定稿、待做加减的数</td><td><code>push</code></td></tr><tr><td><code>ops</code></td><td><code>numbers[k]</code> <strong>后面</strong>跟的运算符；<code>compute</code> 只用 <code>ops[0..n-2]</code></td><td><code>push</code></td></tr></tbody></table>
 <p><strong>关键一步</strong>：</p>
-<pre><code>if (n == 0 || ops[n - 1] == '+' || ops[n - 1] == '-') {   // 栈顶定稿，直接入栈
-    numbers.push_back(cur);
-    ops.push_back(op);
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；a ? b : c：条件真取 b，假取 c；
+//   整数 / 整数是整除，小数部分丢掉
+if (n == 0 || ops[n - 1] == '+' || ops[n - 1] == '-') {   // 栈顶定稿，直接入栈
+    numbers.push_back(cur);  // 调用 numbers.push_back(cur)
+    ops.push_back(op);  // 调用 ops.push_back(op)
 } else {                                                  // 栈顶是 * 或 /，先折后换
     numbers[n - 1] = (ops[n - 1] == '*') ? topNumber * cur : topNumber / cur;
     ops[n - 1] = op;
@@ -98,10 +100,12 @@ cnt = 0;                         // 倍数只属于这一个 '['</code></pre>
 <p><strong>关键观察</strong>：段结果是一张表（元素名 → 个数），所以比前两题多了「合并」和「整表乘倍数」两件事。结束符是 <code>)</code>，同时串尾也要收一次。</p>
 <p><strong>为什么要挂三件「历史」</strong>：<code>ans</code> 是本段总表；另外挂着 <code>name</code>（刚读到、还没结算的元素名）、<code>pre</code>（刚递归回来的括号子表）、<code>cnt</code>（这个整体后面的数字）。核心判断是：<strong>扫到 <code>A~Z</code> 或 <code>(</code> 时，上一个整体一定已经结束了</strong>，所以先 <code>fill</code> 把历史并进 <code>ans</code>，再清空历史、开新的整体。</p>
 <p><strong>关键一步</strong>（<code>fill</code> 的两句都不能少）：</p>
-<pre><code>cnt = cnt == 0 ? 1 : cnt;          // 没写数字就是 1
-if (!name.empty()) {
-    ans[name] += cnt;
-} else {
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   a ? b : c：条件真取 b，假取 c
+cnt = cnt == 0 ? 1 : cnt;          // 没写数字就是 1
+if (!name.empty()) {  // 如果 !name.empty() 成立，进入这个分支
+    ans[name] += cnt;  // ans[name] 加上 cnt
+} else {  // 否则（上面条件不成立时）
     for (auto&amp; kv : *pre) ans[kv.first] += kv.second * cnt;   // 整张表乘倍数
 }</code></pre>
 <p><code>(H2O)</code> 外面没有数字，<code>cnt == 0</code> 必须按 1 算；括号子表要<strong>每个元素都乘</strong>，不是只乘第一个。</p>

@@ -51,10 +51,12 @@ a{color:var(--acc)}
 <p><strong>题目</strong>：长度 n 的数组，m 条查询 <code>l r</code>。区间里数字 x 出现 c 次，重要度为 <code>x * c</code>，求区间最大重要度。<code>n, m ≤ 10⁵</code>，<code>arr[i] ≤ 10⁹</code>。</p>
 <p><strong>关键观察</strong>：加入一个数只会让它的重要度变大，删掉一个数却可能让「刚才的最大值」失效（因为别的数次数没变）。这正是「只加好更新、只减难更新」，用只增回滚。</p>
 <p><strong>关键一步</strong>：离散化后值域只有 O(n) 个，<code>cnt[rank]</code> 记词频，<code>curAns = max(curAns, 1LL * cnt[num] * sorted[num])</code>；回滚时只 <code>cnt--</code>：</p>
-<pre><code>while (winr &lt; jobr) add(arr[++winr]);   // 右段只加
-long long backup = curAns;
+<pre><code>// 【语法提示】long long 是 64 位整数（约 ±9×10^18），防溢出；while 在条件成立时反复执行；
+//   ++ 加 1，-- 减 1
+while (winr &lt; jobr) add(arr[++winr]);   // 右段只加
+long long backup = curAns;  // 定义 backup，初值 = curAns
 while (winl &gt; jobl) add(arr[--winl]);   // 左段临时加
-ans[id] = curAns;
+ans[id] = curAns;  // 把 curAns 的结果赋给 ans[id]
 curAns = backup;                        // 答案回滚
 while (winl &lt;= br[block]) del(arr[winl++]); // 只还原计数</code></pre>
 <p><strong>边界与易错</strong>：</p>
@@ -72,10 +74,12 @@ while (winl &lt;= br[block]) del(arr[winl++]); // 只还原计数</code></pre>
 <p><strong>题目</strong>：<code>n</code> 长度数组，查询 <code>[l, r, k]</code>：在 <code>nums[l..r]</code> 中出现<strong>至少</strong> k 次的元素里，取<strong>出现次数最多</strong>的；次数相同取<strong>数值最小</strong>的；没有返回 <code>-1</code>。<code>n ≤ 10⁴</code>，<code>m ≤ 5×10⁴</code>。</p>
 <p><strong>关键观察</strong>：答案就是「整个区间的众数（并列取小）」，前提是它的次数 <code>&gt;= k</code>；否则无解。所以只需维护 <code>(maxCnt, minMode)</code> 两个量，加数字时 O(1) 更新，回滚时备份 / 恢复这两个量。</p>
 <p><strong>关键一步</strong>：<code>add</code> 只在「次数超过 maxCnt」或「追平 maxCnt 且数值更小」时改：</p>
-<pre><code>cnt[num]++;
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；++ 加 1，-- 减 1
+cnt[num]++;  // cnt[num] 加 1
+// 如果 cnt[num] &gt; maxCnt || (cnt[num] == maxCnt &amp;&amp; num &lt; minMode) 成立，进入这个分支
 if (cnt[num] &gt; maxCnt || (cnt[num] == maxCnt &amp;&amp; num &lt; minMode)) {
-    maxCnt = cnt[num];
-    minMode = num;
+    maxCnt = cnt[num];  // 把 cnt[num] 的结果赋给 maxCnt
+    minMode = num;  // 把 num 的结果赋给 minMode
 }</code></pre>
 <p>查询时 <code>maxCnt &gt;= k ? sorted[minMode] : -1</code>；<code>jobr &lt;= br</code> 的暴力段用 O(len²) 的 <code>force</code> 直接统计。</p>
 <p><strong>边界与易错</strong>：</p>
@@ -87,7 +91,8 @@ if (cnt[num] &gt; maxCnt || (cnt[num] == maxCnt &amp;&amp; num &lt; minMode)) {
 <p><strong>题目</strong>：长度 n 的数组，m 条查询 <code>l r</code>，求区间内相同数字的最远下标距离（<code>|i - j|</code>），没有相同数字输出 <code>0</code>。<code>n, m ≤ 2×10⁵</code>，<code>arr[i] ≤ 2×10⁹</code>。</p>
 <p><strong>关键观察</strong>：距离 = 同一数字「最右出现位置 − 最左出现位置」。窗口右扩时新加入的 idx 一定是该数字当前最右，用 <code>first[x]</code>（右扩阶段首次出现位置）就能算增量；左扩时新加入的 idx 一定是当前最左，用 <code>mostRight[x]</code> 算增量。两个方向各自有「现成的另一端」，所以左右扩都能 O(1)。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>static void addRight(int idx) { mostRight[num]=idx; if(first[num]==0) first[num]=idx; maxDist=max(maxDist, idx-first[num]); }
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；min / max 取较小 / 较大的值
+static void addRight(int idx) { mostRight[num]=idx; if(first[num]==0) first[num]=idx; maxDist=max(maxDist, idx-first[num]); }
 static void addLeft (int idx) { if(mostRight[num]==0) mostRight[num]=idx; else maxDist=max(maxDist, mostRight[num]-idx); }
 static void delLeft (int idx) { if(mostRight[num]==idx) mostRight[num]=0; }</code></pre>
 <p><strong>边界与易错</strong>：</p>
@@ -105,9 +110,10 @@ static void delLeft (int idx) { if(mostRight[num]==idx) mostRight[num]=0; }</cod
 <p><strong>题目</strong>：长度 n 的数组只含 <code>1</code> / <code>-1</code>，m 条查询 <code>l r</code>，求 <code>arr[l..r]</code> 内累加和为 0 的最长子数组长度。<code>n, m ≤ 5×10⁴</code>。</p>
 <p><strong>关键观察</strong>：前缀和 <code>p[0]=0, p[i]=p[i-1]+arr[i]</code>，子数组 <code>(i, j]</code> 和为 0 ⇔ <code>p[i] == p[j]</code>，长度 <code>j - i</code>。于是「和为 0 的最长子数组」= 「前缀和数组里相同数字的最远距离」——和上一题一模一样。</p>
 <p><strong>关键一步</strong>：先求前缀和，再整体<strong>右移一位</strong>变成 1-based 的「前缀数组」，把查询区间从 <code>[l, r]</code> 换成 <code>[l, r+1]</code>，就能原封不动复用语题目 3 的 <code>first / mostRight / maxDist</code>：</p>
-<pre><code>for (int i = 1; i &lt;= n; i++) arr[i] += arr[i-1];
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；++ 加 1，-- 减 1
+for (int i = 1; i &lt;= n; i++) arr[i] += arr[i-1];
 for (int i = n; i &gt;= 0; i--) arr[i+1] = arr[i];
-n++;
+n++;  // n 加 1
 for (int i = 1; i &lt;= m; i++) query[i].r++;</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ol><li>平移后 <code>0</code> 号位是「空前缀」，<code>arr[1] = 0</code> 必须保留，否则单元素 <code>[1,-1]</code> 这类区间算错。</li><li>查询右端统一 <code>+1</code> 后再离散化、排序；<code>n++</code> 之后的 <code>sqrt(n)</code> 才是真实块长。</li><li>答案是最长<strong>长度</strong>，不是下标差——平移已经让两者相等，别再 <code>+1</code>。</li></ol>
@@ -123,7 +129,8 @@ for (int i = 1; i &lt;= m; i++) query[i].r++;</code></pre>
 <p><strong>题目</strong>：长度 n 的数组，m 条查询 <code>l r</code>，求 <code>arr[l..r]</code> 里没出现过的最小自然数（0 算自然数）。<code>n, m ≤ 2×10⁵</code>。</p>
 <p><strong>关键观察</strong>：mex 只会因为「某个数被删到 0 次」而<strong>变小</strong>。初始窗口取 <code>1..n</code>（全数组），之后只删不加：删到 <code>cnt[x]</code> 归零时 <code>mex = min(mex, x)</code>，这个更新是单调的、可备份的。</p>
 <p><strong>关键一步</strong>：每组先把 <code>winl</code> 挪到块左边界 <code>bl</code> 并备份 <code>beforeJob</code>；组内 <code>jobr</code> 降序，先退 <code>winr</code>、备份 <code>backup</code>，再退 <code>winl</code> 出答案，然后 <code>winl</code> 加回 <code>bl</code>、答案写回 <code>backup</code>；整组结束 <code>winr</code> 加回 <code>n</code>、答案写回 <code>beforeJob</code>：</p>
-<pre><code>static void del(int num) { if (--cnt[num] == 0) mex = min(mex, num); }
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；++ 加 1，-- 减 1；min / max 取较小 / 较大的值
+static void del(int num) { if (--cnt[num] == 0) mex = min(mex, num); }
 static void add(int num) { cnt[num]++; }   // 只还原计数，不动 mex</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ol><li><code>mex</code> 初始从 0 起扫全数组得到，不是 1。</li><li>回滚用的 <code>add</code> 绝不重算 mex；答案靠备份。</li><li>题面 PPT 写 <code>0 &lt;= n</code>，但 <code>prepare</code> 里 <code>blen = sqrt(n)</code> 在 <code>n = 0</code> 时会为 0 并除零；洛谷题面实际 <code>n ≥ 1</code>，真遇到 <code>n = 0</code> 要特判（待核实：洛谷是否允许 n=0）。</li><li>值域是 <code>arr[i] ≤ 2×10⁵</code>，<code>cnt</code> 直接开 2×10⁵ 即可，不用离散化。</li></ol>
@@ -144,9 +151,10 @@ sum -= |pos[more] - pos[x]|      (more != n+1)
 sum += |pos[more] - pos[less]|   (两边都在)</code></pre>
 <p>而加回 x 时<strong>不需要重算 sum</strong>——因为只删回滚的加入顺序正好是删除的逆序，把 x 挂回 <code>last[x]</code> / <code>next_[x]</code> 之间即可。</p>
 <p><strong>关键一步</strong>：<code>add(int num)</code> 只挂链、不改 <code>sum</code>：</p>
-<pre><code>static void add(int num) {
-    next_[last[num]] = num;
-    last[next_[num]] = num;
+<pre><code>// 【语法提示】按右侧注释逐行读，先弄清变量含义再看流程
+static void add(int num) {  // 定义函数 add
+    next_[last[num]] = num;  // 把 num 的结果赋给 next_[last[num]]
+    last[next_[num]] = num;  // 把 num 的结果赋给 last[next_[num]]
 }</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ol><li>元素 <code>next</code> 与 <code>std::next</code> 同名冲突，C++ 版改名 <code>next_</code>。</li><li>删除是「从窗口里删值」，判定邻居要用 <code>last[num]</code> / <code>next_[num]</code>，不是原序列相邻。</li><li><code>sum</code> 用 <code>long long</code>：最坏相邻距离总和可到 <code>n²</code> 量级（n = 5×10⁵ → 2.5×10¹¹）。</li><li>本题即使只删，<code>add</code> 的挂链顺序也必须严格逆序；<code>compute</code> 里 <code>winl</code> 回退与 <code>winr</code> 回退的先后不能换。</li><li>Java 版逻辑正确但过不了题（作者原话），C++ 版是同一套逻辑换语言。</li></ol>
@@ -162,8 +170,10 @@ sum += |pos[more] - pos[less]|   (两边都在)</code></pre>
 <p><strong>题目</strong>：n 个节点的树，每点一个颜色；m 条查询 <code>u v</code>，求 u 到 v 简单路径上有几种不同颜色。<code>n ≤ 4×10⁴</code>，<code>m ≤ 10⁵</code>，颜色值 <code>≤ 2×10⁹</code>。</p>
 <p><strong>关键观察</strong>：路径信息不适合树链剖分 + 线段树直接合并，但路径可以转成括号序上连续一段：<code>u == lca</code> 时取 <code>st[u]..st[v]</code>，否则取 <code>ed[u]..st[v]</code> 再补 <code>lca</code>。序列里每个点出现两次，出现一次表示「在路径上」，两次表示「不在」，于是滑窗时对每个位置 <code>invert</code> 一次就能维护颜色种类数 <code>kind</code>。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>static void invert(int node) {
-    if (++cnt[color[node]] == 1) kind++;
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；++ 加 1，-- 减 1
+static void invert(int node) {  // 定义函数 invert
+    if (++cnt[color[node]] == 1) kind++;  // 如果 ++cnt[color[node]] == 1 成立，把 kind 加 1
+    // 否则如果 cnt[color[node]] == 2 成立，执行 kind--, cnt[color[node]] = 0
     else if (cnt[color[node]] == 2) kind--, cnt[color[node]] = 0;
     // 生效/失效交替
 }</code></pre>
@@ -187,8 +197,10 @@ sum += |pos[more] - pos[less]|   (两边都在)</code></pre>
 <p><strong>题目</strong>：n 个公园连成树，<code>c[i]</code> 是 i 号公园的糖果型号；m 种糖果，<code>v[y]</code> 美味指数，<code>w[x]</code> 是「第 x 次遇到同种糖果」的权值，第 x 次遇到 y 号糖果时愉悦值 <code>+ v[y] * w[x]</code>。q 条操作：<code>0 x y</code> 把 x 的糖果改成 y；<code>1 x y</code> 问从 x 走到 y 的愉悦值。<code>n, m, q ≤ 10⁵</code>，<code>v, w ≤ 10⁶</code>。</p>
 <p><strong>关键观察</strong>：路径 → 括号序区间（题目 7），再加上「时间维」：把修改操作按下标当第三维，块长取 <code>cntd^(2/3)</code>，三维莫队。<code>invert(node)</code> 同时负责「节点进出集合」和「糖果次数变化」：进入时 <code>happy += v[c]*w[++cnt[c]]</code>，退出时 <code>happy -= v[c]*w[cnt[c]--]</code>。</p>
 <p><strong>关键一步</strong>：<code>moveTime(tim)</code> 用「把 <code>update[tim].val</code> 换成旧值」实现可逆的修改——节点在窗口内就先 <code>invert</code> 掉旧糖果、换型号、再 <code>invert</code> 加回新糖果；不在窗口内只换型号：</p>
-<pre><code>if (vis[pos]) { invert(pos); c[pos] = newVal; update[tim].val = oldVal; invert(pos); }
-else          { c[pos] = newVal; update[tim].val = oldVal; }</code></pre>
+<pre><code>// 【语法提示】if / else 根据条件走不同分支
+// 如果 vis[pos] 成立，执行大括号里的语句
+if (vis[pos]) { invert(pos); c[pos] = newVal; update[tim].val = oldVal; invert(pos); }
+else          { c[pos] = newVal; update[tim].val = oldVal; }  // 否则走这个分支</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ol><li><code>happy</code> 用 <code>long long</code>：<code>v·w ≤ 10¹²</code>，次数累加后更大。</li><li><code>inv</code> 里的 <code>cnt[candy]</code> 是「第几次遇到」，减到 0 之前取 <code>w[cnt]</code>，顺序写反会串味。</li><li>修改的 <code>val</code> 被交换过，后续撤销靠这个「反向值」，所以 <code>update[tim]</code> 会被原地改，不能再拿它当原始输入。</li><li><code>prapare</code>（作者原拼写）里块长 <code>pow(cntd, 2.0/3.0)</code>，<code>cntd = 2n</code>。</li><li>树上 dfs 用迭代版 <code>dfs2</code>（java 会爆栈），C++ 虽可递归也保留了迭代写法。</li><li>初始 <code>c[]</code> 要在建图之后、处理操作之前读入，<code>cnt</code> 全 0。</li></ol>
 <p><strong>自测</strong>：</p>

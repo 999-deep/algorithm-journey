@@ -14,30 +14,36 @@
 <nav class="toc"><b>本篇目录</b><ol><li><a href="#s1">一、矩阵乘法在算什么</a></li><li><a href="#s2">二、矩阵快速幂求斐波那契</a></li><li><a href="#s3">三、更一般的线性递推</a></li><li><a href="#s4">四、矩阵求逆：高斯-约当消元</a></li><li><a href="#s5">五、什么时候想到矩阵</a></li></ol></nav>
 <section id="s1"><h2>一、矩阵乘法在算什么</h2>
 <p>矩阵是一个数表。两个矩阵 A（n×m）和 B（m×p）相乘得 C（n×p），其中 C[i][j] = Σ_k A[i][k]*B[k][j]。</p><p>可以理解为：A 的第 i 行与 B 的第 j 列做点积。矩阵乘法不满足交换律，但满足结合律：A(BC)=(AB)C，这让我们能用快速幂。</p><p>单位矩阵 I 是主对角线为 1、其余为 0 的矩阵，A*I=A。快速幂初始结果就设为 I。</p>
-<pre><code>struct Mat {
-    int n, m;
-    long long a[4][4];
+<pre><code>// 【语法提示】long long 是 64 位整数（约 ±9×10^18），防溢出；for 按「初值；条件；更新」重复执行；
+//   if / else 根据条件走不同分支；% 是取余
+struct Mat {  // 定义 Mat 这个类型
+    int n, m;  // 定义变量 n、m
+    long long a[4][4];  // 定义变量 a[4][4]
     Mat(int n=0, int m=0): n(n), m(m) { memset(a, 0, sizeof(a)); }
     Mat operator*(const Mat&amp; b) const {
         Mat c(n, b.m);
-        for (int i = 0; i &lt; n; i++)
+        for (int i = 0; i &lt; n; i++)  // for 循环：i &lt; n 时执行，每轮 i++
+            // for 循环：k &lt; m 时执行，每轮 k++) if (a[i][k]
             for (int k = 0; k &lt; m; k++) if (a[i][k])
-                for (int j = 0; j &lt; b.m; j++)
+                for (int j = 0; j &lt; b.m; j++)  // for 循环：j &lt; b.m 时执行，每轮 j++
+                    // 把 (c.a[i][j] + a[i][k] * b.a[k][j]) % MOD 的结果赋给 c.a[i][j]
                     c.a[i][j] = (c.a[i][j] + a[i][k] * b.a[k][j]) % MOD;
-        return c;
+        return c;  // 返回 c
     }
 };</code></pre></section>
 <section id="s2"><h2>二、矩阵快速幂求斐波那契</h2>
 <p>斐波那契 f(1)=f(2)=1，f(n)=f(n-1)+f(n-2)。把相邻两项写成向量 [f(n), f(n-1)]^T：</p><p>[f(n+1), f(n)]^T = [[1,1],[1,0]] * [f(n), f(n-1)]^T。</p><p>因此 [f(n), f(n-1)]^T = M^(n-2) * [f(2), f(1)]^T（n≥2）。只需求 2×2 矩阵的幂，成本 O(log n)。</p><p>手推 n=5：M^3 * [1,1]^T；M^2=[[2,1],[1,1]]，M^3=[[3,2],[2,1]]，乘 [1,1] 得 [5,3]，所以 f(5)=5，与递推一致。</p>
-<pre><code>Mat mpow(Mat a, long long e) {
+<pre><code>// 【语法提示】long long 是 64 位整数（约 ±9×10^18），防溢出；for 按「初值；条件；更新」重复执行；
+//   if / else 根据条件走不同分支；++ 加 1，-- 减 1
+Mat mpow(Mat a, long long e) {  // 定义函数 mpow
     Mat r(a.n, a.n);
     for (int i = 0; i &lt; a.n; i++) r.a[i][i] = 1; // 单位矩阵
-    while (e) {
-        if (e &amp; 1) r = r * a;
-        a = a * a;
+    while (e) {  // 当 e 成立时循环
+        if (e &amp; 1) r = r * a;  // 如果 e &amp; 1 成立，执行 r = r * a
+        a = a * a;  // 把 a * a 的结果赋给 a
         e &gt;&gt;= 1;
     }
-    return r;
+    return r;  // 返回 r
 }</code></pre></section>
 <section id="s3"><h2>三、更一般的线性递推</h2>
 <p>若 f(n) = c1 f(n-1) + c2 f(n-2) + ... + ck f(n-k)，状态向量取 [f(n), f(n-1), ..., f(n-k+1)]^T，转移矩阵第一行是系数 c1..ck，下面每行是移位（第二行首列为 1，其余 0，等等）。</p><p>带常数项的递推（如 f(n)=a f(n-1)+b），可在向量里多加一个恒为 1 的维。</p><p>优化：矩阵最大 k+1 维，k 一般 ≤ 100；复杂度 O(k³ log n)，k=100、log n≈60 时约 6×10^7，注意常数和取模。</p>
@@ -47,32 +53,39 @@
 // [f(n-2)]   [0  1  0 ] [f(n-3)]</code></pre></section>
 <section id="s4"><h2>四、矩阵求逆：高斯-约当消元</h2>
 <p>方阵 A 的逆矩阵 A^-1 满足 A*A^-1=I。只有在模质数 p 下且 det(A) mod p ≠ 0 时才有逆。</p><p>做法：把 A 和 I 并排放成增广矩阵 [A | I]；对每一列做主元消元：找一个该列非零的行作为主元（找不到则不可逆），交换到当前行；把主元行乘主元的逆元，使主元变 1；用这一行消去其他所有行的该列（加减消元）。消完左边变成 I，右边就是 A^-1。</p><p>复杂度 O(n³)，n≤400 时约 6.4×10^7 次，注意取模和 long long。</p>
-<pre><code>// 求 n*n 矩阵 A 在模 MOD（质数）下的逆，返回 false 表示不可逆
-bool inverse(vector&lt;vector&lt;ll&gt;&gt; a, vector&lt;vector&lt;ll&gt;&gt;&amp; inv) {
-    int n = a.size();
-    inv.assign(n, vector&lt;ll&gt;(n, 0));
+<pre><code>// 【语法提示】vector 是可变长数组；for 按「初值；条件；更新」重复执行；
+//   if / else 根据条件走不同分支；% 是取余
+// 求 n*n 矩阵 A 在模 MOD（质数）下的逆，返回 false 表示不可逆
+bool inverse(vector&lt;vector&lt;ll&gt;&gt; a, vector&lt;vector&lt;ll&gt;&gt;&amp; inv) {  // 定义函数 inverse
+    int n = a.size();  // 定义 n，初值 = a.size()
+    inv.assign(n, vector&lt;ll&gt;(n, 0));  // 调用 inv.assign(n, vector&lt;ll&gt;(n, 0))
     for (int i = 0; i &lt; n; i++) inv[i][i] = 1;
-    for (int col = 0; col &lt; n; col++) {
-        int piv = -1;
-        for (int i = col; i &lt; n; i++)
-            if (a[i][col] != 0) { piv = i; break; }
-        if (piv == -1) return false;
+    for (int col = 0; col &lt; n; col++) {  // for 循环：col &lt; n 时执行，每轮 col++
+        int piv = -1;  // 定义 piv，初值 = -1
+        for (int i = col; i &lt; n; i++)  // for 循环：i &lt; n 时执行，每轮 i++
+            if (a[i][col] != 0) { piv = i; break; }  // 如果 a[i][col] != 0 成立，执行大括号里的语句
+        if (piv == -1) return false;  // 如果 piv == -1 成立，返回 false
+        // 交换 a[piv] 和  a[col]); swap(inv[piv] 和  inv[col]
         swap(a[piv], a[col]); swap(inv[piv], inv[col]);
         ll iv = modpow(a[col][col], MOD - 2);
-        for (int j = 0; j &lt; n; j++) {
-            a[col][j] = a[col][j] * iv % MOD;
+        for (int j = 0; j &lt; n; j++) {  // for 循环：j &lt; n 时执行，每轮 j++
+            a[col][j] = a[col][j] * iv % MOD;  // 把 a[col][j] * iv % MOD 的结果赋给 a[col][j]
+            // 把 inv[col][j] * iv % MOD 的结果赋给 inv[col][j]
             inv[col][j] = inv[col][j] * iv % MOD;
         }
-        for (int i = 0; i &lt; n; i++) {
+        for (int i = 0; i &lt; n; i++) {  // for 循环：i &lt; n 时执行，每轮 i++
+            // 如果 i == col || a[i][col] == 0 成立，跳过本轮
             if (i == col || a[i][col] == 0) continue;
             ll f = a[i][col];
-            for (int j = 0; j &lt; n; j++) {
+            for (int j = 0; j &lt; n; j++) {  // for 循环：j &lt; n 时执行，每轮 j++
+                // 把 (a[i][j] - f * a[col][j] % MOD + MOD) % MOD 的结果赋给 a[i][j]
                 a[i][j] = (a[i][j] - f * a[col][j] % MOD + MOD) % MOD;
+                // 计算右边表达式的结果，赋给 inv[i][j]
                 inv[i][j] = (inv[i][j] - f * inv[col][j] % MOD + MOD) % MOD;
             }
         }
     }
-    return true;
+    return true;  // 返回 true
 }</code></pre></section>
 <section id="s5"><h2>五、什么时候想到矩阵</h2>
 <ul><li>递推式只涉及加法、乘常数，且 n 到 10^9/10^18：往矩阵快速幂想。</li><li>状态转移是固定的线性变换，即使有多个状态（如 DP 状态压缩后）也可写成矩阵。</li><li>状态少、转移固定且要算第 n 步时；矩阵大小 2~50 最合适，太大时 O(k³ log n) 会超时。</li></ul></section>

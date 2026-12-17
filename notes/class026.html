@@ -39,14 +39,15 @@ a{color:var(--acc)}
 <p><strong>关键观察</strong>：四段演示其实只回答一个问题——<strong>key 的「相等」由谁定义</strong>。<code>==</code> 只比引用，<code>equals</code>/<code>hashCode</code> 才比值；而 <code>HashMap</code> 的整个行为（去重、<code>contains</code>、<code>size</code>）都由这两者决定。自定义类不重写它们，就自动退化成「按对象身份判等」，这是本集最容易被忽略的一句。</p>
 <p><strong>为什么先讲 <code>==</code> 和 <code>equals</code></strong>：<code>new</code> 两个内容相同的 <code>String</code>，<code>str1 == str2</code> 是 <code>false</code>（两块内存），<code>str1.equals(str2)</code> 是 <code>true</code>（内容一样）。作者用这一对先立规矩，后面所有容器行为都是它的推论：<code>set.add(str1)</code> 之后 <code>contains(&quot;Hello&quot;)</code>、<code>contains(str2)</code> 都是 <code>true</code>，再 <code>add(str2)</code> 不会变大——<code>size</code> 数的是<strong>不同 key 的个数</strong>，不是插入次数。</p>
 <p><strong>关键一步</strong>：C++ 里有两处语义是反的，必须手写还原。</p>
-<pre><code>// Java 的 str1 == str2 比引用；C++ 的 std::string == 比值，只能用地址还原
-const string* ref1 = &amp;str1;
-const string* ref2 = &amp;str2;
+<pre><code>// 【语法提示】string 是字符串类型
+// Java 的 str1 == str2 比引用；C++ 的 std::string == 比值，只能用地址还原
+const string* ref1 = &amp;str1;  // 定义 string 指针/引用 ref1，初值 = &amp;str1
+const string* ref2 = &amp;str2;  // 定义 string 指针/引用 ref2，初值 = &amp;str2
 os &lt;&lt; (ref1 == ref2) &lt;&lt; '\n';   // false，不同对象
 os &lt;&lt; (str1 == str2) &lt;&lt; '\n';   // true，值相同
 
 // Java 的 get 未命中返回 null；C++ 的 operator[] 会顺手插入，必须用 find
-os &lt;&lt; (map1.find(&quot;你好&quot;) == map1.end()) &lt;&lt; '\n';</code></pre>
+os &lt;&lt; (map1.find("你好") == map1.end()) &lt;&lt; '\n';</code></pre>
 <p><strong>身份 key 怎么落</strong>：Java 的 <code>Student</code> 只有 <code>age</code>/<code>name</code>、没重写 <code>equals</code>/<code>hashCode</code>，于是 <code>containsKey(s2)</code> 是 <code>false</code>（字段一样但不是同一个对象），两个对象占两个 key。C++ 直接拿指针当 key 就同构——<code>unordered_map</code> 对指针默认按地址哈希、按地址判等。</p>
 <p><strong>边界与易错</strong>：</p>
 <ol><li><code>operator[]</code> 会插入。<code>map1[&quot;你好&quot;]</code> 一旦执行，<code>size</code> 就从 0 变 1，后面 <code>isEmpty</code> 立刻错（实测见文末）。</li><li><code>at()</code> 未命中抛 <code>out_of_range</code>，<code>find</code> 不抛；查存在性一律用 <code>count</code>/<code>find</code>。</li><li>自己写的类当 key，<code>unordered_map</code> 需要<strong>哈希仿函数 + <code>operator==</code></strong> 两样，缺一个就编译不过；用指针则天然按地址。</li><li>拿 <code>vector&lt;Employee&gt;</code> 里元素的地址当 key 时，<code>vector</code> 扩容会搬走对象、地址失效——<code>tests.cpp</code> 里是先 <code>reserve</code> 再取地址。</li><li><code>unordered_set</code>/<code>unordered_map</code> 的遍历顺序不确定（Java 的 <code>HashMap</code> 也一样），演示输出不能靠遍历顺序，只能按固定语句打印。</li><li>打印 <code>bool</code> 前要 <code>os &lt;&lt; boolalpha</code>，否则 Java 的 <code>true/false</code> 会变成 <code>1/0</code>。</li></ol>
@@ -65,17 +66,20 @@ true</code></pre>
 <p><strong>状态与不变量</strong>：</p>
 <table><thead><tr><th>结构</th><th>不变式</th></tr></thead><tbody><tr><td><code>map</code> / <code>set</code></td><td>中序遍历严格升序，key 唯一</td></tr><tr><td><code>priority_queue</code></td><td>完全二叉树，任意父节点在比较器意义下不劣于子节点</td></tr></tbody></table>
 <p><strong>关键一步</strong>：<code>floorKey</code> 和 <code>ceilingKey</code> 在 C++ 里没有现成 API，两个边界函数必须分清——</p>
-<pre><code>// floor：&lt;= key 中最大的 -&gt; 先 upper_bound 再回退一格
-auto it = treeMap.upper_bound(key);
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；return 结束函数并返回结果
+// floor：&lt;= key 中最大的 -&gt; 先 upper_bound 再回退一格
+auto it = treeMap.upper_bound(key);  // 定义 it，初值 = treeMap.upper_bound(key)
 if (it == treeMap.begin()) return false;   // 空表或没有更小的
-ans = prev(it)-&gt;first;
+ans = prev(it)-&gt;first;  // 把 prev(it)-&gt;first 的结果赋给 ans
 
 // ceiling：&gt;= key 中最小的 -&gt; lower_bound
-auto it2 = treeMap.lower_bound(key);
-if (it2 == treeMap.end()) return false;
-ans = it2-&gt;first;</code></pre>
+auto it2 = treeMap.lower_bound(key);  // 定义 it2，初值 = treeMap.lower_bound(key)
+if (it2 == treeMap.end()) return false;  // 如果 it2 == treeMap.end( 成立，执行 ) return false
+ans = it2-&gt;first;  // 把 it2-&gt;first 的结果赋给 ans</code></pre>
 <p><strong>堆的方向要翻符号</strong>：Java 的 <code>PriorityQueue</code> <strong>默认小根堆</strong>，C++ 的 <code>priority_queue</code> <strong>默认大根堆</strong>，直接照抄就反了。</p>
-<pre><code>priority_queue&lt;int, vector&lt;int&gt;, greater&lt;int&gt;&gt; heap1;   // 对应 Java 默认的小根堆
+<pre><code>// 【语法提示】vector 是可变长数组；return 结束函数并返回结果；
+//   struct / class 把一组数据打包成新类型
+priority_queue&lt;int, vector&lt;int&gt;, greater&lt;int&gt;&gt; heap1;   // 对应 Java 默认的小根堆
 struct DescComparator {                                 // 对应 Java 的 (a,b) -&gt; b - a
     bool operator()(int a, int b) const { return a &lt; b; }
 };</code></pre>
@@ -88,13 +92,17 @@ struct DescComparator {                                 // 对应 Java 的 (a,b)
 <p><strong>关键观察</strong>：比较器定义的不是「大小」，是<strong>谁排在前面</strong>。Java 的比较器返回 <code>int</code>：负数 → <code>o1</code> 优先级更高，正数 → <code>o2</code> 更高，0 → 视为相等。C++ 里 <code>sort</code>/<code>set</code> 要的是 <code>&lt;</code> 谓词，返回 <code>bool</code>，<code>true</code> 表示 <code>a</code> 排在 <code>b</code> 前面。<strong>同一个「降序」，Java 写 <code>b - a</code>，C++ 写 <code>a &gt; b</code>（或 <code>return b &lt; a;</code>）</strong>——注意 <code>priority_queue</code> 又是反的：<code>comp(a,b) == true</code> 表示 <code>a</code> 排在 <code>b</code> 后面（往下沉）。</p>
 <table><thead><tr><th>用在哪儿</th><th>Java 的写法</th><th>C++ 的写法</th><th>「a 在前」的条件</th></tr></thead><tbody><tr><td>排序</td><td><code>compare(a,b) &lt; 0</code></td><td><code>comp(a,b)</code> 为 <code>true</code></td><td>谓词为真</td></tr><tr><td>有序表</td><td><code>compare(a,b) &lt; 0</code> 表示 a 更小</td><td><code>comp(a,b)</code> 为 <code>true</code></td><td>谓词为真</td></tr><tr><td>堆顶</td><td><code>compare(a,b) &lt; 0</code> 表示 a 先出</td><td><code>comp(a,b)</code> 为 <code>true</code> 表示 a 更靠后</td><td><strong>反过来</strong></td></tr></tbody></table>
 <p><strong>三段排序演示在讲同一件事</strong>：具名比较器（年龄升序）、lambda（年龄降序）、多关键字（公司升序，公司相同再看年龄）。第三段就是「先第一关键字，相等再看第二关键字」的标准写法：</p>
-<pre><code>sort(arr.begin(), arr.end(), [](const Employee* a, const Employee* b) {
-    return a-&gt;company != b-&gt;company ? (a-&gt;company &lt; b-&gt;company)
+<pre><code>// 【语法提示】return 结束函数并返回结果；sort 排序
+sort(arr.begin(), arr.end(), [](const Employee* a, const Employee* b) {  // 调用 sort 排序
+    return a-&gt;company != b-&gt;company ? (a-&gt;company &lt; b-&gt;company)  // 返回这一行表达式的计算结果
                                     : (a-&gt;age &lt; b-&gt;age);
 });</code></pre>
 <p><strong>关键一步</strong>：去重与否，全看比较链走到最后是否判成 0。只想按年龄比，<code>TreeSet</code> 就把同年龄的人当同一个；想不去重，就得再加维度，最后用「身份」兜底：</p>
-<pre><code>bool operator()(const Employee* a, const Employee* b) const {
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；return 结束函数并返回结果
+bool operator()(const Employee* a, const Employee* b) const {
+    // 如果 a-&gt;company != b-&gt;company 成立，返回 a-&gt;company &lt; b-&gt;company
     if (a-&gt;company != b-&gt;company) return a-&gt;company &lt; b-&gt;company;
+    // 如果 a-&gt;age != b-&gt;age 成立，返回 a-&gt;age &lt; b-&gt;age
     if (a-&gt;age != b-&gt;age) return a-&gt;age &lt; b-&gt;age;
     return less&lt;const Employee*&gt;()(a, b);   // 对应 Java 里 toString 的 identityHashCode
 }</code></pre>

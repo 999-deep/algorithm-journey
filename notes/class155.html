@@ -38,16 +38,17 @@ a{color:var(--acc)}
 <p><strong>关键观察</strong>：每个城市一个<strong>小根堆</strong>装「停在这里的骑士」，按攻击力组织；骑士攻城成功就整堆并到父城市，失败就 pop（牺牲）。因为题目保证「任何城市的上级编号 < 这座城市编号」，<strong>从 n 倒着扫到 1 就是自底向上的后序</strong>，不需要真的递归整棵树——这和 154 派遣的套路一模一样。</p>
 <p>每个城市对骑士的攻击力做 <code>× gain</code> 或 <code>+ gain</code>，逐个改会退化成 O(nm)，所以在<strong>堆头</strong>记一对懒标记 <code>(mul, add)</code>：表示这棵堆里所有攻击力还要 <code>× mul</code> 再加 <code>add</code>。<strong>标记没下发的节点的 <code>attack</code> 值已经包含它自己的标记</strong>，只是它的孩子还没吃到——所以 <code>merge</code> 里比较 <code>attack</code> 之前必须 <code>down(i)</code>，把标记发给孩子。</p>
 <p><strong>关键一步</strong>：乘法标记会把加法标记一起放大，这是唯一的坑点：</p>
-<pre><code>static void upgrade(int i, int t, long long v) {
-    if (t == 0) { attack[i] += v; add[i] += v; }
+<pre><code>// 【语法提示】long long 是 64 位整数（约 ±9×10^18），防溢出；if / else 根据条件走不同分支
+static void upgrade(int i, int t, long long v) {  // 定义函数 upgrade
+    if (t == 0) { attack[i] += v; add[i] += v; }  // 如果 t == 0 成立，执行大括号里的语句
     else { attack[i] *= v; mul[i] *= v; add[i] *= v; }   // ← add 也要乘
 }
 static void down(int i) {                    // 把 i 的标记发给两个孩子，然后清空
-    if (mul[i] != 1 || add[i] != 0) {
+    if (mul[i] != 1 || add[i] != 0) {  // 如果 mul[i] != 1 || add[i] != 0 成立，进入这个分支
         // attack[孩子] = attack[孩子] * mul[i] + add[i]
         // mul[孩子] = mul[孩子] * mul[i]
         // add[孩子] = add[孩子] * mul[i] + add[i]
-        mul[i] = 1; add[i] = 0;
+        mul[i] = 1; add[i] = 0;  // 把 1; add[i] = 0 的结果赋给 mul[i]
     }
 }</code></pre>
 <p><code>merge</code> 里是 <code>if (attack[i] &gt; attack[j]) swap</code> 之后紧接 <code>down(i)</code>——只 down 堆头那个，因为递归下去每层拿到的都是「当前子树头」，标记会一层层自然下发。</p>
@@ -67,18 +68,19 @@ static void down(int i) {                    // 把 i 的标记发给两个孩�
 <p><strong>关键观察</strong>：七种操作分别对应三层标记。<strong>单点</strong>改（A1）→ 必须把节点从堆里摘出来（删任意节点），结清它头上的标记，改完再合并回去；<strong>集合整体</strong>改（A2）→ 只动集合头的 <code>add[]</code>，O(1)；<strong>全局</strong>改（A3）→ 一个变量 <code>addAll</code>，O(1)。</p>
 <p>还有一个「所有节点最大值」（F3）必须 O(log n) 回答：维护一个有序表 <code>heads</code>，里面放<strong>所有左偏树头节点的当前值</strong> <code>num[头] + add[头]</code>。合并、单点加、集合加三种操作之后都要同步增删这个有序表（<code>minusHead</code>/<code>addHead</code>），F3 就是 <code>*heads.rbegin() + addAll</code>。</p>
 <p><strong>关键一步</strong>：合并两个集合时，把<strong>小集合整棵树 down 到大队列的标记上</strong>，这是复杂度分析的关键：</p>
-<pre><code>static void u(int i, int j) {
-    int l = find(i), r = find(j);
-    if (l == r) return;
-    int lsize = size[l]; minusHead(l);
-    int rsize = size[r]; minusHead(r);
-    int addTag;
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；return 结束函数并返回结果
+static void u(int i, int j) {  // 定义函数 u
+    int l = find(i), r = find(j);  // 定义 l，初值 = find(i), r = find(j)
+    if (l == r) return;  // 如果 l == r 成立，执行 return
+    int lsize = size[l]; minusHead(l);  // 定义 lsize，初值 = size[l]; minusHead(l)
+    int rsize = size[r]; minusHead(r);  // 定义 rsize，初值 = size[r]; minusHead(r)
+    int addTag;  // 定义变量 addTag
     if (lsize &lt;= rsize) { down(l, add[l] - add[r]); addTag = add[r]; }   // 小的整体摊平
-    else { down(r, add[r] - add[l]); addTag = add[l]; }
-    int h = merge(l, r);
-    size[h] = lsize + rsize;
-    add[h] = addTag;
-    addHead(h);
+    else { down(r, add[r] - add[l]); addTag = add[l]; }  // 否则（上面条件不成立时）
+    int h = merge(l, r);  // 定义 h，初值 = merge(l, r)
+    size[h] = lsize + rsize;  // 把 lsize + rsize 的结果赋给 size[h]
+    add[h] = addTag;  // 把 addTag 的结果赋给 add[h]
+    addHead(h);  // 调用 addHead(h)
 }</code></pre>
 <p><code>down(i, v)</code> 是「把以 i 为头的整棵树每个节点的 <code>num</code> 加 v，并把 i 的标记清零」，用<strong>显式栈做先序遍历</strong>（原 Java 递归版在 3×10⁵ 的链上会爆栈）。因为总是摊平较小的集合，每个节点被摊平的次数是 O(log n)，总复杂度 O(n log n)。</p>
 <p><strong>边界与易错</strong>：</p>
@@ -99,14 +101,16 @@ F3</code></pre>
 <span id="problem-code03_persistentleftisttree1" aria-hidden="true"></span><h3 id="p3">三、Code03：可持久化左偏树（对数器）</h3>
 <p><strong>关键观察</strong>：普通左偏树的 <code>merge</code> 会<strong>改</strong>沿途节点的 <code>right</code> 和 <code>dist</code>；可持久化就是「<strong>要改谁就先 clone 谁</strong>」，原来的节点原封不动。因为 <code>merge</code> 只沿右链递归，一次 <code>merge</code> 只 clone O(log n) 个节点，空间换版本。</p>
 <p><strong>关键一步</strong>：<code>merge</code> 里 <code>clone(i)</code> 之后，所有写操作都写在新节点 <code>h</code> 上：</p>
-<pre><code>static int merge(int i, int j) {
-    if (i == 0 || j == 0) return i + j;
-    if (num[i] &gt; num[j]) swap(i, j);
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；return 结束函数并返回结果；swap 交换两个值
+static int merge(int i, int j) {  // 定义函数 merge
+    if (i == 0 || j == 0) return i + j;  // 如果 i == 0 || j == 0 成立，返回 i + j
+    if (num[i] &gt; num[j]) swap(i, j);  // 如果 num[i] &gt; num[j] 成立，执行 swap(i, j)
     int h = clone(i);                 // ← 只改这个副本
-    right[h] = merge(right[h], j);
+    right[h] = merge(right[h], j);  // 把 merge(right[h], j) 的结果赋给 right[h]
+    // 如果 dist[left[h]] &lt; dist[right[h]] 成立，执行 swap(left[h], right[h])
     if (dist[left[h]] &lt; dist[right[h]]) swap(left[h], right[h]);
-    dist[h] = dist[right[h]] + 1;
-    return h;
+    dist[h] = dist[right[h]] + 1;  // 把 dist[right[h]] + 1 的结果赋给 dist[h]
+    return h;  // 返回 h
 }</code></pre>
 <p><code>pop</code> 也同理：两个孩子都在就 <code>merge(left, right)</code>；只有一个孩子时 <code>clone(left + right)</code>（不能直接把孩子返回来当新堆头，否则新版本往孩子上写标记就污染旧版本）。</p>
 <p><strong>关键一步（版本管理）</strong>：三个对外接口都只写 <code>rt[i]</code> 和 <code>size[rt[i]]</code>：</p>
@@ -123,14 +127,16 @@ treePop(x, i)      : rt[i] = pop(rt[x]);                   size[rt[i]] = size[rt
 <p><strong>关键观察</strong>：每个数组必须选一个数，求和。先把每个数组排序，<strong>基准方案 = 每个数组都取第一个</strong>（和最小）。对第 i 个数组来说，它的「备选行动」只有一种方向：从第 j 个换到第 j+1 个，代价 <code>arr[j+1] - arr[j]</code>。于是「换方案」就是「在若干数组上各点几次『下一项』」。</p>
 <p>把 n 个数组的<strong>当前第一步行动</strong>放进一棵小根左偏树，堆顶就是「最便宜的那次推进」。每取出一个方案，就在它的行动集合上生成两个后继：①不要这个行动（换次便宜的）；②要这个行动，并把同一数组的下一步行动加进集合。这就是经典的「前 k 小组合」展开，<code>pre[]</code> 记住当前方案的累加和。</p>
 <p><strong>关键一步</strong>：外层再用一个手写小根堆存「各版本左偏树的头」，按 <code>pre[head] + cost[head]</code> 排序；取出的那一步展开两条分支：</p>
-<pre><code>head = heapPop();
-ans[ansi] = pre[head] + cost[head];
+<pre><code>// 【语法提示】if / else 根据条件走不同分支
+head = heapPop();  // 把 heapPop() 的结果赋给 head
+ans[ansi] = pre[head] + cost[head];  // 把 pre[head] + cost[head] 的结果赋给 ans[ansi]
 h1 = pop(head);                                  // ① 这个行动不选，选集合里第二便宜的
-if (h1 != 0) { pre[h1] = pre[head]; heapAdd(h1); }
+if (h1 != 0) { pre[h1] = pre[head]; heapAdd(h1); }  // 如果 h1 != 0 成立，执行大括号里的语句
 if (jdx[head] + 1 &lt; boundary[idx[head]]) {        // ② 选它，并把同一数组的下一步也加进来
+    // 把 merge(h1, init(idx[head], jdx[head] + 1)) 的结果赋给 h2
     h2 = merge(h1, init(idx[head], jdx[head] + 1));
-    pre[h2] = ans[ansi];
-    heapAdd(h2);
+    pre[h2] = ans[ansi];  // 把 ans[ansi] 的结果赋给 pre[h2]
+    heapAdd(h2);  // 调用 heapAdd(h2)
 }</code></pre>
 <p><code>pop(head)</code> 会 clone 整条右链，所以 ① 里的 <code>h1</code> 是<strong>新版本的堆头</strong>，不会破坏 <code>head</code> 代表的那个方案——这正是「可持久化」在这里的用处。</p>
 <p><strong>边界与易错</strong>：</p>
@@ -146,7 +152,8 @@ if (jdx[head] + 1 &lt; boundary[idx[head]]) {        // ② 选它，并把同�
 <p><strong>关键观察</strong>：先看反图跑 dijkstra，得到每个点到 n 的最短距离 <code>dis[]</code> 和一棵<strong>最短路树</strong>（每个点记住「到 n 的最短路上第一条边」<code>path[]</code>）。然后给每条正图边 <code>e: u→v</code> 定义<strong>替换代价</strong> <code>w + dis[v] - dis[u]</code>——最短路树上的边代价恰好是 0，非树边一定 ≥ 0（三角不等式）。于是「任意一条 1→n 的路径」= 最短路 + 一串「把某条树边换成非树边」的替换，路费 = <code>dis[1] + Σ 替换代价</code>。</p>
 <p><strong>为什么用可持久化左偏树</strong>：每个节点 <code>u</code> 需要「从 u 出发、沿最短路树往下走时能换的所有非树边」的集合，即 <code>rt[u] = 自己的非树出边 + rt[u 的下一个树节点]</code>。这个并集沿树自底向上做，用<strong>可持久化 merge</strong> 就能保证「父亲版本包含儿子版本，但儿子版本不被父亲改动」。</p>
 <p><strong>关键一步</strong>：把「当前选了哪些非树边」当成一个堆状态，展开三个后继：</p>
-<pre><code>// 取出堆顶非树边 h，当前路费 w
+<pre><code>// 【语法提示】if / else 根据条件走不同分支
+// 取出堆顶非树边 h，当前路费 w
 if (left[h] != 0)  heapAdd(left[h],  w - cost[h] + cost[left[h]]);    // 换成左儿子
 if (right[h] != 0) heapAdd(right[h], w - cost[h] + cost[right[h]]);   // 换成右儿子
 if (to[h] != 0 &amp;&amp; rt[to[h]] != 0) heapAdd(rt[to[h]], w + cost[rt[to[h]]]);  // 走到这条边的终点继续换</code></pre>

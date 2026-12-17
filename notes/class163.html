@@ -41,34 +41,36 @@ a{color:var(--acc)}
 <p><strong>关键观察</strong>：每个节点问的都是「以它为头的子树」，而且没有修改。于是答案可以「借」：<strong>重儿子的统计结果原封保留，轻儿子用完就清空</strong>。子树大小 >= 一半的那个孩子（重儿子）被保留，它那一大坨信息不用重算；重算只发生在轻儿子身上，而一个节点每被重算一次，它所在的集合大小至少翻倍，所以每个点最多被算 O(log n) 次，总计 O(n log n)。</p>
 <p><strong>状态与不变量</strong>：<code>colorCnt[c]</code> 是「当前统计集合里颜色 c 的出现次数」，<code>diffColors</code> 是出现次数 > 0 的颜色种数。进入 <code>dfs(u, keep)</code> 时集合里没有子树 u 的节点；<code>keep == 1</code> 返回时集合恰好是子树 u，<code>keep == 0</code> 返回时集合恰好是空。</p>
 <p><strong>关键一步</strong>（六步的顺序不能换：轻儿子 → 重儿子 → 自己 → 重扫轻儿子 → 记答案 → 按 keep 决定撤不撤）：</p>
-<pre><code>void dfs2(int u, int keep) {
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   ++ 加 1，-- 减 1
+void dfs2(int u, int keep) {  // 定义函数 dfs2
 	// 1. 轻儿子：算完就撤
-	for (int e = head[u], v; e &gt; 0; e = nxt[e]) {
-		v = to[e];
-		if (v != fa[u] &amp;&amp; v != son[u]) {
-			dfs2(v, 0);
+	for (int e = head[u], v; e &gt; 0; e = nxt[e]) {  // for 循环：e &gt; 0 时执行，每轮 e = nxt[e]
+		v = to[e];  // 把 to[e] 的结果赋给 v
+		if (v != fa[u] &amp;&amp; v != son[u]) {  // 如果 v != fa[u] &amp;&amp; v != son[u] 成立，进入这个分支
+			dfs2(v, 0);  // 调用 dfs2(v, 0)
 		}
 	}
 	// 2. 重儿子：算完保留
-	if (son[u] != 0) {
-		dfs2(son[u], 1);
+	if (son[u] != 0) {  // 如果 son[u] != 0 成立，进入这个分支
+		dfs2(son[u], 1);  // 调用 dfs2(son[u], 1)
 	}
 	// 3. 自己
-	if (++colorCnt[arr[u]] == 1) {
-		diffColors++;
+	if (++colorCnt[arr[u]] == 1) {  // 如果 ++colorCnt[arr[u]] == 1 成立，进入这个分支
+		diffColors++;  // diffColors 加 1
 	}
 	// 4. 轻儿子整棵子树重新贡献一遍（改成 effect，不再递归 dfs2）
-	for (int e = head[u], v; e &gt; 0; e = nxt[e]) {
-		v = to[e];
-		if (v != fa[u] &amp;&amp; v != son[u]) {
-			effect(v);
+	for (int e = head[u], v; e &gt; 0; e = nxt[e]) {  // for 循环：e &gt; 0 时执行，每轮 e = nxt[e]
+		v = to[e];  // 把 to[e] 的结果赋给 v
+		if (v != fa[u] &amp;&amp; v != son[u]) {  // 如果 v != fa[u] &amp;&amp; v != son[u] 成立，进入这个分支
+			effect(v);  // 调用 effect(v)
 		}
 	}
 	// 5. 记答案
-	ans[u] = diffColors;
+	ans[u] = diffColors;  // 把 diffColors 的结果赋给 ans[u]
 	// 6. u 是轻儿子就撤干净，是重儿子就留着给父亲用
-	if (keep == 0) {
-		cancel(u);
+	if (keep == 0) {  // 如果 keep == 0 成立，进入这个分支
+		cancel(u);  // 调用 cancel(u)
 	}
 }</code></pre>
 <p><strong>为什么按这几版演进</strong>：三版算法完全一样，差在 <code>cancel</code> 怎么写。第 1 版老老实实 <code>--colorCnt</code>、减到 0 就 <code>diffColors--</code>；第 2、3 版把它简化成「<strong>直接把颜色计数置 0、diffColors 直接置 0</strong>」——因为轻儿子全部撤完之后全局统计一定是空的（所有节点都是从轻儿子那一侧进去的），所以不需要逐个减。第 3 版是作者写在 java 文件里、整段被注释掉的 C++ 原文，原样放开。</p>
@@ -80,13 +82,15 @@ a{color:var(--acc)}
 <span id="problem-code02_colorbanlance1" aria-hidden="true"></span><h3 id="p2">二、Code02：P9233 颜色平衡的子树</h3>
 <p><strong>关键观察</strong>：判断「子树里每种颜色的节点数都相同」不要去枚举所有颜色。设子树里出现最多的次数是 k、达到 k 的颜色有 c 种，那么 <code>k * c == siz[u]</code> 就等价于「所有颜色次数都相等」——因为 <code>k*c</code> 是所有颜色次数之和，而它等于子树大小，说明没有哪个颜色的次数低于 k。所以维护两张表：<code>colorCnt[c]</code> 是颜色 c 的次数，<code>colorNum[k]</code> 是「次数恰好为 k 的颜色有几种」，<code>colorNum</code> 的 <code>size()</code> 就是 c。</p>
 <p><strong>关键一步</strong>（每次 <code>colorCnt</code> 变一下，<code>colorNum</code> 就要从旧桶挪到新桶）：</p>
-<pre><code>// effect：颜色 c 的次数从 old 变成 old+1，桶要从 old 挪到 old+1
-colorCnt[color]++;
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；++ 加 1，-- 减 1
+// effect：颜色 c 的次数从 old 变成 old+1，桶要从 old 挪到 old+1
+colorCnt[color]++;  // colorCnt[color] 加 1
 colorNum[colorCnt[color] - 1]--;
-colorNum[colorCnt[color]]++;
+colorNum[colorCnt[color]]++;  // colorNum[colorCnt[color]] 加 1
 // 判平衡
+// 如果 colorCnt[color[u]] * colorNum[colorCnt[color[u]]] == siz[u] 成立，进入这个分支
 if (colorCnt[color[u]] * colorNum[colorCnt[color[u]]] == siz[u]) {
-	ans++;
+	ans++;  // ans 加 1
 }</code></pre>
 <p><code>cancel</code> 是反向的：<code>colorCnt[color]--;</code> 之后 <code>colorNum[colorCnt[color] + 1]--;</code> 再 <code>colorNum[colorCnt[color]]++;</code>。</p>
 <p><strong>为什么按这几版演进</strong>：三版是同一套逻辑的三种落地。第 1 版是普通递归；但作者在 java 注释里写明「树的深度太大递归爆栈，有两个测试用例过不去」，于是第 2 版把 <code>dfs1 / effect / cancel / dfs2</code> 四个递归全改成<strong>手写栈</strong>——<code>stack1[MAXN][2]</code> 存 <code>(节点, 当前边)</code>，<code>stack2[MAXN][3]</code> 存 <code>(节点, keep, 阶段)</code>，阶段用 <code>-1</code>（首次到达）<code>&gt; 0</code>（正在扫轻儿子）<code>0</code>（轻儿子扫完，该扫重儿子）<code>-2</code>（重儿子扫完，做合并）标记；第 3 版又是作者注释里的 C++ 原文。</p>
@@ -98,14 +102,15 @@ if (colorCnt[color[u]] * colorNum[colorCnt[color[u]]] == siz[u]) {
 <span id="problem-code03_lomsatgelral1" aria-hidden="true"></span><h3 id="p3">三、Code03：CF600E Lomsat gelral（主导颜色累加和）</h3>
 <p><strong>关键观察</strong>：要的是「出现次数最多的那些颜色的值之和」。如果每个子树都从零开始数，就得在 dsu on tree 的框架里<strong>额外维护一个「当前最大值 + 当前和」</strong>。而重儿子的 <code>ans</code> 和 <code>maxCnt</code> 已经算好了，直接继承过来当基线，再把 u 自己和各轻儿子补进去，补的时候用同一个比较逻辑：等于最大值就加上这个颜色值，大于就替换。</p>
 <p><strong>关键一步</strong>（重儿子已经算好，继承它的两个值再往里补）：</p>
-<pre><code>maxCnt[u] = maxCnt[son[u]];
-ans[u] = ans[son[u]];
-colorCnt[color[u]]++;
-if (colorCnt[color[u]] == maxCnt[u]) {
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；++ 加 1，-- 减 1
+maxCnt[u] = maxCnt[son[u]];  // 把 maxCnt[son[u]] 的结果赋给 maxCnt[u]
+ans[u] = ans[son[u]];  // 把 ans[son[u]] 的结果赋给 ans[u]
+colorCnt[color[u]]++;  // colorCnt[color[u]] 加 1
+if (colorCnt[color[u]] == maxCnt[u]) {  // 如果 colorCnt[color[u]] == maxCnt[u] 成立，进入这个分支
 	ans[u] += color[u];              // 并列最大，各加一次
 } else if (colorCnt[color[u]] &gt; maxCnt[u]) {
 	maxCnt[u] = colorCnt[color[u]];  // 换庄家
-	ans[u] = color[u];
+	ans[u] = color[u];  // 把 color[u] 的结果赋给 ans[u]
 }</code></pre>
 <p>同样这段逻辑也是 <code>effect(u, h)</code> 的循环体，<code>h</code> 表示「把子树 u 数进谁的口袋」。</p>
 <p><strong>为什么按这几版演进</strong>：第 1 版是 java 正文，第 2 版是作者在同一文件里注释掉的 C++ 原文，逻辑逐行相同，只是 C++ 版省掉了类包装。两版都留了 <code>#ifndef NO_MAIN</code>，好让 <code>tests.cpp</code> 直接 include 进来对拍。</p>
@@ -117,7 +122,9 @@ if (colorCnt[color[u]] == maxCnt[u]) {
 <span id="problem-code04_differntname1" aria-hidden="true"></span><h3 id="p4">四、Code04：CF246E Blood Cousins Return（不同名字数量）</h3>
 <p><strong>关键观察</strong>：查询是 <code>(x, k)</code>：子树 x 里、到 x 距离为 k 的节点中，不同名字有几个。距离 k 就是「深度 = <code>dep[x] + k</code>」。所以把统计容器按深度切：<code>depSet[d]</code> 是一个集合，装当前统计集合里深度为 d 的所有名字 id；<code>depSet[d].size()</code> 就是这一层的不同名字数。名字是字符串，先压成整数 id（<code>unordered_map&lt;string,int&gt;</code>），集合才存得下。</p>
 <p><strong>关键一步</strong>（查询挂在节点上，算到 u 时顺手回答）：</p>
-<pre><code>for (int i = headq[u]; i &gt; 0; i = nextq[i]) {
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行
+for (int i = headq[u]; i &gt; 0; i = nextq[i]) {  // for 循环：i &gt; 0 时执行，每轮 i = nextq[i]
+	// 把 sizeOfDeep(dep[u] + kq[i]) 的结果赋给 ans[ansiq[i]]
 	ans[ansiq[i]] = sizeOfDeep(dep[u] + kq[i]);
 }</code></pre>
 <p><code>sizeOfDeep(deep)</code> 里要先判 <code>deep &gt; n</code> 返回 0——查询层的深度可能超出树高。</p>
@@ -130,20 +137,22 @@ if (colorCnt[color[u]] == maxCnt[u]) {
 <span id="problem-code05_bloodcousins1" aria-hidden="true"></span><h3 id="p5">五、Code05：CF208E Blood Cousins（k 级表亲数量）</h3>
 <p><strong>关键观察</strong>：PPT 上那句话是全部——「节点 u 的 k 级表亲数量 = 节点 u 的 k 级祖先的 k 级后代数量 − 1」。于是分两步：先用倍增把 <code>(x, k)</code> 换成祖先 <code>a</code>（没有祖先就直接 0，查询都不挂），然后把查询挂到 <code>a</code> 上，问「子树 a 里深度 = <code>dep[a] + k</code> 的节点有几个」。统计容器只要 <code>depCnt[d]</code> 一张表。</p>
 <p><strong>关键一步</strong>（读入时就把问题挂到「k 级祖先」头上，输出时再减掉 x 自己）：</p>
-<pre><code>int kAncestor(int u, int k) {
-	for (int p = MAXP - 1; p &gt;= 0; p--) {
-		if (k &gt;= (1 &lt;&lt; p)) {
-			k -= (1 &lt;&lt; p);
-			u = stjump[u][p];
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   a ? b : c：条件真取 b，假取 c；% 是取余
+int kAncestor(int u, int k) {  // 定义函数 kAncestor
+	for (int p = MAXP - 1; p &gt;= 0; p--) {  // for 循环：p &gt;= 0 时执行，每轮 p--
+		if (k &gt;= (1 &lt;&lt; p)) {  // 如果 k &gt;= (1 &lt;&lt; p) 成立，进入这个分支
+			k -= (1 &lt;&lt; p);  // k 减去 (1 &lt;&lt; p)
+			u = stjump[u][p];  // 把 stjump[u][p] 的结果赋给 u
 		}
 	}
-	return u;
+	return u;  // 返回 u
 }
 // 读入时就把问题挂到祖先头上，输出时减掉 x 自己
-if (kfather != 0) {
-	addQuestion(kfather, i, k);
+if (kfather != 0) {  // 如果 kfather != 0 成立，进入这个分支
+	addQuestion(kfather, i, k);  // 调用 addQuestion(kfather, i, k)
 }
-printf(&quot;%d\n&quot;, ans[i] == 0 ? 0 : ans[i] - 1);</code></pre>
+printf("%d\n", ans[i] == 0 ? 0 : ans[i] - 1);  // 调用 printf("%d\n", ans[i] == 0 ? 0 : ans[i] - 1)</code></pre>
 <p><strong>为什么按这几版演进</strong>：第 2 版是作者注释里的 C++ 原文，第 1 版补了 <code>init()</code> / <code>NO_MAIN</code>。<code>init()</code> 里必须连 <code>stjump</code> 一起 memset，因为倍增的越界位置靠 0 号节点兜底。</p>
 <p><strong>边界与易错</strong>：</p>
 <ol><li>输入只有父亲编号（0 是树头），成森林，多 root 各跑一遍。</li><li><code>MAXP = 20</code> 够 1e5（<code>2^17 &gt; 1e5</code>），但 <code>stjump</code> 的第二维要 <code>MAXP</code>，<code>p</code> 从 1 到 <code>MAXP-1</code> 递推。</li><li><code>ans[i]-1</code> 里的「1」就是 x 自己，它一定在那一层，所以 <code>ans[i]</code> 不会平白为 0；为 0 只说明这个查询根本没挂上（祖先不存在）。</li><li>查询的 <code>k</code> 是「向上走几步」，和「向下第几层」是同一个 k；挂到 a 上问 <code>dep[a]+k</code> 层。</li><li>输出按查询顺序，每个一行。</li></ol>
@@ -153,18 +162,24 @@ printf(&quot;%d\n&quot;, ans[i] == 0 ? 0 : ans[i] - 1);</code></pre>
 <span id="problem-code06_rearrangepalindrome1" aria-hidden="true"></span><h3 id="p6">六、Code06：CF741D 重排回文路径</h3>
 <p><strong>关键观察</strong>：一串字符能重排成回文，等价于「至多一个字符出现奇数次」。把 22 种字符映射到 22 个 bit，路径的奇偶性就是异或：设 <code>eor[u]</code> = 根到 u 路径上所有边字符的异或掩码，那么 a 到 b 路径的掩码是 <code>eor[a] ^ eor[b]</code>，它 popcount ≤ 1 就说明能重排成回文。于是「找最长」变成「在同一掩码集合里找深度差最大的一对」：维护 <code>maxdep[mask]</code> = 当前统计集合里掩码为 mask 的点的最大深度，长度用 <code>maxdep[...] + dep[x] - 2*dep[u]</code>（u 是配对的 LCA）。</p>
 <p><strong>关键一步</strong>：dfs2 里答案有四个来源，顺序很关键——先继承儿子，再拿「当前点」配<strong>已经保留着的重儿子那坨</strong>，然后才把当前点写进 <code>maxdep</code>，最后拿每个轻儿子去配「已经遍历过的部分」（先更新答案、再 effect 进去）。</p>
-<pre><code>// 当前点 + 重儿子树上的任意一点
-if (maxdep[eor[u]] != 0) {
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   ++ 加 1，-- 减 1；min / max 取较小 / 较大的值
+// 当前点 + 重儿子树上的任意一点
+if (maxdep[eor[u]] != 0) {  // 如果 maxdep[eor[u]] != 0 成立，进入这个分支
+	// 把 std::max(ans[u], maxdep[eor[u]] - dep[u]) 的结果赋给 ans[u]
 	ans[u] = std::max(ans[u], maxdep[eor[u]] - dep[u]);
 }
 for (int i = 0; i &lt; MAXV; i++) {   // 允许差一个 bit（那个出现奇数次的字符）
-	if (maxdep[eor[u] ^ (1 &lt;&lt; i)] != 0) {
+	if (maxdep[eor[u] ^ (1 &lt;&lt; i)] != 0) {  // 如果 maxdep[eor[u] ^ (1 &lt;&lt; i)] != 0 成立，进入这个分支
+		// 计算右边表达式的结果，赋给 ans[u]
 		ans[u] = std::max(ans[u], maxdep[eor[u] ^ (1 &lt;&lt; i)] - dep[u]);
 	}
 }
+// 把 std::max(maxdep[eor[u]], dep[u]) 的结果赋给 maxdep[eor[u]]
 maxdep[eor[u]] = std::max(maxdep[eor[u]], dep[u]);
 // 轻儿子树上的任意一点，配遍历过的部分
-for (int e = head[u]; e &gt; 0; e = nxt[e]) {
+for (int e = head[u]; e &gt; 0; e = nxt[e]) {  // for 循环：e &gt; 0 时执行，每轮 e = nxt[e]
+	// 如果 to[e] != son[u] 成立，执行大括号里的语句
 	if (to[e] != son[u]) { answerFromLight(to[e], u); effect(to[e]); }
 }</code></pre>
 <p><code>answerFromLight(light, u)</code> 就是把子树 light 里每个点拿去和 <code>maxdep</code> 配对（同掩码 + 22 种单 bit 差），配完不写进去；写完答案之后再 <code>effect</code> 才是「并入已遍历部分」。</p>
@@ -177,17 +192,19 @@ for (int e = head[u]; e &gt; 0; e = nxt[e]) {
 <span id="problem-code07_forest1" aria-hidden="true"></span><h3 id="p7">七、Code07：P3302 [SDOI2013] 森林（动态连边 + 路径第 k 小）</h3>
 <p><strong>关键观察</strong>：这题<strong>不用</strong> dsu on tree 的遍历过程，用的是它的「合并」思想。路径第 k 小靠可持久化线段树：每个点以「它到根的路径」建一个版本 <code>root[u]</code>，那么路径 (x,y) 上的值集合 = <code>root[x] + root[y] - root[lca] - root[fa[lca]]</code>，在四棵线段树上同时走就能求第 k 小（这是 <a href="../notes/class158.html">158</a> 的题目 4）。难点在 <code>L x y</code> 连边后<strong>版本要重建</strong>：不能整棵树重来（那就是 O(n) 一次），只把<strong>小的那棵树</strong>整个重 dfs 一遍，挂到大的那棵树下面——每个点最多被「重挂」log n 次，于是总代价 O(n log² n)。强制在线也不怕，因为重建是即时的。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>void connect(int x, int y) {
-	addEdge(x, y);
-	addEdge(y, x);
-	int fx = treeHead[x], fy = treeHead[y];
-	if (setSiz[fx] &gt;= setSiz[fy]) {
+<pre><code>// 【语法提示】if / else 根据条件走不同分支
+void connect(int x, int y) {  // 定义函数 connect
+	addEdge(x, y);  // 调用 addEdge(x, y)
+	addEdge(y, x);  // 调用 addEdge(y, x)
+	int fx = treeHead[x], fy = treeHead[y];  // 定义 fx，初值 = treeHead[x], fy = treeHead[y]
+	if (setSiz[fx] &gt;= setSiz[fy]) {  // 如果 setSiz[fx] &gt;= setSiz[fy] 成立，进入这个分支
 		dfs2(y, x, fx);   // y 那棵树小，整棵重挂到 x 下面
-	} else {
-		dfs2(x, y, fy);
+	} else {  // 否则（上面条件不成立时）
+		dfs2(x, y, fy);  // 调用 dfs2(x, y, fy)
 	}
 }
 // 查询：四版本差分
+// 定义变量 lsize，初值 = 右边表达式的结果
 int lsize = siz[ls[u]] + siz[ls[v]] - siz[ls[lcaNode]] - siz[ls[lcafa]];</code></pre>
 <p><code>insert(jobi, l, r, i)</code> 是从旧版本 <code>i</code> 复制一个节点、<code>siz+1</code>，再往左/右递归；点权要先离散化（排序去重 → 二分查排名），查询结果用 <code>sortedArr[i]</code> 还原成原值。</p>
 <p><strong>为什么按这几版演进</strong>：第 1 版是 java 正文（java 里 <code>dfs1</code> 递归会爆栈，所以预处理走迭代版 <code>dfs2</code>）；第 2 版是作者注释里的 C++ 原文，<code>dfs</code> 保持递归——C++ 栈够，能过。两版算法完全一致，只是「建版本」那段是递归还是手写栈。</p>

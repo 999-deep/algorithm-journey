@@ -37,22 +37,26 @@ a{color:var(--acc)}
 <span id="problem-code01_rangekth1" aria-hidden="true"></span><h3 id="p1">一、Code01：区间第 k 小（P3834）</h3>
 <p><strong>关键观察</strong>：静态区间第 k 小，主席树的做法是「每个前缀建一棵值域线段树，两棵相减」。整体二分换了个方向：答案域不取 <code>[1,1e9]</code>，而是取<strong>排名</strong> <code>[1,n]</code>。把数组按值排序得到 <code>arr[1..n]</code>（<code>arr[i].v</code> 是值、<code>arr[i].i</code> 是原下标），下标天然就是排名；「数据状况」= 把排名在 <code>[vl,mid]</code> 的那些数按<strong>原下标</strong>插进树状数组。于是对问题 <code>[l,r,k]</code>，<code>query(l,r)</code> 就是「<code>[l,r]</code> 里排名 ≤ mid 的个数」，即 <code>satisfy</code>。</p>
 <p><strong>关键一步</strong>：判定与分堆。<code>satisfy ≥ k</code> 说明答案排名在左半，问题进左堆；否则答案在右半，<code>k -= satisfy</code> 后进右堆。（第一种写法，每层结束撤回）</p>
-<pre><code>int mid = (vl + vr) / 2;
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   整数 / 整数是整除，小数部分丢掉；++ 加 1，-- 减 1
+int mid = (vl + vr) / 2;  // 定义 mid，初值 = (vl + vr) / 2
 for (int i = vl; i &lt;= mid; i++) add(arr[i].i, 1);
-for (int i = ql; i &lt;= qr; i++) {
-    int id = qid[i];
-    int satisfy = query(l[id], r[id]);
-    if (satisfy &gt;= k[id]) lset[++lsiz] = id;
-    else { k[id] -= satisfy; rset[++rsiz] = id; }
+for (int i = ql; i &lt;= qr; i++) {  // for 循环：i &lt;= qr 时执行，每轮 i++
+    int id = qid[i];  // 定义 id，初值 = qid[i]
+    int satisfy = query(l[id], r[id]);  // 定义 satisfy，初值 = query(l[id], r[id])
+    if (satisfy &gt;= k[id]) lset[++lsiz] = id;  // 如果 satisfy &gt;= k[id] 成立，执行 lset[++lsiz] = id
+    else { k[id] -= satisfy; rset[++rsiz] = id; }  // 否则（上面条件不成立时）
 }
 for (int i = vl; i &lt;= mid; i++) add(arr[i].i, -1);
-compute(ql, ql + lsiz - 1, vl, mid);
-compute(ql + lsiz, qr, mid + 1, vr);</code></pre>
+compute(ql, ql + lsiz - 1, vl, mid);  // 调用 compute(ql, ql + lsiz - 1, vl, mid)
+compute(ql + lsiz, qr, mid + 1, vr);  // 调用 compute(ql + lsiz, qr, mid + 1, vr)</code></pre>
 <p>第二种写法（<code>2/4</code>）不撤回，用全局游标 <code>used</code> 表示「树里已经有排名 <code>1..used</code> 的数」，每层只做增量/撤销，树里始终是累计的排名 ≤ mid：</p>
-<pre><code>while (used &lt; mid) { used++; add(arr[used].i, 1); }
+<pre><code>// 【语法提示】while 在条件成立时反复执行；if / else 根据条件走不同分支；++ 加 1，-- 减 1
+while (used &lt; mid) { used++; add(arr[used].i, 1); }  // 当 used &lt; mid 成立时循环，执行大括号里的语句
+// 当 used &gt; mid 成立时循环，执行大括号里的语句
 while (used &gt; mid) { add(arr[used].i, -1); used--; }
 ...
-if (satisfy &gt;= k[id]) lset[++lsiz] = id;
+if (satisfy &gt;= k[id]) lset[++lsiz] = id;  // 如果 satisfy &gt;= k[id] 成立，执行 lset[++lsiz] = id
 else rset[++rsiz] = id;      // 这里不减 k：树里的数是累计的</code></pre>
 <p>两种写法等价：写法二里 <code>satisfy2 - satisfy</code> 正是排名 <code>(mid, mid2]</code> 的个数，所以 <code>satisfy2 ≥ k</code> 等价于 <code>satisfy + (satisfy2 - satisfy) ≥ k</code>，而写法一维护的正是 <code>k - satisfy</code>。</p>
 <p><strong>状态与不变量</strong>：<code>arr</code> 按值升序、下标即排名；<code>qid[ql..qr]</code> 是当前问题集合；树状数组里恰好是排名 <code>[vl, mid]</code> 的点（写法一）或 <code>[1, mid]</code> 的点（写法二）；<code>vl == vr</code> 时这一堆问题的答案就是 <code>arr[vl].v</code>。</p>
@@ -72,10 +76,12 @@ else rset[++rsiz] = id;      // 这里不减 k：树里的数是累计的</code>
 <span id="problem-code02_matrixkth1" aria-hidden="true"></span><h3 id="p2">二、Code02：矩阵乘法（P1527）</h3>
 <p><strong>关键观察</strong>：<code>n × n</code> 矩阵（<code>n ≤ 500</code>）里问子矩形的第 k 小，骨架和题目 1 完全一样，只是「数据状况」从一维下标换成二维坐标：排序后的元素带 <code>(x,y,v)</code>，树状数组换成<strong>二维树状数组</strong>（单点加、矩形求和），答案域是 <code>n²</code> 个点的排名。</p>
 <p><strong>关键一步</strong>：二维前缀和容斥就是 <code>satisfy</code>。</p>
-<pre><code>int satisfy = query(a[id], b[id], c[id], d[id]);
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；++ 加 1，-- 减 1
+// 定义 satisfy，初值 = query(a[id], b[id], c[id], d[id])
+int satisfy = query(a[id], b[id], c[id], d[id]);
 // query = sum(jc,jd) - sum(ja-1,jd) - sum(jc,jb-1) + sum(ja-1,jb-1)
-if (satisfy &gt;= k[id]) lset[++lsiz] = id;
-else { k[id] -= satisfy; rset[++rsiz] = id; }</code></pre>
+if (satisfy &gt;= k[id]) lset[++lsiz] = id;  // 如果 satisfy &gt;= k[id] 成立，执行 lset[++lsiz] = id
+else { k[id] -= satisfy; rset[++rsiz] = id; }  // 否则（上面条件不成立时）</code></pre>
 <p><strong>状态与不变量</strong>：二维树状数组下标是原坐标 <code>1..n</code>（不是排名），所以插入用 <code>xyv[i].x, xyv[i].y</code>；<code>n ≤ 500</code> 让 <code>500 × 500</code> 的树足够，排序后最多 25 万个点、约 18 层。</p>
 <p><strong>边界与易错</strong>：</p>
 <ul><li>二维树状数组两层循环都上界 <code>n</code>，别把外层写成查询个数 <code>q</code>。</li><li>Java 的 <code>int[][]</code> 在 C++ 里不能整体排序，换 <code>struct Number { int x, y, v; }</code> + 比较器——这是移植时唯一的结构改动，逻辑没动。</li><li>矩阵值可以全是 <code>0</code>：命中 <code>vl == vr</code> 时答案取 <code>xyv[vl].v</code> 仍是 0，别用「值 +1」之类的技巧。</li><li><code>x1 ≤ x2, y1 ≤ y2</code> 题面保证，不需要自己交换。</li><li>答案按问题编号存，输出顺序不能乱。</li><li>复杂度是 <code>log(n²)</code> 层 × 每层 <code>n²</code> 次插入，常数比题目 1 大，<code>n=500, q=6e4</code> 时 C++ 约 0.3 s，Java 版要留意。</li></ul>
@@ -91,14 +97,17 @@ else { k[id] -= satisfy; rset[++rsiz] = id; }</code></pre>
 <span id="problem-code03_meteors1" aria-hidden="true"></span><h3 id="p3">三、Code03：陨石雨（P3527）</h3>
 <p><strong>关键观察</strong>：<code>m</code> 段轨道围成一圈，第 <code>i</code> 段归国家 <code>o_i</code>；<code>k</code> 场陨石雨，每场给环形区间 <code>[l,r]</code> 上每段加 <code>a</code>；问每个国家<strong>第几场之后</strong>累计拿到 ≥ <code>p_i</code>，拿不到输出 <code>NIE</code>。把「国家」当问题、「第几场」当答案域，判定从「第 k 小」换成 <code>satisfy ≥ need[id]</code>（<code>satisfy</code> 是这个国家前 mid 场收到的陨石总数）。</p>
 <p><strong>关键一步</strong>：三个新东西拼在一起——环形区间拆成 <code>[l, r+m]</code>；区间加用差分 + 树状数组（<code>add(l,v); add(r+1,-v)</code>，单点查询 <code>query(i)</code>）；国家 → 太空站用链式前向星串起来，查的时候把 <code>query(pos)</code> 与 <code>query(pos+m)</code> 都取上，环形就自动对齐。</p>
-<pre><code>for (int i = vl; i &lt;= mid; i++) addRange(rainl[i], rainr[i], num[i]);
-long long satisfy = 0;
-for (int e = head[id]; e &gt; 0; e = nxt[e]) {
-    satisfy += query(to[e]) + query(to[e] + m);
+<pre><code>// 【语法提示】long long 是 64 位整数（约 ±9×10^18），防溢出；for 按「初值；条件；更新」重复执行；
+//   if / else 根据条件走不同分支；++ 加 1，-- 减 1
+for (int i = vl; i &lt;= mid; i++) addRange(rainl[i], rainr[i], num[i]);
+long long satisfy = 0;  // 定义 satisfy，初值 = 0
+for (int e = head[id]; e &gt; 0; e = nxt[e]) {  // for 循环：e &gt; 0 时执行，每轮 e = nxt[e]
+    satisfy += query(to[e]) + query(to[e] + m);  // satisfy 加上 query(to[e]) + query(to[e] + m)
     if (satisfy &gt;= need[id]) break;     // 提前刹车
 }
+// 如果 satisfy &gt;= need[id] 成立，执行 lset[++lsiz] = id
 if (satisfy &gt;= need[id]) lset[++lsiz] = id;
-else { need[id] -= (int) satisfy; rset[++rsiz] = id; }</code></pre>
+else { need[id] -= (int) satisfy; rset[++rsiz] = id; }  // 否则（上面条件不成立时）</code></pre>
 <p><strong>状态与不变量</strong>：树状数组是<strong>差分数组</strong>的树状数组，<code>query(i)</code> 返回位置 <code>i</code> 当前累计；<code>rainr[i]</code> 预处理时已加上 <code>m</code>（若 <code>r &lt; l</code>），数组与树都开 <code>2m</code>；答案域取 <code>[1, k+1]</code>，第 <code>k+1</code> 场当「永远满足不了」，最后等于 <code>k+1</code> 的输出 <code>NIE</code>。</p>
 <p><strong>边界与易错</strong>：</p>
 <ul><li><strong><code>tree</code> 必须是 <code>long long</code></strong>：全国累计到 <code>3e5 × 1e9 = 3e14</code>，<code>int</code> 直接爆。</li><li><code>need</code> 可以留 <code>int</code>：只有 <code>satisfy &lt; need</code> 时才 <code>need -= satisfy</code>，此时差值 < <code>1e9</code>，强转安全；但 <code>satisfy</code> 本身必须是 <code>long long</code>。</li><li>答案域是 <code>[1, k+1]</code> 而不是 <code>[1, k]</code>，否则「不够」的国家会拿到假的 <code>k</code>。</li><li><code>rainr[i] += m</code> 后所有下标到 <code>2m</code>；<code>tree</code> 开两倍大小。</li><li>源文件 <code>add</code> 没防 <code>i ≤ 0</code>（<code>lowbit(0) = 0</code> 死循环）；本集 4 份 C++ 都补了 <code>if (i &lt;= 0) return;</code>，正常数据不会触发，补丁前后大数据输出逐字节相同。</li><li>Java 版注释自己写了「逻辑正确但内存过大过不了，C++ 版能过」——<code>3e5</code> 规模下链式前向星 + 两堆 + 树状数组约 10 MB，C++ 没问题。</li><li>第 <code>k+1</code> 场本身不产生陨石，<code>vl == vr == k+1</code> 时直接落答案，不要真去加。</li></ul>

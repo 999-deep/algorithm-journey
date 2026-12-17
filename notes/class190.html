@@ -37,11 +37,13 @@ a{color:var(--acc)}
 <p><strong>文件</strong>：<a href="../source.html?file=cpp/class190/Code01_CondenseTopo1.cpp">Code01_CondenseTopo1.cpp</a>、<a href="../source.html?file=cpp/class190/Code01_CondenseTopo2.cpp">Code01_CondenseTopo2.cpp</a></p>
 <p><strong>关键观察</strong>：走过一个 SCC 之后，里面每个点的权都能被拿走——因为从环上任意一点出发都能绕回来，把没拿的点依次补上。而且拿了之后没必要再进这个环第二次。所以 SCC 内部的点权必然「要么全拿、要么没到过」，可以直接压成一个点，权值是这个点的点权和。压完之后图是 DAG，题目就变成：在 DAG 求一条路径，使点权和最大。</p>
 <p><strong>关键一步</strong>：三件事一次做完——tarjan 弹栈时顺手把 <code>arr[pop]</code> 累加到 <code>sum[sccCnt]</code>（不用再遍历一遍原图）；重建图时只连 <code>scc1 != scc2</code> 的边；最后利用「tarjan 给出的 SCC 编号是逆拓扑序」这个性质，从 <code>sccCnt</code> 倒着枚举一遍就能转移，不必真的排队拓扑排序：</p>
-<pre><code>for (int u = sccCnt; u &gt; 0; u--) {          // 编号大的先算 = 拓扑序倒着走
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   ++ 加 1，-- 减 1；min / max 取较小 / 较大的值
+for (int u = sccCnt; u &gt; 0; u--) {          // 编号大的先算 = 拓扑序倒着走
     if (indegree[u] == 0) dp[u] = sum[u];    // 只有无入边的 SCC 能当起点
-    for (int e = head[u]; e &gt; 0; e = nxt[e]) {
-        int v = to[e];
-        dp[v] = max(dp[v], dp[u] + sum[v]);
+    for (int e = head[u]; e &gt; 0; e = nxt[e]) {  // for 循环：e &gt; 0 时执行，每轮 e = nxt[e]
+        int v = to[e];  // 定义 v，初值 = to[e]
+        dp[v] = max(dp[v], dp[u] + sum[v]);  // 更新 dp[v]：取 dp[v] 和 dp[u] + sum[v] 中较大的值
     }
 }</code></pre>
 <p><code>Code01_CondenseTopo1.cpp</code> 里还留着真正的拓扑排序版 <code>topo()</code>（入度 0 进队、边出队边转移），两份答案一样，可以对照着看「为什么倒着枚举等价」。注意 <code>condense()</code> 里统计的 <code>indegree</code> 就是给 <code>topo()</code> 用的，main 用 <code>dpOnDAG()</code> 时它退化成了「谁是起点」的判据。</p>
@@ -55,12 +57,14 @@ a{color:var(--acc)}
 <p><strong>关键观察</strong>：题面说「重复走一条边收益按 <code>init</code>、<code>init*rec</code>、<code>init*rec²</code> 递减」，看起来像无限问题，但 <code>rec ≤ 0.8</code>，而且代码里 <code>val = val * rec / 10</code> 是整数除法，最多十几轮就归 0。于是：<strong>在一个 SCC 内部，每条边都能被走任意多次</strong>（强连通保证走得回来），把这条边的整段等比和全部吃掉；<strong>跨越 SCC 的边只能穿一次</strong>，因为 DAG 回不了头。</p>
 <p>这一条观察把「路径收益最大」拆成了两部分：SCC 内部是「必然能拿满的固定收益」，SCC 之间是「选一条路，每条边只付一次 <code>init</code>」。</p>
 <p><strong>关键一步</strong>：缩点时对每条原边分情况，同一 SCC 的边不进新图、而是把等比和加进 <code>sum[scc]</code>；跨 SCC 的边保留 <code>init</code> 当边权：</p>
-<pre><code>if (scc1 == scc2) {
+<pre><code>// 【语法提示】while 在条件成立时反复执行；if / else 根据条件走不同分支；
+//   整数 / 整数是整除，小数部分丢掉
+if (scc1 == scc2) {  // 如果 scc1 == scc2 成立，进入这个分支
     while (val &gt; 0) {           // 10, 6, 3, 1, 0 … 整数除法天然对上题面
-        sum[scc1] += val;
-        val = val * rec / 10;
+        sum[scc1] += val;  // sum[scc1] 加上 val
+        val = val * rec / 10;  // 把 val * rec / 10 的结果赋给 val
     }
-} else {
+} else {  // 否则（上面条件不成立时）
     addEdge(scc1, scc2, val);   // 跨 SCC 只值一次 init
 }</code></pre>
 <p>然后是 DAG 上带边权 + 点权的 DP：<code>dp[v] = max(dp[v], dp[u] + w + sum[v])</code>，<code>dp</code> 初值 <code>-INF</code>，只有 <code>belong[s]</code> 初始化为 <code>sum[belong[s]]</code>。</p>
@@ -73,14 +77,16 @@ a{color:var(--acc)}
 <p><strong>文件</strong>：<a href="../source.html?file=cpp/class190/Code03_RobberyPlan1.cpp">Code03_RobberyPlan1.cpp</a>、<a href="../source.html?file=cpp/class190/Code03_RobberyPlan2.cpp">Code03_RobberyPlan2.cpp</a></p>
 <p><strong>关键观察</strong>：和上一题同源，只是把「边收益」换成「城市里的钱」——同一 SCC 里所有城市的钱都能拿全（走一圈环即可），跨 SCC 只能走一次。区别在于<strong>终点被限制</strong>：必须在某个有酒吧的 SCC 结束。所以 DP 转移和 Code01 一样（点权最长路），只是最后取答案时只在 <code>hasBar</code> 的 SCC 上取 max。</p>
 <p><strong>关键一步</strong>：把两样信息在弹栈时一起算掉——<code>sum[scc]</code> 累加钱、<code>hasBar[scc]</code> 做或运算。缩点后从 <code>belong[s]</code> 出发，<code>dp[v] = max(dp[v], dp[u] + sum[v])</code>：</p>
-<pre><code>for (int uu = sccCnt; uu &gt; 0; uu--) {
-    for (int ee = head[uu]; ee &gt; 0; ee = nxt[ee]) {
-        int v = to[ee];
-        dp[v] = max(dp[v], dp[uu] + sum[v]);
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   ++ 加 1，-- 减 1；min / max 取较小 / 较大的值
+for (int uu = sccCnt; uu &gt; 0; uu--) {  // for 循环：uu &gt; 0 时执行，每轮 uu--
+    for (int ee = head[uu]; ee &gt; 0; ee = nxt[ee]) {  // for 循环：ee &gt; 0 时执行，每轮 ee = nxt[ee]
+        int v = to[ee];  // 定义 v，初值 = to[ee]
+        dp[v] = max(dp[v], dp[uu] + sum[v]);  // 更新 dp[v]：取 dp[v] 和 dp[uu] + sum[v] 中较大的值
     }
 }
-int ans = 0;
-for (int uu = 1; uu &lt;= sccCnt; uu++)
+int ans = 0;  // 定义 ans，初值 = 0
+for (int uu = 1; uu &lt;= sccCnt; uu++)  // for 循环：uu &lt;= sccCnt 时执行，每轮 uu++
     if (hasBar[uu]) ans = max(ans, dp[uu]);   // 终点必须是酒吧</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ul><li><strong>只从 <code>s</code> 出发</strong>：tarjan 只从 <code>s</code> 起跑，其他连通区的点 <code>belong == 0</code>。因此 <code>condense()</code> 必须判 <code>scc1 &gt; 0 &amp;&amp; scc2 &gt; 0</code>，否则 <code>belong = 0</code> 的边会把 <code>head[0]</code> 写脏。</li><li><code>n, m</code> 到 <code>5×10⁵</code>，递归 tarjan 的深度就是链长。本机实测：<code>n = 10⁵</code> 的长链，递归版不加栈参数直接 <code>0xC00000FD</code>（STATUS_STACK_OVERFLOW），加 <code>-Wl,--stack,268435456</code> 后输出正确。所以 <code>*1</code> 的 main 跑迭代版 <code>tarjan2</code>。</li><li><code>dp</code> 初值 <code>-INF</code>，只有 <code>belong[s]</code> 是 <code>sum[belong[s]]</code>。用 0 起步会把「到不了的酒吧」算成答案。</li><li>题目保证「存在这样的路线」，所以不用处理无解。</li></ul>
@@ -103,8 +109,10 @@ dp[v]    = max(dp[v],    max(dp[uu],    sccMax[v] - premin[v]));</code></pre>
 <p><strong>文件</strong>：<a href="../source.html?file=cpp/class190/Code05_MaximumSemi1.cpp">Code05_MaximumSemi1.cpp</a>、<a href="../source.html?file=cpp/class190/Code05_MaximumSemi2.cpp">Code05_MaximumSemi2.cpp</a></p>
 <p><strong>关键观察</strong>：先想清楚「DAG 上的半连通子图长什么样」。如果子图里有 u、v 互不可达，就不满足半连通；而在 DAG 上，任意一条链上取任意两点，顺着链走总有路径。所以 <strong>DAG 上的半连通子图恰好就是一条链</strong>。再往前一步：SCC 内部本身半连通，所以一个 SCC 要么整个进、要么整个不进，链上每个「点」的权重是 <code>sccSiz</code>。问题变成「DAG 上按 SCC 大小加权的最长链 + 这样的链有多少条」。</p>
 <p><strong>关键一步</strong>：缩点必须先<strong>去重边</strong>。原图里 <code>1→2</code> 有两条平行边时，缩点后就是两条 <code>SCC1→SCC2</code>，DP 会被同一个转移数两次，方案数直接翻倍。做法是把 <code>(scc1, scc2)</code> 打包成一个 <code>long long</code>（高 32 位放 <code>scc1</code>、低 32 位放 <code>scc2</code>），排序后相邻比较去重：</p>
-<pre><code>edgeArr[++cnte] = ((long long) scc1 &lt;&lt; 32) | (unsigned int) scc2;
-sort(edgeArr + 1, edgeArr + cnte + 1);
+<pre><code>// 【语法提示】long long 是 64 位整数（约 ±9×10^18），防溢出；for 按「初值；条件；更新」重复执行；
+//   if / else 根据条件走不同分支；++ 加 1，-- 减 1
+edgeArr[++cnte] = ((long long) scc1 &lt;&lt; 32) | (unsigned int) scc2;
+sort(edgeArr + 1, edgeArr + cnte + 1);  // 调用 sort 排序
 for (...) if (cur != pre) { indegree[scc2]++; addEdge(scc1, scc2); pre = cur; }</code></pre>
 <p>DP 是标准的「最长链 + 计数」：<code>dpSum[v] &lt; dpSum[u] + sccSiz[v]</code> 时覆盖，<code>==</code> 时把方案数相加（取模 <code>x</code>）。</p>
 <p><strong>边界与易错</strong>：</p>
@@ -116,12 +124,13 @@ for (...) if (cur != pre) { indegree[scc2]++; addEdge(scc1, scc2); pre = cur; }<
 <p><strong>文件</strong>：<a href="../source.html?file=cpp/class190/Code06_MinimumTime1.cpp">Code06_MinimumTime1.cpp</a>、<a href="../source.html?file=cpp/class190/Code06_MinimumTime2.cpp">Code06_MinimumTime2.cpp</a></p>
 <p><strong>关键观察</strong>：题面给了个特别的条件——同一个 SCC 内互相到达的代价视为 0。这句话在缩点的同时就被消化掉了：SCC 内部的边根本不进新图，等于免费；跨 SCC 的边保留原边权。缩完之后是 DAG，边权非负，最短路用堆优化 Dijkstra。</p>
 <p><strong>关键一步</strong>：<code>condense()</code> 里把跨 SCC 边的 <code>val[i]</code> 搬进新图，然后从 <code>belong[1]</code> 出发跑 Dijkstra，答案是 <code>dist[belong[n]]</code>：</p>
-<pre><code>dist[belong[1]] = 0;
-heap.push(Node{belong[1], 0});
-while (!heap.empty()) {
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支
+dist[belong[1]] = 0;  // 把 0 的结果赋给 dist[belong[1]]
+heap.push(Node{belong[1], 0});  // 调用 heap.push(Node{belong[1], 0})
+while (!heap.empty()) {  // 当 !heap.empty() 成立时循环
     Node cur = heap.top(); heap.pop();
     if (vis[cur.x]) continue;               // 懒删除，弹出的旧条目直接扔
-    vis[cur.x] = true;
+    vis[cur.x] = true;  // 把 true 的结果赋给 vis[cur.x]
     for (int e = head[cur.x]; e &gt; 0; e = nxt[e]) { ... }
 }</code></pre>
 <p><strong>边界与易错</strong>：</p>
@@ -133,7 +142,8 @@ while (!heap.empty()) {
 <p><strong>文件</strong>：<a href="../source.html?file=cpp/class190/Code07_SoftwareInstallation1.cpp">Code07_SoftwareInstallation1.cpp</a>、<a href="../source.html?file=cpp/class190/Code07_SoftwareInstallation2.cpp">Code07_SoftwareInstallation2.cpp</a></p>
 <p><strong>关键观察</strong>：先看依赖图的结构——每个物品<strong>最多依赖一个</strong>物品，所以每个点出度 ≤ 1（边从「被依赖者」指向「依赖者」）。出度 ≤ 1 的图，环只能是简单环，而且环上任意一个装不上就全装不上，所以<strong>循环依赖的一批物品必须打包成一件</strong>：重量相加、收益相加。缩点之后每个 SCC 仍然只有一个父亲，剩下的是一片森林；挂一个虚拟根 0 就变成一棵树，题目成了「树上的依赖背包」。</p>
 <p><strong>关键一步</strong>：树上背包如果按「子树合并」写是 <code>O(n·m²)</code>，这里用 <strong>dfs 序 + 连续区间</strong>压到 <code>O(n·m)</code>。先对缩点后的树做一次 dfs，把每个节点重编成 1..k 的序，同时记 <code>siz[i]</code>；这样 <code>i</code> 的子树恰好是 <code>[i, i+siz[i]-1]</code> 一段连续区间。于是 <code>dp[i][j]</code> = 「从序 <code>i</code> 开始、容量 <code>j</code> 的最大收益」，有两条转移：</p>
-<pre><code>dp[i][j] = dp[i + siz[i]][j];                       // 不选 i：整棵子树跳过
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；min / max 取较小 / 较大的值
+dp[i][j] = dp[i + siz[i]][j];                       // 不选 i：整棵子树跳过
 if (j - weight[i] &gt;= 0)
     dp[i][j] = max(dp[i][j], value[i] + dp[i + 1][j - weight[i]]);  // 选 i</code></pre>
 <p>「选 i」之后儿子们是「可选的」，正好由 <code>dp[i+1]</code> 接管，依赖关系自动满足。</p>
@@ -158,12 +168,14 @@ if (j - weight[i] &gt;= 0)
 <p><strong>关键观察</strong>：这题不问路径，只问「最少要问多少次」。问一个 SCC 里任意一个人，就能顺着他知道的人把整个 SCC 推出来（SCC 内部互达、信息可传递），所以<strong>只有入度为 0 的 SCC 需要主动开口</strong>——入度非 0 的 SCC 一定有别人能推出它。设入度 0 的 SCC 有 <code>z</code> 个，那最坏情况下要问 <code>z</code> 次，概率就是 <code>1 - z/n</code>。</p>
 <p>再想一步：能不能少问一次？可以，当存在一个「孤立」的入度 0 的 SCC——大小为 1、且它的<strong>每个</strong>后继 SCC 入度都 > 1。这样别的 SCC 问下来就能把它推出来，于是最后剩下它自己不用问。只可能省一次，因为「最后没被推出的那个」只有一个。</p>
 <p><strong>关键一步</strong>：把「孤立」写成三条判断，全满足才减一：</p>
-<pre><code>static bool isolated(int i) {
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   return 结束函数并返回结果
+static bool isolated(int i) {  // 定义函数 isolated
     if (indegree[i] &gt; 0 || sccSiz[i] &gt; 1) return false;  // 必须是单点、无入边
     if (head[i] == 0) return true;                       // 出度为 0，天然孤立
-    for (int e = head[i]; e &gt; 0; e = nxt[e])
+    for (int e = head[i]; e &gt; 0; e = nxt[e])  // for 循环：e &gt; 0 时执行，每轮 e = nxt[e]
         if (indegree[to[e]] == 1) return false;          // 有唯一的爹，删了它就没了
-    return true;
+    return true;  // 返回 true
 }</code></pre>
 <p>缩点同样要<strong>去重边</strong>（<code>(scc1, scc2)</code> 打包排序），否则重边会让 <code>indegree</code> 虚高，一个本来入度 1 的 SCC 被当成入度 2，孤立判定就错了。</p>
 <p><strong>边界与易错</strong>：</p>

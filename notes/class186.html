@@ -40,28 +40,33 @@ a{color:var(--acc)}
 <ul><li>区间 <code>[first[x], first[y]]</code> 里出现的点，恰好是「x 到 y 的路径」加上一些绕下去又回来的旁支；</li><li>旁支上的点在序列里会被夹在路径点的两次出现之间，而<strong>路径上最靠上的那个点（LCA）在区间里只出现一次</strong>，位置比区间里其他所有点都靠前；</li><li>于是「区间里 <code>first</code> 最小的点」就是 LCA。</li></ul>
 <p>用 <code>first</code> 比大小而不是用深度，是因为这条性质直接给的是「谁先出现谁在上」，连深度数组都省了。</p>
 <p><strong>状态与不变量</strong>：<code>rmq[i][0]</code> 存序列第 i 个位置上的点；ST 表的每一格 <code>rmq[i][p]</code> 存的是「第 i 位起 2^p 个点里 <code>first</code> 最小的那个点」。这个不变量对 p=0 显然成立，往上合并就看左右两半各自的赢家，所以 <code>getUp(x, y)</code> 只要比较 <code>first</code> 就够：</p>
-<pre><code>static int getUp(int x, int y) { return first[x] &lt; first[y] ? x : y; }</code></pre>
+<pre><code>// 【语法提示】a ? b : c：条件真取 b，假取 c；return 结束函数并返回结果
+static int getUp(int x, int y) { return first[x] &lt; first[y] ? x : y; }</code></pre>
 <p><strong>关键一步</strong>：询问把区间切成两块，两块的重叠无所谓，因为 <code>getUp</code> 是幂等的（同一个点取两次还是它）：</p>
-<pre><code>x = first[x]; y = first[y];
-if (x &gt; y) swap(x, y);
-int k = lg2[y - x + 1];
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；return 结束函数并返回结果；swap 交换两个值
+x = first[x]; y = first[y];  // 把 first[x]; y = first[y] 的结果赋给 x
+if (x &gt; y) swap(x, y);  // 如果 x &gt; y 成立，执行 swap(x, y)
+int k = lg2[y - x + 1];  // 定义 k，初值 = lg2[y - x + 1]
+// 返回 getUp(rmq[x][k], rmq[y - (1 &lt;&lt; k) + 1][k])
 return getUp(rmq[x][k], rmq[y - (1 &lt;&lt; k) + 1][k]);</code></pre>
 <p><code>lg2</code> 表按 <code>lg2[i] = lg2[i &gt;&gt; 1] + 1</code> 从 2 递推到 <code>2n-1</code> 就够，不用 <code>__lg</code>，也不用 double 取对数。</p>
 <p><strong>为什么按这几版演进</strong>：序列长度是 <code>2n-1</code>，<code>n = 5×10⁵</code> 时 dfs 深度最坏也是 5×10⁵（退化成链）。Java 递归必爆，所以 <code>Code01_EulerLCA1</code> 把 dfs 改成手写栈：栈帧存 <code>(u, fa, e)</code>，<code>e == -1</code> 表示「刚进这个点、边还没开始遍历」，这样「进点记一次」「从孩子回来再记一次」两个动作能落在同一个循环里：</p>
-<pre><code>while (stacksize &gt; 0) {
+<pre><code>// 【语法提示】while 在条件成立时反复执行；if / else 根据条件走不同分支；++ 加 1，-- 减 1
+while (stacksize &gt; 0) {  // 当 stacksize &gt; 0 成立时循环
     pop();                       // 取出 (u, f, e)
     if (e == -1) {               // 刚进 u
-        first[u] = ++cntEuler;
-        rmq[first[u]][0] = u;
-        e = headg[u];
+        first[u] = ++cntEuler;  // 把 ++cntEuler 的结果赋给 first[u]
+        rmq[first[u]][0] = u;  // 把 u 的结果赋给 rmq[first[u]][0]
+        e = headg[u];  // 把 headg[u] 的结果赋给 e
     } else {                     // 刚从 tog[e] 那个孩子回来
+        // 如果 tog[e] != f 成立，执行 rmq[++cntEuler][0] = u
         if (tog[e] != f) rmq[++cntEuler][0] = u;
-        e = nextg[e];
+        e = nextg[e];  // 把 nextg[e] 的结果赋给 e
     }
-    if (e != 0) {
+    if (e != 0) {  // 如果 e != 0 成立，进入这个分支
         push(u, f, e);           // 记住「下一条边还没走」
-        int v = tog[e];
-        if (v != f) push(v, u, -1);
+        int v = tog[e];  // 定义 v，初值 = tog[e]
+        if (v != f) push(v, u, -1);  // 如果 v != f 成立，执行 push(v, u, -1)
     }
 }</code></pre>
 <p>注意「回来时再记一次 u」这一步是在<strong>父节点那一帧恢复时</strong>做的：孩子帧走完（<code>e == 0</code>）之后什么都不 push，于是下一次 pop 拿到的就是父节点的 <code>(u, f, 指向孩子的边 e)</code>，走 <code>else</code> 分支正好补记一次 u。</p>
@@ -76,19 +81,24 @@ return getUp(rmq[x][k], rmq[y - (1 &lt;&lt; k) + 1][k]);</code></pre>
 <p>道理是：dfn 区间 <code>(dfn[u], dfn[v]]</code> 覆盖的正好是「u 已经遍历完、正在往 v 那边走」这段时间里进过的点，其中最早进的那个点挂在 LCA 下面、指向 v 的那一支上。所以不需要深度、也不需要比较 <code>first</code> 的先后，直接拿区间最小值，<strong>这个最小值本身</strong>就是「LCA 的儿子」，再取它的父亲。</p>
 <p><strong>状态与不变量</strong>：<code>rmq[i][p]</code> 存「第 i 位起 2^p 个位置里 dfn 最小的那个点的<strong>父亲</strong>」。注意存的是父亲，不是点自己，所以最后一步不用再套一次 <code>father[]</code>；<code>getUp</code> 仍然是 <code>dfn[x] &lt; dfn[y] ? x : y</code> 那种比法（比的是 <code>dfn</code>，比较的对象是父亲们）。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>static int getLCA(int x, int y) {
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；++ 加 1，-- 减 1；return 结束函数并返回结果；
+//   swap 交换两个值
+static int getLCA(int x, int y) {  // 定义函数 getLCA
     if (x == y) return x;             // 自己和自己
-    x = dfn[x]; y = dfn[y];
-    if (x &gt; y) swap(x, y);
+    x = dfn[x]; y = dfn[y];  // 把 dfn[x]; y = dfn[y] 的结果赋给 x
+    if (x &gt; y) swap(x, y);  // 如果 x &gt; y 成立，执行 swap(x, y)
     x++;                              // 左端点掐掉，只留 (dfn[u], dfn[v]]
-    int k = lg2[y - x + 1];
+    int k = lg2[y - x + 1];  // 定义 k，初值 = lg2[y - x + 1]
+    // 返回 getUp(rmq[x][k], rmq[y - (1 &lt;&lt; k) + 1][k])
     return getUp(rmq[x][k], rmq[y - (1 &lt;&lt; k) + 1][k]);
 }</code></pre>
 <p><code>x++</code> 必须在算 <code>k</code> <strong>之前</strong>做，因为区间长度也变了；写反了在 u、v 相邻时会取空区间。</p>
 <p><strong>为什么按这几版演进</strong>：和上面同因——<code>n = 5×10⁵</code> 的链上递归爆栈，所以 <code>Code02_DfnLCA1</code> 也是手写栈。这一版迭代比欧拉序那份简单：dfs 只做「进点记 dfn 和父亲」一件事，没有「从孩子回来再记一次」，所以 <code>pop</code> 之后只有 <code>e == -1</code>（进点）和 <code>e != -1</code>（换下一条边）两种情况：</p>
-<pre><code>pop();
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；++ 加 1，-- 减 1
+pop();  // 调用 pop()
+// 如果 e == -1 成立，执行大括号里的语句
 if (e == -1) { dfn[u] = ++cntDfn; rmq[dfn[u]][0] = f; e = headg[u]; }
-else         { e = nextg[e]; }</code></pre>
+else         { e = nextg[e]; }  // 否则走这个分支</code></pre>
 <p><code>Code02_DfnLCA2</code> 是全局数组 + 递归的直译版，方便对照读。</p>
 <p><strong>边界与易错</strong>：</p>
 <ol><li><code>n = 5×10⁵</code> 是上限，<code>MAXN = 500001</code>；<code>rmq</code> 是 <code>MAXN × MAXP = 500001 × 20</code>，约 40MB，比欧拉序版省一半。</li><li><strong><code>rmq[dfn[u]][0] = fa</code> 存父亲</strong>，不是存 u。存错了会得到「LCA 的儿子」，答案整体往下偏一层；只有 <code>lca(根, x) = 根</code> 那种情形会碰巧对。</li><li><code>x == y</code> 必须先判：不判的话 <code>x++</code> 之后 <code>y - x + 1 = 0</code>，<code>lg2[0] = 0</code>，ST 取到的是 <code>rmq[x][0]</code> 这种越界值。</li><li><code>lg2</code> 递推到 <code>n</code>（dfn 最大就是 n），不是 <code>2n-1</code>。</li><li>建表第二维到 <code>lg2[n]</code>；第一维到 <code>i + (1 &lt;&lt; cur) - 1 &lt;= n</code>。</li><li>根的父亲是 0，<code>rmq</code> 里会出现 0 号点。<code>getUp</code> 比较 <code>dfn[0] = 0</code> 会让 0 号「看起来最小」，但因为区间是掐掉左端点的 <code>(dfn[u], dfn[v]]</code>，根只会作为 u 本人被掐掉，不会进区间——只要不把 <code>x++</code> 忘了就没事。</li></ol>

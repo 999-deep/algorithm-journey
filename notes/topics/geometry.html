@@ -14,8 +14,9 @@
 <nav class="toc"><b>本篇目录</b><ol><li><a href="#s1">一、点与向量</a></li><li><a href="#s2">二、点积和叉积分别能判断什么</a></li><li><a href="#s3">三、浮点误差与比较</a></li><li><a href="#s4">四、线段相交判断</a></li><li><a href="#s5">五、点是否在多边形内</a></li><li><a href="#s6">六、面积与凸包入门</a></li></ol></nav>
 <section id="s1"><h2>一、点与向量</h2>
 <p>平面上的点 P=(x,y) 也可看作从原点出发的向量。两点 A、B 之间的向量是 B-A=(B.x-A.x, B.y-A.y)。</p><p>距离：|AB| = sqrt(dx²+dy²)。比较距离大小时，能比较平方就不开根，避免精度误差。</p><p>常用的两个运算：点积 dot(a,b)=a.x*b.x+a.y*b.y；叉积 cross(a,b)=a.x*b.y-a.y*b.x。</p>
-<pre><code>struct Pt {
-    double x, y;
+<pre><code>// 【语法提示】return 结束函数并返回结果；struct / class 把一组数据打包成新类型
+struct Pt {  // 定义 Pt 这个类型
+    double x, y;  // 定义变量 x、y
     Pt operator+(const Pt&amp; o) const { return {x+o.x, y+o.y}; }
     Pt operator-(const Pt&amp; o) const { return {x-o.x, y-o.y}; }
     Pt operator*(double k) const { return {x*k, y*k}; }
@@ -24,68 +25,85 @@ double dot(Pt a, Pt b) { return a.x*b.x + a.y*b.y; }
 double cross(Pt a, Pt b) { return a.x*b.y - a.y*b.x; }
 double cross(Pt p, Pt a, Pt b) { return cross(a-p, b-p); }
 double dist(Pt a, Pt b) { return hypot(a.x-b.x, a.y-b.y); }
-const double EPS = 1e-9;</code></pre></section>
+const double EPS = 1e-9;  // 定义 EPS，初值 = 1e-9</code></pre></section>
 <section id="s2"><h2>二、点积和叉积分别能判断什么</h2>
 <ul><li>点积 &gt;0：两向量夹角为锐角；=0 垂直；&lt;0 钝角。可用于投影、判断垂直、求夹角余弦。</li><li>叉积 &gt;0：b 在 a 的逆时针（左侧）；=0 共线；&lt;0 在右侧。可用于判断转向、求三角形面积。</li><li>三角形面积 = |cross(a,b)|/2（向量 a,b 从同一点出发）；多边形面积可用鞋带公式。</li><li>点到直线距离：|cross(p-q, d)|/|d|，其中 d 是直线方向向量。</li></ul>
-<pre><code>// 三点方向：&gt;0 逆时针，&lt;0 顺时针，0 共线
+<pre><code>// 【语法提示】整数 / 整数是整除，小数部分丢掉；return 结束函数并返回结果
+// 三点方向：&gt;0 逆时针，&lt;0 顺时针，0 共线
 double orient(Pt a, Pt b, Pt c) { return cross(a, b, c); }
 // 三角形面积
 double area3(Pt a, Pt b, Pt c) { return fabs(cross(a, b, c)) / 2.0; }
 // 点 p 到直线 ab 的距离
-double distToLine(Pt p, Pt a, Pt b) {
-    return fabs(cross(a, p, b)) / dist(a, b);
+double distToLine(Pt p, Pt a, Pt b) {  // 定义函数 distToLine
+    return fabs(cross(a, p, b)) / dist(a, b);  // 返回 fabs(cross(a, p, b)) / dist(a, b)
 }</code></pre></section>
 <section id="s3"><h2>三、浮点误差与比较</h2>
 <p>double 运算有精度误差（如 0.1+0.2 != 0.3），几何题比较大小/是否相等时不能直接用 ==。</p><p>约定一个 EPS（如 1e-9）：判断 a==b 写成 fabs(a-b)&lt;EPS；判断 &gt;0 写 a&gt;EPS；&lt;0 写 a&lt;-EPS；绝对值 &lt;EPS 视为 0。</p><p>当点数多、结果累积时要适当放大 EPS（1e-8）；坐标绝对值大时 EPS 可相对放大。输出小数一般用 fixed setprecision(6/10)。</p>
-<pre><code>int sgn(double x) {
-    if (fabs(x) &lt; EPS) return 0;
-    return x &gt; 0 ? 1 : -1;
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；a ? b : c：条件真取 b，假取 c；
+//   return 结束函数并返回结果
+int sgn(double x) {  // 定义函数 sgn
+    if (fabs(x) &lt; EPS) return 0;  // 如果 fabs(x 成立，执行 &lt; EPS) return 0
+    return x &gt; 0 ? 1 : -1;  // 返回 x &gt; 0 ? 1 : -1
 }
 // 判断三点是否共线：sgn(cross(p,a,b)) == 0</code></pre></section>
 <section id="s4"><h2>四、线段相交判断</h2>
 <p>两条线段 AB 和 CD 相交，分两步：</p><p>1）快速排斥：如果两个线段的外接矩形都不重叠（A、B 都在 C、D 的同侧，或 C、D 都在 A、B 的同侧按坐标分离），一定不相交。</p><p>2）跨立判断：C、D 在直线 AB 的两侧（或在线段 AB 上），且 A、B 在直线 CD 的两侧（或在线段 CD 上）。即 cross(A,B,C) 与 cross(A,B,D) 异号或为零，且另一侧同样。</p><p>注意共线重叠的情况：如果所有叉积为 0，还要判断端点是否落在线段内（按坐标区间检查）。</p>
-<pre><code>bool onSeg(Pt p, Pt a, Pt b) { // p 是否在线段 ab 上
-    return fabs(cross(a, b, p)) &lt; EPS &amp;&amp;
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；return 结束函数并返回结果；
+//   min / max 取较小 / 较大的值
+bool onSeg(Pt p, Pt a, Pt b) { // p 是否在线段 ab 上
+    return fabs(cross(a, b, p)) &lt; EPS &amp;&amp;  // 返回 fabs(cross(a, b, p)) &lt; EPS &amp;&amp;
            min(a.x,b.x) - EPS &lt;= p.x &amp;&amp; p.x &lt;= max(a.x,b.x) + EPS &amp;&amp;
            min(a.y,b.y) - EPS &lt;= p.y &amp;&amp; p.y &lt;= max(a.y,b.y) + EPS;
 }
-bool segIntersect(Pt a, Pt b, Pt c, Pt d) {
+bool segIntersect(Pt a, Pt b, Pt c, Pt d) {  // 定义函数 segIntersect
+    // 定义 d1，初值 = cross(a, b, c), d2 = cross(a, b, d)
     double d1 = cross(a, b, c), d2 = cross(a, b, d);
+    // 定义 d3，初值 = cross(c, d, a), d4 = cross(c, d, b)
     double d3 = cross(c, d, a), d4 = cross(c, d, b);
     if (((d1 &gt; EPS &amp;&amp; d2 &lt; -EPS) || (d1 &lt; -EPS &amp;&amp; d2 &gt; EPS)) &amp;&amp;
         ((d3 &gt; EPS &amp;&amp; d4 &lt; -EPS) || (d3 &lt; -EPS &amp;&amp; d4 &gt; EPS))) return true;
+    // 如果 fabs(d1 成立，执行 &lt; EPS &amp;&amp; onSeg(c, a, b)) return true
     if (fabs(d1) &lt; EPS &amp;&amp; onSeg(c, a, b)) return true;
+    // 如果 fabs(d2 成立，执行 &lt; EPS &amp;&amp; onSeg(d, a, b)) return true
     if (fabs(d2) &lt; EPS &amp;&amp; onSeg(d, a, b)) return true;
+    // 如果 fabs(d3 成立，执行 &lt; EPS &amp;&amp; onSeg(a, c, d)) return true
     if (fabs(d3) &lt; EPS &amp;&amp; onSeg(a, c, d)) return true;
+    // 如果 fabs(d4 成立，执行 &lt; EPS &amp;&amp; onSeg(b, c, d)) return true
     if (fabs(d4) &lt; EPS &amp;&amp; onSeg(b, c, d)) return true;
-    return false;
+    return false;  // 返回 false
 }</code></pre></section>
 <section id="s5"><h2>五、点是否在多边形内</h2>
 <p>多边形按顶点顺序给出（通常顺时针或逆时针）。最常用的射线法：从点 P 向右水平射一条射线，统计与多边形边的交点个数，奇数为内、偶数为外。</p><p>注意特殊情况：点刚好在边界上要单独判断（返回边界/算作在内按题目要求）；射线经过顶点只算一次（常用的半开区间规则：边跨越 y 值且交点在 P 右侧）。</p><p>如果多边形是凸的且顶点逆时针，可用 O(log n) 二分判断点是否在所有边的左侧（比 O(n) 扫描快），但需要先处理凸包/顶点顺序。</p>
-<pre><code>bool pointInPolygon(const vector&lt;Pt&gt;&amp; p, Pt q) {
-    int n = p.size();
-    bool inside = false;
-    for (int i = 0, j = n - 1; i &lt; n; j = i++) {
+<pre><code>// 【语法提示】vector 是可变长数组；for 按「初值；条件；更新」重复执行；
+//   if / else 根据条件走不同分支；整数 / 整数是整除，小数部分丢掉
+bool pointInPolygon(const vector&lt;Pt&gt;&amp; p, Pt q) {  // 定义函数 pointInPolygon
+    int n = p.size();  // 定义 n，初值 = p.size()
+    bool inside = false;  // 定义 inside，初值 = false
+    for (int i = 0, j = n - 1; i &lt; n; j = i++) {  // for 循环：i &lt; n 时执行，每轮 j = i++
         // 点在边上
-        if (onSeg(q, p[i], p[j])) return true;
+        if (onSeg(q, p[i], p[j])) return true;  // 如果 onSeg(q, p[i], p[j] 成立，执行 ) return true
+        // 定义 cond，初值 = (p[i].y &gt; q.y) != (p[j].y &gt; q.y)
         bool cond = (p[i].y &gt; q.y) != (p[j].y &gt; q.y);
-        if (cond) {
+        if (cond) {  // 如果 cond 成立，进入这个分支
+            // 定义变量 xint，初值 = 右边表达式的结果
             double xint = p[i].x + (q.y - p[i].y) * (p[j].x - p[i].x) / (p[j].y - p[i].y);
-            if (q.x &lt; xint) inside = !inside;
+            if (q.x &lt; xint) inside = !inside;  // 如果 q.x &lt; xint 成立，执行 inside = !inside
         }
     }
-    return inside;
+    return inside;  // 返回 inside
 }</code></pre></section>
 <section id="s6"><h2>六、面积与凸包入门</h2>
 <p>任意简单多边形面积（鞋带公式）：S = |1/2 Σ (x_i*y_{i+1} - x_{i+1}*y_i)|，顶点按顺序（顺/逆时针结果仅差符号）。</p><p>凸包在专门页面详讲，这里只要知道求凸包后常用叉积判断转向；如果要判断给定点是否在凸包内，可先求凸包再按二分或扫描。</p><p>整数坐标尽量用 long long 叉积避免精度问题（坐标到 1e9 时叉积到 1e18，注意上限），只有开根号/角度/交点才用 double。</p>
-<pre><code>double polygonArea(const vector&lt;Pt&gt;&amp; p) {
-    double s = 0;
-    int n = p.size();
-    for (int i = 0; i &lt; n; i++) {
-        int j = (i + 1) % n;
-        s += p[i].x * p[j].y - p[j].x * p[i].y;
+<pre><code>// 【语法提示】vector 是可变长数组；for 按「初值；条件；更新」重复执行；% 是取余；
+//   整数 / 整数是整除，小数部分丢掉
+double polygonArea(const vector&lt;Pt&gt;&amp; p) {  // 定义函数 polygonArea
+    double s = 0;  // 定义 s，初值 = 0
+    int n = p.size();  // 定义 n，初值 = p.size()
+    for (int i = 0; i &lt; n; i++) {  // for 循环：i &lt; n 时执行，每轮 i++
+        int j = (i + 1) % n;  // 定义 j，初值 = (i + 1) % n
+        s += p[i].x * p[j].y - p[j].x * p[i].y;  // s 加上 p[i].x * p[j].y - p[j].x * p[i].y
     }
-    return fabs(s) / 2.0;
+    return fabs(s) / 2.0;  // 返回 fabs(s) / 2.0
 }</code></pre></section>
 <h2 class="big">典型题拆解</h2><div class="problems">
 <div class="prob"><h3>例 1：二维凸包 <a class="src" href="https://www.luogu.com.cn/problem/P2742" target="_blank" rel="noopener">题目链接</a></h3>

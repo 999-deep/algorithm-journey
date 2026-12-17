@@ -173,8 +173,11 @@ for (const f of files) {
   });
   const output = P.join('notes', 'class' + no + '.html');
   if (check) {
+    const expected = execFileSync(PY, ['-B', P.join('tools', 'annotate-code-blocks.py'), '--html'], {
+      input: html, encoding: 'utf8', maxBuffer: 16 * 1024 * 1024,
+    });
     const prev = fs.existsSync(output) ? fs.readFileSync(output, 'utf8') : null;
-    if (prev !== html) drifted.push('class' + no + '.html');
+    if (prev !== expected) drifted.push('class' + no + '.html');
   } else {
     fs.writeFileSync(output, html);
   }

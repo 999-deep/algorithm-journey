@@ -39,13 +39,17 @@ a{color:var(--acc)}
 <p><strong>定义先行</strong>：<code>dp[i][j]</code> = <code>s</code> 的前缀 <code>s[0..i-1]</code> 的所有子序列里，有多少个恰好等于 <code>t</code> 的前缀 <code>t[0..j-1]</code>。注意「子序列」按位置选、不要求连续，所以统计的是<strong>不同选法</strong>而不是不同字符串。</p>
 <p><strong>初始化</strong>：<code>dp[i][0] = 1</code>——空串是任何前缀唯一的一个子序列（选法只有一种：一个都不选），对<strong>所有</strong> <code>i</code> 都成立；<code>dp[0][j] = 0 (j &gt; 0)</code>——空串凑不出非空串。</p>
 <p><strong>转移</strong>：只看 <code>s[i-1]</code> 要不要用。</p>
-<pre><code>dp[i][j] = dp[i-1][j];                    // 不用 s[i-1]：答案全在上一行同列
+<pre><code>// 【语法提示】if / else 根据条件走不同分支
+dp[i][j] = dp[i-1][j];                    // 不用 s[i-1]：答案全在上一行同列
 if (s[i-1] == t[j-1])
     dp[i][j] += dp[i-1][j-1];             // 用 s[i-1] 去对 t 的最后一个字符</code></pre>
 <p>两路相加而不是取 <code>max</code>：这是<strong>计数</strong>问题，不是最优化问题。</p>
 <p><strong>关键一步</strong>（压缩后必须倒序）：</p>
-<pre><code>for (int i = 1; i &lt;= n; i++) {
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   ++ 加 1，-- 减 1
+for (int i = 1; i &lt;= n; i++) {  // for 循环：i &lt;= n 时执行，每轮 i++
     for (int j = m; j &gt;= 1; j--) {          // 倒序
+        // 如果 s[i-1] == t[j-1] 成立，执行 dp[j] += dp[j-1]
         if (s[i-1] == t[j-1]) dp[j] += dp[j-1];
     }
 }</code></pre>
@@ -61,17 +65,19 @@ if (s[i-1] == t[j-1])
 <p><strong>定义</strong>：<code>dp[i][j]</code> = 把 <code>s1</code> 的前缀 <code>s[0..i-1]</code> 变成 <code>s2</code> 的前缀 <code>s[0..j-1]</code> 的最小代价。</p>
 <p><strong>初始化</strong>：<code>dp[i][0] = i * b</code>（全删光）、<code>dp[0][j] = j * a</code>（全插入）。</p>
 <p><strong>转移</strong>：四个候选，但每一格只有三个合法。</p>
-<pre><code>if (s1[i-1] == s2[j-1]) dp[i][j] = dp[i-1][j-1];                   // 保留这一对，免费
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；min / max 取较小 / 较大的值
+if (s1[i-1] == s2[j-1]) dp[i][j] = dp[i-1][j-1];                   // 保留这一对，免费
 else dp[i][j] = min(min(dp[i-1][j] + b,      // 删 s1[i-1]
                         dp[i][j-1] + a),     // 插入 s2[j-1]
                     dp[i-1][j-1] + c);       // 替换</code></pre>
 <p><code>editDistance1</code> 是「四个候选全摆出来」的写法：用 <code>INT_MAX</code> 把不适用的那支屏蔽掉（相等时替换支无效、不等时保留支无效），结果等价但讨论啰嗦；<code>editDistance2</code> 合并成 <code>if/else</code>。</p>
 <p><strong>「相等就免费保留」为什么成立</strong>：<code>a, b ≥ 1</code> 时，故意拆掉一对相同字符至少要花 <code>b + a &gt; 0</code>，不可能比 <code>dp[i-1][j-1]</code> 更省。这条依赖代价为正，代价可以取 0 或负数时就不成立了。</p>
 <p><strong>关键一步</strong>（压缩版的两个随身变量）：</p>
-<pre><code>for (int i = 1; i &lt;= n; i++) {
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；++ 加 1，-- 减 1；min / max 取较小 / 较大的值
+for (int i = 1; i &lt;= n; i++) {  // for 循环：i &lt;= n 时执行，每轮 i++
     leftUp = (i - 1) * b;      // dp[i-1][0]
     dp[0] = i * b;             // dp[i][0]
-    for (int j = 1; j &lt;= m; j++) {
+    for (int j = 1; j &lt;= m; j++) {  // for 循环：j &lt;= m 时执行，每轮 j++
         backUp = dp[j];        // 覆盖前：dp[i-1][j]（上）
         dp[j] = (s1[i-1] == s2[j-1]) ? leftUp
               : min(min(dp[j] + b, dp[j-1] + a), leftUp + c);
@@ -88,9 +94,11 @@ else dp[i][j] = min(min(dp[i-1][j] + b,      // 删 s1[i-1]
 <p><strong>为什么不需要第三维</strong>：<code>s3</code> 的前缀长度必须等于 <code>i + j</code>，所以给定 <code>(i, j)</code>，<code>s3</code> 走到哪一位是<strong>唯一确定</strong>的——<code>s3[i+j-1]</code>。<code>s3</code> 的进度不是独立自由度，压进状态就是白占一维。</p>
 <p><strong>定义</strong>：<code>dp[i][j]</code> = <code>s1</code> 前缀 <code>i</code> 与 <code>s2</code> 前缀 <code>j</code> 能否交错拼出 <code>s3</code> 前缀 <code>i+j</code>。</p>
 <p><strong>初始化</strong>（本集最容易写错的地方）：第一列 <code>dp[i][0]</code> 只能靠 <code>s1</code> 连续吃下 <code>s3</code> 开头，所以要<strong>边匹配边填、一断就停</strong>：</p>
-<pre><code>for (int i = 1; i &lt;= n; i++) {
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   ++ 加 1，-- 减 1
+for (int i = 1; i &lt;= n; i++) {  // for 循环：i &lt;= n 时执行，每轮 i++
     if (s1[i-1] != s3[i-1]) break;    // 是 break，不是 continue
-    dp[i][0] = true;
+    dp[i][0] = true;  // 把 true 的结果赋给 dp[i][0]
 }</code></pre>
 <p>写成 <code>continue</code> 会让「前缀断了、后面又对上」的格子误判成 <code>true</code>。</p>
 <p><strong>转移</strong>：</p>
@@ -98,8 +106,9 @@ else dp[i][j] = min(min(dp[i-1][j] + b,      // 删 s1[i-1]
            (s2[j-1] == s3[i+j-1] &amp;&amp; dp[i][j-1]);</code></pre>
 <p><code>s3</code> 的最后一位要么来自 <code>s1[i-1]</code>，要么来自 <code>s2[j-1]</code>，两路取「或」。</p>
 <p><strong>关键一步</strong>（压缩版的行首）：</p>
-<pre><code>dp[0] = (s1[i-1] == s3[i-1]) &amp;&amp; dp[0];   // 覆盖前 dp[0] 是 dp[i-1][0]
-for (int j = 1; j &lt;= m; j++) {
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；++ 加 1，-- 减 1
+dp[0] = (s1[i-1] == s3[i-1]) &amp;&amp; dp[0];   // 覆盖前 dp[0] 是 dp[i-1][0]
+for (int j = 1; j &lt;= m; j++) {  // for 循环：j &lt;= m 时执行，每轮 j++
     dp[j] = (s1[i-1] == s3[i+j-1] &amp;&amp; dp[j])        // 旧 dp[j] = 上
          || (s2[j-1] == s3[i+j-1] &amp;&amp; dp[j-1]);     // dp[j-1] = 左
 }</code></pre>
@@ -132,7 +141,8 @@ for (int j = 1; j &lt;= m; j++) {
 <p><strong>定义</strong>：<code>dp[i][j]</code> = <code>s1</code> 前缀 <code>i</code> 至少删掉多少字符，能变成 <code>s2</code> 前缀 <code>j</code> 的某个后缀串。</p>
 <p><strong>初始化</strong>：<code>dp[i][0] = i</code>——后缀只有空串，只能全删；<code>dp[0][j] = 0</code>——空串本身是任何后缀。</p>
 <p><strong>转移</strong>：</p>
-<pre><code>if (s1[i-1] == s2[j-1]) dp[i][j] = dp[i-1][j-1];   // 保留，让它去对 s2[j-1]
+<pre><code>// 【语法提示】if / else 根据条件走不同分支
+if (s1[i-1] == s2[j-1]) dp[i][j] = dp[i-1][j-1];   // 保留，让它去对 s2[j-1]
 else                    dp[i][j] = dp[i-1][j] + 1; // 这个字符不可能留在答案里，删掉</code></pre>
 <p><strong>为什么相等时只有一条路</strong>：按定义答案串必须<strong>以 <code>s2[j-1]</code> 结尾</strong>，所以 <code>s1[i-1]</code> 要么扔、要么正好对位最后一位。相等就留下、不等只能删，没有第三种可能——这正是这个定义好用的原因。</p>
 <p><strong>关键一步</strong>：<code>s1[i-1] == s2[j-1]</code> 时只走 <code>dp[i-1][j-1]</code>，不等时只走 <code>dp[i-1][j] + 1</code>——这个「非留即删」的二选一，是「后缀定义」直接带来的简化。</p>

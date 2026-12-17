@@ -38,15 +38,17 @@ a{color:var(--acc)}
 <p>第二种写法把同一个不等式看成 <code>Xj - Xi &gt;= -Ci</code>，用最长路松弛 <code>dist[v] &gt;= dist[u] + w</code>，对应一条 <strong><code>i -&gt; j</code>、权 <code>-Ci</code></strong> 的边。此时矛盾表现为「无限增加的正环」。两种写法解出的数值可以不同，但可行性结论必须一致。</p>
 <p><strong>状态与不变量</strong>：<code>dist[i]</code> 是当前从超级源点 0 到 i 的最短路（形式 1）或最长路（形式 2）。0 号点向每个变量连一条权 0 的边，保证全图连通、每个点都有有限初值——这一步等价于「给所有变量一个公共的自由基准」，不引入额外约束。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>// 形式 1：Xi - Xj &lt;= Ci  -&gt;  j -&gt; i 权 Ci
-addEdge(v, u, w);
+<pre><code>// 【语法提示】if / else 根据条件走不同分支
+// 形式 1：Xi - Xj &lt;= Ci  -&gt;  j -&gt; i 权 Ci
+addEdge(v, u, w);  // 调用 addEdge(v, u, w)
 if (dist[v] &gt; dist[u] + w) { ... }     // 最短路
 
 // 形式 2：Xi - Xj &lt;= Ci  -&gt;  i -&gt; j 权 -Ci
-addEdge(u, v, -w);
+addEdge(u, v, -w);  // 调用 addEdge(u, v, -w)
 if (dist[v] &lt; dist[u] + w) { ... }     // 最长路</code></pre>
 <p>判环统一用「入队次数」：</p>
-<pre><code>if (++update[v] &gt; n) return true;      // 有环</code></pre>
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；++ 加 1，-- 减 1；return 结束函数并返回结果
+if (++update[v] &gt; n) return true;      // 有环</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ol><li><code>update[v] &gt; n</code> 里的 <code>n</code> 是<strong>变量个数</strong>，不含 0 号超级源点。写成 <code>&gt; n + 1</code> 会漏判。</li><li>形式 1 的 <code>dist</code> 初值是 <code>INT_MAX</code>，形式 2 是 <code>INT_MIN</code>；只有队列里的点才会被松弛，所以不会出现 <code>INT_MAX + w</code> 溢出，但初始化必须按方向来。</li><li><code>update[s] = 1</code> 要记得给源点置初值，否则源点自己第一次入队就被算成 0 次。</li><li>输出的是「一组解」，不是唯一解；形式 1 输出可能全为负，形式 2 可能全为正，都合法。</li><li>队列数组按最坏入队次数开（<code>5×10^6</code>），开小了在稠密矛盾图上会越界。</li><li>超级源点的边权必须是 0，不能省；不连超级源点时孤立分量的 <code>dist</code> 是无穷，输出非法。</li></ol>
 <p><strong>自测</strong>：</p>
@@ -67,9 +69,10 @@ if (dist[v] &lt; dist[u] + w) { ... }     // 最长路</code></pre>
 <table><thead><tr><th>输入</th><th>原意</th><th>变形</th><th>连边</th></tr></thead><tbody><tr><td><code>1 a b c</code></td><td>a 比 b 至少多 c</td><td><code>Xb - Xa &lt;= -c</code></td><td><code>a -&gt; b</code>，权 <code>-c</code></td></tr><tr><td><code>2 a b c</code></td><td>a 比 b 至多多 c</td><td><code>Xa - Xb &lt;= c</code></td><td><code>b -&gt; a</code>，权 <code>c</code></td></tr><tr><td><code>3 a b</code></td><td>一样多</td><td>两个方向都 <code>&lt;= 0</code></td><td><code>a -&gt; b</code> 权 0、<code>b -&gt; a</code> 权 0</td></tr></tbody></table>
 <p>这题只问有没有矛盾，不要求输出解，所以 <code>dist[]</code> 只用来驱动松弛。</p>
 <p><strong>关键一步</strong>：类型 1 的边方向最容易写反——「至少多 c」是下界，取负之后变成上界，边要从 a 指向 b：</p>
-<pre><code>if (type == 1)      addEdge(u, v, -w);
-else if (type == 2) addEdge(v, u, w);
-else { addEdge(u, v, 0); addEdge(v, u, 0); }</code></pre>
+<pre><code>// 【语法提示】if / else 根据条件走不同分支
+if (type == 1)      addEdge(u, v, -w);  // 如果 type == 1 成立，执行 addEdge(u, v, -w)
+else if (type == 2) addEdge(v, u, w);  // 否则如果 type == 2 成立，执行 addEdge(v, u, w)
+else { addEdge(u, v, 0); addEdge(v, u, 0); }  // 否则（上面条件不成立时）</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ol><li>类型 1 写反成 <code>addEdge(v, u, -w)</code> 会把「至少」变成「至多」，结论直接反。</li><li>类型 3 必须连<strong>两条</strong> 0 边，只连一条只保证一个方向。</li><li>输出是 <code>No</code> / <code>Yes</code>（首字母大写、其余小写），和 P5960 的 <code>NO</code> 不一样。</li><li><code>c</code> 恒正，不用考虑负权输入；但 <code>-c</code> 是负权边，只能用 SPFA / Bellman-Ford，不能 Dijkstra。</li><li>多组数据不存在，静态数组不用清；超级源点仍要连。</li></ol>
 <p><strong>自测</strong>：</p>
@@ -112,15 +115,19 @@ else { addEdge(u, v, 0); addEdge(v, u, 0); }</code></pre>
 <p><strong>为什么能二分</strong>：<code>ans</code> 变大时，<code>k-ans</code> 变小、<code>-ln(k-ans)</code> 变大；<code>k+ans</code> 变大、<code>ln(k+ans)</code> 也变大。所有誓言边的权都单调变大，负环只会更难出现，「有人穿」这个判定从真变假，是单调的。于是二分最大的 <code>ans</code>。</p>
 <p><strong>状态与不变量</strong>：图里有两套超级源点。0 号只负责连通（向每个选手连 0 权边），<code>n+1</code> 号只负责已知得分的等式。<strong>两者必须分开</strong>：合并会让 0 号把「得分基准」传播到所有选手，凭空多出约束。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>if (vow[i][0] == 1) {
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   ++ 加 1，-- 减 1
+if (vow[i][0] == 1) {  // 如果 vow[i][0] == 1 成立，进入这个分支
     if (-limit + vow[i][3] &gt;= 0)                 // k-ans &lt; 0 时不穿条件恒真，不建边
-        addEdge(u, v, -log(-limit + vow[i][3]));
-} else {
+        addEdge(u, v, -log(-limit + vow[i][3]));  // 调用 addEdge(u, v, -log(-limit + vow[i][3]))
+} else {  // 否则（上面条件不成立时）
     addEdge(u, v, log(limit + vow[i][3] - sml)); // 严格小于，减一个精度当 &lt;=
 }
 ...
-for (int i = 1; i &lt;= m2; i++) {
+for (int i = 1; i &lt;= m2; i++) {  // for 循环：i &lt;= m2 时执行，每轮 i++
+    // 调用 addEdge(n + 1, score[i][0],  log(score[i][1]))
     addEdge(n + 1, score[i][0],  log(score[i][1]));
+    // 调用 addEdge(score[i][0], n + 1, -log(score[i][1]))
     addEdge(score[i][0], n + 1, -log(score[i][1]));
 }</code></pre>
 <p><strong>边界与易错</strong>：</p>

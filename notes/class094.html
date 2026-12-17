@@ -37,11 +37,14 @@ a{color:var(--acc)}
 <p><strong>题目</strong>：<code>dist[i]</code> 是第 i 个怪物的初始距离，<code>speed[i]</code> 是速度；武器每 1 分钟充一次电，开局满电，一次杀一个。第 0 分钟就能开第一枪，怪物只要到达城市就输。求最多能杀几个。LeetCode 1921，<code>n ≤ 10⁵</code>。链接：https://leetcode.cn/problems/eliminate-maximum-number-of-monsters/</p>
 <p><strong>关键观察</strong>：每个怪物都有确定的<strong>到达时间</strong> <code>ceil(dist/speed)</code>，与杀谁无关。所以这题跟「调度」一样：<strong>越早到的越要先杀</strong>，排序后就固定了顺序。</p>
 <p><strong>关键一步</strong>：排序到达时间，扫描时「第 i 个怪物必须在不晚于第 i 分钟被打死」——因为第 i 分钟才开始杀它（前面 i 分钟已经杀了 i 个）：</p>
-<pre><code>time[i] = (dist[i] + speed[i] - 1) / speed[i];
-sort(time);
-for (i = 0; i &lt; n; i++)
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   整数 / 整数是整除，小数部分丢掉；++ 加 1，-- 减 1
+// 把 (dist[i] + speed[i] - 1) / speed[i] 的结果赋给 time[i]
+time[i] = (dist[i] + speed[i] - 1) / speed[i];
+sort(time);  // 调用 sort 排序
+for (i = 0; i &lt; n; i++)  // for 循环：i &lt; n 时执行，每轮 i++
     if (time[i] &lt;= i) return i;   // 它在第 i 分钟前就到了
-return n;</code></pre>
+return n;  // 返回 n</code></pre>
 <p><strong>为什么排序贪心对</strong>：如果某个顺序能活到第 k 分钟，把它换成「按到达时间升序」不会更差——早到的往前挪，晚到的往后挪，任何一个怪物被杀的回合都不晚于原先，这是标准的相邻交换论证。</p>
 <p><strong>边界与易错</strong>：</p>
 <ul><li>判定是 <code>time[i] &lt;= i</code>（含等于）：怪物<strong>正好在第 i 分钟开始时到达</strong>也算输。</li><li>向上取整用 <code>(a + b − 1) / b</code>，<code>dist + speed − 1</code> 最大 2×10⁵，不会溢出 <code>int</code>。</li><li><code>return i</code> 是返回已经杀掉的数量，不是返回 0。</li><li>第 0 分钟就能杀第一个，所以下标 0 对应「第 0 分钟」。</li></ul>
@@ -51,11 +54,14 @@ return n;</code></pre>
 <p><strong>题目</strong>：给一串数字字符，重新排列其中若干位，组成<strong>最大的回文数</strong>（无前导零，除非就是 "0"）。LeetCode 2384，位数 ≤ 10⁵。链接：https://leetcode.cn/problems/largest-palindromic-number/</p>
 <p><strong>关键观察</strong>：回文 = 「左半边 + 可选的一位中点 + 左半边的逆序」，所以只要最大化左半边。左半边要最大 → 位权最高处放最大的数字 → 从 9 往下贪心取。注意 <strong>0 不能出现在左半边的开头</strong>，所以 0 不能跟 9~1 混在一起排。</p>
 <p><strong>关键一步</strong>：分三段拼——① 左半边只拼 9 到 1（每种取 <code>cnt[d]/2</code> 对）；② 左半边为空就直接收工（返回最大的奇数位，或 <code>&quot;0&quot;</code>）；③ 确认左半边非空后，才把 0 的对子补到左半边<strong>末尾</strong>（让它落在最低位，天然不构成前导零）：</p>
-<pre><code>for (d = '9'; d &gt;= '1'; d--) {
+<pre><code>// 【语法提示】string 是字符串类型；for 按「初值；条件；更新」重复执行；
+//   if / else 根据条件走不同分支；a ? b : c：条件真取 b，假取 c
+for (d = '9'; d &gt;= '1'; d--) {  // for 循环：d &gt;= '1' 时执行，每轮 d--
     if (cnt[d] &amp; 1 &amp;&amp; mid == 0) mid = d;        // 顺便记最大的奇数位
-    左半边 += string(cnt[d] / 2, d);
+    左半边 += string(cnt[d] / 2, d);  // 左半边 加上 string(cnt[d] / 2, d)
 }
-if (左半边为空) return mid ? string(1, mid) : &quot;0&quot;;
+// 如果 左半边为空 成立，返回 mid ? string(1, mid) : "0"
+if (左半边为空) return mid ? string(1, mid) : "0";
 左半边 += string(cnt['0'] / 2, '0');            // 0 只能接在后面
 if (mid == 0 &amp;&amp; (cnt['0'] &amp; 1)) mid = '0';      // 0 当中点也要考虑
 答案 = 左半边 + 中位（若有） + reverse(左半边)</code></pre>
@@ -70,12 +76,15 @@ if (mid == 0 &amp;&amp; (cnt['0'] &amp; 1)) mid = '0';      // 0 当中点也要
 <p><strong>题目</strong>：有若干班 <code>(通过人数, 总人数)</code>，额外有 <code>extraStudents</code> 个「必过」的学生，可以任意分配。求分配后所有班<strong>平均通过率</strong>的最大值。LeetCode 1792，班级数、<code>extra ≤ 10⁵</code>。链接：https://leetcode.cn/problems/maximum-average-pass-ratio/</p>
 <p><strong>关键观察</strong>：每给一个学生，班级通过率的变化量是 <code>(p+1)/(t+1) − p/t = (t−p)/(t(t+1))</code>，<strong>随 p 增大而递减</strong>——同一个班越塞越不划算。所以每来一个学生，都该塞给「当前边际收益最大」的班。</p>
 <p><strong>关键一步</strong>：大根堆存每个班 <code>(p, t, 收益)</code>，每次弹收益最大的、更新、塞回：</p>
-<pre><code>struct Cmp { bool operator()(c1, c2) const { return c1[2] &lt; c2[2]; } };  // 大根堆
+<pre><code>// 【语法提示】while 在条件成立时反复执行；整数 / 整数是整除，小数部分丢掉；++ 加 1，-- 减 1；
+//   return 结束函数并返回结果
+struct Cmp { bool operator()(c1, c2) const { return c1[2] &lt; c2[2]; } };  // 大根堆
+// 调用 heap.push({p, t, (p+1.0)/(t+1) - (double)p/t})
 heap.push({p, t, (p+1.0)/(t+1) - (double)p/t});
-while (extra-- &gt; 0) {
-    auto cur = heap.top(); heap.pop();
-    double p = cur[0] + 1, t = cur[1] + 1;
-    heap.push({p, t, (p+1.0)/(t+1) - p/t});
+while (extra-- &gt; 0) {  // 当 extra-- &gt; 0 成立时循环
+    auto cur = heap.top(); heap.pop();  // 定义 cur，初值 = heap.top(); heap.pop()
+    double p = cur[0] + 1, t = cur[1] + 1;  // 定义 p，初值 = cur[0] + 1, t = cur[1] + 1
+    heap.push({p, t, (p+1.0)/(t+1) - p/t});  // 调用 heap.push({p, t, (p+1.0)/(t+1) - p/t})
 }
 最后把堆里所有 p/t 累加，除以 n</code></pre>
 <p>收益递减的数学形式：<code>(p+1)/(t+1) − p/t = (t−p) / (t(t+1))</code>，分母随 <code>t</code> 增大、分子随 <code>p</code> 增大而减小，所以同一个班越塞收益越小，堆每次都把学生塞给当前收益最大的班是对的。</p>
@@ -87,11 +96,12 @@ while (extra-- &gt; 0) {
 <p><strong>题目</strong>：每个工人有 <code>quality[i]</code> 和最低期望工资 <code>wage[i]</code>。雇佣 k 人时，必须按<strong>统一的单位质量工资</strong> <code>r</code> 付薪（<code>r ≥ wage[i]/quality[i]</code> 对每个被雇的人都成立），总成本 <code>r × 质量之和</code>。求最小总成本。LeetCode 857，<code>n ≤ 10⁴</code>。链接：https://leetcode.cn/problems/minimum-cost-to-hire-k-workers/</p>
 <p><strong>关键观察</strong>：一组人的 <code>r</code> 必须取<strong>组内最大的</strong> <code>wage/quality</code>（否则有人不满意）。所以枚举「谁是那个比值最大的人」，其余 k−1 人从比值比它小的人里挑<strong>质量最小</strong>的。</p>
 <p><strong>关键一步</strong>：按比值升序排序，扫描时用大根堆维护「当前已见的人里质量最小的 k 个」：</p>
-<pre><code>sort by ratio asc;
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；min / max 取较小 / 较大的值
+sort by ratio asc;
 for each worker w:
     heap.push(w.quality); sumQ += w.quality;
-    if (heap.size() == k) {
-        ans = min(ans, w.ratio * sumQ);
+    if (heap.size() == k) {  // 如果 heap.size() == k 成立，进入这个分支
+        ans = min(ans, w.ratio * sumQ);  // 更新 ans：取 ans 和 w.ratio * sumQ 中较小的值
         sumQ -= heap.top(); heap.pop();   // 挤掉质量最大的，保持 k 个最小
     }</code></pre>
 <p>注意 <code>heap</code> 是<strong>大根堆</strong>，弹的是质量最大的那个——因为要保留 k 个质量最小的。</p>
@@ -103,7 +113,8 @@ for each worker w:
 <p><strong>题目</strong>：n 棵树，第 i 棵「第 1 天重量 <code>w[i]</code>、每天增重 <code>g[i]</code>」。从第 1 天起共 m 天，每天<strong>最多砍 1 棵</strong>，砍下时收益 = <code>w[i] + g[i] × (已经过去的天数)</code>。求 m 天内最大总收益。<code>n, m ≤ 250</code>（原题已收费，链接见下）。链接：https://pintia.cn/problem-sets/91827364500/exam/problems/type/7?problemSetProblemId=91827367873</p>
 <p><strong>关键观察</strong>：初始重量 <code>w[i]</code> 和砍的顺序<strong>无关</strong>——砍哪棵都拿到固定的那份；真正随顺序变的是 <code>g[i] × 已过天数</code>，所以<strong>增重快的树越该晚砍</strong>。按 <code>g</code> 升序排好，顺序就被唯一确定了。</p>
 <p><strong>关键一步</strong>：排序后变成 01 背包，<code>dp[i][j]</code> = 前 i 棵树里选若干棵、用 j 天砍完的最大收益：</p>
-<pre><code>sort by g asc;
+<pre><code>// 【语法提示】min / max 取较小 / 较大的值
+sort by g asc;
 dp[i][j] = max(dp[i-1][j],                                  // 不砍第 i 棵
                dp[i-1][j-1] + w[i] + g[i] * (j - 1));       // 第 i 棵在第 j 天砍</code></pre>
 <p><code>(j−1)</code> 是「前面 j−1 天砍了别人」，也就是第 j 天砍下它时已经过去的天数。</p>

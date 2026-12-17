@@ -42,22 +42,28 @@ a{color:var(--acc)}
 <p><strong>关键观察</strong>：边分治把路径按「哪一层被切开」分类。设这一层的重心边是 <code>(a,b)</code>，那么任何跨过它的路径都是「a 侧一段 + 这条边 + b 侧一段」，指标里的最小值一定是两侧路径最小值中较小的那个，节点数就是两侧真实边数之和 + 1。所以每层只要收集两侧所有点的 <code>(到端点的真实边数, 这一段的最小值)</code>，就能在这一层内把跨边的最优解算出来，剩下的路径递归到两侧。</p>
 <p><strong>为什么必须三度化</strong>：边分治的复杂度全靠「每次切完，两块都不超过 2/3」这一条。一个度很大的点（菊花）上，切掉任意一条边都只摘掉一个叶子，规模几乎不降，递归会退化成 O(n²)。把一个点压到「父亲 + 最多 2 个儿子」以后就安全了：从根沿「大小 > 2n/3 的儿子」一路往下走，一个点最多 2 个儿子，不可能两个都 > 2n/3（否则加起来就超了），所以一定停在平衡的位置。</p>
 <p>三度化的写法是「第一个儿子直连，剩下的儿子各开一个虚点串进 <code>last</code>」：</p>
-<pre><code>if (last == 0) { last = u; addEdge2(u, v, w); addEdge2(v, u, w); }
-else {
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；++ 加 1，-- 减 1
+// 如果 last == 0 成立，执行大括号里的语句
+if (last == 0) { last = u; addEdge2(u, v, w); addEdge2(v, u, w); }
+else {  // 否则（上面条件不成立时）
     int add = ++cntn;              // 虚点
     arr[add] = arr[u];             // 点权抄父亲，最小值不受影响
     addEdge2(last, add, 0);        // 虚边权 0，节点数/距离都不变
-    addEdge2(add, last, 0);
+    addEdge2(add, last, 0);  // 调用 addEdge2(add, last, 0)
     addEdge2(add, v, w);           // 真边照抄原来的权
-    addEdge2(v, add, w);
-    last = add;
+    addEdge2(v, add, w);  // 调用 addEdge2(v, add, w)
+    last = add;  // 把 add 的结果赋给 last
 }</code></pre>
 <p>虚边的权是 0，所以「真实边数」不变，节点数 = 真实边数 + 1 这个换算在三度化后依然成立；虚点抄了父亲的点权，路径经过虚点时最小值也不会被它拉低。三度化后点数 ≤ 2n-1，所以 <code>MAXN</code> 要按 2n 开（这题 n ≤ 5×10⁴，<code>MAXN = 100001</code>）。</p>
 <p><strong>状态与不变量</strong>：<code>vis[e &gt;&gt; 1]</code> 标记「这条边已经被当重心边切过」；<code>siz[]</code> 只在<strong>当前连通块</strong>内统计（dfs 时带 <code>!vis[e&gt;&gt;1]</code>）；<code>ledge/lminv</code>、<code>redge/rminv</code> 是这一层的收集数组，<code>cntl/cntr</code> 每层清零。重心边的找法是两段：先 <code>getSize</code>，然后沿「siz > total/2 的那个儿子」往下走，走到没有这种儿子为止——此时这个点的所有邻边一侧都 ≤ total/2，再从中挑「切掉后较大那块最大」的那条边，也就是最接近 half 的那条。</p>
 <p><strong>关键一步</strong>：两侧都按「路径最小值」升序排好，从大到小扫左边，把右边所有最小值 ≥ 当前左边最小值的路径「压进来」、只保留其中最大的距离：</p>
-<pre><code>ll maxEdge = 0;
-for (int i = cntl, j = cntr; i &gt;= 1; i--) {
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   ++ 加 1，-- 减 1；min / max 取较小 / 较大的值
+ll maxEdge = 0;
+for (int i = cntl, j = cntr; i &gt;= 1; i--) {  // for 循环：i &gt;= 1 时执行，每轮 i--
+    // 当 j &gt;= 1 &amp;&amp; rminv[j] &gt;= lminv[i] 成立时循环，执行大括号里的语句
     while (j &gt;= 1 &amp;&amp; rminv[j] &gt;= lminv[i]) { maxEdge = max(maxEdge, (ll) redge[j]); j--; }
+    // 如果 j &lt; cntr 成立，执行 ans = max(ans, (ll) lminv[i] * (maxEdge + ledge[i] + 1))
     if (j &lt; cntr) ans = max(ans, (ll) lminv[i] * (maxEdge + ledge[i] + 1));
 }</code></pre>
 <p>这时最小值一定落在左边这个点上（右边的都不比它小），所以指标可以直接乘。反过来再扫一遍，处理最小值落在右边的情况；两遍合起来覆盖了所有跨边配对。<code>if (j &lt; cntr)</code> 是「右边至少有一个能和它配」，少了这个判断会把「对面空集」当成候选。</p>
@@ -75,9 +81,12 @@ for (int i = cntl, j = cntr; i &gt;= 1; i--) {
 <p>左边按 <code>2r - b</code> 排序、再按 <code>2b - r</code> 排序，右边每条路径拿 <code>br - 2rr</code> / <code>rr - 2br</code> 去二分，就一次性拿到「所有和它凑起来不合法的左路径」。再配上前缀积，命中 cnt 条时只需三次乘法。</p>
 <p><strong>状态与不变量</strong>：<code>redPath[i]</code> 是「按 <code>2r-b</code> 升序排好后，前 i 条左路径的收益乘积」；<code>blackKey/blackPath</code> 是同一批左路径按 <code>2b-r</code> 排的另一套。两套数组各自有序、各自前缀积，互不干扰。<code>cnta</code> 只统计 <code>u &lt;= n</code> 的原始点（虚点不是真点，不能当路径端点）。</p>
 <p><strong>关键一步</strong>：右侧每条路径两次二分 + 三次乘法：</p>
-<pre><code>int r = lessThan(redKey, cnta, black - 2 * red);   // 黑超标的左路径条数
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；% 是取余
+int r = lessThan(redKey, cnta, black - 2 * red);   // 黑超标的左路径条数
 int b = lessThan(blackKey, cnta, red - 2 * black); // 红超标的左路径条数
+// 如果 r &gt; 0 成立，执行 ans2 = ans2 * power(path, r) % MOD * redPath[r] % MOD
 if (r &gt; 0) ans2 = ans2 * power(path, r) % MOD * redPath[r] % MOD;
+// 如果 b &gt; 0 成立，执行 ans2 = ans2 * power(path, b) % MOD * blackPath[b] % MOD
 if (b &gt; 0) ans2 = ans2 * power(path, b) % MOD * blackPath[b] % MOD;</code></pre>
 <p><code>path</code> 是这条右路径自己的收益，它要和 r 条左路径分别配对，所以是 <code>path^r</code>；<code>redPath[r]</code> 是那 r 条左路径的收益前缀积。两个 if 不会重复计数：<code>r &gt; 2b</code> 和 <code>b &gt; 2r</code> 不可能同时成立。</p>
 <p><strong>边界与易错</strong>：</p>
@@ -95,11 +104,14 @@ if (b &gt; 0) ans2 = ans2 * power(path, b) % MOD * blackPath[b] % MOD;</code></p
 <p><code>add</code> 把两棵同构的边分树相加（点数相加、距离和相加），并且<strong>不改动</strong>两个旧版本——只有 <code>p</code> 和 <code>i</code> 在同一个位置都有节点时才新建，否则直接 <code>return p + i</code> 复用。</p>
 <p><strong>状态与不变量</strong>：边分树的一个节点 = 「某一层 + 某一侧」的一个点集。<code>ls/rs</code> 指向下一层的同侧子集；<code>lcnt/lsum</code> 是这个点集里「在本层走左边」的点的个数、以及它们到<strong>本层左端点</strong>的距离和；右侧同理。因为一个点在每层只可能走一侧，所以每个节点最多只有一个孩子是「自己续出来的」，另一侧永远是 0——这正是 <code>add</code> 只沿一条路递归的原因。<code>root[u]</code> 是 u 那条链的头，<code>up[u]</code> 是链尾，每层 <code>dfs</code> 给 u 续一个节点。</p>
 <p><strong>关键一步</strong>：查询 <code>pre[y] - pre[x-1]</code> 与 z 的链的逐层对齐。z 在某层走左，那么区间里所有在该层走右的点，和 z 的路径都经过这一层的重心边，贡献 = <code>（右侧距离和之差） + z 到左端点的距离 ×（右侧点数之差）</code>：</p>
-<pre><code>static ll query(int p1, int p2, int i) {
-    if (ls[i] == 0 &amp;&amp; rs[i] == 0) return 0;
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；return 结束函数并返回结果
+static ll query(int p1, int p2, int i) {  // 定义函数 query
+    if (ls[i] == 0 &amp;&amp; rs[i] == 0) return 0;  // 如果 ls[i] == 0 &amp;&amp; rs[i] == 0 成立，返回 0
     else if (ls[i] &gt; 0)   // z 走左，收右边所有人
+        // 返回这一行表达式的计算结果
         return query(ls[p1], ls[p2], ls[i]) + rsum[p2] - rsum[p1] + lsum[i] * (rcnt[p2] - rcnt[p1]);
     else                  // z 走右，收左边所有人
+        // 返回这一行表达式的计算结果
         return query(rs[p1], rs[p2], rs[i]) + lsum[p2] - lsum[p1] + rsum[i] * (lcnt[p2] - lcnt[p1]);
 }</code></pre>
 <p>两侧还要继续往下走，因为同一侧的点之间真正的路径在更深的层才被切开；递归的每一层只负责「在这一层被分开的那些对」。</p>
@@ -120,8 +132,9 @@ pre[x] = add(pre[x - 1], root[arr[x]]);</code></pre>
 <pre><code>dist1(x, y) = dist(x, a) + w + dist(y, b)
 2M = [dis1(x) + dist(x,a)] + [dis1(y) + dist(y,b) + w] - 2·dis2(lca2)</code></pre>
 <p>方括号里的两个量就是边分树每一层要记的值。于是：</p>
-<pre><code>static void dfs(int u, int fa, ll path, int op) {   // path = 本层到端点的距离
-    if (u &lt;= n) {
+<pre><code>// 【语法提示】if / else 根据条件走不同分支
+static void dfs(int u, int fa, ll path, int op) {   // path = 本层到端点的距离
+    if (u &lt;= n) {  // 如果 u &lt;= n 成立，进入这个分支
         ...
         if (op == 0) { ls[cur] = nxt; lmax[cur] = dis1[u] + path; }        // 左侧从 0 起算
         else         { rs[cur] = nxt; rmax[cur] = dis1[u] + path; }        // 右侧从 w 起算
@@ -133,14 +146,17 @@ lmax[x] = max(lmax[x], lmax[y]);  rmax[x] = max(rmax[x], rmax[y]);</code></pre>
 <p><code>add = -2·dis2(u)</code>，其中 u 是当前合并点——因为这两棵边分树来自 u 的不同儿子子树，任何跨它们的点对的 lca2 就是 u。两个顺序（x 左 y 右 / y 左 x 右）都要试：这两个点在 t1 的某一层谁在左是固定的，但代码并不知道谁是谁。</p>
 <p><strong>状态与不变量</strong>：边分树节点上只存「这一层、这一侧」的 <code>max(dis1 + 到端点距离)</code>。初始 <code>-INF</code>；同侧合并时取 max 继承。因为一个点在每一层只落在一侧，另一侧必然是 <code>-INF</code>，所以「跨侧配对」是唯一能取到有限值的情形，同侧比较出来的负无穷不会污染答案。</p>
 <p><strong>关键一步</strong>：合并函数本身只有三行，但顺序和初值都不能错：</p>
-<pre><code>static int mergeTree(int x, int y, ll add) {
-    if (x == 0 || y == 0) return x + y;
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；return 结束函数并返回结果；
+//   min / max 取较小 / 较大的值
+static int mergeTree(int x, int y, ll add) {  // 定义函数 mergeTree
+    if (x == 0 || y == 0) return x + y;  // 如果 x == 0 || y == 0 成立，返回 x + y
+    // 更新 ans：取 ans 和右边式子中较大的值
     ans = max(ans, max(lmax[x] + rmax[y], lmax[y] + rmax[x]) + add);
-    lmax[x] = max(lmax[x], lmax[y]);
-    rmax[x] = max(rmax[x], rmax[y]);
-    ls[x] = mergeTree(ls[x], ls[y], add);
-    rs[x] = mergeTree(rs[x], rs[y], add);
-    return x;
+    lmax[x] = max(lmax[x], lmax[y]);  // 更新 lmax[x]：取 lmax[x] 和 lmax[y] 中较大的值
+    rmax[x] = max(rmax[x], rmax[y]);  // 更新 rmax[x]：取 rmax[x] 和 rmax[y] 中较大的值
+    ls[x] = mergeTree(ls[x], ls[y], add);  // 把 mergeTree(ls[x], ls[y], add) 的结果赋给 ls[x]
+    rs[x] = mergeTree(rs[x], rs[y], add);  // 把 mergeTree(rs[x], rs[y], add) 的结果赋给 rs[x]
+    return x;  // 返回 x
 }</code></pre>
 <p>真正成对的两个点是在「第一次一侧为空」的那一层被统计到的，也就是它们的 01 串第一次分歧的那一层——正好是路径经过那一层重心边的位置。</p>
 <p><strong>边界与易错</strong>：</p>
@@ -161,10 +177,13 @@ val_x + val_y = dis1(x,y) + dep2(x) + dep2(y)
 <p>这道题边权非负，所以可以把 <code>val(x)</code> 看成「在 x 下面再挂一条长度 val 的叶子边」——配对值就是两片叶子在扩展树上的真距离，直径结论可以放心用。</p>
 <p><strong>状态与不变量</strong>：节点上有两套（左/右）× 四元组 <code>(端点1, 端点2, val1, val2)</code>：<code>lx/ly/lxv/lyv</code> 和 <code>rx/ry/rxv/ryv</code>。<code>getDist(x, y, xv, yv)</code> 是「在扩展树上量距离」：<code>x == y</code> 返回 0（单点直径），否则 <code>dist3(x,y) + xv + yv</code>。合并时把 4 个端点两两配成 6 组，取最大的一组存下来。</p>
 <p><strong>关键一步</strong>：只在「一边走左、另一边走右」时更新答案（同侧时对侧为空，没有意义），维护直径则两侧都要做：</p>
-<pre><code>if (ls[i] &gt; 0 &amp;&amp; rs[j] &gt; 0) ans = max(ans, bestCross(i, j, 0, 1) + add);
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；min / max 取较小 / 较大的值
+// 如果 ls[i] &gt; 0 &amp;&amp; rs[j] &gt; 0 成立，执行 ans = max(ans, bestCross(i, j, 0, 1) + add)
+if (ls[i] &gt; 0 &amp;&amp; rs[j] &gt; 0) ans = max(ans, bestCross(i, j, 0, 1) + add);
+// 如果 rs[i] &gt; 0 &amp;&amp; ls[j] &gt; 0 成立，执行 ans = max(ans, bestCross(i, j, 1, 0) + add)
 if (rs[i] &gt; 0 &amp;&amp; ls[j] &gt; 0) ans = max(ans, bestCross(i, j, 1, 0) + add);
 mergeInfo(i, j, 0);   // 左边：6 种组合里取最大的直径
-mergeInfo(i, j, 1);</code></pre>
+mergeInfo(i, j, 1);  // 调用 mergeInfo(i, j, 1)</code></pre>
 <p><code>bestCross</code> 取出两边的直径端点做 4 种配对；<code>mergeInfo</code> 里先比两边原来的直径，再比两两交叉的 4 种。</p>
 <p><strong>边界与易错</strong>：</p>
 <ol><li>边权 ≤ 1e12、n = 10⁵，距离能到 10¹⁷，全部 <code>long long</code>；<code>INF</code> 用 <code>1LL &lt;&lt; 60</code>。</li><li><code>getDist</code> 必须特判 <code>x == y</code>（单点直径是 0），否则会把「同一个点」当成有正距离的配对。</li><li>t3 的 LCA 用的是 186 那份 dfn 序 + ST 表：<code>rmq[dfn[u]][0]</code> 存的是<strong>父亲</strong>，区间掐掉左端点（<code>x++</code>）。这段抄错会整体偏一层。</li><li>三度化虚边权 0，<code>val</code> 里不能把虚边算进去。</li><li><code>add = -2·dep2(u)</code> 用的是 t2 上到根的距离，所以 t2 必须以 1 为根（<code>dfsTree2(1, 0, 0)</code>）。</li><li>边分树维护直径时，空的那一侧是 <code>(0, 0, 0, 0)</code>，<code>better</code> 里要跳过 <code>curx == 0 || cury == 0</code>。</li><li>递归深度 O(n)，满数据加 <code>-Wl,--stack,268435456</code>。</li><li>三度化后点数 ≤ 2n-1，<code>MAXM = MAXN &lt;&lt; 1</code>；<code>MAXT = MAXN * 20</code>（每题每层一个节点，约 n log n）。</li></ol>

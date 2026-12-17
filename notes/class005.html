@@ -54,7 +54,9 @@ Math.random() * v                -&gt; double，[0,v) 等概率小数
 (int)(Math.random() * v)         -&gt; int，0 1 2 … v-1，等概率
 (int)(Math.random() * v) + 1     -&gt; int，1 2 3 … v，等概率</code></pre>
 <p>写成 C++ 只换了随机源：</p>
-<pre><code>static int randInt(int n) { return n &lt;= 0 ? 0 : (int)(rng() % (unsigned long long)n); }
+<pre><code>// 【语法提示】long long 是 64 位整数（约 ±9×10^18），防溢出；a ? b : c：条件真取 b，假取 c；
+//   % 是取余；return 结束函数并返回结果
+static int randInt(int n) { return n &lt;= 0 ? 0 : (int)(rng() % (unsigned long long)n); }
 arr[i] = randInt(v) + 1;      // 等价于 (int)(Math.random() * v) + 1</code></pre>
 <p><strong>关键一步</strong>：区间换算只有一条链，四步都不能跳——<code>[0,1)</code> 乘 <code>v</code> 得 <code>[0,v)</code>，<code>(int)</code> 截断得 <code>0..v-1</code>，<code>+1</code> 得 <code>1..v</code>。C++ 只是把第一步整个换成 <code>randInt(v)</code>，后两步原样保留。</p>
 <p><strong>边界与易错</strong>：</p>
@@ -66,7 +68,9 @@ arr[i] = randInt(v) + 1;      // 等价于 (int)(Math.random() * v) + 1</code></
 <p><strong>关键观察</strong>：这两个函数在 Java 里是必需的，在 C++ 里一半是语法糖、一半是坑。</p>
 <p><strong><code>copyArray</code>（深拷贝）</strong>：Java 的 <code>int[] b = a</code> 只是多一个别名，排序会互相污染，所以必须逐元素复制。C++ 的 <code>vector&lt;int&gt; b = a</code> 本身就是深拷贝，但为了和原代码逐行对照、也为了以后换成链表/树时还能用同一套写法，仍然保留这个函数。</p>
 <p><strong><code>sameArray</code>（比对）</strong>：</p>
-<pre><code>if ((int)arr2.size() != n) return false;   // C++ 版补充：原 Java 没有这句
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   ++ 加 1，-- 减 1；return 结束函数并返回结果
+if ((int)arr2.size() != n) return false;   // C++ 版补充：原 Java 没有这句
 for (int i = 0; i &lt; n; i++) if (arr1[i] != arr2[i]) return false;</code></pre>
 <p><strong>关键一步</strong>：<code>sameArray</code> 把「先比长度」放在逐位比较之前——这一行是 C++ 版补的。原 Java 版只按 <code>arr1.length</code> 循环，<code>arr2</code> 更短时直接越界；长度不同的两个数组本来就该判不等，不需要走到下标比较。</p>
 <blockquote><p><strong>更正（原 Java 的越界隐患）</strong>：原版只按 <code>arr1.length</code> 循环，<code>arr2</code> 更短时直接数组越界。C++ 版先比长度，这是<strong>修正</strong>，不是改写语义。<code>tests.cpp</code> 里两个方向（长-短、短-长）都验过返回 <code>false</code>。</p></blockquote>

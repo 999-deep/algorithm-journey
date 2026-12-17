@@ -39,10 +39,13 @@ a{color:var(--acc)}
 <ul><li><code>networkDelayTime1</code>：现场建 <code>vector&lt;vector&lt;array&lt;int,2&gt;&gt;&gt;</code>，用 <code>priority_queue</code>，堆里存 <code>{点, 距离}</code>。<strong>同一个点会反复入堆</strong>，靠 <code>visited</code> 在第一次弹出时定终局。</li><li><code>networkDelayTime2</code>：链式前向星 + <strong>反向索引堆</strong>，堆里只存点编号。<code>where[v]</code> 三态——<code>-1</code> 从没进过堆、<code>-2</code> 已弹出（定局）、<code>&gt;= 0</code> 此刻在堆上的下标。<strong>堆里永远没有重复点</strong>。</li></ul>
 <p><strong>为什么反向索引堆只需要上浮</strong>：被更新的点一定是「在堆上且新距离更小」，值只会变小，所以 <code>heapInsert</code> 往上爬就够，不需要 <code>heapify</code> 下沉。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>static void addOrUpdateOrIgnore(int v, int w) {
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；++ 加 1，-- 减 1；min / max 取较小 / 较大的值
+static void addOrUpdateOrIgnore(int v, int w) {  // 定义函数 addOrUpdateOrIgnore
     if (where[v] == -1) {            // 新点，插入
+        // 计算右边表达式的结果，赋给 heap[heapSize]
         heap[heapSize] = v; where[v] = heapSize++; distance[v] = w; heapInsert(where[v]);
     } else if (where[v] &gt;= 0) {      // 在堆上，改小后上浮
+        // 更新 distance[v]：取 distance[v] 和 w); heapInsert(where[v] 中较小的值
         distance[v] = min(distance[v], w); heapInsert(where[v]);
     }                                 // where[v] == -2：已定局，忽略
 }</code></pre>
@@ -57,7 +60,9 @@ a{color:var(--acc)}
 <p><strong>关键观察</strong>：这就是上一节 <code>networkDelayTime2</code> 的静态数组版，一行算法没改，只把「一次调用」扩成「多组数据读到 EOF」。</p>
 <p><strong>为什么 <code>int</code> 够用</strong>：题面给的是 <code>0 ≤ Σw_i ≤ 10⁹</code>，任何一条最短路的长度都不超过全体边权和，所以不会越过 <code>INT_MAX = 2147483647</code>。换成只给 <code>w_i ≤ 10⁹</code> 的题（比如某些加强版），就得把 <code>distance</code> 换 <code>long long</code>。<strong>待核实：若题目数据更新后放宽了 Σw，本实现会溢出。</strong></p>
 <p><strong>关键一步</strong>：链式前向星三件套，<code>cnt</code> 从 1 起，<code>head</code> 的 0 是哨兵：</p>
-<pre><code>static void addEdge(int u, int v, int w) {
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；++ 加 1，-- 减 1
+static void addEdge(int u, int v, int w) {  // 定义函数 addEdge
+    // 计算右边表达式的结果，赋给 next[cnt]
     next[cnt] = head[u]; to[cnt] = v; weight[cnt] = w; head[u] = cnt++;
 }
 for (int ei = head[v]; ei &gt; 0; ei = next[ei]) { ... }</code></pre>
@@ -71,9 +76,10 @@ for (int ei = head[v]; ei &gt; 0; ei = next[ei]) { ... }</code></pre>
 <p><strong>关键观察</strong>：代价不是求和而是取 <code>max</code>，但 Dijkstra 依然成立。原因有两条：每条边权（高度差）非负；<code>max</code> 对「取更小」是单调的——把前缀代价换小，往后接任何边得到的 <code>max</code> 只会更小或不变。所以「弹出的第一个值就是最终值」这个论证一字不改。</p>
 <p><strong>转移</strong>：<code>nc = max(c, |heights[x][y] - heights[nx][ny]|)</code>，<code>nc &lt; distance[nx][ny]</code> 才更新入堆。</p>
 <p><strong>关键一步</strong>：起点 <code>distance[0][0] = 0</code>，其余 <code>INT_MAX</code>；弹出终点立刻返回：</p>
-<pre><code>if (visited[x][y]) continue;
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；return 结束函数并返回结果
+if (visited[x][y]) continue;  // 如果 visited[x][y] 成立，跳过本轮
 if (x == n - 1 &amp;&amp; y == m - 1) return c;   // 弹出即答案，不用等堆空
-visited[x][y] = true;</code></pre>
+visited[x][y] = true;  // 把 true 的结果赋给 visited[x][y]</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ul><li>1×1 网格不需要特判：弹出 <code>(0,0)</code> 时行列都是终点，直接返回 0（旧稿说「先判 1×1 返回 0」是记错了，当前代码里没有这个分支）。</li><li><code>distance</code> 初值必须是 <code>INT_MAX</code>，不能沿用加法型的 0——这题代价越小越好，0 是「白送」。</li><li>方向数组 <code>move[5] = {-1,0,1,0,-1}</code>，取 <code>(move[i], move[i+1])</code> 是一对；<code>i</code> 和 <code>i+1</code> 别写反。</li><li><code>visited</code> 在弹出时标记，入堆时只用 <code>nc &lt; distance</code> 去重，同一格可能入堆多次——无害。</li></ul>
 <p><strong>自测</strong>：样例 <code>[[1,2,2],[3,8,2],[5,3,5]]</code> 应输出 <code>2</code>；<code>1×1</code> 高度 5 应输出 <code>0</code>；<code>100×100</code> 全平应输出 <code>0</code>（三条本次都跑过，见文末）。样例那条能抓到「取了差值的和」或「没按 <code>max</code> 松弛」。</p>
@@ -96,11 +102,13 @@ heap.push({0, 0, grid[0][0]});</code></pre>
 <p><strong>关键观察</strong>：每步代价都是 1，本该是 BFS；但<strong>不能只用 <code>(x,y)</code> 标访问</strong>——拿着 1 把钥匙和拿着 3 把钥匙，同一格能走的路完全不同。所以状态是 <code>(x, y, 掩码)</code>，等于把图分成 <code>2^k</code> 层，层内走、捡钥匙时往上跳一层。</p>
 <p><strong>掩码怎么算</strong>：扫全图，遇到 <code>a..f</code> 就 <code>key |= 1 &lt;&lt; (c - 'a')</code>；题面保证钥匙恰好是字母表前 <code>k</code> 个，所以 <code>key</code> 就是全集，<code>ns == key</code> 即通关。</p>
 <p><strong>关键一步</strong>：两条门槛 + 一次合并：</p>
-<pre><code>if (grid[nx][ny] == '#') continue;
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；return 结束函数并返回结果
+if (grid[nx][ny] == '#') continue;  // 如果 grid[nx][ny] == '#' 成立，跳过本轮
 if (grid[nx][ny] &gt;= 'A' &amp;&amp; grid[nx][ny] &lt;= 'F' &amp;&amp;
     ((ns &amp; (1 &lt;&lt; (grid[nx][ny] - 'A'))) == 0)) continue;   // 锁没钥匙
+// 如果 grid[nx][ny] &gt;= 'a' &amp;&amp; grid[nx][ny] &lt;= 'f' 成立，执行 ns |= 1 &lt;&lt; (grid[nx][ny] - 'a')
 if (grid[nx][ny] &gt;= 'a' &amp;&amp; grid[nx][ny] &lt;= 'f') ns |= 1 &lt;&lt; (grid[nx][ny] - 'a');
-if (ns == key) return level;</code></pre>
+if (ns == key) return level;  // 如果 ns == key 成立，返回 level</code></pre>
 <p><code>level</code> 从 1 开始，每处理完一整层 <code>+1</code>；返回 <code>level</code> 时正好是「走到这个邻居的步数」。</p>
 <p><strong>边界与易错</strong>：</p>
 <ul><li>起点 <code>@</code> 入队时<strong>没有</strong>标 <code>visited</code>，所以它可能被邻居再引回来入队一次；不会死循环（第二次展开时邻居都已访问），这是原版行为，别当 bug「修」。</li><li>队列开 <code>MAXN*MAXM*(1&lt;&lt;MAXK) = 31*31*64 = 61504</code> 行；<code>30×30</code> 六把钥匙满状态是 <code>900×64 = 57600</code>，塞得下。再多一格就爆，改状态压缩前先算容量。</li><li><code>visited</code> 只清 <code>0..key</code> 层：掩码只可能是 <code>key</code> 的子集，更高的位永远不会出现。</li><li>成员名 <code>queue</code>、<code>build</code> 在类作用域内遮蔽 <code>std::queue</code>，<code>queue[r][0]</code> 指的是成员数组；<code>-Wall</code> 下无警告。</li></ul>
@@ -113,8 +121,9 @@ if (ns == key) return level;</code></pre>
 <p><strong>两类边</strong>：</p>
 <table><thead><tr><th>动作</th><th>状态转移</th><th>代价</th><th>存在条件</th></tr></thead><tbody><tr><td>充电</td><td><code>(u, p) → (u, p+1)</code></td><td><code>charge[u]</code></td><td><code>p &lt; cnt</code></td></tr><tr><td>行驶</td><td><code>(u, p) → (v, p−w)</code></td><td><code>w</code></td><td><code>p ≥ w</code></td></tr></tbody></table>
 <p><strong>关键一步</strong>：起点是 <code>(start, 0)</code>；弹出 <code>cur == end</code> 就返回，<strong>不管电量多少</strong>——答案只问时间，Dijkstra 保证第一次弹出 <code>end</code> 的代价最小：</p>
-<pre><code>if (visited[cur][power]) continue;
-if (cur == end) return cost;</code></pre>
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；return 结束函数并返回结果
+if (visited[cur][power]) continue;  // 如果 visited[cur][power] 成立，跳过本轮
+if (cur == end) return cost;  // 如果 cur == end 成立，返回 cost</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ul><li>电量维度是 <code>cnt + 1</code> 个值（0..cnt），开成 <code>cnt</code> 会漏掉满电状态。</li><li><code>paths</code> 是无向边，建图两个方向都要加。</li><li><code>start == end</code> 时弹出第一个状态就返回 0，不用特判。</li><li>充电和行驶都写了 <code>!visited[...]</code> 预判，只是省一次堆操作；真正的正确性靠 <code>distance</code> 比较。</li></ul>
 <p><strong>自测</strong>：<code>n=3, cnt=2, start=0, end=2</code>，<code>charge = 1 1 1</code>，两条路 <code>0-1(1)</code>、<code>1-2(1)</code>：应输出 <code>4</code>（在 0 号城充满 2 格电花 2 时间，再走两段花 2）——本次已运行；<code>start == end</code> 输出 <code>0</code>。第一条能抓到「充电边写成 <code>power+1 ≤ cnt</code> 但代价用了 <code>charge[next]</code>」。</p>
@@ -124,13 +133,14 @@ if (cur == end) return cost;</code></pre>
 <p><strong>题目</strong>：<code>n</code> 个城市 0..n-1，<code>m</code> 条<strong>双向</strong>航线带价格，最多免费坐 <code>k</code> 条，求 <code>s → t</code> 最小花费。<code>n ≤ 10⁴</code>，<code>m ≤ 5×10⁴</code>，<code>0 ≤ k ≤ 10</code>，<code>0 ≤ c ≤ 10³</code>（价格可以为 0）。</p>
 <p><strong>关键观察</strong>：和上一题同构，状态换成 <code>(城市, 已用免费次数)</code>，<code>use ∈ [0,k]</code>，共 <code>k+1</code> 层。两条转移：</p>
 <p><strong>关键一步</strong>：免费的那次跨层、代价 <code>+0</code>；照付的那次留在本层、代价 <code>+w</code>，其余交给堆里的 Dijkstra：</p>
-<pre><code>if (use &lt; k &amp;&amp; distance[v][use + 1] &gt; distance[u][use]) {   // 这条免费：跨层，代价 +0
+<pre><code>// 【语法提示】if / else 根据条件走不同分支
+if (use &lt; k &amp;&amp; distance[v][use + 1] &gt; distance[u][use]) {   // 这条免费：跨层，代价 +0
     distance[v][use + 1] = distance[u][use];
-    push(v, use + 1, distance[v][use + 1]);
+    push(v, use + 1, distance[v][use + 1]);  // 调用 push(v, use + 1, distance[v][use + 1])
 }
 if (distance[v][use] &gt; distance[u][use] + w) {              // 这条照付：层内，代价 +w
-    distance[v][use] = distance[u][use] + w;
-    push(v, use, distance[v][use]);
+    distance[v][use] = distance[u][use] + w;  // 把 distance[u][use] + w 的结果赋给 distance[v][use]
+    push(v, use, distance[v][use]);  // 调用 push(v, use, distance[v][use])
 }</code></pre>
 <p><strong>为什么这题用手写普通堆而不是反向索引堆</strong>：原作者的注释说得直白——<code>(点编号, 免费次数)</code> 这个组合才是图上的点，用索引堆得先把二维压成一维下标，代码里到处是「这是第几个点」的换算，容易写错；普通堆靠 <code>visited[u][use]</code> 挡重复，代价只是堆里记录多一点。两版 <code>FlightPath1</code>（<code>priority_queue&lt;array&lt;int,3&gt;&gt;</code>）和 <code>FlightPath2</code>（静态 <code>heap[MAXM*MAXK][3]</code>）算法完全一致，只有堆不同。</p>
 <p><strong>边界与易错</strong>：</p>

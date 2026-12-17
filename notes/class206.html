@@ -42,14 +42,18 @@ a{color:var(--acc)}
 <p><strong>状态与不变量</strong>：</p>
 <ul><li><code>alive[i]</code> 标记子弹是否还在；<code>aliveSiz[i]</code> 是子树里活子弹个数（<strong>不是</strong>总结点数）。</li><li><code>idmin[i]</code> 是子树里活子弹的最小编号，空树为 <code>INF</code>。</li><li>删除只在叶子路径上把 <code>alive</code> 置 false，再 <code>maintain</code> 上去；不真正摘除节点。</li><li>平衡判据用 <code>aliveSiz</code>：<code>ALPHA * aliveSiz[i] &gt;= max(aliveSiz[ls], aliveSiz[rs])</code>，<code>ALPHA = 0.7</code>。失衡时从 <code>top</code> 子树收集<strong>活节点</strong>重建，死节点直接丢弃。</li></ul>
 <p><strong>关键一步</strong>：查询时先看聚合值再决定走不走：</p>
-<pre><code>if (i == 0 || aliveSiz[i] == 0 || idmin[i] &gt;= bullet) return;   // 已有更小答案，整棵剪掉
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；return 结束函数并返回结果；
+//   min / max 取较小 / 较大的值
+if (i == 0 || aliveSiz[i] == 0 || idmin[i] &gt;= bullet) return;   // 已有更小答案，整棵剪掉
+// 如果 xmax[i] &lt; ql || qr &lt; xmin[i] || ymax[i] &lt; qd || qu &lt; ymin[i] 成立，执行 return
 if (xmax[i] &lt; ql || qr &lt; xmin[i] || ymax[i] &lt; qd || qu &lt; ymin[i]) return;
+// 如果 ql &lt;= xmin[i] &amp;&amp; xmax[i] &lt;= qr &amp;&amp; qd &lt;= ymin[i] &amp;&amp; ymax[i] &lt;= qu 成立，进入这个分支
 if (ql &lt;= xmin[i] &amp;&amp; xmax[i] &lt;= qr &amp;&amp; qd &lt;= ymin[i] &amp;&amp; ymax[i] &lt;= qu) {
     bullet = min(bullet, idmin[i]);   // 整块被包含，一次拿完
-    return;
+    return;  // 结束函数，直接返回
 }
 if (alive[i] &amp;&amp; ql &lt;= x[i] &amp;&amp; x[i] &lt;= qr &amp;&amp; qd &lt;= y[i] &amp;&amp; y[i] &lt;= qu)
-    bullet = min(bullet, i);</code></pre>
+    bullet = min(bullet, i);  // 更新 bullet：取 bullet 和 i 中较小的值</code></pre>
 <p><strong>为什么按这几版演进</strong>：</p>
 <ul><li><code>Code01_ShootingGallery1</code>：手写 <code>partition + randSelect</code> 选中间点建树，靶子用 <code>qsort</code> 按 <code>(z, 编号)</code> 排，等价于 Java 的「按 z 稳定排序」。</li><li><code>Code01_ShootingGallery2</code>：建树换成 <code>std::nth_element</code>，代码短一截，平均复杂度同样是线性选择；但 <code>std::sort</code> 的比较器 <code>ZCmp</code> <strong>只比 z</strong>，<code>z</code> 相同的靶子先后顺序不再有保证，见下面的待核实。</li></ul>
 <p><strong>边界与易错</strong>：</p>
@@ -67,13 +71,18 @@ if (alive[i] &amp;&amp; ql &lt;= x[i] &amp;&amp; x[i] &lt;= qr &amp;&amp; qd &lt
 <p><strong>题目</strong>：三维空间里有 <code>n</code> 个摄像头，<code>m</code> 次操作：<code>0 id x y z</code> 把 <code>id</code> 号摄像头挪到 <code>(x,y,z)</code>；<code>1 x y z r</code> 查询<strong>到 <code>(x,y,z)</code> 距离恰为 <code>r</code> 的球面</strong>上的那个摄像头，输出编号。所有参数都按上一问答案 <code>lastAns</code> 加密，<code>lastAns</code> 初值 <code>0.1</code>，加密函数 <code>f(x)=a*x-b*sin(x)</code>。</p>
 <p><strong>关键观察</strong>：球面查询不是「半径 r 的球内」，而是<strong>距离落在 <code>[r-ε, r+ε]</code> 的一层壳</strong>。K-D 树剪枝要同时用两个量：球心到包围盒的<strong>最近距离</strong>和<strong>最远距离</strong>，<code>mindist &gt; high</code> 或 <code>maxdist &lt; low</code> 才整棵剪掉。因为题目保证答案唯一，找到一个就可以一路返回，不用把整棵树搜完。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>double low = max(0.0, qr - EPS); low = low * low;
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；a ? b : c：条件真取 b，假取 c；
+//   return 结束函数并返回结果；min / max 取较小 / 较大的值
+// 定义 low，初值 = max(0.0, qr - EPS); low = low * low
+double low = max(0.0, qr - EPS); low = low * low;
+// 定义 high，初值 = qr + EPS;          high = high * high
 double high = qr + EPS;          high = high * high;
 // 剪枝：整个包围盒都在壳外
+// 如果 mindist(qx,qy,qz,i 成立，执行 &gt; high || maxdist(qx,qy,qz,i) &lt; low) return 0
 if (mindist(qx,qy,qz,i) &gt; high || maxdist(qx,qy,qz,i) &lt; low) return 0;
 // 命中就返回，不再看另一侧
-int ans = query(..., ls[i]);
-return ans != 0 ? ans : query(..., rs[i]);</code></pre>
+int ans = query(..., ls[i]);  // 定义 ans，初值 = query(..., ls[i])
+return ans != 0 ? ans : query(..., rs[i]);  // 返回 ans != 0 ? ans : query(..., rs[i])</code></pre>
 <p>解密也不能省：<code>decode</code> 在 <code>[lastAns*l+1, lastAns*r+1]</code> 上二分 60 次，<code>f(mid) &lt;= encrypt</code> 就往右收；坐标范围 <code>[-100,100]</code>、编号 <code>[1,n]</code>、半径 <code>[0,400]</code>（三维每维差最多 200，欧氏距离 < 347）。</p>
 <p><strong>为什么按这几版演进</strong>：<code>_1</code> 用随机选择第 k 小建树；<code>_2</code> 换 <code>nth_element</code>，其余一字不差。改动只影响建树，不影响查询。</p>
 <p><strong>边界与易错</strong>：</p>
@@ -90,11 +99,15 @@ return ans != 0 ? ans : query(..., rs[i]);</code></pre>
 <p><strong>题目</strong>：给 <code>n</code> 个四元组 <code>(a,b,c,d)</code>，求最长的链，链上相邻两个满足四个维度都<strong>不超过</strong>（<code>&lt;=</code>，允许相等）。<code>n ≤ 5×10⁴</code>。</p>
 <p><strong>关键观察</strong>：四维没法直接上 K-D 树，先把第一维「拍平」：按 <code>(a,b,c,d)</code> 字典序排序，则 <code>a</code> 天然有序，且 <code>a</code> 相同的点里 <code>b</code> 也非降。剩下的三维里，<code>b</code> 用<strong>树状数组</strong>做前缀，<code>(c,d)</code> 两维交给<strong>每个树状数组节点挂一棵 K-D 树</strong>。查询「<code>b</code> 排名 ≤ rank、<code>c ≤ qc、d ≤ qd 的最大 dp」，就是树状数组的 </code>i -= lowbit` 链上每棵 K-D 树各查一次，取 max。</p>
 <p><strong>关键一步</strong>：<code>(c,d)</code> 的二维前缀最大值，靠 <code>maxdp</code> 剪枝 + 整块取用：</p>
-<pre><code>if (cmin[i] &gt; qc || dmin[i] &gt; qd) return;          // 整块在查询区域外
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；return 结束函数并返回结果；
+//   min / max 取较小 / 较大的值
+if (cmin[i] &gt; qc || dmin[i] &gt; qd) return;          // 整块在查询区域外
 if (maxdp[i] &lt;= queryAns) return;                  // 不可能更优
 if (cmax[i] &lt;= qc &amp;&amp; dmax[i] &lt;= qd) {              // 整块被包含
+    // 把 max(queryAns, maxdp[i]); return 的结果赋给 queryAns
     queryAns = max(queryAns, maxdp[i]); return;
 }
+// 如果 c[i] &lt;= qc &amp;&amp; d[i] &lt;= qd 成立，执行 queryAns = max(queryAns, dp[i])
 if (c[i] &lt;= qc &amp;&amp; d[i] &lt;= qd) queryAns = max(queryAns, dp[i]);</code></pre>
 <p>主循环是 <code>cur = query(ranking[i], c, d) + 1; add(ranking[i], c, d, cur);</code>——<strong>先查后插</strong>，保证不会用自己更新自己。</p>
 <p><strong>为什么按这几版演进</strong>：<code>_1</code> 手写随机选择建树；<code>_2</code> 用 <code>nth_element</code>。两版的 <code>prepare()</code> 完全一样：<code>qsort</code> 四维字典序 → 取 <code>b</code> 做离散化排名，<code>b</code> 相同则按排序后的下标给不同排名（因为允许 <code>&lt;=</code>，相同 <code>b</code> 要能互相接）。</p>
@@ -111,9 +124,12 @@ if (c[i] &lt;= qc &amp;&amp; d[i] &lt;= qd) queryAns = max(queryAns, dp[i]);</co
 <p><strong>题目</strong>：<code>n×n</code> 网格，<code>q</code> 次操作：<code>1 a b v</code> 在 <code>(a,b)</code> 加一个权值 <code>v</code> 的点；<code>2 a b c d k</code> 问左下 <code>(a,b)</code>、右上 <code>(c,d)</code> 矩形内第 <code>k</code> 大的权值。点数不足 <code>k</code> 输出 <code>NAIVE!ORZzyz.</code>。<strong>强制在线</strong>：所有参数（包括 <code>k</code>）先和 <code>lastAns</code> 异或；输出 NAIVE 时 <code>lastAns = 0</code>，否则 <code>lastAns</code> 是答案。</p>
 <p><strong>关键观察</strong>：第 k 大可以二分权值，但那样每次查询多一个 log 且要可持久化；正解是<strong>值域线段树套 K-D 树</strong>：外层线段树按权值 <code>[1,10⁹]</code> 动态开点，每个节点挂一棵 K-D 树，存「权值落在这一段里的所有点」的坐标。查询第 k 大时从根往下走：先数右半边（大权值）矩形里的点数 <code>cnt</code>，<code>cnt &gt;= k</code> 就往右，否则 <code>k -= cnt</code> 往左。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>int cnt = queryCount(a, b, c, d, rootkdt[rseg[i]]);
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；return 结束函数并返回结果
+// 定义 cnt，初值 = queryCount(a, b, c, d, rootkdt[rseg[i]])
+int cnt = queryCount(a, b, c, d, rootkdt[rseg[i]]);
+// 如果 cnt &gt;= k 成立，返回 query(a, b, c, d, k, mid + 1, r, rseg[i])
 if (cnt &gt;= k) return query(a, b, c, d, k, mid + 1, r, rseg[i]);
-else          return query(a, b, c, d, k - cnt, l, mid, lseg[i]);</code></pre>
+else          return query(a, b, c, d, k - cnt, l, mid, lseg[i]);  // 否则走这个分支</code></pre>
 <p>插入时沿值域边走边 <code>addKdt</code>，每个外层节点里的 K-D 树都要插这个点；<code>queryCount</code> 用包围盒：完全在外返回 0、完全在内返回 <code>siz[i]</code>、否则看自己再递归两侧。</p>
 <p><strong>为什么按这几版演进</strong>：<code>_1</code> 手写随机选择建树；<code>_2</code> 用 <code>nth_element</code>（并通过 <code>Cmp</code> 比较 <code>(x,y)</code>），两版查询/插入逻辑完全一样。</p>
 <p><strong>边界与易错</strong>：</p>
@@ -136,11 +152,13 @@ NAIVE!ORZzyz.</code></pre>
 <p><strong>题目</strong>：<code>n</code> 个点（坐标 <code>(x,y)</code>）、<code>m</code> 个弹跳装置，装置 <code>j</code> 在 <code>p</code> 号点，花 <code>t</code> 时间能跳到矩形 <code>[l,r]×[d,u]</code> 内任意点。从 1 号点出发，装置可重复用、起点可重复当落点，保证能到所有点，求到 2..n 的最短时间。</p>
 <p><strong>关键观察</strong>：直接建图是「每个装置向矩形内所有点连边」，边数 O(nm)。利用<strong>静态 K-D 树的子树就是若干个矩形块</strong>这一性质做优化建图：为每个 K-D 树节点 <code>i</code> 建一个虚点 <code>n+i</code>，虚点向「自己这个真实点」和「左右儿子虚点」连 0 权边。于是「跳到矩形内所有点」只需向 O(√n) 个<strong>被矩形完整包含的子树虚点</strong>连 <code>t</code> 权边，再在这 2n 个点上跑 Dijkstra。真实点没有出边（只有挂着的装置），虚点没有装置（只有树边），天然分层。</p>
 <p><strong>关键一步</strong>：边递归边收紧 <code>dist</code>，三个剪枝缺一不可：</p>
-<pre><code>if (dist[n + i] &lt;= jdist) return;                       // 这个整块已经有更优到达方式
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；return 结束函数并返回结果
+if (dist[n + i] &lt;= jdist) return;                       // 这个整块已经有更优到达方式
 if (xmax[i] &lt; jl || jr &lt; xmin[i] || ymax[i] &lt; jd || ju &lt; ymin[i]) return;  // 整块在矩形外
+// 如果 jl &lt;= xmin[i] &amp;&amp; xmax[i] &lt;= jr &amp;&amp; jd &lt;= ymin[i] &amp;&amp; ymax[i] &lt;= ju 成立，进入这个分支
 if (jl &lt;= xmin[i] &amp;&amp; xmax[i] &lt;= jr &amp;&amp; jd &lt;= ymin[i] &amp;&amp; ymax[i] &lt;= ju) {
     heapAdd(jdist, n + i);                              // 整块被包含，连虚点
-    return;
+    return;  // 结束函数，直接返回
 }
 if (jl &lt;= x[i] &amp;&amp; x[i] &lt;= jr &amp;&amp; jd &lt;= y[i] &amp;&amp; y[i] &lt;= ju) heapAdd(jdist, i);  // 单点命中</code></pre>
 <p><code>heapAdd</code> 里 <code>!vis[i] &amp;&amp; dist[i] &gt; d</code> 才入堆；Dijkstra 弹出真实点时枚举它的装置、弹出虚点时沿建好的树边松弛。</p>

@@ -42,7 +42,8 @@ a{color:var(--acc)}
 <p><strong>状态与不变量</strong>：<code>cnt[i]</code>（加工前）表示「航班 <code>i</code> 的座位数 − 航班 <code>i-1</code> 的座位数」，航班编号 1-based。</p>
 <p>不变量：所有端点修改做完后，<code>cnt[1..i]</code> 的前缀和恰好等于航班 <code>i</code> 的座位数。区间内部的修改互不影响，因为它们成对出现、在差分层面互相抵消。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>cnt[book[0]] += book[2];          // 从 first 开始，多出 seats
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；++ 加 1，-- 减 1
+cnt[book[0]] += book[2];          // 从 first 开始，多出 seats
 cnt[book[1] + 1] -= book[2];      // 到 last 之后，还回去
 for (int i = 1; i &lt; (int)cnt.size(); i++) cnt[i] += cnt[i - 1];   // 还原
 ans[i] = cnt[i + 1];              // 航班 1-based → 答案 0-based</code></pre>
@@ -61,13 +62,14 @@ ans[i] = cnt[i + 1];              // 航班 1-based → 答案 0-based</code></p
 <p>推导四行（务必自己推一遍，别背）：</p>
 <table><thead><tr><th>位置</th><th><code>Δ</code>（一阶）</th><th><code>ΔΔ = Δ_i − Δ_{i−1}</code></th><th>写进 <code>arr</code></th></tr></thead><tbody><tr><td><code>l</code></td><td><code>s</code></td><td><code>s − 0 = s</code></td><td><code>arr[l] += s</code></td></tr><tr><td><code>l+1</code></td><td><code>d</code></td><td><code>d − s</code></td><td><code>arr[l+1] += d − s</code></td></tr><tr><td><code>r+1</code></td><td><code>−e</code></td><td><code>−e − d</code></td><td><code>arr[r+1] -= d + e</code></td></tr><tr><td><code>r+2</code></td><td><code>0</code></td><td><code>0 − (−e) = e</code></td><td><code>arr[r+2] += e</code></td></tr></tbody></table>
 <p><strong>关键一步</strong>：</p>
-<pre><code>static void set(int l, int r, int s, int e, int d) {
-    arr[l] += s;
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；++ 加 1，-- 减 1
+static void set(int l, int r, int s, int e, int d) {  // 定义函数 set
+    arr[l] += s;  // arr[l] 加上 s
     arr[l + 1] += d - s;
     arr[r + 1] -= d + e;
     arr[r + 2] += e;
 }
-static void build() {
+static void build() {  // 定义函数 build
     for (int i = 1; i &lt;= n; i++) arr[i] += arr[i - 1];   // 二阶 → 一阶
     for (int i = 1; i &lt;= n; i++) arr[i] += arr[i - 1];   // 一阶 → 值
 }</code></pre>
@@ -89,10 +91,15 @@ static void build() {
 <p>四段（以落点 <code>x</code> 为中心，全部是「首项 <code>s</code>、末项 <code>e</code>、公差 <code>d</code>」）：</p>
 <table><thead><tr><th>段</th><th>区间</th><th><code>s</code></th><th><code>e</code></th><th><code>d</code></th></tr></thead><tbody><tr><td>左上升</td><td><code>[x−3v+1, x−2v]</code></td><td><code>1</code></td><td><code>v</code></td><td><code>1</code></td></tr><tr><td>左下降</td><td><code>[x−2v+1, x]</code></td><td><code>v−1</code></td><td><code>−v</code></td><td><code>−1</code></td></tr><tr><td>右上升</td><td><code>[x+1, x+2v]</code></td><td><code>−v+1</code></td><td><code>v</code></td><td><code>1</code></td></tr><tr><td>右下降</td><td><code>[x+2v+1, x+3v−1]</code></td><td><code>v−1</code></td><td><code>1</code></td><td><code>−1</code></td></tr></tbody></table>
 <p><strong>关键一步</strong>：</p>
-<pre><code>static void fall(int v, int x) {
+<pre><code>// 【语法提示】按右侧注释逐行读，先弄清变量含义再看流程
+static void fall(int v, int x) {  // 定义函数 fall
+    // 调用 set(x - 3 * v + 1, x - 2 * v,   1,    v,  1)
     set(x - 3 * v + 1, x - 2 * v,   1,    v,  1);
+    // 调用 set(x - 2 * v + 1, x,          v - 1, -v, -1)
     set(x - 2 * v + 1, x,          v - 1, -v, -1);
+    // 调用 set(x + 1,         x + 2 * v,  -v+1,  v,  1)
     set(x + 1,         x + 2 * v,  -v+1,  v,  1);
+    // 调用 set(x + 2 * v + 1, x + 3 * v - 1, v-1, 1, -1)
     set(x + 2 * v + 1, x + 3 * v - 1, v-1, 1, -1);
 }
 // set 里每个下标都 + OFFSET，其余与 Code02 一字不差</code></pre>

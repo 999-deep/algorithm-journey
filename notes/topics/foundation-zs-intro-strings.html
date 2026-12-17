@@ -14,36 +14,44 @@
 <nav class="toc"><b>本篇目录</b><ol><li><a href="#s1">一、先决定怎么读</a></li><li><a href="#s2">二、下标、长度与字符本质</a></li><li><a href="#s3">三、逐字符扫描的万能骨架</a></li><li><a href="#s4">四、手推一个统计样例</a></li><li><a href="#s5">五、数字字符串与整数的互相转换</a></li><li><a href="#s6">六、回文、比较与排序</a></li></ol></nav>
 <section id="s1"><h2>一、先决定怎么读</h2>
 <p>C++ 的 std::string 可以理解成“字符数组 + 自动扩容 + 一堆现成函数”。但第一步不是函数，是确认题目输入长什么样：</p><p>没有空格的一个词（如 hello、2023-10-01）用 cin &gt;&gt; s；带空格的一整行（如 Hello World）必须 getline(cin, s)。如果先读了整数再用 getline，中间要 ignore 掉换行。</p>
-<pre><code>int n;
-cin &gt;&gt; n;
-cin.ignore(numeric_limits&lt;streamsize&gt;::max(), &#x27;\n&#x27;);
-string s;
-getline(cin, s);
-cout &lt;&lt; &quot;n=&quot; &lt;&lt; n &lt;&lt; &quot; len=&quot; &lt;&lt; s.size() &lt;&lt; &#x27;\n&#x27;;</code></pre></section>
+<pre><code>// 【语法提示】string 是字符串类型；cin 读入，cout 输出；min / max 取较小 / 较大的值
+int n;  // 定义变量 n
+cin &gt;&gt; n;  // 读入 n
+// 调用 cin.ignore(numeric_limits&lt;streamsize&gt;::max(), '\n')
+cin.ignore(numeric_limits&lt;streamsize&gt;::max(), '\n');
+string s;  // 定义变量 s
+getline(cin, s);  // 调用 getline(cin, s)
+cout &lt;&lt; "n=" &lt;&lt; n &lt;&lt; " len=" &lt;&lt; s.size() &lt;&lt; '\n';  // 输出 "n=" &lt;&lt; n &lt;&lt; " len=" &lt;&lt; s.size() &lt;&lt; '\n'</code></pre></section>
 <section id="s2"><h2>二、下标、长度与字符本质</h2>
 <p>s.size() 返回的长度是 size_t（无符号整数），从前往后下标是 0 到 s.size()-1。倒着遍历时如果写 `for (int i = s.size()-1; i &gt;= 0; i--)`，s.size() 为 0 时会发生下溢，最好先把长度存成 int n = s.size()。</p><p>字符 char 在底层存的是 ASCII 码。&#x27;0&#x27; 的码是 48，&#x27;a&#x27; 是 97，&#x27;A&#x27; 是 65。所以 `s[i] - &#x27;0&#x27;` 把数字字符转成真正的整数；`s[i] - &#x27;a&#x27;` 把字母映射到 0..25。直接 `(int)s[i]` 得到的是 ASCII 码，不是数字。</p>
 <div class="tbl"><table><thead><tr><th>写法</th><th>作用</th><th>例子</th></tr></thead><tbody><tr><td>sh - &#x27;0&#x27;</td><td>数字字符转整数</td><td>&#x27;7&#x27; - &#x27;0&#x27; = 7</td></tr><tr><td>s[i] - &#x27;a&#x27;</td><td>小写字母转 0..25</td><td>&#x27;c&#x27; - &#x27;a&#x27; = 2</td></tr><tr><td>toupper(c)</td><td>转大写</td><td>放在 &lt;cctype&gt;，传 unsigned char</td></tr><tr><td>reverse(s.begin(), s.end())</td><td>原地反转</td><td>判断回文常用</td></tr><tr><td>s.substr(l, len)</td><td>截取子串</td><td>从 l 开始取 len 个字符</td></tr><tr><td>s.find(t)</td><td>查找子串</td><td>找不到返回 string::npos</td></tr></tbody></table></div></section>
 <section id="s3"><h2>三、逐字符扫描的万能骨架</h2>
 <p>绝大多数入门字符串题，都是从头到尾看每个字符，根据它是不是字母、数字、元音、空格来累加或改写。写出骨架后，根据题意改 if 条件就行。</p>
-<pre><code>int letters = 0, digits = 0, spaces = 0;
-for (char c : s) {
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   ++ 加 1，-- 减 1；cin 读入，cout 输出
+int letters = 0, digits = 0, spaces = 0;  // 定义 letters，初值 = 0, digits = 0, spaces = 0
+for (char c : s) {  // for 循环：按括号里的规则重复执行
+    // 如果 isalpha((unsigned char 成立，把 c)) letters 加 1
     if (isalpha((unsigned char)c)) letters++;
+    // 否则如果 isdigit((unsigned char 成立，执行 c)) digits++
     else if (isdigit((unsigned char)c)) digits++;
-    else if (c == &#x27; &#x27;) spaces++;
+    else if (c == ' ') spaces++;  // 否则如果 c == ' ' 成立，执行 spaces++
 }
-cout &lt;&lt; letters &lt;&lt; &#x27; &#x27; &lt;&lt; digits &lt;&lt; &#x27; &#x27; &lt;&lt; spaces &lt;&lt; &#x27;\n&#x27;;</code></pre>
+// 输出 letters &lt;&lt; ' ' &lt;&lt; digits &lt;&lt; ' ' &lt;&lt; spaces &lt;&lt; '\n'
+cout &lt;&lt; letters &lt;&lt; ' ' &lt;&lt; digits &lt;&lt; ' ' &lt;&lt; spaces &lt;&lt; '\n';</code></pre>
 <div class="note">isalpha/isdigit 接收 int，char 在有符号平台上可能是负数，先强转 unsigned char 更安全。</div></section>
 <section id="s4"><h2>四、手推一个统计样例</h2>
 <p>输入 `Hello 2024!`。逐字符扫描：H/e/l/l/o 是字母共 5 个；空格 1 个；2/0/2/4 是数字共 4 个；! 既非字母也非数字，跳过。结果 letters=5, digits=4, spaces=1。</p><p>如果题目问“最长单词”或“每个单词长度”，就在空格处分隔，维护当前长度 cur 和答案 mx；注意最后一个单词后面没有空格，循环结束后还要再更新一次 mx。</p></section>
 <section id="s5"><h2>五、数字字符串与整数的互相转换</h2>
 <p>大整数（超过 18 位）不能读进 long long，这时就直接当字符串处理，逐位模拟加减乘。普通范围内可以用 stoi(s) / stoll(s) 转整数，to_string(x) 把整数转字符串。但蓝桥题里更常见的是自己拆位，因为还要统计数字出现次数或处理前导零。</p>
-<pre><code>// 把数字字符串逐位加起来
-int digitSum = 0;
-for (char c : s) digitSum += c - &#x27;0&#x27;;
+<pre><code>// 【语法提示】string 是字符串类型；for 按「初值；条件；更新」重复执行；cin 读入，cout 输出
+// 把数字字符串逐位加起来
+int digitSum = 0;  // 定义 digitSum，初值 = 0
+for (char c : s) digitSum += c - '0';
 
 // 整数转字符串再逐位处理
-string t = to_string(12345);
-for (char c : t) cout &lt;&lt; c &lt;&lt; &#x27; &#x27;;</code></pre></section>
+string t = to_string(12345);  // 定义 t，初值 = to_string(12345)
+for (char c : t) cout &lt;&lt; c &lt;&lt; ' ';</code></pre></section>
 <section id="s6"><h2>六、回文、比较与排序</h2>
 <ul><li>判断回文：双指针 i=0, j=len-1，向中间靠拢，只要有 s[i]!=s[j] 就不是回文。</li><li>字符串比较：直接 `a &lt; b` 是按字典序，逐字符比 ASCII，短前缀更小（abc &lt; abcd）。</li><li>按长度/字典序排序：`sort(v.begin(), v.end(), [](const string&amp; a, const string&amp; b){ if (a.size()!=b.size()) return a.size()&lt;b.size(); return a&lt;b; });`</li><li>读入含逗号、冒号分隔的字段时，不要硬 getline 整行，可以用 stringstream 或逐个字符扫描。</li></ul></section>
 <h2 class="big">典型题拆解</h2><div class="problems">

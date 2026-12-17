@@ -46,33 +46,39 @@ a{color:var(--acc)}
 <ul><li><code>s[l] == s[r]</code>：它们自己就能凑成最外层的一对回文，<strong>不用为它们插入任何字符</strong>，问题直接缩成 <code>[l+1, r-1]</code>；</li><li><code>s[l] != s[r]</code>：至少有一端要配一个「外来字符」才能对称。这额外的一个字符，会让问题变成 <code>[l, r-1]</code> 或 <code>[l+1, r]</code> 中的一个，取较小的那个。</li></ul>
 <p>所以 <code>f(l, r)</code> 只依赖三个更短的区间，是标准的区间 dp。手推 <code>abca</code>：<code>s[0] == s[3]</code>，看 <code>bc</code>，两字符不等，答案是 1（插成 <code>acbca</code>）。<code>abcd</code> 四个全不同，<code>f(0,3) = min(f(0,2), f(1,3)) + 1 = 2 + 1 = 3</code>。</p>
 <p><strong>关键一步</strong>：四版代码，递推式一模一样，只是「谁来负责记住」不同。</p>
-<pre><code>// ① 暴力递归：f1(s, 0, n-1)
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；a ? b : c：条件真取 b，假取 c；
+//   return 结束函数并返回结果；min / max 取较小 / 较大的值
+// ① 暴力递归：f1(s, 0, n-1)
 if (l == r) return 0;                        // 单字符已是回文
 if (l + 1 == r) return s[l] == s[r] ? 0 : 1; // 两字符
-if (s[l] == s[r]) return f1(s, l + 1, r - 1);
-return min(f1(s, l, r - 1), f1(s, l + 1, r)) + 1;</code></pre>
-<pre><code>// ② 记忆化：先查 dp[l][r] != -1，再按 ① 的分支算，最后写回
+if (s[l] == s[r]) return f1(s, l + 1, r - 1);  // 如果 s[l] == s[r] 成立，返回 f1(s, l + 1, r - 1)
+return min(f1(s, l, r - 1), f1(s, l + 1, r)) + 1;  // 返回 min(f1(s, l, r - 1), f1(s, l + 1, r)) + 1</code></pre>
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；a ? b : c：条件真取 b，假取 c；
+//   ++ 加 1，-- 减 1；min / max 取较小 / 较大的值
+// ② 记忆化：先查 dp[l][r] != -1，再按 ① 的分支算，最后写回
 // ③ 严格位置依赖：先把长度 1、2 的格子铺好
 for (int l = 0; l &lt; n - 1; l++) dp[l][l + 1] = s[l] == s[l + 1] ? 0 : 1;
-for (int l = n - 3; l &gt;= 0; l--)
-    for (int r = l + 2; r &lt; n; r++)
+for (int l = n - 3; l &gt;= 0; l--)  // for 循环：l &gt;= 0 时执行，每轮 l--
+    for (int r = l + 2; r &lt; n; r++)  // for 循环：r &lt; n 时执行，每轮 r++
         dp[l][r] = (s[l] == s[r]) ? dp[l + 1][r - 1]
                                   : min(dp[l][r - 1], dp[l + 1][r]) + 1;</code></pre>
-<pre><code>// ④ 空间压缩：二维表压成一维，dp[j] 表示「当前行」的 dp[l][j]
-if (n &lt; 2) return 0;
-vector&lt;int&gt; dp(n, 0);
+<pre><code>// 【语法提示】vector 是可变长数组；for 按「初值；条件；更新」重复执行；
+//   if / else 根据条件走不同分支；a ? b : c：条件真取 b，假取 c
+// ④ 空间压缩：二维表压成一维，dp[j] 表示「当前行」的 dp[l][j]
+if (n &lt; 2) return 0;  // 如果 n &lt; 2 成立，返回 0
+vector&lt;int&gt; dp(n, 0);  // 定义 vector 变量 dp
 dp[n - 1] = s[n - 2] == s[n - 1] ? 0 : 1;
-for (int l = n - 3; l &gt;= 0; l--) {
+for (int l = n - 3; l &gt;= 0; l--) {  // for 循环：l &gt;= 0 时执行，每轮 l--
     int leftDown = dp[l + 1];                    // 旧值 = f(l+1, l+1)
     dp[l + 1] = s[l] == s[l + 1] ? 0 : 1;        // f(l, l+1)
-    for (int r = l + 2; r &lt; n; r++) {
+    for (int r = l + 2; r &lt; n; r++) {  // for 循环：r &lt; n 时执行，每轮 r++
         int backUp = dp[r];                      // 存下 f(l+1, r) 再被覆盖
         dp[r] = (s[l] == s[r]) ? leftDown        // leftDown = f(l+1, r-1)
                                : min(dp[r - 1], dp[r]) + 1;
         leftDown = backUp;                       // 给下一轮 r+1 用
     }
 }
-return dp[n - 1];</code></pre>
+return dp[n - 1];  // 返回 dp[n - 1]</code></pre>
 <p>压缩能成立，是因为 <code>dp[l][r]</code> 只用到 <code>dp[l][r-1]</code>（本行左侧，已更新）、<code>dp[l+1][r]</code>（同一列的旧值，还没覆盖）、<code>dp[l+1][r-1]</code>（上一行左一格，必须提前存）。<code>leftDown</code> 存的就是第三个，<code>backUp</code> 负责在覆盖 <code>dp[r]</code> 之前把第二个挪到 <code>leftDown</code> 里。</p>
 <p><strong>边界与易错</strong>：</p>
 <ul><li><code>l == r</code> 返回 0，<code>l + 1 == r</code> 返回「相等 ? 0 : 1」，两个基例都不能并进主分支。</li><li>一维版 <code>n &lt; 2</code> 必须先返回，否则 <code>dp[n - 1]</code> 后面的下标会越界。</li><li><code>leftDown</code> 的初值必须在进入内层循环<strong>之前</strong>取 <code>dp[l + 1]</code>，且那时 <code>dp[l + 1]</code> 还是上一行的值；写在循环里就取到新值了。</li><li>相同字符时是「直接缩小」而不是 <code>min(...) + 0</code>：虽然两者数值相等，但语义不同，别让读者误以为相同也要付代价。</li><li>这题的答案恒等于 <code>n - 最长回文子序列长度</code>，两题的空间压缩写法几乎一样，可以互相印证。</li></ul>
@@ -86,20 +92,25 @@ return dp[n - 1];</code></pre>
               nums[r] + min(f(l+1,r-1), f(l,r-2)) )    // 拿右端</code></pre>
 <p>拿左端时，对手拿走 <code>l+1</code> 就留给我 <code>[l+2, r]</code>，对手拿走 <code>r</code> 就留给我 <code>[l+1, r-1]</code>——<code>min</code> 里这两项就是「对手二选一，选对我最狠的」。</p>
 <p><strong>关键一步</strong>：三版，基例是 <code>l == r</code> 和 <code>l == r-1</code>。</p>
-<pre><code>// ① 递归
-if (l == r) return nums[l];
-if (l == r - 1) return max(nums[l], nums[r]);
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；return 结束函数并返回结果；
+//   min / max 取较小 / 较大的值
+// ① 递归
+if (l == r) return nums[l];  // 如果 l == r 成立，返回 nums[l]
+if (l == r - 1) return max(nums[l], nums[r]);  // 如果 l == r - 1 成立，返回 max(nums[l], nums[r])
+// 定义 p1，初值 = nums[l] + min(f(l + 2, r), f(l + 1, r - 1))
 int p1 = nums[l] + min(f(l + 2, r), f(l + 1, r - 1));
+// 定义 p2，初值 = nums[r] + min(f(l + 1, r - 1), f(l, r - 2))
 int p2 = nums[r] + min(f(l + 1, r - 1), f(l, r - 2));
-return max(p1, p2);</code></pre>
-<pre><code>// ③ 表：先把对角线和对角线上一条铺好，再 l 从 n-3 往小、r 从 l+2 往大
-for (int i = 0; i &lt; n - 1; i++) {
-    dp[i][i]     = nums[i];
+return max(p1, p2);  // 返回 max(p1, p2)</code></pre>
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；++ 加 1，-- 减 1；min / max 取较小 / 较大的值
+// ③ 表：先把对角线和对角线上一条铺好，再 l 从 n-3 往小、r 从 l+2 往大
+for (int i = 0; i &lt; n - 1; i++) {  // for 循环：i &lt; n - 1 时执行，每轮 i++
+    dp[i][i]     = nums[i];  // 把 nums[i] 的结果赋给 dp[i][i]
     dp[i][i + 1] = max(nums[i], nums[i + 1]);
 }
 dp[n - 1][n - 1] = nums[n - 1];
-for (int l = n - 3; l &gt;= 0; l--)
-    for (int r = l + 2; r &lt; n; r++)
+for (int l = n - 3; l &gt;= 0; l--)  // for 循环：l &gt;= 0 时执行，每轮 l--
+    for (int r = l + 2; r &lt; n; r++)  // for 循环：r &lt; n 时执行，每轮 r++
         dp[l][r] = max(nums[l] + min(dp[l + 2][r], dp[l + 1][r - 1]),
                        nums[r] + min(dp[l + 1][r - 1], dp[l][r - 2]));</code></pre>
 <p><strong>边界与易错</strong>：</p>
@@ -112,17 +123,22 @@ for (int l = n - 3; l &gt;= 0; l--)
 <pre><code>dp[l][r] = min over m in (l, r): dp[l][m] + dp[m][r] + arr[l] * arr[m] * arr[r]</code></pre>
 <p>区间长度不足 3（<code>r - l &lt; 2</code>）时构不成三角形，返回 0——这就是基例。<code>n = 3</code> 时只有 <code>m = 1</code> 一种选择，答案就是 <code>arr[0] * arr[1] * arr[2]</code>。</p>
 <p><strong>关键一步</strong>：两版，记忆化与严格位置依赖。划分点枚举的顺序无所谓，但 <code>m</code> 必须严格在 <code>(l, r)</code> 内部，不能取到端点。</p>
-<pre><code>// 记忆化
-if (l == r || l == r - 1) return 0;
-if (dp[l][r] != -1) return dp[l][r];
-int ans = INT_MAX;
-for (int m = l + 1; m &lt; r; m++)
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   ++ 加 1，-- 减 1；return 结束函数并返回结果
+// 记忆化
+if (l == r || l == r - 1) return 0;  // 如果 l == r || l == r - 1 成立，返回 0
+if (dp[l][r] != -1) return dp[l][r];  // 如果 dp[l][r] != -1 成立，返回 dp[l][r]
+int ans = INT_MAX;  // 定义 ans，初值 = INT_MAX
+for (int m = l + 1; m &lt; r; m++)  // for 循环：m &lt; r 时执行，每轮 m++
+    // 更新 ans：取 ans 和右边式子中较小的值
     ans = min(ans, f(l, m) + f(m, r) + arr[l] * arr[m] * arr[r]);</code></pre>
-<pre><code>// 表：l 从 n-3 往 0，r 从 l+2 往 n-1；长度 &lt;3 的格子天然是 0
-for (int l = n - 3; l &gt;= 0; l--)
-    for (int r = l + 2; r &lt; n; r++) {
-        dp[l][r] = INT_MAX;
-        for (int m = l + 1; m &lt; r; m++)
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；++ 加 1，-- 减 1；min / max 取较小 / 较大的值
+// 表：l 从 n-3 往 0，r 从 l+2 往 n-1；长度 &lt;3 的格子天然是 0
+for (int l = n - 3; l &gt;= 0; l--)  // for 循环：l &gt;= 0 时执行，每轮 l--
+    for (int r = l + 2; r &lt; n; r++) {  // for 循环：r &lt; n 时执行，每轮 r++
+        dp[l][r] = INT_MAX;  // 把 INT_MAX 的结果赋给 dp[l][r]
+        for (int m = l + 1; m &lt; r; m++)  // for 循环：m &lt; r 时执行，每轮 m++
+            // 更新 dp[l][r]：取 dp[l][r] 和右边式子中较小的值
             dp[l][r] = min(dp[l][r], dp[l][m] + dp[m][r] + arr[l] * arr[m] * arr[r]);
     }</code></pre>
 <p><strong>边界与易错</strong>：</p>
@@ -136,20 +152,25 @@ for (int l = n - 3; l &gt;= 0; l--)
 <pre><code>f(l, r) = (arr[r+1] - arr[l-1]) + min over k in [l, r]: f(l, k-1) + f(k+1, r)</code></pre>
 <p>那个加上的整段长度，就是「这一层的某一刀」的代价——不管先切哪一刀，这一层切的时候棍子长这么多。手推 <code>n = 7, cuts = [1,3,4,5]</code>：先切 3（代价 7）→ 左段 <code>[0,3]</code> 切 1（代价 3）→ 右段 <code>[3,7]</code> 切 5（代价 4）→ 最后 <code>[3,5]</code> 切 4（代价 2），共 <code>7+3+4+2 = 16</code>。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>// 记忆化：注意 l == r 的基例不是 0
-if (l &gt; r) return 0;
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   ++ 加 1，-- 减 1；return 结束函数并返回结果
+// 记忆化：注意 l == r 的基例不是 0
+if (l &gt; r) return 0;  // 如果 l &gt; r 成立，返回 0
 if (l == r) return arr[r + 1] - arr[l - 1];   // 只剩一刀，整段都要付
-if (dp[l][r] != -1) return dp[l][r];
-int ans = INT_MAX;
-for (int k = l; k &lt;= r; k++)
+if (dp[l][r] != -1) return dp[l][r];  // 如果 dp[l][r] != -1 成立，返回 dp[l][r]
+int ans = INT_MAX;  // 定义 ans，初值 = INT_MAX
+for (int k = l; k &lt;= r; k++)  // for 循环：k &lt;= r 时执行，每轮 k++
+    // 更新 ans：取 ans 和 f(l, k - 1) + f(k + 1, r) 中较小的值
     ans = min(ans, f(l, k - 1) + f(k + 1, r));
-ans += arr[r + 1] - arr[l - 1];</code></pre>
-<pre><code>// 表：先铺长度 1 的格子，再 l 从 m-1 往 1、r 从 l+1 往 m
+ans += arr[r + 1] - arr[l - 1];  // ans 加上 arr[r + 1] - arr[l - 1]</code></pre>
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；++ 加 1，-- 减 1；min / max 取较小 / 较大的值
+// 表：先铺长度 1 的格子，再 l 从 m-1 往 1、r 从 l+1 往 m
 for (int i = 1; i &lt;= m; i++) dp[i][i] = arr[i + 1] - arr[i - 1];
-for (int l = m - 1; l &gt;= 1; l--)
-    for (int r = l + 1; r &lt;= m; r++) {
-        int best = INT_MAX;
+for (int l = m - 1; l &gt;= 1; l--)  // for 循环：l &gt;= 1 时执行，每轮 l--
+    for (int r = l + 1; r &lt;= m; r++) {  // for 循环：r &lt;= m 时执行，每轮 r++
+        int best = INT_MAX;  // 定义 best，初值 = INT_MAX
         for (int k = l; k &lt;= r; k++) best = min(best, dp[l][k - 1] + dp[k + 1][r]);
+        // 把 arr[r + 1] - arr[l - 1] + best 的结果赋给 dp[l][r]
         dp[l][r] = arr[r + 1] - arr[l - 1] + best;
     }</code></pre>
 <p><strong>边界与易错</strong>：</p>
@@ -163,21 +184,25 @@ for (int l = m - 1; l &gt;= 1; l--)
 <pre><code>dp[l][r] = max over k in [l, r]:
              arr[l-1] * arr[k] * arr[r+1] + dp[l][k-1] + dp[k+1][r]</code></pre>
 <p><strong>关键一步</strong>：注意递推式里 <code>dp[l][k-1]</code> 的右端是 <code>k-1</code> 而不是 <code>l-1</code>——那是「<code>k</code> 左边那段先全部戳完」的子问题，<code>k</code> 自己不算在内。</p>
-<pre><code>// 记忆化（arr 已加哨兵，n 为原长度）
-int f(int l, int r) {
-    if (l &gt; r) return 0;
-    if (dp[l][r] != -1) return dp[l][r];
-    int ans = 0;
-    for (int k = l; k &lt;= r; k++)
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   ++ 加 1，-- 减 1；return 结束函数并返回结果
+// 记忆化（arr 已加哨兵，n 为原长度）
+int f(int l, int r) {  // 定义函数 f
+    if (l &gt; r) return 0;  // 如果 l &gt; r 成立，返回 0
+    if (dp[l][r] != -1) return dp[l][r];  // 如果 dp[l][r] != -1 成立，返回 dp[l][r]
+    int ans = 0;  // 定义 ans，初值 = 0
+    for (int k = l; k &lt;= r; k++)  // for 循环：k &lt;= r 时执行，每轮 k++
+        // 更新 ans：取 ans 和右边式子中较大的值
         ans = max(ans, arr[l - 1] * arr[k] * arr[r + 1] + f(l, k - 1) + f(k + 1, r));
-    return dp[l][r] = ans;
+    return dp[l][r] = ans;  // 返回 dp[l][r] = ans
 }
 // 答案 f(1, n)</code></pre>
-<pre><code>// 表：长度 1 单独铺，长度 &gt;= 2 时 l 从 n 往 1、r 从 l+1 往 n
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；++ 加 1，-- 减 1；min / max 取较小 / 较大的值
+// 表：长度 1 单独铺，长度 &gt;= 2 时 l 从 n 往 1、r 从 l+1 往 n
 for (int i = 1; i &lt;= n; i++) dp[i][i] = arr[i - 1] * arr[i] * arr[i + 1];
-for (int l = n; l &gt;= 1; l--)
-    for (int r = l + 1; r &lt;= n; r++)
-        for (int k = l; k &lt;= r; k++)
+for (int l = n; l &gt;= 1; l--)  // for 循环：l &gt;= 1 时执行，每轮 l--
+    for (int r = l + 1; r &lt;= n; r++)  // for 循环：r &lt;= n 时执行，每轮 r++
+        for (int k = l; k &lt;= r; k++)  // for 循环：k &lt;= r 时执行，每轮 k++
             dp[l][r] = max(dp[l][r],
                            arr[l - 1] * arr[k] * arr[r + 1] + dp[l][k - 1] + dp[k + 1][r]);</code></pre>
 <p><strong>边界与易错</strong>：</p>
@@ -194,22 +219,25 @@ for (int l = n; l &gt;= 1; l--)
 ^ : false = a*c + b*d         true = a*d + b*c</code></pre>
 <p><code>&amp;</code> 的 false 就是「所有组合减去都为 true 的组合」，<code>(a+b)(c+d) - b*d</code> 展开正好是那三项；<code>|</code> 同理。这不是拍脑袋的组合数学，只是把 4 种真值组合按运算结果分了类。</p>
 <p><strong>关键一步</strong>：记忆化 + 枚举运算符。<code>l == r</code> 时只剩一个字符，<code>'0'</code> 给 <code>(1, 0)</code>，<code>'1'</code> 给 <code>(0, 1)</code>。</p>
-<pre><code>array&lt;int, 2&gt; f(int l, int r) {
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   a ? b : c：条件真取 b，假取 c；return 结束函数并返回结果
+array&lt;int, 2&gt; f(int l, int r) {  // 定义函数 f
     if (seen[l][r]) return dp[l][r];      // Java 用 null 判未算，C++ 另开 seen
     int f = 0, t = 0;                     // 注意：局部变量名就叫 f，会遮蔽函数名
-    if (l == r) {
-        f = s[l] == '0' ? 1 : 0;
-        t = s[l] == '1' ? 1 : 0;
-    } else {
-        for (int k = l + 1; k &lt; r; k += 2) {
+    if (l == r) {  // 如果 l == r 成立，进入这个分支
+        f = s[l] == '0' ? 1 : 0;  // 把 s[l] == '0' ? 1 : 0 的结果赋给 f
+        t = s[l] == '1' ? 1 : 0;  // 把 s[l] == '1' ? 1 : 0 的结果赋给 t
+    } else {  // 否则（上面条件不成立时）
+        for (int k = l + 1; k &lt; r; k += 2) {  // for 循环：k &lt; r 时执行，每轮 k += 2
             auto L = Code06_BooleanEvaluation::f(l, k - 1);   // 必须限定，否则调到局部变量
+            // 定义 R，初值 = Code06_BooleanEvaluation::f(k + 1, r)
             auto R = Code06_BooleanEvaluation::f(k + 1, r);
             ...
         }
     }
-    dp[l][r] = {f, t};
-    seen[l][r] = true;
-    return dp[l][r];
+    dp[l][r] = {f, t};  // 把 {f, t} 的结果赋给 dp[l][r]
+    seen[l][r] = true;  // 把 true 的结果赋给 seen[l][r]
+    return dp[l][r];  // 返回 dp[l][r]
 }</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ul><li>运算符位置是 <code>l+1, l+3, ...</code>，步长 2；写成 <code>k++</code> 会把数字当运算符。</li><li>局部变量名 <code>f</code> 在 C++ 里会<strong>遮蔽</strong>同名函数 <code>f</code>，递归调用必须写 <code>Code06_BooleanEvaluation::f(...)</code>（Java 的方法名和变量名不在同一个命名空间，原代码没这个问题）。名字改成 <code>fc</code> / <code>tc</code> 也行，但那就偏离原稿了。</li><li>结果对 <code>(false, true)</code> 两个数，<code>array&lt;int,2&gt;</code> 没有「空」值，所以必须另开 <code>vector&lt;vector&lt;bool&gt;&gt; seen</code>；用 <code>-1</code> 也不合适（计数可能为 0）。</li><li><code>l == r</code> 时字符串一定只剩 <code>'0'</code> 或 <code>'1'</code>，不用再判断运算符。</li><li>题干说表达式一定合法，所以不用校验 <code>l</code>、<code>r</code> 的奇偶性；但真写通用版时，<code>r - l</code> 必须是偶数。</li><li>答案规模在 <code>int</code> 内（表达式长度不超过 19，加括号方式最多 <code>Catalan(9) = 4862</code> 量级）。</li></ul>

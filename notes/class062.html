@@ -39,13 +39,15 @@ a{color:var(--acc)}
 <p><strong>状态与不变量</strong>：</p>
 <ul><li><code>visited[i][j]</code>：该格已被某层覆盖，兼作「距离已确定」；陆地在入队时即置 <code>true</code>。</li><li><code>queue</code> 里同一时刻最多装 <code>n·m</code> 个格子，<code>l/r</code> 是手写队列的头尾。</li><li>不变量：进入第 <code>k</code> 层循环时，队列里只剩距离为 <code>k-1</code> 的格子。</li></ul>
 <p><strong>关键一步</strong>：<code>level</code> 从 0 起、每层先 <code>level++</code>，循环结束返回 <code>level - 1</code>。</p>
-<pre><code>int level = 0;
-while (l &lt; r) {
-    level++;
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；整数 / 整数是整除，小数部分丢掉；
+//   ++ 加 1，-- 减 1；return 结束函数并返回结果
+int level = 0;  // 定义 level，初值 = 0
+while (l &lt; r) {  // 当 l &lt; r 成立时循环
+    level++;  // level 加 1
     int size = r - l;          // 必须先把本层长度定下来，层内再入队的属于下一层
     for (int k = 0; k &lt; size; k++) { /* 弹出并扩展 */ }
 }
-return level - 1;</code></pre>
+return level - 1;  // 返回 level - 1</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ul><li>只有陆地（<code>seas == 0</code>）或只有海洋（<code>seas == n*m</code>）返回 <code>-1</code>，这一步在 BFS 前就要判，否则 level 会算出一个假的答案。</li><li><code>size = r - l</code> 必须写在 <code>for</code> 之前；写成 <code>for (k = 0; k &lt; r - l; k++)</code> 会边扩边算，一层被拉成多层。</li><li><code>visited</code> 是静态数组，每轮必须按 <code>grid</code> 重新赋值 <code>true/false</code>，不能只置 <code>true</code>——上一组数据的陆地点会残留。</li><li>100×100 时最远距离 198，<code>queue</code> 要开 <code>101×101</code> 行。</li></ul>
 <p><strong>自测</strong>：<code>[[1,0,1],[0,0,0],[1,0,1]]</code> 应输出 <code>2</code>；全陆地 <code>2×2</code> 应输出 <code>-1</code>。（本次均已运行。）</p>
@@ -56,10 +58,12 @@ return level - 1;</code></pre>
 <p><strong>关键观察</strong>：别把「拼」当成逐字母决策——把<strong>还没拼出来的字母集合</strong>当成一个状态：<code>target</code> 的字符顺序无关紧要，排序后就是一个状态；用掉一张贴纸 = 从状态里减掉若干字符，得到下一个状态。于是题目变成「在状态图上从 <code>target</code> 走到空串的最少步数」，边权全是 1，BFS 第一次到达空串就是答案。</p>
 <p><strong>为什么按这个思路演进（而不是 DP）</strong>：状态无环（每步至少消掉一个字符），BFS 的「首次到达即最短」直接成立，不需要枚举什么；换成记忆化 DP 也能做（<code>tests.cpp</code> 的暴力就是记忆化），但 BFS 更贴近「层数 = 贴纸张数」这个直觉，也好写。</p>
 <p><strong>关键一步</strong>：按首字母分桶。任何一次有效转移都必须消掉 <code>cur</code> 的首字母（不消它，这步就白做，深度只会更大），所以只需枚举「含这个字母」的贴纸：</p>
-<pre><code>for (const string&amp; s : graph[cur[0] - 'a']) {
-    string nxt = next(cur, s);
+<pre><code>// 【语法提示】string 是字符串类型；for 按「初值；条件；更新」重复执行；
+//   if / else 根据条件走不同分支；return 结束函数并返回结果
+for (const string&amp; s : graph[cur[0] - 'a']) {  // for 循环：按括号里的规则重复执行
+    string nxt = next(cur, s);  // 定义 nxt，初值 = next(cur, s)
     if (nxt.empty()) return level;              // 当前层就是答案
-    else if (!visited.count(nxt)) { visited.insert(nxt); queue.push_back(nxt); }
+    else if (!visited.count(nxt)) { visited.insert(nxt); queue.push_back(nxt); }  // 否则走这个分支
 }</code></pre>
 <p><code>next(t, s)</code> 是两个<strong>已升序</strong>串的归并双指针：<code>t[i] &lt; s[j]</code> 留下 <code>t[i]</code>，<code>&gt;</code> 跳过 <code>s[j]</code>，<code>==</code> 两边同时吃掉。</p>
 <p><strong>边界与易错</strong>：</p>
@@ -72,8 +76,11 @@ return level - 1;</code></pre>
 <p><strong>关键观察</strong>：把「移除障碍物个数」当成路径长度，每条边权只有 <code>0</code>（走进空格）和 <code>1</code>（走进障碍物）。<strong>边权只有 0/1 时不需要堆</strong>：用双端队列，权 0 的边把新状态压队头，权 1 的压队尾，队列里的距离值就始终单调不减，出队即最终答案——这就是 0-1 BFS，也叫双端队列 BFS。</p>
 <p><strong>状态与不变量</strong>：<code>distance[x][y]</code> = 从起点到该格的最少移除数；不变量是「队首的 <code>distance</code> 是当前队列最小值」，所以弹出 <code>(m-1,n-1)</code> 的那一刻可以立刻返回。</p>
 <p><strong>关键一步</strong>：代价记在<strong>进入的格子</strong>上：</p>
-<pre><code>if (distance[x][y] + grid[nx][ny] &lt; distance[nx][ny]) {   // 进入 nx,ny 的代价
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；a ? b : c：条件真取 b，假取 c
+if (distance[x][y] + grid[nx][ny] &lt; distance[nx][ny]) {   // 进入 nx,ny 的代价
+    // 把 distance[x][y] + grid[nx][ny] 的结果赋给 distance[nx][ny]
     distance[nx][ny] = distance[x][y] + grid[nx][ny];
+    // 计算右边表达式的结果，赋给 grid[nx][ny]
     grid[nx][ny] == 0 ? dq.push_front({nx, ny}) : dq.push_back({nx, ny});
 }</code></pre>
 <p><strong>边界与易错</strong>：</p>
@@ -85,9 +92,12 @@ return level - 1;</code></pre>
 <p><strong>题目</strong>：<code>grid[i][j] ∈ {1,2,3,4}</code> 表示该格箭头指向右/左/下/上；花 <code>1</code> 可把一个格子的方向改成任意方向（每格只改一次）。求让 <code>(0,0) → (m-1,n-1)</code> 存在有效路径的最小代价。原题链接 <a href="https://leetcode.cn/problems/minimum-cost-to-make-at-least-one-valid-path-in-a-grid/">LC 1368</a>。</p>
 <p><strong>关键观察</strong>：结构和上一题完全一样，只是「代价」换了个含义：从一个格子往某个方向走，方向与该格箭头一致代价 <code>0</code>，不一致说明得改它，代价 <code>1</code>。于是又是 0-1 BFS。</p>
 <p><strong>关键一步</strong>：注意代价记在<strong>出发的格子</strong>上——要和上一题对比着记：</p>
-<pre><code>for (int i = 1; i &lt;= 4; i++) {
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；a ? b : c：条件真取 b，假取 c；
+//   ++ 加 1，-- 减 1
+for (int i = 1; i &lt;= 4; i++) {  // for 循环：i &lt;= 4 时执行，每轮 i++
     int weight = grid[x][y] != i ? 1 : 0;     // 改的是「当前格」的方向
     ...
+    // 计算右边表达式的结果，赋给 weight
     weight == 0 ? q.push_front({nx, ny}) : q.push_back({nx, ny});
 }</code></pre>
 <p>方向编号直接当 <code>move</code> 表的下标：<code>1→(0,1)</code>、<code>2→(0,-1)</code>、<code>3→(1,0)</code>、<code>4→(-1,0)</code>，<code>move[0]</code> 留空，循环从 1 开始。</p>
@@ -114,9 +124,11 @@ heap.push({ max(height[nr][nc], w), nr, nc });            // 水位只能被地�
 <ol><li><code>dict</code> 兼作「尚未访问集合」。每层开始先 <code>dict.removeAll(curLevel)</code>，本层词全部从字典里删掉。</li><li>本层每个词换每一位成 <code>a~z</code> 去字典里查，命中就 <code>graph[str].push_back(word)</code>（<strong>反向边</strong>：<code>str</code> 由 <code>word</code> 一步变来）并入 <code>nextLevel</code>。</li><li>某层出现过 <code>endWord</code> 就 <code>find = true</code>，但<strong>仍然把这一层扩完</strong>才返回——同层别的词也可能连到 <code>endWord</code>，漏了就少路径。</li><li>DFS 从 <code>endWord</code> 沿反向边倒着走到 <code>beginWord</code>，<code>addFirst</code> 保证输出正序。</li></ol>
 <p><strong>为什么这样保证「最短」且「不重不漏」</strong>：<code>dict</code> 里的词一旦被某层删掉，就再也不会被更深的层访问到，所以每个词只归入<strong>最浅</strong>的那一层，<code>graph</code> 中的边全部连接相邻两层——任一路径长度都等于层数，自然最短；而所有相邻层之间的一步变换都被枚举到了，所以所有最短路都在图里。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>for (const string&amp; word : curLevel) { dict.erase(word); }   // 先删整层
+<pre><code>// 【语法提示】string 是字符串类型；for 按「初值；条件；更新」重复执行；
+//   if / else 根据条件走不同分支；整数 / 整数是整除，小数部分丢掉
+for (const string&amp; word : curLevel) { dict.erase(word); }   // 先删整层
 for (const string&amp; word : curLevel) { /* 逐位换成 a~z，命中的连反向边 */ }
-if (find) return true;
+if (find) return true;  // 如果 find 成立，返回 true
 else { swap(curLevel, nextLevel); nextLevel.clear(); }       // 换层，清空的复用</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ul><li>一定要<strong>先删本层再扩展</strong>。边删边扩会让同层词互相连边（<code>graph</code> 里出现同层边），路径长度就乱了。</li><li>改一个字符时要排除「改出自己」：<code>str != word</code>。</li><li><code>swap</code> 后清的是<strong>新的</strong> <code>nextLevel</code>（也就是旧的 <code>curLevel</code>），这个顺序反了会死循环。</li><li><code>findLadders</code> 开头必须 <code>build()</code> 清空 <code>dict/graph/ans/curLevel/nextLevel</code>，静态容器在 LeetCode 多组用例间会残留。</li><li><code>find = true</code> 时<strong>不能</strong>把 <code>endWord</code> 放进 <code>nextLevel</code> 继续扩展——它是终点层，只用来收集路径（本实现里 <code>endWord</code> 虽被 <code>nextLevel.insert</code>，但因为 <code>find</code> 立刻返回，不会真的再扩一轮，属于「写对了但很险」的地方）。</li><li>输出规模自身是指数级的，复杂度分析只针对建图：<code>O(26 · L · N)</code>，<code>L</code> 为单词长度、<code>N</code> 为字典大小。</li></ul>

@@ -42,10 +42,12 @@ a{color:var(--acc)}
 <ol><li>固定上边界 <code>i</code>，辅助数组 <code>arr</code> 清零。</li><li>下边界 <code>j</code> 从 <code>i</code> 往下走，每走一步把第 <code>j</code> 行累进 <code>arr</code>：此时 <code>arr[k]</code> 就是「第 i..j 行、第 k 列」这一整段的列和。</li><li>于是「上下界 i..j 的最优子矩阵」等价于「<code>arr</code> 的最大子段和」，Kadane 一遍 O(m) 求出。</li><li><code>i</code>、<code>j</code> 各 O(n) 种，每次 O(m)，总 O(n²m)。</li></ol>
 <p><strong>状态与不变量</strong>：<code>arr[k]</code> 是当前上下界的第 k 列列和，<code>cur</code> 是以当前列结尾的最大子段和，<code>max</code> 是全局答案。每轮 <code>j</code> 开始前，<code>arr</code> 恰好等于 i..j 的列和——这一步对了，后面就只是 Kadane。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>for (int j = i; j &lt; n; j++) {
-    for (int k = 0; k &lt; m; k++) {
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；++ 加 1，-- 减 1；min / max 取较小 / 较大的值
+for (int j = i; j &lt; n; j++) {  // for 循环：j &lt; n 时执行，每轮 j++
+    for (int k = 0; k &lt; m; k++) {  // for 循环：k &lt; m 时执行，每轮 k++
         arr[k] += mat[j][k];                    // 下边界下移一行
     }
+    // 把 std::max(max, maxSumSubarray(arr, m)) 的结果赋给 max
     max = std::max(max, maxSumSubarray(arr, m));
 }</code></pre>
 <p>Kadane 里三行的顺序不能换：</p>
@@ -60,10 +62,11 @@ cur = cur &lt; 0 ? 0 : cur;       // 再决定要不要丢掉前缀</code></pre>
 <span id="problem-code02_specifyamount" aria-hidden="true"></span><h3 id="p2">二、Code02：同题 ACM 模式（给定规模、动态空间）</h3>
 <p><strong>关键观察</strong>：算法一字不改，全部变化在「数据怎么进来、放哪、怎么出去」。原 Java 用 <code>BufferedReader + StreamTokenizer</code> 读、<code>PrintWriter</code> 写；C++ 的对等写法是关同步的 <code>cin / cout</code> 加 <code>'\n'</code>。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>while (cin &gt;&gt; n &gt;&gt; m) {                                  // 等价于 nextToken() != TT_EOF
-    vector&lt;vector&lt;int&gt;&gt; mat(n, vector&lt;int&gt;(m));
+<pre><code>// 【语法提示】vector 是可变长数组；while 在条件成立时反复执行；cin 读入，cout 输出
+while (cin &gt;&gt; n &gt;&gt; m) {                                  // 等价于 nextToken() != TT_EOF
+    vector&lt;vector&lt;int&gt;&gt; mat(n, vector&lt;int&gt;(m));  // 定义 vector 变量 mat
     // ... 读入 n*m 个数
-    cout &lt;&lt; maxSumSubmatrix(mat, n, m) &lt;&lt; '\n';
+    cout &lt;&lt; maxSumSubmatrix(mat, n, m) &lt;&lt; '\n';  // 输出 maxSumSubmatrix(mat, n, m) &lt;&lt; '\n'
 }</code></pre>
 <p><code>while (cin &gt;&gt; n &gt;&gt; m)</code> 是「读到了就继续」，比 <code>while (!cin.eof())</code> 稳——后者会多跑一轮、拿上一轮的 n、m 再算一次。</p>
 <p><strong>边界与易错</strong>：</p>
@@ -74,7 +77,9 @@ cur = cur &lt; 0 ? 0 : cur;       // 再决定要不要丢掉前缀</code></pre>
 <span id="problem-code03_staticspace" aria-hidden="true"></span><h3 id="p3">三、Code03：同题 ACM 模式（全静态空间复用）</h3>
 <p><strong>关键观察</strong>：算法和 Code02 完全一样，只换空间策略：所有数组在程序启动时就位（<code>mat[201][201]</code>、<code>arr[201]</code>），每组只改写 <code>n</code>、<code>m</code> 当边界，不再申请也不释放。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>for (int i = 0; i &lt; n; i++) {
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；整数 / 整数是整除，小数部分丢掉；
+//   ++ 加 1，-- 减 1；fill 把一段区间填成同一个值
+for (int i = 0; i &lt; n; i++) {  // for 循环：i &lt; n 时执行，每轮 i++
     fill(arr, arr + m, 0);      // 对应 Arrays.fill(arr, 0, m, 0)
     for (int j = i; j &lt; n; j++) { /* 同 Code02 */ }
 }</code></pre>
@@ -87,8 +92,9 @@ cur = cur &lt; 0 ? 0 : cur;       // 再决定要不要丢掉前缀</code></pre>
 <span id="problem-code04_readbyline" aria-hidden="true"></span><h3 id="p4">四、Code04：按行读数据（A+B(7) 一类）</h3>
 <p><strong>关键观察</strong>：这类题不告诉你每行几个数、也不告诉你几行，唯一的边界就是「行」。所以读入单位从 token 变成整行，切分自己做。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>while (getline(cin, line)) {
-    cout &lt;&lt; sumOfLine(line) &lt;&lt; '\n';
+<pre><code>// 【语法提示】while 在条件成立时反复执行；cin 读入，cout 输出
+while (getline(cin, line)) {  // 当 getline(cin, line) 成立时循环
+    cout &lt;&lt; sumOfLine(line) &lt;&lt; '\n';  // 输出 sumOfLine(line) &lt;&lt; '\n'
 }</code></pre>
 <p><code>sumOfLine</code> 里用 <code>istringstream</code> 按任意空白切 token，再逐个 <code>stoi</code> 累加。</p>
 <p><strong>为什么不用 <code>split(&quot; &quot;)</code></strong>：Java 原版按<strong>单个空格</strong>切，<code>&quot;1  2&quot;</code> 会切出一个空串，<code>Integer.valueOf(&quot;&quot;)</code> 直接抛 <code>NumberFormatException</code>。C++ 改用 <code>istringstream</code> 天然按任意空白切，连续空格、行首行尾空格都不会产生空 token。空行则输出 <code>0</code>（原版抛异常）——这是有意的行为差异，代码注释里标了。</p>
@@ -100,7 +106,8 @@ cur = cur &lt; 0 ? 0 : cur;       // 再决定要不要丢掉前缀</code></pre>
 <span id="problem-code05_kattio" aria-hidden="true"></span><h3 id="p5">五、Code05：Kattio——什么时候不能用 StreamTokenizer</h3>
 <p><strong>关键观察</strong>：Java 的 <code>StreamTokenizer</code> 把所有数字先读进 <code>double nval</code>，再强转。<code>double</code> 只有 53 位尾数（约 15~16 位十进制），18 位整数必然失真。Kattio 换一条路：按行读 → 按空白切 token → <code>parseInt/parseLong/parseDouble</code>，不经过 double 中转。</p>
 <p><strong>关键一步</strong>：C++ 里没有 <code>StreamTokenizer</code>，为了保留原课的对照实验，<code>solve()</code> 显式走一次 double 中转：</p>
-<pre><code>long long long1 = (long long)(double)tmp;   // 模拟 StreamTokenizer 先落 nval 再强转
+<pre><code>// 【语法提示】long long 是 64 位整数（约 ±9×10^18），防溢出
+long long long1 = (long long)(double)tmp;   // 模拟 StreamTokenizer 先落 nval 再强转
 long long long2 = io.nextLong();            // Kattio：字符串直接 stoll</code></pre>
 <p><strong>实跑对照</strong>（本次已运行）：同一串 <code>131237128371723187</code>，double 中转得 <code>131237128371723184</code>（差 3），Kattio 得原值。科学计数法 <code>5.6920E+0001</code> 两条路都得 <code>56.92</code>——这一组数据上 <code>StreamTokenizer</code> 没翻车。原课说「科学计数法表达的 double 可能会读错」，但本样例没复现，具体哪种写法会错<strong>待核实</strong>。</p>
 <p><strong>边界与易错</strong>：</p>

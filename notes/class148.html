@@ -61,17 +61,19 @@ rank(num + 1)  // ≤ num 的个数 + 1    →  num 在表里时比 rank(num) �
 <p><strong>答案被压成异或和是刻意的。</strong> 既减少输出量（10^6 行 <code>cout</code> 本身就是瓶颈），又把评测重心压在数据结构上；而 <code>INT_MIN/INT_MAX</code> 这种哨兵返回值照样参与异或，正好顺手验证了哨兵没写错。</p>
 <p><strong>空间账决定了两份实现长得一模一样。</strong> <code>MAXN = 2000001</code>，六个 <code>int</code> 数组约 48 MB，压得进 256 MB；如果用 <code>new</code> 节点，光分配器开销和指针就翻倍。</p>
 <p><strong>关键一步</strong>：结构一行不改，全部改动都在 <code>main</code> 的解码协议里：</p>
-<pre><code>cin &gt;&gt; n &gt;&gt; m;
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   ++ 加 1，-- 减 1；cin 读入，cout 输出
+cin &gt;&gt; n &gt;&gt; m;  // 读入 n &gt;&gt; m
 for (int i = 1; i &lt;= n; i++) { cin &gt;&gt; num; FollowUp1::add(num); }
-int lastAns = 0, ans = 0;
-for (int i = 1; i &lt;= m; i++) {
-    int op, x; cin &gt;&gt; op &gt;&gt; x;
+int lastAns = 0, ans = 0;  // 定义 lastAns，初值 = 0, ans = 0
+for (int i = 1; i &lt;= m; i++) {  // for 循环：i &lt;= m 时执行，每轮 i++
+    int op, x; cin &gt;&gt; op &gt;&gt; x;  // 定义变量 op、x; cin &gt;&gt; op &gt;&gt; x
     x ^= lastAns;                       // 先解码，再操作
-    if (op == 1) add(x);
-    else if (op == 2) remove(x);
+    if (op == 1) add(x);  // 如果 op == 1 成立，执行 add(x)
+    else if (op == 2) remove(x);  // 否则如果 op == 2 成立，执行 remove(x)
     else { lastAns = 查询结果; ans ^= lastAns; }   // 只有 3/4/5/6 更新 lastAns
 }
-cout &lt;&lt; ans &lt;&lt; '\n';</code></pre>
+cout &lt;&lt; ans &lt;&lt; '\n';  // 输出 ans &lt;&lt; '\n'</code></pre>
 <p>关键是那句 <code>x ^= lastAns</code> 对<strong>所有</strong>操作都生效（包括 <code>op = 4</code> 的 <code>k</code>，它是排名不是值），而 <code>lastAns</code> 只在查询类操作后被更新，增删不更新。任何一支漏掉异或、或者误在增删后更新，后面的解码会连锁错位，最后只差一个数但全盘皆错。</p>
 <p><strong>边界与易错</strong>：</p>
 <ul><li><code>lastAns</code> 的更新时机：只有 3/4/5/6 更新，1/2 不动。</li><li>所有 <code>op</code> 的 <code>x</code> 都要异或，别只对查询类做。</li><li>读入量到 10^6 级，必须 <code>ios::sync_with_stdio(false); cin.tie(nullptr);</code> 关同步。</li><li><code>x ^ lastAns</code> 用 <code>int</code> 存是对的（解码后的真参数保证在 int 范围），但不要拿它再做 <code>+1</code> 之外的算术 —— <code>rank(num + 1)</code> 遇上 <code>INT_MAX</code> 就溢出。</li><li>输出是异或和，不能中途 <code>cout</code> 答案，也不能把 <code>ans</code> 写成 <code>long long</code>（位运算语义不同，题目要的是 32 位异或）。</li></ul>

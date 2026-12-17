@@ -38,11 +38,13 @@ a{color:var(--acc)}
 <p><strong>关键观察</strong>：人和帽子两头都能当集合，但大小差得远——按人安排，得记 40 顶帽子的占用 → 2^40 爆掉；按帽子一顶一顶决定送给谁，只需记「哪些人已经拿到」→ 2^n ≤ 1024。<strong>把大的那头当阶段、小的那头当状态</strong>，这是本集最重要的一次视角转换。</p>
 <p>于是把每个人喜欢的帽子反向存成 <code>hats[hat]</code>：一个 int，第 p 位为 1 表示第 p 个人喜欢这顶帽子。<code>m</code> 取实际出现过的最大帽号，用不到的帽子不扫。</p>
 <p><strong>关键一步</strong>：每顶帽子只有两类去向——闲置，或送给一个「喜欢它且还没拿到」的人。</p>
-<pre><code>int ans = f2(hats, m, n, i + 1, s, dp);          // 这顶帽子不给任何人
-int rightOne;
+<pre><code>// 【语法提示】while 在条件成立时反复执行；if / else 根据条件走不同分支；% 是取余
+int ans = f2(hats, m, n, i + 1, s, dp);          // 这顶帽子不给任何人
+int rightOne;  // 定义变量 rightOne
 while (cur != 0) {                                // 只遍历真正喜欢它的人
     rightOne = cur &amp; -cur;                        // 抠出最右侧的 1
-    if ((s &amp; rightOne) == 0) {
+    if ((s &amp; rightOne) == 0) {  // 如果 (s &amp; rightOne) == 0 成立，进入这个分支
+        // 计算右边表达式的结果，赋给 ans
         ans = (ans + f2(hats, m, n, i + 1, s | rightOne, dp)) % MOD;
     }
     cur ^= rightOne;
@@ -58,12 +60,15 @@ while (cur != 0) {                                // 只遍历真正喜欢它的
 <p><strong>关键观察</strong>：每笔转账的具体对象不重要，只有每个人的<strong>净余额</strong>（收 - 付）重要；净余额为 0 的人直接出局。设剩下 n 个非零余额的人，若把其中若干人分成一个「和恰好为 0」的小组，这个小组内部 k 个人只需要 k-1 笔就能结清。于是</p>
 <pre><code>最少笔数 = n - (最多能拆成多少个零和小组)</code></pre>
 <p><strong>关键一步</strong>：<code>f(set, sum)</code> 求「set 这个集合最多能拆成几个和为 0 的小组」。<code>sum</code> 是 set 里余额的累加和，由 set 唯一确定，所以 dp 只有 <code>set</code> 一维。</p>
-<pre><code>if (sum == 0) {                          // 整个集合自平衡
-    for (i in set) {
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   min / max 取较小 / 较大的值
+if (sum == 0) {                          // 整个集合自平衡
+    for (i in set) {  // for 循环：按括号里的规则重复执行
+        // 把 f(set ^ (1 &lt;&lt; i), sum - debt[i]) + 1 的结果赋给 ans
         ans = f(set ^ (1 &lt;&lt; i), sum - debt[i]) + 1;
         break;                            // 剥掉任何一个元素，答案都一样
     }
-} else {
+} else {  // 否则（上面条件不成立时）
     for (i in set) ans = max(ans, f(set ^ (1 &lt;&lt; i), sum - debt[i]));
 }</code></pre>
 <p><code>sum == 0</code> 时能 break，是因为不管剥谁，剩下的集合都还是「同一个零和整体少一个人」，最优拆分数不依赖剥的是谁。</p>
@@ -76,9 +81,10 @@ while (cur != 0) {                                // 只遍历真正喜欢它的
 <p><strong>题目</strong>：nums 元素 1~30，求非空子集的个数，要求子集元素乘积可分解为<strong>若干互不相同的质数</strong>之积，答案对 1e9+7 取模。</p>
 <p><strong>关键观察</strong>：乘积里每个质数至多出现一次，等价于「子集里所有数的质因子并起来不冲突」。1~30 只涉及 10 个质数 <code>2 3 5 7 11 13 17 19 23 29</code>，正好压成 10 位掩码。含平方因子的数（4、8、9、12、16、18、20、24、25、27、28）自己就带重复质因子，掩码记 0、永远不能选。1 不贡献任何质因子，但选不选都合法，贡献一个 <code>2^cnt[1]</code> 的倍数。</p>
 <p><strong>关键一步</strong>：<code>own[31]</code> 打表给出每个数的质因子掩码，转移时要求 <code>(s &amp; cur) == cur</code>（s 里必须已经包含 cur 这些位，因为这是「把 i 加进来后掩码恰好凑成 s」的逆向写法）。</p>
-<pre><code>ans = f1(i - 1, s, cnt, dp);                                   // 不用数字 i
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；% 是取余
+ans = f1(i - 1, s, cnt, dp);                                   // 不用数字 i
 if (cur != 0 &amp;&amp; times != 0 &amp;&amp; (s &amp; cur) == cur) {              // 用，且只能用一个
-    ans = (f1(i - 1, s ^ cur, cnt, dp) * times + ans) % MOD;
+    ans = (f1(i - 1, s ^ cur, cnt, dp) * times + ans) % MOD;  // 计算右边表达式的结果，赋给 ans
 }</code></pre>
 <p><code>times = cnt[i]</code>：同一个值有多个副本时，选哪一个都是不同子集，所以乘次数。</p>
 <p><strong>为什么按这两版演进</strong>：<code>numberOfGoodSubsets1</code> 是记忆化 <code>dp[值][掩码]</code>（31×1024）；<code>numberOfGoodSubsets2</code> 把它压成一维 <code>dp[掩码]</code>，按值从小到大、<strong>掩码从大到小</strong>滚动。倒序是关键：<code>status ^ cur &lt; status</code>，倒着更新保证每个数字在同一次遍历里只被用一次，等价于 01 背包的一维写法。</p>
@@ -91,10 +97,12 @@ if (cur != 0 &amp;&amp; times != 0 &amp;&amp; (s &amp; cur) == cur) {           
 <p><strong>题目</strong>：nums 里至多 50 个不同值，m 位顾客各要 <code>quantity[i]</code> 个<strong>相同的数</strong>，判断能否全部满足。m ≤ 10。</p>
 <p><strong>关键观察</strong>：顾客只有 10 位，压顾客；「现在轮到哪个值」当阶段。同一个值可以拆给多个顾客，只要他们加起来不超过这个值的出现次数。所以状态 <code>(status, index)</code>：status 是还没满足的顾客集合，index 是当前值。</p>
 <p><strong>关键一步</strong>：先用 <code>sum[mask]</code> 预处理「mask 里这些顾客一共要多少个数」，然后<strong>枚举 status 的所有子集</strong>，看当前值的个数够不够一次满足这批人。</p>
-<pre><code>for (int j = status; j &gt; 0; j = (j - 1) &amp; status) {   // 枚举 status 的非空子集
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支
+for (int j = status; j &gt; 0; j = (j - 1) &amp; status) {   // 枚举 status 的非空子集
+    // 如果 sum[j] &lt;= k &amp;&amp; f(cnt, sum, status ^ j, index + 1, dp) 成立，进入这个分支
     if (sum[j] &lt;= k &amp;&amp; f(cnt, sum, status ^ j, index + 1, dp)) {
-        ans = true;
-        break;
+        ans = true;  // 把 true 的结果赋给 ans
+        break;  // 跳出这个循环
     }
 }
 if (!ans) ans = f(cnt, sum, status, index + 1, dp);   // 这个值一个都不用</code></pre>

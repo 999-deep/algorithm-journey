@@ -42,7 +42,9 @@ a{color:var(--acc)}
 <p><strong>关键观察</strong>：种一棵草只影响它的上、左两个邻居（右、下由后面的格子负责检查）。所以在填 <code>(i, j)</code> 这一刻，只需要知道"上方 <code>(i-1, j)</code> 有没有草"和"左方 <code>(i, j-1)</code> 有没有草"——这两个信息刚好都在 <code>s</code> 的第 <code>j</code> 位和第 <code>j-1</code> 位里。整行的其余信息要么已经过期，要么还没用到。</p>
 <p><strong>状态与不变量</strong>：<code>s</code> 的第 <code>k</code> 位在填 <code>(i, j)</code> 时，若 <code>k ≥ j</code> 表示 <code>(i-1, k)</code>，若 <code>k &lt; j</code> 表示 <code>(i, k)</code>。填完 <code>(i, j)</code> 后把第 <code>j</code> 位从"上一行"改成"本行"，不变式保持。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>int ans = f(i, j + 1, set(s, j, 0));                       // 不种
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；% 是取余
+int ans = f(i, j + 1, set(s, j, 0));                       // 不种
+// 如果 grid[i][j] == 1 &amp;&amp; (j == 0 || get(s, j - 1) == 0) &amp;&amp; get(s, j) == 0 成立，进入这个分支
 if (grid[i][j] == 1 &amp;&amp; (j == 0 || get(s, j - 1) == 0) &amp;&amp; get(s, j) == 0) {
     ans = (ans + f(i, j + 1, set(s, j, 1))) % MOD;         // 种
 }</code></pre>
@@ -57,14 +59,15 @@ if (grid[i][j] == 1 &amp;&amp; (j == 0 || get(s, j - 1) == 0) &amp;&amp; get(s, 
 <p><strong>关键观察</strong>：瓷砖只有两种姿态。竖砖的"上半格"决定一切，它的"下半格"必须留空；横砖一次占两个相邻格。于是状态只需要记录"哪一列上方有竖砖探下来"，其余全靠逐格推进。</p>
 <p><strong>状态与不变量</strong>：<code>s</code> 第 <code>j</code> 位 = 1 表示 <code>(i-1, j)</code> 放了一块竖砖、<code>(i, j)</code> 必须让位。填到 <code>(i, j)</code> 时，<code>s</code> 的 <code>[j..m-1]</code> 是上一行的竖砖、<code>[0..j-1]</code> 是本行的竖砖。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>if (get(s, j) == 1) {                                     // 上方伸下来一块竖砖
+<pre><code>// 【语法提示】if / else 根据条件走不同分支
+if (get(s, j) == 1) {                                     // 上方伸下来一块竖砖
     ans = f(i, j + 1, set(s, j, 0));                      // 清位，本格被占
-} else {
+} else {  // 否则（上面条件不成立时）
     if (i + 1 &lt; n) {                                      // 竖着摆
-        ans = f(i, j + 1, set(s, j, 1));
+        ans = f(i, j + 1, set(s, j, 1));  // 把 f(i, j + 1, set(s, j, 1)) 的结果赋给 ans
     }
     if (j + 1 &lt; m &amp;&amp; get(s, j + 1) == 0) {                // 横着摆
-        ans += f(i, j + 2, s);
+        ans += f(i, j + 2, s);  // ans 加上 f(i, j + 2, s)
     }
 }</code></pre>
 <p><strong>边界与易错</strong>：</p>
@@ -78,8 +81,12 @@ if (grid[i][j] == 1 &amp;&amp; (j == 0 || get(s, j - 1) == 0) &amp;&amp; get(s, 
 <ul><li>每格颜色取值 <code>0 ~ 3</code>，<strong>2 bit 一格</strong>，<code>m</code> 格就是 <code>2m</code> 位，状态 <code>s</code> 的 <code>[2j, 2j+1]</code> 位存第 <code>j</code> 格颜色。</li><li>填 <code>(i, j)</code> 只需知道上方 <code>(i-1, j)</code> 和左方 <code>(i, j-1)</code> 的颜色。</li><li><code>k = 2</code> 时竖直方向被迫两色交替：第 <code>n-1</code> 行与第 <code>0</code> 行同色当且仅当 <code>n</code> 是奇数。所以整题答案只看首末两行——<code>n</code> 偶数要求每列都不同，<code>n</code> 奇数要求每列都相同，否则 0。</li></ul>
 <p><strong>状态与不变量</strong>：同种草，<code>s</code> 的高位段是上一行、低位段是本行已填部分；<code>set</code> 用掩码 <code>~(3 &lt;&lt; (j &lt;&lt; 1))</code> 清两位再写。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>for (int color = 0; color &lt; k; color++) {
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；% 是取余；
+//   ++ 加 1，-- 减 1
+for (int color = 0; color &lt; k; color++) {  // for 循环：color &lt; k 时执行，每轮 color++
+    // 如果 (j == 0 || get(s, j - 1) != color) &amp;&amp; get(s, j) != color 成立，进入这个分支
     if ((j == 0 || get(s, j - 1) != color) &amp;&amp; get(s, j) != color) {
+        // 把 (ans + f(i, j + 1, set(s, j, color))) % MOD 的结果赋给 ans
         ans = (ans + f(i, j + 1, set(s, j, color))) % MOD;
     }
 }</code></pre>
@@ -95,7 +102,9 @@ if (grid[i][j] == 1 &amp;&amp; (j == 0 || get(s, j - 1) == 0) &amp;&amp; get(s, 
 <ul><li>上 = <code>get(s, j)</code>，右上 = <code>get(s, j + 1)</code>（<code>s</code> 里存的是上一行）；</li><li>左 = <code>get(s, j - 1)</code>（本行）；</li><li>左上 = <code>(i-1, j-1)</code>，<strong>不在 <code>s</code> 里</strong>（<code>s</code> 的第 <code>j-1</code> 位已经被本行覆盖），所以要单独用 <code>leftup</code> 传。</li></ul>
 <p><strong>状态与不变量</strong>：<code>f(i, j, s, leftup, k)</code>，<code>s</code> 含义同前，<code>leftup</code> 是左上角，<code>k</code> 是"还剩几个国王要摆"。返回时 <code>leftup</code> 要更新为 <code>up</code>——因为对下一格 <code>(i, j+1)</code> 来说，<code>(i, j-1)</code> 的位置变成了 <code>(i, j)</code> 的上方。</p>
 <p><strong>关键一步</strong>：</p>
-<pre><code>long long ans = f(i, j + 1, set(s, j, 0), up, k);                 // 不放
+<pre><code>// 【语法提示】long long 是 64 位整数（约 ±9×10^18），防溢出；if / else 根据条件走不同分支
+long long ans = f(i, j + 1, set(s, j, 0), up, k);                 // 不放
+// 如果 k &gt; 0 &amp;&amp; left == 0 &amp;&amp; leftup == 0 &amp;&amp; up == 0 &amp;&amp; rightup == 0 成立，进入这个分支
 if (k &gt; 0 &amp;&amp; left == 0 &amp;&amp; leftup == 0 &amp;&amp; up == 0 &amp;&amp; rightup == 0) {
     ans += f(i, j + 1, set(s, j, 1), up, k - 1);                  // 放
 }</code></pre>

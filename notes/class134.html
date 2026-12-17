@@ -39,24 +39,29 @@ a{color:var(--acc)}
 <span id="problem-code01_gausseor" aria-hidden="true"></span><h3 id="p1">一、Code01：完全平方数（HDU 5833）</h3>
 <p><strong>关键观察</strong>：乘积是完全平方数 ⟺ <strong>每个质因子的总指数都是偶数</strong>。指数只关心奇偶，就是一个比特。于是「第 i 个数选不选」是 0/1 变量，每个质因子给一条方程：被选中的数里含这个质因子的个数是偶数。这是<strong>齐次</strong>方程组（右端全 0），2000 以内一共 303 个质数，所以是 303 行、n ≤ 300 列。</p>
 <p><strong>关键一步</strong>：建列、消元、数秩。</p>
-<pre><code>// 列 i 是第 i 个数，质因子的指数奇偶翻进 mat[j][i]
-for (int i = 1; i &lt;= n; i++) {
-    long long cur = arr[i];
-    for (int j = 1; j &lt;= cnt &amp;&amp; cur != 0; j++)
+<pre><code>// 【语法提示】long long 是 64 位整数（约 ±9×10^18），防溢出；for 按「初值；条件；更新」重复执行；
+//   if / else 根据条件走不同分支；% 是取余
+// 列 i 是第 i 个数，质因子的指数奇偶翻进 mat[j][i]
+for (int i = 1; i &lt;= n; i++) {  // for 循环：i &lt;= n 时执行，每轮 i++
+    long long cur = arr[i];  // 定义 cur，初值 = arr[i]
+    for (int j = 1; j &lt;= cnt &amp;&amp; cur != 0; j++)  // for 循环：j &lt;= cnt &amp;&amp; cur != 0 时执行，每轮 j++
+        // 当 cur % prime[j] == 0 成立时循环，执行大括号里的语句
         while (cur % prime[j] == 0) { mat[j][i] ^= 1; cur /= prime[j]; }
 }
 gauss(cnt);                                  // 骨架同 133，只把 `-= *rate` 换成 `^=`
-int main = 0;
+int main = 0;  // 定义 main，初值 = 0
 for (int i = 1; i &lt;= cnt; i++) if (mat[i][i] == 1) main++;   // 秩
 return pow2[n - main] - 1;                   // 2^(n-秩) 组解，减去「一个都不选」</code></pre>
 <p>与 133 的模板对照（只差这几个符号）：</p>
-<pre><code>for (int i = 1; i &lt;= n; i++) {
-    for (int j = 1; j &lt;= n; j++) {
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   ++ 加 1，-- 减 1；swap 交换两个值
+for (int i = 1; i &lt;= n; i++) {  // for 循环：i &lt;= n 时执行，每轮 i++
+    for (int j = 1; j &lt;= n; j++) {  // for 循环：j &lt;= n 时执行，每轮 j++
         if (j &lt; i &amp;&amp; mat[j][j] == 1) continue;              // 已定格的主元行不许动
         if (mat[j][i] == 1) { swap(i, j); break; }          // 找第 i 列的主元
     }
     if (mat[i][i] == 1)
-        for (int j = 1; j &lt;= n; j++)
+        for (int j = 1; j &lt;= n; j++)  // for 循环：j &lt;= n 时执行，每轮 j++
             if (i != j &amp;&amp; mat[j][i] == 1)
                 for (int k = i; k &lt;= n + 1; k++) mat[j][k] ^= mat[i][k];
 }</code></pre>
@@ -74,26 +79,28 @@ return pow2[n - main] - 1;                   // 2^(n-秩) 组解，减去「一�
 <span id="problem-code02_minimumoperations" aria-hidden="true"></span><h3 id="p2">二、Code02：全变成 1 的最少操作次数（P2962）</h3>
 <p><strong>关键观察</strong>：每个点操作两次等于没操作，所以 <code>x_i ∈ {0,1}</code> 表示「操作奇数次还是偶数次」，答案就是 <code>x</code> 里 1 的最少个数。能改变第 i 个点状态的操作 = 操作它自己 + 操作它的每个邻居，于是每个点一条方程 <code>x_i ^ (⊕_{j~i} x_j) = 1</code>。系数矩阵就是「邻接矩阵 + 单位阵」，右端全 1。</p>
 <p><strong>关键一步</strong>：先判唯一解，多解时倒序 dfs。</p>
-<pre><code>int sign = 1;
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   ++ 加 1，-- 减 1；return 结束函数并返回结果
+int sign = 1;  // 定义 sign，初值 = 1
 for (int i = 1; i &lt;= n; i++) if (mat[i][i] == 0) { sign = 0; break; }
-if (sign == 1) {
-    ans = 0;
+if (sign == 1) {  // 如果 sign == 1 成立，进入这个分支
+    ans = 0;  // 把 0 的结果赋给 ans
     for (int i = 1; i &lt;= n; i++) ans += mat[i][n + 1];   // 唯一解：右端就是解向量
-} else {
+} else {  // 否则（上面条件不成立时）
     ans = n;                                              // 上界：全操作一遍
-    dfs(n, 0);
+    dfs(n, 0);  // 调用 dfs(n, 0)
 }
 
-void dfs(int i, int num) {
+void dfs(int i, int num) {  // 定义函数 dfs
     if (num &gt;= ans) return;                               // 剪枝（含等号）
-    if (i == 0) { ans = num; return; }
+    if (i == 0) { ans = num; return; }  // 如果 i == 0 成立，执行大括号里的语句
     if (mat[i][i] == 0) {                                 // 自由元：自己决定
-        op[i] = 0; dfs(i - 1, num);
-        op[i] = 1; dfs(i - 1, num + 1);
+        op[i] = 0; dfs(i - 1, num);  // 把 0; dfs(i - 1, num) 的结果赋给 op[i]
+        op[i] = 1; dfs(i - 1, num + 1);  // 把 1; dfs(i - 1, num + 1) 的结果赋给 op[i]
     } else {                                              // 主元：由更大的自由元决定
-        int cur = mat[i][n + 1];
+        int cur = mat[i][n + 1];  // 定义 cur，初值 = mat[i][n + 1]
         for (int j = i + 1; j &lt;= n; j++) if (mat[i][j] == 1) cur ^= op[j];
-        dfs(i - 1, num + cur);
+        dfs(i - 1, num + cur);  // 调用 dfs(i - 1, num + cur)
     }
 }</code></pre>
 <p><strong>为什么必须倒序</strong>：消元是从左往右做的，主元 i 所在行只可能在<strong>编号比 i 大</strong>的列上还有 1（编号小的列要么成了主元列、要么已经清空），而剩下有 1 的列都是自由元。所以从 n 开始往下走，影响当前主元的自由元都已经定好值。这条不变量是整套 dfs 的地基，也是 133 讲的「主元 / 自由元依赖关系」。</p>
@@ -115,17 +122,21 @@ void dfs(int i, int num) {
 <span id="problem-code03_alieninsectlegs" aria-hidden="true"></span><h3 id="p3">三、Code03：外星千足虫（P2447）</h3>
 <p><strong>关键观察</strong>：<code>x_i = 1</code> 表示 i 号是外星虫（奇数腿）。第 e 条记录就是一条方程 <code>⊕_{j ∈ 第 e 条记录} x_j = 该条总腿数的奇偶</code>。n ≤ 1000、m ≤ 2000，行比列多、方程冗余；题目要的是「最少用前 k 条」，也就是「前 k 条组成的方程组的秩第一次达到 n 的那个 k」。逐条加、每加一条求一次秩太慢，所以用位图压行：一行 32 个 <code>long long</code>，整行异或只花 32 次运算。</p>
 <p><strong>关键一步</strong>：位图 + 模板的两处小改。</p>
-<pre><code>const int BIT = 64, MAXN = 2002, MAXM = MAXN / BIT + 1;   // MAXM = 32
-long long mat[MAXN][MAXM];
+<pre><code>// 【语法提示】long long 是 64 位整数（约 ±9×10^18），防溢出；for 按「初值；条件；更新」重复执行；
+//   if / else 根据条件走不同分支；整数 / 整数是整除，小数部分丢掉
+const int BIT = 64, MAXN = 2002, MAXM = MAXN / BIT + 1;   // MAXM = 32
+long long mat[MAXN][MAXM];  // 定义变量 mat[MAXN][MAXM]
 // 第 row 行第 col 列 = mat[row][col / 64] 的第 col % 64 位
 
-void gauss(int n) {
-    need = 0;
-    for (int i = 1; i &lt;= n; i++) {
-        for (int j = i; j &lt;= n; j++)
+void gauss(int n) {  // 定义函数 gauss
+    need = 0;  // 把 0 的结果赋给 need
+    for (int i = 1; i &lt;= n; i++) {  // for 循环：i &lt;= n 时执行，每轮 i++
+        for (int j = i; j &lt;= n; j++)  // for 循环：j &lt;= n 时执行，每轮 j++
+            // 如果 get(j, i) == 1 成立，执行大括号里的语句
             if (get(j, i) == 1) { swap(i, j); need = max(need, j); break; }
         if (get(i, i) == 0) return;              // 定不了，直接停
-        for (int j = 1; j &lt;= n; j++)
+        for (int j = 1; j &lt;= n; j++)  // for 循环：j &lt;= n 时执行，每轮 j++
+            // 如果 i != j &amp;&amp; get(j, i 成立，执行 == 1) eor(i, j, n + 2)
             if (i != j &amp;&amp; get(j, i) == 1) eor(i, j, n + 2);
     }
 }</code></pre>

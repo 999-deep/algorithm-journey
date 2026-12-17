@@ -40,29 +40,33 @@ a{color:var(--acc)}
 <p><strong>为什么按这几版演进</strong>：<code>1</code> 是原 Java 逐行转写、<code>2</code> 是作者 <code>.java</code> 里注释掉的 C++ 原稿整理；本次两版自测输出逐字节一致，语义相同，差异只在写法（对照 <code>effect</code>/<code>up</code>/<code>access</code> 即可）。</p>
 <p><strong>状态与不变量</strong>：<code>fa</code> 有两种含义——splay 内的父亲，和「这条实链的父链指针」（也就是 path parent）。判据是 <code>isroot(x) = ls[fa[x]] != x &amp;&amp; rs[fa[x]] != x</code>：既不是左儿子也不是右儿子，说明 x 是某棵 splay 的根。</p>
 <p><strong>关键一步</strong>：splay 之前必须把根到 x 这条路径上的标记<strong>从上往下</strong>全放掉，所以要用一个栈（这里的 <code>sta</code>）先收齐再倒着 <code>down</code>：</p>
-<pre><code>static void splay(int x) {
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   ++ 加 1，-- 减 1
+static void splay(int x) {  // 定义函数 splay
     int siz = 0;                 // 局部栈顶指针，注意与全局 siz[] 同名
     sta[++siz] = x;
-    for (int y = x; !isroot(y); y = fa[y]) {
+    for (int y = x; !isroot(y); y = fa[y]) {  // for 循环：!isroot(y) 时执行，每轮 y = fa[y]
         sta[++siz] = fa[y];
     }
-    while (siz != 0) {
-        down(sta[siz--]);
+    while (siz != 0) {  // 当 siz != 0 成立时循环
+        down(sta[siz--]);  // 调用 down(sta[siz--])
     }
-    while (!isroot(x)) {
-        int f = fa[x];
-        if (!isroot(f)) {
+    while (!isroot(x)) {  // 当 !isroot(x) 成立时循环
+        int f = fa[x];  // 定义 f，初值 = fa[x]
+        if (!isroot(f)) {  // 如果 !isroot(f) 成立，进入这个分支
+            // 如果 lr(x 成立，执行 == lr(f)) rotate(f); else rotate(x)
             if (lr(x) == lr(f)) rotate(f); else rotate(x);
         }
-        rotate(x);
+        rotate(x);  // 调用 rotate(x)
     }
 }</code></pre>
 <p><code>access</code> 只有四行，但要理解「<code>fa[y]</code> 已经等于 x」这条前提：</p>
-<pre><code>static void access(int x) {
-    for (int y = 0; x != 0; y = x, x = fa[x]) {
-        splay(x);
-        rs[x] = y;
-        up(x);
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行
+static void access(int x) {  // 定义函数 access
+    for (int y = 0; x != 0; y = x, x = fa[x]) {  // for 循环：x != 0 时执行，每轮 y = x, x = fa[x]
+        splay(x);  // 调用 splay(x)
+        rs[x] = y;  // 把 y 的结果赋给 rs[x]
+        up(x);  // 调用 up(x)
     }
 }</code></pre>
 <p><strong>边界与易错</strong>：</p>
@@ -76,10 +80,11 @@ a{color:var(--acc)}
 <p><strong>为什么按这几版演进</strong>：<code>1</code> 是原 Java 逐行转写、<code>2</code> 是作者 <code>.java</code> 里注释掉的 C++ 原稿整理；本次两版自测输出逐字节一致，语义相同，差异只在写法（对照 <code>effect</code>/<code>up</code>/<code>access</code> 即可）。</p>
 <p><strong>状态与不变量</strong>：每个点带 <code>mulTag</code>、<code>addTag</code>，含义固定为「子树里每个点的值 = 值 × <code>mulTag</code> + <code>addTag</code>」。<code>sum[x]</code> 是 splay 子树的和，<code>siz[x]</code> 是子树点数。</p>
 <p><strong>关键一步</strong>：<code>effect</code> 四行，第 2、4 行是全部要害：</p>
-<pre><code>static void effect(int x, long long mul, long long add) {
+<pre><code>// 【语法提示】long long 是 64 位整数（约 ±9×10^18），防溢出；% 是取余
+static void effect(int x, long long mul, long long add) {  // 定义函数 effect
     arr[x]  = (arr[x]  * mul + add) % MOD;          // 自己的值
     sum[x]  = (sum[x]  * mul + siz[x] * add) % MOD; // 区间和：加要乘点数
-    mulTag[x] = mulTag[x] * mul % MOD;
+    mulTag[x] = mulTag[x] * mul % MOD;  // 把 mulTag[x] * mul % MOD 的结果赋给 mulTag[x]
     addTag[x] = (addTag[x] * mul + add) % MOD;      // 旧加法标记被新乘法放大
 }</code></pre>
 <p><strong>边界与易错</strong>：</p>
@@ -106,8 +111,12 @@ a{color:var(--acc)}
 <p><strong>为什么按这几版演进</strong>：<code>1</code> 是原 Java 逐行转写、<code>2</code> 是作者 <code>.java</code> 里注释掉的 C++ 原稿整理；本次两版自测输出逐字节一致，语义相同，差异只在写法（对照 <code>effect</code>/<code>up</code>/<code>access</code> 即可）。</p>
 <p><strong>状态与不变量</strong>：<code>arr</code> 自己的颜色，<code>lcolor</code>/<code>rcolor</code> 子树最左（最上）/最右（最下）端点的颜色，<code>colorAns</code> 子树颜色段数，<code>colorTag</code> 整段染色的懒标记（0 表示无标记，所以颜色值必须 ≥ 1）。</p>
 <p><strong>关键一步</strong>：<code>up</code> 的减法，以及 <code>reverse</code> 必须连颜色端点一起翻：</p>
-<pre><code>colorAns[x] = colorAns[ls[x]] + colorAns[rs[x]] + 1;
+<pre><code>// 【语法提示】if / else 根据条件走不同分支；++ 加 1，-- 减 1
+// 把 colorAns[ls[x]] + colorAns[rs[x]] + 1 的结果赋给 colorAns[x]
+colorAns[x] = colorAns[ls[x]] + colorAns[rs[x]] + 1;
+// 如果 ls[x] != 0 &amp;&amp; rcolor[ls[x]] == arr[x] 成立，把 colorAns[x] 减 1
 if (ls[x] != 0 &amp;&amp; rcolor[ls[x]] == arr[x]) colorAns[x]--;
+// 如果 rs[x] != 0 &amp;&amp; arr[x] == lcolor[rs[x]] 成立，把 colorAns[x] 减 1
 if (rs[x] != 0 &amp;&amp; arr[x] == lcolor[rs[x]]) colorAns[x]--;</code></pre>
 <p>翻转把中序倒过来，左右端点互换，所以 <code>reverse</code> 里除了交换 <code>ls/rs</code>，还要交换 <code>lcolor/rcolor</code>——这是本题最容易被忽略的一行。</p>
 <p><strong>边界与易错</strong>：</p>
@@ -134,10 +143,11 @@ Q 2 4</code></pre>
 <p><strong>为什么按这几版演进</strong>：<code>1</code> 是原 Java 逐行转写、<code>2</code> 是作者 <code>.java</code> 里注释掉的 C++ 原稿整理；本次两版自测输出逐字节一致，语义相同，差异只在写法（对照 <code>effect</code>/<code>up</code>/<code>access</code> 即可）。</p>
 <p><strong>状态与不变量</strong>：<code>cnt[x]</code> 是细胞点 x 的儿子里 1 的个数（0~3）；<code>stop1[x]</code> 是 splay 子树里最深的、<code>cnt != 1</code> 的点，<code>stop2[x]</code> 同理是 <code>cnt != 2</code>；<code>sig[]</code> 是信号叶子的值；<code>ans</code> 是根的输出。</p>
 <p><strong>关键一步</strong>：<code>effect</code> 一次把「整段全是 1」平移成「整段全是 2」，所以三个量同时换：</p>
-<pre><code>static void effect(int x) {
+<pre><code>// 【语法提示】swap 交换两个值
+static void effect(int x) {  // 定义函数 effect
     cnt[x] ^= 3;              // 1&lt;-&gt;2、0&lt;-&gt;3
     swap(stop1[x], stop2[x]); // 这一段的 cnt 全变了，两类 stop 互换
-    tag[x] = !tag[x];
+    tag[x] = !tag[x];  // 把 !tag[x] 的结果赋给 tag[x]
 }</code></pre>
 <p><code>up</code> 的顺序也是要害：右子树更深，所以先查 rs、再查自己、最后 ls。</p>
 <p><strong>边界与易错</strong>：</p>
@@ -164,13 +174,14 @@ Q 2 4</code></pre>
 <p><strong>为什么按这几版演进</strong>：<code>1</code> 是原 Java 逐行转写、<code>2</code> 是作者 <code>.java</code> 里注释掉的 C++ 原稿整理；本次两版自测输出逐字节一致，语义相同，差异只在写法（对照 <code>effect</code>/<code>up</code>/<code>access</code> 即可）。</p>
 <p><strong>状态与不变量</strong>：<code>access</code> 每一轮，旧的实儿子那一整棵子树 <code>val += 1</code>（它上面多了一段颜色），新接上的那一整棵子树 <code>val -= 1</code>；<code>mostl[x]</code> 是 splay 子树里最靠上（最浅）的点，正好是「这截同色段的顶端」，用它定位要加/减的子树根。路径答案 <code>val[x] + val[y] - 2*val[lca] + 1</code>。</p>
 <p><strong>关键一步</strong>：找「旧实链顶端」和「新实链顶端」，再翻成子树区间加：</p>
-<pre><code>static void access(int x) {
-    for (int y = 0; x != 0; y = x, x = fa[x]) {
-        splay(x);
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支
+static void access(int x) {  // 定义函数 access
+    for (int y = 0; x != 0; y = x, x = fa[x]) {  // for 循环：x != 0 时执行，每轮 y = x, x = fa[x]
+        splay(x);  // 调用 splay(x)
         if (rs[x] != 0) add(mostl[rs[x]], +1);  // 旧的那截断开，子树颜色数 +1
         if (y != 0)     add(mostl[y],     -1);  // 新接上的那截少了独立颜色，-1
-        rs[x] = y;
-        up(x);
+        rs[x] = y;  // 把 y 的结果赋给 rs[x]
+        up(x);  // 调用 up(x)
     }
 }</code></pre>
 <p><strong>边界与易错</strong>：</p>
@@ -196,10 +207,11 @@ Q 2 4</code></pre>
 <p><strong>为什么按这几版演进</strong>：<code>1</code> 是原 Java 逐行转写、<code>2</code> 是作者 <code>.java</code> 里注释掉的 C++ 原稿整理；本次两版自测输出逐字节一致，语义相同，差异只在写法（对照 <code>effect</code>/<code>up</code>/<code>access</code> 即可）。</p>
 <p><strong>状态与不变量</strong>：<code>father[]</code> 是边双的并查集；<code>nodeCnt[rep]</code> = 这个边双里原图点的个数；<strong>splay 里只放代表元</strong>，所以每一步都要 <code>x = find(x)</code>。这套结构里 splay 不维护任何聚合量，连 <code>up</code> 都不需要。</p>
 <p><strong>关键一步</strong>：<code>access</code> 每一步都要把「当前点」和「它的 path parent」都换成代表元，否则并查集和 splay 会各说各话：</p>
-<pre><code>static void access(int x) {
-    for (int y = 0; x != 0; y = x, x = fa[x]) {
-        splay(x);
-        rs[x] = y;
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行
+static void access(int x) {  // 定义函数 access
+    for (int y = 0; x != 0; y = x, x = fa[x]) {  // for 循环：x != 0 时执行，每轮 y = x, x = fa[x]
+        splay(x);  // 调用 splay(x)
+        rs[x] = y;  // 把 y 的结果赋给 rs[x]
         fa[x] = find(fa[x]);   // 父链指针也要同步到边双代表元
     }
 }</code></pre>
@@ -223,13 +235,14 @@ Q 2 4</code></pre>
 <p><strong>为什么按这几版演进</strong>：<code>1</code> 是原 Java 逐行转写、<code>2</code> 是作者 <code>.java</code> 里注释掉的 C++ 原稿整理；本次两版自测输出逐字节一致，语义相同，差异只在写法（对照 <code>effect</code>/<code>up</code>/<code>access</code> 即可）。</p>
 <p><strong>状态与不变量</strong>：<code>sum[x]</code> = x 代表的边双的点权和（不是单点权）；<code>sumOfSum[x]</code> = splay 子树里所有代表元的 <code>sum</code> 之和。查询路径 = 路径上各 ebcc 的和，天然做到「同一节点只算一次」。</p>
 <p><strong>关键一步</strong>：改点权要落到「边双代表元」上，所以先算差值再换根：</p>
-<pre><code>static void update(int x, int y) {
-    int delta = y - arr[x];
-    arr[x] = y;
-    x = find(x);
-    makeroot(x);
-    sum[x] += delta;
-    up(x);
+<pre><code>// 【语法提示】按右侧注释逐行读，先弄清变量含义再看流程
+static void update(int x, int y) {  // 定义函数 update
+    int delta = y - arr[x];  // 定义 delta，初值 = y - arr[x]
+    arr[x] = y;  // 把 y 的结果赋给 arr[x]
+    x = find(x);  // 把 find(x) 的结果赋给 x
+    makeroot(x);  // 调用 makeroot(x)
+    sum[x] += delta;  // sum[x] 加上 delta
+    up(x);  // 调用 up(x)
 }</code></pre>
 <p><strong>边界与易错</strong>：</p>
 <ol><li><code>up</code> 里累的是 <code>sum[x]</code>（边双权和），不是 <code>arr[x]</code>（单点权），这里混了后面全错。</li><li><code>condense</code> 里必须同步 <code>sum[root] += sum[x]</code>，否则合并后权值丢失。</li><li><code>link</code> 成环合并之后要 <code>up(x)</code>，因为 <code>sum[x]</code> 变了。</li><li>查询先 <code>find</code> 两端，<code>findroot</code> 不同直接 −1，别硬 split。</li><li><code>2 x y</code> 改的是<strong>当前边双</strong>的权和：delta 按单点权算，落到代表元上。</li></ol>
@@ -253,14 +266,16 @@ Q 2 4</code></pre>
 <p><strong>为什么按这几版演进</strong>：<code>1</code> 是原 Java 逐行转写、<code>2</code> 是作者 <code>.java</code> 里注释掉的 C++ 原稿整理；本次两版自测输出逐字节一致，语义相同，差异只在写法（对照 <code>effect</code>/<code>up</code>/<code>access</code> 即可）。</p>
 <p><strong>状态与不变量</strong>：<code>ebcc[x]</code> = splay 子树里边双个数（每个代表元算 1）；<code>queryAns[j--]</code> 从后往前填查询答案，最后正序输出。</p>
 <p><strong>关键一步</strong>：倒序扫的时候，删边变加边、查询往里补：</p>
-<pre><code>for (int i = q, j = queryCnt; i &gt;= 1; i--) {
-    int x = find(qx[i]), y = find(qy[i]);
-    if (qop[i] == 0) {
-        link(x, y);
-    } else {
-        if (x == y) queryAns[j--] = 0;
-        else {
-            split(x, y);
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
+//   ++ 加 1，-- 减 1
+for (int i = q, j = queryCnt; i &gt;= 1; i--) {  // for 循环：i &gt;= 1 时执行，每轮 i--
+    int x = find(qx[i]), y = find(qy[i]);  // 定义 x，初值 = find(qx[i]), y = find(qy[i])
+    if (qop[i] == 0) {  // 如果 qop[i] == 0 成立，进入这个分支
+        link(x, y);  // 调用 link(x, y)
+    } else {  // 否则（上面条件不成立时）
+        if (x == y) queryAns[j--] = 0;  // 如果 x == y 成立，执行 queryAns[j--] = 0
+        else {  // 否则（上面条件不成立时）
+            split(x, y);  // 调用 split(x, y)
             queryAns[j--] = ebcc[y] - 1;
         }
     }
