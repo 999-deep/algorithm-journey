@@ -83,9 +83,9 @@ for (int l = 0, r = k - 1; l < m; l++, r++) {
 
 ```cpp
 // 窗口内最大值的更新结构（单调队列）
-public static int[] maxDeque
+static int maxDeque[MAXN];
 // 窗口内最小值的更新结构（单调队列）
-public static int[] minDeque
+static int minDeque[MAXN];
 ```
 
 **窗口怎么动**：窗口是 `[l, r)`，`r` 永远指向「还没进窗口的下一个数」。
@@ -168,7 +168,7 @@ static bool ok() {
 1. 右端点 `r - 1`，不是 `r`。
 2. 无解时 `ans` 保持 `INT_MAX`，输出 `-1`。
 3. `ok()` 的空窗口判断不能省（见上）。
-4. 排序用 `Arrays.sort(arr, 0, n, (a,b) -> a[0] - b[0])`，只排前 `n` 个；C++ 对应 `std::sort(arr, arr + n, lambda)`，两端保持一致即可（多组数据时 `arr[n..]` 还留着上一组的脏数据，排进去没有意义）。
+4. 排序用 `sort(arr, arr + n, [](auto& x, auto& y){ return x[0] < y[0]; })`，只排前 `n` 个；C++ 对应 `std::sort(arr, arr + n, lambda)`，两端保持一致即可（多组数据时 `arr[n..]` 还留着上一组的脏数据，排进去没有意义）。
 5. x 跨度可到 `1e6`、答案可能到 `1e6`，`int` 够。
 
 **自测**：

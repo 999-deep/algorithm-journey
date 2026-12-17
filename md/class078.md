@@ -87,7 +87,7 @@
 1. 和题目1 是同一个骨架，`Info` 前四个字段完全一样（max、min、isBst），只是把「大小」换成「和」：多一个 `sum`，答案字段从 `maxBstSize` 换成 `maxBstSum`。
 2. `sum = 左sum + 右sum + x.val` 是纯统计，不管是不是 BST 都要算对，因为父节点可能整棵是 BST，需要用到它。
 3. `maxBstSum` 先继承 `max(左maxBstSum, 右maxBstSum)`，然后**如果** `isBst`，再用 `sum` 去更新它（`max(maxBstSum, sum)`）。原作者特意没写成「isBst ? sum : max(...)」，因为即使当前是 BST，左右子树里也可能藏着更大的 BST 和，两者都要考虑。
-4. 这里 `max/min/sum` 用 `int` 就够，原因写在原注释里：题目规定节点值在 `[-4×10^4, 4×10^4]`，最坏全树求和也就 4×10^4 × 4×10^4 = 1.6×10^9，没超 int。空孩子哨兵直接用 `Integer.MIN_VALUE / MAX_VALUE`，因为节点值撞不到这两个边界。
+4. 这里 `max/min/sum` 用 `int` 就够，原因写在原注释里：题目规定节点值在 `[-4×10^4, 4×10^4]`，最坏全树求和也就 4×10^4 × 4×10^4 = 1.6×10^9，没超 int。空孩子哨兵直接用 `INT_MIN / INT_MAX`，因为节点值撞不到这两个边界。
 5. 答案的下界：`maxBstSum` 初值 0（空树），所以**全是负数时答案是 0**，不是最大的那个负数。这一点和题目1（一定 ≥1）不同，很容易在自测时写错期望值。
 
 **状态定义**：`sum` = 子树键值和；`maxBstSum` = 子树内最大 BST 键值和（可为 0）。
@@ -258,12 +258,12 @@
 
 ## C++ 移植要点
 
-- `Integer.MIN_VALUE / MAX_VALUE` 对应 `INT_MIN / INT_MAX`。用哪个取决于原注释里对数据范围的论证，不要一律上 long long。
+- 边界哨兵用 `INT_MIN / INT_MAX`。用哪个取决于对数据范围的论证，不要一律上 long long。
 - C++ 里放进各自 `struct` 内部，`tests.cpp` 同时 include 八个文件也不会冲突；单独提交 LeetCode 时把 `struct` 改名 `Solution`、用平台给的 `TreeNode` 即可。
 - 字段名、顺序保持原样。
-- **哈希表**：`HashMap<Long,Integer>` → `unordered_map<long long,int>`；`getOrDefault(k,0)` → `count(k) ? m[k] : 0`；`put(k, get(k)-1)` → `m[k] = m[k] - 1`。
-- **链式前向星**：`head/next/to/cnt` 用 `inline static` 数组；`Arrays.fill(a, 1, n+1, v)` → `fill(a+1, a+n+1, v)`。
-- **输入输出**：`StreamTokenizer` / `BufferedReader` → `cin` + `ios::sync_with_stdio(false)`；多组数据的 `while (in.nextToken() != TT_EOF)` → `while (cin >> n)`。Code05 的输入输出量最大，这样写足够快。
+- **哈希表**：`unordered_map<long long,int>` 查询前用 `count(k)` 判存在，减一直接写 `m[k] = m[k] - 1`。
+- **链式前向星**：`head/next/to/cnt` 用 `inline static` 数组；清空区间用 `fill(a+1, a+n+1, v)`。
+- **输入输出**：用 `cin` + `ios::sync_with_stdio(false)`；多组数据写 `while (cin >> n)`。Code05 的输入输出量最大，这样写足够快。
 - **递归深度**：递归深度等于树高。本集测试里最长的链是 1 万点，在 w64devkit 默认栈下能过；如果遇到 4×10^4 的单链且栈较小。
 - **`#ifndef NO_MAIN`**：所有 `main` 都包起来，`tests.cpp` 里 `#define NO_MAIN` 后 include，既能单文件编译自测，又能整体对拍。
 - **`max`/`min` 命名**：原代码里有局部变量 `max`、`min`，C++ 中只要调用时写 `std::max` / `std::min` 就不会被局部名影响；`Info` 的字段名保持 `max/min` 不变。

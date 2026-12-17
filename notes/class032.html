@@ -46,8 +46,8 @@ set[num / 32] ^=  bit(num % 32);   // reverse
 ((set[num / 32] &gt;&gt; (num % 32)) &amp; 1) == 1;   // contains</code></pre>
 <p><strong>为什么这几个操作可以随便重复</strong>：<code>x | 1 = 1</code>、<code>x &amp; 0 = 0</code>，所以 <code>add</code>、<code>remove</code> 是幂等的；<code>x ^ 1</code> 两次回到原值，所以 <code>reverse</code> 自反。位图这一层天生不怕重复调用——但一旦外面还挂着计数器（就是第二题的 <code>ones</code>），幂等就必须自己重新保证。</p>
 <p><strong>边界与易错</strong>：</p>
-<ul><li><code>1 &lt;&lt; 31</code> 是这题移植的第一坑。合法；C++ 里对 <code>int</code> 左移 31 位是 UB。统一写 <code>(int)(1u &lt;&lt; bit)</code>。</li><li>查询时把负数右移也是实现定义行为，先转 <code>unsigned</code> 再 <code>&gt;&gt;</code>。</li><li>不检查越界：原注释「使用时 num 不要超过初始化的大小」就是约束。C++ 是静默踩内存，写错更难发现。</li><li>空间账：n 个位 = n/8 字节。<code>n = 10^6</code> 时数组 31250 个 int，约 125 KB；换成 <code>bool[]</code> 是 1 MB，换成 <code>HashSet&lt;Integer&gt;</code> 还要算哈希桶和装箱对象。</li></ul>
-<p><strong>自测</strong>：本集的 main 就是对数器——<code>n = 1000</code>，<code>10000</code> 次随机 <code>add / remove / reverse</code>，同时维护一个 <code>HashSet</code>，最后逐下标比对 <code>contains</code>。本次实跑打印：</p>
+<ul><li><code>1 &lt;&lt; 31</code> 是这题移植的第一坑。合法；C++ 里对 <code>int</code> 左移 31 位是 UB。统一写 <code>(int)(1u &lt;&lt; bit)</code>。</li><li>查询时把负数右移也是实现定义行为，先转 <code>unsigned</code> 再 <code>&gt;&gt;</code>。</li><li>不检查越界：原注释「使用时 num 不要超过初始化的大小」就是约束。C++ 是静默踩内存，写错更难发现。</li><li>空间账：n 个位 = n/8 字节。<code>n = 10^6</code> 时数组 31250 个 int，约 125 KB；换成 <code>bool[]</code> 是 1 MB，换成 <code>unordered_set&lt;int&gt;</code> 还要算哈希桶。</li></ul>
+<p><strong>自测</strong>：本集的 main 就是对数器——<code>n = 1000</code>，<code>10000</code> 次随机 <code>add / remove / reverse</code>，同时维护一个 <code>unordered_set</code>，最后逐下标比对 <code>count</code>。本次实跑打印：</p>
 <pre><code>测试开始 / 调用阶段开始 / 调用阶段结束 / 验证阶段开始 / 验证阶段结束 / 测试结束</code></pre>
 <p>全程没有「出错了!」（本次已运行）。这条能抓「字下标或位下标算错」和「最后一个字越界写坏邻位」。</p>
 <p><strong>复杂度</strong>：构造 O(n/32)；四个操作 O(1)；空间 O(n/32) 个 int。</p>

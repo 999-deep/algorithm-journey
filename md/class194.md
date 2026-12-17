@@ -409,7 +409,7 @@ delta = dist(x, low) + dist(x, high) - dist(low, high)
 
 插入 `x` 就 `+delta`，删除就 `-delta`，`sumDist` 始终是 dfn 序环上的距离和。
 
-**关键一步**：`lowerKey/higherKey` 复刻 `TreeSet.lower/higher`，要能绕回首尾；`compute` 返回虚树上的圆点数，答案取 `n - compute(x)`：
+**关键一步**：`lower_bound/upper_bound` 要能绕回首尾；`compute` 返回虚树上的圆点数，答案取 `n - compute(x)`：
 
 ```cpp
 static int lowerKey(int id) {                 // 小于 id 的最大元素，没有就绕回最后一个

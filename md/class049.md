@@ -191,7 +191,7 @@ if (debt == 0) { while (cnts[s[l]] > 0) cnts[s[l++]]--; ans = min(ans, r - l + 1
 
 ## 六、Code06：K 个不同整数的子数组
 
-**题目**：统计「不同整数个数恰好为 k」的连续子数组个数；`1 <= nums[i] <= nums.length`，`1 <= k <= nums.length`，`n <= 2×10⁴`。[LeetCode 992](https://leetcode.cn/problems/subarrays-with-k-different-integers/)
+**题目**：统计「不同整数个数恰好为 k」的连续子数组个数；`1 <= nums[i] <= nums.size()`，`1 <= k <= nums.size()`，`n <= 2×10⁴`。[LeetCode 992](https://leetcode.cn/problems/subarrays-with-k-different-integers/)
 
 **关键观察**：「恰好 k 种」不单调——扩窗种类只增，但一越过 k 就断；缩窗又可能掉到 k-1，左右都反复。改成两个「至多」做差分：**恰好 k = 至多 k − 至多 k−1**。
 

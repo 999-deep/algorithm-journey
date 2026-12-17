@@ -62,7 +62,7 @@ string hashText = MD5Core::digestHex(input);   // 32 位小写十六进制
 size_t p = 0;
 while (p + 1 &lt; hashText.size() &amp;&amp; hashText[p] == '0') p++;  // 去前导 0，保留最后一位
 return hashText.substr(p);  // 返回 hashText.substr(p)</code></pre>
-<p><code>p + 1 &lt; size</code> 是给「值为 0」留一位 <code>&quot;0&quot;</code>，跟 <code>BigInteger.toString(16)</code> 的行为对齐。</p>
+<p><code>p + 1 &lt; size</code> 是给「值为 0」留一位 <code>&quot;0&quot;</code>，跟「大整数转十六进制串」的行为对齐。</p>
 <p><strong>边界与易错</strong>：</p>
 <ul><li><strong>输出不保证 32 位</strong>：撞上前导 0 就会短一位。把哈希值当定长字符串去比较、去切片，是这里最容易犯的错。</li><li>哈希值<strong>大小写敏感</strong>：<code>Zuochengyun</code> 和 <code>zuochengyun</code> 是两个完全不同的输入，输出无关（演示里第 4、5、6 个就是这种）。</li><li>MD5 吃的是<strong>字节流</strong>：中文先按 UTF-8 编码再算；C++ 的 <code>std::string</code> 本身就是字节串，调用方按 UTF-8 传入即等价。tests 里专门验了「左程云」「éé」和多字节边界。</li><li>算法不可用时，移植版<strong>刻意不崩</strong>，返回空串。</li></ul>
 <p><strong>自测</strong>：本次已运行，7 个输出依次是</p>
@@ -78,7 +78,7 @@ f4d6fa5996b318a106dccf5ae11be521
 <hr>
 <h3 id="p4">四、演示二：2^20 个串的不同哈希数与 <code>% 13</code> 分布（课件第 3 页「均匀性」）</h3>
 <p><strong>关键观察</strong>：枚举字符集 <code>{'a','b'}</code>、长度 20 的全部串，共 <code>2^20 = 1048576</code> 个。如果「不同字符串数」等于「不同哈希值数」，说明 <strong>100 万个样本里一次碰撞都没有</strong>，这是性质 4 的实证；再把哈希值 <code>% 13</code>，看 13 个桶是不是差不多大。</p>
-<p><strong>关键一步</strong>：把哈希值当十六进制串滚动取模，一行替代 <code>BigInteger.mod</code>：</p>
+<p><strong>关键一步</strong>：把哈希值当十六进制串滚动取模，一行替代大整数取模：</p>
 <pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；a ? b : c：条件真取 b，假取 c；% 是取余
 int ans = 0;  // 定义 ans，初值 = 0
 for (char c : hashCode) {  // for 循环：按括号里的规则重复执行
@@ -109,7 +109,7 @@ for (char c : hashCode) {  // for 循环：按括号里的规则重复执行
 <pre><code>for 每一行 s:
     写入文件 hash(s) % 1000
 for 每个小文件:
-    读进内存（约 1GB），用 HashMap&lt;string,int&gt; 统计
+    读进内存（约 1GB），用 unordered_map&lt;string,int&gt; 统计
     记录该文件的 top1
 最后在 1000 个 top1 里再取最大</code></pre>
 <p><strong>边界与易错</strong>：</p>

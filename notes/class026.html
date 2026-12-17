@@ -30,14 +30,14 @@ a{color:var(--acc)}
 <p><strong>本集解决什么</strong>：这一集不解题，只把三个「容器/工具」的语义钉死——哈希表按什么判等（值还是身份）、有序表在哈希表之上多出哪些能力（floor/ceiling 与去重）、比较器到底在定义什么（优先级方向）。三份文件都是<strong>演示程序</strong>：有 <code>main</code>、只打印、不读输入，所以转写目标不是算法正确，再用随机对拍把容器语义固定住。</p>
 <p><strong>先学什么</strong>：PPT 第 1 页原话是「前置知识：无」，但是任何语言都有对等的概念」「后续有专门的章节来详解哈希函数、有序表，这节课就是常规用法展示」。所以本集没有硬前置，属于 <a href="../notes/class001.html">001 学习算法的语言问题</a> 之后的容器速查课；原理（哈希函数、红黑树）留到后续章节，这里只管怎么用。</p>
 <h3>题目目录</h3>
-<ul><li><a href="#p1">哈希表：== 与 equals、HashSet / HashMap、数组替代、身份 key</a></li><li><a href="#p2">有序表：TreeMap / TreeSet 与堆</a></li><li><a href="#p3">比较器：排序优先级、去重、字典序</a></li></ul>
+<ul><li><a href="#p1">哈希表：指针相等与值相等、unordered_set / unordered_map、数组替代、身份 key</a></li><li><a href="#p2">有序表：map / set 与堆</a></li><li><a href="#p3">比较器：排序优先级、去重、字典序</a></li></ul>
 <p><strong>文件</strong></p>
 <table><thead><tr><th>文件</th><th>内容</th><th>输出</th></tr></thead><tbody><tr><td><a href="../source.html?file=cpp/class026/Code01_HashSetAndHashMap.cpp">Code01_HashSetAndHashMap.cpp</a></td><td>哈希表四段演示</td><td>21 行固定输出</td></tr><tr><td><a href="../source.html?file=cpp/class026/Code02_TreeSetAndTreeMap.cpp">Code02_TreeSetAndTreeMap.cpp</a></td><td>有序表 + 堆演示</td><td>23 行固定输出</td></tr><tr><td><a href="../source.html?file=cpp/class026/Code03_Comparator.cpp">Code03_Comparator.cpp</a></td><td>比较器演示</td><td>28 行固定输出</td></tr><tr><td><a href="../source.html?file=cpp/class026/tests.cpp">tests.cpp</a></td><td>三段输出的逐字节比对 + 随机对拍</td><td><code>all pass</code></td></tr></tbody></table>
 <p>三个实现都把原 <code>main</code> 里的一段段演示拆成了带 <code>ostream&amp;</code> 的静态函数（<code>demo(os)</code> 按原顺序拼回来），这样 <code>tests.cpp</code> 能 <code>#define NO_MAIN</code> 后 include 进来，把输出重定向到字符串比对。</p>
 <hr>
-<span id="problem-code01_hashsetandhashmap" aria-hidden="true"></span><h3 id="p1">一、Code01：哈希表（HashSet / HashMap）</h3>
-<p><strong>关键观察</strong>：四段演示其实只回答一个问题——<strong>key 的「相等」由谁定义</strong>。<code>==</code> 只比引用，<code>equals</code>/<code>hashCode</code> 才比值；而 <code>HashMap</code> 的整个行为（去重、<code>contains</code>、<code>size</code>）都由这两者决定。自定义类不重写它们，就自动退化成「按对象身份判等」，这是本集最容易被忽略的一句。</p>
-<p><strong>为什么先讲 <code>==</code> 和 <code>equals</code></strong>：<code>new</code> 两个内容相同的 <code>String</code>，<code>str1 == str2</code> 是 <code>false</code>（两块内存），<code>str1.equals(str2)</code> 是 <code>true</code>（内容一样）。作者用这一对先立规矩，后面所有容器行为都是它的推论：<code>set.add(str1)</code> 之后 <code>contains(&quot;Hello&quot;)</code>、<code>contains(str2)</code> 都是 <code>true</code>，再 <code>add(str2)</code> 不会变大——<code>size</code> 数的是<strong>不同 key 的个数</strong>，不是插入次数。</p>
+<span id="problem-code01_hashsetandhashmap" aria-hidden="true"></span><h3 id="p1">一、Code01：哈希表（unordered_set / unordered_map）</h3>
+<p><strong>关键观察</strong>：四段演示其实只回答一个问题——<strong>key 的「相等」由谁定义</strong>。指针 <code>==</code> 只比地址，<code>operator==</code> 和哈希仿函数才比值；而 <code>unordered_map</code> 的整个行为（去重、<code>count</code>/<code>find</code>、<code>size</code>）都由这两者决定。自定义类不提供 <code>operator==</code> 与哈希仿函数，就只能用指针当 key，退化成「按对象身份判等」，这是本集最容易被忽略的一句。</p>
+<p><strong>为什么先讲「指针相等」和「值相等」</strong>：两个内容相同的 <code>string</code> 对象 <code>str1</code>、<code>str2</code>，取地址后 <code>&amp;str1 == &amp;str2</code> 是 <code>false</code>（两块内存），而 <code>str1 == str2</code> 是 <code>true</code>（内容一样）。后面所有容器行为都是它的推论：<code>set.insert(&amp;str1)</code> 之后 <code>count(&amp;str1)</code> 是 <code>true</code>、<code>count(&amp;str2)</code> 是 <code>false</code>，再 <code>insert(&amp;str2)</code> 会让 <code>size</code> 变大——<code>size</code> 数的是<strong>不同 key 的个数</strong>，不是插入次数。</p>
 <p><strong>关键一步</strong>：C++ 里有两处语义是反的，必须手写还原。</p>
 <pre><code>// 【语法提示】string 是字符串类型
 const string* ref1 = &amp;str1;  // 定义 string 指针/引用 ref1，初值 = &amp;str1
@@ -56,11 +56,11 @@ true
 true
 1
 true</code></pre>
-<p>第 5 行那个 <code>1</code> 是关键：它证明 <code>add(str2)</code> 没加进去。这条能抓两类错——把 <code>equals</code> 写成 <code>==</code>（第 3、4 行会变 <code>false</code>），以及拿 <code>operator[]</code> 当 <code>get</code> 用（第 12 行的 <code>0</code> 会变 <code>1</code>）。</p>
+<p>第 5 行那个 <code>1</code> 是关键：它证明 <code>add(str2)</code> 没加进去。这条能抓两类错——把值相等写成指针相等（第 3、4 行会变 <code>false</code>），以及拿 <code>operator[]</code> 当查询用（第 12 行的 <code>0</code> 会变 <code>1</code>）。</p>
 <p><strong>复杂度</strong>：哈希表增删改查平均 O(1)、最坏 O(n)（全部冲突）；数组替代是 O(1) 寻址但空间必须等于 key 值域（这里是 <code>int[100]</code>）。本演示数据量是常数级。</p>
 <hr>
-<span id="problem-code02_treesetandtreemap" aria-hidden="true"></span><h3 id="p2">二、Code02：有序表（TreeMap / TreeSet）与堆</h3>
-<p><strong>关键观察</strong>：有序表 = 哈希表 + <strong>顺序</strong>。增删改查的用法完全一样，多出来的全是「和序有关」的操作：<code>firstKey</code>/<code>lastKey</code>/<code>floorKey</code>/<code>ceilingKey</code>。而它的判等规则换成了<strong>比较器</strong>——比较结果为 0 就视为同一个元素，所以有序表天然去重；堆则只保证堆顶最优，既不去重也不保证遍历有序。</p>
+<span id="problem-code02_treesetandtreemap" aria-hidden="true"></span><h3 id="p2">二、Code02：有序表（map / set）与堆</h3>
+<p><strong>关键观察</strong>：有序表 = 哈希表 + <strong>顺序</strong>。增删改查的用法完全一样，多出来的全是「和序有关」的操作：<code>begin()</code>/<code>rbegin()</code>/<code>upper_bound</code>/<code>lower_bound</code>。而它的判等规则换成了<strong>比较器</strong>——比较结果为 0 就视为同一个元素，所以有序表天然去重；堆则只保证堆顶最优，既不去重也不保证遍历有序。</p>
 <p><strong>状态与不变量</strong>：</p>
 <table><thead><tr><th>结构</th><th>不变式</th></tr></thead><tbody><tr><td><code>map</code> / <code>set</code></td><td>中序遍历严格升序，key 唯一</td></tr><tr><td><code>priority_queue</code></td><td>完全二叉树，任意父节点在比较器意义下不劣于子节点</td></tr></tbody></table>
 <p><strong>关键一步</strong>：<code>floorKey</code> 和 <code>ceilingKey</code> 在 C++ 里没有现成 API，两个边界函数必须分清——</p>
@@ -92,7 +92,7 @@ sort(arr.begin(), arr.end(), [](const Employee* a, const Employee* b) {  // 调�
     return a-&gt;company != b-&gt;company ? (a-&gt;company &lt; b-&gt;company)  // 返回这一行表达式的计算结果
                                     : (a-&gt;age &lt; b-&gt;age);
 });</code></pre>
-<p><strong>关键一步</strong>：去重与否，全看比较链走到最后是否判成 0。只想按年龄比，<code>TreeSet</code> 就把同年龄的人当同一个；想不去重，就得再加维度，最后用「身份」兜底：</p>
+<p><strong>关键一步</strong>：去重与否，全看比较链走到最后是否判成 0。只想按年龄比，<code>set</code> 就把同年龄的指针当同一个 key；想不去重，就得再加维度，最后用「身份」兜底：</p>
 <pre><code>// 【语法提示】if / else 根据条件走不同分支；return 结束函数并返回结果
 bool operator()(const Employee* a, const Employee* b) const {
     // 如果 a-&gt;company != b-&gt;company 成立，返回 a-&gt;company &lt; b-&gt;company
@@ -100,12 +100,12 @@ bool operator()(const Employee* a, const Employee* b) const {
     // 如果 a-&gt;age != b-&gt;age 成立，返回 a-&gt;age &lt; b-&gt;age
     if (a-&gt;age != b-&gt;age) return a-&gt;age &lt; b-&gt;age;
 }</code></pre>
-<p>所以直接对字符串对象调用比较方法，实际是在比对象身份；C++ 用地址等价替换。</p>
-<p><strong>字典序</strong>：<code>&quot;abcde&quot;.compareTo(&quot;ks&quot;)</code> 是 <code>-10</code>（<code>'a'-'k' = 97-107</code>），反过来是 <code>10</code>。前缀相同时返回长度差——不是「随便一个负数」。<code>std::string::compare</code> 标准只保证符号，libstdc++ 恰好也给 <code>-10</code>，但不可依赖。</p>
+<p>所以这里用指针地址作为最后的比较维度，保证不同对象能被区分。</p>
+<p><strong>字典序</strong>：<code>&quot;abcde&quot;.compare(&quot;ks&quot;)</code> 是 <code>-10</code>（<code>'a'-'k' = 97-107</code>），反过来是 <code>10</code>。前缀相同时返回长度差——不是「随便一个负数」。<code>std::string::compare</code> 标准只保证符号，libstdc++ 恰好也给 <code>-10</code>，但不可依赖。</p>
 <p><strong>边界与易错</strong>：</p>
-<ol><li><code>o1.age - o2.age</code> 会整型溢出，只是本集年龄 ≤ 60 才没炸；真实数据一律写 <code>&lt;</code>。</li><li><code>std::sort</code> <strong>不稳定</strong>，需要保住相等元素的相对顺序就换 <code>stable_sort</code>。本演示三段排序的 key 都不重复，所以看不出差别。</li><li>谓词必须满足严格弱序：写成 <code>&lt;=</code> 会让 <code>sort</code> 越界（UB），<code>set</code> 会认为两个相等的元素谁都不小于谁之外的怪状态。</li><li>用 <code>set&lt;Employee&gt;</code>（存副本）就没有「身份」了，兜底比较失效——必须 <code>set&lt;指针&gt;</code> 或存下标。</li><li><code>TreeSet</code> 判等只看比较器，和 <code>equals</code> 无关；<code>HashSet</code> 判等只看 <code>hashCode</code>/<code>equals</code>，和比较器无关。两套规则互不相干。</li><li>此时 <code>treeSet2</code> 会误去重；实践概率可忽略，C++ 用地址不存在这个问题。</li></ol>
-<p><strong>自测</strong>：跑 main 应输出 28 行（本次已运行）。第一段是年龄升序 <code>19,23,27,35,55,60</code> 而公司跟着乱序；第三段公司升序后 <code>1 , 35</code> 排在 <code>1 , 60</code> 之前；两个 <code>size</code> 分别是 <code>6 → 6</code>（按年龄判等，拒绝同年龄新对象）和 <code>6 → 7</code>（地址兜底，不拒绝）；末两行 <code>-10</code> / <code>10</code>。前两组数字能抓「该去重没去重」，最后两行能抓「把 compareTo 写成只返回 ±1」。</p>
-<p><strong>复杂度</strong>：<code>sort</code> O(n log n)；<code>set</code> 单次插入 O(log n)；<code>compareTo</code> O(min(len1,len2))。</p>
+<ol><li><code>o1.age - o2.age</code> 会整型溢出，只是本集年龄 ≤ 60 才没炸；真实数据一律写 <code>&lt;</code>。</li><li><code>std::sort</code> <strong>不稳定</strong>，需要保住相等元素的相对顺序就换 <code>stable_sort</code>。本演示三段排序的 key 都不重复，所以看不出差别。</li><li>谓词必须满足严格弱序：写成 <code>&lt;=</code> 会让 <code>sort</code> 越界（UB），<code>set</code> 会认为两个相等的元素谁都不小于谁之外的怪状态。</li><li>用 <code>set&lt;Employee&gt;</code>（存副本）就没有「身份」了，兜底比较失效——必须 <code>set&lt;指针&gt;</code> 或存下标。</li><li><code>set</code> 判等只看比较器，和 <code>operator==</code> 无关；<code>unordered_set</code> 判等只看哈希/<code>operator==</code>，和比较器无关。两套规则互不相干。</li><li>此时 <code>treeSet2</code> 会误去重；实践概率可忽略，C++ 用地址不存在这个问题。</li></ol>
+<p><strong>自测</strong>：跑 main 应输出 28 行（本次已运行）。第一段是年龄升序 <code>19,23,27,35,55,60</code> 而公司跟着乱序；第三段公司升序后 <code>1 , 35</code> 排在 <code>1 , 60</code> 之前；两个 <code>size</code> 分别是 <code>6 → 6</code>（按年龄判等，拒绝同年龄新对象）和 <code>6 → 7</code>（地址兜底，不拒绝）；末两行 <code>-10</code> / <code>10</code>。前两组数字能抓「该去重没去重」，最后两行能抓「把比较函数写成只按单一维度判断」。</p>
+<p><strong>复杂度</strong>：<code>sort</code> O(n log n)；<code>set</code> 单次插入 O(log n)；<code>compare</code> O(min(len1,len2))。</p>
 <hr>
 <details>
 <summary>编译、自测与验证记录（点开）</summary>

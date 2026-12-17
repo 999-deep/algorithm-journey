@@ -18,7 +18,7 @@
 
 ## 一、LeetCode 215：数组中的第 K 个最大元素
 
-**题目**（[LeetCode 215](https://leetcode.cn/problems/kth-largest-element-in-an-array/)）：给整数数组 `nums` 和 `k`（`1 ≤ k ≤ nums.length`），返回**排序后**第 k 个最大元素（不是第 k 个不同的元素），要求 `O(n)`。样例 `[3,2,1,5,6,4], k = 2` 答案是 `5`。
+**题目**（[LeetCode 215](https://leetcode.cn/problems/kth-largest-element-in-an-array/)）：给整数数组 `nums` 和 `k`（`1 ≤ k ≤ nums.size()`），返回**排序后**第 k 个最大元素（不是第 k 个不同的元素），要求 `O(n)`。样例 `[3,2,1,5,6,4], k = 2` 答案是 `5`。
 
 **关键观察**：第 k 大 = 升序排好后下标 `n-k` 上的数。所以入口只做一次翻译，剩下的问题被抽象成——
 

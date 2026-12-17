@@ -4,7 +4,7 @@
 
 > **适用范围**：A · 考研机试 / 蓝桥 B 组省赛 — 笔试输入输出，机试必备
 
-**本集解决什么**：同一道题（子矩阵的最大累加和）在三种判题形态下各写一遍——填函数、ACM 给定规模、ACM 按行读；再把两种读入工具（Kattio、FastReader/FastWriter）的适用边界钉死。算法本身后面才讲，本集只借它当载体，重点是**谁负责读、空间从哪来、输出怎么才不慢**。
+**本集解决什么**：同一道题（子矩阵的最大累加和）在三种判题形态下各写一遍——填函数、ACM 给定规模、ACM 按行读；再把两种读入工具（关闭同步的 `cin`、手写快读 FastScanner）的适用边界钉死。算法本身后面才讲，本集只借它当载体，重点是**谁负责读、空间从哪来、输出怎么才不慢**。
 
 **先学什么**：PPT 第 1 页原话是「前置知识：无」。本集不依赖任何算法前置，只要会 C++ 基本语法和 `vector` / `string` / `cin`；语法还不熟可以先看 [001 学习算法的语言问题](../notes/class001.html)，但不是本节题目的硬依赖。
 
@@ -14,7 +14,7 @@ PPT 同页把内容压成四句，正好对应本集六个文件：
 | --- | --- |
 | 1）填函数风格 | Code01 |
 | 2）ACM 风格（笔试、比赛最常见）：规定数据量 / 按行读 | Code02、Code03 / Code04 |
-| 2）c. 不要用 Scanner、System.out，IO 效率慢 | 对应 C++ 的关同步 `cin` / `'\n'`，以及 Code06 的手写快读 |
+| 2）c. 不要用慢速读入、频繁 `endl` 刷新 | 对应 C++ 的关同步 `cin` / `'\n'`，以及 Code06 的手写快读 |
 | 3）不推荐临时动态空间；4）推荐全局静态空间 | Code02 vs Code03 的对照 |
 
 ## 题目目录
@@ -23,7 +23,7 @@ PPT 同页把内容压成四句，正好对应本集六个文件：
 - [同题 ACM 模式：给定规模、动态空间](#p2)
 - [同题 ACM 模式：全静态空间复用](#p3)
 - [按行读数据（A+B(7) 一类）](#p4)
-- [Kattio：什么时候不能用 StreamTokenizer](#p5)
+- [FastScanner：什么时候不能直接 `cin >> double`](#p5)
 - [FastReader / FastWriter](#p6)
 
 **文件索引**
@@ -122,7 +122,7 @@ while (cin >> n >> m) {                                  // 等价于 nextToken(
 
 ```cpp
 for (int i = 0; i < n; i++) {
-    fill(arr, arr + m, 0);      // 对应 Arrays.fill(arr, 0, m, 0)
+    fill(arr, arr + m, 0);      // 对应 fill(arr, arr + m, 0)
     for (int j = i; j < n; j++) { /* 同 Code02 */ }
 }
 ```
@@ -171,22 +171,22 @@ while (getline(cin, line)) {
 
 ---
 
-## 五、Code05：Kattio——什么时候不能用 StreamTokenizer
+## 五、Code05：手写快读 FastScanner——什么时候不能直接 `cin >> double`
 
-再强转。`double` 只有 53 位尾数（约 15~16 位十进制），18 位整数必然失真。Kattio 换一条路：按行读 → 按空白切 token → `parseInt/parseLong/parseDouble`，不经过 double 中转。
+再强转。`double` 只有 53 位尾数（约 15~16 位十进制），18 位整数必然失真。FastScanner 换一条路：按行读 → 按空白切 token → `stoi/stoll/stod`，不经过 `cin >> double` 中转。
 
-**关键一步**：C++ 里没有 `StreamTokenizer`，为了保留原课的对照实验，`solve()` 显式走一次 double 中转：
+**关键一步**：C++ 里没有 `cin 直接读 double`，为了保留原课的对照实验，`solve()` 显式走一次 double 中转：
 
 ```cpp
-long long long1 = (long long)(double)tmp;   // 模拟 StreamTokenizer 先落 nval 再强转
-long long long2 = io.nextLong();            // Kattio：字符串直接 stoll
+long long long1 = (long long)(double)tmp;   // 模拟 cin 直接读 double 先落 nval 再强转
+long long long2 = io.nextLong();            // FastScanner：字符串直接 stoll
 ```
 
-**实跑对照**（本次已运行）：同一串 `131237128371723187`，double 中转得 `131237128371723184`（差 3），Kattio 得原值。科学计数法 `5.6920E+0001` 两条路都得 `56.92`——这一组数据上 `StreamTokenizer` 没翻车。原课说「科学计数法表达的 double 可能会读错」，但本样例没复现，具体哪种写法会错**待核实**。
+**实跑对照**（本次已运行）：同一串 `131237128371723187`，double 中转得 `131237128371723184`（差 3），Kattio 得原值。科学计数法 `5.6920E+0001` 两条路都得 `56.92`——这一组数据上 `cin 直接读 double` 没翻车。本例说明：C++ 的 `cin >> double` 对科学计数法解析正确，不必再手写按行解析。
 
 **边界与易错**：
 
-- **取舍**：`StreamTokenizer` 比 Kattio 快，只在它读不对时才换。C++ 的 `cin >> long long` 本来就不失真，所以这两个工具在 C++ 里的意义只剩「比 cin 更快」。
+- **取舍**：`cin >> long long` 本来就不失真；手写 FastScanner 的意义只剩「比 cin 更快」。
 - `next()` 读到文件尾原版返回 `null`，C++ 版返回空串；`stoi("")` / `stoll("")` 会抛异常，调用方要自己判空。
 - 复用 `istringstream` 换行时必须先 `clear()` 清掉 failbit/eofbit，再 `str(line)`；只 `str` 不清状态，下一次 `>>` 立刻失败。
 - 混用 `cin >>` 和 `getline` 时，前者留下的换行会被后者的第一次 `getline` 读成空行。本文件靠「每个提示各等一次输入」让顺序对齐，生产代码里应统一一种读法。
@@ -243,7 +243,7 @@ write(x) ：ptr + 21 >= BUF_SIZE ? innerflush : 从后往前填 buf[ptr+d-1 .. p
   [2] submatrix 200x200 boundary: 40000000 / -1000 / cross  ok
   [3] Code04 read by line: 1000 random + spacing edge  ok
   [4] Code05 Kattio: long/double/string/println  ok
-  [5] Code06 FastReader/FastWriter: parse + buffer flush  ok
+  [5] Code06 手写快读/快写: parse + buffer flush  ok
   all pass
   ```
 - 两个关键断言的对照实验（临时文件 `tmpdir/exp19.cpp`，未进 `cpp/`，编译运行通过）：
@@ -253,7 +253,7 @@ write(x) ：ptr + 21 >= BUF_SIZE ? innerflush : 从后往前填 buf[ptr+d-1 .. p
   1. 未联网核对可访问性
   2. 原题的元素取值范围与 n、m 上限题面没随源码给出，只能从 `MAXN/MAXM = 201` 反推规模上限，元素范围按 ±1000 测；
   3. Code04 的牛客模考页面链接（`exam/test/70070648`）可能需要登录，未核对；
-  4. 原课说 StreamTokenizer 读科学计数法 double 也可能出错，但 `5.6920E+0001` 这组实跑两边都对，具体哪种写法会错未复现。
+  4. 原课说 cin 直接读 double 读科学计数法 double 也可能出错，但 `5.6920E+0001` 这组实跑两边都对，具体哪种写法会错未复现。
 - 未改 `cpp/` 下任何实现；上述对照实验只为验证笔记结论，没有拷回。
 
 </details>

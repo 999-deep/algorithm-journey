@@ -66,10 +66,11 @@ for (int l = 0, r = k - 1; l &lt; m; l++, r++) {  // for 循环：l &lt; m 时�
 <span id="problem-code02_longestsubarrayabsolutelimit" aria-hidden="true"></span><h3 id="p2">二、Code02：绝对差不超过限制的最长连续子数组</h3>
 <p><strong>题目</strong>：数组 <code>nums</code> 和整数 <code>limit</code>，求最长连续子数组，使得其中任意两元素差的绝对值 <code>&lt;= limit</code>；不存在返回 0。</p>
 <p><strong>关键观察</strong>：「任意两元素差 <code>&lt;= limit</code>」等价于「<strong>最大值 − 最小值 <code>&lt;= limit</code></strong>」——差最大的那一对一定是极值对。于是问题变成：滑动窗口里维持 <code>max</code> 和 <code>min</code>，两个单调队列一人负责一个。原注释：</p>
-<pre><code>// 窗口内最大值的更新结构（单调队列）
-public static int[] maxDeque
+<pre><code>// 【语法提示】按右侧注释逐行读，先弄清变量含义再看流程
+// 窗口内最大值的更新结构（单调队列）
+static int maxDeque[MAXN];  // 定义变量 maxDeque[MAXN]
 // 窗口内最小值的更新结构（单调队列）
-public static int[] minDeque</code></pre>
+static int minDeque[MAXN];  // 定义变量 minDeque[MAXN]</code></pre>
 <p><strong>窗口怎么动</strong>：窗口是 <code>[l, r)</code>，<code>r</code> 永远指向「还没进窗口的下一个数」。</p>
 <blockquote><p><code>// [l,r)，r永远是没有进入窗口的、下一个数所在的位置</code></p></blockquote>
 <p>每个 <code>l</code> 都尽量把 <code>r</code> 往右推，推不动了就记一次答案 <code>r - l</code>，然后让 <code>l</code> 往右一格。因为 <code>l</code> 增加时最优 <code>r</code> 不会回退（窗口变窄后条件更容易满足），所以双指针一遍扫完。</p>
@@ -114,7 +115,7 @@ static bool ok() {  // 定义函数 ok
 }</code></pre>
 <p>于是 <code>0 - 0 &gt;= d</code> 在 <code>d == 0</code> 时成立，<code>while</code> 一步都不走、<code>r</code> 还是 0，接着 <code>arr[r - 1][0]</code> 就越界了。C++ 版在 <code>ok()</code> 开头加了空窗口返回 <code>false</code>：<code>d &gt;= 1</code> 时行为与原版完全一致，<code>d == 0</code> 时正确得到 0（单滴水滴时间差就是 0）。tests 里专门放了 <code>d = 0</code> 的用例。<strong>待核实</strong>：原题数据范围给了 <code>1 &lt;= D</code>，这个分支在正式数据上走不到。</p>
 <p><strong>边界与易错</strong>：</p>
-<ol><li>右端点 <code>r - 1</code>，不是 <code>r</code>。</li><li>无解时 <code>ans</code> 保持 <code>INT_MAX</code>，输出 <code>-1</code>。</li><li><code>ok()</code> 的空窗口判断不能省（见上）。</li><li>排序用 <code>Arrays.sort(arr, 0, n, (a,b) -&gt; a[0] - b[0])</code>，只排前 <code>n</code> 个；C++ 对应 <code>std::sort(arr, arr + n, lambda)</code>，两端保持一致即可（多组数据时 <code>arr[n..]</code> 还留着上一组的脏数据，排进去没有意义）。</li><li>x 跨度可到 <code>1e6</code>、答案可能到 <code>1e6</code>，<code>int</code> 够。</li></ol>
+<ol><li>右端点 <code>r - 1</code>，不是 <code>r</code>。</li><li>无解时 <code>ans</code> 保持 <code>INT_MAX</code>，输出 <code>-1</code>。</li><li><code>ok()</code> 的空窗口判断不能省（见上）。</li><li>排序用 <code>sort(arr, arr + n, [](auto&amp; x, auto&amp; y){ return x[0] &lt; y[0]; })</code>，只排前 <code>n</code> 个；C++ 对应 <code>std::sort(arr, arr + n, lambda)</code>，两端保持一致即可（多组数据时 <code>arr[n..]</code> 还留着上一组的脏数据，排进去没有意义）。</li><li>x 跨度可到 <code>1e6</code>、答案可能到 <code>1e6</code>，<code>int</code> 够。</li></ol>
 <p><strong>自测</strong>：</p>
 <ul><li><code>4 5</code> / <code>(6,3) (2,4) (4,10) (12,15)</code> → <code>2</code>（洛谷官方样例，本次已运行）。样例解释原话：把花盆放在 <code>x = 4…6</code> 的位置，接到 <code>(4,10)</code> 和 <code>(6,3)</code>，时间差 <code>10-3 = 7 &gt;= 5</code>，宽度 2。</li><li><code>2 100</code> / <code>(1,1) (2,2)</code> → <code>-1</code>（高度差只有 1，接不满 100 秒，本次已运行）。</li><li>高度全相等时 <code>d &gt; 0</code> 必须 <code>-1</code>、<code>d = 0</code> 必须 <code>0</code>；单点同理（tests 覆盖）。</li></ul>
 <p><strong>复杂度</strong>：排序 <code>O(n log n)</code>，双指针 <code>O(n)</code>；空间 <code>O(n)</code>。</p>

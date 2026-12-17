@@ -31,7 +31,7 @@ a{color:var(--acc)}
 <p><strong>先学什么</strong>：PPT 第 1 页<strong>没有</strong>「前置知识」这一栏，原话只有「建议：不要跳过，非常重要的自我验证技巧」，所以本集不吃前置课。靶子用的三个排序在 <a href="../notes/class004.html">004 选择、冒泡、插入排序</a> 里已经拆过，这里只讲它们在对拍语境下的角色。再往后每一集的自测都是这套东西的复用。</p>
 <p><strong>PPT 为什么单开一集讲这个</strong>：第 1 页列的场景就是日常——面试题找不到在线评测、笔试前几个用例过了但大数据量直接崩、崩了还不告诉你哪个用例。这三种情况都只能靠自己造数据定位。</p>
 <h3>题目目录</h3>
-<ul><li><a href="#p1">对数器的六个步骤</a></li><li><a href="#p2">造数据：randomArray 与 Math.random() 的三步推导</a></li><li><a href="#p3">复制与比对：copyArray / sameArray</a></li><li><a href="#p4">三个靶子排序在对拍里各暴露什么</a></li><li><a href="#p5">抄成模板：以后每题怎么用</a></li></ul>
+<ul><li><a href="#p1">对数器的六个步骤</a></li><li><a href="#p2">造数据：randomArray 与 randInt 的三步换算</a></li><li><a href="#p3">复制与比对：copyArray / sameArray</a></li><li><a href="#p4">三个靶子排序在对拍里各暴露什么</a></li><li><a href="#p5">抄成模板：以后每题怎么用</a></li></ul>
 <p><strong>文件</strong>：实现 <a href="../source.html?file=cpp/class005/Validator.cpp">Validator.cpp</a>（对数器框架 + 三个排序 + 演示 <code>main</code>，5 万轮随机对拍）；对拍 <a href="../source.html?file=cpp/class005/tests.cpp">tests.cpp</a>。</p>
 <hr>
 <span id="problem-validator" aria-hidden="true"></span><h3 id="p1">一、对数器的六个步骤</h3>
@@ -47,20 +47,15 @@ a{color:var(--acc)}
 <p><strong>自测</strong>（本次已运行，见文末验证记录）：demo main 跑 5 万轮（<code>N = 200</code>、<code>V = 1000</code>），输出「测试开始 / 测试结束」、exit 0；<code>tests.cpp</code> 复刻同一流程 2000 轮，断言「选择 == 冒泡」「选择 == 插入」。能抓到「三方结果不一致 ⇒ 至少一方写错」，抓不到三方错法一致的情况。</p>
 <p><strong>复杂度</strong>：单轮是 3 个 <code>O(n²)</code> 排序加一次 <code>O(n)</code> 比对，<code>n ≤ 199</code>；5 万轮约 10⁹ 次比较量级，所以 demo 要两秒多（本次实测约 2253 ms）。</p>
 <hr>
-<h3 id="p2">二、造数据：<code>randomArray</code> 与 <code>Math.random()</code> 的三步推导</h3>
-<p><strong>关键观察</strong>：原文把这四行注释写在了代码里，它是"怎么把 <code>[0,1)</code> 的小数变成 <code>[1, v]</code> 的整数"的完整推导，必须记牢——<code>(int)</code> 是<strong>截断</strong>，不是四舍五入。</p>
-<pre><code>Math.random()                    -&gt; double，[0,1) 等概率小数，0.3746…、0.0012…
-Math.random() * v                -&gt; double，[0,v) 等概率小数
-(int)(Math.random() * v)         -&gt; int，0 1 2 … v-1，等概率
-(int)(Math.random() * v) + 1     -&gt; int，1 2 3 … v，等概率</code></pre>
-<p>写成 C++ 只换了随机源：</p>
+<h3 id="p2">二、造数据：<code>randomArray</code> 与 <code>randInt</code> 的三步换算</h3>
+<p><strong>关键观察</strong>：<code>randomArray</code> 只用了一个取随机整数的工具 <code>randInt(n)</code>，它返回 <code>0..n-1</code> 的等概率整数。把区间换成 <code>[1, v]</code> 只需要一步：<code>randInt(v) + 1</code>，必须记牢——<code>+1</code> 不能省，省了 0 会混进值域。</p>
 <pre><code>// 【语法提示】long long 是 64 位整数（约 ±9×10^18），防溢出；a ? b : c：条件真取 b，假取 c；
 //   % 是取余；return 结束函数并返回结果
 static int randInt(int n) { return n &lt;= 0 ? 0 : (int)(rng() % (unsigned long long)n); }
-arr[i] = randInt(v) + 1;      // 等价于 (int)(Math.random() * v) + 1</code></pre>
-<p><strong>关键一步</strong>：区间换算只有一条链，四步都不能跳——<code>[0,1)</code> 乘 <code>v</code> 得 <code>[0,v)</code>，<code>(int)</code> 截断得 <code>0..v-1</code>，<code>+1</code> 得 <code>1..v</code>。C++ 只是把第一步整个换成 <code>randInt(v)</code>，后两步原样保留。</p>
+arr[i] = randInt(v) + 1;      // 0..v-1 平移到 1..v</code></pre>
+<p><strong>关键一步</strong>：区间换算只有一条链——<code>rng() % v</code> 得 <code>0..v-1</code>，<code>+1</code> 得 <code>1..v</code>。<code>mt19937_64</code> 负责给出随机源，<code>randInt</code> 负责收窄到需要的值域，两步都不能跳。</p>
 <p><strong>边界与易错</strong>：</p>
-<ul><li><code>(int)</code> 截断 → 值域是 <code>[1, v]</code> 闭区间，v 本身取得到；写成 <code>Math.round</code> 才会把值域撑到 <code>[0, v]</code>。</li><li><code>+1</code> 不能省，省了 0 会出现，和"1~v 等概率"不符。<code>tests.cpp</code> 专门校验了每个值落在 <code>[1, V]</code>，以及 <code>V = 1</code> 时全为 1。</li><li>C++ 的 <code>rng() % n</code> 有模偏差（<code>2^64</code> 不是 n 的倍数），n ≤ 200 时偏差可忽略，但要知道它不是严格等概率。<code>Mersenne Twister</code> 的周期和分布质量对本用途绰绰有余。</li><li>长度用 <code>randInt(N)</code>，落在 <code>[0, N-1]</code>——这顺带把 <code>n = 0</code> 的空数组测进去了，正好踩三个排序里 <code>size() &lt; 2</code> 那条守卫。</li></ul>
+<ul><li><code>+1</code> 之后值域是 <code>[1, v]</code> 闭区间，v 本身取得到；不要再用别的方式四舍五入，否则值域会被撑到 <code>[0, v]</code>。</li><li><code>+1</code> 不能省，省了 0 会出现，和"1~v 等概率"不符。<code>tests.cpp</code> 专门校验了每个值落在 <code>[1, V]</code>，以及 <code>V = 1</code> 时全为 1。</li><li>C++ 的 <code>rng() % n</code> 有模偏差（<code>2^64</code> 不是 n 的倍数），n ≤ 200 时偏差可忽略，但要知道它不是严格等概率。<code>Mersenne Twister</code> 的周期和分布质量对本用途绰绰有余。</li><li>长度用 <code>randInt(N)</code>，落在 <code>[0, N-1]</code>——这顺带把 <code>n = 0</code> 的空数组测进去了，正好踩三个排序里 <code>size() &lt; 2</code> 那条守卫。</li></ul>
 <p><strong>自测</strong>（本次已运行，见文末验证记录）：<code>tests.cpp</code> 用 5000 轮校验长度落在 <code>[0, N-1]</code>、每个值落在 <code>[1, V]</code>，并验 <code>V = 1</code> 时全为 1。能抓到「漏了 <code>+1</code> 让 0 混进来」和「长度取成闭区间」这两种写法。</p>
 <p><strong>复杂度</strong>：造一个长度 <code>n</code> 的样本是 <code>O(n)</code>，随机源是 <code>mt19937_64</code>，单次取模为常数；整轮对数器的总成本由排序决定，不在造数据这一步。</p>
 <hr>

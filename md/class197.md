@@ -216,7 +216,7 @@ addGroup(cur, x);             // 同一节点至多一个
 ```cpp
 static void addString(int i, string s) {
     int mark = -1;
-    for (int si = 0; si < (int)s.length(); si++) {
+    for (int si = 0; si < (int)s.size()(); si++) {
         if (s[si] == '?') { mark = si; break; }
     }
     if (mark == -1) {

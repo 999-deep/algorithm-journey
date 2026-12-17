@@ -130,10 +130,10 @@ while (heap[i] < heap[(i - 1) / 2]) {   // i == 0 时 (0-1)/2 == 0，比较自�
 for (; j < len; j++) {
     if (cur[j] != next[j]) { graph[...].push_back(...); indegree[...]++; break; }
 }
-if (j < (int)cur.length() && j == (int)next.length()) return "";   // "abc" 排在 "ab" 前面，非法
+if (j < (int)cur.size() && j == (int)next.size()) return "";   // "abc" 排在 "ab" 前面，非法
 ```
 
-循环自然结束时 `j == len`：若此时 `cur` 更长（`j == next.length() < cur.length()`），说明短串排在长串前面——这违反字典序，直接无解。两个串完全相同则 `j == cur.length()`，第一个条件不成立，不算错。
+循环自然结束时 `j == len`：若此时 `cur` 更长（`j == next.size() < cur.size()`），说明短串排在长串前面——这违反字典序，直接无解。两个串完全相同则 `j == cur.size()`，第一个条件不成立，不算错。
 
 **边界与易错**：
 
@@ -169,7 +169,7 @@ for (int p = cur; p < cur + m; p++)
 
 **边界与易错**：
 
-- 题面保证 `m ≤ n`（`stamp.length <= target.length`），所以 `n - m + 1 ≥ 1` 个窗口；本实现没做 `m > n` 的保护。
+- 题面保证 `m ≤ n`（`stamp.size() <= target.size()`），所以 `n - m + 1 ≥ 1` 个窗口；本实现没做 `m > n` 的保护。
 - 返回的次数天然不超过窗口数 `n - m + 1 ≤ n`，满足"10n 次以内"；tests 里 `m == 1` 时返回恰好 n 次也验过。
 - 每次盖章必须完全落在序列内，所以窗口起点只能取 `0 .. n-m`，不会越界。
 - 题面注释里的示例返回 `[2,0]`，但本实现的队列序给出 `[1,2,0]`——同样能盖出 `abcbc`（`??abc` 那步不是必需的），两种都是合法答案；tests 用的是"正向模拟能盖出 target"来判，而不是比数组相等。

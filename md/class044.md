@@ -84,7 +84,7 @@ PPT 第 2 页要实现的接口（原话）：
 ```cpp
 node = root;
 node->pass--;
-for (int i = 0, path; i < (int) word.length(); i++) {
+for (int i = 0, path; i < (int) word.size(); i++) {
     path = word[i] - 'a';
     if (--node->nexts[path]->pass == 0) {   // 先减，再看是不是 0
         destroy(node->nexts[path]);         // 整棵子树没了，直接回收
@@ -131,7 +131,7 @@ node->end--;
 ```cpp
 int cur = 1;
 pass[cur]++;
-for (int i = 0, path; i < (int) word.length(); i++) {
+for (int i = 0, path; i < (int) word.size(); i++) {
     path = word[i] - 'a';
     if (tree[cur][path] == 0) {        // 没有路
         tree[cur][path] = ++cnt;       // 当场发一个新节点号

@@ -197,7 +197,7 @@ return { eor2, eor1 ^ eor2 };    // 顺序任意，题目接受任意顺序
 
 **边界与易错（本集第二个大坑，原作者在 DoubleNumber2 里只留了「自己去查」）**：
 
-- **`rightOne = eor1 & -eor1` 在 C++ 里不能直接写**：`eor1 == INT_MIN` 时 `-eor1` 是有符号溢出（UB）。`-Integer.MIN_VALUE` 仍是 `0x80000000`。规避办法就是把整个式子放到 `unsigned int` 域里算——无符号取负是良好定义的。
+- **`rightOne = eor1 & -eor1` 在 C++ 里不能直接写**：`eor1 == INT_MIN` 时 `-eor1` 是有符号溢出（UB）。`-INT_MIN` 仍是 `0x80000000`。规避办法就是把整个式子放到 `unsigned int` 域里算——无符号取负是良好定义的。
 - `eor1 == INT_MIN` 不是假想：`a = 0`、`b = INT_MIN` 时 `eor1` 就是 `INT_MIN`。本次额外补跑了 `{0, INT_MIN, 7, 7}`，两版都正确返回 `0 -2147483648`。
 - `(unsigned int) num & rightOne` 必须显式转型，否则 `int & unsigned` 的整型提升容易在审阅时看花眼；比较 `== 0` 的结果本身不受影响。
 - 数据范围（已核对题面）：`2 ≤ n ≤ 3×10^4`、元素覆盖完整 `int` 范围、其余元素恰好出现两次——所以 `INT_MIN` 这类值是合法输入，符号位处理是刚需。

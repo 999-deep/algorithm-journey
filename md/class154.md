@@ -328,7 +328,7 @@ while (stackSize > 0) {
 - **保留的是较小的一半，不是较大的一半**：`while (s > (len+1)/2) pop(cur)` 里 `pop` 删的是**最大值**，所以剩下的是小的一半，堆顶是下中位数。方向弄反会让整块取到最大值，代价直接错。
 - `A[i]` 最大 `2^32-1`，`A[i] - i` 必须用 `long long`；`llabs` 求差。
 - 输出两段：先打印最小代价，再打印整个 `B`；`B[i] = ans[i] + i`。
-- C++ 版能过；本实现把 `FastReader/FastWriter` 保留为嵌套 struct，底层换 `fread/fwrite`。
+- C++ 版能过；本实现把 `手写快读/快写` 保留为嵌套 struct，底层换 `fread/fwrite`。
 - 合并不变量：**栈里的 `from` 是块在原数组里的左端点**，合并后要让 `from[cur] = from[pre]`，否则区间写回会错位。
 
 **自测**：输入

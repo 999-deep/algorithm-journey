@@ -69,7 +69,7 @@ else if (randInt(i) &lt; size)             // 以 size/i 的概率「要」
 <hr>
 <h3 id="p4">四、多线程任务分配与 UUID（纯聊）</h3>
 <p><strong>关键观察</strong>：20 亿个字符串、每个 1~1000 字节，总共约 128GB，统计每个单词的总频次，最多 100 个线程。瓶颈在<strong>磁盘 I/O 和锁竞争</strong>，不在 CPU——所以设计的重点不是「怎么并行算」，而是「怎么让 100 个线程几乎不碰同一块内存」。</p>
-<p><strong>关键一步</strong>：<strong>线程私有 map + 两阶段 reduce</strong>。每个 worker 全程只写自己的 <code>unordered_map</code>，无锁；全部跑完后按 <code>hash(key) % 100</code> 把 key 分成 100 个分区，每个线程只负责合并自己那个分区（读 100 个局部 map、只挑属于本分区的 key）。直接把 100 个线程怼进一张全局 <code>ConcurrentHashMap</code>，缓存行争用会把收益吃光。</p>
+<p><strong>关键一步</strong>：<strong>线程私有 map + 两阶段 reduce</strong>。每个 worker 全程只写自己的 <code>unordered_map</code>，无锁；全部跑完后按 <code>hash(key) % 100</code> 把 key 分成 100 个分区，每个线程只负责合并自己那个分区（读 100 个局部 map、只挑属于本分区的 key）。直接把 100 个线程怼进一张全局共享哈希表，锁与缓存行争用会把收益吃光。</p>
 <p><strong>边界与易错</strong>：</p>
 <ol><li>切词手写按 <code>,</code> 扫，别用正则——<code>split</code> 的开销在这里要乘 20 亿。</li><li>计数用 <code>long long</code>：20 亿条 × 每串多个词，<code>int</code> 会溢出。</li><li>投喂块要切小（如 10 万条/块），否则长尾（有的串 1 个词、有的 1000 字节只有 1 个词）会让最后几个线程拖尾。</li><li>合并完的局部 map 要及时释放，128GB 数据下内存比 CPU 先见底。</li></ol>
 <p><strong>UUID/系统设计</strong>：要求全球、每秒数百万亿级、绝不重复。思维定式是「中心化发号器 + 生成后查重」，这个量级下网络往返都不够。正确做法是让<strong>唯一性由结构保证</strong>：128 位切成时间戳（48 bit，同机单调）、机器/进程标识（预分配唯一）、同毫秒序列号三段，各自不重复，拼起来就不重复。前提只有「机器 ID 全局唯一」这一条，剩下的全是本地自增，零网络、零锁。</p>
