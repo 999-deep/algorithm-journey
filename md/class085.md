@@ -107,7 +107,7 @@ int f(int cnt[], int num, int i) {
 ```
 
 **边界与易错**：
-- 原 Java 写 `1 << (i+1)`，i 到 30 时 `1 << 31` 在 C++17 是未定义行为，统一改成右移取位。
+- i 到 30 时 `1 << 31` 在 C++17 是未定义行为，统一改成右移取位。
 - `cnt[0] = 1`（没有位可填，算 1 种）、`cnt[1] = 2`（填 0 或 1）。
 - n = 0 要返回 1（0 自己合法），别让 i 从 -2 起。
 - 从第 30 位开始扫，1e9 只用到 30 位，多扫几位不影响。
@@ -186,7 +186,7 @@ static long long count(long long num, int d) {
 
 **关键观察**：d 固定为 1，是上一题的退化版，一行就调通。
 
-**关键一步**：`countDigitOne(n) = count(n, 1)`。唯一要改的是类型：原 Java 用 int 的 `right`，循环最后一步 `right *= 10` 在 1e9 时会越界（Java 靠回绕碰巧对，C++ 是 UB），所以 right 也提成 long long。
+**关键一步**：`countDigitOne(n) = count(n, 1)`。循环最后一步 `right *= 10` 在 1e9 时会越界，所以 right 也提成 long long。
 
 ```cpp
 int countDigitOne(int n) {
@@ -236,17 +236,6 @@ static long long cnt(long long num) {
 **复杂度**：同 windy，O(19 × 11 × 2 × 10)。
 
 ---
-
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | 说明 |
-| --- | --- |
-| int 溢出 | Java 的 int 乘法是定义好的回绕，C++ 有符号溢出是 UB。LC233 的 `right *= 10`、数码计数的 `left * right` 必须 long long |
-| `1 << 31` | Java 里是负数（有符号），C++17 里直接未定义；二进制那题统一用 `(num >> i) & 1` 取位 |
-| 大数 | P3413 的 l、r 长度到 1000，只能 string；long long 顶到 1e18 就不够了 |
-| 全局静态 dp | `inline static`（C++17）才有定义，否则多处引用 undefined reference |
-| 字符串取字符 | Java `num.charAt(i)` ↔ C++ `num[i]` |
-| main | Java 无 main，C++ 用 `#ifndef NO_MAIN` 包住，提交 LeetCode 时整段删掉 |
 
 <details>
 <summary>编译、自测与验证记录（点开）</summary>

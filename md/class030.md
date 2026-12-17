@@ -100,9 +100,9 @@ return a * returnA + b * flip(returnA);
 
 **边界与易错**：
 
-- **C++ 的 `a - b` 溢出是未定义行为**，不是 Java 那样的回绕。`getMax2` 只要不把溢出的 `c` 送去判符号，答案就仍对；但 `int c = a - b` 这一行本身在异号溢出时已经是 UB，严格说不可依赖。文件末尾注释里的提交版正是在这里改成 `uint32_t c = (uint32_t) a - (uint32_t) b`，再用 `flip(c >> 31)`，这才是完全无 UB 的写法。
+- **C++ 的 `a - b` 溢出是未定义行为**。`getMax2` 只要不把溢出的 `c` 送去判符号，答案就仍对；但 `int c = a - b` 这一行本身在异号溢出时已经是 UB，严格说不可依赖。文件末尾注释里的提交版正是在这里改成 `uint32_t c = (uint32_t) a - (uint32_t) b`，再用 `flip(c >> 31)`，这才是完全无 UB 的写法。
 - `getMax1` 在 C++ 里连「稳定地给出错误答案」都保证不了，所以 `tests.cpp` 只用不溢出的数据测它，极值只测 `getMax2`。
-- `sign` 必须按无符号右移：Java 的 `>>>` 对应 `(unsigned int) n >> 31`。用有符号 `>>` 时负数右移 31 位得到 `-1`，`flip` 之后就错了。
+- 用有符号 `>>` 时负数右移 31 位得到 `-1`，`flip` 之后就错了。
 - `flip` 的入参必须真的是 0/1；传别的值没有意义。
 
 **自测**：跑 `main`，输出 `-2147483648`（`getMax1` 在 `INT_MIN / INT_MAX` 上的错误结果）和 `2147483647`（`getMax2` 的正确答案）（本次已运行，本机 GCC 16.2 按回绕算出了第一行；因为那是 UB，这一行只作演示，不作依据）。能抓到「以为 `a - b` 永远可信」。
@@ -182,8 +182,8 @@ return eor;
 
 **两版文件的关系**：
 
-- `Code05_DoubleNumber1.cpp` 是 Java 原版的逐行移植，`rightOne = (unsigned) eor1 & (0u - (unsigned) eor1)`。
-- `Code05_DoubleNumber2.cpp` 对应的 Java 文件整体是注释，里面就是原作者写好的 C++ 提交版；这里把它落成可编译实现，写法是 `(unsigned) eor1 & (-(unsigned) eor1)`。两者在无符号域里等价：`-x` 就是 `2^32 - x`，即 `0u - x`。
+- `rightOne = (unsigned) eor1 & (0u - (unsigned) eor1)`。
+- 里面就是原作者写好的 C++ 提交版；这里把它落成可编译实现，写法是 `(unsigned) eor1 & (-(unsigned) eor1)`。两者在无符号域里等价：`-x` 就是 `2^32 - x`，即 `0u - x`。
 
 **关键一步**：
 
@@ -197,7 +197,7 @@ return { eor2, eor1 ^ eor2 };    // 顺序任意，题目接受任意顺序
 
 **边界与易错（本集第二个大坑，原作者在 DoubleNumber2 里只留了「自己去查」）**：
 
-- **`rightOne = eor1 & -eor1` 在 C++ 里不能直接写**：`eor1 == INT_MIN` 时 `-eor1` 是有符号溢出（UB）。Java 规定补码回绕，`-Integer.MIN_VALUE` 仍是 `0x80000000`，所以 Java 版没事。规避办法就是把整个式子放到 `unsigned int` 域里算——无符号取负是良好定义的。
+- **`rightOne = eor1 & -eor1` 在 C++ 里不能直接写**：`eor1 == INT_MIN` 时 `-eor1` 是有符号溢出（UB）。`-Integer.MIN_VALUE` 仍是 `0x80000000`。规避办法就是把整个式子放到 `unsigned int` 域里算——无符号取负是良好定义的。
 - `eor1 == INT_MIN` 不是假想：`a = 0`、`b = INT_MIN` 时 `eor1` 就是 `INT_MIN`。本次额外补跑了 `{0, INT_MIN, 7, 7}`，两版都正确返回 `0 -2147483648`。
 - `(unsigned int) num & rightOne` 必须显式转型，否则 `int & unsigned` 的整型提升容易在审阅时看花眼；比较 `== 0` 的结果本身不受影响。
 - 数据范围（已核对题面）：`2 ≤ n ≤ 3×10^4`、元素覆盖完整 `int` 范围、其余元素恰好出现两次——所以 `INT_MIN` 这类值是合法输入，符号位处理是刚需。
@@ -228,7 +228,7 @@ for (int i = 0; i < 32; i++)
 **边界与易错**：
 
 - **`1 << 31` 是有符号左移溢出（UB）**，必须写 `(int)(1u << 31)`。`int` 装不下 `0x80000000` 的那一步是「无符号转有符号」，GCC 按补码回绕给出 `INT_MIN`；用 `1 << 31` 则连这个结果都不保证。
-- **负数的 `>>` 是实现定义行为**，统一转 `unsigned` 再右移，取到的位和 Java 的算术右移结果一致（都是补码位）。
+- **负数的 `>>` 是实现定义行为**，统一转 `unsigned` 再右移。
 - 目标数的出现次数必须**严格小于 m**；如果恰好 m 次，它会被当成普通数一起消掉，答案是 0。`m = 1` 时 `% 1` 恒为 0，方法失效（题目不会给这种输入）。
 - `cnts` 用 `int` 足够：本题 `n ≤ 3×10^4`，单个位上的 1 不会超过 `n`。
 - 数据范围（已核对题面）：`1 ≤ n ≤ 3×10^4`、元素覆盖完整 `int` 范围、其余元素恰好出现三次；目标可能是 `INT_MIN`。
@@ -238,21 +238,6 @@ for (int i = 0; i < 32; i++)
 **复杂度**：时间 O(32n) = O(n)，空间 O(32) = O(1)。
 
 ---
-
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | 说明 |
-| --- | --- |
-| `n >>> 31` | → `(unsigned int) n >> 31`；C++ 的 `>>` 对负数是实现定义 |
-| `-eor1` 可能等于 `-INT_MIN` | → `0u - (unsigned) eor1` 或 `-(unsigned) eor1`；有符号溢出是 UB |
-| `1 << 31` | → `(int)(1u << 31)`；有符号左移溢出是 UB |
-| 负数的 `num >> i` | → `((unsigned int) num >> i) & 1`，统一逻辑右移 |
-| `int` 溢出 | Java 规定补码回绕；C++ 是 UB，Code02 的提交版因此改用 `uint32_t` 减法 |
-| `Integer.MIN_VALUE` | → `INT_MIN`（`bits/stdc++.h` 已带 `<climits>`） |
-| `int[]` / `new int[]{a,b}` | → `vector<int>&` 与 `{a, b}` |
-| `nums.length` | → `(int) nums.size()`，避免 `size_t` 比较警告 |
-| `class X { static ... }` + 类内 `main` | → `struct X { static ... }`，`main` 在类外，调用要写 `X::f(...)` |
-| 提交 LeetCode | 把结构体名改成 `Solution`，签名不变 |
 
 ## 验证记录
 

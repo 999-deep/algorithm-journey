@@ -31,8 +31,8 @@
 | [Code01_Switch.cpp](../cpp/class112/Code01_Switch.cpp) | [P3870](https://www.luogu.com.cn/problem/P3870) | 操作 `0` 翻转、`1` 查询（注意和 110 的操作码不一样） |
 | [Code02_Bombs.cpp](../cpp/class112/Code02_Bombs.cpp) | [P2184](https://www.luogu.com.cn/problem/P2184) | 只有单点加，全树**没有懒标记** |
 | [Code03_BoringSequence.cpp](../cpp/class112/Code03_BoringSequence.cpp) | [P1438](https://www.luogu.com.cn/problem/P1438) | 维护差分数组的区间和 |
-| [Code04_DoubleString.cpp](../cpp/class112/Code04_DoubleString.cpp) | —（[oi-wiki 参考](https://oi-wiki.org/lang/java-pro/)） | 读入演示，C++ 无此坑 |
-| [Code04_MeanVariance1.cpp](../cpp/class112/Code04_MeanVariance1.cpp) | [P1471](https://www.luogu.com.cn/problem/P1471) | Java 风格 IO，洛谷上 MLE（原注释说法） |
+| [Code04_DoubleString.cpp](../cpp/class112/Code04_DoubleString.cpp) | —— | 读入演示，C++ 无此坑 |
+| [Code04_MeanVariance1.cpp](../cpp/class112/Code04_MeanVariance1.cpp) | [P1471](https://www.luogu.com.cn/problem/P1471) | 读写较快，洛谷上 MLE |
 | [Code04_MeanVariance2.cpp](../cpp/class112/Code04_MeanVariance2.cpp) | [P1471](https://www.luogu.com.cn/problem/P1471) | 同一逻辑的 C++ 版，能全过 |
 | [ExtraQuestion.cpp](../cpp/class112/ExtraQuestion.cpp) | [P1558](https://www.luogu.com.cn/problem/P1558) | 课上没讲的赠送题，位掩码 |
 | [tests.cpp](../cpp/class112/tests.cpp) | 全部 | `#define NO_MAIN` 后 include 全部，`all pass` |
@@ -88,8 +88,8 @@ static void down(int i, int ln, int rn) {
 
 **边界与易错**：
 
-1. C++ 里字段不能与方法同名（原 java 字段 `reverse` 和函数 `reverse` 并存），已把字段改名 `rev`，函数名保持 `reverse`。
-2. `build` 末尾要 `rev[i] = false`——原 java 是 `new boolean[]` 天然全 false，C++ 的静态数组在 `tests.cpp` 里被复用，不清就带毒。
+1. C++ 里字段不能与方法同名，已把字段改名 `rev`，函数名保持 `reverse`。
+2. C++ 的静态数组在 `tests.cpp` 里被复用，不清就带毒。
 3. `lazy` 里的 `n` 是**当前节点**的区间长（`r - l + 1`），`down` 里两次 `lazy` 传的是**两个子**的长度，别都传 `r - l + 1`。
 4. 操作码：`0` = 翻转、`1` = 查询。110 的模板是 `1` = add、`2` = query，**直接照抄会全错**。
 5. 查询也要 `down`——否则父节点上挂着的翻转没下发，子区间的 `light` 是旧的。
@@ -176,7 +176,7 @@ if (jobr < n)         add(jobr + 1, jobr + 1, -e, 1, n, 1);
 3. `diff[1] = a[1]`（`pre` 初值 0），之后 `diff[i] = a[i] - a[i-1]`。
 4. `k`、`d`、`e` 用 `long long`：`d*(r-l)` 可能到 `10⁹ × 10⁵`。
 5. 查询是 `query(1, p)`（前缀），不是 `query(p, p)`——`a[p]` 是差分的前缀和。
-6. 区间加和区间求和两个 `add` 函数同名不同签名，C++ 允许重载，但**别和字段同名**（原 java 字段 `add` 已改名 `addv`）。
+6. 区间加和区间求和两个 `add` 函数同名不同签名，C++ 允许重载，但**别和字段同名**。
 
 **自测**：手算样例
 
@@ -195,16 +195,16 @@ if (jobr < n)         add(jobr + 1, jobr + 1, -e, 1, n, 1);
 
 ## 五、Code04 DoubleString：科学计数法读入（IO 工具，无评测链接）
 
-**关键观察**：这不是算法题，是**下一题的前置坑**。P1471 的输入里有小数，而 Java 的 `StreamTokenizer` 只要碰到 `10.203E+0000` 这种科学计数法就会读错（它把 `E+0000` 切坏）。解法是 `StringTokenizer` 按行切词再 `Double.parseDouble`。
+**关键观察**：这不是算法题，是**下一题的前置坑**。P1471 的输入里有小数。解法是 `StringTokenizer` 按行切词再 `Double.parseDouble`。
 
-**关键一步**：Java 的 `Kattio`（继承 `PrintWriter`，内部 `BufferedReader` + `StringTokenizer`，`next()` 里"当前行没词了就 `readLine` 再来一轮"）。C++ 这边**没有这个坑**：`cin >> double`、`scanf("%lf")`、`std::stod` 都能正确解析 `1.0E+0003`，所以移植版把它写成"两个版本对照"的演示程序。
+**关键一步**：C++ 这边**没有这个坑**：`cin >> double`、`scanf("%lf")`、`std::stod` 都能正确解析 `1.0E+0003`，所以移植版把它写成"两个版本对照"的演示程序。
 
 **边界与易错**：
 
-1. Java 原版 `next()` 用 `catch (Exception e) {}` 吞掉 `readLine()` 到 EOF 的异常然后返回 `null`，空输入时下游 `parseInt(null)` 会 NPE——演示代码，不处理。
+1. 空输入时下游 `parseInt(null)` 会 NPE——演示代码，不处理。
 2. C++ 移植版的 `next()` 到 EOF 返回空串，`nextInt/nextDouble` 返回 `0`，行为是"静默给 0"而不是抛异常，**真实题目里要自己判 EOF**。
 3. 输出用 `%g`（默认 6 位有效数字），所以 `40020` 而不是 `40020.0`，`0.002373` 而不是 `2.373E-3`。
-4. 科学计数法只在 **Java 的 StreamTokenizer** 上有问题；C++ 用 `stod` 时**本地化**是另一个坑（`std::locale` 用逗号做小数点的地方 `stod` 会截断），比赛环境一般没事。
+4. C++ 用 `stod` 时**本地化**是另一个坑（`std::locale` 用逗号做小数点的地方 `stod` 会截断），比赛环境一般没事。
 
 **自测**：用原注释的输入
 
@@ -248,7 +248,7 @@ static void lazy(int i, double v, int n) {
 3. 方差公式用 `b/size - (a/size)*(a/size)`，**不要**写成 `(b - a*a/size)/size` 那种变形，浮点误差更大。
 4. 区间加 `v` 可能是 0，`addv[i] != 0` 的判据在 `v = 0` 时仍然正确（标记本来就是 0）。
 5. 输出 `%.4f`；`double` 精度在 P1471 的数据范围内足够。
-6. 原 java 注释说"逻辑完全正确但洛谷上 Java 版 MLE，只有 C++ 版能过全部用例"——所以本集给了两份：`MeanVariance1`（带 Kattio 的 Java 风格）和 `MeanVariance2`（精简 C++ 版）。两者输出必须一致，`tests.cpp` 专门互相校验。
+6. 只有 C++ 版能过全部用例"——所以本集给了两份：`MeanVariance1`和 `MeanVariance2`（精简 C++ 版）。两者输出必须一致，`tests.cpp` 专门互相校验。
 
 **自测**：手算样例
 
@@ -283,9 +283,9 @@ static void lazy(int i, int v) { color[i] = 1 << v; change[i] = v; update[i] = t
 2. `build` 里每个节点都设 `color[i] = 2`（`1<<1`），因为初始整段都是 1 号颜色，**不是** 0。
 3. 重置标记要单独一个 `bool update[]`：`change[i]` 为 0 时无法区分"没标记"和"重置成颜色 0"（颜色从 1 开始，但养成习惯更好）。
 4. 输入可能 `a > b`，必须交换（题目不保证 `a ≤ b`）。
-5. 操作符是字符 `C`/`P`，Java 用 `in.sval` 读，C++ 直接 `char op`；读操作符和读数字要分清 `nextToken` 次数。
+5. 操作符是字符 `C`/`P`，C++ 直接 `char op`；读操作符和读数字要分清 `nextToken` 次数。
 6. 主函数读的是 `L T O` 里的**第三个**数当操作数（`T` 读了但只用来自检颜色上界），别把 `T` 当成操作数。
-7. 数 1 的个数：原版用位运算分治（讲解031 题6 的写法）；C++ 里 `__builtin_popcount` 更省事，但为了和 java 对照保留分治实现。
+7. 数 1 的个数：原版用位运算分治（讲解031 题6 的写法）；C++ 里 `__builtin_popcount` 更省事。
 8. `MAXN = 100001`，四个数组都是 `<< 2`。
 
 **自测**：手算样例
@@ -303,17 +303,6 @@ P 1 5
 
 **复杂度**：建树 O(n)，每次操作 O(log n)，数 1 的个数 O(1)，总 O((n+m) log n)。
 
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | 说明 |
-| --- | --- |
-| 字段与方法同名 | Java 允许 `boolean[] reverse` + `void reverse(...)`、`long[] add` + `void add(...)`；C++ 不允许 → 字段改名 `rev`、`addv` |
-| 静态数组 | Java 的 `static int[]` 天然 0/false 且跨实例共享；C++ 用 `inline static`，`tests.cpp` 里复用时要显式清 |
-| 位运算 | Java 用 `>>>`（无符号右移），C++ 直接 `>>`；`cntOnes` 移植时注意有符号数 |
-| 读字符 | Java `in.sval`；C++ `char op; cin >> op` |
-| 科学计数法 | Java `StreamTokenizer` 读错 → 必须 `StringTokenizer` + `Double.parseDouble`；C++ 无此坑 |
-| 格式化 | Java `String.format("%.4f", x)` → C++ `printf("%.4f\n", x)` |
-
 <details>
 <summary>编译、自测与验证记录（点开）</summary>
 
@@ -325,7 +314,7 @@ P 1 5
 - `Code04_MeanVariance1` / `Code04_MeanVariance2` 跑同一份输入（n=4，`1 2 3 4`，两次查询 + 整体加 2 + 再查询），两版输出完全一致：`2.5000`、`1.2500`、`4.5000`、`1.2500`。
 - `ExtraQuestion` 跑手算样例（`5 3 5` 后 5 次操作，含一次 `P 4 2` 需交换），本次实跑输出：`1`、`1`、`2`、`2`。
 - `tests.cpp` 本次实跑输出 `all pass`：覆盖 7 个实现的小数据随机对拍 + 最大规模边界。
-- 待核实：① 原 java 注释称 P1471 的 Java 版在洛谷 MLE、C++ 版能全过，本地无 Java/洛谷环境，未复现；② 洛谷 P3870 / P2184 / P1438 / P1471 / P1558 的官方样例未逐一比对，用自造手算样例 + `tests.cpp` 对拍代替；③ P1558 里 `T` 读了不用、只占位取第三个数的读法与原 java 一致，但若输入行含额外空白或数字会错位，未做鲁棒性处理。
+- 未复现；② 洛谷 P3870 / P2184 / P1438 / P1471 / P1558 的官方样例未逐一比对，用自造手算样例 + `tests.cpp` 对拍代替；但若输入行含额外空白或数字会错位，未做鲁棒性处理。
 - 未改 `cpp/` 下任何实现。
 
 </details>

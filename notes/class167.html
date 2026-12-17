@@ -56,7 +56,7 @@ for (int j = 1; j &lt;= k; j++) {  // for 循环：j &lt;= k 时执行，每轮 
 }
 // 离开节点：整份恢复
 clone(dp, backup[dep]);  // 调用 clone(dp, backup[dep])</code></pre>
-<p><strong>为什么按这几版演进</strong>：逻辑完全一致，只换了 I/O。v1 用手写 <code>FastReader</code> + <code>printf</code>，适合 q 大的卡常场景；v2 用 <code>cin</code>/<code>cout</code> 关同步，代码更短、便于对照 Java。两版的备份都是 <code>memcpy(k + 1)</code> 整份拷贝——0/1 背包的覆盖不可逆，不能靠「反着再做一遍」恢复。</p>
+<p><strong>为什么按这几版演进</strong>：逻辑完全一致，只换了 I/O。v1 用手写 <code>FastReader</code> + <code>printf</code>，适合 q 大的卡常场景；v2 用 <code>cin</code>/<code>cout</code> 关同步。两版的备份都是 <code>memcpy(k + 1)</code> 整份拷贝——0/1 背包的覆盖不可逆，不能靠「反着再做一遍」恢复。</p>
 <p><strong>边界与易错</strong>：</p>
 <ol><li>删除商品时 <code>to[x] = i - 1</code>：删除那一步它已经不在；加入当天又删掉的商品 <code>from &gt; to</code>，不要挂。</li><li>dp 是「容量<strong>不超过</strong> j」的最大价值，不是恰好 j，所以 dp 单调不降，哈希直接累加即可。</li><li>重量大于 k 的商品循环 <code>j = k ... weight</code> 会自然跳过，不需要特判。</li><li>答案用 <code>long long</code>：单件价值到 1e6，乘 BAS 后 int 会溢出。</li><li>只有 <code>op[i] == 3</code> 的叶子才算、才输出；非查询叶子 <code>ans</code> 保持 0。</li><li><code>DEEP = 20</code> 对应 q ≤ 3e4（线段树深度约 15），q 更大时要加深。</li></ol>
 <p><strong>自测</strong>：</p>
@@ -193,7 +193,7 @@ if (l == r) ans[l] = maxEor();  // 如果 l == r 成立，执行 ans[l] = maxEor
 else { dfs(...); dfs(...); }  // 否则（上面条件不成立时）
 cancel(oldsiz);  // 调用 cancel(oldsiz)</code></pre>
 <p><code>maxEor</code>：从最高位往下，若当前答案这一位是 0 且 <code>basis[i]</code> 的首位是 1，就异或上去。</p>
-<p><strong>为什么按这两版演进</strong>：v1 手写 <code>BitSet</code>（32 个 int 字，读写按位），v2 换成 <code>std::bitset&lt;1000&gt;</code>，两者逻辑相同。v2 有一处<strong>必须改的读入</strong>：不能 <code>cin &gt;&gt; bitset&lt;1000&gt;</code>——它固定吞 1000 个字符，边权串不足 1000 位时会把下一行一起读进来；正确做法是先读 <code>std::string</code> 再构造 <code>bitset</code>（等价于 Java 的 <code>new BitSet(str)</code>）。文件头已注明。</p>
+<p><strong>为什么按这两版演进</strong>：v1 手写 <code>BitSet</code>（32 个 int 字，读写按位），v2 换成 <code>std::bitset&lt;1000&gt;</code>，两者逻辑相同。v2 有一处<strong>必须改的读入</strong>：不能 <code>cin &gt;&gt; bitset&lt;1000&gt;</code>——它固定吞 1000 个字符，边权串不足 1000 位时会把下一行一起读进来；正确做法是先读 <code>std::string</code> 再构造 <code>bitset</code>。文件头已注明。</p>
 <p><strong>边界与易错</strong>：</p>
 <ol><li><code>Change k z</code> 的旧权只活到 <code>i-1</code>，新权从 <code>i</code> 开始：先挂旧区间，再换 <code>w</code>、<code>last = i</code>。</li><li><code>Cancel k</code> 之后 <code>last[k] = 0</code>；收尾只给 <code>last != 0</code> 的边挂 <code>[last, q]</code>。</li><li>输出是二进制串、不能有前导零；全 0 输出 <code>&quot;0&quot;</code>；总共输出 <code>q + 1</code> 行（初始 + 每步）。</li><li><code>q = 0</code> 时不做 dfs，只输出 <code>ans[0]</code>。</li><li><code>Cancel</code> / <code>Change</code> 的 k 指的是<strong>第 k 次 Add 的那条边</strong>，不是初始边。</li><li>并查集 find 可以路径压缩（因为不撤销），但压缩时必须同步 <code>eor</code>；合并方向随意，环权会自动修正。</li><li>线性基 <code>insert</code> 按引用传入会就地异或消耗掉参数，别复用。</li><li><code>BIT = 999</code> 表示最高位下标，字符串长度 ≤1000。</li></ol>
 <p><strong>自测</strong>：</p>
@@ -283,14 +283,12 @@ only[i] = pass[l] + pass[r] == 1 ? (pass[l] == 1 ? only[l] : only[r]) : 0;</code
 <p>只有 1、2 时最小是 1^2=3；加入 3 后 1^2 仍是 3，但 2^3=1 更小；删掉 1 后剩 2、3，最小是 1。能抓到「跨子树没算」「删完没清 only」。本次两版均已运行，输出一致。</p>
 <p><strong>复杂度</strong>：每次加/删沿 30 层重算，O(30)；查询 O(1)。总时间 O(30q)，空间 O(30q)。</p>
 <hr>
-<h3>Java 与 C++ 的差异（只列会影响写错的）</h3>
-<table><thead><tr><th>位置</th><th>Java</th><th>C++</th><th>说明</th></tr></thead><tbody><tr><td>方法名</td><td><code>union(u, v)</code></td><td><code>unite(u, v)</code></td><td><code>union</code> 是 C++ 关键字，改个名就行</td></tr><tr><td>位图</td><td><code>java.util.BitSet</code> 变长</td><td>手写 <code>BitSet</code> 或 <code>std::bitset&lt;N&gt;</code></td><td>定长版本更快，但长度要按题面上限取够</td></tr><tr><td>大数组</td><td>堆上 <code>new int[MAXN]</code></td><td>全局 / <code>static</code></td><td><code>int[1e7]</code> 级别放栈上必崩</td></tr><tr><td>初始化</td><td>数组默认 0</td><td><code>memset</code> / <code>std::fill</code></td><td>多测或多次 dfs 时必须显式清</td></tr><tr><td>备份</td><td><code>System.arraycopy</code></td><td><code>memcpy</code></td><td>只拷有效长度（<code>k + 1</code> / <code>p + 1</code>）</td></tr><tr><td>读入</td><td><code>BufferedReader</code> / <code>StreamTokenizer</code></td><td><code>cin</code>（关同步）或手写 <code>FastReader</code></td><td>1e5 级别以上差别明显</td></tr><tr><td>无符号右移</td><td><code>&gt;&gt;&gt;</code></td><td><code>unsigned</code> 或按位与</td><td>手写位图左移时高位要用无符号数</td></tr><tr><td>字符串转位集</td><td><code>new BitSet(str)</code></td><td>先 <code>string</code> 再 <code>bitset</code></td><td>直接 <code>cin &gt;&gt; bitset&lt;N&gt;</code> 会固定吞 N 个字符</td></tr><tr><td>64 位</td><td><code>long</code></td><td><code>long long</code></td><td>背包价值乘 BAS、乘积类答案要开</td></tr></tbody></table>
 <h3>编译、自测与验证记录（点开）</h3>
 <details>
 <summary>编译、自测与验证记录（点开）</summary>
 <ul><li>编译：<code>cpp/class167/</code> 下 14 个实现，统一用</li></ul>
 <p><code>g++ -std=c++17 -O2 -Wall -Wl,--stack,268435456</code>，<strong>0 error、0 warning</strong>。</p>
-<ul><li>逐题对照 Java：7 题 × 2 版全部逐行核对，未发现需要修的 bug；唯一的必要改写是 Code05 v2 的边权读入（<code>cin &gt;&gt; bitset&lt;1000&gt;</code> 会固定吃 1000 字符，改成先读 <code>string</code> 再构造），文件头已注释。</li><li>自测实跑（两版分别跑，输出逐字节一致）：<ul><li>题一：<code>2 3 / 10 1 / 5 2 / 4 / 3 / 1 100 2 / 3 / 3</code> → <code>789505580</code>、<code>723041326</code>、<code>723041326</code>；</li></ul></li></ul>
+<ul><li>未发现需要修的 bug；唯一的必要改写是 Code05 v2 的边权读入（<code>cin &gt;&gt; bitset&lt;1000&gt;</code> 会固定吃 1000 字符，改成先读 <code>string</code> 再构造），文件头已注释。</li><li>自测实跑（两版分别跑，输出逐字节一致）：<ul><li>题一：<code>2 3 / 10 1 / 5 2 / 4 / 3 / 1 100 2 / 3 / 3</code> → <code>789505580</code>、<code>723041326</code>、<code>723041326</code>；</li></ul></li></ul>
 <p>带删除版 <code>1 2 / 5 1 / 6 / 1 100 1 / 3 / 2 1 / 3 / 2 2 / 3</code> → <code>50002088</code>、<code>1993</code>、<code>0</code>。</p>
 <ul><li>题二：<code>1 6 5 / IF 3 10 / IF 2 7 / QU 0 0 / QU 2 2 / DF / QU 3 3</code> → <code>17</code>、<code>7</code>、<code>10</code>。</li><li>题三：<code>5 3 / 1 4 2 / 3 5 4 / 1 1 1</code> → <code>4</code> 和 <code>1 2 3 4 </code>。</li><li>题四：<code>4 3 / 1 2 3 / 2 3 5 / 1 3 2 / 7 / 3 1 2 / 3 1 3 / 1 2 4 8 / 3 2 4 / 2 1 2 / 3 2 3 / 3 3 1</code> → <code>3</code>、<code>2</code>、<code>8</code>、<code>5</code>、<code>2</code>。</li><li>题五：<code>2 1 3 / 1 2 101 / Add 1 2 010 / Change 1 011 / Cancel 1</code> → <code>0</code>、<code>111</code>、<code>110</code>、<code>0</code>。</li><li>题六：<code>3 3 / 1 2 4 / 1 1 3 0 1 / 0 2 8 / 1 2 2 1 1</code> → <code>4</code>、<code>9</code>；</li></ul>
 <p>窗口版 <code>1 4 / 0 / 0 1 8 / 0 1 6 / 1 1 1 0 1 / 1 1 1 0 2</code> → <code>6</code>、<code>8</code>。</p>

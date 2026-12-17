@@ -17,7 +17,6 @@
 - [P3047 距离 k 以内的权值和（二维 dp）](#p5)
 - [CF708C 哪些点能改造成重心](#p6)
 - [P6419 聚会后送人（k 个人 + 最长链）](#p7)
-- [Java 与 C++ 差异](#p8)
 
 **文件索引**
 
@@ -298,17 +297,6 @@ if (k - people[v] > 0) {
 **复杂度**：时间 `O(n)`，空间 `O(n)`。
 
 ---
-
-## 八、Java 与 C++ 差异
-
-| Java | C++ | 说明 |
-| --- | --- | --- |
-| `long` | `long long` | `sum`、`dp`、`incost`、`outcost` 这类累加量必须换 |
-| `int[][] sum = new int[n+1][k+1]` | `inline static int sum[MAXN][MAXK]` | 大二维数组只能静态/全局，`1e5*21` 放栈上会爆 |
-| 递归 dfs | 递归 dfs / 手写栈 | 深链 `1e5~1e6` 级，Windows 要 `-Wl,--stack,268435456`，或按 118 改迭代 |
-| `Arrays.fill(head, 0)` | `fill(head + 1, head + n + 1, 0)` | 链式前向星 `cnt = 1` 做哨兵，下标从 1 起 |
-| `StreamTokenizer` / `BufferedReader` | `cin >>`（关同步） | 多组数据用 `while (cin >> n)` |
-| 类名 `Main` | 保留原类名做 `struct` | 本仓库统一 `struct Code01_...` + `#ifndef NO_MAIN` 包 `main` |
 
 ---
 

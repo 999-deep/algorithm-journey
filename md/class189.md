@@ -21,7 +21,7 @@
 - [任意两点都有路（洛谷 P10944）](#p9)
 - [稳定婚姻（洛谷 P1407）](#p10)
 
-**文件**：同样是每题两份——`...1` 用迭代版 `tarjan2`，`...2` 用递归版 `tarjan1`（原 java 注释掉的那份），其余逻辑逐行相同。
+**文件**：同样是每题两份——`...1` 用迭代版 `tarjan2`，`...2` 用递归版 `tarjan1`，其余逻辑逐行相同。
 
 | 题 | 文件 |
 | --- | --- |
@@ -71,7 +71,7 @@ if (dfn[u] == low[u]) {      // u 是分量根，弹栈
 - 自环、重边都不影响；重边会让 `dfn[v]` 更新两次，无副作用。
 - 一个点就是单点分量，`sccArr` 只有它自己。
 - 输出分量要求「按最小点编号排序输出」，做法是先把每个分量内部 `sort`，再按 `i = 1..n` 扫，第一次遇到的 `belong[i]` 就打印整个分量。
-- 递归版在 1e5 长的单链上会 `StackOverflow`（java 里必炸）；C++ 抬栈能撑住，但提交还是用迭代版。
+- 递归版在 1e5 长的单链上会 `StackOverflow`；C++ 抬栈能撑住，但提交还是用迭代版。
 - 数组大小要按题意开：本次把 `n = 1e5` 的数据喂给这个模板（`MAXN = 10001`）直接访问越界、进程以 `0xC0000005` 退出——不是算法问题，是本地压测时选错了程序的规模。
 
 **自测**：
@@ -329,17 +329,6 @@ cout << (belong[nameId[girl]] == belong[nameId[boy]] ? "Unsafe" : "Safe") << '\n
 **复杂度**：`O((n + m) log n)`（含名字哈希），图部分是 `O(n + m)`。
 
 ---
-
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | 说明 |
-| --- | --- |
-| 输入输出 | java 用 `FastReader`（`InputStream` + 手写 `nextInt`）；C++ 关同步的 `cin` 在 1e5 规模足够 |
-| 递归 dfs | java 栈小，1e5 深链必 `StackOverflow`；C++ 用 `-Wl,--stack,268435456` 抬栈，或照 Code01 的 `(u, status, e)` 三元组改显式栈 |
-| `low` 更新 | 两种边分开写：树边用 `low[v]`、已在栈上的边用 `dfn[v]`；`belong[v] != 0` 的边整个跳过 |
-| 栈容器 | java `ArrayDeque` 当栈 → 全局数组 + `top` 游标，避免 `new` |
-| 多组数据 | java 每次 `new` 数组天然干净；C++ 全局静态数组要手动 `memset`，`sccCnt`、`cntg` 这类计数要归零 |
-| 名字映射 | java `HashMap<String,Integer>` → `unordered_map<string,int>` |
 
 <details>
 <summary>编译、自测与验证记录（点开）</summary>

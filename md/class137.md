@@ -49,7 +49,7 @@ static bool insert(int i) {
 **边界与易错**：
 
 - 容差 `sml = 1e-5`：属性值 ≤ 1000，消元产生的分数在这个量级下 `1e-5` 够用；取 `1e-9` 会把浮点残渣当非零，取 `1e-2` 会把真实的小主元吃掉。这是**唯一**需要拍脑袋的参数，写题解时要说清。
-- 排序比较器不能写成 `a[m+1] <= b[m+1] ? -1 : 1`：价格相等时正反都返回 -1，违反严格弱序，Java 对长度 > 32 的数组会抛 `Comparison method violates its general contract!`，`std::sort` 是未定义行为。C++ 版改成行指针 + `a[m+1] < b[m+1]`（[Code01_BuyEquipment.cpp:61](../cpp/class137/Code01_BuyEquipment.cpp#L61)）。
+- 排序比较器不能写成 `a[m+1] <= b[m+1] ? -1 : 1`：价格相等时正反都返回 -1，违反严格弱序，`std::sort` 是未定义行为。C++ 版改成行指针 + `a[m+1] < b[m+1]`（[Code01_BuyEquipment.cpp:61](../cpp/class137/Code01_BuyEquipment.cpp#L61)）。
 - C++ 里 `double[502]` 不能直接 `sort`，所以用 `row[i]` 指针数组指向排序后的行，之后一律写 `row[i][k]`；漏改一处就会读到没排序的 `mat[i]`。
 - 价格是 double，累加后 `(int) price` 安全（题面价格是整数）；但别拿 `fabs(cost - round(cost))` 这类花活。
 - `cnt` 一定要靠 `insert` 的返回值累加，不能写 `min(n, m)`——秩可能更小。
@@ -93,8 +93,8 @@ static int query(int jobl, int jobr, int m) {
 **边界与易错**：
 
 - `BIT = 30`：`v ≤ 2^31 - 1`，最高位是 30。写成 `31` 会多扫一位（不影响正确性但慢），写成 `29` 会漏位。
-- 节点数 `4m`，每个节点 `BIT+1 = 31` 个 `int`：`4×5×10^4×31×4B ≈ 24.8 MB`。Java 写成 `int[][] treeBasis = new int[MAXN<<2][BIT+1]` 是 20 万个独立数组对象，内存和 GC 都很难看；C++ 是一整块连续内存，没有这个问题。
-- `insert(int* basis, int num)` 传的是「某一个节点的基」，C++ 用指针区分「哪个基」，Java 靠对象变量（引用）传参，语义一样。
+- 节点数 `4m`，每个节点 `BIT+1 = 31` 个 `int`：`4×5×10^4×31×4B ≈ 24.8 MB`。内存和 GC 都很难看；C++ 是一整块连续内存，没有这个问题。
+- `insert(int* basis, int num)` 传的是「某一个节点的基」，C++ 用指针区分「哪个基」，语义一样。
 - `merge` 的递归条件：`jobl <= mid` 走左、`jobr > mid` 走右，两个 `if` 不是互斥的。
 - `query` 里 `fill` 不能省：`basis` 是全局的，不清空会把上次查询的空间带进来（会变大，答案错）。
 - 插入时把 `jobv` 插到 `O(log m)` 个节点上，一个数字被存了多份——这是空间换时间，别忘了它是「每个节点都插」，不是只插叶子。
@@ -143,7 +143,7 @@ ans = 贪心(basis);
 
 **边界与易错**：
 
-- **递归版会爆 Java 栈**：`n = 2×10^4` 的链递归 2 万层，Java 默认栈（约 1 MB）必崩，所以课上给了 `Code03_LuckyNumber2` 的迭代 `dfs`（[Code03_LuckyNumber2.cpp:100](../cpp/class137/Code03_LuckyNumber2.cpp#L100)）。C++ 配 268 MB 栈时递归版能过，两个版本输出必须一致（`tests.cpp` 互相对拍）。
+- 所以课上给了 `Code03_LuckyNumber2` 的迭代 `dfs`（[Code03_LuckyNumber2.cpp:100](../cpp/class137/Code03_LuckyNumber2.cpp#L100)）。C++ 配 268 MB 栈时递归版能过，两个版本输出必须一致（`tests.cpp` 互相对拍）。
 - 迭代 `dfs` 的写法：栈里存 `(u, f, e)`，`e == -1` 表示「首次进入这个点」（此时才算深度、抄父亲基、插自己），否则是「回到这个点继续下一条边」。这套写法来自 118，别自己瞎改。
 - 阈值判断是 `>= deep[lca]`，**带等号**——`lca` 自己的值也要算进路径。
 - `lca` 的倍增表：`power = log2(n)`，`LIMIT = 16` 够 `2^15 = 32768 ≥ 20000`；`deep[0] = 0`，`stjump[1][p] = 0` 一路指到 0，边界自然收敛。
@@ -186,10 +186,10 @@ cout << query(path[n]) << "\n";
 
 **边界与易错**：
 
-- `xor` 在 C++ 里是 `^` 的替代记号，**不能当变量名**。Java 里叫 `xor`，移植时必须改名（本仓库改成 `xr`）。
+- `xor` 在 C++ 里是 `^` 的替代记号，**不能当变量名**。移植时必须改名（本仓库改成 `xr`）。
 - `BIT = 60`：边权 ≤ `10^18 < 2^60`；`MAXM = 200002`，无向边要存正反两份。
 - **这条 DFS 用 `v != f` 跳过父亲，因此「平行边」形成的 2-环会被漏掉**（两条 `u-v` 边不同权，`u→v→u` 是一个合法环）。P4151 数据没有重边/自环，所以没事；如果换到允许重边的题，必须改成「按边编号判父亲」。自环（`v == u`）能正常处理，因为它不等于 `f`。
-- 递归版 `n = 5×10^4` 的链在 Java 必爆栈（同 03），迭代版（[Code04_MaximumXorOfPath2.cpp:113](../cpp/class137/Code04_MaximumXorOfPath2.cpp#L113)）用 `pstack[]` 额外存前缀异或，`ufs` 栈结构同 118。
+- 迭代版（[Code04_MaximumXorOfPath2.cpp:113](../cpp/class137/Code04_MaximumXorOfPath2.cpp#L113)）用 `pstack[]` 额外存前缀异或，`ufs` 栈结构同 118。
 - 图保证连通，所以 `visited` 不需要多重连通块处理；`dfs(1, 0, 0)` 一次到顶。
 - `query(path[n])` 是「基准 ⊕ 基里的任意组合取最大」，和 136 的最大异或和贪心完全一样。
 
@@ -198,21 +198,6 @@ cout << query(path[n]) << "\n";
 **复杂度**：建基 `O((n + m)B)`，`B = 60`，`m ≤ 10^5` → 约 `1.2×10^7`；查询 `O(B)`；空间 `O(n + m)`。
 
 ---
-
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | 说明 |
-| --- | --- |
-| 二维数组排序 | `Arrays.sort(mat, 1, n+1, cmp)` 直接排整行；C++ 用 `double* row[]` 行指针 + `sort(row+1, row+n+1, ...)`，之后统一写 `row[i][k]` |
-| 比较器严格弱序 | 原 Java 比较器 `<=` 写法违反 contract；C++ 必须写严格 `<`，否则 `std::sort` UB |
-| `xor` 关键字 | C++ 的 `xor`/`and`/`or`/`not` 是替代记号，原 Java 变量名 `xor` 必须改名（`xr`） |
-| `int[][ ]` 与连续内存 | `new int[MAXN<<2][BIT+1]` 是 20 万个数组对象；C++ `inline static int treeBasis[..][..]` 是一整块，缓存更友好 |
-| 栈深度 | Java 递归 2 万层必崩，所以题目 3、4 各给递归/迭代两版；C++ 递归配 `-Wl,--stack,268435456` |
-| 指针传基 | C++ `insert(int* basis, int num)` 要指明往哪个基里插；Java 传数组引用即可 |
-| 位常量 | `1L << 60` → `1LL << 60`（Windows 下 `long` 是 32 位） |
-| 浮点 | 实数消元的 `fabs` + `1e-5`；Java `Math.abs`，C++ `fabs`（`#include <cmath>` 已由万能头带上） |
-| 读入 | 三个 Kattio（`Code01` 用 `StreamTokenizer`）→ `cin`；属性值是整数，读进 `double` 无精度问题；边权 `10^18` 直接 `cin >> long long` |
-| 类名 | `public class Code03_LuckyNumber1` → `struct Code03_LuckyNumber1`，`main` 里 `using T = ...`；提交时改 `Main` |
 
 <details>
 <summary>编译、自测与验证记录（点开）</summary>

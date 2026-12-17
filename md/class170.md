@@ -17,7 +17,7 @@
 - [摩基亚：时间当第一维，绝不能预排序（P4390）](#p5)
 - [天使玩偶：四个象限翻转 + 前缀最大值（P4169）](#p6)
 
-**文件**：每题两版——`1` 是老师 Java 写法的 C++ 移植（`qsort` 排 `int[]` 片段），`2` 是源码注释里的 C++ 原版（`struct` + `std::sort`）。逻辑逐行相同。
+`2` 是源码注释里的 C++ 原版（`struct` + `std::sort`）。逻辑逐行相同。
 
 - [Code01_3DPartialOrder1.cpp](../cpp/class170/Code01_3DPartialOrder1.cpp) · [Code01_3DPartialOrder2.cpp](../cpp/class170/Code01_3DPartialOrder2.cpp)
 - [Code02_DynamicInversion1.cpp](../cpp/class170/Code02_DynamicInversion1.cpp) · [Code02_DynamicInversion2.cpp](../cpp/class170/Code02_DynamicInversion2.cpp)
@@ -156,7 +156,7 @@ for (p1 = l - 1, p2 = m + 1; p2 <= r; p2++) {
 - 排序时同 x 必须「树（op=1）在前、查询（op=2）在后」，否则同 x 的树漏统计。
 - 4 个容斥事件的符号别写反，`ans` 带符号累加。
 - `n` 可以为 0（没有树，全 0）；坐标可以为 0，`a-1=-1` 前缀天然是 0，不用特判。
-- 注释里明说：**这份 Java 逻辑正确但过不了题，因为空间开不下**，本题按 C++ 的空间极限设计；C++ 版 `2.5e6 × 5 × 4B × 2 份（arr+tmp）≈ 100MB`。
+- 因为空间开不下**，本题按 C++ 的空间极限设计；C++ 版 `2.5e6 × 5 × 4B × 2 份（arr+tmp）≈ 100MB`。
 - 坐标到 `1e7` 不需要离散化：整题只用排序和归并，不进树状数组。
 
 **自测**：
@@ -317,19 +317,6 @@ void to3() {
 **复杂度**：$O(4(n+m)\log(n+m)\log V)$；空间 $O(n+m+V)$。
 
 ---
-
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | 说明 |
-| --- | --- |
-| 排序方式 | 版本 1：`Arrays.sort(片段)` → `qsort(arr+l, r-l+1, sizeof(arr[0]), cmp)`，因为 `int[4]` 不可整体赋值、`std::sort` 排不了二维数组片段；版本 2：`struct Node` + `std::sort` |
-| 版本 2 的来源 | 就是 Java 文件里被注释掉的 C++，移植 = 去掉 `//`、换显式头文件，逻辑一行不改 |
-| 快读 | 版本 1 移植 `FastReader`（`fread` 64KB + 手写跳空白/判负号）；版本 2 用 `cin` + `sync_with_stdio(false)` |
-| 数组 | Java 的 `int[][]` 一次性申请，C++ 用全局静态数组（零初始化）；`clone` 手写 4/5 元素拷贝模拟 `System.arraycopy` |
-| 递归 | `cdq` 递归 `log(n+m)` 层；`tests.cpp` 的暴力 `O(n²)` 枚举不需要额外开栈 |
-| 大数 | `ans`（P3157）、`sum/ans`（P3755）必须 `long long`；P4169 的 `-INF` 用 `1e9+1` 这类显式构造 |
-
-数据范围：P3810 `n≤1e5, k≤2e5`；P3157 `n≤1e5, m≤5e4`；P2163 `n,m≤5e5`；P3755 `n,m≤1e5`；P4390 `w≤2e6, m≤2e5`；P4169 `n,m≤3e5`，坐标 `≤1e6`。
 
 <details>
 <summary>编译、自测与验证记录（点开）</summary>

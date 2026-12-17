@@ -16,7 +16,7 @@
 - [Stack2：定长数组实现栈](#p4)
 - [MyCircularQueue：设计循环队列（LeetCode 622）](#p5)
 
-**文件**：五个结构都在 [QueueStackAndCircularQueue.cpp](../cpp/class013/QueueStackAndCircularQueue.cpp)（原 java 一个文件五个内部类，一 java 一 cpp）；对拍在 [tests.cpp](../cpp/class013/tests.cpp)。
+**文件**：五个结构都在 [QueueStackAndCircularQueue.cpp](../cpp/class013/QueueStackAndCircularQueue.cpp)；对拍在 [tests.cpp](../cpp/class013/tests.cpp)。
 
 ---
 
@@ -36,7 +36,7 @@ int poll() {
 }
 ```
 
-**边界与易错**：Java 的 `LinkedList.poll()` 在空时返回 null，拆箱成 `int` 会 NPE；C++ 的 `std::queue::front()` 在空时是未定义行为，没有异常也没有兜底。所以在 C++ 里「先 isEmpty」不是风格，是正确性。
+**边界与易错**：`std::queue::front()` 在空队列时是未定义行为，没有异常也没有兜底。所以在 C++ 里「先 isEmpty」不是风格，是正确性。
 
 **自测**：`tests.cpp` 用 `std::deque` 做参考，5000 轮随机操作逐次对拍 `poll` / `peek` / `isEmpty` / `size`（本次已运行，计入 `all pass (checks = 10407230)`）。
 
@@ -72,7 +72,7 @@ int size()          { return r - l; }
 
 ## 三、Stack1：语言自带容器
 
-**关键观察**：作者原话「其实就是动态数组，不过常数时间并不好」。Java 的 `Stack` 继承 `Vector`，扩容要整体拷贝，方法还带 `synchronized`——刷题单线程，这层锁纯属白给。C++ 的 `std::stack` 默认底层是 `deque`。
+**关键观察**：作者原话「其实就是动态数组，不过常数时间并不好」。扩容要整体拷贝，方法还带 `synchronized`——刷题单线程，这层锁纯属白给。C++ 的 `std::stack` 默认底层是 `deque`。
 
 **状态与不变量**：LIFO，栈顶是唯一出入口。
 
@@ -86,7 +86,7 @@ int pop() {
 }
 ```
 
-**边界与易错**：空栈 `pop`，Java 抛 `EmptyStackException`，C++ 的 `top()` 是未定义行为；`peek` 也一样，先判空。
+**边界与易错**：空栈 `pop`，C++ 的 `top()` 是未定义行为；`peek` 也一样，先判空。
 
 **自测**：与 Stack2 一起，5000 轮随机操作同时和 `vector` 参考实现逐次对拍（本次已运行）。
 
@@ -112,7 +112,7 @@ int peek()         { return stack[sz - 1]; }
 
 - `push` 写成 `stack[++size]` 会跳过 `stack[0]`，满栈时还越界；`pop` 写成 `stack[size--]` 会返回空位上的垃圾值。
 - 满栈 push、空栈 pop 越界，由调用方保证不越界。
-- **字段与方法同名**：Java 里 `int size` 字段和 `int size()` 方法可以共存，C++ 同一作用域不行（`'int Stack2::size' redeclared as different kind of symbol`）。本集保留方法名 `size()`，字段改名 `sz`——这是全班唯一一处「为了能编译而改名」，读代码时要对上。
+- C++ 同一作用域不行（`'int Stack2::size' redeclared as different kind of symbol`）。本集保留方法名 `size()`，字段改名 `sz`——这是全班唯一一处「为了能编译而改名」，读代码时要对上。
 - 空间复用只在「弹过」之后成立；从没弹过的满栈再 push 一定越界，这跟 Queue2 的教训是两回事。
 
 **自测**：tests 5000 轮随机 + n = 10^6 压满再弹空 + 「压满→弹光」连做 3 轮验证空间复用（本次已运行）。
@@ -151,21 +151,6 @@ int last = r == 0 ? (limit - 1) : (r - 1);   // 队尾下标
 - `tests.cpp` 本次实跑 `all pass  (checks = 10407230)`：`k = 0..8` 每个 300 轮随机对 deque 参考实现；`k = 1` 反复入出 100 轮；`k = 1000` 20 万次随机 + 10 万轮「出队一个再入队一个」始终保持 `isFull`。
 
 **复杂度**：构造 `O(k)`，其余每操作 `O(1)`；空间 `O(k)`。
-
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | 说明 |
-| --- | --- |
-| `LinkedList` → `std::queue` | Java 队列用 `LinkedList`；C++ 用 `std::queue`（底层 `deque`），`offer/poll/peek` 对应 `push` / `front+pop` / `front` |
-| `Stack` → `std::stack` | Java `Stack` 底层动态数组；C++ `std::stack` 底层 `deque`，`pop` 不返回值 |
-| `int[]` → `vector<int>` | 构造时一次开 n 个并置 0，保持「定长 + 下标」写法，不用 `push_back` |
-| 字段与方法同名 | `Stack2.size` → `sz`，方法 `size()` 保留 |
-| 空容器 | Java 返回 null / 抛异常；C++ `front()` / `top()` 是未定义行为，必须先 `isEmpty` |
-| 嵌套类 | 五个结构都嵌套在 `struct QueueStackAndCircularQueue` 里，测试里用 `QS::Queue2` 这种路径 |
-| 提交 622 | LeetCode C++ 模板的类名本来就是 `MyCircularQueue`，单拎出来即可，不用改 `Solution` |
-| demo main | 原 java 无 main；cpp 补的演示 main 用 `#ifndef NO_MAIN` 包住，tests 里 `#define NO_MAIN` |
-
-数据范围：LeetCode 622 已核对题面——所有值 `0~1000`、操作数 `1~1000`、禁止用内置队列库。`k` 的上下界本次抓取页面没有显示，旧稿按 `k ≤ 1000` 压测，**待核实**。
 
 <details>
 <summary>编译、自测与验证记录（点开）</summary>

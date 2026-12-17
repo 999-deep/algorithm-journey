@@ -18,7 +18,7 @@
 - [Code06 异或运算·矩阵第 k 大（P5795）](#p6)
 - [Code07 Friends·前 k 大两两异或和（CF 241B）](#p7)
 
-**文件**：每题两版，`...1.cpp` 是原 Java 的直译（保留 `FastReader`/`Kattio`、二维数组、递归 dfs），`...2.cpp` 是把原 Java 注释里那段 C++ 放开后的写法（`cin`/`cout`、`vector<pair>`）。七个题分别对应：
+**文件**：每题两版。七个题分别对应：
 
 | 题 | 文件 | 原题 |
 | --- | --- | --- |
@@ -133,7 +133,7 @@ printf("%d\n", max(q1, q2));
 1. `MAXT = MAXN * 62` 是**按公式刚好压满**：每点插两次，每次 `1 + (BIT + 1) = 31` 个节点（`BIT = 29`），`n = 1e5` 正好 `6200000`，池子 `6200062`，只剩 62 个。n 再加 1 就越界。
 2. `root1` 下标是 `dfn`，`root2` 下标是节点编号，两个别混。
 3. `lcafa` 存下来复用：直接写 `query(z, root2[stjump[lca(x,y)][0]], ...)` 会重复算 lca。
-4. `dfs1` / `dfs2` 都是递归（原注释写了「Java 反正过不了，索性不改」），`1e5` 深链要 `-Wl,--stack,268435456`。
+4. `dfs1` / `dfs2` 都是递归，`1e5` 深链要 `-Wl,--stack,268435456`。
 5. 点权和 `z` 都 `< 2^30`，所以 `BIT = 29`，不能再少。
 
 **自测**：
@@ -292,7 +292,7 @@ ans = (ans + (long long) pass[cur] * kth) % MOD;   // 等于 kth 的那些
 
 1. `moreEqual` 的返回值能到 `n²/2 = 1.25×10⁹`，必须 `long long`；`x == 0` 时要先减掉 n 个「自己和自己」再 `/2`。
 2. 二分上界是 `1 << BIT = 2^30`，`ans` 初值 0；`k == 0` 不进 `prepare()`，否则 `maxKth` 会二分出 0 以外的值。
-3. `sum[MAXT][31]` 是 `50001 × 20 × 31` 个 `int`，约 124 MB 静态空间，和 Java 的 `int[MAXT][31]` 一样大——这是本集唯一吃内存的地方。
+3. `sum[MAXT][31]` 是 `50001 × 20 × 31` 个 `int`，约 124 MB 静态空间。
 4. `cnt` 从 **1** 开始，1 号节点是根，`0` 表示空指针；`dfs` 要从 `tree[1][0]` 和 `tree[1][1]` 分别起（根节点本身不参与，`pass[1] = n` 是全部数）。
 5. `MAXT = MAXN * 20 = 1000020`，实测 `n = 5e4` 用 `769154`（共享前缀让实际节点远少于 `31n`）。
 
@@ -308,18 +308,6 @@ ans = (ans + (long long) pass[cur] * kth) % MOD;   // 等于 kth 的那些
 **复杂度**：`moreEqual` 单次 `O(31n)`，二分约 30 轮；`compute` 是 `O(31 × 31 × n)`。总计约 `10⁸` 次基本操作。
 
 ---
-
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | 说明 |
-| --- | --- |
-| 命名冲突 | `next` 撞 `std::next` → `nxt`；`size` 撞 `std::size` → `siz`；`left/right` 撞 `std::left/right` → `ls/rs`；`int lca = lca(x,y)` 这种 Java 合法写法在 C++ 编不过，改成先存 `lcafa` |
-| `std::sort` 排不了 `int[2]` | 题目 5 的 `arr[n][2]` 用 `std::qsort` + 比较器（排 `&arr[1]` 那段连续内存），另一版换 `vector<pair>` |
-| 字符串边权 | Java 的 `String weight[]` → `char weight[MAXN<<1][11]`，`clone` 时整行 `strcpy` |
-| 静态数组零初始化 | BSS 天然为 0，但 `cnt`/`cntg`/`cntd` 这类计数器在 `main` 里显式从 0 起（`tests.cpp` 每个用例重设） |
-| 递归深度 | 题目 2 的 `1e5` 深链会爆 1 MB 栈：`...1.cpp` 自带手写栈迭代版 `dfs2`，其余递归版编译加 `-Wl,--stack,268435456` |
-| 内存类型 | 题目 7 的计数用 `long long`（Java `long`），`sum` 表 124 MB 是 `int` 静态数组，别改成 `long long` |
-| 输入工具 | `FastReader`（`fread` + `nextInt`/`nextToken`）和 `Kattio` 都按 Java 结构直译，没换成 `scanf`，方便和原文对照 |
 
 <details>
 <summary>编译、自测与验证记录（点开）</summary>

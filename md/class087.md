@@ -97,7 +97,7 @@ int leftSize  = k - rightSize - (need % range == 0 ? 0 : 1);
 
 **边界与易错**：
 
-- **`int` 溢出**：`(n+1)*n` 在 `n = 10^6` 时约 `10^12`。原 Java 写的是 `long sum = (n + 1) * n / 2`，右边先按 `int` 乘再赋给 `long`，早就回绕了；C++ 版已改成 `(long long)(n+1)*n/2`，`pass` 与 `canSplit` 里的 `sum` 也一并改成 `long long`。这是本集唯一一处对原实现的修正（cpp 里已有注释）。
+- **`int` 溢出**：`(n+1)*n` 在 `n = 10^6` 时约 `10^12`。右边先按 `int` 乘再赋给 `long`，早就回绕了；C++ 版已改成 `(long long)(n+1)*n/2`，`pass` 与 `canSplit` 里的 `sum` 也一并改成 `long long`。这是本集唯一一处对原实现的修正（cpp 里已有注释）。
 - **`range == 0` 除零**：`k == n` 时 `range = n - k = 0`，`need / range` 直接崩。C++ 版补了 `range == 0` 直接返回 `1..k` 的分支（只有全选这一种方案）。
 - 先试 `sum/2` 再试 `sum/2+1`：总和为奇数时一半取整可能刚好踩不到区间里，两次都要试。
 - 判「真做不到」不能靠构造法自己：用记忆化 `f(i, k, s)` 穷举确认（对数器里 `n ≤ 60` 才敢跑）。
@@ -197,18 +197,6 @@ for (int j = i, k = 0, next; j <= n; j++, k++) {
 **复杂度**：记忆化与位置依赖都是时间 `O(n² log m)`、空间 `O(n)`（不含 `arr2` 的 `O(m)`）。
 
 ---
-
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | 说明 |
-| --- | --- |
-| `long sum = (n+1)*n/2` | 右边先按 `int` 算再赋给 `long`，`n = 10^6` 时早已溢出；C++ 要写 `(long long)(n+1)*n/2`（Code02） |
-| 类内静态数组 | Java `static int[] a = new int[MAXN]`；C++ 用 `inline static int a[MAXN]`（C++17） |
-| 大表分配 | Java `new int[n+1][m+1]` 在堆上；C++ 用 `vector<vector<int>>`，别写成语义相同的局部裸数组（爆栈） |
-| `Integer.MIN_VALUE/MAX_VALUE` | 换成 `INT_MIN/INT_MAX`，两边都不能参与加法，必须先判哨兵 |
-| `Arrays.sort` + 双指针去重 | C++ 是 `sort` + 原地压 `arr2[m++] = arr2[i]` |
-| 返回 `int[]` / `null` | Java 里「无解」可能返回 `null`；C++ 用 `vector<int>()`（空）表示，调用处判 `empty()` |
-| `String.compareTo`（086 对照） | 与 `std::string::operator<` 同义，都是字典序 |
 
 <details>
 <summary>编译、自测与验证记录（点开）</summary>

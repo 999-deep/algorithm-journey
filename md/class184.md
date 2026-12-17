@@ -22,7 +22,7 @@
 
 | 文件 | 原题 | 模式 |
 | --- | --- | --- |
-| [Code01_Capital1.cpp](../cpp/class184/Code01_Capital1.cpp) / [Code01_Capital2.cpp](../cpp/class184/Code01_Capital2.cpp) | [P7215](https://www.luogu.com.cn/problem/P7215) | ACM；java 版 / 作者 C++ 版 |
+| [Code01_Capital1.cpp](../cpp/class184/Code01_Capital1.cpp) / [Code01_Capital2.cpp](../cpp/class184/Code01_Capital2.cpp) | [P7215](https://www.luogu.com.cn/problem/P7215) | ACM；手写移植版 / 作者 C++ 版 |
 | [Code02_Difficult1.cpp](../cpp/class184/Code02_Difficult1.cpp) / [Code02_Difficult2.cpp](../cpp/class184/Code02_Difficult2.cpp) | [P3714](https://www.luogu.com.cn/problem/P3714) | ACM |
 | [Code03_Courier1.cpp](../cpp/class184/Code03_Courier1.cpp) / [Code03_Courier2.cpp](../cpp/class184/Code03_Courier2.cpp) | [P4886](https://www.luogu.com.cn/problem/P4886) | ACM |
 | [Code04_Shopping1.cpp](../cpp/class184/Code04_Shopping1.cpp) / [Code04_Shopping2.cpp](../cpp/class184/Code04_Shopping2.cpp) | [P6326](https://www.luogu.com.cn/problem/P6326) | ACM |
@@ -225,18 +225,6 @@ if (hashv == suf[dep]) { curs[(dep - 1) % m + 1]++; ans += allp[m - (dep - 1) % 
 **数据范围**：题面允许 $\sum n,\sum m\le 10^6$。树上的简单路径最多含 $n$ 个点，$m>n$ 时读完本组数据后直接输出 `0`。
 
 **复杂度**：每层 $O(\text{块大小})$，总 $O(n\log n)$；多组数据各自重算 `prepare`。
-
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | 说明 |
-| --- | --- |
-| 递归深度 | $n=2\times10^5$ 的 `dfs/getSize`，java 版在课上就改成了迭代栈；若干 `*2.cpp` 保留了作者的递归写法；Code07 两版均用显式栈遍历分治块，只保留深度为 $O(\log n)$ 的点分治递归 |
-| 哈希自然溢出 | Java 的 `long` 溢出按 $2^{64}$ 取模。Code07 的 C++ 哈希改用 `std::uint64_t`，保留相同取模语义 |
-| 数组与清零 | java 的 `int[]` 默认 0 且每组 new；C++ 全局数组虽然也是 0，但多组数据要显式 `prepare()`（Code04 的 `dp` 只清 `cntd` 行，不是整张表） |
-| 排序 | java `Arrays.sort` 基本类型是快排，$m=10^6$ 的查询课上直接手写双指针快排（Code06 `*1`）；C++ 用 `std::sort` + 比较函数 |
-| 结构体 | java 的 `int[][]` 在 C++ 用 `struct Edge{int node,color;}` 或一维数组平铺；二维 `dp` 用 `int dp[n+1][m+1]` |
-| 类与 static | java 的 `public class CodeXX { static int[] ... }` 在 C++ 用 `struct` + `inline static`；`tests.cpp` 里用 `namespace` 把 7 题各自包起来，避免同名 |
-| main 的入口 | java 一个类一个 main；C++ 用 `#ifndef NO_MAIN` 包住 `main`，这样才能在 `tests.cpp` 里 include 实现 |
 
 <details>
 <summary>编译、自测与验证记录（点开）</summary>

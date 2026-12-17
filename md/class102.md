@@ -12,7 +12,6 @@
 
 - [一、Code01：AC 自动机模版（洛谷 P5357）](#p1)
 - [二、Code02：数数（洛谷 P3311）](#p2)
-- [Java 与 C++ 的差异](#java-与-c-的差异)
 
 **文件**：[Code01_ACAM.cpp](../cpp/class102/Code01_ACAM.cpp) · [Code02_Counting.cpp](../cpp/class102/Code02_Counting.cpp) · 对拍 [tests.cpp](../cpp/class102/tests.cpp)（`#define NO_MAIN` 后把两个实现同时 include）
 
@@ -49,7 +48,7 @@ if (tree[u][i] == 0) {
 - `tree[u][i] == 0` 的判断必须在补直通**之前**，顺序写反会把真儿子当空转移。
 - 目标串可重复（`a` 出现两次），它们的 `end` 指向同一节点，答案自然相同，不用去重。
 - `times` 按**节点**开（≤ 2e5），不要按文章长度开。
-- 多测必须手动清 `tree / fail / times / end / head / next / to / visited / box / cnt / edge`——Java 一个进程只跑一次躲得过去，C++ 的 tests.cpp 跑几百组，不清就是上一组的残留。
+- C++ 的 tests.cpp 跑几百组，不清就是上一组的残留。
 - `end[i]` 记的是第 i 个串的结尾节点，答案回查 `times[end[i]]`，别直接输出 `times[u]`。
 
 **自测**：
@@ -110,7 +109,7 @@ for (int pick = 0; pick <= limit; pick++)
 - 走完返回 `has` 而不是 `1`，否则 `x = 0` 被算成幸运数字，而题目只要正整数。
 - 记忆化数组必须有 `free` 和 `has` 两维，少一维就会把"贴上界"的结果复用给"已放开"的分支。
 - `dp` 初值 `-1`，`clear()` 只清 `[0..n][0..cnt]` 这段，别整块 1301×2001×2×2 去 memset。
-- 取模：`ans` 与子问题返回值都 `< MOD`，相加 `< 2e9 < INT_MAX`，int 不溢出（和 Java 的 int 行为一致）。
+- 取模：`ans` 与子问题返回值都 `< MOD`，相加 `< 2e9 < INT_MAX`，int 不溢出。
 - 禁用串可以比 `n` 还长（题里就有 1900 位的串配 1300 位的 `n`），正确处理方式是——它永远命不中，答案自然等于 `10^|n| - 1`。
 
 **自测**：
@@ -127,18 +126,6 @@ for (int pick = 0; pick <= limit; pick++)
 **复杂度**：状态数 `|n| × 节点数 × 2 × 2`，每状态 10 次转移；上界 1300 × 2000 × 4 × 10 ≈ 1e8，但 `free = 0` 时每个 `(i, j, has)` 只有一条贴界链，实际可达状态远小于上界，实测瞬时完成。空间 O(节点数 × 10) + dp 表约 42 MB。
 
 ---
-
-## Java 与 C++ 的差异
-
-| 差异点 | Java 写法 | C++ 写法与坑 |
-|---|---|---|
-| 静态大数组 | `public static int[][] tree = new int[MAXS][26]` 在堆上 | `inline static int tree[MAXS][26]`（C++17 类内静态，免类外定义）；二维定长数组比 `vector<vector<int>>` 快且省内存 |
-| 与 `std` 重名的成员 | `end` / `next` / `queue` | 作为**类成员**在类作用域内优先，编译无碍；在 `main` 里写全 `Code01_ACAM::end` 即可 |
-| 长度比较 | `str.length()` 是 int | `str.size()` 是 `size_t`，和 int 比会出 `-Wall` 符号告警，统一 `(int) str.size()` |
-| `char[] num` | `in.readLine().toCharArray()` 存引用 | `inline static char num[MAXN]` 承接，main 里逐字符拷进去并设 `n` |
-| 递归后序汇总 | 原注释说 Java 会爆栈，所以有 `f1`/`f2` 两版 | **C++ 同样爆**：20 万层 fail 链上 `f1` 直接 0xC00000FD，提交走 `f2`，`f1` 只留小数据对拍 |
-| 多测清理 | static 数组进程内只初始化一次 | tests.cpp 里手动 `memset` 九个数组 + 重置 `cnt`/`edge` |
-| 输入输出 | `BufferedReader` + `PrintWriter` | `cin >>`（token 无空格）+ `'\n'`，2e5 行别用 `endl` |
 
 <details><summary>编译、自测与验证记录（点开）</summary>
 

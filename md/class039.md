@@ -195,8 +195,8 @@ if (!name.empty()) {
 - `name` 和 `pre` 只能有一个非空，结算必须二选一，写成 `if/else` 不能漏 `else`。
 - 循环退出（遇到 `)` 或串尾）之后还要再 `fill` 一次，把最后一段历史结掉，否则 `NaCl` 会丢 `Cl`。
 - 输出只在 `cnt > 1` 时写数字。
-- 排序：Java 的 `TreeMap` 对应 `std::map`；元素名都是 ASCII，字典序一致（`Cl` 排在 `H` 前面）。
-- `pre` 在 Java 里可以是 `null`，C++ 用 `const map<string,int>*` 表示「空」；被指向的 `preStore` 必须声明在循环外（函数体里），否则指针悬垂。
+- 元素名都是 ASCII，字典序一致（`Cl` 排在 `H` 前面）。
+- C++ 用 `const map<string,int>*` 表示「空」；被指向的 `preStore` 必须声明在循环外（函数体里），否则指针悬垂。
 
 **自测**（本次实跑）：
 
@@ -211,18 +211,6 @@ if (!name.empty()) {
 **复杂度**：每字符扫一次；合并代价是所有括号组子表大小之和，最坏 `O(n × 元素种数)`，元素种数不超过 118，实际很小。空间 `O(嵌套深度 × 元素种数)`。
 
 ---
-
-## Java 与 C++ 的差异
-
-| 点 | 说明 |
-|---|---|---|
-| 全局 `where` | Java `public static int where`；C++ 放 `struct` 里用 `inline static int where`，`f`、`push` 都写成静态成员，`calculate` 入口先 `where = 0` 复位 |
-| `nullptr` | Java 的 `null` 在 C++ 用 `nullptr` 表示（Code03 的 `pre`），编译期就区分，别写成 `NULL` 或 `0` |
-| 返回 `map` | 函数返回 `std::map` 是按值拷贝，`preStore = f(...)` 之后再用 `&preStore`；Java 返回引用，语义上等价 |
-| 字符判断 | Java `c >= 'a' && c <= 'z'` 直接可写；C++ 一样，但 `char` 有符号性，遇到非 ASCII 要显式 `unsigned char` 转型 |
-| 除法 | 两语言都是向零截断（C++11 起有保证），`-7 / 4 == -1`，所以 Code01 不用额外处理负数 |
-| 整数除 0 | Java 抛 `ArithmeticException`，C++ 是未定义行为（可能直接崩）；题面保证不出现 |
-| 栈深 | Java 有 `-Xss`，C++ 默认栈约 1 MB；嵌套深了要 `-Wl,--stack,268435456` |
 
 <details>
 <summary>编译、自测与验证记录（点开）</summary>

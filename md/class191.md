@@ -18,7 +18,7 @@
 - [Network：HDU 2460（缩点成树 + 并查集爬路径）](#p6)
 - [冗余路径：P2860（叶子数 (L+1)/2）](#p7)
 
-> 每题的 `*1` 是原 Java 的逐行转写（Code01、Code03、Code05 里同时留着递归 `tarjan1` 和迭代 `tarjan2`，main 跑迭代版），`*2` 是原作者在 Java 注释里贴的 C++ 版恢复出来的纯递归版。两份答案一致，差别在跑法和能不能过大边界。
+> 每题的 `*1` 是逐行转写版（Code01、Code03、Code05 里同时留着递归 `tarjan1` 和迭代 `tarjan2`，main 跑迭代版），`*2` 是纯递归参考版。两份答案一致，差别在跑法和能不能过大边界。
 
 ---
 
@@ -221,7 +221,7 @@ static void link(int x, int y) {
 
 **边界与易错**：
 
-- **`union` 是 C++ 关键字**，Java 里的 `static void union(int x, int y)` 必须改名，这份代码改成 `Union`。这是本篇最典型的"Java 能跑、C++ 编译不过"。
+- **`union` 是 C++ 关键字**，这份代码改成 `Union`。
 - 多组数据：`prepare()` 只清 `head/dfn/low/cntg/cntd/top/ebccCnt`，`belong/up/fa/dep` 靠每组的 tarjan 和 dfs 重算。本题图保证连通，所以每个点都会被覆盖；换成不连通的题就要补清。实测两组数据（`3 2` 一问、`5 4` 两问）在同一个输入里连续跑，输出 `Case 1: 0` / `Case 2: 2 0`，正常。
 - 输出格式：每行 `Case i:`、每次询问一行答案、**每组末尾多一个空行**；`q` 是在缩点**之后**才读的，别提前读乱顺序。
 - `dep[0] = 0`，`dfs(1, 0)` 让根的深度是 1，这样 `dep[x] >= dep[y]` 的比较才是"谁更深"。
@@ -262,19 +262,6 @@ for (int i = 1; i <= m; i++) {
 **复杂度**：`O(n + m)`。
 
 ---
-
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | 说明 |
-| --- | --- |
-| `union` 是关键字 | Java 的 `union(x, y)` 在 C++ 编译不过，本集 Code06 改成 `Union`。同理别用 `new`、`delete`、`template`、`class`、`int` 当方法名。 |
-| 边表的下标 | Java 里 `nxt[e]`、`to[e]` 默认 0，`e > 0` 天然是终止条件；C++ 用 `static` 数组同样是 0 初始化，但本地数组（函数内）必须自己清零，否则 `head[]` 全是垃圾。 |
-| 成对建边 | `e ^ 1` 是反向边、`e >> 1` 是题目边号，前提是 `cntg` 从 **1** 开始（Java 里 `cntg = 1` 常写在 `static` 块里，C++ 只能放 main 或 `prepare()`）。写成从 0 开始，`e>>1` 的边号就全错位。 |
-| 递归深度 | Java 默认线程栈 512KB~1MB，C++ 在 Windows 上默认也是 1MB，`10⁵` 级链都得改迭代或加 `-Wl,--stack,268435456`。本机实测：Code01 递归版跑 `10⁵` 链，不加栈参数退出码 `-1073741571`（`0xC00000FD`）。 |
-| 迭代 tarjan 的栈 | Java 的 `int[][] stack = new int[MAXN][4]`，C++ 可以用二维数组；`m = 10⁶` 时拆成几个一维数组（`stau/stap/stas/stae`）更省内存。 |
-| 返回值 | Java 返回 `List<List<Integer>>`，C++ 用 `vector<vector<int>>`；LeetCode 这类方法题要在本地补 `main`，用 `#ifndef NO_MAIN` 包起来，方便被评测/被别的文件 include。 |
-| 空行与格式 | 本集的输出格式比算法本身更容易错：Code01 是两行（总数 + 边号）、Code05 是每个分量两行、Code06 是每组末尾空行。写完一定拿样例对一遍字节。 |
-| 输入 | Java 的手写 `FastReader` / `StreamTokenizer` → `ios::sync_with_stdio(false); cin.tie(nullptr);`；Code06 这种多组数据以 `0 0` 结尾的，注意 `while (n != 0 \|\| m != 0)` 的循环体里包含读下一组的语句。 |
 
 <details>
 <summary>编译、自测与验证记录（点开）</summary>

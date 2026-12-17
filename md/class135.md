@@ -168,22 +168,6 @@ for (int i = 1; i <= s; i++) {
 
 ---
 
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | 说明 |
-| --- | --- |
-| 静态二维数组 | `static int[][] mat = new int[MAXS][MAXS]` → 类内 `inline static int mat[MAXS][MAXS]`（C++17），`MAXS=1001` 约 3.8 MB，落静态区 |
-| 行交换 | Java 换的是行引用 `O(1)`；C++ 数组换不了引用，改成逐列 `std::swap(mat[a][k], mat[b][k])`，`Code01` 换到 `s+1` 列 |
-| 字段与方法重名 | Java 里字段 `inv[]` 和方法 `inv()` 可同名；C++ 不行，方法改名 `initInv()`，字段名保留 |
-| 局部变量遮蔽函数 | `int gcd = gcd(a, b);` 在 Java 合法；C++ 里局部变量在自身初始化式中已可见，报 `gcd cannot be used as a function`，故改名 `g`（三个文件都有） |
-| 逆元递推溢出 | 必须 `(long long)` 再乘；`MOD` 小时不溢出，但保留强转 |
-| 负数取模 | 两边都会为负，统一 `((x % MOD) + MOD) % MOD` |
-| 输入 | 题目 1 用 `StreamTokenizer`、题目 2 用 `Kattio`；C++ 一律 `cin >>`，星期字符串按空白切分天然等价，`Kattio` 未移植 |
-| 输出 | `PrintWriter` → `cout` + `ios::sync_with_stdio(false)`；`Code01` 最多 1800 行坐标，别用 `endl` |
-| 类名 | `public class Code01_GamblerBo` → `struct Code01_GamblerBo`，`main` 里 `using T = ...`；提交时改成 `Main` |
-| 演示类 | `ShowDetails` 被 `#ifndef NO_MAIN` 包住，`tests.cpp` 定义 `NO_MAIN` 后可直接调 `gauss` / 读 `mat` |
-| 复用提取 | `Code02` 把 `main` 循环体的两段提成 `addRecord(row,k,tools,startDay,endDay)` 与 `classify()`，逻辑未改 |
-
 <details>
 <summary>编译、自测与验证记录（点开）</summary>
 

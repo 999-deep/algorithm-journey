@@ -22,13 +22,13 @@
 
 | 文件 | 原题 | 模式 |
 | --- | --- | --- |
-| [Code01_KingdomAndCities1.cpp](../cpp/class180/Code01_KingdomAndCities1.cpp) / [Code01_KingdomAndCities2.cpp](../cpp/class180/Code01_KingdomAndCities2.cpp) | [CF613D](https://www.luogu.com.cn/problem/CF613D) | ACM；java 版 / 作者课上 C++ 版 |
+| [Code01_KingdomAndCities1.cpp](../cpp/class180/Code01_KingdomAndCities1.cpp) / [Code01_KingdomAndCities2.cpp](../cpp/class180/Code01_KingdomAndCities2.cpp) | [CF613D](https://www.luogu.com.cn/problem/CF613D) | ACM；手写移植版 / 作者课上 C++ 版 |
 | [Code02_BigProject1.cpp](../cpp/class180/Code02_BigProject1.cpp) / [Code02_BigProject2.cpp](../cpp/class180/Code02_BigProject2.cpp) | [P4103](https://www.luogu.com.cn/problem/P4103) | ACM |
 | [Code03_War1.cpp](../cpp/class180/Code03_War1.cpp) / [Code03_War2.cpp](../cpp/class180/Code03_War2.cpp) | [P2495](https://www.luogu.com.cn/problem/P2495) | ACM |
 | [Code04_WorldTree1.cpp](../cpp/class180/Code04_WorldTree1.cpp) / [Code04_WorldTree2.cpp](../cpp/class180/Code04_WorldTree2.cpp) | [P3233](https://www.luogu.com.cn/problem/P3233) | ACM |
 | [Code05_TreelandAndViruses1.cpp](../cpp/class180/Code05_TreelandAndViruses1.cpp) / [Code05_TreelandAndViruses2.cpp](../cpp/class180/Code05_TreelandAndViruses2.cpp) | [CF1320E](https://www.luogu.com.cn/problem/CF1320E) | ACM |
 | [Code06_TreasureHunt1.cpp](../cpp/class180/Code06_TreasureHunt1.cpp) / [Code06_TreasureHunt2.cpp](../cpp/class180/Code06_TreasureHunt2.cpp) | [P3320](https://www.luogu.com.cn/problem/P3320) | ACM |
-| [tests.cpp](../cpp/class180/tests.cpp) | — | `#define NO_MAIN` 后 include 6 个 java 翻译版，6 题随机小树暴力对拍 + 手算样例 |
+| [tests.cpp](../cpp/class180/tests.cpp) | — | `#define NO_MAIN` 后 include 6 个移植版，6 题随机小树暴力对拍 + 手算样例 |
 | `tests-v2.ps1`（脚本未随仓库保留） / [gen.cpp](../cpp/class180/gen.cpp) | — | 同一份输入喂 `*1.exe` / `*2.exe` 再 diff（两版都有 main、全局同名常量，不能同时 include） |
 | `samples.ps1`（脚本未随仓库保留） | — | 内嵌 6 题手算样例的输入，直接打印输出 |
 
@@ -176,7 +176,7 @@ for (int e = headv[u]; e > 0; e = nextv[e]) {
 1. `costSum` 用 `long long`：`10⁶` 个点、距离 `10⁶`、点对 `10¹²` 量级，`int` 必爆。
 2. `near[u]` 初值 `INF`、`far[u]` 初值 `-INF`，只有 `isKey[u]` 时才置 0；否则单关键点查询会把 `INF` 当答案。
 3. **最小/最大值只统计「至少两个关键点」的查询**：`k = 1` 时没有任何点对，题面也是无意义输出，实现里 `costMin / costMax` 保持初值即可。
-4. `n ≤ 10⁶` 时递归 `dfs` + 递归 `dp` 都会爆栈，作者在 `Code02_*2.cpp` 里写成迭代版（`dfs2 / dp2` 手工栈）；`*1.cpp` 保留了递归版并对齐 java 源码，跑大盘数据记得加 `"-Wl,--stack,268435456"`。
+4. `n ≤ 10⁶` 时递归 `dfs` + 递归 `dp` 都会爆栈，作者在 `Code02_*2.cpp` 里写成迭代版（`dfs2 / dp2` 手工栈）；跑大盘数据记得加 `"-Wl,--stack,268435456"`。
 5. 合并时 `len` 用的是 `dep[v] - dep[u]`（虚树边被压成一条链），不是 1。
 
 **自测**：
@@ -273,7 +273,7 @@ ans[manager[v]] += delta;
 1. `dp3` 里 `ans[manager[u]] += siz[u]` 是「先按子树整块分配」，随后每条孩子边 `amend(u, v)` 修正，再 `ans[manager[u]] -= siz[v]` 把子树 v 整块扣掉，最后 `dp3(v)` 递归——三行顺序不能换。
 2. `dep[u] < dep[jump]` 这个条件保证 `jump` 落在 u 和 v 之间（不含 u 自己），跳过头会把 u 也划给 v。
 3. 距离相同时 `manager[v] < manager[u]` 才算 v 赢；编号比较是「管理点编号」，不是节点编号。
-4. 本题递归函数太多（`dp1 / dp2 / amend / dp3`），java 版作者明确说「不改迭代会爆栈，能过的是 `Code04_WorldTree2` 的 C++ 版」；`*1.cpp` 与 java 逐行对齐、仍是递归，交题请用 `*2.cpp`。
+4. 本题递归函数太多（`dp1 / dp2 / amend / dp3`），能过的是 `Code04_WorldTree2` 的 C++ 版」；交题请用 `*2.cpp`。
 5. 答案数组按管理点编号索引，每个查询开头要清零（只清 `arr[1..k]` 对应的位置）。
 
 **自测**：
@@ -311,7 +311,7 @@ if (vtime < minTime[v] || (vtime == minTime[v] && uvirus < findVirus[v])) {
 }
 ```
 
-比较器（java 的 `Comparator` 换成 `priority_queue` 的仿函数，语义要**取反**才不会变成大根堆）：
+比较器：
 
 ```
 if (o1.time != o2.time) return o1.time > o2.time;
@@ -363,7 +363,7 @@ delta = getDist(x, low) + getDist(x, high) - getDist(low, high);
 
 **边界与易错**：
 
-1. java 的 `TreeSet.lower(x)` 是「严格小于 x 的最大值」，`std::set::lower_bound` 是「`>= x` 的最小值」——必须先 `lower_bound` 再**回退一格**；回退不动就取 `*st.rbegin()`（环绕）。`higher(x)` 才等价于 `upper_bound`。
+1. `std::set::lower_bound` 是「`>= x` 的最小值」——必须先 `lower_bound` 再**回退一格**；回退不动就取 `*st.rbegin()`（环绕）。`higher(x)` 才等价于 `upper_bound`。
 2. 集合里只有 0 或 1 个点时答案是 0，直接 `curAns = 0`，别去算环绕距离（`low == high == x` 会算出负数）。
 3. 翻转点之前要先判断它在不在集合里（`treasure[x]` 标记），插入和删除的 `delta` 符号相反。
 4. `curAns` 用 `long long`：`10⁵` 条边 × 边权 `10⁹` × 2 会超 `int`。
@@ -386,20 +386,6 @@ delta = getDist(x, low) + getDist(x, high) - getDist(low, high);
 
 ---
 
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | 说明 |
-| --- | --- |
-| 类内静态数组 | 一律 `inline static int arr[MAXN]`；每个实现包在独立 `struct` 里，`tests.cpp` 才能一次 include 6 个 java 翻译版 |
-| 两版不能同时 include | `*2.cpp`（作者 C++ 版）把数组放在**命名空间作用域**，`*1.cpp` 放在 struct 里；同时 include 会 `redefinition of 'const int MAXN'`，所以 v1/v2 的对拍改成「同一份输入喂两个 exe 再 diff」（`tests-v2.ps1`） |
-| 有序表 | 题 6 的 `TreeSet.lower/higher` → `std::set::lower_bound/upper_bound`，`lower` 的语义差一格，见上文 |
-| 优先队列 | 题 5 的 `PriorityQueue + Comparator` → `priority_queue<Node, vector<Node>, NodeCmp>`，比较器要按「谁排前面」写，返回 `o1.time > o2.time` 才是小根堆 |
-| 类名与入口 | `class Xxx` → `struct Xxx`；本集 6 题都是 ACM 模式，保留 `int main()`，提交时把 struct 名改成 `Main`/`Solution` |
-| 快读 | java 的 `FastReader`（`readByte / nextInt`）原样翻成 `fread` 64KB 缓冲版，方法从 static 改成成员方法 |
-| 递归栈 | 6 题的 `dfs` 都是递归的（题 2/4 还叠了 dp），链状数据必加 `"-Wl,--stack,268435456"`（PowerShell 里整体加引号） |
-| Math.random | 实现里没有随机；`tests.cpp` / `gen.cpp` 造数据用 `std::mt19937` + 固定种子复现 |
-| 输入格式 | 题 1/2/4/5 是「n、n−1 条边、q、每查询 k + k 个数」；题 3 的边多一个边权；题 5 每查询是 `k m` + k 行 `start speed` + m 个城市；题 6 是「n m、n−1 条带权边、m 个操作」，抄样例前先看 main 的读入顺序 |
-
 <details>
 <summary>编译、自测与验证记录（点开）</summary>
 
@@ -417,7 +403,7 @@ delta = getDist(x, low) + getDist(x, high) - getDist(low, high);
   ```
 
   与手算一致（题 4 一开始我把「只有管理点 2」的答案算成 2，漏了 2 号点自己，实跑是 3）。
-- `tests.cpp`（`#define NO_MAIN` + 6 个 java 翻译版）：6 题各 400 轮随机小树（`n ≤ 11`，题 1/2/4/5 的边权固定为 1，题 3/6 带权）与独立暴力对拍，另加上述手算样例。本次实跑：
+- `tests.cpp`：6 题各 400 轮随机小树（`n ≤ 11`，题 1/2/4/5 的边权固定为 1，题 3/6 带权）与独立暴力对拍，另加上述手算样例。本次实跑：
 
   ```
   samples done, fails=0
@@ -426,12 +412,12 @@ delta = getDist(x, low) + getDist(x, high) - getDist(low, high);
   ```
 
   题 3 少 8 次是「关键点全等于 1 号点」的查询被设计上跳过；`closedDiff` 见下面的待核实点。
-- v1（java 翻译）与 v2（作者 C++ 版）对拍：`tests-v2.ps1` 每题 20 组随机数据（`n = 2..11`），同一份输入分别喂 `*1.exe` / `*2.exe` 再 diff 文本。实跑：**6 题全部 20 组中差异 0 组，`ALL SAME`**——两版输出逐字节一致，说明逐行转写没有改变语义。
+- v1与 v2（作者 C++ 版）对拍：`tests-v2.ps1` 每题 20 组随机数据（`n = 2..11`），同一份输入分别喂 `*1.exe` / `*2.exe` 再 diff 文本。实跑：**6 题全部 20 组中差异 0 组，`ALL SAME`**——两版输出逐字节一致，说明逐行转写没有改变语义。
 - 定位过程中修的三处都是**测试脚本自身**的问题，实现未改：题 1 的暴力把关键点自己的 1 先算进了 `cost`；题 6 的暴力遍历子树用了 `order[n]`（有效下标是 `0..ordLen-1`）导致越界崩溃；题 2 的单关键点查询拿 `INF / -INF` 当初值参与比较。
 - 脚本自身的两个坑（值得记下来）：PS 5.1 的 `>` 重定向写出的是 **UTF-16LE + BOM**，exe 收到满屏零字节会把 `q` 解析成天文数字然后空转卡死（`tests-v2.ps1` 第一版就这样卡了二十分钟，任务管理器里一串 `Code01_*.exe` 吃满 CPU）；生成数据必须走 `cmd /c "gen.exe ... > in.txt"`。另外 `.ps1` 文件本身要存 **UTF-8 带 BOM**，否则 PS 5.1 按 ANSI 解码中文注释会直接 `The string is missing the terminator`。
 - 待核实：
   1. 题 5 的参考实现是「**占领式**」多源 dijkstra：起点按 i 递增覆盖 `findVirus[start[i]]`（起点重复时后写的赢）、弹出时不回写 `findVirus[u]`、被别的病毒先占的点会截断这条传播路径。它与「不看阻挡、直接算 `ceil(真实距离/速度)` 取 (时间, 编号) 最小」的闭式解**不等价**——`tests.cpp` 里两种暴力在 400 轮中有 142 轮结果不同（小树 + 速度 ≤ 10 时 `ceil` 极易撞出同一时间，属预期）。本集按参考实现的语义对照，虚树版与「把同一套 dijkstra 搬到原树上」版本 400 轮完全一致，说明虚树没有改变答案；但**哪一种是题面真实语义**没有洛谷原题面可核，需要真交一次才知道。
   2. 题 1 的 −1 判定「重要点父子同时出现」在建虚树之前做，若某查询只含一个点则永远不是 −1，与题面一致，但没有原题数据可复核。
-  3. 题 4 的 `*1.cpp` 是递归版，作者在 java 注释里说会爆栈、能过的是 `*2.cpp`；本集两个版本都编译通过，但只在小数据上跑过，**没有在大数据上验证 `*1.cpp` 会爆栈**。
+  3. 题 4 的 `*1.cpp` 是递归版，本集两个版本都编译通过，但只在小数据上跑过，**没有在大数据上验证 `*1.cpp` 会爆栈**。
 
 </details>

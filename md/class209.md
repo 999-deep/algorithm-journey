@@ -228,20 +228,6 @@ cost[e ^ 1] = -cost[e ^ 1];
 
 ---
 
-## Java 与 C++ 的差异
-
-| Java 写法 | C++ 写法 | 容易踩的坑 |
-| --- | --- | --- |
-| `static class` 里放 `static int[]` 大数组 | 全局数组 + 命名空间/结构体成员 | 数组大小按「边数×2」开，`MAXM << 1` 别漏 |
-| `FastReader` 手写 1<<16 buffer | `ios::sync_with_stdio(false); cin.tie(nullptr);` | 关同步后不要混用 `scanf` |
-| `ArrayDeque` / `LinkedList` 当队列 | `std::queue<int>` | 每轮开始要清空：`que = queue<int>();` |
-| `Arrays.fill(dist, INF)` | `for` 循环 | 只填 `1..n`，别填整个 MAXN |
-| `Integer.MAX_VALUE` 当无穷 | `1e9+1` / `1LL<<60` | 用 `INT_MAX` 会在 `dist[u]+c` 溢出 |
-| `PriorityQueue<int[]>` 按 `a[0]` 比 | `struct HeapNode` 重载 `operator<` | 大根堆要反写 `dist > other.dist` |
-| `for (int e = 2; e <= cntg; e += 2)` 翻费用 | 同 | 反边费用也要一起翻，别只翻正边 |
-| 拆点后 `n *= 2` | `n <<= 1` | 必须在建边之后改，否则边连到旧编号上 |
-| `long`（64 位） | `long long` | Windows 上 `long` 是 32 位，直接照抄会溢出 |
-
 ---
 
 <details><summary>编译、自测与验证记录（点开）</summary>

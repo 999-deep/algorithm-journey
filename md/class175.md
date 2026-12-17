@@ -26,7 +26,7 @@
 - [最少划分：每段种类数 $\le k$（CF786C）](#p6)
 - [给你一棵树：$k$ 路径最多几条（CF1039D）](#p7)
 
-**文件**：每题两版，1 是 Java 版逻辑的 C++ 移植（`fread` 快读），2 是源码里注释掉的 C++ 版（`cin` / `cout`），算法逐行一致。
+**文件**：每题两版，2 是源码里注释掉的 C++ 版（`cin` / `cout`），算法逐行一致。
 
 - [Code01_HashCollision1.cpp](../cpp/class175/Code01_HashCollision1.cpp) · [Code01_HashCollision2.cpp](../cpp/class175/Code01_HashCollision2.cpp)
 - [Code02_ArrayQueries1.cpp](../cpp/class175/Code02_ArrayQueries1.cpp) · [Code02_ArrayQueries2.cpp](../cpp/class175/Code02_ArrayQueries2.cpp)
@@ -183,7 +183,7 @@ if (lth == rth) {
 
 **自测**：`5 4 / 1 1 1 1 1 / 1 2 1 10 / 2 1 5 / 1 3 2 5 / 2 2 4`，输出 `35`、`18`——`blen = sqrt(5) = 2`：第一步 $x=2$ 走小步长记账（`arr` 不动），第三步 $x=3$ 走大步长直接改 `arr` 和块和，两条路都碰到了（本次已运行，两版输出一致）。
 
-**复杂度**：`add` 小步长 $O(x)\le O(\sqrt n)$、大步长 $O(n/x)\le O(\sqrt n)$；查询 $O(\sqrt n + n/B)$（前一项是遍历所有小模数，后一项是块和）；空间 $O(n+B^2)$。Java 版逻辑一样但常数撑不住，所以本题要交 C++。
+**复杂度**：`add` 小步长 $O(x)\le O(\sqrt n)$、大步长 $O(n/x)\le O(\sqrt n)$；查询 $O(\sqrt n + n/B)$（前一项是遍历所有小模数，后一项是块和）；空间 $O(n+B^2)$。所以本题要交 C++。
 
 ---
 
@@ -214,7 +214,7 @@ void trigger(int idx, int time) {
 - 到达判断 `idx - jump == t || idx + jump == t` 放在**出队时**，返回 `time + 1`；它写在越界判断之前，因为这只是相等比较，`idx ± jump` 越界也不要紧，真正需要判界的只有 `extend`。
 - `s == t` 要返回 0，否则会绕一圈。
 - 换狗入队的 `time` 不 +1，只有真正跳一步才 +1。
-- Java 版每次 `bfs` 都 `new` 一遍 `BitSet`，C++ 没法这么干，改成只 `reset` 前 `n` 行（`0..n-1` 才是会用到的大楼），其余行恒为 0。
+- C++ 没法这么干，改成只 `reset` 前 `n` 行（`0..n-1` 才是会用到的大楼），其余行恒为 0。
 - 输入顺序是 `n m`，然后 $m$ 行「大楼 跳跃力」，其中第 1 行是 0 号狗、第 2 行是 1 号狗；`m = 2` 时后面的循环一次都不进。
 - 不可达打印 `-1`；`m` 条狗全部读完再看 `bfs`，别边读边跳。
 
@@ -289,22 +289,6 @@ else { len[cur] = max1[cur] + 1; }
 
 ---
 
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | 说明 |
-| --- | --- |
-| 快读 | Java 是自定义 `FastReader(InputStream)`；C++ 第 1 版用 `fread` 缓冲区逐字节读，第 2 版直接 `cin` + `sync_with_stdio(false)` |
-| 大二维表 | Java 的 `long[][]` 是「数组的数组」，每行一个对象头；C++ 全局 `long long a[MAXB][MAXN]` 是连续 BSS，题 3 的两张表约 640MB、题 2 的 `dp` 160MB，只有 C++ 放得下 |
-| `BitSet[]` | Java 每轮 `new BitSet()`；C++ 用 `std::bitset<MAXN> vis[MAXN]`，只能 `reset()`，且只需重置前 `n` 行 |
-| `ArrayDeque` | → `std::deque`；`addLast / pollFirst` → `push_back / pop_front`；队列里的 `Node` 用聚合初始化 `{idx, jump, time}` |
-| `Arrays.fill` | `Arrays.fill(ans, 1, n + 1, -1)` → `std::fill(ans + 1, ans + n + 1, -1)` |
-| 数学函数 | `Math.sqrt` / `Math.min` / `Math.max` → `std::sqrt`（显式转 `double` 再转 `int`，否则 `-Wextra` 会在 `int` 收窄处报 warning）/ `std::min` / `std::max` |
-| 乘法 | Java 的 `1L * x * i` 对应 C++ 的 `1LL * x * i`；`int * int` 在两边都是先按 `int` 溢出 |
-| 递归栈 | `dfs` 深度可达 $2\times10^5$：Java 靠 JVM 大栈，C++ 本地要 `-Wl,--stack,268435456` |
-| 取模 | `%` 对负数两边行为一致（向零截断），不存在 Python 那种「负数取模变正」的差异；但本题的解不会被减成负数 |
-
-数据范围：题 1 的 $n,m\le1.5\times10^5$；题 2 的 $n,q\le10^5$；题 3 的 $q\le2\times10^5$ 且多测；题 4 的 $n,m\le2\times10^5$、$z$ 到 $10^9$；题 5 的 $n,m\le3\times10^4$；题 6、7 的 $n\le10^5$ / $2\times10^5$。题 3、4 的答案都超 `int`，一律 `long long`。
-
 <details>
 <summary>编译、自测与验证记录（点开）</summary>
 
@@ -342,7 +326,7 @@ else { len[cur] = max1[cur] + 1; }
   - 题 3 的两张表按 `MAXB × MAXN` 开，实际占约 640MB。若 CF1921F 的内存限制是 256MB，原版这样交也会 MLE，可能需要按实际 $\sqrt n$ 行数裁剪（本笔记只保证本地能跑，**没有提交验证**）。
   - 题 4 的 `arr` / `sum` 不取模，理论上最坏数据能溢出 `long long`（对拍只覆盖小数据）。
   - 题 7 的随机树跑 11.3s；若时限紧，`blen` 的常数还有调整空间，未实测提交。
-  - 题 5 的答案口径：PPT 第 8 页写「返回至少跳跃几次」，Java 注释写「至少传送几次」，本笔记按「跳一次算一步、换狗不算」理解，与代码一致。
+  - 题 5 的答案口径：PPT 第 8 页写「返回至少跳跃几次」，本笔记按「跳一次算一步、换狗不算」理解，与代码一致。
   - 全部题目都没有逐题提交洛谷 / CF 验证，只有 `tests.cpp` 的暴力对拍与上面的小样例。
 
 </details>

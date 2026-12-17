@@ -30,7 +30,7 @@ a{color:var(--acc)}
 <p><strong>本集解决什么</strong>：把稳定性、时间和额外空间放在同一张表里比较，帮助你按题目条件选择排序。本集汇总前几讲的算法，另补充稳定原地排序的理论结果。</p>
 <p><strong>先学什么</strong>：PPT 第 1 页原话是「前置知识：之前讲的所有排序，本节课涉及的所有排序，之前的视频都讲了」。所以本集是下面这几集的汇合点，八种排序按集号分属其中：<a href="../notes/class004.html">004 选择、冒泡、插入排序</a>、<a href="../notes/class021.html">021 归并排序</a>、<a href="../notes/class023.html">023 随机快速排序</a>、<a href="../notes/class025.html">025 堆结构和堆排序</a>、<a href="../notes/class028.html">028 基数排序</a>。表格里还有一列 <code>CountSort</code>（计数排序），它的「前缀数量分区」技巧在 028 的关键点里直接用到。</p>
 <h3>题目目录</h3>
-<p><strong>本集无配套题</strong>：<code>src/class029</code> 与 <code>cpp/class029</code> 都不存在，无 Java 原文、无 C++ 转写、无 tests。下面五节全是原理与选型，按 <code>#pN</code> 锚点可直达：</p>
+<p><strong>本集无配套题</strong>：<code>src/class029</code> 与 <code>cpp/class029</code> 都不存在。下面五节全是原理与选型，按 <code>#pN</code> 锚点可直达：</p>
 <ul><li><a href="#p1">稳定性到底在说什么</a></li><li><a href="#p2">八种排序的三列总表</a></li><li><a href="#p3">表格里几个格子是怎么来的</a></li><li><a href="#p4">比较排序下界、TimSort 与 ShellSort</a></li><li><a href="#p5">到底怎么选</a></li></ul>
 <hr>
 <h3 id="p1">一、稳定性到底在说什么</h3>
@@ -80,7 +80,7 @@ a{color:var(--acc)}
 <p><strong>第一件：<code>O(n log N)</code> 是下界，不是及格线</strong>。基于比较的排序每次比较只有「是/否」两种结果，<code>N</code> 个样本有 <code>N!</code> 种排列，判定树至少有 <code>N!</code> 个叶子，深度下界 <code>log₂(N!) = Θ(N log N)</code>——<a href="../notes/class021.html">021 归并排序</a> 里那套推导。所以「比 <code>O(N logN)</code> 更快」这条路对比较排序是封死的；要突破只能放弃比较，用 028 那种「按位落位」，代价是值域/额外空间。</p>
 <p><strong>关键一步</strong>：把「下界」的适用范围钉死——它只约束<strong>基于比较</strong>的算法。计数/基数排序能低于 <code>O(N logN)</code>，不是因为下界算错了，而是因为它们压根不比较，走的是「值 → 下标」的直接映射。</p>
 <p>做常见排序题时，普通归并的合并需要 <code>O(n)</code> 缓冲区，普通堆排虽然原地，但交换可能改变等值元素的顺序。表里的稳定性和空间开销对应这些常见实现。</p>
-<p><strong>第二件：TimSort</strong>。它在工业界很常见（Java 的 <code>Arrays.sort(Object[])</code> 就是它），做法是找出天然有序的短段（run）、对短 run 做二分插入、再用栈上不变量合并，避免归并排序对「本来就有序」的数据的浪费。但 PPT 明确说了：「<code>TimSort</code> 也不行，虽然在实际应用中 <code>TimSort</code> 通常不需要这么多的额外空间，但空间复杂度指标就是 <code>O(n)</code>」——实际用量小不等于指标小，这条要分清。后面还补了「有兴趣的同学可以研究，但是在算法面试、笔试、比赛中都很少用到 <code>TimSort</code> 算法」。</p>
+<p><strong>第二件：TimSort</strong>。它在工业界很常见，做法是找出天然有序的短段（run）、对短 run 做二分插入、再用栈上不变量合并，避免归并排序对「本来就有序」的数据的浪费。但 PPT 明确说了：「<code>TimSort</code> 也不行，虽然在实际应用中 <code>TimSort</code> 通常不需要这么多的额外空间，但空间复杂度指标就是 <code>O(n)</code>」——实际用量小不等于指标小，这条要分清。后面还补了「有兴趣的同学可以研究，但是在算法面试、笔试、比赛中都很少用到 <code>TimSort</code> 算法」。</p>
 <p><strong>第三件：ShellSort（希尔排序）</strong>。PPT 原话：「同时还有希尔排序(<code>ShellSort</code>)也不常用，有兴趣的同学可以研究一下，就是加入步长调整的插入排序」。把间隔 <code>gap</code> 从大到小取，每次做「间隔 <code>gap</code> 的插入排序」，最后一轮 <code>gap = 1</code>。复杂度<strong>取决于步长序列</strong>，没有一条通用的 <code>O(N logN)</code> 说法，这就是它不常用的原因——本集不展开具体步长序列。</p>
 <p><strong>边界与易错</strong>：</p>
 <ul><li>「比较排序有 <code>O(N logN)</code> 下界」严格说只约束<strong>基于比较</strong>的算法；计数排序/基数排序低于这个下界，是因为它们不比较，不是因为下界算错了。</li><li>TimSort 的空间结论别拿「实测内存很小」去反驳——PPT 用的是复杂度指标。</li><li>希尔排序不是「插入排序的优化版就更快」，步长选得差的时候最坏情况并不比 <code>O(N²)</code> 好。</li></ul>
@@ -98,8 +98,6 @@ a{color:var(--acc)}
 <p><strong>自测</strong>：本节是选型判断，没有可运行的验收，不做「已通过」的声明。</p>
 <p><strong>复杂度</strong>：不适用（结论就是上表）。</p>
 <hr>
-<h3>Java 与 C++ 的差异（只列会影响写错的）</h3>
-<table><thead><tr><th>点</th><th>说明</th></tr></thead><tbody><tr><td>基本类型排序</td><td>Java <code>Arrays.sort(int[])</code> 是双轴快排（<strong>不稳定</strong>）；换成 <code>Arrays.sort(Integer[])</code> 走 TimSort（<strong>稳定</strong>）。同一个方法名，稳定性跟着「是不是基本类型」变</td></tr><tr><td>对象数组</td><td><code>Arrays.sort(Object[])</code> 走 TimSort，所以 Java 里对对象排序默认就是稳定的</td></tr><tr><td>C++ 对应</td><td><code>std::sort</code> 是 introsort（快排 + 堆排 + 插入排序，不稳定）；<code>std::stable_sort</code> 是归并（稳定、通常 <code>O(n)</code> 额外空间）。要稳定就换后者，别手动改比较器</td></tr><tr><td>比较器语义</td><td>Java 的 <code>Comparator</code> 返回负数/零/正数；C++ 的 <code>cmp(a, b)</code> 返回 <code>bool</code>，<strong>必须严格弱序</strong>（相等时返回 <code>false</code>，写成 <code>&lt;=</code> 会 UB）。Java 写反了只是排序错，C++ 写反了可能直接崩</td></tr><tr><td><code>O(1)</code> 空间</td><td>只有堆排（和手写冒泡/插入）是原地；Java 的 <code>Arrays.sort(int[])</code> 实现里有 <code>O(logN)</code> 的递归栈，C++ 的 <code>std::sort</code> 同理，都不是真 <code>O(1)</code></td></tr></tbody></table>
 <details>
 <summary>编译、自测与验证记录（点开）</summary>
 <ul><li><strong>本集无 cpp 可编译</strong>：<code>cpp/class029</code> 不存在，<code>src/class029</code> 在仓库里也不存在（只有 PPT <code>算法讲解029【必备】重要排序算法的总结.pptx</code>），所以没有可编译目标、没有 <code>tests.cpp</code>，也没有「已通过」可写。不伪造例题。</li><li><strong>稳定性探针实跑</strong>（<code>tmpdir/probe_stability.cpp</code>，临时文件，不进仓库）：8 个实现均为本次手写，每个先用「是否非降序」检查正确性，再统计同 <code>key</code> 样本标签的相对次序是否被改变；2000 组随机，<code>n ∈ [2,12]</code>，<code>key ∈ [0,3]</code>（故意制造大量重复）。输出原文：</li></ul>

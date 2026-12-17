@@ -23,7 +23,7 @@
 
 | 文件 | 原题 | 模式 |
 | --- | --- | --- |
-| [Code01_LCT1.cpp](../cpp/class201/Code01_LCT1.cpp) / [Code01_LCT2.cpp](../cpp/class201/Code01_LCT2.cpp) | [P3690](https://www.luogu.com.cn/problem/P3690) | ACM；Java 转写 / 作者 C++ 版 |
+| [Code01_LCT1.cpp](../cpp/class201/Code01_LCT1.cpp) / [Code01_LCT2.cpp](../cpp/class201/Code01_LCT2.cpp) | [P3690](https://www.luogu.com.cn/problem/P3690) | ACM；手写移植版 / 作者 C++ 版 |
 | [Code02_DynamicLCA1.cpp](../cpp/class201/Code02_DynamicLCA1.cpp) / [Code02_DynamicLCA2.cpp](../cpp/class201/Code02_DynamicLCA2.cpp) | [SP8791](https://www.luogu.com.cn/problem/SP8791) | ACM；同上 |
 | [Code03_CaveSurvey1.cpp](../cpp/class201/Code03_CaveSurvey1.cpp) / [Code03_CaveSurvey2.cpp](../cpp/class201/Code03_CaveSurvey2.cpp) | [P2147](https://www.luogu.com.cn/problem/P2147) | ACM；同上 |
 | [Code04_Conflict1.cpp](../cpp/class201/Code04_Conflict1.cpp) / [Code04_Conflict2.cpp](../cpp/class201/Code04_Conflict2.cpp) | [P3950](https://www.luogu.com.cn/problem/P3950) | ACM；同上 |
@@ -31,7 +31,7 @@
 | [Code06_Bounce1.cpp](../cpp/class201/Code06_Bounce1.cpp) / [Code06_Bounce2.cpp](../cpp/class201/Code06_Bounce2.cpp) | [P3203](https://www.luogu.com.cn/problem/P3203) | ACM；同上 |
 | [Code07_Network1.cpp](../cpp/class201/Code07_Network1.cpp) / [Code07_Network2.cpp](../cpp/class201/Code07_Network2.cpp) | [P2173](https://www.luogu.com.cn/problem/P2173) | ACM；同上 |
 
-每题的 `_1` 是照着原 `.java` 逐行转写的 C++（`struct` + `inline static` 数组成员，方法名照抄），`_2` 是作者贴在 `.java` 注释里的那版 C++（全局数组 + 自由函数）。**两张表逻辑逐行一致**，差别只在写法：`_2` 少了 `C::` 前缀、数组在全局。七道题共用一套板子，只用 `up()` 装不同的汇总信息、用 `main()` 换操作的语义。另有 [brute_test.py](../cpp/class201/brute_test.py) 对这 7 题做随机小数据对拍。
+每题的 `_1` 是逐行转写的 C++（`struct` + `inline static` 数组成员，方法名保持一致），`_2` 是参考版 C++（全局数组 + 自由函数）。**两张表逻辑逐行一致**，差别只在写法：`_2` 少了 `C::` 前缀、数组在全局。七道题共用一套板子，只用 `up()` 装不同的汇总信息、用 `main()` 换操作的语义。另有 [brute_test.py](../cpp/class201/brute_test.py) 对这 7 题做随机小数据对拍。
 
 ---
 
@@ -430,18 +430,6 @@ int updateEdge(int x, int y, int c) {
 **复杂度**：每种操作 O(log n)（`op0` 是 C 次），总 O(C·(n+m) log n)，空间 O(C·n)。
 
 ---
-
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 位置 | Java 原版 | C++ 转写 | 写错会怎样 |
-| --- | --- | --- | --- |
-| 数组位置 | 类成员 `int[] fa` | `struct` + `inline static`（`_1`）或全局 `int fa[]`（`_2`） | 放栈上会爆（单个数组成员 1e5 级、7 个数组） |
-| 数组大小 | `new int[MAXN]`，0 号也占位 | 1 基，`MAXN` 要比上界多 1 | 少 1 就踩到 `arr[0]` 之外的死区 |
-| 递归/迭代 | 全部迭代（LCT 本身无递归） | 同样迭代，splay 用 `sta[]` 存路径 | 若把 `down` 改成递归下传，深链会爆栈 |
-| `boolean` 翻转标记 | `boolean rev[]` | `bool rev[]`，`!rev[x]` | 用 `int` 存要记得初始化 0 |
-| 输出 | `System.out.println` | `cout << ... << '\n'` + `ios::sync_with_stdio(false)` | 用 `endl` 刷 3e5 行会 TLE |
-| 键值 | `HashMap<Pair,Integer>` | `(long long)min<<32 \| max` 塞进 `unordered_map<long long,int>` | 用 `x*n+y` 在 n=1e4 时也够，但移位写法更省 |
-| 哨兵 | Java 版也建虚拟点 `n+1` | 同 | `siz` 初值漏了虚拟点，答案会少 1 |
 
 <details>
 <summary>编译、自测与验证记录（点开）</summary>

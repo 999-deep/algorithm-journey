@@ -86,17 +86,6 @@ while (n > 1) { swap(nums, 0, --n); heapify(nums, 0, n); }
 
 三种在本集数据规模下都能过题；本次没有做严格计时，不比较常数。
 
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | 说明 |
-| --- | --- |
-| 数组形参 | `int[]` → `vector<int>&`；`nums.length` → `(int)nums.size()` |
-| 类内静态数组 | `public static int[] help = new int[MAXN]` → `inline static int help[MAXN]`（C++17，无需类外定义） |
-| 随机基准 | `Math.random()` → `rand()`；`RAND_MAX` 只有 32767，长区间必须拼接两次随机数 |
-| `sort` / `swap` 同名 | 成员函数体内的非限定调用优先命中类成员，不会误调 `std::sort`；类外调用要写全 `LanguageConversion::swap` |
-| 向下取整 | `(i - 1) / 2` 在 `i = 0` 时两边都得 0，不用特判 |
-| 提交方式 | LeetCode 禁止内置排序，本文件的 ACM `main` 只供本地跑；提交时把 `struct LanguageConversion` 改名 `Solution` |
-
 <details>
 <summary>编译、自测与验证记录（点开）</summary>
 

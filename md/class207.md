@@ -73,7 +73,7 @@ if (++update[v] > n) return true;               // 某个点第 n+1 次入队
 - 有负环时**只输出一行 `-1`**，不要继续跑 Dijkstra。
 - 反向索引堆版：`addOrUpdateOrIgnore` 里 `where[v] == -2`（已确定）直接返回，别再更新；`pop()` 里先 `swap(0, --heapSize)` 再 `heapify(0)`，最后标 `-2`。
 - `_2` 的 `priority_queue` 用 `operator<` 反向定义成小根堆；`heap` 是 `static`，多源循环时上一轮必须已经弹空。
-- SPFA 队列在 `n=3000` 时入队总次数可达 `(n+1)² ≈ 9×10⁶`；Java 原版写死 5000001 有越界风险，C++ 版改成按 `n` 动态扩容的 `vector`（这属于移植修正，不改算法）。
+- SPFA 队列在 `n=3000` 时入队总次数可达 `(n+1)² ≈ 9×10⁶`；C++ 版改成按 `n` 动态扩容的 `vector`（这属于移植修正，不改算法）。
 
 **自测**：
 
@@ -371,19 +371,6 @@ B<A
 **复杂度**：每条关系重跑一次闭包 O(n³/64) 加 check O(n²)，总 O(m·n³/64)，`n=26` 时约 `600×275 ≈ 1.6×10⁵`，可忽略；空间 O(n²/64)。
 
 ---
-
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | 说明 |
-| --- | --- |
-| 位集 | Java `BitSet` 动态、`or()`；C++ `std::bitset<MAXN>` 定长、用「或等于」，`count()` 返回 `size_t` 要转 `int` |
-| 字符输入 | Java 读 `String` 再 `charAt`；C++ 的 `_2` 用 `cin >> char`（`010` 与 `0 1 0` 都吃），`_1` 用 `cin >> int`（只吃空格分隔，连写会读成十进制） |
-| 堆 | Java `PriorityQueue<int[]>` + 比较器；C++ `priority_queue<HeapNode>` 把 `operator<` 反向写成小根堆，或 `greater<pair>` |
-| 反向索引堆 | 两边都是 `where[]` 三态（-1 未进 / -2 已弹 / ≥0 位置），C++ 版数组名 `heap` 与 `std::heap` 无冲突 |
-| SPFA 队列 | Java 写死 `que[5000001]`，`n=3000` 时理论入队 `(n+1)²` 会越界；C++ 版改 `vector` 按 `n` 扩容 |
-| 累加 | Java `long ans`；C++ 必须 `1LL * j * dist`，否则 `int` 溢出 |
-| INF | 两边都用 `10⁹`；`dist == INF` 判不可达，若数据更大要同步放大 |
-| 输出 | C++ 用 `'\n'`，不要 `endl`（`q` 次刷缓冲会慢） |
 
 <details>
 <summary>编译、自测与验证记录（点开）</summary>

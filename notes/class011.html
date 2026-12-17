@@ -35,7 +35,7 @@ a{color:var(--acc)}
 <hr>
 <span id="problem-addtwonumbers" aria-hidden="true"></span><h3 id="p1">一、Code01：两数相加（LeetCode 2）</h3>
 <p><strong>关键观察</strong>：题面把数字<strong>逆序</strong>存储——个位在表头。竖式加法本来就从个位往高位算，于是<strong>进位方向和 <code>next</code> 方向一致</strong>，一遍扫描就够：不用反转链表、不用先求长度、也不用递归回溯。如果改成正序存（LeetCode 445），就得先反转或用栈，那是另一道题。</p>
-<p><strong>为什么只有这一版</strong>：原 java 只有一份实现，没用哑结点，也没有复用老链表。作者在注释里写得很直白：「也可以复用老链表，不过这个实现没有这么做，都是生成的新节点（为了教学好懂）」。复用能省掉结果链表的 O(n) 空间，代价是要把结果写回入参、还要接管较长那条的剩余段并维护尾指针，代码长一截；教学版选最干净的写法，面试被追问空间优化再答复用。</p>
+<p><strong>为什么只有这一版</strong>：这版没用哑结点，也没有复用老链表。作者在注释里写得很直白：「也可以复用老链表，不过这个实现没有这么做，都是生成的新节点（为了教学好懂）」。复用能省掉结果链表的 O(n) 空间，代价是要把结果写回入参、还要接管较长那条的剩余段并维护尾指针，代码长一截；教学版选最干净的写法，面试被追问空间优化再答复用。</p>
 <p><strong>状态与不变量</strong>：</p>
 <table><thead><tr><th>变量</th><th>含义</th></tr></thead><tbody><tr><td><code>h1</code>、<code>h2</code></td><td>两条加数链当前指向的节点；走到空表示这一位起全是 0</td></tr><tr><td><code>carry</code></td><td>上一位传下来的进位，只会是 0 或 1（9+9+1=19）</td></tr><tr><td><code>ans</code></td><td>结果链头，第一次建节点时定下，之后不再变</td></tr><tr><td><code>cur</code></td><td>结果链尾，新节点挂在它后面</td></tr></tbody></table>
 <p>循环每轮开始时的不变量：<code>ans .. cur</code> 是已经算好的低位前缀，且 <code>cur-&gt;next == nullptr</code>；<code>h1</code>、<code>h2</code> 指向尚未处理的部分（可以为空）。<code>ans</code> 和 <code>cur</code> 必须分开——一个负责返回，一个负责 O(1) 尾插；只留一个，要么返回时丢了头，要么每次尾插都从头走一遍变成 O(n²)。</p>
@@ -60,9 +60,6 @@ if (carry == 1) cur-&gt;next = new ListNode(1);      // ④ 最高位补 1</code
 <p><strong>自测</strong>：</p>
 <ul><li><code>3 2 4 3</code> / <code>3 5 6 4</code>（342 + 465）→ <code>7 0 8</code>（本次已运行）。</li><li><code>2 9 9</code> / <code>1 1</code>（99 + 1）→ <code>0 0 1</code>（本次已运行）。这条专抓「漏补最高位进位」——漏了会输出 <code>0 0</code>。</li><li><code>tests.cpp</code> 本次实跑 <code>all pass  (5014 checks)</code>：3000 组小数对 <code>long long</code> 加法、8 组定点（<code>0+0</code>、<code>5+5</code>、<code>999+1</code>、<code>1+999</code>…）、2000 组 1~100 位长数对<strong>独立写的字符串大数加法</strong>，再加 100 位全 9 + 1 必须得到 101 位。</li></ul>
 <p><strong>复杂度</strong>：时间 <code>O(max(m,n))</code>，每个节点访问一次；返回链表占 <code>O(max(m,n)+1)</code>，<strong>除返回值外</strong>的额外空间 <code>O(1)</code>（两个游标 + 一个进位）。</p>
-<h3>Java 与 C++ 的差异（只列会影响写错的）</h3>
-<table><thead><tr><th>点</th><th>说明</th></tr></thead><tbody><tr><td><code>null</code></td><td>C++ 用 <code>nullptr</code>，判空写 <code>h1 == nullptr</code></td></tr><tr><td>成员访问</td><td><code>h1.val</code> → <code>h1-&gt;val</code>，<code>cur.next</code> → <code>cur-&gt;next</code></td></tr><tr><td>类结构</td><td>Java 的内部类 <code>ListNode</code> / <code>Solution</code> 原样嵌套进 <code>struct AddTwoNumbers</code>，调用路径 <code>AddTwoNumbers::Solution::addTwoNumbers</code></td></tr><tr><td><code>for</code> 头声明</td><td><code>for (int sum, val; ...)</code> 两种语言都合法，逐字保留</td></tr><tr><td>内存</td><td>Java 有 GC；C++ 的 <code>new</code> 节点由 <code>tests.cpp</code> 逐个 <code>delete</code>，实现函数本身不释放（与 LeetCode 一致）</td></tr><tr><td>提交形态</td><td>LeetCode 只认全局 <code>Solution</code> + 全局 <code>ListNode</code>，提交时把嵌套结构挪出去改名</td></tr></tbody></table>
-<p>数据范围（已核对 LeetCode 2 题面）：每条链节点数 <code>[1, 100]</code>，<code>0 ≤ Node.val ≤ 9</code>，除数字 0 外无前导零；<code>int</code> 足够。</p>
 <details>
 <summary>编译、自测与验证记录（点开）</summary>
 <ul><li>编译：<code>g++.exe (GCC) 16.2.0</code>，<code>-std=c++17 -O2 -Wall</code> 分别编译 <code>AddTwoNumbers.cpp</code>、<code>tests.cpp</code>，均 exit 0、0 warning。</li><li>demo main 本次实跑（输入格式是「n 位数字… m 位数字…」）：<ul><li><code>3 2 4 3</code> / <code>3 5 6 4</code> → <code>7 0 8</code></li><li><code>2 9 9</code> / <code>1 1</code> → <code>0 0 1</code></li><li><code>1 9</code> / <code>1 9</code> → <code>8 1</code></li><li><code>1 0</code> / <code>1 0</code> → <code>0</code></li></ul></li><li><code>tests.cpp</code> 本次实跑 → <code>all pass  (5014 checks)</code>。</li><li>题面数据范围已打开 leetcode.cn 题目页核对（节点数、值域、无前导零三条）。</li></ul>

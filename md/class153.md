@@ -62,7 +62,7 @@ if (goal == 0) head = i;
 **边界与易错**：
 - **删除前必须先确认这个数存在**：`int kth = rank(num); if (kth != rank(num + 1))` —— `rank(num)` 和 `rank(num+1)` 相等就说明没有 `num`，直接返回。不判这一下会把「排名第 kth 的数」当成 `num` 删掉，模版题以外会静默错。
 - **删两个孩子的节点**：先把第 `kth` 名（就是要删的 `num`）提到根 `i`，再把第 `kth+1` 名 `j` 提到 `i` 下面（`splay(j, i)`），于是 `i` 的左子树整块挂到 `left[j]` 上，最后 `head = j`。
-- 收尾一定要 `if (head != 0) father[head] = 0;`。原来 Java 版无条件写 `father[head] = 0`，删成空树时写的是 `father[0] = 0`——单次运行无害，但**这是唯一一处会写脏 0 号位的地方**，如果后续代码出现 `splay(0, ...)` 就会死循环。C++ 版加了 `if`。
+- 收尾一定要 `if (head != 0) father[head] = 0;`。删成空树时写的是 `father[0] = 0`——单次运行无害，但**这是唯一一处会写脏 0 号位的地方**，如果后续代码出现 `splay(0, ...)` 就会死循环。C++ 版加了 `if`。
 - `remove` 里必须先 `int i = find(kth)` 再 `splay(i, 0)`：此时 `i` 就是 `num` 的节点，**不要**用 `find(num)` 那种「走到空」的写法。
 
 **自测**：输入
@@ -235,7 +235,7 @@ static void down(int i) {                    // 先推赋值，再推翻转
 
 **边界与易错**：
 - `setValue` 里 `all[i] = max(sum[i], val)` 是**必须的**：全负时最大子段和就是最大的那个单点，不能是 `0`。
-- 回收站：`MAXN = 500005`，`space[]` 从 `MAXN-1` 往下降。原 Java 的 `recycle` 用递归前序，5×10⁵ 会爆栈，C++ 版改成显式栈迭代。删掉的节点必须全部回收，否则多次 `DELETE`/`INSERT` 会把池子用光。
+- 回收站：`MAXN = 500005`，`space[]` 从 `MAXN-1` 往下降。5×10⁵ 会爆栈，C++ 版改成显式栈迭代。删掉的节点必须全部回收，否则多次 `DELETE`/`INSERT` 会把池子用光。
 - `insert(rank, n)` 里 `rank == 0` 要特判成 `head = build(1, n)`，否则 `find(0)` 拿到 0。
 - `remove/reset/reverse/querySum` 共用同一个壳：`l = find(rank-1); r = find(rank+n); splay(l,0); splay(r,l);` 中间那棵就是 `[rank, rank+n-1]`。
 - 本集 C++ 版把「整体重置」命名成 `initAll()`，与建单点的 `init(int val)` 区分开。
@@ -303,17 +303,6 @@ int lastAns = 0, ans = 0;
 **复杂度**：实验本身 O(n log n)；单次提根最坏 O(n)，n 次操作均摊 O(n log n)。
 
 ---
-
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | 说明 |
-| --- | --- |
-| 静态数组 | 每个 `struct` 一套 `inline static int key[MAXN]`，7 个版本能在同一个 `tests.cpp` 里一起 include |
-| 字段重命名 | 原 Java 的 `boolean[] reverse` → `rev[]`、`int[] stack` → `sta[]`（避开 `std::reverse` / `std::stack`）；`insert`/`delete` 是 C++ 关键字，方法名改成 `insert`/`remove`（`insert` 作成员函数名合法） |
-| 重载 | `Code05` 里「重置」改名 `initAll()`，和建单点的 `init(int val)` 并存 |
-| 0 号位 | 原 Java 无条件 `father[head] = 0`，C++ 版统一加 `if (head != 0)`，不写脏 0 号位 |
-| 递归改迭代 | `recycle`（回收 5×10⁵ 节点）、`inorder`、`index` 全部改显式栈或循环，Windows 1MB 栈顶不住 |
-| 数组大小 | 全部沿用原值（100001 / 300001 / 100005 / 80005 / 500005 / 2000001），1-based |
 
 <details>
 <summary>编译、自测与验证记录（点开）</summary>

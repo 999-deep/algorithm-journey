@@ -50,7 +50,7 @@ return true;
 
 ## 二、Code02 前置：读入 long 会丢精度
 
-**关键观察**：Java 里 `StreamTokenizer.in.nval` 是 `double`。double 只有 52 位尾数（加隐含位 53 位有效），而 `long` 要 63 位才能表示全部整数——所以「读成 double 再转 long」在大数上必然丢低位。C++ 的 `cin >> double` 是同一回事。
+double 只有 52 位尾数（加隐含位 53 位有效），而 `long` 要 63 位才能表示全部整数——所以「读成 double 再转 long」在大数上必然丢低位。C++ 的 `cin >> double` 是同一回事。
 
 **关键一步**：两个函数并排放，差别只有两行：
 
@@ -64,7 +64,7 @@ string str;     cin >> str;     long long num = stoll(str);           // f2，�
 - 丢的不是「低位随机值」，而是被舍入到最近的 double：`131237128371723187` 读成 `131237128371723184`，差 3。差 3 就足以让 Miller-Rabin 判错（质数判成合数或反之）。
 - 小于 2^53 的数用 double 读其实没损失，所以小数据测不出来——这类坑必须用 1e17 级别的样例才能暴露。
 - `stoll` 遇到空串/非数字会抛 `std::invalid_argument`：本文件 main 不喂输入直接跑，`cin` 失败后 `str` 为空，进程会 abort（本次实测退出码 `0xC0000374`）。演示程序的前提是「从标准输入给两个数」。
-- 反过来说，**纯 C++ 里 `cin >> long long` 本身是精确的**，不需要这招；这一节的价值是解释原 Java 为什么必须先读字符串，以及任何 double 中转（`stof`、`atof`、读入后 `(long long)` 强转）都不能用于大整数。
+- 反过来说，**纯 C++ 里 `cin >> long long` 本身是精确的**，不需要这招；以及任何 double 中转（`stof`、`atof`、读入后 `(long long)` 强转）都不能用于大整数。
 
 **自测**：本次已运行，喂两个相同的大数，输出
 
@@ -87,9 +87,9 @@ f2函数测试读入
 
 | 版本 | 乘法怎么做 | 能撑多大 | 说明 |
 | --- | --- | --- | --- |
-| Code02_LargeNumberIsPrime1 | `(ans * n) % mod` 直接乘 | n 约 < 3.04e9 | 最快，但 `ans*n` 超过 2^63 就静默溢出，原 Java 的 `long` 一模一样 |
-| Code02_LargeNumberIsPrime2 | `unsigned __int128` 中转 | 满 64 位（2^64-1） | 对应原 Java 的 `BigInteger.isProbablePrime(rounds)`，概率版，`rounds` 轮 |
-| Code02_LargeNumberIsPrime3 | `__int128`（有符号）直接乘 | 64 位内（n < 2^63） | 原 java 文件里本来就是一段 C++ 代码，作者用它说明「C++ 换 128 位就能过全部测试」 |
+| Code02_LargeNumberIsPrime1 | `(ans * n) % mod` 直接乘 | n 约 < 3.04e9 | 最快，但 `ans*n` 超过 2^63 就静默溢出，`long` 同样会溢出 |
+| Code02_LargeNumberIsPrime2 | `unsigned __int128` 中转 | 满 64 位（2^64-1） | 概率版，`rounds` 轮 |
+| Code02_LargeNumberIsPrime3 | `__int128`（有符号）直接乘 | 64 位内（n < 2^63） | 作者说明「换 128 位就能过全部测试」 |
 | Code02_LargeNumberIsPrime4 | 龟速乘（加法倍增） | 任意 mod | 不依赖 `__int128`，每步 O(log n) 次加法 |
 
 **关键一步**：
@@ -139,7 +139,7 @@ LC952 那边是 `factors[质因子]` 记第一次出现的下标，已占用就 
 - 重复质因子只输出一次（`while (n % i == 0) n /= i;`），少了这个 while 就会输出 `2 2 5 5 53 757`。
 - `4012100 = 2² · 5² · 53 · 757`，是能同时测「除尽」和「尾巴 > 1」的样例。
 - LC952 的 `factors` 数组按最大值开（本实现 MAXV = 100001），元素超过 1e5 就得换 `unordered_map` 或先筛到 √max 再试除。
-- 原 Java 的方法名叫 `union`，在 C++ 里是关键字——本移植改名为 `unionSets` 并在注释里说明，逻辑没动。
+- 在 C++ 里是关键字——本移植改名为 `unionSets` 并在注释里说明，逻辑没动。
 
 **自测**：本次已运行。`f(4012100)` 输出 `2 5 53 757`；`f(1)` 无输出、`f(2)` 输出 `2`。LC952 四组：`[4,6,15,35] → 4`、`[20,50,9,63] → 2`、`[2,3,5,7] → 1`、`[1] → 1`。tests 里另有 300 个随机数与暴力分解对拍、500 组小数据与暴力并查集对拍。
 
@@ -178,17 +178,6 @@ for (int i = 2; i <= n; i++) {
 **自测**：本次已运行。main 喂 `1 2 3 10 100 1000000 10000000`，三种写法输出一致：`0 0 0` / `0 0 0` / `1 1 1` / `4 4 4` / `25 25 25` / `78498 78498 78498` / `664579 664579 664579`。tests 里 0..200 四种写法与暴力逐一比对。
 
 **复杂度**：埃氏筛 O(n log log n) 时间、O(n) 空间；欧拉筛 O(n) 时间、O(n) 空间；改进埃氏筛常数约为前两者的一半。
-
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | 说明 |
-| --- | --- |
-| 读 long | Java 用 `StreamTokenizer.in.nval`(double) 会丢精度，必须 `br.readLine()` + `Long.valueOf`；C++ 用 `stoll`/`stoull`，别经过 double |
-| `long * long` | 两边都静默溢出：n > 3.04e9 时 Miller-Rabin 的快速幂必须换 `__int128` 或龟速乘（02_1 保留原样，就是反面教材） |
-| `BigInteger.isProbablePrime` | C++ 无对应库，换成 `unsigned long long` + 12 个固定底数，或 `__int128` |
-| 名字 | Java 方法名 `union` 是 C++ 关键字，改名 `unionSets`；Java 类 → C++ `struct` + `static` 成员 |
-| 常量 | Java `private static final long[] p` → C++ `inline static const long long p[12]` |
-| 无 main | 原 Java 是 LeetCode / 洛谷题解，C++ 文件在 `#ifndef NO_MAIN` 里补了手测 main；tests.cpp 开头 `#define NO_MAIN` 再 `#include` 各 .cpp，所以不会撞 main |
 
 <details>
 <summary>编译、自测与验证记录（点开）</summary>
@@ -229,7 +218,7 @@ Code04    输入 1 2 3 10 100 1000000 10000000
 ```
 
 - 实测发现（未改 cpp，只报告）：
-  1. `Code02_LargeNumberIsPrime1` 的快速幂是 `ans = (ans * n) % mod`，n > 3.04e9 后溢出，2^61-1 被判成合数。原 Java 的 `long` 乘法一模一样，属于原实现的边界，不是移植走样；题目数据若超过 3e9，必须换 02_3 / 02_4。
+  1. `Code02_LargeNumberIsPrime1` 的快速幂是 `ans = (ans * n) % mod`，n > 3.04e9 后溢出，2^61-1 被判成合数。属于原实现的边界，不是移植走样；题目数据若超过 3e9，必须换 02_3 / 02_4。
   2. `Code02_InputLong` 的 main 不喂输入会 abort（`stoll("")` 抛异常，退出码 0xC0000374），tests 里用的是固定用例，不受影响。
   3. tests 对 02_1 只覆盖到 1e9+ 附近，没有再往上——正好和 02_1 的溢出边界吻合，不是漏测，但读的时候要知道。
 - 待核实：洛谷 U148828 的题面样例与数据上界本次未联网核对（链接取自旧稿与源码头注释）；若上界 < 3e9，则 02_1 的溢出不影响本题判题，若 ≥ 3e9 则必须用 02_3/02_4。

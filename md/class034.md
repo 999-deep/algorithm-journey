@@ -223,7 +223,7 @@ lastTeamEnd = end;
 
 1. `findEnd` 用的是「不够就返回最后一个非空节点」，所以 `l2` 可能是空、`r2` 也可能是空，主循环里必须判 `l2 == nullptr`。
 2. `merge` 里比较写 `<=` 才稳定（相等时取左段的先）。
-3. `start` / `end` 原 Java 是类静态字段，C++ 写成 `inline static`；它们只是 `merge` 的两个输出（C++ 不能多返回值，就靠这两个字段转交），不是真正的全局状态。
+3. C++ 写成 `inline static`；它们只是 `merge` 的两个输出（C++ 不能多返回值，就靠这两个字段转交），不是真正的全局状态。
 4. 长度 0 或 1 时 `for (step = 1; step < n; ...)` 一次都不进，直接返回。
 
 **自测**：本次已运行 main，`4 → 2 → 1 → 3` 输出 `1 -> 2 -> 3 -> 4`。tests 里有 400 组 `n ≤ 20`、值域只有 `[-10,10]` 的随机（大量重复值，专抓稳定性与相等处理），外加 3 组 `n = 100000` 大表检查长度、有序、元素多重集不变。
@@ -231,19 +231,6 @@ lastTeamEnd = end;
 **复杂度**：`O(n log n)` 时间（`log n` 轮 × 每轮 `O(n)`），`O(1)` 额外空间。
 
 ---
-
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | 说明 |
-| --- | --- |
-| `null` | → `nullptr`，别写 `NULL` |
-| 静态字段 | `public static ListNode start` → `inline static ListNode* start = nullptr;`（C++17 类内定义） |
-| 同名类冲突 | 六个文件各有一个 `ListNode`，C++ 里都嵌在各自 struct 内，`tests.cpp` 用 `using N1 = ...::ListNode` 区分 |
-| 内存 | 实现里不 `delete`（和 LeetCode 一致，节点归调用方）；tests 也不回收，进程结束即释放 |
-| `Math.abs` | → `std::abs`（`<cstdlib>` / `bits/stdc++.h` 里都有） |
-| `boolean` | → `bool`，输出用 `"true"` / `"false"` 字符串 |
-
-数据范围：160 节点数 `[1, 3×10⁴]`；25 为 `1 ≤ k ≤ n ≤ 5000`；138 `0 ≤ n ≤ 1000`、`val ∈ [-10⁴, 10⁴]`；234 `[1, 10⁵]`；142 `[0, 10⁴]`；148 `[0, 5×10⁴]`、`val ∈ [-10⁵, 10⁵]`。
 
 <details>
 <summary>编译、自测与验证记录（点开）</summary>

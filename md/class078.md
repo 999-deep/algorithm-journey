@@ -41,7 +41,7 @@
 | 题目7 路径总和 III | LeetCode 437 | [Code07_PathSumIII.cpp](../cpp/class078/Code07_PathSumIII.cpp) | LeetCode 函数 `pathSum(root, targetSum)`；demo main 读 `n target` + n 行 |
 | 对拍 / 边界测试 | — | [tests.cpp](../cpp/class078/tests.cpp) | `#define NO_MAIN` 后 include 本集全部 cpp，跑暴力对拍 + 大数据边界 |
 
-约定：原 Java 类名一律保留成同名 `struct`；`TreeNode` 定义在各自 `struct` 内部（8 个文件被 `tests.cpp` 一起 include 时不会重定义，提交单题时把内层 `TreeNode` 换成平台的即可）；每个 cpp 的 `main` 都包在 `#ifndef NO_MAIN` 里。
+`TreeNode` 定义在各自 `struct` 内部（8 个文件被 `tests.cpp` 一起 include 时不会重定义，提交单题时把内层 `TreeNode` 换成平台的即可）；每个 cpp 的 `main` 都包在 `#ifndef NO_MAIN` 里。
 
 ---
 
@@ -54,7 +54,7 @@
 **关键观察**（按原作者代码顺序）：
 
 1. 先问：父节点要判断「我这一整棵是不是 BST」，需要子树给什么？——需要**左子树的最大值**（我必须比它大）、**右子树的最小值**（我必须比它小），还需要「左右本身是不是 BST」。再加上答案要的「这棵子树里最大的 BST 子树大小」，一共 4 个信息。
-2. 于是 `Info` 就定成 `{max, min, isBst, maxBstSize}`，`f(x)` 返回「以 x 为头的整棵子树」的这 4 个信息。空指针返回 `(MIN, MAX, true, 0)`：布尔给 true，是一棵合法的空 BST；max 给负无穷、min 给正无穷，这样父节点做 `infol.max < x.val < infor.min` 时，空孩子永远不会卡住判断。这个「哨兵」写法是整个解法的关键，原始 Java 注释里的「左 4信息 / 右 4信息 / x 整合出4信息返回」说的就是这一步。
+2. 于是 `Info` 就定成 `{max, min, isBst, maxBstSize}`，`f(x)` 返回「以 x 为头的整棵子树」的这 4 个信息。空指针返回 `(MIN, MAX, true, 0)`：布尔给 true，是一棵合法的空 BST；max 给负无穷、min 给正无穷，这样父节点做 `infol.max < x.val < infor.min` 时，空孩子永远不会卡住判断。这个「哨兵」写法是整个解法的关键。
 3. 整合：`max = max(x.val, 左max, 右max)`，`min = min(x.val, 左min, 右min)`，这两个是纯统计，跟是不是 BST 无关——**哪怕子树不是 BST，max/min 也必须照实返回**，否则上层没法判断。
 4. `isBst = 左isBst && 右isBst && 左max < x.val && x.val < 右min`。注意只比较「左子树最大值」和「右子树最小值」，不是只跟左右孩子比：这样才等价于「左子树所有值都小、右子树所有值都大」。
 5. 答案：`isBst` 时 `maxBstSize = 左size + 右size + 1`；否则 `maxBstSize = max(左maxBstSize, 右maxBstSize)`。这一步不能写成「max + 1」，因为当前树不是 BST 时，答案只能来自左右两边。
@@ -64,7 +64,7 @@
 **转移**：见上面第 3、4、5 步。
 
 **边界与易错**：
-- max/min 必须用 `long long`（对应 Java 的 `long`）：空孩子的哨兵是 ±无穷，如果节点值正好是 `INT_MIN`，用 int 的哨兵会让 `infol.max < x.val` 这类比较失真。本题节点值在 int 范围内，long 只是给哨兵留位置。
+- max/min 必须用 `long long`：空孩子的哨兵是 ±无穷，如果节点值正好是 `INT_MIN`，用 int 的哨兵会让 `infol.max < x.val` 这类比较失真。本题节点值在 int 范围内，long 只是给哨兵留位置。
 - 重复值不算 BST。题目定义是「小于」，所以 `左max < x.val` 是严格小于，测试里专门造了全等值的链，答案只能是 1。
 - 「子树必须包含所有后代」意味着不能取「某节点 + 一条分支」这种连通块，必须是整棵子树。暴力对拍时也只枚举「以某节点为根的全部后代」。
 
@@ -258,13 +258,13 @@
 
 ## C++ 移植要点
 
-- **哨兵**：Java 的 `Long.MIN_VALUE / Long.MAX_VALUE` 对应 `LLONG_MIN / LLONG_MAX`；`Integer.MIN_VALUE / MAX_VALUE` 对应 `INT_MIN / INT_MAX`。用哪个取决于原注释里对数据范围的论证，不要一律上 long long。
-- **TreeNode 归属**：原 Java 每题都有一个 `public static class TreeNode`（注释「不要提交这个类」）。C++ 里放进各自 `struct` 内部，`tests.cpp` 同时 include 八个文件也不会冲突；单独提交 LeetCode 时把 `struct` 改名 `Solution`、用平台给的 `TreeNode` 即可。
-- **`Info` 结构**：Java 的 `new Info(a,b,c,d)` 改成构造函数初始化列表，字段名、顺序保持原样。
-- **哈希表**：`HashMap<Long,Integer>` → `unordered_map<long long,int>`；`getOrDefault(k,0)` → `count(k) ? m[k] : 0`；`put(k, get(k)-1)` → `m[k] = m[k] - 1`（保留 0 值条目，和 Java 行为一致）。
+- `Integer.MIN_VALUE / MAX_VALUE` 对应 `INT_MIN / INT_MAX`。用哪个取决于原注释里对数据范围的论证，不要一律上 long long。
+- C++ 里放进各自 `struct` 内部，`tests.cpp` 同时 include 八个文件也不会冲突；单独提交 LeetCode 时把 `struct` 改名 `Solution`、用平台给的 `TreeNode` 即可。
+- 字段名、顺序保持原样。
+- **哈希表**：`HashMap<Long,Integer>` → `unordered_map<long long,int>`；`getOrDefault(k,0)` → `count(k) ? m[k] : 0`；`put(k, get(k)-1)` → `m[k] = m[k] - 1`。
 - **链式前向星**：`head/next/to/cnt` 用 `inline static` 数组；`Arrays.fill(a, 1, n+1, v)` → `fill(a+1, a+n+1, v)`。
 - **输入输出**：`StreamTokenizer` / `BufferedReader` → `cin` + `ios::sync_with_stdio(false)`；多组数据的 `while (in.nextToken() != TT_EOF)` → `while (cin >> n)`。Code05 的输入输出量最大，这样写足够快。
-- **递归深度**：递归深度等于树高。本集测试里最长的链是 1 万点，在 w64devkit 默认栈下能过；如果遇到 4×10^4 的单链且栈较小，需要 `-Wl,--stack,16777216` 或改成显式栈迭代——这是 C++ 相对 Java 唯一需要留心的地方。
+- **递归深度**：递归深度等于树高。本集测试里最长的链是 1 万点，在 w64devkit 默认栈下能过；如果遇到 4×10^4 的单链且栈较小。
 - **`#ifndef NO_MAIN`**：所有 `main` 都包起来，`tests.cpp` 里 `#define NO_MAIN` 后 include，既能单文件编译自测，又能整体对拍。
 - **`max`/`min` 命名**：原代码里有局部变量 `max`、`min`，C++ 中只要调用时写 `std::max` / `std::min` 就不会被局部名影响；`Info` 的字段名保持 `max/min` 不变。
 

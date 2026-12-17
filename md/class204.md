@@ -108,7 +108,7 @@ void reverseColor(int x) {
 - `link(x,f)` 里 `f==0` 直接返回，根没有父边。
 - `link` 的顺序是 `access(f); splay(f); splay(x);`，先转父再转子，`vir[f] += sum[x]` 才对。
 - `cut(x,f)` 里 `f==0` 不能去碰 `fa[0]`；实现里用 `if (f != 0)` 挡掉。
-- 建树 `dfs` 是递归，链状 `1e5` 层在 Windows 默认 1MB 栈上会爆；本仓库编译统一加 `-Wl,--stack,268435456`。逻辑没改成迭代，和 Java 原版一致。
+- 建树 `dfs` 是递归，链状 `1e5` 层在 Windows 默认 1MB 栈上会爆；本仓库编译统一加 `-Wl,--stack,268435456`。逻辑没改成迭代。
 - 输入格式是「先 `n`，再 `n-1` 条边，再 `q`」，不是 `n q` 一行。
 
 **自测**：`n=3` 的链 `1-2-3`，操作 `0 1 / 1 1 / 0 1 / 0 2 / 1 3`，两份均输出 `3 / 1 / 2`。
@@ -413,7 +413,7 @@ if (sum[y] > 2) {           // 至少 3 个圆点才需要建方点
 - `setZero` 必须同时把 `val` 和 `sum` 清 0；只清 `sum`，下一次 `up` 会被 `val` 拉回来。
 - 连通性用并查集判，不要用 `findroot`：本题卡常。
 - `sum[y] > 2` 才建方点；路径只有两个圆点时只是一条边，不需要缩。
-- `inOrder` 是递归，路径长时递归深；和 Java 原版一致，没有改迭代。
+- `inOrder` 是递归，路径长时递归深；没有改迭代。
 - 不连通时两种查询都输出 `-1`，且 `lastAns` 不更新（实现里 `if (curAns != -1)`）。
 - 参数先异或 `lastAns` 再使用，`lastAns` 初值 0。
 
@@ -431,18 +431,6 @@ if (sum[y] > 2) {           // 至少 3 个圆点才需要建方点
 **复杂度**：均摊 `O(log n)` 每次操作；每个点/边只会被缩有限次，总代价 `O((n+q) log n)`，空间 `O(n+q)`。
 
 ---
-
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | 说明 |
-| --- | --- |
-| 类内静态数组 | `public static int[] fa = new int[MAXN]` → `inline static int fa[MAXN];`，每个 `struct` 一个命名空间，多份文件可以一起 include |
-| 大数组位置 | `MAXT=10^7` 的可持久化线段树、`2n` 个 `multiset` 都放静态区，不能放栈上 |
-| `HashMap<Integer,TreeMap>` | 换成 `multiset<int>`；删除单个值必须 `erase(find(v))` |
-| `reverse` 重名 | 结构体内的 `reverse(int)` 会遮蔽 `std::reverse`，调用 `reverse(x)` 仍解析到自定义版本，`-Wall` 不报 |
-| `>>>` 与 `>>` | 本题所有右移都作用在非负数（`sum`、`half`、线段树 `mid`），用 `>>` 即可 |
-| 输入输出 | `cin/cout` 关同步、`'\n'` 不用 `endl`；P5385/P5489 数据量大，没有逐字搬 `FastReader` |
-| 递归深度 | QTREE6/7/5 的建树 `dfs`、Code08 的 `inOrder` 都是递归；链状数据要加 `-Wl,--stack,268435456` |
 
 <details>
 <summary>编译、自测与验证记录（点开）</summary>

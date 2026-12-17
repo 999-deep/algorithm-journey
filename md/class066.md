@@ -21,7 +21,7 @@
 
 **文件**：[Code01_FibonacciNumber.cpp](../cpp/class066/Code01_FibonacciNumber.cpp)、[Code02_MinimumCostForTickets.cpp](../cpp/class066/Code02_MinimumCostForTickets.cpp)、[Code03_DecodeWays.cpp](../cpp/class066/Code03_DecodeWays.cpp)、[Code04_DecodeWaysII.cpp](../cpp/class066/Code04_DecodeWaysII.cpp)、[Code05_UglyNumberII.cpp](../cpp/class066/Code05_UglyNumberII.cpp)、[Code06_LongestValidParentheses.cpp](../cpp/class066/Code06_LongestValidParentheses.cpp)、[Code07_UniqueSubstringsWraparoundString.cpp](../cpp/class066/Code07_UniqueSubstringsWraparoundString.cpp)、[Code08_DistinctSubsequencesII.cpp](../cpp/class066/Code08_DistinctSubsequencesII.cpp)；对拍在 [tests.cpp](../cpp/class066/tests.cpp)。
 
-约定：原 Java 类名一律保留成同名 `struct`，LeetCode 题在文件头写明「提交时改 `Solution`」；每个 cpp 的 demo `main` 都包在 `#ifndef NO_MAIN` 里，既能单独编译自测，也能被 `tests.cpp` 屏蔽。
+LeetCode 题在文件头写明「提交时改 `Solution`」；每个 cpp 的 demo `main` 都包在 `#ifndef NO_MAIN` 里，既能单独编译自测，也能被 `tests.cpp` 屏蔽。
 
 ---
 
@@ -303,20 +303,6 @@ return (int)((all - 1 + mod) % mod);
 **复杂度**：`O(n)` 时间、`O(26)` 空间。
 
 ---
-
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | 说明 |
-| --- | --- |
-| 静态数组不清零 | `Code02` 的 `inline static int dp[366]` 跨调用保留，`mincostTickets3` 必须显式重置 `dp[0..n]`（对应 `Arrays.fill(dp, 0, n+1, MAX_VALUE)`），漏了第二次调用就拿到脏值 |
-| `Integer.MAX_VALUE` | → `INT_MAX` 当哨兵；注意 `INT_MAX + costs[k]` 是 UB，本集靠「`ans` 先由有限值更新过」避开，换题要换 `long long` |
-| 取模乘法 | `Code04/08` 的 `9 * dp[i+1]`、`all + newAdd` 在 `int` 下越界，一律升 `long long`；减法 `(a - b + mod) % mod` 不能省 `+mod` |
-| `s.length()` | 是 `size_t`，全部改写成 `(int)s.size()`，否则 `-Wall` 报 signedness 警告，且 `i` 为负时静默出错 |
-| `toCharArray()` | → `vector<char> s(str.begin(), str.end())`，`s[i]` 写法不变；`Code07` 的 `int[] s` 同样照搬 |
-| `Arrays.fill(dp, -1)` | → `vector<int> dp(n + 1, -1)`；`Code03` 的 `dp` 只开到 `n`（`i == n` 走返回 1，不查表） |
-| 类内静态成员 | `durations[3]`、`dp[366]` 用 C++17 `inline static`，`static const int MAXN` 直接当数组维度 |
-| `Math.min/max` | 直接对应 `min/max`，`Code05` 是 `min(min(a,b),c)`，`Code06` 是 `max(ans, dp[i])` |
-| LeetCode 方法题 | 原 Java 无 `main`，这里每个 cpp 补一个极简 demo `main`（读入→调函数→输出），整段包在 `#ifndef NO_MAIN` |
 
 <details>
 <summary>编译、自测与验证记录（点开）</summary>

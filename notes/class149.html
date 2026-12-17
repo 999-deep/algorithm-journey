@@ -29,7 +29,7 @@ a{color:var(--acc)}
 <blockquote><p><strong>适用范围</strong>：C · ACM 省选 / 金牌 — 有序表全家（AVL、跳表、替罪羊、Treap、Splay），省选级，蓝桥和机试都用不到</p><p></p><p><strong>前置知识</strong>：044 前缀树。节点池、<code>cnt</code> 递增分配、编号 0 表示空 —— 这套空间管理和前缀树同源；跳表在此之上多了一层「每个节点有 <code>MAXL</code> 条指针」的二维数组。</p></blockquote>
 <h3>这集在讲什么</h3>
 <p>有序表能用平衡树实现，但 AVL / 红黑树的调整逻辑又长又容易写错。跳表换了个思路：<strong>底层一条有序链表，上面叠几层随机稀疏的索引，用随机性代替旋转</strong>，六种操作全部期望 <code>O(log n)</code>，代码只有平衡树的一小半。</p>
-<p>本集只有一道题：洛谷 P3369 普通平衡树。两份文件是同一套逻辑的两种写法 —— <code>SkipList1.cpp</code> 是作者主推版本（原 java 转写），<code>SkipList2.cpp</code> 的原 java 文件整个是<strong>被注释掉的 C++ 参考实现</strong>，这里原样启用、收进 <code>struct SkipList2</code>，用两份互为交叉验证。</p>
+<p>本集只有一道题：洛谷 P3369 普通平衡树。两份文件是同一套逻辑的两种写法 —— <code>SkipList1.cpp</code> 是作者主推版本，这里原样启用、收进 <code>struct SkipList2</code>，用两份互为交叉验证。</p>
 <h3>题目目录</h3>
 <ul><li><a href="#p1">跳表为什么能 O(log n)：结构与六种操作</a></li><li><a href="#p2">跨度 len：addNode / removeNode 的维护</a></li><li><a href="#p3">P3369 的两份实现与两处修正</a></li></ul>
 <p><strong>文件索引</strong></p>
@@ -125,9 +125,9 @@ void removeNode(int i, int h, int j) {  // 定义函数 removeNode
 <p><strong>复杂度</strong>：<code>addNode</code> / <code>removeNode</code> 各层一次下降、<code>MAXL</code> 次递归 ⇒ <code>O(MAXL) = O(log n)</code> 期望；每次操作不改动其它节点的任何字段。</p>
 <span id="problem-skiplist1" aria-hidden="true"></span><h3 id="p3">三、P3369 的两份实现与两处修正</h3>
 <p><strong>题目</strong>：把上面这套结构落成可提交的代码，跑 P3369。两份实现：<code>SkipList1</code>（主推，命名 <code>key/count/level/next/len</code>）与 <code>SkipList2</code>（原 C++ 参考版，命名 <code>key/key_count/level/next_node/len</code>，函数 <code>getRank/randomLevel</code>）。</p>
-<p><strong>关键观察</strong>：<strong>两份实现逻辑逐行对应，只差命名。</strong> <code>SkipList2</code> 的原 java 文件里除开头注释外整段都是被 <code>//</code> 注释掉的 C++ 代码，转写时取消注释收进 <code>struct</code>，一行逻辑没改。这让两份可以互为对照：同一串操作喂进去，答案必须完全一样。</p>
+<p><strong>关键观察</strong>：**两份实现逻辑逐行对应，只差命名。转写时取消注释收进 <code>struct</code>，一行逻辑没改。这让两份可以互为对照：同一串操作喂进去，答案必须完全一样。</p>
 <p><strong>原版有两处必须修，不然是定时炸弹。</strong></p>
-<ol><li><strong><code>MAXN</code> off-by-one。</strong> 原版 <code>MAXN = 100001</code>，合法下标 <code>0..100000</code>，而头节点占了 1 号槽，每插入一个新 key 就 <code>++cnt</code>。当 10^5 次操作<strong>全是插入互不相同的数</strong>时，<code>cnt</code> 会走到 <code>100001</code> —— Java 里 <code>key[100001]</code> 直接 <code>ArrayIndexOutOfBoundsException</code>，C++ 里直接越界写。洛谷数据里既有删除又未必卡满，所以原版侥幸能过。这里两份都改成 <code>MAXN = 100005</code>，并在 <code>tests.cpp</code> 第 6 节用「10^5 次全插入 1..10^5」专门回归它。</li><li><strong>随机源不可复现。</strong> 原 java 用 <code>Math.random()</code>、原 C++ 注释版用 <code>srand(time(0)) + rand()</code>，对拍时每次运行层数分布不同，失败用例无法复现。换成固定种子的移位版 xorshift：</li></ol>
+<ol><li><strong><code>MAXN</code> off-by-one。</strong> 原版 <code>MAXN = 100001</code>，合法下标 <code>0..100000</code>，而头节点占了 1 号槽，每插入一个新 key 就 <code>++cnt</code>。当 10^5 次操作<strong>全是插入互不相同的数</strong>时，C++ 里直接越界写。洛谷数据里既有删除又未必卡满，所以原版侥幸能过。这里两份都改成 <code>MAXN = 100005</code>，并在 <code>tests.cpp</code> 第 6 节用「10^5 次全插入 1..10^5」专门回归它。</li><li>**随机源不可复现。对拍时每次运行层数分布不同，失败用例无法复现。换成固定种子的移位版 xorshift：</li></ol>
 <pre><code>// 【语法提示】while 在条件成立时反复执行；++ 加 1，-- 减 1；return 结束函数并返回结果
 inline static uint64_t seed = 0x9E3779B97F4A7C15ULL;
 static uint64_t nextRand() { seed ^= seed &lt;&lt; 7; seed ^= seed &gt;&gt; 9; return seed; }

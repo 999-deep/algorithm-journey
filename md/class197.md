@@ -18,7 +18,7 @@
 - [游戏：P3825，2^d 枚举 + 2-SAT](#p4)
 - [布尔：P7843，可撤销并查集 + 整体二分 + 倍增](#p5)
 
-**文件**（每题两份：`*1` 是 Java 移植版，`*2` 是原目录里被注释掉的官方 C++ 版整理稿）：
+**文件**：
 
 | 题目 | 平台 / 题号 | C++ 文件 | 输入输出 |
 | --- | --- | --- | --- |
@@ -28,7 +28,7 @@
 | 游戏 | P3825 | [Code04_Game1.cpp](../cpp/class197/Code04_Game1.cpp) / [Code04_Game2.cpp](../cpp/class197/Code04_Game2.cpp) | 读 n,d、每个地点的地面类型、m 条限制；输出车型串或 `-1` |
 | 布尔 | P7843 | [Code05_Boolean1.cpp](../cpp/class197/Code05_Boolean1.cpp) / [Code05_Boolean2.cpp](../cpp/class197/Code05_Boolean2.cpp) | 读 n,m,q、m 条限制、q 个区间；每行一个最少段数或 `-1` |
 
-> 命名说明：原目录 `Code0X_Xxx1.java` 是 Java 版（带 FastReader），`Code0X_Xxx2.java` 是**整段注释的官方 C++ 版**，两边逻辑一一对应，所以每题产出两个 `.cpp`。`*1` 里同时保留递归 tarjan1 和迭代 tarjan2（main 里注释切换），`*2` 只留递归版，方便对照。
+> 两边逻辑一一对应，所以每题产出两个 `.cpp`。`*1` 里同时保留递归 tarjan1 和迭代 tarjan2（main 里注释切换），`*2` 只留递归版，方便对照。
 
 ## 一、Code01：CF587D 黑手党（二分 + 2-SAT + 前后缀优化建图）
 
@@ -296,7 +296,7 @@ for (int i = 1; i <= m; i++) {
 - 2-SAT 里"`a → b`"在图上必须同时体现"`¬b → ¬a`"：少写逆否边，判定就会漏掉矛盾。
 - `ban/first/second` 用 `char` 当下标会触发 `-Wchar-subscripts`，转写时统一 `(int)g1` 强转，12 处警告清零。
 - 枚举时每轮都要重设 `groundType[posx[k]]`，并在成功后**用当前这轮的 `groundType` 输出**；先 `clear()` 再输出会把答案冲掉。
-- 孤立点（没有任何边的点）可以单独分配 SCC 加速，这是 Java 版的常数优化，C++ 里保留但影响不大。
+- 孤立点（没有任何边的点）可以单独分配 SCC 加速，C++ 里保留但影响不大。
 - `x` 位置个数是 `d`，不是"地面串里 `x` 的个数统计错"：`posx` 要在 `compute()` 开头按当前 `groundType == 'x'` 收集——因为枚举会改写 `groundType`，收集必须只做一次。
 - 输入里地面类型是 `n` 个字符（可能折行），`cin >> char` 会自动跳过空白，不用自己处理换行。
 
@@ -371,7 +371,7 @@ if (bad) {
 
 **边界与易错**
 
-- Java 的方法名 `union` 在 C++ 里是关键字，只能改成 `Union`，所有调用点跟着改；原作者 C++ 版也是这么改的。
+- 变量名只能改成 `Union`，所有调用点跟着改；原作者 C++ 版也是这么改的。
 - 每条限制要并**两组**：`(u, v)` 与 `(¬u, ¬v)`。只并一组等于只加单向蕴含，会漏矛盾。
 - 单条限制自己就矛盾的情形（`u == v` 且 `x != y`，同一个变量被要求同时取 0 和 1）在并查集里表现为"自己和自己取反"，代码用 `error[]` 前缀和单独判掉；否则 `first[]` 的语义会被这类"单点违规"搅乱。
 - 文字编号：`x == 0` 取点 `u`，`x == 1` 取点 `u+n`；`other(i)` 在 `[1, 2n]` 上成对交换。这个映射写反，整题答案全错。
@@ -388,18 +388,6 @@ if (bad) {
 **复杂度**
 
 整体二分 `O((m log m) α(n))`，建倍增表 `O(m log m)`，每次询问 `O(log m)`；总时间 `O(m log m + q log m)`，空间 `O(m log m + n)`。
-
-## Java 与 C++ 的差异
-
-| 点 | Java | C++ |
-| --- | --- | --- |
-| 类 / 结构 | `public class Code0X_Xxx1` + `static` 成员 | `struct Code0X_Xxx1` + `inline static` 成员 |
-| `union` 方法 | 允许 | `union` 是关键字，必须改名 `Union` |
-| 二维三元组 | `int[][] arr` | `struct Node { int eid, nid, color; }` + `NodeCmp`（C 数组做 `swap` 不安全） |
-| 递归 tarjan | 默认栈 1MB 不够 | 同样不够；本地加 `-Wl,--stack,268435456`，或换迭代版 |
-| 字符下标 | 无警告 | `-Wchar-subscripts`，统一 `(int)c` |
-| 容器 | `LinkedList`/`HashSet` | 手写邻接表 / 数组，减少常数 |
-| 大数组 | 堆上 new | `inline static`（不占栈），按题目上限一次开好 |
 
 ## C++ 移植要点
 

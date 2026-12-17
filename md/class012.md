@@ -73,19 +73,6 @@ return leftHead;
 
 **复杂度**：时间 `O(n)`，每个节点访问一次；额外空间 `O(1)`（四个头尾指针 + 一个 `next`），结果复用原节点。
 
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | 说明 |
-| --- | --- |
-| `null` | C++ 用 `nullptr`，`head != nullptr` 判空 |
-| 成员访问 | `head.val` → `head->val`，`head.next` → `head->next` |
-| 类结构 | Java 里 `Solution.partition` 是静态方法；C++ 提升为 `PartitionList::partition`，提交时 `struct PartitionList` 改名 `Solution` |
-| 不分配内存 | 函数里没有 `new` / `delete`，纯改指针；释放交给 `tests.cpp` |
-| 输入 | 原题是 LeetCode 模式无 IO；cpp 的 `main` 读 `n x` + n 个数，仅本地演示，用 `#ifndef NO_MAIN` 包住 |
-| `stable_partition` | 只在测试里当参考实现，解法本身不许用 |
-
-数据范围（已核对 LeetCode 86 题面）：节点数 `[0, 200]`，`-100 ≤ Node.val ≤ 100`，`-200 ≤ x ≤ 200`。
-
 <details>
 <summary>编译、自测与验证记录（点开）</summary>
 

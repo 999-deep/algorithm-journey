@@ -209,18 +209,6 @@ num[x] += v;  num[y] += v;  num[lca] -= 2 * v;
 
 ---
 
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | 说明 |
-| --- | --- |
-| 类内静态数组 | `inline static int head[MAXN]`，每个 `struct` 一个独立命名空间，所以 10 个版本能一起 include |
-| 数组大小 | MAXN 沿用原值（50001 / 300001 / 100001 / 51），1-based，0 号位留哨兵和"空边" |
-| 递归深度 | 3×10⁵ 的链在 Windows 1MB 栈上必爆，统一 `-Wl,--stack,268435456` 或改迭代 |
-| 同名冲突 | 原 Java 里字段 `f` 和方法 `f(int)` 同名，C++ 不允许 → 方法改 `check`；局部变量 `lca` 遮蔽成员函数 → 改 `lca_` |
-| 输入输出 | cin/cout 关同步；TransportPlan2 保留原作的 1MB `fread` FastIO |
-| POJ 计数类型 | 答案用 `long long` 输出，别退化成 `%d` |
-| LeetCode 两题 | 不写 main，签名沿用 `vector` 引用；提交时把 struct 名改成 `Solution` |
-
 <details>
 <summary>编译、自测与验证记录（点开）</summary>
 

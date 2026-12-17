@@ -6,7 +6,7 @@
 
 **本集解决什么**：上一集讲的是「怎么持久化」，这一集全是「拿它去查什么」。五个题的套路可以归成三类：把「第一次出现」变成位置上的 0/1（题 1）；把「最近一次出现」压成最小值（题 2）；把「路径 / 区间」的计数拆成几棵版本树相减（题 3、4、5）。共同点是要先想清楚**版本代表什么、节点维护什么、查询时拿哪几个根相减**，代码本身和上一集的模版几乎一样。
 
-**先学什么**：PPT 第 1 页原话是「前置知识：讲解051 - 二分答案法，本节课题目3；讲解079 - 树型dp-下，dfn序的内容，本节课题目5；讲解118 - 树上倍增和LCA，本节课题目4；讲解118 - 树上dfs从递归版改成迭代版，本节课题目4、题目5；讲解157 - 可持久化线段树和标记永久化」。对应笔记：[051 二分答案法](../notes/class051.html)、[079 树型dp-下](../notes/class079.html)、[118 树上倍增和LCA](../notes/class118.html)、[157 可持久化线段树和标记永久化](../notes/class157.html)。特别提醒：题 4、题 5 在 Java 里必须把 dfs 改成迭代版，C++ 递归能过但深链同样危险。
+**先学什么**：PPT 第 1 页原话是「前置知识：讲解051 - 二分答案法，本节课题目3；讲解079 - 树型dp-下，dfn序的内容，本节课题目5；讲解118 - 树上倍增和LCA，本节课题目4；讲解118 - 树上dfs从递归版改成迭代版，本节课题目4、题目5；讲解157 - 可持久化线段树和标记永久化」。对应笔记：[051 二分答案法](../notes/class051.html)、[079 树型dp-下](../notes/class079.html)、[118 树上倍增和LCA](../notes/class118.html)、[157 可持久化线段树和标记永久化](../notes/class157.html)。C++ 递归能过但深链同样危险。
 
 ## 题目目录
 
@@ -16,7 +16,7 @@
 - [Code04 树上路径第 k 小：四个根相减](#p4)
 - [Code05 更为厉害：dfn 序 + 按深度查询](#p5)
 
-**文件**：每个实现有两个版本（`1` 是 Java 移植版，`2` 是原 C++ 版）——[Code01_FirstTimeSequence1.cpp](../cpp/class158/Code01_FirstTimeSequence1.cpp) / [Code01_FirstTimeSequence2.cpp](../cpp/class158/Code01_FirstTimeSequence2.cpp)、[Code02_MissingSmallest1.cpp](../cpp/class158/Code02_MissingSmallest1.cpp) / [Code02_MissingSmallest2.cpp](../cpp/class158/Code02_MissingSmallest2.cpp)、[Code03_LargestUpMedian1.cpp](../cpp/class158/Code03_LargestUpMedian1.cpp) / [Code03_LargestUpMedian2.cpp](../cpp/class158/Code03_LargestUpMedian2.cpp)、[Code04_CountOnTree1.cpp](../cpp/class158/Code04_CountOnTree1.cpp) / [Code04_CountOnTree2.cpp](../cpp/class158/Code04_CountOnTree2.cpp)、[Code05_MoreImpressive1.cpp](../cpp/class158/Code05_MoreImpressive1.cpp) / [Code05_MoreImpressive2.cpp](../cpp/class158/Code05_MoreImpressive2.cpp)；对拍在 [tests.cpp](../cpp/class158/tests.cpp)。
+**文件**：每个实现有两个版本——[Code01_FirstTimeSequence1.cpp](../cpp/class158/Code01_FirstTimeSequence1.cpp) / [Code01_FirstTimeSequence2.cpp](../cpp/class158/Code01_FirstTimeSequence2.cpp)、[Code02_MissingSmallest1.cpp](../cpp/class158/Code02_MissingSmallest1.cpp) / [Code02_MissingSmallest2.cpp](../cpp/class158/Code02_MissingSmallest2.cpp)、[Code03_LargestUpMedian1.cpp](../cpp/class158/Code03_LargestUpMedian1.cpp) / [Code03_LargestUpMedian2.cpp](../cpp/class158/Code03_LargestUpMedian2.cpp)、[Code04_CountOnTree1.cpp](../cpp/class158/Code04_CountOnTree1.cpp) / [Code04_CountOnTree2.cpp](../cpp/class158/Code04_CountOnTree2.cpp)、[Code05_MoreImpressive1.cpp](../cpp/class158/Code05_MoreImpressive1.cpp) / [Code05_MoreImpressive2.cpp](../cpp/class158/Code05_MoreImpressive2.cpp)；对拍在 [tests.cpp](../cpp/class158/tests.cpp)。
 
 ---
 
@@ -128,7 +128,7 @@ else jobk -= lsize，走右，四个根都换成 rs；
 - 点权上限 `2^32-1`，必须 `long long` 存和输出，`int` 会截断。
 - 局部变量不能叫 `lca`：会遮蔽同名函数，C++ 直接编译不过，代码里叫 `lcaNode`。
 - `u` 要异或 `lastAns`，`v`、`k` 不加密；`lastAns` 初值 0。
-- 递归 dfs 在 1e5 的链上会爆栈，文件里另给了迭代版 `dfs2`；Java 必须用迭代版。
+- 递归 dfs 在 1e5 的链上会爆栈，文件里另给了迭代版 `dfs2`。
 - `MAXT = 20n`，实测 1,911,782 / 2,000,020，余量不大。
 - lca 用倍增，根的父亲是 0，`deep[0]=0`，`root[0]` 是空树。
 
@@ -169,21 +169,6 @@ ans += query(deep[a]+1, deep[a]+k, 1, depth,
 
 ---
 
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | 说明 |
-| --- | --- |
-| `left` / `right` / `next` / `size` | 与 `std::left`、`std::right`、`std::next`、`std::size` 重名，统一改 `ls` / `rs` / `nxt` / `siz` |
-| 局部变量 `lca` | 会遮蔽同名函数 `lca(...)`，C++ 编译不过，改 `lcaNode` |
-| 点权范围 | 题 4 点权到 `2^32-1`，`int` 装不下，`arr`、答案全用 `long long` |
-| 二维数组排序 | 题 3 的 `int arr[n][2]` 不能用 `std::sort` 整体交换，按值排序用 `qsort` |
-| 静态数组 | 原 `new` 数组收进全局/`static`，统一 `init()` 清 `cnt`、`pos`、`head`、`t` |
-| dfs 爆栈 | 题 4、5 的链状数据递归 dfs 会爆栈，Java 必须改迭代版；C++ 文件里也备了迭代版 |
-| 节点池 | 41n / 22n / 20n / 20n / 22n 是每题的硬上限，实测最紧的是题 1（7.87M / 8.2M） |
-| 强制在线 | 解码顺序：先 `(给定值 + lastAns) % n + 1`（题 1、3），或 `给定u ^ lastAns`（题 4），再更新 `lastAns` |
-| 多组数据 | 题 1 有 `cases` 组，每次 `init()`；输出 `Case #t:` |
-| 提交 | 结构体/类名改 `Main` |
-
 <details>
 <summary>编译、自测与验证记录（点开）</summary>
 
@@ -219,6 +204,6 @@ all pass
   - Code03（P2839）→ `3`
   - Code04（P2633）→ `20 / 40 / 30`
   - Code05（P3899）→ `2 / 0`
-- 待核实：本集没有修改 `cpp/`。题 1 的 `41n`、题 4 的 `long long` 都是源码注释里声明的「修正原版 bug」，本次只在 C++ 侧验证了结果与节点池，未对照 Java 原文件复现原问题。
+- 待核实：本集没有修改 `cpp/`。题 1 的 `41n`、题 4 的 `long long` 都是源码注释里声明的「修正原版 bug」，本次只在 C++ 侧验证了结果与节点池。
 
 </details>

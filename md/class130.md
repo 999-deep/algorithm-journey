@@ -168,10 +168,10 @@ for (int j = 1; j <= n; j++) {
 **边界与易错**：
 
 1. `value` 用的是 `dp[i-1]` 那一行。写成 `dp[i][j]` 等于让同一个工人反复刷同一段。
-2. 排序只排 `1..m`，对应 Java 的 `Arrays.sort(workers, 1, m+1, cmp)`；C++ 是 `sort(workers + 1, workers + m + 1, cmp)`，`workers[0]` 是哨兵。
+2. 排序只排 `1..m`，C++ 是 `sort(workers + 1, workers + m + 1, cmp)`，`workers[0]` 是哨兵。
 3. 收缩只能放在 `j >= si` 分支里；`j < si` 时窗口还没建立。
 4. `int` 够：`16000 × 10000 = 1.6×10^8`，别顺手改成 `long long` 再和 `int` 混算，`max` 模板会推导失败。
-5. POJ 是多组数据，C++ 写 `while (cin >> n >> m)`（原 Java 用 `while (in.nextToken() != TT_EOF)`）。
+5. POJ 是多组数据，C++ 写 `while (cin >> n >> m)`。
 6. `workers` 在 C++ 里必须是 `array<int,3>`，裸的 `int[3]` 不可赋值，`std::sort` 直接编译失败。
 
 **自测**：POJ 样例 `8 4` + `3 2 2 / 3 2 3 / 3 3 5 / 1 1 7` 应输出 `17`，本次实跑 `17`。`tests.cpp` 用「枚举每个工人刷哪一段、段间不许重叠」的位掩码暴力对拍 300 组（`n ≤ 7, m ≤ 4`），再加 `n = 16000, m = 100` 的规模边界检查结果落在 `[0, 上界]`。
@@ -330,20 +330,6 @@ for (int l = 0, r = 1; r < n; r++) {
 **复杂度**：`l`、`r` 各前进 `n` 次，均摊 `O(n)` 时间、`O(n)` 空间（只有一个 `dp`）。
 
 ---
-
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | 说明 |
-| --- | --- |
-| 类内大数组 | 全部 `inline static`（C++17），`#define NO_MAIN` 后 include 不重复定义；Code02 的 `dp[4001][4001]` 约 64 MB、Code04 的 `dp[101][16001]` 约 6.5 MB，都必须在静态区 |
-| 静态成员在 main 里 | Java 静态字段直接用，C++ 要写 `T::n`、`T::arr[i]`（`using T = CodeXX;`），否则报 `was not declared in this scope` |
-| `int[][]` 排序 | Code04 的 `Arrays.sort(workers, 1, m+1, cmp)` → C++ 必须用 `array<int,3> workers[]`（裸 `int[3]` 不可赋值，`std::sort` 编译不过） |
-| 比较器 | `Comparator<int[]>` → lambda `[](const array<int,3>& a, const array<int,3>& b){ return a[2] < b[2]; }`；对照用的 `WorkerComparator` 结构体也改成 `array<int,3>` 版 |
-| 哨兵 | `Integer.MIN_VALUE` → `INT_MIN`（Code01），`Long.MAX_VALUE` → `LLONG_MAX`（Code05 的 `NA`）；`NA` 参与任何加法前都要判等，否则溢出成负数会被 `min` 选中 |
-| 溢出 | Code03、Code05、Code07 的 dp 必 `long long`（`10^14`、`2×10^11`、`10^12`）；Code06 每个乘都 `long long` 中转；Code04 的 `pi*j` 到 `1.6×10^8`，`int` 安全 |
-| 输入输出 | Code04 是多组（原 Java `while (in.nextToken() != TT_EOF)`）→ `while (cin >> n >> m)`；关 `sync_with_stdio` 后 10^6 级读入是毫秒级 |
-| LeetCode 模式 | Code05、Code06、Code08 保留原类名，提交时改 `struct Solution`，方法签名用 `vector` 对应 Java 的 `int[]` / `int[][]`；本地 `main` 全部包在 `#ifndef NO_MAIN` 里 |
-| 栈空间 | 本集无深递归，但 Code02、Code03、Code05、Code08 的自测跑 10^5 ~ 4000×4000 规模，`tests.cpp` 统一加 `-Wl,--stack,268435456` |
 
 <details>
 <summary>编译、自测与验证记录（点开）</summary>

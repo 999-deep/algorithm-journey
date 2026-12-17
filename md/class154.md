@@ -95,7 +95,7 @@ static int pop(int i) {                 // i 一定是堆顶
 - **同值按编号**：`if (num[i] > num[j] || (num[i] == num[j] && i > j))` 交换，让编号小的当根。题目要求「若有多个最小值，优先删除编号小的」，不加这一条对拍必然错。
 - `x`、`y` 任一已被删除时，**静默不合并**（不是打印 -1）。
 - 查询删除时打印的是 `num[find(x)]`，不是 `num[x]`。
-- C++ 版 `merge` 里用 `std::swap`（原 Java 手写 tmp），行为一致。
+- C++ 版 `merge` 里用 `std::swap`，行为一致。
 
 **自测**：输入
 
@@ -121,7 +121,6 @@ static int pop(int i) {                 // i 一定是堆顶
 **关键一步**：`readString()` 逐字符读操作符，收尾条件必须包含「读不到字符」（返回 -1）：
 
 ```cpp
-// 修正原版 bug：原 Java 版没有 cur == -1 的判断，读到文件尾会死循环
 while (cur != -1 && cur != ' ' && cur != '\n' && cur != '\r' && cur != '\t') {
     builder.push_back((char) cur);
     cur = readByte();
@@ -234,7 +233,7 @@ static int fight(int x, int y) {
 `pop(a)` 已经把 `a` 从堆里摘出来、并且把 `a` 的 `father` 指到了新堆头；这里再把四个头统一 `merge`，返回值就是合并后阵营的堆顶。
 
 **边界与易错**：
-- **多组数据，读到 EOF 为止**：原 Java 用 `StreamTokenizer` 一直读到 `nextToken() == null`，C++ 用 `while (std::cin >> n)`。
+- **多组数据，C++ 用 `while (std::cin >> n)`。
 - 每组数据开始必须 `prepare()`：`dist[0] = -1` 只设一次也没问题，但 `left/right/dist/father` 必须按 1..n 重置。
 - 整数除法向下取整（`num[a] /= 2`），别写浮点。
 - 战斗力可以是 0；减半后两个 0 合并，tie-break 不敏感（值相等时哪个当头都不影响答案）。
@@ -277,7 +276,7 @@ if (i > 1) {                          // 再把整堆并进父亲
 
 **边界与易错**：
 - **`size`/`sum` 一定要写在新头上**（`father[p]` 或 `father[h]`，`merge` 之后才知道是谁）。写成 `size[p]` 是这类题最经典的错。
-- 读入顺序：原 Java 是**先把所有 `cost` 读完，再调用 `prepare()`**——因为 `prepare()` 里要 `sum[i] = cost[i]`。C++ 版保持同样顺序，提前调就全 0。
+- 再调用 `prepare()`**——因为 `prepare()` 里要 `sum[i] = cost[i]`。C++ 版保持同样顺序，提前调就全 0。
 - 弹完之后要重新 `h = find(i)`：`pop(h)` 的返回值是新头，但循环里可能弹了不止一次。
 - 答案用 `long long`：`size` 到 10⁵，`ability` 到 10⁹，乘起来 10¹⁴。
 - 选中的是「子树 i 里的任意忍者」，不要求含 `i` 本人；收益按**子树头的能力**算。
@@ -329,7 +328,7 @@ while (stackSize > 0) {
 - **保留的是较小的一半，不是较大的一半**：`while (s > (len+1)/2) pop(cur)` 里 `pop` 删的是**最大值**，所以剩下的是小的一半，堆顶是下中位数。方向弄反会让整块取到最大值，代价直接错。
 - `A[i]` 最大 `2^32-1`，`A[i] - i` 必须用 `long long`；`llabs` 求差。
 - 输出两段：先打印最小代价，再打印整个 `B`；`B[i] = ans[i] + i`。
-- 洛谷上同逻辑的 Java 版空间不够（原文件注释说明），C++ 版能过；本实现把 `FastReader/FastWriter` 保留为嵌套 struct，底层换 `fread/fwrite`。
+- C++ 版能过；本实现把 `FastReader/FastWriter` 保留为嵌套 struct，底层换 `fread/fwrite`。
 - 合并不变量：**栈里的 `from` 是块在原数组里的左端点**，合并后要让 `from[cur] = from[pre]`，否则区间写回会错位。
 
 **自测**：输入
@@ -390,18 +389,6 @@ if (root[x] != 0) { father[root[x]] = root[x]; up[root[x]] = 0; }
 **复杂度**：每次操作 O(log n)，总计 O((n+m) log n)。
 
 ---
-
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | 说明 |
-| --- | --- |
-| 类 → struct | 原 Java 类是 `class` + `static` 成员，C++ 用 `struct` + `inline static`；14 个实现能同时 include 进 `tests.cpp` 而不冲突 |
-| 数值类型 | 断罪者、派遣、数字序列里的 `long` 全部换 `long long`（派遣答案可达 10¹⁴，数字序列 `A[i]-i` 会超 int） |
-| 命名冲突 | 局部变量 `max` 遮蔽 `std::max` → 改名 `mx`；字段 `stack` 与 `std::stack` 同名 → 改名 `sta`（153/155 同样处理） |
-| 读入到 EOF | `StreamTokenizer` 读到 `null` → C++ `while (std::cin >> n)`（猴王） |
-| 快读快写 | 罗马游戏（n=10⁶）、断罪者（n=2×10⁶）、可并堆2（m=10⁶）保留 `FastReader/FastWriter`，底层 `fread/fwrite`；末尾必须 `flush()` |
-| 原版 bug | 罗马游戏的 `readString` 读到文件尾（`readByte() == -1`）会死循环，C++ 版补了 `cur != -1`；模版1 的 `father[head]` 类写入统一加 `if (head != 0)` |
-| 2 号文件 | 每题的 `*2.cpp` 是原作者的 C++ 版（整段代码以注释写在 Java 文件里），逻辑与 1 版完全一致，用来对照字段名 |
 
 <details>
 <summary>编译、自测与验证记录（点开）</summary>

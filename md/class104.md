@@ -144,7 +144,7 @@ return k > 0 ? -1 : (int)ans;
 - `k`、`sum`、`ans` 都是 `long long`：P1659 的 `K` 能到 `1e12`，`sum` 最坏是全部中心数。
 - 起点必须是**奇数**长度：`(m & 1) ? m : m - 1`。串长是偶数时没有长度等于 `m` 的奇回文。
 - 只统计 `i` 为奇数的位置（字符中心），`i` 偶数是 `'#'` 中心，只出偶数长度回文，本题不要。
-- 静态表约 140MB（`p` 80MB + `cnt` 40MB + `ss` 20MB）。洛谷上 P1659 内存卡 128MB，**要把 `MAXN` 改成 `1000002`**，逻辑完全不变；本机按原 Java 的 `10000001` 保留。
+- 静态表约 140MB（`p` 80MB + `cnt` 40MB + `ss` 20MB）。洛谷上 P1659 内存卡 128MB，**要把 `MAXN` 改成 `1000002`**，逻辑完全不变。
 - **`compute` 不清 `cnt`**：同一进程里连调两次，`cnt` 会叠加，答案必错。`tests.cpp` 里专门包了一层 `compute04` 每次 `fill(cnt, cnt + |s| + 2, 0)`；ACM 单次运行不受影响。
 - 快速幂的指数最大 `1e12`，循环里 `e >>= 1`，别写成 `int` 指数。
 - `power` 底数用 `long long` 传（`power(len, take)`），`len*len` 在 `int` 里会溢出。
@@ -186,17 +186,6 @@ for (int i = n - 1, j = n - 1; i >= 0; i--)
 **复杂度**：Manacher `O(n)` + 两趟线性覆盖 `O(n)`，总 `O(n)` 时间、`O(n)` 空间。
 
 ---
-
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | Java 写法 | C++ 写法 | 写错的后果 |
-| --- | --- | --- | --- |
-| 参数类型 | `char[] s` + `s.length` | `const string& s` + `s.size()` | 忘了 `+ sizeof(char)` 之类的思维惯性，长度算错 |
-| 全局表 | `char[] ss = new char[MAXN]` 堆上开 | `inline static char ss[MAXN << 1]` 在 BSS | 局部开 1e7 的 `int[2e7]` 直接爆栈 |
-| `max`/`end`/`left`/`right` | 与 `Math.max` 不冲突 | 成员变量遮蔽 `std::max` 等同名 | 编译不过，或误调到成员 |
-| 多组数据 | `new` 自动清零 | 静态数组只清一次 | Code04 的 `cnt` 不 `fill` 会叠加 |
-| 取子串 | `s.substring(l, r)` 左闭右开 | `s.substr(l, len)` 第二参数是**长度** | 把右端点当长度传 |
-| 大数乘法 | `long` 溢出回绕（有定义） | 有符号溢出是 UB，必须先转 `long long` | `power` 里 `len*len` 用 `int` 得负数 |
 
 ---
 

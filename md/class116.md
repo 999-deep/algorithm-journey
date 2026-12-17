@@ -112,7 +112,7 @@ hp[i]   = (lc == rc) ? (lh + rh) : abs(lh - rh);
 
 1. **`2t > 区间长度` 是命门**（题面保证）。反例 `arr = [2,1,3,1]`、`query(0,3,2)`：正确答案是 1（出现 2 次），但整段合并出的候选是 3，会错答 -1。所以 `tests.cpp` 只生成满足 `2t > len` 的查询。
 2. `hp` 必须取 `abs(lh - rh)`，写成 `lh - rh` 会出负数，后面所有合并都跟着错。
-3. 原 Java 的 `nums/cand/hp/n` 都是内部类的 `static` 成员，C++ 里是 `inline static`——**所有实例共享同一份数组**，同时持有两个 `MajorityChecker` 交叉查询会互相覆盖。这是原实现的限制，本集照搬未改。
+3. C++ 里是 `inline static`——**所有实例共享同一份数组**，同时持有两个 `MajorityChecker` 交叉查询会互相覆盖。这是原实现的限制，本集照搬未改。
 4. `findCandidate` 的区间是 1-based（传 `l+1, r+1`），`cnt` 是 0-based（传 `l, r`），别串。
 5. `bs(v, -1)` 是合法调用（`l = 0` 时），依赖 `find = -1` 返回 0。
 
@@ -121,20 +121,6 @@ hp[i]   = (lc == rc) ? (lh + rh) : abs(lh - rh);
 **复杂度**：建树 `O(n log n)`（排序 + 建树），单次查询 `O(log² n)`（`O(log n)` 次合并，每次两次二分）；空间 `O(n)`。
 
 ---
-
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | 说明 |
-| --- | --- |
-| `List<Integer>` | Code04 的形参改成 `vector<int>&`，`get(i)` → `[i]`，`size()` 转 `(int)` 防无符号混算警告 |
-| `int[][]` 排序 | C 数组不可赋值，`std::sort` 挪不动 `int[2]`；Code06 借 `vector<array<int,2>>` 排好再写回 |
-| 比较器溢出 | 原 Java 写 `a[0] - b[0]`，C++ 改成 `a[0] < b[0]` 的布尔比较 |
-| 内部类静态成员 | Java 16+ 才允许，C++ 用嵌套 `struct` + `inline static`，语义同为「全实例共享」 |
-| 返回小数组 | `new int[]{cand, hp}` → `array<int,2>`，`ch[0]/ch[1]` 写法不变 |
-| 提交模式 | 四个 struct 保留原名，提交 LeetCode 时改成 `Solution`；Code06 的 `MajorityChecker` 要提成 `Solution` 的构造/方法 |
-| `#ifndef NO_MAIN` | 四个文件都包了 main，`tests.cpp` 用 `#define NO_MAIN` 后全部 include |
-
-数据范围：Code01 `n ≤ 5×10⁴`；Code04 `n ≤ 10⁵`；Code05（k=3）`n ≤ 5×10⁴`；Code06 `n ≤ 2×10⁴`、查询 `≤ 10⁴` 次。`int` 足够，无需 `long long`。
 
 <details>
 <summary>编译、自测与验证记录（点开）</summary>

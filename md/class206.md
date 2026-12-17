@@ -57,7 +57,7 @@ if (alive[i] && ql <= x[i] && x[i] <= qr && qd <= y[i] && y[i] <= qu)
 ```
 
 **为什么按这几版演进**：
-- `Code01_ShootingGallery1`：手写 `partition + randSelect` 选中间点建树，靶子用 `qsort` 按 `(z, 编号)` 排，等价于 Java 的「按 z 稳定排序」。
+- `Code01_ShootingGallery1`：手写 `partition + randSelect` 选中间点建树，靶子用 `qsort` 按 `(z, 编号)` 排。
 - `Code01_ShootingGallery2`：建树换成 `std::nth_element`，代码短一截，平均复杂度同样是线性选择；但 `std::sort` 的比较器 `ZCmp` **只比 z**，`z` 相同的靶子先后顺序不再有保证，见下面的待核实。
 
 **边界与易错**：
@@ -109,7 +109,7 @@ return ans != 0 ? ans : query(..., rs[i]);
 **边界与易错**：
 - `EPS = 1e-8`：太小会被浮点误差骗，太大可能把壳外的点也框进来。
 - `low` 要 `max(0, r-EPS)` 再平方；不取 0 的话负半径平方又变正，逻辑就错了。
-- `Math.round(x)` 在 Java 是 `floor(x+0.5)`，C++ 里写 `(int)floor(x + 0.5)`，直接 `round` 对负数语义不同。
+- C++ 里写 `(int)floor(x + 0.5)`，直接 `round` 对负数语义不同。
 - 移动操作是**先删后加**：`remove(cameraToKdt[camera])` 之后 `add(...)` 新节点，`cameraToKdt` 要同步更新；`kdtToCamera` 是反查表，两个名字别写反。
 - 逐维轮换用 `(d + 1) % 3`，三维不能写成 `d ^ 1`。
 - 查询的 `aliveSiz[i] == 0` 也要剪，删除后的空壳子树不该再进。
@@ -271,19 +271,6 @@ if (jl <= x[i] && x[i] <= jr && jd <= y[i] && y[i] <= ju) heapAdd(jdist, i);  //
 **复杂度**：建树 O(n log n)、虚边 O(n)；每个装置查询摊到 O(√n) 个块，Dijkstra 的堆操作 O((n+m) log n) 次，总上界 O(m√n + (n+m) log n)，空间 O(n+m)。
 
 ---
-
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | 说明 |
-| --- | --- |
-| 选第 k 小 | Java 用 `Random` 手写 `partition/randSelect`；C++ `_1` 用 `mt19937` 复刻，`_2` 直接用 `nth_element`（平均线性，但相同元素的分组不保证和随机版一致） |
-| 排靶子 | Java 按 `z` 稳定排序；C++ `_1` 用 `qsort` 按 `(z,编号)` 手动补稳定，`_2` 的 `std::sort` 只比 `z`，`z` 相同不保证顺序 |
-| 排数组行 | Java 比较器排 `int[]`；C++ 里 `int[4]/int[6]` 不可赋值，不能 `std::sort`，要用 `qsort` 整行搬 |
-| 大数组 | Java 都在堆上；C++ 必须全局/静态，Code04 约 150MB，Code03 节点数 5×10⁵ |
-| 三维轮换 | Java `d == 0 ? 1 : d == 1 ? 2 : 0`；C++ 写 `(d + 1) % 3` |
-| 四舍五入 | Java `Math.round` = `floor(x+0.5)`；C++ 要显式 `floor(x+0.5)`，`round` 对负数不同 |
-| 输入 | Java `FastReader`；C++ 关同步 `cin`，输出 `'\n'` 不用 `endl` |
-| 递归深度 | 替罪羊重构保证 O(log n)，两种语言都不用担心爆栈；但 K-D 树的 `build` 是递归的，节点数大时要确认栈够 |
 
 <details>
 <summary>编译、自测与验证记录（点开）</summary>

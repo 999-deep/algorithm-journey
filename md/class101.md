@@ -14,7 +14,6 @@
 - [二、Code02：不停删除之后剩下的字符串（洛谷 P4824）](#p2)
 - [三、Code03：二叉树中的链表（力扣 1367）](#p3)
 - [四、Code04：找到所有好字符串（力扣 1397）](#p4)
-- [Java 与 C++ 的差异](#java-与-c-的差异)
 
 **文件**：[Code01_RepeatMinimumLength.cpp](../cpp/class101/Code01_RepeatMinimumLength.cpp) · [Code02_DeleteAgainAndAgain.cpp](../cpp/class101/Code02_DeleteAgainAndAgain.cpp) · [Code03_LinkedListInBinaryTree.cpp](../cpp/class101/Code03_LinkedListInBinaryTree.cpp) · [Code04_FindAllGoodStrings.cpp](../cpp/class101/Code04_FindAllGoodStrings.cpp) · 对拍 [tests.cpp](../cpp/class101/tests.cpp)（`#define NO_MAIN` 后逐个 include）
 
@@ -195,18 +194,6 @@ n=1, s1="a", s2="c", evil="b"        -> 2
 **复杂度**：状态数 `n × m × 2`，每状态最多 26 次转移，总 O(26 n m)；`next` 与两个 `kmp` 检查 O(n + m)；空间 O(n m)（本题 `dp[501][51][2]`，很小）。
 
 ---
-
-## Java 与 C++ 的差异
-
-| 差异点 | Java 写法 | C++ 写法与坑 |
-|---|---|---|
-| 类内静态数组 | `static int[] next = new int[MAXN]` | `inline static int next[MAXN]`（C++17 类内静态，免类外定义） |
-| 传串给算法 | 直接用 `String` / `char[]` 下标 | 题 4 为了逐字符快，`c_str()` 存成 `const char *s1/s2/e` 再传；题 1、2 直接用 `string` 下标 |
-| 返回数组 | `int[] nextArray(...)` | 题 3 返回 `vector<int>`，长度 1 时 `return {-1}`；别返回局部数组指针 |
-| 自带结构体 | `ListNode` / `TreeNode` 由平台提供 | 题 3 自己写两个 `struct`，**提交 LeetCode 时删掉**，只留 `isSubPath` |
-| 递归深度 | 题 3 递归 = 树高（≤ 2500），安全 | 同样安全；若换成 1e5 深的链要改显式栈 |
-| 读入 | `BufferedReader.readLine()` | 题 2 用 `getline` 两行；题 1 用 `cin >> n >> s`（第二行串内无空格） |
-| 取模减法 | `(ans - x + MOD) % MOD` | 一样，别写成 `(ans - x) % MOD`（C++ 负数取模仍为负） |
 
 <details><summary>编译、自测与验证记录（点开）</summary>
 

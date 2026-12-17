@@ -191,16 +191,6 @@ while (cur < target) {
 
 **复杂度**：`O(n log n)` 时间（排序 + 每站最多进出堆一次），`O(n)` 空间。
 
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | 说明 |
-| --- | --- |
-| `Arrays.sort(int[])` | C++ 用 `std::sort(v.begin(), v.end())`；`int[2]` 不能直接 sort，要换 `std::array<int,2>` |
-| `TreeSet` 取首尾 | C++ 是 `std::set` + `*s.begin()` / `*s.rbegin()`；`erase(mx)` 后不要再用旧迭代器 |
-| `PriorityQueue` 默认小根 | C++ `priority_queue<int>` 默认**大根堆**，要小根写 `greater<int>`，方向别搞反 |
-| `Integer` 求和溢出 | C++ 用 `long long` 承接和（Code03、Code04 都有 10⁹ 级加法） |
-| 输出小数 | Java `println((double)ans/2)`；C++ `printf("%.1f\n", ans/2.0)` |
-
 <details>
 <summary>编译、自测与验证记录（点开）</summary>
 

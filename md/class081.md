@@ -121,7 +121,7 @@ if (cur != 0 && times != 0 && (s & cur) == cur) {              // 用，且只�
 - `cnt[1]` 的 `2^cnt[1]` 要边乘边取模，别用 `1 << cnt[1]`。
 - 掩码判断是 `(s & cur) == cur`，写成 `!= 0` 会把「部分冲突」当成合法。
 - 两个版本必须一致；`tests.cpp` 就是拿它们互拍的。
-- 乘法一律 `(long long)` 再取模，Java 的 `int` 溢出行为和 C++ 相同，但这里作者已经转了 `long long`。
+- 乘法一律 `(long long)` 再取模，但这里作者已经转了 `long long`。
 
 **自测**：`[1,2,3,4]` 两版都应输出 `6 6`（好子集是 {2}、{3}、{1,2}、{1,3}、{2,3}、{1,2,3}，4 自身无效也拖累任何含 4 的组合）。本次已运行，能抓到「忘了乘 times」「掩码判断写成 != 0」。
 
@@ -163,17 +163,6 @@ if (!ans) ans = f(cnt, sum, status, index + 1, dp);   // 这个值一个都不�
 **复杂度**：时间 `O(n·3^m)`，空间 `O(n·2^m)`；n 是不同值的种数（≤ 50），m ≤ 10。
 
 ---
-
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | 说明 |
-| --- | --- |
-| 取模乘法 | 一律先转 `long long`：`(int)(((long long)x * y) % MOD)`；`int * int` 在 C++ 和 Java 都会溢出 |
-| 二维 dp | `vector<vector<int>>`；帽子题 41×1024、分配题 1024×50 都不大，函数内分配即可 |
-| 大数组 | 好子集的空间压缩版用 `inline static int dp[1024]`，避免每次调用重新分配 |
-| `Arrays.sort` | `sort(nums.begin(), nums.end())`，处理重复整数时原地排序，会改调用方数组 |
-| 类名 | 四题都是 LeetCode 模式，保留原名 `struct`，提交时改 `Solution` |
-| `main` | 全部包在 `#ifndef NO_MAIN` 里，`tests.cpp` 定义 `NO_MAIN` 后 include 四个文件 |
 
 <details>
 <summary>编译、自测与验证记录（点开）</summary>

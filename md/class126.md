@@ -139,7 +139,7 @@ for (int j = 0, bit = 1, pre; j < n; j++, bit *= 3) {
 
 **边界与易错**：
 
-1. **必须先判 `INT_MAX` 再相加**。Java 的 `Integer.MAX_VALUE + w` 会静静回绕成负数，C++ 是溢出 UB，两种都不能要。
+1. **必须先判 `INT_MAX` 再相加**。C++ 是溢出 UB，两种都不能要。
 2. 重边取最小（`if (w < graph[u][v])`），`graph` 初值 `INT_MAX`。
 3. `dp` 用 -1 表示「没算过」，不能拿 -1 当合法答案（边权为正，最短路非负）。
 4. 图不连通 → `compute()` 返回 `INT_MAX`，main 输出 -1，别把大数直接打出来。
@@ -151,17 +151,6 @@ for (int j = 0, bit = 1, pre; j < n; j++, bit *= 3) {
 **复杂度**：`f` 的状态数 `n * 3^n`，每状态扫 n 个前驱，`10 * 59049 * 10 ≈ 590 万`；空间 `10 * 59049` 个 int ≈ 2.4 MB。多组数据也在 1s 内。
 
 ---
-
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | 说明 |
-| --- | --- |
-| 大数组 | 原 Java 的 `static int[]` 在 C++ 里用 `inline static` 放结构体内（C++17），不写类外定义；`tests.cpp` 用 `#define NO_MAIN` + `#include` 也不会重复定义 |
-| 常量折叠 | Java 的 `(int) Math.pow(3, MAXM)` 能当静态初值；C++ 数组维度必须编译期常量，所以写 `MAXS = 243 / 59049`，运行时再用 `maxs = (int) pow(3, m)` 算当前上界，二者不冲突 |
-| 溢出 | 只有 Code03 的 `INT_MAX + w` 有风险，加法前先判等；前两题的量级（幸福感几千、方案数随时取模）都在 int 内 |
-| 类名 / main | 前两题原本是 LeetCode 接口，文件里加了 `#ifndef NO_MAIN` 包住的本地 main，提交时删 main、结构体改名 `Solution`；Code03 是 ACM 模式，提交 HDU 改名 `Main` |
-| 输入 | `StreamTokenizer` 读到 `TT_EOF` ↔ `while (cin >> n >> m)` |
-| 命名 | 类内 `get` / `set` 不会和 `std::get` / `std::set` 打架（成员查找优先），保留原名便于和 Java 对照 |
 
 <details>
 <summary>编译、自测与验证记录（点开）</summary>

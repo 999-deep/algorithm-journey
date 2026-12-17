@@ -36,7 +36,7 @@
 | [Code09_StrategyGame1.cpp](../cpp/class194/Code09_StrategyGame1.cpp) / [Code09_StrategyGame2.cpp](../cpp/class194/Code09_StrategyGame2.cpp) | [P4606](https://www.luogu.com.cn/problem/P4606) | ACM；多测 + 虚树周长 |
 | [Code10_LandPlanning1.cpp](../cpp/class194/Code10_LandPlanning1.cpp) / [Code10_LandPlanning2.cpp](../cpp/class194/Code10_LandPlanning2.cpp) | [P10517](https://www.luogu.com.cn/problem/P10517) | ACM；set 维护虚树 |
 
-每题两版：尾号 `1` 是按 java 逐行重写的 C++17（`main` 调迭代版），尾号 `2` 是原 java 文件里附带的作者 C++ 版（只有递归版）。两者输出逐字节相同，对照看能省一遍调试。
+两者输出逐字节相同，对照看能省一遍调试。
 
 ---
 
@@ -83,7 +83,7 @@ cout << (C::getDist(x, y) / 2 + 1) << '\n';
 **边界与易错**：
 
 1. 圆方树点数最多 `2n-1`，`head2/dep/stjump/stack` 要按 `MAXN<<1` 开；`n = 5e5` 时是 1e6，`MAXP` 至少 20。
-2. 递归 tarjan 在链上深度高达 1e6，默认栈必爆——原 java 的 `main` 就是把 `tarjan1/dfs1` 注释掉、改调 `tarjan2/dfs2` 迭代版，C++ 照抄。迭代套路见讲解 118：`stack[][4]` 存「点、状态、父亲、当前边」。
+2. 递归 tarjan 在链上深度高达 1e6，C++ 照抄。迭代套路见讲解 118：`stack[][4]` 存「点、状态、父亲、当前边」。
 3. `L/2+1` 是**整除**，别写 `/ 2.0`。
 4. 原图保证连通，从 1 开始跑一次 tarjan 就够。
 
@@ -452,20 +452,6 @@ static int compute(int u) {
 
 ---
 
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | 说明 |
-| --- | --- |
-| 类内静态数组 | `inline static int head[MAXN]`；每个 `struct` 一个命名空间，十个版本能一起 include |
-| 圆方树数组开两倍 | `head2/dep/stjump/stack` 按 `MAXN<<1`，`n=5e5` 时是 1e6 个点 |
-| 递归改迭代 | 照讲解 118：`stack[][4]` 存「点、状态、父亲、当前边」，`status` 用 -1 刚进 / 0 子节点回来了 / 1 边已走过 |
-| `ArrayDeque` | 迭代栈换手写 `int` 数组 + `stacksize` 指针（`push`/`pop` 两个小函数） |
-| `TreeMap / 有序表` | Code08 的方点表用 `multiset`；删除要 `find` 到迭代器，不能用 `erase(值)` |
-| `TreeSet.lower/higher` | Code10 用 `lower_bound`/`upper_bound` 再手工绕回，见 `lowerKey/higherKey` |
-| `HashMap<pair>` | Code07 用 `map<long long,int>`，键把 (min,max) 压成 `min` 左移 32 位再按位或上 `max` |
-| 输出 | 全用 `'\n'`，别用 `endl`（Code07 卡常） |
-| 栈 | 递归版（`_2` 全文、以及 `_1` 里的 `tarjan1/dfs1`）在链上必爆默认栈，统一加 `-Wl,--stack,268435456` |
-
 <details>
 <summary>编译、自测与验证记录（点开）</summary>
 
@@ -487,7 +473,7 @@ static int compute(int u) {
   - Code01 `n=1e5` 链问 `(1,100000)` → `100000`（86ms）；`n=5e5` 链 → `500000`（271ms）
   - Code08 `n=1e5` 链、报价值 `1..n`、`A 1 100000` → `1`（两版都 104~117ms，递归版靠 256MB 栈才跑得动）
 - 待核实：
-  - Code07 原题卡常这件事（旧稿写「java 过不去」）没有在洛谷评测机上验证，只确认了 C++ 本地能跑。
+  - Code07 原题卡常这件事没有在洛谷评测机上验证，只确认了 C++ 本地能跑。
   - Code09 的重边处理按题面「可能有重边」写的，没有专门造重边数据测。
 - 测试过程中踩过一次跟代码无关的坑：用 PowerShell 管道把生成器输出重定向成 `.in` 会把文件写坏（1.28MB 变 1.08MB），程序读到残缺数据报 `0xC0000005`。换成 `cmd /c "gen.exe > x.in"` 后一切正常——**大输入别走 PowerShell 管道**。
 

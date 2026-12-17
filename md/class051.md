@@ -129,7 +129,7 @@ static bool f(long long energy, int max) {
 
 **边界与易错**：
 
-1. `energy >= max` 这一行不是优化，是**正确性**。能量按 `2E - H` 增长是指数的，`1e5` 座建筑的能量能到 `2^100000`，`long long` 也装不下，溢出成负数后 `f` 会谎报失败。原 java 注释里特地写了「这里很阴」。
+1. `energy >= max` 这一行不是优化，是**正确性**。能量按 `2E - H` 增长是指数的，`1e5` 座建筑的能量能到 `2^100000`，`long long` 也装不下，溢出成负数后 `f` 会谎报失败。
 2. 用 `energy <= arr[i]` 而不是 `<`：相等时 `else` 分支算出来是 `energy += 0`，结果一样，但写成 `<=` 语义更清楚（「不大于」就是失去）。
 3. ACM 模式：`MAXN = 100001` 的全局数组 + 快速读入，多组数据 `while (cin >> n)` 处理到 EOF；提交牛客时把类名/结构体名改成 `Main`，别抄 `main` 里的注释。
 4. `r` 取 `max(arr[1..n])`，别用 `sum`：能量到 `max` 就通关了，区间小一大截。
@@ -235,7 +235,7 @@ static long long f(const vector<int>& arr, long long time) {
 **边界与易错**：
 
 1. `w = 0` 返回 0（本题 `w >= 1` 但模板要挡），`arr` 空返回 0。
-2. 上界 `min(arr) * w` 得用 `long long`：`w = 1e9`、`min = 1e6` 时 `1e15`，`int` 乘出来是垃圾。原 java 那行就是 `int` 相乘，是这题最大的坑。
+2. 上界 `min(arr) * w` 得用 `long long`：`w = 1e9`、`min = 1e6` 时 `1e15`，`int` 乘出来是垃圾。是这题最大的坑。
 3. `+1` 千万不能丢，也别把判定写成 `>= w`：这两处一起错会「负负得正」骗过一部分数据，但单独错一处就偏一个窗口。这正是 `Code06_WaitingTime2` 与它的唯一差别（见下一节）。
 4. 堆模拟版要存「下一次空出时间 + 服务时长」两元组，弹出后 `now = max(now, top.time)` 再累加；只存空出时间的话，模拟会算成「窗口按原节奏服务」，对不上题意。
 5. 这是本集唯一「`f` 里带常数 +1」的题：`f` 数的不是「服务完几个人」，而是「第几个人能开始」，两种事件的计数差一位。
@@ -315,21 +315,6 @@ static bool f(const vector<int>& cuts, const vector<int>& poisons, long long hp,
 
 ---
 
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | 说明 |
-| --- | --- |
-| `long` 宽度 | Java 的 `long` 是 64 位，C++ 在 Windows 上 `long` 只有 32 位——所有 Java `long` 全部换成 `long long`（`f` 的返回、`time` 参数、`ans`） |
-| `Integer.MAX_VALUE` | 用 `<climits>` 的 `INT_MAX`，`bits/stdc++.h` 已带 |
-| `Math.max/min` | 混 `long long` 时要显式转，`max(a, (long long)b)`；`max` 两个参数类型不同会推导失败 |
-| `PriorityQueue<int[]>` | 换成 `priority_queue<pair<long long,long long>, vector<...>, greater<...>>`，`pair` 默认按第一关键字比较，正好对标 `[空出时间, 服务时长]` |
-| `(int) arr.length` | `(int)arr.size()`，先转 `int` 再进下标运算，避免 `size_t` 回绕 |
-| ACM 模式 | Code03 原 java 用 `StreamTokenizer` 快读，C++ 版写了 `readInt` 快读 + 全局 `arr`，提交牛客改 `Main` |
-| `Arrays.sort` | `sort(nums.begin(), nums.end())`，原地升序 |
-| 两版并存 | Code05 的 `maxRunTime1/2`、Code06 的 `waitingTime1/2`、Code07 的 `fast1/fast2` 都保留，`main` 打两行做交叉验证 |
-| 对数器 | Code06、Code07 的 `main` 原样就是对数器（`srand(12345)`、2 万 / 1 万轮），跑一行看「测试开始 / 测试结束」即可 |
-| 提交方式 | LeetCode 题改结构体名为 `Solution`；`main` 被 `#ifndef NO_MAIN` 包住，`tests.cpp` 用 `#define NO_MAIN` 全部 include |
-
 <details>
 <summary>编译、自测与验证记录（点开）</summary>
 
@@ -343,6 +328,6 @@ all pass
 - 覆盖内容：Code01 随机两万组 + `f` 与逐小时模拟交叉 + LC 两样例（`h = 5` → 30、`h = 6` → 23）+ `n = 1e4`、每堆 1e9；Code02 八千组 DFS 暴力 + 样例 + 全 1e9 边界；Code03 两万组枚举暴力 + 特值 `{3,4,3,2,4}`→4、`{4,4}`→3、`{100}`→50、`{1,100}`→26、`{100,1}`→51 + `n = 1e5` 交替高度；Code04 八千组暴力 + 一万组随机交叉 + `k = 1` / `k = 全部`；Code05 八千组 vs「`Σ min(b,t) >= n·t`」独立判定 + `num = 1` 全 1e9 → `1e14`；Code06 八千组堆 vs 二分 + `m = 0`、单人 + 1000 窗口 `m = 1e9` → 1e6；Code06_2 八千组递增暴力 + 样例 `{1,2,3}`、`w = 5` → 3；Code07 四千组 `2^n` 枚举动作序列 + 边界（全 1e9、`hp = 1e9` → 1；`cuts = 1`、`poisons = 1e9` → 2）。
 - 各题 `main` 本次实跑：`4 8 / 3 6 7 11` → `4`、`5 5 / 30 11 23 4 20` → `30`；`5 2 / 7 2 5 10 8` → `18`、`6 5 / 2 3 1 2 4 3` → `4`；`5 / 3 4 3 2 4` → `4`、`1 / 100` → `50`；`3 1 / 1 3 1` → `0`、`3 3 / 1 6 1` → `5`；`2 3 / 3 3 3` → `4 4`、`1 4 / 1 1 1 1` → `4 4`；`3 5 / 1 2 3` → `3`、`1 1 / 2` → `2`；Code06 对数器（2 万轮）1721 ms 打完「测试开始 / 测试结束」；Code07 对数器（1 万轮）3714 ms 打完「测试开始 / 测试结束」。
 - 三个错误变体在 `tmpdir\c051\scratch_bug.cpp` 单独编译运行（未进 `cpp/`），真实输出：珂珂 `f` 用向下取整 `p / speed` → **3**（正确 4）；第 K 小数对距离判定写 `cnt > k` → **2**（正确 0）；完成旅途判定写 `> w` → **4**（正确 3）。三条「自测/易错」里的数字就是这里跑出来的。
-- 待核实：Code06 与 Code07 无公开题号（前者是谷歌面试题，后者是大厂笔试题），只能靠对数器验证；链接只写原 java/cpp 注释里给出的那些。另：`cpp/class051/*.cpp` 是 **GBK 编码**（含中文注释和「测试开始」等中文字符串），改动这些文件必须按 GBK 保存，否则注释和输出会乱码——本集只写 `md/`，没有触碰源码。
+- 待核实：Code06 与 Code07 无公开题号（前者是谷歌面试题，后者是大厂笔试题），只能靠对数器验证。另：`cpp/class051/*.cpp` 是 **GBK 编码**（含中文注释和「测试开始」等中文字符串），改动这些文件必须按 GBK 保存，否则注释和输出会乱码——本集只写 `md/`，没有触碰源码。
 
 </details>

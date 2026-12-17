@@ -21,14 +21,14 @@
 
 | 文件 | 原题 | 说明 |
 | --- | --- | --- |
-| [Code01_LeadersGroup1.cpp](../cpp/class182/Code01_LeadersGroup1.cpp) / [Code01_LeadersGroup2.cpp](../cpp/class182/Code01_LeadersGroup2.cpp) | [P4577](https://www.luogu.com.cn/problem/P4577) | java 转写版 / 作者课上 C++ 版，逻辑一致 |
-| [Code02_Minimax1.cpp](../cpp/class182/Code02_Minimax1.cpp) / [Code02_Minimax2.cpp](../cpp/class182/Code02_Minimax2.cpp) | [P5298](https://www.luogu.com.cn/problem/P5298) | java 转写版（dp 用显式栈）/ 作者 C++ 版（dp 递归） |
-| [Code03_Fate1.cpp](../cpp/class182/Code03_Fate1.cpp) / [Code03_Fate2.cpp](../cpp/class182/Code03_Fate2.cpp) | [P6773](https://www.luogu.com.cn/problem/P6773) | java 转写版（dfs、dp 全显式栈）/ 作者 C++ 版（都递归） |
-| [Code04_SegmentTreeSplit1.cpp](../cpp/class182/Code04_SegmentTreeSplit1.cpp) / [Code04_SegmentTreeSplit2.cpp](../cpp/class182/Code04_SegmentTreeSplit2.cpp) | [P5494](https://www.luogu.com.cn/problem/P5494) | java 转写版 / 作者 C++ 版 |
-| [Code05_MassChangeQueries1.cpp](../cpp/class182/Code05_MassChangeQueries1.cpp) / [Code05_MassChangeQueries2.cpp](../cpp/class182/Code05_MassChangeQueries2.cpp) | [CF911G](https://codeforces.com/problemset/problem/911/G) | java 转写版 / 作者 C++ 版 |
+| [Code01_LeadersGroup1.cpp](../cpp/class182/Code01_LeadersGroup1.cpp) / [Code01_LeadersGroup2.cpp](../cpp/class182/Code01_LeadersGroup2.cpp) | [P4577](https://www.luogu.com.cn/problem/P4577) | 手写移植版 / 作者课上 C++ 版，逻辑一致 |
+| [Code02_Minimax1.cpp](../cpp/class182/Code02_Minimax1.cpp) / [Code02_Minimax2.cpp](../cpp/class182/Code02_Minimax2.cpp) | [P5298](https://www.luogu.com.cn/problem/P5298) | 手写移植版（dp 用显式栈）/ 作者 C++ 版（dp 递归） |
+| [Code03_Fate1.cpp](../cpp/class182/Code03_Fate1.cpp) / [Code03_Fate2.cpp](../cpp/class182/Code03_Fate2.cpp) | [P6773](https://www.luogu.com.cn/problem/P6773) | 手写移植版（dfs、dp 全显式栈）/ 作者 C++ 版（都递归） |
+| [Code04_SegmentTreeSplit1.cpp](../cpp/class182/Code04_SegmentTreeSplit1.cpp) / [Code04_SegmentTreeSplit2.cpp](../cpp/class182/Code04_SegmentTreeSplit2.cpp) | [P5494](https://www.luogu.com.cn/problem/P5494) | 手写移植版 / 作者 C++ 版 |
+| [Code05_MassChangeQueries1.cpp](../cpp/class182/Code05_MassChangeQueries1.cpp) / [Code05_MassChangeQueries2.cpp](../cpp/class182/Code05_MassChangeQueries2.cpp) | [CF911G](https://codeforces.com/problemset/problem/911/G) | 手写移植版 / 作者 C++ 版 |
 | [tests.cpp](../cpp/class182/tests.cpp) | — | `#define NO_MAIN` + `TEST_PART` 分段编译，5 组对拍 |
 
-> 原目录里 5 个 java 文件，其中 `*2.java` 里其实是**注释掉的 C++**（作者课上版本），所以 5 道题转成 10 个 cpp：`*1.cpp` 是 java 逐行转写、`*2.cpp` 是还原出来的作者 C++ 版。两版逻辑相同，只在递归/迭代、输入输出上有差别。
+> 两版逻辑相同，只在递归/迭代、输入输出上有差别。
 
 ---
 
@@ -128,7 +128,7 @@ rs[t1] = merge(mid + 1, r, rs[t1], rs[t2], p, rsum1, rsum2);
 1. 概率是模意义下的分数：`p = arr[x] * inv(10000) mod 998244353`，`1-p` 写 `(1 - p + MOD) % MOD`。
 2. 答案是 `Σ i·V_i·D_i·D_i`，**D 要平方**，i 从 1 开始的名次。
 3. 离散化只收**叶子的点权**；内部点的 `arr` 是概率，别混进去。
-4. Java 递归 dp 会爆栈 → 用 `dp2()` 的显式栈；C++ 的 `dp1()` 可以直接递归（仍建议加 `--stack`）。
+4. C++ 的 `dp1()` 可以直接递归（仍建议加 `--stack`）。
 5. 单儿子点「继承」即可，不要白 merge 一次。
 
 **复杂度**：`O(n log n)`，空间 `O(n log n)`（`MAXT = 40n`）。
@@ -169,7 +169,7 @@ long long ans = query(0, 0, 0, n, root[1]);                  // 根上不允许�
 1. `maxdep[y] = max(maxdep[y], dep[x])`：以 y 为下端点的点对可能有多条，只留最深的。
 2. 答案只取 `query(0,0)`（i = 0），不是整棵树的和。
 3. 第二个累加量必须查 `[0, dep[u]]`，写成 `dep[v]` 就漏掉「上端点恰好是 u」的欠账。
-4. 5×10⁵ 的链：Java 版必须走 `dfs2/dp2` 的显式栈（栈里存 `(u, f, e)` 三元组）；C++ 版可以直接 `dfs1/dp1`，但要 `-Wl,--stack,268435456`。
+4. C++ 版可以直接 `dfs1/dp1`，但要 `-Wl,--stack,268435456`。
 5. 取模路径长，用 `long long` 中间量。
 
 **复杂度**：`O((n + m) log n)`，空间 `O(n log n)`（`MAXT = 40n`）。
@@ -235,21 +235,6 @@ root[y] = merge(1, n, root[y], tree2);
 **自测**：输入 `5 / 1 2 1 3 2 / 3 / 1 5 1 2 / 2 4 2 3 / 1 3 3 3`，应输出 `2 3 3 3 2`（第一条把 1 全改成 2，第二条把 `[2,4]` 的 2 改成 3，第三条 3→3 空操作；本次已运行，两版一致）。能抓「split 覆盖分支写反」和「只开了一棵树」。
 
 ---
-
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | 说明 |
-| --- | --- |
-| 类内静态数组 | `inline static int ls[MAXT]` 放进 `struct`，每个 struct 独立命名空间，10 个实现可以一起 include |
-| 数组大小 | MAXN 沿用原值 200001 / 300001 / 500001；MAXT = MAXN×10（题4、题5）~ MAXN×40（题2、题3） |
-| 大数组与 exe 体积 | 本机 mingw 把类内静态数组放进 `.data`，exe ≈ 数组体积：题3 两个版本各 476~481 MB、题2 各 287~290 MB，10 个实现一起 include 会到 1.87 GB、加载不了，所以 tests.cpp 用 `TEST_PART` 分三段编译 |
-| 递归深度 | 题1/2/3 的 dp 在 Java 上必爆栈 → 提供 `dp2/dfs2` 显式栈版；C++ 侧作者版直接递归，但编译要加 `"-Wl,--stack,268435456"` |
-| 同名冲突 | 原 Java 的 `sorted` 字段与 `sorted()` 方法同名，C++ 改 `sorted_`；查上界的方法改成 `kth` |
-| 取模 | 题2、题3 在 mod 998244353 下算：`1-p` 写 `(1 - p + MOD) % MOD`，中间量 `long long` |
-| 概率输入 | `arr[x]` 是 `[1,9999]` 的整数，含义是概率 `arr/10000`，要乘 `inv(10000)` 而不是除以 100 |
-| 迭代版栈 | `dp2` 每个栈帧存 `(u, f, e)`，`e = -1` 表示「刚进这个点，先做自己的 insert」，`e = 0` 表示儿子都回来、开始合并 |
-| 节点池 | 题4、题5 用 `pool[top--]` / `del(i)` 回收节点，`MAXT` 给少了不会报错、只会静默拿错节点 |
-| 输入输出 | `cin/cout` 关同步即可，本集不需要 FastIO |
 
 <details>
 <summary>编译、自测与验证记录（点开）</summary>
@@ -318,9 +303,9 @@ all pass
 - 耗时说明：`P4577/P5298/P6773` 那几行的 ms 含造数据；P5494 单独测过纯实现时间——两版分别是 115 ms 和 109 ms（200000 次操作），7556 ms 那个是我用 `map` 模拟集合来造数据的花费。节点池峰值：659384 / 2000010。
 
 - 待核实：
-  1. 五个链接按题号拼，本次没有联网逐页核对题名与数据范围（题面和范围取自原 java 顶部注释）；
+  1. 五个链接按题号拼，本次没有联网逐页核对题名与数据范围；
   2. P5494 的 `kth` 在「集合非空但 k 超过元素个数」时返回某个值而不是 -1（实测 `n=4`、`{1×2}` 查第 3 小输出 `4`）；题面写「不存在打印 -1」，洛谷数据是否覆盖这种情况没验证，对拍时我主动避开了这类询问；
   3. `MAXT` 上限除 P5494 外没做压满实测（题2、题3 的 40 倍是否足够，只在大用例上跑过，没有专门构造分裂/合并最坏形态）；
-  4. P5298 的 `p` 用 `inv(10000)` 实现，题面概率范围按 java 注释的 `[1,9999]`，没有逐样验证 `p=0 / p=10000` 这类边界。
+  4. P5298 的 `p` 用 `inv(10000)` 实现，没有逐样验证 `p=0 / p=10000` 这类边界。
 
 </details>

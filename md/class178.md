@@ -20,13 +20,13 @@
 
 | 文件 | 原题 | 模式 |
 | --- | --- | --- |
-| [Code01_MoOfflineTwice1.cpp](../cpp/class178/Code01_MoOfflineTwice1.cpp) / [Code01_MoOfflineTwice2.cpp](../cpp/class178/Code01_MoOfflineTwice2.cpp) | [P4887](https://www.luogu.com.cn/problem/P4887) | ACM；java 版 / 作者 C++ 版 |
+| [Code01_MoOfflineTwice1.cpp](../cpp/class178/Code01_MoOfflineTwice1.cpp) / [Code01_MoOfflineTwice2.cpp](../cpp/class178/Code01_MoOfflineTwice2.cpp) | [P4887](https://www.luogu.com.cn/problem/P4887) | ACM；手写移植版 / 作者 C++ 版 |
 | [Code02_OfflineInversion1.cpp](../cpp/class178/Code02_OfflineInversion1.cpp) / [Code02_OfflineInversion2.cpp](../cpp/class178/Code02_OfflineInversion2.cpp) | [P5047](https://www.luogu.com.cn/problem/P5047) | ACM；两版逻辑相同 |
 | [Code03_Abbi1.cpp](../cpp/class178/Code03_Abbi1.cpp) / [Code03_Abbi2.cpp](../cpp/class178/Code03_Abbi2.cpp) | [P5501](https://www.luogu.com.cn/problem/P5501) | ACM；两版逻辑相同 |
 | [Code04_Gosick1.cpp](../cpp/class178/Code04_Gosick1.cpp) / [Code04_Gosick2.cpp](../cpp/class178/Code04_Gosick2.cpp) | [P5398](https://www.luogu.com.cn/problem/P5398) | ACM；两版逻辑相同 |
 | [tests.cpp](../cpp/class178/tests.cpp) | — | `#define NO_MAIN` 后 include 全部 8 个实现，4 题随机对拍 |
 
-题1、题2、题4 的原 java 注释原话是「java实现的逻辑一定是正确的，但是本题卡常，无法通过所有测试用例」「两个版本的逻辑完全一样，C++版本可以通过所有测试」；题3 的 java 版本身可以通过。所以本集 8 个文件里，`*1` 与 `*2` 不是两种算法，只是 JAVA 版和作者 C++ 版的差别（外加输入输出方式）。
+但是本题卡常，无法通过所有测试用例」「两个版本的逻辑完全一样，C++版本可以通过所有测试」。所以本集 8 个文件里，`*1` 与 `*2` 不是两种算法。
 
 ---
 
@@ -213,20 +213,6 @@ ans += pre[jobl-1] - pre[winl-1] + 2 * (jobl - winl);   // 左边界往右缩
 **复杂度**：因子表均摊 O(√V)；第二遍离线 O(n√n + Σ maxv/num) 约 O(n√n)；第三遍 O(LIMIT·n + m·LIMIT)；莫队 O((n+m)√n)。总 O((n+m)√n)，空间 O(n + V)。
 
 ---
-
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | 说明 |
-| --- | --- |
-| 静态数组 | `inline static int head[MAXN]`；本集数组都在静态区，不进栈，`-Wl,--stack` 只是保险 |
-| 数组清零 | `Arrays.fill(cnt, 0)` → `memset(cnt, 0, sizeof(cnt))`；只清一段时 `memset(tree + 1, 0, cntv * sizeof(int))` |
-| 区间排序 | `Arrays.sort(query, 1, m+1, cmp)` → `sort(query + 1, query + m + 1, QueryCmp)`，比较器写成 `static bool QueryCmp(const Query&, const Query&)` |
-| long 运算 | `v * k` 这种乘法先 `1LL *`，否则 int 中间结果先溢出；`ans` 全部 `long long` |
-| 离散化 | Java 用 `Arrays.binarySearch` 的变体，C++ 手写 `kth`（找 `<= num` 的最后一个位置），语义必须一致 |
-| 输入输出 | 题1、2、4 卡常：java 用 `FastReader`，C++ 版用 `cin`（关同步）；题3 java 也能过 |
-| 类名 | 原 `Solution`/`Main` → `struct CodeNN_Name`，放 LeetCode/洛谷时改回 `Main` |
-
-数据范围：题1 `n,m ≤ 10⁵`、值域 `< 16384`；题2 `n,m ≤ 10⁵`、`arr ≤ 10⁹`；题3 `n,m ≤ 5×10⁵`、`arr ≤ 10⁵`；题4 `n,m,arr ≤ 5×10⁵`。
 
 <details>
 <summary>编译、自测与验证记录（点开）</summary>

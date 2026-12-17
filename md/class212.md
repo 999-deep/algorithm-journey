@@ -14,13 +14,13 @@
 - [星际战争（洛谷 P3324）](#p2)
 - [银行家（洛谷 P4638）](#p3)
 
-**文件**：共 5 个，其中题 1、题 2 各有两个文件（java 版与「原 C++ 版」）。
+**文件**：共 5 个，其中题 1、题 2 各有两个文件。
 
 | 题目 | C++ 文件 | 输入 |
 | --- | --- | --- |
-| 秘密挤奶机（java 版） | [Code01_SecretMilkingMachine1.cpp](../cpp/class212/Code01_SecretMilkingMachine1.cpp) | `n m k`，m 行 `u v len` |
+| 秘密挤奶机（版 1） | [Code01_SecretMilkingMachine1.cpp](../cpp/class212/Code01_SecretMilkingMachine1.cpp) | `n m k`，m 行 `u v len` |
 | 秘密挤奶机（原 C++ 版） | [Code02_SecretMilkingMachine2.cpp](../cpp/class212/Code02_SecretMilkingMachine2.cpp) | 同上 |
-| 星际战争（java 版） | [Code02_StarWars1.cpp](../cpp/class212/Code02_StarWars1.cpp) | `k m`，机甲装甲 `k` 个，武器伤害 `m` 个，`m×k` 的 01 矩阵 |
+| 星际战争（版 1） | [Code02_StarWars1.cpp](../cpp/class212/Code02_StarWars1.cpp) | `k m`，机甲装甲 `k` 个，武器伤害 `m` 个，`m×k` 的 01 矩阵 |
 | 星际战争（原 C++ 版） | [Code02_StarWars2.cpp](../cpp/class212/Code02_StarWars2.cpp) | 同上 |
 | 银行家 | [Code03_Banker1.cpp](../cpp/class212/Code03_Banker1.cpp) | `b k`，`coin[b]`，每个客户 `siz` + `siz` 个箱子 + `need` |
 
@@ -80,7 +80,7 @@ $ printf '3 3 1\n1 2 5\n2 3 7\n1 3 20\n' | ./Code01_SecretMilkingMachine1
 
 第一组：`k = 2` 时可以走 `1-2-4`（最长 1）和 `1-3-4`（最长 2），若把 `x` 压到 1 就只剩一条路，所以答案是 2；直接走 `1-4` 长 10 不划算。第二组：`k = 1` 时最短路是 `1-2-3`，最长边 7。另外对 `k = 1` 的情形和独立写的「瓶颈路 Dijkstra」（最小化路径上最大边）随机对拍 120 组，全部一致。
 
-**为什么有两个文件**：`Code01_SecretMilkingMachine1.cpp` 是 java 版逐行移植（`struct` + `inline static`），`Code02_SecretMilkingMachine2.cpp` 是同目录里原有那份 C++ 实现（全局数组风格）。两者的建图和二分完全一致，只是数组摆放不同；这份笔记讲的是 `1` 号文件，`2` 号文件的自测结果与之逐字节相同。
+`Code02_SecretMilkingMachine2.cpp` 是同目录里原有那份 C++ 实现（全局数组风格）。两者的建图和二分完全一致，只是数组摆放不同；这份笔记讲的是 `1` 号文件，`2` 号文件的自测结果与之逐字节相同。
 
 **复杂度**：每次 `check` 建 `2m` 条弧、点数 `n + 2 ≤ 302`，跑一次 Dinic；二分 `O(log 10^6) ≈ 20` 次。总代价 `O(log L · Dinic(n, 2m))`，本题规模在 `-O2` 下是几十毫秒级。
 
@@ -139,7 +139,7 @@ $ printf '3 2\n10 20 30\n7 9\n1 1\n1 1\n1 1\n' | ./Code02_StarWars1
 
 本题没有暴力对拍（实数二分没有天然的暴力对手），用上面三组解析解（总伤害/总输出、单机甲、单武器独占）确认了模型的三个方向。
 
-**为什么有两个文件**：`Code02_StarWars1.cpp` 是 java 版移植，`Code02_StarWars2.cpp` 是原有的 C++ 版；二分次数、`check` 建图、判据都一样，两版输出逐字节相同。文件名里的 `Code02` 是原仓库的编号（这个目录里 `Code01` 被挤奶机占了），不代表它是第二道题。
+`Code02_StarWars2.cpp` 是原有的 C++ 版；二分次数、`check` 建图、判据都一样，两版输出逐字节相同。文件名里的 `Code02` 是原仓库的编号（这个目录里 `Code01` 被挤奶机占了），不代表它是第二道题。
 
 **复杂度**：点数 `k + m + 2 ≤ 202`，弧数 `O(m·k)`（`m,k ≤ 50` 量级，`MAXM = 3001`），每次 `check` 跑一次 Dinic，二分 60 次。总量在毫秒级。
 
@@ -190,7 +190,7 @@ $ printf '2 2\n10 0\n1 1 100\n2 1 2 100\n' | ./Code03_Banker1
 10                      # 箱 2 是空的，客户 2 只能拿到箱 1 的剩余
 ```
 
-第一组顺带解释了「客户 1 需求 4 却只拿到 3」：`need` 是上限不是必得。本题没做暴力对拍（暴力要枚举每个客户「取多少 + 怎么重分配剩余」），用三组手算 + 两版（`Code03_Banker1` 只有一份，与 java 版逐行对照）确认。
+第一组顺带解释了「客户 1 需求 4 却只拿到 3」：`need` 是上限不是必得。本题没做暴力对拍（暴力要枚举每个客户「取多少 + 怎么重分配剩余」），用三组手算 + 两版确认。
 
 **复杂度**：点数 `k + 2`（`MAXN = 701`），弧数 `O(k + Σ siz)` 的两倍，`Σ siz` 受边表上限约束（相当于最多 `b` 次「首次曝光」+ 每个箱子对每个客户最多一次继承）。Dinic 在这种「源 → 客户链 → 汇」的图上层次很浅，实际是线性的多轮增广。
 

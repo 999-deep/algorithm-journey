@@ -56,7 +56,7 @@ for (int32_t i = 30; i &gt;= 0; i = minus(i, 1)) {  // for 循环：i &gt;= 0 �
 }</code></pre>
 <p><code>i</code> 从 30 而不是 31 起：<code>1 &lt;&lt; 31</code> 落进符号位，会把 <code>ans</code> 直接变成负数。<code>i</code> 的递减也写成 <code>minus(i, 1)</code>，因为连 <code>--</code> 都不许出现。</p>
 <p><strong>边界与易错</strong>：</p>
-<ol><li><strong><code>INT_MIN</code> 不能取绝对值</strong>。<code>-INT_MIN</code> 在 Java 里静默回绕成它自己，在 C++ 里是未定义行为，所以 <code>div</code> 的前置条件必须由 <code>divide</code> 用特判守住。</li><li><code>divide</code> 的四类特判里，最容易漏的是最后一支——<code>a == MIN</code> 且 <code>b</code> 既不是 <code>MIN</code> 也不是 <code>-1</code>。这一支把 <code>a</code> 先抬出危险区：<code>a += |b|</code>，这样 <code>a</code> 不再溢出；但截断方向会偏，所以要补一个 <code>offset</code>：</li></ol>
+<ol><li><strong><code>INT_MIN</code> 不能取绝对值</strong>。在 C++ 里是未定义行为，所以 <code>div</code> 的前置条件必须由 <code>divide</code> 用特判守住。</li><li><code>divide</code> 的四类特判里，最容易漏的是最后一支——<code>a == MIN</code> 且 <code>b</code> 既不是 <code>MIN</code> 也不是 <code>-1</code>。这一支把 <code>a</code> 先抬出危险区：<code>a += |b|</code>，这样 <code>a</code> 不再溢出；但截断方向会偏，所以要补一个 <code>offset</code>：</li></ol>
 <p>```cpp</p>
 <p>a = add(a, b > 0 ? b : neg(b));   // a += |b|</p>
 <p>int32_t ans = div(a, b);</p>
@@ -64,7 +64,7 @@ for (int32_t i = 30; i &gt;= 0; i = minus(i, 1)) {  // for 循环：i &gt;= 0 �
 <p>return add(ans, offset);</p>
 <p>```</p>
 <p>例：<code>MIN / 3</code>，<code>MIN + 3 = -2147483645</code>，<code>div</code> 得 <code>-715827881</code>，再减 1 就是硬件答案 <code>-715827882</code>。<code>b &lt; 0</code> 时截断偏向另一侧，所以补 <code>+1</code>。</p>
-<ol><li>判断符号写 <code>(a &lt; 0) != (b &lt; 0)</code>，不能写 <code>a * b &lt; 0</code>——那就用上乘法了。</li><li><code>b == MIN</code> 时（<code>a</code> 不是 <code>MIN</code>）商必为 0，别让它掉到偏移分支里去。</li><li>有符号溢出在 C++ 是 UB，本实现把所有回绕位运算显式转成 <code>uint32_t</code> 再做，再转回 <code>int32_t</code>，才和 Java 的 32 位补码逐位一致。</li></ol>
+<ol><li>判断符号写 <code>(a &lt; 0) != (b &lt; 0)</code>，不能写 <code>a * b &lt; 0</code>——那就用上乘法了。</li><li><code>b == MIN</code> 时（<code>a</code> 不是 <code>MIN</code>）商必为 0，别让它掉到偏移分支里去。</li><li>有符号溢出在 C++ 是 UB，本实现把所有回绕位运算显式转成 <code>uint32_t</code> 再做，再转回 <code>int32_t</code>。</li></ol>
 <p><strong>自测</strong>：本次已运行单文件 main，输入输出如下（<code>c033.exe</code> 逐行读 <code>a b</code>）：</p>
 <pre><code>10 3                    -&gt; 3
 7 -3                    -&gt; -2
@@ -86,14 +86,11 @@ while (b != 0) {  // 当 b != 0 成立时循环
     a = (a + a) % mod;      // a 依次变成 a*2^0, a*2^1, ...
     b &gt;&gt;= 1;
 }</code></pre>
-<p>开头的 <code>a = (a % mod + mod) % mod</code> 把负数归一化到 <code>[0, mod)</code>；C++ 的 <code>%</code> 符号随被除数，和 Java 一致，可以照抄。</p>
+<p>开头的 <code>a = (a % mod + mod) % mod</code> 把负数归一化到 <code>[0, mod)</code>；C++ 的 <code>%</code> 符号随被除数，可以照抄。</p>
 <p><strong>边界与易错</strong>：归一化那行是「先 <code>a % mod</code> 再 <code>+ mod</code>」，<code>mod</code> 接近 <code>INT64_MAX</code> 时加法本身会溢出。当前实现适用 <code>1 &lt;= mod &lt;= 2^62</code>；要支持任意 64 位模数得换 <code>__int128</code>。</p>
 <p><strong>自测</strong>：本次已运行 <code>tests.cpp</code> 的 8 个模数（<code>1, 2, 3, 7, 97, 1e9+7, 998244353, 1e9</code>）各 2 万组随机，全部与「先归一化再乘」一致。</p>
 <p><strong>复杂度</strong>：<code>O(log b)</code> 时间，<code>O(1)</code> 空间。</p>
 <hr>
-<h3>Java 与 C++ 的差异（只列会影响写错的）</h3>
-<table><thead><tr><th>点</th><th>说明</th></tr></thead><tbody><tr><td>有符号溢出</td><td>Java 的 <code>int</code> 溢出静默回绕，C++ 是 UB，<code>-O2</code> 下可能被优化掉。本实现统一 <code>int32_t</code> + 显式 <code>uint32_t</code> 中转</td></tr><tr><td><code>Integer.MIN_VALUE</code></td><td>→ <code>INT32_MIN</code>；<code>MAX_VALUE</code> → <code>INT32_MAX</code></td></tr><tr><td><code>long</code></td><td>Java 的 <code>long</code> 是 64 位，C++ 的 <code>long</code> 在 Windows 上只有 32 位，必须写 <code>int64_t</code> / <code>long long</code></td></tr><tr><td>类结构</td><td>原 <code>Solution</code> 是内部类，C++ 把方法拍平进同名 struct；提交时把 struct 名改成 <code>Solution</code>，<code>multiply</code> 不提交</td></tr><tr><td>静态常量</td><td><code>public static int MIN</code> → <code>inline static const int32_t MIN</code>（C++17 类内定义即可）</td></tr><tr><td>移位</td><td>对负数的 <code>&gt;&gt;</code> 是实现定义行为；<code>div</code> 里参与右移的 <code>x</code> 一定非负，所以安全</td></tr></tbody></table>
-<p>数据范围：LeetCode 29 为 <code>-2^31 &lt;= a, b &lt;= 2^31-1</code>、<code>b != 0</code>、商向零截断，溢出只可能是 <code>INT_MIN / -1</code>。</p>
 <details>
 <summary>编译、自测与验证记录（点开）</summary>
 <ul><li>编译：<code>g++ -std=c++17 -O2 -Wall cpp/class033/BitOperationAddMinusMultiplyDivide.cpp</code>，0 error、0 warning。</li><li>main 本次实跑：<code>10/3=3</code>、<code>7/-3=-2</code>、<code>-7/3=-2</code>、<code>-7/-3=2</code>、<code>INT_MIN/-1=2147483647</code>、<code>INT_MIN/2=-1073741824</code>、<code>1/INT_MIN=0</code>、<code>0/5=0</code>。</li><li><code>tests.cpp</code> 编译 0 error、0 warning；本次实跑输出 <code>all pass  (1160656 checks)</code>。</li><li>对拍方式：<code>add/minus/neg</code> 与硬件 32 位回绕运算比（13 个边界值两两组合 + 20 万组全 32 位随机）；<code>divide</code> 与 C++ 的 <code>/</code> 比（边界矩阵 + 20 万组小范围 + 20 万组全 32 位 + <code>INT_MIN</code> 专项 + 2 的幂边界）；<code>multiply</code> 与「先归一化再乘」比，8 个模数各 2 万组。</li><li>只提交的那一段（<code>divide / div / add / minus / neg</code>）里没有任何算术运算符；<code>multiply</code> 不属于提交范围，末尾取模用的 <code>%</code> 是原样保留的。</li></ul>

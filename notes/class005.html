@@ -65,15 +65,14 @@ arr[i] = randInt(v) + 1;      // 等价于 (int)(Math.random() * v) + 1</code></
 <p><strong>复杂度</strong>：造一个长度 <code>n</code> 的样本是 <code>O(n)</code>，随机源是 <code>mt19937_64</code>，单次取模为常数；整轮对数器的总成本由排序决定，不在造数据这一步。</p>
 <hr>
 <h3 id="p3">三、复制与比对：<code>copyArray</code> / <code>sameArray</code></h3>
-<p><strong>关键观察</strong>：这两个函数在 Java 里是必需的，在 C++ 里一半是语法糖、一半是坑。</p>
-<p><strong><code>copyArray</code>（深拷贝）</strong>：Java 的 <code>int[] b = a</code> 只是多一个别名，排序会互相污染，所以必须逐元素复制。C++ 的 <code>vector&lt;int&gt; b = a</code> 本身就是深拷贝，但为了和原代码逐行对照、也为了以后换成链表/树时还能用同一套写法，仍然保留这个函数。</p>
+<p><strong>关键观察</strong>：这两个函数在 C++ 里一半是语法糖、一半是坑。</p>
+<p><strong><code>copyArray</code>（深拷贝）</strong>：排序会互相污染，所以必须逐元素复制。C++ 的 <code>vector&lt;int&gt; b = a</code> 本身就是深拷贝，但为了和原代码逐行对照、也为了以后换成链表/树时还能用同一套写法，仍然保留这个函数。</p>
 <p><strong><code>sameArray</code>（比对）</strong>：</p>
 <pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
 //   ++ 加 1，-- 减 1；return 结束函数并返回结果
-if ((int)arr2.size() != n) return false;   // C++ 版补充：原 Java 没有这句
 for (int i = 0; i &lt; n; i++) if (arr1[i] != arr2[i]) return false;</code></pre>
-<p><strong>关键一步</strong>：<code>sameArray</code> 把「先比长度」放在逐位比较之前——这一行是 C++ 版补的。原 Java 版只按 <code>arr1.length</code> 循环，<code>arr2</code> 更短时直接越界；长度不同的两个数组本来就该判不等，不需要走到下标比较。</p>
-<blockquote><p><strong>更正（原 Java 的越界隐患）</strong>：原版只按 <code>arr1.length</code> 循环，<code>arr2</code> 更短时直接数组越界。C++ 版先比长度，这是<strong>修正</strong>，不是改写语义。<code>tests.cpp</code> 里两个方向（长-短、短-长）都验过返回 <code>false</code>。</p></blockquote>
+<p><strong>关键一步</strong>：<code>sameArray</code> 把「先比长度」放在逐位比较之前——这一行是 C++ 版补的。<code>arr2</code> 更短时直接越界；长度不同的两个数组本来就该判不等，不需要走到下标比较。</p>
+<blockquote><p><strong>更正</strong>：原写法只按第一个数组的长度循环，第二个数组更短时直接数组越界。C++ 版先比长度，这是<strong>修正</strong>，不是改写语义。<code>tests.cpp</code> 里两个方向（长-短、短-长）都验过返回 <code>false</code>。</p></blockquote>
 <p><strong>边界与易错</strong>：返回 <code>vector</code> 值最安全（有 NRVO / 移动），别返回局部数组的指针。</p>
 <p><strong>自测</strong>（本次已运行，见文末验证记录）：<code>tests.cpp</code> 验深拷贝（改副本不影响原数组）、两个空数组相等、内容不同返回 <code>false</code>、长度不同两个方向（长-短、短-长）都返回 <code>false</code>。能抓到「只比首元素」和「短数组越界」两类错。</p>
 <p><strong>复杂度</strong>：<code>copyArray</code> 与 <code>sameArray</code> 都是 <code>O(n)</code> 时间；<code>copyArray</code> 额外占 <code>O(n)</code> 空间（复制出来的那一份），<code>sameArray</code> 是 <code>O(1)</code>。</p>
@@ -100,11 +99,9 @@ for (int i = 0; i &lt; n; i++) if (arr1[i] != arr2[i]) return false;</code></pre
 <p><strong>什么时候必须上对数器</strong>：</p>
 <ul><li>没有在线评测，或者只有样例；</li><li>大数据量下静默 WA/RE，看不出错在哪；</li><li>贪心题——贪心的正确性光靠想很容易漏边界，随机对拍是最快的证伪手段。</li></ul>
 <p><strong>边界与易错</strong>（三个工程习惯，比算法本身重要）：</p>
-<ol><li>随机种子固定（本集 <code>tests.cpp</code> 用 <code>20261211</code>），出错能重跑出同一组数据；</li><li>出错立刻停并打印现场，不要继续刷 5 万轮——原 Java 的出错分支<strong>只有注释</strong>，出错了只打一行"出错了!"然后继续跑，5 万轮能刷满屏且无法定位；C++ 版补了现场打印并 <code>return 1</code>，这是<strong>修正</strong>，已在代码里标注。</li><li>大 O 上要清楚成本：单轮 3 个 O(n²)、<code>n ≤ 199</code>，5 万轮约 10⁹ 次比较量级，所以本集 demo 要跑两秒多；换成 O(2ⁿ) 的暴力解就得把规模压到 n ≤ 12 之类。</li></ol>
+<ol><li>随机种子固定（本集 <code>tests.cpp</code> 用 <code>20261211</code>），出错能重跑出同一组数据；</li><li>出错立刻停并打印现场，出错了只打一行"出错了!"然后继续跑，5 万轮能刷满屏且无法定位；C++ 版补了现场打印并 <code>return 1</code>，这是<strong>修正</strong>，已在代码里标注。</li><li>大 O 上要清楚成本：单轮 3 个 O(n²)、<code>n ≤ 199</code>，5 万轮约 10⁹ 次比较量级，所以本集 demo 要跑两秒多；换成 O(2ⁿ) 的暴力解就得把规模压到 n ≤ 12 之类。</li></ol>
 <p><strong>自测</strong>（本次已运行，见文末验证记录）：<code>tests.cpp</code> 七个检查组全过、输出 <code>all pass</code>、exit 0；其中第 7 组就是这份模板本身复刻原 main 流程跑 2000 轮。</p>
 <p><strong>复杂度</strong>：模板总成本 = 轮数 ×（<code>a</code> 的复杂度 + <code>b</code> 的复杂度 + <code>O(n)</code> 比对）。本集两者都是 <code>O(n²)</code>，所以单轮 <code>O(n²)</code>、整体 <code>O(轮数·n²)</code>。</p>
-<h3>Java 与 C++ 的差异（只列会影响写错的）</h3>
-<table><thead><tr><th>点</th><th>说明</th></tr></thead><tbody><tr><td><code>Math.random()</code></td><td>换成类内 <code>inline static mt19937_64 rng{random_device{}()}</code>，配 <code>randInt(n)</code> 复刻 <code>(int)(Math.random() * n)</code></td></tr><tr><td>数组参数</td><td><code>int[]</code> 引用语义 → <code>vector&lt;int&gt;&amp;</code>；只读入参加 <code>const&amp;</code>（<code>copyArray</code>、<code>sameArray</code>、<code>printArray</code>）</td></tr><tr><td><code>null</code> 判断</td><td><code>arr == null</code> 删掉，只留 <code>size() &lt; 2</code></td></tr><tr><td><code>length</code></td><td>→ <code>(int)arr.size()</code>，避免 <code>size_t</code> 的 <code>0-1</code> 回绕</td></tr><tr><td><code>sameArray</code></td><td>补长度校验（原版短数组会越界），属修正</td></tr><tr><td><code>Arrays.toString</code></td><td>自己写 <code>printArray</code>，出错时打现场</td></tr><tr><td>出错处理</td><td>原版只 <code>println</code> 继续跑，C++ 版打印现场并 <code>return 1</code>，属修正</td></tr><tr><td><code>main</code></td><td><code>#ifndef NO_MAIN</code> 包住，<code>tests.cpp</code> 用 <code>#define NO_MAIN</code> 后 include</td></tr></tbody></table>
 <details>
 <summary>编译、自测与验证记录（点开）</summary>
 <ul><li>编译（本次实跑，工具链 <code>../toolchain/w64devkit/bin/g++.exe</code>，<code>GCC 16.2.0</code>）：<ul><li><code>g++ -std=c++17 -O2 -Wall -o tmpdir\c005.exe cpp\class005\Validator.cpp</code> → exit 0，0 error、0 warning。</li><li><code>g++ -std=c++17 -O2 -Wall -o tmpdir\c005t.exe cpp\class005\tests.cpp</code> → exit 0，0 error、0 warning。</li></ul></li><li>demo main 本次实跑（原版 5 万轮，<code>N = 200</code>、<code>V = 1000</code>）：</li></ul>

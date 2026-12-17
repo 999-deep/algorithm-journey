@@ -23,7 +23,7 @@
 | --- | --- | --- |
 | [Code01_PowerOfTwo.cpp](../cpp/class031/Code01_PowerOfTwo.cpp) | [LeetCode 231](https://leetcode.cn/problems/power-of-two/) | `isPowerOfTwo(int n)`，本地 main 读整数输出 1/0 |
 | [Code02_PowerOfThree.cpp](../cpp/class031/Code02_PowerOfThree.cpp) | [LeetCode 326](https://leetcode.cn/problems/power-of-three/) | `isPowerOfThree(int n)`，本地 main 读整数输出 1/0 |
-| [Code03_Near2power.cpp](../cpp/class031/Code03_Near2power.cpp) | 课程自编（原 java 自带 main） | `near2power(int n)`，main 打印 `near2power(100)` |
+| [Code03_Near2power.cpp](../cpp/class031/Code03_Near2power.cpp) | 课程自编（自带 main） | `near2power(int n)`，main 打印 `near2power(100)` |
 | [Code04_LeftToRightAnd.cpp](../cpp/class031/Code04_LeftToRightAnd.cpp) | [LeetCode 201](https://leetcode.cn/problems/bitwise-and-of-numbers-range/) | `rangeBitwiseAnd(left, right)`，本地 main 读 `left right` |
 | [Code05_ReverseBits.cpp](../cpp/class031/Code05_ReverseBits.cpp) | [LeetCode 190](https://leetcode.cn/problems/reverse-bits/) | `reverseBits(int n)`，本地 main 读整数 |
 | [Code06_CountOnesBinarySystem.cpp](../cpp/class031/Code06_CountOnesBinarySystem.cpp) | [LeetCode 461](https://leetcode.cn/problems/hamming-distance/) | `hammingDistance(x, y)` / `cntOnes(n)`，本地 main 读 `x y` |
@@ -105,9 +105,9 @@ return x == 0x80000000u ? INT_MIN : static_cast<int>(x);
 **边界与易错**：
 
 - 忘 `n--`：`n` 恰为 2 的幂时答案翻倍（`near2power(8)` 会得 16）。
-- `n = INT_MAX`：答案需要 `2^31`，超出 int 正数范围，按题目约定返回 `INT_MIN`。Java 的 int 溢出会回绕，`0x7FFFFFFF + 1` 自然变成 `INT_MIN`，所以原代码不特判也「对」；C++ 里 `int` 溢出是 UB，必须用 `uint32_t` 算完再显式判 `0x80000000u`。
+- `n = INT_MAX`：答案需要 `2^31`，超出 int 正数范围，按题目约定返回 `INT_MIN`。`0x7FFFFFFF + 1` 自然变成 `INT_MIN`，所以原代码不特判也「对」；C++ 里 `int` 溢出是 UB，必须用 `uint32_t` 算完再显式判 `0x80000000u`。
 - `n <= 0` 返回 1 是防御；题面说 n 非负，但 `n = 0` 属于合法输入（答案 1）。
-- 用 `uint32_t` 承接还有一个好处：后面所有 `>>` 都变成逻辑右移，和 Java 的 `>>>` 语义一致。
+- 用 `uint32_t` 承接还有一个好处：后面所有 `>>` 都变成逻辑右移。
 
 **自测**：原 main 打印 `near2power(100)`，实际输出 `128`（本次已运行）。`tests.cpp` 里另外跑了 `0..200000` 全量、`2^0..2^30` 的 `p / p-1 / p+1` 边界，以及 `INT_MAX`、`INT_MAX-1`。
 
@@ -165,9 +165,9 @@ x = (x >> 16) | (x << 16);
 
 **边界与易错**：
 
-- Java 的 `>>>` 是无符号右移；C++ 的 `>>` 对负数补符号位（gcc 上是算术右移）。凡是 `n` 可能为负，必须先用 `uint32_t` 承接再移，否则负数会高位补 1。
+- C++ 的 `>>` 对负数补符号位（gcc 上是算术右移）。凡是 `n` 可能为负，必须先用 `uint32_t` 承接再移，否则负数会高位补 1。
 - 掩码字面量加 `u` 后缀：`0xaaaaaaaa` 超出 int 范围，虽然会隐式推导成 unsigned，但显式写 `0xaaaaaaaau` 不依赖推导规则。
-- 结果是按 32 位位模式解释的：`1` 翻完是 `0x80000000`，按 int 读就是 `INT_MIN`。LeetCode 的 Java 签名是 `int reverseBits(int n)`；C++ 版按题面给的签名用 `uint32_t`，本地这版保留 Java 的 int 语义，提交时照页面签名改。
+- 结果是按 32 位位模式解释的：`1` 翻完是 `0x80000000`，按 int 读就是 `INT_MIN`。C++ 版按题面给的签名用 `uint32_t`，提交时照页面签名改。
 - 输出 `static_cast<int>` 在 gcc 上按补码解释，`INT_MIN` 这类值能正确还原。
 
 **自测**：本次喂 `43261596`、`1`、`0`、`-1`、`-2147483648`，输出 `964176192 / -2147483648 / 0 / -1 / 1`（本次已运行）。第一条是 LeetCode 原样例；`1 → INT_MIN` 和 `-1 → -1` 专抓「用了有符号右移」。
@@ -206,20 +206,6 @@ x = (x & 0x0000ffffu) + ((x >> 16) & 0x0000ffffu);
 **复杂度**：O(1) 时间、O(1) 空间；固定 5 轮。
 
 ---
-
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | 说明 |
-| --- | --- |
-| `>>>` | Java 有无符号右移，C++ 没有。凡 `n` 可能为负（Code05/06），先转 `uint32_t` 再用 `>>`；Code03 的 `n` 非负，但转 unsigned 是为了后面处理溢出 |
-| 有符号溢出 | Java 的 int 溢出回绕，Code03 的 `n + 1` 到 `INT_MIN` 靠这个「碰巧对」；C++ 是 UB，必须用无符号算再显式判 `0x80000000u` |
-| `-n` | Code01 的 `-n` 在 `n = INT_MIN` 时溢出；靠 `n > 0` 的短路避免求值 |
-| 掩码字面量 | `0xaaaaaaaa` 这类超出 int 范围的常量，统一加 `u` 后缀，不依赖隐式推导 |
-| 返回值 | Code05 按 32 位位模式转回 int；提交 C++ 时 LeetCode 签名是 `uint32_t` |
-| main | 原 java 只有 Code03 有 main，其余是 LeetCode 纯方法；本地补了最简 ACM 入口，用 `#ifndef NO_MAIN` 隔离 |
-| 结构体名 | 提交 LeetCode 时改成 `Solution`；`tests.cpp` 用 `#define NO_MAIN` 后 include 六个 cpp，避免多个 main 冲突 |
-
-数据范围（已核对 LeetCode 题面）：231 `-2^31 ≤ n ≤ 2^31-1`；326 同上；201 `0 ≤ left ≤ right ≤ 2^31-1`；190 题面是 32 位有符号整数，`0 ≤ n ≤ 2^31-2` 且 n 为偶数（本实现按完整 32 位处理，负数也能翻，是题面的超集）；461 `0 ≤ x, y ≤ 2^31-1`。Code03 无公开数据范围，按 int 全范围压测。
 
 <details>
 <summary>编译、自测与验证记录（点开）</summary>

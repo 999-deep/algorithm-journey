@@ -83,19 +83,6 @@ pre->next = cur1 != nullptr ? cur1 : cur2;   // 循环外，只做一次
 
 ---
 
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | 说明 |
-| --- | --- |
-| 类结构 | 原 Java 是 `public class MergeTwoLists` 里套 `class Solution`；C++ 原样保留成 `struct MergeTwoLists` + `class Solution`，调用写 `MergeTwoLists::Solution::mergeTwoLists`。提交 LeetCode 时只留 `Solution` |
-| `null` → `nullptr` | 别用 `NULL` / `0` |
-| 构造函数 | Java 的 `next` 默认 null；C++ 必须显式 `next(nullptr)`，否则是野指针 |
-| 指针语义 | Java 的 `ListNode` 变量是引用，`pre.next = cur1` 复制的是引用；C++ 用 `ListNode*` 等价。**不要按值传节点**，否则 `next` 串接会断 |
-| 没有 main | 本题 LeetCode 模式，单文件用 `-c` 编译；实跑放在 `tests.cpp` |
-| 内存释放 | LeetCode 不释放；`tests.cpp` 里合并后只对结果链 `delete` 一次——两条输入链与结果共享节点，分三次释放会 double free |
-
-数据范围：LeetCode 21 题面「两个链表的节点数目范围是 [0, 50]，-100 <= Node.val <= 100，均按非递减顺序排列」（本次已核对题面）。
-
 <details>
 <summary>编译、自测与验证记录（点开）</summary>
 

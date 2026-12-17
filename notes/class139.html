@@ -37,7 +37,7 @@ a{color:var(--acc)}
 <span id="problem-exgcd" aria-hidden="true"></span><h3 id="p1">一、Exgcd 模版：扩展欧几里得与逆元</h3>
 <p><strong>题目</strong>：求 <code>gcd(a,b) = d</code> 与 <code>ax + by = d</code> 的一组特解；再用它求 <code>num</code> 在模 <code>mod</code>（质数）下的逆元，和费马小定理的结果互相验证。</p>
 <p><strong>关键观察</strong>：<code>exgcd(a, b)</code> 递归到 <code>b == 0</code> 时解是显然的（<code>x = 1, y = 0, d = a</code>），而返回上一层时用 <code>a % b == a - (a/b)·b</code> 把解往回代：若 <code>b·x' + (a%b)·y' = d</code>，则 <code>a·y' + b·(x' - (a/b)·y') = d</code>。所以回溯只需两行：<code>x = py; y = px - py * (a / b);</code>。</p>
-<p><strong>关键一步</strong>：递归回来以后，子问题的 <code>x、y</code> 已经被覆盖，先把它们存进 <code>px、py</code> 再算新的 <code>x、y</code>。<code>d</code> 一直放在外面当返回值用（Java 的写法是放静态成员，C++ 照抄）。</p>
+<p><strong>关键一步</strong>：递归回来以后，子问题的 <code>x、y</code> 已经被覆盖，先把它们存进 <code>px、py</code> 再算新的 <code>x、y</code>。<code>d</code> 一直放在外面当返回值用。</p>
 <p><strong>边界与易错</strong>：</p>
 <ol><li>入参必须非负：<code>a % b</code> 在 C++ 里对负数仍可能是负数，递归不会朝 0 收敛。有负数就先 <code>abs</code>，符号在外面单独处理。</li><li>顺序别写反：<code>x = py</code> 用的是<strong>子问题的 y</strong>，<code>y = px - py*(a/b)</code> 用的是<strong>子问题的 x 和 y</strong>；写成 <code>x = px</code> 就是普通 gcd。</li><li>逆元结果要 <code>(x % mod + mod) % mod</code> 拉回非负，exgcd 给的特解可能是负的。</li><li>费马小定理只对<strong>质数</strong>模数成立（<code>a^(p-2)</code>），exgcd 求逆元对「a 与 mod 互质」就够，这是两者的能力差别。</li></ol>
 <p><strong>自测</strong>：直接跑 <code>Exgcd.exe</code>（本次已运行）：</p>
@@ -90,9 +90,9 @@ Case #2: Yuwgna</code></pre>
 15 20</code></pre>
 <p>输出（本次已运行）：</p>
 <pre><code>         3         5    Good Choice
- 
+
         15        20    Bad Choice
- </code></pre>
+</code></pre>
 <p><code>gcd(3,5)=1</code> 取遍 5 个数；<code>gcd(15,20)=5</code> 只能走 4 个位置。</p>
 <p><strong>复杂度</strong>：每组 <code>O(log min(step, mod))</code>。</p>
 <hr>
@@ -118,8 +118,6 @@ Case #2: Yuwgna</code></pre>
 <p>输出 <code>1</code>（本次已运行）。<code>n+1 = 7</code>，<code>2^1 = 2</code>，2 在模 7 下的逆元是 4，<code>4 × 2 = 8 ≡ 1 (mod 7)</code>，所以第 2 个位置上是原来的第 1 张。手工验：<code>[1 2 3][4 5 6]</code> → 洗一次得 <code>4 1 5 2 6 3</code>，第 2 个确实是 1。</p>
 <p><strong>复杂度</strong>：快速幂 <code>O(log m)</code> 次龟速乘，每次 <code>O(log mod)</code>；总 <code>O(log m · log n)</code>，空间 <code>O(1)</code>。</p>
 <hr>
-<h3>Java 与 C++ 的差异（只列会影响写错的）</h3>
-<table><thead><tr><th>点</th><th>说明</th></tr></thead><tbody><tr><td>成员放静态</td><td>exgcd 的 <code>d, x, y</code> 在 Java 里是静态字段，C++ 用 <code>inline static long long</code>，多个 <code>struct</code> 各有一份，互不干扰</td></tr><tr><td>递归写 <code>a % b</code></td><td>C++ 对负操作数取模结果符号跟被除数，和 Java 一致；但两者都不适合直接喂负数，入参先取绝对值</td></tr><tr><td>输出宽度</td><td>POJ 那题的 <code>setw(10)</code> 对应 Java 的 <code>printf(&quot;%10d&quot;)</code>，<code>setw</code> 只作用于紧接的那一次输出</td></tr><tr><td>读入</td><td>原 Java 用 <code>StreamTokenizer</code> 读到 EOF；C++ 用 <code>while (cin &gt;&gt; a &gt;&gt; b)</code> 等价，注意不要写成固定组数</td></tr><tr><td>防溢出</td><td>Java 的 <code>long</code> 乘 <code>long</code> 同样会溢出，龟速乘两个语言都要写，不是 C++ 专属</td></tr></tbody></table>
 <details>
 <summary>编译、自测与验证记录（点开）</summary>
 <ul><li>编译：<code>g++.exe -std=c++17 -O2 -Wall</code> 编 <code>Exgcd.cpp</code>、5 个 <code>CodeXX</code>、<code>tests.cpp</code>，全部 0 警告 0 错误（本集没有深递归，未加栈参数；<code>tests.cpp</code> 仍按规范加了 <code>-Wl,--stack,268435456</code>）。</li><li>实跑：<code>Exgcd.exe</code> 打印 <code>gcd(220, 170) = 10</code>、<code>x = 7,  y = -9</code>，1e7 次逆元比对无「出错了」；<code>Code01</code> → <code>2</code>，<code>Code01b</code>（<code>-12 24 8 -16</code>）→ <code>4</code>；<code>Code02</code> → 两行 <code>Case #1: Iaka</code> / <code>Case #2: Yuwgna</code>；<code>Code03</code> → <code>Good Choice</code> / <code>Bad Choice</code> 两段（含 POJ 要求的空行）；<code>Code04</code> → <code>7</code>；<code>Code05</code> → <code>1</code>。</li><li><code>tests.cpp</code> 实跑：<code>all pass</code>（分组输出依次为 <code>exgcd + 逆元 ok</code>、<code>裴蜀定理 ok</code>、<code>Pagodas ok</code>、<code>均匀生成器 ok</code>、<code>同余方程 ok</code>、<code>洗牌 ok</code>），退出码 0，用时约 0.89 s。</li><li>待核实：<code>Code05</code> 的模数是 <code>n+1</code>，<code>n</code> 为偶数时 <code>n+1</code> 为奇数但不保证是质数；测试里只覆盖了 <code>n = 6</code> 这类小数据，若 <code>2^m</code> 与 <code>n+1</code> 不互质则 exgcd 求出的是「非逆元」，此时题目本身无解，未构造这种数据。</li></ul>

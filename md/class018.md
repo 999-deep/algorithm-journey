@@ -44,7 +44,7 @@ while (!st.empty()) {
 
 - 两个 `if` 顺序反了，弹出顺序变成「根、右、左」——7 节点树上会输出 `1 3 7 6 2 5 4`，不是先序。
 - 空树必须单独判：空栈上 `top()` 是未定义行为。本实现整段包在 `if (head != nullptr)` 里，空树不输出任何字符（连换行也没有）。
-- Java 的 `pop()` 返回元素，C++ 的 `pop()` 返回 `void`，所有 `head = stack.pop()` 都要拆成 `top()` + `pop()`。
+- C++ 的 `pop()` 返回 `void`，所有 `head = stack.pop()` 都要拆成 `top()` + `pop()`。
 
 **自测**：7 节点树 → `1 2 4 5 3 6 7`（本次已运行）。抓「压栈顺序反了」和「忘了判空树」。
 
@@ -196,17 +196,6 @@ while (!st.empty()) {
 **PPT 还点了一句**：存在时间 O(n)、额外空间 O(1) 的遍历——Morris 遍历，比较难也比较冷门，放在【扩展】课。它的思路正是借用叶子空着的右指针当「回上级」的路，从而不需要这段路径空间。
 
 ---
-
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | 说明 |
-| --- | --- |
-| `Stack` | `Stack<TreeNode>` → `std::stack<TreeNode*>`；`isEmpty()` → `empty()`；`pop()` 返回 `void`，必须 `top()` + `pop()`，原 Java 的 `head = stack.pop()` 要拆两行 |
-| 集合 | `List<Integer>` / `ans.add(x)` → `vector<int>` / `ans.push_back(x)` |
-| 指针判空 | `null` → `nullptr`；`TreeNode` 构造里显式 `left(nullptr), right(nullptr)`，否则野指针 |
-| 打印格式 | 每个值后一个空格、最后换行；空树**不输出任何字符**（连换行都没有），tests 按整串比对 |
-| 多版本命名 | 原 Java 两个后序用不同函数名（`postorderTraversalTwoStacks` / `...OneStack`）；提交 LeetCode 时都改成 `postorderTraversal`，二选一 |
-| 提交 | 外层 `struct` 改名 `Solution`，删掉四个打印版和 `main`，只留返回 `vector<int>` 的函数 |
 
 <details>
 <summary>编译、自测与验证记录（点开）</summary>

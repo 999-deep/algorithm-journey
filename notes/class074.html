@@ -45,7 +45,7 @@ for (int j = m; j &gt;= 0; j--) {  // for 循环：j &gt;= 0 时执行，每轮 
             dp[j] = max(dp[j], arr[k][1] + dp[j - arr[k][0]]);
     }
 }</code></pre>
-<p><strong>边界与易错</strong>：<code>j</code> 的循环必须在组内物品循环的<strong>外面</strong>；写反（先枚举物品再枚举容量且都倒序）就变成「同组可以拿多件」的普通 01 背包，答案偏大且不报错；容量下界写 0 而不是某件物品的花费，因为组内每件花费不同，装不下的判断放在里层；<code>teams</code> 靠「相邻两组组号不同」来数，前提是物品已按组号排好——Java 的 <code>Arrays.sort</code> 对对象数组是稳定排序，C++ 用 <code>stable_sort</code> 排下标再回填，避免同组顺序被打乱（同组顺序其实不影响答案，但保持和原版一致）。</p>
+<p><strong>边界与易错</strong>：<code>j</code> 的循环必须在组内物品循环的<strong>外面</strong>；写反（先枚举物品再枚举容量且都倒序）就变成「同组可以拿多件」的普通 01 背包，答案偏大且不报错；容量下界写 0 而不是某件物品的花费，因为组内每件花费不同，装不下的判断放在里层；<code>teams</code> 靠「相邻两组组号不同」来数，C++ 用 <code>stable_sort</code> 排下标再回填，避免同组顺序被打乱（同组顺序其实不影响答案，但保持和原版一致）。</p>
 <p><strong>自测</strong>：P1757 样例 <code>10 6 / 1 2 1 / 3 4 1 / 2 3 2 / 4 5 2 / 5 6 3 / 6 7 3</code> → <code>13</code>（取第 2 组的 4 元 5 价值 + 第 3 组的 6 元 7 价值，共 10 元）。本次已运行；能抓「同组拿多件」和「组号排序漏了」两类错。</p>
 <p><strong>复杂度</strong>：时间 <code>O(n·m)</code>（常数是组内件数），空间二维 <code>O(组数·m)</code>、压缩后 <code>O(m)</code>。</p>
 <hr>
@@ -120,8 +120,6 @@ for (int j = val[i]; j &lt;= m; j++)  // for 循环：j &lt;= m 时执行，每�
 <p><strong>自测</strong>：P2918 样例 <code>3 100 / 50 10 / 30 15 / 20 20</code>（第一行是 <code>n h</code>，之后每行 <code>磅数 花费</code>）→ <code>20</code>（买 2 包 50 磅的，正好 100 磅只花 20 元，比 50+30+20 凑一单的 45 元便宜）。本次已运行；能抓「容量只开 h」「最后取 dp[m]」两类错。</p>
 <p><strong>复杂度</strong>：时间 <code>O(n·(h + maxv))</code>，空间 <code>O(h + maxv)</code>。</p>
 <hr>
-<h3>Java 与 C++ 的差异（只列会影响写错的）</h3>
-<table><thead><tr><th>点</th><th>说明</th></tr></thead><tbody><tr><td>类名</td><td>保留同名 <code>struct</code>；LeetCode 模式提交改 <code>Solution</code>，洛谷改 <code>Main</code></td></tr><tr><td>静态大数组</td><td><code>Math.max</code>/<code>Arrays.fill</code> 换成 <code>max</code>/<code>fill</code>；<code>t = 10^7</code> 的 <code>dp</code> 用 <code>inline static long long</code></td></tr><tr><td>二维表</td><td><code>new int[m+1][t+1]</code> 在 C++ 用 <code>vector&lt;vector&lt;int&gt;&gt;</code> 放堆上（栈放不下），Code03 的二维版因此会 MLE</td></tr><tr><td>局部 <code>dp</code> 遮蔽静态 <code>dp</code></td><td>Code01 的二维表改名 <code>table</code>（Java 允许遮蔽，C++ 也能编，但极易读错）</td></tr><tr><td>排序</td><td><code>Arrays.sort(arr, 1, n+1, cmp)</code> 对 <code>int[3]</code> 不能直接照搬，C++ 用 <code>stable_sort</code> 排下标再回填</td></tr><tr><td>记忆化标记</td><td>Code04/05 用 <code>vector&lt;vector&lt;int&gt;&gt; dp</code>，<code>1/2</code> 表示真假、<code>0</code> 表示未算，替代 Java 的「<code>boolean</code> + <code>visited</code>」或 <code>HashMap</code></td></tr><tr><td>字符处理</td><td><code>str.toCharArray()</code> → <code>vector&lt;char&gt; s(str.begin(), str.end())</code>，下标访问写法不变</td></tr><tr><td>无穷大</td><td><code>Integer.MAX_VALUE</code> → <code>INT_MAX</code>，且参与加法前必须判掉</td></tr><tr><td>读入</td><td><code>StreamTokenizer</code> 读到 EOF → <code>while (cin &gt;&gt; m &gt;&gt; n)</code>；LeetCode 模式的题在 cpp 里补了最小 <code>main</code></td></tr></tbody></table>
 <details><summary>编译、自测与验证记录（点开）</summary>
 <ul><li>编译：7 个 cpp（6 题 + tests）逐个 <code>g++ -std=c++17 -O2 -Wall</code>，<strong>0 error、0 warning</strong>。</li><li>各题 main 自测（本次实跑）：Code01 → <code>13</code>；Code02 → <code>101</code>；Code03 → <code>140</code>；Code04 <code>aab c*a*b</code> → <code>true</code>；Code05 <code>adceb *a*b</code> → <code>true</code>；Code06 → <code>20</code>。</li><li><code>tests.cpp</code>（<code>#define NO_MAIN</code> 后 include 六题）实跑输出：</li></ul>
 <pre><code>Code01 PartitionedKnapsack ok

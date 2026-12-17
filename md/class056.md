@@ -52,7 +52,7 @@ static int find(int i) {
     return i;
 }
 
-static void union_(int x, int y) {   // Java 里叫 union，C++ 是关键字
+C++ 是关键字
     int fx = find(x), fy = find(y);
     if (fx == fy) return;
     if (size[fx] >= size[fy]) { father[fy] = fx; size[fx] += size[fy]; }
@@ -64,7 +64,7 @@ static void union_(int x, int y) {   // Java 里叫 union，C++ 是关键字
 
 1. **多组输入**：`while (cin >> n)` 之间必须 `build()` 重置 `father`、`size`，否则上一组的关系会污染这一组。
 2. **`union` 是 C++ 关键字**，函数名改成 `union_`；同理别把成员命名成 `stack`、`size` 后又用标准库同名符号。
-3. `n <= 10^6`，`MAXN = 1000001`；三个 `int` 数组各 4MB，静态区放得下（Java 里 `int[10^6]` 也是 4MB，没问题）。
+3. `n <= 10^6`，`MAXN = 1000001`；三个 `int` 数组各 4MB，静态区放得下。
 4. 合并前先 `find`，拿根比较，别拿原下标比。
 
 **自测**（本次已运行，输出取自实跑）：
@@ -97,7 +97,7 @@ inline static void union_(int x, int y) { father[find(x)] = find(y); }
 
 **边界与易错**：
 
-1. **递归深度**：纯链形输入（`union(1,2), union(2,3), …`）会让树高达到 `n`，`find(1)` 就要递归 `n` 层。C++ 默认栈约 1MB、Java 约 512KB，`10^5` 量级就会崩。这是原实现的固有代价（原作者明确选了递归），本集按原样保留，tests 里把链形压力控制在 5000 深；真上极限数据时把 `find` 换成上一题的迭代版即可。
+1. **递归深度**：纯链形输入（`union(1,2), union(2,3), …`）会让树高达到 `n`，`find(1)` 就要递归 `n` 层。`10^5` 量级就会崩。这是原实现的固有代价（原作者明确选了递归），本集按原样保留，tests 里把链形压力控制在 5000 深；真上极限数据时把 `find` 换成上一题的迭代版即可。
 2. `z` 的含义是反的（`1` 合并、`2` 询问），别记成牛客那题的 `op = 1` 询问。
 3. 询问输出大写 `Y`/`N`。
 4. `MAXN = 200001` 对应 `n <= 2×10^5`。
@@ -223,19 +223,6 @@ return sets;
 **复杂度**：`O(n·m·α(nm))`，实际线性；空间 `O(n·m)`。
 
 ---
-
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | Java 原实现 | C++ 写法 | 影响 |
-| --- | --- | --- | --- |
-| 方法名 `union` | 合法 | **`union` 是关键字**，必须改 `union_` | 直接抄会编译失败 |
-| 数组 | `int[] father = new int[MAXN]` | `inline static int father[MAXN]` | LeetCode 类里用静态成员，`build` 重置 |
-| 二维格子 | `char[][] grid` | `vector<vector<char>>&` | 传参用引用，别拷贝 |
-| 成员名冲突 | `int[] stack` 没问题 | `stack` 与 `std::stack` 同名，靠成员遮蔽 | 能编过，但建议改 `path` 之类 |
-| `index` | 方法名 `index(a,b)` | 局部变量 `index` 遮蔽同名成员函数 | 本集 C++ 已改名 `idx` |
-| 递归 `find` | 递归深度受 JVM 栈限制 | 受 C++ 栈限制（约 1MB） | Code02 的链形输入两边都会爆，tests 控深度 |
-| 输入 | `Scanner` / `BufferedReader` | `cin` 关闭同步 | Code01/02 多组输入，关同步后够快 |
-| 输出 | `System.out.println` | `cout << ... << '\n'` | 询问输出 `Yes/No`（牛客）与 `Y/N`（洛谷）别混 |
 
 ## 编译、自测与验证记录（点开）
 

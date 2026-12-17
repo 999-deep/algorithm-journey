@@ -368,16 +368,6 @@ Code05/Code06 的辅助点能到百万级，`tarjan` 的递归深度最坏等于
 
 Code05/Code06 的六份实现里 `tarjan2` 就是这么来的（`tarjan1` 是递归版，只留作对照，别用）。
 
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | 说明 |
-|---|---|
-| 辅助点规模 | 树状数组版 O((n+操作) log v)、cdq 版每层都造新点，`MAXT` 按 log 因子估；Java 里 `int[]` 数组开 5e6 已接近上限，C++ 全局数组更省 |
-| 距离与权值 | 边权可到 1e9、20 轮叠加会超 int，`dist` 与 `d + w` 一律 `long long`；`INF` 用 `1000000001` 时要注意别溢出 |
-| 递归 | Java 栈也有限，`tarjan` 必须写成迭代；`cdq` 深度 O(log n) 可以递归 |
-| 输入 | 两题都是单组数据，`cin >> ` 配 `ios::sync_with_stdio(false)` 够；n=5e4、4n 个位置读入不要用 `getline` |
-| 取模 | 本集没有取模，别把 199 的 `+MOD` 习惯带过来 |
-
 <details>
 <summary>编译、自测与验证记录（点开）</summary>
 

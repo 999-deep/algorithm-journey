@@ -28,7 +28,6 @@
 - [Code04_RingRoad1.cpp](../cpp/class199/Code04_RingRoad1.cpp) · [-2](../cpp/class199/Code04_RingRoad2.cpp)
 - [Code05_DiameterMinimize1.cpp](../cpp/class199/Code05_DiameterMinimize1.cpp) · [-2](../cpp/class199/Code05_DiameterMinimize2.cpp)
 - [Code06_Island1.cpp](../cpp/class199/Code06_Island1.cpp) · [-2](../cpp/class199/Code06_Island2.cpp)
-- [Code07_ShortestDistance_java_1.cpp](../cpp/class199/Code07_ShortestDistance_java_1.cpp) · [-java_2](../cpp/class199/Code07_ShortestDistance_java_2.cpp) · [-cpp_1](../cpp/class199/Code07_ShortestDistance_cpp_1.cpp) · [-cpp_2](../cpp/class199/Code07_ShortestDistance_cpp_2.cpp)
 - [Code08_Journey1.cpp](../cpp/class199/Code08_Journey1.cpp) · [-2](../cpp/class199/Code08_Journey2.cpp)
 - [FollowUp1.cpp](../cpp/class199/FollowUp1.cpp) · [-2](../cpp/class199/FollowUp2.cpp)
 
@@ -211,7 +210,7 @@ ans += cur;
 
 **关键观察**：和 Code03 是同一个模型——每个点有权值（住客数），相邻不能同时选，求最大权独立集。区别只有三点：整张图保证是一棵基环树（单组数据、单块）；答案要乘 `k`（每单位收益 k 元）；输出一位小数。
 
-`Code04_RingRoad1.cpp` 是原 Java 版移植（里面带手写栈的迭代 dfs），`Code04_RingRoad2.cpp` 是课程给的 C++ 版（只有递归），两者逻辑一致，做题看第二份就够。
+`Code04_RingRoad2.cpp` 是课程给的 C++ 版（只有递归），两者逻辑一致，做题看第二份就够。
 
 **关键一步**：dp 公式和断边方式与 Code03 一字不差，只是最后 `printf("%.1f\n", k * ans)`；另外本题的边是 **0 基**编号，读入后要 `u++; v++;` 才能和 1 基的数组对上。
 
@@ -409,7 +408,7 @@ static void setEdge(int edge, int val) {          // 改边权 = 在代表点上
 - 改边权只加增量 `val - w[edge]`，然后把 `w[edge]` 更新掉；重复改同一条边不会叠加错。
 - 树状数组上界是 `cntd`（= n + cnta），`add(i, v)` 里 `while (i <= cntd)`。
 
-**自测**：本次已运行，四份实现（java_1、java_2、cpp_1、cpp_2）输出完全一致。
+**自测**：本次已运行，四份实现输出完全一致。
 
 ```
 输入：4 4 / 1 2 1 / 2 3 2 / 3 4 3 / 4 1 4          （四元环，边权 1,2,3,4）
@@ -527,7 +526,7 @@ static bool dfs(int u) {
 - 回溯标记环时从 `u` 沿 `from` 走到 `v`，`v` 自己单独标（循环条件是 `i != v`），漏了会少一个点。
 - `from[]` 只在树边上有效；环上的边不会更新 `from`，所以回溯路径一定干净。
 - 有向图和「每个点出度 1」是两个不同假设：本题代码对任意有向图都对，只是每条边最多被扫一次。
-- 原 Java 文件只有 `dfs`，建图和 `main` 是补的（`addEdge`），所以两份 cpp 的差异只在自测入口。
+- 建图和 `main` 是补的（`addEdge`），所以两份 cpp 的差异只在自测入口。
 
 **自测**：本次已运行（两份一致）。
 
@@ -544,17 +543,6 @@ static bool dfs(int u) {
 - **无向基环树**（Code01～04、08）：`dfn[] + from[]`，遇到已访问且 `dfn[u] < dfn[v]` 的边就是环，沿 `from` 从 v 走回 u。优点是不用额外状态，缺点是有向图用不了。
 - **有向图**（FollowUp）：三色 `state[]`，靠「回到还在栈上的点」判环。
 - **递归 vs 手写栈**：Code05/Code06 的 `dfs1` 是递归（保留原样对照），`dfs2` 是等价的手写栈版：`push(u, status, e)` 把「点、走到哪一步、下一条边」压进三个平行数组，`status == -1` 表示刚进点（打 dfn、取 `head[u]`），`status == 1` 表示从某条边回溯回来（判回边、推进 `e = nxt[e]`）。n 到 1e6 时递归必爆，实际跑的是 `dfs2`。
-
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | 说明 |
-|---|---|
-| 递归深度 | Code03 到 1e6、Code06 到 1e6、Code08 到 5e5；Windows 默认 1MB 栈必爆，本地加 `-Wl,--stack,268435456`，提交要换成 `dfs2` 那种手写栈 |
-| 无向边编号 | 边下标从 1 开始，`skip = (e+1)>>1`、`cycleEdgeTo[(e+1)>>1]`；写成 `e/2` 会错位 |
-| 多组数据 | Java 靠 new 数组自动干净，C++ 全局数组会留脏值：Code02 有 `prepare()`；其他题单组数据，改造成多组时要照抄清空逻辑 |
-| 数值范围 | Code02 答案到 2e10、Code05/06 权值和到 1e15，必须 `long long`；Code04 的 `dp` 是 `int`，见待核实 |
-| 输出格式 | Code04 `printf("%.1f\n", k*ans)`（k 是 double）；Code08 每个数后跟空格 |
-| 输入方式 | Code04 用 `scanf`（原题输入量大、且边是 0 基要 `++`），其余 `cin` + `ios::sync_with_stdio(false)` |
 
 <details>
 <summary>编译、自测与验证记录（点开）</summary>
@@ -586,7 +574,7 @@ static bool dfs(int u) {
   Code06  4 / 2 3 / 3 3 / 4 3 / 1 3                → 9
   Code06  3 / 2 1 / 3 1 / 1 1                      → 2
   Code07  4 4 / 1 2 1 / 2 3 2 / 3 4 3 / 4 1 4
-          / 2 1 3 / 1 1 10 / 2 1 3 / 2 2 4        → 3 / 7 / 5（java_1、java_2、cpp_1、cpp_2 全部一致）
+          / 2 1 3 / 1 1 10 / 2 1 3 / 2 2 4        → 3 / 7 / 5
   Code07  5 2 / 1 2 4 / 2 3 5 / 3 1 6 / 1 4 7 / 2 5 8
           / 2 4 5 / 2 3 5                          → 19 / 13
   Code08  4 3 / 1 2 / 1 3 / 2 4                    → 1 2 4 3

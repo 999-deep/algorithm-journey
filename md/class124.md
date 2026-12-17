@@ -188,13 +188,6 @@
 
 **复杂度**：`preOrder` 每次 `O(n)`，最多调用 3 次；主遍历 `O(n)`；总时间 `O(n)`，额外空间 `O(1)`。
 
-## 七、Java 与 C++ 差异
-
-- `TreeNode` 做成嵌套 `struct`（`Code01_MorrisPreorderInorder::TreeNode`）。C++ 没有包隔离，多个 cpp 同时 include 进 `tests.cpp` 时，顶层同名 `TreeNode` 会重定义。
-- `Integer.MAX_VALUE` → `INT_MAX`；`null` → `nullptr`；`ArrayList<Integer>` → `vector<int>`。
-- 方法全部 `static`；LeetCode 提交时把外层 `struct CodeNN_xxx` 改名为 `Solution` 即可。
-- 都是 LeetCode 模式无 `main`：用 `g++ -c` 做编译检查，用 `tests.cpp` 做正确性验证。
-
 ## 验证记录
 
 见文末 details。

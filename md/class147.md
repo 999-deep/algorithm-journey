@@ -272,7 +272,7 @@ for (int i = 2 * n; i >= 2; i--) {
 **边界与易错**：
 
 - **`p = 1`**：`return (int)(ans % mod)`。如果写成 `ans` 直接返回，`p = 1` 会输出 1，而正确答案是 0。
-- **`i · prime[j]` 要转 long long**：`n` 到 `2·10^6`，`i` 和 `prime[j]` 都可能到 1e6 级，`int` 相乘会溢出成负数，筛就崩了。原 Java 代码这里是 `int`（Java 的 `int` 只有 32 位，同样会溢出），C++ 侧改成了 `(long long) i * prime[j] > n` 才安全。
+- **`i · prime[j]` 要转 long long**：`n` 到 `2·10^6`，`i` 和 `prime[j]` 都可能到 1e6 级，`int` 相乘会溢出成负数，筛就崩了。C++ 侧改成了 `(long long) i * prime[j] > n` 才安全。
 - **筛的上界是 `2n` 不是 `n`**，`minpf` 数组要开到 `2·10^6 + 1`。
 - **`n = 1`**：分子为空乘积，`C1 = 1`，`counts` 里没有任何贡献，返回 `1 % p`。
 
@@ -453,18 +453,6 @@ in : 1000000000  out: 250000000.375000000
 **复杂度**：O(1) 时间、O(1) 空间。
 
 ---
-
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 差异 | Java | C++ | 本集影响 |
-| --- | --- | --- | --- |
-| 模数常量 | `static final int MOD` | `static const int MOD` | 原 Java 的 `MOD = 1000000007`，Code02 是 `100000007`、Code03 是 `100`、Code05 由输入给 |
-| 长整型 | `long` 明确 64 位 | `long long` 才有保证 64 位 | 所有 `fac`/`inv`/乘积都要 `long long`；`i * prime[j]` 原 Java 是 `int`（本身就有溢出隐患），C++ 改成 `(long long)` |
-| 数组长度 | 运行时 `new int[MAXN]` | 编译期静态数组或 `vector` | 本集数组最大 `2·10^6 + 1`，静态数组要放全局否则爆栈 |
-| 整数除法 | `/` 截断 | `/` 截断 | 大整数 `divSmall` 靠这一点，两边一致 |
-| 取模负数 | `%` 结果可为负 | 同 Java | 公式 1 的 `+MOD` 两边都必须写 |
-| 输出浮点 | `System.out.printf("%.9f")` | `printf("%.9f")` | P3978 格式一致 |
-| 大整数 | `BigInteger` 现成 | 需手写 | `Code08` 是唯一要自己写的地方，`BigInteger` 换成 `BASE = 10^9` 的 `vector` |
 
 <details>
 <summary>编译、自测与验证记录（点开）</summary>

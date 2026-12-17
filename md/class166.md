@@ -372,17 +372,6 @@ void dfs(int l, int r, int i) {
 
 ---
 
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 位置 | Java | C++ | 说明 |
-|------|------|-----|------|
-| 撤销 | `ArrayDeque` 存对象 | 数组 `rollback[k][2]` | 千万级操作下对象分配必 TLE |
-| 区间挂边 | `ArrayList<Edge>[]` | 链式前向星 | O(总量 log n) 条边，`vector` 也能过但慢 |
-| 并查集 | 可以路径压缩 | **不能压缩** | 一分治就需要撤销，压缩会丢中间状态 |
-| 大数组 | 堆 | 全局/`static` | `father[k][2n]` 级别的数组放栈上必崩 |
-| 输出 | `PrintWriter` | `std::cout` + `\n` | 5e5 行输出，关同步 |
-| 剪枝填整段 | `Arrays.fill` | `std::fill` | 填完记得回滚本节点的合并 |
-
 ## 编译、自测与验证记录（点开）
 
 <details>

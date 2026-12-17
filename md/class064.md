@@ -49,7 +49,7 @@ static void addOrUpdateOrIgnore(int v, int w) {
 **边界与易错**：
 
 - 答案是 `distance[1..n]` 的**最大值**，不是某个点的值；只要有一个 `distance[i] == INT_MAX` 就返回 `-1`（旧稿写的「`visited == false`」不对——反转/不可达两种判断在这版里用的是距离哨兵）。
-- `build(n)` 只重置 `1..n`（原 Java 就是 `Arrays.fill(head, 1, n + 1, 0)`），多组调用时别只清 0 号位。
+- `build(n)` 只重置 `1..n`，多组调用时别只清 0 号位。
 - `MAXN = 101`、`MAXM = 6001` 正好卡题面上限；`networkDelayTime2` 里 `cnt` 从 1 开始，`head` 初值 0 是「没有边」的哨兵。
 
 **自测**：`n=4, m=4, s=2`，边 `2→1(1) 2→3(1) 3→4(1) 2→4(4)`，两版都应输出 `2`（本次已运行）。这条能抓到「答案取最后一个点」和「忘了跳过重复入堆」。再补 `n=2, m=1, s=1`，边 `1→2(1)`：输出 `1`；若把不可达判断写成 `visited` 就会漏掉真正的孤点。
@@ -77,10 +77,10 @@ for (int ei = head[v]; ei > 0; ei = next[ei]) { ... }
 
 **边界与易错**：
 
-- `while (cin >> C::n)` 吃到 EOF，等价原 Java 的 `StreamTokenizer` + `nextToken != TT_EOF`；输出 `distance[1]` 后逐个补空格。
+- `while (cin >> C::n)` 吃到 EOF，输出 `distance[1]` 后逐个补空格。
 - 不可达时直接打印 `INT_MAX`（2147483647）。P4779 本身保证可达，这个约定是给 P3371 那类「不可达输出 2³¹−1」的题准备的，模版留着不碍事。
 - 静态数组不自动清零：`build()` 必须把 `cnt / heapSize / head[1..n] / where[1..n] / distance[1..n]` 全重置，`next/to/weight` 不用清（每次 `cnt` 从 1 重写，没写的格不会被访问）。
-- 松弛写成 `distance[v] > distance[u] + w`，左边是已弹出的有限值；反过来先算 `INT_MAX + w` 在 C++ 是有符号溢出（UB），Java 只是回绕。
+- 松弛写成 `distance[v] > distance[u] + w`，左边是已弹出的有限值；反过来先算 `INT_MAX + w` 在 C++ 是有符号溢出（UB）。
 
 **自测**：`4 6 1` + 边 `1 2 2 / 2 3 2 / 2 4 1 / 1 3 5 / 3 4 3 / 1 4 4`，应输出 `0 2 4 3`（本次已运行）。这条能抓到「忘了 `build` 清零」——第二组数据会带上一组的残留距离。
 
@@ -234,8 +234,8 @@ if (distance[v][use] > distance[u][use] + w) {              // 这条照付：�
 **边界与易错**：
 
 - `MAXM = 100001`，而无向边要加两次，所以输入的 `m` 最多用到 `50000`（2m = 100000 条有向边）。
-- 手写堆的 `swap` 必须**逐元素**拷三个 `int`：原 Java 的 `int[] tmp = heap[i]` 只是换了引用，照抄到 C++ 会变成把整个三元组拷走/覆盖。
-- `pop()` 用成员变量 `u/use/cost` 回传三个值（C++ 不能像 Java 那样返回数组又不想分配）；`heapify` 用 `best == i` 提前退出。
+- 照抄到 C++ 会变成把整个三元组拷走/覆盖。
+- `pop()` 用成员变量 `u/use/cost` 回传三个值；`heapify` 用 `best == i` 提前退出。
 - 价格可以为 0，`k` 又可能大于路径边数——最贵的那条直接免费时答案是 0，不是 bug。
 - `build()` 要清 `head[0..n-1]`、`distance[i][0..k]`、`visited[i][0..k]`、`heapSize`、`cnt`；`FlightPath1` 还要重置整个堆（`priority_queue` 没有 `clear()`，赋一个空堆）。
 
@@ -244,21 +244,6 @@ if (distance[v][use] > distance[u][use] + w) {              // 这条照付：�
 **复杂度**：`O(k(n + m) log(kn))` 时间，`O(k(n + m))` 空间。
 
 ---
-
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | 说明 |
-| --- | --- |
-| 静态数组不复位 | Java `new int[n]` 每次清零，C++ `inline static` 跨调用保留旧值；每个 `build()` 必须显式重置 |
-| `Integer.MAX_VALUE` | 换 `INT_MAX`；且禁止写 `distance[u] + w` 时不判 `INT_MAX`，C++ 有符号溢出是 UB（Java 只是回绕） |
-| `PriorityQueue` + lambda | 翻成嵌套 `struct Cmp { bool operator()(...) const { return a[2] > b[2]; } }`，C++ 里「大于」才得到小根堆 |
-| `int[]` 当堆记录 | `array<int,3>`；`int[] tmp = heap[i]` 在 Java 是引用别名，C++ 必须逐元素拷贝 |
-| `char[][]` 网格 | `vector<string>` + `grid.assign(g.begin(), g.end())`，`grid[i][j]` 写法不变 |
-| `StreamTokenizer` | 关同步的 `cin` + `while (cin >> n)` 吃多组数据 |
-| 类作用域遮蔽 | 成员 `next`、`queue`、`move`、`distance`、`swap`、`build` 会遮蔽 `std` 同名符号，类内写法无需改名，实测 `-Wall` 零警告 |
-| LeetCode 提交 | 保留 `struct` 外壳，提交时改名 `Solution`（LC743 那版改名 `networkDelayTime`） |
-
-数据范围（已核对题面）：P4779 `n≤10⁵, m≤2×10⁵, 0≤w≤10⁹, Σw≤10⁹`；P4568 `n≤10⁴, m≤5×10⁴, k≤10, c≤10³`；LC743 `n≤100, 边≤6000`；LC1631 `≤100×100`；LC778 `n≤50`；LC864 `≤30×30, k≤6`。
 
 <details>
 <summary>编译、自测与验证记录（点开）</summary>

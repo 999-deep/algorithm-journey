@@ -55,7 +55,7 @@ a{color:var(--acc)}
 <p>执行顺序是<strong>一路向左压到底</strong>：<code>f(0,7) → f(0,3) → f(0,1) → f(0,0)</code> 拿到 3，弹栈回来算同层右孩子 <code>f(1,1)=8</code>，<code>max</code> 出 8 还给 <code>f(0,3)</code>；然后才轮到 <code>f(2,3)</code>。深度优先在栈上就长这样。</p>
 <p><strong>状态与不变量</strong>：<code>f(arr, l, r)</code> 的含义是「闭区间 <code>[l, r]</code> 上的最大值」，递归调用时这个含义对子区间同样成立——这就是归纳假设。所以划分必须是 <code>[l, m]</code> 和 <code>[m+1, r]</code> 两段<strong>不重不漏</strong>，合并才成立。</p>
 <p><strong>边界与易错</strong>：</p>
-<ul><li><strong>取整方向必须和划分配套</strong>：<code>m = (l+r)/2</code> 向下取整，右半段从 <code>m+1</code> 起。若改用 <code>(l+r+1)/2</code> 却仍写 <code>[m+1, r]</code>，当 <code>l=0, r=1</code> 时 <code>m=1</code>，右半段变成 <code>[2,1]</code> 空区间，左半段还是 <code>[0,1]</code>——<strong>区间不缩小，无限递归</strong>。</li><li><strong>空数组</strong>：原 Java 没有保护，<code>arr.length-1 = -1</code> 时 <code>f(arr,0,-1)</code> 不满足 <code>l == r</code>，<code>m = (0-1)/2 = 0</code>（Java 与 C++ 的整数除法都是向零取整），于是 <code>f(arr,1,-1) → m=0 → f(arr,1,0) → …</code> 一路栈溢出。C++ 版在 <code>maxValue</code> 里补了 <code>if (arr.empty()) return INT_MIN;</code>，非空数组的行为与原版完全一致。</li></ul>
+<ul><li><strong>取整方向必须和划分配套</strong>：<code>m = (l+r)/2</code> 向下取整，右半段从 <code>m+1</code> 起。若改用 <code>(l+r+1)/2</code> 却仍写 <code>[m+1, r]</code>，当 <code>l=0, r=1</code> 时 <code>m=1</code>，右半段变成 <code>[2,1]</code> 空区间，左半段还是 <code>[0,1]</code>——<strong>区间不缩小，无限递归</strong>。</li><li>当数组为空时右边界是 <code>-1</code>，<code>f(arr,0,-1)</code> 不满足 <code>l == r</code>，<code>m = (0-1)/2 = 0</code>，于是 <code>f(arr,1,-1) → m=0 → f(arr,1,0) → …</code> 一路栈溢出。C++ 版在 <code>maxValue</code> 里补了 <code>if (arr.empty()) return INT_MIN;</code>，非空数组的行为与原来完全一致。</li></ul>
 <p><strong>自测</strong>：跑 <code>GetMaxValue.cpp</code> 的 main，输出 <code>数组最大值 : 8</code>（本次已运行）。这条能抓到两类错：划分写成 <code>[l, m-1]</code>/<code>[m, r]</code> 时会漏元素或死递归；合并写成 <code>min</code> 会输出 1。</p>
 <p><strong>复杂度</strong>：<code>T(n) = 2T(n/2) + O(1)</code>——两个等规模子问题、合并只花一次比较。递归树共 <code>n</code> 个叶子 + <code>n-1</code> 个内部结点 = <code>2n-1</code> 次调用，所以<strong>时间 O(n)</strong>，栈深 <code>⌈log₂n⌉+1</code> 即<strong>空间 O(log n)</strong>。<code>tests.cpp</code> 里的结点计数断言就是这条的直接验证。</p>
 <hr>
@@ -65,7 +65,7 @@ a{color:var(--acc)}
 <pre><code>// 【语法提示】vector 是可变长数组；if / else 根据条件走不同分支；
 //   整数 / 整数是整除，小数部分丢掉；return 结束函数并返回结果
 static int maxValue(vector&lt;int&gt;&amp; arr) {  // 定义函数 maxValue
-    if (arr.empty()) return INT_MIN;      // C++ 版补的保护，原 Java 没有
+if (arr.empty()) return INT_MIN;      // C++ 版补的保护
     return f(arr, 0, (int) arr.size() - 1);  // 返回 f(arr, 0, (int) arr.size() - 1)
 }
 // arr[l....r]范围上的最大值
@@ -77,10 +77,10 @@ static int f(vector&lt;int&gt;&amp; arr, int l, int r) {  // 定义函数 f
     return max(lmax, rmax);               // 合并
 }</code></pre>
 <p><code>maxValue</code> 只是起手式，把「整个数组」翻译成「区间 <code>[0, n-1]</code>」；真正的递归全在 <code>f</code> 里。</p>
-<p><strong>为什么参数必须传引用</strong>：Java 的 <code>int[]</code> 是引用语义，递归时不会拷贝数组；C++ 若写成 <code>vector&lt;int&gt; arr</code> 按值传，每层都拷一份，时间直接劣化成 <code>O(n log n)</code> 以上。这里保留原版的非 const 引用 <code>vector&lt;int&gt;&amp;</code>，所以 <code>tests.cpp</code> 传 const 数组时要用 <code>const_cast</code>。</p>
+<p>递归时不会拷贝数组；C++ 若写成 <code>vector&lt;int&gt; arr</code> 按值传，每层都拷一份，时间直接劣化成 <code>O(n log n)</code> 以上。这里用非 const 引用 <code>vector&lt;int&gt;&amp;</code>，所以 <code>tests.cpp</code> 传 const 数组时要用 <code>const_cast</code>。</p>
 <p><strong>边界与易错</strong>：</p>
 <ul><li><strong>返回值的合并</strong>容易写错：<code>max(lmax, rmax)</code> 不能写成 <code>lmax + rmax</code>，也不能只返回 <code>lmax</code>（漏掉右半段）。</li><li><code>(int) arr.size() - 1</code>：<code>size()</code> 是无符号 <code>size_t</code>，不转 <code>int</code> 就和 <code>-1</code> 一起卷成巨大正数。</li><li><code>l + r</code> 在 <code>int</code> 下理论上会溢出，但本集 n 只有 10⁶ 量级，不需要改成 <code>l + (r-l)/2</code>；真要处理超大下标再换。</li><li>递归深度只有 ~20（n = 10⁶ 时），<strong>不需要</strong>改迭代——这正好是 PPT 第 4 条「确定不深就可以不改」的例子。</li></ul>
-<p><strong>自测</strong>：main 写死 <code>{3,8,7,6,4,5,1,2}</code>，预期输出 <code>数组最大值 : 8</code>（本次已运行，冒号前后各一个空格，与 Java 的 <code>println</code> 逐字对齐）。能抓到「漏掉右半段」——那样会输出 3 或 5。</p>
+<p><strong>自测</strong>：main 写死 <code>{3,8,7,6,4,5,1,2}</code>，预期输出 <code>数组最大值 : 8</code>。能抓到「漏掉右半段」——那样会输出 3 或 5。</p>
 <p><strong>复杂度</strong>：时间 <code>O(n)</code>（<code>2n-1</code> 次调用）、额外空间 <code>O(log n)</code>（系统栈）。同为 O(n)，它比一层循环常数大，意义在示范而不在优化。代入 master：<code>a=2, b=2, c=0</code>，<code>log₂2 = 1 &gt; 0</code>，落在「子问题主导」档，得 <code>O(n^1) = O(n)</code>，与结点计数一致。</p>
 <hr>
 <h3 id="p3">三、master 公式：能套的条件与三档比较</h3>
@@ -110,9 +110,6 @@ static int f(vector&lt;int&gt;&amp; arr, int l, int r) {  // 定义函数 f
 <p><strong>自测</strong>：拿 <code>n = 2^k</code> 手算前两层：第 0 层 <code>n log n</code>，第 1 层 <code>n(log n - 1)</code>，两层和 <code>n(2log n - 1)</code>，已经超过 <code>n log n</code>——说明结论至少是 <code>ω(n log n)</code>。<strong>建议自测</strong>（手推，无代码）。</p>
 <p><strong>复杂度</strong>：结论 <code>O(n log² n)</code>，记忆即可。</p>
 <hr>
-<h3>Java 与 C++ 的差异（只列会影响写错的）</h3>
-<table><thead><tr><th>点</th><th>说明</th></tr></thead><tbody><tr><td><code>int[]</code> → <code>vector&lt;int&gt;&amp;</code></td><td>Java 数组是引用语义，C++ 必须显式传引用，否则每层拷贝数组</td></tr><tr><td><code>arr.length</code> → <code>(int) arr.size()</code></td><td><code>size()</code> 是 <code>size_t</code>，直接减 1 会下溢</td></tr><tr><td><code>Math.max</code> → <code>std::max</code></td><td>参数类型要一致，<code>INT_MIN</code> 来自 <code>&lt;climits&gt;</code>（<code>bits/stdc++.h</code> 已含）</td></tr><tr><td>静态方法</td><td><code>public class GetMaxValue</code> 的静态方法写成 <code>struct GetMaxValue { static int ... }</code>，调用 <code>GetMaxValue::maxValue(arr)</code>；ACM 提交时类名改 <code>Main</code></td></tr><tr><td>输出格式</td><td>Java <code>println(&quot;数组最大值 : &quot; + x)</code> 的冒号两侧空格要逐字保留，别改成全角</td></tr><tr><td>空数组</td><td>原 Java 会栈溢出，C++ 版补 <code>return INT_MIN</code>，属于修缺陷不是改逻辑</td></tr><tr><td>两个 main</td><td>实现文件用 <code>#ifndef NO_MAIN</code> 包住 main，<code>tests.cpp</code> 里 <code>#define NO_MAIN</code> 后 include，避免重定义</td></tr></tbody></table>
-<p>数据范围：本集是课堂示例，原 Java 没有题面和范围；按 <code>int</code> 下标与 <code>int</code> 元素处理，n 到 10⁶ 已在 tests 里压过。</p>
 <details>
 <summary>编译、自测与验证记录（点开）</summary>
 <ul><li>编译环境：<code>../toolchain/w64devkit/bin/g++.exe</code>（GCC 16.2），参数 <code>-std=c++17 -O2 -Wall</code>。</li><li><code>GetMaxValue.cpp</code>：0 error、0 warning。</li><li>demo main 本次实跑输出：<code>数组最大值 : 8</code>。</li><li><code>tests.cpp</code> 本次实跑输出：<code>all pass</code>。分组：</li><li>20000 组随机对拍（n = 1~200，值域混入 <code>INT_MIN / INT_MAX / ±1 / 0</code>），与 <code>std::max_element</code> 比对；</li><li>2000 组「显式栈版本」交叉验证 + 递归结点数断言 <code>nodes == 2n-1</code>（n ≤ 300）；</li><li>空数组返回 <code>INT_MIN</code>（C++ 补的保护）；</li><li>形态边界：<code>n=1</code>、1000 个全相同、严格递增、严格递减、全 <code>INT_MIN</code>、全 <code>INT_MAX</code>、最大值在尾、最小值在头；</li><li>大边界 n = 10⁶：随机、递增、递减三组，答案均与 <code>max_element</code> 一致，同时证明递归深度约 20 层不爆栈。</li><li>未跑：master 公式与补充公式无法用程序验证，文中已标「建议自测（手推）」。</li></ul>

@@ -4,7 +4,7 @@
 
 > **适用范围**：A · 考研机试 / 蓝桥 B 组省赛 — 语言、链表、栈队列、二叉树、排序、位运算、递归、前缀和一类的基础课，机试和蓝桥 B 组都直接考
 
-**本集解决什么**：双端队列要求"两端都能 O(1) 进出"，双链表天生满足；用固定数组实现则要自己维护一个环形空间。原 Java 给两版：一版把活交给 `LinkedList`（内部就是双向链表），一版用 `数组 + l/r/size` 手工绕环。**重点在第二版**：为什么不能拿 `l == r` 判空满，空插入为什么必须先归位，以及两端下标怎么绕。
+**本集解决什么**：双端队列要求"两端都能 O(1) 进出"，双链表天生满足；用固定数组实现则要自己维护一个环形空间。一版用 `数组 + l/r/size` 手工绕环。**重点在第二版**：为什么不能拿 `l == r` 判空满，空插入为什么必须先归位，以及两端下标怎么绕。
 
 **先学什么**：PPT 第 1 页原话是「**前置知识：双链表**」，并注明「建议：用双链表实现双端队列比较初级，会的可以跳过；但是用固定数组的实现双端队列值得听」。双链表在 [009 单双链表及其反转-堆栈诠释](../notes/class009.html)；数组实现栈和队列的底子在 [013 队列和栈-链表、数组实现](../notes/class013.html)；前一集 [015 栈的入门题目-最小栈](../notes/class015.html) 给的是"开辅助结构"的套路，本集换成"不开额外结构，靠下标算"。
 
@@ -78,7 +78,7 @@ NoReset insertFront(9): true getFront=9 getRear=0 size=1 l=4 r=0
 3. `insertFront` 与 `insertLast`、`deleteFront` 与 `deleteLast` 的下标方向抄反。
 4. 空时 `getFront` / `getRear` 返回 `-1` 是**题面要求**，不是"未定义"。
 5. 每条删除路径都要 `size--`，漏一条就会永远"看起来不空"。
-6. `vector<int> deque; deque.assign(k, 0)` 才把 k 个格子都清成 0（对应 Java `new int[k]` 的自动清零）；换成裸 `new int[k]` 就可能读到未初始化内存。
+6. `vector<int> deque; deque.assign(k, 0)` 才把 k 个格子都清成 0；换成裸 `new int[k]` 就可能读到未初始化内存。
 7. `deque` 这个成员名会遮蔽 `std::deque`：在成员函数里再写 `deque<int> tmp;` 直接编译报错（本次实测 `error: expected primary-expression before 'int'`），要写 `std::deque<int>`。
 
 **自测**：LeetCode 官方样例（`k = 3`）实跑：
@@ -93,20 +93,6 @@ getRear()=2  isFull()=true  deleteLast()=true  insertFront(4)=true  getFront()=4
 **复杂度**：八个操作全 O(1)；空间 O(k)。数组版严格 k 个 int、内存连续、无结点分配；链表版每元素多两个指针加一次 `new`。原作者的取舍原话：「自己用数组实现，常数操作快，但是 leetcode 数据量太小了，看不出优势」——数据小时两者都过，真到百万次操作数组版通常快一档。
 
 ---
-
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | 说明 |
-| --- | --- |
-| 链表容器 | `Deque<Integer> deque = new LinkedList<>()` → `std::deque<int>`：`offerFirst/offerLast` → `push_front/push_back`，`pollFirst/pollLast` → `pop_front/pop_back`，`peekFirst/peekLast` → `front/back` |
-| 定长数组 | `int[] deque = new int[k]`（堆，自动清零）→ `vector<int> deque` + `assign(k, 0)`；C++ 数组版没有长度字段可查，仍要自己存 `limit` |
-| 命名冲突 | 成员名 `deque` 遮蔽 `std::deque`，成员函数里要写全 `std::deque<int>`（实测会编译报错） |
-| 返回类型 | `boolean` → `bool`，返回值直接写 `true/false`；`size` 与 `limit` 都是 `int`，无 `size_t` 混用 |
-| 内部类 | `MyCircularDeque1/2` 原是 `CircularDeque` 的内部类，C++ 保留为嵌套 struct，访问写 `CircularDeque::MyCircularDeque2` |
-| 入口 | 原 Java **没有** `main`，cpp 同样没有 main（纯设计题）；编译时用 `-c` 或由 tests.cpp `#include` 后一起链接。因此本文件也没有 `#ifndef NO_MAIN` 包裹 |
-| 类名 | 提交 LeetCode 时把 `MyCircularDeque2` 改名 `MyCircularDeque`，构造方法同名 |
-
-数据范围：LeetCode 641 的 `k` 与总操作次数都很小（作者原话"数据量太小"），`value` 为正整数；两个版本在题意内都不会溢出。
 
 <details>
 <summary>编译、自测与验证记录（点开）</summary>

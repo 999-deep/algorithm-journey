@@ -38,7 +38,7 @@ ans = (ans + ci) % lcm;
 2. 扩欧返回的逆元 `x` 可能是负数，`multiply` 开头 `(a % mod + mod) % mod` 这一层不能省。
 3. 互质是逆元存在的前提：`gcd(ai, m[i]) != 1` 时扩欧给出的 `x` 不是逆元，构造直接失效。这个模板只适用于题面保证互质的数据。
 4. 全部 `r[i] = 0` 时模板返回 `0`，而题目要「最小正数解」，严格说应为 `lcm`。洛谷 P1495 的数据是否会出现全 0 未核对，**待核实**；稳妥写法在返回前补 `if (ans == 0) ans = lcm;`。
-5. 原 Java 用 `StreamTokenizer.nval`（double）读整数，超过 `2^53` 会丢精度；C++ 版改 `scanf("%lld")`。
+5. 超过 `2^53` 会丢精度；C++ 版改 `scanf("%lld")`。
 
 **自测**：
 
@@ -184,8 +184,8 @@ else ans = (mx - tail + lcm - 1) / lcm * lcm + tail;
 1. 选剑必须用**原始血量**，`hp[i] %= recovery[i]` 要放在选完剑之后；顺序反了会选错剑。
 2. `reward[i]` 的剑要等这一只龙选完再入表，否则会提前用到还没到手的剑。
 3. 剑用掉后计数减到 0 必须删键，否则下一次 `floorKey` 会取到一把已经不在的剑。C++ 的对应写法是 `upper_bound(hp[i])` 回退一步；回退不了（`it == begin()`）才取 `begin()`。
-4. `attack[i] * tail` 在 `long long` 上可能溢出。原 Java 直接乘，C++ 版改用 `__int128` 取余，数学结果不变。
-5. 原 Java 的局部变量叫 `max`，C++ 里会遮蔽 `std::max`，移植时改名 `mx`，语义不变。
+4. `attack[i] * tail` 在 `long long` 上可能溢出。C++ 版改用 `__int128` 取余，数学结果不变。
+5. C++ 里会遮蔽 `std::max`，移植时改名 `mx`，语义不变。
 6. `recovery[i] = 1` 时 `multiply(..., 1)` 返回 0、`exgcd(0, 1)` 得 `d = 1`，模板仍然正确，不用特判。
 7. 多组数据之间 `sorted` 要清空（`allocate` 开头做了 `sorted.clear()`）。
 8. `mx` 是「把所有龙打到 ≤ 0 所需打击次数的最大值」；漏掉 `ans >= mx` 会把恢复次数算成负数，答案偏小。
@@ -217,21 +217,6 @@ else ans = (mx - tail + lcm - 1) / lcm * lcm + tail;
 即 `hp = 1, recovery = 2, attack = 2`，应输出 `-1`（本次已运行）。`2 * ans ≡ 1 (mod 2)` 左边恒为偶数，无解；漏判 `c % d` 会输出一个假答案。
 
 **复杂度**：选剑 `O((n + m) log m)`；合并方程 `O(n log C)`，`C ≤ 10^18`；空间 `O(n + m)`。
-
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | 说明 |
-| --- | --- |
-| 类名 | 原 Java 的 `public class CodeXX` 改成 `struct CodeXX`，提交时统一改 `Main` |
-| 类内静态数组 | `inline static long long m[MAXN]`，C++17 免类外定义 |
-| `TreeMap<Long, Integer>` | 换 `std::map<long long, int>`；`floorKey(x)` = `upper_bound(x)` 回退一步，`firstKey()` = `begin()` |
-| `Math.max` 与局部变量 `max` | 局部变量 `max` 会遮蔽 `std::max`，屠龙勇士里改名 `mx` |
-| 读入 | Java 的 `StreamTokenizer.nval` 是 double，大整数会丢精度；C++ 用 `scanf("%lld")` / `cin` 直接读 `long long` |
-| 负余数 | 两边 `%` 都向零截断，都必须 `(x % m + m) % m` |
-| 溢出 | 龟速乘 `multiply` 全程取模；屠龙勇士的 `attack[i] * tail` 用 `__int128` 兜底 |
-| 多组数据 | C++ 静态数组不会自动清零，该清的 `head/cnt/dist/update/enter/sorted` 一个都不能漏 |
-
-数据范围：P1495 的 `n ≤ 10`、模数积 `≤ 10^18`；P4777 的 `n ≤ 10^5`、`m[i] ≤ 10^12`、最小公倍数 `≤ 10^18`；P3868 的 `n ≤ 10`、`|r[i]| ≤ 10^9`、`m[i] ≤ 6×10^3`；P4774 的数组规模见题面，本实现按 `MAXN = 100001` 开。
 
 <details>
 <summary>编译、自测与验证记录（点开）</summary>

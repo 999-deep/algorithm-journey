@@ -18,7 +18,7 @@
 - [Code06 排队·动态逆序对（P1975）](#p6)
 - [Code07 网络管理·路径第 k 大（P4175）](#p7)
 
-**文件**：每题两版，`...1.cpp` 是原 Java 的直译（自带 `fread` 版 `Kattio`/`StreamTokenizer`），`...2.cpp` 是把原 Java 注释里的 C++ 段放开、按本仓库规范整理的写法（`cin`/`cout` 或 `scanf`）。逻辑完全一致，输出逐字节相同。
+**文件**：每题两版。逻辑完全一致，输出逐字节相同。
 
 | 题 | 文件 | 原题 |
 | --- | --- | --- |
@@ -102,7 +102,7 @@ else                 return outerQuery(jobl, jobr, jobk, mid + 1, r, i << 1 | 1)
 **边界与易错**：
 
 1. **`innerQuery` 里的 `down()` 也会新建节点**（`down` 里 `ls[i] = ++cnt`），所以查询同样吃节点池。这是这题最容易崩的地方：`MAXM * 210` 根本不够，实测满数据约 `9.15×10⁶` 个，`MAXM * 230 = 1.15×10⁷` 在别的加减比例下也会顶到（原视频注释记的是 `1.46×10⁷`），现在放大到 `MAXM * 400 = 2.0×10⁷`，约 400 MB。
-2. 操作 2 的 `k` 上限是 `2⁶³ - 1`。原 Java 版存成 `int` 会截断（总个数能到 `m × n = 2.5×10⁹`），C++ 版把 `ques[][3]` 整体改成 `long long`、`sum` 也是 `long long`，两边才对得上。
+2. 操作 2 的 `k` 上限是 `2⁶³ - 1`。C++ 版把 `ques[][3]` 整体改成 `long long`、`sum` 也是 `long long`，两边才对得上。
 3. `v` 可以是负数（`-n ≤ v ≤ n`），离散化要按 `long long` 读、`sort`，`kth()` 二分返回排名。
 4. `prepare()` 只把**操作 1 的数字**收进 `sorted`；操作 2 的 `c` 是排名不是值，不能一起扔进去。
 5. `s = 0` 时（全是查询、没有插入）题面不允许，但如果遇到要防 `outerQuery(1, 0, ...)`。
@@ -302,7 +302,7 @@ return sorted[innerQuery(num - k + 1, 1, s)];               // 第 k 大 = 第 n
 2. 路径点数公式用的是 `deep`（根的 `deep = 1`），不是 `deep` 的边数；`lcafa = stjump[lca][0]` 要提前存下来，公式里用两次。
 3. 四个前缀必须分别 `i -= lowbit(i)` 累加，`x + y - lca - fa[lca]` 与点权和公式同形，写反一个符号就整片错。
 4. 点权修改后 `arr[i]` 要同步换成新排名，否则下一次 `update` 减的是错的旧值。
-5. `dfs1` 递归版在 C++ 里不爆栈（原 Java 版会），`prepare()` 用的是迭代版 `dfs2`；`...2.cpp` 只保留递归版。
+5. `dfs1` 递归版在 C++ 里不爆栈，`prepare()` 用的是迭代版 `dfs2`；`...2.cpp` 只保留递归版。
 6. 节点池 `MAXN * 200`，实测 `12,294,700 / 16,000,200`（77%）。
 
 **自测**：
@@ -327,18 +327,6 @@ return sorted[innerQuery(num - k + 1, 1, s)];               // 第 k 大 = 第 n
 **复杂度**：`O((n + m) log n · log s)`；建树时 `n` 次修改、每次 `O(log n · log s)`。
 
 ---
-
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | 说明 |
-| --- | --- |
-| `left`/`right`/`next`/`size` | 撞 `std::left`/`std::right`/`std::next`/`std::size`，统一改 `ls`/`rs`/`nxt`/`siz`，纯改名 |
-| 操作 2 的 `k` | 原 Java 用 `int` 存，`2⁶³` 级别的 `k` 会被截断；C++ 版把 `ques[][3]` 与 `sum` 都用 `long long` |
-| 静态数组体积 | 14 份 BSS 合起来超 2GB，**不能**用 `#include` 合一个 exe（Windows 加载失败），tests.cpp 改走 `system()` 黑盒 |
-| 读入 | 题 1、5 用 `Kattio`（按空白切 token），题 2、3、4、6、7 用 `StreamTokenizer`（数字 + 符号）；都直译成 `fread` 版，`Q`/`C` 这类字母另走 `nextToken()` 取首字符 |
-| `qsort`/`sort` | 题 6 的 `int arr[n][2]` 那种二维排序在 C++ 里排不了，本题只排一维 `sorted`，直接用 `std::sort` |
-| 递归深度 | 题 7 的 `1e5` 级链在 Java 会爆栈、C++ 不会；`prepare()` 仍保留迭代版 `dfs2` 与 Java 版对齐 |
-| 浮点转整数 | 题 1 的 `(int)(x * 10)` 在 IEEE double 下与 Java 行为一致（同一个乘积、同一个向零截断） |
 
 <details>
 <summary>编译、自测与验证记录（点开）</summary>

@@ -178,19 +178,6 @@ ans = max over j of ( 左边能接上的最长不下降长度 + k + right[j] )
 
 ---
 
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | 说明 |
-| --- | --- |
-| 全局数组 | Java 的 `static int[] arr = new int[MAXN]` → C++ 的 `inline static int arr[MAXN]`；`inline` 才能免掉类外定义 |
-| 静态常量 | `static final int MAXN` → `static const int MAXN`；`MAXN` 用作数组长度必须是编译期常量 |
-| 快读 | Java 用 `StreamTokenizer`（比赛写法），C++ 关掉 `cin` 同步即可；两边都是「多组输入」 |
-| 排序比较器 | `Arrays.sort` / lambda 里用 `a[0] - b[0]` 有溢出风险，C++ 里同样；值域大时改成直接比大小 |
-| 二分返回 -1 | Java 原实现用 `-1` 表示「没找到」，C++ 保持一致；别改成 `len`，否则和「追加」分支撞车 |
-| 提交改名 | 文件里是 `struct Code0x_...`，提交 LeetCode 时改成 `class Solution`；P8776 是把主类名改成 `Main` |
-
-数据范围：300 的 `n ≤ 2500`（O(n²) 也能过），但最优解是 O(n log n)；354 的 `n ≤ 10^5`、`w,h ≤ 10^4`；2111 的 `n ≤ 10^5`、`k ≤ n`；646 的 `n ≤ 1000`、坐标 `≤ 10^5`；P8776 的 `n ≤ 10^5`、`arr[i] ≤ 10^6`。全部 `int` 够用。
-
 <details>
 <summary>编译、自测与验证记录（点开）</summary>
 

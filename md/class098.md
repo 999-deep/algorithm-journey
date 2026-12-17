@@ -264,18 +264,6 @@ M = [[0,1,0,0,0],   a -> e
 
 ---
 
-## Java 与 C++ 差异
-
-| 点 | Java 版 | C++ 版 | 说明 |
-| --- | --- | --- | --- |
-| 矩阵表示 | `int[][]` + `new int[k][k]` | `using Mat = vector<vector<int>>` | 尺寸都靠调用方保证，原版不做检查 |
-| 乘法溢出 | `(long)` 强转后累加 | `(long long)a[i][c] * b[c][j] + ans[i][j]` | 取模题必须转，否则 1e9×1e9 直接崩 |
-| 快速幂底数 | `static long a, b, p`（Code01） | `inline static long long a, b, p` | 头文件里的静态定义要用 inline |
-| 单位矩阵 | `for (i) ans[i][i] = 1` | 同 | 两版一致 |
-| 输入输出 | `BufferedReader` / `StringBuilder` | `scanf` / `printf` | 本集数据量小，差异不大 |
-| 提交方式 | 洛谷要 `public class Main`、LeetCode 只留方法 | `#ifndef NO_MAIN` 包住 main，tests 里 `#define NO_MAIN` include | 同一份代码既能跑 main 又能被 include |
-| 静态初始化 | `static { … }` | `inline static bool inited = init();` | 本集没有静态块，099 用到 |
-
 <details>
 <summary>编译、自测与验证记录（点开）</summary>
 
@@ -333,6 +321,6 @@ Code02_BigShow:          f2 输出 1069 1558 / 2337 3406；f3、f4 的斐波那�
 - P1226 题面当前要求的输出格式是否仍带 `=`（原版打印 `2^10 mod 9=7`）。
 - LeetCode 552 的 n 上限具体数字（矩阵版 O(log n)，具体取值不影响正确性）。
 
-**是否需改 cpp**：本集 9 个文件全部编译通过、main 输出与 Java 版一致、49 项对拍全过，**不需要改**。
+**不需要改**。
 
 </details>

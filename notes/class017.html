@@ -60,7 +60,7 @@ static void f(TreeNode *head) {  // 定义函数 f
 <table><thead><tr><th>量</th><th>含义</th></tr></thead><tbody><tr><td><code>head</code></td><td>当前子树的根；为空表示这棵子树不存在</td></tr><tr><td>调用栈</td><td>保存从整棵树的根到当前节点的路径，深度 = 当前节点深度</td></tr><tr><td>标记位置</td><td>1 = 刚进入，2 = 左子树回来，3 = 右子树回来</td></tr></tbody></table>
 <p>不变量：执行到标记 1 时栈顶是 <code>head</code>；标记 3 执行完，<code>head</code> 这棵子树的所有节点都已处理完。</p>
 <p><strong>边界与易错</strong>：</p>
-<ul><li>判空必须在最前面。放到打印之后就变成解引用空指针。</li><li>别把「经过」当成「访问」：经过三次，真正干活只在其中一处。</li><li>深链上递归深度 = 节点数。Java 抛 <code>StackOverflowError</code>，C++ 直接爆栈；本集 tests 用 20000 深左链跑过，默认 1MB 栈能过，再深就要显式栈或加 <code>-Wl,--stack,...</code>。</li></ul>
+<ul><li>判空必须在最前面。放到打印之后就变成解引用空指针。</li><li>别把「经过」当成「访问」：经过三次，真正干活只在其中一处。</li><li>深链上递归深度 = 节点数。C++ 直接爆栈；本集 tests 用 20000 深左链跑过，默认 1MB 栈能过，再深就要显式栈或加 <code>-Wl,--stack,...</code>。</li></ul>
 <p><strong>自测</strong>：把递归序打印出来，长度必须是 21，每个值恰好出现 3 次（本次已运行，临时探针输出与上面逐项一致）。这条能抓到「判空写在标记后面」——那样空孩子也会贡献项，总数不再是 3n。</p>
 <p><strong>复杂度</strong>：时间 O(n)，每个节点一次调用、每个空孩子一次调用；空间 O(h)，h 为树高，也就是系统栈深度。</p>
 <hr>
@@ -91,8 +91,6 @@ posOrder(head-&gt;left); posOrder(head-&gt;right); cout &lt;&lt; head-&gt;val &l
 <p>一次能抓到两类错：打印位置放错（某一段顺序整体不对）、左右递归写成先右后左（先序会变成 <code>1 3 7 6 2 5 4</code>）。</p>
 <p><strong>复杂度</strong>：时间 O(n)，每个节点打印一次、进函数一次；空间 O(h) 系统栈，最好 O(log n)、最坏 O(n)。</p>
 <hr>
-<h3>Java 与 C++ 的差异（只列会影响写错的）</h3>
-<table><thead><tr><th>点</th><th>说明</th></tr></thead><tbody><tr><td>字段默认值</td><td>Java 的 <code>left/right</code> 默认 <code>null</code>；C++ 裸指针不初始化就是野指针，必须在构造里写 <code>left(nullptr), right(nullptr)</code></td></tr><tr><td>判空</td><td><code>head == null</code> → <code>head == nullptr</code>，别用 <code>NULL</code></td></tr><tr><td>打印</td><td><code>System.out.print(head.val + &quot; &quot;)</code> → <code>cout &lt;&lt; head-&gt;val &lt;&lt; &quot; &quot;</code>；<code>println()</code> → <code>cout &lt;&lt; &quot;\n&quot;</code></td></tr><tr><td>类结构</td><td>Java 是 <code>public static class TreeNode</code> 嵌在外层类里；C++ 用 <code>struct</code> 嵌套，外部类型写 <code>BinaryTreeTraversalRecursion::TreeNode</code>，测试里 <code>using Tree = ...</code> 简化</td></tr><tr><td>静态方法</td><td>Java <code>static</code> → C++ <code>static</code> 成员函数，调用 <code>Tree::preOrder(head)</code></td></tr><tr><td>内存</td><td>演示和 tests 都不 <code>delete</code>：节点归调用方/进程；而且递归析构深树会二次爆栈，要释放得用迭代后序</td></tr></tbody></table>
 <details>
 <summary>编译、自测与验证记录（点开）</summary>
 <ul><li>编译：<code>g++ -std=c++17 -O2 -Wall cpp/class017/BinaryTreeTraversalRecursion.cpp</code>，0 error、0 warning；<code>tests.cpp</code> 同样 0 error、0 warning。</li><li>demo main 本次实跑输出：<code>1 2 4 5 3 6 7</code> / <code>4 2 5 1 6 3 7</code> / <code>4 5 2 6 7 3 1</code>，每行值后带一个空格，随后是中文标签行。</li><li><code>tests.cpp</code> 本次实跑：<code>all pass</code>。检查项：固定 7 节点树逐项断言；与三份独立迭代遍历交叉比对；用 <code>simRecursionOrder</code> 验证「先序 == 第 1 次、中序 == 第 2 次、后序 == 第 3 次」；500 棵 1~30 节点随机树；空树、单节点、20000 深左斜链、65535 节点完全二叉树。</li><li>递归序 21 项由临时探针单独打印核对：<code>1 2 4 4 4 2 5 5 5 2 1 3 6 6 6 3 7 7 7 3 1</code>，按第 1/2/3 次切出的三行与三种序遍历逐项一致。探针未入库。</li><li>深度说明：20000 深链在默认 1MB 栈下本次通过，未加 <code>-Wl,--stack</code>。</li></ul>

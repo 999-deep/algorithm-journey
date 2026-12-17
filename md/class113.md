@@ -224,18 +224,6 @@ static int queryLeft(int x, int l, int r, int i) {
 
 ---
 
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | 说明 |
-| --- | --- |
-| 成员与方法同名 | Java 原版懒标记数组就叫 `update`、`reverse`，C++ 里和成员函数同名不合法，故改名 `updFlag`、`revFlag`，逻辑不变 |
-| 静态数组 | Java `static int[] a = new int[MAXN << 2]` → C++ 在 struct 里写 `inline static int a[MAXN << 2]`；`MAXN` 用 `static const int`，且数组开 `MAXN << 2` |
-| 下标基准 | P2572 题面 0-based，C++ 版在 `main` 里 `jobl+1 / jobr+1` 转 1-based；其余三题本身 1-based |
-| 返回三元组 | Java 返回 `int[]`，C++ 用 `std::array<int, 3>`（Code01 的 `queryLongest`） |
-| 输入输出 | Java 的 `StreamTokenizer`/`FastReader` → `ios::sync_with_stdio(false); cin.tie(nullptr);`；P1503 是多组数据到 EOF，用 `while (cin >> n >> m)` |
-| 同名成员 `stack` | Code03 的栈数组成员就叫 `stack`，类内裸写 `stack[stackSize]` 访问的是成员不是 `std::stack`，别加 `std::` |
-| 编译 | 需 C++17（`std::array` 返回 + `inline static` 成员），本仓库统一 `-std=c++17 -O2 -Wall` |
-
 <details>
 <summary>编译、自测与验证记录（点开）</summary>
 
@@ -302,6 +290,6 @@ all pass
 
 待核实：
 - PPT 只给了 4 道题的测试链接，本集没有额外补充题；`tests.cpp` 是仓库自建对拍，不属于原题。
-- Code03 的「多组数据读到文件尾」来自原 Java 的 `while (nextToken != TT_EOF)`，洛谷题面本身是按单组描述的——两种写法在洛谷都能过（多组读法在单组输入下等价），保留原写法。
+- 洛谷题面本身是按单组描述的——两种写法在洛谷都能过（多组读法在单组输入下等价），保留原写法。
 
 </details>

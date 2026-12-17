@@ -20,14 +20,14 @@
 
 | 文件 | 原题 | 模式 |
 | --- | --- | --- |
-| [Code01_FutureDiary1.cpp](../cpp/class174/Code01_FutureDiary1.cpp) / [Code01_FutureDiary2.cpp](../cpp/class174/Code01_FutureDiary2.cpp) | [P4119](https://www.luogu.com.cn/problem/P4119) | ACM；Java 直译版 / 原作者 C++ 版 |
+| [Code01_FutureDiary1.cpp](../cpp/class174/Code01_FutureDiary1.cpp) / [Code01_FutureDiary2.cpp](../cpp/class174/Code01_FutureDiary2.cpp) | [P4119](https://www.luogu.com.cn/problem/P4119) | ACM；手写移植版 / 原作者 C++ 版 |
 | [Code02_MagicGirl1.cpp](../cpp/class174/Code02_MagicGirl1.cpp) / [Code02_MagicGirl2.cpp](../cpp/class174/Code02_MagicGirl2.cpp) | [P6578](https://www.luogu.com.cn/problem/P6578) | ACM；同上 |
 | [Code03_ColorfulWorld1.cpp](../cpp/class174/Code03_ColorfulWorld1.cpp) / [Code03_ColorfulWorld2.cpp](../cpp/class174/Code03_ColorfulWorld2.cpp) | [P4117](https://www.luogu.com.cn/problem/P4117) | ACM；同上 |
 | [Code04_Bridge1.cpp](../cpp/class174/Code04_Bridge1.cpp) / [Code04_Bridge2.cpp](../cpp/class174/Code04_Bridge2.cpp) | [P5443](https://www.luogu.com.cn/problem/P5443) | ACM；同上 |
 | [Code05_Lcm1.cpp](../cpp/class174/Code05_Lcm1.cpp) / [Code05_Lcm2.cpp](../cpp/class174/Code05_Lcm2.cpp) | [P3247](https://www.luogu.com.cn/problem/P3247) | ACM；同上 |
 | [tests.cpp](../cpp/class174/tests.cpp) | — | `#define NO_MAIN` 后 include 全部 10 个实现，5 道题各 200 组对拍 |
 
-**关于两个版本**：`x1` 是把 `Code0X_XXX1.java`（Java 实现）逐行直译为 C++——`fread` 的 `struct ReaderWriter` 顶替 `FastReader`、手写双指针快排 `sortIdx`、`log2n` 用整数 `(1<<log2n) > (n>>1)` 求。`x2` 的来源是 `Code0X_XXX2.java`——那个文件里其实躺着**一整份被注释掉的 C++**（原作者课上顺手写的），本次把注释去掉、补上多组数据复位用的 `init()`、去掉 `bits/stdc++.h` 与 `using namespace std` 之后落成 `.cpp`，块长沿用原稿的 `log2(x)` 浮点写法。两者**算法逻辑完全一样**，只差 I/O、排序实现和块长的常数；`tests.cpp` 里两版都要和暴力解对上，等于顺手交叉验证了两版等价。
+本次把注释去掉、补上多组数据复位用的 `init()`、去掉 `bits/stdc++.h` 与 `using namespace std` 之后落成 `.cpp`，块长沿用原稿的 `log2(x)` 浮点写法。两者**算法逻辑完全一样**，只差 I/O、排序实现和块长的常数；`tests.cpp` 里两版都要和暴力解对上，等于顺手交叉验证了两版等价。
 
 ---
 
@@ -135,7 +135,7 @@ len[i] += curLen;
 1. 查询只有**部分**落在块内时，逐个位置单独 `merge(1,1,1,1)` 或 `merge(0,0,1,0)`，不要进 `qid` 队列。
 2. 单点修改落在本块：**先 `calc` 结算之前攒下的查询，再把 `arr` 改掉**，顺序反了就用到新值算旧查询。
 3. 每个块最后必须再 `calc` 一次，把 `qid` 里还没结算的查询清空。
-4. 累加量用 `long long`：单块 `curAns` 最大 $512\cdot513/2\approx1.3\times10^5$ 还能用 int，但总答案最大 $n(n+1)/2\approx4.5\times10^{10}$，Java 里写 `1L *`，C++ 里必须写 `1LL *`。
+4. 累加量用 `long long`：单块 `curAns` 最大 $512\cdot513/2\approx1.3\times10^5$ 还能用 int，但总答案最大 $n(n+1)/2\approx4.5\times10^{10}$，C++ 里必须写 `1LL *`。
 5. 基数排序的下标是 `v >> 9`，所以要求 $v\le 3\times10^5$；题面 $a_i,v\le n\le3\times10^5$ 才成立（待核实：若 $v$ 允许大于 $n$ 会越界）。
 6. 每块都要**重新**排 `pos`、`qid`，别指望上一块的顺序还能用。
 
@@ -207,7 +207,7 @@ if ((jobx << 1) <= maxv - lazy) {   // 小的那头更短：把 lazy+1..lazy+x �
 
 **关键观察**：**没有修改**时这题是送分的——边按权从大到小加、查询按 `car` 从大到小排，双指针 + 并查集 $O((m+q)\alpha)$。麻烦全在"边权会变"。
 
-**解法：时间分块**。把 $q$ 条操作切块，块长 `blen = max(1, (int)sqrt(q * log2n))`（$n=5\times10^4$ 时 $\log_2 n\approx15$，Java 直译版用整数 `log2n=15` 得 $1224$，原作者浮点版 $\sqrt{10^5\log_2 5\times10^4}\approx1249$——**块长是纯经验值，两个值都能过**）。块内**会被改的边至多 `blen` 条**，叫动态边；其余边的权值在整个块内不变，叫静态边。
+**解法：时间分块**。把 $q$ 条操作切块，块长 `blen = max(1, (int)sqrt(q * log2n))`。块内**会被改的边至多 `blen` 条**，叫动态边；其余边的权值在整个块内不变，叫静态边。
 
 处理一个块：
 
@@ -285,24 +285,6 @@ if (ea[edge[l]] <= qa[query[i]] && (r + 1 > m || qa[query[i]] < ea[edge[r + 1]])
 **复杂度**：$\text{blen}=\max(1,\sqrt{m\log_2 n})$，块数 $\approx m/\text{blen}$。每块前缀重排 $O(l\log l)$ + 处理 $O((l+\text{blen})\alpha)$，总 $O(\frac{m}{\text{blen}}m\log m + q\cdot\text{blen}\alpha)$，空间 $O(n+m+q)$。
 
 ---
-
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | 说明 |
-| --- | --- |
-| `1L` → `1LL` | Java 里 `1L * suf * curPre` 靠 long 提升；**MinGW 的 `long` 只有 32 位**，C++ 必须写 `1LL *`，否则题2 的 $4.5\times10^{10}$ 直接溢出 |
-| `union` | C++ 关键字，题4/题5 的方法名改 `Union`（`find` 不受影响） |
-| `next` / `last` | 和 `std::next` 撞名，题2 双链表字段改 `nxt` / `lst` |
-| 手写快排 `sort(...)` | 和 `std::sort` 同名容易误调，统一改 `sortIdx(idx, val, l, r)` |
-| 类级静态数组 | 原 Java `private static int[] fa = new int[MAXN]` → 全局 `int fa[MAXN]`；一个文件里要装多份实现（tests.cpp）就各自包进 `namespace`，靠静态区零初始化 |
-| 跨块累加量要 `init()` | Java 每个用例 `new` 数组天然清零，C++ 静态数组只启动时清零一次；本批 5 题都补了 `init()` 复位 `ans`/`change`/`opsize`，多组数据才不会串 |
-| `Arrays.fill` | → `memset(cntv, 0, sizeof(int) * MAXV)`；bool 数组 → `memset(change + 1, 0, m * sizeof(bool))` |
-| `Math.max/min` | → `std::max/std::min`，两侧类型必须一致（`int` 与 `long` 混用直接编译失败） |
-| `(int)Math.sqrt(v)` | → `(int)std::sqrt((double)v)`，别忘强转回 `int` |
-| 快速读入 | `FastReader(InputStream)` → 同接口的 `struct ReaderWriter`（`fread` + 64KB 缓冲）；x2 版用 `scanf` 或 1MB `fread` |
-| `isdigit` | 去掉万能头后必须自己写范围判断，`<cctype>` 的 `isdigit` 还要防负 char |
-| 栈 | 静态表本身就吃掉几百 MB，编译统一加 `-Wl,--stack,268435456` 更保险 |
-| 输出 | 题1/2/3 每行一个整数，题4 `%d\n`，题5 `Yes`/`No` |
 
 <details>
 <summary>编译、自测与验证记录（点开）</summary>

@@ -20,13 +20,13 @@
 
 **文件**：
 
-- Code01：[Code01_DescartesTree1.cpp](../cpp/class151/Code01_DescartesTree1.cpp)（Java 转写）、[Code01_DescartesTree2.cpp](../cpp/class151/Code01_DescartesTree2.cpp)（原 C++ 参考稿启用）
-- Code02：[Code02_Treap1.cpp](../cpp/class151/Code02_Treap1.cpp)（Java 转写）、[Code02_Treap2.cpp](../cpp/class151/Code02_Treap2.cpp)（原 C++ 参考稿启用）
+- Code01：[Code01_DescartesTree1.cpp](../cpp/class151/Code01_DescartesTree1.cpp)、[Code01_DescartesTree2.cpp](../cpp/class151/Code01_DescartesTree2.cpp)（原 C++ 参考稿启用）
+- Code02：[Code02_Treap1.cpp](../cpp/class151/Code02_Treap1.cpp)、[Code02_Treap2.cpp](../cpp/class151/Code02_Treap2.cpp)（原 C++ 参考稿启用）
 - Code03：[Code03_TreeOrder.cpp](../cpp/class151/Code03_TreeOrder.cpp)
 - Code04：[Code04_CountingProblem.cpp](../cpp/class151/Code04_CountingProblem.cpp)
 - Code05：[Code05_Periodni.cpp](../cpp/class151/Code05_Periodni.cpp)
 - Code06：[Code06_RemovingBlocks.cpp](../cpp/class151/Code06_RemovingBlocks.cpp)
-- FollowUp：[FollowUp1.cpp](../cpp/class151/FollowUp1.cpp)（Java 转写）、[FollowUp2.cpp](../cpp/class151/FollowUp2.cpp)（原 C++ 参考稿启用）
+- FollowUp：[FollowUp1.cpp](../cpp/class151/FollowUp1.cpp)、[FollowUp2.cpp](../cpp/class151/FollowUp2.cpp)（原 C++ 参考稿启用）
 - 对拍：[tests.cpp](../cpp/class151/tests.cpp)
 
 `Code01_DescartesTree2`、`Code02_Treap2`、`FollowUp2` 三个文件顶部保留了作者原稿（整段 `//` 注释），下面再把同一套逻辑写成可编译的 `struct`，所以每个文件既能对着原稿看，也能直接跑。
@@ -91,7 +91,7 @@ if (priority[left[i]] >= priority[right[i]]) {
 - `index` 往右走要减 `size[left[i]] + count[i]`，漏 `count` 会在重复 key 上错位。
 - 插入后判堆序用 `priority[left[i]] > priority[i]`，两个孩子同时违反是不可能的（父优先级只可能低于其中一个），按左、右顺序判即可。
 - 优先级用 `double` 的 `rand() / RAND_MAX`，精度足够；`srand(time(0))` 只调一次。
-- 两个版本逐行同逻辑：`*1` 是 Java 命名转写，`*2` 顶部多一段原 C++ 参考稿；提交时任选其一，把结构体名改成 `Main`。
+- `*2` 顶部多一段原 C++ 参考稿；提交时任选其一，把结构体名改成 `Main`。
 
 **自测**：P3369 官方样例（10 次操作）两个版本都输出 `106465 / 84185 / 492737`（本次已运行）。`tests.cpp` 用 `multiset` 对拍六种操作各 4000 步小值域 + 各 10 万步大值域，并检查「BST 中序有序、堆序成立、`size` 自洽」。
 
@@ -258,19 +258,6 @@ cout << ans << "\n";
 **复杂度**：同 Code02，单次期望 `O(log n)`；空间 `O(n + m)`。
 
 ---
-
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | 说明 |
-| --- | --- |
-| 类内静态数组 | Java 的 `static int[]` 换成 `inline static int a[MAXN]`；方法保持 `static`，调用写 `Code01_DescartesTree1::build()` |
-| `Math.random()` | 换成 `(double) rand() / RAND_MAX`，`srand(time(0))` 只调一次；不要每插一个节点重新播种 |
-| `long long` | 笛卡尔树的异或校验和必须 `1LL * i * (left[i] + 1)`；Java 的 `long` 对应 C++ 的 `long long` |
-| `Integer.MIN_VALUE` | 换成 `INT_MIN`，`Integer.MAX_VALUE` 换成 `INT_MAX` |
-| 递归深度 | 笛卡尔树建树是先迭代的；`Code03.pre` 显式栈；Treap 深度是期望 `O(log n)`，测试仍建议加 `-Wl,--stack,268435456` |
-| 快速读入 | 两版 Treap 都用 `cin` 关同步，`2*10^5` 规模够用；`1e7` 的笛卡尔树建议换 `fread` 或至少关同步（本文件已关） |
-| 取模 | 全程 `long long` 乘法后再 `% MOD`；`int` 存结果，`(int)` 强转别丢 |
-| 提交 | 结构体名改成 `Main`；多测时 `clear()` 或手动 `fill`，区间从 1 开始 |
 
 <details>
 <summary>编译、自测与验证记录（点开）</summary>

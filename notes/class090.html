@@ -45,7 +45,7 @@ int cnt  = (tail == 1 ? n : (n - tail)) / 3;   // tail == 4 时是 (n-4)/3
 return (int)(power(3, cnt, mod) * tail % mod);  // 返回 (int)(power(3, cnt, mod) * tail % mod)</code></pre>
 <p><strong>状态与不变量</strong>：没有状态，只有一条不变量——答案的结构与模数无关，先确定「几个 3 + 一个尾巴」，再整体取模。所以可以用快速幂，而不能真把 <code>3^333</code> 乘出来（<code>n ≤ 1000</code>，真值远超 64 位）。</p>
 <p><strong>边界与易错</strong>：</p>
-<ul><li><code>n = 2</code> 返回 1、<code>n = 3</code> 返回 2 必须特判：题面要求<strong>至少切一刀</strong>，不特判时 <code>n = 2</code> 会走到 <code>tail = 2</code> 的公式算出 2（错的），<code>n = 3</code> 算出 2 碰巧对但 <code>n = 2</code> 错。</li><li>原版局部变量名叫 <code>power</code>，与函数 <code>power</code> 同名；Java 里方法名和变量名分属不同命名空间能过，<strong>C++ 里局部变量会遮蔽函数名，<code>power(...)</code> 直接编译失败</strong>。转写时改名为 <code>cnt</code>，注释已标。</li><li><code>tail</code> 三种取值的判断顺序别写反：<code>n % 3 == 1</code> 要优先于「否则」。</li></ul>
+<ul><li><code>n = 2</code> 返回 1、<code>n = 3</code> 返回 2 必须特判：题面要求<strong>至少切一刀</strong>，不特判时 <code>n = 2</code> 会走到 <code>tail = 2</code> 的公式算出 2（错的），<code>n = 3</code> 算出 2 碰巧对但 <code>n = 2</code> 错。</li><li>原版局部变量名叫 <code>power</code>，与函数 <code>power</code> 同名；<strong>C++ 里局部变量会遮蔽函数名，<code>power(...)</code> 直接编译失败</strong>。转写时改名为 <code>cnt</code>，注释已标。</li><li><code>tail</code> 三种取值的判断顺序别写反：<code>n % 3 == 1</code> 要优先于「否则」。</li></ul>
 <p><strong>自测</strong>：<code>2 → 1</code>、<code>3 → 2</code>、<code>4 → 4</code>、<code>5 → 6</code>、<code>6 → 9</code>、<code>10 → 36</code>、<code>1000 → 620946522</code>（本次已运行）。tests 里还用 <code>__int128</code> 精确 DP 对拍了 <code>n = 2..200</code> 的全部结果。这组能抓到「忘了特判 2/3」和「余数 1 没换 4」两个错。</p>
 <p><strong>复杂度</strong>：快速幂 <code>O(log n)</code>，空间 <code>O(1)</code>。<code>n ≤ 1000</code>，指数最多 333。</p>
 <hr>
@@ -58,7 +58,7 @@ long long a = n / k, b = n % k;  // 定义 a，初值 = n / k, b = n % k
 return (int)(power(a + 1, b, mod) * power(a, k - b, mod) % mod);  // 返回这一行表达式的计算结果</code></pre>
 <p><strong>状态与不变量</strong>：暴力 <code>f1(rest, k)</code> 是「剩余 <code>rest</code> 拆成 <code>k</code> 份」的枚举，剪枝 <code>(rest - cur) &gt;= (k - 1)</code> 保证剩下的位置每份至少能放 1。它是必然正确的慢解，只用来对拍。</p>
 <p><strong>边界与易错</strong>：</p>
-<ul><li><strong><code>int</code> 装不下</strong>：Java 签名是 <code>maxValue2(int n, int k)</code>，而题面说 <code>n, k</code> 到 <code>10¹²</code>（<code>int</code> 上限 2.1e9），参数一进来就已经错了。C++ 版改成 <code>long long</code>，<code>power</code> 的指数也改成 <code>long long</code>。</li><li><strong>快速幂要先取模</strong>：<code>a</code> 可达 <code>10¹²</code>，不先 <code>x %= mod</code> 就 <code>x*x</code>，约 <code>10²⁴</code> 直接溢出 <code>long long</code>。原版能过只是因为它参数是 <code>int</code>，这是放宽范围后才会暴露的坑。</li><li><strong>原版 <code>(int)(part1 * part2) % mod</code> 有隐患</strong>：先强转 <code>int</code> 再取模，<code>part1 * part2</code> 超过 2³¹ 时会被截断甚至变负。C++ 版改成先 <code>% mod</code> 再转 <code>int</code>。</li><li>取模乘法：两个余数相乘约 <code>10¹⁸</code>，<code>long long</code> 刚好够，不用 <code>__int128</code>。</li></ul>
+<ul><li>而题面说 <code>n, k</code> 到 <code>10¹²</code>（<code>int</code> 上限 2.1e9），参数一进来就已经错了。C++ 版改成 <code>long long</code>，<code>power</code> 的指数也改成 <code>long long</code>。</li><li><strong>快速幂要先取模</strong>：<code>a</code> 可达 <code>10¹²</code>，不先 <code>x %= mod</code> 就 <code>x*x</code>，约 <code>10²⁴</code> 直接溢出 <code>long long</code>。原版能过只是因为它参数是 <code>int</code>，这是放宽范围后才会暴露的坑。</li><li><strong>原版 <code>(int)(part1 * part2) % mod</code> 有隐患</strong>：先强转 <code>int</code> 再取模，<code>part1 * part2</code> 超过 2³¹ 时会被截断甚至变负。C++ 版改成先 <code>% mod</code> 再转 <code>int</code>。</li><li>取模乘法：两个余数相乘约 <code>10¹⁸</code>，<code>long long</code> 刚好够，不用 <code>__int128</code>。</li></ul>
 <p><strong>自测</strong>：<code>n=10, k=3 → 36</code>（4×3×3，即 <code>(3+1)¹ · 3²</code>）、<code>n=10¹², k=3 → 777778650</code>（本次已运行）。tests 里对 <code>n ≤ 30</code> 的所有 <code>k</code> 与独立暴力对拍，和原版 <code>f1</code> 交叉验证到 <code>n ≤ 22</code>，再跑 7 组 <code>10¹²</code> 边界与 2000 组随机。能抓到「不平均 ≤ 2 就停不下」和「快速幂没先取模」。</p>
 <p><strong>复杂度</strong>：两次快速幂 <code>O(log k)</code>，空间 <code>O(1)</code>。</p>
 <hr>
@@ -80,7 +80,7 @@ for (int i = 0, cur = -1; i &lt; n; i++)  // for 循环：i &lt; n 时执行，�
 <p><strong>复杂度</strong>：排序 <code>O(n log n)</code>，扫描 <code>O(n)</code>，空间 <code>O(1)</code>（不计排序）。暴力 <code>O(n!)</code> 只用于 <code>n ≤ 7</code>。</p>
 <hr>
 <span id="problem-code03_meetingmonopoly2" aria-hidden="true"></span><h3 id="p4">四、Code03（续）：P1803 的数据量版本</h3>
-<p><strong>关键观察</strong>：题意完全一样，但洛谷 P1803 是会议数 <code>10⁶</code>、开始/结束时间也都在 <code>10⁶</code> 以内。课件明确说「排序会超时，C++ 的同学可能不会，但是 Java 的同学会」「根据这个数据量，最优解一定不是排序」。时间范围小，就用<strong>桶</strong>把排序换掉：只关心「以 <code>end</code> 结束的所有会议里，最晚的开始时间是多少」。</p>
+<p><strong>关键观察</strong>：题意完全一样，但洛谷 P1803 是会议数 <code>10⁶</code>、开始/结束时间也都在 <code>10⁶</code> 以内。课件明确说「排序会超时，C++ 的同学可能不会，最优解一定不是排序」。时间范围小，就用<strong>桶</strong>把排序换掉：只关心「以 <code>end</code> 结束的所有会议里，最晚的开始时间是多少」。</p>
 <p><strong>关键一步</strong>：</p>
 <pre><code>// 【语法提示】if / else 根据条件走不同分支；++ 加 1，-- 减 1；min / max 取较小 / 较大的值
 latest[end] = max(latest[end], start);      // 读入时建桶
@@ -138,9 +138,6 @@ ans += (cnts.count(0) ? cnts[0] : (maxCnt &gt; 1 ? 1 : 0));</code></pre>
 <p><strong>自测</strong>：<code>{6,10} → 5</code>（闭包 <code>{6,10,4,2,8}</code>，本次已运行）；10⁵ 个 0 → <code>10⁵</code>。tests 里 3000 组随机（<code>n ≤ 8</code>、值 0..30）与 <code>len1</code> 暴力（真按定义跑到长度不变）对拍，另加 500 组不变量检查（结果在合理范围、单元素数组长度仍为 1）。能抓到「重复元素被当成闭包重算」和「0 的三种情况混在一起」。</p>
 <p><strong>复杂度</strong>：<code>O(n log V)</code>（<code>gcd</code> 的复杂度，<code>V</code> 为值域），哈希表均摊 <code>O(n)</code>；空间 <code>O(n)</code>。</p>
 <hr>
-<h3>Java 与 C++ 的差异（只列会影响写错的）</h3>
-<table><thead><tr><th>点</th><th>说明</th></tr></thead><tbody><tr><td>类结构</td><td>原 <code>public class CodeNN_Xxx</code> 改成 <code>struct CodeNN_Xxx</code> + <code>static</code> 方法；LeetCode 题提交时类名改 <code>Solution</code>，洛谷改 <code>Main</code></td></tr><tr><td>静态数组</td><td>Java 的 <code>static int[] latest</code> 改成 <code>inline static int latest[MAXN]</code>（C++17），不用类外再定义</td></tr><tr><td>比较器</td><td>Java <code>(a,b) -&gt; a[1]-b[1]</code> 返回 <code>int</code>，C++ lambda 必须返回 <code>bool</code>（<code>a[1] &lt; b[1]</code>），且不能用减法避免溢出</td></tr><tr><td><code>PriorityQueue</code></td><td>Java 默认小根堆、可传自定义比较器；C++ 对应 <code>priority_queue&lt;T, vector&lt;T&gt;, greater&lt;T&gt;&gt;</code> 或自定义 <code>operator()</code>（Code05 两个方向相反）</td></tr><tr><td>命名遮蔽</td><td>Java 方法名与局部变量名互不干扰；C++ 局部变量（<code>power</code>、<code>gcd</code>）会遮蔽同名函数，必须改名或写 <code>类名::</code> 限定</td></tr><tr><td>整数宽度</td><td>Java 的 <code>int</code> 静默回绕，C++ 有符号溢出是 UB；<code>10¹²</code> 级参数、<code>(int)(a*b)</code> 这类强转都要复核</td></tr><tr><td><code>HashMap</code></td><td><code>unordered_map</code>；<code>getOrDefault</code> 对应 <code>find</code> + <code>count</code> 两次判断</td></tr><tr><td>随机数</td><td><code>Math.random()</code> 换成固定种子的 <code>mt19937</code>，对拍可复现</td></tr><tr><td>快读</td><td><code>StreamTokenizer</code> 换成 <code>fread</code> 手写 <code>readInt</code>（P1803 必需）</td></tr></tbody></table>
-<p>数据范围：砍竹子 <code>n ≤ 1000</code>；分成 k 份 <code>n, k ≤ 10¹²</code>；435 时间 <code>±5×10⁴</code>；P1803 <code>n, 时间 ≤ 10⁶</code>；1353 <code>n ≤ 10⁵</code>、天 <code>≤ 10⁵</code>；502 <code>n ≤ 10⁵</code>、<code>k ≤ 10⁵</code>；差值闭包未给范围（按原样 <code>int</code>）。</p>
 <details>
 <summary>编译、自测与验证记录（点开）</summary>
 <ul><li>编译：7 个实现 + <code>tests.cpp</code>，<code>g++ -std=c++17 -O2 -Wall</code> 全部 0 error、0 warning（本次实跑）。</li><li><code>tests.cpp</code> 实跑输出（原样）：</li></ul>

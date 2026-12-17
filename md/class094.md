@@ -204,17 +204,6 @@ dp[j] = −1 表示「凑不出恰好 j 秒」
 
 **复杂度**：`O(n log n + n·m)` 时间，`O(m)` 空间。
 
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | 说明 |
-| --- | --- |
-| `PriorityQueue<double[]>` | C++ 用 `priority_queue<array<double,3>, ..., cmp>`，`cmp` 返回 `c1[2] < c2[2]` 才是「大顶」 |
-| `Arrays.sort(int[][], cmp)` | C++ 的 `int[2]` 不能直接 sort/赋值，一律换 `std::array<int,2>` |
-| 乘法溢出 | Code06 比较器 `c*b` 到 10¹⁰，两侧都要 `long long` |
-| 隐式 0 初始化 | Java 静态数组默认 0 顺带给全了 dp 边界；C++ 要显式清零（Code05 已处理） |
-| 字符串拼接 | Code02 用 `string(cnt/2, ch)` 直接生成重复串，比逐字符 `+=` 干净 |
-| 输出 | Code04 用 `printf("%.5f")`，和 Java 的 `String.format` 不同，注意别丢精度位 |
-
 <details>
 <summary>编译、自测与验证记录（点开）</summary>
 

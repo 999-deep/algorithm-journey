@@ -204,18 +204,6 @@ for (int sick : initial)
 
 ---
 
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | Java 原实现 | C++ 写法 | 影响 |
-| --- | --- | --- | --- |
-| 行/列索引表 | `HashMap<Integer,Integer>` | `unordered_map<int,int>` | 用 `count()` 判存在、`[]` 取值 |
-| 会议结构 | `int[][] meetings` | `vector<array<int,3>>&` | 排序 lambda 里按 `e[2]` 比 |
-| 布尔标签 | `boolean[] secret` | `inline static bool secret[MAXN]` | `union_` 里 `secret[fy] \|= secret[fx]` |
-| 排序 | `Arrays.sort(meetings, (a,b) -> a[2]-b[2])` | `sort(meetings.begin(), meetings.end(), cmp)` | 别用相减冒充比较器 |
-| 集合计数 | `int sets` | `inline static int sets` | Code01 里 `union_` 负责 `sets--` |
-| 成员名 `size` | 与 `size()` 无冲突 | 和 `std::size` 同名，靠成员遮蔽 | 能编过，建议叫 `sz` |
-| 答案类型 | `int` | `int`，Code03 内部计数用 `long long` | `C(30000,2)+30000` 接近 `int` 上限但未超 |
-
 <details>
 <summary>编译、自测与验证记录（点开）</summary>
 

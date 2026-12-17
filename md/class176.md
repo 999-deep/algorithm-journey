@@ -25,11 +25,11 @@
 | --- | --- | --- |
 | [Code01_MoAlgorithm1.cpp](../cpp/class176/Code01_MoAlgorithm1.cpp) / [Code01_MoAlgorithm2.cpp](../cpp/class176/Code01_MoAlgorithm2.cpp) | [SP3267](https://www.luogu.com.cn/problem/SP3267) / [DQUERY](https://www.spoj.com/problems/DQUERY/) | ACM；fread 快读 / 奇偶排序 + cin |
 | [Code02_QueryFromB1.cpp](../cpp/class176/Code02_QueryFromB1.cpp) / [Code02_QueryFromB2.cpp](../cpp/class176/Code02_QueryFromB2.cpp) | [P2709](https://www.luogu.com.cn/problem/P2709) | ACM；fread 快读 / cin |
-| [Code03_SockFromZ1.cpp](../cpp/class176/Code03_SockFromZ1.cpp) / [Code03_SockFromZ2.cpp](../cpp/class176/Code03_SockFromZ2.cpp) | [P1494](https://www.luogu.com.cn/problem/P1494) | ACM；fread 快读 / cin（Java 卡常，C++ 才过） |
+| [Code03_SockFromZ1.cpp](../cpp/class176/Code03_SockFromZ1.cpp) / [Code03_SockFromZ2.cpp](../cpp/class176/Code03_SockFromZ2.cpp) | [P1494](https://www.luogu.com.cn/problem/P1494) | ACM；fread 快读 / cin（注意常数） |
 | [Code04_BloodyString1.cpp](../cpp/class176/Code04_BloodyString1.cpp) / [Code04_BloodyString2.cpp](../cpp/class176/Code04_BloodyString2.cpp) | [P3709](https://www.luogu.com.cn/problem/P3709) | ACM；fread 快读 / cin |
 | [Code05_XorSequence1.cpp](../cpp/class176/Code05_XorSequence1.cpp) / [Code05_XorSequence2.cpp](../cpp/class176/Code05_XorSequence2.cpp) | [P4462](https://www.luogu.com.cn/problem/P4462) | ACM；fread 快读 / cin |
 | [Code06_MoWithModify1.cpp](../cpp/class176/Code06_MoWithModify1.cpp) / [Code06_MoWithModify2.cpp](../cpp/class176/Code06_MoWithModify2.cpp) | [P1903](https://www.luogu.com.cn/problem/P1903) | ACM；fread 快读（带 nextChar）/ cin |
-| [Code07_UniqueNumbers1.cpp](../cpp/class176/Code07_UniqueNumbers1.cpp) / [Code07_UniqueNumbers2.cpp](../cpp/class176/Code07_UniqueNumbers2.cpp) | [SP30906](https://www.spoj.com/problems/ADAUNIQ/) | ACM；fread 快读 / cin（Java 卡常） |
+| [Code07_UniqueNumbers1.cpp](../cpp/class176/Code07_UniqueNumbers1.cpp) / [Code07_UniqueNumbers2.cpp](../cpp/class176/Code07_UniqueNumbers2.cpp) | [SP30906](https://www.spoj.com/problems/ADAUNIQ/) | ACM；fread 快读 / cin |
 | [Code08_MachineLearning1.cpp](../cpp/class176/Code08_MachineLearning1.cpp) / [Code08_MachineLearning2.cpp](../cpp/class176/Code08_MachineLearning2.cpp) | [CF940F](https://www.luogu.com.cn/problem/CF940F) | ACM；fread 快读 / cin |
 | [tests.cpp](../cpp/class176/tests.cpp) | — | `#define NO_MAIN` 后 include 全部，8 题 × 两版 × 100 组对拍 |
 
@@ -70,7 +70,7 @@
 
 1. `k` 是值域上界，`cnt` 只开 `k+1`；清数组清 `0..k`。
 2. 答案按 `query[i].id` 回填。
-3. **`sum` 用 `int`**（原 Java 两版都是 int）。`n = 5×10⁴` 时 `Σ c²` 的理论极值是 `(5×10⁴)² = 2.5×10⁹`，已经超 `int`；洛谷数据没卡到这个上界，所以原实现能过。自己写建议直接 `long long`——这一点在实测记录里标成待核实。
+3. **`sum` 用 `int`**。`n = 5×10⁴` 时 `Σ c²` 的理论极值是 `(5×10⁴)² = 2.5×10⁹`，已经超 `int`；洛谷数据没卡到这个上界，所以原实现能过。自己写建议直接 `long long`——这一点在实测记录里标成待核实。
 
 **自测**（已运行）：`n=6, m=4, k=3, arr=1 3 2 2 1 3`，查询 `(1,6)(2,4)(3,5)(1,3)` → `12 / 5 / 5 / 3`。
 
@@ -97,7 +97,7 @@ ans2 = len * (len - 1)      // 分母
 
 1. 分母是 `len(len-1)`，不是 `len(len-1)/2`：分子按有序对算，分母也得按有序对算，两边同时乘 2 才等价。
 2. `sum` 在 `del` 里会先减后加，中间瞬间可能为负，用 `long long` 无所谓，别用无符号。
-3. Java 版卡常（原注释明说「本题卡常，无法通过所有测试用例」），C++ 版逻辑完全一样才过；这不是算法错。
+3. 原实现卡常（原注释明说「无法通过所有测试用例」），C++ 版逻辑完全一样才过；这不是算法错。
 4. `gcd(0, x) = x`，`ans1 = 0` 时约分后是 `0/1`。
 
 **自测**（已运行）：`n=4, arr=1 2 1 2`，查询 `(1,4)(1,2)(2,3)` → `1/3 / 0/1 / 0/1`。
@@ -170,7 +170,6 @@ cnt1[num] == maxCnt && cnt2[cnt1[num]] == 1
 2. 先挪 l、r，再挪时间——或者反过来也行，但**必须挪完 l/r 再挪 t**，因为 `moveTime` 要用当前窗口判断 `pos` 在不在里面。
 3. `cnt` 大小按颜色上限 1e6 开；多测要清 `cnt/kind/arr`。
 4. `kind` 只统计「出现至少一次的种类数」，和 Code01 完全一致。
-5. 操作符用字符读入：Java 的 `nextChar` 在 C++ 里对应 `FastReader::nextChar`。
 
 **自测**（已运行）：`n=5, arr=1 2 3 4 5`，操作 `Q 1 5 / R 2 1 / Q 1 5 / Q 2 3 / R 5 3 / Q 1 5` → `5 / 4 / 2 / 3`。
 
@@ -191,7 +190,7 @@ cnt1[num] == maxCnt && cnt2[cnt1[num]] == 1
 1. 输入 `l r pos` 全是 0-based，建 `query/update` 时统一 `+1` 转成内部 1-based；输出仍按输入顺序。
 2. 块长 `n^(2/3)`，排序键 `(bi[l], bi[r], t)`，和 Code06 一致。
 3. `curCnt` 初值 0；`moveTime` 里同样用交换。
-4. Java 版卡常，C++ 版才能过。
+4. C++ 版才能过。
 
 **自测**（已运行）：`n=5, arr=1 2 2 3 1`，操作 `2 0 4 / 1 3 1 / 2 0 4 / 2 2 2` → `1 / 0 / 1`。
 
@@ -229,19 +228,6 @@ ans[id] = ret;
 
 ---
 
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | 说明 |
-| --- | --- |
-| 类内静态字段 | Java 的 `public static int[] cnt` 改成 `struct` 里的 `inline static int cnt[MAXN]`，每个 `struct` 是独立作用域，所以 16 个文件能一起 include 进 `tests.cpp` |
-| 比较器 | `Comparator<int[]>` / 内部类 → `static bool QueryCmp(const Query&, const Query&)` + `std::sort`；`query` 仍从下标 1 开始 |
-| 快读 | `BufferedReader + StringTokenizer` 的 `FastReader` → `fread` 手写 `readByte/nextInt`，Code06 另加 `nextChar`；`*2` 版本保留 `cin/cout` + `sync_with_stdio(false)` |
-| 数学函数 | `Math.sqrt` / `Math.pow` → `std::sqrt` / `std::pow`，**必须 `#include <cmath>`**；`Code01_MoAlgorithm1.cpp` 第一版漏了，编译报 `'sqrt' is not a member of 'std'`，加上即修复 |
-| 数组默认值 | 静态数组零初始化，但**多次调用要手动清**：`cnt` 清到值域上界、`kind/num/maxCnt/curCnt/cntq/cntu` 归零 |
-| 整数类型 | Code03/Code05 的 `sum/cnt/ans` 是 `long long`，输出用 `%lld`；Code02 的 `sum` 保持 `int`（原版如此，理论会溢出，见待核实） |
-| 下标换算 | Code07 输入 0-based 要 +1；Code08 与 Code06 是 1-based；Code05 窗口左端点是 `l-1` |
-| 交换语义 | `moveTime` 里 `arr[pos]` 与 `update[t].val` 互换，Java 用临时变量，C++ 一样，别写成单向赋值 |
-
 <details>
 <summary>编译、自测与验证记录（点开）</summary>
 
@@ -257,7 +243,7 @@ ans[id] = ret;
   - Code08：n ≤ 20，暴力算出现次数集合的 mex。
 - 16 个 main 也各自实跑了一组样例输入（与上面「自测」逐条一致），输出全部符合预期，两条实现路径（fread 快读 / cin）结果相同。
 - 待核实：
-  1. Code02 的 `sum` 用 `int`：`n = 5×10⁴` 时 `Σ c²` 理论上界 `2.5×10⁹` 超出 int 范围，洛谷数据未卡；仓库按原 Java 保持 int，未改。
+  1. Code02 的 `sum` 用 `int`：`n = 5×10⁴` 时 `Σ c²` 理论上界 `2.5×10⁹` 超出 int 范围，洛谷数据未卡；未改。
   2. P1903 洛谷加强版题面的精确 `n, m` 上限（代码按 `MAXN = 200001` 开，足够覆盖 1.3×10⁵ 量级）。
   3. Code05 的 `MAXS = 1<<20` 沿用原值；按 `arr[i] ≤ 10⁵ < 2¹⁷` 推，前缀异或值域实际只需 `2¹⁷`，这里属于保守开大。
 

@@ -47,7 +47,7 @@ while (!st.empty()) {  // 当 !st.empty() 成立时循环
 }</code></pre>
 <p><strong>状态与不变量</strong>：栈里是「已经知道、但还没访问」的节点。它们都是当前已访问路径上各节点的兄弟方向待访问节点，数量随树高线性增长，所以最坏 O(h)，不是 O(n)。</p>
 <p><strong>边界与易错</strong>：</p>
-<ul><li>两个 <code>if</code> 顺序反了，弹出顺序变成「根、右、左」——7 节点树上会输出 <code>1 3 7 6 2 5 4</code>，不是先序。</li><li>空树必须单独判：空栈上 <code>top()</code> 是未定义行为。本实现整段包在 <code>if (head != nullptr)</code> 里，空树不输出任何字符（连换行也没有）。</li><li>Java 的 <code>pop()</code> 返回元素，C++ 的 <code>pop()</code> 返回 <code>void</code>，所有 <code>head = stack.pop()</code> 都要拆成 <code>top()</code> + <code>pop()</code>。</li></ul>
+<ul><li>两个 <code>if</code> 顺序反了，弹出顺序变成「根、右、左」——7 节点树上会输出 <code>1 3 7 6 2 5 4</code>，不是先序。</li><li>空树必须单独判：空栈上 <code>top()</code> 是未定义行为。本实现整段包在 <code>if (head != nullptr)</code> 里，空树不输出任何字符（连换行也没有）。</li><li>C++ 的 <code>pop()</code> 返回 <code>void</code>，所有 <code>head = stack.pop()</code> 都要拆成 <code>top()</code> + <code>pop()</code>。</li></ul>
 <p><strong>自测</strong>：7 节点树 → <code>1 2 4 5 3 6 7</code>（本次已运行）。抓「压栈顺序反了」和「忘了判空树」。</p>
 <p><strong>复杂度</strong>：时间 O(n)，每节点入栈一次、出栈一次；额外空间 O(h)。</p>
 <hr>
@@ -130,8 +130,6 @@ while (!st.empty()) {  // 当 !st.empty() 成立时循环
 <p><strong>空间为什么是 O(h)</strong>：PPT 原话是「递归和非递归都需要二叉树高度 h 的空间来保存路径，方便回到上级去」。差别只在放在哪：递归放系统调用栈（会爆），迭代放堆上的 <code>std::stack</code>（只受内存限制）。两栈版是唯一例外，<code>collect</code> 要装全部节点，所以 O(n)。</p>
 <p><strong>PPT 还点了一句</strong>：存在时间 O(n)、额外空间 O(1) 的遍历——Morris 遍历，比较难也比较冷门，放在【扩展】课。它的思路正是借用叶子空着的右指针当「回上级」的路，从而不需要这段路径空间。</p>
 <hr>
-<h3>Java 与 C++ 的差异（只列会影响写错的）</h3>
-<table><thead><tr><th>点</th><th>说明</th></tr></thead><tbody><tr><td><code>Stack</code></td><td><code>Stack&lt;TreeNode&gt;</code> → <code>std::stack&lt;TreeNode*&gt;</code>；<code>isEmpty()</code> → <code>empty()</code>；<code>pop()</code> 返回 <code>void</code>，必须 <code>top()</code> + <code>pop()</code>，原 Java 的 <code>head = stack.pop()</code> 要拆两行</td></tr><tr><td>集合</td><td><code>List&lt;Integer&gt;</code> / <code>ans.add(x)</code> → <code>vector&lt;int&gt;</code> / <code>ans.push_back(x)</code></td></tr><tr><td>指针判空</td><td><code>null</code> → <code>nullptr</code>；<code>TreeNode</code> 构造里显式 <code>left(nullptr), right(nullptr)</code>，否则野指针</td></tr><tr><td>打印格式</td><td>每个值后一个空格、最后换行；空树<strong>不输出任何字符</strong>（连换行都没有），tests 按整串比对</td></tr><tr><td>多版本命名</td><td>原 Java 两个后序用不同函数名（<code>postorderTraversalTwoStacks</code> / <code>...OneStack</code>）；提交 LeetCode 时都改成 <code>postorderTraversal</code>，二选一</td></tr><tr><td>提交</td><td>外层 <code>struct</code> 改名 <code>Solution</code>，删掉四个打印版和 <code>main</code>，只留返回 <code>vector&lt;int&gt;</code> 的函数</td></tr></tbody></table>
 <details>
 <summary>编译、自测与验证记录（点开）</summary>
 <ul><li>编译：<code>g++ -std=c++17 -O2 -Wall cpp/class018/BinaryTreeTraversalIteration.cpp</code>，0 error、0 warning；<code>tests.cpp</code> 同样 0 error、0 warning。</li><li>demo main 本次实跑输出：先序 <code>1 2 4 5 3 6 7</code>、中序 <code>4 2 5 1 6 3 7</code>、后序两栈 <code>4 5 2 6 7 3 1</code>、后序一栈 <code>4 5 2 6 7 3 1</code>。</li><li><code>tests.cpp</code> 本次实跑：<code>all pass</code>。检查项：空树八个接口全空（打印版连换行都没有）；单节点；样例树逐项；3000 轮 0~12 节点随机树，四个打印版按输出字符串比对、四个返回版按数组比对，参考实现是独立递归版；200000 左链 / 右链；200000 随机大树（长度、两版后序一致、中序与后序多重集合相同）。</li><li>额外验证（临时探针，未入库）：把一栈后序的 <code>h</code> 初值改成 <code>nullptr</code> 后与正确版对拍 6230 棵树，2985 棵不一致；最小反例「根 2 + 左孩子 4」输出 <code>2</code> 而非 <code>4 2</code>，确认 <code>h</code> 必须用非空哨兵起步。</li><li>深度说明：本集全为迭代实现，不涉及递归爆栈；200000 节点链本次实跑通过。</li></ul>

@@ -207,7 +207,7 @@ LCA 用 **dfn 序 RMQ**：先序遍历时 `rmq[dfn[u]][0] = fa(u)`，则 `lca(x,
 
 1. tarjan 用完的 `dfn` 要重置：`buildRmq` 里 `cntd = 0` 重新编号。
 2. `fa(lca)` 可能是 0，`useCnt[0]` 会变负，但统计只跑 1..ebccCnt，0 号不参与。
-3. `ans` 沿用原 Java 的 `int`；点权总和超过 2³¹ 会溢出，这里保持原样（见文末待核实）。
+3. 点权总和超过 2³¹ 会溢出，这里保持原样（见文末待核实）。
 4. `dfs` 建 RMQ 和 `dfsOnTree` 仍是递归，5×10⁵ 的链本地必须 `-Wl,--stack,268435456`，否则直接 `0xC00000FD`。
 
 **自测**：
@@ -317,18 +317,6 @@ ans *= power2[m - total];      // 边双内部的边全自由
 **复杂度**：tarjan + 缩点 + 一次树 dp，`O(n + m)` 时间、`O(n + m)` 空间。
 
 ---
-
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | 说明 |
-| --- | --- |
-| 递归深度 | 链上递归深度 = n（3×10⁵ ~ 5×10⁵），C++ 默认 1MB 栈必崩；本地统一加 `-Wl,--stack,268435456`，交题用 tarjan2 / dpOnTree2 的手写栈帧 |
-| 判父边 | 用 `(e ^ 1) == preEdge`，不能写 `v == fa`；`cntg` 从 1 起、`nxt[++cntg]` 使第一条边编号为 2，正反边才成 `(2i, 2i+1)` |
-| 大数组 | Java 的 `int[]` 在堆上；C++ 全放 `struct` 的 `inline static`，否则 main 里几个 5×10⁵ 数组就溢出栈 |
-| 重边处理 | Java 用 `long` 打包再排序；C++ 用 `pair<int,int>` + `sort` + `unique`（Code04） |
-| 二进制输出 | `Integer.toBinaryString` 在 C++ 里没有，手写从高位到低位取位（Code04） |
-| 溢出 | Code05 原 Java 用 `int ans`，C++ 保持 `int`，不擅自改 `long long` |
-| 连通区 | Code06 明确多连通区，倍增表按 `block` 分树建；其余题靠题面「连通」，只从 1 号点跑 |
 
 <details>
 <summary>编译、自测与验证记录（点开）</summary>

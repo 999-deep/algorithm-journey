@@ -62,7 +62,7 @@ if (!map.count(sum)) map[sum] = i;                             // ② 后放，�
 <p>①必须先于②：否则 <code>aim == 0</code> 时会查到自己的位置，把空子数组算成长度 0 的候选，还会污染「最早位置」。</p>
 <p><strong><code>map[0] = -1</code> 的作用</strong>：空前缀记为位置 <code>-1</code>，于是子数组正好从下标 0 开始时 <code>i - (-1) = i+1</code>，不用特判。漏了这一行，所有「从头开始」的答案全丢。</p>
 <p><strong>边界与易错</strong>：</p>
-<ul><li>多组数据的 <code>map.clear()</code> 必须放在 <code>compute()</code> 第一行（原 java 就是），漏了会串组。</li><li>「最早出现」写成「最新出现」，最长直接退化成最短。</li><li><code>sum</code> 沿用 <code>int</code>，需要元素量级保证总和不出 <code>2³¹</code>。</li></ul>
+<ul><li>多组数据的 <code>map.clear()</code> 必须放在 <code>compute()</code> 第一行，漏了会串组。</li><li>「最早出现」写成「最新出现」，最长直接退化成最短。</li><li><code>sum</code> 沿用 <code>int</code>，需要元素量级保证总和不出 <code>2³¹</code>。</li></ul>
 <p><strong>自测</strong>：<code>5 3 / 1 2 3 4 5</code> → <code>2</code>（只有 <code>3</code> 或 <code>1 2</code>）；<code>3 0 / 0 0 0</code> → <code>3</code>（本次均已运行）。第二组专抓「先放后查」：先放的话 <code>aim=0</code> 每步都查到自身，答案是 0。</p>
 <p><strong>复杂度</strong>：时间 <code>O(n)</code>，空间 <code>O(不同前缀和个数) ≤ O(n)</code>。</p>
 <hr>
@@ -87,7 +87,7 @@ map[sum] = (map.count(sum) ? map[sum] : 0) + 1;     // 后加</code></pre>
 <pre><code>p == q   ⟺   区间和 == 0</code></pre>
 <p>0 乘 0 天然不参与等式，正好对上「0 既不是正数也不是负数」。<strong>这一步是本题全部难点，剩下就是 <code>aim = 0</code> 的 Code02。</strong></p>
 <p><strong>状态与不变量</strong>：<code>map[前缀和] = 最早位置</code>；前缀和落在 <code>[-n, n]</code>，最多 <code>2n+1</code> 种取值。</p>
-<p><strong>关键一步</strong>：<code>P[r+1] - P[l] = 0 ⟺ P[l] = P[r+1]</code>，即「同一个前缀和出现两次，中间那段和为 0」。原 java 写成 <code>if/else</code>：</p>
+<p><strong>关键一步</strong>：<code>P[r+1] - P[l] = 0 ⟺ P[l] = P[r+1]</code>，即「同一个前缀和出现两次，中间那段和为 0」。</p>
 <pre><code>// 【语法提示】if / else 根据条件走不同分支；min / max 取较小 / 较大的值
 if (map.count(sum)) ans = max(ans, i - map[sum]);  // 见过就更新，不覆盖位置
 else map[sum] = i;                                 // 没见过才记</code></pre>
@@ -123,7 +123,7 @@ find = cur &gt;= mod ? (cur - mod) : (cur + p - mod);  // 等价 (cur - mod + p)
 // 如果 map.count(find 成立，执行 ) ans = min(ans, i - map[find])
 if (map.count(find)) ans = min(ans, i - map[find]);
 map[cur] = i;      // 注意：没有 if，直接覆盖</code></pre>
-<p><code>find</code> 用三元式而不是 <code>%</code>，是因为 <code>cur - mod</code> 可能为负，C++/Java 的 <code>%</code> 都向零截断、负余数还是负的。</p>
+<p><code>find</code> 用三元式而不是 <code>%</code>，是因为 <code>cur - mod</code> 可能为负。</p>
 <p><strong>一个能省掉判空的不变式</strong>：最后一次循环 <code>i = n-1</code> 时 <code>cur == mod</code>，于是 <code>find == 0</code>；而 <code>0</code> 一定在 map 里（初始的 <code>-1</code>，或被某个余数为 0 的前缀覆盖）。所以 <code>ans</code> <strong>一定被赋过值</strong>，不会留着 <code>INT_MAX</code> 出去。判定只需 <code>ans == n ? -1 : ans</code>。</p>
 <p><strong>边界与易错</strong>：</p>
 <ul><li><code>mod == 0</code> 必须提前返回 0。</li><li>移掉整段不允许，所以 <code>ans == n</code> 要返回 <code>-1</code>。</li><li><code>ans</code> 初值是 <code>INT_MAX</code>（求最小），不是 0。</li><li>map 必须<strong>无条件覆盖</strong>；写成 <code>if (!map.count(cur)) map[cur] = i;</code> 就变成「最早位置」，最短退化成最长。</li><li><code>cur + nums[i]</code> 的中间值上界 <code>p + 10⁹ &lt; 2³¹</code>（按原题 <code>nums[i], p ≤ 10⁹</code>），<code>int</code> 刚好够；放宽 <code>p</code> 就得换 <code>long long</code>。</li></ul>
@@ -148,8 +148,6 @@ else map[status] = i;  // 否则走这个分支</code></pre>
 <p><strong>自测</strong>：<code>&quot;eleetminicoworoep&quot;</code> → <code>13</code>，<code>&quot;leetcodeisgreat&quot;</code> → <code>5</code>，<code>&quot;bcbcbc&quot;</code> → <code>6</code>（本次均已运行）。再补 <code>&quot;aeiou&quot;</code> → <code>0</code>、<code>&quot;AAEE&quot;</code> → <code>4</code>（<code>tests.cpp</code> 内），后者专抓「把大写当元音」。</p>
 <p><strong>复杂度</strong>：时间 <code>O(n)</code>，空间 <code>O(2⁵) = O(1)</code>。</p>
 <hr>
-<h3>Java 与 C++ 的差异（只列会影响写错的）</h3>
-<table><thead><tr><th>点</th><th>说明</th></tr></thead><tbody><tr><td><code>HashMap</code> → <code>unordered_map</code></td><td><code>containsKey(k)</code> 用 <code>find(k) != end()</code> 或 <code>count(k)</code>；<code>getOrDefault(k, 0)</code> 拆成 <code>count</code> 判断再取值；<code>put</code> 就是 <code>m[k] = v</code></td></tr><tr><td>定长数组</td><td><code>Code07</code> 的 <code>int[32]</code> 直接 <code>int map[32]</code> + 循环填 <code>-2</code>，比 Java 的 <code>Arrays.fill</code> 更直白</td></tr><tr><td>静态成员</td><td>原 <code>static int[] arr</code> / <code>static HashMap</code> 写成 <code>inline static</code>（C++17）；<code>MAXN</code> 用 <code>static const int</code> 才能当数组长度</td></tr><tr><td><code>int</code> 溢出</td><td><code>Code02</code>/<code>Code03</code> 的 <code>sum</code>、<code>Code06</code> 的 <code>cur + nums[i]</code> 都保持 <code>int</code>，和原 java 一致；这两处离上界都不远，改数据范围要重算</td></tr><tr><td>负数取模</td><td>C++ 与 Java 的 <code>%</code> 都是向零截断，所以 <code>Code06</code> 的三元式两边行为相同；换 Python 就不成立</td></tr><tr><td><code>move</code> 遮蔽 <code>std::move</code></td><td>类作用域优先于命名空间作用域，成员函数里写 <code>move(s[i])</code> 调到的就是返回 <code>0~4</code> 的那个，和原 java 一致</td></tr><tr><td>输入输出</td><td>ACM 两题用 <code>ios::sync_with_stdio(false); cin.tie(nullptr);</code>，多组数据 <code>while (cin &gt;&gt; n)</code> 等价于原 <code>StreamTokenizer</code> 读到 EOF</td></tr><tr><td>嵌套类</td><td><code>Code01</code> 的题面类是内部类 <code>NumArray</code>，C++ 保留为 <code>Code01_PrefixSumArray::NumArray</code>，避免在 <code>tests.cpp</code> 里撞名</td></tr><tr><td>演示 main</td><td>五个 LeetCode 文件原本没有 <code>main</code>，cpp 里补了最小演示，外面套 <code>#ifndef NO_MAIN</code>，<code>tests.cpp</code> 用 <code>#define NO_MAIN</code> 全部屏蔽</td></tr><tr><td>提交改名</td><td>牛客两题把 <code>struct</code> 名改成 <code>Main</code>；LeetCode 五题改成 <code>Solution</code>（<code>Code01</code> 改内层 <code>NumArray</code>）</td></tr></tbody></table>
 <details>
 <summary>编译、自测与验证记录（点开）</summary>
 <ul><li>编译：七个实现文件 + <code>tests.cpp</code> 全部用 <code>g++ -std=c++17 -O2 -Wall</code> 单独编译，<strong>0 error、0 warning</strong>，无栈溢出风险，未加 <code>-Wl,--stack</code>。</li><li>各文件 demo main 本次实跑输出：</li></ul>

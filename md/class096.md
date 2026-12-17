@@ -166,21 +166,6 @@ for (int i = 1; i < MAXN; i++) {
 
 ---
 
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | 说明 |
-| --- | --- |
-| 类名 | 保留 `struct Code01_BashGameSG` 等原名；洛谷提交时改成 `Main` |
-| `String` 记忆化数组 | `Code03/Code04` 的 `dp` 原版是 `String` 数组 + `null` 判空；C++ 改成 `signed char`（0 没算/1 后手/2 先手）配 `name()`，`Code04` 的 `201³` 只有 8 MB |
-| 静态成员 | 原版 `public static int[] sg`，C++17 用 `inline static`，不必类外定义 |
-| `boolean[]` | `Arrays.fill` → `std::fill`；大小依赖输入时用 `vector<char>` |
-| ACM 题 IO | 原版 `BufferedReader + StreamTokenizer + PrintWriter`；C++ 关同步即可，`Code05_EDGame2`/`Code06` 把 IO 抽成 `solve(istream&, ostream&)` 以便对拍，行为与原版一致 |
-| 返回值 | `"先手"/"后手"` 用 `std::string`，比较用 `==`；`Code06` 的 `compute()` 返回带换行的字符串，`main` 再 `<< "\n"`，和原版一样总共三行 |
-| 递归深度 | `Code03` 约 200 层、`Code04` 约 600 层、`Code05_EDGame1` 约 2000 层，Windows 默认栈够；`Code04` 放大到 `10⁵` 时 `win1` 不能用 |
-| 性能修正 | `Code03` 的 `win2` 按 `m` 缓存 sg 表，否则 main 的 `10⁶` 次调用每次重建，实际跑不完 |
-
-数据范围（按源码头注释核对）：`Code02` 每堆 `< 1000`、`n ≤ 200`；`Code03/Code04` 验证用 `MAXN=101/201`（`Code04` 题面每堆 `≤ 10⁵`，交题时需放大 `MAXN` 与 `f`）；P2148 石子 `≤ 1e9`；P3185 `n ≤ 20`。
-
 <details>
 <summary>编译、自测与验证记录（点开）</summary>
 

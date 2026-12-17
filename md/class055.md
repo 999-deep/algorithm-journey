@@ -170,17 +170,6 @@ return cnt <= pills;
 
 ---
 
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | Java 原实现 | C++ 写法 | 影响 |
-| --- | --- | --- | --- |
-| 单调队列 | `int[] deque = new int[MAXN]` + `h`、`t` | `inline static int deque[MAXN]` + `h`、`t` | 不要用 `std::deque`，常数大且用不上 |
-| 二维队列 | `int[][] deque = new int[MAXN][2]` | `inline static int deque[MAXN][2]` | Code02 存 `(x, y - x)` |
-| 前缀和溢出 | `long[] sum` | `long long sum[MAXN]` | Code01 必须 64 位，`int` 在 `n = 1e5` 时炸 |
-| 哨兵值 | `Integer.MAX_VALUE` / `Integer.MIN_VALUE` | `INT_MAX` / `INT_MIN`（`<climits>`） | Code01/Code02 靠它判无解 |
-| 排序 | `Arrays.sort`（升序） | `std::sort`（半开区间） | Code03 两个数组都要排 |
-| `union` 命名 | 关键字冲突不涉及本集 | 056 集才需要把 `union` 改 `union_` | 本集无 |
-
 ## 编译、自测与验证记录（点开）
 
 <details>

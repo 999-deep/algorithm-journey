@@ -14,7 +14,7 @@
 - [小和问题（牛客，两版实现）](#p2)
 - [翻转对（LeetCode 493）](#p3)
 
-**文件**：[Code01_SmallSum1.cpp](../cpp/class022/Code01_SmallSum1.cpp)（Java 原版逻辑）、[Code01_SmallSum2.cpp](../cpp/class022/Code01_SmallSum2.cpp)（原文件正文是被注释掉的 C++ 对照版）、[Code02_ReversePairs.cpp](../cpp/class022/Code02_ReversePairs.cpp)；对拍在 [tests.cpp](../cpp/class022/tests.cpp)。
+**文件**：[Code01_SmallSum1.cpp](../cpp/class022/Code01_SmallSum1.cpp)、[Code01_SmallSum2.cpp](../cpp/class022/Code01_SmallSum2.cpp)（原文件正文是被注释掉的 C++ 对照版）、[Code02_ReversePairs.cpp](../cpp/class022/Code02_ReversePairs.cpp)；对拍在 [tests.cpp](../cpp/class022/tests.cpp)。
 
 ---
 
@@ -83,12 +83,12 @@ for (int j = m + 1; j <= r; j++) {
 
 右半升序 ⇒ `arr[j]` 随 `j` 只增不减 ⇒ 左半里满足 `arr[i] <= arr[j]` 的恰好是一段**只增不减的前缀** ⇒ `i` 只往右走、`sum` 只加不减，两个指针各走一遍，`O(n)`。
 
-**为什么有两版文件**：`Code01_SmallSum1.java` 是正常 Java 实现；`Code01_SmallSum2.java` 的正文其实是一整段**被注释掉的 C++**（作者用来对照两门语言）。C++ 侧照规范把注释逐字保留，再把同一份代码落成可编译的 `struct` + `main`。两版逻辑一字不差，实质差异只有一处：原版 `sum` 是 `int`，两版 C++ 都升成了 `long long`（小规模结果完全一致，大值下才见差别）。
+C++ 侧把注释逐字保留，再把同一份代码落成可编译的 `struct` + `main`。两版逻辑一字不差，实质差异只有一处：原实现里 `sum` 是 `int`，两版 C++ 都升成了 `long long`（小规模结果完全一致，大值下才见差别）。
 
 **边界与易错**：
 
 1. **`ans` / `sum` 必须 64 位**。`n = 10⁵`、元素全 `10⁷` 时答案是 `10⁷ × n(n-1)/2 = 4.99995×10¹⁶`，`int` 必爆；连 `sum` 自己累加左半都可能超 `int`（`10⁵ × 2³¹` 量级）。
-2. **`sum` 要跨 `j` 保留**。原 Java 把它写在 `for` 的初始化列表里（`for (int j = m+1, i = l, sum = 0; ...)`），效果一样；要是图省事写进循环体每轮清零、而 `i` 却不会回退，先前累加过的左半元素就白丢了。
+2. **`sum` 要跨 `j` 保留**。效果一样；要是图省事写进循环体每轮清零、而 `i` 却不会回退，先前累加过的左半元素就白丢了。
 3. **比较是 `<=`**，题目定义含等号。写 `<` 时 `[2,2]` 会得 0（正确是 2）。
 4. **统计在归并之前**，见上一节的硬约束。
 5. `l == r` 返回 0（区间内没有数对），单元素天然有序。原版没处理 `n = 0`，`smallSum(0,-1)` 会死递归；C++ 的 `main` 里加了保护，注释已标明是新增的。
@@ -141,19 +141,6 @@ for (int i = l, j = m + 1; i <= m; i++) {
 **复杂度**：`O(n log n)` 时间、`O(n)` 空间（`help`）+ `O(log n)` 递归栈。
 
 ---
-
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | 说明 |
-| --- | --- |
-| `long` | Java 的 `long` 是 64 位；Windows 上 C++ 的 `long` 只有 32 位，本集一律写 `long long` |
-| `sum` 的声明位置 | 原 Java 把 `sum` 塞在 `for` 初始化列表里（`int sum = 0`）；C++ 提出来单独声明，否则没法改类型 |
-| 强转顺序 | `(long long)arr[j] * 2`（先转再乘）；写成 `(long long)(arr[j] * 2)` 时 `int` 乘法已经溢出 |
-| 类内静态数组 | `inline static int arr[MAXN]`（C++17），两个 `struct` 各持一份，同一次编译里互不干扰 |
-| LeetCode 接口 | `int reversePairs(vector<int>& arr)` 必须传引用（要原地排序），提交时 `struct` 名改 `Solution` |
-| `main` | 用 `#ifndef NO_MAIN` 包住；`tests.cpp` 先 `#define NO_MAIN` 再 include 三个 cpp，否则符号重定义 |
-| 输入 | 原 `StreamTokenizer` 读到 `TT_EOF` → `while (cin >> n)`；`10⁵` 级输入要 `sync_with_stdio(false)` |
-| `n = 0` | 原版 `smallSum(0,-1)` 死递归，C++ `main` 里补了保护，注释写明是新增 |
 
 <details>
 <summary>编译、自测与验证记录（点开）</summary>

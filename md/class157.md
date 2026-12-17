@@ -16,7 +16,7 @@
 - [Code04 标记永久化：标记不下传](#p4)
 - [Code05 标记永久化 + 可持久化：省掉复制孩子](#p5)
 
-**文件**：五个实现各有两个版本（`1` 是 Java 移植版，`2` 是原 C++ 版，逻辑相同）——[Code01_PointPersistent1.cpp](../cpp/class157/Code01_PointPersistent1.cpp) / [Code01_PointPersistent2.cpp](../cpp/class157/Code01_PointPersistent2.cpp)、[Code02_PointPersistent1.cpp](../cpp/class157/Code02_PointPersistent1.cpp) / [Code02_PointPersistent2.cpp](../cpp/class157/Code02_PointPersistent2.cpp)、[Code03_RangePersistentClassic1.cpp](../cpp/class157/Code03_RangePersistentClassic1.cpp) / [Code03_RangePersistentClassic2.cpp](../cpp/class157/Code03_RangePersistentClassic2.cpp)、[Code04_TagPermanentization1.cpp](../cpp/class157/Code04_TagPermanentization1.cpp) / [Code04_TagPermanentization2.cpp](../cpp/class157/Code04_TagPermanentization2.cpp)、[Code05_RangePersistentLessSpace1.cpp](../cpp/class157/Code05_RangePersistentLessSpace1.cpp) / [Code05_RangePersistentLessSpace2.cpp](../cpp/class157/Code05_RangePersistentLessSpace2.cpp)；对拍在 [tests.cpp](../cpp/class157/tests.cpp)。
+**文件**：五个实现各有两个版本——[Code01_PointPersistent1.cpp](../cpp/class157/Code01_PointPersistent1.cpp) / [Code01_PointPersistent2.cpp](../cpp/class157/Code01_PointPersistent2.cpp)、[Code02_PointPersistent1.cpp](../cpp/class157/Code02_PointPersistent1.cpp) / [Code02_PointPersistent2.cpp](../cpp/class157/Code02_PointPersistent2.cpp)、[Code03_RangePersistentClassic1.cpp](../cpp/class157/Code03_RangePersistentClassic1.cpp) / [Code03_RangePersistentClassic2.cpp](../cpp/class157/Code03_RangePersistentClassic2.cpp)、[Code04_TagPermanentization1.cpp](../cpp/class157/Code04_TagPermanentization1.cpp) / [Code04_TagPermanentization2.cpp](../cpp/class157/Code04_TagPermanentization2.cpp)、[Code05_RangePersistentLessSpace1.cpp](../cpp/class157/Code05_RangePersistentLessSpace1.cpp) / [Code05_RangePersistentLessSpace2.cpp](../cpp/class157/Code05_RangePersistentLessSpace2.cpp)；对拍在 [tests.cpp](../cpp/class157/tests.cpp)。
 
 ---
 
@@ -105,7 +105,7 @@ static void down(int i, int ln, int rn) {
 - `B x` 只改 `t`，不动任何版本，也不新建版本；`Q` 用 `root[t]`，`H` 用 `root[z]`。
 - `sum`、`add`、`lazy` 的乘法都要 `long long`：1e5 次加 1e9，和能到 1e14。
 - `MAXT = 70n`：每次修改 = 路径节点复制 + `down` 的两孩子复制，常数远大于单点修改，实测 1e5 次操作用掉 471 万节点（约 47n）。
-- Java 版逻辑正确但过不了本题时限（通过标准按 C++ 运行时间定），要交 C++。
+- 要交 C++。
 
 **自测**（本次已运行）：`5 8 / 1 2 3 4 5 / Q 1 5 / C 2 4 10 / Q 1 5 / H 1 5 0 / B 0 / Q 1 5 / B 1 / Q 2 3` → `15`、`45`、`15`、`15`、`25`。`B 0` 之后必须查到 0 号版本的 15，`B 1` 之后 `Q 2 3` 是 12+13=25。专抓「`down` 不复制孩子」——那样 `H 1 5 0` 会读到被改过的历史。
 
@@ -175,20 +175,6 @@ else { /* 递归到复制后的孩子 */ }
 
 ---
 
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | 说明 |
-| --- | --- |
-| `left` / `right` / `size` | 与 `std::left`、`std::right`、`std::size` 重名，统一改 `ls` / `rs` / `siz` |
-| 方法名 `add` | Code03 的成员数组也叫 `add`，C++ 不允许同名，方法改 `addRange` |
-| 静态数组 | 原 `new int[MAXN]` 收进 `struct` 的 `static` 成员，统一 `init()` 清 `cnt`（Code03/05 还要清 `t`） |
-| `long` | `sum`、`add`、`lazy` 的中间量全改 `long long`，输出用 `%lld` |
-| 输入 | 1e6 规模用 `fread` 手写读入；普通规模 `cin` 关同步即可 |
-| `MAXT` | 23n / 22n / 70n / 25n 是每题的生命线，按 `4n` 开必挂 |
-| 多组数据 | HDU 4348 读到 EOF，每组重新 `init()`；题 3 是单组 |
-| Java 版过不了 | Code03/05 的 Java 版逻辑对但超时/超空间（标准按 C++ 定），交 C++ 版 |
-| 提交 | 结构体名改 `Main`，删掉本地 `main` 或保留 `#ifndef NO_MAIN` |
-
 <details>
 <summary>编译、自测与验证记录（点开）</summary>
 
@@ -216,6 +202,6 @@ all pass（共 3652 次端到端比对）
   - Code03（SP11470）→ `15 / 45 / 15 / 15 / 25`
   - Code04（P3372）→ `11 / 8 / 20`
   - Code05（HDU4348）→ `4 / 55 / 9 / 15`
-- 待核实：本集没有修改 `cpp/`。`Code05_*` 文件头声称「原 Java 版只读一组数据」，本次未对照 `src/class157` 的 Java 原文核实，只确认了 C++ 版确实按多组读到 EOF 处理；`SP11470` 的 Java 版「过不了」也来自源码注释，未实跑 Java。
+- 待核实：本集没有修改 `cpp/`。只确认了 C++ 版确实按多组读到 EOF 处理。
 
 </details>

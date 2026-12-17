@@ -22,7 +22,7 @@
 - [邮递员（洛谷 P3443）](#p10)
 - [丁香之路（洛谷 P6628）](#p11)
 
-**文件**：每题两个文件——`...1` 是逐行转写版（`main` 调迭代版），`...2` 是原 java 里注释掉的那份参考实现（全局数组 + 自由函数，`main` 调递归版）。两版逻辑等价，本集全部样例都实测输出一致。
+**文件**：每题两个文件——`...1` 是逐行转写版（`main` 调迭代版），`...2` 是参考实现（全局数组 + 自由函数，`main` 调递归版）。两版逻辑等价，本集全部样例都实测输出一致。
 
 | 题 | 文件 |
 | --- | --- |
@@ -388,7 +388,7 @@ static void decompress() {
 - 序列内部的点度数是 `2` 的倍数倍，压缩后必须 `in == out`；任意一个点不平衡就无解。
 - `getLinkEnd` 要防环（`vis` 检查），否则输入里若有首尾相接的链会死循环。
 - 展开时从 `cntp - 1` 开始，`cntp` 那位是起点，已经手动放过了。
-- 转写注意：原 java 在 `linkEdge` 里用了局部变量 `a, b` 遮蔽同名全局数组，C++ 版保留了这种写法——**能编译但极其容易看错**，读代码时留意作用域。
+- C++ 版保留了这种写法——**能编译但极其容易看错**，读代码时留意作用域。
 
 **自测**：
 
@@ -434,19 +434,6 @@ static long long compute(int start, int end) {
 **复杂度**：单次 `compute` 是 `O(n α(n) + n log n)`，对 `n` 个终点共 `O(n^2 log n)`，空间 `O(n + m)`。
 
 ---
-
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | 说明 |
-| --- | --- |
-| 输入输出 | java 用 `FastReader`（`InputStream` + 手写 `nextInt`）；C++20 以下 `cin` 关同步即可，本集代码直接用 `cin`/`cout` |
-| 二维数组排序 | `int[][]` 不可赋值，`std::sort` 编译不过；换成 `std::array<int,2>` / `array<int,3>` |
-| 比较器 | `Comparator<int[]>` → 自定义 `operator()` 结构体或 lambda |
-| 有序集合 | java `TreeSet<Integer>` → `std::set<int>`（Code11），遍历顺序一致 |
-| 自定义 Pair 做 key | java `HashMap<Pair, Integer>` → 手写哈希表（Code10 的 `PairMap`） |
-| 递归栈 | java 默认栈小，1e5 深的 dfs 会 `StackOverflowError`；C++ 用 `-Wl,--stack` 抬栈或改显式栈 |
-| 栈容器 | java `ArrayDeque` 当栈 → 全局静态数组 + 游标，避免 `new` 与扩容 |
-| 局部遮蔽全局 | Code10 `linkEdge` 里局部 `a, b` 遮蔽同名全局数组，转写时别以为是笔误 |
 
 <details>
 <summary>编译、自测与验证记录（点开）</summary>

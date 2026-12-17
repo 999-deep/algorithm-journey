@@ -21,12 +21,12 @@
 | --- | --- | --- |
 | [Code01_BalancingAct.cpp](../cpp/class120/Code01_BalancingAct.cpp) | [POJ 1655](http://poj.org/problem?id=1655) | 第一种求法，多组数据，`MAXN = 20001` |
 | [Code02_Godfather.cpp](../cpp/class120/Code02_Godfather.cpp) | [POJ 3107](http://poj.org/problem?id=3107) | 第二种求法，输出全部重心，`MAXN = 50001` |
-| [Code03_GreatCowGathering1.cpp](../cpp/class120/Code03_GreatCowGathering1.cpp) | [P2986](https://www.luogu.com.cn/problem/P2986) | 加权重心，递归版；Java 会爆栈，C++ 能过 |
+| [Code03_GreatCowGathering1.cpp](../cpp/class120/Code03_GreatCowGathering1.cpp) | [P2986](https://www.luogu.com.cn/problem/P2986) | 加权重心，递归版；C++ 能过，注意栈深度 |
 | [Code03_GreatCowGathering2.cpp](../cpp/class120/Code03_GreatCowGathering2.cpp) | [P2986](https://www.luogu.com.cn/problem/P2986) | 同一题的**迭代版**，`ufe[MAXN][3]` 手写栈 |
 | [Code04_LinkCutCentroids.cpp](../cpp/class120/Code04_LinkCutCentroids.cpp) | [CF 1406C](https://codeforces.com/problemset/problem/1406/C) | 删一条边 + 加一条边让重心唯一 |
 | [tests.cpp](../cpp/class120/tests.cpp) | — | `#define NO_MAIN` 后 include 全部，4 组、共 4050 次检查 |
 
-提交时把 `struct` 名改成 `Main` 即可，`MAXN` 这些静态常量本来就是仿 Java 写的。
+提交时把 `struct` 名改成 `Main` 即可。
 
 ---
 
@@ -51,9 +51,9 @@ if (maxsub < best || (maxsub == best && u < center)) { best = maxsub; center = u
 **边界与易错**：
 
 1. **tie-break 必须显式比较编号**。dfs 是从 1 号点出发按邻接表顺序走的，先被访问到的不一定编号更小（链 `1-2-…-n` 里重心是 `n/2` 和 `n/2+1`，先访问的是小的；但换成别的边序就不一定了）。少了 `u < center` 这半句，多重心时会输出 dfs 后到的那个。
-2. `build()` 要把 `center` 显式清零。Java 静态字段靠默认值 0，C++ 多组数据复用同一块静态区，不清就是上一组的残留（不过 `best = INT_MAX` 保证第一个点必然覆盖，所以这只是一个防御性写法）。
+2. `build()` 要把 `center` 显式清零。C++ 多组数据复用同一块静态区，不清就是上一组的残留（不过 `best = INT_MAX` 保证第一个点必然覆盖，所以这只是一个防御性写法）。
 3. n = 1 没有边，`dfs(1, 0)` 里 `maxsub = max(0, 1-1) = 0`，输出 `1 0`。
-4. 数组按 1-based 清：`fill(head + 1, head + n + 1, 0)`，对应 Java 的 `Arrays.fill(head, 1, n+1, 0)`。
+4. 数组按 1-based 清：`fill(head + 1, head + n + 1, 0)`。
 
 **自测**：输入 `2 / 1 / 2 / 1 2` 的第一组是 n=1，第二组是 2 个点，应输出 `1 0` 和 `1 1`（本次已运行）。能抓到「`n - size[u]` 那项忘了加」（两点树会输出 `1 1` 和 `2 0` 之类明显错位）和「多组数据没清 head」。
 
@@ -111,9 +111,9 @@ for (int i = 1; i <= n; i++) ans += (long long) cow[i] * path[i];
 **边界与易错**：
 
 1. **`size[u] = 1` 写成节点数就全错**。这题是点权图，重心按牛数定义；节点数重心会让大农场那侧越界。
-2. `(long long) cow[i] * path[i]`：路径长可到 `10⁵ × 10⁵ = 10¹⁰`，乘上牛数远超 int。Java 里 `long` 是 64 位，C++（Windows/mingw）的 `long` 是 **32 位**，必须 `long long`。
+2. `(long long) cow[i] * path[i]`：路径长可到 `10⁵ × 10⁵ = 10¹⁰`，乘上牛数远超 int。C++（Windows/mingw）的 `long` 是 **32 位**，必须 `long long`。
 3. `best` 初值 `INT_MAX`，`build()` 每次重置；`cowSum` 也要清零（`compute()` 里累加）。
-4. **递归版会爆栈**。n = 10⁵ 的链在 Java 上直接 StackOverflowError（原注释写明「C++ 这么写能通过，Java 会爆栈」）；在 Windows 上 g++ 默认 8MB 栈大约 7 万层就要出事，所以同一个题给了迭代版。
+4. **递归版会爆栈**。在 Windows 上 g++ 默认 8MB 栈大约 7 万层就要出事，所以同一个题给了迭代版。
 5. 最优解**可能不止一个点**：若某条边的两侧牛数正好各占一半，跨过去增益为 0，cost 不变。程序返回 dfs 里先找到的那个重心，值仍然最优。
 
 **迭代版怎么改**：`findCenter` 里先把「往下递归」和「回来后统计」拆成两段（原注释专门解释了为什么拆：为了改迭代方便），然后用手写栈 `ufe[stackSize][3] = {u, f, e}`：
@@ -202,19 +202,6 @@ static void find(int u, int f) {
 **复杂度**：dfs 一次 + 扫一遍 + 找叶子 `O(n)`，`O(n)` 空间。
 
 ---
-
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | 说明 |
-| --- | --- |
-| `(long)` → `long long` | Code03 的 `ans` 是「牛数 × 距离」，Windows 上 `long` 32 位会溢出 |
-| `Arrays.fill(head, 1, n+1, 0)` | C++ 写 `fill(head + 1, head + n + 1, 0)` |
-| 静态字段 | 收进 `struct`，用 `inline static`（C++17）；`MAXN` 写成 `static const int`，`tests.cpp` 才能重复 include |
-| 递归爆栈 | Code03 v1 在 Java 上过不了 10⁵ 链；C++ 默认 8MB 栈约 7 万层，要么用 v2 迭代版，要么 `-Wl,--stack,268435456` |
-| `Integer.MAX_VALUE` → `INT_MAX` | `best` 初值 |
-| 类名 | `public class X` → `struct X`，提交时再改成 `Main` |
-| 输入 | `StreamTokenizer` + `in.nval` → `scanf`（POJ 的题输入格式固定，scanf 够用） |
-| `Math.max` | → `max`（`using namespace std` 之后） |
 
 <details>
 <summary>编译、自测与验证记录（点开）</summary>

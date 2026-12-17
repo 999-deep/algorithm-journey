@@ -278,18 +278,6 @@ if (i == 0 || str[i - 1] == 'D') {
 
 ---
 
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | 说明 |
-| --- | --- |
-| 取模加法 | 两个 `< mod` 的 int 相加不会溢出；`(a + b) % mod` 直接写。三数连加先转 `long long` |
-| 数组参数 | Java `int[]` → `vector<int>&`；`char[]` → `string`（`str.toCharArray()` 对应 `str[i]`） |
-| 二维 dp | `vector<vector<int>> dp(k + 1, vector<int>(n, 0))`；`dp[i][j]` 用法一致 |
-| 极值初值 | Java `Integer.MIN_VALUE` 不能拿来直接加，C++ 同理；股票题用 0 / `-prices[0]` 这类具体初值更稳 |
-| 剪枝 | `k >= n / 2` 是整除，`n` 为 int；不要用 `k * 2 >= n` 之外的浮点写法 |
-| 类名 | 七题都是 LeetCode 模式，保留原名 `struct`，提交时改 `Solution` |
-| `main` | 全部包在 `#ifndef NO_MAIN` 里；`tests.cpp` 定义 `NO_MAIN` 后 include 七个文件 |
-
 <details>
 <summary>编译、自测与验证记录（点开）</summary>
 

@@ -356,19 +356,6 @@ else if (color[v] == color[u]) 有奇环;
 
 ---
 
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | 说明 |
-| --- | --- |
-| 大数组 | Java 的 `int[]` 在堆上；C++ 全放 `struct` 的 `inline static`。P8435 的边数组是 `MAXM << 1`（`addEdge` 调两次，编号到 2m） |
-| 递归深度 | P8435 的 n 到 5×10⁵，递归版（`*2`）在链上接近栈上限；交题优先 `*1` 的迭代版，本地跑递归版加 `-Wl,--stack,268435456` |
-| 迭代栈帧 | 割点：`{u, root, son, status, e}`；点双：`{u, status, e}`（不跳父边，不需要 preEdge） |
-| 收块条件 | 不跳父边时 `low[v] == dfn[u]` 与 `>=` 等价（Code05 用 `==`）；跳父边时必须 `>=` |
-| 点栈 vs 边栈 | 点双用点栈，割点收块后不弹；边双才用边栈 |
-| 输入格式 | P3225 只给 m（n 取最大编号）；SP2878 多组 `0 0`；P5058 的边表以 `0 0` 结束、最后一行才是 a b |
-| 容器 | Java 的 `ArrayList<ArrayList<Integer>>` 对应 `vector<vector<int>>`；P8435 数据大，用一维数组 + 每块 `[l, r]` 区间更省 |
-| 计数 | P3225 的 `ans2`、P3225/Code06 的累加都走 `long long`，别用 int 连乘 |
-
 <details>
 <summary>编译、自测与验证记录（点开）</summary>
 

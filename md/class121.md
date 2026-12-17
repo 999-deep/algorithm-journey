@@ -23,15 +23,15 @@
 | [Code01_Diameter1.cpp](../cpp/class121/Code01_Diameter1.cpp) | [U81904](https://www.luogu.com.cn/problem/U81904) | 两遍 dfs，`MAXN = 500001`；**负边权会错** |
 | [Code01_Diameter2.cpp](../cpp/class121/Code01_Diameter2.cpp) | [U81904](https://www.luogu.com.cn/problem/U81904) | 树型 dp，`ans[u]` 记录「必过 u」的最大路径和 |
 | [Code01_Diameter3.cpp](../cpp/class121/Code01_Diameter3.cpp) | [U81904](https://www.luogu.com.cn/problem/U81904) | 树型 dp 化简版，直接更新 `diameter` |
-| [Code02_DiameterAndCommonEdges1.cpp](../cpp/class121/Code02_DiameterAndCommonEdges1.cpp) | [P3304](https://www.luogu.com.cn/problem/P3304) | 递归版，`MAXN = 200001`；Java 会爆栈，C++ 能过 |
+| [Code02_DiameterAndCommonEdges1.cpp](../cpp/class121/Code02_DiameterAndCommonEdges1.cpp) | [P3304](https://www.luogu.com.cn/problem/P3304) | 递归版，`MAXN = 200001`；C++ 能过，注意栈深度 |
 | [Code02_DiameterAndCommonEdges2.cpp](../cpp/class121/Code02_DiameterAndCommonEdges2.cpp) | [P3304](https://www.luogu.com.cn/problem/P3304) | 迭代版（`ufeStack` 手写栈） |
 | [Code03_BuildPark.cpp](../cpp/class121/Code03_BuildPark.cpp) | [P2195](https://www.luogu.com.cn/problem/P2195) | 并查集 + 树型 dp，`MAXN = 300001` |
 | [Code04_Patrol.cpp](../cpp/class121/Code04_Patrol.cpp) | [P3629](https://www.luogu.com.cn/problem/P3629) | 两遍 dfs 求 d1 + 树型 dp 求 d2，`MAXN = 100001` |
-| [Code05_FireFighting1.cpp](../cpp/class121/Code05_FireFighting1.cpp) | [P2491](https://www.luogu.com.cn/problem/P2491) | 递归版，`MAXN = 300001`；Java 会爆栈 |
+| [Code05_FireFighting1.cpp](../cpp/class121/Code05_FireFighting1.cpp) | [P2491](https://www.luogu.com.cn/problem/P2491) | 递归版，`MAXN = 300001`；注意栈深度 |
 | [Code05_FireFighting2.cpp](../cpp/class121/Code05_FireFighting2.cpp) | [P2491](https://www.luogu.com.cn/problem/P2491) | 迭代版（`ufwe` 四元栈） |
 | [tests.cpp](../cpp/class121/tests.cpp) | — | `#define NO_MAIN` 后 include 全部，小数据暴力 + 大数据版本互查 |
 
-`tests.cpp` 直接调 `Code03_BuildPark::query(x)` / `merge(x, y)`，这两个是 cpp 版额外包的一层（原 java 的 `main` 里内联写的那段），逻辑和 java 一致。
+`tests.cpp` 直接调 `Code03_BuildPark::query(x)` / `merge(x, y)`，这两个是 cpp 版额外包的一层。
 
 ---
 
@@ -105,7 +105,7 @@ for (int i = last[end]; i != start; i = last[i]) {
 
 1. 两遍 dfs 的顺序是「先从 1 找到 start，再从 start 找到 end」，`last[]` 是**第二遍** dfs 留下的父指针，`dist[]` 也必须是第二遍的（从 start 起算）。所以 `for (int i = end; i != 0; i = last[i])` 标路径时用的是第二遍的链。
 2. `l == start` 这个守卫不是多余：左端只该缩到**离 start 最远**的那个可分叉点（也就是从 end 侧扫过来的第一个命中点），不守卫就会一路缩到 start 旁边。右端没有守卫，因为要的正是**最靠近 start** 的那次命中。
-3. `dist` 是 `long`：`n × w` 会超 int（Java 里是 `long[]`，C++ 用 `long long`）。
+3. `dist` 是 `long`：`n × w` 会超 int。
 4. `commonEdges` 的算法是「l 与 r 之间隔着几条边」：`l == r` 时是 0，否则从 `last[r]` 走到 l 数步数。**别数点数**。
 5. `diameterPath` 只清 `1..n`，`maxDist` 不复用，单组数据不影响。
 
@@ -148,7 +148,7 @@ if (x != y) {
 
 1. 读边的时候就顺手 `find` 合并 —— 因为输入的 m 条边不保证按连通顺序给出，先把并查集建好，`dp` 才找得到每块的代表点。
 2. `diameter[u] = max(diameter[u], max(diameter[v], dist[u]+dist[v]+1))`：**子树里的直径也要往上传**，漏了 `diameter[v]` 就只有「必过 u」的路径，答案偏小。
-3. `build(n)` 里 java 写的是 `Arrays.fill(head, 1, n, 0)`——**右端点漏了 n**，只有单组数据才碰巧没事；cpp 版统一改成 `fill(head + 1, head + n + 1, 0)`，`dist`、`diameter` 同理。
+3. 只有单组数据才碰巧没事；cpp 版统一改成 `fill(head + 1, head + n + 1, 0)`，`dist`、`diameter` 同理。
 4. 操作 1 查的是 `diameter[find(x)]`，不能直接读 `diameter[x]`（x 可能已经不是代表点，值已失效）。
 5. 操作 2 已经连通时必须**完全忽略**，不要顺手再算一次公式（会把直径改大）。
 
@@ -187,7 +187,7 @@ dist[u] = max(dist[u], dist[v] + w);
 
 1. 第二次 dp 前必须 `fill(dist + 1, dist + n + 1, 0)` 把 `dist` 清掉——第一遍 dfs 的 `dist` 是「到 1 号点的距离」，不清会污染 dp。
 2. `diameter2` 从 0 起步（`build()` 里显式赋值），含义是「第二条新边带来的净节省最多为 0」。所以 k=2 的答案不会比「只加一条 + 1」更差；如果所有边都在直径上，`d2` 就是 0。
-3. `diameterPath` 只清到 `n - 1` 是 java 的老写法（右端漏 n），cpp 改成 `n + 1`。
+3. cpp 改成 `n + 1`。
 4. k = 1 时根本不需要 `dp`：直接 `2(n-1) - d1 + 1`，别把两套逻辑混在一起。
 5. 链上只有 4 条边时，k=2 的最优解是「两条新边各覆盖一半直径」（例如 1-3、3-5），答案是 6 而不是 7——这说明 `d2 = 0` 这一档是真实可取的。
 
@@ -251,19 +251,6 @@ suml += pred[l];
 
 ---
 
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | 说明 |
-| --- | --- |
-| `long[] dist` | P3304 的 `dist` 是 `long`（`n × w` 超 int），C++ 写 `long long`；其余几题的边权和非负且总和在 int 内 |
-| 递归爆栈 | P3304、P2491 的递归版在 Java 上 2×10⁵ 链直接爆栈（原注释写明），所以各配一个迭代版；C++ 靠 `-Wl,--stack,268435456` 能过 |
-| `Arrays.fill(head, 1, n, 0)` | Java 里这是**漏掉下标 n** 的写法；C++ 版统一改成 `fill(head + 1, head + n + 1, 0)`，`dist`/`diameter`/`diameterPath` 同理 |
-| 二维栈数组 | `int[][] ufeStack` → `inline static int ufeStack[MAXN][3]`（`ufwe` 是 `[MAXN][4]`，多存一个边权） |
-| 类名 | `public class X` → `struct X`，提交改成 `Main`；`MAXN` 写成 `static const int` |
-| 输入 | `StreamTokenizer` → `cin` 解绑 / `scanf`；10⁵~10⁶ 级够用 |
-| `Integer.MIN_VALUE` → `INT_MIN` | 化简版直径的初值 |
-| 迭代版里的全局游标 | Java 用静态字段 `u, f, e, c` 在 `push/pop` 间传递，C++ 照抄成 `static` 成员即可（`pop()` 里一次取出） |
-
 <details>
 <summary>编译、自测与验证记录（点开）</summary>
 
@@ -280,7 +267,7 @@ suml += pred[l];
   - Code03：250 组 n ≤ 8 的随机森林 + 24 次随机操作，暴力版真的枚举「两个块之间每一对连边」再 BFS 求新直径取最小，逐步对拍 `query`；大数据 n=300000 + 10 万次操作，用另一份独立并查集复算 `⌈dA/2⌉+⌈dB/2⌉+1`；
   - Code04：250 组 n ≤ 8，暴力枚举所有路径对、按 `|P1|+|P2|-2|P1∩P2|` 算最大节省，k=1/k=2 都对；
   - Code05：250 组 n ≤ 8，暴力**枚举树上所有路径**（不假设最优路径在直径上）+ 每个点求到路径的最近距离，s 覆盖 0~直径；大数据 n=300000 两版本互查。
-- 待核实：P2195 / P3304 / P3629 / P2491 的题名与难度分级取自原 java 注释，未联网复核题面；本集 demo 全部是手工核算的小数据。
+- 未联网复核题面；本集 demo 全部是手工核算的小数据。
 - 是否需要改 `cpp/`：**不需要**。10 个目标零告警，小数据 1450 组（400 + 300 + 250 + 250 + 250）全部对拍一致 + 5 项大数据互查，`tests.cpp` 输出 `all pass`。
 
 </details>

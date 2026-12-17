@@ -17,8 +17,8 @@
 **文件**：
 
 - Code01（实验）：[Code01_ShowDetails.cpp](../cpp/class150/Code01_ShowDetails.cpp)
-- Code02（P3369）：[Code02_ScapeGoat1.cpp](../cpp/class150/Code02_ScapeGoat1.cpp)（Java 转写）、[Code02_ScapeGoat2.cpp](../cpp/class150/Code02_ScapeGoat2.cpp)（原 C++ 注释稿启用）
-- Better（P6136）：[Better1.cpp](../cpp/class150/Better1.cpp)（Java 转写 + FastReader）、[Better2.cpp](../cpp/class150/Better2.cpp)（原注释稿启用 + cin）
+- Code02（P3369）：[Code02_ScapeGoat1.cpp](../cpp/class150/Code02_ScapeGoat1.cpp)、[Code02_ScapeGoat2.cpp](../cpp/class150/Code02_ScapeGoat2.cpp)（原 C++ 注释稿启用）
+- Better（P6136）：[Better1.cpp](../cpp/class150/Better1.cpp)、[Better2.cpp](../cpp/class150/Better2.cpp)（原注释稿启用 + cin）
 - 对拍：[tests.cpp](../cpp/class150/tests.cpp)
 
 六个操作（四个实现文件顶部注释的原文）：增加 `x`（重复算多个词频）、删除一个 `x`、查 `x` 的排名（比 `x` 小的个数 + 1）、查排名为 `x` 的数、查前驱（小于 `x` 的最大数，不存在返回 `INT_MIN`）、查后继（大于 `x` 的最小数，不存在返回 `INT_MAX`）。P3369 操作数 `≤ 10^5`，`|x| ≤ 10^7`；P6136 强制在线 `x ^= lastAns`，最后输出所有询问答案的异或和。
@@ -132,18 +132,6 @@ else {
 **复杂度**：单次均摊 `O(log n)`，空间 `O(n + m)`；`MAXN = 2000001`，因为每个插入最多分配一个新节点、删除不释放。
 
 ---
-
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | 说明 |
-| --- | --- |
-| 类内静态数组 | Java 的 `static int[]` 换成 `inline static int a[MAXN]`（C++17 inline 变量），方法保持 `static`，调用写 `Code02_ScapeGoat1::add(x)` |
-| 成员名 `max` | `Code01` 的 `max` 会遮蔽 `std::max`，必须另写 `max_`；`Code02 / Better` 没有这个成员，可直接用 `std::max` |
-| `byte` | C++17 有 `std::byte`，`byte buffer[]` 编译不过；`FastReader` 用 `unsigned char buffer[1<<16]` |
-| 输入 | P3369 用 `cin`（关同步）；P6136 的 `Better1` 用 `fread` 版 `FastReader`，`Better2` 用 `cin/cout`，两份都能过 |
-| 哨兵 | 前驱/后继不存在返回 `INT_MIN / INT_MAX`；`post` 内部 `num + 1` 只在 `|x| ≤ 10^7` 的题面范围内安全 |
-| 提交 | 结构体名改成 `Main`；`clear()` 对应 Java 的 `Arrays.fill`，区间从 1 开始所以 `+1` |
-| 递归 | 树高 `O(log n)`，但测试跑 10 万规模仍加 `"-Wl,--stack,268435456"` 保险 |
 
 <details>
 <summary>编译、自测与验证记录（点开）</summary>

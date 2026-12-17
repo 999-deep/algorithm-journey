@@ -589,20 +589,6 @@ for (int i = 1; i <= p; i++) {
 
 ---
 
-## Java 与 C++ 的差异
-
-| 话题 | Java 原实现 | C++ 版 |
-| --- | --- | --- |
-| 代码组织 | `class Code01_2SAT1 { ... }`，静态成员直接放类里 | 改成 `struct 同名 { static const int MAXN; static inline 数组; static void solve(); }`，`main` 只调 `类名::solve()` |
-| 快速输入 | `FastReader` 内部类，`BufferedInputStream` 或 `fread` 缓冲 | 独立 `struct FastReader`，`1 << 16` 的 `fread` 缓冲，`readByte()` 必须转 `unsigned char` |
-| 大数组 | `static int[]` 在类里声明 | `static inline` 数组放结构体内（等价全局），不能放 `main` 栈上 |
-| 递归 Tarjan | 递归深度大时 `-Xss` 调栈 | Windows 默认 1MB 栈，必须加 `-Wl,--stack,268435456`，高危题直接写迭代版 |
-| 栈模拟 | 无 | `stack[MAXN][3]` 存 `(点, 状态, 边号)`，`push/pop` 手工维护 |
-| 二维表排序 | `int[][]` + `Arrays.sort(..., comparator)` | `std::array<int,2>` + `std::sort` 默认字典序，等价于 `(首键, 次键)` |
-| 输出 | `StringBuilder` 拼 | `printf` / `cout` 直接输出，`ios::sync_with_stdio(false)` |
-| 多组清零 | 每次 `new` 数组 | `prepare()` 里显式清 `head/dfn/low/belong` 和全部计数器 |
-| 编译宏 | 无 | 每个文件套 `#ifndef NO_MAIN ... #endif`，方便拼文件对拍 |
-
 ---
 
 ## C++ 移植要点

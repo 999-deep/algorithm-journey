@@ -261,20 +261,6 @@ for (int j = i + 1; j <= n; j++)
 
 ---
 
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | 说明 |
-| --- | --- |
-| 交换两行 | Java 换 `double[]` **引用**是 O(1)；C++ 用 `std::swap(mat[a], mat[b])`，对 `double[MAXN]` 是**逐元素**搬（长度是编译期常量，编译器会内联成循环）。两版结果一样，但别以为 C++ 也是 O(1) |
-| 静态二维数组 | `public static double[][] mat = new double[MAXN][MAXN]` → `inline static double mat[MAXN][MAXN]` |
-| `Math.abs` | `double` 用 `fabs`；`long long` 用 `abs`（`<bits/stdc++.h>` 带 `std::abs(long long)` 重载），别用 `fabs` 对整数 |
-| `Double.MIN_VALUE` | 语义是「最小正数」，不是负最大值；C++ 写 `numeric_limits<double>::min()`，注释写明 |
-| `long` | Windows/mingw 的 `long` 是 4 字节，Java 的 `long` 一律换 `long long`（Code04b 的 `mat`） |
-| 输入 | `StreamTokenizer`/`BufferedReader` → `scanf` 或 `cin`；Code04b 的 `FastReader` 用 `FILE*` + `fread` 手写 |
-| 输出 | Java 的 `printf("x" + i + "=%.2f\n")` 是字符串拼接；C 里必须写 `printf("x%d=%.2f\n", i, ...)` |
-| 类名当命名空间 | 所有静态成员都要写 `Code01_GaussAdd::mat`；`using namespace` 之后 `n` 与成员 `n` 同名，别用全局变量顶替 |
-| `NO_MAIN` | 每个 cpp 都有 `#ifndef NO_MAIN` 包住 main，`tests.cpp` 用它 include 全部文件 |
-
 <details>
 <summary>编译、自测与验证记录（点开）</summary>
 
@@ -326,7 +312,7 @@ all pass
 ```
 
   覆盖：Code01 随机唯一解 2000 组（n=1..6）+ 独立秩判定对拍 + n=100 误差；Code02 随机小整数方程组 20000 组与独立秩判定对拍（n=1..5）+ 2000 组对角占优验解 + 4 个人工用例（多解 / 矛盾 / 自由元 + 可定主元 / 全零系数非零右端）；Code03 3 维手算 + 400 组 1~10 维随机造球反推；Code04 完全枚举重量向量对拍 300 例 + 中规模 115 例 + n=100 手工构造。
-- 待核实：P5027 的题面补充数据「卡 double 精度」只在原 java 注释里说明，未打开洛谷页面核对；`Double.MIN_VALUE` 用法已按语义在 C++ 里改写（`numeric_limits<double>::min()`），与 Java 行为一致。
+- 未打开洛谷页面核对；`Double.MIN_VALUE` 用法已按语义在 C++ 里改写（`numeric_limits<double>::min()`）。
 - 本集的 cpp 实现本次未改动。
 
 </details>

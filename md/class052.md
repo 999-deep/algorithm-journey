@@ -130,7 +130,7 @@ while (r > 0 && arr[stack[r - 1]] >= arr[i]) {
 
 **边界与易错**：
 
-1. **溢出**：`(cur-left) * (i-cur) * arr[cur]` 最大约 `3e4 * 3e4 * 3e4 = 2.7e13`，Java 里靠 `(long)`，C++ 必须 `long long`——Java 的 `long` 是 64 位，C++ 在 Windows 上 `long` 只有 32 位。
+1. **溢出**：`(cur-left) * (i-cur) * arr[cur]` 最大约 `3e4 * 3e4 * 3e4 = 2.7e13`，C++ 在 Windows 上 `long` 只有 32 位。
 2. 弹栈条件必须是 `>=`。用 `>` 时相等的数会各自把同一段算一遍，答案偏大。
 3. 清算里漏掉取模也会溢出。
 
@@ -205,7 +205,7 @@ for (int j = 0; j < m; j++) {
 1. `height` 是**跨行累积**的，不能每行清零；只有遇到 `'0'` 才归零。
 2. 每行调 `largestRectangleArea` 时 `r` 要在函数内重置，否则栈串行。
 3. 输入是字符 `'0'/'1'`，不是整数 0/1。
-4. 空矩阵要先判 `n == 0` 返回 0（原 Java 直接取 `grid[0].length`，LeetCode 保证非空）。
+4. 空矩阵要先判 `n == 0` 返回 0。
 
 **自测**：`4 5` + `10100 / 10111 / 11111 / 10010`，预期 `6`（本次已运行）。能抓到「每行把 height 清零」（答案会退成 3）和「宽度算错」。
 
@@ -261,20 +261,6 @@ for (int i = 1; i <= n; i++) {
 **复杂度**：`O(n)` 时间；空间只有 `arr` + `stack` 两份 `n+1` 的 int，没有第三份数组。
 
 ---
-
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | 说明 |
-| --- | --- |
-| `long` 宽度 | Java `long` 是 64 位；C++ 的 `long` 在 Windows/LLP64 上只有 32 位，所有「防溢出强转」必须写 `long long` |
-| 类内大数组 | `public static int[] arr = new int[MAXN]` → `inline static int arr[MAXN]`，C++17 的 `inline static` 免去类外定义；必须静态存储，写函数内局部数组会爆栈 |
-| 变长返回 | `int[] ans = new int[n]` → `vector<int> ans(n)`，函数签名用 `vector<int>&` 传参（LeetCode 的 C++ 签名就是引用） |
-| `Stack` 命名 | 类成员 `stack` 与 `std::stack` 同名不冲突（成员查找优先），但类外就别再写裸 `stack` |
-| 输入 | `StreamTokenizer` + `in.nval` → 手写 `nextInt` 或 `scanf`；`Character.isDigit(ch)` → `ch >= '0' && ch <= '9'`，且 `read()` 的返回值要用 `int` 接 |
-| 输出 | `PrintWriter` → `printf`；大数据量下 `cout` 默认同步也可能偏慢，六份实现里 ACM 题都用 `printf` |
-| 矩阵元素 | `char[][]` → `vector<vector<char>>`，元素是字符 `'0'/'1'` |
-
-数据范围：各题 `MAXN` 沿用原值（1000001 / 100001 / 30001 / 100001 / 201），Code06 的 `n` 由输入决定（≤ 3e6）。
 
 <details>
 <summary>编译、自测与验证记录（点开）</summary>

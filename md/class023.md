@@ -27,7 +27,7 @@
 
 ## 一、Code01：P1177【模板】快速排序（ACM 版）
 
-**题目**：读入 `n` 个整数，升序输出。`n ≤ 10^5`，实现里 `MAXN = 100001` 就是照这个开的。原 java 用 `StreamTokenizer` + `PrintWriter`，注释特意强调「这是输入输出处理效率很高的写法」——这题卡常数，`O(n log n)` 能过，退化成 `O(n²)` 就过不去。
+**题目**：读入 `n` 个整数，升序输出。`n ≤ 10^5`，实现里 `MAXN = 100001` 就是照这个开的。注释特意强调「这是输入输出处理效率很高的写法」——这题卡常数，`O(n log n)` 能过，退化成 `O(n²)` 就过不去。
 
 **关键观察**：快排的代价只取决于「每次划分把区间切成什么比例」，而这个比例由**划分值 `x` 的秩**决定。`x` 从 `[l, r]` 里随机取一个下标再取值，秩的分布就与数据长什么样无关——已升序、已降序、全相同这些「专门针对快排」的数据全部失效。这是随机化买到的唯一东西，也是它为什么只是「期望」`O(n log n)`：随机仍可能连抽极值，只是概率随 `n` 指数级下降。
 
@@ -128,18 +128,6 @@ static vector<int> sortArray(vector<int>& nums) {
 **复杂度**：与 Code01 相同，期望 `O(n log n)`、最坏 `O(n²)`，额外空间 `O(1)`（不算返回值拷贝）。
 
 ---
-
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | 说明 |
-| --- | --- |
-| 随机源 | `Math.random()` 返回 `double` 再强转；C++ 用 `mt19937` + `rng() % (r-l+1)` 封成 `randomInt(l, r)`，取模偏差在 `n ≤ 10^5` 时可忽略 |
-| 类内静态数组 | `public static int[] arr` → C++17 `inline static int arr[MAXN]`，免类外定义 |
-| `first/last` | 同样是全局量，Java 的静态字段与 C++ 的 `inline static` 成员，递归覆盖问题一模一样 |
-| 数组参数 | Java 数组天然引用语义 → C++ 必须 `vector<int>&`；`swap` 在 Code01 里操作全局数组、在 Code02 里多带一个 `vector&` 参数 |
-| 定义顺序 | Code02 里 `quickSort2` 在源码中先于 `first/last` 出现，C++ 的 complete-class context 允许这样用，**不用**补前置声明 |
-| 输入输出 | `BufferedReader + StreamTokenizer + PrintWriter` → `ios::sync_with_stdio(false); cin.tie(nullptr);` |
-| 栈 | 经典版深度可到 `n`；本机 exe 栈 2 MB，`n = 10^5` 靠小栈帧勉强没崩（实测），但不能当作「不会爆栈」的保证 |
 
 <details>
 <summary>编译、自测与验证记录（点开）</summary>

@@ -232,17 +232,6 @@ ans = min(dp[i])，i ∈ [where[m] + 1, n];
 
 ---
 
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | 说明 |
-| --- | --- |
-| 大数组 | `static int[] pre`、`dp[MAXL]` 用 `inline static` 放结构体内；`tests.cpp` 用 `#define NO_MAIN` + `#include` 不重复定义 |
-| `Arrays.fill` | 对应 `fill(a, a + N, v)`；Code06 原版靠静态区默认值只跑一组，C++ 版显式清零才能多组/对拍 |
-| 溢出 | 题 3 答案、题 5 的乘法、题 2 的 `2*x` 都要 long long；题 4 的 `INT_MAX` 判等不能省 |
-| 定长数组 | 题 2 的 `arr[n] = 2*x` 依赖 `MAXN = 100001` 的余量；题 6 的 `MAXL` 是按压缩后的上界开的 |
-| main | 题 1 是 LeetCode 接口 + 本地 main；题 3 有两个文件（对数器 / CF 提交）；题 5 main 自带功能+性能测试 |
-| 修 bug | 题 4 全 0 数组原版返回 0，C++ 把 `ans` 下界改成 1；题 5 原版 dp2 用 5 亿当 n 会 OOM，C++ 改 1e6 |
-
 <details>
 <summary>编译、自测与验证记录（点开）</summary>
 

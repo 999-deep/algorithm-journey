@@ -267,7 +267,7 @@ else if (minHeap.size() == maxHeap.size() + 2) { maxHeap.push(minHeap.top()); mi
 
 **边界与易错**
 
-- 求平均要 `(double)maxHeap.top() + (double)minHeap.top()` 再 `/2`。先 int 相加，两个 INT_MAX 就是有符号溢出（UB），Java 里则会得到负数。
+- 求平均要 `(double)maxHeap.top() + (double)minHeap.top()` 再 `/2`。先 int 相加，两个 INT_MAX 就是有符号溢出（UB）。
 - 平衡判断用 `== size+2`，不要写成 `> 1` 后只搬一次还漏另一边。
 - 空堆时 `findMedian` 题目保证不调。
 - 全部相同的数、单调递增、INT_MAX 都要能过，随机测试里已覆盖。
@@ -367,20 +367,6 @@ string getMinKey() { return *head->next->set.begin(); }
 `inc / dec / getMaxKey / getMinKey` 期望 O(1)；空间 O(distinct key)。
 
 ---
-
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | Java | C++ |
-| --- | --- | --- |
-| 查 map 不插入 | `map.get(k)` 返回 `null` 可判空 | `map[k]` 会插入默认值，必须先 `find` |
-| map 的 key 为 null | `HashMap` 允许 | `unordered_map` 不允许 |
-| 遍历 set 取任意元素 | `set.iterator().next()` | `*set.begin()`，空 set 不能解引用 |
-| 保存节点 | GC 自动回收 | `new` 的节点要 `delete`，并禁用拷贝 |
-| 堆的默认方向 | `PriorityQueue` 默认小根 | `priority_queue` 默认大根 |
-| 两数平均 | int 溢出会回绕，不报错 | 有符号溢出是 UB，先转 `double` |
-| 数组下标 | `int` | `vector::size()` 是 `size_t`，混用要转 |
-| 删除 map 元素 | `map.remove(k)` | `map.erase(it)` 后迭代器失效，不能再用 |
-| 有序结构 | `TreeMap/TreeSet` | `std::map/std::set`（红黑树），`unordered_*` 无序 |
 
 ---
 

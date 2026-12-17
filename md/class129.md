@@ -204,7 +204,7 @@ if (dist2[s] <= x) a += dist2[s];   // 最后补 a 的半步
 
 **边界与易错**：
 
-1. 距离用 `long long`。一轮就可能 `2×10^9`，`2^20` 轮累到 `2×10^15`；原 Java 用 `int`，C++ 版已统一改 `long long` 并在文件头注明。
+1. 距离用 `long long`。一轮就可能 `2×10^9`，`2^20` 轮累到 `2×10^15`；C++ 版已统一改 `long long` 并在文件头注明。
 2. `travel` 的两个条件都要：`stto[s][p] != 0` 且 `x >= stdist[s][p]`。少第一个会走到 0 号点，少第二个会超预算。
 3. 末尾只补 a，不补 b，补完就结束。
 4. `best` 里 `b == 0` 的比值记为 `DBL_MAX`，不能写 0，否则「a 走了、b 没走」会被当成最优。
@@ -225,18 +225,6 @@ if (dist2[s] <= x) a += dist2[s];   // 最后补 a 的半步
 **复杂度**：`near` `O(n log n)`，建表 `O(n·MAXP)`，每次询问 `O(MAXP)`；总 `O((n + m) log n)`。静态数组约 50 MB（三张 `long long` 表），必须放静态区。
 
 ---
-
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | 说明 |
-| --- | --- |
-| 关键字/同名 | `delete` → `del`（Code04/05）；`time` → `time_`（Code02，撞 `<ctime>`）；`next`/`rank` → `next_`/`rank_`（撞迭代器与 `std::rank`） |
-| 类内大数组 | 全部 `inline static`（C++17），`#define NO_MAIN` 后 include 不会重复定义；Code05 的 51 MB 必须在静态区 |
-| 有序表 | Java `TreeSet<int[]>` → C++ `map<值,下标>` + `lower_bound/prev/next`；值唯一所以 key 不冲突 |
-| 排序区间 | Java `Arrays.sort(rank, 1, n+1, cmp)` 只排 `1..n` → C++ 先 `iota` 出下标序列再 `sort` 回填 |
-| 溢出 | Code05 的倍增距离必须 `long long`；Code01 的 dp 上界 `10^9`、Code02 秒数 ≤ 50、Code03 长度 ≤ `10^8` 都还在 `int` 内（Code03 仍用 `long long` 保守） |
-| 输入输出 | Code02/05 是 ACM，main 完整保留；Code01/03 原本是 LeetCode 接口，补 `#ifndef NO_MAIN` 包的本地 main；提交时删 main、结构体改 `Solution`/`Main` |
-| 递归 | 本集无递归，不需要 `-Wl,--stack` |
 
 <details>
 <summary>编译、自测与验证记录（点开）</summary>

@@ -43,7 +43,7 @@ return edgeCnt == n - 1 ? to_string(ans) : string("orz");
 - 排序键是 `edges[i][2]`（权值），写成 `a[0] < b[0]` 会按端点排。
 - `n = 1` 时 `edgeCnt = 0 = n - 1`，输出 `0`，不用特判。
 - 多组数据必须重跑 `build()` 重置 `father`，否则上一组的连通块会串进来。
-- 只扫有效的前 `m` 条边。原 Java 的 `for (int[] edge : edges)` 会扫完整个 `MAXM` 数组，空位是 `{0,0,0}`，`union(0,0)` 恒为 `false` 所以结果没错，但那是靠运气。
+- 只扫有效的前 `m` 条边。空位是 `{0,0,0}`，`union(0,0)` 恒为 `false` 所以结果没错，但那是靠运气。
 - `find` 递归深度等于树高，路径压缩后近似常数，`n ≤ 5000` 无压力。
 
 **自测**：官方样例 `4 5 / 1 2 2 / 1 3 2 / 1 4 3 / 2 3 4 / 3 4 3` 应输出 `7`；`3 1 / 1 2 5` 应输出 `orz`；`1 0` 应输出 `0`。（本次三条均已运行，见文末记录。）
@@ -152,7 +152,7 @@ ans[questions[i][3]] = isSameSet(questions[i][0], questions[i][1]);
 - 查询必须打包成 `{p, q, limit, 原下标}` 四列，否则返回顺序错。
 - `p == q` 时路径长度为 0，答案恒 `true`——并查集自然给出 `find(p) == find(p)`。
 - 双指针不回头的**前提**是查询已按 `limit` 升序；`limit` 乱序就会漏边。
-- 原 Java 用类内静态 `questions[MAXN][4]`，cpp 改成函数内 `vector<array<int,4>>`：LeetCode 会连续调用同一方法很多次，静态数组会残留上一轮数据。
+- cpp 改成函数内 `vector<array<int,4>>`：LeetCode 会连续调用同一方法很多次，静态数组会残留上一轮数据。
 
 **自测**：`n = 3`、边 `{0,1,5}`、`{1,2,3}`，查询 `{0,2,4}` 应 `false`（5 不 `< 4`，只剩 `1-2` 那段）、`{0,2,6}` 应 `true`。这组专抓 `<=` 的错。（本次由 `tests.cpp` 的独立 DFS 暴力覆盖，见文末。）
 
@@ -190,21 +190,6 @@ if (edgeCnt == n - 1) break;
 **复杂度**：时间 `O(m log m)`，空间 `O(n + m)`。
 
 ---
-
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | 说明 |
-| --- | --- |
-| `union` 方法名 | C++ 关键字，五个文件统一改名 `merge`，返回语义（合并成功 `true`）不变 |
-| `int[][] edges` | C++ 的 `int edges[M][3]` 行类型是 `int[3]`，不可赋值，`std::sort` 直接编译失败；改成 `array<int,3>` 后下标写法一字不改 |
-| 类内静态数组 | `public static int[] father` → `inline static int father[MAXN]`，`tests.cpp` 同时 include 七个 cpp 才不冲突 |
-| `PriorityQueue<int[]>` | → `priority_queue<pair<int,int>, vector<...>, greater<>>`，元素顺序翻成 `{花费, 点}`，出堆用结构化绑定 |
-| 手写堆的 `swap` | 撞 `std::swap` → 改名 `swaps`；Java 交换的是两个 `int[]` 引用，C++ 只能逐元素换 |
-| `Arrays.fill(a, 1, n+1, v)` | → `fill(a + 1, a + n + 1, v)`，保持「只清有效区间」 |
-| `StreamTokenizer` | → 关同步的 `cin`，多组数据用 `while (cin >> n >> m)` 对应 `while (in.nextToken() != TT_EOF)` |
-| `FastReader` | 洛谷版保留手写快读，缓冲必须是 `char` |
-| 输出 | `out.println(ans)` → `cout << ans << '\n'`；`orz` 用 `string("orz")` 返回 |
-| LeetCode 两题 | 无 `main`，提交时结构体名改 `Solution`；`edges` 要原地排序所以保持非 `const` 引用 |
 
 <details>
 <summary>编译、自测与验证记录（点开）</summary>

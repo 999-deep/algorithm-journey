@@ -56,7 +56,7 @@ for (int i = 0; i &lt; n; i++)  // for 循环：i &lt; n 时执行，每轮 i++
 // 先执行一轮，再在 arr1[i] == arr1[i - 1] 成立时继续循环
 do { arr1[i] = (int)(rng() % v); } while (arr1[i] == arr1[i - 1]);</code></pre>
 <p>的重抽次数本身就是随机的——值域 v 越小，抽到和上一个相同的概率越大，重抽越多。它的<strong>期望</strong>重抽次数是常数级（约 <code>v/(v-1)</code>），但最坏可以无限次，所以只能说期望。</p>
-<p><strong>边界与易错</strong>：<code>v &lt; 2</code> 时「相邻两数不相等」永远不成立，原 Java 的 <code>do-while</code> 会<strong>死循环</strong>。C++ 版加了 <code>if (v &lt; 2) return arr1;</code> 退化为全 0（文件注释里已标明这是原版缺陷）。</p>
+<p><strong>边界与易错</strong>：<code>v &lt; 2</code> 时「相邻两数不相等」永远不成立，原写法会<strong>死循环</strong>。C++ 版加了 <code>if (v &lt; 2) return arr1;</code> 退化为全 0（文件注释里已标明这是原版缺陷）。</p>
 <p><strong>自测</strong>：<code>tests.cpp</code> 对 n = 0/1/2/3/10/100/1000、v = 2..6 各跑 20 轮，检查长度、值域 <code>[0, v)</code>、相邻不等三个不变量；再专门喂 <code>v = 1</code>，确认退化为全 0 且不死循环（<strong>本次已运行</strong>）。</p>
 <p><strong>复杂度</strong>：生成 n 个元素，<code>v ≥ 2</code> 时每格期望重抽常数次，期望 O(n)。</p>
 <hr>
@@ -130,9 +130,6 @@ for (int i = 1; i &lt;= N; i++)  // for 循环：i &lt;= N 时执行，每轮 i+
 <p><strong>自测</strong>：无代码，属于选型经验。本集的两段实测（同一 N 下 201177 次 vs 200010000 次，耗时差两个量级）就是最直观的对照。</p>
 <p><strong>复杂度</strong>：本节是选型规则。</p>
 <hr>
-<h3>Java 与 C++ 的差异（只列会影响写错的）</h3>
-<table><thead><tr><th>点</th><th>说明</th></tr></thead><tbody><tr><td>空循环被优化掉</td><td>原版两个计时循环体是空的，直接 <code>cnt++</code> 会被 GCC <code>-O2</code> 折成闭式公式、计时 0 ms；C++ 版改成每轮写 <code>volatile</code> 累加器，循环才真跑（本次实测 0 ms vs 249 ms）</td></tr><tr><td><code>int[]</code> → <code>vector&lt;int&gt;&amp;</code></td><td>Java 数组是引用且可为 <code>null</code>；C++ 传引用不会为空，原版 <code>arr == null</code> 退化成只剩长度判断</td></tr><tr><td><code>Math.random()</code> → <code>mt19937</code></td><td><code>rng() % v</code> 取 <code>[0, v)</code>，v 远小于 2³² 时模偏差可忽略</td></tr><tr><td><code>System.currentTimeMillis()</code> → <code>steady_clock</code></td><td>只取差值；单调时钟不受系统校时影响</td></tr><tr><td><code>ArrayList</code> → <code>vector</code></td><td><code>add</code>→<code>push_back</code>、<code>get(i)</code>→<code>arr[i]</code>、<code>set(i,x)</code>→<code>arr[i]=x</code>（覆盖，不改长度）</td></tr><tr><td>循环计数器</td><td><code>N(N+1)/2</code> 到 2×10¹⁰，必须 <code>long long</code>；Java 侧同样要 <code>long</code></td></tr><tr><td>命名冲突</td><td>原类里就有 <code>swap</code>，C++ 保留成 <code>Complexity::swap</code>；测试里必须写全名，否则和 <code>std::swap</code> 撞</td></tr><tr><td>N 的取值</td><td>原版 <code>N = 200000</code>；循环体变成真实内存写后 O(N²) 段要跑几十秒，两段统一降到 <code>N = 20000</code>（<strong>同一个 N</strong> 才可比），另打印内层次数补足规模信息</td></tr></tbody></table>
-<p>数据范围：无 OJ 题；演示统一 <code>N = 20000</code>。</p>
 <details>
 <summary>编译、自测与验证记录（点开）</summary>
 <ul><li>编译：<code>..\toolchain\w64devkit\bin\g++.exe -std=c++17 -O2 -Wall -o tmpdir\c007.exe cpp\class007\Complexity.cpp</code>，0 error、0 warning（GCC 16.2.0）。<code>tests.cpp</code> 同样 0 error、0 warning。</li><li>demo main 本次实跑输出：</li></ul>

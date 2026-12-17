@@ -31,12 +31,12 @@ a{color:var(--acc)}
 <p><strong>先学什么</strong>：PPT 第 1 页标注的前置是「讲解056 - 经典并查集」「讲解061 - 最小生成树」「讲解166 - 线段树分治」「讲解201 - LCT的原理和模版题目，同时意味着线段树、splay树、树链剖分都已掌握」。对应 <a href="../notes/class056.html">056 并查集-上</a>、<a href="../notes/class061.html">061 最小生成树</a>、<a href="../notes/class166.html">166 线段树分治-上</a>、<a href="../notes/class201.html">201 Link-Cut Tree（动态树）</a>。本集是 LCT 专题第 3 讲：<a href="../notes/class201.html">201 专题 1（原理与模版）</a>、<a href="../notes/class202.html">202 专题 2（路径信息 + 边双缩点）</a>、<strong>203 专题 3（边权 + 生成树，本节）</strong>、<a href="../notes/class204.html">204 专题 4（子树 + 图结构）</a>。</p>
 <h3>题目目录</h3>
 <ul><li><a href="#p1">边化成点：LCT 维护边权的技巧</a></li><li><a href="#p2">P4172 水管局长：删边倒序 + 最小瓶颈路</a></li><li><a href="#p3">P4234 最小差值生成树：踢最小边</a></li><li><a href="#p4">P2387 魔法森林：双权值路径</a></li><li><a href="#p5">P6664 温暖会指引我们前行：最大温度生成森林</a></li><li><a href="#p6">P4180 严格次小生成树：max1 / max2</a></li><li><a href="#p7">P4319 变化的道路：线段树分治 + 回滚</a></li><li><a href="#p8">P3206 城市建设：边版本化 + 线段树分治</a></li></ul>
-<p><strong>文件</strong>：每题两份实现，<code>1</code> 是原 Java 逐行转写，<code>2</code> 是作者在 <code>.java</code> 里注释掉的 C++ 版整理出来的；严格次小生成树有 4 份（判连通用 LCT 的 2 份、用并查集的 2 份），本次四份互拍。</p>
+<p><strong>文件</strong>：每题两份实现，严格次小生成树有 4 份（判连通用 LCT 的 2 份、用并查集的 2 份），本次四份互拍。</p>
 <table><thead><tr><th>题目</th><th>原题</th><th>文件</th></tr></thead><tbody><tr><td>水管局长</td><td><a href="https://www.luogu.com.cn/problem/P4172">P4172</a></td><td><a href="../source.html?file=cpp/class203/Code01_WaterManager1.cpp">Code01_WaterManager1.cpp</a> / <a href="../source.html?file=cpp/class203/Code01_WaterManager2.cpp">Code01_WaterManager2.cpp</a></td></tr><tr><td>最小差值生成树</td><td><a href="https://www.luogu.com.cn/problem/P4234">P4234</a></td><td><a href="../source.html?file=cpp/class203/Code02_MinimumDifference1.cpp">Code02_MinimumDifference1.cpp</a> / <a href="../source.html?file=cpp/class203/Code02_MinimumDifference2.cpp">Code02_MinimumDifference2.cpp</a></td></tr><tr><td>魔法森林</td><td><a href="https://www.luogu.com.cn/problem/P2387">P2387</a></td><td><a href="../source.html?file=cpp/class203/Code03_MagicForest1.cpp">Code03_MagicForest1.cpp</a> / <a href="../source.html?file=cpp/class203/Code03_MagicForest2.cpp">Code03_MagicForest2.cpp</a></td></tr><tr><td>温暖会指引我们前行</td><td><a href="https://www.luogu.com.cn/problem/P6664">P6664</a></td><td><a href="../source.html?file=cpp/class203/Code04_Warmth1.cpp">Code04_Warmth1.cpp</a> / <a href="../source.html?file=cpp/class203/Code04_Warmth2.cpp">Code04_Warmth2.cpp</a></td></tr><tr><td>严格次小生成树</td><td><a href="https://www.luogu.com.cn/problem/P4180">P4180</a></td><td><a href="../source.html?file=cpp/class203/Code05_StrictSecondMinimum1.cpp">Code05_StrictSecondMinimum1.cpp</a> / <a href="../source.html?file=cpp/class203/Code05_StrictSecondMinimum2.cpp">_2</a> / <a href="../source.html?file=cpp/class203/Code05_StrictSecondMinimum3.cpp">_3</a> / <a href="../source.html?file=cpp/class203/Code05_StrictSecondMinimum4.cpp">_4</a></td></tr><tr><td>变化的道路</td><td><a href="https://www.luogu.com.cn/problem/P4319">P4319</a></td><td><a href="../source.html?file=cpp/class203/Code06_ChangingRoads1.cpp">Code06_ChangingRoads1.cpp</a> / <a href="../source.html?file=cpp/class203/Code06_ChangingRoads2.cpp">Code06_ChangingRoads2.cpp</a></td></tr><tr><td>城市建设</td><td><a href="https://www.luogu.com.cn/problem/P3206">P3206</a></td><td><a href="../source.html?file=cpp/class203/Code07_CityConstruction1.cpp">Code07_CityConstruction1.cpp</a> / <a href="../source.html?file=cpp/class203/Code07_CityConstruction2.cpp">Code07_CityConstruction2.cpp</a></td></tr></tbody></table>
 <hr>
 <h3 id="p1">一、边化成点：LCT 维护边权的技巧</h3>
 <p><strong>关键观察</strong>：LCT 的每个点有权，边没有下标、也没法直接挂在 splay 上。办法是<strong>把第 i 条边变成一个点 <code>n + i</code></strong>：<code>ew[n+i]</code> 存边权，连边写成 <code>link(x, n+i)</code> + <code>link(n+i, y)</code>。原图点（<code>x &lt;= n</code>）自己的权记 0，于是「路径上最大/最小的边权」就变成「路径上最大/最小的点权」。</p>
-<p><strong>为什么按这几版演进</strong>：<code>1</code> 是原 Java 逐行转写、<code>2</code> 是作者 <code>.java</code> 里注释掉的 C++ 原稿整理；本次两版自测输出逐字节一致，语义相同，差异只在写法（对照 <code>effect</code>/<code>up</code>/<code>access</code> 即可）。</p>
+<p>本次两版自测输出逐字节一致，语义相同，差异只在写法（对照 <code>effect</code>/<code>up</code>/<code>access</code> 即可）。</p>
 <p><strong>状态与不变量</strong>：把边点当成真实点之后，<code>maxEdge[x]</code> / <code>minEdge[x]</code> 记 splay 子树里权最大 / 最小的那个<strong>边点的编号</strong>（不是权值）。</p>
 <p><strong>关键一步</strong>：<code>up</code> 里先算「自己」，再和左右子比。存编号而不是存权，是因为要能顺着编号找回 <code>ex[]</code>、<code>ey[]</code> 去 <code>cut</code>：</p>
 <pre><code>// 【语法提示】if / else 根据条件走不同分支；a ? b : c：条件真取 b，假取 c
@@ -55,7 +55,7 @@ if (ew[maxEdge[rs[x]]] &gt; ew[maxEdge[x]]) maxEdge[x] = maxEdge[rs[x]];</code><
 <span id="problem-code01_watermanager1" aria-hidden="true"></span><h3 id="p2">二、Code01：P4172 水管局长（删边倒序 + 最小瓶颈路）</h3>
 <p><strong>题目</strong>：n 个点 m 条无向边（边权 = 长度），q 次操作：<code>1 x y</code> 问 x→y 所有路径里「路径最大边权」的最小值；<code>2 x y</code> 删掉 x、y 之间的那条边。任意时刻图连通、无重边无自环。n ≤ 1000，m, q ≤ 1e5。</p>
 <p><strong>关键观察</strong>：删边做不了，正难则反——<strong>时光倒流</strong>。倒着扫操作，删边变加边，加边就是往 MST 里塞边。而「最小瓶颈路」恰好等于 <strong>MST 上 x→y 路径的最大边</strong>，所以查询变成 MST 路径查询。</p>
-<p><strong>为什么按这几版演进</strong>：<code>1</code> 是原 Java 逐行转写、<code>2</code> 是作者 <code>.java</code> 里注释掉的 C++ 原稿整理；本次两版自测输出逐字节一致，语义相同，差异只在写法（对照 <code>effect</code>/<code>up</code>/<code>access</code> 即可）。</p>
+<p>本次两版自测输出逐字节一致，语义相同，差异只在写法（对照 <code>effect</code>/<code>up</code>/<code>access</code> 即可）。</p>
 <p><strong>状态与不变量</strong>：<code>maxEdge[x]</code> = splay 子树里权最大的边点编号；<code>deleted[i]</code> 标记这条边会被删；<code>edgeMap[(min,max)] → 排序后的新编号</code>。</p>
 <p><strong>关键一步</strong>：<code>prepare()</code> 先排序、再建 map、再标删、最后 Kruskal；顺序错了编号全乱：</p>
 <pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
@@ -93,7 +93,7 @@ for (int i = 1; i &lt;= m &amp;&amp; edgeCnt != n - 1; i++) {  // 只留 n-1 条
 <span id="problem-code02_minimumdifference1" aria-hidden="true"></span><h3 id="p3">三、Code02：P4234 最小差值生成树（踢最小边）</h3>
 <p><strong>题目</strong>：n 个点 m 条无向边，选一棵生成树使「树中最大边权 − 最小边权」最小，输出该差值。图保证连通，可能有自环。n ≤ 5e4，m ≤ 2e5。</p>
 <p><strong>关键观察</strong>：按边权<strong>升序</strong>扫，维护「当前边集的最小生成树」。新边成环就踢掉环上<strong>最小</strong>的那条——这样「树里最小的边」被尽量抬高；再拿指针 <code>first</code> 指向树里还在的最小边，当树里正好 <code>n − 1</code> 条边时 <code>ew[i] − ew[first]</code> 就是一个候选答案。</p>
-<p><strong>为什么按这几版演进</strong>：<code>1</code> 是原 Java 逐行转写、<code>2</code> 是作者 <code>.java</code> 里注释掉的 C++ 原稿整理；本次两版自测输出逐字节一致，语义相同，差异只在写法（对照 <code>effect</code>/<code>up</code>/<code>access</code> 即可）。</p>
+<p>本次两版自测输出逐字节一致，语义相同，差异只在写法（对照 <code>effect</code>/<code>up</code>/<code>access</code> 即可）。</p>
 <p><strong>状态与不变量</strong>：<code>minEdge[x]</code> = splay 子树里编号最小的边点。因为边已经按权升序排过，<strong>编号小 ⇔ 权小</strong>，所以比较编号就行；<code>removed[e]</code> 标记这条边已经不在树里。</p>
 <p><strong>关键一步</strong>：<code>up</code> 取最小，0 当「没有」：</p>
 <pre><code>// 【语法提示】if / else 根据条件走不同分支；a ? b : c：条件真取 b，假取 c
@@ -119,7 +119,7 @@ if (minEdge[rs[x]] != 0 &amp;&amp; (minEdge[x] == 0 || minEdge[rs[x]] &lt; minEd
 <span id="problem-code03_magicforest1" aria-hidden="true"></span><h3 id="p4">四、Code03：P2387 魔法森林（双权值路径）</h3>
 <p><strong>题目</strong>：每条边有两个权值 <code>a</code>、<code>b</code>，求一条 1→n 的路径，使「路径上 max a + max b」最小。n ≤ 5e4，m ≤ 1e5，可能有重边和自环。</p>
 <p><strong>关键观察</strong>：max a 和 max b 不是同一条边，不能只维护一个聚合量。把边按 <strong>a 升序</strong>枚举，LCT 维护「以 b 为边权的 MST」；枚举到第 i 条边时，<code>ea[i]</code> 就是当前路径上 a 的最大值（因为前面的 a 都不超过它），再取 MST 上 1→n 的 max b，<code>ea[i] + maxb</code> 就是一个候选。</p>
-<p><strong>为什么按这几版演进</strong>：<code>1</code> 是原 Java 逐行转写、<code>2</code> 是作者 <code>.java</code> 里注释掉的 C++ 原稿整理；本次两版自测输出逐字节一致，语义相同，差异只在写法（对照 <code>effect</code>/<code>up</code>/<code>access</code> 即可）。</p>
+<p>本次两版自测输出逐字节一致，语义相同，差异只在写法（对照 <code>effect</code>/<code>up</code>/<code>access</code> 即可）。</p>
 <p><strong>状态与不变量</strong>：<code>maxaEdge[x]</code>、<code>maxbEdge[x]</code> 两套，分别存子树里 a 最大、b 最大的边点编号。</p>
 <p><strong>关键一步</strong>：替换判据只看 <strong>b</strong>，因为 a 已经由枚举顺序固定：</p>
 <pre><code>// 【语法提示】if / else 根据条件走不同分支
@@ -145,7 +145,7 @@ if (eb[i] &lt; eb[pre]) {          // 新边 b 更小才换
 <span id="problem-code04_warmth1" aria-hidden="true"></span><h3 id="p5">五、Code04：P6664 温暖会指引我们前行（最大温度生成森林）</h3>
 <p><strong>题目</strong>：三种命令：<code>find e x y t l</code> 加入编号 e 的边（端点 x,y、温度 t、长度 l）；<code>change e l</code> 把边 e 的长度改成 l；<code>move x y</code> 问当前「按温度 t 的最大生成森林」里 x→y 路径的<strong>长度和</strong>，不连通输出 −1。n ≤ 1e5，m ≤ 3e5，输入 0-based。</p>
 <p><strong>关键观察</strong>：森林要按<strong>温度</strong>最优（成环时踢掉路径上温度最低的边），查询要的是<strong>长度</strong>和。所以一个 splay 上要同时挂两类量：<code>sum</code> 记长度和（可直接合并），<code>mintEdge</code> 记温度最低的边点（用来决定踢谁）。</p>
-<p><strong>为什么按这几版演进</strong>：<code>_1/_2</code> 用 LCT 的 <code>findroot</code> 判连通，<code>_3/_4</code> 换成并查集（正式解法，源码注释说 Java 版卡常）；本次四份都输出 11，可互证。</p>
+<p><strong>为什么按这几版演进</strong>：<code>_1/_2</code> 用 LCT 的 <code>findroot</code> 判连通，<code>_3/_4</code> 换成并查集；本次四份都输出 11，可互证。</p>
 <p><strong>状态与不变量</strong>：<code>sum[x]</code> = 子树边长和；<code>mintEdge[x]</code> = 子树里温度最低的边点编号；<code>et[0] = INF</code> 当「没有更低」。</p>
 <p><strong>关键一步</strong>：<code>change</code> 只改长度、不改结构，直接 splay 到根改自己再 <code>up</code>：</p>
 <pre><code>// 【语法提示】按右侧注释逐行读，先弄清变量含义再看流程
@@ -171,7 +171,7 @@ move 1 2</code></pre>
 <span id="problem-code05_strictsecondminimum1" aria-hidden="true"></span><h3 id="p6">六、Code05：P4180 严格次小生成树（max1 / max2）</h3>
 <p><strong>题目</strong>：求边权和<strong>严格大于</strong>最小生成树的「次小生成树」的边权和，保证存在。n ≤ 1e5，m ≤ 3e5。</p>
 <p><strong>关键观察</strong>：次小生成树一定是最小生成树<strong>换掉一条边</strong>。枚举每条非树边 (u,v,w)：把树上 u→v 路径里「严格小于 w 的最大边」换成它，增量 <code>w − max1</code>；如果最大边正好等于 w，就不能用它（那样权值和没变，不严格），退一步用<strong>严格次大</strong>边，增量 <code>w − max2</code>。</p>
-<p><strong>为什么按这几版演进</strong>：<code>1</code> 是原 Java 逐行转写、<code>2</code> 是作者 <code>.java</code> 里注释掉的 C++ 原稿整理；本次两版自测输出逐字节一致，语义相同，差异只在写法（对照 <code>effect</code>/<code>up</code>/<code>access</code> 即可）。</p>
+<p>本次两版自测输出逐字节一致，语义相同，差异只在写法（对照 <code>effect</code>/<code>up</code>/<code>access</code> 即可）。</p>
 <p><strong>状态与不变量</strong>：<code>max1[x]</code> 子树最大边权、<code>max2[x]</code> 子树<strong>严格</strong>次大边权，两个都存<strong>值</strong>（不存编号，因为要算差值）。</p>
 <p><strong>关键一步</strong>：合并左右子有三分支，自身权最后插入，两步都不能写成同一个比较：</p>
 <pre><code>// 【语法提示】if / else 根据条件走不同分支；a ? b : c：条件真取 b，假取 c；
@@ -185,7 +185,7 @@ int v = x &lt;= n ? -INF : ew[x - n];  // 定义 v，初值 = x &lt;= n ? -INF :
 if (v &gt; max1[x])                      { max2[x] = max1[x]; max1[x] = v; }
 else if (v &lt; max1[x] &amp;&amp; v &gt; max2[x])  { max2[x] = v; }  // 否则走这个分支</code></pre>
 <p><strong>边界与易错</strong>：</p>
-<ol><li>必须<strong>严格</strong>：<code>v &lt; max1[x]</code> 才可能更新 max2，写成 <code>&lt;=</code> 后 max1 会等于 max2，<code>w − max2</code> 就算出 0 增量。</li><li><code>max1[]</code>、<code>max2[]</code> 的 <code>0..n</code> 全部初始化成 <code>-INF</code>；边点在 <code>link</code> 时设 <code>max1[n+i] = w</code>、<code>max2[n+i] = -INF</code>。</li><li>换边时要判 <code>w == v1</code> 才用 <code>v2</code>；<code>v2 == -INF</code> 说明这条非树边换不动，跳过。</li><li>四份实现的差别只在判连通：<code>1/2</code> 用 LCT 的 <code>findroot</code>（源码注释说 java 版会被卡常），<code>3/4</code> 用并查集（正式解法）。本次四份输出一致。</li><li><code>minAdd</code> 初值要足够大，最后输出 <code>sum + minAdd</code>，<code>sum</code> 用 <code>long long</code>。</li></ol>
+<ol><li>必须<strong>严格</strong>：<code>v &lt; max1[x]</code> 才可能更新 max2，写成 <code>&lt;=</code> 后 max1 会等于 max2，<code>w − max2</code> 就算出 0 增量。</li><li><code>max1[]</code>、<code>max2[]</code> 的 <code>0..n</code> 全部初始化成 <code>-INF</code>；边点在 <code>link</code> 时设 <code>max1[n+i] = w</code>、<code>max2[n+i] = -INF</code>。</li><li>换边时要判 <code>w == v1</code> 才用 <code>v2</code>；<code>v2 == -INF</code> 说明这条非树边换不动，跳过。</li><li>四份实现的差别只在判连通：<code>1/2</code> 用 LCT 的 <code>findroot</code>，<code>3/4</code> 用并查集（正式解法）。本次四份输出一致。</li><li><code>minAdd</code> 初值要足够大，最后输出 <code>sum + minAdd</code>，<code>sum</code> 用 <code>long long</code>。</li></ol>
 <p><strong>自测</strong>（本次已运行，四份输出一致）：</p>
 <pre><code>5 6
 1 2 1
@@ -200,7 +200,7 @@ else if (v &lt; max1[x] &amp;&amp; v &gt; max2[x])  { max2[x] = v; }  // 否则�
 <span id="problem-code06_changingroads1" aria-hidden="true"></span><h3 id="p7">七、Code06：P4319 变化的道路（线段树分治 + 回滚）</h3>
 <p><strong>题目</strong>：n 个点先有一棵始终存在的树；另给 m 条只在第 l 天到第 r 天存在的道路。每天从 1 号点出发遍历所有点，最少总费用 = 当天在的最小生成树权和；输出「最少费用 + 1」，天数固定 32766。</p>
 <p><strong>关键观察</strong>：每条动态边有生效区间 <code>[l, r]</code>。把边挂到<strong>时间轴线段树</strong>上（一条边挂 O(log D) 个结点），然后 dfs 这棵树：进入结点就把挂在这的边往 LCT 里加，退出时<strong>回滚</strong>。dfs 到叶子时，LCT 里正好是「那一天存在的边」的最小生成树。</p>
-<p><strong>为什么按这几版演进</strong>：<code>1</code> 是原 Java 逐行转写、<code>2</code> 是作者 <code>.java</code> 里注释掉的 C++ 原稿整理；本次两版自测输出逐字节一致，语义相同，差异只在写法（对照 <code>effect</code>/<code>up</code>/<code>access</code> 即可）。</p>
+<p>本次两版自测输出逐字节一致，语义相同，差异只在写法（对照 <code>effect</code>/<code>up</code>/<code>access</code> 即可）。</p>
 <p><strong>状态与不变量</strong>：<code>mstSum</code> 是当前 MST 权值和（<strong>初值 1</strong>，因为答案要 +1）；回滚栈 <code>rollbackEdge[]</code>、<code>rollbackType[]</code>，<code>type = 1</code> 表示「当时加了这条边」，<code>type = 2</code> 表示「当时踢了这条边」。</p>
 <p><strong>关键一步</strong>：每次改动都压栈，撤销时逆序还原并同步 <code>mstSum</code>：</p>
 <pre><code>// 【语法提示】if / else 根据条件走不同分支；++ 加 1，-- 减 1
@@ -229,7 +229,7 @@ static void undo() {  // 定义函数 undo
 <span id="problem-code07_cityconstruction1" aria-hidden="true"></span><h3 id="p8">八、Code07：P3206 城市建设（边版本化 + 线段树分治）</h3>
 <p><strong>题目</strong>：n 个点 m 条边，q 次修改（第 i 次把某条边的权改成 w），问每次修改<strong>之后</strong>的最小生成树权和。n ≤ 2e4，m, q ≤ 5e4。</p>
 <p><strong>关键观察</strong>：和上一题同构，但「查询点」不是天，而是第 i 次修改之后。做法：每次修改产生一个<strong>新的边版本</strong> <code>m + i</code>，它只在「第 i 次修改到下一次修改同一条边之前」这段时间里生效。于是问题变成「每条边（原边或版本边）有自己的生效区间」，正好套线段树分治。</p>
-<p><strong>为什么按这几版演进</strong>：<code>1</code> 是原 Java 逐行转写、<code>2</code> 是作者 <code>.java</code> 里注释掉的 C++ 原稿整理；本次两版自测输出逐字节一致，语义相同，差异只在写法（对照 <code>effect</code>/<code>up</code>/<code>access</code> 即可）。</p>
+<p>本次两版自测输出逐字节一致，语义相同，差异只在写法（对照 <code>effect</code>/<code>up</code>/<code>access</code> 即可）。</p>
 <p><strong>状态与不变量</strong>：<code>endTime[e]</code> = 边 e 这一版<strong>最后一次</strong>有效的天数；<code>changeEdge[i]</code> = 第 i 次修改改的是哪条原边；<code>ans[i]</code> = 第 i 次修改后的 MST 权和；<code>mstSum</code> 初值 0（这题不 +1）。</p>
 <p><strong>关键一步</strong>：倒序填 <code>endTime</code>，再正着挂区间：</p>
 <pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
@@ -244,7 +244,7 @@ for (int i = 1; i &lt;= m; i++)                         // 原边活到它第一
     // 如果 endTime[i] &gt; 1 成立，执行 add(1, endTime[i] - 1, i, 1, q, 1)
     if (endTime[i] &gt; 1) add(1, endTime[i] - 1, i, 1, q, 1);</code></pre>
 <p><strong>边界与易错</strong>：</p>
-<ol><li>版本边编号是 <code>m + i</code>（cnte 从 m 往上加），和「原边号 <code>changeEdge[i]</code>」必须分清：<code>add</code> 传的是版本边号，<code>ex/ey/ew</code> 也按版本号存。</li><li><code>mstSum</code> 初值 0，这题不 +1，别照抄 06。</li><li>原边也要挂区间，且条件 <code>endTime[i] &gt; 1</code>（第 1 天就被改过的原边不存在）。</li><li>数组：<code>MAXN = 200001</code>（n + m + q）、<code>MAXQ = 50001</code>、<code>MAXT = 4000001</code>。</li><li>源码注释说 Java 版会 TLE，<code>_2</code> 是 C++ 版；本次两版输出一致。</li></ol>
+<ol><li>版本边编号是 <code>m + i</code>（cnte 从 m 往上加），和「原边号 <code>changeEdge[i]</code>」必须分清：<code>add</code> 传的是版本边号，<code>ex/ey/ew</code> 也按版本号存。</li><li><code>mstSum</code> 初值 0，这题不 +1，别照抄 06。</li><li>原边也要挂区间，且条件 <code>endTime[i] &gt; 1</code>（第 1 天就被改过的原边不存在）。</li><li>数组：<code>MAXN = 200001</code>（n + m + q）、<code>MAXQ = 50001</code>、<code>MAXT = 4000001</code>。</li><li><code>_2</code> 是 C++ 版；本次两版输出一致。</li></ol>
 <p><strong>自测</strong>（本次已运行，两版输出一致）：</p>
 <pre><code>3 3 2
 1 2 5
@@ -255,8 +255,6 @@ for (int i = 1; i &lt;= m; i++)                         // 原边活到它第一
 <p>应输出 <code>6 / 11</code>。第 1 次修改后边 1-3 的权变 1，MST = 1 + 5 = 6；第 2 次改成 100，MST = 5 + 6 = 11。能抓到「<code>endTime</code> 正序填」（版本区间会错）和「版本边号与原边号混用」（直接错边）。</p>
 <p><strong>复杂度</strong>：<code>O((m + q) log q log(n + m))</code>。</p>
 <hr>
-<h3>Java 与 C++ 的差异（只列会影响写错的）</h3>
-<table><thead><tr><th>点</th><th>说明</th></tr></thead><tbody><tr><td>类内静态数组</td><td>收进 <code>struct</code> + <code>inline static</code>，所以 14 个版本能各自独立编译；<code>Code05_2/4</code> 是全局函数版，用 <code>struct Edge</code> + <code>EdgeCmp</code></td></tr><tr><td>手写快排</td><td>原 Java 的 <code>sort(1, m)</code> 是手写双指针快排，<code>ex/ey/ew</code> 三数组同步换位；C++ 版有的直接 <code>sort(arr + 1, arr + m + 1, EdgeCmp)</code></td></tr><tr><td>手写快读</td><td>换成关同步 <code>cin</code>（2e5 量级够用），<code>_2</code> 版保留原作者写法</td></tr><tr><td>递归深度</td><td>线段树分治的 <code>dfs</code> 深度只有 log D（约 15），但 LCT 里 <code>findroot</code>/<code>access</code> 是迭代的，风险在 <code>-Wl,--stack,268435456</code>（大数组局部变量）</td></tr><tr><td>0 号哨兵</td><td>边点编号 <code>n + i</code>，<code>ew[0]</code> 靠全局清零；「求最小」的题必须显式 <code>et[0] = INF</code>，否则 0 会被当成合法温度</td></tr><tr><td>数组尺寸</td><td>边权图开 <code>n + m + 1</code>（如 400001、300001）；线段树分治的边池开 <code>4000001</code></td></tr></tbody></table>
 <details>
 <summary>编译、自测与验证记录（点开）</summary>
 <ul><li>编译：16 个 cpp 全部 <code>g++ -std=c++17 -O2 -Wall -Wl,--stack,268435456</code>，<strong>0 error、0 warning</strong>。</li><li>自测实跑（同题各版本喂同一份输入，逐字节比对，全部一致）：<ul><li>Code01（水管局长）：<code>3 / 4</code></li><li>Code02（最小差值生成树）：<code>2</code></li><li>Code03（魔法森林）：<code>3</code></li><li>Code04（温暖会指引我们前行）：<code>30 / 30 / 10 / 20</code></li><li>Code05（严格次小生成树）：四份（<code>_1 _2 _3 _4</code>）都输出 <code>11</code></li><li>Code06（变化的道路）：两版都输出 32766 行，前四行 <code>10 10 12 12</code>，末行 <code>12</code></li><li>Code07（城市建设）：<code>6 / 11</code></li></ul></li><li>输出都手推核对过（如 Code06 的 10 = (4+5)+1、Code07 的 11 = 5+6），不是只比「两版一致」。</li><li>本集没有 <code>tests.cpp</code>，所以是「手写样例 + 多版互拍」，没有大规模随机对拍。</li><li>待核实：Code06 的「答案 = MST + 1」是源码注释与 <code>mstSum</code> 初值 1 共同印证的，题面原文没有联网复核。</li><li>待核实：Code04 的题面要求「温度最大生成森林 + 查询长度和」是按源码注释（<code>move 查最佳路径长度和</code>）记录的，没有联网核对 P6664 题面。</li></ul>

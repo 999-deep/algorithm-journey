@@ -39,7 +39,7 @@ a{color:var(--acc)}
 <p>代码里通常不显式按长度循环，而是写成 <code>l</code> 从大到小、<code>r</code> 从小到大：这样 <code>[l+1, r]</code>、<code>[l, r-1]</code>、<code>[l+1, r-1]</code> 一定已经算好，<code>[l+2, r]</code>、<code>[l, r-2]</code> 也是。</p>
 <p><strong>两种展开方式</strong>，见 PPT 的说法，也是这六道题的分水岭：</p>
 <table><thead><tr><th>展开方式</th><th>长什么样</th><th>本集题目</th></tr></thead><tbody><tr><td>讨论两侧端点</td><td>只看 <code>s[l]</code> 和 <code>s[r]</code> 是否相同 / 先拿左还是先拿右</td><td>1、2</td></tr><tr><td>枚举范围内划分点</td><td>枚举最后一刀、最后一个三角形、最后一次运算、最后戳破的气球</td><td>3、4、5、6</td></tr></tbody></table>
-<p><strong>一个通用的坑：记忆化用 <code>-1</code> 当「没算过」。</strong> 区间 dp 的答案经常是 0（空区间、长度不足的区间都返回 0），所以不能用 0 表示未访问。第 6 题更麻烦——答案是 <code>(false 个数, true 个数)</code> 一对数，<code>array&lt;int,2&gt;</code> 没有「空」这个值，于是另开一张 <code>seen</code> 布尔表；原 Java 用 <code>int[][][]</code> 的 <code>null</code> 就天然没这个问题。</p>
+<p><strong>一个通用的坑：记忆化用 <code>-1</code> 当「没算过」。</strong> 区间 dp 的答案经常是 0（空区间、长度不足的区间都返回 0），所以不能用 0 表示未访问。第 6 题更麻烦——答案是 <code>(false 个数, true 个数)</code> 一对数，<code>array&lt;int,2&gt;</code> 没有「空」这个值，于是另开一张 <code>seen</code> 布尔表。</p>
 <hr>
 <span id="problem-code01_minimuminsertiontopalindrome" aria-hidden="true"></span><h3 id="p1">一、Code01：让字符串成为回文串的最少插入次数</h3>
 <p><strong>关键观察</strong>：看区间两端的字符。</p>
@@ -174,7 +174,7 @@ for (int l = m - 1; l &gt;= 1; l--)  // for 循环：l &gt;= 1 时执行，每�
         dp[l][r] = arr[r + 1] - arr[l - 1] + best;
     }</code></pre>
 <p><strong>边界与易错</strong>：</p>
-<ul><li><code>cuts</code> 必须先排序，且排序要在补哨兵之前（原 Java 是值传递后 <code>sort</code>，所以调用方的数组不受影响；C++ 版同样按值收 <code>vector&lt;int&gt; cuts</code>）。</li><li>空区间 <code>l &gt; r</code> 返回 0，长度 1 返回整段长度——两个基例分工不同，把 <code>l == r</code> 也写 0 会少算最后一刀。</li><li>表的下标范围是 <code>1..m</code>，<code>dp</code> 要开 <code>m + 2</code> 行；<code>dp[l][k-1]</code> 在 <code>k == l</code> 时是 <code>dp[l][l-1]</code>，落在 0 行/0 列，靠初值 0（<code>l &gt; r</code> 的语义）兜住。</li><li>最坏代价约 <code>100 × 10^6 = 10^8</code>，<code>int</code> 够，但累加时别用 <code>unsigned</code>。</li><li>循环从 <code>m - 1</code> 起而不是 <code>m</code>：<code>dp[m][m]</code> 已经在铺基例时写了。</li></ul>
+<ul><li><code>cuts</code> 必须先排序，且排序要在补哨兵之前。</li><li>空区间 <code>l &gt; r</code> 返回 0，长度 1 返回整段长度——两个基例分工不同，把 <code>l == r</code> 也写 0 会少算最后一刀。</li><li>表的下标范围是 <code>1..m</code>，<code>dp</code> 要开 <code>m + 2</code> 行；<code>dp[l][k-1]</code> 在 <code>k == l</code> 时是 <code>dp[l][l-1]</code>，落在 0 行/0 列，靠初值 0（<code>l &gt; r</code> 的语义）兜住。</li><li>最坏代价约 <code>100 × 10^6 = 10^8</code>，<code>int</code> 够，但累加时别用 <code>unsigned</code>。</li><li>循环从 <code>m - 1</code> 起而不是 <code>m</code>：<code>dp[m][m]</code> 已经在铺基例时写了。</li></ul>
 <p><strong>自测</strong>：<code>7 4 / 1 3 4 5</code> 应得 <code>16</code>。对拍是把切点全排列、逐个模拟（<code>n &lt;= 8</code>），另有一个 <code>set</code> 版独立实现；能抓到「基例 <code>l == r</code> 写成 0」和「排序放错位置」。</p>
 <p><strong>复杂度</strong>：时间 <code>O(m^3)</code>，空间 <code>O(m^2)</code>，<code>m &lt;= 100</code>。</p>
 <hr>
@@ -220,9 +220,9 @@ for (int l = n; l &gt;= 1; l--)  // for 循环：l &gt;= 1 时执行，每轮 l-
 <p><code>&amp;</code> 的 false 就是「所有组合减去都为 true 的组合」，<code>(a+b)(c+d) - b*d</code> 展开正好是那三项；<code>|</code> 同理。这不是拍脑袋的组合数学，只是把 4 种真值组合按运算结果分了类。</p>
 <p><strong>关键一步</strong>：记忆化 + 枚举运算符。<code>l == r</code> 时只剩一个字符，<code>'0'</code> 给 <code>(1, 0)</code>，<code>'1'</code> 给 <code>(0, 1)</code>。</p>
 <pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支；
-//   a ? b : c：条件真取 b，假取 c；return 结束函数并返回结果
+//   a ? b : c：条件真取 b，假取 c；++ 加 1，-- 减 1
 array&lt;int, 2&gt; f(int l, int r) {  // 定义函数 f
-    if (seen[l][r]) return dp[l][r];      // Java 用 null 判未算，C++ 另开 seen
+C++ 另开 seen
     int f = 0, t = 0;                     // 注意：局部变量名就叫 f，会遮蔽函数名
     if (l == r) {  // 如果 l == r 成立，进入这个分支
         f = s[l] == '0' ? 1 : 0;  // 把 s[l] == '0' ? 1 : 0 的结果赋给 f
@@ -240,13 +240,10 @@ array&lt;int, 2&gt; f(int l, int r) {  // 定义函数 f
     return dp[l][r];  // 返回 dp[l][r]
 }</code></pre>
 <p><strong>边界与易错</strong>：</p>
-<ul><li>运算符位置是 <code>l+1, l+3, ...</code>，步长 2；写成 <code>k++</code> 会把数字当运算符。</li><li>局部变量名 <code>f</code> 在 C++ 里会<strong>遮蔽</strong>同名函数 <code>f</code>，递归调用必须写 <code>Code06_BooleanEvaluation::f(...)</code>（Java 的方法名和变量名不在同一个命名空间，原代码没这个问题）。名字改成 <code>fc</code> / <code>tc</code> 也行，但那就偏离原稿了。</li><li>结果对 <code>(false, true)</code> 两个数，<code>array&lt;int,2&gt;</code> 没有「空」值，所以必须另开 <code>vector&lt;vector&lt;bool&gt;&gt; seen</code>；用 <code>-1</code> 也不合适（计数可能为 0）。</li><li><code>l == r</code> 时字符串一定只剩 <code>'0'</code> 或 <code>'1'</code>，不用再判断运算符。</li><li>题干说表达式一定合法，所以不用校验 <code>l</code>、<code>r</code> 的奇偶性；但真写通用版时，<code>r - l</code> 必须是偶数。</li><li>答案规模在 <code>int</code> 内（表达式长度不超过 19，加括号方式最多 <code>Catalan(9) = 4862</code> 量级）。</li></ul>
+<ul><li>运算符位置是 <code>l+1, l+3, ...</code>，步长 2；写成 <code>k++</code> 会把数字当运算符。</li><li>局部变量名 <code>f</code> 在 C++ 里会<strong>遮蔽</strong>同名函数 <code>f</code>，递归调用必须写 <code>Code06_BooleanEvaluation::f(...)</code>。名字改成 <code>fc</code> / <code>tc</code> 也行，但那就偏离原稿了。</li><li>结果对 <code>(false, true)</code> 两个数，<code>array&lt;int,2&gt;</code> 没有「空」值，所以必须另开 <code>vector&lt;vector&lt;bool&gt;&gt; seen</code>；用 <code>-1</code> 也不合适（计数可能为 0）。</li><li><code>l == r</code> 时字符串一定只剩 <code>'0'</code> 或 <code>'1'</code>，不用再判断运算符。</li><li>题干说表达式一定合法，所以不用校验 <code>l</code>、<code>r</code> 的奇偶性；但真写通用版时，<code>r - l</code> 必须是偶数。</li><li>答案规模在 <code>int</code> 内（表达式长度不超过 19，加括号方式最多 <code>Catalan(9) = 4862</code> 量级）。</li></ul>
 <p><strong>自测</strong>：<code>1^0|0|1</code> 且 <code>result = 0</code> 应得 <code>2</code>；<code>0&amp;0&amp;0&amp;1^1|0</code> 且 <code>result = 1</code> 应得 <code>10</code>。对拍是穷举所有加括号方式（真枚举，不是复用 main 的递推），并用 <code>long long</code> 自底向上验算计数，<code>Catalan(9) = 4862</code> 这个总数也一并校验——能抓到「漏 <code>a*d</code> 项」和「把 <code>f</code> 当真值表用」这两类错。</p>
 <p><strong>复杂度</strong>：状态 <code>O(n^2)</code>，每个状态枚举 <code>O(n)</code> 个运算符，时间 <code>O(n^3)</code>，空间 <code>O(n^2)</code>。</p>
 <hr>
-<h3>Java 与 C++ 的差异（只列会影响写错的）</h3>
-<table><thead><tr><th>点</th><th>说明</th></tr></thead><tbody><tr><td>记忆化的「未访问」</td><td>Java 用 <code>new int[n][n]</code> 的 0 + <code>Arrays.fill(-1)</code>，或 <code>Integer[][]</code> 的 <code>null</code>；C++ 用 <code>vector&lt;vector&lt;int&gt;&gt;(n, vector&lt;int&gt;(n, -1))</code>，元素类型 <code>int</code> 就够，别用 <code>vector&lt;int*&gt;</code></td></tr><tr><td>值传递</td><td>Java 传 <code>int[]</code> 是引用，<code>sort(cuts)</code> 会改调用方；C++ 版按值收 <code>vector&lt;int&gt; cuts</code>，语义与 Java 的「拷一份再排」一致</td></tr><tr><td>局部变量遮蔽函数名</td><td>第 6 题 Java 的局部 <code>int f, t</code> 不冲突；C++ 里 <code>f</code> 遮住函数 <code>f</code>，递归要写 <code>Code06_BooleanEvaluation::f(...)</code></td></tr><tr><td><code>Integer.MAX_VALUE</code></td><td>用 <code>INT_MAX</code>，<code>min(ans, ...)</code> 前要保证至少枚举一项，否则 <code>INT_MAX + x</code> 溢出</td></tr><tr><td><code>pair</code> / 元组返回</td><td>Java 的 <code>int[]</code> 返回两元素数组；C++ 用 <code>array&lt;int,2&gt;</code> 或 <code>pair&lt;int,int&gt;</code>，别用可变长 <code>vector</code></td></tr><tr><td>大数组初始化</td><td><code>vector&lt;vector&lt;int&gt;&gt; dp(n, vector&lt;int&gt;(n, -1))</code> 一行搞定，不需要双重 <code>Arrays.fill</code></td></tr></tbody></table>
-<p>数据范围：1312 <code>n &lt;= 500</code>；486 <code>n &lt;= 20</code>；1039 <code>n &lt;= 50</code>、值 <code>&lt;= 100</code>；1547 <code>n &lt;= 10^6</code>、切点 <code>&lt;= 100</code>；312 <code>n &lt;= 300</code>；08.14 表达式长度 <code>&lt;= 19</code>。全部在 <code>int</code> 内。</p>
 <details>
 <summary>编译、自测与验证记录（点开）</summary>
 <ul><li>编译：六个文件逐个用 <code>g++ -std=c++17 -O2 -Wall</code> 编译（带 <code>-Wl,--stack,268435456</code>），全部 0 error、0 warning。</li><li><code>tests.cpp</code> 本次实跑（<code>19489</code> 条断言）：</li></ul>

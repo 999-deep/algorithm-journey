@@ -57,7 +57,7 @@ for (int j = n - 1; j >= 0; j--)
 1. 造栈必须是**严格**小于才压。写成 `>=` 会把相等值也压进去，栈不再严格递减，第二步会多算宽度。
 2. `stack[0] = 0` 与 `r = 1` 两行缺一不可。
 3. 第二步 `while`，不是 `if`。
-4. C++ 版补了 `n == 0` 直接返回 0（原 Java 靠「循环不执行」自然成立），语义不变。
+4. C++ 版补了 `n == 0` 直接返回 0，语义不变。
 
 **自测**：
 
@@ -103,7 +103,6 @@ cnts[cur - 'a']--;
 1. `cnts[cur]--` 必须放在 `if` 外面、无条件执行，否则词频失真。
 2. 弹栈后要把被弹字符的 `enter` 置回 `false`，否则它后面再出现会被误判成「已在栈里」而跳过，答案缺字符。
 3. 弹栈条件是 `>`，不是 `>=`——相等说明已经在栈里了，`enter` 那一关就拦住了，这里写 `>=` 也不会错，但没必要。
-4. 返回值：Java `String.valueOf(stack, 0, r)` → C++ `string(stack, stack + r)`。
 5. 多次调用要 `fill(cnts, 0)` 和 `fill(enter, false)`。
 
 **自测**：
@@ -166,7 +165,7 @@ for (int i = n - 1, curTurns; i >= 0; i--) {
 1. `curTurns + 1` 里的 `+1` 不能省，省掉就变成「所有小鱼一轮吃完」，答案偏小。
 2. 弹栈是严格 `<`，写成 `<=` 会多算轮数。
 3. `ans` 在压栈时用 `curTurns` 更新，不是只在弹栈时更新。
-4. 原 Java 用 `StreamTokenizer` 读到 EOF，多组数据共用 `arr`；C++ 用 `while (cin >> n)` 复刻这个循环。
+4. 多组数据共用 `arr`；C++ 用 `while (cin >> n)` 复刻这个循环。
 
 **自测**：
 
@@ -232,7 +231,7 @@ while (r > 0 && height[stack[r - 1]] >= height[i]) {
 2. 弹 `>=`、结算 `>`，符号不一致是对的。
 3. `bottom` 取 max 不是 min。
 4. 收尾阶段右界是 `m`，`down` 只用 `height[left]`。
-5. 最大答案 150×150 全 1 = `(150*151/2)^2 = 128255625`，`int` 够用（Java 就是 `int`）。
+5. 最大答案 150×150 全 1 = `(150*151/2)^2 = 128255625`，`int` 够用。
 
 **自测**：
 
@@ -243,23 +242,6 @@ while (r > 0 && height[stack[r - 1]] >= height[i]) {
 **复杂度**：每行每个元素进栈、出栈各一次，`O(n*m)` 时间、`O(m)` 空间。
 
 ---
-
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | 说明 |
-| --- | --- |
-| 类内大数组 | `public static int[] stack = new int[MAXN]` → `inline static int stack[MAXN]`；`MAXN` → `static const int MAXN` |
-| 二维栈 | `int[][] stack = new int[MAXN][2]` → `inline static int stack[MAXN][2]`，`stack[r][0] / stack[r][1]` 写法不变 |
-| `size` 重名 | Code03 的 LeetCode 版成员叫 `size`，C++ 改成 `size_`，避开 `std::size` |
-| 字符串返回 | `String.valueOf(stack, 0, r)` → `string(stack, stack + r)`；`str.toCharArray()` → 直接 `for (char cur : str)` |
-| 批量清零 | `Arrays.fill(cnts, 0)` → `fill(cnts, cnts + MAXN, 0)`；`Arrays.fill(height, 0, m, 0)` 是**区间版**，C++ 写 `fill(height, height + m, 0)` |
-| `boolean[]` | `enter` 用 `bool enter[26]`，`Arrays.fill(false)` → `fill(enter, enter + 26, false)` |
-| 输入 | `StreamTokenizer` + `in.nval` → `cin >>`；`TT_EOF` 循环 → `while (cin >> n)` |
-| 矩阵参数 | `int[][] mat` → `vector<vector<int>>& mat`（LeetCode 的 C++ 签名是常量引用，本地为方便写成引用） |
-| 空输入 | 原 Java 靠「循环不执行」自然返回 0；C++ 版显式补了 `n == 0` / 空矩阵判断 |
-| `Math.max` | → `std::max`，`using namespace std;` 下直接写 `max` |
-
-数据范围：`MAXN = 50001`（Code01）、`26`（Code02）、`100001`（Code03）、`151`（Code04），全部沿用原值。
 
 <details>
 <summary>编译、自测与验证记录（点开）</summary>

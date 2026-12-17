@@ -21,7 +21,7 @@
 
 | 文件 | 原题 | 模式 |
 | --- | --- | --- |
-| [Code01_PromotionCounting1.cpp](../cpp/class181/Code01_PromotionCounting1.cpp) / [Code01_PromotionCounting2.cpp](../cpp/class181/Code01_PromotionCounting2.cpp) | [P3605](https://www.luogu.com.cn/problem/P3605) | ACM；java 版 / 作者课上 C++ 版 |
+| [Code01_PromotionCounting1.cpp](../cpp/class181/Code01_PromotionCounting1.cpp) / [Code01_PromotionCounting2.cpp](../cpp/class181/Code01_PromotionCounting2.cpp) | [P3605](https://www.luogu.com.cn/problem/P3605) | ACM；手写移植版 / 作者课上 C++ 版 |
 | [Code02_NeverLand1.cpp](../cpp/class181/Code02_NeverLand1.cpp) / [Code02_NeverLand2.cpp](../cpp/class181/Code02_NeverLand2.cpp) | [P3224](https://www.luogu.com.cn/problem/P3224) | ACM；并查集 + 合并 |
 | [Code03_RainyDayTail1.cpp](../cpp/class181/Code03_RainyDayTail1.cpp) / [Code03_RainyDayTail2.cpp](../cpp/class181/Code03_RainyDayTail2.cpp) | [P4556](https://www.luogu.com.cn/problem/P4556) | ACM；树上差分 + 合并 |
 | [Code04_LoveRunning1.cpp](../cpp/class181/Code04_LoveRunning1.cpp) / [Code04_LoveRunning2.cpp](../cpp/class181/Code04_LoveRunning2.cpp) | [P1600](https://www.luogu.com.cn/problem/P1600) | ACM；相向差分 + 两棵树 |
@@ -58,7 +58,7 @@
 
 **关键观察**：问题是「子树内权值大于某值的个数」——子树是树上的连续区间，但这里不用 dfs 序，而是让每个点带一棵**权值线段树**，然后自底向上把孩子的树合并进父亲；合并完，`root[u]` 里就是 u 整棵子树的权值分布。答案 = 在 `root[u]` 里查 `(rank(p[u]) + 1) .. 值域` 的计数。
 
-**为什么按这几版演进**：两版只差读入与建树风格（java 版用 `FastReader`，作者 C++ 版用 `cin`），合并、查询逻辑完全一致，转写也一一对应。
+**为什么按这几版演进**：两版只差读入与建树风格，合并、查询逻辑完全一致，转写也一一对应。
 
 **状态与不变量**：`root[u]` 是 u 子树的权值线段树根；`siz[i]` 是该节点区间内的个数。合并后每个权值位置的计数 = 子树内该权值出现次数。
 
@@ -101,7 +101,7 @@ query(arr[u] + 1, cntv, 1, cntv, root[u]);            // 子树里比自己大�
 
 **关键观察**：连通块在合并——这正是**并查集 + 线段树合并**：每个连通块维护一棵权值线段树，建桥时若两块不连通，就把两棵线段树 `merge` 成一棵，并查集合并代表元。查询第 k 小在合并后的线段树上二分：`siz[左孩子] >= k` 走左，否则 `k -= siz[左孩子]` 走右。
 
-**为什么按这几版演进**：两版逻辑一致，差别是 java 用 `FastReader`、C++ 版用 `cin`；另外 java 的 `union` 是关键字，C++ 里方法名改成 `Union`，其余逐行对应。
+**为什么按这几版演进**：两版逻辑一致，差别在读入方式；另外 `union` 是关键字，C++ 里方法名改成 `Union`，其余逐行对应。
 
 **状态与不变量**：`root[代表元]` 是该连通块的权值线段树；`siz` 是块内某权值的出现次数；`ff(ind)` 是并查集找根。
 
@@ -156,7 +156,7 @@ Q 3 2
 
 **关键观察**：路径加、单点查 → **树上差分**：`x` 处 `+1`、`y` 处 `+1`、`lca` 处 `-1`、`lca 的父亲` 处 `-1`。把每个点上的差分标记存成**一棵权值线段树**（值域就是种类 1..1e5），然后自底向上把所有孩子的树合并进父亲；合并完 `root[u]` 里就是 u 身上的完整分布，答案是这棵树里**计数最大的位置**（并列取最小位置）。
 
-**为什么按这几版演进**：java 版用迭代 dfs（`ufe` 三元组模拟栈）避免递归深度过大；作者 C++ 版直接递归。两版的差分标记、合并、取最大值逻辑一致，转写时保留了各自的 dfs 风格。
+**为什么按这几版演进**：`*1` 用迭代 dfs（`ufe` 三元组模拟栈）避免递归深度过大，`*2` 直接用递归。两版的差分标记、合并、取最大值逻辑一致，转写时保留了各自的 dfs 风格。
 
 **状态与不变量**：`root[u]` 是 u 处差分标记合并后的权值线段树；`maxCnt[i]` / `maxIdx[i]` 维护区间最大计数与对应位置，合并时一起更新；`ans[u]` 是 `root[u]` 的最大值位置。
 
@@ -275,7 +275,7 @@ ans[u] = query(dep[u] + w[u], 1, n, rtUp[u]) +
 - `no += siz[rs[t1]] * siz[ls[t2]]`（t1 右 × t2 左，构成逆序）
 - `yes += siz[rs[t2]] * siz[ls[t1]]`（交换后 t2 右跑到前面）
 
-**为什么按这几版演进**：`*1` 是 java 版逐行转写（`no`、`yes` 用成员变量，每次合并前清 0）；`*2` 是作者课上 C++ 版（`no`、`yes` 用引用参数随递归走，天然不串味）。语义相同，后者更适合直接背。
+**为什么按这几版演进**：`*1` 用成员变量存 `no`、`yes`（每次合并前清 0），`*2` 是作者课上 C++ 版（`no`、`yes` 用引用参数随递归走，天然不串味）。语义相同，后者更适合直接背。
 
 **状态与不变量**：每个叶子建一棵只有自己权值的线段树；内部节点 = 左右子树合并的结果；合并过程中累加的 `no / yes` 就是该节点两种选择的跨树逆序对数。
 
@@ -323,19 +323,6 @@ int merge(int l, int r, int t1, int t2, long long& no, long long& yes) {
 **复杂度**：建树 `O(n log n)` 个节点；合并总均摊 `O(n log n)`；空间 `O(n log n)`。
 
 ---
-
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | 说明 |
-| --- | --- |
-| 类内静态数组 | java 的 `public static int[] ls = new int[MAXT]` 在 C++ 里写成 `inline static int ls[MAXT]`（C++17），不要放栈上——`MAXT` 到 `MAXN*50` 就是百万级 |
-| 类名与入口 | 原 java 的 `public class Solution_xxx { main }` 在 C++ 里保留同名 `struct`，把 `main` 放进去或提到外面；两版都保留 `#ifndef NO_MAIN` 方便 tests 复用（本集 `tests.cpp` 就是这么 include 的） |
-| 方法名冲突 | `union` 是 C++ 关键字，java 里的 `union(int x, int y)` 必须改名（本集改 `Union`）；`merge`、`add`、`query` 不冲突 |
-| 快读 | java `StreamTokenizer` 把所有 token 当 `double` 再 `(int)`，值超过 2^53 会丢精度；C++ 版手写逐字符整数读，注意负数与 EOF |
-| 大数组清零 | java 每次 `new` 都是零；C++ 静态数组只初始化一次，多组数据或多轮测试要**只清上一轮用到的前缀**（`for (i = 1; i <= cntt; i++)`），全量 `memset` 会超时 |
-| 递归深度 | 作者 C++ 版保留递归，`n = 3×10⁵` 的链会爆默认 1MB 栈，编译时加 `"-Wl,--stack,268435456"`（PowerShell 里整体加引号）；`*1` 版用迭代栈绕开 |
-| 随机数 | 本集实现不用随机；测试生成器里 java 的 `Math.random()` 在 C++ 换成 `std::mt19937` + `uniform_int_distribution`，别用 `rand()`（Windows 上 RAND_MAX 只有 32767） |
-| 输出格式 | P3605 / P3224 / P4556 每行一个，P1600 / P3521 一行空格分隔；本集 C++ 版按原题格式输出，P1600 末尾带一个空格（洛谷接受） |
 
 <details>
 <summary>编译、自测与验证记录（点开）</summary>

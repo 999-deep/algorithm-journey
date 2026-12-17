@@ -65,13 +65,13 @@
 
 **题目**：给主串 `s1`、模式串 `s2`，返回 `s2` 在 `s1` 中第一次出现的起始下标，不存在返回 -1。
 
-**关键观察**：原版 `strStr` 的第一行是注释掉的 `return s1.indexOf(s2);`——那正是暴力解（Java 内部用的是优化过的算法，但语义上是「找子串」）。保留它当对照，本集要写的是 `kmp(char[], char[])`。
+**关键观察**：原版 `strStr` 的第一行是注释掉的 `return s1.indexOf(s2);`——那正是暴力解。保留它当对照，本集要写的是 `kmp(char[], char[])`。
 
 **关键一步**：先 `O(m)` 建 `next`，再 `O(n)` 扫一遍主串。C++ 版把 `char[]` 换成 `const string&`，`s1[x]` 语义不变，还省掉每次调用都拷贝字符数组。
 
 **边界与易错**：
 
-- `m == 0` 时原版会写 `next[1]` 越界（Java 抛 `ArrayIndexOutOfBoundsException`，C++ 是 UB）；C++ 版补了 `if (m == 0) return 0;`。LeetCode 保证 `needle` 非空，所以原版没暴露这个隐患。
+- `m == 0` 时原版会写 `next[1]` 越界；C++ 版补了 `if (m == 0) return 0;`。LeetCode 保证 `needle` 非空，所以原版没暴露这个隐患。
 - 空主串返回 -1，不是 0（除非模式串也空）。
 - 模式串比主串长：直接 -1，`while` 条件自然退出。
 
@@ -105,7 +105,7 @@
 
 **关键观察**：把「树包含」降成「串包含」——对两棵树做**先序遍历序列化**，`t2` 是 `t1` 的子树当且仅当 `t2` 的序列是 `t1` 序列的**连续子串**，于是用上一节的 KMP 在 O(n+m) 里判定。
 
-**关键一步**：**序列化必须把空指针也写进去**。原版 Java 的 `serial` 遇到 `head == null` 时 `path.add(null)`；C++ 的 `vector<string>` 放不了 null，改用哨兵 `"#"`，并单独写 `isEqual`（两个 `"#"` 相等、`"#"` 与任何值不等）。
+**关键一步**：**序列化必须把空指针也写进去**。C++ 的 `vector<string>` 放不了 null，改用哨兵 `"#"`，并单独写 `isEqual`（两个 `"#"` 相等、`"#"` 与任何值不等）。
 
 为什么必须带空标记：只写节点值时，同一段值序列可能对应完全不同的树形，会**假阳性**；带上空标记后，「遇到值就往下递归、遇到空标记就回退」的解析是唯一的，所以「`t2` 的序列在 `t1` 的序列里出现」⟺「`t1` 某个位置恰好长着 `t2` 这棵树」。
 
@@ -123,18 +123,6 @@
 **复杂度**：序列化 O(n + m)，KMP 匹配 O(n + m)，空间 O(n + m)（两条 token 流 + next 数组）。
 
 ---
-
-## Java 与 C++ 差异
-
-| 点 | Java 版 | C++ 版 | 说明 |
-| --- | --- | --- | --- |
-| 字符串入参 | `char[] s1, char[] s2` | `const string& s1, const string& s2` | 避免每次调用拷贝字符数组 |
-| 序列容器 | `ArrayList<String>`（能放 null） | `vector<string>` + 哨兵 `"#"` | C++ 容器不能放 null |
-| 空指针比较 | `isEqual` 里判 `a == null && b == null` | 判 `a == "#" && b == "#"` | 语义完全复刻 |
-| 空模式串 | 未处理（`next[1]` 越界，LeetCode 保证非空） | 补 `if (m == 0) return 0;` | 修正点，原文注释里已标 |
-| next 数组 | `new int[m]` | `vector<int>(m)` | `m == 1` 特判两版都留 |
-| 常量 | 无 | `inline static const string NIL = "#";` | C++17 静态成员免类外定义 |
-| 提交方式 | LeetCode 只留方法，`TreeNode` 用题面给的 | `#ifndef NO_MAIN` 包住手测 main，类名保留，提交时改 `Solution` | — |
 
 <details>
 <summary>编译、自测与验证记录（点开）</summary>

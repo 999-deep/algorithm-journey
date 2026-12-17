@@ -218,10 +218,10 @@ return (int) (((long long) 6 * (n + 1)) % MOD);
 
 **边界与易错**：
 
-1. **`6 * (n+1)` 必须先转 64 位再取模**。`n = 10^9` 时乘积 `6×10^9` 超 `int`；先取模再乘也是错的。原 Java 写 `(long) 6 * (n+1)`，C++ 要 `(long long)`。
+1. **`6 * (n+1)` 必须先转 64 位再取模**。`n = 10^9` 时乘积 `6×10^9` 超 `int`；先取模再乘也是错的。C++ 要 `(long long)`。
 2. 三个例外必须排在公式前面，`n = 1/2/3` 代进 `6(n+1)` 得 12/18/24，全错。
 3. 「回文子串」数的是**位置区间**不是本质不同的串：`rrr` 里 `(0,1)、(1,2)、(0,2)` 算 3 个，所以 `rrr` 不是好串。
-4. C++ 版 `num1` 加了 `n <= 0` 早返回，避免 `vector<char>(0)` 的退化情况（原 Java 的 `new char[0]` 合法，这里只是防御）。
+4. C++ 版 `num1` 加了 `n <= 0` 早返回，避免 `vector<char>(0)` 的退化情况。
 
 **自测**：`n = 1 → 0`、`2 → 3`、`3 → 18`、`9 → 60`、`10 → 66`（本次实跑）。`tests.cpp` 用「边构造边数回文、超 1 就剪枝」的独立 dfs 把验证推到 `n = 18`，再检查 `n = 5..100004` 连续十万个值相邻差恒为 6。能抓到「例外漏一个」和「乘法没转 64 位」。
 
@@ -230,18 +230,6 @@ return (int) (((long long) 6 * (n + 1)) % MOD);
 > 待核实：`n ≥ 4` 时 `6(n+1)` 这个式子，原课是靠打表 + 对数器验证得到的，没有给闭式证明；本文也只用独立的剪枝 dfs 验到 `n = 18`，不代作者补证明。
 
 ---
-
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | 说明 |
-| --- | --- |
-| `Integer.MAX_VALUE` | → `INT_MAX`（`bits/stdc++.h` 已带）；只当哨兵，**绝不能参与加法** |
-| `(long) 6 * (n + 1)` | → `(long long) 6 * (n + 1)`；Windows 的 `long` 只有 32 位，改 `long long` 才是等价物 |
-| `static class FastReader` + `InputStream` | → 嵌套 `struct FastReader` + `fread`，保留 `buffer/ptr/len` 结构与 `nextInt()` 语义 |
-| `String cur` 比较 `.equals()` | → `const string&` + `==`；传引用，避免递归里反复拷贝 |
-| `new char[n]` | → `vector<char> path(n)`；`n = 0` 要防御 |
-| 类名 | 一律保留原 Java 类名；只有提交牛客时把 `Code01_AppleMinBags2` 改成 `Main`（原注释也这么写） |
-| `main` | 每个都包在 `#ifndef NO_MAIN` 里，`tests.cpp` 用 `#define NO_MAIN` 把五份实现并进一个可执行文件 |
 
 <details>
 <summary>编译、自测与验证记录（点开）</summary>

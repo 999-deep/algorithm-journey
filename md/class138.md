@@ -235,16 +235,6 @@
 
 ---
 
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | 说明 |
-| --- | --- |
-| 类内静态数组 | `inline static double dp[MAXN][MAXN]`，每个 `struct` 一个独立命名空间，两个 `struct` 同名成员互不影响 |
-| `next` 字段 | 链式前向星里的 `next` 与 `std::next` 同名，在类作用域里优先，不用改名 |
-| 比较器 | Java 用 `Comparator` 接口；C++ 写成 `struct MyComparator { bool operator()(...) }` 当 `sort` 的第三参 |
-| 输入读整数 | `cin >> d` 读 `double` 再转 `int` 是本项目统一的读法，跟 Java 的 `StreamTokenizer` 对齐；不要混用 `int` 读 |
-| 常量 | `static constexpr double MAXE = 1e7`、`sml = 1e-9`（Code04）/`1e-6`（其余）都从原值抄，别统一 |
-
 <details>
 <summary>编译、自测与验证记录（点开）</summary>
 

@@ -13,7 +13,6 @@
 - [一、Code01：Manacher 模版（洛谷 P3805）](#p1)
 - [二、Code02：扩展 KMP / Z 函数模版（洛谷 P5410）](#p2)
 - [三、Code03：将单词恢复初始状态所需的最短时间 II（力扣 3031）](#p3)
-- [Java 与 C++ 的差异](#java-与-c-的差异)
 
 **文件**：[Code01_Manacher.cpp](../cpp/class103/Code01_Manacher.cpp) · [Code02_ExpandKMP.cpp](../cpp/class103/Code02_ExpandKMP.cpp) · [Code03_MinimumTimeToInitialStateII.cpp](../cpp/class103/Code03_MinimumTimeToInitialStateII.cpp) · 对拍 [tests.cpp](../cpp/class103/tests.cpp)（`#define NO_MAIN` 后逐个 include）
 
@@ -87,7 +86,7 @@ z[i] = len;
 - `z[0]` 必须手动置 `n`。不置的话 `i = 0` 进循环，`r > i` 为假，`while` 从 0 开始，会拿自己和自己比、得 `n` 没错，但 `c`/`r` 的初值（1, 1）和后续 `z[i-c]` 的下标会错位。
 - `len` 的初值是 `0` 不是 `1`（Manacher 用 1，因为半径至少含中心；这里 LCP 可以真为 0）。
 - `eArray` 的 `while` 里 `len < m` 不能漏，`a` 比 `b` 长时否则越界。
-- **权值必须 64 位**：`(long long)(i+1) * (arr[i]+1)`，`i` 到 2e7、`arr[i]` 也到 2e7，乘起来 4e14，`int` 直接溢出（Java 原文也特意写了 `(long)`）。这是本题唯一"看着对、结果不对"的坑。
+- **权值必须 64 位**：`(long long)(i+1) * (arr[i]+1)`，`i` 到 2e7、`arr[i]` 也到 2e7，乘起来 4e14，`int` 直接溢出。这是本题唯一"看着对、结果不对"的坑。
 - 两个数组各开 `2e7+1`：`z`、`e` 共 160 MB，静态区。
 - `z[0] = n` 会参与权值，别漏算也别多算一位。
 
@@ -145,17 +144,6 @@ abcd 1 -> 4        无任何周期、k=1，答案必须是 n
 **复杂度**：Z 数组 O(n)，检查至多 `n/k` 个位置，总 O(n) 时间、O(n) 空间。
 
 ---
-
-## Java 与 C++ 的差异
-
-| 差异点 | Java 写法 | C++ 写法与坑 |
-|---|---|---|
-| 大数组 | `new char[MAXN << 1]` 在堆上 | `inline static char ss[MAXN << 1]`（C++17 类内静态，无需类外定义）；**放函数里当局部变量就是栈溢出** |
-| 长度比较 | `s.length()` 本来就是 `int` | `str.size()` 是 `size_t`，直接和 `int i` 比会出 `-Wall` 符号告警，统一写 `(int) str.size()` |
-| 读入 | `BufferedReader.readLine()` 读整行 | `cin >> str`（本题串内无空格，等价，还省掉 Windows 下 `\r` 的麻烦） |
-| 数组权值乘法 | `(long)(i + 1) * (arr[i] + 1)` | 必须 `(long long)(i + 1) * (arr[i] + 1)`，先转再乘，顺序反了就是 int 溢出 |
-| 无 main 的 LeetCode 文件 | 原 Java 只有方法 | C++ 文件补一个真 `main` 用 `#ifndef NO_MAIN` 包住，既方便本地跑也能被 tests.cpp include |
-| 输出换行 | `println` | `'\n'`，别 `endl`（1e6 行反复 flush 会超时） |
 
 <details><summary>编译、自测与验证记录（点开）</summary>
 

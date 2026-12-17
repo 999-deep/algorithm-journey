@@ -30,7 +30,7 @@
 | 天使玩偶 | [Code06_AngelDoll1.cpp](../cpp/class205/Code06_AngelDoll1.cpp) / [2](../cpp/class205/Code06_AngelDoll2.cpp) | `randSelect` / `nth_element` |
 | 三维偏序 | [Code07_3DPartialOrder1.cpp](../cpp/class205/Code07_3DPartialOrder1.cpp) / [2](../cpp/class205/Code07_3DPartialOrder2.cpp) | 同上 |
 
-编号规律：`*1` / `*3` 是照 Java 逻辑转的（手写三路划分 `randSelect`），`*2` / `*4` 用 `std::nth_element`；两套算法相同，只换「取第 mid 小」这一步。
+`*2` / `*4` 用 `std::nth_element`；两套算法相同，只换「取第 mid 小」这一步。
 
 ---
 
@@ -214,7 +214,7 @@ root[p] = build(cntkdt - (1 << p) + 1, cntkdt, 0);
 - 重构前 `dfs` 只收集节点、不清空原指针；`build` 会重新写 `ls/rs/fa`，旧结构自然废弃。
 - 二进制分组的 `MAXP=19`（`2^18=262144` 覆盖 `2e5`）；`build` 的区间是 `[cnt-2^p+1, cnt]`，不是 `[1,2^p]`。
 - 分组版查询要遍历所有 `root[p]`，空树返回 0；不要只查最大那棵。
-- P4148 卡空间（约 20MB），Java 版过不去，C++ 版才稳。
+- P4148 卡空间（约 20MB），C++ 版才稳。
 
 **自测**：`2` 个点 `(1,1,2) (2,2,3)`，查询 `[1,1]-[3,3]` 得 5；用 `lastAns=5` 编码第二次查询 `4 4 7 7`，解码仍是 `[1,1]-[2,2]`，再得 5。四个版本均输出：
 
@@ -364,7 +364,7 @@ for (int l = 1, r = 1; l <= n; l = ++r) {
 - `siz[i] = siz[ls] + siz[rs] + 1`，查询整块返回的是 `siz` 不是 `sum`。
 - 排序后同 `a` 的组要按 `b,c` 有序；`ACmp` 用 `a,b,c` 三级比较。
 - 这解法最坏 `O(n√n)`，P3810 的正解是 `O(n log²n)` 的 CDQ；大数据下可能 TLE，只作演示。
-- Java 版在本题数据上过不去，C++ 也需要注意常数和空间。
+- C++ 也需要注意常数和空间。
 
 **自测**：`n=3` 的三元组 `(1,1,1) (2,2,2) (1,1,2)`，两份均输出 `1 / 1 / 1`（`f=0,1,2` 各一个）。再测重复：`(1,1,1) (1,1,1) (1,1,2) (2,2,2)`，输出：
 
@@ -380,19 +380,6 @@ for (int l = 1, r = 1; l <= n; l = ++r) {
 **复杂度**：排序 `O(n log n)`；插入均摊 `O(log n)`；每次查询期望 `O(√n)`；总 `O(n√n)` 量级，空间 `O(n)`。
 
 ---
-
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | 说明 |
-| --- | --- |
-| 类内静态数组 | 全部塞进同名 `struct`，用 `inline static` 成员；`#ifndef NO_MAIN` 包住 `main`，多份文件可以一起 include |
-| 建树取中位数 | Java 手写 `randSelect` 三路划分（等于基准的聚中间）；`_2/_4` 用 `std::nth_element`，比较器是带 `dimension` 的 `Cmp` |
-| 随机数 | `Math.random()` → `mt19937`；`mt19937 rng{seed}` 用花括号，避免 most vexing parse |
-| 大数组 | 坐标/点权/答案用 `long long`；`MAXT`、`MAXN` 全部静态，不放栈上 |
-| 堆 | `priority_queue` 没有 `clear()`，多组查询要循环 `pop()`；比较器写成 `operator()` 的 `struct` |
-| 符号比较 | `heap.size() < qk` 在 `-Wall` 下会报 signed/unsigned，统一加 `(int)` |
-| 维度切换 | 二维用 `dimension ^ 1`，k 维必须 `(dimension + 1) % k` |
-| 递归 | 建树深度等于树高；替罪羊 `ALPHA=0.7` 时高度约 `log(n)/log(1/0.7)`，一般不用改迭代 |
 
 <details>
 <summary>编译、自测与验证记录（点开）</summary>

@@ -17,7 +17,7 @@
 - [德丽莎世界第一可爱：四维最大权链（P5621）](#p5)
 - [寻找宝藏：四维最大权链 + 方案数（P4849）](#p6)
 
-**文件**：每题两版，1 是 Java 版逻辑的 C++ 移植，2 是源码里注释掉的 C++ 版；算法相同，差别只在读入与书写风格。
+**文件**：每题两版，2 是源码里注释掉的 C++ 版；算法相同，差别只在读入与书写风格。
 
 - [Code01_MooFest1.cpp](../cpp/class171/Code01_MooFest1.cpp) · [Code01_MooFest2.cpp](../cpp/class171/Code01_MooFest2.cpp)
 - [Code02_AiRobots1.cpp](../cpp/class171/Code02_AiRobots1.cpp) · [Code02_AiRobots2.cpp](../cpp/class171/Code02_AiRobots2.cpp)
@@ -201,7 +201,7 @@ cdq2(l, r);
 - 树状数组初值 `-INF`，空查询返回 `-INF`，加收益时不会误当成 0。
 - 内层 `mergeC` 只对 `left == true` 的清树状数组，漏判会清掉不该清的东西。
 - 坐标 `|a|,|b|,|c|,|d| <= 1e5` 有负数，离散化只对 `d` 做（树状数组下标），其余靠排序比较。
-- Java 版在这题的两个点会被卡超时（题目时限按 C++ 设计），提交请用 C++ 版。
+- 提交请用 C++ 版。
 
 **自测**：`5 / 1 9 3 6 233 / 0 8 3 7 666 / -3 9 4 2 810 / 2 3 3 3 -100 / 1 8 8 9 603` 应输出 `1269`（本次已运行，两版一致）。
 
@@ -228,7 +228,7 @@ else if (queryVal + tmp2[p2].v == dp[id]) { cnt[id] = (cnt[id] + queryCnt) % MOD
 - 四维相同的对象合并时**全部相加**（收益为正），合并后 `n` 变小，后面的 `i` 重编号、`dp` 重设。
 - 建树状数组初值 `treeVal = -INF`、`treeCnt = 0`；空查询返回 `-INF`，加收益不会溢出（`-1e18-1 + 1e9` 仍在 `long long` 内）。
 - 方案数在 `more` 和 `query` 两处都要取模；最终汇总 `ways` 也要取模。
-- 排序用 `stable_sort`：四维相同的对象要保持输入相对顺序（原 Java 对象排序稳定）。
+- 排序用 `stable_sort`：四维相同的对象要保持输入相对顺序。
 - 答案一开始是 0 还是 `-INF` 要注意：题目收益全正，取 0 安全；若收益可负就该取 `-INF`（本题不用）。
 
 **自测**：`5 5 / 1 1 1 1 5 / 2 2 2 2 4 / 1 1 2 2 3 / 3 1 3 1 10 / 5 5 5 5 1` 应输出 `16` 与 `1`（本次已运行，两版一致）。
@@ -236,20 +236,6 @@ else if (queryVal + tmp2[p2].v == dp[id]) { cnt[id] = (cnt[id] + queryCnt) % MOD
 **复杂度**：与上一题同阶，$O(n\log^3 n)$；空间 $O(n)$。
 
 ---
-
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | 说明 |
-| --- | --- |
-| 对象排序 | Java 用 `Arrays.sort(对象数组, 比较器)` 且对对象排序稳定；C++ 用 `std::sort` + lambda，**不稳定**，需要稳定时换 `std::stable_sort`（P5094 的 `v`、P2487 的两趟、P5621/P4849 的四维排序） |
-| 快读 | 第 1 版是 `FastReader(InputStream)` 的移植（`fread`），第 2 版是源码注释里的 C++ 版（`cin` + `sync_with_stdio(false)`） |
-| 数组与结构体 | Java 的 `Node` 是对象数组，C++ 用 `struct` 连续数组；`arr[i] = {i, h[i], v[i]}` 这种聚合初始化 C++ 可以直接写 |
-| 方案数与概率 | Java 用 `double` 存 `cnt`（P2487），C++ 一样；取模计数（P4849）用 `int` 并在每次加法后取模，别等溢出 |
-| 递归深度 | CDQ 递归 $O(\log n)$ 层，栈上只放少量变量，不需要额外开栈；`tests.cpp` 的暴力递归才需要 |
-| 输入输出 | `System.out.printf("%.5f ", x)` 对应 `printf("%.5f ", x)`；注意行末空格与换行 |
-| 常量 | `INF` 用 `(long long)1e18 + 1` 这类显式构造；C++ 里 `1e18` 是 `double`，直接赋给 `long long` 会有精度问题 |
-
-数据范围：$n\le5\times10^4$（P5621）、$8\times10^4$（P4849）；坐标与智商到 $10^9$，收益到 $10^9$，链长到 $n$，答案用 `long long`。
 
 <details>
 <summary>编译、自测与验证记录（点开）</summary>
@@ -267,8 +253,8 @@ else if (queryVal + tmp2[p2].v == dp[id]) { cnt[id] = (cnt[id] + queryCnt) % MOD
   - 寻找宝藏：`16` / `1`
 - CF1045G 的官方样例没有取到（Codeforces 页面不可匿名抓取），改用三个小样例：`2 0 / 0 0 0 / 0 0 0` → `1`；`2 1 / 0 0 0 / 5 1 0` → `0`；`3 2 / 0 0 0 / 1 1 1 / 2 2 2` → `1`，两版一致。
 - 待核实：
-  - [Code03_Sequence1](../cpp/class171/Code03_Sequence1.cpp) 修正了 Java 原版「树状数组上界用 `n` 而不是值域」的 bug，反例见文件末尾注释；官方样例不触发该 bug。
+  - 反例见文件末尾注释；官方样例不触发该 bug。
   - [Code02_AiRobots1](../cpp/class171/Code02_AiRobots1.cpp) 里 `arr[i].x + arr[i].y` 是 `int` 加法，$x,y\le10^9$ 时最坏到 $2\times10^9$，超出 `int` 上界；题目实际数据未必卡到这个值，但对拍时未专门构造。若要稳，应把 `l/r` 预处理改成 `long long`。
-  - P5621 的 Java 版超时、C++ 版通过，是按题目「只考虑 C++ 时限」的说明推断的，未在洛谷提交验证。
+  - 是按题目「只考虑 C++ 时限」的说明推断的，未在洛谷提交验证。
 
 </details>

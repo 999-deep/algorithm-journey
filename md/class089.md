@@ -143,7 +143,7 @@ ans = max(ans, (int)heap.size());
 
 **边界与易错**：
 
-- Java 的 `PriorityQueue<Integer>` 默认小根堆，C++ 的 `priority_queue` 默认**大根堆**，必须写 `greater<int>`。
+- C++ 的 `priority_queue` 默认**大根堆**，必须写 `greater<int>`。
 - 比较用 `<=`（半开区间 `[start, end)`），写成 `<` 会把首尾相接的会议算成两间。
 - `ans` 要在每次 push 之后取，不能只在循环结束取堆大小。
 - `heap.size()` 是 `size_t`，和 `int` 比要强转，否则 `-Wall` 有符号警告。
@@ -202,7 +202,7 @@ while (heap.size() > 1) {
 
 **边界与易错**：
 
-- **溢出**：P1090 的 `n = 10⁴`、`a_i = 2×10⁴` 时答案是 `2672320000 > INT_MAX`。原 Java 用 `int` 存堆和 `sum` 会静默回绕，C++ 有符号溢出是 UB。本移植把堆、`nums`、`sum`、`cur`、返回值全改成 `long long`——这是对原版溢出的修正。
+- **溢出**：P1090 的 `n = 10⁴`、`a_i = 2×10⁴` 时答案是 `2672320000 > INT_MAX`。C++ 有符号溢出是 UB。本移植把堆、`nums`、`sum`、`cur`、返回值全改成 `long long`——这是对原版溢出的修正。
 - 只剩一根时不用合并，循环条件必须是 `size > 1`。
 - 手写堆 `pop` 里 `swap(0, --size)` 之后 `size` 已减 1，下沉用新 `size` 判断。
 - 多组输入每次 `minCost()` 开头要把 `size = 0` 重置。
@@ -212,21 +212,6 @@ while (heap.size() > 1) {
 **复杂度**：每次合并 `O(log n)`，共 `n-1` 次，`O(n log n)`；空间 `O(n)`。
 
 ---
-
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | 说明 |
-| --- | --- |
-| 类结构 | 原 Java 类改成 `struct CodeNN_Xxx`，`static` 方法直接调；提交 LeetCode 时把类名改成 `Solution` |
-| `PriorityQueue` 默认序 | Java 默认小根堆，C++ `priority_queue` 默认**大根堆**；小根堆要 `greater<int>`，大根堆直接写 `priority_queue<int>` |
-| `Comparator` | Java 返回 `int`（`a[0]-b[0]`），C++ lambda 必须返回 `bool`（`a[0]<b[0]`），且不能用 `>=` |
-| `HashMap` | `unordered_map<int,int>`；`containsKey`+`get` 合成一次 `find` 省一次哈希 |
-| `Math.random()` | 换成固定种子的 `mt19937`，对数器才能复现 |
-| `int` 溢出 | Java 静默回绕、C++ 是 UB；P1090 的答案必须 `long long` |
-| `StreamTokenizer` | 用 `cin >>`（关同步后可接受），P1090 版保留手写堆以贴合课件 |
-| 字符串比较 | `String.compareTo` 与 `std::string` 的 `<`/`>` 字典序一致，可直接替换 |
-
-数据范围：最大数 `n ≤ 100`、`0 ≤ nums[i] ≤ 10⁹`；两地调度 `2n ≤ 200`；吃橘子 `n ≤ 2×10⁹`；会议室 `n ≤ 10⁴`；课程表 `n ≤ 10⁴`、`duration,lastDay ≤ 10⁴`；P1090 `n ≤ 10⁴`、`a_i ≤ 2×10⁴`。
 
 <details>
 <summary>编译、自测与验证记录（点开）</summary>

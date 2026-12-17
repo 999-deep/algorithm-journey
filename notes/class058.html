@@ -42,9 +42,9 @@ a{color:var(--acc)}
 if (i &lt; 0 || i == n || j &lt; 0 || j == m || board[i][j] != '1') return;
 board[i][j] = 0;              // 感染，不撤销
 dfs(...四个方向...);  // 调用 dfs(...四个方向...)</code></pre>
-<p>C++ 里顺序写反就是负下标读写（UB）；Java 会抛数组越界异常，至少还能看见错误。</p>
+<p>C++ 里顺序写反就是负下标读写（UB）；至少还能看见错误。</p>
 <p><strong>边界与易错</strong>：</p>
-<ul><li>原 java 写的是 <code>board[i][j] = 0</code> 而不是 <code>'0'</code>，C++ 里就是把 <code>char</code> 置成 <code>'\0'</code>；照抄即可，别"顺手改成 <code>'0'</code>"后又忘了它和水同值。</li><li>空网格不在题面范围内（<code>m, n ≥ 1</code>），<code>board[0].size()</code> 不做保护。</li><li>递归深度 = 连通块大小，300×300 全陆地约 9 万层，Windows 默认 2MB 栈会直接爆（见文末编译记录）。</li></ul>
+<ul><li>C++ 里就是把 <code>char</code> 置成 <code>'\0'</code>；照抄即可，别"顺手改成 <code>'0'</code>"后又忘了它和水同值。</li><li>空网格不在题面范围内（<code>m, n ≥ 1</code>），<code>board[0].size()</code> 不做保护。</li><li>递归深度 = 连通块大小，300×300 全陆地约 9 万层，Windows 默认 2MB 栈会直接爆（见文末编译记录）。</li></ul>
 <p><strong>自测</strong>：经典 4×5 样例（<code>11110 / 11010 / 11000 / 00000</code>）应输出 <code>1</code>（本次已运行）。能抓到「出口条件写反导致少算/多算」「染色后忘了继续扩散」。</p>
 <p><strong>复杂度</strong>：时间 O(n·m)，每格最多被染一次；额外空间 O(1)，递归栈最坏 O(n·m)。</p>
 <hr>
@@ -88,12 +88,10 @@ if (!visited[down]) { merge += sizes[down]; visited[down] = true; }
 <p><strong>关键一步</strong>：</p>
 <pre><code>ans[i] = dfs(row, col) - 1;   // dfs 先把刚加回来的这块染成 2 并计入，它不是掉落的</code></pre>
 <p><strong>边界与易错</strong>：</p>
-<ul><li>敲空格：<code>grid</code> 此时不是 1（0 或负数），<code>worth</code> 直接 false，答案 0。</li><li>倒推时<strong>不要真的删掉掉落的砖</strong>。在逆推数组里它们一直是 1，等着被某一步 <code>dfs</code> 染成 2——染上的那一步，正是它们正向掉落的那一步。</li><li>初始就悬空的砖（连不到顶部）题面没有定义掉落语义；原算法默认输入不存在这种砖，tests 里造完数据会先把它们抹成 0。</li><li>与 Java 的语义差异：原 java <code>grid = g</code> 是引用别名，C++ <code>vector</code> 赋值是深拷贝。本题只返回 <code>ans</code>、不读调用方 <code>g</code> 的改动，两种语义结果一致，只是多一次 O(n·m) 拷贝。</li></ul>
+<ul><li>敲空格：<code>grid</code> 此时不是 1（0 或负数），<code>worth</code> 直接 false，答案 0。</li><li>倒推时<strong>不要真的删掉掉落的砖</strong>。在逆推数组里它们一直是 1，等着被某一步 <code>dfs</code> 染成 2——染上的那一步，正是它们正向掉落的那一步。</li><li>初始就悬空的砖（连不到顶部）题面没有定义掉落语义；原算法默认输入不存在这种砖，tests 里造完数据会先把它们抹成 0。</li><li>C++ <code>vector</code> 赋值是深拷贝。本题只返回 <code>ans</code>、不读调用方 <code>g</code> 的改动，两种语义结果一致，只是多一次 O(n·m) 拷贝。</li></ul>
 <p><strong>自测</strong>：<code>g = {{1,0,1},{1,1,1}}</code>、<code>hits = {{0,0},{0,2}}</code>，应输出 <code>{0, 3}</code>（本次已运行）。第一敲只拿掉左边的桥，右下那块还连着 (0,2)；第二敲拿掉 (0,2)，剩下的 3 块全掉。能抓到"忘了减 1"和"把负数当成砖"。</p>
 <p><strong>复杂度</strong>：时间 O(n·m + |hits|)——初始泛洪每格最多一次，倒推时每个格子从 1 变 2 只有一次；额外空间 O(1)（只用网格本身），递归栈最坏 O(n·m)。</p>
 <hr>
-<h3>Java 与 C++ 的差异（只列会影响写错的）</h3>
-<table><thead><tr><th>点</th><th>说明</th></tr></thead><tbody><tr><td><code>char</code> 赋 0</td><td>原 java <code>board[i][j] = 0</code> 在 C++ 里就是字符 <code>'\0'</code>，语义一致，别改成 <code>'0'</code> 后又在别处按"水"判断</td></tr><tr><td>二维数组</td><td><code>char[][]</code> / <code>int[][]</code> → <code>vector&lt;vector&lt;char&gt;&gt;</code> / <code>vector&lt;vector&lt;int&gt;&gt;</code>，四题都靠改原数组当 visited，参数必须是引用 <code>&amp;</code></td></tr><tr><td>静态成员</td><td>Code04 的 <code>n / m / grid</code> 原 java 是 <code>public static</code>，C++ 写 <code>inline static</code>（C++17 类内定义即可）</td></tr><tr><td><code>new int[id]</code></td><td>→ <code>vector&lt;int&gt; sizes(id, 0)</code>：C++ 不会替你清零，必须显式给初值；<code>new boolean[id]</code> → <code>vector&lt;char&gt; visited(id, 0)</code></td></tr><tr><td>深拷贝</td><td><code>grid = g</code> 在 Java 是别名、在 C++ 是拷贝，见 Code04 说明；结果一致但调用方数组不被改</td></tr><tr><td>递归栈</td><td>Java 默认栈大，LeetCode 能过；Windows/MinGW 默认 2MB，300×300 全陆地实测会 <code>0xC00000FD</code>，跑压测必须 <code>-Wl,--stack,268435456</code></td></tr><tr><td>没有 main</td><td>四题都是 LeetCode 函数模式，单独编译只能 <code>-c</code>；<code>-o x.exe</code> 会报 <code>undefined reference to WinMain</code></td></tr><tr><td>数据范围</td><td>LC200 <code>m,n ≤ 300</code>；LC130 <code>m,n ≤ 200</code>；LC827 <code>n ≤ 500</code>；LC803 <code>m,n ≤ 200</code>。都在 <code>int</code> 内</td></tr></tbody></table>
 <details>
 <summary>编译、自测与验证记录（点开）</summary>
 <ul><li>编译（本次实跑）：<code>g++ -std=c++17 -O2 -Wall -c</code> 四个实现文件，全部 0 error、0 warning（exit=0）。</li><li>对拍编译：<code>g++ -std=c++17 -O2 -Wall &quot;-Wl,--stack,268435456&quot; cpp/class058/tests.cpp -o tmpdir/c058/t.exe</code>，0 error、0 warning（exit=0）。</li><li><code>tests.exe</code> 本次实跑输出：</li></ul>

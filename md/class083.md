@@ -140,7 +140,7 @@ for (int i = 0, end = 0; i < n; i++) {
 同一观察的另一版查询结构是 `compute1`：前缀和单调不减化后二分第一个 ≥ `sum - k` 的位置，O(n log n)，专门用来对拍。
 
 **边界与易错**：
-- 数组长度到 1e5（MAXN = 100001）、元素是 int 范围，累加和必然溢出 int，一律 long long（原 Java 用 int 只是碰巧没炸）。
+- 数组长度到 1e5（MAXN = 100001）、元素是 int 范围，累加和必然溢出 int，一律 long long。
 - k 可以是任意整数（含负），别默认 ≥ 0。
 - 连「i 自己一段」都超 K 时 `end` 停在原地，必须手动拖到 i+1，否则死循环。
 - `sum` 是 while 里真拼出来的和，跳出后减 nums[i] 是给下一轮用的，别在外面重新置 0 又忘了对齐。
@@ -150,16 +150,6 @@ for (int i = 0, end = 0; i < n; i++) {
 **复杂度**：`compute2` 均摊 O(n)（end 只前进不后退），`compute1` O(n log n)；空间 O(n)。
 
 ---
-
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | 说明 |
-| --- | --- |
-| 二维内建数组排序 | Java 的 `int[][]` 能塞进 `Arrays.sort` 配比较器，C++ 的 `int[N][3]` 不能 sort，换 `array<int,3>` + lambda |
-| 比较器写法 | Java 里 `x[1] - y[1]` 靠 int，别指望它不溢出；C++ 直接用 `a < b` 更稳 |
-| 大数组声明 | 用 `inline static` 全局，避免每轮构造；LeetCode 多测时尤其省 |
-| 溢出 | 题目 2 的窗口、题目 4 的累加和都必须 long long |
-| 快读 | 题目 4 数据量大用 fread 快读；搬到 LeetCode 版可删 |
 
 <details>
 <summary>编译、自测与验证记录（点开）</summary>

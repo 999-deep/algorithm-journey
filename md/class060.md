@@ -40,7 +40,7 @@ if (--indegree[v] == 0) queue[r++] = v;
 
 - 汇点判断只能用 `head[u] == 0`，不能用"出度为 0 的数组"另存一份——链式前向星里 `head[u] == 0` 就是这个意思。
 - 孤立点（入度 0 且出度 0）会被算作一条长度 0 的链、给答案加 1。题面数据没有这种点；真遇到要先判断 n 个点是否都有边（见文末待核实）。
-- 输入读不全时直接 `return`，避免用到未初始化的 `u, v`（原 java 版靠 `nextToken` 判 EOF，C++ 靠 `cin >>` 的返回值）。
+- 输入读不全时直接 `return`，避免用到未初始化的 `u, v`。
 - 多组输入用 `while (cin >> n >> m)`，每组开头 `build(n)` 把 `head / indegree / lines` 清到 `0..n`。
 
 **自测**：`1→2, 1→3, 2→4, 3→4` 应输出 `2`（本次已运行）。tests 另有 2000 组小数据与"从每个源点递归枚举所有路径"对拍、n = 5000 的爬楼梯链（答案满足斐波那契递推）、m = 5·10⁵ 塞满边、20 层 3 叉完全二分（答案 3²⁰ 需取模）。
@@ -143,19 +143,6 @@ return max(sumOfSmallRings, bigRings);
 **复杂度**：时间 O(n)，每个点至多被剥一次、环上点被访问一次；空间 O(n)。
 
 ---
-
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | 说明 |
-| --- | --- |
-| 静态数组 | 全部用 `inline static int arr[MAXN];`（C++17 类内定义），对应 Java 的 `public static int[]`；**多组数据必须自己清**，`Arrays.fill(arr, 0, n + 1, 0)` → `fill(arr, arr + n + 1, 0)`，右端是开区间 |
-| 成员名 `queue` | Code01 有 `inline static int queue[MAXN]`，它是成员名，和 `std::queue` 无关；类作用域优先，不会冲突，但别在类里 `using namespace std;` 之后又写 `queue<int> q` 混着用 |
-| `ArrayList` | `ArrayList<ArrayList<Integer>>` → `vector<vector<int>>`；Code02/03 按引用接收以对上 LeetCode 签名，`richer`、`relations`、`quiet` 都别加 `const`（题面签名是可变引用） |
-| 取模 | Java `int` 与 C++ `int` 都是 32 位有符号，`(a + b) % MOD` 在两边行为一致；但 C++ 里 `%` 遇负数结果为负，别对可能为负的值取模 |
-| 输入 | `BufferedReader + StreamTokenizer` → `ios::sync_with_stdio(false); cin.tie(nullptr);`；`while (in.nextToken() != TT_EOF)` → `while (cin >> n >> m)` |
-| 整数溢出 | 3²⁰ 这类答案用 `int` 累加不加模会溢出，Java 一样会溢出（不是 Java 的锅）；Java 侧 `lines` 用 `int` 就要每步取模，和 C++ 对齐 |
-| 输出格式 | 洛谷/牛客要求"行末不多空格"，C++ 里常用 `cout << ans[i] << " \n"[i + 1 == n]`（Code02 的主程序就是这样） |
-| 数据范围 | Code01 按 n ≤ 5000、m ≤ 5·10⁵ 开静态数组；Code02/03/04 都是 LeetCode 题，用 `vector` 按 n 分配即可 |
 
 <details>
 <summary>编译、自测与验证记录（点开）</summary>

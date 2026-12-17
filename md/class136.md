@@ -74,8 +74,8 @@ zero2 = len != n;
 
 **边界与易错**：
 
-- `num >> i == 1` 在 Java/C++ 里都按 `(num >> i) == 1` 解析（移位优先于比较），意思是「当前最高位正好是 i」；不要自作聪明改成 `num >> i & 1`，那会变成「第 i 位是 1」，循环里就不再是最高位语义了。
-- `1L << i` 在 Windows 下是 32 位左移——Java 的 `long` 是 64 位，C++ 必须写 `1LL`，本仓库 136 全部已改。
+- 意思是「当前最高位正好是 i」；不要自作聪明改成 `num >> i & 1`，那会变成「第 i 位是 1」，循环里就不再是最高位语义了。
+- C++ 必须写 `1LL`，本仓库 136 全部已改。
 - 高斯消元最后一次 `len++` 后可能是 `n+1`，下一轮会读 `basis2[n+1]`：这个哨兵必须是 0，否则会凭空多认一个主元、`len` 超过 `n` 直接越界。`ShowDetails` 靠全局数组清零，`Code02_XOR` 显式 `arr[n+1] = 0`。
 - `len--` 不能省，否则 `zero = len != n` 恒为真。
 - `ShowDetails` 的 `printXor` 只打印「至少选一个」的异或和，所以约化基那套比原数组少一个 0，这不是 bug。
@@ -136,7 +136,7 @@ cout << "Case #" << c << ":\n";
 - `k` 从 1 开始（题面「第 1 小」），所以 `zero` 时要先 `k--` 把 0 让出来；`k = 1` 且 `zero` 直接返回 0。
 - `zero` 的判定是 `len != n`，不能用「`kth` 结果是不是 0」代替：`{1,2}` 的秩也是 2，`n=2`，`zero=false`，第 1 小是 1 而不是 0（本次实跑就是 `1 2 3`）。
 - `k >= (1LL << len)` 才算越界；`k = 2^len - 1` 是最后一个合法值（`j` 全 1）。`BIT=60` 时 `len ≤ 61`，`1LL << 61` 仍是正数，安全。
-- `Code02_KthXor` 的 `arr` 在 C++ 里声明成 `MAXN + 2`，就是为了给 `arr[n+1]` 这个哨兵留位置；Java 版 `MAXN = 100001`、`n` 可以等于 `100000`，`arr[n+1]` 会越界——原代码只在这一处不严谨，`tests.cpp` 里 `n = 10^5` 的边界用 RREF 独立实现对拍过，结论一致。
+- `Code02_KthXor` 的 `arr` 在 C++ 里声明成 `MAXN + 2`，就是为了给 `arr[n+1]` 这个哨兵留位置；`arr[n+1]` 会越界——原代码只在这一处不严谨，`tests.cpp` 里 `n = 10^5` 的边界用 RREF 独立实现对拍过，结论一致。
 - 多组数据必须清空 `basis`/`len`/`zero`：`Code02_XOR` 每轮 `compute()` 里 `len` 先重置为 1，`arr[1..n+1]` 全部覆盖，所以不用额外 `fill`；但如果自己改写成 `Code02` 那种一次性的，记得别把上一组残留带进来。
 - 输出量大的多组题别用 `endl`，本次用 `"\n"` + `ios::sync_with_stdio(false)`。
 
@@ -187,8 +187,8 @@ cout << ((1LL << size) % T::MOD) << "\n";    // MOD = 2008
 
 **边界与易错**：
 
-- `Code03` 原 Java 的比较器 `(a, b) -> a[1] >= b[1] ? -1 : 1` **不满足严格弱序**：两个魔力相等时正反都返回 -1。Java 对长度 > 32 的数组会抛 `Comparison method violates its general contract!`，`std::sort` 遇到则是未定义行为。C++ 版改成「魔力降序、魔力相同按状态升序」的 `cmpIdx`，严格弱序，贪心结果不变（本题 `tests.cpp` 用两种并列顺序各跑一遍交叉验证）。
-- `Code03` 状态可到 `10^18`，Java 必须用 `Kattio.nextLong()`——`StreamTokenizer` 先转 `double` 会丢精度；C++ 的 `cin >> long long` 是精确整型读入，没有这个问题。
+- `std::sort` 遇到则是未定义行为。C++ 版改成「魔力降序、魔力相同按状态升序」的 `cmpIdx`，严格弱序，贪心结果不变（本题 `tests.cpp` 用两种并列顺序各跑一遍交叉验证）。
+- `Code03` 状态可到 `10^18`，C++ 的 `cin >> long long` 是精确整型读入，没有这个问题。
 - `Code03` 的魔力乘 `n` 不超过 `10^7`，但仍用 `long long` 累加，防止换题爆 `int`。
 - `Code04` 的 `n` 在代码里是**最高位下标**（`n = 输入n - 1`），循环 `j <= n` 覆盖全部 `n` 个字符；别把两处 `n` 混用，否则会少读一位。
 - `Code04` 必须「先移位再取模」：`(1LL << size) % 2008`。反过来 `(1 % 2008) << size` 就错了；`size ≤ 50` 也不会溢出。
@@ -206,21 +206,6 @@ cout << ((1LL << size) % T::MOD) << "\n";    // MOD = 2008
 **复杂度**：`Code03` 排序 `O(n log n)` + `n` 次插入 `O(nB)`，`B = 60`，`n ≤ 1000`，空间 `O(n)`；`Code04` 读入即建基，`O(mn)`，`n, m ≤ 50`，可忽略。
 
 ---
-
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | 说明 |
-| --- | --- |
-| 位运算常量 | `1L << i` → `1LL << i`（Windows 下 `long` 是 32 位，`1L << 50` 是 UB） |
-| 类内静态数组 | `static long[] basis = new long[BIT + 1]` → `inline static long long basis[BIT + 1]`（C++17 内联静态成员，可定义在 `struct` 里） |
-| 二维数组排序 | `Arrays.sort(arr, 1, n+1, cmp)` 直接排；C++ 不能排「二维数组的行」，改成 `order[]` 下标排序 + `cmpIdx`，行为等价且保留原下标 |
-| 比较器 | 原 Java 比较器不满足严格弱序；C++ 必须给出自洽的比较函数，否则 `std::sort` 是 UB |
-| 集合 | `HashSet<Long>` 打印顺序随机；C++ 用 `std::set<long long>` 升序，利于人工核对 |
-| 读入 | `StreamTokenizer` 读 `10^18` 会经过 `double` 丢精度（`Code03` 因此用 `Kattio`）；C++ `cin` 直接用 `long long`，不需要 `FastReader` 也能过 |
-| 哨兵 | 高消版本会读 `arr[len]`，`len` 可能等于 `n+1`；C++ 一律把数组开成 `MAXN + 2` 并把 `arr[n+1]` 清零 |
-| `main` 里的重复调用 | `Code01` 原 `main` 调了两次 `compute()`（第一次返回值丢弃）；C++ 版删掉多余调用，只 `compute()` 一次再打印 |
-| 类名 | `public class Code01_MaximumXor` → `struct Code01_MaximumXor`，`main` 里 `using T = ...`；提交时改成 `Main` |
-| 演示类 | `ShowDetails` 被 `#ifndef NO_MAIN` 包住，`tests.cpp` 定义 `NO_MAIN` 后直接调 `compute1/compute2` |
 
 <details>
 <summary>编译、自测与验证记录（点开）</summary>
@@ -301,7 +286,7 @@ checks = 69378
   `tests.cpp` 覆盖：Code01 子集暴力 + 独立 RREF 实现对拍、`n=50 / 2^50` 边界；KthXor 与 HDU 版各自暴力 + RREF 对拍、`n=10^5` 与 `BIT=60` 边界、`k = 2^50` 越界返回 -1；Elements 子集暴力 + 两种并列顺序的参考实现 + `n=1000` 边界；Lanterns `2^m` 开关子集暴力 + `n=m=50` 边界；ShowDetails 四个例子的零元/秩/张成空间。
 - 待核实：
   1. 手边无网络，四道题的 OJ 样例只对照了题面已知样例（P4570 → 50、P3857 组 → 4）与代码语义，未跑 OJ。P3857 的官方样例输出需联网确认（本地以暴力枚举为准，`tests.cpp` 全过）。
-  2. `Code02_KthXor` 原 Java 版在 `n = MAXN - 1` 且所有数独立时会读 `arr[n+1]` 越界（Java 数组长度 `MAXN = 100001`，下标最大 100000）；C++ 版已把数组开到 `MAXN + 2` 并对齐哨兵，**属于 cpp 侧的加固，不需要改 cpp 的接口**。
-  3. `Code04_Lanterns` 的 `n` 在输入后减 1 当位下标，若 OJ 给的是「灯泡数」而不是「位下标」，语义依赖原题（`n` 个灯泡、开关串长 `n`），已与 Java 版逐行一致。
+  2. C++ 版已把数组开到 `MAXN + 2` 并对齐哨兵，**属于 cpp 侧的加固，不需要改 cpp 的接口**。
+  3. `Code04_Lanterns` 的 `n` 在输入后减 1 当位下标，若 OJ 给的是「灯泡数」而不是「位下标」，语义依赖原题（`n` 个灯泡、开关串长 `n`）。
 
 </details>

@@ -41,7 +41,7 @@ while (arr[i] > arr[(i - 1) / 2]) {
 }
 ```
 
-`i = 0` 时 `(0 - 1) / 2` 在 C++ 和 Java 里都是 `0`（整数除法向零截断），比较 `arr[0] > arr[0]` 为假，循环自己停。**所以这里不需要 `i > 0` 的判断**——不是漏写。换 Python 写就是 `-1`，会读到末元素，静默出错。
+比较 `arr[0] > arr[0]` 为假，循环自己停。**所以这里不需要 `i > 0` 的判断**——不是漏写。换 Python 写就是 `-1`，会读到末元素，静默出错。
 
 **`heapify(i, size)`：变小的数往下沉**。比上浮多一步「选孩子」：
 
@@ -81,7 +81,7 @@ while (l < size) {
 | `heapSort1` | `i = 0..n-1` 依次 `heapInsert(i)` | 上浮 ≤ log n | `O(n log n)` |
 | `heapSort2` | `i = n-1..0` 依次 `heapify(i, n)` | 下沉 ≤ 树高 | `O(n)` |
 
-原 Java 的 `main` 里 `heapSort1();` 是注释掉的，默认走 `heapSort2`——不是因为 `heapSort1` 错，而是建堆那一步的差距，推导和实测在下面。
+默认走 `heapSort2`——不是因为 `heapSort1` 错，而是建堆那一步的差距，推导和实测在下面。
 
 **状态与不变量**：每轮循环开始时，`[0, size)` 是合法大根堆，`[size, n)` 已排好且其中每个元素都 ≥ 堆内任意元素。初始 `size = n` 时后缀是空区间，平凡成立。
 
@@ -161,7 +161,7 @@ static vector<int> sortArray(vector<int>& nums) {
 
 **边界与易错**：
 
-- 返回类型是 `vector<int>` 不是 `void`。Java 的 `int[]` 返回值照抄成 `void` 就交不上去。
+- 返回类型是 `vector<int>` 不是 `void`。
 - `heapSort1/2` 的形参必须是 `vector<int>&`，写成值传递就是排了个副本，调用方的数组没动。
 - `heapify` 的第三个参数仍然是**堆的当前大小**，这里 `arr.size()` 一直摆在手边，比 ACM 版更容易手滑写成 `arr.size()`。
 - 堆排序常数比 `std::sort` 大，5×10⁴ 规模够用，但别指望它更快。
@@ -170,18 +170,6 @@ static vector<int> sortArray(vector<int>& nums) {
 **自测**：见本集实测——`Code02` 的 demo 输入输出与 `tests.cpp` 里对 `std::sort` 的对拍结果，都原样记在文末折叠区。
 
 **复杂度**：`O(n log n)` 时间，`O(1)` 额外空间（`sortArray` 返回的那份 vector 是接口要求的返回值，不算算法空间）。
-
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | 说明 |
-| --- | --- |
-| 类内静态数组 | `static int[] arr = new int[MAXN]` → `inline static int arr[MAXN]`（C++17 一步完成定义，不必类外补） |
-| 成员函数名 `swap` | 成员里再定义 `swap` 会遮蔽 `std::swap`：成员函数内部的 `swap(i, j)` 按类作用域先找到成员版（正是要的），但它只换 `int` 下标、换不了别的类型 |
-| `(i - 1) / 2` | C++ 与 Java 都向零截断，`i = 0` 得 `0`；Python 的 `//` 向下取整得 `-1`，会静默读到末元素 |
-| 输入输出 | `BufferedReader + StreamTokenizer + PrintWriter` → `ios::sync_with_stdio(false); cin.tie(nullptr);`，输出用 `'\n'` 不用 `endl` |
-| 返回类型 | LeetCode 的 C++ 签名是 `vector<int> sortArray(vector<int>&)`，返回新 vector，不是原地 `void` |
-| 静态数组与 `NO_MAIN` | 两个 cpp 的 `main` 都包在 `#ifndef NO_MAIN` 里；`tests.cpp` 先 `#define NO_MAIN` 再 include 两个 cpp，就能同时拿到两个 struct |
-| 下标范围 | `2 * i + 1` 在 `n = 10^5` 时约 `2×10^5`，离 `INT_MAX` 很远，`int` 足够 |
 
 <details>
 <summary>编译、自测与验证记录（点开）</summary>
@@ -192,7 +180,7 @@ static vector<int> sortArray(vector<int>& nums) {
 - 额外实验（临时文件放 `tmpdir`，未改 `cpp/`）：
 - 建堆比较次数，n = 10⁵：随机 `heapInsert` 228188 / `heapify` 187980；升序 1568946 / 199978；降序 100000 / 99999；全相同 100000 / 99999；极值交替 150000 / 149998。n = 2×10⁵ 升序 3337875 / 399976、降序 200000 / 199999。即升序时 `heapInsert` 从 15.69n 涨到 16.69n（≈ log₂n），`heapify` 恒 2.00n。
 - 变异实验（同一份堆排序代码，故意写错三处，喂 `4 2 4 5 1`）：正确 `1 2 4 4 5`；排序阶段用 `n` 得 `5 4 4 2 1`（成堆但没排序）；只比左孩子得 `1 4 2 4 5`；正序建堆得 `1 2 4 5 4`。同样三处错误喂 `3 1 2`：用 `n` 得 `3 1 2`，另两处都恰好得到 `1 2 3` —— 印证正文里「3 元素样例抓不全」。
-- 待核实 ①：P1177 题面是否允许 `n = 0`（本实现和原 Java 都会读 `arr[n-1]`；cpp 头注释只写了上界 `n ≤ 10^5`）。
+- 待核实 ①：P1177 题面是否允许 `n = 0`。
 - 待核实 ②：LeetCode 912 的元素范围——cpp 头注释写「值在 int 范围」，比题面给的区间宽，不影响正确性，但注释这个说法未对题面逐字复核。
 
 </details>

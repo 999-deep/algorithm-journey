@@ -24,7 +24,7 @@
 
 | 文件 | 原题 | 模式 |
 | --- | --- | --- |
-| [Code01_MoAddUndo1.cpp](../cpp/class177/Code01_MoAddUndo1.cpp) / [Code01_MoAddUndo2.cpp](../cpp/class177/Code01_MoAddUndo2.cpp) | [AT_joisc2014_c](https://atcoder.jp/contests/joisc2014/tasks/joisc2014_c) | ACM；java 版 / 作者课上 C++ 版 |
+| [Code01_MoAddUndo1.cpp](../cpp/class177/Code01_MoAddUndo1.cpp) / [Code01_MoAddUndo2.cpp](../cpp/class177/Code01_MoAddUndo2.cpp) | [AT_joisc2014_c](https://atcoder.jp/contests/joisc2014/tasks/joisc2014_c) | ACM；手写移植版 / 作者课上 C++ 版 |
 | [Code02_ThresholdMajority1.cpp](../cpp/class177/Code02_ThresholdMajority1.cpp) / [Code02_ThresholdMajority2.cpp](../cpp/class177/Code02_ThresholdMajority2.cpp) | [LeetCode 3636](https://leetcode.cn/problems/threshold-majority-queries/) | LeetCode；无 main |
 | [Code03_SameNumberMaxDist1.cpp](../cpp/class177/Code03_SameNumberMaxDist1.cpp) / [Code03_SameNumberMaxDist2.cpp](../cpp/class177/Code03_SameNumberMaxDist2.cpp) | [P5906](https://www.luogu.com.cn/problem/P5906) | ACM |
 | [Code04_ZeroQuery1.cpp](../cpp/class177/Code04_ZeroQuery1.cpp) / [Code04_ZeroQuery2.cpp](../cpp/class177/Code04_ZeroQuery2.cpp) | [SP20644](https://www.luogu.com.cn/problem/SP20644)（[SPOJ ZQUERY](https://www.spoj.com/problems/ZQUERY/)） | ACM |
@@ -284,7 +284,7 @@ static void add(int num) {
 2. 删除是「从窗口里删值」，判定邻居要用 `last[num]` / `next_[num]`，不是原序列相邻。
 3. `sum` 用 `long long`：最坏相邻距离总和可到 `n²` 量级（n = 5×10⁵ → 2.5×10¹¹）。
 4. 本题即使只删，`add` 的挂链顺序也必须严格逆序；`compute` 里 `winl` 回退与 `winr` 回退的先后不能换。
-5. Java 版逻辑正确但过不了题（作者原话），C++ 版是同一套逻辑换语言。
+5. C++ 版是同一套逻辑换语言。
 
 **自测**：
 
@@ -366,7 +366,7 @@ else          { c[pos] = newVal; update[tim].val = oldVal; }
 2. `inv` 里的 `cnt[candy]` 是「第几次遇到」，减到 0 之前取 `w[cnt]`，顺序写反会串味。
 3. 修改的 `val` 被交换过，后续撤销靠这个「反向值」，所以 `update[tim]` 会被原地改，不能再拿它当原始输入。
 4. `prapare`（作者原拼写）里块长 `pow(cntd, 2.0/3.0)`，`cntd = 2n`。
-5. 树上 dfs 用迭代版 `dfs2`（java 会爆栈），C++ 虽可递归也保留了迭代写法。
+5. 树上 dfs 用迭代版 `dfs2`，C++ 虽可递归也保留了迭代写法。
 6. 初始 `c[]` 要在建图之后、处理操作之前读入，`cnt` 全 0。
 
 **自测**：
@@ -389,19 +389,6 @@ else          { c[pos] = newVal; update[tim].val = oldVal; }
 **复杂度**：`O(n^(5/3))` 量级（带修莫队），空间 `O(n log n)`。
 
 ---
-
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | 说明 |
-| --- | --- |
-| 类内静态数组 | 一律 `inline static int cnt[MAXN]`；每个实现包在独立 `struct` 里，16 个文件才能一起 include 进 tests |
-| 查询排序 | Java 的 `int[][] query` 不能直接 `Arrays.sort`（比较器要按 `a[0]` 取值），C++ 改 `struct Query{l,r,id}` + `QueryCmp`，四道题各一套字段 |
-| 类名与入口 | `class Xxx` → `struct Xxx`；ACM 题补 `int main()`，LeetCode 题不补 main，提交时把 struct 名改成 `Solution` |
-| 快读 | Java `FastReader` 手写 `readByte/nextInt`，C++ 原样翻译成 `fread` 的 64KB 缓冲版，`static` 方法变成员方法 |
-| 同名冲突 | 题 6/7 的数组字段 `next` 与 `std::next` 冲突，统一改 `next_` |
-| 递归栈 | 题 7 的 `dfs`、题 8 的 `dfs1/dfs2` 深链会爆 1MB 栈，编译加 `"-Wl,--stack,268435456"`（PowerShell 里整体加引号） |
-| Math.random | 本集实现里没有随机；`tests.cpp` 造数据用 `std::mt19937` + 固定种子复现 |
-| 输入格式 | 题 3 是「n、n 个数、m、查询」，题 1/4/5/6/7/8 是「首行 n m（题 8 是 n m q）」，抄样例前先看 main 的读入顺序 |
 
 <details>
 <summary>编译、自测与验证记录（点开）</summary>

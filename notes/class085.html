@@ -90,7 +90,7 @@ int f(int cnt[], int num, int i) {  // 定义函数 f
     return ans + f(cnt, num, i - 1);  // 返回 ans + f(cnt, num, i - 1)
 }</code></pre>
 <p><strong>边界与易错</strong>：</p>
-<ul><li>原 Java 写 <code>1 &lt;&lt; (i+1)</code>，i 到 30 时 <code>1 &lt;&lt; 31</code> 在 C++17 是未定义行为，统一改成右移取位。</li><li><code>cnt[0] = 1</code>（没有位可填，算 1 种）、<code>cnt[1] = 2</code>（填 0 或 1）。</li><li>n = 0 要返回 1（0 自己合法），别让 i 从 -2 起。</li><li>从第 30 位开始扫，1e9 只用到 30 位，多扫几位不影响。</li><li>迭代版 <code>findIntegers2</code> 是同一件事：<code>i == -1</code> 时 <code>ans++</code> 再 break——那个 <code>++</code> 就是递归里的 <code>return 1</code>。</li></ul>
+<ul><li>i 到 30 时 <code>1 &lt;&lt; 31</code> 在 C++17 是未定义行为，统一改成右移取位。</li><li><code>cnt[0] = 1</code>（没有位可填，算 1 种）、<code>cnt[1] = 2</code>（填 0 或 1）。</li><li>n = 0 要返回 1（0 自己合法），别让 i 从 -2 起。</li><li>从第 30 位开始扫，1e9 只用到 30 位，多扫几位不影响。</li><li>迭代版 <code>findIntegers2</code> 是同一件事：<code>i == -1</code> 时 <code>ans++</code> 再 break——那个 <code>++</code> 就是递归里的 <code>return 1</code>。</li></ul>
 <p><strong>自测</strong>：5 → 5（0,1,2,4,5），3 → 3（0,1,2），0 → 1，1 → 2，1e9 → 2178309。</p>
 <p><strong>复杂度</strong>：O(31) 时间、O(31) 空间，与 n 的大小无关。</p>
 <hr>
@@ -140,7 +140,7 @@ static long long count(long long num, int d) {  // 定义函数 count
 <hr>
 <span id="problem-code04_digitcount3" aria-hidden="true"></span><h3 id="p6">六、数字 1 的个数（LeetCode 233）</h3>
 <p><strong>关键观察</strong>：d 固定为 1，是上一题的退化版，一行就调通。</p>
-<p><strong>关键一步</strong>：<code>countDigitOne(n) = count(n, 1)</code>。唯一要改的是类型：原 Java 用 int 的 <code>right</code>，循环最后一步 <code>right *= 10</code> 在 1e9 时会越界（Java 靠回绕碰巧对，C++ 是 UB），所以 right 也提成 long long。</p>
+<p><strong>关键一步</strong>：<code>countDigitOne(n) = count(n, 1)</code>。循环最后一步 <code>right *= 10</code> 在 1e9 时会越界，所以 right 也提成 long long。</p>
 <pre><code>// 【语法提示】return 结束函数并返回结果
 int countDigitOne(int n) {  // 定义函数 countDigitOne
     return (int)count(n, 1);        // count 内部全 long long
@@ -172,8 +172,6 @@ static long long cnt(long long num) {  // 定义函数 cnt
 <p><strong>自测</strong>：<code>[1,10]</code> → 9，<code>[1,1]</code> → 1，和大范围版对同一区间答案必须一致。</p>
 <p><strong>复杂度</strong>：同 windy，O(19 × 11 × 2 × 10)。</p>
 <hr>
-<h3>Java 与 C++ 的差异（只列会影响写错的）</h3>
-<table><thead><tr><th>点</th><th>说明</th></tr></thead><tbody><tr><td>int 溢出</td><td>Java 的 int 乘法是定义好的回绕，C++ 有符号溢出是 UB。LC233 的 <code>right *= 10</code>、数码计数的 <code>left * right</code> 必须 long long</td></tr><tr><td><code>1 &lt;&lt; 31</code></td><td>Java 里是负数（有符号），C++17 里直接未定义；二进制那题统一用 <code>(num &gt;&gt; i) &amp; 1</code> 取位</td></tr><tr><td>大数</td><td>P3413 的 l、r 长度到 1000，只能 string；long long 顶到 1e18 就不够了</td></tr><tr><td>全局静态 dp</td><td><code>inline static</code>（C++17）才有定义，否则多处引用 undefined reference</td></tr><tr><td>字符串取字符</td><td>Java <code>num.charAt(i)</code> ↔ C++ <code>num[i]</code></td></tr><tr><td>main</td><td>Java 无 main，C++ 用 <code>#ifndef NO_MAIN</code> 包住，提交 LeetCode 时整段删掉</td></tr></tbody></table>
 <details>
 <summary>编译、自测与验证记录（点开）</summary>
 <ul><li>编译：七个实现文件 + <code>tests.cpp</code> 逐个 <code>g++ -std=c++17 -O2 -Wall</code>，全部 0 error、0 warning。</li><li>main 本次实跑输出：<ul><li>Code01 windy：<code>1 10</code> → <code>9</code>；<code>25 50</code> → <code>20</code>；<code>1 1</code> → <code>1</code>；<code>10 10</code> → <code>0</code>。</li><li>Code02 萌数：<code>1 10</code> → <code>0</code>；<code>1 9</code> → <code>0</code>；<code>1 20</code> → <code>1</code>；<code>1 100</code> → <code>10</code>。</li><li>Code03 LC600：<code>5</code> → <code>5</code>；<code>3</code> → <code>3</code>；<code>0</code> → <code>1</code>；<code>1</code> → <code>2</code>；<code>1000000000</code> → <code>2178309</code>。</li><li>Code04_1 LC1067：<code>1 1 13</code> → <code>6</code>；<code>0 1 10</code> → <code>1</code>。</li><li>Code04_2 P2602：<code>1 1000</code> → <code>192 301 300 300 300 300 300 300 300 300</code>。</li><li>Code04_3 LC233：<code>13</code> → <code>6</code>；<code>0</code> → <code>0</code>；<code>1000000000</code> → <code>900000001</code>。</li><li>FollowUpWindy：<code>1 10</code> → <code>9</code>；<code>1 1</code> → <code>1</code>。</li></ul></li><li><code>tests.cpp</code> 本次实跑：七项全部 OK（含 LC233 的 1e9 边界、P2602 的 1e12 边界、FollowUp 的 1e18 边界），末尾 <code>all pass</code>。</li><li>待核实：P13085 的 a、b 上界按代码注释取 1e18；若题面上界更大，<code>MAXLEN</code> 还要跟着加。</li></ul>

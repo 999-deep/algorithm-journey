@@ -88,7 +88,7 @@ for (int i = lsize - 1, j = 0; i >= 0; i--) {        // lsum 从大到小
 - 剪枝条件 `s > w` 要在**进入递归时**判，不能只在写答案时判，否则会多展开一整棵子树。
 - 两半的切点 `n >> 1`，`f(0, n>>1)` 与 `f(n>>1, n)` 必须首尾相接，漏一个下标会少算一半方案。
 - 双指针方向：`i` 从大往小、`j` 只增。若反过来（`i` 小到大、`j` 从头开始），`j` 需要回退，复杂度退化成平方。
-- 多组数据读到 EOF（原 Java `while (in.nextToken() != TT_EOF)`），C++ 用 `while (cin >> n)`。
+- 多组数据读到 EOF，C++ 用 `while (cin >> n)`。
 
 **自测**：P4799 样例 `n=5, m=1000, 价格 100 1500 500 500 1000` 应输出 `8`；`n=2, w=10, [5,6]` 应输出 `3`（`{}`、`{5}`、`{6}`，`{5,6}=11` 超了）。（本次均已运行。）
 
@@ -125,7 +125,7 @@ for (int i = 0, j = rsize - 1; i < lsize; i++) {
 - 剪枝里的 `max` 是**正数之和**、`min` 是**负数之和**：`max < goal` 说明再加负数只会离 goal 更远，直接返回。判反方向就漏了解。
 - `collect` 必须按 `n >> 1` 切成 `[0, n/2)` 与 `[n/2, n)`，两段的和都是 `2^20` 级，`MAXN = 1 << 20` 刚好够。
 - `llabs` 而不是 `abs`：`goal - lsum[i] - rsum[j]` 最大可到 `10^9 + 2×10^8`，`int` 勉强放得下但中间运算容易踩线，统一转 `long long` 最稳。
-- C++ 版按值传 `vector<int> nums`：原 Java 会原地 `Arrays.sort(nums)` 改掉调用方数组，C++ 按值传参没这个副作用，逻辑一样。
+- C++ 按值传参没这个副作用，逻辑一样。
 - 双指针方向必须与排序方向配套：`lsum[i]` 递增 → `goal - lsum[i]` 递减 → `j` 只能从大到小。
 
 **自测**：`[5,-7,3,5], goal=6` 应输出 `0`；`[7,-9,15,-2], goal=-5` 应输出 `1`；`[1,2,3], goal=-7` 应输出 `7`。（本次均已运行。）
@@ -169,21 +169,6 @@ for (int k = 0; k <= n; k++) {
 **复杂度**：时间 `O(2^(m/2) · m)`，空间 `O(2^(m/2))`。
 
 ---
-
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | 说明 |
-| --- | --- |
-| `Math.abs(long)` | → `llabs`（`<cmath>` 里的 `abs` 重载也能用，但混合 `int/long long` 时容易悄悄截断，统一写 `llabs`） |
-| `Arrays.sort(a, 0, len)` | → `std::sort(a, a + len)`，**终点是 `a+len` 不是 `a+len-1`** |
-| `int[] lsum` 作参数 / `int[][] sum` | → `long long* ans` 与 `int sum[][MAXS]`；二维数组按行传参要写全列宽，否则编译器推不出步长 |
-| `long` 与 `int` | Java `long` 组数据在 C++ 里要显式 `long long`（Code02 的 `s/w/arr/lsum/rsum`），少一个就是溢出 |
-| `StreamTokenizer` 读 EOF | → `ios::sync_with_stdio(false)` + `while (cin >> n)` |
-| `Arrays.sort(nums)` 原地改 | → C++ 按值传 `vector<int>`，不污染调用方；但 `tests.cpp` 里如果按引用传就要自己备份 |
-| `HashSet<String>` | → `unordered_set<string>`；`contains` → `count`，`removeAll` → 逐个 `erase` |
-| 交换两侧集合 | Java 直接换引用；C++ 里 `smallLevel = bigLevel` 是**深拷贝**，想省拷贝得用 `swap`，注意换完 `nextLevel` 指向谁（本实现用临时 `tmp` 三次赋值，语义与 Java 完全一致） |
-| 内嵌 `class Solution` | Code04 原 Java 是 `Code04_PartitionMinimizeDifference` 里再嵌 `Solution`，C++ 平铺成一个同名 `struct`，提交时改名 `Solution` |
-| `main` | 四个文件都带本地手测 `main`（Code01/03/04 是 LeetCode 模式原本没有的），用 `#ifndef NO_MAIN` 包住，`tests.cpp` 定义 `NO_MAIN` 后同时 include 四个 cpp |
 
 <details>
 <summary>编译、自测与验证记录（点开）</summary>

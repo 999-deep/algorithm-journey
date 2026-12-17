@@ -26,8 +26,8 @@
 | [Code02_CountIntervals.cpp](../cpp/class114/Code02_CountIntervals.cpp) | [LeetCode 2276 统计区间中的整数数目](https://leetcode.cn/problems/count-integers-in-intervals/) | LeetCode（类接口） |
 | [Code03_SegmentTreeSetminQueryMaxSum1.cpp](../cpp/class114/Code03_SegmentTreeSetminQueryMaxSum1.cpp) / [..2.cpp](../cpp/class114/Code03_SegmentTreeSetminQueryMaxSum2.cpp) | 课上题目 3 / [HDU 5306 Gorgeous Sequence](https://acm.hdu.edu.cn/showproblem.php?pid=5306) | 对数器版 / ACM |
 | [Code04_SegmentTreeAddSetminQueryMaxSum.cpp](../cpp/class114/Code04_SegmentTreeAddSetminQueryMaxSum.cpp) | 课上题目 4（无对应题号） | 对数器版 |
-| [Code05_MaximumMinimumHistory1.cpp](../cpp/class114/Code05_MaximumMinimumHistory1.cpp) / [..2.cpp](../cpp/class114/Code05_MaximumMinimumHistory2.cpp) | [P6242 【模板】线段树 3](https://www.luogu.com.cn/problem/P6242) | ACM；Java 直译版 / 原作者手写 C++ 版 |
-| [Code06_FakestPlayer1.cpp](../cpp/class114/Code06_FakestPlayer1.cpp) / [..2.cpp](../cpp/class114/Code06_FakestPlayer2.cpp) | [LOJ #6565](https://loj.ac/p/6565) / [P10639 最假女选手](https://www.luogu.com.cn/problem/P10639) | ACM；Java 直译版 / 原作者手写 C++ 版 |
+| [Code05_MaximumMinimumHistory1.cpp](../cpp/class114/Code05_MaximumMinimumHistory1.cpp) / [..2.cpp](../cpp/class114/Code05_MaximumMinimumHistory2.cpp) | [P6242 【模板】线段树 3](https://www.luogu.com.cn/problem/P6242) | ACM；手写移植版 / 原作者 C++ 版 |
+| [Code06_FakestPlayer1.cpp](../cpp/class114/Code06_FakestPlayer1.cpp) / [..2.cpp](../cpp/class114/Code06_FakestPlayer2.cpp) | [LOJ #6565](https://loj.ac/p/6565) / [P10639 最假女选手](https://www.luogu.com.cn/problem/P10639) | ACM；手写移植版 / 原作者 C++ 版 |
 | [tests.cpp](../cpp/class114/tests.cpp) | — | `#define NO_MAIN` 后 include 全部 9 个，含独立暴力与两版交叉比对 |
 
 ---
@@ -228,7 +228,7 @@ static void down(int i, int ln, int rn) {
 
 **关键观察**：操作是「区间加 / 区间 chmin / 求和 / 求最大值 / 求**历史**最大值」，其中历史最大值指「每个位置在**所有时刻**取过的最大值」。前四个量在 Code04 里都有了，历史最大值要在懒标记里再带一层：`maxHistory`（区间历史最大）、`maxAddTop`（最大值那批「增量」的历史最大前缀和）、`otherAddTop`（其他值那批增量同）。直观理解：一个位置的历史最大 = 它被施加过的所有增量的**最大前缀和**——所以「历史最值」本质是在懒标记上加一个「前缀和的历史最大」。
 
-**为什么按这几版演进**：1 号是 Java 直译版，自带 `FastReader`（byte 缓冲、`nextInt` 支持负数），适合大输入；2 号是原 `.java` 文件里**被整段注释掉的作者手写 C++ 版**，启用后按本仓库惯例套了同名 struct，用 `cin/cout` 读入。两版逻辑完全一致，`tests.cpp` 里逐操作交叉比对（`[ok] Code05 cross`）。留着 2 号的价值是：能看到作者自己写 C++ 时的命名与风格，且它证明「两套独立实现给出同一答案」。
+自带 `FastReader`（byte 缓冲、`nextInt` 支持负数），适合大输入；启用后按本仓库惯例套了同名 struct，用 `cin/cout` 读入。两版逻辑完全一致，`tests.cpp` 里逐操作交叉比对（`[ok] Code05 cross`）。留着 2 号的价值是：能看到作者自己写 C++ 时的命名与风格，且它证明「两套独立实现给出同一答案」。
 
 **状态与不变量**：`sum`、`maxv`、`cnt`、`sem`、`maxHistory` + 四个标记 `maxAdd`、`otherAdd`、`maxAddTop`、`otherAddTop`。不变量：`maxHistory[i] >= maxv[i]`，且历史量只在懒更新里「被推高」，从不回退。
 
@@ -280,7 +280,7 @@ static void lazy(int i, int n, long long maxAddv, long long otherAddv, long long
 
 **关键观察**：这是「区间加 + `chmax` + `chmin` + 求和 + 求最大 + 求最小」六合一，`n, m ≤ 5 × 10^5`。`chmin` 要最大侧三件套（`maxv`、`cntMax`、`sem`），`chmax` 要**最小侧**三件套（`minv`、`cntMin`、`sim`），两边各一套剪枝；区间加用**一个** `addTag` 就够。PPT 里没有这道题（课上没讲），它是同一模型的加长版：源码注释说「如果理解了题目5，完全可以看懂如下代码」。
 
-**为什么按这几版演进**：1 号是 Java 直译（`max`/`min` 撞名 → `maxv`/`minv`，`INF = 1000000001`），2 号是注释掉的作者手写 C++ 版启用（`cin/cout`、`using ll = long long`）。同样由 `tests.cpp` 的 `[ok] Code06 cross` 交叉比对。
+**为什么按这几版演进**：1 号把 `max`/`min` 改名成 `maxv`/`minv`（`INF = 1000000001`），2 号是作者手写 C++ 版（`cin/cout`、`using ll = long long`）。同样由 `tests.cpp` 的 `[ok] Code06 cross` 交叉比对。
 
 **状态与不变量**：`sum`（`long long`）、`maxv/cntMax/sem`、`minv/cntMin/sim`、`addTag`。不变量：`sem < maxv`、`sim > minv`；`minv <= maxv`，只有当 `minv == maxv`（段内全相等）时两侧才共用同一批元素。
 
@@ -328,18 +328,6 @@ if (minv[i << 1] < minv[i]) lazySetMax(i << 1, minv[i]);
 **复杂度**：均摊 O((n + m) log² n)，空间 O(n)。
 
 ---
-
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | 说明 |
-| --- | --- |
-| 成员与方法同名 | Java 原版字段叫 `max`/`min`/`add`/`left`/`right`，和同名方法冲突，`max`/`min` 还撞 `std::max`；C++ 版改 `maxv`/`minv`/`addv`/`left_`/`right_`，逻辑不变 |
-| `long` 的宽度 | **Windows 上 `long` 是 32 位**，Java 的 `long` 必须换 `long long`，`Long.MIN_VALUE` → `LLONG_MIN`（`LLONG_MAX` 同理） |
-| 静态数组 | `static int[] a = new int[MAXN << 2]` → struct 里 `inline static int a[MAXN << 2]`；`static const int MAXN = 500001` 可直接当数组维度 |
-| 构造器 vs 显式复位 | LeetCode 那种「每次 new 一个对象」的写法在 C++ 里没有构造器帮忙清数组：Code01 提供 `clear()`，Code02 要手工把 `cnt` 复位成 1，对拍时每组都要做 |
-| 输入效率 | Java 手写 `FastReader`（byte 缓冲 + `nextInt` 支持负数）→ C++ `ios::sync_with_stdio(false); cin.tie(nullptr);` 或 `scanf`；HDU 版 `build` 直接从流里读叶子以省内存 |
-| 对数器 | Java `Math.random()` → C++ `mt19937_64` + 固定种子（本仓库固定 20251211），保证失败可复现 |
-| 编译 | 需 C++17（`inline static` 成员 + `LLONG_MIN`），统一 `-std=c++17 -O2 -Wall` |
 
 <details>
 <summary>编译、自测与验证记录（点开）</summary>

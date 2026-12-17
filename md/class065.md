@@ -47,7 +47,7 @@
 - 四邻域下三个都能用；但八邻域（能走斜线）时 `f1` 会**高估**（一条斜边只花 1 步，曼哈顿却记 2），A* 就不再保证最优，必须换 `f2`/`f3`。
 - 起点或终点本身是障碍，建表之前直接返回 `-1`。
 - 起点距离记 1（本题定义），不是 0。
-- 用 `priority_queue` + 自定义 `struct Cmp`：`return a.d > b.d;` 才是小根堆。Java 的 `(a,b) -> a[2] - b[2]` 不能记成 `greater<>`——`std::array` 的 `greater` 按字典序，会先比行号。
+- 用 `priority_queue` + 自定义 `struct Cmp`：`return a.d > b.d;` 才是小根堆。会先比行号。
 
 **自测**：1×1 网格两版都返回 1；起点是障碍两版都返回 -1；随机网格靠 BFS 当标准答案。性能上 4000×4000、30% 障碍、起点 (0,0) 到 (3900,3900)，本次 Dijkstra 954 ms、A* 192 ms，两版答案都是 7821（网格随机，答案每次不同，只保证两版一致）。
 
@@ -165,21 +165,6 @@ if (distance[u] + w < distance[v]) {
 **复杂度**：平均 `O(E)`，最坏 `O(VE)`；判到负环立即 `return true`，不会跑满。
 
 ---
-
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | 说明 |
-| --- | --- |
-| 类内静态数组 | Java `public static int[] head = new int[MAXN]` → `inline static int head[MAXN];`（C++17），不需类外定义、也不会多重定义 |
-| `Integer.MAX_VALUE` | → `INT_MAX`；但 `INT_MAX + w` 在 C++ 是有符号溢出（UB，不只是数值错），所有加法前保留 `!= INT_MAX` 判断 |
-| `PriorityQueue` 比较器 | `(a,b) -> a[2] - b[2]` 不能换 `greater<>`（`array` 是字典序，先比行号）；写 `struct Cmp { bool operator()(...) const { return a.d > b.d; } }` |
-| `Arrays.fill(arr, 1, n+1, v)` | 换 `std::fill` 要传迭代器，可读性差；直接 `for (int i = 1; i <= n; i++)` |
-| 输入输出 | `StreamTokenizer + PrintWriter` → `ios::sync_with_stdio(false); cin.tie(nullptr);`；`while (in.nextToken() != TT_EOF)` → `while (cin >> n)`；P2910、P3385 都是大数据，开关不能漏 |
-| `Math.random()` | → `mt19937`；`(int)(Math.random() * len)` 对应 `rng() % len` |
-| LeetCode 方法题 | Java 原版没有 `main`，这里补了 `#ifndef NO_MAIN` 包住的本地自测入口（读 `n e` + 边表 + `src dst k`），既能单独编译，也不影响 tests.cpp 用 `#define NO_MAIN` 引入 |
-| 同名成员 | `Code04` 里有 `next / queue / distance`，结构体内作用域优先，类内不冲突；tests.cpp 里必须写全 `C::next` |
-
-数据范围：P2910 `N≤100, M≤10⁴, 0≤D≤10⁵`；P3385 `n≤2×10³, m≤3×10³, |w|≤10⁴, T≤10`（均为洛谷题面原文）。LC787 的 `k < n`、边数 ≤ `n(n-1)/2` 见题面，本实现只依赖「轮数 = 边数 + 1」。
 
 <details>
 <summary>编译、自测与验证记录（点开）</summary>

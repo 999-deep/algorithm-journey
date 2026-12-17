@@ -75,7 +75,7 @@ while (l < r) {
 
 - 多组数据必须清 `indegree` 和 `head`：牛客动态版在 main 里从 0 到 n 清入度，静态版把清理塞进 `build(n)`；只清"上一次用到的范围"以后就会读到上一组的脏入度。
 - `n == 1 && m == 0` 时输出就是 `1`；输出时"最后一个数后面不能多空格"这种格式题要用 `if (i) putchar(' ')` 或循环到 `n-1`。
-- 牛客版 `topoSort` 按值接收 `vector<vector<int>>`：Java 传的是引用，C++ 这里是深拷贝，只读所以结果一样，只是多一次 O(n+m) 拷贝。
+- C++ 这里是深拷贝，只读所以结果一样，只是多一次 O(n+m) 拷贝。
 - 自环必成环（`a == b`），返回 -1 或空数组。
 
 **自测**：同一组输入喂两个牛客版，都输出 `1 2 3`；三个点成环时都输出 `-1`（本次已运行）。LeetCode 版对 `{{0,1}}` 应输出 `[1,0]`，对 2000 点长链应输出 `0..1999`（tests 覆盖）。
@@ -179,19 +179,6 @@ for (int p = cur; p < cur + m; p++)
 **复杂度**：建图 O(n·m)，拓扑里每条边只被看一次，总 O(n·m)；空间 O(n·m) 边 + O(n)。
 
 ---
-
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | 说明 |
-| --- | --- |
-| 静态数组 | Java `public static int[]` 自动清零；C++ 类内成员要写 `inline static int a[N];`（C++17），全局/静态存储也是零初始化，但**多组数据必须自己清**，别指望下一组 |
-| `ArrayList` 嵌套 | `ArrayList<ArrayList<Integer>>` → `vector<vector<int>>`；C++ 按值传参是深拷贝（Java 是引用），只读时结果一样，代价 O(n+m) |
-| `new int[n]` | → `vector<int>(n, 0)`；`new` 出来的内存不清零，`vector(n,0)` 显式给初值更稳 |
-| 输入 | Java 用 `BufferedReader + StreamTokenizer`，C++ 对应 `ios::sync_with_stdio(false); cin.tie(nullptr);`；`while (in.nextToken() != TT_EOF)` → `while (cin >> n)` |
-| 名字遮蔽 | 成员 `swap` 与 `std::swap` 同名，类作用域优先；`pop` 里局部 `ans` 遮蔽静态数组 `ans`，编译不报错但读代码容易看岔 |
-| 负数除法 | `(i-1)/2` 在 i=0 时 C++ 得 0（向零截断），Java 同样得 0；两者都能靠"跟自己比"结束上浮循环，但别拿 Python 的 `//` 类推 |
-| 输入输出缓冲 | 多组数据 + 大输出必须关同步，或者用 `'\n'` 而不是 `endl`，否则卡在 I/O 上 |
-| 数据范围 | 牛客版按 `MAXN = MAXM = 200001` 开（点边都到 2·10⁵）；洛谷 U107394 按 10⁵ 开；LC936 `n ≤ 1000`；LC269 只有 26 个字母 |
 
 <details>
 <summary>编译、自测与验证记录（点开）</summary>

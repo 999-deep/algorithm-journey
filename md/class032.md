@@ -19,7 +19,7 @@
 
 | 文件 | 原题 | 模式 |
 | --- | --- | --- |
-| [Code01_Bitset.cpp](../cpp/class032/Code01_Bitset.cpp) | 无外链，原 java 自带对数器 main | ACM / 对数器；`main` 直接跑 `test()` |
+| [Code01_Bitset.cpp](../cpp/class032/Code01_Bitset.cpp) | 无外链，自带对数器 main | ACM / 对数器；`main` 直接跑 `test()` |
 | [Code02_DesignBitsetTest.cpp](../cpp/class032/Code02_DesignBitsetTest.cpp) | [LeetCode 2166](https://leetcode.cn/problems/design-bitset/) | LeetCode 接口类；cpp 补了本地 main 读指令流 |
 | [tests.cpp](../cpp/class032/tests.cpp) | — | `#define NO_MAIN` 后 include 两个实现，输出 `all pass` |
 
@@ -46,9 +46,9 @@ set[num / 32] ^=  bit(num % 32);   // reverse
 
 **边界与易错**：
 
-- `1 << 31` 是这题移植的第一坑。`num % 32` 可以等于 31：Java 里 `1 << 31` 恰好是 `Integer.MIN_VALUE`，合法；C++ 里对 `int` 左移 31 位是 UB。统一写 `(int)(1u << bit)`。
-- 查询时把负数右移也是实现定义行为，先转 `unsigned` 再 `>>`，`& 1` 的结果才和 Java 一致。
-- 不检查越界：原注释「使用时 num 不要超过初始化的大小」就是约束。Java 越界抛异常，C++ 是静默踩内存，写错更难发现。
+- `1 << 31` 是这题移植的第一坑。合法；C++ 里对 `int` 左移 31 位是 UB。统一写 `(int)(1u << bit)`。
+- 查询时把负数右移也是实现定义行为，先转 `unsigned` 再 `>>`。
+- 不检查越界：原注释「使用时 num 不要超过初始化的大小」就是约束。C++ 是静默踩内存，写错更难发现。
 - 空间账：n 个位 = n/8 字节。`n = 10^6` 时数组 31250 个 int，约 125 KB；换成 `bool[]` 是 1 MB，换成 `HashSet<Integer>` 还要算哈希桶和装箱对象。
 
 **自测**：本集的 main 就是对数器——`n = 1000`，`10000` 次随机 `add / remove / reverse`，同时维护一个 `HashSet`，最后逐下标比对 `contains`。本次实跑打印：
@@ -74,7 +74,7 @@ set[num / 32] ^=  bit(num % 32);   // reverse
 | 名字 | 含义 |
 | --- | --- |
 | `set[k]` | 第 k 个字的**物理位** |
-| `size` | 位数（原 java 是 `private final int size`） |
+| `size` | 位数 |
 | `zeros` / `ones` | 逻辑值为 0 / 1 的位数 |
 | `reverse` | 懒翻转标记；`false` 时物理 = 逻辑，`true` 时物理 = 逻辑取反 |
 
@@ -131,20 +131,6 @@ for (int i = 0, k = 0, number, status; i < size; k++) {
 **复杂度**：构造 O(n/32)；`fix / unfix / flip / all / one / count` 全部 O(1)；`toString` O(n)。
 
 ---
-
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | 说明 |
-| --- | --- |
-| `int[]` 初始化 | Java `new int[len]` 自动清零；C++ 用 `vector<int> set; set.assign(len, 0)`，同样清零 |
-| `1 << bit` | `bit` 可能等于 31，`int` 左移 31 位在 C++ 是 UB；统一 `(int)(1u << bit)`，位模式与 Java 相同 |
-| 负数右移 | 查询 / `toString` 里先把字转 `unsigned` 再 `>>`，避免算术右移补符号位 |
-| `private final int size` | C++ 的 `const int size` 只能在初始化列表赋值：`Bitset(int n) : size(n) { ... }` |
-| `Math.random()` | 对数器里换成 `mt19937` + `uniform_real_distribution`；语义不变，只是随机源 |
-| `HashSet<Integer>` | 换成 `unordered_set<int>`，`add / remove / contains` 对应 `insert / erase / count` |
-| `StringBuilder.append(int)` | Java 的 `append(int)` 拼的是十进制数字；C++ 必须 `(char)('0' + status)`，否则拼出来是字符码 |
-| 提交类名 | 2166 要求的顶层类名就是 `Bitset`，不是 `Solution`；要把内层 `Bitset` 提出来 |
-| main | 原 java 的 `main` 是对数器 / 无输入；C++ 用 `#ifndef NO_MAIN` 隔离，`tests.cpp` 用 `#define NO_MAIN` + include 复用实现 |
 
 <details>
 <summary>编译、自测与验证记录（点开）</summary>

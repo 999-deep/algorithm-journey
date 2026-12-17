@@ -153,7 +153,7 @@ ans += f(cnt, n, len - 1, offset / 10, 1 << first);   // 最高位取 first，�
 
 **关键观察**：正面数「至少一位重复」要追「重复是从哪一位开始出现的」，多出一大堆没用的状态；它的补集恰恰是上一题的「每一位都不同」。所以 `答案 = n - countSpecialNumbers(n)`，一行都不新想。
 
-**关键一步**：原 Java 就是在 LeetCode 提交时把上一题的实现整段复制过来、返回值改成 `n - 结果`。本仓库保留了这个形态：[Code04_NumbersWithRepeatedDigits.cpp](../cpp/class084/Code04_NumbersWithRepeatedDigits.cpp) 里是同一份 `cnt` / `first` / `f` 的复制，只换了最后一行。
+本仓库保留了这个形态：[Code04_NumbersWithRepeatedDigits.cpp](../cpp/class084/Code04_NumbersWithRepeatedDigits.cpp) 里是同一份 `cnt` / `first` / `f` 的复制，只换了最后一行。
 
 ```cpp
 int numbersWithRepeatedDigits(int n) {
@@ -173,16 +173,6 @@ int numbersWithRepeatedDigits(int n) {
 **复杂度**：同上一题，O(len × 2^10)。
 
 ---
-
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | 说明 |
-| --- | --- |
-| 全局静态变量 | 原 Java 的 `static int min, max, len;` 在 C++ 里必须写 `inline static`（C++17），否则多处引用报 undefined reference |
-| 字符串按下标取字符 | Java `num.charAt(i) - '0'` ↔ C++ `num[i] - '0'`，`string` 别混成 `char[]` |
-| 变量名遮蔽 | `min` / `max` 当变量名会挡住 `std::min` / `std::max`，本文件里没调用所以编译过 |
-| 位图 | 两边都是 int + `1 << i`；Java 的 `1 << 31` 是负数，C++ 里同样别越界 |
-| main | 原 Java 没有 main，C++ 版加了 `#ifndef NO_MAIN` 包住的 main，提交 LeetCode 时用 `-DNO_MAIN` 或删掉 |
 
 <details>
 <summary>编译、自测与验证记录（点开）</summary>

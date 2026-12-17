@@ -44,7 +44,7 @@ ans   = max over i of dp[i]
 2. `maxSubArray2`：只留 `pre = dp[i-1]` 一个变量。转移只依赖前一项，所以数组可弃，空间 O(1)。
 3. `extra`：除了最大值，还要**给出一个最优段的左右端点**。
 
-**`extra` 的端点是怎么定位的**：转移里 `pre >= 0` 就一直累加，`pre < 0` 就在当前位置重启（`pre = nums[r]`，`l = r`）。因此「最后一次重启的位置」就是当前最优段的最左端；每当 `pre` 刷新历史最大，就记下 `{l, r, sum}`。`pre` 初值给 `INT_MIN`（Java 的 `Integer.MIN_VALUE`）是为了让第一个元素必然走重启分支，`l = r = 0` 不用额外特判。
+**`extra` 的端点是怎么定位的**：转移里 `pre >= 0` 就一直累加，`pre < 0` 就在当前位置重启（`pre = nums[r]`，`l = r`）。因此「最后一次重启的位置」就是当前最优段的最左端；每当 `pre` 刷新历史最大，就记下 `{l, r, sum}`。`pre` 初值给 `INT_MIN`是为了让第一个元素必然走重启分支，`l = r = 0` 不用额外特判。
 
 **状态与不变量**：扫描到 `r` 时，`pre` 恰好等于 `max over l' of sum(nums[l'..r])`；`l` 是取到这个最大值的那个 `l'`。所以 `pre` 一旦变大，`{l, r}` 就是一个真实的、以 `r` 结尾的最优段。
 
@@ -203,19 +203,6 @@ mostRob(nums, n, ability) >= k  → 可行，往小找
 **复杂度**：时间 O(n²m)，空间 O(m)。
 
 ---
-
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | 说明 |
-| --- | --- |
-| `n == 1/2` 特判 | Java 访问 `dp[-1]` 抛异常，C++ 是**读到垃圾**，同样的特判在 C++ 里是防未定义行为，不能省 |
-| `Math.max/min` | 换成 `std::max/min`，两参数必须同类型；`INT_MIN` 与 `int` 混算要显式转 |
-| `Integer.MIN_VALUE` | 用 `INT_MIN`（`<climits>` / `bits/stdc++.h`），且 `INT_MIN` 参与加法前先想清楚会不会溢出 |
-| 静态字段 | Java 的 `public static left/right/sum` → C++ 的 `inline static` 成员（`inline` 才能免定义） |
-| 提交改名 | 文件里是 `struct Code0x_...`，提交 LeetCode 时改成 `class Solution` |
-| 环形数组 | C++ 没有负下标可取巧，Code03/Code04 一律靠「分类拆成线性」而不是「模运算取下标」 |
-
-数据范围：LeetCode 53/198/213/918 的 `n ≤ 10^5`，`|nums[i]| ≤ 10^4`，求和用 `int` 够；2560 的 `nums[i] ≤ 10^9`，二分 `(l+r)/2` 在 `int` 内安全；面试题 17.24 的 `N, M` 较小，矩阵和用 `int` 够，本实现为稳妥用 `long long` 记最大和。
 
 <details>
 <summary>编译、自测与验证记录（点开）</summary>

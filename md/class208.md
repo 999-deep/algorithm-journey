@@ -19,7 +19,7 @@
 
 | 算法 | 题目 / 数据范围 | C++ 文件 | 说明 |
 | --- | --- | --- | --- |
-| EK | [P3376](https://www.luogu.com.cn/problem/P3376)，`n≤200 m≤5000`，`0≤w<2³¹` | [Code01_EdmondsKarp1.cpp](../cpp/class208/Code01_EdmondsKarp1.cpp) / [Code01_EdmondsKarp2.cpp](../cpp/class208/Code01_EdmondsKarp2.cpp) | 1 是 Java 直译（`struct`），2 是原文件里整段注释掉的 C++，整理成全局变量风格 |
+| EK | [P3376](https://www.luogu.com.cn/problem/P3376)，`n≤200 m≤5000`，`0≤w<2³¹` | [Code01_EdmondsKarp1.cpp](../cpp/class208/Code01_EdmondsKarp1.cpp) / [Code01_EdmondsKarp2.cpp](../cpp/class208/Code01_EdmondsKarp2.cpp) | 1 用 `struct` 封装，2 整理成全局变量风格 |
 | Dinic | 同上 P3376 | [Code02_Dinic1.cpp](../cpp/class208/Code02_Dinic1.cpp) / [Code02_Dinic2.cpp](../cpp/class208/Code02_Dinic2.cpp) | 同上，两份逻辑逐行一致 |
 | ISAP | 同上 P3376 | [Code03_ISAP1.cpp](../cpp/class208/Code03_ISAP1.cpp) / [Code03_ISAP2.cpp](../cpp/class208/Code03_ISAP2.cpp) | 同上，含「隐蔽的坑点」注释 |
 | HLPP | [P4722](https://www.luogu.com.cn/problem/P4722)（加强版），`n≤1200 m≤120000`，`c≤2³¹-1` | [Code04_HLPP1.cpp](../cpp/class208/Code04_HLPP1.cpp) / [Code04_HLPP2.cpp](../cpp/class208/Code04_HLPP2.cpp) | 同上，只有它开到 1200 点 |
@@ -250,19 +250,6 @@ static void discharge(int s, int t) {
 **复杂度**：`O(n²√m)`。PPT 把证明拆成六项：重标号 `O(n²)`、重标号时扫边 `O(nm)`、当前弧推进 `O(nm)`、gap 改标号 `O(n²)`、饱和推流 `O(nm)`、非饱和推流 `O(n²√m)`。最后一项用势能分析：给点定义得分 `s(u) = ` 标号不超过 `u` 标号的点数，势能 `Φ = ` 活跃点得分之和，取阈值 `x = √m` 把阶段分成「短」（相邻活跃点标号差 ≤ x）和「长」（> x）分别估。课上明确说这一节要用到 153 讲的势能分析法。
 
 ---
-
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | 说明 |
-| --- | --- |
-| 类内静态数组 | Java 的 `public static int[] head = new int[MAXN]` 写成 `inline static int head[MAXN];`（C++17 inline 变量），四个 struct 的静态成员互不冲突，能一起 include |
-| 大数组位置 | HLPP 的 `limit[MAXM << 1]` 是 24 万个 `int`（约 1MB），全部做成静态成员，别放 `main` 栈上 |
-| 隐式窄化 | Java `limit[e] -= k`（`k` 是 `long`）自动转 `int`；C++ 写 `(int) k`，语义一致也不告警 |
-| 常量写法 | Java `1L << 60` → C++ `1LL << 60`，写 `1L` 在 LLP64 上只有 32 位 |
-| 输入 | Java 手写 `FastReader` 读字节；C++ 用 `ios::sync_with_stdio(false); cin.tie(nullptr);` 足够 |
-| 位运算优先级 | 原代码 `i <= n << 1` 等价于 `i <= (n << 1)`，C++ 里补括号，别让读者猜 |
-| `main` 保护 | 每份都包在 `#ifndef NO_MAIN` 里，tests.cpp 用 `#define NO_MAIN` 一次引入四个结构体做对拍 |
-| `_2` 版本 | 四个 `_2.java` 整个文件是注释掉的 C++（`//#include <bits/stdc++.h>` 起），取消注释、补 `main`，保留全局变量风格；`_1` 保持 struct 风格，两组逐行对应 |
 
 <details>
 <summary>编译、自测与验证记录（点开）</summary>

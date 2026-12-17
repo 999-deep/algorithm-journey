@@ -28,13 +28,13 @@ a{color:var(--acc)}
 <blockquote><p>视频：<a href="https://www.bilibili.com/video/BV1Q14y1B7DH" target="_blank" rel="noopener">算法讲解002（B站 · 左程云）</a></p></blockquote>
 <blockquote><p><strong>适用范围</strong>：A · 考研机试 / 蓝桥 B 组省赛 — 语言、链表、栈队列、二叉树、排序、位运算、递归、前缀和一类的基础课，机试和蓝桥 B 组都直接考</p></blockquote>
 <p><strong>本集解决什么</strong>：没有 OJ 题，整集是一个<strong>用代码做实验</strong>的演示：100 个人各 100 元，每轮每人必须给出去 1 元、收钱的人完全随机，问很多轮之后财富会不会自然变均匀。程序把规则逐字翻译成模拟，再用<strong>基尼系数</strong>给出一个可比较的数字。结论是：规则完全公平，结果却极不均匀。</p>
-<p><strong>先学什么</strong>：PPT 第 1 页原话是「前置知识：掌握一门语言」，和 001 同一条。本集不依赖任何算法前置；想先把「怎么验证一个没有标准答案的程序」补齐，可以看 <a href="../notes/class005.html">005 对数器</a>。PPT 标题里的「入门提醒」没有对应代码，<code>src/class002</code> 下只有 <code>Experiment.java</code> 一个文件。</p>
+<p><strong>先学什么</strong>：PPT 第 1 页原话是「前置知识：掌握一门语言」，和 001 同一条。本集不依赖任何算法前置；想先把「怎么验证一个没有标准答案的程序」补齐，可以看 <a href="../notes/class005.html">005 对数器</a>。PPT 标题里的「入门提醒」没有对应代码。</p>
 <h3>题目目录</h3>
 <ul><li><a href="#p1">社会财富分布实验（基尼系数）</a></li></ul>
 <p><strong>文件</strong>：<a href="../source.html?file=cpp/class002/Experiment.cpp">Experiment.cpp</a>（模拟 + 基尼系数 + 演示 main）、<a href="../source.html?file=cpp/class002/tests.cpp">tests.cpp</a>（对拍与边界）。</p>
 <hr>
 <span id="problem-experiment" aria-hidden="true"></span><h3 id="p1">一、Code01：社会财富分布实验</h3>
-<p><strong>题目</strong>（原 Java 顶部注释，逐字）：</p>
+<p><strong>题目</strong>：</p>
 <blockquote><p>一开始有100个人，每个人都有100元</p><p>在每一轮都做如下的事情：</p><p>每个人都必须拿出1元钱给除自己以外的其他人，给谁完全随机</p><p>如果某个人在这一轮的钱数为0，那么他可以不给，但是可以接收</p><p>发生很多很多轮之后，这100人的社会财富分布很均匀吗？</p></blockquote>
 <p><code>main</code> 里写死 <code>n = 100</code>、<code>t = 1000000</code>，即 1 亿次转移。</p>
 <p><strong>关键观察</strong>：这条规则里有两个「时态」必须分清——「这一轮的钱数为 0」说的是<strong>轮初</strong>，而收钱是<strong>轮内实时到账</strong>。原程序用一张 <code>hasMoney[]</code> 快照把「谁必须给」冻结在轮初，再顺序执行转移，正好对应这句话。</p>
@@ -59,15 +59,13 @@ wealth[j]--; wealth[other]++;</code></pre>
 <pre><code>G = 2 * Σ_{i=1..n} i * x_i / (n * Σ x) - (n + 1) / n</code></pre>
 <p>复杂度降到 <code>O(n log n)</code>。tests 里两种写法互为对拍。注意 <code>n = 1</code> 或总额为 0 时定义式是 <code>0/0</code>，原程序会得到 <code>NaN</code>；实验保证总额恒为 10000，所以不额外修。</p>
 <p><strong>边界与易错</strong>：</p>
-<ul><li>快照数组每轮开头必须 <code>fill(..., 0)</code>，否则上一轮的有钱人会一直「必须给」。</li><li>抽自己必须重采样，否则转移次数被吞。</li><li>钱用 <code>double</code> 可以（整数在 2⁵³ 内精确），换成 <code>float</code> 在大数值上会丢精度。</li><li>输出基尼系数不能直接 <code>cout &lt;&lt;</code>：C++ 默认 6 位有效数字，Java 的 <code>Double.toString</code> 是最短往返表示，本文件用 <code>setprecision(15)</code> 对齐。</li><li><code>randInt</code> 用 <code>rng() % n</code> 有微小模偏差，<code>n = 100</code> 下可忽略；要严格均匀应换 <code>uniform_int_distribution</code>。</li></ul>
+<ul><li>快照数组每轮开头必须 <code>fill(..., 0)</code>，否则上一轮的有钱人会一直「必须给」。</li><li>抽自己必须重采样，否则转移次数被吞。</li><li>钱用 <code>double</code> 可以（整数在 2⁵³ 内精确），换成 <code>float</code> 在大数值上会丢精度。</li><li>输出基尼系数不能直接 <code>cout &lt;&lt;</code>：C++ 默认 6 位有效数字，本文件用 <code>setprecision(15)</code> 对齐。</li><li><code>randInt</code> 用 <code>rng() % n</code> 有微小模偏差，<code>n = 100</code> 下可忽略；要严格均匀应换 <code>uniform_int_distribution</code>。</li></ul>
 <p><strong>自测</strong>：</p>
 <pre><code>输入：无（main 写死 n=100, t=1000000）
 输出（末尾）：最穷 4，最富 634，基尼系数 0.494008</code></pre>
 <p>（本次已运行。）能抓到两类错：把快照写成实时判断，分布会偏均匀（基尼明显低于 0.49）；漏掉 <code>other != j</code> 的重采样，同样会把分布压平。</p>
 <p><strong>复杂度</strong>：时间 <code>O(t·n)</code>，<code>10⁶ × 100 = 10⁸</code> 次转移，另加一次 <code>O(n²)</code> 的基尼计算；空间 <code>O(n)</code>。本次 <code>-O2</code> 下模拟部分实测约 0.8 s（tests 内计时 797.5 ms），演示 main 整个进程约 1.3 s。</p>
 <p><strong>结果怎么读</strong>：0.494008 已经贴着「0.5 就意味着贫富差距非常大」那条线。起点人人相等、规则人人相同，说明分化不是起点造成的，而是固定额度随机转移 + 不能透支这两条结构性因素造成的。<strong>待核实</strong>：这个模型长期收敛到指数型分布、基尼趋近 0.5 的说法，本集只做了实验，没有给严格推导。</p>
-<h3>Java 与 C++ 的差异（只列会影响写错的）</h3>
-<table><thead><tr><th>点</th><th>说明</th></tr></thead><tbody><tr><td>数组</td><td><code>double[]</code> → <code>vector&lt;double&gt;</code>；<code>boolean[]</code> → <code>vector&lt;char&gt;</code>，避开 <code>vector&lt;bool&gt;</code> 的代理引用</td></tr><tr><td>批量操作</td><td><code>Arrays.fill</code> / <code>Arrays.sort</code> → <code>fill</code> / <code>sort</code></td></tr><tr><td>随机源</td><td><code>Math.random()</code> → <code>mt19937_64</code> + <code>setSeed</code>，默认种子固定，结果可复现、可对拍</td></tr><tr><td>浮点绝对值</td><td><code>Math.abs(double)</code> → <code>fabs</code></td></tr><tr><td>输出精度</td><td>Java 的 <code>&quot;&quot; + double</code> 是最短往返表示；C++ 默认 6 位有效数字，必须 <code>setprecision</code></td></tr><tr><td>可测试性改造</td><td>把「每人 100 元」提成参数，新增 <code>runExperimentFrom(初始财富, 轮数)</code>；规则本体一行没改，只是让测试能注入「有人已经 0 元」的局面</td></tr></tbody></table>
 <details>
 <summary>编译、自测与验证记录（点开）</summary>
 <ul><li>编译：<code>g++ -std=c++17 -O2 -Wall</code> 分别编译 <code>Experiment.cpp</code> 与 <code>tests.cpp</code>，均 0 error、0 warning。</li><li>demo main 本次实跑（默认种子 <code>20221231</code>）：100 人、1000000 轮，输出升序财富，最穷 <code>4</code>、最富 <code>634</code>、基尼系数 <code>0.494008</code>；进程整体约 1.3 s。</li><li><code>tests.cpp</code> 本次实跑输出：</li></ul>

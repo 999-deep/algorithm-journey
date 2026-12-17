@@ -170,20 +170,6 @@ floor(kφ) = floor((k + √(5k²)) / 2) = (k + ⌊√(5k²)⌋) / 2
 
 ---
 
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | 说明 |
-| --- | --- |
-| 类名 | 保留 `struct Code01_BashGame` 等原名；洛谷提交时改成 `Main` |
-| `long` 宽度 | Java `long` 恒 64 位；Windows/MinGW 的 `long` 是 32 位，Code05 的 `MAXN/f[]/compute/bs` 全部换成 `long long` |
-| `String[][]` 的 null | Java 用 `dp[n][m] != null` 表示没算过；C++ 的 `string` 没有 null，改用**空串**当哨兵（答案只可能是「先手/后手」，不会冲突） |
-| `BigDecimal` | C++ 无对应物；威佐夫改成 `unsigned __int128` + 整数开方，`long double` 只留作对照 |
-| 快速输入 | 原 Java 是 `BufferedReader + StreamTokenizer + PrintWriter`；C++ 关同步 + `cin.tie(nullptr)` 即可，Code05/06 的「读到文件尾」用 `while (cin >> n)` 对应 `nextToken() != TT_EOF` |
-| 局部名 `find` | Code05 里有变量叫 `find`，会遮蔽 `std::find`；本题不调用 `std::find`，原样保留不冲突 |
-| 中文输出 | 六个 main 都直接输出中文/英文原串，源文件为 UTF-8；本机 g++ 默认按 UTF-8 读，实测输出正常 |
-
-数据范围（按洛谷题面核对）：P4018 `T ≤ 10⁵, n ≤ 5×10⁷`；P2197 `T ≤ 10, n ≤ 10⁴`，每堆 `≤ 2³¹-1`；P4279 `T ≤ 500, N ≤ 50`，每堆 `≤ 5000`；P6487 `2 ≤ n ≤ 10¹⁵`；P2252 `a, b ≤ 10⁹`。Code01 是无外链的理论题，数据范围由 `MAXN = 1001` 和随机对数器的 `V = 500` 决定。
-
 <details>
 <summary>编译、自测与验证记录（点开）</summary>
 

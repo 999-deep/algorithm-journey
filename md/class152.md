@@ -20,16 +20,16 @@
 
 **文件**：
 
-- Code01：[Code01_FHQTreapWithCount1.cpp](../cpp/class152/Code01_FHQTreapWithCount1.cpp)（Java 逐行转写）、[Code01_FHQTreapWithCount2.cpp](../cpp/class152/Code01_FHQTreapWithCount2.cpp)（作者 C++ 原稿启用）
-- Code02：[Code02_FHQTreapWithoutCount1.cpp](../cpp/class152/Code02_FHQTreapWithoutCount1.cpp)（Java 逐行转写）、[Code02_FHQTreapWithoutCount2.cpp](../cpp/class152/Code02_FHQTreapWithoutCount2.cpp)（作者 C++ 原稿启用）
-- Code03：[Code03_TextEditor1.cpp](../cpp/class152/Code03_TextEditor1.cpp)（Java 转写）、[Code03_TextEditor2.cpp](../cpp/class152/Code03_TextEditor2.cpp)（作者 C++ 版）、[Code03_TextEditor3.cpp](../cpp/class152/Code03_TextEditor3.cpp)（能过洛谷的 Java 版：手写扩容 + IO 重写）
-- Code04：[Code04_LiteraryTree1.cpp](../cpp/class152/Code04_LiteraryTree1.cpp)（Java 转写）、[Code04_LiteraryTree2.cpp](../cpp/class152/Code04_LiteraryTree2.cpp)（作者 C++ 版）
+- Code01：[Code01_FHQTreapWithCount1.cpp](../cpp/class152/Code01_FHQTreapWithCount1.cpp)、[Code01_FHQTreapWithCount2.cpp](../cpp/class152/Code01_FHQTreapWithCount2.cpp)（作者 C++ 原稿启用）
+- Code02：[Code02_FHQTreapWithoutCount1.cpp](../cpp/class152/Code02_FHQTreapWithoutCount1.cpp)、[Code02_FHQTreapWithoutCount2.cpp](../cpp/class152/Code02_FHQTreapWithoutCount2.cpp)（作者 C++ 原稿启用）
+- Code03：[Code03_TextEditor1.cpp](../cpp/class152/Code03_TextEditor1.cpp)、[Code03_TextEditor2.cpp](../cpp/class152/Code03_TextEditor2.cpp)（作者 C++ 版）、[Code03_TextEditor3.cpp](../cpp/class152/Code03_TextEditor3.cpp)
+- Code04：[Code04_LiteraryTree1.cpp](../cpp/class152/Code04_LiteraryTree1.cpp)、[Code04_LiteraryTree2.cpp](../cpp/class152/Code04_LiteraryTree2.cpp)（作者 C++ 版）
 - Code05：[Code05_PersistentFHQTreap1.cpp](../cpp/class152/Code05_PersistentFHQTreap1.cpp)、[Code05_PersistentFHQTreap2.cpp](../cpp/class152/Code05_PersistentFHQTreap2.cpp)
 - Code06：[Code06_PersistentLiteraryTree1.cpp](../cpp/class152/Code06_PersistentLiteraryTree1.cpp)、[Code06_PersistentLiteraryTree2.cpp](../cpp/class152/Code06_PersistentLiteraryTree2.cpp)
-- FollowUp：[FollowUp1.cpp](../cpp/class152/FollowUp1.cpp)（Java 转写）、[FollowUp2.cpp](../cpp/class152/FollowUp2.cpp)（作者 C++ 版）
+- FollowUp：[FollowUp1.cpp](../cpp/class152/FollowUp1.cpp)、[FollowUp2.cpp](../cpp/class152/FollowUp2.cpp)（作者 C++ 版）
 - 对拍：[tests.cpp](../cpp/class152/tests.cpp)
 
-`*2.cpp` 顶部是作者 Java 文件里**整段注释掉的 C++ 原稿**，下面再接一份同逻辑的可编译代码，所以既能对着原稿读，也能直接跑。
+下面再接一份同逻辑的可编译代码，所以既能对着原稿读，也能直接跑。
 
 ---
 
@@ -121,7 +121,7 @@ split(0, 0, lm, pos);       int l = right[0], m = left[0];
 
 `Insert` 时字符串里的字符要过滤：只有 ASCII `[32, 126]` 才算正文，`nextChar()` 循环跳过换行、空格、控制符。注意题目给的 `n` 就是有效字符数，所以读 `n` 次 `nextChar()` 即可，不会多读。
 
-**为什么同一个题有三个文件**：`Code03_TextEditor1` 是 Java 逻辑的 C++ 转写，Java 原版在洛谷**内存超标**（2e6 个节点 + 大量对象头），只能用 C++ 交；`Code03_TextEditor2` 是作者课上直接发的 C++ 版；`Code03_TextEditor3` 是「能过的 Java 版」——数组自己写扩容、IO 彻底重写，作者标注「看看就好」。三者 split/merge 逻辑一致，差别只在存储与 IO。讲解 172 讲块状链表时这题还会用分块再做一遍。
+只能用 C++ 交；`Code03_TextEditor2` 是作者课上直接发的 C++ 版；作者标注「看看就好」。三者 split/merge 逻辑一致，差别只在存储与 IO。讲解 172 讲块状链表时这题还会用分块再做一遍。
 
 **边界与易错**：
 
@@ -261,20 +261,6 @@ out.println(ans);
 **复杂度**：期望 `O(log n)` 每次；空间 `O(n + m)`。
 
 ---
-
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | 说明 |
-| --- | --- |
-| 类内静态数组 | Java `static int[]` → `inline static int a[MAXN]`；方法保持 `static`，调用写 `Code01_FHQTreapWithCount1::add(x)` |
-| `Math.random()` | 换 `(double) rand() / RAND_MAX`；`srand(time(0))` 只调一次，别每插一个节点播种 |
-| 递归深度 | 期望 `O(log n)`，但节点数 2e6 时偶发深链，编译加 `-Wl,--stack,268435456` |
-| 可持久化数组 | `MAXM = MAXN * 50 / 100`，单文件静态段就可能到 600MB；对拍用 `-DCLASS152_MAXN=` 缩小 |
-| `int` 求和 | P5055 的 `sum` 必须 `long long`；Java 的 `long` 对应 `long long` |
-| 快读快写 | Java 的 `InputStream/PrintWriter` → `FILE*` + 自己写的 `FastReader/FastWriter`；注意缓冲满时先 `fwrite` 再清零 |
-| 数组扩容 | Code03_TextEditor3 手写 `grow()` 对应 `Arrays.copyOf`，新数组其余位置补 0 |
-| 名字冲突 | 成员 `reverse[]` 与 `std::reverse` 同名，成员优先，保留原名 |
-| 提交 | 结构体名改 `Main`；多测时 `init()` 清 `[0, cnt]` 的数组和 `head` |
 
 <details>
 <summary>编译、自测与验证记录（点开）</summary>

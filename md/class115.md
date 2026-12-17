@@ -38,7 +38,7 @@
 | [Code02_SkylineLuogu.cpp](../cpp/class115/Code02_SkylineLuogu.cpp) | [P1904](https://www.luogu.com.cn/problem/P1904) | ACM，读到 EOF |
 | [Code03_AreaSum.cpp](../cpp/class115/Code03_AreaSum.cpp) | [P5490](https://www.luogu.com.cn/problem/P5490) | ACM |
 | [Code04_PerimeterSum1.cpp](../cpp/class115/Code04_PerimeterSum1.cpp) | [P1856](https://www.luogu.com.cn/problem/P1856) | ACM |
-| [Code04_PerimeterSum2.cpp](../cpp/class115/Code04_PerimeterSum2.cpp) | [POJ 1177](http://poj.org/problem?id=1177) | ACM；老 Java 无 lambda，比较器写成结构体 |
+| [Code04_PerimeterSum2.cpp](../cpp/class115/Code04_PerimeterSum2.cpp) | [POJ 1177](http://poj.org/problem?id=1177) | ACM；比较器写成结构体 |
 | [tests.cpp](../cpp/class115/tests.cpp) | — | `#define NO_MAIN` 后 include 全部 8 份，4 组对拍 |
 
 ---
@@ -173,7 +173,7 @@ PPT 第 6 页把流程拆成三句原话：
 - 两维必须各自重新 `prepare` + `build`：`vsort`、`line`、`times/cover` 全是复用的全局数组，第二次扫描前会被第一次的残留污染。
 - 周长同样用 `long long`（4e9 量级，`int` 会溢出）。
 - `MAXN` 同样留余量（10001 → 10005），理由和题目3 完全一样。
-- POJ 版是「老 Java 不支持 lambda」的写法差异，逻辑一字不差；C++ 里保留成 `LineComparator` 结构体，两版必须对拍一致。
+- 逻辑一字不差；C++ 里保留成 `LineComparator` 结构体，两版必须对拍一致。
 
 **自测**：
 
@@ -184,19 +184,6 @@ PPT 第 6 页把流程拆成三句原话：
 **复杂度**：两遍扫描，每遍 `O(n log n)`；总 `O(n log n)`，空间 `O(n)`。
 
 ---
-
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | 说明 |
-| --- | --- |
-| 二维数组排序 | Java 的 `Arrays.sort(int[][], cmp)` 只交换行引用；C++ 原生 `int[MAXN][4]` 整体不可赋值，必须用 `std::array<int,4> line[MAXN]` 才能 `sort` |
-| 类内静态数组 | 写成 `inline static int heap[MAXN][2]`，每个 `struct` 一个命名空间，8 份实现才能一起 include 进 tests.cpp |
-| MAXN 越界 | `prepare` 末尾的 `ysort[m+1] = ysort[m]` 在 m 取满时会写到 MAXN+1：Code03 的 200001 → 200005，Code04 的 10001 → 10005 |
-| 堆 | 题目1、题目2 各有「现成堆」和「手写数组堆」两版；手写版里 Java 换行引用、C++ 逐字段交换，语义一致 |
-| main 拆分 | 洛谷/POJ 版把 main 的读写收进 `solve()`，`tests.cpp` 用 `#define NO_MAIN` 才能连真实 IO 一起测 |
-| 输入顺序 | P1904 是 `left height right`、P5490/P1856 是先读 n 再读四个坐标；Java 用 `StreamTokenizer`，C++ 用 `cin`（本题数据量小，不必手写快读） |
-| 返回类型 | `List<List<Integer>>` → `vector<vector<int>>`；LeetCode 三题（含两版天际线）不写 main，提交时把 struct 名改成 `Solution` |
-| 按值传参 | 原版 `prepare` 会原地把 `arr` 的左右边界改成排名值，C++ 版改成按值传，避免污染调用方 |
 
 <details>
 <summary>编译、自测与验证记录（点开）</summary>
@@ -230,7 +217,7 @@ $env:TMP="$PWD\tmpdir\tmp"; ../toolchain/w64devkit/bin/g++.exe -std=c++17 -O2 -W
   1. P5490 的 `n ≤ 1e5`、坐标绝对值 `≤ 1e9`；
   2. P1856 的 `n ≤ 5000`、POJ 1177 的数据规模；
   3. LeetCode 1851 的坐标值域（决定长度是否只需 `int`）；
-  4. `Code02_SkylineLuogu` 的 `MAXN = 20001` 是原 Java 沿用的值，若 P1904 的大楼数超过 20000 会越界——**本次未核实题面上限，只记录不改**。
+  4. 若 P1904 的大楼数超过 20000 会越界——**本次未核实题面上限，只记录不改**。
 - 需要改 cpp 吗：**不需要**。8 份实现与 tests.cpp 全部编译干净、对拍全过；唯一可考虑的是上面第 4 条把 `MAXN` 放大一点，属于保险而非 bug。
 
 </details>

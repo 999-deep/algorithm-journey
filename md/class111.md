@@ -89,7 +89,7 @@ update(l, r, h, 1, n, 1);               // 整段刷成 h
 
 1. 右端点用 `left + len - 1`；写成 `left + len` 会把格子数多算一格，和"擦边不算相交"那条规则直接冲突。
 2. C++ 里成员数组叫 `max`，函数内又有一个局部 `int max`，**两个都遮蔽 `std::max`**，所以类里每次取最大值都必须写 `std::max(a, b)`，否则编译期找不到函数。
-3. 原 Java 字段 `update` 与函数 `update` 同名，C++ 不允许，已改名 `updateFlag`；`build` 里三个量（`max/change/updateFlag`）都要清。
+3. C++ 不允许，已改名 `updateFlag`；`build` 里三个量（`max/change/updateFlag`）都要清。
 4. 离散化**不用补点**：整段赋值 + 整段查询，空隙点从来不被单独访问（见第一节）。
 5. `query` 初值用 `INT_MIN`（方块顶可能为 0，用 `INT_MIN` 更稳），两个分支各自取最大。
 6. `left ≤ 10⁸`、`len ≤ 10⁶`，方块数 ≤ 1000 → 高度和最大 ~10⁹，`int` 放得下；但 `pos[i][0]+pos[i][1]-1` 别用 `int` 溢出成负数（本实现里 `left+len-1` 最大 1e8+1e6，仍在 `int` 内）。
@@ -127,7 +127,7 @@ static int findZero(int s, int k) {
 3. `clear` 必须先 `query` 再 `update`（先数后清），顺序反了永远是 0。
 4. `findZero` 里 `mid - s + 1 - query(s, mid)` 三个量都是段长/计数，别把 `mid - s + 1` 写成 `mid - s`。
 5. 多组数据要对每组重新 `build`（`build` 只清 `sum/updateFlag`，对每组是干净的）。
-6. 每组输出后有一个空行，原 java 就是 `out.println()`，C++ 照抄。
+6. 每组输出后有一个空行，C++ 照抄。
 7. `MAXN = 50001`（n ≤ 5×10⁴），数组是 `<< 2`。
 
 **自测**：手算样例——
@@ -284,10 +284,10 @@ fill(visited + 1, visited + n + 1, false);
 
 **边界与易错**：
 
-1. `visited` 是静态数组，多组不清就会把上一组的海报编号当成"已统计"，答案偏小。原 java 用 `Arrays.fill`，C++ 用 `std::fill`。
+1. `visited` 是静态数组，多组不清就会把上一组的海报编号当成"已统计"，答案偏小。C++ 用 `std::fill`。
 2. `num` 的下标从 1 开始，`fill` 也从 `+1` 开始（`visited[0]` 永远不用）。
 3. 每组 `collect(2n)` 只喂 `2n` 个端点，别把上一组的残留算进去。
-4. `MAXN = 10001` 是按 `n ≤ 10⁴` 配的；原 java 注释写 `1 ≤ n ≤ 10⁵`，但数组只开 1e4——**实现和注释不一致**，提交前必须按题目真实数据确认（见待核实）。
+4. `MAXN = 10001` 是按 `n ≤ 10⁴` 配的；但数组只开 1e4——**实现和注释不一致**，提交前必须按题目真实数据确认（见待核实）。
 5. `poster` 同样要 `MAXN << 4`。
 
 **自测**：POJ 2528 样例
@@ -306,18 +306,6 @@ fill(visited + 1, visited + n + 1, false);
 
 **复杂度**：单组 O(n log n)；`n = 10⁴` 时轻松通过。
 
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | 说明 |
-| --- | --- |
-| 字段与方法同名 | Java 允许 `boolean[] update` 和 `void update(...)` 并存，C++ 不允许 → 布尔数组改名 `updateFlag` |
-| `max` 遮蔽 | 成员数组叫 `max` 会挡住 `std::max`，类内一律写 `std::max(a, b)` |
-| 数学函数 | `Math.sqrt` → `std::sqrt`，返回 `double` 要强转 `long long`（向下取整） |
-| 静态数组 | Java 的 `static long[] arr` 跨实例共享；C++ 用 `inline static` 保证 `tests.cpp` 把 6 个实现 include 进一个程序时不冲突 |
-| 排序/填充 | `Arrays.sort(a, from, to)` → `std::sort(a+from, a+to)`（左闭右开）；`Arrays.fill` → `std::fill` |
-| 字符串输出 | `out.println()` 输出空行 → `cout << '\n'` |
-| 整数宽度 | Java `long` → C++ `long long`（Windows 上 `long` 只有 32 位） |
-
 <details>
 <summary>编译、自测与验证记录（点开）</summary>
 
@@ -329,7 +317,7 @@ fill(visited + 1, visited + n + 1, false);
 - `Code05a` 跑手算样例（`10 3 / 1 5 / 6 10 / 3 8`），本次实跑输出：`3`。
 - `Code05b` 跑 POJ 2528 样例（1 组 5 张海报），本次实跑输出：`4`。
 - `tests.cpp` 本次实跑输出 `all pass`：`[1] FallingSquares` / `[2] VasesAndFlowers` / `[3] SquareRoot` / `[4] QueryModUpdate` / `[5] Posters1` / `[6] Posters2` 六行 ok，全部与暴力对拍通过。
-- 待核实：① `Code05_Posters2` 的 `MAXN = 10001` 对应 `n ≤ 10⁴`，而原 java 注释写 `1 ≤ n ≤ 10⁵`，POJ 2528 的真实数据范围未逐条核对；② 洛谷 P3740 的官方样例未在本地比对（用自造手算样例代替）；③ HDU 4614 的官方样例未在本地比对（用手算样例 + 对拍代替）。
+- 待核实：① `Code05_Posters2` 的 `MAXN = 10001` 对应 `n ≤ 10⁴`，POJ 2528 的真实数据范围未逐条核对；② 洛谷 P3740 的官方样例未在本地比对（用自造手算样例代替）；③ HDU 4614 的官方样例未在本地比对（用手算样例 + 对拍代替）。
 - 未改 `cpp/` 下任何实现。
 
 </details>

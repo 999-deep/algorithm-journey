@@ -34,7 +34,7 @@
 | [Code07_MaximumOfShortestPath1.cpp](../cpp/class200/Code07_MaximumOfShortestPath1.cpp) / [Code07_MaximumOfShortestPath2.cpp](../cpp/class200/Code07_MaximumOfShortestPath2.cpp) | [UOJ #87](https://uoj.ac/problem/87) | ACM；手写快排 / `std::sort` |
 | [Code08_CactusPathFlip1.cpp](../cpp/class200/Code08_CactusPathFlip1.cpp) / [Code08_CactusPathFlip2.cpp](../cpp/class200/Code08_CactusPathFlip2.cpp) | [UOJ #158](https://uoj.ac/problem/158) | ACM；两版只差写法 |
 
-`_1` 是照原 `.java` 逐行转写的 C++（`struct` + `inline static` 数组成员、方法名带 `1`/`2` 后缀保留递归版与迭代版两套），`_2` 是作者贴在 `.java` 注释里的 C++（全局数组 + 自由函数，只留递归版）。**01、02、04、05 两版是「迭代 vs 递归」的实质差别**（大 `n` 时迭代不出栈溢出，递归要加 `-Wl,--stack,268435456`）；03、06、07、08 两版逻辑相同，只差写法与排序函数。
+`_1` 是逐行转写的 C++（`struct` + `inline static` 数组成员、方法名带 `1`/`2` 后缀保留递归版与迭代版两套），`_2` 是参考 C++（全局数组 + 自由函数，只留递归版）。**01、02、04、05 两版是「迭代 vs 递归」的实质差别**（大 `n` 时迭代不出栈溢出，递归要加 `-Wl,--stack,268435456`）；03、06、07、08 两版逻辑相同，只差写法与排序函数。
 
 ---
 
@@ -129,7 +129,7 @@ else if (dfn[v] < dfn[u]) { low[u] = min(low[u], dfn[v]); cycleCnt[u]++; }
 **边界与易错**：
 
 - 环顶自己**不**计入 `cycleCnt`，所以「一个点是好几个环的顶」不算违规。
-- 答案可能极大（每个环贡献可达 1e3+1，环数上千），**必须高精度**；代码用十进制字符串 + 乘小整数（`ans[i] = cur%10`，新进位前插），等价于 Java 的 `BigInteger.multiply`。
+- 答案可能极大（每个环贡献可达 1e3+1，环数上千），**必须高精度**；代码用十进制字符串 + 乘小整数（`ans[i] = cur%10`，新进位前插）。
 - 输入是「路径」形式：每行 `k` 个点，相邻两点之间有边，路径可能重复经过同一个点（`1 2 3 1` 就是三角形），但边不会重复出现。
 - 判 0 必须在乘积之前做完，否则乘到一半的数白算。
 
@@ -543,19 +543,6 @@ while (x != 0) {
 **复杂度**：tarjan + 树剖 O(n+m)，每次操作 O(log²n)（重链跳 × 线段树），查询 O(log n)。空间 O(n+m)。
 
 ---
-
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 位置 | Java 原版 | C++ 转写 | 写错会怎样 |
-| --- | --- | --- | --- |
-| 大数组 | 类成员 `int[]`，GC 堆 | `inline static`（`_1`）/ 全局（`_2`） | 放局部变量会爆 8MB 栈 |
-| 递归深度 | 栈空间由 JVM 给 | n = 5e5 时必加 `-Wl,--stack,268435456`，或改用 `_1` 的迭代 tarjan | 段错误（Windows 上是 0xC00000FD） |
-| 高精度 | `BigInteger` | 十进制字符串乘小整数（P4129 的 `multiply`） | 用 `long long` 会溢出 |
-| 边编号 | Java 里也可能 1 起 | **必须从 1 起，`cntg=1`** | `e^1` 映射到 0 号边，tarjan 死循环或错判 |
-| 乘法取模 | `long` 中间量 | `long long`，`f[i-2]*(i-1)` 可到 1e14 | 用 `int` 溢出成负数 |
-| 输入输出 | `Scanner`/`BufferedReader` | `cin/cout` + `ios::sync_with_stdio(false)` | 不加同步开关，1e6 边会 TLE |
-| 排序 | `Arrays.sort(Integer[])` | 手写快排比较索引数组的 `dfn`/`cycleLen`（`_2` 用 `std::sort` + lambda） | 直接排值不排索引，链式前向星对不上 |
-| 栈（tarjan 的 sta） | `int[] sta` + `top` | 同 | 弹栈写成弹到 u 而不是 v |
 
 <details>
 <summary>编译、自测与验证记录（点开）</summary>

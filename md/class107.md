@@ -161,18 +161,6 @@ P(活) = 1 - Σ_{r=51}^{100} 1/r ≈ 1 - 0.688172 = 0.3118278
 
 ---
 
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | 说明 |
-| --- | --- |
-| 随机源 | `Math.random()` → 可设种子的 `inline static mt19937`，语义都是 `[0,bound)` 均匀整数；`rng() % bound` 有极小模偏差，概率断言在 10σ 内不受影响 |
-| 数组 | `int[]` → `vector<int>`；`new int[s]` 的零初始化用 `vector<int> bag(s, 0)` 对应；`getBag()` 返回引用（与 Java 返回数组引用同样可写） |
-| 嵌套类 | Java 的 `public static class Pool` 在 C++ 写成 `struct Pool`——`static` 不能修饰嵌套类型 |
-| 同名隐藏 | 本类内的 `swap(vector<int>&,int,int)` 会隐藏 `std::swap`，类内调用不歧义，外部调用要写全名 |
-| 浮点打印 | Java 输出最短往返表示，C++ `cout` 默认 6 位有效数字（`0.311828`）。本集无判题输出，不为对齐去调 `setprecision` |
-| 入口 | 两个实现都用 `#ifndef NO_MAIN` 包住 `main`，演示入口收进 `runDemo()`；`tests.cpp` 靠 `#define NO_MAIN` include 进来 |
-| 破坏性方法 | `maxCircle` 会改入参，两语言一致，属原作者设计，未改 |
-
 <details>
 <summary>编译、自测与验证记录（点开）</summary>
 

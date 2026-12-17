@@ -14,7 +14,7 @@
 - [矩阵乘法：二维树状数组（P1527）](#p2)
 - [陨石雨：环形区间 + 差分 + 链式前向星（P3527）](#p3)
 
-**文件**：每题 4 个实现——`1/2` 是 Java 两种写法的 C++ 移植，`3/4` 是同一个 java 文件里**被整段注释掉的 C++ 实现**（原注释写明「C++ 版本和 java 版本逻辑完全一样」）。`1/3` 是第一种写法（每层撤回），`2/4` 是第二种写法（全局游标）。13 个实现都用 `#ifndef NO_MAIN` 包住 `main`，供 [tests.cpp](../cpp/class168/tests.cpp) 复用。
+`1/3` 是第一种写法（每层撤回），`2/4` 是第二种写法（全局游标）。13 个实现都用 `#ifndef NO_MAIN` 包住 `main`，供 [tests.cpp](../cpp/class168/tests.cpp) 复用。
 
 - [Code01_RangeKth1.cpp](../cpp/class168/Code01_RangeKth1.cpp) · [Code01_RangeKth2.cpp](../cpp/class168/Code01_RangeKth2.cpp) · [Code01_RangeKth3.cpp](../cpp/class168/Code01_RangeKth3.cpp) · [Code01_RangeKth4.cpp](../cpp/class168/Code01_RangeKth4.cpp)
 - [Code02_MatrixKth1.cpp](../cpp/class168/Code02_MatrixKth1.cpp) · [Code02_MatrixKth2.cpp](../cpp/class168/Code02_MatrixKth2.cpp) · [Code02_MatrixKth3.cpp](../cpp/class168/Code02_MatrixKth3.cpp) · [Code02_MatrixKth4.cpp](../cpp/class168/Code02_MatrixKth4.cpp)
@@ -102,11 +102,11 @@ else { k[id] -= satisfy; rset[++rsiz] = id; }
 **边界与易错**：
 
 - 二维树状数组两层循环都上界 `n`，别把外层写成查询个数 `q`。
-- Java 的 `int[][]` 在 C++ 里不能整体排序，换 `struct Number { int x, y, v; }` + 比较器——这是移植时唯一的结构改动，逻辑没动。
+- 换 `struct Number { int x, y, v; }` + 比较器——这是移植时唯一的结构改动，逻辑没动。
 - 矩阵值可以全是 `0`：命中 `vl == vr` 时答案取 `xyv[vl].v` 仍是 0，别用「值 +1」之类的技巧。
 - `x1 ≤ x2, y1 ≤ y2` 题面保证，不需要自己交换。
 - 答案按问题编号存，输出顺序不能乱。
-- 复杂度是 `log(n²)` 层 × 每层 `n²` 次插入，常数比题目 1 大，`n=500, q=6e4` 时 C++ 约 0.3 s，Java 版要留意。
+- 复杂度是 `log(n²)` 层 × 每层 `n²` 次插入，常数比题目 1 大，`n=500, q=6e4` 时 C++ 约 0.3 s。
 
 **自测**：
 
@@ -150,7 +150,7 @@ else { need[id] -= (int) satisfy; rset[++rsiz] = id; }
 - 答案域是 `[1, k+1]` 而不是 `[1, k]`，否则「不够」的国家会拿到假的 `k`。
 - `rainr[i] += m` 后所有下标到 `2m`；`tree` 开两倍大小。
 - 源文件 `add` 没防 `i ≤ 0`（`lowbit(0) = 0` 死循环）；本集 4 份 C++ 都补了 `if (i <= 0) return;`，正常数据不会触发，补丁前后大数据输出逐字节相同。
-- Java 版注释自己写了「逻辑正确但内存过大过不了，C++ 版能过」——`3e5` 规模下链式前向星 + 两堆 + 树状数组约 10 MB，C++ 没问题。
+- C++ 版能过」——`3e5` 规模下链式前向星 + 两堆 + 树状数组约 10 MB，C++ 没问题。
 - 第 `k+1` 场本身不产生陨石，`vl == vr == k+1` 时直接落答案，不要真去加。
 
 **自测**：
@@ -170,20 +170,6 @@ else { need[id] -= (int) satisfy; rset[++rsiz] = id; }
 **复杂度**：$O((n+m+k)\log k\log m)$ 量级——`log k` 层，每层插入 `k` 场、每个国家查一遍自己的太空站；`n=m=k=3e5` 实测 0.36~0.39 s。
 
 ---
-
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | 说明 |
-| --- | --- |
-| 两个版本 | `1/2` 是 Java 逻辑的 C++ 移植（`FastReader` 移植成 `fread` 快读）；`3/4` 是源码注释里的 C++ 原版（`cin` + `sync_with_stdio(false)`）。算法逐行相同，只差读入风格 |
-| 二维数组排序 | Java 的 `int[][]` 在 C++ 里不能整体排序，P1527 换成 `struct Number` 数组 |
-| 快读 | 移植版自己写 `read()`；原版用 `cin`，`n=2e5` 下关闭同步后也够快 |
-| 名字冲突 | Java 的 `next` 数组在 C++ 里改名 `nxt`（P3527 链式前向星） |
-| 内存 | Java 对象数组开销大，P3527 的 Java 版过不了；C++ 用连续数组 + 手写链式前向星 |
-| 递归 | `compute` 递归 `log` 层，栈上只放少量变量；`tests.cpp` 的暴力递归才需要 `-Wl,--stack` |
-| 整数 | `satisfy`/`tree` 在 P3527 用 `long long`；P3834/P1527 的计数只用 `int` 也够 |
-
-数据范围：P3834 `n,m ≤ 2e5`，值到 `1e9`；P1527 `n ≤ 500`，`q ≤ 6e4`；P3527 `n,m,k ≤ 3e5`，单场加数到 `1e9`。
 
 <details>
 <summary>编译、自测与验证记录（点开）</summary>

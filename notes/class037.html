@@ -91,7 +91,7 @@ if (cur-&gt;left == nullptr &amp;&amp; cur-&gt;right == nullptr) {          // �
     path.pop_back();  // 调用 path.pop_back()
 }</code></pre>
 <p><strong>状态与不变量</strong>：进入 <code>f(cur, ..., sum, path)</code> 时，<code>path</code> 里放的正好是「从根到 <code>cur</code> 的父亲」这条链，<code>sum</code> 是这条链的节点和。所以叶节点要判的是 <code>sum + cur-&gt;val == aim</code>，子节点调用时传的是 <code>sum + cur-&gt;val</code>。</p>
-<p><strong>边界与易错</strong>：① 必须<strong>到叶子</strong>才收答案，路径中途相等不能收；② <code>ans.push_back(path)</code> 是深拷贝，C++ 的 <code>vector</code> 拷贝构造天然做到，Java 里必须手写 <code>new ArrayList&lt;&gt;(path)</code>；③ 两个 <code>if</code> 都走完之后再 <code>pop_back</code>，不要在中间撤——撤早了兄弟分支的路径就断了。</p>
+<p><strong>边界与易错</strong>：① 必须<strong>到叶子</strong>才收答案，路径中途相等不能收；② <code>ans.push_back(path)</code> 是深拷贝，C++ 的 <code>vector</code> 拷贝构造天然做到，③ 两个 <code>if</code> 都走完之后再 <code>pop_back</code>，不要在中间撤——撤早了兄弟分支的路径就断了。</p>
 <p><strong>自测</strong>：LeetCode 样例 <code>[5,4,8,11,null,13,4,7,2,null,null,5,1]</code>，<code>aim = 22</code>，应输出两条 <code>5 4 11 2</code> 和 <code>5 8 4 5</code>（本次已运行，输出正是这两行）。能抓到「收到非叶子路径」和「没复制、答案全变成最后一条路径」两种错。</p>
 <p><strong>复杂度</strong>：时间 <code>O(n²)</code> 最坏（每个叶子复制一条长 <code>O(n)</code> 的路径；路径总长 <code>O(n·h)</code>），空间 <code>O(h)</code> 递归栈 + 答案。</p>
 <hr>
@@ -125,7 +125,7 @@ bool rok = isValidBST2(head-&gt;right);  // 定义 rok，初值 = isValidBST2(he
 long long rmin = min, rmax = max;  // 定义 rmin，初值 = min, rmax = max
 return lok &amp;&amp; rok &amp;&amp; lmax &lt; head-&gt;val &amp;&amp; head-&gt;val &lt; rmin;  // 返回这一行表达式的计算结果</code></pre>
 <p><strong>状态与不变量</strong>：<code>isValidBST1</code> 里 <code>pre</code> 恒为「中序序列里上一个节点」；<code>isValidBST2</code> 里 <code>min/max</code> 恒为「刚返回的那棵子树的极值」，空节点时置成 <code>LLONG_MAX/LLONG_MIN</code> 让比较自然成立。</p>
-<p><strong>边界与易错</strong>：① 节点值可能取到 <code>INT_MIN/INT_MAX</code>，所以极值要用 64 位——<strong>Java 的 <code>long</code> 是 64 位，C++ MinGW 的 <code>long</code> 只有 32 位，必须写 <code>long long</code></strong>；② 必须是严格递增，<code>&gt;=</code> 就错（有重复值不是 BST）；③ <code>isValidBST1</code> 每次调用要把 <code>r = 0</code>；④ 手写栈数组要够大（题面节点数最多约 1e4，这里开 <code>10001</code>）。</p>
+<p><strong>边界与易错</strong>：① 节点值可能取到 <code>INT_MIN/INT_MAX</code>，C++ MinGW 的 <code>long</code> 只有 32 位，必须写 <code>long long</code>**；② 必须是严格递增，<code>&gt;=</code> 就错（有重复值不是 BST）；③ <code>isValidBST1</code> 每次调用要把 <code>r = 0</code>；④ 手写栈数组要够大（题面节点数最多约 1e4，这里开 <code>10001</code>）。</p>
 <p><strong>自测</strong>：<code>[2,1,3]</code> 两版都应输出 <code>true</code>（本次已运行，输出两行 <code>true</code>）。建议自测：<code>[5,1,4,null,null,3,6]</code> 应输出 <code>false</code>——抓「只比父子」这个最典型的错。</p>
 <p><strong>复杂度</strong>：两版都是时间 <code>O(n)</code>；<code>isValidBST1</code> 空间 <code>O(n)</code> 的显式栈数组，<code>isValidBST2</code> 空间 <code>O(h)</code> 递归栈。</p>
 <hr>
@@ -161,8 +161,6 @@ yes = y; no = n;          // 最后再写回全局，中间不能覆盖</code></
 <p><strong>自测</strong>：<code>[3,2,3,null,3,null,1]</code> 应输出 <code>7</code>（本次已运行，输出 <code>7</code>，偷 3+3+1）。建议自测：只有一条左链 <code>[4,1,null,2,null,3]</code> 应输出 <code>7</code>（4+3）——抓「父子同偷」和「全局变量没清零」。</p>
 <p><strong>复杂度</strong>：时间 <code>O(n)</code>（每个节点一次后序），空间 <code>O(h)</code>。</p>
 <hr>
-<h3>Java 与 C++ 的差异（只列会影响写错的）</h3>
-<table><thead><tr><th>点</th><th>说明</th></tr></thead><tbody><tr><td><code>TreeNode</code> 放哪</td><td>原 Java 是 <code>public static class TreeNode</code>；C++ 里嵌进外层 <code>struct</code>，写成 <code>Code01_...::TreeNode</code>，否则 <code>tests.cpp</code> 同时 include 7 个 cpp 会重名冲突</td></tr><tr><td>类内静态变量</td><td><code>public static boolean balance</code> → <code>inline static bool balance = true;</code>（C++17 类内定义，不用再写一次类外定义）</td></tr><tr><td><code>long</code> 的宽度</td><td>Java <code>long</code> 64 位；MinGW 的 <code>long</code> 是 32 位。Code05 的 <code>min/max</code> 必须写 <code>long long</code>，否则 <code>INT_MIN/INT_MAX</code> 一类值直接判错</td></tr><tr><td><code>null</code></td><td>→ <code>nullptr</code>；<code>TreeNode*</code> 的判空写 <code>cur == nullptr</code></td></tr><tr><td>数组栈</td><td><code>TreeNode[] stack = new TreeNode[MAXN]</code> → <code>inline static TreeNode* stack[10001];</code>，<code>r</code> 当栈顶指针</td></tr><tr><td>返回集合</td><td><code>List&lt;List&lt;Integer&gt;&gt;</code> → <code>vector&lt;vector&lt;int&gt;&gt;</code>；<code>ans.add(new ArrayList&lt;&gt;(path))</code> → <code>ans.push_back(path)</code>（自动深拷贝）</td></tr><tr><td>递归深度</td><td>本集测试含 5000~10000 节点的单链，编译要加 <code>&quot;-Wl,--stack,268435456&quot;</code>，否则 Windows 默认 1MB 栈直接崩</td></tr><tr><td>演示入口</td><td>原 Java 只有 LeetCode 方法没有 <code>main</code>；本项目的 <code>main</code> 全包在 <code>#ifndef NO_MAIN</code> 里，测试文件 <code>#define NO_MAIN</code> 后 include</td></tr></tbody></table>
 <details>
 <summary>编译、自测与验证记录（点开）</summary>
 <ul><li>编译：7 个 cpp 逐个 <code>g++ -std=c++17 -O2 -Wall &quot;-Wl,--stack,268435456&quot;</code>，全部 exit 0，<strong>0 error、0 warning</strong>；<code>tests.cpp</code> 同参数编译同样 0 error、0 warning。</li><li>demo main 本次实跑（真实输出，原样抄录）：<ul><li>Code01（查 5 与 4）→ <code>5</code></li><li>Code02（查 2 与 5）→ <code>2</code></li><li>Code03（aim = 22）→ 两行：<code>5 4 11 2</code>、<code>5 8 4 5</code></li><li>Code04（<code>[3,9,20,null,null,15,7]</code>）→ <code>true</code></li><li>Code05（<code>[2,1,3]</code>，两版各一行）→ <code>true</code>、<code>true</code></li><li>Code06（<code>[1,0,2]</code>，low 1 high 2）→ <code>1</code></li><li>Code07（<code>[3,2,3,null,3,null,1]</code>）→ <code>7</code></li></ul></li><li><code>tests.cpp</code> 本次实跑输出：</li></ul>

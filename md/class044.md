@@ -101,10 +101,10 @@ node->end--;
 **边界与易错**：
 
 1. **删之前必须先查**：`if (countWordsEqualTo(word) > 0)`。没有这一句，删一个不存在的词会把沿路 `pass` 减成负数；之后真插入这个词时 `pass` 只是「减回 0」，判断分支时就会提前认为还有词，计数永久错乱。
-2. `Trie2` 的 key 用**字符码值**，C++ 的 `char` 在 x86 上有符号，遇到高位字符会变负数当 key，所以统一转 `(unsigned char)`（原 java 是 `charAt(i)` 的 0..65535 码值）。
+2. `Trie2` 的 key 用**字符码值**，C++ 的 `char` 在 x86 上有符号，遇到高位字符会变负数当 key，所以统一转 `(unsigned char)`。
 3. 空串查询：`countWordsEqualTo("")` 返回 `root->end`（应为 0），`countWordsStartingWith("")` 返回 `root->pass`（= 总数），不要特判成 0。
-4. **内存管理是 C++ 补的活**：原 java 把引用置 `null` 交给 GC，C++ 必须自己 `destroy` 子树，否则每个被删的词都泄漏一截；对象析构时也要把整棵树释放掉。`tests.cpp` 里 `Trie1/Trie2` 建了两万次操作还能正常结束，靠的就是这两处。
-5. `TrieNode` 的构造函数里要把 26 个指针全部置 `nullptr`（java 的 `new TrieNode[26]` 默认就是 null）。
+4. C++ 必须自己 `destroy` 子树，否则每个被删的词都泄漏一截；对象析构时也要把整棵树释放掉。`tests.cpp` 里 `Trie1/Trie2` 建了两万次操作还能正常结束，靠的就是这两处。
+5. `TrieNode` 的构造函数里要把 26 个指针全部置 `nullptr`。
 
 **自测**：`insert("apple")` 两次 + `insert("app")` 一次后，`countWordsEqualTo("apple")` 应为 `2`、`countWordsStartingWith("app")` 应为 `3`；`erase("apple")` 一次后变 `1` 和 `2`。本次已运行，`Trie1`、`Trie2` 输出完全一致（`2 3 1 2` / `2 3 1 2`）。`tests.cpp` 里另有一组「删一个从没插过的词，计数不变」的随机覆盖。
 
@@ -156,7 +156,7 @@ if (--pass[tree[cur][path]] == 0) {
 **边界与易错**：
 
 1. `MAXN` 要够：节点数 = `1`（根）+ 所有插入单词的长度和。`tests.cpp` 里插了一条 15 万长的单词，`cnt` 正好顶到 `150001`，再多一个字符就越界。
-2. 原 java 方法名是 `delete`，**C++ 里 `delete` 是关键字**，不能当函数名 → 改叫 `deleteWord`（提交时类名改 `Main`）。
+2. **C++ 里 `delete` 是关键字**，不能当函数名 → 改叫 `deleteWord`（提交时类名改 `Main`）。
 3. 多测必须 `clear()`：遍历 `1..cnt` 把 26 个格子 `memset` 成 0、`pass/end` 置 0，再 `build()` 把 `cnt` 重置为 1。漏掉它，上一组数据会串到下一组。
 4. `pass[1]--` 这一行「讲课的时候没加」——本题不会查空前缀，所以加不加都能过；但正确写法要加，否则 `prefixNumber("")` 会漂。
 5. 路只认小写字母（`- 'a'`）。要支持大写、数字或更大的字符集，PPT 说「如果路的可能性范围较大，就用**每一位的信息**建树」——把字符映射成编号再建，下一集题目里会见到数字串的前缀树。
@@ -179,23 +179,6 @@ if (--pass[tree[cur][path]] == 0) {
 **复杂度**：单次操作 `O(L)`；预处理时间 `O(1)`，空间 `O(MAXN × 26)`，`MAXN ≈ 总字符数 + 1`。
 
 ---
-
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | 说明 |
-| --- | --- |
-| 路的存储 | 原 java `TrieNode[] nexts = new TrieNode[26]`（元素默认 null）；C++ 指针数组必须在构造函数里显式全置 `nullptr` |
-| 空指针 | `null` → `nullptr`；静态数组版统一用 `0` 当「空节点号」 |
-| 哈希路 | `HashMap<Integer, TrieNode>` → `unordered_map<int, TrieNode*>`；`containsKey` → `find(...) == end()`，`remove` → `erase` |
-| 字符码值 | java `char` 是无符号 16 位，`charAt(i)` 直接当 key 安全；C++ `char` 有符号，转 `(unsigned char)` 再当 key |
-| 删除关键字 | 原 java `public void delete(String word)`；C++ `delete` 是关键字，改名 `deleteWord` |
-| 内存回收 | java 置 `null` 交给 GC；C++ 必须手写 `destroy` 递归释放，析构里整棵释放 |
-| 静态常量 | 原 java `public static int MAXN`（运行期可改）；C++ 当数组维度必须 `static const int MAXN`，而 `inline static int tree[MAXN][26]` 是 C++17 写法，不用类外定义 |
-| 数组放哪 | 静态数组版必须写在类里当 `inline static`（或全局），写成函数局部变量 `int tree[150001][26]` 会直接上栈、当场爆栈 |
-| 输入 | 原 java `BufferedReader` 逐行 + `PrintWriter`；C++ 用 `getline` + `istringstream`，注意 OJ 的 `\r\n` 要手动剥 `\r`，多组数据靠 `while (getline(...))` |
-| 提交形态 | LeetCode 题把 struct 名改成 `Trie`；牛客题改成 `Main` |
-
-数据范围：Code01 单词只含小写字母、单次操作 `O(L)`；Code02 由牛客题面给操作数 `m`，本集实现的节点上限 `MAXN = 150001`（原 java 常量，按最长 15 万字符预留）。
 
 <details>
 <summary>编译、自测与验证记录（点开）</summary>

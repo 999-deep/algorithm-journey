@@ -46,7 +46,7 @@ PPT 的「特别说明」也一并记下：这一期和下一期都不含树型 
 | Code08 | [Code08_CompletenessOfBinaryTree.cpp](../cpp/class036/Code08_CompletenessOfBinaryTree.cpp) | LeetCode 958 |
 | Code09 | [Code09_CountCompleteTreeNodes.cpp](../cpp/class036/Code09_CountCompleteTreeNodes.cpp) | LeetCode 222 |
 
-全部是 LeetCode 接口题，原 Java 没有读输入的 `main`，每个 cpp 的 `main` 只是自测样例。提交时把最外层结构体改成 `Solution`，方法名按题面改。
+全部是 LeetCode 接口题，每个 cpp 的 `main` 只是自测样例。提交时把最外层结构体改成 `Solution`，方法名按题面改。
 
 ---
 
@@ -151,7 +151,7 @@ reverse = !reverse;
 
 - `nq[]` 存节点指针，`iq[]` 存对应的堆式编号，`l/r` 是队列区间。
 - 不变量：进入 `while` 时 `[l, r)` 恰好是同一层，且按从左到右排列；`nq[r-1]` 是该层最右节点，`nq[l]` 是最左。
-- 编号类型：Java 版用 `long`，C++ 对照版用 `unsigned long long`；链状树下编号按 2 的深度次方增长。
+- C++ 对照版用 `unsigned long long`；链状树下编号按 2 的深度次方增长。
 
 **关键一步**
 
@@ -172,7 +172,7 @@ while (l < r) {
 
 **边界与易错**
 
-- 空树：Java 原版直接解引用 `root` 会崩，C++ 两版都补了 `root == nullptr` 返回 0。
+- C++ 两版都补了 `root == nullptr` 返回 0。
 - 单节点宽度是 1，`ans` 初值取 1。
 - 深链编号指数增长：60 层右链编号到 `2^60` 量级，`long long` 还装得下；再深会有符号溢出（UB），C++ 版用 `ULL` 回绕后差值仍按无符号算，但别依赖这个。
 - 固定数组 `MAXN = 3001`，节点数更多要改。
@@ -215,8 +215,8 @@ return min(ldeep, rdeep) + 1;
 - 空树最小深度是 0，不是 1。
 - 单节点是叶子，返回 1。
 - 只有右孩子的树，最小深度是 2；写成 `1 + min(0, ...)` 会得到 1。
-- 深链递归深度 = 树高，2000 层没问题；再深要防爆栈（Java 会 `StackOverflowError`）。
-- `minDepth` 在原 Java 里是实例方法，C++ 也保留为非静态成员，调用要先建对象。
+- 深链递归深度 = 树高，2000 层没问题；再深要防爆栈。
+- C++ 也保留为非静态成员，调用要先建对象。
 
 **自测**
 
@@ -272,9 +272,9 @@ TreeNode *g(queue<string> &vals) {
 
 - 空树序列化是 `#,`，反序列化 `#,` 得空树；别把空串当空树。
 - 负数、0 都要能解析，`stoi` 支持负号；手写解析时要单独处理 `-`。
-- C++ 的 `split` 要模拟 Java `String.split(",")` 丢掉末尾空串的语义，否则最后一个 `#` 后会多一个空 token。
+- 否则最后一个 `#` 后会多一个空 token。
 - 递归深度 = 树高，300 节点链没问题；更深的链要防爆栈。
-- LeetCode 不允许用外部成员变量传下标，所以 Java 版用队列；C++ 版同样用 `queue<string>`。
+- LeetCode 不允许用外部成员变量传下标，C++ 版同样用 `queue<string>`。
 
 **自测**
 
@@ -458,21 +458,6 @@ if (mostLeft(cur->right, level + 1) == h) {
 
 ---
 
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | Java | C++ |
-| --- | --- | --- |
-| 空节点 | `null` | `nullptr`，结构体指针不会自动置空，构造函数要初始化 |
-| 固定队列 | `TreeNode[] queue = new TreeNode[MAXN]` | `inline static TreeNode *queue[MAXN]`，C++17 才允许类内 inline 定义 |
-| 字符串拼接 | `StringBuilder` | `std::string`，大量拼接注意预留容量 |
-| 拆分 | `String.split(",")` 丢末尾空串 | 手写 `split` 要模拟同样语义 |
-| 字符串转数字 | `Integer.valueOf` | `std::stoi`，负数也能解析 |
-| 递归深度 | 太深抛 `StackOverflowError` | 直接爆栈崩溃，深链要加 `-Wl,--stack,...` 或改迭代 |
-| 长整型 | `long` 有符号 | 可用 `long long` / `unsigned long long`，溢出行为不同 |
-| 提交形态 | 顶层 `class Solution` | 顶层 `class Solution`，嵌套的 `TreeNode` 不要重复提交 |
-| 哈希表 | `HashMap` 允许 null 键值 | `unordered_map` 不允许，查找用 `find` |
-| 移位 | `1 << k` 是 int | 同样 int，k 过大是 UB |
-
 ---
 
 <details>
@@ -564,9 +549,9 @@ exit=0
 
 待核实：
 
-- Code03 的 C++ 对照版在原 Java 文件里是整段注释，注释版没有空树判断；本仓库实现补了 `root == nullptr`，与 Java 版行为一致，但和注释原文不完全相同。
+- 注释版没有空树判断；本仓库实现补了 `root == nullptr`，但和注释原文不完全相同。
 - Code01/02 固定数组 `MAXN = 2001`、Code03 `MAXN = 3001`、Code08 `MAXN = 101` 都是按课程数据规模写死的；LeetCode 官方约束下够用，超出要改。
 - Code09 的 `1 << k` 在节点数接近 `INT_MAX` 时会溢出，课程/题目范围内安全，未改写成 `1LL << k`。
-- 题号（LC 102/103/662/104/111/297/105/958/222）沿用原 Java 注释，未联网复核。
+- 未联网复核。
 
 </details>

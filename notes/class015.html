@@ -27,7 +27,7 @@ a{color:var(--acc)}
 <h2>015【入门】栈的入门题目-最小栈</h2>
 <blockquote><p>视频：<a href="https://www.bilibili.com/video/BV15X4y177cM" target="_blank" rel="noopener">算法讲解015（B站 · 左程云）</a></p></blockquote>
 <blockquote><p><strong>适用范围</strong>：A · 考研机试 / 蓝桥 B 组省赛 — 语言、链表、栈队列、二叉树、排序、位运算、递归、前缀和一类的基础课，机试和蓝桥 B 组都直接考</p></blockquote>
-<p><strong>本集解决什么</strong>：把"求最小值"换成"<strong>弹出最小值之后怎么还原上一个最小值</strong>"。一个 <code>minValue</code> 变量在 pop 时必死，解法是让辅助栈在<strong>每个高度</strong>留一份快照（<code>min[i] = min(data[0..i])</code>），四个操作全 O(1)。原 Java 给两版：双 <code>Stack</code> 和双定长数组 + <code>size</code>，判定逻辑逐字对应，只换容器。</p>
+<p><strong>本集解决什么</strong>：把"求最小值"换成"<strong>弹出最小值之后怎么还原上一个最小值</strong>"。一个 <code>minValue</code> 变量在 pop 时必死，解法是让辅助栈在<strong>每个高度</strong>留一份快照（<code>min[i] = min(data[0..i])</code>），四个操作全 O(1)。判定逻辑逐字对应，只换容器。</p>
 <p><strong>先学什么</strong>：PPT 第 1 页没有「前置知识：」标注，页面上直接是 LeetCode 155 的题面原话（「设计一个支持 push，pop，top 操作，并能在常数时间内检索到最小元素的栈」）。前一集 <a href="../notes/class014.html">014 队列和栈入门题目-栈和队列相互实现</a> 在用两个栈拼结构，本集继续"开个辅助结构"这个套路；栈本身的链表/数组实现在 <a href="../notes/class013.html">013 队列和栈-链表、数组实现</a>。</p>
 <h3>题目目录</h3>
 <ul><li><a href="#p1">最小栈（LeetCode 155，双栈版 / 双数组版）</a></li></ul>
@@ -60,17 +60,15 @@ if (size == 0 || val &lt;= min[size - 1]) min[size] = val;
 else                                   min[size] = min[size - 1];  // 否则走这个分支
 size++;  // size 加 1</code></pre>
 <p><code>pop()</code> 只 <code>size--</code>，不清数据——逻辑删除，下次 push 直接覆盖。</p>
-<p><strong><code>MAXN = 8001</code> 的来历</strong>：原注释写明这是"几次提交实验出来的"，LeetCode 当时的测试数据里同一时刻栈内元素不超过这个量，并留话"如果补测试数据了，超过这个量导致出错，就调大"。<strong>它是实测值，不是题面保证</strong>：C++ 越界是 UB（Java 抛数组越界），所以这版只在你确认过规模时用。</p>
+<p><strong><code>MAXN = 8001</code> 的来历</strong>：原注释写明这是"几次提交实验出来的"，LeetCode 当时的测试数据里同一时刻栈内元素不超过这个量，并留话"如果补测试数据了，超过这个量导致出错，就调大"。<strong>它是实测值，不是题面保证</strong>：C++ 越界是 UB，所以这版只在你确认过规模时用。</p>
 <p><strong>代价</strong>：省掉动态容器的扩容与均摊，换来固定 <code>2 × 8001 × 4B ≈ 64KB</code> 的上限；这个 struct 当局部变量就占 64KB 栈，别放进深递归。</p>
 <p><strong>边界与易错</strong>：</p>
-<ul><li><code>size == 0 || val &lt;= min[size - 1]</code> 的短路顺序不能反，否则空栈先读 <code>min[-1]</code>。</li><li><code>pop</code> 不要试图清零 <code>data[size]</code>，<code>size--</code> 就够。</li><li><code>top()</code> 读 <code>data</code>，<code>getMin()</code> 读 <code>min</code>，别读串。</li><li><code>MAXN</code> 要写成 <code>static const int</code>（测试里要 <code>MinStack2::MAXN</code>），写成普通成员就取不到类名限定。</li><li>空栈调 <code>top</code> / <code>getMin</code> 是 UB，题目保证不会这么调；C++ 没有 Java 的 <code>null</code> 兜底。</li></ul>
+<ul><li><code>size == 0 || val &lt;= min[size - 1]</code> 的短路顺序不能反，否则空栈先读 <code>min[-1]</code>。</li><li><code>pop</code> 不要试图清零 <code>data[size]</code>，<code>size--</code> 就够。</li><li><code>top()</code> 读 <code>data</code>，<code>getMin()</code> 读 <code>min</code>，别读串。</li><li><code>MAXN</code> 要写成 <code>static const int</code>（测试里要 <code>MinStack2::MAXN</code>），写成普通成员就取不到类名限定。</li><li>空栈调 <code>top</code> / <code>getMin</code> 是 UB，题目保证不会这么调。</li></ul>
 <p><strong>自测</strong>：LeetCode 样例（<code>push -2, push 0, push -3, getMin, pop, top, getMin</code>）实跑输出 <code>-3 / 0 / -2</code>（本次已运行，对应官方输出里的 <code>-3, 0, -2</code>）。</p>
 <p>两个抓错样例（都本次实跑）：</p>
 <ul><li><code>push 2, push 5, push 1, getMin, pop, getMin</code> 应得 <code>1 / 2</code>。<strong>专抓"只用一个 minValue 变量"</strong>：弹掉 1 之后它拿不出 2。</li><li><code>push 0, push 1, push 0, getMin, pop, getMin</code> 应得 <code>0 / 0</code>。专盯压缩写法"弹掉唯一一份最小值"的错。</li></ul>
 <p><strong>复杂度</strong>：四操作 O(1)；空间 O(n)（版本一）/ 固定 O(MAXN)（版本二）。</p>
 <hr>
-<h3>Java 与 C++ 的差异（只列会影响写错的）</h3>
-<table><thead><tr><th>点</th><th>说明</th></tr></thead><tbody><tr><td>容器</td><td><code>Stack&lt;Integer&gt;</code> → <code>std::vector&lt;int&gt;</code> 当栈用：<code>push_back</code> / <code>pop_back</code> / <code>back</code> / <code>empty</code></td></tr><tr><td><code>pop</code> 语义</td><td>Java <code>Stack.pop()</code> 删除并返回；C++ <code>pop_back()</code> 返回 <code>void</code>，只删不返</td></tr><tr><td>内部类</td><td><code>MinStack1</code> / <code>MinStack2</code> 原是 <code>GetMinStack</code> 的内部类，C++ 保留为嵌套 struct，调用写 <code>GetMinStack::MinStack1</code></td></tr><tr><td>常量</td><td><code>public final int MAXN = 8001</code> 是实例常量；C++ 改 <code>static const int MAXN = 8001</code>，类内初始化即可，无需类外定义</td></tr><tr><td>定长数组</td><td><code>int[] data = new int[MAXN]</code>（堆）→ <code>int data[MAXN]</code> 作成员（随对象走）；别当深递归里的局部变量</td></tr><tr><td>命名冲突</td><td>成员名叫 <code>min</code>，会遮蔽 <code>std::min</code>：成员函数里写 <code>min(a, b)</code> 调不到标准库，要写 <code>std::min(a, b)</code>（cpp 用 if/else 绕开了）</td></tr><tr><td>类名</td><td>提交 LeetCode 时把 <code>MinStack1</code> 或 <code>MinStack2</code> 改名 <code>MinStack</code>，构造方法同名</td></tr><tr><td>入口</td><td>原 Java 没有 <code>main</code>；cpp 补了一个读 <code>push x / pop / top / getMin</code> 的交互 <code>main</code>，用 <code>#ifndef NO_MAIN</code> 包住，只供本地验证</td></tr></tbody></table>
 <details>
 <summary>编译、自测与验证记录（点开）</summary>
 <ul><li>编译：<code>g++ -std=c++17 -O2 -Wall</code> 分别编译 <code>cpp/class015/GetMinStack.cpp</code> 与 <code>cpp/class015/tests.cpp</code>，均 0 error、0 warning。</li><li>demo main 本次实跑（喂 LeetCode 样例 7 条操作）：</li></ul>

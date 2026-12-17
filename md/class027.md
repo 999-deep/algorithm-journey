@@ -47,8 +47,8 @@ while (!heap.empty()) {
 **边界与易错**：
 
 1. **空链表不能入堆**，`arr` 里可能有空头，压进去比较器会解引用空指针；全空时 `heap.empty()` 直接返回 `nullptr`。
-2. **C++ 的比较器方向和 Java 相反**：Java 写 `(a,b)->a.val-b.val` 得到小根堆；`priority_queue` 默认大根堆，所以要写 `a->val > b->val`。
-3. 比较用 `>` 而不是做减法——减法在极端取值下会溢出（Java 那版其实也有这个隐患）。
+2. `priority_queue` 默认大根堆，所以要写 `a->val > b->val`。
+3. 比较用 `>` 而不是做减法——减法在极端取值下会溢出。
 4. **顺序**：先接上 `cur`，再压 `cur->next`；压堆前要判空。
 
 **自测**：三条链表 `1 4 5`、`1 3 4`、`2 6`，输入
@@ -80,19 +80,19 @@ ans = max(ans, size);
 
 **一行决定是哪个题**：`<=` 是半开语义（`[1,4]` 和 `[4,5]` 端点相接不算重合，对应牛客原题和 LeetCode 253）；改成 `<` 就是闭语义（`4` 这一点也算重合，对应 LeetCode 2580）。同一个文件里 `compute`/`minMeetingRooms` 用 `<=`，`minGroups` 用 `<`，把差别摆在明面上。
 
-> **注释与代码不一致**：原 Java 第 50 行注释写「左闭右闭」，但 `compute()` 用的是 `heap[0] <= line[i][0]`，实际是**半开**语义，与后面「课上认为 [1,4]、[4,5] 不算重合」的注释一致。**以代码行为为准**，转写未改行为。
+> 但 `compute()` 用的是 `heap[0] <= line[i][0]`，实际是**半开**语义，与后面「课上认为 [1,4]、[4,5] 不算重合」的注释一致。**以代码行为为准**，转写未改行为。
 
 **边界与易错**：
 
 1. **零长度线段 `[l,l]`**：半开语义下它不覆盖任何点，但算法在它自己那一轮会把它算进 `size`。实测输入 `1 / 5 5` 输出 `1`——这是原算法的边界瑕疵，正常题面数据 `l < r`，转写保留原行为。
 2. **多组数据必须清堆**：`compute()` 一进来 `size = 0`，否则上一组残留串到下一组。
 3. **`int line[MAXN][2]` 在 C++ 里不能整行排序**，C++ 版换成 `array<int,2> line[MAXN]`，`line[i][0]` 写法不变。
-4. 排序比较器只比 `a[0]`，要满足严格弱序；不满足时 `std::sort` 会越界崩（Java 的 TimSort 会抛异常）。
+4. 排序比较器只比 `a[0]`，要满足严格弱序；不满足时 `std::sort` 会越界崩。
 5. `pop()` 里 `swap(0, --size)` 在 `size` 变 0 时是 `swap(0,0)`，无害，但不能在 `size == 0` 时调用。
 
 **自测**：三条线段 `[1,4] [2,5] [3,6]` → `3`；`[1,4] [4,5]` → `1`（端点相接不重合，抓 `<=` 写成 `<`）；`[5,5]` 单条 → `1`（上面那条边界瑕疵）。本次已运行，输出依次为 `3`、`1`、`1`。
 
-**复杂度**：排序 `O(n log n)`，每条至多进堆、出堆各一次 `O(log n)`，总计 `O(n log n)`；`line`、`heap` 是长度 10001 的静态数组（原 Java `MAXN = 10001`），空间 `O(n)`。
+**复杂度**：排序 `O(n log n)`，每条至多进堆、出堆各一次 `O(log n)`，总计 `O(n log n)`；`line`、`heap` 是长度 10001 的静态数组，空间 `O(n)`。
 
 ---
 
@@ -102,7 +102,7 @@ ans = max(ans, size);
 
 **为什么两版**：
 
-1. `halveArray1`：`priority_queue<double>` 大根堆，直观对应 Java 的 `PriorityQueue<Double>`，`cur = heap.top()/2` 后压回、累加。缺点是有浮点，且常数大。
+1. `halveArray1`：`priority_queue<double>` 大根堆，`cur = heap.top()/2` 后压回、累加。缺点是有浮点，且常数大。
 2. `halveArray2`：每个数先 `<< 20` 变成定点整数存 `long long`，减半就是 `/2`，全程整数运算，手写 `heapify` 维护大根堆。**20 位怎么来的**：`nums[i] ≤ 10^7` 占 24 位，左移 20 位后 44 位；`n ≤ 10^5`，总和最多 `10^5 × 10^7 × 2^20 ≈ 1.05×10^18`，`long long` 上限 `9.22×10^18` 放得下；截断误差 `2^-20 ≈ 9.5×10^-7`，对判断「减没减够一半」无影响。
 
 **关键一步**（顺序不能反）：
@@ -129,20 +129,6 @@ heapify(0);
 
 ---
 
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | 说明 |
-| --- | --- |
-| 比较器方向 | Java `(a,b)->a.val-b.val` 是小根堆；C++ `priority_queue` 默认大根堆，要写 `a->val > b->val` |
-| 默认最小堆 | `PriorityQueue<Integer>` 默认小根堆 → `priority_queue<int, vector<int>, greater<int>>` |
-| 大根堆 double | `PriorityQueue<Double>((a,b)->b.compareTo(a))` → `priority_queue<double>`，默认即大根堆 |
-| `int[][]` 排序 | `int line[MAXN][2]` 不能整行 `sort`，改 `array<int,2> line[MAXN]` |
-| `long` | Java `long` 64 位；C++ `long` 在 Windows 只有 32 位，一律 `long long` |
-| 类内静态数组 | `inline static int heap[MAXN]`（C++17），三份实现里数组成员同名但属于不同 struct，不冲突 |
-| 手写 `swap` | 成员静态函数会遮蔽 `std::swap`，行为符合预期 |
-| 多组输入 | `StreamTokenizer` 读到 EOF → `while (cin >> n)` |
-| 多 `main` | 三份实现用 `#ifndef NO_MAIN` 包 `main`，`tests.cpp` 里 `#define NO_MAIN` 再 include |
-
 <details>
 <summary>编译、自测与验证记录（点开）</summary>
 
@@ -151,7 +137,7 @@ heapify(0);
 - `tests.cpp` 本次实跑输出五行 `ok` 加最后一行 `all pass`，其中两行带数值：`Code02 maxCover(n=10000) ...... ok (16)`、`Code03 halveArray(n=100000) .... ok (100000)`。
 - 覆盖：Code01 400 组随机（含空链表、重复值、负值）与两两归并 + 全量排序三方比对、全空、k=1、1000 条共 100000 节点大边界（带成环检测）；Code02 500 组 n≤12 与半开暴力 / 闭区间暴力分别对拍 `compute`、`minMeetingRooms`、`minGroups`、n=10000 与扫描线差分交叉验证、全相同线段（应为 N）、互不相交（应为 1）；Code03 500 组两版互拍 + `multiset` 模拟、200 组 n≤5 的 BFS 真暴力（不假设砍最大值）、n=100000 全 1e7 大边界、n=1 边界。
 - 额外实测（临时探针，未改 cpp）：n = 100000、全 1e7 时 `halveArray1`（double）与 `halveArray2`（定点）都给 `100000`，另一组 1e5 个近似 1e7 的随机值也给 `100000`，两版一致——说明 double 版在题面上限下没有出现「差一次」的误差。
-- 待核实：牛客两道题的具体数据范围没有在线核对题面，文中 `n ≤ 10000` 是由原 Java `MAXN = 10001` 反推的，Code01 只按「N 个节点 / k 条链」给复杂度；LeetCode 253 为会员题，链接沿用旧稿未验证可访问性。
+- 待核实：牛客两道题的具体数据范围没有在线核对题面，Code01 只按「N 个节点 / k 条链」给复杂度；LeetCode 253 为会员题，链接沿用旧稿未验证可访问性。
 - 未改任何 cpp 文件，未发现需要改的地方。
 
 </details>

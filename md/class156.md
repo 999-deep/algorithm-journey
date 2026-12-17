@@ -65,7 +65,7 @@ else unite(l, r, v);
 ```
 
 **边界与易错**：
-- Java 的 `println(boolean)` 打 `true/false`，C++ 的 `cout << bool` 打 `1/0`，必须手写字符串。
+- C++ 的 `cout << bool` 打 `1/0`，必须手写字符串。
 - 一旦 `ans=false`，后面的操作仍要读完输入，只是不再改变结论。
 - 多组数据最外层是 `t`；每组 `init(n+1)` 时下标含 `n+1`。
 - 与题 1 一样是 `r+1` 当右端点。
@@ -259,20 +259,6 @@ exclu[lf] = exclu[r] ^ exclu[l] ^ v;
 **复杂度**：`O((n+m+k log k) α(n))`，`k ≤ 15`，空间 `O(n)`。
 
 ---
-
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | 说明 |
-| --- | --- |
-| `union` 是关键字 | 原 Java 的 `union(...)` 全部改名 `unite(...)`，逻辑不动 |
-| 静态数组 | 原 `new int[MAXN]` 改成 `vector` + `assign`，统一入口 `init(n)` 按规模清零 |
-| `long` | Code01 的 `dist` 与返回值改 `long long`，`INF` 用 `LLONG_MAX` |
-| 布尔输出 | Code02 手写 `"true"/"false"`，不能直接 `cout << bool` |
-| `null` | Code05 的字符串变量用空串表示「没出现过」，查询前判 `empty()` |
-| 递归深度 | Code04 的 30000 长链用迭代 `find`；Code06 递归 `find` 跑大测试要加 `-Wl,--stack,268435456` |
-| 行解析 | Code09 的 `I` 参数个数不固定，保留「读整行再切分」的 `numbers()`，不能改成 `cin >>` |
-| 多组结尾 | 题 2 是 `t` 组、题 3 是 EOF、题 9 是 `0 0`，三种写法不能混 |
-| LeetCode | Code05 提交时结构体改名 `Solution`，删本地 main |
 
 <details>
 <summary>编译、自测与验证记录（点开）</summary>

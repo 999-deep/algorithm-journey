@@ -41,7 +41,7 @@ a{color:var(--acc)}
 mn = min(nums[i], min(mn*nums[i], mx*nums[i]))
 ans = max(ans, mx)</code></pre>
 <p>三个候选分别是：自己单开、接上以 i-1 结尾的最大积、接上以 i-1 结尾的最小积。</p>
-<p><strong>为什么 C++ 版用 <code>double</code> 存中间结果</strong>：<code>int</code> 版在 <code>2^31</code> 附近会先溢出再拿来比较，结果不可信；<code>double</code> 的精确整数范围到 2^53，够覆盖乘积的中间量。最后 <code>toInt()</code> 再把 <code>double</code> 饱和回 <code>int</code>（超界截到 <code>INT_MAX</code> / <code>INT_MIN</code>），保证与 Java 原实现输出一致。</p>
+<p><strong>为什么 C++ 版用 <code>double</code> 存中间结果</strong>：<code>int</code> 版在 <code>2^31</code> 附近会先溢出再拿来比较，结果不可信；<code>double</code> 的精确整数范围到 2^53，够覆盖乘积的中间量。最后 <code>toInt()</code> 再把 <code>double</code> 饱和回 <code>int</code>（超界截到 <code>INT_MAX</code> / <code>INT_MIN</code>）。</p>
 <p><strong>为什么不乘 <code>nums[i]</code> 之外还留「自己单开」</strong>：<code>mx*nums[i]</code> 在 <code>mx</code> 为负且 <code>nums[i]</code> 为正时会更小，单开这一项保证答案不丢。</p>
 <p><strong>关键一步</strong>：每一步同时算出 <code>mx</code> 和 <code>mn</code>，三个候选（自己单开、接上最大积、接上最小积）一起比——只留 <code>mx</code> 就会丢掉「最小负积乘负数变最大」这条路。</p>
 <p><strong>边界与易错</strong>：</p>
@@ -58,7 +58,7 @@ dp[0][0] = 0，dp[0][j&gt;0] = -1</code></pre>
                dp[i-1][need] + x)             // 选，need 是让 (need + x) % 7 == j 的余数</code></pre>
 <p><strong>关键一步</strong>：<code>need</code> 怎么求——要 <code>(need + x) % 7 == j</code>，即 <code>need = (j - x) mod 7</code>。实现里不用 <code>%</code> 而用比较：</p>
 <pre><code>need = x % 7 &lt;= j ? (j - x % 7) : (j - x % 7 + 7)</code></pre>
-<p><strong>为什么不用 <code>(j - cur) % 7</code></strong>：C++/Java 的 <code>%</code> 对负数返回负值，<code>cur</code> 为负时 <code>(j - cur) % 7</code> 会掉到 <code>-6</code>，当数组下标用就越界。用上面的三分支写法或 <code>(7 + j - cur) % 7</code> 才是安全的。这条在「值域含负数」的对拍数组里立刻暴露。</p>
+<p><code>cur</code> 为负时 <code>(j - cur) % 7</code> 会掉到 <code>-6</code>，当数组下标用就越界。用上面的三分支写法或 <code>(7 + j - cur) % 7</code> 才是安全的。这条在「值域含负数」的对拍数组里立刻暴露。</p>
 <p><strong>为什么答案取 <code>dp[n][0]</code></strong>：余数 0 就是被 7 整除。<code>dp[n][0] = 0</code> 天然对应「一个都不选」，而这个和本身合法（空子序列和为 0，0 % 7 == 0），所以不用特判。</p>
 <p><strong>边界与易错</strong>：</p>
 <ul><li><code>dp</code> 初值全 0：不存在的状态被当成「和为 0」，转移会把非法状态也带进来，答案可能偏大。</li><li>把 <code>need</code> 写成 <code>(j - cur) % 7</code>：负数数组上崩。</li><li>把「子序列」当「子数组」做：漏解但可能恰好过小数据。</li></ul>
@@ -131,9 +131,6 @@ if (i &gt;= k) {  // 如果 i &gt;= k 成立，进入这个分支
 <p><strong>自测</strong>：文件自带对数器 <code>mainTest</code>（<code>n=200, v=1000, 10000</code> 轮）与「枚举删哪个 + 枚举起点」的暴力对拍；本次实跑输出 <code>测试开始</code> / <code>测试结束</code>，无 FAIL。</p>
 <p><strong>复杂度</strong>：时间 O(n)，空间 O(n)（队列）。</p>
 <hr>
-<h3>Java 与 C++ 的差异（只列会影响写错的）</h3>
-<table><thead><tr><th>点</th><th>说明</th></tr></thead><tbody><tr><td><code>delete</code> 方法名</td><td>Java 里 <code>delete</code> 不是关键字，原名就叫 <code>delete</code>；C++ 是关键字，改名 <code>deleteOne</code></td></tr><tr><td>类名拼写</td><td>原 Java 把 <code>Problem</code> 拼成了 <code>Probelm</code>，C++ 保留原样，别顺手「修正」导致和 Java 对不上</td></tr><tr><td><code>Integer.MAX_VALUE</code></td><td>用 <code>INT_MIN</code> / <code>INT_MAX</code>；<code>INT_MIN</code> 参与 <code>+ nums[i]</code> 前先确认不会溢出</td></tr><tr><td>取模</td><td>两边 <code>%</code> 对负数都返回负值，Code02 的 <code>need</code> 不能裸用 <code>%</code></td></tr><tr><td>乘积溢出</td><td>Java 原实现课后改成 <code>double</code> 防中间溢出，C++ 同样用 <code>double</code> + 饱和转 <code>int</code></td></tr><tr><td>成员函数同名</td><td><code>Code05</code> 的 <code>reverse</code> 与 <code>std::reverse</code> 同名，结构体内调用成员优先，无歧义；但也别在类外直接调 <code>reverse</code></td></tr><tr><td>提交改名</td><td>文件里是 <code>struct Code0x_...</code>，提交 LeetCode 时改成 <code>class Solution</code>（689、152）</td></tr></tbody></table>
-<p>数据范围：152 的 <code>n ≤ 2*10^4</code>、<code>|nums[i]| ≤ 10</code>；689 的 <code>n ≤ 2*10^4</code>、<code>1 ≤ nums[i] ≤ 65535</code>、<code>3k ≤ n</code>；02/03/05/06 是大厂笔试原题，对数器按 <code>n ≤ 200</code>、值域 <code>±1000</code> 压测，正式方法本身是 O(n)。</p>
 <details>
 <summary>编译、自测与验证记录（点开）</summary>
 <ul><li>编译：<code>g++ -std=c++17 -O2 -Wall</code>，六个实现文件 + <code>tests.cpp</code> 全部 <code>exit=0</code>，0 error、0 warning。</li><li>demo main 本次实跑：<ul><li><code>Code01</code>：<code>[2,3,-2]</code> → <code>6</code>；<code>[-2]</code> → <code>-2</code>；<code>[-2,0,-1]</code> → <code>0</code>。</li><li><code>Code04</code>：<code>8 2 / 1 2 1 2 6 7 5 1</code> → <code>0 3 5</code>。</li><li><code>Code02</code>：对数器输出 <code>测试开始</code> → <code>测试结束</code>（20000 轮，无 FAIL）。</li><li><code>Code03</code>：对数器输出 <code>测试开始</code> → <code>测试结束</code>（10000 轮，无 FAIL）。</li><li><code>Code05</code>：对数器输出 <code>测试开始</code> → <code>测试结束</code>（20000 轮，无 FAIL）。</li><li><code>Code06</code>：对数器输出 <code>测试开始</code> → <code>测试结束</code>（10000 轮，无 FAIL）。</li></ul></li><li><code>tests.cpp</code> 本次实跑：<code>Code01 ok</code> … <code>Code06 ok</code>，<code>all pass</code>，<code>exit=0</code>。覆盖：乘积最大子数组与 O(n²) 暴力对拍、被 7 整除与全部子序列枚举对拍、魔法卷轴与枚举清零区间对拍、689 与三重枚举对拍并额外校验字典序最小 + <code>n=20000</code> 边界 + 全等值 + 尾段有值三种构造、翻转一次与真翻转暴力对拍、删一数与「枚举删谁」暴力对拍 + <code>n&lt;=k</code> 与 <code>k+1</code> 边界。</li><li>待核实：<code>Code04</code> 的 <code>mx = 0</code> 初值依赖题目「<code>nums[i] &gt; 0</code>」这一约束，本仓库对拍也只用了非负数据；若要支持负数输入，需要改成 <code>INT_MIN</code> 并重跑一遍字典序校验。</li></ul>

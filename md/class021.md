@@ -64,9 +64,9 @@ for (i = l; i <= r; i++) arr[i] = help[i];   // 必须抄回，否则上层看�
 
 ## 二、Code01：洛谷 P1177 排序模板（ACM 风格）
 
-**题目**：读入 `n` 和 `n` 个整数，从小到大输出。原题 `1 ≤ n ≤ 10^5`，元素在 `10^9` 以内；原 java 的 `MAXN = 100001` 也印证了这个规模。
+**题目**：读入 `n` 和 `n` 个整数，从小到大输出。原题 `1 ≤ n ≤ 10^5`，元素在 `10^9` 以内。
 
-**关键观察**：这是「一份完整程序」的形态——`arr`、`help`、`n` 都是静态全局量，`main` 自己负责读入输出，排序函数只操作全局数组。原注释特意强调「这是输入输出处理效率很高的写法」，所以 Java 侧用了 `StreamTokenizer + PrintWriter` 快读快写；C++ 侧对应 `ios::sync_with_stdio(false)`。
+**关键观察**：这是「一份完整程序」的形态——`arr`、`help`、`n` 都是静态全局量，`main` 自己负责读入输出，排序函数只操作全局数组。原注释特意强调「这是输入输出处理效率很高的写法」，C++ 侧对应 `ios::sync_with_stdio(false)`。
 
 **关键一步**：`main` 里读完数据后调用的是**非递归版**（`mergeSort2()`），递归版 `mergeSort1(0, n-1)` 被注释掉——两版都保留，任选其一，本集测试两版都跑。
 
@@ -83,7 +83,7 @@ cout << arr[n - 1] << "\n";
 
 - **输出格式**：每个数后跟空格、最后一个数后只跟换行（所以循环写到 `n-2`，最后一个单独输出）。多打一个行末空格多数 OJ 能过，但这题原作者是按严格格式写的。
 - `n = 1`：`step < n` 不成立，循环不进，直接输出那个数——天然正确。
-- `n = 0`：`arr[n-1]` 越界。题目保证 `n ≥ 1`，原 Java 同样没判，属于输入越界不保证，不是 bug。
+- `n = 0`：`arr[n-1]` 越界。题目保证 `n ≥ 1`，属于输入越界不保证，不是 bug。
 - 值域 `10^9` 在 `int` 内（`INT_MAX ≈ 2.1×10^9`），不需要 `long long`。
 
 **自测**：输入
@@ -101,9 +101,9 @@ cout << arr[n - 1] << "\n";
 
 ## 三、Code02：LeetCode 912 排序数组（填函数风格）
 
-**题目**：给整数数组 `nums`，升序排序后返回。数据范围 `1 ≤ n ≤ 5×10^4`，`-5×10^4 ≤ nums[i] ≤ 5×10^4`（原 java 的 `MAXN = 50001` 与此一致）。
+**题目**：给整数数组 `nums`，升序排序后返回。数据范围 `1 ≤ n ≤ 5×10^4`，`-5×10^4 ≤ nums[i] ≤ 5×10^4`。
 
-**关键观察**：同一套算法，形态换成「填函数」：不读输入、不打印，`sortArray` 拿到 `vector<int>&` 就地排完再返回。原 java 在 `sortArray` 里用 `nums.length > 1` 挡掉 0/1 个元素的情况，两版实现都保留、默认走非递归版。
+**关键观察**：同一套算法，形态换成「填函数」：不读输入、不打印，`sortArray` 拿到 `vector<int>&` 就地排完再返回。两版实现都保留、默认走非递归版。
 
 **关键一步**：
 
@@ -138,18 +138,6 @@ static vector<int> sortArray(vector<int>& nums) {
 **复杂度**：`O(n log n)` 时间、`O(n)` 空间。`n = 5×10^4` 时 `n log n ≈ 7.8×10^5` 次比较，远低于 LeetCode 的时限。
 
 ---
-
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | 说明 |
-| --- | --- |
-| 输入输出 | Java 用 `StreamTokenizer` + `PrintWriter`（原注释强调的写法）；C++ 用 `cin` 并 `ios::sync_with_stdio(false)` |
-| 全局数组 | `public static int[] arr = new int[MAXN]` → `inline static int arr[MAXN]`，`struct` 里每个实现一套，互不冲突 |
-| 数组参数 | Java `int[]` 是引用；C++ 传 `vector<int>&`，别按值传（会整份拷贝） |
-| 返回值 | Java 返回 `int[]`；C++ 返回 `vector<int>`，`sortArray` 里就地排 `nums` 再返回它 |
-| `Math.min` | → `std::min`，两个参数都必须是 `int`（`n - 1` 是 `int`，别混 `size_t`） |
-| 类名 | 两份都是 `public class CodeNN_MergeSort`，C++ 写成 `struct` 静态成员；提交时改 `Main` / `Solution` |
-| 两个 main | 实现文件用 `#ifndef NO_MAIN` 包住 main，`tests.cpp` 里 `#define NO_MAIN` 后 include 两个实现 |
 
 <details>
 <summary>编译、自测与验证记录（点开）</summary>

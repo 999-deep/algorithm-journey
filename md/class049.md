@@ -210,7 +210,7 @@ ans += r - l + 1;
 **边界与易错**：
 
 1. `k = 1` 时第二次调用传 0：窗口被缩成空、返回 0，差分正好剩下「恰好 1 种」。
-2. `cnts` 是静态数组，每次调用只清 `1..n`（对应原 java 的 `Arrays.fill(cnts, 1, n+1, 0)`）。值域保证 `1..n`，0 号和 `n` 以后的槽读不到。
+2. `cnts` 是静态数组，每次调用只清 `1..n`。值域保证 `1..n`，0 号和 `n` 以后的槽读不到。
 3. `ans` 用 `int`：`n = 2×10⁴` 时最大 `n(n+1)/2 = 200010000`，不溢出；n 再放大就得换 `long long`。
 4. 两次调用共用 `cnts`，第二次会重新清表，别假设它保留上次状态。
 
@@ -255,19 +255,6 @@ if (satisfy == require) ans = max(ans, r - l + 1);
 
 ---
 
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | 说明 |
-| --- | --- |
-| `char` 下标 | 原 java 的 `char` 无符号，`int[256]` 按 `0..255` 取槽；C++ 的 `char` 带符号，统一写 `(unsigned char)s[r]`，否则高位字节变负下标（UB） |
-| `length` vs `size()` | `size()` 是 `size_t`，先 `int n = (int)nums.size();`，否则 `int`/`size_t` 混比警告、减法还会无符号回绕 |
-| `Arrays.fill` | 区间版 `Arrays.fill(cnts, 1, n+1, 0)` → `fill(cnts + 1, cnts + n + 1, 0)`；整表 `Arrays.fill(cnts, 0)` → `fill(cnts, cnts + 256, 0)`；`Arrays.fill(last, -1)` → `memset(last, -1, sizeof(last))` |
-| 类内静态字段 | `Code06` 的 `MAXN`、`cnts` 换成 `static const int MAXN = 20001;` + `inline static int cnts[MAXN];`（C++17 免类外定义） |
-| `substring` | java 的 `substring(start, start + len)` 在 C++ 是 `substr(start, len)`，第二个参数是**长度**，别顺手多写 `start +` |
-| 哨兵 | `Integer.MAX_VALUE` → `INT_MAX`，返回前判等换 0 / 空串，别把哨兵当答案 |
-| 环形下标 | `Code04` 只对 `gas/cost` 取模，`r` 跑到 `2n` 但本身不取模 |
-| 提交方式 | 七题都是 LeetCode 模式，结构体名改 `Solution`；文件里的 `main` 被 `#ifndef NO_MAIN` 包住，`tests.cpp` 用 `#define NO_MAIN` 全部 include |
-
 <details>
 <summary>编译、自测与验证记录（点开）</summary>
 
@@ -288,6 +275,6 @@ all pass
 - 覆盖内容：七题各 400~600 组随机小数据暴力对拍；边界含 209 的 `n=1e5` 全 1 / 全 1e4、3 的 5e4 同字符、76 的 1e5 个 `a` 配 5e4 个 `a`、134 的 `n=1e5` 四种构造、1234 的 1e5 全 `Q`（75000）、992 的 `n=2e4` 全不同与全相同（`200010000`）、395 的 1e4 同字符与分治版交叉验证。
 - 各题 `main` 本次实跑：`7 / 2 3 1 2 4 3` → `2`；`abcabcbb` → `3`、`bbbbb` → `1`、`abba` → `2`；`ADOBECODEBANC ABC` → `BANC`、`a aa` → 空行；`gas 1 2 3 4 5 / cost 3 4 5 1 2` → `3`、`2 3 4 / 3 4 3` → `-1`；`QWER` → `0`、`QQWE` → `1`、`QQQQ` → `3`；`1 2 1 2 3` 取 `k=2` → `7`、`k=1` → `5`；`aaabb 3` → `3`、`ababbc 2` → `5`、`aaabb 4` → `0`。
 - 两个错误变体在 `tmpdir` 里单独编译验证（未进 `cpp/`）：Code01 漏 `if (sum >= target)` 时 `target=7` 输出 `1`；Code02 的 `l = last[c] + 1` 不取 `max` 时 `abba` 输出 `3`。笔记里「能抓到什么错」就是按这两个实测写的。
-- 待核实：无。七题链接均取自原 java 注释里的测试链接，已逐个核对为 LeetCode 中文站同一题。
+- 待核实：无。已逐个核对为 LeetCode 中文站同一题。
 
 </details>

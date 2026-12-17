@@ -20,8 +20,8 @@
 
 | 文件 | 原题 | 说明 |
 | --- | --- | --- |
-| [Code01_EmergencyAssembly1.cpp](../cpp/class119/Code01_EmergencyAssembly1.cpp) | [P4281](https://www.luogu.com.cn/problem/P4281) | Java 版逻辑，`cin` 读入 |
-| [Code01_EmergencyAssembly2.cpp](../cpp/class119/Code01_EmergencyAssembly2.cpp) | [P4281](https://www.luogu.com.cn/problem/P4281) | 原作者给的 C++ 版，`scanf` 读入；原 `.java` 文件正文就是这段被注释掉的 C++ |
+| [Code01_EmergencyAssembly1.cpp](../cpp/class119/Code01_EmergencyAssembly1.cpp) | [P4281](https://www.luogu.com.cn/problem/P4281) | 课程原版逻辑，`cin` 读入 |
+| [Code01_EmergencyAssembly2.cpp](../cpp/class119/Code01_EmergencyAssembly2.cpp) | [P4281](https://www.luogu.com.cn/problem/P4281) | 原作者给的 C++ 版，`scanf` 读入 |
 | [Code02_Trucking.cpp](../cpp/class119/Code02_Trucking.cpp) | [P1967](https://www.luogu.com.cn/problem/P1967) | ACM |
 | [Code03_QueryPathMinimumChangesToSame.cpp](../cpp/class119/Code03_QueryPathMinimumChangesToSame.cpp) | [LeetCode 2846](https://leetcode.cn/problems/minimum-edge-weight-equilibrium-queries-in-a-tree/) | LeetCode，无 main |
 | [Code04_PassingBallMaximizeValue.cpp](../cpp/class119/Code04_PassingBallMaximizeValue.cpp) | [LeetCode 2836](https://leetcode.cn/problems/maximize-value-of-function-in-a-ball-passing-game/) | LeetCode，无 main |
@@ -55,7 +55,7 @@ cost = (long long) deep[a] + deep[b] + deep[c] - deep[high] * 2 - deep[low];
 
 1. `cost` 用 `long long`：链上取三点最大约 `3×5×10⁵`，int 勉强够但别赌，原版就是 long。
 2. `power = log2(n)` 的实现是 `while ((1<<ans) <= (n>>1)) ans++;`，n = 5×10⁵ 时得 18，`LIMIT = 19` 正好（最大可跳 2¹⁹-1 > 5×10⁵）。
-3. 洛谷对空间卡得死：同样的逻辑 Java 版会 MLE，只有 C++ 版全过。这不是算法错，原注释专门写了这一点，所以本集保留两个文件。
+3. 原实现卡常，只有 C++ 版全过。这不是算法错，原注释专门写了这一点，所以本集保留两个文件。
 4. `deep[0] = 0` 是哨兵，LCA 里 `deep[stjump[a][p]] >= deep[b]` 靠它自然停下。
 
 **自测**：
@@ -182,7 +182,7 @@ for (int j = 0; j < m; j++) { sum += stsum[cur][kbits[j]]; cur = stjump[cur][kbi
 
 **边界与易错**：
 
-1. `stsum` 最大约 `10⁵ × 10¹⁰ = 10¹⁵`，必须 `long long`（原 java 是 `long`，C++ 在 Windows 上 `long` 是 32 位）。
+1. `stsum` 最大约 `10⁵ × 10¹⁰ = 10¹⁵`，必须 `long long`。
 2. `stsum[i][0] = receiver[i]`，别写成 `i + receiver[i]`，否则起点被算两次。
 3. `k = 0` 时 `kbits` 为空，答案退化成 `max(i) = n-1`，这是对的，测试里专门覆盖。
 4. `build` 用 `while ((1LL << power) <= (k >> 1))` 求最高位，`k = 10¹⁰` 得 33，`LIMIT = 34` 刚好；用 `k >> 1` 而不是 `k` 是为了让 2^power 严格小于 k。
@@ -228,7 +228,7 @@ height += 1 << p;
 
 1. 上坡条件是 `deep[jump[from][p]] >= deep[lca]`（可以停在 lca），下坡条件是 `> deep[lca]`（不能再把 lca 算一遍）。这两个不等号是本题最容易写错的地方。
 2. `s[0] = 0`，根往上跳的哈希是 0，不污染结果。
-3. `lca` 在 C++ 里当局部变量名会遮蔽同名函数（原 java 的 `int lca = lca(a,b)` 合法），所以方法改名 `lcaOf`，逻辑一行未改。
+3. `lca` 在 C++ 里当局部变量名会遮蔽同名函数，所以方法改名 `lcaOf`，逻辑一行未改。
 4. 哈希不取模，靠 `long long` 溢出；两个方向必须用**同一套**拼接规则，否则「回文」会误判。
 
 **自测**：`n=3`、字符串 `abc`、父指针 `0 1 2`（链 1-2-3），询问 `(1,3) (1,1) (2,2) (1,2)`，应输出 `NO / YES / YES / NO`（本次已运行）。能抓到「下坡段把 lca 重复算一次」（(1,3) 的 `abc` 会误判成 YES）。
@@ -236,18 +236,6 @@ height += 1 << p;
 **复杂度**：预处理 `O(n log n)`，每次询问两次哈希各 `O(log n)`；总 `O((n+m) log n)`。
 
 ---
-
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | 说明 |
-| --- | --- |
-| `(long)` → `long long` | 原 java 的 long 是 64 位，C++（Windows/mingw）的 `long` 是 **32 位**，`cost`、`stsum`、哈希全部要用 `long long` |
-| 二维数组排序 | `int edges[MAXM][3]` 不能直接 `std::sort`（元素是 `int[3]`，不可赋值），改成 `array<int,3>`，比较器写 `a[2] > b[2]` |
-| 局部变量遮蔽函数 | `int lca = lca(a,b);` 在 C++ 非法，方法改名 `lcaOf` |
-| 全局数组 | 收进 struct 用 `inline static`（C++17），6 个文件才能被 `tests.cpp` 一起 include |
-| 输入 | `StreamTokenizer` / `Kattio` 换成解绑 `cin` 或 `scanf`；10⁵~10⁶ 级输入足够 |
-| 递归深度 | 五个 dfs 都是递归；n = 5×10⁵ 的链在 Windows 2MB 栈上会爆，测试统一加 `-Wl,--stack,268435456` |
-| 布尔与常量 | `boolean` → `bool`，`Integer.MAX_VALUE` → `INT_MAX`，`Math.min/max` → `min/max` |
 
 <details>
 <summary>编译、自测与验证记录（点开）</summary>
@@ -270,6 +258,6 @@ height += 1 << p;
   - [8] 传球游戏 300 组 n ≤ 8、k ≤ 20 逐步模拟对拍；
   - [9] 传球游戏 n=10⁵、k=10¹⁰：全自环用 `(n-1)(k+1)`、全环用「整轮 + 最大尾段」解析式；
   - [10]/[11] 路径回文：60 棵 n ≤ 12 小树全点对暴力 + n=10⁵ 完全二叉树 2×10⁴ 询问逐条比对（输出顺序 11 在 10 前，是 main 里的调用顺序）。
-- 待核实：牛客 78807 G 的题号与链接来自原 java 注释，未在浏览器复核比赛页；P1967 为单组输入，未做多测清理验证（原题单测）。
+- 未在浏览器复核比赛页；P1967 为单组输入，未做多测清理验证（原题单测）。
 
 </details>

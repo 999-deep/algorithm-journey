@@ -20,7 +20,7 @@
 - [糖果：P3275（差分约束的 0/1 边权特例）](#p8)
 - [杀人游戏：P4819（只看入度的分析题）](#p9)
 
-> 每个题都有两份文件：`*1` 是原 Java 的逐行转写（Code02 起的 `*1` 里同时留着递归 `tarjan1` 和迭代 `tarjan2`，main 跑迭代版），`*2` 是原作者在 Java 注释里贴的 C++ 版恢复出来的（一律递归 tarjan，更短）。两份答案一致，差别只在跑法。
+> 每个题都有两份文件：`*1` 是逐行转写版（Code02 起的 `*1` 里同时留着递归 `tarjan1` 和迭代 `tarjan2`，main 跑迭代版），`*2` 是参考实现（一律递归 tarjan，更短）。两份答案一致，差别只在跑法。
 
 ---
 
@@ -175,7 +175,7 @@ DP 是标准的「最长链 + 计数」：`dpSum[v] < dpSum[u] + sccSiz[v]` 时�
 **边界与易错**：
 
 - **必须对每个点都跑一遍 tarjan**（`if (dfn[i] == 0) tarjan(i)`），图不保证连通；只从 1 号点跑会漏 SCC，后面的 `belong` 全是 0。
-- 打包用 `long long`，不能写成 `(long) scc1 << 32` —— Java 的 `long` 是 64 位，C++ 的 `long` 在 Windows 上只有 32 位，移位直接溢出。
+- 打包用 `long long`，C++ 的 `long` 在 Windows 上只有 32 位，移位直接溢出。
 - 低 32 位取出来要强转 `unsigned int` 再拼，或者取完 `& 0xffffffffLL` 再转 `int`，免得符号位把 `scc2` 搞成负数。
 - 去重发生在建图**之前**，`indegree` 统计的必须是去重后的边。
 - 答案要是「所有最长链的方案数之和」，所以最后扫一遍所有 SCC，`dpSum == ans1` 的都累加。两行输出，第一行点数、第二行方案数。
@@ -317,20 +317,6 @@ static bool isolated(int i) {
 **复杂度**：tarjan `O(n + m)`，排序去重 `O(m log m)`，统计 `O(n + m)`。空间 `O(n + m)`。
 
 ---
-
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | 说明 |
-| --- | --- |
-| 数组定义 | `public static int[] a = new int[MAXN]` → `inline static int a[MAXN];`。C++17 的 inline 变量可以在类内定义，不用类外再写一遍；`5×10⁵` 级的数组必须放静态区，放栈上必炸。 |
-| `long` 的宽度 | Java 的 `long` 是 64 位，C++ 在 Windows/MSVC/MinGW 上 `long` 只有 32 位。Code05/Code09 的 `(long) scc1 << 32` 必须写成 `(long long) scc1 << 32`。 |
-| 无符号右移 | Java 的 `>>>` 没有直接对应物。打包 `(scc1, scc2)` 时把低 32 位强转 `(unsigned int)` 再按位或，取出来用 `& 0xffffffffLL`。 |
-| 递归深度 | Java 默认线程栈 512KB~1MB，C++ 在 Windows 上默认 1MB，`10⁵` 级深链都会崩。本集两个出路：改成迭代 `tarjan2`，或加 `-Wl,--stack,268435456`。 |
-| 堆 | Java 用 `PriorityQueue<>(comparator)`，C++ 用 `priority_queue<T>` 并给 `T` 写 `operator<`；注意 C++ 默认是**大**根堆，比较符要反着写。 |
-| 迭代 tarjan 的栈 | Java 里 `int[][] stack = new int[MAXN][3]`，C++ 直接 `int stackArr[MAXN][3]`，或者拆成几个平行数组。 |
-| 输入 | Java 的手写 `FastReader` / `StreamTokenizer` → `ios::sync_with_stdio(false); cin.tie(nullptr);`，Code09 的 `*2` 用的是 `scanf`。 |
-| 关键字 | `union`、`new`、`delete`、`template` 在 C++ 是关键字做不了方法名——本集没有 `union`，但下一集 Code06 就有，要改名。 |
-| 布尔数组 | Java `boolean[] isBar` 默认 `false`，C++ `static bool isBar[MAXN]` 也是零初始化，行为一致。 |
 
 <details>
 <summary>编译、自测与验证记录（点开）</summary>

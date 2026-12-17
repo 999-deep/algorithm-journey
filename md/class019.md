@@ -87,7 +87,7 @@ cur = cur < 0 ? 0 : cur;       // 再决定要不要丢掉前缀
 
 ## 二、Code02：同题 ACM 模式（给定规模、动态空间）
 
-**关键观察**：算法一字不改，全部变化在「数据怎么进来、放哪、怎么出去」。原 Java 用 `BufferedReader + StreamTokenizer` 读、`PrintWriter` 写；C++ 的对等写法是关同步的 `cin / cout` 加 `'\n'`。
+**关键观察**：算法一字不改，全部变化在「数据怎么进来、放哪、怎么出去」。C++ 的对等写法是关同步的 `cin / cout` 加 `'\n'`。
 
 **关键一步**：
 
@@ -103,7 +103,7 @@ while (cin >> n >> m) {                                  // 等价于 nextToken(
 
 **边界与易错**：
 
-- `vector<vector<int>>(n, vector<int>(m))` 是值初始化，全 0；裸数组 `int mat[n][m]` 是垃圾值。Java 的 `new int[n][m]` 默认全 0，**这是本集最容易翻车的一处**。
+- `vector<vector<int>>(n, vector<int>(m))` 是值初始化，全 0；裸数组 `int mat[n][m]` 是垃圾值。**这是本集最容易翻车的一处**。
 - 输出一律 `'\n'`，别用 `endl`——每次 flush，大数据慢一个量级。
 - 每组重新申请矩阵，组数多、规模大时是纯开销，下一节就改掉。
 - 读入用 `cin >>` 而不是 `getline`：数字之间的空白由它自己跳过。
@@ -156,13 +156,13 @@ while (getline(cin, line)) {
 
 `sumOfLine` 里用 `istringstream` 按任意空白切 token，再逐个 `stoi` 累加。
 
-**为什么不用 `split(" ")`**：Java 原版按**单个空格**切，`"1  2"` 会切出一个空串，`Integer.valueOf("")` 直接抛 `NumberFormatException`。C++ 改用 `istringstream` 天然按任意空白切，连续空格、行首行尾空格都不会产生空 token。空行则输出 `0`（原版抛异常）——这是有意的行为差异，代码注释里标了。
+**为什么不用 `split(" ")`**：按**单个空格**切时，`"1  2"` 会切出一个空串，再转成整数就会直接报错。C++ 改用 `istringstream` 天然按任意空白切，连续空格、行首行尾空格都不会产生空 token。空行则输出 `0`（原版抛异常）——这是有意的行为差异，代码注释里标了。
 
 **边界与易错**：
 
 - 读整行只能用 `getline`。`cin >>` 会跳过换行，拿不到「行」的概念，也读不了空行。
 - `stoi` 遇到非数字 token 抛 `std::invalid_argument`；本实现假定输入是合法整数，和判题前提一致。
-- `sum` 是 `int`：一行三四个 10⁹ 级整数就会溢出。原 Java 也是 `int`，属于同样的限制，不是移植引入的。
+- `sum` 是 `int`：一行三四个 10⁹ 级整数就会溢出。属于同样的限制，不是移植引入的。
 - `getline` 在文件末尾没有换行符时仍能拿到最后一行内容，不要用「读到的字符串是否为空」判 EOF。
 
 **自测**：三行输入 `1 2 3` / `4   5    6` / `-5 5`，应输出 `6`、`15`、`0`（本次已运行）。第二行抓「连续空格切出空串」，第三行抓「正负抵消要输出 0 而不是跳过」。
@@ -173,7 +173,7 @@ while (getline(cin, line)) {
 
 ## 五、Code05：Kattio——什么时候不能用 StreamTokenizer
 
-**关键观察**：Java 的 `StreamTokenizer` 把所有数字先读进 `double nval`，再强转。`double` 只有 53 位尾数（约 15~16 位十进制），18 位整数必然失真。Kattio 换一条路：按行读 → 按空白切 token → `parseInt/parseLong/parseDouble`，不经过 double 中转。
+再强转。`double` 只有 53 位尾数（约 15~16 位十进制），18 位整数必然失真。Kattio 换一条路：按行读 → 按空白切 token → `parseInt/parseLong/parseDouble`，不经过 double 中转。
 
 **关键一步**：C++ 里没有 `StreamTokenizer`，为了保留原课的对照实验，`solve()` 显式走一次 double 中转：
 
@@ -216,7 +216,7 @@ write(x) ：ptr + 21 >= BUF_SIZE ? innerflush : 从后往前填 buf[ptr+d-1 .. p
 - `LLONG_MIN` 取负是 UB（`-x` 溢出）。必须先特判，走字符串路径——本实现就是 `return write(to_string(x))`。
 - 写整数前要保证 `ptr + 21 < BUF_SIZE`：19 位数字 + 符号 + 余量。少这道检查，数字会被劈在缓冲区边界上。
 - `char` 在 x86 上默认有符号，`readByte` 返回前要转 `unsigned char`；否则 >127 的字节变负数，和 `'0'..'9'` 的比较全乱。
-- `readByte` 到 EOF 返回 `-1`（Java 原版抛异常），`readLong` 在 EOF 处返回 `0`——调用方要自己判，别把 EOF 当数据。
+- `readByte` 到 EOF 返回 `-1`，`readLong` 在 EOF 处返回 `0`——调用方要自己判，别把 EOF 当数据。
 - 快写必须 `close()` / `flush()`：缓冲区里没刷出去的内容直接丢。
 - 原版 `FastWriter` 有 Writer / OutputStream / 文件三种构造，C++ 收成一个 `ostream&`；写文件就传 `ofstream`，语义不变。
 
@@ -225,23 +225,6 @@ write(x) ：ptr + 21 >= BUF_SIZE ? innerflush : 从后往前填 buf[ptr+d-1 .. p
 **复杂度**：读 O(总字节数)、写 O(总位数)，均摊每次调用 O(1)。
 
 ---
-
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | 说明 |
-| --- | --- |
-| `BufferedReader + StreamTokenizer + PrintWriter` | `ios::sync_with_stdio(false); cin.tie(nullptr);` + `'\n'`，或手写 `FastReader` |
-| `new int[n][m]`（默认 0） | `vector<vector<int>>(n, vector<int>(m))` 值初始化；裸数组不初始化，会读到垃圾值 |
-| `static int[][] mat` | `inline static int mat[MAXN][MAXM]`（C++17 免类外定义） |
-| `Arrays.fill(arr, 0, m, 0)` | `fill(arr, arr + m, 0)`，静态复用**必须**清 |
-| `Integer.MIN_VALUE` | `INT_MIN`，`max` 的初值不能写 0 |
-| `line.split(" ")` | `istringstream` 按任意空白切；`split(" ")` 遇连续空格会切出空串 |
-| `StreamTokenizer` 的 `nval` | C++ 直接读 `long long` 不失真；本集用 `(long long)(double)` 只为复现对照实验 |
-| `Kattio.next()` 返回 `null` | 返回空串，`stoi("")` 会抛异常，调用方要判 |
-| `byte` 运算 | `char` / `unsigned char`，注意符号位 |
-| `Long.MIN_VALUE` | `LLONG_MIN`，取负前特判；快写缓冲要留 21 字节余量 |
-
-数据规模：`MAXN = MAXM = 201`，即原题上限 200×200；元素范围题面未在源码中标注，测试按 ±1000 压，200×200 全 1000 的答案是 `40000000`，仍在 `int` 内。
 
 <details>
 <summary>编译、自测与验证记录（点开）</summary>
@@ -267,7 +250,7 @@ write(x) ：ptr + 21 >= BUF_SIZE ? innerflush : 从后往前填 buf[ptr+d-1 .. p
   - 去掉 `fill(arr, arr + m, 0)` 后，连续两组 1×1 的 `[5]`、`[-3]` 得到 `group1=5 group2=2`，正确应为 `-3`；
   - `max` 初值 0 时，`[-5 -2; -9 -4]` 得到 `0`，正确应为 `-2`。
 - 待核实：
-  1. 牛客两条题目链接（`840eee05…`、`cb82a97d…`）照原 Java 注释保留，未联网核对可访问性；
+  1. 未联网核对可访问性
   2. 原题的元素取值范围与 n、m 上限题面没随源码给出，只能从 `MAXN/MAXM = 201` 反推规模上限，元素范围按 ±1000 测；
   3. Code04 的牛客模考页面链接（`exam/test/70070648`）可能需要登录，未核对；
   4. 原课说 StreamTokenizer 读科学计数法 double 也可能出错，但 `5.6920E+0001` 这组实跑两边都对，具体哪种写法会错未复现。

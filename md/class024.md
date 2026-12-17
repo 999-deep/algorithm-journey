@@ -83,18 +83,6 @@ while (i <= last) {
 
 ---
 
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | 说明 |
-| --- | --- |
-| 随机源 | `(int)(Math.random() * (r-l+1))` → `rng() % (unsigned)(r - l + 1)`；先取模再加 `l`，保证非负 |
-| 静态字段 | `public static int first, last;` → `inline static int first = 0, last = 0;`（C++17 类内定义） |
-| 数组参数 | Java 数组是引用语义 → C++ 三处都要 `vector<int>&`（`randomizedSelect` / `partition` / `swap`），漏一个划分结果就传不回去 |
-| 定义顺序 | `randomizedSelect` 里调用了写在后面的 `partition`；C++ 的 complete-class context 允许，**不要**补前置声明（会报重定义） |
-| 成员名 `swap` | 类内 `swap` 遮蔽 `std::swap`，作用域优先，无歧义；保留原名对齐 Java |
-| 长度 | `nums.length` → `(int)nums.size()`，避免 `size_t` 与 `int` 混算的 `-Wall` 警告 |
-| 本地调试 | main 用 `#ifndef NO_MAIN` 包住，`tests.cpp` 里 `#define NO_MAIN` 后 include；提交 LeetCode 时 `struct RandomizedSelect` 改名 `Solution` |
-
 <details>
 <summary>编译、自测与验证记录（点开）</summary>
 

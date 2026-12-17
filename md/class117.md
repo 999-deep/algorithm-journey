@@ -35,7 +35,7 @@ for (int p = m - 1, t = x; p >= 0; p--)
 while ((1 << power) <= (x >> 1)) power++;
 ```
 
-`x >> 1` 等价于判断 `2^(power+1) <= x`，但左边永远不会算出 `1 << 31` 这个负数。原 java 特意把 `while ((1 << power) <= x) power++;` 的错误写法注释保留，就是提醒 `x` 到 `2×10⁹` 时它会在 `power = 31` 处翻车。
+`x >> 1` 等价于判断 `2^(power+1) <= x`，但左边永远不会算出 `1 << 31` 这个负数。就是提醒 `x` 到 `2×10⁹` 时它会在 `power = 31` 处翻车。
 
 **ST 表模型**：线段上 `n` 个点，`jump[i]` 是 i 往右跳一步能到的最右点，且 `i < j ⇒ jump[i] <= jump[j]`（单调）。要支持「任意点跳 `2^p` 步到哪」：
 
@@ -188,22 +188,6 @@ return max(max(a, b), c);
 **复杂度**：分桶 `O(n)`，ST 表 `O(n log n)`；单次查询 `O(1)`；空间 `O(n log n)`。
 
 ---
-
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | 说明 |
-| --- | --- |
-| 行排序 | `Arrays.sort(line, 1, n+1, (a,b)->a[1]-b[1])` 排的是「行」，C++ 的 `int[3]` 不可赋值、`std::sort` 挪不动；改成排下标 `idx` 再用 `buf` 按序写回 |
-| 比较器溢出 | `a[1] - b[1]` 在值域大时会溢出，C++ 统一写 `a[1] < b[1]` |
-| 类内静态数组 | `inline static`，`MAXN` 用 `static const int` 直接给初值 |
-| `log2` 被隐藏 | 类里定义了 `static int log2(int)`，类作用域内会盖住 `std::log2`；main 里用 `using S = Code01_FlagPlan;` 再 `S::` 访问 |
-| `Math.random()` | 对数器里换成 `rand()`，语义一致（随机 + 排序） |
-| `HashMap` | 对数器的暴力统计改成 `std::map` |
-| `StreamTokenizer` | 改成 `cin/cout` + `ios::sync_with_stdio(false)`，输入格式不变 |
-| `Arrays.sort(arr,1,n+1)` | 改成 `sort(arr + 1, arr + n + 1)`，注意是左闭右开 |
-| 多组输入 | UVA11235 读到 `n == 0` 直接 `break` 整组，不是跳过 |
-
-数据范围：P4155 `n ≤ 2×10⁵, m ≤ 10⁹`；P2880 `n ≤ 5×10⁴`；P1890 `n ≤ 1000`；UVA11235 `n ≤ 10⁵`。`int` 够用（答案最大 n，不超 2×10⁵）。
 
 <details>
 <summary>编译、自测与验证记录（点开）</summary>

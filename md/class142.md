@@ -220,7 +220,7 @@ for (int i = 1; i <= m2; i++) {
 4. 两个超级源点不能合并。
 5. 答案输出保留 4 位小数；`compute()` 返回 0 表示「不干预也没人穿」，主函数打印 `-1`。
 6. 二分的两种写法：Measurer1 用 `while (r - l >= sml)` + 成功时 `l = m + sml`；Measurer2 固定迭代 60 次、成功时 `l = m`。60 次足够把 `1e10` 的区间压到 `1e-8` 以下。
-7. 边数上限：一次 `check` 最多 `n + m1 + 2*m2 = 4000` 条边，原 Java 的 `MAXM = 3001` 在全满数据下会越界；C++ 版已扩到 `4005`。这是移植时的**必要修正**，不是算法改动。
+7. 边数上限：一次 `check` 最多 `n + m1 + 2*m2 = 4000` 条边，C++ 版已扩到 `4005`。这是移植时的**必要修正**，不是算法改动。
 8. Measurer1 和 Measurer2 在类型 2 的边权上差一个 `sml`，结果在 `1e-6` 内一致，对拍时用 `2e-3` 容差。
 
 **自测**：
@@ -307,22 +307,6 @@ dmax[i][j] = min(dmax[i][j], dmax[i][k] + dmax[k][j]);
 
 **复杂度**：Floyd `O(n^3)`，`n <= 50`，约 `1.25×10^5` 次；统计 `O(n^2)`；空间 `O(n^2)`。
 
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | 说明 |
-| --- | --- |
-| 类名 | `public class CodeXX` 改 `struct CodeXX`，提交时统一改 `Main` |
-| 静态数组 | `inline static int head[MAXN]`，C++17 免类外定义；多文件 include 时每个 `struct` 一个命名空间，不会重名 |
-| 二维数组 | `vow[MAXN][4]`、`dmin[MAXN][MAXN]` 原样保留，1-based |
-| `Arrays.fill(a, 0, n+1, v)` | 换成 `fill(a, a + n + 1, v)`；注意结束指针是 `a + n + 1` |
-| `Integer.MAX_VALUE` | 用 `INT_MAX`；最长路版用 `INT_MIN` |
-| 队列 | 手写数组 + `h/t` 指针，和 Java 完全一致；不要换 `std::queue`，否则 `update` 判环的入队语义要重写 |
-| 浮点 | `double` + `log`；`Math.log` → `log`，`Math.abs` → `fabs` |
-| 输出 | Java 的 `println(double)` 是最短表示，C++ 版按题面要求 `fixed << setprecision(4)` |
-| 边数上限 | 倍杀测量者的 `MAXM` 从 3001 扩到 4005，全满数据才不越界 |
-
-数据范围：P5960 `n, m <= 5×10^3`、`|Ci| <= 10^4`；P1993 `n, m <= 5×10^3`、`c <= 5×10^3`；P4878 `n <= 1000`、`m1, m2 <= 10^4`；P4926 `n, m1, m2 <= 1000`、`k <= 10`、`w <= 10^9`；P2474 `n <= 50`。
-
 <details>
 <summary>编译、自测与验证记录（点开）</summary>
 
@@ -335,6 +319,6 @@ dmax[i][j] = min(dmax[i][j], dmax[i][k] + dmax[k][j]);
   - Code05 洛谷样例 → `1 4 1`；全 `=` 四枚、a=1 b=2 → `0 1 0`。
 - `tests.cpp` 本次实跑输出：`all pass  (19668 checks)`。
 - 对拍覆盖：Code01 两版互相对拍 + 独立 Bellman-Ford 判可行 + 小数据全枚举；Code02 vs Bellman-Ford + 全枚举；Code03 vs Bellman-Ford + 全枚举位置 + 洛谷样例；Code04 两种二分互相对拍 + 手算样例；Code05 vs `3^n` 全枚举 + 洛谷样例；另有 `n = m = 5000`、`n = 1000`、`n = 50` 的最大数据边界。
-- 待核实：PPT 前置 059~065 的笔记页不存在；P4926 的原 Java `MAXM = 3001` 在全满数据下越界，C++ 版扩到 4005（属移植修正）。
+- 待核实：PPT 前置 059~065 的笔记页不存在；C++ 版扩到 4005（属移植修正）。
 
 </details>

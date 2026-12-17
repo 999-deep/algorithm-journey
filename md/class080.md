@@ -148,7 +148,7 @@ if ((s & (1 << j)) == 0) ans = min(ans, graph[i][j] + f(s | (1 << j), j));
 
 **边界与易错**：
 
-- `Code04_TSP1` 的 `MAXN` 取 20，原 Java 是 19。原作者注释写得很直白：19 是 JVM 卡内存的妥协，C++ 不卡空间；照抄 19 会让 n = 20 越界，所以这里改 20，逻辑一字未动。
+- `Code04_TSP1` 的 `MAXN` 取 20。原作者注释写得很直白：19 是 JVM 卡内存的妥协，C++ 不卡空间；照抄 19 会让 n = 20 越界，所以这里改 20，逻辑一字未动。
 - `dp[1 << 20][20]` 约 84 MB，**必须放静态存储期**（`inline static`），放函数局部直接爆栈。
 - `ans` 初值 `INT_MAX` 但不会真的返回它：只要 `s != full` 就至少有一个没访问的 j，循环必执行一次，加法不会溢出。
 - `Code04_TSP2` 不支持 n = 1（`n-1 = 0`，`compute` 的循环进不去，返回 `INT_MAX`）。这是原版就有的行为，P1171 实际数据 n ≥ 2，不影响过题。
@@ -169,17 +169,6 @@ if ((s & (1 << j)) == 0) ans = min(ans, graph[i][j] + f(s | (1 << j), j));
 **复杂度**：时间 `O(n²·2^n)`，空间 `O(n·2^n)`；TSP2 把两个 n 都换成 n-1，空间减半。
 
 ---
-
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | 说明 |
-| --- | --- |
-| dp 数组位置 | 题目 1/2/3 的 dp 在函数内 `vector<int>`（最大 2^21）；TSP 的 84 MB 必须 `inline static`，否则爆栈 |
-| `MAXN` | 必须是 `static const int` 才能当数组维度；TSP1 的 19 → 20 是 C++ 不受内存卡的原作者本意 |
-| `Integer.MAX_VALUE` | `INT_MAX`，TSP 的 `ans` 初值 |
-| 快读 | 原 `StreamTokenizer` 换成 `fread` 手写 `readInt(int&)`，返回 false 表示文件结束；快读的 `buf/blen/bpos` 放在 struct 内，避免两个 TSP 文件同时 include 时符号重定义 |
-| 类名 | LeetCode 三题保留原名 `struct`，提交时改 `Solution`；TSP 两题改 `Main` |
-| `main` | 全部包在 `#ifndef NO_MAIN` 里，`tests.cpp` 定义 `NO_MAIN` 后 include 五个文件做对拍 |
 
 <details>
 <summary>编译、自测与验证记录（点开）</summary>

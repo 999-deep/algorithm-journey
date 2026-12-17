@@ -59,7 +59,7 @@ for (const string& s : strs) {
 
 **四个版本的关系**：`findMaxForm1` 纯递归（指数级，只用来验）、`findMaxForm2` 加记忆化、`findMaxForm3` 严格表（`len+1` 层）、`findMaxForm4` 压缩成二维。四版结果必须一致，tests 就是这么对的。
 
-**边界与易错**：`strs` 为空时 Java 能开 `int[0][m+1][n+1]` 直接进递归，C++ 用 `vector` 同样安全（源码里补了 `len == 0` 的短路，省掉空表构造）；`zeros > z` 时内层循环直接不跑，不用特判。
+C++ 用 `vector` 同样安全（源码里补了 `len == 0` 的短路，省掉空表构造）；`zeros > z` 时内层循环直接不跑，不用特判。
 
 **自测**：LeetCode 样例 `["10","0001","111001","1","0"]`、`m=5,n=3` → `4`（本次已运行，输出 4）；`["10","0","1"]`、`1,1` → `2`（tests 断言）。tests 另有 400 组随机对拍 + 600 个 `"1"` + 600 个 `"0"` + 600 个长 100 随机串（`m=n=100`，LeetCode 上限）四版互验。
 
@@ -197,19 +197,6 @@ dp[i][j][r] = dp[i+1][j][need] + dp[i][j+1][need];
 **复杂度**：记忆化约 `O(n⁴)`（`O(n³)` 状态 × `O(n)` 切点），`n ≤ 30` 完全够用。
 
 ---
-
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | 说明 |
-| --- | --- |
-| 类内静态变量 | Java 的 `public static int zeros, ones;` → `inline static int zeros, ones;`（C++17 起结构体内静态成员可以直接内联定义，不用类外再写一遍） |
-| 三维表的构造 | Java `new int[len][m+1][n+1]` 在 `len == 0` 时也合法；C++ 的 `vector<vector<vector<int>>>` 同样能造空表，但 `Code01` 里补了 `len == 0` 短路，避免白造表；`Code02` 对 `m == 0` 直接返回 `minProfit == 0`，因为 `f2` 在 `i == 0 == size` 时返回 1 |
-| `double` 记忆化 | 用 `-1.0` 当「未算」标记（概率恒 ≥ 0）；Java 里 `dp[i][j][k] != -1` 同一个套路，别改成 `-1` 与真实值比较的浮点写法 |
-| 二维 bool 表 | `Code05` 用 `vector<vector<vector<bool>>>`；`vector<bool>` 是按位存储的特化，本集没有取 `&`、也没有用 `auto` 接元素，所以没踩坑 |
-| 字符数组 | Java 的 `char[]` → `vector<char>`（`isScramble` 系列要频繁改下标，`string` 也能用，源码选用 `vector<char>` 保持与原版一致） |
-| 取模 | 本集只有 `Code02`、`Code04` 取模，`grid` 与 `profit` 都非负，`%` 不会出负数；`(k + r - x % k) % k` 是通用写法 |
-| 输出格式 | 概率题用 `fixed << setprecision(10)`；`bool` 题按题目要求打印 `true` / `false`，别直接 `cout << bool` 打成 `1` / `0` |
-| 递归深度 | `Code05` 递归深度 `O(n)`、`n ≤ 30`；`Code03` 深度 `k ≤ 100`。都不需要大栈，`tests.cpp` 加 `-Wl,--stack,268435456` 只是统一习惯 |
 
 <details>
 <summary>编译、自测与验证记录（点开）</summary>

@@ -33,7 +33,7 @@ a{color:var(--acc)}
 <ul><li><a href="#p1">哈希函数的四条性质（课件第 2 页）</a></li><li><a href="#p2">工程上常用的哈希函数（课件第 3 页）</a></li><li><a href="#p3">演示一：7 个字符串的 MD5</a></li><li><a href="#p4">演示二：2^20 个串的不同哈希数与 <code>% 13</code> 分布</a></li><li><a href="#p5">用均匀性做分组：100 亿个字符串找众数（课件第 4 页）</a></li><li><a href="#p6">哈希表原理与扩容（课件第 5 页，课上重点）</a></li><li><a href="#p7">布隆过滤器（课件第 6 页，课上重点）</a></li><li><a href="#p8">一致性哈希（课件第 7 页，课上重点）</a></li></ul>
 <p><strong>文件</strong></p>
 <table><thead><tr><th>文件</th><th>内容</th><th>模式</th></tr></thead><tbody><tr><td><a href="../source.html?file=cpp/class106/HashFunction.cpp">HashFunction.cpp</a></td><td>内置 RFC 1321 MD5、<code>Hash</code> 实例类、<code>generateStrings</code> 枚举、主函数三个演示</td><td>带 <code>main</code>，直接跑</td></tr><tr><td><a href="../source.html?file=cpp/class106/tests.cpp">tests.cpp</a></td><td>MD5 标准向量 + 三个演示的对拍与边界</td><td><code>#define NO_MAIN</code> 后 include</td></tr></tbody></table>
-<p>课件 7 页，代码只有一个文件——这不是遗漏，是<strong>这一集的定位</strong>：讲原理。原 Java 也是单文件 <code>HashFunction.java</code>。</p>
+<p>课件 7 页，代码只有一个文件——这不是遗漏，是<strong>这一集的定位</strong>：讲原理。</p>
 <hr>
 <h3 id="p1">一、哈希函数的四条性质（课件第 2 页）</h3>
 <p><strong>关键观察</strong>：课件把哈希函数的基本性质列成四条，第 4 条才是全部工程价值的来源：</p>
@@ -48,7 +48,7 @@ a{color:var(--acc)}
 <p><strong>关键观察</strong>：课件列出的这一串——<code>MD2</code>、<code>MD5</code>、<code>SHA-1</code>、<code>SHA-224</code>、<code>SHA-256</code>、<code>SHA-384</code>、<code>SHA-512</code>、<code>SHA-512/224</code>、<code>SHA-512/256</code>、<code>SHA3-224</code>、<code>SHA3-256</code>、<code>SHA3-384</code>、<code>SHA3-512</code>——全是<strong>密码学哈希</strong>：输出定长（128/160/224/256/384/512 bit），抗碰撞、抗篡改，代价是慢。</p>
 <p><strong>关键一步</strong>：选型看用途，不看名气：</p>
 <ul><li>防篡改、数字签名、密码存储 → 用 SHA-2 / SHA-3 家族（MD5、SHA-1 已被攻破，不能用于安全场景）；</li><li>只是分桶、去重、找同一样本 → 用<strong>非密码学哈希</strong>：murmur、xxHash、FNV、CityHash 这一类，均匀性够、快一个数量级。</li></ul>
-<p>Java 里用 <code>Security.getAlgorithms(&quot;MessageDigest&quot;)</code> 能枚举出当前 JDK 支持的全部算法（随版本变化）；C++ 标准库没有这种运行时注册表，所以本移植只实现了 MD5，<code>showAlgorithms</code> 就只打印 <code>MD5</code>。</p>
+<p>C++ 标准库没有这种运行时注册表，所以本移植只实现了 MD5，<code>showAlgorithms</code> 就只打印 <code>MD5</code>。</p>
 <p><strong>边界与易错</strong>：</p>
 <ul><li>「MD5 被攻破」指的是<strong>能构造碰撞</strong>，不是「随便两个串就会撞」。拿它做均匀性演示完全没问题，拿它做签名就是事故。</li><li>输出定长但<strong>用起来不一定定长</strong>：下面的 <code>hashValue</code> 会去掉前导 0，见演示一。</li><li>密码学哈希和哈希表用的哈希<strong>不是一回事</strong>，前者故意设计得慢（防暴力），后者要求快。用 SHA-256 当哈希表函数会让每次插入多花几十倍时间。</li><li>算法名大小写敏感（<code>&quot;MD5&quot;</code> 而非 <code>&quot;md5&quot;</code>）。</li></ul>
 <p><strong>自测</strong>：本机跑主函数，<code>showAlgorithms</code> 只输出 <code>MD5</code>（本次已运行）；同一份代码丢到 JDK 上会打印一长串算法名。</p>
@@ -56,7 +56,6 @@ a{color:var(--acc)}
 <hr>
 <span id="problem-hashfunction" aria-hidden="true"></span><h3 id="p3">三、演示一：7 个字符串的 MD5（课件第 3 页「展示用法」）</h3>
 <p><strong>关键观察</strong>：7 个串只差最后一位数字、或某一处大小写，MD5 输出肉眼看去完全无关；而第 1 个和第 7 个<strong>完全相同</strong>，哈希也完全相同——这一对直接把性质 2 演示完，其余 6 个演示性质 4。</p>
-<p><strong>关键一步</strong>：<code>hashValue</code> 复刻 Java 的 <code>new BigInteger(1, md.digest(bytes)).toString(16)</code>：</p>
 <pre><code>// 【语法提示】string 是字符串类型；while 在条件成立时反复执行；++ 加 1，-- 减 1；
 //   return 结束函数并返回结果
 string hashText = MD5Core::digestHex(input);   // 32 位小写十六进制
@@ -65,7 +64,7 @@ while (p + 1 &lt; hashText.size() &amp;&amp; hashText[p] == '0') p++;  // 去前
 return hashText.substr(p);  // 返回 hashText.substr(p)</code></pre>
 <p><code>p + 1 &lt; size</code> 是给「值为 0」留一位 <code>&quot;0&quot;</code>，跟 <code>BigInteger.toString(16)</code> 的行为对齐。</p>
 <p><strong>边界与易错</strong>：</p>
-<ul><li><strong>输出不保证 32 位</strong>：撞上前导 0 就会短一位。把哈希值当定长字符串去比较、去切片，是这里最容易犯的错。</li><li>哈希值<strong>大小写敏感</strong>：<code>Zuochengyun</code> 和 <code>zuochengyun</code> 是两个完全不同的输入，输出无关（演示里第 4、5、6 个就是这种）。</li><li>MD5 吃的是<strong>字节流</strong>：中文先按 UTF-8 编码再算；C++ 的 <code>std::string</code> 本身就是字节串，调用方按 UTF-8 传入即等价。tests 里专门验了「左程云」「éé」和多字节边界。</li><li>算法不可用时，原 Java 会对 <code>null</code> 调 <code>digest</code> 直接 NPE；移植版<strong>刻意不崩</strong>，返回空串。</li></ul>
+<ul><li><strong>输出不保证 32 位</strong>：撞上前导 0 就会短一位。把哈希值当定长字符串去比较、去切片，是这里最容易犯的错。</li><li>哈希值<strong>大小写敏感</strong>：<code>Zuochengyun</code> 和 <code>zuochengyun</code> 是两个完全不同的输入，输出无关（演示里第 4、5、6 个就是这种）。</li><li>MD5 吃的是<strong>字节流</strong>：中文先按 UTF-8 编码再算；C++ 的 <code>std::string</code> 本身就是字节串，调用方按 UTF-8 传入即等价。tests 里专门验了「左程云」「éé」和多字节边界。</li><li>算法不可用时，移植版<strong>刻意不崩</strong>，返回空串。</li></ul>
 <p><strong>自测</strong>：本次已运行，7 个输出依次是</p>
 <pre><code>8478aa9aa72447480926644e3c280706
 9af74b837deb3003983cecf0be1c3646
@@ -122,7 +121,7 @@ for 每个小文件:
 <p><strong>关键观察</strong>：哈希表 = <strong>桶数组 + 桶内结构</strong>。<code>key</code> 先过哈希函数得到桶号，再在桶内比较（链表、开放寻址、红黑树都行）。课件给的复杂度是<strong>增删改查均摊 <code>O(k)</code>，<code>k</code> 是样本的平均长度</strong>——这个 <code>k</code> 是「算一次哈希要扫多少字符」，不是桶的个数，别记串。</p>
 <p><strong>关键一步</strong>：负载因子到阈值就<strong>成倍扩容 + 全量 rehash</strong>。成倍扩容是摊还 <code>O(1)</code> 的关键：桶数翻倍后，<code>n</code> 个元素总共被搬迁的次数是 <code>n + n/2 + n/4 + … &lt; 2n</code>，均摊到每次插入是常数。</p>
 <p><strong>边界与易错</strong>：</p>
-<ul><li>课件列的 5 个可定制项：初始桶空间、扩容阈值（链表多长扩）、扩容因子（一次加多少桶）、哈希函数选简单还是复杂、桶结构（链表/开放地址/红黑树）。<strong>定制只优化常数，改不了摊还量级</strong>——这是课件原话的意思。</li><li>扩容后桶数变了，<code>hash % 新桶数</code> 与旧桶号没有简单的对应关系，<strong>必须重算</strong>。唯一例外是桶数取 2 的幂：<code>hash % 2^m</code> 只取低 <code>m</code> 位，翻倍后每个元素要么留在原桶、要么去 <code>原桶 + 旧容量</code>，Java 的 <code>HashMap</code> 就靠这一条把 rehash 做得很便宜。</li><li>开放寻址法<strong>删除要留墓碑</strong>，否则探测链断掉，后面的元素永远找不到。</li><li>字符串 key 要把哈希值缓存起来（Java <code>String.hashCode</code> 就缓存），否则每次查表都重算 <code>O(k)</code>。</li><li>链表过长转红黑树（Java 8）只是把最坏 <code>O(n)</code> 压到 <code>O(log n)</code>，均摊不变。</li></ul>
+<ul><li>课件列的 5 个可定制项：初始桶空间、扩容阈值（链表多长扩）、扩容因子（一次加多少桶）、哈希函数选简单还是复杂、桶结构（链表/开放地址/红黑树）。<strong>定制只优化常数，改不了摊还量级</strong>——这是课件原话的意思。</li><li>扩容后桶数变了，<code>hash % 新桶数</code> 与旧桶号没有简单的对应关系，<strong>必须重算</strong>。唯一例外是桶数取 2 的幂：<code>hash % 2^m</code> 只取低 <code>m</code> 位，翻倍后每个元素要么留在原桶、要么去 <code>原桶 + 旧容量</code>。</li><li>开放寻址法<strong>删除要留墓碑</strong>，否则探测链断掉，后面的元素永远找不到。</li><li>字符串 key 要把哈希值缓存起来，否则每次查表都重算 <code>O(k)</code>。</li><li>链表过长转红黑树只是把最坏 <code>O(n)</code> 压到 <code>O(log n)</code>，均摊不变。</li></ul>
 <p><strong>自测</strong>：桶数从 16 扩到 32，为什么老桶 <code>i</code> 里的元素只会去新桶 <code>i</code> 或 <code>i+16</code>？——因为 <code>hash % 32</code> 只是多看了 <code>hash</code> 的第 5 位（<code>16</code> 这一位）：该位是 0 就留在 <code>i</code>，是 1 就去 <code>i+16</code>。</p>
 <p><strong>复杂度</strong>：均摊 <code>O(1)</code> 次哈希运算 + <code>O(k)</code> 算一次哈希；最坏 <code>O(n)</code>（全部撞进一个桶，且桶结构是链表）。</p>
 <hr>
@@ -149,8 +148,6 @@ for 每个小文件:
 <p><strong>自测</strong>：3 台机器加第 4 台，理论上多少 key 要迁？——约 <code>1/4</code>（新机器在环上占的那一段），其余 <code>3/4</code> 不动。换成朴素的 <code>% 4</code>，原来的 <code>% 3 == 0</code> 里只有约 1/4 还留在 0 号，整体约 <code>3/4</code> 的 key 要搬。</p>
 <p><strong>复杂度</strong>：路由查询在环上二分 <code>O(log 机器数)</code>；增删机器 <code>O(该段 key 数)</code>。</p>
 <hr>
-<h3>Java 与 C++ 的差异（只列会影响写错的）</h3>
-<table><thead><tr><th>点</th><th>Java 写法</th><th>C++ 写法</th><th>写错的后果</th></tr></thead><tbody><tr><td>摘要算法来源</td><td><code>MessageDigest.getInstance(&quot;MD5&quot;)</code>，<code>Security.getAlgorithms</code> 枚举 JDK 实现</td><td>内置 <code>MD5Core</code>（RFC 1321），只支持 MD5</td><td>换算法名会静默得到空串，而不是抛异常</td></tr><tr><td>大整数取模</td><td><code>new BigInteger(hashCode, 16).mod(13)</code></td><td>十六进制逐位 <code>ans = (ans*16 + d) % 13</code></td><td>溢出或前导 0 处理错，余数整体偏移</td></tr><tr><td>去前导 0</td><td><code>BigInteger(1, bytes).toString(16)</code> 自动去</td><td>手写 <code>while</code> 跳过，保留最后一位</td><td>全 0 结果输出空串而不是 <code>&quot;0&quot;</code></td></tr><tr><td>异常</td><td>算法不支持抛 <code>NoSuchAlgorithmException</code>，随后 NPE</td><td>返回空串（刻意偏差）</td><td>调用方没判空，把空串当合法哈希</td></tr><tr><td>字节与字符</td><td><code>str.getBytes(UTF_8)</code> 显式转字节</td><td><code>std::string</code> 天然是字节串</td><td>中文按 <code>char</code> 逐位算，结果和 Java 不一致</td></tr><tr><td>枚举顺序</td><td><code>HashSet</code> 迭代顺序不保证</td><td><code>unordered_set</code> 同样不保证</td><td>把输出顺序写进断言，测试 flaky</td></tr></tbody></table>
 <hr>
 <details>
 <summary>编译、自测与验证记录（点开）</summary>

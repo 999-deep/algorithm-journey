@@ -84,7 +84,7 @@ for (const string& s : graph[cur[0] - 'a']) {
 - 同一张贴纸可能有重复字母（`"abcabc"`），入桶时要 `i == 0 || str[i] != str[i-1]` 去重，同一桶里同一张贴纸只放一次。
 - `graph` 与 `visited` 每组数据前必须 `clear()`（LeetCode 会连调）。
 - `level` 从 **1** 开始，因为第一次成功转移就用掉了第 1 张贴纸。
-- C++ 版把原 Java 的 `String queue[MAXN]`（`MAXN = 401`）换成 `vector<string>`：常用词测试分布无法推出固定的 400 状态上限。动态队列按实际访问状态扩容。
+- 动态队列按实际访问状态扩容。
 
 **自测**：`stickers = ["with","example","science"], target = "thehat"` 应输出 `3`（本次已运行）。
 
@@ -174,7 +174,7 @@ heap.push({ max(height[nr][nc], w), nr, nc });            // 水位只能被地�
 - 水位是 `max` 不是 `min`：写成 `min` 等于让水从地形下方渗走，答案会变成负数或 0。
 - `ans += w - height[r][c]`，展开时 `w ≥ height[r][c]` 恒成立，不用取 `max(0, ...)`。
 - `n < 3 || m < 3` 时没有内部格子，堆里只有边界，答案自然是 0。
-- **移植坑**：Java 的元组是 `{行, 列, 水位}`，按 `a[2] - b[2]` 排序；C++ 要把水位挪到第 0 位写成 `tuple<int,int,int>{w, r, c}` 才能配 `greater<>`。照抄 Java 顺序会变成按行号的堆。
+- 按 `a[2] - b[2]` 排序；C++ 要把水位挪到第 0 位写成 `tuple<int,int,int>{w, r, c}` 才能配 `greater<>`。
 
 **自测**：`[[1,4,3,1,3,2],[3,2,1,3,2,4],[2,3,3,2,3,1]]` 应输出 `4`（本次已运行）。
 
@@ -218,21 +218,6 @@ else { swap(curLevel, nextLevel); nextLevel.clear(); }       // 换层，清空�
 **复杂度**：建图 `O(26·L·N)`；收集路径与输出条数成正比。
 
 ---
-
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | 说明 |
-| --- | --- |
-| `HashSet/HashMap` | → `unordered_set/unordered_map`；`graph.putIfAbsent` 在 C++ 里靠 `graph[str]` 自动建桶，但**判存在**仍要 `count()`，否则 `dfs` 里会误建空桶 |
-| `ArrayDeque<int[]>` | → `deque<pair<int,int>>`，`addFirst/pollFirst` → `push_front/pop_front`，`addLast` → `push_back` |
-| `PriorityQueue<int[]>` | → `priority_queue<tuple<int,int,int>, vector<...>, greater<>>`；**元组字段顺序要翻成 `{权值, 坐标}`**，照抄 Java 的 `{坐标, 权值}` 会变成按坐标排 |
-| `String.valueOf(char[])` | → 直接构造 `std::string`；`charAt` → `[]`，`toCharArray` 不需要，`string` 本身可写 |
-| `LinkedList.addFirst/removeFirst` | → `list<string>` 的 `push_front/pop_front`（`list` 才有前端 O(1)） |
-| `static {}` 代码块 | → 首次调用时 `graph.assign(26, ...)` 兜底 |
-| `String[] queue = new String[MAXN]` | → `vector<string>` 动态扩容，可随状态数扩容 |
-| `int[][] distance` 双重循环填 `MAX_VALUE` | → `vector<vector<int>>(m, vector<int>(n, INT_MAX))` 一步到位 |
-| 静态成员 | `public static int[] move` → `inline static int move[5]`（`tests.cpp` 同时 include 六个 cpp，非 `inline` 会重复定义） |
-| 没有 `main` 的题 | 提交 LeetCode 时结构体名改 `Solution`，`tests.cpp` 用 `#ifndef NO_MAIN` 包住 `main` 才不冲突 |
 
 <details>
 <summary>编译、自测与验证记录（点开）</summary>

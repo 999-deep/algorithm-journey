@@ -54,7 +54,7 @@ if (well >= 0) { x += (int)well; ans += happy; }
 else { cost[m] = (int)(-well); val[m++] = happy; }
 ```
 
-**边界与易错**：`well` 是 `pre - cur - cur`，少减一次 `cur` 就会把「需要花钱」的商品误判成「一定买」；`x` 会被必买商品抬大，所以 `dp` 必须按当前 `x + 1` 动态开（原版固定长度 `MAXX` 数组有越界隐患，C++ 版已改成 `vector<long long> dp(x + 1, 0)`）；商品下标是 `1..m-1`，背包循环要写 `i < m`——原 Java 写的是 `i <= m`，首组数据 `cost[m]` 恰好为 0 所以看不出来，多组数据会把上一组残留当成一件便宜商品，C++ 版已改为 `i < m` 并在源码里标了【修正原版 bug】。
+**边界与易错**：`well` 是 `pre - cur - cur`，少减一次 `cur` 就会把「需要花钱」的商品误判成「一定买」；`x` 会被必买商品抬大，所以 `dp` 必须按当前 `x + 1` 动态开（原版固定长度 `MAXX` 数组有越界隐患，C++ 版已改成 `vector<long long> dp(x + 1, 0)`）；商品下标是 `1..m-1`，首组数据 `cost[m]` 恰好为 0 所以看不出来，多组数据会把上一组残留当成一件便宜商品，C++ 版已改为 `i < m` 并在源码里标了【修正原版 bug】。
 
 **自测**：`3 100 / 10 3 5 / 10 8 10 / 100 80 100` → `115`（第一件必买：`x` 变 104、快乐 5；剩两件花费 6 和 60，装得下，快乐 110）。边界单测 `1 5 / 10 9 3` → `0`：优惠只有 1 元、超预算 4 元，不该买；若把 `well` 写成 `pre - cur` 会错输出 `3`。两组本次都已运行。
 
@@ -96,7 +96,7 @@ return sum - best - best;
 // near：dp[j] = max(dp[j], dp[j - num] + num)，j 从 t 倒序
 ```
 
-**边界与易错**：返回 `sum - 2*best`，不是 `sum - best`；`dp[j]` 存的是「不超过 `j` 的最大子集和」（初值全 0），和 01 背包的「最大价值」写法同形但初值/转移里的项都换成 `num`；原 Java 写 `int near = near(nums, sum / 2);` 在 C++ 里初始化式中的 `near` 会解析成刚声明的变量，编译不过，所以 C++ 版把局部变量改名 `best`、方法名 `near` 保留；空数组时 `sum = 0`、`t = 0`，返回 0。
+**边界与易错**：返回 `sum - 2*best`，不是 `sum - best`；`dp[j]` 存的是「不超过 `j` 的最大子集和」（初值全 0），和 01 背包的「最大价值」写法同形但初值/转移里的项都换成 `num`；编译不过，所以 C++ 版把局部变量改名 `best`、方法名 `near` 保留；空数组时 `sum = 0`、`t = 0`，返回 0。
 
 **自测**：`stones = [2,7,4,1,8,1]` → `1`（本次已运行）。这个样例能抓「返回 `sum - best`」「`dp` 初值写成负无穷」两类错。
 
@@ -144,7 +144,7 @@ for (int i = 1; i < k; i++) {
 }
 ```
 
-**边界与易错**：`ans[0] = 0` 是空集，堆里第一项是 `nums[0]`（第 2 小）；`k = 1` 时循环不进，直接返回全 0；两个扩展缺一不可——只推「加」会漏掉「换」，只推「换」会漏掉「连续取」；原 Java 用 `int` 存累加和（`10^5 × 10^6` 会溢出），C++ 版 `topKSum3` 改成 `long long`、`equals` 也补了 `long long` 重载；`topKSum1`（`2^n` 全枚举排序）和 `topKSum2`（按和开数组的 01 背包计数）都只配当对数器。
+**边界与易错**：`ans[0] = 0` 是空集，堆里第一项是 `nums[0]`（第 2 小）；`k = 1` 时循环不进，直接返回全 0；两个扩展缺一不可——只推「加」会漏掉「换」，只推「换」会漏掉「连续取」；C++ 版 `topKSum3` 改成 `long long`、`equals` 也补了 `long long` 重载；`topKSum1`（`2^n` 全枚举排序）和 `topKSum2`（按和开数组的 01 背包计数）都只配当对数器。
 
 **自测**：main 自带 5000 轮对数器（`len ≤ 15`、值 ≤ 40，三份实现互拍），本次已运行，输出「测试开始 / 测试结束」、无「出错了！」；`tests.cpp` 里另做了 `k = 100000` 的边界，第 100000 小 = `554`。
 
@@ -173,20 +173,6 @@ return sum - heap.top().val;
 **复杂度**：时间 `O(n log n + k log k)`，空间 `O(k)`。
 
 ---
-
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | 说明 |
-| --- | --- |
-| 类名 | 原 Java 类名保留成同名 `struct`；LeetCode 模式提交时改 `Solution`，洛谷改 `Main` |
-| 静态成员 | `public static int[] cost = new int[MAXM]` → `inline static int cost[MAXM]`，C++17 类内初始化即可 |
-| `int near = near(...)` | C++ 里初始化式会解析成刚声明的变量，编译不过；Code04 把局部变量改名 `best` |
-| 局部 `dp` 遮蔽静态 `dp` | Code05 的二维表改名 `dp2`（Java 允许遮蔽，C++ 也能编，但很容易读错） |
-| 累加和溢出 | Code06 原版 `int` 存累加和会溢出（`1e5 × 1e6`），C++ 版 `topKSum3` 改 `long long` |
-| 动态开表 | Code02 的 `dp` 依赖被抬高后的 `x`，C++ 用 `vector<long long> dp(x + 1, 0)`，不再用固定 `MAXX` |
-| 记忆化 key | Code03 把 `(i, sum)` 打包成一个 `long long` 放进 `unordered_map`，替代 Java 的 `HashMap<Long,Integer>` |
-| 读入 | `StreamTokenizer` 读到 EOF → `while (cin >> t >> n)`；LeetCode 模式的题在 cpp 里补了最小 `main` |
-| 输出 | `PrintWriter.println` → `cout << x << '\n'`，关同步后足够快 |
 
 <details><summary>编译、自测与验证记录（点开）</summary>
 

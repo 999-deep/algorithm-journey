@@ -32,7 +32,7 @@
 
 **关键观察**：这一节的全部内容就是 PPT 第 1 页那几句原话，笔记只做搬运，不加解释。
 
-> C/C++运行时间1s，java/python/go等其他语言运行时间1s~2s，
+> C/C++运行时间1s
 > 对应的常数指令操作量是 10^7 ~ 10^8，不管什么测试平台，不管什么cpu，都是这个数量级
 
 **用这个技巧的两个必要条件**（原话）：
@@ -100,7 +100,7 @@ ans = min(ans, f(n, i + 1, r - (r > blood[i] ? kill[i] : kill[i] * 2)));
 
 1. `swap` 必须成对，回溯不还原会让后面的分支拿到被污染的数组。
 2. 无解时 `f` 返回 `INT_MAX`，**只在输出时**转成 `-1`；让 `f` 返回 `-1`，`min` 会把它当最优解。
-3. `MAXN = 11`：`n` 最大 10，留一位余量（与原 java 一致）。
+3. `MAXN = 11`：`n` 最大 10，留一位余量。
 4. 全程 `int` 够：伤害最大 2×10^6，`r - dmg` 最负也就 -10^6 量级。
 5. 多组数据靠 `main` 每次重新覆盖 `kill[] / blood[]` 前 `n` 位，`f` 跑完后数组是某个排列，不影响下一组。
 
@@ -149,7 +149,7 @@ do {
 
 **边界与易错**：
 
-1. **平方溢出**：`num` 可以到 `10^{10}` 量级，`num * num` 会到 `10^{20}`，超出 `long long`。原 java 的 `long` 乘法静默回绕（垃圾值再被区间条件挡掉），C++ 有符号溢出是 UB。本集两条路都给了：`Code02_SuperPalindromes.cpp` 用 `__int128` 承接平方再比 `r`，`Code02_SuperPalindromesCPP1.cpp`（课上标程）用 `num <= limit && safeSquare(num)` 先挡再看。
+1. **平方溢出**：`num` 可以到 `10^{10}` 量级，`num * num` 会到 `10^{20}`，超出 `long long`。C++ 有符号溢出是 UB。本集两条路都给了：`Code02_SuperPalindromes.cpp` 用 `__int128` 承接平方再比 `r`，`Code02_SuperPalindromesCPP1.cpp`（课上标程）用 `num <= limit && safeSquare(num)` 先挡再看。
 2. 回文判定**不能反转整个数**：10 位数反转必溢出。原函数用首尾夹逼（见下一节），原作者注释就写着「注意这么写是为了防止溢出」。
 3. `limit = (long long) sqrt((double) r)` 是浮点开方再截断，`r` 恰是平方数时可能差 1。
 4. `L`、`R` 是 18 位字符串，`stoll` 之后仍在 `long long` 内，别用 `int`。
@@ -197,21 +197,6 @@ while (num != 0) {
 
 ---
 
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | 说明 |
-| --- | --- |
-| 64 位字面量 | 原 java 写 `1L`、`4000000008000000004L`；Windows 上 `long` 是 32 位，`...L` 装不下，C++ 必须写 `LL`（本集两张表全部改成 `LL`） |
-| 类内静态数组 | `public static int[] kill = new int[MAXN]` → `inline static int kill[MAXN];`（C++17，不用类外定义） |
-| 有符号溢出 | java 的 `long` 溢出静默回绕，C++ 是 UB。超级回文数用 `__int128` 承接平方，或先 `num <= limit` 挡一道 |
-| 无解哨兵 | `Integer.MAX_VALUE` → `INT_MAX`（`bits/stdc++.h` 已带），且只在输出时转 `-1` |
-| 字符串转数 | `Long.parseLong` → `stoll`；`String.valueOf(long)` → `to_string` |
-| 名字遮蔽 | 结构体里有个 `static void swap(int,int)`，成员函数里写 `swap(i, j)` 解析到成员，不会误调 `std::swap`；但外部调用要写全名 |
-| 输入输出 | 原 java 是 `BufferedReader + StreamTokenizer + PrintWriter`；C++ 用关同步的 `cin/cout`，`while (cin >> t)` 对应 `nextToken() != TT_EOF` |
-| 提交形态 | LeetCode 题把 struct 名改成 `Solution`；牛客题改成 `Main` |
-
-数据范围：打怪 `1 ≤ n ≤ 10`、`1 ≤ m、x[i]、y[i] ≤ 10^6`；超级回文数 `1 ≤ len(L), len(R) ≤ 18`；回文数 `int` 全范围。
-
 <details>
 <summary>编译、自测与验证记录（点开）</summary>
 
@@ -241,6 +226,5 @@ all pass
 ```
 
 - 对拍方式：打怪题用独立的 `next_permutation` 暴力（模拟每一刀、取最早打死的刀数）当标准答案，`n = 1..9` 随机 320 组 + `n = 10` 两组满量 10!；超级回文数用「枚举 `x ≤ 10^7` + 字符串判回文 + `isqrt` 判平方」当标准答案，四份实现各跑 300 组小区间，再用 86 个表项当区间端点钉 `sqrt` 取整边界，最后 60 组大区间四实现互拍；回文数用字符串版对拍 `-10^5..10^5` 全量 + `int` 边界。
-- 数据范围：见文末「Java 与 C++ 的差异」下方一行。
 
 </details>

@@ -72,7 +72,7 @@ return i;
 3. LeetCode 会**反复 new TreeAncestor**（一堆测试共用静态数组），所以 `fill(head, head + n, 0)` 必须按当前 `n` 清，不能只清一次。
 4. 节点编号 0-based，`head` 要从 0 开始清、`for (i = 1; i < n; i++) addEdge(parent[i], i)`，根 0 没有入边。
 5. `deep[0] = 0` 保证了「目标层」判断不会误伤 0 号哨兵。
-6. 这份实现是 `static` 成员 + 内层类，Java 里内层类带静态成员要 Java 16+，LeetCode 现在默认够；C++ 无此限制。
+6. 这份实现是 `static` 成员 + 内层类，LeetCode 现在默认够；C++ 无此限制。
 
 **自测**：树上 0-1、0-2、1-3、1-4、2-5、2-6（`parent = [-1,0,0,1,1,2,2]`），查 `(3,1) (5,2) (6,3) (2,0)` 应得 `1 / 0 / -1 / 2`（本次已运行）。第三问专抓「跳出头没判 -1」：6 的深度是 3，往上 3 步正好出根。`tests.cpp` 另有 200 组随机树逐点暴力对拍、10000 点链的 k=0 / k=deep-1 / k=deep 三连、50000 点菊花与随机树边界。
 
@@ -84,7 +84,7 @@ return i;
 
 **关键观察**：LCA 的两步都靠「深度」和「`2^p` 跳」。第一步把深的那个提到与浅的同深，第二步**不看深度、只看「跳完是否还不同」**：从大往小试，只要 `stjump[a][p] != stjump[b][p]` 就同时跳，跳到最后停在 LCA 的两个不同儿子上，再往上一步就是答案。
 
-**为什么按这几版演进**：逻辑上只有一份（`Multiply1` 的递归 dfs）；`Multiply2` 把 dfs 改成显式栈 `ufe[][]` 存 `(u, f, e)` 三元组。原因在注释里写得很直白——洛谷这道题的数据很毒，50 万点长链会让 Java 递归爆栈，C++ 虽然常能过，但本地 w64devkit 的 2MB 线程栈同样会爆。两版**倍增部分一字不差**，只换了 dfs 的写法。
+**为什么按这几版演进**：逻辑上只有一份（`Multiply1` 的递归 dfs）；`Multiply2` 把 dfs 改成显式栈 `ufe[][]` 存 `(u, f, e)` 三元组。原因在注释里写得很直白——洛谷这道题的数据很毒，C++ 虽然常能过，但本地 w64devkit 的 2MB 线程栈同样会爆。两版**倍增部分一字不差**，只换了 dfs 的写法。
 
 **状态与不变量**：`deep[u]` 是 u 在第几层（根为 1，`deep[0] = 0`）；`stjump[u][p]` 是 u 往上 `2^p` 步的点（越过根就是 0）。不变量是「表在 dfs 入口就填满，任何时刻查询都只读已经填好的行」。
 
@@ -154,22 +154,6 @@ father[u] = f;
 **复杂度**：`O((n + m) · α(n))` 时间（并查集近 O(1)），空间 `O(n + m)`。
 
 ---
-
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | 说明 |
-| --- | --- |
-| 内层类带 `static` | Java 里 inner class 有静态成员要 Java 16+，LeetCode 默认满足；C++ 内层 `struct` 随便写，统一用 `inline static` 省掉定义 |
-| 数组叫 `next` / `stack` | Java 写在类里无所谓；C++ 若挪成全局会跟 `std::next`、`std::stack` 撞名，所以全部留在 `struct` 里当静态成员 |
-| `Arrays.fill(arr, lo, hi, v)` | C++ 是左闭右开 `fill(arr + lo, arr + hi, v)`，**`hi` 也要照抄**：Code01 清 `0..n-1`，Code02/03 清 `1..n` |
-| `new int[MAXN]` 静态 | `inline static int arr[MAXN]`；40MB 的 `stjump` 必须放静态区，别放函数栈 |
-| `StreamTokenizer` + `PrintWriter` | `cin` / `cout` 加 `ios::sync_with_stdio(false)`，`endl` 一律 `'\n'` |
-| 递归的栈 | Java 默认栈深约几千，50 万链直接 `StackOverflowError`；C++ 本地 w64devkit 默认线程栈 2MB 同样爆，测试时加 `-Wl,--stack,268435456`，或用 `Multiply2` / `Tarjan2` 的迭代版 |
-| `boolean[]` | `bool visited[MAXN]`，`fill(visited + 1, visited + n + 1, false)` |
-| `Objects` 比较 | 全是 `int`，无装箱；C++ 直接用 `==`，别手滑写 `strcmp` 之类 |
-| `TreeAncestor(int n, int[] parent)` | C++ 用 `const vector<int>&`，`parent.size()` 取长度；LeetCode 提交时把内层 `struct` 提出来改名即可 |
-
-数据范围：Code01（LeetCode 1483）`n ≤ 5×10⁴`，`MAXN = 50001`、`LIMIT = 16`；Code02/Code03（P3379）`n, m ≤ 5×10⁵`，`MAXN = 500001`、`LIMIT = 20`。全部用 `int` 足够。
 
 <details>
 <summary>编译、自测与验证记录（点开）</summary>

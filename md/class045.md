@@ -159,21 +159,6 @@ return fix;
 
 ---
 
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | 说明 |
-| --- | --- |
-| 静态二维数组 | 本集三棵树的 `tree` 分别是 `2000001×12`、`3000001×2`、`10001×26` 个 `int`（约 96 MB / 24 MB / 1 MB），必须是类里的 `inline static`。写成函数局部变量就上栈、当场崩——这正是要加 `-Wl,--stack` 的那类问题的来源，本集都不需要 |
-| 字符串拼接 | `StringBuilder` + `setLength(0)` → `string` + `clear()`；`append(int)` → `to_string(int)` |
-| 前导零 | `Integer.numberOfLeadingZeros(x)` → `__builtin_clz((unsigned)x)`；`x == 0` 必须特判（UB） |
-| `null` 哨兵 | 原 java 用 `String[] end` 且以 `end[t] != null` 表示「这里有个词」；C++ 没有 null 字符串，补 `bool hasEnd[]`，`end[t] = null` 改成 `end[t].clear()` |
-| 数组填充 | `Arrays.fill(tree[i], 0)` → `memset(tree[i], 0, sizeof(tree[i]))` |
-| 实例方法 | 原 java 的 `findMaximumXOR2` 没写 `static`，C++ 统一改成 `static` 方便对拍，逻辑不变 |
-| 提交形态 | Code01 是牛客核心代码模式，外层 struct 名改 `Solution`；Code02/Code03 是 LeetCode，改 `Solution` |
-| 递归与引用 | `dfs` 要修改网格：C++ 传 `vector<vector<char>>&`，不能加 `const`；C++ 的 `string` 传 `const string&` 避免拷贝 |
-
-数据范围：Code01 `1 <= m, n <= 1000`、单数组元素 ≤ `10^5`；Code02 `1 <= n <= 2*10^5`、`0 <= nums[i] <= 2^31-1`；Code03 `1 <= m, n <= 12`、`words.length <= 3*10^4`、`words[i].length <= 10`。
-
 <details>
 <summary>编译、自测与验证记录（点开）</summary>
 

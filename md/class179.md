@@ -24,17 +24,17 @@
 
 | 文件 | 原题 | 模式 |
 | --- | --- | --- |
-| [Code01_NiceDay1.cpp](../cpp/class179/Code01_NiceDay1.cpp) / [Code01_NiceDay2.cpp](../cpp/class179/Code01_NiceDay2.cpp) | [P3604](https://www.luogu.com.cn/problem/P3604) | ACM；java 版 / 作者 C++ 版 |
+| [Code01_NiceDay1.cpp](../cpp/class179/Code01_NiceDay1.cpp) / [Code01_NiceDay2.cpp](../cpp/class179/Code01_NiceDay2.cpp) | [P3604](https://www.luogu.com.cn/problem/P3604) | ACM；手写移植版 / 作者 C++ 版 |
 | [Code02_SimpleQuery1.cpp](../cpp/class179/Code02_SimpleQuery1.cpp) / [Code02_SimpleQuery2.cpp](../cpp/class179/Code02_SimpleQuery2.cpp) | [P5268](https://www.luogu.com.cn/problem/P5268) | ACM；两版逻辑相同 |
 | [Code03_LCP1.cpp](../cpp/class179/Code03_LCP1.cpp) / [Code03_LCP2.cpp](../cpp/class179/Code03_LCP2.cpp) | [P5112](https://www.luogu.com.cn/problem/P5112) | ACM；两版逻辑相同 |
 | [Code04_MaximumMatch1.cpp](../cpp/class179/Code04_MaximumMatch1.cpp) / [Code04_MaximumMatch2.cpp](../cpp/class179/Code04_MaximumMatch2.cpp) | [P4477](https://www.luogu.com.cn/problem/P4477) | ACM；两版逻辑相同 |
 | [Code05_Homework1.cpp](../cpp/class179/Code05_Homework1.cpp) / [Code05_Homework2.cpp](../cpp/class179/Code05_Homework2.cpp) | [P4396](https://www.luogu.com.cn/problem/P4396) | ACM；两版逻辑相同 |
-| [Code06_NotForget1.cpp](../cpp/class179/Code06_NotForget1.cpp) / [Code06_NotForget2.cpp](../cpp/class179/Code06_NotForget2.cpp) | [P5072](https://www.luogu.com.cn/problem/P5072) | ACM；java 卡常 / 作者 C++ 版 |
+| [Code06_NotForget1.cpp](../cpp/class179/Code06_NotForget1.cpp) / [Code06_NotForget2.cpp](../cpp/class179/Code06_NotForget2.cpp) | [P5072](https://www.luogu.com.cn/problem/P5072) | ACM；手写移植版 / 作者 C++ 版 |
 | [Code07_RabbitHole1.cpp](../cpp/class179/Code07_RabbitHole1.cpp) / [Code07_RabbitHole2.cpp](../cpp/class179/Code07_RabbitHole2.cpp) | [P4688](https://www.luogu.com.cn/problem/P4688) | ACM；两版逻辑相同 |
 | [Code08_YnoiCornfield1.cpp](../cpp/class179/Code08_YnoiCornfield1.cpp) / [Code08_YnoiCornfield2.cpp](../cpp/class179/Code08_YnoiCornfield2.cpp) | [P5355](https://www.luogu.com.cn/problem/P5355) | ACM；两版逻辑相同 |
 | [tests.cpp](../cpp/class179/tests.cpp) | — | `#define NO_MAIN` 后 include 全部 16 个实现，8 题随机对拍 + 题面样例 |
 
-`*1` 与 `*2` 不是两种算法：`*1` 是转写的 java 版逻辑，`*2` 是作者课上写的 C++ 版。题 1、题 6 的 java 版卡常，`*1` 注释里保留了原话；其余六题两版逻辑相同，差别只在输入输出和循环写法。
+`*2` 是作者课上写的 C++ 版。`*1` 注释里保留了原话；其余六题两版逻辑相同，差别只在输入输出和循环写法。
 
 ---
 
@@ -70,7 +70,7 @@ for (int i = 0; i < 26; i++) curAns += cnt[s ^ (1 << i)];
 
 删除同理（先 `cnt[s]--`，再减配对）。`cnt` 直接开 `1 << 26` 个 int，约 256MB——这是本题最硬的约束。
 
-**边界与易错**：`n,m` 上限是 6×10^4（不是 1e5），`MAXN` 取 60002；掩码表 2^26 必须开静态区，栈上必爆；`curAns` 用 `long long`（最多约 1.8e9 对，int 会溢出）。java 版逻辑正确但卡常，过题看 `Code01_NiceDay2`。
+**边界与易错**：`n,m` 上限是 6×10^4（不是 1e5），`MAXN` 取 60002；掩码表 2^26 必须开静态区，栈上必爆；`curAns` 用 `long long`（最多约 1.8e9 对，int 会溢出）。过题看 `Code01_NiceDay2`。
 
 **自测**（本次已运行，两版一致）：`4 2 / abba / 1 2 / 1 4` → `2`、`8`。[1,2]="ab" 里达标的是 `a`、`b` 两个单字符子串（`ab` 有 a、b 两个奇数字符，不达标）；[1,4] 的 5 个前缀掩码 `0, a, ab, ab, b` 两两 10 对里，只有 `0-ab`、`0-ab`、`a-b` 这 3 对不达标，故 8 对。
 
@@ -172,7 +172,7 @@ static void add(int x) { numCnt[x]++; blockCnt[bi[x]]++; if (numCnt[x] == 1) blo
 
 ## 七、Code06：P5072 盼君勿忘
 
-**题目**：m 次查询 `l r p`，把 arr[l..r] 的每个子序列的去重累加和都加起来，% p 输出。`1 ≤ n,m,arr[i] ≤ 1e5`，`1 ≤ p ≤ 1e9`。java 版卡常。
+**题目**：m 次查询 `l r p`，把 arr[l..r] 的每个子序列的去重累加和都加起来，% p 输出。`1 ≤ n,m,arr[i] ≤ 1e5`，`1 ≤ p ≤ 1e9`。
 
 **关键观察**：按「出现次数 t」把数分组。窗口长度 len，出现 t 次的数 v 被计入多少个子序列？含至少一个 v、其余任选：`(2^t - 1) * 2^(len-t) = 2^len - 2^(len-t)`。所以答案 = `Σ_t (2^len - 2^(len-t)) * sum[t]`，其中 `sum[t]` 是出现次数恰好 t 的**所有数之和**。
 
@@ -242,22 +242,6 @@ for (int x = 1; x < blen; x++) {                    // blen ≈ 316
 **自测**（本次已运行）：`5 5 / 1 2 3 4 5 / 1 1 5 1 / 2 1 5 3 / 3 1 5 6 / 4 1 5 2 / 1 1 2 5` → `yuno yuno yuno yuno yumi`（1..5 里 2-1=1；1+2=3；2×3=6；4/2=2；差 5 凑不出）。
 
 **复杂度**：O((n+m)√n + m·MAXV/64) 位运算 + 商部分 O(√MAXV · n + m√MAXV)；空间 O(n + MAXV/8)。
-
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | 说明 |
-| --- | --- |
-| 静态数组 | 本集数组极大（题 1 的 2^26 掩码表、题 7 的 30000 个 bitset），一律 `inline static`，栈上必爆；`-Wl,--stack` 只是保险 |
-| `Arrays.fill` | → `memset(a, 0, sizeof(a))`；只清一段时 `memset(pre + 1, 0, MAXV * sizeof(int))`（题 8 的 special 里每次换 x 都要重置） |
-| `Integer.bitCount` | → `__builtin_popcount`；题 7 用的是 `bitset::count()`，别混用 |
-| `BitSet` | java 的 `BitSet` 可变长、按需分配；C++ `bitset<N>` 长度固定。题 7 每批 30000 个 `bitset<100001>` 正好 375MB，只敢开 30000 个 |
-| 位运算取交 | `BitSet.and()` 原地改，C++ 是 `a &= b`；题 7 第一条区间要 `=`、后续才 `&=`，靠 `hasSet` 标记 |
-| 自然溢出 | 题 3 的 64 位哈希直接用 `unsigned long long`/`long long` 溢出即可，不要加 `% MOD`（加了就和 java 的 long 溢出语义不一致） |
-| `ArrayList` | 题 8 的商查询桶 → `headq[MAXB] + nextq[MAXN]` 链式前向星 |
-| 类名 | 原 `Main`/`Solution` → `struct CodeNN_Name`，逐行转写后类名保留为结构体名，`main` 里 `using C = CodeNN_Name;` |
-| 输入输出 | 题 1、题 3、题 6、题 8 数据量大，`ios::sync_with_stdio(false); cin.tie(nullptr);` 必加 |
-
-数据范围差异提醒：题 1 `n,m ≤ 6×10^4`（掩码表 2^26）；题 3 `n ≤ 3×10^6`（数组 130MB，`n²m ≤ 1e15` 才是真约束）；题 7 `m ≤ 1e5` 但每批只放 30000 条。
 
 <details>
 <summary>编译、自测与验证记录（点开）</summary>

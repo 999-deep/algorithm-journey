@@ -282,19 +282,6 @@
 
 ---
 
-## Java 与 C++ 的差异
-
-| Java 写法 | C++ 写法 | 容易踩的坑 |
-| --- | --- | --- |
-| `static class` + `static long[]` | 结构体成员 / `inline static` | 边数组按「边数×2」开，210 有几题边数是 n² 级 |
-| `FastReader` 手写 buffer | `ios::sync_with_stdio(false); cin.tie(nullptr);` | 读 double 时 `cin >> x` 够用，别用 `%lf` 混搭 |
-| `PriorityQueue<long[]>` 按 `a[0]` 比 | `struct Node { ll first; int second; operator< }` | 大根堆要反写，否则变成最大费用 |
-| `Arrays.fill(h, INF)` | `for` 循环 | 每次 `check`/`ssp` 都要重置 h、dist、flow、vis |
-| 每次 check 新建图对象 | 清空 `cntg = 1` 再重建 | 不清空会读到上一轮的死边，答案随机 |
-| `double` 费用 + `long` 势能 | 费用、势能都 double | 混用 int 会截断出 1e-7 级误差，二分收敛到错值 |
-| `long`（Java 64 位） | `long long` | Windows 的 `long` 是 32 位，直接照抄会溢出 |
-| 递归 Tarjan | 递归 Tarjan（同款） | n=2e5 的链会爆栈，本地要加 `-Wl,--stack,268435456` |
-
 ---
 
 <details><summary>编译、自测与验证记录（点开）</summary>

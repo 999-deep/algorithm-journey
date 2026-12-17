@@ -114,7 +114,7 @@ if (cur->left == nullptr && cur->right == nullptr) {          // 只认叶子
 
 **状态与不变量**：进入 `f(cur, ..., sum, path)` 时，`path` 里放的正好是「从根到 `cur` 的父亲」这条链，`sum` 是这条链的节点和。所以叶节点要判的是 `sum + cur->val == aim`，子节点调用时传的是 `sum + cur->val`。
 
-**边界与易错**：① 必须**到叶子**才收答案，路径中途相等不能收；② `ans.push_back(path)` 是深拷贝，C++ 的 `vector` 拷贝构造天然做到，Java 里必须手写 `new ArrayList<>(path)`；③ 两个 `if` 都走完之后再 `pop_back`，不要在中间撤——撤早了兄弟分支的路径就断了。
+**边界与易错**：① 必须**到叶子**才收答案，路径中途相等不能收；② `ans.push_back(path)` 是深拷贝，C++ 的 `vector` 拷贝构造天然做到，③ 两个 `if` 都走完之后再 `pop_back`，不要在中间撤——撤早了兄弟分支的路径就断了。
 
 **自测**：LeetCode 样例 `[5,4,8,11,null,13,4,7,2,null,null,5,1]`，`aim = 22`，应输出两条 `5 4 11 2` 和 `5 8 4 5`（本次已运行，输出正是这两行）。能抓到「收到非叶子路径」和「没复制、答案全变成最后一条路径」两种错。
 
@@ -168,7 +168,7 @@ return lok && rok && lmax < head->val && head->val < rmin;
 
 **状态与不变量**：`isValidBST1` 里 `pre` 恒为「中序序列里上一个节点」；`isValidBST2` 里 `min/max` 恒为「刚返回的那棵子树的极值」，空节点时置成 `LLONG_MAX/LLONG_MIN` 让比较自然成立。
 
-**边界与易错**：① 节点值可能取到 `INT_MIN/INT_MAX`，所以极值要用 64 位——**Java 的 `long` 是 64 位，C++ MinGW 的 `long` 只有 32 位，必须写 `long long`**；② 必须是严格递增，`>=` 就错（有重复值不是 BST）；③ `isValidBST1` 每次调用要把 `r = 0`；④ 手写栈数组要够大（题面节点数最多约 1e4，这里开 `10001`）。
+**边界与易错**：① 节点值可能取到 `INT_MIN/INT_MAX`，C++ MinGW 的 `long` 只有 32 位，必须写 `long long`**；② 必须是严格递增，`>=` 就错（有重复值不是 BST）；③ `isValidBST1` 每次调用要把 `r = 0`；④ 手写栈数组要够大（题面节点数最多约 1e4，这里开 `10001`）。
 
 **自测**：`[2,1,3]` 两版都应输出 `true`（本次已运行，输出两行 `true`）。建议自测：`[5,1,4,null,null,3,6]` 应输出 `false`——抓「只比父子」这个最典型的错。
 
@@ -226,19 +226,6 @@ yes = y; no = n;          // 最后再写回全局，中间不能覆盖
 **复杂度**：时间 `O(n)`（每个节点一次后序），空间 `O(h)`。
 
 ---
-
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | 说明 |
-| --- | --- |
-| `TreeNode` 放哪 | 原 Java 是 `public static class TreeNode`；C++ 里嵌进外层 `struct`，写成 `Code01_...::TreeNode`，否则 `tests.cpp` 同时 include 7 个 cpp 会重名冲突 |
-| 类内静态变量 | `public static boolean balance` → `inline static bool balance = true;`（C++17 类内定义，不用再写一次类外定义） |
-| `long` 的宽度 | Java `long` 64 位；MinGW 的 `long` 是 32 位。Code05 的 `min/max` 必须写 `long long`，否则 `INT_MIN/INT_MAX` 一类值直接判错 |
-| `null` | → `nullptr`；`TreeNode*` 的判空写 `cur == nullptr` |
-| 数组栈 | `TreeNode[] stack = new TreeNode[MAXN]` → `inline static TreeNode* stack[10001];`，`r` 当栈顶指针 |
-| 返回集合 | `List<List<Integer>>` → `vector<vector<int>>`；`ans.add(new ArrayList<>(path))` → `ans.push_back(path)`（自动深拷贝） |
-| 递归深度 | 本集测试含 5000~10000 节点的单链，编译要加 `"-Wl,--stack,268435456"`，否则 Windows 默认 1MB 栈直接崩 |
-| 演示入口 | 原 Java 只有 LeetCode 方法没有 `main`；本项目的 `main` 全包在 `#ifndef NO_MAIN` 里，测试文件 `#define NO_MAIN` 后 include |
 
 <details>
 <summary>编译、自测与验证记录（点开）</summary>

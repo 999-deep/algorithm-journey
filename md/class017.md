@@ -69,7 +69,7 @@ static void f(TreeNode *head) {
 **边界与易错**：
 - 判空必须在最前面。放到打印之后就变成解引用空指针。
 - 别把「经过」当成「访问」：经过三次，真正干活只在其中一处。
-- 深链上递归深度 = 节点数。Java 抛 `StackOverflowError`，C++ 直接爆栈；本集 tests 用 20000 深左链跑过，默认 1MB 栈能过，再深就要显式栈或加 `-Wl,--stack,...`。
+- 深链上递归深度 = 节点数。C++ 直接爆栈；本集 tests 用 20000 深左链跑过，默认 1MB 栈能过，再深就要显式栈或加 `-Wl,--stack,...`。
 
 **自测**：把递归序打印出来，长度必须是 21，每个值恰好出现 3 次（本次已运行，临时探针输出与上面逐项一致）。这条能抓到「判空写在标记后面」——那样空孩子也会贡献项，总数不再是 3n。
 
@@ -128,17 +128,6 @@ posOrder(head->left); posOrder(head->right); cout << head->val << " ";
 **复杂度**：时间 O(n)，每个节点打印一次、进函数一次；空间 O(h) 系统栈，最好 O(log n)、最坏 O(n)。
 
 ---
-
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | 说明 |
-| --- | --- |
-| 字段默认值 | Java 的 `left/right` 默认 `null`；C++ 裸指针不初始化就是野指针，必须在构造里写 `left(nullptr), right(nullptr)` |
-| 判空 | `head == null` → `head == nullptr`，别用 `NULL` |
-| 打印 | `System.out.print(head.val + " ")` → `cout << head->val << " "`；`println()` → `cout << "\n"` |
-| 类结构 | Java 是 `public static class TreeNode` 嵌在外层类里；C++ 用 `struct` 嵌套，外部类型写 `BinaryTreeTraversalRecursion::TreeNode`，测试里 `using Tree = ...` 简化 |
-| 静态方法 | Java `static` → C++ `static` 成员函数，调用 `Tree::preOrder(head)` |
-| 内存 | 演示和 tests 都不 `delete`：节点归调用方/进程；而且递归析构深树会二次爆栈，要释放得用迭代后序 |
 
 <details>
 <summary>编译、自测与验证记录（点开）</summary>

@@ -102,12 +102,12 @@ static void u(int i, int j) {
 }
 ```
 
-`down(i, v)` 是「把以 i 为头的整棵树每个节点的 `num` 加 v，并把 i 的标记清零」，用**显式栈做先序遍历**（原 Java 递归版在 3×10⁵ 的链上会爆栈）。因为总是摊平较小的集合，每个节点被摊平的次数是 O(log n)，总复杂度 O(n log n)。
+`down(i, v)` 是「把以 i 为头的整棵树每个节点的 `num` 加 v，并把 i 的标记清零」，用**显式栈做先序遍历**。因为总是摊平较小的集合，每个节点被摊平的次数是 O(log n)，总复杂度 O(n log n)。
 
 **边界与易错**：
 - `a1(i, v)` 的顺序不能乱：`remove(i)` → `num[i] = num[i] + add[h] + v`（**先把原集合的标记结清**）→ `father[i] = i; size[i] = 1; add[i] = 0` → `addHead(i)` → `u(l, i)` 合并回去。
 - `remove(i)` 要返回整棵树的头；删的若是堆头，直接用 `merge(left, right)`；否则要沿 `up[]` 往上修 `dist` 并重试交换左右儿子（与 154 断罪者同一段代码）。
-- `heads` 是**可重复**的（不同集合可能堆头值相同），原 Java 用 `TreeMap<Integer,Integer>` 记重数，C++ 用 `multiset` 天然共存；`minusHead` 要 `find` 到那份再 `erase(it)`，不能 `erase(值)`（会删光所有相同值）。
+- `heads` 是**可重复**的（不同集合可能堆头值相同），C++ 用 `multiset` 天然共存；`minusHead` 要 `find` 到那份再 `erase(it)`，不能 `erase(值)`（会删光所有相同值）。
 - `size[]` 只在 `u`/`a1` 里维护，`merge` 本身不碰它；`a1` 里拆出来的那半棵树 `size[l] = size[h] - 1`，而 `size[h]` 要在 `remove` 之前读。
 - `f1(i) = num[i] + add[find(i)] + addAll`；`f2(i) = num[h] + add[h] + addAll`（h 是集合头，即集合最大值）。
 
@@ -163,7 +163,7 @@ treePop(x, i)      : rt[i] = pop(rt[x]);                   size[rt[i]] = size[rt
 
 **边界与易错**：
 - **节点池会爆**：`MAXT = 2000001`，每次 `merge` clone O(log n)，一万个版本会很吃节点。代码里有 `if (cnt > MAXT - 100000)` 的提前报警，比越界好定位。
-- `init`/`clone` 里 `size = 0`、`pre = 0` 这类清零必须显式写。原 Java 靠「数组全新」隐式保证，C++ 版在同一个进程里反复跑（`run(seed)`）就会串。
+- `init`/`clone` 里 `size = 0`、`pre = 0` 这类清零必须显式写。C++ 版在同一个进程里反复跑（`run(seed)`）就会串。
 - `treePop` 前要判 `size[rt[x]] == 0`，空堆 pop 后还是空。
 - 对数器用 `vector<priority_queue<int, vector<int>, greater<int>>>` 存每个版本的暴力答案：每步生成新版本后比对**这一个版本**，全部生成完再回扫**所有版本**——两段都要有，只比最新版本抓不到「污染旧版本」的错。
 
@@ -255,18 +255,6 @@ if (to[h] != 0 && rt[to[h]] != 0) heapAdd(rt[to[h]], w + cost[rt[to[h]]]);  // �
 **复杂度**：dijkstra O((n+m) log n)，建可持久化左偏树 O(m log m)，展开 O(k log k)，总 O((n+m) log n + k log k)，k 是能负担的旅行次数。
 
 ---
-
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | 说明 |
-| --- | --- |
-| 类 → struct | 每个文件一个 `struct` + `inline static` 数组，10 个实现能同时 include 进 `tests.cpp` |
-| 数值类型 | 城池攻占、棘手的操作的权值全部 `long long`（攻击力会乘爆 int）；k短路的边权 `double`，`INF = 1e18` |
-| 有序表 | 棘手的操作原 Java 用 `TreeMap<Integer,Integer>` 计重，C++ 改 `multiset<int>`；`erase` 必须传迭代器 |
-| 递归 → 迭代 | 棘手的操作的 `down`（整棵树摊平）原 Java 递归先序，3×10⁵ 链会爆栈 → C++ 改显式栈；`recycle` 同理 |
-| 命名冲突 | 局部变量 `max` 遮蔽 `std::max` → `mx`；字段 `stack` 与 `std::stack` → `sta` |
-| 0 号位 | 城池攻占的 `prepare()` 必须清 `0..n`（存活骑士会并进 `top[0]`），C++ 版注释记录了「同一进程多轮 → 指针成环 → 死循环」的坑 |
-| 2 号文件 | 每题的 `*2.cpp` 是原作者的 C++ 版（整段代码以注释写在 Java 文件里），逻辑与 1 版完全一致 |
 
 <details>
 <summary>编译、自测与验证记录（点开）</summary>

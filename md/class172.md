@@ -17,7 +17,7 @@
 - [作诗：区间内出现正偶数次的数（P4135）](#p5)
 - [文本编辑器：块状链表（P4008）](#p6)
 
-**文件**：每题两版，1 是 Java 版逻辑的 C++ 移植（fread 快读），2 是源码里注释掉的 C++ 版（cin / cout），算法逐行一致。
+**文件**：每题两版，2 是源码里注释掉的 C++ 版（cin / cout），算法逐行一致。
 
 - [Code01_GiveAway1.cpp](../cpp/class172/Code01_GiveAway1.cpp) · [Code01_GiveAway2.cpp](../cpp/class172/Code01_GiveAway2.cpp)
 - [Code02_Magic1.cpp](../cpp/class172/Code02_Magic1.cpp) · [Code02_Magic2.cpp](../cpp/class172/Code02_Magic2.cpp)
@@ -171,7 +171,7 @@ for (int i = l, idx; i <= br[bi[l]]; i++) {
 - 同一块直接暴力数，别用 `modeCnt`。
 - `ans` 初值可能是 0（$l$、$r$ 所在块相邻时中间没有完整块），代码靠 `modeCnt` 的 0 初值兜底，不要另外特判。
 - 强制在线是**异或**解码：`l = x ^ lastAns`，`lastAns` 是上次输出；和 P4168 的加法取模不是一套规则。
-- `sortList` 用 `struct Node {int v, i;}` 是这题能过 64MB 的关键：Java 的 `int[MAXN][2]` 是 50 万个对象，C++ 的结构体只占 8 字节。
+- C++ 的结构体只占 8 字节。
 - `numCnt` 只按本次区间的零散元素清，别整体清空。
 
 **自测**：`5 3 / 1 2 2 3 3 / 1 5 / 0 1 / 1 1` → 解码后是 `[1,5]`、`[2,3]`、`[3,3]`，输出 `2`、`2`、`1`（本次已运行，两版一致）。
@@ -258,20 +258,6 @@ void split(int curb, int pos) {
 **复杂度**：块数约 $n/B=O(\sqrt n)$，`find` 与 `maintain` 都是 $O(\sqrt n)$ 级别的扫链；插入 / 删除额外 $O(\text{len}/B)$ 个新块；`get` 是 $O(\sqrt n + \text{len})$。空间 $O(n)$。
 
 ---
-
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | 说明 |
-| --- | --- |
-| 快读 | Java 用自定义 `FastReader(InputStream)`；C++ 第 1 版用 `fread` 缓冲区，第 2 版直接 `cin` + `sync_with_stdio(false)` |
-| 排序 | `Arrays.sort(a, l, r+1)` 对应 `std::sort(a+l, a+r+1)`；对象数组 + lambda 比较器对应 `std::sort` + 普通比较函数（P5048 的 `NodeCmp`） |
-| 二维数组 | Java `int[MAXB][MAXN]` 是「数组的数组」，行对象有额外头开销；C++ 是连续 BSS，`freq[401][100001]` 这种 150MB 的表只有 C++ 放得下 |
-| `int[MAXN][2]` | Java 是 50 万个两元素数组对象，P5048 因此过不了 64MB；C++ 换成 `struct Node` 后 8 字节一个 |
-| 数组拷贝 | `System.arraycopy` → `memcpy`（块状链表的 `linkAndWrite` / `merge` / `get`） |
-| 字符串 | Java 的 `String.equals` / `StringBuilder` → `strcmp` / 手写 `nextToken`；字符比较 `char` 在 C++ 里是整数，注意 `'A'` 而不是 `"A"` |
-| 数学函数 | `Math.sqrt` → `std::sqrt`（显式转 `double` 再取整，避免 `-Wextra` 警告）；`Math.min/max` → `std::min/max` |
-
-数据范围：P2801 的 $n\le10^6$、$m\le3000$；P5048 内存 64MB；P4008 总长度 $3\times10^6$。`arr` 里的值最大 $10^9$，`int` 足够，没有 `long long` 需求。
 
 <details>
 <summary>编译、自测与验证记录（点开）</summary>

@@ -47,7 +47,7 @@ private:
 
 - `empty()` 必须两栈都看：`in.empty() && out.empty()`。只看 `in`，刚倒完数据的那一刻会误判为空。
 - `pop` / `peek` 进门第一件事就是 `inToOut()`，否则 `out` 空时无元素可取。
-- C++ 的 `stack::pop()` 返回 `void`：必须 `int x = out.top(); out.pop();` 两步；Java 的 `out.pop()` 直接返回值。
+- C++ 的 `stack::pop()` 返回 `void`：必须 `int x = out.top(); out.pop();` 两步。
 - 漏掉 `out.empty()` 守卫不会崩，但顺序会错——见下面的自测。
 
 **自测**：main 里 `push(1) push(2)` 后 `peek / pop / empty`，实跑输出 `1 1 0`（本次已运行）。
@@ -92,20 +92,6 @@ for (int i = 0; i < n; i++) { que.push(que.front()); que.pop(); }
 **复杂度**：空间 O(n)；`push` O(n)（要轮转当前全部元素），`pop` / `top` / `empty` O(1)。连续 n 次 push 总计 O(n²)——拿 push 换其余操作的 O(1)，和上一题正好相反。
 
 ---
-
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | 说明 |
-| --- | --- |
-| 容器对应 | `Stack<Integer>` → `std::stack<int>`；`LinkedList` 当队列用 → `std::queue<int>`。C++ 的适配器默认构造即空，没有 Java 的 `new` |
-| `pop` 语义 | Java 的 `pop()` 删除并返回；C++ 的 `pop()` 只删、返回 `void`，必须先 `top()` 再 `pop()`。本集最容易踩的坑 |
-| 取栈顶 | Java `peek()` → C++ `top()`；队列侧 Java `poll/peek` → C++ `front()+pop()` / `front()` |
-| 内部类 | 原 Java 的 `MyQueue` / `MyStack` 是 `ConvertQueueAndStack` 的内部类，C++ 写成同名嵌套 struct，访问写 `ConvertQueueAndStack::MyQueue` |
-| 访问控制 | 原 `inToOut()` 是 `private`，C++ 用 `private:` 段保留，其余接口放回 `public:` |
-| 提交类名 | 这两题 LeetCode 要的类名就是 `MyQueue` / `MyStack`（不是 `Solution`），提交时把内层 struct 提成顶层即可 |
-| 入口 | 原 Java 没有 `main`（纯设计题），cpp 补了一个最小自测 `main`，用 `#ifndef NO_MAIN` 包住供 tests 复用 |
-
-数据范围：LeetCode 232 / 225 都只保证"调用合法"（不空取），元素是 `int`，全程无溢出风险。
 
 <details>
 <summary>编译、自测与验证记录（点开）</summary>

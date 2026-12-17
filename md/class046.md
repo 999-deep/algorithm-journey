@@ -96,7 +96,7 @@ if (!map.count(sum)) map[sum] = i;                             // ② 后放，�
 
 **边界与易错**：
 
-- 多组数据的 `map.clear()` 必须放在 `compute()` 第一行（原 java 就是），漏了会串组。
+- 多组数据的 `map.clear()` 必须放在 `compute()` 第一行，漏了会串组。
 - 「最早出现」写成「最新出现」，最长直接退化成最短。
 - `sum` 沿用 `int`，需要元素量级保证总和不出 `2³¹`。
 
@@ -152,7 +152,7 @@ p == q   ⟺   区间和 == 0
 
 **状态与不变量**：`map[前缀和] = 最早位置`；前缀和落在 `[-n, n]`，最多 `2n+1` 种取值。
 
-**关键一步**：`P[r+1] - P[l] = 0 ⟺ P[l] = P[r+1]`，即「同一个前缀和出现两次，中间那段和为 0」。原 java 写成 `if/else`：
+**关键一步**：`P[r+1] - P[l] = 0 ⟺ P[l] = P[r+1]`，即「同一个前缀和出现两次，中间那段和为 0」。
 
 ```cpp
 if (map.count(sum)) ans = max(ans, i - map[sum]);  // 见过就更新，不覆盖位置
@@ -219,7 +219,7 @@ if (map.count(find)) ans = min(ans, i - map[find]);
 map[cur] = i;      // 注意：没有 if，直接覆盖
 ```
 
-`find` 用三元式而不是 `%`，是因为 `cur - mod` 可能为负，C++/Java 的 `%` 都向零截断、负余数还是负的。
+`find` 用三元式而不是 `%`，是因为 `cur - mod` 可能为负。
 
 **一个能省掉判空的不变式**：最后一次循环 `i = n-1` 时 `cur == mod`，于是 `find == 0`；而 `0` 一定在 map 里（初始的 `-1`，或被某个余数为 0 的前缀覆盖）。所以 `ans` **一定被赋过值**，不会留着 `INT_MAX` 出去。判定只需 `ans == n ? -1 : ans`。
 
@@ -272,21 +272,6 @@ else map[status] = i;
 **复杂度**：时间 `O(n)`，空间 `O(2⁵) = O(1)`。
 
 ---
-
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | 说明 |
-| --- | --- |
-| `HashMap` → `unordered_map` | `containsKey(k)` 用 `find(k) != end()` 或 `count(k)`；`getOrDefault(k, 0)` 拆成 `count` 判断再取值；`put` 就是 `m[k] = v` |
-| 定长数组 | `Code07` 的 `int[32]` 直接 `int map[32]` + 循环填 `-2`，比 Java 的 `Arrays.fill` 更直白 |
-| 静态成员 | 原 `static int[] arr` / `static HashMap` 写成 `inline static`（C++17）；`MAXN` 用 `static const int` 才能当数组长度 |
-| `int` 溢出 | `Code02`/`Code03` 的 `sum`、`Code06` 的 `cur + nums[i]` 都保持 `int`，和原 java 一致；这两处离上界都不远，改数据范围要重算 |
-| 负数取模 | C++ 与 Java 的 `%` 都是向零截断，所以 `Code06` 的三元式两边行为相同；换 Python 就不成立 |
-| `move` 遮蔽 `std::move` | 类作用域优先于命名空间作用域，成员函数里写 `move(s[i])` 调到的就是返回 `0~4` 的那个，和原 java 一致 |
-| 输入输出 | ACM 两题用 `ios::sync_with_stdio(false); cin.tie(nullptr);`，多组数据 `while (cin >> n)` 等价于原 `StreamTokenizer` 读到 EOF |
-| 嵌套类 | `Code01` 的题面类是内部类 `NumArray`，C++ 保留为 `Code01_PrefixSumArray::NumArray`，避免在 `tests.cpp` 里撞名 |
-| 演示 main | 五个 LeetCode 文件原本没有 `main`，cpp 里补了最小演示，外面套 `#ifndef NO_MAIN`，`tests.cpp` 用 `#define NO_MAIN` 全部屏蔽 |
-| 提交改名 | 牛客两题把 `struct` 名改成 `Main`；LeetCode 五题改成 `Solution`（`Code01` 改内层 `NumArray`） |
 
 <details>
 <summary>编译、自测与验证记录（点开）</summary>

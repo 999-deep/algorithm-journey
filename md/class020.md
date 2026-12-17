@@ -59,7 +59,7 @@
 **边界与易错**：
 
 - **取整方向必须和划分配套**：`m = (l+r)/2` 向下取整，右半段从 `m+1` 起。若改用 `(l+r+1)/2` 却仍写 `[m+1, r]`，当 `l=0, r=1` 时 `m=1`，右半段变成 `[2,1]` 空区间，左半段还是 `[0,1]`——**区间不缩小，无限递归**。
-- **空数组**：原 Java 没有保护，`arr.length-1 = -1` 时 `f(arr,0,-1)` 不满足 `l == r`，`m = (0-1)/2 = 0`（Java 与 C++ 的整数除法都是向零取整），于是 `f(arr,1,-1) → m=0 → f(arr,1,0) → …` 一路栈溢出。C++ 版在 `maxValue` 里补了 `if (arr.empty()) return INT_MIN;`，非空数组的行为与原版完全一致。
+- 当数组为空时右边界是 `-1`，`f(arr,0,-1)` 不满足 `l == r`，`m = (0-1)/2 = 0`，于是 `f(arr,1,-1) → m=0 → f(arr,1,0) → …` 一路栈溢出。C++ 版在 `maxValue` 里补了 `if (arr.empty()) return INT_MIN;`，非空数组的行为与原来完全一致。
 
 **自测**：跑 `GetMaxValue.cpp` 的 main，输出 `数组最大值 : 8`（本次已运行）。这条能抓到两类错：划分写成 `[l, m-1]`/`[m, r]` 时会漏元素或死递归；合并写成 `min` 会输出 1。
 
@@ -75,7 +75,7 @@
 
 ```cpp
 static int maxValue(vector<int>& arr) {
-    if (arr.empty()) return INT_MIN;      // C++ 版补的保护，原 Java 没有
+if (arr.empty()) return INT_MIN;      // C++ 版补的保护
     return f(arr, 0, (int) arr.size() - 1);
 }
 // arr[l....r]范围上的最大值
@@ -90,7 +90,7 @@ static int f(vector<int>& arr, int l, int r) {
 
 `maxValue` 只是起手式，把「整个数组」翻译成「区间 `[0, n-1]`」；真正的递归全在 `f` 里。
 
-**为什么参数必须传引用**：Java 的 `int[]` 是引用语义，递归时不会拷贝数组；C++ 若写成 `vector<int> arr` 按值传，每层都拷一份，时间直接劣化成 `O(n log n)` 以上。这里保留原版的非 const 引用 `vector<int>&`，所以 `tests.cpp` 传 const 数组时要用 `const_cast`。
+递归时不会拷贝数组；C++ 若写成 `vector<int> arr` 按值传，每层都拷一份，时间直接劣化成 `O(n log n)` 以上。这里用非 const 引用 `vector<int>&`，所以 `tests.cpp` 传 const 数组时要用 `const_cast`。
 
 **边界与易错**：
 
@@ -99,7 +99,7 @@ static int f(vector<int>& arr, int l, int r) {
 - `l + r` 在 `int` 下理论上会溢出，但本集 n 只有 10⁶ 量级，不需要改成 `l + (r-l)/2`；真要处理超大下标再换。
 - 递归深度只有 ~20（n = 10⁶ 时），**不需要**改迭代——这正好是 PPT 第 4 条「确定不深就可以不改」的例子。
 
-**自测**：main 写死 `{3,8,7,6,4,5,1,2}`，预期输出 `数组最大值 : 8`（本次已运行，冒号前后各一个空格，与 Java 的 `println` 逐字对齐）。能抓到「漏掉右半段」——那样会输出 3 或 5。
+**自测**：main 写死 `{3,8,7,6,4,5,1,2}`，预期输出 `数组最大值 : 8`。能抓到「漏掉右半段」——那样会输出 3 或 5。
 
 **复杂度**：时间 `O(n)`（`2n-1` 次调用）、额外空间 `O(log n)`（系统栈）。同为 O(n)，它比一层循环常数大，意义在示范而不在优化。代入 master：`a=2, b=2, c=0`，`log₂2 = 1 > 0`，落在「子问题主导」档，得 `O(n^1) = O(n)`，与结点计数一致。
 
@@ -175,20 +175,6 @@ n * Σ_{k=0}^{log n} (log n - k) = n * (log n)(log n + 1) / 2 = O(n log²n)
 **复杂度**：结论 `O(n log² n)`，记忆即可。
 
 ---
-
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | 说明 |
-| --- | --- |
-| `int[]` → `vector<int>&` | Java 数组是引用语义，C++ 必须显式传引用，否则每层拷贝数组 |
-| `arr.length` → `(int) arr.size()` | `size()` 是 `size_t`，直接减 1 会下溢 |
-| `Math.max` → `std::max` | 参数类型要一致，`INT_MIN` 来自 `<climits>`（`bits/stdc++.h` 已含） |
-| 静态方法 | `public class GetMaxValue` 的静态方法写成 `struct GetMaxValue { static int ... }`，调用 `GetMaxValue::maxValue(arr)`；ACM 提交时类名改 `Main` |
-| 输出格式 | Java `println("数组最大值 : " + x)` 的冒号两侧空格要逐字保留，别改成全角 |
-| 空数组 | 原 Java 会栈溢出，C++ 版补 `return INT_MIN`，属于修缺陷不是改逻辑 |
-| 两个 main | 实现文件用 `#ifndef NO_MAIN` 包住 main，`tests.cpp` 里 `#define NO_MAIN` 后 include，避免重定义 |
-
-数据范围：本集是课堂示例，原 Java 没有题面和范围；按 `int` 下标与 `int` 元素处理，n 到 10⁶ 已在 tests 里压过。
 
 <details>
 <summary>编译、自测与验证记录（点开）</summary>

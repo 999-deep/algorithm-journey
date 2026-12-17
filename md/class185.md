@@ -23,15 +23,15 @@
 | 文件 | 原题 | 模式 |
 | --- | --- | --- |
 | [Code01_Wave1.cpp](../cpp/class185/Code01_Wave1.cpp) | [P6329](https://www.luogu.com.cn/problem/P6329) | ACM；点分树 + 动态开点线段树 |
-| [Code02_Game1.cpp](../cpp/class185/Code02_Game1.cpp) / [Code02_Game2.cpp](../cpp/class185/Code02_Game2.cpp) | [P10603](https://www.luogu.com.cn/problem/P10603) | ACM；java 原稿直译 / 原作者 C++ 版 |
+| [Code02_Game1.cpp](../cpp/class185/Code02_Game1.cpp) / [Code02_Game2.cpp](../cpp/class185/Code02_Game2.cpp) | [P10603](https://www.luogu.com.cn/problem/P10603) | ACM；手写移植版 / 原作者 C++ 版 |
 | [Code03_AtmTree1.cpp](../cpp/class185/Code03_AtmTree1.cpp) / [Code03_AtmTree2.cpp](../cpp/class185/Code03_AtmTree2.cpp) | [P10604](https://www.luogu.com.cn/problem/P10604) | ACM；前缀和+二分 / 排序数组+upper_bound |
-| [Code04_Fantasy1.cpp](../cpp/class185/Code04_Fantasy1.cpp) / [Code04_Fantasy2.cpp](../cpp/class185/Code04_Fantasy2.cpp) | [P3345](https://www.luogu.com.cn/problem/P3345) | ACM；java 原稿直译 / 原作者 C++ 版 |
+| [Code04_Fantasy1.cpp](../cpp/class185/Code04_Fantasy1.cpp) / [Code04_Fantasy2.cpp](../cpp/class185/Code04_Fantasy2.cpp) | [P3345](https://www.luogu.com.cn/problem/P3345) | ACM；手写移植版 / 原作者 C++ 版 |
 | [Code05_OpenStore1.cpp](../cpp/class185/Code05_OpenStore1.cpp) / [Code05_OpenStore2.cpp](../cpp/class185/Code05_OpenStore2.cpp) | [P3241](https://www.luogu.com.cn/problem/P3241) | ACM；强制在线 |
 | [Code06_ChengDu1.cpp](../cpp/class185/Code06_ChengDu1.cpp) / [Code06_ChengDu2.cpp](../cpp/class185/Code06_ChengDu2.cpp) | [P5311](https://www.luogu.com.cn/problem/P5311) | ACM；点分治+离线 |
 | [Code07_HideSeek1.cpp](../cpp/class185/Code07_HideSeek1.cpp) / [Code07_HideSeek2.cpp](../cpp/class185/Code07_HideSeek2.cpp) / [Code07_HideSeek3.cpp](../cpp/class185/Code07_HideSeek3.cpp) / [Code07_HideSeek4.cpp](../cpp/class185/Code07_HideSeek4.cpp) | [P2056](https://www.luogu.com.cn/problem/P2056) | ACM；1/2 点分树+可删堆，3/4 括号序线段树 |
 | [tests.cpp](../cpp/class185/tests.cpp) | — | 本地对拍器，内部 include 头文件方式不冲突 |
 
-> `*1` 是原 java 稿逐行转写，`*2` 是原作者自带的 C++ 版（仓库里同样放在 `src/class185/*.java`，只是内容是 C++）。两版对拍逐行一致，读哪版都行。
+> `*2` 是原作者自带的 C++ 版。两版对拍逐行一致，读哪版都行。
 
 ---
 
@@ -64,7 +64,7 @@ query(x,k): ans = addTree[x] 的 [0,k];  for (cur=x, fa=centfa[cur]; fa>0; cur=f
 1. 编码是 `x ^= lastAns`（异或），不是取模；update 操作不改变 lastAns，只有打印查询才更新。
 2. 点权是「改成 y」，所以 `add(x, y - arr[x])` 之后再 `arr[x] = y`，别直接加 y。
 3. 动态开点线段树下标范围 `[0, n-1]`（树上两点距离最大 n-1），空节点返回 0，`ls/rs` 为 0 表示没建。
-4. 主流程用迭代 `dfs3/dfs4`（原 java 的选择）：10⁵ 的链上递归求重心必爆栈。
+4. 主流程用迭代 `dfs3/dfs4`：10⁵ 的链上递归求重心必爆栈。
 
 **自测**：5 点链、点权全 1，输入点权在边之前（P6329 的真实格式是「第二行 n 个点权」，这点和很多题的边在前不同，我第一次就写错了）：
 
@@ -93,7 +93,7 @@ query(x,k): ans = addTree[x] 的 [0,k];  for (cur=x, fa=centfa[cur]; fa>0; cur=f
 
 **关键观察**：这是 P6329 的「区间加、单点查」对偶。修改一个半径 k 的球，在 a 这一层就是「到 a 距离 ∈ [0, k-d]」的一整段前缀 +v；查询 x 只关心自己的点权，于是沿祖先链把这些前缀加全部累加即可。前缀加 + 单点查 → 用差分：`BIT.add(0, v); BIT.add(lim+1, -v)` 或者直接在「距离」上做树上差分一样的标记，查询时前缀和。
 
-**为什么按两版演进**：`Code02_Game1` 是 java 原稿的直译（点分树 + 每层距离 BIt，`FastReader` 快读）；`Code02_Game2` 是原作者同一题的 C++ 写法，结构更贴 C++（全局数组 + cin）。两版对拍逐行一致，`Game2` 更适合当模板抄。
+**为什么按两版演进**：`Code02_Game1` 是直译版（点分树 + 每层距离 BIT，`FastReader` 快读）；`Code02_Game2` 是原作者同一题的 C++ 写法，结构更贴 C++（全局数组 + cin）。两版对拍逐行一致，`Game2` 更适合当模板抄。
 
 **关键一步**：
 
@@ -186,7 +186,7 @@ int compute(int u) {                      // u 是点分树节点，从全树重
 
 `cent[e]` 在 `centroidTree` 建树时对 `!vis[v]` 的邻居设好；指向点分树父亲的那条边不设，因为那是「来路」，已经证明不会更优。
 
-**为什么按两版演进**：`Code04_Fantasy1` 是 java 原稿直译（迭代 dfs + array 版），`Code04_Fantasy2` 是原作者 C++ 版（cin/cout）。两版 1e5 规模对拍逐行一致。
+`Code04_Fantasy2` 是原作者 C++ 版（cin/cout）。两版 1e5 规模对拍逐行一致。
 
 **边界与易错**：
 
@@ -263,7 +263,7 @@ for (cur=u, fa=centfa[cur]; ; cur=fa, fa=centfa[cur]) {
 
 **关键一步**：把「解锁的点」和「本层要讨论的询问」都按右端点 `nr / r` 排序，一遍扫描：扫到一个点就把 `BIT` 里该颜色的「最右可行左边界 nl」更新（同色只留 nl 最大的那个，因为 nl 越大越容易被 l 满足）；扫到询问就查「nl ≥ l 的颜色个数」。答案取所有层的最大值。
 
-**为什么按两版演进**：`Code06_ChengDu1` 是 java 原稿直译（`struct` 封装、`FastReader`、三数组手写快排，为避开 `std::sort` 名字冲突改名 `sortList`）；`Code06_ChengDu2` 是原作者 C++ 版（全局数组 + `Node/Ques` 结构体 + `std::sort`）。两版 1e5 对拍逐行一致。
+**为什么按两版演进**：`Code06_ChengDu1` 是直译版（`struct` 封装、`FastReader`、三数组手写快排，为避开 `std::sort` 名字冲突改名 `sortList`）；`Code06_ChengDu2` 是原作者 C++ 版（全局数组 + `Node/Ques` 结构体 + `std::sort`）。两版 1e5 对拍逐行一致。
 
 **边界与易错**：
 
@@ -340,19 +340,6 @@ G
 **复杂度**：点分树 + 堆版每次 O(log²n)、空间 O(n log n)；括号序线段树版每次 O(log n)、空间 O(n)。四版 1e5 规模输出逐行一致（本次已跑）。
 
 ---
-
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | 说明 |
-| --- | --- |
-| 类与类内静态量 | 原 java 的 `static int[]` 全部改成 `inline static int arr[MAXN]`，包在 `struct Code0X_XXX` 里；15 个文件能一起 include 而不冲突 |
-| 递归深度 | 10⁵~1.5e5 的链上 dfs 递归必爆 1MB 栈：统一 `-Wl,--stack,268435456`，主流程按原 java 改成 `dfs3/dfs4` 迭代版 |
-| 输入 | java 用 `BufferedReader`/`StreamTokenizer` 的，C++ 保留原作的 1MB `fread` FastReader；原作者 C++ 版就是 `cin` 关同步 |
-| 输入顺序 | P6329 是「n m → n 个点权 → n-1 条边」，P3241 是「n m A → 年龄 → 边」，别照抄别的题的「边在前」 |
-| long long | 距离和 / 花费 / 答案统一 `long long`；P6329 的点权和最多 1e5×1e4=1e9 是 int 边界，别赌 |
-| 名字冲突 | 原 java 的 `sort(int[],int,int)` 与 `std::sort` 冲突 → 改 `sortList`（Code06 即此）；`min/max` 作为字段名也要避开 `std::min/max` |
-| 栈内大数组 | `struct` 内 `inline static` 大数组放静态区（P3241 约 96MB），不要在 `main` 里开栈上数组 |
-| 多版共存 | 一个 `struct` 一套静态量，同名函数（`add/query/compute`）互不冲突，这是 15 个实现能塞进同一目录的前提 |
 
 <details>
 <summary>编译、自测与验证记录（点开）</summary>

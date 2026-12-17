@@ -66,7 +66,7 @@ int blockCnt(int b, int v) { // 块 b 里 <= v 的个数
 
 **边界与易错**：
 
-1. 块长必须 `max(1, (int) sqrt(n/2))`。原版直接 `(int) sqrt(n/2)`，`n = 1` 时是 0，Java 抛 `ArithmeticException`，C++ 是未定义行为（可能直接崩）。
+1. 块长必须 `max(1, (int) sqrt(n/2))`。原版直接 `(int) sqrt(n/2)`，`n = 1` 时是 0，C++ 是未定义行为（可能直接崩）。
 2. `k` 越界（`k > r-l+1` 或 `k < 1`）要返回 -1，不能进二分。
 3. 二分区间上下界要用 `getMin(l,r)`、`getMax(l,r)`：整块取 `sortv[bl]+lazy` / `sortv[br]+lazy`，残块逐点扫，别拿全局 min/max 凑合。
 4. 值域只有 `±2e4`，`arr`、`sortv`、`lazy` 全用 `int` 就够；但二分里的 `midv` 用 `int` 时 `minv + (maxv-minv)/2` 不要写成 `(minv+maxv)/2`。
@@ -86,7 +86,7 @@ int blockCnt(int b, int v) { // 块 b 里 <= v 的个数
 
 **复杂度**：预处理 `O(n log B)`；单次修改 `O(B log B)`；单次查询 `O(log V · (n/B · log B + B))`；空间 `O(n)`。
 
-**为什么按这几版演进**：两版算法完全一样，1 版逐行贴着 Java 原版（`bl/bi/br` 三张表 + 手写 `FastIO`），2 版按 C++ 习惯重排（结构体风格、`print` 收尾）。C++ 里唯一的实质改动就是那条 `max(1, ...)`。
+**为什么按这几版演进**：两版算法完全一样，2 版按 C++ 习惯重排（结构体风格、`print` 收尾）。C++ 里唯一的实质改动就是那条 `max(1, ...)`。
 
 ---
 
@@ -129,7 +129,7 @@ else ans[q] = query(1, t - 1, (long long) v - arr[x]);  // 只数到上一秒
 
 **复杂度**：事件数 `O(m)`，扫描时每次时间轴修改 `O((m/B) log B + B)`；总 `O(m·(m/B·log B + B))`，取 `B = √m` 是 `O(m√m log m)` 量级，空间 `O(n + m)`。
 
-**为什么按这几版演进**：1 版贴原版（`int event[MAXN][5]` 那种平行数组味道），2 版换成 `struct Event` + `vector`。C++ 的 `int[N][5]` 不能被 `std::sort` 交换（数组类型不可赋值），这是从 Java 的 `int[][]` 移植时最容易踩的一脚。
+**为什么按这几版演进**：1 版贴原版（`int event[MAXN][5]` 那种平行数组味道），2 版换成 `struct Event` + `vector`。C++ 的 `int[N][5]` 不能被 `std::sort` 交换（数组类型不可赋值）。
 
 ---
 
@@ -163,7 +163,7 @@ for (int b = 1; b <= bnum; b++) {
 
 1. 距离和半径都比较平方：`dist` 存 `(x-x0)² + (y-y0)²`，`range` 存 `r²`，都要 `long long`——`(2e9)² = 4e18` 已经贴到 `2^63-1` 边上，中间再做加法必须保证不溢出。
 2. 排序顺序不能颠倒：**先全局按质量排、再对每一块内部按距离排**。反过来（先按距离排再切块）块内距离有序但块间质量无序，`break` 就失效了。
-3. 手写双指针快排最坏 `O(n²)`：原版为了 Java 常数额外手写了 `sortByM`/`sortByDist`，C++ 里换成 `std::sort` 也不会慢，1 版保留原写法只为逐行对应。
+3. C++ 里换成 `std::sort` 也不会慢，1 版保留原写法只为逐行对应。
 4. `n = 0` 要能直接输出 0（读入后马上返回）。
 
 **自测**：
@@ -227,7 +227,7 @@ ans += dp[lb+1][rb-1];                                             // 中间整�
 
 **复杂度**：预处理 `O(n√n)`（`cnt` 的二维前缀 + `dp` 的二维容斥 + `f` 的双指针）；单次询问 `O(√n log n + B)`；空间 `O(n√n)`。
 
-**为什么按这几版演进**：Java 版逻辑是对的，但这道题的时限只按 C++ 设，Java 交上去必然 TLE——所以 1 版是「Java 逻辑 + C++ 快读快写」，2 版是纯 C++ 结构体写法。两版算法一字不改，只有 `sortv` 从 `int[MAXN][2]` 变成 `struct Node`。
+但这道题的时限只按 C++ 设，2 版是纯 C++ 结构体写法。两版算法一字不改，只有 `sortv` 从 `int[MAXN][2]` 变成 `struct Node`。
 
 ---
 
@@ -259,7 +259,7 @@ void query(int l, int r) {            // dfn 区间，不是树上的边
 1. 答案 = 颜色数 + mex，**两个都要输出**；`mex` 的扫描范围是 `0..MAXV`，扫到第一个空位就停。
 2. `bitset` 的大小是编译期常量，取值域上界 `30001`，不能按 n 来。
 3. 链上 1e5 个点递归 dfs 会爆栈：1 版（`Code05_HLD1.cpp`）把 dfs 改成了迭代（栈上模拟 `st` + `pos`），2 版用 `std::bitset` 但仍是递归，本地跑必须加 `-Wl,--stack,268435456`。
-4. `std::bitset` 的或运算按 8 字节一个字做，手写 `int[]` 版按 4 字节——2 版常数更小，1 版和 Java 的 `BitSet` 逐字对应。
+4. `std::bitset` 的或运算按 8 字节一个字做，手写 `int[]` 版按 4 字节——2 版常数更小。
 5. 多组 k 之间 `ans` 要 `reset()`，别在上一组的基础上继续或。
 
 **自测**：
@@ -277,7 +277,7 @@ void query(int l, int r) {            // dfn 区间，不是树上的边
 
 **复杂度**：预处理 `O(n · V/64)`；单次查询 `O(log n · (B + (n/B) · V/64))`，空间 `O(n + (n/B)·V/64)`。
 
-**为什么按这几版演进**：2 版是「短、直接、`std::bitset`」，1 版是「贴 Java 原版 + 手写位集 + 迭代 dfs」。给出两版的原因是：`std::bitset` 在 `V = 3e4` 时按 8 字节切，比 Java 的 `long[]` 更宽，但 1 版可以顺手把 dfs 改成迭代，两个好处不能同时拿到。
+**为什么按这几版演进**：2 版是「短、直接、`std::bitset`」。给出两版的原因是：`std::bitset` 在 `V = 3e4` 时按 8 字节切，但 1 版可以顺手把 dfs 改成迭代，两个好处不能同时拿到。
 
 ---
 
@@ -432,21 +432,6 @@ int lca(int x, int y) {
 
 ---
 
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | 说明 |
-| --- | --- |
-| 二维数组排序 | Java 可以 `Arrays.sort(int[][2], cmp)` 直接排；C++ 的 `int[N][2]` 不能被 `std::sort` 交换（数组类型不可赋值），必须换 `struct Node { int v, i; }`，否则编译报 `invalid array assignment` |
-| 稳定排序 | `Arrays.sort(Object[])` 是稳定排序；`std::sort` 不稳定，需要稳定语义时用 `std::stable_sort`，或者把时刻当第二关键字写进比较器 |
-| 除零 | `sqrt(n/2)` 在 `n = 1` 时是 0：Java 的 `(i-1)/0` 抛 `ArithmeticException` 立刻暴露，C++ 是未定义行为，可能静默算错——统一写 `max(1, ...)` |
-| 位集 | Java `BitSet` 可以动态 `or`、`cardinality()`、`nextClearBit()`；C++ `std::bitset<V>` 的 V 必须是编译期常量，找最低 0 位要手写 `__builtin_ctz(~word)` |
-| popcount | Java 用 `Integer.bitCount`；C++ 用 `__builtin_popcount`，`long long` 用 `__builtin_popcountll` |
-| 递归深度 | Java 默认栈小，深链要 `-Xss`；C++ 默认 8MB，1e5 层递归要么改迭代 dfs，要么链接时加 `"-Wl,--stack,268435456"` |
-| 随机数 | `new Random().nextInt(n)` 能覆盖整个 int；MinGW 的 `rand()` 上限 `RAND_MAX = 32767`，`rand() % n` 在 n 很大时分布不均匀（不影响随机撒点版的正确性） |
-| 溢出 | Java 的 `int` 溢出会默默回绕，C++ 的有符号溢出是 UB（开 `-O2` 后可能被优化掉）；`1e9` 级别的加法、乘法一律先转 `long long` |
-| 快读快写 | Java `BufferedReader + StreamTokenizer` / `PrintWriter`；C++ 本集统一写 `fread/fwrite` 的 `FastIO`，2 版用 `cin`（关同步） |
-| 数组越界 | Java 抛 `ArrayIndexOutOfBoundsException`；C++ 静默读相邻内存，对拍时表现为「两版结果不同」而不是崩溃，排查更难 |
-
 <details>
 <summary>编译、自测与验证记录（点开）</summary>
 
@@ -497,7 +482,6 @@ Code08_FatherMinus1 5 / 3
 - 待核实：
 
   1. Code03 的题源：代码注释同时给了 `luogu.com.cn/problem/P10590` 和 `codeforces.com/problemset/problem/198/E`，本次只按 P10590 的题面理解，CF 编号对应关系没有站内核对。
-  2. Code04 的 Java 版是否真的会 TLE：注释原话是「这道题只考虑 C++ 能通过的时间标准」，本次没有在洛谷提交 Java 验证。
   3. Code05/06 的第二问：实现是「最小未出现非负整数」，而测试数据里点权都 ≥ 1，所以 mex 恒为 0，这一段实际上没有被任何随机样例区分过；如果原题要的是「最小未出现正整数」，两版都要改扫描起点。
   4. Code08 用的是洛谷 CF1491H 镜像链接，题面细节（`fa[1] = 1`、`x` 的范围）按代码注释理解，未站内核对。
   5. 全部结论来自本地对拍与手搓样例，没有在洛谷/CF 提交过（无账号环境）。

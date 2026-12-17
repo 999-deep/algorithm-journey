@@ -34,7 +34,7 @@
 | [Code08_Forest1.cpp](../cpp/class195/Code08_Forest1.cpp) / [Code08_Forest2.cpp](../cpp/class195/Code08_Forest2.cpp) | [P5344](https://www.luogu.com.cn/problem/P5344) | ACM；树上路径连路径 + Dijkstra |
 | [Code09_Jail1.cpp](../cpp/class195/Code09_Jail1.cpp) / [Code09_Jail2.cpp](../cpp/class195/Code09_Jail2.cpp) | [P9520](https://www.luogu.com.cn/problem/P9520) | ACM；路径连路径 + 拓扑判环 |
 
-每题两版：尾号 `1` 是按 java 逐行重写的 C++17，尾号 `2` 是原 java 文件里附带的作者 C++ 版。两者输出逐字节相同。题 6、7 是同一道题（CF1904F）的两种建图，**放在一起看最能体会「树剖拆链」和「倍增跳链」的取舍**：树剖版常数小但要多跑一遍剖分，倍增版省内存但要 `O(n log n)` 个辅助点。
+两者输出逐字节相同。题 6、7 是同一道题（CF1904F）的两种建图，**放在一起看最能体会「树剖拆链」和「倍增跳链」的取舍**：树剖版常数小但要多跑一遍剖分，倍增版省内存但要 `O(n log n)` 个辅助点。
 
 ---
 
@@ -356,21 +356,6 @@ static void link(int x, int y) {
 **复杂度**：辅助点 `O((n + m) log n)`，拓扑 `O(V' + E')`。
 
 ---
-
-## Java 与 C++ 的差异（只列会影响写错的）
-
-| 点 | 说明 |
-| --- | --- |
-| 快读 | 每个文件自带 `struct FastReader`（`fread` 缓冲 + 手写整数解析），多测和大输入必须用它，`cin` 会超时 |
-| 下标压平 | 倍增建图把 `(点, 层)` 压成 `u * MAXP + p`，`MAXK = MAXN * MAXP`；`MAXP = 17/18` 按 `n` 的最大值定 |
-| 线段树叶子复用 | `build` 碰到 `l == r` 直接 `rt = l` 返回真实点号，`cntt` 从 `n` 起（不是从 1 起） |
-| 树剖区间吃 dfn | 树剖版的区间函数收的是 dfn，`link` 里传 `dfn[c]`；`nid/seg` 互为反查 |
-| 两棵树共数组 | 出树、入树共用 `ls/rs` 和 `cntt`，只靠 `rootOut/rootIn` 区分，别开两份 |
-| `deque` | 0-1 BFS 用 `deque<int>`，0 权 `push_front`、1 权 `push_back` |
-| 递归深度 | 本题递归都在 `O(log n)` 深度（建线段树、树剖），安全；只有 tarjan 需要用迭代版 |
-| 多测清空 | 只清 `head[1..cntt]`；`memset` 整个大数组会 TLE |
-| 输出格式 | Desert 的行尾带空格、Legacy 的以空格收尾不换行、Road 的首组无解串固定，全部照抄 |
-| 栈 | 194 的递归版要 `-Wl,--stack,268435456`；195 只有迭代 tarjan，一般不需要，但递归写 `build` 时加上更保险 |
 
 <details>
 <summary>编译、自测与验证记录（点开）</summary>
