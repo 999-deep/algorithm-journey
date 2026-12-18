@@ -55,6 +55,21 @@ NEW_NODES = [
         ],
     },
     {
+        "id": "zs-cpp-cheatsheet",
+        "domain": "intro",
+        "name": "C++ 常用写法速查",
+        "prereqs": ["zs-intro-strings"],
+        "tags": ["cheatsheet", "cpp", "syntax", "速查", "语法", "输入输出", "模拟", "数组", "字符串"],
+        "summary": "把入门到普及阶段最常用的 C++ 写法按动作整理成做题字典：输入输出、数值处理、枚举循环、统计最值、判断流程、数组、模拟题、字符串和防坑清单。卡壳时按动作查一行，不用刷一题才攒一条。",
+        "key": "做题卡在语法就按动作查模板；交题前扫一遍初值、边界、溢出、浮点和输出格式。",
+        "problems": [
+            problem("小玉买文具", lp("P1421"), note="入门速查 · 整十/整百换算", hint="先把元化成角，再用除法算能买几支。"),
+            problem("买铅笔", lp("P1909"), note="入门速查 · 向上取整", hint="每种包装分别算需要几盒：(n + 每盒支数 - 1) / 每盒支数，再乘单价取最小。"),
+            problem("津津的储蓄计划", lp("P1089"), note="入门速查 · 模拟与整百存储", hint="逐月：先加 300 再减预算；整百部分存起来，年末按 1.2 结算；钱不够输出 -月份。"),
+            problem("不高兴的津津", lp("P1085"), note="入门速查 · 循环与最值", hint="记录每天总时长；严格大于当前最大值才更新位置，保证同长取最早一天。"),
+        ],
+    },
+    {
         "id": "zs-discretization",
         "domain": "basics",
         "name": "离散化与区间合并",
@@ -278,6 +293,7 @@ EXTRA_EPISODES = {
 
 EXTRA_DETAILS = {
     "zs-stl": "notes/topics/stl.html",
+    "zs-cpp-cheatsheet": "notes/topics/foundation-zs-cpp-cheatsheet.html",
     "zs-bipartite": "notes/topics/bipartite.html",
     "zs-suffix": "notes/topics/suffix-array.html",
     "zs-geo-basic": "notes/topics/geometry.html",
@@ -292,6 +308,7 @@ NODE_KEYS = {
     "zs-intro-basics": "循环、判断、数组、函数四件事写熟，别在语法上耗时间。",
     "zs-intro-arrays": "一维/二维数组的下标范围和边界是主要失分点。",
     "zs-intro-strings": "char 数组与 std::string 的读入方式不同，注意空格和换行。",
+    "zs-cpp-cheatsheet": "按动作查输入输出、数值、枚举、统计、数组、模拟、字符串模板；交题前扫一遍防坑清单。",
     "zs-io": "数据大时用 scanf/printf 或关闭同步；读整行用 getline。",
     "zs-complexity": "先估数据范围再选算法，1e8 是 C++ 的常见上限。",
     "zs-metaprogram": "打表适合状态少、预处理贵的题；先算清表的大小。",
@@ -365,6 +382,7 @@ SCOPE_OVERRIDE = {
     # 入门 / 基础：省赛高频或必备
     "zs-prep": "province", "zs-intro-warmup": "province", "zs-intro-basics": "province",
     "zs-intro-arrays": "province", "zs-intro-strings": "province", "zs-stl": "province",
+    "zs-cpp-cheatsheet": "province",
     "zs-io": "province", "zs-complexity": "province", "zs-metaprogram": "province",
     "zs-recursion": "province", "zs-simulation": "province", "zs-bigint": "province",
     "zs-constructive": "province", "zs-sort": "province", "zs-greedy": "province",
@@ -425,6 +443,8 @@ def main():
         item["order"] = 100 + j
         if n["id"] == "zs-stl":
             item["order"] = 1.5
+        elif n["id"] == "zs-cpp-cheatsheet":
+            item["order"] = 4.5
         elif n["id"] == "zs-discretization":
             item["order"] = 12.5
         elif n["id"] == "zs-geo-basic":
