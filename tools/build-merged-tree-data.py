@@ -58,7 +58,7 @@ NEW_NODES = [
         "id": "zs-cpp-cheatsheet",
         "domain": "intro",
         "name": "C++ 常用写法速查",
-        "prereqs": ["zs-intro-strings"],
+        "prereqs": ["zs-prep"],
         "tags": ["cheatsheet", "cpp", "syntax", "速查", "语法", "输入输出", "模拟", "数组", "字符串"],
         "summary": "把入门到普及阶段最常用的 C++ 写法按动作整理成做题字典：输入输出、数值处理、枚举循环、统计最值、判断流程、数组、模拟题、字符串和防坑清单。卡壳时按动作查一行，不用刷一题才攒一条。",
         "key": "做题卡在语法就按动作查模板；交题前扫一遍初值、边界、溢出、浮点和输出格式。",
@@ -478,7 +478,7 @@ def main():
         if n["id"] == "zs-stl":
             item["order"] = 1.5
         elif n["id"] == "zs-cpp-cheatsheet":
-            item["order"] = 4.5
+            item["order"] = 0.5
         elif n["id"] == "zs-debug-cheatsheet":
             item["order"] = 4.6
         elif n["id"] == "zs-math-cheatsheet":

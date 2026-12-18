@@ -298,6 +298,17 @@ def main():
       </div>
     </section>
 
+    <section class="basics-strip" aria-labelledby="basics-title">
+      <div class="section-head compact">
+        <div><p class="kicker">BASICS</p><h2 id="basics-title">基础速查</h2></div>
+      </div>
+      <div class="banks">
+        <a class="bank" href="notes/topics/foundation-zs-cpp-cheatsheet.html"><div class="bank-title"><h3>C++ 常用写法速查</h3><span aria-hidden="true">↗</span></div><p>输入输出、数值处理、枚举、统计、数组、模拟、字符串与防坑清单。</p></a>
+        <a class="bank" href="notes/topics/foundation-zs-debug-cheatsheet.html"><div class="bank-title"><h3>对拍与调试速查</h3><span aria-hidden="true">↗</span></div><p>WA/RE/TLE 排查、cerr 打印、随机对拍与边界测试清单。</p></a>
+        <a class="bank" href="notes/topics/foundation-zs-math-cheatsheet.html"><div class="bank-title"><h3>数学公式与取模速查</h3><span aria-hidden="true">↗</span></div><p>gcd/lcm、质数筛、快速幂、组合数、负数取模与防溢出。</p></a>
+      </div>
+    </section>
+
     <section class="catalog" id="catalog" aria-labelledby="catalog-title">
       <div class="section-head">
         <div>
