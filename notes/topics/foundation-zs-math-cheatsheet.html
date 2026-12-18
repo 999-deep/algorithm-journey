@@ -9,17 +9,31 @@
 <nav class="nav"><a href="../../技能树.html">技能树</a><a href="../../考试范围.html">考试范围</a><a href="../../路线.html">学习路线</a><a href="../../题库.html">题库</a></nav>
 </div></header>
 <section class="hero"><p class="eyebrow">基础算法 · 做题字典</p>
-<h1>数学公式与取模速查：省赛常用数学工具箱</h1><p>省赛数学题常用工具就那几件：gcd/lcm、质数判断与筛法、因数枚举、快速幂、组合数、负数取模和防溢出。按用途整理成速查表，写题时直接查、直接套。</p></section>
+<h1>数学公式与取模速查：省赛常用数学工具箱</h1><p>省赛数学题常用工具就那几件：gcd/lcm 与扩展欧几里得、质数筛与质因数分解、快速幂与逆元、组合数、数列求和、位运算、几何公式和概率期望。按用途整理成速查表，写题时直接查、直接套。</p></section>
 <article>
-<nav class="toc"><b>本篇目录</b><ol><li><a href="#s1">一、取模与溢出</a></li><li><a href="#s2">二、gcd / lcm / 因数 / 质数</a></li><li><a href="#s3">三、快速幂模板</a></li><li><a href="#s4">四、组合数预处理</a></li><li><a href="#s5">五、坐标与几何小公式</a></li><li><a href="#s6">六、常见易错点</a></li></ol></nav>
+<nav class="toc"><b>本篇目录</b><ol><li><a href="#s1">一、取模与溢出</a></li><li><a href="#s2">二、gcd / lcm / 扩展欧几里得 / 同余</a></li><li><a href="#s3">三、质数、因数与筛法</a></li><li><a href="#s4">四、快速幂、逆元与组合数</a></li><li><a href="#s5">五、组合数公式与递推</a></li><li><a href="#s6">六、数列求和与周期公式</a></li><li><a href="#s7">七、位运算与集合枚举</a></li><li><a href="#s8">八、坐标与几何小公式</a></li><li><a href="#s9">九、矩阵乘法与矩阵快速幂</a></li><li><a href="#s10">十、概率与期望基础</a></li><li><a href="#s11">十一、常见易错点</a></li></ol></nav>
 <section id="s1"><h2>一、取模与溢出</h2>
 <p>取模题第一原则：所有加减乘都在模意义下做，减法记得补正，乘法前先提升到 long long 或 __int128。</p>
-<div class="tbl"><table><thead><tr><th>动作</th><th>写法 / 说明</th></tr></thead><tbody><tr><td>负数取模修正</td><td>((x % mod) + mod) % mod</td></tr><tr><td>加法取模</td><td>(a + b) % mod，a、b 都小于 mod 时可用 int</td></tr><tr><td>乘法取模</td><td>(long long)a * b % mod；范围更大时用 __int128</td></tr><tr><td>减法取模</td><td>((a - b) % mod + mod) % mod</td></tr><tr><td>防溢出乘法</td><td>1LL * a * b；a、b 到 1e9 时乘积到 1e18 仍在 long long 内</td></tr><tr><td>幂取模</td><td>用快速幂，不要循环乘 b 次</td></tr></tbody></table></div>
+<div class="tbl"><table><thead><tr><th>动作</th><th>写法 / 说明</th></tr></thead><tbody><tr><td>负数取模修正</td><td>((x % mod) + mod) % mod</td></tr><tr><td>加法 / 减法取模</td><td>(a + b) % mod；((a - b) % mod + mod) % mod</td></tr><tr><td>乘法取模</td><td>(long long)a * b % mod；范围到 1e18 时用 (__int128)a * b % mod</td></tr><tr><td>防溢出乘法</td><td>1LL * a * b；a、b 到 1e9 时乘积到 1e18 仍在 long long 内</td></tr><tr><td>幂取模</td><td>用快速幂，不要循环乘 b 次</td></tr><tr><td>模数为 1</td><td>结果恒为 0；快速幂初始 res = 1 % mod</td></tr><tr><td>取模比较大小</td><td>最值/答案比较不能先取模；只有计数题结果才边算边取模</td></tr><tr><td>常见模数</td><td>1e9+7、998244353（质数）；题目指定模数时必须按题目模板</td></tr></tbody></table></div>
 <div class="note">mod = 1e9+7 时乘积最大约 1e18，long long 放得下；两个 1e18 级别的数相乘就要用 __int128。</div></section>
-<section id="s2"><h2>二、gcd / lcm / 因数 / 质数</h2>
-<div class="tbl"><table><thead><tr><th>动作</th><th>写法 / 示例</th></tr></thead><tbody><tr><td>最大公约数</td><td>std::gcd(a, b)（&lt;numeric&gt;，bits/stdc++.h 已包含）</td></tr><tr><td>最小公倍数</td><td>a / gcd(a, b) * b（先除后乘，防溢出）</td></tr><tr><td>枚举所有因数</td><td>for (int i = 1; 1LL * i * i &lt;= x; i++) if (x % i == 0) { i 与 x/i 都是因数 }</td></tr><tr><td>质数判断</td><td>if (x &lt; 2) false; for (int i = 2; 1LL * i * i &lt;= x; i++) if (x % i == 0) false;</td></tr><tr><td>埃氏筛（小范围）</td><td>isPrime[0]=isPrime[1]=false; 对每个质数 i，从 i*i 开始把倍数划掉</td></tr><tr><td>线性筛（大范围）</td><td>每个合数只被它的最小质因子筛一次，复杂度 O(n)</td></tr><tr><td>质因数分解</td><td>for (int i = 2; 1LL * i * i &lt;= x; i++) while (x % i == 0) { cnt++; x /= i; } 最后 x&gt;1 也算一个</td></tr></tbody></table></div></section>
-<section id="s3"><h2>三、快速幂模板</h2>
-<p>求 a^b mod p，把指数 b 二进制拆分：b 的当前位为 1 就乘 a，随后 a 平方、b 右移一位。</p>
+<section id="s2"><h2>二、gcd / lcm / 扩展欧几里得 / 同余</h2>
+<div class="tbl"><table><thead><tr><th>动作</th><th>写法 / 示例</th></tr></thead><tbody><tr><td>最大公约数</td><td>std::gcd(a, b)（&lt;numeric&gt;，bits/stdc++.h 已包含）</td></tr><tr><td>最小公倍数</td><td>a / gcd(a, b) * b（先除后乘，防溢出）</td></tr><tr><td>扩展欧几里得</td><td>exgcd(a,b,x,y) 求一组 ax + by = gcd(a,b) 的整数解</td></tr><tr><td>线性同余方程</td><td>ax ≡ b (mod m)：g = gcd(a,m)，若 b % g != 0 无解；否则 x = x0 * (b/g) mod (m/g)</td></tr><tr><td>模逆元（gcd=1）</td><td>exgcd(a,m,x,y) 后 (x % m + m) % m；模为质数可用 a^(m-2)</td></tr><tr><td>中国剩余定理（基础）</td><td>两两互质时用 exgcd 合并同余式；不互质先检查余数差能否被 gcd 整除</td></tr><tr><td>费马小定理</td><td>p 为质数且 a % p != 0 时，a^(p-1) ≡ 1 (mod p)</td></tr><tr><td>欧拉函数 φ(n)</td><td>n 的质因数分解后 φ = n ∏(1 - 1/p)；线性筛可顺带求 phi</td></tr></tbody></table></div>
+<pre><code>// 【语法提示】long long 是 64 位整数（约 ±9×10^18），防溢出；if / else 根据条件走不同分支；
+//   % 是取余；整数 / 整数是整除，小数部分丢掉
+long long exgcd(long long a, long long b, long long &amp;x, long long &amp;y) {  // 定义函数 exgcd
+    if (b == 0) { x = 1; y = 0; return a; }  // 如果 b == 0 成立，执行大括号里的语句
+    long long x1, y1;  // 定义变量 x1、y1
+    long long g = exgcd(b, a % b, x1, y1);  // 定义 g，初值 = exgcd(b, a % b, x1, y1)
+    x = y1;  // 把 y1 的结果赋给 x
+    y = x1 - (a / b) * y1;  // 把 x1 - (a / b) * y1 的结果赋给 y
+    return g;  // 返回 g
+}</code></pre>
+<div class="note">递归深度是 O(log max(a,b))，很安全；系数可能很大，必要时对目标模数取模。</div></section>
+<section id="s3"><h2>三、质数、因数与筛法</h2>
+<div class="tbl"><table><thead><tr><th>动作</th><th>写法 / 示例</th></tr></thead><tbody><tr><td>质数判断</td><td>if (x &lt; 2) false; for (long long i = 2; i*i &lt;= x; i++) if (x % i == 0) false;</td></tr><tr><td>枚举所有因数</td><td>for (long long i = 1; i*i &lt;= x; i++) if (x % i == 0) { i 与 x/i 都是因数 }</td></tr><tr><td>质因数分解</td><td>for (long long i = 2; i*i &lt;= x; i++) while (x % i == 0) { cnt++; x /= i; } 最后 x&gt;1 也是一个质因子</td></tr><tr><td>埃氏筛（小范围）</td><td>isPrime[0]=isPrime[1]=false; 对每个质数 i，从 i*i 开始把倍数划掉</td></tr><tr><td>线性筛（大范围）</td><td>每个合数只被它的最小质因子筛一次，复杂度 O(n)，可同时存 primes 和最小质因子</td></tr><tr><td>最小质因子 SPF</td><td>spf[i] 存 i 的最小质因子；分解单个 x 时不断 x /= spf[x]，比试除快</td></tr><tr><td>欧拉函数筛</td><td>线性筛时若 i%p==0 则 phi[i*p]=phi[i]*p，否则 phi[i*p]=phi[i]*(p-1)</td></tr><tr><td>区间质数 / 求约数个数</td><td>大区间筛用偏移数组；约数个数 = 各质因子指数 +1 的乘积</td></tr></tbody></table></div>
+<div class="note">判断质数循环条件用 1LL * i * i &lt;= x 防溢出；1 不是质数，0 也不是。筛法数组大小按 max(x) 开，别按 n 开错。</div></section>
+<section id="s4"><h2>四、快速幂、逆元与组合数</h2>
+<p>求 a^b mod p，把指数 b 二进制拆分：b 的当前位为 1 就乘 a，随后 a 平方、b 右移一位。组合数在模质数下预处理阶乘和逆元可以 O(1) 回答。</p>
 <pre><code>// 【语法提示】long long 是 64 位整数（约 ±9×10^18），防溢出；while 在条件成立时反复执行；
 //   if / else 根据条件走不同分支；% 是取余
 long long qpow(long long a, long long b, long long mod) {  // 定义函数 qpow
@@ -35,15 +49,51 @@ long long qpow(long long a, long long b, long long mod) {  // 定义函数 qpow
     return res;  // 返回 res
 }</code></pre>
 <div class="note">模板题 P1226：输入 a、b、p，输出 a^b mod p。注意 p=1 时结果恒为 0；b 很大但用 long long 即可。</div></section>
-<section id="s4"><h2>四、组合数预处理</h2>
-<p>当 n ≤ 10^6 且模数 p 是质数（如 1e9+7）时，预处理阶乘 fact 和阶乘逆元 invfact，O(1) 回答 C(n,m)。</p>
-<div class="tbl"><table><thead><tr><th>步骤</th><th>公式 / 写法</th></tr></thead><tbody><tr><td>阶乘</td><td>fact[0] = 1; fact[i] = fact[i-1] * i % mod</td></tr><tr><td>逆元</td><td>invfact[n] = qpow(fact[n], mod - 2, mod); invfact[i-1] = invfact[i] * i % mod</td></tr><tr><td>组合数</td><td>C(n,m) = fact[n] * invfact[m] % mod * invfact[n-m] % mod</td></tr><tr><td>非法情况</td><td>m &lt; 0 或 m &gt; n 时返回 0</td></tr><tr><td>小范围不取模</td><td>用 Pascal 递推 C(n,m)=C(n-1,m-1)+C(n-1,m)，注意 long long 溢出</td></tr></tbody></table></div>
-<div class="note">模数不是质数时不能用费马小定理求逆元，需要扩展欧几里得或按题目要求分段处理。</div></section>
-<section id="s5"><h2>五、坐标与几何小公式</h2>
-<div class="tbl"><table><thead><tr><th>作用</th><th>公式 / 写法</th></tr></thead><tbody><tr><td>曼哈顿距离</td><td>abs(x1 - x2) + abs(y1 - y2)</td></tr><tr><td>欧氏距离</td><td>sqrt(1.0 * (x1-x2)*(x1-x2) + 1.0 * (y1-y2)*(y1-y2)) 或 hypot(x1-x2, y1-y2)</td></tr><tr><td>三角形面积（已知三点）</td><td>abs((x1*(y2-y3) + x2*(y3-y1) + x3*(y1-y2)) / 2.0)</td></tr><tr><td>矩形面积/周长</td><td>abs(x1-x2) * abs(y1-y2)；2 * (abs(x1-x2) + abs(y1-y2))</td></tr><tr><td>取整函数</td><td>floor(x) 向下、ceil(x) 向上；浮点误差大时先加/减 eps 或用整数式</td></tr></tbody></table></div>
-<div class="note">坐标范围到 1e9 时，两点距离平方可能超过 int，先 cast 到 long long 再平方。</div></section>
-<section id="s6"><h2>六、常见易错点</h2>
-<ul><li>1 不是质数，2 是质数；质数判断循环条件用 1LL * i * i &lt;= x 防溢出。</li><li>lcm 写成 a * b / gcd(a,b) 可能先溢出，必须写成 a / gcd * b。</li><li>负数取模在 C++ 中得到负数，参与比较或下标前先修正。</li><li>组合数在 n 大、m 小时可以只乘分子除分母，但除法在模意义下要先求逆元。</li><li>快速幂的底数要先对 mod 取模；mod = 1 时 res 初始值写 1 % mod。</li><li>double 比较不要用 ==，用 abs(a - b) &lt; 1e-9。</li></ul></section>
+<section id="s5"><h2>五、组合数公式与递推</h2>
+<div class="tbl"><table><thead><tr><th>动作</th><th>公式 / 写法</th></tr></thead><tbody><tr><td>阶乘预处理</td><td>fact[0] = 1; fact[i] = fact[i-1] * i % mod</td></tr><tr><td>阶乘逆元</td><td>invfact[n] = qpow(fact[n], mod - 2, mod); invfact[i-1] = invfact[i] * i % mod</td></tr><tr><td>组合数 C(n,m)</td><td>C(n,m) = fact[n] * invfact[m] % mod * invfact[n-m] % mod</td></tr><tr><td>排列数 A(n,m)</td><td>C(n,m) * fact[m] % mod；或 fact[n] * invfact[n-m] % mod</td></tr><tr><td>非法情况</td><td>m &lt; 0 或 m &gt; n 时 C(n,m) 返回 0</td></tr><tr><td>Pascal 递推</td><td>C(n,m) = C(n-1,m-1) + C(n-1,m)；小范围不取模，注意 long long 溢出</td></tr><tr><td>Lucas 定理</td><td>C(n,m) % p = C(n%p,m%p) * C(n/p,m/p) % p（p 为质数）；适合 n,m 很大、p 较小</td></tr><tr><td>卡特兰数</td><td>Cat(n) = C(2n,n) - C(2n,n+1) = C(2n,n) / (n+1)（模意义下乘 inv(n+1)）</td></tr><tr><td>错排递推</td><td>D[1]=0, D[2]=1; D[n]=(n-1)*(D[n-1]+D[n-2])</td></tr><tr><td>可重组合</td><td>从 n 种里可重复选 m 个：C(n+m-1, m)</td></tr></tbody></table></div>
+<div class="note">模数不是质数时不能用费马小定理求逆元；Lucas 只在 p 为质数时可用。C(n,m) 最好封装成函数并判 m 越界。</div></section>
+<section id="s6"><h2>六、数列求和与周期公式</h2>
+<div class="tbl"><table><thead><tr><th>作用</th><th>公式 / 写法</th></tr></thead><tbody><tr><td>等差数列和</td><td>n * (a1 + an) / 2；首项 a1、公差 d 时 n*a1 + n*(n-1)/2*d</td></tr><tr><td>1+2+...+n</td><td>n*(n+1)/2（先除后乘防溢出）</td></tr><tr><td>平方和 / 立方和</td><td>n(n+1)(2n+1)/6；[n(n+1)/2]^2</td></tr><tr><td>等比数列前 n 项</td><td>a1*(q^n - 1)/(q - 1)；取模时用 (qpow(q,n)-1) * inv(q-1)</td></tr><tr><td>日期 / 星期循环</td><td>400 年一个闰年周期（146097 天）；星期按 7 取模，月份按 12 循环</td></tr><tr><td>循环节</td><td>第 i 项下标 = (i - 1) % 周期；字符串重复可用 s[i % len]</td></tr><tr><td>整数分块（n/i）</td><td>相同 n/i 的区间 [l, r] 满足 r = n / (n / l)，跳跃求和可 O(√n)</td></tr><tr><td>组合恒等式</td><td>C(n,0)+...+C(n,n)=2^n；C(n,m)=C(n,n-m)</td></tr></tbody></table></div>
+<div class="note">公式里有除法时先看能否整除；取模下的除法必须改成乘逆元，不能直接写 / 2。</div></section>
+<section id="s7"><h2>七、位运算与集合枚举</h2>
+<div class="tbl"><table><thead><tr><th>动作</th><th>公式 / 写法</th></tr></thead><tbody><tr><td>判断 / 设置第 i 位</td><td>(x &gt;&gt; i) &amp; 1；x |= (1 &lt;&lt; i)；x &amp;= ~(1 &lt;&lt; i)</td></tr><tr><td>lowbit / 去掉最低位</td><td>x &amp; -x；x &amp; (x - 1)</td></tr><tr><td>1 的个数</td><td>__builtin_popcount(x)；__builtin_popcountll(x)</td></tr><tr><td>最低位 / 最高位位置</td><td>__builtin_ctz(x)；31 - __builtin_clz(x)（x&gt;0）</td></tr><tr><td>判断 2 的幂</td><td>x &gt; 0 &amp;&amp; (x &amp; (x - 1)) == 0</td></tr><tr><td>枚举子集</td><td>for (int s = mask; s; s = (s - 1) &amp; mask) { ... }</td></tr><tr><td>异或性质</td><td>a ^ a = 0；a ^ 0 = a；找唯一出现一次的数：全部异或</td></tr><tr><td>位移防溢出</td><td>1LL &lt;&lt; k；不要对负数/超过位宽的数左移（未定义行为）</td></tr><tr><td>按位与/或/异或优先级</td><td>不确定就加括号；&amp; 的优先级低于 == 等比较运算符</td></tr></tbody></table></div></section>
+<section id="s8"><h2>八、坐标与几何小公式</h2>
+<div class="tbl"><table><thead><tr><th>作用</th><th>公式 / 写法</th></tr></thead><tbody><tr><td>曼哈顿距离</td><td>abs(x1 - x2) + abs(y1 - y2)</td></tr><tr><td>欧氏距离</td><td>sqrt(1.0*(x1-x2)*(x1-x2) + 1.0*(y1-y2)*(y1-y2)) 或 hypot(x1-x2, y1-y2)</td></tr><tr><td>点积 / 叉积</td><td>dot = x1*x2 + y1*y2；cross = x1*y2 - y1*x2（判断方向/共线）</td></tr><tr><td>三角形面积（三点）</td><td>abs(cross(B-A, C-A)) / 2.0</td></tr><tr><td>多边形面积（鞋带）</td><td>abs(Σ(x[i]*y[i+1] - x[i+1]*y[i])) / 2.0（最后一点连回第一点）</td></tr><tr><td>矩形面积 / 周长</td><td>abs(x1-x2) * abs(y1-y2)；2 * (abs(x1-x2) + abs(y1-y2))</td></tr><tr><td>矩形重叠面积</td><td>max(0, min(x2,X2)-max(x1,X1)) * max(0, min(y2,Y2)-max(y1,Y1))</td></tr><tr><td>两点间格点数</td><td>线段 (x1,y1)-(x2,y2) 上整点个数（含端点）= gcd(|dx|, |dy|) + 1</td></tr><tr><td>取整函数</td><td>floor(x) 向下、ceil(x) 向上；浮点误差大时先加/减 eps 或用整数式</td></tr></tbody></table></div>
+<div class="note">坐标范围到 1e9 时，两点距离平方可能超过 int，先 cast 到 long long 再平方；叉积也要用 long long。</div></section>
+<section id="s9"><h2>九、矩阵乘法与矩阵快速幂</h2>
+<p>递推式是线性的时候，把状态写成向量，用矩阵快速幂在 O(k^3 log n) 内求第 n 项。最常见的是斐波那契。</p>
+<pre><code>// 【语法提示】long long 是 64 位整数（约 ±9×10^18），防溢出；for 按「初值；条件；更新」重复执行；
+//   if / else 根据条件走不同分支；% 是取余
+struct Mat {  // 定义 Mat 这个类型
+    int n;  // 定义变量 n
+    long long a[3][3]{};  // 定义变量 a[3][3]{}
+    Mat(int n = 0) : n(n) {}
+};
+Mat mul(Mat A, Mat B, long long mod) {  // 定义函数 mul
+    Mat C(A.n);
+    for (int i = 0; i &lt; A.n; i++)  // for 循环：i &lt; A.n 时执行，每轮 i++
+        for (int k = 0; k &lt; A.n; k++)  // for 循环：k &lt; A.n 时执行，每轮 k++
+            for (int j = 0; j &lt; A.n; j++)  // for 循环：j &lt; A.n 时执行，每轮 j++
+                // 计算右边表达式的结果，赋给 C.a[i][j]
+                C.a[i][j] = (C.a[i][j] + (__int128)A.a[i][k] * B.a[k][j]) % mod;
+    return C;  // 返回 C
+}
+Mat mpow(Mat A, long long b, long long mod) {  // 定义函数 mpow
+    Mat R(A.n);
+    for (int i = 0; i &lt; A.n; i++) R.a[i][i] = 1;
+    while (b) {  // 当 b 成立时循环
+        if (b &amp; 1) R = mul(R, A, mod);  // 如果 b &amp; 1 成立，执行 R = mul(R, A, mod)
+        A = mul(A, A, mod);  // 把 mul(A, A, mod) 的结果赋给 A
+        b &gt;&gt;= 1;
+    }
+    return R;  // 返回 R
+}</code></pre>
+<div class="note">矩阵大小只有 2~3 时把数组开小一点；乘法三重循环顺序 i-k-j 更缓存友好。斐波那契：[[1,1],[1,0]]^(n-1) 乘 [F1,F0]。</div></section>
+<section id="s10"><h2>十、概率与期望基础</h2>
+<div class="tbl"><table><thead><tr><th>作用</th><th>公式 / 写法</th></tr></thead><tbody><tr><td>古典概率</td><td>P(A) = 有利情况数 / 总情况数；模意义下 = 有利 * inv(总数) % MOD</td></tr><tr><td>期望定义</td><td>E[X] = Σ x_i * P(X=x_i)</td></tr><tr><td>期望线性性</td><td>E[X+Y] = E[X] + E[Y]（不要求独立）</td></tr><tr><td>独立事件乘法</td><td>P(AB) = P(A) * P(B)</td></tr><tr><td>几何分布期望</td><td>成功率 p 的独立试验首次成功期望次数 = 1/p</td></tr><tr><td>期望 DP</td><td>从终态倒推：E[s] = 1 + Σ p(s→t) * E[t]；解方程时注意自环</td></tr><tr><td>模意义概率</td><td>分母必须与 MOD 互质才能求逆元；不能整除时按题目要求处理（如分数取模）</td></tr></tbody></table></div>
+<div class="note">概率题先写清楚状态和转移，再决定正推还是倒推；涉及环时用高斯消元或先确认题目保证无环。</div></section>
+<section id="s11"><h2>十一、常见易错点</h2>
+<ul><li>1 不是质数，2 是质数；质数判断循环条件用 1LL * i * i &lt;= x 防溢出。</li><li>lcm 写成 a * b / gcd(a,b) 可能先溢出，必须写成 a / gcd * b。</li><li>负数取模在 C++ 中得到负数，参与比较或下标前先修正。</li><li>组合数在 n 大、m 小时可以只乘分子除分母，但除法在模意义下要先求逆元。</li><li>快速幂的底数要先对 mod 取模；mod = 1 时 res 初始值写 1 % mod。</li><li>double 比较不要用 ==，用 abs(a - b) &lt; 1e-9。</li><li>公式里的除法不能直接写 / 2 或 / 6 后取模，要先乘逆元或先除尽。</li><li>矩阵快速幂的单位矩阵别忘初始化为对角线 1；维度与递推项要对应。</li><li>筛法数组开 n+1 且下标 0/1 特判；大范围筛要按 max(x) 开。</li></ul></section>
 <h2 class="big">典型题拆解</h2><div class="problems">
 <div class="prob"><h3>例 1：【模板】快速幂 <a class="src" href="https://www.luogu.com.cn/problem/P1226" target="_blank" rel="noopener">题目链接</a></h3>
 <p>题意：求 a^b mod p。</p>
@@ -60,15 +110,25 @@ long long qpow(long long a, long long b, long long mod) {  // 定义函数 qpow
 <p>速查点：设 P = x*a, Q = x*b，则 a*b = y/x 且 gcd(a,b)=1；枚举 y/x 的因子。</p>
 <p>坑点：若 y 不能被 x 整除直接输出 0；枚举因子到 sqrt(y/x)。</p>
 </div>
+<div class="prob"><h3>例 4：阶乘之和 <a class="src" href="https://www.luogu.com.cn/problem/P1005" target="_blank" rel="noopener">题目链接</a></h3>
+<p>对应取模与累乘：循环计算 i! 并累加，每一步都取模；不要先算完整阶乘再取模。</p>
+<p>注意模数和返回值不超 int，但乘法前用 long long。</p>
 </div>
-<h2>易错点清单（症状 → 原因 → 检查）</h2><ul class="pitfalls"><li>lcm 先乘后除导致溢出 → 写成 a / gcd(a,b) * b。</li><li>负数取模得到负下标 → 先 ((x % m) + m) % m。</li><li>质数循环 i*i 溢出 → 写 1LL * i * i &lt;= x。</li><li>组合数逆元用错模数 → 费马小定理只在模数为质数且底数不被整除时可用。</li><li>快速幂返回 0 但模数 1 → 初始 res = 1 % mod。</li><li>几何距离平方用 int → 先转 long long 或 double 再平方。</li></ul>
+<div class="prob"><h3>例 5：斐波那契数列 <a class="src" href="https://www.luogu.com.cn/problem/P1962" target="_blank" rel="noopener">题目链接</a></h3>
+<p>对应矩阵快速幂：矩阵 [[1,1],[1,0]] 的 n-1 次方；n 很大、模数为 1e9+7。</p>
+<p>注意 n=1、n=2 的边界，以及矩阵乘法用 long long 取模。</p>
+</div>
+</div>
+<h2>易错点清单（症状 → 原因 → 检查）</h2><ul class="pitfalls"><li>lcm 先乘后除导致溢出 → 写成 a / gcd(a,b) * b。</li><li>负数取模得到负下标 → 先 ((x % m) + m) % m。</li><li>质数循环 i*i 溢出 → 写 1LL * i * i &lt;= x。</li><li>组合数逆元用错模数 → 费马小定理只在模数为质数且底数不被整除时可用。</li><li>快速幂返回 0 但模数 1 → 初始 res = 1 % mod。</li><li>几何距离平方用 int → 先转 long long 或 double 再平方。</li><li>模意义下直接做除法 → 改成乘逆元；分母与模数不互质时先约分。</li><li>线性筛/欧拉函数递推条件写反 → 按 i%p 是否为 0 分两支。</li></ul>
 <h2>自测题：先自己答，再展开答案</h2><div class="qa">
 <details><summary>1. gcd 和 lcm 的关系？怎么写才不溢出？</summary><p>a*b = gcd*lcm；lcm = a / gcd(a,b) * b，先除后乘。</p></details>
 <details><summary>2. 怎么判断 x 是否质数？</summary><p>x&lt;2 不是；枚举 i 从 2 到 √x，若 x%i==0 则不是；循环条件写 1LL*i*i&lt;=x。</p></details>
 <details><summary>3. 快速幂为什么快？</summary><p>把指数二进制拆分，每次平方底数，只需 O(log b) 次乘法。</p></details>
 <details><summary>4. C(n,m) 在模质数下怎么 O(1) 算？</summary><p>预处理 fact 与 invfact，invfact[n]=qpow(fact[n], mod-2, mod)；C(n,m)=fact[n]*invfact[m]*invfact[n-m]%mod。</p></details>
 <details><summary>5. 负数取模怎么修正？</summary><p>((x % mod) + mod) % mod。</p></details>
+<details><summary>6. exgcd 能解决什么问题？</summary><p>求 ax+by=gcd(a,b) 的一组整数解；可进一步求模逆元和线性同余方程。</p></details>
+<details><summary>7. n 很大但 C(n,m) 的模数 p 很小时怎么办？</summary><p>用 Lucas 定理把 n、m 写成 p 进制，逐位算 C(n_i,m_i) 再相乘。</p></details>
 </div>
-<div class="links"><a href="../../技能树.html">← 回技能树</a><a href="../../考试范围.html">看省赛/国赛/复试范围</a><a href="https://www.luogu.com.cn/problem/P1226" target="_blank" rel="noopener">洛谷 P1226 快速幂</a><a href="https://www.luogu.com.cn/problem/P5736" target="_blank" rel="noopener">洛谷 P5736 质数筛</a><a href="https://www.luogu.com.cn/problem/P1029" target="_blank" rel="noopener">洛谷 P1029 最大公约数和最小公倍数问题</a></div>
+<div class="links"><a href="../../技能树.html">← 回技能树</a><a href="../../考试范围.html">看省赛/国赛/复试范围</a><a href="https://www.luogu.com.cn/problem/P1226" target="_blank" rel="noopener">洛谷 P1226 快速幂</a><a href="https://www.luogu.com.cn/problem/P5736" target="_blank" rel="noopener">洛谷 P5736 质数筛</a><a href="https://www.luogu.com.cn/problem/P1029" target="_blank" rel="noopener">洛谷 P1029 最大公约数和最小公倍数问题</a><a href="foundation-zs-cpp-cheatsheet.html" target="_blank" rel="noopener">C++ 常用写法速查</a><a href="foundation-zs-debug-cheatsheet.html" target="_blank" rel="noopener">对拍与调试速查</a></div>
 </article><footer>这是技能树补课讲义，不冒充左神原课；先读透推导与模板，再用节点里的题单验收。</footer>
 </div></body></html>

@@ -286,95 +286,211 @@ long long toMod(const string &s, int k) {
     "id": "zs-cpp-cheatsheet",
     "file": "foundation-zs-cpp-cheatsheet.html",
     "eyebrow": "入门铺垫 · 做题字典",
-    "title": "C++ 入门到普及常用写法速查：按动作查的做题字典",
-    "essence": "这份表不是拿来背的，是做题卡壳时翻的词典：把输入输出、数值处理、枚举、统计、流程、数组、模拟和字符串里的高频写法按动作集中在一页。做一道题往里核对一条，比只靠刷题碰运气攒更稳。",
+    "title": "C++ 竞赛与上机常用写法速查：从入门到蓝桥/复试机试的做题字典",
+    "essence": "这份表不是拿来背的，是做题卡壳时翻的词典：把输入输出、数值处理、STL、枚举、二分、前缀和、字符串、搜索、图论、DP、模拟和位运算里的高频写法按动作集中在一页。蓝桥杯历年高频写法和考研复试上机常见套路都尽量收进来，做一道题核对一条，比只靠刷题碰运气攒更稳。",
     "toc": True,
     "sections": [
-        S("一、怎么用这张表", p=[
-            "先按“我现在想干什么”找到动作分类，再抄对应模板并只改数据。比如读入格式不对查「输入输出」，取整/拆位/翻转查「数值处理」，津津这类按时间推进的题查「模拟题常用」。",
-            "写完代码不要只盯样例，回头按最后的「防坑清单」逐项扫一遍：初值、边界、溢出、浮点、数组大小和输出空格。这张表覆盖的是入门到普及阶段的常用写法，不是语法大全；遇到新写法继续补进来即可。"
-        ], ul=[
-            "查表顺序：先想动作（读入 / 计算 / 枚举 / 统计 / 判断 / 模拟 / 字符串），再看对应区。",
-            "抄模板时重点核对三件事：下标从 0 还是 1、循环取不取等号、结果会不会超 int。"
-        ]),
-        S("二、输入输出", table={"head": ["动作", "写法 / 示例"], "rows": [
-            ["读一个数", r"cin >> n;"],
-            ["读 n 个数进数组", r"for (int i = 0; i < n; i++) cin >> a[i];"],
-            ["读固定结构的多组数据", r"for (int i = 0; i < 3; i++) { cin >> x >> y; ... }"],
-            ["读到文件尾", r"while (cin >> x)"],
-            ["读到 0 结束", r"while (cin >> n && n)"],
-            ["输出换行", r"cout << ans << '\n';"],
-            ["输出小数", r"cout << fixed << setprecision(2) << x;"],
-            ["输出负数月份（print 负号直接写 -i）", r"cout << -i;"],
-        ]}),
-        S("三、数值处理", table={"head": ["动作", "写法 / 示例"], "rows": [
-            ["向上取整", r"(n + a - 1) / a（只适用于正数）"],
-            ["整百/整十部分、零头", r"x / 100 * 100；x % 100"],
-            ["取第 i 位（从 1 起，从右往左）", r"x / 10^(i-1) % 10（数学写法；C++ 没有 ^ 乘方，用循环除或 pow）"],
-            ["拆所有位", r"while (x) { cnt[x % 10]++; x /= 10; }"],
-            ["反转一个数", r"rev = rev * 10 + x % 10; x /= 10;"],
-            ["求位数", r"to_string(x).size() 或 for 循环除"],
-            ["取绝对值、最大/最小值", r"abs(x)；max(a, b) / min(a, b)"],
-            ["最大公约数、最小公倍数", r"std::gcd(a, b)；a / gcd(a, b) * b（先除后乘防溢出）"],
-            ["奇偶、素数判断", r"x % 2 == 0；for (int i = 2; i * i <= x; i++)"],
-            ["负数取模修正", r"((x % m) + m) % m"],
-            ["防溢出", r"1LL * a * b（当 a、b 是 int 时）"],
+        S("一、怎么用这张表 & 先估复杂度", p=[
+            "先按“我现在想干什么”找到动作分类，再抄对应模板并只改数据。比如读入格式不对查「输入输出与加速」，容器不会选用查「STL 容器」，写完样例不过查「对拍与调试速查」。",
+            "这张表覆盖蓝桥 B 组省赛/国赛高频写法与复试上机常见套路，不是语法大全；遇到新写法继续补进来。抄模板时重点核对三件事：下标从 0 还是 1、循环取不取等号、结果会不会超 int。"
+        ], table={"head": ["数据范围", "可接受复杂度", "常见写法"], "rows": [
+            ["n ≤ 10", "O(n!) / O(2^n) / O(n^3)", "全排列、子集枚举、三重循环"],
+            ["n ≤ 20", "O(2^n) / O(n·2^n)", "状态压缩枚举、暴搜"],
+            ["n ≤ 100", "O(n^3) / O(n^4) 常数小", "Floyd、区间 DP"],
+            ["n ≤ 1000", "O(n^2) / O(n^2 log n)", "普通 DP、双重循环"],
+            ["n ≤ 1e5", "O(n log n) / O(n√n)", "排序、二分、线段树、单层扫描"],
+            ["n ≤ 1e6", "O(n) / O(n log n) 常数小", "筛法、线性扫描、前缀和"],
+            ["n ≤ 1e9", "O(log n) / O(√n)", "数学、快速幂、二分答案、试除"],
+            ["n ≤ 1e18", "O(log n)", "矩阵快速幂、位运算、公式"]
+        ]}, note="先看数据范围反推算法，再想具体写法；范围允许暴力时不要过度设计，范围不允许时尽快换思路。"),
+        S("二、输入输出与加速", table={"head": ["动作", "写法 / 示例"], "rows": [
+            ["加速 cin/cout", r"""ios::sync_with_stdio(false); cin.tie(nullptr);"""],
+            ["读整数 / long long", r"""int n; long long x; cin >> n >> x;"""],
+            ["读 n 个数进数组", r"""for (int i = 0; i < n; i++) cin >> a[i];"""],
+            ["读字符串 / 整行", r"""cin >> s;（遇空格断）；getline(cin, s);（读整行）"""],
+            ["cin 后紧接 getline", r"""cin.ignore(numeric_limits<streamsize>::max(), '\n'); 或先 getline(cin, dummy);"""],
+            ["读到文件尾", r"""while (cin >> x) { ... }"""],
+            ["读到 0 或 -1 结束", r"""while (cin >> n && n != 0) { ... }"""],
+            ["T 组数据", r"""int T; cin >> T; while (T--) { ... }"""],
+            ["scanf / printf", r"""scanf("%d", &n); printf("%d\n", n); long long 用 %lld，double 用 %lf / %.2f"""],
+            ["输出小数", r"""cout << fixed << setprecision(2) << x;"""],
+            ["输出字符 / 字符串", r"""cout << c << s << '\n';"""],
+            ["读固定 n 行字符网格", r"""for (int i = 0; i < n; i++) cin >> g[i];"""],
+            ["按分隔符切分一行", r"""stringstream ss(line); while (getline(ss, token, ',')) { ... }"""],
+            ["快输出换行", r"""用 '\n' 而不是 endl（endl 会刷新缓冲区，大数据可能 TLE）"""]
+        ]}, note="读入格式是很多题的第一道坑：多组数据要有 T 循环或 EOF 循环；行内带空格只能 getline，不能 cin >> s。"),
+        S("三、数值处理与整数技巧", table={"head": ["动作", "写法 / 示例"], "rows": [
+            ["向上取整（正数）", r"""(n + a - 1) / a"""],
+            ["向下取整 / 四舍五入", r"""a / b（正数）；llround(1.0 * a / b) 或 (a + b / 2) / b"""],
+            ["整百 / 整十与零头", r"""x / 100 * 100；x % 100"""],
+            ["取第 i 位（右起从 1）", r"""用循环除 10 的幂，或 while 拆位；C++ 的 ^ 是异或，不是乘方"""],
+            ["拆所有位（含 0）", r"""do { cnt[x % 10]++; x /= 10; } while (x > 0);"""],
+            ["反转一个数", r"""rev = rev * 10 + x % 10; x /= 10;"""],
+            ["求位数", r"""to_string(x).size() 或循环除 10 计数"""],
+            ["字符 ↔ 数字", r"""c - '0'；char('0' + d)；stoi(s) / stoll(s)；to_string(x)"""],
+            ["绝对值 / 最值 / 交换", r"""abs(x)；max(a,b) / min(a,b)；swap(a,b)"""],
+            ["最大公约数 / 最小公倍数", r"""std::gcd(a,b)；a / gcd(a,b) * b（先除后乘防溢出）"""],
+            ["整数平方根", r"""long long r = sqrtl((long double)x); while ((r+1)*(r+1) <= x) ++r; while (r*r > x) --r;"""],
+            ["负数取模修正", r"""((x % m) + m) % m"""],
+            ["防溢出乘法", r"""1LL * a * b；两个 1e18 级相乘用 (__int128)a * b"""],
+            ["大数无穷大", r"""const long long INF = (1LL << 62); 或 LLONG_MAX / 4"""],
+            ["整数边界", r"""int 约 ±2.1e9；long long 约 ±9.2e18；计数/累加优先 long long"""],
+            ["浮点比较", r"""abs(a - b) < 1e-9；判断大小先想清楚 eps 方向"""]
         ]}, note="提示：C++ 里 ^ 是按位异或，不是乘方；10 的幂用循环变量逐步乘，或调用 pow 后注意浮点误差。while (x) 遇到 x=0 会一位都不拆，题目允许 0 时用 do-while 或特判。"),
-        S("四、枚举与循环", table={"head": ["动作", "写法 / 示例"], "rows": [
-            ["1~n、倒序", r"for (int i = 1; i <= n; i++)；for (int i = n; i >= 1; i--)"],
-            ["枚举所有二元组", r"for (int i = 0; i < n; i++) for (int j = i + 1; j < n; j++)"],
-            ["枚举因子", r"for (int i = 1; i * i <= x; i++) if (x % i == 0) {...}"],
-            ["枚举所有可行范围", "先想上下界（如三连击 123 ~ 329），再写 for 枚举"],
-            ["三重/多重循环小心", "先估复杂度：n ≤ 10⁶ 只能一层，n ≤ 1000 可以两层"],
+        S("四、数组、排序与二分", table={"head": ["动作", "写法 / 示例"], "rows": [
+            ["一维 / 二维 vector", r"""vector<int> a(n); vector<int> b(n, 0); vector<vector<int>> g(n, vector<int>(m));"""],
+            ["排序升序 / 降序", r"""sort(a.begin(), a.end()); sort(a.begin(), a.end(), greater<int>());"""],
+            ["自定义排序", r"""sort(v.begin(), v.end(), [](auto &x, auto &y){ return x.a < y.a; });"""],
+            ["稳定排序 / pair 默认排序", r"""stable_sort(...)；sort(v.begin(), v.end()) 按 first 再 second 升序"""],
+            ["去重", r"""sort(a.begin(), a.end()); a.erase(unique(a.begin(), a.end()), a.end());"""],
+            ["反转 / 平移", r"""reverse(a.begin(), a.end()); rotate(a.begin(), a.begin()+k, a.end());"""],
+            ["二分查找值", r"""lower_bound(a.begin(), a.end(), x)（第一个 ≥x）；upper_bound（第一个 >x）"""],
+            ["二分查下标", r"""int p = lower_bound(a.begin(), a.end(), x) - a.begin(); 要判越界和 *it == x"""],
+            ["二分答案", r"""while (l < r) { mid = l + (r-l)/2; if (check(mid)) r = mid; else l = mid+1; }"""],
+            ["初始化 / 填充", r"""fill(a.begin(), a.end(), 0); memset(cnt, 0, sizeof(cnt));"""],
+            ["求和 / 最值元素", r"""accumulate(a.begin(), a.end(), 0LL)；*max_element(...)；*min_element(...)"""],
+            ["下标起点提醒", r"""0 基用 a, a+n；1 基用 a+1, a+n+1；不要混用"""]
+        ]}, warn="排序/反转/二分前先确认下标起点；自定义比较函数必须满足严格弱序，不能写 <=。"),
+        S("五、枚举、双指针与排列组合", table={"head": ["动作", "写法 / 示例"], "rows": [
+            ["枚举二元组 / 三元组", r"""for i for j = i+1；三重循环先估复杂度，n≤1000 才稳"""],
+            ["枚举因子", r"""for (int i = 1; 1LL*i*i <= x; i++) if (x % i == 0) { i 与 x/i }"""],
+            ["枚举上下界", "先推可行区间（如三连击 123~329），再写 for"],
+            ["双指针（有序数组）", r"""int l = 0, r = n-1; while (l < r) { if (a[l]+a[r] == target) ...; else if (...) ++l; else --r; }"""],
+            ["滑动窗口", r"""r 向右扩，while (不满足/满足) 移动 l；维护 cnt、sum 等状态"""],
+            ["枚举子集（位掩码）", r"""for (int mask = 0; mask < (1<<n); mask++) for (int i = 0; i < n; i++) if (mask>>i & 1)"""],
+            ["全排列", r"""sort(a.begin(), a.end()); do { ... } while (next_permutation(a.begin(), a.end()));"""],
+            ["可重集排列", r"""先排序再用 next_permutation，重复排列不会重复输出"""],
+            ["n 个里选 k 个", r"""回溯：dfs(pos, chosen)；或枚举 mask 后判断 __builtin_popcount(mask) == k"""],
+            ["1<<n 防溢出", r"""n 到 30 以上改用 1LL << n，并及时剪枝或换算法"""]
         ]}),
-        S("五、统计与最值", table={"head": ["动作", "写法 / 示例"], "rows": [
-            ["计数、求和", r"cnt++;；sum += x;"],
-            ["记录最小", r"int ans = INT_MAX; ans = min(ans, x);"],
-            ["记录最大", r"int mx = INT_MIN; mx = max(mx, x);"],
-            ["最大值的位置", r"if (x > mx) { mx = x; pos = i; }"],
-            ["频次桶", r"int cnt[10] = {0}; cnt[x]++;"],
-            ["判断是否恰好一次", r"for (int i = 1; i <= 9; i++) if (cnt[i] != 1) ..."],
-        ]}),
-        S("六、判断与流程", table={"head": ["动作", "写法 / 示例"], "rows": [
-            ["标志变量", r"bool ok = true; 循环里 ok = false; break;"],
-            ["提前结束整个程序", r"return 0;（模拟题“输出 -i 就结束”常用）"],
-            ["只跳出循环、跳过本次", r"break;；continue;"],
-            ["双标志 / 状态机", r"用 int state = 0; 记当前阶段"],
-        ]}),
-        S("七、数组、排序与顺序", table={"head": ["动作", "写法 / 示例"], "rows": [
-            ["相邻比较", r"a[i] 与 a[i - 1]"],
-            ["交换", r"swap(a, b)"],
-            ["排序、降序", r"sort(a, a + n);；sort(a, a + n, greater<int>());"],
-            ["反转", r"reverse(a, a + n);"],
-            ["前缀和、区间和", r"pre[i] = pre[i - 1] + a[i];；区间和 pre[r] - pre[l - 1]"],
-            ["二维数组读入", r"for i for j cin >> a[i][j];"],
-            ["初始化", r"memset(cnt, 0, sizeof(cnt)); 或 fill(a, a + n, 0);"],
-            ["查是否存在", r"sort 后 binary_search(a, a + n, x)，或 find"],
-        ]}, warn="排序/反转/二分前先确认下标起点：0 基是 a, a+n；1 基是 a+1, a+n+1。"),
-        S("八、模拟题常用（像津津这类）", table={"head": ["动作", "写法 / 示例"], "rows": [
-            ["逐月 / 逐日循环", r"for (int i = 1; i <= 12; i++)"],
-            ["状态更新按顺序写", "先改状态，再判断，再处理（顺序错全盘错）"],
-            ["存整百", r"saved += cash / 100 * 100; cash %= 100;"],
-            ["月末 / 年末结算分开写", r"注意 1.2 用 saved / 100 * 120"],
-            ["特判表", r"int days[13] = {0,31,28,31,30,31,30,31,31,30,31,30,31}; 闰年再处理"],
-            ["闰年判断", r"(y % 4 == 0 && y % 100 != 0) || y % 400 == 0"],
-            ["月份 / 星期对应", r"(i - 1) % 7 这类取模搞定周期"],
-        ]}),
-        S("九、字符串（简单题也会用）", table={"head": ["动作", "写法 / 示例"], "rows": [
-            ["读词、读整行", r"cin >> s;（遇空格断）；getline(cin, s);"],
-            ["遍历字符", r"for (char c : s)"],
-            ["字符转数字、数字转字符串", r"c - '0'；to_string(x)"],
-            ["长度、反转", r"s.size()；reverse(s.begin(), s.end());"],
-            ["大小写", r"tolower(c) / toupper(c)"],
+        S("六、前缀和、差分与离散化", table={"head": ["动作", "写法 / 示例"], "rows": [
+            ["一维前缀和", r"""pre[i] = pre[i-1] + a[i]; 区间 [l,r] 和 = pre[r] - pre[l-1]"""],
+            ["一维差分（区间加）", r"""d[l] += x; d[r+1] -= x; 最后对 d 求前缀和还原 a"""],
+            ["二维前缀和", r"""pre[i][j] = a[i][j] + pre[i-1][j] + pre[i][j-1] - pre[i-1][j-1]"""],
+            ["二维区间和", r"""pre[x2][y2] - pre[x1-1][y2] - pre[x2][y1-1] + pre[x1-1][y1-1]"""],
+            ["二维差分", r"""四个角 d[x1][y1]+=x; d[x1][y2+1]-=x; d[x2+1][y1]-=x; d[x2+1][y2+1]+=x；最后二维前缀还原"""],
+            ["坐标离散化", r"""vals 排序去重；int id = lower_bound(vals.begin(), vals.end(), x) - vals.begin() + 1;"""],
+            ["数组清空 / 多组数据", r"""每组数据重新 fill / memset；局部变量也要检查有没有残留"""],
+            ["前缀异或", r"""px[i] = px[i-1] ^ a[i]; 区间异或 = px[r] ^ px[l-1]"""]
+        ]}, note="差分和前缀和经常成对出现：区间修改用差分，最后统一做一次前缀和；二维前缀的查询公式要背牢，画图检查四个角。"),
+        S("七、STL 容器与常用操作", table={"head": ["容器 / 动作", "写法 / 示例"], "rows": [
+            ["vector 常用", r"""push_back(x); pop_back(); back(); size(); empty(); clear(); a[i]"""],
+            ["vector 删除元素", r"""a.erase(a.begin()+i); 或 erase(remove(a.begin(),a.end(),x), a.end());"""],
+            ["queue 队列", r"""queue<int> q; q.push(x); q.front(); q.pop(); q.empty();"""],
+            ["priority_queue 大根堆 / 小根堆", r"""priority_queue<int> pq; priority_queue<int, vector<int>, greater<int>> pq;"""],
+            ["priority_queue 存 pair", r"""priority_queue<pair<int,int>, vector<pair<int,int>>, greater<pair<int,int>>> pq; 默认按 first 再 second"""],
+            ["stack 栈", r"""stack<int> st; st.push(x); st.top(); st.pop(); st.empty();"""],
+            ["deque 双端队列", r"""push_front / push_back；pop_front / pop_back；front / back"""],
+            ["set / multiset", r"""insert(x); erase(x); count(x); find(x); lower_bound(x)；自动有序、去重（multiset 不去重）"""],
+            ["map / unordered_map", r"""mp[x]++; mp.count(x); mp.find(x)!=mp.end()；unordered_map 更快但可能被卡"""],
+            ["遍历并删除", r"""for (auto it = s.begin(); it != s.end(); ) { if (bad(*it)) it = s.erase(it); else ++it; }"""],
+            ["pair / tuple", r"""pair<int,int> p = {x,y}; p.first / p.second；tie(a,b) = p;"""],
+            ["bitset", r"""bitset<100000> bs; bs.set(i); bs.reset(i); bs.count(); 适合大布尔数组"""],
+            ["reserve / 防退化", r"""unordered_map.reserve(n*2); 递归/大量 push 前 vector.reserve(n);"""]
+        ]}, warn="容器清空不要用 memset(vector)：vector 里存的是动态指针/对象，必须 clear 或重新赋值；priority_queue 默认大根堆，最小值要显式传 greater。"),
+        S("八、字符串处理", table={"head": ["动作", "写法 / 示例"], "rows": [
+            ["读词 / 读整行", r"""cin >> s;（遇空格断）；getline(cin, s);（整行）"""],
+            ["遍历 / 下标", r"""for (char c : s) ...；s[i]"""],
+            ["长度 / 反转 / 比较", r"""s.size()；reverse(s.begin(), s.end())；s == string(s.rbegin(), s.rend()) 判回文"""],
+            ["子串", r"""s.substr(pos, len)；从 pos 到末尾 s.substr(pos)"""],
+            ["查找 / 统计出现", r"""s.find(t)（找不到返回 string::npos）；循环 p = s.find(t, p+1)"""],
+            ["替换 / 插入 / 删除", r"""s.replace(pos, len, str)；s.insert(pos, str)；s.erase(pos, len)"""],
+            ["按分隔符切分", r"""stringstream ss(s); while (getline(ss, token, ',')) v.push_back(token);"""],
+            ["去空格 / 去字符", r"""s.erase(remove(s.begin(), s.end(), ' '), s.end());"""],
+            ["字符分类 / 大小写", r"""isdigit(c); isalpha(c); isalnum(c); islower(c); tolower(c); toupper(c)"""],
+            ["数字 ↔ 字符串", r"""stoi(s); stoll(s); to_string(x); sprintf(buf, "%d", x);"""],
+            ["大整数比较 / 加法", r"""先比长度再字典序；加法从末尾逐位加，carry 最后补一位"""],
+            ["前导零 / 补位", r"""printf("%02d", x) 或 cout << setw(2) << setfill('0') << x;"""]
         ]}, note="cin >> 之后立刻 getline 会读到上一行剩下的换行；需要整行时先用 getline(cin, dummy) 吃掉。"),
-        S("十、防坑清单（写完代码回头扫一遍）", ul=[
-            "初值：最值 INT_MAX/INT_MIN，求和 0，计数 0。",
-            "边界：< 还是 <=，循环是从 0 还是 1 开始。",
-            "溢出：乘积、累加大时开 long long，乘法前写 1LL *。",
-            "浮点：尽量整数算；非要比较用 abs(a - b) < 1e-9。",
-            "数组大小：多开一点（int a[100005];）。",
-            "读入格式：行数多不代表要 getline，cin >> 自动跨行。",
-            "输出多余空格：能不加就不加。"
+        S("九、递归、DFS、BFS 与回溯", p=[
+            "蓝桥和复试上机的搜索题通常落在“网格连通块 / 最短步数 / 全排列 / 子集选择 / 树的遍历”这五类。先写递归出口和状态，再写扩展，不要在递归里反复拷贝大数组。"
+        ], ul=[
+            "DFS：一条路走到底，适合连通块、方案枚举、回溯；记得 visited 或现场标记/撤销。",
+            "BFS：一层一层走，第一次到终点就是无权图最短路；队列里存坐标、层数或状态。",
+            "回溯：做选择 → 递归 → 撤销选择；排序后可以去重或加剪枝。",
+            "记忆化：dfs 参数相同结果相同就加 memo；memo 初值用 -1 但结果可能为 -1 时另设 visited。",
+            "递归深度：n 到 1e5 时不要暴力递归，改迭代或注意栈溢出。"
+        ], code=r"""// 网格 BFS 最短路骨架
+queue<pair<int,int>> q;
+dist[sx][sy] = 0; q.push({sx, sy});
+const int dx[] = {-1, 1, 0, 0}, dy[] = {0, 0, -1, 1};
+while (!q.empty()) {
+    auto [x, y] = q.front(); q.pop();
+    for (int k = 0; k < 4; k++) {
+        int nx = x + dx[k], ny = y + dy[k];
+        if (nx < 0 || nx >= n || ny < 0 || ny >= m) continue;
+        if (g[nx][ny] == '#' || dist[nx][ny] != -1) continue;
+        dist[nx][ny] = dist[x][y] + 1;
+        q.push({nx, ny});
+    }
+}""", note="BFS 的 dist 初始化为 -1；起点和终点重合要特判。DFS 连通块则用函数递归 + 置 visited。"),
+        S("十、图论常用模板", table={"head": ["用途", "写法 / 关键点"], "rows": [
+            ["邻接表建图", r"""vector<vector<int>> g(n+1); for edge: g[u].push_back(v); g[v].push_back(u);"""],
+            ["带权边 / 边表", r"""struct Edge { int u, v; long long w; }; vector<Edge> edges;"""],
+            ["并查集 DSU", r"""p[i]=i; find(x) 路径压缩；union(a,b) 合并；判断连通 find(a)==find(b)"""],
+            ["无权图最短路", r"""BFS + dist 数组，第一次到达即最短步数"""],
+            ["Dijkstra", r"""优先队列存 {dist,u}；每次弹出最小值；if (d != dist[u]) continue; 松弛邻居"""],
+            ["Floyd", r"""for k for i for j: d[i][j] = min(d[i][j], d[i][k] + d[k][j]); 注意 INF 相加溢出"""],
+            ["Kruskal 最小生成树", "边按权排序；依次尝试加入，若并查集合并成功就累加；选了 n-1 条边即结束"],
+            ["拓扑排序 Kahn", "入度为 0 的点入队；弹出后把邻居入度减 1，减到 0 入队；计数不足 n 说明有环"],
+            ["树的遍历 / 直径", "DFS 或 BFS 从任一点找最远点 u，再从 u 找最远点 v，u-v 距离即直径（无权树）"],
+            ["0-1 BFS", "边权只有 0/1 时用 deque：0 边 push_front，1 边 push_back"],
+            ["多源 BFS", "所有源点一开始全部入队，dist=0；适合多起点最近距离"]
+        ]}, note="图论题先想清楚是有向还是无向、边权是否非负、图是否连通、是否可能重边/自环，再选算法。"),
+        S("十一、动态规划速查", table={"head": ["类型 / 动作", "写法 / 关键点"], "rows": [
+            ["DP 初始化", r"""dp[0] = 1 或 0；求最大值用 -INF，求最小值用 INF；答案位置看 dp[n] 还是 max(dp)"""],
+            ["01 背包", r"""for (int i = 0; i < n; i++) for (int j = m; j >= w[i]; j--) dp[j] = max(dp[j], dp[j-w[i]] + v[i]);"""],
+            ["完全背包", r"""for (int i = 0; i < n; i++) for (int j = w[i]; j <= m; j++) dp[j] = max(...); 正序可重复选"""],
+            ["分组 / 多重背包", "每组只能选一个用倒序；多重背包可二进制拆分数量，或单调队列优化"],
+            ["LIS（平方）", r"""dp[i] = 1; for j < i if (a[j] < a[i]) dp[i] = max(dp[i], dp[j]+1);"""],
+            ["LIS（nlogn）", r"""tails 维护最小结尾；pos = lower_bound(tails, a[i]); 替换或插入；tails.size() 是长度"""],
+            ["LCS 最长公共子序列", r"""if (s[i-1]==t[j-1]) dp[i][j]=dp[i-1][j-1]+1; else dp[i][j]=max(dp[i-1][j], dp[i][j-1]);"""],
+            ["网格路径 / 计数", r"""dp[i][j] = dp[i-1][j] + dp[i][j-1]（或加障碍判断）；起点 dp[0][0]=1"""],
+            ["区间 DP", r"""先枚举区间长度 len，再枚举 l，r=l+len-1，再枚举分割点 k；注意初始化空区间/单点"""],
+            ["树形 DP", "先 DFS 子树，再在回溯时合并孩子状态；用 p 参数避免走回父节点"],
+            ["状态机 DP", "把“最后一步状态”写进维度，如 dp[i][0/1]，转移时枚举上一状态"],
+            ["滚动数组", "只依赖上一层时压掉一维，注意更新顺序（01 背包倒序、完全背包正序）"],
+            ["记忆化搜索", "先查 memo，再递归，返回前存 memo；参数多时把状态编码成下标"],
+            ["计数取模", r"""所有加法/乘法都 % MOD；不能中途取模又拿来比较大小（最值 DP 不取模）"""]
+        ]}, note="DP 卡住时先问三件事：状态是什么、最后一步怎么转移、边界/初始化是什么。不要急着写循环。"),
+        S("十二、模拟题常用：日期、时间、网格、状态机", table={"head": ["动作", "写法 / 示例"], "rows": [
+            ["闰年判断", r"""(y % 4 == 0 && y % 100 != 0) || y % 400 == 0"""],
+            ["每月天数表", r"""int days[13] = {0,31,28,31,30,31,30,31,31,30,31,30,31}; 闰年时 2 月 +1"""],
+            ["逐日推进 nextDay", r"""++d; if (d > daysInMonth(y,m)) { d=1; ++m; if (m>12) { m=1; ++y; } }"""],
+            ["枚举日期区间", "先处理当天，再判断是否等于终点，最后 nextDay；别反过来漏起点"],
+            ["时间转秒 / 转回", r"""t = h*3600 + m*60 + s; h = t/3600%24; m = t%3600/60; s = t%60;"""],
+            ["日期差 / 星期", "dayIndex 两个日期相减；星期 = (dayIndex % 7) 再偏移锚点；大年份用 400 年周期"],
+            ["四方向 / 八方向", r"""int dx[]={-1,1,0,0}, dy[]={0,0,-1,1}; 八方向再加对角线四个"""],
+            ["网格越界检查", r"""if (nx < 0 || nx >= n || ny < 0 || ny >= m) continue;"""],
+            ["网格坐标编码", r"""id = x * m + y; x = id / m; y = id % m; 适合 BFS / DSU / 状态压缩"""],
+            ["状态机 / 顺序模拟", "先改状态，再判断变化，再结算或输出；顺序错全盘错，建议逐步写注释"],
+            ["周期问题", r"""答案 = (i - 1) % k；第 i 天对应的星期/月份/方向按周期取模"""],
+            ["约瑟夫环", r"""f[1]=0; f[i]=(f[i-1]+k)%i；求最后剩下的人用 f[n]+1"""],
+            ["栈 / 队列模拟", "括号匹配、表达式求值、排队叫号用 stack / queue；注意空容器不能 top/front"],
+            ["取整 / 分块结算", r"""整百单独存：saved += cash / 100 * 100; cash %= 100; 避免浮点"""]
+        ]}),
+        S("十三、位运算与常用数学写法", table={"head": ["动作", "写法 / 示例"], "rows": [
+            ["判断第 i 位", r"""(x >> i) & 1；置 1：x |= (1 << i)；清 0：x &= ~(1 << i)"""],
+            ["lowbit / 最低位", r"""x & -x；x & (x - 1) 去掉最低位 1，可用来数 1 的个数"""],
+            ["popcount", r"""__builtin_popcount(x)；__builtin_popcountll(x)"""],
+            ["枚举子集", r"""for (int s = mask; s; s = (s - 1) & mask) { ... }"""],
+            ["异或性质", r"""a ^ a = 0；找只出现一次的数：全部异或起来"""],
+            ["快速幂（取模）", r"""while (b) { if (b & 1) res = res * a % mod; a = a * a % mod; b >>= 1; }"""],
+            ["质数判断", r"""if (x < 2) false; for (long long i = 2; i*i <= x; i++) if (x % i == 0) false;"""],
+            ["枚举因数", r"""for (long long i = 1; i*i <= x; i++) if (x % i == 0) { i, x/i }"""],
+            ["筛法", r"""isPrime 初始 true；对每个质数 i 从 i*i 划掉倍数；范围更大用线性筛"""],
+            ["连分数 / 取模逆元", "扩展欧几里得或费马小定理；详细公式看「数学公式与取模速查」"],
+            ["位移防溢出", r"""1LL << k；不要对负数做左移（C++ 中未定义）"""],
+        ]}),
+        S("十四、复杂度、TLE 与交题前检查", ul=[
+            "数据量大优先用 scanf/printf 或关闭同步的 cin/cout；避免在循环里 endl、flush。",
+            "传大 vector/string 用 const 引用，不要按值拷贝；递归函数别在每层复制整个数组。",
+            "map/set 常数大，能用数组或 unordered_map 时优先；但 unordered_map 对卡哈希数据可能退化。",
+            "循环里重复调用 size()、重复排序、重复 O(n) 操作，会悄悄把 O(n^2) 变常数巨大的 O(n^2)。",
+            "多组数据必须清空全局数组/vector/计数器；请在每组开头统一清理，而不是只清一部分。",
+            "递归深度大时改 BFS/手动栈；二维数组能滚动就滚动，避免 MLE。",
+            "交前 30 秒：数组多开 5~10、下标从 0 还是 1、最值初值、long long、输出格式、调试输出是否删净。",
+            "先用样例、边界、随机小数据各测一次；有暴力就和自己对拍，别只盯样例。"
         ])
     ],
     "problems": [
@@ -397,6 +513,22 @@ long long toMod(const string &s, int k) {
             "题意：读入 7 天每天的两个时长，找出上课总时长最大的一天；有不高兴（>8 小时）才输出，且相同最大值取最早一天。",
             "速查点：循环 + 最大值位置，条件用严格大于 x > mx 更新位置。",
             "坑点：最大值初值用 INT_MIN 或 0，位置初值 0；循环从 1 开始对应星期。"
+        ]),
+        ("【模板】排序", "https://www.luogu.com.cn/problem/P1177", [
+            "对应「数组、排序与二分」：直接 sort，注意 n=1 和重复元素；数据量大用快读或关闭同步。",
+            "输出末尾处理空格，别多循环一次造成越界。"
+        ]),
+        ("逆序对", "https://www.luogu.com.cn/problem/P1908", [
+            "对应「分治 / 归并」与「前缀和思想」：归并排序合并时若 a[i] > a[j]，贡献 mid-i+1 个逆序对。",
+            "答案用 long long；相等元素不算逆序对。"
+        ]),
+        ("合并果子", "https://www.luogu.com.cn/problem/P1090", [
+            "对应「STL 容器」的小根堆：每次取最小的两堆合并再放回；只有一堆时答案是 0。",
+            "累加用 long long；priority_queue 默认大根堆，要写 greater<int>。"
+        ]),
+        ("01 背包模板", "https://www.luogu.com.cn/problem/P1048", [
+            "对应「动态规划速查」：容量维度倒序更新，保证每件物品只用一次。",
+            "答案可能取 dp[m] 或 max(dp)，看题意是“不超过容量”还是“恰好”。"
         ])
     ],
     "pitfalls": [
@@ -406,15 +538,23 @@ long long toMod(const string &s, int k) {
         "最小值初值写 0 → 所有正数都比它大，答案错误 → 用 INT_MAX / INT_MIN。",
         "乘法在 int 里先溢出 → 先写 1LL * a * b 再乘。",
         "cin >> 后直接 getline 读到空行 → 先 getline 吃掉换行。",
-        "输出小数忘记 fixed << setprecision(2) → 按题目要求输出位数。"
+        "输出小数忘记 fixed << setprecision(2) → 按题目要求输出位数。",
+        "priority_queue 默认大根堆 → 取最小值要写 greater 或存负数。",
+        "01 背包容量维度正序 → 同一件物品被重复选 → 倒序；完全背包才正序。",
+        "多组数据漏清数组/容器 → 上一组残留影响下一组 → 每组统一初始化。",
+        "二分查找 lower_bound 后不判 end / 不等 → 越界或返回错误位置。",
+        "sort 比较函数写 <= → 不满足严格弱序，行为未定义。"
     ],
     "selfcheck": [
         ("向上取整怎么写？为什么只适用于正数？", "(n + a - 1) / a；利用了整数除法向下取整，n 为负时不成立。"),
         ("1LL * a * b 的作用是什么？", "先把 a 提升为 long long，再乘 b，避免两个 int 相乘时溢出。"),
-        ("怎样把一个非负整数 x 拆成每一位并统计频次？", "while (x) { cnt[x % 10]++; x /= 10; }；若允许 x=0，用 do-while 或特判。"),
+        ("怎样把一个非负整数 x 拆成每一位并统计频次？", "do { cnt[x % 10]++; x /= 10; } while (x > 0);；若 x 可能为 0，do-while 能处理 0。"),
         ("闰年怎么判断？月天数表怎么写？", "(y % 4 == 0 && y % 100 != 0) || y % 400 == 0；int days[13] = {0,31,28,31,30,31,30,31,31,30,31,30,31}; 闰年把 2 月改成 29。"),
         ("津津题年末为什么用 saved / 100 * 120？", "1.2 倍等于乘 120 除以 100；先用整数算避免浮点误差，且 saved 是整百数时整除更精确。"),
+        ("01 背包和完全背包的循环顺序有什么区别？", "01 背包容量维度倒序，保证每件物品只用一次；完全背包正序，允许一件物品重复选。"),
+        ("priority_queue 怎么取最小值？", "priority_queue<int, vector<int>, greater<int>> pq; 或存相反数。"),
+        ("对拍前要准备哪三个程序？", "data.cpp 造数据、brute.cpp 暴力、solve.cpp 正解；循环比较 brute 与 solve 输出。")
     ],
-    "links": [("洛谷 P1421 小玉买文具", "https://www.luogu.com.cn/problem/P1421"), ("洛谷 P1089 津津的储蓄计划", "https://www.luogu.com.cn/problem/P1089"), ("从零开始讲义", "../foundation-zs-intro-basics.html")],
+    "links": [("洛谷 P1421 小玉买文具", "https://www.luogu.com.cn/problem/P1421"), ("洛谷 P1089 津津的储蓄计划", "https://www.luogu.com.cn/problem/P1089"), ("从零开始讲义", "../foundation-zs-intro-basics.html"), ("对拍与调试速查", "foundation-zs-debug-cheatsheet.html"), ("数学公式与取模速查", "foundation-zs-math-cheatsheet.html")]
 },
 ]
