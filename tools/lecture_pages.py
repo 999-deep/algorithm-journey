@@ -13,13 +13,14 @@ import lecture_data_2  # noqa: E402
 import lecture_data_3  # noqa: E402
 import lecture_data_extra  # noqa: E402
 import lecture_data_4  # noqa: E402
+import lecture_data_5  # noqa: E402
 
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     topics = (lecture_data_1.TOPICS + lecture_data_2.TOPICS +
               lecture_data_3.TOPICS + lecture_data_extra.TOPICS +
-              lecture_data_4.TOPICS)
+              lecture_data_4.TOPICS + lecture_data_5.TOPICS)
     for t in topics:
         validate(t)
         name = t.get("file") or ("foundation-" + t["id"] + ".html")

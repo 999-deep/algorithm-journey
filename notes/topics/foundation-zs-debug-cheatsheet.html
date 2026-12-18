@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>对拍与调试速查：WA/RE/TLE 的排查字典 · 蓝桥技能树补充讲义</title>
+<link rel="stylesheet" href="../../assets/topic.css">
+</head><body><div class="w">
+<header class="masthead"><div class="masthead-inner">
+<a class="brand" href="../../技能树.html"><span class="brand-mark">C++</span>算法通关之路</a>
+<nav class="nav"><a href="../../技能树.html">技能树</a><a href="../../考试范围.html">考试范围</a><a href="../../路线.html">学习路线</a><a href="../../题库.html">题库</a></nav>
+</div></header>
+<section class="hero"><p class="eyebrow">入门铺垫 · 做题字典</p>
+<h1>对拍与调试速查：WA/RE/TLE 的排查字典</h1><p>写题最耗时间的往往不是想不出算法，而是样例过了提交错。这份表把常见错误、排查顺序、打印调试、随机数据对拍和边界清单集中在一页，出错时照着走，不用靠感觉乱改。</p></section>
+<article>
+<nav class="toc"><b>本篇目录</b><ol><li><a href="#s1">一、先判断错在哪</a></li><li><a href="#s2">二、固定排查顺序（5 分钟版）</a></li><li><a href="#s3">三、打印调试模板</a></li><li><a href="#s4">四、暴力对拍：不会证就比</a></li><li><a href="#s5">五、边界数据清单</a></li><li><a href="#s6">六、交题前 30 秒检查</a></li></ol></nav>
+<section id="s1"><h2>一、先判断错在哪</h2>
+<p>拿到错误先看评测结果类型，不同结果的排查方向完全不同。不要一上来就重读整段代码，先按症状缩小范围。</p>
+<div class="tbl"><table><thead><tr><th>结果</th><th>常见症状</th><th>先查什么</th></tr></thead><tbody><tr><td>WA</td><td>样例过但提交错</td><td>题意/取模/多组数据/边界；用暴力对拍找反例</td></tr><tr><td>RE</td><td>运行崩溃或越界</td><td>数组大小、下标从 0 还是 1、递归深度、除零、空指针</td></tr><tr><td>TLE</td><td>超时</td><td>复杂度是否超、循环是否死、endl 刷新、map 常数</td></tr><tr><td>MLE</td><td>超内存</td><td>二维数组过大、递归栈、容器反复拷贝</td></tr><tr><td>PE</td><td>格式错误</td><td>行末空格、多余空行、小数位数、大小写</td></tr><tr><td>CE</td><td>编译错误</td><td>头文件、变量未定义、类型不匹配、分号</td></tr></tbody></table></div></section>
+<section id="s2"><h2>二、固定排查顺序（5 分钟版）</h2>
+<ol><li>重读题面：数据范围、取模、多组数据、输出格式、下标从 0 还是 1。</li><li>跑样例并手算一遍最小样例，对照中间变量，确认不是理解错题意。</li><li>测边界：n=0、n=1、全相同、全逆序、最大/最小值、负数、多组清空。</li><li>打印中间量：在关键循环输出 cerr，先确认输入读对，再确认状态变化对。</li><li>分段定位：把代码按「读入 / 预处理 / 主体 / 输出」切块，逐块核对。</li><li>还找不到就写暴力：小数据跑暴力 vs 你的解法，用随机数据对拍，保留第一组反例。</li></ol></section>
+<section id="s3"><h2>三、打印调试模板</h2>
+<p>调试输出用 cerr，不写入标准输出，避免污染答案；交题前删掉或注释掉。</p>
+<pre><code>// 【语法提示】#include 引入头文件；using namespace std 后可直接写 cout / vector；
+//   vector 是可变长数组；for 按「初值；条件；更新」重复执行
+#include &lt;bits/stdc++.h&gt;
+using namespace std;  // 使用标准命名空间，后面可省略 std::
+
+int main() {  // 定义函数 main
+    int n;  // 定义变量 n
+    cin &gt;&gt; n;  // 读入 n
+    vector&lt;int&gt; a(n);  // 定义 vector 变量 a
+    for (int i = 0; i &lt; n; i++) cin &gt;&gt; a[i];
+
+    cerr &lt;&lt; "n=" &lt;&lt; n &lt;&lt; '\n';
+    for (int i = 0; i &lt; n; i++) {  // for 循环：i &lt; n 时执行，每轮 i++
+        cerr &lt;&lt; i &lt;&lt; ":" &lt;&lt; a[i] &lt;&lt; ' ';
+    }
+    cerr &lt;&lt; '\n';
+
+    // 在这里逐块核对算法状态
+    return 0;  // 返回 0
+}</code></pre>
+<div class="note">调试时先确认读入对不对，再看算法；不要只打印最终答案，打印每一步的状态更有用。</div></section>
+<section id="s4"><h2>四、暴力对拍：不会证就比</h2>
+<p>对拍就是用一份很慢但显然正确的暴力程序，和你的正解跑同一组随机小数据，比较输出。只要有一组不同，就说明至少有一方错，并且能拿到具体反例。</p>
+<ol><li>准备三个文件：data.cpp（造随机小数据）、brute.cpp（暴力）、solve.cpp（正解）。</li><li>data 用固定种子或时间种子，数据范围故意开小，覆盖 0/1、重复值、负数等。</li><li>循环 100~500 轮：跑 data → brute → solve → 比较两个输出；不同就停下来保存这组输入。</li><li>拿到反例后缩小数据规模，手算并单步打印，定位是哪一步开始偏。</li></ol>
+<pre><code>// 【语法提示】for 按「初值；条件；更新」重复执行；% 是取余；++ 加 1，-- 减 1；
+//   cin 读入，cout 输出
+# data.cpp 的造数据核心（示例）
+mt19937_64 rng(chrono::steady_clock::now().time_since_epoch().count());
+int n = rng() % 8 + 1;              // 小数据，容易手算
+cout &lt;&lt; n &lt;&lt; '\n';  // 输出 n &lt;&lt; '\n'
+for (int i = 0; i &lt; n; i++) {  // for 循环：i &lt; n 时执行，每轮 i++
+    cout &lt;&lt; (int)(rng() % 20) - 5 &lt;&lt; ' ';   // 含负数、重复值
+}
+cout &lt;&lt; '\n';  // 输出 '\n'</code></pre>
+<div class="note">对拍只负责找反例，不负责证明正确；找到反例后一定要人工理解为什么错，不要只改一个特判。</div></section>
+<section id="s5"><h2>五、边界数据清单</h2>
+<ul><li>n = 0、n = 1；长度刚好等于数组上限。</li><li>所有数相同、严格升序、严格降序、全是负数或 0。</li><li>最大/最小数据范围、结果刚好卡在 int 与 long long 边界。</li><li>多组数据：上一组的影响有没有清空；第一组和最后一组。</li><li>图/树：单点、一条链、菊花图、重边、自环（按题意）。</li><li>字符串：空串、单字符、全相同、带空格或换行。</li></ul></section>
+<section id="s6"><h2>六、交题前 30 秒检查</h2>
+<ul><li>数组是否多开、下标是否越界、递归深度是否安全。</li><li>最大值/最小值初值是不是 INT_MAX/INT_MIN，计数和求和有没有清零。</li><li>乘法/累加有没有用 long long 或 1LL。</li><li>输出小数位数、行末空格、换行、大小写是否符合。</li><li>调试 cerr / 注释代码有没有清掉。</li></ul></section>
+<h2 class="big">典型题拆解</h2><div class="problems">
+<div class="prob"><h3>例 1：【模板】排序 <a class="src" href="https://www.luogu.com.cn/problem/P1177" target="_blank" rel="noopener">题目链接</a></h3>
+<p>用途：正解写 sort，暴力写冒泡/选择排序，对拍随机小数组。</p>
+<p>检查点：n=0/1、全相同、逆序；输出末尾不要多空格。</p>
+</div>
+<div class="prob"><h3>例 2：逆序对 <a class="src" href="https://www.luogu.com.cn/problem/P1908" target="_blank" rel="noopener">题目链接</a></h3>
+<p>用途：正解写归并求逆序对，暴力写双重循环，对拍随机排列与重复元素。</p>
+<p>检查点：答案可能超过 int，用 long long；相等元素不算逆序对。</p>
+</div>
+<div class="prob"><h3>例 3：【深基13.例1】查找 <a class="src" href="https://www.luogu.com.cn/problem/P2249" target="_blank" rel="noopener">题目链接</a></h3>
+<p>用途：正解写 lower_bound，暴力线性扫描，对拍重复值与查找不存在的值。</p>
+<p>检查点：lower_bound 后要判断 *it == x；下标从 1 开始输出。</p>
+</div>
+<div class="prob"><h3>例 4：合并果子 <a class="src" href="https://www.luogu.com.cn/problem/P1090" target="_blank" rel="noopener">题目链接</a></h3>
+<p>用途：正解用小根堆，暴力每轮排序取最小两堆，对拍随机重量。</p>
+<p>检查点：答案用 long long；只有一堆时直接输出 0。</p>
+</div>
+</div>
+<h2>易错点清单（症状 → 原因 → 检查）</h2><ul class="pitfalls"><li>只测样例就交 → 样例往往是最简单情况 → 至少补 0/1、全相同、最大范围三组。</li><li>RE 先怀疑算法 → 多数是数组越界、下标从 1 写成 0 或递归爆栈 → 先查边界和数组大小。</li><li>TLE 只怪算法复杂度 → endl 刷新、循环里拷贝大容器也会拖慢 → 换 &#x27;\n&#x27;、传引用。</li><li>对拍只看结果不保存反例 → 错了也不知道哪组数据 → 第一次不一致就停下来保存输入。</li><li>调试用 cout 忘删 → 提交答案混入调试信息 → 统一用 cerr 并交前清理。</li></ul>
+<h2>自测题：先自己答，再展开答案</h2><div class="qa">
+<details><summary>1. WA 和 RE 的排查重点有什么不同？</summary><p>WA 多半是逻辑/边界/题意理解错；RE 优先查数组越界、下标、除零、递归深度和内存。</p></details>
+<details><summary>2. 对拍需要哪三个程序？</summary><p>data 造数据、brute 暴力、solve 正解；循环比较 brute 与 solve 的输出。</p></details>
+<details><summary>3. 为什么调试建议用 cerr？</summary><p>cerr 不进入标准输出，不会污染答案；交题前清理即可。</p></details>
+<details><summary>4. 拿到对拍反例后第一步做什么？</summary><p>缩小数据规模并手算，用打印定位第一处不一致的状态，理解原因后再改代码。</p></details>
+</div>
+<div class="links"><a href="../../技能树.html">← 回技能树</a><a href="../../考试范围.html">看省赛/国赛/复试范围</a><a href="https://www.luogu.com.cn/problem/P1177" target="_blank" rel="noopener">洛谷 P1177 排序</a><a href="https://www.luogu.com.cn/problem/P1908" target="_blank" rel="noopener">洛谷 P1908 逆序对</a><a href="https://www.luogu.com.cn/problem/P2249" target="_blank" rel="noopener">洛谷 P2249 查找</a></div>
+</article><footer>这是技能树补课讲义，不冒充左神原课；先读透推导与模板，再用节点里的题单验收。</footer>
+</div></body></html>

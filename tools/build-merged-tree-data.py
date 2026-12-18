@@ -70,6 +70,35 @@ NEW_NODES = [
         ],
     },
     {
+        "id": "zs-debug-cheatsheet",
+        "domain": "intro",
+        "name": "对拍与调试速查",
+        "prereqs": ["zs-cpp-cheatsheet"],
+        "tags": ["debug", "duipai", "wa", "re", "tle", "对拍", "调试", "查错"],
+        "summary": "把 WA/RE/TLE 的排查顺序、打印调试、随机数据对拍和边界测试清单整理成一页；出错时照着走，不用靠感觉乱改。",
+        "key": "先看错误类型缩小范围，再测边界、打印中间量；还找不到就写暴力对拍，第一组反例立刻保存下来分析。",
+        "problems": [
+            problem("【模板】排序", lp("P1177"), note="对拍练习 · sort vs 冒泡", hint="正解 sort，暴力冒泡；随机小数组对拍，覆盖 n=0/1 和重复值。"),
+            problem("逆序对", lp("P1908"), note="对拍练习 · 归并 vs 双重循环", hint="答案用 long long；相等元素不算逆序对。"),
+            problem("【深基13.例1】查找", lp("P2249"), note="对拍练习 · lower_bound vs 线性", hint="lower_bound 后检查 *it == x，注意输出下标从 1 开始。"),
+            problem("合并果子", lp("P1090"), note="对拍练习 · 小根堆 vs 每轮排序", hint="答案用 long long；只有一堆时输出 0。"),
+        ],
+    },
+    {
+        "id": "zs-math-cheatsheet",
+        "domain": "math",
+        "name": "数学公式与取模速查",
+        "prereqs": ["zs-cpp-cheatsheet"],
+        "tags": ["math", "mod", "gcd", "prime", "组合数", "快速幂", "数学", "取模"],
+        "summary": "把省赛常用的 gcd/lcm、质数判断与筛法、因数枚举、快速幂、组合数、负数取模、long long 防溢出和几何小公式整理成速查页；卡壳查公式，不用刷题硬攒。",
+        "key": "先判断是否取模：减法补正、乘法先提升 long long；质数从 2 起、lcm 先除后乘、组合数逆元只在模质数时用费马。",
+        "problems": [
+            problem("【模板】快速幂", lp("P1226"), note="数学速查 · 快速幂", hint="二进制拆分指数，乘法取模用 __int128；p=1 时输出 0。"),
+            problem("【深基7.例2】质数筛", lp("P5736"), note="数学速查 · 质数判断/筛法", hint="1 和 0 不是质数；循环条件用 1LL*i*i<=x。"),
+            problem("最大公约数和最小公倍数问题", lp("P1029"), note="数学速查 · gcd/lcm", hint="设 P=x*a, Q=x*b，则 a*b=y/x 且 gcd(a,b)=1；y 不能整除 x 直接输出 0。"),
+        ],
+    },
+    {
         "id": "zs-discretization",
         "domain": "basics",
         "name": "离散化与区间合并",
@@ -294,6 +323,8 @@ EXTRA_EPISODES = {
 EXTRA_DETAILS = {
     "zs-stl": "notes/topics/stl.html",
     "zs-cpp-cheatsheet": "notes/topics/foundation-zs-cpp-cheatsheet.html",
+    "zs-debug-cheatsheet": "notes/topics/foundation-zs-debug-cheatsheet.html",
+    "zs-math-cheatsheet": "notes/topics/foundation-zs-math-cheatsheet.html",
     "zs-bipartite": "notes/topics/bipartite.html",
     "zs-suffix": "notes/topics/suffix-array.html",
     "zs-geo-basic": "notes/topics/geometry.html",
@@ -309,6 +340,8 @@ NODE_KEYS = {
     "zs-intro-arrays": "一维/二维数组的下标范围和边界是主要失分点。",
     "zs-intro-strings": "char 数组与 std::string 的读入方式不同，注意空格和换行。",
     "zs-cpp-cheatsheet": "按动作查输入输出、数值、枚举、统计、数组、模拟、字符串模板；交题前扫一遍防坑清单。",
+    "zs-debug-cheatsheet": "按错误类型缩小范围；测边界、打印中间量、写暴力对拍，第一组反例保存下来分析。",
+    "zs-math-cheatsheet": "取模先补正、乘法先提升 long long；gcd/lcm、质数、快速幂、组合数按模板套。",
     "zs-io": "数据大时用 scanf/printf 或关闭同步；读整行用 getline。",
     "zs-complexity": "先估数据范围再选算法，1e8 是 C++ 的常见上限。",
     "zs-metaprogram": "打表适合状态少、预处理贵的题；先算清表的大小。",
@@ -383,6 +416,7 @@ SCOPE_OVERRIDE = {
     "zs-prep": "province", "zs-intro-warmup": "province", "zs-intro-basics": "province",
     "zs-intro-arrays": "province", "zs-intro-strings": "province", "zs-stl": "province",
     "zs-cpp-cheatsheet": "province",
+    "zs-debug-cheatsheet": "province", "zs-math-cheatsheet": "province",
     "zs-io": "province", "zs-complexity": "province", "zs-metaprogram": "province",
     "zs-recursion": "province", "zs-simulation": "province", "zs-bigint": "province",
     "zs-constructive": "province", "zs-sort": "province", "zs-greedy": "province",
@@ -445,6 +479,10 @@ def main():
             item["order"] = 1.5
         elif n["id"] == "zs-cpp-cheatsheet":
             item["order"] = 4.5
+        elif n["id"] == "zs-debug-cheatsheet":
+            item["order"] = 4.6
+        elif n["id"] == "zs-math-cheatsheet":
+            item["order"] = 47.5
         elif n["id"] == "zs-discretization":
             item["order"] = 12.5
         elif n["id"] == "zs-geo-basic":
