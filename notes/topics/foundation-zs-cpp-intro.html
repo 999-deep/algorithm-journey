@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>C++ 入门：从第一行代码到能写题 · 蓝桥技能树补充讲义</title>
+<link rel="stylesheet" href="../../assets/topic.css">
+</head><body><div class="w">
+<header class="masthead"><div class="masthead-inner">
+<a class="brand" href="../../技能树.html"><span class="brand-mark">C++</span>算法通关之路</a>
+<nav class="nav"><a href="../../技能树.html">技能树</a><a href="../../考试范围.html">考试范围</a><a href="../../路线.html">学习路线</a><a href="../../题库.html">题库</a></nav>
+</div></header>
+<section class="hero"><p class="eyebrow">入门铺垫 · 零基础语法</p>
+<h1>C++ 入门：从第一行代码到能写题</h1><p>这条路线里所有课都默认你会 C++：会读入、会循环、会数组、会写函数、会用 vector 和 sort。这一篇把这条默认补齐：按“先跑起来，再懂为什么”的顺序，从 main 函数、变量、分支循环讲到数组、字符串、函数、结构体、指针、vector 和 sort；每节同时给出蓝桥机试的 C++17 写法和 408 答题纸的类 C 写法。</p></section>
+<article>
+<nav class="toc"><b>本篇目录</b><ol><li><a href="#s1">一、它解决什么问题，怎么用这一篇</a></li><li><a href="#s2">二、程序骨架：一行代码怎么跑起来</a></li><li><a href="#s3">三、变量、类型与范围：数据放在哪</a></li><li><a href="#s4">四、运算符与优先级：表达式怎么写对</a></li><li><a href="#s5">五、分支与循环：让程序会判断、会重复</a></li><li><a href="#s6">六、数组：一排连续的格子</a></li><li><a href="#s7">七、char 与字符串：读入、遍历、比较</a></li><li><a href="#s8">八、函数、引用与递归</a></li><li><a href="#s9">九、结构体、typedef 与构造函数</a></li><li><a href="#s10">十、指针、数组与动态内存</a></li><li><a href="#s11">十一、vector、sort 与常用容器</a></li><li><a href="#s12">十二、C++ 机试写法 vs 408 类 C 写法对照</a></li><li><a href="#s13">十三、手推一个完整程序，认识三类报错</a></li><li><a href="#s14">十四、三类报错与调试三招</a></li></ol></nav>
+<section id="s1"><h2>一、它解决什么问题，怎么用这一篇</h2>
+<p>这条路线里所有课都默认你会 C++：能看懂 int main()，能写 for 循环，会用数组、函数、vector 和 sort。如果你还停在“知道大概意思、自己写就卡住”的阶段，先在这一篇停下来，把语法补到能独立写完一段 50 行的程序，再回去看 001 集和真题。</p><p>两条战线的写法不同，但语法同源：蓝桥 / 复试机试写 C++17，可以放心用 vector、string、sort；408 初试算法题写在答题纸上，题干给的是 C 风格的结构体和数组，要会写 typedef struct、int A[]、malloc。这一篇以 C++17 为主线（先保证代码能编译、能跑），第十二节集中对照 408 的类 C 写法。</p>
+<ul><li>先看每节的“为什么”，再把代码抄进编译器跑一遍，最后合上书自己默写一次；已经会的节可以直接跳。</li><li>所有代码都能直接编译：g++ -std=c++17 -O2 -Wall a.cpp -o a，然后运行 ./a（Windows 下是 a.exe）。</li><li>看代码不能只看不写：每节至少默写一次，卡住的地方就是你要回来的地方。</li></ul></section>
+<section id="s2"><h2>二、程序骨架：一行代码怎么跑起来</h2>
+<p>C++ 程序从 main 函数的第一行开始执行，按顺序往下走，遇到 return 0; 结束。#include 把标准库的工具搬进来，using namespace std; 让我们可以直接写 cin、cout，不用每次写 std::cin。</p>
+<pre><code>// 【语法提示】#include 引入头文件；using namespace std 后可直接写 cout / vector；
+//   整数 / 整数是整除，小数部分丢掉；++ 加 1，-- 减 1
+#include &lt;bits/stdc++.h&gt;
+using namespace std;  // 使用标准命名空间，后面可省略 std::
+
+int main() {  // 定义函数 main
+    int a, b;  // 定义变量 a、b
+    cin &gt;&gt; a &gt;&gt; b;          // 从输入读两个整数
+    cout &lt;&lt; a + b &lt;&lt; '\n';  // 输出和，再换行
+    return 0;  // 返回 0
+}</code></pre>
+<div class="note">\n 是换行符，比 endl 快：输出大量数据时一律用 &#x27;\n&#x27;，不要用 endl。</div>
+<div class="note warn">最常见的第一批报错：分号写成中文“；”、括号或引号用了中文全角、上一行漏分号、main 拼错。看报错时先找行号和它上一行，改完立刻重新编译。</div></section>
+<section id="s3"><h2>三、变量、类型与范围：数据放在哪</h2>
+<p>变量是内存里一块有名字的空间；类型决定它占几个字节、能存多大、怎么运算。选错类型最直接的后果是溢出：结果超出范围后会绕回负数或变成错误值。</p>
+<div class="tbl"><table><thead><tr><th>类型</th><th>大约范围 / 精度</th><th>什么时候用</th></tr></thead><tbody><tr><td>int</td><td>±2.1×10^9</td><td>计数、下标、普通整数</td></tr><tr><td>long long</td><td>±9.2×10^18</td><td>求和、累乘、10^18 级数据</td></tr><tr><td>double</td><td>约 15 位有效数字</td><td>小数、平均值、坐标、开方</td></tr><tr><td>char</td><td>一个字符（ASCII 码 0~127）</td><td>字符判断、字符串</td></tr><tr><td>bool</td><td>true / false</td><td>标记、判断结果</td></tr></tbody></table></div>
+<pre><code>// 【语法提示】#include 引入头文件；using namespace std 后可直接写 cout / vector；
+//   long long 是 64 位整数（约 ±9×10^18），防溢出；for 按「初值；条件；更新」重复执行
+#include &lt;bits/stdc++.h&gt;
+using namespace std;  // 使用标准命名空间，后面可省略 std::
+
+int main() {  // 定义函数 main
+    int n = 10;  // 定义 n，初值 = 10
+    long long sum = 0;          // 求和用 long long，防止溢出
+    bool ok = true;             // 布尔标记
+    char c = 'A';               // 一个字符
+    for (int i = 1; i &lt;= n; i++) {  // for 循环：i &lt;= n 时执行，每轮 i++
+        sum += i;  // sum 加上 i
+    }
+    double avg = 1.0 * sum / n; // 1.0 把除法变成小数除法
+    // 输出 sum &lt;&lt; ' ' &lt;&lt; fixed &lt;&lt; setprecision(2) &lt;&lt; avg &lt;&lt; '\n'
+    cout &lt;&lt; sum &lt;&lt; ' ' &lt;&lt; fixed &lt;&lt; setprecision(2) &lt;&lt; avg &lt;&lt; '\n';
+    // 输出 (ok ? "yes" : "no") &lt;&lt; ' ' &lt;&lt; c &lt;&lt; '\n'
+    cout &lt;&lt; (ok ? "yes" : "no") &lt;&lt; ' ' &lt;&lt; c &lt;&lt; '\n';
+    return 0;  // 返回 0
+}</code></pre>
+<div class="note">变量定义时就给初值：int cnt = 0;。局部变量不初始化时里面是随机值，累加、计数、求最大值都会错。const int N = 100005; 用来定义常量（数组大小、模数、无穷大）。</div>
+<div class="note warn">整数除法 5 / 2 等于 2（向零取整），要得到 2.5 必须写 5.0 / 2 或 1.0 * sum / n；int 上限约 2.1×10^9，n 个 10^9 相加或两个 10^9 相乘，提前开 long long，乘法写 1LL * a * b。</div></section>
+<section id="s4"><h2>四、运算符与优先级：表达式怎么写对</h2>
+<p>下表按常用程度列；优先级记不准时直接加括号，括号永远不出错。</p>
+<div class="tbl"><table><thead><tr><th>类别</th><th>运算符</th><th>说明</th></tr></thead><tbody><tr><td>算术</td><td>+ - * / %</td><td>整数除法会丢小数；% 取余，只对整数用</td></tr><tr><td>自增 / 自减</td><td>++ --</td><td>单独成句时 i++ 和 ++i 一样；别在同一个表达式里混用</td></tr><tr><td>比较</td><td>== != &gt; &gt;= &lt; &lt;=</td><td>结果是 true / false</td></tr><tr><td>逻辑</td><td>&amp;&amp; || !</td><td>&amp;&amp; 两边都真才真；|| 一边真就真；左边能定结果时右边不再算（短路）</td></tr><tr><td>赋值</td><td>= += -= *= /= %=</td><td>a += 3 等价于 a = a + 3</td></tr><tr><td>三目</td><td>条件 ? A : B</td><td>条件为真取 A，否则取 B</td></tr><tr><td>位运算</td><td>&amp; | ^ ~ &lt;&lt; &gt;&gt;</td><td>按二进制位算：x &amp; 1 判奇偶，x &lt;&lt; 1 乘 2，x &gt;&gt; 1 除 2；^ 是异或</td></tr></tbody></table></div>
+<pre><code>// 【语法提示】#include 引入头文件；using namespace std 后可直接写 cout / vector；
+//   if / else 根据条件走不同分支；a ? b : c：条件真取 b，假取 c
+#include &lt;bits/stdc++.h&gt;
+using namespace std;  // 使用标准命名空间，后面可省略 std::
+
+int main() {  // 定义函数 main
+    int x = 7;  // 定义 x，初值 = 7
+    cout &lt;&lt; (x % 2 == 1 ? "odd" : "even") &lt;&lt; '\n';  // 三目：奇数输出 odd
+    cout &lt;&lt; (x &amp; 1) &lt;&lt; '\n';                        // 位运算判奇偶：1
+    cout &lt;&lt; (x &gt;&gt; 1) &lt;&lt; '\n';                       // 右移一位 = 除以 2 向下取整：3
+    if (x &gt; 0 &amp;&amp; x &lt; 10) cout &lt;&lt; "in range\n";       // 逻辑与：两个条件都要满足
+    return 0;  // 返回 0
+}</code></pre>
+<div class="note warn">= 是赋值，== 才是比较；^ 是按位异或，不是乘方（2^3 不等于 8）；&amp;、| 的优先级比 ==、&lt; 低，混用时要加括号，写成 (x &amp; 1) == 0。</div></section>
+<section id="s5"><h2>五、分支与循环：让程序会判断、会重复</h2>
+<p>程序的三种基本流程：顺序、分支（if / else、switch）、循环（for / while / do-while）。break 跳出当前循环，continue 跳过本轮剩下的语句进入下一轮。</p>
+<pre><code>// 【语法提示】#include 引入头文件；using namespace std 后可直接写 cout / vector；
+//   for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支
+#include &lt;bits/stdc++.h&gt;
+using namespace std;  // 使用标准命名空间，后面可省略 std::
+
+int main() {  // 定义函数 main
+    int n = 100, sum = 0;  // 定义 n，初值 = 100, sum = 0
+    for (int i = 1; i &lt;= n; i++) sum += i;          // 1 到 n 求和
+    cout &lt;&lt; sum &lt;&lt; '\n';  // 输出 sum &lt;&lt; '\n'
+
+    int x = 97;                                     // 判断质数
+    bool prime = x &gt;= 2;  // 定义 prime，初值 = x &gt;= 2
+    for (int i = 2; 1LL * i * i &lt;= x; i++) {        // 只需试到 sqrt(x)
+        if (x % i == 0) { prime = false; break; }  // 如果 x % i == 0 成立，执行大括号里的语句
+    }
+    // 输出 (prime ? "prime" : "not prime") &lt;&lt; '\n'
+    cout &lt;&lt; (prime ? "prime" : "not prime") &lt;&lt; '\n';
+
+    int t = 12345, cnt = 0;  // 定义 t，初值 = 12345, cnt = 0
+    while (t &gt; 0) { cnt++; t /= 10; }               // 拆位：数一数有几位
+    cout &lt;&lt; cnt &lt;&lt; '\n';  // 输出 cnt &lt;&lt; '\n'
+    return 0;  // 返回 0
+}</code></pre>
+<div class="note">循环边界只有两条规矩：从 0 开始就写 i &lt; n（访问 0..n-1），从 1 开始就写 i &lt;= n，整份代码统一一种；把 n=1 代进去看循环执行几次，是检查边界最快的办法。do { ... } while (条件); 先执行一次再判断，注意最后有分号；switch 用于整数分支，记得每个 case 后写 break。</div>
+<div class="note warn">死循环三件套：while 条件里的变量没更新、for 漏写 i++、i-- 写成 i++ 导致条件永远成立。</div></section>
+<section id="s6"><h2>六、数组：一排连续的格子</h2>
+<p>数组是一段连续的存储空间，靠下标访问：int a[100]; 的合法下标是 0..99，a[0] 是第一个，a[99] 是最后一个。数组本身不检查越界，访问 a[100] 是未定义行为——可能本地没事，提交就 RE 或改掉别的变量。所以比赛里习惯多开几个：const int N = 100005; int a[N];。</p><p>初始化：int a[5] = {0}; 把元素全部清 0；写在 main 外面的全局数组默认全 0，而且能开得比局部数组大（局部大数组会爆栈）。二维数组 int g[105][105]; 就是矩阵 / 网格，g[i][j] 表示第 i 行第 j 列；图的邻接矩阵 int Edge[MAXV][MAXV]; 也是这个写法。</p>
+<pre><code>// 【语法提示】#include 引入头文件；using namespace std 后可直接写 cout / vector；
+//   for 按「初值；条件；更新」重复执行；整数 / 整数是整除，小数部分丢掉
+#include &lt;bits/stdc++.h&gt;
+using namespace std;  // 使用标准命名空间，后面可省略 std::
+const int N = 100005;  // 定义 N，初值 = 100005
+int a[N];  // 全局数组：默认全 0，容量大
+
+int main() {  // 定义函数 main
+    int n; cin &gt;&gt; n;  // 定义变量 n; cin &gt;&gt; n
+    int mx = INT_MIN, sum = 0;  // 定义 mx，初值 = INT_MIN, sum = 0
+    for (int i = 0; i &lt; n; i++) {  // for 循环：i &lt; n 时执行，每轮 i++
+        cin &gt;&gt; a[i];  // 读入 a[i]
+        mx = max(mx, a[i]);  // 更新 mx：取 mx 和 a[i] 中较大的值
+        sum += a[i];  // sum 加上 a[i]
+    }
+    cout &lt;&lt; "max=" &lt;&lt; mx &lt;&lt; " sum=" &lt;&lt; sum &lt;&lt; '\n';  // 输出 "max=" &lt;&lt; mx &lt;&lt; " sum=" &lt;&lt; sum &lt;&lt; '\n'
+    for (int i = 0, j = n - 1; i &lt; j; i++, j--) swap(a[i], a[j]);  // 逆置
+    for (int i = 0; i &lt; n; i++) cout &lt;&lt; a[i] &lt;&lt; ' ';
+    cout &lt;&lt; '\n';  // 输出 '\n'
+    return 0;  // 返回 0
+}</code></pre>
+<div class="note">数组作函数参数：void f(int a[], int n) 里的 a[] 实际是指针，函数里改 a[i] 会影响原数组；但函数不知道长度，必须再传一个 n——这是 408 最常见的手写函数签名。二维数组作参数要写第二维长度：void f(int g[][MAXV], int n)，或者干脆用全局数组。</div>
+<div class="note warn">数组越界不会报错，而是悄悄改到旁边的变量：int a[5]; a[5] = 1; 可能改掉别的局部变量。结果莫名其妙变了，先查下标有没有多走一步。</div></section>
+<section id="s7"><h2>七、char 与字符串：读入、遍历、比较</h2>
+<p>char 存一个字符，本质是 1 字节的整数（ASCII 码）：&#x27;0&#x27; 是 48，&#x27;A&#x27; 是 65，&#x27;a&#x27; 是 97。所以 &#x27;c&#x27; - &#x27;0&#x27; 能把字符转成数字，&#x27;a&#x27; + 1 就是 &#x27;b&#x27;。</p><p>C 风格字符串是 char 数组，末尾多存一个 &#x27;\0&#x27; 表示结束：char s[100] = &quot;abc&quot;;。strlen(s) 数到 &#x27;\0&#x27; 为止，strcmp(a, b) 比较，strcpy(a, b) 复制（需要 &lt;cstring&gt;）。C++ 的 string 更好用：可以 + 拼接、== 比较、s[i] 取字符、s.size() 取长度、s.substr(1, 3) 取子串、s.find(&quot;ab&quot;) 找位置（找不到返回 string::npos）。</p>
+<pre><code>// 【语法提示】#include 引入头文件；using namespace std 后可直接写 cout / vector；
+//   string 是字符串类型；for 按「初值；条件；更新」重复执行
+#include &lt;bits/stdc++.h&gt;
+using namespace std;  // 使用标准命名空间，后面可省略 std::
+
+int main() {  // 定义函数 main
+    string s;  // 定义变量 s
+    getline(cin, s);                 // 读一整行（可含空格）
+    int digits = 0;  // 定义 digits，初值 = 0
+    for (char c : s) {               // 范围 for：依次取每个字符
+        if (c &gt;= '0' &amp;&amp; c &lt;= '9') digits++;  // 如果 c &gt;= '0' &amp;&amp; c &lt;= '9' 成立，把 digits 加 1
+    }
+    // 输出 "len=" &lt;&lt; s.size() &lt;&lt; " digits=" &lt;&lt; digits &lt;&lt; '\n'
+    cout &lt;&lt; "len=" &lt;&lt; s.size() &lt;&lt; " digits=" &lt;&lt; digits &lt;&lt; '\n';
+
+    char c = '7';  // 定义 c，初值 = '7'
+    int v = c - '0';                 // 字符转数字：7
+    string t = to_string(v);         // 数字转字符串："7"
+    int w = stoi("123");             // 字符串转整数：123
+    cout &lt;&lt; v &lt;&lt; ' ' &lt;&lt; t &lt;&lt; ' ' &lt;&lt; w &lt;&lt; '\n';  // 输出 v &lt;&lt; ' ' &lt;&lt; t &lt;&lt; ' ' &lt;&lt; w &lt;&lt; '\n'
+    return 0;  // 返回 0
+}</code></pre>
+<div class="note">读入规则：cin &gt;&gt; s 遇到空格就停，只能读一个词；要读带空格的一整行用 getline(cin, s)。如果前面用 cin &gt;&gt; n 读过整数，后面紧跟 getline 会读到空行——先写一句 cin.ignore(numeric_limits&lt;streamsize&gt;::max(), &#x27;\n&#x27;); 把行尾吃掉。408 初试的串（KMP、模式匹配）主要考选择题，手写算法题里字符串很少出现；蓝桥机试 string 足够，了解 char 数组和 &#x27;\0&#x27; 是为了看懂 C 代码。</div>
+<div class="note warn">s.size() 是无符号数，和 int 比较或参与减法时先转 (int)s.size()，否则 s.size() - 1 在 s 为空时会变成一个很大的正数。</div></section>
+<section id="s8"><h2>八、函数、引用与递归</h2>
+<p>函数把一段逻辑封起来：返回类型 函数名(参数列表) { 函数体; return 结果; }。没有返回值写 void。主函数只负责读入—调用—输出，具体逻辑交给函数，既清楚也方便单独测试。</p><p>C++ 有三种传参方式，区别在于函数里改参数会不会影响外面：值传递（int x）只是复印一份，改不到原变量；指针传递（int *p，调用时传 &amp;x）通过地址改原变量；引用传递（int &amp;x，C++ 特有）相当于给原变量起了个外号，函数里写 x = 1 就是改外面。</p>
+<pre><code>// 【语法提示】#include 引入头文件；using namespace std 后可直接写 cout / vector；
+//   for 按「初值；条件；更新」重复执行；if / else 根据条件走不同分支
+#include &lt;bits/stdc++.h&gt;
+using namespace std;  // 使用标准命名空间，后面可省略 std::
+
+void swapByPtr(int *a, int *b) { int t = *a; *a = *b; *b = t; }  // 指针：传地址
+void swapByRef(int &amp;a, int &amp;b) { int t = a; a = b; b = t; }       // 引用：函数里改就是改外面
+int sumArray(int a[], int n) {            // 数组作参数：a 实际是指针，必须另外传长度
+    int s = 0;  // 定义 s，初值 = 0
+    for (int i = 0; i &lt; n; i++) s += a[i];
+    return s;  // 返回 s
+}
+int fact(int n) {                          // 递归：先写出口，再写本层
+    if (n &lt;= 1) return 1;  // 如果 n &lt;= 1 成立，返回 1
+    return n * fact(n - 1);  // 返回 n * fact(n - 1)
+}
+int main() {  // 定义函数 main
+    int x = 1, y = 2;  // 定义 x，初值 = 1, y = 2
+    swapByPtr(&amp;x, &amp;y); cout &lt;&lt; x &lt;&lt; ' ' &lt;&lt; y &lt;&lt; '\n';
+    swapByRef(x, y);   cout &lt;&lt; x &lt;&lt; ' ' &lt;&lt; y &lt;&lt; '\n';
+    int a[3] = {1, 2, 3};  // 定义 a[3]，初值 = {1, 2, 3}
+    // 输出 sumArray(a, 3) &lt;&lt; ' ' &lt;&lt; fact(5) &lt;&lt; '\n'
+    cout &lt;&lt; sumArray(a, 3) &lt;&lt; ' ' &lt;&lt; fact(5) &lt;&lt; '\n';
+    return 0;  // 返回 0
+}</code></pre>
+<div class="note">递归就是函数调用自己：必须有能停下来的出口（if (n &lt;= 1) return 1;），并且每一层都要向出口靠近（n - 1）。手推 fact(4) = 4 * 3 * 2 * 1 = 24：从 fact(4) 展开到 fact(1)，再一层层乘回来。408 答题纸上的算法通常写成 int f(int A[], int n) 或 void f(LNode *L) 这样的函数，不写 main、不写 cin/cout。</div>
+<div class="note warn">递归没有出口或出口到不了，会不断压栈直到栈溢出（RE）；递归深度超过几千层就要改写成循环。</div></section>
+<section id="s9"><h2>九、结构体、typedef 与构造函数</h2>
+<p>结构体把几项数据绑成一个整体：链表结点要有数据 data 和指向下一个结点的指针 next；一个学生要有姓名和成绩。用 . 访问普通结构体变量的成员，用 -&gt; 访问结构体指针的成员。</p><p>408 题干和答案的标准写法是 typedef struct ... 别名, *指针别名;，LinkList 就是 LNode * 的别名；机试里更常用 new 和 C++ 构造函数。两种都要会认、会写。</p>
+<pre><code>// 【语法提示】#include 引入头文件；using namespace std 后可直接写 cout / vector；
+//   string 是字符串类型；for 按「初值；条件；更新」重复执行
+#include &lt;bits/stdc++.h&gt;
+using namespace std;  // 使用标准命名空间，后面可省略 std::
+
+typedef struct LNode {     // 408 常见写法：typedef 给结构体和指针起别名
+    int data;  // 定义变量 data
+    struct LNode *next;    // 指向同类结点的指针
+} LNode, *LinkList;
+
+struct Student {           // 机试写法：结构体数组 + 比较规则
+    string name;  // 定义变量 name
+    int score;  // 定义变量 score
+};
+
+int main() {  // 定义函数 main
+    LNode *p = (LNode *)malloc(sizeof(LNode));  // C 风格建结点
+    p-&gt;data = 5; p-&gt;next = NULL;
+    printf("%d\n", p-&gt;data);  // 调用 printf("%d\n", p-&gt;data)
+    free(p);  // 调用 free(p)
+
+    Student a[3] = {{"Tom", 85}, {"Amy", 92}, {"Bob", 78}};
+    sort(a, a + 3, [](const Student &amp;x, const Student &amp;y) {  // 调用 sort 排序
+        return x.score &gt; y.score;               // 按成绩从高到低
+    });
+    for (int i = 0; i &lt; 3; i++) cout &lt;&lt; a[i].name &lt;&lt; ' ' &lt;&lt; a[i].score &lt;&lt; '\n';
+    return 0;  // 返回 0
+}</code></pre>
+<div class="note">typedef struct LNode {...} LNode, *LinkList; 之后，LNode 是结点类型，LinkList 是 LNode * 类型。上面 malloc 那一行在 C++ 里也可以写 LNode *p = new LNode;（C++ 合法，408 允许用 C 或 C++ 描述）。C++ 还可以在结构体里写构造函数：struct Node { int val; Node *next; Node(int v) : val(v), next(nullptr) {} };，之后 Node *q = new Node(5);。结构体数组用 a[i].score 访问；排序比较函数写 const Student &amp;x 避免拷贝。</div>
+<div class="note warn">结构体变量用 .、结构体指针用 -&gt;，写反会编译错误；malloc 返回 void *，C++ 里要强转 (LNode *)，而且它不会调用构造函数、不会自动清零。</div></section>
+<section id="s10"><h2>十、指针、数组与动态内存</h2>
+<p>指针变量存的是内存地址。int x = 3; int *p = &amp;x; 中 &amp;x 是取地址，p 指向 x；*p 是解引用，*p = 5 就把 x 改成了 5。指针的两种常见用法：在函数里通过地址改实参（上一节 swapByPtr），以及在链表 / 树里串起结点。</p><p>数组和指针是亲戚：数组名 a 就是首元素地址，a[i] 等价于 *(a + i)；int *p = a; p++ 会让 p 指向下一个元素。结构体指针 p-&gt;next 等价于 (*p).next。</p><p>动态内存：运行时才决定要几个结点，就用 malloc（C）或 new（C++）申请，不用了要 free / delete。申请后先判空（if (p == NULL)），再使用。</p>
+<pre><code>// 【语法提示】#include 引入头文件；using namespace std 后可直接写 cout / vector；
+//   for 按「初值；条件；更新」重复执行；% 是取余
+#include &lt;bits/stdc++.h&gt;
+using namespace std;  // 使用标准命名空间，后面可省略 std::
+
+// 408 风格：带头结点的单链表，头插法建表 + 遍历
+typedef struct LNode {
+    int data;  // 定义变量 data
+    struct LNode *next;  // 定义 LNode 这个类型
+} LNode, *LinkList;
+
+LinkList create(int n) {             // 返回新链表的头指针
+    LinkList head = (LNode *)malloc(sizeof(LNode));
+    head-&gt;next = NULL;
+    for (int i = 1; i &lt;= n; i++) {  // for 循环：i &lt;= n 时执行，每轮 i++
+        // 定义 LNode 指针/引用 p，初值 = (LNode *)malloc(sizeof(LNode))
+        LNode *p = (LNode *)malloc(sizeof(LNode));
+        p-&gt;data = i;
+        p-&gt;next = head-&gt;next;        // 头插：先连后面，再断前面
+        head-&gt;next = p;
+    }
+    return head;  // 返回 head
+}
+int main() {  // 定义函数 main
+    LinkList L = create(5);
+    // for 循环：p != NULL 时执行，每轮 p = p-&gt;next
+    for (LNode *p = L-&gt;next; p != NULL; p = p-&gt;next) {
+        printf("%d ", p-&gt;data);       // 输出 5 4 3 2 1
+    }
+    printf("\n");  // 调用 printf("\n")
+    return 0;  // 返回 0
+}</code></pre>
+<div class="note">指针改头指针：链表插入 / 删除可能会换掉第一个结点。两种写法二选一：函数返回新的头指针（上面的 create）；或者用二级指针 void insert(LNode **L, ...) / C++ 的指针引用 void insert(LNode *&amp;L, ...)，调用时传 &amp;L。408 参考答案更常见的是“返回新头指针”或“带头结点不用改头”。NULL 是 C 的空指针，nullptr 是 C++ 的空指针；判空别漏：while (p != NULL &amp;&amp; p-&gt;next != NULL) 先判 p 再访问 p-&gt;next。</div>
+<div class="note warn">三类指针事故：① 野指针 / 未初始化指针直接解引用；② 改 p-&gt;next 之前没保存原来的 next，链表断掉；③ free(p) 之后又访问 p。画图检查每一步的箭头，比盯着代码看更快。</div></section>
+<section id="s11"><h2>十一、vector、sort 与常用容器</h2>
+<p>机试里最常用的不是原生数组，而是 vector：会自己变长的数组。vector&lt;int&gt; a(n); 开 n 个 0；a.push_back(x) 在末尾加一个；a.size() 是长度；a[i] 照样用；for (int x : a) 可以遍历。二维用 vector&lt;vector&lt;int&gt;&gt; g(n, vector&lt;int&gt;(m));。</p><p>sort 把区间从小到大排：sort(a.begin(), a.end());；从大到小 sort(a.begin(), a.end(), greater&lt;int&gt;());；自定义规则就传 lambda。lower_bound 在有序数组里二分找第一个 &gt;= x 的位置。</p>
+<div class="tbl"><table><thead><tr><th>容器 / 工具</th><th>常用写法</th><th>什么时候用</th></tr></thead><tbody><tr><td>vector 变长数组</td><td>vector&lt;int&gt; a; push_back / size / clear / 范围 for</td><td>动态长度、图邻接表、大多数题</td></tr><tr><td>string</td><td>substr / find / to_string / stoi</td><td>字符串、数字与字符串互转</td></tr><tr><td>pair</td><td>pair&lt;int,int&gt; p = {1, 2}; p.first / p.second</td><td>捆两个数、存坐标 / 边权</td></tr><tr><td>stack 栈</td><td>stack&lt;int&gt; st; push / top / pop / empty</td><td>括号匹配、单调栈、表达式求值</td></tr><tr><td>queue 队列</td><td>queue&lt;int&gt; q; push / front / pop / empty</td><td>BFS、层序遍历</td></tr><tr><td>priority_queue 堆</td><td>priority_queue&lt;int&gt; pq;（默认大根堆，小根堆加 greater&lt;int&gt;）</td><td>Dijkstra、取最值</td></tr><tr><td>map / set</td><td>map&lt;int,int&gt; mp; mp[x]++ / set&lt;int&gt; s; insert / count</td><td>计数、自动排序去重（机试用）</td></tr></tbody></table></div>
+<pre><code>// 【语法提示】#include 引入头文件；using namespace std 后可直接写 cout / vector；
+//   vector 是可变长数组；for 按「初值；条件；更新」重复执行
+#include &lt;bits/stdc++.h&gt;
+using namespace std;  // 使用标准命名空间，后面可省略 std::
+
+int main() {  // 定义函数 main
+    int n; cin &gt;&gt; n;  // 定义变量 n; cin &gt;&gt; n
+    vector&lt;int&gt; a(n);  // 定义 vector 变量 a
+    for (int &amp;x : a) cin &gt;&gt; x;        // 引用遍历，读入到数组里
+    sort(a.begin(), a.end());          // 升序
+    int p = lower_bound(a.begin(), a.end(), 5) - a.begin();  // 第一个 &gt;=5 的下标
+    cout &lt;&lt; "first&gt;=5 pos=" &lt;&lt; p &lt;&lt; '\n';  // 输出 "first&gt;=5 pos=" &lt;&lt; p &lt;&lt; '\n'
+    map&lt;int, int&gt; cnt;                 // 统计每个数出现次数
+    for (int x : a) cnt[x]++;
+    for (auto &amp;kv : cnt) cout &lt;&lt; kv.first &lt;&lt; ':' &lt;&lt; kv.second &lt;&lt; ' ';
+    return 0;  // 返回 0
+}</code></pre>
+<div class="note">什么时候不能用 STL：408 初试要你手写排序、手写栈队列、手写链表结点，答题纸上是类 C 写法；机试（蓝桥、复试上机）才用 vector / sort / map。两种场景别混。</div>
+<div class="note warn">vector 不要用 memset 清空（它里面存的是地址），用 fill(a.begin(), a.end(), 0) 或 a.assign(n, 0)；排序前确认数组确实有序再用 lower_bound，否则结果是错的。</div></section>
+<section id="s12"><h2>十二、C++ 机试写法 vs 408 类 C 写法对照</h2>
+<p>408 大纲允许用 C 或 C++ 描述算法，但题干给的结构体、函数原型、数组全是 C 风格，参考答案也是手写逻辑；机试则怎么快怎么写。同一道题两边写法对照如下：</p>
+<div class="tbl"><table><thead><tr><th>场景</th><th>机试 C++17（蓝桥 / 复试）</th><th>408 答题纸（类 C）</th></tr></thead><tbody><tr><td>动态结点</td><td>new Node(v); delete p;</td><td>(LNode *)malloc(sizeof(LNode)); free(p);</td></tr><tr><td>空指针</td><td>nullptr</td><td>NULL</td></tr><tr><td>可变数组</td><td>vector&lt;int&gt; a(n);</td><td>int *a = (int *)malloc(sizeof(int) * (n + 1)); 或全局 int a[N];</td></tr><tr><td>字符串</td><td>string s; getline(cin, s);</td><td>char s[100]; scanf(&quot;%s&quot;, s);（&#x27;\0&#x27; 结尾）</td></tr><tr><td>传参改值</td><td>引用 int &amp;x</td><td>指针 int *x，调用传 &amp;x</td></tr><tr><td>改头指针</td><td>返回新头指针 或 Node *&amp;L</td><td>返回新头指针 或 LNode **L</td></tr><tr><td>排序</td><td>sort(a.begin(), a.end());</td><td>手写插入 / 快排 / 堆 / 归并</td></tr><tr><td>栈和队列</td><td>stack&lt;int&gt; / queue&lt;int&gt;</td><td>数组 + 栈顶 top / 队头队尾 head, tail</td></tr></tbody></table></div>
+<div class="note">两边的底层语法（循环、数组、函数、结构体、指针、递归）完全一样，只是容器和内存申请方式不同。准备 408 时用类 C 写法刷真题；准备蓝桥 / 机试时用 C++17 写快。408 题干一定会把 typedef struct ... 和函数原型写全，照抄即可，不要自己另起类型名；int A[] 参数、int Edge[MAXV][MAXV] 邻接矩阵、LNode *p 都是标准写法。</div>
+<div class="note warn">408 答题纸只写算法函数（含必要的结构体定义），不写 main、不写输入输出；机试要写完整 main 并用 cin/cout 或 scanf/printf。</div></section>
+<section id="s13"><h2>十三、手推一个完整程序，认识三类报错</h2>
+<p>输入 5 个数：3 -2 7 0 -5，求最大值、最小值、总和。拿它逐轮跟踪变量，你就知道变量是怎么变的：</p>
+<div class="tbl"><table><thead><tr><th>读入</th><th>sum</th><th>mx</th><th>mn</th></tr></thead><tbody><tr><td>初始</td><td>0</td><td>INT_MIN</td><td>INT_MAX</td></tr><tr><td>3</td><td>3</td><td>3</td><td>3</td></tr><tr><td>-2</td><td>1</td><td>3</td><td>-2</td></tr><tr><td>7</td><td>8</td><td>7</td><td>-2</td></tr><tr><td>0</td><td>8</td><td>7</td><td>-2</td></tr><tr><td>-5</td><td>3</td><td>7</td><td>-5</td></tr></tbody></table></div></section>
+<section id="s14"><h2>十四、三类报错与调试三招</h2>
+<p>报错分三类，处理顺序不同：编译错误（CE）先看行号和第一个报错，常见是漏分号、中文标点、变量没定义；运行时错误（RE）是程序崩了，常见是数组越界、空指针、递归爆栈、除以 0；答案错误（WA）是能跑但结果不对，先查变量初值、整型溢出、循环边界和输出格式。</p><p>调试三招：① 在可疑位置临时 cout &lt;&lt; i &lt;&lt; &#x27; &#x27; &lt;&lt; x &lt;&lt; &#x27;\n&#x27;; 打印中间量，和手推表对照；② 自己造边界数据（n=1、全相同、全负数、最大值）；③ 还找不到就用暴力程序对拍（见《对拍与调试速查》）。</p>
+<div class="note warn">不要同时改三四个地方再编译——每次只改一个猜测，改完立刻重测，否则你永远不知道是哪一处起了作用。</div></section>
+<h2 class="big">典型题拆解</h2><div class="problems">
+<div class="prob"><h3>例 1：A+B Problem <a class="src" href="https://www.luogu.com.cn/problem/P1001" target="_blank" rel="noopener">题目链接</a></h3>
+<p>题意：输入两个整数 a、b，输出 a+b。它没有任何算法，专门验收本篇第二节的骨架：include、main、cin、cout。</p>
+<p>写法：long long a, b; cin &gt;&gt; a &gt;&gt; b; cout &lt;&lt; a + b &lt;&lt; &#x27;\n&#x27;;。数据到 10^9 时 int 也够，但养成用 long long 的习惯，后面求和题不用改。</p>
+<p>坑点：输出只保留一个换行；不要多输出提示语。</p>
+</div>
+<div class="prob"><h3>例 2：【深基2.练习2】三角形面积 <a class="src" href="https://www.luogu.com.cn/problem/P5708" target="_blank" rel="noopener">题目链接</a></h3>
+<p>题意：给三角形三边 a、b、c，求面积，保留一位小数。</p>
+<p>写法：海伦公式 p = (a + b + c) / 2; area = sqrt(p * (p - a) * (p - b) * (p - c));，再用 printf(&quot;%.1f\n&quot;, area); 输出。a、b、c 要用 double，才能保住小数。</p>
+<p>坑点：p 和 area 定义成 int 会丢小数；sqrt 需要 &lt;cmath&gt;（bits 头文件已包含）。</p>
+</div>
+<div class="prob"><h3>例 3：【深基2.例7】数字反转 <a class="src" href="https://www.luogu.com.cn/problem/P5705" target="_blank" rel="noopener">题目链接</a></h3>
+<p>题意：输入一个 100 到 1000 之间、带一位小数的数（如 123.4），翻转输出（4.321）。</p>
+<p>写法：把它当字符串读入 string s; cin &gt;&gt; s;，然后从后往前输出 for (int i = (int)s.size() - 1; i &gt;= 0; i--) cout &lt;&lt; s[i];。</p>
+<p>坑点：用 int / double 算数位又麻烦又丢精度；s.size() 是无符号数，先转 int 再减 1。</p>
+</div>
+</div>
+<h2>易错点清单（症状 → 原因 → 检查）</h2><ul class="pitfalls"><li>编译报 expected &#x27;;&#x27; → 上一行漏分号，或分号写成中文“；” → 看报错行和它上一行，把输入法切到英文。</li><li>本地能跑，提交 RE → 数组越界、野指针、递归太深或除以 0 → 用边界数据测，检查下标最大值和 p != NULL。</li><li>结果全错但不崩 → 局部变量没初始化，值是随机的 → 定义变量时立即写初值 0 / -INF / 1。</li><li>求和、乘法结果变成负数或很小 → int 溢出 → 把 sum 或参与乘法的变量改成 long long，乘法写 1LL * a * b。</li><li>小数题答案差一点或整数位被吞 → 整数除法 5/2=2，或 double 输出没设精度 → 先写 1.0*，输出用 printf(&quot;%.2f&quot;) 或 fixed setprecision。</li><li>链表改完指针就断了 → 改 p-&gt;next 前没保存原来的 next → 先 q = p-&gt;next; 再改。</li><li>if (a = b) 条件永远成立 → 把比较写成了赋值 → 编译加 -Wall 看警告，比较一律用 ==。</li><li>读完整行得到空串 → cin &gt;&gt; 后缓冲区里留着换行 → getline 前先 cin.ignore(numeric_limits&lt;streamsize&gt;::max(), &#x27;\n&#x27;);。</li></ul>
+<h2>自测题：先自己答，再展开答案</h2><div class="qa">
+<details><summary>1. int a = 3; int *p = &amp;a; *p = 5; 之后 a 是多少？</summary><p>5。p 存的是 a 的地址，*p 就是 a 本身。</p></details>
+<details><summary>2. int 和 long long 大概能装多大？什么时候必须用 long long？</summary><p>int 约 ±2.1×10^9，long long 约 ±9.2×10^18；求和、累乘、两个大数相乘前先换 long long。</p></details>
+<details><summary>3. for (int i = 0; i &lt; n; i++) 和 for (int i = 1; i &lt;= n; i++) 各执行几次？n=1 时呢？</summary><p>都执行 n 次；n=1 时都执行 1 次。从 0 配 &lt;，从 1 配 &lt;=，不要混。</p></details>
+<details><summary>4. void f(int a[], int n) 里改 a[0] 会影响调用处的数组吗？为什么还要传 n？</summary><p>会。数组形参退化成了指针；函数内拿不到数组长度，所以必须额外传 n。</p></details>
+<details><summary>5. 408 答题纸上建链表结点、空指针、排序分别怎么写？机试 C++17 呢？</summary><p>408：(LNode *)malloc(sizeof(LNode))、NULL、手写排序；机试：new LNode、nullptr、sort。</p></details>
+<details><summary>6. cin &gt;&gt; n; getline(cin, s); 为什么 s 可能是空串？</summary><p>&gt;&gt; 留下了 n 后面的换行，getline 立刻读到它；在中间先 ignore 掉这一行的剩余内容。</p></details>
+</div>
+<div class="links"><a href="../../技能树.html">← 回技能树</a><a href="../../考试范围.html">看省赛/国赛/复试范围</a><a href="foundation-zs-cpp-cheatsheet.html" target="_blank" rel="noopener">C++ 常用写法速查</a><a href="foundation-zs-intro-warmup.html" target="_blank" rel="noopener">试机题：先把输入输出跑顺</a><a href="stl.html" target="_blank" rel="noopener">STL 容器与常用接口</a><a href="foundation-zs-debug-cheatsheet.html" target="_blank" rel="noopener">对拍与调试速查</a></div>
+</article><footer>这是技能树补课讲义，不冒充左神原课；先读透推导与模板，再用节点里的题单验收。</footer>
+</div></body></html>

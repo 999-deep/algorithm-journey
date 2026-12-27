@@ -40,6 +40,21 @@ def lp(pid):
 
 NEW_NODES = [
     {
+        "id": "zs-cpp-intro",
+        "domain": "intro",
+        "name": "C++ 入门",
+        "prereqs": ["zs-prep"],
+        "tags": ["cpp", "syntax", "入门", "语法", "变量", "循环", "数组", "函数", "指针", "结构体", "vector", "string", "sort"],
+        "summary": "从第一行 main 讲起，零基础补齐蓝桥/机试和 408 手写代码都要用的 C++ 语法：类型、运算符、分支循环、数组、字符串、函数与递归、结构体、指针与动态内存、vector 与 sort，并对照 408 的类 C 写法。",
+        "key": "先能独立写出并跑通小程序，再去看左神课；每节代码自己默写一遍，408 与机试的写法差异看第十二节对照表。",
+        "problems": [
+            problem("【深基2.例5】苹果采购", lp("P5703"), note="入门 · 整数输入与乘法", hint="读入两个整数 a、b，输出 a * b。"),
+            problem("【深基2.例8】再分肥宅水", lp("P5706"), note="入门 · 小数与输出格式", hint="t 毫升分给 n 人，每人 t/n 保留三位小数；每人 2 个杯子，共 2*n 个。"),
+            problem("【深基2.例7】数字反转", lp("P5705"), note="入门 · string 读入与倒序输出", hint="把带小数的数当字符串读入，从后往前输出。"),
+            problem("【深基2.练习2】三角形面积", lp("P5708"), note="入门 · double 与 sqrt", hint="海伦公式：先求半周长 p，再开方，输出保留一位小数。"),
+        ],
+    },
+    {
         "id": "zs-stl",
         "domain": "intro",
         "name": "STL 容器与常用接口",
@@ -321,6 +336,7 @@ EXTRA_EPISODES = {
 }
 
 EXTRA_DETAILS = {
+    "zs-cpp-intro": "notes/topics/foundation-zs-cpp-intro.html",
     "zs-stl": "notes/topics/stl.html",
     "zs-cpp-cheatsheet": "notes/topics/foundation-zs-cpp-cheatsheet.html",
     "zs-debug-cheatsheet": "notes/topics/foundation-zs-debug-cheatsheet.html",
@@ -339,6 +355,7 @@ NODE_KEYS = {
     "zs-intro-basics": "循环、判断、数组、函数四件事写熟，别在语法上耗时间。",
     "zs-intro-arrays": "一维/二维数组的下标范围和边界是主要失分点。",
     "zs-intro-strings": "char 数组与 std::string 的读入方式不同，注意空格和换行。",
+    "zs-cpp-intro": "从 main 骨架、类型、循环、数组、函数讲到结构体、指针、vector 和 sort；每节代码先跑通再默写，408 写法看第十二节对照表。",
     "zs-cpp-cheatsheet": "按动作查输入输出、数值、枚举、统计、数组、模拟、字符串模板；交题前扫一遍防坑清单。",
     "zs-debug-cheatsheet": "按错误类型缩小范围；测边界、打印中间量、写暴力对拍，第一组反例保存下来分析。",
     "zs-math-cheatsheet": "取模先补正、乘法先提升 long long；gcd/lcm、质数、快速幂、组合数按模板套。",
@@ -415,6 +432,7 @@ SCOPE_OVERRIDE = {
     # 入门 / 基础：省赛高频或必备
     "zs-prep": "province", "zs-intro-warmup": "province", "zs-intro-basics": "province",
     "zs-intro-arrays": "province", "zs-intro-strings": "province", "zs-stl": "province",
+    "zs-cpp-intro": "province",
     "zs-cpp-cheatsheet": "province",
     "zs-debug-cheatsheet": "province", "zs-math-cheatsheet": "province",
     "zs-io": "province", "zs-complexity": "province", "zs-metaprogram": "province",
@@ -477,6 +495,8 @@ def main():
         item["order"] = 100 + j
         if n["id"] == "zs-stl":
             item["order"] = 1.5
+        elif n["id"] == "zs-cpp-intro":
+            item["order"] = 0.3
         elif n["id"] == "zs-cpp-cheatsheet":
             item["order"] = 0.5
         elif n["id"] == "zs-debug-cheatsheet":
