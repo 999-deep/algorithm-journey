@@ -43,7 +43,7 @@ function parseRoute(html) {
       const tseg = seg.slice(topicPos[j], j + 1 < topicPos.length ? topicPos[j + 1] : seg.length);
       const topic = (tseg.match(/<span class="tn">([^<]*)<\/span>/) || [])[1] || '未分专题';
 
-      const lesRe = /<details class="les" id="l(\d{3})">([\s\S]*?)<\/details>/g;
+      const lesRe = /<details class="les" id="l(\d{3})"[^>]*>([\s\S]*?)<\/details>/g;
       let lm;
       while ((lm = lesRe.exec(tseg))) {
         const no = parseInt(lm[1], 10);

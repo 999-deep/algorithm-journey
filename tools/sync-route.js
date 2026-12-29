@@ -56,7 +56,7 @@ for (let i = 0; i < stageStarts.length; i++) {
       lessons: []
     };
 
-    const lesRe = /<details class="les" id="l(\d{3})">/g;
+    const lesRe = /<details class="les" id="l(\d{3})"[^>]*>/g;
     const lesStarts = [...tseg.matchAll(lesRe)].map(m => m.index);
     for (let k = 0; k < lesStarts.length; k++) {
       const lStart = lesStarts[k];
