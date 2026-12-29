@@ -225,11 +225,11 @@ def main():
         sections.append(
             f'<section class="stage" data-stage="{STAGE_NUM[stage]}">'
             f'<details class="stage-box">'
-            f'<summary class="stage-head"><span class="stage-num">0{STAGE_NUM[stage]}</span>'
-            f'<span class="stage-name">{esc(STAGE_TITLE[stage])}</span><span class="stage-desc">{esc(STAGE_DESC[stage])}</span>'
-            f'<span class="stage-count">{stage_lessons} 集 · {len(topics)} 专题</span>'
-            f'<span class="stage-badges">{badges}</span></summary>'
-            f'<div class="stage-body">{"".join(topic_html)}</div></details></section>')
+            f'<summary class="stage-head"><span class="stage-num">阶段 {STAGE_NUM[stage]}</span>'
+            f'<span class="stage-name">{esc(STAGE_TITLE[stage])}</span>'
+            f'<span class="stage-count">{stage_lessons} 集 · {len(topics)} 专题</span></summary>'
+            f'<div class="stage-body"><p class="stage-desc">{esc(STAGE_DESC[stage])}</p>'
+            f'<div class="stage-badges">{badges}</div>{"".join(topic_html)}</div></details></section>')
 
     # 范围筛选按钮的计数
     filter_counts = {
@@ -267,29 +267,14 @@ def main():
   <script src="site-home.js" defer></script>
 </head>
 <body>
-  <header class="masthead">
-    <div class="shell masthead-inner">
-      <a class="brand" href="./" data-local-home="index.html"><span class="brand-mark" aria-hidden="true">C++</span>算法通关之路</a>
-      <nav class="nav" aria-label="站点导航">
-        <a href="路线.html">学习路线</a>
-        <a href="技能树.html">技能树</a>
-        <a href="考试范围.html">考试范围</a>
-        <a href="题库.html">题库</a>
-      </nav>
-    </div>
-  </header>
+  <div class="shell topwrap">
+    <div class="topnav"><a class="cur" href="./" data-local-home="index.html">首页</a><a href="路线.html">学习路线</a><a href="技能树.html">技能树</a><a href="考试范围.html">考试范围</a><a href="题库.html">题库</a></div>
+  </div>
 
   <main class="shell">
-    <section class="hero" aria-labelledby="home-title">
-      <div class="hero-copy">
-        <p class="eyebrow">ZUOSHEN × LANQIAO</p>
-        <h1 id="home-title">算法通关之路</h1>
-        <p class="intro">左神 212 集课程，按阶段和专题重新编排：先看适用范围，再点开专题，最后用技能树和题单验收。</p>
-        <div class="hero-actions">
-          <a class="primary" href="#catalog">打开完整课程目录 <span aria-hidden="true">→</span></a>
-          <a class="secondary" href="技能树.html">进入蓝桥技能树 <span aria-hidden="true">↗</span></a>
-        </div>
-      </div>
+    <section class="home-intro" aria-labelledby="home-title">
+      <h1 id="home-title">算法通关之路</h1>
+      <p class="sub">左神 212 集课程，按阶段和专题重新编排：先看适用范围，再点开专题，最后用技能树和题单验收。</p>
       <div class="hero-stats" aria-label="课程统计">
         <div><b>212</b><span>集课程</span></div>
         <div><b>67</b><span>个专题</span></div>
@@ -317,11 +302,13 @@ def main():
           <h2 id="catalog-title">全部 212 集，按范围选</h2>
           <p class="section-sub">按第十五届 B 组大纲和 2020–2026 省赛 / 2022–2025 国赛 B 组真题重分：省赛核心是省一必须（含省赛压轴出现过的 LCA、树上差分、组合计数、期望）；国赛核心是国赛高频进阶；国赛选学是 B 组大纲内低频压轴；复试是另一条考试线，按 C9 复试真题范围单独筛选（与省赛/国赛基础重叠）；竞赛拔高是 A 组/研究生大纲或竞赛提高，不等于复试。</p>
         </div>
-        <div class="catalog-tools">
-          <input id="courseSearch" type="search" placeholder="搜集数、标题、专题，如 115、扫描线" autocomplete="off" aria-label="搜索课程">
-          <button class="tool-btn" id="expandAll" type="button">全部展开</button>
-          <button class="tool-btn" id="collapseAll" type="button">全部收起</button>
-        </div>
+      </div>
+
+      <div class="search">
+        <input id="courseSearch" type="search" placeholder="搜集数、标题、专题，如 115、扫描线" autocomplete="off" aria-label="搜索课程">
+        <button class="tool-btn" id="expandAll" type="button">全部展开</button>
+        <button class="tool-btn" id="collapseAll" type="button">全部收起</button>
+        <span class="hint">输入即筛选</span>
       </div>
 
       <div class="filterbar">
@@ -345,7 +332,7 @@ def main():
     </section>
   </main>
 
-  <footer class="site-footer"><div class="shell">课程来自左程云《算法通关之路》C++ 版；范围标注和技能树是个人备考整理，不冒充官方大纲。<a href="技能树.html">技能树</a> · <a href="路线.html">学习路线</a></div></footer>
+  <footer class="site-footer">课程来自左程云《算法通关之路》C++ 版；范围标注和技能树是个人备考整理，不冒充官方大纲。<a href="技能树.html">技能树</a> · <a href="路线.html">学习路线</a></footer>
 
   <script>
   (function() {{
