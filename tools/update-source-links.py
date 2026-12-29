@@ -78,7 +78,7 @@ def main() -> None:
             pages.extend((ROOT / directory).glob('*.html'))
     changes = [update(page, sections, check) for page in pages]
     if check and not names:
-        count = check_route((ROOT / '路线.html').read_text(encoding='utf-8'), sections)
+        count = check_route((ROOT / 'index.html').read_text(encoding='utf-8'), sections)
         print(f'Checked {count} exercise links and {len(pages)} HTML pages.')
     else:
         print(f'Updated {sum(changed for changed, _ in changes)} pages and {sum(count for _, count in changes)} source links.')

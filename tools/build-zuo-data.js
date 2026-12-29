@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * 用「路线.html」作为课程与例题的唯一数据源，重建左神题单。
+ * 用「index.html」作为课程与例题的唯一数据源，重建左神题单。
  *
  * 为什么以路线页为准：
  *   路线页是站内已发布的口径——集号、题名、平台题号、专题归属都在里面，
@@ -18,7 +18,7 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..');
-const ROUTE = path.join(ROOT, '路线.html');
+const ROUTE = path.join(ROOT, 'index.html');
 const JISHI = path.join(ROOT, 'jishi');
 const CURATED = path.join(JISHI, 'zuo-probs-curated.json');
 const DRY = process.argv.includes('--dry');

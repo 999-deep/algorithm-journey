@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * 路线页（路线.html）的自检与计数自纠正。
+ * 路线页（index.html）的自检与计数自纠正。
  *
  * 路线页是站里唯一手写的课程结构：212 集、67 个专题、1154 条例题。手写就会有
  * 计数过期的问题（比如某集加了两道题，「3 道例题」还写着 3）。这个脚本负责：
@@ -22,7 +22,7 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..');
-const PAGE = path.join(ROOT, '路线.html');
+const PAGE = path.join(ROOT, 'index.html');
 const FIX = process.argv.includes('--fix');
 const pad = n => String(n).padStart(3, '0');
 const groupKey = c => c.replace(/(_?)(\d+)$/, '') || c;

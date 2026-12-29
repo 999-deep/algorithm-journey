@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * 原题链接交叉校验：路线.html 每题挂的「原题」，与 md 文件表 / 该题小节里写的链接是否指同一道题。
+ * 原题链接交叉校验：index.html 每题挂的「原题」，与 md 文件表 / 该题小节里写的链接是否指同一道题。
  *
  * 背景：路线页和 md 是两份人工维护的文稿，同一个题可以挂不同平台的入口
  * （洛谷 P2704 和牛客上同一题、POJ 3417 和 vjudge 的 POJ-3417）。
@@ -78,7 +78,7 @@ try {
 const canon = k => (k && ALIAS.get(k)) || k;
 
 // ---------- 路线页 ----------
-const route = read(path.join(ROOT, '路线.html'));
+const route = read(path.join(ROOT, 'index.html'));
 const LI = /<li id="exercise-(\d{3})-([^"]+)">([\s\S]*?)<\/li>/g;
 const items = [];
 let m;

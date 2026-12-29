@@ -47,7 +47,7 @@ def render_section(sec):
 
 
 NAV = ('<nav class="nav"><a href="../../技能树.html">技能树</a>'
-       '<a href="../../考试范围.html">考试范围</a><a href="../../路线.html">学习路线</a>'
+       '<a href="../../考试范围.html">考试范围</a>'
        '<a href="../../题库.html">题库</a></nav>')
 
 

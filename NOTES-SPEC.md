@@ -90,7 +90,7 @@ New-Item -ItemType Directory -Force -Path $env:TMP | Out-Null
 ## 5. 锚点与链接（生成器已处理，别手改 html）
 
 - 只写 `md/`，然后跑 `node ../toolchain/build-notes.js md/classNNN.md` 生成 `notes/classNNN.html`。
-- `../路线.html` 的「讲解」链接靠 `cxx-notes/jishi/route-guides.json` 的 `sections` 绑定，`toolchain/gen-route4.js` 会自动在对应标题处插 `id="problem-…"`。**不要手工改 notes 的 html**，重跑 build-notes 后由 gen-route4 重新绑定。
+- `../index.html` 的「讲解」链接靠 `cxx-notes/jishi/route-guides.json` 的 `sections` 绑定，`toolchain/gen-route4.js` 会自动在对应标题处插 `id="problem-…"`。**不要手工改 notes 的 html**，重跑 build-notes 后由 gen-route4 重新绑定。
 - md 里的内部跳转只允许 `../notes/classNNN.html`（存在的集）和 `#pN`。
 
 ## 6. 交付格式（每批）

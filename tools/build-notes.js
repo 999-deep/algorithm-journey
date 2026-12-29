@@ -160,7 +160,7 @@ for (const f of files) {
   const m = md.match(/^#\s+(.*)$/m);
   const title = m ? m[1].trim() : ('class' + no);
   const body = md.replace(/^#\s+.*\n?/, '');
-  let nav = '<a href="../路线.html#l' + no + '">← 学习路线</a>';
+  let nav = '<a href="../index.html#l' + no + '">← 首页</a>';
   const iv = parseInt(no, 10);
   const pos = ALL.indexOf(iv);
   const prev = pos > 0 ? ALL[pos - 1] : null;

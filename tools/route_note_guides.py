@@ -65,7 +65,7 @@ def check_route(text, sections):
         href = expected.pop((lesson, code), None)
         links = guide.findall(contents)
         if href is None or links != [href]:
-            raise ValueError(f'路线.html: exercise-{lesson}-{code}: expected {href}, found {links}')
+            raise ValueError(f'index.html: exercise-{lesson}-{code}: expected {href}, found {links}')
     if expected:
-        raise ValueError(f'路线.html: missing exercises: {list(expected)[:10]}')
+        raise ValueError(f'index.html: missing exercises: {list(expected)[:10]}')
     return original_count

@@ -50,7 +50,7 @@ console.log('[2] 题库页');
 run('三个题单的题数与数据一致', process.execPath, ['tools/build-bank-index.js', '--check']);
 
 console.log('[3] 左神题单');
-const routeHtml = read(path.join(ROOT, '路线.html'));
+const routeHtml = read(path.join(ROOT, 'index.html'));
 const routeRows = (routeHtml.match(/<li id="exercise-\d+-[^"]+">/g) || []).length;
 const zuo = JSON.parse(read(path.join(ROOT, 'jishi/zuo-data2.json')));
 if (zuo.probs.length === routeRows) ok(`题单 ${zuo.probs.length} 条 = 路线页 ${routeRows} 条`);

@@ -255,7 +255,7 @@ footer a{color:var(--acc);text-decoration:none}
   .focusbar{font-size:11.5px;padding:7px 10px}
 }
 </style><link rel="stylesheet" href="assets/skill-tree.css"><script src="site-home.js" defer></script></head><body><div class="w">
-<div class="topnav" role="navigation" aria-label="站点导航"><a href="./" data-local-home="index.html">首页</a><a href="路线.html">学习路线</a><a class="cur" href="技能树.html" aria-current="page">技能树</a><a href="考试范围.html">考试范围</a><a href="题库.html">题库</a></div>
+<div class="topnav" role="navigation" aria-label="站点导航"><a href="./" data-local-home="index.html">首页</a><a class="cur" href="技能树.html" aria-current="page">技能树</a><a href="考试范围.html">考试范围</a><a href="题库.html">题库</a></div>
 <header class="hero">
   <div><h1>蓝桥技能树</h1>
   <p class="sub">省赛（初赛）打底，国赛加练，合并成一张图：先点亮前置，再做章节题。范围按第十五届蓝桥 B 组知识点大纲 + 2020–2026 省赛 / 2022–2025 国赛 B 组真题归为四级：<b>省赛核心</b>（省一必须，含省赛压轴已考的 LCA/树上差分/组合计数/期望）、<b>国赛核心</b>（国赛高频进阶）、<b>国赛选学</b>（B 组大纲内低频/压轴）、<b>竞赛拔高</b>（A 组/研究生大纲或竞赛提高）。复试是另一条考试线，不并入竞赛拔高；首页“复试”筛选按 C9 复试真题范围单独标出可复用课程。官方大纲不按省赛/国赛硬拆范围，这里按真题频次与先修顺序归类。标“知识铺垫”的节点是课件没单独展开、先补模型；无课程节点可点“详细讲义”系统学。</p></div>
@@ -278,7 +278,7 @@ __NODES__
 </div>
 <aside class="panel" id="panel" hidden aria-label="节点详情"></aside>
 </div>
-<footer>数据来自左程云《算法通关之路》、蓝桥真题与洛谷题单；范围按第十五届 B 组大纲 + 历年省赛/国赛 B 组真题归类，不冒充官方对省赛/国赛的硬切分。竞赛拔高是 A 组/研究生大纲或竞赛提高，不等于复试；复试按目标院校真题单独准备。标“知识铺垫”的节点，是课件没有单独成节、或需要先补基础的内容，由本页按“解决什么—怎么做—易错”补讲；无课程节点可点“详细讲义”。进度只保存在本机浏览器。可回 <a href="路线.html">学习路线</a> 看课程与笔记。</footer>
+<footer>数据来自左程云《算法通关之路》、蓝桥真题与洛谷题单；范围按第十五届 B 组大纲 + 历年省赛/国赛 B 组真题归类，不冒充官方对省赛/国赛的硬切分。竞赛拔高是 A 组/研究生大纲或竞赛提高，不等于复试；复试按目标院校真题单独准备。标“知识铺垫”的节点，是课件没有单独成节、或需要先补基础的内容，由本页按“解决什么—怎么做—易错”补讲；无课程节点可点“详细讲义”。进度只保存在本机浏览器。可回 <a href="index.html">首页</a> 看课程与笔记。</footer>
 </div>
 <script id="tree-data" type="application/json">__DATA__</script>
 <script>
@@ -480,7 +480,7 @@ __NODES__
   }
   function course(n){
     if(!n.episodes||!n.episodes.length) return '<span class="pn">左神课没有单独成章；先看下面的知识铺垫，再点“详细讲义”系统学（含直觉、手推、模板、题解与自测）。</span>';
-    return n.episodes.map(function(e){var s=String(e);while(s.length<3)s="0"+s;return '<a href="路线.html#l'+s+'">第 '+e+' 集</a>';}).join('<span class="pn"> · </span>');
+    return n.episodes.map(function(e){var s=String(e);while(s.length<3)s="0"+s;return '<a href="index.html#l'+s+'">第 '+e+' 集</a>';}).join('<span class="pn"> · </span>');
   }
   function courseHTML(n){
     var detail=n.detail?'<a class="p-detail" href="'+esc(n.detail)+'" target="_blank" rel="noopener">详细讲义 ↗</a>':"";
