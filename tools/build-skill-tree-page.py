@@ -14,15 +14,15 @@ domain_name = {d["id"]: (d["name"] if isinstance(d["name"], str) else d["name"][
 nodes = sorted(payload["nodes"], key=lambda n: (domain_order[n["domain"]], n.get("order", 0)))
 
 COLORS = {
-    "intro": "#2f6f57",
-    "basics": "#3f8a68",
-    "linear": "#5c8f7a",
-    "trees": "#2f7d63",
+    "intro": "#2f5bea",
+    "basics": "#3f78e0",
+    "linear": "#4f86d9",
+    "trees": "#2f6f8f",
     "dp": "#a15c00",
     "graph": "#6d5a9a",
     "strings": "#a34d6b",
     "math": "#b7791f",
-    "ds-adv": "#2f6f8f",
+    "ds-adv": "#5b6fd6",
     "geo": "#7d8d84",
 }
 LEVEL_LABEL = {"province": "省赛核心", "national": "国赛核心", "course": "国赛选学", "extra": "竞赛拔高"}
@@ -255,12 +255,9 @@ footer a{color:var(--acc);text-decoration:none}
   .focusbar{font-size:11.5px;padding:7px 10px}
 }
 </style><link rel="stylesheet" href="assets/skill-tree.css"><script src="site-home.js" defer></script></head><body><div class="w">
-<header class="masthead"><div class="masthead-inner">
-  <a class="brand" href="./" data-local-home="index.html"><span class="brand-mark" aria-hidden="true">C++</span>算法通关之路</a>
-  <nav class="topnav" aria-label="站点导航"><a href="./" data-local-home="index.html">首页</a><a href="路线.html">学习路线</a><a class="cur" href="技能树.html" aria-current="page">技能树</a><a href="考试范围.html">考试范围</a><a href="题库.html">题库</a></nav>
-</div></header>
+<div class="topnav" role="navigation" aria-label="站点导航"><a href="./" data-local-home="index.html">首页</a><a href="路线.html">学习路线</a><a class="cur" href="技能树.html" aria-current="page">技能树</a><a href="考试范围.html">考试范围</a><a href="题库.html">题库</a></div>
 <header class="hero">
-  <div><p class="eyebrow">ZUOSHEN × LANQIAO</p><h1>蓝桥技能树</h1>
+  <div><h1>蓝桥技能树</h1>
   <p class="sub">省赛（初赛）打底，国赛加练，合并成一张图：先点亮前置，再做章节题。范围按第十五届蓝桥 B 组知识点大纲 + 2020–2026 省赛 / 2022–2025 国赛 B 组真题归为四级：<b>省赛核心</b>（省一必须，含省赛压轴已考的 LCA/树上差分/组合计数/期望）、<b>国赛核心</b>（国赛高频进阶）、<b>国赛选学</b>（B 组大纲内低频/压轴）、<b>竞赛拔高</b>（A 组/研究生大纲或竞赛提高）。复试是另一条考试线，不并入竞赛拔高；首页“复试”筛选按 C9 复试真题范围单独标出可复用课程。官方大纲不按省赛/国赛硬拆范围，这里按真题频次与先修顺序归类。标“知识铺垫”的节点是课件没单独展开、先补模型；无课程节点可点“详细讲义”系统学。</p></div>
   <div class="hero-stat"><b id="heroPct">0%</b><span id="heroMeta">0 / 0 必做</span></div>
 </header>
